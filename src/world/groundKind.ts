@@ -11,6 +11,7 @@ import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { chunkContent } from './chunks';
 import { groundMark } from './arenaGround';
+import { monumentGrounds } from './monumentPlan';
 import { kitOfRoom } from './dungeonKit';
 import { worldLayout } from './placements';
 import { segmentDistance } from './roads';
@@ -59,6 +60,10 @@ export function groundAt(g: Game, x: number, y: number, z: number): GroundKind {
     if (!a.ground || Math.abs(x - a.x) > a.radius + 12 || Math.abs(z - a.z) > a.radius + 12) continue;
     const m = groundMark({ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }, x, z);
     if (m && m.share >= 0.5) return OF_TEXTURE[a.ground.texture] ?? 'slab';
+  }
+  for (const a of monumentGrounds(x, z, 2)) { // and a monument's paving, laid the same way (world/monumentPlan.ts)
+    const m = groundMark(a, x, z);
+    if (m && m.share >= 0.5) return OF_TEXTURE[a.spec.texture] ?? 'slab';
   }
   const region = regionAt(x, z);
   if (!region) return 'water';

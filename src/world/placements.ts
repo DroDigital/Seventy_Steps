@@ -24,6 +24,7 @@ import { layoutDungeon, type DungeonLayout } from './dungeonKit';
 import { doorwayClear, dungeonParts, partCollider, windowClear, type Part } from './dungeonParts';
 import { shortcutsOf, type ShortcutPlace } from './shortcutPlan';
 import { landHeight } from './land';
+import { monumentPlaces } from './monumentPlan';
 import { restPoint, shrineColliders, standingStones } from './shrine';
 import { furnish, type GateFn, type SignFn } from './roomFurnish';
 import { padBounds, type Pad } from './sitePads';
@@ -263,6 +264,7 @@ function build(): WorldLayout {
       if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };
     }
   }
+  for (const m of monumentPlaces()) for (const p of m.pads) bucket(padBounds(p), (b) => b.pads.push(p)); // the monuments' level ground: the terrain's alone, not among `w.pads`, which the regions' plans keep off (monumentPlan.ts: a monument is raised last, so nothing laid before it moves)
   w.chunk = (cx, cz) => buckets.get(chunkKey(cx, cz)) ?? EMPTY;
   return w;
 }

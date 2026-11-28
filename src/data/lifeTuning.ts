@@ -225,15 +225,15 @@ export const POI = {
   walls: 2.6, // metres tall the walls of a maze stand
   cell: 4.4, // metres a maze's passages are broad, wall to wall
   /**
-   * Round 68, "greater incentives" to explore: when this many of the seventy secrets are found (all realms together) a gift is given, once:
+   * Round 68, "greater incentives" to explore: when this many of the secrets are found (all realms together) a gift is given, once:
    * star-stones, and Echoes worth `levels` levels at the price of the next (so it keeps its worth from the first hour to the last). The stones
    * come to nine, what one weapon takes to its fifth level (REINFORCE); the Echoes are not in the balance table, as the hoards are not.
    */
   gifts: [
     { at: 6, stones: 1, levels: 1 },
-    { at: 17, stones: 1, levels: 2 },
-    { at: 35, stones: 2, levels: 3 },
-    { at: 60, stones: 2, levels: 4 },
-    { at: 88, stones: 3, levels: 6 }, // (round 73: the Outer Dark's eighteen made it eighty-eight; the thresholds were 6, 15, 30, 50 and 70)
+    { at: 25, stones: 1, levels: 2 },
+    { at: 55, stones: 2, levels: 3 },
+    { at: 95, stones: 2, levels: 4 },
+    { at: 146, stones: 3, levels: 6 }, // (round 73: the Outer Dark's eighteen made it eighty-eight, at 6, 17, 35, 60 and 88; 2026-11-28: the fifty-eight monuments make it a hundred and forty-six)
   ] as readonly { at: number; stones: number; levels: number }[],
 };

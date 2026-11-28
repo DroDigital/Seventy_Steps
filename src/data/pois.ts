@@ -8,6 +8,8 @@
  */
 
 import type { FeatureKind } from '../world/features';
+import type { MonumentSpec } from './monuments';
+import { MONUMENTS } from './monuments';
 import { POIS_BEYOND } from './poisBeyond';
 import { POIS_DREAM } from './poisDream';
 import { POIS_OUTER } from './poisOuter';
@@ -26,7 +28,8 @@ export interface PoiFx {
 /** Where a place stands: at a feature of the region plan, or on the land near a point (metres from the region's south-west corner, as sites are). */
 export type PoiAt =
   | { feature: FeatureKind; nth: number }
-  | { near: readonly [u: number, v: number]; as: 'shore' | 'cliff' | 'clearing' };
+  | { near: readonly [u: number, v: number]; as: 'shore' | 'cliff' | 'clearing' }
+  | { site: readonly [u: number, v: number, face: number] }; // ground of its own, levelled, where its monument is raised: where its middle is, and the way its front looks (degrees: 0 north, 90 east)
 
 export interface PoiDef {
   id: string;
@@ -45,9 +48,10 @@ export interface PoiDef {
   insight?: number; // insight for finding it (default POI.insight for an anomaly or a tale, none for the rest)
   dress?: readonly (readonly [PropKind, number])[]; // what is set about it besides: a kind and how many
   maze?: boolean; // walls of stone laid out about its middle (a clearing for it is found)
+  monument?: MonumentSpec; // the great work raised on its site (data/monuments.ts; world/monumentPlan.ts): walked into, its guard and its chest within
 }
 
-export const POIS: readonly PoiDef[] = [...POIS_WAKING, ...POIS_BEYOND, ...POIS_DREAM, ...POIS_OUTER];
+export const POIS: readonly PoiDef[] = [...POIS_WAKING, ...POIS_BEYOND, ...POIS_DREAM, ...POIS_OUTER, ...MONUMENTS];
 export const poisOf = (region: string): readonly PoiDef[] => POIS.filter((p) => p.region === region);
 export const poiDef = (id: string): PoiDef | undefined => POIS.find((p) => p.id === id);
 

@@ -1,0 +1,153 @@
+/**
+ * The monuments' walls and what spans them (world/monumentKit.ts stands them; render/setShapes.ts holds them with the built pieces): a
+ * length of wall in the stuff it is built of (stone, brick, boards), plain, buttressed, windowed, embattled or fallen; a roof over a
+ * hall, gabled, hipped or broken to its rafters; a gable's triangle; a lintel; the span of an arch over two piers; and a flight of
+ * steps up a mound, its treads laid along the very slope the land takes. In the piece's own frame, feet at the origin, its length
+ * along x, its front toward +z. Render only: geometry.
+ */
+
+import * as THREE from 'three';
+import type { Prop } from '../world/props';
+import { box } from './meshKit';
+import type { Piece, PropMat } from './propShapes';
+import { block, body, DARK, gable, gather, glowOf, lightAt, rnd, stone, stuffOf, TIMBER, WARM } from './workKit';
+
+type Groups = Partial<Record<PropMat, THREE.BufferGeometry[]>>;
+const ss = (t: number): number => t * t * (3 - 2 * t);
+
+/** A wall: `v` 0 plain, 1 buttressed, 2 with arched windows (a few lit), 3 embattled, 4 fallen to broken lengths. */
+export function workWall(p: Prop): Piece[] {
+  const [L, T, H, v] = [p.w * 2, p.d * 2, p.h, p.set?.v ?? 0];
+  const g: Groups = { stone: [] };
+  const main = (g[stuffOf(p)] ??= []);
+  const extra: Piece[] = [];
+  const foot = Math.min(0.9, H * 0.14);
+  g.stone!.push(block(L, foot, T * 1.12, 0, foot / 2, 0, stone(p, 0.74)));
+  if (v === 4) {
+    const n = Math.max(2, Math.round(L / 2.4));
+    for (let i = 0; i < n; i++) {
+      const h = H * (0.4 + 0.6 * rnd(p.seed, i));
+      main.push(block(L / n, h - foot, T, -L / 2 + ((i + 0.5) * L) / n, foot + (h - foot) / 2, 0, body(p, 0.88 + 0.16 * rnd(p.seed, i + 20))));
+    }
+    return gather(g);
+  }
+  main.push(block(L, H - foot, T, 0, foot + (H - foot) / 2, 0, body(p)));
+  g.stone!.push(block(L, 0.26, T * 1.1, 0, H - 0.13, 0, stone(p, 1.1)));
+  if (v === 1) for (let x = -L / 2 + 0.5; x <= L / 2 - 0.3; x += Math.max(2.6, (L - 1) / Math.max(1, Math.round((L - 1) / 3.4)))) g.stone!.push(block(0.62, H * 0.97, T * 1.34, x, H * 0.485, 0, stone(p, 0.9)));
+  if (v === 3) for (let x = -L / 2 + 0.6; x < L / 2 - 0.3; x += 1.7) main.push(block(0.95, 0.9, T * 0.8, x, H + 0.45, 0, body(p, 0.96)));
+  if (v === 2 && L > 2.4) {
+    const n = Math.max(1, Math.round(L / 3.4));
+    const glows: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < n; i++) {
+      const [x, y, wh] = [-L / 2 + ((i + 0.5) * L) / n, H * 0.56, Math.min(3.4, H * 0.36)];
+      g.stone!.push(box(0.95, wh, T + 0.08, x, y, 0, DARK), box(0.62, 0.5, T + 0.08, x, y + wh / 2 + 0.2, 0, DARK)); // the opening and its pointed head, dark on both faces
+      if (rnd(p.seed, i + 40) < 0.34) {
+        glows.push(box(0.78, wh * 0.9, T + 0.14, x, y, 0, WARM));
+        extra.push({ mat: 'glow', light: 'window', at: [x, y, T / 2 + 0.5], glass: [x, y, T / 2 + 0.07] });
+      }
+    }
+    if (glows.length) g.glow = glows;
+  }
+  return gather(g, extra);
+}
+
+/** A roof over a hall: its ridge along x, `p.d` its half span, `p.h` its rise. `v` 0 gabled, 1 hipped, 2 broken to its rafters. */
+export function workRoof(p: Prop): Piece[] {
+  const [L, S, H, v] = [p.w * 2 + 0.9, p.d + 0.5, p.h, p.set?.v ?? 0];
+  const mat = stuffOf(p, 'shingle');
+  const tone = body(p, 0.72, 'shingle');
+  const g: Groups = { [mat]: [] };
+  const cover = g[mat]!;
+  if (v === 1) {
+    cover.push(tintAll(new THREE.ConeGeometry(Math.SQRT2, 1, 4, 2).rotateY(Math.PI / 4).translate(0, 0.5, 0).scale(L / 2, H, S), tone));
+    return gather(g);
+  }
+  const drop = (H * 0.5) / (S - 0.5); // the eave hangs this far under the wall's top
+  const [slope, angle, mid] = [Math.hypot(S, H + drop), Math.atan2(H + drop, S), (H - drop) / 2];
+  const slab = (x: number, len: number, side: number, c = tone): THREE.BufferGeometry => box(len, 0.16, slope, 0, 0, 0, c, 2.4).rotateX(side * angle).translate(x, mid, (side * S) / 2);
+  if (v === 2) {
+    const wood = (g.wood = [] as THREE.BufferGeometry[]);
+    wood.push(box(L, 0.22, 0.22, 0, H, 0, TIMBER));
+    const n = Math.max(2, Math.round(L / 1.7));
+    for (let i = 0; i <= n; i++) for (const side of [-1, 1]) wood.push(box(0.14, 0.2, slope, 0, 0, 0, TIMBER).rotateX(side * angle).translate(-L / 2 + (i * L) / n, mid - 0.1, (side * S) / 2));
+    const m = Math.max(2, Math.round(L / 3));
+    for (let i = 0; i < m; i++) for (const side of [-1, 1]) if (rnd(p.seed, i * 2 + side) < 0.45) cover.push(slab(-L / 2 + ((i + 0.5) * L) / m, L / m, side, body(p, 0.6 + 0.2 * rnd(p.seed, i + 7), 'shingle')));
+    return gather(g);
+  }
+  cover.push(slab(0, L, 1), slab(0, L, -1), box(L, 0.16, 0.34, 0, H + 0.04, 0, body(p, 0.6, 'shingle')));
+  return gather(g);
+}
+
+function tintAll(geo: THREE.BufferGeometry, c: readonly [number, number, number]): THREE.BufferGeometry {
+  const n = geo.getAttribute('position').count;
+  const col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) col.set(c, i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return geo;
+}
+
+/** A gable's triangle over an end wall: `v` 1 with a round window lit from within. */
+export function workGable(p: Prop): Piece[] {
+  const g: Groups = { [stuffOf(p)]: [gable(p.w, p.h, p.d * 2, 0, 0, body(p))] };
+  const extra: Piece[] = [];
+  if (p.set?.v === 1) {
+    const r = Math.min(p.w * 0.22, p.h * 0.24);
+    g.glow = [new THREE.CylinderGeometry(r, r, p.d * 2 + 0.12, 8).rotateX(Math.PI / 2).translate(0, p.h * 0.36, 0)].map((x) => tintAll(x, p.set?.glow ? glowOf(p) : WARM));
+    extra.push({ mat: 'glow', light: p.set?.glow ? 'sigil' : 'window', at: [0, p.h * 0.36, p.d + 0.5], glass: [0, p.h * 0.36, p.d + 0.07] });
+  }
+  return gather(g, extra);
+}
+
+/** A lintel or an entablature: a beam and its cornice, with a line of light along its frieze where its place glows. */
+export function workLintel(p: Prop): Piece[] {
+  const [L, T, H] = [p.w * 2, p.d * 2, p.h];
+  const g: Groups = { [stuffOf(p)]: [block(L, H * 0.68, T, 0, H * 0.34, 0, body(p, 0.95)), block(L * 1.02, H * 0.32, T * 1.16, 0, H * 0.84, 0, body(p, 1.1))] };
+  if (p.set?.glow) g.glow = [-1, 1].map((s) => box(L * 0.92, 0.07, 0.06, 0, H * 0.4, s * (T / 2 + 0.03), glowOf(p)));
+  return gather(g);
+}
+
+/** The span of an arch, stood on two piers: `p.w` its half breadth, `p.h` its height from the springing; the opening is 0.72 of the breadth. */
+export function workArchSpan(p: Prop): Piece[] {
+  const [W, T, H] = [p.w, p.d * 2, p.h];
+  const r = W * 0.72;
+  const ring = Math.max(0.45, W * 0.12);
+  const parts: THREE.BufferGeometry[] = [];
+  const n = 9;
+  for (let i = 0; i < n; i++) { // the voussoirs
+    const phi = ((i + 0.5) / n) * Math.PI;
+    parts.push(box(((Math.PI * (r + ring / 2)) / n) * 1.1, ring, T, 0, 0, 0, body(p, i === (n - 1) / 2 ? 1.14 : 0.94 + 0.08 * (i % 2))).rotateZ(phi - Math.PI / 2).translate(Math.cos(phi) * (r + ring / 2), Math.sin(phi) * (r + ring / 2), 0));
+  }
+  const rows = 6;
+  for (let k = 0; k < rows; k++) { // the spandrels, in courses, behind the ring
+    const [y0, y1] = [(k * r) / rows, ((k + 1) * r) / rows];
+    const cut = Math.sqrt(Math.max(0, r * r - y0 * y0)) + ring * 0.4;
+    if (W - cut > 0.1) for (const s of [-1, 1]) parts.push(block(W - cut, y1 - y0, T * 0.9, (s * (W + cut)) / 2, (y0 + y1) / 2, 0, body(p, 0.9)));
+  }
+  const top = r + ring * 0.7;
+  if (H > top) parts.push(block(W * 2, H - top - 0.3, T * 0.9, 0, top + (H - top - 0.3) / 2, 0, body(p, 0.92)), block(W * 2.06, 0.3, T * 1.1, 0, H - 0.15, 0, body(p, 1.1)));
+  const g: Groups = { [stuffOf(p)]: parts };
+  if (p.set?.glow) g.glow = [box(ring * 0.5, ring * 0.5, T + 0.08, 0, r + ring / 2, 0, glowOf(p))]; // its keystone's sign
+  return gather(g);
+}
+
+/** Steps up a mound's slope: `2 p.w` wide, `2 p.d` the run (the land's own slope), `p.h` the rise, its foot toward +z; cheeks at its sides. */
+export function workStair(p: Prop): Piece[] {
+  const [W, D, H] = [p.w * 2, p.d * 2, p.h];
+  const n = Math.max(3, Math.ceil(H / 0.19));
+  const parts: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < n; k++) {
+    const h = H * (1 - ss((k + 0.5) / n)) + 0.07; // the land's own height there, and a little proud of it
+    parts.push(block(W, h + 0.5, D / n + 0.02, 0, (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / n, stone(p, 1.1 + 0.08 * (k % 2))));
+  }
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { // the cheeks, stepped
+    const h = H * (1 - ss((k + 0.5) / 3)) + 0.55;
+    parts.push(block(0.5, h + 0.5, D / 3, s * (W / 2 + 0.25), (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / 3, stone(p, 0.95)));
+  }
+  return gather({ stone: parts });
+}
+
+/** A paved floor laid on the level: a slab a hand proud of the ground, banded at its rim. */
+export function workFloor(p: Prop): Piece[] {
+  const g: Groups = { [stuffOf(p, 'slab')]: [block(p.w * 2, 0.24, p.d * 2, 0, 0.02, 0, body(p, 0.82, 'slab'))] };
+  return gather(g, p.set?.lit ? [lightAt(p.set.lit, 0, 1.2, 0)] : []);
+}
