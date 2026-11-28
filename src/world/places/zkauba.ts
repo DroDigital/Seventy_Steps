@@ -1,10 +1,15 @@
 /**
- * The terraces of Yaddith (round 71; the alien-base pack's pylons, braced walls, domed bastions and overhead passages, their paint taken off and thrown to a pale metal-stone,
- * and its domes and open frames beyond; docs/BOSS_PLACES.md; round 72: the alien pack replaces pack 11's; round 75: the engines of the city and an arc of power between its pylons): a court walled by braced panels of the planet's metal, with tall tapered pylons at the corners, along the sides and either
- * side of the gate, and a domed bastion at each back corner. Passages run overhead from the pylons across two corners of the court and a covered bridge crosses over
- * the gate between its pylons; two consoles and two braced stands flank the way in; a dish stands on the back wall at either hand. Beyond the walls the city goes on: a hangar, a depot and a keep
- * along the sides, generators humming, a great tower rising behind the open frame, and a craft standing on its legs where it was left. Every few seconds a bolt of green fire leaps from one
- * pylon's top to another's (and, slower, from the tower to a dish), and sparks hum at the tops, the bastions breathe, a green mist lies along the foot of the walls. The fog is held low so the pylons and the passages show over it. Pure: no Three.js.
+ * Yaddith, and the laboratory of Zkauba the wizard ("Through the Gates of the Silver Key"; round 71 and 72: the alien pack's pylons, braced walls, bastions and passages thrown to a pale
+ * metal; round 75: the engines of the city and the arcs between its pylons; 2026-11-28: what the tale names is stood in it). The text's Yaddith is "a dim, fantastic world whose five
+ * multi-coloured suns, alien constellations, dizzily black crags, clawed, tapir-snouted denizens, bizarre metal towers, unexplained tunnels, and cryptical floating cylinders" Carter had
+ * dreamt of, its "labyrinths of inexplicably fashioned metal under a blaze of diverse solar colour". So: five suns of five sizes hang over the back of the city, three in the horror's own
+ * hues, one white, one dying; black crags stand far higher than the towers beyond the walls; plain cylinders of metal float about the court at heights no frame holds; a tunnel's barred
+ * mouth opens in either side wall, pale slime at its lip, for the "primal tunnels that honeycombed the planet" where the wizards' spells keep "the bleached, viscous bholes", and outside
+ * the front wall one of them has broken ground, two bleached loops of it, for the day Yaddith is "a dead world dominated by triumphant bholes". At the back, behind the horror, is the
+ * "metal-walled laboratory": the "light-wave envelope" of "abnormally toughened metal" standing in its ring of light on a dais, consoles beside it and the tablets of Nhing in two ranks,
+ * under the great frame of the back wall. The rest is the city as it stood: a court walled by braced panels with tall tapered pylons, a bastion at each back corner, passages overhead,
+ * a covered bridge over the gate, the tower, hangar, depot, keep, engines and a craft beyond; bolts of green fire leap between the pylons' tops. Design, not text: the forms of the metal
+ * buildings (the tale says only that they are bizarre), the arcs. The fog is held low so the pylons and the passages show over it. Pure: no Three.js.
  */
 
 import type { V3 } from '../../core/geom';
@@ -17,6 +22,12 @@ const METAL: Put = { tint: [0.7, 0.72, 0.68], keep: 0.45 };
 const DARK: Put = { tint: [0.46, 0.5, 0.48], keep: 0.45 };
 const GREEN = [0.5, 1, 0.75] as const;
 const ICE = [0.7, 0.85, 1] as const;
+const BLACK: Put = { tint: [0.12, 0.12, 0.16], keep: 0.15 }; // the crags
+const BLEACHED = [0.86, 0.84, 0.78] as const; // a bhole, and its slime
+// the five suns: (c, metres up, half its breadth, colour): magenta, purple and green are the horror's hues; one is white, one dying
+const SUNS: readonly (readonly [number, number, number, readonly [number, number, number]])[] = [[-41, 44, 3.4, [0.85, 0, 0.45]], [-21, 58, 2, [0.95, 0.95, 1]], [3, 50, 4.6, [0.17, 1, 0.63]], [24, 63, 2.6, [0.42, 0.05, 0.68]], [41, 40, 1.7, [0.42, 0.4, 0.46]]];
+// the floating cylinders: (a, c, metres up to its foot, metres long)
+const CYLINDERS: readonly (readonly [number, number, number, number])[] = [[30, 27, 8, 6], [30, -27, 12, 8], [-6, 31, 16, 5], [-10, -30, 10, 7], [-30, 19, 20, 6], [-31, -17, 13, 9], [54, 21, 15, 7]];
 
 export const zkauba: PlaceFn = (c: Court, h: House) => {
   const G = c.R + (h.reach ?? HOUSE.reach);
@@ -56,7 +67,7 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
   }
 
   // behind the back wall: a great open frame against the sky with the tower of the city rising in it, a craft where it landed, and beyond the side walls the hangars, the depot, the keep and the engines
-  c.add('ay_portal', -B - 2.4, 0, { ...METAL, face: 'in', s: 1.7, walk: true });
+  c.add('ay_portal', -B - 2.4, 0, { ...METAL, face: 'in', s: 1.7 }); // (no collider of its own: a frame; and not laid to be walked over, so it stands)
   c.add('ay_tower', -B - 22, 0, { ...METAL, face: 'in', s: 1.0 });
   c.add('ay_tower', -B - 24, -34, { ...DARK, face: 'in', s: 0.8 });
   c.add('ay_craft', -B - 24, 33, { ...METAL, face: 'in', s: 0.8 });
@@ -64,6 +75,34 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
     [-B - 13, -15, 'ay_dome', 1.2, METAL], [-B - 13, 15, 'ay_gantry', 1.1, DARK],
     [-6, S + 17, 'ay_hangar', 0.9, METAL], [14, -(S + 18), 'ay_depot', 0.8, DARK], [-26, S + 16, 'ay_generator', 1.0, DARK], [-27, -(S + 14), 'ay_keep', 1.0, METAL], [22, S + 15, 'ay_generator', 0.8, DARK],
   ] as const) c.add(id, a, cc, { ...tint, face: 'in', s });
+
+  // the laboratory, at the back under the frame: the light-wave envelope in its ring of light on a dais, consoles at either hand, the tablets of Nhing in two ranks
+  const lab = -B + 5.5;
+  c.add('px_dais', lab, 0, { ...DARK, face: 'front', s: 1.15, walk: true, dye: { glow: [0.4, 0.6, 0.5] } });
+  c.add('wk_egg', lab, 0, { ...METAL, keep: 0.2, s: 3.3, y: 0.1, round: true });
+  c.add('px_ring', lab, 0, { face: 'front', s: 1.2, y: 0.3, dye: { glow: GREEN }, keep: 0.2, walk: true });
+  for (const side of [-1, 1]) {
+    c.add('ay_console', lab - 2.6, side * 5.2, { ...DARK, face: 'front', turn: side * 24 });
+    for (const [a, cc, s] of [[lab + 1.6, 8.2, 0.3], [lab - 1, 11.4, 0.36]] as const) c.add('px_monolith', a, side * cc, { ...DARK, s, face: 'in', dye: { glow: GREEN } });
+  }
+
+  // the tunnels: a barred mouth in either side wall, half in the ground, pale slime at its lip
+  for (const side of [-1, 1]) {
+    c.add('sw_pipe_huge', 1, side * (S - 2.2), { ...DARK, keep: 0.3, face: 'in', s: 3, y: -1.6 });
+    c.emit({ at: [1, side * (S - 6)], y: [0.1, 1.2], r: 2.6, rate: 1.6, life: [4, 7], size: [1.4, 2.4], grow: 1.4, colour: BLEACHED, alpha: 0.16, drift: 0.15, shape: 'wisp', reach: 90 });
+    c.emit({ at: [1, side * (S - 5.6)], y: [0.05, 0.5], r: 2, rate: 1.4, life: [2, 3.4], size: [0.12, 0.22], colour: BLEACHED, alpha: 0.6, rise: 0.1, shape: 'bubble', reach: 70 });
+  }
+  // a bhole that has broken ground outside the front wall: two bleached loops of it, the greater nearer the gate
+  for (const [a, cc, s, turn] of [[G + 13, -44, 3.6, 8], [G + 21, -66, 2.3, -24]] as const) c.add('px_root', a, cc, { face: 'front', turn, s, y: -0.6 * s, keep: 0, dye: { wood: BLEACHED } });
+  c.emit({ at: [G + 13, -58], to: [G + 13, -30], y: [0.2, 6], rate: 2, life: [5, 8], size: [2.4, 4], grow: 1.4, colour: BLEACHED, alpha: 0.14, drift: 0.2, shape: 'wisp', reach: 130 });
+
+  // the black crags, dizzily high beyond the city, and the five suns over its back; the cylinders that float about the court
+  for (const [i, [a, cc]] of ([[-66, 53], [-67, -54], [-34, 70], [-37, -71], [6, 72], [-4, -73]] as const).entries()) c.add(i % 2 ? 'px_shard' : 'px_spire', a, cc, { ...BLACK, face: 'in', height: 48 + (i % 3) * 9, s: i % 2 ? 7 : 3.4, y: -3, turn: i * 37 });
+  for (const [cc, y, s, glow] of SUNS) c.add('px_sphere', -B - 32, cc, { y: y - s, s, face: 'front', dye: { glow }, keep: 0, walk: true, round: true });
+  for (const [i, [a, cc, y, len]] of CYLINDERS.entries()) {
+    c.add('tp_col_mid', a, cc, { ...METAL, keep: 0.3, s: 1.5, height: len, y, walk: true });
+    if (i % 2 === 0) c.emit({ at: [a, cc], y: [y - 0.4, y + len + 0.4], r: 1.4, rate: 1.2, life: [2, 4], size: [0.08, 0.14], colour: ICE, alpha: 0.7, drift: 0.3, shape: 'spark', glow: true, reach: 100 });
+  }
 
   // what hums: sparks at the pylons' tops, the bastions' breath, a green mist along the foot of the walls, a glow in the engines
   for (const side of [-1, 1]) {
