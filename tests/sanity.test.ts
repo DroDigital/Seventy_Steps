@@ -201,7 +201,7 @@ describe('sudden losses', () => {
 });
 
 describe('what sanity does, and what restores it', () => {
-  it('a failing mind deals and takes more damage, until it is Unmoored: then it deals less, and takes more still', () => {
+  it('a failing mind deals less damage and takes more, at every band below Lucid, worse at each', () => {
     const { g, player, deepOne } = scriptedGame();
     const hp = (id: Entity): number => g.ecs.c.health.get(id)!.hp;
     strike(g, player, deepOne, blow(20));
@@ -215,9 +215,12 @@ describe('what sanity does, and what restores it', () => {
       strike(g, deepOne, player, blow(20));
       expect(me - hp(player), `taken at ${sanity}`).toBe(Math.round(20 * SANITY.taken[band]));
     }
-    expect(SANITY.dealt[2]).toBeGreaterThan(1); // (round 23) the fractured still have the strength of the desperate...
-    expect(SANITY.dealt[3]).toBeLessThan(1); // ...and the Unmoored none
-    expect(SANITY.taken[3]).toBeGreaterThan(1);
+    expect(SANITY.dealt[0]).toBe(1); // Lucid is untouched...
+    expect(SANITY.taken[0]).toBe(1);
+    for (let b = 1; b < SANITY.dealt.length; b++) {
+      expect(SANITY.dealt[b], `dealt in band ${b}`).toBeLessThan(SANITY.dealt[b - 1]); // ...and each band below hits weaker (2026-11-28: no band hits harder)
+      expect(SANITY.taken[b], `taken in band ${b}`).toBeGreaterThan(SANITY.taken[b - 1]); // ...and is hit harder
+    }
   });
 
   it('a dose of Laudanum restores sanity on its item frame; with none left nothing happens', () => {
