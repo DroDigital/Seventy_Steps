@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { V3 } from '../src/core/geom';
 import { MOUNT_IDS, MOUNT_TRAVERSAL, type MountId } from '../src/data/mounts';
 import {
-  CREAK, ENGINE_START, ENGINE_STOP, EXHAUST_POP, HARNESS_SHAKE, HORSE_BLOW, HORSE_HALT, HORSE_URGE, HORSE_WHICKER, LIP_FLUTTER, MOUNT_MIX, TAIL_SWISH, TRACE_SHIFT, carBrake, gearShift, hoofBeat, hoofScrape, wheelThump, type Ground,
+  CREAK, HARNESS_SHAKE, HORSE_BLOW, HORSE_HALT, HORSE_URGE, HORSE_WHICKER, LIP_FLUTTER, MOUNT_MIX, TAIL_SWISH, TRACE_SHIFT, hoofBeat, hoofLevel, hoofScrape, wheelThump, type Ground,
 } from '../src/data/mountSounds';
+import { ENGINE_START, ENGINE_STOP, EXHAUST_POP, carBrake, gearShift } from '../src/data/carSounds';
 import type { Sound } from '../src/data/sounds';
 import { SAMPLE_LEVELS } from '../src/data/sampleLevels';
 import { SAMPLE_SETS } from '../src/data/samples';
@@ -194,7 +195,7 @@ describe('mounts, heard (round 50)', () => {
 describe('a ride is present in the mix, not a hush (round 50: the first set was quieter than a footfall and could not be heard)', () => {
   const rms = (sound: Sound, gain: number): { rms: number; peak: number; sec: number } => render(sound.map((l) => ({ ...l, gain: l.gain * gain })));
 
-  it('every sound a ride makes is heard in the mix, under a landed blow (round 61: a ride was 7 to 9 dB over a fight): between -28 and -17 dBFS rms, and never over full scale at its peak', () => {
+  it('every sound a ride makes is heard in the mix, under a landed blow (round 61: a ride was 7 to 9 dB over a fight; 2026-11-28: and under the realm, 3 dB more): between -31 and -19 dBFS rms, and never over full scale at its peak', () => {
     for (const id of MOUNT_IDS) {
       const r = ride(id);
       r.heard.length = 0;
@@ -206,8 +207,8 @@ describe('a ride is present in the mix, not a hush (round 50: the first set was 
       expect(loudest.size).toBeGreaterThan(id === 'automobile' ? 1 : 3);
       for (const [key, h] of loudest) {
         const out = rms(h.sound, h.gain);
-        expect(out.rms, key).toBeGreaterThan(/:(trace|creak|whisper)$/.test(key) ? -36 : -28); // the harness and the breath are asides, not blows
-        expect(out.rms, key).toBeLessThan(-17);
+        expect(out.rms, key).toBeGreaterThan(/:(trace|creak|whisper)$/.test(key) ? -38 : -31); // the harness and the breath are asides, not blows
+        expect(out.rms, key).toBeLessThan(-19);
         expect(out.peak, key).toBeLessThan(0);
         expect(out.sec, key).toBeLessThan(1.3);
       }
@@ -217,11 +218,12 @@ describe('a ride is present in the mix, not a hush (round 50: the first set was 
   it('a hoofbeat at a walk is softer than at a gallop, and at either it is far above the footfall of a person on foot', () => {
     const ground: Ground[] = ['dirt', 'road', 'stone', 'water'];
     const footfall = SAMPLE_LEVELS['sfx/step_dirt1'].rms + 20 * Math.log10(SAMPLE_SETS.stepDirt.gain); // about -35 dBFS
+    const energy = (sound: Sound, gain: number): number => 10 * Math.log10(render(sound.map((l) => ({ ...l, gain: l.gain * gain }))).samples.reduce((e, x) => e + x * x, 0) + 1e-12); // (all of it: a gallop's longer ground thump would dilute its rms)
     for (const g of ground) {
-      const walk = rms(hoofBeat(g, { weight: 0.35 }), MOUNT_MIX.level * MOUNT_MIX.hoof * (0.55 + 0.45 * 0.35));
-      const gallop = rms(hoofBeat(g, { weight: 1 }), MOUNT_MIX.level * MOUNT_MIX.hoof);
-      expect(walk.rms, g).toBeLessThan(gallop.rms - 1.5);
-      expect(walk.rms, g).toBeGreaterThan(footfall + 4); // (round 61: 8, before the ride's level)
+      const [walk, gallop] = [hoofBeat(g, { weight: 0.35 }), hoofBeat(g, { weight: 1 })];
+      const [soft, hard] = [MOUNT_MIX.level * hoofLevel(0.35), MOUNT_MIX.level * hoofLevel(1)];
+      expect(energy(walk, soft), g).toBeLessThan(energy(gallop, hard) - 1.5);
+      expect(rms(walk, soft).rms, g).toBeGreaterThan(footfall + 3); // (round 61: 8, before the ride's level; 4 until 2026-11-28, when a walk's hoof came down 2 dB)
     }
   });
 
@@ -306,7 +308,7 @@ describe('the wheels no longer clatter (round 52)', () => {
   it('the wheels roll under a ceiling: the bed is low-passed low, on every ground, at every speed, for the coaches and the car', () => {
     for (const id of MOUNT_IDS) for (const ground of ['dirt', 'road', 'stone', 'water'] as const) for (const v of [3, 11, 18]) {
       const t = bedTargets(id, v, ground);
-      expect(t.rollHz, `${id} ${ground}`).toBeLessThanOrEqual(id === 'automobile' ? 1250 : 900);
+      expect(t.rollHz, `${id} ${ground}`).toBeLessThanOrEqual(2000); // (2026-11-28: the grit's own, render/audio/rideTextures.ts, has little above 2 kHz; it was white noise held under 900)
       expect(t.roll, `${id} ${ground}`).toBeLessThanOrEqual(0.45);
     }
   });
@@ -501,8 +503,8 @@ describe('the Brassbound Motor Car, heard (dramatic mechanical overhaul)', () =>
     ];
     for (const [name, sound, gain, aside] of cases) {
       const out = render(sound.map((l) => ({ ...l, gain: l.gain * gain * MOUNT_MIX.level })));
-      expect(out.rms, name).toBeGreaterThan(aside ? -36 : -28);
-      expect(out.rms, name).toBeLessThan(-17);
+      expect(out.rms, name).toBeGreaterThan(aside ? -38 : -31); // (2026-11-28: -36 and -28, before the ride came 3 dB under the realm)
+      expect(out.rms, name).toBeLessThan(-19);
       expect(out.peak, name).toBeLessThan(0);
       expect(out.sec, name).toBeLessThan(1.3);
       expect(above(sound, 3200), name).toBeLessThan(0.18);
@@ -510,11 +512,11 @@ describe('the Brassbound Motor Car, heard (dramatic mechanical overhaul)', () =>
   });
 
   it('responds to throttle load, idle lope and low-gear planetary hum, and triggers gear-shift and braking cues during real driving', () => {
-    const idle = bedTargets('automobile', 0, 'road', 0);
-    const pull = bedTargets('automobile', 6, 'road', 5.5);
-    const coast = bedTargets('automobile', 6, 'road', -3.0);
-    const lowGear = bedTargets('automobile', 2.2, 'road', 3.0);
-    const topGear = bedTargets('automobile', 12, 'road', 0);
+    const idle = bedTargets('automobile', 0, 'road', { accel: 0 });
+    const pull = bedTargets('automobile', 6, 'road', { accel: 5.5 });
+    const coast = bedTargets('automobile', 6, 'road', { accel: -3.0 });
+    const lowGear = bedTargets('automobile', 2.2, 'road', { accel: 3.0 });
+    const topGear = bedTargets('automobile', 12, 'road', { accel: 0 });
     expect(idle.engineLope).toBeGreaterThan(0.5);
     expect(pull.engineLoad).toBeGreaterThan(coast.engineLoad + 0.35);
     expect(pull.engine).toBeGreaterThan(coast.engine);
