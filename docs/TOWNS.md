@@ -56,15 +56,18 @@ Counted on every region's plan (`tests/towns.test.ts` holds each realm at 18% or
 
 | | before | after |
 |---|---|---|
-| props stood on the land, all realms | 33,663 | about 44,800 (+33%) |
-| houses: the hub, Arkham, Dunwich, Innsmouth, Providence, Vermont, the Dreamlands | 28, 34, 20, 20, 46, 14, 30 | about 130, 110, 35, 55 (and 140 ruins), 100, 60, 155 |
+| props stood on the land, all realms | 33,663 | 44,726 (+33%) |
+| houses: the hub, Arkham, Dunwich, Innsmouth, Providence, Vermont, the Dreamlands | 28, 34, 20, 20, 46, 14, 30 | 91, 85, 35, 49, 72, 61, 155 |
 | towns and hamlets | 8 | 19 |
-| named features (groves, graveyards, rings, ruins, outcrops, landmarks) | 350 | about 510 |
+| named features (groves, graveyards, rings, ruins, outcrops, camps, landmarks) | 338 | 518 |
+| named buildings and places of the towns | 0 | 61 |
+| foes posted on the land | 1,712 | 1,880 (+10%) |
+| Arkham from 70 m over its south side: draw calls, triangles (the same camera, software renderer's count) | 239, 1.05 M | 285, 1.19 M |
 
 - `data/regionFeatures.ts`: every count of every realm raised by half or more (groves, graveyards, stone rings, ruins, outcrops, landmarks, copses, wayside marks, farmsteads); the foes' camps are as they were.
 - `world/planFill.ts`: the ground's fill 5.4 → 7.6 candidates a chunk times the biome's density, the biome's own scatter 0.35 → 0.5, something by a country road every 18 to 32 metres (30 to 50).
 - `data/foliage.ts`: a third more undergrowth and a fifth more ground cover in every realm that grows anything (drawn only: nothing collides).
-- Foes: a town posts six at most whatever its size. The count of foes rose with the features (about 1,750 → 2,050 posts): more ruins, rings and graveyards each may be held.
+- Foes: a town posts six at most whatever its size, and Ulthar none. The count rose by a tenth with the features: more ruins, rings and graveyards, each of which may be held.
 
 ## Not done, and limits
 
@@ -72,5 +75,5 @@ Counted on every region's plan (`tests/towns.test.ts` holds each realm at 18% or
 - **Innsmouth is not on the sea.** Its square is where it was, in the realm's south-west corner; the shore and Devil Reef are 350 m east. The harbour stands there as a second settlement. Moving the town means moving its Elder Sign, its people and their quests.
 - **Kingsport Head and the Strange High House**, Sentinel Hill, the Witch House, the Whateley farm and Akeley's farm are the dungeons and secrets they were; none was rebuilt.
 - **The alien realms have no settlements**: K'n-yan, Pnakotus, R'lyeh, Yuggoth and the Outer Dark got more ruins, rings and landmarks of their own kinds, not towns.
-- The pictures are of a software renderer; frame times on a GPU were not measured, and a town's blocks now hold three or four times the houses.
+- The pictures are of a software renderer; frame times on a GPU were not measured. A town's blocks hold two to four times the houses: over Arkham the frame is a fifth more draw calls and an eighth more triangles than it was (the table above), on a frame that was already past the spec's 150 draw calls before this work.
 - The demo keeps the university and Arkham with their plans as in the full game.
