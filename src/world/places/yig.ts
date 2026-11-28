@@ -1,10 +1,12 @@
 /**
- * The serpent's coil of Yig (round 71; pack 08's sandstone for the shrine, a length of snake and fangs made in code, docs/BOSS_PLACES.md): the wall is the
- * body of an enormous serpent, ridged along its back, lying in a ring that swells and tightens, its head at the gate. The head is a jaw: two arms of the
- * body flare out from the gate, a row of fangs along the inside of each, two great teeth either side of the way in, and the gate's own door is the
- * teeth of the lower jaw meeting those hung from the upper. In the coil, at the back, stands a shrine of the old sandstone on a plateau of the land itself raised a man's height (round 75: ground, not a block: the court climbs to it on a slope), four columns
- * carrying a beam, a totem, a stone cobra coiled on its post (Animex's snake statue), with masks in the serpent's colours, offerings of bone and a brazier. Four pits are sunk in the court where the coil swells, a man's
- * height deep, the bones of what was given to him thrown in them: skulls, ribs, a fang left standing. Dust walks the ground, drifts pile on the wall's far side. The fog is held low so the coil shows over it. Pure: no Three.js.
+ * The serpent mound of Yig ("The Curse of Yig" and "The Mound"; round 71's coil and round 75's ground, built on 2026-11-28 toward the tales). What the text says and what stands for it:
+ * "Yig, the snake-god of the central plains tribes ... the Father of Serpents": the wall is the ridged body of an enormous serpent lying in a ring, its head at the gate a jaw of fangs (the round's own image), and behind it, on
+ *   the greatest of the mounds, a stone cobra twenty-four metres high rears over the court (Animex's snake statue, drawn out): the god himself, seen from the road over the coil;
+ * the Mound of the second tale, "a lone huge mound" on the Oklahoma plain, and the country of mounds about it: the tumuli stand against the coil's far side all round (they were drifts laid so low they did not show);
+ * "the tom-toms in the Pawnee, Wichita, and Caddo country pounded ceaselessly week in and week out in August, September, and October" to drive him off in the autumn: six great drums stand about the court between the pits;
+ * the medicine-men's "rattles and whistles", the offerings of the rites: the shrine in the coil on its plateau, four columns and a beam, the lesser cobra on its post, masks, bones, braziers, and the four pits of what was given;
+ * Walker and Audrey Davis's one-room cabin with its stone chimney, and their wagon: the cabin of boards stands by the road before the jaw with its chimney, the wagon is in the court where it was left.
+ * K'n-yan's blue light and the shrines of Tulu beside Yig's are not shown: the place keeps the game's few colours. The fog is held low so the coil shows over it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
@@ -38,7 +40,25 @@ export const yig: PlaceFn = (c: Court, h: House) => {
 
   // the body, sunk a little into the ground, and the dunes it has gathered on its far side
   wallAbout(c, 'px_serpent', pts, gate, { ...SCALE, y: -0.55, lap: 0.5 });
-  for (const [i, th] of [0.7, 1.35, 2.0, 2.7, 3.4, 4.1, 4.9, 5.6].entries()) c.add('px_dune', Math.cos(th) * (r(th) + 7.5), Math.sin(th) * (r(th) + 7.5), { ...SAND, face: 'out', turn: 90, s: 1.0 + (i % 3) * 0.3, walk: true });
+  for (const [i, th] of [0.7, 1.35, 2.0, 2.7, 3.4, 4.1, 4.9, 5.6].entries()) c.add('px_dune', Math.cos(th) * (r(th) + 8.5), Math.sin(th) * (r(th) + 8.5), { ...SAND, tint: [0.56, 0.48, 0.34], face: 'out', s: 1.1 + (i % 3) * 0.2, stretch: [1, 1.9, 1] }); // (the mounds: they stand, a body does not walk through them)
+
+  // the Mound, the greatest of them, behind the coil, and Yig reared on it over the court
+  const back = -r(Math.PI);
+  c.add('px_dune', back - 19, 0, { ...SAND, tint: [0.56, 0.48, 0.34], face: 'front', stretch: [38 / 12, 10 / 3, 28 / 8] });
+  c.add('yg_snake', back - 18, 0, { ...SAND, keep: 0.5, face: 'front', s: 3, y: 6.5 });
+
+  // the tom-toms of the autumn rites, about the court between the pits
+  for (const deg of [54, 130, 155, -155, -90, -20]) c.add('px_drum', Math.cos((deg * Math.PI) / 180) * 29, Math.sin((deg * Math.PI) / 180) * 29, { tint: [0.34, 0.28, 0.2], keep: 0.4, dye: { cloth: [0.56, 0.47, 0.33] }, s: 0.9, round: true, turn: deg });
+
+  // the settlers' cabin by the road before the jaw: one room of boards, a plank roof, a stone chimney at its end
+  const [ca, cc0, cw, cd] = [G + 6, 27, 3, 2.5];
+  const boards: Put = { tint: [0.36, 0.3, 0.24], keep: 0.3 };
+  for (const side of [-1, 1]) {
+    c.run('fh_wall', [ca - cw, cc0 + side * cd], [ca + cw, cc0 + side * cd], boards);
+    c.run('fh_wall', [ca + side * cw, cc0 - cd], [ca + side * cw, cc0 + cd], boards);
+  }
+  c.run('fh_floor', [ca, cc0 - cd - 0.4], [ca, cc0 + cd + 0.4], { y: 3.5, stretch: [1, 1, 2 * cw + 0.8], length: 2, walk: true });
+  c.add('px_chimney', ca, cc0 + cd + 0.9, { ...SAND, keep: 0.3, height: 6, s: 0.6 });
 
   // the head: two arms of the body flaring from the gate, fangs along the inside of each, a great tooth either side of the way in
   for (const side of [-1, 1]) {
@@ -83,5 +103,5 @@ export const yig: PlaceFn = (c: Court, h: House) => {
   c.emit({ at: [-r(Math.PI) + 6, -14], to: [G - 12, -14], y: [0.2, 2.2], rate: 3.4, life: [4, 7], size: [1.6, 2.8], grow: 1.4, colour: [0.74, 0.6, 0.4], alpha: 0.2, drift: 0.3, flow: { x: 0.9, z: 0.2 }, shape: 'wisp', reach: 100 });
   c.emit({ at: [b + 4.6, -4.2], to: [b + 4.6, 4.2], y: [1.6, 3.4], rate: 2.6, life: [2, 3.6], size: [0.1, 0.16], colour: [1, 0.6, 0.25], alpha: 0.9, rise: 0.8, drift: 0.3, shape: 'spark', glow: true, reach: 90 });
   for (const side of [-1, 1]) c.emit({ at: [G + 13.5, side * (gate + 10.2)], y: [2.2, 3.4], r: 0.5, rate: 3, life: [2, 3.5], size: [0.5, 1], grow: 1.6, colour: [0.55, 0.85, 0.35], alpha: 0.4, rise: 0.5, shape: 'wisp', glow: true, reach: 100 });
-  return { outline: pts, ahead: G, outer: 12, fogHeight: 3.6, ...ground };
+  return { outline: pts, ahead: G, outer: 14, fogHeight: 3.6, ...ground };
 };
