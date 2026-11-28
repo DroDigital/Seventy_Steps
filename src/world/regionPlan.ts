@@ -190,6 +190,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const ways = planWays(region, props, (x, z) => offSites(x, z, 1.5) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > 3));
   const open = (x: number, z: number): boolean => offSites(x, z, 3) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + 3)); // no secret, nor its guard, chest or walls, on a site's ground or a court's trail
   const pois = planPois(region, features, props, spawns, undefined, open, civics); // after everything, on streams of its own: nothing earlier moves
+  for (const site of pois.sites) if (site.def.maze) for (let i = props.length - 1; i >= 0; i--) if (Math.abs(props[i]!.x - site.x) < MAZE_HALF + 2 && Math.abs(props[i]!.z - site.z) < MAZE_HALF + 2) props.splice(i, 1); // nothing of the land stands in a maze's passages (2026-11-28: a rock shut one)
   props.push(...pois.props);
   spawns.push(...pois.spawns);
   sealWings(props); // (round 110: a house's wing that shuts a yard in is taken off its house, before the foes are settled about the walls that stand)

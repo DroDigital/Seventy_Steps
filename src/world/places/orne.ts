@@ -68,7 +68,7 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   lot(c, 28, 22.5);
   // a little crypt of the old family in the far corner, and the open grave's own plot fenced in iron, its gate toward the way
   c.add('crypt_small', -B + 9, -S + 9, { s: 1.5, face: 'in' });
-  const [f0, f1, g0, g1] = [-B + 9.6, -B + 19.6, 9, 23];
+  const [f0, f1, g0, g1] = [-B + 9.6, -B + 19.6, 10.8, 23]; // (its near side stands off the altar's end: a body passes between them, so the chapel's side is no closed yard; tests/enclosedAudit.test.ts)
   c.run('iron_fence', [f0, g0], [f0, g1], { s: 1.2, face: 'front' });
   c.run('iron_fence', [f1, g0], [f1, g1], { s: 1.2, face: 'front' });
   c.run('iron_fence', [f0, g1], [f1, g1], { s: 1.2, face: 'front' });
