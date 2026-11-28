@@ -29,7 +29,7 @@ export interface HouseAddons {
 /** A house's parts, the same for the renderer and the colliders. A hovel and a stone house take no wing, bay or porch; a house whose wing would shut a yard in has none (`noWing`, sealWings.ts). */
 export function houseAddons(p: Prop): HouseAddons {
   const style = p.style ?? 'clapboard';
-  const solid = style !== 'hovel' && style !== 'stone';
+  const solid = style !== 'hovel' && style !== 'stone' && !p.civic; // (2026-11-28: a town's named building is plain: its own parts are civics.ts's)
   const h = style === 'brick' ? p.h + 1.5 : p.h; // (the walls' height, as the renderer has it)
   const rng = createRng((p.seed ^ SALT) >>> 0);
   // The draws come in this order whatever is taken, so each part's size is the same for every reader.
@@ -43,7 +43,7 @@ export function houseAddons(p: Prop): HouseAddons {
   return {
     wing: solid && wingOn && !p.noWing ? { side, ww, wwd, hw: Math.max(2.6, h * 0.72), at: side * (p.w + ww - 0.35), z0: -(p.d - wwd) + WING_BACK } : null,
     bay: solid && bayOn ? { x: bx, by: 0.4 + h * 0.3 } : null,
-    porch: style === 'clapboard' && porchOn,
+    porch: style === 'clapboard' && porchOn && !p.civic,
     rng,
   };
 }
@@ -54,7 +54,17 @@ export function houseFrame(p: Pick<Prop, 'x' | 'z' | 'yaw'>): (lx: number, lz: n
   return (lx, lz) => ({ x: p.x + lx * k + lz * s, z: p.z - lx * s + lz * k });
 }
 
-/** A house's solid parts beyond its walls, as colliders in the world: a wing's walls, a bay's box, a porch's posts. */
+/** A hall's portico (2026-11-28): how far its columns stand out from the front wall, and their radius. */
+export const PORTICO = { out: 2.3, r: 0.32 };
+
+/** The columns of a hall's portico in the house's frame, (x, z) each: four, the door between the middle two. None for a house that has no portico. */
+export function porticoColumns(p: Prop): [number, number][] {
+  if (p.civic !== 'portico' || p.style === 'hovel') return [];
+  const step = Math.min(p.w * 0.52, 3.4);
+  return [-1.5, -0.5, 0.5, 1.5].map((k) => [k * step, p.d + PORTICO.out]);
+}
+
+/** A house's solid parts beyond its walls, as colliders in the world: a wing's walls, a bay's box, a porch's posts, a portico's columns. */
 export function houseSolids(p: Prop): Collider[] {
   const a = houseAddons(p);
   const at = houseFrame(p);
@@ -72,6 +82,10 @@ export function houseSolids(p: Prop): Collider[] {
       const c = at(sx * 1.15, p.d + 1.5);
       out.push({ kind: 'cylinder', x: c.x, z: c.z, radius: 0.1, y0: p.y - 0.5, y1: p.y + 3.1 });
     }
+  }
+  for (const [lx, lz] of porticoColumns(p)) {
+    const c = at(lx, lz);
+    out.push({ kind: 'cylinder', x: c.x, z: c.z, radius: PORTICO.r + 0.04, y0: p.y - 0.5, y1: p.y + p.h });
   }
   return out;
 }

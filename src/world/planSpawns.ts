@@ -137,7 +137,7 @@ export function settleSpawns(region: RegionDef, props: readonly Prop[], spawns: 
   }
 }
 
-export function planSpawns(region: RegionDef, features: readonly Feature[], roads: readonly Road[], towns: readonly (XZ & { radius: number })[], props: readonly Prop[], rng: Rng): SpawnPoint[] {
+export function planSpawns(region: RegionDef, features: readonly Feature[], roads: readonly Road[], towns: readonly (XZ & { radius: number; haven?: boolean })[], props: readonly Prop[], rng: Rng): SpawnPoint[] {
   const table = region.spawns.table;
   if (Object.keys(table).length === 0) return [];
   const w = worldLayout();
@@ -146,10 +146,11 @@ export function planSpawns(region: RegionDef, features: readonly Feature[], road
   const out: SpawnPoint[] = [];
   const start = w.signs.find((s) => s.id === START_SIGN);
   const early = (x: number, z: number): boolean => !!start && Math.hypot(start.x - x, start.z - z) < FIRST_HOUR;
+  const havens = towns.filter((t) => t.haven);
   const post = (x: number, z: number, yaw: number): boolean => {
     let entity = pick(table, rng());
     for (let k = 0; entity && early(x, z) && !gentle(entity) && k < 6; k++) entity = pick(table, rng()); // (round 46: the first hour's foes are the gentle ones)
-    if (!entity || !clear(x, z) || (early(x, z) && !gentle(entity))) return false;
+    if (!entity || !clear(x, z) || (early(x, z) && !gentle(entity)) || havens.some((t) => Math.hypot(t.x - x, t.z - z) < t.radius)) return false; // (2026-11-28: nothing hunts in Ulthar)
     out.push({ id: `p:${region.id}:${out.length}`, entity, region: region.id, at: { x, z, yaw }, unique: false });
     return true;
   };
@@ -193,7 +194,7 @@ export function planSpawns(region: RegionDef, features: readonly Feature[], road
       post(a.x + nx * side * (off + 1.5) + (b.x - a.x) * 0.15, a.z + nz * side * (off + 1.5) + (b.z - a.z) * 0.15, yaw);
     }
   }
-  for (const t of towns) group(t.x, t.z, 3 + Math.floor(t.radius / 25), 10, t.radius * 0.9);
+  for (const t of towns) if (!t.haven) group(t.x, t.z, Math.min(6, 3 + Math.floor(t.radius / 25)), 10, t.radius * 0.9); // (at most six: 2026-11-28, the towns grew to their plans and their streets are not thicker with foes for it)
   const chunks = ((rect.x1 - rect.x0) * (rect.z1 - rect.z0)) / (WORLD.chunk * WORLD.chunk);
   const scatter = Math.round(chunks * region.spawns.density * 0.45);
   for (let k = 0; k < scatter; k++) post(rect.x0 + rng() * (rect.x1 - rect.x0), rect.z0 + rng() * (rect.z1 - rect.z0), rng() * Math.PI * 2);

@@ -146,9 +146,10 @@ describe('a prop on a slope meets the land (render/propSettle.ts)', () => {
 
 describe("the open world's props on its steepest ground (round 116)", () => {
   // The worst a prop of each kind stood over the air before (measured over every region's plan): its kind and where it stands.
-  // (Round 127: the dungeons' new ground moved the land's fill; the house, the wall and the pyramid are measured again.)
+  // (Round 127: the dungeons' new ground moved the land's fill; the house, the wall and the pyramid are measured again. 2026-11-28: the
+  // land was laid again, thicker and with its towns by their plans: all but the rock are measured again.)
   const WORST: readonly [Prop['kind'], number, number][] = [
-    ['house', 206.9, 585.8], ['wall', 399.6, 723.4], ['ruin', 402.0, 2164.0], ['rock', -1856.1, 2200.0], ['cone', -1747.5, 2094.5], ['pyramid', 33.3, 2165.9],
+    ['house', 100.9, 715.7], ['wall', -50.8, 715.3], ['ruin', -1877.8, 2398.9], ['rock', -1856.1, 2200.0], ['cone', -1566.3, 2087.1], ['pyramid', 422.6, 2100.9],
   ];
   for (const [kind, x, z] of WORST) {
     it(`the ${kind} at ${x}, ${z}: no corner of its footprint stands over the air`, () => {

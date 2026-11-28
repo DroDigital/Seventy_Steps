@@ -91,7 +91,7 @@ const LEXICONS: Readonly<Record<string, Lexicon>> = {
 export const TOLD: Readonly<Record<string, Readonly<Partial<Record<FeatureKind, readonly string[]>>>>> = {
   arkham: { graveyard: ['Christchurch Cemetery', 'Hill Street Burying Ground'], ruin: ["Nahum Gardner's Farm"] },
   dunwich: { circle: ["The Devil's Hop Yard"], graveyard: ['The Dunwich Churchyard'], ruin: ['The Old Bishop Farm'] },
-  innsmouth: { ruin: ['The Marsh Refinery', 'The Gilman House'], graveyard: ['The Marsh Family Plot'] },
+  innsmouth: { ruin: ['The Bygone Lighthouse', 'The Abandoned Railway Station'], graveyard: ['The Marsh Family Plot'] }, // (2026-11-28: the refinery and the Gilman House stand in the town now, data/townPlans.ts)
   providence: { graveyard: ['North Burial Ground', 'Swan Point'] },
   vermont: { outcrop: ['Round Hill Ledge'] },
   dreamlands: { circle: ["The Zoogs' Ring"], ruin: ["The Cats' Terrace"] },

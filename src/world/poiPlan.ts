@@ -13,7 +13,8 @@ import type { RegionDef } from '../data/regions';
 import { getEntity } from '../data/registry';
 import { START_SIGN } from '../data/sites';
 import { POI, WORLD } from '../data/tuning';
-import type { Feature } from './features';
+import type { CivicSite } from './civics';
+import { local, type Feature } from './features';
 import { FIRST_HOUR, gentle, groundOf } from './planSpawns';
 import { worldLayout, type SpawnPoint } from './placements';
 import { makeProp, type Prop } from './props';
@@ -119,7 +120,7 @@ function mazeProps(cx: number, cz: number, rng: Rng): { props: Prop[]; cell: (i:
 }
 
 /** `open`: whether (x, z) may be built or stood on at all (not on a site's ground, nor on the trail to an arena's gate; regionPlan.ts). */
-export function planPois(region: RegionDef, features: readonly Feature[], props: readonly Prop[], posts: readonly SpawnPoint[], defs: readonly PoiDef[] = poisOf(region.id), open: (x: number, z: number) => boolean = () => true): PoiPlan {
+export function planPois(region: RegionDef, features: readonly Feature[], props: readonly Prop[], posts: readonly SpawnPoint[], defs: readonly PoiDef[] = poisOf(region.id), open: (x: number, z: number) => boolean = () => true, civics: readonly CivicSite[] = []): PoiPlan {
   const plan: PoiPlan = { sites: [], props: [], spawns: [] };
   if (!defs.length) return plan;
   const base = groundOf(region, props);
@@ -130,7 +131,10 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
   for (const def of defs) {
     const rng = createRng(hashOf(def.id) ^ SEED ^ WORLD.seed);
     let spot: (XZ & { r: number }) | null = null;
-    if ('feature' in def.at) {
+    if ('civic' in def.at) { // at a town's named building, before its door (2026-11-28)
+      const c = civics.find((x) => x.def.id === (def.at as { civic: string }).civic);
+      if (c) spot = { ...local(c, 0, c.r * 0.62), r: c.r * 0.8 };
+    } else if ('feature' in def.at) {
       const f = features.filter((x) => x.kind === (def.at as { feature: string }).feature)[(def.at as { nth: number }).nth];
       if (f) spot = { x: f.x, z: f.z, r: f.r };
     } else {
