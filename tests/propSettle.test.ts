@@ -11,7 +11,9 @@ import { HOUSE_LOOKS } from '../src/data/houseLooks';
 import { housePieces } from '../src/render/houseMesh';
 import { SETTLE, SETTLE_TUNING, settleOnLand } from '../src/render/propSettle';
 import { propPieces, solids } from '../src/render/propShapes';
+import { REGIONS } from '../src/data/regions';
 import { chunkContent } from '../src/world/chunks';
+import { regionPlan } from '../src/world/regionPlan';
 import { houseAddons } from '../src/world/houseAddons';
 import { propAt, type Prop } from '../src/world/props';
 import { surface } from '../src/world/terrain';
@@ -145,14 +147,20 @@ describe('a prop on a slope meets the land (render/propSettle.ts)', () => {
 });
 
 describe("the open world's props on its steepest ground (round 116)", () => {
-  // The worst a prop of each kind stood over the air before (measured over every region's plan): its kind and where it stands.
-  // (Round 127: the dungeons' new ground moved the land's fill; the house, the wall and the pyramid are measured again. 2026-11-28: the
-  // land was laid again, thicker and with its towns by their plans: all but the rock are measured again.)
-  const WORST: readonly [Prop['kind'], number, number][] = [
-    ['house', 100.9, 715.7], ['wall', -50.8, 715.3], ['ruin', -1877.8, 2398.9], ['rock', -1856.1, 2200.0], ['cone', -1566.3, 2087.1], ['pyramid', 422.6, 2100.9],
-  ];
+  // The worst a prop of each kind stands over the air before it is settled, found over every region's plan (2026-11-28: they were six
+  // places written down, measured again each time the land was laid anew; now the test finds them, so it holds whatever the land is).
+  const cornersOf = (p: Prop): number[][] => {
+    const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+    return (p.d > 0 ? [[-1, -1], [1, -1], [-1, 1], [1, 1]] : [[0, 1], [1, 0], [0, -1], [-1, 0]]).map(([u, v]) => [p.x + u! * p.w * 0.9 * c + v! * (p.d || p.w) * 0.9 * s, p.z - u! * p.w * 0.9 * s + v! * (p.d || p.w) * 0.9 * c]);
+  };
+  const over = (p: Prop): number => Math.max(...cornersOf(p).map(([cx, cz]) => p.y - 0.15 - surface(cx!, cz!)));
+  const all = REGIONS.flatMap((r) => [...regionPlan(r).props.values()].flat());
+  const WORST: readonly [Prop['kind'], number, number][] = (['house', 'wall', 'ruin', 'rock', 'cone', 'pyramid'] as const).map((kind) => {
+    const p = all.filter((q) => q.kind === kind && !q.civic).reduce((best, q) => (over(q) > over(best) ? q : best));
+    return [kind, p.x, p.z];
+  });
   for (const [kind, x, z] of WORST) {
-    it(`the ${kind} at ${x}, ${z}: no corner of its footprint stands over the air`, () => {
+    it(`the ${kind} that stands worst over the air (at ${x.toFixed(1)}, ${z.toFixed(1)}): no corner of its footprint stands over it once settled`, () => {
       const p = chunkContent(chunkOf(x), chunkOf(z)).props.find((q) => q.kind === kind && Math.abs(q.x - x) < 0.1 && Math.abs(q.z - z) < 0.1);
       expect(p, `${kind} at ${x}, ${z}`).toBeDefined();
       const geos = placedPieces(p!);

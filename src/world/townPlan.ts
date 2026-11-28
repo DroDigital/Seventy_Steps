@@ -77,6 +77,7 @@ export function layTowns(towns: readonly TownSite[], g: TownGround): CivicSite[]
     occ.disk(p.x, p.z, r, true);
   };
   const civics = towns.flatMap((t) => layCivics(t, g));
+  for (const t of towns) for (const [lx, lz] of t.town.plan?.lamps ?? []) put(makeProp('lamp', t.x + lx, t.z + lz, rng, 0), 0.8); // the lamps a plan fixes
   /** Whether (x, z) keeps clear of every house's front: its door, step and porch (playtest round 10). */
   const clearOfFronts = (x: number, z: number): boolean =>
     props.every((h) => {
