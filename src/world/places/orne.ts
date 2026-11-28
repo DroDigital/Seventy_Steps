@@ -1,33 +1,42 @@
 /**
- * Simon Orne's burying ground (round 71; packs 05 and 06, the PSX graveyard and castle; docs/BOSS_PLACES.md): a cemetery of the Salem kind,
- * low-walled in rough stone with an iron rail along its top, a gate between two piers each lit with a lantern, a paved way from the gate to the
- * green, burial lots set about it in rows behind iron rails, a rotunda chapel at the back with its two thin towers, an open grave with its coffin
- * beside it (Orne's work: what is dug up is not what was put down), a crypt, and bare trees standing over the wall. The fight is on the open green
- * in the middle; nothing solid stands in it. Pure: no Three.js.
+ * Simon Orne's burying ground ("The Case of Charles Dexter Ward"; round 71, and 2026-11-28: packs 05, 06, 08, 09 and 15, Kenney's kits; docs/BOSS_PLACES.md).
+ * The text's own: Simon Orne of Salem, who came back as his son Jedediah and wrote from Prague as Josef Nadek, and who had the dead up out of their
+ * "essential Saltes"; old burying grounds worked by night, a hole dug to a grave's size and a box carried off; his own warning that "stones are all
+ * chang'd now in Nine groundes out of 10. You are never sure till you question"; and the leaden jars in their two kinds, the tall "Custodes" and the squat
+ * "Materia", with the greenish-black vapour of a raising. So: a burying ground of the Salem kind, low-walled in rough stone, its slate stones in straight
+ * ranks down either side and across the front corners (no railed lots but one family's), a gate between two piers each with its lantern and a paved way
+ * to the green; and his night's work in it: graves open with the earth heaped by them, coffins drawn out, a cart to carry them, the diggers' lantern left
+ * burning, headstones pulled and stacked, bones thrown down, and before the tomb house at the back the altar with the two ranks of jars either side of
+ * it on trestles, Custodes to one hand and Materia to the other. Designed from its hints: the tomb house and its two thin towers, the crypts, the one of
+ * the dead already up. The fight is on the open green in the middle; nothing solid stands in it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
 import type { PlaceFn } from '../enclosurePlace';
-import type { Court } from '../placeKit';
+import type { Court, Put } from '../placeKit';
 import { rectOutline, wallRect } from './common';
 
 const WALL = 2.4; // metres: low, as a burying ground's is, and more than a body climbs
 
-/** A lot: a plot of ground fenced by a low rail, its stones facing the way in, at (a, c) in the court's frame. */
-function lot(c: Court, a: number, cc: number, kind: number): void {
-  const [w, d] = [6.4, 7.4]; // across (along a) and deep (along c)
-  const face = cc > 0 ? 'right' : 'left';
-  const rail = { s: 1.0, height: 0.95, face } as const;
-  for (const side of [-1, 1]) {
-    c.run('gy_rail', [a - w / 2, cc + side * (d / 2)], [a + w / 2, cc + side * (d / 2)], { ...rail, face: 'front' });
+const SLATES = ['gy_stone_1', 'gy_stone_4', 'gy_stone_7', 'gy_stone_4', 'gy_stone_1', 'grave_round', 'gy_stone_7', 'gy_stone_1', 'gy_stone_4', 'grave_broken', 'gy_stone_7', 'cross'] as const;
+const LEAD: Put = { tint: [0.36, 0.37, 0.41], keep: 0.08 };
+
+/** A rank of slate stones from one point of the court to another, one every 2.6 m, all facing the way in; `skip` leaves a place empty. */
+function rank(c: Court, from: readonly [number, number], to: readonly [number, number], k: number, skip: (a: number, cc: number) => boolean): void {
+  const n = Math.floor(Math.hypot(to[0] - from[0], to[1] - from[1]) / 2.6);
+  for (let i = 0; i <= n; i++) {
+    const [a, cc] = [from[0] + ((to[0] - from[0]) * i) / n, from[1] + ((to[1] - from[1]) * i) / n];
+    if (skip(a, cc)) continue;
+    c.add(SLATES[(i * 5 + k * 3) % SLATES.length]!, a, cc, { face: 'front', jitter: 0.12, turn: ((i * 7 + k) % 5) * 3 - 6 });
   }
-  c.run('gy_rail', [a - w / 2, cc - d / 2], [a - w / 2, cc + d / 2], { ...rail, face: 'front' });
-  const stones = ['gy_stone_1', 'grave_round', 'gy_stone_4', 'cross', 'gy_stone_7', 'grave_broken'] as const;
-  for (let i = 0; i < 2; i++) {
-    const id = stones[(kind * 2 + i + (kind % 2)) % 6]!;
-    c.add(id, a - 1.5 + i * 3.2, cc + (cc > 0 ? -1 : 1) * 2.2, { face: cc > 0 ? 'left' : 'right', jitter: 0.25 });
-  }
-  if (kind % 3 === 0) c.add('gy_grave', a + 1, cc + (cc > 0 ? 1.1 : -1.1), { yaw: c.yawAt(c.put(a, cc), 'front'), walk: true });
+}
+
+/** A family's lot: a plot fenced by a low rail on three sides, its stones facing the way in, at (a, c) in the court's frame. */
+function lot(c: Court, a: number, cc: number): void {
+  const [w, d] = [6.4, 7.4];
+  for (const side of [-1, 1]) c.run('gy_rail', [a - w / 2, cc + side * (d / 2)], [a + w / 2, cc + side * (d / 2)], { height: 0.95, face: 'front' });
+  c.run('gy_rail', [a - w / 2, cc - d / 2], [a - w / 2, cc + d / 2], { height: 0.95, face: 'front' });
+  for (const [i, id] of (['grave_round', 'cross', 'gy_stone_4'] as const).entries()) c.add(id, a - 1, cc - 2.2 + i * 2.2, { face: 'front', jitter: 0.15 });
 }
 
 export const orne: PlaceFn = (c: Court, h: House) => {
@@ -50,14 +59,13 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   for (const side of [-1, 1]) c.add('cs_temple_tower', -B + 4, side * 12, { s: 1.1 });
   // the paved way
   for (let a = G - 2; a > c.R + 4; a -= 4) c.add('gy_flag', a, 0, { walk: true, face: 'front', y: 0.04, s: 0.9 });
-  // lots, in ranks down either side and across the front corners
-  let k = 0;
-  for (const side of [-1, 1]) {
-    for (let a = -S + 10; a <= S - 10; a += 8) {
-      if (Math.hypot(a, side * (c.R + 9)) < c.R + 7) continue;
-      lot(c, a, side * (c.R + 9), k++);
-    }
+  // the slate stones in their ranks: two down either side and two across each front corner, none by the ring, in the crypt's corner, under a tree or in the one family's railed lot
+  const taken = (a: number, cc: number): boolean => Math.hypot(a, cc) < c.R + 2.6 || (a < -B + 14 && cc < -S + 14) || (a < -B + 9 && cc > S - 9) || (a > G - 11 && Math.abs(cc) > S - 9) || (Math.abs(a - 28) < 4.6 && Math.abs(cc - 22.5) < 5);
+  for (const [k, side] of ([-1, 1] as const).entries()) {
+    for (const [j, cc] of [c.R + 5.6, c.R + 9.2].entries()) rank(c, [-B + 10, side * cc], [G - 13.2, side * cc], k * 2 + j, taken);
+    for (const [j, a] of [G - 5.4, G - 9].entries()) rank(c, [a, side * 10.4], [a, side * (c.R + 2.6)], k * 2 + j + 4, taken);
   }
+  lot(c, 28, 22.5);
   // a little crypt of the old family in the far corner, and the open grave's own plot fenced in iron, its gate toward the way
   c.add('crypt_small', -B + 9, -S + 9, { s: 1.5, face: 'in' });
   const [f0, f1, g0, g1] = [-B + 9.6, -B + 19.6, 9, 23];
@@ -78,14 +86,28 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   c.add('bn_skull_pyramid', -B + 12.8, -S + 13.2, { face: 'in', s: 1.4, walk: true });
   const altar = -(c.R + 3.4);
   c.add('altar_stone', altar, 0, { face: 'in', s: 1.25 });
-  for (const cc of [-0.95, -0.45, 0.45, 0.95]) c.add('candles', altar, cc, { y: 1.4, s: 1.4, lit: 'torch', walk: true, face: 'in' });
+  for (const cc of [-0.6, 0.6]) c.add('candles', altar, cc, { y: 1.4, s: 1.4, lit: 'torch', walk: true, face: 'in' });
+  // the jars of lead in their two kinds, a rank on a trestle either side of the altar: the tall Custodes to the left, the squat Materia to the right
+  for (const side of [-1, 1]) {
+    c.add('fh_table', altar, side * 5.9, { face: 'left', stretch: [1.1, 1.15, 2.6], tint: [0.3, 0.27, 0.25], keep: 0.3 });
+    for (let i = 0; i < 5; i++) c.add(side > 0 ? 'tp_vase_1' : 'tp_vase_3', altar, side * (4.3 + i * 0.8), { ...LEAD, y: 0.8, s: side > 0 ? 0.95 : 0.7, face: 'in', turn: i * 40 });
+  }
+  // the night's work: two graves open with the earth heaped by them, a cart to carry the boxes with one on it, pulled stones stacked by it, and the diggers' lantern left burning
+  for (const [a, cc, yaw] of [[-13.6, -26.2, 0.2], [-21.4, -23.4, 1.3]] as const) {
+    c.add('gy_grave', a, cc, { yaw, walk: true });
+    c.add('shovel_dirt', a + 1.9, cc + 1.5, { yaw: yaw + 2, s: 1.2 });
+  }
+  c.add('rn_cart', -17.2, -20.4, { yaw: 2.5, s: 1.05, tint: [0.36, 0.32, 0.3], keep: 0.4 });
+  c.add('gy_coffin', -17.2, -20.4, { yaw: 2.5 + 1.5708, y: 1.05, s: 0.9 });
+  for (const [i, id] of (['gy_stone_1', 'gy_stone_7', 'grave_broken'] as const).entries()) c.add(id, -19.6 - i * 0.45, -18.2 + i * 0.3, { yaw: 0.9 + i * 0.12, walk: true, y: 0.25 });
+  c.add('lantern', -15.4, -22.8, { s: 2.4, lit: 'lamp', round: true });
   c.add('chalice', altar, 0, { y: 1.4, s: 1.6, walk: true, face: 'in' });
   // dug up and not put back (web parts, docs/WEB_PARTS.md): coffins half out of the ground, one of the dead risen at the back, crosses by the chapel's path, a candelabrum either side of the altar
-  for (const [a, cc, yaw] of [[-B + 14, -12, 0.5], [-B + 19.5, -19, 2.4], [-B + 13, 27, 1.1]] as const) c.add('wk_coffin', a, cc, { yaw, y: -0.3, tint: [0.4, 0.34, 0.3], keep: 0.5 });
+  for (const [a, cc, yaw] of [[-B + 14, -12, 0.5], [-B + 13.4, -19.5, 2.4], [-B + 13, 27, 1.1]] as const) c.add('wk_coffin', a, cc, { yaw, y: -0.3, tint: [0.4, 0.34, 0.3], keep: 0.5 });
   c.add('wk_crypt', -B + 5.2, 22, { face: 'in', s: 0.85, tint: [0.55, 0.55, 0.58], keep: 0.4 }); // a mausoleum by the chapel
   c.add('wk_skeleton', -B + 9.5, -24, { face: 'in', turn: 30, tint: [0.78, 0.74, 0.66], keep: 0.5 });
   for (const side of [-1, 1]) {
-    c.add('wk_cross', -B + 13, side * 6, { face: 'front', turn: side * 12, tint: [0.5, 0.5, 0.52], keep: 0.4 });
+    c.add('wk_cross', -B + 13, side * 11.4, { face: 'front', turn: side * 12, tint: [0.5, 0.5, 0.52], keep: 0.4 });
     c.add('wk_candelabrum', altar, side * 2.5, { face: 'in', lit: 'torch', flame: 0.45, s: 1.1 });
   }
 
@@ -95,6 +117,7 @@ export const orne: PlaceFn = (c: Court, h: House) => {
     c.add(id, a, cc, { height: hgt, round: true, yaw: a * 3 });
   }
   // what rises from it: a low mist lying along the lots, and over the open grave a thin violet wisp, as of something let go
+  c.emit({ at: [altar + 1.4, 0], r: 1.1, y: [0.2, 1.2], rate: 2.6, life: [3, 5], size: [0.7, 1.3], grow: 2, colour: [0.15, 0.2, 0.16], end: [0.1, 0.12, 0.1], alpha: 0.4, rise: 0.7, drift: 0.2, shape: 'wisp', reach: 70 }); // the greenish-black vapour of a raising
   for (const side of [-1, 1]) c.emit({ at: [-S + 14, side * (c.R + 9)], to: [S - 14, side * (c.R + 9)], y: [0.1, 0.7], rate: 2.2, life: [6, 9], size: [2.2, 3.6], grow: 1.5, colour: [0.46, 0.5, 0.52], alpha: 0.2, drift: 0.12, flow: { x: 0.08, z: 0 }, shape: 'wisp', reach: 60 });
   c.emit({ at: [-B + 14, 14], r: 0.7, y: [0.2, 0.6], rate: 1.4, life: [3, 4.5], size: [0.5, 0.9], grow: 1.8, colour: [0.52, 0.4, 0.7], end: [0.3, 0.28, 0.4], alpha: 0.32, rise: 0.5, drift: 0.2, shape: 'wisp', glow: true, reach: 50 });
   c.emit({ at: [-B + 8, -S + 8], to: [G - 8, -S + 8], y: [0.3, 1.8], rate: 1.6, life: [3, 5], size: [0.08, 0.14], colour: [0.6, 0.55, 0.9], alpha: 0.7, drift: 0.4, rise: 0.1, shape: 'spark', glow: true, reach: 70 }); // and cold lights low over the graves, as of what the earth has not quite kept
