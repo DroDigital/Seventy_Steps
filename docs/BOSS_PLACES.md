@@ -99,6 +99,29 @@ each an outline in the court's frame, and gives a layout its `living`, `under` a
 | Yig | the shrine on a plateau of the land itself raised 1.0 m (it was a solid block with stairs that were not walked), four pits 1.1 m deep where the coil swells with the bones thrown into them |
 | Nug and Yeb | the slime channels are cut in the ground, 0.9 m deep, glowing green, running from each door down toward the gate |
 
+## 2026-11-28: the places laid again from the texts
+
+Asked: "ensure that every boss arena is modeled accurately and redesigned to enhance its overall aesthetic, ensuring that all open-world boss arenas are both
+lore-accurate and visually superior." Each planner was read against its tale and laid again toward what the text names, with the models already baked (no new
+model, no new asset): what the text gives and what is the game's own design is said in each planner's header (`src/world/places/<name>.ts`). The fights are
+untouched: the same centres, radii, gates, bosses and rings, nothing solid in a ring, the way in open (`tests/bossPlaces.test.ts`, `enclosure`, `placeGround`,
+`enclosedAudit`, `bossStand`).
+
+| Place | What the text gives that now stands | Design, not text |
+|---|---|---|
+| The Colour Out of Space | the well in the front yard (the fight's own), the pit where the stone bedded itself, the low house with its brick chimney, the great barn, "wooden sheds and bee-hives near the stone wall on the west", the orchard in rows, the wagon, dead trunks at the rim, grey dust over all; nothing lit but the Colour | the kitchen garden, the lane's rails, the woodpile |
+| The Black Man | "the moss-grown rows of grey standing stones" at "singular angles": eight straight rows that meet at no regular angle, the tallest behind the white stone; the tall grass; a boat rowed out | the coven caught still, two balefires |
+| The Gorgon (Riverside) | the house "with two and a half stories and a great Ionic portico whose pillars reached up as far as the attic and supported a triangular pediment", one column fallen, the gate between stone pillars and the drive of trees, the attic with the canvas, the cellar and its lime, the burning | the kitchen's ruin and well; the stone people are the game's |
+| Martin's Beach | "the cliff-perched Wavecrest Inn" lit over the beach, the cottages, "the hotel wharf" where the floating museum was moored and its hulk, the life-guards' lookouts, the rope lying down the sand into the sea | the derrick, anchors and stores |
+| Simon Orne | a Salem burying ground worked by night: graves open, coffins drawn out, a cart, stones pulled and stacked ("stones are all chang'd now in Nine groundes out of 10"), the leaden jars in two kinds, tall "Custodes" and squat "Materia", either side of the altar | the tomb house and towers, the crypts |
+| Cthulhu (R'lyeh) | "mud, ooze, and weedy Cyclopean masonry" against the walls, the titan blocks "which could have been no mortal staircase" rising to the door, "the hideous monolith-crowned citadel" behind it (blocks thirty metres high, the monolith ninety), the door "like a great barn-door" with "lintel, threshold, and jambs", "an angle which was acute, but behaved as if it were obtuse" | the lagoon, quay and hull, the obelisks |
+| Hastur (Carcosa) | the lake of Hali behind the stage with cloud breaking on its shore, the twin suns half sunk behind it, a pale moon with "the towers of Carcosa" behind it, the Pallid Mask over the proscenium, the tatters of the King (Chambers, whom Lovecraft took the names from) | the theatre itself |
+| Zkauba (Yaddith) | "five multi-coloured suns", "dizzily black crags", "cryptical floating cylinders", the tunnels' mouths and a bhole broken ground outside, the "metal-walled laboratory" with the "light-wave envelope" and the tablets of Nhing | the forms of the metal buildings, the arcs |
+| The Other Gods (Hatheg-Kla) | the peak a crown of naked crags with "slopes of ice" behind, the eclipsed moon in the notch over the horror, the gods' "ships of cloud" beyond the crags, the "Cyclopean symbol fifty cubits wide" graven in the floor of the fight (dark cuts, unlit), the searchers' cairns | the carved stones, the four spires |
+| Shub-Niggurath | she has no place in the text, only the woods and the litany said "near the closed mouth of the cave": the cave's closed mouth stands behind the altar, the Goat's two horns over the grove's back, the three root arches of the way in | the grove itself (the game's design, `canonLooks` false) |
+
+The audits found one fault of the new places, mended: the side of Orne's tomb house was a closed yard between the altar's end and the iron plot (the plot stands a body's breadth off it now).
+
 ## How it is built
 
 - **Models are baked offline.** `tools/models/bake_boss_models.py <work dir>` reads each source with Blender's own importers (`pip install bpy numpy pillow`; the tool's dependency, not the game's), applies the manifest
