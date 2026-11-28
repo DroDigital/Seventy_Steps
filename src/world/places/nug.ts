@@ -1,10 +1,13 @@
 /**
- * The twin mound of Nug and Yeb (round 71; pack 08's temple stone cut black, a trough and obelisks made in code, docs/BOSS_PLACES.md): the Children of
- * Yog-Sothoth in two halves of one house. Either side of the fight a stepped shrine of black basalt rises in three tiers to a coal burning on its top,
- * a doorway at its foot facing the court, a banner of the eclipse over the one (Nug's) and one of the stars over the other (Yeb's); a gallery of arches
- * across the back joins them; and from each door a channel of green slime runs down the court's edge toward the gate, the two drawing together to flank
- * the way in (round 75: the channels are cut in the ground, a man's knee deep and glowing green, the slime running down them toward the gate, and a body may wade them). Black obelisks stand out on the road to it. The heart of the old set, the mound with its mouth, stays at the middle of the back gallery.
- * Embers rise from the coals and the doors; the slime breathes. The fog is held low so the shrines stand over it. Pure: no Three.js.
+ * The twin temples of Nug and Yeb ("The Mound": in K'n-yan stood the temples of "Yig, Tulu, Nug, Yeb, and the Not-to-Be-Named One", and "the rites of Nug and Yeb sickened" Zamacona; "Out of the Aeons" names them with
+ * Shub-Niggurath and Yig; the letters make them the twin spawn of Yog-Sothoth and Shub-Niggurath, and call Yeb "of the whispering mists"; "The Last Test" has "the Black Litany of Nug and Yeb"). The text gives no more of the
+ * place than that: two temples, a rite, black stone as the vaults under K'n-yan are of basalt. So this is designed from those hints (round 71's twin mound, round 75's channels, built on 2026-11-28):
+ * the twins have one house in two halves. Either side of the fight a temple stands: a black stepped pyramid twenty-two metres high outside the wall (the web part's stepped pyramid, cut black), a coal burning on its top, and at
+ *   its foot within the wall its porch of three black tiers and a doorway facing the court, flanked by two black stones; a banner of the eclipse over Nug's, of the stars over Yeb's;
+ * a gallery of arches across the back joins them, and behind it crags of columnar basalt stand over the wall;
+ * from each door a channel of green slime runs down the court's edge toward the gate (cut in the ground, a man's knee deep, a body may wade them): what the rite leaves; skulls are heaped at the doors;
+ * on Yeb's side a mist lies along the court, for the one name the letters give him; on Nug's the coals' embers.
+ * Black obelisks stand out on the road to it. The fog is held low so the temples stand over it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
@@ -21,6 +24,9 @@ const channel = (side: number): PoolSpec => ({
   pts: strip([[-3.9, side * 28.4], [30, side * 28.4], [38.5, side * 6.9]], 1.3),
   depth: 0.9, bank: 1.4, tint: [0.28, 0.52, 0.2], foam: [0.72, 0.95, 0.5], flow: [0.5, side * -0.1], glow: 0.9,
 });
+
+const PYR = 56; // metres from the court's middle line to each temple's pyramid, beyond the side wall
+const TOP = 26 * 0.85 - 1.1; // its top, where the coal burns
 
 export const nug: PlaceFn = (c: Court, h: House) => {
   const G = c.R + (h.reach ?? HOUSE.reach);
@@ -46,7 +52,10 @@ export const nug: PlaceFn = (c: Court, h: House) => {
     for (const [i, [cc, w, d]] of ([[33.2, 12, 18], [34.6, 8, 12.4], [35.8, 5, 7]] as const).entries()) {
       c.add('tp_floor', -6, side * cc, { ...BASALT, face: 'front', stretch: [w / 2.4, 5, d / 2.4], y: i * 2.4 });
     }
-    c.add('px_brazier', -6, side * 35.8, { y: 7.1, s: 1.9, tint: [0.3, 0.26, 0.28], keep: 0.4, lit: 'fire', flame: 1.6 });
+    // the temple itself behind its porch, outside the wall: the stepped pyramid, black, the coal on its top (a block within it: no body walks into its face)
+    c.add('wk_pyramid', -6, side * PYR, { ...BASALT, keep: 0.12, face: 'in', s: 0.85, y: -0.5 });
+    c.add('tp_wall_mid', -6, side * PYR, { ...BASALT, face: 'front', stretch: [22 / 2.4, 3 / 2.4, 20 / 0.48] });
+    c.add('px_brazier', -6, side * PYR, { y: TOP, s: 2.4, tint: [0.3, 0.26, 0.28], keep: 0.4, lit: 'fire', flame: 1.8, walk: true });
     c.add('tp_doorway', -6, side * 27.1, { ...BASALT, face: 'in', s: 0.78, height: 4.6 });
     for (const a of [-10.4, -1.6]) c.add('px_obelisk_s', a, side * 26.9, { ...BASALT, s: 0.8 });
     c.add(side > 0 ? 'tp_flag_stars' : 'tp_flag_eclipse', -6, side * 27.4, { y: 4.7, face: 'in', s: 1.6, walk: true });
@@ -59,6 +68,9 @@ export const nug: PlaceFn = (c: Court, h: House) => {
   c.run('tp_beam', [-31, -27.5], [-31, 27.5], { ...BASALT, y: 6.3, s: 1.2, lap: 0.2 });
   for (const cc of [-18, 0, 18]) c.add('tp_flag_stars', -30.2, cc, { y: 2.6, face: 'front', turn: 180, s: 1.5, walk: true });
 
+  // the crags of columnar basalt behind the back wall, over the gallery
+  for (const [i, [a, cc, k]] of ([[-B - 11, -31, 3.2], [-B - 13, -13, 2.6], [-B - 10, 5, 3.4], [-B - 13, 23, 2.8], [-B - 9, 39, 2.4], [-B - 9, -44, 2.2]] as const).entries()) c.add((['bs_a', 'bs_b', 'bs_c'] as const)[i % 3]!, a, cc, { ...BASALT, keep: 0.15, s: k, face: 'front', turn: i * 67 });
+
   // the channels of slime: from each door along the court's edge toward the gate, then drawing in to run either side of the way, ending at the wall
   for (const side of [-1, 1]) c.add('px_trough', -6, side * 28.4, { ...SLIME, walk: true, s: 1.1, face: 'front' }); // (the door's own trough, the channel running on from it)
   for (const [i, side] of ([-1, 1] as const).entries()) {
@@ -69,10 +81,11 @@ export const nug: PlaceFn = (c: Court, h: House) => {
 
   // what rises: embers from the coals and the doors, the slime's breath and its bubbles, a green haze along the channels
   for (const side of [-1, 1]) {
-    c.emit({ at: [-6, side * 35.8], y: [7.6, 9.6], r: 1, rate: 4, life: [2, 3.6], size: [0.1, 0.18], colour: [1, 0.35, 0.15], end: [0.7, 0.1, 0.1], alpha: 0.9, rise: 1.1, drift: 0.3, shape: 'spark', glow: true, reach: 110 });
+    c.emit({ at: [-6, side * PYR], y: [TOP + 0.6, TOP + 3], r: 1.2, rate: 4, life: [2, 3.6], size: [0.1, 0.18], colour: [1, 0.35, 0.15], end: [0.7, 0.1, 0.1], alpha: 0.9, rise: 1.1, drift: 0.3, shape: 'spark', glow: true, reach: 110 });
     c.emit({ at: [-6, side * 26.6], y: [0.6, 4], r: 1.7, rate: 3, life: [2, 3.4], size: [0.1, 0.16], colour: [1, 0.4, 0.2], alpha: 0.8, rise: 0.5, drift: 0.3, shape: 'spark', glow: true, reach: 90 });
     c.emit({ at: [-3, side * 28.4], to: [30, side * 28.4], y: [surfY, surfY + 0.5], rate: 3.4, life: [2, 3.6], size: [0.1, 0.2], colour: [0.5, 0.95, 0.4], alpha: 0.7, rise: 0.3, drift: 0.2, shape: 'bubble', glow: true, reach: 90 });
     c.emit({ at: [-3, side * 28.4], to: [30, side * 28.4], y: [surfY, surfY + 1.2], rate: 1.6, life: [3, 5], size: [1.4, 2.4], grow: 1.5, colour: [0.35, 0.6, 0.3], alpha: 0.14, rise: 0.15, shape: 'wisp', glow: true, reach: 90 });
   }
+  c.emit({ at: [-24, 30.5], to: [24, 30.5], y: [0.2, 2.4], r: 4, rate: 3, life: [5, 8], size: [2.4, 4], grow: 1.6, colour: [0.5, 0.52, 0.56], alpha: 0.18, drift: 0.3, shape: 'wisp', reach: 100 }); // Yeb's side: the whispering mist
   return { outline: rectOutline(G, S, B), ahead: G, outer: 12, fogHeight: 4, ...ground };
 };
