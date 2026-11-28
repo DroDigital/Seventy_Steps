@@ -87,7 +87,7 @@ for (const shot of shots) {
   }
   await page.evaluate(() => { document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')); });
   await page.waitForTimeout(4000);
-  await page.screenshot({ path: `${out}/${name}.png` });
+  await page.screenshot({ path: `${out}/${name}.png`, timeout: 300000 }); // (a software renderer may take a minute a frame in a town)
   if (info) {
     const n = await page.evaluate(() => ({ calls: window.pipeline.renderer.info.render.calls, triangles: window.pipeline.renderer.info.render.triangles }));
     appendFileSync(info, JSON.stringify({ shot: name, ...n }) + '\n');
