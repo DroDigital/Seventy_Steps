@@ -1,10 +1,13 @@
 /**
- * The black grove of Shub-Niggurath (round 71; trunks, roots and pods grown in code, the packs' dead and living trees for the wood beyond; docs/BOSS_PLACES.md):
- * a wall of trunks that have grown into one another, ten metres of them in a ring that bulges and gathers in lobes, closed but for the way in, which is
- * broad: the grove opens to it between two great trees and under three arches of root, each wider than the last. Pods hang inside the wall, split along a
- * seam, and glow where the grove's mind is; more roots cross the ground between the wall and the fight, none in it. The trees of the wood stand beyond, over
- * the wall, so the grove is seen from within as a shut room of boughs. Spores lift from the ground in six places. The fog is held low so the wall
- * shows over it. Pure: no Three.js.
+ * The black grove of Shub-Niggurath, the Black Goat of the Woods with a Thousand Young (round 71; trunks, roots and pods grown in code, the packs' dead and living trees for the wood beyond;
+ * docs/BOSS_PLACES.md; 2026-11-28: the goat, the cave's mouth and the way in mended). Lovecraft gives her no place, only the woods and the cry: the litany "Ia! Shub-Niggurath! The Black
+ * Goat of the Woods with a Thousand Young!" is chanted in the wooded hills ("The Whisperer in Darkness", recorded "near the closed mouth of the cave where the wooded west slope of Dark
+ * Mountain rises"), and her temples stood in K'n-yan and Mu. So the design is the game's own, a wood that is a body, built toward those hints: a wall of trunks that have grown into
+ * one another, ten metres of them in a ring that bulges and gathers in lobes, closed but for the way in, which is a throat: between two great trees and under three arches of root, each
+ * wider than the last. Over the back of the grove stand the Goat's two horns, thirty metres of them, curving apart against the sky; under them, in the wall behind the altar, is the
+ * closed mouth of a cave, the hollow the litany is said into. The Thousand Young are everywhere: pods hung inside the wall, split along a seam and glowing, nests of eggs, pale growths
+ * at the wall's foot; roots cross the ground between the wall and the fight, none in it. The trees of the wood stand beyond, over the wall, so the grove is seen from within as a shut
+ * room of boughs. Spores lift from the ground in six places. The fog is held low so the wall shows over it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
@@ -23,7 +26,7 @@ export const shub: PlaceFn = (c: Court, h: House) => {
   const gate = h.gate.width / 2 + 0.9;
   const at = (th: number, d: number): [number, number] => [Math.cos(th) * (r(th) + d), Math.sin(th) * (r(th) + d)];
 
-  wallAbout(c, 'px_hedge', pts, gate, { ...BARK, height: 10, lap: 0.4 });
+  wallAbout(c, 'px_hedge', pts, gate, { ...BARK, height: 10, stretch: [1.22, 1, 1], lap: 1 }); // (each trunk a little broader than it grew, lapping the next by a metre: a fifth fewer of them)
 
   // the wood beyond, standing over the wall: dead trees and living, the biggest of them either side of the way in
   const wood = ['gt_dead_4', 'st_maple_3', 'gt_dead_6', 'gt_dead_3'] as const;
@@ -40,8 +43,14 @@ export const shub: PlaceFn = (c: Court, h: House) => {
   }
 
   // the way in: three arches of root over the approach, each wider than the last, and a pod hung on every other post of them
-  for (const [i, a] of [G - 1, G + 6.5, G + 14].entries()) c.add('px_root', a, 0, { ...BARK, face: 'front', s: 1.65 + i * 0.35, jitter: 0.2, walk: true });
+  for (const [i, a] of [G - 1, G + 6.5, G + 14].entries()) c.add('px_root', a, 0, { ...BARK, face: 'front', s: 1.65 + i * 0.35, jitter: 0.2, y: -0.5 }); // (they stand: a root's arch has no collider, and is not a thing laid to be walked over)
   for (const [a, side] of [[G + 2, 1], [G + 10, -1], [G + 17, 1]] as const) c.add('px_pod', a, side * (7.4 + a * 0.05), { tint: [0.8, 0.42, 0.55], keep: 0.5, s: 1.9, jitter: 0.3 });
+
+  // the Black Goat: two horns over the back of the grove, curving apart, and under them the closed mouth of the cave in the wall behind the altar
+  const back = r(Math.PI);
+  for (const side of [-1, 1]) c.add('px_fang_big', -back - 8, side * 9.5, { tint: [0.5, 0.44, 0.42], keep: 0.3, face: side > 0 ? 'left' : 'right', s: 4.6, y: -2, turn: side * -14 });
+  c.add('kc_gate_rock', -back + 3.4, 0, { ...WOOD, face: 'in', s: 2, y: -0.4 });
+  c.emit({ at: [-back + 4, 0], y: [0.4, 6], r: 3.4, rate: 2.4, life: [4, 7], size: [2.4, 4], grow: 1.5, colour: [0.06, 0.03, 0.05], alpha: 0.34, rise: 0.2, drift: 0.2, shape: 'wisp', reach: 110 });
 
   // pods hung inside the wall, in the colour of what is in them; roots across the ground between it and the fight
   for (let i = 0; i < 17; i++) {
