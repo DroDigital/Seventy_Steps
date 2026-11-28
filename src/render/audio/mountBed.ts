@@ -1,48 +1,62 @@
 /**
- * The continuous part of a ride's sound (round 50): what a few short sounds a second cannot make. The chassis' low roar and the
- * wheels rolling (round 52: a soft, low roll that swells a little with the wheel's turn; it was a bandpassed rattle at the wheel's rate,
- * which was metallic and tiring), the air rushing by, the motor car's engine climbing through its gears with its speed, the spectral
- * chariot's cold drone with a breath of wind through it that rises as it quickens. They are made of the audio engine's own context in the effects bus (so the effects
- * setting governs them and the sanity FX bend them), start at nothing and follow `bedTargets` each frame. `bedTargets` is pure.
+ * The continuous part of a ride's sound (round 50; made anew on 2026-11-28, asked: it "sounds static", "too loud and annoying after some
+ * time"): what a few short sounds a second cannot make. It was white noise three ways (a low roar, a roll under a low-pass pulsing at the
+ * wheel's turn, a band of wind swelling on a 4.3 s sine) and, for the car, a drone of oscillators. Now:
+ *   the wheels: grit under the rim, a loop of it for each ground (rideTextures.ts) read by two heads a little apart in rate and panned
+ *     apart (two wheels are never in step), at the rate the speed asks; the grounds crossfaded as they change, a soaked ground's wash beneath;
+ *   the body's rumble: those same wheels through its low resonance, so it is bumpy where they are, not a noise of its own;
+ *   the air: its speed against the rider's (the rig's less the world's wind, and the very gust the grass bends to: mountAudio.ts),
+ *     low and soft (260 to 900 Hz), not a band where the realm's own wind and crickets are;
+ *   the motor car's engine (carEngine.ts), and the dormant spectral chariot's cold drone, as it was.
+ * In the effects bus (the effects setting governs them, the sanity FX bend them), over a high-pass at 38 Hz (nothing an ear hears, only a
+ * speaker's labour and the limiter's), starting at nothing and following `bedTargets` each frame. `bedTargets` is pure.
  */
 import { MOUNT_MIX, type Ground } from '../../data/mountSounds';
 import { MOUNT_TRAVERSAL, type MountId } from '../../data/mounts';
+import { RIDE_AIR, RIDE_WHEELS } from '../../data/rideTuning';
 import type { AudioEngine } from './engine';
+import { createCarEngine, type EngineTargets } from './carEngine';
+import { RIDE_TEXTURE, wheelTexture } from './rideTextures';
 import { noiseSource } from './synth';
 
-export interface BedTargets {
-  rumble: number;
+const GROUNDS: readonly Ground[] = ['dirt', 'road', 'stone', 'water'];
+
+export interface BedTargets extends EngineTargets {
+  /** The wheels' grit: its gain, the rate its loops are read at (the speed's), and its ceiling (a low-pass, Hz). */
   roll: number;
-  /** The roll's cut-off: low for dirt, higher on stone, and the car's tyres a little above a coach's wheels. */
-  rollHz: number;
-  /** The wheel's turn, in Hz: the roll's slow swell. */
   rollRate: number;
+  rollHz: number;
+  /** Each ground's share of the wheels (water's is also a soaked ground's wash under the grit). */
+  grounds: Readonly<Record<Ground, number>>;
+  rumble: number;
+  /** The air rushing by: its gain, and where its band sits (Hz). */
   wind: number;
-  engine: number;
-  /** The engine's firing note, in Hz, and how far its throat is open. */
-  engineHz: number;
-  engineOpen: number;
-  /** Throttle/acceleration load (0..1): opens intake induction growl and warms exhaust body. */
-  engineLoad: number;
-  /** Idle lope modulation depth (0..1): gives the vintage carbureted motor an uneven chug at rest. */
-  engineLope: number;
-  /** Subtle low-gear straight-cut planetary gearbox hum (0..1) and its pitch (Hz). */
-  gearWhine: number;
-  gearHz: number;
+  windHz: number;
   spectral: number;
   /** Where the spectral chariot's breath of wind sits, in Hz: it rises as it quickens. */
   spectralHz: number;
 }
 
+/** What else a bed follows beside the speed and the ground: the car's smoothed change of speed (m/s²) and the slope it climbs (rise a metre), the air's speed against the rider (m/s; the speed's own when not given) and the world's gust there (0..1), how soaked the ground is (0..1), and the share of its level the ear keeps for the beds and for the engine (render/audio/rideEar.ts). */
+export interface BedInput {
+  accel?: number;
+  climb?: number;
+  air?: number;
+  gust?: number;
+  wet?: number;
+  settle?: number;
+  engineSettle?: number;
+}
+
+const NONE: Readonly<Record<Ground, number>> = { dirt: 0, road: 0, stone: 0, water: 0 };
 export const SILENT_BED: BedTargets = {
-  rumble: 0, roll: 0, rollHz: 500, rollRate: 0, wind: 0,
+  roll: 0, rollRate: RIDE_WHEELS.rate[0], rollHz: 1300, grounds: NONE, rumble: 0, wind: 0, windHz: RIDE_AIR.hz[0],
   engine: 0, engineHz: 22, engineOpen: 360, engineLoad: 0, engineLope: 0, gearWhine: 0, gearHz: 180,
   spectral: 0, spectralHz: 450,
 };
 
-/** Where each ground's roll sits (a low-pass: nothing above it), and how much of it there is. */
-const ROLL: Record<Ground, { hz: number; level: number }> = { dirt: { hz: 380, level: 0.85 }, road: { hz: 600, level: 1 }, stone: { hz: 820, level: 1.05 }, water: { hz: 320, level: 0.7 } };
-const WHEEL = 0.5; // metres: a wheel's radius, for its turn
+/** How much of the wheels each ground gives (stone the hardest). */
+const GRIT_LEVEL: Record<Ground, number> = { dirt: 0.9, road: 1, stone: 1.05, water: 0.95 };
 /** The motor car's gears: the speeds each begins at (m/s). The engine's note climbs through one and falls as the next is taken. */
 export const GEARS = [0, 4.5, 9, 13.5, 18.5].map((v) => (v * MOUNT_TRAVERSAL.gallop) / 18) as readonly number[]; // (set for a gallop of 18; round 55 scaled them to the mounts')
 
@@ -61,31 +75,37 @@ export function engineNote(speed: number): number {
   return 22 + 58 * (0.25 + 0.75 * f);
 }
 
-/** What each layer's gain, and the engine's pitch, should be for `id` riding at `speed` over `ground` (nothing for no mount). */
-export function bedTargets(id: MountId | null, speed: number, ground: Ground, accel = 0): BedTargets {
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+
+/** What each layer's gain, rate and band should be for `id` riding at `speed` over `ground` (nothing for no mount). */
+export function bedTargets(id: MountId | null, speed: number, ground: Ground, o: BedInput = {}): BedTargets {
   if (!id) return SILENT_BED;
-  const load = Math.min(1, Math.max(0, speed / MOUNT_TRAVERSAL.gallop));
-  const moving = Math.min(1, Math.max(0, (speed - 0.2) / 1.2));
-  const g = ROLL[ground];
+  const load = clamp01(speed / MOUNT_TRAVERSAL.gallop);
+  const moving = clamp01((speed - 0.2) / 1.2);
   const tyre = id === 'automobile';
+  const settle = o.settle ?? 1;
+  const wet = ground === 'water' ? 0 : clamp01(o.wet ?? 0);
+  const air = clamp01(Math.max(0, o.air ?? speed) / RIDE_AIR.full);
+  const gust = clamp01(o.gust ?? 0.5);
   const hz = engineNote(speed);
   const gear = gearAt(speed);
-  const throttle = tyre ? Math.min(1, Math.max(0.08, 0.28 + load * 0.45 + Math.max(-0.25, Math.min(0.45, accel * 0.08)))) : 0;
-  const lope = tyre ? Math.max(0, 1 - speed / 1.4) : 0;
-  // Straight-cut vintage gearbox hum is softest in high gear and noticeable in 1st & 2nd
-  const gearFactor = gear === 0 ? 1 : gear === 1 ? 0.65 : gear === 2 ? 0.35 : 0.18;
+  const accel = o.accel ?? 0;
+  const throttle = tyre ? clamp01(Math.max(0.08, 0.28 + load * 0.45 + Math.max(-0.25, Math.min(0.45, accel * 0.08)) + Math.max(-0.15, Math.min(0.3, (o.climb ?? 0) * 2.5)))) : 0;
+  const gearFactor = gear === 0 ? 1 : gear === 1 ? 0.6 : gear === 2 ? 0.3 : 0.15; // (a straight-cut gearbox whines in the low gears)
   return {
-    rumble: MOUNT_MIX.bedRumble * load ** 0.75 * moving,
-    roll: MOUNT_MIX.bedRoll * g.level * (tyre ? 0.8 : 1) * load ** 0.9 * moving,
-    rollHz: g.hz * (tyre ? 1.35 : 1),
-    rollRate: Math.max(0, speed) / (2 * Math.PI * WHEEL),
-    wind: MOUNT_MIX.bedWind * load * load,
-    engine: tyre ? MOUNT_MIX.bedEngine * (0.48 + 0.34 * load + 0.18 * throttle) : 0,
+    roll: MOUNT_MIX.bedRoll * GRIT_LEVEL[ground] * (tyre ? 0.85 : 1) * (0.3 + 0.7 * load ** 0.8) * moving * settle,
+    rollRate: (RIDE_WHEELS.rate[0] + (RIDE_WHEELS.rate[1] - RIDE_WHEELS.rate[0]) * clamp01(speed / MOUNT_TRAVERSAL.gallop)) * (tyre ? RIDE_WHEELS.tyre : 1),
+    rollHz: RIDE_WHEELS.ceiling[ground] * (0.8 + 0.2 * load),
+    grounds: { ...NONE, [ground]: 1, ...(wet > 0 && { water: wet * RIDE_WHEELS.wet }) },
+    rumble: MOUNT_MIX.bedRumble * (tyre ? 0.8 : 1) * load ** 0.9 * moving * settle,
+    wind: MOUNT_MIX.bedWind * air * air * (0.6 + 0.8 * gust) * settle,
+    windHz: RIDE_AIR.hz[0] + (RIDE_AIR.hz[1] - RIDE_AIR.hz[0]) * air,
+    engine: tyre ? MOUNT_MIX.bedEngine * (0.55 + 0.25 * load + 0.2 * throttle) * (o.engineSettle ?? 1) : 0, // (the firings come faster with the speed: their own level rises with it)
     engineHz: hz,
-    engineOpen: 290 + 820 * load + 340 * throttle,
+    engineOpen: 300 + 700 * load + 420 * throttle,
     engineLoad: throttle,
-    engineLope: lope,
-    gearWhine: tyre ? 0.14 * moving * gearFactor * (0.35 + 0.65 * load) : 0,
+    engineLope: tyre ? Math.max(0, 1 - speed / 1.4) : 0,
+    gearWhine: tyre ? 0.03 * moving * gearFactor * clamp01((throttle - 0.45) / 0.4) : 0,
     gearHz: 155 + (hz - 22) * 4.4,
     spectral: id === 'chariot' ? MOUNT_MIX.bedSpectral * (0.55 + 0.45 * load) : 0,
     spectralHz: 450 + 950 * load,
@@ -98,169 +118,120 @@ export interface MountBed {
 
 const TAU = 0.1; // seconds a layer takes to follow its target
 
-/** Soft asymmetric tanh saturation curve that warms oscillator harmonics into cast-iron cylinder compression. */
-function warmSaturationCurve(): Float32Array<ArrayBuffer> {
-  const n = 256;
-  const curve = new Float32Array(new ArrayBuffer(n * 4));
-  for (let i = 0; i < n; i++) {
-    const x = (i * 2) / (n - 1) - 1;
-    curve[i] = Math.tanh(x * 2.25 + 0.12 * x * x);
-  }
-  return curve;
-}
-
 export function createMountBed(e: AudioEngine): MountBed {
   let apply: ((t: BedTargets) => void) | null = null;
   e.onStart((ctx) => {
     const sfx = e.sfx;
     if (!sfx) return;
-    const out = ctx.createGain();
-    out.gain.value = MOUNT_MIX.level; // round 61: the ride as a whole, one notch down
-    out.connect(sfx);
+    const master = ctx.createGain();
+    master.gain.value = MOUNT_MIX.level; // round 61: the ride as a whole, one notch down
+    master.connect(sfx);
+    const filter = (type: BiquadFilterType, hz: number, q: number, gain = 0): BiquadFilterNode => {
+      const f = ctx.createBiquadFilter();
+      [f.type, f.frequency.value, f.Q.value, f.gain.value] = [type, hz, q, gain];
+      return f;
+    };
+    const out = filter('highpass', 38, 0.7);
+    out.connect(master);
     const layer = (): GainNode => {
       const g = ctx.createGain();
       g.gain.value = 0;
       g.connect(out);
       return g;
     };
-    const noiseThrough = (...nodes: AudioNode[]): AudioNode => {
-      const src = noiseSource(ctx);
-      src.start(0, Math.random() * 1.9);
-      return nodes.reduce((from, to) => from.connect(to), src as AudioNode);
-    };
-    const filter = (type: BiquadFilterType, hz: number, q: number): BiquadFilterNode => {
-      const f = ctx.createBiquadFilter();
-      f.type = type;
-      f.frequency.value = hz;
-      f.Q.value = q;
-      return f;
-    };
-    const lfo = (hz: number, depth: number, into: AudioParam): OscillatorNode => {
-      const o = ctx.createOscillator();
-      const d = ctx.createGain();
-      o.frequency.value = hz;
-      d.gain.value = depth;
-      o.connect(d).connect(into);
-      o.start();
-      return o;
-    };
     const osc = (type: OscillatorType, hz: number, into: AudioNode, gain: number): OscillatorNode => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.type = type;
-      o.frequency.value = hz;
-      g.gain.value = gain;
+      [o.type, o.frequency.value, g.gain.value] = [type, hz, gain];
       o.connect(g).connect(into);
       o.start();
       return o;
     };
+    const lfo = (hz: number, depth: number, into: AudioParam): void => {
+      const o = ctx.createOscillator();
+      const d = ctx.createGain();
+      [o.frequency.value, d.gain.value] = [hz, depth];
+      o.connect(d).connect(into);
+      o.start();
+    };
 
-    const rumble = layer();
-    noiseThrough(filter('lowpass', 190, 0.7), rumble);
+    const wheels = ctx.createGain(); // both wheels, every ground
+    const ceiling = filter('lowpass', 1300, 0.5);
     const roll = layer();
-    const rollBand = filter('lowpass', 500, 0.5);
-    const pulse = ctx.createGain();
-    pulse.gain.value = 0.88;
-    const wheelTurn = lfo(0, 0.1, pulse.gain);
-    noiseThrough(rollBand, pulse, roll);
+    wheels.connect(ceiling).connect(roll);
+    const rumble = layer();
+    wheels.connect(filter('lowpass', 170, 0.6)).connect(filter('peaking', 88, 1, 6)).connect(rumble);
+    const sides = [-0.35, 0.35].map((at) => {
+      const p = ctx.createStereoPanner();
+      p.pan.value = at;
+      p.connect(wheels);
+      return p;
+    });
+    type Head = { src: AudioBufferSourceNode; gain: GainNode; drift: number };
+    const heads = new Map<Ground, Head[]>();
+    const draw = (ground: Ground): void => { // (a few hundredths of a second each: drawn ahead, one a task, a while after sound starts; or, if a ride is quicker, when it asks)
+      if (heads.has(ground)) return;
+      const x = wheelTexture(ground);
+      const buffer = ctx.createBuffer(1, x.length, RIDE_TEXTURE.rate);
+      buffer.copyToChannel(x, 0);
+      heads.set(ground, sides.map((side, k) => {
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        [src.buffer, src.loop, gain.gain.value] = [buffer, true, 0];
+        src.connect(gain).connect(side);
+        src.start(0, (k * 0.5 + 0.25 * Math.random()) * buffer.duration); // (the two wheels half a loop apart)
+        return { src, gain, drift: k ? 1.017 : 1 };
+      }));
+    };
+    const ahead = (): void => {
+      const next = GROUNDS.find((g) => !heads.has(g));
+      if (!next) return;
+      draw(next);
+      setTimeout(ahead, 60);
+    };
+    setTimeout(ahead, 400);
+
     const wind = layer();
-    const gusts = ctx.createGain(); // (a low wave on a level of its own: on the layer's gain it would be heard with the layer at nothing)
-    gusts.gain.value = 0.75;
-    lfo(0.23, 0.25, gusts.gain);
-    noiseThrough(filter('highpass', 450, 0.7), filter('lowpass', 3200, 0.7), gusts, wind);
+    const windBand = filter('bandpass', RIDE_AIR.hz[0], 0.6);
+    const windSrc = noiseSource(ctx);
+    windSrc.connect(filter('lowpass', 1600, 0.5)).connect(windBand).connect(wind);
+    windSrc.start(0, Math.random() * 1.9);
 
-    // ---- Upgraded 1914 Inline-4 Engine & Drivetrain Synthesis ----
-    const engine = layer();
-    const drive = ctx.createWaveShaper();
-    drive.curve = warmSaturationCurve();
-    drive.oversample = '2x';
-    // Resonant cast-iron exhaust manifold formant (+5.5 dB around 185 Hz) feeding dynamic throttle lowpass
-    const manifold = filter('peaking', 185, 1.7);
-    manifold.gain.value = 5.5;
-    const throat = filter('lowpass', 360, 0.85);
-    const chug = ctx.createGain();
-    chug.gain.value = 0.76;
-    drive.connect(manifold).connect(throat).connect(chug).connect(engine);
-
-    const saw = osc('sawtooth', 22, drive, 0.65);
-    const sub = osc('square', 11, drive, 0.36); // 4-stroke half-order mechanical thump
-    const top = osc('triangle', 44, drive, 0.24); // 2nd firing harmonic
-    const cam = osc('sawtooth', 33.1, drive, 0.14); // 1.5x mechanical roughness/valve-cam texture
-    const firing = lfo(11, 0.22, chug.gain);
-
-    // Living vintage carbureted idle lope (gentle uneven breathing on pitch at low RPM)
-    const lopeDetune = ctx.createGain();
-    lopeDetune.gain.value = 0;
-    lopeDetune.connect(saw.detune);
-    lopeDetune.connect(sub.detune);
-    const lopeOscA = ctx.createOscillator();
-    lopeOscA.frequency.value = 1.75;
-    lopeOscA.connect(lopeDetune);
-    lopeOscA.start();
-    const lopeOscB = ctx.createOscillator();
-    lopeOscB.frequency.value = 2.93;
-    const lopeHalf = ctx.createGain();
-    lopeHalf.gain.value = 0.55;
-    lopeOscB.connect(lopeHalf).connect(lopeDetune);
-    lopeOscB.start();
-
-    // Carburetor intake induction growl (opens under throttle acceleration)
-    const intakeBand = filter('bandpass', 420, 1.5);
-    const intake = ctx.createGain();
-    intake.gain.value = 0.08;
-    noiseThrough(intakeBand, intake, engine);
-
-    // Subtle mechanical valvetrain/fan belt texture (warm, low-passed well below harshness)
-    const valve = ctx.createGain();
-    valve.gain.value = 0.065;
-    noiseThrough(filter('bandpass', 1220, 2.5), valve, engine);
-
-    // Straight-cut vintage planetary gearbox low-gear whirr
-    const gearGain = ctx.createGain();
-    gearGain.gain.value = 0;
-    const gearFilter = filter('lowpass', 820, 1.1);
-    gearFilter.connect(gearGain).connect(engine);
-    const gearOsc = osc('triangle', 180, gearFilter, 0.55);
+    const engine = createCarEngine(ctx, out);
 
     const spectral = layer();
     const swell = ctx.createGain();
     swell.gain.value = 0.75;
     swell.connect(spectral);
-    osc('sine', 55, swell, 0.5);
-    osc('sine', 57.3, swell, 0.5);
-    osc('triangle', 110, swell, 0.18);
-    osc('sine', 82.5, swell, 0.22);
+    for (const [type, hz, gain] of [['sine', 55, 0.5], ['sine', 57.3, 0.5], ['triangle', 110, 0.18], ['sine', 82.5, 0.22]] as const) osc(type, hz, swell, gain);
     const breath = ctx.createGain();
     breath.gain.value = 0.6;
-    noiseThrough(filter('bandpass', 380, 0.6), breath, swell);
+    const breathSrc = noiseSource(ctx);
+    breathSrc.connect(filter('bandpass', 380, 0.6)).connect(breath).connect(swell);
+    breathSrc.start(0, Math.random() * 1.9);
     const whistleBand = filter('bandpass', 450, 4);
     const whistle = ctx.createGain();
     whistle.gain.value = 0.3;
     lfo(0.31, 0.12, whistle.gain);
-    noiseThrough(whistleBand, whistle, swell);
+    const whistleSrc = noiseSource(ctx);
+    whistleSrc.connect(whistleBand).connect(whistle).connect(swell);
+    whistleSrc.start(0, Math.random() * 1.9);
     lfo(0.13, 0.22, swell.gain);
 
     apply = (t) => {
       const at = ctx.currentTime;
       const to = (p: AudioParam, v: number, tau = TAU): void => void p.setTargetAtTime(v, at, tau);
-      to(rumble.gain, t.rumble);
+      if (t.roll > 0 || t.rumble > 0) for (const g of GROUNDS) if (t.grounds[g] > 0) draw(g);
       to(roll.gain, t.roll);
-      to(rollBand.frequency, t.rollHz, 0.25);
-      to(wheelTurn.frequency, t.rollRate, 0.2);
-      to(wind.gain, t.wind, 0.2);
-      to(engine.gain, t.engine, 0.14);
-      to(saw.frequency, t.engineHz, 0.075);
-      to(sub.frequency, t.engineHz * 0.5, 0.075);
-      to(top.frequency, t.engineHz * 2, 0.075);
-      to(cam.frequency, t.engineHz * 1.505, 0.075);
-      to(manifold.frequency, 150 + (t.engineHz - 22) * 1.6, 0.12);
-      to(throat.frequency, t.engineOpen, 0.1);
-      to(firing.frequency, t.engineHz * 0.5, 0.075);
-      to(lopeDetune.gain, t.engineLope * 42, 0.22);
-      to(intake.gain, 0.05 + t.engineLoad * 0.24, 0.12);
-      to(intakeBand.frequency, 280 + t.engineLoad * 440, 0.14);
-      to(gearGain.gain, t.gearWhine, 0.14);
-      to(gearOsc.frequency, t.gearHz, 0.1);
+      to(rumble.gain, t.rumble);
+      to(ceiling.frequency, t.rollHz, 0.25);
+      for (const [ground, pair] of heads) for (const h of pair) {
+        to(h.gain.gain, t.grounds[ground] ?? 0, 0.25);
+        to(h.src.playbackRate, t.rollRate * h.drift, 0.2);
+      }
+      to(wind.gain, t.wind, 0.35);
+      to(windBand.frequency, t.windHz, 0.4);
+      engine(t);
       to(spectral.gain, t.spectral, 0.4);
       to(whistleBand.frequency, t.spectralHz, 0.5);
     };

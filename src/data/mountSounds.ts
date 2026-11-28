@@ -18,14 +18,19 @@ export type Shoe = 'iron' | 'bone';
  * Levels of what is heard of a ride, as the gain each recipe is played at, set so that a hoofbeat at the gallop is as present as
  * a landed blow (about -15 dBFS rms) and a walk's about 5 dB under it; a bed's number is the gain of its bus at a full gallop.
  * These are the mix before `level`, which is made over all of it (round 61: -6 dB, so a gallop's hoofbeat is about -21).
+ * 2026-11-28 (asked: "too loud and annoying after some time", "takes away from the atmosphere"): measured beside Arkham's ambience
+ * (about -21 LUFS), a gallop was level with it and the car at speed 3 dB over it. The hooves are 3 dB softer at the gallop and 2 at
+ * a walk (`hoofLevel`), the asides a little softer, the beds made anew (render/audio/rideTextures.ts) and set to sit under the realm:
+ * a gallop's whole ride and the car's at speed now about 6 dB under its ambience, and both settle a few dB more over a long road
+ * (data/rideTuning.ts `RIDE_EAR`).
  */
 export const MOUNT_MIX = {
   level: 0.5, // round 61: the whole ride, one notch down (-6 dB) in the mix: it ran 7 to 9 dB over a boss fight's whole sound (docs/SOUND.md), and the horse's recorded voice with it
-  hoof: 0.8, // a hoofbeat at its full weight
-  hoofSample: 2.2, // the recorded footfall laid beneath it, pitched down: its set's own gain (0.15 to 0.38) is made up here (round 61: 3)
-  thump: 0.85, // a wheel over a joint or a stone: a soft knock, not a clack (round 61: 1.15, and half as often on road and stone)
-  trace: 1.2, // leather and wood shifting in the harness on a stride
-  creak: 2.2,
+  hoof: 0.58, // a hoofbeat at its full weight (2026-11-28: 0.8)
+  hoofSample: 1.6, // the recorded footfall laid beneath it, pitched down: its set's own gain (0.15 to 0.38) is made up here (round 61: 3; 2026-11-28: 2.2)
+  thump: 0.6, // a wheel over a joint or a stone: a soft knock, not a clack (round 61: 1.15, and half as often on road and stone; 2026-11-28: 0.85, and seldom)
+  trace: 1.0, // leather and wood shifting in the harness on a stride (2026-11-28: 1.2)
+  creak: 1.6, // (2026-11-28: 2.2)
   snort: 1.3,
   nicker: 1.3,
   unhitch: 1.3,
@@ -38,22 +43,25 @@ export const MOUNT_MIX = {
   swish: 1.6, // idle: the tail
   flutter: 1.6, // idle: the lips
   whisper: 1.5, // the spectral chariot's breath and violet crackle
-  pop: 1.15, // the car's exhaust overrun burble, easing off
-  gearShift: 1.1, // vintage sliding-mesh gearbox clunk & throttle catch
-  carBrake: 1.05, // hard braking tyre scrub, brake band & nose dive
+  pop: 0.95, // the car's exhaust overrun burble, easing off (2026-11-28: 1.15, and a burble of a few, not a pop a frame)
+  gearShift: 0.9, // vintage sliding-mesh gearbox clunk & throttle catch (2026-11-28: 1.1, and going up only)
+  carBrake: 0.9, // hard braking tyre scrub, brake band & nose dive (2026-11-28: 1.05, and on a stop only)
   spectralSummon: 0.85,
   spectralDismiss: 0.9,
-  engineStart: 1.15,
-  engineStop: 1.15,
-  bedRumble: 0.7, // the chassis' low roar
-  bedRoll: 0.4, // the wheels rolling: soft, low, and slower than the speed
-  bedWind: 0.24, // the air rushing by, with the square of the speed
-  bedEngine: 0.34,
+  engineStart: 1.0, // (2026-11-28: 1.15)
+  engineStop: 1.0,
+  bedRumble: 0.22, // the body's rumble, the wheels' own bumps through it (2026-11-28: 0.7 of a steady low noise)
+  bedRoll: 0.3, // the wheels' grit (2026-11-28: 0.4 of white noise under a low-pass)
+  bedWind: 0.12, // the air rushing by, with the square of its speed against the rider's and the world's gust (2026-11-28: 0.24)
+  bedEngine: 0.16, // the motor car's firings at full throttle (2026-11-28: 0.34 of four oscillators)
   bedSpectral: 0.16, // (round 61: 0.28, the loudest bed by 3 dB)
 } as const;
 
-/** One hoof coming down: its thud, the hollow of the hoof, and the clack of the shoe on what is hard. `weight` 0..1 at a walk to a gallop. */
-export function hoofBeat(ground: Ground, o: { hind?: boolean; shoe?: Shoe; weight?: number } = {}): Sound {
+/** The gain a hoofbeat of `weight` (0.35 at a walk to 1 at a gallop: systems/mountGait.ts `hoofWeight`) is played at: the gallop's is not so far over the walk's as it was (0.55 + 0.45 of the weight), so a fast ride is not a drumming. */
+export const hoofLevel = (weight: number): number => MOUNT_MIX.hoof * (0.7 + 0.3 * weight);
+
+/** One hoof coming down: its thud, the hollow of the hoof, and the clack of the shoe on what is hard. `weight` 0..1 at a walk to a gallop; `wet` 0..1 how soaked the ground is. */
+export function hoofBeat(ground: Ground, o: { hind?: boolean; shoe?: Shoe; weight?: number; wet?: number } = {}): Sound {
   const hind = o.hind ? 1 : 0;
   const weight = o.weight ?? 1;
   const body = o.hind ? 0.9 : 1;
@@ -68,7 +76,7 @@ export function hoofBeat(ground: Ground, o: { hind?: boolean; shoe?: Shoe; weigh
     if (ground === 'water') layers.push(noise('bandpass', 950, 0.2, 0.36, { to: 320, q: 0.6, attack: 0.008 }));
   } else if (ground === 'dirt') {
     layers.push(
-      tone('sine', 112 * body, 0.13, 0.85, { to: 46 }),
+      tone('sine', 112 * body, 0.13, 0.72, { to: 52 }), // (2026-11-28: 0.85 to 46 Hz: a drumming under a long ride)
       tone('triangle', 200 * body, 0.07, 0.4, { to: 96, filter: { type: 'lowpass', hz: 720 } }),
       noise('bandpass', 720, 0.08, 0.55, { to: 330, q: 0.9 }),
       noise('bandpass', 1500, 0.025, 0.22, { q: 2 }),
@@ -77,15 +85,15 @@ export function hoofBeat(ground: Ground, o: { hind?: boolean; shoe?: Shoe; weigh
     layers.push(
       tone('sine', 120 * body, 0.11, 0.72, { to: 52 }),
       tone('triangle', 330 * body, 0.075, 0.5, { to: 165, filter: { type: 'bandpass', hz: 640, q: 1.5 } }),
-      noise('bandpass', 2700, 0.032, 0.62, { q: 2.4 }),
+      noise('bandpass', 2700, 0.032, 0.42, { q: 2.4 }), // (2026-11-28: 0.62: the clack that tired)
       noise('bandpass', 800, 0.06, 0.3, { to: 400, q: 0.9 }),
     );
   } else if (ground === 'stone') {
     layers.push(
       tone('sine', 128 * body, 0.09, 0.6, { to: 56 }),
-      tone('sine', 540 * body, 0.13, 0.26, { to: 480, attack: 0.002 }),
-      noise('bandpass', 3400, 0.04, 0.8, { q: 3 }),
-      noise('bandpass', 5200, 0.02, 0.35, { q: 4, at: 0.004 }),
+      tone('sine', 540 * body, 0.1, 0.17, { to: 480, attack: 0.002 }), // (2026-11-28: 0.26 for 0.13 s, a ring)
+      noise('bandpass', 3400, 0.04, 0.52, { q: 3 }), // (2026-11-28: 0.8)
+      noise('bandpass', 5200, 0.02, 0.2, { q: 4, at: 0.004 }), // (2026-11-28: 0.35)
     );
   } else {
     layers.push(
@@ -94,7 +102,8 @@ export function hoofBeat(ground: Ground, o: { hind?: boolean; shoe?: Shoe; weigh
       noise('bandpass', 3000, 0.045, 0.28, { at: 0.05, q: 1.5 }),
     );
   }
-  if (weight > 0.62 && o.shoe !== 'bone') layers.push(tone('sine', 66 - 6 * hind, 0.17, 0.5 * (weight - 0.5), { to: 38, attack: 0.004 })); // the ground itself, at a gallop
+  if (weight > 0.62 && o.shoe !== 'bone') layers.push(tone('sine', 66 - 6 * hind, 0.17, 0.32 * (weight - 0.5), { to: 38, attack: 0.004 })); // the ground itself, at a gallop (2026-11-28: 0.5: a sub-bass drumming)
+  if ((o.wet ?? 0) > 0.15 && ground !== 'water') layers.push(noise('bandpass', 1150, 0.07, 0.3 * Math.min(1, o.wet!), { to: 560, q: 0.8, at: 0.006, attack: 0.004 })); // a soaked ground splashes a little (2026-11-28)
   return layers;
 }
 
@@ -164,45 +173,6 @@ export const SPECTRAL_WHISPER: Sound = [
   noise('highpass', 3500, 0.03, 0.1, { at: 0.55 }),
 ];
 
-/** The car's exhaust easing off at speed: a staggered hollow pop and iron-pipe burble. */
-export const EXHAUST_POP: Sound = [
-  noise('lowpass', 540, 0.08, 0.52, { to: 160 }),
-  tone('sine', 82, 0.13, 0.46, { to: 44 }),
-  noise('bandpass', 640, 0.06, 0.34, { at: 0.095, to: 260, q: 1.4 }),
-  tone('sine', 68, 0.11, 0.36, { at: 0.1, to: 40 }),
-  noise('lowpass', 420, 0.08, 0.26, { at: 0.2, to: 140 }),
-  tone('triangle', 56, 0.12, 0.22, { at: 0.205, to: 36, filter: { type: 'lowpass', hz: 220 } }),
-];
-
-/** Vintage sliding-mesh gearbox shift: iron dog-clutch engage clunk, brass lever snick and brief throttle transition. */
-export function gearShift(up: boolean): Sound {
-  return [
-    tone('sine', up ? 118 : 132, 0.12, 0.52, { to: up ? 58 : 66 }),
-    noise('bandpass', up ? 880 : 1020, 0.075, 0.38, { to: 380, q: 1.6 }),
-    noise('lowpass', 520, 0.09, 0.3, { at: 0.055, to: 190 }),
-    tone('sawtooth', up ? 76 : 48, 0.2, 0.26, { at: 0.06, to: up ? 46 : 68, filter: { type: 'lowpass', hz: 340, to: 220 } }),
-    tone('triangle', 260, 0.055, 0.16, { at: 0.012, to: 170, filter: { type: 'lowpass', hz: 700 } }),
-  ];
-}
-
-/** Hard braking in the Brassbound Motor Car: ground-aware rubber tyre scrub, mechanical brake band groan and nose-dive thud. */
-export function carBrake(ground: Ground): Sound {
-  if (ground === 'water') {
-    return [
-      noise('lowpass', 780, 0.34, 0.56, { to: 260, attack: 0.02 }),
-      noise('bandpass', 1350, 0.26, 0.34, { to: 620, q: 0.8, attack: 0.03 }),
-      tone('sine', 78, 0.22, 0.36, { to: 42 }),
-    ];
-  }
-  const hard = ground === 'stone' ? 1 : ground === 'road' ? 0.6 : 0;
-  return [
-    noise('bandpass', 560 + 520 * hard, 0.34, 0.44, { to: 260 + 240 * hard, q: 0.9, attack: 0.025 }),
-    noise('lowpass', 420, 0.3, 0.4, { to: 140, attack: 0.02 }),
-    tone('triangle', 138, 0.28, 0.24, { to: 82, vibrato: [11, 22], attack: 0.03, filter: { type: 'lowpass', hz: 460 } }), // damped brake band groan
-    tone('sine', 74, 0.22, 0.42, { to: 40, at: 0.02 }), // front leaf-spring dive thud
-  ];
-}
-
 /** A great cold wind drawn through a carriage: the spectral chariot's summons. */
 export const SPECTRAL_SUMMON: Sound = [
   noise('bandpass', 420, 0.9, 0.55, { to: 1500, q: 0.8, attack: 0.18 }),
@@ -214,34 +184,6 @@ export const SPECTRAL_DISMISS: Sound = [
   noise('bandpass', 1400, 0.7, 0.45, { to: 320, q: 0.8 }),
   tone('sine', 66, 0.8, 0.4, { to: 34 }),
   tone('triangle', 400, 0.6, 0.1, { to: 240, vibrato: [5, 40] }),
-];
-
-/** The Brassbound Motor Car brought to life: magneto click, three rising compression crank turns, intake cough, and a proud inline-4 catch settling into idle (< 1.25 s). */
-export const ENGINE_START: Sound = [
-  // Magneto brass switch click
-  noise('bandpass', 1650, 0.028, 0.26, { q: 2.2 }),
-  // Three rhythmic crank/starter compression turns climbing in pace
-  tone('sawtooth', 54, 0.14, 0.34, { at: 0.04, to: 68, filter: { type: 'lowpass', hz: 360 } }),
-  noise('bandpass', 880, 0.12, 0.2, { at: 0.04, to: 1050, q: 1.8 }),
-  tone('sawtooth', 62, 0.14, 0.38, { at: 0.2, to: 78, filter: { type: 'lowpass', hz: 400 } }),
-  noise('bandpass', 960, 0.12, 0.22, { at: 0.2, to: 1150, q: 1.8 }),
-  tone('sawtooth', 70, 0.14, 0.42, { at: 0.36, to: 92, filter: { type: 'lowpass', hz: 450 } }),
-  // Carburetor cough & rich inline-4 ignition catch settling into warm idle
-  noise('bandpass', 560, 0.1, 0.44, { at: 0.5, to: 240, q: 1.1 }),
-  tone('sawtooth', 78, 0.58, 0.46, { at: 0.54, to: 42, attack: 0.03, filter: { type: 'lowpass', hz: 540, to: 260 } }),
-  tone('sine', 52, 0.62, 0.48, { at: 0.54, to: 28, attack: 0.025 }),
-  noise('lowpass', 360, 0.52, 0.4, { at: 0.55, to: 140, attack: 0.03 }),
-];
-/** ...and cut off: magneto click, two stumbling compression dies, hollow exhaust sigh and a tiny hot-iron manifold tick (< 1.0 s). */
-export const ENGINE_STOP: Sound = [
-  noise('bandpass', 1550, 0.025, 0.24, { q: 2.2 }),
-  tone('sawtooth', 46, 0.48, 0.48, { at: 0.02, to: 22, filter: { type: 'lowpass', hz: 280, to: 110 } }),
-  tone('sine', 44, 0.46, 0.44, { at: 0.02, to: 24 }),
-  noise('lowpass', 250, 0.42, 0.42, { at: 0.02, to: 75 }),
-  // Final compression stumble + hollow exhaust puff
-  tone('sawtooth', 32, 0.18, 0.32, { at: 0.26, to: 19, filter: { type: 'lowpass', hz: 190 } }),
-  noise('bandpass', 560, 0.08, 0.36, { at: 0.38, to: 210, q: 1.3 }),
-  tone('triangle', 1650, 0.04, 0.035, { at: 0.62, to: 1320 }),
 ];
 
 /**

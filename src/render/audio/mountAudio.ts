@@ -6,54 +6,74 @@
  * them the harness, the timber's creak, the wheels' knocks, a snort at the gallop; the motor car has its engine instead of hooves.
  * Procedural (data/mountSounds.ts), except that the included horse's voice and harness are recordings (round 59: data/plannedSounds.ts,
  * found on Freesound as CC0), which stand alone in front of their recipes by key, and the recipes play where a file has not loaded.
- * Levels are against the impacts: tests/mountAudio.test.ts.
+ * 2026-11-28 (asked: "takes away from the atmosphere", "sounds static", "too loud and annoying after some time"): the ear settles into a
+ * long steady ride and hears it whole again at a change (rideEar.ts); a gallop's and a canter's leading fore strikes hardest and its
+ * first hind lightest, two feet landing together are a flam, each beat strays a little and a few fall soft on earth; a soaked ground
+ * splashes; the air is the world's own wind against the rider (render/windField.ts); the car's cues are carAudio.ts's and the horse's
+ * voice horseAudio.ts's. Levels are against the impacts and the realm's ambience: tests/mountAudio.test.ts, tests/rideSound.test.ts.
  */
 import type { V3 } from '../../core/geom';
+import { CREAK, MOUNT_MIX, NICKER, SNORT, SPECTRAL_DISMISS, SPECTRAL_SUMMON, SPECTRAL_WHISPER, TRACE_SHIFT, UNHITCH, hoofBeat, hoofLevel, wheelThump, type Ground } from '../../data/mountSounds';
+import { ENGINE_START, ENGINE_STOP } from '../../data/carSounds';
 import { MOUNT_TRAVERSAL, type MountId } from '../../data/mounts';
-import {
-  CREAK, ENGINE_START, ENGINE_STOP, EXHAUST_POP, HARNESS_SHAKE, HORSE_BLOW, HORSE_HALT, HORSE_URGE, HORSE_WHICKER, LIP_FLUTTER, MOUNT_MIX, NICKER, SNORT, SPECTRAL_DISMISS, SPECTRAL_SUMMON,
-  SPECTRAL_WHISPER, TAIL_SWISH, TRACE_SHIFT, UNHITCH, carBrake, gearShift, hoofBeat, hoofScrape, wheelThump, type Ground,
-} from '../../data/mountSounds';
+import { HOOF_FEEL, RIDE_AIR, RIDE_EAR } from '../../data/rideTuning';
 import { SAMPLE_SETS, type SampleSetId } from '../../data/samples';
 import { SIM } from '../../data/tuning';
 import type { Sound } from '../../data/sounds';
 import type { Game } from '../../systems/components';
 import { HORSE_TOSS, pawLanded } from '../../systems/horseIdle';
-import { gaitAt, gaitScale, hoofWeight, touchdowns } from '../../systems/mountGait';
-import { gearWithHysteresis } from '../automobileMotion';
+import { LEG, gaitAt, gaitScale, hoofWeight, touchdowns, type GaitKind } from '../../systems/mountGait';
+import { gustAt, windDir } from '../windField';
+import { createCarCues } from './carAudio';
 import { surfaceAt } from './foley';
+import { createHorseVoice, type Later } from './horseAudio';
 import { SILENT_BED, bedTargets, type MountBed } from './mountBed';
+import { settleAfresh, settleRide, settleShare } from './rideEar';
 import type { Sampler } from './sampler';
 
 type Recipe = (key: string, sound: Sound, o?: { at?: V3 | null; gain?: number; range?: number; pitch?: number; vary?: number; pan?: number; level?: number }) => boolean;
 
+/** What the world gives a ride to be heard in (gameAudio.ts): the wind's clock and strength (worldUniforms' uTime and uWind) and how soaked the ground is (render/wetness.ts). */
+export interface RideWorld { time: number; wind: number; wet: number }
+
 const STEP_SET: Record<Ground, SampleSetId> = { dirt: 'stepDirt', road: 'stepRoad', stone: 'stepStone', water: 'stepWater' };
-const THUMP_EVERY: Record<Ground, readonly [number, number]> = { dirt: [6, 10], road: [5, 8.5], stone: [3.8, 6], water: [99, 99] }; // metres between a wheel's thumps (round 68: asked, "way too many noises"; they came every 0.4 s at a gallop)
+const THUMP_EVERY: Record<Ground, readonly [number, number]> = { dirt: [9, 18], road: [7, 14], stone: [5, 10], water: [99, 99] }; // metres between a wheel's thumps (round 68: asked, "way too many noises"; 2026-11-28: seldomer again, and no two alike)
 const PAIR = 0.059; // the second spectral horse's gait, a share of a cycle behind the first (0.37 rad: render/mountCarriage.ts)
 const GALLOP_SNORT = 14 * gaitScale; // m/s: set for a gallop of 18, kept in step with the mounts' (round 55: a gallop of 10.5 never reached 14)
-/** How often a ride speaks (round 68: a horse that was heard every second or two was "unrealistic"; the hooves are the ride, the rest is an aside): seconds between each, and the share of the reins' slaps it answers. */
-const RIDE = {
-  creak: [8, 16] as const, trace: [6, 14] as const, snort: [18, 34] as const, whisper: [8, 16] as const, idle: [10, 22] as const,
-  answer: 0.4, answerGap: 5, // the eager huff after a slap, and the least time between two of them
-};
+/** How often a ride speaks besides its hooves (round 68: a horse heard every second or two was "unrealistic"): seconds between each. */
+const RIDE = { creak: [8, 16] as const, trace: [6, 14] as const, snort: [18, 34] as const, whisper: [8, 16] as const, idle: [10, 22] as const };
 
 const between = ([a, b]: readonly [number, number]): number => a + (b - a) * Math.random();
-const around = (spread: number, middle = 1): number => middle - spread / 2 + spread * Math.random();
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
-/** What a standing horse does to pass the time, and how often (weights): the skeletons' team only shakes its harness, its breath being the whisper's. */
-const IDLE_NOISES = [['blow', 3], ['whicker', 2.5], ['shake', 2], ['snort', 2], ['swish', 1.5], ['flutter', 1]] as const;
-type Idle = (typeof IDLE_NOISES)[number][0];
+/** How hard `leg` strikes in a gait of `kind`: a canter and a gallop lead with the left fore, which lands heaviest, after the right hind, which lands lightest. */
+export const hoofAccent = (kind: GaitKind, leg: number): number =>
+  kind === 'canter' || kind === 'gallop' ? (leg === LEG.LF ? HOOF_FEEL.lead : leg === LEG.RH ? HOOF_FEEL.first : 1) : 1;
+
+/**
+ * The air a rider feels, past what the world's wind already gives the realm's ambience (m/s): its speed against the rig is the rig's
+ * own less the wind's, and what riding adds to the noise of it is the square of that less the square of the wind's (a head wind more, a
+ * tail wind less, a gust as it comes). The speed's own where the world is not told.
+ */
+export function airAgainst(speed: number, yaw: number, wind: { x: number; z: number; speed: number }): number {
+  const [vx, vz] = [Math.sin(yaw) * speed, Math.cos(yaw) * speed]; // (yaw 0 faces +z)
+  const [rx, rz] = [vx - wind.x * wind.speed, vz - wind.z * wind.speed];
+  return Math.sqrt(Math.max(0, rx * rx + rz * rz - wind.speed * wind.speed));
+}
 
 export interface MountAudio {
   /** Delta seconds between consecutive render frames; called only while the world advances. */
-  update(dt: number, seconds?: number): void;
+  update(dt: number, seconds?: number, world?: RideWorld): void;
   /** Play has stopped (a menu, the title): the beds go quiet. */
   pause(): void;
 }
 
-export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 'play'>, bed?: MountBed): MountAudio {
+export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 'play'>, bed?: MountBed, groundAt: (g: Game, x: number, y: number, z: number) => Ground = surfaceAt): MountAudio {
   /** Every sound of a ride goes through the one level (round 61), which the recipe applies after a recording's own clamp at 1 is made: a true cut, the horse's voice too. */
   const recipe: Recipe = (key, sound, o = {}) => play(key, sound, { ...o, level: (o.level ?? 1) * MOUNT_MIX.level });
+  const later: Later[] = []; // what comes a moment after: a horse's answer, a flam's second foot
+  const horse = createHorseVoice(g, recipe, later);
+  const car = createCarCues(recipe);
   let active: MountId | null = null;
   let last: V3 | null = null;
   let phase = 0;
@@ -65,20 +85,16 @@ export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 
   let traceIn = 2;
   let whisperIn = 5;
   let lastSpeed = 0;
-  let carGear = 0;
-  let shiftReadyAt = 0;
-  let brakeReadyAt = 0;
-  let carAccel = 0;
+  let accel = 0; // smoothed, m/s²
+  let climb = 0; // smoothed rise a metre
   let snortIn = 12;
   let idleIn = 8;
   let ridden = 0; // seconds of this ride
-  let answeredAt = -99; // when, in them, the horse last huffed at the reins
   let galloping = false;
-  let idleLast: Idle | null = null;
-  let tossed = false; // the head went up after the last noise: the harness has spoken, and the next is not a shake
   let pawClock: number | null = null;
+  let busy = 0; // seconds the ear has ridden steadily (rideEar.ts)
+  let heard: { kind: GaitKind | 'idle' | 'drive'; ground: Ground } | null = null;
   const seen = { struck: 0, halts: 0 }; // the driver's slaps and hard pulls already heard (systems/mountReins.ts)
-  const later: { in: number; play: () => void }[] = []; // a horse answers a moment after the hand
 
   const reset = (from: number): void => {
     phase = from;
@@ -87,87 +103,41 @@ export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 
     creakIn = between([2, RIDE.creak[0]]);
     traceIn = between([1.5, RIDE.trace[0]]);
     whisperIn = between([3, RIDE.whisper[0]]);
-    lastSpeed = 0;
-    carGear = 0;
-    shiftReadyAt = 0.25;
-    brakeReadyAt = 0.4;
-    carAccel = 0;
+    [lastSpeed, accel, climb, busy, heard, ridden, galloping, pawClock] = [0, 0, 0, 0, null, 0, false, null];
     snortIn = between([0, 6]); // the first gallop of a ride is announced, the next ones seldom
     idleIn = between([6, RIDE.idle[0]]);
-    answeredAt = -99;
-    ridden = 0;
-    galloping = false;
     seen.struck = g.player.mount.reins.struck;
     seen.halts = g.player.mount.reins.halts;
     later.length = 0;
-    tossed = false;
-    pawClock = null;
+    horse.reset();
+    car.reset();
     g.player.mount.idleToss = null;
     bed?.set(SILENT_BED);
   };
-  const strike = (id: MountId, leg: number, speed: number, pair: boolean): void => {
+  /** One foot down: the recipe on this ground (and the recorded footfall beneath, for the included horse), at its gait's accent, a little astray, settled with the ride. */
+  const strike = (id: MountId, leg: number, speed: number, pair: boolean, o: { share: number; wet: number; flam: boolean }): void => {
     const weight = hoofWeight(speed);
     const hind = leg >= 2;
     const pan = (leg % 2 === 0 ? -0.3 : 0.3) * (pair ? -1 : 1);
     const shoe = id === 'chariot' ? 'bone' : 'iron';
-    recipe(`mount:${id}:hoof:${leg}${pair ? 'b' : ''}`, hoofBeat(ground, { hind, shoe, weight }), { gain: MOUNT_MIX.hoof * (0.55 + 0.45 * weight) * (pair ? 0.65 : 1), pitch: hind ? 0.94 : 1.02, vary: 0.4, pan });
-    if (id === 'grey') sampler?.play(SAMPLE_SETS[STEP_SET[ground]], { gain: MOUNT_MIX.hoofSample * MOUNT_MIX.level * weight * weight, pan, pitch: 0.7 + 0.14 * weight - (hind ? 0.05 : 0) });
+    const soft = ground === 'dirt' && Math.random() < HOOF_FEEL.soft.share ? HOOF_FEEL.soft.gain : 1;
+    const feel = hoofAccent(gaitAt(speed).kind, leg) * 10 ** (((Math.random() * 2 - 1) * HOOF_FEEL.stray) / 20) * soft * (o.flam ? HOOF_FEEL.flam : 1) * o.share;
+    recipe(`mount:${id}:hoof:${leg}${pair ? 'b' : ''}`, hoofBeat(ground, { hind, shoe, weight, wet: o.wet }), { gain: hoofLevel(weight) * feel * (pair ? 0.65 : 1), pitch: hind ? 0.94 : 1.02, vary: 0.6, pan }); // (2026-11-28: vary 0.4: no two hooves land alike)
+    if (id === 'grey') sampler?.play(SAMPLE_SETS[STEP_SET[ground]], { gain: MOUNT_MIX.hoofSample * MOUNT_MIX.level * weight * weight * feel, pan, pitch: 0.7 + 0.14 * weight - (hind ? 0.05 : 0) });
   };
-
-  const spread = (width: number): number => (Math.random() - 0.5) * width;
-  /** The reins on its back: the slap itself is not heard (round 60: asked to go, "annoying over time"; the hands still show it), only the horse's eager huff a moment after (not every time: a horse that answered every slap would be a machine). */
-  const slap = (id: MountId): void => {
-    if (id === 'grey' && ridden - answeredAt >= RIDE.answerGap && Math.random() < RIDE.answer) {
-      answeredAt = ridden;
-      later.push({ in: between([0.26, 0.38]), play: () => recipe('mount:grey:urge', HORSE_URGE, { gain: MOUNT_MIX.urge, pitch: around(0.18, 1), vary: 0.5, pan: spread(0.3) }) });
-    }
-  };
-  /** A hard pull at speed: the blow through the nose, the hooves braking, and the harness shaken as the head goes up. */
-  const halt = (id: MountId, speed: number): void => {
-    const load = Math.min(1, speed / MOUNT_TRAVERSAL.gallop);
-    if (id === 'grey') recipe('mount:grey:halt', HORSE_HALT, { gain: MOUNT_MIX.halt * (0.6 + 0.4 * load), pitch: around(0.16, 1), vary: 0.5, pan: spread(0.3) });
-    recipe(`mount:${id}:scrape`, hoofScrape(ground), { gain: MOUNT_MIX.scrape * (0.5 + 0.5 * load), pitch: around(0.2, 1), vary: 0.4, pan: spread(0.3) });
-    later.push({ in: between([0.2, 0.32]), play: () => recipe(`mount:${id}:shake`, HARNESS_SHAKE, { gain: MOUNT_MIX.shake * (0.55 + 0.45 * load), pitch: around(0.2, id === 'chariot' ? 0.85 : 1), vary: 0.5, pan: spread(0.3) }) });
-    if (id === 'chariot') later.push({ in: 0.35, play: () => recipe('mount:chariot:whisper', SPECTRAL_WHISPER, { gain: MOUNT_MIX.whisper * (0.5 + 0.4 * load), pitch: around(0.2, 0.9), vary: 0.5, pan: spread(0.5) }) });
-  };
-  /** One small noise of a horse standing at its harness, never the same twice running. */
-  const idle = (id: MountId, seconds: number): void => {
-    const pool = id === 'grey' ? IDLE_NOISES.filter(([name]) => name !== idleLast && !(tossed && name === 'shake')) : ([['shake', 1]] as const);
-    tossed = false;
-    let roll = Math.random() * pool.reduce((sum, [, weight]) => sum + weight, 0);
-    const [name] = pool.find(([, weight]) => (roll -= weight) < 0) ?? pool[0];
-    idleLast = name;
-    const key = `mount:${id}:${name === 'snort' ? 'snort' : name}`;
-    const o = { vary: 0.5, pan: spread(0.3) };
-    if (name === 'blow') recipe(key, HORSE_BLOW, { ...o, gain: MOUNT_MIX.blow, pitch: around(0.2, 1) });
-    else if (name === 'whicker') recipe(key, HORSE_WHICKER, { ...o, gain: MOUNT_MIX.whicker, pitch: around(0.2, 1) });
-    else if (name === 'shake') recipe(key, HARNESS_SHAKE, { ...o, gain: MOUNT_MIX.shake * 0.8, pitch: around(0.2, id === 'chariot' ? 0.85 : 1) });
-    else if (name === 'swish') recipe(key, TAIL_SWISH, { ...o, gain: MOUNT_MIX.swish, pitch: around(0.2, 1) });
-    else if (name === 'flutter') recipe(key, LIP_FLUTTER, { ...o, gain: MOUNT_MIX.flutter, pitch: around(0.2, 1) });
-    else recipe(key, SNORT, { ...o, gain: MOUNT_MIX.snort * 0.6, pitch: around(0.16, 0.92 + 0.08) });
-    if (id === 'grey' && (name === 'blow' || name === 'snort') && Math.random() < (name === 'snort' ? 0.4 : 0.25)) { // a breath out, and the head goes up: the harness answers it
-      tossed = true;
-      const delay = between([0.28, 0.45]);
-      const cue = g.player.mount.idleToss = { start: seconds, peak: seconds + delay };
-      later.push({ in: delay, play: () => {
-        if (g.player.mount.idleToss !== cue || g.player.mount.active !== 'grey' || g.player.mount.speed >= 0.5) return;
-        recipe('mount:grey:toss', HARNESS_SHAKE, { gain: MOUNT_MIX.shake, pitch: around(0.2, 1), vary: 0.5, pan: spread(0.3) });
-      } });
-    }
-  };
-  /** Called, it is there: the whinny, the harness taking the rider's weight, and a low whicker. Hooves sound only on gait or paw landings. */
-  const arrive = (): void => {
-    later.push({ in: between([0.2, 0.32]), play: () => recipe('mount:grey:settle', HARNESS_SHAKE, { gain: MOUNT_MIX.shake, pitch: around(0.2, 1), vary: 0.5, pan: spread(0.3) }) });
-    later.push({ in: between([1.9, 2.5]), play: () => recipe('mount:grey:greet', HORSE_WHICKER, { gain: MOUNT_MIX.whicker, pitch: around(0.2, 1), vary: 0.5, pan: spread(0.3) }) });
-  };
+  /** The feet that came down this frame: the first at once, any other with it a frame behind and softer (no two hooves land as one). */
+  const strikes = (id: MountId, legs: readonly number[], speed: number, pair: boolean, o: { share: number; wet: number }): void =>
+    legs.forEach((leg, k) => (k === 0 ? strike(id, leg, speed, pair, { ...o, flam: false }) : later.push({ in: 0.012 * k, play: () => strike(id, leg, speed, pair, { ...o, flam: true }) })));
 
   return {
     pause: () => bed?.set(SILENT_BED),
-    update(dt, seconds = g.seaTime?.() ?? g.frame / SIM.hz) {
+    update(dt, seconds = g.seaTime?.() ?? g.frame / SIM.hz, world) {
       const mount = g.player.mount;
-      const pos = g.ecs.c.transform.get(g.player.id)?.pos;
+      const tf = g.ecs.c.transform.get(g.player.id);
+      const pos = tf?.pos;
       const now = !g.ecs.c.dead.has(g.player.id) && pos ? mount.active : null;
       const moved = last && pos ? Math.hypot(pos.x - last.x, pos.z - last.z) : 0;
+      const rose = last && pos ? pos.y - last.y : 0;
       last = pos ? { ...pos } : null;
       if (now !== active) {
         const prev = active;
@@ -175,7 +145,7 @@ export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 
         reset(mount.phase);
         if (prev) recipe(`mount:${prev}:dismiss`, prev === 'grey' ? UNHITCH : prev === 'chariot' ? SPECTRAL_DISMISS : ENGINE_STOP, { gain: prev === 'grey' ? MOUNT_MIX.unhitch : prev === 'chariot' ? MOUNT_MIX.spectralDismiss : MOUNT_MIX.engineStop, vary: 0.2 });
         if (now) recipe(`mount:${now}:summon`, now === 'grey' ? NICKER : now === 'chariot' ? SPECTRAL_SUMMON : ENGINE_START, { gain: now === 'grey' ? MOUNT_MIX.nicker : now === 'chariot' ? MOUNT_MIX.spectralSummon : MOUNT_MIX.engineStart, vary: 0.25 });
-        if (now === 'grey') arrive();
+        if (now === 'grey') horse.arrive();
         return;
       }
       if (!active || !pos) return;
@@ -187,47 +157,55 @@ export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 
         return;
       }
       ridden += dt;
-      if (frames++ % 6 === 0) ground = surfaceAt(g, pos.x, pos.y, pos.z);
-      const rawAccel = (speed - lastSpeed) / dt;
-      carAccel += (rawAccel - carAccel) * Math.min(1, dt * 8);
-      bed?.set(bedTargets(id, speed, ground, id === 'automobile' ? carAccel : 0));
+      if (frames++ % 6 === 0) ground = groundAt(g, pos.x, pos.y, pos.z);
+      accel += ((speed - lastSpeed) / dt - accel) * Math.min(1, dt * 8);
+      if (moved > 0.02) climb += (Math.max(-0.5, Math.min(0.5, rose / moved)) - climb) * Math.min(1, dt * 3);
+      const kind = id === 'automobile' ? (speed < 0.3 ? 'idle' : 'drive') : gaitAt(speed).kind;
+      if (heard && (heard.kind !== kind || heard.ground !== ground)) busy = settleAfresh(busy); // a change of gait or ground is heard whole again
+      heard = { kind, ground };
+      busy = settleRide(busy, dt, (speed > 1 || kind === 'idle') && Math.abs(accel) < RIDE_EAR.steady && Math.abs(mount.yawRate) < RIDE_EAR.turn);
+      const share = settleShare(busy, RIDE_EAR.floor.hooves);
+      const wet = clamp01(world?.wet ?? 0);
+      const gust = world ? gustAt(world.time, pos.x, pos.z) : 0.5;
+      const air = world ? airAgainst(speed, tf?.yaw ?? 0, { x: windDir.x, z: windDir.z, speed: (RIDE_AIR.calm + RIDE_AIR.gust * gust) * Math.max(0.5, world.wind) }) : speed;
+      bed?.set(bedTargets(id, speed, ground, {
+        accel: id === 'automobile' ? accel : 0, climb, air, gust, wet,
+        settle: settleShare(busy, RIDE_EAR.floor.beds), engineSettle: settleShare(busy, kind === 'idle' ? RIDE_EAR.floor.idle : RIDE_EAR.floor.engine),
+      }));
       const was = phase;
       phase = mount.phase;
-      const travelled = speed * dt;
+      for (let i = later.length - 1; i >= 0; i--) if ((later[i]!.in -= dt) <= 0) later.splice(i, 1)[0]!.play();
+      const load = Math.min(1, speed / MOUNT_TRAVERSAL.gallop);
       if (id !== 'automobile') { // the driver's hands, and what the horse makes of them
         const reins = mount.reins;
-        if (reins.struck > seen.struck) { seen.struck = reins.struck; slap(id); }
-        if (reins.halts > seen.halts) { seen.halts = reins.halts; halt(id, reins.haltSpeed); }
-        for (let i = later.length - 1; i >= 0; i--) if ((later[i].in -= dt) <= 0) later.splice(i, 1)[0].play();
-        if (speed < 0.5 && (idleIn -= dt) <= 0) { idleIn = between(RIDE.idle); idle(id, seconds); } // standing, the small noises of a horse that is awake
+        if (reins.struck > seen.struck) { seen.struck = reins.struck; horse.slap(id, ridden); }
+        if (reins.halts > seen.halts) { seen.halts = reins.halts; horse.halt(id, reins.haltSpeed, ground); busy = settleAfresh(busy); }
+        if (speed < 0.5 && (idleIn -= dt) <= 0) { idleIn = between(RIDE.idle); horse.idle(id, seconds); } // standing, the small noises of a horse that is awake
         const clock = id === 'grey' && speed < 0.5 ? g.seaTime?.() ?? g.frame / SIM.hz : null; // and its hoof put down in the pawing the picture draws (systems/horseIdle.ts)
         if (clock !== null && pawClock !== null && clock - pawClock < 0.25 && pawLanded(pawClock, clock) > 0) {
-          recipe('mount:grey:hoof:paw', hoofBeat(ground, { hind: false, shoe: 'iron', weight: 0.85 }), { gain: MOUNT_MIX.hoof * 0.8, pitch: 1.02, vary: 0.4, pan: -0.3 });
-          recipe('mount:grey:trace', TRACE_SHIFT, { gain: MOUNT_MIX.trace * 0.6, vary: 0.5, pan: spread(0.4) });
+          recipe('mount:grey:hoof:paw', hoofBeat(ground, { hind: false, shoe: 'iron', weight: 0.85, wet }), { gain: MOUNT_MIX.hoof * 0.8, pitch: 1.02, vary: 0.4, pan: -0.3 });
+          recipe('mount:grey:trace', TRACE_SHIFT, { gain: MOUNT_MIX.trace * 0.6, vary: 0.5, pan: (Math.random() - 0.5) * 0.4 });
         }
         pawClock = clock;
-      }
 
-      if (id !== 'automobile') {
-        for (const leg of touchdowns(was, phase, speed)) strike(id, leg, speed, false);
-        if (id === 'chariot') for (const leg of touchdowns(was + PAIR, phase + PAIR, speed)) strike(id, leg, speed, true);
-        const load = Math.min(1, speed / MOUNT_TRAVERSAL.gallop);
+        strikes(id, touchdowns(was, phase, speed), speed, false, { share, wet });
+        if (id === 'chariot') strikes(id, touchdowns(was + PAIR, phase + PAIR, speed), speed, true, { share, wet });
         traceIn -= dt;
         if (traceIn <= 0 && speed > 2.5) { // leather and wood shifting, now and then
           traceIn = between(RIDE.trace);
-          recipe(`mount:${id}:trace`, TRACE_SHIFT, { gain: MOUNT_MIX.trace * (0.4 + 0.6 * load), pitch: id === 'chariot' ? 0.85 : 1, vary: 0.5, pan: Math.random() * 0.4 - 0.2 });
+          recipe(`mount:${id}:trace`, TRACE_SHIFT, { gain: MOUNT_MIX.trace * (0.4 + 0.6 * load) * share, pitch: id === 'chariot' ? 0.85 : 1, vary: 0.5, pan: Math.random() * 0.4 - 0.2 });
         }
         if (id === 'chariot') { // a cold breath through the bones, now and then, and the violet fire crackling in it
           whisperIn -= dt * (0.5 + load);
           if (speed > 1 && whisperIn <= 0) {
             whisperIn = between(RIDE.whisper);
-            recipe('mount:chariot:whisper', SPECTRAL_WHISPER, { gain: MOUNT_MIX.whisper * (0.5 + 0.5 * load), pitch: 0.9 + 0.2 * Math.random(), vary: 0.5, pan: Math.random() * 0.6 - 0.3 });
+            recipe('mount:chariot:whisper', SPECTRAL_WHISPER, { gain: MOUNT_MIX.whisper * (0.5 + 0.5 * load) * share, pitch: 0.9 + 0.2 * Math.random(), vary: 0.5, pan: Math.random() * 0.6 - 0.3 });
           }
         }
         creakIn -= dt * (0.5 + 1.1 * load);
         if (speed > 1.5 && creakIn <= 0) {
           creakIn = between(RIDE.creak);
-          recipe(`mount:${id}:creak`, CREAK, { gain: MOUNT_MIX.creak * (0.55 + 0.45 * load), pitch: 0.9 + 0.25 * Math.random(), vary: 0.5 });
+          recipe(`mount:${id}:creak`, CREAK, { gain: MOUNT_MIX.creak * (0.55 + 0.45 * load) * share, pitch: 0.9 + 0.25 * Math.random(), vary: 0.5 });
         }
         if (id === 'grey') {
           const fast = speed >= GALLOP_SNORT && gaitAt(speed).kind === 'gallop';
@@ -238,31 +216,12 @@ export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 
           }
           galloping = fast;
         }
-      }
-      metres += travelled;
+      } else car.update(dt, speed, accel, ground, share);
+      metres += speed * dt;
       if (metres >= thumpAt && speed > 1.5) {
         metres = 0;
         thumpAt = between(THUMP_EVERY[ground]);
-        if (ground !== 'water') recipe(`mount:${id}:thump`, wheelThump(id === 'automobile' ? 'rubber' : 'wood', ground), { gain: MOUNT_MIX.thump * (0.5 + 0.5 * Math.min(1, speed / MOUNT_TRAVERSAL.gallop)) * (ground === 'dirt' ? 0.75 : 1), vary: 0.5, pan: Math.random() * 0.5 - 0.25 });
-      }
-      if (id === 'automobile') {
-        const nextGear = speed < 0.3 ? 0 : gearWithHysteresis(carGear, speed);
-        if (nextGear !== carGear) {
-          const up = nextGear > carGear;
-          carGear = nextGear;
-          if (ridden >= shiftReadyAt && speed > 1.4) {
-            shiftReadyAt = ridden + 0.45;
-            recipe('mount:automobile:shift', gearShift(up), { gain: MOUNT_MIX.gearShift, pitch: around(0.12, 1), vary: 0.35, pan: 0.08 });
-          }
-        }
-        if (rawAccel < -4.2 && lastSpeed > 3.2 && ridden >= brakeReadyAt) {
-          brakeReadyAt = ridden + 1.35;
-          const load = Math.min(1, lastSpeed / MOUNT_TRAVERSAL.gallop);
-          recipe('mount:automobile:brake', carBrake(ground), { gain: MOUNT_MIX.carBrake * (0.65 + 0.35 * load), pitch: around(0.14, 1), vary: 0.35, pan: spread(0.25) });
-        }
-        if (lastSpeed - speed > 0.12 && lastSpeed > 9 * gaitScale && Math.random() < 0.5) { // easing off at speed: the exhaust pops & burbles
-          recipe('mount:automobile:pop', EXHAUST_POP, { gain: MOUNT_MIX.pop, pitch: 0.9 + 0.2 * Math.random(), vary: 0.5, pan: Math.random() * 0.3 - 0.15 });
-        }
+        if (ground !== 'water') recipe(`mount:${id}:thump`, wheelThump(id === 'automobile' ? 'rubber' : 'wood', ground), { gain: MOUNT_MIX.thump * (0.5 + 0.5 * load) * (ground === 'dirt' ? 0.75 : 1) * (0.55 + 0.45 * Math.random()) * share, vary: 0.5, pan: Math.random() * 0.5 - 0.25 });
       }
       lastSpeed = speed;
     },
