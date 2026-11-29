@@ -93,6 +93,30 @@ room's floor 1.12 over that), and a long walk is kept easy on the ear by other m
 
 `tests/footing.test.ts` holds the level against round 80's and round 83's, the settling, the sides, the plant and the cloth.
 
+### In step with the legs, and no two alike (2026-11-28)
+
+The steps were counted by a stride length of the foley's own (0.75 m at a walk to 1.3 m at a sprint): 4 a second as he is carried and
+4.9 at a sprint, where his legs take 3.5 and 4. So a step was heard a tenth to a quarter oftener than a boot came down, and never with
+it. And each ground has four takes, which were played whole, alone, exactly a stride apart, loud foot then soft.
+
+- **One stride** (`render/stridePhase.ts`): a step is the ground the drawn legs cover between two heel strikes (`stepLength`: 0.66 m
+  at a creep, 1.19 m as he is carried, 1.61 m at a sprint), and where the investigator's figure is drawn it says where in its stride
+  it is (`GAIT`) and a footfall is heard, its ground's recipe laid and its print left as the boot comes down, on the side it is (the
+  sound is asked for 30 ms ahead: `STRIDE_START.lead`). A standing figure's stride waits at a first step, so a walk begins by setting
+  a boot down, the feet taking turns to lead.
+- **A heel and a ball** (`STEP_VOICE.life.ball`): each footfall is two different takes of its ground, the second 60 ms after the
+  first at a creep and 18 ms at a sprint, at 0.3 to 0.6 of the level, a little higher and with a top end of its own; the heel is at 0.9
+  so the two are as loud as one was (within a decibel). Four takes are twelve pairs, each at its own pitches, balance and gap.
+- **Its own top end and instant** (`tilt`, `late`): the low-pass the ground gives a step (7 kHz where it gives none) is 0.72 to 1.3
+  of itself, and a step lands up to 16 ms after the boot: a person's beat, not a clock's, and never a frame out of step.
+- **None of the last two takes** (`sampler.ts` `pickTake`): of four, so A B A B cannot come up.
+- **The walk's mood wanders** (`mood`, `footing.ts` `createStepMood`): every 12 to 24 s, eased over 3, the softer foot of the pair is
+  softer by another amount (0.04 to 0.16) or becomes the other foot, the steps brighter or duller, more heel or more ball. Their
+  level is not the mood's to move (the settling has it, and its floor is kept). A walk begins as it always did (the left foot at 0.86).
+
+`tests/stridePhase.test.ts` holds the one stride (a footfall for every heel, at 60, 144 and 240 pictures a second),
+`tests/stepLife.test.ts` the step's voice. Measured, not heard: listen on a long walk.
+
 ## Dungeons (round 124)
 
 Every vault, crypt, cellar, sewer, mine, archive and stair of the dream played one recording of a cave and one of a grotto's drips (5.7
