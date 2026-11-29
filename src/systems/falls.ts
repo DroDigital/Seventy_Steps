@@ -25,7 +25,7 @@ import { createBuffer } from './inputBuffer';
 import { setLock } from './lockOn';
 import { dismissMount } from './mounts';
 import { seaChopNow } from './seaChop';
-import { collapsedFloorAt } from './azathothFloor';
+import { collapsedFloorAt, slipInto } from './azathothFloor';
 
 const SEA = WORLD.seaLevel + 0.4;
 const LIP = new WeakMap<Game, V3>();
@@ -174,5 +174,6 @@ export function fallSystem(g: Game): void {
   }
   if (hold === 'floor') LIP.set(g, { ...tr.pos }); // the last feet on the floor: the Echoes will lie here
   if (hold !== 'air') return; // on the floor, or balanced on the very edge of it, and free to step back
+  if (slipInto(g, LIP.get(g))) return; // a hole in Azathoth's court does not keep the body: it is set back on sound ground (azathothFloor.ts)
   beginFall(g, LIP.get(g) ?? tr.prev); // no contact with the floor left: past saving by stepping back, and the drop is the death
 }

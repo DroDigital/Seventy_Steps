@@ -2,7 +2,7 @@
  * Azathoth (spec §3E): blind, and a fight like any horror's, the hardest of them. (2026-10-29: it had been blind and invulnerable, its health bar a song that drained with the
  * minutes, and the fight an ordeal of silence. The timer, the drain and the ward are gone; it is struck and it falls, and when it does it slumbers.) Nothing it does is aimed at
  * the investigator: its blows are rhythms laid over the whole court (data/attacks.ts: the dirge, the drumbeat, the dance, the seething, the maelstrom), read by where they fall
- * and when, including sweeping rays and rift tentacles. Its floor fractures over time and under moving feet. What it does aim is an answer. It hears what is loud, a shot and a sprint, and in its last phase a roll and a swing too; its attention fills, and where the
+ * and when, including sweeping rays and rift tentacles. Its floor fractures over time and under moving feet; a hole costs health, never a life, and knits shut again (azathothFloor.ts). What it does aim is an answer. It hears what is loud, a shot and a sprint, and in its last phase a roll and a swing too; its attention fills, and where the
  * investigator stood when it was full the ground is marked, to burst a moment later and leave a pool (the old fight's blast, made a thing that can be read and left).
  * Its pauses shrink with each phase (`AZATHOTH.pace`). Pure: no Three.js.
  */
