@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITIES } from '../src/data/registry';
 import { LEVELS } from '../src/data/tuning';
-import { levelCost, LEVEL_IDS } from '../src/systems/levels';
+import { levelPrice, LEVEL_IDS } from '../src/systems/levels';
 import { buy, lesserFoes, RINGS, standings, type Standing } from './balanceModel';
 
 const bought = (s: Pick<Standing, 'levels'>): number => LEVEL_IDS.reduce((n, id) => n + s.levels[id], 0);
@@ -23,7 +23,7 @@ describe('the pace of the levels (round 60)', () => {
     for (const [k, list] of rings.entries()) {
       const foes = lesserFoes(RINGS[k]);
       const mean = list.reduce((n, s) => n + bought(s), 0) / list.length;
-      const kills = levelCost(Math.round(mean)) / (foes.echoes / foes.count);
+      const kills = list.reduce((n, s) => n + levelPrice(s.levels), 0) / list.length / (foes.echoes / foes.count);
       expect(kills, `ring ${k} (${RINGS[k].join(', ')}): ${kills.toFixed(0)} of its foes a level at ${Math.round(mean)} levels`).toBeLessThanOrEqual(42); // (40 until round 73: the Other Gods and Nyarlathotep, two of this ring's lower-standing horrors, left it for the Outer Dark, and its mean rose a level)
     }
   });

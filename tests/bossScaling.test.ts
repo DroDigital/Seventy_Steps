@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITIES, getEntity, variantOf, type Variant } from '../src/data/registry';
 import { BOSS_STANDING } from '../src/data/bossStanding';
-import { BOSS, BOSS_LEVEL_SCALING, BOSS_OVERMATCH, DIFFICULTIES, NEW_GAME_PLUS, SHUB } from '../src/data/tuning';
+import { BOSS, BOSS_OVERMATCH, DIFFICULTIES, NEW_GAME_PLUS, SHUB } from '../src/data/tuning';
 import { applyChange } from '../src/systems/arenaChanges';
 import { resetFight } from '../src/systems/bossFight';
 import { strike } from '../src/systems/combat';
 import { morph, spawnCreature } from '../src/systems/creatures';
-import { bossDamageScale, journeyBossDamage, overmatch } from '../src/systems/bossScaling';
+import { journeyBossDamage, overmatch, standingBossDamage } from '../src/systems/bossScaling';
 import { healthAt as bodyAt, levelsWorth } from '../src/systems/levelWorth';
 import { foeDamage } from '../src/systems/cycles';
 import { createGame, createWorldGame } from '../src/systems/game';
@@ -19,10 +19,9 @@ import { steps } from './helpers';
 import { creatureOf, deathblow, goTo, run } from './worldHelpers';
 
 const AT = { x: 0, z: 0, yaw: 0 };
-const damageAt = (levels: number): number => 1 + levels * BOSS_LEVEL_SCALING.damage;
 
-describe('boss health is fixed while damage scales with player level', () => {
-  it('every scripted form keeps its authored health; only hostile bosses gain level-scaled damage', () => {
+describe('boss health and damage are fixed whatever the player level (2026-11-29)', () => {
+  it('every scripted form keeps its authored health; a hostile boss strikes with its standing\'s weight', () => {
     const g = createGame();
     g.player.levels = { vigour: 10, endurance: 5, might: 5 }; // level 21
     applyLevels(g);
@@ -33,9 +32,8 @@ describe('boss health is fixed while damage scales with player level', () => {
         const e = spawnCreature(g, def.id, AT, variant as Variant | undefined)!;
         const boss = form.tier !== 'ally' && !!form.bossScript;
         const h = g.ecs.c.health.get(e)!;
-        const over = overmatch(g.player.levels, def.id); // (past a horror's standing, it grows to meet the investigator: round 68)
         expect(h.max, `${def.id} ${variant}`).toBe(form.stats.hp);
-        expect(foeDamage(g, e), `${def.id} ${variant}`).toBeCloseTo(boss ? damageAt(20) * over.damage : 1);
+        expect(foeDamage(g, e), `${def.id} ${variant}`).toBeCloseTo(boss ? standingBossDamage(def.id) : 1);
         g.ecs.despawn(e);
       }
     }
@@ -65,11 +63,9 @@ describe('boss health is fixed while damage scales with player level', () => {
     const worth = levelsWorth(high.g.player.levels);
     expect(worth).toBe(66);
     expect(low.g.ecs.c.health.get(low.boss)!.max).toBe(getEntity('dr_munoz')!.stats.hp);
-    expect(foeDamage(low.g, low.boss)).toBe(1);
-    const over = overmatch(high.g.player.levels, 'dr_munoz');
+    expect(foeDamage(low.g, low.boss)).toBe(standingBossDamage('dr_munoz'));
     expect(high.g.ecs.c.health.get(high.boss)!.max).toBe(low.g.ecs.c.health.get(low.boss)!.max);
-    expect(foeDamage(high.g, high.boss)).toBe(bossDamageScale(worth, over.damage));
-    expect(foeDamage(high.g, high.boss)).toBeGreaterThan(foeDamage(low.g, low.boss));
+    expect(foeDamage(high.g, high.boss)).toBe(foeDamage(low.g, low.boss));
     expect(high.g.ecs.c.brain.get(high.boss)!.speed).toBe(low.g.ecs.c.brain.get(low.boss)!.speed);
     expect(high.g.ecs.c.actor.get(high.boss)!.moves).toEqual(low.g.ecs.c.actor.get(low.boss)!.moves);
   });
@@ -84,7 +80,7 @@ describe('boss health is fixed while damage scales with player level', () => {
     steps(g, 1);
     const phase = fight.phase;
     const before = { hp: h.hp, max: h.max };
-    g.player.echoes = nextLevelCost(g);
+    g.player.echoes = nextLevelCost(g, 'endurance');
     expect(buyLevel(g, 'endurance')).toBe(true);
     expect(h).toMatchObject(before);
     expect(fight.phase).toBe(phase);
@@ -93,7 +89,7 @@ describe('boss health is fixed while damage scales with player level', () => {
     expect(h).toMatchObject(after);
     resetFight(g, boss, fight);
     expect(h).toMatchObject(after);
-    expect(foeDamage(g, boss)).toBeCloseTo(damageAt(1));
+    expect(foeDamage(g, boss)).toBeCloseTo(standingBossDamage('dr_munoz'));
   });
 
   it('does not rescale ordinary active enemies, the training dummy, adds or roots', () => {
@@ -111,7 +107,7 @@ describe('boss health is fixed while damage scales with player level', () => {
     expect(foeDamage(g, foe)).toBe(1);
     expect(foeDamage(g, add)).toBe(BOSS.servantDamage);
     expect(foeDamage(g, root)).toBe(1);
-    expect(foeDamage(g, boss)).toBe(damageAt(30));
+    expect(foeDamage(g, boss)).toBe(standingBossDamage('shub_niggurath'));
   });
 
   it('composes with difficulty and NG+ for real boss blows, while allies retain their damage', () => {
@@ -186,7 +182,7 @@ describe('boss health is fixed while damage scales with player level', () => {
   });
 });
 
-describe('a horror’s damage grows with an investigator’s health', () => {
+describe('a later journey\'s fixed reference: its blows past a horror\'s standing (overmatch)', () => {
   it('is as authored at the standing it is met at, or below it, and for a form with no standing', () => {
     const [v] = BOSS_STANDING.dr_munoz!;
     expect(overmatch({ vigour: v }, 'dr_munoz')).toEqual({ damage: 1 });
@@ -209,16 +205,15 @@ describe('a horror’s damage grows with an investigator’s health', () => {
     expect(o.damage).toBeLessThan(body);
   });
 
-  it('is what a spawned horror carries, and what a level bought past its standing makes of one already there', () => {
+  it('is never the investigator\'s own: a level bought past its standing leaves a first-journey horror as it was', () => {
     const b = bossGame('dr_munoz');
     const { g, boss } = b;
     const h = g.ecs.c.health.get(boss)!;
     const before = h.max;
     g.player.levels = { vigour: 30, endurance: 30, might: 30 };
     applyLevels(g);
-    const o = overmatch(g.player.levels, 'dr_munoz');
     expect(h.max).toBe(before);
-    expect(foeDamage(g, boss)).toBe(bossDamageScale(levelsWorth(g.player.levels), o.damage));
+    expect(foeDamage(g, boss)).toBe(standingBossDamage('dr_munoz'));
     const fresh = spawnCreature(g, 'dr_munoz', AT)!;
     expect(g.ecs.c.health.get(fresh)!.max).toBe(h.max);
   });

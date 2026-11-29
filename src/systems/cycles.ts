@@ -1,7 +1,7 @@
 /**
  * A new journey through the dream (playtest round 12: there was no NG+). After an ending, beginning
  * anew may carry the investigator's strength into a new dream: levels, arms and how far each is
- * reinforced, star-stones, the mind's upgrades, Silver Vials, the revolver's levels, Echoes and the hints given. Everything else (the
+ * reinforced, star-stones and the Trapezohedron's shards, the mind's upgrades, Silver Vials, the revolver's levels, Echoes and the hints given. Everything else (the
  * world, its quests and bosses) begins again. Ordinary foes become hardier; enemies strike harder
  * and leave more Echoes (NEW_GAME_PLUS). Boss health rises by journey. Pure: no Three.js.
  */
@@ -16,8 +16,7 @@ import { equip } from './arms';
 import type { Game } from './components';
 import { isFound } from './found';
 import { applyLevels, LEVEL_IDS } from './levels';
-import { levelsWorth } from './levelWorth';
-import { bossDamageScale, journeyBossDamage, overmatch } from './bossScaling';
+import { journeyBossDamage, standingBossDamage } from './bossScaling';
 import { homeRung, journeyIndex } from './ngPlus';
 import type { JourneyHome } from './ngPlus';
 
@@ -29,6 +28,7 @@ export interface Carry {
   weapon: WeaponId;
   reinforced: Record<WeaponId, number>;
   stones: number;
+  shards?: number; // (2026-11-29: a carry of an older build has none)
   gun: number; // the revolver's levels (its rounds start again)
   upgrades: Record<UpgradeId, number>;
   reagentMax: number;
@@ -46,6 +46,7 @@ export const carryOf = (g: Game): Carry => ({
   weapon: g.player.weapon,
   reinforced: { ...g.player.reinforced },
   stones: g.player.stones,
+  shards: g.player.shards,
   gun: g.player.gun,
   upgrades: { ...g.mind.upgrades },
   reagentMax: g.player.reagentMax,
@@ -72,6 +73,7 @@ export function parseCarry(raw: unknown): Carry | null {
     weapon,
     reinforced: counts(o.reinforced, WEAPON_IDS, () => REINFORCE.max),
     stones: num(o.stones, 0, 999),
+    shards: num(o.shards, 0, 999),
     gun: num(o.gun, 0, GUN.level.max),
     upgrades: counts(o.upgrades, Object.keys(UPGRADES) as UpgradeId[], (k) => UPGRADES[k].max),
     reagentMax: num(o.reagentMax, REAGENT.doses, REAGENT.maxDoses),
@@ -84,7 +86,7 @@ export function parseCarry(raw: unknown): Carry | null {
 /** Puts a carried strength into a new dream's investigator. */
 export function applyCarry(g: Game, c: Carry): void {
   const p = g.player;
-  Object.assign(p, { cycle: c.cycle, difficulty: c.difficulty, levels: { ...c.levels }, arms: [...c.arms], reinforced: { ...c.reinforced }, stones: c.stones, gun: c.gun, echoes: c.echoes });
+  Object.assign(p, { cycle: c.cycle, difficulty: c.difficulty, levels: { ...c.levels }, arms: [...c.arms], reinforced: { ...c.reinforced }, stones: c.stones, shards: c.shards ?? 0, gun: c.gun, echoes: c.echoes });
   Object.assign(g.mind.upgrades, c.upgrades);
   [p.reagentMax, p.reagent] = [c.reagentMax, c.reagentMax];
   applyLevels(g);
@@ -104,7 +106,7 @@ export function foeDamage(g: Game, attacker: Entity): number {
   const home = g.ecs.c.journey.get(attacker);
   const servant = g.ecs.c.minion.has(attacker) || home?.servant ? BOSS.servantDamage : 1;
   const fight = g.ecs.c.fight.get(attacker);
-  const level = fight ? (g.player.cycle > 0 ? journeyBossDamage(fight.id, g.player.cycle, home?.profile) : bossDamageScale(levelsWorth(g.player.levels), overmatch(g.player.levels, fight.id).damage)) : homeRung(home, g.player.cycle).damage;
+  const level = fight ? (g.player.cycle > 0 ? journeyBossDamage(fight.id, g.player.cycle, home?.profile) : standingBossDamage(fight.id)) : homeRung(home, g.player.cycle).damage;
   const land = fight ? 1 : g.ecs.c.dread.get(attacker)?.land ?? 1;
   return servant * DIFFICULTIES[g.player.difficulty].foe * level * land;
 }

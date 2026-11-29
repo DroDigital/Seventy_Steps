@@ -42,6 +42,7 @@ import { createCreatureGlow } from './creatureGlow';
 import { createBossPresence, type BossPresence } from './bossPresence';
 import { CELL, spriteKey, type SpriteAtlas } from './sprites/atlas';
 import { spriteBatch, reviewedTextures } from './sprites/batch';
+import { SELF_LIT } from '../data/bodyLight';
 import { clipCounts, resolveDirectionalClip, spriteDirection, type DirectionalClip, type SpriteAction, type SpriteDirection } from './sprites/directional';
 import { reviewedClips, reviewedSize, reviewedSpan, type ReviewedManifest } from './sprites/reviewed';
 
@@ -110,7 +111,8 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
     b.cells.setXYZW(index, frame.x / page.width, frame.y / page.height, (frame.x + frame.width) / page.width, (frame.y + frame.height) / page.height);
     const eldritchBit = key.endsWith('#eldritch') ? 4 : 0;
     const amorphousBit = amorphous ? 8 : 0;
-    b.info.setXYZW(index, flash, pose.opacity * fade, clip.mirror_horizontal ? 1 : 0, (outside ? 1 : 0) + 2 * relitOf(key) + eldritchBit + amorphousBit); // (a horror's form, relit by the setting, rides with the outside mark: round 113)
+    const selfLitBit = SELF_LIT.forms.includes(key.split('#')[0]) ? 16 : 0; // its light its own (2026-11-29: Azathoth)
+    b.info.setXYZW(index, flash, pose.opacity * fade, clip.mirror_horizontal ? 1 : 0, (outside ? 1 : 0) + 2 * relitOf(key) + eldritchBit + amorphousBit + selfLitBit); // (a horror's form, relit by the setting, rides with the outside mark: round 113)
     b.weird.setX(index, weird); // accepted anatomy, texture and palette stay intact through the cycle; only what was never there slips and glitches
     const size = sizes.get(key)!;
     const imposingW = boost?.[0] ?? 1;

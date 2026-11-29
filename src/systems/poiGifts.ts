@@ -8,7 +8,7 @@ import { t } from '../core/i18n';
 import { POIS, poiKey } from '../data/pois';
 import { POI } from '../data/tuning';
 import type { Game } from './components';
-import { nextLevelCost } from './levels';
+import { levelPrice } from './levels';
 
 export const giftKey = (at: number): string => `poigift:${at}`;
 
@@ -32,7 +32,7 @@ export function giveGifts(g: Game): void {
   for (const gift of POI.gifts) {
     if (found < gift.at || giftGiven(g, gift)) continue;
     ow.told.add(giftKey(gift.at));
-    const echoes = gift.levels * nextLevelCost(g);
+    const echoes = gift.levels * levelPrice(g.player.levels);
     g.player.echoes += echoes;
     g.player.stones += gift.stones; // (not `giveStones`: it would say its own notice over this one)
     g.events.emit('Echoes', { change: 'earned', amount: echoes, total: g.player.echoes });

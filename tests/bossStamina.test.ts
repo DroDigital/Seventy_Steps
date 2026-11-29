@@ -3,6 +3,7 @@ import { emptyInput, type InputFrame } from '../src/core/input';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { PLAYER, SIM, STAMINA } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
+import { foeDamage } from '../src/systems/cycles';
 import type { Game, GameEvents } from '../src/systems/components';
 import { createGame, stepGame } from '../src/systems/game';
 import { place, press, steps } from './helpers';
@@ -71,7 +72,7 @@ describe('stamina against the Other Gods', () => {
     until(g, () => hits.length > 0);
 
     const wave = g.ecs.c.actor.get(boss)!.moves.othergods_tremor.wave!;
-    const overflow = wave.damage * (1 - 20 / 39.5); // the same 39.5 cost as a fully blocked wave
+    const overflow = Math.round(wave.damage * foeDamage(g, boss)) * (1 - 20 / 39.5); // the same 39.5 cost as a fully blocked wave, of the blow as it falls (2026-11-29: its standing's weight at any level)
     expect(hits[0]).toMatchObject({ outcome: 'guardBreak', stamina: 0 });
     expect(hits[0].damage).toBeCloseTo(overflow, 6);
     expect(g.ecs.c.actor.get(player)!.move).toBe('guardBreak');

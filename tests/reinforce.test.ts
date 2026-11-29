@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import { LEVELS, REINFORCE, STAR_STONES } from '../src/data/tuning';
 import { WEAPONS } from '../src/data/weapons';
-import { affordableMoves, canReinforce, edge, edgeAt, giveStones, movable, moveCost, moveLevels, reinforce, reinforceCost, stonesOf, stonesOfSlain } from '../src/systems/arms';
+import { affordableMoves, canReinforce, edge, edgeAt, giveStones, movable, moveCost, moveLevels, reinforce, reinforceCost, STONE_LEVELS, stonesOf, stonesOfSlain } from '../src/systems/arms';
 import { mightAt } from '../src/systems/levelWorth';
 import { createWorldGame } from '../src/systems/game';
 import { snapshot } from '../src/systems/save';
@@ -10,21 +10,29 @@ import { spawnCreature } from '../src/systems/creatures';
 import { place, press, scriptedGame, steps } from './helpers';
 
 describe('reinforcing arms with star-stones (round 12)', () => {
-  it('each level costs its stones, adds its share, and stops at the most', () => {
-    expect(REINFORCE.cost).toHaveLength(REINFORCE.max);
+  it('each level costs its stones to the fifth and a shard of the Trapezohedron each to the tenth, adds its share, and stops at the most (2026-11-29)', () => {
+    expect([STONE_LEVELS, REINFORCE.max]).toEqual([5, 10]);
     const { g } = scriptedGame();
     g.player.stones = REINFORCE.cost.reduce((a, b) => a + b, 0);
-    for (let n = 0; n < REINFORCE.max; n++) {
-      expect(reinforceCost(g, 'cane')).toBe(REINFORCE.cost[n]);
+    for (let n = 0; n < STONE_LEVELS; n++) {
+      expect(reinforceCost(g, 'cane')).toEqual({ stones: REINFORCE.cost[n], shards: 0 });
       expect(reinforce(g, 'cane')).toBe(true);
     }
     expect(g.player.stones).toBe(0);
-    expect(g.player.reinforced.cane).toBe(REINFORCE.max);
-    expect(reinforceCost(g, 'cane')).toBeUndefined();
+    expect(reinforceCost(g, 'cane')).toEqual({ stones: 0, shards: 1 });
     g.player.stones = 99;
+    expect(reinforce(g, 'cane')).toBe(false); // no star-stone sets a level past the fifth
+    g.player.shards = REINFORCE.max - STONE_LEVELS;
+    for (let n = STONE_LEVELS; n < REINFORCE.max; n++) expect(reinforce(g, 'cane')).toBe(true);
+    expect([g.player.reinforced.cane, g.player.shards, g.player.stones]).toEqual([REINFORCE.max, 0, 99]);
+    expect(reinforceCost(g, 'cane')).toBeUndefined();
+    g.player.shards = 9;
     expect(reinforce(g, 'cane')).toBe(false); // at the most
     expect(canReinforce(g, 'axe')).toBe(false); // not theirs
     expect(edge(g, g.player.id)).toBeCloseTo(edgeAt(REINFORCE.max));
+    expect(edgeAt(STONE_LEVELS)).toBeCloseTo(2); // the fifth doubles a blow...
+    expect(edgeAt(REINFORCE.max)).toBeCloseTo(2.5); // ...and each shard adds less than a stone's level did
+    for (let n = 1; n <= REINFORCE.max; n++) expect(edgeAt(n)).toBeGreaterThan(edgeAt(n - 1));
   });
 
   it('refuses when short of stones', () => {
@@ -118,6 +126,7 @@ describe('moving reinforcement from one weapon to another (an Elder Sign)', () =
   it('stops where the other weapon is full', () => {
     const g = armed();
     g.player.reinforced.rapier = REINFORCE.max - 1;
+    g.player.shards = 1; // (the tenth level is a shard's: 2026-11-29)
     expect(movable(g, 'cane', 'rapier')).toBe(1);
     expect(moveLevels(g, 'cane', 'rapier', 3)).toBe(1);
     expect(g.player.reinforced.rapier).toBe(REINFORCE.max);
@@ -157,7 +166,8 @@ describe('moving reinforcement is paid for in Echoes (round 61)', () => {
     const g = armed(0);
     expect(REINFORCE.moveEchoes).toBeGreaterThanOrEqual(400); // substantial, set against a level's cost of about 200 to 3000
     expect(moveCost(g, 'rapier', 1)).toBe(REINFORCE.cost[0] * REINFORCE.moveEchoes);
-    expect(moveCost(g, 'rapier', REINFORCE.max)).toBe(REINFORCE.cost.reduce((a, b) => a + b, 0) * REINFORCE.moveEchoes); // all five into a bare weapon: nine stones' worth
+    expect(moveCost(g, 'rapier', STONE_LEVELS)).toBe(REINFORCE.cost.reduce((a, b) => a + b, 0) * REINFORCE.moveEchoes); // all five into a bare weapon: nine stones' worth
+    expect(moveCost(g, 'rapier', REINFORCE.max)).toBe((REINFORCE.cost.reduce((a, b) => a + b, 0) + (REINFORCE.max - STONE_LEVELS) * REINFORCE.moveShard) * REINFORCE.moveEchoes); // and the shards' five with their shards
     g.player.reinforced.rapier = 3;
     expect(moveCost(g, 'rapier', 2)).toBe((REINFORCE.cost[3] + REINFORCE.cost[4]) * REINFORCE.moveEchoes);
     expect(moveCost(g, 'rapier', 0)).toBe(0);

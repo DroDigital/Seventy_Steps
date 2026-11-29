@@ -19,7 +19,7 @@ export const POIS_OUTER: readonly PoiDef[] = [
   { id: 'wood_thousand_young', region: 'black_wood', at: { feature: 'grove', nth: 0 }, name: 'The Grove of the Thousand', kind: 'den', story: 'The Whisperer in Darkness',
     line: 'Dark trunks as thick as barrels, and beneath them the soft, stamping, hoofless sound of a thing that is very young and very many.', foes: { ids: ['thousand_young', 'rat_swarm'], n: 7 }, hoard: 7600 },
   { id: 'wood_black_altar', region: 'black_wood', at: { feature: 'circle', nth: 1 }, name: 'The Goat\'s Altar', kind: 'rite', story: 'The Dunwich Horror',
-    line: 'A stone of the dark wood stained black and glossy, and a track of cloven prints around it, going in at the sunset and out at the dawn. Ia! Shub-Niggurath!', foes: { ids: ['thousand_young', 'mi_go'], n: 5 }, hoard: 6800, fx: { form: 'column', hue: 'magenta' }, aura: -0.45 },
+    line: 'A stone of the dark wood stained black and glossy, and a track of cloven prints around it, going in at the sunset and out at the dawn. Ia! Shub-Niggurath!', foes: { ids: ['thousand_young', 'mi_go'], n: 5 }, hoard: 6800, shard: true, fx: { form: 'column', hue: 'magenta' }, aura: -0.45 },
   { id: 'wood_that_counts', region: 'black_wood', at: { feature: 'grove', nth: 5 }, name: 'The Tree That Counts', kind: 'anomaly', story: 'The Whisperer in Darkness',
     line: 'One trunk, notched in fives from root to bough, the notches going on out of the bark into the air. The wood is counting, and has been, since long before there was anything to count.', again: 'There is one more notch than there was.', fx: { form: 'motes', hue: 'bone' }, aura: -0.35, insight: 1, hoard: 1500 },
 
@@ -45,7 +45,7 @@ export const POIS_OUTER: readonly PoiDef[] = [
   { id: 'spheres_globe_choir', region: 'spheres', at: { feature: 'circle', nth: 1 }, name: 'The Choir of Globes', kind: 'rite', story: 'The Dunwich Horror',
     line: 'Iridescent globes drift in a ring above a basin of black water, each a little larger than the one before. Something is being counted, and you are in the count.', foes: { ids: ['being_from_beyond', 'dhole'], n: 5 }, hoard: 7800, fx: { form: 'ring', hue: 'green' }, aura: -0.4 },
   { id: 'spheres_threshold', region: 'spheres', at: { feature: 'ruin', nth: 0 }, name: 'The Door That Is Everywhere', kind: 'anomaly', story: 'Through the Gates of the Silver Key',
-    line: 'A door stands in the open, and from any side it is the door you came in at. It opens on the same place from each. It opens on a different place from each.', again: 'The door has been opened from the other side.', fx: { form: 'sheet', hue: 'green' }, aura: -0.45, insight: 1, hoard: 1500 },
+    line: 'A door stands in the open, and from any side it is the door you came in at. It opens on the same place from each. It opens on a different place from each.', again: 'The door has been opened from the other side.', fx: { form: 'sheet', hue: 'green' }, aura: -0.45, insight: 1, hoard: 1500, shard: true },
 
   // The Court at the Centre: the blind idiot god, and the Crawling Chaos who is his soul and messenger.
   { id: 'court_dancers_road', region: 'court_centre', at: { feature: 'circle', nth: 0 }, name: 'The Road of the Dancers', kind: 'rite', story: 'The Dream-Quest of Unknown Kadath',
@@ -53,5 +53,5 @@ export const POIS_OUTER: readonly PoiDef[] = [
   { id: 'court_the_hall', region: 'court_centre', at: { feature: 'ruin', nth: 1 }, name: 'The Hall of Nyarlathotep', kind: 'tale', story: 'Nyarlathotep',
     line: 'A hall, open to all, with the doors at the hour of your choosing, and a handbill pasted to the jamb. There is no charge. No one has asked for his money back.', again: 'Someone has been in. The seats are warm.', aura: -0.3, insight: 1, hoard: 1800 },
   { id: 'court_the_unnoticed', region: 'court_centre', at: { feature: 'landmark', nth: 2 }, name: 'The Unnoticing', kind: 'anomaly', story: 'The Dream-Quest of Unknown Kadath',
-    line: 'The presiding power has not noticed you. It would be a mistake to take this for a kindness. It is the entire shape of the danger, and it is why you are here.', again: 'It has not noticed you again.', fx: { form: 'column', hue: 'bone' }, aura: -0.6, insight: 1, hoard: 1500 },
+    line: 'The presiding power has not noticed you. It would be a mistake to take this for a kindness. It is the entire shape of the danger, and it is why you are here.', again: 'It has not noticed you again.', fx: { form: 'column', hue: 'bone' }, aura: -0.6, insight: 1, hoard: 1500, shard: true },
 ];

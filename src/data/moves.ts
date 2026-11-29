@@ -252,8 +252,8 @@ export const PLAYER_MOVES = {
     shot: { frame: 7, damage: 30, poise: 16, range: 22, hitstop: 3 },
   },
   reload: { frames: 80, stamina: 6, cancel: 66, release: 56, item: 48, use: 'rounds', walk: 0.35 }, // the spare rounds go in on the item frame; walked out of after it, a blow cuts it short, and nothing loaded is lost
-  drink: { frames: 60, cancel: 48, release: 44, item: 34, use: 'laudanum', walk: 0.4 }, // walking on slowly as they drink (playtest round 7)
-  inject: { frames: 76, cancel: 62, release: 58, item: 44, use: 'reagent', walk: 0.4 }, // (round 68: a dose took 64 frames; the syringe is a risk taken, as the flask is in the games this is bred from)
+  drink: { frames: 46, cancel: 32, release: 30, item: 26, use: 'laudanum', walk: 0.4 }, // walking on slowly as they drink (playtest round 7) (2026-11-29, asked: as quick as a Souls game's flask: it took 60 frames, the draught on 34 and a roll out on 48)
+  inject: { frames: 56, cancel: 40, release: 38, item: 32, use: 'reagent', walk: 0.4 }, // (round 68: a dose took 64 frames; the syringe is a risk taken, as the flask is in the games this is bred from) (2026-11-29, asked: as quick as their flask: the dose takes on 32, about half a second, and a roll is free on 40; it was 76 frames, the dose on 44 and a roll on 62)
   throw: { // a flask of lamp oil, lobbed at the foe locked on (else ahead) to burst and burn where it lands (round 12)
     frames: 40,
     stamina: 12,

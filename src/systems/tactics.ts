@@ -19,7 +19,7 @@ import { PUNISH, bandOf } from '../data/bossPunish';
 import { moveDef, startMove } from './actions';
 import { evade, holdInside, rimGap } from './bossArena';
 import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
-import { seaPartnerBusy } from './seaBosses';
+import { seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
 import { hasLineOfSight } from '../world/colliders';
 
@@ -170,6 +170,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
     if (attack) {
       startMove(c.actor.get(id)!, attack);
       if (arena) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
+      if (arena) seaStruck(g, id);
       br.cooldown = lo + Math.floor(g.rng() * (hi - lo + 1));
       if (shooting) {
         br.cooldown = Math.max(br.cooldown, AI.rangedGap);

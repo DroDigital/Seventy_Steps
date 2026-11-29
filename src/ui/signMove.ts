@@ -9,7 +9,7 @@
 import { story, t } from '../core/i18n';
 import { REINFORCE } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
-import { affordableMoves, movable, moveCost, moveLevels } from '../systems/arms';
+import { affordableMoves, movable, moveCost, moveLevels, moveShards } from '../systems/arms';
 import type { Game } from '../systems/components';
 import { price, resources } from './menuChips';
 import { button, el, footer, heading, option, title, type Page } from './menuKit';
@@ -46,10 +46,11 @@ export function movePage(g: Game, from: WeaponId, back: () => void): Page {
         const label = `${story(WEAPONS[to].name)} +${now}${full ? t('move.full') : ''}`;
         el(p, 'div', label, 'padding:8px 14px 0');
         for (const n of room > 1 ? [1, room] : room > 0 ? [1] : []) {
-          const cost = moveCost(g, to, n);
+          const [cost, shards] = [moveCost(g, to, n), moveShards(g, from, to, n)]; // (2026-11-29: a level made past a fifth asks its shard)
           const ok = affordableMoves(g, from, to, n) === n;
-          const b = option(p, n === 1 ? t('move.one', { a: now, b: now + 1 }) : t('move.many', { n, a: now, b: now + n }), () => (moveLevels(g, from, to, n), left()), ok, t('move.noEchoes', { cost, have: g.player.echoes }), n === 1 ? t('move.oneNote', { from: story(WEAPONS[from].name), to: story(WEAPONS[to].name) }) : t('move.allNote', { to: story(WEAPONS[to].name) }));
-          price(b, t('sign.echoes', { n: cost }), ok ? 'ok' : 'no');
+          const want = shards > g.player.shards ? t('sign.noShards', { have: g.player.shards }) : t('move.noEchoes', { cost, have: g.player.echoes });
+          const b = option(p, n === 1 ? t('move.one', { a: now, b: now + 1 }) : t('move.many', { n, a: now, b: now + n }), () => (moveLevels(g, from, to, n), left()), ok, want, n === 1 ? t('move.oneNote', { from: story(WEAPONS[from].name), to: story(WEAPONS[to].name) }) : t('move.allNote', { to: story(WEAPONS[to].name) }));
+          price(b, shards > 0 ? `${t('sign.echoes', { n: cost })} · ${t('sign.shardPrice', { n: shards })}` : t('sign.echoes', { n: cost }), ok ? 'ok' : 'no');
         }
       }
       footer(p, t('move.foot', { from: story(WEAPONS[from].name), n: REINFORCE.moveEchoes }), back);

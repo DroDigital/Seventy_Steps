@@ -6,8 +6,10 @@
  * for them, and the colossi (Cthulhu, Ghatanothoa, Yog-Sothoth, Shub-Niggurath) could not be struck.
  */
 import { describe, expect, it } from 'vitest';
+import { BOSS_STANDING } from '../src/data/bossStanding';
 import { ENTITIES } from '../src/data/registry';
-import { botFight } from './botHelpers';
+import { MEASURE } from '../src/data/tuning';
+import { botFight, type BotStyle } from './botHelpers';
 
 const FRAMES = 60 * 240; // capped Might replaces the old impossible Might150; scaled Yog-Sothoth needs more than150s
 const BOSSES = Object.values(ENTITIES).filter((e) => e.bossScript).map((e) => e.id);
@@ -22,13 +24,25 @@ const ASKS_MORE = ['cthulhu', 'ghatanothoa', 'shub_niggurath'];
 // teleports, takes about 310 seconds (the balance audit's bot, which dodges and keeps its distance, 91); six minutes, and still a kill.
 // Round 107: Hypnos's time skips now keep to each blow's rest, so the bot waits longer for one; it falls at about 246 s, so five minutes.
 // 2026-11-24: Hypnos's own blows (his sleep, his crown of stars, his hours): this bot, which never walks out of a cloud or drinks Laudanum, fells him at about 311 s; six minutes (the balance audit's bot still takes the 75 s it did).
-const SLOW: Record<string, number> = { haunter_of_the_dark: 60 * 360, yog_sothoth: 60 * 780, daemon_pipers: 60 * 300, hastur: 60 * 300, other_gods: 60 * 300, azathoth: 60 * 300, ancient_ones: 60 * 300, zkauba: 60 * 360, hypnos: 60 * 360 }; // (2026-11-01: the Ancient Ones grow to meet this bot's capped build, overmatchHealth)
+const SLOW: Record<string, number> = { haunter_of_the_dark: 60 * 360, yog_sothoth: 60 * 780, daemon_pipers: 60 * 300, hastur: 60 * 300, other_gods: 60 * 300, azathoth: 60 * 300, ancient_ones: 60 * 300, zkauba: 60 * 360, hypnos: 60 * 360 }; // (2026-11-01: the Ancient Ones grew to meet this bot's capped build; 2026-11-29 they no longer do)
+
+/**
+ * The build it fights with (2026-11-29): the most the horror's measure lets count (systems/measure.ts: its standing's levels and reinforcement and
+ * a few more), and it cannot be killed (`floor`). It fought with no Vigour and every level of Might and the cane at its most, which the measure now
+ * holds to a few levels past the standing: that build died four to eight times a fight, and each death began the fight again.
+ */
+const held = (id: string): BotStyle => {
+  const s = BOSS_STANDING[id];
+  if (!s) return { floor: true };
+  const levels = { vigour: s[0] + MEASURE.levels, endurance: Math.max(0, s[3] - s[0] - s[1]) + MEASURE.levels, might: s[1] + MEASURE.levels };
+  return { levels, reinforced: s[2] + MEASURE.edge, floor: true };
+};
 
 describe('a bot fights every boss (playtest round 24)', () => {
   it('has bosses to fight', () => expect(BOSSES.length).toBeGreaterThan(40));
 
   it.each(BOSSES)('%s: no throw, nothing left not a number, and it falls or is wounded', (id) => {
-    const r = botFight(id, SLOW[id] ?? FRAMES);
+    const r = botFight(id, SLOW[id] ?? FRAMES, undefined, held(id));
     expect(r.bad).toEqual([]);
     if (ASKS_MORE.includes(id) || id === 'azathoth') expect(r.dealt).toBeGreaterThan(0); // its health is not limited by the bot's time budget
     else expect(r.fell).toBe(true);

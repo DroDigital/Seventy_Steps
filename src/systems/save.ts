@@ -11,6 +11,7 @@ import { distXZ } from '../core/geom';
 import type { Place } from '../data/arena';
 import { ENDING_IDS } from '../data/endings';
 import { QUESTS } from '../data/quests';
+import { shardsOpened } from '../data/pois';
 import { WARES } from '../data/wares';
 import { START_SIGN } from '../data/sites';
 import { FREE_MOUNT, isMount, type MountId } from '../data/mounts';
@@ -26,7 +27,7 @@ import { packExplored, unpackExplored } from './exploration';
 import { woundsNow } from './overworld';
 import type { Tally } from './tally';
 import { changeInsight } from './insight';
-import { applyLevels, laudanumMax, LEVEL_IDS } from './levels';
+import { applyLevels, laudanumMax, LEVEL_IDS, savedHealth } from './levels';
 import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { oilCarry, roundsCarry } from './keepsakes';
@@ -59,6 +60,7 @@ export interface SaveData {
   arms?: string[]; // the weapons owned...
   weapon?: string; // ...and the one in hand
   stones?: number; // star-stones carried (round 12; an older save is paid for the bosses it slew)...
+  shards?: number; // shards of the Shining Trapezohedron carried (2026-11-29; none in an older save)
   reinforced?: Record<string, number>; // ...and each weapon's reinforcement
   seen: string[];
   laudanum: number;
@@ -114,7 +116,7 @@ export function snapshot(g: Game): SaveData {
     read: [...ow.read],
     echoes: g.player.echoes,
     drop: drop === undefined ? null : { ...c.transform.get(drop)!.pos, amount: c.drop.get(drop)!.amount },
-    hp: c.health.get(g.player.id)!.hp,
+    hp: savedHealth(g), // (a share of their whole health, though a horror's measure holds them as it is saved: 2026-11-29)
     sanity: g.mind.sanity,
     insight: g.mind.insight,
     upgrades: { ...g.mind.upgrades },
@@ -122,6 +124,7 @@ export function snapshot(g: Game): SaveData {
     arms: [...g.player.arms],
     weapon: g.player.weapon,
     stones: g.player.stones,
+    shards: g.player.shards,
     reinforced: { ...g.player.reinforced },
     seen: [...g.mind.seen],
     laudanum: g.player.laudanum,
@@ -183,7 +186,7 @@ export function parseSave(json: string | null): SaveData | null {
   if ((o.sold !== undefined && !isCounts(o.sold)) || (o.tally !== undefined && !isCounts(o.tally))) return null;
   if ((o.arms !== undefined && !isStrings(o.arms)) || (o.weapon !== undefined && typeof o.weapon !== 'string')) return null;
   if ([o.ammo, o.rounds, o.gun].some((n) => n !== undefined && !isNum(n))) return null;
-  if ((o.cycle !== undefined && !isNum(o.cycle)) || (o.oil !== undefined && !isNum(o.oil)) || (o.stones !== undefined && !isNum(o.stones)) || (o.reinforced !== undefined && !isCounts(o.reinforced))) return null;
+  if ((o.cycle !== undefined && !isNum(o.cycle)) || (o.oil !== undefined && !isNum(o.oil)) || (o.stones !== undefined && !isNum(o.stones)) || (o.shards !== undefined && !isNum(o.shards)) || (o.reinforced !== undefined && !isCounts(o.reinforced))) return null;
   if (o.mount !== undefined && !isMount(o.mount)) return null;
   if (o.wounds !== undefined && (typeof o.wounds !== 'object' || o.wounds === null || !Object.values(o.wounds).every(isNum))) return null;
   return o as unknown as SaveData;
@@ -240,6 +243,7 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.arms = ['cane', ...new Set((s.arms ?? []).filter((id): id is WeaponId => isWeapon(id) && id !== 'cane'))];
   if (!equip(g, s.weapon ?? 'cane')) equip(g, 'cane');
   g.player.stones = clampInt(s.stones ?? stonesOfSlain(s.slain), 0, 999);
+  g.player.shards = clampInt(s.shards ?? shardsOpened(s.read), 0, 999); // (an older save: a shard for each chest it opened that holds one now, as its star-stones from the horrors it slew; Codex on PR 331)
   for (const id of WEAPON_IDS) g.player.reinforced[id] = clampInt(s.reinforced?.[id] ?? 0, 0, REINFORCE.max);
   const h = c.health.get(g.player.id)!;
   h.hp = Math.min(h.max, Math.max(1, s.hp));

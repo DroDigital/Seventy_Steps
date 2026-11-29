@@ -363,13 +363,15 @@ def reload():
 
 
 def drink():
-    """The Laudanum: the small bottle comes up from his left hip to his mouth, his head tipping back as it comes, the bottle tilting up with it; he drinks, a long pull, and swallows on the game's frame (34)
+    """The Laudanum: the small bottle comes up from his left hip to his mouth, his head tipping back as it comes, the bottle tilting up with it; he drinks, a long pull, and swallows on the game's frame (`item`)
     with a shudder of the throat and shoulders; then the bottle comes away, the face wrinkles and shakes once at the taste, and the hand goes down. The legs are the walking's."""
     m = timing(W, 'drink')
     c = Clip(m, 'drink')
     c.props = ['laudanum']
     n, item = m.frames, m.item
     c.mark(item=item)
+    at = lambda f: round(f * item / 34)  # (2026-11-29: the draught quickened; the keys were laid for a swallow on 34 and 26 frames after it, and keep their spacing in the time there is)
+    after = lambda k: item + round(k * (n - item) / 26)
     bottle = lambda az, el, d, baz, bel: Swing(reach=(az, el, d), blade=(baz, bel), roll=0, pole=(0.9, -0.9, 0.0))  # the elbow out to his left, as a man's is who drinks
 
     def key(f, arm, torso, head, yaw=0.0, tilt=0.0, ease='smooth', **extra):
@@ -377,21 +379,21 @@ def drink():
 
     c.key(0, **rest(armL=REST_L_ROLL))
     # the lift: the bottle comes up in front of his chest, then to his mouth, the neck of it at his lips
-    key(6, bottle(8, -34, 0.46, 6, 4), 2, 4)
-    key(12, bottle(66, 12, 0.34, 12, 40), 0, -6)
+    key(at(6), bottle(8, -34, 0.46, 6, 4), 2, 4)
+    key(at(12), bottle(66, 12, 0.34, 12, 40), 0, -6)
     # the pull: the head goes back and the bottle goes up with it, held steady against the lips
-    key(20, bottle(68, 14, 0.34, 12, 54), -4, -22)
-    key(30, bottle(68, 14, 0.34, 10, 64), -6, -32, ease='linear')
+    key(at(20), bottle(68, 14, 0.34, 12, 54), -4, -22)
+    key(at(30), bottle(68, 14, 0.34, 10, 64), -6, -32, ease='linear')
     # the swallow: the throat works, the shoulders jerk and the head nods once
     key(item - 1, bottle(68, 14, 0.34, 10, 64), -5, -30, ease='linear')
     key(item, bottle(68, 14, 0.34, 10, 62), -1, -22, ease='out')
-    key(item + 2, bottle(66, 14, 0.34, 10, 60), -3, -28)
+    key(after(2), bottle(66, 14, 0.34, 10, 60), -3, -28)
     # the bottle comes away and the face wrinkles at the taste: the head turns one way and the other
-    key(item + 6, bottle(50, 2, 0.42, 12, 24), 2, -8, yaw=-12, tilt=4)
-    key(item + 9, bottle(36, -12, 0.46, 10, 8), 3, 2, yaw=12, tilt=-4)
-    key(item + 12, bottle(24, -26, 0.48, 6, -4), 3, 4, yaw=-6)
+    key(after(6), bottle(50, 2, 0.42, 12, 24), 2, -8, yaw=-12, tilt=4)
+    key(after(9), bottle(36, -12, 0.46, 10, 8), 3, 2, yaw=12, tilt=-4)
+    key(after(12), bottle(24, -26, 0.48, 6, -4), 3, 4, yaw=-6)
     # the hand goes down to his side
-    key(item + 18, bottle(-6, -56, 0.54, -4, -40), 1, 1)
+    key(after(18), bottle(-6, -56, 0.54, -4, -40), 1, 1)
     c.key(n, ease='smooth', still=True, **rest(armL=REST_L_ROLL))
     c.key(0, **stand_feet(c, 0))
     c.key(n, **stand_feet(c, n))
@@ -400,13 +402,15 @@ def drink():
 
 def inject():
     """West's Reagent: the syringe comes up in front of him and he looks at it, the needle up, and taps the barrel clear; then the elbow goes out and the syringe comes round to the side of his neck,
-    the head turned and tipped away to give it the vein. He holds his breath, presses the plunger home and flinches on the game's frame (44): the head whips round, the shoulders lock and a
+    the head turned and tipped away to give it the vein. He holds his breath, presses the plunger home and flinches on the game's frame (`item`): the head whips round, the shoulders lock and a
     shudder runs through him as it takes; the needle comes out, the hand falls and he breathes. The legs are the walking's."""
     m = timing(W, 'inject')
     c = Clip(m, 'inject')
     c.props = ['syringe']
     n, item = m.frames, m.item
     c.mark(item=item)
+    at = lambda f: round(f * item / 44)  # (2026-11-29: the dose quickened; the keys were laid for a press on 44 and 32 frames after it, and keep their spacing in the time there is)
+    after = lambda k: item + round(k * (n - item) / 32)
     needle = lambda az, el, d, baz, bel: Swing(reach=(az, el, d), blade=(baz, bel), roll=0, pole=(0.9, -0.9, 0.0))
 
     def key(f, arm, torso, head, yaw=0.0, tilt=0.0, ease='smooth', twist=0.0, **extra):
@@ -414,25 +418,25 @@ def inject():
 
     c.key(0, **rest(armL=REST_L_ROLL))
     # the look: the syringe comes up before his chest, the needle to the sky, and he bends his head to it
-    key(8, needle(14, -20, 0.44, 8, 55), 5, 22, yaw=2)
-    key(14, needle(14, -20, 0.44, 8, 55), 5, 22, yaw=2)
-    key(17, needle(14, -22, 0.44, 8, 62), 6, 24, yaw=2, ease='out')  # a tap of the finger on the barrel
-    key(19, needle(14, -20, 0.44, 8, 55), 5, 22, yaw=2)
+    key(at(8), needle(14, -20, 0.44, 8, 55), 5, 22, yaw=2)
+    key(at(14), needle(14, -20, 0.44, 8, 55), 5, 22, yaw=2)
+    key(at(17), needle(14, -22, 0.44, 8, 62), 6, 24, yaw=2, ease='out')  # a tap of the finger on the barrel
+    key(at(19), needle(14, -20, 0.44, 8, 55), 5, 22, yaw=2)
     # to the neck: the elbow goes out, the syringe goes round to the side of his neck, the needle across at the vein; the head goes over to the right to give it room
-    key(26, needle(-6, 16, 0.26, 128, -2), 1, -4, yaw=-22, tilt=16)
-    key(32, needle(-5, 18, 0.235, 130, -1), 1, -6, yaw=-24, tilt=18, ease='linear')
+    key(at(26), needle(-6, 16, 0.26, 128, -2), 1, -4, yaw=-22, tilt=16)
+    key(at(32), needle(-5, 18, 0.235, 130, -1), 1, -6, yaw=-24, tilt=18, ease='linear')
     # the press: breath held, the shoulders come up, the arm shakes a little with the pressure
-    key(item - 6, needle(-5, 18, 0.232, 130, -1), 2, -8, yaw=-26, tilt=19, ease='linear')
-    key(item - 2, needle(-5, 18, 0.228, 130, -1), 3, -10, yaw=-27, tilt=20, ease='linear')
+    key(at(38), needle(-5, 18, 0.232, 130, -1), 2, -8, yaw=-26, tilt=19, ease='linear')
+    key(at(42), needle(-5, 18, 0.228, 130, -1), 3, -10, yaw=-27, tilt=20, ease='linear')
     # the flinch: the head snaps round and over, the shoulders twist away, the fist jerks
     key(item, needle(-4, 19, 0.222, 130, 1), 4, 8, yaw=14, tilt=26, ease='out', twist=10)
-    key(item + 3, needle(-5, 18, 0.228, 130, -1), 3, 4, yaw=8, tilt=22, twist=6)
+    key(after(3), needle(-5, 18, 0.228, 130, -1), 3, 4, yaw=8, tilt=22, twist=6)
     # the needle out, and the shudder: the chest runs through a tremor as it takes
-    key(item + 7, needle(0, 14, 0.4, 60, 30), 1, -2, yaw=-8, tilt=10, twist=-5)
-    key(item + 10, needle(10, 0, 0.45, 20, 40), 3, 4, yaw=5, tilt=4, twist=4)
-    key(item + 13, needle(10, -10, 0.45, 12, 40), 2, 2, yaw=-3, tilt=2, twist=-3)
-    key(item + 17, needle(-4, -35, 0.5, 4, 10), 2, 6, yaw=0, tilt=0, twist=2)
-    key(item + 23, needle(-30, -62, 0.55, -14, -45), 1, 2)
+    key(after(7), needle(0, 14, 0.4, 60, 30), 1, -2, yaw=-8, tilt=10, twist=-5)
+    key(after(10), needle(10, 0, 0.45, 20, 40), 3, 4, yaw=5, tilt=4, twist=4)
+    key(after(13), needle(10, -10, 0.45, 12, 40), 2, 2, yaw=-3, tilt=2, twist=-3)
+    key(after(17), needle(-4, -35, 0.5, 4, 10), 2, 6, yaw=0, tilt=0, twist=2)
+    key(after(23), needle(-30, -62, 0.55, -14, -45), 1, 2)
     c.key(n, ease='smooth', still=True, **rest(armL=REST_L_ROLL))
     c.key(0, **stand_feet(c, 0))
     c.key(n, **stand_feet(c, n))

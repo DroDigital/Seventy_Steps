@@ -196,11 +196,8 @@ export const LAUDANUM = {
   doses: 3,
   sanity: 35, // a third of the full sanity meter restored per dose (round 58: half, so that three swallows were a whole mind again)
   steady: 10, // seconds after a swallow in which auras, blows, roars, gazes and the void take no sanity (round 58: 20)
-  // The tonic dulls the mind that takes it again soon (round 58): a swallow within `window` seconds of others restores `dull` less for each, down to `floor` of a dose,
-  // so three in a row are worth about two (35 + 21 + 10), and a dose taken a minute after the last is whole again.
-  window: 60,
-  dull: 0.4,
-  floor: 0.3,
+  // (2026-11-29, asked: "remove the laudanum intake debuff period and just make it replenish a fixed amount": round 58's dulling, a dose taken within a minute of
+  // others restoring 40% less for each, to 30%, is gone; every swallow restores `sanity`.)
 };
 
 /** Insight upgrades (spec §3A): insight per level, the most levels, and what each level adds. The body's strength is bought with Echoes (LEVELS). */
