@@ -42,15 +42,18 @@ foley (not placed in the world, or the follow camera would swallow them) and pre
 hears. Every hoofbeat is a foot that comes down in the gait the picture shows (`systems/mountGait.ts`: the simulation counts the cycle
 in `MountState.phase`, by metres ridden), panned by the foot, its timbre by the ground (dirt, road, stone, shallows) and by the shoe
 (iron, or a skeleton's bone, with an echo); for the included horse a recorded footfall pitched down lies beneath. Beneath the beats, beds
-follow the speed and the ground: a chassis roar, a soft low roll (a low-passed noise whose cut-off follows the ground, swelling a little with
-the wheel's turn; it was a bandpassed rattle at the wheel's rate until round 52, which was metallic and tiring), the air rushing by, and the
-motor car's WaveShaper-warmed inline-4 engine (four gears, living dual-LFO idle lope, throttle-load intake growl, resonant cast-iron exhaust
-manifold formant, low-gear planetary gearbox hum, multi-stroke crank start, stumbling shutdown, gear-shift clunks, mechanical braking scrub,
-and triple-beat overrun exhaust pops). Over them for the horse: the leather and timber shifting on each second stride, timber creaks, soft
-wheel thumps, a snort at the gallop and one now and then at rest (round 52 took out the brass jingle and the chain's rattle: most of their
-energy lay above 2.5 kHz). Every one-shot is held between -28 and -17 dBFS rms since round 61 (the asides to -36; a landed blow is about
--18, and the whole ride was one notch, 6 dB, down) and below full scale, a walking hoofbeat 5 dB under a gallop's and far above a footfall:
-`tests/mountAudio.test.ts`. A recorded set can replace the recipes later without changing when they play.
+follow the speed and the ground (made anew on 2026-11-28, docs/SOUND.md "Under the realm, and alive"; they were white noise and a drone of
+oscillators): the wheels' grit, a loop drawn in code for each ground and read faster as the rig quickens, two wheels never in step; the
+body's rumble, those wheels through its low resonance; the air, what riding adds to the realm's own wind (a head wind louder, a gust as it
+comes); and the motor car's engine, a loop of firings no two alike, warmed through a saturation, its cast-iron manifold and a throat the
+throttle opens, its idle loping (crank start, stumbling shutdown, a gear heard going up, the brakes on a stop, a short burble of pops as
+the foot lifts). Over them for the horse: the leather and timber shifting on each second stride, timber creaks, soft wheel thumps, a snort
+at the gallop and one now and then at rest (round 52 took out the brass jingle and the chain's rattle: most of their energy lay above 2.5
+kHz); a canter's leading fore strikes hardest, two feet landing together are a flam, and a soaked ground splashes. The ear settles into a
+long steady ride and hears a change whole. Every one-shot is held between -31 and -19 dBFS rms since 2026-11-28 (the asides to -38; a
+landed blow is about -18; round 61 put the whole ride one notch, 6 dB, down, and 2026-11-28 a few dB more, under the realm's ambience) and
+below full scale, a walking hoofbeat under a gallop's and above a footfall: `tests/mountAudio.test.ts`, `tests/rideSound.test.ts`. A
+recorded set can replace the recipes later without changing when they play.
 
 ## Turning (round 52)
 

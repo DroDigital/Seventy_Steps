@@ -42,6 +42,7 @@ import { createWeatherBed } from './weatherBed';
 import { createLeafBed, rainOf } from './leafBed';
 import { LEAF_SOUND } from '../../data/windTuning';
 import { worldUniforms } from '../worldMaterial';
+import { wetness } from '../wetness';
 import { bedKind } from '../../data/weatherSkins';
 import { CUES, cueFor, dullness, nextCall, placeSound, type Cue } from './cues';
 import { impactLayers, landedBlow } from './impact';
@@ -358,7 +359,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       drones.update(fx, seconds);
       atmosphere.update(fx, seconds, camera, paused);
       if (paused) return void mounts.pause();
-      mounts.update(dt, seconds);
+      mounts.update(dt, seconds, { time: worldUniforms.uTime.value, wind: worldUniforms.uWind.value, wet: wetness.value }); // (2026-11-28: the ride's air is the world's wind against it, and a soaked ground splashes)
       if (HEART.beats !== lastBeat) { // near death, the heart (round 14; hurtFx.ts and the health bar keep to it), louder as it nears the end (round 23)
         lastBeat = HEART.beats;
         playSound(e, STINGERS.heartbeat, { gain: 0.7 + 0.5 * HEART.need });

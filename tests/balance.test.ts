@@ -56,9 +56,12 @@ const WIDER: Partial<Record<string, { seconds?: readonly [number, number]; lives
   // the solo rows retain god-duration and upper-pressure limits with a member's floor.
   mother_hydra: { lives: [0.2, 1.5] },
   father_dagon: { lives: [0.2, 1.5] },
-  ghatanothoa: { seconds: [35, 280] },
+  ghatanothoa: { seconds: [35, 330] }, // (2026-11-28: a failing mind no longer hits harder, so the great fights, spent Uneasy and Fractured, run longer; asked to accept it)
   nyarlathotep: { seconds: [35, 430], lives: [0.45, 3] },
-  shub_niggurath: { seconds: [35, 250] },
+  shub_niggurath: { seconds: [35, 250], lives: [0.45, 2] }, // (2026-11-28: likewise)
+  hastur: { seconds: [35, 240] }, // (2026-11-28: likewise)
+  other_gods: { seconds: [14, 120] }, // (2026-11-28: likewise)
+  ancient_ones: { seconds: [14, 120] }, // (2026-11-28: likewise)
   yog_sothoth: { seconds: [35, 400], lives: [0.45, 2.5] },
   umr_at_tawil: { lives: [0.25, 1.5] },
   colour_out_of_space: { seconds: [14, 135] },

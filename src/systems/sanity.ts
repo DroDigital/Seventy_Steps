@@ -74,7 +74,7 @@ export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'shelt
 
 export const restoreSanity = (g: Pick<Game, 'mind' | 'events'>, amount: number): void => setSanity(g, g.mind.sanity + amount);
 
-/** A failing mind hits harder and is hit harder (spec §3A), until it is Unmoored and hits weaker (round 23): the multiplier on a blow from `attacker` to `target`. */
+/** A failing mind hits weaker and is hit harder (spec §3A), more so at each band below Lucid: the multiplier on a blow from `attacker` to `target`. */
 export function damageScale(g: Pick<Game, 'mind' | 'player'>, attacker: Entity, target: Entity): number {
   const i = bandIndex(g.mind.band);
   return (attacker === g.player.id ? SANITY.dealt[i] : 1) * (target === g.player.id ? SANITY.taken[i] : 1);

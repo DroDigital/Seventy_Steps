@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>ride A/B</title>
+<!-- The page tools/ride_ab.mjs drives (dev only): a scripted ride rendered offline through the game's own ride audio. Nothing is shown. -->
+<body style="background:#111;color:#999;font:14px monospace">ride A/B: driven by tools/ride_ab.mjs
+<script type="module">
+  import { renderRide } from './ride_ab.page.js';
+  window.renderRide = renderRide;
+  window.rideReady = true;
+</script>
+</body>

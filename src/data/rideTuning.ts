@@ -1,0 +1,62 @@
+/**
+ * How a ride is kept easy on the ear over a long road (2026-11-28; asked: the chariot and the car "take away from the atmosphere", "sound
+ * static" and are "too loud and annoying after some time"). Measured offline (tools/ride_ab.mjs, Arkham's wind and crickets beside it at
+ * about -21 LUFS): a gallop was -21 LUFS, level with the realm's whole ambience, and the car at speed -18, 3 dB over it, its loudness
+ * steady to half a decibel and two thirds of its energy under 150 Hz. The numbers here are what replaced that; the levels themselves are
+ * `MOUNT_MIX` (data/mountSounds.ts). Render only.
+ */
+
+import type { Ground } from './mountSounds';
+
+/**
+ * The ear settles into a long, steady ride (the footsteps' way, data/footSounds.ts `settle`): after `after` seconds of riding at one pace
+ * on one ground the ride eases over `over` seconds toward `floor` of its level (the beds furthest, being steady; the hooves least, being the
+ * ride), comes back `recover` times as fast once the ride is unsteady (a stop, a spurt, a hard turn), and is whole again from `after` at a
+ * change of gait or ground. A car standing with its engine running settles too, further. `steady`: what counts as one pace (m/s²).
+ */
+export const RIDE_EAR = {
+  after: 10,
+  over: 30,
+  recover: 3,
+  floor: { beds: 0.62, hooves: 0.8, engine: 0.7, idle: 0.6 },
+  steady: 1.4,
+  turn: 0.9, // rad/s: a turn harder than this is a change the ear follows
+} as const;
+
+/**
+ * The air a rider feels (render/audio/mountBed.ts): its speed against the rider's is the rig's own less the world's wind, which blows along
+ * the realm's bearing at `calm` m/s, `gust` more at the height of a gust (render/windField.ts, the very gust the grass bends to) and the
+ * weather's strength on top. Heard from `from` m/s, whole at `full`, its band rising from `hz[0]` to `hz[1]`.
+ */
+export const RIDE_AIR = { calm: 1.5, gust: 4, from: 2, full: 13, hz: [260, 900] as const } as const;
+
+/** The wheels: the rate a ground's loop is read at, from a crawl to the gallop (render/audio/rideTextures.ts draws them for the cruise), the car's tyres a little faster (smaller grit), and the ceiling of each ground (a low-pass, Hz, opening a little with the speed). */
+export const RIDE_WHEELS = {
+  rate: [0.5, 1.2] as const,
+  tyre: 1.08,
+  ceiling: { dirt: 1300, road: 1600, stone: 1900, water: 1500 } as Readonly<Record<Ground, number>>,
+  wet: 0.4, // the wash a soaked ground lays under the grit, at full soak (render/wetness.ts)
+} as const;
+
+/** How hard each foot strikes in its gait: the leading fore of a canter or gallop the heaviest and its first hind the lightest; two feet landing together are a flam, the second a frame behind and softer; each beat strays `stray` dB, and on soft ground a few fall soft. */
+export const HOOF_FEEL = { lead: 1.15, first: 0.86, flam: 0.62, stray: 1.5, soft: { share: 0.1, gain: 0.6 } } as const;
+
+/**
+ * The motor car's own cues (render/audio/carAudio.ts). A gear is heard going up under way, not going down (the note falls by itself), at
+ * most every `shiftGap` s. Easing off after `pull` s of throttle is a short burble of `pops` pops (fewer than it was: it fired on every
+ * other frame of a slowing, a dozen in a third of a second), `gap` s apart and dying away, not again for `rearm` s. The brakes are heard
+ * only on a stop from `brakeFrom` m/s or more (every slowing brakes the car at 15 m/s², so a scrub on each was heard at each lift of the
+ * stick), when the speed has fallen to `brakeAt` of what it was, at most every `brakeGap` s.
+ */
+export const CAR_CUES = {
+  shiftGap: 0.6,
+  pull: 1.2,
+  lift: -4, // m/s²: a slowing this hard is a lift of the foot
+  pops: [2, 4] as const,
+  gap: [0.08, 0.2] as const,
+  fade: 0.72,
+  rearm: 2.5,
+  brakeFrom: 6,
+  brakeAt: 0.45,
+  brakeGap: 3,
+} as const;

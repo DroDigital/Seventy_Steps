@@ -171,7 +171,7 @@ export const SANITY = {
   muffled: 0.35, // share of a roar's toll that carries through a wall (round 12: whole, from 12 m)
   together: 240, // ...but of those first seen within this many frames of each other, only the greatest (round 12)
   volley: 75, // frames in which landed blows take the mind once: the greatest of them (a barrage's bolts, a swarm's bites; round 12)
-  dealt: [1, 1.1, 1.2, 0.85], // damage multipliers by band: a failing mind hits harder... until it is Unmoored, and can barely lift its arm (round 23: it was 1.35)
+  dealt: [1, 0.95, 0.9, 0.85], // damage multipliers by band: a failing mind hits weaker at every band below Lucid, and Unmoored can barely lift its arm (2026-11-28: Uneasy and Fractured hit harder, 1.1 and 1.2)
   taken: [1, 1.1, 1.25, 1.35], // ...and is hit harder (round 23: Unmoored took 1.5, and now suffers more besides, so a little less of it here)
   // What being Unmoored does to the body besides (round 23; kept modest, the game is hard enough):
   unmoored: {
