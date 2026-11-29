@@ -1,0 +1,184 @@
+/**
+ * Photographs a creature's model from the running game, beside its sprite (docs/CREATURE_MODELS.md §12, §13). Needs Playwright
+ * with a Chromium (`PLAYWRIGHT_MODULE`, `CHROMIUM`, as tools/boss_shots.mjs) and the dev server (`npm run dev`).
+ *
+ *   node tools/creature_shots.mjs <out dir> <creature> blockout                 the silhouette at 400x225 from 5, 10 and 25 m, model and sprite
+ *   node tools/creature_shots.mjs <out dir> <creature> turn [--light lantern]    four sides and a quarter view, model and sprite, by moon or lantern
+ *   node tools/creature_shots.mjs <out dir> <creature> clip <name> [--frames 0,10,20] [--view q34]   a clip's frames
+ *   node tools/creature_shots.mjs <out dir> <creature> video <name|move> [--view q34] [--seconds 3]   an .mp4 (needs ffmpeg), the model beside the sprite
+ *   options: --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --url http://127.0.0.1:5173   --bright 0.1
+ *
+ * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
+ */
+
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const [out, creature, mode, what] = args;
+if (!out || !creature || !['blockout', 'turn', 'clip', 'video'].includes(mode)) throw new Error('usage: creature_shots.mjs <out dir> <creature> blockout|turn|clip|video ...');
+const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const base = flag('--url', 'http://127.0.0.1:5173');
+const variant = flag('--variant', '');
+const scale = Number(flag('--scale', '1'));
+const bright = Number(flag('--bright', '0'));
+const light = flag('--light', 'moon');
+const zoom = Number(flag('--zoom', scale >= 2 ? '2' : '3'));
+mkdirSync(out, { recursive: true });
+
+const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const chromium = pw.chromium ?? pw.default.chromium;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 400)));
+const filter = flag('--filter', '');
+await page.goto(`${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
+await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
+await page.waitForTimeout(4000);
+await page.keyboard.press('h');
+await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')));
+
+const stage = await page.evaluate(async ({ creature, variant, scale, bright }) => {
+  const { worldUniforms } = await import('/src/render/worldMaterial.ts');
+  const { spawnCreature } = await import('/src/systems/creatures.ts');
+  const g = window.game;
+  const c = g.ecs.c;
+  window.settings.fxCap = 0;
+  window.settings.resolution = scale;
+  const cam = window.camera;
+  const original = cam.updateMatrixWorld.bind(cam);
+  cam.updateMatrixWorld = (force) => {
+    const v = window.__cam;
+    if (v) {
+      cam.position.set(...v.pos);
+      if (cam.fov !== v.fov) { cam.fov = v.fov; cam.updateProjectionMatrix(); }
+      cam.lookAt(...v.at);
+    }
+    if (bright) worldUniforms.uAmbient.value.addScalar(bright);
+    original(force);
+  };
+  // the creature the arena spawned is the model; a second beside it is drawn as its sprite
+  const model = [...c.model].find(([, m]) => m.startsWith(`creature:${creature}`))[0];
+  const at = c.transform.get(model).pos;
+  const sprite = spawnCreature(g, creature, { x: at.x, y: at.y, z: at.z }, variant || undefined);
+  window.creatures.models.sprites.add(sprite);
+  for (const id of [model, sprite]) { c.brain.delete(id); c.health.get(id).hp = c.health.get(id).max = 1e9; }
+  for (const [id, m] of c.model) if (id !== model && id !== sprite && id !== g.player.id && m.startsWith('creature:')) c.transform.get(id).pos = { x: 500, y: 0, z: 500 };
+  const me = c.transform.get(g.player.id);
+  window.__stage = { model, sprite, me: g.player.id, x: me.pos.x, y: me.pos.y, z: me.pos.z };
+  window.fxlab.hold(true);
+  return window.__stage;
+}, { creature, variant, scale, bright });
+
+/** Stands the two `gap` metres apart about (x, z), facing `yaw`, side by side as a lens at `bearing` round from their front sees them (the model on its left); the investigator `aside` metres off (near: his lantern lights them). */
+const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw, gap, aside, bearing }) => {
+  const g = window.game;
+  const c = g.ecs.c;
+  const s = window.__stage;
+  const right = [Math.cos(yaw + bearing), -Math.sin(yaw + bearing)]; // the lens's right
+  const put = (id, px, pz, facing) => {
+    const t = c.transform.get(id);
+    t.pos = { x: px, y: g.world.ground(px, pz), z: pz };
+    t.prev = { ...t.pos };
+    t.yaw = t.prevYaw = facing;
+    const b = c.body.get(id);
+    if (b) b.vel = { x: 0, y: 0, z: 0 };
+  };
+  put(s.model, x - right[0] * gap / 2, z - right[1] * gap / 2, yaw);
+  put(s.sprite, x + right[0] * gap / 2, z + right[1] * gap / 2, yaw);
+  put(s.me, x + Math.sin(yaw) * aside[0] + right[0] * aside[1], z + Math.cos(yaw) * aside[0] + right[1] * aside[1], yaw + Math.PI);
+}, { x, z, yaw, gap, aside, bearing });
+
+/** The lens `d` metres from (x, z) at `bearing` round from the creatures' front, `h` up, looking at height `aim`. */
+const lens = (x, z, yaw, bearing, d, h, aim, fov) => page.evaluate(({ x, z, yaw, bearing, d, h, aim, fov }) => {
+  const a = yaw + bearing;
+  const y = window.game.world.ground(x, z);
+  window.__cam = { pos: [x + Math.sin(a) * d, y + h, z + Math.cos(a) * d], at: [x, y + aim, z], fov };
+}, { x, z, yaw, bearing, d, h, aim, fov });
+
+const settle = async (frames = 4) => { await page.evaluate(() => window.fxlab.skip(0.02)); await page.waitForTimeout(250 + frames * 120); };
+const grab = async (name, crop) => {
+  const url = await page.evaluate(({ zoom, crop }) => {
+    const src = window.pipeline.shot();
+    const [sx, sy, sw, sh] = crop ? [Math.round(src.width * crop[0]), Math.round(src.height * crop[1]), Math.round(src.width * crop[2]), Math.round(src.height * crop[3])] : [0, 0, src.width, src.height];
+    const c = Object.assign(document.createElement('canvas'), { width: sw * zoom, height: sh * zoom });
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, sw * zoom, sh * zoom);
+    return c.toDataURL('image/png');
+  }, { zoom, crop });
+  writeFileSync(`${out}/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
+};
+const pin = (clip, frame) => page.evaluate(({ clip, frame }) => { const m = window.creatures.models; if (clip) m.pins.set(window.__stage.model, { clip, frame }); else m.pins.delete(window.__stage.model); }, { clip, frame });
+
+const [X, Z, YAW] = [-2, 4, 2.0944]; // a place in the arena whose views from the front round to the left are clear of its pillars out to 25 m
+void stage;
+const far = light === 'lantern' ? [2.6, 0] : [-14, 9]; // the investigator: beside them with his lantern, or well away
+const VIEWS = { front: 0, q34: Math.PI / 4, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2, q34b: -Math.PI * 0.75 };
+
+if (mode === 'blockout') {
+  for (const d of [5, 10, 25]) {
+    for (const [name, bearing] of [['front', 0], ['q34', Math.PI / 4], ['left', Math.PI / 2]]) {
+      await place(X, Z, YAW, 2.6, [-14, 9], bearing);
+      await lens(X, Z, YAW, bearing, d, 1.5, 0.95, 66);
+      await settle();
+      await grab(`blockout_${d}m_${name}`);
+    }
+  }
+} else if (mode === 'turn') {
+  for (const [name, bearing] of Object.entries(VIEWS)) {
+    await place(X, Z, YAW, 2.6, far, bearing);
+    await lens(X, Z, YAW, bearing, Number(flag('--dist', '5.2')), 1.35, 0.9, 50);
+    await settle();
+    await grab(`turn_${light}_${name}${variant ? `_${variant}` : ''}`);
+  }
+} else if (mode === 'clip') {
+  const frames = flag('--frames', '0,8,16,24,32').split(',').map(Number);
+  const view = flag('--view', 'q34');
+  await place(X, Z, YAW, 2.6, far, VIEWS[view]);
+  await lens(X, Z, YAW, VIEWS[view], Number(flag('--dist', '3.6')), 1.3, 0.9, 50);
+  for (const f of frames) {
+    await pin(what, f);
+    await settle(2);
+    await grab(`clip_${what}_${view}_${String(f).padStart(3, '0')}`, [0.1, 0.1, 0.5, 0.8]);
+  }
+} else if (mode === 'video') {
+  const view = flag('--view', 'q34');
+  const seconds = Number(flag('--seconds', '3'));
+  await place(X, Z, YAW, 2.6, far, VIEWS[view]);
+  await lens(X, Z, YAW, VIEWS[view], Number(flag('--dist', '5.2')), 1.35, 0.9, 50);
+  const dir = `${out}/_frames_${what}`;
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const sim = ['idle', 'walk', 'run', 'turn'].includes(what) ? null : what;
+  await page.evaluate(({ sim, what }) => {
+    const c = window.game.ecs.c;
+    const s = window.__stage;
+    window.__drive = { what, t: 0 };
+    if (sim) for (const id of [s.model, s.sprite]) window.fxlab.target(id), window.fxlab.fire(sim);
+  }, { sim, what });
+  for (let f = 0; f < seconds * 30; f++) {
+    await page.evaluate(({ what, f }) => { // two ticks a picture: 30 pictures a second of the game's 60
+      const g = window.game;
+      const c = g.ecs.c;
+      const s = window.__stage;
+      const speed = what === 'walk' ? 1.1 : what === 'run' ? 3.8 : 0;
+      for (const id of [s.model, s.sprite]) {
+        const t = c.transform.get(id);
+        if (what === 'turn') t.yaw += 0.035;
+        if (speed) { t.prev = { ...t.pos }; t.pos = { x: t.pos.x + Math.sin(t.yaw) * speed / 30, y: t.pos.y, z: t.pos.z + Math.cos(t.yaw) * speed / 30 }; }
+      }
+      const m = c.transform.get(s.model).pos, p = c.transform.get(s.sprite).pos;
+      const v = window.__cam;
+      const [mx, mz] = [(m.x + p.x) / 2, (m.z + p.z) / 2];
+      const [dx, dz] = [mx - v.at[0], mz - v.at[2]];
+      window.__cam = { pos: [v.pos[0] + dx, v.pos[1], v.pos[2] + dz], at: [mx, v.at[1], mz], fov: v.fov };
+      window.fxlab.skip(2 / 60);
+    }, { what, f });
+    await page.waitForTimeout(140);
+    await grab(`_frames_${what}/${String(f).padStart(4, '0')}`);
+  }
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/%04d.png`, '-pix_fmt', 'yuv420p', '-crf', '18', `${out}/${creature}_${what}_${view}${variant ? `_${variant}` : ''}.mp4`]);
+  rmSync(dir, { recursive: true, force: true });
+}
+await browser.close();

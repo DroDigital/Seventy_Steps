@@ -56,6 +56,8 @@ import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
 import { createCreatureViews } from './render/creatureViews';
+import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
+import { MODELS, readModelSwitch } from './render/models/modelSwitch';
 import { createFightViews } from './render/fightViews';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
 import { allEffectsOn, computeFx, lensAt, type FxState } from './render/fx';
@@ -225,7 +227,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
   const views = createActorViews(scene, game);
-  await Promise.all([loadModels(), loadFlora()]); // the arenas' models and (round 125) the flora library, read before the world is built about them
+  await Promise.all([loadModels(), loadFlora(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
@@ -294,7 +296,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowColor.value.set(...ANOMALY.green).multiplyScalar(LIGHT.echoGlowIntensity); // Echo drops glow
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes });
+  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, models: { switch: MODELS, load: MODEL_LOAD } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -458,6 +460,7 @@ const launch = (opts: StartOptions, shell: Shell): void => void startGame(opts, 
 
 const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
+readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: sprites, until `?models` (docs/CREATURE_MODELS.md §7)
 if (params.has('mounts')) void startMountGallery().catch(failedStart);
 else if (params.has('look')) startLookTest();
 else if (params.has('bestiary')) void startBestiary().catch(failedStart);

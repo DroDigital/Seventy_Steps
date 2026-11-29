@@ -1,0 +1,207 @@
+/**
+ * Which of a creature model's clips play, and how one becomes the next (docs/CREATURE_MODELS.md §8). Carried, it idles, walks and
+ * runs by the ground it covers and shuffles round by the angle it turns; a move of the simulation plays its clip through the
+ * move's own frames, a blow's clip retimed through its strike markers as the investigator's are (render/playerClips.ts), so what
+ * the clip draws at a marker is what the game does then; a wound lays a flinch from its side over whatever plays. A change of clip
+ * is taken up by inertialization (render/inertia.ts: each bone's difference and its speed decayed over at most 0.15 s), the game's
+ * own blending. Pure but for its buffers: no Three.js, and the simulation is read by the caller (modelViews.ts).
+ */
+
+import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
+import type { CreatureModel, ModelClip } from './modelFormat';
+import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
+
+export const MODEL_PLAY = {
+  blend: 0.15, // seconds a change of clip takes at most (render/poseBlend.ts)
+  stale: 0.25, // seconds undrawn after which the last pose is no measure of the next
+  walk: 0.25, // metres a second at which it is walking, not standing
+  run: [1.6, 3.0] as const, // metres a second over which the walk becomes the run
+  ease: 7, // how fast the carried gaits' shares follow the speed, 1/s
+  turn: 0.6, // radians a second of turning on the spot at which the turn's shuffle is whole
+  flinch: 0.42, // seconds a wound's flinch lasts
+  idleRate: 1, // the idle's pace
+};
+
+export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
+export type HurtSide = 'front' | 'back' | 'left' | 'right';
+
+export interface PlayInput {
+  time: number; // seconds
+  dt: number; // seconds since it was last drawn
+  kind: MoveKind;
+  move: string | null; // the simulation's move
+  frame: number; // how far into the move, in its frames (between ticks too)
+  frames: number; // the move's length
+  window?: readonly [number, number]; // a blow's hit window, in the move's frames
+  travelled: number; // metres of ground covered since it was last drawn
+  turned: number; // radians turned since then, signed
+  seed: number; // 0..1, its own place in its cycles
+}
+
+export interface ModelPlayer {
+  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry). */
+  update(input: PlayInput, marker?: (name: string) => void): Pose;
+  /** A wound from `side`: its flinch begins. */
+  hurt(side: HurtSide, time: number): void;
+  /** What is playing, for the debug read-out. */
+  readonly state: { clip: string; frame: number; walk: number; run: number; turn: number };
+}
+
+/** A move's frame as its clip's: straight through the strike markers where the clip and the move both have them. */
+export function clipFrame(clip: ModelClip, frame: number, frames: number, window?: readonly [number, number]): number {
+  const [h0, h1] = [clip.markers.hit0?.[0], clip.markers.hit1?.[0]];
+  if (window && h0 !== undefined && h1 !== undefined && window[0] > 0 && window[1] > window[0] && frames > window[1]) {
+    if (frame <= window[0]) return (frame / window[0]) * h0;
+    if (frame <= window[1]) return h0 + ((frame - window[0]) / (window[1] - window[0])) * (h1 - h0);
+    return h1 + ((frame - window[1]) / (frames - window[1])) * (clip.frames - h1);
+  }
+  return (frame / Math.max(1, frames)) * clip.frames;
+}
+
+export function createModelPlayer(model: CreatureModel): ModelPlayer {
+  const n = model.bones.length;
+  const [target, mixed, layer, from, out, last, before] = Array.from({ length: 7 }, () => createPose(n));
+  const clip = (name: string): ModelClip | undefined => model.clips.get(name);
+  const idle = clip('idle')!;
+  const walk = clip('walk') ?? idle;
+  const run = clip('run') ?? walk;
+  const turn = clip('turn');
+  const attack = clip('attack') ?? clip('bite');
+  let key = '';
+  let lastFrame = 0;
+  let drawnAt = -Infinity;
+  let cycle = 0; // the gaits' phase, in cycles of ground covered
+  let turnCycle = 0;
+  let [wWalk, wRun, wTurn] = [0, 0, 0];
+  let flinch: { clip: ModelClip; at: number } | null = null;
+  // the transition under way: each bone's difference off the new pose, about an axis, decaying
+  const axes = new Float32Array(n * 3);
+  const decays: Decay[] = Array.from({ length: n }, () => NO_DECAY);
+  const slide = new Float32Array(n * 3); // and its offset's
+  let slideDecay: Decay = NO_DECAY;
+  let blendAt = -Infinity;
+  const state = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0 };
+
+  const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
+    for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name); // (a loop that wrapped passes what lies beyond its end and before its start)
+  };
+
+  /** Starts taking away what `last` is off `target`, with the speed it had over the frame before. */
+  const take = (time: number, dt: number): void => {
+    for (let b = 0; b < n; b++) {
+      const o = b * 4;
+      const [tx, ty, tz, tw] = [target.rot[o], target.rot[o + 1], target.rot[o + 2], target.rot[o + 3]];
+      const off = (p: Pose): [number, number, number, number] => { // p * conj(target)
+        const [x, y, z, w] = [p.rot[o], p.rot[o + 1], p.rot[o + 2], p.rot[o + 3]];
+        const q: [number, number, number, number] = [-w * tx + x * tw - y * tz + z * ty, -w * ty + x * tz + y * tw - z * tx, -w * tz - x * ty + y * tx + z * tw, w * tw + x * tx + y * ty + z * tz];
+        return q[3] < 0 ? [-q[0], -q[1], -q[2], -q[3]] : q;
+      };
+      const d1 = off(last);
+      const sin = Math.hypot(d1[0], d1[1], d1[2]);
+      if (sin < 1e-5) { decays[b] = NO_DECAY; continue; }
+      const [ax, ay, az] = [d1[0] / sin, d1[1] / sin, d1[2] / sin];
+      const x1 = 2 * Math.atan2(sin, d1[3]);
+      const d0 = off(before);
+      const x0 = 2 * Math.atan2(d0[0] * ax + d0[1] * ay + d0[2] * az, d0[3]);
+      axes[b * 3] = ax; axes[b * 3 + 1] = ay; axes[b * 3 + 2] = az;
+      decays[b] = decayOf(x1, dt > 0 ? (x1 - x0) / dt : 0, MODEL_PLAY.blend);
+    }
+    let far = 0;
+    for (let i = 0; i < n * 3; i++) { slide[i] = last.pos[i] - target.pos[i]; far = Math.max(far, Math.abs(slide[i])); }
+    slideDecay = far > 1e-5 ? decayOf(1, 0, MODEL_PLAY.blend) : NO_DECAY;
+    blendAt = time;
+  };
+
+  return {
+    state,
+    hurt(side, time) {
+      const c = clip(`hurt_${side}`);
+      if (c) flinch = { clip: c, at: time };
+    },
+    update(input, marker) {
+      const { time, dt } = input;
+      let now: string;
+      let frame = 0;
+      if (input.kind === 'carried' || input.kind === 'evade') {
+        now = 'carried';
+        const speed = dt > 0 ? input.travelled / dt : 0;
+        const k = Math.min(1, MODEL_PLAY.ease * dt);
+        const moving = speed > MODEL_PLAY.walk || input.kind === 'evade' ? 1 : 0;
+        const fast = input.kind === 'evade' ? 1 : Math.min(1, Math.max(0, (speed - MODEL_PLAY.run[0]) / (MODEL_PLAY.run[1] - MODEL_PLAY.run[0])));
+        wWalk += (moving - wWalk) * k;
+        wRun += (fast * moving - wRun) * k;
+        const turning = turn && !moving ? Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn) : 0;
+        wTurn += (turning - wTurn) * Math.min(1, 10 * dt);
+        const stride = walk.stride + (run.stride - walk.stride) * wRun || 1;
+        const stepped = input.kind === 'evade' ? dt * 2.2 : input.travelled / stride;
+        const was = cycle;
+        cycle += stepped;
+        sampleClip(idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
+        if (wTurn > 0.01 && turn) {
+          turnCycle += input.turned / (turn.stride || 1);
+          sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, mixed);
+          mixPose(target, mixed, wTurn, target);
+        }
+        if (wWalk > 0.01) {
+          const phase = ((cycle % 1) + 1) % 1;
+          sampleClip(walk, phase * walk.frames, mixed);
+          if (wRun > 0.01) {
+            sampleClip(run, phase * run.frames, layer);
+            mixPose(mixed, layer, wRun, mixed);
+          }
+          mixPose(target, mixed, wWalk, target);
+          if (marker && stepped > 0) {
+            const gait = wRun > 0.5 ? run : walk;
+            passed(gait, (((was % 1) + 1) % 1) * gait.frames, phase * gait.frames, marker);
+          }
+        }
+        state.clip = wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
+        frame = cycle;
+      } else {
+        const c = (input.kind === 'death' ? clip('death') : input.kind === 'reaction' ? clip(input.move ?? '') ?? clip('stagger') : clip(input.move ?? '') ?? attack) ?? idle;
+        now = `${input.kind}:${input.move}`;
+        frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
+        sampleClip(c, frame, target);
+        if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
+        state.clip = c.name;
+        [wWalk, wRun, wTurn] = [0, 0, 0];
+      }
+      state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
+      const fresh = time - drawnAt > MODEL_PLAY.stale;
+      if (!fresh && (now !== key || (now !== 'carried' && frame < lastFrame - 1))) take(time, dt); // a new move, or the same begun again
+      else if (fresh) blendAt = -Infinity;
+      key = now;
+      lastFrame = frame;
+      copyPose(target, out);
+      const t = time - blendAt;
+      if (t < MODEL_PLAY.blend) {
+        for (let b = 0; b < n; b++) {
+          const angle = decayAt(decays[b], t);
+          if (angle <= 1e-6) continue;
+          const [s, c, o] = [Math.sin(angle / 2), Math.cos(angle / 2), b * 4];
+          const [dx, dy, dz] = [axes[b * 3] * s, axes[b * 3 + 1] * s, axes[b * 3 + 2] * s];
+          const [x, y, z, w] = [out.rot[o], out.rot[o + 1], out.rot[o + 2], out.rot[o + 3]];
+          out.rot[o] = c * x + dx * w + dy * z - dz * y;
+          out.rot[o + 1] = c * y - dx * z + dy * w + dz * x;
+          out.rot[o + 2] = c * z + dx * y - dy * x + dz * w;
+          out.rot[o + 3] = c * w - dx * x - dy * y - dz * z;
+        }
+        const left = decayAt(slideDecay, t);
+        if (left > 0) for (let i = 0; i < n * 3; i++) out.pos[i] += slide[i] * left;
+      }
+      if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays
+        const age = time - flinch.at;
+        if (age >= MODEL_PLAY.flinch) flinch = null;
+        else {
+          sampleClip(flinch.clip, 0, from);
+          sampleClip(flinch.clip, (age / MODEL_PLAY.flinch) * flinch.clip.frames, layer);
+          layPose(out, from, layer, input.kind === 'reaction' ? 0.4 : 1);
+        }
+      }
+      copyPose(last, before);
+      copyPose(out, last);
+      drawnAt = time;
+      return out;
+    },
+  };
+}

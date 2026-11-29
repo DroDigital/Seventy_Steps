@@ -1,0 +1,186 @@
+"""
+Builds a creature's model and bakes it for the game (docs/CREATURE_MODELS.md):
+
+    python3 -I tools/creatures/build.py ghoul [--grey] [--redo mesh,paint,clips] [--sheet out.png] [--module]
+
+clay (creatures/<id>.py) -> a dense mesh -> Blender: the triangle budget, the UVs, two lighter levels of detail -> weights and
+occlusion -> the texture pages (paint.py) -> the clips (keykit.py) -> public/creatures/models/<id>.s7m. Each stage is kept in
+tools/creatures/build/<id>/ (gitignored) and made again only when asked (`--redo`) or missing. `--grey` bakes the block-out: the
+mesh in one flat grey, for judging the silhouette in the game before any detail. Needs `pip install bpy numpy pillow scipy`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
+
+import numpy as np  # noqa: E402
+
+import mesh_ops  # noqa: E402
+import preview  # noqa: E402
+import s7m  # noqa: E402
+import sdf  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(ROOT, 'public', 'creatures', 'models')
+STEP = 0.012  # the clay's grid, metres
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def build_mesh(mod, work):
+    """The three levels of detail, each with positions, normals, uvs, occlusion, bones, weights and parts."""
+    sk, clay = mod.skeleton(), mod.clay()
+    t = time.time()
+    field, origin = sdf.field_of(clay, STEP)
+    points, quads = sdf.surface_nets(field, origin, STEP)
+    log(f'  clay: {len(points)} points, {len(quads)} quads ({time.time() - t:.1f} s)')
+    extras = mod.extras(sk) if hasattr(mod, 'extras') else []
+    extra_tris = sum(len(e['tris']) for e in extras)
+    body_p, body_t = mesh_ops.decimate(points, quads, mod.TRIS[0] - extra_tris, smooth=2)
+    # the body and its added pieces unwrapped together, so they share the page
+    all_p, all_t, bone_of = [body_p], [body_t], [np.full(len(body_p), -1)]
+    at = len(body_p)
+    for e in extras:
+        all_p.append(e['points'])
+        all_t.append(e['tris'] + at)
+        bone_of.append(np.array([sk.index(b) for b in e['bones']]))
+        at += len(e['points'])
+    P, T, fixed = np.concatenate(all_p), np.concatenate(all_t), np.concatenate(bone_of)
+    _, _, corner_uv = mesh_ops.unwrap(P, T)
+    nb = len(body_t)
+    part_of_bone = np.zeros(len(sk.names), np.uint8)
+    for i, (name, bones) in enumerate(mod.PARTS.items()):
+        for b in bones:
+            part_of_bone[sk.index(b)] = i
+    lods = []
+    for level, target in enumerate(mod.TRIS):
+        if level == 0:
+            p, tris, cuv = P, T, corner_uv
+            fix = fixed
+        else:
+            bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris)
+            p = np.concatenate([bp] + all_p[1:])
+            shift = len(bp) - len(body_p)
+            tris = np.concatenate([bt] + [t + shift for t in all_t[1:]])
+            cuv = np.concatenate([buv, corner_uv[nb:]])
+            fix = np.concatenate([np.full(len(bp), -1)] + bone_of[1:])
+        smooth = mesh_ops.normals(p, tris)
+        bi, bw, owner = sk.weights(p, clay)
+        rigid = fix >= 0
+        bi[rigid] = 0
+        bi[rigid, 0] = fix[rigid]
+        bw[rigid] = [1.0, 0.0, 0.0, 0.0]
+        owner[rigid] = fix[rigid]
+        ao = mesh_ops.occlusion(p, smooth, tris)
+        ao[rigid] = np.maximum(ao[rigid], 0.75)
+        source, uv, out_tris = mesh_ops.split_corners(p, tris, cuv)
+        lods.append({'pos': p[source], 'nrm': smooth[source], 'uv': uv, 'ao': ao[source], 'bi': bi[source], 'bw': bw[source],
+                     'part': part_of_bone[owner[source]], 'tris': out_tris})
+        log(f'  lod {level}: {len(out_tris)} triangles, {len(source)} vertices, {len(p)} points')
+    np.savez(os.path.join(work, 'mesh.npz'), **{f'{k}{i}': v for i, lod in enumerate(lods) for k, v in lod.items()}, levels=len(lods))
+    return lods
+
+
+def load_mesh(work):
+    d = np.load(os.path.join(work, 'mesh.npz'))
+    return [{k: d[f'{k}{i}'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'part', 'tris')} for i in range(int(d['levels']))]
+
+
+def grey_page(size=16):
+    return np.array([[150, 150, 146, 0]], np.uint8), np.zeros((size, size), np.uint8)
+
+
+def capsules(mod, sk, clay):
+    """A capsule about each bone's clay (Phase 2 reads them: what is struck, what strikes): bone, two ends, a radius."""
+    out = {}
+    for p in clay.prims:
+        if p.cut:
+            continue
+        a = p.a
+        b = p.b if p.b is not None else p.a
+        r = max(p.ra, p.rb) if p.kind == 'cone' else float(np.sort(p.r)[1])
+        cur = out.get(p.bone)
+        length = float(np.linalg.norm(b - a))
+        if cur is None or length + r > cur[0]:
+            out[p.bone] = (length + r, [round(float(v), 4) for v in (*a, *b, r)])
+    return {bone: v[1] for bone, v in out.items()}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('creature')
+    ap.add_argument('--grey', action='store_true', help='the block-out: no texture')
+    ap.add_argument('--redo', default='', help='stages to make again: mesh,paint,clips (or all)')
+    ap.add_argument('--sheet', help='write a quick four-view sheet of the mesh here')
+    ap.add_argument('--module', action='store_true', help='also write the bytes as a module, to measure it (build/<id>/model.ts)')
+    ap.add_argument('--out', default=OUT)
+    a = ap.parse_args()
+    mod = importlib.import_module(a.creature)
+    work = os.path.join(HERE, 'build', a.creature)
+    os.makedirs(work, exist_ok=True)
+    redo = set(a.redo.split(',')) if a.redo else set()
+    if 'all' in redo:
+        redo = {'mesh', 'paint', 'clips'}
+    sk, clay = mod.skeleton(), mod.clay()
+
+    if 'mesh' in redo or not os.path.exists(os.path.join(work, 'mesh.npz')):
+        log('mesh')
+        lods = build_mesh(mod, work)
+        redo.add('paint')
+    else:
+        lods = load_mesh(work)
+
+    if a.sheet:
+        l0 = lods[0]
+        preview.sheet(l0['pos'], l0['tris'], l0['nrm'], size=360, tint=l0['ao'][:, None]).save(a.sheet)
+
+    blob = s7m.Blob()
+    lo = np.min([l['pos'].min(0) for l in lods], 0) - 0.002
+    hi = np.max([l['pos'].max(0) for l in lods], 0) + 0.002
+    box = [round(float(v), 5) for v in (*lo, *hi)]
+    meta = {
+        'id': mod.ID, 'plan': mod.PLAN, 'height': mod.HEIGHT, 'radius': mod.RADIUS, 'box': box,
+        'bones': [{'name': n, 'parent': sk.parent[i], 'at': [round(float(v), 5) for v in sk.head[i]]} for i, n in enumerate(sk.names)],
+        'anchors': [{'name': n, 'bone': sk.index(b), 'at': list(at)} for n, (b, at) in mod.ANCHORS.items()],
+        'chains': [{**c, 'bones': [sk.index(b) for b in c['bones']]} for c in getattr(mod, 'CHAINS', [])],
+    }
+    caps = capsules(mod, sk, clay)
+    meta['parts'] = [{'name': n, 'bones': [sk.index(b) for b in bones], 'capsules': [[sk.index(b), *caps[b]] for b in bones if b in caps]} for n, bones in mod.PARTS.items()]
+    meta['lods'] = [s7m.mesh_block(blob, l, box) for l in lods]
+
+    if a.grey:
+        palette, texels = grey_page()
+        meta['pages'] = [s7m.page_block(blob, 'grey', palette, texels)]
+        meta['skins'] = {'base': [0]}
+    else:
+        import paint
+        pages = paint.pages(mod, sk, lods, work, redo='paint' in redo)
+        meta['pages'] = [s7m.page_block(blob, name, pal, tex) for name, pal, tex in pages]
+        meta['skins'] = {name: [i] for i, (name, _, _) in enumerate(pages)}
+
+    import keykit
+    clips = keykit.bake(mod, sk, work, redo='clips' in redo)
+    meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
+
+    data = s7m.pack(meta, blob)
+    os.makedirs(a.out, exist_ok=True)
+    path = os.path.join(a.out, f'{mod.ID}.s7m')
+    open(path, 'wb').write(data)
+    log(f'{path}: {len(data)} bytes ({sum(l["tris"].shape[0] for l in lods)} triangles over {len(lods)} levels, {len(sk.names)} bones, {len(clips)} clips)')
+    if a.module:
+        open(os.path.join(work, 'model.ts'), 'w').write(s7m.as_module(data, 'MODEL'))
+    json.dump({k: v for k, v in meta.items() if k not in ('lods', 'pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
+
+
+if __name__ == '__main__':
+    main()

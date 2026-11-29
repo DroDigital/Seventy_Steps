@@ -32,10 +32,10 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'ghoul', name: 'Ghoul', source: __DEMO__ ? 'An Arkham Tale' : "Pickman's Model", regions: ['providence', 'dreamlands', 'slumber_stairs', 'arkham'], canonLooks: true, voice: 'meep',
-    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 },
+    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 }, model: { asset: 'ghoul' },
     behavior: { archetype: 'pack_hunter', attacks: ['bite', 'sweep', 'lunge', 'combo'] },
     stats: st(220, 42, 26, 3.8, 0.3, 2), drops: { echoes: 120 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { eyes: 3 } }, // its eyes stand plain, no glow (round 46: it looked silly)
+    eldritchVariant: { sprite: { eyes: 3 }, model: { skin: 'eldritch' } }, // its eyes stand plain, no glow (round 46: it looked silly)
   },
   {
     id: 'ghast', name: 'Ghast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'cough',

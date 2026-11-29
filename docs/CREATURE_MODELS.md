@@ -304,7 +304,77 @@ transform). A severed piece (§11) will be the same mesh once more, with the bon
 
 ## The ghoul
 
-*(its sheet and block-out follow)*
+### Sheet (§12.1)
+
+**The tale's words** ("Pickman's Model", 1927; `canonLooks: true`, so the tale and the painted frames together are the brief):
+
+> "These figures were seldom completely human, but often approached humanity in varying degree. Most of the bodies, while
+> roughly bipedal, had a forward slumping, and a vaguely canine cast. The texture of the majority was a kind of unpleasant
+> rubberiness."
+
+> "It was a colossal and nameless blasphemy with glaring red eyes, and it held in bony claws a thing that had been a man,
+> gnawing at the head as a child nibbles at a stick of candy. Its position was a kind of crouch, and as one looked one felt
+> that at any moment it might drop its present prey and seek a juicier morsel."
+
+> "...the dog face with its pointed ears, bloodshot eyes, flat nose, and drooling lips. It wasn't the scaly claws nor the
+> mould-caked body nor the half-hooved feet..."
+
+The game's own words, which do not change: the field note ("rubbery, doglike, crouching, fond of graveyards and good
+paintings. They are not mindless."), its voice `meep`, its blow's line in `data/foeBlows.ts` ("claws and teeth at a grave's
+edge: a rake dragged, jaws at the wound, mould spores; bone to sickly olive to bruise"), its gore (`sever`, blood `dark`:
+"old, thick, near black").
+
+**The painted frames** (front, its left, back; the bite; the eldritch front and left):
+
+![the ghoul's painted frames](creature_models/ghoul_painted.png)
+
+What they say that the tale does not: it goes on its knuckles, the arms longer and heavier than the legs; the head hangs
+low before a hump of shoulder, the muzzle drooping; a ragged ridge runs down the spine; rust-brown rags (a grave's cloth)
+cross the chest and hang at the belly; the eyes are small and pale, not red; the hide is a mottle of olive, ochre and dark
+pocks. The eldritch form opens a third eye in the brow, void green, with green flecks on the shoulders.
+
+**Size and capsule** (data/bodies.ts, unchanged): `hunched`, scale 2.2: a capsule 1.87 m high, 0.484 m in radius. The
+painted body is 1.69 m to the ears' tips, 1.20 m across the shoulders, 1.72 m from hand to hand (wider than its capsule, as
+the sprite is), 1.48 m from nose to rump. The model is built to those: 1.725 m to the ear's tip, 1.16 m across the
+shoulders, 1.75 m hand to hand.
+
+**Parts** (bones in brackets; 37 bones in all):
+
+| part | performs (today's blows; Phase 2 gives it its own) | anchors | severs at |
+|---|---|---|---|
+| head [neck, head, ears] | the bite: the head thrown forward and down | `eyeL`, `eyeR`, `muzzle`, `brow` | the neck |
+| jaw [jaw] | the bite's teeth; a slack jaw that never rests | `mouth` | the jaw's hinge |
+| trunk [hips, spine, chest, clavicles] | the lunge's weight | | splits at the waist |
+| arms [arm, fore] ×2 | the sweep, the combo's two rakes | | shoulder, elbow |
+| hands [hand, three fingers, a thumb] ×2 | the claws of each of those | `palmL`, `palmR` | the wrist |
+| legs [thigh, shin, hock, hoof] ×2 | the lunge's spring | `hoofL`, `hoofR` | hip, knee, hock |
+| rags [two strips, two bones each] | nothing: they may come off mid-fight (§11) | | their knots |
+
+**What moves at rest**: the ribs' breath; the slack jaw, trembling; the ears, each at its own pace (the left is torn short);
+the rags, hanging and swinging late behind every move; the head tilting to listen and scent; the weight passed from one
+set of knuckles to the other; the claws kneading the ground.
+
+**Unlike sides** (§3): the left ear bitten short and notched; the right shoulder carried lower and heavier; a growth on
+the left of the hump; the rags on one side of the chest and the other of the belly; the pocks nowhere mirrored.
+
+**Palette** (measured from the painted frames, each about an eighth of the body): `#90835c` `#716743` `#5c5434` `#494228`
+`#38311d` `#262516` `#1a1a0e` `#0d0c07`; the rags `#6b3a1e` to `#3a1c10`; the eyes `#ede6cc` (the colour
+`tools/reviewed_look.py` measured as its lit mark). Nothing of it is an anomaly hue but the eldritch eye, void green.
+
+**Sources**: the author's painted frames (projected on); CC0 surface scans for the hide's grain and the mould (listed
+under [Sources](#sources)); everything else is code. No model, part or motion of the web is in it.
+
+### Block-out (§12.2)
+
+Grey, in the game, at 400×225, beside the sprite: rows 5 m, 10 m, 25 m; columns front, three-quarter, its left.
+
+![the ghoul's block-out beside its sprite](creature_models/ghoul_blockout.png)
+
+Judged: at 25 m it is the sprite's creature (a hunched mass on long arms, ears up); at 10 m the knuckle-walk, the hump and
+the low head read; at 5 m the dog skull, the drooping muzzle and the hooked claws do. It began too lean (a man in a suit);
+the arms, trunk, thighs and head were bulked twice to the painted measurements. It is still a little leaner than the sprite
+from the front, where the picture's arms merge with its trunk: kept, because a body with depth needs the gap for its arms
+to swing.
 
 ## Proof (Phase 1)
 

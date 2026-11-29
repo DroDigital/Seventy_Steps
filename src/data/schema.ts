@@ -200,6 +200,12 @@ export interface AssemblyRecipe {
   glow?: Glow;
 }
 
+/** A creature's 3D model (docs/CREATURE_MODELS.md): the baked asset drawn when models are on, beside the `sprite` or `assembly` the game draws until the switch flips. Its size and capsule are still the sprite's or the assembly's (data/bodies.ts). */
+export interface ModelRecipe {
+  asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for
+  skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
+}
+
 export interface Stats {
   hp: number;
   poise: number;
@@ -260,6 +266,7 @@ export interface EntityDef {
   canonLooks: boolean; // false where Lovecraft barely describes it
   sprite?: SpriteRecipe;
   assembly?: AssemblyRecipe;
+  model?: ModelRecipe;
   behavior: Behavior;
   stats: Stats;
   resist?: readonly DamageType[];
@@ -278,6 +285,7 @@ export interface EntityOverride {
   name?: string;
   sprite?: Partial<SpriteRecipe>;
   assembly?: Partial<AssemblyRecipe>;
+  model?: Partial<ModelRecipe>;
   behavior?: Partial<Behavior>;
   stats?: Partial<Stats>;
   resist?: readonly DamageType[];

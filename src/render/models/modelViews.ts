@@ -1,0 +1,178 @@
+/**
+ * The creatures' models in the game (docs/CREATURE_MODELS.md §7): for each creature whose entity has a `model` recipe, while the
+ * switch is on, its clips are played from the simulation's own state (modelPlayer.ts), its bones written to its batch's row
+ * (modelBatch.ts) with the treatments its picture had (its realm tone, a blow's flash, how far it has faded or gone, the slip of
+ * what was never there), and its eyes given their halo. render/creatureViews.ts asks `draw` for each creature and draws the
+ * sprite only where it answers no. Read-only on the simulation.
+ */
+
+import * as THREE from 'three';
+import type { Entity } from '../../core/ecs';
+import type { Variant } from '../../data/registry';
+import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
+import type { EntityDef } from '../../data/schema';
+import { moveDef } from '../../systems/actions';
+import type { Game } from '../../systems/components';
+import type { Look } from '../creatureLook';
+import { WRONGNESS } from '../eldritch';
+import { SKIN_HEADER } from '../shaders/skin';
+import { spriteKey } from '../sprites/atlas';
+import { PLAIN, toneForForm } from '../spriteTone';
+import { worldUniforms } from '../worldMaterial';
+import { createModelBatch, type ModelBatch } from './modelBatch';
+import type { CreatureModel } from './modelFormat';
+import { loadedModel, loadedModels } from './modelLoad';
+import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
+import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, type ChainState, type Pose, type PoseScratch } from './modelPose';
+import { MODELS } from './modelSwitch';
+
+const CAPACITY = 24; // creatures of one model and skin drawn at once
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+export const MODEL_LOD = [14, 30] as const; // metres from the eye at which the lighter levels of detail take over
+const GONE_FROM = 0.5; // the share of its death at which a fallen body begins to go, texel by texel
+
+export interface ModelDraw {
+  id: Entity;
+  cid: string;
+  variant: Variant | undefined;
+  def: EntityDef;
+  look: Look;
+  x: number; y: number; z: number; yaw: number;
+  alpha: number; // how far between the simulation's ticks
+  flash: number;
+  weird: number; // how far it slips: what was never there
+  sky: number; // the share of the open sky it stands under (its realm's tone is kept to it)
+  realm: readonly [number, number, number];
+  out: number; // how far its eyes have come out of the mist
+}
+
+export interface ModelViews {
+  begin(time: number, camera: THREE.Camera): void;
+  /** Draws the creature as its model: true if it did (or would, hidden), so its sprite is not drawn. */
+  draw(d: ModelDraw): boolean;
+  end(): void;
+  forget(live: ReadonlySet<Entity>): void;
+  /** How wide, and how tall, the model of creature `id` stands, if it was drawn as one this frame. */
+  size(id: Entity): { across: number; top: number } | undefined;
+  /** For the proof's pictures (tools/creature_shots.mjs): creatures drawn as their sprite though the switch is on, and creatures held at a frame of a clip. */
+  readonly sprites: Set<Entity>;
+  readonly pins: Map<Entity, { clip: string; frame: number }>;
+  /** For the debug read-out and the proof: what was drawn this frame. */
+  readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
+}
+
+interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean }
+
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number) => void): ModelViews {
+  const batches = new Map<string, ModelBatch>();
+  const scratch = new Map<CreatureModel, PoseScratch>();
+  const bodies = new Map<Entity, Body>();
+  const sizes = new Map<Entity, { across: number; top: number }>();
+  const sprites = new Set<Entity>();
+  const pins = new Map<Entity, { clip: string; frame: number }>();
+  const pinned = new Map<CreatureModel, Pose>();
+  const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>() };
+  const batchOf = (model: CreatureModel, skin: string, tier: EntityDef['tier']): ModelBatch => {
+    const key = `${model.id}:${skin}`;
+    let b = batches.get(key);
+    if (!b) batches.set(key, (b = createModelBatch(scene, model, skin, CAPACITY, MODELS.filter, WRONGNESS[tier])));
+    return b;
+  };
+  if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
+  let [time, eye] = [0, new THREE.Vector3()];
+  const at = { x: 0, y: 0, z: 0 };
+  const hear = (): void => void stats.markers++;
+
+  g.events.on('Hit', (e) => {
+    const body = bodies.get(e.target);
+    const [t, a] = [g.ecs.c.transform.get(e.target), g.ecs.c.transform.get(e.attacker)];
+    if (!body || !t || !a || e.outcome === 'dodged' || e.lingering) return;
+    const [dx, dz] = [a.pos.x - t.pos.x, a.pos.z - t.pos.z];
+    const [ahead, right] = [Math.sin(t.yaw) * dx + Math.cos(t.yaw) * dz, -Math.cos(t.yaw) * dx + Math.sin(t.yaw) * dz];
+    const side: HurtSide = Math.abs(ahead) >= Math.abs(right) ? (ahead >= 0 ? 'front' : 'back') : right >= 0 ? 'right' : 'left';
+    body.player.hurt(side, time);
+  });
+
+  return {
+    stats, sprites, pins,
+    size: (id) => sizes.get(id),
+    begin(now, camera) {
+      time = now;
+      eye = camera.position;
+      stats.drawn = stats.triangles = 0;
+      sizes.clear();
+      for (const b of batches.values()) b.begin();
+    },
+    draw(d) {
+      const recipe = d.def.model;
+      const model = MODELS.on && recipe ? loadedModel(recipe.asset) : undefined;
+      if (!model || !recipe || sprites.has(d.id)) return false;
+      let body = bodies.get(d.id);
+      if (!body || body.model !== model) bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true }));
+      body.seen = true;
+      const dt = Math.min(0.1, Math.max(0, time - body.at));
+      const a = g.ecs.c.actor.get(d.id);
+      const move = a ? moveDef(a) : undefined;
+      const kind: MoveKind = !a || a.move === null || !move ? 'carried' : a.move === 'death' ? 'death' : a.move === 'evade' ? 'evade' : REACTIONS.has(a.move) ? 'reaction' : 'attack';
+      const stepped = Math.hypot(d.x - body.x, d.z - body.z);
+      const input: PlayInput = {
+        time, dt, kind, move: a?.move ?? null,
+        frame: a && move ? Math.min(move.frames, a.frame + d.alpha) : 0, frames: move?.frames ?? 1, window: move?.hit?.window,
+        travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
+        turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
+        seed: (d.id * 0.6180339887) % 1,
+      };
+      let pose = body.player.update(input, hear);
+      const pin = pins.get(d.id);
+      if (pin && model.clips.has(pin.clip)) { // held at a frame, for a photograph
+        if (!pinned.has(model)) pinned.set(model, createPose(model.bones.length));
+        sampleClip(model.clips.get(pin.clip)!, pin.frame, (pose = pinned.get(model)!));
+      }
+      [body.x, body.z, body.yaw, body.at] = [d.x, d.z, d.yaw, time];
+      stats.playing.set(d.id, body.player.state);
+      const batch = batchOf(model, recipe.skin ?? 'base', d.def.tier);
+      const far = Math.hypot(d.x - eye.x, d.y - eye.y, d.z - eye.z) / Math.max(0.25, MODELS.detail);
+      const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
+      if (row < 0) return true;
+      const o = row * batch.stride;
+      const rows = batch.rows;
+      const dissolve = d.look.dissolve === undefined ? 0 : Math.min(1, Math.max(0, (d.look.dissolve - GONE_FROM) / (1 - GONE_FROM)));
+      rows[o] = d.flash; rows[o + 1] = 1 - Math.min(1, Math.max(0, d.look.opacity * (d.look.appear ?? 1))); rows[o + 2] = dissolve; rows[o + 3] = d.weird;
+      const key = spriteKey(d.cid, d.variant);
+      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky); // (a block-out stays grey)
+      rows[o + 4] = tone.cos; rows[o + 5] = tone.sin; rows[o + 6] = tone.boost; rows[o + 7] = tone.fill;
+      const scale = (d.def.sprite?.scale ?? 2.2) / 2.2 * 1; // (a model is built to its creature's own size: data/bodies.ts)
+      rows[o + 8] = model.height * scale; rows[o + 9] = d.y; rows[o + 10] = (d.id * 12.9898) % 6.2832; rows[o + 11] = 0;
+      let s = scratch.get(model);
+      if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
+      boneMatrices(model, pose, { x: d.x, y: d.y - (d.look.sink ?? 0) * 0 , z: d.z, yaw: d.yaw, scale }, s, rows, o + SKIN_HEADER * 4, body.chains, dt, time);
+      stats.drawn++;
+      sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
+      const glint = REVIEWED_GLINTS[key];
+      if (glint && dissolve < 0.5) { // its eyes look out of the dark as the investigator nears, and out of a mist once it has seen them
+        const head = model.anchors.find((n) => n.name === 'muzzle');
+        for (const anchor of model.anchors) {
+          if (!anchor.name.startsWith('eye')) continue;
+          pointOn(rows, o + SKIN_HEADER * 4, anchor.bone, anchor.at, at);
+          const [ex, ey, ez] = [at.x, at.y, at.z];
+          if (head) { // only the eyes that look toward the lens: a head turned away shows none
+            pointOn(rows, o + SKIN_HEADER * 4, head.bone, head.at, at);
+            const facing = (at.x - d.x) * (eye.x - d.x) + (at.z - d.z) * (eye.z - d.z);
+            if (facing < 0) continue;
+          }
+          halo(ex, ey, ez, 0.03 * scale, glint, 1, d.look, d.out);
+        }
+      }
+      return true;
+    },
+    end() {
+      for (const b of batches.values()) {
+        b.finish();
+        stats.triangles += b.triangles;
+      }
+    },
+    forget(live) {
+      for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id));
+    },
+  };
+}
