@@ -6,8 +6,8 @@
  */
 
 import * as THREE from 'three';
-import type { Rng } from '../core/rng';
 import { roofAt, type Profile } from './houseRoof';
+import type { Dormer, Upright } from './houseShape';
 import { box, tileUv, tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 
@@ -19,20 +19,22 @@ export interface Extra {
 
 const empty = (): Extra => ({ wall: [], roof: [], trim: [] });
 
-/** A widow's walk on the ridge at (0, y, z): a deck on a low base, a post at each corner and a rail about it. */
-export function widowWalk(y: number, z: number, trim: Rgb): Extra {
+/** A widow's walk on the ridge at (0, y, z): a deck on a low base, a post at each corner and a rail about it. Its base reaches `drop` down to the slopes (2026-11-29: on a steep roof it stood over them on the air). */
+export function widowWalk(y: number, z: number, drop: number, trim: Rgb): Extra {
   const out = empty();
   const [hw, hd] = [0.9, 0.8];
-  out.trim.push(box(1.5, 0.7, 1.2, 0, y - 0.15, z, scaleRgb(trim, 0.7)), box(hw * 2, 0.14, hd * 2, 0, y + 0.27, z, trim));
+  const low = Math.max(0.5, drop + 0.1); // its foot below the ridge
+  out.trim.push(box(1.5, low + 0.2, 1.2, 0, y + 0.2 - (low + 0.2) / 2, z, scaleRgb(trim, 0.7)), box(hw * 2, 0.14, hd * 2, 0, y + 0.27, z, trim));
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) out.trim.push(box(0.08, 0.75, 0.08, sx * (hw - 0.04), y + 0.7, z + sz * (hd - 0.04), trim));
   for (const s of [-1, 1]) out.trim.push(box(hw * 2, 0.06, 0.06, 0, y + 1.04, z + s * (hd - 0.04), trim), box(0.06, 0.06, hd * 2 - 0.16, s * (hw - 0.04), y + 1.04, z, trim));
   return out;
 }
 
-/** A cupola on the ridge at (0, y, z): a square lantern in the wall's material with a dark louvre on each face, a pyramid cap and a finial. */
-export function cupola(y: number, z: number, wall: Rgb, roof: Rgb, trim: Rgb, dark: Rgb): Extra {
+/** A cupola on the ridge at (0, y, z): a square lantern in the wall's material with a dark louvre on each face, a pyramid cap and a finial. Its walls reach `drop` down to the slopes (2026-11-29). */
+export function cupola(y: number, z: number, drop: number, wall: Rgb, roof: Rgb, trim: Rgb, dark: Rgb): Extra {
   const out = empty();
-  out.wall.push(tileUv(box(1.3, 1.3, 1.3, 0, y + 0.35, z, wall), 1.3, 1.3));
+  const tall = 1.0 + Math.max(0.3, drop + 0.1); // from its foot below the ridge to its head, a metre over it
+  out.wall.push(tileUv(box(1.3, tall, 1.3, 0, y + 1.0 - tall / 2, z, wall), 1.3, tall));
   for (const [dx, dz, turn] of [[0, 1, false], [0, -1, false], [1, 0, true], [-1, 0, true]] as const) {
     out.trim.push(turn ? box(0.06, 0.7, 0.6, dx * 0.68, y + 0.45, z, dark) : box(0.6, 0.7, 0.06, 0, y + 0.45, z + dz * 0.68, dark));
   }
@@ -42,7 +44,7 @@ export function cupola(y: number, z: number, wall: Rgb, roof: Rgb, trim: Rgb, da
   return out;
 }
 
-const TURRET = { r: 1.2, seg: 8, clear: 1.7 };
+const TURRET = { seg: 8, clear: 1.7 };
 
 /** A triangular prism along z, `len` long, `half` wide each way and `rise` high from its foot at y = 0: a small gable's roof or a pediment. */
 const gablet = (half: number, rise: number, len: number): THREE.BufferGeometry =>
@@ -54,12 +56,10 @@ const gablet = (half: number, rise: number, len: number): THREE.BufferGeometry =
  * stood a metre and a half short of the roof over it, so only its cone came through the slope, a horn on the roof; it is still inside
  * the house's walls (the collider's).
  */
-export function turret(side: 1 | -1, wx: number, wd: number, profile: Profile, wall: Rgb, roof: Rgb, trim: Rgb, dark: Rgb): Extra {
+export function turret({ x, z, r }: Upright, profile: Profile, wall: Rgb, roof: Rgb, trim: Rgb, dark: Rgb): Extra {
   const out = empty();
   const { seg, clear } = TURRET;
-  const r = Math.min(TURRET.r, wd * 0.33); // a narrower house a narrower turret, so it keeps clear of the ridge
-  const x = side * (wx - r * 1.3 - 0.02); // its roof's eaves within the walls
-  const z = -wd + r * 1.3 + 0.02;
+  const side = Math.sign(x); // (its roof's eaves within the walls: houseShape.ts `turretSpot`)
   const h = Math.max(roofAt(profile, z + r), roofAt(profile, z - r)) + clear;
   out.wall.push(tileUv(tint(new THREE.CylinderGeometry(r, r * 1.05, h, seg).rotateY(Math.PI / seg).translate(x, h / 2, z), wall), Math.PI * r * 2, h));
   out.roof.push(tint(new THREE.ConeGeometry(r * 1.3, 3, seg).rotateY(Math.PI / seg).translate(x, h + 1.5, z), roof));
@@ -71,19 +71,13 @@ export function turret(side: 1 | -1, wx: number, wd: number, profile: Profile, w
 }
 
 /**
- * Round 117: dormers on the front slope of a pitched roof, one to three, set evenly: each a box in the wall's own material standing
+ * Round 117: dormers on the front slope of a pitched roof, as houseShape.ts plans them: each a box in the wall's own material standing
  * out of the slope, under a small gable of the roof's, with a framed window of dark glass. They end inside the roof behind them.
  */
-export function dormers(profile: Profile, wx: number, wd: number, rng: Rng, wall: Rgb, trim: Rgb, dark: Rgb): Extra {
+export function dormers(plan: readonly Dormer[], wall: Rgb, trim: Rgb, dark: Rgb): Extra {
   const out = empty();
-  const n = wx > 4.2 ? 2 + (rng() < 0.4 ? 1 : 0) : 1 + (rng() < 0.5 ? 1 : 0);
-  const [half, tall, zf] = [0.62 + 0.1 * rng(), 1.15, wd * (0.42 + 0.1 * rng())];
-  const foot = roofAt(profile, zf) - 0.05;
-  let zb = zf;
-  while (zb > -wd && roofAt(profile, zb) < foot + tall + 0.75) zb -= 0.1; // back to where the roof stands over its gable
-  const len = zf - zb;
-  for (let k = 0; k < n; k++) {
-    const x = (k - (n - 1) / 2) * ((wx * 1.3) / Math.max(n, 1.5));
+  for (const { x, half, tall, foot, zf, zb } of plan) {
+    const len = zf - zb;
     out.wall.push(tileUv(box(half * 2, tall + 0.02, len, x, foot + tall / 2, zb + len / 2, wall), half * 2, tall));
     out.roof.push(tint(gablet(half + 0.16, 0.7, len + 0.2).translate(x, foot + tall, zb + len / 2 + 0.1), wall));
     out.trim.push(box(half * 1.3, 0.85, 0.08, x, foot + 0.6, zf + 0.04, trim), box(half * 1.05, 0.65, 0.06, x, foot + 0.6, zf + 0.1, dark));
