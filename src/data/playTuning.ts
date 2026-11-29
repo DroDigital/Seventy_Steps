@@ -129,8 +129,10 @@ export const LEVELS: Record<'vigour' | 'endurance' | 'might', { max: number; hp?
 export type LevelId = keyof typeof LEVELS;
 
 /**
- * The horror's measure (2026-11-29, systems/measure.ts): in a horror's fight the investigator's Vigour, Endurance and Might count only to `levels` past its
- * standing's, and the weapon's reinforcement to `edge` past it: the one who came prepared has an edge, never a walk-over, and a horror met late is as it was made.
+ * The horror's measure (2026-11-29, systems/measure.ts): in a horror's fight the levels the investigator has bought count only to `levels` for each attribute
+ * past its standing's, nine in all, however they were spent (past them a level is taken from the attribute furthest past the standing's), and the weapon's
+ * star-stones to `edge` past its standing's reinforcement; a shard's level always counts. The one who came prepared has an edge, never a walk-over, and a
+ * horror met late is as it was made.
  */
 export const MEASURE = { levels: 3, edge: 1 };
 
@@ -430,7 +432,7 @@ export const FIRST_STEPS = {
  */
 export const THREAT = {
   horror: { hard: 4, beyond: 9 }, // a horror met with a gap over `hard` is a hard fight; over `beyond`, beyond them yet
-  land: { hard: 9, beyond: 15 }, // a realm is read by the horror that holds its seal, met at the end of it: the bands are wider
+  land: { hard: 10, beyond: 17 }, // a realm is read by the horror that holds its seal, met at the end of it: the bands are wider (2026-11-29: 9 and 15 until the horrors' standings rose with each level's own price, Arkham's 9 to 10 and Providence's 15 to 17, so a new investigator still reads Arkham within and Providence hard)
   again: 3, // falls to one horror that is beyond them between two sayings of it
   after: 150, // frames of the world after the arrival or the rising before it is said: the veil has lifted and the HUD is the world's again (the world waits under the veil)
 };

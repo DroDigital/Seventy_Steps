@@ -21,6 +21,7 @@ import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
 import type { Game } from '../systems/components';
 import { buyUpgrade, upgradeName } from '../systems/insight';
 import { closedBy, heldOpen, listed } from '../systems/veil';
+import { MEASURE_LEVELS } from '../systems/measure';
 import { currentLead } from '../systems/lead';
 import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nextLevelCost } from '../systems/levels';
 import { boon } from '../systems/relicLoadout';
@@ -68,7 +69,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     t('sign.hint.level'),
     t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) }),
     t('sign.hint.shards', { past: Math.round(REINFORCE.past * 100) }),
-    t('sign.hint.measure', { levels: MEASURE.levels, edge: MEASURE.edge }),
+    t('sign.hint.measure', { levels: MEASURE_LEVELS, edge: MEASURE.edge }),
     t('sign.hint.relics'),
     found().size ? t('sign.hint.travel') : t('sign.hint.travelNone'),
     `${t('mounts.same')}\n${t('mounts.speeds', { cruise: MOUNT_TRAVERSAL.cruise, gallop: MOUNT_TRAVERSAL.gallop })}`,

@@ -16,6 +16,7 @@ import { botFight, type BotFight } from './botHelpers';
 import { bossDamageScale } from '../src/systems/bossScaling';
 import { levelsOf } from '../src/systems/levels';
 import { healthAt, levelsWorth, mightAt, staminaAt } from '../src/systems/levelWorth';
+import { heldTo, MEASURE_LEVELS } from '../src/systems/measure';
 import { dosesAt, KILLED, standings, type Standing } from './balanceModel';
 
 const FRAMES = 60 * 60 * 10; // ten minutes
@@ -91,7 +92,7 @@ const BOUNDS_TEXT = `${BOUNDS.seconds[0]} to ${BOUNDS.seconds[1]} seconds`;
 const AT_CAP_TEXT = `
 ## At the cap
 
-The same bot, from ${CAP.starts.length} starts (${CAP.starts[0]} to ${CAP.starts[CAP.starts.length - 1]} metres off), with every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might, which give ${healthAt(LEVELS.vigour.max)} health, ${staminaAt(LEVELS.endurance.max)} stamina and blows of ${mightAt(LEVELS.might.max).toFixed(2)}) and the cane at +${CAP.reinforced}. The horrors are as they are at the standing; the investigator is held to each horror's measure (\`systems/measure.ts\`): their levels count to ${MEASURE.levels} past its standing's and the cane to +${MEASURE.edge} past its reinforcement, so these fights are a little easier than at the standing, never a walk-over. Dagon and Hydra's combined encounter is additionally bounded in \`tests/seaBosses.test.ts\`.
+The same bot, from ${CAP.starts.length} starts (${CAP.starts[0]} to ${CAP.starts[CAP.starts.length - 1]} metres off), with every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might, which give ${healthAt(LEVELS.vigour.max)} health, ${staminaAt(LEVELS.endurance.max)} stamina and blows of ${mightAt(LEVELS.might.max).toFixed(2)}) and the cane at +${CAP.reinforced}. The horrors are as they are at the standing; the investigator is held to each horror's measure (\`systems/measure.ts\`): their levels count to ${MEASURE_LEVELS} more in all than its standing's, however spent, the cane's star-stones to +${MEASURE.edge} past its reinforcement and its shards' levels in full, so these fights are a little easier than at the standing, never a walk-over. **Our health** is the health the measure leaves them in the fight, and the lives are weighed against it. Dagon and Hydra's combined encounter is additionally bounded in \`tests/seaBosses.test.ts\`.
 `;
 /** The Haunter needs lamplight; Azathoth's health is intentionally outside the bot's balance limits. */
 const EXEMPT = ['haunter_of_the_dark', 'azathoth'];
@@ -113,7 +114,7 @@ low walls and training dummy set aside: a body that wide finds no place to stand
 nothing in its way.
 
 - On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: ${BOSS_LEVEL_SCALING.damage * 100}% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
-- Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights; 2026-11-29), and in its fight the investigator is held to its measure (\`systems/measure.ts\`), so it is met the same whenever it is met.
+- Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band), and in its fight the investigator is held to its measure (\`systems/measure.ts\`), so it is met the same whenever it is met.
 - A blow that lands on the investigator buys them a breath (2026-11-29, \`systems/mercy.ts\`): the horror, and any beside it in its arena, waits its longest gap and its band's mercy (${Object.values(PUNISH).map((p) => p.mercy).join(', ')} frames, first to last) before its next.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (${REAGENT.doses} doses of ${Math.round(REAGENT.heal * 100)}% at the start, a vial more as the horrors fall, to ${REAGENT.maxDoses}):
@@ -215,10 +216,14 @@ describe('the balance table (round 25)', () => {
 });
 
 const atCap: Row[] = [];
-/** Every standing again with all the levels bought and the cane at its best. */
+/**
+ * Every standing again with all the levels bought and the cane at its best. Its lives are weighed against the health the horror's measure leaves
+ * them in the fight (2026-11-29: they were weighed against the whole 640, which the measure never lets count, and read a third to an eighth light).
+ */
 const atCapOf = (s: Standing): Standing => {
   const levels = { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max } as Standing['levels'];
-  return { ...s, levels, hp: healthAt(levels.vigour), reinforced: CAP.reinforced };
+  const held = heldTo(levels, s.levels, levelsOf(s.levels) + MEASURE_LEVELS);
+  return { ...s, levels, hp: healthAt(held.vigour), reinforced: CAP.reinforced };
 };
 
 describe('at the cap: every level bought, with bosses at authored health', () => {

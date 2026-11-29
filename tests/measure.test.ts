@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { BOSS_STANDING } from '../src/data/bossStanding';
 import { JOURNEY_REFERENCE } from '../src/data/ngPlusTuning';
 import { MEASURE, REINFORCE } from '../src/data/tuning';
-import { edge, edgeAt } from '../src/systems/arms';
+import { edge, edgeAt, edgeOf, STONE_LEVELS } from '../src/systems/arms';
 import { applyLevels, might, savedHealth } from '../src/systems/levels';
 import { createWorldGame } from '../src/systems/game';
 import { snapshot } from '../src/systems/save';
 import { healthAt, mightAt, staminaAt } from '../src/systems/levelWorth';
-import { heldLevels, measureOf } from '../src/systems/measure';
+import { heldLevels, heldTo, measureOf, MEASURE_LEVELS } from '../src/systems/measure';
 import { bossGame, engage } from './bossHelpers';
 import { steps } from './helpers';
 
@@ -30,7 +30,7 @@ describe("the horror's measure (2026-11-29)", () => {
     expect(edge(g, g.player.id)).toBeCloseTo(edgeAt(REINFORCE.max));
   });
 
-  it('holds one far past a horror\'s standing to a few levels past it, and its weapon to one past its reinforcement, and says so once', () => {
+  it('holds one far past a horror\'s standing to a few levels past it, its weapon\'s star-stones to one past its reinforcement and its shards in full, and says so once', () => {
     const b = strong('dr_munoz');
     const { g } = b;
     const notices: string[] = [];
@@ -42,7 +42,8 @@ describe("the horror's measure (2026-11-29)", () => {
     const held = { vigour: v + MEASURE.levels, endurance: bought - v - m + MEASURE.levels, might: m + MEASURE.levels };
     expect(heldLevels(g)).toEqual(held);
     expect(might(g, g.player.id)).toBeCloseTo(mightAt(held.might));
-    expect(edge(g, g.player.id)).toBeCloseTo(edgeAt(e + MEASURE.edge));
+    expect(edge(g, g.player.id)).toBeCloseTo(edgeOf(Math.min(STONE_LEVELS, e + MEASURE.edge), REINFORCE.max - STONE_LEVELS)); // (2026-11-29: a shard's level is the land's secrets' reward, and always counts)
+    expect(edge(g, g.player.id)).toBeGreaterThan(edgeAt(e + MEASURE.edge));
     const h = g.ecs.c.health.get(g.player.id)!;
     expect(h.max).toBe(healthAt(held.vigour));
     expect(h.hp).toBe(h.max); // whole, as they came
@@ -75,6 +76,27 @@ describe("the horror's measure (2026-11-29)", () => {
     steps(b.g, 2);
     expect(heldLevels(b.g)).toEqual(b.g.player.levels);
     expect(b.g.ecs.c.health.get(b.g.player.id)!.max).toBe(healthAt(v));
+  });
+
+  it('holds the levels in all, not each attribute: a build of more Might than the road\'s, within the measure, counts in full (2026-11-29)', () => {
+    const b = bossGame('the_hound');
+    const [v, m, , bought] = BOSS_STANDING.the_hound!;
+    const levels = { vigour: v - 4, endurance: 0, might: m + 8 }; // as many levels as the road's and a few more, spent on Might
+    expect(levels.vigour + levels.endurance + levels.might).toBeLessThanOrEqual(bought + MEASURE_LEVELS);
+    b.g.player.levels = { ...levels };
+    applyLevels(b.g);
+    engage(b);
+    steps(b.g, 2);
+    expect(b.fight.engaged).toBe(true);
+    expect(heldLevels(b.g)).toEqual(levels); // held each on its own, its Might would count only to the road's and three
+    expect(might(b.g, b.g.player.id)).toBeCloseTo(mightAt(m + 8));
+  });
+
+  it('takes what is over the measure from the attribute furthest past the road\'s, never below it', () => {
+    const road = { vigour: 7, endurance: 3, might: 7 }, most = 17 + MEASURE_LEVELS;
+    expect(heldTo({ vigour: 5, endurance: 0, might: 30 }, road, most)).toEqual({ vigour: 5, endurance: 0, might: 21 }); // a glass cannon stays one
+    expect(heldTo({ vigour: 30, endurance: 30, might: 30 }, road, most)).toEqual({ vigour: 10, endurance: 6, might: 10 }); // an even one, three past each
+    expect(heldTo({ vigour: 2, endurance: 3, might: 12 }, road, most)).toEqual({ vigour: 2, endurance: 3, might: 12 }); // within it, untouched
   });
 
   it('on a later journey holds to the journey\'s own reference', () => {

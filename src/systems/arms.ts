@@ -15,7 +15,7 @@ import { getEntity } from '../data/registry';
 import { armedMoves, isWeapon, WEAPON_IDS, WEAPONS, type WeaponId } from '../data/weapons';
 import type { Game } from './components';
 import { markNew } from './finds';
-import { heldEdge } from './measure';
+import { heldReinforcement } from './measure';
 
 /** Puts weapon `id` in the investigator's hand; false when it is not theirs. */
 export function equip(g: Game, id: string): boolean {
@@ -40,12 +40,18 @@ export function takeUp(g: Game, id: string, from?: string): void {
 /** Levels of reinforcement set with star-stones; those past them take a shard of the Shining Trapezohedron each (2026-11-29). */
 export const STONE_LEVELS = REINFORCE.cost.length;
 
+/** The weight a weapon gives its blows with `stones` levels of star-stones and `shards` of shards set in: `damage` more for each of the first, `past` for each of the second. */
+export const edgeOf = (stones: number, shards: number): number => 1 + REINFORCE.damage * stones + REINFORCE.past * shards;
+
 /** The weight a weapon reinforced `level` times gives its blows: 1 at none, `damage` more a level to the fifth, `past` more for each shard's level after. */
-export const edgeAt = (level: number): number => 1 + REINFORCE.damage * Math.min(level, STONE_LEVELS) + REINFORCE.past * Math.max(0, level - STONE_LEVELS);
+export const edgeAt = (level: number): number => edgeOf(Math.min(level, STONE_LEVELS), Math.max(0, level - STONE_LEVELS));
 
 /** What reinforcement adds to a melee blow from `attacker` (1 for anyone but the investigator). */
-export const edge = (g: Game, attacker: Entity): number =>
-  attacker === g.player.id ? edgeAt(heldEdge(g)) : 1; // (in a horror's fight, to its measure: measure.ts, 2026-11-29)
+export const edge = (g: Game, attacker: Entity): number => {
+  if (attacker !== g.player.id) return 1;
+  const held = heldReinforcement(g); // (in a horror's fight its star-stones to its measure, its shards in full: measure.ts, 2026-11-29)
+  return edgeOf(held.stones, held.shards);
+};
 
 /** What the next level of a weapon takes: star-stones to the fifth, a shard of the Shining Trapezohedron each after (2026-11-29). */
 export interface ReinforceCost {
