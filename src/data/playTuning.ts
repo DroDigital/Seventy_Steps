@@ -432,7 +432,7 @@ export const FIRST_STEPS = {
  */
 export const THREAT = {
   horror: { hard: 4, beyond: 9 }, // a horror met with a gap over `hard` is a hard fight; over `beyond`, beyond them yet
-  land: { hard: 10, beyond: 17 }, // a realm is read by the horror that holds its seal, met at the end of it: the bands are wider (2026-11-29: 9 and 15 until the horrors' standings rose with each level's own price, Arkham's 9 to 10 and Providence's 15 to 17, so a new investigator still reads Arkham within and Providence hard)
+  land: { hard: 10, beyond: 17 }, // a realm is read by the horror that holds its seal, met at the end of it: the bands are wider (2026-11-29: 9 and 15 until the horrors' standings rose with each level's own price, Providence's 15 to 17 and Arkham's to 9 or 10 as the land's foes are counted, so a new investigator still reads Arkham within and Providence hard)
   again: 3, // falls to one horror that is beyond them between two sayings of it
   after: 150, // frames of the world after the arrival or the rising before it is said: the veil has lifted and the HUD is the world's again (the world waits under the veil)
 };
