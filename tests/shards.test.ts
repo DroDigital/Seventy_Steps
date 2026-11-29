@@ -4,7 +4,7 @@
  * of a weapon past its fifth (systems/arms.ts), and they are kept by the save and carried into a new journey as the star-stones are.
  */
 import { describe, expect, it } from 'vitest';
-import { POIS } from '../src/data/pois';
+import { hoardName, POIS } from '../src/data/pois';
 import { REINFORCE } from '../src/data/tuning';
 import { affordableMoves, moveLevels, moveShards, STONE_LEVELS } from '../src/systems/arms';
 import { applyCarry, carryOf, parseCarry } from '../src/systems/cycles';
@@ -52,7 +52,7 @@ describe('the shards of the Shining Trapezohedron (2026-11-29)', () => {
     expect(g.player.shards).toBe(1);
   });
 
-  it('are kept by a save, none in an older one, and carried into the next journey', () => {
+  it('are kept by a save, an older one owed those of the chests it opened, and carried into the next journey', () => {
     const g = createWorldGame();
     g.player.shards = 3;
     g.player.reinforced.cane = 8;
@@ -62,6 +62,11 @@ describe('the shards of the Shining Trapezohedron (2026-11-29)', () => {
     const old = { ...saved } as Record<string, unknown>;
     delete old.shards;
     expect(createWorldGame({ save: old as never }).player.shards).toBe(0);
+    // (Codex on PR 331) one older than the shards that opened chests which hold one now is owed them: those chests are never set down again
+    const plain = POIS.find((p) => p.hoard && !p.shard)!;
+    old.read = [...saved.read, hoardName(SHARDS[0].id), hoardName(SHARDS[1].id), hoardName(plain.id)];
+    expect(createWorldGame({ save: old as never }).player.shards).toBe(2);
+    expect(createWorldGame({ save: { ...saved, read: old.read as string[] } }).player.shards).toBe(3); // a save that keeps its shards is read as it is
     const carry = parseCarry(JSON.parse(JSON.stringify(carryOf(g))))!;
     const next = createWorldGame();
     applyCarry(next, carry);

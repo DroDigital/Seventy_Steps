@@ -11,6 +11,7 @@ import { distXZ } from '../core/geom';
 import type { Place } from '../data/arena';
 import { ENDING_IDS } from '../data/endings';
 import { QUESTS } from '../data/quests';
+import { shardsOpened } from '../data/pois';
 import { WARES } from '../data/wares';
 import { START_SIGN } from '../data/sites';
 import { FREE_MOUNT, isMount, type MountId } from '../data/mounts';
@@ -242,7 +243,7 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.arms = ['cane', ...new Set((s.arms ?? []).filter((id): id is WeaponId => isWeapon(id) && id !== 'cane'))];
   if (!equip(g, s.weapon ?? 'cane')) equip(g, 'cane');
   g.player.stones = clampInt(s.stones ?? stonesOfSlain(s.slain), 0, 999);
-  g.player.shards = clampInt(s.shards ?? 0, 0, 999);
+  g.player.shards = clampInt(s.shards ?? shardsOpened(s.read), 0, 999); // (an older save: a shard for each chest it opened that holds one now, as its star-stones from the horrors it slew; Codex on PR 331)
   for (const id of WEAPON_IDS) g.player.reinforced[id] = clampInt(s.reinforced?.[id] ?? 0, 0, REINFORCE.max);
   const h = c.health.get(g.player.id)!;
   h.hp = Math.min(h.max, Math.max(1, s.hp));

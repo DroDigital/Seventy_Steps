@@ -63,5 +63,13 @@ export const poiDef = (id: string): PoiDef | undefined => POIS.find((p) => p.id 
 export const poiKey = (id: string): string => `poi:${id}`;
 /** A chest's name among the things taken: `Hoard: <id>`. */
 export const hoardName = (id: string): string => `Hoard: ${id}`;
+/**
+ * The shards of the Shining Trapezohedron in the chests among `read` (the things taken): what a save older than the shards is owed, as it has
+ * opened chests that hold one now and a chest opened is never set down again (systems/pois.ts; 2026-11-29, Codex on PR 331).
+ */
+export const shardsOpened = (read: Iterable<string>): number => {
+  const taken = new Set(read);
+  return POIS.filter((p) => p.shard && taken.has(hoardName(p.id))).length;
+};
 /** The pickup of a place's flasks of lamp oil, among the things taken (round 106). */
 export const flaskName = (id: string): string => `Flask: ${id}`;
