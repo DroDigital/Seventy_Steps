@@ -344,6 +344,7 @@ export const EN = {
   'sig.avatarFalls': 'AN AVATAR OF NYARLATHOTEP FALLS',
   'sig.nodens': 'NODENS ANSWERS',
   'sig.hears': 'IT HEARS YOU',
+  'sig.voidReturns': 'THE VOID GIVES YOU BACK · AT A PRICE · THE HOLES KNIT SHUT IN TIME',
   'sig.blind': 'IT IS BLIND, AND HEARS · IT ANSWERS A SHOT OR A SPRINT WHERE IT WAS MADE',
   'sig.piping': 'THE PIPING FADES · AZATHOTH SLUMBERS',
   'sig.dirge': 'THE DIRGE',

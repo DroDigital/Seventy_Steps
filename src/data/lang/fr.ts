@@ -326,6 +326,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'sig.avatarFalls': "UN AVATAR DE NYARLATHOTEP TOMBE",
   'sig.nodens': "NODENS RÉPOND",
   'sig.hears': "IL VOUS ENTEND",
+  'sig.voidReturns': "LE VIDE VOUS REND · À UN PRIX · LES TROUS SE REFERMENT AVEC LE TEMPS",
   'sig.blind': "IL EST AVEUGLE, ET IL ENTEND · IL RÉPOND À UN TIR OU À UN SPRINT, LÀ OÙ IL A ÉTÉ FAIT",
   'sig.piping': "LE CHANT DES FLÛTES S’ÉTEINT · AZATHOTH SOMMEILLE",
   'sig.dirge': "LE CHANT FUNÈBRE",

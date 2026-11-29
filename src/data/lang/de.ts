@@ -326,6 +326,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'sig.avatarFalls': "EIN AVATAR NYARLATHOTEPS FÄLLT",
   'sig.nodens': "NODENS ANTWORTET",
   'sig.hears': "ES HÖRT EUCH",
+  'sig.voidReturns': "DIE LEERE GIBT EUCH ZURÜCK · UM EINEN PREIS · DIE LÖCHER SCHLIESSEN SICH MIT DER ZEIT",
   'sig.blind': "ES IST BLIND UND HÖRT · ES ANTWORTET AUF EINEN SCHUSS ODER SPRINT DORT, WO ER ENTSTAND",
   'sig.piping': "DAS FLÖTENSPIEL VERKLINGT · AZATHOTH SCHLUMMERT",
   'sig.dirge': "DAS TOTENLIED",

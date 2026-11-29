@@ -326,6 +326,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'sig.avatarFalls': "CAE UN AVATAR DE NYARLATHOTEP",
   'sig.nodens': "NODENS RESPONDE",
   'sig.hears': "TE OYE",
+  'sig.voidReturns': "EL VACÍO TE DEVUELVE · A UN PRECIO · LOS HUECOS SE CIERRAN CON EL TIEMPO",
   'sig.blind': "ES CIEGO, Y OYE · RESPONDE A UN DISPARO O A UNA CARRERA, ALLÍ DONDE SE HIZO",
   'sig.piping': "LAS FLAUTAS SE APAGAN · AZATHOTH DUERME",
   'sig.dirge': "LA ENDECHA",
