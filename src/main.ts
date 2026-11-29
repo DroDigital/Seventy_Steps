@@ -109,6 +109,7 @@ import { achievementsPage, watchAchievements } from './ui/achievements';
 import { createShopMenu } from './ui/shopMenu';
 import { createFindCard } from './ui/findCard';
 import { newFinds } from './systems/finds';
+import { keepScale } from './systems/keepsakes';
 import { createRiseMenu } from './ui/riseMenu';
 import { takeCarry } from './systems/records';
 import { takeFlag, title } from './ui/titleFlow';
@@ -420,7 +421,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         look.apply(fx);
         applyReality(fx, game.reality);
         weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
-        lightReality(game.reality);
+        lightReality(game.reality, keepScale(game, 'lantern'));
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));
         const lens = lensAt(fx, time, fovOf(game, alpha));

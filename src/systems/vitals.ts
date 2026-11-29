@@ -2,6 +2,7 @@
 
 import { COMBAT, SANITY } from '../data/tuning';
 import type { Game } from './components';
+import { keepScale } from './keepsakes';
 import { tickStamina } from './stamina';
 
 export function vitalsSystem(g: Game, dt: number): void {
@@ -10,7 +11,7 @@ export function vitalsSystem(g: Game, dt: number): void {
     const a = g.ecs.c.actor.get(id);
     const sprint = id === g.player.id && g.player.sprinting;
     const unmoored = id === g.player.id && g.mind.band === 'unmoored'; // a mind come apart tires the body (round 23)
-    tickStamina(s, sprint ? 'sprint' : a?.move === 'guardBreak' ? 'broken' : a?.guard ? 'guard' : 'idle', dt, unmoored ? SANITY.unmoored.stamina : 1);
+    tickStamina(s, sprint ? 'sprint' : a?.move === 'guardBreak' ? 'broken' : a?.guard ? 'guard' : 'idle', dt, unmoored ? SANITY.unmoored.stamina : 1, sprint ? keepScale(g, 'sprint') : 1);
   }
   for (const po of poise.values()) {
     if (++po.calm >= COMBAT.poiseReset) po.value = po.max;

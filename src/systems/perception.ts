@@ -16,6 +16,7 @@ import { AI } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { isAbsent, type Game } from './components';
+import { keepScale } from './keepsakes';
 import { targetsOf } from './targets';
 import { quietOf } from './weather';
 import { fogBetween } from './fogGates';
@@ -53,7 +54,7 @@ export function noiseOf(g: Game): number {
   const m = g.ecs.c.mover.get(id);
   if (!a || !m || isAbsent(g, id) || (g.ecs.c.health.get(id)?.hp ?? 0) <= 0) return 0;
   const def = moveDef(a);
-  let r = Math.hypot(m.vx, m.vz) > 0.5 ? (g.player.sprinting ? AI.noise.sprint : AI.noise.walk) : 0;
+  let r = Math.hypot(m.vx, m.vz) > 0.5 ? (g.player.sprinting ? AI.noise.sprint : AI.noise.walk) * keepScale(g, 'noise') : 0; // (a keepsake quiets the step, not the blow)
   if (a.move === 'roll' || a.move === 'backstep') r = Math.max(r, AI.noise.roll);
   if (def?.hit && inWindow(def.hit.window, a.frame)) r = Math.max(r, AI.noise.blow);
   if (def?.shot && a.frame >= def.shot.frame && a.frame < def.shot.frame + 3) r = Math.max(r, AI.noise.shot);

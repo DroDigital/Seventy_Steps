@@ -9,11 +9,12 @@
 import { t as tr } from '../core/i18n';
 import type { Entity } from '../core/ecs';
 import { dist3, distXZ } from '../core/geom';
-import { LORE, OIL, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '../data/tuning';
+import { LORE, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents } from './components';
 import { aimPoint, playerEye, viewAngle } from './lockOn';
 import { takeUp } from './arms';
+import { grantKeepsake, oilCarry } from './keepsakes';
 import { giveRounds } from './gun';
 import { addVial } from './reagent';
 import { loseSanity, tollOnce } from './sanity';
@@ -72,7 +73,10 @@ export function insightSystem(g: Game): void {
       continue;
     }
     g.ecs.despawn(id);
-    if (t.weapon) {
+    if (t.keep) {
+      grantKeepsake(g, t.keep);
+      g.overworld?.read.add(t.name); // taken for good
+    } else if (t.weapon) {
       takeUp(g, t.weapon);
       g.overworld?.read.add(t.name); // taken for good
     } else if (t.rounds) {
@@ -143,9 +147,9 @@ export function buyUpgrade(g: Game, id: UpgradeId): boolean {
  */
 function takeOil(g: Game, t: { oil?: number; warned?: number }): boolean {
   const n = t.oil ?? 0;
-  if (n <= OIL.carry - g.player.oil) {
+  if (n <= oilCarry(g) - g.player.oil) {
     g.player.oil += n;
-    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: OIL.carry }) });
+    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: oilCarry(g) }) });
     return true;
   }
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
@@ -166,11 +170,11 @@ function takeRounds(g: Game, t: { rounds?: number; warned?: number }): boolean {
 }
 
 /** Puts a tome in the world. */
-export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; weapon?: string; rounds?: number; oil?: number }): Entity {
+export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; weapon?: string; rounds?: number; oil?: number; keep?: string }): Entity {
   const e = g.ecs.spawn();
   const pos = { x: t.x, y: g.world.ground(t.x, t.z), z: t.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: t.yaw, prevYaw: t.yaw });
-  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, weapon: t.weapon, rounds: t.rounds, oil: t.oil });
-  g.ecs.c.model.set(e, t.vial ? 'vial' : t.echoes ? 'cache' : t.rounds ? 'ammo' : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');
+  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, weapon: t.weapon, rounds: t.rounds, oil: t.oil, keep: t.keep });
+  g.ecs.c.model.set(e, t.keep ? 'keepsake' : t.vial ? 'vial' : t.echoes ? 'cache' : t.rounds ? 'ammo' : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');
   return e;
 }

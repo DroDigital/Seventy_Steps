@@ -6,6 +6,7 @@
  * its second line when one comes back. Looked for a few times a second. Pure: no Three.js.
  */
 
+import { keepName } from '../data/keepsakes';
 import { flaskName, hoardName, poiDef, poiKey } from '../data/pois';
 import { POI, SIM } from '../data/tuning';
 import { poiSitesOf, type PoiSite } from '../world/poiSites';
@@ -15,6 +16,7 @@ import { demoAllows } from './demo';
 import { isExplored } from './exploration';
 import { changeInsight, spawnTome } from './insight';
 import { setPlaceDread } from './placeAura';
+import { hasKeepsake, keepScale } from './keepsakes';
 import { giveGifts } from './poiGifts';
 import { restoreSanity } from './sanity';
 
@@ -43,9 +45,10 @@ export function poiMark(g: Game, s: PoiSite): PoiMark {
   if (!ow || !demoAllows(g, s)) return 'hidden';
   if (ow.told.has(poiKey(s.def.id))) return s.def.hoard && ow.read.has(hoardName(s.def.id)) ? 'spent' : 'found';
   if (isExplored(ow.explored, s.x, s.z)) return 'rumour';
+  const rings = Math.round(2 * keepScale(g, 'survey')); // two rings of looks, near and far (POI.hint); a field glass adds rings beyond them, as close set
   for (let k = 0; k < POI.ring; k++) {
     const a = (k / POI.ring) * Math.PI * 2;
-    for (const f of [0.5, 1]) if (isExplored(ow.explored, s.x + Math.sin(a) * POI.hint * f, s.z + Math.cos(a) * POI.hint * f)) return 'rumour';
+    for (let f = 0.5; f <= rings / 2; f += 0.5) if (isExplored(ow.explored, s.x + Math.sin(a) * POI.hint * f, s.z + Math.cos(a) * POI.hint * f)) return 'rumour';
   }
   return 'hidden';
 }
@@ -65,6 +68,11 @@ function setDown(g: Game, s: PoiSite): void {
   if (s.flask && s.def.flasks && !mine.has(key) && !g.overworld?.read.has(flaskName(id))) {
     mine.add(key);
     spawnTome(g, { x: s.flask.x, z: s.flask.z, yaw: (s.flask.x * 3.1 + s.flask.z) % 6.28, name: flaskName(id), insight: 0, oil: s.def.flasks });
+  }
+  const kept = `keep:${id}`; // its keepsake, until it is taken: for good, so a save that found the place before there were any finds it there still
+  if (s.keep && s.def.keep && !mine.has(kept) && !hasKeepsake(g, s.def.keep)) {
+    mine.add(kept);
+    spawnTome(g, { x: s.keep.x, z: s.keep.z, yaw: (s.keep.x * 5.7 + s.keep.z) % 6.28, name: keepName(id), insight: 0, keep: s.def.keep });
   }
 }
 

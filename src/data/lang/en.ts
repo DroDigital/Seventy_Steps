@@ -5,6 +5,7 @@
  * yet: it stays English in every language, and the voices are English (docs/LOCALIZATION.md).
  */
 
+import { EN_KEEPSAKES } from './keepsakes/en';
 import { EN_PAGES } from './pages/en';
 import { EN_MAP } from './map/en';
 import { EN_SCREENS } from './screens/en';
@@ -482,6 +483,7 @@ export const EN = {
   ...EN_PAGES, // the pages' words (1.5.0)
   ...EN_SCREENS, // the Elder Sign's screens (1.5.0)
   ...EN_MAP, // the map's words (1.5.0)
+  ...EN_KEEPSAKES, // the keepsakes' words (2026-11-29)
 } as const satisfies Record<string, string>;
 
 export type Key = keyof typeof EN;

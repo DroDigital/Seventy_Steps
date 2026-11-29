@@ -1,4 +1,4 @@
-/** Ground pickups: a weathered Echo casket with escaping light, a box of revolver cartridges, and flasks of lamp oil (round 106). */
+/** Ground pickups: a weathered Echo casket with escaping light, a box of revolver cartridges, flasks of lamp oil (round 106), and a keepsake's reliquary box (2026-11-29). */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, skeleton, type Figure } from './figures';
@@ -112,6 +112,39 @@ export function oilFigure(): Figure {
   const bottle = (x: number, z: number): THREE.BufferGeometry[] => [cyl(0.045, 0.12, 0.06, oil, x, z), cyl(0.016, 0.05, 0.145, neck, x, z), cyl(0.021, 0.035, 0.185, rag, x, z)];
   const lying = bottle(0, 0).map((geo) => geo.rotateZ(Math.PI / 2).translate(0.11, 0.045, 0)); // on its side, its neck toward the other
   part(f, f.body, mergeGeometries([...bottle(-0.1, -0.02), ...lying.map((geo) => geo.translate(0.02, 0, 0.13))]), 'cloth');
+  return f;
+}
+
+/**
+ * A keepsake (data/keepsakes.ts): a small dark box on a folded cloth, bound and cornered in brass, its lid closed and a ring on it, with a
+ * slow ring of brass motes turning over it: warm where the Echo casket is green, so that the two are never taken for one another.
+ */
+export function keepsakeFigure(): Figure {
+  const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
+  const wood = mixRgb(BASE.rust, BASE.charcoal, 0.6);
+  const lid = scaleRgb(wood, 1.3);
+  const cloth: Rgb = [0.34, 0.3, 0.26];
+  const brass: Rgb = [0.74, 0.55, 0.26];
+  const bright: Rgb = [0.95, 0.8, 0.5];
+  part(f, f.body, mergeGeometries([box(0.56, 0.02, 0.44, 0, 0.01, 0, cloth), box(0.4, 0.012, 0.3, 0.03, 0.026, 0.02, scaleRgb(cloth, 1.25))]), 'cloth');
+  part(f, f.body, mergeGeometries([box(0.36, 0.15, 0.24, 0, 0.107, 0, wood), box(0.38, 0.05, 0.26, 0, 0.207, 0, lid)]), 'wood');
+  const metal = [box(0.385, 0.012, 0.265, 0, 0.184, 0, brass), box(0.07, 0.07, 0.012, 0, 0.15, 0.124, brass)]; // the band where the lid meets the box, and the lock plate
+  for (const x of [-0.175, 0.175]) for (const z of [-0.115, 0.115]) metal.push(box(0.03, 0.2, 0.03, x, 0.132, z, brass)); // the corners
+  metal.push(color(new THREE.TorusGeometry(0.035, 0.007, 4, 12).rotateX(Math.PI / 2).translate(0, 0.236, 0), brass)); // the ring on the lid
+  part(f, f.body, mergeGeometries(metal), 'cloth', 0.5);
+  // A shard of warm light stands over the lid, clear of tall grass (a box a hand high is lost in a graveyard's), and motes turn about it.
+  const light = group(f.root, 'cache-light'); // (breathed by poseGroundPickup, as the casket's light is)
+  light.position.y = 0.36;
+  part(f, light, mergeGeometries([color(new THREE.OctahedronGeometry(0.05, 0).scale(0.6, 3.4, 0.6).translate(0, 0.3, 0), bright), color(new THREE.OctahedronGeometry(0.028, 0).scale(0.7, 2.2, 0.7).translate(0, 0.56, 0), brass)]), 'cloth', 1);
+  const orbit = group(f.root, 'cache-orbit'); // (turned by poseGroundPickup, as the casket's motes are)
+  orbit.position.y = 0.34;
+  const motes: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3, r = 0.26 + (i % 2) * 0.07;
+    motes.push(color(new THREE.OctahedronGeometry(0.022 + (i % 2) * 0.008, 0).scale(0.7, 1.8, 0.7).translate(Math.cos(a) * r, 0.04 + (i % 3) * 0.16, Math.sin(a) * r), i % 2 ? brass : bright));
+  }
+  part(f, orbit, mergeGeometries(motes), 'cloth', 1);
+  part(f, f.root, ring(0.4, 0.005, scaleRgb(brass, 0.6)).translate(0, 0.03, 0), 'cloth', 0.8);
   return f;
 }
 

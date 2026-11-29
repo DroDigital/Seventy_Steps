@@ -9,6 +9,7 @@ const bosses = kept('bosses');
 export const rules: readonly PruneRule[] = [
   { file: 'src/ui/relicGlyphs.ts', decl: 'MARKS', shape: 'properties', keep: () => false }, // the relics are the rest of the game's
   { file: 'src/ui/weaponGlyphs.ts', decl: 'MARKS', shape: 'properties', keep: weapons },
+  { file: 'src/ui/keepsakeGlyphs.ts', decl: 'MARKS', shape: 'properties', keep: kept('keepsakes') },
   { file: 'src/ui/hints.ts', decl: 'BOSS_HINTS', shape: 'properties', keep: bosses },
 ];
 
