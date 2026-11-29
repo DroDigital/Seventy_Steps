@@ -71,7 +71,7 @@ export const REGION_LAYOUTS: Readonly<Record<string, RegionLayout>> = {
   kn_yan: layout('slab', 4.5, [], { ruins: 10, circles: 4, outcrops: 7, camps: 4, landmarks: 7, landmark: 'pyramid', waymarks: 10 }), // no New England town under the earth (round 12)
   dreamlands: layout('cobble', 4.5, [town(740, 700, 96, 'stone', plan('dreamlands', 'ilarnek')), { ...town(400, 240, 92, 'stone', plan('dreamlands', 'ulthar')), haven: true }, town(500, 170, 50, 'stone', plan('dreamlands', 'nir')), town(720, 150, 50, 'stone', plan('dreamlands', 'hatheg')), town(580, 70, 84, 'stone', plan('dreamlands', 'dylath_leen'))],
     { groves: 18, graveyards: 2, circles: 4, ruins: 12, outcrops: 8, camps: 6, pines: true, copses: 64, waymarks: 24, farms: 10, farm: 'stone' }),
-  rlyeh: layout('slab', 5, [], { ruins: 11, circles: 4, outcrops: 5, camps: 3, landmarks: 8, landmark: 'spire', waymarks: 10 }),
+  rlyeh: layout('slab', 5, [], { ruins: 12, circles: 4, outcrops: 7, camps: 3, landmarks: 8, landmark: 'spire', waymarks: 10 }),
   yuggoth: layout('slab', 5, [], { ruins: 9, circles: 4, outcrops: 6, camps: 4, landmarks: 9, landmark: 'tower', waymarks: 10 }),
   beyond: layout('slab', 4, [], { circles: 7, ruins: 6, outcrops: 4, camps: 2, landmarks: 9, landmark: 'globe', waymarks: 8 }),
   // The Outer Dark (round 73): each of its own matter, and thin beside the earth's realms still

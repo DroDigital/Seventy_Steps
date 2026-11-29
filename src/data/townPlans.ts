@@ -31,6 +31,7 @@ export const TOWN_PLANS: Readonly<Record<string, Readonly<Record<string, TownPla
         civic('crane_street', 'The Peaslee House in Crane Street', 'manse', 26, -60, 'The Shadow Out of Time', { face: 270 }),
         civic('armitage', "Dr. Armitage's House", 'manse', -122, -60, __DEMO__ ? 'An Arkham Tale' : 'The Dunwich Horror', { face: 0 }),
       ],
+      open: [[-9, 22, 9, 84]], // the quadrangle's walk, from the Quad to the library's door
       lamps: [[12.83, 13.8], [-3.59, 27.83]], // the Quad's two lamps, where they have stood since round 39: Peaslee reads by the one, Morgan leans on the other (data/npcActs.ts)
       lot: 15,
     },

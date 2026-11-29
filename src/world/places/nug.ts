@@ -69,7 +69,7 @@ export const nug: PlaceFn = (c: Court, h: House) => {
   for (const cc of [-18, 0, 18]) c.add('tp_flag_stars', -30.2, cc, { y: 2.6, face: 'front', turn: 180, s: 1.5, walk: true });
 
   // the crags of columnar basalt behind the back wall, over the gallery
-  for (const [i, [a, cc, k]] of ([[-B - 11, -31, 3.2], [-B - 13, -13, 2.6], [-B - 10, 5, 3.4], [-B - 13, 23, 2.8], [-B - 9, 39, 2.4], [-B - 9, -44, 2.2]] as const).entries()) c.add((['bs_a', 'bs_b', 'bs_c'] as const)[i % 3]!, a, cc, { ...BASALT, keep: 0.15, s: k, face: 'front', turn: i * 67 });
+  for (const [i, [a, cc, k]] of ([[-B - 11, -31, 3.2], [-B - 13, -13, 2.6], [-B - 10, 5, 3.4], [-B - 13, 23, 2.8], [-B - 9, 39, 2.4], [-B - 9, -44, 2.2], [-B - 5, 15, 1.8]] as const).entries()) c.add((['bs_a', 'bs_b', 'bs_c'] as const)[i % 3]!, a, cc, { ...BASALT, keep: 0.15, s: k, face: 'front', turn: i * 67 });
 
   // the channels of slime: from each door along the court's edge toward the gate, then drawing in to run either side of the way, ending at the wall
   for (const side of [-1, 1]) c.add('px_trough', -6, side * 28.4, { ...SLIME, walk: true, s: 1.1, face: 'front' }); // (the door's own trough, the channel running on from it)

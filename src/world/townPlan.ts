@@ -76,6 +76,7 @@ export function layTowns(towns: readonly TownSite[], g: TownGround): CivicSite[]
     props.push(p);
     occ.disk(p.x, p.z, r, true);
   };
+  for (const t of towns) for (const [x0, z0, x1, z1] of t.town.plan?.open ?? []) occ.rect({ x0: t.x + x0, z0: t.z + z0, x1: t.x + x1, z1: t.z + z1 }, 0); // ground a plan keeps open
   const civics = towns.flatMap((t) => layCivics(t, g));
   for (const t of towns) for (const [lx, lz] of t.town.plan?.lamps ?? []) put(makeProp('lamp', t.x + lx, t.z + lz, rng, 0), 0.8); // the lamps a plan fixes
   /** Whether (x, z) keeps clear of every house's front: its door, step and porch (playtest round 10). */

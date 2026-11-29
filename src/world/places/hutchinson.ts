@@ -30,7 +30,7 @@ const CRAGS: readonly (readonly [number, number, 'rocks_tall' | 'rock_tall', num
 ];
 // the pines that grow out of them: [a, c, scale, metres up the rock]
 const PINES: readonly (readonly [number, number, number, number])[] = [
-  [30, 46, 2, 0.5], [12, 50, 2.4, 0.5], [-8, 47, 1.8, 1.5], [-28, 50, 2.5, 0.5], [-44, 52, 2.1, 1], [-10, 55, 2.2, 0.5],
+  [30, 46, 2, 0.5], [12, 50, 2.4, 0.5], [-8, 47, 1.8, 1.5], [-28, 50, 2.5, 0.5], [-44, 52, 2.1, 1], [-10, 53, 2.2, 0.5],
   [28, -47, 2.2, 1], [12, -52, 1.9, 0.5], [-6, -50, 2.5, 1.5], [-10, -57, 2, 0.5], [-28, -52, 2.2, 1], [-30, -58, 2.6, 0.5], [-46, -54, 2, 1], [4, -58, 2.3, 1.5],
   [-58, 20, 2.2, 3], [-57, -22, 2.4, 3], [-64, 3, 1.8, 5], [-63, -15, 2, 4],
 ];
@@ -76,6 +76,7 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
     c.add('rocks_tall', kf + 3, side * (half - 6.4), { ...ROCK, s: 1.25, turn: side * 70 });
   }
 
+  c.add('hx_mountain', (kf + kb) / 2, 0, { ...ROCK, face: 'front', stretch: [(half - 0.6) / 4, (CRAG - 0.5) / 8.691, (k.depth / 2 - 0.6) / 4.619] }); // the rock itself, within its facing: the crag is no hollow a body could be shut in (tests/enclosedAudit.test.ts)
   // the donjon on it: the black castle of the pack, its long front on the ward, and behind its corner the watch tower with the rod (the taller of the two)
   c.add('hc_castle', (kf + kb) / 2, 0, { tint: h.tint, keep: 0.3, face: 'front', y: CRAG, stretch: [1, KEEP.top / KEEP.base, k.depth / KEEP.deep] });
   const [ta, tc, ts] = [kb + KEEP.tower, half - KEEP.tower, 2.6];
@@ -149,7 +150,8 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
   }
   for (const [a, cc, s, y] of PINES) c.add('pine_crooked', a, cc, { ...PINE, s, y, turn: (a * 41 + cc * 7) % 360 });
   // (a peak is the hexagon kit's mountain drawn out: the tile it stands on, 1.6 m of its 8.7, is sunk out of sight; its box stays behind the curtain)
-  for (const [a, cc, [w, hh, d], turn] of [[-72, -6, [5.5, 9, 3.6], 0], [-58, 30, [4.2, 6.4, 2.6], 180], [-58, -31, [4.6, 5.6, 2.6], 0], [-64, 13, [2.6, 4.8, 2.4], 180]] as const) c.add('hx_mountain', a, cc, { ...ROCK, tint: [0.27, 0.28, 0.31], stretch: [w, hh, d], y: -1.6 * hh - 1, face: 'front', turn });
+  // (2026-11-29: to either hand of the donjon, none straight behind it: the realm ends twenty metres past them, and a peak there stood over the sea)
+  for (const [a, cc, [w, hh, d], turn] of [[-57, -34, [3.4, 9, 3], 0], [-57, 34, [3.3, 6.4, 2.6], 180], [-58, -15, [2.1, 5.6, 2.2], 0], [-58, 15, [2.1, 4.8, 2.2], 180]] as const) c.add('hx_mountain', a, cc, { ...ROCK, tint: [0.27, 0.28, 0.31], stretch: [w, hh, d], y: -1.6 * hh - 1, face: 'front', turn });
 
   // what comes off it: the furnace's smoke, the light behind the glass, the light that clings to the rods, and cloud drawn across the rock
   c.emit({ at: [lb + 1.6, 33], y: [15, 15.4], r: 0.5, rate: 4, life: [4, 6], size: [0.9, 1.5], grow: 2.6, colour: [0.36, 0.38, 0.34], alpha: 0.32, rise: 1.0, drift: 0.2, flow: { x: 0.3, z: 0.1 }, shape: 'wisp', reach: 90 });

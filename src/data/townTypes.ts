@@ -42,6 +42,7 @@ export interface TownPlan {
   streets: readonly Street[];
   civics: readonly CivicDef[];
   lamps?: readonly At[]; // street lamps that stand where the plan says, whatever the streets do (the Quad's two, which two of the college's people keep to: data/npcActs.ts)
+  open?: readonly (readonly [x0: number, z0: number, x1: number, z1: number])[]; // ground kept clear of houses and of the land's fill (the quadrangle's walk from the sign to the library)
   lot?: number; // metres between house lots along a street (11)
   yards?: number; // 0..1: the share of houses with a tree, a bush or a shed behind them (0.5)
 }

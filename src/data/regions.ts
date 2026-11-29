@@ -117,7 +117,7 @@ const ALL: readonly RegionDef[] = [
   },
   {
     id: 'rlyeh', name: "Mu & R'lyeh", dungeon: "Risen R'lyeh", bosses: ['ghatanothoa', 'cthulhu'], area: [2, 4, 1, 1],
-    biome: biome(4, 3.5, 25, 'stone', [0.46, 0.52, 0.5], true, 9, { monolith: 4, pillar: 2 }, 'rot'),
+    biome: biome(4, 3.5, 25, 'stone', [0.46, 0.52, 0.5], true, 11, { monolith: 4, pillar: 2 }, 'rot'), // (9 until 2026-11-29: the citadel's court took a tenth of the realm's ground, and what is left is laid thicker for it)
     spawns: { density: 1.9, table: { deep_one: 3, cthulhu_cultist: 2, star_spawn: 1, dagon_priest: 1, innsmouth_hybrid: 1 } },
   },
   {

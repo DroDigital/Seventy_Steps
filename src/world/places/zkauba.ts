@@ -97,8 +97,8 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
   c.emit({ at: [G + 13, -58], to: [G + 13, -30], y: [0.2, 6], rate: 2, life: [5, 8], size: [2.4, 4], grow: 1.4, colour: BLEACHED, alpha: 0.14, drift: 0.2, shape: 'wisp', reach: 130 });
 
   // the black crags, dizzily high beyond the city, and the five suns over its back; the cylinders that float about the court
-  for (const [i, [a, cc]] of ([[-66, 53], [-67, -54], [-34, 70], [-37, -71], [6, 72], [-4, -73]] as const).entries()) c.add(i % 2 ? 'px_shard' : 'px_spire', a, cc, { ...BLACK, face: 'in', height: 48 + (i % 3) * 9, s: i % 2 ? 7 : 3.4, y: -3, turn: i * 37 });
-  for (const [cc, y, s, glow] of SUNS) c.add('px_sphere', -B - 32, cc, { y: y - s, s, face: 'front', dye: { glow }, keep: 0, walk: true, round: true });
+  for (const [i, [a, cc]] of ([[-57, 53], [-57, -54], [-34, 70], [-37, -71], [6, 72], [-4, -73]] as const).entries()) c.add(i % 2 ? 'px_shard' : 'px_spire', a, cc, { ...BLACK, face: 'in', height: 48 + (i % 3) * 9, s: i % 2 ? 7 : 3.4, y: -3, turn: i * 37 });
+  for (const [cc, y, s, glow] of SUNS) c.add('px_sphere', -B - 22, cc, { y: y - s, s, face: 'front', dye: { glow }, keep: 0, walk: true, round: true });
   for (const [i, [a, cc, y, len]] of CYLINDERS.entries()) {
     c.add('tp_col_mid', a, cc, { ...METAL, keep: 0.3, s: 1.5, height: len, y, walk: true });
     if (i % 2 === 0) c.emit({ at: [a, cc], y: [y - 0.4, y + len + 0.4], r: 1.4, rate: 1.2, life: [2, 4], size: [0.08, 0.14], colour: ICE, alpha: 0.7, drift: 0.3, shape: 'spark', glow: true, reach: 100 });

@@ -24,6 +24,8 @@ import { padDistance } from './sitePads';
 import { DIRS, regionRect } from './worldMap';
 import { MOUND_BAND } from './dungeonParts';
 
+/** The share of its old chance that a feature other than a camp is held at (2026-11-28: the land has half again as many features, and its foes are not thicker for it: the pace of the levels is counted in the foes of a ring, tests/levelPace.test.ts). */
+const HELD = 0.68;
 const SAFE = WORLD.signClear; // metres of peace around every Elder Sign and gate
 export const FIRST_HOUR = 140; // metres about the first Elder Sign where only the gentlest foes stand: a first fight is learned on a rat or a corpse, not on what cannot be seen
 /** A foe for a first fight: of the lesser kind, hitting for little, and in plain sight, on its feet. */
@@ -165,7 +167,7 @@ export function planSpawns(region: RegionDef, features: readonly Feature[], road
 
   for (const f of features) {
     const chance = { camp: 1, ruin: 0.55, grove: 0.45, circle: 0.5, graveyard: 0.6, outcrop: 0.25, landmark: 0.4 }[f.kind];
-    if (rng() >= chance) continue;
+    if (rng() >= chance * (f.kind === 'camp' ? 1 : HELD)) continue;
     const n = f.kind === 'camp' ? 3 + Math.floor(rng() * 3) : 2 + Math.floor(rng() * 2);
     group(f.x, f.z, n, f.kind === 'camp' ? 3 : f.kind === 'landmark' ? 9 : 1.5, Math.max(f.kind === 'landmark' ? 12 : 3.5, f.r * 0.7)); // clear of a landmark's bulk
   }
