@@ -97,6 +97,7 @@ export const FAR = {
   mistWind: 0.6, // the bank rolls along with the realm's wind, at this share of it (it is far: it seems to move slowly)
   footAlpha: 0.0, // the silhouette under its foot line fades to this, into the haze below the horizon
   foot: -0.12, // and its columns reach this far below the foot line (a share of its height)
+  starCover: 0.35, // a far shape part faded (coming into its realm, a town handed off, its foot) covers the stars behind it in full from this much of its own alpha, the gap filled by the starless air (asked: "the stars shouldn't be seen through the backdrop")
   columns: { peak: 1300, range: 900, city: 1000, towers: 900, hills: 700, town: 1100, reef: 700, dunes: 600, minarets: 1000, titan: 700 } as Readonly<Record<SilhouetteKind, number>>, // columns across its width (a back layer has BACK_COLUMNS of them per width)
   backColumns: 0.55,
   oblique: 55, // degrees: the most a far shape's face is turned from the eye (it stands where it truly is, facing its realm; seen from far to one side, it turns, as a thing with depth would not fall to a sliver)
