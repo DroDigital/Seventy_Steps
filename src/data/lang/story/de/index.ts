@@ -21,6 +21,7 @@ import { DE_LORE } from './lore';
 import { DE_OVERHEARD } from './overheard';
 import { DE_PEOPLE } from './people';
 import { DE_PLACES } from './places';
+import { DE_PLACESDEEP } from './placesDeep';
 import { DE_PLACESFAR } from './placesFar';
 import { DE_POIS } from './pois';
 import { DE_POISMORE } from './poisMore';
@@ -37,7 +38,7 @@ export const DE_STORY: StoryBook = {
   fates: DE_FATES,
   quests: DE_QUESTS,
   documents: { ...DE_DOCUMENTS, ...DE_DOCUMENTSMORE },
-  places: { ...DE_PLACES, ...DE_PLACESFAR },
+  places: { ...DE_PLACES, ...DE_PLACESDEEP, ...DE_PLACESFAR },
   creatures: { ...DE_CREATURES, ...DE_CREATURESMORE, ...DE_CREATURESLAST },
   pois: { ...DE_POIS, ...DE_POISMORE, ...DE_POISWORKS },
   deaths: DE_DEATHS,

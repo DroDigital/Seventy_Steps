@@ -57,6 +57,7 @@ export const rules: readonly PruneRule[] = [
   ...storyTable('documents', kept('documents')),
   ...storyTable('documentsMore', kept('documents')),
   ...storyTable('places', kept('regions')),
+  ...storyTable('placesDeep', kept('regions')),
   ...storyTable('placesFar', kept('regions')),
   ...storyTable('creatures', entities),
   ...storyTable('creaturesMore', entities),

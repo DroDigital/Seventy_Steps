@@ -1,24 +1,50 @@
 /**
- * The temenos of the Colossus beneath the pyramids (round 71; the temple pack's sandstone and a drift of sand; docs/BOSS_PLACES.md; round 72: the pylon is Bruno Macchioni's Egyptian temple,
- * its two sloping towers cut from the whole, and the court is wider by a dozen metres each way to stand before them; the licence of the first Egyptian pack that was meant for it keeps its
- * models out of the game): a walled court of weathered sandstone, a pylon gate of two great towers each with its fire and its banners, an avenue of vases and braziers down to the court, a
- * colonnade of tall square columns with its architrave about the wall's inner face on three sides, carved plaques along the back wall about the doorway of the sanctuary, obelisks outside the
- * gate, and the desert's drifts piled in the corners and against the wall. The fight is on the sun-wheel of paving in the middle; nothing solid stands in it. Pure: no Three.js.
+ * The temenos of the Sphinx, where the thing beneath the pyramids comes up to be fed ("Under the Pyramids" / "Imprisoned with the Pharaohs"; round 71's court and round 72's pylon, rebuilt 2026-11-28 toward the tale).
+ * What the text says and what stands for it:
+ * the hall "of Cyclopean columns", "mere bases of things that must each dwarf the Eiffel Tower", their middles "higher than human sight": the court's colonnade is colossal now, square shafts six metres through and thirty high down
+ *   both sides under an architrave, two of them broken off, with stumps at the back; the plaques of the old reliefs hang between them;
+ * the "great black aperture" to which the procession of Khephren and Nitokris brought its offerings, "flanked at right angles by two giant staircases whose ends were far away in shadow": a doorway twenty metres high in a
+ *   taller face of wall at the back, black within, a stair of great blocks climbing away from it along the wall on either hand in two flights, jars and bowls of the offerings set down before it between two fires, a wind out of it;
+ * "what huge and loathsome abnormality was the Sphinx originally carven to represent?": the Sphinx itself couches behind the wall beside the aperture, its head over it (the kit's weathered colossal head on a long back of sand-worn stone,
+ *   two forepaws to the wall: a rough figure, no model has a sphinx), between the pyramids of Gizeh: three true pyramids (an obelisk's point drawn out, its shaft sunk), the Second behind on the right, in the place of round 72's stepped ones;
+ * the gateway temple "nearly buried in sand": the drifts in the corners, against the walls and across the way in.
+ * The pylon at the gate (Bruno Macchioni's, pack 24) with its fires and banners, the avenue of jars and braziers and the obelisks before it are the round's own: Gizeh has no pylon. The fight is on the sun-wheel of paving in the
+ * middle; nothing solid stands in it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
 import type { PlaceFn } from '../enclosurePlace';
 import type { Court, Put } from '../placeKit';
-import { column, rectOutline } from './common';
+import { rectOutline } from './common';
 
 const SAND: Put = { tint: [0.84, 0.72, 0.52], keep: 0.3 };
 const WORN: Put = { tint: [0.76, 0.66, 0.5], keep: 0.25 };
+const DARK: Put = { tint: [0.5, 0.42, 0.32], keep: 0.15 };
+const BLACK: Put = { tint: [0.02, 0.02, 0.03], keep: 0 };
 const RELIEF = ['tp_door_sun', 'tp_door_moon'] as const;
 const FLAGS = ['tp_flag_sun', 'tp_flag_moon', 'tp_flag_stars', 'tp_flag_eclipse'] as const;
+const K = 2.6; // the columns' scale: a base 6.2 m through
+const COURSE = 2.4 * K;
+const SPHINX = 23; // metres to the left of the aperture the Sphinx couches, behind the wall
+
+/** A Cyclopean column: a base and `courses` shafts, with its capital or broken off below it. Returns its height. */
+function shaft(c: Court, a: number, cc: number, courses: number, cap: boolean): number {
+  c.add('tp_col_base', a, cc, { ...SAND, s: K, face: 'front' });
+  for (let i = 0; i < courses; i++) c.add('tp_col_mid', a, cc, { ...SAND, s: K, face: 'front', y: COURSE * (1 + i) });
+  if (cap) c.add('tp_col_top', a, cc, { ...SAND, s: K, face: 'front', y: COURSE * (1 + courses), walk: true });
+  return COURSE * (1 + courses) + (cap ? 2.8 * K : 0);
+}
+
+/** A true pyramid `w` metres square at (a, c): the point of the obelisk drawn out to Gizeh's slope, its shaft sunk out of sight, and a block within it so no body walks into its face. */
+function pyramid(c: Court, a: number, cc: number, w: number): void {
+  const sy = (0.64 * w) / 1.44; // (the point is 1 m square at its foot and 1.44 m high, from 10.56 m up the model)
+  c.add('px_obelisk', a, cc, { ...SAND, face: 'front', stretch: [w, sy, w], y: -10.56 * sy, walk: true });
+  c.add('tp_wall_mid', a, cc, { ...SAND, face: 'front', stretch: [(w - 9) / 2.4, 3 / 2.4, (w - 9) / 0.48] });
+}
 
 export const colossus: PlaceFn = (c: Court, h: House) => {
   const G = c.R + (h.reach ?? HOUSE.reach);
-  const [S, B] = [c.R + 26, c.R + 26]; // (the court was 14 m about the fight's ring; the new pylon is 85 m across, and the court stands before it)
+  const [S, B] = [c.R + 26, c.R + 26]; // (the court was 14 m about the fight's ring; the pylon is 85 m across, and the court stands before it)
   const gate = h.gate.width / 2 + 0.7;
   // The doorway's threshold is 6.3 m up the mesh and the lintel 18.74 m (the middle under the threshold is empty). A set piece is drawn 0.15 m into the ground, so this lands the threshold on the court the gate stands on. The fires and banners come down with the mesh.
   const DROP = 6.3 - 0.15;
@@ -44,34 +70,63 @@ export const colossus: PlaceFn = (c: Court, h: House) => {
     c.add('px_brazier', a - 2.6, side * 4.2, { s: 1.3, lit: 'fire', round: true });
   }
 
-  // the colonnade: tall square columns along the back and either side, an architrave on their tops
-  const at = S - 7;
-  const along = (a0: number, a1: number): number[] => { const n = Math.round(Math.abs(a1 - a0) / 6.6); return Array.from({ length: n + 1 }, (_, i) => a0 + ((a1 - a0) * i) / n); };
+  // the Cyclopean columns down both sides, an architrave on those that stand whole, a carved plaque on the wall between each pair; two stumps at the back, either side of the stairs
+  const at = S - 9;
+  const rows: readonly (readonly [number, number, boolean])[] = [[-B + 12, 3, true], [-B + 29, 3, true], [-B + 46, 3, true], [-B + 63, 3, true]];
   let top = 0;
-  for (const cc of along(-at, at)) if (Math.abs(cc) > 2.6) top = column(c, -B + 7, cc, 1, { ...SAND, s: 1.12, jitter: 0.06 });
-  for (const side of [-1, 1]) for (const a of along(-B + 7, G - 18)) if (a > -B + 8) column(c, a, side * at, 1, { ...SAND, s: 1.12, jitter: 0.06 });
-  c.run('tp_beam', [-B + 7, -at - 1], [-B + 7, -2.8], { ...WORN, y: top - 0.4 });
-  c.run('tp_beam', [-B + 7, 2.8], [-B + 7, at + 1], { ...WORN, y: top - 0.4 });
-  for (const side of [-1, 1]) c.run('tp_beam', [-B + 6, side * at], [G - 17, side * at], { ...WORN, y: top - 0.4 });
+  for (const side of [-1, 1]) {
+    for (const [i, [a, courses, cap]] of rows.entries()) {
+      const broken = (side > 0 && i === 1) || (side < 0 && i === 3); // (one of each row is broken off: the left's second at two courses, the right's last at one)
+      const hgt = shaft(c, a, side * at, broken ? (side > 0 ? 2 : 1) : courses, broken ? false : cap);
+      if (!broken) top = hgt;
+      if (i > 0) c.add(RELIEF[(i + (side > 0 ? 1 : 0)) % 2]!, a - 8.5, side * (S - 1.4), { ...WORN, face: side > 0 ? 'right' : 'left', s: 2.2, y: 0.6, walk: true });
+    }
+    // the architrave lies on the whole columns that stand next to one another
+    if (side > 0) c.run('tp_beam', [-B + 43, side * at], [-B + 66, side * at], { ...WORN, s: K * 0.8, y: top - 0.6 });
+    else c.run('tp_beam', [-B + 9, side * at], [-B + 49, side * at], { ...WORN, s: K * 0.8, y: top - 0.6 });
+    shaft(c, -B + 12.5, side * 26, 0, false);
+  }
 
-  // the sanctuary's doorway and the plaques either side of it, columns lit at the doorway
-  c.add('tp_doorway', -B + 0.9, 0, { ...SAND, face: 'front', s: 1.5 });
-  for (const [i, cc] of ([-26, -19, -11.5, 11.5, 19, 26] as const).entries()) c.add(RELIEF[i % 2]!, -B + 1.5, cc, { ...WORN, face: 'front', s: 1.3, y: 0.4, walk: true });
-  for (const side of [-1, 1]) c.add('px_brazier', -B + 4, side * 5.5, { s: 1.6, lit: 'fire', round: true });
+  // the aperture: a doorway twenty metres high in a taller face of the back wall, black within, and the fires and offerings before it
+  c.run('tp_wall_mid', [-B - 0.9, -15], [-B - 0.9, 15], { ...DARK, stretch: [1, 1, 3.4], height: 22 });
+  c.add('tp_doorway', -B + 1.5, 0, { ...SAND, face: 'front', s: 3 });
+  c.add('tp_wall_mid', -B + 0.7, 0, { ...BLACK, face: 'front', stretch: [10.4 / 2.4, 17.6 / 2.4, 1.2] });
+  for (const side of [-1, 1]) c.add('px_brazier', -B + 9, side * 9.6, { s: 2, lit: 'fire', round: true });
+  for (const [a, cc, id, s] of [[-B + 8, -4.4, 'tp_vase_3', 1.6], [-B + 9.6, -2, 'tp_vase_2', 1.4], [-B + 8.4, 0.6, 'tp_vase_3', 1.9], [-B + 9.8, 2.8, 'tp_vase_1', 1.6], [-B + 8, 4.8, 'tp_vase_2', 1.7]] as const) c.add(id, a, cc, { ...WORN, s, jitter: 0.2 });
+  for (const [a, cc] of [[-B + 11.4, -3.2], [-B + 11.8, 0.4], [-B + 11.2, 3.6], [-B + 12.6, -1.2]] as const) c.add('bowl', a, cc, { ...WORN, s: 2.2, round: true });
+
+  // the two giant staircases, at right angles to the way to it: two flights of great blocks along the wall on either hand, the second on its pier, climbing away into the corner (a block within the first: a body does not walk into its steps)
+  const [sw, sh, sl] = [1.92 * 3, 2.76 * 3, 4.8 * 3];
+  for (const side of [-1, 1]) {
+    const from = 11.5;
+    const a = -B + 1.1 + sw / 2;
+    c.add('tp_stairs', a, side * (from + sl / 2), { ...SAND, face: side > 0 ? 'left' : 'right', s: 3 });
+    c.add('tp_wall_mid', a, side * (from + sl * 0.7), { ...SAND, face: 'front', stretch: [(sl * 0.6) / 2.4, 1.6 / 2.4, (sw - 1) / 0.48] });
+    c.add('tp_stairs', a, side * (from + sl * 1.5), { ...SAND, face: side > 0 ? 'left' : 'right', s: 3, y: sh });
+    c.add('tp_wall_mid', a, side * (from + sl * 1.5), { ...DARK, face: 'front', stretch: [sl / 2.4, sh / 2.4, sw / 0.48] });
+  }
+
+  // the Sphinx behind the wall, to the aperture's left, its head over it: a long back, the colossal head, two forepaws laid to the wall
+  c.add('px_dune', -B - 30, SPHINX, { tint: [0.74, 0.63, 0.46], keep: 0.3, face: 'left', stretch: [44 / 12, 15 / 3, 24 / 8] });
+  c.add('statue_head', -B - 11.5, SPHINX, { tint: [0.78, 0.67, 0.48], keep: 0.3, face: 'front', s: 7.6, y: 9, round: false });
+  for (const side of [-1, 1]) c.add('tp_wall_mid', -B - 9, SPHINX + side * 7.5, { tint: [0.74, 0.63, 0.46], keep: 0.3, face: 'front', stretch: [6 / 2.4, 5 / 2.4, 14 / 0.48] });
+
+  // the pyramids of Gizeh beyond the walls: the Second behind on the right, the Great behind on the left, the Third off the right wall
+  pyramid(c, -B - 28, -50, 46);
+  pyramid(c, -B - 27, 53, 42);
+  pyramid(c, -18, -(S + 25), 30);
 
   // the sand: drifts in the corners, against the walls and across the way in from the desert
   const drifts: readonly (readonly [number, number, number, number, number])[] = [
-    [-B + 7, S - 8, 15, 3.8, 9], [-B + 6, -S + 8, 14, 3.4, 8], [14, S - 4, 12, 3, 7], [-20, -S + 4, 13, 3.2, 7], [G - 10, S - 5, 11, 2.6, 6],
-    [-4, S + 8, 18, 4.4, 10], [-B - 8, 12, 16, 4, 12], [26, -S - 9, 17, 3.6, 9],
+    [-B + 5, S - 6, 15, 3.8, 9], [-B + 5, -S + 6, 14, 3.4, 8], [14, S - 3.6, 12, 3, 7], [-20, -S + 3.6, 13, 3.2, 7], [G - 9, S - 5, 11, 2.6, 6],
+    [-4, S + 8, 18, 4.4, 10], [G + 7, -S + 6, 16, 3.4, 9], [26, -S - 9, 17, 3.6, 9],
   ];
   for (const [i, [a, cc, w, hh, d]] of drifts.entries()) c.add('px_dune', a, cc, { tint: [0.85, 0.74, 0.54], keep: 0.35, stretch: [w / 12, hh / 3, d / 8], face: 'in', turn: i * 41 });
 
-  // pyramids beyond the back wall, on the ground levelled for it (web part wk_pyramid, docs/WEB_PARTS.md)
-  for (const side of [-1, 1]) c.add('wk_pyramid', -B - 14, side * 30, { ...SAND, s: 0.55, face: 'in', y: -1.5, walk: true, turn: side * 8 });
-
-  // what moves in it: sand blown along the walls, the braziers' smoke
-  for (const side of [-1, 1]) c.emit({ at: [-B + 4, side * (S - 6)], to: [G - 8, side * (S - 6)], y: [0.2, 1.8], rate: 3.2, life: [4, 7], size: [1.4, 2.4], grow: 1.4, colour: [0.78, 0.66, 0.46], alpha: 0.16, drift: 0.2, flow: { x: 0, z: side * 0.9 }, shape: 'wisp', reach: 90 });
+  // what moves in it: sand blown along the walls, the braziers' smoke, the wind out of the aperture, grains of the court's gold
+  for (const side of [-1, 1]) c.emit({ at: [-B + 4, side * (S - 4)], to: [G - 8, side * (S - 4)], y: [0.2, 1.8], rate: 3.2, life: [4, 7], size: [1.4, 2.4], grow: 1.4, colour: [0.78, 0.66, 0.46], alpha: 0.16, drift: 0.2, flow: { x: 0, z: side * 0.9 }, shape: 'wisp', reach: 90 });
   for (const side of [-1, 1]) c.emit({ at: [G, side * 19], y: [crown + 1.5, crown + 2], r: 0.6, rate: 3, life: [4, 7], size: [1, 1.7], grow: 2.4, colour: [0.3, 0.26, 0.22], alpha: 0.26, rise: 1, drift: 0.2, flow: { x: -0.2, z: 0.3 }, shape: 'wisp', reach: 110 });
-  c.emit({ at: [8, -S + 10], to: [8, S - 10], y: [0.4, 3], rate: 2.4, life: [3, 6], size: [0.07, 0.12], colour: [1, 0.82, 0.5], alpha: 0.6, drift: 0.5, rise: 0.15, shape: 'spark', glow: true, reach: 80 }); // grains of the court's gold catching what light there is
-  return { outline: rectOutline(G, S, B), ahead: G, outer: 12, fogHeight: 4 };
+  c.emit({ at: [-B + 3, -4], to: [-B + 3, 4], y: [0.5, 12], r: 1.5, rate: 3.4, life: [4, 7], size: [2, 3.6], grow: 1.8, colour: [0.12, 0.1, 0.1], alpha: 0.3, drift: 0.3, flow: { x: c.f.x * 1.4, z: c.f.z * 1.4 }, shape: 'wisp', reach: 110 });
+  c.emit({ at: [8, -S + 14], to: [8, S - 14], y: [0.4, 3], rate: 2.4, life: [3, 6], size: [0.07, 0.12], colour: [1, 0.82, 0.5], alpha: 0.6, drift: 0.5, rise: 0.15, shape: 'spark', glow: true, reach: 80 });
+  return { outline: rectOutline(G, S, B), ahead: G, outer: 24, fogHeight: 4 };
 };
