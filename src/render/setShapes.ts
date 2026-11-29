@@ -21,7 +21,7 @@ import { cleft, priest, vent } from './setShapesDream';
 import { towerHorn, towerRound, towerSpire, towerSquare } from './setShapesTower';
 import type { Rgb } from './palette';
 import type { Piece } from './propShapes';
-import { workBell, workColossus, workFrame, workGallows, workGnomon, workHorn, workPipes, workRing, workSails, workWheel } from './workShapesFigures';
+import { workBell, workClock, workColossus, workFrame, workGallows, workGem, workGnomon, workHorn, workRing, workSails, workWheel } from './workShapesFigures';
 import { workBelfry, workCap, workColumn, workDome, workDrum, workLighthouse, workStar, workTwist } from './workShapesTowers';
 import { workArchSpan, workFloor, workGable, workLintel, workRoof, workStair, workWall } from './workShapesWalls';
 
@@ -43,7 +43,7 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   // the monuments' pieces (world/monumentKit.ts): walls and what spans them, towers and their crowns, figures and engines
   work_wall: workWall, work_roof: workRoof, work_gable: workGable, work_lintel: workLintel, work_arch: workArchSpan, work_stair: workStair, work_floor: workFloor,
   work_column: workColumn, work_belfry: workBelfry, work_lighthouse: workLighthouse, work_drum: workDrum, work_dome: workDome, work_cap: workCap, work_twist: workTwist, work_star: workStar,
-  work_colossus: workColossus, work_ring: workRing, work_frame: workFrame, work_horn: workHorn, work_gnomon: workGnomon, work_sails: workSails, work_gallows: workGallows, work_bell: workBell, work_pipes: workPipes, work_wheel: workWheel,
+  work_colossus: workColossus, work_ring: workRing, work_frame: workFrame, work_horn: workHorn, work_gnomon: workGnomon, work_sails: workSails, work_gallows: workGallows, work_bell: workBell, work_clock: workClock, work_gem: workGem, work_wheel: workWheel,
 };
 
 /** A set piece's pieces in its own frame. */

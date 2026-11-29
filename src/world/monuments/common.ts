@@ -99,11 +99,14 @@ export function peristyle(k: Kit, la: number, lc: number, step: number, r: numbe
   }
 }
 
-/** A paving: the texture laid over the land within the monument's ground, a darker band at its rim, and rays from its heart if asked. */
+/**
+ * A monument's floor: the texture laid over the land within its paved ground, its edge ragged and giving way to the land over a few
+ * metres (no drawn circle, no rim), a paler heart and rays from it if asked.
+ */
 export const paving = (texture: string, tint: Vec3, o: { gain?: number; rays?: number; heart?: number; reach?: number } = {}): GroundSpec => ({
-  texture, tint, gain: o.gain ?? 1.15, reach: o.reach ?? 8,
-  bands: [{ r0: 0.86, r1: 1, k: 0.7 }, ...(o.heart ? [{ r0: 0, r1: o.heart, k: 1.3 }] : [])],
-  ...(o.rays && { spokes: { n: o.rays, width: 5, k: 0.72, r0: 0.2, r1: 0.95 } }),
+  texture, tint, gain: o.gain ?? 1.1, reach: o.reach ?? 6, ragged: 2.6,
+  ...(o.heart && { bands: [{ r0: 0, r1: o.heart, k: 1.2 }] }),
+  ...(o.rays && { spokes: { n: o.rays, width: 4, k: 0.8, r0: 0.2, r1: 0.9 } }),
 });
 
 /** A round wall of `n` straight lengths at radius `R` (to their middles): none where `skip` names a length (0 is the front's, counted toward the left), or beyond `arc`. */

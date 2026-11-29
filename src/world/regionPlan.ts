@@ -25,7 +25,7 @@ import { planSpawns, settleSpawns } from './planSpawns';
 import { sealWings } from './sealWings';
 import { BUILT, clearHouses, propsMeet } from './footprints';
 import { planPois, type PoiSite } from './poiPlan';
-import { raiseMonuments } from './monumentPlan';
+import { layPaths, planMonuments, setMonumentPlanner } from './monumentPlan';
 import { planTraderLamps } from './traderPlan';
 import type { TraderSpot } from '../data/traders';
 import { nearestRoad, placeFillers, roadside, scatterBiome } from './planFill';
@@ -206,7 +206,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const spawns = planSpawns(region, features, roads, towns, props, rng);
   const ways = planWays(region, props, (x, z) => offSites(x, z, 1.5) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > 3));
   const open = (x: number, z: number): boolean => offSites(x, z, 3) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + 3)); // no secret, nor its guard, chest or walls, on a site's ground or a court's trail
-  raiseMonuments(region.id, props, spawns); // the realm's monuments, each on ground of its own, raised once all else is laid (monumentPlan.ts)
+  const monuments = planMonuments(region, { roads, features, ways, props }, props, spawns); // the realm's monuments find their ground and are raised, once all else is laid (monumentPlan.ts)
   const pois = planPois(region, features, props, spawns, undefined, open); // after everything, on streams of its own: nothing earlier moves
   props.push(...pois.props);
   spawns.push(...pois.spawns);
@@ -217,6 +217,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders);
+  layPaths(plan.segs, monuments); // the path from the nearest road to each monument's front
   BASE.set(plan, { region: region.id, props, spawns });
   fill(plan);
   return plan;
@@ -322,6 +323,7 @@ export function refreshPlans(): void {
 export const basePropsOf = (region: RegionDef): readonly Prop[] => BASE.get(regionPlan(region))!.props;
 
 const plans = new Map<string, RegionPlan>();
+setMonumentPlanner((region) => regionPlan(region));
 
 /** A region's plan, built on first use. */
 export function regionPlan(region: RegionDef): RegionPlan {

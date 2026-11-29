@@ -1,7 +1,7 @@
 /**
  * The monuments' figures and engines (world/monumentKit.ts stands them; render/setShapes.ts holds them with the built pieces): a colossus
  * (an enthroned king, a robed watcher, the squatting tentacled one, a horned effigy of logs), a standing ring that is a gate, a lattice of
- * beams, a great horn in its cradle, a gnomon, a windmill's sails, a gallows, a bell, a rank of organ pipes and a mill's wheel. In the
+ * beams, a great horn in its cradle, a gnomon, a windmill's sails, a gallows, a bell, a coffin-shaped clock, a stone held in a band, and a mill's wheel. In the
  * piece's own frame, feet at the origin, its breadth along x, its front toward +z. Render only: geometry.
  */
 
@@ -11,7 +11,7 @@ import { box, tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 import type { Piece, PropMat } from './propShapes';
 import { stem } from './propKit';
-import { block, body, cone, DARK, drum, gather, glowOf, IRON, lightAt, prism, rnd, stone, stuffOf, TIMBER } from './workKit';
+import { block, body, DARK, drum, gather, glowOf, IRON, lightAt, prism, rnd, stone, stuffOf, TIMBER } from './workKit';
 
 type Groups = Partial<Record<PropMat, THREE.BufferGeometry[]>>;
 const BRONZE: Rgb = [0.42, 0.36, 0.26];
@@ -147,21 +147,50 @@ export function workBell(p: Prop): Piece[] {
   return gather(g, p.set?.glow ? [lightAt('sigil', 0, -0.3, 0)] : []);
 }
 
-/** A rank of organ pipes: `2 p.w` across, the tallest `p.h`, rising to the middle and to either end, on a chest; their mouths lit where its place glows. */
-export function workPipes(p: Prop): Piece[] {
-  const [W, H] = [p.w * 2, p.h];
-  const n = Math.max(5, Math.round(W / 0.9));
-  const r = (W / n) * 0.42;
-  const metal: THREE.BufferGeometry[] = [];
+/**
+ * A coffin-shaped clock, stood upright: `p.w` its half breadth at the shoulder, `p.d` its half depth, `p.h` its height. A dial on its face with
+ * four hands that keep no hour of this world, marks about it at no even spacing, and a slit of light where its pendulum swings.
+ */
+export function workClock(p: Prop): Piece[] {
+  const [W, D, H] = [p.w, p.d, p.h];
+  const out: [number, number][] = [[-W * 0.55, 0], [-W, -H * 0.72], [-W * 0.6, -H], [W * 0.6, -H], [W, -H * 0.72], [W * 0.55, 0]]; // (x, -height): foot, shoulder, head
+  const upright = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateX(Math.PI / 2);
+  const cas = upright(prism(out, -D, D, 1, stone(p, 0.7), true));
+  const rim = upright(prism(out.map(([x, y]) => [x * 1.06, y * 1.01] as [number, number]), -D * 0.5, D * 0.5, 1, stone(p, 1.05), true));
+  const [cy, r] = [H * 0.7, W * 0.62];
+  const dial = tint(new THREE.CylinderGeometry(r, r, 0.12, 16).rotateX(Math.PI / 2).translate(0, cy, D + 0.04), DARK);
   const glow: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < n; i++) {
-    const t = Math.abs((i + 0.5) / n - 0.5) * 2; // 0 in the middle, 1 at the ends
-    const h = H * (0.42 + 0.58 * Math.max(Math.cos(t * Math.PI * 1.5) * 0.5 + 0.5, t * t * 0.86));
-    const x = -W / 2 + ((i + 0.5) * W) / n;
-    metal.push(drum(r, r, h - 1.1, 7, 1.1, scaleRgb([0.5, 0.5, 0.54], 0.8 + 0.3 * rnd(p.seed, i))).translate(x, 0, 0), cone(r, 0.5, 7, 0.62, [0.4, 0.4, 0.44]).rotateX(Math.PI).translate(x, 2.2, 0));
-    (p.set?.glow ? glow : metal).push(box(r * 1.1, 0.16, 0.08, x, 1.5, r * 0.96, p.set?.glow ? glowOf(p) : DARK));
+  for (const [turn, len] of [[0.4, 0.9], [2.1, 0.7], [3.3, 0.55], [5.2, 0.4]] as const) glow.push(box(r * 0.06, r * len, 0.08, 0, (r * len) / 2, 0, glowOf(p)).rotateZ(turn).translate(0, cy, D + 0.12)); // its four hands
+  for (let i = 0; i < 11; i++) {
+    const a = i * 0.571 + rnd(p.seed, i) * 0.35; // the marks: eleven, at no even spacing
+    glow.push(box(r * 0.07, r * 0.07, 0.08, Math.sin(a) * r * 0.86, cy + Math.cos(a) * r * 0.86, D + 0.1, glowOf(p)));
   }
-  return gather({ metal, stone: [block(W + 0.6, 1.1, p.d * 2, 0, 0.55, 0, stone(p, 0.78))], ...(glow.length && { glow }) });
+  glow.push(box(W * 0.1, H * 0.34, 0.08, 0, H * 0.26, D + 0.03, glowOf(p)));
+  return [...gather({ stone: [cas, rim, dial], glow }), lightAt('sigil', 0, cy, D + 1.4)];
+}
+
+/**
+ * A crazily angled stone held in a band on seven supports: `p.w` its half breadth, `p.h` its height over the ground. Nearly black, with
+ * striations of light, and a light in it where its place glows.
+ */
+export function workGem(p: Prop): Piece[] {
+  const [r, H] = [p.w, p.h];
+  const cy = H - r * 1.25;
+  const gem = new THREE.OctahedronGeometry(1, 0);
+  const at = gem.getAttribute('position');
+  for (let i = 0; i < at.count; i++) { // every face its own angle: the points pulled by where they are, so shared corners stay joined
+    const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)];
+    const k = 0.74 + 0.5 * rnd(p.seed, Math.round(x * 3 + y * 5 + z * 7));
+    at.setXYZ(i, x * r * k + y * r * 0.22, y * r * 1.25 * (0.86 + 0.28 * rnd(p.seed, Math.round(x * 11 + z * 13) + 3)), z * r * k - y * r * 0.16);
+  }
+  gem.computeVertexNormals();
+  const metal: THREE.BufferGeometry[] = [tint(new THREE.TorusGeometry(r * 0.92, r * 0.07, 4, 14).rotateX(Math.PI / 2).translate(0, cy, 0), BRONZE)];
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * 6.283;
+    metal.push(stem([Math.sin(a) * r * 1.5, 0, Math.cos(a) * r * 1.5], [Math.sin(a) * r * 0.92, cy, Math.cos(a) * r * 0.92], r * 0.07, r * 0.05, 5, BRONZE));
+  }
+  const glow = [0, 1, 2, 3, 4].map((i) => box(r * 0.05, r * (0.7 + 0.5 * rnd(p.seed, i + 20)), r * 0.05, 0, 0, 0, glowOf(p)).rotateZ(0.5 + i * 0.37).rotateY(i * 1.26).translate(Math.sin(i * 1.26) * r * 0.5, cy + (rnd(p.seed, i + 30) - 0.5) * r, Math.cos(i * 1.26) * r * 0.5));
+  return [...gather({ stone: [tint(gem.translate(0, cy, 0), scaleRgb(stone(p), 0.3))], metal, glow }), lightAt('sigil', 0, cy, 0)];
 }
 
 /** A mill's wheel: a rim, spokes and paddles about an axle along z, `p.w` in radius, half sunk in its race. */

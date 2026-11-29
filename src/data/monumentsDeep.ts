@@ -1,8 +1,8 @@
 /**
  * The monuments of the realms beyond the waking world (data/monuments.ts): the Mountains' five-pointed tower, bridged towers and ring
- * of needles; Pnakotus's vaulted hall, platform and avenue of kings; K'n-yan's temple, amphitheatre and coiled serpent; R'lyeh's
- * citadel, hall of pillars and wrong-angled spire; Yuggoth's bridge, windowless tower and cylinder works; and beyond the Gate the
- * court of pedestals, the titan arch and Yaddith's towers. Sites found by `node tools/monument_sites.mjs`. The lines are the game's own.
+ * of needles; Pnakotus's vaulted hall, platform and avenue of kings; K'n-yan's temple, amphitheatre and sealed gate; Mu's
+ * copper temple, hall of pillars and wrong-angled spire; Yuggoth's bridge, windowless tower and cylinder works; and beyond the Gate the
+ * coffin-shaped clock, the titan arch and the spires of Kythanil. Sites found by `node tools/monument_sites.mjs`. The lines are the game's own.
  */
 
 import type { MonumentDef } from './monuments';
@@ -31,14 +31,14 @@ export const MONUMENTS_DEEP: readonly MonumentDef[] = [
     line: 'Columns of blue-lit stone about an idol with a beard of feelers. The gold on the altar is real. That is the bait.', foes: { ids: ['serpent_man', 'kn_yan_dweller'], n: 6 }, hoard: 5200, aura: -0.3 },
   { id: 'knyan_amphitheatre', region: 'kn_yan', at: { site: [214, 316, 246] }, monument: { form: 'arena' }, name: 'The Amphitheatre of Tsath', kind: 'den', story: 'The Mound',
     line: 'Tiers for an audience that could no longer be amused by anything else. The sand has been raked this morning.', foes: { ids: ['ym_bhi', 'gyaa_yothn', 'kn_yan_dweller'], n: 7 }, hoard: 4800 },
-  { id: 'knyan_coiled_father', region: 'kn_yan', at: { site: [346, 142, 267] }, monument: { form: 'serpent_shrine', glow: 'green' }, name: 'The Coiled Father', kind: 'anomaly', story: 'The Curse of Yig',
-    line: 'A serpent of stone the height of a steeple, in a ring of its own fangs. Do not harm the small ones here. It counts.', foes: { ids: ['child_of_yig', 'serpent_man'], n: 6 }, hoard: 4400,
-    fx: { form: 'ring', hue: 'green' } },
+  { id: 'knyan_sealed_gate', region: 'kn_yan', at: { site: [346, 142, 267] }, monument: { form: 'sealed_gate', glow: 'green' }, name: 'The Sealed Gate of Yoth', kind: 'anomaly', story: 'The Mound',
+    line: 'They walled the way down to red-litten Yoth after what came up from under it. The door is one leaf of their metal, chained, and it is warm.', foes: { ids: ['kn_yan_dweller', 'serpent_man'], n: 6 }, hoard: 4400,
+    fx: { form: 'ring', hue: 'green' }, aura: -0.3 },
 
   // Mu and R'lyeh.
-  { id: 'rlyeh_citadel', region: 'rlyeh', at: { site: [416, 200, 273] }, monument: { form: 'citadel', glow: 'green' }, name: 'The Monolith-Crowned Citadel', kind: 'anomaly', story: 'The Call of Cthulhu',
-    line: 'Slabs set at angles that make the eye slide off. The monolith on its crown leans toward you, from every side.', again: 'It leans further. You have not come any nearer.',
-    foes: { ids: ['deep_one', 'cthulhu_cultist'], n: 6 }, hoard: 6400, fx: { form: 'column', hue: 'green' }, aura: -0.45 },
+  { id: 'rlyeh_copper_temple', region: 'rlyeh', at: { site: [416, 200, 273] }, monument: { form: 'copper_temple', glow: 'green' }, name: 'The Copper Temple of the Goat', kind: 'anomaly', story: 'Out of the Aeons',
+    line: "T'yog wrote his scroll here against the god on the mountain. The copper has gone green, and the horns on the roof have grown.", again: 'The horns are longer. Copper does not grow.',
+    foes: { ids: ['deep_one', 'cthulhu_cultist'], n: 6 }, hoard: 6400, fx: { form: 'column', hue: 'green' }, aura: -0.4 },
   { id: 'rlyeh_hundred_pillars', region: 'rlyeh', at: { site: [256, 226, 186] }, monument: { form: 'hypostyle', glow: 'green' }, name: 'The Hall of a Hundred Pillars', kind: 'den', story: 'Out of the Aeons',
     line: "Mu's priests walked this aisle to a king who did not rise for them. Count the pillars twice and you will have two numbers.", foes: { ids: ['cthulhu_cultist', 'dagon_priest', 'deep_one'], n: 7 }, hoard: 6800 },
   { id: 'rlyeh_wrong_spire', region: 'rlyeh', at: { site: [184, 70, 275] }, monument: { form: 'twisted_spire', glow: 'green' }, name: 'The Spire of Wrong Angles', kind: 'rite', story: 'The Call of Cthulhu',
@@ -54,12 +54,12 @@ export const MONUMENTS_DEEP: readonly MonumentDef[] = [
     foes: { ids: ['mi_go', 'being_from_beyond'], n: 6 }, hoard: 7200 },
 
   // Beyond the Gate.
-  { id: 'beyond_pedestals', region: 'beyond', at: { site: [268, 268, 119] }, monument: { form: 'pedestal_court', glow: 'purple' }, name: 'The Court of Pedestals', kind: 'rite', story: 'Through the Gates of the Silver Key',
-    line: 'Cloaked shapes on hexagonal pedestals, mitred, nodding. One pedestal is empty. It is the right height for you.', foes: { ids: ['yekubian', 'cat_from_saturn'], n: 5 }, hoard: 7000,
+  { id: 'beyond_coffin_clock', region: 'beyond', at: { site: [268, 268, 119] }, monument: { form: 'great_clock', glow: 'purple' }, name: 'The Coffin-Shaped Clock', kind: 'rite', story: 'Through the Gates of the Silver Key',
+    line: 'A clock the height of a tower, with four hands that keep no hour of this earth. The lesser ones about it all disagree, and one of them is counting down.', foes: { ids: ['yekubian', 'cat_from_saturn'], n: 5 }, hoard: 7000,
     fx: { form: 'ring', hue: 'purple' }, aura: -0.3 },
   { id: 'beyond_titan_arch', region: 'beyond', at: { site: [370, 340, 279] }, monument: { form: 'titan_arch', glow: 'purple' }, name: 'The Titan Arch', kind: 'anomaly', story: 'Through the Gates of the Silver Key',
     line: 'A carven arch with a hand cut on its keystone, reaching. Beyond it the land is the same land. You are not quite the same.', foes: { ids: ['being_from_beyond'], n: 4 }, hoard: 6600,
     fx: { form: 'sheet', hue: 'purple' } },
-  { id: 'beyond_yaddith_towers', region: 'beyond', at: { site: [118, 94, 122] }, monument: { form: 'needle_towers', glow: 'purple' }, name: 'The Towers of Yaddith', kind: 'den', story: 'Through the Gates of the Silver Key',
-    line: 'Needle towers bridged at the sky, raised against the bleached worms that burrow under them. The wizards lost.', foes: { ids: ['yekubian', 'being_from_beyond', 'cat_from_saturn'], n: 6 }, hoard: 7400 },
+  { id: 'beyond_kythanil_spires', region: 'beyond', at: { site: [118, 94, 122] }, monument: { form: 'needle_towers', glow: 'purple' }, name: 'The Spires of Kythanil', kind: 'den', story: 'Through the Gates of the Silver Key',
+    line: 'Needle towers bridged at the sky, raised on the double world that once went round Arcturus. Nobody is left on the bridges. The lamps are lit.', foes: { ids: ['yekubian', 'being_from_beyond', 'cat_from_saturn'], n: 6 }, hoard: 7400 },
 ];

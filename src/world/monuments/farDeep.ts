@@ -1,31 +1,15 @@
 /**
- * The blueprints of the drowned, the dark and the far (data/monumentsDeep.ts): R'lyeh's monolith-crowned citadel, a hall of a hundred
+ * The blueprints of the drowned, the dark and the far (data/monumentsDeep.ts): Mu's temple of green copper, a hall of a hundred
  * pillars, and a spire of wrong angles; Yuggoth's cyclopean bridge, its terraced tower and the works of the fungi; and beyond the Gate
- * a court of pedestals under a hanging sphere, the titan arch, and Yaddith's needle towers. Each lays its ground, its pieces, its
+ * a coffin-shaped clock the height of a tower, the titan arch, and a cluster of bridged needle towers. Each lays its ground, its pieces, its
  * guard's posts and its chest.
  */
 
 import type { Kit } from '../monumentKit';
-import { arch, brazier, column, edgeStair, moundStair, paving, postRing, roundWall, row } from './common';
+import { arch, brazier, column, edgeStair, moundStair, paving, roundWall, row } from './common';
 
 const RAD = Math.PI / 180;
 const poly = (n: number, r: number, turn = 0, squash = 1): [number, number][] => Array.from({ length: n }, (_, i) => [Math.cos((i * 360 / n + turn) * RAD) * r, Math.sin((i * 360 / n + turn) * RAD) * r * squash]);
-
-export function citadel(k: Kit): void {
-  k.radius = 26;
-  k.ground = paving('stone', [0.42, 0.5, 0.48], { gain: 1.05 });
-  k.mound(poly(5, 17, 12), 2, 2.6);
-  k.mound(poly(5, 10, 40), 4, 2.4);
-  moundStair(k, 13.6, 2.6, 2, 18, 5);
-  moundStair(k, 8, 2.4, 2, -34, 4, [0, 0], 2);
-  k.model('px_monolith', -1, 0, { s: 2.4, y: 4, face: 14, keep: 0.4 });
-  k.ring(5, 7.6, (a, c, deg, i) => k.built('slab', a, c, [2.6 + (i % 3) * 0.5, 0.9, 9 + (i % 4) * 2], { y: 4, face: deg + 180 + (i % 2 ? 17 : -11), glow: 'green' }), { arc: [95, 300] });
-  k.ring(9, 14.6, (a, c, deg, i) => i % 3 !== 1 && k.built('house_slabs', a, c, [3.6, 0.8, 5 + (i % 2) * 2], { y: 2, face: deg + 180 + 8 }), { arc: [70, 320] });
-  for (const [a, c] of [[20, 6], [21, -7]] as const) k.built('slab', a, c, [2.2, 0.8, 7], { face: a * 9, glow: 'green' });
-  k.chest(3.2, 0.6);
-  k.flask(-3.4, -3);
-  for (const [a, c] of [[5.6, 0], [4.2, 3.6], [4.2, -3.6], [11.5, 3.6], [12, -5], [13, 0], [20, 0], [17, 8]] as const) k.post(a, c);
-}
 
 export function hypostyle(k: Kit): void {
   k.radius = 25;
@@ -110,21 +94,6 @@ export function alienWorks(k: Kit): void {
   for (const [a, c] of [[9, 0], [5.6, 0], [-1.6, 0], [-1, 7], [-1, -7], [12, 10], [12, -10], [20, 0]] as const) k.post(a, c);
 }
 
-export function pedestalCourt(k: Kit): void {
-  k.radius = 22;
-  k.ground = paving('slab', [0.45, 0.45, 0.52], { rays: 9, heart: 0.3 });
-  k.ring(9, 12, (a, c, deg) => {
-    k.built('hexped', a, c, [1.4, 1.4, 1.7], { round: true });
-    k.built('work_colossus', a, c, [0.9, 0.9, 4.4], { y: 1.9, v: 1, face: deg + 180, walk: true });
-  }, { start: 20 });
-  k.built('hexped', 0, 0, [2.2, 2.2, 2.2], { round: true });
-  k.prop('globe', 0, 0, [3.2, 0, 10]);
-  k.ring(9, 18.4, (a, c) => column(k, a, c, 0.45, 6, { v: 1, glow: k.spec.glow }), { start: 40 });
-  k.chest(4.2, 0);
-  k.flask(-4, 2);
-  postRing(k, 8, 7, [0, 0], 10);
-}
-
 export function titanArch(k: Kit): void {
   k.radius = 22;
   k.ground = paving('slab', [0.45, 0.45, 0.52], { gain: 1.1 });
@@ -157,4 +126,39 @@ export function needleTowers(k: Kit): void {
   k.chest(4.5, 0);
   k.flask(0.4, 2.2);
   for (const [a, c] of [[8.4, 0], [-4, 3.4], [-4, -3.4], [9, 8], [9, -8], [3.6, 2.4], [16, 0], [3.6, -2.4]] as const) k.post(a, c);
+}
+
+/** A temple of green copper on an eight-sided base: a ring of pillars, a cell of metal under a dome, two horns on its roof. */
+export function copperTemple(k: Kit): void {
+  const verdigris = [0.34, 0.5, 0.44] as const;
+  k.radius = 24;
+  k.ground = paving('stone', [0.42, 0.5, 0.48], { rays: 8 });
+  k.mound(poly(8, 13.4, 22.5), 1.4, 3);
+  for (const deg of [0, 180]) moundStair(k, 12.4, 3, 1.4, deg, 6);
+  roundWall(k, 7.4, 8, 9, 1, { y: 1.4, stuff: 'metal', tint: verdigris, v: 1, skip: [0] });
+  k.built('work_wall', 7.4, 0, [3.2, 0.5, 4.4], { y: 6, walk: true, face: 0, stuff: 'metal', tint: verdigris });
+  k.built('work_dome', 0, 0, [8.2, 8.2, 5.4], { y: 10.4, walk: true, v: 0, stuff: 'metal', tint: verdigris });
+  for (const s of [-1, 1]) k.built('horn_tree', 0, s * 4.4, [0.7, 0.7, 8], { y: 13.6, walk: true, round: true, face: s * 90, glow: k.spec.glow });
+  k.ring(8, 11.2, (a, c) => column(k, a, c, 0.62, 9, { y: 1.4, v: 2, stuff: 'metal', tint: verdigris }), { start: 22.5 });
+  k.built('work_drum', -2.4, 0, [1.7, 1.7, 1.2], { y: 1.4, round: true, stuff: 'metal', tint: verdigris, glow: k.spec.glow });
+  for (const s of [-1, 1]) brazier(k, 2, s * 4, 1.4);
+  for (const s of [-1, 1]) k.built('slab', 18.6, s * 6.4, [2.2, 0.8, 7], { face: s * 20 + 180, glow: 'green' });
+  k.chest(1.4, 0);
+  k.flask(-1, 4.4);
+  for (const [a, c] of [[4, 2], [4, -2], [-1, -4.4], [-4.6, 3], [9.6, 0], [0, 9.6], [0, -9.6], [17, 0]] as const) k.post(a, c);
+}
+
+/** A coffin-shaped clock the height of a tower on a stepped dais, lesser ones about it, no two keeping the same hour. */
+export function greatClock(k: Kit): void {
+  k.radius = 21;
+  k.ground = paving('slab', [0.45, 0.45, 0.52], { rays: 11, heart: 0.3 });
+  k.mound(7.4, 1.2, 3);
+  moundStair(k, 7.4, 3, 1.2, 0, 5);
+  k.built('work_clock', -2.6, 0, [4.4, 1.7, 23], { y: 1.2, face: 0, glow: k.spec.glow ?? 'purple' });
+  k.ring(6, 13.5, (a, c, deg, i) => k.built('work_clock', a, c, [1.3 + (i % 3) * 0.25, 0.6, 6.5 + (i % 4) * 1.6], { face: deg + 180 + (i % 2 ? 14 : -9), glow: k.spec.glow ?? 'purple' }), { arc: [55, 305] });
+  for (const s of [-1, 1]) brazier(k, 12.4, s * 4);
+  k.built('hexped', 3.4, 0, [1.2, 1.2, 1.2], { y: 1.2, round: true });
+  k.chest(0.6, 2.8);
+  k.flask(0.6, -2.8);
+  for (const [a, c] of [[5.4, 2.6], [5.4, -2.6], [1, 5.6], [1, -5.6], [10, 0], [-2.6, 9.6], [-2.6, -9.6], [15, 6]] as const) k.post(a, c);
 }

@@ -49,6 +49,7 @@ export interface GroundSpec {
   tint?: Vec3; // replaces the land's colour inside
   gain?: number; // × its brightness
   reach?: number; // metres past the ring it runs before it gives way to the land (default 10)
+  ragged?: number; // metres its edge wanders in and out, so it is no drawn circle (a monument's floor: world/monumentPlan.ts)
   bands?: readonly { r0: number; r1: number; k: number; tint?: Vec3 }[]; // shares of the radius; k × brightness
   spokes?: { n: number; width: number; k: number; r0?: number; r1?: number; twist?: number }; // rays from the heart, as many as `n`, `width` in degrees; `twist`: degrees turned by the rim
 }

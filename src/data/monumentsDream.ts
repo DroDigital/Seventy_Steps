@@ -1,8 +1,8 @@
 /**
  * The monuments of the dream and the Outer Dark (data/monuments.ts): Baharna's beacons, a palace of rose crystal, Inganok's temple and
- * Sarkomand's lions in the Dreamlands; the gods' stair, an empty throne and a bell on the Cloud Summit; the Black Wood's ribs, mother
- * tree and effigy; the Pale Lattice's nave, gnomon and cage; the Piping Dark's organ, horn and chimes; the Gate of Spheres' engine,
- * ring and congeries; the Court's dancers, pyramid and spiral. Sites found by `node tools/monument_sites.mjs`. The lines are the game's own.
+ * Sarkomand's lions in the Dreamlands; the gods' stair, a hermitage and a bell on the Cloud Summit; the Black Wood's ribs, mother
+ * tree and effigy; the Pale Lattice's nave, gnomon and cage; the Piping Dark's answering wall, horn and harp; the Gate of Spheres' key,
+ * three pillars and mirrors; the Court's pit, unlighted chambers and spiral. Sites found by `node tools/monument_sites.mjs`. The lines are the game's own.
  */
 
 import type { MonumentDef } from './monuments';
@@ -22,8 +22,8 @@ export const MONUMENTS_DREAM: readonly MonumentDef[] = [
   // The Cloud Summit.
   { id: 'cloud_gods_stair', region: 'cloud_summit', at: { site: [202, 268, 124] }, monument: { form: 'sky_stair', glow: 'purple' }, name: 'The Stair Cut for Gods', kind: 'tale', story: 'The Other Gods',
     line: 'Each step is the height of a man. Barzai went up them laughing. The last one opens on the sky, and something answered him there.', foes: { ids: ['night_gaunt', 'moon_beast'], n: 5 }, hoard: 7200 },
-  { id: 'cloud_empty_throne', region: 'cloud_summit', at: { site: [406, 346, 315] }, monument: { form: 'throne' }, name: 'The Empty Throne', kind: 'rite', story: 'The Other Gods',
-    line: "A seat for one of earth's mild gods, who came here to dance and remember. They were fetched away. The braziers are kept burning for them.", foes: { ids: ['night_gaunt', 'shantak'], n: 4 }, hoard: 7600, aura: -0.3 },
+  { id: 'cloud_hermitage', region: 'cloud_summit', at: { site: [406, 346, 315] }, monument: { form: 'hermitage' }, name: 'The Last Hermitage', kind: 'rite', story: 'The Other Gods',
+    line: "A keep of piled stone under the cloud, hung with banners to earth's mild gods. Whoever kept it climbed higher one night to watch them dance.", foes: { ids: ['night_gaunt', 'moon_beast'], n: 4 }, hoard: 7600, aura: -0.3 },
   { id: 'cloud_bell', region: 'cloud_summit', at: { site: [94, 154, 136] }, monument: { form: 'bell_frame', glow: 'purple' }, name: 'The Bell above the Cloud', kind: 'anomaly', story: 'The Other Gods',
     line: 'A bell between two piers, with no rope. It rang once, the night the moon was eclipsed out of its time. It is still ringing, very slowly.', foes: { ids: ['being_from_beyond', 'night_gaunt'], n: 4 }, hoard: 7000,
     fx: { form: 'ring', hue: 'purple' } },
@@ -47,29 +47,29 @@ export const MONUMENTS_DREAM: readonly MonumentDef[] = [
     line: 'A lattice of beams with another turned inside it, and inside that an angle that is neither. Gilman drew this on a blackboard, once.', foes: { ids: ['being_from_beyond', 'yekubian'], n: 5 }, hoard: 7400, aura: -0.3 },
 
   // The Piping Dark.
-  { id: 'flute_great_organ', region: 'piping_dark', at: { site: [232, 184, 306] }, monument: { form: 'great_organ', glow: 'green' }, name: 'The Organ of the Blind', kind: 'rite', story: 'The Music of Erich Zann',
-    line: 'Pipes rank on rank and no bellows. It plays when no one is seated, to keep something outside the window where it is.', foes: { ids: ['night_gaunt', 'flying_polyp'], n: 5 }, hoard: 7400, aura: -0.3 },
+  { id: 'flute_answering_wall', region: 'piping_dark', at: { site: [232, 184, 306] }, monument: { form: 'sound_mirror', glow: 'green' }, name: 'The Wall That Answers', kind: 'rite', story: 'The Music of Erich Zann',
+    line: 'A wall bent like a hand cupped to an ear, and turned on the dark. Stand where it gathers and you hear what Zann played against, quite near.', foes: { ids: ['night_gaunt', 'flying_polyp'], n: 5 }, hoard: 7400, aura: -0.3 },
   { id: 'flute_listening_horn', region: 'piping_dark', at: { site: [412, 352, 308] }, monument: { form: 'great_horn', glow: 'green' }, name: 'The Listening Horn', kind: 'anomaly', story: 'The Music of Erich Zann',
     line: 'A horn of bronze as long as a ship, turned to the dark. It was not made to sound. Put your ear to it, if you must.', again: 'It has learned the sound of your breathing.',
     foes: { ids: ['night_gaunt'], n: 4 }, hoard: 7000, fx: { form: 'ring', hue: 'green' } },
-  { id: 'flute_chime_henge', region: 'piping_dark', at: { site: [82, 172, 126] }, monument: { form: 'chime_henge', glow: 'green' }, name: 'The Henge of Chimes', kind: 'den', story: 'The Music of Erich Zann',
-    line: 'Eight gates hung with chimes about a drum. There is no wind in the Piping Dark. They are struck from the inside.', foes: { ids: ['night_gaunt', 'flying_polyp'], n: 5 }, hoard: 7200 },
+  { id: 'flute_great_harp', region: 'piping_dark', at: { site: [82, 172, 126] }, monument: { form: 'great_harp', glow: 'green' }, name: 'The Harp Strung to the Dark', kind: 'den', story: 'The Music of Erich Zann',
+    line: 'Thirteen strings from a foot of stone to a neck up in the dark. There is no wind in the Piping Dark. Something plucks them from the far end.', foes: { ids: ['night_gaunt', 'flying_polyp'], n: 5 }, hoard: 7200 },
 
   // The Gate of Spheres.
-  { id: 'spheres_engine', region: 'spheres', at: { site: [334, 226, 303] }, monument: { form: 'orrery', glow: 'purple' }, name: 'The Engine of Conjunctions', kind: 'tale', story: 'The Dunwich Horror',
-    line: 'Rings within rings, turning to a calendar of when the spheres meet. The next date is engraved already. It is soon.', foes: { ids: ['being_from_beyond', 'cat_from_saturn'], n: 5 }, hoard: 7400 },
-  { id: 'spheres_ring_gate', region: 'spheres', at: { site: [160, 166, 127] }, monument: { form: 'ring_gate', glow: 'purple' }, name: 'The Ring That Is a Gate', kind: 'anomaly', story: 'The Dunwich Horror',
-    line: 'This is only where they practised: a ring on the level, a film of light, and on the far side of it your own back.', foes: { ids: ['being_from_beyond'], n: 4 }, hoard: 7000,
+  { id: 'spheres_great_key', region: 'spheres', at: { site: [334, 226, 303] }, monument: { form: 'great_key', glow: 'purple' }, name: 'The Key Left in the Lock', kind: 'tale', story: 'The Silver Key',
+    line: 'A key the height of a steeple, stood in a slab by its bit. Whoever turned it went through, and did not think to take it.', foes: { ids: ['being_from_beyond', 'cat_from_saturn'], n: 5 }, hoard: 7400 },
+  { id: 'spheres_three_pillars', region: 'spheres', at: { site: [160, 166, 127] }, monument: { form: 'three_ages', glow: 'purple' }, name: 'The Three Pillars', kind: 'anomaly', story: 'The Dunwich Horror',
+    line: 'One fallen, one standing, one that is only its scaffold yet. Past, present and future stand here in a row, and you may walk between them.', foes: { ids: ['being_from_beyond'], n: 4 }, hoard: 7000,
     fx: { form: 'sheet', hue: 'purple' }, aura: -0.35 },
-  { id: 'spheres_congeries', region: 'spheres', at: { site: [418, 358, 294] }, monument: { form: 'congeries', glow: 'purple' }, name: 'The Congeries', kind: 'rite', story: 'The Horror in the Museum',
-    line: 'Globes hung over a pit, drifting together and apart. When enough of them touch they are one thing, and it looks down.', foes: { ids: ['cat_from_saturn', 'being_from_beyond'], n: 5 }, hoard: 7600 },
+  { id: 'spheres_mirror_court', region: 'spheres', at: { site: [418, 358, 294] }, monument: { form: 'mirror_ring', glow: 'purple' }, name: 'The Court of Returning Faces', kind: 'rite', story: 'Through the Gates of the Silver Key',
+    line: 'Seven tall mirrors turned on one spot. Each shows you at another age, and in one of them you are not the one who is looking.', foes: { ids: ['cat_from_saturn', 'being_from_beyond'], n: 5 }, hoard: 7600 },
 
   // The Court at the Centre.
-  { id: 'court_dance', region: 'court_centre', at: { site: [314, 164, 239] }, monument: { form: 'dancers', glow: 'magenta' }, name: 'The Dance of the Other Gods', kind: 'rite', story: 'The Dream-Quest of Unknown Kadath',
-    line: 'Colossi caught mid-step about a drum. They are not statues. They are dancing, and a step takes them a thousand years.', foes: { ids: ['night_gaunt', 'being_from_beyond'], n: 5 }, hoard: 7600, aura: -0.4 },
-  { id: 'court_black_pyramid', region: 'court_centre', at: { site: [178, 70, 87] }, monument: { form: 'black_pyramid', glow: 'magenta' }, name: 'The Pyramid of the Black Pharaoh', kind: 'den', story: 'The Haunter of the Dark',
-    line: 'Nephren-Ka built a windowless crypt about a shining stone. The Messenger kept the design, and built it larger here.', foes: { ids: ['yekubian', 'night_gaunt'], n: 6 }, hoard: 7800 },
-  { id: 'court_spiral', region: 'court_centre', at: { site: [418, 88, 275] }, monument: { form: 'spiral_court', glow: 'magenta' }, name: 'The Spiral of Rising Pillars', kind: 'anomaly', story: 'The Dream-Quest of Unknown Kadath',
-    line: 'Pillars winding inward, each taller than the last, to a stone in the middle that the eye will not hold. Do not count them aloud.', foes: { ids: ['being_from_beyond'], n: 4 }, hoard: 7200,
+  { id: 'court_gnawing_pit', region: 'court_centre', at: { site: [314, 164, 239] }, monument: { form: 'vortex_pit', glow: 'magenta' }, name: 'The Pit Where It Gnaws', kind: 'rite', story: 'The Dream-Quest of Unknown Kadath',
+    line: 'Three rings of black stone going down to a light. What is at the centre of all things gnaws in chambers beyond time, and this is as near as you may listen.', foes: { ids: ['night_gaunt', 'being_from_beyond'], n: 5 }, hoard: 7600, aura: -0.4 },
+  { id: 'court_unlighted_chambers', region: 'court_centre', at: { site: [178, 70, 87] }, monument: { form: 'dark_chambers', glow: 'magenta' }, name: 'The Unlighted Chambers', kind: 'den', story: 'The Haunter of the Dark',
+    line: 'Seven rooms of black stone with no window and no lamp, each with one door. It cannot bear the light, so whatever is kept here is kept for it.', foes: { ids: ['yekubian', 'night_gaunt'], n: 6 }, hoard: 7800 },
+  { id: 'court_spiral', region: 'court_centre', at: { site: [418, 88, 275] }, monument: { form: 'spiral_court', glow: 'magenta' }, name: 'The Spiral of Rising Pillars', kind: 'anomaly', story: 'The Haunter of the Dark',
+    line: 'Pillars winding inward, each taller than the last, to a crazily angled stone held in a band. Look into it and something looks out. Do not count the pillars aloud.', foes: { ids: ['being_from_beyond'], n: 4 }, hoard: 7200,
     fx: { form: 'column', hue: 'magenta' } },
 ];

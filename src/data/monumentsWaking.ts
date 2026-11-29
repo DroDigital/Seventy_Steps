@@ -1,7 +1,7 @@
 /**
- * The monuments of the waking world (data/monuments.ts): the university's campanile, rotunda and dissecting theatre; Arkham's gallows
+ * The monuments of the waking world (data/monuments.ts): the university's campanile, rotunda and commencement theatre; Arkham's gallows
  * hill, a nameless tomb and a roofless nave; Dunwich's covered bridge, the Whateleys' barn and the mill at the falls; Innsmouth's dead
- * light, a wreck and a squat-towered church; Providence's observatory and arcade, and the mill on Kingsport Head; Vermont's mine,
+ * light, a wreck and the station of its given-up branch line; Providence's observatory and arcade, and the mill on Kingsport Head; Vermont's mine,
  * stone chamber and cold furnace. Sites found by `node tools/monument_sites.mjs`. The lines are the game's own.
  */
 
@@ -13,8 +13,8 @@ export const MONUMENTS_WAKING: readonly MonumentDef[] = [
     line: 'The bell has not been rung since the typhoid summer, when it tolled a week without stopping. Something nests where the ropes hang.', foes: { ids: ['rat_swarm'], n: 3 }, hoard: 300 },
   { id: 'hub_rotunda', region: 'hub', at: { site: [122, 212, 129] }, monument: { form: 'rotunda' }, name: "The Founders' Rotunda", kind: 'hoard', story: 'The Shadow Out of Time',
     line: 'Twelve columns about a founder nobody can name. The inscription was cut away, carefully, from the inside.', foes: { ids: ['reanimated_corpse', 'exham_troglodyte'], n: 3 }, hoard: 340 },
-  { id: 'hub_theatre', region: 'hub', at: { site: [350, 308, 204] }, monument: { form: 'theatre' }, name: 'The Dissecting Theatre', kind: 'den', story: 'Herbert West—Reanimator',
-    line: 'Tiers of benches look down on a slab. The medical school gave up this hall after the winter West worked late.', foes: { ids: ['reanimated_corpse', 'rat_swarm'], n: 4 }, hoard: 360, flasks: 1 },
+  { id: 'hub_theatre', region: 'hub', at: { site: [350, 308, 204] }, monument: { form: 'theatre' }, name: 'The Commencement Theatre', kind: 'den', story: 'The Thing on the Doorstep',
+    line: 'Tiers of brick about a rostrum, where the college held its commencements until the year the audience kept their seats all night.', foes: { ids: ['reanimated_corpse', 'rat_swarm'], n: 4 }, hoard: 360, flasks: 1 },
 
   // Arkham.
   { id: 'arkham_hangmans_hill', region: 'arkham', at: { site: [326, 470, 238] }, monument: { form: 'gallows_hill' }, name: "Hangman's Hill", kind: 'rite', story: 'The Dreams in the Witch House',
@@ -40,8 +40,8 @@ export const MONUMENTS_WAKING: readonly MonumentDef[] = [
     foes: { ids: ['deep_one', 'innsmouth_hybrid'], n: 5 }, hoard: 2600, fx: { form: 'column', hue: 'green' }, aura: -0.35 },
   { id: 'innsmouth_sumatra_queen', region: 'innsmouth', at: { site: [405, 471, 123] }, monument: { form: 'shipwreck' }, name: 'The Wreck of the Sumatra Queen', kind: 'hoard', story: 'The Shadow over Innsmouth',
     line: "Obed Marsh's barque, thrown up whole on the strand. What she carried home from the islands was never entered in any ledger.", foes: { ids: ['deep_one', 'innsmouth_hybrid', 'dagon_priest'], n: 6 }, hoard: 3000, flasks: 1 },
-  { id: 'innsmouth_squat_church', region: 'innsmouth', at: { site: [190, 220, 238] }, monument: { form: 'chapel', v: 1, glow: 'green' }, name: 'The Squat-Towered Church', kind: 'rite', story: 'The Shadow over Innsmouth',
-    line: 'A stone church of a faith that left town. Something in a tall tiara crossed the cellar door as you looked.', foes: { ids: ['dagon_priest', 'innsmouth_hybrid'], n: 6 }, hoard: 2500, aura: -0.3 },
+  { id: 'innsmouth_branch_station', region: 'innsmouth', at: { site: [190, 220, 238] }, monument: { form: 'depot' }, name: 'The Rowley Branch Station', kind: 'den', story: 'The Shadow over Innsmouth',
+    line: 'The branch to Rowley was given up with the trade. The rails are rust, a car stands where it stopped, and something on the platform is still waiting for a train.', foes: { ids: ['innsmouth_hybrid', 'deep_one'], n: 6 }, hoard: 2500 },
 
   // Providence and Kingsport.
   { id: 'providence_observatory', region: 'providence', at: { site: [224, 470, 81] }, monument: { form: 'observatory', glow: 'purple' }, name: 'The Ladd Observatory', kind: 'tale', story: 'The Haunter of the Dark',

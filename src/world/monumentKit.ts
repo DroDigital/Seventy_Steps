@@ -49,6 +49,7 @@ export interface Kit {
   readonly pads: Pad[]; // the earth it heaps or digs, after its level
   readonly posts: XZ[];
   radius: number; // metres its level ground reaches
+  paved: number | undefined; // ...and how far of that is its own floor (0.7 of it unless said): beyond, the land's ground and growth come back
   ground: GroundSpec | undefined;
   chestAt: XZ | null;
   flaskAt: XZ | null;
@@ -93,7 +94,7 @@ export function makeKit(site: MonumentSite, spec: MonumentSpec, id: string): Kit
     ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }), ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }),
   });
   const kit: Kit = {
-    site, spec, court, rng: court.rng, props, pads: [], posts: [], radius: 18, ground: undefined, chestAt: null, flaskAt: null, at,
+    site, spec, court, rng: court.rng, props, pads: [], posts: [], radius: 18, paved: undefined, ground: undefined, chestAt: null, flaskAt: null, at,
     model(mid, a, c, o = {}) {
       const { face, ...rest } = o;
       return court.add(mid, a, c, { tint: spec.tint, ...rest, yaw: rest.yaw ?? yawOf(face) });

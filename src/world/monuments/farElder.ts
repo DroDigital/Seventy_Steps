@@ -1,7 +1,7 @@
 /**
  * The blueprints of the elder cities (data/monumentsDeep.ts): the Mountains' five-pointed tower, twin towers bridged high, and a ring of
- * needle spires about a sunk court; Pnakotus's great dome, its stepped platform and its avenue of enthroned kings before a pylon;
- * K'n-yan's temple on its podium, its arena's tiers, and the coiled serpent on its dais. Each lays its ground, its pieces, its guard's
+ * needle spires about a sunk court; Pnakotus's great dome, its stepped platform and its avenue of enthroned kings before a front of rock;
+ * K'n-yan's temple on its podium, its arena's tiers, and the sealed gate of the world below. Each lays its ground, its pieces, its guard's
  * posts and its chest.
  */
 
@@ -89,24 +89,6 @@ export function ziggurat(k: Kit): void {
   for (const [a, c] of [[4.8, 2], [4.8, -2], [-4.8, 0], [10, 4], [10, -4], [15, 6], [15, -6], [23.5, 0]] as const) k.post(a, c);
 }
 
-export function pylonAvenue(k: Kit): void {
-  k.radius = 26;
-  k.ground = paving('slab', [0.56, 0.5, 0.44], { gain: 1.1 });
-  row([20, 7.4], [-2, 7.4], 5, (a, c) => k.built('work_colossus', a, c, [2.2, 2.6, 8.4], { v: 0, face: 270 }));
-  row([20, -7.4], [-2, -7.4], 5, (a, c) => k.built('work_colossus', a, c, [2.2, 2.6, 8.4], { v: 0, face: 90 }));
-  for (const s of [-1, 1]) {
-    k.built('house_dam', -9, s * 9.5, [5.5, 2.4, 14], { face: 0 });
-    k.model('px_obelisk', -3.6, s * 4.6, { round: true });
-    k.wall('work_wall', [-11, s * 15], [-22, s * 9], 5, 1, { v: 0 });
-  }
-  k.built('work_lintel', -9, 0, [4.4, 2, 2.6], { y: 9.4, walk: true, face: 0, glow: k.spec.glow });
-  k.wall('work_wall', [-22, 9], [-22, -9], 5, 1, { v: 0 });
-  k.model('altar_stone', -19, 0, { face: 0 });
-  k.chest(-16.5, 0);
-  k.flask(-18.2, 5.4);
-  for (const [a, c] of [[-13, 0], [-15, 4.5], [-15, -4.5], [-4, 0], [4, 2], [4, -2], [12, 0], [22, 0]] as const) k.post(a, c);
-}
-
 export function temple(k: Kit): void {
   k.radius = 25;
   k.ground = paving('slab', [0.46, 0.5, 0.62]);
@@ -140,19 +122,45 @@ export function arena(k: Kit): void {
   postRing(k, 8, 6.4, [0, 0], 22);
 }
 
-export function serpentShrine(k: Kit): void {
-  k.radius = 23;
-  k.ground = paving('slab', [0.44, 0.5, 0.6], { rays: 8 });
-  k.mound(10.5, 1.3, 3);
-  moundStair(k, 10.5, 3, 1.3, 0, 6);
-  k.model('yg_snake', -3, 0, { s: 2.3, y: 1.3, face: 0, keep: 0.5 });
-  k.ring(8, 14.5, (a, c, deg) => k.model('px_fang_big', a, c, { face: deg + 180, round: true, s: 1.2 }), { start: 22.5 });
-  k.model('sh_altar', 6.4, 0, { y: 1.3, face: 0 });
-  for (const s of [-1, 1]) {
-    brazier(k, 8.4, s * 4.4, 1.3);
-    brazier(k, 16.4, s * 4);
+/** Kings enthroned in two rows before a front of living rock, its doors too low for a man: the Nameless City's, whose builders crawled. */
+export function pylonAvenue(k: Kit): void {
+  k.radius = 26;
+  k.ground = paving('sand', [0.56, 0.5, 0.44], { gain: 1.05 });
+  row([20, 7.4], [-2, 7.4], 5, (a, c) => k.built('work_colossus', a, c, [2.2, 2.6, 8.4], { v: 0, face: 270 }));
+  row([20, -7.4], [-2, -7.4], 5, (a, c) => k.built('work_colossus', a, c, [2.2, 2.6, 8.4], { v: 0, face: 90 }));
+  k.wall('house_cliff', [-10, 19], [-10, -19], 13, 5, { glow: k.spec.glow });
+  for (const c of [-9, -3, 3, 9]) { // the low doors, a metre high, and the dark in them
+    k.built('work_wall', -7.3, c, [1.5, 0.3, 1.1], { face: 0, walk: true, tint: [0.05, 0.05, 0.06] });
+    k.built('work_lintel', -7.2, c, [1.9, 0.4, 0.6], { y: 1.1, walk: true, face: 0, glow: k.spec.glow });
   }
-  k.chest(8.8, 0);
-  k.flask(4.6, -4.6);
-  for (const [a, c] of [[5, 3.4], [5, -3.4], [8, 7], [8, -7], [16.5, 0], [0, 12], [0, -12], [-12, 0]] as const) k.post(a, c);
+  for (const s of [-1, 1]) {
+    k.wall('house_cliff', [-10, s * 19], [-2, s * 22], 7, 3, {});
+    brazier(k, -3.4, s * 2.4);
+  }
+  k.model('altar_stone', -4.6, 0, { face: 0 });
+  k.chest(-2.2, 0);
+  k.flask(0, 4.6);
+  for (const [a, c] of [[1, 2], [1, -2], [-5.6, 4.4], [-5.6, -4.4], [6, 0], [12, 2], [12, -2], [22, 0]] as const) k.post(a, c);
+}
+
+/** A gate shut on the world below: a wall across the land, a door of metal in it under a lintel, chained, two watchers before it. */
+export function sealedGate(k: Kit): void {
+  k.radius = 24;
+  k.ground = paving('slab', [0.46, 0.5, 0.62], { rays: 5 });
+  for (const s of [-1, 1]) {
+    k.wall('work_wall', [-8, s * 5.6], [-8, s * 19], 15, 3.2, { v: 1 });
+    k.built('work_colossus', -1, s * 9.6, [2, 2, 11.5], { v: 1, face: s > 0 ? 315 : 45, glow: k.spec.glow });
+    row([16, s * 5], [5, s * 5], 3, (a, c) => column(k, a, c, 0.55, 5.5, { v: 1, glow: k.spec.glow }));
+    brazier(k, 1.5, s * 4.2, 1);
+  }
+  k.built('work_wall', -8, 0, [5.7, 1.6, 5.4], { y: 9.6, walk: true, face: 0, v: 3 }); // the wall carried over the door
+  k.built('work_lintel', -6.5, 0, [5.9, 0.5, 1.4], { y: 8.8, walk: true, face: 0, glow: k.spec.glow ?? 'green' });
+  k.built('work_wall', -8.4, 0, [5.5, 0.5, 9.2], { face: 0, stuff: 'metal', tint: [0.3, 0.34, 0.4] }); // the door, a single leaf of their metal
+  for (const c of [-3.6, -1.2, 1.2, 3.6]) k.model('pd_chain', -7.6, c, { s: 2.5, walk: true, face: 0, keep: 0.6 });
+  k.mound([[2, 7], [2, -7], [-6.4, -7], [-6.4, 7]], 1, 2.4);
+  edgeStair(k, 2, 2.4, 1, 0, 8);
+  k.built('work_floor', -5.4, 0, [3.4, 0.5, 0.2], { y: 1, walk: true, face: 0, lit: 'sigil' });
+  k.chest(-3, 0);
+  k.flask(-3.4, 4.6);
+  for (const [a, c] of [[-0.6, 2.6], [-0.6, -2.6], [-4.4, 4], [-4.4, -4], [6, 0], [11, 0], [9, 9], [9, -9]] as const) k.post(a, c);
 }

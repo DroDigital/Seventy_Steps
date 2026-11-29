@@ -14,7 +14,7 @@ import { getEntity } from '../data/registry';
 import { START_SIGN } from '../data/sites';
 import { POI, WORLD } from '../data/tuning';
 import type { Feature } from './features';
-import { monumentOf, type MonumentPlace } from './monumentPlan';
+import { monumentOf, monumentsOf, type MonumentPlace } from './monumentPlan';
 import { FIRST_HOUR, gentle, groundOf } from './planSpawns';
 import { worldLayout, type SpawnPoint } from './placements';
 import { makeProp, type Prop } from './props';
@@ -121,6 +121,7 @@ function mazeProps(cx: number, cz: number, rng: Rng): { props: Prop[]; cell: (i:
 
 /** `open`: whether (x, z) may be built or stood on at all (not on a site's ground, nor on the trail to an arena's gate; regionPlan.ts). */
 export function planPois(region: RegionDef, features: readonly Feature[], props: readonly Prop[], posts: readonly SpawnPoint[], defs: readonly PoiDef[] = poisOf(region.id), open: (x: number, z: number) => boolean = () => true): PoiPlan {
+  const free = open;
   const plan: PoiPlan = { sites: [], props: [], spawns: [] };
   if (!defs.length) return plan;
   const base = groundOf(region, props);
@@ -139,6 +140,8 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       if (f) spot = { x: f.x, z: f.z, r: f.r };
     } else {
       const { near, as } = def.at;
+      const grounds = monumentsOf(region.id); // (a secret found on the land keeps off a monument's ground)
+      const open = (px: number, pz: number): boolean => free(px, pz) && grounds.every((m) => Math.hypot(m.x - px, m.z - pz) > m.radius + MAZE_HALF);
       const [cx, cz] = ((p) => [p.x, p.z])(toWorld(region, near));
       if (as === 'clearing') {
         const roomy = (x: number, z: number): boolean => {

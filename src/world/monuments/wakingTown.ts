@@ -1,7 +1,7 @@
 /**
  * The blueprints of the waking world's towns and colleges (data/monumentsWaking.ts): an observatory under its slit dome, a rotunda of
  * columns, a campanile walked under, a dissecting theatre's tiers, a gallows on its hill, a mausoleum, an abbey's roofless nave, a
- * chapel with its tower, a lighthouse and its keeper's house. Each lays its ground, its pieces, its guard's posts and its chest.
+ * lighthouse and its keeper's house. Each lays its ground, its pieces, its guard's posts and its chest.
  */
 
 import type { Kit } from '../monumentKit';
@@ -70,8 +70,7 @@ export function theatre(k: Kit): void {
     k.prop('lamp', 9, s * 6);
   }
   k.built('work_lintel', 3.5, 0, [10.4, 0.6, 1], { y: 7, walk: true });
-  k.model('altar_stone', 0, 0, { face: 90 });
-  k.model('fh_table', -2.6, 2.6, { face: 30 });
+  k.built('hexped', -1.5, 0, [0.9, 0.9, 1.3], { round: true }); // the rostrum
   k.chest(-4, 0);
   k.flask(6, -3.2);
   for (const [a, c] of [[2.2, 2.4], [2.2, -2.4], [-2, -3.6], [5.5, 0], [-4.5, 3], [10, 3], [10, -3], [1, 5.2]] as const) k.post(a, c);
@@ -131,20 +130,6 @@ export function abbey(k: Kit): void {
   k.chest(-7.4, 0);
   k.flask(-9.6, 3);
   for (const [a, c] of [[4, 0], [-1, 2.4], [-1, -2.4], [-4.6, 0], [7, 7.3], [7, -7.3], [-5, 7.3], [15, -2]] as const) k.post(a, c);
-}
-
-export function chapel(k: Kit): void {
-  k.radius = 18;
-  k.ground = paving('dirt', [0.44, 0.42, 0.4], { gain: 1 });
-  hall(k, -1, 0, 8, 4.6, 6.2, { v: 2, stuff: k.spec.v === 1 ? 'stone' : 'clapboard', door: 3.2, rise: 4.4, window: true });
-  k.built('work_belfry', 4.4, 7.4, [2.6, 2.6, k.spec.v === 1 ? 15 : 22], { v: k.spec.v === 1 ? 0 : 1, stuff: k.spec.v === 1 ? 'stone' : 'clapboard' });
-  k.model('altar_stone', -7.2, 0, { face: 0 });
-  row([-3.5, 2.2], [3, 2.2], 3, (a, c) => k.model('bench', a, c, { face: 180 }));
-  row([-3.5, -2.2], [3, -2.2], 3, (a, c) => k.model('bench', a, c, { face: 180 }));
-  k.ring(11, 14, (a, c, deg, i) => (i % 2 ? k.prop('cross', a, c) : k.prop('grave', a, c, undefined, deg + 180)), { arc: [100, 300] });
-  for (const s of [-1, 1]) k.prop('lamp', 11.5, s * 4.8);
-  k.chest(-5.4, 0);
-  for (const [a, c] of [[0, 0], [-3, 0], [3.6, 0], [13, 4.6], [13, -6.6], [-12, 0], [0, -9], [-2, 10.5]] as const) k.post(a, c);
 }
 
 export function lighthouse(k: Kit): void {

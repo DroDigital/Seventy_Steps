@@ -1,7 +1,7 @@
 /**
  * The blueprints of the dream and the summit above it (data/monumentsDream.ts): Baharna's twin beacons over their quay arch, a palace
  * of domes and minarets, Inganok's sixteen-sided temple, the winged lions over the stair into the abyss; and on the Cloud Summit a
- * stair cut for gods, an empty throne, and a bell hung between two piers. Each lays its ground, its pieces, its guard's posts and its chest.
+ * stair cut for gods, a hermit's keep, and a bell hung between two piers. Each lays its ground, its pieces, its guard's posts and its chest.
  */
 
 import type { Kit } from '../monumentKit';
@@ -94,22 +94,6 @@ export function skyStair(k: Kit): void {
   for (const [a, c] of [[17.5, 3], [17.5, -3], [5, 11], [5, -11], [-4, 11], [-4, -11], [-13, 6.5], [-13, -6.5]] as const) k.post(a, c);
 }
 
-export function throne(k: Kit): void {
-  k.radius = 21;
-  k.ground = paving('stone', [0.62, 0.62, 0.68], { rays: 10 });
-  k.mound(9.6, 1.5, 3.4);
-  moundStair(k, 9.6, 3.4, 1.5, 0, 7);
-  k.model('wk_throne', -3, 0, { s: 3.5, y: 1.5, face: 0, keep: 0.35 });
-  for (const s of [-1, 1]) {
-    for (const a of [6.6, -6.6]) column(k, a, s * 7.4, 0.6, 9, { y: 1.5 });
-    row([18, s * 4.6], [14.5, s * 4.6], 2, (a, c) => brazier(k, a, c));
-    brazier(k, 6.6, s * 4.4, 1.5, 1.3);
-  }
-  k.chest(4.6, 0);
-  k.flask(5.4, 2.6);
-  for (const [a, c] of [[6.8, 2], [6.8, -2], [2.4, 6.6], [2.4, -6.6], [16, 0], [-3, 9.5], [-3, -9.5], [12.5, 8]] as const) k.post(a, c);
-}
-
 export function bellFrame(k: Kit): void {
   k.radius = 19;
   k.ground = paving('stone', [0.62, 0.62, 0.68], { rays: 12, heart: 0.3 });
@@ -124,4 +108,23 @@ export function bellFrame(k: Kit): void {
   k.chest(0, 0);
   k.flask(2.4, 2.4);
   postRing(k, 8, 4.2, [0, 0], 22);
+}
+
+/** A hermit's keep under the summit: a tower of piled stone in a walled yard, a cell beside it, prayer banners up the way to it. */
+export function hermitage(k: Kit): void {
+  k.radius = 21;
+  k.ground = paving('stone', [0.62, 0.62, 0.68], { gain: 1.05 });
+  k.mound(9.4, 1.3, 4);
+  moundStair(k, 9.4, 4, 1.3, 0, 4.4);
+  k.built('house_keep', -3.4, 0, [4.4, 3.6, 13.5], { y: 1.3, face: 0 });
+  roundWall(k, 8.6, 16, 2.2, 0.7, { y: 1.3, v: 3, skip: [0] });
+  hall(k, 4.4, -4.4, 1.9, 1.8, 2.8, { y: 1.3, door: 0, sides: 1.7, roof: 'hip', rise: 1.6, thick: 0.5, roofStuff: 'slab' });
+  for (const s of [-1, 1]) {
+    row([19, s * 3.4], [12.5, s * 3.4], 3, (a, c) => k.built('banner', a, c, [1.1, 0.3, 6 + (a % 2)], { round: true, face: 90 }));
+    k.built('pylon', 15.5, s * 7.6, [1.3, 1.3, 5.5], { lit: 'fire' });
+  }
+  k.ring(7, 12.6, (a, c, deg) => k.built('banner', a, c, [1, 0.3, 5], { round: true, face: deg }), { arc: [70, 290] });
+  k.chest(2.6, 2.6);
+  k.flask(4.4, -4.4);
+  for (const [a, c] of [[5.6, 0.6], [1.5, 5], [6.4, 3.4], [-3.4, 6.4], [-3.4, -6.4], [12, 0], [16.5, 3], [16.5, -3]] as const) k.post(a, c);
 }

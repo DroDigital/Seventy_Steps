@@ -18,13 +18,13 @@ import type { Vec3 } from './tuning';
 export const MONUMENT_FORMS = [
   // the waking world
   'observatory', 'rotunda', 'campanile', 'theatre', 'gallows_hill', 'mausoleum', 'abbey', 'covered_bridge', 'great_barn', 'mill', 'lighthouse', 'shipwreck',
-  'chapel', 'windmill', 'arcade', 'minehead', 'barrow', 'furnace',
+  'depot', 'windmill', 'arcade', 'minehead', 'barrow', 'furnace',
   // the realms beyond
-  'star_tower', 'bridge_towers', 'elder_spires', 'great_dome', 'ziggurat', 'pylon_avenue', 'temple', 'arena', 'serpent_shrine', 'citadel', 'hypostyle',
-  'twisted_spire', 'great_bridge', 'terraced_tower', 'alien_works', 'pedestal_court', 'titan_arch', 'needle_towers',
+  'star_tower', 'bridge_towers', 'elder_spires', 'great_dome', 'ziggurat', 'pylon_avenue', 'temple', 'arena', 'sealed_gate', 'copper_temple', 'hypostyle',
+  'twisted_spire', 'great_bridge', 'terraced_tower', 'alien_works', 'great_clock', 'titan_arch', 'needle_towers',
   // the dream and the Outer Dark
-  'twin_beacons', 'domed_palace', 'polygon_temple', 'guardian_stair', 'sky_stair', 'throne', 'bell_frame', 'rib_vault', 'mother_tree', 'effigy',
-  'crystal_nave', 'gnomon', 'lattice', 'great_organ', 'great_horn', 'chime_henge', 'orrery', 'ring_gate', 'congeries', 'dancers', 'black_pyramid', 'spiral_court',
+  'twin_beacons', 'domed_palace', 'polygon_temple', 'guardian_stair', 'sky_stair', 'hermitage', 'bell_frame', 'rib_vault', 'mother_tree', 'effigy',
+  'crystal_nave', 'gnomon', 'lattice', 'sound_mirror', 'great_horn', 'great_harp', 'great_key', 'three_ages', 'mirror_ring', 'vortex_pit', 'dark_chambers', 'spiral_court',
 ] as const;
 export type MonumentForm = (typeof MONUMENT_FORMS)[number];
 

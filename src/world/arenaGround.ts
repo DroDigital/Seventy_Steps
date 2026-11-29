@@ -8,6 +8,7 @@
 import type { XZ } from '../core/geom';
 import type { GroundSpec } from '../data/arenaSets';
 import type { Vec3 } from '../data/tuning';
+import { fbm } from '../core/noise';
 import { smoothstep } from './land';
 
 export interface ArenaGround {
@@ -29,9 +30,9 @@ const REACH = 10;
 /** What the ground at (x, z) takes from the arena (null where it has none). */
 export function groundMark(a: ArenaGround, x: number, z: number): GroundMark | null {
   const [dx, dz] = [x - a.x, z - a.z];
-  const dist = Math.hypot(dx, dz);
+  const dist = Math.hypot(dx, dz) + (a.spec.ragged ? a.spec.ragged * (2 * fbm(x * 0.09, z * 0.09, 211, 2) - 1) * 1.6 : 0); // (a ragged floor's edge wanders with the land)
   const reach = a.spec.reach ?? REACH;
-  if (dist > a.radius + reach) return null;
+  if (dist > a.radius + reach + (a.spec.ragged ?? 0) * 1.6) return null;
   const share = 1 - smoothstep(a.radius * 0.96, a.radius + reach, dist);
   const rho = dist / a.radius;
   let k = a.spec.gain ?? 1;

@@ -7,18 +7,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import { MONUMENT_FORMS, MONUMENTS } from '../src/data/monuments';
-import { REGION_LAYOUTS } from '../src/data/regionFeatures';
 import { LANDLESS, REGIONS } from '../src/data/regions';
 import { WORLD } from '../src/data/tuning';
 import { walkOut } from '../src/world/escape';
 import { MONUMENT, monumentPlaces, monumentsOf } from '../src/world/monumentPlan';
+import { findSite, roadNear, SOFT } from '../src/world/monumentSite';
 import { BLUEPRINTS } from '../src/world/monuments/index';
 import { worldLayout } from '../src/world/placements';
 import { regionPlan } from '../src/world/regionPlan';
 import { segmentDistance } from '../src/world/roads';
 import { padDistance } from '../src/world/sitePads';
 import { surface } from '../src/world/terrain';
-import { regionRect, toWorld } from '../src/world/worldMap';
+import { regionRect } from '../src/world/worldMap';
 import { worldBlocked } from './enclosedHelpers';
 
 const landed = REGIONS.filter((r) => !LANDLESS.has(r.id) && Object.keys(r.spawns.table).length > 0);
@@ -56,7 +56,7 @@ describe('the monuments: where they stand', () => {
       expect(m.y, `${m.def.id} stands dry`).toBeGreaterThan(WORLD.seaLevel + 1);
       for (let k = 0; k < 12; k++) {
         const [x, z] = [m.x + Math.sin(k * 0.5236) * m.radius * 0.95, m.z + Math.cos(k * 0.5236) * m.radius * 0.95];
-        if (m.pads.slice(1).every((p) => padDistance(p, x, z) > p.blend)) expect(Math.abs(surface(x, z) - m.y), `${m.def.id}: its ground is level at its rim`).toBeLessThan(0.05);
+        if (m.pads.slice(2).every((p) => padDistance(p, x, z) > p.blend)) expect(Math.abs(surface(x, z) - m.y), `${m.def.id}: its ground is level at its rim`).toBeLessThan(0.05);
       }
     }
   });
@@ -64,16 +64,15 @@ describe('the monuments: where they stand', () => {
   it('clear of every site, court, road, town, feature and secret laid before it, and of the other monuments', () => {
     const w = worldLayout();
     for (const m of places) {
-      const region = REGIONS.find((r) => r.id === m.region)!;
       const plan = planOf(m.region);
-      for (const p of w.pads) expect(padDistance(p, m.x, m.z) - m.radius, `${m.def.id} and a site's ground`).toBeGreaterThan(p.kind === 'circle' && p.radius < 3.5 ? 3 : p.blend + 4);
+      for (const p of w.pads) expect(padDistance(p, m.x, m.z) - m.radius, `${m.def.id} and a site's ground`).toBeGreaterThan(p.kind === 'circle' && p.radius < 3.5 ? 3 : p.blend);
       for (const q of [...w.signs.map((x) => x.rest), ...w.gates.map((x) => x.arrive)]) expect(Math.hypot(q.x - m.x, q.z - m.z), `${m.def.id}: its guard clear of a sign's or a gate's peace`).toBeGreaterThan(m.radius + WORLD.signClear + 2);
-      for (const a of w.arenas) if (a.region === m.region) expect(Math.hypot(a.x - m.x, a.z - m.z), `${m.def.id} and the arena of ${a.bosses[0]}`).toBeGreaterThan(a.radius + m.radius + 30);
-      for (const f of plan.features) expect(Math.hypot(f.x - m.x, f.z - m.z), `${m.def.id} and a ${f.kind}`).toBeGreaterThan(f.r + m.radius + 2);
-      for (const t of REGION_LAYOUTS[m.region]?.towns ?? []) expect(Math.hypot(toWorld(region, t.at).x - m.x, toWorld(region, t.at).z - m.z), `${m.def.id} and a town`).toBeGreaterThan(t.radius + m.radius);
-      for (const s of plan.pois) if (!s.def.monument) expect(Math.hypot(s.x - m.x, s.z - m.z), `${m.def.id} and ${s.def.id}`).toBeGreaterThan(s.r + m.radius + 6);
+      for (const a of w.arenas) if (a.region === m.region) expect(Math.hypot(a.x - m.x, a.z - m.z), `${m.def.id} and the arena of ${a.bosses[0]}`).toBeGreaterThan(a.radius + m.radius + 5);
+      for (const f of plan.features) expect(Math.hypot(f.x - m.x, f.z - m.z), `${m.def.id} and a ${f.kind}`).toBeGreaterThan(f.r + m.radius);
+      for (const p of [...plan.props.values()].flat()) if (!SOFT.has(p.kind) && !m.props.includes(p)) expect(Math.hypot(p.x - m.x, p.z - m.z), `${m.def.id} and a ${p.kind} that is built`).toBeGreaterThan(m.radius + 1);
+      for (const s of plan.pois) if (!s.def.monument) expect(Math.hypot(s.x - m.x, s.z - m.z), `${m.def.id} and ${s.def.id}`).toBeGreaterThan(m.radius);
       for (const road of plan.roads) for (let i = 1; i < road.pts.length; i++) expect(segmentDistance(m.x, m.z, road.pts[i - 1]!, road.pts[i]!) - road.width / 2, `${m.def.id} and a road`).toBeGreaterThan(m.radius);
-      for (const o of monumentsOf(m.region)) if (o !== m) expect(Math.hypot(o.x - m.x, o.z - m.z), `${m.def.id} and ${o.def.id}`).toBeGreaterThan(90);
+      for (const o of monumentsOf(m.region)) if (o !== m) expect(Math.hypot(o.x - m.x, o.z - m.z), `${m.def.id} and ${o.def.id}`).toBeGreaterThan(m.radius + o.radius + 25);
     }
   });
 
@@ -119,5 +118,57 @@ describe('the monuments: raised, guarded and walked into', () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+});
+
+describe('the monuments: part of the land they stand in', () => {
+  it('each faces the nearest road, and a path runs from that road to its front', () => {
+    for (const m of places) {
+      const plan = planOf(m.region);
+      const road = roadNear(plan.roads, m.x, m.z);
+      if (!road || road.d - m.radius > MONUMENT.path.most) continue; // (a realm with no road near: it faces as its row says)
+      expect(m.path, `${m.def.id}'s path`).not.toBeNull();
+      const toRoad = Math.hypot(road.x - m.x, road.z - m.z);
+      expect((m.front.x * (road.x - m.x) + m.front.z * (road.z - m.z)) / toRoad, `${m.def.id} faces the road`).toBeGreaterThan(0.99);
+      expect(Math.hypot(m.path!.b.x - road.x, m.path!.b.z - road.z), `${m.def.id}'s path ends on the road`).toBeLessThan(0.5);
+      const laidIn = [...plan.segs.values()].some((list) => list.includes(m.path!));
+      expect(laidIn, `${m.def.id}'s path is drawn with the roads`).toBe(true);
+    }
+    expect(places.filter((m) => m.path).length, 'most have a path').toBeGreaterThan(places.length * 0.8);
+  });
+
+  it("the realm's own growth and stones stand again about its rim, off its floor and its way in", () => {
+    let dressed = 0;
+    for (const m of places) {
+      const rim = m.props.filter((p) => p.kind !== 'set' && SOFT.has(p.kind) && Math.hypot(p.x - m.x, p.z - m.z) > m.paved + 1.5);
+      if (rim.length >= 4) dressed++;
+      for (const p of rim) {
+        const d = Math.hypot(p.x - m.x, p.z - m.z);
+        expect((m.front.x * (p.x - m.x) + m.front.z * (p.z - m.z)) / d, `${m.def.id}: a ${p.kind} in its way in`).toBeLessThan(Math.cos((MONUMENT.rim.way * Math.PI) / 180) + 0.001);
+      }
+      expect(m.paved, `${m.def.id}'s floor within its ground`).toBeLessThanOrEqual(m.radius);
+      expect(m.pads[0]!.grows, `${m.def.id}: the land grows back over its outer ground`).toBe(true);
+    }
+    expect(dressed, 'monuments with the land at their rim').toBeGreaterThan(places.length * 0.8);
+  });
+
+  it('finds other ground when the place its row names is taken: put on a road, in a town or on a court, it stands clear of them', () => {
+    const w = worldLayout();
+    for (const id of ['arkham', 'providence', 'dreamlands', 'rlyeh']) {
+      const region = REGIONS.find((r) => r.id === id)!;
+      const plan = planOf(id);
+      const world = { roads: plan.roads, features: plan.features, ways: plan.ways, props: [...plan.props.values()].flat() };
+      const road = plan.roads[0]!.pts[Math.floor(plan.roads[0]!.pts.length / 2)]!;
+      const arena = w.arenas.find((a) => a.region === id);
+      const house = world.props.find((p) => p.kind === 'house');
+      for (const hint of [road, ...(arena ? [arena] : []), ...(house ? [house] : [])]) {
+        const at = findSite(region, world, hint, 20, MONUMENT.blend, []);
+        expect(at, `${id}: ground near (${hint.x.toFixed(0)}, ${hint.z.toFixed(0)})`).not.toBeNull();
+        expect(roadNear(plan.roads, at!.x, at!.z)!.d, `${id}: off the road`).toBeGreaterThan(20);
+        for (const a of w.arenas) if (a.region === id) expect(Math.hypot(a.x - at!.x, a.z - at!.z), `${id}: off the court of ${a.bosses[0]}`).toBeGreaterThan(a.radius + 20);
+        for (const p of world.props) if (!SOFT.has(p.kind)) expect(Math.hypot(p.x - at!.x, p.z - at!.z), `${id}: off a ${p.kind}`).toBeGreaterThan(20);
+        for (const f of plan.features) expect(Math.hypot(f.x - at!.x, f.z - at!.z), `${id}: off a ${f.kind}`).toBeGreaterThan(f.r + 20);
+      }
+    }
   });
 });

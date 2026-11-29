@@ -1,6 +1,6 @@
 /**
  * The blueprints of the waking world's country and coast (data/monumentsWaking.ts): a covered bridge over a gully, a great barn and its
- * silo, a mill with its wheel and stack, a wreck on the strand, a windmill, a market arcade between two porticos, a mine's head, a
+ * silo, a mill with its wheel, a wreck on the strand, a branch line's station, a windmill, a market arcade between two porticos, a mine's head, a
  * chambered barrow under its stones, and an iron furnace with its kilns. Each lays its ground, its pieces, its guard's posts and its chest.
  */
 
@@ -48,16 +48,16 @@ export function greatBarn(k: Kit): void {
 
 export function mill(k: Kit): void {
   k.radius = 21;
-  k.ground = paving('cobble', [0.48, 0.46, 0.44], { gain: 1.05 });
+  k.ground = paving('dirt', EARTH, { gain: 1 });
   k.mound([[9, -7.2], [9, -11], [-9, -11], [-9, -7.2]], -2.2, 1.6); // the race
-  hall(k, 0, 0, 7.5, 5, 8.4, { stuff: 'brick', v: 2, door: 3.4, sides: 0, roof: 'broken', rise: 3.6 });
-  k.built('work_wheel', 1, -6.6, [3.9, 0.9, 7.8], { y: -2.2, face: 90, walk: true });
-  k.model('px_chimney', -9.6, 4.6, { height: 21, s: 1.25, face: 0 });
-  hall(k, -3, 10.5, 3.4, 3, 3.6, { stuff: 'brick', door: 0, sides: 2.6, roof: 'gable', rise: 2 });
+  hall(k, 0, 0, 7.5, 5, 7.6, { v: 2, door: 3.4, sides: 0, roof: 'broken', rise: 5.4, thick: 1 }); // fieldstone, its roof fallen in
+  k.built('work_wheel', 1, -6.6, [4.4, 1, 8.8], { y: -2.2, face: 90, walk: true });
+  k.built('work_wheel', -5, 6.4, [1.6, 0.4, 3.2], { face: 90, walk: true }); // a spare stone's frame, leaned on the wall
+  hall(k, -3, 10.5, 3.4, 3, 3.4, { stuff: 'wood', door: 0, sides: 2.6, roof: 'gable', rise: 2, thick: 0.4 });
   for (const s of [-1, 1]) k.wall('work_wall', [9, -9.1 + s * 2.6], [-9, -9.1 + s * 2.6], 0.9, 0.5, { y: 0 });
-  for (const [a, c] of [[3.4, 2.6], [4.6, 3.4], [-5, -3.2]] as const) k.model('ms_barrel', a, c, { round: true });
-  k.model('wk_generator', -2.4, 2.7, { face: 90 });
-  for (const s of [-1, 1]) k.prop('lamp', 10.5, s * 4.8);
+  k.wall('work_wall', [12, -9.1], [18, -9.1], 2.6, 0.5, { stuff: 'wood', v: 0, y: 0.6, walk: true }); // the flume that fed it
+  for (const [a, c] of [[3.4, 2.6], [4.6, 3.4], [-5, -3.2]] as const) k.model('rn_barrel', a, c, { round: true });
+  k.model('rn_cart', 12.5, 4.5, { face: 70 });
   k.chest(-5.6, -0.6);
   k.flask(-3, 10.5);
   for (const [a, c] of [[4, 0], [0, -2.4], [0, 2.6], [-2.6, -2.6], [12, 0], [14, 6], [4, 9.5], [-13, -2]] as const) k.post(a, c);
@@ -67,15 +67,41 @@ export function shipwreck(k: Kit): void {
   k.radius = 21;
   k.ground = paving('sand', [0.5, 0.48, 0.44], { gain: 1 });
   k.model('wreck', -4, 0, { s: 1.35, face: 115, keep: 0.6 });
-  k.model('px_hull', 12, -12.5, { s: 1.2, face: 20, keep: 0.6 });
-  k.model('px_mast', 6, 14.5, { height: 15, face: 0, round: true, keep: 0.6 });
-  k.model('px_anchor', 16.5, 6.5, { s: 1.8, face: 60, round: true });
-  for (const [a, c, id] of [[15.5, -5.4, 'barrel'], [16.8, -4.4, 'barrel'], [3, 11.5, 'crate'], [0, 17, 'rowboat']] as const) k.model(id, a, c, { face: a * 61, round: id === 'barrel' });
+  k.model('wreck', 13, -12.5, { s: 0.62, face: 250, keep: 0.6 }); // her stern, broken off and thrown further up
+  for (const [a, c, h] of [[6, 14.5, 14], [-2, -14, 9]] as const) { // two spars driven into the sand
+    k.built('work_column', a, c, [0.32, 0.32, h], { v: 1, stuff: 'wood', round: true });
+    k.built('work_lintel', a, c, [3.2, 0.14, 0.3], { y: h * 0.72, walk: true, stuff: 'wood', face: a * 20 });
+  }
+  for (const [a, c, id] of [[15.5, -5.4, 'barrel'], [16.8, -4.4, 'barrel'], [3, 11.5, 'crate'], [0, 17, 'rowboat'], [16.5, 6.5, 'cannon'], [14.6, 8, 'crate']] as const) k.model(id, a, c, { face: a * 61, round: id === 'barrel' });
   for (const [a, c, id] of [[-12, -12, 'rocks_sand_a'], [-15, 9, 'rocks_sand_b']] as const) k.model(id, a, c, { round: true, face: 40 });
   for (const s of [-1, 1]) brazier(k, 19, s * 9);
   k.chest(10, 0);
   k.flask(8, 3);
   for (const [a, c] of [[12, 3], [13, -2], [8, -5], [9, 6.5], [15, 1], [17, -1.4], [11.5, 9.5], [5.5, 5.5]] as const) k.post(a, c);
+}
+
+/** A branch line's station, given up: the rails, a platform and its house, a water tank on stilts, a car left on the line. */
+export function depot(k: Kit): void {
+  k.radius = 22;
+  k.ground = paving('gravel', [0.44, 0.44, 0.42], { gain: 1 });
+  for (const a of [-5.7, -4.3]) k.court.run('ms_rail', [a, -20], [a, 20], { walk: true });
+  k.mound([[5.6, 12], [5.6, -12], [-1.8, -12], [-1.8, 12]], 0.8, 1.6); // the platform
+  k.built('work_floor', 1.9, 0, [11.8, 3.5, 0.3], { y: 0.8, walk: true, stuff: 'wood', face: 0 });
+  hall(k, 2.6, 0, 2.3, 6, 4.2, { y: 0.8, stuff: 'clapboard', v: 2, door: 2.4, back: 2.4, roof: 'hip', rise: 2.8, thick: 0.4 });
+  row([-1, 9], [-1, -9], 5, (a, c) => k.built('work_column', a, c, [0.14, 0.14, 3.6], { y: 0.8, v: 1, stuff: 'wood', round: true })); // the canopy's posts
+  k.built('work_roof', -0.4, 0, [10.4, 1.3, 0.7], { y: 4.4, walk: true, face: 0, v: 0 });
+  for (const [da, dc] of [[1.5, 1.5], [1.5, -1.5], [-1.5, 1.5], [-1.5, -1.5]] as const) k.built('work_column', -11 + da, 13 + dc, [0.24, 0.24, 7], { v: 1, stuff: 'wood', round: true });
+  k.model('wk_tank', -11, 13, { y: 7, walk: true, round: true, keep: 0.5 });
+  k.built('work_cap', -11, 13, [2.5, 2.5, 2], { y: 9.8, walk: true, v: 10 });
+  k.built('work_wall', -5, -9, [4.6, 1.35, 3.1], { y: 0.5, face: 0, stuff: 'wood' }); // a box car, left where it stopped
+  k.built('work_roof', -5, -9, [4.7, 1.4, 0.5], { y: 3.6, walk: true, face: 0, stuff: 'metal' });
+  k.built('work_column', -8, 3, [0.13, 0.13, 9], { v: 1, stuff: 'metal', round: true }); // the signal
+  k.built('work_lintel', -8, 2.1, [1.1, 0.08, 0.32], { y: 8.2, walk: true, stuff: 'metal', face: 0 });
+  for (const [a, c, id] of [[4.6, 8.6, 'crate'], [4.9, -8.4, 'barrel'], [9.5, -6, 'rn_cart']] as const) k.model(id, a, c, { face: a * 37, round: id === 'barrel', y: a < 5.4 ? 0.8 : 0 });
+  for (const c of [-14, 14]) k.prop('lamp', 8.5, c);
+  k.chest(2.6, 0);
+  k.flask(4.4, -3);
+  for (const [a, c] of [[2.6, 3.4], [2.6, -3.4], [7.6, 4], [-2.8, 0], [9, 0.5], [10, -3], [-8.5, -3], [-9, 8]] as const) k.post(a, c);
 }
 
 export function windmill(k: Kit): void {
