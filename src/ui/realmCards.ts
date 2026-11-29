@@ -12,6 +12,7 @@ import { getRegion } from '../data/regions';
 import { CARD } from '../data/uiMood';
 import { gatePlace, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
+import { grave, landGrade } from '../systems/threat';
 import type { Banner } from './banner';
 import { realmTint } from './inkTitle';
 import { saidUnderVeil } from './loreLine';
@@ -36,7 +37,8 @@ export function createRealmCards(g: Game, banner: Pick<Banner, 'show'>, held: ()
     const told = g.overworld?.told;
     const first = !!region && !!told && !told.has(SEEN + region);
     const key = first && !saidUnderVeil(region!) ? epigraphKey(region) : undefined; // (the veil may have said it on the way)
-    const args: Waiting['args'] = [name.toUpperCase(), first ? 'realm' : 'place', undefined, key ? t(key) : '', region ? realmTint(region) : undefined];
+    const grade = region ? landGrade(g, region) : null; // 2026-11-28: a realm whose horrors ask more than the investigator has says so under its name, each time it is come into
+    const args: Waiting['args'] = [name.toUpperCase(), first ? 'realm' : 'place', grave(grade) ? t(`threat.land.${grade}`).toUpperCase() : undefined, key ? t(key) : '', region ? realmTint(region) : undefined];
     if (waiting?.args[1] === 'realm' && args[1] === 'place' && !region) return; // (a realm's first card is not given up for a place's)
     waiting = { args, region, at: performance.now() };
   };
