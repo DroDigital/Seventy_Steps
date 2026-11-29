@@ -157,17 +157,19 @@ describe('the monuments: part of the land they stand in', () => {
     for (const id of ['arkham', 'providence', 'dreamlands', 'rlyeh']) {
       const region = REGIONS.find((r) => r.id === id)!;
       const plan = planOf(id);
-      const world = { roads: plan.roads, features: plan.features, ways: plan.ways, props: [...plan.props.values()].flat() };
+      const own = new Set(monumentsOf(id).flatMap((m) => m.props));
+      const world = { roads: plan.roads, features: plan.features, ways: plan.ways, props: [...plan.props.values()].flat().filter((p) => !own.has(p)) };
       const road = plan.roads[0]!.pts[Math.floor(plan.roads[0]!.pts.length / 2)]!;
       const arena = w.arenas.find((a) => a.region === id);
       const house = world.props.find((p) => p.kind === 'house');
       for (const hint of [road, ...(arena ? [arena] : []), ...(house ? [house] : [])]) {
-        const at = findSite(region, world, hint, 20, MONUMENT.blend, []);
+        const at = findSite(region, world, hint, 12, MONUMENT.blend, monumentsOf(id)); // (a small one: the realm's own have the broad ground)
         expect(at, `${id}: ground near (${hint.x.toFixed(0)}, ${hint.z.toFixed(0)})`).not.toBeNull();
-        expect(roadNear(plan.roads, at!.x, at!.z)!.d, `${id}: off the road`).toBeGreaterThan(20);
-        for (const a of w.arenas) if (a.region === id) expect(Math.hypot(a.x - at!.x, a.z - at!.z), `${id}: off the court of ${a.bosses[0]}`).toBeGreaterThan(a.radius + 20);
-        for (const p of world.props) if (!SOFT.has(p.kind)) expect(Math.hypot(p.x - at!.x, p.z - at!.z), `${id}: off a ${p.kind}`).toBeGreaterThan(20);
-        for (const f of plan.features) expect(Math.hypot(f.x - at!.x, f.z - at!.z), `${id}: off a ${f.kind}`).toBeGreaterThan(f.r + 20);
+        expect(roadNear(plan.roads, at!.x, at!.z)!.d, `${id}: off the road`).toBeGreaterThan(12);
+        for (const a of w.arenas) if (a.region === id) expect(Math.hypot(a.x - at!.x, a.z - at!.z), `${id}: off the court of ${a.bosses[0]}`).toBeGreaterThan(a.radius + 12);
+        for (const p of world.props) if (!SOFT.has(p.kind)) expect(Math.hypot(p.x - at!.x, p.z - at!.z), `${id}: off a ${p.kind}`).toBeGreaterThan(12);
+        for (const f of plan.features) expect(Math.hypot(f.x - at!.x, f.z - at!.z), `${id}: off a ${f.kind}`).toBeGreaterThan(f.r + 12);
+        for (const m of monumentsOf(id)) expect(Math.hypot(m.x - at!.x, m.z - at!.z), `${id}: off ${m.def.id}`).toBeGreaterThan(m.radius + 12);
       }
     }
   });

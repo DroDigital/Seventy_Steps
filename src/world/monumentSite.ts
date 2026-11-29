@@ -29,7 +29,6 @@ export interface SiteWorld {
 export const SOFT: ReadonlySet<PropKind> = new Set<PropKind>(['tree', 'pine', 'rock', 'bush', 'stump', 'log', 'monolith', 'pillar', 'grave', 'cross', 'ruin', 'wall', 'fence', 'obelisk']);
 
 export const SITE = {
-  reach: 330, // metres from the place its row names that ground is looked for
   step: 6,
   apart: 60, // metres between two monuments' grounds, at the least
   relief: [8, 14, 40], // metres the land may rise and fall under it: strictly, then with narrower margins, then at the last
@@ -63,6 +62,7 @@ export function findSite(region: RegionDef, world: SiteWorld, hint: XZ, radius: 
   const w = worldLayout();
   const rc = regionRect(region);
   const inset = radius + blend + 4; // its ground and the slope about it within its own realm
+  const reach = Math.hypot(rc.x1 - rc.x0, rc.z1 - rc.z0); // the whole realm is looked over, nearest first
   const safe = [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)];
   const arenas = w.arenas.filter((a) => a.region === region.id);
   const built = world.props.filter((p) => !SOFT.has(p.kind));
@@ -88,7 +88,7 @@ export function findSite(region: RegionDef, world: SiteWorld, hint: XZ, radius: 
   };
   for (let pass = 0; pass < SITE.margin.length; pass++) {
     const [k, relief] = [SITE.margin[pass]!, SITE.relief[pass]!];
-    for (let d = 0; d <= SITE.reach; d += SITE.step) {
+    for (let d = 0; d <= reach; d += SITE.step) {
       const n = d === 0 ? 1 : Math.ceil((2 * Math.PI * d) / SITE.step);
       for (let i = 0; i < n; i++) {
         const [x, z] = [hint.x + Math.sin((i / n) * 6.2832) * d, hint.z + Math.cos((i / n) * 6.2832) * d];
