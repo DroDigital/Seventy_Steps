@@ -49,7 +49,7 @@ export const edgeAt = (level: number): number => edgeOf(Math.min(level, STONE_LE
 /** What reinforcement adds to a melee blow from `attacker` (1 for anyone but the investigator). */
 export const edge = (g: Game, attacker: Entity): number => {
   if (attacker !== g.player.id) return 1;
-  const held = heldReinforcement(g); // (in a horror's fight its star-stones to its measure, its shards in full: measure.ts, 2026-11-29)
+  const held = heldReinforcement(g); // (in a horror's fight its star-stones to its measure, its shards in full where the road's own weapon has its five: measure.ts, 2026-11-29)
   return edgeOf(held.stones, held.shards);
 };
 

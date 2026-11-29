@@ -131,7 +131,7 @@ export type LevelId = keyof typeof LEVELS;
 /**
  * The horror's measure (2026-11-29, systems/measure.ts): in a horror's fight the levels the investigator has bought count only to `levels` for each attribute
  * past its standing's, nine in all, however they were spent (past them a level is taken from the attribute furthest past the standing's), and the weapon's
- * star-stones to `edge` past its standing's reinforcement; a shard's level always counts. The one who came prepared has an edge, never a walk-over, and a
+ * star-stones to `edge` past its standing's reinforcement; a shard's level counts in full where the standing's own weapon has its five (2026-11-29, last). The one who came prepared has an edge, never a walk-over, and a
  * horror met late is as it was made.
  */
 export const MEASURE = { levels: 3, edge: 1 };

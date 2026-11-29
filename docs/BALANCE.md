@@ -84,19 +84,19 @@ Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 
 
 ## At the cap
 
-The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vigour, 30 Endurance, 30 Might, which give 640 health, 340 stamina and blows of 1.96) and the cane at +10. The horrors are as they are at the standing; the investigator is held to each horror's measure (`systems/measure.ts`): their levels count to 9 more in all than its standing's, however spent, the cane's star-stones to +1 past its reinforcement and its shards' levels in full, so these fights are a little easier than at the standing, never a walk-over. **Our health** is the health the measure leaves them in the fight, and the lives are weighed against it. Dagon and Hydra's combined encounter is additionally bounded in `tests/seaBosses.test.ts`.
+The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vigour, 30 Endurance, 30 Might, which give 640 health, 340 stamina and blows of 1.96) and the cane at +10. The horrors are as they are at the standing; the investigator is held to each horror's measure (`systems/measure.ts`): their levels count to 9 more in all than its standing's, however spent, the cane's star-stones to +1 past its reinforcement and its shards' levels in full only where the standing's cane has its five (the first table's *Cane +* at 5), so these fights are a little easier than at the standing, never a walk-over. **Our health** is the health the measure leaves them in the fight, and the lives are weighed against it. Dagon and Hydra's combined encounter is additionally bounded in `tests/seaBosses.test.ts`.
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 30/30/30 | 10 | 750 | 23 | 79 | 224 | 4 | 0.14 | 0 |
-| 2 | Charles le Sorcier | 30/30/30 | 10 | 800 | 20 | 77 | 256 | 4 | 0.12 | 0 |
-| 3 | The Outsider | 30/30/30 | 10 | 1150 | 22 | 88 | 272 | 4 | 0.12 | 0 |
-| 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 16 | 92 | 288 | 4 | 0.12 | 0 |
-| 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 22 | 103 | 288 | 5 | 0.12 | 0 |
-| 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 49 | 211 | 304 | 5 | 0.23 | 0 |
-| 7 | The Hound | 30/30/30 | 10 | 1450 | 21 | 210 | 320 | 5 | 0.22 | 0 |
-| 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 29 | 115 | 320 | 5 | 0.12 | 0 |
-| 9 | The Unnamable | 30/30/30 | 10 | 2000 | 33 | 259 | 336 | 6 | 0.23 | 0 |
+| 1 | Dr. Muñoz | 30/30/30 | 10 | 750 | 35 | 115 | 224 | 4 | 0.20 | 0 |
+| 2 | Charles le Sorcier | 30/30/30 | 10 | 800 | 26 | 102 | 256 | 4 | 0.15 | 0 |
+| 3 | The Outsider | 30/30/30 | 10 | 1150 | 30 | 121 | 272 | 4 | 0.17 | 0 |
+| 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 26 | 132 | 288 | 4 | 0.18 | 0 |
+| 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 30 | 153 | 288 | 5 | 0.18 | 0 |
+| 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 84 | 377 | 304 | 5 | 0.41 | 0 |
+| 7 | The Hound | 30/30/30 | 10 | 1450 | 29 | 262 | 320 | 5 | 0.27 | 0 |
+| 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 38 | 157 | 320 | 5 | 0.16 | 0 |
+| 9 | The Unnamable | 30/30/30 | 10 | 2000 | 43 | 302 | 336 | 6 | 0.26 | 0 |
 | 10 | The Black Man | 30/30/30 | 10 | 2900 | 54 | 186 | 336 | 6 | 0.16 | 0 |
 | 11 | The Haunter of the Dark | 30/30/30 | 10 | 1050 | 189 | 924 | 352 | 6 | 0.77 | 0 |
 | 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 37 | 325 | 352 | 7 | 0.24 | 0 |

@@ -51,7 +51,7 @@ export const EN_SCREENS = {
   'sign.echoes': '{n} Echoes',
   'sign.insight': '{n} insight',
   'sign.noStones': 'Not enough star-stones: {cost}, and you carry {have}.',
-  'sign.hint.measure': 'Before a horror the dream holds you to its measure: your levels count to {levels} more in all than one who came there by the road would have, however you spent them, and your weapon’s star-stones to {edge} past its reinforcement; a shard’s level always counts. Everywhere else they count in full.',
+  'sign.hint.measure': 'Before a horror the dream holds you to its measure: your levels count to {levels} more in all than one who came there by the road would have, however you spent them, and your weapon’s star-stones to {edge} past its reinforcement; a shard’s level counts only where their weapon would bear all five. Everywhere else they count in full.',
   'sign.noShards': 'Past its fifth level a weapon takes a shard of the Shining Trapezohedron. They lie in the chests of the land’s secrets, the ? on the map; you carry {have}.',
   'sign.shardPrice': '{n} shard',
   'sign.hint.shards': 'Past the fifth level, to the tenth, each level takes a shard of the Shining Trapezohedron, found in the chests of the land’s secrets, and adds {past}%.',
