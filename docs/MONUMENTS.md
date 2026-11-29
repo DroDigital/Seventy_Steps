@@ -22,7 +22,7 @@ inside that structure.
 | Pnakotus | The Vaulted Hall of the Great Race · The Watchers' Platform · The Avenue of the Crawling Kings |
 | K'n-yan | The Temple of Tulu · The Amphitheatre of Tsath · The Sealed Gate of Yoth |
 | Mu & R'lyeh | The Copper Temple of the Goat · The Hall of a Hundred Pillars · The Spire of Wrong Angles |
-| Yuggoth | The Bridge over the Pitch · The Windowless Tower · The Cylinder Works |
+| Yuggoth | The Bridge over the Pitch · The Tower of Black Tiers · The Cylinder Works |
 | Beyond the Gate | The Coffin-Shaped Clock · The Titan Arch · The Spires of Kythanil |
 | Dreamlands | Thon and Thal · The Palace of the Seventy Delights · The Sixteen-Sided Temple · The Winged Lions of Sarkomand |
 | The Cloud Summit | The Stair Cut for Gods · The Last Hermitage · The Bell above the Cloud |

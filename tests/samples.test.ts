@@ -86,8 +86,9 @@ describe('playing them (render/audio)', () => {
   });
 
   it('strides lengthen with pace; a moment is reached once; spots come within their interval; far sounds are dull', () => {
-    expect(strideAt(1)).toBeCloseTo(0.75);
-    expect(strideAt(6.4)).toBeCloseTo(1.3);
+    expect(strideAt(1)).toBeCloseTo(0.66, 1); // (2026-11-28: the ground the drawn legs cover between two heel strikes, render/stridePhase.ts)
+    expect(strideAt(4.2)).toBeCloseTo(1.19, 1);
+    expect(strideAt(6.4)).toBeCloseTo(1.61, 1);
     expect(strideAt(4)).toBeGreaterThan(strideAt(2));
     expect(reached(5, 6, 3)).toBe(true);
     expect(reached(5, 6, 5)).toBe(false);

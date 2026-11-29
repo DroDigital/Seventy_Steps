@@ -47,7 +47,7 @@ export const MONUMENTS_DEEP: readonly MonumentDef[] = [
   // Yuggoth.
   { id: 'yuggoth_pitch_bridge', region: 'yuggoth', at: { site: [244, 244, 155] }, monument: { form: 'great_bridge', glow: 'green' }, name: 'The Bridge over the Pitch', kind: 'tale', story: 'The Whisperer in Darkness',
     line: 'A cyclopean bridge over a black river, built by a race gone before the fungi came. They use it. They do not look down.', foes: { ids: ['mi_go', 'venusian_man_lizard'], n: 6 }, hoard: 6600 },
-  { id: 'yuggoth_windowless_tower', region: 'yuggoth', at: { site: [400, 280, 271] }, monument: { form: 'terraced_tower', glow: 'green' }, name: 'The Windowless Tower', kind: 'den', story: 'The Whisperer in Darkness',
+  { id: 'yuggoth_windowless_tower', region: 'yuggoth', at: { site: [400, 280, 271] }, monument: { form: 'terraced_tower', glow: 'green' }, name: 'The Tower of Black Tiers', kind: 'den', story: 'The Whisperer in Darkness',
     line: 'Tier on tier of black stone and not one window. They need no light. What is kept at the top is kept in the dark for its own good.', foes: { ids: ['mi_go', 'yekubian'], n: 5 }, hoard: 7000, aura: -0.3 },
   { id: 'yuggoth_cylinder_works', region: 'yuggoth', at: { site: [98, 326, 227] }, monument: { form: 'alien_works', glow: 'magenta' }, name: 'The Cylinder Works', kind: 'hoard', story: 'The Whisperer in Darkness',
     line: 'Rows of bright metal cylinders, each with three sockets. One of them says your name as you pass, in a voice you know.', again: 'It asks to be taken home. It does not say where that is.',

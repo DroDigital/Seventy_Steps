@@ -93,6 +93,30 @@ room's floor 1.12 over that), and a long walk is kept easy on the ear by other m
 
 `tests/footing.test.ts` holds the level against round 80's and round 83's, the settling, the sides, the plant and the cloth.
 
+### In step with the legs, and no two alike (2026-11-28)
+
+The steps were counted by a stride length of the foley's own (0.75 m at a walk to 1.3 m at a sprint): 4 a second as he is carried and
+4.9 at a sprint, where his legs take 3.5 and 4. So a step was heard a tenth to a quarter oftener than a boot came down, and never with
+it. And each ground has four takes, which were played whole, alone, exactly a stride apart, loud foot then soft.
+
+- **One stride** (`render/stridePhase.ts`): a step is the ground the drawn legs cover between two heel strikes (`stepLength`: 0.66 m
+  at a creep, 1.19 m as he is carried, 1.61 m at a sprint), and where the investigator's figure is drawn it says where in its stride
+  it is (`GAIT`) and a footfall is heard, its ground's recipe laid and its print left as the boot comes down, on the side it is (the
+  sound is asked for 30 ms ahead: `STRIDE_START.lead`). A standing figure's stride waits at a first step, so a walk begins by setting
+  a boot down, the feet taking turns to lead.
+- **A heel and a ball** (`STEP_VOICE.life.ball`): each footfall is two different takes of its ground, the second 60 ms after the
+  first at a creep and 18 ms at a sprint, at 0.3 to 0.6 of the level, a little higher and with a top end of its own; the heel is at 0.9
+  so the two are as loud as one was (within a decibel). Four takes are twelve pairs, each at its own pitches, balance and gap.
+- **Its own top end and instant** (`tilt`, `late`): the low-pass the ground gives a step (7 kHz where it gives none) is 0.72 to 1.3
+  of itself, and a step lands up to 16 ms after the boot: a person's beat, not a clock's, and never a frame out of step.
+- **None of the last two takes** (`sampler.ts` `pickTake`): of four, so A B A B cannot come up.
+- **The walk's mood wanders** (`mood`, `footing.ts` `createStepMood`): every 12 to 24 s, eased over 3, the softer foot of the pair is
+  softer by another amount (0.04 to 0.16) or becomes the other foot, the steps brighter or duller, more heel or more ball. Their
+  level is not the mood's to move (the settling has it, and its floor is kept). A walk begins as it always did (the left foot at 0.86).
+
+`tests/stridePhase.test.ts` holds the one stride (a footfall for every heel, at 60, 144 and 240 pictures a second),
+`tests/stepLife.test.ts` the step's voice. Measured, not heard: listen on a long walk.
+
 ## Dungeons (round 124)
 
 Every vault, crypt, cellar, sewer, mine, archive and stair of the dream played one recording of a cave and one of a grotto's drips (5.7
@@ -166,6 +190,49 @@ goes through one level, `MOUNT_MIX.level` (0.5, −6 dB; the recordings' voice i
 and softer, the footfall beneath the hooves and the skeletons' drone are lower, and `tests/mountAudio.test.ts` holds each sound between −28 and −17 dBFS rms (asides to −36) with
 a gallop about as loud overall as a fight (−19 to −22). The levels were measured, not heard: a listen is still owed. A recorded set can replace a
 recipe: add it to `plannedSounds` once its files exist.
+
+### Under the realm, and alive (2026-11-28)
+
+Asked: riding the chariot or driving the car "takes away from the atmosphere", "sounds static" and is "too loud and annoying after
+some time". Measured with `tools/ride_ab.mjs` (a 74 s scripted ride through the game's own ride audio in an `OfflineAudioContext`, with
+Arkham's wind and crickets beside it on the bed bus, through the game's limiter; loudness K-weighted, ungated): the ambience alone is
+about −21.4 LUFS; a gallop was −21 and the car at speed −18, level with the realm and 3 dB over it, so the ride added 2.8 and 4.8 dB to
+the whole. Its beds were white noise three ways (a roar under 190 Hz, a roll under a low-pass, a band of wind swelling on a 4.3 s sine)
+and the car four oscillators: the car's loudness moved ±0.6 dB over a minute with two thirds of it under 150 Hz, and the spectrogram is
+straight harmonic lines.
+
+- **The wheels are grit** (`render/audio/rideTextures.ts`): for each ground a 7 s loop drawn in code of grains under the rim, in patches
+  (stretches of gravel and bare earth), a low roll swelling with them and ruts now and then, softened over 3 kHz; the shallows a wash with bubbles. Two
+  heads, panned apart and a hair apart in rate (two wheels are never in step), read at the rate the speed asks (0.5 at a crawl to 1.2 at the
+  gallop): faster, the grit comes thicker and brighter. Grounds crossfade; a soaked ground (`render/wetness.ts`) lays the wash under the
+  grit and a splash under each hoof. The body's rumble is those wheels through its low resonance, not a noise of its own.
+- **The engine is firings** (`render/audio/carEngine.ts`): a 6 s loop of 40 firings a second, each a pressure pulse with the pipe's ring
+  after it, each a little different in strength (13%) and moment (1.2%), the four cylinders a little uneven; read at the rate the note
+  asks (22 Hz idling to 80), through the old saturation, manifold and throttle-opened throat. The intake breathes with the firings, the
+  rate wanders a little (an old carburettor's lope at idle, a foot that never holds still under way), the low gears' whine is faint and
+  only under load, and a slope climbed loads it.
+- **The air is the world's wind** (`airAgainst` in `mountAudio.ts`): what riding adds to the realm's own wind noise, from the rig's speed
+  against the wind of `render/windField.ts` (its bearing, the very gust the grass bends to, the weather's strength): a head wind
+  louder, a tail wind quieter, a gust as it comes; low and soft (260 to 900 Hz), clear of the band of the realm's wind and crickets.
+- **The ear settles** (`render/audio/rideEar.ts`, `RIDE_EAR` in `data/rideTuning.ts`): after 10 s at one pace on one ground the ride
+  eases over 30 s, the beds to 0.62 of their level, the hooves and the car's cues to 0.8, the engine to 0.7 (0.6 standing); unsteady
+  (a spurt, a stop, a hard turn) it comes back three times as fast, and a new gait, ground or a hard pull is heard whole at once.
+- **The hooves**: 3 dB softer at the gallop and 2 at a walk (`hoofLevel`); a canter's and gallop's leading fore strikes hardest and its first
+  hind lightest; two feet landing together are a flam (the second a frame behind and softer); each beat strays ±1.5 dB and one in ten
+  falls soft on earth; the clacks of road and stone and the gallop's sub-bass thump are softer.
+- **The car's cues** (`render/audio/carAudio.ts`, `CAR_CUES`): a pop was drawn at even odds on every frame the car slowed fast (a dozen
+  in a third of a second, at every lift of the stick) and the brakes' scrub sounded on every slowing (the car is slowed at 15 m/s² for any
+  reason). Now a lift after 1.2 s of throttle is a burble of two to four pops dying away (not again for 2.5 s), the brakes sound only on
+  a stop from 6 m/s, and a gear is heard going up, not down.
+- **A 38 Hz high-pass** on the beds' bus: nothing an ear hears there, only a speaker's labour and the limiter's.
+
+After (same ride, same seed): a gallop −27.1 LUFS fresh and −28.6 after half a minute (dirt; road a dB or two louder), a walk −34, the car
+−27.3 at speed settling to −29.6 and −36.2 idling; beside the ambience the ride adds 0.6 to 0.7 dB to the whole. Over the long gallop the
+chariot's 100 ms band levels move ±2.3 to ±5.1 dB (they moved ±1.8 to ±3.7). The wheels' loops are drawn at 12 kHz, ahead of the ride, a
+few hundredths of a second each, one a task (17 to 32 ms; the engine's 3). `tests/mountAudio.test.ts` holds each one-shot between −31 and
+−19 dBFS rms (asides to −38); `tests/rideSound.test.ts` the textures, the settling, the accents and flams, the air and the car's cues.
+Render it again with `npx vite --port 5190` and `node tools/ride_ab.mjs <out dir> 5190` (cases: `chariot-dirt`, `car-road-amb`,
+`chariot-dirt-wet`, …).
 
 The reins and the horse (round 57) are heard too, from state the simulation keeps (`MountState.reins`, `systems/mountReins.ts`: counters
 the sound reads once each, so nothing plays twice and nothing late): the horse's huff (`HORSE_URGE`) a beat behind a slap of the reins on three of four (the slap itself is not heard: round 60, "annoying over time"); a hard pull (the stick let go: not the sprint let go at a gallop, which is only an easing of the hands) is the blow through the nose (`HORSE_HALT`), hooves
