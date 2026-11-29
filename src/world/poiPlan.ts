@@ -121,7 +121,6 @@ function mazeProps(cx: number, cz: number, rng: Rng): { props: Prop[]; cell: (i:
 
 /** `open`: whether (x, z) may be built or stood on at all (not on a site's ground, nor on the trail to an arena's gate; regionPlan.ts). */
 export function planPois(region: RegionDef, features: readonly Feature[], props: readonly Prop[], posts: readonly SpawnPoint[], defs: readonly PoiDef[] = poisOf(region.id), open: (x: number, z: number) => boolean = () => true): PoiPlan {
-  const free = open;
   const plan: PoiPlan = { sites: [], props: [], spawns: [] };
   if (!defs.length) return plan;
   const base = groundOf(region, props);
@@ -141,19 +140,19 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
     } else {
       const { near, as } = def.at;
       const grounds = monumentsOf(region.id); // (a secret found on the land keeps off a monument's ground)
-      const open = (px: number, pz: number): boolean => free(px, pz) && grounds.every((m) => Math.hypot(m.x - px, m.z - pz) > m.radius + MAZE_HALF);
+      const offWorks = (px: number, pz: number): boolean => open(px, pz) && grounds.every((m) => Math.hypot(m.x - px, m.z - pz) > m.radius + MAZE_HALF);
       const [cx, cz] = ((p) => [p.x, p.z])(toWorld(region, near));
       if (as === 'clearing') {
         const roomy = (x: number, z: number): boolean => {
           const h = ground(x, z);
           if (posts.some((p) => Math.hypot(p.at.x - x, p.at.z - z) < MAZE_HALF + 4) || !base.clear(x, z)) return false;
-          for (let a = -MAZE_HALF - 2; a <= MAZE_HALF + 2; a += 4) for (let b = -MAZE_HALF - 2; b <= MAZE_HALF + 2; b += 4) if (base.solid(x + a, z + b) || !open(x + a, z + b) || Math.abs(ground(x + a, z + b) - h) > 2.2) return false;
+          for (let a = -MAZE_HALF - 2; a <= MAZE_HALF + 2; a += 4) for (let b = -MAZE_HALF - 2; b <= MAZE_HALF + 2; b += 4) if (base.solid(x + a, z + b) || !offWorks(x + a, z + b) || Math.abs(ground(x + a, z + b) - h) > 2.2) return false;
           return true;
         };
         const at = nearest(region, cx, cz, roomy);
         if (at) spot = { ...at, r: MAZE_HALF };
       } else {
-        const at = nearest(region, cx, cz, (x, z) => (as === 'shore' ? shoreAt(x, z) : cliffAt(x, z)) && base.clear(x, z) && open(x, z), as === 'shore' ? 4 : 30);
+        const at = nearest(region, cx, cz, (x, z) => (as === 'shore' ? shoreAt(x, z) : cliffAt(x, z)) && base.clear(x, z) && offWorks(x, z), as === 'shore' ? 4 : 30);
         if (at) spot = { ...at, r: 14 };
       }
     }
