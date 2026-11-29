@@ -129,17 +129,19 @@ def _run_life(u, ch):
     fold = sin(a + 0.35)
     ch.add('hips', (0.0, -0.07 + 0.055 * sin(a + 2.3), 0.03 * cos(a)))
     ch.add('hips_rot', (-7.0 * fold, 0, 2.0 * sin(a)))
-    ch.add('spine', (9.0 + 11.0 * fold, 0, 0))
+    ch.add('spine', (7.0 + 8.0 * fold, 0, 0))
     ch.add('chest', (8.0 + 9.0 * fold, 0, 3.0 * sin(a + 0.8)))
     ch.add('neck', (-10.0 - 9.0 * fold, 0, 0))
     ch.add('head', (-8.0 - 7.0 * fold, 0, -3.0 * sin(a + 0.8)))
     ch.add('jaw', (10 + 7 * sin(a + 1.2), 0, 0))  # it runs open-mouthed
     ch.add('earL', (24 + 6 * fold, 0, 0))
     ch.add('earR', (20 + 8 * fold, 0, 0))  # ears laid back
+    ch['kneeL'] = (0.85, 0.1, 1.0)  # the knees come up outside the ribs as it gathers, not through them
+    ch['kneeR'] = (-0.85, 0.1, 1.0)
 
 
 walk = gait('walk', 54, 0.9, 0.68, {'hoofL': 0.0, 'handL': 0.25, 'hoofR': 0.5, 'handR': 0.75}, (0.1, 0.075), {'hand_in': 0.9}, _walk_life)
-run = gait('run', 32, 2.1, 0.34, {'handL': 0.0, 'handR': 0.09, 'hoofR': 0.48, 'hoofL': 0.6}, (0.16, 0.14), {'hand_in': 0.86, 'hoof_z': 0.16, 'hand_z': 0.05}, _run_life)
+run = gait('run', 32, 2.1, 0.34, {'handL': 0.0, 'handR': 0.09, 'hoofR': 0.48, 'hoofL': 0.6}, (0.16, 0.14), {'hand_in': 0.86, 'hoof_z': 0.1, 'hand_z': 0.05}, _run_life)
 
 
 def turn(sk, mod):
@@ -257,22 +259,27 @@ def bite(sk, mod):
           handL=hl + [0, 0.02, 0.0], handR=hr, curlL=(14,), curlR=(14,), earL=(20, 0, 0), earR=(16, 0, 0))
     c.key(12, ease='smooth', hips=(0.02, -0.07, -0.11), hips_rot=(-9, 0, 0), spine=(-7, 0, 0), chest=(-9, 7, 3), neck=(-11, 6, 0), head=(-20, 13, 9), jaw=(33, 0, 0),
           handL=hl + [0, 0.03, 0.0], handR=hr, curlL=(20,), curlR=(20,), earL=(26, 0, 0), earR=(22, 0, 0))
-    # the strike: thrown forward off the hands (they leave the ground while the body is carried), the neck out
-    c.key(h0 - 2, ease='in', hips=(0.0, -0.02, 0.05), hips_rot=(4, 0, 0), spine=(8, 0, 0), chest=(10, -2, 0), neck=(4, -2, 0), head=(-6, -3, 0), jaw=(36, 0, 0),
-          handL=hl + [0, 0.1, 0.04], handR=hr + [0, 0.12, 0.06], handL_rot=(28, 0, 0), handR_rot=(32, 0, 0), curlL=(24,), curlR=(24,), earL=(30, 0, 0), earR=(28, 0, 0))
-    c.key(h0, ease='linear', hips=(0.0, -0.05, 0.16), hips_rot=(8, 0, 0), spine=(13, 0, 0), chest=(15, -5, -2), neck=(7, -5, 0), head=(3, -9, -4), jaw=(30, 0, 0),
-          handL=hl + [0, 0.07, 0.08], handR=hr + [0, 0.08, 0.1], handL_rot=(20, 0, 0), handR_rot=(22, 0, 0), curlL=(16,), curlR=(16,), earL=(30, 0, 0), earR=(28, 0, 0))
-    c.key(h0 + 2, ease='linear', hips=(0.0, -0.06, 0.2), hips_rot=(9, 0, 0), spine=(14, 0, 0), chest=(16, -6, -2), neck=(8, -6, 0), head=(6, -11, -5), jaw=(-1, 0, 0),
-          handL=hl + [0, 0.03, 0.1], handR=hr + [0, 0.04, 0.12], handL_rot=(8, 0, 0), handR_rot=(10, 0, 0), curlL=(6,), curlR=(6,), earL=(28, 0, 0), earR=(26, 0, 0))
+    # the strike: thrown forward off the hands (they leave the ground while the body is carried), the neck out, the jaws level with their mark
+    c.key(h0 - 2, ease='in', hips=(0.0, -0.05, 0.12), hips_rot=(2, 0, 0), spine=(3, 0, 0), chest=(2, -2, 0), neck=(-6, -2, 0), head=(-12, -3, 0), jaw=(36, 0, 0),
+          handL=hl + [0, 0.1, 0.1], handR=hr + [0, 0.12, 0.12], handL_rot=(28, 0, 0), handR_rot=(32, 0, 0), curlL=(24,), curlR=(24,), earL=(30, 0, 0), earR=(28, 0, 0))
+    c.key(h0, ease='linear', hips=(0.0, -0.08, 0.25), hips_rot=(3, 0, 0), spine=(4, 0, 0), chest=(3, -5, -2), neck=(-5, -5, 0), head=(-9, -8, -4), jaw=(30, 0, 0),
+          handL=hl + [0, 0.07, 0.18], handR=hr + [0, 0.08, 0.2], handL_rot=(20, 0, 0), handR_rot=(22, 0, 0), curlL=(16,), curlR=(16,), earL=(30, 0, 0), earR=(28, 0, 0))
+    c.key(h0 + 2, ease='linear', hips=(0.0, -0.09, 0.29), hips_rot=(4, 0, 0), spine=(4, 0, 0), chest=(4, -6, -2), neck=(-4, -6, 0), head=(-7, -10, -5), jaw=(-1, 0, 0),
+          handL=hl + [0, 0.03, 0.21], handR=hr + [0, 0.04, 0.23], handL_rot=(8, 0, 0), handR_rot=(10, 0, 0), curlL=(6,), curlR=(6,), earL=(28, 0, 0), earR=(26, 0, 0))
     # the jaws shut: it worries what it has, a shake of the head
-    c.key(h1, ease='linear', hips=(0.0, -0.06, 0.19), hips_rot=(8, 0, 0), spine=(13, 0, 0), chest=(15, 3, 2), neck=(8, 5, 0), head=(8, 10, 6), jaw=(-1, 0, 0),
-          handL=hl + [0, 0.0, 0.1], handR=hr + [0, 0.0, 0.12], handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), curlL=(0,), curlR=(0,), earL=(22, 0, 0), earR=(22, 0, 0))
-    c.key(h1 + 5, ease='smooth', hips=(0.0, -0.04, 0.12), hips_rot=(5, 0, 0), spine=(8, 0, 0), chest=(9, -4, -2), neck=(4, -4, 0), head=(2, -8, -5), jaw=(5, 0, 0),
-          handL=hl + [0, 0.0, 0.06], handR=hr + [0, 0.0, 0.07], earL=(12, 0, 0), earR=(10, 0, 0))
-    # recovery: it draws back onto its hands, licking its jaws
-    c.key(h1 + 12, ease='smooth', hips=(0.0, -0.01, 0.04), hips_rot=(1, 0, 0), spine=(2, 0, 0), chest=(2, 1, 0), neck=(0, 2, 0), head=(-3, 4, 2), jaw=(10, 0, 0),
-          handL=hl + [0, 0.0, 0.02], handR=hr + [0, 0.0, 0.02], earL=(4, 0, 0), earR=(3, 0, 0))
+    c.key(h1, ease='linear', hips=(0.0, -0.09, 0.28), hips_rot=(4, 0, 0), spine=(4, 0, 0), chest=(4, 3, 2), neck=(-4, 5, 0), head=(-6, 10, 6), jaw=(-1, 0, 0),
+          handL=hl + [0, 0.0, 0.22], handR=hr + [0, 0.0, 0.24], handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), curlL=(0,), curlR=(0,), earL=(22, 0, 0), earR=(22, 0, 0))
+    c.key(h1 + 5, ease='smooth', hips=(0.0, -0.06, 0.2), hips_rot=(3, 0, 0), spine=(3, 0, 0), chest=(3, -4, -2), neck=(-2, -4, 0), head=(-2, -8, -5), jaw=(5, 0, 0),
+          handL=hl + [0, 0.0, 0.22], handR=hr + [0, 0.0, 0.24], handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), earL=(12, 0, 0), earR=(10, 0, 0))
+    # recovery: it draws back, one hand and then the other set back under it, licking its jaws
+    c.key(h1 + 9, ease='smooth', hips=(0.0, -0.04, 0.12), hips_rot=(2, 0, 0), spine=(2, 0, 0), chest=(2, 0, 0), neck=(-1, 0, 0), head=(-3, 0, 0), jaw=(8, 0, 0),
+          handL=hl + [0, 0.07, 0.1], handR=hr + [0, 0.0, 0.24], handL_rot=(16, 0, 0), handR_rot=(0, 0, 0), earL=(8, 0, 0), earR=(6, 0, 0))
+    c.key(h1 + 13, ease='smooth', hips=(0.0, -0.02, 0.06), hips_rot=(1, 0, 0), spine=(1, 0, 0), chest=(1, 1, 0), neck=(0, 2, 0), head=(-3, 4, 2), jaw=(10, 0, 0),
+          handL=hl, handR=hr + [0, 0.07, 0.12], handL_rot=(0, 0, 0), handR_rot=(16, 0, 0), earL=(4, 0, 0), earR=(3, 0, 0))
+    c.key(h1 + 17, ease='smooth', hips=(0.0, -0.01, 0.02), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 1, 0), neck=(0, 1, 0), head=(-1, 2, 1), jaw=(6, 0, 0),
+          handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), earL=(2, 0, 0), earR=(1, 0, 0))
     c.key(f, ease='smooth', **rest)
+
     def hop(fr, ch):  # the hooves leave the ground too while the body is carried: nothing slides
         lo, hi = m['motion']['window']
         if lo < fr < hi:

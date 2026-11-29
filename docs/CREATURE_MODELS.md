@@ -479,7 +479,88 @@ to swing.
 
 ## Proof (Phase 1)
 
-*(filled in below)*
+Everything below is from the running game (`npm run dev`, headless Chromium, `tools/creature_shots.mjs`): the game's own
+low-resolution frame after its post pass, enlarged by whole pixels. The model is on the left of each pair, the sprite on
+the right. The pictures are in `docs/creature_models/`; the videos were sent with the phase's report (they are not
+committed).
+
+### The ghoul, beside its sprite
+
+- Four sides and two quarters, by the moon alone and by the lantern (400×225): `ghoul_turn_moon.png`,
+  `ghoul_turn_lantern.png`; the eldritch variant: `ghoul_turn_eldritch.png`.
+- In the open world (the university's grounds: its mist, its lamps, the moon's and the lantern's shadows):
+  `ghoul_world_moon.png`, `ghoul_world_lantern.png`; its shadow by the lantern, from above: `ghoul_shadow.png`.
+- At the 2× setting (800×450): `ghoul_turn_2x.png`.
+- Its clips' frames: `ghoul_clips_carried.png` (idle, walk, run, turn), `ghoul_clips_blows.png` (the bite, with frames 18
+  and 21 inside its hit window; the stagger; the death), `ghoul_clips_hurt.png` (the flinch from the front, the back, its
+  left, its right).
+- One texture, nearest and bilinear, at 400×225 and at 800×450, for the author to choose: `ghoul_filter.png`.
+- Videos (model and sprite playing the same move of the simulation): idle, walk, run, turn, bite, sweep (which plays the
+  bite's clip for now), stagger, death.
+
+Not shown, because Phase 1 does not make them: a blow's volumes drawn over the body (§9's overlay) and a dismemberment
+(§11); both are Phase 2.
+
+### Size and load
+
+| | |
+|---|---|
+| the file, `public/creatures/models/ghoul.s7m` | 370 KB (217 KB gzipped): meshes 173 KB (2,992 + 1,827 + 1,080 vertices at 24 bytes, three index lists), two pages 132 KB, eleven clips 40 KB (4,055 keys on 284 tracks, from 533 frames of 37 bones), the meta 25 KB |
+| the same as a module of numbers | 494 KB (256 KB gzipped), 26 ms to decode before it can be read; in the bundle of every player whether the switch is on or off |
+| fetched and read in the game | 34 ms in the arena's load, 96 ms beside the open world's own loading (headless Chromium, a local server) |
+| the sprite it replaces | about 162 KB of the 17 MB atlas (105 forms), its eldritch variant as much again |
+| all 112 at this rate | The 62 that are not horrors at the ghoul's size: 23 MB. A horror has a 512 px page (four times the texels), 8,000 to 20,000 triangles and a clip for each blow: 1.3 to 2 MB each by the same arithmetic, 65 to 100 MB for 50. In all 90 to 125 MB raw, about 55 to 75 MB gzipped, against 18.5 MB of sprites today. |
+
+What would bring it down, none of it done yet: an unwrap with fewer islands (the ghoul has 2,992 vertices for 1,523 points:
+half its vertices exist only because of seams; about a quarter off the mesh), a page at four bits a texel where a body's
+colours allow (half off the pages), the lightest level of detail made at load from the middle one (a tenth off the mesh),
+and deflating the file (the browser can inflate it without a dependency; 40% off the whole).
+
+### Cost a frame
+
+This container has no GPU: the browser draws in software, where a frame's cost is the pixels filled far more than the
+vertices placed. The numbers are a ratio to compare, not frame rates; the author should run `node
+tools/creatures/bench_models.mjs bench` and `crowd` on the machines that matter.
+
+A crowd of ghouls before the lens in the arena, drawn as sprites and then as models (`bench_models.mjs crowd`):
+
+| ghouls | sprites, ms a frame | models, ms a frame | more | model triangles |
+|---|---|---|---|---|
+| 1 | 183.1 | 182.4 | none | 2,978 |
+| 4 | 181.3 | 187.6 | 3.5% | 11,912 |
+| 8 | 188.4 | 194.0 | 3.0% | 23,824 |
+| 16 | 190.8 | 201.6 | 5.7% | 41,736 |
+
+One draw more for the picture however many there are (they are instances), and one more in each shadow map drawn.
+
+BENCH_TABLE
+
+### What holds it
+
+`npm run check` passes (527 test files and the new ones: `tests/creatureModels.test.ts`); `npm run check:demo` passes (the
+demo's build ships `creatures/models/ghoul.s7m` and nothing of another creature); `python3 -I tools/creatures/check.py
+ghoul` is clean: no clip warns, every planted hand and hoof slides under 2 cm and stays within a centimetre of the ground,
+no joint turns 75 degrees in a frame, no triangle's texel density is past 1.66 times the median, the worst pull of a
+triangle is 1.75, and the bite's muzzle is inside the game's hit sphere on each of its active frames (18 cm inside its
+surface at the worst: the first use of §9's fit, held by the checker for any blow a creature names a striker for).
+
+### Accepted when (§12), as I judge it
+
+| | |
+|---|---|
+| its sprite's creature at 25 m | Yes: the block-out sheet's last row. |
+| it beats the sprite side by side | **By lantern light, from its sides and its back, and whenever it moves: yes.** It has the volume, the turn and the light the picture cannot have. **From the front, by a low moon, at 400×225: not clearly.** The painter's face (grey mask, lit brow, dark nose) reads at a glance; the model's face is a smaller share of fewer texels and its far side falls dark. The author should judge the front moonlit pair in `ghoul_turn_moon.png` first. |
+| no texel stretched past double | Yes (1.66 at most). |
+| no joint collapses | None seen in the clips' frames at 400×225 or at 2×. The skin is plain linear blending with no corrective shapes, so an elbow or a knee loses a little volume at its tightest (the death's folded legs most): looked for in the stills, small, not measured. |
+| feet slide under 2 cm, sink under 1 cm | Yes, by the checker, for the clips keyed in place. In the game the walk and the run are stepped by the ground covered at one stride each, and blended by speed: between the two speeds they were keyed for a foot slides a little; not measured. |
+| nothing passes through its own body | Measured by the parts' capsules through every clip: nothing in the idle, the turn, the flinches, the stagger or the bite; the walk's forearm grazes the thigh by 2.9 cm on one frame; the run's belly meets the thigh by 2.4 cm as it gathers (it was 11.6 cm: the knees now come up outside the ribs); in the death the folded hind legs lie against themselves, as a folded leg does. The rags are springs with no collision: they pass into the thighs when the legs come forward under them. |
+| reads in moonlight, lantern light and mist | In moonlight and by the lantern: yes. In the mist of a dark realm, the side of it turned from every light is close to black (the open-world sheet's lower row), where the sprite kept its painted light: it reads as a shape against the mist, not as a surface. That is what "lit and shadowed as the world is" costs; the floors (0.42 of the moon, 0.36 of the lantern) are the two numbers to raise if the author wants more. |
+
+### What I could not judge
+
+How the motion feels at 60 frames a second (I read frames and tiles of the videos, never the videos); any sound (none
+follows the clips' markers yet, and there are no speakers here); the frame rate on a real card; whether nearest or bilinear
+is right (the author's to choose: both are in `ghoul_filter.png`).
 
 ## Sources
 

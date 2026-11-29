@@ -86,6 +86,8 @@ const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw
     t.pos = { x: px, y: g.world.ground(px, pz), z: pz };
     t.prev = { ...t.pos };
     t.yaw = t.prevYaw = facing;
+    const m = c.mover.get(id);
+    if (m) [m.face, m.vx, m.vz] = [facing, 0, 0]; // (the simulation turns a body toward where its mover would face, and walks it on as it was last told: it stands here, facing so)
     const b = c.body.get(id);
     if (b) b.vel = { x: 0, y: 0, z: 0 };
   };
@@ -101,7 +103,7 @@ const lens = (x, z, yaw, bearing, d, h, aim, fov) => page.evaluate(({ x, z, yaw,
   window.__cam = { pos: [x + Math.sin(a) * d, y + h, z + Math.cos(a) * d], at: [x, y + aim, z], fov };
 }, { x, z, yaw, bearing, d, h, aim, fov });
 
-const settle = async (frames = 4) => { await page.evaluate(() => window.fxlab.skip(0.02)); await page.waitForTimeout(250 + frames * 120); };
+const settle = async (frames = 4) => { await page.evaluate(() => window.fxlab.skip(0.4)); await page.waitForTimeout(250 + frames * 120); }; // (long enough for a sprite to finish dissolving into the view it now shows)
 const grab = async (name, crop) => {
   const url = await page.evaluate(({ zoom, crop }) => {
     const src = window.pipeline.shot();
@@ -131,7 +133,7 @@ if (args.includes('--verbose')) {
   console.log(JSON.stringify(await page.evaluate(() => {
     const out = [];
     const c = window.game.ecs.c, st = window.__stage;
-    out.push({ model: c.transform.get(st.model).pos, sprite: c.transform.get(st.sprite).pos, drawn: window.creatures.models.stats.drawn });
+    out.push({ model: c.transform.get(st.model).pos, sprite: c.transform.get(st.sprite).pos, yaws: [c.transform.get(st.model).yaw, c.transform.get(st.sprite).yaw, c.transform.get(st.model).prevYaw], drawn: window.creatures.models.stats.drawn, frames: window.creatures.debugFrames().map((f) => f.direction) });
     window.scene.traverse((o) => {
       if (!o.name?.startsWith('creature:')) return;
       const d = o.material.uniforms.uBones.value.image.data;
@@ -191,7 +193,7 @@ if (mode === 'blockout') {
       const speed = what === 'walk' ? 1.1 : what === 'run' ? 3.8 : 0;
       for (const id of [s.model, s.sprite]) {
         const t = c.transform.get(id);
-        if (what === 'turn') t.yaw += 0.035;
+        if (what === 'turn') { t.yaw += 0.035; const mv = c.mover.get(id); if (mv) mv.face = t.yaw; }
         if (speed) { t.prev = { ...t.pos }; t.pos = { x: t.pos.x + Math.sin(t.yaw) * speed / 30, y: t.pos.y, z: t.pos.z + Math.cos(t.yaw) * speed / 30 }; }
       }
       const m = c.transform.get(s.model).pos, p = c.transform.get(s.sprite).pos;

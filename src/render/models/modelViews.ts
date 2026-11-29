@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
+import { bodyOf } from '../../data/bodies';
 import type { Variant } from '../../data/registry';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
 import type { EntityDef } from '../../data/schema';
@@ -146,7 +147,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const key = spriteKey(d.cid, d.variant);
       const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky); // (a block-out stays grey)
       rows[o + 4] = tone.cos; rows[o + 5] = tone.sin; rows[o + 6] = tone.boost; rows[o + 7] = tone.fill;
-      const scale = (d.def.sprite?.scale ?? 2.2) / 2.2 * 1; // (a model is built to its creature's own size: data/bodies.ts)
+      const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       rows[o + 8] = model.height * scale; rows[o + 9] = d.y; rows[o + 10] = (d.id * 12.9898) % 6.2832; rows[o + 11] = 0;
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));

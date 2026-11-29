@@ -180,6 +180,8 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'brow': ('head', (0.0, 1.43, 0.52)),  # where the third eye opens (the eldritch skin)
 }
 
+STRIKES = {'bite': 'muzzle'}  # the anchor that delivers each blow it has a clip for: held inside the game's hit sphere on its active frames (check.py)
+
 PARTS = {  # what Phase 2 reads: a part's bones (a capsule is made about each from its clay)
     'head': ['head', 'neck', 'earL', 'earR'],
     'jaw': ['jaw'],
