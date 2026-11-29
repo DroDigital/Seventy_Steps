@@ -25,6 +25,7 @@ export interface PoiFx {
 
 /** Where a place stands: at a feature of the region plan, or on the land near a point (metres from the region's south-west corner, as sites are). */
 export type PoiAt =
+  | { civic: string } // a town's named building (data/townPlans*.ts; 2026-11-28)
   | { feature: FeatureKind; nth: number }
   | { near: readonly [u: number, v: number]; as: 'shore' | 'cliff' | 'clearing' };
 

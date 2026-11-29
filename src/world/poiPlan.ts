@@ -10,6 +10,8 @@ import type { XZ } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import { poisOf, type PoiDef } from '../data/pois';
 import type { RegionDef } from '../data/regions';
+import { civicsLaid } from './civics';
+import { local } from './features';
 import { getEntity } from '../data/registry';
 import { START_SIGN } from '../data/sites';
 import { POI, WORLD } from '../data/tuning';
@@ -133,6 +135,9 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
     if ('feature' in def.at) {
       const f = features.filter((x) => x.kind === (def.at as { feature: string }).feature)[(def.at as { nth: number }).nth];
       if (f) spot = { x: f.x, z: f.z, r: f.r };
+    } else if ('civic' in def.at) { // at a town's named building, before its door (2026-11-28; the realm's, as regionPlan.ts laid them)
+      const c = civicsLaid(region.id).find((x) => x.def.id === (def.at as { civic: string }).civic);
+      if (c) spot = { ...local(c, 0, c.r * 0.62), r: c.r * 0.8 };
     } else {
       const { near, as } = def.at;
       const [cx, cz] = ((p) => [p.x, p.z])(toWorld(region, near));

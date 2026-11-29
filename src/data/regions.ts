@@ -12,6 +12,7 @@ export const PROP_KINDS = [
   'tree', 'rock', 'pillar', 'monolith', 'grave', 'ruin', 'pine', 'cross', 'obelisk', 'house', 'wall', 'fence', 'lamp', 'log', 'firepit', 'bush', 'stump', 'altar',
   'spire', 'tower', 'cone', 'pyramid', 'block', 'globe', // the realms' landmarks (round 12; render/landmarkShapes.ts)
   'set', // a piece of an arena's set (round 61: a baked model, data/models + render/modelKit.ts, or a built one, render/setShapes.ts): never scattered or planned, only placed
+  'steeple', // a church's tower (2026-11-28: the towns by the text, world/civics.ts; render/steepleShape.ts): placed by a town's plan, never scattered
 ] as const;
 export type PropKind = (typeof PROP_KINDS)[number];
 
@@ -116,7 +117,7 @@ const ALL: readonly RegionDef[] = [
   },
   {
     id: 'rlyeh', name: "Mu & R'lyeh", dungeon: "Risen R'lyeh", bosses: ['ghatanothoa', 'cthulhu'], area: [2, 4, 1, 1],
-    biome: biome(4, 3.5, 25, 'stone', [0.46, 0.52, 0.5], true, 9, { monolith: 4, pillar: 2 }, 'rot'),
+    biome: biome(4, 3.5, 25, 'stone', [0.46, 0.52, 0.5], true, 11, { monolith: 4, pillar: 2 }, 'rot'), // (9 until 2026-11-29: the citadel's court took a tenth of the realm's ground, and what is left is laid thicker for it)
     spawns: { density: 1.9, table: { deep_one: 3, cthulhu_cultist: 2, star_spawn: 1, dagon_priest: 1, innsmouth_hybrid: 1 } },
   },
   {

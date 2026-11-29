@@ -7,7 +7,7 @@
  */
 
 import { propsMeet } from './footprints';
-import { colliderReach, type Prop } from './props';
+import { colliderReach, LAMP_APART, type Prop } from './props';
 
 /** What stands on a trunk: a tree, a conifer, a stump, a fallen log. Two of them in one place, or one through anything built, is no growth. */
 const TRUNKS: ReadonlySet<Prop['kind']> = new Set(['tree', 'pine', 'stump', 'log']);
@@ -60,5 +60,20 @@ export function clearTrunks(props: Prop[]): void {
     const p = props[i]!;
     if (TRUNKS.has(p.kind) && near(p).some((q) => !gone.has(q) && propsMeet(p, q, MARGIN))) gone.add(p);
   }
+  for (let i = props.length - 1; i >= 0; i--) if (gone.has(props[i]!)) props.splice(i, 1);
+}
+
+/** What marks a way: it stands in no rock (the rock goes), and no lamp of one stream stands within LAMP_APART of an earlier one (2026-11-28: the country's roads come into a town at its street ends, where a wayside lamp met the street's). In place. */
+export function apartMarks(props: Prop[]): void {
+  const marks = new Set<Prop['kind']>(['lamp', 'cross', 'obelisk']);
+  const near = nearby(props);
+  const gone = new Set<Prop>();
+  const lamps: Prop[] = [];
+  for (const p of props) {
+    if (p.kind !== 'lamp') continue;
+    if (lamps.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < LAMP_APART)) gone.add(p);
+    else lamps.push(p);
+  }
+  for (const p of props) if (p.kind === 'rock' && near(p).some((q) => marks.has(q.kind) && !gone.has(q) && propsMeet(p, q, MARGIN))) gone.add(p);
   for (let i = props.length - 1; i >= 0; i--) if (gone.has(props[i]!)) props.splice(i, 1);
 }

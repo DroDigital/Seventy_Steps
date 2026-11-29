@@ -23,6 +23,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/sites.ts', decl: 'SITES', shape: 'properties', keep: regions },
   { file: 'src/data/documents.ts', decl: 'NOTE_SITES', shape: 'properties', keep: regions },
   { file: 'src/data/regionFeatures.ts', decl: 'REGION_LAYOUTS', shape: 'properties', keep: regions },
+  { file: 'src/data/townPlans.ts', decl: 'TOWN_PLANS', shape: 'properties', keep: regions }, // (2026-11-28: the towns' plans, by realm; a plan's own constant is unused once its realm is cut, and falls out of the bundle)
+  { file: 'src/data/townPlansDream.ts', decl: 'DREAM_PLANS', shape: 'properties', keep: regions },
   { file: 'src/data/looks.ts', decl: 'LOOKS', shape: 'properties', keep: regions },
   { file: 'src/data/fogs.ts', decl: 'FOGS', shape: 'properties', keep: regions },
   { file: 'src/data/airFields.ts', decl: 'AIR_FIELDS', shape: 'properties', keep: regions },

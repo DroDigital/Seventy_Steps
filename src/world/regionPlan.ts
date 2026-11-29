@@ -12,7 +12,7 @@ import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import { ARENA_WAYS } from '../data/arenaWaysAll';
 import { REGION_LAYOUTS, type RegionLayout } from '../data/regionFeatures';
-import { LANDLESS, type PropKind, type RegionDef } from '../data/regions';
+import { LANDLESS, type RegionDef } from '../data/regions';
 import { WORLD } from '../data/tuning';
 import { reach } from './arenaDecor';
 import { clearsFor, clearsRite, nearPath, planWay, wayProps, type WayPlan } from './arenaWay';
@@ -28,12 +28,17 @@ import { planPois, type PoiSite } from './poiPlan';
 import { planTraderLamps } from './traderPlan';
 import type { TraderSpot } from '../data/traders';
 import { nearestRoad, placeFillers, roadside, scatterBiome } from './planFill';
-import { LAMP_APART, makeProp, worldColliders, type Prop } from './props';
-import { apartHouses, clearTrunks } from './tidyProps';
+import { makeProp, worldColliders, type Prop } from './props';
+import { thickets } from './thickets';
+import { layTowns } from './townPlan';
+import { civicsLaid, type CivicSite } from './civics';
+import { MAZE_HALF } from './poiPlan';
+import { poisOf } from '../data/pois';
+import { apartHouses, apartMarks, clearTrunks } from './tidyProps';
 import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
-import { borderPoints, planRoads, segmentDistance, type Road } from './roads';
-import { chunkKey, chunkOf, DIRS, rectDistance, regionRect, toWorld, type Rect } from './worldMap';
+import { borderPoints, nearestOnStreets, planRoads, segmentDistance, streetEnds, type Road, type RoadTown } from './roads';
+import { chunkKey, chunkOf, rectDistance, regionRect, toWorld, type Rect } from './worldMap';
 
 export interface RoadSeg {
   a: XZ;
@@ -52,62 +57,44 @@ export interface RegionPlan {
   ways: WayPlan[]; // the trails to the region's open arenas (arenaWay.ts; round 62)
   pois: PoiSite[]; // the region's points of interest (round 61; world/poiPlan.ts), with their guards among `spawns` and their walls among `props`
   traders: TraderSpot[]; // where the trader at the lamps stands in it, his street lamp among `props` (world/traderPlan.ts; 2026-11-06)
+  civics: CivicSite[]; // its towns' named buildings and places (world/civics.ts; 2026-11-28)
 }
 
 const DEFAULT: RegionLayout = { road: 'mud', width: 3.5, towns: [], groves: 0, graveyards: 0, circles: 0, ruins: 0, outcrops: 0, camps: 0, walls: false, landmarks: 0, copses: 0, waymarks: 0, farms: 0 };
 
+/** How near a planned street a sign or gate must stand to be joined to the town by a short walk and not by a road of its own. */
+const IN_TOWN = 14;
+
 /**
  * Where a region's roads must go: its signs, gates, towns and borders. Round 13: no longer every
  * legacy dungeon's door (a road ran up to each, and the dungeons sat at their ends for all to see);
- * a dungeon is found by searching, or by the lead's mark.
+ * a dungeon is found by searching, or by the lead's mark. 2026-11-28: a town with a plan is met at
+ * the ends of its streets (one `group`: the streets join them), so no country road cuts across its
+ * blocks to its middle; a sign or gate standing by one of its streets is of the town, with a short
+ * walk (`spurs`) from the street to it.
  */
-function stops(region: RegionDef, layout: RegionLayout): XZ[] {
-  if (LANDLESS.has(region.id)) return []; // (round 123: its sign and gate stand on a stair over the dark, not on land a road could reach)
+function stops(region: RegionDef, layout: RegionLayout, towns: readonly RoadTown[]): { pts: XZ[]; group: number[]; spurs: Road[] } {
+  const out = { pts: [] as XZ[], group: [] as number[], spurs: [] as Road[] };
+  if (LANDLESS.has(region.id)) return out; // (round 123: its sign and gate stand on a stair over the dark, not on land a road could reach)
+  let lone = towns.length;
   const w = worldLayout();
-  const out: XZ[] = [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)];
-  out.push(...layout.towns.map((t) => toWorld(region, t.at)), ...borderPoints(region));
-  return out;
-}
-
-/**
- * A thicket about every dungeon of the region (round 13): two loose rows of the biome's trees and
- * rocks round its heaped walls, leaving the way to its mouth open, so it is come upon, not seen
- * across a field.
- */
-function thickets(region: RegionDef, rng: Rng, occ: Occupancy, roadClear: (x: number, z: number, m: number) => boolean, props: Prop[]): void {
-  const kinds = (Object.entries(region.biome.props) as [PropKind, number][]).filter(([k]) => k === 'tree' || k === 'rock' || k === 'monolith');
-  const pool: [PropKind, number][] = kinds.length ? kinds : [['rock', 1]];
-  const total = pool.reduce((s, [, n]) => s + n, 0);
-  for (const d of worldLayout().dungeons) {
-    const L = d.layout;
-    if (L.region !== region.id || L.def.sealed) continue;
-    const door = L.doors.find((x) => x.b === null);
-    const n = door ? DIRS[door.side] : { x: 0, z: 0 };
-    for (const off of [7, 11]) {
-      const r = { x0: L.rect.x0 - off, z0: L.rect.z0 - off, x1: L.rect.x1 + off, z1: L.rect.z1 + off };
-      const per = 2 * (r.x1 - r.x0 + r.z1 - r.z0);
-      for (let t = rng() * 4; t < per; t += 3.5 + rng() * 3) {
-        let [x, z] = [0, 0];
-        const w = r.x1 - r.x0;
-        const h = r.z1 - r.z0;
-        if (t < w) [x, z] = [r.x0 + t, r.z0];
-        else if (t < w + h) [x, z] = [r.x1, r.z0 + t - w];
-        else if (t < 2 * w + h) [x, z] = [r.x1 - (t - w - h), r.z1];
-        else [x, z] = [r.x0, r.z1 - (t - 2 * w - h)];
-        [x, z] = [x + (rng() - 0.5) * 3, z + (rng() - 0.5) * 3];
-        if (door) {
-          const [dx, dz] = [x - door.x, z - door.z];
-          const ahead = dx * n.x + dz * n.z;
-          if (ahead > -2 && Math.abs(dx * n.z - dz * n.x) < 8 + ahead * 0.4) continue; // the way in stays open
-        }
-        if (!occ.free(x, z) || !roadClear(x, z, 2)) continue;
-        let roll = rng() * total;
-        const kind = pool.find(([, wt]) => (roll -= wt) < 0)?.[0] ?? pool[0][0];
-        props.push(makeProp(kind, x, z, rng));
-        occ.disk(x, z, 2, true);
-      }
-    }
+  for (const p of [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)]) {
+    const near = towns.map((t, i) => ({ i, on: nearestOnStreets(t, p.x, p.z) })).filter((n) => n.on && n.on.d < IN_TOWN).sort((a, b) => a.on!.d - b.on!.d)[0];
+    out.pts.push(p);
+    out.group.push(near ? near.i : lone++);
+    if (near && near.on!.d > 1.5) out.spurs.push({ pts: [near.on!.at, { x: p.x, z: p.z }], width: layout.width, street: true });
   }
+  towns.forEach((t, i) => {
+    for (const p of t.streets ? streetEnds(t) : [{ x: t.x, z: t.z }]) {
+      out.pts.push(p);
+      out.group.push(i);
+    }
+  });
+  for (const p of borderPoints(region)) {
+    out.pts.push(p);
+    out.group.push(lone++);
+  }
+  return out;
 }
 
 function buildPlan(region: RegionDef): RegionPlan {
@@ -121,8 +108,11 @@ function buildPlan(region: RegionDef): RegionPlan {
     if (p.kind === 'rect') occ.rect(p.rect, 5);
     if (p.kind === 'shape' && p.shape.bounds.x1 + 20 > rect.x0 && p.shape.bounds.x0 - 20 < rect.x1 && p.shape.bounds.z1 + 20 > rect.z0 && p.shape.bounds.z0 - 20 < rect.z1) occ.cover(p.shape, 4); // a shape of any outline: the fill keeps off it and a margin
   }
+  for (const def of poisOf(region.id)) if ('near' in def.at && def.at.as === 'clearing') occ.disk(toWorld(region, def.at.near).x, toWorld(region, def.at.near).z, MAZE_HALF * 2, true); // a maze's clearing is kept open for it (2026-11-28: the land grew thicker, and none broad enough was left)
   const towns = layout.towns.map((t) => ({ ...toWorld(region, t.at), radius: t.radius, town: t }));
-  const roads = planRoads(stops(region, layout), towns, layout.width, (rng() * 1e9) >>> 0);
+  const roadTowns: RoadTown[] = towns.map((t) => ({ x: t.x, z: t.z, radius: t.radius, streets: t.town.plan?.streets }));
+  const go = stops(region, layout, roadTowns);
+  const roads = [...planRoads(go.pts, roadTowns, layout.width, (rng() * 1e9) >>> 0, go.group), ...go.spurs];
   /** Clear of every site's pad by `m` metres (the occupancy's cells are too coarse to keep a lamp off a sign's; round 13). */
   const offSites = (x: number, z: number, m: number): boolean => w.pads.every((p) => padDistance(p, x, z) > m);
   const roadClear = (x: number, z: number, m: number): boolean => roads.every((r) => r.pts.every((p, i) => i === 0 || segmentDistance(x, z, r.pts[i - 1], p) >= r.width / 2 + m));
@@ -132,54 +122,9 @@ function buildPlan(region: RegionDef): RegionPlan {
     props.push(p);
     occ.disk(p.x, p.z, r, true);
   };
-  /** Whether (x, z) keeps clear of every house's front: its door, step and porch (playtest round 10). */
-  const clearOfFronts = (x: number, z: number): boolean =>
-    props.every((h) => {
-      if (h.kind !== 'house') return true;
-      const [dx, dz, c, s] = [x - h.x, z - h.z, Math.cos(h.yaw), Math.sin(h.yaw)];
-      const [lx, lz] = [dx * c - dz * s, dx * s + dz * c]; // in the house's frame: its front faces +z
-      return Math.abs(lx) > h.w + 0.5 || lz < h.d - 0.2 || lz > h.d + 3.5;
-    });
-  // Towns: houses face their streets; lamps light them from the kerb between the houses (never
-  // before a door: placed once every house stands); decayed towns have ruins among the houses.
-  const lamps: { x: number; z: number; town: (typeof towns)[number] }[] = [];
-  for (const t of towns) {
-    for (const road of roads) {
-      let run = 0;
-      for (let i = 1; i < road.pts.length; i++) {
-        const [a, b] = [road.pts[i - 1], road.pts[i]];
-        const len = Math.hypot(b.x - a.x, b.z - a.z);
-        run += len;
-        if (run < 11) continue;
-        run = 0;
-        const [nx, nz] = [-(b.z - a.z) / len, (b.x - a.x) / len];
-        const width: Record<number, number> = {}; // each side's house half-width, where one stands
-        for (const side of [1, -1]) {
-          const house = makeProp('house', 0, 0, rng, 0, undefined, t.town.style);
-          const off = road.width / 2 + 3 + house.d;
-          const [x, z] = [(a.x + b.x) / 2 + nx * side * off, (a.z + b.z) / 2 + nz * side * off];
-          const reach = Math.max(house.w, house.d) + 1;
-          if (Math.hypot(x - t.x, z - t.z) > t.radius || rng() < 0.15 || !occ.disk(x, z, reach, false) || !roadClear(x, z, 1.5 + Math.min(house.w, house.d))) continue;
-          const yaw = Math.atan2(-nx * side, -nz * side);
-          const ruined = rng() < (t.town.decay ?? 0);
-          put(ruined ? makeProp('ruin', x, z, rng, yaw, [house.w, 0.35, 1 + 2 * rng()]) : { ...makeProp('house', x, z, rng, yaw, [house.w, house.d, house.h], t.town.style) }, reach);
-          width[side] = house.w;
-        }
-        if (road.street && rng() < 0.6) {
-          const side = rng() < 0.5 ? 1 : -1;
-          const along = (rng() < 0.5 ? 1 : -1) * ((width[side] ?? 3) + 1.2); // just past its house's corner
-          const [ux, uz] = [(b.x - a.x) / len, (b.z - a.z) / len];
-          const kerb = road.width / 2 + 0.8;
-          const [x, z] = [(a.x + b.x) / 2 + nx * side * kerb + ux * along, (a.z + b.z) / 2 + nz * side * kerb + uz * along];
-          lamps.push({ x, z, town: t });
-        }
-      }
-    }
-  }
-  for (const { x, z, town: t } of lamps) {
-    const apart = props.every((q) => q.kind !== 'lamp' || Math.hypot(q.x - x, q.z - z) >= LAMP_APART); // (no lamp a step from another, as at a crossing)
-    if (Math.hypot(x - t.x, z - t.z) < t.radius && apart && occ.disk(x, z, 0.8, false) && offSites(x, z, 1) && roadClear(x, z, 0.3) && clearOfFronts(x, z)) put(makeProp('lamp', x, z, rng, 0), 0.8);
-  }
+  const courts = w.arenas.flatMap((a) => (a.region === region.id && a.house && ARENA_WAYS[a.bosses[0]!] ? [planWay(a, ARENA_WAYS[a.bosses[0]!]!)] : [])); // (as planWays lays them, below: a town keeps its houses off them)
+  const offCourts = (x: number, z: number, m: number): boolean => courts.every((c) => !nearPath(c, x, z, m));
+  const civics = civicsLaid(region.id, layTowns(towns, { rng, occ, roads, props, roadClear, offSites, offCourts })); // the towns: their named buildings, their houses along the streets, their lamps (townPlan.ts)
   // Field walls along the country roads, with gaps.
   if (layout.walls) {
     for (const road of roads) {
@@ -202,20 +147,23 @@ function buildPlan(region: RegionDef): RegionPlan {
   placeFillers(region, layout, rect, rng, roads, occ, props);
   roadside(region, roads, rng, occ, (x, z) => roadClear(x, z, 0.5) && offSites(x, z, 1), props);
   scatterBiome(region, rect, rng, occ, props);
-  const spawns = planSpawns(region, features, roads, towns, props, rng);
+  const spawns = planSpawns(region, features, roads, towns.map((t) => ({ x: t.x, z: t.z, radius: t.radius, haven: t.town.haven })), props, rng);
   const ways = planWays(region, props, (x, z) => offSites(x, z, 1.5) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > 3));
   const open = (x: number, z: number): boolean => offSites(x, z, 3) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + 3)); // no secret, nor its guard, chest or walls, on a site's ground or a court's trail
   const pois = planPois(region, features, props, spawns, undefined, open); // after everything, on streams of its own: nothing earlier moves
+  for (const site of pois.sites) if (site.def.maze) for (let i = props.length - 1; i >= 0; i--) if (Math.abs(props[i]!.x - site.x) < MAZE_HALF + 2 && Math.abs(props[i]!.z - site.z) < MAZE_HALF + 2) props.splice(i, 1); // nothing of the land stands in a maze's passages (2026-11-28: a rock shut one)
   props.push(...pois.props);
   spawns.push(...pois.spawns);
   sealWings(props); // (round 110: a house's wing that shuts a yard in is taken off its house, before the foes are settled about the walls that stand)
   apartHouses(props); // (2026-11-27: no house's wing through its neighbour: tidyProps.ts)
   clearHouses(props); // (2026-11-27: no tree or rock left standing in a house's walls or wing, the wings now known)
   clearTrunks(props); // (2026-11-27: no trunk through a trunk, a headstone, a fence or a hedge)
+  apartMarks(props); // (2026-11-28: no lamp a step from another, no mark in a rock: tidyProps.ts)
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders);
   BASE.set(plan, { region: region.id, props, spawns });
+  plan.civics = civics;
   fill(plan);
   return plan;
 }
@@ -280,7 +228,7 @@ function planWays(region: RegionDef, props: Prop[], offSites: (x: number, z: num
 const BASE = new WeakMap<RegionPlan, { region: string; props: Prop[]; spawns: SpawnPoint[] }>();
 
 function bucket(layout: RegionLayout, roads: Road[], features: Feature[], ways: WayPlan[], pois: PoiSite[], traders: TraderSpot[]): RegionPlan {
-  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders };
+  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders, civics: [] };
   const add = <T>(m: Map<number, T[]>, k: number, v: T): void => void (m.get(k)?.push(v) ?? m.set(k, [v]));
   for (const r of roads) {
     for (let i = 1; i < r.pts.length; i++) {

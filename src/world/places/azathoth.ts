@@ -1,12 +1,14 @@
 /**
- * The court of Azathoth (round 71; the posed and blinded bodies of pack 13, pack 08's wall stone, docs/BOSS_PLACES.md; round 75: the flute, the drums and the bubbling of the
- * chaos, and the light that passes from head to head): thirteen dancers ten metres
- * tall stand round the fight on a low black wall, hand to hand in a circle that turns without their moving, each of one of four bodies drawn out a different
- * way, none with a face, an eyeless egg where it was; they turn the same way about it and their number is the one a court keeps. Between two of them, at the front, the way in. A
- * small cold light hangs over each head. Within the wall, at the back, three great black flutes stand on end, piping what is not heard; two drums keep the way in, and bubbling masses of
- * a dark light are massed in the court at six places. Every while the light over one dancer's head goes to the next, and the next, round the whole circle, and at its end falls
- * in white embers on the fight. The floor has no colour; low clouds of nothing cross it, and white embers fall. The fog is held low so the dancers show
- * over it. Pure: no Three.js.
+ * The court of Azathoth at the centre of ultimate Chaos (round 71's thirteen dancers on their wall and round 75's light from head to head kept; docs/BOSS_PLACES.md). The text's own:
+ * "the black throne of Azathoth at the centre of ultimate Chaos" ("a curiously environed black throne", The Dreams in the Witch House) and "the spiral black vortices of that ultimate
+ * void"; the god "encircled by his flopping horde of mindless and amorphous dancers, and lulled by the thin monotonous piping of a daemoniac flute held in nameless paws" (The Haunter
+ * of the Dark); "the muffled, maddening beating of vile drums and the thin, monotonous whine of accursed flutes; to which detestable pounding and piping dance slowly, awkwardly, and
+ * absurdly the gigantic ultimate gods, the blind, voiceless, tenebrous, mindless Other Gods" in "inconceivable, unlighted chambers beyond time" (The Dream-Quest of Unknown Kadath).
+ * So: at the back of the court a black throne twenty-four metres tall stands empty on two black steps, four great flutes on end about it; the place is laid as a vortex, seven arms that
+ * wind out from the fight through the wall and beyond it, each a low black obelisk, then a great drum or a bubbling mass, then twisted spires that rise as they go out; the thirteen
+ * blind dancers ring the fight on the low wall, hand to hand, and four more, twice their height and darker, stand out in the dark beyond it between the arms. Nothing is lit: the only
+ * light is the small cold one over each dancer's head, which goes from one to the next round the ring. The thirteen and the wall are the game's; the text gives the horde no number.
+ * Low clouds of nothing cross the floor, white embers fall, the drums' skins ring. Pure: no Three.js.
  */
 
 import type { V3 } from '../../core/geom';
@@ -16,7 +18,11 @@ import type { Court, Put } from '../placeKit';
 import { bearing, polar, sky, wallAbout } from './common';
 
 const BLACK: Put = { tint: [0.2, 0.19, 0.28], keep: 0.3 };
+const VOID: Put = { tint: [0.13, 0.12, 0.2], keep: 0.2 }; // what stands beyond the wall: darker
 const DANCERS = ['fg_dance_a', 'fg_dance_c', 'fg_dance_b', 'fg_dance_d'] as const;
+const RAD = Math.PI / 180;
+const ARMS = 7; // the arms of the vortex
+const SWEEP = 50; // degrees an arm winds through from the fight's edge to its last spire
 
 export const azathoth: PlaceFn = (c: Court, h: House) => {
   const G = c.R + (h.reach ?? HOUSE.reach);
@@ -39,13 +45,42 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
     heads.push(sky(c, a * 0.97, cc * 0.97, y + 0.6));
   }
 
-  // within the wall: at the back three great black flutes stood on end, a drum either side of the way in, the bubbling masses between
-  for (const th of [Math.PI - 0.42, Math.PI, Math.PI + 0.42]) c.add('wf_flute', Math.cos(th) * (c.R + 8), Math.sin(th) * (c.R + 8), { ...BLACK, s: 1.5, height: 26, round: true, turn: th * 40 });
-  for (const side of [-1, 1]) c.add('px_drum', G - 8, side * 8.5, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 1.5, face: 'front' });
-  for (let i = 0; i < 6; i++) {
-    const th = ((i + 0.5) * 2 * Math.PI) / 6;
-    if (bearing(th) < 0.5) continue;
-    c.add('px_globes', Math.cos(th) * (c.R + 8), Math.sin(th) * (c.R + 8), { tint: [0.34, 0.3, 0.6], keep: 0.8, s: 1.4, round: true, turn: i * 61 });
+  // the black throne, empty, on two black steps at the back of the court; four great flutes stood on end about it, piping what is not heard
+  const seat = -(c.R + 8.8);
+  c.add('tp_wall_mid', seat + 1.2, 0, { ...BLACK, face: 'front', stretch: [9.6, 0.25, 30] }); // the lower step: 23 m by 14.4 m, 0.6 m
+  c.add('tp_wall_mid', seat, 0, { ...BLACK, face: 'front', stretch: [9, 0.5, 25], keep: 0.2 }); // the upper: 21.6 m by 12 m, 1.2 m
+  c.add('wk_throne', seat - 0.4, 0, { tint: [0.1, 0.09, 0.15], keep: 0.15, face: 'front', s: 5, y: 1.2 });
+  for (const [a, cc, tall] of [[seat + 2.6, 13.6, 27], [seat + 4.8, 18.4, 20], [seat + 2.6, -13.6, 24], [seat + 4.8, -18.4, 29]] as const) c.add('wf_flute', a, cc, { ...BLACK, s: 1.5, height: tall, round: true, turn: cc * 9 });
+
+  // the vortex: seven arms winding out from the fight's edge, through the wall and beyond it; the drums and the bubbling masses are of them
+  const drums: [number, number][] = [];
+  const wall = G - 3;
+  for (let k = 0; k < ARMS; k++) {
+    const at = (rad: number): [number, number, number] => { const th = ((k * 360) / ARMS + 12 + (SWEEP * (rad - c.R - 5)) / (wall + 15.5 - c.R - 5)) * RAD; return [Math.cos(th) * rad, Math.sin(th) * rad, th]; };
+    const throne = (th: number): boolean => bearing(th) > Math.PI - 0.45; // the throne's own ground, within the wall
+    const [a0, c0, t0] = at(c.R + 5);
+    if (!throne(t0)) c.add('px_obelisk', a0, c0, { ...BLACK, s: 0.62, height: 6.5 + (k % 3), turn: k * 37 });
+    const [a1, c1, t1] = at(c.R + 10.4);
+    if (!throne(t1)) {
+      if (k === 0 || k === ARMS - 1) c.add('px_globes', a1, c1, { tint: [0.34, 0.3, 0.6], keep: 0.8, s: 1.5, round: true, turn: k * 61 }); // (the two arms nearest the way in: a mass of dark light)
+      else { c.add('px_drum', a1, c1, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 2.1 }); drums.push([a1, c1]); }
+    }
+    for (const [i, rad] of [wall + 5, wall + 10.2, wall + 15.5].entries()) { // beyond the wall: twisted spires, rising as the arm goes out
+      const [a, cc, th] = at(rad);
+      if (bearing(th) < 0.36) continue; // (the court before the gate is the way's own)
+      c.add('px_spire', a, cc, { ...VOID, s: 1.1 + i * 0.25, height: 13 + i * 6.5 + (k % 2) * 2, turn: k * 53 + i * 70 });
+    }
+  }
+  // the gigantic ultimate gods beyond the wall, in the gaps between the arms: twice the dancers' height, darker, each drawn out its own way
+  for (const [i, deg] of [77, 128, 232, 283].entries()) {
+    const [a, cc] = [Math.cos(deg * RAD) * (wall + 11.5), Math.sin(deg * RAD) * (wall + 11.5)];
+    c.add(DANCERS[(i + 1) % 4]!, a, cc, { tint: [0.2, 0.19, 0.3], keep: 0.3, face: 'in', turn: 90 + i * 35, s: 7.6 + (i % 2) * 1.1, stretch: [1.5 + (i % 3) * 0.2, 1, 1.3], y: 0.25, walk: true });
+  }
+  // a bubbling mass either side of the throne's steps, and the two drums that keep the way in
+  for (const side of [-1, 1]) {
+    c.add('px_globes', seat + 7.6, side * 9.6, { tint: [0.34, 0.3, 0.6], keep: 0.8, s: 1.2, round: true, turn: side * 61 });
+    c.add('px_drum', G - 8, side * 8.5, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 1.5, face: 'front' });
+    drums.push([G - 8, side * 8.5]);
   }
 
   // posts of black stone either side of the way in: tall monoliths framing the 12 m gate and obelisks beyond them
@@ -55,10 +90,12 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
     c.add('px_obelisk', G + 1.5, side * (gate + 3.8), { ...BLACK, s: 1.3, face: 'front' });
   }
 
-  // what crosses the floor: low clouds of nothing, a white ember falling, a cold light at the gate
+  // what crosses the floor: low clouds of nothing, a white ember falling, a cold light at the gate; the drums' skins ring; a dark breath off the throne
   c.emit({ at: [0, 0], y: [0.1, 2], r: c.R + 8, rate: 7, life: [6, 10], size: [4, 7], grow: 1.6, colour: [0.2, 0.18, 0.3], alpha: 0.2, drift: 0.5, flow: { x: 0.5, z: 0.4 }, shape: 'wisp', reach: 150 });
   c.emit({ at: [0, 0], y: [8, 24], r: c.R + 10, rate: 5, life: [5, 8], size: [0.1, 0.18], colour: [1, 0.95, 0.95], alpha: 0.8, rise: -1.2, drift: 0.4, shape: 'spark', glow: true, reach: 150 });
   c.emit({ at: [G - 3, 0], y: [0.6, 5], r: 3, rate: 2.4, life: [3, 5], size: [0.16, 0.3], colour: [0.8, 0.82, 1], alpha: 0.7, rise: 0.4, drift: 0.4, shape: 'rune', glow: true, spin: 0.5, reach: 120 });
+  for (const [a, cc] of drums) c.emit({ at: [a, cc], y: [5, 6.6], r: 0.6, rate: 0.45, life: [1.4, 2], size: [1.6, 2.2], grow: 3, colour: [0.6, 0.56, 0.8], alpha: 0.4, shape: 'ring', glow: true, reach: 130 });
+  c.emit({ at: [seat, 0], y: [2, 18], r: 6, rate: 2.2, life: [4, 7], size: [2.6, 4.4], grow: 1.5, colour: [0.16, 0.13, 0.26], alpha: 0.3, rise: 0.5, drift: 0.4, shape: 'wisp', reach: 150 });
 
   // the light goes from head to head round the whole ring, and ends in white embers over the fight
   const spark = { shape: 'spark', count: 6, size: [0.15, 0.25], life: [0.7, 1.3], colour: [0.85, 0.88, 1], alpha: 0.95, spread: 1.6, rise: 0.6, glow: true } as const;
