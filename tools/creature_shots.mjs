@@ -121,7 +121,7 @@ const pin = (clip, frame) => page.evaluate(({ clip, frame }) => { const m = wind
 const moon = await page.evaluate(async () => { const { worldUniforms } = await import('/src/render/worldMaterial.ts'); const l = worldUniforms.uLightDir.value; return Math.atan2(l.x, l.z); });
 // a place in the arena whose views from the front round to the left are clear of its pillars out to 25 m; nearer pictures turn the pair so the moon is on the side the lens sees
 if (args.includes('--verbose')) console.log(JSON.stringify(stage), JSON.stringify(await page.evaluate(() => ({ drawn: window.creatures.models.stats.drawn, sprites: [...window.creatures.models.sprites], models: [...window.game.ecs.c.model].filter(([, m]) => m.startsWith('creature:ghoul')), on: window.models.switch.on }))));
-const [X, Z] = world ? [stage.x + Number(flag('--dx', '4')), stage.z + Number(flag('--dz', '5'))] : [-2, 4];
+const [X, Z] = world ? [stage.x + Number(flag('--dx', '4')), stage.z + Number(flag('--dz', '5'))] : mode === 'video' ? [10, -4] : [-2, 4]; // (a video's walk and run have nine metres of floor from there with no pillar between them and the lens)
 const YAW = mode === 'blockout' ? 2.0944 : args.includes('--yaw') ? Number(flag('--yaw', '0')) : moon - 0.45;
 void stage;
 const far = light === 'lantern' ? (mode === 'turn' ? [2.6, 0] : [0, 0]) : [-14, 9]; // the investigator with his lantern: before them, or (for a clip or a video) standing between the two, in front of neither; or well away

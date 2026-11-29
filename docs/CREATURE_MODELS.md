@@ -533,7 +533,11 @@ A crowd of ghouls before the lens in the arena, drawn as sprites and then as mod
 
 One draw more for the picture however many there are (they are instances), and one more in each shadow map drawn.
 
-BENCH_TABLE
+The game's own `?bench` (`bench_models.mjs bench`: eight places, sprites and then `&models`) cannot answer here: in
+software it runs at 1 to 3 frames a second and reports whole numbers (town 1 and 1, moor 2 and 2, sea 2 and 2, ice city 3
+and 2, vaults 2 and 2, sunken city 2 and 3, fungus cities 3 and 3, the court 3 and 3), and no ghoul stands at any of its
+eight places, so with the switch on those places draw nothing more than before. The brief's 10% is therefore **not shown**
+by the game's benchmark in this phase; the crowd above is the measure there is, and it needs a real card to mean frames.
 
 ### What holds it
 
