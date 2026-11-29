@@ -4,13 +4,14 @@
  * walking into another eases from one to the next (a journey under the veil arrives to it at
  * once), and a dungeon's walls close it off. Round 32: its colours are the realm's (data/looks.ts,
  * render/realmLook.ts). Round 22: as the mind fails the stars go wrong (`strange`):
- * they crowd in and flicker; and they spin about the zenith (2026-11-25: `spin`, wild only at the last, a fast star streaked behind),
- * the turn summed here at a pace the mind sets, so a change in it changes the pace and never leaps the sky round.
+ * they crowd in and flicker; and they spin (2026-11-25: `spin`, wild only at the last, a fast star streaked behind),
+ * the turn summed here at a pace the mind sets, so a change in it changes the pace and never leaps the sky round. 2026-11-29: about the pole the night
+ * wheels on, in the anomaly colours, the great stars kindling among them with a long arc behind each (`uSweep`; shaders/skyWrong.ts).
  */
 
 import * as THREE from 'three';
 import { cosmosOf } from '../data/cosmos';
-import { OMEN, WRONG_STARS } from '../data/skyAir';
+import { GREAT_STARS, OMEN, WRONG_STARS } from '../data/skyAir';
 import { FX, LIGHT, RENDER, SKY, type SkyDef } from '../data/tuning';
 import type { RealmLook } from './realmLook';
 import { SKY_FRAG, SKY_VERT } from './shaders/sky';
@@ -56,6 +57,7 @@ export function createSky(look: RealmLook): Sky {
     uWrong: { value: 0 },
     uCrawl: { value: 0 },
     uTrail: { value: 0 },
+    uSweep: { value: 0 },
     uFlicker: { value: 0 },
     uFlash: { value: 0 },
     // round 80 (render/atm/sky.ts writes these each frame; at rest they change nothing)
@@ -131,6 +133,7 @@ export function createSky(look: RealmLook): Sky {
       pace += (aim - pace) * (1 - Math.exp(-run / WRONG_STARS.ease));
       u.uCrawl.value = (u.uCrawl.value + pace * run) % (Math.PI * 2); // summed, never time × wrongness: that leapt the whole sky round, and set every star flickering, whenever the mind moved
       u.uTrail.value = Math.min(WRONG_STARS.streak, pace * WRONG_STARS.shutter);
+      u.uSweep.value = Math.min(GREAT_STARS.sweep, pace * GREAT_STARS.shutter); // a great star's arc: a longer exposure (shaders/skyWrong.ts)
       u.uFlicker.value = (u.uFlicker.value + run * u.uWrong.value * WRONG_STARS.flicker) % (Math.PI * 2);
     },
   };
