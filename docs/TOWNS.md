@@ -56,18 +56,18 @@ Counted on every region's plan (`tests/towns.test.ts` holds each realm at 18% or
 
 | | before | after |
 |---|---|---|
-| props stood on the land, all realms | 33,663 | 44,726 (+33%) |
-| houses: the hub, Arkham, Dunwich, Innsmouth, Providence, Vermont, the Dreamlands | 28, 34, 20, 20, 46, 14, 30 | 91, 85, 35, 49, 72, 61, 155 |
+| props stood on the land, all realms | 33,663 | 44,634 (+33%) |
+| houses: the hub, Arkham, Dunwich, Innsmouth, Providence, Vermont, the Dreamlands | 28, 34, 20, 20, 46, 14, 30 | 90, 85, 35, 49, 72, 61, 155 |
 | towns and hamlets | 8 | 19 |
-| named features (groves, graveyards, rings, ruins, outcrops, camps, landmarks) | 338 | 518 |
+| named features (groves, graveyards, rings, ruins, outcrops, camps, landmarks) | 338 | 521 |
 | named buildings and places of the towns | 0 | 61 |
-| foes posted on the land | 1,712 | 1,880 (+10%) |
+| foes posted on the land | 1,712 | 1,747 (+2%) |
 | Arkham from 70 m over its south side: draw calls, triangles (the same camera, software renderer's count) | 239, 1.05 M | 285, 1.19 M |
 
 - `data/regionFeatures.ts`: every count of every realm raised by half or more (groves, graveyards, stone rings, ruins, outcrops, landmarks, copses, wayside marks, farmsteads); the foes' camps are as they were.
 - `world/planFill.ts`: the ground's fill 5.4 → 7.6 candidates a chunk times the biome's density, the biome's own scatter 0.35 → 0.5, something by a country road every 18 to 32 metres (30 to 50).
 - `data/foliage.ts`: a third more undergrowth and a fifth more ground cover in every realm that grows anything (drawn only: nothing collides).
-- Foes: a town posts six at most whatever its size, and Ulthar none. The count rose by a tenth with the features: more ruins, rings and graveyards, each of which may be held.
+- Foes: a town posts six at most whatever its size, and Ulthar none; a feature other than a camp is held at 0.68 of its old chance (`world/planSpawns.ts` `HELD`), since there are half again as many of them. The land's foes are within 2% of what they were: the first pass let them rise a tenth, and the pace of the levels, which is counted in a ring's foes, went past its bound (`tests/levelPace.test.ts`).
 
 ## Not done, and limits
 
