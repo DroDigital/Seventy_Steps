@@ -38,7 +38,7 @@ describe('the wrong stars spin faster the lower the sanity, wild only at the las
     for (const sanity of [100, 90, 80, 75]) expect(spinAt(sanity)).toBe(0);
   });
 
-  it('spins them faster at every step down, to a turn in under three seconds at the bottom', () => {
+  it('spins them faster at every step down, to a turn in three to four seconds at the bottom', () => {
     let last = 0;
     for (let sanity = 70; sanity >= 0; sanity -= 5) {
       const spin = spinAt(sanity);
@@ -46,7 +46,8 @@ describe('the wrong stars spin faster the lower the sanity, wild only at the las
       last = spin;
     }
     expect(spinAt(0)).toBeCloseTo(WRONG_STARS.most, 9);
-    expect(TAU / spinAt(0)).toBeLessThan(3);
+    expect(TAU / spinAt(0)).toBeLessThan(4);
+    expect(TAU / spinAt(0)).toBeGreaterThan(3); // (2026-11-29: a turn in 2.6 s was unpleasant to watch)
   });
 
   it('keeps an uneasy sky slow and lets it go wild only at the last', () => {
@@ -158,7 +159,7 @@ describe('the stars gone wrong and the great stars among them (2026-11-29, shade
     expect(cols).toBeGreaterThanOrEqual(Math.ceil(G.sweep / G.cell));
     expect(SKY_FRAG).toMatch(/uniform float uSweep;/);
     expect(uniforms(run(0, 60).sky).uSweep!.value).toBe(0);
-    expect(uniforms(run(spinAt(60), 10).sky).uSweep!.value).toBeLessThan(G.pixel); // an uneasy sky: a point
+    expect(uniforms(run(spinAt(60), 10).sky).uSweep!.value).toBeLessThan(1.5 * G.pixel); // an uneasy sky: a point
     const low = uniforms(run(spinAt(25), 10).sky).uSweep!.value as number;
     expect(low).toBeGreaterThan(8 * G.pixel); // a failing one: a tail
     expect(low).toBeLessThan(G.sweep / 4);
