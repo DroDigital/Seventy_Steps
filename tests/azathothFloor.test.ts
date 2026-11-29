@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { FALL } from '../src/data/tuning';
 import { createAzathothFloor } from '../src/render/azathothFloor';
-import { createArenaFloor, FLOOR, stepArenaFloor, tileAt } from '../src/systems/azathothFloor';
+import { collapsedFloorAt, createArenaFloor, FLOOR, stepArenaFloor, tileAt } from '../src/systems/azathothFloor';
 import { spawnCreature } from '../src/systems/creatures';
 import { setArena } from '../src/systems/bossFight';
 import { fallSystem, footingSafe } from '../src/systems/falls';
@@ -81,7 +81,7 @@ describe('the disintegrating court', () => {
     expect(floor.tiles.filter((t) => t.protected).every((t) => !t.collapsed)).toBe(true);
   });
 
-  it('only drops the investigator, uses the normal fatal fall, and restores the floor when the fight ends', () => {
+  it('catches the investigator in a hole: set back on sound ground for a share of health that never kills', () => {
     const g = createWorldGame();
     const player = g.ecs.c.transform.get(g.player.id)!;
     const home = { ...player.pos };
@@ -103,15 +103,54 @@ describe('the disintegrating court', () => {
     player.prev = { ...player.pos };
     fallSystem(g);
     expect(g.player.falling).toBeNull(); // a foot still on the neighbouring tile can step back
+    const health = g.ecs.c.health.get(g.player.id)!;
+    health.hp = health.max;
     player.pos = { x: tile.x, y: g.world.ground(tile.x, tile.z), z: tile.z };
     player.prev = { ...player.pos };
     const fell = record(g, 'Fell');
+    const notices = record(g, 'Notice');
     fallSystem(g);
-    expect(fell.map((f) => f.entity)).toEqual([g.player.id]);
-    expect(g.player.falling).not.toBeNull();
-    for (let i = 0; i < FALL.frames; i++) fallSystem(g);
-    expect(g.ecs.c.health.get(g.player.id)!.hp).toBe(0);
+    expect(fell).toHaveLength(0);
+    expect(g.player.falling).toBeNull();
+    expect(tileAt(fight.arenaFloor, player.pos.x, player.pos.z)?.collapsed ?? false).toBe(false);
+    expect(health.hp).toBe(health.max - Math.round(health.max * FLOOR.slipCost));
+    expect(notices.length).toBe(1);
+    health.hp = 3;
+    player.pos = { x: tile.x, y: g.world.ground(tile.x, tile.z), z: tile.z };
+    player.prev = { ...player.pos };
+    fallSystem(g);
+    expect(health.hp).toBe(1); // never the last point
+    expect(g.ecs.c.actor.get(g.player.id)!.move).not.toBe('death');
     expect(g.ecs.c.health.get(boss)!.hp).toBe(bossHealth);
+  });
+
+  it('knits a hole shut again, so the court is never used up', () => {
+    const b = bossGame('azathoth', undefined, 20);
+    b.fight.arenaFloor = createArenaFloor(arena);
+    b.fight.phase = 3;
+    const tile = b.fight.arenaFloor.tiles.find((t) => !t.protected && Math.hypot(t.x, t.z) > 12)!;
+    Object.assign(tile, { collapsed: true, mend: 0, strain: 1 });
+    const tr = b.g.ecs.c.transform.get(b.g.player.id)!;
+    tr.pos = { x: 0, y: 0, z: 0 };
+    tr.prev = { ...tr.pos };
+    for (let i = 0; i < FLOOR.mendFrames - 1; i++) stepArenaFloor(b.g, b.fight);
+    expect(tile.collapsed).toBe(true);
+    stepArenaFloor(b.g, b.fight);
+    expect(tile.collapsed).toBe(false);
+    expect(tile.strain).toBeLessThan(FLOOR.visible);
+  });
+
+  it('lets the knitted rim hold feet as the picture shows it, while the hole that is left still catches them', () => {
+    const b = bossGame('azathoth', undefined, 20);
+    b.fight.arenaFloor = createArenaFloor(arena);
+    b.fight.engaged = true;
+    const tile = b.fight.arenaFloor.tiles.find((t) => !t.protected)!;
+    Object.assign(tile, { collapsed: true, mend: FLOOR.mendFrames - FLOOR.knitFrames / 2 }); // half knitted
+    const rim = tile.x + FLOOR.size * 0.4;
+    expect(collapsedFloorAt(b.g, rim, tile.z)).toBe(false);
+    expect(collapsedFloorAt(b.g, tile.x + FLOOR.size * 0.1, tile.z)).toBe(true);
+    tile.mend = 0;
+    expect(collapsedFloorAt(b.g, rim, tile.z)).toBe(true);
   });
 
   it('creates unstable tiles around the anchored boss in the actual streamed Court', () => {
@@ -138,7 +177,8 @@ describe('the disintegrating court', () => {
     player.pos = { x: tile.x, y: g.world.ground(tile.x, tile.z), z: tile.z };
     player.prev = { ...player.pos };
     fallSystem(g);
-    expect(g.player.falling).not.toBeNull();
+    expect(g.player.falling).toBeNull();
+    expect(tileAt(fight.arenaFloor!, player.pos.x, player.pos.z)?.collapsed ?? false).toBe(false);
     expect(g.ecs.c.transform.get(boss)!.pos.y).toBe(at.y);
   });
 
@@ -162,6 +202,9 @@ describe('the disintegrating court', () => {
     tile.collapsed = true;
     view.update(2);
     expect(attributes.getY(0)).toBe(1);
+    tile.mend = FLOOR.mendFrames - FLOOR.knitFrames / 2;
+    view.update(2.5);
+    expect(attributes.getY(0)).toBeCloseTo(0.5); // knitting shut
     b.fight.engaged = false;
     view.update(3);
     expect(mesh.count).toBe(0);

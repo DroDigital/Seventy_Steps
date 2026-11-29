@@ -20,6 +20,7 @@ export interface ArenaTile {
   seed: number;
   warning: number; // frames of tremor before collapse
   collapsed: boolean;
+  mend: number; // frames a hole has been open; it knits shut at FLOOR.mendFrames
   protected: boolean;
 }
 
@@ -27,6 +28,8 @@ export interface ArenaFloor {
   tiles: ArenaTile[];
   size: number;
   lastTremor: number;
+  grace: number; // frames left in which the floor will not take the investigator again after a slip
+  told?: boolean; // the first slip has been explained
 }
 
 /** A boss fight (spec §3E): the script its boss follows, the phase it has reached and the arena it holds. */

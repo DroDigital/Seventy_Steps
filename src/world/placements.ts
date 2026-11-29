@@ -60,6 +60,8 @@ export interface TomePlace {
   vial?: boolean; // a Silver Vial, not a tome
   note?: boolean; // a letter, clipping or report (documents.ts)
   echoes?: number; // an Echo cache, not a tome (caches.ts)
+  stones?: number; // star-stones lying with the Echoes (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
+  shard?: boolean; // ...and a shard of the Shining Trapezohedron
   weapon?: string; // a weapon lying where it was left (data/weapons.ts)
   rounds?: number; // a box of cartridges for the revolver (round 22)
   region: string;

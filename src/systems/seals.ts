@@ -13,7 +13,7 @@ import { FOUND } from '../data/discoveries';
 import { DISCOVERIES } from '../data/discoveriesAll';
 import { npcDef } from '../data/npcs';
 import { getEntity } from '../data/registry';
-import { SEALS } from '../data/tuning';
+import { SEALS, VEIL } from '../data/tuning';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
 import { applyLayer } from './hiddenLayer';
@@ -48,6 +48,11 @@ export function sealedHere(g: Game): string | null {
   for (const [id, p] of g.ecs.c.piece) {
     const keeper = p.def.met; // a door someone keeps (round 123): said by name, and that a word with them opens it
     if (keeper !== undefined && !g.ecs.c.layer.get(id)?.shown && distXZ(p.def, me) <= SEALS.warn) return t('n.wayKept', { name: (npcDef(keeper)?.name ?? keeper).toUpperCase() });
+  }
+  for (const [id, p] of g.ecs.c.piece) { // a passage the mind cannot see yet is felt from close by, and what it wants is said (2026-11-29): the deep ones want much, and would else never be known of
+    const need = p.def.minInsight;
+    if (need === undefined || !p.def.seal || g.mind.insight >= need || g.ecs.c.layer.get(id)?.shown || distXZ(p.def, me) > VEIL.sense) continue;
+    if (p.def.maxSanity === undefined) return t('n.veiled', { n: g.mind.insight, need });
   }
   for (const [id, p] of g.ecs.c.piece) {
     const boss = p.def.minFound;

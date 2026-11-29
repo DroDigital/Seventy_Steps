@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import type { ArenaTile } from '../systems/fightTypes';
-import { FLOOR } from '../systems/azathothFloor';
+import { FLOOR, holeOf } from '../systems/azathothFloor';
 
 const MAX = 256;
+
 const VERT = /* glsl */ `
 attribute vec3 aFloor; // strain, collapsed, seed
 varying vec2 vUv;
@@ -38,9 +39,17 @@ void main() {
   float rim = smoothstep(0.88, 0.99, edge);
   float warn = smoothstep(0.65, 0.9, strain);
   float shimmer = 0.8 + 0.2 * sin(uTime * 5.0 + seed);
-  if (hole > 0.5) {
+  if (hole > 0.0) {
+    // An open hole: hole is 1, shrinking toward 0 as it knits shut from its rim inward.
+    if (edge >= hole) {
+      float seam = 1.0 - smoothstep(0.0, 0.18, edge - hole);
+      if (seam * 0.85 * shimmer < bayer(gl_FragCoord.xy)) discard;
+      gl_FragColor = vec4(vec3(1.0, 0.62, 0.8), 1.0);
+      return;
+    }
     vec3 voidColour = mix(vec3(0.012, 0.008, 0.025), vec3(0.13, 0.045, 0.18), 0.15 + 0.15 * sin(p.x * 12.0 + p.y * 9.0 + uTime));
-    gl_FragColor = vec4(mix(voidColour, vec3(0.48, 0.28, 0.56), rim * 0.8), 1.0);
+    float lip = smoothstep(hole - 0.14, hole - 0.01, edge);
+    gl_FragColor = vec4(mix(voidColour, vec3(0.72, 0.42, 0.82), lip * shimmer), 1.0);
     return;
   }
   float alpha = max(line * (0.45 + 0.5 * strain), rim * warn * 0.6) * shimmer;
@@ -77,7 +86,7 @@ export function createAzathothFloor(scene: THREE.Scene, g: Game): { update(time:
           matrix.makeScale(floor.size, 1, floor.size);
           matrix.setPosition(t.x, y + tremor, t.z);
           mesh.setMatrixAt(count, matrix);
-          data.setXYZ(count, t.strain, t.collapsed ? 1 : 0, t.seed);
+          data.setXYZ(count, t.strain, holeOf(t), t.seed);
           count++;
         }
       }

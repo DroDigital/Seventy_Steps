@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA } from '../src/data/arena';
 import { DUNGEONS } from '../src/data/dungeons';
+import { REALM_RING } from '../src/data/journey';
+import { POIS } from '../src/data/pois';
+import { ENTITIES } from '../src/data/registry';
+import { POI, UPGRADES, VEIL } from '../src/data/tuning';
 import { QUESTS } from '../src/data/quests';
 import { createWorldGame } from '../src/systems/game';
 import { changeInsight, offerInsight } from '../src/systems/insight';
@@ -10,7 +14,7 @@ import { closedBy, PASSAGE_NEED, PASSAGES } from '../src/systems/veil';
 import { worldLayout } from '../src/world/placements';
 
 describe('secret-path Insight progression', () => {
-  it('can fund every threshold from earlier sources without a reward hidden behind itself', () => {
+  it('opens the first two from Gilman\'s gift alone, and asks no more of a realm than a mind come to it can hold (2026-11-29)', () => {
     let insight = QUESTS.witch_house.stages.find((s) => s.goal.kind === 'talk' && s.goal.npc === 'gilman')!.gift!.insight!;
     // These introductory secrets both open from Gilman's first point; neither needs a boss kill.
     for (const [dungeon, room] of [['witch_house', 'closet'], ['library', 'restricted']] as const) {
@@ -18,19 +22,23 @@ describe('secret-path Insight progression', () => {
       expect(r.hidden!.minInsight).toBeLessThanOrEqual(insight);
       insight += r.tome!.insight;
     }
-    const deep = DUNGEONS.filter((d) => ['vermont', 'mountains', 'pnakotus', 'kn_yan'].includes(d.region));
-    for (const d of deep) for (const r of d.rooms) {
-      if (r.hidden?.minInsight !== undefined) {
-        expect(r.hidden.minInsight, `${d.id}/${r.id}`).toBeGreaterThan(2);
-        expect(r.hidden.minInsight, `${d.id}/${r.id}`).toBeLessThanOrEqual(insight);
-      }
+    // What a thorough mind has gathered before each ring: the first sights of the horrors met by then, the tomes that lie open, the land's secrets.
+    const ring = (region: string): number => REALM_RING[region] ?? 9;
+    const before = (n: number): number =>
+      ENTITIES.filter((e) => Math.min(...e.regions.map(ring)) < n).reduce((sum, e) => sum + e.insightOnSight, 0) +
+      worldLayout().tomes.filter((t) => ring(t.region) < n && !PASSAGES.some((p) => p.prizes.includes(t.name))).reduce((sum, t) => sum + t.insight, 0) +
+      POIS.filter((p) => ring(p.region) < n).reduce((sum, p) => sum + (p.insight ?? (p.kind === 'anomaly' || p.kind === 'tale' ? POI.insight : 0)), 0);
+    const mind = Object.values(UPGRADES).reduce((n, u) => n + u.cost * u.max, 0);
+    for (const p of PASSAGES) {
+      const r = ring(p.region);
+      expect(p.need, `${p.id} in ring ${r}`).toBeLessThanOrEqual(VEIL.rings[r]);
+      if (r < 2) continue;
+      expect(p.need, `${p.id}: a thorough mind that has kept its insight sees it on coming to its realm`).toBeLessThanOrEqual(before(r));
+      expect(p.need, `${p.id}: one that bought the Mind whole sees it with half the realm seen`).toBeLessThanOrEqual((before(r) + before(r + 1)) / 2 - mind);
     }
-    // The Witch House's boss route remains open with no Insight; its quest pays one more point.
-    insight += QUESTS.witch_house.reward.insight!;
-    expect(PASSAGE_NEED).toBeLessThanOrEqual(insight);
-    for (const d of DUNGEONS.filter((d) => ['rlyeh', 'yuggoth'].includes(d.region))) {
-      for (const r of d.rooms) if (r.hidden?.minInsight !== undefined) expect(r.hidden.minInsight).toBeGreaterThan(4);
-    }
+    for (let r = 1; r < VEIL.rings.length; r++) expect(VEIL.rings[r]).toBeGreaterThan(VEIL.rings[r - 1]); // deeper realms may ask more
+    for (let r = 2; r < VEIL.rings.length; r++) expect(Math.max(...PASSAGES.filter((p) => ring(p.region) === r).map((p) => p.need)), `ring ${r} has a passage that wants much`).toBeGreaterThan(VEIL.rings[r - 1]);
+    expect(PASSAGE_NEED).toBeGreaterThanOrEqual(40); // some want a high count: far more than the Mind's upgrades cost
   });
 
   it('uses every authored threshold in the live world, charges nothing to enter, and warns before spending would close it', () => {
@@ -83,7 +91,7 @@ describe('secret-path Insight progression', () => {
       expect(g.overworld!.slain).toEqual(new Set(saved.slain));
     }
     // Affordable branches and unrelated rooms continue exactly where they were saved.
-    for (const [dungeon, room, insight] of [['akeley', 'hangar', 4], ['library', 'reading', 0]] as const) {
+    for (const [dungeon, room, insight] of [['akeley', 'hangar', 14], ['library', 'reading', 0]] as const) {
       const r = worldLayout().dungeons.find((d) => d.layout.def.id === dungeon)!.layout.rooms.find((r) => r.def.id === room)!;
       const g = createWorldGame({ save: { ...saved, insight, at: { x: r.x, z: r.z, yaw: 0 } } });
       expect(g.ecs.c.transform.get(g.player.id)!.pos).toMatchObject({ x: r.x, z: r.z });

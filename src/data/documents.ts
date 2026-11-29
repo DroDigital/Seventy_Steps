@@ -10,15 +10,17 @@ import { OUTER_DOCUMENTS } from './documentsOuter';
 
 export interface Document {
   kind: 'tome' | 'note';
-  /** Burnt paper is the note default. A tome may opt in; a note may opt out with `plain`. */
-  skin?: 'paper' | 'plain';
+  /** Burnt paper is the note default and the grimoire a tome's (2026-11-29); either may ask for the other's, or for the `plain` page. */
+  skin?: DocumentSkin;
   text: readonly string[]; // paragraphs
 }
 
-/** Notes burn at the edges unless they say otherwise. Tomes stay on the plain page unless they ask for paper. */
-export function documentSkin(doc: Document): 'paper' | 'plain' {
+export type DocumentSkin = 'paper' | 'tome' | 'plain';
+
+/** Notes burn at the edges and tomes are read from an open book (ui/skins/tome.ts), unless they say otherwise. */
+export function documentSkin(doc: Document): DocumentSkin {
   if (doc.skin) return doc.skin;
-  return doc.kind === 'note' ? 'paper' : 'plain';
+  return doc.kind === 'note' ? 'paper' : 'tome';
 }
 
 const tome = (...text: string[]): Document => ({ kind: 'tome', text });

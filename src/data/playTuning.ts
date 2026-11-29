@@ -359,6 +359,17 @@ export const MARKER = { arrive: 10, most: 12 };
  * its length more), the frames each kind takes to open, and how far open it must be for the way to be passable (a door's seal leaves the
  * world, a bridge's deck stands): the picture is at that moment well on.
  */
+/**
+ * What the hidden passages ask and hold (2026-11-29, asked: "check if the insight system makes sense (some should only be accessible with high
+ * insight count and hold more valuable loot)"). Counted from the data, a whole journey brings some 240 insight (first sights 127, the land's
+ * secrets 61, tomes 29, quests 26), the Mind's upgrades cost 14, and no passage wanted more than 5: past Arkham the thresholds meant nothing,
+ * and each secret room held one tome worth a point, less than an open dead end's casket. `rings`: the most a passage may want in a realm of each
+ * ring (data/journey.ts `REALM_RING`), about half of what a thorough mind holds on coming to it, so the deep ones want a mind that has seen much
+ * and kept it; `sense`: metres within which one not yet seen is felt, and said with what it wants (systems/seals.ts); `stone`, `shard`, `insight`:
+ * what a star-stone, a shard and a point of insight count for when a room's worth is set against what it asks (systems/veil.ts `worthOf`).
+ */
+export const VEIL = { rings: [1, 5, 14, 38, 60] as readonly number[], sense: 6, stone: 1200, shard: 6000, insight: 200 };
+
 export const PASSAGE = { wake: 7, frames: { door: 96, sealed: 120, bridge: 72 }, solidAt: 0.62, stood: 3 }; // stood: metres within which a passage met standing at it, when the world is made, is already open
 
 /** The seals on Kadath's door (playtest round 12, systems/seals.ts). */

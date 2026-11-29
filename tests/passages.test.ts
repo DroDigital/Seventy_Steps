@@ -29,7 +29,7 @@ const brink = (d: NonNullable<ReturnType<Game['ecs']['c']['piece']['get']>>['def
   d.bridge!.alongX ? { x: d.x - d.bridge!.half - more, z: d.z } : { x: d.x, z: d.z - d.bridge!.half - more };
 const withMind = (): Game => {
   const g = createWorldGame();
-  changeInsight(g, 9, 'debug', 'test');
+  changeInsight(g, 20, 'debug', 'test'); // enough for the waking world's passages (the Akeley span wants 14)
   return g;
 };
 
@@ -84,11 +84,11 @@ describe('a secret doorway (round 61)', () => {
     goTo(g, piece!.def.x + 3, piece!.def.z);
     run(g, PASSAGE.frames.door + 5);
     expect(sealOn(g, id)).toBe(false);
-    changeInsight(g, -9, 'debug', 'test');
+    changeInsight(g, -20, 'debug', 'test');
     expect(layer(g, id).shown).toBe(false);
     expect(layer(g, id).open).toBe(0);
     expect(sealOn(g, id)).toBe(true);
-    changeInsight(g, 9, 'debug', 'test');
+    changeInsight(g, 20, 'debug', 'test');
     expect(layer(g, id).open).toBe(0); // shown again: shut until it is approached
     goTo(g, piece!.def.x + 3, piece!.def.z);
     run(g, PASSAGE.frames.door + 5);
@@ -97,7 +97,7 @@ describe('a secret doorway (round 61)', () => {
 
   it('does not open for a mind that cannot see it, though it is stood at', () => {
     const g = createWorldGame();
-    const [id, piece] = door(g, 2);
+    const [id, piece] = door(g, 32); // one of the deep ones: more than this mind holds
     goTo(g, piece!.def.x + 3, piece!.def.z);
     run(g, PASSAGE.frames.door * 2);
     expect(layer(g, id).shown).toBe(false);
