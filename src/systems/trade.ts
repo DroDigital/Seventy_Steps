@@ -5,11 +5,12 @@
  * overworld and saved. Pure: no Three.js.
  */
 
-import { GUN, OIL, REAGENT } from '../data/tuning';
+import { GUN, REAGENT } from '../data/tuning';
 import { WARES, type WareId } from '../data/wares';
 import { giveStones } from './arms';
 import { roomFor } from './gun';
 import type { Game } from './components';
+import { keepScale, oilCarry, roundsCarry } from './keepsakes';
 import { addVial } from './reagent';
 
 /** How many of a ware have been sold in this dream. */
@@ -23,7 +24,7 @@ export const stockLeft = (g: Game, id: WareId): number | undefined => {
 
 /** Whether they could take one more (their pockets, not their purse). */
 export function hasRoom(g: Game, id: WareId): boolean {
-  if (id === 'oil') return g.player.oil < OIL.carry;
+  if (id === 'oil') return g.player.oil < oilCarry(g);
   if (id === 'rounds') return roomFor(g, GUN.box);
   if (id === 'vial') return g.player.reagentMax < REAGENT.maxDoses;
   return true;
@@ -31,18 +32,21 @@ export function hasRoom(g: Game, id: WareId): boolean {
 
 /** How many of a ware are carried, and the most that can be: "Oil 5 of 5" (round 24). Undefined for what is not carried by the count (a Star-stone is set in an arm). */
 export function carried(g: Game, id: WareId): { have: number; most: number; unit: string } | undefined {
-  if (id === 'oil') return { have: g.player.oil, most: OIL.carry, unit: 'flasks' };
-  if (id === 'rounds') return { have: g.player.rounds, most: GUN.carry, unit: 'spare rounds' };
+  if (id === 'oil') return { have: g.player.oil, most: oilCarry(g), unit: 'flasks' };
+  if (id === 'rounds') return { have: g.player.rounds, most: roundsCarry(g), unit: 'spare rounds' };
   if (id === 'vial') return { have: g.player.reagentMax, most: REAGENT.maxDoses, unit: 'doses' };
   return undefined;
 }
 
-export const canBuy = (g: Game, id: WareId): boolean => !!g.overworld && g.player.echoes >= WARES[id].price && stockLeft(g, id) !== 0 && hasRoom(g, id);
+/** What a merchant asks for a ware: its price, less what a keepsake takes off it (data/keepsakes.ts `prices`). */
+export const priceOf = (g: Pick<Game, 'overworld'>, id: WareId): number => Math.round(WARES[id].price * keepScale(g, 'prices'));
+
+export const canBuy = (g: Game, id: WareId): boolean => !!g.overworld && g.player.echoes >= priceOf(g, id) && stockLeft(g, id) !== 0 && hasRoom(g, id);
 
 /** Buys one: the Echoes go, the ware is theirs. False when refused. */
 export function buy(g: Game, id: WareId): boolean {
   if (!canBuy(g, id)) return false;
-  const price = WARES[id].price;
+  const price = priceOf(g, id);
   g.player.echoes -= price;
   g.overworld!.sold.set(id, soldOf(g, id) + 1);
   g.events.emit('Echoes', { change: 'spent', amount: price, total: g.player.echoes, on: 'ware' });

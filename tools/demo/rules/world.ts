@@ -61,6 +61,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/poisBeyond.ts', decl: 'POIS_BEYOND', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/poisDream.ts', decl: 'POIS_DREAM', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/poisOuter.ts', decl: 'POIS_OUTER', shape: 'elements', by: 'id', keep: kept('pois') },
+  { file: 'src/data/keepsakes.ts', decl: 'KEEPSAKES', shape: 'properties', keep: kept('keepsakes') }, // (each lies at a point of interest: the demo's secrets hold one)
   { file: 'src/data/monumentsWaking.ts', decl: 'MONUMENTS_WAKING', shape: 'elements', by: 'id', keep: kept('pois') }, // the monuments (docs/MONUMENTS.md): secrets with ground of their own
   { file: 'src/data/monumentsDeep.ts', decl: 'MONUMENTS_DEEP', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/monumentsDream.ts', decl: 'MONUMENTS_DREAM', shape: 'elements', by: 'id', keep: kept('pois') },

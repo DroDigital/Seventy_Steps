@@ -1,6 +1,7 @@
 /** Español (core/i18n.ts). Todas las claves del original inglés; el relato y las voces siguen en inglés por ahora. */
 
 import type { Key } from './en';
+import { ES_KEEPSAKES } from './keepsakes/es';
 import { ES_PAGES } from './pages/es';
 import { ES_MAP } from './map/es';
 import { ES_SCREENS } from './screens/es';
@@ -463,4 +464,5 @@ export const ES: Readonly<Record<Key, string>> = {
   ...ES_PAGES, // (1.5.0)
   ...ES_SCREENS, // the Elder Sign's screens (1.5.0)
   ...ES_MAP, // the map's words (1.5.0)
+  ...ES_KEEPSAKES, // the keepsakes' words (2026-11-29)
 };

@@ -33,6 +33,7 @@ import { keyLayout } from '../core/bindings';
 import { loreSection } from './signLore';
 import { moveSection, movePage } from './signMove';
 import { relicsTab, slotPage } from './signRelics';
+import { relicSlots } from '../systems/keepsakes';
 import { mountsTab, refreshMountEntitlement } from './mounts';
 import { story, t } from '../core/i18n';
 import { MOUNT_TRAVERSAL } from '../data/mounts';
@@ -66,11 +67,10 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   let tab = 0; // the tab open: Level up again at each rest
   /** What the foot says on each tab until a line is chosen (round 52: one long line about resting stood on all five). */
   const HINTS = (): string[] => [
-    t('sign.hint.level'),
-    t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) }),
-    t('sign.hint.shards', { past: Math.round(REINFORCE.past * 100) }),
-    t('sign.hint.measure', { levels: MEASURE_LEVELS, edge: MEASURE.edge }),
-    t('sign.hint.relics'),
+    // one a tab (2026-11-29: the shards' and the measure's hints stood as entries of their own and moved the Relics, Travel and Mounts tabs' one place on)
+    `${t('sign.hint.level')}\n${t('sign.hint.measure', { levels: MEASURE_LEVELS, edge: MEASURE.edge })}`,
+    `${t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) })}\n${t('sign.hint.shards', { past: Math.round(REINFORCE.past * 100) })}`,
+    t(relicSlots(g) > 2 ? 'sign.hint.relicsThree' : 'sign.hint.relics'),
     found().size ? t('sign.hint.travel') : t('sign.hint.travelNone'),
     `${t('mounts.same')}\n${t('mounts.speeds', { cruise: MOUNT_TRAVERSAL.cruise, gallop: MOUNT_TRAVERSAL.gallop })}`,
   ];

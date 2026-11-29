@@ -14,7 +14,7 @@ import { QUESTS } from '../data/quests';
 import { WARES } from '../data/wares';
 import { START_SIGN } from '../data/sites';
 import { FREE_MOUNT, isMount, type MountId } from '../data/mounts';
-import { DEFAULT_DIFFICULTY, GUN, isDifficulty, LEVELS, MARKER, NEW_GAME_PLUS, OIL, REAGENT, REINFORCE, UPGRADES, WORLD, type LevelId, type UpgradeId } from '../data/tuning';
+import { DEFAULT_DIFFICULTY, GUN, isDifficulty, LEVELS, MARKER, NEW_GAME_PLUS, REAGENT, REINFORCE, UPGRADES, WORLD, type LevelId, type UpgradeId } from '../data/tuning';
 import { regionAt } from '../world/worldMap';
 import { dungeonRoomAt } from '../world/terrain';
 import { signPlace, teleport } from './checkpoints';
@@ -29,6 +29,7 @@ import { changeInsight } from './insight';
 import { applyLevels, laudanumMax, LEVEL_IDS, savedHealth } from './levels';
 import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
+import { oilCarry, roundsCarry } from './keepsakes';
 import { settleRelics } from './relics';
 import { setSanity } from './sanity';
 import { spawnDrop } from './spawn';
@@ -254,9 +255,9 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.laudanum = clampInt(s.laudanum, 0, laudanumMax(g));
   g.player.reagentMax = clampInt(s.reagentMax ?? REAGENT.doses, REAGENT.doses, REAGENT.maxDoses);
   g.player.reagent = clampInt(s.reagent ?? g.player.reagentMax, 0, g.player.reagentMax);
-  g.player.oil = clampInt(s.oil ?? 0, 0, OIL.carry);
+  g.player.oil = clampInt(s.oil ?? 0, 0, oilCarry(g)); // (what was told is loaded by now: a keepsake's room counts)
   g.player.gun = clampInt(s.gun ?? 0, 0, GUN.level.max);
-  g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, GUN.carry);
+  g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, roundsCarry(g));
   g.player.ammo = clampInt(s.ammo ?? GUN.chamber, 0, GUN.chamber); // a save from before the revolver's limits: a full cylinder
   g.player.difficulty = isDifficulty(s.difficulty) ? s.difficulty : DEFAULT_DIFFICULTY;
   if (s.drop && s.drop.amount > 0) spawnDrop(g, Math.round(s.drop.amount), { x: s.drop.x, y: s.drop.y, z: s.drop.z });

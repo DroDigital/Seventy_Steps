@@ -11,6 +11,7 @@ import { hash2 } from '../core/rng';
 import { RELICS, RELIC_IDS, RELIC_SLOTS, TEMPERS, type Relic, type RelicId } from '../data/relics';
 import type { Game } from './components';
 import { markNew } from './finds';
+import { relicSlots } from './keepsakes';
 import { refreshRelicVitals } from './levels';
 import { boon, isRelic, KEY, SLOT, slotsOf } from './relicLoadout';
 import { restoreSanity } from './sanity';
@@ -28,7 +29,7 @@ function put(told: Told, slot: number, id: RelicId | null): void {
 /** Wears `id` in `slot` (or with null, takes that slot's off). One already worn in the other slot changes places with it; false for a relic not found or a slot there is not. */
 export function wear(g: Game, slot: number, id: RelicId | null): boolean {
   const told = g.overworld?.told;
-  if (!told || !Number.isInteger(slot) || slot < 0 || slot >= RELIC_SLOTS || (id && !told.has(KEY + id))) return false;
+  if (!told || !Number.isInteger(slot) || slot < 0 || slot >= relicSlots(g) || (id && !told.has(KEY + id))) return false;
   const now = slotsOf(g);
   const other = id ? now.indexOf(id) : -1;
   if (other >= 0 && other !== slot) put(told, other, now[slot]);

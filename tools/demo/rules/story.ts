@@ -30,6 +30,10 @@ const partLeftOut = (key: string): boolean => key.startsWith('part.') && !partsK
 
 const language = (file: string, decl: string): PruneRule => ({ file, decl, shape: 'properties', keep: lineKept });
 
+/** A keepsake's lines (`keep.<id>`, `.note`, `.gift`: src/data/lang/keepsakes) stay when the demo keeps the keepsake; the page's own lines stay. */
+const keepsakes = kept('keepsakes');
+const keepsakeLine = (key: string): boolean => !key.startsWith('keep.') || keepsakes(key.split('.')[1]!);
+
 /**
  * The story's translations (src/data/lang/story, 1.5.0): each language's table of a domain is keyed by the ids of the source it
  * translates, and cut by the same ids the demo keeps of that source, so the demo holds the lines of its own people, horrors and pages only.
@@ -57,6 +61,8 @@ export const rules: readonly PruneRule[] = [
   language('src/data/lang/screens/de.ts', 'DE_SCREENS'),
   language('src/data/lang/screens/fr.ts', 'FR_SCREENS'),
   language('src/data/lang/screens/es.ts', 'ES_SCREENS'),
+  // the keepsakes' words: the ones of the keepsakes the demo's secrets hold
+  ...(['en', 'de', 'fr', 'es'] as const).map((l): PruneRule => ({ file: `src/data/lang/keepsakes/${l}.ts`, decl: `${l.toUpperCase()}_KEEPSAKES`, shape: 'properties', keep: keepsakeLine })),
   // the story's translations, by the source's ids: the people (and the trader at the lamps), the rumours of a horror's fall, the mutterings, the epilogues
   ...storyTable('people', (id) => npcs(id) || id === 'trader'),
   ...storyTable('rumors', entities),

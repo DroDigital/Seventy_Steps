@@ -30,10 +30,10 @@ export function absorb(s: Stamina, amount: number): boolean {
   return s.value <= 0;
 }
 
-/** Sprint drains; recovery waits after spending, slows while guarding, and stops during a guard break. `pace` also scales recovery for a mind Unmoored. */
-export function tickStamina(s: Stamina, mode: StaminaMode, dt: number, pace = 1): void {
+/** Sprint drains (`run`: the share of its cost a keepsake leaves); recovery waits after spending, slows while guarding, and stops during a guard break. `pace` also scales recovery for a mind Unmoored. */
+export function tickStamina(s: Stamina, mode: StaminaMode, dt: number, pace = 1, run = 1): void {
   if (mode === 'sprint') {
-    s.value = Math.min(s.value, 0) + Math.max(0, s.value - STAMINA.sprintDrain * dt);
+    s.value = Math.min(s.value, 0) + Math.max(0, s.value - STAMINA.sprintDrain * run * dt);
     s.delay = Math.max(s.delay, STAMINA.sprintDelay); // a short beat after the run ends; the longer one an action has just begun is not cut short by it
     return;
   }

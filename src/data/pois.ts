@@ -8,6 +8,7 @@
  */
 
 import type { FeatureKind } from '../world/features';
+import type { KeepsakeId } from './keepsakes';
 import type { MonumentSpec } from './monuments';
 import { MONUMENTS } from './monuments';
 import { POIS_BEYOND } from './poisBeyond';
@@ -44,6 +45,7 @@ export interface PoiDef {
   foes?: { ids: readonly string[]; n: number }; // the guard that stands about it, drawn from these
   hoard?: number; // Echoes in the chest set down near its heart
   shard?: true; // and a shard of the Shining Trapezohedron with them, its light magenta: a weapon's level past its fifth (2026-11-29; systems/arms.ts)
+  keep?: KeepsakeId; // the keepsake that lies at its heart, one of a kind (data/keepsakes.ts; 2026-11-29)
   flasks?: number; // flasks of lamp oil lying about its heart, for whoever does not buy them (round 106: data/wares.ts; taken whole, or left where they lie)
   fx?: PoiFx;
   aura?: number; // sanity a second while within it: below nothing drains, above mends

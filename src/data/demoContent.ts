@@ -47,6 +47,8 @@ export const KEEP = {
   wanderings: ['heath_procession', 'burden'],
   achievements: ['signs', 'witch', 'colour', 'growth', 'reader', 'hundred', 'stones', 'strength'],
   weapons: ['cane', 'razor'],
+  /** The keepsakes that lie at the demo's secrets (data/keepsakes.ts; `keep` on a point of interest kept above). */
+  keepsakes: ['sextonBelt'],
   /** The field-guide hints of the horrors that are not in the demo (the rest of the guide stays). */
   hintsLeftOut: ['ship', 'powder', 'cover', 'roots', 'spheres', 'blind'],
   /** The realm music of each realm (data/realmMusic.ts) and the boss themes (data/bossMusic.ts) the demo plays. */

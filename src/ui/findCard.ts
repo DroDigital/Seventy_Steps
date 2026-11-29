@@ -5,21 +5,25 @@
  * already carried, where to use it, or how much more there was to find. Now, once the investigator is free (no scene, no
  * fight, nobody hunting close by), a card opens over the held world: what it is, the figures against what is in hand, where
  * it came from, how many are found of how many, and what to do with it. A weapon is taken up at once or kept; a relic worn is
- * kept so or taken off. The world stands still while it is open. A menu screen (menuKit.ts: mouse, keys or pad).
+ * kept so or taken off. A keepsake (2026-11-29) says what it changes from now on. The world stands still while it is open. A menu screen
+ * (menuKit.ts: mouse, keys or pad).
  */
 
-import { RELICS, RELIC_IDS, RELIC_SLOTS, type RelicId } from '../data/relics';
+import type { KeepsakeId } from '../data/keepsakes';
+import { RELICS, RELIC_IDS, type RelicId } from '../data/relics';
 import { WEAPON_IDS, WEAPONS, type WeaponId } from '../data/weapons';
 import { equip } from '../systems/arms';
 import { story, t } from '../core/i18n';
 import type { Game } from '../systems/components';
 import { due, free, temperOf, weaponFigureList } from '../systems/finds';
+import { keepsakes, keepsakeText, placedKeepsakes } from '../systems/keepsakes';
 import type { GameEvents } from '../systems/gameEvents';
 import { owned, relicEffects, slotsOf, wear } from '../systems/relics';
 import { fill } from './glyphs';
 import { chips } from './menuChips';
 import { button, createScreen, el, footer, menuOpen, title, type Page } from './menuKit';
 import { ACCENT, BRIGHT } from './menuParts';
+import { keepsakeGlyph } from './keepsakeGlyphs';
 import { effectChips } from './signRelics';
 import { relicGlyph } from './relicGlyphs';
 import { weaponGlyph } from './weaponGlyphs';
@@ -82,14 +86,32 @@ export function createFindCard(g: Game, busy: () => boolean = () => false): Find
         head(panel, relicGlyph(id), story(r.name), from ? t('find.leftBy', { name: story(from) }) : '');
         sentence(panel, story(r.note), 'font-style:italic;opacity:.8;margin:6px 0 8px');
         if (relicEffects(id).length) effectChips(panel, id, 'justify-content:center;margin:0 14px 4px');
-        const at = slotsOf(g).indexOf(id);
-        sentence(panel, at >= 0 ? t('find.wornIn', { n: NUMERALS[at]!, of: RELIC_SLOTS }) : t('find.full'), `color:${ACCENT};margin-top:8px`);
-        sentence(panel, t('find.relicNote', { n: owned(g).length, of: RELIC_IDS.length }), 'opacity:.5;font-size:12px;margin-top:6px');
+        const slots = slotsOf(g); // (three once the chain is found: systems/keepsakes.ts)
+        const at = slots.indexOf(id);
+        sentence(panel, at >= 0 ? t('find.wornIn', { n: NUMERALS[at]!, of: slots.length }) : t(slots.length > 2 ? 'find.fullThree' : 'find.full'), `color:${ACCENT};margin-top:8px`);
+        sentence(panel, t(slots.length > 2 ? 'find.relicNoteThree' : 'find.relicNote', { n: owned(g).length, of: RELIC_IDS.length }), 'opacity:.5;font-size:12px;margin-top:6px');
         if (worn && at >= 0) {
           button(panel, t('find.keepWorn'), () => screen.close(), true, t('find.keepWornNote'));
           button(panel, t('find.takeOff'), () => (wear(g, at, null), screen.close()), true, t('find.takeOffNote'));
         } else button(panel, t('find.understood'), () => screen.close(), true, t('find.understoodNote'));
         footer(panel, t('find.relicFoot'), () => screen.close());
+      },
+    };
+    return page;
+  };
+
+  const keepsakePage = (id: KeepsakeId, from: string | undefined): Page => {
+    const page: Page = {
+      back: () => screen.close(),
+      build(panel) {
+        const k = keepsakeText(id);
+        title(panel, t('find.keepsake'));
+        head(panel, keepsakeGlyph(id, 40), k.name, from ? t('find.keepsakeAt', { name: story(from) }) : '');
+        sentence(panel, k.note, 'font-style:italic;opacity:.8;margin:6px 0 8px');
+        chips(panel, [{ text: k.gift, tone: 'good' }], 'justify-content:center;margin:0 14px 4px');
+        sentence(panel, t('find.keepsakeNote', { n: keepsakes(g).length, of: placedKeepsakes().length }), 'opacity:.5;font-size:12px;margin-top:10px');
+        button(panel, t('find.understood'), () => screen.close(), true, fill(t('find.keepsakeFoot')));
+        footer(panel, fill(t('find.keepsakeFoot')), () => screen.close());
       },
     };
     return page;
@@ -104,7 +126,7 @@ export function createFindCard(g: Game, busy: () => boolean = () => false): Find
       const next = due(queue, performance.now());
       if (!next) return;
       queue.shift();
-      screen.show(next.kind === 'weapon' ? weaponPage(next.id as WeaponId, next.from) : relicPage(next.id as RelicId, next.from, !!next.worn));
+      screen.show(next.kind === 'weapon' ? weaponPage(next.id as WeaponId, next.from) : next.kind === 'keepsake' ? keepsakePage(next.id as KeepsakeId, next.from) : relicPage(next.id as RelicId, next.from, !!next.worn));
     },
   };
 }

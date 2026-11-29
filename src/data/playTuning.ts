@@ -345,7 +345,7 @@ export const EXPLORE = {
 
 /** The card for a weapon or a relic found (round 60, ui/findCard.ts): the milliseconds a find waits before it opens, once the investigator is free. A weapon's pickup is felt first; a relic's horror has fallen, and its banner and its Echoes are read. */
 export const FINDS = {
-  wait: { weapon: 900, relic: 5200 },
+  wait: { weapon: 900, relic: 5200, keepsake: 900 },
 };
 
 /** The investigator's peace on arriving (round 88, systems/peace.ts): the seconds it holds once they have risen (moved or acted). A blow, a shot or a flask of their own ends it at once. */

@@ -20,7 +20,7 @@ import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
 import { echoFigure } from './echoFigure';
-import { ammoFigure, cacheFigure, oilFigure, shardCacheFigure } from './groundPickups';
+import { ammoFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure } from './groundPickups';
 
 export type Rig = 'humanoid' | 'dummy' | 'echo' | 'prop';
 
@@ -218,7 +218,7 @@ function armRack(geo: () => THREE.BufferGeometry): Figure {
 }
 
 const BUILDERS: Record<string, () => Figure> = {
-  player: investigator, deepOne, dummy, echo: echoFigure, tome, vial, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: ammoFigure, flask: oilFigure,
+  player: investigator, deepOne, dummy, echo: echoFigure, tome, vial, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: ammoFigure, flask: oilFigure, keepsake: keepsakeFigure,
   ...Object.fromEntries(Object.entries(ARMS).map(([id, [geo]]) => [`arm:${id}`, () => armRack(geo)])),
 };
 

@@ -15,7 +15,7 @@ import { travelBar } from './checkpoints';
 import type { Game } from './components';
 import { might } from './levels';
 
-export type FindKind = 'weapon' | 'relic';
+export type FindKind = 'weapon' | 'relic' | 'keepsake';
 
 const NEW = 'new:';
 const keyOf = (kind: FindKind, id: string): string => `${NEW}${kind}:${id}`;
