@@ -27,6 +27,7 @@ export interface PoiSite {
   r: number; // metres: how far its influence reaches (its feature's footprint, or a maze's half-width)
   chest: XZ | null; // where the hoard is set down, if it has one
   flask: XZ | null; // where its flasks of lamp oil lie, if it has any (round 106)
+  keep: XZ | null; // where its keepsake lies, if it has one (data/keepsakes.ts)
 }
 
 export interface PoiPlan {
@@ -176,7 +177,14 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       const spots = Array.from({ length: 48 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1), z: z + Math.sin(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1) }));
       flask = spots.find((p) => set.clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z) && (!chest || Math.hypot(p.x - chest.x, p.z - chest.z) > 2)) ?? null;
     }
-    plan.sites.push({ def, x, z, r, chest, flask });
+    let keep: XZ | null = null;
+    if (def.keep) { // its keepsake lies at the heart too, clear of the chest and the flasks (no foe's post is moved for it: the land is as it was)
+      const mid = CELLS >> 1;
+      const apart = (p: XZ, q: XZ | null): boolean => !q || Math.hypot(p.x - q.x, p.z - q.z) > 2;
+      const spots = maze ? [maze.cell(mid, mid + 1), maze.cell(mid + 1, mid), maze.cell(mid - 1, mid), maze.cell(mid, mid - 1), maze.cell(mid, mid)] : Array.from({ length: 96 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1), z: z + Math.sin(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1) }));
+      keep = spots.find((p) => set.clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z) && apart(p, chest) && apart(p, flask)) ?? null;
+    }
+    plan.sites.push({ def, x, z, r, chest, flask, keep });
     const foes = def.foes;
     if (!foes) continue;
     const cells = maze ? Array.from({ length: CELLS * CELLS }, (_, k) => maze.cell(k % CELLS, Math.floor(k / CELLS))).filter((p) => Math.hypot(p.x - x, p.z - (z - MAZE_HALF)) > 6) : null;

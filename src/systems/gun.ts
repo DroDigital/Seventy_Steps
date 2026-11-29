@@ -12,6 +12,7 @@ import { t } from '../core/i18n';
 import { GUN } from '../data/tuning';
 import { moveDef } from './actions';
 import type { Game } from './components';
+import { roundsCarry } from './keepsakes';
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const RAD = Math.PI / 180;
@@ -66,14 +67,14 @@ export function gunAction(g: Game, action: 'shoot' | 'reload'): 'shoot' | 'reloa
 
 /** Rounds found or bought are carried if they all can be; false when they cannot. */
 export function giveRounds(g: Game, n: number): boolean {
-  if (g.player.rounds + n > GUN.carry) return false;
+  if (g.player.rounds + n > roundsCarry(g)) return false;
   g.player.rounds += n;
   notice(g, t('n.roundsFound', { n }));
   return true;
 }
 
 /** Room for `n` more spare rounds. */
-export const roomFor = (g: Pick<Game, 'player'>, n: number): boolean => g.player.rounds + n <= GUN.carry;
+export const roomFor = (g: Pick<Game, 'player' | 'overworld'>, n: number): boolean => g.player.rounds + n <= roundsCarry(g);
 
 /** Star-stones the gun's next level costs; undefined once it is fully set. */
 export const gunCost = (g: Pick<Game, 'player'>): number | undefined => GUN.level.cost[g.player.gun];

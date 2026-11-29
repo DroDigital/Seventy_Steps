@@ -24,9 +24,9 @@ export function applyReality(fx: FxParams, r: Reality): void {
 }
 
 /** The night's light under the darkness hook (the realm's, render/realmLook.ts, is the base). */
-export function lightReality(r: Reality): void {
+export function lightReality(r: Reality, reach = 1): void {
   const u = worldUniforms;
-  u.uLanternRange.value = LANTERN.range * (1 - REALITY.darkLantern * r.darkness);
+  u.uLanternRange.value = LANTERN.range * reach * (1 - REALITY.darkLantern * r.darkness); // (`reach`: a keepsake's lens, systems/keepsakes.ts; within the shadow map's far plane, LANTERN_SHADOW.reach)
   u.uLightColor.value.copy(night.moon).multiplyScalar(1 - r.darkness);
   u.uAmbient.value.copy(night.ambient).multiplyScalar(1 - 0.6 * r.darkness);
 }

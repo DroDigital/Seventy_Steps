@@ -32,6 +32,7 @@ import { keyLayout } from '../core/bindings';
 import { loreSection } from './signLore';
 import { moveSection, movePage } from './signMove';
 import { relicsTab, slotPage } from './signRelics';
+import { relicSlots } from '../systems/keepsakes';
 import { mountsTab, refreshMountEntitlement } from './mounts';
 import { story, t } from '../core/i18n';
 import { MOUNT_TRAVERSAL } from '../data/mounts';
@@ -67,7 +68,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   const HINTS = (): string[] => [
     t('sign.hint.level'),
     t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) }),
-    t('sign.hint.relics'),
+    t(relicSlots(g) > 2 ? 'sign.hint.relicsThree' : 'sign.hint.relics'),
     found().size ? t('sign.hint.travel') : t('sign.hint.travelNone'),
     `${t('mounts.same')}\n${t('mounts.speeds', { cruise: MOUNT_TRAVERSAL.cruise, gallop: MOUNT_TRAVERSAL.gallop })}`,
   ];

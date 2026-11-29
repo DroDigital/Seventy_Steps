@@ -1,0 +1,56 @@
+/**
+ * The keepsakes' words in English (2026-11-29; data/keepsakes.ts, systems/keepsakes.ts): each one's name (`keep.<id>`), its line (`.note`)
+ * and what it does (`.gift`), the card that says one is found, its part of the Arms page, and the lines that say three relics are worn
+ * once the chain is found. Spread into the English table (data/lang/en.ts); each language holds the same keys.
+ */
+
+export const EN_KEEPSAKES = {
+  'n.keepsake': "KEEPSAKE FOUND · {name}",
+  'find.keepsake': "KEEPSAKE FOUND",
+  'find.keepsakeAt': "Found at {name}",
+  'find.keepsakeNote': "A keepsake works from the moment it is found: there is nothing to wear and nothing to choose. You have found {n} of {of}.",
+  'find.keepsakeFoot': "Keepsakes are listed under {pause} · Arms.",
+  'find.fullThree': "All three slots are full, so it is kept, not worn.",
+  'find.relicNoteThree': "Three relics are worn at a time, and every one worn has its price. You have found {n} of {of}. Change what you wear at any Elder Sign.",
+  'arms.keepsakes': "KEEPSAKES  ·  {n} OF {of} FOUND",
+  'arms.keepWhere': "Said to lie at a secret place of {region}.",
+  'arms.keepHeld': "Yours for good. It works without being worn.",
+  'arms.keepLie': "Each lies at one of the land’s secrets, and there is only one of each.",
+  'arms.threeWorn': "Three are worn at a time; changed at an Elder Sign.",
+  'sign.hint.relicsThree': "Three are worn at once. Those kept do nothing until worn.",
+  'keep.sextonBelt': "Sexton’s Cartridge Belt",
+  'keep.sextonBelt.note': "Worn black leather, with loops for more than a gravedigger’s keys.",
+  'keep.sextonBelt.gift': "+6 spare rounds carried",
+  'keep.oldGold': "Whateley’s Old Gold",
+  'keep.oldGold.note': "Coins of no mint a banker knows. The merchants ask no questions of them.",
+  'keep.oldGold.gift': "Wares cost a fifth less",
+  'keep.flaskCase': "Refinery Flask-Case",
+  'keep.flaskCase.note': "A padded case from the works by the river, made for carrying what must not be dropped.",
+  'keep.flaskCase.gift': "+2 flasks of lamp oil carried",
+  'keep.starryLens': "Lens of the Starry Wisdom",
+  'keep.starryLens.note': "Ground for a lamp that was never to be lit. It gathers what light there is.",
+  'keep.starryLens.gift': "The lantern reaches a fifth farther",
+  'keep.fieldGlass': "Akeley’s Field Glass",
+  'keep.fieldGlass.note': "He watched the hills through it for a year, and wrote down what he saw.",
+  'keep.fieldGlass.gift': "The map marks a secret from twice as far",
+  'keep.campBoots': "Expedition Boots",
+  'keep.campBoots.note': "Nailed and felt-lined for the ice. Whoever wore them out here did not walk back.",
+  'keep.campBoots.gift': "Running costs a third less stamina",
+  'keep.crawlWraps': "Crawler’s Wrappings",
+  'keep.crawlWraps.note': "Strips of grey cloth, wound for going low and quietly where the ceilings press.",
+  'keep.crawlWraps.gift': "Footsteps carry a third less far",
+  'keep.tsathTally': "Tally of Tsath",
+  'keep.tsathTally.note': "A counting-token of the blue-lit city. What is entered on it is not lost.",
+  'keep.tsathTally.gift': "Half your Echoes stay with you when you fall",
+  'keep.alertPouch': "Johansen’s Cartridge Pouch",
+  'keep.alertPouch.note': "Oilskin, stiff with salt, from the deck of a schooner. Still dry inside.",
+  'keep.alertPouch.gift': "+6 spare rounds carried",
+  'keep.cylinderSling': "Cylinder Sling",
+  'keep.cylinderSling.note': "A harness of no leather, cut to carry bright metal cylinders. Flasks sit in it as well.",
+  'keep.cylinderSling.gift': "+2 flasks of lamp oil carried",
+  'keep.silverChain': "Chain of the Silver Key",
+  'keep.silverChain.note': "The key has gone through its gate. The chain still wants something to hang from it.",
+  'keep.silverChain.gift': "A third relic may be worn",
+} as const;
+
+export type KeepsakeKey = keyof typeof EN_KEEPSAKES;

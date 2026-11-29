@@ -8,7 +8,7 @@ import type { PoiDef } from './pois';
 
 export const POIS_BEYOND: readonly PoiDef[] = [
   // The Mountains of Madness.
-  { id: 'mountains_wrecked_camp', region: 'mountains', at: { feature: 'ruin', nth: 2 }, name: "The Wrecked Camp", kind: 'den', story: 'At the Mountains of Madness',
+  { id: 'mountains_wrecked_camp', region: 'mountains', keep: 'campBoots', at: { feature: 'ruin', nth: 2 }, name: "The Wrecked Camp", kind: 'den', story: 'At the Mountains of Madness',
     line: 'Tents flattened from within. Dogs opened with surgical care, and five stars of snow set in a neat row.', foes: { ids: ['gnoph_keh', 'elder_thing'], n: 5 }, hoard: 4400, flasks: 2 },
   { id: 'mountains_piping_peaks', region: 'mountains', at: { feature: 'landmark', nth: 1 }, name: 'The Piping Peaks', kind: 'anomaly', story: 'At the Mountains of Madness',
     line: 'The peaks rise sheer, and across them runs a regularity no frost ever drew.', again: 'A piping, high above: musical, wide-ranged, and furious.', fx: { form: 'sheet', hue: 'green' }, aura: -0.4, insight: 1, hoard: 1200 },
@@ -26,7 +26,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
     line: 'A huge basalt trap, not locked. The dream gave its position years before anyone dug.', again: 'The ground under it is warm, and something below has just stopped moving.', fx: { form: 'column', hue: 'purple' }, aura: -0.45, insight: 1, hoard: 1200 },
   { id: 'pnakotus_low_doors', region: 'pnakotus', at: { feature: 'ruin', nth: 4 }, name: "The Nameless City's Low Doors", kind: 'den', story: 'The Nameless City',
     line: 'Doorways built for crawling things. The carvings show creatures that crawled back and learned to rule.', foes: { ids: ['nameless_city_reptile', 'hybrid_mummy'], n: 7 }, hoard: 4800 },
-  { id: 'pnakotus_maze', region: 'pnakotus', at: { near: [250, 330], as: 'clearing' }, name: "The Crawlway Maze", kind: 'hoard', story: 'The Nameless City',
+  { id: 'pnakotus_maze', region: 'pnakotus', keep: 'crawlWraps', at: { near: [250, 330], as: 'clearing' }, name: "The Crawlway Maze", kind: 'hoard', story: 'The Nameless City',
     line: 'Passages cut low and many, every turning the same, and at some turn a smell of old spice.', foes: { ids: ['nameless_city_reptile', 'hybrid_mummy'], n: 4 }, hoard: 6400, maze: true, aura: -0.2 },
   { id: 'pnakotus_mummies', region: 'pnakotus', at: { feature: 'circle', nth: 1 }, name: "The Mummies' Rest", kind: 'den', story: 'The Nameless City',
     line: 'Rows of embalmed, many-limbed things in white linen, all facing the sunset.', foes: { ids: ['hybrid_mummy', 'nameless_city_reptile'], n: 6 }, hoard: 4000 },
@@ -36,7 +36,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
   // K'n-yan.
   { id: 'knyan_blue_terrace', region: 'kn_yan', at: { feature: 'circle', nth: 0 }, name: 'The Blue-Lit Terrace', kind: 'anomaly', story: 'The Mound',
     line: 'The sky here is a roof of blue radiance, and you feel yourself weighed on it.', again: 'The light pauses on you, and takes the measure of what you carry.', fx: { form: 'sheet', hue: 'purple' }, aura: -0.2, insight: 1, hoard: 1200 },
-  { id: 'knyan_counting_house', region: 'kn_yan', at: { feature: 'ruin', nth: 5 }, name: "Tsath's Counting-House", kind: 'den', story: 'The Mound',
+  { id: 'knyan_counting_house', region: 'kn_yan', keep: 'tsathTally', at: { feature: 'ruin', nth: 5 }, name: "Tsath's Counting-House", kind: 'den', story: 'The Mound',
     line: 'Gold nuggets used as gravel, and a clerk-thing counting them in a voice like water.', foes: { ids: ['kn_yan_dweller', 'ym_bhi'], n: 6 }, hoard: 5200 },
   { id: 'knyan_yig_altar', region: 'kn_yan', at: { feature: 'landmark', nth: 0 }, name: "The Altar of Yig's Children", kind: 'rite', story: 'The Curse of Yig',
     line: 'The dais stones are warm, and the priest-things sing the old hymn: Yig is father of serpents.', foes: { ids: ['serpent_man', 'child_of_yig'], n: 6 }, hoard: 4000, fx: { form: 'column', hue: 'green' } },
@@ -48,7 +48,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
     line: 'Streets whose angles are wrong: you turn left and are in the street you left.', foes: { ids: ['cthulhu_cultist', 'star_spawn', 'deep_one'], n: 5 }, hoard: 8000, maze: true, aura: -0.35 },
   { id: 'rlyeh_open_door', region: 'rlyeh', at: { feature: 'circle', nth: 0 }, name: 'The Door that Swung', kind: 'anomaly', story: 'The Call of Cthulhu',
     line: 'One man touched the carved door, and it swung outward, as a great door swings: heavier than it looked.', again: 'Something behind it is stretching itself.', fx: { form: 'column', hue: 'green' }, aura: -0.5, insight: 1, hoard: 1200 },
-  { id: 'rlyeh_landing', region: 'rlyeh', at: { near: [270, 8], as: 'shore' }, name: "Johansen's Landing", kind: 'tale', story: 'The Call of Cthulhu',
+  { id: 'rlyeh_landing', region: 'rlyeh', keep: 'alertPouch', at: { near: [270, 8], as: 'shore' }, name: "Johansen's Landing", kind: 'tale', story: 'The Call of Cthulhu',
     line: 'A ship\'s rail in the weed, and a log that breaks off mid-word.', again: 'The weed shifts, with the rail, as if the hull were still under it.', aura: -0.25, fx: { form: 'motes', hue: 'bone' }, insight: 1, hoard: 1200 },
   { id: 'rlyeh_bayou_rite', region: 'rlyeh', at: { feature: 'circle', nth: 1 }, name: "The Bayou Idol", kind: 'rite', story: 'The Call of Cthulhu',
     line: 'A stone idol on a ring of stakes, and round it a chant: Ph\'nglui mglw\'nafh Cthulhu R\'lyeh wgah\'nagl fhtagn.', foes: { ids: ['cthulhu_cultist', 'dagon_priest'], n: 6 }, hoard: 6400, fx: { form: 'column', hue: 'magenta' }, aura: -0.3 },
@@ -60,7 +60,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
   // Yuggoth.
   { id: 'yuggoth_pitch_cliffs', region: 'yuggoth', at: { feature: 'outcrop', nth: 2 }, name: 'The Cliffs of Pitch', kind: 'anomaly', story: 'Fungi from Yuggoth',
     line: 'Cliffs over a black river that is not water, and the fungi on them hum a tune you half remember.', again: 'The humming has your own heartbeat in it.', fx: { form: 'motes', hue: 'purple' }, aura: -0.3, insight: 1, hoard: 1200 },
-  { id: 'yuggoth_cylinder_vault', region: 'yuggoth', at: { feature: 'circle', nth: 1 }, name: 'The Vault of Cylinders', kind: 'hoard', story: 'The Whisperer in Darkness',
+  { id: 'yuggoth_cylinder_vault', region: 'yuggoth', keep: 'cylinderSling', at: { feature: 'circle', nth: 1 }, name: 'The Vault of Cylinders', kind: 'hoard', story: 'The Whisperer in Darkness',
     line: 'Metal cylinders with sockets for eyes, ears and voice, row on row, all humming agreeably.', foes: { ids: ['mi_go'], n: 3 }, hoard: 6400 },
   { id: 'yuggoth_roost', region: 'yuggoth', at: { feature: 'ruin', nth: 1 }, name: 'The Winged Ones\' Roost', kind: 'den', story: 'Fungi from Yuggoth',
     line: 'Droppings like fused glass, and a roof that was opened from beneath.', foes: { ids: ['venusian_man_lizard', 'yekubian', 'mi_go'], n: 6 }, hoard: 7200 },

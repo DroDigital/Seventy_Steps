@@ -24,6 +24,7 @@ import { SITES } from '../src/data/sites.ts';
 import { CAST } from '../src/data/speechCast.ts';
 import { WANDERINGS } from '../src/data/wanderers.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
+import { KEEPSAKES } from '../src/data/keepsakes.ts';
 
 const sitesOf = (kind: 'signs' | 'gates'): string[] => Object.values(SITES).flatMap((s) => s[kind].map((x) => x.id));
 /** The signs a dungeon's rooms stand (the Library's archive, the Witch House's stair): they are sites too. */
@@ -49,6 +50,7 @@ describe('the keep lists name what the full game has', () => {
   it('wanderings', () => expect(missing(KEEP.wanderings, WANDERINGS.map((w) => w.id))).toEqual([]));
   it('achievements', () => expect(missing(KEEP.achievements, Object.keys(ACHIEVEMENTS))).toEqual([]));
   it('weapons', () => expect(missing(KEEP.weapons, Object.keys(WEAPONS))).toEqual([]));
+  it('keepsakes', () => expect(missing(KEEP.keepsakes, Object.keys(KEEPSAKES))).toEqual([]));
   it('realm tracks', () => expect(missing(KEEP.realmTracks, Object.keys(REALM_TRACKS))).toEqual([]));
   it('boss tracks', () => expect(missing(KEEP.bossTracks, Object.keys(BOSS_TRACKS))).toEqual([]));
   it('models', () => expect(missing(KEEP.models, Object.keys(MODEL_INFO))).toEqual([]));

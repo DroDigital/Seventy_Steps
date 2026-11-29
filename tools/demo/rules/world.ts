@@ -59,6 +59,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/poisBeyond.ts', decl: 'POIS_BEYOND', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/poisDream.ts', decl: 'POIS_DREAM', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/poisOuter.ts', decl: 'POIS_OUTER', shape: 'elements', by: 'id', keep: kept('pois') },
+  { file: 'src/data/keepsakes.ts', decl: 'KEEPSAKES', shape: 'properties', keep: kept('keepsakes') }, // (each lies at a point of interest: the demo's secrets hold one)
   { file: 'src/data/gateStyles.ts', decl: 'GATE_STYLES', shape: 'properties', keep: kept('arenas') },
   { file: 'src/data/gateFrames.ts', decl: 'GATE_FRAME', shape: 'properties', keep: kept('gates') },
   { file: 'src/data/documentsHouses.ts', decl: 'HOUSE_DOCUMENTS', shape: 'properties', keep: kept('documents') },

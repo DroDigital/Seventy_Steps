@@ -7,7 +7,7 @@
 import { story, t } from '../core/i18n';
 import { SHOPS, WARES } from '../data/wares';
 import type { Game } from '../systems/components';
-import { buy, canBuy, carried, hasRoom, stockLeft } from '../systems/trade';
+import { buy, canBuy, carried, hasRoom, priceOf, stockLeft } from '../systems/trade';
 import { fill } from './glyphs';
 import { createScreen, footer, option, title, type Page } from './menuKit';
 import { chips, price, resources } from './menuChips';
@@ -36,7 +36,7 @@ export function createShopMenu(g: Game): ShopMenu {
           if (c) chips(b, [{ text: t(`shop.carried.${id as 'oil' | 'rounds' | 'vial'}`, { have: c.have, most: c.most }), tone: 'dim' }]);
           if (left === 0) price(b, t('shop.soldOutChip'), 'max');
           else if (!room) price(b, t('shop.noRoomChip'), 'no'); // (a full pocket said nothing, round 24)
-          else price(b, t('sign.echoes', { n: w.price }), ok ? 'ok' : 'no');
+          else price(b, t('sign.echoes', { n: priceOf(g, id) }), ok ? 'ok' : 'no'); // (less what a keepsake takes off: systems/trade.ts)
         }
         footer(panel, '', () => screen.close());
       },

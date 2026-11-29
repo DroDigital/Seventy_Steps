@@ -7,6 +7,7 @@
 
 import { candleFor } from './candles';
 import { signPlace } from './checkpoints';
+import { echoesKept } from './keepsakes';
 import { bountyOf } from './relics';
 import type { Entity } from '../core/ecs';
 import { distXZ, type V3 } from '../core/geom';
@@ -28,8 +29,9 @@ function dropEchoes(g: Game, at: V3): void {
     echoes(g, 'lost', g.ecs.c.drop.get(id)!.amount);
     g.ecs.despawn(id);
   }
-  const amount = g.player.echoes;
-  g.player.echoes = 0;
+  const kept = Math.floor(g.player.echoes * echoesKept(g)); // (a keepsake keeps a share in the purse: data/keepsakes.ts `kept`)
+  const amount = g.player.echoes - kept;
+  g.player.echoes = kept;
   if (amount <= 0) return;
   spawnDrop(g, amount, at);
   echoes(g, 'dropped', amount);
