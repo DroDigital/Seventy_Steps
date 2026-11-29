@@ -1,12 +1,13 @@
 /**
- * The pale hexagons of the Ancient Ones (round 71; pack 16's hexagonal tiles, pack 17's basalt columns, pack 18's broad steps, pale prisms made in code, docs/BOSS_PLACES.md; round 75: the
- * Elder Things' barrels, the stelae cut as five-pointed stars, snow, and the lattice waking): a
- * precinct in the shape of a hexagon, its six walls of pale prisms set edge to edge at one height, a taller one at each corner, the gate in the middle of
- * the front wall; within, a floor of hexagonal tiles laid about the fight, edge to edge, and six tall prisms standing at the corners' bearings with a short one
- * between each pair, all of them regular: the builders' masonry has no ornament but the angle, but for the five-fold: in the place of the short ones stand five barrels, grey and ridged, each crowned with
- * five limbs, the dead of the camp. Outside, an older boundary of black basalt, eroded columns
- * in clusters, and an avenue of prisms in pairs from the gate along the way in with two pairs of five-pointed stelae among them, tiles down its middle and a broad flight of steps laid across the threshold.
- * Snow crosses the court; motes drift; the light is even and cold. Now and then a light runs from the top of one tall prism to the next about the hexagon, and ends in a flare on the last. Pure: no Three.js.
+ * The Ancient Ones on their pedestals, beyond the First Gate ("Through the Gates of the Silver Key", IV and V; round 71's hexagon of pale prisms kept as the wall a fight needs,
+ * docs/BOSS_PLACES.md). The text's own: "an oddly curved line (neither semicircle, ellipse, parabola, nor hyperbola)" of pedestals "more nearly hexagonal than otherwise", each "surmounted
+ * by cloaked, ill-defined Shapes" that wear "tall, uncertainly coloured mitres" and grasp "long sceptres whose carven heads bodied forth a grotesque and archaic mystery"; one pedestal
+ * vacant, "taller than the rest, and at the centre of the oddly curved line"; the "cloudy, floor-like lower level"; the Guide's "quasi-sphere" of obscurely iridescent metal that pulses
+ * with a light of no assignable colour while the Shapes sway; and, last, the Ultimate Gate, "a titan arch". So: nine pedestals stand behind the fight on an arc of a spiral that opens as
+ * it goes, eight of them carrying a cloaked Shape with its mitre and its sceptre, the ninth and tallest, in the middle, bare; the sphere hangs before the bare one and takes the light
+ * that runs from sceptre to sceptre along the line; and beyond the back wall the titan arch stands over everything, a dark with no colour in its opening and letters rising out of it.
+ * The text gives the Shapes no number and the place no wall: eight, and the hexagon, are the game's. The older boundary of basalt outside, the avenue and the steps are round 71's; two of
+ * round 75's barrels and stelae are left out among the basalt (the camp's dead are another tale's). Cloud lies on the floor; pale motes hang in stilled air. Pure: no Three.js.
  */
 
 import type { V3 } from '../../core/geom';
@@ -16,9 +17,11 @@ import type { Court, Put } from '../placeKit';
 import { bearing, sky } from './common';
 
 const PALE: Put = { tint: [0.82, 0.84, 0.9], keep: 0.5 };
+const CLOAK: Put = { tint: [0.5, 0.5, 0.56], keep: 0.35 }; // "some neutral-coloured fabric"
 const BASALT: Put = { tint: [0.24, 0.24, 0.28], keep: 0.5 };
 const BASALTS = ['bs_mid', 'bs_a', 'bs_low', 'bs_b', 'bs_c'] as const;
 const RAD = Math.PI / 180;
+const SHAPES = 9; // the pedestals of the line: eight Shapes and the vacant one
 
 export const ancients: PlaceFn = (c: Court, h: House) => {
   const G = c.R + (h.reach ?? HOUSE.reach);
@@ -26,7 +29,8 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
   const circ = G / Math.cos(Math.PI / 6);
   const verts: [number, number][] = Array.from({ length: 6 }, (_, k) => [Math.cos((30 + 60 * k) * RAD) * circ, Math.sin((30 + 60 * k) * RAD) * circ]);
 
-  // the six walls of prisms at one height, a taller one at each corner, the gate's gap in the front
+  // the six walls of prisms at one height; the corner prisms rise from the front's to the back's, where the Gate stands
+  const CORNER = [12.5, 12.5, 15, 19, 19, 15]; // the corner each side begins at: the front's two, the sides', the back's
   for (let k = 0; k < 6; k++) {
     const [p, q] = [verts[(k + 5) % 6]!, verts[k]!]; // (the first side is the front's: from the right-hand corner to the left)
     const n = Math.round(circ / 4.2);
@@ -34,7 +38,7 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
       const t = i / n;
       const [a, cc] = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
       if (k === 0 && Math.abs(cc) < gate + 2.2) continue;
-      c.add('px_prism', a, cc, { ...PALE, s: 1.6, height: i === 0 ? 12.5 : 7.2, face: 'in', turn: 30 });
+      c.add('px_prism', a, cc, { ...PALE, s: 1.6, height: i === 0 ? CORNER[k]! : 7.2, face: 'in', turn: 30 });
     }
   }
   for (const side of [-1, 1]) c.add('px_prism', G, side * (h.gate.width / 2 + 2.4), { ...PALE, s: 1.6, height: 10.6, face: 'front' }); // tall flanking prisms framing the 9 m gate
@@ -44,28 +48,55 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
     for (let i = -7; i <= 7; i++) {
       const [x, z] = [8 * i + (j % 2 ? 4 : 0), 6.93 * j];
       const d = Math.hypot(x, z);
-      if (d < c.R + 5 || d > G - 8) continue;
+      if (d < c.R + 5 || d > G - 6) continue;
       c.add('hx_tile', x, z, { ...PALE, face: 'front', y: -0.18, walk: true, keep: 0.4 });
     }
   }
-  // six tall prisms at the corners' bearings, and in the place of a short one between each pair a barrel of the Elder Things; a light runs from the top of one prism to the next
-  const lattice: V3[] = [];
-  for (let k = 0; k < 12; k++) {
-    const deg = 30 * k;
-    if (k % 2 === 0 && (deg === 0)) continue;
-    const [a, cc, r] = [Math.cos(deg * RAD), Math.sin(deg * RAD), c.R + 7];
-    if (k % 2) {
-      c.add('px_prism', a * r, cc * r, { ...PALE, s: 1.25, height: 13, face: 'in', turn: 30 });
-      lattice.push(sky(c, a * r, cc * r, 13.4));
-    } else c.add('px_barrel', a * r, cc * r, { tint: [0.42, 0.46, 0.44], keep: 0.7, s: 0.95, jitter: 0.2, turn: k * 31 });
-  }
 
-  // the older boundary outside: basalt columns in clusters, eroded, set about the precinct
+  // the oddly curved line: nine hexagonal pedestals on an arc that opens as it goes (no conic), from the right of the back round to its left; a Shape on each but the middle one
+  const chant: V3[] = [];
+  for (let i = 0; i < SHAPES; i++) {
+    const t = i / (SHAPES - 1);
+    const [th, r] = [(105 + 150 * t) * RAD, c.R + 5.4 + 6.2 * t ** 1.7];
+    const [a, cc] = [Math.cos(th) * r, Math.sin(th) * r];
+    const vacant = i === (SHAPES - 1) / 2;
+    const top = vacant ? 6.6 : 4.4 + ((i * 5) % 3) * 0.25;
+    c.add('px_prism', a, cc, { ...PALE, s: 1.5, height: top, face: 'in', keep: 0.6 });
+    c.add('px_dais', a, cc, { ...PALE, s: 0.54, y: top - 0.2, face: 'in', turn: 90, keep: 0.6 }); // (its cornice: a hexagonal slab a little wider than the shaft)
+    if (vacant) continue;
+    const k = 1.45 + ((i * 3) % 4) * 0.06; // the Shapes are not of one height
+    c.add('rl_priest', a, cc, { ...CLOAK, s: k, y: top + 0.3, face: 'in' });
+    c.add('px_obelisk_s', a, cc, { tint: [0.62, 0.6, 0.7], keep: 0.3, s: 0.36, y: top + 0.3 + 3.4 * k - 0.35, face: 'in' }); // the mitre
+    const [sa, sc] = [Math.cos(th + 1.25 / r) * (r - 0.55), Math.sin(th + 1.25 / r) * (r - 0.55)]; // the sceptre, at its right hand
+    const tall = 7.2 + (i % 2) * 0.8;
+    c.add('px_rod', sa, sc, { tint: [0.66, 0.68, 0.76], keep: 0.4, s: 0.4, y: top + 0.3, height: tall });
+    c.add('px_mask', sa, sc, { tint: [0.74, 0.74, 0.8], keep: 0.4, s: 1.1, y: top + 0.3 + tall - 0.3, face: 'in' }); // its carven head
+    chant.push(sky(c, sa, sc, top + tall + 1.8));
+  }
+  // the quasi-sphere, hung before the vacant pedestal where the Guide held it
+  const [qa, qy] = [-(c.R + 2.4), 6.2];
+  c.add('px_sphere', qa, 0, { tint: [0.72, 0.8, 0.78], keep: 0.5, s: 1.3, y: qy, walk: true, round: true });
+
+  // within the gate: two pairs of low prisms either side of the way in, and a tall one at four bearings of the front half (round 71's lattice)
+  for (const [a, cc, tall] of [[G - 7, 8.4, 3.2], [G - 13, 10.4, 4.6]] as const) for (const side of [-1, 1]) c.add('px_prism', a, side * cc, { ...PALE, s: 1.1, height: tall, face: 'front', turn: 30 });
+  for (const deg of [36, 72, 288, 324]) c.add('px_prism', Math.cos(deg * RAD) * (c.R + 8), Math.sin(deg * RAD) * (c.R + 8), { ...PALE, s: 1.25, height: deg % 72 ? 13 : 10, face: 'in', turn: 30 });
+
+  // the Ultimate Gate: a titan arch beyond the back wall, the dark of no colour in its opening, a taller prism either side of it
+  const back = -(G + 9.5);
+  c.add('rn_arch_goth', back, 0, { ...PALE, s: 7.8, face: 'front', keep: 0.4 });
+  c.add('tp_wall_mid', back - 0.6, 0, { tint: [0.02, 0.02, 0.05], keep: 0, face: 'front', stretch: [6.6, 9.6, 1] });
+  for (const side of [-1, 1]) c.add('px_prism', back + 1, side * 17.5, { ...PALE, s: 2.2, height: 23, face: 'front', turn: 30 });
+
+  // the older boundary outside: basalt columns in clusters, eroded, set about the precinct; a barrel and a star-cut stele among them, either side
   for (let i = 0; i < 24; i++) {
     const th = (i + 0.5) * ((2 * Math.PI) / 24);
-    if (bearing(th) < 0.42) continue;
+    if (bearing(th) < 0.42 || bearing(th) > Math.PI - 0.45) continue; // (not across the way in, nor behind the arch)
     const r = circ + 7 + (i % 3) * 2.2;
     c.add(BASALTS[i % 5]!, Math.cos(th) * r, Math.sin(th) * r, { ...BASALT, face: 'in', turn: (i * 41) % 60, s: 1.1 + (i % 4) * 0.18, jitter: 1.2 });
+  }
+  for (const side of [-1, 1]) {
+    c.add('px_barrel', Math.cos(1.9) * (circ + 3.4), side * Math.sin(1.9) * (circ + 3.4), { tint: [0.42, 0.46, 0.44], keep: 0.7, s: 0.9, turn: side * 31 });
+    c.add('px_star', G + 17.5, side * 17, { ...PALE, face: 'front', s: 1.1 });
   }
   // the avenue from the gate: pairs of prisms, tiles down its middle, basalt standing beyond them
   for (let i = 0; i < 4; i++) {
@@ -73,24 +104,22 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
     for (const side of [-1, 1]) c.add('px_prism', a, side * 6.4, { ...PALE, s: 1.1, height: 5.6 - i * 0.5, face: 'front', turn: 30 });
     c.add('hx_tile', a, 0, { ...PALE, face: 'front', y: -0.18, walk: true, s: 0.7 });
   }
-  for (const side of [-1, 1]) {
-    c.add('bs_b', G + 22, side * 11, { ...BASALT, face: 'front', turn: side * 30, s: 1.4 });
-    c.add('px_star', G + 13.5, side * 10, { ...PALE, face: 'front', s: 0.9 });
-    c.add('px_star', G + 17.5, side * 16, { ...PALE, face: 'front', s: 1.3 });
-  }
+  for (const side of [-1, 1]) c.add('bs_b', G + 22, side * 11, { ...BASALT, face: 'front', turn: side * 30, s: 1.4 });
   // the threshold: broad steps (pack 18's) laid across the way in at the gate, walked over, so the entrance is aligned to the stair
   c.add('dg_stairs_wide', G + 2.2, 0, { ...PALE, face: 'front', walk: true, s: 1.0, y: -0.1, height: 0.7 });
 
-  // what drifts: snow, pale motes, an even cold haze at the foot of the walls
-  c.emit({ at: [0, 0], y: [10, 24], r: G - 4, rate: 9, life: [8, 12], size: [0.08, 0.15], colour: [0.94, 0.96, 1], alpha: 0.8, rise: -1.0, drift: 0.5, flow: { x: 0.6, z: 0.3 }, shape: 'disc', reach: 120 });
-  c.emit({ at: [0, 0], y: [0.4, 9], r: G - 6, rate: 4, life: [5, 9], size: [0.1, 0.18], colour: [0.92, 0.94, 1], alpha: 0.7, drift: 0.3, rise: 0.1, shape: 'spark', glow: true, reach: 120 });
+  // the cloudy floor, the stilled motes, the sphere's pulse, and what rises out of the Gate
+  c.emit({ at: [0, 0], y: [0.1, 1.4], r: G - 6, rate: 8, life: [6, 10], size: [3, 5.5], grow: 1.4, colour: [0.8, 0.82, 0.9], alpha: 0.13, drift: 0.3, flow: { x: 0.3, z: 0.2 }, shape: 'wisp', reach: 120 });
+  c.emit({ at: [0, 0], y: [0.4, 12], r: G - 6, rate: 5, life: [6, 10], size: [0.1, 0.18], colour: [0.92, 0.94, 1], alpha: 0.7, drift: 0.15, rise: 0.05, shape: 'spark', glow: true, reach: 120 });
+  c.emit({ at: [qa, 0], y: [qy + 1.2, qy + 1.4], r: 0.3, rate: 0.7, life: [1.6, 2.4], size: [1.4, 1.8], grow: 3.2, colour: [0.6, 1, 0.82], alpha: 0.45, shape: 'ring', glow: true, reach: 110 });
+  c.emit({ at: [back + 2, 0], y: [1, 26], r: 8, rate: 3, life: [4, 8], size: [0.24, 0.42], colour: [0.84, 0.86, 1], alpha: 0.8, rise: 1.2, drift: 0.4, shape: 'rune', glow: true, spin: 0.4, reach: 150 });
   for (let k = 1; k < 6; k++) {
     const [p, q] = [verts[k - 1]!, verts[k]!];
     c.emit({ at: [p[0] * 0.9, p[1] * 0.9], to: [q[0] * 0.9, q[1] * 0.9], y: [0.1, 1.2], rate: 1.4, life: [5, 8], size: [2, 3.2], grow: 1.3, colour: [0.76, 0.78, 0.86], alpha: 0.12, drift: 0.2, shape: 'wisp', reach: 110 });
   }
 
-  // the lattice wakes: a light from one tall prism to the next about the hexagon, the last flaring
+  // the chant: a light goes from sceptre to sceptre along the line, and the sphere takes it and pulses
   const glint = { shape: 'ring', count: 2, size: [0.7, 1.1], life: [0.9, 1.5], colour: [0.88, 0.92, 1], alpha: 0.8, glow: true } as const;
-  const signals = [{ kind: 'chase', at: lattice, every: [10, 17], step: 0.55, thread: [0.85, 0.9, 1], core: [1, 1, 1], width: 0.25, puff: glint, last: { ...glint, shape: 'spark', count: 36, size: [0.15, 0.3] as const, life: [1.4, 2.4] as const, spread: 4, rise: 1.2, at: lattice[lattice.length - 1]! } }] as const;
+  const signals = [{ kind: 'chase', at: chant, every: [10, 17], step: 0.5, thread: [0.85, 0.9, 1], core: [1, 1, 1], width: 0.25, puff: glint, last: { ...glint, shape: 'spark', count: 40, size: [0.15, 0.3] as const, life: [1.4, 2.4] as const, colour: [0.6, 1, 0.82] as const, spread: 4, rise: 0.6, at: sky(c, qa, 0, qy + 1.3) } }] as const;
   return { outline: [verts[5]!, ...verts.slice(0, 5)].map(([a, cc]) => [a, cc] as [number, number]), ahead: G, outer: 16, signals, fogHeight: 4 };
 };

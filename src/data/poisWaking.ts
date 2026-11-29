@@ -24,7 +24,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
     line: 'A slab stands ajar over a stair no sexton dug. Below, a lamp that has never been trimmed.', foes: { ids: ['ghoul', 'reanimated_corpse'], n: 6 }, hoard: 1000, flasks: 1 },
   { id: 'arkham_brown_jenkin', region: 'arkham', at: { feature: 'ruin', nth: 2 }, name: "Brown Jenkin's Run", kind: 'hoard', story: 'The Dreams in the Witch House',
     line: 'Small teeth in the wainscot, and something behind them that almost speaks.', foes: { ids: ['rat_swarm'], n: 4 }, hoard: 900 },
-  { id: 'arkham_doorstep', region: 'arkham', at: { feature: 'ruin', nth: 3 }, name: 'The Crowninshield Door', kind: 'tale', story: 'The Thing on the Doorstep',
+  { id: 'arkham_doorstep', region: 'arkham', at: { civic: 'crowninshield' }, name: 'The Crowninshield Door', kind: 'tale', story: 'The Thing on the Doorstep',
     line: 'Three knocks and two, on a door that is not in its frame any longer.', again: 'It knocks again, in a hand you had once known.', aura: -0.2, insight: 1, hoard: 300 },
 
   // Dunwich and the Round Hills.
@@ -44,11 +44,11 @@ export const POIS_WAKING: readonly PoiDef[] = [
   // Innsmouth.
   { id: 'innsmouth_devil_reef', region: 'innsmouth', at: { near: [500, 150], as: 'shore' }, name: "The Devil Reef Landing", kind: 'rite', story: 'The Shadow over Innsmouth',
     line: 'Black rock breaks the swell a mile out. The lights on it are not a ship\'s.', foes: { ids: ['deep_one', 'dagon_priest', 'innsmouth_hybrid'], n: 6 }, hoard: 2700, fx: { form: 'ring', hue: 'green' }, aura: -0.3 },
-  { id: 'innsmouth_gilman', region: 'innsmouth', at: { feature: 'ruin', nth: 1 }, name: 'The Gilman House', kind: 'den', story: 'The Shadow over Innsmouth',
+  { id: 'innsmouth_gilman', region: 'innsmouth', at: { civic: 'gilman_house' }, name: 'The Gilman House', kind: 'den', story: 'The Shadow over Innsmouth',
     line: 'A hotel with no guests, and every window watched. The night clerk has no neck to speak of.', foes: { ids: ['innsmouth_hybrid', 'deep_one'], n: 7 }, hoard: 2400 },
-  { id: 'innsmouth_dagon_hall', region: 'innsmouth', at: { feature: 'ruin', nth: 2 }, name: "The Order of Dagon's Hall", kind: 'rite', story: 'The Shadow over Innsmouth',
+  { id: 'innsmouth_dagon_hall', region: 'innsmouth', at: { civic: 'dagon_hall' }, name: "The Order of Dagon's Hall", kind: 'rite', story: 'The Shadow over Innsmouth',
     line: 'A Masonic hall with its pillars stained by what is not rust. Chanting, wet and patient.', foes: { ids: ['dagon_priest', 'innsmouth_hybrid'], n: 6 }, hoard: 3000, shard: true, fx: { form: 'column', hue: 'green' } },
-  { id: 'innsmouth_refinery', region: 'innsmouth', at: { feature: 'ruin', nth: 0 }, name: 'The Marsh Refinery', kind: 'hoard', story: 'The Shadow over Innsmouth',
+  { id: 'innsmouth_refinery', region: 'innsmouth', at: { civic: 'marsh_refinery' }, name: 'The Marsh Refinery', kind: 'hoard', story: 'The Shadow over Innsmouth',
     line: 'Bars of a gold that no mint made: the design is of things with fins and frogs\' feet.', foes: { ids: ['innsmouth_hybrid', 'deep_one'], n: 4 }, hoard: 2700, flasks: 2 },
   { id: 'innsmouth_slip', region: 'innsmouth', at: { near: [200, 500], as: 'shore' }, name: "Zadok's Weedy Slip", kind: 'anomaly', story: 'The Shadow over Innsmouth',
     line: 'Where an old man told the tale, drunk and low, of the night the swimmers came ashore.', again: 'The tide goes out a long way, and a long way in.', fx: { form: 'motes', hue: 'green' }, aura: -0.3, insight: 1, hoard: 500 },

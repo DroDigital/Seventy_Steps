@@ -12,11 +12,17 @@ import { levelPrice } from './levels';
 
 export const giftKey = (at: number): string => `poigift:${at}`;
 
+/**
+ * Whether a gift was given: under its count as it is now, or under a count it had in an older round (2026-11-29: a save keeps the key of the
+ * count it was given at, so when the counts were moved for the monuments a save that had the gifts at 17 and 35 was owed them again at 25 and 55).
+ */
+export const giftGiven = (g: Pick<Game, 'overworld'>, gift: (typeof POI.gifts)[number]): boolean => [gift.at, ...(gift.was ?? [])].some((n) => !!g.overworld?.told.has(giftKey(n)));
+
 /** How many of the secrets of the land are found. */
 export const secretsFound = (g: Pick<Game, 'overworld'>): number => POIS.reduce((n, p) => n + (g.overworld?.told.has(poiKey(p.id)) ? 1 : 0), 0);
 
 /** The next gift not yet given, and how many secrets it asks of those found (for the map's heading). */
-export const nextGift = (g: Pick<Game, 'overworld'>): (typeof POI.gifts)[number] | undefined => POI.gifts.find((x) => !g.overworld?.told.has(giftKey(x.at)));
+export const nextGift = (g: Pick<Game, 'overworld'>): (typeof POI.gifts)[number] | undefined => POI.gifts.find((x) => !giftGiven(g, x));
 
 /** Gives every gift the count has reached and has not given (one found can reach only one, but a save of an older round may owe several). */
 export function giveGifts(g: Game): void {
@@ -24,7 +30,7 @@ export function giveGifts(g: Game): void {
   if (!ow) return;
   const found = secretsFound(g);
   for (const gift of POI.gifts) {
-    if (found < gift.at || ow.told.has(giftKey(gift.at))) continue;
+    if (found < gift.at || giftGiven(g, gift)) continue;
     ow.told.add(giftKey(gift.at));
     const echoes = gift.levels * levelPrice(g.player.levels);
     g.player.echoes += echoes;

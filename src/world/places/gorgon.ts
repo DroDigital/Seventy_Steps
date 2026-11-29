@@ -1,10 +1,14 @@
 /**
- * The burned plantation house of the Gorgon (round 71; the temple pack for the manor's courses of stone, pack 01 for its rafters; round 72: Bl4ckGh0st's temple ruins kit for its porch's pillars, arches, broken windows and the statues of
- * the people it made into stone; docs/BOSS_PLACES.md): a house in the shape of a U about the court, its back wing with the long porch of columns still standing and
- * the wings running forward either side, roofless, their walls black and broken, the rafters of what was above them fallen in or standing against the sky, a chimney
- * at the middle of each wing, and a low garden wall across the front with the gate between two piers. On the porch, in the doorways and down the way from the gate stand the
- * stone people, caught running, shielding their faces, crouched and pleading. Embers still lift from the wings. The fight is in the court; nothing solid stands in it.
- * Pure: no Three.js.
+ * Riverside, the de Russy plantation house, burned ("Medusa's Coil"; round 71, laid again 2026-11-28: the temple pack for its courses of stone, Bl4ckGh0st's
+ * temple ruins for its broken walls and the stone people, Palmyra's columns for the portico, packs 01, 04, 19 and 40; docs/BOSS_PLACES.md). The text's own:
+ * a house "of the classic, early nineteenth-century pattern, with two and a half stories and a great Ionic portico whose pillars reached up as far as the
+ * attic and supported a triangular pediment", "one of the vast columns having rotted and fallen to the ground" and "the upper piazza or balcony" sagged low;
+ * the gate between stone pillars and the drive of trees to it; the attic studio under its north skylight where the painting stood; the cellar where the
+ * three were put under lime; other buildings that "had formerly stood near it"; and that the whole of it burned. So the house stands across the back of
+ * the court, which is its lawn: the portico whole but for the fallen column, the front wall and its great doorway behind it, the rest burnt out to
+ * chimneys, a scrap of the attic with the canvas still up on the rear wall. Designed from its hints: the kitchen's ruin and well to one side, the
+ * cellar's hatch and the lime heaped by it to the other. The stone people on the porch and the drive are the game's own (the house's line), not the
+ * tale's. The fight is on the lawn; nothing solid stands in it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
@@ -15,88 +19,102 @@ import { rectOutline } from './common';
 const CHAR: Put = { tint: [0.34, 0.31, 0.3], keep: 0.1 };
 const MARBLE: Put = { tint: [0.74, 0.7, 0.66], keep: 0.35 };
 const BURNT: Put = { tint: [0.2, 0.17, 0.16], keep: 0.1 };
+const STONE_PEOPLE: Put = { tint: [0.62, 0.6, 0.58], keep: 0.4 };
 const FIGURES = ['tr_statue_a', 'tr_statue_b', 'tr_statue_c', 'tr_statue_d', 'tr_statue_e'] as const;
+const COLUMN = 9.75; // metres: a column of the portico, to the attic
+
+/** The house across the back: the portico on `cols`, the front wall on `front`, `wide` to either side, its rear the court's back wall at `-B`. */
+function house(c: Court, cols: number, front: number, wide: number, B: number): void {
+  const porch = (cols + front) / 2;
+  // the portico: six columns, the fifth fallen forward on the lawn's edge, the entablature whole across them and the pediment on it
+  for (const [i, cc] of [-11, -6.6, -2.2, 2.2, 6.6, 11].entries()) if (i !== 4) c.add('hs_col_mid', cols, cc, { ...MARBLE, s: COLUMN / 12.5 });
+  c.add('pd_pillar_fallen', cols + 1.6, 7.4, { ...MARBLE, face: 'front', s: 1.5, round: false });
+  c.run('tp_beam', [cols, -12.4], [cols, 12.4], { ...MARBLE, y: COLUMN });
+  c.add('fh_roof_c', cols, 0, { ...CHAR, face: 'front', length: 25.6, height: 4.6, y: COLUMN + 1.4, stretch: [1, 1, 3] });
+  c.add('tp_floor', porch, 0, { ...CHAR, stretch: [26.4 / 2.4, 1, (cols - front + 1.4) / 2.4], y: 0.02, walk: true, face: 'front' });
+  // the upper piazza: what is left of it hangs between the wall and three posts at one end, and a beam of it leans where it broke
+  c.add('fh_floor', porch, -8, { ...BURNT, stretch: [8.6, 1.6, 4.4], y: 4.8, face: 'front' });
+  for (const [cc, id] of [[-11.8, 'tr_pillar_tall'], [-8, 'tr_pillar_tall'], [-4.2, 'tr_pillar_tall_b']] as const) c.add(id, porch + 1.7, cc, { ...MARBLE, height: id === 'tr_pillar_tall' ? 4.8 : 3.2, stretch: [0.7, 1, 0.7] });
+  c.add('fh_beam_lean', porch, -2.4, { ...BURNT, face: 'front', s: 2.6, y: 2 });
+  // the front wall: two storeys of windows about the great doorway, the upper storey gone over the door and the far end
+  c.run('tp_wall_win', [front, -wide], [front, -2.65], CHAR);
+  c.run('tp_wall_win', [front, 2.65], [front, wide], CHAR);
+  c.add('tp_doorway', front, 0, { ...CHAR, face: 'front' });
+  c.run('tp_wall_win', [front, -wide], [front, -4.6], { ...CHAR, y: 4.8 });
+  c.run('tp_wall_win', [front, 4.6], [front, 9.6], { ...CHAR, y: 4.8, height: 3.4 });
+  // the ends: half of each wall stands, a gap, and a broken stretch to the rear wall (a way through either end as well as the door)
+  for (const side of [-1, 1]) {
+    c.run('tp_wall_win', [front, side * wide], [-B, side * wide], { ...CHAR, to: 0.5 });
+    c.run('tr_wall_win_b', [front, side * wide], [-B, side * wide], { ...CHAR, from: 0.76, stretch: [1, 1.5, 1.2] });
+    c.add('px_chimney', -B + 3.4, side * (wide - 4.2), { height: 15, tint: [0.2, 0.18, 0.18], keep: 0.1 });
+  }
+  // inside: beams down, rubble, and on the rear wall what is left of the attic: a few boards of its floor, the skylight's frame, and the canvas
+  for (const [a, cc, t, id] of [[-B + 4, 6, 20, 'fh_beam_drop'], [-B + 5.5, -5, 100, 'fh_beam_lean'], [-B + 3, -1, 50, 'fh_beam_drop']] as const) c.add(id, a, cc, { ...BURNT, face: 'front', s: 2.4, turn: t });
+  for (const [a, cc] of [[-B + 5, 9], [-B + 6.5, -8], [-B + 3, 3], [front - 1.4, -12], [front - 2, 11.5]] as const) c.add('tp_rubble_2', a, cc, { ...CHAR, s: 1.6, jitter: 0.5, walk: true, turn: a * 17 });
+  c.add('fh_floor', -B + 2.4, 0, { ...BURNT, stretch: [9, 1.6, 4], y: 8.3, face: 'front' });
+  c.add('rh_shutter', -B + 1.3, 0, { tint: [0.1, 0.08, 0.12], keep: 0.1, face: 'front', s: 1.25, y: 8.5 });
+  c.add('rh_window', -B + 0.9, 0, { ...BURNT, face: 'front', s: 1.5, y: 11.2 });
+}
 
 export const gorgon: PlaceFn = (c: Court, h: House) => {
   const G = c.R + (h.reach ?? HOUSE.reach);
   const [S, B] = [c.R + 12, c.R + 16];
   const gate = h.gate.width / 2 + 0.9;
-  const [wingA, porch, inner] = [12, -B + 10.5, S - 9]; // the wings' front ends, the porch's line, and the wings' inner walls
-  const tall: Put = { ...CHAR, stretch: [1, 1, 2.4], height: 7.4 };
+  const [cols, front, wide] = [-(c.R + 2.4), -(c.R + 7.2), 15.6];
   const garden: Put = { ...CHAR, stretch: [1, 1, 2.2], height: 3.2 };
 
-  // the garden wall across the front and down the sides to the wings, the wings' outer walls, the back wall
+  // the garden wall all round, and the house's own rear wall across the back of it
   c.run('tp_wall_mid', [G, -gate], [G, -S], garden);
   c.run('tp_wall_mid', [G, gate], [G, S], garden);
   for (const side of [-1, 1]) {
-    c.run('tp_wall_mid', [G, side * S], [wingA, side * S], garden);
-    c.run('tp_wall_mid', [wingA, side * S], [-B, side * S], tall);
-    c.run('tp_wall_mid', [wingA, side * S], [wingA, side * inner], { ...tall, height: 6.2 });
+    c.run('tp_wall_mid', [G, side * S], [-B, side * S], garden);
+    c.run('tp_wall_mid', [-B, side * S], [-B, side * wide], garden);
   }
-  c.run('tp_wall_mid', [-B, S], [-B, -S], { ...tall, height: 8.4 });
-  // the gate's piers, tall enough to frame the 4.6 m porch doors and their fog, a lamp on each
+  c.run('tp_wall_mid', [-B, wide], [-B, -wide], { ...CHAR, stretch: [1, 1, 2.4], height: 8.4 });
+  // the gate's stone pillars, tall enough to frame the 4.6 m doors and their fog, a lamp on each
   for (const side of [-1, 1]) {
     c.add('tr_pillar', G, side * (h.gate.width / 2 + 0.72), { ...MARBLE, stretch: [1.6, 1, 1.8], height: 5, face: 'front' });
     c.add('lantern', G, side * (h.gate.width / 2 + 0.72), { y: 5, s: 2, lit: 'lamp', round: true });
   }
+  house(c, cols, front, wide, B);
 
-  // the wings' inner walls: windows and collapse, with a doorway to each
+  // the drive: its trees dead on either hand from the gate to the lawn, and two more by the garden wall
   for (const side of [-1, 1]) {
-    let i = 0;
-    for (let a = wingA - 1.3; a > porch + 1; a -= 2.4, i++) {
-      const at = side * inner;
-      if (Math.abs(a + 8) < 2) { c.add(side > 0 ? 'tr_arch' : 'tr_arch_b', a, at, { ...CHAR, face: 'front', turn: 90, s: 1.9, height: 5.6 }); continue; }
-      if (i % 4 === 2) c.add('tr_wall_b', a, at, { ...CHAR, face: 'front', turn: 90, stretch: [1, 0.9 + (i % 3) * 0.15, 1.2] });
-      else c.add('tr_wall_win_b', a, at, { ...CHAR, face: 'front', turn: (i % 3 === 1 ? 180 : 0) + 90, stretch: [1, 1.6 - (i % 3) * 0.2, 1.2] });
-    }
+    for (const [a, cc, id, s] of [[G - 3.6, 8.2, 'gt_dead_9', 1.15], [G - 10.4, 8.8, 'gt_dead_8', 1.2], [G - 9, 22, 'gt_dead_9', 1.05], [2, 31.4, 'gt_dead_8', 1.1]] as const) c.add(id, a, side * cc, { ...BURNT, face: 'front', turn: a * 31 * side, s });
   }
-  // the porch: nine columns of the long colonnade, the beam still across three of its bays, rafters broken above, a floor of flags
-  const cols = Array.from({ length: 9 }, (_, i) => -S + 6 + (i * (2 * S - 12)) / 8);
-  for (const [i, cc] of cols.entries()) {
-    if (i === 4) continue; // (the middle one fell: the way in)
-    const col: Put = { ...MARBLE, jitter: 0.12, stretch: [1.4, 1, 1.4] };
-    if (i === 7) c.add('tr_pillar_tall_b', porch, cc, col); // (this one broke where it stood, and the beam over it hangs from the next)
-    else c.add('tr_pillar_tall', porch, cc, col);
-  }
-  for (const [a, cc, id] of [[porch + 2.2, cols[4]! - 3.4, 'tr_pillar_vb'], [porch + 3.4, cols[4]! + 3, 'tr_pillar_b'], [porch + 1.2, cols[7]! + 2, 'tr_pillar_vb']] as const) c.add(id, a, cc, { ...MARBLE, jitter: 0.3, stretch: [1.4, 1, 1.4], turn: a * 37, walk: true }); // the ones that fell
-  c.run('tp_beam', [porch, cols[0]! - 1], [porch, cols[3]! + 1], { ...CHAR, y: 6.7 });
-  c.run('tp_beam', [porch, cols[5]! - 1], [porch, cols[8]! + 1], { ...CHAR, y: 6.7, from: 0.2 });
-  c.add('tp_floor', porch - 3.2, 0, { ...CHAR, // (2026-11-27: flush with the court, world/walkOver.ts; the steps up to it, when it stood half a metre proud and was walked through, went with that)
-     stretch: [2 * S / 2.4, 1, 5], y: 0.02, walk: true, face: 'front' });
-  for (let cc = -S + 3; cc < S - 2; cc += 4.8) c.add('tp_wall_win', -B + 0.9, cc, { ...CHAR, face: 'front', stretch: [1, 1.5, 1.1] });
 
-  // rafters: standing across the wings and the back wing, the others down
-  for (const side of [-1, 1]) {
-    for (let a = wingA - 4; a > porch + 2; a -= 6.5) {
-      if ((a * side) % 3 > 1.5) c.add('fh_beam_drop', a, side * (inner + 3), { ...BURNT, face: 'front', s: 2.2, turn: a * 5, y: 0.1, walk: true });
-      else c.add('fh_roof_c', a, side * (inner + 4.5), { ...BURNT, face: 'front', length: 9.2, y: 6.6, height: 3.4 });
-    }
-    c.add('px_chimney', -6, side * (S - 1.4), { height: 13, tint: [0.2, 0.18, 0.18], keep: 0.1 });
-  }
-  for (const a of [-B + 2, -B + 5.5, -B + 8.8]) c.add('fh_roof_c', a, -9, { ...BURNT, face: 'left', length: 8, y: 7.2, height: 2.8 });
-  for (const [a, cc, t] of [[-B + 4, 12, 0.5], [-B + 6, -18, 2.1], [-B + 3, 2, 1.2]] as const) c.add('fh_beam_lean', a, cc, { ...BURNT, face: 'front', s: 2.4, turn: t * 40, y: 0.1, walk: true });
-  for (const [a, cc] of [[-B + 5, 26], [-B + 8, -25], [-10, S - 4], [4, -S + 5], [-24, 3]] as const) c.add('tp_rubble_2', a, cc, { ...CHAR, s: 1.6, jitter: 0.5, walk: true, turn: a * 17 });
+  // the kitchen that stood by the house: its front wall with the doorway, a corner, its chimney, and the well before it
+  const [kf, k0, k1] = [front + 1.2, 21.6, 31];
+  c.run('tr_wall_win_b', [kf, k0], [kf, k0 + 3.2], { ...CHAR, stretch: [1, 1.6, 1.2] });
+  c.add('tr_arch', kf, k0 + 5.2, { ...CHAR, face: 'front', s: 1.7 });
+  c.run('tr_wall_b', [kf, k0 + 7.2], [kf, k1], { ...CHAR, stretch: [1, 1.4, 1.2] });
+  c.run('tr_wall_win_b', [kf, k1], [-B + 1, k1], { ...CHAR, to: 0.55, stretch: [1, 1.6, 1.2] });
+  c.add('px_chimney', -B + 2.6, 26.4, { height: 10.5, tint: [0.2, 0.18, 0.18], keep: 0.1 });
+  c.add('wk_well', kf + 5.4, 24, { tint: [0.34, 0.31, 0.3], keep: 0.2 });
+  for (const [a, cc, id] of [[kf + 1.6, 27.6, 'tr_pillar_vb'], [kf - 2.4, 24.4, 'tr_pillar_b']] as const) c.add(id, a, cc, { ...MARBLE, jitter: 0.3, stretch: [1.4, 1, 1.4], turn: a * 37, walk: true });
 
-  // the stone people: along the porch, in the doorways, a few on the way from the gate; none in the court
-  const at: readonly (readonly [number, number, number])[] = [
-    [porch + 1.4, -21, 0], [porch + 1.8, -14, 4], [porch + 1.1, -6, 2], [porch + 1.6, 7, 3], [porch + 1.2, 15, 1], [porch + 1.8, 23, 4],
-    [-8, inner - 1.8, 2], [-8.8, -inner + 1.8, 3], [G - 6, 9.5, 0], [G - 9, -10.5, 1], [G - 13, 13, 3],
-  ];
-  for (const [i, [a, cc, k]] of at.entries()) c.add(FIGURES[k]!, a, cc, { face: i % 3 === 0 ? 'front' : 'in', turn: (i * 47) % 70 - 30, s: 1.08, tint: [0.62, 0.6, 0.58], keep: 0.4, jitter: 0.2 });
-  for (const [a, cc, id] of [[porch + 2.6, -3.5, 'tp_vase_3'], [porch + 3, 3.6, 'tp_vase_2'], [G - 4, 6, 'tp_vase_1'], [G - 4.4, -6.5, 'tp_vase_3']] as const) c.add(id, a, cc, { ...CHAR, s: 1.3, jitter: 0.3 });
+  // the cellar at the other end: a broken wall about its hatch, and the lime heaped by it with the casks and the spade
+  const cf = front + 0.6;
+  c.run('tr_wall_b', [cf - 6.4, -21.4], [cf - 6.4, -30.6], { ...CHAR, stretch: [1, 0.8, 1.2] });
+  c.add('tr_arch_b', cf - 6.4, -20.2, { ...CHAR, face: 'front', s: 1.6 });
+  for (const cc of [-24.2, -26.1]) c.add('ms_pallet', cf - 3.4, cc, { ...BURNT, face: 'front', s: 1.5, walk: true });
+  c.add('px_dune', cf + 0.6, -27.4, { tint: [0.86, 0.85, 0.8], keep: 0.08, s: 0.3, yaw: 0.5 });
+  c.add('shovel_dirt', cf - 0.6, -24.6, { tint: [0.8, 0.79, 0.75], keep: 0.3, yaw: 2.2 });
+  for (const [a, cc] of [[cf + 2.4, -24.6], [cf + 2.8, -25.9]] as const) c.add('rn_barrel', a, cc, { ...CHAR, s: 1.2, jitter: 0.15 });
 
-  // more of the stone people and what they left (web parts, docs/WEB_PARTS.md): a horse reared on its plinth by the way in, a knight on his knee at the porch, figures on the garden wall's piers, a well
-  const STONE_PEOPLE: Put = { tint: [0.62, 0.6, 0.58], keep: 0.4 };
-  c.add('wk_horse', G - 14, -8.6, { ...STONE_PEOPLE, face: 'in', turn: 25, s: 0.95 });
-  c.add('wk_knight', porch + 3.4, 11.5, { ...STONE_PEOPLE, face: 'in', turn: -20 });
+  // the stone people: on the porch between the columns, at its end, and a few on the drive; none on the lawn
+  const porch = (cols + front) / 2;
+  const at: readonly (readonly [number, number, number])[] = [[porch, -9.2, 0], [porch + 0.4, -4.4, 4], [porch - 0.3, 4.6, 2], [porch + 0.5, 9.4, 3], [porch, 13.4, 1], [front + 1.3, 1.5, 4], [G - 6.5, 12.4, 0], [G - 12.5, -12.6, 1], [G - 15, 13.6, 3]];
+  for (const [i, [a, cc, k]] of at.entries()) c.add(FIGURES[k]!, a, cc, { ...STONE_PEOPLE, face: i % 3 === 0 ? 'front' : 'in', turn: (i * 47) % 70 - 30, s: 1.08, jitter: 0.2 });
+  for (const [a, cc, id] of [[cols + 0.2, -13.6, 'tp_vase_3'], [cols + 0.2, 13.6, 'tp_vase_2'], [G - 4, 6, 'tp_vase_1'], [G - 4.4, -6.5, 'tp_vase_3']] as const) c.add(id, a, cc, { ...CHAR, s: 1.3, jitter: 0.3 });
+  c.add('wk_horse', G - 15.5, -9.4, { ...STONE_PEOPLE, face: 'in', turn: 25, s: 0.95 }); // (web parts, docs/WEB_PARTS.md): a horse reared on its plinth by the drive, a knight on his knee at the porch's end, figures in the garden wall's corners
+  c.add('wk_knight', cols + 1.4, -16.4, { ...STONE_PEOPLE, face: 'in', turn: -20 });
   for (const side of [-1, 1]) c.add('wk_statue', G - 3.4, side * (S - 3.6), { ...STONE_PEOPLE, face: 'in', turn: side * 25 });
-  c.add('wk_well', G - 19, S - 7, { tint: [0.34, 0.31, 0.3], keep: 0.2 });
 
-  // what still lifts from it: embers along the wings' inner walls, the chimneys' smoke, ash drifting across the court from the porch
-  for (const side of [-1, 1]) {
-    c.emit({ at: [wingA - 2, side * (inner + 2)], to: [porch + 2, side * (inner + 2)], y: [0.6, 5], rate: 3.4, life: [2, 4], size: [0.1, 0.18], colour: [1, 0.55, 0.22], end: [0.8, 0.2, 0.1], alpha: 0.9, rise: 0.8, drift: 0.35, shape: 'spark', glow: true, reach: 90 });
-    c.emit({ at: [-6, side * (S - 1.4)], y: [13, 13.5], r: 0.6, rate: 3, life: [4, 6], size: [0.9, 1.5], grow: 2.4, colour: [0.22, 0.2, 0.2], alpha: 0.3, rise: 0.9, drift: 0.2, flow: { x: 0.3, z: 0.2 }, shape: 'wisp', reach: 100 });
-  }
-  c.emit({ at: [porch + 1, -S + 6], to: [porch + 1, S - 6], y: [0.3, 3.5], rate: 3, life: [4, 7], size: [0.1, 0.2], colour: [0.6, 0.58, 0.56], alpha: 0.6, drift: 0.3, flow: { x: 0.8, z: 0 }, shape: 'disc', reach: 90 });
+  // what still lifts from it: embers along the front wall, the chimneys' smoke, ash across the lawn from the porch, and a few sparks of no honest colour before the canvas
+  c.emit({ at: [front - 1, -wide + 1], to: [front - 1, wide - 1], y: [0.6, 6], rate: 4.4, life: [2, 4], size: [0.1, 0.18], colour: [1, 0.55, 0.22], end: [0.8, 0.2, 0.1], alpha: 0.9, rise: 0.8, drift: 0.35, shape: 'spark', glow: true, reach: 90 });
+  for (const side of [-1, 1]) c.emit({ at: [-B + 3.4, side * (wide - 4.2)], y: [15, 15.5], r: 0.6, rate: 3, life: [4, 6], size: [0.9, 1.5], grow: 2.4, colour: [0.22, 0.2, 0.2], alpha: 0.3, rise: 0.9, drift: 0.2, flow: { x: 0.3, z: 0.2 }, shape: 'wisp', reach: 110 });
+  c.emit({ at: [porch, -S + 6], to: [porch, S - 6], y: [0.3, 3.5], rate: 3, life: [4, 7], size: [0.1, 0.2], colour: [0.6, 0.58, 0.56], alpha: 0.6, drift: 0.3, flow: { x: 0.8, z: 0 }, shape: 'disc', reach: 90 });
+  c.emit({ at: [-B + 1.8, 0], y: [8.8, 11], r: 1.2, rate: 1.6, life: [2, 3.4], size: [0.08, 0.14], colour: [0.85, 0.1, 0.5], alpha: 0.7, rise: 0.3, drift: 0.2, shape: 'spark', glow: true, reach: 80 });
   return { outline: rectOutline(G, S, B), ahead: G, outer: 12, fogHeight: 3.6 };
 };

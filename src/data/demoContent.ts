@@ -38,7 +38,12 @@ export const KEEP = {
     'Arkham Advertiser, October 2nd', "Frank's Letter Home", 'Necronomicon', 'Liber Ivonis', "Michel Mauvais's Notes", "Officer Riley's Report", "Ammi Pierce's Letter",
     "Gilman's Dream-Diary", "Keziah's Formulae", "St John's Diary", "The Surveyors' Report", "Goodwife's Deposition",
   ],
-  pois: ['hub_potters_field', 'hub_laboratory', 'arkham_meadow_hill', 'arkham_blasted_well', 'arkham_ghoul_warren', 'arkham_brown_jenkin', 'arkham_doorstep'],
+  pois: [
+    'hub_potters_field', 'hub_laboratory', 'arkham_meadow_hill', 'arkham_blasted_well', 'arkham_ghoul_warren', 'arkham_brown_jenkin', 'arkham_doorstep',
+    'hub_campanile', 'hub_rotunda', 'hub_theatre', 'arkham_hangmans_hill', 'arkham_illegible_tomb', 'arkham_roofless_nave', // the monuments of its two realms (docs/MONUMENTS.md)
+  ],
+  /** The blueprints of those monuments (world/monuments/index.ts): the rest are cut, and their models with them. */
+  monumentForms: ['campanile', 'rotunda', 'theatre', 'gallows_hill', 'mausoleum', 'abbey'],
   wanderings: ['heath_procession', 'burden'],
   achievements: ['signs', 'witch', 'colour', 'growth', 'reader', 'hundred', 'stones', 'strength'],
   weapons: ['cane', 'razor'],
@@ -55,7 +60,7 @@ export const KEEP = {
     'al_still', 'ca_column', 'fh_beam', 'fh_beam_drop', 'fh_beam_lean', 'fh_bed', 'fh_crate', 'fh_floor', 'fh_hearth', 'fh_post', 'fh_roof_c', 'fh_shelf', 'fh_stove', 'fh_table', 'fh_trunk', 'fh_wall',
     'fh_wall_door', 'fh_wall_thin', 'fh_wall_win', 'gt_dead_3', 'gt_dead_4', 'gt_dead_5', 'gt_dead_6', 'gt_dead_8', 'gt_dead_9', 'lb_florence', 'lb_retort', 'lb_round', 'lb_stand', 'nt_canoe', 'nt_lily',
     'nt_log', 'nt_menhir_a', 'nt_menhir_b', 'nt_menhir_c', 'nt_menhir_d', 'nt_reed', 'nt_stone_flat', 'nt_stump', 'pd_chandelier', 'pd_debris', 'pd_pillar_broken', 'pd_pillar_fallen', 'pd_spikes',
-    'ph_compressor', 'ph_mirror', 'ph_pipes', 'ph_roots', 'px_chimney', 'px_well', 'rh_boarded_window', 'rh_door', 'rh_plank', 'rh_shutter', 'rn_barrel', 'rn_bricks', 'rn_cart', 'rn_wall_broken',
+    'ph_compressor', 'ph_mirror', 'ph_pipes', 'ph_roots', 'px_brazier', 'px_chimney', 'px_well', 'rh_boarded_window', 'rh_door', 'rh_plank', 'rh_shutter', 'rn_barrel', 'rn_bricks', 'rn_cart', 'rn_wall_broken',
     'sw_pipe_huge', 'sw_rubble',
     // Kenney's
     'altar_stone', 'barrel', 'bedroll', 'bench', 'bowl', 'candles', 'chalice', 'chest', 'coffin', 'crate', 'cross', 'crypt_small', 'grave_broken', 'grave_cross', 'grave_wide', 'hay_bale', 'iron_gate',
@@ -63,7 +68,9 @@ export const KEEP = {
     // the gates'
     'gate_boulder', 'gate_timber_l', 'gate_timber_r',
     // the web's
-    'wk_crater', 'wk_crystal', 'wk_crystals', 'wk_keeper', 'wk_meteor',
+    'wk_crater', 'wk_keeper', 'wk_meteor',
+    // what the Gardner place and the island stand since they were laid again (2026-11-28)
+    'px_brazier', 'wf_barn', 'ms_platform', 'ms_rail', 'bn_ribcage', 'gy_wall', 'ms_shack', 'ms_leanto', 'nt_bush', 'rowboat',
   ],
   /** The pieces of a court or a hall that are built in code, not baked (data/setKits.ts, render/setShapes.ts). */
   setKits: ['pipes', 'skull_pole', 'meteor', 'bookcase', 'bookcase_low', 'bookshelf', 'bookpile'],

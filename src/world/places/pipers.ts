@@ -1,9 +1,14 @@
 /**
- * The organ of the daemon pipers (round 71; round 72: the pipes are 3D Vault's Wajia bone flute stood on end and darkened, its finger holes along the shaft, pack 15's bones, pack 08's plinths,
- * docs/BOSS_PLACES.md; round 75: rafts of reed pipes in the wall, drums, gallows of chimes, and the scale the organ plays): the court is walled by its own flutes, shafts of black bone set shoulder to shoulder in a ring, graded from the shortest either side of the gate to the
- * tallest at the back, each open at the top; every other one stands on a plinth of the old temple, and every fourth is a raft of pipes bound together. Ribs brace them where they lean together. Two great flutes keep the gate,
- * a raft either side of the way in and, beyond it, a gallows of bone chimes; four drums stand at the foot of the pipes where the court is widest, and ring when the notes pass. Now and then the organ plays its scale: a note runs up each
- * side from the gate, pipe to pipe, and the two meet at the tallest, at the back, in a chord. Notes rise from the open tops, thin and purple, and the court's dark tiles hold a slow mote. The fog is held low so the pipes show over it. Pure: no Three.js.
+ * The organ of the daemon pipers (round 71's ring of flutes, round 72's Wajia bone flutes and round 75's rafts, drums, chimes and scale kept; docs/BOSS_PLACES.md). The text's own: "the
+ * muffled, maddening beating of vile drums and the thin, monotonous whine of accursed flutes; to which detestable pounding and piping dance slowly, awkwardly, and absurdly the gigantic
+ * ultimate gods, the blind, voiceless, tenebrous, mindless Other Gods" (The Dream-Quest of Unknown Kadath); the same drums and flutes sounding through "half-seen columns of unsanctified
+ * temples that rest on nameless rocks beneath space and reach up to dizzy vacua" (Nyarlathotep); the "daemoniac flute held in nameless paws" (The Haunter of the Dark). So: the court is
+ * walled by its own flutes, shafts of black bone set shoulder to shoulder in a ring, graded from the shortest either side of the gate to the tallest at the back, each open at the top;
+ * every other one stands on a plinth of the old temple, and every fourth is a raft of pipes bound together; ribs brace them. Beyond the pipes, where they are low enough to be seen
+ * over, four gigantic gods stand in the dark, caught in their dance, blind and black, and between them columns of a temple go up past them and carry nothing. Two great drums stand
+ * out before the gate and four small ones at the foot of the pipes, and all of them ring; two great flutes keep the gate, a raft either side of the way in and a gallows of bone chimes
+ * beyond it. Now and then the organ plays its scale: a note runs up each side from the gate, pipe to pipe, and the two meet at the tallest in a chord. The organ of bone is the game's
+ * (the text names only flutes and drums); the gods' number and the columns' are designed from the hints. Notes rise from the open tops, thin and purple. Pure: no Three.js.
  */
 
 import type { V3 } from '../../core/geom';
@@ -14,6 +19,8 @@ import { bearing, polar, sky } from './common';
 
 const BLACK: Put = { tint: [0.2, 0.19, 0.24], keep: 0.35 };
 const BONE: Put = { tint: [0.84, 0.8, 0.68], keep: 0.8 };
+const GODS = ['fg_dance_b', 'fg_dance_a', 'fg_dance_c', 'fg_dance_d'] as const;
+const RAD = Math.PI / 180;
 const [S, STEP] = [3, 5.0]; // the pipes' scale (5.2 m across) and the arc between their middles
 
 export const pipers: PlaceFn = (c: Court, h: House) => {
@@ -74,6 +81,16 @@ export const pipers: PlaceFn = (c: Court, h: House) => {
     c.add('px_chimes', G + 9, side * (gate + 8), { ...BLACK, s: 1.2, face: 'front', keep: 0.5 });
   }
   const drums: [number, number][] = [];
+  // beyond the pipes, where they are low enough to be seen over: the gigantic ultimate gods at their dance, and the half-seen columns of temples that reach up past them; a great drum either side before the gate
+  for (const side of [-1, 1]) {
+    for (const [i, [deg, k]] of ([[56, 8.2], [112, 10]] as const).entries()) {
+      const [th, out] = [deg * RAD, ring(deg * RAD) + 12.5];
+      c.add(GODS[(i + (side > 0 ? 2 : 0)) % 4]!, Math.cos(th) * out, side * Math.sin(th) * out, { tint: [0.15, 0.14, 0.2], keep: 0.25, s: k, stretch: [1.5 + i * 0.3, 1, 1.3], face: 'in', turn: side * (70 + i * 40), y: 0.25, walk: true });
+    }
+    for (const [deg, tall] of [[84, 30], [140, 36]] as const) c.add('hs_col_tall', Math.cos(deg * RAD) * (ring(deg * RAD) + 9), side * Math.sin(deg * RAD) * (ring(deg * RAD) + 9), { ...BLACK, s: 1.5, height: tall, round: true });
+    c.add('px_drum', G + 4, side * 19, { tint: [0.34, 0.26, 0.22], keep: 0.6, s: 2, face: 'front' });
+    c.emit({ at: [G + 4, side * 19], y: [6.2, 6.6], r: 0.8, rate: 0.4, life: [1.6, 2.4], size: [1.8, 2.4], grow: 3, colour: [0.75, 0.6, 1], alpha: 0.45, shape: 'ring', glow: true, reach: 120 });
+  }
   for (const side of [-1, 1]) {
     for (const th of [0.45, 0.72]) {
       const [a, cc] = [Math.cos(th) * (c.R + 5.4), side * Math.sin(th) * (c.R + 5.4)];

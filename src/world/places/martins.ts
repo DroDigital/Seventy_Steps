@@ -1,15 +1,19 @@
 /**
- * The landing at Martin's Beach (round 71; pack 04, the retro shacks and gantries, Kenney's canoe, round 72 Poly Haven's pier for the boardwalk, and a hull, a mast, a derrick and an anchor of code:
- * docs/BOSS_PLACES.md): a fishermen's landing walled in concrete against the sea, a raised platform at each corner (a lookout shack on two, a
- * derrick over the water on one, a mast on another), board cabins gone grey along either side, two net sheds at the back corners, a boardwalk and its rail running from the gate
- * to the sand with a lamp on every other post, a canoe, barrels and pallets where the catch was landed. Round 75: the sea comes in at the back, a tidal basin sunk in the sand along the sea wall with
- * the tide setting into it, its water green and breathing a light of its own; a causeway of planks on piles runs out across it to a derrick at its head, and a hull lies stranded on its ribs in the shallows
- * with a rowboat and a canoe afloat beside it (a body may wade it, to the knee). Sea mist lies along the back wall. The fight is on the sand in the middle. Pure: no Three.js.
+ * Martin's Beach, by the Wavecrest Inn near Gloucester ("The Horror at Martin's Beach", with Sonia Greene; round 71, 72, 75, and 2026-11-28: pack 04's
+ * shacks, Poly Haven's pier, Kenney's kits, and a hull, a mast, a derrick and an anchor of code; docs/BOSS_PLACES.md). The text's own: the beach of a resort,
+ * its cottages and their piazzas, "the cliff-perched Wavecrest Inn" over it with its lights; "the hotel wharf" where Capt. Orne moored the vessel he had
+ * fitted as a floating museum for the thing the smack Alma killed, and from which it broke in a storm; the life-guards, their ring and the rope, and the
+ * line of men who could not let go of it and went down the sand with it into the sea, under a moon. So: the sea wall about the beach (the house's own
+ * name), the inn lit on a rock beyond its back corner, the cottages down either side, the bathing tents and benches, the boardwalk with its lamps from the
+ * gate to the sand, the life-guards' lookouts on the corner platforms, the tide let in at the back with the wharf out across it (round 75's basin and
+ * causeway, a body may wade it to the knee), the museum's hulk cast back on its ribs in the shallows, the placard at the wharf's foot, and the rope lying
+ * down the sand to the water where it went under. Designed from its hints: the derrick, the anchors, the stores; the fish on the sand are the way's own
+ * omen. The men on the rope are not shown. The fight is on the sand in the middle. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
 import type { PlaceFn } from '../enclosurePlace';
-import type { Court, Put } from '../placeKit';
+import type { Court, Put, Run } from '../placeKit';
 import { rectOutline } from './common';
 import { bed, shaped, SURFACE, type PoolSpec, type TerraceSpec } from './water';
 
@@ -79,7 +83,25 @@ export const martins: PlaceFn = (c: Court, h: House) => {
   c.add('nt_canoe', -32.6, 9.2, { yaw: 1.2, s: 1.2, y: surfY, ...SALTED });
   c.add('nt_canoe', 17, 30.5, { yaw: 0.7, s: 1.2, ...SALTED }); // (one is drawn up on the sand)
   c.add('wreck', -B - 9, -16, { yaw: 1.2, s: 0.6, tint: [0.4, 0.36, 0.3], keep: 0.5 }); // out on the sand beyond the sea wall, what the tide left, seen over it
-  for (const side of [-1, 1]) c.add('rocks_sand_b', -B - 3.4, side * (S - 8), { s: 1.5, jitter: 1.2, tint: [0.56, 0.54, 0.48], keep: 0.4 });
+  c.add('rocks_sand_b', -B - 3.4, -(S - 8), { s: 1.5, jitter: 1.2, tint: [0.56, 0.54, 0.48], keep: 0.4 });
+
+  // the cliff-perched Wavecrest Inn: a long house of pale boards on a rock beyond the back corner, seen over the sea wall, two of its lamps lit
+  const inn: readonly [number, number] = [-B - 11, S - 9];
+  c.add('rocks_sand_a', inn[0], inn[1], { s: 2.3, yaw: 0.4, tint: [0.5, 0.5, 0.46], keep: 0.4 });
+  c.add('rocks_sand_b', inn[0] + 3.6, inn[1] - 11.4, { s: 1.7, yaw: 2.1, tint: [0.5, 0.5, 0.46], keep: 0.4 });
+  c.add('ms_shed_b', inn[0], inn[1], { tint: [0.62, 0.6, 0.56], keep: 0.4, face: 'left', y: 7.4 });
+  for (const side of [-1, 1]) c.add('lantern', inn[0] + 4.7, inn[1] + side * 4.2, { y: 9.6, s: 2, lit: 'lamp', round: true });
+
+  // the beach: bathing tents in a row before the cottages, benches turned to the water, the life-guards' post and the rope down the sand to where it went under, the placard and the moorings at the wharf's foot, fish left by the tide all one way
+  for (const a of [-10.5, -6, -1.5]) c.add('tent', a, 27.6, { tint: [0.66, 0.64, 0.6], keep: 0.3, face: 'right', jitter: 0.2 });
+  for (const cc of [-20.5, -25]) c.add('bench', -24.6, cc, { ...BOARD, face: 'back' });
+  const rope: Run = { tint: [0.56, 0.5, 0.38], keep: 0.2, y: 0.05, stretch: [1, 0.8, 0.9], walk: true, lap: 0.02 };
+  c.run('ms_rail', [-15.6, 7.4], [-23, 8.5], rope);
+  c.run('ms_rail', [-23, 8.5], [-29.9, 9], rope);
+  c.add('px_bollard', -25.6, 10.3, { ...SALTED, s: 0.9 });
+  c.add('signpost', -27.2, -5.2, { ...BOARD, face: 'front', s: 1.2 });
+  for (const side of [-1, 1]) c.add('px_bollard', -28.1, side * 3.4, { ...SALTED });
+  for (const [a, cc] of [[-26.6, -9.5], [-27.2, -1.2], [-26.4, 4.6], [-27, 13.4], [-25.8, 17]] as const) c.add('fish', a, cc, { yaw: c.yawAt(c.put(a, cc), 'back') + 0.3, s: 1.1, walk: true });
   c.add('px_anchor', -B + 1.6, 22.6, { face: 'front', s: 1.5, y: 0 });
   c.add('px_anchor', G - 2.6, S - 12, { face: 'front', s: 1.1, turn: 40 });
   for (const [a, cc] of [[-27, 24.5], [-26, 25.6], [-24.5, 25], [18, -29.6], [19.4, -29]] as const) c.add('ms_barrel', a, cc, { jitter: 0.25, s: 1.1, ...SALTED });

@@ -14,6 +14,7 @@ import { roadShare } from '../world/regionPlan';
 import { GROUND_CONTACT } from '../data/fxTuning';
 import { WORLD } from '../data/tuning';
 import { groundMark, type ArenaGround } from '../world/arenaGround';
+import { monumentGrounds } from '../world/monumentPlan';
 import { contactsNearChunkJob, markAt, type Contact } from '../world/groundContact';
 import { worldLayout } from '../world/placements';
 import { inDungeon, surface } from '../world/terrain';
@@ -74,6 +75,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   let blended = false;
   const reachOf = (a: ArenaGround): number => a.radius + (a.spec.reach ?? 10);
   const arenas: ArenaGround[] = worldLayout().arenas.flatMap((a) => (a.ground && Math.hypot(a.x - (x0 + WORLD.chunk / 2), a.z - (z0 + WORLD.chunk / 2)) < reachOf({ ...a, front: a.front, spec: a.ground }) + WORLD.chunk * 0.71 ? [{ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }] : []));
+  arenas.push(...monumentGrounds(x0 + WORLD.chunk / 2, z0 + WORLD.chunk / 2, WORLD.chunk * 0.71)); // and a monument's paving (world/monumentPlan.ts)
   const floor = roads.length === 0 ? arenas[0]?.spec.texture : undefined; // a road crossing it keeps its own ground: the arena's colour only
   let contacts: Contact[] = []; // what stands on this ground: its foot is darkened and turned to earth (world/groundContact.ts)
   yield* contactsNearChunkJob(cx, cz, (c) => (contacts = c));

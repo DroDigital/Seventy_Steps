@@ -1,10 +1,15 @@
 /**
  * The theatre of Carcosa (round 71; round 72: Marin Pette's Roman theatre of Palmyra, the cavea cut into wedges, and its columns, with the stage curtains of mynameismary's theatre
- * weathered yellow, pack 08's arch, flags and towers, a mask made in code, docs/BOSS_PLACES.md): the fight is the stage. Fourteen wedges of the old bowl stand about it, their tiers
- * rising away from the floor, a wall of chords closing them all round; the front's three are left out, where the way in runs between the tiers, a passage that opens as it goes in;
- * one at the back, where a stage house closes the ring: a raised floor, a proscenium arch with masks along its crown, and behind it a row of the theatre's columns with the
- * curtains hung yellow and torn between them. On the tiers a restrained audience sits, pale and still, turned to the floor, and spectral eyes open among the rows. Towers stand beyond
- * the rim against the sky, and braziers burn in the passage. A pale light moves among the seats; dust drifts across the stage. The fog is held low so the tiers show over it. Pure: no Three.js.
+ * weathered yellow, pack 08's arch and flags, a mask made in code, docs/BOSS_PLACES.md; 2026-11-28: Carcosa and Hali stood about it). Lovecraft only names them ("Hastur ... the Lake of
+ * Hali ... the Yellow Sign", "The Whisperer in Darkness"); the place is Chambers's, whom he took them from ("The King in Yellow"): "Along the shore the cloud waves break, / The twin suns
+ * sink behind the lake, / The shadows lengthen / In Carcosa", "the towers of Carcosa rose behind the moon", "the Pallid Mask", "where flap the tatters of the King". The fight is the
+ * stage of the play. Fourteen wedges of the old bowl stand about it, their tiers rising away from the floor, a wall of chords closing them all round; the front's three are left out,
+ * where the way in runs between the tiers; one at the back, where a stage house closes the ring: a raised floor, a proscenium arch with masks along its crown, the Pallid Mask the
+ * greatest of them, the King's seat before it, and behind it the theatre's columns with the curtains hung yellow and torn between them and his tatters on the tall ones. Behind the
+ * stage lies the lake of Hali, flat and black, cloud breaking on its shore, and on its far side the twin suns are half sunk, their heads seen over the theatre's rim at either hand of
+ * the stage; at the back's left hand a pale moon hangs, and the towers of Carcosa stand behind it; more of the city's spired towers rise beyond the rim. On the tiers a restrained
+ * audience sits, pale and still, and spectral eyes open among the rows. Design, not text: the theatre itself (the play is the text's; its house is the game's), the black ring over the
+ * stage ("black stars rise"). The lake is a sheet and its cloud, not water (no ground is shaped here). The fog is held low so the tiers show over it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
@@ -15,6 +20,7 @@ import { column } from './common';
 const STONE: Put = { tint: [0.74, 0.7, 0.8], keep: 0.5 };
 const GHOST: Put = { tint: [0.72, 0.74, 0.9], keep: 0.3 };
 const CLOTH: Put = { tint: [0.9, 0.76, 0.34], keep: 0.75 }; // the curtains, weathered yellow
+const PALE = [0.86, 0.86, 0.96] as const; // the moon, and the Pallid Mask
 const RAD = Math.PI / 180;
 const [MID, WALL] = [40.3, 52]; // the wedge's middle, and the apothem of the wall of chords behind its outer face (the face stands 51.07 m out)
 const CORNER = WALL / Math.cos(10 * RAD); // a chord's corner, 10 degrees either side of a wedge's axis
@@ -58,11 +64,12 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   for (const side of [-1, 1]) {
     c.add('tp_flag_eclipse', -37.6, side * 5.3, { ...GHOST, face: 'front', stretch: [3, 3.4, 1], y: 2.4, walk: true });
     c.add('hs_col_tall', -44.8, side * 6.9, { ...STONE });
+    c.add(side > 0 ? 'tp_flag_moon' : 'tp_flag_eclipse', -43.4, side * 6.9, { face: 'front', s: 2.2, stretch: [1, 2.3, 1], y: 6.4, dye: { cloth: [0.9, 0.76, 0.34] }, keep: 0.3, walk: true }); // (the tatters of the King)
     c.add('px_brazier', -35.6, side * 5.7, { y: 0, s: 1.4, tint: [0.4, 0.38, 0.46], keep: 0.4, lit: 'torch' });
   }
   for (const cc of [-5.4, -1.8, 1.8, 5.4]) c.add('hs_col_mid', -49.4, cc, { ...STONE });
   for (const [i, cc] of [-3.6, 0, 3.6].entries()) c.add('hs_curtain', -50.6, cc, { ...CLOTH, face: 'front', stretch: [0.22, 0.9 + (i % 2) * 0.1, 1], y: 0.4, walk: true });
-  for (const [i, cc] of [-5.4, -2.7, 0, 2.7, 5.4].entries()) c.add('px_mask', -41, cc, { y: 13.6, s: 2.2 + (i % 2) * 0.5, face: 'front', tint: [0.9, 0.86, 0.72], keep: 0.8, walk: true });
+  for (const [i, cc] of [-5.4, -2.7, 0, 2.7, 5.4].entries()) c.add('px_mask', -41, cc, i === 2 ? { y: 11.4, s: 5.4, face: 'front', dye: { bone: PALE }, tint: PALE, keep: 0.25, walk: true } : { y: 13.6, s: 2.2 + (i % 2) * 0.5, face: 'front', tint: [0.9, 0.86, 0.72], keep: 0.8, walk: true }); // (the middle one is the Pallid Mask)
 
   // the audience: on the tiers, a few in each wedge, seated in the colour of the dust, turned to the floor
   let n = 0;
@@ -73,12 +80,16 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
       c.add('fg_seat', a, cc, { ...GHOST, y: TIER(r), face: 'in', s: 1.1, walk: true });
     }
   }
-  // the towers of the city, beyond the rim
-  for (const deg of [58, 128, 232, 302]) {
-    const [a, cc] = polar(CORNER + 11, deg);
-    c.add('tp_tower_bot', a, cc, { ...STONE, face: 'in', s: 2.2 });
-    c.add('tp_tower_top', a, cc, { ...STONE, face: 'in', s: 2.4, y: 16.9 });
-  }
+  // the towers of the city, beyond the rim: slender, spired, no two of a height
+  for (const [i, deg] of [58, 128, 232, 302].entries()) c.add('cs_temple_tower', ...polar(CORNER + 11, deg), { ...STONE, face: 'in', s: 2.6 + ((i * 3) % 4) * 0.22 });
+
+  // behind the stage: the lake of Hali, flat and black, the twin suns half sunk on its far shore, and at the left hand the moon with the towers of Carcosa behind it
+  c.add('tp_floor', -67, 0, { tint: [0.07, 0.07, 0.11], keep: 0, face: 'front', stretch: [54 / 2.4, 1, 21 / 2.4], walk: true });
+  for (const [side, glow] of [[1, [0.96, 0.9, 0.68]], [-1, [0.8, 0.72, 0.58]]] as const) c.add('px_sphere', -80, side * 21, { y: -2 - side, s: 10, face: 'front', dye: { glow }, keep: 0, walk: true, round: true });
+  c.add('px_sphere', -73, 31, { y: 28, s: 5, face: 'front', dye: { glow: PALE }, keep: 0, walk: true, round: true });
+  for (const [a, cc, k] of [[-79, 25, 3.4], [-79.5, 31, 4.1], [-75, 36, 3]] as const) c.add('cs_temple_tower', a, cc, { ...GHOST, face: 'front', s: k, y: -1 });
+  c.emit({ at: [-58, -26], to: [-58, 26], y: [0.1, 1.6], rate: 5, life: [6, 10], size: [3.4, 6], grow: 1.5, colour: [0.8, 0.78, 0.86], alpha: 0.18, drift: 0.2, flow: { x: 0.5, z: 0 }, shape: 'wisp', reach: 150 });
+  c.emit({ at: [-74, -24], to: [-74, 24], y: [0.1, 1.2], rate: 3, life: [7, 11], size: [4, 7], grow: 1.4, colour: [0.7, 0.68, 0.78], alpha: 0.14, drift: 0.2, flow: { x: 0.4, z: 0.1 }, shape: 'wisp', reach: 150 });
 
   // what moves: a pale light among the seats, dust on the stage, the braziers' sparks, and eyes opening in the rows (the audience that is not there)
   c.emit({ at: [0, 0], y: [5, 10], r: MID, rate: 3.2, life: [4, 7], size: [0.14, 0.26], colour: [0.85, 0.8, 1], alpha: 0.7, rise: 0.2, drift: 0.4, shape: 'spark', glow: true, reach: 120 });
@@ -90,5 +101,5 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   }
   for (const side of [-1, 1]) c.emit({ at: [G - 13, side * 4.5], y: [1.4, 4], r: 4, rate: 2.2, life: [2.4, 4], size: [0.1, 0.16], colour: [1, 0.7, 0.4], alpha: 0.8, rise: 0.7, drift: 0.3, shape: 'spark', glow: true, reach: 90 });
   const outline: [number, number][] = [[G, 0], ...Array.from({ length: 16 }, (_, k) => polar(CORNER, 30 + k * 20))]; // (the passage's walls run from the gate to the corners at 30 degrees either side)
-  return { outline, ahead: G, outer: 14, fogHeight: 4 };
+  return { outline, ahead: G, outer: 28, fogHeight: 4 };
 };

@@ -192,7 +192,7 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
   const cover = COVER[region.biome.texture];
   const climate = CLIMATES[region.id];
   const rng = createRng(chunkKey(cx, cz) * 7919 + 17);
-  const pads = worldLayout().chunk(cx, cz).pads;
+  const pads = worldLayout().chunk(cx, cz).pads.filter((p) => !p.grows); // (a monument's outer ground is levelled, and grown over again)
   const solid = contactsOf(props);
   yield;
   const clear = (x: number, z: number, margin: number): boolean => !solid.some((c) => edgeDistance(c, x, z) < margin);

@@ -10,10 +10,13 @@ import type { XZ } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import { poisOf, type PoiDef } from '../data/pois';
 import type { RegionDef } from '../data/regions';
+import { civicsLaid } from './civics';
+import { local } from './features';
 import { getEntity } from '../data/registry';
 import { START_SIGN } from '../data/sites';
 import { POI, WORLD } from '../data/tuning';
 import type { Feature } from './features';
+import { monumentOf, monumentsOf, type MonumentPlace } from './monumentPlan';
 import { FIRST_HOUR, gentle, groundOf } from './planSpawns';
 import { worldLayout, type SpawnPoint } from './placements';
 import { makeProp, type Prop } from './props';
@@ -126,27 +129,35 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
   const w = worldLayout();
   const start = w.signs.find((s) => s.id === START_SIGN);
   const early = (x: number, z: number): boolean => !!start && Math.hypot(start.x - x, start.z - z) < FIRST_HOUR;
-  const found: { def: PoiDef; x: number; z: number; r: number; rng: Rng; maze?: ReturnType<typeof mazeProps> }[] = [];
+  const found: { def: PoiDef; x: number; z: number; r: number; rng: Rng; maze?: ReturnType<typeof mazeProps>; work?: MonumentPlace }[] = [];
   for (const def of defs) {
     const rng = createRng(hashOf(def.id) ^ SEED ^ WORLD.seed);
     let spot: (XZ & { r: number }) | null = null;
-    if ('feature' in def.at) {
+    const work = 'site' in def.at ? monumentOf(def.id) : undefined; // a monument stands on ground of its own, already raised among `props`
+    if ('site' in def.at) {
+      if (work) spot = { x: work.x, z: work.z, r: work.radius };
+    } else if ('feature' in def.at) {
       const f = features.filter((x) => x.kind === (def.at as { feature: string }).feature)[(def.at as { nth: number }).nth];
       if (f) spot = { x: f.x, z: f.z, r: f.r };
+    } else if ('civic' in def.at) { // at a town's named building, before its door (2026-11-28; the realm's, as regionPlan.ts laid them)
+      const c = civicsLaid(region.id).find((x) => x.def.id === (def.at as { civic: string }).civic);
+      if (c) spot = { ...local(c, 0, c.r * 0.62), r: c.r * 0.8 };
     } else {
       const { near, as } = def.at;
+      const grounds = monumentsOf(region.id); // (a secret found on the land keeps off a monument's ground)
+      const offWorks = (px: number, pz: number): boolean => open(px, pz) && grounds.every((m) => Math.hypot(m.x - px, m.z - pz) > m.radius + MAZE_HALF);
       const [cx, cz] = ((p) => [p.x, p.z])(toWorld(region, near));
       if (as === 'clearing') {
         const roomy = (x: number, z: number): boolean => {
           const h = ground(x, z);
           if (posts.some((p) => Math.hypot(p.at.x - x, p.at.z - z) < MAZE_HALF + 4) || !base.clear(x, z)) return false;
-          for (let a = -MAZE_HALF - 2; a <= MAZE_HALF + 2; a += 4) for (let b = -MAZE_HALF - 2; b <= MAZE_HALF + 2; b += 4) if (base.solid(x + a, z + b) || !open(x + a, z + b) || Math.abs(ground(x + a, z + b) - h) > 2.2) return false;
+          for (let a = -MAZE_HALF - 2; a <= MAZE_HALF + 2; a += 4) for (let b = -MAZE_HALF - 2; b <= MAZE_HALF + 2; b += 4) if (base.solid(x + a, z + b) || !offWorks(x + a, z + b) || Math.abs(ground(x + a, z + b) - h) > 2.2) return false;
           return true;
         };
         const at = nearest(region, cx, cz, roomy);
         if (at) spot = { ...at, r: MAZE_HALF };
       } else {
-        const at = nearest(region, cx, cz, (x, z) => (as === 'shore' ? shoreAt(x, z) : cliffAt(x, z)) && base.clear(x, z) && open(x, z), as === 'shore' ? 4 : 30);
+        const at = nearest(region, cx, cz, (x, z) => (as === 'shore' ? shoreAt(x, z) : cliffAt(x, z)) && base.clear(x, z) && offWorks(x, z), as === 'shore' ? 4 : 30);
         if (at) spot = { ...at, r: 14 };
       }
     }
@@ -162,18 +173,18 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
         k++;
       }
     }
-    found.push({ def, x: spot.x, z: spot.z, r: spot.r, rng, maze });
+    found.push({ def, x: spot.x, z: spot.z, r: spot.r, rng, maze, work });
   }
   const set = groundOf(region, [...props, ...plan.props]); // with what was just raised in it
-  for (const { def, x, z, r, rng, maze } of found) {
+  for (const { def, x, z, r, rng, maze, work } of found) {
     let chest: XZ | null = null;
     if (def.hoard) {
-      const tries = maze ? [maze.cell(CELLS >> 1, CELLS >> 1), maze.cell(CELLS >> 1, (CELLS >> 1) + 1), maze.cell((CELLS >> 1) + 1, CELLS >> 1)] : [{ x, z }, ...Array.from({ length: 30 }, (_, k) => ({ x: x + Math.sin(k * 1.9) * (1.5 + (k % 5) * r * 0.1), z: z + Math.cos(k * 1.9) * (1.5 + (k % 5) * r * 0.1) })), ...Array.from({ length: 60 }, (_, k) => ({ x: x + Math.sin(k * 2.4) * (3 + (k % 6) * r * 0.12), z: z + Math.cos(k * 2.4) * (3 + (k % 6) * r * 0.12) }))]; // (and further out, only where the near ground is crowded: a landmark's pyramids)
+      const tries = maze ? [maze.cell(CELLS >> 1, CELLS >> 1), maze.cell(CELLS >> 1, (CELLS >> 1) + 1), maze.cell((CELLS >> 1) + 1, CELLS >> 1)] : [...(work?.chest ? [work.chest] : []), { x, z }, ...Array.from({ length: 30 }, (_, k) => ({ x: x + Math.sin(k * 1.9) * (1.5 + (k % 5) * r * 0.1), z: z + Math.cos(k * 1.9) * (1.5 + (k % 5) * r * 0.1) })), ...Array.from({ length: 60 }, (_, k) => ({ x: x + Math.sin(k * 2.4) * (3 + (k % 6) * r * 0.12), z: z + Math.cos(k * 2.4) * (3 + (k % 6) * r * 0.12) }))]; // (and further out, only where the near ground is crowded: a landmark's pyramids)
       chest = tries.find((p) => set.clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z)) ?? null; // (not shut in a house's wing: round 112)
     }
     let flask: XZ | null = null;
     if (def.flasks) { // a flask or two of lamp oil lie about the heart, clear of the chest (round 106)
-      const spots = Array.from({ length: 48 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1), z: z + Math.sin(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1) }));
+      const spots = [...(work?.flask ? [work.flask] : []), ...Array.from({ length: 48 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1), z: z + Math.sin(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1) }))];
       flask = spots.find((p) => set.clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z) && (!chest || Math.hypot(p.x - chest.x, p.z - chest.z) > 2)) ?? null;
     }
     plan.sites.push({ def, x, z, r, chest, flask });
@@ -184,8 +195,9 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       let id = foes.ids[Math.floor(rng() * foes.ids.length)];
       for (let t = 0; early(x, z) && !gentle(id) && t < 6; t++) id = foes.ids[Math.floor(rng() * foes.ids.length)];
       if (!getEntity(id) || (early(x, z) && !gentle(id))) continue;
-      const a = rng() * 6.2832;
-      const at = cells ? cells[Math.floor(rng() * cells.length)] : { x: x + Math.sin(a) * (2.5 + rng() * Math.max(2.5, r * 0.7)), z: z + Math.cos(a) * (2.5 + rng() * Math.max(2.5, r * 0.7)) };
+      const fixed = work?.posts[k]; // a monument's guard stands where its blueprint posts it, first
+      const a = fixed ? Math.atan2(fixed.x - x, fixed.z - z) : rng() * 6.2832;
+      const at = fixed ?? (cells ? cells[Math.floor(rng() * cells.length)] : { x: x + Math.sin(a) * (2.5 + rng() * Math.max(2.5, r * 0.7)), z: z + Math.cos(a) * (2.5 + rng() * Math.max(2.5, r * 0.7)) });
       if (!set.clear(at.x, at.z) || !open(at.x, at.z) || plan.spawns.some((s) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 1.6) || posts.some((s) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 1.6) || (chest && Math.hypot(chest.x - at.x, chest.z - at.z) < 1.5) || (flask && Math.hypot(flask.x - at.x, flask.z - at.z) < 1.5)) continue;
       plan.spawns.push({ id: `poi:${def.id}:${placed}`, entity: id, region: region.id, at: { x: at.x, z: at.z, yaw: a }, unique: false });
       placed++;
