@@ -335,9 +335,12 @@ describe('the footsteps heard again (round 124; round 83 had them understated)',
       const r = rig('mountains', 'snow', undefined, 110);
       for (let i = 0; i < hz * 10; i++) r.frame(1 / hz, Math.floor(((i + 1) * 60) / hz) - Math.floor((i * 60) / hz) > 0 ? 4.2 / 60 : 0); // (the simulation steps 60 times a second)
       const steps = recorded(r).filter((p) => p.o.pitch === FEEL.snow!.pitch);
-      expect(steps.length, `${hz} Hz`).toBeGreaterThanOrEqual(36); // a stride every 1.05 m: about four a second, not the sprint's stride of 1.3 m
-      expect(steps.length, `${hz} Hz`).toBeLessThanOrEqual(44);
-      for (const p of steps) expect(p.o.gain! / FEEL.snow!.gain, `${hz} Hz`).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) + 1e-6);
+      expect(steps.length, `${hz} Hz`).toBeGreaterThanOrEqual(32); // a step every 1.19 m, as his legs take them (2026-11-28: three and a half a second), not the sprint's 1.61 m
+      expect(steps.length, `${hz} Hz`).toBeLessThanOrEqual(38);
+      for (const p of steps) expect(p.o.gain! / FEEL.snow!.gain, `${hz} Hz`).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) * 1.03); // (the pace he keeps, read to a quarter of a decibel whatever the rate)
+      const mean = steps.reduce((n, p) => n + p.o.gain! / FEEL.snow!.gain, 0) / steps.length;
+      expect(mean, `${hz} Hz`).toBeGreaterThan(stepLevel(4.2) * (1 + STEP_VOICE.offFoot) / 2 * 0.94); // (2026-11-28: nor softer on a fast display, where a step used to fall on a frame that read the speed low)
+      expect(mean, `${hz} Hz`).toBeLessThan(stepLevel(4.2) * (1 + STEP_VOICE.offFoot) / 2 * 1.06);
     }
   });
 

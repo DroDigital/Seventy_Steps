@@ -11,6 +11,7 @@
 import { wrapAngle } from '../core/geom';
 import type { Figure } from './figures';
 import { bendOf, bendTo } from './hinge';
+import { cadence } from './stridePhase';
 
 /** A key pose of one leg: [stride fraction (0 = the heel strikes), thigh forward of vertical, knee bend] in degrees. */
 type Key = readonly [t: number, thigh: number, knee: number];
@@ -43,16 +44,7 @@ const GAITS = [WALK, RUN, SPRINT] as const;
 const DEG = Math.PI / 180;
 const COS_UPRIGHT = Math.cos(1.1); // a body tipped further than this from the vertical is not on its feet: nothing is settled to the ground
 
-/** Stride cycles per second at a ground speed (m/s), fitted so the stance foot keeps pace with the ground. */
-const CADENCE: readonly (readonly [speed: number, hz: number])[] = [[0, 0.75], [1, 0.76], [1.4, 1.03], [2.2, 1.36], [2.6, 1.5], [3, 1.62], [4.2, 1.76], [5, 1.93], [6.4, 1.99]];
-
-export function cadence(speed: number): number {
-  for (let i = 1; i < CADENCE.length; i++) {
-    const [[s0, h0], [s1, h1]] = [CADENCE[i - 1], CADENCE[i]];
-    if (speed <= s1) return h0 + ((h1 - h0) * Math.max(0, speed - s0)) / (s1 - s0);
-  }
-  return CADENCE[CADENCE.length - 1][1];
-}
+export { cadence }; // (render/stridePhase.ts: the one cadence the legs, the footfalls heard and the prints keep)
 
 const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
 const smooth = (a: number, b: number, x: number): number => {
