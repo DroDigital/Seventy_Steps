@@ -10,6 +10,9 @@
  * footfall (data/acoustics.ts `Echo`) is heard giving it back, faintly. Round 86: a step on a dungeon room's floor is lifted back (`STEP_VOICE.indoors`, footing.ts `indoorLift`, foley.ts `indoorsAt`): round 83 had left it almost unheard there.
  * Round 124: the steps back at round 80's level everywhere, each foot a little to its own side, the ear settling into a long walk
  * (`STEP_VOICE.settle`: new ground and a stop undo it), and a walk that ends drawing its trailing foot up (`STEP_VOICE.plant`).
+ * 2026-11-28: a footfall falls as the drawn figure's boot does and on its side (render/stridePhase.ts: they ran a tenth to a quarter faster
+ * than the legs), and no two are alike: each is a heel and a ball from two takes of its ground, its top end and its instant its own, and
+ * the walk's lilt and brightness wander (`STEP_VOICE.life`, footing.ts `stepLife`, `createStepMood`).
  */
 
 import type { Entity } from '../../core/ecs';
@@ -34,14 +37,13 @@ import { chunkOf } from '../../world/worldMap';
 import { groundAt, type GroundKind } from '../../world/groundKind';
 import { wetness } from '../wetness';
 import { dullness } from './cues';
-import { echoesOf, footFeel, footPan, settleAnew, settleGain, settleStep, stepGain, stepLevel, stepLowpass } from './footing';
-import type { Sampler, SampleEcho } from './sampler';
+import { createStepGate, stepLength } from '../stridePhase';
+import { createStepMood, echoesOf, footFeel, footPan, settleAnew, settleGain, settleStep, stepGain, stepLevel, stepLife, stepLowpass } from './footing';
+import type { Sampler, SampleEcho, SampleLife } from './sampler';
 
 export type Surface = 'water' | 'stone' | 'road' | 'dirt';
 
 const STEPS: Record<Surface, SampleSetId> = { water: 'stepWater', stone: 'stepStone', road: 'stepRoad', dirt: 'stepDirt' };
-const STRIDE = [0.75, 1.3] as const; // metres a step at a walk, and at a sprint
-const PACE = [1.5, 6.4] as const; // m/s: a walk, a sprint
 const SWING_LEAD = 4; // frames before a blow lands that its whoosh is heard
 const TICK = 0.05; // seconds: a frame this soon after the body last moved is a frame between two simulation steps, drawn faster than 60 Hz (render/footfalls.ts TICKS_BETWEEN)
 const SWING_RANGE = 26; // metres a creature's swing carries
@@ -64,11 +66,8 @@ export function surfaceAt(g: Game, x: number, y: number, z: number): Surface {
  */
 export const indoorsAt = (g: Game, x: number, y: number, z: number): boolean => !!g.overworld && surfaceAt(g, x, y, z) === 'stone' && dungeonRoomAt(x, z) !== null;
 
-/** Metres between footfalls at `speed`. */
-export const strideAt = (speed: number): number => {
-  const t = Math.min(1, Math.max(0, (speed - PACE[0]) / (PACE[1] - PACE[0])));
-  return STRIDE[0] + (STRIDE[1] - STRIDE[0]) * t;
-};
+/** Metres between footfalls at `speed`: the ground the drawn figure covers between two heel strikes (2026-11-28, render/stridePhase.ts; it was a length of the foley's own, a tenth to a quarter shorter than the legs'). */
+export const strideAt = stepLength;
 
 /** The frame a creature's attack lands, its bolt leaves or its roar begins: where its own sound is heard (round 20). */
 export const strikeFrame = (def: MoveDef): number | undefined => def.hit?.window[0] ?? def.volley?.frame ?? def.pool?.frame ?? def.marks?.frame ?? def.wave?.frame ?? def.cloud?.frame ?? def.sanity?.window[0];
@@ -97,25 +96,26 @@ export type Recipe = (key: string, sound: Sound, o?: { at?: V3 | null; gain?: nu
 export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () => Echo | undefined = () => undefined): Foley {
   const seen = new Map<Entity, { move: string | null; frame: number }>();
   let last: V3 | null = null;
-  let walked = 0;
+  const gate = createStepGate(); // (2026-11-28: a footfall as the drawn figure's boot comes down)
+  const mood = createStepMood(); // (and the walk's slow wander: its lilt, its top end, its heel and ball)
   let before = 0;
   let movedAt = -1e9; // the render second the body last moved
   let foot: 1 | -1 = 1; // the feet take turns (each heard a little to its own side, and its room's return to that side)
   let busy = 0; // seconds the ear has been walking (round 124: STEP_VOICE.settle)
   let underfoot: GroundKind | null = null; // the ground of the last footfall: new ground is heard whole
   let [fell, walkFrom, plantedAt, lastLevel, planted] = [-1e9, -1e9, -1e9, 0, true]; // the last footfall, the first of its walk, the last plant, the last step's level, and whether the walk's end is heard
-  const play = (id: SampleSetId, gain = 1, pan = 0, pitch = 1, lowpass?: number, echoes?: SampleEcho[]): boolean => sampler.play(SAMPLE_SETS[id], { gain, pan, pitch, lowpass, echoes });
+  const play = (id: SampleSetId, gain = 1, pan = 0, pitch = 1, lowpass?: number, echoes?: SampleEcho[], life?: SampleLife): boolean => sampler.play(SAMPLE_SETS[id], { gain, pan, pitch, lowpass, echoes, ...(life ? { life } : {}) });
   const hand = (id: keyof typeof HANDS, gain = 1): boolean => recipe(`hands:${id}`, HANDS[id], { gain: CLASS_GAIN[id === 'burst' || id === 'anvil' ? 'impact' : 'hands'] * gain });
   let [arm, edge, knee]: [string, number, boolean | null] = [g.player.weapon, reinforcement(), null]; // what is in hand, how far it is reinforced, whether they kneel: heard to change
 
   /** A step on the ground at `p` (of `ground`, if known): the surface's recording as the ground takes it (round 80: snow and sand softer, mud lower, boards hollow; round 83: the bright ones dulled, and a room's faint answer; round 124: to the side of the foot that fell). `dull` closes its top further. */
-  function stepOn(p: V3, gain: number, speed = 0, o: { ground?: GroundKind; dull?: number } = {}): Surface {
+  function stepOn(p: V3, gain: number, speed = 0, o: { ground?: GroundKind; dull?: number; life?: SampleLife } = {}): Surface {
     const surface = surfaceAt(g, p.x, p.y, p.z);
     const feel = footFeel(surface, o.ground ?? groundAt(g, p.x, p.y, p.z));
     const own = stepLowpass(surface, feel.lowpass);
     const lowpass = o.dull ? Math.min(own ?? o.dull, o.dull) : own;
     const answer = room();
-    play(feel.set ?? STEPS[surface], gain * feel.gain * stepGain(surface, indoorsAt(g, p.x, p.y, p.z)), footPan(foot), feel.pitch, lowpass, answer && echoesOf(answer, foot, lowpass, speed));
+    play(feel.set ?? STEPS[surface], gain * feel.gain * stepGain(surface, indoorsAt(g, p.x, p.y, p.z)), footPan(foot), feel.pitch, lowpass, answer && echoesOf(answer, foot, lowpass, speed), o.life);
     return surface;
   }
 
@@ -140,24 +140,27 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
     if (!tr || !a) return;
     const moved = last ? Math.hypot(tr.pos.x - last.x, tr.pos.z - last.z) : 0;
     last = { ...tr.pos };
-    if (g.player.mount.active || moved > 3 || a.move !== null || g.ecs.c.dead.has(g.player.id)) return (walked = 0), (planted = true), undefined; // mounted, a jump, a move or a fall: no stride (and no foot drawn up after it)
+    if (g.player.mount.active || moved > 3 || a.move !== null || g.ecs.c.dead.has(g.player.id)) return gate.pass(true), (planted = true), undefined; // mounted, a jump, a move or a fall: no stride (and no foot drawn up after it)
     const span = moved > 0 && seconds - movedAt <= TICK ? seconds - movedAt : dt; // (the metres took the time since the body last moved, not since the last frame: a frame drawn faster than the simulation sees it move on some frames only)
     if (moved > 0) movedAt = seconds;
     const speed = moved / Math.max(1e-3, span);
-    if (speed < 0.3) return plant(seconds, tr.pos);
-    walked += moved;
-    const stride = strideAt(speed);
-    if (walked < stride) return;
-    walked %= stride;
-    foot = foot === 1 ? -1 : 1;
-    const lilt = foot === 1 ? 1 : STEP_VOICE.offFoot;
+    if (speed < 0.3) {
+      if (seconds - movedAt > TICK) gate.pass(); // (standing; a frame between two simulation steps is not, and a heel that comes down in it is heard on the next)
+      return plant(seconds, tr.pos);
+    }
+    const fallen = gate.step(moved, speed);
+    if (!fallen) return;
+    foot = fallen;
+    const m = mood.at(seconds, Math.random);
+    const lilt = m.liltOf(foot); // (the softer foot of the pair, and how much softer, wander: footing.ts `createStepMood`)
     const ground = groundAt(g, tr.pos.x, tr.pos.y, tr.pos.z);
     if (ground !== underfoot) [busy, underfoot] = [settleAnew(busy), ground]; // (new ground underfoot is heard whole)
     if (seconds - fell >= STEP_VOICE.settle.gap) walkFrom = seconds; // (a walk begins)
     [fell, planted] = [seconds, false];
-    lastLevel = stepLevel(speed) * lilt * (1 + STEP_VOICE.jitter * (2 * Math.random() - 1));
+    const pace = gate.pace; // (the pace he keeps, not one frame's reading of it)
+    lastLevel = stepLevel(pace) * lilt * (1 + STEP_VOICE.jitter * (2 * Math.random() - 1));
     const settled = settleGain(busy);
-    const surface = stepOn(tr.pos, lastLevel * settled, speed, { ground });
+    const surface = stepOn(tr.pos, lastLevel * settled, pace, { ground, life: stepLife(pace, m, Math.random) }); // (2026-11-28: heel and ball from two takes, a moment apart; its top end and its instant its own)
     if (surface !== 'water' && wetness.value > 0.3 && Math.random() < wetness.value) play('stepWater', STEP_VOICE.splash * wetness.value * stepGain('water') * settled, footPan(foot), 1.1 + 0.25 * Math.random(), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
   }
 

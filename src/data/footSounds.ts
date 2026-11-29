@@ -37,6 +37,25 @@ export const STEP_VOICE = {
   settle: { after: 8, over: 25, floor: 0.8, recover: 4, gap: 0.7 },
   /** Round 124: a walk of `after` seconds or more that stops draws the trailing foot up: one soft scuff, `gain` of the last step's level, duller (`lowpass`), a moment after the last footfall (`wait`), at most once in `every` seconds. */
   plant: { after: 1.2, gain: 0.45, lowpass: 2400, wait: 0.2, every: 1.6 },
+  /**
+   * 2026-11-28: no two footfalls alike. A ground has four takes, and at the pace he is carried at they were heard two hundred and forty
+   * times a minute, each whole and alone, exactly a stride apart, loud foot then soft: the ear had the pattern in a quarter of a minute.
+   * Each footfall is now a heel and a ball, two different takes of its ground: the heel at `ball.heel` of the step's level and the ball
+   * `ball.wait` seconds after it (a creep, and a sprint: a runner lands nearly flat), at `ball.gain` of the level (more or less of it as
+   * the walk's mood has it), higher (`ball.pitch` of the heel's rate) and with its own top end (`ball.tilt`); the step's top end is
+   * `tilt` of what the ground gives it (of `open` Hz where nothing closes it) and it lands up to `late` seconds after the boot, so the
+   * beat is a person's. The sampler keeps the last two takes of a set out of the draw. And the walk has a mood that wanders (`mood`):
+   * every `every` seconds, eased over `ease`, the softer foot of the pair is softer by another amount (`lilt`) or becomes the other
+   * foot (`swap`), the steps brighter or duller, more heel or more ball (never lighter: the long walk's settling has the level, and its floor is kept). `render/audio/footing.ts`
+   * `stepLife`, `createStepMood`; `render/audio/sampler.ts` `SampleLife`.
+   */
+  life: {
+    late: 0.016,
+    tilt: [0.72, 1.3] as const,
+    open: 7000,
+    ball: { heel: 0.9, gain: [0.3, 0.6] as const, wait: [0.06, 0.018] as const, pitch: [1.03, 1.2] as const, tilt: [0.8, 1.6] as const },
+    mood: { every: [12, 24] as const, ease: 3, lilt: [0.04, 0.16] as const, swap: 0.35 },
+  },
   splash: 0.28, // a stride on soaked ground splashes this loud at full wet (round 80: 0.32; round 83: 0.2)
   backstep: 0.75, // a backstep's two scuffs (round 80: 0.8; round 83: 0.5)
 } as const;

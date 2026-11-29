@@ -4,7 +4,8 @@
  * recordings a phantom step is made from, and how cold the air is for a breath. Pure; render/audio/foley.ts and render/audio/bodyFoley.ts use it.
  * Round 83: and how loud a step is for the pace it is taken at (understated, and the road's bright recording dulled), and the faint returns
  * a room gives it. Round 124: the level back at round 80's, each foot to its own side, and the ear settling into a long walk (`settleStep`,
- * `settleGain`), which foley.ts and bodyFoley.ts each keep for their own clock.
+ * `settleGain`), which foley.ts and bodyFoley.ts each keep for their own clock. 2026-11-28: no two footfalls alike (`stepLife`: a heel
+ * and a ball from two takes, its top end and its instant its own) and a walk's mood that wanders (`createStepMood`).
  */
 
 import { ECHO_MOST, ECHO_PACE, type Echo } from '../../data/acoustics';
@@ -14,7 +15,7 @@ import type { SampleSetId } from '../../data/samples';
 import { PLAYER } from '../../data/tuning';
 import type { GroundKind } from '../../world/groundKind';
 import type { Surface } from './foley';
-import type { SampleEcho } from './sampler';
+import type { SampleEcho, SampleLife } from './sampler';
 
 export interface Feel {
   set?: SampleSetId; // a recording other than the surface's own
@@ -48,6 +49,62 @@ export const stepLevel = (speed: number): number => STEP_VOICE.level[0] + (STEP_
 
 /** Where a footfall of `foot` (1 the right, -1 the left) is heard: a little to its own side (`STEP_VOICE.spread`, round 124). */
 export const footPan = (foot: 1 | -1): number => foot * STEP_VOICE.spread;
+
+/** The walk's mood (2026-11-28, `STEP_VOICE.life.mood`): how much of its level each foot keeps (the softer of the pair, and which it is, wander), and where between dull (-1) and bright (1), heel (-1) and ball (1) the steps lie. Their level is not its to move: the long walk's settling has that. */
+export interface StepMood {
+  liltOf(foot: 1 | -1): number;
+  bright: number;
+  ball: number;
+}
+
+const between = (r: readonly [number, number], u: number): number => r[0] + (r[1] - r[0]) * u;
+
+/**
+ * A walk's mood, which wanders so a long walk is not one bar repeated: it begins as the walk always was (the left foot softer by
+ * `STEP_VOICE.offFoot`, neither bright nor dull) and every `every` seconds draws somewhere new to ease toward over `ease`.
+ * `at(seconds, rand)` is the mood then; `rand` is drawn from only when a new one is due.
+ */
+export function createStepMood(): { at(seconds: number, rand: () => number): StepMood } {
+  const M = STEP_VOICE.life.mood;
+  const now = { lean: 1 - STEP_VOICE.offFoot, bright: 0, ball: 0 }; // lean: how much softer the left foot is (negative: the right)
+  const to = { ...now };
+  let [due, last] = [Infinity, -1];
+  const even = 1 - (1 - STEP_VOICE.offFoot) / 2; // what the pair keeps between them, however it is shared: the walk is no louder or softer for its lilt
+  const mood: StepMood = { liltOf: (foot) => even + (foot * now.lean) / 2, bright: 0, ball: 0 };
+  return {
+    at(seconds, rand) {
+      if (last < 0 || seconds < last) due = seconds + between(M.every, rand());
+      const dt = last < 0 ? 0 : Math.max(0, seconds - last);
+      last = seconds;
+      if (seconds >= due) {
+        due = seconds + between(M.every, rand());
+        to.lean = (rand() < M.swap ? -1 : 1) * Math.sign(to.lean || 1) * between(M.lilt, rand());
+        to.bright = 2 * rand() - 1;
+        to.ball = 2 * rand() - 1;
+      }
+      const k = 1 - Math.exp(-dt / M.ease);
+      for (const key of ['lean', 'bright', 'ball'] as const) now[key] += (to[key] - now[key]) * k;
+      [mood.bright, mood.ball] = [now.bright, now.ball];
+      return mood;
+    },
+  };
+}
+
+/**
+ * What makes this footfall its own (2026-11-28, `STEP_VOICE.life`; render/audio/sampler.ts `SampleLife`): a moment late, its top end
+ * drawn about where the mood has it, and the ball of the foot from another take after the heel, sooner the faster he goes.
+ */
+export function stepLife(speed: number, mood: Pick<StepMood, 'bright' | 'ball'>, rand: () => number): SampleLife {
+  const L = STEP_VOICE.life;
+  const pace = Math.min(1, Math.max(0, speed / PLAYER.sprintSpeed));
+  const mid = (bias: number): number => Math.min(1, Math.max(0, 0.5 + 0.3 * bias + 0.35 * (2 * rand() - 1))); // (where the mood has it, and each step's own draw about that)
+  return {
+    late: L.late * rand(),
+    tilt: between(L.tilt, mid(mood.bright)),
+    open: L.open,
+    under: { first: L.ball.heel, gain: between(L.ball.gain, mid(mood.ball)), delay: between(L.ball.wait, pace) * (0.75 + 0.5 * rand()), pitch: between(L.ball.pitch, rand()), tilt: between(L.ball.tilt, rand()) },
+  };
+}
 
 /**
  * How long the ear has been walking (round 124, `STEP_VOICE.settle`): `busy` seconds, grown by `dt` while footfalls keep coming (`walking`)
