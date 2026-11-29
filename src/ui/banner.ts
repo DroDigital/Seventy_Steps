@@ -6,7 +6,8 @@
  * under the menus. Round 80: a realm's name, a place's and the night's hours are inked in a letter at
  * a time (ui/inkTitle.ts); a realm met for the first time is tinted toward its own colour, with a
  * hairline drawn out beneath it and an epigraph a beat after; a card of lower rank waits for one
- * of higher (a place found does not cut a realm's name short, an hour's turn cuts nothing).
+ * of higher (a place found does not cut a realm's name short, an hour's turn cuts nothing). 2026-11-28: a part of the journey
+ * begun is a card of its own (`part`: its name in old gold, its number beneath, what it asks a beat after).
  */
 
 import { captionSize } from './captions';
@@ -14,7 +15,7 @@ import { CARD, HOUR, INK, readSeconds } from '../data/uiMood';
 import { BONE, SERIF } from './hudKit';
 import { inkLetters, inkSeed, playIn, playOut } from './inkTitle';
 
-export type Tone = 'death' | 'victory' | 'place' | 'realm' | 'hour';
+export type Tone = 'death' | 'victory' | 'place' | 'realm' | 'part' | 'hour';
 
 export interface Banner {
   show(text: string, tone: Tone, sub?: string, line?: string, tint?: string): void; // `line`: a sentence read under it (a horror's epitaph, a realm's epigraph); `tint`: the colour of a realm's name
@@ -38,6 +39,7 @@ const LOOK: Record<Tone, Look> = {
   death: { color: '#9b2a20', size: 56, top: 44, hold: Infinity, band: 0.85, rise: 1500, z: 9, rank: 4 },
   victory: { color: '#c9a45c', size: 42, top: 40, hold: 5, band: 0.75, rise: 900, z: 2, rank: 3 },
   realm: { color: BONE, size: 38, top: 22, hold: CARD.realmHold, band: 0.55, rise: 900, z: 2, ink: true, space: [0.12, 0.2], rank: 2 },
+  part: { color: '#c9a45c', size: 32, top: 22, hold: CARD.realmHold, band: 0.55, rise: 900, z: 2, ink: true, space: [0.12, 0.2], rank: 1.5 }, // a part of the journey begun (2026-11-28; ui/partCards.ts): it waits for a realm's card, and a place's waits for it
   place: { color: BONE, size: 30, top: 20, hold: 2.6, band: 0.45, rise: 700, z: 2, ink: true, rank: 1 },
   hour: { color: BONE, size: 22, top: 14, hold: HOUR.hold, band: 0, rise: 1400, z: 2, ink: true, rank: 0 },
 };
@@ -99,7 +101,8 @@ export function createBanner(): Banner {
       if (L.rank >= 3) waiting = null; // (a death or a fall leaves nothing waiting)
       for (const a of [...anims, ...ink]) a.cancel();
       ink = [];
-      const hold = tone === 'realm' && !line ? CARD.realmHold - 1.2 : tone === 'realm' ? Math.max(L.hold, INK.epigraph.delay + INK.epigraph.rise + readSeconds(line)) : L.hold; // (a realm's epigraph is kept up as long as it takes to read)
+      const carded = tone === 'realm' || tone === 'part'; // a name over a hairline, with a sentence a beat after
+      const hold = tone === 'realm' && !line ? CARD.realmHold - 1.2 : carded ? Math.max(L.hold, INK.epigraph.delay + INK.epigraph.rise + readSeconds(line)) : L.hold; // (a realm's epigraph is kept up as long as it takes to read)
       current = tone;
       liveUntil = Number.isFinite(hold) ? now + hold * 1000 : Infinity;
       if (waiting && Number.isFinite(hold)) flushTimer = setTimeout(flush, hold * 1000 + FADE_MS + 100); // a card kept back for the one this replaces is still owed its turn
@@ -116,7 +119,7 @@ export function createBanner(): Banner {
       said.textContent = line;
       said.style.display = line ? 'block' : 'none';
       const colour = tint && L.rank < 3 ? tint : L.color; // (a death's and a fall's words keep their own)
-      rule.style.display = tone === 'realm' ? 'block' : 'none';
+      rule.style.display = carded ? 'block' : 'none';
       rule.style.background = `linear-gradient(90deg,#0000,${colour},#0000)`;
       Object.assign(root.style, { top: `${L.top}%`, zIndex: String(L.z), transform: 'translateY(-50%)' });
       root.style.background = L.band > 0 ? `linear-gradient(90deg,#0000,#000${Math.round(L.band * 15).toString(16)} 22%,#000${Math.round(L.band * 15).toString(16)} 78%,#0000)` : 'none';
@@ -127,7 +130,7 @@ export function createBanner(): Banner {
         root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: L.rise, easing: 'ease-out', fill: 'forwards' }),
         words.animate([{ transform: 'scale(0.97)', letterSpacing: `${L.space?.[0] ?? 0.26}em` }, { transform: 'scale(1.03)', letterSpacing: `${L.space?.[1] ?? 0.4}em` }], { duration: life, easing: 'linear', fill: 'forwards' }),
       ];
-      if (tone === 'realm') {
+      if (carded) {
         anims.push(rule.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 0.85 }], { duration: INK.rule.draw * 1000, delay: INK.rule.delay * 1000, easing: 'ease-out', fill: 'both' }));
         if (line) anims.push(said.animate([{ opacity: 0 }, { opacity: 0.8 }], { duration: INK.epigraph.rise * 1000, delay: INK.epigraph.delay * 1000, fill: 'both' }));
       }

@@ -116,6 +116,26 @@ export const EN_PAGES = {
   'end.freshChoiceNote': 'Start a first journey without your current character.',
   'end.saveChoice': 'Save the ending card',
   'end.saveChoiceNote': 'Download this summary as a PNG.',
+  // the journal's Journey page, and what a realm or a horror asks (ui/journeyPage.ts, systems/threat.ts; 2026-11-28)
+  'journal.tab.journey': "Journey",
+  'journey.part': "PART {n}",
+  'journey.parts': "THE JOURNEY",
+  'journey.ended': "The dream is ended. What is left of it is yours to walk.",
+  'journey.standing': "Your standing: {n}",
+  'journey.standingNote': "Vigour and Might together, bought with Echoes at an Elder Sign. A realm, or a horror, asks a standing of you.",
+  'journey.realms': "THE REALMS, AS THEY DEEPEN",
+  'journey.asks': "asks {n}",
+  'journey.sealBroken': "its seal is broken",
+  'journey.here': "you are here",
+  'journey.note': "A realm asks what the horror that holds its seal is met at. Its lesser horrors ask less: the map says of each lair how it stands to you.",
+  'threat.within': "within your strength",
+  'threat.hard': "hard at your strength",
+  'threat.beyond': "beyond you yet",
+  'threat.land.hard': "Its horrors are hard at your strength",
+  'threat.land.beyond': "Its horrors are beyond you yet",
+  'threat.notice.land': "This realm’s horrors are beyond you yet. The Journal’s Journey lists the realms as they deepen.",
+  'threat.notice.horror': "{name} is beyond your strength yet. The Journal’s Journey lists what asks less.",
+  'lead.sealNext': "Nearest your strength: {name}, in {realm}.",
 } as const satisfies Record<string, string>;
 
 export type PageKey = keyof typeof EN_PAGES;

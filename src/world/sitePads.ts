@@ -13,10 +13,11 @@ export interface Footprint {
   dist(x: number, z: number): number;
 }
 
-export type Pad =
+export type Pad = (
   | { kind: 'circle'; x: number; z: number; radius: number; blend: number; level: number }
   | { kind: 'rect'; rect: Rect; blend: number; level: number }
-  | { kind: 'shape'; shape: Footprint; blend: number; level: number };
+  | { kind: 'shape'; shape: Footprint; blend: number; level: number }
+) & { grows?: boolean }; // `grows`: levelled, but the land's own growth comes back over it (a monument's outer ground: world/monumentPlan.ts)
 
 export const circleFootprint = (x: number, z: number, r: number): Footprint => ({
   bounds: { x0: x - r, z0: z - r, x1: x + r, z1: z + r },

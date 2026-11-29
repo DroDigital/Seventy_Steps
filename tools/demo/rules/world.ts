@@ -23,6 +23,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/sites.ts', decl: 'SITES', shape: 'properties', keep: regions },
   { file: 'src/data/documents.ts', decl: 'NOTE_SITES', shape: 'properties', keep: regions },
   { file: 'src/data/regionFeatures.ts', decl: 'REGION_LAYOUTS', shape: 'properties', keep: regions },
+  { file: 'src/data/townPlans.ts', decl: 'TOWN_PLANS', shape: 'properties', keep: regions }, // (2026-11-28: the towns' plans, by realm; a plan's own constant is unused once its realm is cut, and falls out of the bundle)
+  { file: 'src/data/townPlansDream.ts', decl: 'DREAM_PLANS', shape: 'properties', keep: regions },
   { file: 'src/data/looks.ts', decl: 'LOOKS', shape: 'properties', keep: regions },
   { file: 'src/data/fogs.ts', decl: 'FOGS', shape: 'properties', keep: regions },
   { file: 'src/data/airFields.ts', decl: 'AIR_FIELDS', shape: 'properties', keep: regions },
@@ -60,6 +62,10 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/poisDream.ts', decl: 'POIS_DREAM', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/poisOuter.ts', decl: 'POIS_OUTER', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/keepsakes.ts', decl: 'KEEPSAKES', shape: 'properties', keep: kept('keepsakes') }, // (each lies at a point of interest: the demo's secrets hold one)
+  { file: 'src/data/monumentsWaking.ts', decl: 'MONUMENTS_WAKING', shape: 'elements', by: 'id', keep: kept('pois') }, // the monuments (docs/MONUMENTS.md): secrets with ground of their own
+  { file: 'src/data/monumentsDeep.ts', decl: 'MONUMENTS_DEEP', shape: 'elements', by: 'id', keep: kept('pois') },
+  { file: 'src/data/monumentsDream.ts', decl: 'MONUMENTS_DREAM', shape: 'elements', by: 'id', keep: kept('pois') },
+  { file: 'src/world/monuments/index.ts', decl: 'BLUEPRINTS', shape: 'properties', keep: kept('monumentForms') }, // (a blueprint nothing names is dropped whole, and the models it stands with it)
   { file: 'src/data/gateStyles.ts', decl: 'GATE_STYLES', shape: 'properties', keep: kept('arenas') },
   { file: 'src/data/gateFrames.ts', decl: 'GATE_FRAME', shape: 'properties', keep: kept('gates') },
   { file: 'src/data/documentsHouses.ts', decl: 'HOUSE_DOCUMENTS', shape: 'properties', keep: kept('documents') },

@@ -2,21 +2,23 @@
  * The world's lesser places, named (playtest round 18; data/placeNames.ts): every feature of every
  * region's plan (its groves, graveyards, stone rings, ruins, outcrops, camps and landmarks) with a
  * name of its realm's words, the stories' own names first, never the same twice in one region, and
- * the same every time. Pure: no Three.js.
+ * the same every time; and (2026-11-28) every town's named buildings and places, by the names the
+ * tales gave them. Pure: no Three.js.
  */
 
 import type { XZ } from '../core/geom';
 import { createRng } from '../core/rng';
-import { lexiconOf, TOLD } from '../data/placeNames';
+import { KEPT, lexiconOf, TOLD } from '../data/placeNames';
+import { POIS, poisOf } from '../data/pois';
 import { REGIONS } from '../data/regions';
 import type { FeatureKind } from './features';
 import { regionPlan } from './regionPlan';
 import { regionAt } from './worldMap';
 
 export interface NamedPlace extends XZ {
-  id: string; // region:index
+  id: string; // region:index, or region:c:<civic> for a town's named building (2026-11-28)
   name: string;
-  kind: FeatureKind;
+  kind: FeatureKind | 'civic';
   region: string;
   r: number; // metres: within this of its heart, the investigator is there
 }
@@ -32,6 +34,8 @@ const GENERIC: Readonly<Record<FeatureKind, readonly string[]>> = {
 };
 
 const cache = new Map<string, readonly NamedPlace[]>();
+/** No lesser place is dealt the name a secret of the land bears, in any realm (2026-11-29: the thicker land dealt two of them). */
+const taken = new Set<string>([...KEPT, ...POIS.map((p) => p.name)]);
 
 /** Names one region's places, from its realm's words; `used`: every name its realm has given already. */
 function name(region: string, used: Set<string>): NamedPlace[] {
@@ -44,15 +48,21 @@ function name(region: string, used: Set<string>): NamedPlace[] {
     const nouns = lex.nouns[kind] ?? GENERIC[kind];
     for (let tries = 0; tries < 200; tries++) {
       const n = `The ${lex.adjectives[Math.floor(rng() * lex.adjectives.length)]} ${nouns[Math.floor(rng() * nouns.length)]}`;
-      if (!used.has(n)) return n;
+      if (!used.has(n) && !taken.has(n)) return n;
     }
     return `The ${GENERIC[kind][0]}`;
   };
-  return (def ? regionPlan(def).features : []).map((f, i) => {
+  // A town's named buildings and places keep the names the tales gave them (2026-11-28; data/townPlans*.ts), but those a secret of the land
+  // stands at (data/pois.ts: it is found, named and told as the secret is). Their names are taken first, so no feature is given one of them.
+  const secret = new Set(poisOf(region).flatMap((p) => ('civic' in p.at ? [p.at.civic] : [])));
+  const civics = (def ? regionPlan(def).civics : []).filter((c) => !secret.has(c.def.id) && !used.has(c.def.name));
+  for (const c of civics) used.add(c.def.name);
+  const features = (def ? regionPlan(def).features : []).map((f, i): NamedPlace => {
     const n = pick(f.kind);
     used.add(n);
     return { id: `${region}:${i}`, name: n, kind: f.kind, region, x: f.x, z: f.z, r: f.r * 0.8 };
   });
+  return [...features, ...civics.map((c): NamedPlace => ({ id: `${region}:c:${c.def.id}`, name: c.def.name, kind: 'civic', region, x: c.x, z: c.z, r: c.r * 0.8 }))];
 }
 
 /** A region's named places (the regions that share its words are named with it, in order, so none repeats another's). */

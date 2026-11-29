@@ -21,9 +21,11 @@ import { FR_LORE } from './lore';
 import { FR_OVERHEARD } from './overheard';
 import { FR_PEOPLE } from './people';
 import { FR_PLACES } from './places';
+import { FR_PLACESDEEP } from './placesDeep';
 import { FR_PLACESFAR } from './placesFar';
 import { FR_POIS } from './pois';
 import { FR_POISMORE } from './poisMore';
+import { FR_POISWORKS } from './poisWorks';
 import { FR_QUESTS } from './quests';
 import { FR_RUMORS } from './rumors';
 import { FR_SCENES } from './scenes';
@@ -36,9 +38,9 @@ export const FR_STORY: StoryBook = {
   fates: FR_FATES,
   quests: FR_QUESTS,
   documents: { ...FR_DOCUMENTS, ...FR_DOCUMENTSMORE },
-  places: { ...FR_PLACES, ...FR_PLACESFAR },
+  places: { ...FR_PLACES, ...FR_PLACESDEEP, ...FR_PLACESFAR },
   creatures: { ...FR_CREATURES, ...FR_CREATURESMORE, ...FR_CREATURESLAST },
-  pois: { ...FR_POIS, ...FR_POISMORE },
+  pois: { ...FR_POIS, ...FR_POISMORE, ...FR_POISWORKS },
   deaths: FR_DEATHS,
   blows: { ...FR_BLOWS, ...FR_BLOWSMORE },
   lore: FR_LORE,

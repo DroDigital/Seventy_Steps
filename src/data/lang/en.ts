@@ -467,6 +467,19 @@ export const EN = {
   'tip.dodge.roll': "Roll through a blow",
   'tip.heal.inject': "Inject West’s Reagent · closes wounds",
   'tip.mount.call': "Call the chariot",
+  // the journey's parts (data/journey.ts; 2026-11-28)
+  'part.sleepers': "The Sleepers",
+  'part.sleepers.line': "Miskatonic University and the road west. Rest at the Elder Signs, spend your first Echoes there, and find Walter Gilman in Arkham.",
+  'part.witch': "The Witch House",
+  'part.witch.line': "Arkham. Follow Gilman’s trail into the Witch House, and put down Keziah Mason.",
+  'part.stair': "The Stair",
+  'part.stair.line': "The Sleeper’s Sign on the university grounds. Go down the Seventy Steps and the Seven Hundred, and find Kuranes past the gate. The Dreamlands’ own horrors are for later.",
+  'part.seals': "The Seals",
+  'part.seals.line': "The waking world. Four great horrors must fall before Kadath opens: take them as the Journal’s Journey lists them, the one nearest your strength first.",
+  'part.kadath': "Unknown Kadath",
+  'part.kadath.line': "The Dreamlands. Cross to Kadath, put down the Great Ones and the Crawling Chaos, and pass the Ultimate Gate.",
+  'part.key': "The Gate and the Key",
+  'part.key.line': "Beyond the Gate. The Guide, the Gate of Spheres and the Court at the centre of all; then the choice is yours.",
   ...EN_PAGES, // the pages' words (1.5.0)
   ...EN_SCREENS, // the Elder Sign's screens (1.5.0)
   ...EN_MAP, // the map's words (1.5.0)

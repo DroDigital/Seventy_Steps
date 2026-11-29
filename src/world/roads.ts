@@ -2,7 +2,8 @@
  * Roads (spec §3D): each region's network joins its Elder Signs, legacy dungeons, gates, towns and
  * the middles of the borders it shares with its neighbours (the same point on both sides, so roads
  * run on across), as a minimum spanning tree of gently wandering polylines. Lairs and the lesser
- * dungeons lie off the roads: they are found by exploring. Towns add short streets of their own.
+ * dungeons lie off the roads: they are found by exploring. Towns add their streets: those of their
+ * plan (data/townPlans.ts), or short ones radiating from the centre where a town has none.
  * Pure: no Three.js.
  */
 
@@ -15,6 +16,26 @@ export interface Road {
   pts: XZ[];
   width: number;
   street: boolean; // a town street (lined with houses and lamps)
+  name?: string; // a street of a town's plan, as the tale names it (2026-11-28)
+}
+
+/** A town as the roads know it: its place and reach, and the streets of its plan (lines in metres from its centre), if it has one. */
+export interface RoadTown extends XZ {
+  radius: number;
+  streets?: readonly { name: string; pts: readonly (readonly [number, number])[] }[];
+}
+
+const STREET_STEP = 6; // metres between a planned street's points: a house lot is found every second one
+
+/** A planned street as a road: its line from the town's centre, cut into short pieces so houses, lamps and the ground's cobbles follow it. */
+function plannedStreet(t: XZ, st: NonNullable<RoadTown['streets']>[number], width: number): Road {
+  const pts: XZ[] = [];
+  for (let i = 1; i < st.pts.length; i++) {
+    const [a, b] = [st.pts[i - 1]!, st.pts[i]!];
+    const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / STREET_STEP));
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) pts.push({ x: t.x + a[0] + ((b[0] - a[0]) * k) / n, z: t.z + a[1] + ((b[1] - a[1]) * k) / n });
+  }
+  return { pts, width, street: true, name: st.name };
 }
 
 /** Points where this region's roads meet its neighbours': the middle of each shared border, pulled a little inside. */
@@ -32,10 +53,18 @@ export function borderPoints(region: RegionDef): XZ[] {
   return out;
 }
 
-/** The edges of a minimum spanning tree over `pts` (Prim's), as index pairs. */
-export function spanningTree(pts: readonly XZ[]): [number, number][] {
+/**
+ * The edges of a minimum spanning tree over `pts` (Prim's), as index pairs. Points of one `group` are joined already (a town's street
+ * ends, which its streets join: 2026-11-28), so no edge is laid between them and the tree reaches the group by whichever of them is nearest.
+ */
+export function spanningTree(pts: readonly XZ[], group?: readonly number[]): [number, number][] {
   if (pts.length < 2) return [];
-  const inTree = new Set([0]);
+  const inTree = new Set<number>();
+  const take = (i: number): void => {
+    inTree.add(i);
+    if (group) for (let j = 0; j < pts.length; j++) if (group[j] === group[i]) inTree.add(j);
+  };
+  take(0);
   const edges: [number, number][] = [];
   while (inTree.size < pts.length) {
     let best: [number, number, number] = [Infinity, -1, -1];
@@ -47,7 +76,7 @@ export function spanningTree(pts: readonly XZ[]): [number, number][] {
       }
     }
     edges.push([best[1], best[2]]);
-    inTree.add(best[2]);
+    take(best[2]);
   }
   return edges;
 }
@@ -68,11 +97,32 @@ export function wander(a: XZ, b: XZ, rng: Rng, sway = 0.08): XZ[] {
   return pts;
 }
 
-/** The region's roads between `stops`, plus each town's radiating streets. */
-export function planRoads(stops: readonly XZ[], towns: readonly { x: number; z: number; radius: number }[], width: number, seed: number): Road[] {
+/** The ends of a planned town's streets, in the world: where the country's roads come into it. */
+export const streetEnds = (t: RoadTown): XZ[] => (t.streets ?? []).flatMap((st) => [st.pts[0]!, st.pts[st.pts.length - 1]!].map(([x, z]) => ({ x: t.x + x, z: t.z + z })));
+
+/** The point of a planned town's streets nearest (x, z), and how far it is; null for a town with no plan. */
+export function nearestOnStreets(t: RoadTown, x: number, z: number): { at: XZ; d: number } | null {
+  let best: { at: XZ; d: number } | null = null;
+  for (const st of t.streets ?? []) for (let i = 1; i < st.pts.length; i++) {
+    const [a, b] = [{ x: t.x + st.pts[i - 1]![0], z: t.z + st.pts[i - 1]![1] }, { x: t.x + st.pts[i]![0], z: t.z + st.pts[i]![1] }];
+    const [dx, dz] = [b.x - a.x, b.z - a.z];
+    const k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    const at = { x: a.x + dx * k, z: a.z + dz * k };
+    const d = Math.hypot(x - at.x, z - at.z);
+    if (!best || d < best.d) best = { at, d };
+  }
+  return best;
+}
+
+/** The region's roads between `stops` (those of one `group` are joined already), plus each town's streets. */
+export function planRoads(stops: readonly XZ[], towns: readonly RoadTown[], width: number, seed: number, group?: readonly number[]): Road[] {
   const rng = createRng(seed);
-  const roads: Road[] = spanningTree(stops).map(([i, j]) => ({ pts: wander(stops[i], stops[j], rng), width, street: false }));
+  const roads: Road[] = spanningTree(stops, group).map(([i, j]) => ({ pts: wander(stops[i], stops[j], rng), width, street: false }));
   for (const t of towns) {
+    if (t.streets) { // a town with a plan: its streets as written (2026-11-28)
+      roads.push(...t.streets.map((st) => plannedStreet(t, st, width)));
+      continue;
+    }
     const streets = 3 + Math.floor(rng() * 3);
     const turn = rng() * Math.PI * 2;
     for (let k = 0; k < streets; k++) {

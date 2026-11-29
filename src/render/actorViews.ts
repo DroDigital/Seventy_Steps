@@ -23,7 +23,8 @@ import { pipeBeat } from './npcActs';
 import type { Smoker } from './pipeSmoke';
 import { actOf } from '../systems/npcLife';
 import { stockLeft } from '../systems/trade';
-import { cadence } from './gait';
+import { cadence, GAIT, startPhase, STRIDE_START } from './stridePhase';
+import { applyGaitLife, newGaitLife, stepGaitLife, type GaitLife } from './gaitLife';
 import { groundAbout, placeAt } from './actorPlace';
 import { FX_PREFIX } from './fightViews';
 import { SHRINE_MODEL } from './signViews';
@@ -53,6 +54,8 @@ interface View {
   actK: number;
   life: Life; // what a person has that moves of itself: the head, the cloth, the eyes (personLife.ts; round 83)
   drawnUntil: number; // the investigator's sword-cane stays drawn until this sim time (a blow draws it)
+  lead: boolean; // which boot a walk next begins with (2026-11-28: the stride waits at a first step while the figure stands; stridePhase.ts)
+  gait?: GaitLife; // the investigator's weight as he goes (2026-11-28, gaitLife.ts)
   react: HitReact; // round 116: the springs a blow taken sets rocking (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
   swing: Swing;
 }
@@ -129,7 +132,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') figure.root.add(personShadow(figure.hip, id !== g.player.id)); // what the moon sees of them: one shape, not their twenty parts (and the lantern, for all but the one who carries it)
       scene.add(figure.root);
-      views.set(id, { figure, stride: 0, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing() });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing() });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id)) continue;
@@ -161,7 +164,10 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const dt = Math.min(0.1, Math.max(0, time - v.lastTime));
     if (id === g.player.id && g.cutscene) v.speed = 0; // stop the carried gait immediately, even when the last fog-walk step was still being eased
     else v.speed += (Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz - v.speed) * Math.min(1, dt * FEEDBACK.strideEase);
-    v.stride += 2 * Math.PI * cadence(v.speed) * dt;
+    if (v.speed < STRIDE_START.still) { // standing: the stride waits where a first step begins, the other boot to lead next time (it ran on at a stand, so a walk began wherever in a stride that had got to)
+      if (v.stride !== startPhase(v.lead)) v.stride = startPhase((v.lead = !v.lead));
+    } else v.stride += 2 * Math.PI * cadence(v.speed) * dt;
+    if (id === g.player.id) [GAIT.phase, GAIT.hz, GAIT.serial] = [v.stride, cadence(v.speed), GAIT.serial + 1]; // (the footfalls heard and printed fall as these boots do)
     v.lastTime = time;
     const speed = v.speed;
 
@@ -200,6 +206,13 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       smokers.push({ bowl: f.pipe.getWorldPosition(new THREE.Vector3()), mouth: f.mouth.getWorldPosition(new THREE.Vector3()), out: beat.out * v.actK, draw: beat.draw * v.actK });
     }
     v.blend.apply(time);
+    if (id === g.player.id && f.character === 'player') { // his weight as he goes: a start, a stop and a turn lean him, the shoulders follow the feet, no stride is the last one again (2026-11-28, gaitLife.ts)
+      const life = (v.gait ??= newGaitLife());
+      const carried = move === null && v.kneel === 0 && !kneeling && !g.player.mount.active && !g.player.falling && !g.cutscene;
+      stepGaitLife(life, dt, (tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz, f.root.rotation.y, carried);
+      if (g.cutscene) life.weight = 0; // (a scene has him as it poses him, at once)
+      applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
+    }
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && id === g.player.id) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
       if (f.held?.drawn) v.drawnUntil = time + 0.7;

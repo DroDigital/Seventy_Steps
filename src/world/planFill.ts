@@ -39,7 +39,7 @@ const FILL: Readonly<Record<GroundTexture, readonly (readonly [PropKind, number]
 
 /** Metres a fill prop keeps free about it. */
 const ROOM: Partial<Record<PropKind, number>> = { tree: 2.4, bush: 1.2, rock: 1.8, stump: 1.2, log: 1.6, pillar: 2.2, ruin: 2.4, monolith: 2 };
-const FILL_PER_CHUNK = 5.4; // × the biome's density: candidate fill props a chunk, before the land's noise and the occupancy turn some away
+const FILL_PER_CHUNK = 7.6; // (5.4 until 2026-11-28: every realm's ground a third and more thicker) × the biome's density: candidate fill props a chunk, before the land's noise and the occupancy turn some away
 
 /** How wooded or strewn the land is at (x, z), 0 in a clearing to 1 in a thicket: slow noise, so each is a hundred metres across. */
 export const strewn = (x: number, z: number): number => Math.min(1, Math.max(0, (fbm(x * 0.012, z * 0.012, 33, 3) - 0.36) / 0.3));
@@ -55,7 +55,7 @@ function weighted<T>(entries: readonly (readonly [T, number])[], roll: number): 
 export function scatterBiome(region: RegionDef, rect: Rect, rng: Rng, occ: Occ, props: Prop[]): void {
   const chunks = ((rect.x1 - rect.x0) * (rect.z1 - rect.z0)) / (WORLD.chunk * WORLD.chunk);
   const entries = Object.entries(region.biome.props) as [PropKind, number][];
-  const n = Math.round(chunks * region.biome.density * 0.35);
+  const n = Math.round(chunks * region.biome.density * 0.5); // (0.35 until 2026-11-28)
   for (let k = 0; k < n && entries.length; k++) {
     const [x, z] = [rect.x0 + rng() * (rect.x1 - rect.x0), rect.z0 + rng() * (rect.z1 - rect.z0)];
     const kind = weighted(entries, rng());
@@ -119,7 +119,7 @@ const marksOf = (region: RegionDef) => (WAKING.has(region.id) ? MARKS : !__DEMO_
 const VERGE: readonly (readonly [PropKind, number])[] = [['rock', 1.4], ['bush', 2.4], ['stump', 1]];
 const roadsideOf = (region: RegionDef) => [...marksOf(region).map(([k, w]) => [k, w * 0.5] as const), ...(WAKING.has(region.id) || (!__DEMO__ && region.id === 'dreamlands') ? VERGE : VERGE.slice(0, 1))];
 
-/** Every thirty to fifty metres along each country road, on alternate sides: something to walk toward. */
+/** Every eighteen to thirty-two metres along each country road, on alternate sides: something to walk toward. */
 export function roadside(region: RegionDef, roads: readonly Road[], rng: Rng, occ: Occ, clear: (x: number, z: number) => boolean, props: Prop[]): void {
   const table = roadsideOf(region);
   for (const road of roads) {
@@ -131,7 +131,7 @@ export function roadside(region: RegionDef, roads: readonly Road[], rng: Rng, oc
       const len = Math.hypot(b.x - a.x, b.z - a.z);
       if (len < 0.1) continue;
       const [nx, nz] = [-(b.z - a.z) / len, (b.x - a.x) / len];
-      for (let d = run; d < len; d += 30 + 20 * rng()) {
+      for (let d = run; d < len; d += 18 + 14 * rng()) { // (every thirty to fifty until 2026-11-28)
         const off = road.width / 2 + 1.8 + 1.4 * rng();
         const [x, z] = [a.x + ((b.x - a.x) * d) / len + nx * side * off, a.z + ((b.z - a.z) * d) / len + nz * side * off];
         side = -side;
@@ -139,7 +139,7 @@ export function roadside(region: RegionDef, roads: readonly Road[], rng: Rng, oc
         const kind = weighted(table, rng());
         props.push(makeProp(kind, x, z, rng));
         occ.disk(x, z, 1.4, true);
-        run = d + 30 + 20 * rng() - len;
+        run = d + 18 + 14 * rng() - len;
       }
       run = Math.max(0, run - len);
     }

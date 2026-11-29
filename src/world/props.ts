@@ -30,8 +30,16 @@ export interface Prop {
   seed: number;
   style?: HouseStyle; // houses: how they are built
   noWing?: boolean; // a house whose wing would shut a yard in: it has none (round 110: sealWings.ts)
+  civic?: Civic; // a town's named building (2026-11-28, world/civics.ts): what a house carries besides, or how a steeple stands
   set?: SetLook; // a piece of an arena's set: which, and how it is dressed (round 61)
 }
+
+/**
+ * What marks a town's named building (2026-11-28): a house is a church's nave (plain, no wing), fronted by a portico of columns, crowned
+ * with a cupola or a widow's walk, or a mill with its stack; a steeple stands whole, broken off, with holes for its lost clock dials, or
+ * is a round tower of ivied stone.
+ */
+export type Civic = 'nave' | 'portico' | 'cupola' | 'walk' | 'stack' | 'spire' | 'broken' | 'holed' | 'round';
 
 /** A piece of an arena's set (a baked model, data/models, or a built one) placed as a prop: its scale (1: as baked), a colour it leans toward, and how much of its own it keeps (0..1). */
 export interface SetLook {
@@ -50,7 +58,12 @@ export interface SetLook {
   stretch?: readonly [number, number, number]; // times its scale along x, y, z in its own frame (a column made taller, a wall made longer): the boss places, round 71
   flame?: number; // the size of the flame it carries when `lit` (metres across, 0.3 the default; round 87: read as a multiple of the pixel flame's own size, between half and twice, `flameSize` in render/fireSpot.ts)
   dye?: Dye; // the colour of its cloth, metal, bone and glow, where it is not the region's
+  v?: number; // a built piece's variant (the monuments' pieces: render/workShapes*.ts)
+  stuff?: Stuff; // what a monument's wall or roof is built of, where it is not stone
 }
+
+/** What a monument's piece may be built of (a prop material of render/propShapes.ts). */
+export type Stuff = 'stone' | 'brick' | 'clapboard' | 'shingle' | 'wood' | 'rock' | 'slab' | 'cobble' | 'metal' | 'bone';
 
 /** What a model's cloth, metal, bone and glowing faces are laid over, where the place has its own (`tint` is the stone's). */
 export type Dye = Partial<Record<'cloth' | 'metal' | 'bone' | 'glow' | 'wood', readonly [number, number, number]>>;
@@ -101,6 +114,10 @@ export function propAt(kind: PropKind, x: number, y: number, z: number, rng: Rng
     block: () => [r(3, 5), r(2.5, 4), r(4, 7)],
     globe: () => [r(1.4, 2.8), 0, r(6, 11)], // w its radius, h how high it hangs
     set: () => [1, 1, 1], // sized by what places it, from the piece's box (world/arenaSet.ts)
+    steeple: () => {
+      const s = r(2, 2.4);
+      return [s, s, r(17, 23)];
+    },
   };
   const [w, d, h] = size ?? sizes[kind]();
   const turn = yaw ?? (ROUND.has(kind) ? r(0, Math.PI * 2) : rng() < 0.5 ? 0 : Math.PI / 2);

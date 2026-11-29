@@ -53,9 +53,13 @@ const SCATTER: ReadonlySet<Prop['kind']> = new Set(['tree', 'pine', 'rock', 'bus
 /** What a court's rows stop at, and what stands no scatter in it: the buildings and walls of the land. */
 export const BUILT: ReadonlySet<Prop['kind']> = new Set(['house', 'ruin', 'wall', 'fence']);
 
-/** Takes up every piece of the land's scatter that stands in a house (its walls, wing, bay or porch), in place. */
+/** What else is taken up where it stands in a house's walls or wing (2026-11-28: the towns grew, and a ruin's wall, a broken pillar, a headstone or a lamp of another stream was found in one). */
+const LOOSE: ReadonlySet<Prop['kind']> = new Set(['ruin', 'pillar', 'monolith', 'grave', 'cross', 'obelisk', 'lamp', 'fence', 'wall']);
+
+/** Takes up every piece of the land's scatter that stands in a house (its walls, wing, bay or porch), in place; and the loose built things, where they stand inside one. */
 export function clearHouses(props: Prop[]): void {
   const houses = props.filter((p) => p.kind === 'house');
   const inHouse = (p: Prop): boolean => houses.some((h) => Math.hypot(h.x - p.x, h.z - p.z) < Math.hypot(h.w, h.d) * 2.2 + Math.max(p.w, p.d) + 1 && propsMeet(p, h, 0.1));
-  for (let i = props.length - 1; i >= 0; i--) if (SCATTER.has(props[i]!.kind) && inHouse(props[i]!)) props.splice(i, 1);
+  const within = (p: Prop): boolean => houses.some((h) => Math.hypot(h.x - p.x, h.z - p.z) < Math.hypot(h.w, h.d) * 2.2 + Math.max(p.w, p.d) + 1 && propsMeet(p, h));
+  for (let i = props.length - 1; i >= 0; i--) if ((SCATTER.has(props[i]!.kind) && inHouse(props[i]!)) || (LOOSE.has(props[i]!.kind) && within(props[i]!))) props.splice(i, 1);
 }

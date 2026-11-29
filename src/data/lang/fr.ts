@@ -447,6 +447,19 @@ export const FR: Readonly<Record<Key, string>> = {
   'tip.dodge.roll': "Rouler sous un coup",
   'tip.heal.inject': "Injecter le Réactif de West · ferme les plaies",
   'tip.mount.call': "Appeler le char",
+  // the journey's parts (data/journey.ts; 2026-11-28)
+  'part.sleepers': "Les Dormeurs",
+  'part.sleepers.line': "L’université Miskatonic et la route de l’ouest. Reposez-vous aux Signes des Anciens, dépensez-y vos premiers Échos, et trouvez Walter Gilman à Arkham.",
+  'part.witch': "La Maison de la Sorcière",
+  'part.witch.line': "Arkham. Suivez la piste de Gilman dans la Maison de la Sorcière, et abattez Keziah Mason.",
+  'part.stair': "L’Escalier",
+  'part.stair.line': "Le Signe du Dormeur, sur le campus. Descendez les soixante-dix marches puis les sept cents, et trouvez Kuranes passé la porte. Les horreurs des Contrées du Rêve elles-mêmes sont pour plus tard.",
+  'part.seals': "Les Sceaux",
+  'part.seals.line': "Le monde de l’éveil. Quatre grandes horreurs doivent tomber avant que Kadath s’ouvre : prenez-les comme le Voyage du journal les range, la plus proche de vos forces d’abord.",
+  'part.kadath': "Kadath l’inconnue",
+  'part.kadath.line': "Les Contrées du Rêve. Gagnez Kadath, abattez les Grands et le Chaos rampant, et franchissez la Porte Ultime.",
+  'part.key': "La Porte et la Clé",
+  'part.key.line': "Au-delà de la Porte. Le Guide, la Porte des Sphères et la Cour au centre de tout ; ensuite, le choix est le vôtre.",
   ...FR_PAGES, // (1.5.0)
   ...FR_SCREENS, // the Elder Sign's screens (1.5.0)
   ...FR_MAP, // the map's words (1.5.0)

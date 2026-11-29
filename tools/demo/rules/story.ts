@@ -1,6 +1,7 @@
 /** The demo's pruning of the story (docs/DEMO_BUILD.md): see rules/index.ts. */
 
 import { KEEP } from '../../../src/data/demoContent.ts';
+import { PARTS } from '../../../src/data/journey.ts';
 import type { PruneRule } from '../prune.ts';
 import { ALL_REALMS, kept, realmsOrOther } from './keep.ts';
 
@@ -17,10 +18,15 @@ const horrorLinesLeftOut = (key: string): boolean => key.startsWith('sig.') || k
 /** A line of the field guide or a hint the demo leaves out (`hint.ship`), and a realm's epigraph the demo does not keep (`epigraph.pnakotus`). */
 const lineKept = (key: string): boolean => {
   if (horrorLinesLeftOut(key)) return false;
+  if (partLeftOut(key)) return false;
   if (key.startsWith('hint.') && hintsLeftOut.has(key.slice(5))) return false;
   if (key.startsWith('epigraph.') && realms.has(key.slice(9)) && !keptRealms.has(key.slice(9))) return false;
   return true;
 };
+
+/** The journey's parts the demo plays (data/journey.ts; 2026-11-28): those begun by a quest it keeps. Their words are `part.<id>` and `part.<id>.line`. */
+const partsKept = new Set<string>(PARTS.filter((p) => (KEEP.quests as readonly string[]).includes(p.quest)).map((p) => p.id));
+const partLeftOut = (key: string): boolean => key.startsWith('part.') && !partsKept.has(key.split('.')[1]);
 
 const language = (file: string, decl: string): PruneRule => ({ file, decl, shape: 'properties', keep: lineKept });
 
@@ -38,6 +44,9 @@ const npcs = kept('npcs');
 const entities = kept('entities');
 
 export const rules: readonly PruneRule[] = [
+  // the journey's shape (data/journey.ts; 2026-11-28): the parts the demo plays, and the rings of the realms it keeps
+  { file: 'src/data/journey.ts', decl: 'PARTS', shape: 'elements', by: 'id', keep: (id) => partsKept.has(id) },
+  { file: 'src/data/journey.ts', decl: 'REALM_RING', shape: 'properties', keep: kept('regions') },
   // the field guide's hints and the veil's lines: the ones the demo leaves out, and the one quote that names a horror it does not keep
   { file: 'src/data/fieldGuide.ts', decl: 'GUIDE', shape: 'properties', keep: (k) => !hintsLeftOut.has(k) },
   { file: 'src/data/loreLines.ts', decl: 'QUOTES', shape: 'elements', by: 'self', keep: (s) => !s.includes('Cthulhu') },
@@ -63,12 +72,14 @@ export const rules: readonly PruneRule[] = [
   ...storyTable('documents', kept('documents')),
   ...storyTable('documentsMore', kept('documents')),
   ...storyTable('places', kept('regions')),
+  ...storyTable('placesDeep', kept('regions')),
   ...storyTable('placesFar', kept('regions')),
   ...storyTable('creatures', entities),
   ...storyTable('creaturesMore', entities),
   ...storyTable('creaturesLast', entities),
   ...storyTable('pois', kept('pois')),
   ...storyTable('poisMore', kept('pois')),
+  ...storyTable('poisWorks', kept('pois')), // (the monuments' lines: docs/MONUMENTS.md)
   ...storyTable('deaths', realmsOrOther()),
   ...storyTable('blows', entities),
   ...storyTable('blowsMore', entities),

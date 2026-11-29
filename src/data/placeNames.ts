@@ -87,11 +87,14 @@ const LEXICONS: Readonly<Record<string, Lexicon>> = {
   },
 };
 
+/** Names no lesser place is dealt, beside those the land's secrets bear (world/namedPlaces.ts): a great work of the land has this one (the monuments of Yuggoth; 2026-11-29). */
+export const KEPT: readonly string[] = __DEMO__ ? [] : ['The Windowless Tower']; // (the demo deals no name of Yuggoth, and holds none)
+
 /** The first names given, as the stories tell of those places, by region and kind. */
 export const TOLD: Readonly<Record<string, Readonly<Partial<Record<FeatureKind, readonly string[]>>>>> = {
   arkham: { graveyard: ['Christchurch Cemetery', 'Hill Street Burying Ground'], ruin: ["Nahum Gardner's Farm"] },
   dunwich: { circle: ["The Devil's Hop Yard"], graveyard: ['The Dunwich Churchyard'], ruin: ['The Old Bishop Farm'] },
-  innsmouth: { ruin: ['The Marsh Refinery', 'The Gilman House'], graveyard: ['The Marsh Family Plot'] },
+  innsmouth: { ruin: ['The Fish Street Bridge', 'The Abandoned Railway Station'], graveyard: ['The Marsh Family Plot'] }, // (2026-11-28: the refinery and the Gilman House stand in the town now, data/townPlans.ts)
   providence: { graveyard: ['North Burial Ground', 'Swan Point'] },
   vermont: { outcrop: ['Round Hill Ledge'] },
   dreamlands: { circle: ["The Zoogs' Ring"], ruin: ["The Cats' Terrace"] },

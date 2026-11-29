@@ -12,6 +12,7 @@
 
 import { distXZ, type XZ } from '../core/geom';
 import { PASSAGE } from '../data/tuning';
+import { fogGrade, type Grade } from './threat';
 import { gatePlan, type FogWall, type GatePlan, type Wake } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
@@ -87,6 +88,12 @@ export function fogNear(g: Game, p: XZ, reach = FOG_REACH): { wall: FogWall; gap
   }
   return best;
 }
+
+/** How the horrors behind the wall `id` stand to the investigator now (systems/threat.ts; 2026-11-28: the prompt to pass a fog says so). */
+export const fogThreat = (g: Game, id: string): Grade | null => {
+  const w = allFogs().find((x) => x.id === id);
+  return w ? fogGrade(g, w.spawns) : null;
+};
 
 /** Whether the fog the investigator would pass is one a fight holds them behind (they may not leave it). */
 function held(g: Game, w: FogWall): boolean {
