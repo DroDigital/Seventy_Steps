@@ -88,7 +88,7 @@ const LEXICONS: Readonly<Record<string, Lexicon>> = {
 };
 
 /** Names no lesser place is dealt, beside those the land's secrets bear (world/namedPlaces.ts): a great work of the land has this one (the monuments of Yuggoth; 2026-11-29). */
-export const KEPT: readonly string[] = ['The Windowless Tower'];
+export const KEPT: readonly string[] = __DEMO__ ? [] : ['The Windowless Tower']; // (the demo deals no name of Yuggoth, and holds none)
 
 /** The first names given, as the stories tell of those places, by region and kind. */
 export const TOLD: Readonly<Record<string, Readonly<Partial<Record<FeatureKind, readonly string[]>>>>> = {
