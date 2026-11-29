@@ -72,17 +72,19 @@ export function dancers(k: Kit): void {
 export function blackPyramid(k: Kit): void {
   k.radius = 30;
   k.ground = paving('slab', [0.2, 0.2, 0.26], { gain: 1.1 });
-  k.model('wk_pyramid', -9, 0, { s: 0.74, face: 0, keep: 0.3 });
-  arch(k, 4.4, 0, 0, 7.6, 8.4, 2.4, { glow: k.spec.glow ?? 'magenta' });
-  k.built('work_gable', 3.4, 0, [2.6, 0.3, 5.6], { v: 1, face: 0, walk: true, glow: k.spec.glow ?? 'magenta' });
+  k.built('ziggurat', -11, 0, [14, 14, 22], { face: 0 }); // stepped, windowless, its one black door toward the avenue
+  k.built('work_cap', -11, 0, [3.4, 3.4, 4.6], { y: 22, walk: true, stuff: 'stone', glow: k.spec.glow ?? 'magenta' });
+  k.built('work_floor', -11, 0, [0.6, 0.6, 0.2], { y: 27, walk: true, lit: 'sigil' });
+  arch(k, 4.6, 0, 0, 7.6, 8.6, 2.4, { glow: k.spec.glow ?? 'magenta' });
   for (const s of [-1, 1]) {
-    row([24, s * 7.6], [12, s * 7.6], 3, (a, c) => k.built('sphinx', a, c, [1.4, 3, 3.8], { face: s > 0 ? 270 : 90 }));
-    k.model('px_obelisk', 7.4, s * 10, { s: 1.3, round: true, keep: 0.4 });
-    brazier(k, 7, s * 3);
+    row([25, s * 7.6], [13, s * 7.6], 3, (a, c) => k.built('sphinx', a, c, [1.4, 3, 3.8], { face: s > 0 ? 270 : 90 }));
+    k.model('px_obelisk', 7.4, s * 10, { s: 1.4, round: true, keep: 0.4 });
+    k.wall('work_wall', [3.4, s * 3.9], [3.4, s * 13.5], 4.4, 1.6, { v: 0 });
+    brazier(k, 8.4, s * 3.2);
   }
-  k.chest(8.4, 0);
+  k.chest(8.6, 0);
   k.flask(15, -3);
-  for (const [a, c] of [[11, 2.6], [11, -2.6], [16, 0], [21, 2], [21, -2], [7.4, 5.8], [7.4, -5.8], [27, 0]] as const) k.post(a, c);
+  for (const [a, c] of [[11, 2.6], [11, -2.6], [16, 0], [21, 2], [21, -2], [7.4, 6], [7.4, -6], [27, 0]] as const) k.post(a, c);
 }
 
 export function spiralCourt(k: Kit): void {

@@ -137,11 +137,11 @@ export function workStair(p: Prop): Piece[] {
   const parts: THREE.BufferGeometry[] = [];
   for (let k = 0; k < n; k++) {
     const h = H * (1 - ss((k + 0.5) / n)) + 0.07; // the land's own height there, and a little proud of it
-    parts.push(block(W, h + 0.5, D / n + 0.02, 0, (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / n, stone(p, 1.1 + 0.08 * (k % 2))));
+    parts.push(block(W, h + 0.5, D / n + 0.02, 0, (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / n, stone(p, 1.5 + 0.1 * (k % 2))));
   }
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { // the cheeks, stepped
     const h = H * (1 - ss((k + 0.5) / 3)) + 0.55;
-    parts.push(block(0.5, h + 0.5, D / 3, s * (W / 2 + 0.25), (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / 3, stone(p, 0.95)));
+    parts.push(block(0.5, h + 0.5, D / 3, s * (W / 2 + 0.25), (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / 3, stone(p, 1.25)));
   }
   return gather({ stone: parts });
 }

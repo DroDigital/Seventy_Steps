@@ -78,17 +78,19 @@ export function theatre(k: Kit): void {
 }
 
 export function gallowsHill(k: Kit): void {
-  k.radius = 19;
+  k.radius = 21;
   k.ground = paving('dirt', [0.42, 0.4, 0.36], { gain: 1, heart: 0.4 });
-  k.mound(6.5, 2.4, 7);
-  moundStair(k, 6.5, 7, 2.4, 0, 3.4);
-  k.built('work_gallows', -1, 0, [3.4, 1.3, 7], { y: 2.4, face: 0 });
-  for (const [a, c, id] of [[-12, 9, 'gt_dead_4'], [-13, -8, 'gt_dead_8'], [9, -13, 'gt_dead_6']] as const) k.model(id, a, c, { round: true, face: (a * 37) % 360, keep: 0.6 });
-  k.ring(14, 15, (a, c, deg, i) => (i % 3 === 0 ? k.prop('cross', a, c) : k.prop('grave', a, c, undefined, deg + 180)), { arc: [40, 320] });
-  for (const s of [-1, 1]) k.prop('lamp', 15.5, s * 4.8);
-  k.model('coffin', 3.2, 3.4, { face: 70, y: 2.4 });
-  k.chest(2.6, -2.4);
-  for (const [a, c] of [[3.5, 0.5], [-3.6, 3], [-3.6, -3], [0.5, 4.4], [16, 0], [10, 8], [10, -8], [-10, 0]] as const) k.post(a, c);
+  k.mound(7.5, 3.6, 8);
+  moundStair(k, 7.5, 8, 3.6, 0, 3.6);
+  k.built('work_gallows', -1.5, 0, [5, 1.6, 10.5], { y: 3.6, face: 0 });
+  for (const s of [-1, 1]) k.built('work_gallows', 1.5, s * 5.2, [1.3, 0.9, 6.5], { y: 3.6, face: s * 70 }); // two gibbets beside the great scaffold
+  for (const [a, c, id, sz] of [[-13, 11, 'gt_dead_4', 1.3], [-15, -9, 'gt_dead_8', 1.5], [10, -15, 'gt_dead_6', 1.2], [-4, 17, 'gt_dead_3', 1.1], [-3, -17, 'gt_dead_5', 1.3]] as const) k.model(id, a, c, { s: sz, round: true, face: (a * 37) % 360, keep: 0.6 });
+  roundWall(k, 18.6, 26, 1.5, 0.6, { v: 4, arc: [25, 335] });
+  k.ring(14, 16.4, (a, c, deg, i) => (i % 3 === 0 ? k.prop('cross', a, c) : k.prop('grave', a, c, undefined, deg + 180)), { arc: [40, 320] });
+  for (const s of [-1, 1]) k.prop('lamp', 17.5, s * 4.8);
+  k.model('coffin', 3.6, 2.6, { face: 70, y: 3.6 });
+  k.chest(3.4, -2.4);
+  for (const [a, c] of [[4.6, 0.3], [-4.4, 3], [-4.4, -3], [-1, 6.2], [18.5, 0], [12, 9], [12, -9], [-12, 0]] as const) k.post(a, c);
 }
 
 export function mausoleum(k: Kit): void {

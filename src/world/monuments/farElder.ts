@@ -70,21 +70,23 @@ export function greatDome(k: Kit): void {
 }
 
 export function ziggurat(k: Kit): void {
-  k.radius = 26;
+  k.radius = 27;
   k.ground = paving('slab', [0.54, 0.5, 0.44]);
-  const tiersOf = [17, 11.8, 6.8];
+  const [rise, tiersOf] = [2.6, [17.5, 12.2, 7]];
   tiersOf.forEach((half, i) => {
-    k.mound(square(half), 1.8 * (i + 1), 2.2);
-    edgeStair(k, half, 2.2, 1.8, 0, 6 - i, 0, 1.8 * i);
-    for (const [a, c, face] of [[0, half, 90], [0, -half, 90], [-half, 0, 0]] as const) k.built('work_wall', a, c, [half, 0.3, 0.7], { y: 1.8 * (i + 1) - 0.1, walk: true, face });
-    for (const s of [-1, 1]) brazier(k, half - 1.2, s * (half - 1.2), 1.8 * (i + 1));
+    k.mound(square(half), rise * (i + 1), 2.4);
+    edgeStair(k, half, 2.4, rise, 0, 6.4 - i, 0, rise * i);
+    for (const [a, c, face] of [[0, half, 90], [0, -half, 90], [-half, 0, 0]] as const) k.built('work_wall', a, c, [half, 0.4, 1.1], { y: rise * (i + 1) - 0.1, walk: true, face, v: 3 });
+    for (const s of [-1, 1]) for (const e of [-1, 1]) if (i < 2 || e < 0) brazier(k, e * (half - 1.3), s * (half - 1.3), rise * (i + 1));
   });
-  for (const s of [-1, 1]) for (const e of [-1, 1]) column(k, e * 3.4, s * 3.4, 0.5, 5.4, { y: 5.4 });
-  k.built('work_cap', 0, 0, [4.6, 4.6, 3], { y: 10.8, walk: true, stuff: 'slab' });
-  k.built('work_lintel', 0, 0, [4.3, 4.3, 0.7], { y: 10.2, walk: true, glow: k.spec.glow });
-  k.model('altar_stone', -1, 0, { y: 5.4, face: 0 });
+  const top = rise * 3;
+  for (const s of [-1, 1]) for (const e of [-1, 1]) column(k, e * 3.6, s * 3.6, 0.6, 7, { y: top, v: 2 });
+  k.built('work_lintel', 0, 0, [4.6, 4.6, 0.9], { y: top + 7, walk: true, glow: k.spec.glow });
+  k.built('work_cap', 0, 0, [5, 5, 4.2], { y: top + 7.9, walk: true, stuff: 'slab' });
+  k.model('altar_stone', -1, 0, { y: top, face: 0 });
+  for (const s of [-1, 1]) k.built('pylon', 23.4, s * 7.4, [1.5, 1.5, 7.5], { lit: 'fire' });
   k.chest(1.6, 0);
-  for (const [a, c] of [[4.6, 2], [4.6, -2], [-4.6, 0], [9.6, 4], [9.6, -4], [14.5, 6], [14.5, -6], [22, 0]] as const) k.post(a, c);
+  for (const [a, c] of [[4.8, 2], [4.8, -2], [-4.8, 0], [10, 4], [10, -4], [15, 6], [15, -6], [23.5, 0]] as const) k.post(a, c);
 }
 
 export function pylonAvenue(k: Kit): void {
