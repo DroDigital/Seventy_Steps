@@ -541,8 +541,11 @@ by the game's benchmark in this phase; the crowd above is the measure there is, 
 
 ### What holds it
 
-`npm run check` passes (527 test files and the new ones: `tests/creatureModels.test.ts`); `npm run check:demo` passes (the
-demo's build ships `creatures/models/ghoul.s7m` and nothing of another creature); `python3 -I tools/creatures/check.py
+`npm run check` passes (527 test files, 4,896 tests, `tests/creatureModels.test.ts` among them); `npm run check:demo`
+passes (the demo's build ships `creatures/models/ghoul.s7m` and nothing of another creature); of `npm run audit`, the
+creature bots and the soak were run and pass (60 tests): nothing the rest of the audit plays was changed, since no file
+under `src/systems` or `src/world` was touched and the only data changed is the `model` field (the schema's, the
+registry's merge of it, the ghoul's) and a line of the credits; `python3 -I tools/creatures/check.py
 ghoul` is clean: no clip warns, every planted hand and hoof slides under 2 cm and stays within a centimetre of the ground,
 no joint turns 75 degrees in a frame, no triangle's texel density is past 1.66 times the median, the worst pull of a
 triangle is 1.75, and the bite's muzzle is inside the game's hit sphere on each of its active frames (18 cm inside its
