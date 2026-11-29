@@ -65,7 +65,7 @@ export const KEEP = {
     // the web's
     'wk_crater', 'wk_keeper', 'wk_meteor',
     // what the Gardner place and the island stand since they were laid again (2026-11-28)
-    'px_brazier', 'wf_barn', 'ms_platform', 'ms_rail', 'bn_ribcage', 'gy_wall', 'ms_shack', 'ms_leanto', 'nt_bush',
+    'px_brazier', 'wf_barn', 'ms_platform', 'ms_rail', 'bn_ribcage', 'gy_wall', 'ms_shack', 'ms_leanto', 'nt_bush', 'rowboat',
   ],
   /** The pieces of a court or a hall that are built in code, not baked (data/setKits.ts, render/setShapes.ts). */
   setKits: ['pipes', 'skull_pole', 'meteor', 'bookcase', 'bookcase_low', 'bookshelf', 'bookpile'],
