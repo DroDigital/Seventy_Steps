@@ -153,7 +153,11 @@ ${BLAST_BEND_GLSL}
 #else
   vec3 moon = uLightColor * max(dot(wn, uLightDir), 0.0);
 #endif
+#ifdef CREATURE_MODEL
+  vec3 light = uAmbient * (0.82 + 0.34 * (0.5 + 0.5 * wn.y)) + moon; // a creature's own ambient, as its picture took it: nearly whole below, a little more above (data/bodyLight.ts: sky)
+#else
   vec3 light = uAmbient * mix(uHemi.x, uHemi.y, 0.5 + 0.5 * wn.y) + moon; // a hemisphere's ambient: the sky's on what faces up, the dark ground's on what faces down (round 39)
+#endif
   vec3 toGlow = uGlowPos - wp.xyz;
   float gd = length(toGlow);
   float fall = clamp(1.0 - gd / uGlowRange, 0.0, 1.0);

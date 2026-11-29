@@ -1,0 +1,105 @@
+"""
+Checks a baked creature against the brief (docs/CREATURE_MODELS.md §6, §8, §12) and shows its clips without the game:
+
+    python3 -I tools/creatures/check.py ghoul                                   budgets, the page's stretch, every clip's warnings, the markers against the game's frames
+    python3 -I tools/creatures/check.py ghoul --clip walk --frames 0,9,18,27 --views left,front --out walk.png     a clip's frames, the textured body posed
+
+It reads the stages build.py kept (tools/creatures/build/<id>/) and the game's numbers (export_data.mjs). The pictures are for
+keying only: a look is judged in the running game (tools/creature_shots.mjs).
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
+
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+
+import keykit  # noqa: E402
+import mesh_ops  # noqa: E402
+import preview  # noqa: E402
+
+LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 64, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 128, 'page': 512}}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('creature')
+    ap.add_argument('--clip')
+    ap.add_argument('--frames', default='0')
+    ap.add_argument('--views', default='left,front')
+    ap.add_argument('--out')
+    ap.add_argument('--skin', default='base')
+    ap.add_argument('--size', type=int, default=300)
+    a = ap.parse_args()
+    mod = importlib.import_module(a.creature)
+    work = os.path.join(HERE, 'build', a.creature)
+    sk = mod.skeleton()
+    d = np.load(os.path.join(work, 'mesh.npz'))
+    lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris')}
+
+    if a.clip:
+        clip = next(c for c in mod.clips(sk) if c.name == a.clip)
+        rot, pos, notes = keykit.solve_clip(mod, sk, clip)
+        for line in sorted(notes) + keykit.qa(mod, sk, clip, rot, pos):
+            print('WARN', line)
+        tex = np.array(Image.open(os.path.join(work, f'page_{a.skin}.png')).convert('RGB'))
+        frames = [int(f) for f in a.frames.split(',')]
+        views = a.views.split(',')
+        sheet = Image.new('RGB', (a.size * len(frames), a.size * len(views)))
+        for i, f in enumerate(frames):
+            mats = sk.skin_matrices({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
+            posed = sk.skin(lod['pos'], lod['bi'], lod['bw'], mats)
+            nrm = mesh_ops.normals(posed, lod['tris'])
+            shade = preview.lambert(nrm) * lod['ao'][:, None]
+            for j, v in enumerate(views):
+                sheet.paste(preview.raster(posed, lod['tris'], v, a.size, 2.6, (0.0, 0.85, 0.15), shade, tex, lod['uv'])[0], (i * a.size, j * a.size))
+        sheet.save(a.out or f'{a.clip}.png')
+        return
+
+    kind = getattr(mod, 'KIND', 'standard')
+    lim = LIMITS[kind]
+    bad = 0
+
+    def say(ok, text):
+        nonlocal bad
+        bad += 0 if ok else 1
+        print(('ok   ' if ok else 'FAIL ') + text)
+    tris = [len(d[f'tris{i}']) for i in range(int(d['levels']))]
+    say(lim['tris'][0] <= tris[0] <= lim['tris'][1], f'triangles {tris} (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
+    say(len(tris) == 3 and tris[1] < tris[0] and tris[2] < tris[1], 'three levels of detail, each lighter')
+    say(len(sk.names) <= lim['bones'], f'{len(sk.names)} bones (at most {lim["bones"]})')
+    say(mod.PAGE <= lim['page'], f'a {mod.PAGE} px page (at most {lim["page"]})')
+    per = (lod['bw'] > 0).sum(1)
+    say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
+    top = float(lod['pos'][:, 1].max())
+    say(top <= mod.HEIGHT + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule')
+    low = float(lod['pos'][:, 1].min())
+    say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
+    if os.path.exists(os.path.join(work, 'page.json')):
+        st = json.load(open(os.path.join(work, 'page.json')))
+        say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
+        say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
+    game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
+    for clip in mod.clips(sk):
+        rot, pos, notes = keykit.solve_clip(mod, sk, clip)
+        said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
+        say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
+        move = game and game['moves'].get(clip.name)
+        if move:
+            say(clip.frames == move['frames'], f'  {clip.name} is the move\'s {move["frames"]} frames')
+            if 'hit' in move:
+                say(clip.markers.get('hit0') == [move['hit']['window'][0]] and clip.markers.get('hit1') == [move['hit']['window'][1]], f'  its strike markers are the hit window {move["hit"]["window"]}')
+    print('clean' if not bad else f'{bad} to mend')
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == '__main__':
+    main()

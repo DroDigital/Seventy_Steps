@@ -121,9 +121,14 @@ def solve_clip(mod, sk, clip):
     rot = np.tile(IDENT, (n, len(sk.names), 1))
     pos = np.zeros((n, len(sk.names), 3))
     notes = set()
+    worst = {}  # what the solver could not reach, by limb: the furthest it fell short, and when
     for f in range(n):
         r, p, said = mod.solve(sk, clip.at(f))
-        notes |= {f'{clip.name}: {s}' for s in said}
+        for text in said:
+            limb, _, rest = text.partition(' is ')
+            short = float(rest.split(' ')[0])
+            if short > worst.get(limb, (0.0, 0))[0]:
+                worst[limb] = (short, f)
         for name, q in r.items():
             rot[f, sk.index(name)] = qnorm(q)
         for name, v in p.items():
@@ -132,9 +137,10 @@ def solve_clip(mod, sk, clip):
         for f in range(1, n):
             if rot[f, b] @ rot[f - 1, b] < 0:
                 rot[f, b] = -rot[f, b]
+    notes |= {f'{clip.name}: {limb} is {short * 100:.1f} cm out of reach at its worst (frame {f})' for limb, (short, f) in worst.items()}
     if clip.loop:
-        worst = np.abs(rot[-1] - rot[0]).max()
-        if min(worst, np.abs(rot[-1] + rot[0]).max()) > 2e-3 or np.abs(pos[-1] - pos[0]).max() > 1e-3:
+        gap = np.abs(rot[-1] - rot[0]).max()
+        if min(gap, np.abs(rot[-1] + rot[0]).max()) > 2e-3 or np.abs(pos[-1] - pos[0]).max() > 1e-3:
             notes.add(f'{clip.name}: the loop does not close')
     return rot, pos, notes
 

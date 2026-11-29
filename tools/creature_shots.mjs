@@ -111,7 +111,10 @@ const grab = async (name, crop) => {
 };
 const pin = (clip, frame) => page.evaluate(({ clip, frame }) => { const m = window.creatures.models; if (clip) m.pins.set(window.__stage.model, { clip, frame }); else m.pins.delete(window.__stage.model); }, { clip, frame });
 
-const [X, Z, YAW] = [-2, 4, 2.0944]; // a place in the arena whose views from the front round to the left are clear of its pillars out to 25 m
+const moon = await page.evaluate(async () => { const { worldUniforms } = await import('/src/render/worldMaterial.ts'); const l = worldUniforms.uLightDir.value; return Math.atan2(l.x, l.z); });
+// a place in the arena whose views from the front round to the left are clear of its pillars out to 25 m; nearer pictures turn the pair so the moon is on the side the lens sees
+const [X, Z] = [-2, 4];
+const YAW = mode === 'blockout' ? 2.0944 : args.includes('--yaw') ? Number(flag('--yaw', '0')) : moon - 0.45;
 void stage;
 const far = light === 'lantern' ? [2.6, 0] : [-14, 9]; // the investigator: beside them with his lantern, or well away
 const VIEWS = { front: 0, q34: Math.PI / 4, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2, q34b: -Math.PI * 0.75 };
@@ -136,11 +139,13 @@ if (mode === 'blockout') {
   const frames = flag('--frames', '0,8,16,24,32').split(',').map(Number);
   const view = flag('--view', 'q34');
   await place(X, Z, YAW, 2.6, far, VIEWS[view]);
-  await lens(X, Z, YAW, VIEWS[view], Number(flag('--dist', '3.6')), 1.3, 0.9, 50);
+  const a = YAW + VIEWS[view];
+  const [mx, mz] = [X - Math.cos(a) * 1.3, Z + Math.sin(a) * 1.3]; // the model itself, on the lens's left
+  await lens(mx, mz, YAW, VIEWS[view], Number(flag('--dist', '4.6')), 1.3, 0.85, 50);
   for (const f of frames) {
     await pin(what, f);
     await settle(2);
-    await grab(`clip_${what}_${view}_${String(f).padStart(3, '0')}`, [0.1, 0.1, 0.5, 0.8]);
+    await grab(`clip_${what}_${view}_${String(f).padStart(3, '0')}`, [0.28, 0.08, 0.44, 0.84]);
   }
 } else if (mode === 'video') {
   const view = flag('--view', 'q34');

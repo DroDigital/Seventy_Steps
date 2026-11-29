@@ -44,19 +44,28 @@ def build_mesh(mod, work):
     field, origin = sdf.field_of(clay, STEP)
     points, quads = sdf.surface_nets(field, origin, STEP)
     log(f'  clay: {len(points)} points, {len(quads)} quads ({time.time() - t:.1f} s)')
-    extras = mod.extras(sk) if hasattr(mod, 'extras') else []
-    extra_tris = sum(len(e['tris']) for e in extras)
+    extra_tris = getattr(mod, 'EXTRA_TRIS', 0)
     body_p, body_t = mesh_ops.decimate(points, quads, mod.TRIS[0] - extra_tris, smooth=2)
+    extras = mod.extras(sk, body_p, body_t) if hasattr(mod, 'extras') else []  # pieces made by hand on the finished body: a crest, rags
+    assert sum(len(e['tris']) for e in extras) <= extra_tris, 'more added triangles than EXTRA_TRIS allows'
+    extra_tris = sum(len(e['tris']) for e in extras)
     # the body and its added pieces unwrapped together, so they share the page
     all_p, all_t, bone_of = [body_p], [body_t], [np.full(len(body_p), -1)]
     at = len(body_p)
     for e in extras:
         all_p.append(e['points'])
         all_t.append(e['tris'] + at)
-        bone_of.append(np.array([sk.index(b) for b in e['bones']]))
+        bone_of.append(np.array([sk.index(b) if b else -1 for b in e['bones']]))  # (no bone named: weighted from the clay, as the body is)
         at += len(e['points'])
     P, T, fixed = np.concatenate(all_p), np.concatenate(all_t), np.concatenate(bone_of)
-    _, _, corner_uv = mesh_ops.unwrap(P, T)
+    boost = None
+    if hasattr(mod, 'DENSITY'):  # more texels where it is looked at: by the bone a triangle's clay belongs to
+        owner = sk.weights(P, clay)[2]
+        owner[fixed >= 0] = fixed[fixed >= 0]
+        per_bone = np.array([mod.DENSITY.get(n, 1.0) for n in sk.names])
+        boost = per_bone[owner][T].mean(1)
+    P2, T2, corner_uv = mesh_ops.unwrap(P, T, boost=boost)
+    assert len(P2) == len(P) and (T2 == T).all(), 'the unwrap reordered the mesh'
     nb = len(body_t)
     part_of_bone = np.zeros(len(sk.names), np.uint8)
     for i, (name, bones) in enumerate(mod.PARTS.items()):
@@ -81,7 +90,7 @@ def build_mesh(mod, work):
         bi[rigid, 0] = fix[rigid]
         bw[rigid] = [1.0, 0.0, 0.0, 0.0]
         owner[rigid] = fix[rigid]
-        ao = mesh_ops.occlusion(p, smooth, tris)
+        ao = 0.5 + 0.5 * mesh_ops.occlusion(p, smooth, tris)  # (half of it: the texture carries its own shade, and the game's lights the rest)
         ao[rigid] = np.maximum(ao[rigid], 0.75)
         source, uv, out_tris = mesh_ops.split_corners(p, tris, cuv)
         lods.append({'pos': p[source], 'nrm': smooth[source], 'uv': uv, 'ao': ao[source], 'bi': bi[source], 'bw': bw[source],

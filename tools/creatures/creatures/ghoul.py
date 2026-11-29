@@ -19,7 +19,10 @@ ID = 'ghoul'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.87, 0.484  # data/bodies.ts: hunched, scale 2.2
 TRIS = (3000, 1500, 700)
+EXTRA_TRIS = 60  # of the first level's: the crest and the rags, made by hand (extras)
 PAGE = 256
+SKINS = ['base', 'eldritch']
+DENSITY = {'head': 1.5, 'jaw': 1.4, 'earL': 1.3, 'earR': 1.3, 'handL': 1.2, 'handR': 1.2}  # texels to the metre, x the body's: where it is looked at
 
 # joints, left side (+x)
 HIPS = (0.0, 0.80, -0.24)
@@ -48,7 +51,7 @@ def _finger(dx, dz):
     """A finger from the palm along (dx, dz): its knuckle, its bend, its claw's tip on the ground."""
     n = (dx * dx + dz * dz) ** 0.5
     dx, dz = dx / n, dz / n
-    return ((PALM[0] + dx * 0.10, 0.135, PALM[2] + dz * 0.10), (PALM[0] + dx * 0.215, 0.09, PALM[2] + dz * 0.215), (PALM[0] + dx * 0.335, 0.0, PALM[2] + dz * 0.335))
+    return ((PALM[0] + dx * 0.10, 0.135, PALM[2] + dz * 0.10), (PALM[0] + dx * 0.215, 0.09, PALM[2] + dz * 0.215), (PALM[0] + dx * 0.335, 0.014, PALM[2] + dz * 0.335))
 
 
 # a finger: its knuckle, its bend, its claw's tip (the left hand; the thumb turns in)
@@ -118,7 +121,7 @@ def _side() -> Clay:
     c.ball('hockL', HOCK, 0.066, k=0.015)
     c.cone('hockL', HOCK, FETLOCK, 0.062, 0.066, k=0.015)
     c.cone('hoofL', FETLOCK, (0.28, 0.04, -0.03), 0.064, 0.08, k=0.015, squash=(1.0, 0.75), across=(1, 0, 0))
-    c.ball('hoofL', (0.28, 0.036, -0.005), (0.084, 0.04, 0.10), k=0.012)
+    c.ball('hoofL', (0.28, 0.046, -0.005), (0.084, 0.04, 0.10), k=0.012)
     # ear: a long pointed leaf, thin
     c.cone('earL', EAR, EAR_TIP, 0.105, 0.016, k=0.012, squash=(1.0, 0.3), across=(1, 0, 0.5))
     # the face's side: a brow, a cheek, a jowl
@@ -209,5 +212,59 @@ def limbs(sk) -> jointed.Limbed:
     return _LIMBS[id(sk)]
 
 
+CARRY = {'hips': (0.0, -0.045, 0.02), 'chest': (5.0, 0.0, 0.0), 'neck': (-4.0, 0.0, 0.0)}  # how it carries itself: a little deeper than it was modelled, so its arms have give
+
+
 def solve(sk, ch):
+    for name, v in CARRY.items():
+        ch.add(name, v)
     return limbs(sk).solve(sk, ch)
+
+
+def _strip(points, width, bones, taper=0.55, lift=(0.0, 0.0, 0.012)):
+    """A two-sided strip of cloth down `points` (its knot, its middle, its end), `width` across, each row riding the bone named for it."""
+    rows = []
+    for i, p in enumerate(points):
+        w = width * (1.0 if i < len(points) - 1 else taper) / 2
+        rows.append((np.asarray(p) + lift + [-w, 0, 0], np.asarray(p) + lift + [w, 0, 0]))
+    pts = np.array([q for row in rows for q in row])
+    names = [bones[i] for i in range(len(rows)) for _ in range(2)]
+    tris = []
+    for i in range(len(rows) - 1):
+        a, b, c, d = 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3
+        tris += [(a, c, b), (b, c, d)]
+    tris = np.array(tris)
+    back = tris[:, ::-1] + len(pts)  # its other face, on points of its own so each side takes its own light
+    return {'points': np.concatenate([pts, pts - np.asarray(lift) * 0.5]), 'tris': np.concatenate([tris, back]), 'bones': names + names}
+
+
+def extras(sk, body_p, body_t):
+    """What is added by hand to the finished body: the ragged ridge of bristle down the spine, and two strips of a grave's cloth."""
+    out = [_strip(RAGS['ragA'], 0.085, ['ragA', 'ragA2', 'ragA2']), _strip(RAGS['ragB'], 0.07, ['ragB', 'ragB2', 'ragB2'])]
+    # the crest: a saw-edged fin on the body's own middle line, from the nape over the hump to the loins
+    mid = body_p[np.abs(body_p[:, 0]) < 0.07]
+    stations = np.linspace(0.24, -0.44, 12)
+    base = []
+    for z in stations:
+        near = mid[np.abs(mid[:, 2] - z) < 0.05]
+        base.append((0.0, float(near[:, 1].max()) - 0.012, z))
+    base = np.array(base)
+    heights = [0.035, 0.055, 0.045, 0.065, 0.05, 0.035, 0.045, 0.03, 0.035, 0.022, 0.025]
+    pts, tris = [tuple(b) for b in base], []
+    for i, h in enumerate(heights):
+        a, b = base[i], base[i + 1]
+        along = b - a
+        up = np.cross([1.0, 0, 0], along)
+        up = up / np.linalg.norm(up) * (1 if np.cross([1.0, 0, 0], along)[1] > 0 else -1)
+        tip = a + along * 0.62 + up * h
+        pts.append(tuple(tip))
+        tris.append((i, i + 1, len(pts) - 1))
+    pts, tris = np.array(pts), np.array(tris)
+    out.append({'points': np.concatenate([pts + [0.003, 0, 0], pts - [0.003, 0, 0]]), 'tris': np.concatenate([tris, tris[:, ::-1] + len(pts)]), 'bones': [None] * (2 * len(pts))})
+    return out
+
+
+def clips(sk):
+    import ghoul_clips
+    import sys
+    return ghoul_clips.clips(sk, sys.modules[__name__])

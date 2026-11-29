@@ -70,8 +70,10 @@ def decimate(points, faces, target_tris: int, smooth=0):
     return out
 
 
-def unwrap(points, tris, angle=66.0, margin=0.004):
-    """UVs for each corner of each triangle: islands cut where the surface turns, scaled to one texel density, packed."""
+def unwrap(points, tris, angle=66.0, gutter=2.0 / 256, boost=None):
+    """UVs for each corner of each triangle: islands cut where the surface turns (Blender's smart projection), then each brought to
+    one texel density (`boost`, a number for each triangle, gives some more: a face, a hand), turned to its narrowest box and packed
+    here, low and left along a skyline (Blender's own packer left most of a page empty)."""
     bpy = _bpy()
     obj = _object(points, tris)
     obj.data.uv_layers.new(name='uv')
@@ -80,14 +82,93 @@ def unwrap(points, tris, angle=66.0, margin=0.004):
     with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj], selected_editable_objects=[obj]):
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.smart_project(angle_limit=np.radians(angle), island_margin=margin, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-        bpy.ops.uv.select_all(action='SELECT')
-        bpy.ops.uv.average_islands_scale()
-        bpy.ops.uv.pack_islands(margin=margin, rotate=True)
+        bpy.ops.uv.smart_project(angle_limit=np.radians(angle), island_margin=0.002, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode='OBJECT')
-    out = _read(obj, uv=True)
+    points, tris, cuv = _read(obj, uv=True)
     _drop(obj)
-    return out
+    return points, tris, pack(points, tris, cuv, gutter, boost)
+
+
+def islands_of(tris, cuv, tol=1e-5):
+    """Which island each triangle belongs to: triangles that share a point at the same place of the page."""
+    parent = list(range(len(tris)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    seen = {}
+    for t in range(len(tris)):
+        for c in range(3):
+            k = (int(tris[t, c]), round(float(cuv[t, c, 0]) / tol), round(float(cuv[t, c, 1]) / tol))
+            if k in seen:
+                parent[find(t)] = find(seen[k])
+            else:
+                seen[k] = t
+    roots = np.array([find(t) for t in range(len(tris))])
+    _, island = np.unique(roots, return_inverse=True)
+    return island
+
+
+def pack(points, tris, cuv, gutter, boost=None, columns=512):
+    cuv = cuv.copy()
+    island = islands_of(tris, cuv)
+    count = int(island.max()) + 1
+    a3 = 0.5 * np.linalg.norm(np.cross(points[tris[:, 1]] - points[tris[:, 0]], points[tris[:, 2]] - points[tris[:, 0]]), axis=1)
+    e1, e2 = cuv[:, 1] - cuv[:, 0], cuv[:, 2] - cuv[:, 0]
+    a2 = 0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])
+    sizes = []
+    for i in range(count):
+        of = island == i
+        uv = cuv[of].reshape(-1, 2)
+        want = a3[of].sum() * (float(np.mean(boost[of])) ** 2 if boost is not None else 1.0)
+        scale = np.sqrt(want / max(a2[of].sum(), 1e-12)) if a2[of].sum() > 1e-12 else 0.0
+        uv = (uv - uv.mean(0)) * scale
+        best = None
+        for deg in range(0, 90, 6):  # the turn that makes its box smallest
+            a = np.radians(deg)
+            r = uv @ np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+            w, h = np.ptp(r, axis=0)
+            if best is None or w * h < best[0]:
+                best = (w * h, r)
+        r = best[1]
+        if np.ptp(r[:, 0]) < np.ptp(r[:, 1]):
+            r = r[:, ::-1] * [1, -1]  # lying down: a row of the page holds more of them
+        r = r - r.min(0)
+        cuv[of] = r.reshape(-1, 3, 2)
+        sizes.append(np.ptp(r, axis=0))
+    sizes = np.array(sizes)
+    order = np.argsort(-sizes[:, 1])
+
+    def lay(k):
+        """Places every island at `k` times its size on a skyline: their corners' offsets, or None if the page is too small."""
+        sky = np.zeros(columns)
+        at = np.zeros((count, 2))
+        for i in order:
+            w, h = sizes[i] * k + gutter
+            cols = int(np.ceil(w * columns))
+            if cols > columns:
+                return None
+            tops = np.lib.stride_tricks.sliding_window_view(sky, cols).max(1)
+            x = int(np.argmin(tops))
+            if tops[x] + h > 1.0:
+                return None
+            at[i] = (x / columns + gutter / 2, tops[x] + gutter / 2)
+            sky[x:x + cols] = tops[x] + h
+        return at
+    lo, hi = 0.0, 1.0 / max(sizes.max(), 1e-9)
+    for _ in range(18):
+        mid = (lo + hi) / 2
+        if lay(mid) is None:
+            hi = mid
+        else:
+            lo = mid
+    at = lay(lo)
+    for i in range(count):
+        of = island == i
+        cuv[of] = cuv[of] * lo + at[i]
+    return cuv
 
 
 def lighter(points, tris, corner_uv, target_tris: int):
