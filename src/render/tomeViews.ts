@@ -24,7 +24,11 @@ export interface TomeFx {
 }
 
 export interface TomeViews {
-  /** `time`: render seconds (it stands still while the world does); `reading`: a page is open; `eye`: where the investigator is. */
+  /**
+   * `time`: render seconds (it stands still while the world does); `reading`: a page is open; `eye`: where the investigator is. The world stands
+   * still while a page is read (main.ts), so a book goes on by the wall's clock then: a held one riffles and burns brighter behind its page
+   * (Codex's review of PR #333: by `time` alone it hung frozen until the page was put away). Its glyphs, which are the world's particles, wait.
+   */
   update(time: number, reading: boolean, eye: { x: number; z: number }): void;
   /** For a script and the debug hooks: how many books hang, are held for a page, and are shutting. */
   readonly counts: { standing: number; held: number; closing: number };
@@ -58,7 +62,7 @@ function burst(fx: TomeFx, b: Book, rnd: () => number): void {
   fx.particles.spawn({ x, y, z, life: 0.6, size: 0.3, grow: 6, color: TOME_LOOK.glow, alpha: 0.7, glow: true, shape: 'ring', thick: 0.1 });
 }
 
-export function createTomeViews(scene: THREE.Scene, g: Game, fx: TomeFx): TomeViews {
+export function createTomeViews(scene: THREE.Scene, g: Game, fx: TomeFx, now: () => number = () => performance.now() / 1000): TomeViews {
   const halos = createHalos(24, 0.6); // the glow about each, soft through the mist
   const warm = buildBook('', { x: 0, y: -1e4, z: 0 }, 0, 0); // one book far below the world, never seen: its shaders are compiled with the scene's, not as the first tome comes into view
   warm.root.userData.warm = true;
@@ -68,6 +72,8 @@ export function createTomeViews(scene: THREE.Scene, g: Game, fx: TomeFx): TomeVi
   const held: { book: Book; wait: number }[] = [];
   const closing: Closing[] = [];
   let last: number | null = null;
+  let lastWall: number | null = null;
+  let clock = 0; // the books' own time: the render's, and the wall's while the world stands still for a page
 
   g.events.on('Read', ({ name }) => {
     const b = byName.get(name);
@@ -75,11 +81,11 @@ export function createTomeViews(scene: THREE.Scene, g: Game, fx: TomeFx): TomeVi
   });
 
   /** A book that hangs: it moves, glows, and lets its glyphs go if the investigator is near. */
-  const hang = (b: Book, time: number, dt: number, eye: { x: number; z: number }, reading: boolean): void => {
+  const hang = (b: Book, time: number, dt: number, eye: { x: number; z: number }, reading: boolean, live: boolean): void => {
     const near = animate(b, time, dt, eye, reading);
     const p = b.root.position;
     halos.put(p.x, b.book.position.y + p.y + 0.1, p.z, 1.2 + 0.5 * b.held, TOME_LOOK.glow, TOME.halo * b.glow);
-    if (near > TOME.lifeReach || (b.glyph -= dt * (1 + 5 * b.held)) > 0) return;
+    if (!live || near > TOME.lifeReach || (b.glyph -= dt * (1 + 5 * b.held)) > 0) return; // (no glyph is let go into a world that stands still: it would hang where it was born)
     b.glyph = TOME.glyphs[0] + Math.random() * (TOME.glyphs[1] - TOME.glyphs[0]);
     glyph(fx, b, Math.random, b.held > 0.5);
   };
@@ -97,8 +103,14 @@ export function createTomeViews(scene: THREE.Scene, g: Game, fx: TomeFx): TomeVi
       },
     },
     update(time, reading, eye) {
-      const dt = last === null ? 0 : Math.min(0.1, Math.max(0, time - last));
+      const real = now();
+      const wall = lastWall === null ? 0 : Math.min(0.1, Math.max(0, real - lastWall));
+      lastWall = real;
+      const moved = last === null ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
+      const live = moved > 0;
+      const dt = live || !reading ? moved : wall;
+      clock += dt;
       const c = g.ecs.c;
       halos.begin();
       for (const [id, b] of stands) {
@@ -121,9 +133,9 @@ export function createTomeViews(scene: THREE.Scene, g: Game, fx: TomeFx): TomeVi
           byName.set(t.name, b);
         }
         b.root.visible = d <= TOME.reach * 1.15;
-        if (b.root.visible) hang(b, time, dt, eye, false);
+        if (b.root.visible) hang(b, clock, dt, eye, false, live);
       }
-      for (const h of held) hang(h.book, time, dt, eye, reading); // (a held one riffles while its page is read)
+      for (const h of held) hang(h.book, clock, dt, eye, reading, live); // (a held one riffles while its page is read)
       if (!reading) {
         for (let i = held.length - 1; i >= 0; i--) {
           if ((held[i].wait += dt) < TOME.close.hold) continue;

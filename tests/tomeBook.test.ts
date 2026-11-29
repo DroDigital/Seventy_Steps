@@ -188,6 +188,41 @@ describe('the book that hangs where a tome lies', () => {
     expect(far.spawned).toHaveLength(0);
   });
 
+  it('goes on by the wall\'s clock while the world stands still for its page: it riffles and burns brighter, and lets no glyph go (Codex on PR #333)', () => {
+    const spawned: ParticleSpec[] = [];
+    const g = createGame();
+    for (const id of [...g.ecs.c.tome.keys()]) g.ecs.despawn(id);
+    const scene = new THREE.Scene();
+    let wall = 0;
+    const views = createTomeViews(scene, g, { audio: { recipe: () => true } as unknown as GameAudio, particles: { spawn: (p: ParticleSpec) => void spawned.push(p), update() {} } as unknown as Particles }, () => wall);
+    const me = (): { x: number; z: number } => g.ecs.c.transform.get(g.player.id)!.pos;
+    spawnTome(g, tome);
+    place(g, g.player.id, tome.x, tome.z - 0.8, 0);
+    let time = 0;
+    for (let i = 0; i < 30; i++) (wall += 1 / 60), views.update((time += 1 / 60), false, me());
+    steps(g, 3); // taken up
+    const root = scene.children.find((c) => c.userData.tome === tome.name)!;
+    let leaves: THREE.BufferGeometry | undefined;
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.geometry.getAttribute('position') as THREE.BufferAttribute).usage === THREE.DynamicDrawUsage) leaves = m.geometry;
+    });
+    const snap = (): string => [...(leaves!.getAttribute('position').array as Float32Array)].map((v) => v.toFixed(3)).join();
+    const before = spawned.length;
+    const seen = new Set<string>();
+    for (let i = 0; i < 120; i++) { // two seconds of reading: the render's time does not move, the wall's does
+      wall += 1 / 60;
+      views.update(time, true, me());
+      seen.add(snap());
+    }
+    expect(views.counts.held).toBe(1);
+    expect(seen.size).toBeGreaterThan(60); // its leaves riffle
+    expect(spawned.length).toBe(before); // and nothing is born into the still world
+    const still = snap();
+    for (let i = 0; i < 30; i++) views.update(time, false, me()); // a world held still for another reason (a pause): the book stands with it
+    expect(snap()).toBe(still);
+  });
+
   it('is dropped at once, and what was made for it disposed, if it leaves the world without being read', () => {
     const r = rig();
     const id = spawnTome(r.g, tome);
