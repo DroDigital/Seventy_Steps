@@ -64,6 +64,7 @@ export const rules: readonly PruneRule[] = [
   ...storyTable('creaturesLast', entities),
   ...storyTable('pois', kept('pois')),
   ...storyTable('poisMore', kept('pois')),
+  ...storyTable('poisWorks', kept('pois')), // (the monuments' lines: docs/MONUMENTS.md)
   ...storyTable('deaths', realmsOrOther()),
   ...storyTable('blows', entities),
   ...storyTable('blowsMore', entities),

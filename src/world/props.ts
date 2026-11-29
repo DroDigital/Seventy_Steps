@@ -58,7 +58,12 @@ export interface SetLook {
   stretch?: readonly [number, number, number]; // times its scale along x, y, z in its own frame (a column made taller, a wall made longer): the boss places, round 71
   flame?: number; // the size of the flame it carries when `lit` (metres across, 0.3 the default; round 87: read as a multiple of the pixel flame's own size, between half and twice, `flameSize` in render/fireSpot.ts)
   dye?: Dye; // the colour of its cloth, metal, bone and glow, where it is not the region's
+  v?: number; // a built piece's variant (the monuments' pieces: render/workShapes*.ts)
+  stuff?: Stuff; // what a monument's wall or roof is built of, where it is not stone
 }
+
+/** What a monument's piece may be built of (a prop material of render/propShapes.ts). */
+export type Stuff = 'stone' | 'brick' | 'clapboard' | 'shingle' | 'wood' | 'rock' | 'slab' | 'cobble' | 'metal' | 'bone';
 
 /** What a model's cloth, metal, bone and glowing faces are laid over, where the place has its own (`tint` is the stone's). */
 export type Dye = Partial<Record<'cloth' | 'metal' | 'bone' | 'glow' | 'wood', readonly [number, number, number]>>;

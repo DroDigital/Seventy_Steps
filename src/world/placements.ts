@@ -123,13 +123,15 @@ export interface WorldLayout {
   dream: Place | null; // where a dreamer arrives: the first room of the Stairs of Slumber
   errors: string[];
   chunk(cx: number, cz: number): ChunkStatics;
+  /** Lays a pad a region's plan asks for once it is laid (a monument's level ground: world/monumentPlan.ts): the terrain flattens to it from then on. */
+  lay(p: Pad): void;
 }
 
 const EMPTY: ChunkStatics = { colliders: [], pads: [], dungeons: [], spawns: [] };
 const PAD = { sign: [4, 6], gate: [5, 6], tome: [2.5, 4], ally: [3, 4], dungeon: 12 } as const;
 
 function build(): WorldLayout {
-  const w: WorldLayout = { signs: [], gates: [], tomes: [], arenas: [], dungeons: [], spawns: [], pads: [], pieces: [], shortcuts: [], dream: null, errors: [], chunk: () => EMPTY };
+  const w: WorldLayout = { signs: [], gates: [], tomes: [], arenas: [], dungeons: [], spawns: [], pads: [], pieces: [], shortcuts: [], dream: null, errors: [], chunk: () => EMPTY, lay: () => undefined };
   const buckets = new Map<number, ChunkStatics>();
   const doorways: Collider[] = []; // what the dungeons' doors keep open: no collision, but nothing is set in them
   const bucket = (r: Rect, add: (b: ChunkStatics) => void): void => {
@@ -263,6 +265,7 @@ function build(): WorldLayout {
       if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };
     }
   }
+  w.lay = (p) => bucket(padBounds(p), (b) => b.pads.push(p)); // (not among `w.pads`, which the regions' plans keep off: a monument finds its ground last of all in its region, so nothing laid before it moves)
   w.chunk = (cx, cz) => buckets.get(chunkKey(cx, cz)) ?? EMPTY;
   return w;
 }

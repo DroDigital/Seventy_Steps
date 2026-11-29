@@ -11,7 +11,7 @@ import type { Collider } from '../src/world/colliders';
 import { createWorldCollision } from '../src/world/worldCollision';
 import { goTo, record, run } from './worldHelpers';
 
-const FITTING = ['arkham_ghoul_warren', 'dunwich_farmhouse', 'hub_laboratory', 'innsmouth_refinery', 'mountains_wrecked_camp', 'providence_catacombs', 'vermont_martense'];
+const FITTING = ['arkham_ghoul_warren', 'arkham_illegible_tomb', 'dunwich_farmhouse', 'dunwich_mill', 'hub_laboratory', 'hub_theatre', 'innsmouth_refinery', 'innsmouth_sumatra_queen', 'mountains_wrecked_camp', 'providence_arcade', 'providence_catacombs', 'vermont_cold_furnace', 'vermont_martense']; // (and six of the waking world's monuments, where men worked by a lamp: docs/MONUMENTS.md)
 
 /** Whether (x, z), with a margin `m`, lies inside a collider's footprint (its own frame for a turned box). */
 function inside(c: Collider, x: number, z: number, m: number): boolean {
