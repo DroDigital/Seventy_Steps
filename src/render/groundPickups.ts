@@ -82,8 +82,12 @@ function chest(hue: Rgb, shard: boolean): Figure {
   if (shard) { // the trapezohedron's shard: a black stone of many faces, turning slowly over the chest, its red veins lit from within
     const stone = group(f.root, 'shard-stone');
     stone.position.y = 0.72;
-    part(f, stone, color(new THREE.DodecahedronGeometry(0.075, 0).scale(0.8, 1.25, 0.8), scaleRgb(BASE.charcoal, 0.7)), 'stone');
-    part(f, stone, color(new THREE.OctahedronGeometry(0.055, 0).scale(0.55, 1.45, 0.55).rotateY(0.4), mixRgb(hue, [0.7, 0.05, 0.08], 0.5)), 'cloth', 1);
+    part(f, stone, color(new THREE.DodecahedronGeometry(0.095, 0).scale(0.8, 1.3, 0.8), scaleRgb(BASE.charcoal, 0.7)), 'stone');
+    const veins: THREE.BufferGeometry[] = []; // its red striations: three slivers of light that break its faces, so it is known in the dark
+    for (const [a, tilt] of [[0, 0.45], [2.1, -0.35], [4.2, 0.25]] as const) {
+      veins.push(color(new THREE.OctahedronGeometry(0.03, 0).scale(0.3, 3.4, 0.3).rotateZ(tilt).translate(Math.sin(a) * 0.058, 0, Math.cos(a) * 0.058), mixRgb(hue, [0.85, 0.08, 0.1], 0.55)));
+    }
+    part(f, stone, mergeGeometries(veins), 'cloth', 1);
   }
   return f;
 }
