@@ -19,6 +19,16 @@ export interface Veil {
   met?: string; // one spoken with first (data/npcs.ts): a door sealed until then (round 123: Nasht and Kaman-Thah keep the way on down from the Cavern of Flame)
 }
 
+/** A reliquary: Echoes, and with the deeper ones star-stones and a shard of the Shining Trapezohedron (systems/arms.ts). */
+export interface Hoard {
+  echoes: number;
+  stones?: number;
+  shard?: true;
+}
+
+/** A reliquary's name among the things taken (`overworld.read`). */
+export const reliquaryName = (dungeon: string, room: string): string => `Reliquary: ${dungeon}/${room}`;
+
 export interface RoomDef {
   id: string;
   kind: RoomKind;
@@ -38,6 +48,7 @@ export interface RoomDef {
   sign?: { id: string; name: string; rest?: readonly [u: number, v: number] }; // an Elder Sign (`rest`: where one rises at it, across and along the room, if not its kind's place: 2026-11-27, the signs moved clear of a corridor's walls kept the place they were risen at, which the land's roads are laid to)
   gate?: { id: string; name: string; to: string };
   tome?: { name: string; insight: number };
+  hoard?: Hoard; // what a secret room keeps beside its tome (2026-11-29: a way that wants more insight holds more; data/veilLoot.ts)
   vial?: string; // a Silver Vial lies here (its unique name): one more dose of West's Reagent
   weapon?: string; // a weapon lies here (data/weapons.ts)
   words?: string; // said as the investigator first comes in (round 12: the Seventy Steps were nine unmarked rooms)

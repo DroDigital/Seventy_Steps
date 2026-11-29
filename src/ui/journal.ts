@@ -6,7 +6,7 @@
  * 2026-11-28: the Journey tab (ui/journeyPage.ts): the journey's parts, the investigator's standing, and the realms as they deepen.
  */
 
-import { DOCUMENTS, documentSkin } from '../data/documents';
+import { DOCUMENTS } from '../data/documents';
 import { QUESTS } from '../data/quests';
 import type { Game } from '../systems/components';
 import { parts } from '../systems/journey';
@@ -14,7 +14,7 @@ import { mainLead } from '../systems/lead';
 import { canTrack, isDone, stageOf, track, UNSTARTED } from '../systems/quests';
 import { ENTITIES } from '../data/registry';
 import { bestiaryPage, beheld } from './bestiaryPage';
-import { documentPage, showNote } from './dialogue';
+import { documentPage, showDocument } from './dialogue';
 import { fieldGuideBody } from './fieldGuide';
 import { journeyBody, partName, roman } from './journeyPage';
 import { keyLayout } from '../core/bindings';
@@ -65,7 +65,7 @@ export function journalPage(g: Game, back: () => void, show: (p: Page) => void, 
         const some = read.filter((n) => DOCUMENTS[n].kind === kind);
         if (!some.length) continue;
         heading(body, t(head, { n: some.length })).style.margin = '12px 14px 4px';
-        for (const name of some) button(body, story(name), () => (documentSkin(DOCUMENTS[name]) === 'paper' ? showNote(name, t('keys.back')) : show(documentPage(name, () => show(page)))));
+        for (const name of some) button(body, story(name), () => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))));
       }
     } else if (at === 3) {
       fieldGuideBody(body, g, show, page);

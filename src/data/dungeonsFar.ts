@@ -16,7 +16,7 @@ export const FAR_DUNGEONS: readonly DungeonDef[] = [
       room('angles', 'hall', 'shore', 'n', { spawns: ['deep_one', 'star_spawn'] }),
       room('crypts', 'well', 'angles', 'w', { spawns: ['cthulhu_cultist'] }),
       room('star_tomb', 'corridor', 'crypts', 'w', { spawns: ['star_spawn'] }),
-      room('monolith', 'hall', 'star_tomb', 's', { hidden: { minInsight: 5 }, tome: { name: "Johansen's Narrative", insight: 1 } }),
+      room('monolith', 'hall', 'star_tomb', 's', { hidden: { minInsight: 32 }, tome: { name: "Johansen's Narrative", insight: 1 }, hoard: { echoes: 6000, shard: true } }),
       room('wrong', 'bridge', 'angles', 'e', { hidden: { maxSanity: 40 } }),
       room('reliquary', 'hall', 'wrong', 'e', { tome: { name: "R'lyehian Tablet", insight: 1 } }),
       stair('climb', 'angles', 'n', 4),
@@ -42,7 +42,7 @@ export const FAR_DUNGEONS: readonly DungeonDef[] = [
       room('fungus', 'hall', 'landing', 'e', { sign: { id: 'yuggoth_cities', name: 'Fungoid Cities' } }),
       room('hive', 'corridor', 'fungus', 's', { spawns: ['mi_go', 'yekubian'] }),
       room('surgery', 'hall', 'hive', 's', { spawns: ['mi_go', 'mi_go', 'being_from_beyond'], words: 'THE SURGERY OF THE OUTER ONES' }),
-      room('brain_rack', 'corridor', 'surgery', 'e', { hidden: { minInsight: 5 }, tome: { name: "The Outer Ones' Ledger", insight: 1 } }),
+      room('brain_rack', 'corridor', 'surgery', 'e', { hidden: { minInsight: 36 }, tome: { name: "The Outer Ones' Ledger", insight: 1 }, hoard: { echoes: 7000, shard: true } }),
       room('pits', 'pit', 'fungus', 'n', { spawns: ['venusian_man_lizard'] }),
       room('spore_field', 'hall', 'pits', 'n', { spawns: ['venusian_man_lizard', 'venusian_man_lizard'] }),
       room('pitch_bridge', 'bridge', 'spore_field', 'n', { spawns: ['mi_go'] }),
@@ -66,7 +66,7 @@ export const FAR_DUNGEONS: readonly DungeonDef[] = [
       room('drift', 'corridor', 'antechamber', 'w', { spawns: ['being_from_beyond', 'being_from_beyond'] }),
       room('spheres', 'well', 'drift', 'w', { spawns: ['dhole'] }),
       stair('eddies', 'spheres', 'w', -5),
-      room('nadir', 'hall', 'eddies', 'w', { spawns: ['cat_from_saturn', 'cat_from_saturn', 'flying_polyp'], words: 'THE NADIR' }),
+      room('nadir', 'hall', 'eddies', 'w', { hidden: { minInsight: 48 }, hoard: { echoes: 10000, stones: 3, shard: true }, spawns: ['cat_from_saturn', 'cat_from_saturn', 'flying_polyp'], words: 'THE NADIR' }), // (2026-11-29: the deepest thing insight keeps, at the foot of the Void; it lay open, with a dead end's casket)
       room('lattice', 'corridor', 'antechamber', 'e', { spawns: ['being_from_beyond'], lurk: ['yekubian'] }), // (round 127: 'Umr's hall stays across the span north of the First Gate, the quest's own words: a bridge is entered only at its ends)
       room('mirrors', 'hall', 'lattice', 'e', { hidden: { maxSanity: 40 }, tome: { name: "The Silver Key's Inscription", insight: 2 } }),
       room('span', 'bridge', 'antechamber', 'n'), // round 70: the only way to 'Umr's hall, so no insight is asked of it (it was minInsight 3, and a mind that had spent its insight could not reach any ending)

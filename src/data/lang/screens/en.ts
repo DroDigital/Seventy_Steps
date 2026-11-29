@@ -41,6 +41,7 @@ export const EN_SCREENS = {
   'sign.noEchoesLevel': 'Not enough Echoes: the next level costs {cost}, and you carry {have}.',
   'sign.held1': 'Insight holds 1 hidden passage open. Spending it shuts it.',
   'sign.heldN': 'Insight holds {n} hidden passages open. Spending it shuts them.',
+  'sign.wants': 'Something still hidden wants {need} insight held. You hold {n}.',
   'sign.shuts1': 'Spending {cost} insight shuts {list} again, before you have passed it.',
   'sign.shutsN': 'Spending {cost} insight shuts {list} again, before you have passed them.',
   'sign.noInsight': 'Not enough insight: {cost}, and you hold {have}. Insight comes of tomes, and of what the mind has borne.',

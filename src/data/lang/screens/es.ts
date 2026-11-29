@@ -36,6 +36,7 @@ export const ES_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.noEchoesLevel': 'No hay Ecos suficientes: el siguiente nivel cuesta {cost}, y llevas {have}.',
   'sign.held1': 'El discernimiento mantiene abierto 1 pasaje oculto. Gastarlo lo cierra.',
   'sign.heldN': 'El discernimiento mantiene abiertos {n} pasajes ocultos. Gastarlo los cierra.',
+  'sign.wants': 'Algo aún oculto pide {need} de discernimiento conservado. Tienes {n}.',
   'sign.shuts1': 'Gastar {cost} de discernimiento vuelve a cerrar {list}, antes de que lo hayas cruzado.',
   'sign.shutsN': 'Gastar {cost} de discernimiento vuelve a cerrar {list}, antes de que los hayas cruzado.',
   'sign.noInsight': 'No hay discernimiento suficiente: {cost}, y tienes {have}. El discernimiento viene de los tomos, y de lo que la mente ha soportado.',

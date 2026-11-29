@@ -13,7 +13,7 @@ import { LORE, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '..
 import { hasLineOfSight } from '../world/colliders';
 import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents } from './components';
 import { aimPoint, playerEye, viewAngle } from './lockOn';
-import { takeUp } from './arms';
+import { giveStones, takeUp } from './arms';
 import { grantKeepsake, oilCarry } from './keepsakes';
 import { giveRounds } from './gun';
 import { addVial } from './reagent';
@@ -86,6 +86,7 @@ export function insightSystem(g: Game): void {
       g.overworld?.read.add(t.name); // taken for good
       g.events.emit('Echoes', { change: 'earned', amount: t.echoes, total: g.player.echoes });
       g.events.emit('Notice', { text: tr('n.cache', { n: t.echoes }) });
+      if (t.stones) giveStones(g, t.stones); // a reliquary's star-stones (2026-11-29)
       if (t.shard) { // a shard of the Shining Trapezohedron lay with them (2026-11-29): a weapon's level past its fifth, at an Elder Sign
         g.player.shards++;
         g.events.emit('Notice', { text: tr('n.shard', { n: g.player.shards }) });
@@ -174,11 +175,11 @@ function takeRounds(g: Game, t: { rounds?: number; warned?: number }): boolean {
 }
 
 /** Puts a tome in the world. */
-export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; shard?: boolean; weapon?: string; rounds?: number; oil?: number; keep?: string }): Entity {
+export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; stones?: number; shard?: boolean; weapon?: string; rounds?: number; oil?: number; keep?: string }): Entity {
   const e = g.ecs.spawn();
   const pos = { x: t.x, y: g.world.ground(t.x, t.z), z: t.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: t.yaw, prevYaw: t.yaw });
-  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, shard: t.shard, weapon: t.weapon, rounds: t.rounds, oil: t.oil, keep: t.keep });
+  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, oil: t.oil, keep: t.keep });
   g.ecs.c.model.set(e, t.keep ? 'keepsake' : t.vial ? 'vial' : t.echoes ? (t.shard ? 'shardCache' : 'cache') : t.rounds ? 'ammo' : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');
   return e;
 }

@@ -11,6 +11,7 @@ import { story, t } from '../core/i18n';
 import { wordMoments } from '../core/pace';
 import { DOCUMENTS, documentSkin } from '../data/documents';
 import { paper } from './skins/paper';
+import { tome } from './skins/tome';
 import { spokenFor } from '../data/speechLines';
 import type { Game } from '../systems/components';
 import { BONE } from './hudKit';
@@ -42,10 +43,21 @@ const LATE = 600; // ms a line waits for its recording to begin before it is sai
 export const notePaper: { screen: Screen | null } = { screen: null };
 const letterScreen = (): Screen => (notePaper.screen ??= createScreen(8, '#050506cc', undefined, true, false, paper));
 
-/** A note (a letter, a clipping, a report) on its burnt paper. `label` is its button: from the world it is put away; from the journal it goes back to the journal (which stays open beneath it). */
-export function showNote(name: string, label = `${glyph('interact')} · ${t('talk.putAway')}`): void {
-  const screen = letterScreen();
+/** The one grimoire, shared by every tome (2026-11-29): an open book (skins/tome.ts). Cleared with `notePaper` by a host that rebuilds its menus. */
+export const tomeBook: { screen: Screen | null } = { screen: null };
+const bookScreen = (): Screen => (tomeBook.screen ??= createScreen(8, '#050506cc', undefined, true, false, tome));
+
+/**
+ * A note (a letter, a clipping, a report) on its burnt paper, or a tome in its open book; false for one that asks for the plain page, which its
+ * caller shows. `label` is its button: from the world it is put away; from the journal it goes back to the journal (which stays open beneath it).
+ */
+export function showDocument(name: string, label = `${glyph('interact')} · ${t('talk.putAway')}`): boolean {
+  const doc = DOCUMENTS[name];
+  const skin = doc ? documentSkin(doc) : 'plain';
+  if (skin === 'plain') return false;
+  const screen = skin === 'tome' ? bookScreen() : letterScreen();
   screen.show(documentPage(name, () => screen.close(), label));
+  return true;
 }
 
 export function createDialogue(g: Game): Dialogue {
@@ -158,19 +170,18 @@ export function createDialogue(g: Game): Dialogue {
     const doc = DOCUMENTS[name];
     if (!doc) return;
     g.sheltered = true; // at once, as for a talk: a page opened within a step holds the investigator safe for the rest of it
-    if (documentSkin(doc) === 'paper') showNote(name);
-    else read.show(documentPage(name, () => read.close(), `${glyph('interact')} · ${t('talk.putAway')}`));
+    if (!showDocument(name)) read.show(documentPage(name, () => read.close(), `${glyph('interact')} · ${t('talk.putAway')}`));
   });
 
   return {
     get open() {
-      return talk.open || read.open || !!notePaper.screen?.open;
+      return talk.open || read.open || !!notePaper.screen?.open || !!tomeBook.screen?.open;
     },
     get talking() {
       return talk.open;
     },
     get reading() {
-      return read.open || !!notePaper.screen?.open;
+      return read.open || !!notePaper.screen?.open || !!tomeBook.screen?.open;
     },
   };
 }

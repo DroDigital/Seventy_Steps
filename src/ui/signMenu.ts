@@ -20,7 +20,7 @@ import { courtEndings } from '../systems/endings';
 import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
 import type { Game } from '../systems/components';
 import { buyUpgrade, upgradeName } from '../systems/insight';
-import { closedBy, heldOpen, listed } from '../systems/veil';
+import { closedBy, heldOpen, listed, nextNeed } from '../systems/veil';
 import { MEASURE_LEVELS } from '../systems/measure';
 import { currentLead } from '../systems/lead';
 import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nextLevelCost } from '../systems/levels';
@@ -88,6 +88,8 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     const read = g.overworld?.read;
     const open = heldOpen(g.mind.insight, read);
     if (open.length) el(panel, 'div', open.length === 1 ? t('sign.held1') : t('sign.heldN', { n: open.length }), 'opacity:.6;font-size:12px;line-height:1.5;padding:0 14px 4px');
+    const next = nextNeed(g.mind.insight, read); // what the nearest thing still hidden wants (2026-11-29: the deep passages want much, and it is held, not paid)
+    if (next !== undefined && g.mind.insight > 0) el(panel, 'div', t('sign.wants', { need: next, n: g.mind.insight }), 'opacity:.6;font-size:12px;line-height:1.5;padding:0 14px 4px');
     for (const id of Object.keys(UPGRADES) as UpgradeId[]) {
       const u = UPGRADES[id];
       const level = g.mind.upgrades[id];

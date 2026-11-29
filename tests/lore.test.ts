@@ -59,9 +59,9 @@ describe('what insight is for once the Mind is grown (round 61)', () => {
 
   it('never takes the insight an upgrade not yet bought would have cost: it is bought first, and what is left is offered', () => {
     const g = createWorldGame();
-    changeInsight(g, 40, 'debug', 'test');
+    changeInsight(g, PASSAGE_NEED + 40, 'debug', 'test');
     const owed = insightKept(g) - PASSAGE_NEED;
-    expect(surplusInsight(g)).toBe(40 - PASSAGE_NEED - owed);
+    expect(surplusInsight(g)).toBe(40 - owed);
     expect(offerInsight(g)).toBeGreaterThan(0);
     expect(g.mind.insight).toBe(PASSAGE_NEED + owed); // the upgrades can still all be bought
     for (let i = 0; i < 20; i++) (['resolve', 'draught'] as const).forEach((id) => buyUpgrade(g, id));

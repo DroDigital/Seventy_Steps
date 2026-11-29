@@ -36,6 +36,7 @@ export const FR_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.noEchoesLevel': 'Pas assez d’Échos : le niveau suivant coûte {cost}, et vous en portez {have}.',
   'sign.held1': 'Le discernement tient 1 passage caché ouvert. Le dépenser le referme.',
   'sign.heldN': 'Le discernement tient {n} passages cachés ouverts. Le dépenser les referme.',
+  'sign.wants': 'Une chose encore cachée demande {need} de discernement gardé. Vous en tenez {n}.',
   'sign.shuts1': 'Dépenser {cost} de discernement referme {list}, avant que vous ne l’ayez franchi.',
   'sign.shutsN': 'Dépenser {cost} de discernement referme {list}, avant que vous ne les ayez franchis.',
   'sign.noInsight': 'Pas assez de discernement : {cost}, et vous en avez {have}. Le discernement vient des grimoires, et de ce que l’esprit a enduré.',

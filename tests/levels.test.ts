@@ -69,9 +69,10 @@ describe('levels bought with Echoes (systems/levels.ts)', () => {
   });
 
   it('every dungeon with a free room keeps an Echo cache, and taking one pays once', () => {
-    const caches = worldLayout().tomes.filter((t) => t.echoes);
+    const caches = worldLayout().tomes.filter((t) => t.echoes && t.name.startsWith('Echoes: '));
+    const kept = worldLayout().tomes.filter((t) => t.echoes && /^(Echoes|Reliquary): /.test(t.name)); // (2026-11-29: a dead end behind an insight veil keeps a reliquary where its casket lay: the Void's nadir)
     const roomy = DUNGEONS.filter((d) => d.rooms.some((r) => r.from && !r.sign && !r.gate && !r.boss && !r.tome && !r.vial && !r.ally));
-    expect(new Set(caches.map((t) => t.name.replace(/^Echoes: /, '').split('/')[0]))).toEqual(new Set(roomy.map((d) => d.id)));
+    expect(new Set(kept.map((t) => t.name.replace(/^(Echoes|Reliquary): /, '').split('/')[0]))).toEqual(new Set(roomy.map((d) => d.id)));
     const g = createWorldGame();
     const t = caches[0];
     const cache = [...g.ecs.c.tome].find(([, x]) => x.name === t.name)![0];
