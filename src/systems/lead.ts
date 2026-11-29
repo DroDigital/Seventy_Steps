@@ -11,6 +11,8 @@ import { distXZ, type XZ } from '../core/geom';
 import { ARENA_WAYS } from '../data/arenaWaysAll';
 import { DISCOVERIES } from '../data/discoveriesAll';
 import { NPCS } from '../data/npcs';
+import { getEntity } from '../data/registry';
+import { getRegion } from '../data/regions';
 import { QUESTS, type Goal } from '../data/quests';
 import { courtPoint } from '../world/arenaWay';
 import { stepPlace } from '../world/discoveryPlan';
@@ -21,6 +23,7 @@ import { placeKey, wayTo } from './leadWay';
 import { isDone, stageOf, UNSTARTED } from './quests';
 import { SEAL_REGIONS, sealBroken, sealsBroken } from './sealCount';
 import { COURT_SIGN, ended } from './endings';
+import { horrorGrade, horrorStanding } from './threat';
 import { wayRuns } from './ways';
 
 export interface Lead {
@@ -82,20 +85,27 @@ function bossPlace(boss: string): XZ | null {
 
 const me = (g: Game): XZ => g.ecs.c.transform.get(g.player.id)!.pos;
 
-/** The seals' goal: how many have fallen, and the nearest great horror whose seal still holds (in the investigator's own realm first). */
+/**
+ * The seals' goal: how many have fallen, and which horror to go for next. 2026-11-28: it was the nearest in metres, whatever it asked;
+ * now it is the nearest among those within the investigator's strength (their own realm's first) or, when none is, the one that asks
+ * least (systems/threat.ts), and the line names it and its realm.
+ */
 function sealLead(g: Game, count: number, note: string): Omit<Lead, 'title'> {
   const [from, here] = [me(g), placeKey(me(g))];
-  let [at, best]: [XZ | null, number] = [null, Infinity];
+  let best: { at: XZ; boss: string; region: string; score: number } | null = null;
   for (const r of SEAL_REGIONS) {
     if (sealBroken(g, r.id)) continue;
     for (const b of r.bosses) {
       const p = bossPlace(b);
       if (!p) continue;
       const far = distXZ(p, from) + (placeKey(p) === here ? 0 : 1e6); // another realm's only once this one has none
-      if (far < best) [at, best] = [p, far];
+      const score = horrorGrade(g, b) === 'within' ? far : 1e9 + (horrorStanding(b) ?? 0) * 1e7 + far; // what asks more than they have: the least of it first
+      if (!best || score < best.score) best = { at: p, boss: b, region: r.id, score };
     }
   }
-  return { text: `${story(note)} ${t('lead.fallen', { n: Math.min(count, sealsBroken(g)), of: count })}`, at: at && wayTo(g, from, at), goal: { kind: 'seals', count } };
+  const fallen = t('lead.fallen', { n: Math.min(count, sealsBroken(g)), of: count });
+  const next = best ? ` ${t('lead.sealNext', { name: story(getEntity(best.boss)?.name ?? best.boss), realm: story(getRegion(best.region)?.name ?? best.region) })}` : '';
+  return { text: `${story(note)} ${fallen}${next}`, at: best && wayTo(g, from, best.at), goal: { kind: 'seals', count } };
 }
 
 /** The lead a quest's open stage gives: what to do, and where. */
@@ -112,16 +122,22 @@ function stageLead(g: Game, id: string, stage: number): Lead {
 }
 
 /**
- * The main line's next step, or null once the dream has ended (or out of the open world). Round 70: a quest the investigator has gone past
- * (a later one begun or done: Keziah put down before Gilman was asked, the stair taken before the Sleepers were) no longer leads; it waits
- * for whoever has it to give, marked over their head, and the lead goes on to where the investigator is.
+ * The main quests the line may be at, in their order, each with its stage (`UNSTARTED`: not yet asked of the investigator). Round 70: a quest
+ * the investigator has gone past (a later one begun or done: Keziah put down before Gilman was asked, the stair taken before the Sleepers
+ * were) is not among them; it waits for whoever has it to give, marked over their head, and the line goes on to where the investigator is.
  */
+export function mainSteps(g: Game): { id: string; stage: number }[] {
+  const main = Object.entries(QUESTS).filter(([, q]) => q.main);
+  return main
+    .filter(([id, q], i) => !isDone(g, id) && !(q.after && !isDone(g, q.after)) && !main.slice(i + 1).some(([later]) => stageOf(g, later) !== UNSTARTED))
+    .map(([id]) => ({ id, stage: stageOf(g, id) }));
+}
+
+/** The main line's next step, or null once the dream has ended (or out of the open world): the first of `mainSteps` under way, or that someone can ask. */
 export function mainLead(g: Game): Lead | null {
   if (!g.overworld || ended(g)) return null;
-  const main = Object.entries(QUESTS).filter(([, q]) => q.main);
-  for (const [i, [id, q]] of main.entries()) {
-    if (isDone(g, id) || (q.after && !isDone(g, q.after)) || main.slice(i + 1).some(([later]) => stageOf(g, later) !== UNSTARTED)) continue;
-    const stage = stageOf(g, id);
+  for (const { id, stage } of mainSteps(g)) {
+    const q = QUESTS[id];
     if (stage !== UNSTARTED) return stageLead(g, id, stage);
     const giver = NPCS.find((n) => n.topics.some((t) => t.starts === id));
     if (!giver) continue;

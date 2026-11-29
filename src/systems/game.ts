@@ -73,6 +73,7 @@ import { fogBlockSystem, fogPassSystem } from './fogGates';
 import { gatePassSystem, gateStepSystem } from './gateWalk';
 import { registerOmens } from './omens';
 import { registerDeathNotes } from './deathNotes';
+import { journeySystem, registerJourney } from './journey';
 import { hookSystem } from './hook';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
@@ -153,6 +154,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerOmens(g);
   registerSurvey(g);
   registerDeathNotes(g);
+  registerJourney(g); // what is said to one out of their depth (2026-11-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
   spawnNpcs(g);
@@ -270,6 +272,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   placeSystem(g);
   poiSystem(g);
   questSystem(g);
+  journeySystem(g); // the part of the journey the main line has come into (2026-11-28)
   tallySystem(g);
   roomWordsSystem(g);
   overheardSystem(g);

@@ -15,9 +15,11 @@ import { getEntity } from '../data/registry';
 import type { RegionDef } from '../data/regions';
 import type { Game } from '../systems/components';
 import { isExplored } from '../systems/exploration';
+import { gateGrade } from '../systems/gateWalk';
 import { markerDistance, markersHere, markersIn } from '../systems/marker';
 import { npcPlace } from '../systems/npcs';
 import { poiMark } from '../systems/pois';
+import { gravest, horrorGrade } from '../systems/threat';
 import { mapPlaces, type MapPlace } from '../world/mapData';
 import { placeAt, placesOf } from '../world/namedPlaces';
 import { poiSitesOf } from '../world/poiSites';
@@ -26,6 +28,7 @@ import { BONE, DIM, type MarkKind, type MarkState, PIN_TIP, reach } from './mapI
 import type { MapLabel } from './mapLabels';
 import { falseStar, slip, SLIDE } from './mapWrong';
 import { screenX, screenY, type MapView } from './mapView';
+import { threatWords } from './threatWords';
 
 export interface Mark {
   kind: MarkKind;
@@ -97,21 +100,21 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
         note: found ? t('mark.signNote') : t('mark.unlitNote'),
       }, 1, found && full ? text : null, 'signs');
     } else if (p.kind === 'gate') {
-      add(middle, { kind: 'gate', x, y, state: {}, place: p, title: t('mark.gate'), name: story(p.name), note: t('mark.gateNote') }, 1,
+      add(middle, { kind: 'gate', x, y, state: {}, place: p, title: t('mark.gate'), name: story(p.name), note: `${t('mark.gateNote')}${threatWords(gateGrade(g, p.id))}` }, 1,
         full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 10 * k, color: GATE_NAME, gap: 0 } : null, 'doors');
     } else if (p.kind === 'dungeon') {
       const met = p.bosses.filter((b) => g.mind.seen.has(b) || slain(b));
       const done = met.length > 0 && met.every(slain);
       add(middle, {
         kind: 'dungeon', x, y, state: {}, place: p, badge: met.length ? (done ? 'slain' : 'live') : null,
-        title: t('mark.dungeon'), name: story(p.name), note: !met.length ? t('mark.doorOpen') : done ? t('mark.dungeonSlain') : t('mark.lurks'),
+        title: t('mark.dungeon'), name: story(p.name), note: !met.length ? t('mark.doorOpen') : done ? t('mark.dungeonSlain') : `${t('mark.lurks')}${threatWords(gravest(met.filter((b) => !slain(b)).map((b) => horrorGrade(g, b))))}`, // (2026-11-28: how the horrors met within stand to the investigator)
       }, 1, full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 10 * k, color: DOOR_NAME, gap: 0 } : null, 'doors');
     } else {
       const done = p.bosses.every(slain);
       const known = p.bosses.filter((b) => g.mind.seen.has(b) || slain(b)).map((b) => story(getEntity(b)?.name ?? ''));
       add(middle, {
         kind: 'boss', x, y, state: { slain: done }, place: p,
-        title: done ? t('mark.slain') : t('mark.lair'), name: known.join(' · '), note: done ? t('mark.noRise') : t('mark.dwells'),
+        title: done ? t('mark.slain') : t('mark.lair'), name: known.join(' · '), note: done ? t('mark.noRise') : `${t('mark.dwells')}${threatWords(gravest(p.bosses.filter((b) => !slain(b)).map((b) => horrorGrade(g, b))))}`, // (and a lair's: seen or not, what it asks is known)
       }, 1.05, null, 'doors');
     }
   }

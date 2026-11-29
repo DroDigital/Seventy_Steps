@@ -14,7 +14,8 @@ import { Vector3, type Camera } from 'three';
 import { GUN, HEARD, HURT } from '../data/tuning';
 import type { Game, HitOutcome } from '../systems/components';
 import { interactable } from '../systems/checkpoints';
-import { gateNear } from '../systems/gateWalk';
+import { gateGrade, gateNear } from '../systems/gateWalk';
+import { fogThreat } from '../systems/fogGates';
 import { aimPoint } from '../systems/lockOn';
 import { fightAction } from '../systems/fightActions';
 import { canLevel, LEVEL_IDS } from '../systems/levels';
@@ -29,7 +30,9 @@ import { creatureOf } from '../systems/creatures';
 import { createBanner } from './banner';
 import { createCalm } from './calm';
 import { createHourCards } from './hourCards';
+import { createPartCards } from './partCards';
 import { createRealmCards } from './realmCards';
+import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
 import { DYING_MS } from './journeys';
 import { gauge, pipRow } from './gauges';
@@ -125,6 +128,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   let screenHeld = false; // a cutscene has the screen (hide)
   const cardsHeld = (): boolean => screenHeld || menuOpen() || !!opts.held?.();
   const realms = createRealmCards(g, great, cardsHeld); // a realm's name inked in, with its epigraph the first time (round 80)
+  const partCards = createPartCards(g, great, cardsHeld); // a part of the journey begun (2026-11-28): after the realm's card, which the banner ranks over it
   const hours = createHourCards(g, (title, note) => great.show(title, 'hour', undefined, note), () => !dying && !cardsHeld());
   const calm = createCalm(g, () => !dying && !screenHeld && !menuOpen() && !opts.held?.() && (opts.quiet?.() ?? true));
   let calmNow = { hud: 0, camera: 0 };
@@ -200,6 +204,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     update(camera) {
       minimap.update();
       realms.update();
+      partCards.update();
       hours.update();
       calmNow = calm.update();
       const open = menuOpen();
@@ -252,7 +257,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const mountShown = mountKey !== '' && now < mountTipUntil;
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
-      const promptText = gate ? tr('hud.gateLeads', { name: story(gate.leads) }) : mountShown && (mounted || (!act && !near)) ? mountLine : act ? `${e} · ${act.label}` : near ? `${e} · ${verb} ${story(near.name)}${near.kind === 'sign' ? restWhy(near.id) : ''}` : '';
+      const promptText = gate ? `${tr('hud.gateLeads', { name: story(gate.leads) })}${threatWords(gateGrade(g, gate.id))}` : mountShown && (mounted || (!act && !near)) ? mountLine : act ? `${e} · ${act.label}` : near ? `${e} · ${verb} ${story(near.name)}${near.kind === 'sign' ? restWhy(near.id) : near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}` : '';
       setText(prompt, promptText);
       setStyle(prompt, 'display', promptText ? 'block' : 'none');
       bosses.update();
