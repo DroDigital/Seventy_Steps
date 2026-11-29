@@ -45,7 +45,7 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.echoes': '{n} Echos',
   'sign.insight': '{n} Einsicht',
   'sign.noStones': 'Nicht genug Sternsteine: {cost}, und ihr tragt {have}.',
-  'sign.hint.measure': 'Vor einem Grauen hält euch der Traum an seinem Maß: eure Stufen zählen insgesamt bis {levels} über das, was hätte, wer auf dem Weg dorthin kam, wie ihr sie auch verteilt habt, die Sternsteine eurer Waffe bis {edge} über ihre Verstärkung; die Stufe eines Splitters zählt immer. Überall sonst zählen sie ganz.',
+  'sign.hint.measure': 'Vor einem Grauen hält euch der Traum an seinem Maß: eure Stufen zählen insgesamt bis {levels} über das, was hätte, wer auf dem Weg dorthin kam, wie ihr sie auch verteilt habt, die Sternsteine eurer Waffe bis {edge} über ihre Verstärkung; die Stufe eines Splitters zählt nur, wo dessen Waffe schon alle fünf trüge. Überall sonst zählen sie ganz.',
   'sign.noShards': 'Über die fünfte Stufe hinaus braucht eine Waffe einen Splitter des Leuchtenden Trapezoeders. Sie liegen in den Truhen der Geheimnisse des Landes, den ? auf der Karte; ihr tragt {have}.',
   'sign.shardPrice': '{n} Splitter',
   'sign.hint.shards': 'Über die fünfte Stufe hinaus, bis zur zehnten, braucht jede Stufe einen Splitter des Leuchtenden Trapezoeders aus den Truhen der Geheimnisse des Landes und gibt {past} % mehr.',

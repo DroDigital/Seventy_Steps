@@ -6,7 +6,9 @@
  * there by the road has (data/bossStanding.ts; a later journey, `JOURNEY_REFERENCE`), however they were spent: past that, a level is taken from the attribute
  * furthest past the road's, so a build keeps its shape (2026-11-29, later: each attribute was held on its own, and a build of more Might than the road's was
  * weaker in every horror's fight than an even one of as many levels). Their weapon's star-stones count to `MEASURE.edge` past its standing's reinforcement,
- * and a shard of the Shining Trapezohedron's level always counts: it is the land's secrets' reward. So a horror met late is met as it was made to be, a little
+ * and a shard of the Shining Trapezohedron's level counts in full where the road's own weapon has its five star-stones (on the first journey from the
+ * tenth horror on; on a later journey always): it is the land's secrets' reward, the step past the road's +5, not a way for one who comes late past the
+ * first horrors, before whom the weapon it is set on could not yet be had (2026-11-29, last). So a horror met late is met as it was made to be, a little
  * more easily for the one who came prepared, and one met early is as hard as it is. Outside a horror's fight every level counts in full. Where two horrors hold
  * them at once, the more generous measure is theirs. Pure: no Three.js.
  */
@@ -27,7 +29,8 @@ export const MEASURE_LEVELS = MEASURE.levels * IDS.length;
 export interface Measure {
   standing: Readonly<Record<LevelId, number>>; // what one who came there by the road has
   levels: number; // the most levels bought that count, however spent: the standing's and `MEASURE_LEVELS` more
-  stones: number; // the most of the weapon's star-stone levels that count (its shards' levels count in full)
+  stones: number; // the most of the weapon's star-stone levels that count
+  shards: boolean; // whether its shards' levels count, in full: where the road's own weapon has its five star-stones
   by: Entity; // the horror whose measure it is (the more generous, where two hold them)
 }
 
@@ -35,9 +38,9 @@ const total = (levels: Readonly<Record<LevelId, number>>): number => IDS.reduce(
 
 /** The standing a horror of roster id `id` is made to be met at, on this journey; undefined for a form with none (an unscripted horror's variant). */
 function standingOf(g: Pick<Game, 'player'>, id: string): Omit<Measure, 'levels' | 'by'> | undefined {
-  if (g.player.cycle > 0) return { standing: JOURNEY_REFERENCE, stones: STONES };
+  if (g.player.cycle > 0) return { standing: JOURNEY_REFERENCE, stones: STONES, shards: true };
   const s = BOSS_STANDING[id];
-  return s && { standing: { vigour: s[0], might: s[1], endurance: Math.max(0, s[3] - s[0] - s[1]) }, stones: Math.min(STONES, s[2] + MEASURE.edge) };
+  return s && { standing: { vigour: s[0], might: s[1], endurance: Math.max(0, s[3] - s[0] - s[1]) }, stones: Math.min(STONES, s[2] + MEASURE.edge), shards: s[2] >= STONES };
 }
 
 /** The measure the investigator is held to now, or null outside a horror's fight. */
@@ -49,7 +52,7 @@ export function measureOf(g: Game): Measure | null {
     const s = standingOf(g, f.id);
     if (!s) continue;
     const m: Measure = { ...s, levels: total(s.standing) + MEASURE_LEVELS, by: e };
-    held = !held ? m : { ...(m.levels > held.levels ? m : held), stones: Math.max(held.stones, m.stones) };
+    held = !held ? m : { ...(m.levels > held.levels ? m : held), stones: Math.max(held.stones, m.stones), shards: held.shards || m.shards };
   }
   return held;
 }
@@ -75,11 +78,11 @@ export function heldLevels(g: Game): Record<LevelId, number> {
   return m ? heldTo(own, m.standing, m.levels) : own;
 }
 
-/** The reinforcement of the weapon in hand that counts now: its star-stones' levels, held to the measure in a horror's fight, and its shards', in full. */
+/** The reinforcement of the weapon in hand that counts now: its star-stones' levels, held to the measure in a horror's fight, and its shards', in full where the measure lets them count. */
 export function heldReinforcement(g: Game): { stones: number; shards: number } {
   const own = g.player.reinforced[g.player.weapon], m = measureOf(g);
   const stones = Math.min(own, STONES);
-  return { stones: m ? Math.min(stones, m.stones) : stones, shards: Math.max(0, own - STONES) };
+  return { stones: m ? Math.min(stones, m.stones) : stones, shards: m && !m.shards ? 0 : Math.max(0, own - STONES) };
 }
 
 const last = new WeakMap<Game, string>(); // what the measure was at the last step: the vitals are set again when it changes
@@ -90,9 +93,9 @@ const last = new WeakMap<Game, string>(); // what the measure was at the last st
  */
 export function measureSystem(g: Game, refresh: (g: Game) => void): void {
   const m = measureOf(g);
-  const held = heldLevels(g), own = g.player.levels, stones = heldReinforcement(g).stones;
-  const below = !!m && (IDS.some((id) => held[id] < own[id]) || stones < Math.min(g.player.reinforced[g.player.weapon], STONES));
-  const key = m && below ? `${held.vigour}/${held.endurance}/${held.might}/${stones}` : '';
+  const held = heldLevels(g), own = g.player.levels, edge = heldReinforcement(g);
+  const below = !!m && (IDS.some((id) => held[id] < own[id]) || edge.stones + edge.shards < g.player.reinforced[g.player.weapon]);
+  const key = m && below ? `${held.vigour}/${held.endurance}/${held.might}/${edge.stones}/${edge.shards}` : '';
   if (key === (last.get(g) ?? '')) return;
   const was = last.get(g) ?? '';
   last.set(g, key);
