@@ -1,0 +1,90 @@
+/**
+ * A church's tower (2026-11-28: the towns by the text; world/civics.ts stands one before a nave's gable, or alone): a square shaft in
+ * the town's own material with its door and a window over it, a belfry stage with a louvre on each face, and a spire; or broken off
+ * above the shaft (Dunwich's, and one of Innsmouth's three: "crumbling down at the top"); or with "black gaping holes where clock-dials
+ * should have been" (Innsmouth's other two); or the "venerable circular tower of ivied stone" that is the Temple of the Elder Ones on
+ * Ulthar's hill. In the prop's own frame: feet at the origin, the door toward +z.
+ */
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createRng } from '../core/rng';
+import { houseLookOf } from '../data/houseLooks';
+import type { Prop } from '../world/props';
+import { box, tileUv, tint } from './meshKit';
+import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import type { Piece, PropMat } from './propShapes';
+
+const TRIM: Rgb = scaleRgb(BASE.bone, 1.1);
+const DARK: Rgb = scaleRgb(BASE.charcoal, 0.5);
+const DOOR: Rgb = scaleRgb(mixRgb(BASE.rust, BASE.charcoal, 0.5), 1.4);
+
+/** A framed slit of dark glass on the face at (x, y), `out` metres from the middle along `axis`, the glass before the wall and the bars about it. */
+function slit(x: number, y: number, out: number, axis: 'x' | 'z', sign: number, w: number, h: number): THREE.BufferGeometry[] {
+  const at = (bw: number, bh: number, bd: number, dx: number, dy: number, dz: number, c: Rgb): THREE.BufferGeometry =>
+    axis === 'z' ? box(bw, bh, bd, x + dx, y + dy, sign * (out + dz), c) : box(bd, bh, bw, sign * (out + dz), y + dy, x + dx, c);
+  return [
+    at(w, h, 0.06, 0, 0, 0.04, DARK),
+    ...[-1, 1].map((s) => at(w + 0.26, 0.12, 0.12, 0, s * (h / 2 + 0.06), 0.065, TRIM)),
+    ...[-1, 1].map((s) => at(0.12, h, 0.12, s * (w / 2 + 0.06), 0, 0.065, TRIM)),
+  ];
+}
+
+/** A steeple's pieces, in its town's look (data/houseLooks.ts). */
+export function steeplePieces(p: Prop, c: Rgb, region?: string): Piece[] {
+  const rng = createRng(p.seed);
+  const look = houseLookOf(region);
+  const style = p.style ?? 'clapboard';
+  const form = p.civic ?? 'spire';
+  const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng() * list.length)]!;
+  const mat: PropMat = style === 'clapboard' ? 'clapboard' : style === 'brick' ? 'brick' : style === 'stone' ? 'stone' : 'wood';
+  const tone: Rgb = style === 'brick' ? scaleRgb(pick(look.bricks), 1.25) : style === 'stone' ? scaleRgb(c, 0.95) : scaleRgb(mixRgb(pick(look.paints), BASE.bone, style === 'hovel' ? 0.1 : 0.4), style === 'hovel' ? 0.95 : 1.2);
+  const roofC = scaleRgb(pick(look.roofs), 1.1);
+  const [w, H] = [p.w, p.h];
+  const stoneC = scaleRgb(c, 0.72);
+  const body: THREE.BufferGeometry[] = [];
+  const trim: THREE.BufferGeometry[] = [];
+  const roofs: THREE.BufferGeometry[] = [];
+  const stones: THREE.BufferGeometry[] = [];
+
+  if (form === 'round') { // the round tower of ivied stone: a tapering drum, a belt, a low conical roof
+    const [seg, hb] = [10, H * 0.78];
+    const flat = Math.cos(Math.PI / seg);
+    body.push(tileUv(tint(new THREE.CylinderGeometry(w * 0.92, w, hb, seg).rotateY(Math.PI / seg).translate(0, hb / 2, 0), tone), Math.PI * 2 * w, hb));
+    stones.push(tileUv(tint(new THREE.CylinderGeometry(w * 1.08, w * 1.12, 0.6, seg).rotateY(Math.PI / seg).translate(0, 0.1, 0), stoneC), 2, 1));
+    trim.push(tint(new THREE.CylinderGeometry(w * 1.0, w * 1.0, 0.22, seg).rotateY(Math.PI / seg).translate(0, hb - 0.2, 0), scaleRgb(c, 0.8)));
+    roofs.push(tint(new THREE.ConeGeometry(w * 1.18, H - hb, seg).rotateY(Math.PI / seg).translate(0, hb + (H - hb) / 2, 0), roofC));
+    trim.push(box(1.1, 2.1, 0.1, 0, 0.4 + 1.05, w * flat + 0.04, DOOR), box(1.4, 0.14, 0.14, 0, 0.4 + 2.17, w * flat + 0.06, scaleRgb(c, 0.8)));
+    for (const [k, y] of [[0, hb * 0.5], [1, hb * 0.74]] as const) for (const s of [-1, 1]) trim.push(...slit(0, y, w * (0.97 - 0.04 * k) * flat - 0.02, k ? 'x' : 'z', s, 0.34, 1.1));
+    stones.push(tileUv(box(1.8, 0.25, 1, 0, 0.125, w * flat + 0.35, scaleRgb(c, 0.75)), 1, 1));
+  } else {
+    const hb = H * (form === 'broken' ? 0.6 : 0.56);
+    const stage = H * 0.15;
+    const bw = w * 0.84;
+    body.push(tileUv(box(w * 2, hb, w * 2, 0, hb / 2, 0, tone), w * 2, hb));
+    stones.push(tileUv(box(w * 2 + 0.4, 0.7, w * 2 + 0.4, 0, 0.05, 0, stoneC), w * 2, 0.7), tileUv(box(1.9, 0.25, 1, 0, 0.125, w + 0.35, scaleRgb(c, 0.75)), 1, 1));
+    trim.push(box(1.2, 2.3, 0.1, 0, 0.4 + 1.15, w + 0.05, DOOR), box(1.5, 0.14, 0.12, 0, 0.4 + 2.38, w + 0.06, TRIM));
+    trim.push(...slit(0, hb * 0.5, w, 'z', 1, 0.6, 1.4));
+    for (const s of [-1, 1]) trim.push(...slit(0, hb * 0.5, w, 'x', s, 0.5, 1.2));
+    if (form === 'holed') for (const [axis, s] of [['z', 1], ['z', -1], ['x', 1], ['x', -1]] as const) { // where the clock dials were
+      trim.push(axis === 'z' ? box(1.3, 1.3, 0.08, 0, hb * 0.84, s * (w + 0.04), DARK) : box(0.08, 1.3, 1.3, s * (w + 0.04), hb * 0.84, 0, DARK));
+    }
+    if (form === 'broken') { // the belfry gone but for two posts and a leaning beam; the shaft's top ragged
+      for (const [sx, sz, k] of [[-1, -1, 0.9], [1, -1, 0.55], [-1, 1, 0.3]] as const) body.push(tileUv(box(0.5, stage * k, 0.5, sx * (bw - 0.25), hb + (stage * k) / 2, sz * (bw - 0.25), scaleRgb(tone, 0.85)), 0.5, stage));
+      body.push(tileUv(box(bw * 1.2, 0.5, 0.3, -bw * 0.2, hb + 0.25, -bw + 0.15, scaleRgb(tone, 0.8)), 1, 0.5), tileUv(box(0.3, 0.9, bw * 0.9, bw - 0.15, hb + 0.45, -bw * 0.3, scaleRgb(tone, 0.8)), 1, 0.9));
+      trim.push(box(0.2, 0.2, bw * 2.2, -bw * 0.3, hb + 0.5, 0.1, DOOR).rotateX(0.32).translate(0, 0.4, 0));
+    } else {
+      trim.push(box(w * 2 + 0.3, 0.2, w * 2 + 0.3, 0, hb + 0.1, 0, TRIM));
+      body.push(tileUv(box(bw * 2, stage, bw * 2, 0, hb + 0.2 + stage / 2, 0, tone), bw * 2, stage));
+      for (const s of [-1, 1]) trim.push(box(bw * 1.1, stage * 0.6, 0.08, 0, hb + 0.2 + stage * 0.48, s * (bw + 0.04), DARK), box(0.08, stage * 0.6, bw * 1.1, s * (bw + 0.04), hb + 0.2 + stage * 0.48, 0, DARK));
+      const top = hb + 0.2 + stage;
+      trim.push(box(bw * 2 + 0.3, 0.18, bw * 2 + 0.3, 0, top + 0.09, 0, TRIM));
+      const sp = Math.max(2, H - top - 0.18);
+      roofs.push(tint(new THREE.ConeGeometry(bw * 1.44, sp, 4).rotateY(Math.PI / 4).translate(0, top + 0.18 + sp / 2, 0), roofC));
+      trim.push(tint(new THREE.CylinderGeometry(0.03, 0.06, 1.3, 4).translate(0, top + 0.18 + sp + 0.6, 0), TRIM));
+    }
+  }
+  const pieces: Piece[] = [{ mat, geo: mergeGeometries(body) }, { mat: 'stone', geo: mergeGeometries(stones) }, { mat: 'trim', geo: tileUv(mergeGeometries(trim), 1, 1) }];
+  if (roofs.length) pieces.push({ mat: style === 'stone' && form !== 'round' ? 'stone' : 'shingle', geo: mergeGeometries(roofs) });
+  return pieces;
+}

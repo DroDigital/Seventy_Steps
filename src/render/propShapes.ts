@@ -22,6 +22,7 @@ import { floraProp } from './floraKit';
 import { fenceOf, wallOf } from './fieldForms';
 import { ruinOf } from './ruinForms';
 import { setPieces } from './setShapes';
+import { steeplePieces } from './steepleShape';
 import { box, tileUv, tint } from './meshKit';
 import { cyl, join, lump, stem } from './propKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
@@ -162,6 +163,8 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
       return [];
     case 'set':
       return setPieces(p, c);
+    case 'steeple':
+      return steeplePieces(p, c, region);
     case 'spire':
     case 'tower':
     case 'cone':

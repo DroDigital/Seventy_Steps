@@ -108,7 +108,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     if (!gr) {
       if (grounds.size > 24) grounds.clear();
       const c = chunkContent(chunkOf(x), chunkOf(z));
-      grounds.set(key, (gr = { region: c.region ?? null, roads: c.roads, pads: worldLayout().chunk(chunkOf(x), chunkOf(z)).pads, solid: contactsOf(c.props) }));
+      grounds.set(key, (gr = { region: c.region ?? null, roads: c.roads, pads: worldLayout().chunk(chunkOf(x), chunkOf(z)).pads.filter((p) => !p.grows), solid: contactsOf(c.props) }));
     }
     return gr;
   };

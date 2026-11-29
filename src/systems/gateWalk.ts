@@ -16,6 +16,7 @@ import { regionAt, yawOfDir } from '../world/worldMap';
 import { gateBarred, gateBeyondDemo, gatePlace, passGate } from './checkpoints';
 import type { Game } from './components';
 import { walkAlong } from './fogGates';
+import { landGrade, type Grade } from './threat';
 import { clearPortalRide, notePortalRide } from './mountPortal';
 
 /** A gate's veil, and the walk into it. */
@@ -71,6 +72,14 @@ export function leadsTo(gate: GatePlace): string {
   if (!twin) return '';
   const [there, here] = [regionAt(twin.x, twin.z), regionAt(gate.x, gate.z)];
   return there && here && there.id !== here.id ? there.name : twin.name;
+}
+
+/** How the realm a gate leads to stands to the investigator (systems/threat.ts; 2026-11-28: nearing a gate, and the map's card of it, say so): null for a gate within one realm. */
+export function gateGrade(g: Game, id: string): Grade | null {
+  const gate = gatePlace(id);
+  const twin = gate && gatePlace(gate.to);
+  const [here, there] = [gate && regionAt(gate.x, gate.z)?.id, twin && regionAt(twin.x, twin.z)?.id];
+  return there && there !== here ? landGrade(g, there) : null;
 }
 
 /** The gate close enough for the HUD to say where it leads, and where, if a free investigator is near one (nothing while one is walking into a veil or fallen). */

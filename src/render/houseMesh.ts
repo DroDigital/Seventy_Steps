@@ -17,6 +17,7 @@ import type { PropMat, SolidPiece } from './propShapes';
 import { houseLookOf, type HouseLook } from '../data/houseLooks';
 import { boards, cornerBoards, cupola, doorHood, dormers, noExtra, turret, widowWalk, type Extra } from './houseExtras';
 import { roof } from './houseRoof';
+import { portico, stack } from './civicForms';
 
 const TRIM: Rgb = scaleRgb(BASE.bone, 1.1);
 const PANE: Rgb = scaleRgb(BASE.charcoal, 0.5);
@@ -73,7 +74,7 @@ function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutt
   const frames: THREE.BufferGeometry[] = [];
   const panes: THREE.BufferGeometry[] = [];
   const glows: Lit[] = [];
-  const floors = top > 4.6 ? [0.35, 0.72] : [0.42];
+  const floors = top > 9.2 ? [0.2, 0.47, 0.74] : top > 4.6 ? [0.35, 0.72] : [0.42]; // (three storeys of windows on an inn: 2026-11-28; no house stood so tall before)
   for (const f of floors) {
     const y = 0.4 + top * f;
     for (const side of [-1, 1]) {
@@ -158,7 +159,8 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   const roofTint = flat ? scaleRgb(c, 0.8) : scaleRgb(pick(rng, look.roofs), 1.15);
 
   const chimneys: THREE.BufferGeometry[] = [];
-  const stacks = style === 'brick' ? [-1, 1] : flat ? [] : rng() < 0.2 ? [] : [rng() < 0.5 ? -1 : 1];
+  const drawn = style === 'brick' ? [-1, 1] : flat ? [] : rng() < 0.2 ? [] : [rng() < 0.5 ? -1 : 1];
+  const stacks = p.civic === 'nave' || p.civic === 'stack' ? [] : drawn; // (a church's nave and a mill's shed have no hearth's chimney: 2026-11-28)
   const smoke = stacks.map((s): [number, number, number] => [s * wx * 0.7, top + rh + 1.3, -wd * 0.2]); // the top of each stack
   const stackC = scaleRgb(pick(extra, look.bricks), 1.05); // round 117: a chimney is the town's brick, not all one pale stone
   for (const s of stacks) chimneys.push(tileUv(box(0.8, rh + 1.6, 0.8, s * wx * 0.7, top + (rh + 1.6) / 2 - 0.3, -wd * 0.2, stackC), 0.8, rh + 1.6), box(1.08, 0.2, 1.08, s * wx * 0.7, top + rh + 1.35, -wd * 0.2, scaleRgb(stackC, 0.8))); // and its cap, standing a hand and more out of it
@@ -173,8 +175,16 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   const adds: Extra[] = [];
   if (turretSide) adds.push(turret(turretSide, wx, wd, profile, wallTint, roofTint, TRIM, PANE));
   if (!flat && style !== 'hovel' && extra() < look.dormer) adds.push(dormers(profile, wx, wd, extra, wallTint, TRIM, PANE)); // round 117
-  if (onRidge && onRidge < look.walk) adds.push(widowWalk(ridge[1], ridge[0], TRIM));
-  else if (onRidge && onRidge < look.walk + look.cupola) adds.push(cupola(ridge[1], ridge[0], wallTint, roofTint, TRIM, PANE));
+  const crown = flat ? undefined : p.civic === 'walk' || p.civic === 'cupola' ? p.civic : undefined; // a town's named building wears what its tale says (2026-11-28)
+  if (crown === 'walk' || (!crown && onRidge && onRidge < look.walk)) adds.push(widowWalk(ridge[1], ridge[0], TRIM));
+  else if (crown === 'cupola' || (!crown && onRidge && onRidge < look.walk + look.cupola)) adds.push(cupola(ridge[1], ridge[0], wallTint, roofTint, TRIM, PANE));
+  const front = p.civic === 'portico' ? portico(p, wd, top, TRIM, c) : undefined;
+  if (front) adds.push(front);
+  if (p.civic === 'stack') { // a mill's stack, standing well over its ridge
+    const st = stack(wx, wd, ridge[1], stackC);
+    chimneys.push(...st.geo);
+    smoke.push(st.top);
+  }
   const add = adds.reduce((a, b) => ({ wall: [...a.wall, ...b.wall], roof: [...a.roof, ...b.roof], trim: [...a.trim, ...b.trim] }), noExtra());
 
   const { frames, panes, glows } = windows(wx, wd, h, rng, look.lit, style === 'clapboard' && rng() < look.shutters, true, turretSide, look.boarded);
@@ -183,7 +193,7 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   if (style === 'clapboard') door.push(...cornerBoards(wx, wd, h, addons.wing?.side ?? 0, TRIM)); // round 117
   if (!addons.porch && style !== 'hovel' && extra() < look.hood) door.push(...doorHood(wd, extra() < look.pediment, TRIM));
   const step = box(1.8, 0.25, 1.1, 0, 0.125, wd + 0.35, scaleRgb(c, 0.75)); // its back face inside the footing, not within a hand of its front (round 35: the audit); its top 15 cm under the footing's, not 10 (round 110: the ray audit's fight on seeds 1 and 3)
-  const stones = [footing, tileUv(step, 1, 1)];
+  const stones = [footing, tileUv(step, 1, 1), ...(front?.floor ?? [])];
   if (addons.porch) { // round 116: each post on a stone pad set in the ground (they stood on the air 25 cm over it)
     door.push(box(2.6, 0.12, 1.6, 0, 0.4 + 2.7, wd + 0.8, DOOR));
     for (const s of [-1, 1]) door.push(box(0.14, 2.85, 0.14, s * 1.15, 0.25 + 1.425, wd + 1.5, TRIM)), stones.push(tileUv(box(0.32, 0.3, 0.32, s * 1.15, 0.1, wd + 1.5, scaleRgb(c, 0.75)), 1, 1));

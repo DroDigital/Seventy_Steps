@@ -446,6 +446,19 @@ export const ES: Readonly<Record<Key, string>> = {
   'tip.dodge.roll': "Rueda bajo un golpe",
   'tip.heal.inject': "Inyecta el Reactivo de West · cierra heridas",
   'tip.mount.call': "Llamar al carro",
+  // the journey's parts (data/journey.ts; 2026-11-28)
+  'part.sleepers': "Los Durmientes",
+  'part.sleepers.line': "La Universidad Miskatonic y el camino del oeste. Descansa en los Signos Arcanos, gasta allí tus primeros Ecos y encuentra a Walter Gilman en Arkham.",
+  'part.witch': "La Casa de la Bruja",
+  'part.witch.line': "Arkham. Sigue el rastro de Gilman hasta la Casa de la Bruja y abate a Keziah Mason.",
+  'part.stair': "La Escalera",
+  'part.stair.line': "El Signo del Durmiente, en el recinto de la universidad. Baja los setenta peldaños y los setecientos, y encuentra a Kuranes pasada la puerta. Los horrores de las Tierras del Sueño son para más tarde.",
+  'part.seals': "Los Sellos",
+  'part.seals.line': "El mundo de la vigilia. Deben caer cuatro grandes horrores antes de que Kadath se abra: tómalos como los ordena el Viaje del diario, primero el más cercano a tus fuerzas.",
+  'part.kadath': "La ignota Kadath",
+  'part.kadath.line': "Las Tierras del Sueño. Cruza hasta Kadath, abate a los Grandes y al Caos Reptante, y atraviesa la Puerta Última.",
+  'part.key': "La Puerta y la Llave",
+  'part.key.line': "Más allá de la Puerta. El Guía, la Puerta de las Esferas y la Corte en el centro de todo; después, la elección es tuya.",
   ...ES_PAGES, // (1.5.0)
   ...ES_SCREENS, // the Elder Sign's screens (1.5.0)
   ...ES_MAP, // the map's words (1.5.0)

@@ -47,6 +47,26 @@ describe('the gifts for the secrets found', () => {
     expect(nextGift(g)?.at).toBe(POI.gifts[1].at);
   });
 
+  it('are not given again to a save that has them under the counts of an older round, and the rest are still owed', () => {
+    const g = createWorldGame();
+    for (const n of [6, 17, 35, 60, 88]) g.overworld!.told.add(giftKey(n)); // every gift, as the round before the monuments gave them
+    find(g, 88);
+    giveGifts(g);
+    expect(g.player.stones, 'nothing is given twice').toBe(0);
+    expect(g.player.echoes).toBe(0);
+    expect(nextGift(g)).toBeUndefined();
+    const part = createWorldGame();
+    for (const n of [6, 17, 35]) part.overworld!.told.add(giftKey(n)); // three of them had, at 40 found
+    find(part, 60);
+    giveGifts(part);
+    expect(nextGift(part)?.at, 'the fourth waits for its new count').toBe(95);
+    expect(part.player.stones).toBe(0);
+    find(part, 95);
+    giveGifts(part);
+    expect(part.player.stones, 'and is given there, once').toBe(POI.gifts[3].stones);
+    for (const x of POI.gifts) for (const n of x.was ?? []) expect(POI.gifts.every((y) => y === x || (y.at !== n && !(y.was ?? []).includes(n))), `the count ${n} was one gift's alone`).toBe(true);
+  });
+
   it('are all owed to a save that found them before the round', () => {
     const g = createWorldGame();
     find(g, POIS.length);

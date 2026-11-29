@@ -446,6 +446,19 @@ export const DE: Readonly<Record<Key, string>> = {
   'tip.dodge.roll': "Unter einem Hieb hindurchrollen",
   'tip.heal.inject': "Wests Reagenz spritzen · schließt Wunden",
   'tip.mount.call': "Den Wagen rufen",
+  // the journey's parts (data/journey.ts; 2026-11-28)
+  'part.sleepers': "Die Schläfer",
+  'part.sleepers.line': "Die Miskatonic-Universität und die Straße nach Westen. Rastet an den Ältesten Zeichen, gebt dort eure ersten Echos aus und findet Walter Gilman in Arkham.",
+  'part.witch': "Das Hexenhaus",
+  'part.witch.line': "Arkham. Folgt Gilmans Spur ins Hexenhaus und streckt Keziah Mason nieder.",
+  'part.stair': "Die Treppe",
+  'part.stair.line': "Das Zeichen des Schläfers auf dem Universitätsgelände. Steigt die siebzig Stufen und die siebenhundert hinab und findet Kuranes hinter dem Tor. Die Schrecken der Traumlande selbst sind für später.",
+  'part.seals': "Die Siegel",
+  'part.seals.line': "Die wache Welt. Vier große Schrecken müssen fallen, bevor Kadath sich öffnet: Nehmt sie, wie die Reise im Tagebuch sie aufführt, den zuerst, der eurer Kraft am nächsten ist.",
+  'part.kadath': "Das unbekannte Kadath",
+  'part.kadath.line': "Die Traumlande. Zieht nach Kadath, streckt die Großen und das Kriechende Chaos nieder und durchschreitet das Letzte Tor.",
+  'part.key': "Das Tor und der Schlüssel",
+  'part.key.line': "Jenseits des Tores. Der Führer, das Tor der Sphären und der Hof im Mittelpunkt von allem; dann ist die Wahl die eure.",
   ...DE_PAGES, // (1.5.0)
   ...DE_SCREENS, // the Elder Sign's screens (1.5.0)
   ...DE_MAP, // the map's words (1.5.0)
