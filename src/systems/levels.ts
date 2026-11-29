@@ -12,6 +12,7 @@ import { LAUDANUM, LEVEL_COST, LEVELS, UPGRADES, type LevelId } from '../data/tu
 import type { Game } from './components';
 import { healthAt, mightAt, staminaAt, staminaRegen } from './levelWorth';
 import { boon } from './relicLoadout';
+import { heldLevels } from './measure';
 
 export { staminaRegen };
 
@@ -42,13 +43,14 @@ export const canLevel = (g: Pick<Game, 'player'>, id: LevelId): boolean => g.pla
 function applyVitals(g: Game, preserveFraction: boolean): void {
   const h = g.ecs.c.health.get(g.player.id)!;
   const s = g.ecs.c.stamina.get(g.player.id)!;
-  const hp = Math.round(healthAt(g.player.levels.vigour) * boon(g, 'health'));
-  const stamina = Math.round(staminaAt(g.player.levels.endurance) * boon(g, 'stamina'));
+  const held = heldLevels(g); // the levels that count: in a horror's fight, to its measure (measure.ts; 2026-11-29)
+  const hp = Math.round(healthAt(held.vigour) * boon(g, 'health'));
+  const stamina = Math.round(staminaAt(held.endurance) * boon(g, 'stamina'));
   const nextHp = preserveFraction ? (h.hp <= 0 ? h.hp : h.hp * hp / h.max) : Math.max(1, h.hp + hp - h.max);
   const nextStamina = s.value < 0 ? s.value : preserveFraction ? s.value * stamina / s.max : Math.max(0, s.value + stamina - s.max);
   [h.hp, h.max] = [nextHp, hp];
   [s.value, s.max] = [nextStamina, stamina];
-  s.regen = staminaRegen(g.player.levels.endurance) * boon(g, 'recovery');
+  s.regen = staminaRegen(held.endurance) * boon(g, 'recovery');
 }
 
 export function applyLevels(g: Game): void { applyVitals(g, false); }
@@ -68,8 +70,8 @@ export function buyLevel(g: Game, id: LevelId): boolean {
   return true;
 }
 
-/** The weight Might adds to a blow or shot from `attacker` (1 for anyone but the investigator). */
-export const might = (g: Pick<Game, 'player'>, attacker: Entity): number => (attacker === g.player.id ? mightAt(g.player.levels.might) : 1);
+/** The weight Might adds to a blow or shot from `attacker` (1 for anyone but the investigator): in a horror's fight, the Might its measure lets count (measure.ts). */
+export const might = (g: Game, attacker: Entity): number => (attacker === g.player.id ? mightAt(heldLevels(g).might) : 1);
 
 /** The most Laudanum the investigator carries: the start's doses and one more per Draught. */
 export const laudanumMax = (g: Pick<Game, 'mind'>): number => LAUDANUM.doses + g.mind.upgrades.draught * (UPGRADES.draught.doses ?? 0);

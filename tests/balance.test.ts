@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { ZONES } from '../src/data/bossTuning';
 import { getEntity } from '../src/data/registry';
 import { PUNISH } from '../src/data/bossPunish';
-import { BOSS_LEVEL_SCALING, LEVELS, REAGENT, SEA_BOSSES, SIM } from '../src/data/tuning';
+import { BOSS_LEVEL_SCALING, LEVELS, MEASURE, REAGENT, REINFORCE, SEA_BOSSES, SIM } from '../src/data/tuning';
 import { botFight, type BotFight } from './botHelpers';
 import { bossDamageScale } from '../src/systems/bossScaling';
 import { levelsOf } from '../src/systems/levels';
@@ -47,7 +47,7 @@ const BOUNDS = { seconds: [6, 450], lives: 1.5, colossusLives: 2, godLives: 1.35
 /** Each tier has a band so a fight is held to its kind as well as the absolute limits. */
 const GREAT = new Set('mother_hydra father_dagon shub_niggurath bokrug nug rhan_tegoth yeb great_ones yig tsathoggua nyarlathotep hastur ghatanothoa cthulhu umr_at_tawil yog_sothoth azathoth'.split(' '));
 // The stamina-aware bot keeps a roll in reserve and attacks less often; retain the pressure floors and cap the longer fights.
-const BANDS = { named: { seconds: [14, 90], lives: [0.12, 0.9] }, god: { seconds: [35, 170], lives: [0.35, 1.1] } } as const; // (2026-11-29: [0.2, 1.2] and [0.45, 1.5], before the mercy after a landed blow and the ceilings read for a person)
+const BANDS = { named: { seconds: [14, 90], lives: [0.15, 0.8] }, god: { seconds: [35, 170], lives: [0.4, 1] } } as const; // (2026-11-29: [0.2, 1.2] and [0.45, 1.5]; then every horror calibrated to one band rising by when it is met, about 0.3 lives for the first to 0.75 for the last, and the bands drawn about it with room for the bot's chaos)
 /**
  * Fights outside those tiers have fixed named bounds, including 'Umr's lower pressure with the bot avoiding the void.
  * They are limits on measured bot outcomes, not a promise that a person can finish within one inventory of healing.
@@ -63,22 +63,23 @@ const WIDER: Partial<Record<string, { seconds?: readonly [number, number]; lives
   mother_hydra: { lives: [0.15, 1] }, // (2026-11-29: [0.2, 1.5]; together they cost the bot 1.6 lives, now 0.55)
   father_dagon: { lives: [0.15, 1] },
   ghatanothoa: { seconds: [35, 330] }, // (2026-11-28: a failing mind no longer hits harder, so the great fights, spent Uneasy and Fractured, run longer; asked to accept it)
-  nyarlathotep: { seconds: [35, 430], lives: [0.35, 1.3] }, // (2026-11-29: up to 3 lives, and 2.03 measured)
-  shub_niggurath: { seconds: [35, 250], lives: [0.35, 1.35] }, // (2026-11-28: likewise) (2026-11-29: up to 2 lives, and 1.7 measured)
+  nyarlathotep: { seconds: [35, 430], lives: [0.4, 1.1] }, // (2026-11-29: up to 3 lives, and 2.03 measured)
+  shub_niggurath: { seconds: [35, 250], lives: [0.4, 1.1] }, // (2026-11-28: likewise) (2026-11-29: up to 2 lives, and 1.7 measured)
   hastur: { seconds: [35, 240] }, // (2026-11-28: likewise)
   other_gods: { seconds: [14, 120] }, // (2026-11-28: likewise)
   ancient_ones: { seconds: [14, 120] }, // (2026-11-28: likewise)
-  yog_sothoth: { seconds: [35, 400], lives: [0.35, 1.3] }, // (2026-11-29: up to 2.5)
-  umr_at_tawil: { lives: [0.25, 1.1] },
-  colour_out_of_space: { seconds: [14, 135], lives: [0.12, 1.2] }, // its 30 health a second of healing makes this fight harder (2026-11-29: up to 1.5; its heaviest blow is at the 11% floor, so its damage stays)
+  yog_sothoth: { seconds: [35, 400], lives: [0.4, 1.1] }, // (2026-11-29: up to 2.5)
+  umr_at_tawil: { lives: [0.3, 1] },
+  colour_out_of_space: { seconds: [14, 135], lives: [0.15, 1] }, // its 30 health a second of healing makes this fight harder (2026-11-29: up to 1.5; its heaviest blow is at the 11% floor, so its damage stays)
 };
 const bandOf = (id: string, tier: 'named' | 'god') => ({ ...BANDS[tier], ...WIDER[id] });
 /**
- * The same fights again at the cap (every level bought, the cane set to +5). Bosses retain authored health,
- * so these runs can be much shorter than at their expected standing; upper pressure and completion remain checked for non-exempt fights.
+ * The same fights again at the cap (every level bought, the cane at its most). Bosses keep their authored health and blows; the
+ * investigator is held to each horror's measure (systems/measure.ts, 2026-11-29), so these runs are near those at the standing,
+ * a little easier: upper pressure and completion remain checked for non-exempt fights.
  */
-const CAP = { reinforced: 5, starts: [6, 7, 8, 9, 10, 11, 12, 13, 14] } as const;
-const YOG_STANDING_MAX = 1.3; // (2026-11-29: 2.5)
+const CAP = { reinforced: REINFORCE.max, starts: [6, 7, 8, 9, 10, 11, 12, 13, 14] } as const;
+const YOG_STANDING_MAX = 1.1; // (2026-11-29: 2.5)
 /** Azathoth is held to no band (its health is as asked, 2026-11-01), but the last fight may not cost a person past this (2026-11-29: it cost the bot 5.7 lives). */
 const AZATHOTH_STANDING_MAX = 3;
 const YOG_CAP_MAX = 2.2;
@@ -90,7 +91,7 @@ const BOUNDS_TEXT = `${BOUNDS.seconds[0]} to ${BOUNDS.seconds[1]} seconds`;
 const AT_CAP_TEXT = `
 ## At the cap
 
-The same bot, from ${CAP.starts.length} starts (${CAP.starts[0]} to ${CAP.starts[CAP.starts.length - 1]} metres off), with every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might, which give ${healthAt(LEVELS.vigour.max)} health, ${staminaAt(LEVELS.endurance.max)} stamina and blows of ${mightAt(LEVELS.might.max).toFixed(2)}) and the cane at +${CAP.reinforced}. Boss health remains at its authored value; their blows still grow with levels and with Vigour beyond their expected standing (\`overmatch\` in \`systems/bossScaling.ts\`). These fights can become shorter as the investigator grows. Dagon and Hydra's combined encounter is additionally bounded in \`tests/seaBosses.test.ts\`.
+The same bot, from ${CAP.starts.length} starts (${CAP.starts[0]} to ${CAP.starts[CAP.starts.length - 1]} metres off), with every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might, which give ${healthAt(LEVELS.vigour.max)} health, ${staminaAt(LEVELS.endurance.max)} stamina and blows of ${mightAt(LEVELS.might.max).toFixed(2)}) and the cane at +${CAP.reinforced}. The horrors are as they are at the standing; the investigator is held to each horror's measure (\`systems/measure.ts\`): their levels count to ${MEASURE.levels} past its standing's and the cane to +${MEASURE.edge} past its reinforcement, so these fights are a little easier than at the standing, never a walk-over. Dagon and Hydra's combined encounter is additionally bounded in \`tests/seaBosses.test.ts\`.
 `;
 /** The Haunter needs lamplight; Azathoth's health is intentionally outside the bot's balance limits. */
 const EXEMPT = ['haunter_of_the_dark', 'azathoth'];
@@ -112,6 +113,7 @@ low walls and training dummy set aside: a body that wide finds no place to stand
 nothing in its way.
 
 - On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: ${BOSS_LEVEL_SCALING.damage * 100}% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
+- Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights; 2026-11-29), and in its fight the investigator is held to its measure (\`systems/measure.ts\`), so it is met the same whenever it is met.
 - A blow that lands on the investigator buys them a breath (2026-11-29, \`systems/mercy.ts\`): the horror, and any beside it in its arena, waits its longest gap and its band's mercy (${Object.values(PUNISH).map((p) => p.mercy).join(', ')} frames, first to last) before its next.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (${REAGENT.doses} doses of ${Math.round(REAGENT.heal * 100)}% at the start, a vial more as the horrors fall, to ${REAGENT.maxDoses}):

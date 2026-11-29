@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LAUDANUM, SANITY, SIM } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
-import { auraWeight, blowWeight, sanitySystem, setSanity, tonicShare } from '../src/systems/sanity';
+import { auraWeight, blowWeight, sanitySystem, setSanity } from '../src/systems/sanity';
 import { scriptedGame } from './helpers';
 
 /** The swallow, at its own frame, without the rest of the game's step. */
@@ -14,10 +14,12 @@ function swallow(g: Game): void {
   actor.move = null;
 }
 
-describe('round 58: the tonic dulls the mind that takes it again soon', () => {
-  it('a dose is whole, then weaker for each taken within the minute: three in a row are worth about two', () => {
+describe('the Laudanum restores a fixed draught (2026-11-29: round 58\'s dulling of a dose taken again soon is gone)', () => {
+  it('every dose is whole, however soon after the last, and says nothing of dulling', () => {
     const { g } = scriptedGame();
     g.mind.fought = Infinity;
+    const said: string[] = [];
+    g.events.on('Notice', (e) => said.push(e.text));
     const got: number[] = [];
     for (let i = 0; i < 3; i++) {
       setSanity(g, 0);
@@ -25,36 +27,14 @@ describe('round 58: the tonic dulls the mind that takes it again soon', () => {
       got.push(g.mind.sanity);
       g.frame += 2 * SIM.hz;
     }
-    expect(got[0]).toBeCloseTo(LAUDANUM.sanity, 5);
-    expect(got[1]).toBeCloseTo(LAUDANUM.sanity * (1 - LAUDANUM.dull), 5);
-    expect(got[2]).toBeCloseTo(LAUDANUM.sanity * Math.max(LAUDANUM.floor, 1 - 2 * LAUDANUM.dull), 5);
-    expect(got[0] + got[1] + got[2]).toBeLessThan(2.1 * LAUDANUM.sanity);
-    expect(got[0]).toBeGreaterThan(got[1]);
-    expect(got[1]).toBeGreaterThan(got[2]);
-    expect(got[2]).toBeGreaterThan(0); // never nothing: the floor
-  });
-
-  it('forgets after the window: a dose a minute on is whole again', () => {
-    const { g } = scriptedGame();
-    g.mind.fought = Infinity;
-    swallow(g);
-    swallow(g);
-    expect(tonicShare(g)).toBeLessThan(1);
-    g.frame += Math.ceil(LAUDANUM.window * SIM.hz) + 1;
-    expect(tonicShare(g)).toBe(1);
-    setSanity(g, 0);
-    swallow(g);
-    expect(g.mind.sanity).toBeCloseTo(LAUDANUM.sanity, 5);
-  });
-
-  it('says so when a dose is dulled, and not when it is whole', () => {
-    const { g } = scriptedGame();
-    const said: string[] = [];
-    g.events.on('Notice', (e) => said.push(e.text));
-    swallow(g);
+    for (const n of got) expect(n).toBeCloseTo(LAUDANUM.sanity, 5);
     expect(said).toEqual([]);
+  });
+
+  it('holds the mind steady for a while after each', () => {
+    const { g } = scriptedGame();
     swallow(g);
-    expect(said).toHaveLength(1);
+    expect(g.player.steady).toBe(Math.round(LAUDANUM.steady * SIM.hz));
   });
 
   it('three whole doses, taken as a fight asks, are a hundred and five: no longer a whole mind and more', () => {

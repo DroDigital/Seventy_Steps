@@ -45,6 +45,7 @@ export const ES_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.echoes': '{n} Ecos',
   'sign.insight': '{n} de discernimiento',
   'sign.noStones': 'No hay piedras estelares suficientes: {cost}, y llevas {have}.',
+  'sign.hint.measure': 'Ante un horror, el sueño te mantiene a su medida: tus niveles cuentan hasta {levels} más de los que tendría quien llegó allí por el camino, tu arma hasta {edge} más allá de su refuerzo. En todo lo demás cuentan enteros.',
   'sign.noShards': 'Más allá del quinto nivel, un arma necesita una esquirla del Trapezoedro Resplandeciente. Yacen en los cofres de los secretos de la tierra, los ? del mapa; llevas {have}.',
   'sign.shardPrice': '{n} esquirla',
   'sign.hint.shards': 'Más allá del quinto nivel, hasta el décimo, cada nivel necesita una esquirla del Trapezoedro Resplandeciente, hallada en los cofres de los secretos de la tierra, y añade un {past} %.',

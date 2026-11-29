@@ -45,6 +45,7 @@ export const FR_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.echoes': '{n} Échos',
   'sign.insight': '{n} de discernement',
   'sign.noStones': 'Pas assez de pierres-étoiles : {cost}, et vous en portez {have}.',
+  'sign.hint.measure': 'Devant une horreur, le rêve vous tient à sa mesure : vos niveaux comptent jusqu’à {levels} de plus que ceux de qui y est venu par la route, votre arme jusqu’à {edge} au-delà de son renforcement. Partout ailleurs, ils comptent en entier.',
   'sign.noShards': 'Au-delà du cinquième niveau, une arme demande un éclat du Trapézoèdre étincelant. Ils reposent dans les coffres des secrets du pays, les ? de la carte ; vous en portez {have}.',
   'sign.shardPrice': '{n} éclat',
   'sign.hint.shards': 'Au-delà du cinquième niveau, jusqu’au dixième, chaque niveau demande un éclat du Trapézoèdre étincelant, trouvé dans les coffres des secrets du pays, et ajoute {past} %.',

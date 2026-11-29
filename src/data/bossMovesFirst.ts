@@ -65,8 +65,10 @@ export const FIRST_MOVES = {
   colour_out_of_space: {
     colour_shaft: own('beam', { windup: 48, recovery: 12, shot: 20, follow: 'colour_shaft_2' }, 'The shaft of colour strikes twice where you stand, the second a breath after the first. Move, and move again.'),
     colour_shaft_2: link('beam', { windup: 30, shot: 20, power: 0.7 }),
-    colour_well: own('pool', { windup: 36, pool: { radius: 2.3, life: 360, power: 0.25 } }, 'The ground under you goes grey and wrong. Step off it, and stay off it: it lingers.'),
-    colour_bloom: own('aoe_ring', { windup: 42, radius: 3.6 }, 'It blooms outward in a ring of colour. Be beyond it, or roll as it swells.'),
+    colour_well: own('pool', { windup: 36, pool: { radius: 2.3, life: 360, power: 0.15 } }, // (2026-11-29: 0.25; with the bloom, half of what this early fight cost)
+      'The ground under you goes grey and wrong. Step off it, and stay off it: it lingers.'),
+    colour_bloom: own('aoe_ring', { windup: 42, radius: 3.6, power: 0.9 }, // (2026-11-29: the library's 1.3)
+      'It blooms outward in a ring of colour. Be beyond it, or roll as it swells.'),
     colour_blight: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.4, drift: 0.9, life: 240 } }, 'The grey dust drifts after you and eats at the body. Keep ahead of it; it is slow.'),
     colour_globules: own('projectile_fan', { windup: 50, bolts: { count: 7, spread: 90, speed: 8, radius: 0.28 } }, 'Globules of the colour drift out wide and slow. The gaps are narrow: weave, do not run.'),
     colour_flicker: own('teleport', { windup: 22, follow: 'colour_flare' }, 'It flickers to your side and flares. Roll out of it as it brightens.'),

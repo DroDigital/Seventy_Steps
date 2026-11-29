@@ -23,7 +23,7 @@ export const BOSS = {
   gap: [60, 110] as const, // frames between a boss's blows are never fewer than these (round 46: the hound struck every half-second)
   mercy: 36, // (2026-11-29) frames past the longest gap a horror with no band (data/bossPunish.ts `mercy` for the rest) holds its next blow once one has landed on the investigator: systems/mercy.ts
   servantGap: [60, 110] as const, // and a summon's, whose own pace is longer still by 1.4x: the boss is the fight, its servants the weather
-  servantDamage: 0.7, // what a summon's blow weighs against its kind's own
+  servantDamage: 0.6, // what a summon's blow weighs against its kind's own (2026-11-29: 0.7; a horror's servants are the weather, not the fight, and Yog-Sothoth's dholes dealt half its fight)
   summonRing: [2.5, 4.5] as const, // a summon rises this far from its summoner
   teleport: [3.5, 8] as const, // a teleport lands this far from its target
   gazeRate: 0.025, // gaze buildup per frame of a gaze in sight: half a gaze's worth...

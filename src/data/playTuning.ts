@@ -128,6 +128,12 @@ export const LEVELS: Record<'vigour' | 'endurance' | 'might', { max: number; hp?
 };
 export type LevelId = keyof typeof LEVELS;
 
+/**
+ * The horror's measure (2026-11-29, systems/measure.ts): in a horror's fight the investigator's Vigour, Endurance and Might count only to `levels` past its
+ * standing's, and the weapon's reinforcement to `edge` past it: the one who came prepared has an edge, never a walk-over, and a horror met late is as it was made.
+ */
+export const MEASURE = { levels: 3, edge: 1 };
+
 /** Boss damage per level bought at a horror's standing (data/bossStanding.ts) or a later journey's reference; never the investigator's own levels (2026-11-29). */
 export const BOSS_LEVEL_SCALING = { damage: 0.003 };
 

@@ -12,7 +12,7 @@
 import { getRegion } from '../data/regions';
 import { DESCENT_LINE } from '../data/loreLines';
 import { PLAYER_MOVES } from '../data/moves';
-import { DEFAULT_DIFFICULTY, GUN, LEVELS, REINFORCE, UPGRADES, type UpgradeId } from '../data/tuning';
+import { DEFAULT_DIFFICULTY, GUN, LEVELS, MEASURE, REINFORCE, UPGRADES, type UpgradeId } from '../data/tuning';
 import { WEAPONS } from '../data/weapons';
 import { canReinforce, edgeAt, reinforce, reinforceCost, STONE_LEVELS } from '../systems/arms';
 import { descentOpen, dream, signBeyondDemo, signPlace, travel } from '../systems/checkpoints';
@@ -68,6 +68,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     t('sign.hint.level'),
     t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) }),
     t('sign.hint.shards', { past: Math.round(REINFORCE.past * 100) }),
+    t('sign.hint.measure', { levels: MEASURE.levels, edge: MEASURE.edge }),
     t('sign.hint.relics'),
     found().size ? t('sign.hint.travel') : t('sign.hint.travelNone'),
     `${t('mounts.same')}\n${t('mounts.speeds', { cruise: MOUNT_TRAVERSAL.cruise, gallop: MOUNT_TRAVERSAL.gallop })}`,
