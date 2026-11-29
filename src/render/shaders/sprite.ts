@@ -20,6 +20,9 @@ import { BODY_LIGHT_GLSL } from './bodyLight';
 import { BODY_MATTER_GLSL } from './bodyMatter';
 import { PROTOPLASM_GLSL } from './protoplasm';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
+import { SELF_LIT } from '../../data/bodyLight';
+
+const glf = (n: number): string => n.toFixed(4);
 
 export const SPRITE_VERT = /* glsl */ `
 uniform vec2 uRes;
@@ -55,6 +58,7 @@ varying vec4 vTone;
 varying float vRelit;
 varying float vEldritch;
 varying float vAmorphous;
+varying float vSelfLit; // a form whose light is its own (data/bodyLight.ts SELF_LIT; 2026-11-29)
 varying vec2 vQuad;
 varying vec2 vSize;
 varying vec4 vCut;
@@ -103,6 +107,7 @@ void main() {
   vRelit = mod(vRelit, 2.0);
   vEldritch = mod(floor(bits / 4.0), 2.0);
   vAmorphous = mod(floor(bits / 8.0), 2.0);
+  vSelfLit = mod(floor(bits / 16.0), 2.0);
   vWeird = aWound.w;
   vCell = aCell;
   vFx = aFx;
@@ -151,6 +156,7 @@ varying vec4 vTone;
 varying float vRelit;
 varying float vEldritch;
 varying float vAmorphous;
+varying float vSelfLit; // a form whose light is its own (data/bodyLight.ts SELF_LIT; 2026-11-29)
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
 ${SHADOW_GLSL}
@@ -262,6 +268,7 @@ void main() {
   if (t.a < 0.3 || (shownAs >= 0.0 ? shownAs < bayer4(gl_FragCoord.xy) : -shownAs > bayer4(gl_FragCoord.xy))) discard; // (a picture going out as the next comes in is told its share as less than nothing, and keeps the very pixels the next leaves: round 113)
   bool glow = uReviewed < 0.5 && t.a < 0.9;
   vec3 light = bodyLightAt(src.xy, glow); // the world's own light, here (round 83), at each pixel, by its side and shape (round 113: shaders/bodyLight.ts); the lantern's and the lamps' as a creature takes them: its own colour with a little of theirs (round 87)
+  if (vSelfLit > 0.5) light = max(light, vec3(${glf(SELF_LIT.light)})); // its light is its own: no dark, moon or lantern makes it less (2026-11-29)
   if (vRelit > 0.5 && uRelight > 0.0 && !glow) light *= mix(1.0, relight(uv, dot(t.rgb, vec3(0.299, 0.587, 0.114))), uRelight * 0.8); // the Relight setting (round 83)
   vec3 col = glow ? t.rgb : t.rgb * light;
   if (uReviewed > 0.5 && vOutside < 0.5) { // the realm's colours on the older art, brightness kept (round 83: spriteGrade.ts); in the lantern's light a creature shows the colours it was drawn in (round 93), most of the way (round 95)
@@ -294,6 +301,7 @@ void main() {
   if (!bodyGround(col, light)) discard; // the sea it wades in, the snow or mud its feet sink into (bodyMatter.ts)
   gl_FragDepth = bodyDepth(src.xy); // as deep as a rounded body (bodyMatter.ts)
   float fog = vFog * uFogAmount;
+  if (vSelfLit > 0.5) fog *= ${glf(SELF_LIT.fog)}; // and it burns through the mist
   if (vOutside > 0.5) {
     gl_FragColor = vec4(mix(col, uFogColor, fog), uMarkCharacters > 0.5 ? 0.31 : 1.0);
     return;

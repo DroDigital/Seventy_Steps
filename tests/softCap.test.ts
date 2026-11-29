@@ -32,7 +32,7 @@ describe('full level gains', () => {
     applyLevels(g);
     const h = g.ecs.c.health.get(g.player.id)!;
     h.hp = 100;
-    g.player.echoes = nextLevelCost(g);
+    g.player.echoes = nextLevelCost(g, 'vigour');
     expect(buyLevel(g, 'vigour')).toBe(true);
     expect(h).toMatchObject({ max: healthAt(27), hp: 116 });
     expect(might(g, g.player.id)).toBeCloseTo(mightAt(26), 9);

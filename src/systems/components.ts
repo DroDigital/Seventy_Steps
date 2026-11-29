@@ -175,6 +175,7 @@ export interface Tome {
   vial?: boolean; // a Silver Vial: one more dose of West's Reagent
   note?: boolean; // a letter, clipping or report (documents.ts), not a tome
   echoes?: number; // an Echo cache (world/caches.ts), not a tome
+  shard?: boolean; // ...holding a shard of the Shining Trapezohedron besides (a secret's chest: data/pois.ts `shard`; 2026-11-29)
   weapon?: string; // a weapon lying where it was left (arms.ts), not a tome
   rounds?: number; // a box of cartridges (data/ammoSites.ts, world/caches.ts): rounds for the revolver, not a tome (gun.ts)
   warned?: number; // the frame it last said they carry all the rounds they can (and the flasks of oil, round 106)
@@ -284,6 +285,7 @@ export interface Pilot {
   arms: WeaponId[]; // the weapons they own (arms.ts)...
   weapon: WeaponId; // ...and the one in hand
   stones: number; // star-stones carried, left by bosses slain (arms.ts; round 12)...
+  shards: number; // shards of the Shining Trapezohedron carried, found in the chests of the land's secrets: each sets a weapon's level past its fifth (arms.ts; 2026-11-29)
   reinforced: Record<WeaponId, number>; // ...and how many levels each weapon has had set into it
   checkpoint: Place; // the last Elder Sign
   laudanum: number; // doses left

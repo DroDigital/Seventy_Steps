@@ -51,7 +51,7 @@ describe('why an Elder Sign is worth resting at', () => {
 
   it('hangs a level, star-stones and a new relic on the nearest lit sign only', () => {
     const g = atSleeper();
-    g.player.echoes = nextLevelCost(g) + 1;
+    g.player.echoes = nextLevelCost(g, 'vigour') + 1;
     g.player.stones = 99;
     markNew(g, 'relic', 'any');
     const calls = signCalls(g);

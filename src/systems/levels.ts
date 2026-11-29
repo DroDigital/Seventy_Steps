@@ -1,7 +1,8 @@
 /**
  * Levels (playtest round 4): Echoes buy the investigator's strength at an Elder Sign — Vigour
- * (health), Endurance (stamina) and Might (the weight of blows and shots) — each level dearer than
- * the last, so every kill and every Echo recovered from where they fell counts. Insight buys the
+ * (health), Endurance (stamina) and Might (the weight of blows and shots) — each level of an attribute dearer
+ * than its last (2026-11-29: by that attribute's own levels alone; a level of one never makes another dearer), so
+ * every kill and every Echo recovered from where they fell counts. Insight buys the
  * mind's upgrades instead (insight.ts). Pure: no Three.js.
  */
 
@@ -22,13 +23,17 @@ export const levelsOf = (levels: Partial<Record<LevelId, number>> | undefined): 
 /** Levels bought so far (the investigator's level is one more). */
 export const levelsBought = (g: Pick<Game, 'player'>): number => LEVEL_IDS.reduce((n, id) => n + g.player.levels[id], 0);
 
-/** Echoes a level costs once `bought` levels have been bought. */
-export const levelCost = (bought: number): number => Math.round(LEVEL_COST.base + LEVEL_COST.step * bought + LEVEL_COST.curve * bought * bought);
+/** Echoes an attribute's next level costs once `own` levels of that attribute have been bought. */
+export const levelCost = (own: number): number => Math.round(LEVEL_COST.base + LEVEL_COST.step * own + LEVEL_COST.curve * own * own);
 
-export const nextLevelCost = (g: Pick<Game, 'player'>): number => levelCost(levelsBought(g));
+/** Echoes the next level of `id` costs now. */
+export const nextLevelCost = (g: Pick<Game, 'player'>, id: LevelId): number => levelCost(g.player.levels[id]);
+
+/** What a level is worth to a build of `levels`: the mean of its three attributes' next prices (the secrets' gifts, the balance tests). */
+export const levelPrice = (levels: Partial<Record<LevelId, number>>): number => Math.round(LEVEL_IDS.reduce((n, id) => n + levelCost(levels[id] ?? 0), 0) / LEVEL_IDS.length);
 
 /** Whether another level of `id` can be bought now. */
-export const canLevel = (g: Pick<Game, 'player'>, id: LevelId): boolean => g.player.levels[id] < LEVELS[id].max && g.player.echoes >= nextLevelCost(g);
+export const canLevel = (g: Pick<Game, 'player'>, id: LevelId): boolean => g.player.levels[id] < LEVELS[id].max && g.player.echoes >= nextLevelCost(g, id);
 
 /**
  * Sets maximum health, stamina and recovery from the full value of the purchased levels.
@@ -54,7 +59,7 @@ export function refreshRelicVitals(g: Game): void { applyVitals(g, true); }
 /** Spends Echoes on one level of `id`; false when short of Echoes or at the most levels. */
 export function buyLevel(g: Game, id: LevelId): boolean {
   if (!canLevel(g, id)) return false;
-  const cost = nextLevelCost(g);
+  const cost = nextLevelCost(g, id);
   g.player.echoes -= cost;
   g.player.levels[id]++;
   applyLevels(g);

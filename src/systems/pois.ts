@@ -59,7 +59,7 @@ function setDown(g: Game, s: PoiSite): void {
   const id = s.def.id;
   if (s.chest && s.def.hoard && !mine.has(id) && !g.overworld?.read.has(hoardName(id))) {
     mine.add(id);
-    spawnTome(g, { x: s.chest.x, z: s.chest.z, yaw: (s.chest.x * 7.3 + s.chest.z) % 6.28, name: hoardName(id), insight: 0, echoes: s.def.hoard });
+    spawnTome(g, { x: s.chest.x, z: s.chest.z, yaw: (s.chest.x * 7.3 + s.chest.z) % 6.28, name: hoardName(id), insight: 0, echoes: s.def.hoard, shard: s.def.shard });
   }
   const key = `flask:${id}`; // the flasks of lamp oil lying here (round 106), once, unless taken
   if (s.flask && s.def.flasks && !mine.has(key) && !g.overworld?.read.has(flaskName(id))) {

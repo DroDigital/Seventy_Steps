@@ -14,6 +14,13 @@ export const BODY_LIGHT = {
   turn: 0.12, // seconds a creature's picture takes to dissolve from one of its views into the next as it turns
 } as const;
 
+/**
+ * The forms whose light is their own (2026-11-29, asked: "in azathoth's fight he is barely visible and just grey/shaded"): Azathoth, the nuclear chaos at
+ * the centre, stood thirty metres tall beyond the lantern's reach, took only the court's dim sky and, once its darkness fell, none, and the mist greyed the
+ * rest. A form named here takes at least `light` of its painted colour whatever lights it or does not, and only `fog` of the mist between it and the eye.
+ */
+export const SELF_LIT = { forms: (__DEMO__ ? [] : ['azathoth']) as readonly string[], light: 0.92, fog: 0.25 } as const; // (none in the demo, which has no Azathoth)
+
 /** What a drawn body is made to share with the ground and the water it stands in (round 113; render/shaders/bodyMatter.ts, render/bodyGround.ts). */
 export const BODY_MATTER = {
   depth: 0.3, // a body is drawn as deep as this share of its breadth: its middle stands forward of its picture, its edges back, so it meets a slope, a step, a wall, the mist and the shade of what crowds it as a rounded thing does

@@ -23,7 +23,7 @@ export const POIS_DREAM: readonly PoiDef[] = [
   { id: 'dream_onyx_stair', region: 'dreamlands', at: { feature: 'ruin', nth: 3 }, name: "Celephaïs' Onyx Stair", kind: 'anomaly', story: 'Celephaïs',
     line: 'A gate of onyx on a stair of many steps. It sings softly with a dream-king\'s mercy.', again: 'For a moment you were not tired, and had never been.', fx: { form: 'sheet', hue: 'bone' }, aura: 0.55, insight: 1, hoard: 1200 },
   { id: 'dream_leng_edge', region: 'dreamlands', at: { feature: 'ruin', nth: 1 }, name: 'The Edge of Leng', kind: 'rite', story: 'The Dream-Quest of Unknown Kadath',
-    line: 'A stone village, a yellow silk mask on the sill. Something not to be described fills the window behind it.', foes: { ids: ['man_of_leng', 'moon_beast', 'shantak'], n: 6 }, hoard: 6000, fx: { form: 'column', hue: 'purple' }, aura: -0.3 },
+    line: 'A stone village, a yellow silk mask on the sill. Something not to be described fills the window behind it.', foes: { ids: ['man_of_leng', 'moon_beast', 'shantak'], n: 6 }, hoard: 6000, shard: true, fx: { form: 'column', hue: 'purple' }, aura: -0.3 },
   { id: 'dream_moonbeast_quay', region: 'dreamlands', at: { feature: 'outcrop', nth: 1 }, name: "The Moon-beasts' Quay", kind: 'den', story: 'The Dream-Quest of Unknown Kadath',
     line: 'A black galley\'s rope, cut and left. Wet, pale shapes rise from under the quay as one.', foes: { ids: ['moon_beast', 'night_gaunt'], n: 5 }, hoard: 5200 },
   { id: 'dream_wamp_fen', region: 'dreamlands', at: { feature: 'ruin', nth: 2 }, name: "The Wamps' Fen", kind: 'hoard', story: 'The Dream-Quest of Unknown Kadath',

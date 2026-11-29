@@ -23,6 +23,7 @@ import { damageScale } from './sanity';
 import { absorb } from './stamina';
 import { refreshStoops, zoneGap } from './hurt';
 import { live, outOfReach, targetsOf } from './targets';
+import { spare } from './mercy';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
 
@@ -169,6 +170,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     if (aa && !from) aa.hitstop = stop;
     ta.hitstop = stop;
   }
+  if (target === g.player.id && damage > 0 && !blow.lingering && (outcome === 'hit' || outcome === 'stagger' || outcome === 'guardBreak')) spare(g, attacker); // (2026-11-29: a blow landed buys the investigator a breath)
   g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: attacker, at: { ...tt.pos } });
   return outcome;

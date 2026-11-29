@@ -24,13 +24,13 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
     // Both sea gods share the temple: keep the flood and their own attacks, with no darkness
     // hiding Hydra's ground cues and no extra servants crowding the two-boss fight.
     ...scripted('boss', phases(ph(1, { dagon_monolith: 2, dagon_arms: 2, dagon_wake: 1, dagon_tide: 1 }, { hooks: ['flood'] }), ph(0.5, { dagon_monolith: 2, dagon_arms: 1, dagon_bellow: 1, dagon_wade: 1, dagon_breach: 1, dagon_tide: 1 }, { hooks: ['flood'] }))),
-    stats: st(2550, 1200, 35, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // balanced with Hydra as one encounter, rather than two full solo god fights
+    stats: st(2550, 1200, 32, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // balanced with Hydra as one encounter, rather than two full solo god fights (2026-11-29: damage 35, and the pair cost the balance bot 1.6 lives together; with the breathers and the mercy, 0.6)
   },
   {
     id: 'mother_hydra', name: 'Mother Hydra', source: 'The Shadow over Innsmouth', regions: ['innsmouth'], canonLooks: false,
     assembly: { body: 'lathe', palette: 'sea', scale: 10.5, eyes: 4, tentacles: 6 },
     ...scripted('boss', phases(ph(1, { hydra_clasp: 2, hydra_brine: 1, hydra_heads: 2, hydra_spawn: 1 }, { hooks: ['flood'] }), ph(0.5, { hydra_heads: 1, hydra_spawn: 1, hydra_brine: 2, hydra_clasp: 1, hydra_spit: 1, hydra_depths: 1 }, { hooks: ['flood'] }))),
-    stats: st(2450, 1100, 38, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // the pair retains 5000 authored health and its separate tides and tentacles
+    stats: st(2450, 1100, 33, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // the pair retains 5000 authored health and its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two)
   },
   {
     id: 'hastur', name: 'Hastur', source: 'The Whisperer in Darkness', regions: ['yuggoth'], canonLooks: false, voice: 'whisper',

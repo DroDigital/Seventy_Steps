@@ -128,24 +128,29 @@ export const LEVELS: Record<'vigour' | 'endurance' | 'might', { max: number; hp?
 };
 export type LevelId = keyof typeof LEVELS;
 
-/** Boss damage gained per purchased player level; level one keeps the authored damage. */
+/** Boss damage per level bought at a horror's standing (data/bossStanding.ts) or a later journey's reference; never the investigator's own levels (2026-11-29). */
 export const BOSS_LEVEL_SCALING = { damage: 0.003 };
 
 /**
- * Past the standing a horror is made to be met at (data/bossStanding.ts), the share of the investigator's growth in health
- * that its blows take up, and of their growth in damage (Might and the weapon's edge) that its health takes up, on the first journey.
+ * Later journeys only (2026-11-29: the first journey's horrors no longer grow to meet the investigator): the share of the fixed
+ * reference's health past a horror's standing that its blows take up (`journeyBossDamage`).
  */
-export const BOSS_OVERMATCH = { share: 0.55, health: 0.75 }; // (2026-11-01: blows 0.45 to 0.55 of (0.7 broke the rule that every Vigour level helps) the growth in health; and health, again, 0.75 of the growth in damage, Might and the weapon's edge, past the standing: in an open world a horror met late is still a fight)
+export const BOSS_OVERMATCH = { share: 0.55 }; // (2026-11-01: 0.45 to 0.55; 2026-11-29: read only for later journeys' fixed reference, and the health share gone with the first journey's growth)
 
 /**
- * Echoes the next level costs: base + step·n + curve·n², n being the levels bought so far. Round 60 (a playthrough found
- * the levels few: at level 26 one cost 35 of R'lyeh's foes): 250, 90 and 9, so a level costs about half as much from the
- * twentieth on, and a short spell of hunting near an Elder Sign buys one (tests/levelPace.test.ts).
+ * Echoes an attribute's next level costs: base + step·k + curve·k², k being the levels of that attribute bought so far.
+ * Round 60's curve (200 + 60n + 4.5n²) was over every level bought, so a level of Vigour made the next Might dearer;
+ * 2026-11-29 (asked: "all get more expensive when you level any stat"): each attribute climbs its own curve, fitted so
+ * the balance model's build (two Vigour, two Might, one Endurance) stands at every horror with its Vigour and Might as
+ * high as before or a level or two higher, never lower; a third attribute's first levels stay cheap at any level.
  */
-export const LEVEL_COST = { base: 200, step: 60, curve: 4.5 };
+export const LEVEL_COST = { base: 200, step: 150, curve: 28 };
 
 /** Reinforcing a weapon at an Elder Sign (round 12): the most levels, the share each adds to its blows, and the star-stones each level costs. */
-export const REINFORCE = { max: 5, damage: 0.2, cost: [1, 1, 2, 2, 3] as readonly number[], moveEchoes: 600 };
+export const REINFORCE = { max: 10, damage: 0.2, cost: [1, 1, 2, 2, 3] as readonly number[], past: 0.1, moveEchoes: 600, moveShard: 3 };
+// (2026-11-29, asked: "make it possible to upgrade weapons to +10, but after +5 you need a special item for every level up to +10 which you can find on '?' locations"): the first
+// five levels take `cost` star-stones each and add `damage`; the sixth to the tenth take one shard of the Shining Trapezohedron each (data/pois.ts `shard`: one lies in the chest of
+// fifteen of the land's secrets) and add `past`, so +5 is x2 and +10 x2.5. A level past the fifth moved between weapons is priced as `moveShard` star-stones' worth of Echoes.
 // `moveEchoes` (round 61): moving a level from one weapon to another is not free: each level moved costs this many Echoes for each star-stone it would cost to set in afresh in the weapon it goes to (so 600 for the first level, 1800 for the fifth, 5400 to move five into a bare weapon). Stones set directly into the other weapon cost no Echoes, and the stones a boss leaves are there to be set, not shuffled.
 
 /** NG+7 is the final scaling rung. Regional health/damage curves live in ngPlusTuning.ts; rewards share the same ceiling. */

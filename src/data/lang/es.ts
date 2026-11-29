@@ -275,6 +275,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'n.autoQuality': "IMAGEN AJUSTADA A ESTE ORDENADOR · AJUSTES › PANTALLA",
   'n.gateHeld': "LA PUERTA NO SE ABRIRÁ MIENTRAS UN HORROR TE RETENGA",
   'n.cache': "UN ALIJO DE ECOS · +{n}",
+  'n.shard': "UNA ESQUIRLA DEL TRAPEZOEDRO RESPLANDECIENTE · LLEVAS {n}",
   'n.markerReached': "MARCA ALCANZADA",
   'n.markersFull': "LÍMITE DE MARCAS · {n} · QUITA UNA PRIMERO",
   'n.vial': "FRASCO DE PLATA · DOSIS DE REACTIVO {n}",

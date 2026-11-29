@@ -1,4 +1,4 @@
-/** Ground pickups: a weathered Echo casket with escaping light, a box of revolver cartridges, and flasks of lamp oil (round 106). */
+/** Ground pickups: a weathered Echo casket with escaping light (magenta, with a shard of the Trapezohedron over it, where a secret holds one: 2026-11-29), a box of revolver cartridges, and flasks of lamp oil (round 106). */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, skeleton, type Figure } from './figures';
@@ -17,6 +17,18 @@ const ring = (r: number, tube: number, c: Rgb): THREE.BufferGeometry =>
 
 /** A small iron-bound wooden chest, open to a light that escapes in turning fragments. */
 export function cacheFigure(): Figure {
+  return chest(ANOMALY.green, false);
+}
+
+/**
+ * A secret's chest that holds a shard of the Shining Trapezohedron besides its Echoes (2026-11-29, data/pois.ts `shard`): its light is Eldritch
+ * Magenta, not the Echoes' green, and over it turns the shard itself, a black many-faced stone with red in its facets, so it is known from afar.
+ */
+export function shardCacheFigure(): Figure {
+  return chest(ANOMALY.magenta, true);
+}
+
+function chest(hue: Rgb, shard: boolean): Figure {
   const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
   const wood = mixRgb(BASE.rust, BASE.charcoal, 0.42);
   const plank = scaleRgb(wood, 1.45);
@@ -48,7 +60,7 @@ export function cacheFigure(): Figure {
     rivets.push(color(new THREE.SphereGeometry(0.012, 5, 3).translate(x, y, 0.222), brass));
   }
   part(f, f.body, mergeGeometries(rivets), 'cloth', 0.25);
-  const green = ANOMALY.green;
+  const green = hue;
   const pale = mixRgb(BASE.bone, green, 0.4);
   const light = group(f.root, 'cache-light');
   light.position.y = 0.32;
@@ -67,6 +79,12 @@ export function cacheFigure(): Figure {
   }
   part(f, orbit, mergeGeometries(motes), 'cloth', 1);
   part(f, f.root, ring(0.43, 0.005, scaleRgb(green, 0.45)).translate(0, 0.025, 0), 'cloth', 0.8);
+  if (shard) { // the trapezohedron's shard: a black stone of many faces, turning slowly over the chest, its red veins lit from within
+    const stone = group(f.root, 'shard-stone');
+    stone.position.y = 0.72;
+    part(f, stone, color(new THREE.DodecahedronGeometry(0.075, 0).scale(0.8, 1.25, 0.8), scaleRgb(BASE.charcoal, 0.7)), 'stone');
+    part(f, stone, color(new THREE.OctahedronGeometry(0.055, 0).scale(0.55, 1.45, 0.55).rotateY(0.4), mixRgb(hue, [0.7, 0.05, 0.08], 0.5)), 'cloth', 1);
+  }
   return f;
 }
 
@@ -117,11 +135,13 @@ export function oilFigure(): Figure {
 
 /** Animate only the escaping light and little glints, leaving both containers on the ground. */
 export function poseGroundPickup(f: Figure, time: number): void {
-  const { light, orbit, gleam } = f.root.userData.pickupParts ??= {
+  const { light, orbit, gleam, stone } = f.root.userData.pickupParts ??= {
     light: f.root.getObjectByName('cache-light'),
     orbit: f.root.getObjectByName('cache-orbit'),
     gleam: f.root.getObjectByName('ammo-gleam'),
+    stone: f.root.getObjectByName('shard-stone'),
   };
+  if (stone) [stone.rotation.y, stone.position.y] = [time * 0.6, 0.72 + 0.035 * Math.sin(time * 1.3)]; // (2026-11-29) the shard turns over its chest
   if (light) light.scale.setScalar(1 + 0.035 * Math.sin(time * 2.3));
   if (orbit) orbit.rotation.y = time * 0.42;
   if (gleam) gleam.scale.setScalar(0.7 + 0.3 * (0.5 + 0.5 * Math.sin(time * 2.1)));

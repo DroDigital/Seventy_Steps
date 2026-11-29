@@ -87,7 +87,7 @@ describe('regional journeys', () => {
     const before = { max: h.max, damage: foeDamage(g, boss) };
     h.hp = h.max * 0.3;
     for (const attribute of ['vigour', 'endurance', 'might'] as const) {
-      g.player.echoes = nextLevelCost(g);
+      g.player.echoes = nextLevelCost(g, attribute);
       expect(buyLevel(g, attribute)).toBe(true);
       expect(h.max).toBe(before.max);
       expect(h.hp / h.max).toBeCloseTo(0.3);

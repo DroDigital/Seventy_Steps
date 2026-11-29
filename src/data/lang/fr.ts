@@ -275,6 +275,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'n.autoQuality': "IMAGE RÉGLÉE POUR CET ORDINATEUR · RÉGLAGES › AFFICHAGE",
   'n.gateHeld': "LA PORTE NE S’OUVRIRA PAS TANT QU’UNE HORREUR VOUS RETIENT",
   'n.cache': "UNE RÉSERVE D’ÉCHOS · +{n}",
+  'n.shard': "UN ÉCLAT DU TRAPÉZOÈDRE ÉTINCELANT · {n} SUR VOUS",
   'n.markerReached': "REPÈRE ATTEINT",
   'n.markersFull': "LIMITE DE REPÈRES · {n} · EN RETIRER UN D'ABORD",
   'n.vial': "FIOLE D’ARGENT · DOSES DE RÉACTIF {n}",

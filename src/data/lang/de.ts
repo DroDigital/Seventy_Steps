@@ -275,6 +275,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'n.autoQuality': "BILD FÜR DIESEN COMPUTER EINGESTELLT · EINSTELLUNGEN › ANZEIGE",
   'n.gateHeld': "DAS TOR ÖFFNET SICH NICHT, SOLANGE EIN SCHRECKEN EUCH HÄLT",
   'n.cache': "EIN VERSTECK VON ECHOS · +{n}",
+  'n.shard': "EIN SPLITTER DES LEUCHTENDEN TRAPEZOEDERS · {n} BEI EUCH",
   'n.markerReached': "ZIEL ERREICHT",
   'n.markersFull': "ZIELLIMIT · {n} · ERST EINES ENTFERNEN",
   'n.vial': "SILBERNE PHIOLE · REAGENZDOSEN {n}",

@@ -10,7 +10,8 @@ import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ZONES } from '../src/data/bossTuning';
 import { getEntity } from '../src/data/registry';
-import { BOSS_LEVEL_SCALING, LEVELS, REAGENT, SIM } from '../src/data/tuning';
+import { PUNISH } from '../src/data/bossPunish';
+import { BOSS_LEVEL_SCALING, LEVELS, REAGENT, SEA_BOSSES, SIM } from '../src/data/tuning';
 import { botFight, type BotFight } from './botHelpers';
 import { bossDamageScale } from '../src/systems/bossScaling';
 import { levelsOf } from '../src/systems/levels';
@@ -37,12 +38,16 @@ interface Row extends Standing, Pick<BotFight, 'health' | 'dealt' | 'taken' | 'f
   pressure: number; // damage taken, in lives: its health and the Reagent a person carries
 }
 
-/** Absolute bounds, with explicit exceptions for fights whose measured pressure exceeds their tier. */
-const BOUNDS = { seconds: [6, 450], lives: 3, colossusLives: 6, godLives: 1.5 } as const;
+/**
+ * Absolute bounds, with explicit exceptions for fights whose measured pressure exceeds their tier. 2026-11-29 (asked: "challenging
+ * without becoming excessively frustrating, as human performance typically falls short of the bot's capabilities"): the bot slips 55%
+ * of the blows it reads at once and cannot die, so a person new to a fight pays more than it does; the ceilings are read for them.
+ */
+const BOUNDS = { seconds: [6, 450], lives: 1.5, colossusLives: 2, godLives: 1.35 } as const;
 /** Each tier has a band so a fight is held to its kind as well as the absolute limits. */
 const GREAT = new Set('mother_hydra father_dagon shub_niggurath bokrug nug rhan_tegoth yeb great_ones yig tsathoggua nyarlathotep hastur ghatanothoa cthulhu umr_at_tawil yog_sothoth azathoth'.split(' '));
 // The stamina-aware bot keeps a roll in reserve and attacks less often; retain the pressure floors and cap the longer fights.
-const BANDS = { named: { seconds: [14, 90], lives: [0.2, 1.2] }, god: { seconds: [35, 170], lives: [0.45, 1.5] } } as const;
+const BANDS = { named: { seconds: [14, 90], lives: [0.12, 0.9] }, god: { seconds: [35, 170], lives: [0.35, 1.1] } } as const; // (2026-11-29: [0.2, 1.2] and [0.45, 1.5], before the mercy after a landed blow and the ceilings read for a person)
 /**
  * Fights outside those tiers have fixed named bounds, including 'Umr's lower pressure with the bot avoiding the void.
  * They are limits on measured bot outcomes, not a promise that a person can finish within one inventory of healing.
@@ -50,21 +55,22 @@ const BANDS = { named: { seconds: [14, 90], lives: [0.2, 1.2] }, god: { seconds:
 const WIDER: Partial<Record<string, { seconds?: readonly [number, number]; lives?: readonly [number, number] }>> = {
   brown_jenkin: { seconds: [14, 120] },
   colossus_pyramids: { seconds: [14, 110] },
-  daemon_pipers: { seconds: [14, 145], lives: [0.2, 1.6] },
+  daemon_pipers: { seconds: [14, 145] },
   zkauba: { seconds: [14, 130] },
+  hypnos: { seconds: [14, 120] }, // (2026-11-29: the mercy after a landed blow gives the bot fewer openings after a blow, and it took 107 seconds, not 73)
   // These are members of one encounter. seaBosses.test.ts bounds the combined fight;
   // the solo rows retain god-duration and upper-pressure limits with a member's floor.
-  mother_hydra: { lives: [0.2, 1.5] },
-  father_dagon: { lives: [0.2, 1.5] },
+  mother_hydra: { lives: [0.15, 1] }, // (2026-11-29: [0.2, 1.5]; together they cost the bot 1.6 lives, now 0.55)
+  father_dagon: { lives: [0.15, 1] },
   ghatanothoa: { seconds: [35, 330] }, // (2026-11-28: a failing mind no longer hits harder, so the great fights, spent Uneasy and Fractured, run longer; asked to accept it)
-  nyarlathotep: { seconds: [35, 430], lives: [0.45, 3] },
-  shub_niggurath: { seconds: [35, 250], lives: [0.45, 2] }, // (2026-11-28: likewise)
+  nyarlathotep: { seconds: [35, 430], lives: [0.35, 1.3] }, // (2026-11-29: up to 3 lives, and 2.03 measured)
+  shub_niggurath: { seconds: [35, 250], lives: [0.35, 1.35] }, // (2026-11-28: likewise) (2026-11-29: up to 2 lives, and 1.7 measured)
   hastur: { seconds: [35, 240] }, // (2026-11-28: likewise)
   other_gods: { seconds: [14, 120] }, // (2026-11-28: likewise)
   ancient_ones: { seconds: [14, 120] }, // (2026-11-28: likewise)
-  yog_sothoth: { seconds: [35, 400], lives: [0.45, 2.5] },
-  umr_at_tawil: { lives: [0.25, 1.5] },
-  colour_out_of_space: { seconds: [14, 135] },
+  yog_sothoth: { seconds: [35, 400], lives: [0.35, 1.3] }, // (2026-11-29: up to 2.5)
+  umr_at_tawil: { lives: [0.25, 1.1] },
+  colour_out_of_space: { seconds: [14, 135], lives: [0.12, 1.2] }, // its 30 health a second of healing makes this fight harder (2026-11-29: up to 1.5; its heaviest blow is at the 11% floor, so its damage stays)
 };
 const bandOf = (id: string, tier: 'named' | 'god') => ({ ...BANDS[tier], ...WIDER[id] });
 /**
@@ -72,7 +78,9 @@ const bandOf = (id: string, tier: 'named' | 'god') => ({ ...BANDS[tier], ...WIDE
  * so these runs can be much shorter than at their expected standing; upper pressure and completion remain checked for non-exempt fights.
  */
 const CAP = { reinforced: 5, starts: [6, 7, 8, 9, 10, 11, 12, 13, 14] } as const;
-const YOG_STANDING_MAX = 2.5;
+const YOG_STANDING_MAX = 1.3; // (2026-11-29: 2.5)
+/** Azathoth is held to no band (its health is as asked, 2026-11-01), but the last fight may not cost a person past this (2026-11-29: it cost the bot 5.7 lives). */
+const AZATHOTH_STANDING_MAX = 3;
 const YOG_CAP_MAX = 2.2;
 const COLOUR_OPENING_MAX = 1.3;
 /** At the cap a fight may cost at most this much (round 68: 1.25 times the tier bands' upper limits then, which round 100 does not widen with them). */
@@ -103,7 +111,8 @@ three, from ${STARTS.join(', ')} metres off (a bot's path through a fight is cha
 low walls and training dummy set aside: a body that wide finds no place to stand among them, as its own arena in the world has
 nothing in its way.
 
-- On the first journey bosses keep their authored maximum health at every level. Boss health rises on later journeys, capped at NG+7; it does not scale with player level. On the first journey their damage gains ${BOSS_LEVEL_SCALING.damage * 100}% per purchased player level. **Boss health** is the maximum in that run.
+- On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: ${BOSS_LEVEL_SCALING.damage * 100}% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
+- A blow that lands on the investigator buys them a breath (2026-11-29, \`systems/mercy.ts\`): the horror, and any beside it in its arena, waits its longest gap and its band's mercy (${Object.values(PUNISH).map((p) => p.mercy).join(', ')} frames, first to last) before its next.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (${REAGENT.doses} doses of ${Math.round(REAGENT.heal * 100)}% at the start, a vial more as the horrors fall, to ${REAGENT.maxDoses}):
   1 is the equivalent of all of it. A selected dodge can fail to start or avoid damage, and a value above 1 exceeds the carried healing
@@ -111,14 +120,14 @@ nothing in its way.
 - Ghatanothoa is fought with the gaze waived (its seconds scaled by the half of a fight in its sight), Shub-Niggurath with
   its roots down (forty seconds more, to cut them), and the Great Ones and 'Umr at-Tawil with the void under their hidden
   platforms shut (a person with insight keeps to the platforms): the bot plays those badly. The Haunter of the Dark is not held
-  to the bounds: it is hurt only by lamplight (a person lures it to a lamp). Azathoth is also exempt from the bot's time and pressure bounds:
-  its increased health is deliberate and is checked through combat tests instead.
-- Dagon and Hydra share one encounter. Their individual rows are supplemental; \`tests/seaBosses.test.ts\` also checks both together at the expected standing, including combined time and damage against one healing inventory. Solo pressure floors are lower for these two members, while their upper limits remain in force.
+  to the bounds: it is hurt only by lamplight (a person lures it to a lamp). Azathoth is also exempt from the bot's time and pressure bands:
+  its increased health is deliberate; it may cost at most ${AZATHOTH_STANDING_MAX} lives at its standing, and must cost the most of any.
+- Dagon and Hydra share one encounter. Their individual rows are supplemental; \`tests/seaBosses.test.ts\` also checks both together at the expected standing, including combined time and damage against one healing inventory. Solo pressure floors are lower for these two members, while their upper limits remain in force. They take turns: the second begins a blow only ${SEA_BOSSES.rest} frames after the first's has ended, and after every ${SEA_BOSSES.breather.after} blows between them both hold back for ${SEA_BOSSES.breather.frames} frames (2026-11-29).
 
 `;
 const NOTES = `
-Bounds held by the test: each non-exempt boss finishes within ${BOUNDS_TEXT}, and costs at most 3 lives (a colossus, 6; a Great Old One or an Outer God, ${BOUNDS.godLives}), and the bot does not die, subject to the named pressure exceptions below.
-Each tier has its band: a named horror takes ${BANDS.named.seconds.join(' to ')} seconds and costs ${BANDS.named.lives.join(' to ')} lives (the Colour may cost up to 1.5); one of the ${GREAT.size} great fights takes ${BANDS.god.seconds.join(' to ')} seconds and costs ${BANDS.god.lives.join(' to ')} lives. Named exceptions are ${Object.entries(WIDER).map(([id, b]) => `${id.replaceAll('_', ' ')}${b?.seconds ? ` ${b.seconds.join('–')} seconds` : ''}${b?.lives ? ` ${b.lives.join('–')} lives` : ''}`).join('; ')}. Yog-Sothoth is additionally capped at ${YOG_STANDING_MAX} lives at its expected standing.
+Bounds held by the test: each non-exempt boss finishes within ${BOUNDS_TEXT}, and costs at most ${BOUNDS.lives} lives (a colossus, ${BOUNDS.colossusLives}; a Great Old One or an Outer God, ${BOUNDS.godLives}), and the bot does not die, subject to the named pressure exceptions below.
+Each tier has its band: a named horror takes ${BANDS.named.seconds.join(' to ')} seconds and costs ${BANDS.named.lives.join(' to ')} lives; one of the ${GREAT.size} great fights takes ${BANDS.god.seconds.join(' to ')} seconds and costs ${BANDS.god.lives.join(' to ')} lives. Named exceptions are ${Object.entries(WIDER).map(([id, b]) => `${id.replaceAll('_', ' ')}${b?.seconds ? ` ${b.seconds.join('–')} seconds` : ''}${b?.lives ? ` ${b.lives.join('–')} lives` : ''}`).join('; ')}. Yog-Sothoth is additionally capped at ${YOG_STANDING_MAX} lives at its expected standing.
 `;
 
 const OPENING_TEXT = `
@@ -129,15 +138,15 @@ player has there: only those two realms' lesser foes (${Math.round(KILLED * 100)
 given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is capped at ${COLOUR_OPENING_MAX} lives.
 `;
 
-/** data/bossStanding.ts: the Vigour and Might each horror is met at (round 68), for systems/bossScaling.ts. */
+/** data/bossStanding.ts: the Vigour, Might, edge and levels bought each horror is met at (round 68; 2026-11-29 the levels), for systems/bossScaling.ts. */
 const standingFile = (list: readonly Standing[]): string => `/**
  * What a person has when they meet each horror (round 68; written by \`BALANCE_WRITE=1 npm run audit\`, tests/balance.test.ts, from the
- * balance model's standings, tests/balanceModel.ts, and held fresh by tests/bossStanding.test.ts): its Vigour and Might levels and the weapon's edge.
- * Past the expected Vigour, a horror's blows grow with the investigator's health (systems/bossScaling.ts \`overmatch\`).
- * Past the expected Might and edge, its health grows with their damage (\`overmatchHealth\`), on the first journey.
+ * balance model's standings, tests/balanceModel.ts, and held fresh by tests/bossStanding.test.ts): its Vigour and Might levels, the weapon's edge
+ * and every level bought. On the first journey a horror's blows weigh what those levels put on them, whatever the investigator has
+ * (systems/bossScaling.ts \`standingBossDamage\`; 2026-11-29: the horrors do not scale with the player's level); its health is authored.
  */
-export const BOSS_STANDING: Readonly<Record<string, readonly [vigour: number, might: number, edge?: number]>> = {
-${[...list].sort((a, b) => a.rank - b.rank).map((s) => `  ${s.id}: [${s.levels.vigour}, ${s.levels.might}, ${s.reinforced}],`).join('\n')}
+export const BOSS_STANDING: Readonly<Record<string, readonly [vigour: number, might: number, edge: number, bought: number]>> = {
+${[...list].sort((a, b) => a.rank - b.rank).map((s) => `  ${s.id}: [${s.levels.vigour}, ${s.levels.might}, ${s.reinforced}, ${levelsOf(s.levels)}],`).join('\n')}
 };
 `;
 
@@ -180,14 +189,20 @@ describe('the balance table (round 25)', () => {
       if (r.deaths > 0) bad.push(`${label}: died ${r.deaths} times`);
       const band = bandOf(r.id, GREAT.has(r.id) ? 'god' : 'named'); // (the lesser Outer Gods, the Pipers, the Other Gods and the Ancient Ones, are fought as the named are)
       if (r.seconds < band.seconds[0] || r.seconds > band.seconds[1]) bad.push(`${label}: ${r.seconds.toFixed(0)} seconds, its tier's band is ${band.seconds.join(' to ')}`);
-      const maxLives = r.id === 'colour_out_of_space' ? 1.5 : band.lives[1]; // its restored 30 hp/s healing makes this fight harder
-      if (r.pressure < band.lives[0] || r.pressure > maxLives) bad.push(`${label}: ${r.pressure.toFixed(2)} lives, its tier's band is ${band.lives[0]} to ${maxLives}`);
+      if (r.pressure < band.lives[0] || r.pressure > band.lives[1]) bad.push(`${label}: ${r.pressure.toFixed(2)} lives, its tier's band is ${band.lives[0]} to ${band.lives[1]}`);
     }
     expect(bad).toEqual([]);
   });
 
   it('bounds Yog-Sothoth pressure at its expected standing', () => {
     expect(rows.find((r) => r.id === 'yog_sothoth')!.pressure).toBeLessThanOrEqual(YOG_STANDING_MAX);
+  });
+
+  it('bounds the last fight, Azathoth, at its expected standing: the hardest, not past hope (2026-11-29)', () => {
+    const r = rows.find((x) => x.id === 'azathoth')!;
+    expect(r.fell).toBe(true);
+    expect(r.pressure).toBeLessThanOrEqual(AZATHOTH_STANDING_MAX);
+    expect(r.pressure).toBeGreaterThan(Math.max(...rows.filter((x) => x.id !== 'azathoth').map((x) => x.pressure))); // still the hardest
   });
 
   it('makes its table', () => {

@@ -4,7 +4,8 @@
  * a house of the dream until found; picking it up makes it theirs (insight.ts reads it like a
  * tome). Round 12: a boss slain for good leaves star-stones (the five-pointed greenish soapstones
  * of At the Mountains of Madness), and resting at an Elder Sign sets them into a weapon, each level
- * adding to its blows (the only growth was Might's, so a Great Old One took hundreds). Pure.
+ * adding to its blows (the only growth was Might's, so a Great Old One took hundreds). 2026-11-29: past the fifth level each takes a shard of
+ * the Shining Trapezohedron, found in the chests of fifteen of the land's secrets (data/pois.ts `shard`), to the tenth. Pure.
  */
 
 import type { Entity } from '../core/ecs';
@@ -35,25 +36,40 @@ export function takeUp(g: Game, id: string, from?: string): void {
   g.events.emit('Found', { kind: 'weapon', id, from });
 }
 
-/** The share a weapon reinforced `level` times adds to its blows: 1 at none. */
-export const edgeAt = (level: number): number => 1 + REINFORCE.damage * level;
+/** Levels of reinforcement set with star-stones; those past them take a shard of the Shining Trapezohedron each (2026-11-29). */
+export const STONE_LEVELS = REINFORCE.cost.length;
+
+/** The weight a weapon reinforced `level` times gives its blows: 1 at none, `damage` more a level to the fifth, `past` more for each shard's level after. */
+export const edgeAt = (level: number): number => 1 + REINFORCE.damage * Math.min(level, STONE_LEVELS) + REINFORCE.past * Math.max(0, level - STONE_LEVELS);
 
 /** What reinforcement adds to a melee blow from `attacker` (1 for anyone but the investigator). */
 export const edge = (g: Pick<Game, 'player'>, attacker: Entity): number =>
   attacker === g.player.id ? edgeAt(g.player.reinforced[g.player.weapon]) : 1;
 
-/** Star-stones the next level of weapon `id` costs; undefined once it is fully reinforced. */
-export const reinforceCost = (g: Pick<Game, 'player'>, id: WeaponId): number | undefined => REINFORCE.cost[g.player.reinforced[id]];
+/** What the next level of a weapon takes: star-stones to the fifth, a shard of the Shining Trapezohedron each after (2026-11-29). */
+export interface ReinforceCost {
+  stones: number;
+  shards: number;
+}
+
+/** What the next level of a weapon reinforced `level` times costs; undefined at the most. */
+export const levelCostAt = (level: number): ReinforceCost | undefined =>
+  level >= REINFORCE.max ? undefined : level < STONE_LEVELS ? { stones: REINFORCE.cost[level], shards: 0 } : { stones: 0, shards: 1 };
+
+/** What the next level of weapon `id` costs; undefined once it is fully reinforced. */
+export const reinforceCost = (g: Pick<Game, 'player'>, id: WeaponId): ReinforceCost | undefined => levelCostAt(g.player.reinforced[id]);
 
 export function canReinforce(g: Pick<Game, 'player'>, id: WeaponId): boolean {
   const cost = reinforceCost(g, id);
-  return g.player.arms.includes(id) && cost !== undefined && g.player.stones >= cost;
+  return g.player.arms.includes(id) && cost !== undefined && g.player.stones >= cost.stones && g.player.shards >= cost.shards;
 }
 
-/** Sets star-stones into weapon `id` for one more level; false when it is not theirs, is at the most, or they are short. */
+/** Sets star-stones, or a shard, into weapon `id` for one more level; false when it is not theirs, is at the most, or they are short. */
 export function reinforce(g: Game, id: WeaponId): boolean {
   if (!canReinforce(g, id)) return false;
-  g.player.stones -= reinforceCost(g, id)!;
+  const cost = reinforceCost(g, id)!;
+  g.player.stones -= cost.stones;
+  g.player.shards -= cost.shards;
   g.player.reinforced[id]++;
   return true;
 }
@@ -76,7 +92,7 @@ export function movable(g: Pick<Game, 'player'>, from: WeaponId, to: WeaponId): 
  */
 export function moveCost(g: Pick<Game, 'player'>, to: WeaponId, count: number): number {
   let cost = 0;
-  for (let i = 0; i < count; i++) cost += (REINFORCE.cost[g.player.reinforced[to] + i] ?? 0) * REINFORCE.moveEchoes;
+  for (let i = 0; i < count; i++) cost += (REINFORCE.cost[g.player.reinforced[to] + i] ?? REINFORCE.moveShard) * REINFORCE.moveEchoes; // a shard's level, moved whole with its shard, is priced as the last stone level's stones
   return cost;
 }
 

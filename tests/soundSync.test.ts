@@ -36,9 +36,9 @@ describe('a sound lasts as long as the motion it goes with (round 40)', () => {
     }
   });
 
-  it('the draught: cork at frame 10, then the swallow, the item on its own frame between; the bottle is set down as the move ends', () => {
+  it('the draught: the cork, then the swallow, the item on its own frame between; the bottle is set down as the move ends', () => {
     const swallow = render(HANDS.swallow);
-    expect(HAND_FRAMES.drink.swallow).toBeGreaterThan(10); // after the cork (render/audio/foley.ts)
+    expect(HAND_FRAMES.drink.swallow).toBeGreaterThan(HAND_FRAMES.drink.cork); // after the cork (render/audio/foley.ts)
     expect(HAND_FRAMES.drink.swallow).toBeLessThanOrEqual(move('drink').item! - 2); // the first swallow is before the dose is taken
     expect(HAND_FRAMES.drink.swallow + frames(swallow.sec)).toBeGreaterThan(move('drink').frames - 12); // and the sound reaches the end
   });
