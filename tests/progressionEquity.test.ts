@@ -2,19 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { BOSS_STANDING } from '../src/data/bossStanding';
 import { getEntity } from '../src/data/registry';
 import { LEVELS } from '../src/data/tuning';
-import { bossDamageScale, overmatch } from '../src/systems/bossScaling';
+import { standingBossDamage } from '../src/systems/bossScaling';
 import { toCombatant } from '../src/systems/creatures';
-import { healthAt, levelsWorth, mightAt } from '../src/systems/levelWorth';
+import { healthAt, mightAt } from '../src/systems/levelWorth';
 import { standings } from './balanceModel';
 
 type Build = { vigour: number; endurance: number; might: number };
 
-const damageAt = (id: string, levels: Build): number => bossDamageScale(levelsWorth(levels), overmatch(levels, id).damage);
+const damageAt = (id: string, _levels: Build): number => standingBossDamage(id); // (2026-11-29: the investigator's levels never move it)
 const survivalAt = (id: string, levels: Build): number => healthAt(levels.vigour) / damageAt(id, levels);
 const damageDealtAt = (id: string, levels: Build): number => mightAt(levels.might) / getEntity(id)!.stats.hp;
 const heaviestAt = (id: string): number => Math.max(0, ...Object.values(toCombatant(getEntity(id)!).moves).flatMap((m) => [m.hit?.damage, m.shot?.damage, m.volley?.damage, m.volley?.pool?.damage, m.pool?.damage, m.marks?.damage, m.marks?.leaves?.damage, m.wave?.damage, m.cloud?.damage, m.sweep?.damage, m.barrage?.damage].filter((damage): damage is number => damage !== undefined)));
 
 describe('progression equity against bosses', () => {
+  it('a horror strikes alike at every build on the first journey (2026-11-29: the horrors do not scale with the player level)', () => {
+    for (const id of Object.keys(BOSS_STANDING)) {
+      const weights = new Set([0, 10, 20, LEVELS.vigour.max].map((n) => damageAt(id, { vigour: n, endurance: n, might: n })));
+      expect(weights.size, id).toBe(1);
+    }
+  });
+
   it('every Vigour purchase improves survival, including focused builds and the final levels', () => {
     const bad: string[] = [];
     // Other attributes contribute only to the shared linear scaling. Checking every Might
@@ -56,7 +63,7 @@ describe('progression equity against bosses', () => {
     for (const s of late) expect(survivalAt(s.id, full), s.id).toBeGreaterThanOrEqual(survivalAt(s.id, s.levels));
   });
 
-  it('compiled high-tier blows stay within 30% of expected health after level scaling', () => {
+  it('compiled high-tier blows stay within 30% of expected health at their standing\'s weight', () => {
     const highTier = standings().filter((s) => ['great_old_one', 'outer_god'].includes(getEntity(s.id)!.tier));
     expect(highTier.length).toBeGreaterThan(10);
     for (const s of highTier) {

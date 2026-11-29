@@ -180,7 +180,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
           foot = foot === 1 ? -1 : 1; // (two scuffs, one foot then the other)
           stepOn(transform.get(id)!.pos, STEP_VOICE.backstep);
         }
-        if (a.move === 'drink' && reached(10, a.frame, prev)) play('cork');
+        if (a.move === 'drink' && reached(HAND_FRAMES.drink.cork, a.frame, prev)) play('cork');
         if (a.move === 'drink' && reached(HAND_FRAMES.drink.swallow, a.frame, prev)) hand('swallow');
         if (a.move === 'parry' && reached(HAND_FRAMES.parry.guard, a.frame, prev)) hand('guard');
         if (a.move === 'inject' && reached(HAND_FRAMES.inject.needle, a.frame, prev)) hand('needle');

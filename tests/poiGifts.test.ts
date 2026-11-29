@@ -8,7 +8,7 @@ import { getEntity } from '../src/data/registry';
 import { REINFORCE, POI } from '../src/data/tuning';
 import { createWorldGame } from '../src/systems/game';
 import { giftKey, giveGifts, nextGift, secretsFound } from '../src/systems/poiGifts';
-import { levelCost, levelsOf } from '../src/systems/levels';
+import { levelPrice } from '../src/systems/levels';
 import { RINGS, standings } from './balanceModel';
 import { record } from './worldHelpers';
 
@@ -33,7 +33,7 @@ describe('the gifts for the secrets found', () => {
     expect(g.player.stones).toBe(0);
     expect(nextGift(g)?.at).toBe(first.at);
     find(g, first.at);
-    const price = levelCost(levelsOf(g.player.levels));
+    const price = levelPrice(g.player.levels);
     giveGifts(g);
     expect(secretsFound(g)).toBe(first.at);
     expect(g.player.echoes).toBe(first.levels * price);
@@ -79,13 +79,13 @@ describe('the gifts for the secrets found', () => {
 describe('the hoards (round 68)', () => {
   it('are worth a good part of a level where the realm is met, and no more than one: dens, rites and hoards more than the strange', () => {
     const st = standings();
-    const levelsIn = (region: string): number => {
+    const priceIn = (region: string): number => {
       const ring = RINGS.find((r) => r.includes(region))!;
       const mine = st.filter((s) => getEntity(s.id)!.regions.some((x) => ring.includes(x)));
-      return mine.reduce((n, s) => n + levelsOf(s.levels), 0) / mine.length;
+      return mine.reduce((n, s) => n + levelPrice(s.levels), 0) / mine.length;
     };
     for (const p of POIS) {
-      const price = levelCost(Math.round(levelsIn(p.region)));
+      const price = priceIn(p.region);
       const strange = p.kind === 'anomaly' || p.kind === 'tale';
       expect(p.hoard!, `${p.id} (${p.kind}) is worth ${(p.hoard! / price).toFixed(2)} of a level`).toBeGreaterThanOrEqual(price * (strange ? 0.04 : 0.2));
       expect(p.hoard!, `${p.id} (${p.kind}) is worth ${(p.hoard! / price).toFixed(2)} of a level`).toBeLessThanOrEqual(price * 1.2);

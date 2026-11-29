@@ -43,6 +43,7 @@ export interface PoiDef {
   again?: string; // said when one comes back into it (the places that speak twice)
   foes?: { ids: readonly string[]; n: number }; // the guard that stands about it, drawn from these
   hoard?: number; // Echoes in the chest set down near its heart
+  shard?: true; // and a shard of the Shining Trapezohedron with them, its light magenta: a weapon's level past its fifth (2026-11-29; systems/arms.ts)
   flasks?: number; // flasks of lamp oil lying about its heart, for whoever does not buy them (round 106: data/wares.ts; taken whole, or left where they lie)
   fx?: PoiFx;
   aura?: number; // sanity a second while within it: below nothing drains, above mends

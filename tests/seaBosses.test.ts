@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACKS } from '../src/data/attacks';
+import { PLAYER_MOVES } from '../src/data/moves';
 import { getEntity } from '../src/data/registry';
 import type { AttackId } from '../src/data/schema';
 import { REAGENT, SEA_BOSSES } from '../src/data/tuning';
@@ -60,13 +61,35 @@ describe('Dagon and Hydra share a readable fight', () => {
     }
     actor.frame = actor.moves.dagon_monolith.frames - 1;
     expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(true);
-    Object.assign(actor, { move: null, last: 'dagon_monolith', idle: 23 });
+    Object.assign(actor, { move: null, last: 'dagon_monolith', idle: SEA_BOSSES.rest - 1 });
     expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(true);
-    actor.idle = 24;
+    actor.idle = SEA_BOSSES.rest;
     expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(false);
+    expect(SEA_BOSSES.rest).toBeGreaterThanOrEqual(PLAYER_MOVES.inject.item!); // (2026-11-29: 24; the rest holds a dose of Reagent taken as the last blow ends)
     // Even the rest and shortest next wind-up hold a late roll (34 frames) plus light hit (9).
     const blows = SEA.flatMap(id => getEntity(id)!.behavior.attacks).map(id => ATTACKS[id]);
-    expect(24 + Math.min(...blows.filter(a => a.kind === 'melee').map(a => a.windup))).toBeGreaterThanOrEqual(43);
+    expect(SEA_BOSSES.rest + Math.min(...blows.filter(a => a.kind === 'melee').map(a => a.windup))).toBeGreaterThanOrEqual(43);
+  });
+
+  it('after every few blows between them, both hold back for a breather (2026-11-29)', () => {
+    const { g, bosses: [dagon, hydra] } = pair();
+    const [fd, fh] = [g.ecs.c.fight.get(dagon)!, g.ecs.c.fight.get(hydra)!];
+    const actor = g.ecs.c.actor.get(dagon)!;
+    Object.assign(actor, { move: null, last: 'dagon_monolith', idle: SEA_BOSSES.rest });
+    [fd.sig.sea, fh.sig.sea] = [SEA_BOSSES.breather.after - 1, 0];
+    expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(false); // the set is not done: the rest alone holds
+    fd.sig.sea = SEA_BOSSES.breather.after - 1;
+    fh.sig.sea = 1; // the set is done
+    expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(true);
+    actor.idle = SEA_BOSSES.breather.frames - 1;
+    expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(true);
+    actor.idle = SEA_BOSSES.breather.frames;
+    expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(false);
+    expect(SEA_BOSSES.breather.frames).toBeGreaterThanOrEqual(120); // two seconds and more: a dose, and a blow of one's own
+    startMove(actor, 'stagger'); // a stagger is the investigator's opening, not a blow: it ends no breather of theirs
+    actor.idle = 0;
+    Object.assign(actor, { move: null, last: 'stagger' });
+    expect(seaPartnerBusy(g, hydra, g.player.id)).toBe(false);
   });
 
   it('keeps a vortex and its burst together and leaves stagger and parry punishable', () => {
@@ -137,8 +160,8 @@ describe('Dagon and Hydra share a readable fight', () => {
       });
       expect(g.reality.darkness).toBe(0);
     }
-    expect(starts.every(phase => phase.every(n => n >= 3)), `attack starts per phase: ${starts}`).toBe(true);
-    expect(recovery.every(n => n >= 200), `recovery frames: ${recovery}`).toBe(true);
+    expect(starts.every(phase => phase.every(n => n >= 2)), `attack starts per phase: ${starts}`).toBe(true); // (2026-11-29: three each in fifteen seconds before the longer rest, the breathers and the mercy after a blow landed)
+    expect(recovery.every(n => n >= 150), `recovery frames: ${recovery}`).toBe(true); // (2026-11-29: 200; fewer blows now, with the rests between them longer)
     expect(hits.size).toBeGreaterThan(0);
     expect(bosses.map(id => c.fight.get(id)!.phase)).toEqual([1, 1]);
     expect(c.minion.size).toBe(0);
@@ -170,8 +193,8 @@ describe('Dagon and Hydra share a readable fight', () => {
     const lives = taken / budget;
     expect(frames / 60).toBeGreaterThan(45);
     expect(frames / 60).toBeLessThan(240);
-    expect(lives).toBeGreaterThan(0.4);
-    expect(lives).toBeLessThan(2.5);
+    expect(lives).toBeGreaterThan(0.35);
+    expect(lives).toBeLessThan(1); // (2026-11-29: 2.5; the two together cost the bot 1.5 to 1.9 lives, now 0.5 to 0.6)
   });
 });
 

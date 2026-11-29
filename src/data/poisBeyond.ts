@@ -13,7 +13,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
   { id: 'mountains_piping_peaks', region: 'mountains', at: { feature: 'landmark', nth: 1 }, name: 'The Piping Peaks', kind: 'anomaly', story: 'At the Mountains of Madness',
     line: 'The peaks rise sheer, and across them runs a regularity no frost ever drew.', again: 'A piping, high above: musical, wide-ranged, and furious.', fx: { form: 'sheet', hue: 'green' }, aura: -0.4, insight: 1, hoard: 1200 },
   { id: 'mountains_sculptured_hall', region: 'mountains', at: { feature: 'ruin', nth: 0 }, name: 'The Sculptured Hall', kind: 'tale', story: 'At the Mountains of Madness',
-    line: 'The carved walls tell the whole history of those who made the city, down to the last war, and a drawing done in hurrying lines.', foes: { ids: ['elder_thing'], n: 1 }, hoard: 4000, aura: -0.15, insight: 1 },
+    line: 'The carved walls tell the whole history of those who made the city, down to the last war, and a drawing done in hurrying lines.', foes: { ids: ['elder_thing'], n: 1 }, hoard: 4000, shard: true, aura: -0.15, insight: 1 },
   { id: 'mountains_shoggoth_tunnel', region: 'mountains', at: { feature: 'outcrop', nth: 3 }, name: "The Shoggoth's Tunnel", kind: 'den', story: 'At the Mountains of Madness',
     line: 'A slime-glazed tunnel wide as a subway. From the dark ahead, a cry: "Tekeli-li! Tekeli-li!"', foes: { ids: ['shoggoth', 'gnoph_keh'], n: 3 }, hoard: 6000, aura: -0.25 },
   { id: 'mountains_danforth', region: 'mountains', at: { feature: 'ruin', nth: 3 }, name: "Danforth's Vista", kind: 'tale', story: 'At the Mountains of Madness',
@@ -21,7 +21,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
 
   // The Great Race's Pnakotus and the Nameless City.
   { id: 'pnakotus_archive', region: 'pnakotus', at: { feature: 'ruin', nth: 0 }, name: 'The Archive of Cylinders', kind: 'tale', story: 'The Shadow out of Time',
-    line: 'Cyclopean shelves of metal cylinders, a mind in each: every one that ever lived in the last aeon.', foes: { ids: ['yithian', 'hybrid_mummy'], n: 3 }, hoard: 4400, insight: 1 },
+    line: 'Cyclopean shelves of metal cylinders, a mind in each: every one that ever lived in the last aeon.', foes: { ids: ['yithian', 'hybrid_mummy'], n: 3 }, hoard: 4400, shard: true, insight: 1 },
   { id: 'pnakotus_trapdoor', region: 'pnakotus', at: { feature: 'ruin', nth: 2 }, name: 'The Basalt Trapdoor', kind: 'anomaly', story: 'The Shadow out of Time',
     line: 'A huge basalt trap, not locked. The dream gave its position years before anyone dug.', again: 'The ground under it is warm, and something below has just stopped moving.', fx: { form: 'column', hue: 'purple' }, aura: -0.45, insight: 1, hoard: 1200 },
   { id: 'pnakotus_low_doors', region: 'pnakotus', at: { feature: 'ruin', nth: 4 }, name: "The Nameless City's Low Doors", kind: 'den', story: 'The Nameless City',
@@ -39,7 +39,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
   { id: 'knyan_counting_house', region: 'kn_yan', at: { feature: 'ruin', nth: 5 }, name: "Tsath's Counting-House", kind: 'den', story: 'The Mound',
     line: 'Gold nuggets used as gravel, and a clerk-thing counting them in a voice like water.', foes: { ids: ['kn_yan_dweller', 'ym_bhi'], n: 6 }, hoard: 5200 },
   { id: 'knyan_yig_altar', region: 'kn_yan', at: { feature: 'landmark', nth: 0 }, name: "The Altar of Yig's Children", kind: 'rite', story: 'The Curse of Yig',
-    line: 'The dais stones are warm, and the priest-things sing the old hymn: Yig is father of serpents.', foes: { ids: ['serpent_man', 'child_of_yig'], n: 6 }, hoard: 4000, fx: { form: 'column', hue: 'green' } },
+    line: 'The dais stones are warm, and the priest-things sing the old hymn: Yig is father of serpents.', foes: { ids: ['serpent_man', 'child_of_yig'], n: 6 }, hoard: 4000, shard: true, fx: { form: 'column', hue: 'green' } },
   { id: 'knyan_cave_beasts', region: 'kn_yan', at: { feature: 'ruin', nth: 3 }, name: "The Cave-Beasts' Den", kind: 'den', story: 'The Mound',
     line: 'Bones of cattle and of men, cracked for the marrow, and the marks of something that was once a man.', foes: { ids: ['beast_in_the_cave', 'gyaa_yothn'], n: 4 }, hoard: 4400 },
 
@@ -53,7 +53,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
   { id: 'rlyeh_bayou_rite', region: 'rlyeh', at: { feature: 'circle', nth: 1 }, name: "The Bayou Idol", kind: 'rite', story: 'The Call of Cthulhu',
     line: 'A stone idol on a ring of stakes, and round it a chant: Ph\'nglui mglw\'nafh Cthulhu R\'lyeh wgah\'nagl fhtagn.', foes: { ids: ['cthulhu_cultist', 'dagon_priest'], n: 6 }, hoard: 6400, fx: { form: 'column', hue: 'magenta' }, aura: -0.3 },
   { id: 'rlyeh_sunken_nave', region: 'rlyeh', at: { feature: 'ruin', nth: 6 }, name: 'The Sunken Nave', kind: 'den', story: 'The Call of Cthulhu',
-    line: 'Cyclopean masonry, green with slime, and a hall whose vault is the sea.', foes: { ids: ['deep_one', 'dagon_priest', 'innsmouth_hybrid'], n: 7 }, hoard: 6000 },
+    line: 'Cyclopean masonry, green with slime, and a hall whose vault is the sea.', foes: { ids: ['deep_one', 'dagon_priest', 'innsmouth_hybrid'], n: 7 }, hoard: 6000, shard: true },
   { id: 'rlyeh_dreaming', region: 'rlyeh', at: { feature: 'landmark', nth: 1 }, name: 'The Dreaming Chamber', kind: 'anomaly', story: 'The Call of Cthulhu',
     line: 'Here the dreaming is thickest. Every artist and madman for a thousand leagues has felt this.', again: 'In his house at R\'lyeh, dead Cthulhu waits dreaming.', fx: { form: 'sheet', hue: 'green' }, aura: -0.55, insight: 1, hoard: 1200 },
 
@@ -61,7 +61,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
   { id: 'yuggoth_pitch_cliffs', region: 'yuggoth', at: { feature: 'outcrop', nth: 2 }, name: 'The Cliffs of Pitch', kind: 'anomaly', story: 'Fungi from Yuggoth',
     line: 'Cliffs over a black river that is not water, and the fungi on them hum a tune you half remember.', again: 'The humming has your own heartbeat in it.', fx: { form: 'motes', hue: 'purple' }, aura: -0.3, insight: 1, hoard: 1200 },
   { id: 'yuggoth_cylinder_vault', region: 'yuggoth', at: { feature: 'circle', nth: 1 }, name: 'The Vault of Cylinders', kind: 'hoard', story: 'The Whisperer in Darkness',
-    line: 'Metal cylinders with sockets for eyes, ears and voice, row on row, all humming agreeably.', foes: { ids: ['mi_go'], n: 3 }, hoard: 6400 },
+    line: 'Metal cylinders with sockets for eyes, ears and voice, row on row, all humming agreeably.', foes: { ids: ['mi_go'], n: 3 }, hoard: 6400, shard: true },
   { id: 'yuggoth_roost', region: 'yuggoth', at: { feature: 'ruin', nth: 1 }, name: 'The Winged Ones\' Roost', kind: 'den', story: 'Fungi from Yuggoth',
     line: 'Droppings like fused glass, and a roof that was opened from beneath.', foes: { ids: ['venusian_man_lizard', 'yekubian', 'mi_go'], n: 6 }, hoard: 7200 },
   { id: 'yuggoth_fungus_ring', region: 'yuggoth', at: { feature: 'circle', nth: 2 }, name: 'The Ring of Fungi', kind: 'rite', story: 'The Whisperer in Darkness',
@@ -77,5 +77,5 @@ export const POIS_BEYOND: readonly PoiDef[] = [
   { id: 'beyond_cats_stair', region: 'beyond', at: { feature: 'ruin', nth: 2 }, name: 'The Stair of the Cats', kind: 'den', story: 'The Dream-Quest of Unknown Kadath',
     line: 'The cats of Saturn, who know the way to the throne, and who will not tell.', foes: { ids: ['cat_from_saturn', 'yekubian'], n: 7 }, hoard: 6600 },
   { id: 'beyond_gulf_edge', region: 'beyond', at: { feature: 'outcrop', nth: 0 }, name: 'The Edge of the Gulf', kind: 'anomaly', story: 'The Dream-Quest of Unknown Kadath',
-    line: 'Past the edge the dark is not empty. It is busy.', again: 'The dark leans, like a crowd.', fx: { form: 'column', hue: 'bone' }, aura: -0.5, insight: 1, hoard: 1500 },
+    line: 'Past the edge the dark is not empty. It is busy.', again: 'The dark leans, like a crowd.', fx: { form: 'column', hue: 'bone' }, aura: -0.5, insight: 1, hoard: 1500, shard: true },
 ];

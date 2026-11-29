@@ -14,7 +14,6 @@ import { placeDread } from './placeAura';
 import { boon } from './relics';
 import type { Entity } from '../core/ecs';
 import { distXZ } from '../core/geom';
-import { t } from '../core/i18n';
 import type { Tier } from '../data/schema';
 import { LAUDANUM, SANITY, SIM, UPGRADES } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
@@ -184,18 +183,8 @@ export function sanitySystem(g: Game, dt: number): void {
   const a = g.ecs.c.actor.get(g.player.id)!;
   const def = moveDef(a);
   if (a.frozen || a.frame !== def?.item || (def.use ?? 'laudanum') !== 'laudanum') return;
-  const share = tonicShare(g);
-  restoreSanity(g, LAUDANUM.sanity * share);
+  restoreSanity(g, LAUDANUM.sanity); // a fixed draught, however soon after the last (2026-11-29: round 58's dulling of a dose taken again within the minute is gone, asked)
   g.player.steady = Math.round(LAUDANUM.steady * SIM.hz);
-  g.player.tonic = g.player.tonic.filter((at) => g.frame - at < LAUDANUM.window * SIM.hz); // (only the swallows still remembered are kept)
-  g.player.tonic.push(g.frame);
-  if (share < 1) g.events.emit('Notice', { text: t('n.tonicDull') });
-}
-
-/** How much of a dose a swallow now restores (round 58): whole, less LAUDANUM.dull for each taken within LAUDANUM.window seconds, to LAUDANUM.floor at least. */
-export function tonicShare(g: Pick<Game, 'player' | 'frame'>): number {
-  const recent = g.player.tonic.filter((at) => g.frame - at < LAUDANUM.window * SIM.hz).length;
-  return Math.max(LAUDANUM.floor, 1 - recent * LAUDANUM.dull);
 }
 
 /**

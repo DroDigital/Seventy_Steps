@@ -12,9 +12,9 @@
 import { getRegion } from '../data/regions';
 import { DESCENT_LINE } from '../data/loreLines';
 import { PLAYER_MOVES } from '../data/moves';
-import { DEFAULT_DIFFICULTY, GUN, LEVELS, REINFORCE, UPGRADES, type UpgradeId } from '../data/tuning';
+import { DEFAULT_DIFFICULTY, GUN, LEVELS, MEASURE, REINFORCE, UPGRADES, type UpgradeId } from '../data/tuning';
 import { WEAPONS } from '../data/weapons';
-import { canReinforce, edgeAt, reinforce, reinforceCost } from '../systems/arms';
+import { canReinforce, edgeAt, reinforce, reinforceCost, STONE_LEVELS } from '../systems/arms';
 import { descentOpen, dream, signBeyondDemo, signPlace, travel } from '../systems/checkpoints';
 import { courtEndings } from '../systems/endings';
 import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
@@ -67,6 +67,8 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   const HINTS = (): string[] => [
     t('sign.hint.level'),
     t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) }),
+    t('sign.hint.shards', { past: Math.round(REINFORCE.past * 100) }),
+    t('sign.hint.measure', { levels: MEASURE.levels, edge: MEASURE.edge }),
     t('sign.hint.relics'),
     found().size ? t('sign.hint.travel') : t('sign.hint.travelNone'),
     `${t('mounts.same')}\n${t('mounts.speeds', { cruise: MOUNT_TRAVERSAL.cruise, gallop: MOUNT_TRAVERSAL.gallop })}`,
@@ -77,9 +79,9 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     heading(panel, t('sign.body')).style.margin = '0 0 4px';
     for (const id of LEVEL_IDS) {
       const [bought, full] = [g.player.levels[id], g.player.levels[id] >= LEVELS[id].max];
-      const b = option(panel, `${levelName(id)}  ${bought}/${LEVELS[id].max}`, () => (buyLevel(g, id), main.redraw?.()), canLevel(g, id), full ? t('sign.grown', { name: levelName(id) }) : t('sign.noEchoesLevel', { cost: nextLevelCost(g), have: g.player.echoes }));
+      const b = option(panel, `${levelName(id)}  ${bought}/${LEVELS[id].max}`, () => (buyLevel(g, id), main.redraw?.()), canLevel(g, id), full ? t('sign.grown', { name: levelName(id) }) : t('sign.noEchoesLevel', { cost: nextLevelCost(g, id), have: g.player.echoes }));
       if (!full) chips(b, [{ text: levelGain(id, bought, boon(g, 'health'), boon(g, 'stamina')), tone: 'good' }]);
-      price(b, full ? t('sign.max') : t('sign.echoes', { n: nextLevelCost(g) }), full ? 'max' : canLevel(g, id) ? 'ok' : 'no');
+      price(b, full ? t('sign.max') : t('sign.echoes', { n: nextLevelCost(g, id) }), full ? 'max' : canLevel(g, id) ? 'ok' : 'no');
     }
     heading(panel, t('sign.mind')).style.margin = '12px 0 4px';
     const read = g.overworld?.read;
@@ -114,9 +116,10 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       const level = g.player.reinforced[id];
       const cost = reinforceCost(g, id);
       const light = (n: number): number => Math.round((WEAPONS[id].moves.light1?.hit?.damage ?? 0) * might(g, g.player.id) * edgeAt(n));
-      const b = option(panel, cost === undefined ? `${story(WEAPONS[id].name)}  +${level}` : `${story(WEAPONS[id].name)}  +${level} → +${level + 1}`, () => (reinforce(g, id), main.redraw?.()), canReinforce(g, id), cost === undefined ? t('sign.reinforced', { name: story(WEAPONS[id].name) }) : lacks(cost));
+      const want = cost === undefined ? t('sign.reinforced', { name: story(WEAPONS[id].name) }) : cost.shards ? t('sign.noShards', { have: g.player.shards }) : lacks(cost.stones); // (2026-11-29: past the fifth, a shard of the Trapezohedron)
+      const b = option(panel, cost === undefined ? `${story(WEAPONS[id].name)}  +${level}` : `${story(WEAPONS[id].name)}  +${level} → +${level + 1}`, () => (reinforce(g, id), main.redraw?.()), canReinforce(g, id), want);
       if (cost !== undefined) chips(b, [{ text: t('sign.light', { a: light(level), b: light(level + 1) }), tone: 'good' }]);
-      price(b, cost === undefined ? t('sign.max') : stones(cost), cost === undefined ? 'max' : canReinforce(g, id) ? 'ok' : 'no');
+      price(b, cost === undefined ? t('sign.max') : cost.shards ? t('sign.shardPrice', { n: cost.shards }) : stones(cost.stones), cost === undefined ? 'max' : canReinforce(g, id) ? 'ok' : 'no');
     }
     moveSection(panel, g, (from) => screen.show(movePage(g, from, () => screen.show(main))));
   }
@@ -148,6 +151,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       { label: t('sign.echoesLabel'), value: g.player.echoes, hot: tab === 0 },
       { label: t('sign.insightLabel'), value: g.mind.insight, hot: tab === 0 },
       { label: t('sign.stonesLabel'), value: g.player.stones, hot: tab === 1 },
+      ...(g.player.shards || Object.values(g.player.reinforced).some((n) => n >= STONE_LEVELS) ? [{ label: t('sign.shardsLabel'), value: g.player.shards, hot: tab === 1 }] : []), // (2026-11-29: once one is carried, or a weapon has its fifth level)
     ], lead);
     const next = currentLead(g)?.text; // what the story asks next: a resting place is where it is thought of (round 38)
     if (next) {

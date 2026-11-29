@@ -4,7 +4,7 @@ import type { GameEvents } from '../src/systems/components';
 import { DUNGEONS } from '../src/data/dungeons';
 import { createGame, createWorldGame } from '../src/systems/game';
 import { changeInsight, buyUpgrade } from '../src/systems/insight';
-import { buyLevel, laudanumMax, levelCost, levelsBought, might } from '../src/systems/levels';
+import { buyLevel, laudanumMax, levelCost, levelsBought, might, nextLevelCost } from '../src/systems/levels';
 import { strike } from '../src/systems/combat';
 import { worldLayout } from '../src/world/placements';
 import { place, steps } from './helpers';
@@ -21,7 +21,7 @@ describe('levels bought with Echoes (systems/levels.ts)', () => {
     const events: GameEvents['LevelUp'][] = [];
     g.events.on('LevelUp', (e) => events.push(e));
     g.ecs.c.health.get(me)!.hp = 50;
-    g.player.echoes = levelCost(0) + levelCost(1);
+    g.player.echoes = levelCost(0) + levelCost(0); // each attribute's first level: one never makes another dearer
     expect(buyLevel(g, 'vigour')).toBe(true);
     expect(g.ecs.c.health.get(me)!).toMatchObject({ max: PLAYER.hp + LEVELS.vigour.hp!, hp: 50 + LEVELS.vigour.hp! }); // wounds kept
     expect(buyLevel(g, 'endurance')).toBe(true);
@@ -32,6 +32,18 @@ describe('levels bought with Echoes (systems/levels.ts)', () => {
       { attribute: 'vigour', level: 1, total: 1 },
       { attribute: 'endurance', level: 1, total: 2 },
     ]);
+  });
+
+  it('prices each attribute by its own levels alone (2026-11-29)', () => {
+    const g = createGame();
+    g.player.levels.vigour = 20;
+    expect(nextLevelCost(g, 'vigour')).toBe(levelCost(20));
+    expect(nextLevelCost(g, 'endurance')).toBe(levelCost(0));
+    expect(nextLevelCost(g, 'might')).toBe(levelCost(0));
+    g.player.echoes = levelCost(20);
+    expect(buyLevel(g, 'vigour')).toBe(true);
+    expect(g.player.echoes).toBe(0);
+    expect(nextLevelCost(g, 'might')).toBe(levelCost(0));
   });
 
   it('refuses when short of Echoes or at the most levels', () => {

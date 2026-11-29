@@ -19,7 +19,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
     line: 'A bare hill where witches met on the eve of May, and the Black Man held out his book.', foes: { ids: ['ghoul', 'moon_bog_wraith'], n: 5 }, hoard: 1100, fx: { form: 'column', hue: 'purple' }, aura: -0.25 },
   { id: 'arkham_blasted_well', region: 'arkham', at: { feature: 'ruin', nth: 0 }, name: 'The Well on the Blasted Heath', kind: 'anomaly', story: 'The Colour Out of Space',
     line: 'Grey dust where nothing grows. The well breathes a colour you cannot name.', again: 'The colour has no place in the spectrum, and it knows your face.',
-    fx: { form: 'sheet', hue: 'magenta' }, aura: -0.5, insight: 1, hoard: 300 },
+    fx: { form: 'sheet', hue: 'magenta' }, aura: -0.5, insight: 1, hoard: 300, shard: true },
   { id: 'arkham_ghoul_warren', region: 'arkham', at: { feature: 'graveyard', nth: 1 }, name: 'The Ghoul-Warren under Hill Street', kind: 'den', story: __DEMO__ ? 'An Arkham Tale' : "Pickman's Model",
     line: 'A slab stands ajar over a stair no sexton dug. Below, a lamp that has never been trimmed.', foes: { ids: ['ghoul', 'reanimated_corpse'], n: 6 }, hoard: 1000, flasks: 1 },
   { id: 'arkham_brown_jenkin', region: 'arkham', at: { feature: 'ruin', nth: 2 }, name: "Brown Jenkin's Run", kind: 'hoard', story: 'The Dreams in the Witch House',
@@ -29,7 +29,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
 
   // Dunwich and the Round Hills.
   { id: 'dunwich_sentinel_altar', region: 'dunwich', at: { feature: 'circle', nth: 1 }, name: 'The Altar on Sentinel Hill', kind: 'rite', story: 'The Dunwich Horror',
-    line: 'Seven stones and a slab, and the hill itself trembling at a sound beneath hearing.', foes: { ids: ['martense_degenerate', 'thousand_young'], n: 5 }, hoard: 2100, fx: { form: 'column', hue: 'green' }, aura: -0.3 },
+    line: 'Seven stones and a slab, and the hill itself trembling at a sound beneath hearing.', foes: { ids: ['martense_degenerate', 'thousand_young'], n: 5 }, hoard: 2100, shard: true, fx: { form: 'column', hue: 'green' }, aura: -0.3 },
   { id: 'dunwich_hop_yard', region: 'dunwich', at: { feature: 'circle', nth: 0 }, name: "The Devil's Hop Yard", kind: 'anomaly', story: 'The Dunwich Horror',
     line: 'Nothing has grown here in a hundred years. The ground is the colour of old ash and feels hollow.', again: 'The whippoorwills come near, and wait.', fx: { form: 'motes', hue: 'purple' }, aura: -0.35, insight: 1, hoard: 500 },
   { id: 'dunwich_farmhouse', region: 'dunwich', at: { feature: 'ruin', nth: 0 }, name: 'The Old Bishop Farm', kind: 'den', story: 'The Dunwich Horror',
@@ -47,7 +47,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
   { id: 'innsmouth_gilman', region: 'innsmouth', at: { civic: 'gilman_house' }, name: 'The Gilman House', kind: 'den', story: 'The Shadow over Innsmouth',
     line: 'A hotel with no guests, and every window watched. The night clerk has no neck to speak of.', foes: { ids: ['innsmouth_hybrid', 'deep_one'], n: 7 }, hoard: 2400 },
   { id: 'innsmouth_dagon_hall', region: 'innsmouth', at: { civic: 'dagon_hall' }, name: "The Order of Dagon's Hall", kind: 'rite', story: 'The Shadow over Innsmouth',
-    line: 'A Masonic hall with its pillars stained by what is not rust. Chanting, wet and patient.', foes: { ids: ['dagon_priest', 'innsmouth_hybrid'], n: 6 }, hoard: 3000, fx: { form: 'column', hue: 'green' } },
+    line: 'A Masonic hall with its pillars stained by what is not rust. Chanting, wet and patient.', foes: { ids: ['dagon_priest', 'innsmouth_hybrid'], n: 6 }, hoard: 3000, shard: true, fx: { form: 'column', hue: 'green' } },
   { id: 'innsmouth_refinery', region: 'innsmouth', at: { civic: 'marsh_refinery' }, name: 'The Marsh Refinery', kind: 'hoard', story: 'The Shadow over Innsmouth',
     line: 'Bars of a gold that no mint made: the design is of things with fins and frogs\' feet.', foes: { ids: ['innsmouth_hybrid', 'deep_one'], n: 4 }, hoard: 2700, flasks: 2 },
   { id: 'innsmouth_slip', region: 'innsmouth', at: { near: [200, 500], as: 'shore' }, name: "Zadok's Weedy Slip", kind: 'anomaly', story: 'The Shadow over Innsmouth',
@@ -57,7 +57,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
   { id: 'providence_catacombs', region: 'providence', at: { feature: 'graveyard', nth: 0 }, name: "The Curwen Vault", kind: 'den', story: 'The Case of Charles Dexter Ward',
     line: 'A vault door the sexton swears is welded shut stands slightly open, and breathes.', foes: { ids: ['ghoul', 'cthulhu_cultist'], n: 6 }, hoard: 1950, flasks: 1 },
   { id: 'providence_chapel', region: 'providence', at: { feature: 'ruin', nth: 0 }, name: 'The Starry Wisdom Chapel', kind: 'rite', story: 'The Haunter of the Dark',
-    line: 'Someone has swept the nave and set candles in the dark. The trapezohedron is not here; they hope.', foes: { ids: ['cthulhu_cultist', 'winged_hybrid'], n: 6 }, hoard: 2400, fx: { form: 'column', hue: 'magenta' }, aura: -0.25 },
+    line: 'Someone has swept the nave and set candles in the dark. The trapezohedron is not here; they hope.', foes: { ids: ['cthulhu_cultist', 'winged_hybrid'], n: 6 }, hoard: 2400, shard: true, fx: { form: 'column', hue: 'magenta' }, aura: -0.25 },
   { id: 'providence_high_house', region: 'providence', at: { near: [470, 165], as: 'cliff' }, name: 'The Strange High House in the Mist', kind: 'anomaly', story: 'The Strange High House in the Mist',
     line: 'A gambrel house hangs over the cliff, and the mist beneath it is a sea no chart shows.', again: 'From under the cliff a door opens in the fog, and shuts.', fx: { form: 'sheet', hue: 'purple' }, aura: -0.25, insight: 1, hoard: 500 },
   { id: 'providence_pawtuxet', region: 'providence', at: { feature: 'grove', nth: 1 }, name: "Curwen's Pawtuxet Farm", kind: 'den', story: 'The Case of Charles Dexter Ward',
@@ -76,7 +76,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
     line: 'After the flood, they say, the river carried something pink and many-limbed past the farms.', again: 'Something in the water shifts, many-jointed and careful.', fx: { form: 'sheet', hue: 'purple' }, aura: -0.3, insight: 1, hoard: 500 },
   // (round 127: the ledge it stood on near Dark Mountain was the edge of Akeley's farm's old ground, and went with it; it stands on the next ledge)
   { id: 'vermont_black_stone', region: 'vermont', at: { near: [286, 226], as: 'cliff' }, name: 'The Black Stone of Dark Mountain', kind: 'rite', story: 'The Whisperer in Darkness',
-    line: 'A black stone covered in writing, where the Outer Ones come to cut and bear away.', foes: { ids: ['mi_go', 'moon_bog_wraith'], n: 4 }, hoard: 2850, fx: { form: 'column', hue: 'magenta' }, aura: -0.25 },
+    line: 'A black stone covered in writing, where the Outer Ones come to cut and bear away.', foes: { ids: ['mi_go', 'moon_bog_wraith'], n: 4 }, hoard: 2850, shard: true, fx: { form: 'column', hue: 'magenta' }, aura: -0.25 },
   { id: 'vermont_farm', region: 'vermont', at: { feature: 'grove', nth: 3 }, name: "The Lonely Farm", kind: 'tale', story: 'The Whisperer in Darkness',
     line: 'The dog is chained and has not barked. The letters in the box all end the same way.', again: 'The wind has a buzzing in it, as of a voice using a machine.', aura: -0.2, insight: 1, hoard: 500 },
 ];

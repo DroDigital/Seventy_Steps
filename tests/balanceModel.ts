@@ -72,18 +72,16 @@ export const lesserEchoes = (regions?: readonly string[]): number => lesserFoes(
 /** The levels `echoes` buy, as the build goes. */
 export function buy(echoes: number): Record<LevelId, number> {
   const levels: Record<LevelId, number> = { vigour: 0, endurance: 0, might: 0 };
-  let bought = 0;
   for (let i = 0; ; i++) {
     const id = BUILD[i % BUILD.length];
     if (levels[id] >= LEVELS[id].max) {
       if ((Object.keys(levels) as LevelId[]).every((k) => levels[k] >= LEVELS[k].max)) break;
       continue;
     }
-    const cost = levelCost(bought);
+    const cost = levelCost(levels[id]); // (2026-11-29: each attribute's own curve)
     if (echoes < cost) break;
     echoes -= cost;
     levels[id]++;
-    bought++;
   }
   return levels;
 }
@@ -91,7 +89,7 @@ export function buy(echoes: number): Record<LevelId, number> {
 /** Levels of reinforcement `stones` star-stones set in. */
 export function reinforceWith(stones: number): number {
   let level = 0;
-  while (level < REINFORCE.max && stones >= REINFORCE.cost[level]) stones -= REINFORCE.cost[level++];
+  while (level < REINFORCE.cost.length && stones >= REINFORCE.cost[level]) stones -= REINFORCE.cost[level++]; // (the star-stones' five levels: the shards of the land's secrets past them are not counted, as the hoards are not)
   return level;
 }
 

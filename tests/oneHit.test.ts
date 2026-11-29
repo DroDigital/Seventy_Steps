@@ -7,11 +7,10 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS } from '../src/data/bossTuning';
 import { ENTITIES } from '../src/data/registry';
-import { BOSS_LEVEL_SCALING, DIFFICULTIES, NEW_GAME_PLUS, SANITY } from '../src/data/tuning';
+import { DIFFICULTIES, NEW_GAME_PLUS, SANITY } from '../src/data/tuning';
 import { strike, type Blow } from '../src/systems/combat';
 import { toCombatant } from '../src/systems/creatures';
-import { levelsOf } from '../src/systems/levels';
-import { overmatch } from '../src/systems/bossScaling';
+import { standingBossDamage } from '../src/systems/bossScaling';
 import { standings } from './balanceModel';
 import { scriptedGame } from './helpers';
 
@@ -50,8 +49,7 @@ describe('no blow of a foe kills from full health (round 68)', () => {
     for (const s of standings()) {
       const e = ENTITIES.find((x) => x.id === s.id)!;
       const heaviest = Math.max(...Object.values(toCombatant(e).moves).map((m) => m.hit?.damage ?? m.volley?.damage ?? m.marks?.damage ?? m.wave?.damage ?? m.sweep?.damage ?? m.barrage?.damage ?? m.shot?.damage ?? m.pool?.damage ?? 0));
-      const bought = levelsOf(s.levels);
-      const scaled = heaviest * (1 + BOSS_LEVEL_SCALING.damage * bought) * overmatch(s.levels, s.id).damage * DIFFICULTIES.deep.foe * worst;
+      const scaled = heaviest * standingBossDamage(s.id) * DIFFICULTIES.deep.foe * worst;
       expect(scaled / s.hp, `${s.id}: ${scaled.toFixed(0)} of ${s.hp}`).toBeLessThanOrEqual(BOSS.blowMost);
     }
   });
