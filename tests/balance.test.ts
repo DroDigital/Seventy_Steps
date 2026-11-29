@@ -218,7 +218,7 @@ describe('the balance table (round 25)', () => {
 const atCap: Row[] = [];
 /**
  * Every standing again with all the levels bought and the cane at its best. Its lives are weighed against the health the horror's measure leaves
- * them in the fight (2026-11-29: they were weighed against the whole 640, which the measure never lets count, and read a third to an eighth light).
+ * them in the fight (2026-11-29: they were weighed against the whole 640, which the measure never lets count, and read 20 to 65% light).
  */
 const atCapOf = (s: Standing): Standing => {
   const levels = { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max } as Standing['levels'];
