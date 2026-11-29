@@ -24,15 +24,16 @@ import { worldLayout, type SpawnPoint } from './placements';
 import { planSpawns, settleSpawns } from './planSpawns';
 import { sealWings } from './sealWings';
 import { BUILT, clearHouses, propsMeet } from './footprints';
-import { MAZE_HALF, planPois, type PoiSite } from './poiPlan';
-import { poisOf } from '../data/pois';
+import { planPois, type PoiSite } from './poiPlan';
 import { planTraderLamps } from './traderPlan';
 import type { TraderSpot } from '../data/traders';
 import { nearestRoad, placeFillers, roadside, scatterBiome } from './planFill';
 import { makeProp, worldColliders, type Prop } from './props';
 import { thickets } from './thickets';
 import { layTowns } from './townPlan';
-import type { CivicSite } from './civics';
+import { civicsLaid, type CivicSite } from './civics';
+import { MAZE_HALF } from './poiPlan';
+import { poisOf } from '../data/pois';
 import { apartHouses, apartMarks, clearTrunks } from './tidyProps';
 import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
@@ -123,7 +124,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   };
   const courts = w.arenas.flatMap((a) => (a.region === region.id && a.house && ARENA_WAYS[a.bosses[0]!] ? [planWay(a, ARENA_WAYS[a.bosses[0]!]!)] : [])); // (as planWays lays them, below: a town keeps its houses off them)
   const offCourts = (x: number, z: number, m: number): boolean => courts.every((c) => !nearPath(c, x, z, m));
-  const civics = layTowns(towns, { rng, occ, roads, props, roadClear, offSites, offCourts }); // the towns: their named buildings, their houses along the streets, their lamps (townPlan.ts)
+  const civics = civicsLaid(region.id, layTowns(towns, { rng, occ, roads, props, roadClear, offSites, offCourts })); // the towns: their named buildings, their houses along the streets, their lamps (townPlan.ts)
   // Field walls along the country roads, with gaps.
   if (layout.walls) {
     for (const road of roads) {
@@ -149,7 +150,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const spawns = planSpawns(region, features, roads, towns.map((t) => ({ x: t.x, z: t.z, radius: t.radius, haven: t.town.haven })), props, rng);
   const ways = planWays(region, props, (x, z) => offSites(x, z, 1.5) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > 3));
   const open = (x: number, z: number): boolean => offSites(x, z, 3) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + 3)); // no secret, nor its guard, chest or walls, on a site's ground or a court's trail
-  const pois = planPois(region, features, props, spawns, undefined, open, civics); // after everything, on streams of its own: nothing earlier moves
+  const pois = planPois(region, features, props, spawns, undefined, open); // after everything, on streams of its own: nothing earlier moves
   for (const site of pois.sites) if (site.def.maze) for (let i = props.length - 1; i >= 0; i--) if (Math.abs(props[i]!.x - site.x) < MAZE_HALF + 2 && Math.abs(props[i]!.z - site.z) < MAZE_HALF + 2) props.splice(i, 1); // nothing of the land stands in a maze's passages (2026-11-28: a rock shut one)
   props.push(...pois.props);
   spawns.push(...pois.spawns);
@@ -160,8 +161,9 @@ function buildPlan(region: RegionDef): RegionPlan {
   apartMarks(props); // (2026-11-28: no lamp a step from another, no mark in a rock: tidyProps.ts)
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
-  const plan = bucket(layout, roads, features, ways, pois.sites, traders, civics);
+  const plan = bucket(layout, roads, features, ways, pois.sites, traders);
   BASE.set(plan, { region: region.id, props, spawns });
+  plan.civics = civics;
   fill(plan);
   return plan;
 }
@@ -225,8 +227,8 @@ function planWays(region: RegionDef, props: Prop[], offSites: (x: number, z: num
 /** What a plan was laid as, before the world editor's edits (world/edits; round 110). */
 const BASE = new WeakMap<RegionPlan, { region: string; props: Prop[]; spawns: SpawnPoint[] }>();
 
-function bucket(layout: RegionLayout, roads: Road[], features: Feature[], ways: WayPlan[], pois: PoiSite[], traders: TraderSpot[], civics: CivicSite[]): RegionPlan {
-  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders, civics };
+function bucket(layout: RegionLayout, roads: Road[], features: Feature[], ways: WayPlan[], pois: PoiSite[], traders: TraderSpot[]): RegionPlan {
+  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders, civics: [] };
   const add = <T>(m: Map<number, T[]>, k: number, v: T): void => void (m.get(k)?.push(v) ?? m.set(k, [v]));
   for (const r of roads) {
     for (let i = 1; i < r.pts.length; i++) {

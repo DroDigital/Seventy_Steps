@@ -8,8 +8,8 @@
 
 import type { XZ } from '../core/geom';
 import { createRng } from '../core/rng';
-import { lexiconOf, TOLD } from '../data/placeNames';
-import { poisOf } from '../data/pois';
+import { KEPT, lexiconOf, TOLD } from '../data/placeNames';
+import { POIS, poisOf } from '../data/pois';
 import { REGIONS } from '../data/regions';
 import type { FeatureKind } from './features';
 import { regionPlan } from './regionPlan';
@@ -34,6 +34,8 @@ const GENERIC: Readonly<Record<FeatureKind, readonly string[]>> = {
 };
 
 const cache = new Map<string, readonly NamedPlace[]>();
+/** No lesser place is dealt the name a secret of the land bears, in any realm (2026-11-29: the thicker land dealt two of them). */
+const taken = new Set<string>([...KEPT, ...POIS.map((p) => p.name)]);
 
 /** Names one region's places, from its realm's words; `used`: every name its realm has given already. */
 function name(region: string, used: Set<string>): NamedPlace[] {
@@ -46,7 +48,7 @@ function name(region: string, used: Set<string>): NamedPlace[] {
     const nouns = lex.nouns[kind] ?? GENERIC[kind];
     for (let tries = 0; tries < 200; tries++) {
       const n = `The ${lex.adjectives[Math.floor(rng() * lex.adjectives.length)]} ${nouns[Math.floor(rng() * nouns.length)]}`;
-      if (!used.has(n)) return n;
+      if (!used.has(n) && !taken.has(n)) return n;
     }
     return `The ${GENERIC[kind][0]}`;
   };

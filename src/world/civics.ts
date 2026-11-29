@@ -20,6 +20,13 @@ export interface CivicSite extends XZ {
   seed: number;
 }
 
+/** The named buildings a realm's towns stood, as it was last laid: regionPlan.ts keeps them here, poiPlan.ts stands a secret before one's door. */
+const LAID = new Map<string, readonly CivicSite[]>();
+export function civicsLaid(region: string, laid?: CivicSite[]): CivicSite[] {
+  if (laid) LAID.set(region, laid);
+  return (laid ?? LAID.get(region) ?? []) as CivicSite[];
+}
+
 /** Metres of ground each kind keeps about its middle. */
 export const CIVIC_REACH: Readonly<Record<CivicKind, number>> = { church: 13, hall: 11, inn: 9, mill: 15, manse: 11, green: 13, tower: 5, wharf: 9, cots: 12 };
 

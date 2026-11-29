@@ -90,7 +90,7 @@ export const TOWN_PLANS: Readonly<Record<string, Readonly<Record<string, TownPla
         civic('new_church_green', 'New Church Green', 'green', -36, 64, 'The Shadow over Innsmouth', { face: 180 }),
         civic('baptist', 'The Baptist Church', 'church', 46, 64, 'The Shadow over Innsmouth', { face: 180, steeple: 'holed' }),
         civic('congregational', 'The Congregational Church', 'church', -36, 23, 'The Shadow over Innsmouth', { face: 0, steeple: 'broken' }),
-        civic('stone_church', 'The Squat-Towered Church', 'church', -78, 64, 'The Shadow over Innsmouth', { face: 90, style: 'stone', steeple: 'holed' }),
+        civic('methodist', 'The Methodist Church', 'church', -78, 64, 'The Shadow over Innsmouth', { face: 90, steeple: 'holed' }), // (the squat-towered stone church is no steeple of the three: it is a monument of its own, #325)
         civic('marsh_mansion', 'The Marsh Mansion', 'manse', -78, 20, 'The Shadow over Innsmouth', { face: 90 }),
         civic('waite_mansion', 'The Waite Mansion in Washington Street', 'manse', -78, -18, 'The Shadow over Innsmouth', { face: 90 }),
       ],
