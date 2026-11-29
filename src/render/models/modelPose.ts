@@ -182,10 +182,15 @@ function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx
   // where the clip points it, in the world
   const [cx, cy, cz] = [qy * dz - qz * dy, qz * dx - qx * dz, qx * dy - qy * dx];
   let [tx, ty, tz] = [dx + 2 * (qw * cx + qy * cz - qz * cy), dy + 2 * (qw * cy + qz * cx - qx * cz), dz + 2 * (qw * cz + qx * cy - qy * cx)];
-  const sway = (spec.sway[0] * Math.PI / 180) * Math.sin((time * spec.sway[1] + st.phase + k * 0.37) * 2 * Math.PI);
-  tx += sway * (Math.abs(ty) > 0.7 ? 1 : 0) * 0.7 + sway * 0.3 * Math.sin(time * 0.61 + k);
-  tz += sway * (Math.abs(ty) > 0.7 ? 0.5 : 0);
-  ty += Math.abs(ty) > 0.7 ? 0 : sway;
+  // its idle sway: the direction nodded, and leaned a little from side to side, each chain at its own pace
+  const amount = spec.sway[0] * Math.PI / 180;
+  const beat = (time * spec.sway[1] + st.phase + k * 0.37) * 2 * Math.PI;
+  const [sx, sz] = Math.abs(ty) > 0.9 ? [1, 0] : [-tz / (Math.hypot(tx, tz) || 1), tx / (Math.hypot(tx, tz) || 1)]; // across it, level
+  const [nx0, ny0, nz0] = [-ty * sz, tz * sx - tx * sz, ty * sx]; // and the way it nods: across both
+  const [nod, lean] = [amount * Math.sin(beat), 0.4 * amount * Math.sin(beat * 0.61 + 1.3)];
+  tx += nx0 * nod + sx * lean;
+  ty += ny0 * nod;
+  tz += nz0 * nod + sz * lean;
   const len = CHAIN_LENGTH * scale;
   const o = k * 3;
   const [gx, gy, gz] = [hx + tx * len, hy + ty * len, hz + tz * len];

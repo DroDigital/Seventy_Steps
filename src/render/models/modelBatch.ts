@@ -12,6 +12,7 @@ import { SKIN_CAST_FRAG, SKIN_CAST_VERT, SKIN_HEADER } from '../shaders/skin';
 import { UV_PER_TEXTURE } from '../textures';
 import { createWorldMaterial } from '../worldMaterial';
 import type { CreatureModel, ModelLod } from './modelFormat';
+import { MODELS, type ModelFilter } from './modelSwitch';
 
 export interface ModelBatch {
   readonly model: CreatureModel;
@@ -27,8 +28,6 @@ export interface ModelBatch {
   /** Triangles asked of the picture this frame (not the shadow maps'). */
   readonly triangles: number;
 }
-
-export type ModelFilter = 'nearest' | 'bilinear';
 
 function geometryOf(lod: ModelLod, capacity: number): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
   const geo = new THREE.InstancedBufferGeometry();
@@ -81,7 +80,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
     scene.add(mesh);
-    castSilhouettes.join(new THREE.Mesh(geo, cast), () => geo.instanceCount > 0);
+    castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0);
     return { geo, row, mesh, tris: lod.tris };
   });
   let used = 0;

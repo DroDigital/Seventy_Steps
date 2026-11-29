@@ -212,7 +212,7 @@ def limbs(sk) -> jointed.Limbed:
     return _LIMBS[id(sk)]
 
 
-CARRY = {'hips': (0.0, -0.045, 0.02), 'chest': (5.0, 0.0, 0.0), 'neck': (-4.0, 0.0, 0.0)}  # how it carries itself: a little deeper than it was modelled, so its arms have give
+CARRY = {'hips': (0.0, -0.045, 0.02), 'chest': (5.0, 0.0, 0.0), 'neck': (-4.0, 0.0, 0.0), 'jaw': (2.0, 0.0, 0.0)}  # how it carries itself: a little deeper than it was modelled, so its arms have give
 
 
 def solve(sk, ch):

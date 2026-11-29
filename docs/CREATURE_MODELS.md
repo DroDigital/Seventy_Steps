@@ -292,15 +292,116 @@ transform). A severed piece (§11) will be the same mesh once more, with the bon
 
 ## Measures: the world and the investigator
 
-*(filled in below, from the running game, before the ghoul was built)*
+Read from the running game's scene by `node tools/creatures/measure_world.mjs` (the university's grounds at the start: every
+mesh in the world's material within 90 m of the investigator; a median is weighted by area):
+
+| | triangles | median edge | texels to the metre |
+|---|---|---|---|
+| the investigator | 5,778 (every weapon's parts among them) over 9.3 m² | 0.135 m | 115 |
+| the people | (many) | 0.139 m | 116 |
+| the world's wood (houses, fences) | | 2.38 m | 65 |
+| the world's rock | | 0.56 m | 35 |
+
+So a creature sits between the figures (115 texels to the metre, about 620 triangles to the square metre) and the props
+(35 to 65). The ghoul came out a larger body than its picture suggests, 7.2 m² of hide: at 2,978 triangles it has 415
+triangles to the square metre (a mean edge of 7 cm), and its one 256 px page gives it 53 texels to the metre (80 on the
+head, 64 on the hands). That is under the figures' density and within the world's; it is the brief's page size for a
+standard enemy, spent on a big one. The page is only 42% used (Blender's smart projection cuts 324 islands, and islands pack
+badly): the first thing to mend in Phase 2 is the unwrap, which is worth about 70 texels to the metre on the same page.
 
 ## The machinery (Phase 1)
 
-*(filled in below)*
+**The recipe and the switch.** An entity has `model: { asset, skin? }` beside its `sprite` or `assembly` (`data/schema.ts`;
+a variant's override names another skin of its base's model). Its size and capsule stay the sprite's (`data/bodies.ts`).
+`render/models/modelSwitch.ts` is the one switch: off, until `?models` (`?models=bilinear` filters the textures,
+`?models=off` keeps sprites); `?spawn` and `?bestiary` turn it on. Nothing in `src/systems` reads it.
+
+**The loader.** `render/models/modelLoad.ts` fetches `creatures/models/<asset>.s7m` for every entity of the edition that
+names one, under the veil with the arenas' models and the flora, only when the switch is on; `modelFormat.ts` reads the
+container (pure: the tests read it in Node). A model that fails to load leaves its creature a sprite.
+
+**The material, in every pass.** The creature's material is the world's (`createWorldMaterial({ skinned: true, character:
+'creature' })`) with a skinning block, `CREATURE_MODEL` in `shaders/world.ts` and `shaders/skin.ts`. Every creature of one
+model and skin is one instance of one mesh (`modelBatch.ts`); a float texture holds a row for each: four texels of its state
+and three texels a bone, the bone's matrix already in the world. The passes that show a creature today, and how a model is
+in each:
+
+| pass | a sprite today | a model |
+|---|---|---|
+| the picture | an instanced billboard batch | the batch's instanced meshes, in the scene |
+| the moon's shadow map | its picture as a cut-out stood across the light (`silhouetteCasters`) | its own geometry, depth only, by its far faces, in the same casters' scene (`castSilhouettes.join`) |
+| the lantern's shadow map | the same | the same |
+| the lamps' shadow maps (three) | the same | the same |
+| the sea's reflection, a mirror | the scene drawn again | the scene drawn again: its meshes are in it, and the world shader's clip plane holds |
+| the post pass (contact shadows, wet ground's mirror, the mist) | by its depth | by its depth, which is now its own |
+
+The far moon map draws no creature today and draws no model.
+
+**The clip player.** `modelPose.ts` (pure): a clip sampled into each bone's rotation, two poses mixed, a reaction laid over
+another, the pose turned into matrices, and the chains (what never rests: springs on the bones a model marks).
+`modelPlayer.ts` (pure): carried, it idles, walks and runs by the ground covered and shuffles round by the angle turned; a
+move of the simulation plays its clip through the move's own frames, a blow's retimed through its `hit0` and `hit1` markers
+as the investigator's are; a wound lays a flinch from its side; a change of clip is taken up by the game's inertialization
+(`render/inertia.ts`, at most 0.15 s). It tells each marker it passes (footfalls, strikes, a cry): nothing listens yet
+(Phase 2 moves the footfalls and the sounds onto them). `modelViews.ts` reads the simulation and fills the batch;
+`creatureViews.ts` asks it for each creature and draws the sprite only where it answers no.
+
+**Load and detail.** The batches are made before the first frame, so their programs are compiled with the world's
+(`pipeline.compile`): no hitch when a creature first appears. Three levels of detail, taken at 14 m and 30 m from the eye;
+`render/autoQuality.ts` `MODEL_RUNGS` scales those distances by the picture's rung (1, 0.7, 0.45) and drops the models
+from the shadow maps on the lowest.
+
+**The tools** (`tools/creatures/`, on `tools/player/`'s pattern; `bpy` a tool only):
+
+| step | file | what it does |
+|---|---|---|
+| fetch | `fetch.py` | the CC0 sources into `build/sources/` (never committed), each a row with its licence |
+| the game's numbers | `export_data.mjs` | a creature's capsule and compiled moves into `build/game.json` |
+| build | `creatures/<id>.py`, `sdf.py` | the body as clay (round cones, ellipsoids, cuts, each owned by a bone) made a dense mesh by surface nets |
+| | `mesh_ops.py` | Blender: the triangle budget, smart-projected UVs (packed here, by a skyline), two lighter levels, occlusion by rays |
+| rig | `rig.py`, `jointed.py` | bones at rest with the world's axes; weights from the clay each bone owns, shared with its kin; IK for arms and digitigrade legs |
+| paint | `paint.py`, `creatures/<id>_paint.py` | each texel found on the body, painted from the projected frames, the scans and code; padded, brought to a palette |
+| key | `keykit.py`, `creatures/<id>_clips.py` | channels keyed over frames, layers for what never rests, solved every frame, checked, key-reduced, quantised |
+| bake | `build.py`, `s7m.py` | the container |
+| check | `check.py` | budgets, the page's stretch, every clip's warnings, the markers against the game's frames; a clip's frames drawn |
+| preview | `preview.py` | a small rasteriser for building; a look is judged in the game |
+| in the game | `tools/creature_shots.mjs` | block-out, turnarounds, a clip's frames and videos, beside the sprite, in the arena or the open world |
+| cost | `bench_models.mjs`, `measure_world.mjs` | frames with sprites and with models; the world's texel density |
+
+**The demo.** The only new table is the files themselves, named by roster id: `tools/demo/assets.ts` ships
+`creatures/models/<id>.s7m` for each creature the demo keeps that has one, and no other; the `model` recipe rides in the
+entity's own row, pruned with it; the leak check's rule that a build holds only the files the demo ships covers the folder;
+`tests/demo/art.test.ts` holds both ways.
 
 ## Treatments (§7)
 
-*(filled in below)*
+Everything a creature's picture has today, and what became of it on a body. "Carried" is in the game now, for the ghoul;
+a phase's number says when it is due, because nothing made yet needs it.
+
+| what the picture has | on a model |
+|---|---|
+| its realm's tone (`spriteTone`, `spriteGrade`) | **Carried**, the same function for each creature (a texel of its row). The texture is brought to the painted frames' own mean colour, so the tone measured on them turns it as it turned them. |
+| the lantern's reveal of its own colours; the lamps' warmth | **Carried**, per pixel, by the lantern's light there; the same numbers. |
+| eyes and lit marks that keep their light; their halo out of the dark and the mist | **Carried**: texels lit of themselves (the palette's alpha), and a halo at each eye's anchor when the head is toward the lens (`creatureGlow.spot`). |
+| the shadow it casts | **Replaced by the real thing**: its geometry in the moon's, the lantern's and the lamps' maps. The blob under it is kept, as wide as the model. |
+| the light on it (round 113: per-pixel moon and lantern shadow, a light behind darkens it, the ground's bounce, the sky) | **Carried by the world's material**: the moon's, the lantern's and the lamps' shadows per pixel, each face by how it turns to the light, with a floor so it is read from any side (moon 0.42, lantern 0.36), and a creature's ambient (0.82 below to 1.16 above). **Retired**: the painted edge's shade and the Relight setting, which stood in for the faces a body has. |
+| its depth, its grain, the far average of its texels | Its depth is its own. The grain is the texture's. Far off it is drawn from the page's lighter mips (nearest), not from an average of a billboard. |
+| feet sunk in snow and mud | **Retired**: a model's feet stand on the ground (§12 holds them to a centimetre). |
+| wading: the sea across the body, the wavering under it, rings | The sea's surface cuts a body by depth, as it cuts the world. The wavering and the rings are **Phase 3** (the first creature made that wades). |
+| rain: the hide darker; drops on the head | The wet hide is **carried** (the world's own, for a character). Drops on the head: **Phase 3**. |
+| the realm's matter on what faces up (snow, sand, soot) | **Carried** (the world's coat on a character). |
+| the eldritch variant | **Carried**: a skin of the same mesh and clips; a cold rim at its edges by the way they turn from the eye; the tier's wrongness through the world's own `writhe`. |
+| the hallucination's glitch (a phantom, a decoy) | **Carried**: bands of the body slip aside and snap back, at the picture's cadence, in the vertex stage. A failing mind's small slips of a real creature (`uMind`): **Phase 2**. |
+| the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. The dissolve between a sprite's views is **retired**: a body turns. |
+| a boss's arrival | Its coming into view is the same dither; rising out of the ground: **Phase 4**. |
+| death: its texels go in the style of its matter | **Carried**: it falls (its clip), then goes texel by texel in its page's own space, a rim of light about what is going; its shadow loses the same texels. The sprite's sinking is **retired**. Each horror's own death: **Phase 4**. |
+| a blow's flash | **Carried**. |
+| wounds where it was struck, blood, the killing cut, the pool | **Phase 2** (§11). Until then a model shows no wound and leaves no pool: the one thing a sprite has today that the ghoul's model lacks. |
+| a horror's presence (voice, phase, halo), echoes, the stoop | **Phase 4** and **8**. |
+| the Colour's hue outside the palette | **Phases 5–7** (a form, not a mesh). |
+| mist wakes, prints, breath, dust; footfalls heard | Unchanged: they read the simulation. They step by the sprite's stride clock until **Phase 2** gives them the clips' markers. |
+| nameplate, lock-on, camera | Unchanged: the capsule's. `creatureViews.figure` gives the model's top. |
+| `?bestiary` | **Carried**: the body turning through its clips. |
 
 ## The ghoul
 
@@ -382,4 +483,10 @@ to swing.
 
 ## Sources
 
-*(filled in below; the record is `public/creatures/models/CREDITS.md`)*
+The record a release carries is `public/creatures/models/CREDITS.md`; `tools/creatures/fetch.py` holds the same rows and
+fetches them. Phase 1 took four colour maps of ambientCG (Lennart Demes), CC0 1.0, read on
+https://docs.ambientcg.com/license/ on 2026-11-29: Bark008 (a dry hide's cracks), Rock036 (a mask of mould), Concrete032 (a
+damp mottle), Fabric030 (the rags' weave). Only their light and dark is used; every colour is the painted frames' or the
+tale's. No CC BY source was used, so none is owed a credit; ambientCG is named among the public-domain sources in the
+game's credits all the same. No model, part, scan of a body or motion capture was taken: the hosts were reachable
+(ambientCG, Poly Haven), but a ghoul has no like on them, and its motion is a knuckle-walk no captured man does.

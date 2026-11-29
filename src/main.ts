@@ -58,6 +58,7 @@ import { createPipeSmoke } from './render/pipeSmoke';
 import { createCreatureViews } from './render/creatureViews';
 import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
+import { modelQuality } from './render/autoQuality';
 import { createFightViews } from './render/fightViews';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
 import { allEffectsOn, computeFx, lensAt, type FxState } from './render/fx';
@@ -305,7 +306,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;
-  const resize = (): void => pipeline.resize(lowRes, scale, true); // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
+  const resize = (): void => (Object.assign(MODELS, modelQuality(scale)), pipeline.resize(lowRes, scale, true)); // (and the creatures' models' detail and shadows by the same rung: render/autoQuality.ts) // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
   resize();
   addEventListener('resize', resize);
 

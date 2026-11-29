@@ -6,6 +6,7 @@
  *   node tools/creature_shots.mjs <out dir> <creature> turn [--light lantern]    four sides and a quarter view, model and sprite, by moon or lantern
  *   node tools/creature_shots.mjs <out dir> <creature> clip <name> [--frames 0,10,20] [--view q34]   a clip's frames
  *   node tools/creature_shots.mjs <out dir> <creature> video <name|move> [--view q34] [--seconds 3]   an .mp4 (needs ffmpeg), the model beside the sprite
+ *   --world: the same pictures in the open world (the university's grounds at the game's start: its mist, its moon's and lantern's shadows) instead of the arena
  *   options: --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --url http://127.0.0.1:5173   --bright 0.1
  *
  * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
@@ -31,14 +32,17 @@ const chromium = pw.chromium ?? pw.default.chromium;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 400)));
+page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('creature model')) console.log(m.text().slice(0, 700)); });
 const filter = flag('--filter', '');
-await page.goto(`${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
+const world = args.includes('--world');
+await page.goto(world ? `${base}/?fresh&debug&models${filter ? `=${filter}` : ''}` : `${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
 await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
-await page.waitForTimeout(4000);
+await page.waitForTimeout(world ? 9000 : 4000);
+if (world) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500); } // the wake is skipped
 await page.keyboard.press('h');
 await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')));
 
-const stage = await page.evaluate(async ({ creature, variant, scale, bright }) => {
+const stage = await page.evaluate(async ({ creature, variant, scale, bright, world }) => {
   const { worldUniforms } = await import('/src/render/worldMaterial.ts');
   const { spawnCreature } = await import('/src/systems/creatures.ts');
   const g = window.game;
@@ -54,21 +58,22 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright }) =
       if (cam.fov !== v.fov) { cam.fov = v.fov; cam.updateProjectionMatrix(); }
       cam.lookAt(...v.at);
     }
-    if (bright) worldUniforms.uAmbient.value.addScalar(bright);
-    original(force);
+      original(force);
   };
   // the creature the arena spawned is the model; a second beside it is drawn as its sprite
-  const model = [...c.model].find(([, m]) => m.startsWith(`creature:${creature}`))[0];
+  const here = c.transform.get(g.player.id).pos;
+  const model = world ? spawnCreature(g, creature, { x: here.x + 3, y: here.y, z: here.z + 3, yaw: 0 }, variant || undefined) : [...c.model].find(([, m]) => m.startsWith(`creature:${creature}`))[0];
   const at = c.transform.get(model).pos;
-  const sprite = spawnCreature(g, creature, { x: at.x, y: at.y, z: at.z }, variant || undefined);
+  const sprite = spawnCreature(g, creature, { x: at.x, y: at.y, z: at.z, yaw: 0 }, variant || undefined);
   window.creatures.models.sprites.add(sprite);
   for (const id of [model, sprite]) { c.brain.delete(id); c.health.get(id).hp = c.health.get(id).max = 1e9; }
   for (const [id, m] of c.model) if (id !== model && id !== sprite && id !== g.player.id && m.startsWith('creature:')) c.transform.get(id).pos = { x: 500, y: 0, z: 500 };
   const me = c.transform.get(g.player.id);
   window.__stage = { model, sprite, me: g.player.id, x: me.pos.x, y: me.pos.y, z: me.pos.z };
   window.fxlab.hold(true);
+  if (bright) setInterval(() => worldUniforms.uAmbient.value.addScalar(bright), 16); // (the game sets the ambient anew each frame: the light asked for is added after it)
   return window.__stage;
-}, { creature, variant, scale, bright });
+}, { creature, variant, scale, bright, world });
 
 /** Stands the two `gap` metres apart about (x, z), facing `yaw`, side by side as a lens at `bearing` round from their front sees them (the model on its left); the investigator `aside` metres off (near: his lantern lights them). */
 const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw, gap, aside, bearing }) => {
@@ -113,12 +118,28 @@ const pin = (clip, frame) => page.evaluate(({ clip, frame }) => { const m = wind
 
 const moon = await page.evaluate(async () => { const { worldUniforms } = await import('/src/render/worldMaterial.ts'); const l = worldUniforms.uLightDir.value; return Math.atan2(l.x, l.z); });
 // a place in the arena whose views from the front round to the left are clear of its pillars out to 25 m; nearer pictures turn the pair so the moon is on the side the lens sees
-const [X, Z] = [-2, 4];
+if (args.includes('--verbose')) console.log(JSON.stringify(stage), JSON.stringify(await page.evaluate(() => ({ drawn: window.creatures.models.stats.drawn, sprites: [...window.creatures.models.sprites], models: [...window.game.ecs.c.model].filter(([, m]) => m.startsWith('creature:ghoul')), on: window.models.switch.on }))));
+const [X, Z] = world ? [stage.x + Number(flag('--dx', '4')), stage.z + Number(flag('--dz', '5'))] : [-2, 4];
 const YAW = mode === 'blockout' ? 2.0944 : args.includes('--yaw') ? Number(flag('--yaw', '0')) : moon - 0.45;
 void stage;
-const far = light === 'lantern' ? [2.6, 0] : [-14, 9]; // the investigator: beside them with his lantern, or well away
+const far = light === 'lantern' ? (mode === 'turn' ? [2.6, 0] : [0, 0]) : [-14, 9]; // the investigator with his lantern: before them, or (for a clip or a video) standing between the two, in front of neither; or well away
 const VIEWS = { front: 0, q34: Math.PI / 4, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2, q34b: -Math.PI * 0.75 };
 
+if (args.includes('--verbose')) {
+  await place(X, Z, YAW, 2.6, far, 0);
+  await settle();
+  console.log(JSON.stringify(await page.evaluate(() => {
+    const out = [];
+    const c = window.game.ecs.c, st = window.__stage;
+    out.push({ model: c.transform.get(st.model).pos, sprite: c.transform.get(st.sprite).pos, drawn: window.creatures.models.stats.drawn });
+    window.scene.traverse((o) => {
+      if (!o.name?.startsWith('creature:')) return;
+      const d = o.material.uniforms.uBones.value.image.data;
+      out.push({ name: o.name, visible: o.visible, count: o.geometry.instanceCount, tris: o.geometry.index.count / 3, row: [...o.geometry.attributes.aRow.array.slice(0, 2)], head: [...d.slice(0, 12)].map((v) => +v.toFixed(2)), bone0: [...d.slice(16, 28)].map((v) => +v.toFixed(2)), parent: o.parent?.type, layers: o.layers.mask });
+    });
+    return out;
+  })));
+}
 if (mode === 'blockout') {
   for (const d of [5, 10, 25]) {
     for (const [name, bearing] of [['front', 0], ['q34', Math.PI / 4], ['left', Math.PI / 2]]) {
@@ -156,12 +177,12 @@ if (mode === 'blockout') {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const sim = ['idle', 'walk', 'run', 'turn'].includes(what) ? null : what;
-  await page.evaluate(({ sim, what }) => {
+  await page.evaluate(async ({ sim }) => {
+    const { startMove } = await import('/src/systems/actions.ts');
     const c = window.game.ecs.c;
     const s = window.__stage;
-    window.__drive = { what, t: 0 };
-    if (sim) for (const id of [s.model, s.sprite]) window.fxlab.target(id), window.fxlab.fire(sim);
-  }, { sim, what });
+    if (sim) for (const id of [s.model, s.sprite]) startMove(c.actor.get(id), sim); // the same move of the simulation for both: only the picture differs
+  }, { sim });
   for (let f = 0; f < seconds * 30; f++) {
     await page.evaluate(({ what, f }) => { // two ticks a picture: 30 pictures a second of the game's 60
       const g = window.game;
@@ -183,7 +204,7 @@ if (mode === 'blockout') {
     await page.waitForTimeout(140);
     await grab(`_frames_${what}/${String(f).padStart(4, '0')}`);
   }
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/%04d.png`, '-pix_fmt', 'yuv420p', '-crf', '18', `${out}/${creature}_${what}_${view}${variant ? `_${variant}` : ''}.mp4`]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/%04d.png`, '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-pix_fmt', 'yuv420p', '-crf', '18', `${out}/${creature}_${what}_${view}${variant ? `_${variant}` : ''}.mp4`]);
   rmSync(dir, { recursive: true, force: true });
 }
 await browser.close();

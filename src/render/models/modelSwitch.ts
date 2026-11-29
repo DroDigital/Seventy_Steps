@@ -5,7 +5,7 @@
  * `?models=off` keeps the sprites where a route would show models.
  */
 
-import type { ModelFilter } from './modelBatch';
+export type ModelFilter = 'nearest' | 'bilinear';
 
 export const MODELS: { on: boolean; filter: ModelFilter; detail: number; shadows: boolean } = {
   on: false,

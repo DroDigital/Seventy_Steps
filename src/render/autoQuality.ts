@@ -18,6 +18,20 @@ export const LADDER: readonly Rung[] = [
   { resolution: 0.8 },
 ];
 
+/**
+ * What each rung asks of the creatures' models (docs/CREATURE_MODELS.md §7, "Load"): how far each level of detail reaches (x the
+ * distances of render/models/modelViews.ts MODEL_LOD: lower, and the lighter meshes take over nearer), and whether a model is drawn
+ * again into the moon's, the lantern's and the lamps' shadow maps.
+ */
+export const MODEL_RUNGS: readonly { detail: number; shadows: boolean }[] = [
+  { detail: 1, shadows: true },
+  { detail: 0.7, shadows: true },
+  { detail: 0.45, shadows: false },
+];
+
+/** How the creatures' models are drawn at a picture of this resolution. */
+export const modelQuality = (resolution: number): { detail: number; shadows: boolean } => MODEL_RUNGS[rungOf({ resolution })];
+
 export const QUALITY = {
   warm: 4, // seconds after the first frame before measuring (the world is still being made, shaders compiled)
   measure: 5, // seconds measured at each rung

@@ -14,6 +14,7 @@ import { CELL, cellOrigin, SPRITE_STATES, spriteKey, STATE_POSES, type SpriteAtl
 import { loopFrame, type SpriteAction, type SpriteDirection } from '../render/sprites/directional';
 import { reviewedClips, type ReviewedArt, type ReviewedEntity } from '../render/sprites/reviewed';
 import { worldUniforms } from '../render/worldMaterial';
+import { createModelTiles } from './bestiaryModels';
 import { spriteAtlas } from './loading';
 
 const BONE = '#d9d0b8';
@@ -153,6 +154,7 @@ export async function startBestiary(): Promise<void> {
   const colossi: { ctx: CanvasRenderingContext2D; asm: Assembly; recipe: AssemblyRecipe }[] = [];
   const reviewed: { ctx: CanvasRenderingContext2D; caption: HTMLElement; clips: AuthoredClip[] }[] = [];
   const art = atlas.reviewed;
+  const models = await createModelTiles(); // the creatures that are bodies, where the switch shows them (docs/CREATURE_MODELS.md)
   for (const t of TIERS) {
     const defs = ENTITIES.filter((d) => d.tier === t);
     el('div', 'font:bold 14px monospace;margin:22px 0 10px;opacity:.85;letter-spacing:.06em', `${TIER_NAMES[t].toUpperCase()} (${defs.length})`, document.body);
@@ -167,6 +169,7 @@ export async function startBestiary(): Promise<void> {
         const key = spriteKey(d.id, variant), source = art?.manifest.entities[key];
         if (__DEMO__ && !source) continue;
         const { canvas, caption } = tile(grid, d, variant);
+        if (models?.add(d, variant, canvas, caption)) continue;
         const ctx = canvas.getContext('2d')!;
         if (source && art) {
           const clips = authoredClips(source, key), frame = art.manifest.frames[clips[0].frames[0]];
@@ -208,4 +211,5 @@ export async function startBestiary(): Promise<void> {
   };
   paint();
   setInterval(paint, 100);
+  if (models) setInterval(() => models.paint(1 / 30), 33);
 }

@@ -123,6 +123,11 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         seed: (d.id * 0.6180339887) % 1,
       };
       let pose = body.player.update(input, hear);
+      if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
+        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', JSON.stringify(input), JSON.stringify(body.player.state));
+        body.player = createModelPlayer(model);
+        pose = body.player.update(input, hear);
+      }
       const pin = pins.get(d.id);
       if (pin && model.clips.has(pin.clip)) { // held at a frame, for a photograph
         if (!pinned.has(model)) pinned.set(model, createPose(model.bones.length));
@@ -145,7 +150,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       rows[o + 8] = model.height * scale; rows[o + 9] = d.y; rows[o + 10] = (d.id * 12.9898) % 6.2832; rows[o + 11] = 0;
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
-      boneMatrices(model, pose, { x: d.x, y: d.y - (d.look.sink ?? 0) * 0 , z: d.z, yaw: d.yaw, scale }, s, rows, o + SKIN_HEADER * 4, body.chains, dt, time);
+      boneMatrices(model, pose, { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale }, s, rows, o + SKIN_HEADER * 4, body.chains, dt, time);
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
       const glint = REVIEWED_GLINTS[key];

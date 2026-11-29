@@ -50,13 +50,13 @@ def base(sk, mod):
 def idle(sk, mod):
     c = Clip('idle', 150, loop=True, base=base(sk, mod))
     # it listens to its left, lifts its muzzle to scent, looks the other way, settles
-    c.key(0, head=(0, 0, 0), neck=(0, 0, 0), jaw=(2, 0, 0))
+    c.key(0, head=(0, 0, 0), neck=(0, 0, 0), jaw=(0, 0, 0))
     c.key(38, head=(3, 15, 7), neck=(0, 6, 2), jaw=(3, 0, 0), ease='smooth')
-    c.key(56, head=(4, 13, 9), neck=(0, 6, 2), jaw=(2, 0, 0), ease='smooth')
+    c.key(56, head=(4, 13, 9), neck=(0, 6, 2), jaw=(0, 0, 0), ease='smooth')
     c.key(84, head=(-13, 3, -2), neck=(-5, 0, 0), jaw=(9, 0, 0), ease='smooth')
     c.key(100, head=(-11, -2, -3), neck=(-4, -2, 0), jaw=(6, 0, 0), ease='smooth')
-    c.key(128, head=(5, -11, -4), neck=(1, -4, -1), jaw=(2, 0, 0), ease='smooth')
-    c.key(150, head=(0, 0, 0), neck=(0, 0, 0), jaw=(2, 0, 0), ease='smooth')
+    c.key(128, head=(5, -11, -4), neck=(1, -4, -1), jaw=(0, 0, 0), ease='smooth')
+    c.key(150, head=(0, 0, 0), neck=(0, 0, 0), jaw=(0, 0, 0), ease='smooth')
     # the claws knead the ground, one hand and then the other
     for start, side in ((16, 'L'), (92, 'R')):
         c.key(0, **{'curl' + side: (0,)})
@@ -196,14 +196,14 @@ def stagger(sk, mod):
     b = base(sk, mod)
     c = Clip('stagger', f, base=b)
     hand = b['handR']
-    c.key(0, hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(2, 0, 0), handR=hand, handR_rot=(0, 0, 0), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
+    c.key(0, hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handR=hand, handR_rot=(0, 0, 0), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
     c.key(6, ease='out', hips=(0.03, 0.02, -0.13), hips_rot=(-6, 4, -4), spine=(-9, 0, 0), chest=(-16, 8, -5), neck=(-10, 0, 0), head=(-22, 9, 6), jaw=(26, 0, 0),
           handR=hand + [0.02, 0.34, -0.12], handR_rot=(30, 0, -20), curlR=(34,), earL=(26, 0, 0), earR=(22, 0, 0))
     c.key(13, ease='smooth', hips=(0.04, 0.0, -0.15), hips_rot=(-7, 6, -6), spine=(-10, 0, 0), chest=(-17, 11, -7), neck=(-8, 4, 0), head=(-14, 16, 9), jaw=(20, 0, 0),
           handR=hand + [0.06, 0.4, -0.2], handR_rot=(44, 0, -28), curlR=(40,), earL=(20, 0, 0), earR=(24, 0, 0))
     c.key(24, ease='smooth', hips=(0.01, -0.03, -0.03), hips_rot=(2, 1, -1), spine=(3, 0, 0), chest=(5, 2, -1), neck=(2, 0, 0), head=(6, 3, 2), jaw=(8, 0, 0),
           handR=hand + [0.0, 0.02, 0.0], handR_rot=(6, 0, 0), curlR=(8,), earL=(4, 0, 0), earR=(6, 0, 0))
-    c.key(f, ease='smooth', hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(2, 0, 0), handR=hand, handR_rot=(0, 0, 0), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
+    c.key(f, ease='smooth', hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handR=hand, handR_rot=(0, 0, 0), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
     for a in ('palmL', 'hoofL', 'hoofR'):
         c.plant(a, 0, f)
     return c
@@ -215,7 +215,7 @@ def death(sk, mod):
     b = base(sk, mod)
     hl, hr = b['handL'], b['handR']
     c = Clip('death', f, base=b)
-    zero = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(2, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
+    zero = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
                 curlL=(0,), curlR=(0,), elbowL=(0.6, 0.1, -0.8), elbowR=(-0.6, 0.1, -0.8), kneeL=(0.35, 0.1, 1.0), kneeR=(-0.35, 0.1, 1.0), earL=(0, 0, 0), earR=(0, 0, 0))
     c.key(0, **zero)
     c.key(6, ease='out', hips=(0.0, 0.03, -0.07), hips_rot=(-5, 0, 0), spine=(-6, 0, 0), chest=(-13, -3, 3), neck=(-8, 0, 0), head=(-24, -6, 5), jaw=(24, 0, 0),
@@ -249,7 +249,7 @@ def bite(sk, mod):
     b = base(sk, mod)
     hl, hr = b['handL'], b['handR']
     c = Clip('bite', f, base=b)
-    rest = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(2, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
+    rest = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
                 curlL=(0,), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
     c.key(0, **rest)
     # anticipation: back onto its haunches, the head up and aside, the jaws opening: the side it shows is the side it will snap from

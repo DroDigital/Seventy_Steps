@@ -112,10 +112,17 @@ def paint(surf, kit, skin, mod, sk):
     col = np.where(hoof[..., None], mix(horn, col, smooth(0.07, 0.13, p[..., 1])), col)
 
     # 7. the dog face: a flat wet nose, drooling lips, the mouth's dark inside, teeth along the jaws
+    face = is_('head') & (p[..., 2] > 0.4)
+    grey = np.array([0.30, 0.295, 0.26])
+    col = np.where(face[..., None], mix(col, grey * (0.55 + 0.9 * luma(col))[..., None], 0.62), col)  # the face greyer than the body, as painted
+    bridge = face & (np.abs(p[..., 0]) < 0.035) & (n[..., 1] > 0.25) & (p[..., 2] > 0.5)
+    col = np.where(bridge[..., None], col * 1.28, col)  # the muzzle's ridge catches what light there is
+    under_brow = face & (p[..., 1] > 1.29) & (p[..., 1] < 1.37) & (np.abs(p[..., 0]) > 0.03) & (n[..., 2] > 0.3)
+    col = np.where(under_brow[..., None], col * 0.6, col)  # the brow's shadow, in which the eyes sit
     muzzle_tip = np.array(mod.ANCHORS['muzzle'][1])
     nose = np.linalg.norm(p - (muzzle_tip + [0, 0.0, -0.03]), axis=-1)
     head = is_('head', 'jaw')
-    col = np.where((head & (nose < 0.062))[..., None], mix(DARK * 1.3, col, smooth(0.045, 0.062, nose)), col)
+    col = np.where((head & (nose < 0.078))[..., None], mix(DARK * 1.1, col, smooth(0.055, 0.078, nose)), col)
     mouth = np.array(mod.ANCHORS['mouth'][1])
     to_mouth = p - mouth
     inside = (is_('jaw') & (n[..., 1] > 0.35)) | (is_('head') & (n[..., 1] < -0.45) & (p[..., 2] > 0.45) & (p[..., 1] < 1.24))

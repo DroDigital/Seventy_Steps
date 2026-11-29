@@ -391,7 +391,7 @@ void main() {
   float character = min(uCharacter, 1.0);
   float lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
 #ifdef CREATURE_MODEL
-  float took = uCharacterLight * (0.3 + 0.9 * max(dot(n, toLamp / max(ld, 0.001)), 0.0)); // a body with depth takes the lantern by the way each face turns, where a picture took one share
+  float took = uCharacterLight * (0.36 + 0.64 * max(dot(n, toLamp / max(ld, 0.001)), 0.0)); // a body with depth takes the lantern by the way each face turns, where a picture took one share
   vec3 lamp = uLanternColor * lanternFalloff(ld) * took * lanternVis;
   float lanternLuma = dot(uLanternColor * lanternFalloff(ld) * lanternVis, vec3(0.2126, 0.7152, 0.0722));
 #else
