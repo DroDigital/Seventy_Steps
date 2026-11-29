@@ -2,16 +2,10 @@
 import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import type { ArenaTile } from '../systems/fightTypes';
-import { FLOOR } from '../systems/azathothFloor';
+import { FLOOR, holeOf } from '../systems/azathothFloor';
 
 const MAX = 256;
 
-/** 1 for an open hole, easing to 0 over its last `FLOOR.knitFrames` as it knits shut; 0 for whole floor. */
-export function holeOf(t: ArenaTile): number {
-  if (!t.collapsed) return 0;
-  const left = FLOOR.mendFrames - t.mend;
-  return left >= FLOOR.knitFrames ? 1 : Math.max(0.02, left / FLOOR.knitFrames);
-}
 const VERT = /* glsl */ `
 attribute vec3 aFloor; // strain, collapsed, seed
 varying vec2 vUv;

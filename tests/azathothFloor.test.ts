@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { FALL } from '../src/data/tuning';
 import { createAzathothFloor } from '../src/render/azathothFloor';
-import { createArenaFloor, FLOOR, stepArenaFloor, tileAt } from '../src/systems/azathothFloor';
+import { collapsedFloorAt, createArenaFloor, FLOOR, stepArenaFloor, tileAt } from '../src/systems/azathothFloor';
 import { spawnCreature } from '../src/systems/creatures';
 import { setArena } from '../src/systems/bossFight';
 import { fallSystem, footingSafe } from '../src/systems/falls';
@@ -138,6 +138,19 @@ describe('the disintegrating court', () => {
     stepArenaFloor(b.g, b.fight);
     expect(tile.collapsed).toBe(false);
     expect(tile.strain).toBeLessThan(FLOOR.visible);
+  });
+
+  it('lets the knitted rim hold feet as the picture shows it, while the hole that is left still catches them', () => {
+    const b = bossGame('azathoth', undefined, 20);
+    b.fight.arenaFloor = createArenaFloor(arena);
+    b.fight.engaged = true;
+    const tile = b.fight.arenaFloor.tiles.find((t) => !t.protected)!;
+    Object.assign(tile, { collapsed: true, mend: FLOOR.mendFrames - FLOOR.knitFrames / 2 }); // half knitted
+    const rim = tile.x + FLOOR.size * 0.4;
+    expect(collapsedFloorAt(b.g, rim, tile.z)).toBe(false);
+    expect(collapsedFloorAt(b.g, tile.x + FLOOR.size * 0.1, tile.z)).toBe(true);
+    tile.mend = 0;
+    expect(collapsedFloorAt(b.g, rim, tile.z)).toBe(true);
   });
 
   it('creates unstable tiles around the anchored boss in the actual streamed Court', () => {

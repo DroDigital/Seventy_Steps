@@ -59,11 +59,25 @@ export function collapsedFloorAt(g: Game, x: number, z: number): boolean {
   return !!floorHere(g, x, z);
 }
 
+/** 1 for an open hole, easing to 0 over its last `FLOOR.knitFrames` as it knits shut from its rim inward; 0 for whole floor. */
+export function holeOf(t: ArenaTile): number {
+  if (!t.collapsed) return 0;
+  const left = FLOOR.mendFrames - t.mend;
+  return left >= FLOOR.knitFrames ? 1 : Math.max(0.02, left / FLOOR.knitFrames);
+}
+
+/** Whether a point is over what is still open of a tile's hole: the footprint shrinks with the picture as it knits. */
+function openAt(floor: ArenaFloor, t: ArenaTile, x: number, z: number): boolean {
+  const half = floor.size / 2;
+  return Math.max(Math.abs(x - t.x), Math.abs(z - t.z)) < holeOf(t) * half;
+}
+
 /** The engaged fight whose open hole is at a point, and its owner. */
 function floorHere(g: Game, x: number, z: number): { boss: Entity; floor: ArenaFloor } | null {
   for (const [boss, fight] of g.ecs.c.fight) {
     const floor = fight.engaged ? fight.arenaFloor : undefined;
-    if (floor && tileAt(floor, x, z)?.collapsed) return { boss, floor };
+    const t = floor && tileAt(floor, x, z);
+    if (floor && t?.collapsed && openAt(floor, t, x, z)) return { boss, floor };
   }
   return null;
 }
