@@ -1,0 +1,315 @@
+# The adversaries as 3D models
+
+A programme, begun 2026-11-29: every adversary becomes a 3D model, the seven allies last. This file holds the standing
+Brief (the author's words, unchanged), then what each phase adds under it: the formats, the measures, the treatments
+table, each creature's sheet, the proof. The pipeline is `tools/creatures/`; the game's side is `src/render/models/`.
+
+Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
+[Measures](#measures-the-world-and-the-investigator) · [Machinery](#the-machinery-phase-1) ·
+[Treatments](#treatments-7) · [The ghoul](#the-ghoul) · [Proof](#proof-phase-1) · [Sources](#sources)
+
+## Brief (holds for every phase)
+
+### WHY
+The creatures should be bodies, not pictures: seen from any side, lit and shadowed as the world is, striking with the
+part that hits, struck where the blade lands, coming apart where they are cut. Test every choice against that.
+
+### §1 GOAL AND SCOPE
+- Every adversary becomes a 3D model, and the seven allies last so one renderer remains: 112 drawn forms.
+- In: their models, textures, animation, attacks, hit and hurt volumes, dismemberment and impact.
+- Out: the investigator, the people, the small lives (fauna, critters, sky life), the watchers, the mounts and the
+  world's props stay as they are. No change to the save format. No recorded line changes.
+
+### §2 WHEN TWO THINGS PULL APART
+Fair, readable play first; then the tale's words; then how it reads at the game's resolution; then detail.
+It has failed, even if it all works, if a creature could be any game's monster, if two creatures look like two artists'
+work, if a fight stops being fair, if the frame rate drops, or if a word of the lore had to change.
+
+### §3 LORE
+- Names, story sources, field notes, bestiary facts, voices, speech, epitaphs and what the people say do not change.
+  Where they describe how a creature looks, moves or fights, the body and the blows are made to fit the words.
+- Each model's brief is its tale's own description, quoted, plus its painted frames; where `canonLooks` is false the
+  painted design is the authority.
+- Lovecraft's forms are not men in suits: asymmetry, too many or too few limbs, eyes and mouths where none belong, wet
+  and dry matter in one body, parts that never stop moving.
+- What has no body (the `none` rows of data/gore.ts) gets a form made for it (light, matter, distortion), not a mesh.
+
+### §4 RULES I AM CHANGING, asked for
+- Creatures may be skinned meshes on skeletons, with GPU skinning in the game's own shaders, and may add morph targets
+  and shader displacement for soft bodies.
+- Free sources from the web may be used (§5).
+- Baked creature models, textures and clips may ship as compact binary files under public/creatures, loaded with their
+  realm under the veil, if modules of numbers grow too large. Measure one creature both ways and log the choice.
+- bpy and its helpers stay tools only. No new dependency of the game.
+
+### §5 SOURCES FROM THE WEB
+- Models, parts, scans, textures and motion. CC0 or CC BY only; nothing NC, ND, SA, GPL, "no redistribution", paid, or
+  that spends credits.
+- Read each licence on its own page the day it is fetched. Record URL, author, licence, date and what was changed in a
+  CREDITS.md, as src/data/models/CREDITS.md does, and credit CC BY authors in the game's credits (data/credits.ts).
+- Raw downloads are fetched by a script and never committed. Where a source needs a login or its host is blocked here,
+  list the files for me to fetch by hand, as the gates' Sketchfab models were, and go on with what you have.
+- Likely sources: Poly Haven, ambientCG, Smithsonian Open Access, Quaternius, Kenney, Sketchfab and OpenGameArt
+  filtered to those licences, CMU's motion capture.
+- A web asset is material, never a finished creature: re-cut, re-proportioned, re-textured and re-keyed until it is
+  this tale's creature.
+
+### §6 THE LOOK
+- The ceiling is the late PlayStation 2: no normal maps, no PBR, no smooth modern shading. Reference: [two or three
+  games it should sit beside; left blank, the creature work of the late PS2's horror games].
+- They share a picture with a low-poly world and a rigid-part investigator. Measure the world's and his texel density
+  and triangle scale first; shade creatures with the world's material; put detail into silhouette, texture and motion,
+  not smooth surfaces.
+- Triangles: 2,500–6,000 for a standard enemy, 8,000–20,000 for a horror, up to 30,000 for a colossus. The low end is
+  the default; the high end is for bodies that need it. Two lighter levels of detail each.
+- Skeletons: up to 64 bones for a standard enemy and 128 for a horror, four weights a vertex.
+- Textures: 256 px for a standard enemy, 512 px for a horror, two pages for a colossus. Build them from CC0 scans, the
+  painted frames projected on, and detail painted in code (veins, gills, sores, barnacles, stitching, wet and dry).
+  Vertex colour for baked occlusion. Glow only where the art glows, in the anomaly hues the palette rules allow.
+- It must read at 400×225 and reward the 2× setting. Judge in the running game, never in Blender.
+
+### §7 FIT TO THE GAME
+- One switch. Until I say otherwise the game draws sprites; models show with `?models` and in ?spawn and ?bestiary.
+  How a creature fights changes for both; only the picture is switched. Every merge leaves the game releasable.
+- Size. Build each model to its creature's world height and capsule (data/bodies.ts): collision, reach, lock-on,
+  nameplates and camera framing rest on them. Where the tale's body cannot fit, change the capsule on purpose and rerun
+  tests/reach and the enclosure audits.
+- Passes. The creature material is the world's with skinning, in every pass that shows a creature today. Find them
+  all: the picture, the shadow maps, and any reflection or mirror.
+- Treatments. Everything a creature's picture has today (realm tone, lantern reveal, eyes and glints, shadows, body
+  light and matter, wading and rain, eldritch variants, the hallucination's glitch, the hidden layer's fade, a boss's
+  arrival, each horror's own death) is carried to the mesh or retired with a reason. Keep that table in the doc.
+- Load. The quality ladder (render/autoQuality) chooses a creature's level of detail and passes. No hitch when a
+  creature first appears.
+- Demo. Every new table is keyed by roster id, with its prune rule and leak rule; `npm run check:demo` passes.
+
+### §8 ANIMATION
+- Every creature: an idle with life of its own (breath, tentacles, jaws, tails that never rest), walk and run stepped
+  by the ground covered, turn, every attack as anticipation, strike, follow-through and recovery, hurt from each side,
+  stagger, and death.
+- Every creature's clips are its own. A rig and a base pose may be shared within a body family, and an idle or a gait
+  may start from the family's, but each is re-keyed to its creature's weight and temperament. No attack clip is shared,
+  mirrored or retargeted between creatures. A test holds that no two creatures' clips are the same tracks, a mirror or
+  a scaled copy.
+- What its temperament needs (data/archetypes.ts): lying in wait and springing, burrowing and erupting, hovering and
+  swooping, the stalker unseen but for its strike, the thing that never leaves its place.
+- A horror also has:
+  - its arrival and its fall, keeping the shots, beats, words and timing of data/cutscenes*.ts and the tale of its
+    death in data/bossDeaths*.ts, with every framing checked again for a body with depth;
+  - a clip for each phase change, an `eldritch` phase showing the variant;
+  - a colossus's stoop, bringing the head within a blade's reach on the frames systems/hurt.ts opens it;
+  - if it speaks, a jaw, throat or gesture driven by the line's own loudness (core/pace).
+- Clips are made for the game's frame data and checked against it, as tests/playerClips.test.ts does. They carry the
+  markers the game already speaks: strike frames, foot contacts (footfalls, prints, dust), a cry's start. Sounds follow
+  the markers (tests/soundSync).
+- Bone tracks are key-reduced and quantised.
+
+### §9 BOSS ATTACKS: REVIEWED AGAINST THE BODY, THEN RECALIBRATED
+Today each horror has one painted attack action that plays for every blow, so the picture never had to say which part
+strikes, where a bolt leaves or what causes a pattern on the ground. A model must. Before any horror's clip is keyed:
+
+Review. For each blow (422 across 50 horrors in data/bossMoves*.ts, and Azathoth's in data/attacks.ts), answer in a
+table in the doc:
+- Performer: which part of this model delivers it, and how?
+- Origin: where on the body does a bolt, beam, cloud or cry leave, and by what organ, limb or instrument?
+- Cause: for a pattern on the ground or in the air, what does the body visibly do that the pattern follows from?
+- Tale and weight: does its tale or anatomy give it this, and can a body of this size do it in this time?
+Then read the set whole: every notable limb, organ or instrument of this body has a blow, and none does all the work.
+
+Verdict for each blow:
+- keep: all four are answered as it stands.
+- re-stage: same numbers, a different part or gesture performs it.
+- reshape: its arc, reach, height, origin or timing change to fit the body.
+- replace: a new blow from the tale or the anatomy that does the same job in the fight (close punish, gap-closer,
+  ranged pressure, area denial, pressure on the mind, summons, repositioning), at the old blow's weight in the script.
+- cut: only where another blow already does its job.
+A blow the lore's words describe is kept or re-staged, never replaced or cut. Horrors that fight together are reviewed
+and balanced as one fight. Nyarlathotep's borrowed blows are reviewed for his own body too.
+Blows I already know are wrong: [list them, or "none listed: judge all"].
+Send me each horror's table before keying its clips. I decide every replace and cut.
+
+What results.
+- Every blow names its performer and, if it looses anything, its origin, in the data (new fields beside `of`). A test
+  holds that the model has that part and that anchor. Bolts, beams, clouds and cries leave from the origin, not the
+  body's axis.
+- A reshaped blow's bracket (`range`) follows its new reach. Its line under UNMADE is rewritten only if it has become
+  untrue. List every changed and new line for me.
+- bossMovesets' rules hold: no blow struck by two creatures, none another's shape renamed, every chain its horror's
+  own. A replaced blow gets its own line, sound, colours and shot form.
+- Each phase of a fight keeps its mix of jobs and stays near its old balance: bossPace's wind-up floors, bossPunish's
+  windows and BOSS.blowMost hold. Run `npm run audit` with BALANCE_WRITE=1; the bots must still fell it.
+
+Recalibration, for every blow kept or made.
+- The part that visibly strikes and the volume that wounds agree on every active frame, within 0.15 m for a
+  human-sized body, scaled by size.
+- Where a sphere swept on an arc cannot follow the limb, the bake writes the striking part's path as per-frame capsules
+  in plain data the simulation reads (no Three.js in src/systems).
+- Ground marks, beams and telegraphs are redrawn to the new shapes.
+- A horror's hurt zones follow its model's parts, written by the bake, replacing the three bands of
+  data/assemblyShape.ts.
+- Proof: an overlay in fxLab that draws hit and hurt volumes over the model, and a table of each blow's worst gap.
+
+### §10 STANDARD ENEMIES: EACH FIGHTS AS ITSELF, NEAR AND FAR
+Today the 44 standard enemies (no boss script and no blows of their own) have 110 attacks drawn from 19 shared blows.
+104 of the 110 are struck identically by another creature: the bite by 18, the grab by 16, the sweep by 14, the lunging
+dash by 7. Fourteen creatures have a moveset identical to another's; 25 strike in melee only; four have a single attack.
+
+- Shared blows end. Every attack is its creature's own, as the horrors' are, written with their kit
+  (data/bossMoveKit.ts): no attack is struck by two creatures, none is another's shape renamed, and none shares a clip
+  (§8). Extend tests/bossMovesets.test.ts to every creature.
+- Where several strike the same blow today, each is re-made as that body's own way of doing that job, with its own
+  performer, path, timing, reach and tell. A dash becomes a bound, a lurch, a slither, a hop, a scuttle or a short
+  flight, as the body and the tale allow; where a body would not dash at all, the job is done another way or dropped.
+- Each creature gets at least two melee blows and at least two ranged ones, five or more attacks in all. Melee: a quick
+  blow, a heavy one, and a chain of two or more. Ranged: something that reaches past a blade's length without the body
+  closing: a bolt, spit, thrown thing, beam, a long limb's lash, or a cry that takes sanity. A leap that closes ground
+  counts as melee.
+- §9's four questions and its fit of volume to striking part apply to every attack. Every attack comes from the
+  creature's tale or its anatomy; log the source of each. Where the tale forbids it (those that work on the mind alone
+  or are harmless by design, which tests/foesStrike.test.ts lists, and the two swarms), write the exception and its
+  reason instead of forcing it.
+- Tells stay honest and learnable: a quick blow winds up short and small, a heavy one long and large, and the wind-up
+  shows the side it comes from.
+- Its brain uses them sensibly: by distance, never the same twice running, ranged blows taking turns in a pack. A
+  ranged blow from outside the picture is announced by its sound, with a wind-up long enough to turn to. Walls, peace
+  and a pack's turns shelter the investigator as they do now.
+- Its total threat stays where docs/BALANCE.md and regionPress have it: new blows share its budget, cries share its
+  sanity budget (SANITY.weigh), and wind-ups obey a floor as the horrors' do. tests/standardFoes holds and the foes'
+  bot still fells each. Where a horror summons it, rerun that horror's balance.
+- Each attack has its own mark and matter (data/foeBlows.ts holds one line per creature today), its own sound, and what
+  its killing blow teaches.
+- Send each creature's moveset sheet when it is written and go on; I may correct it.
+
+### §11 DISMEMBERMENT AND IMPACT
+- Picture only. Where a blow lands is found on the render side, by the blade's path against the model's part capsules.
+  No new simulation state.
+- Each model carries sever points at its joints with capped stumps, a seam for bodies that tear (`split`) and break
+  lines for those that chip. What bleeds what stays data/gore.ts.
+- A killing cut removes what the blade's path crosses. The piece is the model's own geometry, falls as a body of its
+  own, and bleeds from both ends.
+- Mid-fight, only parts no attack uses may come off (a tail, a fin, a spare tentacle, a horn). A horror may lose such a
+  part at a phase change.
+- A horror's death stays its own (data/bossDeaths*.ts): it is cut only where its `gore` says.
+- A blow lands where it lands: the struck part flinches along the blow, on every skeleton; a wound stays at that spot;
+  blood, ichor, dust or sparks leave along the cut. Cuts, crushing blows, shots and fire each mark flesh differently.
+- Pieces, pools and wounds keep round 113's budgets and fade as its do. Hit-stop and the camera's punch stay as tuned.
+- Settings › Accessibility › Gore governs all of it.
+
+### §12 METHOD, for every creature
+1. Sheet: the tale's words quoted, the painted frames from four sides, its size and capsule, its parts (what performs
+   each blow, anchors, sever points), what moves at rest, its palette, its sources.
+2. Block-out, grey, in the game at scale: judge the silhouette at 400×225 from 5, 10 and 25 m beside the sprite before
+   any detail.
+3. Model, texture, rig; pose it at its extremes.
+4. Clips to the data, checked.
+5. In the game: photograph, look at every picture yourself, list what is wrong, fix, and repeat, three passes at least.
+Accepted when: it is its sprite's creature at 25 m; it beats the sprite side by side; no texel is stretched past
+double; no joint collapses; feet slide under 2 cm and sink under 1 cm; nothing passes through its own body; it reads in
+moonlight, lantern light and mist.
+
+### §13 BUDGETS AND PROOF, every phase
+- With models on, no more than 10% frame-time loss at ?bench's busiest places.
+- Each creature's size on disk and load time, and what all 112 would weigh at that rate.
+- From the running game, beside the sprite: photographs from four sides, idle, mid-walk, each attack at its strike
+  frame with volumes drawn, a dismemberment, in moonlight and in lantern light; and a short video of each attack and of
+  the death.
+- `npm run check` passes; `npm run audit` passes for what changed.
+
+### §14 WHO DECIDES, AND CANDOUR
+- You decide and log: the technical means, the sources, how a kept blow is staged.
+- I decide: whether a look is accepted, every replace and cut of a horror's blow, texture filtering, when the switch
+  flips.
+- Say what you could not judge (sound by ear, feel in the hand, anything a still cannot show), and say plainly if a
+  model does not beat its sprite. If a tool will not install or a host is blocked, say so and name what you need; do
+  not lower the brief quietly.
+
+### §15 ROADMAP (one phase a message; each ends with its proof and a stop; I may reorder it)
+1. The look: the least machinery that shows a model, and the ghoul's picture.
+2. The ghoul's fight: §10's machinery and its own moveset, §9's fit of volumes, §11's dismemberment and impact. On
+   paper, the review tables for Dr Muñoz and the Hound.
+3. The demo's other standard enemies: the reanimated corpse, the Exham troglodyte and the cultist (jointed), the rat
+   swarm, the Being from Beyond (soft) and the moon-bog wraith (bodiless).
+4. Dr Muñoz and the Hound: blows by their approved tables, recalibration, arrival and fall.
+5–7. The demo's other eight horrors, two or three a phase, each after its table, and the Light-Being from Algol.
+   Milestone: the demo is all models, and I decide whether its switch flips.
+8. Father Dagon and Mother Hydra: the first colossi, one fight.
+9 on. The full game by realm in the order it is met: its standard enemies, then its horrors; the allies last.
+Last. Sprites retired; ?bestiary, the store's stills and its content notes redone; docs/CREATURE_ART.md rewritten.
+
+---
+
+## The formats, on paper (Phase 1)
+
+One container for every body plan, so nothing is built for the ghoul alone. Phase 1 builds only the rows marked
+**built**; the rest are reserved fields the reader skips.
+
+A creature is one file, `public/creatures/models/<asset>.s7m` (or the same bytes in a module: see the measure under
+[Proof](#proof-phase-1)): a 12-byte head (`S7CM`, version, length of the meta), the meta as JSON, then one blob the
+meta's offsets point into. Everything is little-endian and quantised; nothing in it is a float but the box and the
+rest pose.
+
+| in the meta | what it is | built |
+|---|---|---|
+| `plan` | jointed, winged, limbed, serpent, soft, swarm, colossus or form | jointed |
+| `height`, `radius` | the capsule it was built to (data/bodies.ts; a test compares them) | yes |
+| `bones[]` | name, parent, rest translation, rotation, scale; at most 64 (128 for a horror) | yes |
+| `anchors[]` | a named point on a bone: eyes, muzzle, palms, hooves; later a bolt's origin (§9) | yes |
+| `parts[]` | a named set of bones with capsules: what performs a blow, what is struck, where it severs (§9, §11) | names and capsules written, unread |
+| `lods[]` | three meshes: position int16 in the box, normal int8, uv uint16, occlusion uint8, four bone indices and four weights uint8, part uint8; indices uint16 | yes |
+| `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page |
+| `skins{}` | which pages a variant wears (`base`, `eldritch`): same mesh, same clips | yes |
+| `clips[]` | name, frames at 60 Hz, loop, `stride` (metres a cycle, or radians for a turn), markers, and tracks | yes |
+| a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation |
+| `chains[]` | bones that never rest: a tail, a tentacle, a rag, a slack jaw; stiffness, damping, weight and an idle sway, solved in the game each frame over the clip | yes (the ghoul's rags) |
+| `morphs[]` | soft bodies: sparse vertex offsets, weighted by a clip's `morph:<name>` tracks; four at once in the shader | no |
+| `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
+| `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | no |
+| `form` | the bodiless: no mesh, a list of layers (light, matter, distortion, ribbon) with the same clips and markers, so its blows keep their timing | no |
+
+How each plan uses it:
+
+- **Jointed** (the ghoul, the dead, men, hounds): bones and one skin; limbs placed by two-bone IK when the clip is
+  solved, so the game only plays rotations.
+- **Winged** (night-gaunts, Shantaks, the Festival's hybrids): the same, with membrane vertices weighted across the
+  finger bones; a fold is a pose, not a morph. Their `flight` cycle steps by time, their walk by ground.
+- **Many-limbed** (Mi-Go, Elder Things, crustaceans): more bones, up to the budget; a limb that is not keyed for a
+  blow is a `chain`, so a pincer or a feeler never stops moving without a key for it.
+- **Serpent** (Yig's children, the Dhole, serpent men's coils): `spine`. The body follows where the head went, so it
+  cannot slide; a strike keys the first bones over the trail.
+- **Soft** (shoggoths, the formless spawn, the Being from Beyond): a few bones for mass and reach, `morphs` for the
+  surface's change and the world shader's own displacement (`writhe`, already there) for what never rests.
+- **Swarm** (rats, Yig's snakes): `members`. One draw for all of them; the swarm's capsule is the simulation's, the
+  members only fill it.
+- **Colossus** (Dagon, Hydra, Cthulhu): 128 bones, two pages, parts whose capsules become the hurt zones (§9), the
+  stoop a clip; its shadow is drawn from its lightest level of detail.
+- **Bodiless** (the wraith, the Colour, the Haunter): `form`. Made in Phase 3 with the moon-bog wraith; the container
+  only promises it the same clips, markers and anchors, so a blow's timing and origin are told the same way.
+
+Drawing, for all of them: every creature of a model is one instance of one batch (an instanced mesh for each level of
+detail). Each instance has a row of a float texture: four texels of its own state (how lit, how far gone, how wrong,
+its realm tone) and three texels a bone (the bone's matrix in the world, so the shader places it with no other
+transform). A severed piece (§11) will be the same mesh once more, with the bones it does not own collapsed.
+
+## Measures: the world and the investigator
+
+*(filled in below, from the running game, before the ghoul was built)*
+
+## The machinery (Phase 1)
+
+*(filled in below)*
+
+## Treatments (§7)
+
+*(filled in below)*
+
+## The ghoul
+
+*(its sheet and block-out follow)*
+
+## Proof (Phase 1)
+
+*(filled in below)*
+
+## Sources
+
+*(filled in below; the record is `public/creatures/models/CREDITS.md`)*
