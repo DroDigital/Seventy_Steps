@@ -55,6 +55,16 @@ function applyVitals(g: Game, preserveFraction: boolean): void {
 
 export function applyLevels(g: Game): void { applyVitals(g, false); }
 
+/**
+ * The investigator's health as a save keeps it (2026-11-29, a review of PR 326): its share of the most their own levels give, so a save made while a
+ * horror's measure holds them (measure.ts) is not read back as a wound against their whole health, and held down again as the fight resumes.
+ */
+export function savedHealth(g: Game): number {
+  const h = g.ecs.c.health.get(g.player.id)!;
+  const whole = Math.round(healthAt(g.player.levels.vigour) * boon(g, 'health'));
+  return h.max > 0 && h.max !== whole ? (h.hp / h.max) * whole : h.hp;
+}
+
 /** Changing relics preserves wound and stamina fractions, and never clears a stamina debt or revives a corpse. */
 export function refreshRelicVitals(g: Game): void { applyVitals(g, true); }
 

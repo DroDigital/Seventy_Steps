@@ -26,7 +26,7 @@ import { packExplored, unpackExplored } from './exploration';
 import { woundsNow } from './overworld';
 import type { Tally } from './tally';
 import { changeInsight } from './insight';
-import { applyLevels, laudanumMax, LEVEL_IDS } from './levels';
+import { applyLevels, laudanumMax, LEVEL_IDS, savedHealth } from './levels';
 import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { settleRelics } from './relics';
@@ -114,7 +114,7 @@ export function snapshot(g: Game): SaveData {
     read: [...ow.read],
     echoes: g.player.echoes,
     drop: drop === undefined ? null : { ...c.transform.get(drop)!.pos, amount: c.drop.get(drop)!.amount },
-    hp: c.health.get(g.player.id)!.hp,
+    hp: savedHealth(g), // (a share of their whole health, though a horror's measure holds them as it is saved: 2026-11-29)
     sanity: g.mind.sanity,
     insight: g.mind.insight,
     upgrades: { ...g.mind.upgrades },

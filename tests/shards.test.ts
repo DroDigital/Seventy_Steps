@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { POIS } from '../src/data/pois';
 import { REINFORCE } from '../src/data/tuning';
-import { STONE_LEVELS } from '../src/systems/arms';
+import { affordableMoves, moveLevels, moveShards, STONE_LEVELS } from '../src/systems/arms';
 import { applyCarry, carryOf, parseCarry } from '../src/systems/cycles';
 import { createGame, createWorldGame, stepGame } from '../src/systems/game';
 import { spawnTome } from '../src/systems/insight';
@@ -66,5 +66,25 @@ describe('the shards of the Shining Trapezohedron (2026-11-29)', () => {
     const next = createWorldGame();
     applyCarry(next, carry);
     expect([next.player.shards, next.player.reinforced.cane]).toEqual([3, 8]);
+  });
+
+  it('are not made by moving levels: a level a move leaves past a fifth asks its shard, and one it takes back below returns it (a review of PR 326)', () => {
+    const g = createGame();
+    g.player.arms.push('rapier');
+    g.player.echoes = 1e7;
+    g.player.reinforced.cane = STONE_LEVELS;
+    g.player.reinforced.rapier = STONE_LEVELS;
+    expect(moveShards(g, 'cane', 'rapier', STONE_LEVELS)).toBe(STONE_LEVELS); // two at +5 made one at +10: five shards' worth of levels
+    expect(affordableMoves(g, 'cane', 'rapier', STONE_LEVELS)).toBe(0); // and none carried
+    expect(moveLevels(g, 'cane', 'rapier', STONE_LEVELS)).toBe(0);
+    g.player.shards = 2;
+    expect(moveLevels(g, 'cane', 'rapier', STONE_LEVELS)).toBe(2); // as many as the shards carried pay for
+    expect([g.player.reinforced.cane, g.player.reinforced.rapier, g.player.shards]).toEqual([STONE_LEVELS - 2, STONE_LEVELS + 2, 0]);
+    g.player.reinforced.cane = REINFORCE.max; // a +10 cane's levels into a bare rapier
+    g.player.reinforced.rapier = 0;
+    expect(moveShards(g, 'cane', 'rapier', REINFORCE.max)).toBe(0); // whole: its shards go with it
+    expect(moveShards(g, 'cane', 'rapier', STONE_LEVELS)).toBe(-STONE_LEVELS); // half: both at +5, and its five shards come back
+    expect(moveLevels(g, 'cane', 'rapier', STONE_LEVELS)).toBe(STONE_LEVELS);
+    expect([g.player.reinforced.cane, g.player.reinforced.rapier, g.player.shards]).toEqual([STONE_LEVELS, STONE_LEVELS, STONE_LEVELS]);
   });
 });

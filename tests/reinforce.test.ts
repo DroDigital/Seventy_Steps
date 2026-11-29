@@ -126,6 +126,7 @@ describe('moving reinforcement from one weapon to another (an Elder Sign)', () =
   it('stops where the other weapon is full', () => {
     const g = armed();
     g.player.reinforced.rapier = REINFORCE.max - 1;
+    g.player.shards = 1; // (the tenth level is a shard's: 2026-11-29)
     expect(movable(g, 'cane', 'rapier')).toBe(1);
     expect(moveLevels(g, 'cane', 'rapier', 3)).toBe(1);
     expect(g.player.reinforced.rapier).toBe(REINFORCE.max);

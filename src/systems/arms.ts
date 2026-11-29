@@ -97,10 +97,23 @@ export function moveCost(g: Pick<Game, 'player'>, to: WeaponId, count: number): 
   return cost;
 }
 
-/** How many levels, of `count` asked for, could be moved from `from` to `to` now: as many as there are, there is room for, and the Echoes carried will pay for. */
+/** The shards set into a weapon reinforced `level` times: one for each level past the star-stones' five. */
+const shardsIn = (level: number): number => Math.max(0, level - STONE_LEVELS);
+
+/**
+ * Shards moving `count` levels from `from` to `to` asks of the pocket, or, below nought, gives back (2026-11-29, a review of PR 326: two weapons at +5
+ * could otherwise be made one at +10 for Echoes alone). Every level past a weapon's fifth is a shard's, wherever it stands: a move that leaves more of
+ * them takes a shard for each, and one that leaves fewer returns them.
+ */
+export function moveShards(g: Pick<Game, 'player'>, from: WeaponId, to: WeaponId, count: number): number {
+  const [a, b] = [g.player.reinforced[from], g.player.reinforced[to]];
+  return shardsIn(a - count) + shardsIn(b + count) - shardsIn(a) - shardsIn(b);
+}
+
+/** How many levels, of `count` asked for, could be moved from `from` to `to` now: as many as there are, there is room for, and the Echoes and shards carried will pay for. */
 export function affordableMoves(g: Pick<Game, 'player'>, from: WeaponId, to: WeaponId, count = 1): number {
   let n = Math.min(Math.max(0, Math.floor(count)), movable(g, from, to));
-  while (n > 0 && moveCost(g, to, n) > g.player.echoes) n--;
+  while (n > 0 && (moveCost(g, to, n) > g.player.echoes || moveShards(g, from, to, n) > g.player.shards)) n--;
   return n;
 }
 
@@ -110,6 +123,7 @@ export function moveLevels(g: Game, from: WeaponId, to: WeaponId, count = 1): nu
   if (n <= 0) return 0;
   const cost = moveCost(g, to, n);
   g.player.echoes -= cost;
+  g.player.shards -= moveShards(g, from, to, n); // (a shard asked, or given back)
   g.player.reinforced[from] -= n;
   g.player.reinforced[to] += n;
   if (cost > 0) g.events.emit('Echoes', { change: 'spent', amount: cost, total: g.player.echoes, on: 'level' });

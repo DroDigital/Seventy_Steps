@@ -4,7 +4,9 @@ import { BOSS_STANDING } from '../src/data/bossStanding';
 import { JOURNEY_REFERENCE } from '../src/data/ngPlusTuning';
 import { MEASURE, REINFORCE } from '../src/data/tuning';
 import { edge, edgeAt } from '../src/systems/arms';
-import { applyLevels, might } from '../src/systems/levels';
+import { applyLevels, might, savedHealth } from '../src/systems/levels';
+import { createWorldGame } from '../src/systems/game';
+import { snapshot } from '../src/systems/save';
 import { healthAt, mightAt, staminaAt } from '../src/systems/levelWorth';
 import { heldLevels, measureOf } from '../src/systems/measure';
 import { bossGame, engage } from './bossHelpers';
@@ -81,5 +83,22 @@ describe("the horror's measure (2026-11-29)", () => {
     engage(b);
     steps(b.g, 2);
     expect(heldLevels(b.g)).toEqual({ vigour: JOURNEY_REFERENCE.vigour + MEASURE.levels, endurance: JOURNEY_REFERENCE.endurance + MEASURE.levels, might: JOURNEY_REFERENCE.might + MEASURE.levels });
+  });
+
+  it('saves health as a share of the whole, though the measure holds them as it is saved (a review of PR 326)', () => {
+    const b = strong('dr_munoz');
+    const { g } = b;
+    engage(b);
+    steps(g, 2);
+    const h = g.ecs.c.health.get(g.player.id)!;
+    expect(h.max).toBeLessThan(healthAt(30));
+    h.hp = h.max; // whole, as the measure has it
+    expect(savedHealth(g)).toBeCloseTo(healthAt(30), 5); // whole, as their own levels have it
+    h.hp = h.max / 2;
+    expect(savedHealth(g)).toBeCloseTo(healthAt(30) / 2, 5); // a wound kept as its share
+    const w = createWorldGame(); // and in the open world, outside any horror's fight, as it was
+    const wh = w.ecs.c.health.get(w.player.id)!;
+    wh.hp = 77;
+    expect(snapshot(w).hp).toBe(77);
   });
 });
