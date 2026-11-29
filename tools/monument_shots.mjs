@@ -5,6 +5,9 @@
  *
  *   node tools/monument_shots.mjs <out dir> [--views front,high,inside] [--url http://127.0.0.1:5173] [--hour gloaming] [--bright 0.2] [--size 960x540] [monument id or region ...]
  *
+ * Start the dev server afresh before a run: after a file is edited while it runs, the page and this script are served different copies
+ * of a changed module, and the script finds no monuments (it says so and stops).
+ *
  * No ids: every monument. The pictures are 960 x 540 with no HUD and no sanity distortion; `--bright` adds light to see a place by. A
  * software renderer is slow (a view takes about ten seconds) and flatter than a real GPU.
  */
@@ -65,6 +68,8 @@ const list = await page.evaluate(async (want) => {
   const { monumentPlaces } = await import('/src/world/monumentPlan.ts');
   return monumentPlaces().filter((m) => !want.length || want.includes(m.def.id) || want.includes(m.region)).map((m) => ({ id: m.def.id, x: m.x, z: m.z, y: m.y, r: m.radius, fx: m.front.x, fz: m.front.z, top: Math.max(...m.props.map((p) => p.y - m.y + p.h)) }));
 }, want);
+
+if (!list.length) throw new Error(want.length ? `no monument or realm named ${want.join(', ')} (or the dev server has served a changed module twice: start it afresh)` : 'the game holds no monuments: start the dev server afresh');
 
 for (const m of list) {
   for (const view of views) {

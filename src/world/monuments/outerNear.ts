@@ -128,13 +128,13 @@ export function soundMirror(k: Kit): void {
 export function greatHarp(k: Kit): void {
   k.radius = 19;
   k.ground = paving('slab', [0.32, 0.3, 0.28], { rays: 11, heart: 0.3 });
-  k.built('work_wall', 0, 0, [8.4, 1.1, 1.3], { face: 0 }); // the soundboard, along its foot
-  column(k, 0, -7.4, 0.9, 21, { v: 0 });
-  column(k, 0, 7.4, 0.7, 8.5, { v: 0 });
-  [[-4.9, 19.6], [0, 15.4], [4.9, 11.2]].forEach(([c, y]) => k.built('work_lintel', 0, c!, [2.9, 0.5, 1.3], { y: y!, walk: true, face: 0, glow: k.spec.glow }));
+  k.built('work_wall', 0, 0, [8.6, 1.5, 1.6], { face: 0, v: 1 }); // the soundboard, along its foot
+  column(k, 0, -7.4, 1.3, 21, { v: 0, glow: k.spec.glow });
+  column(k, 0, 7.4, 1, 8.5, { v: 0 });
+  [[-4.9, 19.6], [0, 15.4], [4.9, 11.2]].forEach(([c, y]) => k.built('work_lintel', 0, c!, [2.9, 0.8, 1.9], { y: y!, walk: true, face: 0, glow: k.spec.glow }));
   for (let i = 0; i < 13; i++) { // its strings, from the soundboard to the neck over them
     const c = -6.4 + i * 1.02;
-    k.built('work_column', 0, c, [0.06, 0.06, (c < -2.45 ? 19.6 : c < 2.45 ? 15.4 : 11.2) - 1.3], { y: 1.3, v: 1, stuff: 'metal', walk: true });
+    k.built('work_column', 0, c, [0.13, 0.13, (c < -2.45 ? 19.6 : c < 2.45 ? 15.4 : 11.2) - 1.6], { y: 1.6, v: 1, stuff: 'metal', walk: true, tint: [0.8, 0.82, 0.7] });
   }
   k.ring(6, 12, (a, c, deg) => k.built('work_drum', a, c, [0.8, 0.8, 1.2], { round: true, v: 6, face: deg }), { arc: [-60, 60] });
   for (const s of [-1, 1]) brazier(k, 5.6, s * 9.6);

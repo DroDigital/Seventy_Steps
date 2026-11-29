@@ -135,7 +135,8 @@ export function pylonAvenue(k: Kit): void {
   }
   for (const s of [-1, 1]) {
     k.wall('house_cliff', [-10, s * 19], [-2, s * 22], 7, 3, {});
-    brazier(k, -3.4, s * 2.4);
+    brazier(k, -3.4, s * 2.4, 0, 1.4);
+    k.built('pylon', 23, s * 7.4, [1.4, 1.4, 6.5], { lit: 'fire' });
   }
   k.model('altar_stone', -4.6, 0, { face: 0 });
   k.chest(-2.2, 0);
