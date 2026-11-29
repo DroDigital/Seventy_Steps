@@ -5,7 +5,7 @@
  */
 
 import type { XZ } from '../core/geom';
-import type { Dir } from '../data/dungeons';
+import { reliquaryName, type Dir } from '../data/dungeons';
 import type { RegionDef } from '../data/regions';
 import { arenaStyle } from '../data/arenaStyles';
 import { DUNGEON } from '../data/tuning';
@@ -42,7 +42,11 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
     const p = pt(s.tome);
     w.tomes.push({ name: d.tome.name, insight: d.tome.insight, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
-  if (cache) {
+  if (d.hoard) { // a secret room's reliquary (2026-11-29): beside its tome, or where a dead end's casket would lie, which it replaces
+    const beside: readonly [number, number] = d.kind === 'corridor' ? [s.tome[0], s.tome[1] - 3] : d.kind === 'hall' || d.kind === 'stair' ? [s.tome[0], -s.tome[1]] : [-s.tome[0], s.tome[1]]; // back along a corridor's lane, toward its door (a dead end's wall stands close behind its tome); across a hall; the other side of a pit's ledge
+    const p = pt(d.tome ? beside : s.tome);
+    w.tomes.push({ name: reliquaryName(dungeon, d.id), insight: 0, echoes: d.hoard.echoes, stones: d.hoard.stones, shard: d.hoard.shard, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
+  } else if (cache) {
     const p = pt(s.tome);
     w.tomes.push({ name: `Echoes: ${dungeon}/${d.id}`, insight: 0, echoes: cache, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }

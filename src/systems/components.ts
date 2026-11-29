@@ -175,6 +175,7 @@ export interface Tome {
   vial?: boolean; // a Silver Vial: one more dose of West's Reagent
   note?: boolean; // a letter, clipping or report (documents.ts), not a tome
   echoes?: number; // an Echo cache (world/caches.ts), not a tome
+  stones?: number; // ...holding star-stones besides (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
   shard?: boolean; // ...holding a shard of the Shining Trapezohedron besides (a secret's chest: data/pois.ts `shard`; 2026-11-29)
   weapon?: string; // a weapon lying where it was left (arms.ts), not a tome
   rounds?: number; // a box of cartridges (data/ammoSites.ts, world/caches.ts): rounds for the revolver, not a tome (gun.ts)

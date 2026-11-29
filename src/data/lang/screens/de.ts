@@ -36,6 +36,7 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.noEchoesLevel': 'Nicht genug Echos: Die nächste Stufe kostet {cost}, und ihr tragt {have}.',
   'sign.held1': 'Einsicht hält 1 verborgenen Durchgang offen. Gebt ihr sie aus, schließt er sich.',
   'sign.heldN': 'Einsicht hält {n} verborgene Durchgänge offen. Gebt ihr sie aus, schließen sie sich.',
+  'sign.wants': 'Etwas noch Verborgenes verlangt {need} gehaltene Einsicht. Ihr haltet {n}.',
   'sign.shuts1': '{cost} Einsicht auszugeben schließt {list} wieder, bevor ihr hindurchgegangen seid.',
   'sign.shutsN': '{cost} Einsicht auszugeben schließt {list} wieder, bevor ihr hindurchgegangen seid.',
   'sign.noInsight': 'Nicht genug Einsicht: {cost}, und ihr habt {have}. Einsicht kommt aus Folianten und aus dem, was der Geist ertragen hat.',

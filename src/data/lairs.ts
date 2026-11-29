@@ -78,7 +78,7 @@ export const LAIRS: readonly DungeonDef[] = [
       room('catacomb', 'corridor', 'vault_steps', 's', { lurk: ['ghoul'] }),
       room('robbers', 'corridor', 'catacomb', 'w', { spawns: ['reanimated_corpse'] }),
       room('ossuary', 'pit', 'robbers', 'w', { spawns: ['rat_swarm', 'reanimated_corpse'] }),
-      room('charnel', 'hall', 'ossuary', 'w', { hidden: { minInsight: 2 }, tome: { name: "St John's Diary", insight: 1 } }),
+      room('charnel', 'hall', 'ossuary', 'w', { hidden: { minInsight: 4 }, tome: { name: "St John's Diary", insight: 1 }, hoard: { echoes: 700 } }),
       room('coffin', 'hall', 'ossuary', 's', { wide: true, boss: ['the_hound'], vial: 'Silver Vial of the Jade Amulet' }),
       stair('grave', 'ossuary', 'n', 4), // up to its barred head at the lychgate
     ],
@@ -192,7 +192,7 @@ export const LAIRS: readonly DungeonDef[] = [
       room('stoop', 'corridor', undefined, 'n', { spawns: ['innsmouth_hybrid'] }),
       room('parlour', 'hall', 'stoop', 's', { spawns: ['deep_one', 'innsmouth_hybrid'] }),
       room('library', 'corridor', 'parlour', 'e', { spawns: ['innsmouth_hybrid'] }),
-      room('laboratory', 'hall', 'library', 'e', { hidden: { minInsight: 2 }, tome: { name: "Asenath's Notes", insight: 1 } }),
+      room('laboratory', 'hall', 'library', 'e', { hidden: { minInsight: 7 }, tome: { name: "Asenath's Notes", insight: 1 }, hoard: { echoes: 1200 } }),
       stair('cellar_stair', 'parlour', 'w', -4),
       room('cellar', 'hall', 'cellar_stair', 'w', { spawns: ['deep_one', 'deep_one'] }),
       stair('servants_stair', 'cellar', 's', 8),

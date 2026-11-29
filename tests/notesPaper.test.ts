@@ -3,13 +3,13 @@ import { DOCUMENTS, documentSkin, type Document } from '../src/data/documents';
 import { buildLeaf, place } from '../src/render/paperStand';
 
 describe('burning paper on notes', () => {
-  it('defaults every note to burnt paper and leaves tomes plain unless a skin is set', () => {
+  it('defaults every note to burnt paper and every tome to its open book unless a skin is set (2026-11-29)', () => {
     for (const [name, doc] of Object.entries(DOCUMENTS)) {
-      expect(documentSkin(doc), name).toBe(doc.kind === 'note' ? 'paper' : 'plain');
+      expect(documentSkin(doc), name).toBe(doc.kind === 'note' ? 'paper' : 'tome');
     }
     const bare: Document = { kind: 'note', text: ['A clipping left where it will be found.'] };
     expect(documentSkin(bare)).toBe('paper');
-    expect(documentSkin({ kind: 'tome', text: ['A bound book.'] })).toBe('plain');
+    expect(documentSkin({ kind: 'tome', text: ['A bound book.'] })).toBe('tome');
     expect(documentSkin({ ...bare, skin: 'plain' })).toBe('plain');
     expect(documentSkin({ kind: 'tome', text: ['Loose leaves.'], skin: 'paper' })).toBe('paper');
   });
