@@ -231,9 +231,9 @@ export const POI = {
    */
   gifts: [
     { at: 6, stones: 1, levels: 1 },
-    { at: 25, stones: 1, levels: 2 },
-    { at: 55, stones: 2, levels: 3 },
-    { at: 95, stones: 2, levels: 4 },
-    { at: 146, stones: 3, levels: 6 }, // (round 73: the Outer Dark's eighteen made it eighty-eight, at 6, 17, 35, 60 and 88; 2026-11-28: the fifty-eight monuments make it a hundred and forty-six)
-  ] as readonly { at: number; stones: number; levels: number }[],
+    { at: 25, stones: 1, levels: 2, was: [17, 15] },
+    { at: 55, stones: 2, levels: 3, was: [35, 30] },
+    { at: 95, stones: 2, levels: 4, was: [60, 50] },
+    { at: 146, stones: 3, levels: 6, was: [88, 70] }, // (round 73: the Outer Dark's eighteen made it eighty-eight, at 6, 17, 35, 60 and 88; 2026-11-28: the fifty-eight monuments make it a hundred and forty-six)
+  ] as readonly { at: number; stones: number; levels: number; was?: readonly number[] }[], // `was`: the counts this gift was given at in older rounds: a save that has it under one of them has it (systems/poiGifts.ts)
 };
