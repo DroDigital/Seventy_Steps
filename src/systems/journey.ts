@@ -2,7 +2,8 @@
  * The journey's parts as they are played (2026-11-28; data/journey.ts): which part the main line is in, said once as it begins
  * (`PartBegun`, kept in the save's `told` as `part:<id>`), and what is said when the investigator is out of their depth: on first
  * coming into a realm whose horrors are beyond them (`deep:<region>`, once for a save), and on rising after a fall to a horror that
- * is (at the first such fall to it, and every `THREAT.again` after). Both say where to look: the journal's Journey page. Pure: no Three.js.
+ * is (at the first such fall to it, and every `THREAT.again` after). Both say where to look: the journal's Journey page, and both are said
+ * `THREAT.after` frames on, when the veil has lifted (`later`). Pure: no Three.js.
  */
 
 import { story, t } from '../core/i18n';
@@ -44,10 +45,28 @@ export function parts(g: Game): PartState[] {
   return PARTS.map((def, i) => ({ def, n: i + 1, state: i < k ? 'done' : i === k ? 'now' : 'ahead' }));
 }
 
-/** Twice a second: the part the main line has come into is told, once. */
+const owed = new WeakMap<Game, { text: string; at: number }[]>(); // notices to say, and the frame each is due
+
+/**
+ * Says `text` a little later, once the investigator stands in the world again. Said at once it was lost: the bus calls its listeners in the
+ * order they came, this one before the HUD's, so a notice sent from within `Respawned` reached a HUD still showing the fall, which drops
+ * what is said then; and one sent as a gate is passed was said under the veil.
+ */
+function later(g: Game, text: string): void {
+  owed.set(g, [...(owed.get(g) ?? []), { text, at: g.frame + THREAT.after }]);
+}
+
+/** Each step: what is owed is said when due, to one alive and free; twice a second, the part the main line has come into is told, once. */
 export function journeySystem(g: Game): void {
   const ow = g.overworld;
-  if (!ow || g.frame % (SIM.hz / 2) !== 0) return;
+  if (!ow) return;
+  const waiting = owed.get(g);
+  if (waiting?.length && !g.cutscene && (g.ecs.c.health.get(g.player.id)?.hp ?? 0) > 0) {
+    const due = waiting.filter((n) => g.frame >= n.at);
+    if (due.length) owed.set(g, waiting.filter((n) => g.frame < n.at));
+    for (const n of due) g.events.emit('Notice', { text: n.text });
+  }
+  if (g.frame % (SIM.hz / 2) !== 0) return;
   const k = partIndex(g);
   const p = PARTS[k];
   if (!p || ow.told.has(`part:${p.id}`)) return;
@@ -64,7 +83,7 @@ export function registerJourney(g: Game): void {
     const ow = g.overworld;
     if (!ow || ow.told.has(`deep:${e.region}`) || landGrade(g, e.region) !== 'beyond') return;
     ow.told.add(`deep:${e.region}`);
-    g.events.emit('Notice', { text: t('threat.notice.land') });
+    later(g, t('threat.notice.land'));
   });
   g.events.on('Died', (e) => {
     if (e.entity !== g.player.id || !g.overworld) return;
@@ -79,6 +98,6 @@ export function registerJourney(g: Game): void {
     falls.set(g, count);
     const n = count.get(over) ?? 0;
     count.set(over, n + 1);
-    if (n % THREAT.again === 0) g.events.emit('Notice', { text: t('threat.notice.horror', { name: story(getEntity(over)?.name ?? over) }) });
+    if (n % THREAT.again === 0) later(g, t('threat.notice.horror', { name: story(getEntity(over)?.name ?? over) }));
   });
 }

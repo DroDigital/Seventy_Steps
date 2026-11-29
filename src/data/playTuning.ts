@@ -421,4 +421,5 @@ export const THREAT = {
   horror: { hard: 4, beyond: 9 }, // a horror met with a gap over `hard` is a hard fight; over `beyond`, beyond them yet
   land: { hard: 9, beyond: 15 }, // a realm is read by the horror that holds its seal, met at the end of it: the bands are wider
   again: 3, // falls to one horror that is beyond them between two sayings of it
+  after: 150, // frames of the world after the arrival or the rising before it is said: the veil has lifted and the HUD is the world's again (the world waits under the veil)
 };

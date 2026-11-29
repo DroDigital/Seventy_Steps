@@ -9,7 +9,7 @@ import type { Game } from '../src/systems/components';
 import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame } from '../src/systems/game';
 import { gateGrade } from '../src/systems/gateWalk';
-import { partIndex, parts } from '../src/systems/journey';
+import { journeySystem, partIndex, parts } from '../src/systems/journey';
 import { mainLead } from '../src/systems/lead';
 import { startQuest } from '../src/systems/quests';
 import { fogGrade, horrorGrade, horrorStanding, landGrade, realmDepth, standing } from '../src/systems/threat';
@@ -19,6 +19,11 @@ import { RINGS } from './balanceModel';
 import { goTo, record, run } from './worldHelpers';
 
 const level = (g: Game, vigour: number, might: number): void => void Object.assign(g.player.levels, { vigour, might });
+/** The world goes on long enough for what is owed to be said (systems/journey.ts `later`), with nothing else stepped. */
+const soon = (g: Game): void => {
+  g.frame += THREAT.after + 1;
+  journeySystem(g);
+};
 const done = (g: Game, ...ids: string[]): void => ids.forEach((q) => g.overworld!.quests.set(q, QUESTS[q].stages.length));
 
 describe('2026-11-28: the journey has a shape, and says what a realm or a horror asks', () => {
@@ -92,9 +97,12 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
       const g = createWorldGame();
       const notices = record(g, 'Notice');
       g.events.emit('RegionEntered', { region: 'arkham', name: 'Arkham' });
+      soon(g);
       expect(notices).toHaveLength(0);
       g.events.emit('RegionEntered', { region: 'innsmouth', name: 'Innsmouth' });
       g.events.emit('RegionEntered', { region: 'innsmouth', name: 'Innsmouth' });
+      expect(notices).toHaveLength(0); // not under the veil a gate lays: once they stand in the realm
+      soon(g);
       expect(notices.map((n) => n.text)).toEqual(["This realm’s horrors are beyond you yet. The Journal’s Journey lists the realms as they deepen."]);
       expect(g.overworld!.told.has('deep:innsmouth')).toBe(true);
     });
@@ -109,6 +117,7 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
         g.ecs.c.fight.get(boss)!.engaged = true; // (a rising resets the fight)
         g.events.emit('Died', { entity: g.player.id, killer: boss, at: { x: at.x, y: 0, z: at.z } });
         g.events.emit('Respawned', { entity: g.player.id });
+        soon(g);
       };
       const said = (): number => notices.filter((n) => n.text.startsWith('Keziah Mason is beyond your strength yet.')).length;
       fall();
@@ -121,6 +130,23 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
       fall();
       expect(said()).toBe(2);
     });
+  });
+
+  it('what is said on rising is said after the rising, not within it (a HUD still showing the fall drops what it is told)', () => {
+    const g = createWorldGame();
+    const at = g.ecs.c.transform.get(g.player.id)!.pos;
+    const boss = spawnCreature(g, 'keziah_mason', { x: at.x + 6, z: at.z, yaw: 0 })!;
+    g.ecs.c.fight.get(boss)!.engaged = true;
+    let dying = false; // as the HUD keeps it: its listeners come after the game's own
+    const shown: string[] = [];
+    g.events.on('Died', () => void (dying = true));
+    g.events.on('Respawned', () => void (dying = false));
+    g.events.on('Notice', (e) => void (dying || shown.push(e.text)));
+    g.events.emit('Died', { entity: g.player.id, killer: boss, at: { x: at.x, y: 0, z: at.z } });
+    g.events.emit('Respawned', { entity: g.player.id });
+    expect(shown).toHaveLength(0);
+    soon(g);
+    expect(shown.some((x) => x.startsWith('Keziah Mason is beyond your strength yet.'))).toBe(true);
   });
 
   describe('the parts', () => {
