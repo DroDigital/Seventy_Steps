@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { WRONG_STARS } from '../src/data/skyAir';
+import { HOURS } from '../src/data/hours';
+import { GREAT_STARS, WRONG_STARS } from '../src/data/skyAir';
+import { RENDER, SKY } from '../src/data/tuning';
 import { allEffectsOn, computeFx, spinOf, type FxState } from '../src/render/fx';
 import type { RealmLook } from '../src/render/realmLook';
+import { ANOMALY } from '../src/render/palette';
 import { createSky } from '../src/render/sky';
 import { SKY_FRAG } from '../src/render/shaders/sky';
+import { WRONG_AXIS, WRONG_GLSL } from '../src/render/shaders/skyWrong';
 
 const look = { now: { horizon: [0, 0, 0], zenith: [0, 0, 0], moonColor: [1, 1, 1], haze: [0, 0, 0], glow: 1 } } as unknown as RealmLook;
 const uniforms = (sky: ReturnType<typeof createSky>) => (sky.mesh.material as THREE.ShaderMaterial).uniforms;
@@ -34,7 +38,7 @@ describe('the wrong stars spin faster the lower the sanity, wild only at the las
     for (const sanity of [100, 90, 80, 75]) expect(spinAt(sanity)).toBe(0);
   });
 
-  it('spins them faster at every step down, to a turn in under three seconds at the bottom', () => {
+  it('spins them faster at every step down, to a turn in three to four seconds at the bottom', () => {
     let last = 0;
     for (let sanity = 70; sanity >= 0; sanity -= 5) {
       const spin = spinAt(sanity);
@@ -42,7 +46,8 @@ describe('the wrong stars spin faster the lower the sanity, wild only at the las
       last = spin;
     }
     expect(spinAt(0)).toBeCloseTo(WRONG_STARS.most, 9);
-    expect(TAU / spinAt(0)).toBeLessThan(3);
+    expect(TAU / spinAt(0)).toBeLessThan(4);
+    expect(TAU / spinAt(0)).toBeGreaterThan(3); // (2026-11-29: a turn in 2.6 s was unpleasant to watch)
   });
 
   it('keeps an uneasy sky slow and lets it go wild only at the last', () => {
@@ -115,5 +120,56 @@ describe('the sky turns at that pace and never leaps (render/sky.ts)', () => {
     expect(uniforms(slow).uTrail!.value).toBeLessThan(0.003); // under a pixel: a point
     const wild = run(WRONG_STARS.most, 10).sky;
     expect(uniforms(wild).uTrail!.value).toBeCloseTo(WRONG_STARS.streak, 9);
+  });
+});
+
+describe('the stars gone wrong and the great stars among them (2026-11-29, shaders/skyWrong.ts)', () => {
+  const G = GREAT_STARS;
+
+  it('turns them about the pole the night wheels on, as one turn with the hours', () => {
+    expect(Math.hypot(...WRONG_AXIS)).toBeCloseTo(1, 9);
+    const pole = HOURS.pole.map((x) => x / Math.hypot(...HOURS.pole));
+    WRONG_AXIS.forEach((x, i) => expect(x).toBeCloseTo(pole[i]!, 9));
+    expect(WRONG_AXIS[1]!).toBeGreaterThan(0.4); // raised well over the horizon: the hub of the spin is in the sky a walker sees...
+    expect(WRONG_AXIS[1]!).toBeLessThan(0.8); // ...and not overhead, where every streak low in the sky was a level dash
+    expect(SKY_FRAG).toContain('about(k, uTurn - uCrawl)');
+    expect(SKY_FRAG).toContain('greatStars(d, uCrawl - uTurn)');
+  });
+
+  it('colours them with the three anomaly colours themselves, which the post pass keeps vivid', () => {
+    for (const c of Object.values(ANOMALY)) expect(WRONG_GLSL).toContain(`vec3(${c.map((x) => x.toFixed(4)).join(', ')})`);
+    expect(SKY_FRAG).toContain('wrongHue(');
+    expect(WRONG_STARS.tinted).toBeGreaterThan(0.3);
+    expect(WRONG_STARS.tinted).toBeLessThanOrEqual(1);
+  });
+
+  it('kindles the first great star at the first unease and the last before the bottom, none in a sound mind', () => {
+    expect(G.by + G.kindle).toBeLessThanOrEqual(1);
+    expect(SKY_FRAG).toMatch(/if \(seen > 0\.0 && uWrong > 0\.001 && uStars > 0\.001\) col \+= greatStars/);
+  });
+
+  it('kindles none in a realm with no stars, and fewer where the sky is thin', () => {
+    for (const region of ['kn_yan', 'slumber_stairs']) expect(SKY.regions[region]!.stars, region).toBe(0); // under the earth, and no sky at all: a failing mind hangs no stars there
+    expect(WRONG_GLSL).toMatch(/float thick = clamp\(uStars, 1e-4, 1\.0\);/);
+    expect(WRONG_GLSL).toMatch(/float chance = hash\(id\) \/ \([\d.]+ \* thick\)/); // a cell's star by the realm's own density
+  });
+
+  it('sizes a great star in pixels of the picture, its glint within the rings of the sky a pixel asks', () => {
+    expect(G.pixel).toBeCloseTo((RENDER.fovDeg * Math.PI) / 180 / RENDER.height, 3);
+    expect(G.pixel * G.glint[1]).toBeLessThanOrEqual(G.cell * (0.22 + 0.5)); // a star is 0.22 of a ring from its edge at the nearest, and the next ring is asked from its nearer half
+    expect(Math.exp(-(G.cell * 0.72) / (G.pixel * G.halo[1]))).toBeLessThan(0.01); // and its halo is gone by there
+  });
+
+  it('draws a great star no arc in a still sky, a longer one the faster it spins, never past the cells a pixel asks', () => {
+    const cols = Number(/#define GREAT_COLS (\d+)/.exec(SKY_FRAG)![1]);
+    expect(cols).toBeGreaterThanOrEqual(Math.ceil(G.sweep / G.cell));
+    expect(SKY_FRAG).toMatch(/uniform float uSweep;/);
+    expect(uniforms(run(0, 60).sky).uSweep!.value).toBe(0);
+    expect(uniforms(run(spinAt(60), 10).sky).uSweep!.value).toBeLessThan(1.5 * G.pixel); // an uneasy sky: a point
+    const low = uniforms(run(spinAt(25), 10).sky).uSweep!.value as number;
+    expect(low).toBeGreaterThan(8 * G.pixel); // a failing one: a tail
+    expect(low).toBeLessThan(G.sweep / 4);
+    expect(uniforms(run(WRONG_STARS.most, 10).sky).uSweep!.value).toBeCloseTo(G.sweep, 9); // the last: an arc across the sky
+    expect(G.shutter).toBeGreaterThan(WRONG_STARS.shutter); // a longer exposure than a small star's streak
   });
 });
