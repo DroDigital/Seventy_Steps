@@ -22,7 +22,8 @@ import { relicScale } from './relics';
 import { damageScale } from './sanity';
 import { absorb } from './stamina';
 import { refreshStoops, zoneGap } from './hurt';
-import { live, outOfReach, targetsOf } from './targets';
+import { beyondReach, live, targetsOf } from './targets';
+import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
 import { spare } from './mercy';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
@@ -109,7 +110,7 @@ export function isFrontal(pos: V3, yaw: number, from: V3): boolean {
  */
 export function backstab(g: Game, attacker: Entity, target: Entity): boolean {
   const c = g.ecs.c;
-  if (attacker !== g.player.id || !c.actor.get(attacker)?.move?.startsWith('heavy') || c.fight.has(target) || (c.body.get(target)?.height ?? 99) > COMBAT.backstab.height) return false;
+  if (!isPilot(g, attacker) || !c.actor.get(attacker)?.move?.startsWith('heavy') || c.fight.has(target) || (c.body.get(target)?.height ?? 99) > COMBAT.backstab.height) return false;
   const move = c.actor.get(target)?.move;
   if (move === 'stagger' || move === 'death' || move === 'parried') return false;
   const [at, from] = [c.transform.get(target)!, c.transform.get(attacker)!.pos];
@@ -147,8 +148,8 @@ export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): {
  * where it comes from, for the guard arc (a bolt or a pool; else the attacker, who may be gone).
  */
 export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, from?: V3): HitOutcome {
-  if ((target === g.player.id && outOfReach(g)) || awaitsIntroduction(g, target)) return 'dodged'; // (a body over an edge is out of reach of every source, a ground strike's included: round 54)
-  if (blow.lingering && target === g.player.id && g.player.mended > 0) return 'dodged'; // the Reagent holds: a pool's or the void's tick does nothing
+  if (beyondReach(g, target) || awaitsIntroduction(g, target)) return 'dodged'; // (a body over an edge is out of reach of every source, a ground strike's included: round 54)
+  if (blow.lingering && (pilotOf(g, target)?.mended ?? 0) > 0) return 'dodged'; // the Reagent holds: a pool's or the void's tick does nothing
   const { actor, health, poise, stamina, transform } = g.ecs.c;
   const aa = actor.get(attacker);
   const ta = actor.get(target)!;
@@ -158,21 +159,21 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(g.ecs.c.fight.has(target) && { riposte: BOSS.riposte }) };
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
-    : { ...blow, damage: Math.round(blow.damage * damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1)) };
-  if (target === g.player.id && (blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy')) felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
+    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
+  if (isPilot(g, target) && (blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy')) felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
   const fight = g.ecs.c.fight.get(target);
   if (fight && g.frame - (fight.interruptedAt ?? -Infinity) < BOSS.rearm) felt.interrupts = false; // a horror's wind-up broken is not broken again at once
   const { outcome, damage } = resolveHit(defender, felt, frontal);
   if (outcome === 'interrupted' && fight) fight.interruptedAt = g.frame;
   if (outcome === 'parried' && aa) startMove(aa, 'parried');
   if (outcome !== 'dodged' && blow.hitstop > 0) {
-    const stop = blow.hitstop + (attacker === g.player.id && (outcome === 'kill' || outcome === 'riposte') ? IMPACT.finisher : 0); // the moment a finishing blow lands hangs (round 20)
+    const stop = blow.hitstop + (isPilot(g, attacker) && (outcome === 'kill' || outcome === 'riposte') ? IMPACT.finisher : 0); // the moment a finishing blow lands hangs (round 20)
     if (aa && !from) aa.hitstop = stop;
     ta.hitstop = stop;
   }
-  if (target === g.player.id && damage > 0 && !blow.lingering && (outcome === 'hit' || outcome === 'stagger' || outcome === 'guardBreak')) spare(g, attacker); // (2026-11-29: a blow landed buys the investigator a breath)
+  if (isPilot(g, target) && damage > 0 && !blow.lingering && (outcome === 'hit' || outcome === 'stagger' || outcome === 'guardBreak')) spare(g, attacker); // (2026-11-29: a blow landed buys the investigator a breath)
   g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }) });
-  if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: attacker, at: { ...tt.pos } });
+  if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, attacker), at: { ...tt.pos } }); // (a companion's kill is the host's: seats.ts)
   return outcome;
 }
 
@@ -180,7 +181,7 @@ const SHOVE_FRAMES = 12;
 
 /** Pushes a body `metres` straight away from `from`, over a few frames (movement.ts moves it). */
 export function shove(g: Game, target: Entity, from: V3, metres: number): void {
-  if ((target === g.player.id && outOfReach(g)) || awaitsIntroduction(g, target)) return;
+  if (beyondReach(g, target) || awaitsIntroduction(g, target)) return;
   const p = g.ecs.c.transform.get(target)?.pos;
   if (!p || g.ecs.c.body.get(target)?.fixed) return;
   const [dx, dz] = [p.x - from.x, p.z - from.z];
@@ -219,7 +220,7 @@ export function meleeSystem(g: Game): void {
       if (best.gap2 > (hit.radius + best.radius) ** 2 || walled(g, id, t, s1.y)) continue; // (a wall stops the blow: it is tried again next frame, from where the swinger then stands)
       a.hits.add(t);
       const crit = backstab(g, id, t);
-      const outcome = strike(g, id, t, { ...hit, damage: hit.damage * edge(g, id) * best.damage, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }) });
+      const outcome = strike(g, id, t, { ...hit, damage: hit.damage * asSeat(g, id, () => edge(g, id)) * best.damage, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }) });
       if (hit.push && outcome !== 'dodged' && outcome !== 'parried') shove(g, t, tr.pos, hit.push);
       if (a.move === 'parried') break; // recoiled off a parry
     }

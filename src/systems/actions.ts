@@ -165,6 +165,12 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
 export function actionSystem(g: Game): void {
   const { actor } = g.ecs.c;
   for (const [id, a] of actor) if (!isAbsent(g, id)) advance(a);
+  pilotActions(g);
+}
+
+/** The hand's buffered action, its guard and its walk out of a recovery: the investigator's (and, run as its seat, a companion's: coop.ts). */
+export function pilotActions(g: Game): void {
+  const { actor } = g.ecs.c;
   const p = g.player;
   const a = actor.get(p.id)!;
   const parrying = p.buffer.action === 'parry' && canStart(g.ecs.c.stamina.get(p.id), a.moves.parry?.stamina ?? 0); // a parry that cannot start calls nothing off

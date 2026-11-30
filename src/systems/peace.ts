@@ -58,9 +58,12 @@ export function peaceSystem(g: Game, input: InputFrame): void {
   if (!peace) return;
   const def = moveDef(g.ecs.c.actor.get(g.player.id)!);
   if (def?.hit || def?.shot || def?.volley) return endPeace(g); // a blow, a shot or a flask of their own: the peace is theirs to break
+  const theirs = g.coop && moveDef(g.ecs.c.actor.get(g.coop.seat.id)!);
+  if (theirs?.hit || theirs?.shot) return endPeace(g); // (or a companion's: local co-op, coop.ts)
   if (inSleepersRing(g, g.ecs.c.transform.get(g.player.id)!.pos)) return endPeace(g); // a run back to a horror's court is its own to wake, at its ring
   if (g.sheltered || g.cutscene) return; // a talk, a trade or the sign's menu holds it as it is
   if (!peace.risen) {
-    if (g.frame > peace.since && (Math.hypot(input.moveX, input.moveY) > 0.1 || Object.values(input.pressed).some(Boolean))) peace.risen = true;
+    const stirs = (f: InputFrame): boolean => Math.hypot(f.moveX, f.moveY) > 0.1 || Object.values(f.pressed).some(Boolean);
+    if (g.frame > peace.since && (stirs(input) || (!!g.coop && stirs(g.coop.input)))) peace.risen = true; // (a companion setting out counts too)
   } else if (--peace.left <= 0) endPeace(g);
 }

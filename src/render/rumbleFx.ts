@@ -32,9 +32,10 @@ export const between = (a: PulseSpec, b: PulseSpec, k: number): PulseSpec => {
 /** How much of the ground's roll reaches someone `d` metres from where it is struck. */
 export const groundShare = (d: number): number => (d <= RUMBLE.near ? 1 : d >= RUMBLE.far ? 0 : 1 - (d - RUMBLE.near) / (RUMBLE.far - RUMBLE.near));
 
-export function createRumbleFx(g: Game, now: () => number = () => performance.now(), rumbler: Rumbler = createRumbler()): RumbleFx {
-  const me = (): number => g.player.id;
-  const felt = (): boolean => deviceInUse() === 'pad';
+/** `own`: false for a companion's controller (local co-op, ui/coopSession.ts): it feels its own body's blows and wounds, not the host's heart, and always (its hand is on a pad). */
+export function createRumbleFx(g: Game, now: () => number = () => performance.now(), rumbler: Rumbler = createRumbler(), who?: () => number): RumbleFx {
+  const me = who ?? ((): number => g.coop?.host.id ?? g.player.id);
+  const felt = (): boolean => !!who || deviceInUse() === 'pad';
   const add = (spec: PulseSpec, scale = 1, delay = 0): void => void (felt() && rumbler.add(spec, now(), scale, delay));
   const ground = (at: V3, scale = 1): void => {
     const p = g.ecs.c.transform.get(me())?.pos;
@@ -86,7 +87,7 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
         beats = HEART.beats;
         const h = RUMBLE.heart;
         const spec = { strong: h.strong[0] + (h.strong[1] - h.strong[0]) * HEART.need, weak: h.weak, ms: h.ms };
-        if (HEART.need > 0) (add(spec), add(spec, 0.6, HURT.dub * 1000));
+        if (HEART.need > 0 && !who) (add(spec), add(spec, 0.6, HURT.dub * 1000));
       }
       if (held || !felt()) return rumbler.stop(t);
       rumbler.update(t, gain);

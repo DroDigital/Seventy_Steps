@@ -15,6 +15,7 @@ import type { TextureKind } from './textures';
 import type { WareId } from '../data/wares';
 import { ARMS } from './armsMeshes';
 import { investigator } from './investigator';
+import { companionFigure } from './companionFigure';
 import { npcFigure } from './npcFigures';
 import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
@@ -218,7 +219,7 @@ function armRack(geo: () => THREE.BufferGeometry): Figure {
 }
 
 const BUILDERS: Record<string, () => Figure> = {
-  player: investigator, deepOne, dummy, echo: echoFigure, tome, vial, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: ammoFigure, flask: oilFigure, keepsake: keepsakeFigure,
+  player: investigator, companion: companionFigure, deepOne, dummy, echo: echoFigure, tome, vial, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: ammoFigure, flask: oilFigure, keepsake: keepsakeFigure,
   ...Object.fromEntries(Object.entries(ARMS).map(([id, [geo]]) => [`arm:${id}`, () => armRack(geo)])),
 };
 

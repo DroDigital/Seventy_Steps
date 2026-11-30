@@ -19,7 +19,8 @@ import { controlMount, dismissMount, toggleMount } from './mounts';
 
 const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw'] as const;
 
-export function playerControl(g: Game, real: InputFrame): void {
+/** `own`: the investigator's hand (false: a companion's, run as its seat: coop.ts), which alone a thief takes and alone summons a rig. */
+export function playerControl(g: Game, real: InputFrame, own = true): void {
   const p = g.player;
   const { actor, mover, stamina, transform } = g.ecs.c;
   const a = actor.get(p.id)!;
@@ -29,9 +30,9 @@ export function playerControl(g: Game, real: InputFrame): void {
     p.sprinting = false;
     return;
   }
-  const input = g.reality.stolen > 0 ? possessed(g, real) : real;
+  const input = own && g.reality.stolen > 0 ? possessed(g, real) : real;
 
-  if (input.pressed.mount) toggleMount(g);
+  if (own && input.pressed.mount) toggleMount(g);
   if (p.mount.active) {
     if (BUFFERED.some((b) => input.pressed[b]) || input.held.block || input.pressed.lock || input.pressed.interact) dismissMount(g);
     else {
@@ -40,8 +41,8 @@ export function playerControl(g: Game, real: InputFrame): void {
     }
   }
 
-  if (input.pressed.lock) toggleLock(g);
-  else if (input.switchTarget !== 0) switchLock(g, input.switchTarget);
+  if (own && input.pressed.lock) toggleLock(g); // (a companion's lock is its own: coop.ts)
+  else if (own && input.switchTarget !== 0) switchLock(g, input.switchTarget);
 
   if (input.pressed.dodge) p.dodgeHeld = 0;
   else if (p.dodgeHeld >= 0 && input.held.dodge) p.dodgeHeld++;
@@ -75,6 +76,6 @@ export function playerControl(g: Game, real: InputFrame): void {
   if (target && !p.sprinting) m.face = yawOf(target.x - me.x, target.z - me.z);
   else if (heard) m.face = yawOf(heard.x - me.x, heard.z - me.z); // turned to the one talking
   else if (p.kneeling) m.face = yawOf(p.kneeling.x - me.x, p.kneeling.z - me.z); // kneeling to the stone
-  else if (p.blockHeld && a.move === null) m.face = g.camera.yaw; // the guard faces where they look, backing away or not (playtest round 7)
+  else if (p.blockHeld && a.move === null) m.face = own ? g.camera.yaw : transform.get(p.id)!.yaw; // (a companion's guard holds the way it faces: the camera is the host's) // the guard faces where they look, backing away or not (playtest round 7)
   else m.face = mag > 0.1 ? yawOf(wx, wz) : null;
 }

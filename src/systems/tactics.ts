@@ -22,6 +22,7 @@ import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Tra
 import { seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
 import { hasLineOfSight } from '../world/colliders';
+import { isPilot, standingPilots } from './seats';
 
 export { chooseAttack } from './attackChoice';
 
@@ -49,24 +50,28 @@ function circle(m: Mover, from: XZ, to: XZ, speed: number, dir: 1 | -1): void {
 }
 
 /** Whether the investigator is open to a blow: swallowing a dose, recovering from their own, staggered. */
-export function opening(g: Game): boolean {
-  const a = g.ecs.c.actor.get(g.player.id);
+export function opening(g: Game, who: Entity = g.player.id): boolean {
+  const a = g.ecs.c.actor.get(who);
   const def = a && moveDef(a);
   if (!a || !def) return false;
   if (a.move === 'drink' || a.move === 'inject' || a.move === 'stagger' || a.move === 'guardBreak' || a.move === 'parried') return true;
   return (def.hit !== undefined && a.frame >= def.hit.window[1]) || (def.shot !== undefined && a.frame > def.shot.frame);
 }
 
-/** Hands the few closing-in places to the investigator's hunters nearest them; those that work from afar need none. */
+/** Hands the few closing-in places to the investigator's hunters nearest them (and, apart, a companion's: coop.ts); those that work from afar need none. */
 export function assignTokens(g: Game): void {
+  for (const br of g.ecs.c.brain.values()) [br.held, br.token] = [br.token === true, false];
+  for (const who of standingPilots(g)) tokensFor(g, who);
+}
+
+function tokensFor(g: Game, who: Entity): void {
   const c = g.ecs.c;
-  const pp = c.transform.get(g.player.id)?.pos;
+  const pp = c.transform.get(who)?.pos;
   const hunters: { br: Brain; key: number; servant: boolean }[] = [];
   for (const [id, br] of c.brain) {
-    const held = br.token === true;
-    br.token = false;
+    const held = br.held === true;
     const p = br.def.params;
-    if (!pp || br.state !== 'engage' || br.target !== g.player.id || c.fight.has(id) || !p.mobile || p.range[1] > AI.wait || isAbsent(g, id)) continue;
+    if (!pp || br.state !== 'engage' || br.target !== who || c.fight.has(id) || !p.mobile || p.range[1] > AI.wait || isAbsent(g, id)) continue;
     hunters.push({ br, key: distXZ(c.transform.get(id)!.pos, pp) - (held ? 1.5 : 0), servant: c.minion.has(id) });
   }
   hunters.sort((a, b) => a.key - b.key);
@@ -119,7 +124,7 @@ function unstick(g: Game, br: Brain, tr: Transform, m: Mover): void {
 const volleyFree = new WeakMap<Game, number>();
 const isRanged = (attack: string): boolean => ATTACKS[attack as keyof typeof ATTACKS]?.kind === 'ranged';
 function volleyBusy(g: Game, id: Entity): boolean {
-  for (const [o, a] of g.ecs.c.actor) if (o !== id && a.move !== null && isRanged(a.move) && g.ecs.c.brain.get(o)?.target === g.player.id && !g.ecs.c.fight.has(o)) return true;
+  for (const [o, a] of g.ecs.c.actor) if (o !== id && a.move !== null && isRanged(a.move) && isPilot(g, g.ecs.c.brain.get(o)?.target) && !g.ecs.c.fight.has(o)) return true;
   return g.frame < (volleyFree.get(g) ?? 0);
 }
 
@@ -148,7 +153,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const h = c.health.get(id)!;
   const fleeing = h.hp < h.max * p.flee;
   if (evade(g, id, br)) return;
-  const waiting = !arena && target === g.player.id && !br.token && p.mobile && p.range[1] <= AI.wait;
+  const waiting = !arena && isPilot(g, target) && !br.token && p.mobile && p.range[1] <= AI.wait;
   const servant = c.minion.has(id);
   const pressed = !servant && c.dread.get(id)?.tier === 'lesser' && (RANK.tempers as readonly string[]).includes(br.def.archetype);
   const [lo, hi] = servant
@@ -159,13 +164,13 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
         ? gapFor(p.cooldown, c.fight.get(id)?.id)
         : p.cooldown; // (round 46; a lesser hunter's own wait is RANK)
   const punish = pressed ? RANK.punish : AI.punish;
-  const into = (pressed || !arena) && target === g.player.id && br.cooldown <= hi * (1 - punish) && opening(g);
+  const into = (pressed || !arena) && isPilot(g, target) && br.cooldown <= hi * (1 - punish) && opening(g, target);
   const seaWaiting = seaPartnerBusy(g, id, target);
   const ready = (br.cooldown === 0 || into) && !seaWaiting;
   let [dart, held] = [false, false];
   if (ready && !(waiting && d > p.range[1] + 1)) { // one waiting its turn strikes only what comes to it
     let attack = chooseAttack(br.def, d, g.rng, p.mobile, arena && situation(g, id, br, target));
-    const shooting = attack !== null && isRanged(attack) && !arena && target === g.player.id;
+    const shooting = attack !== null && isRanged(attack) && !arena && isPilot(g, target);
     if (shooting && (br.cooldown > 0 || volleyBusy(g, id))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
     if (attack) {
       startMove(c.actor.get(id)!, attack);

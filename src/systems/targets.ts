@@ -3,16 +3,28 @@
 import type { Entity } from '../core/ecs';
 import { isAbsent, isConcealed, isSheltered, type Combatant, type Game } from './components';
 import { awaitsIntroduction } from './npcIntroduction';
+import { hostId, isCompanion } from './seats';
 
 /** Whether nothing may reach the investigator now: in a cutscene, over an edge (round 54), walked through a boss's fog (round 60: the walk is the fog's, so it is no time to be struck), or sheltered (a dialogue, a trade or a sign's rest is open, or the investigator has just arrived and is at peace, round 88: the world goes on, but no blow lands and no foe keeps its quarrel). */
 export const outOfReach = (g: Game): boolean => g.cutscene || isSheltered(g) || !!g.player.falling || !!g.player.fogPass || !!g.player.gatePass;
+
+/**
+ * Whether nothing may reach `id` now: the investigator out of reach as above; a companion (coop.ts) while the investigator is in a
+ * cutscene or sheltered, and while it rides aboard or is away; anyone else is reachable.
+ */
+export function beyondReach(g: Game, id: Entity): boolean {
+  if (id === hostId(g)) return outOfReach(g);
+  if (!isCompanion(g, id)) return false;
+  const c = g.coop!;
+  return g.cutscene || isSheltered(g) || c.aboard || c.away > 0;
+}
 
 /** Who a blow from `faction` can touch: living, present, unconcealed combatants of the other side with a body. Hallucinations and the investigator touch only each other. */
 export function hostiles(g: Game, faction: Combatant['faction'] | undefined, conjured: boolean, byPlayer: boolean): Entity[] {
   const { combatant, health, body, phantom } = g.ecs.c;
   const out: Entity[] = [];
   for (const [t, c] of combatant) {
-    if ((t === g.player.id && outOfReach(g)) || awaitsIntroduction(g, t)) continue; // (nothing in the room can reach a body that has gone over an edge, round 54, or one in the fog, round 60)
+    if (beyondReach(g, t) || awaitsIntroduction(g, t)) continue; // (nothing in the room can reach a body that has gone over an edge, round 54, or one in the fog, round 60)
     if (c.faction === faction || isAbsent(g, t) || !body.has(t) || isConcealed(g, t)) continue;
     if (phantom.has(t) ? !byPlayer : conjured && t !== g.player.id) continue;
     if ((health.get(t)?.hp ?? 0) > 0) out.push(t);

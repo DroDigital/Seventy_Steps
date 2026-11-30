@@ -6,6 +6,7 @@
  */
 
 import { EN_KEEPSAKES } from './keepsakes/en';
+import { EN_COOP } from './coop/en';
 import { EN_PAGES } from './pages/en';
 import { EN_MAP } from './map/en';
 import { EN_SCREENS } from './screens/en';
@@ -490,6 +491,7 @@ export const EN = {
   ...EN_SCREENS, // the Elder Sign's screens (1.5.0)
   ...EN_MAP, // the map's words (1.5.0)
   ...EN_KEEPSAKES, // the keepsakes' words (2026-11-29)
+  ...EN_COOP, // local co-op's words (2026-11-30)
 } as const satisfies Record<string, string>;
 
 export type Key = keyof typeof EN;

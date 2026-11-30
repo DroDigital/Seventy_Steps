@@ -8,6 +8,7 @@
  * Round 32: plates are laid out so none lies over another (plateLayout.ts), and a long name is centred.
  */
 
+import { isPilot } from '../systems/seats';
 import { Vector3, type Camera } from 'three';
 import type { Entity } from '../core/ecs';
 import { story } from '../core/i18n';
@@ -60,7 +61,7 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
     const br = c.brain.get(id);
     if (br?.def.params.hide === 'invisible' && g.lock.target !== id) return false;
     const h = c.health.get(id);
-    return !!h && (h.hp < h.max || g.lock.target === id || (br?.state === 'engage' && br.target === g.player.id));
+    return !!h && (h.hp < h.max || g.lock.target === id || g.coop?.lock.target === id || (br?.state === 'engage' && isPilot(g, br.target))); // (a companion's foes too: local co-op)
   }
 
   return {
