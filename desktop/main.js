@@ -20,6 +20,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startGraphics } from './graphics.js';
 import { iconPng } from './icon.js';
 import { importItchAutomobileDlc, ITCH_DLC_EXTENSION, ownsItchAutomobileDlc } from './itchDlc.js';
 import { rescanWait } from './padRescan.js';
@@ -43,9 +44,10 @@ if (SMOKE) {
   app.setPath('userData', mkdtempSync(join(tmpdir(), 'seventy-steps-smoke-'))); // a check never touches a player's saves, window or logs
   if (process.env.SMOKE_SOFTWARE_GL) for (const [k, v] of [['use-gl', 'angle'], ['use-angle', 'swiftshader'], ['enable-unsafe-swiftshader', ''], ['ignore-gpu-blocklist', '']]) app.commandLine.appendSwitch(k, v || undefined); // a machine with no GPU (CI on Linux)
 }
-if (steamEarly(app.isPackaged)) app.exit(0); // a release build started outside Steam is started again through it (round 47: steam.js)
+const leaving = steamEarly(app.isPackaged) || (!SMOKE && !DEV && !app.requestSingleInstanceLock()); // a release build started outside Steam is started again through it (round 47: steam.js); a second start (Steam launching again) only brings the first forward
+if (leaving) app.exit(0);
+else startGraphics({ app, ipcMain, file: join(app.getPath('userData'), 'graphics.json'), write: (file, text) => writeWhole(file, text) }); // the renderer chosen after a lost picture, set before the app is ready (2026-11-30: graphics.js); not by a start that leaves, which would spend its trial
 if (process.platform === 'win32') app.setAppUserModelId('com.digitaldro.seventysteps'); // the taskbar groups and names the window as the game's own
-if (!SMOKE && !DEV && !app.requestSingleInstanceLock()) app.exit(0); // a second start (Steam launching again) only brings the first forward
 app.on('second-instance', () => {
   const win = BrowserWindow.getAllWindows()[0];
   if (!win) return;

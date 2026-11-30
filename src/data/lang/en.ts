@@ -225,6 +225,9 @@ export const EN = {
   'crash.copyFail': 'Could not copy',
   'crash.logs': 'Open logs',
   'crash.quit': 'Quit',
+  'crash.renderer.line': 'It was drawn with {name}. If the picture is lost again, the game can wake drawing with {next} instead.',
+  'crash.renderer.try': 'Wake with {next}',
+  'crash.renderer.waking': 'Waking…',
   // the demo (systems/demo.ts, ui/demoEnd.ts; round 56)
   'demo.tag': 'DEMO',
   'demo.closed': 'That way leads into the full game. The demo keeps to the university and Arkham.',
