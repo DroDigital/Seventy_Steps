@@ -90,7 +90,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
       for (let i = 0; i < n; i++) {
         const along = rng() * 2 * (c.hx + c.hz);
         const out = 0.06 + rng() * rng() * c.reach * 0.7;
-        const [x, z] = along < c.hx ? [c.x - c.hx + along * 2, c.z + (rng() < 0.5 ? -1 : 1) * (c.hz + out)] : [c.x + (rng() < 0.5 ? -1 : 1) * (c.hx + out), c.z - c.hz + (along - c.hx) * 2];
+        const [x, z] = along < 2 * c.hx ? [c.x - c.hx + along, c.z + (rng() < 0.5 ? -1 : 1) * (c.hz + out)] : [c.x + (rng() < 0.5 ? -1 : 1) * (c.hx + out), c.z - c.hz + (along - 2 * c.hx)]; // a side as long as it is: the long sides' 2hx, the ends' 2hz (Codex's review of PR #338: the ends ran twice past the footprint)
         if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z)) continue;
         const y = surface(x, z);
         if (y < WORLD.seaLevel) continue;
