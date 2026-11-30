@@ -112,6 +112,7 @@ import { createFindCard } from './ui/findCard';
 import { newFinds } from './systems/finds';
 import { keepScale } from './systems/keepsakes';
 import { createRiseMenu } from './ui/riseMenu';
+import { graphicsBegan, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
 import { takeCarry } from './systems/records';
 import { takeFlag, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
@@ -152,11 +153,12 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   let pipeline: ReturnType<typeof createPipeline>;
   try {
     pipeline = createPipeline(document.body);
+    graphicsBegan();
   } catch (e) {
     return showCrash('webgl', e instanceof Error ? e.message : String(e)); // no WebGL 2: say so, rather than black
   }
   const canvas = pipeline.renderer.domElement;
-  canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), saveNow(), showCrash('lost')));
+  canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), saveNow(), showCrash('lost', lostWhen())));
   const store = opts.arena ? null : shell.store;
   if (store && opts.fresh) clearSave(store);
   const carry = store && opts.fresh ? takeCarry(store) : null; // a new journey, begun from an ending (NG+)
@@ -197,6 +199,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const journeys = createJourneys(game, veil, () => {
     const p = game.ecs.c.transform.get(game.player.id)!.pos;
     world?.ensureNear(p.x, p.z);
+    graphicsStage('the world warming');
     return pipeline.warm(scene, camera).then(nextFrame);
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
   const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine) : null; // the world is made behind it
@@ -300,6 +303,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
+  graphicsStage('the shaders compiling');
   void pipeline.compile(scene, camera); // compiling while the chunks are built (in parallel, where the browser can)
   await made(0.55);
 
@@ -431,7 +435,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         applyLens(camera, cinema.lensFov(lens.fovDeg), lens.skew);
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
-        if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after()); // nothing shows under the veil: its frames go to the making
+        if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
         extras.update(pipeline.renderer.info.render.calls, pipeline.renderer.info.render.triangles);

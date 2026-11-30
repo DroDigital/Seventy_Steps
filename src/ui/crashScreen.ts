@@ -30,8 +30,7 @@ export function showCrash(kind: CrashKind, detail?: string): void {
     // Nothing held.
   }
   const w = WORDS[kind];
-  const report = crashReport(kind, detail);
-  void desktop?.writeLog?.(report); // kept as a file in the shell's logs folder, whatever the player does next
+  let report = crashReport(kind, detail);
   const root = document.createElement('div');
   root.setAttribute('role', 'alertdialog');
   root.style.cssText =
@@ -69,4 +68,26 @@ export function showCrash(kind: CrashKind, detail?: string): void {
   root.append(panel);
   document.body.append(root);
   again.focus();
+  const asked = desktop?.graphics?.().catch(() => null) ?? Promise.resolve(null);
+  void asked.then((g) => {
+    if (g) report = crashReport(kind, detail, g.report);
+    void desktop?.writeLog?.(report); // kept as a file in the shell's logs folder, whatever the player does next
+    if (g?.name && g.next && kind !== 'error') offerRenderer(line, again, g.name, g.next);
+  });
+}
+
+/** 2026-11-30: a picture lost (or never begun) in the shell on Windows: wake with another of ANGLE's backends (desktop/graphics.js). */
+function offerRenderer(line: HTMLElement, again: HTMLButtonElement, name: string, next: string): void {
+  const say = document.createElement('div');
+  say.textContent = t('crash.renderer.line', { name, next });
+  say.style.cssText = 'opacity:.8;margin-top:12px';
+  line.after(say);
+  const b = again.cloneNode() as HTMLButtonElement;
+  b.textContent = t('crash.renderer.try', { next });
+  b.addEventListener('click', () => {
+    b.disabled = true;
+    b.textContent = t('crash.renderer.waking');
+    void desktop?.tryRenderer?.();
+  });
+  again.after(b);
 }
