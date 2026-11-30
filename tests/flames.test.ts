@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FLAME_ATLAS, FLAME_CELLS, PUFF_CELLS } from '../src/data/flameAtlas';
 import { LIGHTS } from '../src/data/tuning';
 import { createFireLife } from '../src/render/fireLife';
@@ -117,7 +117,9 @@ describe('what a fire gives off', () => {
     lights.add(1, kinds.map((kind, i) => ({ x: 2 + i, y: 1, z: 0, kind })));
     const life = createFireLife(particles, lights);
     const e = new THREE.Vector3(eye.x, eye.y, eye.z);
+    const random = vi.spyOn(Math, 'random').mockImplementation(((state) => () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; })(1)); // (the same fire every run: left to chance, thirty seconds gave ten puffs or fewer about one run in a thousand, and CI met it)
     for (let t = 0; t <= seconds; t += 1 / 30) life.update(e, t);
+    random.mockRestore();
     return spawned;
   };
 
