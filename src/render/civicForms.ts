@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { PORTICO, porticoColumns } from '../world/houseAddons';
 import type { Prop } from '../world/props';
 import type { Extra } from './houseExtras';
+import { roofAt, type Profile } from './houseRoof';
 import { box, tileUv, tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 
@@ -16,8 +17,15 @@ import { scaleRgb, type Rgb } from './palette';
 const gablet = (half: number, rise: number, len: number): THREE.BufferGeometry =>
   new THREE.CylinderGeometry(1, 1, len, 3).rotateX(-Math.PI / 2).translate(0, 0.5, 0).scale(half / Math.sin(Math.PI / 3), rise / 1.5, 1);
 
-/** The portico before a hall's door: `top` its eaves, `stone` the ground's stone; its floor is returned apart, for the footing's material. */
-export function portico(p: Prop, wd: number, top: number, trim: Rgb, stone: Rgb): Extra & { floor: THREE.BufferGeometry[] } {
+/** How far back from the front wall a portico's pediment runs into the roof: to where the slope stands over its peak (2026-11-29: it ended a quarter metre in, its back a triangle standing up out of the roof). */
+export function pedimentBack(profile: Profile, wd: number, peak: number): number {
+  let zb = wd - 0.25;
+  while (zb > 0 && roofAt(profile, zb) < peak + 0.05) zb -= 0.1;
+  return zb;
+}
+
+/** The portico before a hall's door: `top` its eaves, `profile` the roof's, `stone` the ground's stone; its floor is returned apart, for the footing's material. */
+export function portico(p: Prop, wd: number, top: number, profile: Profile, trim: Rgb, stone: Rgb): Extra & { floor: THREE.BufferGeometry[] } {
   const cols = porticoColumns(p);
   const out: Extra & { floor: THREE.BufferGeometry[] } = { wall: [], roof: [], trim: [], floor: [] };
   if (!cols.length) return out;
@@ -31,7 +39,9 @@ export function portico(p: Prop, wd: number, top: number, trim: Rgb, stone: Rgb)
   }
   out.trim.push(box(span + 0.5, 0.5, 0.7, 0, top - 0.3, z, trim)); // the entablature over the columns
   for (const s of [-1, 1]) out.trim.push(box(0.5, 0.5, PORTICO.out - 0.3, s * (span / 2), top - 0.3, wd + (PORTICO.out - 0.3) / 2 + 0.02, trim)); // and back to the wall either side
-  out.roof.push(gablet(span / 2 + 0.45, span * 0.2, PORTICO.out + 0.8).translate(0, top - 0.06, wd + (PORTICO.out + 0.8) / 2 - 0.25));
+  const zb = pedimentBack(profile, wd, top - 0.06 + span * 0.2);
+  const len = wd + PORTICO.out + 0.55 - zb; // its front where it was, its back inside the roof
+  out.roof.push(gablet(span / 2 + 0.45, span * 0.2, len).translate(0, top - 0.06, zb + len / 2));
   return out;
 }
 
