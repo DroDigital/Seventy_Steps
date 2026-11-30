@@ -33,6 +33,7 @@ import { targetsOf } from './targets';
 import { awaitsIntroduction } from './npcIntroduction';
 import { catchUp, followPace, followPoint, recordTrail } from './allyTrail';
 import { springs } from './ambush';
+import { isPilot } from './seats';
 
 export { chooseAttack } from './tactics';
 
@@ -220,8 +221,8 @@ export function brainSystem(g: Game): void {
     const tr = transform.get(id)!;
     m.vx = 0;
     m.vz = 0;
-    if (isSheltered(g) && br.target === g.player.id) letGo(br); // (nothing reaches the investigator while they are sheltered: targets.ts)
-    if (g.cutscene && br.target === g.player.id) continue;
+    if (isSheltered(g) && isPilot(g, br.target)) letGo(br); // (nothing reaches the investigator while they are sheltered: targets.ts)
+    if (g.cutscene && isPilot(g, br.target)) continue;
     if (isAbsent(g, id) || a.frozen || (health.get(id)?.hp ?? 0) <= 0 || waitsToJoin(g, id, br)) continue;
     const arena = arenaOf(g, id);
     if (arena || br.def.archetype === 'ally') steady(g, id, br, a, m, tr, arena);

@@ -16,6 +16,7 @@ import type { Bolt, Fight, Hazard, Mark, Prop, Reality, Wave } from './fightType
 import type { Band, GameEvents } from './gameEvents';
 import type { Overworld } from './overworldTypes';
 import type { JourneyHome } from './ngPlus';
+import type { Coop } from './coopTypes';
 
 export type { ArenaCircle, Bolt, Fight, Hazard, Mark, Prop, Reality, Wave } from './fightTypes';
 export type { Overworld } from './overworldTypes';
@@ -110,6 +111,7 @@ export interface Brain {
   last?: XZ | null; // where it last saw or heard its quarry
   searching?: number; // frames it has left to look about there
   token?: boolean; // one of the few closing in on the investigator at once (the rest wait their turn)
+  held?: boolean; // it had one last step (it keeps it a little more readily: tactics.ts)
   lookIn?: number; // frames before an idle creature next looks about or moves on
   roamTo?: XZ | null; // on its rounds: where it is ambling to (roam.ts)
   roamFor?: number; // frames it has left to get there
@@ -374,4 +376,6 @@ export interface Game {
   seaTime?: () => number;
   /** The free demo (round 56): the world kept to the university and Arkham, and its end said when Keziah Mason falls (systems/demo.ts). */
   demo?: boolean;
+  /** Local co-op (2026-11-30, systems/coop.ts): a companion at the same screen, while one has been called. */
+  coop?: Coop;
 }

@@ -125,6 +125,9 @@ import { createFreeCamera } from './ui/freeCamera';
 import { createDeveloperConsole } from './ui/developerConsole';
 import { devConsoleOn } from './ui/devReveal';
 import { createDeveloperCommands } from './systems/developerCommands';
+import { createCoopSession } from './ui/coopSession';
+import { coopPage } from './ui/coopPage';
+import { createCoopHud } from './ui/coopHud';
 
 const INTERACT_GRACE_MS = 350; // after a talk or a menu closes, E is held back this long
 
@@ -223,6 +226,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     arms: (back, show) => armsPage(game, back, show),
     news: () => newFinds(game),
     achievements: opts.arena ? undefined : (back) => achievementsPage(store, back),
+    coop: (back) => coopPage(game, coop, back), // local co-op (2026-11-30): a companion on a second controller
     quit: () => void veil.cover('', 0.8).then(() => (location.href = location.pathname)),
     held: () => building || cinema.active || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause
   });
@@ -278,6 +282,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const rise = opts.arena ? null : createRiseMenu(game); // where to rise, when a lit candle reaches a fall (round 45)
   const painter = createMapPainter(game);
   const hud = createHud(game, canvas, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5 }); // round 80: the cards wait for the veil; the quiet walk
+  const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
+  const coopHud = createCoopHud(game);
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)
   const map = createMapScreen(game, painter, capture, journeys.go);
   const panel = debug || opts.arena ? createDebugPanel(state, [...HINTS, ...(!__DEMO__ && opts.arena ? spawnHint(creature, variant) : [])], panelOptions(game, settings, shell.change)) : null;
@@ -299,6 +305,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowColor.value.set(...ANOMALY.green).multiplyScalar(LIGHT.echoGlowIntensity); // Echo drops glow
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
+  if (debug) Object.assign(window, { coop });
   if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
@@ -331,6 +338,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
       step(dt) {
         setCameraMode(game.camera, cameraModeOf(settings.camera)); // (a change in the pause menu shows behind it at once)
         const frame = input.poll(); // polled even when unused, so no press is left latched for later
+        coop.step(menuOpen() || cinema.active || journeys.busy || veil.active || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open || !!finds?.open); // the companion's controller, likewise (ui/coopSession.ts)
         if (developerConsole.open) return;
         editor?.step(dt); // (it opens itself once the world is in play, under ?edit)
         if (editor?.active) return; // the world stands still while it is edited (round 110)
@@ -387,6 +395,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
         hurt.update(pipeline.post, camera, time);
         impactFx.update(camera, time);
+        coop.feel(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open);
         rumble.update(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open); // (a talk, a trade, a sign's rest, the rise and an ending leave the world running, but the hands are at rest)
         const at = game.ecs.c.transform.get(game.player.id)!.pos;
         world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget);
@@ -438,6 +447,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
+        coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
         extras.update(pipeline.renderer.info.render.calls, pipeline.renderer.info.render.triangles);
         if (!panel) return;
         panel.refresh();

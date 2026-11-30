@@ -2,6 +2,7 @@
 
 import type { Key } from './en';
 import { DE_KEEPSAKES } from './keepsakes/de';
+import { DE_COOP } from './coop/de';
 import { DE_PAGES } from './pages/de';
 import { DE_MAP } from './map/de';
 import { DE_SCREENS } from './screens/de';
@@ -470,4 +471,5 @@ export const DE: Readonly<Record<Key, string>> = {
   ...DE_SCREENS, // the Elder Sign's screens (1.5.0)
   ...DE_MAP, // the map's words (1.5.0)
   ...DE_KEEPSAKES, // the keepsakes' words (2026-11-29)
+  ...DE_COOP, // local co-op's words (2026-11-30)
 };

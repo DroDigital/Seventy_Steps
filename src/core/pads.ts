@@ -152,7 +152,7 @@ function bestOf(list: readonly (PadLike | null)[], from: Source): { best: Used |
     if (!p || !p.connected) continue;
     heard++;
     const r = read(p, from);
-    if (!r.used) continue;
+    if (!r.used || r.key === reserved?.key) continue; // (a companion's controller is never the host's: core/coopInput.ts)
     const std = r.reading.mapping === 'standard';
     const bestStd = best?.reading.mapping === 'standard';
     if (!best || (std && !bestStd) || (std === bestStd && r.used > best.used)) best = r;
@@ -177,7 +177,8 @@ export function activePad(): PadReading | null {
   // A reconnected pad must be calibrated anew: SDL's initial state can have changed.
   const present = new Set([...list.filter((p): p is Gamepad => !!p && p.connected).map((p) => `browser:${p.index}:${p.id}`), ...shell.map((p) => `shell:${p.index}:${p.id}`)]);
   for (const key of seen.keys()) if (!present.has(key)) seen.delete(key);
-  const [web, native] = [bestOf(list, 'browser'), bestOf(shell, 'shell')];
+  const [web, native] = [bestOf(list, 'browser'), reserved?.source === 'browser' ? { best: null, heard: 0 } : bestOf(shell, 'shell')]; // (the same pad may be in both lists: with a companion's taken from one, the host reads that one alone)
+  if (reserved?.source === 'shell') web.best = null;
   const [webUsed, nativeUsed] = [web.best, native.best];
   const now = performance.now();
   let best = webUsed ?? nativeUsed;
@@ -236,3 +237,34 @@ export function takeResync(): boolean {
   resync = false;
   return r;
 }
+
+/** A controller a companion holds (2026-11-30, local co-op): never read as the host's, whatever was last used. */
+let reserved: { source: Source; key: string } | null = null;
+export function reservePad(key: string | null): void {
+  const from = key?.split(':')[0];
+  reserved = key && (from === 'browser' || from === 'shell') ? { source: from, key } : null;
+}
+/** The key of the pad in hand (the host's), '' before any is used. */
+export const handKey = (): string => activeKey;
+
+/** Every pad heard now, read as the game reads them (sticks from their rest, A and B as the player's switch has them), with its key. */
+export function allPads(): { key: string; reading: PadReading }[] {
+  let list: (Gamepad | null)[] = [];
+  try {
+    list = typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()] : [];
+  } catch {
+    list = [];
+  }
+  const out: { key: string; reading: PadReading }[] = [];
+  for (const [from, pads] of [['browser', list], ['shell', shellList()]] as const) {
+    for (const p of pads) {
+      if (!p || !p.connected) continue;
+      const r = read(p, from);
+      out.push({ key: r.key, reading: { ...r.reading, buttons: faceSwapped(r.reading.buttons) as PadReading['buttons'] } });
+    }
+  }
+  return out;
+}
+
+/** The pad with this key, read now; null while it is not connected. */
+export const padByKey = (key: string): PadReading | null => allPads().find((p) => p.key === key)?.reading ?? null;

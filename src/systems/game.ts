@@ -95,6 +95,8 @@ import { specialSystem } from './specials';
 import { strikeSystem } from './strikes';
 import { registerVariantSwap } from './variantSwap';
 import { vitalsSystem } from './vitals';
+import { companionActs, companionControl, shareCamera } from './coop';
+import { coopSystem, raiseStep, registerCoop } from './coopLife';
 
 export interface GameOptions {
   seed?: number;
@@ -134,6 +136,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerGun(g);
   registerPerception(g);
   registerPeace(g);
+  registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
   return g;
 }
 
@@ -211,9 +214,11 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   g.camera.mountLift += ((g.player.mount.active ? 1.05 : 0) - g.camera.mountLift) * Math.min(1, dt * 6);
   const tune = CAMERA_MODES[g.camera.mode];
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
+  const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
+  [pivot.x, pivot.z] = [pivot.x + g.camera.share!.x, pivot.z + g.camera.share!.z];
   const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(pivot, aimPoint(g, g.player.listening)) : null;
   const frame = g.lock.target !== null && !g.player.mount.active ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
-  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw, distance: g.player.mount.active ? tune.mountDistance : tune.distance, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
+  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw, distance: (g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
 }
 
 /**
@@ -229,6 +234,8 @@ export function stepGame(g: Game, input: InputFrame): void {
   if (stepPortalRide(g, input)) dismissMount(g); // a gate's ride, kept for a moment: the stick let go sets them down (mountPortal.ts)
   mountSystem(g);
   playerControl(g, input);
+  companionControl(g); // local co-op: the companion's hand (coop.ts)
+  input = raiseStep(g, input); // the host kneeling to raise a companion struck down takes the interact button (coopLife.ts)
   fogPassSystem(g);
   gatePassSystem(g); // round 60: a realm's gate walked into
   candleSystem(g);
@@ -239,6 +246,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   npcSystem(g, dt);
   npcLife(g, dt);
   actionSystem(g);
+  companionActs(g);
   peaceSystem(g, input); // round 88: an arrival's peace ends on their own blow or the seconds after they rise, before the foes' turn
   brainSystem(g);
   wanderSystem(g);
@@ -281,6 +289,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   overheardSystem(g);
   sealSystem(g);
   hallucinationSystem(g);
+  coopSystem(g); // the companion struck down, raised, bled out, back; aboard; never left behind (coopLife.ts)
   deathSystem(g);
   populationSystem(g);
 }

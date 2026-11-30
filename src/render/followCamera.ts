@@ -23,6 +23,10 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
     y: followY(g.player.falling, lerp(tr.prev.y, tr.pos.y)) + tune.pivotHeight + lerp(rig.prevMountLift, rig.mountLift),
     z: lerp(tr.prev.z, tr.pos.z),
   };
+  if (rig.share) { // local co-op: drawn toward a companion (systems/game.ts `shareCompanion`)
+    pivot.x += lerp(rig.prevShare?.x ?? rig.share.x, rig.share.x);
+    pivot.z += lerp(rig.prevShare?.z ?? rig.share.z, rig.share.z);
+  }
   const yaw = rig.prevYaw + wrapAngle(rig.yaw - rig.prevYaw) * alpha;
   const anchor = anchorPoint(pivot, yaw, lerp(rig.prevLead, rig.lead), lerp(rig.prevRise, rig.rise));
   const { read, base } = hangPoint(g.world, anchor, yaw, g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, tune.shoulder);

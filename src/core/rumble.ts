@@ -41,8 +41,15 @@ interface Actuator {
 }
 
 /** Sends a pair to the pad in hand, wherever it is read from; silently nothing where it cannot rumble. */
-export const sendToPad: Send = (strong, weak, ms) => {
-  const to = padTarget();
+export const sendToPad: Send = (strong, weak, ms) => sendTo(padTarget(), strong, weak, ms);
+
+/** Sends to the pad of this key (`source:index:id`, core/pads.ts): a companion's (local co-op). */
+export const sendToKey = (key: string): Send => (strong, weak, ms) => {
+  const [from, index] = key.split(':');
+  if ((from === 'browser' || from === 'shell') && Number.isInteger(Number(index))) sendTo({ source: from, index: Number(index) }, strong, weak, ms);
+};
+
+function sendTo(to: { source: 'browser' | 'shell'; index: number } | null, strong: number, weak: number, ms: number): void {
   if (!to) return;
   try {
     if (to.source === 'shell') {
@@ -57,7 +64,7 @@ export const sendToPad: Send = (strong, weak, ms) => {
   } catch {
     // no rumble here
   }
-};
+}
 
 export interface Rumbler {
   /** Adds a pulse beginning `delay` ms from `now`, at `scale` of its strength (the setting is applied in `update`). */
