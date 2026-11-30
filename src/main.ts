@@ -112,7 +112,7 @@ import { createFindCard } from './ui/findCard';
 import { newFinds } from './systems/finds';
 import { keepScale } from './systems/keepsakes';
 import { createRiseMenu } from './ui/riseMenu';
-import { graphicsBegan, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
+import { graphicsBegan, graphicsLost, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
 import { takeCarry } from './systems/records';
 import { takeFlag, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
@@ -158,7 +158,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     return showCrash('webgl', e instanceof Error ? e.message : String(e)); // no WebGL 2: say so, rather than black
   }
   const canvas = pipeline.renderer.domElement;
-  canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), saveNow(), showCrash('lost', lostWhen())));
+  canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), graphicsLost(), saveNow(), showCrash('lost', lostWhen()))); // (three.js draws nothing once lost, and throws not: the loop goes on behind the screen)
   const store = opts.arena ? null : shell.store;
   if (store && opts.fresh) clearSave(store);
   const carry = store && opts.fresh ? takeCarry(store) : null; // a new journey, begun from an ending (NG+)

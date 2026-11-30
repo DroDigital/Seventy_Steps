@@ -97,4 +97,17 @@ describe('when the picture went', () => {
     expect(w.lostWhen(6000)).toBe('lost 5.0 s after the graphics began, 1.0 s after the world was first drawn');
     vi.unstubAllGlobals();
   });
+
+  it('never tells the shell a renderer held once the picture is lost (review of PR 340)', async () => {
+    const held = vi.fn(async () => undefined);
+    vi.stubGlobal('desktop', { graphicsHeld: held });
+    vi.resetModules();
+    const w = await import('../src/ui/graphicsWatch');
+    w.graphicsBegan(0);
+    w.worldDrawn(1000);
+    w.graphicsLost();
+    w.worldDrawn(1000 + w.HELD_MS * 3); // the loop goes on behind the crash screen
+    expect(held).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });

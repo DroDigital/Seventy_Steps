@@ -14,6 +14,7 @@ let began = 0;
 let stage = 'starting';
 let first = 0;
 let held = false;
+let lost = false;
 
 /** A stage of the picture's start, noted once as it changes. */
 export function graphicsStage(what: string): void {
@@ -28,8 +29,14 @@ export function graphicsBegan(now = performance.now()): void {
   graphicsStage('the graphics began');
 }
 
+/** The picture was lost: the frames that go on behind the crash screen draw nothing, and never prove a renderer. */
+export function graphicsLost(): void {
+  lost = true;
+}
+
 /** A frame of the world was drawn where it shows. */
 export function worldDrawn(now = performance.now()): void {
+  if (lost) return;
   if (!first) {
     first = now;
     graphicsStage('the world drawn');
