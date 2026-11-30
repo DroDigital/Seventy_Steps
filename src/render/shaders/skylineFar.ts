@@ -162,7 +162,10 @@ vec4 farOutline() {
     col = mix(col, uGlow, on * (1.0 - ${F(FAR.windowAir, 2)} * k)); // a lit window shines through the air that greys the stone about it
   }
   float a = uAlpha * handoff() * mix(${F(FAR.footAlpha, 2)}, 1.0, smoothstep(${F(FAR.foot, 2)}, 0.0, vPos.y));
-  return vec4(col * a, a);
+  // what a part-faded shape lets through is the air before the sky, never the stars, the moon or the cloud on it: it covers them well before
+  // it is whole, and the gap is the starless air (premultiplied: the sky behind keeps 1 - cover)
+  float cover = max(a, smoothstep(0.0, ${F(FAR.starCover, 2)}, a));
+  return vec4(col * a + air * (cover - a), cover);
 }
 
 vec4 farVeil() {
