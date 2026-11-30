@@ -52,6 +52,10 @@ await page.evaluate(async ({ hour, bright }) => {
   const { worldUniforms } = await import('/src/render/worldMaterial.ts');
   const cam = window.camera; // a camera of the script's own, over the game's: window.__cam = { pos, at, fov }
   const original = cam.updateMatrixWorld.bind(cam);
+  // the sky, the far silhouettes and the mist find the eye by the camera's world position: the script's eye, not the game's (2026-11-29: the sky's dome
+  // stood thirty metres under a raised eye, and the half of it below its horizon showed as a dark slab over the land)
+  const where = cam.getWorldPosition.bind(cam);
+  cam.getWorldPosition = (t) => { const v = window.__cam; return v ? t.set(...v.pos) : where(t); };
   cam.updateMatrixWorld = (force) => {
     const v = window.__cam;
     if (v) {

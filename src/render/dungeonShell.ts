@@ -24,6 +24,7 @@ import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { crownStones, portal, turfOf } from './shellBarrow';
 import { dressDoor, dressWall } from './shellFacade';
 import { houseRoom } from './shellHouse';
+import { weather } from './shellRoofs';
 import type { Group } from './siteMeshes';
 
 export interface ShellPiece {
@@ -61,7 +62,7 @@ function cap(r: RoomLayout, c: Rgb, seed: number): THREE.BufferGeometry {
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) p.setY(i, capHeight(r, p.getX(i), p.getZ(i), seed));
   g.computeVertexNormals();
-  return tint(tileUv(g.translate(r.x, top(r), r.z), w, w, 4), c);
+  return weather(tint(tileUv(g.translate(r.x, top(r), r.z), w, w, 4), c), 0.3, 41);
 }
 
 const RIM = 0.9; // the heap's brim above the roof
@@ -141,7 +142,7 @@ function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, heig
     for (let i = 0; i < pos.length; i += 3) uv.push((alongX ? pos[i] : pos[i + 2]) / 4, pos[i + 1] / 4);
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.computeVertexNormals();
-    return tint(g, colour);
+    return weather(tint(g, colour), 0.3, 41);
   };
   return { rock: geo(rockPos, c), turf: geo(turfPos, turf) };
 }

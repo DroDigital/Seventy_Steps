@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { fbm } from '../core/noise';
 import type { RoofForm } from '../data/dungeonShells';
 import { tint, worldUv } from './meshKit';
 import type { Rgb } from './palette';
@@ -42,18 +43,60 @@ export interface RoofSpot {
   gable1: number;
 }
 
-/** Positions of triangles, drawn both ways round, into a geometry with flat normals and world UVs. */
-export function twoSided(tris: number[], c: Rgb, metres = 3): THREE.BufferGeometry {
+/** Triangles split along their longest edge until none is longer than `most` metres (so a colour laid on the corners can vary across a face). */
+export function subdivide(tris: readonly number[], most: number): number[] {
+  const out: number[] = [];
+  const stack: number[][] = [];
+  for (let i = 0; i < tris.length; i += 9) stack.push(tris.slice(i, i + 9));
+  while (stack.length) {
+    const t = stack.pop()!;
+    const p = [t.slice(0, 3), t.slice(3, 6), t.slice(6, 9)];
+    const len = (a: number[], b: number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const edges = [len(p[0], p[1]), len(p[1], p[2]), len(p[2], p[0])];
+    const k = edges.indexOf(Math.max(...edges));
+    if (edges[k] <= most || stack.length + out.length / 9 > 20000) {
+      out.push(...t);
+      continue;
+    }
+    const [a, b, c] = [p[k], p[(k + 1) % 3], p[(k + 2) % 3]];
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    stack.push([...a, ...m, ...c], [...m, ...b, ...c]);
+  }
+  return out;
+}
+
+/**
+ * Weathers a geometry's colour where it lies (2026-11-29, asked: "those repeating textures you can see them clearly repeating"): each
+ * corner darkened or lightened by slow noise of the world, at a scale that is not the texture's, and streaked down a slope, so a roof
+ * or a wall of twenty metres is not the one tile of shingles or boards laid over and over.
+ */
+export function weather(g: THREE.BufferGeometry, amount: number, seed: number): THREE.BufferGeometry {
+  const pos = g.getAttribute('position');
+  const col = g.getAttribute('color');
+  for (let i = 0; i < pos.count; i++) {
+    const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    const broad = fbm(x * 0.09 + y * 0.03, z * 0.09 - y * 0.03, seed, 3) - 0.5; // patches some ten metres across
+    const fine = fbm(x * 0.37, z * 0.37 + y * 0.41, seed + 7, 2) - 0.5; // and a few metres
+    const k = Math.max(0.55, 1 + amount * (broad * 1.6 + fine * 0.8));
+    col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * (k * 0.97 + 0.03 * (1 - broad)));
+  }
+  return g;
+}
+
+/** Positions of triangles, drawn both ways round, into a geometry with flat normals and world UVs; split and weathered (`mottle`, 0: one flat colour). */
+export function twoSided(tris: number[], c: Rgb, metres = 3, mottle = 0.35): THREE.BufferGeometry {
   const pos: number[] = [];
-  for (let i = 0; i < tris.length; i += 9) {
-    const [a, b, d] = [tris.slice(i, i + 3), tris.slice(i + 3, i + 6), tris.slice(i + 6, i + 9)];
+  const src = mottle > 0 ? subdivide(tris, 2.4) : tris;
+  for (let i = 0; i < src.length; i += 9) {
+    const [a, b, d] = [src.slice(i, i + 3), src.slice(i + 3, i + 6), src.slice(i + 6, i + 9)];
     pos.push(...a, ...b, ...d, ...a, ...d, ...b);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
   g.computeVertexNormals();
-  return tint(worldUv(g, { x: 0, z: 0 }, metres), c);
+  const out = tint(worldUv(g, { x: 0, z: 0 }, metres), c);
+  return mottle > 0 ? weather(out, mottle, Math.round(metres * 17)) : out;
 }
 
 export interface RoofPieces {

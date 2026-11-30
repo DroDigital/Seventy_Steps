@@ -224,7 +224,7 @@ void main() {
   if (uCanopy > 0.001) col = mix(col, canopy(d, uTime, col), uCanopy);
   float belly = smoothstep(0.3, 0.75, cn2 * 0.8 + cn * 0.3); // the lightning lights a ceiling in its structure, not as a wash
   col += vec3(0.8, 0.85, 1.0) * uFlash * ((0.5 + 0.5 * exp(-rise * 3.0)) * (1.0 - 0.6 * ov) + (0.3 + 1.4 * belly) * cloud * ov);
-  if (h < 0.0) col = uFogColor;
+  col = mix(col, uFogColor, smoothstep(0.03, -0.09, h)); // below the horizon the mist (2026-11-29: a hard cut at the horizon showed as a line across the sky from a hilltop, now the land has hills)
   gl_FragColor = vec4(mix(uFogColor, col, uOpen), 1.0);
 }
 `;
