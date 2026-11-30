@@ -47,7 +47,7 @@ function root(b: Builder, x: number, y: number, z: number, a: number, r0: number
 }
 
 /** The chunk's base cover as a geometry per material (foliage: plants; stone: pebbles; wood: roots), built a few props at a time. */
-export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: readonly RoadSeg[], done: (cover: Partial<Record<PropMat, THREE.BufferGeometry>>) => void): Generator<void, void> {
+export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: readonly RoadSeg[], done: (cover: Partial<Record<PropMat, THREE.BufferGeometry>>) => void, walls: readonly Contact[] = []): Generator<void, void> {
   const cover = COVER[region.biome.texture];
   const [leaf, stone, wood] = [new Builder(true), new Builder(), new Builder(true, true)]; // (the roots are wood, which culls: both windings)
   const own = region.id in REGION_COVER;
@@ -82,6 +82,24 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         }
       }
       if (++spent % BATCH === 0) yield;
+    }
+    // 2026-11-29: along a dungeon's walls and the feet of its banks (world/dungeonContacts.ts), weeds and stones the length of each, on the outside
+    for (const [k, c] of walls.entries()) {
+      const rng = createRng(Math.round(c.x * 13 + c.z * 7) + k);
+      const n = Math.min(48, Math.round(2 * (c.hx + c.hz) * 0.9 * lush));
+      for (let i = 0; i < n; i++) {
+        const along = rng() * 2 * (c.hx + c.hz);
+        const out = 0.06 + rng() * rng() * c.reach * 0.7;
+        const [x, z] = along < 2 * c.hx ? [c.x - c.hx + along, c.z + (rng() < 0.5 ? -1 : 1) * (c.hz + out)] : [c.x + (rng() < 0.5 ? -1 : 1) * (c.hx + out), c.z - c.hz + (along - 2 * c.hx)]; // a side as long as it is: the long sides' 2hx, the ends' 2hz (Codex's review of PR #338: the ends ran twice past the footprint)
+        if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z)) continue;
+        const y = surface(x, z);
+        if (y < WORLD.seaLevel) continue;
+        let roll = rng();
+        const kind: Kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
+        if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue;
+        plantAt(kind, leaf, stone, rng, x, y, z);
+      }
+      if (k % 8 === 7) yield;
     }
   }
   const out: Partial<Record<PropMat, THREE.BufferGeometry>> = {};

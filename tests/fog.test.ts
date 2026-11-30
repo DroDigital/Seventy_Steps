@@ -17,7 +17,7 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
       expect(f.density, id).toBeGreaterThan(0);
       expect(f.density * 20, id).toBeLessThan(3.2); // never a wall along the ground: 20 m of the thickest still lets a twentieth through
       expect(f.height, id).toBeGreaterThan(0.5);
-      expect(f.height, id).toBeLessThanOrEqual(3); // a low mist: roofs, trees and the sky stand clear of it
+      expect(f.height, id).toBeLessThanOrEqual(4); // a low mist: roofs, trees and the sky stand clear of it (3 until 2026-11-29's thicker mist, data/fogs.ts THICKEN)
       expect(f.haze, id).toBeGreaterThanOrEqual(0);
       expect(f.haze, id).toBeLessThan(0.01);
       expect(f.moon, id).toBeGreaterThanOrEqual(0);
@@ -34,7 +34,7 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
       expect(FOGS[r.id].color, r.id).toEqual(LOOKS[r.id].mist);
       if (r.id === 'slumber_stairs') expect(Math.max(...FOGS[r.id].color), r.id).toBeLessThan(0.2); // round 123: no land to see through it, and asked for "eerie and dark": the stairs' mist swallows the light
       else expect(Math.max(...FOGS[r.id].color), r.id).toBeGreaterThan(0.3);
-      expect(FOGS[r.id].density, r.id).toBeLessThanOrEqual(0.075); // a third of what it was
+      expect(FOGS[r.id].density, r.id).toBeLessThanOrEqual(0.1); // under half of what it was (0.075 until 2026-11-29: asked for thicker mist, data/fogs.ts THICKEN)
     }
     const dark = dungeonFogOf('hub').color;
     expect(Math.max(...dark)).toBeLessThan(0.3); // a crypt's is dark

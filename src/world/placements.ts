@@ -130,7 +130,7 @@ export interface WorldLayout {
 }
 
 const EMPTY: ChunkStatics = { colliders: [], pads: [], dungeons: [], spawns: [] };
-const PAD = { sign: [4, 6], gate: [5, 6], tome: [2.5, 4], ally: [3, 4], dungeon: 12 } as const;
+const PAD = { sign: [4, 6], gate: [5, 6], tome: [2.5, 4], ally: [3, 4], dungeon: 12, skirt: 4 } as const; // (2026-11-29: a dungeon's ground is held level `skirt` past its rooms, under its banks, then eases out by `dungeon`: the land's hills rose over a sunk room's bank)
 
 function build(): WorldLayout {
   const w: WorldLayout = { signs: [], gates: [], tomes: [], arenas: [], dungeons: [], spawns: [], pads: [], pieces: [], shortcuts: [], dream: null, errors: [], chunk: () => EMPTY, lay: () => undefined };
@@ -256,7 +256,7 @@ function build(): WorldLayout {
       w.shortcuts.push(...shortcutsOf(layout)); // round 127
       w.pieces.push(...pieces);
       for (const p of parts) if (p.solid) collide(partCollider(p));
-      addPad({ kind: 'rect', rect: layout.rect, blend: PAD.dungeon, level: layout.base });
+      addPad({ kind: 'rect', rect: layout.rect, blend: PAD.dungeon, level: layout.base, hold: PAD.skirt });
       bucket(layout.rect, (k) => k.dungeons.push(layout));
       const [caches, boxed] = [echoCaches(def), roundCaches(def)];
       for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id)));

@@ -99,6 +99,11 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/dungeonTraps.ts', decl: 'DUNGEON_TRAPS', shape: 'properties', keep: dungeons }, // (2026-11-27: each dungeon's traps and the shape of its pits)
   { file: 'src/data/dungeonLooks.ts', decl: 'KIT_PILLARS', shape: 'properties', keep: kept('kits') },
   { file: 'src/data/dungeonLooks.ts', decl: 'KIT_LOOKS', shape: 'properties', keep: kept('kits') }, // (round 122: the Stairs of Slumber's kits' own looks)
+  { file: 'src/data/relief.ts', decl: 'RELIEF', shape: 'properties', keep: regions }, // (2026-11-29: each realm's hills, the dungeons' outsides)
+  { file: 'src/data/dungeonSkins.ts', decl: 'DUNGEON_SKINS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/dungeonShells.ts', decl: 'DUNGEON_HOUSES', shape: 'properties', keep: dungeons },
+  { file: 'src/data/dungeonShells.ts', decl: 'BARROW_CROWNS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/dungeonShells.ts', decl: 'KIT_HOUSES', shape: 'properties', keep: kept('kits') },
 ];
 
 export const rest: readonly string[] = [];

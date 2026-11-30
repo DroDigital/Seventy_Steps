@@ -44,7 +44,10 @@ type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'inlay' | 'beam' | 'cl
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 /** What a piece is drawn with: a kit's texture, or (marked `+`) the same drawn a little nearer than it is, for relief that stands 6 to 15 cm off a wall's face. */
 export type Group = KitTexture | 'glow' | 'glow+' | 'cloth+' | 'faint' | `${KitTexture}+`;
-type Origin = { x: number; z: number }; // where a dungeon's world-space UVs count from
+type Origin = { x: number; z: number };
+/** 2026-11-29 (asked: the floors' textures "clearly repeating"): what has no pattern never repeats, and what has one is mirrored at random a repeat at a time (shaders/world.ts `sampleMap`). Panelling and shingles keep their way up (their light falls one way). */
+const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
+const MIRRORED: ReadonlySet<string> = new Set(['slab', 'cobble', 'tile', 'stone', 'brick', 'wood', 'plaster']); // where a dungeon's world-space UVs count from
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
 const materials = new Map<string, THREE.ShaderMaterial>();
 const material = (group: Group): THREE.ShaderMaterial => {
@@ -52,7 +55,7 @@ const material = (group: Group): THREE.ShaderMaterial => {
   if (!m) {
     const relief = group.endsWith('+');
     const texture = (relief ? group.slice(0, -1) : group) as KitTexture | 'glow' | 'cloth' | 'faint';
-    const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 } : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint } : { texture, vary: 0.7, ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }) };
+    const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 } : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint } : { texture, vary: 0.7, bomb: UNPATTERNED.has(texture), mirror: MIRRORED.has(texture), ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }) };
     m = createWorldMaterial({ seed: 8, vertexColors: true, ...o });
     if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); // nearer by a pixel's slope, however slanted the view: the PS1's snapping moves a face's depth by up to that, and the wall behind showed through it
     materials.set(group, m);

@@ -21,7 +21,7 @@ import { chunkOf, regionAt } from './worldMap';
 /** Every ground a step may land on: the region textures (a region's 'water' texture is a solid ground drawn as water, and reads as slab; 'water' here is the sea's shallows), a road, and the boards and cobbles of the dungeons. */
 export type GroundKind = GroundTexture | 'road' | 'boards' | 'cobble';
 
-const OF_KIT: Record<string, GroundKind> = { wood: 'boards', mud: 'mud', cobble: 'cobble', flesh: 'flesh', rot: 'rot', brick: 'cobble', shingle: 'gravel', rock: 'stone', slab: 'slab', stone: 'stone' };
+const OF_KIT: Record<string, GroundKind> = { wood: 'boards', panel: 'boards', mud: 'mud', cobble: 'cobble', flesh: 'flesh', rot: 'rot', brick: 'cobble', shingle: 'gravel', rock: 'stone', slab: 'slab', stone: 'stone', tile: 'slab' }; // (2026-11-29: tile, a dungeon's own floor: data/dungeonSkins.ts)
 const OF_TEXTURE: Record<string, GroundKind> = { grass: 'grass', mud: 'mud', sand: 'sand', snow: 'snow', dirt: 'dirt', gravel: 'gravel', leaves: 'leaves', flesh: 'flesh', rot: 'rot', slab: 'slab', stone: 'stone', water: 'slab' };
 
 /** The hash and value noise of the ground shader (shaders/common.ts NOISE_GLSL), in the same arithmetic. */

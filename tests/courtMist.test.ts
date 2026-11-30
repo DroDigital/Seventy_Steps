@@ -48,8 +48,8 @@ describe('the mist of a court', () => {
       expect(whole.height, boss).toBeCloseTo(base.height * m.height, 6);
       expect(fogOf(a.region, false, { boss, share: 0 }), boss).toEqual(base);
       expect(fogOf(a.region, false, { boss, share: 0.5 }).density, boss).toBeGreaterThan(base.density);
-      expect(whole.density, `${boss}: no blanket (a fight keeps its contrast)`).toBeLessThanOrEqual(0.16);
-      expect(whole.height, `${boss}: a low mist, the roofs and the sky clear above it`).toBeLessThanOrEqual(4);
+      expect(whole.density, `${boss}: no blanket (a fight keeps its contrast)`).toBeLessThanOrEqual(0.22); // (0.16 until 2026-11-29: every realm's mist thickened, data/fogs.ts THICKEN)
+      expect(whole.height, `${boss}: a low mist, the roofs and the sky clear above it`).toBeLessThanOrEqual(5.2); // (4 until 2026-11-29's deeper mist)
     }
     expect(FOGS.hub).toBeDefined();
   });
