@@ -66,7 +66,7 @@ export interface FxParams {
   shockAt: number; // ...and how far it has gone, in picture heights
   blur: number; // low-res pixels the edges blur by
   strange: number; // 0..1: how wrong the stars are
-  spin: number; // radians a second the wrong stars spin about the zenith (`spinOf`): by the true stress, wild only at the last
+  spin: number; // radians a second the wrong stars spin about the pole (`spinOf`): by the true stress, wild only at the last
   fovBreatheDeg: number;
   skew: number;
   detune: number; // cents
