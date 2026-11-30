@@ -11,6 +11,8 @@ import { hostId, pilotOf } from '../src/systems/seats';
 import { beyondReach, targetsOf } from '../src/systems/targets';
 import { place, scriptedGame, steps } from './helpers';
 import { createClaimWatch } from '../src/core/coopInput';
+import { createRumbler } from '../src/core/rumble';
+import { createRumbleFx } from '../src/render/rumbleFx';
 import { GUN } from '../src/data/tuning';
 import { deathblow } from './worldHelpers';
 
@@ -222,5 +224,34 @@ describe('local co-op', () => {
     const list = (a: boolean) => [{ key: 'browser:0:Mine', reading: pad(a) }, { key: 'shell:0:Mine', reading: pad(a) }];
     host('browser:0:Mine', list(false));
     expect(host('browser:0:Mine', list(true))).toBeNull();
+  });
+
+  it('a companion’s shot that kills pays into the host’s purse (the kill lands with the host’s hand the game’s)', () => {
+    const { g, deepOne } = scriptedGame();
+    joinCompanion(g);
+    const id = companionOf(g);
+    const at = g.ecs.c.transform.get(deepOne)!.pos;
+    place(g, id, at.x, at.z - 4, 0);
+    g.ecs.c.health.get(deepOne)!.hp = 1;
+    const purse = g.player.echoes;
+    g.coop!.input = hold({}, 'shoot');
+    stepGame(g, emptyInput());
+    g.coop!.input = emptyInput();
+    steps(g, 40);
+    expect(g.ecs.c.health.get(deepOne)!.hp).toBe(0);
+    expect(g.player.echoes).toBeGreaterThan(purse);
+    expect(g.player).toBe(g.coop!.host);
+  });
+
+  it('a companion’s rumble, disposed of, hears nothing more', () => {
+    const { g } = scriptedGame();
+    joinCompanion(g);
+    const rumbler = createRumbler(() => undefined);
+    const fx = createRumbleFx(g, () => 0, rumbler, () => g.coop!.seat.id);
+    g.events.emit('Vanquished', { entity: 0, name: 'x' });
+    expect(rumbler.live).toBeGreaterThan(0);
+    fx.dispose();
+    g.events.emit('Vanquished', { entity: 0, name: 'x' });
+    expect(rumbler.live).toBe(0);
   });
 });

@@ -49,7 +49,7 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
 
   const end = (): void => {
     pad?.release();
-    rumble?.rumbler.stop(performance.now());
+    rumble?.dispose(); // (its listeners go with it: a companion called again has a rumble of its own)
     [pad, rumble, lost, name] = [null, null, false, ''];
     state = 'off';
     redrawMenu();

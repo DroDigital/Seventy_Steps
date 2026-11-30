@@ -15,7 +15,7 @@ import { BOSS, COMBAT } from '../data/tuning';
 import { raycast } from '../world/colliders';
 import { moveDef } from './actions';
 import type { ShotDef } from '../data/moves';
-import { capsuleGap2, strike, targetsOf } from './combat';
+import { capsuleGap2, strike, targetsOf, type Blow } from './combat';
 import { isAbsent, type Game } from './components';
 import { falloff, scatterAt, shotDamage } from './gun';
 import { asSeat } from './seats';
@@ -70,11 +70,13 @@ export function shotSystem(g: Game): void {
   for (const [id, a] of actor) {
     const shot = moveDef(a)?.shot;
     if (!shot || a.frozen || a.frame !== shot.frame || isAbsent(g, id)) continue;
-    asSeat(g, id, () => fire(g, id, shot)); // (a companion's shot spends its own rounds and follows its own lock: seats.ts)
+    const hit = asSeat(g, id, () => fire(g, id, shot)); // (a companion's shot spends its own rounds and follows its own lock: seats.ts)...
+    if (hit) strike(g, id, hit.target, hit.blow); // ...and lands with the investigator's hand the game's again, so a kill is paid and counted as theirs
   }
 }
 
-function fire(g: Game, id: Entity, shot: ShotDef): void {
+/** The shot leaving the muzzle: the round spent, its line, what it meets; the blow it lands, for the caller to strike with. */
+function fire(g: Game, id: Entity, shot: ShotDef): { target: Entity; blow: Blow } | null {
   const { transform } = g.ecs.c;
   const mine = id === g.player.id;
   const tr = transform.get(id)!;
@@ -88,10 +90,10 @@ function fire(g: Game, id: Entity, shot: ShotDef): void {
   const { along, target } = firstHit(g, id, from, dir, shot.range);
   const end = { x: from.x + dir.x * shot.range * along, y: from.y + dir.y * shot.range * along, z: from.z + dir.z * shot.range * along };
   g.events.emit('Shot', { shooter: id, from, to: end, target });
-  if (target === null) return;
+  if (target === null) return null;
   const [d, level] = [along * shot.range, mine ? g.player.gun : 0];
   const share = mine && g.ecs.c.fight.has(target) ? BOSS.shot : 1; // a horror takes a share of it (round 60)
   const damage = (mine ? shotDamage(shot.damage, d, level) : shot.damage) * share;
   const kept = mine ? falloff(d, level) : 1;
-  strike(g, id, target, { damage, poise: shot.poise * kept * share, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true });
+  return { target, blow: { damage, poise: shot.poise * kept * share, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true } };
 }

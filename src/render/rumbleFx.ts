@@ -13,7 +13,7 @@ import { createRumbler, type Rumbler } from '../core/rumble';
 import type { V3 } from '../core/geom';
 import { RUMBLE, type PulseSpec } from '../data/rumble';
 import { HURT, IMPACT } from '../data/tuning';
-import type { Game } from '../systems/components';
+import type { Game, GameEvents } from '../systems/components';
 import { blowWeight, landedBlow, LANDS } from './audio/impact';
 import { HEART } from './feel';
 
@@ -21,6 +21,8 @@ export interface RumbleFx {
   /** Mixes and sends this frame's rumble; `gain` is the Vibration setting, `held` stops it (a pause, a menu, the title). */
   update(gain: number, held: boolean): void;
   readonly rumbler: Rumbler;
+  /** Lets go of every event it listens to and stops the motors (a companion sent home: ui/coopSession.ts). */
+  dispose(): void;
 }
 
 /** `a` and `b` mixed `k` of the way (0..1). */
@@ -35,6 +37,8 @@ export const groundShare = (d: number): number => (d <= RUMBLE.near ? 1 : d >= R
 /** `own`: false for a companion's controller (local co-op, ui/coopSession.ts): it feels its own body's blows and wounds, not the host's heart, and always (its hand is on a pad). */
 export function createRumbleFx(g: Game, now: () => number = () => performance.now(), rumbler: Rumbler = createRumbler(), who?: () => number): RumbleFx {
   const me = who ?? ((): number => g.coop?.host.id ?? g.player.id);
+  const offs: (() => void)[] = [];
+  const events = { on: <K extends keyof GameEvents>(type: K, handler: (e: GameEvents[K]) => void): void => void offs.push(g.events.on(type, handler)) };
   const felt = (): boolean => !!who || deviceInUse() === 'pad';
   const add = (spec: PulseSpec, scale = 1, delay = 0): void => void (felt() && rumbler.add(spec, now(), scale, delay));
   const ground = (at: V3, scale = 1): void => {
@@ -42,7 +46,7 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
     if (p) add(RUMBLE.ground, scale * groundShare(Math.hypot(at.x - p.x, at.z - p.z)));
   };
 
-  g.events.on('Hit', (e) => {
+  events.on('Hit', (e) => {
     if (e.attacker === me() && !e.lingering) {
       const l = landedBlow(g, e);
       if (l && LANDS.includes(l.outcome)) add(between(RUMBLE.land[0], RUMBLE.land[1], (blowWeight(l) - 0.5) / (IMPACT.weight.most - 0.5)));
@@ -59,28 +63,32 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
     const max = g.ecs.c.health.get(me())?.max ?? 100;
     add(between(RUMBLE.hurt[0], RUMBLE.hurt[1], e.damage / (max / 3)));
   });
-  g.events.on('Shot', (e) => void (e.shooter === me() && add(RUMBLE.shot)));
-  g.events.on('DryFire', (e) => void (e.entity === me() && add(RUMBLE.dryFire)));
-  g.events.on('Reloaded', (e) => void (e.entity === me() && add(RUMBLE.reloaded)));
-  g.events.on('Healed', (e) => void (e.entity === me() && add(RUMBLE.healed)));
-  g.events.on('Died', (e) => void (e.entity === me() && add(RUMBLE.died)));
-  g.events.on('LevelUp', () => add(RUMBLE.levelUp));
-  g.events.on('BossEngaged', () => add(RUMBLE.engaged));
-  g.events.on('BossPhase', () => add(RUMBLE.phase));
-  g.events.on('Vanquished', () => add(RUMBLE.vanquished));
-  g.events.on('GateOpened', () => add(RUMBLE.gate));
-  g.events.on('Quaked', (e) => ground(e.at));
-  g.events.on('Erupted', (e) => ground(e.at, 0.8));
-  g.events.on('StrikeLanded', (e) => ground(e.at));
-  g.events.on('WardLanded', (e) => void (!e.mute && !e.hush && ground(e.at, 0.7)));
-  g.events.on('FloorTremor', (e) => ground(e.at, Math.min(1, e.strength)));
+  events.on('Shot', (e) => void (e.shooter === me() && add(RUMBLE.shot)));
+  events.on('DryFire', (e) => void (e.entity === me() && add(RUMBLE.dryFire)));
+  events.on('Reloaded', (e) => void (e.entity === me() && add(RUMBLE.reloaded)));
+  events.on('Healed', (e) => void (e.entity === me() && add(RUMBLE.healed)));
+  events.on('Died', (e) => void (e.entity === me() && add(RUMBLE.died)));
+  events.on('LevelUp', () => add(RUMBLE.levelUp));
+  events.on('BossEngaged', () => add(RUMBLE.engaged));
+  events.on('BossPhase', () => add(RUMBLE.phase));
+  events.on('Vanquished', () => add(RUMBLE.vanquished));
+  events.on('GateOpened', () => add(RUMBLE.gate));
+  events.on('Quaked', (e) => ground(e.at));
+  events.on('Erupted', (e) => ground(e.at, 0.8));
+  events.on('StrikeLanded', (e) => ground(e.at));
+  events.on('WardLanded', (e) => void (!e.mute && !e.hush && ground(e.at, 0.7)));
+  events.on('FloorTremor', (e) => ground(e.at, Math.min(1, e.strength)));
   const omen = (shake: number): void => add({ strong: Math.min(1, shake * RUMBLE.omen.per), weak: 0, ms: RUMBLE.omen.ms });
-  g.events.on('WayOmen', (e) => omen(e.shake));
-  g.events.on('Foreboding', (e) => omen(e.shake));
+  events.on('WayOmen', (e) => omen(e.shake));
+  events.on('Foreboding', (e) => omen(e.shake));
 
   let beats = HEART.beats;
   return {
     rumbler,
+    dispose() {
+      for (const off of offs.splice(0)) off();
+      rumbler.stop(now());
+    },
     update(gain, held) {
       const t = now();
       if (HEART.beats !== beats) { // a stroke of the heart near death, and its softer second
