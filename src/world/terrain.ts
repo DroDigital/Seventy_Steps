@@ -14,7 +14,7 @@ import { chunkOf } from './worldMap';
 function flatten(p: Pad, h: number, x: number, z: number): number {
   const d = padDistance(p, x, z);
   if (d >= p.blend) return h;
-  return h + (p.level - h) * (1 - smoothstep(0, p.blend, d));
+  return h + (p.level - h) * (1 - smoothstep(p.kind === 'rect' ? (p.hold ?? 0) : 0, p.blend, d));
 }
 
 /** The terrain mesh's height: land flattened under sites (dungeon footprints included). */

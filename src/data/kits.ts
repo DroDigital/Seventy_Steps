@@ -6,10 +6,13 @@
  * (world/dungeonParts.ts); only their look changes. Data only.
  */
 
+import { DUNGEON_SKINS } from './dungeonSkins';
 import type { Vec3 } from './tuning';
 
 /** Textures a kit may use (a subset of render/textures.ts's kinds). */
-export type KitTexture = 'stone' | 'slab' | 'wood' | 'rot' | 'flesh' | 'brick' | 'rock' | 'cobble' | 'mud' | 'shingle';
+export type KitTexture = 'stone' | 'slab' | 'wood' | 'rot' | 'flesh' | 'brick' | 'rock' | 'cobble' | 'mud' | 'shingle'
+  | 'clapboard' | 'grass' | 'sand' | 'snow' | 'dirt' | 'gravel' | 'leaves' // (2026-11-29: these seven only outside, on a house's facing and a barrow's turf: render/dungeonShell.ts)
+  | 'plaster' | 'panel' | 'tile'; // (2026-11-29: indoors, a dungeon's own skin: data/dungeonSkins.ts)
 
 /** What a dungeon sounds like inside (render/audio/gameAudio.ts): open ruins keep the region's own ambience. */
 export type KitSound = 'cave' | 'house' | 'drowned' | 'open';
@@ -96,7 +99,17 @@ export const DUNGEON_KITS: Readonly<Record<string, KitId>> = {
   rue_dauseil: 'timber',
 };
 
-export const kitOf = (dungeon: string): DungeonKit => KITS[DUNGEON_KITS[dungeon] ?? 'masonry'];
+const skinned = new Map<string, DungeonKit>();
+
+/** A dungeon's own kit in its own skin (2026-11-29, data/dungeonSkins.ts: its walls, floor and stone its own), one object for every room of it. */
+export function kitOf(dungeon: string): DungeonKit {
+  const id: KitId = DUNGEON_KITS[dungeon] ?? 'masonry';
+  const skin = DUNGEON_SKINS[dungeon];
+  if (!skin) return KITS[id];
+  let k = skinned.get(dungeon);
+  if (!k) skinned.set(dungeon, (k = { ...(KITS[id] as DungeonKit), ...skin }));
+  return k;
+}
 
 /**
  * A room's kit: its own (`kit` in dungeons.ts), else its dungeon's, unless the room is sunk below
@@ -109,4 +122,7 @@ export function roomKitId(dungeon: string, room: { kit?: KitId; sunk: boolean })
   return room.sunk && below ? below : id;
 }
 
-export const roomKit = (dungeon: string, room: { kit?: KitId; sunk: boolean }): DungeonKit => KITS[roomKitId(dungeon, room)];
+export function roomKit(dungeon: string, room: { kit?: KitId; sunk: boolean }): DungeonKit {
+  const id = roomKitId(dungeon, room);
+  return id === (DUNGEON_KITS[dungeon] ?? 'masonry') ? kitOf(dungeon) : KITS[id];
+}
