@@ -50,6 +50,7 @@ vec3 greatStars(vec3 d, float spin) {
   float azP = fract((atan(dot(d, ${vec(E2)}), dot(d, ${vec(E1)})) - spin) / TAU); // where the pixel is in the stars' own frame, in turns
   float row = floor(th / GREAT_CELL);
   float px = ${F(G.pixel)};
+  float thick = clamp(uStars, 1e-4, 1.0); // as many of them as the realm has stars: none where it has none, few where the sky is thin
   vec3 light = vec3(0.0);
   for (int side = 0; side < 2; side++) {
     float r = side == 0 ? row : row + (fract(th / GREAT_CELL) > 0.5 ? 1.0 : -1.0);
@@ -61,7 +62,7 @@ vec3 greatStars(vec3 d, float spin) {
       if (float(j) > ahead) break;
       float c = col + float(j);
       vec3 id = vec3(mod(c, n), r, 91.7);
-      float chance = hash(id) / ${F(G.share)} * ${F(G.by)};
+      float chance = hash(id) / (${F(G.share)} * thick) * ${F(G.by)};
       float lit = smoothstep(chance, chance + ${F(G.kindle)}, uWrong); // it kindles as the mind passes its own depth, and swells from nothing
       if (lit <= 0.0) continue;
       float thS = (r + 0.22 + 0.56 * hash(id + 1.3)) * GREAT_CELL;

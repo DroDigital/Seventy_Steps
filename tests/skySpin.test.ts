@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { HOURS } from '../src/data/hours';
 import { GREAT_STARS, WRONG_STARS } from '../src/data/skyAir';
-import { RENDER } from '../src/data/tuning';
+import { RENDER, SKY } from '../src/data/tuning';
 import { allEffectsOn, computeFx, spinOf, type FxState } from '../src/render/fx';
 import type { RealmLook } from '../src/render/realmLook';
 import { ANOMALY } from '../src/render/palette';
@@ -145,7 +145,13 @@ describe('the stars gone wrong and the great stars among them (2026-11-29, shade
 
   it('kindles the first great star at the first unease and the last before the bottom, none in a sound mind', () => {
     expect(G.by + G.kindle).toBeLessThanOrEqual(1);
-    expect(SKY_FRAG).toMatch(/if \(seen > 0\.0 && uWrong > 0\.001\) col \+= greatStars/);
+    expect(SKY_FRAG).toMatch(/if \(seen > 0\.0 && uWrong > 0\.001 && uStars > 0\.001\) col \+= greatStars/);
+  });
+
+  it('kindles none in a realm with no stars, and fewer where the sky is thin', () => {
+    for (const region of ['kn_yan', 'slumber_stairs']) expect(SKY.regions[region]!.stars, region).toBe(0); // under the earth, and no sky at all: a failing mind hangs no stars there
+    expect(WRONG_GLSL).toMatch(/float thick = clamp\(uStars, 1e-4, 1\.0\);/);
+    expect(WRONG_GLSL).toMatch(/float chance = hash\(id\) \/ \([\d.]+ \* thick\)/); // a cell's star by the realm's own density
   });
 
   it('sizes a great star in pixels of the picture, its glint within the rings of the sky a pixel asks', () => {
