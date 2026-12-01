@@ -21,12 +21,15 @@ export interface FogDef {
   wind: readonly [x: number, z: number]; // metres a second it drifts
 }
 
+/** Every realm's mist thickened again (2026-11-29, asked: "up the global fog density again to make everything even more atmospheric"): its low mist denser and a little deeper, so it wraps the foot of a house or a barrow, and its haze thicker, so the far land melts sooner. */
+export const THICKEN = { density: 1.4, height: 1.3, haze: 1.35 } as const;
+
 const fog = (density: number, height: number, region: string, patchy: number, o: Partial<Pick<FogDef, 'haze' | 'moon' | 'wind'>> = {}): FogDef => ({
-  density,
-  height,
+  density: density * THICKEN.density,
+  height: height * THICKEN.height,
   color: lookOf(region).mist,
   patchy,
-  haze: o.haze ?? 0.0035,
+  haze: (o.haze ?? 0.0035) * THICKEN.haze,
   moon: o.moon ?? 0.8,
   wind: o.wind ?? [0.3, 0.15],
 });

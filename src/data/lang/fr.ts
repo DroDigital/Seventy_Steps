@@ -2,6 +2,7 @@
 
 import type { Key } from './en';
 import { FR_KEEPSAKES } from './keepsakes/fr';
+import { FR_COOP } from './coop/fr';
 import { FR_PAGES } from './pages/fr';
 import { FR_MAP } from './map/fr';
 import { FR_SCREENS } from './screens/fr';
@@ -158,6 +159,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'mounts.whyItchDlc': 'Choisissez le fichier de déverrouillage de l’automobile téléchargé sur itch.io.',
   'mounts.importDlc': 'Importer le DLC',
   'mounts.dlcInstalled': 'DLC de l’automobile installé.',
+  'mounts.dlcNotFound': 'Steam n’indique pas le DLC de l’automobile comme acheté et installé.',
   'mounts.invalidDlc': 'Choisissez le fichier .seventysteps-dlc extrait du téléchargement de l’automobile.',
   'mounts.importDlcError': 'Impossible d’importer le DLC. Veuillez réessayer.',
   'mounts.included': "Inclus dans le jeu de base",
@@ -214,6 +216,9 @@ export const FR: Readonly<Record<Key, string>> = {
   'crash.copyFail': "Copie impossible",
   'crash.logs': "Ouvrir les journaux",
   'crash.quit': "Quitter",
+  'crash.renderer.line': "L'image était dessinée avec {name}. Si elle se perd encore, le jeu peut s'éveiller en dessinant avec {next}.",
+  'crash.renderer.try': "S'éveiller avec {next}",
+  'crash.renderer.waking': "Éveil…",
   'demo.tag': "DÉMO",
   'demo.closed': "Ce chemin mène au jeu complet. La démo s’en tient à l’université et à Arkham.",
   'demo.end.title': "LA FIN DE LA DÉMO",
@@ -467,4 +472,5 @@ export const FR: Readonly<Record<Key, string>> = {
   ...FR_SCREENS, // the Elder Sign's screens (1.5.0)
   ...FR_MAP, // the map's words (1.5.0)
   ...FR_KEEPSAKES, // the keepsakes' words (2026-11-29)
+  ...FR_COOP, // local co-op's words (2026-11-30)
 };

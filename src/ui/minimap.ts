@@ -16,7 +16,8 @@ import { realmOf } from '../world/mapData';
 import { regionAt } from '../world/worldMap';
 import { BONE, el, GOLD, setText } from './hudKit';
 import { HOUR_LABEL } from './hourCards';
-import { drawBeacon } from './leadMark';
+import { beaconPlace, drawBeacon } from './leadMark';
+import type { MapView } from './mapView';
 import { workArt } from './mapArt';
 import { UNIT, type MapPainter } from './mapPainter';
 
@@ -104,9 +105,27 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
       drawDial(ctx, yaw);
       drawBeacon(ctx, view, currentLead(g)?.at ?? null, realmOf(region), 'round', UNIT.mini, 'lead', yaw); // upright, set where the turned picture puts them (round 60)
       for (const m of markersHere(g)) drawBeacon(ctx, view, m, realmOf(region), 'round', UNIT.mini, 'marker', yaw); // the investigator's own markers, each with its arrow
+      drawMate(ctx, g, view, yaw);
       const r = SIZE / 2 - 1;
       north.style.left = `${SIZE / 2 + Math.sin(yaw) * r}px`;
       north.style.top = `${SIZE / 2 - Math.cos(yaw) * r}px`;
     },
   };
+}
+
+/** A companion (local co-op, systems/coop.ts) as a small lozenge of brass on the minimap, at its rim when it is further off; red while struck down. */
+function drawMate(ctx: CanvasRenderingContext2D, g: Game, view: MapView, yaw: number): void {
+  const c = g.coop;
+  const at = c && !c.aboard && c.away <= 0 ? g.ecs.c.transform.get(c.seat.id)?.pos : undefined;
+  const p = at && beaconPlace(view, at, 'round', yaw);
+  if (!p) return;
+  ctx.save();
+  ctx.translate(Math.round(p.x), Math.round(p.y));
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = c!.downed > 0 ? '#d2674f' : '#a8935f';
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 1;
+  ctx.fillRect(-2.5, -2.5, 5, 5);
+  ctx.strokeRect(-2.5, -2.5, 5, 5);
+  ctx.restore();
 }

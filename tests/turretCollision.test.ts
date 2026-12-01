@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { turret } from '../src/render/houseExtras';
 import { roofAt } from '../src/render/houseRoof';
+import { turretSpot } from '../src/render/houseShape';
 import { propCollider, type Prop } from '../src/world/props';
 
 const colour = [0.5, 0.5, 0.5] as const;
@@ -12,7 +13,7 @@ describe('house turret collision envelope', () => {
     if (collider.kind !== 'obox') throw new Error('house must have a box collider');
     const top = 0.4 + house.h;
     const profile = [[-house.d - 0.2, top - 0.2], [0, top + 4], [house.d + 0.2, top - 0.2]] as const; // a steep slate gable
-    const pieces = turret(side, house.w, house.d, profile, colour, colour, colour, colour);
+    const pieces = turret(turretSpot(side, house.w, house.d), profile, colour, colour, colour, colour);
     for (const geometry of [...pieces.wall, ...pieces.roof, ...pieces.trim]) {
       const positions = geometry.getAttribute('position');
       for (let i = 0; i < positions.count; i++) {

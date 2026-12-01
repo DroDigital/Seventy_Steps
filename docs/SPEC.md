@@ -12,7 +12,7 @@ Built with Claude Code, one phase per session. At the start of each session, rea
 - No asset files. Textures, sprites, meshes, and audio are all generated in code. (The exceptions asked for since are listed in `CLAUDE.md`; 2026-11-29: the adversaries' models, `docs/CREATURE_MODELS.md`.)
 - Creatures are data, not classes. A typical entity is 15–30 lines of data. Bosses get phase scripts, and those are data too.
 - Dependencies are limited to `three`, `typescript`, `vite`, and `vitest`. Ask before adding anything else.
-- Out of scope: multiplayer, skeletal animation, imported models/textures, mobile. (2026-11-29, asked for: the adversaries alone may be skinned meshes on skeletons, built from free CC0 or CC BY sources and code, `docs/CREATURE_MODELS.md` §4 and §5; everything else stays as written.)
+- Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile. (2026-11-29, asked for: the adversaries alone may be skinned meshes on skeletons, built from free CC0 or CC BY sources and code, `docs/CREATURE_MODELS.md` §4 and §5; everything else stays as written.)
 
 ## 1. Stack & architecture
 - TypeScript (strict) + Three.js (WebGL2) + Vite, with Vitest for tests. Runs in the browser, with keyboard/mouse and the Gamepad API for input.

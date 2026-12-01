@@ -9,14 +9,17 @@
  * Round 80: it answers the weather and the hours (render/atm/sky.ts): a cloud ceiling that closes in rain and storm (`uOver`) and a bank over the moon on a clear night (`uVeil`) with the thin cloud's ring,
  * a cloud belly lit by the lightning in its structure; an afterglow, a false dawn and stars that wheel (`uHour`, `uTurn`); heat lightning on a far horizon (`uHeat`); the moon swollen and soured by a failing mind,
  * and the Alignment, the stars fallen into the Elder Sign (`uOmen`; shaders/skyOmen.ts).
- * 2026-11-25: a failing mind's stars spin about the zenith (`uCrawl`, summed on the CPU at the pace fx.ts `spinOf` sets: still in a sound mind, wild at the last),
- * and a fast one is drawn with a streak behind it (`uTrail`, `stars`).
+ * 2026-11-25: a failing mind's stars spin (`uCrawl`, summed on the CPU at the pace fx.ts `spinOf` sets: still in a sound mind, wild at the last),
+ * and a fast one is drawn with a streak behind it (`uTrail`, `stars`). 2026-11-29: they turn about the pole the night wheels on, not the zenith, the ones gone wrong
+ * are the anomaly colours and streak into them, and the great stars kindle among them (shaders/skyWrong.ts).
  */
 
 import { HOURS } from '../../data/hours';
+import { WRONG_STARS } from '../../data/skyAir';
 import { COSMOS_GLSL } from './skyCosmos';
 import { OMEN_GLSL } from './skyOmen';
 import { SKY_TONE_GLSL } from './skyTone';
+import { WRONG_AXIS, WRONG_GLSL } from './skyWrong';
 
 const F = (n: number): string => n.toFixed(2);
 
@@ -42,7 +45,7 @@ uniform float uClouds; // cover
 uniform float uHaze; // the horizon's moonlit glow
 uniform float uOpen; // 0 under a roof or in a dungeon: the fog's colour alone
 uniform float uWrong; // 0..1: a failing mind's stars, which crowd, flicker and take the wrong colour
-uniform float uCrawl; // radians they have spun about the zenith: summed on the CPU at the pace the mind sets (sky.ts, fx.ts spinOf), so a change in it changes the pace, never the place
+uniform float uCrawl; // radians they have spun about their axis (shaders/skyWrong.ts): summed on the CPU at the pace the mind sets (sky.ts, fx.ts spinOf), so a change in it changes the pace, never the place
 uniform float uTrail; // radians of that spin a fast star's streak shows behind it (0: none; at most WRONG_STARS.streak)
 uniform float uFlicker; // the phase their flicker has quickened by, summed the same way
 uniform float uFlash; // a lightning stroke's light on the sky (lightning.ts)
@@ -116,6 +119,7 @@ float meteor(vec3 d, float t) {
 ${COSMOS_GLSL}
 ${OMEN_GLSL}
 ${SKY_TONE_GLSL}
+${WRONG_GLSL}
 
 // the stars wheel about the pole the sky turns on
 vec3 wheel(vec3 d, float ang) {
@@ -125,32 +129,35 @@ vec3 wheel(vec3 d, float ang) {
 }
 
 #define STREAK_TAPS 24
-// The stars where the mind's spin has carried them (uCrawl, about the zenith) and the hours have wheeled them (uTurn, about the pole): a star is a lit cell
-// of their own frame. A fast one is drawn with a streak behind it: the places it passed in the last of its motion (uTrail), tapped under a star's width apart
-// and fading from the head. .x the light (0: none), .yzw the cell.
-vec4 stars(vec3 d) {
-  vec3 k = normalize(vec3(${HOURS.pole.map(F).join(', ')}));
-  float c = cos(uTurn);
-  mat3 wheelM = mat3(c) + sin(uTurn) * mat3(0.0, k.z, -k.y, -k.z, 0.0, k.x, k.y, -k.x, 0.0) + (1.0 - c) * outerProduct(k, k); // wheel(v, uTurn) as a matrix
+// The stars where the mind's spin (uCrawl) and the hours (uTurn) have carried them, both about the pole: a star is a lit cell of their own frame.
+// A fast one is drawn with a streak behind it: the places it passed in the last of its motion (uTrail), tapped under a star's width apart
+// and fading from the head. .x the light (0: none), .yzw the cell; tail: how far back along its streak the pixel lies (0: the head).
+vec4 stars(vec3 d, out float tail) {
+  vec3 k = vec3(${WRONG_AXIS.map((x) => x.toFixed(4)).join(', ')});
   float taps = 1.0;
   float back = 0.0;
   if (uTrail > 0.0) {
-    taps = min(1.0 + ceil(uTrail * sqrt(max(1.0 - d.y * d.y, 0.0)) * 230.0 / 0.7), float(STREAK_TAPS)); // a star travels uTrail x its circle's radius
+    float kd = dot(k, d);
+    taps = min(1.0 + ceil(uTrail * sqrt(max(1.0 - kd * kd, 0.0)) * 230.0 / 0.7), float(STREAK_TAPS)); // a star travels uTrail x its circle's radius
     back = uTrail / max(taps - 1.0, 1.0);
   }
-  vec3 v = vec3(d.x * cos(uCrawl) - d.z * sin(uCrawl), d.y, d.x * sin(uCrawl) + d.z * cos(uCrawl)); // the head: where the spin has carried them
-  float cb = cos(back);
-  float sb = sin(back);
+  vec3 v = about(k, uTurn - uCrawl) * d * 230.0; // the head: where the wheel and the spin have carried them
+  mat3 stepBack = about(k, back);
   float thr = 1.0 - 0.006 * uStars * (1.0 + 2.2 * uWrong); // and they crowd in
   vec4 best = vec4(0.0);
+  tail = 0.0;
   for (int i = 0; i < STREAK_TAPS; i++) {
     if (float(i) >= taps) break;
-    vec3 cell = floor(wheelM * v * 230.0);
+    vec3 cell = floor(v);
     if (hash(cell) >= thr) {
-      float lit = (0.35 + 0.65 * hash(cell + 3.1)) * (1.0 - 0.75 * float(i) / max(taps - 1.0, 1.0));
-      if (lit > best.x) best = vec4(lit, cell);
+      float along = float(i) / max(taps - 1.0, 1.0);
+      float lit = (0.35 + 0.65 * hash(cell + 3.1)) * (1.0 - 0.75 * along);
+      if (lit > best.x) {
+        best = vec4(lit, cell);
+        tail = along;
+      }
     }
-    v = vec3(v.x * cb + v.z * sb, v.y, v.z * cb - v.x * sb); // a step back along the spin: where they were
+    v = stepBack * v; // a step back along the spin: where they were
   }
   return best;
 }
@@ -179,14 +186,18 @@ void main() {
 
   vec3 fig = vec3(0.0); // the Alignment: the stars fallen into a figure, which does not spin
   if (uOmen > 0.001 && dot(d, normalize(uOmenAt)) > 0.88) fig = omenLight(d);
-  vec4 st = uOpen > 0.001 && lift * (1.0 - cloud) > 0.0 ? stars(d) : vec4(0.0); // spun about the sky, and not where they were
+  float seen = uOpen > 0.001 ? lift * (1.0 - cloud) : 0.0;
+  float tail = 0.0;
+  vec4 st = seen > 0.0 ? stars(d, tail) : vec4(0.0); // spun about the sky, and not where they were
   vec3 cell = st.yzw;
   float s = hash(cell);
-  float star = st.x * (1.0 - 0.85 * fig.z * uOmen);
+  float hush = 1.0 - 0.85 * fig.z * uOmen;
   float deep = 0.4 + 0.25 * uWrong; // a failing mind's stars gutter out between their flickers, each at one to three times the quickening
   float twinkle = max(0.0, 1.0 - deep + deep * sin(uTime * (1.3 + 2.5 * hash(cell + 7.7)) + uFlicker * floor(1.0 + 3.0 * hash(cell + 5.3)) + s * 60.0));
-  vec3 starColor = mix(vec3(0.78, 0.8, 0.82), vec3(0.86, 0.7, 0.95), step(0.85, hash(cell + 9.3)) * uWrong); // and some are the wrong colour
-  col += starColor * star * twinkle * lift * (1.0 - cloud);
+  float gone = step(1.0 - ${F(WRONG_STARS.tinted)} * uWrong, hash(cell + 9.3)); // more of them are the wrong colours the further the mind has sunk...
+  vec3 starColor = mix(vec3(0.78, 0.8, 0.82), wrongHue(hash(cell + 2.3), ${F(WRONG_STARS.pale)} * (1.0 - tail)), gone); // ...pale at the head, the colour itself down the streak
+  col += starColor * st.x * (1.0 + ${F(WRONG_STARS.glow)} * gone) * hush * twinkle * seen;
+  if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
   col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h) * (1.0 - cloud);
 
   float clear = lift * (1.0 - cloud) * smoothstep(0.0, 0.2, h);
@@ -224,7 +235,7 @@ void main() {
   if (uCanopy > 0.001) col = mix(col, canopy(d, uTime, col), uCanopy);
   float belly = smoothstep(0.3, 0.75, cn2 * 0.8 + cn * 0.3); // the lightning lights a ceiling in its structure, not as a wash
   col += vec3(0.8, 0.85, 1.0) * uFlash * ((0.5 + 0.5 * exp(-rise * 3.0)) * (1.0 - 0.6 * ov) + (0.3 + 1.4 * belly) * cloud * ov);
-  if (h < 0.0) col = uFogColor;
+  col = mix(col, uFogColor, smoothstep(0.03, -0.09, h)); // below the horizon the mist (2026-11-29: a hard cut at the horizon showed as a line across the sky from a hilltop, now the land has hills)
   gl_FragColor = vec4(mix(uFogColor, col, uOpen), 1.0);
 }
 `;

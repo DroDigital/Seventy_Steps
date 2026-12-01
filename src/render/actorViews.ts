@@ -42,6 +42,7 @@ import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
 import { lightFlame } from './lantern';
 import { lanternGain } from './lanternLife';
+import { isPilot, pilotOf } from '../systems/seats';
 
 interface View {
   figure: Figure;
@@ -199,7 +200,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const falling = id === g.player.id && move !== 'death' ? g.player.falling : null; // over an edge, before the death at the foot of it (round 54)
     const water = falling?.water;
     const drop = falling ? { t: (falling.frame + alpha) / SIM.hz, spin: falling.spin, sea: water ? { since: water.entered < 0 ? -1 : (falling.frame + alpha - water.entered) / SIM.hz, held: water.grab < 0 ? 0 : (falling.frame + alpha - water.grab) / SIM.hz } : undefined } : undefined;
-    pose(f, { move, def, frame, speed, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: id === g.player.id ? g.player.weapon : undefined });
+    const pilot = pilotOf(g, id); // the investigator's hand, or a companion's (local co-op: systems/seats.ts)
+    pose(f, { move, def, frame, speed, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
     if (id === g.player.id) (applyGrasp(f.handR), setFinaleHand(f.handR));
     if (f.pipe && f.mouth && v.act === 'lounge' && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -215,23 +217,24 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
     }
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
-    if (f.arms && id === g.player.id) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
+    if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
       if (f.held?.drawn) v.drawnUntil = time + 0.7;
-      const shown = g.player.weapon === 'cane' && time < v.drawnUntil ? 'cane_drawn' : g.player.weapon;
+      const shown = pilot.weapon === 'cane' && time < v.drawnUntil ? 'cane_drawn' : pilot.weapon;
       for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown;
     }
-    if (f.props && id === g.player.id) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what the off-hand takes up
-    if (f.gun && id === g.player.id) {
+    if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what the off-hand takes up
+    if (f.gun && pilot) {
       const drawn = f.held ? f.held.props.includes('gun') : move === 'shoot' || move === 'reload'; // (his clips say when: playerPose.ts) the revolver comes out of its holster for a shot or a reload, and goes back (round 22)
       f.gun.visible = drawn;
       if (f.holstered) f.holstered.visible = !drawn;
     }
-    if (id === g.player.id) (mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0)); // (round 116: the lantern swung from how his belt truly moves)
-    const flash = id === g.player.id ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
+    if (id === g.player.id) (mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0));
+    else if (pilot) swingLantern(f, v.swing, time, !!a && a.hitstop > 0); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
+    const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);
     if (f.flame && id === g.player.id) flame = f.flame.getWorldPosition(flameAt); // posed: it tumbles with a roll
-    if (f.flameMesh && id === g.player.id) lightFlame(f.flameMesh, lanternGain(g, alpha));
+    if (f.flameMesh && pilot) lightFlame(f.flameMesh, lanternGain(g, alpha)); // (a companion's flame burns as the investigator's does)
     if (f.flash && id === g.player.id) muzzle = f.flash.getWorldPosition(muzzleAt); // the barrel's tip, wherever the arm has it
     if (person) {
       const me = g.ecs.c.transform.get(g.player.id);

@@ -4,7 +4,7 @@
  */
 
 import { lookOf, type DungeonLook, type PillarForm } from '../data/dungeonLooks';
-import { DUNGEON_KITS, KITS, type DungeonKit, type KitId } from '../data/kits';
+import { DUNGEON_KITS, kitOf, type DungeonKit, type KitId } from '../data/kits';
 import { kitIdOfRoom, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { loreOf } from './hallLore';
 import type { Rgb } from './palette';
@@ -21,6 +21,6 @@ export function tinted(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb): (kit
   const tint = lookOf(d.def.id, own, own).tint;
   return (kit) => {
     const c = colour(kit);
-    return tint && kit === KITS[own] ? [Math.min(1, c[0] * tint[0]), Math.min(1, c[1] * tint[1]), Math.min(1, c[2] * tint[2])] : c;
+    return tint && kit === kitOf(d.def.id) ? [Math.min(1, c[0] * tint[0]), Math.min(1, c[1] * tint[1]), Math.min(1, c[2] * tint[2])] : c;
   };
 }

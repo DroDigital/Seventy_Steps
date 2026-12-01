@@ -6,3 +6,4 @@ export function createItchAutomobileDlc(sha256: string): {
   ownsItchAutomobileDlc: typeof ownsItchAutomobileDlc;
   importItchAutomobileDlc: typeof importItchAutomobileDlc;
 };
+export function importOffered(build: { channel: string; edition: string; steamDlcId: number | undefined }): boolean;

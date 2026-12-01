@@ -2,6 +2,7 @@
 
 import type { Key } from './en';
 import { DE_KEEPSAKES } from './keepsakes/de';
+import { DE_COOP } from './coop/de';
 import { DE_PAGES } from './pages/de';
 import { DE_MAP } from './map/de';
 import { DE_SCREENS } from './screens/de';
@@ -158,6 +159,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'mounts.whyItchDlc': 'Wählt die Freischaltdatei für den Motorwagen aus eurem itch.io-Download.',
   'mounts.importDlc': 'DLC importieren',
   'mounts.dlcInstalled': 'Motorwagen-DLC installiert.',
+  'mounts.dlcNotFound': 'Steam meldet die Motorwagen-DLC nicht als erworben und installiert.',
   'mounts.invalidDlc': 'Wähle die entpackte .seventysteps-dlc-Datei aus dem Motorwagen-Download.',
   'mounts.importDlcError': 'Der DLC konnte nicht importiert werden. Versuche es erneut.',
   'mounts.included': "Im Basisspiel enthalten",
@@ -214,6 +216,9 @@ export const DE: Readonly<Record<Key, string>> = {
   'crash.copyFail': "Kopieren fehlgeschlagen",
   'crash.logs': "Protokolle öffnen",
   'crash.quit': "Beenden",
+  'crash.renderer.line': "Gezeichnet wurde mit {name}. Geht das Bild erneut verloren, kann das Spiel stattdessen mit {next} zeichnen.",
+  'crash.renderer.try': "Mit {next} erwachen",
+  'crash.renderer.waking': "Erwacht …",
   'demo.tag': "DEMO",
   'demo.closed': "Dieser Weg führt ins volle Spiel. Die Demo bleibt bei der Universität und Arkham.",
   'demo.end.title': "DAS ENDE DER DEMO",
@@ -467,4 +472,5 @@ export const DE: Readonly<Record<Key, string>> = {
   ...DE_SCREENS, // the Elder Sign's screens (1.5.0)
   ...DE_MAP, // the map's words (1.5.0)
   ...DE_KEEPSAKES, // the keepsakes' words (2026-11-29)
+  ...DE_COOP, // local co-op's words (2026-11-30)
 };

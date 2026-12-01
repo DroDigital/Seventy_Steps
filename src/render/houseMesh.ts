@@ -8,15 +8,16 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createRng, type Rng } from '../core/rng';
-import { houseAddons, type HouseAddons } from '../world/houseAddons';
+import type { Rng } from '../core/rng';
+import type { HouseAddons } from '../world/houseAddons';
 import type { Prop } from '../world/props';
 import { box, tileUv, tint } from './meshKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { PropMat, SolidPiece } from './propShapes';
-import { houseLookOf, type HouseLook } from '../data/houseLooks';
+import type { HouseLook } from '../data/houseLooks';
 import { boards, cornerBoards, cupola, doorHood, dormers, noExtra, turret, widowWalk, type Extra } from './houseExtras';
 import { roof } from './houseRoof';
+import { gableWindowY, houseShape, ridgeDrop, stackSpot, turretSpot, wingProfile } from './houseShape';
 import { portico, stack } from './civicForms';
 
 const TRIM: Rgb = scaleRgb(BASE.bone, 1.1);
@@ -109,11 +110,10 @@ function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutt
 function wing(part: NonNullable<HouseAddons['wing']>, tone: Rgb, rng: Rng, look: HouseLook, inner: number, stone: Rgb): { walls: THREE.BufferGeometry; footing: THREE.BufferGeometry; roof: THREE.BufferGeometry; gables: THREE.BufferGeometry; win: ReturnType<typeof windows> } {
   const { side, ww, wwd, hw, at, z0 } = part; // (at: its middle, along x, sunk a little into the wall it joins; z0: flush with the back, so its front stands behind the house's)
   const topw = 0.4 + hw;
-  const rh = wwd * 0.9;
   const walls = tileUv(box(ww * 2, hw, wwd * 2, at, 0.4 + hw / 2, z0, tone), ww * 2, hw);
   const out = Math.abs(at) + ww + 0.2; // round 116: a footing of its own from the house's (`inner`, its half breadth) out past its walls, as the house's is, so the wing no longer stands 25 cm over the ground
   const footing = tileUv(box(out - inner, 0.7, wwd * 2 + 0.4, (side * (out + inner)) / 2, 0.05, z0, stone), out - inner, 0.7);
-  const r = roof([[-wwd - 0.3, topw - 0.2], [0, topw + rh], [wwd + 0.3, topw - 0.2]], ww, 0.3, topw, wwd);
+  const r = roof(wingProfile(part), ww, 0.3, topw, wwd);
   r.roof.translate(at, 0, z0);
   r.gables.translate(at, 0, z0);
   tileUv(r.gables, 1, 1);
@@ -124,61 +124,26 @@ function wing(part: NonNullable<HouseAddons['wing']>, tone: Rgb, rng: Rng, look:
 
 /** A house's pieces, in its realm's look (round 111: data/houseLooks.ts; with no region, round 35's). */
 export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
-  const rng = createRng(p.seed);
-  const look = houseLookOf(region);
-  const extra = createRng(p.seed * 13 + 5); // what a realm adds draws from its own stream, so a house without it is as it was
-  const style = p.style ?? 'clapboard';
-  const { w, d } = p;
-  const h = style === 'hovel' ? Math.min(p.h, 3.4) : style === 'brick' ? p.h + 1.5 : p.h;
-  const [wx, wd] = style === 'hovel' ? [w * 0.75, d * 0.75] : [w, d];
-  const top = 0.4 + h; // the eaves
-  const tone0 = scaleRgb(mixRgb(BASE.bone, BASE.seaGrey, 0.25 + 0.35 * rng()), 1.25);
-  const tone = style === 'clapboard' || style === 'hovel' ? scaleRgb(mixRgb(pick(rng, look.paints), tone0, 0.35), 1.2) : tone0; // each house its own paint (round 35)
+  const shape = houseShape(p, c, region); // its size, roof and what stands on it, planned (2026-11-29: houseShape.ts)
+  const { rng, extra, look, style, h, wx, wd, top, wallTint, flat, rh, over, profile, ridge, roofTint, stacks, stackC, addons, turretSide, crown } = shape;
   const wallMat: PropMat = style === 'clapboard' ? 'clapboard' : style === 'brick' ? 'brick' : style === 'stone' ? 'stone' : 'wood';
-  const wallTint = style === 'brick' ? scaleRgb(pick(rng, look.bricks), 1.25) : style === 'stone' ? scaleRgb(c, 0.95 + 0.12 * (rng() - 0.5)) : tone;
   const walls = tileUv(box(wx * 2, h, wd * 2, 0, 0.4 + h / 2, 0, wallTint), wx * 2, h);
   const footing = tileUv(box(wx * 2 + 0.4, 0.7, wd * 2 + 0.4, 0, 0.05, 0, scaleRgb(c, 0.7)), wx * 2, 0.7);
-
-  const flat = style === 'stone' && !look.steep; // round 111: Ulthar's stone houses have steep slate roofs
-  const pitch = (style === 'stone' ? 1.25 : 0.78) + 0.45 * rng(); // steep and shallow roofs
-  const rh = (style === 'brick' ? wd * 1.15 : style === 'hovel' ? wd * 0.6 : wd * 0.95) * pitch;
-  const over = style === 'stone' ? 0.2 : 0.25 + 0.2 * rng();
-  const form = rng();
-  const profile: [number, number][] =
-    flat
-      ? [[-wd - 0.05, top], [-wd + 0.01, top + 0.6], [wd - 0.01, top + 0.6], [wd + 0.05, top]]
-      : style === 'clapboard' && form < look.gambrel
-        ? [[-wd - over, top - 0.2], [-wd * 0.62, top + rh * 0.78], [0, top + rh], [wd * 0.62, top + rh * 0.78], [wd + over, top - 0.2]] // a gambrel
-        : style !== 'hovel' && style !== 'stone' && form > 1 - look.saltbox
-          ? [[-wd - over, top - 0.2], [-wd * 0.25, top + rh], [wd + over, top - 0.2]] // a saltbox: the ridge off the middle, one slope long and shallow
-          : [[-wd - over, top - 0.2], [0, top + rh], [wd + over, top - 0.2]];
-  const ridge = profile.reduce((a, q) => (q[1] > a[1] ? q : a));
-  const sag = flat ? 0 : (style === 'hovel' ? 0.25 : 0) + look.sag;
-  if (sag) ridge[1] -= sag;
   const { roof: roofGeo, gables } = roof(profile, wx, flat ? 0 : over, top, wd);
-  const roofTint = flat ? scaleRgb(c, 0.8) : scaleRgb(pick(rng, look.roofs), 1.15);
 
   const chimneys: THREE.BufferGeometry[] = [];
-  const drawn = style === 'brick' ? [-1, 1] : flat ? [] : rng() < 0.2 ? [] : [rng() < 0.5 ? -1 : 1];
-  const stacks = p.civic === 'nave' || p.civic === 'stack' ? [] : drawn; // (a church's nave and a mill's shed have no hearth's chimney: 2026-11-28)
-  const smoke = stacks.map((s): [number, number, number] => [s * wx * 0.7, top + rh + 1.3, -wd * 0.2]); // the top of each stack
-  const stackC = scaleRgb(pick(extra, look.bricks), 1.05); // round 117: a chimney is the town's brick, not all one pale stone
-  for (const s of stacks) chimneys.push(tileUv(box(0.8, rh + 1.6, 0.8, s * wx * 0.7, top + (rh + 1.6) / 2 - 0.3, -wd * 0.2, stackC), 0.8, rh + 1.6), box(1.08, 0.2, 1.08, s * wx * 0.7, top + rh + 1.35, -wd * 0.2, scaleRgb(stackC, 0.8))); // and its cap, standing a hand and more out of it
+  const smoke = stacks.map((s): [number, number, number] => [stackSpot(s, wx, wd).x, top + rh + 1.3, stackSpot(s, wx, wd).z]); // the top of each stack
+  for (const s of stacks) {
+    const { x, z } = stackSpot(s, wx, wd);
+    chimneys.push(tileUv(box(0.8, rh + 1.6, 0.8, x, top + (rh + 1.6) / 2 - 0.3, z, stackC), 0.8, rh + 1.6), box(1.08, 0.2, 1.08, x, top + rh + 1.35, z, scaleRgb(stackC, 0.8))); // and its cap, standing a hand and more out of it
+  }
 
-  // Round 111: what the realm adds, from its own draws: a turret at a gable end, a widow's walk or a cupola on the ridge. A turret stands on the
-  // side its house's wing is not on (round 110's wing is walled, so the two must not meet); the side is drawn either way, as it was.
-  const addons = houseAddons(p); // its wing, bay and porch, from their own stream: the very parts the colliders hold (round 110)
-  const turreted = style !== 'hovel' && !flat && extra() < look.turret;
-  const sideDraw: 1 | -1 | 0 = turreted ? (extra() < 0.5 ? -1 : 1) : 0;
-  const turretSide: 0 | 1 | -1 = turreted ? (addons.wing ? (-addons.wing.side as 1 | -1) : sideDraw) : 0;
-  const onRidge = style === 'hovel' || flat ? 0 : extra();
   const adds: Extra[] = [];
-  if (turretSide) adds.push(turret(turretSide, wx, wd, profile, wallTint, roofTint, TRIM, PANE));
-  if (!flat && style !== 'hovel' && extra() < look.dormer) adds.push(dormers(profile, wx, wd, extra, wallTint, TRIM, PANE)); // round 117
-  const crown = flat ? undefined : p.civic === 'walk' || p.civic === 'cupola' ? p.civic : undefined; // a town's named building wears what its tale says (2026-11-28)
-  if (crown === 'walk' || (!crown && onRidge && onRidge < look.walk)) adds.push(widowWalk(ridge[1], ridge[0], TRIM));
-  else if (crown === 'cupola' || (!crown && onRidge && onRidge < look.walk + look.cupola)) adds.push(cupola(ridge[1], ridge[0], wallTint, roofTint, TRIM, PANE));
-  const front = p.civic === 'portico' ? portico(p, wd, top, TRIM, c) : undefined;
+  if (turretSide) adds.push(turret(turretSpot(turretSide, wx, wd), profile, wallTint, roofTint, TRIM, PANE));
+  if (shape.dormers.length) adds.push(dormers(shape.dormers, wallTint, TRIM, PANE)); // round 117
+  if (crown === 'walk') adds.push(widowWalk(ridge[1], ridge[0], ridgeDrop(profile, 0.6), TRIM));
+  else if (crown === 'cupola') adds.push(cupola(ridge[1], ridge[0], ridgeDrop(profile, 0.65), wallTint, roofTint, TRIM, PANE));
+  const front = p.civic === 'portico' ? portico(p, wd, top, profile, TRIM, c) : undefined;
   if (front) adds.push(front);
   if (p.civic === 'stack') { // a mill's stack, standing well over its ridge
     const st = stack(wx, wd, ridge[1], stackC);
@@ -224,9 +189,13 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
     if (rng() < look.lit + 0.05) glowing.push({ geo: paneBox(1.3, 1.0, 0.06, bx, by + 0.15, wd + 0.67, seed), at: [bx, by + 0.15, wd + 1.19], glass: [bx, by + 0.15, wd + 0.67], pane: seed });
     else extras.push(box(1.3, 1.0, 0.06, bx, by + 0.15, wd + 0.67, PANE));
   }
-  if (!flat) for (const side of [-1, 1]) { // a small window in each gable, up under the ridge
+  if (!flat) for (const side of [-1, 1] as const) { // a small window in each gable, up under the ridge
     if (side === turretSide) continue; // behind the turret
-    const y = top + rh * 0.3;
+    const y = gableWindowY(shape, side);
+    if (y === null) { // no room for it under the roof, or over a wing's (2026-11-29: a hovel's poked through its sagging ridge, and a wing's roof buried half of one); its draw is kept
+      rng();
+      continue;
+    }
     for (const k of [-1, 1]) extras.push(box(0.12, 0.1, 0.76, side * (wx + 0.05), y + k * 0.33, 0, TRIM), box(0.12, 0.56, 0.1, side * (wx + 0.05), y, k * 0.33, TRIM)); // its frame: four bars about the glass, none over it (the depth fight audit)
     const seed = seedOf(side * wx, y, 0, wx, wd);
     const gx = side * (wx + GLASS + 0.04);

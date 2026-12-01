@@ -20,11 +20,12 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startGraphics } from './graphics.js';
 import { iconPng } from './icon.js';
-import { importItchAutomobileDlc, ITCH_DLC_EXTENSION, ownsItchAutomobileDlc } from './itchDlc.js';
+import { importItchAutomobileDlc, importOffered, ITCH_DLC_EXTENSION, ownsItchAutomobileDlc } from './itchDlc.js';
 import { rescanWait } from './padRescan.js';
 import { serveFrom } from './serve.js';
-import { bundleEdition, channel, edition, startSteam, steamAchieve, steamBinding, steamEarly, steamOwnsAutomobileDlc, steamOwnsChariotDlc } from './steam.js';
+import { automobileDlcAppId, bundleEdition, channel, edition, startSteam, steamAchieve, steamBinding, steamEarly, steamOwnsAutomobileDlc, steamOwnsChariotDlc } from './steam.js';
 
 const ORIGIN = 'app://seventy-steps';
 const DEV = process.argv.includes('--dev');
@@ -32,7 +33,7 @@ const SMOKE = process.argv.includes('--smoke-test'); // starts, reaches the titl
 const SMOKE_LATE = Number(process.env.SMOKE_LATE) || 150; // seconds a smoke test waits for its title before it gives up (tools/smoke_packaged.mjs sets it under its own timeout: Rosetta starts slowly)
 const URL_TO_OPEN = DEV ? 'http://localhost:5173/' : `${ORIGIN}/`;
 const GAME_PAGE = 'https://digitaldro.itch.io/seventy-steps'; // the one page the game may open (src/data/links.ts says the same; tests/demo.test.ts)
-const canImportAutomobileDlc = channel() === 'itch' && edition() === 'full';
+const canImportAutomobileDlc = importOffered({ channel: channel(), edition: edition(), steamDlcId: automobileDlcAppId() }); // itch.io, or a build Steam cannot vouch for the car in
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // the theme sounds at once
 // Ubuntu 23.10+ AppArmor blocks Chromium's userns sandbox (electron#41066). Steam/itch ship a folder,
@@ -43,9 +44,10 @@ if (SMOKE) {
   app.setPath('userData', mkdtempSync(join(tmpdir(), 'seventy-steps-smoke-'))); // a check never touches a player's saves, window or logs
   if (process.env.SMOKE_SOFTWARE_GL) for (const [k, v] of [['use-gl', 'angle'], ['use-angle', 'swiftshader'], ['enable-unsafe-swiftshader', ''], ['ignore-gpu-blocklist', '']]) app.commandLine.appendSwitch(k, v || undefined); // a machine with no GPU (CI on Linux)
 }
-if (steamEarly(app.isPackaged)) app.exit(0); // a release build started outside Steam is started again through it (round 47: steam.js)
+const leaving = steamEarly(app.isPackaged) || (!SMOKE && !DEV && !app.requestSingleInstanceLock()); // a release build started outside Steam is started again through it (round 47: steam.js); a second start (Steam launching again) only brings the first forward
+if (leaving) app.exit(0);
+else startGraphics({ app, ipcMain, file: join(app.getPath('userData'), 'graphics.json'), write: (file, text) => writeWhole(file, text) }); // the renderer chosen after a lost picture, set before the app is ready (2026-11-30: graphics.js); not by a start that leaves, which would spend its trial
 if (process.platform === 'win32') app.setAppUserModelId('com.digitaldro.seventysteps'); // the taskbar groups and names the window as the game's own
-if (!SMOKE && !DEV && !app.requestSingleInstanceLock()) app.exit(0); // a second start (Steam launching again) only brings the first forward
 app.on('second-instance', () => {
   const win = BrowserWindow.getAllWindows()[0];
   if (!win) return;
@@ -168,7 +170,7 @@ function open() {
 ipcMain.handle('desktop:quit', () => app.quit());
 // An achievement earned: the game keeps it itself, and Steam is told when it is there (round 47: steam.js).
 ipcMain.handle('desktop:achieve', (_e, id) => steamAchieve(String(id)));
-// The full itch game reads its local unlock file. Steam continues to use its own ownership check.
+// A build that offers the import reads its local unlock file; a Steam build with the car's DLC id uses Steam's own check.
 ipcMain.handle('desktop:automobile-dlc', () => canImportAutomobileDlc
   ? ownsItchAutomobileDlc(app.getPath('userData')) : steamOwnsAutomobileDlc());
 ipcMain.handle('desktop:chariot-dlc', () => steamOwnsChariotDlc());

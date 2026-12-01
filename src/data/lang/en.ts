@@ -6,6 +6,7 @@
  */
 
 import { EN_KEEPSAKES } from './keepsakes/en';
+import { EN_COOP } from './coop/en';
 import { EN_PAGES } from './pages/en';
 import { EN_MAP } from './map/en';
 import { EN_SCREENS } from './screens/en';
@@ -167,6 +168,7 @@ export const EN = {
   'mounts.whyItchDlc': 'Choose the motor car unlock file from your itch.io download.',
   'mounts.importDlc': 'Import DLC',
   'mounts.dlcInstalled': 'Motor car DLC installed.',
+  'mounts.dlcNotFound': 'Steam does not report the motor car DLC as owned and installed.',
   'mounts.invalidDlc': 'Choose the .seventysteps-dlc file extracted from your motor car download.',
   'mounts.importDlcError': 'The DLC could not be imported. Please try again.',
   'mounts.included': 'Included in the base game',
@@ -225,6 +227,9 @@ export const EN = {
   'crash.copyFail': 'Could not copy',
   'crash.logs': 'Open logs',
   'crash.quit': 'Quit',
+  'crash.renderer.line': 'It was drawn with {name}. If the picture is lost again, the game can wake drawing with {next} instead.',
+  'crash.renderer.try': 'Wake with {next}',
+  'crash.renderer.waking': 'Waking…',
   // the demo (systems/demo.ts, ui/demoEnd.ts; round 56)
   'demo.tag': 'DEMO',
   'demo.closed': 'That way leads into the full game. The demo keeps to the university and Arkham.',
@@ -487,6 +492,7 @@ export const EN = {
   ...EN_SCREENS, // the Elder Sign's screens (1.5.0)
   ...EN_MAP, // the map's words (1.5.0)
   ...EN_KEEPSAKES, // the keepsakes' words (2026-11-29)
+  ...EN_COOP, // local co-op's words (2026-11-30)
 } as const satisfies Record<string, string>;
 
 export type Key = keyof typeof EN;

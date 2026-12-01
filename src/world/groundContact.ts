@@ -10,6 +10,7 @@ import { fbm } from '../core/noise';
 import { GROUND_CONTACT as G } from '../data/fxTuning';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
+import { dungeonContactsNear } from './dungeonContacts';
 import { toBoxFrame } from './colliders';
 import { worldColliders, type Prop } from './props';
 
@@ -87,6 +88,7 @@ export function* contactsNearChunkJob(cx: number, cz: number, done: (contacts: C
       yield;
     }
   }
+  out.push(...dungeonContactsNear(cx, cz)); // (2026-11-29: a dungeon's walls and banks mark the ground at their feet as a house does)
   done(out);
 }
 

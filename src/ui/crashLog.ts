@@ -62,14 +62,15 @@ export function graphicsName(): string {
   return graphics;
 }
 
-/** What a bug report needs: when, what ran it, how it was set, and the record. */
-export function crashReport(kind: string, detail?: string): string {
+/** What a bug report needs: when, what ran it, how it was set, and the record; `shell`: the desktop shell's lines on the GPU (desktop/graphics.js). */
+export function crashReport(kind: string, detail?: string, shell?: string): string {
   const gl = graphicsName();
   return scrub([ // (pasted in public: no home folder's name, e-mail address or query key goes with it: ui/scrub.ts)
     `Seventy Steps ${typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev'}${EDITION === 'demo' ? ' demo' : ''} crash report: ${kind}`,
     new Date().toISOString(),
     `${navigator.userAgent}${desktop ? ' (desktop shell)' : ''}`,
     `graphics: ${gl} · screen ${screen.width}x${screen.height} @${window.devicePixelRatio}x · window ${innerWidth}x${innerHeight}`,
+    shell ? `the desktop shell:\n${shell}` : '',
     detail ? `\n${detail}` : '',
     '\nthe last errors and warnings:',
     ...lines,

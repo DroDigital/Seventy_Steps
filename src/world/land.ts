@@ -1,12 +1,13 @@
 /**
  * The bare land (spec §3D): each region's seeded noise heightfield from its biome, blended across
  * region borders so the ground stays continuous, and sinking to the sea floor beyond the coast.
- * Sites and dungeons flatten it afterwards (terrain.ts). Pure: no Three.js.
+ * Each realm's relief (relief.ts) lifts it into hills. Sites and dungeons flatten it afterwards (terrain.ts). Pure: no Three.js.
  */
 
 import { fbm } from '../core/noise';
 import { REGIONS, type RegionDef } from '../data/regions';
 import { WORLD } from '../data/tuning';
+import { reliefHeight } from './relief';
 import { chunkKey, chunkOf, regionRect, regionsNearChunk, voidDistance, type Rect } from './worldMap';
 
 export const smoothstep = (a: number, b: number, x: number): number => {
@@ -36,7 +37,7 @@ function nearOf(cx: number, cz: number): readonly Near[] {
 /** A region's own heightfield at (x, z). */
 function biomeHeight(n: Near, x: number, z: number): number {
   const b = n.region.biome;
-  return b.base + b.amp * (fbm(x / b.scale, z / b.scale, n.seed, b.octaves) * 2 - 1);
+  return b.base + b.amp * (fbm(x / b.scale, z / b.scale, n.seed, b.octaves) * 2 - 1) + reliefHeight(n.region, n.rect, x, z); // (2026-11-29: and its relief's hills, relief.ts)
 }
 
 /** How much a region owns (x, z): 1 inside, 0.5 on its border, fading over WORLD.blend either side. */

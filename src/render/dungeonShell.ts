@@ -4,21 +4,31 @@
  * roofs and against its outer walls (steep, so feet stop at the band dungeonParts.ts sets), leaving
  * only its mouth; a building raises a pitched roof over each of its rooms at ground level or above;
  * ruins stand bare. Inside, a roof of beams hangs dark timbers under the boards. Pure geometry.
+ * 2026-11-29: a mound is a barrow grown over with its realm's ground (shellBarrow.ts), a building a house of its town
+ * (shellHouse.ts, shellFacade.ts, data/dungeonShells.ts).
  */
 
 import * as THREE from 'three';
 import { fbm } from '../core/noise';
-import type { DungeonKit } from '../data/kits';
+import { hash2 } from '../core/rng';
+import { BARROW_CROWNS, houseShell } from '../data/dungeonShells';
+import { roomKitId, type DungeonKit } from '../data/kits';
+import { getRegion } from '../data/regions';
 import { DUNGEON } from '../data/tuning';
-import { floorRange, kitOfRoom, roomAt, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
+import { floorRange, kitOfRoom, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { MOUND_BAND, MOUND_FOOT, type BoxPart, type Part } from '../world/dungeonParts';
 import { bankEnds, grounded, outerFace, sweeps, type BankEnd } from '../world/moundBanks';
 import { DIRS } from '../world/worldMap';
 import { box, tileUv, tint } from './meshKit';
-import { scaleRgb, type Rgb } from './palette';
+import { mixRgb, scaleRgb, type Rgb } from './palette';
+import { crownStones, portal, turfOf } from './shellBarrow';
+import { dressDoor, dressWall } from './shellFacade';
+import { houseRoom } from './shellHouse';
+import { weather } from './shellRoofs';
+import type { Group } from './siteMeshes';
 
 export interface ShellPiece {
-  texture: 'rock' | 'mud' | 'shingle' | 'wood';
+  texture: Group;
   geo: THREE.BufferGeometry;
 }
 
@@ -28,20 +38,31 @@ const top = (r: RoomLayout): number => floorRange(r)[1] + DUNGEON.height;
 /** Rough earth: a small offset that is the same wherever two pieces meet. */
 const lumpAt = (x: number, z: number, seed: number): number => fbm(x * 0.21, z * 0.21, seed, 2) - 0.5;
 
+/** A room's barrow's own swell: how high its crown rises (some low, some heaped high) and where its hump leans (2026-11-29: every heap was one dome). */
+function swellOf(r: RoomLayout, seed: number): { up: number; lean: [number, number] } {
+  const h = (k: number): number => hash2(seed + r.i * 13, r.j * 7 + k, 83);
+  return { up: (1.5 + r.half * 0.1) * (0.55 + 1.1 * h(0)), lean: [(h(1) - 0.5) * 0.5, (h(2) - 0.5) * 0.5] };
+}
+
+/** The height of a room's barrow over its walls' top at (x, z) of its own frame (0 at its middle); `rim` its brim's level. */
+export function capHeight(r: RoomLayout, x: number, z: number, seed: number): number {
+  const w = 2 * r.half + DUNGEON.wall;
+  const { up, lean } = swellOf(r, seed);
+  const edge = Math.max(Math.abs(x), Math.abs(z)) / (w / 2); // 0 in the middle, 1 at the rim
+  const hump = Math.max(0, 1 - Math.hypot(x / (w / 2) - lean[0], z / (w / 2) - lean[1]) * 0.9);
+  const lump = fbm((r.x + x) * 0.07, (r.z + z) * 0.07, seed, 3);
+  return RIM + (1 - edge * edge) * (up * (0.55 + 0.6 * hump) + lump * 2.2) + lumpAt(r.x + x, r.z + z, seed) * (1 - edge ** 4); // level with the banks' brim at its rim (round 19: it stood up to half a metre off it)
+}
+
 /** A lumpy cap of earth over a room's roof, higher in the middle, meeting the heaped sides at the walls. */
 function cap(r: RoomLayout, c: Rgb, seed: number): THREE.BufferGeometry {
   const w = 2 * r.half + DUNGEON.wall;
   const n = Math.max(4, Math.round(w / 2.5));
   const g = new THREE.PlaneGeometry(w, w, n, n).rotateX(-Math.PI / 2);
   const p = g.getAttribute('position');
-  for (let i = 0; i < p.count; i++) {
-    const [x, z] = [p.getX(i), p.getZ(i)];
-    const edge = Math.max(Math.abs(x), Math.abs(z)) / (w / 2); // 0 in the middle, 1 at the rim
-    const lump = fbm((r.x + x) * 0.07, (r.z + z) * 0.07, seed, 3);
-    p.setY(i, RIM + (1 - edge * edge) * (1.5 + r.half * 0.1 + lump * 2.2) + lumpAt(r.x + x, r.z + z, seed) * (1 - edge ** 4)); // level with the banks' brim at its rim (round 19: it stood up to half a metre off it)
-  }
+  for (let i = 0; i < p.count; i++) p.setY(i, capHeight(r, p.getX(i), p.getZ(i), seed));
   g.computeVertexNormals();
-  return tint(tileUv(g.translate(r.x, top(r), r.z), w, w, 4), c);
+  return weather(tint(tileUv(g.translate(r.x, top(r), r.z), w, w, 4), c), 0.3, 41);
 }
 
 const RIM = 0.9; // the heap's brim above the roof
@@ -65,6 +86,7 @@ const quad = (pos: number[], q: readonly number[][]): void => {
 };
 
 const CORNER_STEPS = 4; // a corner's sweep, in quarter-right-angle steps
+const GRASSED: readonly number[] = [0, 3, 4]; // the bands of a bank's section that are turf: its brim (level with the crown's), its lower slope and its foot
 
 /**
  * Earth and rock heaped against an outer wall: straight along it, swept round a corner the dungeon
@@ -73,7 +95,7 @@ const CORNER_STEPS = 4; // a corner's sweep, in quarter-right-angle steps
  * at a corner two banks crossed in the air like a tent's flaps, and along a row of rooms each lay
  * over the next).
  */
-function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, height: number, c: Rgb, seed: number): THREE.BufferGeometry {
+function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, height: number, c: Rgb, turf: Rgb, seed: number): { rock: THREE.BufferGeometry; turf: THREE.BufferGeometry } {
   const n = DIRS[p.outer!];
   const alongX = n.z !== 0;
   const face = outerFace(p);
@@ -84,15 +106,17 @@ function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, heig
   const cut = (e: BankEnd): number => (e === 'neighbour' ? DUNGEON.wall / 2 : 0);
   const [a0, a1] = alongX ? [p.min.x + cut(ends[0]), p.max.x - cut(ends[1])] : [p.min.z + cut(ends[0]), p.max.z - cut(ends[1])];
   const onFace = (a: number): [number, number] => (alongX ? [a, face] : [face, a]);
-  const band = (x0: number, z0: number, u: readonly [number, number], x1: number, z1: number, v: readonly [number, number], pos: number[]): void => {
+  const rockPos: number[] = [];
+  const turfPos: number[] = [];
+  const into = (k: number): number[] => (GRASSED.includes(k) ? turfPos : rockPos); // (2026-11-29: grown over at its brim and its foot, its stone bare where it is steep)
+  const band = (x0: number, z0: number, u: readonly [number, number], x1: number, z1: number, v: readonly [number, number]): void => {
     for (let k = 0; k < profile.length - 1; k++) {
       const [[o0, y0], [o1, y1]] = [profile[k], profile[k + 1]];
-      quad(pos, [bankPoint(x0, z0, u, o0, y0, seed), bankPoint(x1, z1, v, o0, y0, seed), bankPoint(x1, z1, v, o1, y1, seed), bankPoint(x0, z0, u, o1, y1, seed)]);
+      quad(into(k), [bankPoint(x0, z0, u, o0, y0, seed), bankPoint(x1, z1, v, o0, y0, seed), bankPoint(x1, z1, v, o1, y1, seed), bankPoint(x0, z0, u, o1, y1, seed)]);
     }
   };
-  const pos: number[] = [];
   const steps = Math.max(1, Math.round((a1 - a0) / 2));
-  for (let s = 0; s < steps; s++) band(...onFace(a0 + ((a1 - a0) * s) / steps), out, ...onFace(a0 + ((a1 - a0) * (s + 1)) / steps), out, pos);
+  for (let s = 0; s < steps; s++) band(...onFace(a0 + ((a1 - a0) * s) / steps), out, ...onFace(a0 + ((a1 - a0) * (s + 1)) / steps), out);
   for (const [e, a, sign, end] of [[ends[0], a0, -1, 0], [ends[1], a1, 1, 1]] as const) {
     const [cx, cz] = onFace(a);
     const [tx, tz] = alongX ? [sign, 0] : [0, sign]; // on, past the end
@@ -102,26 +126,29 @@ function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, heig
         const t = (i / CORNER_STEPS) * (Math.PI / 2);
         return [n.x * Math.cos(t) + tx * Math.sin(t), n.z * Math.cos(t) + tz * Math.sin(t)];
       };
-      for (let i = 0; i < CORNER_STEPS; i++) band(cx, cz, turn(i), cx, cz, turn(i + 1), pos);
+      for (let i = 0; i < CORNER_STEPS; i++) band(cx, cz, turn(i), cx, cz, turn(i + 1));
       continue;
     }
     const low = base - 0.4; // closed: the bank's end, down to the ground
     for (let k = 0; k < profile.length - 1; k++) {
       const [[o0, y0], [o1, y1]] = [profile[k], profile[k + 1]];
-      quad(pos, [bankPoint(cx, cz, out, o0, y0, seed), bankPoint(cx, cz, out, o1, y1, seed), [cx + n.x * o1, low, cz + n.z * o1], [cx + n.x * o0, low, cz + n.z * o0]]);
+      quad(into(k), [bankPoint(cx, cz, out, o0, y0, seed), bankPoint(cx, cz, out, o1, y1, seed), [cx + n.x * o1, low, cz + n.z * o1], [cx + n.x * o0, low, cz + n.z * o0]]);
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const uv: number[] = [];
-  for (let i = 0; i < pos.length; i += 3) uv.push((alongX ? pos[i] : pos[i + 2]) / 4, pos[i + 1] / 4);
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.computeVertexNormals();
-  return tint(g, c);
+  const geo = (pos: number[], colour: Rgb): THREE.BufferGeometry => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const uv: number[] = [];
+    for (let i = 0; i < pos.length; i += 3) uv.push((alongX ? pos[i] : pos[i + 2]) / 4, pos[i + 1] / 4);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.computeVertexNormals();
+    return weather(tint(g, colour), 0.3, 41);
+  };
+  return { rock: geo(rockPos, c), turf: geo(turfPos, turf) };
 }
 
 /** Over a doorway, where no bank stands: the wall's top closed up to the brim, a riser on its outer face and a lip across its thickness (round 45: a notch of sky showed over every gate, under the heap's edge). */
-function brow(p: BoxPart, top: number, c: Rgb): THREE.BufferGeometry {
+function brow(p: BoxPart, top: number, c: Rgb, turf: Rgb): THREE.BufferGeometry[] {
   const n = DIRS[p.outer!];
   const alongX = n.z !== 0;
   const face = outerFace(p);
@@ -129,9 +156,14 @@ function brow(p: BoxPart, top: number, c: Rgb): THREE.BufferGeometry {
   const [y0, y1] = [Math.min(p.max.y, top), top + RIM];
   const sign = alongX ? n.z : n.x;
   const at = (a: number, o: number, y: number): number[] => (alongX ? [a, y, face + sign * o] : [face + sign * o, y, a]);
-  const pos: number[] = [];
-  quad(pos, [at(a0, 0, y0), at(a1, 0, y0), at(a1, 0, y1), at(a0, 0, y1)]);
-  quad(pos, [at(a0, 0, y1), at(a1, 0, y1), at(a1, -DUNGEON.wall / 2, y1), at(a0, -DUNGEON.wall / 2, y1)]);
+  const riser: number[] = [];
+  const lip: number[] = []; // (turf, as the crown's brim it lies against)
+  quad(riser, [at(a0, 0, y0), at(a1, 0, y0), at(a1, 0, y1), at(a0, 0, y1)]);
+  quad(lip, [at(a0, 0, y1), at(a1, 0, y1), at(a1, -DUNGEON.wall / 2, y1), at(a0, -DUNGEON.wall / 2, y1)]);
+  return [geoOf(riser, alongX, c), geoOf(lip, alongX, turf)];
+}
+
+function geoOf(pos: number[], alongX: boolean, c: Rgb): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   const uv: number[] = [];
@@ -139,53 +171,6 @@ function brow(p: BoxPart, top: number, c: Rgb): THREE.BufferGeometry {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
   return tint(g, c);
-}
-
-/** A pitched roof over a room, its ridge along the room's axis, with gable ends. */
-function roof(d: DungeonLayout, r: RoomLayout, c: Rgb): THREE.BufferGeometry {
-  const over = 0.7;
-  // how far the roof reaches on each side of the room: past the wall with an eave where there is outside, only to the wall's outer face where another room stands (round 45: the eaves lay over the next room's heap, a few centimetres off it, and the two fought)
-  const reach = (dx: number, dz: number): number => {
-    const next = roomAt(d, r.x + dx * (r.half + DUNGEON.wall + 0.6), r.z + dz * (r.half + DUNGEON.wall + 0.6)) !== undefined;
-    return r.half + (next ? DUNGEON.wall : DUNGEON.wall / 2 + over);
-  };
-  const [ex, wx, ez, wz] = [reach(1, 0), reach(-1, 0), reach(0, 1), reach(0, -1)]; // east, west, north (+z), south
-  const w = Math.max(ex, wx, ez, wz);
-  const rise = Math.min(7, w * 0.62);
-  const y0 = top(r) + 0.4;
-  const alongX = DIRS[r.axis].x !== 0;
-  const [a0, a1, b0, b1] = alongX ? [-wx, ex, -wz, ez] : [-wz, ez, -wx, ex]; // along the ridge, then across it
-  const pts = (a: number, b: number, y: number): number[] => (alongX ? [r.x + a, y, r.z + b] : [r.x + b, y, r.z + a]);
-  const ridge = (b0 + b1) / 2;
-  const [A, B, C, D, E, F] = [pts(a0, b0, y0), pts(a1, b0, y0), pts(a1, ridge, y0 + rise), pts(a0, ridge, y0 + rise), pts(a0, b1, y0), pts(a1, b1, y0)];
-  const tris = [A, C, B, A, D, C, E, F, C, E, C, D, A, E, D, B, C, F]; // two slopes and the gables
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
-  const uv: number[] = [];
-  for (const p of tris) uv.push((alongX ? p[0] : p[2]) / 3, (alongX ? p[2] : p[0]) / 3 + p[1] / 3);
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.computeVertexNormals();
-  const back = g.clone(); // seen from below too, under the eaves
-  const idx = back.getAttribute('position');
-  for (let i = 0; i < idx.count; i += 3) {
-    const [x, y, z] = [idx.getX(i + 1), idx.getY(i + 1), idx.getZ(i + 1)];
-    idx.setXYZ(i + 1, idx.getX(i + 2), idx.getY(i + 2), idx.getZ(i + 2));
-    idx.setXYZ(i + 2, x, y, z);
-  }
-  back.computeVertexNormals();
-  return tint(mergeTwo(g, back), c);
-}
-
-function mergeTwo(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry();
-  for (const name of ['position', 'normal', 'uv']) {
-    const [x, y] = [a.getAttribute(name), b.getAttribute(name)];
-    const arr = new Float32Array(x.array.length + y.array.length);
-    arr.set(x.array as Float32Array);
-    arr.set(y.array as Float32Array, x.array.length);
-    g.setAttribute(name, new THREE.BufferAttribute(arr, x.itemSize));
-  }
-  return g;
 }
 
 /** Dark beams across a roof of boards, under it. */
@@ -204,22 +189,44 @@ function beams(r: RoomLayout): THREE.BufferGeometry[] {
 export function dungeonShell(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) => Rgb): ShellPiece[] {
   const out: ShellPiece[] = [];
   const seed = Math.abs(Math.round(d.origin.x * 3 + d.origin.z * 7));
+  const region = getRegion(d.region);
+  const turf = turfOf(region);
+  const earth = (kit: DungeonKit): Rgb => mixRgb(scaleRgb(tone(kit), 0.85), turf.tint, 0.35); // (2026-11-29: the bare banks take a share of the land's own colour)
+  const lookOf = (r: RoomLayout) => houseShell(d.def.id, roomKitId(d.def.id, { kit: r.def.kit, sunk: floorRange(r)[0] < d.base - 1.5 }));
+  const above = (r: RoomLayout): boolean => floorRange(r)[0] >= d.base - 1.5;
+  const crowns = BARROW_CROWNS[d.def.id] ?? 'stones';
+  let entrance = true; // the first house room above the ground (the entrance's, as the rooms are listed) bears the tower
   for (const r of d.rooms) {
     const kit = kitOfRoom(d, r);
     if (kit.roof === 'beams') out.push(...beams(r).map((geo) => ({ texture: 'wood' as const, geo })));
-    if (kit.shell === 'mound' && kit.roof !== 'open') out.push({ texture: 'rock', geo: cap(r, scaleRgb(tone(kit), 0.85), seed) });
-    if (kit.shell === 'building' && kit.roof !== 'open' && floorRange(r)[0] >= d.base - 1.5) out.push({ texture: 'shingle', geo: roof(d, r, scaleRgb([0.62, 0.6, 0.6], 1)) });
+    if (kit.shell === 'mound' && kit.roof !== 'open') {
+      out.push({ texture: turf.texture, geo: cap(r, turf.tint, seed) });
+      if (top(r) + RIM > d.base) out.push(...crownStones(r, top(r), (x, z) => capHeight(r, x, z, seed), earth(kit), crowns, seed));
+    }
+    const look = kit.shell === 'building' && kit.roof !== 'open' && above(r) ? lookOf(r) : null;
+    if (look) {
+      out.push(...houseRoom(d, r, look, seed, entrance));
+      entrance = false;
+    }
   }
   for (const p of parts) {
     if (p.shape !== 'box' || !p.outer) continue;
     const r = d.rooms[p.room];
     const kit = kitOfRoom(d, r);
-    if (kit.shell !== 'mound' || kit.roof === 'open') continue;
-    if (!grounded(d, p)) { // a lintel over the way in: no bank, but its top is closed
-      out.push({ texture: 'rock', geo: brow(p, top(r), scaleRgb(tone(kit), 0.85)) });
+    if (kit.roof === 'open') continue;
+    if (kit.shell === 'building' && above(r) && p.look === 'wall') {
+      const look = lookOf(r);
+      if (look) out.push(...(grounded(d, p) ? dressWall(p, bankEnds(d, parts, p), look, seed) : dressDoor(p, look, r.level)));
       continue;
     }
-    out.push({ texture: 'rock', geo: skirt(p, bankEnds(d, parts, p), d.base, top(r), scaleRgb(tone(kit), 0.85), seed) });
+    if (kit.shell !== 'mound') continue;
+    if (!grounded(d, p)) { // a lintel over the way in: no bank, but its top is closed, and a dolmen's stones frame it
+      const [riser, lip] = brow(p, top(r), earth(kit), turf.tint);
+      out.push({ texture: 'rock', geo: riser }, { texture: turf.texture, geo: lip }, ...portal(p, r.level, earth(kit), seed));
+      continue;
+    }
+    const bank = skirt(p, bankEnds(d, parts, p), d.base, top(r), earth(kit), turf.tint, seed);
+    out.push({ texture: 'rock', geo: bank.rock }, { texture: turf.texture, geo: bank.turf });
   }
   return out;
 }

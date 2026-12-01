@@ -19,6 +19,7 @@ import { chimneyTops } from './chimneys';
 import { colliderShadowMesh } from './colliderShadow';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { baseCoverJob, mergeCover } from './baseCover';
+import { dungeonContactsNear } from '../world/dungeonContacts';
 import { groundCoverJob } from './groundCover';
 import { propJob } from './propMeshes';
 import type { PropMat } from './propShapes';
@@ -95,7 +96,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
     yield;
     if (!content.region) return;
     let base: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
-    yield* baseCoverJob(content.props, content.region, content.roads, (b) => (base = b)); // the plants and roots where things meet the ground (round 54)
+    yield* baseCoverJob(content.props, content.region, content.roads, (b) => (base = b), dungeonContactsNear(content.cx, content.cz, true)); // the plants and roots where things meet the ground (round 54), and along a dungeon's walls (2026-11-29)
     let ground: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
     yield* groundCoverJob(content.cx, content.cz, content.region, content.roads, content.props, (c) => (ground = c)); // (round 116: as thick as the realm grows it, a slice at a time)
     const cover = mergeCover(ground, base, (g) => mergeGeometries(g));

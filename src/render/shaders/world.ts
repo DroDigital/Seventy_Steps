@@ -207,7 +207,8 @@ ${SKIN_FRAG_HEAD}
 uniform float uEmissive;
 #endif
 uniform float uVary; // world-space tone variation (0: none)
-uniform float uBomb; // 1: a second, turned sample blends in by a noise mask, so organic ground never repeats
+uniform float uBomb; // 1: organic ground never repeats (sampleMap)
+uniform float uMirror; // 1: each repeat of a patterned texture mirrored at random (sampleMap)
 uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
 uniform float uSeaLevel;
 uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
@@ -248,15 +249,36 @@ varying vec2 vPaneUv;
 ${PANE_GLSL}
 #endif
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.
+// One of eight copies of a tile, each shifted and turned its own way (2026-11-29: the ground's texture, two metres a repeat, showed its grid
+// across every field and court, the one turned second sample that was laid over it in patches doing little to hide it).
+vec3 tileCopy(sampler2D map, vec2 uv, vec2 gx, vec2 gy, float i) {
+  vec2 off = fract(sin(vec2(3.1, 7.7) * (i + 1.0)) * 43758.5453);
+  float r = mod(i, 4.0);
+  mat2 turn = r < 1.0 ? mat2(1.0, 0.0, 0.0, 1.0) : r < 2.0 ? mat2(0.0, 1.0, -1.0, 0.0) : r < 3.0 ? mat2(-1.0, 0.0, 0.0, -1.0) : mat2(0.0, -1.0, 1.0, 0.0);
+  return textureGrad(map, turn * uv + off, turn * gx, turn * gy).rgb;
+}
+
 vec3 sampleMap(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
-  vec3 t = textureGrad(map, uv, gx, gy).rgb;
-  if (uBomb > 0.5) {
-    mat2 turn = mat2(0.0, 1.0, -1.0, 0.0) * 0.83;
-    vec2 uv2 = turn * uv + vec2(0.37, 0.71);
-    float m = smoothstep(0.38, 0.62, vnoise(vWorld.xz * 0.09 + 11.0));
-    t = mix(t, textureGrad(map, uv2, turn * gx, turn * gy).rgb, m);
+  if (uBomb < 0.5) {
+    if (uMirror < 0.5) return textureGrad(map, uv, gx, gy).rgb;
+    // a pattern mirrored at random a whole repeat at a time: where a mirrored repeat meets a plain one the same row of texels meets itself,
+    // so there is no seam, and a flagstone's or a board's joints stay on their lines, but the one tile is no longer seen over and over
+    vec2 cell = floor(uv);
+    vec2 flip = step(0.5, fract(sin(vec2(dot(cell, vec2(12.9898, 78.233)), dot(cell, vec2(39.346, 11.135)))) * 43758.5453));
+    vec2 f = fract(uv);
+    vec2 m = mix(f, 1.0 - f, flip);
+    vec2 s = 1.0 - 2.0 * flip;
+    return textureGrad(map, cell + m, gx * s, gy * s).rgb;
   }
-  return t;
+  // organic ground never repeats: slow noise of the world picks which copy lies where, and the two copies either side of it are blended
+  // softly, weighted by how unlike they are, so no seam and no grid shows (after Inigo Quilez's "texture repetition")
+  float k = 0.6 * vnoise(vWorld.xz * 0.11 + 11.0) + 0.4 * vnoise(vWorld.xz * 0.31 + 3.0);
+  float idx = k * 8.0;
+  float i = floor(idx);
+  float f = fract(idx);
+  vec3 a = tileCopy(map, uv, gx, gy, i);
+  vec3 b = tileCopy(map, uv, gx, gy, i + 1.0);
+  return mix(a, b, smoothstep(0.2, 0.8, f - 0.1 * dot(a - b, vec3(1.0))));
 }
 
 // The PS1's affine mapping (WebGL2 has no noperspective: uv·w / w interpolates affinely), held
@@ -320,7 +342,7 @@ void main() {
   }
   if (uHasMap3 > 0.5) {
     float pn = 0.5 * vnoise(vWorld.xz * 0.045 + 17.0) + 0.3 * vnoise(vWorld.xz * 0.13 + 3.0) + 0.2 * vnoise(vWorld.xz * 0.5), pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * (1.0 - smoothstep(0.1, 0.5, vSplat)) * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
-    if (pm > 0.01) tex = mix(tex, textureGrad(uMap3, uv * 0.9 + vec2(0.31, 0.57), gx * 0.9, gy * 0.9).rgb, pm);
+    if (pm > 0.01) tex = mix(tex, sampleMap(uMap3, uv * 0.9 + vec2(0.31, 0.57), gx * 0.9, gy * 0.9), pm);
   }
   if (uVary > 0.0) {
     float n = 0.45 * vnoise(vWorld.xz * 0.018 + 2.0) + 0.35 * vnoise(vWorld.xz * 0.06) + 0.2 * vnoise(vWorld.xz * 0.3 + 5.0);

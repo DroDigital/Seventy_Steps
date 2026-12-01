@@ -15,7 +15,7 @@ export interface Footprint {
 
 export type Pad = (
   | { kind: 'circle'; x: number; z: number; radius: number; blend: number; level: number }
-  | { kind: 'rect'; rect: Rect; blend: number; level: number }
+  | { kind: 'rect'; rect: Rect; blend: number; level: number; hold?: number } // hold: metres past the rect the ground is still wholly level, within its blend (2026-11-29: a dungeon's, under its banks)
   | { kind: 'shape'; shape: Footprint; blend: number; level: number }
 ) & { grows?: boolean }; // `grows`: levelled, but the land's own growth comes back over it (a monument's outer ground: world/monumentPlan.ts)
 

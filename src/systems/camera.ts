@@ -35,6 +35,10 @@ export interface CameraRig {
   reach: number; // the boom length asked of the walls: the mode's, or a framed foe's
   fov: number; // the lens, vertical degrees
   prevFov: number;
+  share?: { x: number; z: number }; // local co-op (coop.ts): how far the pivot is drawn from the investigator toward a companion...
+  prevShare?: { x: number; z: number };
+  spread?: number; // ...and how much longer the boom runs to keep both in the picture
+  prevSpread?: number;
 }
 
 /** The foe a lock holds, as the camera frames it: where it stands and how tall it is. */

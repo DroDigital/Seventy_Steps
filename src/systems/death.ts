@@ -19,6 +19,7 @@ import { createBuffer } from './inputBuffer';
 import { setLock } from './lockOn';
 import { spawnDrop } from './spawn';
 import { dismissMount } from './mounts';
+import { isCompanion } from './seats';
 
 function echoes(g: Game, change: GameEvents['Echoes']['change'], amount: number): void {
   g.events.emit('Echoes', { change, amount, total: g.player.echoes });
@@ -109,7 +110,7 @@ export function riseAt(g: Game, where: 'candle' | 'sign'): void {
 export function deathSystem(g: Game): void {
   const { actor, dead, transform, drop } = g.ecs.c;
   for (const [id, a] of actor) {
-    if (a.move !== 'death' || dead.has(id) || a.frame < a.moves.death.frames - 1) continue;
+    if (a.move !== 'death' || dead.has(id) || a.frame < a.moves.death.frames - 1 || isCompanion(g, id)) continue; // (a companion struck down lies where it fell: coop.ts)
     if (id === g.player.id) {
       const candle = candleFor(g, transform.get(id)!.pos);
       if (!candle || !g.player.ask) respawn(g, candle);

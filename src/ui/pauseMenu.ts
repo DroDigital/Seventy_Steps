@@ -26,6 +26,7 @@ export interface PauseOptions {
   arms?: (back: () => void, show: (p: Page) => void) => Page; // the weapons owned
   news?: () => number; // how many weapons and relics found have not been looked at: a mark on Arms (round 60)
   achievements?: (back: () => void) => Page; // the achievements, earned or not (round 12)
+  coop?: (back: () => void) => Page; // local co-op: call a companion, or send one home (2026-11-30, ui/coopPage.ts)
   quit(): void;
   held?: () => boolean; // something has the screen (a cutscene, round 20): the pause menu keeps out of it
 }
@@ -33,6 +34,7 @@ export interface PauseOptions {
 export interface PauseMenu {
   readonly open: boolean;
   openJournal(): void; // the journal at its own key: leaving it returns to the game, not to the pause menu
+  pause(): void; // opens it, as Esc does (a companion's Start: ui/coopSession.ts)
 }
 
 const RESUME_MS = 1000; // how soon after the mouse was asked for (by any menu closing) a let-go is the browser's own Esc, not a pause
@@ -75,6 +77,7 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
         if (o.news?.()) price(b, `${o.news()} NEW`); // a find not yet looked at
       }
       if (o.achievements) button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main))));
+      if (o.coop) button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main))));
       gap();
       button(list, t('menu.settings'), () => screen.show(settingsHere()));
       button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main))));
@@ -134,5 +137,6 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
       return screen.open;
     },
     openJournal,
+    pause,
   };
 }
