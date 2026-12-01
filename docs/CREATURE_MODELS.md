@@ -6,7 +6,20 @@ table, each creature's sheet, the proof. The pipeline is `tools/creatures/`; the
 
 Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
 [Measures](#measures-the-world-and-the-investigator) · [Machinery](#the-machinery-phase-1) ·
-[Treatments](#treatments-7) · [The ghoul](#the-ghoul) · [Proof](#proof-phase-1) · [Sources](#sources)
+[Treatments](#treatments-7) · [The ghoul](#the-ghoul) · [Proof](#proof-phase-1) ·
+[The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
+
+## Where it stands (2026-12-01)
+
+- **Phase 1 is done and sent**: the machinery, the ghoul's picture and twelve clips, its proof (below). It is on the branch
+  `claude/adversaries-3d-models-5p44dj` (pull request #335), not yet on `main`. The game draws sprites; `?models`, `?spawn`
+  and `?bestiary` show the model.
+- **The author's first look** found the run starting late and the sweep looking like the bite; both are mended, and what now
+  stops such faults for every creature is in "What the ghoul's faults taught". Nearest filtering and the light floors stay.
+- **Phase 2 is not begun**: the author names each phase in a message (§15). Before it, the author asked that the build use
+  their own computer's Blender and its add-ons where that is better: to be measured there on the ghoul's three weak stages
+  (the unwrap, 42% of the page used; the mesh at the joints; the weights), keeping every creature made by scripts from this
+  repository. What Phase 2 needs is listed in "Phase 1's close".
 
 ## Brief (holds for every phase)
 
@@ -611,6 +624,83 @@ Not held by any tool, and so still the author's eye first: whether a body is too
 (the ghoul was all three before it was sent); whether its motion feels right at speed (I read frames, never motion); the page's
 use (42% on the ghoul; 75% asked from Phase 2, to be made a check with the unwrap's mend). A measure of a model's brightness and
 hue against its sprite in the same picture is the next gate worth making.
+
+## The message that began it, outside the Brief (2026-11-29)
+
+The Brief above is the author's message from WHY to §15, unchanged. The rest of that message, as written, so that a session
+which was not there has all of it:
+
+> PROGRAMME: THE ADVERSARIES AS 3D MODELS
+> This message is the standing brief for the whole programme and names Phase 1.
+> The design below is decided: no design or brainstorming round. Plan in 15
+> lines, then do Phase 1 only.
+
+> FIRST
+> 1. Read docs/SPEC.md, CLAUDE.md, docs/PLAYER.md, docs/CREATURE_ART.md,
+>    docs/ATTACK_FX.md and docs/BALANCE.md.
+> 2. Write the Brief into docs/CREATURE_MODELS.md and point CLAUDE.md at it.
+> 3. Amend CLAUDE.md and docs/SPEC.md wherever they say creatures are billboard
+>    sprites, that there are no asset files, or that skeletal animation and
+>    imported models are out of scope: exactly as §4 allows and no further.
+> 4. Log it in docs/DECISIONS.md. Keep CLAUDE.md's commands and folder map true
+>    as tools and folders are added.
+>
+> ================
+
+> PHASE 1: THE LOOK ================
+> Picture only: nothing about how anything fights changes in this phase. The
+> ghoul is met in the first hours, is in the demo and is jointed: the cheapest
+> honest test of whether models made this way reach the look. Work in this
+> order and send each thing as it is finished, so I can stop you early.
+> 1. On paper only: how the formats will carry every body plan (jointed, winged,
+>    many-limbed, serpent, soft, swarm, colossus, bodiless), so nothing is built
+>    for the ghoul alone. Build only what the ghoul needs.
+> 2. The least machinery that shows a model in the game:
+>    - the `model` recipe beside `sprite` and `assembly`, and the switch;
+>    - the loader;
+>    - the skinned material in every pass;
+>    - the clip player with the game's blending and markers;
+>    - tools/creatures/ on the pattern of tools/player/ (fetch, build, rig, key,
+>      bake, check, preview).
+> 3. The ghoul by §12:
+>    - its sheet, then its block-out pictures: send both before going on;
+>    - its model, textures and rig, and its eldritch variant;
+>    - idle, walk, run, turn, hurt from each side, stagger and death;
+>    - one attack, its bite as it stands today, to show how a blow reads; its
+>      other blows play that clip for now, as its sprite plays one action for
+>      all;
+>    - the treatments of §7 it needs, and the demo build.
+> 4. Send: the final photographs and videos beside the sprite, the sizes, load
+>    time and benchmark, and one texture both nearest-filtered and bilinear for
+>    me to choose.
+> 5. End with what you would change in this brief and what Phase 2 needs, in
+>    fifteen lines.
+>
+> Not in Phase 1: any change to an attack, a hit volume, the brain or the
+> balance; dismemberment and impact; any second creature; flipping the switch;
+> removing a sprite. Stop there. I decide from the ghoul whether and how to go
+> on.
+
+### Phase 1's close: what I would change in the brief, and what Phase 2 needs
+
+As sent with Phase 1's proof. The author has since answered three of them: nearest filtering and the light floors stay
+("whatever looks better"), and the look was answered with two faults, both mended ("After the author's first look", above).
+
+1. §6: budget textures by density, not page size. The ghoul is 7.2 m² on one 256 px page: 53 texels to the metre against the investigator's 115.
+2. §6: name the light floor as your number; "lit as the world is" alone leaves a far side black.
+3. §13: `?bench` cannot measure a creature that is not at its places; let the crowd measure stand beside it, run on your hardware.
+4. §12: "feet slide under 2 cm" holds for clips in place; say whether a gait blended between walk and run may slide a little.
+5. §8: the simulation turns a body at up to 6 rad/s; say whether the picture's facing may lag it briefly so a turn can plant its feet.
+6. §7: say whether a world of mixed sprites and models is acceptable under `?models` until the demo milestone.
+7. §13: set a ceiling for total size before the horrors, whose pages are four times the texels.
+8. §5: no web model or motion fitted a ghoul; expect scans for surfaces only and say if that is acceptable.
+9. Phase 2 needs your three decisions above first.
+10. Then the unwrap mended (324 islands, the page 42% used) before any second creature, since it changes every page.
+11. The ghoul's moveset sheet: I need your word on what a ghoul does at range (a thrown bone or gravestone, a cry that takes sanity).
+12. The clips' markers wired to footfalls and sounds; the format already carries them.
+13. The parts' capsules handed to the simulation as plain data, with the fxLab overlay and the worst-gap table.
+14. Sever points need each part closed at its joints; the clay knows the parts, the mesher must cut there.
+15. One run of `node tools/creatures/bench_models.mjs bench` and `crowd` on a real card.
 
 ## Sources
 
