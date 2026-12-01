@@ -10,6 +10,7 @@ import { chips, price } from './menuChips';
 import { saveNow } from './autosave';
 
 const pending = new WeakMap<Game, Promise<void>>();
+const refreshed = new WeakSet<Game>(); // a Refresh pressed this session: its answer is said under the button
 
 /** Deduplicate overlapping focus/menu checks; a bridge failure always removes paid access. */
 export function refreshMountEntitlement(g: Game): Promise<void> {
@@ -76,8 +77,10 @@ export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void
       refresh.disabled = true;
       refresh.textContent = t('mounts.checking');
       refresh.setAttribute('aria-live', 'polite');
-      void refreshMountEntitlement(g).then(() => { if (refresh.isConnected) redraw(); });
+      void refreshMountEntitlement(g).then(() => { refreshed.add(g); if (refresh.isConnected) redraw(); });
     }, true, t('mounts.refreshHint'));
+    const said = g.player.mount.automobileOwned ? t('mounts.dlcInstalled') : refreshed.has(g) ? t('mounts.dlcNotFound') : '';
+    el(panel, 'div', said, 'font-size:12px;line-height:1.5;padding:0 14px').setAttribute('role', 'status');
   }
   else el(panel, 'div', t('mounts.steamOnly'), 'font-size:12px;opacity:.5;line-height:1.5;padding:12px 14px 0');
 }

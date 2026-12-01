@@ -159,6 +159,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'mounts.whyItchDlc': 'Elige el archivo de desbloqueo del automóvil de tu descarga de itch.io.',
   'mounts.importDlc': 'Importar DLC',
   'mounts.dlcInstalled': 'DLC del automóvil instalado.',
+  'mounts.dlcNotFound': 'Steam no indica que el DLC del automóvil esté adquirido e instalado.',
   'mounts.invalidDlc': 'Elige el archivo .seventysteps-dlc extraído de la descarga del automóvil.',
   'mounts.importDlcError': 'No se pudo importar el DLC. Inténtalo de nuevo.',
   'mounts.included': "Incluido en el juego base",
