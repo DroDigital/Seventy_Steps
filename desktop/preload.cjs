@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('desktop', {
   writeLog: (report) => ipcRenderer.invoke('desktop:write-log', String(report)), // a crash report, kept (round 46)
   openLogs: () => ipcRenderer.invoke('desktop:open-logs'),
   graphics: () => ipcRenderer.invoke('desktop:graphics'), // what draws, what could be tried next, and the GPU lines for a report (2026-11-30: graphics.js)
+  graphicsLost: () => ipcRenderer.invoke('desktop:graphics-lost'), // the picture was lost: a renderer that never held here is marked, and the next is kept for the next start (2026-12-01)
   tryRenderer: () => ipcRenderer.invoke('desktop:graphics-next'), // wake with the next renderer (the shell starts again)
   graphicsHeld: () => ipcRenderer.invoke('desktop:graphics-held'), // the world has been drawn a while: a renderer on trial is kept
   openPage: () => ipcRenderer.invoke('desktop:open-page'), // the game's page, in the browser (round 56); the shell names it, not the page

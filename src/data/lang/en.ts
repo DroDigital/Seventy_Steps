@@ -227,7 +227,9 @@ export const EN = {
   'crash.logs': 'Open logs',
   'crash.quit': 'Quit',
   'crash.renderer.line': 'It was drawn with {name}. If the picture is lost again, the game can wake drawing with {next} instead.',
+  'crash.renderer.auto': 'It was drawn with {name}, which has not yet worked on this computer, so the game will wake drawing with {next} instead.',
   'crash.renderer.try': 'Wake with {next}',
+  'crash.renderer.in': 'Wake with {next} ({n})',
   'crash.renderer.waking': 'Waking…',
   // the demo (systems/demo.ts, ui/demoEnd.ts; round 56)
   'demo.tag': 'DEMO',
