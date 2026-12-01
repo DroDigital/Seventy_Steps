@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createItchAutomobileDlc, ITCH_DLC_EXTENSION } from '../desktop/itchDlc.js';
+import { createItchAutomobileDlc, importOffered, ITCH_DLC_EXTENSION } from '../desktop/itchDlc.js';
 
 const fixture = Buffer.from('0123456789abcdef0123456789abcdef');
 const sha256 = createHash('sha256').update(fixture).digest('hex');
@@ -69,5 +69,14 @@ describe('the offline itch car unlock', () => {
     ])).toEqual(['imported', 'imported']);
     expect(await importItchAutomobileDlc(profile, download)).toBe('imported');
     expect(await ownsItchAutomobileDlc(profile)).toBe(true);
+  });
+
+  it('offers the import in every full build Steam cannot check the car in, never in the demo', () => {
+    expect(importOffered({ channel: 'itch', edition: 'full', steamDlcId: undefined })).toBe(true);
+    expect(importOffered({ channel: 'itch', edition: 'full', steamDlcId: 200 })).toBe(true);
+    expect(importOffered({ channel: 'steam', edition: 'full', steamDlcId: undefined })).toBe(true); // no Steam DLC id: Refresh could never find it
+    expect(importOffered({ channel: 'steam', edition: 'full', steamDlcId: 200 })).toBe(false); // Steam's own check
+    expect(importOffered({ channel: 'itch', edition: 'demo', steamDlcId: undefined })).toBe(false);
+    expect(importOffered({ channel: 'steam', edition: 'demo', steamDlcId: undefined })).toBe(false);
   });
 });

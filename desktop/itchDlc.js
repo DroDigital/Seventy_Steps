@@ -32,6 +32,14 @@ async function verifiedToken(path, sha256) {
   }
 }
 
+/**
+ * Whether the shell offers the local unlock file: the full itch.io build always; and any other full build that cannot
+ * check the car through Steam (no Steam DLC id configured), where a Steam "refresh" could never find it (2026-12-01).
+ */
+export function importOffered({ channel, edition, steamDlcId }) {
+  return edition === 'full' && (channel === 'itch' || steamDlcId === undefined);
+}
+
 export function createItchAutomobileDlc(sha256) {
   async function ownsItchAutomobileDlc(userData) {
     try {
