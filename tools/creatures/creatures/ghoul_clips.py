@@ -1,8 +1,8 @@
 """
 The ghoul's clips (docs/CREATURE_MODELS.md §8): its own, keyed for its weight (a heavy thing on its knuckles, quick in the
 head and jaw) and its temperament (a pack hunter: it listens, scents and never quite keeps still). Made for the game's frame
-data (tools/creatures/export_data.mjs -> build/game.json): the bite is the move's 43 frames with its hit window on the frames
-the simulation opens it.
+data (tools/creatures/export_data.mjs -> build/game.json): a blow is its move's frames with its hit window on the frames the
+simulation opens it (ghoul_blows.py).
 
 Channels are jointed.py's; the carried pose is the rest pose with every hand and hoof on the ground.
 """
@@ -243,57 +243,6 @@ def death(sk, mod):
     return c
 
 
-def bite(sk, mod):
-    """The bite as the game has it today (43 frames, the jaws on its hit sphere through frames 18 to 23, the body carried 0.6 m forward over 12 to 23):
-    it rears and gapes, hops in off its hands, snaps and worries, and settles back."""
-    m = GAME['moves']['bite']
-    f, (h0, h1) = m['frames'], m['hit']['window']
-    b = base(sk, mod)
-    hl, hr = b['handL'], b['handR']
-    c = Clip('bite', f, base=b)
-    rest = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
-                curlL=(0,), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
-    c.key(0, **rest)
-    # anticipation: back onto its haunches, the head up and aside, the jaws opening: the side it shows is the side it will snap from
-    c.key(7, ease='out', hips=(0.02, -0.05, -0.09), hips_rot=(-7, 0, 0), spine=(-6, 0, 0), chest=(-8, 6, 3), neck=(-10, 5, 0), head=(-16, 12, 8), jaw=(22, 0, 0),
-          handL=hl + [0, 0.02, 0.0], handR=hr, curlL=(14,), curlR=(14,), earL=(20, 0, 0), earR=(16, 0, 0))
-    c.key(12, ease='smooth', hips=(0.02, -0.07, -0.11), hips_rot=(-9, 0, 0), spine=(-7, 0, 0), chest=(-9, 7, 3), neck=(-11, 6, 0), head=(-20, 13, 9), jaw=(33, 0, 0),
-          handL=hl + [0, 0.03, 0.0], handR=hr, curlL=(20,), curlR=(20,), earL=(26, 0, 0), earR=(22, 0, 0))
-    # the strike: thrown forward off the hands (they leave the ground while the body is carried), the neck out, the jaws level with their mark
-    c.key(h0 - 2, ease='in', hips=(0.0, -0.05, 0.12), hips_rot=(2, 0, 0), spine=(3, 0, 0), chest=(2, -2, 0), neck=(-6, -2, 0), head=(-12, -3, 0), jaw=(36, 0, 0),
-          handL=hl + [0, 0.1, 0.1], handR=hr + [0, 0.12, 0.12], handL_rot=(28, 0, 0), handR_rot=(32, 0, 0), curlL=(24,), curlR=(24,), earL=(30, 0, 0), earR=(28, 0, 0))
-    c.key(h0, ease='linear', hips=(0.0, -0.08, 0.25), hips_rot=(3, 0, 0), spine=(4, 0, 0), chest=(3, -5, -2), neck=(-5, -5, 0), head=(-9, -8, -4), jaw=(30, 0, 0),
-          handL=hl + [0, 0.07, 0.18], handR=hr + [0, 0.08, 0.2], handL_rot=(20, 0, 0), handR_rot=(22, 0, 0), curlL=(16,), curlR=(16,), earL=(30, 0, 0), earR=(28, 0, 0))
-    c.key(h0 + 2, ease='linear', hips=(0.0, -0.09, 0.29), hips_rot=(4, 0, 0), spine=(4, 0, 0), chest=(4, -6, -2), neck=(-4, -6, 0), head=(-7, -10, -5), jaw=(-1, 0, 0),
-          handL=hl + [0, 0.03, 0.21], handR=hr + [0, 0.04, 0.23], handL_rot=(8, 0, 0), handR_rot=(10, 0, 0), curlL=(6,), curlR=(6,), earL=(28, 0, 0), earR=(26, 0, 0))
-    # the jaws shut: it worries what it has, a shake of the head
-    c.key(h1, ease='linear', hips=(0.0, -0.09, 0.28), hips_rot=(4, 0, 0), spine=(4, 0, 0), chest=(4, 3, 2), neck=(-4, 5, 0), head=(-6, 10, 6), jaw=(-1, 0, 0),
-          handL=hl + [0, 0.0, 0.22], handR=hr + [0, 0.0, 0.24], handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), curlL=(0,), curlR=(0,), earL=(22, 0, 0), earR=(22, 0, 0))
-    c.key(h1 + 5, ease='smooth', hips=(0.0, -0.06, 0.2), hips_rot=(3, 0, 0), spine=(3, 0, 0), chest=(3, -4, -2), neck=(-2, -4, 0), head=(-2, -8, -5), jaw=(5, 0, 0),
-          handL=hl + [0, 0.0, 0.22], handR=hr + [0, 0.0, 0.24], handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), earL=(12, 0, 0), earR=(10, 0, 0))
-    # recovery: it draws back, one hand and then the other set back under it, licking its jaws
-    c.key(h1 + 9, ease='smooth', hips=(0.0, -0.04, 0.12), hips_rot=(2, 0, 0), spine=(2, 0, 0), chest=(2, 0, 0), neck=(-1, 0, 0), head=(-3, 0, 0), jaw=(8, 0, 0),
-          handL=hl + [0, 0.07, 0.1], handR=hr + [0, 0.0, 0.24], handL_rot=(16, 0, 0), handR_rot=(0, 0, 0), earL=(8, 0, 0), earR=(6, 0, 0))
-    c.key(h1 + 13, ease='smooth', hips=(0.0, -0.02, 0.06), hips_rot=(1, 0, 0), spine=(1, 0, 0), chest=(1, 1, 0), neck=(0, 2, 0), head=(-3, 4, 2), jaw=(10, 0, 0),
-          handL=hl, handR=hr + [0, 0.07, 0.12], handL_rot=(0, 0, 0), handR_rot=(16, 0, 0), earL=(4, 0, 0), earR=(3, 0, 0))
-    c.key(h1 + 17, ease='smooth', hips=(0.0, -0.01, 0.02), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 1, 0), neck=(0, 1, 0), head=(-1, 2, 1), jaw=(6, 0, 0),
-          handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), earL=(2, 0, 0), earR=(1, 0, 0))
-    c.key(f, ease='smooth', **rest)
-
-    def hop(fr, ch):  # the hooves leave the ground too while the body is carried: nothing slides
-        lo, hi = m['motion']['window']
-        if lo < fr < hi:
-            up = sin(pi * (fr - lo) / (hi - lo))
-            for side in 'LR':
-                ch.add('foot' + side, (0, 0.07 * up, 0.05 * up))
-                ch.add('foot' + side + '_rot', (22 * up, 0, 0))
-                ch.add('meta' + side, (12 * up,))
-    c.layer(hop)
-    c.mark(hit0=h0, hit1=h1, cry=3)
-    for a in ('hoofL', 'hoofR'):
-        c.plant(a, 0, 11)
-    return c
-
-
 def clips(sk, mod):
-    return [make(sk, mod) for make in (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, death, bite)]
+    import ghoul_blows  # (its blows are keyed there: they read this file's base and frame data)
+    return [make(sk, mod) for make in (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, death, ghoul_blows.bite, ghoul_blows.sweep)]

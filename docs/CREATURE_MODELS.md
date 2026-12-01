@@ -492,11 +492,14 @@ committed).
   `ghoul_world_moon.png`, `ghoul_world_lantern.png`; its shadow by the lantern, from above: `ghoul_shadow.png`.
 - At the 2× setting (800×450): `ghoul_turn_2x.png`.
 - Its clips' frames: `ghoul_clips_carried.png` (idle, walk, run, turn), `ghoul_clips_blows.png` (the bite, with frames 18
-  and 21 inside its hit window; the stagger; the death), `ghoul_clips_hurt.png` (the flinch from the front, the back, its
+  and 21 inside its hit window; the sweep, its claw on the game's arc through frames 22 to 28), `ghoul_clips_hurt.png` (the flinch from the front, the back, its
   left, its right).
-- One texture, nearest and bilinear, at 400×225 and at 800×450, for the author to choose: `ghoul_filter.png`.
-- Videos (model and sprite playing the same move of the simulation): idle, walk, run, turn, bite, sweep (which plays the
-  bite's clip for now), stagger, death.
+- One texture, nearest and bilinear, at 400×225 and at 800×450: `ghoul_filter.png`. **Nearest stays** (2026-12-01, the author:
+  "whatever looks better"): at the game's resolution the two are the same picture, and at 2× bilinear smears the hide's mottle
+  that the sprite draws crisp. `?models=bilinear` is kept to look again with.
+- Videos (model and sprite playing the same move of the simulation): idle, walk, run, turn, bite, sweep, stagger, death. After the
+  author's first look (2026-12-01: "the run starts too late, and the sweep looks almost exactly like the bite"): the run and
+  the walk again from a standing start, and the sweep as a clip of its own (below).
 
 Not shown, because Phase 1 does not make them: a blow's volumes drawn over the body (§9's overlay) and a dismemberment
 (§11); both are Phase 2.
@@ -505,7 +508,7 @@ Not shown, because Phase 1 does not make them: a blow's volumes drawn over the b
 
 | | |
 |---|---|
-| the file, `public/creatures/models/ghoul.s7m` | 370 KB (217 KB gzipped): meshes 173 KB (2,992 + 1,827 + 1,080 vertices at 24 bytes, three index lists), two pages 132 KB, eleven clips 40 KB (4,055 keys on 284 tracks, from 533 frames of 37 bones), the meta 25 KB |
+| the file, `public/creatures/models/ghoul.s7m` | 380 KB (226 KB gzipped): meshes 173 KB (2,992 + 1,827 + 1,080 vertices at 24 bytes, three index lists), two pages 132 KB, twelve clips 50 KB (from 583 frames of 37 bones), the meta 25 KB |
 | the same as a module of numbers | 494 KB (256 KB gzipped), 26 ms to decode before it can be read; in the bundle of every player whether the switch is on or off |
 | fetched and read in the game | 34 ms in the arena's load, 96 ms beside the open world's own loading (headless Chromium, a local server) |
 | the sprite it replaces | about 162 KB of the 17 MB atlas (105 forms), its eldritch variant as much again |
@@ -566,8 +569,28 @@ surface at the worst: the first use of §9's fit, held by the checker for any bl
 ### What I could not judge
 
 How the motion feels at 60 frames a second (I read frames and tiles of the videos, never the videos); any sound (none
-follows the clips' markers yet, and there are no speakers here); the frame rate on a real card; whether nearest or bilinear
-is right (the author's to choose: both are in `ghoul_filter.png`).
+follows the clips' markers yet, and there are no speakers here); the frame rate on a real card.
+
+### After the author's first look (2026-12-01)
+
+- **The run began too late.** The walk's and the run's shares followed the speed at 7 a second, so a ghoul that set off at
+  3.8 m/s slid most of a metre before its run was whole. Now a start and a stop are whole on their first frame and taken up by
+  the inertialization every other change of clip has (0.15 s at most), the stride begins where a hand has just come down, and
+  setting off and stopping have a little slack between them (0.25 and 0.12 m/s) so a body nudged on the spot does not stutter.
+  A clock that stands (a pause, the lab's held frame) changes nothing and is not read as a stop. `MODEL_PLAY` in `modelPlayer.ts`.
+- **The sweep is its own clip** (`creatures/ghoul_blows.py`, with the bite): the move's 50 frames; it goes onto its left hand,
+  the trunk wound to its right and the right claw drawn back wide and high, as its painted attack's first frame; both claws out
+  before it as the second; then the trunk turns from the hips and throws the right claw through the arc the game wounds along
+  (80 degrees to its right round to 60 to its left, frames 22 to 28), the left carried out ahead of it. `check.py` now carries
+  the hit sphere round its arc as `combat.ts` does, and holds one of the blow's named anchors (`STRIKES`) inside it on every
+  active frame: the sweep's claw is 17 cm inside at its worst. The lunge and the combo still play the bite's clip (Phase 2).
+- **The light floors stay** (0.42 of the moon, 0.36 of the lantern on a face turned from it; "whatever looks better"): at them
+  the model is as bright as its sprite on average and still has a lit and an unlit side; higher, it flattens toward the sprite.
+- **Outside help** (the author offered a pack of Blender skills and a live Blender): nothing is installed and the build stays
+  code run headless here, so every creature can be made again from the repository. Rules taken from the pack for Phase 2 on:
+  seams along the spine and the inner limbs and a page packed above 75% (the ghoul's is 42%: its first mend); every rig posed at
+  its extremes on a sheet before it is keyed, no hard edge of weight at a bend; four to six spine bones for a body that gallops;
+  a blow's anticipation, action and recovery read against its move's frames. Its budgets are a modern game's and do not apply.
 
 ## Sources
 

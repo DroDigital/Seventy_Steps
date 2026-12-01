@@ -97,18 +97,22 @@ def main():
             say(clip.frames == move['frames'], f'  {clip.name} is the move\'s {move["frames"]} frames')
             if 'hit' in move:
                 say(clip.markers.get('hit0') == [move['hit']['window'][0]] and clip.markers.get('hit1') == [move['hit']['window'][1]], f'  its strike markers are the hit window {move["hit"]["window"]}')
-                anchor = getattr(mod, 'STRIKES', {}).get(clip.name)
-                if anchor:  # what strikes is where the game wounds, on every active frame (the hit sphere's place at the middle of its arc)
+                anchors = getattr(mod, 'STRIKES', {}).get(clip.name)
+                if anchors:  # what strikes is where the game wounds, on every active frame: the hit sphere goes round its arc as combat.ts hitCentre carries it
                     from rig import qrot
                     hit = move['hit']
-                    bone, at = mod.ANCHORS[anchor]
-                    b = sk.index(bone)
-                    worst = -9.0
+                    worst, span = -9.0, hit['window'][1] - hit['window'][0]
                     for f in range(hit['window'][0], hit['window'][1] + 1):
                         wq, wp = sk.world({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
-                        p = wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b])
-                        worst = max(worst, float(np.linalg.norm(p - [0.0, hit['height'], hit['reach']]) - hit['radius']))
-                    say(worst <= 0.15, f'  its {anchor} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
+                        arc = np.radians(hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * (f - hit['window'][0]) / span)
+                        centre = np.array([-np.sin(arc) * hit['reach'], hit['height'], np.cos(arc) * hit['reach']])  # (its right is -x: yaw 0 faces +z, right = (-cos, sin))
+                        near = 9.0
+                        for anchor in anchors:
+                            bone, at = mod.ANCHORS[anchor]
+                            b = sk.index(bone)
+                            near = min(near, float(np.linalg.norm(wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
+                        worst = max(worst, near)
+                    say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
     print('clean' if not bad else f'{bad} to mend')
     sys.exit(1 if bad else 0)
 

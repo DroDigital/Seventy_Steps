@@ -190,7 +190,7 @@ if (mode === 'blockout') {
       const g = window.game;
       const c = g.ecs.c;
       const s = window.__stage;
-      const speed = what === 'walk' ? 1.1 : what === 'run' ? 3.8 : 0;
+      const speed = f < 12 ? 0 : what === 'walk' ? 1.1 : what === 'run' ? 3.8 : 0; // (it stands for the first 0.4 s: how it sets off is part of the gait)
       for (const id of [s.model, s.sprite]) {
         const t = c.transform.get(id);
         if (what === 'turn') { t.yaw += 0.035; const mv = c.mover.get(id); if (mv) mv.face = t.yaw; }

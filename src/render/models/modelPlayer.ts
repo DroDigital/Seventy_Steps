@@ -14,9 +14,10 @@ import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from '.
 export const MODEL_PLAY = {
   blend: 0.15, // seconds a change of clip takes at most (render/poseBlend.ts)
   stale: 0.25, // seconds undrawn after which the last pose is no measure of the next
-  walk: 0.25, // metres a second at which it is walking, not standing
+  walk: [0.25, 0.12] as const, // metres a second at which it sets off, and under which it has stopped
   run: [1.6, 3.0] as const, // metres a second over which the walk becomes the run
-  ease: 7, // how fast the carried gaits' shares follow the speed, 1/s
+  ease: 12, // how fast the walk becomes the run as the speed changes under way, 1/s
+  first: 0.06, // where in its stride it sets off from standing: a hand and the far hoof just planted, pushing
   turn: 0.6, // radians a second of turning on the spot at which the turn's shuffle is whole
   flinch: 0.42, // seconds a wound's flinch lasts
   idleRate: 1, // the idle's pace
@@ -72,7 +73,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let drawnAt = -Infinity;
   let cycle = 0; // the gaits' phase, in cycles of ground covered
   let turnCycle = 0;
-  let [wWalk, wRun, wTurn] = [0, 0, 0];
+  let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
   let flinch: { clip: ModelClip; at: number } | null = null;
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
   const axes = new Float32Array(n * 3);
@@ -120,16 +121,17 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     },
     update(input, marker) {
       const { time, dt } = input;
+      if (dt <= 0 && key) return last; // the clock stands (a pause, a held frame): what was drawn stands too, and nothing is read as a stop
       let now: string;
       let frame = 0;
       if (input.kind === 'carried' || input.kind === 'evade') {
-        now = 'carried';
         const speed = dt > 0 ? input.travelled / dt : 0;
-        const k = Math.min(1, MODEL_PLAY.ease * dt);
-        const moving = speed > MODEL_PLAY.walk || input.kind === 'evade' ? 1 : 0;
+        const moving = speed > MODEL_PLAY.walk[wWalk > 0 ? 1 : 0] || input.kind === 'evade' ? 1 : 0;
         const fast = input.kind === 'evade' ? 1 : Math.min(1, Math.max(0, (speed - MODEL_PLAY.run[0]) / (MODEL_PLAY.run[1] - MODEL_PLAY.run[0])));
-        wWalk += (moving - wWalk) * k;
-        wRun += (fast * moving - wRun) * k;
+        now = moving ? 'carried:go' : 'carried';
+        if (moving && !wWalk) [wRun, cycle] = [fast, MODEL_PLAY.first]; // setting off: the gait of its speed from its first frame, at a push
+        else wRun += (fast * moving - wRun) * Math.min(1, MODEL_PLAY.ease * dt);
+        wWalk = moving;
         const turning = turn && !moving ? Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn) : 0;
         wTurn += (turning - wTurn) * Math.min(1, 10 * dt);
         const stride = walk.stride + (run.stride - walk.stride) * wRun || 1;
@@ -168,7 +170,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       }
       state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
       const fresh = time - drawnAt > MODEL_PLAY.stale;
-      if (!fresh && (now !== key || (now !== 'carried' && frame < lastFrame - 1))) take(time, dt); // a new move, or the same begun again
+      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt); // a new move, or the same begun again
       else if (fresh) blendAt = -Infinity;
       key = now;
       lastFrame = frame;

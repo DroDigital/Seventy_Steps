@@ -146,7 +146,7 @@ describe('the creatures that have a model', () => {
       const [scratch, chains, out] = [createScratch(m.bones.length), createChains(m, 0.3), new Float32Array(m.bones.length * 12)];
       const last = createPose(m.bones.length);
       let heard = 0;
-      const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], [43, { kind: 'attack', move: 'bite' }], [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
+      const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], [43, { kind: 'attack', move: 'bite' }], [50, { kind: 'attack', move: 'sweep' }], [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
       let time = 0;
       for (const [frames, part] of script) {
         for (let f = 0; f < frames; f++) {
@@ -164,6 +164,26 @@ describe('the creatures that have a model', () => {
         }
       }
       expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(4);
+    }
+  });
+  it('a gait is whole from the frame it sets off, and a clock that stands is not a stop', () => {
+    for (const [id, m] of models) {
+      const player = createModelPlayer(m);
+      const at = (time: number, dt: number, travelled: number): PlayInput => ({ time, dt, kind: 'carried', move: null, frame: 0, frames: 1, travelled, turned: 0, seed: 0.2 });
+      let time = 0;
+      for (let f = 0; f < 30; f++) player.update(at((time += 1 / 60), 1 / 60, 0));
+      expect(player.state.clip, id).toBe('idle');
+      player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60)); // its first frame at a run's pace
+      expect([player.state.clip, player.state.walk, player.state.run], `${id} sets off running`).toEqual(['run', 1, 1]);
+      for (let f = 0; f < 12; f++) player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60));
+      const cycle = player.state.frame;
+      const held = Float32Array.from(player.update(at(time, 0, 0)).rot); // the game paused, or a lab's held frame: the clock has not moved
+      expect([player.state.clip, player.state.frame], `${id} held`).toEqual(['run', cycle]);
+      const next = player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60)).rot;
+      expect(player.state.frame, `${id} runs on where it was`).toBeGreaterThan(cycle);
+      expect(Math.max(...held.map((v, i) => Math.abs(v - next[i]))), `${id} takes up its stride without a start over`).toBeLessThan(0.2);
+      for (let f = 0; f < 3; f++) player.update(at((time += 1 / 60), 1 / 60, 0));
+      expect(player.state.clip, `${id} stops`).toBe('idle');
     }
   });
 });
