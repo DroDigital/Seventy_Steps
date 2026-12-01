@@ -592,6 +592,26 @@ follows the clips' markers yet, and there are no speakers here); the frame rate 
   its extremes on a sheet before it is keyed, no hard edge of weight at a bend; four to six spine bones for a body that gallops;
   a blow's anticipation, action and recovery read against its move's frames. Its budgets are a modern game's and do not apply.
 
+### What the ghoul's faults taught, and what now holds every creature to it (2026-12-01)
+
+The author asked whether the first ghoul's errors can recur. Held by a tool or a test for every creature from now on:
+
+| the ghoul's fault | what stops it again |
+|---|---|
+| a blow that played another blow's clip (the sweep as the bite), unsaid | `BORROWS` in the creature's module: `build.py` refuses a move that is neither keyed nor named there, the file carries the table, the player plays nothing else, `tests/creatureModels.test.ts` holds it, and `check.py` prints every borrowed move, so the proof lists them. The ghoul's: lunge, combo_2, combo_3 (the bite), combo (the sweep), guardBreak, parried (the stagger). |
+| what strikes outside the game's hit sphere (the bite, by 24 cm) | `STRIKES` is required for every blow's clip; `check.py` carries the sphere round its arc and holds an anchor inside it on every active frame |
+| a gait eased in late; a held clock read as a stop | the player (shared by all): whole from the first frame; `tests/creatureModels.test.ts` |
+| a hand out of reach, a joint turned too far in a frame, a planted foot sliding, a loop left open, a clip not starting as it is carried | `keykit.py`'s checks at the bake, `check.py`, and the same in the tests on the baked file |
+| clip lengths or markers off the game's frame data | `check.py` and the tests, against `export_data.mjs`'s numbers |
+| a body drawn at a number that is no number, or at another's height | `modelViews.ts` (guarded; the scale is the creature's own capsule over the model's height) |
+| over budget | `check.py` and the tests |
+| the proof's videos misleading (begun at speed, the pair drifting, something crossing the lens) | `creature_shots.mjs`: both bodies held to one place and facing, a clear lane, gaits filmed from standing |
+
+Not held by any tool, and so still the author's eye first: whether a body is too lean, too dark or the wrong hue beside its sprite
+(the ghoul was all three before it was sent); whether its motion feels right at speed (I read frames, never motion); the page's
+use (42% on the ghoul; 75% asked from Phase 2, to be made a check with the unwrap's mend). A measure of a model's brightness and
+hue against its sprite in the same picture is the next gate worth making.
+
 ## Sources
 
 The record a release carries is `public/creatures/models/CREDITS.md`; `tools/creatures/fetch.py` holds the same rows and

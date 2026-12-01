@@ -67,7 +67,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const walk = clip('walk') ?? idle;
   const run = clip('run') ?? walk;
   const turn = clip('turn');
-  const attack = clip('attack') ?? clip('bite');
+  const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
   let key = '';
   let lastFrame = 0;
   let drawnAt = -Infinity;
@@ -160,7 +160,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         state.clip = wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
         frame = cycle;
       } else {
-        const c = (input.kind === 'death' ? clip('death') : input.kind === 'reaction' ? clip(input.move ?? '') ?? clip('stagger') : clip(input.move ?? '') ?? attack) ?? idle;
+        const c = (input.kind === 'death' ? clip('death') : of(input.move) ?? (input.kind === 'reaction' ? clip('stagger') : undefined)) ?? idle;
         now = `${input.kind}:${input.move}`;
         frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
         sampleClip(c, frame, target);

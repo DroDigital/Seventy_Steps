@@ -125,6 +125,20 @@ def capsules(mod, sk, clay):
     return {bone: v[1] for bone, v in out.items()}
 
 
+def borrows(mod, clips):
+    """The moves that play another move's clip, as the creature declares them: every move of the game is keyed or named, and none is both."""
+    table = dict(getattr(mod, 'BORROWS', {}))
+    path = os.path.join(HERE, 'build', 'game.json')
+    moves = json.load(open(path)).get(mod.ID, {}).get('moves', {}) if os.path.exists(path) else {}
+    for move in moves:
+        if move not in clips and move not in table:
+            raise SystemExit(f'{mod.ID}: the move {move} has no clip and is not in BORROWS: it would play another blow\'s clip unsaid')
+    for move, clip in table.items():
+        if move in clips or clip not in clips:
+            raise SystemExit(f'{mod.ID}: BORROWS {move} -> {clip}: {"it has its own clip now" if move in clips else "there is no such clip"}')
+    return table
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('creature')
@@ -180,6 +194,7 @@ def main():
     import keykit
     clips = keykit.bake(mod, sk, work, redo='clips' in redo)
     meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
+    meta['borrows'] = borrows(mod, [c['name'] for c in clips])
 
     data = s7m.pack(meta, blob)
     os.makedirs(a.out, exist_ok=True)

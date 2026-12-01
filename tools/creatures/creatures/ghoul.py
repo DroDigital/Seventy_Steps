@@ -182,6 +182,10 @@ ANCHORS = {  # a named point on a bone, in the rest pose
 
 STRIKES = {'bite': ('muzzle',), 'sweep': ('palmR', 'palmL')}  # what delivers each blow it has a clip for: one of them inside the game's hit sphere on every active frame, as the sphere goes round its arc (check.py)
 
+# The moves of the simulation it has no clip of its own for yet, and whose clip each plays meanwhile (Phase 2 makes them): none is
+# borrowed in silence. build.py refuses a move that is neither keyed nor named here; check.py and the proof list them.
+BORROWS = {'lunge': 'bite', 'combo': 'sweep', 'combo_2': 'bite', 'combo_3': 'bite', 'guardBreak': 'stagger', 'parried': 'stagger'}
+
 PARTS = {  # what Phase 2 reads: a part's bones (a capsule is made about each from its clay)
     'head': ['head', 'neck', 'earL', 'earR'],
     'jaw': ['jaw'],

@@ -98,6 +98,7 @@ def main():
             if 'hit' in move:
                 say(clip.markers.get('hit0') == [move['hit']['window'][0]] and clip.markers.get('hit1') == [move['hit']['window'][1]], f'  its strike markers are the hit window {move["hit"]["window"]}')
                 anchors = getattr(mod, 'STRIKES', {}).get(clip.name)
+                say(bool(anchors), f'  it names what strikes (STRIKES): a blow\'s clip is held to the game\'s hit sphere')
                 if anchors:  # what strikes is where the game wounds, on every active frame: the hit sphere goes round its arc as combat.ts hitCentre carries it
                     from rig import qrot
                     hit = move['hit']
@@ -113,6 +114,13 @@ def main():
                             near = min(near, float(np.linalg.norm(wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
+    if game:
+        keyed = [c.name for c in mod.clips(sk)]
+        table = getattr(mod, 'BORROWS', {})
+        loose = [m for m in game['moves'] if m not in keyed and m not in table]
+        say(not loose, 'every move of the game is keyed or declared borrowed' + (f': {", ".join(loose)} is neither' if loose else ''))
+        for move, clip in table.items():
+            print(f'note   {move} plays the clip of {clip} (borrowed: not its own yet)')
     print('clean' if not bad else f'{bad} to mend')
     sys.exit(1 if bad else 0)
 

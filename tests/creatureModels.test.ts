@@ -83,6 +83,11 @@ describe('the creatures that have a model', () => {
       expect(clip.markers.hit1).toEqual([move.hit!.window[1]]);
       expect(clipFrame(clip, move.hit!.window[0], move.frames, move.hit!.window)).toBeCloseTo(move.hit!.window[0], 6);
     }
+    for (const k of Object.keys(moves)) { // no move plays another's clip unsaid: it is keyed, or its maker names the clip it borrows
+      const lent = m.borrows[k];
+      expect(m.clips.has(k) || (lent !== undefined && m.clips.has(lent)), `${id}'s ${k} has no clip and borrows none`).toBe(true);
+      expect(m.clips.has(k) && lent !== undefined, `${id}'s ${k} is keyed and still declared borrowed`).toBe(false);
+    }
     expect(m.clips.get('death')!.frames).toBe(moves.death.frames);
     expect(m.clips.get('stagger')!.frames).toBe(moves.stagger.frames);
     for (const gait of ['walk', 'run']) {
