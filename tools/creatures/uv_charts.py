@@ -72,8 +72,34 @@ def _stretch(points, tris, cuv):
     return a3, np.sqrt(a2 / np.maximum(a3, 1e-14)), per.max(1) / np.maximum(per.min(1), 1e-12)
 
 
-def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.8, pull=1.7):
-    """The corners' UVs (unpacked). `part`: a label for each triangle, the charts to begin from."""
+def _slim(bpy, obj):
+    bpy.ops.uv.unwrap(method='MINIMUM_STRETCH', fill_holes=False, correct_aspect=True, margin=0.001, iterations=30)
+
+
+def _flatten(points, tris, chart, seams, opened, session, each=False):
+    """Every chart laid flat by the minimum-stretch unwrap. Where Blender gives one up it now and then gives up all (no numbers at
+    all), and an operator after that fails: `each` lays every chart on its own instead (the same unwrap, island by island), and only
+    one it cannot lay is left without numbers, to be cut again."""
+    if not each:
+        return session(points, tris, _slim, seams=seams)
+    out = np.full((len(tris), 3, 2), np.nan)
+    for c in range(int(chart.max()) + 1):
+        of = np.nonzero(chart == c)[0]
+        used, local = np.unique(tris[of], return_inverse=True)
+        sub = local.reshape(-1, 3)
+        probe = _object(points[used], sub)
+        edges = [tuple(sorted(int(used[v]) for v in e.vertices[:])) for e in probe.data.edges]
+        _drop(probe)
+        try:
+            out[of] = session(points[used], sub, _slim, seams=np.array([e in opened for e in edges], bool))
+        except RuntimeError:  # (left without numbers: cut again)
+            pass
+    return out
+
+
+def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.8, pull=1.7, toward=None):
+    """The corners' UVs (unpacked). `part`: a label for each triangle, the charts to begin from. `toward` ({label: a direction}):
+    the parts that are tubes, opened along the side they face (uv_seams.py) so each lies flat whole."""
     from mesh_alt import _uv_session
     probe = _object(points, tris)
     mesh_edges = [tuple(sorted(e.vertices[:])) for e in probe.data.edges]
@@ -83,14 +109,24 @@ def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.
     area = 0.5 * np.linalg.norm(fn, axis=1)
     fn /= np.maximum(2 * area[:, None], 1e-12)
     chart = _absorb(_pieces(part, edge_tris, len(tris)), edge_tris, least)
+    opened = set()
+    if toward:
+        import uv_seams
+        named = {c: toward[int(np.bincount(part[chart == c]).argmax())] for c in range(int(chart.max()) + 1) if int(np.bincount(part[chart == c]).argmax()) in toward}
+        opened = uv_seams.tube_seams(points, tris, chart, named)
     freed = False
     for turn in range(rounds):
-        seams = np.array([len(edge_tris[e]) != 2 or chart[edge_tris[e][0]] != chart[edge_tris[e][1]] for e in mesh_edges], bool)
-        cuv = _uv_session(points, tris, lambda bpy, obj: bpy.ops.uv.unwrap(method='MINIMUM_STRETCH', fill_holes=False, correct_aspect=True, margin=0.001, iterations=30), seams=seams)
+        seams = np.array([len(edge_tris[e]) != 2 or chart[edge_tris[e][0]] != chart[edge_tris[e][1]] or e in opened for e in mesh_edges], bool)
+        cuv = _flatten(points, tris, chart, seams, opened, _uv_session, each=bool(toward))
         a3, density, aniso = _stretch(points, tris, cuv)
         cut, off = [], np.zeros(len(tris), bool)
+        broken = ~np.isfinite(cuv).all(axis=(1, 2))  # a chart Blender's unwrap could not solve is left with no place on the page: cut it again
         for c in range(int(chart.max()) + 1):
             of = np.nonzero(chart == c)[0]
+            if broken[of].any():
+                cut.append(c)
+                off[of] = True
+                continue
             if len(of) < 2:
                 continue
             order = np.argsort(density[of])
@@ -119,4 +155,5 @@ def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.
             chart[of[side]] = nxt
             nxt += 1
         chart = _absorb(_pieces(chart, edge_tris, len(tris)), edge_tris, least)
+    assert np.isfinite(cuv).all(), 'a chart Blender could not lay flat was never mended'
     return cuv

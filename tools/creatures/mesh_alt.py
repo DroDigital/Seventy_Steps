@@ -224,7 +224,8 @@ def unwrap(alt, points, tris, boost=None, gutter=2.0 / 256, body=None):
         owner[fixed >= 0] = fixed[fixed >= 0]
         names = list(mod.PARTS)
         of_bone = np.array([next((i for i, n in enumerate(names) if b in mod.PARTS[n]), len(names)) for b in sk.names])
-        cuv = uv_charts.unwrap(points, tris, np.sort(of_bone[owner][tris], 1)[:, 1], boost)
+        toward = {names.index(n): way for n, way in getattr(mod, 'SEAMS', {}).items()}  # (a creature's tubes, opened along the side it names)
+        cuv = uv_charts.unwrap(points, tris, np.sort(of_bone[owner][tris], 1)[:, 1], boost, toward=toward or None)
     elif how == 'zeeks':
         def zeeks(bpy, obj):
             bpy.ops.object.mode_set(mode='OBJECT')

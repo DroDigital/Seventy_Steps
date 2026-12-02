@@ -6,7 +6,7 @@
  * game's, not a copy.   node tools/creatures/export_data.mjs ghoul [more ids]
  */
 import { createServer } from 'vite';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,7 +25,9 @@ try {
   }
   const dir = join(root, 'tools', 'creatures', 'build');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'game.json'), JSON.stringify(out, null, 1));
+  const path = join(dir, 'game.json'); // the creatures named are written anew, the others' numbers kept (each creature's clips read only its own)
+  const kept = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+  writeFileSync(path, JSON.stringify({ ...kept, ...out }, null, 1));
   console.log('wrote tools/creatures/build/game.json:', ids.map((id) => `${id} ${Object.keys(out[id].moves).join(' ')}`).join('; '));
 } finally {
   await server.close();

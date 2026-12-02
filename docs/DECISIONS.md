@@ -1215,3 +1215,15 @@ phase)"; my eight calls "you decide what's the best". Then "continue with phase 
 - **What was not done** (a failing mind's slips on a model, footfalls heard at the clips' contacts, dust at them): done in Phase 3,
   since no later phase names them.
 - **A helper's worktree** (`.claude/worktrees`) is kept out of git and out of the Vitest run (it holds a copy of the tests).
+
+## 2026-12-02: Phase 3, the reanimated corpse
+- **Based on Phase 2**: the corpse's work starts from the ghoul's Phase 2 (`bd5258b`); the helper's checkout had been made from `main`, which has no creature tools.
+- **One skin**: the corpse has no eldritch variant (no `eldritchVariant` in its row, no frames of one), so its model has the base skin alone.
+- **It breathes, wrongly**: the tale's reanimated breathe ("an audible breathing and visible motion of the chest", IV); its idle draws, catches, holds and lets go, never twice alike, with spasms between.
+- **A kit for the upright bipeds** (`tools/creatures/biped.py`, `biped_gait.py`, `biped_clay.py`): a skeleton from a frame of joints, hands carried by the forearms, two finger bones and a thumb, arms that hang from where the shoulders are, cloth the thighs push, heel-to-toe footwork whose planted points never slide, a lying body rested on the ground, the rig drawn at ten extremes; no clip is shared (§8).
+- **Its smock's tails are cloth made by hand** (two-sided, on two bones the thighs push and chains swing), the trunk one sack above them, so the legs pass under the hem; a skirt of clay would be a solid block the thighs pierce.
+- **Its face spared in the collapse** (`spare()` in a creature's module, `mesh_ops.decimate`): Blender's collapse keeps a vertex group's points almost whole whatever its weight, so a first pass to twice the budget sets how much is kept (about twice the face's triangles). Opt-in: the ghoul builds the same bytes. 3,400 triangles: the low end of the brief, with a face.
+- **The painted frames thrown onto the body as it stands in them** (`paint_pose.py`, `Kit.project(texels=)`): its rest pose holds its arms out; thrown onto the rest, the painted arms would land on its flanks.
+- **Tubes opened before the unwrap** (`uv_seams.py`, `SEAMS` in a creature's module): Blender's minimum-stretch unwrap gives up a tube (a limb, a trunk), and now and then every chart with it, leaving no numbers at all, after which its next operator fails; a creature that names its seams (the back, the inner limbs) has each tube opened from hole to hole along that side and its charts laid one by one. Opt-in: the ghoul builds the same bytes. A chart left without numbers is also cut again now, where it passed unseen before.
+- **`export_data.mjs` keeps the creatures it was not asked for** in `build/game.json` (it wrote only those named, so building the ghoul after exporting the corpse alone failed).
+- **`check.py`** draws a block-out grey, frames a clip anywhere (`--look`) and draws a rig at its extremes (a creature's `poses`).

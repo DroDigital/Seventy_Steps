@@ -50,8 +50,11 @@ def _apply(obj, modifier):
         bpy.ops.object.modifier_apply(modifier=modifier.name)
 
 
-def decimate(points, faces, target_tris: int, smooth=0):
-    """The mesh collapsed to about `target_tris` triangles, keeping its shape where it turns most."""
+def decimate(points, faces, target_tris: int, smooth=0, spare=None, factor=1.0, first=2.0):
+    """The mesh collapsed to about `target_tris` triangles, keeping its shape where it turns most. `spare`, a weight for each point,
+    keeps what it names (a face: what the eye goes to) at the density it has once the whole is collapsed to `first` times the budget,
+    paid for elsewhere (Blender's collapse keeps a group's points almost whole whatever its weight, so the first pass sets how much);
+    none given, none spared."""
     obj = _object(points, faces)
     if smooth:
         m = obj.modifiers.new('smooth', 'SMOOTH')
@@ -59,11 +62,20 @@ def decimate(points, faces, target_tris: int, smooth=0):
         _apply(obj, m)
     tri = obj.modifiers.new('tri', 'TRIANGULATE')
     _apply(obj, tri)
+    if spare is not None:  # (as mesh_alt.py spares the folds: the group's weight inverted, so what it names is collapsed last)
+        group = obj.vertex_groups.new(name='spare')
+        for i in np.nonzero(spare > 0.02)[0]:
+            group.add([int(i)], float(spare[i]), 'REPLACE')
+        pre = obj.modifiers.new('pre', 'DECIMATE')
+        pre.decimate_type, pre.ratio, pre.use_collapse_triangulate = 'COLLAPSE', min(1.0, first * target_tris / max(len(obj.data.polygons), 1)), True
+        _apply(obj, pre)
     have = len(obj.data.polygons)
     dec = obj.modifiers.new('dec', 'DECIMATE')
     dec.decimate_type = 'COLLAPSE'
     dec.ratio = min(1.0, target_tris / max(have, 1))
     dec.use_collapse_triangulate = True
+    if spare is not None:
+        dec.vertex_group, dec.invert_vertex_group, dec.vertex_group_factor = 'spare', True, factor
     _apply(obj, dec)
     out = _read(obj)
     _drop(obj)

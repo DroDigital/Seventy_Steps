@@ -38,6 +38,7 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--skin', default='base')
     ap.add_argument('--size', type=int, default=300)
+    ap.add_argument('--look', default='0,0.85,0.15,2.6', help="a clip's pictures: the point they are centred on and how many metres across")
     ap.add_argument('--work', help='the folder under build/ to read (the creature\'s id): a comparison\'s own (build.py --work)')
     a = ap.parse_args()
     mod = importlib.import_module(a.creature)
@@ -47,11 +48,12 @@ def main():
     lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris')}
 
     if a.clip:
-        clip = next(c for c in mod.clips(sk) if c.name == a.clip)
+        clip = next(c for c in mod.clips(sk) + ([mod.poses(sk)] if hasattr(mod, 'poses') else []) if c.name == a.clip)  # (or the rig at its extremes)
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
         for line in sorted(notes) + keykit.qa(mod, sk, clip, rot, pos):
             print('WARN', line)
-        tex = np.array(Image.open(os.path.join(work, f'page_{a.skin}.png')).convert('RGB'))
+        page = os.path.join(work, f'page_{a.skin}.png')
+        tex = np.array(Image.open(page).convert('RGB')) if os.path.exists(page) else np.full((4, 4, 3), 168, np.uint8)  # (a block-out: grey)
         frames = [int(f) for f in a.frames.split(',')]
         views = a.views.split(',')
         sheet = Image.new('RGB', (a.size * len(frames), a.size * len(views)))
@@ -61,7 +63,8 @@ def main():
             nrm = mesh_ops.normals(posed, lod['tris'])
             shade = preview.lambert(nrm) * lod['ao'][:, None]
             for j, v in enumerate(views):
-                sheet.paste(preview.raster(posed, lod['tris'], v, a.size, 2.6, (0.0, 0.85, 0.15), shade, tex, lod['uv'])[0], (i * a.size, j * a.size))
+                x, y, z, span = (float(v) for v in a.look.split(','))
+                sheet.paste(preview.raster(posed, lod['tris'], v, a.size, span, (x, y, z), shade, tex, lod['uv'])[0], (i * a.size, j * a.size))
         sheet.save(a.out or f'{a.clip}.png')
         return
 
