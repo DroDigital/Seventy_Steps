@@ -4,7 +4,7 @@
  * renamed, every chain its own); this holds what more is asked of a standard enemy: which of the 44 are still on the shared blows (a list
  * that may only shrink), and for each that has its own: five attacks or more, a quick blow, a heavy one and a chain at close quarters, two
  * from afar; tells that are honest; a floor under every wind-up; no blow heavier than the shared blow it is built on and the whole set no
- * heavier than the set it replaced; a cry that takes no more of the mind than one of its landed blows; two blows to choose between at every
+ * heavier than the sum written for it; a cry that takes no more of the mind than one of its landed blows; two blows to choose between at every
  * distance, so that none need come twice running; and for each attack its own mark and matter, its own sound, its performer, and what it
  * teaches. The brain's side of it is tests/foeChoice.test.ts.
  */
@@ -42,6 +42,17 @@ const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   reanimated_corpse: ['grab', 'sweep'], // (2026-12-02, Phase 3)
 };
 
+/**
+ * What each set's blows may weigh in all, their powers summed (2026-12-02, Phase 3, the lead's call: the brief's "its total threat stays" is
+ * what a lone one and a pack take in a minute, measured in docs/creature_models/movesets_phase3.md, not the old blows' sum). Where five or six
+ * blows now do what two or three did, each is lifted near the blow it replaced, none past the shared blow it is built on; the rest weigh what
+ * their old blows did.
+ */
+const WEIGHS: Readonly<Record<string, number>> = {
+  ghoul: 6.3, // as its bite, sweep, lunge and chain of three
+  reanimated_corpse: 3.75, // its grab and sweep had 2.4
+};
+
 const chain = (id: AttackId): AttackId[] => (ATTACKS[id].follow ? [id, ...chain(ATTACKS[id].follow!)] : [id]);
 const weight = (ids: readonly AttackId[]): number => ids.flatMap(chain).reduce((sum, id) => sum + ATTACKS[id].power, 0);
 const opens = (id: string): AttackDef[] => getEntity(id)!.behavior.attacks.map((a) => ATTACKS[a]);
@@ -55,6 +66,7 @@ describe('which standard enemies fight as themselves (2026-12-02)', () => {
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
+    expect(Object.keys(WEIGHS).sort()).toEqual(own.map((d) => d.id).sort());
     expect(SHARED_STILL.length).toBeLessThanOrEqual(42);
   });
 
@@ -113,7 +125,7 @@ describe.each(each)("%s's own moveset", (id) => {
     for (const a of def.behavior.attacks.filter((x) => !fromAfar(ATTACKS[x]))) expect(tellSound(id, a), a).toBeUndefined();
   });
 
-  it('shares the budget of the blows it replaced: none heavier than the blow it is built on, the set no heavier than the old, a cry no more than a landed blow', () => {
+  it('shares the budget of the blows it replaced: none heavier than the blow it is built on, the set no heavier than written, a cry no more than a landed blow', () => {
     for (const a of all) {
       const base = LIBRARY[OWN_SPECS[a].of];
       expect(ATTACKS[a].power, a).toBeLessThanOrEqual(base.power);
@@ -121,8 +133,9 @@ describe.each(each)("%s's own moveset", (id) => {
       expect(ATTACKS[a].sanity ?? 0, a).toBeLessThanOrEqual(base.sanity ?? 0);
       expect(ATTACKS[a].unblockable ?? false, a).toBe(base.unblockable ?? false);
     }
-    expect(weight(def.behavior.attacks)).toBeLessThanOrEqual(weight(WAS[id]) + 1e-9);
-    expect(weight(def.behavior.attacks)).toBeGreaterThan(weight(WAS[id]) * 0.9); // (and no lighter than a tenth under it: the same threat, shared out)
+    expect(weight(def.behavior.attacks)).toBeLessThanOrEqual(WEIGHS[id] + 1e-9);
+    expect(weight(def.behavior.attacks)).toBeGreaterThan(WEIGHS[id] * 0.9); // (and no lighter than a tenth under it: the same threat, shared out)
+    expect(WEIGHS[id], 'never written lighter than its old blows').toBeGreaterThanOrEqual(weight(WAS[id]) - 1e-9);
     for (const job of WAS[id]) expect(def.behavior.attacks.map(baseOf), `the ${job}'s job is still done`).toContain(job);
     const moves = toCombatant(def).moves;
     for (const a of all) if (moves[a].sanity) expect(moves[a].sanity!.amount, a).toBeLessThanOrEqual(def.stats.sanityDamage);

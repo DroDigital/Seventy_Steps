@@ -38,10 +38,10 @@ call and cry), so it screams.
 
 | attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
 |---|---|---|---|---|---|---|---|---|
-| `corpse_claw` | quick blow (the old sweep's job) | the right hand's nails drawn down and across (Part II, the watchman) | 47, 20–25 | 55° to -25°, 1.1 m, r 0.40, 1.23 m up | 0.3 m | 5, 6 | rip | rake, nothing shed |
-| `corpse_seize` | heavy blow (the old grab: no guard holds it) | both hands seize and tear (Part VI) | 84, 34–40 | 40° to -40°, 1.05 m, r 0.55, 1.13 m up | 0.5 m | 15, 8 | flesh | the creature's ichor splat, the nails at the wound |
-| `corpse_batter` then `_2` | chain of two | both fists hammered down as on a door (Part III); then the head beaten in (Part II) | 39, 26–31; 61, 16–21 | ahead, 1.0 m, r 0.45, 1.04 m up; ahead, 0.95 m, r 0.42, 1.3 m up | 0.4, 0.5 m | 4, 7; 5, 6 | thud; smack | the forearms' arc; a wet blot and grave dust |
-| `corpse_stone` | from afar | a stone wrenched from a wall and heaved two-handed, lobbed (Part VI) | 95, loosed on 54 | a lobbed bolt, 8.5 m/s, r 0.34, to 15 m | none | 4, 4 | the stone grinding loose, then a grunt | grit stitched where it lands, mortar settling; shot form `masonry` |
+| `corpse_claw` | quick blow (the old sweep's job) | the right hand's nails drawn down and across (Part II, the watchman) | 47, 20–25 | 55° to -25°, 1.1 m, r 0.40, 1.23 m up | 0.3 m | 10, 6 | rip | rake, nothing shed |
+| `corpse_seize` | heavy blow (the old grab: no guard holds it) | both hands seize and tear (Part VI) | 84, 34–40 | 40° to -40°, 1.05 m, r 0.55, 1.13 m up | 0.5 m | 20, 8 | flesh | the creature's ichor splat, the nails at the wound |
+| `corpse_batter` then `_2` | chain of two | both fists hammered down as on a door (Part III); then the head beaten in (Part II) | 39, 26–31; 61, 16–21 | ahead, 1.0 m, r 0.45, 1.04 m up; ahead, 0.95 m, r 0.42, 1.3 m up | 0.4, 0.5 m | 8, 7; 9, 6 | thud; smack | the forearms' arc; a wet blot and grave dust |
+| `corpse_stone` | from afar | a stone wrenched from a wall and heaved two-handed, lobbed (Part VI) | 95, loosed on 54 | a lobbed bolt, 8.5 m/s, r 0.34, to 15 m | none | 6, 4 | the stone grinding loose, then a grunt | grit stitched where it lands, mortar settling; shot form `masonry` |
 | `corpse_scream` | on the mind, from afar | the head thrown back, the scream of the dead (Parts I, IV) | 104, the mind taken over 44–74 | about it, 10 m (muffled through walls) | none | 1.2 of sanity | a groan of the dead lungs, then the shriek | a breath of rot, a ring at the ear |
 
 - **How it chooses**: claw, seize and batter in reach (all three within 1.8 m, the claw and the batter to 2.2); the scream from 2 m and
@@ -49,9 +49,9 @@ call and cry), so it screams.
   at every distance to 10 m. A vision of it (a failing mind's) walks up and claws or seizes: no chain, nothing from afar.
 - **Its tells**: the claw winds up for 20 frames, small (a radius of 0.40); the seize for 34, wide (0.55); the stone 54 and the scream 44,
   each heard as it begins (`tells`, within 34 m).
-- **Its budget**: no blow heavier than the blow it is built on; the set's power 2.4, as its grab and sweep had (the claw 0.35, the seize
-  1.1, the chain 0.65, the stone 0.3, the scream none). Measured against a standing investigator over a minute (`tests/foeAfar.test.ts`):
-  see the table at the end.
+- **Its budget**: no blow heavier than the blow it is built on; the set's power 3.75 where its grab and sweep had 2.4, each blow lifted
+  near the one it replaced (the claw 0.7, the seize 1.4, the chain 0.55 and 0.65, the stone 0.45, the scream none). Measured against a
+  standing investigator over a minute (`tests/foeAfar.test.ts`), it takes a fifth less of the body than they did: the table at the end.
 
 **Its model must have** (every `by` and `from` above, where on the body, and what `check.py` would hold):
 

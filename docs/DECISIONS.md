@@ -1225,10 +1225,7 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **Where they live**: `data/foeMoves.ts` gathers the tiers, as its header foresaw (`foeMovesLesser.ts`, `foeMovesGreater.ts`); the lines
   under UNMADE are translated in `lang/story/*/blowsFoes.ts` (the ghoul's moved there out of `blowsMore.ts`, which the six would have put
   past 300 lines), pruned for the demo by its creatures with nothing to remove yet, as `foeMoves`' rule already was.
-- **The budget held as asked** (no blow heavier than the blow it is built on; the set's power no more than the old set's, nor a tenth
-  under it). For a creature whose old set was two blows, five or six now share what two had, so each is lighter: measured, a lone corpse
-  takes 49% less of the body in a minute than its grab and sweep did (the ghoul, whose old set was four, 7% less). Left for the author:
-  the brief's "its total threat stays" read as the measure, not the sum, would lift each set back (docs/creature_models/movesets_phase3.md).
+- **"Its total threat stays" is the measure, not the sum** (the lead's call; the author left such calls to it): each set lifted near the blows it replaced, none past the library blow it is built on, so a lone one and a pack take within about a fifth of the body their old blows did; tests/foeMovesets.test.ts holds each set to the sum written for it (`WEIGHS`), the sheet the measure.
 - **The corpse**: from its tale, the watchman "clawed to death" (the quick claw, the old sweep's job), "seized on Herbert West ... tore him to
   pieces" (the seize, the old grab's), "the steady rattling at the back door" and "beat its head against the walls" (the chain: both fists,
   then the head), "removing the stones ... from the centuried wall" (a stone heaved, lobbed: shot form `masonry`), and the scream of the
