@@ -7,7 +7,7 @@
 
 import type { Entity } from '../core/ecs';
 import { yawOf } from '../core/geom';
-import { baseOf } from '../data/bossMoves';
+import { ATTACKS } from '../data/attacks';
 import { ENTITIES } from '../data/registry';
 import type { ArchetypeId } from '../data/schema';
 import { HALLUCINATIONS } from '../data/tuning';
@@ -52,7 +52,7 @@ export function conjure(g: Game): Entity | undefined {
   if (poise) [poise.value, poise.max] = [Math.min(poise.value, 14), Math.min(poise.max, 14)]; // one cane-light staggers it: the real body's poise is not the mind's
   const br = c.brain.get(e);
   if (br) {
-    br.def = { ...br.def, attacks: br.def.attacks.filter((a) => !baseOf(a.move).startsWith('combo') && !isAfar(a.move)) }; // (nor, of blows of its own, a chain or one from afar: a vision walks up and strikes, and its cry would take a mind that is not there to be taken)
+    br.def = { ...br.def, attacks: br.def.attacks.filter((a) => !ATTACKS[a.move as keyof typeof ATTACKS]?.follow && !isAfar(a.move)) }; // (nor a chain's head, the library's or its own whatever it is built on, nor one from afar: a vision walks up and strikes, and its cry would take a mind that is not there to be taken)
     Object.assign(br, { state: 'engage', target: g.player.id });
   }
   c.dread.delete(e); // no aura, no first sight: it is not there

@@ -147,6 +147,14 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     ghoul_bone: mine('ghoul', 'dash', 'snap', 'ash'), // the thrown bone: splinters stitched where it strikes, bone ash
     ghoul_glibber: mine('ghoul', 'swirl', 'pulse', 'none', 'plume'), // the meep and the glibber: a ring turning in two beats, its breath at the muzzle
   },
+  reanimated_corpse: { // (2026-12-02, Phase 3)
+    corpse_claw: mine('reanimated_corpse', 'rake', 'snap', 'none'), // one hand's nails drawn down: three scratches at once, nothing shed
+    corpse_seize: mine('reanimated_corpse', 'splat', 'settle', 'ichor', 'rake'), // both hands seize and tear: the creature's own splat of ichor, the nails at the wound
+    corpse_batter: mine('reanimated_corpse', 'crescent', 'snap', 'none'), // both fists hammered down as on a door: the arc of the forearms, the mark alone
+    corpse_batter_2: mine('reanimated_corpse', 'splat', 'snap', 'dust'), // the head beaten in: a wet blot, the grave's dust shaken off it
+    corpse_stone: mine('reanimated_corpse', 'dash', 'settle', 'dust'), // a stone of the old wall: grit stitched where it lands, mortar settling
+    corpse_scream: mine('reanimated_corpse', 'plume', 'bloom', 'none', 'swirl'), // the scream of the dead: a breath of rot swelling from the mouth, a ring at the ear
+  },
 };
 
 /** The blow of roster id `id` (as it strikes `move`, if that attack has a line of its own), or undefined for a horror and anything not drawn this way. */

@@ -168,3 +168,16 @@ describe('ghouls in the arena, with blows of their own', () => {
     expect(peace.run(60 * 8)).toEqual([]);
   });
 });
+
+describe('the bot still fells each standard enemy whose blows are its own (2026-12-02, Phase 3)', () => {
+  /** Each creature, and the mind it is fought with (a Being from Beyond is there only to a mind sunk past its floor). */
+  const FELLED: readonly (readonly [string, number | undefined])[] = [['reanimated_corpse', undefined]];
+
+  it.each(FELLED)('%s, from near and from far', (id, sanity) => {
+    for (const start of [5, 9, 15]) {
+      const fight = botFight(id, 60 * 90, undefined, { start, ...(sanity !== undefined && { sanity }) });
+      expect(fight.bad, `from ${start} m`).toEqual([]);
+      expect(fight.fell, `from ${start} m`).toBe(true);
+    }
+  });
+});

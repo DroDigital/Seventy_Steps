@@ -19,6 +19,8 @@ export const SHOT_FORMS = [
   'orb', 'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
   'page', 'dagger', 'quill', 'flask', 'urn', 'chainlink', 'cylinder', 'cog', 'coin', 'key', 'brand',
+  // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
+  'masonry',
   // shapes of the night
   'crescent', 'note', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -51,6 +53,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yeb: one('hand'), // the black hands that grope from Yeb
   mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
+  reanimated_corpse: one('masonry'), // "removing the stones quietly, one by one, from the centuried wall": a dressed block, mortar on its faces (2026-12-02)
   // eyes, faces, skulls
   ephraim_waite: one('eyeball'), // the eyes that stared out of Asenath's face
   haunter_of_the_dark: one('trilobe'), // the three-lobed burning eye

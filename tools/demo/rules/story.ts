@@ -38,8 +38,8 @@ const keepsakeLine = (key: string): boolean => !key.startsWith('keep.') || keeps
  * The story's translations (src/data/lang/story, 1.5.0): each language's table of a domain is keyed by the ids of the source it
  * translates, and cut by the same ids the demo keeps of that source, so the demo holds the lines of its own people, horrors and pages only.
  */
-const storyTable = (domain: string, keep: (id: string) => boolean): PruneRule[] =>
-  (['de', 'fr', 'es'] as const).map((l) => ({ file: `src/data/lang/story/${l}/${domain}.ts`, decl: `${l.toUpperCase()}_${domain.toUpperCase()}`, shape: 'properties', keep }));
+const storyTable = (domain: string, keep: (id: string) => boolean, mustRemove = true): PruneRule[] =>
+  (['de', 'fr', 'es'] as const).map((l) => ({ file: `src/data/lang/story/${l}/${domain}.ts`, decl: `${l.toUpperCase()}_${domain.toUpperCase()}`, shape: 'properties', keep, mustRemove }));
 const npcs = kept('npcs');
 const entities = kept('entities');
 
@@ -83,6 +83,7 @@ export const rules: readonly PruneRule[] = [
   ...storyTable('deaths', realmsOrOther()),
   ...storyTable('blows', entities),
   ...storyTable('blowsMore', entities),
+  ...storyTable('blowsFoes', entities, false), // (the standard enemies' own blows, 2026-12-02: so far only the demo's own creatures)
   ...storyTable('scenes', (id) => id === 'wake' || entities(id)),
   ...storyTable('arms', kept('weapons')),
   ...storyTable('achievements', kept('achievements')),

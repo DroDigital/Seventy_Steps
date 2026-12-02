@@ -1,4 +1,4 @@
-/** How each horror's own blows are met (data/bossMoves.ts; the standard enemies' with them: data/foeMoves.ts), by the creature in German, mother_hydra to shub_niggurath. */
+/** How each horror's own blows are met (data/bossMoves.ts; the standard enemies' are blowsFoes.ts), by the creature in German, mother_hydra to shub_niggurath. */
 
 import type { StoryTable } from '..';
 
@@ -242,15 +242,5 @@ export const DE_BLOWSMORE: StoryTable = {
     "The Black Goat bleats, and the mind with it. Steady yourself.": "Die Schwarze Ziege blökt, und der Geist mit ihr. Fasst euch.",
     "Her young creep after your feet, four of them. Roll as they stop.": "Ihre Jungen kriechen euren Füßen nach, vier von ihnen. Rollt, wenn sie anhalten.",
     "The womb of the wood draws you in. Run, then roll as it breaks.": "Der Schoß des Waldes zieht euch hinein. Lauft, dann rollt, wenn er bricht.",
-  },
-  // a standard enemy's own blows (2026-12-02; data/foeMoves.ts)
-  ghoul: {
-    "The jaws come straight and quick, with no swing to warn of them. Guard, or keep a pace further off than it likes.": "Die Kiefer kommen gerade und schnell, ohne Schwung, der sie ankündigt. Blockt, oder haltet einen Schritt mehr Abstand, als ihm lieb ist.",
-    "Both arms rake from its right round to its left. Roll into them as they come, not away, and you are through.": "Beide Arme harken von seiner Rechten herum zu seiner Linken. Rollt in sie hinein, wenn sie kommen, nicht von ihnen weg, und ihr seid hindurch.",
-    "It worries its prey: a rake, a backhand, then a pounce with the teeth. Guard the two claws, and roll the pounce.": "Er zerrt an seiner Beute: ein Krallenhieb, ein Rückhandschlag, dann ein Sprung mit den Zähnen. Blockt die beiden Krallen, und rollt beim Sprung.",
-    "The pounce that ends its worrying is the heavy one, a breath late. Roll it, then strike while it gathers itself.": "Der Sprung, der sein Zerren beendet, ist der schwere, einen Atemzug später. Rollt, dann schlagt zu, während er sich sammelt.",
-    "It drops to all fours and bounds, the teeth last. Roll aside as its hands leave the ground, and it lands past you.": "Er lässt sich auf alle viere fallen und springt, die Zähne zuletzt. Rollt zur Seite, wenn seine Hände den Boden verlassen, und er landet an euch vorbei.",
-    "It claws a bone from the ground and hurls it. You hear it dig: turn, and step off the line of the throw.": "Er scharrt einen Knochen aus der Erde und schleudert ihn. Ihr hört ihn graben: Dreht euch um, und tretet aus der Wurflinie.",
-    "Its meeping and glibbering take the mind, not the body. Put stone between you, or strike it while it cries.": "Sein Fiepen und Schnattern nimmt den Geist, nicht den Körper. Bringt Stein zwischen euch, oder schlagt zu, solange er schreit.",
   },
 };
