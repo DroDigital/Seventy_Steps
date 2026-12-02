@@ -12,7 +12,7 @@ Numbers are as the game compiles them (`toCombatant`): frames at 60 Hz; a volume
 when it does not sweep; its reach and radius in metres and the height of its centre; "carried" the metres the body travels through the
 blow; damage and poise at the creature's own `damage` (the mildest land it lives in; a harder land presses it, data/regionPress.ts).
 
-Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist)
+Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist) · [the Exham troglodyte](#the-exham-troglodyte)
 
 ## The reanimated corpse
 
@@ -115,3 +115,46 @@ blows names Cthulhu or Angell, so the demo holds nothing of the tale it leaves o
 | `shoulderR` | anchor | the right shoulder | the run's strike |
 | `palmR` | anchor | the right palm | where the stone leaves, on frame 42 (`LOOSES`) |
 | `mouth` | anchor | in the hood's shadow, where the mouth is | where the chant leaves |
+
+## The Exham troglodyte
+
+**Its tale.** "The Rats in the Walls" (Weird Tales, March 1924), read on Wikisource ("Weird Tales/Volume 3/Issue 3/The Rats in the
+Walls") on 2026-12-02. The tale's drove is found as bones; the game's troglodytes are what lives on of it.
+
+- "They were mostly lower than the Piltdown man in the scale of evolution, but in every case definitely human." "The skulls denoted
+  nothing short of utter idiocy, cretinism, or primitive semi-apedom." "The quadruped things—with their occasional recruits from the
+  biped class—had been kept in stone pens". "All the bones were gnawed, mostly by rats, but somewhat by others of the half-human drove."
+  The skeletons lie "invariably in postures of daemoniac frenzy".
+- Delapore, gone down to what his line was, is found "crouching in the blackness over the plump, half-eaten body of Captain Norrys",
+  babbling down the ages to "Ungl . . . nngl . . . rrrlh . . . chchch".
+- Its field note (unchanged): "pale, grey-eyed, and long since unable to say what they descend from."
+
+**Its moveset.** It struck the library's bite and grab (2.3 of power); now six blows of its own, five it may open with. Its chain is
+built on the sweep and the bite, not the library's chain (tests/standardFoes keeps the troglodyte off it).
+
+| attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
+|---|---|---|---|---|---|---|---|---|
+| `trog_gnaw` | quick blow (the old bite's job) | the teeth, low from all fours, the head turned to gnaw | 47, 18–23 | 25° to -25°, 1.0 m, r 0.38, 0.54 m up | 0.5 m | 12, 6 | snap | jaws, ash |
+| `trog_drag` | heavy blow (the old grab: no guard holds it) | both hands seize and drag the prey down to feed (Norrys) | 82, 32–38 | 60° to -20°, 1.0 m, r 0.50, 0.69 m up | 0.6 m | 20, 8 | rip | the creature's own jaws in two beats, the nails at the wound |
+| `trog_frenzy` then `_2` | chain of two | it rears and flails both arms down in a frenzy, then falls on its prey with its teeth | 36, 22–28; 59, 18–23 | 45° to -70°, 1.1 m, r 0.45; ahead, 1.0 m, r 0.42, 0.61 m up | none, 0.9 m | 8, 6; 8, 6 | swipe, crunch | the nails laid along; jaws, the pens' dirt |
+| `trog_gibber` | on the mind, from afar | the speech its kind has lost (Delapore's "Ungl ... chchch") | 98, the mind taken over 48–66 | about it, 9 m (muffled through walls) | none | 1.0 of sanity | a growl in the throat, then the gibbering | its breath of the pits in two beats |
+| `trog_skull` | from afar | a gnawed skull from the bone-heaps, lobbed underhand | 87, loosed on 44 | a lobbed bolt, 8 m/s, r 0.30, to 13.5 m | none | 6, 4 | bones rattled as it pulls the skull loose, then a grunt | bone splinters, bone ash; shot form `cranium` |
+
+- **How it chooses**: the gnaw, the drag and the frenzy within 1.8 m, the gnaw and the frenzy to 2 m; the gibber and the skull from 2 m
+  to 9 m, each from afar only in its turn; never twice running; two to choose between at every distance.
+- **Its tells**: the gnaw 18 frames, narrow and low (0.38); the drag 32, wider (0.50); the frenzy 22, then 18 for the fall; the gibber 48
+  and the skull 44, each heard as it begins.
+- **Its budget**: the set's power 3.8 where its bite and grab had 2.3, each blow lifted near the one it replaced (the gnaw 0.85, the
+  drag 1.4, the frenzy 0.55 and 0.6, the skull 0.4, the gibbering none).
+
+**Its model must have**:
+
+| name | kind | where | used by |
+|---|---|---|---|
+| `jaw` | part | the lower jaw | `trog_gnaw`, `trog_frenzy_2` (strike with `muzzle`) |
+| `hands` | parts `handL`, `handR` | both hands | `trog_drag`, `trog_frenzy` (strike with `palmL`/`palmR`) |
+| `handR` | part | the right hand | `trog_skull` |
+| `head` | part | neck and head | `trog_gibber` |
+| `muzzle` | anchor | the front of the jaws | the gnaw and the fall |
+| `palmL`, `palmR` | anchors | the palms | the drag and the frenzy; `palmR` where the skull leaves, on frame 44 (`LOOSES`) |
+| `mouth` | anchor | inside the jaw | where the gibbering leaves |

@@ -84,7 +84,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9),
   zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55),
   martense_degenerate: s('goblin', 'chatter', 'squeal', 'dieMid', 1.1, 1.25),
-  exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4),
+  // (2026-12-02, its own blows: the snap of the teeth, the rip as it drags, the frenzy's swipe and the crunch of the fall, its gibbering, the
+  // grunt of the lob; the skull is heard wrenched from the heap, and the gibbering begins as a growl in the throat)
+  exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4,
+    { trog_gnaw: 'snap', trog_drag: 'rip', trog_frenzy: 'swipe', trog_frenzy_2: 'crunch', trog_gibber: 'gargle', trog_skull: 'grunt' },
+    { trog_gibber: 'growl', trog_skull: 'rattle' }),
   rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5),
   beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1),
   gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95),

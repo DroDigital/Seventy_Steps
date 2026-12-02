@@ -53,4 +53,19 @@ export const LESSER_FOE_MOVES = {
     cultist_chant: own('roar', { windup: 46, active: 36, range: [2.3, 12], sanity: 0.75, by: 'head', from: 'mouth' }, 'The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.'),
     cultist_stone: own('projectile', { windup: 42, recovery: 40, power: 0.6, poise: 0.4, range: [4, 12], bolts: { speed: 12, radius: 0.22 }, by: 'handR', from: 'palmR' }, 'It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.'),
   },
+  // The Exham troglodyte ("The Rats in the Walls"): "mostly lower than the Piltdown man in the scale of evolution, but in every case
+  // definitely human", "primitive semi-apedom", "The quadruped things—with their occasional recruits from the biped class—had been kept in
+  // stone pens", "All the bones were gnawed, mostly by rats, but somewhat by others of the half-human drove", the skeletons "in postures of
+  // daemoniac frenzy"; and Delapore, gone down to what his line was, found "crouching in the blackness over the plump, half-eaten body of
+  // Captain Norrys", babbling "Ungl . . . nngl . . . rrrlh . . . chchch". It gnaws from all fours (the old bite), seizes and drags its prey
+  // down to feed (the old grab), flails in a frenzy and falls on its prey with its teeth (its chain); from afar it lobs a skull from the
+  // bone-heaps, and gibbers in the speech its kind has lost.
+  exham_troglodyte: {
+    trog_gnaw: own('bite', { recovery: 24, power: 0.85, poise: 0.4, range: [0, 2], reach: 1, radius: 0.38, height: 0.35, arc: [25, -25], lunge: 0.5, by: 'jaw' }, 'It gnaws low and quick from all fours, as the drove gnawed the bones of its pens. Guard low, or step back a pace.'),
+    trog_drag: own('grab', { windup: 32, recovery: 44, power: 1.4, poise: 0.55, range: [0, 1.8], reach: 1, radius: 0.5, height: 0.45, arc: [60, -20], lunge: 0.6, by: 'hands' }, 'It seizes and drags you down to feed, and no guard holds it. Roll away as its arms open.'),
+    trog_frenzy: own('sweep', { recovery: 8, power: 0.55, poise: 0.4, range: [0, 2], reach: 1.1, radius: 0.45, height: 0.55, arc: [45, -70], follow: 'trog_frenzy_2', by: 'hands' }, 'In its frenzy it flails both arms down, then falls on you with its teeth. Guard the arms, and roll the fall.'),
+    trog_frenzy_2: link('bite', { recovery: 36, power: 0.6, poise: 0.45, reach: 1, radius: 0.42, height: 0.4, arc: [0, 0], lunge: 0.9, by: 'jaw' }),
+    trog_gibber: own('roar', { windup: 48, active: 18, recovery: 32, range: [2, 9], sanity: 0.5, by: 'head', from: 'mouth' }, 'It gibbers in the speech its kind has lost, and the mind goes with it. Put stone between you, or strike it quiet.'),
+    trog_skull: own('projectile', { windup: 44, recovery: 42, power: 0.4, poise: 0.3, range: [2, 9], bolts: { speed: 8, radius: 0.3, lob: true }, by: 'handR', from: 'palmR' }, 'It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.'),
+  },
 } as const satisfies OwnTable;

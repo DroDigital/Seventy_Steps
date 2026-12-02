@@ -31,4 +31,11 @@ export const DE_BLOWSFOES: StoryTable = {
     "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "Der Gesang, den er nicht aussprechen kann, nimmt den Geist. Bringt eine Mauer zwischen euch, oder brecht ihn ab.",
     "It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.": "Er wirft den Stein aus seiner Tasche. Ihr hört, wie er ihn hervorholt: Dreht euch um, und tretet aus der Wurflinie.",
   },
+  exham_troglodyte: {
+    "It gnaws low and quick from all fours, as the drove gnawed the bones of its pens. Guard low, or step back a pace.": "Er nagt tief und schnell auf allen vieren, wie die Herde die Knochen ihrer Pferche benagte. Blockt tief, oder tretet einen Schritt zurück.",
+    "It seizes and drags you down to feed, and no guard holds it. Roll away as its arms open.": "Er packt euch und zerrt euch nieder, um zu fressen, und kein Block hält ihn. Rollt weg, wenn sich seine Arme öffnen.",
+    "In its frenzy it flails both arms down, then falls on you with its teeth. Guard the arms, and roll the fall.": "In seiner Raserei schlägt er beide Arme herab, dann fällt er mit den Zähnen über euch her. Blockt die Arme, und rollt beim Fall.",
+    "It gibbers in the speech its kind has lost, and the mind goes with it. Put stone between you, or strike it quiet.": "Er brabbelt in der Sprache, die seine Art verloren hat, und der Geist geht mit. Bringt Stein zwischen euch, oder schlagt ihn stumm.",
+    "It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.": "Er schleudert einen benagten Schädel aus den Haufen; er fällt, wo ihr standet. Bleibt in Bewegung, und er fällt hinter euch.",
+  },
 };

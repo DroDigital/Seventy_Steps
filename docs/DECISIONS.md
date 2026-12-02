@@ -1241,3 +1241,7 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   wants), a run that shoulders the investigator off their feet (Angell "jostled": the old lunge's job, with a shove); from afar "the stone in
   his pocket" (its field note; shot form `soapstone`) and the chant. No line names Cthulhu or Angell: the demo's cultist is of "A Tale of the
   Deep". tests/shotLook's example of a creature with no shot of its own is now the Martense degenerate.
+- **The troglodyte**: the drove's gnawing ("All the bones were gnawed ... by others of the half-human drove"), Delapore "crouching ... over
+  the ... half-eaten body" (the drag down to feed, the old grab), the skeletons' "postures of daemoniac frenzy" (the chain, on the sweep and the
+  bite: tests/standardFoes keeps it off the library's chain), a skull from the bone-heaps lobbed (shot form `cranium`), and the gibbering of
+  the speech its kind lost (Delapore's "Ungl . . . nngl . . . rrrlh . . . chchch": what his line went down to is what the drove was).

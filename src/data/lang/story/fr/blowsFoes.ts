@@ -31,4 +31,11 @@ export const FR_BLOWSFOES: StoryTable = {
     "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "La psalmodie qu'il ne sait pas prononcer prend l'esprit. Mettez un mur entre vous, ou coupez-la court.",
     "It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.": "Il lance la pierre de sa poche. Vous l'entendez la sortir : retournez-vous, et sortez de la ligne du jet.",
   },
+  exham_troglodyte: {
+    "It gnaws low and quick from all fours, as the drove gnawed the bones of its pens. Guard low, or step back a pace.": "Il ronge bas et vite, à quatre pattes, comme le troupeau rongeait les os de ses enclos. Parez bas, ou reculez d'un pas.",
+    "It seizes and drags you down to feed, and no guard holds it. Roll away as its arms open.": "Il vous saisit et vous traîne à terre pour se repaître, et aucune garde ne le retient. Roulez au loin quand ses bras s'ouvrent.",
+    "In its frenzy it flails both arms down, then falls on you with its teeth. Guard the arms, and roll the fall.": "Dans sa frénésie, il abat ses deux bras, puis tombe sur vous les dents en avant. Parez les bras, et roulez sous la chute.",
+    "It gibbers in the speech its kind has lost, and the mind goes with it. Put stone between you, or strike it quiet.": "Il baragouine dans la langue que les siens ont perdue, et l'esprit s'en va avec. Mettez de la pierre entre vous, ou frappez-le jusqu'au silence.",
+    "It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.": "Il lance un crâne rongé tiré des tas ; il retombe là où vous étiez. Restez en mouvement, et il tombe derrière vous.",
+  },
 };

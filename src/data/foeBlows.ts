@@ -165,6 +165,14 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     cultist_chant: mine('cthulhu_cultist', 'sigil', 'pulse', 'mote', 'swirl'), // the chant: the sign kindling in two beats, motes, a ring at the ear
     cultist_stone: mine('cthulhu_cultist', 'glint', 'settle', 'dust'), // the stone from its pocket: a glint where it strikes, grit settling
   },
+  exham_troglodyte: { // (2026-12-02, Phase 3)
+    trog_gnaw: mine('exham_troglodyte', 'jaws', 'snap', 'ash'), // the gnawing teeth, low: jaws at once, ash shaken off
+    trog_drag: mine('exham_troglodyte', 'jaws', 'pulse', 'ash', 'rake'), // seized and dragged down to feed: the creature's own jaws in two beats, the hands' nails at the wound
+    trog_frenzy: mine('exham_troglodyte', 'rake', 'drag', 'none'), // both arms flailing down in the frenzy: the nails laid along the swing
+    trog_frenzy_2: mine('exham_troglodyte', 'jaws', 'settle', 'dust'), // the fall with the teeth: the pens' dirt settling
+    trog_gibber: mine('exham_troglodyte', 'plume', 'pulse', 'ash', 'swirl'), // the gibbering: its breath of the pits in two beats, a ring at the ear
+    trog_skull: mine('exham_troglodyte', 'dash', 'snap', 'ash'), // the skull lobbed from the heaps: bone splinters where it lands, bone ash
+  },
 };
 
 /** The blow of roster id `id` (as it strikes `move`, if that attack has a line of its own), or undefined for a horror and anything not drawn this way. */

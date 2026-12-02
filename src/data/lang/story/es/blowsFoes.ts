@@ -31,4 +31,11 @@ export const ES_BLOWSFOES: StoryTable = {
     "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "El cántico que no sabe pronunciar toma la mente. Pon un muro entre los dos, o córtalo.",
     "It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.": "Lanza la piedra de su bolsillo. Lo oyes sacarla: vuélvete, y sal de la línea del tiro.",
   },
+  exham_troglodyte: {
+    "It gnaws low and quick from all fours, as the drove gnawed the bones of its pens. Guard low, or step back a pace.": "Roe bajo y rápido a cuatro patas, como la manada roía los huesos de sus corrales. Bloquea bajo, o retrocede un paso.",
+    "It seizes and drags you down to feed, and no guard holds it. Roll away as its arms open.": "Te agarra y te arrastra al suelo para comer, y ningún bloqueo lo detiene. Rueda lejos cuando abra los brazos.",
+    "In its frenzy it flails both arms down, then falls on you with its teeth. Guard the arms, and roll the fall.": "En su frenesí descarga los dos brazos, y luego cae sobre ti con los dientes. Bloquea los brazos, y rueda la caída.",
+    "It gibbers in the speech its kind has lost, and the mind goes with it. Put stone between you, or strike it quiet.": "Farfulla en la lengua que su especie perdió, y la mente se va con ella. Pon piedra entre los dos, o golpéalo hasta callarlo.",
+    "It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.": "Lanza un cráneo roído de los montones; cae donde estabas. Sigue moviéndote, y caerá detrás de ti.",
+  },
 };

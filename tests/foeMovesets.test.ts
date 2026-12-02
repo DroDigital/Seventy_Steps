@@ -31,7 +31,7 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 /** Still on the shared blows (docs/CREATURE_MODELS.md §10 gives each its own in turn). This list may only shrink: take a creature out as its moveset is written. */
 const SHARED_STILL = [
   'albino_penguin', 'beast_in_the_cave', 'being_from_beyond', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
-  'exham_troglodyte', 'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'innsmouth_hybrid', 'kn_yan_dweller', 'man_of_leng',
+  'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'innsmouth_hybrid', 'kn_yan_dweller', 'man_of_leng',
   'martense_degenerate', 'mi_go', 'moon_beast', 'moon_bog_wraith', 'nameless_city_reptile', 'night_gaunt', 'rat_swarm', 'serpent_man', 'shantak', 'shoggoth',
   'star_spawn', 'thousand_young', 'venusian_man_lizard', 'wamp', 'winged_hybrid', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
 ];
@@ -41,6 +41,7 @@ const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   ghoul: ['bite', 'sweep', 'lunge', 'combo'],
   reanimated_corpse: ['grab', 'sweep'], // (2026-12-02, Phase 3)
   cthulhu_cultist: ['sweep', 'lunge', 'combo'],
+  exham_troglodyte: ['bite', 'grab'],
 };
 
 /**
@@ -53,6 +54,7 @@ const WEIGHS: Readonly<Record<string, number>> = {
   ghoul: 6.3, // as its bite, sweep, lunge and chain of three
   reanimated_corpse: 3.75, // its grab and sweep had 2.4
   cthulhu_cultist: 7.1, // its sweep, lunge and chain of three had 5.4
+  exham_troglodyte: 3.8, // its bite and grab had 2.3
 };
 
 const chain = (id: AttackId): AttackId[] => (ATTACKS[id].follow ? [id, ...chain(ATTACKS[id].follow!)] : [id]);
@@ -64,12 +66,12 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse']);
+    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'exham_troglodyte']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WEIGHS).sort()).toEqual(own.map((d) => d.id).sort());
-    expect(SHARED_STILL.length).toBeLessThanOrEqual(41);
+    expect(SHARED_STILL.length).toBeLessThanOrEqual(40);
   });
 
   it('one with its own strikes nothing shared, and its eldritch form strikes the same', () => {
@@ -236,5 +238,23 @@ describe('the cultist, as the game compiles it (2026-12-02, Phase 3: its model\'
     expect(moves.cultist_chant.sanity).toMatchObject({ window: [46, 82], sight: false });
     expect(moves.cultist_chant.hit ?? moves.cultist_chant.volley).toBeUndefined();
     expect(SHOTS.cthulhu_cultist.bolt).toBe('soapstone');
+  });
+});
+
+describe('the Exham troglodyte, as the game compiles it (2026-12-02, Phase 3: its model\'s clips will be keyed on these frames)', () => {
+  const moves = toCombatant(getEntity('exham_troglodyte')!).moves;
+
+  it('gnaws, drags and falls on its prey in a frenzy on the frames its clips are keyed to', () => {
+    expect([moves.trog_gnaw.frames, moves.trog_gnaw.hit!.window, moves.trog_gnaw.hit!.arc]).toEqual([47, [18, 23], [25, -25]]);
+    expect([moves.trog_drag.frames, moves.trog_drag.hit!.window, moves.trog_drag.hit!.unblockable]).toEqual([82, [32, 38], true]);
+    expect([moves.trog_frenzy.frames, moves.trog_frenzy.hit!.window, moves.trog_frenzy.then]).toEqual([36, [22, 28], 'trog_frenzy_2']);
+    expect([moves.trog_frenzy_2.frames, moves.trog_frenzy_2.hit!.window, moves.trog_frenzy_2.then]).toEqual([59, [18, 23], undefined]);
+  });
+
+  it('lobs one skull on frame 44, and gibbers with the mind alone', () => {
+    expect(moves.trog_skull.volley).toMatchObject({ frame: 44, count: 1, spread: 0, lob: true });
+    expect(moves.trog_gibber.sanity).toMatchObject({ window: [48, 66], sight: false });
+    expect(moves.trog_gibber.hit ?? moves.trog_gibber.volley).toBeUndefined();
+    expect(SHOTS.exham_troglodyte.bolt).toBe('cranium');
   });
 });
