@@ -22,10 +22,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startGraphics } from './graphics.js';
 import { iconPng } from './icon.js';
-import { importItchAutomobileDlc, ITCH_DLC_EXTENSION, ownsItchAutomobileDlc } from './itchDlc.js';
+import { importItchAutomobileDlc, importOffered, ITCH_DLC_EXTENSION, ownsItchAutomobileDlc } from './itchDlc.js';
 import { rescanWait } from './padRescan.js';
 import { serveFrom } from './serve.js';
-import { bundleEdition, channel, edition, startSteam, steamAchieve, steamBinding, steamEarly, steamOwnsAutomobileDlc, steamOwnsChariotDlc } from './steam.js';
+import { automobileDlcAppId, bundleEdition, channel, edition, startSteam, steamAchieve, steamBinding, steamEarly, steamOwnsAutomobileDlc, steamOwnsChariotDlc } from './steam.js';
 
 const ORIGIN = 'app://seventy-steps';
 const DEV = process.argv.includes('--dev');
@@ -33,7 +33,7 @@ const SMOKE = process.argv.includes('--smoke-test'); // starts, reaches the titl
 const SMOKE_LATE = Number(process.env.SMOKE_LATE) || 150; // seconds a smoke test waits for its title before it gives up (tools/smoke_packaged.mjs sets it under its own timeout: Rosetta starts slowly)
 const URL_TO_OPEN = DEV ? 'http://localhost:5173/' : `${ORIGIN}/`;
 const GAME_PAGE = 'https://digitaldro.itch.io/seventy-steps'; // the one page the game may open (src/data/links.ts says the same; tests/demo.test.ts)
-const canImportAutomobileDlc = channel() === 'itch' && edition() === 'full';
+const canImportAutomobileDlc = importOffered({ channel: channel(), edition: edition(), steamDlcId: automobileDlcAppId() }); // itch.io, or a build Steam cannot vouch for the car in
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // the theme sounds at once
 // Ubuntu 23.10+ AppArmor blocks Chromium's userns sandbox (electron#41066). Steam/itch ship a folder,
@@ -171,7 +171,7 @@ function open() {
 ipcMain.handle('desktop:quit', () => app.quit());
 // An achievement earned: the game keeps it itself, and Steam is told when it is there (round 47: steam.js).
 ipcMain.handle('desktop:achieve', (_e, id) => steamAchieve(String(id)));
-// The full itch game reads its local unlock file. Steam continues to use its own ownership check.
+// A build that offers the import reads its local unlock file; a Steam build with the car's DLC id uses Steam's own check.
 ipcMain.handle('desktop:automobile-dlc', () => canImportAutomobileDlc
   ? ownsItchAutomobileDlc(app.getPath('userData')) : steamOwnsAutomobileDlc());
 ipcMain.handle('desktop:chariot-dlc', () => steamOwnsChariotDlc());

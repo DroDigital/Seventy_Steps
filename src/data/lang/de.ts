@@ -159,6 +159,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'mounts.whyItchDlc': 'Wählt die Freischaltdatei für den Motorwagen aus eurem itch.io-Download.',
   'mounts.importDlc': 'DLC importieren',
   'mounts.dlcInstalled': 'Motorwagen-DLC installiert.',
+  'mounts.dlcNotFound': 'Steam meldet die Motorwagen-DLC nicht als erworben und installiert.',
   'mounts.invalidDlc': 'Wähle die entpackte .seventysteps-dlc-Datei aus dem Motorwagen-Download.',
   'mounts.importDlcError': 'Der DLC konnte nicht importiert werden. Versuche es erneut.',
   'mounts.included': "Im Basisspiel enthalten",

@@ -168,6 +168,7 @@ export const EN = {
   'mounts.whyItchDlc': 'Choose the motor car unlock file from your itch.io download.',
   'mounts.importDlc': 'Import DLC',
   'mounts.dlcInstalled': 'Motor car DLC installed.',
+  'mounts.dlcNotFound': 'Steam does not report the motor car DLC as owned and installed.',
   'mounts.invalidDlc': 'Choose the .seventysteps-dlc file extracted from your motor car download.',
   'mounts.importDlcError': 'The DLC could not be imported. Please try again.',
   'mounts.included': 'Included in the base game',

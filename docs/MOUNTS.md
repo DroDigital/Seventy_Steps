@@ -101,6 +101,10 @@ In the full itch desktop build, rest at an Elder Sign and open **Mounts → Impo
 stores a copy in the current OS user profile, outside the save files. It checks that copy locally when the game
 checks car access. Once The Borrowed Reins is complete, the car can be selected from Mounts. The import works
 offline and the personal-use license prohibits redistributing the file.
+The same import is offered in any other full desktop build that has no Steam DLC id for the car
+(`steam.automobileDlcAppId` unset: a local `npm run desktop` or `npm run package`, or a Steam depot packed before the ids
+exist), where Steam could never vouch for it; once the id is set, a Steam build uses Steam's check alone
+(`importOffered` in `desktop/itchDlc.js`). Refresh says under its button when Steam does not report the car.
 See the [itch release checklist](RELEASE.md#brassbound-motor-car-for-itchio).
 
 ## Notes
