@@ -90,6 +90,8 @@ const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw
     if (m) [m.face, m.vx, m.vz] = [facing, 0, 0]; // (the simulation turns a body toward where its mover would face, and walks it on as it was last told: it stands here, facing so)
     const b = c.body.get(id);
     if (b) b.vel = { x: 0, y: 0, z: 0 };
+    const act = c.actor.get(id);
+    if (act && act.move) [act.move, act.frame, act.hitstop] = [null, 0, 0]; // (a blow it had begun before its brain was taken would carry it off its mark through the first pictures)
   };
   put(s.model, x - right[0] * gap / 2, z - right[1] * gap / 2, yaw);
   put(s.sprite, x + right[0] * gap / 2, z + right[1] * gap / 2, yaw);

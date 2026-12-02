@@ -633,7 +633,7 @@ hue against its sprite in the same picture is the next gate worth making.
 
 Asked before Phase 2: whether the author's own computer, with a full Blender and its add-ons, makes the ghoul's three weak
 stages better, and how to use it without losing a build made by scripts from this repository. Measured there by a session on
-that machine. **Nothing below was judged in the running game** (no Playwright on that machine): every picture is the tools'
+that machine. **Nothing that machine made was judged in the running game** (no Playwright there; the cloud's pictures are at the end, "Judged in the running game"): every picture is the tools'
 own rasteriser, so no look is accepted by it (§14), and the default build is unchanged.
 
 **In short.** Two of the three stages are better, by Blender's own tools and not by any add-on: the page goes from 43% used
@@ -731,7 +731,26 @@ key reduction should break its ties the same way everywhere (round the error it 
 4. No add-on in the build. That machine is for what the cloud lacks: a real card for `bench_models.mjs bench` and `crowd`
    (the close's fifteenth line) and the pictures from the running game, both of which need Playwright installed there.
 
-**Not done.** No picture from the game; Simply Loopy, LODGen and the baking add-ons not tried; pip's `bpy` not installed
+**Judged in the running game** (2026-12-02, in the cloud, where Playwright is: `creature_shots.mjs`, the game's own frame,
+by the lantern; the three builds made here again with pip's `bpy` 5.3: the charts' page 55% used at 65 texels to the metre,
+all together 59% and 66, a little under that machine's 61% and 60%).
+
+![as built, the charts' unwrap, and all three together: close](creature_models/ghoul_eval_game_close.png)
+![the same three turned, at twice the game's resolution](creature_models/ghoul_eval_game_turn.png)
+![the same three in the death's fold and the sweep](creature_models/ghoul_eval_game_folds.png)
+
+- **The charts' unwrap**: close, its texels are plainly finer (the muzzle's teeth, the mottle of the arm and chest) and no
+  seam shows; at the game's distance and at twice its resolution the three are the same picture: the same brightness, hue
+  and mottle, nothing lost. It is 40 KB smaller with a quarter fewer vertices. I would make it the default.
+- **The spared folds and the eased weights**: no difference I can see in the game, in the death's folded elbow and knee or
+  the sweep's arm, at 400×225 or at twice that: their gain is millimetres. Harmless, and not worth the hooves they coarsen
+  until those are tuned; the eased weights alone (two rounds) cost nothing.
+- **The lost girth** shows where the tables said: the sweep's cocked arm and the death's elbow draw thin at the bend in all
+  three builds alike. That is the shader's to mend (Phase 2).
+- The proof's tool had a fault these pictures found: a ghoul that had begun a blow before its brain was taken carried itself
+  off its mark through the first pictures of a run, now and then. `creature_shots.mjs` clears a move in progress as it stages.
+
+**Not done.** Simply Loopy, LODGen and the baking add-ons not tried; pip's `bpy` not installed
 there. **A warning for that machine**: an add-on enabled in a `--factory-startup` run makes Blender prune the Python packages
 its other extensions installed (it happened once in this work; a normal start put them back). A stage that needs an add-on
 is run on the author's own preferences, without `--factory-startup`.
