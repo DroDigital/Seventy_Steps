@@ -37,15 +37,21 @@ def log(*a):
     print(*a, flush=True)
 
 
-def build_mesh(mod, work):
+def build_mesh(mod, work, alt=None):
     """The three levels of detail, each with positions, normals, uvs, occlusion, bones, weights and parts."""
     sk, clay = mod.skeleton(), mod.clay()
+    alt = alt or {}  # another way to do a stage, asked for by name (mesh_alt.py); none named: the build as it was
+    if alt:
+        import mesh_alt
     t = time.time()
     field, origin = sdf.field_of(clay, STEP)
     points, quads = sdf.surface_nets(field, origin, STEP)
     log(f'  clay: {len(points)} points, {len(quads)} quads ({time.time() - t:.1f} s)')
     extra_tris = getattr(mod, 'EXTRA_TRIS', 0)
-    body_p, body_t = mesh_ops.decimate(points, quads, mod.TRIS[0] - extra_tris, smooth=2)
+    if 'mesh' in alt:
+        body_p, body_t = mesh_alt.decimate(alt['mesh'], points, quads, mod.TRIS[0] - extra_tris, sk, clay, smooth=2)
+    else:
+        body_p, body_t = mesh_ops.decimate(points, quads, mod.TRIS[0] - extra_tris, smooth=2)
     extras = mod.extras(sk, body_p, body_t) if hasattr(mod, 'extras') else []  # pieces made by hand on the finished body: a crest, rags
     assert sum(len(e['tris']) for e in extras) <= extra_tris, 'more added triangles than EXTRA_TRIS allows'
     extra_tris = sum(len(e['tris']) for e in extras)
@@ -64,7 +70,7 @@ def build_mesh(mod, work):
         owner[fixed >= 0] = fixed[fixed >= 0]
         per_bone = np.array([mod.DENSITY.get(n, 1.0) for n in sk.names])
         boost = per_bone[owner][T].mean(1)
-    P2, T2, corner_uv = mesh_ops.unwrap(P, T, boost=boost)
+    P2, T2, corner_uv = mesh_alt.unwrap(alt, P, T, boost=boost, body=(mod, sk, clay, fixed)) if 'unwrap' in alt or 'pack' in alt else mesh_ops.unwrap(P, T, boost=boost)
     assert len(P2) == len(P) and (T2 == T).all(), 'the unwrap reordered the mesh'
     nb = len(body_t)
     part_of_bone = np.zeros(len(sk.names), np.uint8)
@@ -85,6 +91,9 @@ def build_mesh(mod, work):
             fix = np.concatenate([np.full(len(bp), -1)] + bone_of[1:])
         smooth = mesh_ops.normals(p, tris)
         bi, bw, owner = sk.weights(p, clay)
+        if 'weights' in alt:
+            import weights_alt
+            bi, bw = weights_alt.weights(alt['weights'], sk, p, tris, bi, bw, fix < 0)
         rigid = fix >= 0
         bi[rigid] = 0
         bi[rigid, 0] = fix[rigid]
@@ -147,9 +156,11 @@ def main():
     ap.add_argument('--sheet', help='write a quick four-view sheet of the mesh here')
     ap.add_argument('--module', action='store_true', help='also write the bytes as a module, to measure it (build/<id>/model.ts)')
     ap.add_argument('--out', default=OUT)
+    ap.add_argument('--alt', default='', help='another way to do a stage, to compare: mesh=..,unwrap=..,pack=..,weights=.. (mesh_alt.py)')
+    ap.add_argument('--work', help='the folder under build/ its stages are kept in (the creature\'s id): a comparison keeps its own')
     a = ap.parse_args()
     mod = importlib.import_module(a.creature)
-    work = os.path.join(HERE, 'build', a.creature)
+    work = os.path.join(HERE, 'build', a.work or a.creature)
     os.makedirs(work, exist_ok=True)
     redo = set(a.redo.split(',')) if a.redo else set()
     if 'all' in redo:
@@ -158,7 +169,10 @@ def main():
 
     if 'mesh' in redo or not os.path.exists(os.path.join(work, 'mesh.npz')):
         log('mesh')
-        lods = build_mesh(mod, work)
+        alt = dict(part.split('=', 1) for part in a.alt.split(',') if part)
+        if set(alt) - {'mesh', 'unwrap', 'pack', 'weights'}:
+            raise SystemExit(f'--alt knows mesh, unwrap, pack and weights, not {sorted(alt)}')
+        lods = build_mesh(mod, work, alt)
         redo.add('paint')
     else:
         lods = load_mesh(work)

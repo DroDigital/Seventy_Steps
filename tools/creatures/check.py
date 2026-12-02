@@ -38,9 +38,10 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--skin', default='base')
     ap.add_argument('--size', type=int, default=300)
+    ap.add_argument('--work', help='the folder under build/ to read (the creature\'s id): a comparison\'s own (build.py --work)')
     a = ap.parse_args()
     mod = importlib.import_module(a.creature)
-    work = os.path.join(HERE, 'build', a.creature)
+    work = os.path.join(HERE, 'build', a.work or a.creature)
     sk = mod.skeleton()
     d = np.load(os.path.join(work, 'mesh.npz'))
     lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris')}
