@@ -1,7 +1,9 @@
 /**
  * A creature's baked model as the game reads it (docs/CREATURE_MODELS.md, "The formats"): the `S7CM` container that
  * tools/creatures/s7m.py writes, a meta in JSON and one blob of quantised arrays. Pure: no Three.js, so the tests read a model in
- * Node. Fields this reader does not know (a later plan's `morphs`, `spine`, `members`, `form`) are left in `meta` untouched.
+ * Node. What a plan adds of its own (a soft body's `morphs`, a serpent's `spine`, a swarm's `members`, the bodiless `form`) is read by
+ * that plan's module from `meta` and the blob (`slice`); a track may turn a bone (`rot`), carry it (`pos`), scale it (`scale`) or weigh
+ * a morph (`morph`, its `bone` the morph's index).
  */
 
 export const MODEL_VERSION = 1;
@@ -26,7 +28,9 @@ export interface ModelLod {
 
 export interface ModelPage { name: string; size: number; rgba: Uint8Array } // the row at v = 0 first; alpha: how far a texel is lit of itself
 
-export interface ModelTrack { bone: number; kind: 'rot' | 'pos'; times: Uint16Array; values: Int16Array; scale: number }
+export type TrackKind = 'rot' | 'pos' | 'scale' | 'morph';
+export const TRACK_WIDTH: Readonly<Record<TrackKind, number>> = { rot: 4, pos: 3, scale: 3, morph: 1 }; // values a key
+export interface ModelTrack { bone: number; kind: TrackKind; times: Uint16Array; values: Int16Array; scale: number }
 export interface ModelClip {
   name: string;
   frames: number; // at 60 Hz; the samples run 0..frames
@@ -55,11 +59,15 @@ export interface CreatureModel {
   skins: Readonly<Record<string, readonly number[]>>;
   clips: ReadonlyMap<string, ModelClip>;
   bytes: number;
+  /** The meta as written, for what a plan adds of its own (`morphs`, `spine`, `members`, `form`). */
+  meta: Readonly<Record<string, unknown>>;
+  /** `n` bytes of the blob from `at` (an offset the meta gives), for a plan's own arrays. */
+  slice: (at: number, n: number) => ArrayBuffer;
 }
 
 interface RawLod { verts: number; tris: number; pos: number; nrm: number; uv: number; ao: number; bi: number; bw: number; part: number; idx: number }
 interface RawPage { name: string; size: number; colours: number; palette: number; texels: number }
-interface RawTrack { bone: number; kind: 'rot' | 'pos'; keys: number; scale?: number; times: number; values: number }
+interface RawTrack { bone: number; kind: TrackKind; keys: number; scale?: number; times: number; values: number }
 interface RawClip { name: string; frames: number; loop: boolean; stride: number; markers: Record<string, number[]>; tracks: RawTrack[] }
 
 /** Reads a model's bytes. Throws on what is not one, or one of another version. */
@@ -102,12 +110,13 @@ export function parseModel(buffer: ArrayBuffer): CreatureModel {
       tracks: c.tracks.map((t) => ({
         bone: t.bone, kind: t.kind, scale: t.scale ?? 1,
         times: new Uint16Array(buffer, base + t.times, t.keys),
-        values: new Int16Array(buffer, base + t.values, t.keys * (t.kind === 'rot' ? 4 : 3)),
+        values: new Int16Array(buffer, base + t.values, t.keys * TRACK_WIDTH[t.kind]),
       })),
     });
   }
   return {
     id: meta.id, plan: meta.plan, height: meta.height, radius: meta.radius, box, bones: meta.bones, anchors: meta.anchors ?? [],
     parts: meta.parts ?? [], chains: meta.chains ?? [], borrows: meta.borrows ?? {}, sever: meta.sever ?? {}, lods, pages, skins: meta.skins ?? { base: [0] }, clips, bytes: buffer.byteLength,
+    meta, slice: (at, n) => buffer.slice(base + at, base + at + n),
   };
 }
