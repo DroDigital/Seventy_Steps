@@ -7,6 +7,7 @@ table, each creature's sheet, the proof. The pipeline is `tools/creatures/`; the
 Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
 [Measures](#measures-the-world-and-the-investigator) · [Machinery](#the-machinery-phase-1) ·
 [Treatments](#treatments-7) · [The ghoul](#the-ghoul) · [Proof](#proof-phase-1) ·
+[What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
 [The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
 
 ## Where it stands (2026-12-01)
@@ -20,6 +21,9 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   their own computer's Blender and its add-ons where that is better: to be measured there on the ghoul's three weak stages
   (the unwrap, 42% of the page used; the mesh at the joints; the weights), keeping every creature made by scripts from this
   repository. What Phase 2 needs is listed in "Phase 1's close".
+- **Measured (2026-12-02)**: on the author's machine the page is 61% used for 43% and a folded elbow is followed within 4 mm for
+  10, by Blender's own tools and scripts of this repository, none of its add-ons; a joint's lost girth is the shader's.
+  Nothing is the default yet and no look was judged in the game: "What a full Blender adds".
 
 ## Brief (holds for every phase)
 
@@ -624,6 +628,120 @@ Not held by any tool, and so still the author's eye first: whether a body is too
 (the ghoul was all three before it was sent); whether its motion feels right at speed (I read frames, never motion); the page's
 use (42% on the ghoul; 75% asked from Phase 2, to be made a check with the unwrap's mend). A measure of a model's brightness and
 hue against its sprite in the same picture is the next gate worth making.
+
+## What a full Blender adds (2026-12-02)
+
+Asked before Phase 2: whether the author's own computer, with a full Blender and its add-ons, makes the ghoul's three weak
+stages better, and how to use it without losing a build made by scripts from this repository. Measured there by a session on
+that machine. **Nothing below was judged in the running game** (no Playwright on that machine): every picture is the tools'
+own rasteriser, so no look is accepted by it (§14), and the default build is unchanged.
+
+**In short.** Two of the three stages are better, by Blender's own tools and not by any add-on: the page goes from 43% used
+to 61% (54 to 68 texels to the metre, a quarter fewer vertices), and the mesh follows a folded elbow within 4 mm where it was
+10. All of it is in pip's `bpy` too, so nothing need depend on that machine. The third, a joint's lost girth, is the way the
+game's shader blends matrices: no weights and no Blender tool changes it.
+
+**The machine.** `/Applications/Blender.app`, Blender 5.2.2 LTS (older than the cloud's pip `bpy` 5.3, not newer), Python
+3.13.13, numpy 2.3.4; 1,067 add-ons enabled: eight that ship with Blender and 1,059 of extensions.blender.org, nearly its
+whole catalogue. Every one declares GPL-2.0-or-later or GPL-3.0-or-later: that is the add-on's code, not a mesh, a UV or a
+weight made with it, so what they make may ship; what an add-on brings with it (a pose library, a downloaded material) would
+be a source under §5 and need its own licence read. None was used. Those that bear on these stages:
+
+| stage | run by a script, headless | for the hand, in the viewport |
+|---|---|---|
+| unwrap and pack | Zeeks Auto UV Unwrap, UV Islands Edge (both call Blender's own unwrap and packer) | UniV, Mio3 UV, Magic UV, rmKitUV, Texel Density Checker |
+| remesh and retopology | MMGpy (the MMG library), Simply Loopy, LODGen | PolyQuilt, TopoPot, Bsurfaces, EdgeFlowDraw |
+| rig and weights | none makes weights; Deform to Corrective and Corrective Shape Keys make shape keys (the format's `morphs`, not built) | EasyWeight, CloudRig, the weight copiers |
+| baking | PAWS: Bakery, The Better Baker, Attribute Baker (not tried: no weak stage is a bake) | Bake Preflight |
+
+**The build as it stands, run there.** Inside that Blender, headless (`tools/creatures/in_blender.py`), in 13 seconds; pip's
+`bpy` was not to be had (the system's Python is 3.9.6) and nothing was installed. `check.py ghoul` is clean. Against the
+committed file: the same triangles (2,978, 1,500, 700), bones, anchors, parts and clip lengths; 381,964 bytes for 380,644;
+its vertices 0.8 mm from the committed ones on average (26 mm at the 99th hundredth: a few collapses went another way); the
+page 43% used at 54 texels to the metre for 42% and 53; seven clips of twelve the same bytes, the other five with as many
+keys, some a frame over. So the build is **not** the same bytes on two machines, even in its stages that are numpy alone.
+(That Blender has scipy and Pillow only because some extension put them there: a build should not lean on it.)
+
+**The page.** ![the ghoul's page as built, and as charts](creature_models/ghoul_eval_pages.png)
+
+| way | islands | page used | texels to the metre | vertices (first level) | the stretch's gate |
+|---|---|---|---|---|---|
+| the build: smart projection at 66°, packed on a skyline | 294 | 43% | 54 | 2,984 | holds |
+| the same islands, Blender's packer | 294 | less: it fills 22 to 28% of the page's area where the skyline fills 33% | | | |
+| smart projection at 80° | 238 | 44% | 56 | 2,825 | fails (a pull of 2.11) |
+| Zeeks Auto UV Unwrap's seams, Blender's packer | 241 | 52% | 58 | 2,758 | fails (a pull of 4.86) |
+| **charts**: cut where the parts meet, each laid flat by Blender's minimum-stretch unwrap, cut again where still stretched; Blender's packer | 89 | **61%** | **68** | **2,238** | holds (0.70 to 1.66, pull 1.41) |
+
+The 75% asked is not reached: what is left is gutter, the crest's 22 loose triangles (each an island) and a score of
+triangles set free of a chart that would not lie flat. Blender's packer is the better on a few large charts (52% of the
+page's area for the skyline's 40%) and the worse on many small islands, so the charts' way keeps the best of both. Its seams
+lie at the shoulder, the wrist, the neck and the hip, where the body will sever (§11, and the close's fourteenth line).
+
+**The mesh at the joints.** Each fold is posed as far as the ghoul's own clips turn it (the elbow 120° and the knee 80° in
+its death, the shoulder 93°, the jaw 38° in the bite); `err` is how far the posed mesh lies from the posed clay, the dense
+mesh skinned the same way. ![the folds posed, five meshes](creature_models/ghoul_eval_mesh_folds.png)
+
+| way (2,896 to 2,940 triangles of body) | from the clay at rest: average, worst | elbow err (rms, worst) | knee | shoulder | slivers |
+|---|---|---|---|---|---|
+| the build: Blender's collapse | 1.3 mm, 10 mm | 10.1 mm, 61 mm | 3.3, 14 | 5.2, 29 | 10% |
+| **the collapse told to spare the folds** (a vertex group about each joint) | 2.3 mm, 20 mm | **4.2 mm, 20 mm** | **2.3, 12** | 4.8, 23 | 3% |
+| the collapse, then rings of edges cut across each fold | 2.4 mm, 16 mm | 8.6, 61 | 4.6, 15 | 6.5, 34 | 14% |
+| Quadriflow (Blender's quad remesher) | 11.2 mm, 305 mm | 4.5, 16 | 5.6, 16 | 5.6, 27 | none |
+| MMG (the MMGpy extension) | 27.9 mm, 221 mm | 45, 120 | 114, 181 | 36, 88 | 15% |
+
+Quadriflow gives the cleanest flow and loses the fingers and the ears' tips (it wants the clay cleaned first: it refuses an
+edge of no length); MMG is a remesher for analysis and cannot hold a shape at this budget; rings of edges alone mend little.
+Sparing the folds is the gain, paid for elsewhere (hooves and claws are coarser). The jaw has two to four points about its
+hinge in every way and its mouth is closed clay: its numbers say little.
+
+**The weights.** ![the folds posed, three ways of weighting](creature_models/ghoul_eval_weight_folds.png)
+
+| way (elbow, knee, shoulder) | girth kept at the thinnest | the most a weight steps across one edge | the sharpest creases (95th hundredth) |
+|---|---|---|---|
+| the build: from the clay each bone owns | 53%, 77%, 72% | 0.48, 0.44, 0.68 | 112°, 66°, 103° |
+| the same, eased along the mesh's edges (numpy) | 54%, 77%, 71% | 0.35, 0.24, 0.41 | 96°, 50°, 70° |
+| Blender's automatic weights (bone heat) | 62%, 77%, 74% | 0.72, 0.48, 0.47 | 114°, 58°, 55° |
+| the build's weights, blended as dual quaternions | 100%, 100%, 100% | | |
+
+Easing softens the creases and halves the steps (four rounds spread an elbow's weights over 62 cm for 27: two would do);
+bone heat is no better than the clay. None moves the girth: matrices blended half and half through 120° draw a limb at the
+cosine of 60°, half its breadth, whatever the weights. That is mended in the game (dual quaternions in `shaders/skin.ts`, or
+a helper bone at each fold that turns half the angle, within the 64 bones): a choice for Phase 2, not for a tool.
+
+**Together** (`--alt mesh=joints,unwrap=charts,pack=blender,weights=smooth`): 342 KB for 382, vertices 2,202, 1,325 and 779
+for 2,984, 1,860 and 1,109, the page 60% used at 66 texels to the metre; `check.py` fails one line, its lowest point 2.1 cm
+under the ground for 2.0 allowed (the spared folds took triangles from the hooves): to be tuned before it is used.
+
+**What each way costs.** Everything that won is Blender's own or numpy, run by `build.py` from this repository, and is in
+pip's `bpy` (the minimum-stretch unwrap since Blender 4.3, the packer by outline since 3.6): the cloud and CI can run it, and
+someone without a single add-on can. What only that machine has is what lost (MMG, Zeeks) and the hand's retopology tools,
+which no script drives and which would end "made by scripts from this repository".
+
+**Reproducible.** Since two machines do not make the same bytes even today, the mesh stage should be kept, not remade
+everywhere: commit each creature's `mesh.npz` (780 KB for the ghoul) with a few lines beside it (a hash of the creature's
+module, the mesh tools and the `--alt` it was made with; the Blender it was made by). `build.py` then paints, keys and bakes
+from it with numpy alone, in the cloud and in CI, and only `--redo mesh` needs a Blender; a test holds the hash. The clips'
+key reduction should break its ties the same way everywhere (round the error it compares) if the file itself is to match.
+
+**For Phase 2**, as I would do it, each for the author to decide:
+1. The charts' unwrap first (the close's tenth line). It repaints every texel of the ghoul, so its look is judged again in
+   the game before it is the default.
+2. The spared folds once tuned to keep the hooves, and the eased weights at two rounds.
+3. The girth mended in the shader or by helper bones, as its own line of the phase.
+4. No add-on in the build. That machine is for what the cloud lacks: a real card for `bench_models.mjs bench` and `crowd`
+   (the close's fifteenth line) and the pictures from the running game, both of which need Playwright installed there.
+
+**Not done.** No picture from the game; Simply Loopy, LODGen and the baking add-ons not tried; pip's `bpy` not installed
+there. **A warning for that machine**: an add-on enabled in a `--factory-startup` run makes Blender prune the Python packages
+its other extensions installed (it happened once in this work; a normal start put them back). A stage that needs an add-on
+is run on the author's own preferences, without `--factory-startup`.
+
+**To run it again** (where there is pip's `bpy`, `python3 -I` in place of the Blender line):
+`Blender -b --factory-startup --python-exit-code 1 --python tools/creatures/in_blender.py -- tools/creatures/build.py ghoul
+--redo all --work ghoul@try --alt unwrap=charts,pack=blender --out <a folder>` builds a stage another way in a work folder
+of its own (`mesh_alt.py`, `uv_charts.py`, `weights_alt.py`; with no `--alt` the build is byte for byte what it was);
+`check.py ghoul --work ghoul@try` gates it; `stage_report.py ghoul mesh|weights [--out sheet.png]` and `stage_report.py
+ghoul page ghoul ghoul@try` print the tables above and draw the folds.
 
 ## The message that began it, outside the Brief (2026-11-29)
 
