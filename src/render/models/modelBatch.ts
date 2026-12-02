@@ -7,11 +7,13 @@
 
 import * as THREE from 'three';
 import { CAST } from '../../data/fxTuning';
+import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
-import { SKIN_CAST_FRAG, SKIN_CAST_VERT, SKIN_HEADER } from '../shaders/skin';
+import { SKIN_CAST_FRAG, SKIN_CAST_VERT, SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
 import { UV_PER_TEXTURE } from '../textures';
 import { createWorldMaterial } from '../worldMaterial';
 import type { CreatureModel, ModelLod } from './modelFormat';
+import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
 
 export interface ModelBatch {
@@ -39,6 +41,7 @@ function geometryOf(lod: ModelLod, capacity: number): { geo: THREE.InstancedBuff
   geo.setAttribute('color', new THREE.BufferAttribute(shade, 3, true)); // the occlusion baked into each vertex, as the world's vertex colours are
   geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(lod.bones, 4, false));
   geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(lod.weights, 4, true));
+  geo.setAttribute('aPart', new THREE.BufferAttribute(lod.part, 1, false));
   const row = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aRow', row);
   geo.setIndex(new THREE.BufferAttribute(lod.index, 1));
@@ -70,8 +73,15 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   material.uniforms.uMap.value = page;
   material.uniforms.uBones.value = bones;
   material.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
+  const spilt = goreOf(model.id)[1];
+  if (spilt !== 'none') (material.uniforms.uGore.value as THREE.Color).setRGB(...BLOOD[spilt]); // what its wounds and stumps show (data/gore.ts)
+  const joints = Array.from({ length: SKIN_PARTS.most }, (_, i) => { // each part's joint: what is cut away is drawn there (shaders/skin.ts)
+    const j = partJoints(model)[i];
+    return j ? new THREE.Vector4(j.at[0], j.at[1], j.at[2], j.bone) : new THREE.Vector4();
+  });
+  material.uniforms.uJoint.value = joints;
   const cast = new THREE.ShaderMaterial({
-    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
+    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
   });
   const levels = model.lods.map((lod) => {

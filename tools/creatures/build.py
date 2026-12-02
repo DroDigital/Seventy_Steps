@@ -196,6 +196,8 @@ def main():
         'chains': [{**c, 'bones': [sk.index(b) for b in c['bones']]} for c in getattr(mod, 'CHAINS', [])],
     }
     caps = capsules(mod, sk, clay)
+    meta['sever'] = dict(getattr(mod, 'SEVER', {}))
+    assert len(mod.PARTS) <= 20 and set(meta['sever']) <= set(mod.PARTS), 'at most twenty parts, and only a part is severed'
     meta['parts'] = [{'name': n, 'bones': [sk.index(b) for b in bones], 'capsules': [[sk.index(b), *caps[b]] for b in bones if b in caps]} for n, bones in mod.PARTS.items()]
     meta['lods'] = [s7m.mesh_block(blob, l, box) for l in lods]
 

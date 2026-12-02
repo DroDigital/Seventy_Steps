@@ -1,27 +1,32 @@
 /**
- * Every horror's own blows (2026-11-24; data/bossMoveKit.ts): the tables of the bands a horror is met in (data/bossPunish.ts), gathered.
- * Each blow is its horror's alone; the library's blows are the common foes' (and blind Azathoth's own, which no other strikes). Pure data.
+ * Every creature's own blows (2026-11-24; data/bossMoveKit.ts): the tables of the bands a horror is met in (data/bossPunish.ts), gathered,
+ * and with them the standard enemies' (2026-12-02; data/foeMoves.ts, docs/CREATURE_MODELS.md §10). Each blow is its creature's alone; the
+ * library's blows are those of the common foes not yet given their own (and blind Azathoth's, which no other strikes). Pure data.
  */
 
 import type { OwnIds, OwnSpec } from './bossMoveKit';
 import { DEEP_MOVES } from './bossMovesDeep';
 import { DREAM_MOVES } from './bossMovesDream';
 import { FIRST_MOVES } from './bossMovesFirst';
+import { FOE_MOVES } from './foeMoves';
 import { LAST_MOVES } from './bossMovesLast';
 import { MIDDLE_MOVES } from './bossMovesMiddle';
 
-export type OwnAttackId = OwnIds<typeof FIRST_MOVES> | OwnIds<typeof MIDDLE_MOVES> | OwnIds<typeof DREAM_MOVES> | OwnIds<typeof DEEP_MOVES> | OwnIds<typeof LAST_MOVES>;
+export type OwnAttackId = OwnIds<typeof FIRST_MOVES> | OwnIds<typeof MIDDLE_MOVES> | OwnIds<typeof DREAM_MOVES> | OwnIds<typeof DEEP_MOVES> | OwnIds<typeof LAST_MOVES> | OwnIds<typeof FOE_MOVES>;
 
-const TABLES: readonly Readonly<Record<string, Readonly<Record<string, OwnSpec>>>>[] = [FIRST_MOVES, MIDDLE_MOVES, DREAM_MOVES, DEEP_MOVES, LAST_MOVES];
+const TABLES: readonly Readonly<Record<string, Readonly<Record<string, OwnSpec>>>>[] = [FIRST_MOVES, MIDDLE_MOVES, DREAM_MOVES, DEEP_MOVES, LAST_MOVES, FOE_MOVES];
 
-/** Every horror's own blows, by id. */
+/** Every creature's own blows, by id. */
 export const OWN_SPECS: Readonly<Record<string, OwnSpec>> = Object.fromEntries(TABLES.flatMap((t) => Object.values(t).flatMap((blows) => Object.entries(blows))));
 
-/** The horror (its roster id) whose each own blow is. */
+/** The creature (its roster id) whose each own blow is. */
 export const OWNER: Readonly<Record<string, string>> = Object.fromEntries(TABLES.flatMap((t) => Object.entries(t).flatMap(([who, blows]) => Object.keys(blows).map((id) => [id, who]))));
 
-/** The ids of every horror's own blows. */
+/** The ids of every creature's own blows. */
 export const OWN_IDS = Object.keys(OWN_SPECS) as OwnAttackId[];
+
+/** Whether `id` is a standard enemy's own blow (data/foeMoves.ts): paced by data/foePace.ts, chosen by systems/foeChoice.ts. */
+export const isFoeBlow = (id: string): boolean => (OWNER[id] ?? '') in FOE_MOVES;
 
 /** The library blow an attack is built on (a library blow is its own). */
 export const baseOf = (id: string): string => OWN_SPECS[id]?.of ?? id;

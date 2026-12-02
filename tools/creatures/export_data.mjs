@@ -21,7 +21,7 @@ try {
     const def = getEntity(id);
     if (!def) throw new Error(`no creature ${id}`);
     const c = toCombatant(def);
-    out[id] = { height: c.height, radius: c.radius, speed: c.speed, archetype: def.behavior.archetype, attacks: def.behavior.attacks, params: paramsOf(def.behavior), moves: c.moves };
+    out[id] = { height: c.height, radius: c.radius, aim: c.aimHeight, speed: c.speed, archetype: def.behavior.archetype, attacks: def.behavior.attacks, params: paramsOf(def.behavior), moves: c.moves };
   }
   const dir = join(root, 'tools', 'creatures', 'build');
   mkdirSync(dir, { recursive: true });

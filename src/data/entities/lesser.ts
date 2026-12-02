@@ -33,7 +33,7 @@ export const LESSER = tier('lesser', [
   {
     id: 'ghoul', name: 'Ghoul', source: __DEMO__ ? 'An Arkham Tale' : "Pickman's Model", regions: ['providence', 'dreamlands', 'slumber_stairs', 'arkham'], canonLooks: true, voice: 'meep',
     sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 }, model: { asset: 'ghoul' },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'sweep', 'lunge', 'combo'] },
+    behavior: { archetype: 'pack_hunter', attacks: ['ghoul_snap', 'ghoul_rake', 'ghoul_worry', 'ghoul_bound', 'ghoul_bone', 'ghoul_glibber'] }, // its own blows (2026-12-02: data/foeMoves.ts)
     stats: st(220, 42, 26, 3.8, 0.3, 2), drops: { echoes: 120 }, insightOnSight: 0,
     eldritchVariant: { sprite: { eyes: 3 }, model: { skin: 'eldritch' } }, // its eyes stand plain, no glow (round 46: it looked silly)
   },

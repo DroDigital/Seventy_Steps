@@ -48,6 +48,8 @@ export interface CreatureModel {
   chains: readonly ModelChain[];
   /** The simulation's moves it has no clip of its own for, and whose clip each plays meanwhile: declared by its maker, never a silent fallback. */
   borrows: Readonly<Record<string, string>>;
+  /** The parts a blade may take (render/models/modelParts.ts): on the killing cut, or, for a part no blow of its own uses, at any time. */
+  sever: Readonly<Record<string, 'kill' | 'any'>>;
   lods: readonly ModelLod[];
   pages: readonly ModelPage[];
   skins: Readonly<Record<string, readonly number[]>>;
@@ -106,6 +108,6 @@ export function parseModel(buffer: ArrayBuffer): CreatureModel {
   }
   return {
     id: meta.id, plan: meta.plan, height: meta.height, radius: meta.radius, box, bones: meta.bones, anchors: meta.anchors ?? [],
-    parts: meta.parts ?? [], chains: meta.chains ?? [], borrows: meta.borrows ?? {}, lods, pages, skins: meta.skins ?? { base: [0] }, clips, bytes: buffer.byteLength,
+    parts: meta.parts ?? [], chains: meta.chains ?? [], borrows: meta.borrows ?? {}, sever: meta.sever ?? {}, lods, pages, skins: meta.skins ?? { base: [0] }, clips, bytes: buffer.byteLength,
   };
 }

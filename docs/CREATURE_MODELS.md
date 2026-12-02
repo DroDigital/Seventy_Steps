@@ -8,9 +8,9 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 [Measures](#measures-the-world-and-the-investigator) · [Machinery](#the-machinery-phase-1) ·
 [Treatments](#treatments-7) · [The ghoul](#the-ghoul) · [Proof](#proof-phase-1) ·
 [What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
-[The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
+[Phase 2](#phase-2-the-ghouls-fight-2026-12-02) · [The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
 
-## Where it stands (2026-12-01)
+## Where it stands (2026-12-02)
 
 - **Phase 1 is done and sent**: the machinery, the ghoul's picture and twelve clips, its proof (below). It is on the branch
   `claude/adversaries-3d-models-5p44dj` (pull request #335), not yet on `main`. The game draws sprites; `?models`, `?spawn`
@@ -24,6 +24,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Measured (2026-12-02)**: on the author's machine the page is 61% used for 43% and a folded elbow is followed within 4 mm for
   10, by Blender's own tools and scripts of this repository, none of its add-ons; a joint's lost girth is the shader's.
   Nothing is the default yet and no look was judged in the game: "What a full Blender adds".
+- **Decided (2026-12-02)**: the charts' unwrap is the build's default, the spared folds and eased weights are not taken, and a
+  fold keeps its girth by dual quaternions in the shader.
+- **Phase 2, the ghoul's fight, is done and sent** ("Phase 2: the ghoul's fight", below): its own six attacks and the machinery
+  every standard enemy will use (§10), each attack's clip held to the game's volume (§9), its parts struck, wounded and cut
+  (§11), and the review tables for Dr Muñoz and the Hound on paper (`docs/CREATURE_REVIEWS.md`). Phase 3 is not begun.
 
 ## Brief (holds for every phase)
 
@@ -408,15 +413,15 @@ a phase's number says when it is due, because nothing made yet needs it.
 | rain: the hide darker; drops on the head | The wet hide is **carried** (the world's own, for a character). Drops on the head: **Phase 3**. |
 | the realm's matter on what faces up (snow, sand, soot) | **Carried** (the world's coat on a character). |
 | the eldritch variant | **Carried**: a skin of the same mesh and clips; a cold rim at its edges by the way they turn from the eye; the tier's wrongness through the world's own `writhe`. |
-| the hallucination's glitch (a phantom, a decoy) | **Carried**: bands of the body slip aside and snap back, at the picture's cadence, in the vertex stage. A failing mind's small slips of a real creature (`uMind`): **Phase 2**. |
+| the hallucination's glitch (a phantom, a decoy) | **Carried**: bands of the body slip aside and snap back, at the picture's cadence, in the vertex stage. A failing mind's small slips of a real creature (`uMind`): **not yet** (planned for Phase 2, not done there; a later phase). |
 | the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. The dissolve between a sprite's views is **retired**: a body turns. |
 | a boss's arrival | Its coming into view is the same dither; rising out of the ground: **Phase 4**. |
 | death: its texels go in the style of its matter | **Carried**: it falls (its clip), then goes texel by texel in its page's own space, a rim of light about what is going; its shadow loses the same texels. The sprite's sinking is **retired**. Each horror's own death: **Phase 4**. |
 | a blow's flash | **Carried**. |
-| wounds where it was struck, blood, the killing cut, the pool | **Phase 2** (§11). Until then a model shows no wound and leaves no pool: the one thing a sprite has today that the ghoul's model lacks. |
+| wounds where it was struck, blood, the killing cut, the pool | **Carried (Phase 2, §11)**: a wound stays where it landed, by the blow's kind; a blade's killing cut takes a part at its joint and the piece falls and bleeds; the pool is laid as the sprite's ("Struck and cut"). |
 | a horror's presence (voice, phase, halo), echoes, the stoop | **Phase 4** and **8**. |
 | the Colour's hue outside the palette | **Phases 5–7** (a form, not a mesh). |
-| mist wakes, prints, breath, dust; footfalls heard | Unchanged: they read the simulation. They step by the sprite's stride clock until **Phase 2** gives them the clips' markers. |
+| mist wakes, prints, breath, dust; footfalls heard | Prints: **carried (Phase 2)**, laid where the clips' feet come down. Mist wakes, breath and dust still read the simulation, and no creature has a footfall heard (none has today). |
 | nameplate, lock-on, camera | Unchanged: the capsule's. `creatureViews.figure` gives the model's top. |
 | `?bestiary` | **Carried**: the body turning through its clips. |
 
@@ -779,6 +784,142 @@ is run on the author's own preferences, without `--factory-startup`.
 of its own (`mesh_alt.py`, `uv_charts.py`, `weights_alt.py`; a stage not named is done as the build does it, `WAYS`);
 `check.py ghoul --work ghoul@try` gates it; `stage_report.py ghoul mesh|weights [--out sheet.png]` and `stage_report.py
 ghoul page ghoul ghoul@try` print the tables above and draw the folds.
+
+## Phase 2: the ghoul's fight (2026-12-02)
+
+Asked: §15's second phase. The ghoul's own moveset with §10's machinery, §9's fit of volume to body, §11's dismemberment and
+impact; on paper, §9's review tables for Dr Muñoz and the Hound. What a ghoul does from afar was left open at Phase 1's close; the
+author named the phase without answering it, so both are from its tales: a bone clawed out of the ground and thrown, and its cry.
+The sprite still draws the ghoul unless models are asked for, and it plays its one painted attack for every blow.
+
+### The ghoul's moveset (§10)
+
+Its tales: "a forward slumping, and a vaguely canine cast", "the dog face with its pointed ears ... and drooling lips", "scaly
+claws", "half-hooved feet"; it feeds in graveyards ("Pickman's Model"), and the ghouls of the dream "meep" and "glibber" ("The
+Dream-Quest of Unknown Kadath"). Its blows are in `data/foeMoves.ts`, written with the horrors' kit and gathered beside theirs.
+Numbers as the game compiles them (frames at 60 Hz; the arc in degrees, + to its right; reach and height of the sphere's centre).
+
+| attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
+|---|---|---|---|---|---|---|---|---|
+| `ghoul_snap` | quick blow | the jaws, straight | 43, 18–23 | ahead, 1.1 m, r 0.45, 0.94 m up | 0.6 m | 23, 16 | snap | jaws, mould shaken off |
+| `ghoul_rake` | heavy blow | both hands, raked across (its painted attack) | 50, 22–28 | 80° right to 60° left, 1.3 m, r 0.65 | none | 26, 21 | rip | the rake, the jaws as accent |
+| `ghoul_worry` then `_2`, `_3` | chain of three | the right claw; its backhand; a pounce that ends in the jaws | 32, 20–26; 28, 14–20; 75, 34–39 | 60° to -45°; -60° to 60°; ahead | 0.6, 0.4, 1.8 m | 20, 20, 35 | whip, smack, crunch | three marks of its own |
+| `ghoul_bound` | gap-closer (melee) | down on all fours, thrown out flat, the jaws low | 72, 28–38 | ahead, 1.1 m, r 0.5, 0.84 m up | 3.8 m | 30, 29 | snarl | jaws, dirt settling |
+| `ghoul_bone` | from afar | the right hand: dug out, then overhand | 87, loosed on 48 | a straight bolt, 11 m/s, to 16.5 m | none | 10 | a rattle as it digs, then a grunt | splinters, bone ash; shot form `bone` |
+| `ghoul_glibber` | on the mind | it rears and gives voice | 94, the mind taken over 40–64 | about it, 11 m (muffled by walls) | none | 2 of sanity | a meep, then the glibber | a ring in two beats |
+
+- **How it chooses** (`systems/foeChoice.ts`, from `tactics.ts`): only a blow whose bracket holds the distance; one from afar
+  weighs half where one at close quarters fits too; never the same blow twice running; from afar only in its turn (one of a
+  pack's at the investigator at a time, `RANK.afarGap` 4 s after the last), with a clear line, and never into an opening. One
+  waiting its turn out of reach now throws or cries from where it waits.
+- **Its tells** (`data/foePace.ts`, applied as a blow is compiled): no wind-up under 18 frames at close quarters, more for weight
+  and for the ground a leap covers, 14 for a chain's later link, 40 for a blow from afar, which is heard as it begins
+  (`tells` in `data/creatureSounds.ts`, within 34 m).
+- **Its budget** (`tests/foeMovesets.test.ts`): no blow heavier than the shared blow it is built on, and the set's power no more
+  than the set it replaced (6.3 and 6.3). Measured against a standing investigator over a minute: one ghoul 11% less damage than
+  before, two 8% less, four 1% more, six the same; the mind 16 to 19% more in a pack of four or more (the cries), the same in a
+  smaller one. The foes' bot still fells it, the soak holds, and no horror summons ghouls.
+- **The 43 others** stay on the shared blows, listed in `tests/foeMovesets.test.ts`, a list that may only shrink.
+
+### Each blow on its body (§9)
+
+Every blow names what performs it (`by`) and, if it looses anything, where it leaves (`from`), and the model has that part and that
+anchor (`tests/creatureModels.test.ts`). Each clip is keyed on its move's own frames; `check.py` carries the game's hit sphere round
+its arc frame by frame and holds the striking part to it, and holds the thrown bone's palm to the point the simulation looses it
+from (`LOOSES`: 1 cm from it on frame 48). The cry's volume is about the body: the jaw works through its window.
+
+| blow | what strikes | sphere's radius | from the sphere's surface, at worst | from its centre: mean, worst |
+|---|---|---|---|---|
+| `ghoul_snap` | the muzzle | 0.45 m | 18 cm inside | 0.22, 0.27 m |
+| `ghoul_rake` | either palm | 0.65 m | 32 cm inside | 0.17, 0.33 m |
+| `ghoul_worry` | the right palm | 0.45 m | 21 cm inside | 0.19, 0.24 m |
+| `ghoul_worry_2` | the right palm | 0.45 m | 16 cm inside | 0.20, 0.29 m |
+| `ghoul_worry_3` | the muzzle | 0.50 m | 22 cm inside | 0.16, 0.28 m |
+| `ghoul_bound` | the muzzle | 0.50 m | 29 cm inside | 0.20, 0.21 m |
+
+I read "agree within 0.15 m" as: the part that strikes is never more than 0.15 m outside the volume that wounds, and every blow's
+part is inside its sphere on every active frame. Read from the sphere's centre instead, they are 0.16 to 0.22 m off on average and
+0.21 to 0.33 m at worst: the spheres are as wide as the game made them (0.45 to 0.65 m), wider than a hand or a muzzle. Since every
+part follows its sphere's arc, no blow needed the per-frame capsules §9 allows, and the simulation is unchanged by the model.
+
+The volumes are drawn over the body by `fxlab.volumes(true)` (`?debug`) or `creature_shots.mjs --volumes`: green what the game
+wounds it by (its capsule), amber its model's parts as its bones have them, red the blow's sphere on this frame and dark red its
+path over the window.
+
+### Struck and cut (§11)
+
+All of it on the picture's side (`render/models/modelBlows.ts`, `modelParts.ts`, `modelGore.ts`, `shaders/skin.ts`); the simulation's
+events and moves are only read.
+
+- **Parts at its joints**: seventeen parts, each hanging from its parent by the joint at its first bone (hips, chest, head, jaw,
+  ears, upper arms, forearms, hands, thighs, shins, rags); the charts' seams lie there too. `SEVER` in its module says what a
+  killing cut may take (a limb's part, the head, the jaw, the chest) and what may come off in the fight (its ears: no blow uses
+  them).
+- **Where a blow lands** is the path the game's hit sphere took through that tick (`combat.ts` `hitCentre`), or a shot's line, met
+  against the parts' capsules as the bones have them now.
+- **The struck part flinches along the blow**: a damped spring at that part's joint, laid over whatever clip plays, on any
+  skeleton the format carries.
+- **A wound stays where it landed**, a spot of the rest pose that rides the skin, three to a body: a blade's cut is a dark wet line
+  the way it went, a crushing blow a bruise, a shot a black hole in a ring of blood, fire a char with a live rim; in the colour of
+  the blood `data/gore.ts` gives it.
+- **A blade's killing cut** takes the part it crossed with all that hangs from it (a heavy blow the limb nearer its root). On the
+  body that part is drawn at its joint, a stump of raw meat closing on a pale core; the piece is the model's own mesh once more,
+  everything else drawn at that joint, thrown along the blow, tumbling, bouncing once and lying. Both ends bleed (`blood.ts`), and
+  the pools are laid as the sprite's were. As render/gore.ts has it, only the investigator's blade parts a body; a companion's
+  cuts the flesh.
+- **Budgets**: six pieces at once; a piece goes as its body goes; drops and pools through round 113's own budgets.
+  Settings › Accessibility › Gore off: no wound, no cut, no piece, no pool.
+- **The clips' foot contacts** lay its prints where each hand and hoof comes down (`render/models/modelSteps.ts`,
+  `creatureTracks.ts`), not by the ground covered.
+
+### The review tables, on paper
+
+`docs/CREATURE_REVIEWS.md`: Dr Muñoz's six blows and the Hound's nine, each against the body the model will have. No replace and no
+cut is proposed: every blow has a job no other does, and eleven of the fifteen rest on the tales' own words. Muñoz: three
+re-staged, three reshaped (his scalpel's and clasp's volumes reach 0.3 to 1 m past his hand or blade). The Hound: seven kept, two
+re-staged (a dog's foreleg cannot rake 120 degrees from all fours: reared, or by the wing's claw). For the author: a cooling
+canister and hose on Muñoz's hip (two blows have no origin on his body without one), scalpel or longer knife, whether `munoz_thaw`
+is the room's blow that his body only signals, the Hound's rakes by foreclaw or wing, its wing span against its 0.9 m hit radius,
+the amulet at its throat, and its bats with no blow. Three of Muñoz's lines under UNMADE are questioned, one already untrue when he
+stands by a wall (`munoz_thaw`'s rings are laid about the room's middle); none becomes untrue by these proposals.
+
+### Proof (Phase 2)
+
+From the running game (`tools/creature_shots.mjs`), the model on the left and its sprite on the right where both are drawn; the
+game's own low-resolution frame, at twice its size.
+
+- `creature_models/ghoul_p2_turn.png`: by the moon and by the lantern from four sides, idle, and mid-walk.
+- `creature_models/ghoul_p2_strikes.png`: each blow at close quarters on the frames it wounds, the volumes drawn over it.
+- `creature_models/ghoul_p2_far.png`: the bone dug out, reared, loosed from the hand on frame 48 and in flight; the glibber.
+- `creature_models/ghoul_p2_wounds.png`: wounds half a second after they land, each on the side the blow came from.
+- `creature_models/ghoul_p2_cut.png`: a killing cut, twice (the piece is thrown a little differently each time).
+- Videos (sent with this phase, not kept in the repository): the snap, the rake, the worry's three links, the bound, the bone,
+  the glibber, and the death, the model and the sprite playing the same move of the simulation.
+
+![each blow at its strike frames, with the volumes](creature_models/ghoul_p2_strikes.png)
+![the bone and the glibber](creature_models/ghoul_p2_far.png)
+![wounds](creature_models/ghoul_p2_wounds.png)
+![a killing cut](creature_models/ghoul_p2_cut.png)
+
+| measure | Phase 2 |
+|---|---|
+| the file | 399 KB (255 KB gzipped): eighteen clips for twelve, seventeen parts for ten; 342 KB after the charts' unwrap alone |
+| read | 7 ms in Node for the whole file |
+| a crowd's cost, in software | ghouls before the lens as models against sprites (`bench_models.mjs crowd`): one +0.6%, eight +4.3%, sixteen -4.1% of the frame; at 250 to 290 ms a frame in software that is noise, and the 10% budget still wants a real card |
+| checks | `npm run check` and `npm run check:demo` pass; of the audit, the foes' bot, the soak and the balance pass; `check.py ghoul` is clean |
+
+**What I could not judge**: the motion in the hand (I read frames, and videos stepped at 30 a second); any sound by ear (each
+blow's sound and the two tells are recordings the game already has, chosen by their names); the frame rate on a real card; the
+shot's wound in the picture taken (it landed on the side turned from the lens).
+
+**Not done in Phase 2**: a failing mind's small slips of a real creature's body (the treatments table had marked them for this
+phase); a footfall heard and dust at each contact (no creature has either today); a horror's hurt zones from its parts (the
+horrors come in later phases).
+
+**For the author**: whether the ghoul's moveset stands, its two blows from afar mine (the sheet above); whether "within 0.15 m"
+means of the volume's surface, as I hold it, or of its centre; the review tables' choices (`docs/CREATURE_REVIEWS.md`); how hard a
+pack may press from afar (`RANK.afarGap`, 4 s); whether an ear may come off in the fight at all (two in five cuts about the head);
+and whether a severed limb should fly lower than it does.
 
 ## The message that began it, outside the Brief (2026-11-29)
 

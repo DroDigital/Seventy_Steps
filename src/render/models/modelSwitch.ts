@@ -7,11 +7,12 @@
 
 export type ModelFilter = 'nearest' | 'bilinear';
 
-export const MODELS: { on: boolean; filter: ModelFilter; detail: number; shadows: boolean; dual: number } = {
+export const MODELS: { on: boolean; filter: ModelFilter; detail: number; shadows: boolean; dual: number; volumes: boolean } = {
   on: false,
   filter: 'nearest',
   detail: 1, // the quality ladder's (render/autoQuality.ts): how far each level of detail reaches, x this
   shadows: true, // and whether a model is drawn into the shadow maps
+  volumes: false, // the lab's overlay is on: each body keeps its parts' capsules as drawn (ui/fxVolumes.ts)
   dual: 1, // how far a bend is blended as dual quaternions, which keep a limb's girth (0: matrices, which draw a folded joint thin)
 };
 

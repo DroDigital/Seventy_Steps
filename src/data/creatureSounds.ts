@@ -5,7 +5,7 @@
  * families (data/samples.ts): the call it gives as it goes about, another as it turns on the
  * investigator, its cry when struck and its cry as it dies, all at its own pitch (lower for the bigger
  * and the older); and its blows may sound their own way (`attacks`) over the attack library's
- * (ATTACK_SOUNDS). Where a call is left out, the voice's synthesised recipe stays (the pipers' pipes,
+ * (ATTACK_SOUNDS), a blow from afar announced as it begins (`tells`). Where a call is left out, the voice's synthesised recipe stays (the pipers' pipes,
  * the viol, the polyps' whistle). Creatures that are silent stay so. No two enemies share all four cries.
  */
 
@@ -19,6 +19,7 @@ export interface CreatureSound {
   die?: SampleSetId; // as it dies (omitted: its call, deeper)
   pitch: readonly [lo: number, hi: number]; // playback rate of them all: lower for the bigger and the older
   attacks?: Partial<Record<AttackId, SampleSetId>>; // its own sound for an attack, over the whoosh
+  tells?: Partial<Record<AttackId, SampleSetId>>; // heard as an attack's wind-up begins (2026-12-02: a standard enemy's blow from afar is announced by its sound, data/foePace.ts)
 }
 
 /** How a blow of the attack library sounds, at its first frame (a spit, at its volley's; a roar, at its window's). */
@@ -50,7 +51,7 @@ export const ATTACK_SOUNDS: Partial<Record<AttackId, AttackSound>> = {
   roar: { set: 'roar', gain: 0.8 },
 };
 
-const s = (call: SampleSetId | undefined, alert: SampleSetId | undefined, hurt: SampleSetId, die: SampleSetId, lo: number, hi: number, attacks?: CreatureSound['attacks']): CreatureSound => ({ call, alert, hurt, die, pitch: [lo, hi], attacks });
+const s = (call: SampleSetId | undefined, alert: SampleSetId | undefined, hurt: SampleSetId, die: SampleSetId, lo: number, hi: number, attacks?: CreatureSound['attacks'], tells?: CreatureSound['tells']): CreatureSound => ({ call, alert, hurt, die, pitch: [lo, hi], attacks, ...(tells && { tells }) });
 
 export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // Innsmouth and the sea
@@ -67,7 +68,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75),
   kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9),
   // Things of the dark and the burrow
-  ghoul: s('chatter', 'goblin', 'squeal', 'dieMid', 0.8, 0.95),
+  // (2026-12-02, its own blows: the jaws' snap, the claws' rip, the three of its worrying, a snarl as it bounds, the grunt of the throw and
+  // the glibber itself; the bone is heard dug out of the ground, and the cry begins with a meep, before either is seen)
+  ghoul: s('chatter', 'goblin', 'squeal', 'dieMid', 0.8, 0.95,
+    { ghoul_snap: 'snap', ghoul_rake: 'rip', ghoul_worry: 'whip', ghoul_worry_2: 'smack', ghoul_worry_3: 'crunch', ghoul_bound: 'snarl', ghoul_bone: 'grunt', ghoul_glibber: 'cackle' },
+    { ghoul_bone: 'rattle', ghoul_glibber: 'squeak' }),
   ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9),
   zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55),
   martense_degenerate: s('goblin', 'chatter', 'squeal', 'dieMid', 1.1, 1.25),

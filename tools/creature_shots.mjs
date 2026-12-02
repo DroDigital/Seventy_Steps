@@ -7,7 +7,9 @@
  *   node tools/creature_shots.mjs <out dir> <creature> clip <name> [--frames 0,10,20] [--view q34]   a clip's frames
  *   node tools/creature_shots.mjs <out dir> <creature> video <name|move> [--view q34] [--seconds 3]   an .mp4 (needs ffmpeg), the model beside the sprite
  *   --world: the same pictures in the open world (the university's grounds at the game's start: its mist, its moon's and lantern's shadows) instead of the arena
- *   options: --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --url http://127.0.0.1:5173   --bright 0.1
+ *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (with --volumes: its hit volume over the model)
+ *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
+ *   options: --volumes (the fight's volumes drawn over the model)   --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --url http://127.0.0.1:5173   --bright 0.1
  *
  * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
  */
@@ -17,7 +19,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const [out, creature, mode, what] = args;
-if (!out || !creature || !['blockout', 'turn', 'clip', 'video'].includes(mode)) throw new Error('usage: creature_shots.mjs <out dir> <creature> blockout|turn|clip|video ...');
+if (!out || !creature || !['blockout', 'turn', 'clip', 'video', 'cut', 'strike'].includes(mode)) throw new Error('usage: creature_shots.mjs <out dir> <creature> blockout|turn|clip|video|cut|strike ...');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const base = flag('--url', 'http://127.0.0.1:5173');
 const variant = flag('--variant', '');
@@ -129,6 +131,7 @@ const [X, Z] = world ? [stage.x + Number(flag('--dx', '4')), stage.z + Number(fl
 const YAW = mode === 'blockout' ? 2.0944 : args.includes('--yaw') ? Number(flag('--yaw', '0')) : moon - 0.45;
 void stage;
 const far = light === 'lantern' ? (mode === 'turn' ? [2.6, 0] : [0, 0]) : [-14, 9]; // the investigator with his lantern: before them, or (for a clip or a video) standing between the two, in front of neither; or well away
+if (args.includes('--volumes')) await page.evaluate(() => window.fxlab.volumes(true, window.__stage.model)); // its hurt capsule, its parts and its blow's hit sphere drawn over the model
 const VIEWS = { front: 0, q34: Math.PI / 4, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2, q34b: -Math.PI * 0.75 };
 
 if (args.includes('--verbose')) {
@@ -212,5 +215,59 @@ if (mode === 'blockout') {
   }
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/%04d.png`, '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-pix_fmt', 'yuv420p', '-crf', '18', `${out}/${creature}_${what}_${view}${variant ? `_${variant}` : ''}.mp4`]);
   rmSync(dir, { recursive: true, force: true });
+}
+if (mode === 'strike') { // the simulation's own move, stepped to the frames it strikes on (or --frames): with --volumes, what wounds drawn over what is seen to strike
+  const view = flag('--view', 'q34');
+  await place(X, Z, YAW, 2.6, light === 'lantern' ? [-0.4, -3.6] : far, VIEWS[view]);
+  await settle();
+  const frames = await page.evaluate(async ({ what, asked }) => {
+    const { startMove } = await import('/src/systems/actions.ts');
+    const a = window.game.ecs.c.actor.get(window.__stage.model);
+    startMove(a, what);
+    const d = a.moves[what];
+    if (asked) return asked.split(',').map(Number);
+    const [w0, w1] = d.hit?.window ?? d.sanity?.window ?? [d.volley?.frame ?? Math.round(d.frames / 2), (d.volley?.frame ?? Math.round(d.frames / 2)) + 4];
+    return [w0, Math.round((w0 + w1) / 2), w1];
+  }, { what, asked: args.includes('--frames') ? flag('--frames', '') : null });
+  for (const f of frames) {
+    const at = await page.evaluate((f) => {
+      const c = window.game.ecs.c, s = window.__stage;
+      const a = c.actor.get(s.model);
+      for (let i = 0; i < 240 && a.move && a.frame < f; i++) window.fxlab.skip(1 / 60);
+      const p = c.transform.get(s.model).pos;
+      return [p.x, p.z];
+    }, f);
+    await lens(at[0], at[1], YAW, VIEWS[view], Number(flag('--dist', '4.6')), 1.3, 0.85, 50);
+    await page.waitForTimeout(320);
+    await grab(`strike_${what}_${view}_${String(f).padStart(3, '0')}`, [0.22, 0.06, 0.56, 0.88]);
+  }
+}
+if (mode === 'cut') { // the investigator strikes it with `what` (light1, heavy1, shoot ...): pictures so many frames after the blow lands; --kill: the blow kills it
+  const view = flag('--view', 'q34');
+  const after = flag('--frames', '2,8,18,36,70').split(',').map(Number);
+  const gap = 2.6;
+  await place(X, Z, YAW, gap, [Number(flag('--reach', '1.25')), -gap / 2], VIEWS[view]);
+  const a = YAW + VIEWS[view];
+  await lens(X - Math.cos(a) * 1.3, Z + Math.sin(a) * 1.3, YAW, VIEWS[view], Number(flag('--dist', '4.6')), 1.3, 0.85, 50);
+  await settle();
+  const landed = await page.evaluate(async ({ what, kill }) => {
+    const { startMove } = await import('/src/systems/actions.ts');
+    const g = window.game, c = g.ecs.c, s = window.__stage;
+    if (kill) c.health.get(s.model).hp = 1;
+    let hit = null;
+    const off = g.events.on('Hit', (e) => { if (e.target === s.model && !hit) hit = e.outcome; });
+    startMove(c.actor.get(s.me), what);
+    for (let f = 0; f < 90 && !hit; f++) window.fxlab.skip(1 / 60);
+    off();
+    return hit;
+  }, { what, kill: args.includes('--kill') });
+  console.log(`${what}: ${landed ?? 'did not land'}`);
+  let at = 0;
+  for (const f of after) {
+    await page.evaluate((n) => window.fxlab.skip(n / 60), f - at);
+    at = f;
+    await page.waitForTimeout(260);
+    await grab(`cut_${what}${args.includes('--kill') ? '_kill' : ''}_${view}_${String(f).padStart(3, '0')}`, args.includes('--wide') ? undefined : [0.2, 0.08, 0.6, 0.84]);
+  }
 }
 await browser.close();

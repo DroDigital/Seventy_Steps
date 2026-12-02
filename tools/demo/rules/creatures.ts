@@ -47,10 +47,12 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/bossMovesDream.ts', 'DREAM_MOVES'),
   byEntity('src/data/bossMovesDeep.ts', 'DEEP_MOVES'),
   byEntity('src/data/bossMovesLast.ts', 'LAST_MOVES'),
+  byEntity('src/data/foeMoves.ts', 'FOE_MOVES', false), // the standard enemies' own blows (2026-12-02), by creature: the ghoul's so far, which the demo keeps
   byEntity('src/data/bossAttackTheme.ts', 'BOSS_ATTACK_THEME'),
   byEntity('src/data/bossStanding.ts', 'BOSS_STANDING'),
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),
   byEntity('src/data/foeBlows.ts', 'FOE_BLOWS'),
+  byEntity('src/data/foeBlows.ts', 'OWN_BLOWS', false), // (a line for each of their attacks)
   byEntity('src/data/shotForms.ts', 'SHOTS'),
   byEntity('src/data/beamStyles.ts', 'BEAM_STYLES'),
   byEntity('src/data/epitaphs.ts', 'EPITAPHS'),

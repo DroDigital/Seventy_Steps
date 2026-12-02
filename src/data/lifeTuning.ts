@@ -61,6 +61,9 @@ export const RANK = {
   tempers: ['pack_hunter', 'skirmisher', 'brute', 'ambusher', 'flyer_swoop'] as const,
   cooldown: [52, 84] as const, // frames between blows: a short rest after a sweep, not a pause
   punish: 0.35, // an opening (a swallow, a recovery, a stagger) lets the next blow start once this share of the wait is left
+  // A standard enemy with blows of its own (2026-12-02; data/foeMoves.ts, systems/foeChoice.ts) strikes from afar too, and those waiting their turn out of reach do so where they wait:
+  afarGap: 240, // frames between one of a pack's blows from afar ending and the next beginning at the investigator (4 s, against the casters' `AI.volleyGap`: a pack that also closes in must not do both at full pace)
+  afarLean: 0.5, // where a blow at close quarters fits the distance too, one from afar weighs this share of it
 };
 
 /** The world's small lives (playtest round 18: data/fauna.ts gives each its size, pace and nerve; render/critterLife.ts their ways). */

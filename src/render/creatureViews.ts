@@ -27,6 +27,7 @@ import { createArrivals, risesOut } from './bossArrival';
 import { createCreatureFx, type Cut, type Gone } from './creatureFx';
 import { GORE_FX } from '../data/gore';
 import type { Dying, Gore } from './gore';
+import type { Blood } from './blood';
 import { echoOpacity, lookOf, phaseOf, type Look } from './creatureLook';
 import { createStoops } from './creatureStoop';
 import { createCreatureRoof } from './creatureRoof';
@@ -77,7 +78,7 @@ export interface CreatureFrame {
   source: string; mirror: boolean; page: number; width: number; height: number;
 }
 
-export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore): CreatureViews {
+export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore, blood?: Blood): CreatureViews {
   const tex = new THREE.DataTexture(atlas.data, atlas.width, atlas.height);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
@@ -102,7 +103,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const presence = createBossPresence(g); // how deep in its fight a horror is, and how loud its voice
   scene.add(glow.mesh);
   let lens = new THREE.Vector3(); // the eye, this frame
-  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out) => glow.spot(mx, my, mz, spread, rgb, look, lens, out)); // the creatures that are bodies, not pictures, while the switch shows them
+  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out) => glow.spot(mx, my, mz, spread, rgb, look, lens, out), blood); // the creatures that are bodies, not pictures, while the switch shows them
   const counts = pages.map(() => 0); // billboards put in each reviewed page's batch this frame
   const sizes = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSize(entity, art!.manifest)]));
   const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));

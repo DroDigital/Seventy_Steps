@@ -1,7 +1,8 @@
 """
-The ghoul's blows (docs/CREATURE_MODELS.md §8, §9): each the game's move as it stands, its frames the move's and what strikes
-inside the game's hit sphere on the frames the simulation opens it (check.py holds both). The bite is its jaws; the sweep is
-its arms, as its painted attack shows them: one claw drawn back wide, then both raked across before it.
+The ghoul's blows (docs/CREATURE_MODELS.md §8 to §10): each its own move of the game (data/foeMoves.ts), its frames the move's and
+what strikes inside the game's hit sphere on the frames the simulation opens it (check.py holds both). Here its two plain
+blows: the snap of its jaws, and the rake of its arms as its painted attack shows them, one claw drawn back wide, then both
+raked across before it. Its chain and its bound are in ghoul_chain.py, what it does from afar in ghoul_far.py.
 """
 
 from __future__ import annotations
@@ -21,14 +22,43 @@ def polar(bearing, reach, height):
     return np.array([-sin(a) * reach, height, cos(a) * reach])
 
 
-def bite(sk, mod):
-    """The bite as the game has it today (43 frames, the jaws on its hit sphere through frames 18 to 23, the body carried 0.6 m forward over 12 to 23):
+def rest_keys(b):
+    """Every channel a blow keys, as it is carried: a blow's first key and (unless it runs on into another) its last."""
+    return dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=b['handL'], handR=b['handR'],
+                handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), curlL=(0,), curlR=(0,), spreadL=(0,), spreadR=(0,), earL=(0, 0, 0), earR=(0, 0, 0),
+                elbowR=(-0.6, 0.1, -0.8), elbowL=(0.6, 0.1, -0.8))
+
+
+def carried(c, window, lift=0.07, reach=0.05, tuck=22.0, hands=''):
+    """While the simulation carries the body over the ground its hooves are off it (and the hands named): nothing slides."""
+    lo, hi = window
+
+    def hop(fr, ch):
+        if lo < fr < hi:
+            up = sin(pi * (fr - lo) / (hi - lo))
+            for side in 'LR':
+                ch.add('foot' + side, (0, lift * up, reach * up))
+                ch.add('foot' + side + '_rot', (tuck * up, 0, 0))
+                ch.add('meta' + side, (12 * up,))
+            for side in hands:
+                ch.add('hand' + side, (0, 0.09 * up, 0.04 * up))
+                ch.add('hand' + side + '_rot', (24 * up, 0, 0))
+    c.layer(hop)
+
+
+def ease(t):
+    u = max(0.0, min(1.0, t))
+    return u * u * (3 - 2 * u)
+
+
+def ghoul_snap(sk, mod):
+    """Its quick blow, the snap of its jaws (43 frames, the jaws on its hit sphere through frames 18 to 23, the body carried 0.6 m forward over 12 to 23):
     it rears and gapes, hops in off its hands, snaps and worries, and settles back."""
-    m = GAME['moves']['bite']
+    m = GAME['moves']['ghoul_snap']
     f, (h0, h1) = m['frames'], m['hit']['window']
     b = base(sk, mod)
     hl, hr = b['handL'], b['handR']
-    c = Clip('bite', f, base=b)
+    c = Clip('ghoul_snap', f, base=b)
     rest = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
                 curlL=(0,), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
     c.key(0, **rest)
@@ -58,32 +88,24 @@ def bite(sk, mod):
           handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0), earL=(2, 0, 0), earR=(1, 0, 0))
     c.key(f, ease='smooth', **rest)
 
-    def hop(fr, ch):  # the hooves leave the ground too while the body is carried: nothing slides
-        lo, hi = m['motion']['window']
-        if lo < fr < hi:
-            up = sin(pi * (fr - lo) / (hi - lo))
-            for side in 'LR':
-                ch.add('foot' + side, (0, 0.07 * up, 0.05 * up))
-                ch.add('foot' + side + '_rot', (22 * up, 0, 0))
-                ch.add('meta' + side, (12 * up,))
-    c.layer(hop)
+    carried(c, m['motion']['window'])
     c.mark(hit0=h0, hit1=h1, cry=3)
     for a in ('hoofL', 'hoofR'):
         c.plant(a, 0, 11)
     return c
 
 
-def sweep(sk, mod):
-    """The sweep as the game has it today (50 frames, its hit sphere carried from its right round to its left through frames 22 to 28, no ground covered):
+def ghoul_rake(sk, mod):
+    """Its heavy blow, the rake (50 frames, its hit sphere carried from its right round to its left through frames 22 to 28, no ground covered):
     it rears off its right hand onto its left, the right claw drawn back wide and high, then throws both arms round before it, the right claw raking
     through the arc the game wounds along and the left flung out ahead of it, and comes down on its hands turned half aside."""
-    m = GAME['moves']['sweep']
+    m = GAME['moves']['ghoul_rake']
     f, (h0, h1) = m['frames'], m['hit']['window']
     a0, a1 = m['hit']['arc']
     reach, high = m['hit']['reach'], m['hit']['height']
     b = base(sk, mod)
     hl, hr = b['handL'], b['handR']
-    c = Clip('sweep', f, base=b)
+    c = Clip('ghoul_rake', f, base=b)
     rest = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
                 curlL=(0,), curlR=(0,), spreadL=(0,), spreadR=(0,), earL=(0, 0, 0), earR=(0, 0, 0), elbowR=(-0.6, 0.1, -0.8), elbowL=(0.6, 0.1, -0.8))
     c.key(0, **rest)
@@ -97,7 +119,6 @@ def sweep(sk, mod):
     # trunk starts, then thrown round, and is on the game's arc on every active frame
     span, rate = h1 - h0, (a1 - a0) / (h1 - h0)
     slow = (h0 - 16) * -rate - (108 - a0)  # (the pace gathered since the cocked claw of frame 16: at the window it is the arc's own)
-    ease = lambda t: (lambda u: u * u * (3 - 2 * u))(max(0.0, min(1.0, t)))
     turn0 = -45 + 81 * ease((h0 - 17) / (h1 - 17))
     for fr in range(17, h1 + 1):
         p = (fr - h0) / span

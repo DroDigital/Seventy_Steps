@@ -12,7 +12,7 @@ export const SHOT_FORMS = [
   // the sea
   'fish', 'conch', 'bubbles', 'tangle',
   // flesh, ichor, slime
-  'spawn', 'ooze', 'eyeglob', 'grub', 'viper', 'fang', 'venom', 'hand', 'pod',
+  'spawn', 'ooze', 'eyeglob', 'grub', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
   'eyeball', 'trilobe', 'mask', 'skull', 'lens',
   // the cast and the conjured
@@ -50,6 +50,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   serpent_man: { bolt: 'fang', lob: 'venom' }, // Valusia's serpent-men: a curved fang with its bead of venom, and the venom spat
   yeb: one('hand'), // the black hands that grope from Yeb
   mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores
+  ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
   // eyes, faces, skulls
   ephraim_waite: one('eyeball'), // the eyes that stared out of Asenath's face
   haunter_of_the_dark: one('trilobe'), // the three-lobed burning eye

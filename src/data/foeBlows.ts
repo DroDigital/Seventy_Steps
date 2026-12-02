@@ -3,7 +3,7 @@
  * acceptable but overly elaborate; in high-density combat scenarios, this detracts from the intended eerie atmosphere ... each creature should
  * instead feature a distinct, high-fidelity, subtle animation with optional graphic accents ... reevaluate overused color palettes and consider
  * blending or animating varied hues"). The horrors keep their own look (`bossAttackTheme`, `attackSignatures`); every other creature
- * (lesser, greater, ally and the plain named) has one entry here and nothing else: a graphic `mark` it leaves where its blow falls, the `tempo` that
+ * (lesser, greater, ally and the plain named) has one entry here (and, once its blows are its own, a line for each: `OWN_BLOWS`): a graphic `mark` it leaves where its blow falls, the `tempo` that
  * mark moves in, the few specks of `matter` it sheds, an optional second `accent` (drawn at the wound and in the tell) and three `hues` the mark
  * drifts through as it fades. Drawn by `render/foeFx.ts` with the vocabulary of `render/blowKit.ts`. Data only: no Three.js.
  */
@@ -128,5 +128,26 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   being_from_beyond: blow('lash', 'pulse', 'mote', [0xf0c5cf, 0xaf78c2, 0x232b57], 'eye'), // unseen filaments pulling at the flesh: a lash in two beats, an eye at the wound; the resonator's orchid to blue
 };
 
-/** The blow of roster id `id`, or undefined for a horror and anything not drawn this way. */
-export const blowOf = (id: string | undefined): FoeBlow | undefined => (id ? FOE_BLOWS[id] : undefined);
+/** One attack's own mark, tempo, matter and accent, in its creature's three colours. */
+const mine = (who: string, mark: Mark, tempo: Tempo, matter: Matter, accent?: Mark): FoeBlow => blow(mark, tempo, matter, FOE_BLOWS[who].hues, accent);
+
+/**
+ * A line for each attack of a creature whose blows are its own (2026-12-02; data/foeMoves.ts, docs/CREATURE_MODELS.md §10: "each attack has its
+ * own mark and matter"). By roster id, then by the attack: what that blow is struck with, in the creature's own colours, which stay what tells
+ * it from its neighbours. An attack with no line here, and every creature still on the shared blows, draws its creature's one line above.
+ */
+export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>>>> = {
+  ghoul: {
+    ghoul_snap: mine('ghoul', 'jaws', 'snap', 'spore'), // the jaws alone: two crescents closing, mould shaken from the muzzle
+    ghoul_rake: mine('ghoul', 'rake', 'drag', 'spore', 'jaws'), // both hands raked across: the creature's own line, as it was drawn
+    ghoul_worry: mine('ghoul', 'rake', 'snap', 'none'), // one hand, quick: three scratches at once, and nothing shed
+    ghoul_worry_2: mine('ghoul', 'crescent', 'snap', 'none'), // the backhand: the arc of the forearm coming back, the mark alone
+    ghoul_worry_3: mine('ghoul', 'jaws', 'drag', 'dust', 'rake'), // the pounce: the jaws dragged along it, the claws where it lands, grave dirt
+    ghoul_bound: mine('ghoul', 'jaws', 'settle', 'dust'), // the bound on all fours: the jaws, and the dirt it throws up settling
+    ghoul_bone: mine('ghoul', 'dash', 'snap', 'ash'), // the thrown bone: splinters stitched where it strikes, bone ash
+    ghoul_glibber: mine('ghoul', 'swirl', 'pulse', 'none', 'plume'), // the meep and the glibber: a ring turning in two beats, its breath at the muzzle
+  },
+};
+
+/** The blow of roster id `id` (as it strikes `move`, if that attack has a line of its own), or undefined for a horror and anything not drawn this way. */
+export const blowOf = (id: string | undefined, move?: string | null): FoeBlow | undefined => (id ? (move && OWN_BLOWS[id]?.[move]) || FOE_BLOWS[id] : undefined);

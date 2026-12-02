@@ -13,6 +13,7 @@ import { PRINTS } from '../data/fxTuning';
 import { getRegion } from '../data/regions';
 import { SIM, WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
+import { MODEL_STEPS } from './models/modelSteps';
 import { leavesNone } from './traceless';
 import { worldUniforms } from './worldMaterial';
 
@@ -110,7 +111,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
         for (const [id, body] of c.body) {
           const tr = c.transform.get(id);
           if (!tr) continue;
-          if (id === g.player.id || leavesNone(g, id)) continue;
+          if (id === g.player.id || MODEL_STEPS.own.has(id) || leavesNone(g, id)) continue; // (a body drawn as its model prints where its clip sets a foot down, below)
           const [x, z] = [tr.prev.x + (tr.pos.x - tr.prev.x) * alpha, tr.prev.z + (tr.pos.z - tr.prev.z) * alpha];
           if (Math.hypot(x - at.x, z - at.z) > PRINTS.reach || tr.pos.y < WORLD.seaLevel + 0.25) {
             tracks.delete(id);
@@ -132,6 +133,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
           [track.x, track.z, track.side] = [x, z, -track.side];
         }
       }
+      for (const s of MODEL_STEPS.queue.splice(0)) if (soft && !leavesNone(g, s.id) && Math.hypot(s.x - at.x, s.z - at.z) <= PRINTS.reach) lay(s.x, s.z, s.yaw, s.radius, 0, time, soft);
       for (const id of tracks.keys()) if (!g.ecs.c.body.has(id)) tracks.delete(id);
       for (let i = 0; i < used; i++) {
         const l = laid[i];

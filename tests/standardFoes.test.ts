@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACKS } from '../src/data/attacks';
+import { baseOf } from '../src/data/bossMoves';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { PLAYER } from '../src/data/tuning';
 import { PRESS_CAP, PRESS_VERMIN, REGION_PRESS, capFor, landScale } from '../src/data/regionPress';
@@ -127,10 +128,10 @@ describe('standard foes, by the stories and by the land', () => {
     const sweep = s('deep_one').damage * ATTACKS.sweep.power * landScale(of('deep_one').regions, 'innsmouth', 'lesser');
     expect(bite).toBeLessThan(sweep);
     for (const id of ['ghoul', 'cthulhu_cultist', 'man_of_leng', 'martense_degenerate']) {
-      expect(of(id).behavior.attacks, id).toContain('combo');
+      expect(of(id).behavior.attacks.map(baseOf), id).toContain('combo'); // (the library's chain of three, or its own built on it: the ghoul's worrying, 2026-12-02)
     }
     for (const id of ['zoog', 'albino_penguin', 'dagon_priest', 'rat_swarm', 'child_of_yig', 'deep_one', 'reanimated_corpse', 'exham_troglodyte']) {
-      expect(of(id).behavior.attacks, id).not.toContain('combo');
+      expect(of(id).behavior.attacks.map(baseOf), id).not.toContain('combo');
     }
     expect(of('reanimated_corpse').stats.damage).toBeLessThanOrEqual(14);
     expect(of('exham_troglodyte').stats.damage).toBeLessThanOrEqual(14);

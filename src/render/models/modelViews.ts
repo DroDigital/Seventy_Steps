@@ -26,6 +26,10 @@ import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
 import { MODELS } from './modelSwitch';
+import { createModelGore } from './modelGore';
+import { capsulesNow } from './modelParts';
+import { MODEL_STEPS } from './modelSteps';
+import type { Blood } from '../blood';
 
 const CAPACITY = 24; // creatures of one model and skin drawn at once
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
@@ -55,6 +59,8 @@ export interface ModelViews {
   forget(live: ReadonlySet<Entity>): void;
   /** How wide, and how tall, the model of creature `id` stands, if it was drawn as one this frame. */
   size(id: Entity): { across: number; top: number } | undefined;
+  /** A body's parts as capsules in the world (two ends and a radius each), as last drawn: kept only while `MODELS.volumes` is on. */
+  capsules(id: Entity): Float32Array | undefined;
   /** For the proof's pictures (tools/creature_shots.mjs): creatures drawn as their sprite though the switch is on, and creatures held at a frame of a clip. */
   readonly sprites: Set<Entity>;
   readonly pins: Map<Entity, { clip: string; frame: number }>;
@@ -62,9 +68,9 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean }
+interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; caps?: Float32Array }
 
-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number) => void): ModelViews {
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number) => void, blood?: Blood): ModelViews {
   const batches = new Map<string, ModelBatch>();
   const scratch = new Map<CreatureModel, PoseScratch>();
   let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
@@ -81,9 +87,11 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     return b;
   };
   if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
-  let [time, eye] = [0, new THREE.Vector3()];
+  let [time, eye, frame] = [0, new THREE.Vector3(), 0];
+  const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
   const at = { x: 0, y: 0, z: 0 };
-  const hear = (): void => void stats.markers++;
+  const heard: string[] = []; // the markers the body being drawn has just passed
+  const hear = (name: string): void => { stats.markers++; heard.push(name); };
 
   g.events.on('Hit', (e) => {
     const body = bodies.get(e.target);
@@ -98,7 +106,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   return {
     stats, sprites, pins,
     size: (id) => sizes.get(id),
+    capsules: (id) => bodies.get(id)?.caps,
     begin(now, camera) {
+      frame = Math.min(0.1, Math.max(0, now - time));
       time = now;
       eye = camera.position;
       stats.drawn = stats.triangles = 0;
@@ -110,7 +120,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const model = MODELS.on && recipe ? loadedModel(recipe.asset) : undefined;
       if (!model || !recipe || sprites.has(d.id)) return false;
       let body = bodies.get(d.id);
-      if (!body || body.model !== model) bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true }));
+      if (!body || body.model !== model) bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0 }));
       body.seen = true;
       const dt = Math.min(0.1, Math.max(0, time - body.at));
       const a = g.ecs.c.actor.get(d.id);
@@ -145,6 +155,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const rows = batch.rows;
       const dissolve = d.look.dissolve === undefined ? 0 : Math.min(1, Math.max(0, (d.look.dissolve - GONE_FROM) / (1 - GONE_FROM)));
       rows[o] = d.flash; rows[o + 1] = 1 - Math.min(1, Math.max(0, d.look.opacity * (d.look.appear ?? 1))); rows[o + 2] = dissolve; rows[o + 3] = d.weird;
+      [body.ghost, body.dissolve] = [rows[o + 1], dissolve];
       const key = spriteKey(d.cid, d.variant);
       const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky); // (a block-out stays grey)
       rows[o + 4] = tone.cos; rows[o + 5] = tone.sin; rows[o + 6] = tone.boost; rows[o + 7] = tone.fill;
@@ -155,8 +166,19 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const place = { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
       rows[o + 12] = place.x; rows[o + 13] = place.y; rows[o + 14] = place.z; rows[o + 15] = 0;
-      boneMatrices(model, pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
+      const struck = gore.body(d.id, model);
+      boneMatrices(model, gore.flinch(struck, model, pose, place.yaw, dt), place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
+      MODEL_STEPS.own.add(d.id);
+      for (const name of heard.splice(0)) { // a hand, a hoof or a foot come down: its print is laid there (render/creatureTracks.ts)
+        const foot = model.anchors.find((n) => n.name === name);
+        if (!foot || kind !== 'carried') continue;
+        pointOn(mats, 0, foot.bone, foot.at, at);
+        MODEL_STEPS.queue.push({ id: d.id, x: at.x, z: at.z, yaw: place.yaw, radius: 0.1 * scale });
+      }
+      gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
+      gore.fill(struck, rows, o);
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
       const glint = REVIEWED_GLINTS[key];
@@ -177,13 +199,19 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       return true;
     },
     end() {
+      gore.pieces(time, frame, (model, skin) => {
+        const batch = batchOf(model, skin, 'lesser');
+        const row = batch.put(0);
+        return row < 0 ? null : { rows: batch.rows, o: row * batch.stride };
+      }, (owner) => bodies.get(owner));
       for (const b of batches.values()) {
         b.finish();
         stats.triangles += b.triangles;
       }
     },
     forget(live) {
-      for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id));
+      for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id), MODEL_STEPS.own.delete(id));
+      gore.forget(live);
     },
   };
 }

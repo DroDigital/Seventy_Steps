@@ -13,10 +13,17 @@
  *   state 1: its realm tone (render/spriteTone.ts: cos, sin, lift, fill)
  *   state 2: its height in metres, its feet's height in the world, a seed of its own, spare
  *   state 3: its place in the world
+ *   texels 4..8: for each of its parts (twenty at most), 0, or 1 + the part whose joint it is cut away at: a part cut away is
+ *     drawn at that joint, so what joined it closes over the stump (render/models/modelSever.ts); a severed piece is the same
+ *     mesh with every other part drawn at the joint it was cut from
+ *   texels 9..14: three wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it
  */
 
 /** Texels of state before the bones in a row. */
-export const SKIN_HEADER = 4;
+export const SKIN_HEADER = 15;
+/** Where a row's part table and its wounds begin, and how many of each. */
+export const SKIN_PARTS = { at: 4, most: 20 };
+export const SKIN_WOUNDS = { at: 9, most: 3 };
 
 /** A vertex blended from its bones, shared by the picture's and the shadow maps' vertex stages. */
 const SKIN_BLEND = /* glsl */ `
@@ -34,6 +41,18 @@ void skinBone(float bone, int row, float w, vec3 p, vec3 n, inout vec4 b0, inout
   vec3 at = t.xyz / t.w;
   b0 += w * q;
   be += w * 0.5 * vec4(at * q.w + cross(at, q.xyz), -dot(at, q.xyz));
+}
+
+/** Whether this vertex's part is cut away in this row, and the joint it is drawn at if so (from the body's place). */
+bool skinCut(int row, float part, out vec3 at) {
+  int k = int(part + 0.5);
+  float cut = texelFetch(uBones, ivec2(${SKIN_PARTS.at} + k / 4, row), 0)[k % 4];
+  if (cut < 0.5) return false;
+  vec4 joint = uJoint[int(cut - 0.5)];
+  int x = ${SKIN_HEADER} + int(joint.w + 0.5) * 2;
+  vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
+  at = t.w * skinTurn(texelFetch(uBones, ivec2(x, row), 0), joint.xyz) + t.xyz;
+  return true;
 }
 
 /** A vertex from its bones, measured from the body's place: dual of the way by dual quaternions. */
@@ -56,11 +75,16 @@ void skinBlend(vec3 p, vec3 n, int row, vec4 index, vec4 weight, float dual, out
 export const SKIN_VERT = /* glsl */ `
 uniform highp sampler2D uBones;
 uniform float uSkinDual;
+uniform vec4 uJoint[${SKIN_PARTS.most}]; // each part's joint in the rest pose, and the bone that carries it
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
+attribute float aPart;
 attribute float aRow; // an instance's row of uBones
 varying vec4 vBody;
 varying vec4 vTone;
+varying vec3 vRest; // where it is in the rest pose: a wound stays there
+varying float vCut; // 1 at a joint something was cut away at, 0 on the skin about it
+flat varying float vRow;
 float bodyLit; // the instance's own light, where a material has uEmissive
 #define uEmissive bodyLit
 
@@ -73,6 +97,9 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vec4 own = texelFetch(uBones, ivec2(2, row), 0);
   bodyLit = vBody.x;
   skinBlend(p, n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
+  vRest = p; vRow = aRow; vCut = 0.0;
+  vec3 stump;
+  if (skinCut(row, aPart, stump)) { wp = stump; vCut = 1.0; }
   wp += texelFetch(uBones, ivec2(3, row), 0).xyz;
   float weird = vBody.w;
   if (weird > 0.0) { // what was never there will not hold its shape: bands of it slip aside and snap back, as the picture's rows did
@@ -90,6 +117,11 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
 export const SKIN_FRAG_HEAD = /* glsl */ `
 varying vec4 vBody; // how lit of itself, how far dithered away, how far gone, how far it slips
 varying vec4 vTone;
+varying vec3 vRest;
+varying float vCut;
+flat varying float vRow;
+uniform highp sampler2D uBones;
+uniform vec3 uGore; // what it bleeds (data/gore.ts)
 #define uEmissive vBody.x
 #define uGhost vBody.y
 uniform float uModelRim; // an eldritch form's cold rim
@@ -102,8 +134,39 @@ uniform vec2 uEyeRange;
 /** After the lit colour `col` is made: `tex4` is the texel with its alpha (how far it is lit of itself), `lanternLuma` the lantern's light there, `n` the normal, `toEye`. */
 export const SKIN_FRAG_APPLY = /* glsl */ `
   {
+    float lightOn = clamp(dot(col, vec3(0.333)) / max(dot(tex4.rgb, vec3(0.333)), 0.04), 0.1, 1.0); // how lit this texel is, for what is laid over it after its realm's tone (blood keeps its own colour: never an anomaly hue)
     float shown = smoothstep(uSpriteReveal.x, uSpriteReveal.y, lanternLuma);
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
+    float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);
+    int woundRow = int(vRow + 0.5);
+    for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // what has struck it stays where it struck (render/models/modelGore.ts)
+      vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, woundRow), 0);
+      if (w.w <= 0.0) continue;
+      vec4 d = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at + 1} + i * 2, woundRow), 0);
+      vec3 r = vRest - w.xyz;
+      float far = length(r) / w.w;
+      if (far > 2.2) continue;
+      if (d.w < 0.5) { // a cut: a dark line the way the blade went, wet at its lips
+        float along = dot(r, d.xyz);
+        float across = length(r - d.xyz * along) / w.w;
+        float run = 1.0 - smoothstep(1.3, 2.0, abs(along) / w.w + grit * 0.3);
+        col = mix(col, uGore * 1.5 * lightOn, run * (1.0 - smoothstep(0.25, 0.6, across)) * 0.8);
+        col = mix(col, uGore * 0.3, run * (1.0 - smoothstep(0.1, 0.25, across)));
+      } else if (d.w < 1.5) { // a crushing blow: a bruise, mottled
+        col = mix(col, col * vec3(0.5, 0.36, 0.36), (1.0 - smoothstep(0.45, 1.0, far + grit * 0.25)) * 0.85); // (darkened toward a dull red: no purple, which is an anomaly's)
+      } else if (d.w < 2.5) { // a shot: a small black hole in a red ring
+        col = mix(col, uGore * 1.4 * lightOn, (1.0 - smoothstep(0.3, 0.62, far + grit * 0.12)) * 0.8);
+        col = mix(col, vec3(0.015), 1.0 - smoothstep(0.16, 0.3, far));
+      } else { // fire: charred, its rim still alight
+        float burnt = 1.0 - smoothstep(0.5, 1.0, far + grit * 0.35);
+        col = mix(col, vec3(0.03, 0.026, 0.022), burnt * 0.92);
+        col += vec3(0.9, 0.34, 0.07) * smoothstep(0.55, 0.8, far + grit * 0.35) * (1.0 - smoothstep(0.8, 1.05, far + grit * 0.35)) * (0.55 + 0.45 * sin(uTime * 7.0 + grit * 40.0)) * 0.5;
+      }
+    }
+    if (vCut > 0.02) { // a stump: raw meat closing on a pale core
+      vec3 meat = mix(uGore * (1.1 + 0.6 * grit) + vec3(0.05, 0.0, 0.0), vec3(0.5, 0.45, 0.37), smoothstep(0.66, 0.88, vCut + grit * 0.1));
+      col = mix(col, meat * lightOn, smoothstep(0.02, 0.22, vCut));
+    }
     if (uModelRim > 0.0) { // an eldritch form: a cold violet and corpse-teal clinging to its edges, breathing
       float drift = vnoise(vWorld.xy * 3.1 + vec2(sin(uTime * 0.3), -uTime * 0.45));
       float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);
@@ -123,8 +186,10 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
 export const SKIN_CAST_VERT = /* glsl */ `
 uniform highp sampler2D uBones;
 uniform float uSkinDual;
+uniform vec4 uJoint[${SKIN_PARTS.most}];
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
+attribute float aPart;
 attribute float aRow;
 varying vec2 vUv;
 varying vec4 vBody;
@@ -134,6 +199,8 @@ void main() {
   vBody = texelFetch(uBones, ivec2(0, row), 0);
   vec3 at, nrm;
   skinBlend(position, vec3(0.0, 1.0, 0.0), row, aSkinIndex, aSkinWeight, uSkinDual, at, nrm);
+  vec3 stump;
+  if (skinCut(row, aPart, stump)) at = stump;
   vUv = uv;
   gl_Position = projectionMatrix * viewMatrix * vec4(at + texelFetch(uBones, ivec2(3, row), 0).xyz, 1.0);
 }

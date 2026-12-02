@@ -12,7 +12,7 @@ import * as work from './shotShapesWork';
 export const SHAPES: Readonly<Record<ShotForm, () => THREE.BufferGeometry>> = {
   shard: life.shard, glob: life.glob,
   fish: life.fish, conch: life.conch, bubbles: life.bubbles, tangle: life.tangle,
-  spawn: life.spawn, ooze: life.ooze, eyeglob: life.eyeglob, grub: life.grub, viper: life.viper, fang: life.fang, venom: life.venom, hand: life.hand, pod: life.pod,
+  spawn: life.spawn, ooze: life.ooze, eyeglob: life.eyeglob, grub: life.grub, viper: life.viper, fang: life.fang, venom: life.venom, hand: life.hand, pod: life.pod, bone: life.bone,
   eyeball: life.eyeball, trilobe: life.trilobe, mask: life.mask, skull: life.skull, lens: life.lens,
   orb: cast.orb, globes: cast.globes, pentastar: cast.pentastar, helix: cast.helix, flare: cast.flare, crystal: cast.crystal, crag: cast.crag,
   page: cast.page, dagger: cast.dagger, quill: cast.quill, flask: cast.flask, urn: cast.urn,
@@ -36,7 +36,7 @@ const f = (mode: Flight['mode'], rate: number, size = 1.45): Flight => ({ mode, 
 export const FLIGHT: Readonly<Record<ShotForm, Flight>> = {
   shard: f('tumble', 7), glob: f('float', 1.5),
   fish: f('point', 0, 1.5), conch: f('point', 6, 1.4), bubbles: f('float', 1.2, 1.5), tangle: f('tumble', 2.5, 1.4),
-  spawn: f('tumble', 1.6, 1.4), ooze: f('float', 1.6, 1.5), eyeglob: f('float', 1.2, 1.45), grub: f('point', 0, 1.5), viper: f('point', 0, 1.35), fang: f('point', 5, 1.5), venom: f('point', 0, 1.4), hand: f('point', 1.5, 1.5), pod: f('tumble', 2, 1.4),
+  spawn: f('tumble', 1.6, 1.4), ooze: f('float', 1.6, 1.5), eyeglob: f('float', 1.2, 1.45), grub: f('point', 0, 1.5), viper: f('point', 0, 1.35), fang: f('point', 5, 1.5), venom: f('point', 0, 1.4), hand: f('point', 1.5, 1.5), pod: f('tumble', 2, 1.4), bone: f('flip', 9, 1.5),
   eyeball: f('point', 0.8, 1.45), trilobe: f('point', 4.5, 1.4), mask: f('point', 0, 1.5), skull: f('point', 0, 1.45), lens: f('point', 5, 1.4),
   orb: f('tumble', 2.2, 1.45), globes: f('tumble', 2.4, 1.4), pentastar: f('point', 6, 1.4), helix: f('point', 8, 1.35), flare: f('tumble', 5, 1.45), crystal: f('tumble', 4.5, 1.4), crag: f('tumble', 3.2, 1.35),
   page: f('tumble', 5.5, 1.5), dagger: f('point', 1.2, 1.35), quill: f('point', 1.6, 1.25), flask: f('flip', 6, 1.4), urn: f('tumble', 3.2, 1.35),

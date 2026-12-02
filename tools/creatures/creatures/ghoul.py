@@ -180,21 +180,33 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'brow': ('head', (0.0, 1.43, 0.52)),  # where the third eye opens (the eldritch skin)
 }
 
-STRIKES = {'bite': ('muzzle',), 'sweep': ('palmR', 'palmL')}  # what delivers each blow it has a clip for: one of them inside the game's hit sphere on every active frame, as the sphere goes round its arc (check.py)
+STRIKES = {'ghoul_snap': ('muzzle',), 'ghoul_rake': ('palmR', 'palmL'), 'ghoul_worry': ('palmR',), 'ghoul_worry_2': ('palmR',), 'ghoul_worry_3': ('muzzle',),
+           'ghoul_bound': ('muzzle',)}  # what delivers each blow: one of them inside the game's hit sphere on every active frame, as the sphere goes round its arc (check.py)
+LOOSES = {'ghoul_bone': 'palmR'}  # what a thing thrown leaves: that anchor is where the simulation looses its bolt, on the frame it does (check.py)
 
 # The moves of the simulation it has no clip of its own for yet, and whose clip each plays meanwhile (Phase 2 makes them): none is
 # borrowed in silence. build.py refuses a move that is neither keyed nor named here; check.py and the proof list them.
-BORROWS = {'lunge': 'bite', 'combo': 'sweep', 'combo_2': 'bite', 'combo_3': 'bite', 'guardBreak': 'stagger', 'parried': 'stagger'}
+BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
 
-PARTS = {  # what Phase 2 reads: a part's bones (a capsule is made about each from its clay)
-    'head': ['head', 'neck', 'earL', 'earR'],
+PARTS = {  # what the game reads: a part's bones (a capsule is made about each from its clay). A part hangs from its parent by the joint at its first bone's head:
+    # that joint is where it is severed (the charts' seams lie there too), so each limb is parted where a blade would part it
+    'hips': ['hips'],
+    'chest': ['spine', 'chest', 'clavL', 'clavR'],
+    'head': ['neck', 'head'],
     'jaw': ['jaw'],
-    'trunk': ['hips', 'spine', 'chest', 'clavL', 'clavR'],
-    'armL': ['armL', 'foreL'], 'armR': ['armR', 'foreR'],
+    'earL': ['earL'], 'earR': ['earR'],
+    'armL': ['armL'], 'armR': ['armR'],
+    'foreL': ['foreL'], 'foreR': ['foreR'],
     'handL': ['handL', 'f1L', 'f2L', 'f3L', 'thL'], 'handR': ['handR', 'f1R', 'f2R', 'f3R', 'thR'],
-    'legL': ['thighL', 'shinL', 'hockL', 'hoofL'], 'legR': ['thighR', 'shinR', 'hockR', 'hoofR'],
+    'thighL': ['thighL'], 'thighR': ['thighR'],
+    'shinL': ['shinL', 'hockL', 'hoofL'], 'shinR': ['shinR', 'hockR', 'hoofR'],
     'rags': ['ragA', 'ragA2', 'ragB', 'ragB2'],
 }
+
+# Where it comes apart (docs/CREATURE_MODELS.md §11): 'kill' a part a killing cut may take with all that hangs from it; 'any' a part no blow of
+# its own uses, which may come off in the fight (an ear). Its cloth is never cut loose, and its hips are what the rest is cut from.
+SEVER = {'chest': 'kill', 'head': 'kill', 'jaw': 'kill', 'earL': 'any', 'earR': 'any', 'armL': 'kill', 'armR': 'kill', 'foreL': 'kill', 'foreR': 'kill',
+         'handL': 'kill', 'handR': 'kill', 'thighL': 'kill', 'thighR': 'kill', 'shinL': 'kill', 'shinR': 'kill'}
 
 CHAINS = [  # what never rests: each a run of bones, how stiffly it follows, how it is damped, how heavy it hangs, its idle sway (degrees, cycles a second)
     {'bones': ['ragA', 'ragA2'], 'stiff': 38.0, 'damp': 5.0, 'weight': 1.0, 'sway': [5.0, 0.31]},

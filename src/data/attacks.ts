@@ -7,9 +7,10 @@
  * systems/specials.ts. The beam stays a hitscan ray.
  */
 
-import { OWN_SPECS } from './bossMoves';
+import { OWN_SPECS, isFoeBlow } from './bossMoves';
 import type { OwnSpec } from './bossMoveKit';
 import { leastWindup, pacedMarks } from './bossPace';
+import { leastFoeWindup } from './foePace';
 import { recoveryFor, type PunishBand } from './bossPunish';
 import type { CloudDef, EffectKind, MarkLook, MarkPattern, MoveDef } from './moves';
 import type { AttackId, LibraryId, Stats } from './schema';
@@ -49,7 +50,7 @@ export interface AttackDef {
 
 const melee = (d: Omit<AttackDef, 'kind'>): AttackDef => ({ kind: 'melee', ...d });
 
-/** The shared library (spec §3E): the common foes' blows, the bases every horror's own are built on (data/bossMoveKit.ts), and blind Azathoth's. */
+/** The shared library (spec §3E): the common foes' blows, the bases every creature's own are built on (data/bossMoveKit.ts), and blind Azathoth's. */
 export const LIBRARY: Readonly<Record<LibraryId, AttackDef>> = {
   sweep: melee({ windup: 22, active: 6, recovery: 22, power: 1, poise: 0.8, range: [0, 2.2], reach: 1.3, radius: 0.5, height: 0.6, arc: [80, -60] }),
   slam: melee({ windup: 30, active: 5, recovery: 30, power: 1.6, poise: 1.6, range: [0, 2.4], reach: 1.4, radius: 0.8, height: 0.4, arc: [0, 0] }),
@@ -124,9 +125,9 @@ export const LIBRARY: Readonly<Record<LibraryId, AttackDef>> = {
 
 const NESTED = ['bolts', 'pool', 'marks', 'wave', 'cloud', 'sweep', 'barrage', 'pull'] as const;
 
-/** A horror's own blow made whole (2026-11-24): the blow it is built on, with its own numbers laid over it, the nested ones in part; nothing of the base's chain is kept. */
+/** A creature's own blow made whole (2026-11-24): the blow it is built on, with its own numbers laid over it, the nested ones in part; nothing of the base's chain is kept. */
 export function resolveOwn(s: OwnSpec): AttackDef {
-  const { of, tip: _tip, ...over } = s;
+  const { of, tip: _tip, by: _by, from: _from, ...over } = s;
   const base = LIBRARY[of];
   const out: Record<string, unknown> = { ...base, ...over };
   for (const k of NESTED) if (over[k]) out[k] = { ...(base[k] ?? {}), ...over[k] };
@@ -135,19 +136,25 @@ export function resolveOwn(s: OwnSpec): AttackDef {
   return out as unknown as AttackDef;
 }
 
-/** Every attack: the library's, and every horror's own (data/bossMoves.ts). */
+/** Every attack: the library's, and every creature's own (data/bossMoves.ts: the horrors', and the standard enemies' of data/foeMoves.ts). */
 export const ATTACKS = { ...LIBRARY, ...Object.fromEntries(Object.entries(OWN_SPECS).map(([id, s]) => [id, resolveOwn(s)])) } as Readonly<Record<AttackId, AttackDef>>;
 
 /** What leads into each link of a chain (the blow whose `follow` it is). */
 const LEAD: ReadonlyMap<AttackId, AttackDef> = new Map(Object.values(ATTACKS).filter((a) => a.follow).map((a) => [a.follow!, a]));
 
+/** A standard enemy's own blow as it is struck (2026-12-02, data/foePace.ts): wound up no quicker than its floor. */
+function pacedFoe(id: AttackId, a: AttackDef): AttackDef {
+  const windup = Math.max(a.windup, leastFoeWindup(a, LEAD.get(id)));
+  return windup === a.windup ? a : { ...a, windup };
+}
+
 /**
  * A horror's blow as it is struck (2026-11-27, data/bossPace.ts): wound up no quicker than its band, its weight, its body and its lunge
- * allow, and its marks seen long enough to leave. Without a band (a lesser foe), the library's own.
+ * allow, and its marks seen long enough to leave. Without a band (a lesser foe), the library's own, or its own by the foes' floor.
  */
 export function pacedAttack(id: AttackId, height: number, band?: PunishBand): AttackDef {
   const a = ATTACKS[id];
-  if (!band) return a;
+  if (!band) return isFoeBlow(id) ? pacedFoe(id, a) : a;
   const windup = Math.max(a.windup, leastWindup(a, LEAD.get(id), band, Math.sqrt(sizeFactor(height))));
   const marks = a.marks && { ...a.marks, ...pacedMarks(a.marks) };
   if (windup === a.windup && (!marks || (marks.delay === a.marks!.delay && marks.stagger === a.marks!.stagger))) return a;

@@ -1,0 +1,224 @@
+/**
+ * A body struck and cut (docs/CREATURE_MODELS.md §11), on the picture's side alone. A landed blow's path (modelBlows.ts) is
+ * met against the model's parts as the bones have them: the part it meets flinches along the blow, a wound stays where it landed
+ * (a sphere in the rest pose, so it rides the skin), and a blade's killing cut takes off what it crossed at that part's joint,
+ * with all that hangs from it. What is taken off is the model's own mesh once more, every other part drawn at the joint it was
+ * cut from (shaders/skin.ts), falling as a body of its own; both ends bleed (render/blood.ts). In the fight only a part no blow
+ * of its own uses comes off (`sever: 'any'`). Settings › Accessibility › Gore governs it all (GORE_SETTING).
+ */
+
+import type { Entity } from '../../core/ecs';
+import { GORE_FX, goreOf } from '../../data/gore';
+import type { Game } from '../../systems/components';
+import { GORE_SETTING, type Blood } from '../blood';
+import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../shaders/skin';
+import { BLOW_CODE, createBlowReader, type Blow } from './modelBlows';
+import type { CreatureModel } from './modelFormat';
+import { partJoints, partNear, restOf, restWay } from './modelParts';
+import { copyPose, createPose, pointOn, type Pose } from './modelPose';
+
+export const MODEL_GORE = {
+  wound: { cut: 0.085, crush: 0.14, stab: 0.05, shot: 0.05, burn: 0.15 }, // metres across (half), for a man-sized body
+  near: 0.45, // a path further than this from every part marks nothing
+  kick: [3.2, 4.8] as const, // how fast the struck part is thrown, rad/s: a blow, a heavy one
+  spring: [190, 17] as const, // and how it comes back: stiffness, damping
+  ear: 0.4, // the chance a cut about the head takes a part no blow uses
+  pieces: 6, // severed pieces drawn at once
+  spin: [5, 9] as const, // a piece's tumble, rad/s
+};
+
+export interface GoreBody {
+  cut: Int8Array; // for each part: -1, or the part whose joint it is cut away at
+  wounds: Float32Array; // SKIN_WOUNDS.most x (x, y, z, radius, dx, dy, dz, kind)
+  next: number;
+  kick: { bone: number; ax: number; ay: number; az: number; angle: number; speed: number };
+  blows: Blow[]; // landed since it was last drawn
+  pooled: boolean;
+}
+
+interface Piece {
+  owner: Entity; model: CreatureModel; skin: string; root: number;
+  texels: Float32Array; head: Float32Array; table: Float32Array; // its bones as they were, its state, its part table
+  pivot: [number, number, number]; off: [number, number, number]; vel: [number, number, number];
+  axis: [number, number, number]; angle: number; rate: number; clear: number; born: number; landed: boolean; bounced: boolean; dripped: number;
+}
+
+export interface GoreContext { id: Entity; model: CreatureModel; skin: string; key: string; mats: Float32Array; scale: number; rows: Float32Array; o: number; time: number; dissolve: number }
+
+export interface ModelGore {
+  body(id: Entity, model: CreatureModel): GoreBody;
+  /** The pose with the struck part's flinch laid over it, for a body facing `yaw`. */
+  flinch(b: GoreBody, model: CreatureModel, pose: Pose, yaw: number, dt: number): Pose;
+  /** Writes a row's part table and wounds. */
+  fill(b: GoreBody, rows: Float32Array, o: number): void;
+  /** Once its bones are placed: what struck it since it was last drawn is met against its parts. */
+  settle(b: GoreBody, c: GoreContext): void;
+  /** Steps the severed pieces and draws each into a row `put` gives (null: none left). */
+  pieces(time: number, dt: number, put: (model: CreatureModel, skin: string) => { rows: Float32Array; o: number } | null, state: (owner: Entity) => { ghost: number; dissolve: number } | undefined): void;
+  forget(live: ReadonlySet<Entity>): void;
+}
+
+const P = { x: 0, y: 0, z: 0 };
+
+export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Entity) => boolean): ModelGore {
+  const bodies = new Map<Entity, GoreBody>();
+  const pieces: Piece[] = [];
+  const flinched = new Map<CreatureModel, Pose>();
+  const reader = createBlowReader(g);
+  g.events.on('Hit', (e) => {
+    if (e.lingering || !has(e.target) || !(e.outcome === 'hit' || e.outcome === 'stagger' || e.outcome === 'riposte' || e.outcome === 'kill')) return;
+    const blow = reader.read(e.attacker, e.target, e.outcome, e.damage);
+    if (blow) bodies.get(e.target)?.blows.push(blow);
+  });
+  g.events.on('BoltLanded', (e) => { // fire that lands on a body chars it where it landed (its Hit, just before, is taken back for the mark)
+    if (e.on !== 'body' || !e.fire) return;
+    for (const [id, b] of bodies) {
+      const t = g.ecs.c.transform.get(id);
+      const last = b.blows[b.blows.length - 1];
+      if (t && last && Math.hypot(t.pos.x - e.at.x, t.pos.z - e.at.z) < 1.6) [last.kind, last.points] = ['burn', [e.at.x, e.at.y, e.at.z]];
+    }
+  });
+
+  const sever = (b: GoreBody, c: GoreContext, part: number, blow: Blow): void => {
+    const joints = partJoints(c.model);
+    const j = joints[part];
+    const n = c.model.bones.length;
+    const table = new Float32Array(SKIN_PARTS.most);
+    joints.forEach((_, p) => (table[p] = j.below.includes(p) ? (b.cut[p] >= 0 ? b.cut[p] + 1 : 0) : part + 1)); // (what was cut from it before stays off it)
+    for (const p of j.below) if (b.cut[p] < 0) b.cut[p] = part;
+    pointOn(c.mats, 0, j.bone, j.at, P);
+    const place = [c.rows[c.o + 12], c.rows[c.o + 13], c.rows[c.o + 14]];
+    const heavy = j.below.length > 3 ? 0.5 : 1; // (half a body does not fly as a hand does)
+    const speed = (GORE_FX.speed[0] + Math.random() * (GORE_FX.speed[1] - GORE_FX.speed[0])) * heavy;
+    const level = Math.hypot(blow.dx, blow.dz) || 1;
+    const [ux, uz] = [blow.dx / level, blow.dz / level];
+    if (pieces.length >= MODEL_GORE.pieces) pieces.shift();
+    pieces.push({
+      owner: c.id, model: c.model, skin: c.skin, root: part, table,
+      texels: c.rows.slice(c.o + SKIN_HEADER * 4, c.o + SKIN_HEADER * 4 + n * 8), head: c.rows.slice(c.o, c.o + 16),
+      pivot: [P.x - place[0], P.y - place[1], P.z - place[2]], off: [0, 0, 0],
+      vel: [ux * speed, (GORE_FX.lift[0] + Math.random() * (GORE_FX.lift[1] - GORE_FX.lift[0])) * heavy, uz * speed],
+      axis: [uz, 0, -ux], angle: 0, rate: MODEL_GORE.spin[0] + Math.random() * (MODEL_GORE.spin[1] - MODEL_GORE.spin[0]),
+      clear: (c.model.parts[part].capsules[0]?.[7] ?? 0.08) * c.scale, born: c.time, landed: false, bounced: false, dripped: c.time,
+    });
+    const kind = blood?.kindOf(c.id) ?? 'none';
+    blood?.gush(P, { x: ux, z: uz }, kind, 0.5 + 0.5 * c.scale, c.time);
+    blood?.spray(P, { x: ux, z: uz }, kind, GORE_FX.drops[1], 3.2, c.time);
+  };
+
+  return {
+    body(id, model) {
+      let b = bodies.get(id);
+      if (!b || b.cut.length !== model.parts.length) bodies.set(id, (b = { cut: new Int8Array(model.parts.length).fill(-1), wounds: new Float32Array(SKIN_WOUNDS.most * 8), next: 0, kick: { bone: -1, ax: 1, ay: 0, az: 0, angle: 0, speed: 0 }, blows: [], pooled: false }));
+      return b;
+    },
+    flinch(b, model, pose, yaw, dt) {
+      const k = b.kick;
+      if (k.bone < 0 || (Math.abs(k.angle) < 1e-3 && Math.abs(k.speed) < 1e-2)) return pose;
+      k.speed += (-MODEL_GORE.spring[0] * k.angle - MODEL_GORE.spring[1] * k.speed) * dt;
+      k.angle += k.speed * dt;
+      if (!flinched.has(model)) flinched.set(model, createPose(model.bones.length));
+      const out = flinched.get(model)!;
+      copyPose(pose, out);
+      const mul = (a: number[], q: number[]): number[] => [a[3] * q[0] + a[0] * q[3] + a[1] * q[2] - a[2] * q[1], a[3] * q[1] - a[0] * q[2] + a[1] * q[3] + a[2] * q[0], a[3] * q[2] + a[0] * q[1] - a[1] * q[0] + a[2] * q[3], a[3] * q[3] - a[0] * q[0] - a[1] * q[1] - a[2] * q[2]];
+      let [px, py, pz, pw] = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]; // the turn is the world's: carried into the bone's own frame by its parent's, as this body's own pose has it
+      const line: number[] = [];
+      for (let up = model.bones[k.bone].parent; up >= 0; up = model.bones[up].parent) line.push(up);
+      for (const j of line.reverse()) [px, py, pz, pw] = mul([px, py, pz, pw], [pose.rot[j * 4], pose.rot[j * 4 + 1], pose.rot[j * 4 + 2], pose.rot[j * 4 + 3]]);
+      const s = Math.sin(k.angle / 2);
+      const o = k.bone * 4;
+      const turned = mul(mul(mul([-px, -py, -pz, pw], [k.ax * s, k.ay * s, k.az * s, Math.cos(k.angle / 2)]), [px, py, pz, pw]), [out.rot[o], out.rot[o + 1], out.rot[o + 2], out.rot[o + 3]]);
+      out.rot.set(turned, o);
+      return out;
+    },
+    fill(b, rows, o) {
+      for (let p = 0; p < SKIN_PARTS.most; p++) rows[o + SKIN_PARTS.at * 4 + p] = p < b.cut.length && b.cut[p] >= 0 ? b.cut[p] + 1 : 0;
+      rows.set(b.wounds, o + SKIN_WOUNDS.at * 4);
+    },
+    settle(b, c) {
+      const kind = blood?.kindOf(c.id) ?? 'none';
+      if (c.dissolve > GORE_FX.hold && !b.pooled && GORE_SETTING.on) { // it lies in what it spilt
+        b.pooled = true;
+        blood?.pool(c.rows[c.o + 12], c.rows[c.o + 14], kind, Math.min(GORE_FX.poolSize[1], GORE_FX.poolSize[0] * (0.6 + 0.4 * c.scale * c.model.height)), c.time);
+      }
+      const joints = partJoints(c.model);
+      for (const blow of b.blows.splice(0)) {
+        if (!GORE_SETTING.on || goreOf(c.key)[0] === 'none') continue;
+        let hit = null as ReturnType<typeof partNear>;
+        for (let i = 0; i < blow.points.length; i += 3) {
+          const near = partNear(c.model, c.mats, c.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], (p) => b.cut[p] < 0 && c.model.parts[p].name !== 'rags');
+          if (near && (!hit || near.gap < hit.gap)) hit = near;
+        }
+        if (!hit || hit.gap > MODEL_GORE.near * c.scale) continue;
+        const w = b.next++ % SKIN_WOUNDS.most * 8; // a wound where it landed, on the side it came from (a blade's path runs through the body), as the rest pose has that spot
+        const along = blow.ax * hit.ux + blow.az * hit.uz;
+        let [sx, sy, sz] = [blow.ax - hit.ux * along, -hit.uy * along, blow.az - hit.uz * along]; // the way it came, across the part
+        const across = Math.hypot(sx, sy, sz);
+        [sx, sy, sz] = across > 0.2 ? [sx / across, sy / across, sz / across] : [blow.ax, 0, blow.az];
+        restOf(c.mats, hit.bone, hit.nx + sx * hit.r, hit.ny + sy * hit.r, hit.nz + sz * hit.r, P);
+        b.wounds.set([P.x, P.y, P.z, MODEL_GORE.wound[blow.kind] * (0.8 + 0.5 * blow.weight)], w);
+        restWay(c.mats, hit.bone, blow.dx, blow.dy, blow.dz, P);
+        b.wounds.set([P.x, P.y, P.z, BLOW_CODE[blow.kind]], w + 4);
+        const level = Math.hypot(blow.dx, blow.dz) || 1; // the struck part is thrown the way the blow went
+        b.kick = { bone: joints[hit.part].bone, ax: blow.dz / level, ay: 0, az: -blow.dx / level, angle: b.kick.angle * 0.3, speed: MODEL_GORE.kick[blow.heavy ? 1 : 0] * (0.6 + 0.4 * blow.weight) };
+        if (!blow.cuts || goreOf(c.key)[0] !== 'sever') continue;
+        if (blow.kill) { // the killing cut takes what the blade crossed: that part if it may be cut, else the nearest that may
+          let part = hit.part;
+          while (part >= 0 && joints[part].sever !== 'kill') part = joints[part].parent;
+          if (part >= 0 && blow.heavy && joints[part].parent >= 0 && joints[joints[part].parent].sever === 'kill' && joints[joints[part].parent].below.length <= 4) part = joints[part].parent; // a heavy blow takes the limb nearer its root
+          if (part >= 0) sever(b, c, part, blow);
+        } else if (Math.random() < MODEL_GORE.ear) { // in the fight, only what no blow of its own uses
+          const loose = joints.findIndex((j, p) => j.sever === 'any' && b.cut[p] < 0 && (j.parent === hit!.part || p === hit!.part));
+          if (loose >= 0) sever(b, c, loose, blow);
+        }
+      }
+    },
+    pieces(time, dt, put, state) {
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const p = pieces[i];
+        const owner = state(p.owner);
+        const row = owner && put(p.model, p.skin);
+        if (!owner || !row) { if (!owner) pieces.splice(i, 1); continue; }
+        const place = [p.head[12], p.head[13], p.head[14]];
+        if (!p.landed) {
+          p.vel[1] -= 9.8 * dt;
+          for (let k = 0; k < 3; k++) p.off[k] += p.vel[k] * dt;
+          p.angle += p.rate * dt;
+          const [wx, wy, wz] = [place[0] + p.pivot[0] + p.off[0], place[1] + p.pivot[1] + p.off[1], place[2] + p.pivot[2] + p.off[2]];
+          const ground = g.world.ground(wx, wz) + p.clear;
+          if (time - p.dripped > 0.07 && time - p.born < GORE_FX.gush) { // its own end bleeds as it goes
+            p.dripped = time;
+            blood?.spray({ x: wx, y: wy, z: wz }, { x: -p.vel[0], z: -p.vel[2] }, blood.kindOf(p.owner), 2, 1.1, time);
+          }
+          if (wy <= ground && p.vel[1] < 0) {
+            p.off[1] += ground - wy;
+            if (!p.bounced) [p.bounced, p.vel[0], p.vel[1], p.vel[2], p.rate] = [true, p.vel[0] * 0.45, -p.vel[1] * 0.22, p.vel[2] * 0.45, p.rate * 0.4];
+            else { p.landed = true; blood?.pool(wx, wz, blood.kindOf(p.owner), GORE_FX.poolSize[0] * 0.6, time); }
+          }
+        }
+        const { rows, o } = row; // its bones as they were at the cut, carried as one body about the joint
+        rows.set(p.head, o);
+        rows[o] = 0; rows[o + 1] = owner.ghost; rows[o + 2] = owner.dissolve; rows[o + 3] = 0;
+        rows.set(p.table, o + SKIN_PARTS.at * 4);
+        rows.fill(0, o + SKIN_WOUNDS.at * 4, o + SKIN_HEADER * 4);
+        const [s, cw] = [Math.sin(p.angle / 2), Math.cos(p.angle / 2)];
+        const [rx, ry, rz] = [p.axis[0] * s, p.axis[1] * s, p.axis[2] * s];
+        const turn = (x: number, y: number, z: number): [number, number, number] => {
+          const [cx, cy, cz] = [ry * z - rz * y + cw * x, rz * x - rx * z + cw * y, rx * y - ry * x + cw * z];
+          return [x + 2 * (ry * cz - rz * cy), y + 2 * (rz * cx - rx * cz), z + 2 * (rx * cy - ry * cx)];
+        };
+        for (let b = 0, at = o + SKIN_HEADER * 4; b < p.model.bones.length; b++, at += 8) {
+          const [qx, qy, qz, qw] = [p.texels[b * 8], p.texels[b * 8 + 1], p.texels[b * 8 + 2], p.texels[b * 8 + 3]];
+          rows[at] = cw * qx + rx * qw + ry * qz - rz * qy; rows[at + 1] = cw * qy - rx * qz + ry * qw + rz * qx;
+          rows[at + 2] = cw * qz + rx * qy - ry * qx + rz * qw; rows[at + 3] = cw * qw - rx * qx - ry * qy - rz * qz;
+          const t = turn(p.texels[b * 8 + 4] - p.pivot[0], p.texels[b * 8 + 5] - p.pivot[1], p.texels[b * 8 + 6] - p.pivot[2]);
+          rows[at + 4] = t[0] + p.pivot[0] + p.off[0]; rows[at + 5] = t[1] + p.pivot[1] + p.off[1]; rows[at + 6] = t[2] + p.pivot[2] + p.off[2];
+          rows[at + 7] = p.texels[b * 8 + 7];
+        }
+      }
+    },
+    forget(live) {
+      for (const id of bodies.keys()) if (!live.has(id)) bodies.delete(id);
+    },
+  };
+}

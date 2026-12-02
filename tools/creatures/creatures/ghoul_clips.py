@@ -245,4 +245,8 @@ def death(sk, mod):
 
 def clips(sk, mod):
     import ghoul_blows  # (its blows are keyed there: they read this file's base and frame data)
-    return [make(sk, mod) for make in (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, death, ghoul_blows.bite, ghoul_blows.sweep)]
+    import ghoul_chain
+    import ghoul_far
+    blows = (ghoul_blows.ghoul_snap, ghoul_blows.ghoul_rake, ghoul_chain.ghoul_worry, ghoul_chain.ghoul_worry_2, ghoul_chain.ghoul_worry_3, ghoul_chain.ghoul_bound,
+             ghoul_far.ghoul_bone, ghoul_far.ghoul_glibber)
+    return [make(sk, mod) for make in (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, death, *blows)]

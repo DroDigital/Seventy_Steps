@@ -1,4 +1,4 @@
-/** How each horror's own blows are met (data/bossMoves.ts), by the horror in Spanish, mother_hydra to shub_niggurath. */
+/** How each horror's own blows are met (data/bossMoves.ts; the standard enemies' with them: data/foeMoves.ts), by the creature in Spanish, mother_hydra to shub_niggurath. */
 
 import type { StoryTable } from '..';
 
@@ -242,5 +242,15 @@ export const ES_BLOWSMORE: StoryTable = {
     "The Black Goat bleats, and the mind with it. Steady yourself.": "La Cabra Negra bala, y la mente con ella. Serénate.",
     "Her young creep after your feet, four of them. Roll as they stop.": "Sus crías reptan tras tus pies, cuatro de ellas. Rueda cuando se detengan.",
     "The womb of the wood draws you in. Run, then roll as it breaks.": "El vientre del bosque te atrae. Corre, y luego rueda cuando estalle.",
+  },
+  // a standard enemy's own blows (2026-12-02; data/foeMoves.ts)
+  ghoul: {
+    "The jaws come straight and quick, with no swing to warn of them. Guard, or keep a pace further off than it likes.": "Las fauces llegan rectas y rápidas, sin vuelo que las anuncie. Bloquea, o quédate un paso más lejos de lo que le gusta.",
+    "Both arms rake from its right round to its left. Roll into them as they come, not away, and you are through.": "Los dos brazos rastrillan desde su derecha hasta su izquierda. Rueda hacia ellos cuando vengan, no al contrario, y los habrás pasado.",
+    "It worries its prey: a rake, a backhand, then a pounce with the teeth. Guard the two claws, and roll the pounce.": "Zarandea a su presa: un zarpazo, un revés y luego un salto con los dientes. Bloquea las dos garras, y rueda el salto.",
+    "The pounce that ends its worrying is the heavy one, a breath late. Roll it, then strike while it gathers itself.": "El salto que acaba su zarandeo es el golpe pesado, un suspiro después. Ruédalo, y golpea mientras se rehace.",
+    "It drops to all fours and bounds, the teeth last. Roll aside as its hands leave the ground, and it lands past you.": "Se deja caer a cuatro patas y salta, los dientes al final. Rueda a un lado cuando sus manos dejen el suelo, y caerá más allá de ti.",
+    "It claws a bone from the ground and hurls it. You hear it dig: turn, and step off the line of the throw.": "Arranca un hueso de la tierra y lo arroja. Lo oyes escarbar: vuélvete, y sal de la línea del tiro.",
+    "Its meeping and glibbering take the mind, not the body. Put stone between you, or strike it while it cries.": "Sus gañidos y su farfulla toman la mente, no el cuerpo. Pon piedra entre los dos, o golpéalo mientras grita.",
   },
 };

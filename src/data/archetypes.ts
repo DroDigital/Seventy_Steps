@@ -69,8 +69,9 @@ export interface BrainDef {
   archetype: ArchetypeId;
   params: ArchetypeParams;
   attacks: readonly AttackChoice[];
+  own?: boolean; // a standard enemy whose blows are its own (2026-12-02, data/foeMoves.ts): it chooses among them by systems/foeChoice.ts
 }
 
-export function brainOf(archetype: ArchetypeId, params: Partial<ArchetypeParams> | undefined, attacks: readonly AttackChoice[]): BrainDef {
-  return { archetype, params: { ...ARCHETYPES[archetype], ...params }, attacks };
+export function brainOf(archetype: ArchetypeId, params: Partial<ArchetypeParams> | undefined, attacks: readonly AttackChoice[], own = false): BrainDef {
+  return { archetype, params: { ...ARCHETYPES[archetype], ...params }, attacks, ...(own && { own }) };
 }

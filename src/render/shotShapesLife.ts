@@ -172,6 +172,16 @@ export const mask = (): THREE.BufferGeometry =>
     ...[-0.3, 0, 0.3].map((x) => slab(0.1, 0.55, 0.06, PALE, [x, -1.1, 0], [0, 0, 0], FLAP)),
   ]);
 
+/** The ghoul's thrown bone (2026-12-02): a thigh bone, a knuckle of two knobs at each end, a crack in the shaft and a clod of the grave's dirt on it. */
+export const bone = (): THREE.BufferGeometry =>
+  solid([
+    rod(0.15, 0.12, 1.5, PALE),
+    ...[-1, 1].flatMap((e) => [-1, 1].map((s) => ball(0.24, PALE, [s * 0.17, 0, e * 0.82], [1, 0.85, 1]))),
+    ring(0.15, 0.04, DARK, [0, 0, 0.2]),
+    gem(0.2, DARK, [0.08, 0.14, -0.4], [1, 0.7, 1.3]),
+    ball(0.09, HOT, [0, 0.05, 0.86]),
+  ]);
+
 /** A skull aflame: cranium, jaw, sockets with a light in each, and fire streaming up from the crown. */
 export const skull = (): THREE.BufferGeometry =>
   solid([

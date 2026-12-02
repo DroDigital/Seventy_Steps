@@ -115,6 +115,21 @@ def main():
                             near = min(near, float(np.linalg.norm(wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
+    for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame
+        move = game and game['moves'].get(name)
+        clip = next((c for c in mod.clips(sk) if c.name == name), None)
+        if not move or not clip or 'volley' not in move:
+            say(False, f'{name} looses from {anchor}, but it is no move with a volley and a clip')
+            continue
+        from rig import qrot
+        rot, pos, _ = keykit.solve_clip(mod, sk, clip)
+        f = move['volley']['frame']
+        wq, wp = sk.world({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
+        bone, at = mod.ANCHORS[anchor]
+        b = sk.index(bone)
+        off = wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - [0.0, game.get('aim') or game['height'] * 0.6, game['radius'] + 0.3]
+        gap = float(np.linalg.norm(off))
+        say(clip.markers.get('loose') == [f] and gap <= 0.15, f'{name}: its {anchor} is {gap * 100:.0f} cm from where the bolt leaves on frame {f} (15 cm allowed; off by {np.round(off, 2).tolist()}), and the clip marks it')
     if game:
         keyed = [c.name for c in mod.clips(sk)]
         table = getattr(mod, 'BORROWS', {})

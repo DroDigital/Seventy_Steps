@@ -13,6 +13,7 @@ import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
+import { OWN_SPECS } from '../src/data/bossMoves';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
 import { LADDER, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
 import { MODELS, readModelSwitch } from '../src/render/models/modelSwitch';
@@ -76,6 +77,14 @@ describe('the creatures that have a model', () => {
     const moves = toCombatant(d).moves;
     const attacks = Object.keys(moves).filter((k) => moves[k].hit && m.clips.has(k));
     expect(attacks.length, `${id} has a clip for at least one of its blows`).toBeGreaterThan(0);
+    for (const [k, move] of Object.entries(moves)) { // every attack is drawn by a clip of its own: none borrows another's (§8, §10)
+      if (['stagger', 'guardBreak', 'parried', 'death', 'evade'].includes(k)) continue;
+      expect(m.clips.has(k), `${id}'s ${k} has a clip of its own`).toBe(true);
+      if (move.volley) expect(m.clips.get(k)?.markers.loose, `${id}'s ${k} marks the frame its bolt leaves`).toEqual([move.volley.frame]);
+      const spec = OWN_SPECS[k]; // who on the body performs it and where what it looses leaves (§9): the model has that part (or, by its plural, that pair) and that anchor
+      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || ['L', 'R'].every((side) => m.parts.some((p) => p.name === spec.by!.replace(/s$/, '') + side)), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
+      if (spec?.from) expect(m.anchors.some((n) => n.name === spec.from), `${id}'s ${k} leaves from its ${spec.from}`).toBe(true);
+    }
     for (const k of attacks) {
       const [clip, move] = [m.clips.get(k)!, moves[k]];
       expect(clip.frames).toBe(move.frames);
@@ -99,8 +108,9 @@ describe('the creatures that have a model', () => {
     expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);
   });
 
-  it.each(withModel.map((d) => [d.id] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id) => {
+  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => {
     const m = models.get(id)!;
+    const moves = toCombatant(d).moves;
     const n = m.bones.length;
     const [a, b, first] = [createPose(n), createPose(n), createPose(n)];
     const turn = (p: Float32Array, q: Float32Array, j: number): number => 2 * Math.acos(Math.min(1, Math.abs(p[j * 4] * q[j * 4] + p[j * 4 + 1] * q[j * 4 + 1] + p[j * 4 + 2] * q[j * 4 + 2] + p[j * 4 + 3] * q[j * 4 + 3])));
@@ -119,8 +129,10 @@ describe('the creatures that have a model', () => {
         sampleClip(clip, clip.frames - 1e-3, b);
         for (let j = 0; j < n; j++) expect(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
       } else {
-        for (let j = 0; j < n; j++) expect(turn(a.rot, first.rot, j), `${clip.name} begins as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
-        if (clip.name !== 'death') {
+        const before = [...m.clips.values()].find((c) => moves[c.name]?.then === clip.name); // a chain's link begins as the link before it ends, and that one runs on into it
+        const from = before ? (sampleClip(before, before.frames, b), b) : first;
+        for (let j = 0; j < n; j++) expect(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
+        if (clip.name !== 'death' && !(moves[clip.name]?.then && m.clips.has(moves[clip.name].then!))) {
           sampleClip(clip, clip.frames, b);
           for (let j = 0; j < n; j++) expect(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
         }
