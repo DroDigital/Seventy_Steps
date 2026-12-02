@@ -1,7 +1,7 @@
 /**
  * Every creature of one model drawn at once (docs/CREATURE_MODELS.md, "Drawing"): an instanced mesh for each level of detail, in
  * the world's material with its skinning block (shaders/skin.ts), and a float texture with a row for each creature: its state and
- * its bones' matrices in the world. The same geometry is drawn again, depth only and by its far faces, into the moon's, the
+ * its bones' places in the world. The same geometry is drawn again, depth only and by its far faces, into the moon's, the
  * lantern's and the lamps' shadow maps (render/silhouetteCasters.ts), so a body casts its own shape and takes its own shadow.
  */
 
@@ -16,7 +16,7 @@ import { MODELS, type ModelFilter } from './modelSwitch';
 
 export interface ModelBatch {
   readonly model: CreatureModel;
-  /** A row's floats: `SKIN_HEADER` texels of state, then twelve floats a bone. */
+  /** A row's floats: `SKIN_HEADER` texels of state, then eight floats a bone (modelPose.ts `skinTexels`). */
   readonly rows: Float32Array;
   /** Floats to a row. */
   readonly stride: number;
@@ -60,7 +60,7 @@ export function pageTexture(model: CreatureModel, page: number, filter: ModelFil
 
 /** A batch of `model` in the skin `skin` (its variant's pages), for at most `capacity` creatures at once. `wrong`: how far its tier refuses to hold its shape (render/eldritch.ts). */
 export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin: string, capacity: number, filter: ModelFilter, wrong = 0): ModelBatch {
-  const stride = (SKIN_HEADER + model.bones.length * 3) * 4;
+  const stride = (SKIN_HEADER + model.bones.length * 2) * 4;
   const rows = new Float32Array(stride * capacity);
   const bones = new THREE.DataTexture(rows, stride / 4, capacity, THREE.RGBAFormat, THREE.FloatType);
   bones.magFilter = bones.minFilter = THREE.NearestFilter;
@@ -71,7 +71,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   material.uniforms.uBones.value = bones;
   material.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
   const cast = new THREE.ShaderMaterial({
-    uniforms: { uBones: { value: bones }, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
+    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
   });
   const levels = model.lods.map((lod) => {
@@ -106,6 +106,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
       }
       if (used > 0) bones.needsUpdate = true;
+      material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
     },
   };
 }

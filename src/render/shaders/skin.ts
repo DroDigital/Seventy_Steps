@@ -1,22 +1,61 @@
 /**
  * A creature's model in the world's material (docs/CREATURE_MODELS.md §7; `CREATURE_MODEL` in shaders/world.ts): GPU skinning
- * from a float texture that holds, for each creature drawn, a row of its own state and its bones' matrices in the world, and
+ * from a float texture that holds, for each creature drawn, a row of its own state and its bones' places in the world, and
  * the treatments a creature's picture has, carried to a body: its realm's tone and the lantern's reveal of its own colours
  * (shaders/spriteGrade.ts), the texels that are lit of themselves (eyes), the texels that go as it dies, the bands that slip
  * for what was never there, and the cold rim of an eldritch form.
  *
- * A row of `uBones`: four texels of state, then three texels a bone (the rows of a 3x4 matrix that carries a rest point to where
- * it is drawn, the creature's place, facing and size in it).
+ * A row of `uBones`: four texels of state, then two texels a bone (render/models/modelPose.ts `skinTexels`): its turn as a
+ * quaternion, then where it carries the model's origin, from the body's place, and the body's size. A vertex's bones are blended
+ * as dual quaternions (`uSkinDual` of the way: a folded elbow keeps its girth, where matrices blended half and half draw it at
+ * the cosine of half the fold), the rest as the matrices would be.
  *   state 0: how lit of itself (a blow's flash), how far dithered away (1 - opacity), how far gone texel by texel, how far it slips
  *   state 1: its realm tone (render/spriteTone.ts: cos, sin, lift, fill)
  *   state 2: its height in metres, its feet's height in the world, a seed of its own, spare
+ *   state 3: its place in the world
  */
 
 /** Texels of state before the bones in a row. */
 export const SKIN_HEADER = 4;
 
+/** A vertex blended from its bones, shared by the picture's and the shadow maps' vertex stages. */
+const SKIN_BLEND = /* glsl */ `
+vec3 skinTurn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+
+/** One bone's share of a vertex: as a matrix would carry it (lp, ln), and into the dual quaternion (b0 its turn, be its place). */
+void skinBone(float bone, int row, float w, vec3 p, vec3 n, inout vec4 b0, inout vec4 be, inout vec3 lp, inout vec3 ln, inout float size) {
+  int x = ${SKIN_HEADER} + int(bone + 0.5) * 2;
+  vec4 q = texelFetch(uBones, ivec2(x, row), 0);
+  vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
+  size = t.w;
+  lp += w * (t.w * skinTurn(q, p) + t.xyz);
+  ln += w * skinTurn(q, n);
+  if (dot(q, b0) < 0.0) q = -q; // the same turn by its nearer sign
+  vec3 at = t.xyz / t.w;
+  b0 += w * q;
+  be += w * 0.5 * vec4(at * q.w + cross(at, q.xyz), -dot(at, q.xyz));
+}
+
+/** A vertex from its bones, measured from the body's place: dual of the way by dual quaternions. */
+void skinBlend(vec3 p, vec3 n, int row, vec4 index, vec4 weight, float dual, out vec3 at, out vec3 nrm) {
+  vec4 b0 = vec4(0.0), be = vec4(0.0);
+  vec3 lp = vec3(0.0), ln = vec3(0.0);
+  float size = 1.0;
+  skinBone(index.x, row, weight.x, p, n, b0, be, lp, ln, size);
+  if (weight.y > 0.0) skinBone(index.y, row, weight.y, p, n, b0, be, lp, ln, size);
+  if (weight.z > 0.0) skinBone(index.z, row, weight.z, p, n, b0, be, lp, ln, size);
+  if (weight.w > 0.0) skinBone(index.w, row, weight.w, p, n, b0, be, lp, ln, size);
+  float len = max(length(b0), 1e-5);
+  b0 /= len; be /= len;
+  vec3 dp = size * (skinTurn(b0, p) + 2.0 * (b0.w * be.xyz - be.w * b0.xyz + cross(b0.xyz, be.xyz)));
+  at = mix(lp, dp, dual);
+  nrm = normalize(mix(ln, skinTurn(b0, n), dual));
+}
+`;
+
 export const SKIN_VERT = /* glsl */ `
 uniform highp sampler2D uBones;
+uniform float uSkinDual;
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 attribute float aRow; // an instance's row of uBones
@@ -25,13 +64,7 @@ varying vec4 vTone;
 float bodyLit; // the instance's own light, where a material has uEmissive
 #define uEmissive bodyLit
 
-void skinRows(float bone, int row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2) {
-  int x = ${SKIN_HEADER} + int(bone + 0.5) * 3;
-  r0 += w * texelFetch(uBones, ivec2(x, row), 0);
-  r1 += w * texelFetch(uBones, ivec2(x + 1, row), 0);
-  r2 += w * texelFetch(uBones, ivec2(x + 2, row), 0);
-}
-
+${SKIN_BLEND}
 /** The vertex as its bones have it, in the world; its state is read on the way. */
 void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   int row = int(aRow + 0.5);
@@ -39,14 +72,8 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vTone = texelFetch(uBones, ivec2(1, row), 0);
   vec4 own = texelFetch(uBones, ivec2(2, row), 0);
   bodyLit = vBody.x;
-  vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
-  skinRows(aSkinIndex.x, row, aSkinWeight.x, r0, r1, r2);
-  if (aSkinWeight.y > 0.0) skinRows(aSkinIndex.y, row, aSkinWeight.y, r0, r1, r2);
-  if (aSkinWeight.z > 0.0) skinRows(aSkinIndex.z, row, aSkinWeight.z, r0, r1, r2);
-  if (aSkinWeight.w > 0.0) skinRows(aSkinIndex.w, row, aSkinWeight.w, r0, r1, r2);
-  vec4 p1 = vec4(p, 1.0);
-  wp = vec3(dot(r0, p1), dot(r1, p1), dot(r2, p1));
-  wn = normalize(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)));
+  skinBlend(p, n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
+  wp += texelFetch(uBones, ivec2(3, row), 0).xyz;
   float weird = vBody.w;
   if (weird > 0.0) { // what was never there will not hold its shape: bands of it slip aside and snap back, as the picture's rows did
     float band = floor((wp.y - own.y) / max(own.x, 0.01) * 12.0);
@@ -95,26 +122,20 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
 /** Depth only, for the moon's, the lantern's and the lamps' maps (render/models/modelBatch.ts): the same skin, the same texels gone. */
 export const SKIN_CAST_VERT = /* glsl */ `
 uniform highp sampler2D uBones;
+uniform float uSkinDual;
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 attribute float aRow;
 varying vec2 vUv;
 varying vec4 vBody;
+${SKIN_BLEND}
 void main() {
   int row = int(aRow + 0.5);
   vBody = texelFetch(uBones, ivec2(0, row), 0);
-  vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
-  for (int k = 0; k < 4; k++) {
-    float w = aSkinWeight[k];
-    if (w <= 0.0) continue;
-    int x = ${SKIN_HEADER} + int(aSkinIndex[k] + 0.5) * 3;
-    r0 += w * texelFetch(uBones, ivec2(x, row), 0);
-    r1 += w * texelFetch(uBones, ivec2(x + 1, row), 0);
-    r2 += w * texelFetch(uBones, ivec2(x + 2, row), 0);
-  }
-  vec4 p1 = vec4(position, 1.0);
+  vec3 at, nrm;
+  skinBlend(position, vec3(0.0, 1.0, 0.0), row, aSkinIndex, aSkinWeight, uSkinDual, at, nrm);
   vUv = uv;
-  gl_Position = projectionMatrix * viewMatrix * vec4(dot(r0, p1), dot(r1, p1), dot(r2, p1), 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(at + texelFetch(uBones, ivec2(3, row), 0).xyz, 1.0);
 }
 `;
 

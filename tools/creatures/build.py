@@ -33,6 +33,11 @@ OUT = os.path.join(ROOT, 'public', 'creatures', 'models')
 STEP = 0.012  # the clay's grid, metres
 
 
+# How the build does the stages that have more than one way (2026-12-02, the author: the charts' unwrap is the default; judged in
+# the game, docs/CREATURE_MODELS.md "What a full Blender adds"). `--alt unwrap=smart66,pack=skyline` is the first ghoul's way.
+WAYS = {'unwrap': 'charts', 'pack': 'blender'}
+
+
 def log(*a):
     print(*a, flush=True)
 
@@ -40,9 +45,8 @@ def log(*a):
 def build_mesh(mod, work, alt=None):
     """The three levels of detail, each with positions, normals, uvs, occlusion, bones, weights and parts."""
     sk, clay = mod.skeleton(), mod.clay()
-    alt = alt or {}  # another way to do a stage, asked for by name (mesh_alt.py); none named: the build as it was
-    if alt:
-        import mesh_alt
+    alt = {**WAYS, **(alt or {})}  # the build's own ways, and another asked for by name to compare (mesh_alt.py)
+    import mesh_alt
     t = time.time()
     field, origin = sdf.field_of(clay, STEP)
     points, quads = sdf.surface_nets(field, origin, STEP)
@@ -156,7 +160,7 @@ def main():
     ap.add_argument('--sheet', help='write a quick four-view sheet of the mesh here')
     ap.add_argument('--module', action='store_true', help='also write the bytes as a module, to measure it (build/<id>/model.ts)')
     ap.add_argument('--out', default=OUT)
-    ap.add_argument('--alt', default='', help='another way to do a stage, to compare: mesh=..,unwrap=..,pack=..,weights=.. (mesh_alt.py)')
+    ap.add_argument('--alt', default='', help='another way to do a stage, to compare: mesh=..,unwrap=..,pack=..,weights=.. (mesh_alt.py); unnamed stages are done as WAYS says')
     ap.add_argument('--work', help='the folder under build/ its stages are kept in (the creature\'s id): a comparison keeps its own')
     a = ap.parse_args()
     mod = importlib.import_module(a.creature)

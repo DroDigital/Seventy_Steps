@@ -1,7 +1,7 @@
 """
 Other ways to do a stage of a creature's mesh, tried against the first ghoul's on the author's own Blender (docs/CREATURE_MODELS.md,
-"What a full Blender adds"). build.py takes them with `--alt mesh=..,unwrap=..,pack=..,weights=..`; with none named it never reads
-this file and the build is what it was, byte for byte.
+"What a full Blender adds"). build.py takes them with `--alt mesh=..,unwrap=..,pack=..,weights=..`; a stage not named is done
+as build.py's WAYS says (since 2026-12-02 the charts' unwrap and Blender's packer, which are this file's).
 
     mesh     joints      the collapse, told to spare the vertices about each fold (Blender's own; any bpy)
              rings       the collapse, then a ring of edges cut across each fold (bmesh; any bpy)
@@ -253,6 +253,6 @@ def unwrap(alt, points, tris, boost=None, gutter=2.0 / 256, body=None):
         tries = [c for c in tries if np.isfinite(c).all() and c.min() >= 0 and c.max() <= 1]
         print('  pack: the skyline and Blender\'s four ways fill ' + ', '.join(f'{100 * spread(c) / 2:.0f}%' for c in tries), flush=True)
         cuv = max(tries, key=spread)
-    elif 'pack' in alt:
+    elif alt.get('pack', 'skyline') != 'skyline':
         raise SystemExit(f"--alt pack={alt['pack']}: not a way this file knows")
     return points, tris, cuv

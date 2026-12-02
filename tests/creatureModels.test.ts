@@ -13,7 +13,7 @@ import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
-import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
+import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
 import { LADDER, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
 import { MODELS, readModelSwitch } from '../src/render/models/modelSwitch';
 import { toCombatant } from '../src/systems/creatures';
@@ -171,6 +171,27 @@ describe('the creatures that have a model', () => {
       expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(4);
     }
   });
+  it("the skin's texels carry a point where the bone's matrix does: a turn, a place from the body's own, its size", () => {
+    for (const [id, m] of models) {
+      const n = m.bones.length;
+      const [scratch, mats, texels, pose] = [createScratch(n), new Float32Array(n * 12), new Float32Array(n * 8), createPose(n)];
+      sampleClip(m.clips.get('death')!, 40, pose);
+      const place = { x: 4321.5, y: 12.25, z: -987.75, yaw: 0.7, scale: 1.3 };
+      boneMatrices(m, pose, place, scratch, mats, 0);
+      skinTexels(m, scratch, place, texels, 0);
+      const [p, by] = [[0.31, 0.9, -0.2] as const, { x: 0, y: 0, z: 0 }];
+      for (let b = 0; b < n; b++) {
+        pointOn(mats, 0, b, p, by);
+        const [qx, qy, qz, qw, tx, ty, tz, size] = texels.subarray(b * 8, b * 8 + 8);
+        expect(Math.hypot(qx, qy, qz, qw), `${id} ${m.bones[b].name}`).toBeCloseTo(1, 4);
+        const c = [qy * p[2] - qz * p[1] + qw * p[0], qz * p[0] - qx * p[2] + qw * p[1], qx * p[1] - qy * p[0] + qw * p[2]];
+        const turned = [p[0] + 2 * (qy * c[2] - qz * c[1]), p[1] + 2 * (qz * c[0] - qx * c[2]), p[2] + 2 * (qx * c[1] - qy * c[0])];
+        expect(Math.hypot(place.x + tx + size * turned[0] - by.x, place.y + ty + size * turned[1] - by.y, place.z + tz + size * turned[2] - by.z), `${id} ${m.bones[b].name}`).toBeLessThan(2e-3);
+        expect(Math.hypot(tx, ty, tz), 'measured from the body, not from the world').toBeLessThan(10);
+      }
+    }
+  });
+
   it('a gait is whole from the frame it sets off, and a clock that stands is not a stop', () => {
     for (const [id, m] of models) {
       const player = createModelPlayer(m);

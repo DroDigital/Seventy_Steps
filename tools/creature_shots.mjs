@@ -7,7 +7,7 @@
  *   node tools/creature_shots.mjs <out dir> <creature> clip <name> [--frames 0,10,20] [--view q34]   a clip's frames
  *   node tools/creature_shots.mjs <out dir> <creature> video <name|move> [--view q34] [--seconds 3]   an .mp4 (needs ffmpeg), the model beside the sprite
  *   --world: the same pictures in the open world (the university's grounds at the game's start: its mist, its moon's and lantern's shadows) instead of the arena
- *   options: --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --url http://127.0.0.1:5173   --bright 0.1
+ *   options: --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --url http://127.0.0.1:5173   --bright 0.1
  *
  * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
  */
@@ -34,9 +34,11 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 400)));
 page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('creature model')) console.log(m.text().slice(0, 700)); });
 const filter = flag('--filter', '');
+const dual = args.includes('--dual') ? Number(flag('--dual', '1')) : null; // how far a bend is blended as dual quaternions (the game's own share unless said)
 const world = args.includes('--world');
 await page.goto(world ? `${base}/?fresh&debug&models${filter ? `=${filter}` : ''}` : `${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
 await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
+if (dual !== null) await page.evaluate((d) => { window.models.switch.dual = d; }, dual);
 await page.waitForTimeout(world ? 9000 : 4000);
 if (world) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500); } // the wake is skipped
 await page.keyboard.press('h');

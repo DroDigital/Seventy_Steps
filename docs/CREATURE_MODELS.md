@@ -304,8 +304,8 @@ How each plan uses it:
 
 Drawing, for all of them: every creature of a model is one instance of one batch (an instanced mesh for each level of
 detail). Each instance has a row of a float texture: four texels of its own state (how lit, how far gone, how wrong,
-its realm tone) and three texels a bone (the bone's matrix in the world, so the shader places it with no other
-transform). A severed piece (§11) will be the same mesh once more, with the bones it does not own collapsed.
+its realm tone, its place) and two texels a bone (its turn as a quaternion and where it carries the model's origin, so the
+shader places it with no other transform; since 2026-12-02 blended as dual quaternions, below). A severed piece (§11) will be the same mesh once more, with the bones it does not own collapsed.
 
 ## Measures: the world and the investigator
 
@@ -340,7 +340,7 @@ container (pure: the tests read it in Node). A model that fails to load leaves i
 **The material, in every pass.** The creature's material is the world's (`createWorldMaterial({ skinned: true, character:
 'creature' })`) with a skinning block, `CREATURE_MODEL` in `shaders/world.ts` and `shaders/skin.ts`. Every creature of one
 model and skin is one instance of one mesh (`modelBatch.ts`); a float texture holds a row for each: four texels of its state
-and three texels a bone, the bone's matrix already in the world. The passes that show a creature today, and how a model is
+and two texels a bone, its turn and its place in the world (blended as dual quaternions since 2026-12-02). The passes that show a creature today, and how a model is
 in each:
 
 | pass | a sprite today | a model |
@@ -525,7 +525,7 @@ Not shown, because Phase 1 does not make them: a blow's volumes drawn over the b
 
 | | |
 |---|---|
-| the file, `public/creatures/models/ghoul.s7m` | 380 KB (226 KB gzipped): meshes 173 KB (2,992 + 1,827 + 1,080 vertices at 24 bytes, three index lists), two pages 132 KB, twelve clips 50 KB (from 583 frames of 37 bones), the meta 25 KB |
+| the file, `public/creatures/models/ghoul.s7m` | 342 KB (212 KB gzipped) since the charts' unwrap (it was 380 KB): meshes 135 KB (2,195 + 1,307 + 770 vertices at 24 bytes, three index lists), two pages 132 KB, twelve clips 50 KB (from 583 frames of 37 bones), the meta 25 KB |
 | the same as a module of numbers | 494 KB (256 KB gzipped), 26 ms to decode before it can be read; in the bundle of every player whether the switch is on or off |
 | fetched and read in the game | 34 ms in the arena's load, 96 ms beside the open world's own loading (headless Chromium, a local server) |
 | the sprite it replaces | about 162 KB of the 17 MB atlas (105 forms), its eldritch variant as much again |
@@ -750,6 +750,24 @@ all together 59% and 66, a little under that machine's 61% and 60%).
 - The proof's tool had a fault these pictures found: a ghoul that had begun a blow before its brain was taken carried itself
   off its mark through the first pictures of a run, now and then. `creature_shots.mjs` clears a move in progress as it stages.
 
+**The author's answers** (2026-12-02: "1. yes 2. no 3. whatever looks/works better"), and what was done:
+
+1. **The charts' unwrap is the build's default** (`WAYS` in `build.py`: `unwrap=charts`, `pack=blender`; the first ghoul's way
+   is `--alt unwrap=smart66,pack=skyline`). The ghoul is built again with it: 342 KB for 380, 2,195 vertices for 2,992 at its
+   first level, the page 55% used at 65 texels to the metre for 42% and 53. The proof's stills further up are of the first
+   unwrap; at their distance the picture is the same (the sheets above).
+2. **The spared folds and the eased weights are not taken.** They stay behind `--alt` for a creature that needs them.
+3. **The girth is kept by dual quaternions**, in the shader (`shaders/skin.ts`; `MODELS.dual` in `modelSwitch.ts` is how far,
+   1). A bone's row is now its turn as a quaternion and its place from the body's own (two texels for three: fewer fetches a
+   vertex than the matrices took), and a vertex's bones are blended as dual quaternions, which turn a fold about its joint
+   and cannot shrink it; `uSkinDual` at 0 is the old blend exactly, for comparing (`creature_shots.mjs --dual 0`). Chosen over
+   helper bones because it needs none of the 64, mends every joint of every creature at once and costs less than what it
+   replaces. In the game: the sweep's cocked elbow and the death's folded arm are round where they were pinched to a corner,
+   the shoulders a little fuller; nothing bulges or flips in the sweep, the death, the run or the turn. The shadow maps draw
+   the same blend.
+
+![a fold blended as matrices, and as dual quaternions](creature_models/ghoul_eval_game_girth.png)
+
 **Not done.** Simply Loopy, LODGen and the baking add-ons not tried; pip's `bpy` not installed
 there. **A warning for that machine**: an add-on enabled in a `--factory-startup` run makes Blender prune the Python packages
 its other extensions installed (it happened once in this work; a normal start put them back). A stage that needs an add-on
@@ -758,7 +776,7 @@ is run on the author's own preferences, without `--factory-startup`.
 **To run it again** (where there is pip's `bpy`, `python3 -I` in place of the Blender line):
 `Blender -b --factory-startup --python-exit-code 1 --python tools/creatures/in_blender.py -- tools/creatures/build.py ghoul
 --redo all --work ghoul@try --alt unwrap=charts,pack=blender --out <a folder>` builds a stage another way in a work folder
-of its own (`mesh_alt.py`, `uv_charts.py`, `weights_alt.py`; with no `--alt` the build is byte for byte what it was);
+of its own (`mesh_alt.py`, `uv_charts.py`, `weights_alt.py`; a stage not named is done as the build does it, `WAYS`);
 `check.py ghoul --work ghoul@try` gates it; `stage_report.py ghoul mesh|weights [--out sheet.png]` and `stage_report.py
 ghoul page ghoul ghoul@try` print the tables above and draw the folds.
 

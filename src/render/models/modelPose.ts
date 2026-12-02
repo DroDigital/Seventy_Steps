@@ -250,6 +250,26 @@ function restDir(model: CreatureModel, bone: number): [number, number, number] {
 }
 
 /** Where a rest point `at` that rides bone `bone` is in the world, from matrices written by `boneMatrices` at `from`. */
+/**
+ * A row's texels for the skin (shaders/skin.ts), read off what `boneMatrices` left in its scratch: for each bone its turn in the
+ * world as a quaternion, then where it carries the model's origin, measured from the body's own place (small numbers: the
+ * shader's dual quaternions lose nothing to a far corner of the world), and the body's size.
+ */
+export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placement, out: Float32Array, at: number): void {
+  const { wq, wp } = s;
+  model.bones.forEach((b, i) => {
+    const [qx, qy, qz, qw] = [wq[i * 4], wq[i * 4 + 1], wq[i * 4 + 2], wq[i * 4 + 3]];
+    const [ax, ay, az] = [b.at[0] * place.scale, b.at[1] * place.scale, b.at[2] * place.scale];
+    const [cx, cy, cz] = [qy * az - qz * ay + qw * ax, qz * ax - qx * az + qw * ay, qx * ay - qy * ax + qw * az]; // q x a + w a
+    const o = at + i * 8;
+    out[o] = qx; out[o + 1] = qy; out[o + 2] = qz; out[o + 3] = qw;
+    out[o + 4] = wp[i * 3] - place.x - (ax + 2 * (qy * cz - qz * cy));
+    out[o + 5] = wp[i * 3 + 1] - place.y - (ay + 2 * (qz * cx - qx * cz));
+    out[o + 6] = wp[i * 3 + 2] - place.z - (az + 2 * (qx * cy - qy * cx));
+    out[o + 7] = place.scale;
+  });
+}
+
 export function pointOn(matrices: Float32Array, from: number, bone: number, at: readonly [number, number, number], out: { x: number; y: number; z: number }): void {
   const o = from + bone * 12;
   out.x = matrices[o] * at[0] + matrices[o + 1] * at[1] + matrices[o + 2] * at[2] + matrices[o + 3];

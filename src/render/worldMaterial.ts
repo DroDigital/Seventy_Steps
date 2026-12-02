@@ -224,7 +224,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uEldritch: { value: o.eldritch ?? 0 },
       uBodyScale: { value: o.bodyScale ?? 1 },
       uGhost: { value: 0 },
-      ...(o.skinned && { uBones: { value: null as THREE.Texture | null }, uModelRim: { value: 0 } }),
+      ...(o.skinned && { uBones: { value: null as THREE.Texture | null }, uModelRim: { value: 0 }, uSkinDual: { value: 1 } }),
       uCoatOn: { value: (o.coat ?? coatable(o)) ? 1 : 0 },
       uNearOn: { value: o.nearFade && !o.character && (o.opacity ?? 1) >= 1 && !o.surface ? 1 : 0 },
     },

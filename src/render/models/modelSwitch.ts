@@ -7,11 +7,12 @@
 
 export type ModelFilter = 'nearest' | 'bilinear';
 
-export const MODELS: { on: boolean; filter: ModelFilter; detail: number; shadows: boolean } = {
+export const MODELS: { on: boolean; filter: ModelFilter; detail: number; shadows: boolean; dual: number } = {
   on: false,
   filter: 'nearest',
   detail: 1, // the quality ladder's (render/autoQuality.ts): how far each level of detail reaches, x this
   shadows: true, // and whether a model is drawn into the shadow maps
+  dual: 1, // how far a bend is blended as dual quaternions, which keep a limb's girth (0: matrices, which draw a folded joint thin)
 };
 
 /** Reads the switch from the page's address: `routeShows` is true on a route that shows models of itself (`?spawn`, `?bestiary`). */

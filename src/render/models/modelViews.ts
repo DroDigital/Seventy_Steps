@@ -24,7 +24,7 @@ import { createModelBatch, type ModelBatch } from './modelBatch';
 import type { CreatureModel } from './modelFormat';
 import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
-import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, type ChainState, type Pose, type PoseScratch } from './modelPose';
+import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
 import { MODELS } from './modelSwitch';
 
 const CAPACITY = 24; // creatures of one model and skin drawn at once
@@ -67,6 +67,7 @@ interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; 
 export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number) => void): ModelViews {
   const batches = new Map<string, ModelBatch>();
   const scratch = new Map<CreatureModel, PoseScratch>();
+  let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
   const bodies = new Map<Entity, Body>();
   const sizes = new Map<Entity, { across: number; top: number }>();
   const sprites = new Set<Entity>();
@@ -151,7 +152,11 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       rows[o + 8] = model.height * scale; rows[o + 9] = d.y; rows[o + 10] = (d.id * 12.9898) % 6.2832; rows[o + 11] = 0;
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
-      boneMatrices(model, pose, { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale }, s, rows, o + SKIN_HEADER * 4, body.chains, dt, time);
+      const place = { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
+      if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
+      rows[o + 12] = place.x; rows[o + 13] = place.y; rows[o + 14] = place.z; rows[o + 15] = 0;
+      boneMatrices(model, pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
       const glint = REVIEWED_GLINTS[key];
@@ -159,10 +164,10 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         const head = model.anchors.find((n) => n.name === 'muzzle');
         for (const anchor of model.anchors) {
           if (!anchor.name.startsWith('eye')) continue;
-          pointOn(rows, o + SKIN_HEADER * 4, anchor.bone, anchor.at, at);
+          pointOn(mats, 0, anchor.bone, anchor.at, at);
           const [ex, ey, ez] = [at.x, at.y, at.z];
           if (head) { // only the eyes that look toward the lens: a head turned away shows none
-            pointOn(rows, o + SKIN_HEADER * 4, head.bone, head.at, at);
+            pointOn(mats, 0, head.bone, head.at, at);
             const facing = (at.x - d.x) * (eye.x - d.x) + (at.z - d.z) * (eye.z - d.z);
             if (facing < 0) continue;
           }
