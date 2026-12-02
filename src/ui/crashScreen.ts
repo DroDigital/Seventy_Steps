@@ -72,22 +72,46 @@ export function showCrash(kind: CrashKind, detail?: string): void {
   void asked.then((g) => {
     if (g) report = crashReport(kind, detail, g.report);
     void desktop?.writeLog?.(report); // kept as a file in the shell's logs folder, whatever the player does next
-    if (g?.name && g.next && kind !== 'error') offerRenderer(line, again, g.name, g.next);
+    if (!g || kind === 'error') return;
+    void desktop?.graphicsLost?.().catch(() => undefined); // asked after what draws, so its answer is what this start drew with
+    if (g.name && g.next) offerRenderer(line, again, g.name, g.next, !!g.auto);
   });
 }
 
-/** 2026-11-30: a picture lost (or never begun) in the shell on Windows: wake with another of ANGLE's backends (desktop/graphics.js). */
-function offerRenderer(line: HTMLElement, again: HTMLButtonElement, name: string, next: string): void {
+const AUTO_S = 6; // the seconds before a renderer that never held here is left for the next by itself
+
+/**
+ * 2026-11-30: a picture lost (or never begun) in the shell on Windows: wake with another of ANGLE's backends (desktop/graphics.js).
+ * 2026-12-01: where the renderer never held on this computer, the screen wakes with the next by itself, counting down on its
+ * button, so no player is made to crash and click through each; any other choice on the screen stops the count.
+ */
+function offerRenderer(line: HTMLElement, again: HTMLButtonElement, name: string, next: string, auto: boolean): void {
   const say = document.createElement('div');
-  say.textContent = t('crash.renderer.line', { name, next });
+  say.textContent = t(auto ? 'crash.renderer.auto' : 'crash.renderer.line', { name, next });
   say.style.cssText = 'opacity:.8;margin-top:12px';
   line.after(say);
   const b = again.cloneNode() as HTMLButtonElement;
-  b.textContent = t('crash.renderer.try', { next });
-  b.addEventListener('click', () => {
+  const label = t('crash.renderer.try', { next });
+  b.textContent = label;
+  let left = auto ? AUTO_S : 0;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const wake = (): void => {
+    clearInterval(timer);
+    left = 0;
     b.disabled = true;
     b.textContent = t('crash.renderer.waking');
     void desktop?.tryRenderer?.();
-  });
+  };
+  b.addEventListener('click', wake);
   again.after(b);
+  if (!auto) return;
+  b.textContent = t('crash.renderer.in', { next, n: left });
+  timer = setInterval(() => (--left > 0 ? (b.textContent = t('crash.renderer.in', { next, n: left })) : wake()), 1000);
+  b.parentElement?.addEventListener('click', (e) => {
+    if (e.target === b || left <= 0) return;
+    clearInterval(timer);
+    left = 0;
+    b.textContent = label;
+  });
+  b.focus();
 }

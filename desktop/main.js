@@ -45,8 +45,9 @@ if (SMOKE) {
   if (process.env.SMOKE_SOFTWARE_GL) for (const [k, v] of [['use-gl', 'angle'], ['use-angle', 'swiftshader'], ['enable-unsafe-swiftshader', ''], ['ignore-gpu-blocklist', '']]) app.commandLine.appendSwitch(k, v || undefined); // a machine with no GPU (CI on Linux)
 }
 const leaving = steamEarly(app.isPackaged) || (!SMOKE && !DEV && !app.requestSingleInstanceLock()); // a release build started outside Steam is started again through it (round 47: steam.js); a second start (Steam launching again) only brings the first forward
+let graphics = null;
 if (leaving) app.exit(0);
-else startGraphics({ app, ipcMain, file: join(app.getPath('userData'), 'graphics.json'), write: (file, text) => writeWhole(file, text) }); // the renderer chosen after a lost picture, set before the app is ready (2026-11-30: graphics.js); not by a start that leaves, which would spend its trial
+else graphics = startGraphics({ app, ipcMain, file: join(app.getPath('userData'), 'graphics.json'), write: (file, text) => writeWhole(file, text) }); // the renderer chosen after a lost picture, set before the app is ready (2026-11-30: graphics.js); not by a start that leaves, which would spend its trial
 if (process.platform === 'win32') app.setAppUserModelId('com.digitaldro.seventysteps'); // the taskbar groups and names the window as the game's own
 app.on('second-instance', () => {
   const win = BrowserWindow.getAllWindows()[0];
@@ -319,7 +320,8 @@ function setMenu() {
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { label: 'View', submenu: [{ role: 'togglefullscreen' }] }, { role: 'windowMenu' }]) : null);
 }
 
-void app.whenReady().then(() => {
+void app.whenReady().then(async () => {
+  if (await graphics?.settle()) return; // a card that loses the picture on Chromium's own: started again on the renderer that holds on it, before a window opens (2026-12-01: graphics.js)
   setMenu();
   startSteam();
   startPads();

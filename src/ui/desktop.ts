@@ -16,7 +16,8 @@ export interface Desktop {
   store?: { get(key: string): string | null; set(key: string, value: string): boolean; remove(key: string): boolean }; // files (round 12)
   writeLog?(report: string): Promise<string | null>; // a crash report kept in the logs folder (round 46); its path
   openLogs?(): Promise<void>; // the logs folder, shown
-  graphics?(): Promise<{ name: string | null; next: string | null; report: string }>; // the renderer drawing, the next to try (null: none), the GPU's lines for a report (2026-11-30: desktop/graphics.js)
+  graphics?(): Promise<{ name: string | null; next: string | null; auto?: boolean; report: string }>; // the renderer drawing, the next to try (null: none), whether a lost picture wakes with it by itself (2026-12-01: it never held here), the GPU's lines for a report (2026-11-30: desktop/graphics.js)
+  graphicsLost?(): Promise<void>; // the picture was lost (or never began): the renderer is marked against this computer unless it has held here
   tryRenderer?(): Promise<boolean>; // the shell starts again with the next renderer
   graphicsHeld?(): Promise<void>; // the world has drawn a while: the renderer on trial is kept
   openPage?(): Promise<void>; // the game's page, in the player's browser (round 56)
