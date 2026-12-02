@@ -192,3 +192,28 @@ What I could not judge on paper: whether the reshaped volumes still let the bots
 whether the pounce and the stoop read as flight or as a slide; whether a blade or a nozzle is visible at 400×225 from 10 m; the
 radius of the fight's circle in the two halls (the rings of `munoz_thaw` are laid from it), which I read from the room's size, not
 from a running game.
+
+---
+
+## Decided (2026-12-02)
+
+The author: "you decide what's better". Nothing is replaced or cut; the verdicts above stand, on these choices, and are built in
+Phase 4:
+
+1. **Muñoz's canister: worn.** A canister at the left hip, two rimed lines up to the shoulder, a short hose with a brass nozzle clipped
+   beside it: the game's first design, and the bestiary's own warrant ("an ammonia engine to cool his own flesh"). `munoz_chill` leaves
+   from the nozzle, `munoz_ammonia` from the drain cock.
+2. **His bolt: rime, not the cog.** Loosed from a nozzle, a gear reads as a thrown machine part; the shot form becomes a burst of rime
+   (the tale's "rush of cool air"). Its sound and colours stay its own.
+3. **His blade: a longer amputating knife**, drawn from the waistcoat in the wind-up: it reads at 400×225 past 5 m, and "a physician's
+   cut" stays true.
+4. **`munoz_thaw`: the room's blow, which he calls**, as staged above; its line is reworded where it is untrue: "Stand in toward the
+   middle of the room until it has passed." (a changed line, listed for the author with its translations in Phase 4).
+5. **The three reshapes** (scalpel, incision, clasp) as proposed; `BALANCE_WRITE=1 npm run audit` must show he still punishes.
+6. **The Hound's rakes: reared, by the foreclaws** (the painted second attack frame).
+7. **The Hound's wings: inside the painted 1.8 m** on the stoop's active frames, so the volume stays as it is.
+8. **The amulet at the throat**; the bats keep no blow (they are its death and its churchyard's sound).
+
+`munoz_chill`'s "breath of three" is kept, read as a gust from the nozzle; `munoz_clasp`'s "it does not let go" is shown by a grip
+held through the hit-stop.
+

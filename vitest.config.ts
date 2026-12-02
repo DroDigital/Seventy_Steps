@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => ({
       : mode === 'audit'
         ? { include: AUDITS }
         : mode === 'all'
-          ? { exclude: [...configDefaults.exclude, 'tests/demo/**'] }
-          : { exclude: [...configDefaults.exclude, ...AUDITS, 'tests/demo/**'] }),
+          ? { exclude: [...configDefaults.exclude, 'tests/demo/**', '.claude/**'] }
+          : { exclude: [...configDefaults.exclude, ...AUDITS, 'tests/demo/**', '.claude/**'] }), // (.claude: a helper's worktree holds a copy of the tests)
   },
 }));

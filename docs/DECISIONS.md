@@ -1192,3 +1192,26 @@ One line per judgment call, newest last.
 - **Prints at the clips' contacts**: a body drawn as its model hands its prints to creatureTracks by its clips' foot markers; no footfall sound was added (no creature has one today), and its dust stays by the ground covered.
 - **The volumes' overlay** is the lab's (`?debug`): `fxlab.volumes(true)`, drawn over all, only into the lens's own pass.
 
+
+## 2026-12-02: Phase 2's open questions, answered by the author or left to me
+
+Asked after Phase 2's proof, answered item by item: the moveset, the volumes, the struck and the cut, the checks "good"; the review
+tables "you decide what's better"; what I could not judge "don't know"; what was not done "do it (if not already done in a later
+phase)"; my eight calls "you decide what's the best". Then "continue with phase 3". Decided:
+
+- **The review tables** (docs/CREATURE_REVIEWS.md, "Decided"): Muñoz wears the hip canister, its two lines and a hose (the game's
+  first design and the bestiary's "ammonia engine"), so his bolts and his ammonia leave from it; his bolt is drawn as rime, not a gear;
+  his blade is a longer amputating knife, which reads at 400×225; `munoz_thaw` is the room's blow that he calls, and its line is reworded
+  where it is untrue ("Stand in toward the middle of the room until it has passed", listed for the author in Phase 4); the three reshapes
+  stand as proposed, the audit to show he still punishes. The Hound rakes reared, by its foreclaws; its wings stay inside the painted
+  1.8 m in the stoop; the amulet hangs at its throat; the bats keep no blow. All of it is done in Phase 4.
+- **"Within 0.15 m"** stays read as the striking part never more than 0.15 m outside the volume that wounds (inside it, for every blow
+  so far); `check.py` still prints the gap from the centre beside it. The simpler reading, and the one that changes no fight.
+- **An ear in the fight**: one cut about the head in five may take it, not two (`MODEL_GORE.ear`).
+- **A severed limb flies lower**: its own lift, 1.2 to 2.0 m/s up (7 to 20 cm off where it was cut), the sprite's pieces keeping
+  GORE_FX.lift (`MODEL_GORE.lift`).
+- **How hard a pack presses from afar** (`RANK.afarGap`): set by measure with Phase 3's movesets, so that no pack of four or more
+  takes more of the mind than its old blows did (the ghouls' cries took 16 to 19% more at 4 s).
+- **What was not done** (a failing mind's slips on a model, footfalls heard at the clips' contacts, dust at them): done in Phase 3,
+  since no later phase names them.
+- **A helper's worktree** (`.claude/worktrees`) is kept out of git and out of the Vitest run (it holds a copy of the tests).

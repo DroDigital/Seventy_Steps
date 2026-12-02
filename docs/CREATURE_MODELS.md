@@ -28,7 +28,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   fold keeps its girth by dual quaternions in the shader.
 - **Phase 2, the ghoul's fight, is done and sent** ("Phase 2: the ghoul's fight", below): its own six attacks and the machinery
   every standard enemy will use (§10), each attack's clip held to the game's volume (§9), its parts struck, wounded and cut
-  (§11), and the review tables for Dr Muñoz and the Hound on paper (`docs/CREATURE_REVIEWS.md`). Phase 3 is not begun.
+  (§11), and the review tables for Dr Muñoz and the Hound on paper (`docs/CREATURE_REVIEWS.md`).
+- **Answered (2026-12-02)**: the moveset, the volumes, the struck and the cut stand; the review tables' choices, the reading of
+  0.15 m, a pack's pressure from afar, an ear in the fight and a severed limb's flight were left to me (docs/DECISIONS.md,
+  "Phase 2's open questions"; docs/CREATURE_REVIEWS.md, "Decided"); what Phase 2 left undone is done in Phase 3.
+- **Phase 3 is begun**: the demo's other standard enemies (§15).
 
 ## Brief (holds for every phase)
 

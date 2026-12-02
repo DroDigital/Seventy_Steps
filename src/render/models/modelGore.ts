@@ -22,9 +22,10 @@ export const MODEL_GORE = {
   near: 0.45, // a path further than this from every part marks nothing
   kick: [3.2, 4.8] as const, // how fast the struck part is thrown, rad/s: a blow, a heavy one
   spring: [190, 17] as const, // and how it comes back: stiffness, damping
-  ear: 0.4, // the chance a cut about the head takes a part no blow uses
+  ear: 0.2, // the chance a cut about the head takes a part no blow uses (2026-12-02: one in five, not two)
   pieces: 6, // severed pieces drawn at once
   spin: [5, 9] as const, // a piece's tumble, rad/s
+  lift: [1.2, 2.0] as const, // how fast a piece leaves upward, m/s: 7 to 20 cm off where it was cut (2026-12-02: a limb is heavy; the sprite's pieces keep GORE_FX.lift)
 };
 
 export interface GoreBody {
@@ -97,7 +98,7 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
       owner: c.id, model: c.model, skin: c.skin, root: part, table,
       texels: c.rows.slice(c.o + SKIN_HEADER * 4, c.o + SKIN_HEADER * 4 + n * 8), head: c.rows.slice(c.o, c.o + 16),
       pivot: [P.x - place[0], P.y - place[1], P.z - place[2]], off: [0, 0, 0],
-      vel: [ux * speed, (GORE_FX.lift[0] + Math.random() * (GORE_FX.lift[1] - GORE_FX.lift[0])) * heavy, uz * speed],
+      vel: [ux * speed, (MODEL_GORE.lift[0] + Math.random() * (MODEL_GORE.lift[1] - MODEL_GORE.lift[0])) * heavy, uz * speed],
       axis: [uz, 0, -ux], angle: 0, rate: MODEL_GORE.spin[0] + Math.random() * (MODEL_GORE.spin[1] - MODEL_GORE.spin[0]),
       clear: (c.model.parts[part].capsules[0]?.[7] ?? 0.08) * c.scale, born: c.time, landed: false, bounced: false, dripped: c.time,
     });
