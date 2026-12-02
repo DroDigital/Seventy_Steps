@@ -9,6 +9,7 @@ import { FR_ROOMS } from './rooms';
 import { FR_CREDITS } from './credits';
 import { FR_BLOWS } from './blows';
 import { FR_BLOWSMORE } from './blowsMore';
+import { FR_BLOWSFOES } from './blowsFoes';
 import { FR_CREATURES } from './creatures';
 import { FR_CREATURESLAST } from './creaturesLast';
 import { FR_CREATURESMORE } from './creaturesMore';
@@ -42,7 +43,7 @@ export const FR_STORY: StoryBook = {
   creatures: { ...FR_CREATURES, ...FR_CREATURESMORE, ...FR_CREATURESLAST },
   pois: { ...FR_POIS, ...FR_POISMORE, ...FR_POISWORKS },
   deaths: FR_DEATHS,
-  blows: { ...FR_BLOWS, ...FR_BLOWSMORE },
+  blows: { ...FR_BLOWS, ...FR_BLOWSMORE, ...FR_BLOWSFOES },
   lore: FR_LORE,
   scenes: FR_SCENES,
   arms: FR_ARMS,

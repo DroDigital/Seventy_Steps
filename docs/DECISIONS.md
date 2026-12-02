@@ -1215,3 +1215,26 @@ phase)"; my eight calls "you decide what's the best". Then "continue with phase 
 - **What was not done** (a failing mind's slips on a model, footfalls heard at the clips' contacts, dust at them): done in Phase 3,
   since no later phase names them.
 - **A helper's worktree** (`.claude/worktrees`) is kept out of git and out of the Vitest run (it holds a copy of the tests).
+
+## 2026-12-02: Phase 3, the six standard enemies' own blows
+
+Asked (docs/CREATURE_MODELS.md §10, §15's third phase): the reanimated corpse, the cultist, the Exham troglodyte, the rat swarm, the Being
+from Beyond and the moon-bog wraith given blows of their own, the data and simulation side only (their models and pictures are other
+work). The sheets: docs/creature_models/movesets_phase3.md.
+
+- **Where they live**: `data/foeMoves.ts` gathers the tiers, as its header foresaw (`foeMovesLesser.ts`, `foeMovesGreater.ts`); the lines
+  under UNMADE are translated in `lang/story/*/blowsFoes.ts` (the ghoul's moved there out of `blowsMore.ts`, which the six would have put
+  past 300 lines), pruned for the demo by its creatures with nothing to remove yet, as `foeMoves`' rule already was.
+- **The budget held as asked** (no blow heavier than the blow it is built on; the set's power no more than the old set's, nor a tenth
+  under it). For a creature whose old set was two blows, five or six now share what two had, so each is lighter: measured, a lone corpse
+  takes 49% less of the body in a minute than its grab and sweep did (the ghoul, whose old set was four, 7% less). Left for the author:
+  the brief's "its total threat stays" read as the measure, not the sum, would lift each set back (docs/creature_models/movesets_phase3.md).
+- **The corpse**: from its tale, the watchman "clawed to death" (the quick claw, the old sweep's job), "seized on Herbert West ... tore him to
+  pieces" (the seize, the old grab's), "the steady rattling at the back door" and "beat its head against the walls" (the chain: both fists,
+  then the head), "removing the stones ... from the centuried wall" (a stone heaved, lobbed: shot form `masonry`), and the scream of the
+  dead (Parts I and IV; Part II's thing is "voiceless", but the game already gives the corpse a voice). Its chain is built on the slam and
+  the bite, not the library's chain (tests/standardFoes keeps the corpse off it). The seize lurches half a metre ("sprang at him"), which also
+  keeps it from Cthulhu's seize's shape.
+- **A vision strikes no chain's head** (systems/hallucinations.ts): any blow with a `follow`, not only one built on the library's chain.
+- **"Not struck in a blade's reach"** (tests/foeMovesets.test.ts) is the nearer of the reach a creature keeps and a blade's 3 m: the ghoul's
+  1.6 as before; a mind-thief keeps 5 to 10 m off and strikes from 3.

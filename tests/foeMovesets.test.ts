@@ -32,12 +32,15 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 const SHARED_STILL = [
   'albino_penguin', 'beast_in_the_cave', 'being_from_beyond', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'cthulhu_cultist', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
   'exham_troglodyte', 'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'innsmouth_hybrid', 'kn_yan_dweller', 'man_of_leng',
-  'martense_degenerate', 'mi_go', 'moon_beast', 'moon_bog_wraith', 'nameless_city_reptile', 'night_gaunt', 'rat_swarm', 'reanimated_corpse', 'serpent_man', 'shantak', 'shoggoth',
+  'martense_degenerate', 'mi_go', 'moon_beast', 'moon_bog_wraith', 'nameless_city_reptile', 'night_gaunt', 'rat_swarm', 'serpent_man', 'shantak', 'shoggoth',
   'star_spawn', 'thousand_young', 'venusian_man_lizard', 'wamp', 'winged_hybrid', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
 ];
 
 /** The shared blows each creature struck before its own were written: the jobs its own set does, and the budget it shares. */
-const WAS: Readonly<Record<string, readonly LibraryId[]>> = { ghoul: ['bite', 'sweep', 'lunge', 'combo'] };
+const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
+  ghoul: ['bite', 'sweep', 'lunge', 'combo'],
+  reanimated_corpse: ['grab', 'sweep'], // (2026-12-02, Phase 3)
+};
 
 const chain = (id: AttackId): AttackId[] => (ATTACKS[id].follow ? [id, ...chain(ATTACKS[id].follow!)] : [id]);
 const weight = (ids: readonly AttackId[]): number => ids.flatMap(chain).reduce((sum, id) => sum + ATTACKS[id].power, 0);
@@ -46,13 +49,13 @@ const close = (a: AttackDef): boolean => a.kind === 'melee';
 const each = own.map((d) => [d.id] as const);
 
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
-  it('there are 44 standard enemies; the ghoul has its own blows, and the rest are listed, a list that may only shrink', () => {
+  it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['ghoul']);
+    expect(own.map((d) => d.id)).toEqual(['ghoul', 'reanimated_corpse']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
-    expect(SHARED_STILL.length).toBeLessThanOrEqual(43);
+    expect(SHARED_STILL.length).toBeLessThanOrEqual(42);
   });
 
   it('one with its own strikes nothing shared, and its eldritch form strikes the same', () => {
@@ -101,7 +104,7 @@ describe.each(each)("%s's own moveset", (id) => {
       expect(tell, `${a} has no tell`).toBeDefined();
       expect(SAMPLE_SETS[tell!], a).toBeDefined();
       expect(ATTACKS[a].windup, a).toBeGreaterThanOrEqual(FOE_PACE.afar);
-      expect(ATTACKS[a].range[0], `${a} is not struck in a blade's reach`).toBeGreaterThanOrEqual(paramsOf(def.behavior).range[1]);
+      expect(ATTACKS[a].range[0], `${a} is not struck in a blade's reach`).toBeGreaterThanOrEqual(Math.min(paramsOf(def.behavior).range[1], FOE_PACE.blade)); // (the reach it keeps, or a blade's: a mind-thief keeps further off than it strikes)
       const cycle = ATTACKS[a].windup + ATTACKS[a].active + ATTACKS[a].recovery + Math.max(paramsOf(def.behavior).cooldown[0], AI.rangedGap);
       expect(cycle / 60, a).toBeGreaterThanOrEqual(2);
       if (ATTACKS[a].bolts) expect(ATTACKS[a].bolts!.speed, a).toBeLessThanOrEqual(13);
@@ -179,5 +182,24 @@ describe('the ghoul, as the game compiles it', () => {
     expect(moves.ghoul_glibber.sanity).toMatchObject({ sight: false });
     expect(moves.ghoul_glibber.hit ?? moves.ghoul_glibber.volley ?? moves.ghoul_glibber.pool).toBeUndefined();
     expect(SHOTS.ghoul.bolt).toBe('bone');
+  });
+});
+
+describe('the reanimated corpse, as the game compiles it (2026-12-02, Phase 3: its model\'s clips are keyed on these frames)', () => {
+  const moves = toCombatant(getEntity('reanimated_corpse')!).moves;
+
+  it('claws, seizes, hammers and beats its head in on the frames its clips are keyed to', () => {
+    expect([moves.corpse_claw.frames, moves.corpse_claw.hit!.window, moves.corpse_claw.hit!.arc]).toEqual([47, [20, 25], [55, -25]]);
+    expect([moves.corpse_seize.frames, moves.corpse_seize.hit!.window, moves.corpse_seize.hit!.unblockable]).toEqual([84, [34, 40], true]);
+    expect([moves.corpse_batter.frames, moves.corpse_batter.hit!.window, moves.corpse_batter.then]).toEqual([39, [26, 31], 'corpse_batter_2']);
+    expect([moves.corpse_batter_2.frames, moves.corpse_batter_2.hit!.window, moves.corpse_batter_2.then]).toEqual([61, [16, 21], undefined]);
+  });
+
+  it('heaves one stone, lobbed, on frame 54, and screams with the mind alone', () => {
+    expect(moves.corpse_stone.volley).toMatchObject({ frame: 54, count: 1, spread: 0, lob: true });
+    expect(moves.corpse_stone.hit).toBeUndefined();
+    expect(moves.corpse_scream.sanity).toMatchObject({ window: [44, 74], sight: false });
+    expect(moves.corpse_scream.hit ?? moves.corpse_scream.volley).toBeUndefined();
+    expect(SHOTS.reanimated_corpse.bolt).toBe('masonry');
   });
 });

@@ -113,7 +113,7 @@ export const LESSER = tier('lesser', [
   {
     id: 'reanimated_corpse', name: 'Reanimated Corpse', source: 'Herbert West—Reanimator', regions: ['arkham', 'hub'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'flesh', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['grab', 'sweep'] },
+    behavior: { archetype: 'brute', attacks: ['corpse_claw', 'corpse_seize', 'corpse_batter', 'corpse_stone', 'corpse_scream'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(180, 46, 14, 3, 0.3, 2), weak: ['fire'], drops: { echoes: 70 }, insightOnSight: 0,
   },
   {

@@ -64,7 +64,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // The cults and the men
   cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15),
   man_of_leng: s('whisper', 'laugh', 'hurtMan', 'dieMan', 1.15, 1.3),
-  reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1),
+  // (2026-12-02, its own blows: the nails' rip, the seized flesh, the fists' thud and the head's smack, the grunt of the heave and the
+  // scream itself; the stone is heard grinding out of the wall, and the scream begins with a groan of the dead lungs)
+  reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1,
+    { corpse_claw: 'rip', corpse_seize: 'flesh', corpse_batter: 'thud', corpse_batter_2: 'smack', corpse_stone: 'grunt', corpse_scream: 'shriek' },
+    { corpse_stone: 'crunch', corpse_scream: 'groan' }),
   hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75),
   kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9),
   // Things of the dark and the burrow
