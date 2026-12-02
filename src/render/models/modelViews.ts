@@ -28,7 +28,8 @@ import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleC
 import { MODELS } from './modelSwitch';
 import { createModelGore } from './modelGore';
 import { capsulesNow } from './modelParts';
-import { MODEL_STEPS } from './modelSteps';
+import { layContacts, MODEL_STEPS } from './modelSteps';
+import { artTexel, headOf } from './modelWeather';
 import type { Blood } from '../blood';
 
 const CAPACITY = 24; // creatures of one model and skin drawn at once
@@ -49,6 +50,7 @@ export interface ModelDraw {
   sky: number; // the share of the open sky it stands under (its realm's tone is kept to it)
   realm: readonly [number, number, number];
   out: number; // how far its eyes have come out of the mist
+  wade: number; // the sea's surface it wades in, + 10000; 0 when it does not (render/bodyGround.ts)
 }
 
 export interface ModelViews {
@@ -61,6 +63,8 @@ export interface ModelViews {
   size(id: Entity): { across: number; top: number } | undefined;
   /** A body's parts as capsules in the world (two ends and a radius each), as last drawn: kept only while `MODELS.volumes` is on. */
   capsules(id: Entity): Float32Array | undefined;
+  /** The top of the head of creature `id` in the world, as last drawn as its model: where the rain breaks on it. */
+  head(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
   /** For the proof's pictures (tools/creature_shots.mjs): creatures drawn as their sprite though the switch is on, and creatures held at a frame of a clip. */
   readonly sprites: Set<Entity>;
   readonly pins: Map<Entity, { clip: string; frame: number }>;
@@ -68,7 +72,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; caps?: Float32Array }
+interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; caps?: Float32Array; head?: { x: number; y: number; z: number } }
 
 export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number) => void, blood?: Blood): ModelViews {
   const batches = new Map<string, ModelBatch>();
@@ -107,6 +111,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     stats, sprites, pins,
     size: (id) => sizes.get(id),
     capsules: (id) => bodies.get(id)?.caps,
+    head: (id) => (sizes.has(id) ? bodies.get(id)?.head : undefined), // (only one drawn as its model this frame)
     begin(now, camera) {
       frame = Math.min(0.1, Math.max(0, now - time));
       time = now;
@@ -150,7 +155,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const batch = batchOf(model, recipe.skin ?? 'base', d.def.tier);
       const far = Math.hypot(d.x - eye.x, d.y - eye.y, d.z - eye.z) / Math.max(0.25, MODELS.detail);
       const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
-      if (row < 0) return true;
+      if (row < 0) return (heard.length = 0), true; // (its markers are let go with it, not laid as the next body's)
       const o = row * batch.stride;
       const rows = batch.rows;
       const dissolve = d.look.dissolve === undefined ? 0 : Math.min(1, Math.max(0, (d.look.dissolve - GONE_FROM) / (1 - GONE_FROM)));
@@ -160,23 +165,20 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky); // (a block-out stays grey)
       rows[o + 4] = tone.cos; rows[o + 5] = tone.sin; rows[o + 6] = tone.boost; rows[o + 7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
-      rows[o + 8] = model.height * scale; rows[o + 9] = d.y; rows[o + 10] = (d.id * 12.9898) % 6.2832; rows[o + 11] = 0;
+      rows[o + 8] = model.height * scale; rows[o + 9] = d.y; rows[o + 10] = (d.id * 12.9898) % 6.2832; rows[o + 11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       const place = { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
-      rows[o + 12] = place.x; rows[o + 13] = place.y; rows[o + 14] = place.z; rows[o + 15] = 0;
+      rows[o + 12] = place.x; rows[o + 13] = place.y; rows[o + 14] = place.z; rows[o + 15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
       if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
       const struck = gore.body(d.id, model);
       boneMatrices(model, gore.flinch(struck, model, pose, place.yaw, dt), place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       MODEL_STEPS.own.add(d.id);
-      for (const name of heard.splice(0)) { // a hand, a hoof or a foot come down: its print is laid there (render/creatureTracks.ts)
-        const foot = model.anchors.find((n) => n.name === name);
-        if (!foot || kind !== 'carried') continue;
-        pointOn(mats, 0, foot.bone, foot.at, at);
-        MODEL_STEPS.queue.push({ id: d.id, x: at.x, z: at.z, yaw: place.yaw, radius: 0.1 * scale });
-      }
+      if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
+      heard.length = 0;
+      body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
       gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
       gore.fill(struck, rows, o);
       stats.drawn++;

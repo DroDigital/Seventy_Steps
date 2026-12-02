@@ -15,6 +15,7 @@ import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { SHADOW_GLSL } from './shadow';
 import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_VERT } from './skin';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
+import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
@@ -242,6 +243,7 @@ ${SHADOW_GLSL}
 ${ELDRITCH_FRAG}
 #ifdef CREATURE_MODEL
 ${SPRITE_GRADE_GLSL}
+${WADE_GLSL}
 #endif
 #ifdef PANES
 varying float vPane;

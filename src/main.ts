@@ -253,7 +253,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
   const hoofFx = createHoofFx(game, particles); // round 50: the dust, spray and sparks of a ride, on the gait's own footfalls
   const impactFx = createImpactFx(game, particles); // round 20: the weight of the investigator's blows
-  const bodyWeather = createBodyWeather(game, particles, marks, creatures.figure, creatures.painted); // round 113: rain on the creatures, rings where they wade
+  const bodyWeather = createBodyWeather(game, particles, marks, creatures.figure, creatures.painted, (id) => creatures.models.head(id)); // round 113: rain on the creatures, rings where they wade (a model's: on its head, at its contacts)
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
   const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
   const director = createDirector(game, cinema, (id) => ending.show(id));

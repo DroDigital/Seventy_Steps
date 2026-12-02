@@ -43,7 +43,7 @@ import type { Sampler, SampleEcho, SampleLife } from './sampler';
 
 export type Surface = 'water' | 'stone' | 'road' | 'dirt';
 
-const STEPS: Record<Surface, SampleSetId> = { water: 'stepWater', stone: 'stepStone', road: 'stepRoad', dirt: 'stepDirt' };
+export const STEPS: Record<Surface, SampleSetId> = { water: 'stepWater', stone: 'stepStone', road: 'stepRoad', dirt: 'stepDirt' }; // (a creature's tread is taken from the same: creatureSteps.ts)
 const SWING_LEAD = 4; // frames before a blow lands that its whoosh is heard
 const TICK = 0.05; // seconds: a frame this soon after the body last moved is a frame between two simulation steps, drawn faster than 60 Hz (render/footfalls.ts TICKS_BETWEEN)
 const SWING_RANGE = 26; // metres a creature's swing carries

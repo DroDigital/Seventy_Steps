@@ -45,8 +45,13 @@ export interface StepGate {
 /** The half strides the drawn figure has begun, counting the lead: one more is a heel come down. */
 const halves = (): number => Math.floor((GAIT.phase + 2 * Math.PI * GAIT.hz * STRIDE_START.lead) / Math.PI);
 
-/** Counts a walker's footfalls: by the drawn figure's heel strikes where there is one, else by the ground covered. */
-export function createStepGate(): StepGate {
+/**
+ * Counts a walker's footfalls: by the drawn figure's heel strikes where there is one (the investigator's, `GAIT`), else by the ground
+ * covered, a footfall every `length(pace)` metres (2026-12-02: a creature drawn as its picture, `figure: false`, render/audio/creatureSteps.ts).
+ */
+export function createStepGate(o: { figure?: boolean; length?: (pace: number) => number } = {}): StepGate {
+  const drawn = o.figure ?? true;
+  const length = o.length ?? stepLength;
   let [walked, foot, half] = [0, 1 as 1 | -1, null as number | null];
   let [metres, seconds, seen] = [0, 0, 0]; // the pace kept: the metres of a look over its seconds, each averaged (a mean of the speeds read would be too fast: the short looks read high)
   return {
@@ -60,20 +65,20 @@ export function createStepGate(): StepGate {
         seconds += (moved / speed - seconds) * k;
       }
       const pace = seconds > 0 ? metres / seconds : speed;
-      if (GAIT.serial > 0) {
+      if (drawn && GAIT.serial > 0) {
         const [was, now] = [half, halves()];
         half = now;
         if (was === null || now <= was) return 0; // (the first look, a frame within a step, or a stride begun anew)
         return (foot = now % 2 === 0 ? 1 : -1);
       }
       walked += moved;
-      const stride = stepLength(pace);
+      const stride = length(pace);
       if (walked < stride) return 0;
       walked %= stride;
       return (foot = foot === 1 ? -1 : 1);
     },
     pass(forget = false) {
-      if (GAIT.serial > 0) half = halves();
+      if (drawn && GAIT.serial > 0) half = halves();
       if (forget) [walked, metres, seconds, seen] = [0, 0, 0, 0];
     },
   };

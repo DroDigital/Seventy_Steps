@@ -32,3 +32,17 @@ export const CREATURE_FX = {
   stains: 5, // the most dark patches a body shows of its wounds, all at no health: they come as it is hurt
   stainFrom: 0.12, // the share of health lost before the first shows
 } as const;
+
+/**
+ * A failing mind's small slips of a real creature (round 83: shaders/sprite.ts `mindSlip`; 2026-12-02, a body drawn as its model too:
+ * shaders/skin.ts), by the mind's hold on what it sees (render/fx.ts `mind`): bands of its height slide aside a texel or two of the art it
+ * was drawn in now and then, whole texels, never more, each body to its own beat. What was never there slips otherwise (the phantom's).
+ */
+export const MIND_SLIP = {
+  bands: 8, // across its height
+  beat: [1.2, 2.4] as readonly [number, number], // beats a second: this, and this much more at the mind's last
+  chance: 0.14, // the share of its bands that slip on a beat, at the mind's last
+  spread: [2, 3] as readonly [number, number], // texels a slip is drawn over, either way: this, and this much more at the mind's last...
+  most: 2, // ...and never more than this
+  cell: 64, // texels across a drawn creature's square picture (public/creatures/reviewed: a standard enemy's 64 x 64), whose texel a model's slip steps by
+} as const;

@@ -1,0 +1,62 @@
+/**
+ * A creature's footfalls heard (2026-12-02, the adversaries' models, Phase 3; render/audio/creatureSteps.ts). Until now no creature's
+ * step was heard. A body drawn as its model is heard where its clips set a hand, a hoof or a foot down (their contact markers); a body
+ * drawn as its picture by the ground it covers, at the stride its build gives it; both in one voice, so the switch between them changes
+ * when a step falls and never how it sounds. Each is the ground's recorded step as the investigator's is taken (render/audio/footing.ts
+ * `footFeel`), lower, duller and louder by the body's heft, softer for a hand, quieter than the investigator's own; placed and walled as
+ * every placed sound is, and only the nearest few walkers. Nothing is heard of what does not walk: a body aloft, a spectre, the bodiless
+ * (render/traceless.ts), or a build with no feet (`FEET`). Data only.
+ */
+
+import type { Silhouette } from './schema';
+
+export const CREATURE_STEPS = {
+  most: 3, // the walkers heard at once: the nearest
+  range: 24, // metres a footfall carries (render/audio/cues.ts placeSound: whole within AUDIO.near, nothing at this)
+  level: 0.5, // against the investigator's own step at the same pace on the same ground, for a body of his heft
+  man: { height: 1.8, radius: 0.4 }, // the investigator's build (data/tuning.ts PLAYER), against which a body's heft is read
+  heft: [0.15, 4] as readonly [number, number], // the lightest and the heaviest a body is heard as (its height x its girth, against his)
+  heavier: 0.55, // of a footfall's level, the share that grows with the square root of its heft (the rest every body has)
+  lower: 0.3, // its rate goes down by its heft to this power (a heavier body, a deeper step)...
+  pitch: [0.6, 1.3] as readonly [number, number], // ...within these
+  tread: { hz: 2800, by: 0.35, least: 900, most: 4200 }, // a pad, a claw or a hoof is no boot: its top end closed to `hz` x heft^-`by` Hz, within these
+  fore: { gain: 0.7, pitch: 1.06 }, // a hand or a forefoot, against a hind foot
+  soft: { gain: 0.8, tread: 0.8 }, // a hem over the feet, or a wet flop: quieter and duller
+  run: [1.6, 3] as readonly [number, number], // metres a second over which a picture's walk becomes its run (render/models/modelPlayer.ts MODEL_PLAY.run)
+  still: 0.12, // metres a second under which a body stands
+  busy: 0.6, // of the one-shot voices (AUDIO.polyphony): with this many sounding, a step gives way to the blows and cries
+} as const;
+
+/** How a build comes down: its hind and fore feet a cycle, and how far a cycle carries it at a walk and at a run, in its own heights. */
+export interface Feet {
+  hind: number;
+  fore: number;
+  walk: number;
+  run: number;
+  soft?: boolean;
+}
+
+/**
+ * Each build's footfalls (the pictures'; a model's are its clips'). A hunched body goes on its knuckles too, as the ghoul's clips do
+ * (0.9 m a walk's cycle and 2.1 m a run's, for 1.87 m: hand and hoof in turn); a man's cycle is his stride's two steps (render/stridePhase.ts:
+ * 1.36 m at the pace he is carried at, 3.2 m at a sprint). A serpent, a mass, a swarm, an orb, a cone that glides on its one foot, a
+ * thing of tentacles and a spectre have no footfall.
+ */
+export const FEET: Readonly<Record<Silhouette, Feet | null>> = {
+  humanoid: { hind: 2, fore: 0, walk: 0.75, run: 1.8 },
+  hunched: { hind: 2, fore: 2, walk: 0.48, run: 1.12 },
+  robed: { hind: 2, fore: 0, walk: 0.7, run: 1.6, soft: true },
+  quadruped: { hind: 2, fore: 2, walk: 1.1, run: 2.4 },
+  serpent: null,
+  winged: { hind: 2, fore: 0, walk: 0.6, run: 1.3 },
+  crustacean: { hind: 4, fore: 0, walk: 0.6, run: 1.2 },
+  barrel: { hind: 4, fore: 0, walk: 0.5, run: 1 },
+  cone: null,
+  blob: null,
+  orb: null,
+  swarm: null,
+  cephalopod: null,
+  giant: { hind: 2, fore: 0, walk: 0.7, run: 1.6 },
+  toad: { hind: 2, fore: 2, walk: 0.6, run: 1.3, soft: true },
+  spectre: null,
+};
