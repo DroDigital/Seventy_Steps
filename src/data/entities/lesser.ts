@@ -27,7 +27,7 @@ export const LESSER = tier('lesser', [
   {
     id: 'cthulhu_cultist', name: __DEMO__ ? 'Cultist' : 'Cthulhu Cultist', source: __DEMO__ ? 'A Tale of the Deep' : 'The Call of Cthulhu', regions: ['rlyeh', 'providence'], canonLooks: true,
     sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'lunge', 'combo'] },
+    behavior: { archetype: 'pack_hunter', attacks: ['cultist_cut', 'cultist_offering', 'cultist_rite', 'cultist_jostle', 'cultist_chant', 'cultist_stone'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(150, 34, 20, 3.4, 0.1, 1), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {

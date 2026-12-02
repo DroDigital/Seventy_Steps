@@ -22,4 +22,13 @@ export const ES_BLOWSFOES: StoryTable = {
     "It wrenches a stone from the wall and heaves it high; it falls where you stood. Keep moving when you hear it.": "Arranca una piedra del muro y la alza en alto; cae donde estabas. Sigue moviéndote cuando lo oigas.",
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "El grito de los muertos toma la mente, no el cuerpo. Pon un muro entre los dos, o golpéalo mientras grita.",
   },
+  cthulhu_cultist: {
+    "A knife comes out of the sleeve and across, quick and short. Guard it; there is little weight behind it.": "Un cuchillo sale de la manga y cruza, rápido y corto. Bloquéalo; lleva poco peso detrás.",
+    "It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.": "Alza el cuchillo con las dos manos, como para un sacrificio; baja tarde y recto. Hazte a un lado, y luego golpea.",
+    "Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.": "Su rito gira de izquierda a derecha: un tajo, un tajo de vuelta, y luego un salto y una puñalada. Bloquea los tajos, y rueda el salto.",
+    "The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.": "El rito acaba en un salto y una puñalada, un suspiro después. Rueda cuando deje el suelo, y golpea cuando caiga.",
+    "It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.": "Corre hacia ti con el hombro por delante, para tirarte al suelo. Rueda a un lado cuando arranque.",
+    "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "El cántico que no sabe pronunciar toma la mente. Pon un muro entre los dos, o córtalo.",
+    "It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.": "Lanza la piedra de su bolsillo. Lo oyes sacarla: vuélvete, y sal de la línea del tiro.",
+  },
 };

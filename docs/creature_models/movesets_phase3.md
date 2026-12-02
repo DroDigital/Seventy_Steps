@@ -12,7 +12,7 @@ Numbers are as the game compiles them (`toCombatant`): frames at 60 Hz; a volume
 when it does not sweep; its reach and radius in metres and the height of its centre; "carried" the metres the body travels through the
 blow; damage and poise at the creature's own `damage` (the mildest land it lives in; a harder land presses it, data/regionPress.ts).
 
-Contents: [the reanimated corpse](#the-reanimated-corpse)
+Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist)
 
 ## The reanimated corpse
 
@@ -64,3 +64,54 @@ call and cry), so it screams.
 | `palmL` | anchor | the left palm | the seize's and the fists' strike |
 | `brow` | anchor | the forehead | the head beaten in |
 | `mouth` | anchor | inside the jaw | where the scream leaves |
+
+## The cultist
+
+**Its tale.** "The Call of Cthulhu" (Weird Tales, February 1928), read on Wikisource ("Weird Tales/Volume 11/Issue 2/The Call of
+Cthulhu") on 2026-12-02; that transcription spells it "license". In the demo it is "Cultist", of "A Tale of the Deep": no line of its
+blows names Cthulhu or Angell, so the demo holds nothing of the tale it leaves out.
+
+- The bayou's worshippers: "Void of clothing, this hybrid spawn were braying, bellowing and writhing about a monstrous ring-shaped
+  bonfire"; "On this now leaped and twisted a more indescribable horde of human abnormality"; "the ring of worshipers jumped and roared";
+  "the general direction of the mass motion being from left to right in endless bacchanals"; "Animal fury and orgiastic license here
+  whipped themselves to demoniac heights by howls and squawking ecstasies"; the chant, "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl
+  fhtagn."
+- The raid: "Wild blows were struck, shots were fired, and escapes were made." The cult's work: "Besides nameless rites and human
+  sacrifices", and the squatters "hung, head downward, the oddly marred bodies". Professor Angell fell "jostled" by a sailor the
+  narrator later suspects of the cult.
+- Its field note (unchanged): "A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is
+  not usually far." Its painted frames: "a plain black hooded robe that falls to the ground, the face in shadow, the hands hidden in the
+  sleeves". The tale names no knife; the sacrifices and the marred bodies do, and the round-90 design of its blows drew "a knife and a
+  rite", so the knife comes out of the sleeve.
+
+**Its moveset.** It struck the library's sweep, lunge and chain of three (5.4 of power); now eight blows of its own, six it may open with.
+
+| attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
+|---|---|---|---|---|---|---|---|---|
+| `cultist_cut` | quick blow (the old sweep's job) | the knife out of the sleeve and across | 43, 18–23 | 65° to -35°, 1.15 m, r 0.38, 1.17 m up | 0.4 m | 18, 10 | slash | the blade's arc alone |
+| `cultist_offering` | heavy blow | the knife raised in both hands and driven down, as for a sacrifice | 77, 36–41 | ahead, 1.0 m, r 0.50, 1.3 m up | none | 30, 20 | stab | the cult's sign burning where it falls, the blade's arc |
+| `cultist_rite` then `_2`, `_3` | chain of three (the old chain's job) | the rite from left to right: a cut, a cut back, then a leap and a stab | 34, 22–28; 30, 16–22; 73, 30–35 | -70° to 50°; 60° to -70°; ahead, 1.3 m, r 0.60 | 0.7, 0.5, 1.6 m | 16, 12; 16, 12; 30, 26 | swipe, whip, chop | the cut laid along; the blade's glint; the creature's own sign at the stab |
+| `cultist_jostle` | gap-closer (melee; the old lunge's job) | a run, shoulder first, that shoves (Angell "jostled") | 74, 30–40 | ahead, 1.0 m, r 0.50, a shove of 1.6 m | 3.4 m | 20, 20 | thud | the run's dust stitched along |
+| `cultist_chant` | on the mind, from afar | the chant it cannot pronounce | 112, the mind taken over 46–82 | about it, 12 m (muffled through walls) | none | 0.75 of sanity | a whisper, then the chant | the sign kindling in two beats, motes |
+| `cultist_stone` | from afar | the stone from its pocket, thrown straight | 83, loosed on 42 | a straight bolt, 12 m/s, r 0.22, to 18 m | none | 12, 8 | a click as it is drawn out, then the throw's whoosh | a glint, grit settling; shot form `soapstone` |
+
+- **How it chooses**: the cut, the offering and the rite within 1.9 m, the cut and the rite to 2.3 and 2.4; the run from 2.3 to 5.5 m;
+  the chant from 2.3 and the stone from 4 m, each from afar only in its turn; never twice running; two to choose between at every distance
+  to 12 m. A vision of it (a failing mind's) cuts, offers or runs at you: no rite, nothing from afar.
+- **Its tells**: the cut 18 frames and narrow (0.38); the offering 36 and wider (0.50), raised over the head; the rite's links 22, 16, then
+  30 for the leap; the chant 46 and the stone 42, each heard as it begins.
+- **Its budget**: the set's power 7.1 where its sweep, lunge and chain had 5.4, each blow lifted near the one it replaced (the cut 0.9,
+  the offering 1.5, the rite 0.8, 0.8 and 1.5, the run 1, the stone 0.6, the chant none).
+
+**Its model must have**:
+
+| name | kind | where | used by |
+|---|---|---|---|
+| `knife` | part | a knife in the right hand, hidden in the sleeve until a blow draws it | `cultist_cut`, `cultist_offering`, the rite (strikes with `knifeTip`) |
+| `chest` | part | the chest and the clavicles | `cultist_jostle` (strikes with `shoulderR`) |
+| `head` | part | the head under the hood | `cultist_chant` |
+| `handR` | part | the right hand | `cultist_stone` |
+| `knifeTip` | anchor | the blade's point | the knife's strikes |
+| `shoulderR` | anchor | the right shoulder | the run's strike |
+| `palmR` | anchor | the right palm | where the stone leaves, on frame 42 (`LOOSES`) |
+| `mouth` | anchor | in the hood's shadow, where the mouth is | where the chant leaves |

@@ -22,4 +22,13 @@ export const DE_BLOWSFOES: StoryTable = {
     "It wrenches a stone from the wall and heaves it high; it falls where you stood. Keep moving when you hear it.": "Sie reißt einen Stein aus der Mauer und wuchtet ihn hoch; er fällt, wo ihr standet. Bleibt in Bewegung, wenn ihr es hört.",
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "Der Schrei der Toten nimmt den Geist, nicht den Körper. Bringt eine Mauer zwischen euch, oder schlagt zu, solange sie schreit.",
   },
+  cthulhu_cultist: {
+    "A knife comes out of the sleeve and across, quick and short. Guard it; there is little weight behind it.": "Ein Messer fährt aus dem Ärmel und quer herüber, schnell und kurz. Blockt es; es liegt wenig Gewicht dahinter.",
+    "It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.": "Er hebt das Messer mit beiden Händen wie zu einem Opfer; es fährt spät und gerade herab. Tretet zur Seite, dann schlagt zu.",
+    "Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.": "Sein Ritus dreht sich von links nach rechts: ein Schnitt, ein Schnitt zurück, dann ein Sprung und ein Stich. Blockt die Schnitte, und rollt beim Sprung.",
+    "The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.": "Der Ritus endet in einem Sprung und einem Stich, einen Atemzug später. Rollt, wenn er vom Boden abhebt, dann schlagt zu, wenn er landet.",
+    "It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.": "Er rennt mit der Schulter voran auf euch zu, um euch von den Füßen zu stoßen. Rollt zur Seite, wenn er losrennt.",
+    "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "Der Gesang, den er nicht aussprechen kann, nimmt den Geist. Bringt eine Mauer zwischen euch, oder brecht ihn ab.",
+    "It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.": "Er wirft den Stein aus seiner Tasche. Ihr hört, wie er ihn hervorholt: Dreht euch um, und tretet aus der Wurflinie.",
+  },
 };

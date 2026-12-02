@@ -1235,3 +1235,9 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **A vision strikes no chain's head** (systems/hallucinations.ts): any blow with a `follow`, not only one built on the library's chain.
 - **"Not struck in a blade's reach"** (tests/foeMovesets.test.ts) is the nearer of the reach a creature keeps and a blade's 3 m: the ghoul's
   1.6 as before; a mind-thief keeps 5 to 10 m off and strikes from 3.
+- **The cultist**: the tale names no knife; its "human sacrifices" and "oddly marred bodies", the painted hands hidden in the sleeves and the
+  round-90 design of its blows ("a knife and a rite") give one: the quick cut (the old sweep's job), the offering raised two-handed (the heavy),
+  the rite "from left to right" ending in a leap and a stab ("leaped and twisted": the old chain, on the library's chain as tests/standardFoes
+  wants), a run that shoulders the investigator off their feet (Angell "jostled": the old lunge's job, with a shove); from afar "the stone in
+  his pocket" (its field note; shot form `soapstone`) and the chant. No line names Cthulhu or Angell: the demo's cultist is of "A Tale of the
+  Deep". tests/shotLook's example of a creature with no shot of its own is now the Martense degenerate.

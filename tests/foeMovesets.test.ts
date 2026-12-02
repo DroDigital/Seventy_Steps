@@ -30,7 +30,7 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 
 /** Still on the shared blows (docs/CREATURE_MODELS.md §10 gives each its own in turn). This list may only shrink: take a creature out as its moveset is written. */
 const SHARED_STILL = [
-  'albino_penguin', 'beast_in_the_cave', 'being_from_beyond', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'cthulhu_cultist', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
+  'albino_penguin', 'beast_in_the_cave', 'being_from_beyond', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
   'exham_troglodyte', 'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'innsmouth_hybrid', 'kn_yan_dweller', 'man_of_leng',
   'martense_degenerate', 'mi_go', 'moon_beast', 'moon_bog_wraith', 'nameless_city_reptile', 'night_gaunt', 'rat_swarm', 'serpent_man', 'shantak', 'shoggoth',
   'star_spawn', 'thousand_young', 'venusian_man_lizard', 'wamp', 'winged_hybrid', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
@@ -40,6 +40,7 @@ const SHARED_STILL = [
 const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   ghoul: ['bite', 'sweep', 'lunge', 'combo'],
   reanimated_corpse: ['grab', 'sweep'], // (2026-12-02, Phase 3)
+  cthulhu_cultist: ['sweep', 'lunge', 'combo'],
 };
 
 /**
@@ -51,6 +52,7 @@ const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
 const WEIGHS: Readonly<Record<string, number>> = {
   ghoul: 6.3, // as its bite, sweep, lunge and chain of three
   reanimated_corpse: 3.75, // its grab and sweep had 2.4
+  cthulhu_cultist: 7.1, // its sweep, lunge and chain of three had 5.4
 };
 
 const chain = (id: AttackId): AttackId[] => (ATTACKS[id].follow ? [id, ...chain(ATTACKS[id].follow!)] : [id]);
@@ -62,12 +64,12 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['ghoul', 'reanimated_corpse']);
+    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WEIGHS).sort()).toEqual(own.map((d) => d.id).sort());
-    expect(SHARED_STILL.length).toBeLessThanOrEqual(42);
+    expect(SHARED_STILL.length).toBeLessThanOrEqual(41);
   });
 
   it('one with its own strikes nothing shared, and its eldritch form strikes the same', () => {
@@ -214,5 +216,25 @@ describe('the reanimated corpse, as the game compiles it (2026-12-02, Phase 3: i
     expect(moves.corpse_scream.sanity).toMatchObject({ window: [44, 74], sight: false });
     expect(moves.corpse_scream.hit ?? moves.corpse_scream.volley).toBeUndefined();
     expect(SHOTS.reanimated_corpse.bolt).toBe('masonry');
+  });
+});
+
+describe('the cultist, as the game compiles it (2026-12-02, Phase 3: its model\'s clips will be keyed on these frames)', () => {
+  const moves = toCombatant(getEntity('cthulhu_cultist')!).moves;
+
+  it('cuts, offers, dances its rite and runs on the frames its clips are keyed to', () => {
+    expect([moves.cultist_cut.frames, moves.cultist_cut.hit!.window, moves.cultist_cut.hit!.arc]).toEqual([43, [18, 23], [65, -35]]);
+    expect([moves.cultist_offering.frames, moves.cultist_offering.hit!.window]).toEqual([77, [36, 41]]);
+    expect([moves.cultist_rite.frames, moves.cultist_rite_2.frames, moves.cultist_rite_3.frames]).toEqual([34, 30, 73]);
+    expect([moves.cultist_rite.then, moves.cultist_rite_2.then, moves.cultist_rite_3.then]).toEqual(['cultist_rite_2', 'cultist_rite_3', undefined]);
+    expect([moves.cultist_jostle.frames, moves.cultist_jostle.hit!.window, moves.cultist_jostle.hit!.push]).toEqual([74, [30, 40], 1.6]);
+    expect(moves.cultist_jostle.motion!.distance).toBeGreaterThan(3);
+  });
+
+  it('throws one stone, straight, on frame 42, and chants with the mind alone', () => {
+    expect(moves.cultist_stone.volley).toMatchObject({ frame: 42, count: 1, spread: 0, lob: false });
+    expect(moves.cultist_chant.sanity).toMatchObject({ window: [46, 82], sight: false });
+    expect(moves.cultist_chant.hit ?? moves.cultist_chant.volley).toBeUndefined();
+    expect(SHOTS.cthulhu_cultist.bolt).toBe('soapstone');
   });
 });

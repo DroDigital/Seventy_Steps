@@ -53,8 +53,8 @@ describe('shot looks', () => {
   });
 
   it('throws a glob when a creature with no shot of its own spits, and a shard when it casts; spit is spit', () => {
-    expect(shotLook('cthulhu_cultist').form).toBe('shard');
-    expect(shotLook('cthulhu_cultist', true).form).toBe('glob');
+    expect(shotLook('martense_degenerate').form).toBe('shard'); // (the cultist was the example until it threw a stone of its own, 2026-12-02)
+    expect(shotLook('martense_degenerate', true).form).toBe('glob');
     expect(shotLook('deep_one').form).toBe('glob'); // (the sea's and the ichor's bodies are wet)
     expect(shotLook('serpent_man').form).toBe('fang');
     expect(shotLook('serpent_man', true).form).toBe('venom');
