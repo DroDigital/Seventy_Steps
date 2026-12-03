@@ -9,7 +9,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   deep_one: 'They come up from Devil Reef in packs and keep to the dark side of every street. The old men of Innsmouth say they will not cross a fire; fire is no more than a nuisance to them.',
   innsmouth_hybrid: 'A man to the waist and something else about the eyes: the Innsmouth look, the wide unblinking stare, the skin gone rough. Quicker than they seem, and they know the lanes better than you do.',
   dagon_priest: "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.",
-  cthulhu_cultist: 'A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.',
+  cthulhu_cultist: 'A worshipper from the ring that leaps about the swamp-fire: unclothed, a knife in his hand and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.',
   ghoul: __DEMO__ ? "Their own kind: rubbery, doglike, crouching, fond of graveyards and good paintings. They are not mindless. They simply do not share your opinion of the dead." : "Pickman's friends: rubbery, doglike, crouching, fond of graveyards and good paintings. They are not mindless. They simply do not share your opinion of the dead.",
   ghast: 'A ghast hunts by the dark and dies by the sun, which is why the Dreamlands keep their lamps lit. It leaps on its hooves, and it barks when it laughs.',
   zoog: 'Small, brown and everywhere in the Enchanted Wood. Gentle if their mushrooms are left alone; quick, and many, if they are not.',

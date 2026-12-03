@@ -1261,3 +1261,73 @@ to it by `tests/modelSelfHit.test.ts`.
   reads the gate's version and depth out of `selfhit.py`, so a model measured by an older gate, or edited after it, is refused.
 - **The ghoul is re-keyed** although "the ghoul stays": the author asked for the arm, and the gate holds every model to all of it
   (eleven of its eighteen clips). Its look, timings, markers, hit spheres and plants stay as they were.
+
+## 2026-12-02: Phase 3, the six standard enemies' own blows
+
+Asked (docs/CREATURE_MODELS.md §10, §15's third phase): the reanimated corpse, the cultist, the Exham troglodyte, the rat swarm, the Being
+from Beyond and the moon-bog wraith given blows of their own, the data and simulation side only (their models and pictures are other
+work). The sheets: docs/creature_models/movesets_phase3.md.
+
+- **Where they live**: `data/foeMoves.ts` gathers the tiers, as its header foresaw (`foeMovesLesser.ts`, `foeMovesGreater.ts`); the lines
+  under UNMADE are translated in `lang/story/*/blowsFoes.ts` (the ghoul's moved there out of `blowsMore.ts`, which the six would have put
+  past 300 lines), pruned for the demo by its creatures with nothing to remove yet, as `foeMoves`' rule already was.
+- **"Its total threat stays" is the measure, not the sum** (the lead's call; the author left such calls to it): each set lifted near the blows it replaced, none past the library blow it is built on, so a lone one and a pack take within about a fifth of the body their old blows did; tests/foeMovesets.test.ts holds each set to the sum written for it (`WEIGHS`), the sheet the measure.
+- **The corpse**: from its tale, the watchman "clawed to death" (the quick claw, the old sweep's job), "seized on Herbert West ... tore him to
+  pieces" (the seize, the old grab's), "the steady rattling at the back door" and "beat its head against the walls" (the chain: both fists,
+  then the head), "removing the stones ... from the centuried wall" (a stone heaved, lobbed: shot form `masonry`), and the scream of the
+  dead (Parts I and IV; Part II's thing is "voiceless", but the game already gives the corpse a voice). Its chain is built on the slam and
+  the bite, not the library's chain (tests/standardFoes keeps the corpse off it). The seize lurches half a metre ("sprang at him"), which also
+  keeps it from Cthulhu's seize's shape.
+- **A vision strikes no chain's head** (systems/hallucinations.ts): any blow with a `follow`, not only one built on the library's chain.
+- **"Not struck in a blade's reach"** (tests/foeMovesets.test.ts) is the nearer of the reach a creature keeps and a blade's 3 m: the ghoul's
+  1.6 as before; a mind-thief keeps 5 to 10 m off and strikes from 3.
+- **The cultist**, as its tale has him (2026-12-03, the author's rule below): the bayou's worshipper, "Void of clothing", "writhing about a
+  monstrous ring-shaped bonfire", not the painted hooded robe nor the old field note's "hooded man with a stone in his pocket". The tale
+  names no knife; its "human sacrifices" and "oddly marred bodies" and the round-90 design of its blows ("a knife and a rite") give one,
+  held in the hand: the quick cut (the old sweep's job), the offering raised two-handed (the heavy), the rite "from left to right" ending
+  in a leap and a stab ("leaped and twisted": the old chain, on the library's chain as tests/standardFoes wants), a wild rush that bowls
+  the investigator off their feet ("Wild blows were struck": the old lunge's job, with a shove; it was Angell "jostled", in Providence and
+  not at the fire); from afar the frenzy's howling ("howls and squawking ecstasies", where the stone was: the set 6.5, from 7.1, over its
+  old 5.4) and the chant. The stone's shot form, `soapstone`, went with it, and tests/shotLook's example of a creature with no shot of its
+  own is the cultist again. Its field note is rewritten to its model in the four languages; the heath's file of cultists is "A LINE OF
+  CHANTING FIGURES". No line names Cthulhu: the demo's cultist is of "A Tale of the Deep".
+- **The troglodyte**: the drove's gnawing ("All the bones were gnawed ... by others of the half-human drove"), Delapore "crouching ... over
+  the ... half-eaten body" (the drag down to feed, the old grab), the skeletons' "postures of daemoniac frenzy" (the chain, on the sweep and the
+  bite: tests/standardFoes keeps it off the library's chain), a skull from the bone-heaps lobbed (shot form `cranium`), and the gibbering of
+  the speech its kind lost (Delapore's "Ungl . . . nngl . . . rrrlh . . . chchch": what his line went down to is what the drove was).
+- **The tale chooses the body; the words follow the model** (the author, 2026-12-03, through the lead): a creature's tale outweighs its
+  painted frames and the game's own words (its name, field note, bestiary) in choosing its body and staging its blows; nothing of a tale's
+  racial caricature is modelled, and nothing explicit on a bare body. Its field note (`data/bestiaryNotes.ts`, translated in
+  `lang/story/*/creatures.ts`) and any other words not recorded that tell its look are rewritten to its model by whoever models it; no
+  recorded line changes (none speaks of these creatures' looks). So the cultist is the bayou's worshipper (above, his field note rewritten
+  now); the troglodyte goes on all fours, the drove's "quadruped things", and is the herd's "fattened", "fungous, flabby" beast where its
+  frames are gaunt (no number changed); the rats' line under UNMADE no longer says fire turns them, which only their field note said; of
+  the corpse's Part III only the knocking is kept, its thing drawn as a caricature. Each creature's sheet says where its tale chose.
+- **The exceptions** (`EXCEPT` in tests/foeMovesets.test.ts, the reasons in the sheet): the rat swarm (a swarm: one blow, its hundred mouths;
+  the brain lets a swarm repeat it, systems/foeChoice.ts, where "never twice running" would leave it mute after its first bite), the moon-bog
+  wraith and the Being from Beyond (tests/foesStrike's `MIND_ONLY`). Each strikes only blows of its own and keeps the budget; the set's shape
+  (five, two near, two far, a chain, a quick and a heavy) and two blows at every distance are not asked of them.
+- **The wraith's beckoning** is a cry that also draws the body toward it ("followed doglike with blind, brainless, floundering steps"): the roar
+  with the vortex's pull laid over it (2.4 m/s, which a walk outwalks), no chain needed. Its tale's beam of moonlight is the ruin's, not the
+  wraiths', and is left out. Its pipes take all the mind the roar did, each cry no more than a landed blow; measured it takes a quarter less of
+  the mind than before, its cries taking their turn among every blow from afar and winding up for 40 frames where the roar took 24.
+  Its form is the tale's, white, "half-indeterminate" and "translucent", where its frames draw a whole long-haired figure (the author's
+  rule above).
+- **The Being from Beyond** keeps its two jobs as two blows of its own at the old weights (the launch that devours, the filaments all round):
+  its tale's harm is the seeing, which its dread already is, so it is given no cry; its passing through solids is not given it (no standard
+  enemy's blow passes a wall). Its quiver is slower and closer than Yeb's tendrils, whose shape it first had. Its body is the tale's
+  "inky", "jellyish" jelly, not its frames' pale jellyfish with a domed bell (the author's rule above): no bell, no count of filaments.
+- **`RANK.afarGap` is 600 (10 s), the ghoul's glibber 0.35 of the roar's toll** (the lead's call: at 30 s, the measure's gap, a pack's blows from afar came twice a minute, where the brief asks them taken in turn): its packs of four and six take 3% and 2% more of the mind than their old blows (8% at the glibber's whole toll), within the test's 3% (tests/foeAfar.test.ts, the table in the sheet).
+- **The long breath is a clock of its own** (systems/tactics.ts), kept by those that close in to strike (their reach within `AI.wait`): at 10 s
+  on the clock every ranged blow keeps, a ghoul's bone would have held back a caster's shot or a wraith's cry for ten seconds. Every ranged
+  blow still takes its turn on the old clock (`AI.volleyGap`).
+- **The budget, measured** (one minute, eight seeds, against each creature's old shared blows, at 10 s): the body 18% less for a lone
+  corpse, 14 to 17% for the troglodyte, 9 to 13% for the cultist, 11% for the rat swarm, 10% for the Being and 1 to 7% for the ghoul, alone
+  and in packs: within the fifth the lead allowed, the quick blow lighter by its nature. The mind never more than 3% more; a lone corpse,
+  cultist or troglodyte 7 to 13% less, the wraith a quarter less.
+- **The horrors that summon them, rerun** (`BALANCE_WRITE=1`, docs/BALANCE.md rewritten; `data/bossStanding.ts` unchanged): the Terrible Old
+  Man (wraiths) 0.42 to 0.38 lives, Simon Orne (corpses) 0.48 to 0.44, Lilith (cultists) 0.39 to 0.54; Curwen and Hutchinson (corpses) and
+  Keziah (rats) as they were; none leaves its band. Lilith's rise is the bot's chaos more than her cultists: from nine starts, before and
+  after, she cost 622 and 681 health (+9%), Orne 437 and 462, the Old Man 520 and 471. Rows of horrors that summon none of them moved too, by
+  as much (the Haunter, the gods): the fights are chaos, and a failing mind's visions now walk up as the corpse, the cultist and the
+  troglodyte do.

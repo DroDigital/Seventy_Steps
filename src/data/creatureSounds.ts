@@ -62,9 +62,17 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   being_of_ib: s('croak', 'gargle', 'frog', 'dieSlime', 0.6, 0.7),
   moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62, { tentacle_burst: 'slime' }),
   // The cults and the men
-  cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15),
+  // (2026-12-02, its own blows: the knife's slash and stab, the rite's swipe, whip and chop, the thud of the shoulder, the chant itself and,
+  // since 2026-12-03, the frenzy's shriek in place of a stone's throw; the chant begins as a whisper, the howling as a bellow)
+  cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15,
+    { cultist_cut: 'slash', cultist_offering: 'stab', cultist_rite: 'swipe', cultist_rite_2: 'whip', cultist_rite_3: 'chop', cultist_jostle: 'thud', cultist_chant: 'chant', cultist_howl: 'shriek' },
+    { cultist_chant: 'whisper', cultist_howl: 'bellow' }),
   man_of_leng: s('whisper', 'laugh', 'hurtMan', 'dieMan', 1.15, 1.3),
-  reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1),
+  // (2026-12-02, its own blows: the nails' rip, the seized flesh, the fists' thud and the head's smack, the grunt of the heave and the
+  // scream itself; the stone is heard grinding out of the wall, and the scream begins with a groan of the dead lungs)
+  reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1,
+    { corpse_claw: 'rip', corpse_seize: 'flesh', corpse_batter: 'thud', corpse_batter_2: 'smack', corpse_stone: 'grunt', corpse_scream: 'shriek' },
+    { corpse_stone: 'crunch', corpse_scream: 'groan' }),
   hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75),
   kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9),
   // Things of the dark and the burrow
@@ -76,8 +84,12 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9),
   zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55),
   martense_degenerate: s('goblin', 'chatter', 'squeal', 'dieMid', 1.1, 1.25),
-  exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4),
-  rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5),
+  // (2026-12-02, its own blows: the snap of the teeth, the rip as it drags, the frenzy's swipe and the crunch of the fall, its gibbering, the
+  // grunt of the lob; the skull is heard wrenched from the heap, and the gibbering begins as a growl in the throat)
+  exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4,
+    { trog_gnaw: 'snap', trog_drag: 'rip', trog_frenzy: 'swipe', trog_frenzy_2: 'crunch', trog_gibber: 'gargle', trog_skull: 'grunt' },
+    { trog_gibber: 'growl', trog_skull: 'rattle' }),
+  rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5, { rats_devour: 'crunch' }), // (2026-12-02, its own blow: a hundred teeth)
   beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1),
   gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95),
   ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8),
@@ -91,7 +103,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25),
   wamp: s('yelp', 'snarl', 'squeal', 'dieBreath', 0.85, 1),
   winged_hybrid: s('raven', 'shriek', 'yelp', 'dieBreath', 0.8, 0.9),
-  moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95),
+  // (2026-12-02, its own blows: the piping, a breath drawing the body in, the bubbles as one is drawn under; the piping begins as a chorus and
+  // the beckoning as a whisper)
+  moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95,
+    { wraith_pipes: 'ghost', wraith_beckon: 'gust', wraith_drown: 'gurgle' },
+    { wraith_pipes: 'choral', wraith_beckon: 'whisper' }),
   // The greater
   mi_go: s('buzz', 'click', 'bat', 'dieBreath', 0.85, 0.95, { grab: 'click' }),
   elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7, { tentacle_burst: 'whip' }),
@@ -104,7 +120,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   shantak: s('raven', 'shriek', 'bat', 'dieBig', 0.5, 0.6),
   formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75, { tentacle_burst: 'slime', grab: 'slime' }),
   yekubian: s('chant', 'wail', 'shriek', 'dieMid', 0.6, 0.7),
-  being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3),
+  being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3, { being_devour: 'slime', being_quiver: 'whip' }), // (2026-12-02, its own blows)
   thousand_young: s('beast', 'troll', 'squeal', 'dieSlime', 0.75, 0.85),
   // The named
   colour_out_of_space: s('choral', 'wail', 'bat', 'dieBreath', 1.4, 1.6),

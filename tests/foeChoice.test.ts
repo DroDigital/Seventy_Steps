@@ -62,6 +62,13 @@ describe('the choice of a standard enemy with blows of its own', () => {
     expect(chooseOwn(still, 1, createRng(1), true, { last: 'ghoul_snap', only: false, shoot: () => true })).toBeNull();
   });
 
+  it('but a swarm, whose hundred mouths are one blow, strikes it again and again (2026-12-02, Phase 3: its exception)', () => {
+    const rats = toCombatant(getEntity('rat_swarm')!).brain!;
+    expect(rats.attacks.map((a) => a.move)).toEqual(['rats_devour']);
+    for (const seed of [1, 2, 3]) expect(chooseOwn(rats, 1, createRng(seed), true, { last: 'rats_devour', only: false, shoot: () => true })).toBe('rats_devour');
+    expect(chooseOwn(rats, 3, createRng(1), true, { last: 'rats_devour', only: false, shoot: () => true })).toBeNull(); // (out of its reach, nothing)
+  });
+
   it('strikes from afar only when it may, and one waiting out of reach strikes nothing else', () => {
     expect(new Set(rolls(5, { shoot: () => false }))).toEqual(new Set(['ghoul_bound']));
     expect(new Set(rolls(8, { shoot: () => false }))).toEqual(new Set(['none']));
@@ -123,7 +130,8 @@ describe('ghouls in the arena, with blows of their own', () => {
     const foes = [foe, ...[[-6, 0], [6, 0], [-6, 10], [6, 10], [0, -4]].map(([x, z]) => spawnCreature(g, 'ghoul', { x, z, yaw: 0 })!)];
     for (const f of foes) Object.assign(brain(g, f), { state: 'engage', target: player, aware: 1 });
     let most = 0;
-    const begun = run(60 * 60, () => {
+    const frames = 5 * (lengthOf('ghoul_bone') + RANK.afarGap); // (long enough for five turns of the pack's long breath, whatever it is tuned to)
+    const begun = run(frames, () => {
       most = Math.max(most, foes.filter((f) => isAfar(g.ecs.c.actor.get(f)!.move ?? '')).length);
       expect(foes.filter((f) => brain(g, f).token).length).toBeLessThanOrEqual(AI.tokens);
     });
@@ -133,7 +141,7 @@ describe('ghouls in the arena, with blows of their own', () => {
     expect(new Set(afar.map((b) => b.id)).size, 'more than one of the pack takes a turn').toBeGreaterThan(1);
     expect(afar.some((b) => !b.token), 'one waiting its turn strikes from afar where it waits').toBe(true);
     for (let i = 1; i < afar.length; i++) expect(afar[i].at - afar[i - 1].at, `between blows from afar ${i - 1} and ${i}`).toBeGreaterThanOrEqual(lengthOf(afar[i - 1].move) + RANK.afarGap);
-    expect(afar.length, 'the pack\'s blows from afar, however many wait: one every five seconds and a half at most').toBeLessThanOrEqual(Math.ceil((60 * 60) / (lengthOf('ghoul_bone') + RANK.afarGap)));
+    expect(afar.length, 'the pack\'s blows from afar, however many wait: one a long breath at most').toBeLessThanOrEqual(Math.ceil(frames / (lengthOf('ghoul_bone') + RANK.afarGap)));
     for (const b of begun) if (!isAfar(b.move) && !b.token) expect(b.gap, `${b.move} by one waiting its turn`).toBeLessThanOrEqual(def.params.range[1] + 1 + 0.3); // (it strikes at close quarters only what comes to it, as before)
     for (const f of foes) {
       const mine = begun.filter((b) => b.id === f);
@@ -166,5 +174,18 @@ describe('ghouls in the arena, with blows of their own', () => {
     place(peace.g, peace.player, 4, -1, Math.PI);
     peace.g.sheltered = true;
     expect(peace.run(60 * 8)).toEqual([]);
+  });
+});
+
+describe('the bot still fells each standard enemy whose blows are its own (2026-12-02, Phase 3)', () => {
+  /** Each creature, and the mind it is fought with (a Being from Beyond is there only to a mind sunk past its floor). */
+  const FELLED: readonly (readonly [string, number | undefined])[] = [['reanimated_corpse', undefined], ['cthulhu_cultist', undefined], ['exham_troglodyte', undefined], ['rat_swarm', undefined], ['moon_bog_wraith', undefined], ['being_from_beyond', 10]];
+
+  it.each(FELLED)('%s, from near and from far', (id, sanity) => {
+    for (const start of [5, 9, 15]) {
+      const fight = botFight(id, 60 * 90, undefined, { start, ...(sanity !== undefined && { sanity }) });
+      expect(fight.bad, `from ${start} m`).toEqual([]);
+      expect(fight.fell, `from ${start} m`).toBe(true);
+    }
   });
 });

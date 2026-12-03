@@ -27,7 +27,7 @@ export const LESSER = tier('lesser', [
   {
     id: 'cthulhu_cultist', name: __DEMO__ ? 'Cultist' : 'Cthulhu Cultist', source: __DEMO__ ? 'A Tale of the Deep' : 'The Call of Cthulhu', regions: ['rlyeh', 'providence'], canonLooks: true,
     sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'lunge', 'combo'] },
+    behavior: { archetype: 'pack_hunter', attacks: ['cultist_cut', 'cultist_offering', 'cultist_rite', 'cultist_jostle', 'cultist_chant', 'cultist_howl'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts; its tale's howling in place of the stone, 2026-12-03)
     stats: st(150, 34, 20, 3.4, 0.1, 1), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
@@ -113,7 +113,7 @@ export const LESSER = tier('lesser', [
   {
     id: 'reanimated_corpse', name: 'Reanimated Corpse', source: 'Herbert West—Reanimator', regions: ['arkham', 'hub'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'flesh', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['grab', 'sweep'] },
+    behavior: { archetype: 'brute', attacks: ['corpse_claw', 'corpse_seize', 'corpse_batter', 'corpse_stone', 'corpse_scream'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(180, 46, 14, 3, 0.3, 2), weak: ['fire'], drops: { echoes: 70 }, insightOnSight: 0,
   },
   {
@@ -125,13 +125,13 @@ export const LESSER = tier('lesser', [
   {
     id: 'exham_troglodyte', name: 'Exham Priory Troglodyte', source: 'The Rats in the Walls', regions: ['hub'], canonLooks: true,
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 1.8, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'grab'] },
+    behavior: { archetype: 'pack_hunter', attacks: ['trog_gnaw', 'trog_drag', 'trog_frenzy', 'trog_gibber', 'trog_skull'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(130, 34, 14, 3.8, 0.3, 2), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
     id: 'rat_swarm', name: 'Rat Swarm', source: 'The Rats in the Walls', regions: ['hub', 'arkham', 'dunwich', 'vermont', 'black_wood'], canonLooks: true, voice: 'scurry',
     sprite: { silhouette: 'swarm', palette: 'charcoal', scale: 1.4, eyes: 2 },
-    behavior: { archetype: 'swarm', attacks: ['bite'] },
+    behavior: { archetype: 'swarm', attacks: ['rats_devour'] }, // its own blow (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(75, 10, 11, 4.5, 0.4, 1), weak: ['fire'], drops: { echoes: 30 }, insightOnSight: 0,
   },
   {
@@ -143,7 +143,7 @@ export const LESSER = tier('lesser', [
   {
     id: 'moon_bog_wraith', name: 'Moon-Bog Wraith', source: 'The Moon-Bog', regions: ['arkham', 'vermont'], canonLooks: true,
     sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' },
-    behavior: { archetype: 'mind_thief', attacks: ['roar', 'grab'] },
+    behavior: { archetype: 'mind_thief', attacks: ['wraith_pipes', 'wraith_beckon', 'wraith_drown'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(120, 30, 14, 3.2, 0.8, 5), resist: ['slash', 'blunt'], weak: ['light'], drops: { echoes: 80 }, insightOnSight: 0,
   },
   {

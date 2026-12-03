@@ -83,7 +83,7 @@ export const GREATER = tier('greater', [
   {
     id: 'being_from_beyond', name: 'Being from Beyond', source: 'From Beyond', regions: ['providence', 'hub', 'yuggoth', 'beyond', 'cloud_summit', 'black_wood', 'pale_lattice', 'spheres', 'court_centre'], canonLooks: true,
     sprite: { silhouette: 'orb', palette: 'pallid', scale: 2.8, eyes: 0, tentacles: 6, glow: 'purple' },
-    behavior: { archetype: 'invisible_stalker', attacks: ['grab', 'tentacle_burst'] },
+    behavior: { archetype: 'invisible_stalker', attacks: ['being_devour', 'being_quiver'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesGreater.ts)
     stats: st(400, 40, 22, 4, 3, 8), resist: ['blunt', 'shot'], drops: { echoes: 400 }, insightOnSight: 0,
     hidden: { maxSanity: 15 },
   },

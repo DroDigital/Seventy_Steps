@@ -147,6 +147,42 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     ghoul_bone: mine('ghoul', 'dash', 'snap', 'ash'), // the thrown bone: splinters stitched where it strikes, bone ash
     ghoul_glibber: mine('ghoul', 'swirl', 'pulse', 'none', 'plume'), // the meep and the glibber: a ring turning in two beats, its breath at the muzzle
   },
+  reanimated_corpse: { // (2026-12-02, Phase 3)
+    corpse_claw: mine('reanimated_corpse', 'rake', 'snap', 'none'), // one hand's nails drawn down: three scratches at once, nothing shed
+    corpse_seize: mine('reanimated_corpse', 'splat', 'settle', 'ichor', 'rake'), // both hands seize and tear: the creature's own splat of ichor, the nails at the wound
+    corpse_batter: mine('reanimated_corpse', 'crescent', 'snap', 'none'), // both fists hammered down as on a door: the arc of the forearms, the mark alone
+    corpse_batter_2: mine('reanimated_corpse', 'splat', 'snap', 'dust'), // the head beaten in: a wet blot, the grave's dust shaken off it
+    corpse_stone: mine('reanimated_corpse', 'dash', 'settle', 'dust'), // a stone of the old wall: grit stitched where it lands, mortar settling
+    corpse_scream: mine('reanimated_corpse', 'plume', 'bloom', 'none', 'swirl'), // the scream of the dead: a breath of rot swelling from the mouth, a ring at the ear
+  },
+  cthulhu_cultist: { // (2026-12-02, Phase 3)
+    cultist_cut: mine('cthulhu_cultist', 'crescent', 'snap', 'none'), // the knife across: the blade's arc alone
+    cultist_offering: mine('cthulhu_cultist', 'sigil', 'settle', 'ember', 'crescent'), // the sacrifice: the cult's sign burning where the knife comes down, the blade's arc at the wound
+    cultist_rite: mine('cthulhu_cultist', 'crescent', 'drag', 'none'), // the rite's first cut, from left to right, laid along the swing
+    cultist_rite_2: mine('cthulhu_cultist', 'glint', 'snap', 'none'), // the cut back: the blade's glint as it turns
+    cultist_rite_3: mine('cthulhu_cultist', 'sigil', 'snap', 'ember', 'crescent'), // the leap and the stab: the creature's own line, as it was drawn
+    cultist_jostle: mine('cthulhu_cultist', 'dash', 'settle', 'dust'), // the run and the shoulder: the dust of it, stitched along the way it came
+    cultist_chant: mine('cthulhu_cultist', 'sigil', 'pulse', 'mote', 'swirl'), // the chant: the sign kindling in two beats, motes, a ring at the ear
+    cultist_howl: mine('cthulhu_cultist', 'plume', 'bloom', 'ember', 'swirl'), // the frenzy's howling (2026-12-03): a breath swelling from the mouth, sparks of the fire it writhed about, a ring at the ear
+  },
+  exham_troglodyte: { // (2026-12-02, Phase 3)
+    trog_gnaw: mine('exham_troglodyte', 'jaws', 'snap', 'ash'), // the gnawing teeth, low: jaws at once, ash shaken off
+    trog_drag: mine('exham_troglodyte', 'jaws', 'pulse', 'ash', 'rake'), // seized and dragged down to feed: the creature's own jaws in two beats, the hands' nails at the wound
+    trog_frenzy: mine('exham_troglodyte', 'rake', 'drag', 'none'), // both arms flailing down in the frenzy: the nails laid along the swing
+    trog_frenzy_2: mine('exham_troglodyte', 'jaws', 'settle', 'dust'), // the fall with the teeth: the pens' dirt settling
+    trog_gibber: mine('exham_troglodyte', 'plume', 'pulse', 'ash', 'swirl'), // the gibbering: its breath of the pits in two beats, a ring at the ear
+    trog_skull: mine('exham_troglodyte', 'dash', 'snap', 'ash'), // the skull lobbed from the heaps: bone splinters where it lands, bone ash
+  },
+  rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: a hundred nips, fluttering, fur
+  moon_bog_wraith: { // (2026-12-02, Phase 3)
+    wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight
+    wraith_beckon: mine('moon_bog_wraith', 'swirl', 'drag', 'mote'), // the beckoning arms: a ring drawn in toward it, motes of the moon
+    wraith_drown: mine('moon_bog_wraith', 'swirl', 'settle', 'brine'), // drawn under: the vortex of bubbles, the bog's water falling back
+  },
+  being_from_beyond: { // (2026-12-02, Phase 3)
+    being_devour: mine('being_from_beyond', 'splat', 'bloom', 'mote', 'eye'), // it closes over: a blot swelling where it falls, an eye at the wound
+    being_quiver: mine('being_from_beyond', 'lash', 'pulse', 'mote', 'eye'), // its filaments: the creature's own line, a lash in two beats
+  },
 };
 
 /** The blow of roster id `id` (as it strikes `move`, if that attack has a line of its own), or undefined for a horror and anything not drawn this way. */

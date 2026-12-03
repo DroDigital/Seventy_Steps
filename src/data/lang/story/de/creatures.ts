@@ -19,7 +19,7 @@ export const DE_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Die Priester des Ordens tragen die Tiara aus der Kirche am New Church Green und singen hinter einer Wand aus anderen. Tötet den Sänger, und das Lied geht weiter.",
   },
   cthulhu_cultist: {
-    "A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Mann mit Kapuze, einem Stein in der Tasche und einem Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
+    "A worshipper from the ring that leaps about the swamp-fire: unclothed, a knife in his hand and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Anbeter aus dem Ring, der um das Sumpffeuer springt: unbekleidet, mit einem Messer in der Hand und einem Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
     ...(__DEMO__
       ? { "Cultist": "Kultist", "A Tale of the Deep": "Eine Geschichte aus der Tiefe" }
       : {

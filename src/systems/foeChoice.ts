@@ -3,9 +3,10 @@
  * never the same twice running, ranged blows taking turns in a pack"; data/foeMoves.ts). By distance: only a blow whose bracket holds the
  * distance is struck, and where a blow at close quarters fits, one from afar weighs less (`RANK.afarLean`): a body that can reach its prey
  * mostly does. Never the same twice running: the blow it struck last is left out (one that cannot move may repeat itself rather than stand
- * mute). From afar only in its turn: tactics.ts says, when asked (`shoot`), whether a blow from afar may begin now, which is never into an
- * opening, never while another of the pack's is under way or `RANK.afarGap` behind it, and never without a clear line to its prey; one
- * waiting its turn out of reach (`only`) strikes nothing else. Creatures on the shared blows choose as they did (attackChoice.ts).
+ * mute, and so may a swarm, whose one blow is its hundred mouths: 2026-12-02, its exception in tests/foeMovesets.test.ts). From afar only
+ * in its turn: tactics.ts says, when asked (`shoot`), whether a blow from afar may begin now, which is never into an opening, never while
+ * another of the pack's is under way or `RANK.afarGap` behind it, and never without a clear line to its prey; one waiting its turn out of
+ * reach (`only`) strikes nothing else. Creatures on the shared blows choose as they did (attackChoice.ts).
  * Pure: no Three.js.
  */
 
@@ -33,7 +34,8 @@ export function chooseOwn(def: BrainDef, d: number, rng: Rng, mobile: boolean, t
   const may = reach.some((a) => isAfar(a.move)) && turn.shoot();
   const fit = reach.filter((a) => (isAfar(a.move) ? may : !turn.only));
   const fresh = fit.filter((a) => a.move !== turn.last);
-  const pool = fresh.length || mobile ? fresh : fit;
+  const again = !mobile || def.archetype === 'swarm'; // (one that cannot move, and a swarm, whose hundred mouths are one blow, strike again rather than stand mute)
+  const pool = fresh.length || !again ? fresh : fit;
   const near = pool.some((a) => !isAfar(a.move));
   const weight = (a: AttackChoice): number => a.weight * (near && isAfar(a.move) ? RANK.afarLean : 1);
   let roll = rng() * pool.reduce((sum, a) => sum + weight(a), 0);

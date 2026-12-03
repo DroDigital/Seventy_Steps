@@ -195,6 +195,16 @@ export const skull = (): THREE.BufferGeometry =>
     ball(0.22, BODY, [-0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
   ]);
 
+/** The troglodyte's skull (2026-12-02): long and low-browed, jawless, a heavy ridge over dark sockets, gnawed along its crown. */
+export const cranium = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.7, PALE, [0, 0.05, -0.15], [0.85, 0.7, 1.25]),
+    slab(0.95, 0.16, 0.3, PALE, [0, 0.2, 0.7]),
+    ...[-1, 1].map((s) => ball(0.2, DARK, [s * 0.24, 0, 0.78], [1, 0.9, 0.5])),
+    slab(0.5, 0.22, 0.4, PALE, [0, -0.32, 0.72]),
+    ...[-0.45, -0.1, 0.25].map((z) => slab(0.06, 0.08, 0.3, DARK, [0.3, 0.42, z], [0, 0, 0.5])),
+  ]);
+
 /** The Yekubians' lens: a disc of faceted glass in a rim, a bright point at its middle, four studs. */
 export const lens = (): THREE.BufferGeometry =>
   solid([
