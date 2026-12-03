@@ -1261,3 +1261,14 @@ to it by `tests/modelSelfHit.test.ts`.
   reads the gate's version and depth out of `selfhit.py`, so a model measured by an older gate, or edited after it, is refused.
 - **The ghoul is re-keyed** although "the ghoul stays": the author asked for the arm, and the gate holds every model to all of it
   (eleven of its eighteen clips). Its look, timings, markers, hit spheres and plants stay as they were.
+- **How the ghoul was cleared**: the gate was not loosened (`DEPTH`, `REACH` as they are). Where a claw crosses before the face
+  the head gets out of its way, thrown up and back, rather than the arm going round it: the arc of each blow is the game's and
+  its read from afar (a claw across the face) is kept. The rags are keyed aside only in the backhand, where the arm is drawn
+  across them on its chest; elsewhere the arm is kept in front of them.
+- **The death is the largest change**: it now falls forward of its hooves with the legs beside it, not folded under it, and the
+  head lies out in front; the old fall put its feet into its hips and the rags through its head. The hands still sink into the
+  ground as before (the gate does not measure the ground).
+- **Close to the line**: the walk's deepest touch is 1.5 cm, exactly the gate's depth (it passed before and is untouched); the
+  run and the rake are at 1.4. They pass; a later change to those clips will meet the gate first.
+- **`tests/modelSelfHit.test.ts`**: wraps the file it reads in `Buffer.from`, as this tree's `@types/node` types
+  `readFileSync`'s result as a plain `Uint8Array` (it did not typecheck as delivered).

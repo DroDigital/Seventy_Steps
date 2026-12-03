@@ -26,21 +26,23 @@ def ghoul_bone(sk, mod):
     k = loose / 48.0  # the clip was keyed for a throw at frame 48: its beats keep their shares if the move's frame moves
     c = Clip('ghoul_bone', f, base=b)
     c.key(0, **rest_keys(b))
-    # it looks to the ground at its right and claws at it, twice: something comes up in its fist
-    c.key(8 * k, ease='out', hips=(-0.02, -0.06, 0.02), chest=(8, -10, 0), neck=(8, -8, 0), head=(16, -18, -4), jaw=(4, 0, 0), handR=np.array([-0.72, 0.24, 0.6]), handR_rot=(20, 0, 0), curlR=(30,))
-    c.key(14 * k, ease='smooth', handR=np.array([-0.7, 0.22, 0.3]), handR_rot=(35, 0, 0), curlR=(55,), head=(18, -20, -4))
+    # it looks to the ground at its right and claws at it, twice: something comes up in its fist (the neck carried up and turned, the head bent
+    # down from it: a head dropped from the shoulders drives its jaw into its chest, selfhit.py)
+    c.key(8 * k, ease='out', hips=(-0.02, -0.06, 0.02), chest=(8, -10, 0), neck=(-13, -8, 0), head=(8, -8, -4), jaw=(0, 0, 0), handR=np.array([-0.72, 0.24, 0.6]), handR_rot=(20, 0, 0), curlR=(30,))
+    c.key(14 * k, ease='smooth', handR=np.array([-0.7, 0.22, 0.3]), handR_rot=(35, 0, 0), curlR=(55,), head=(10, -10, -4))
     c.key(19 * k, ease='smooth', handR=np.array([-0.74, 0.26, 0.62]), handR_rot=(15, 0, 0), curlR=(20,))
-    c.key(25 * k, ease='smooth', hips=(-0.02, -0.06, 0.02), chest=(8, -10, 0), neck=(8, -8, 0), head=(14, -16, -2), jaw=(4, 0, 0), handR=np.array([-0.7, 0.22, 0.34]), handR_rot=(30, 0, 0), curlR=(70,),
+    c.key(25 * k, ease='smooth', hips=(-0.02, -0.06, 0.02), chest=(8, -10, 0), neck=(-13, -8, 0), head=(6, -6, -2), jaw=(0, 0, 0), handR=np.array([-0.7, 0.22, 0.34]), handR_rot=(30, 0, 0), curlR=(70,),
           handL=hl, handL_rot=(0, 0, 0), spreadL=(0,), hips_rot=(0, 0, 0), spine=(0, 0, 0))
     # it rears onto its haunches, the arm drawn back high behind its head, the other out before it; its eyes on its mark
     c.key(36 * k, ease='smooth', hips=(0.0, -0.02, -0.12), hips_rot=(-16, -8, 0), spine=(-8, -6, 0), chest=(-10, -14, -4), neck=(-4, 10, 0), head=(-10, 14, 2), jaw=(18, 0, 0),
           handR=polar(118, 0.7, 1.6), handR_rot=(-70, -60, 0), curlR=(70,), elbowR=(-0.8, -0.2, -0.5), handL=np.array([0.4, 0.85, 0.75]), handL_rot=(-30, 0, 0), spreadL=(12,),
           earL=(20, 0, 0), earR=(20, 0, 0))
     c.key(43 * k, ease='in', hips=(0.0, -0.03, -0.04), hips_rot=(-8, -2, 0), spine=(-4, -2, 0), chest=(-4, -4, 0), handR=np.array([-0.55, 2.02, 0.22]), handR_rot=(-80, -20, 0), curlR=(70,), elbowR=(-0.8, -0.2, -0.5))  # over the top, the arm long: the hand never passes close by its own shoulder
-    # the throw: overhand, the fist opening where the game looses the bolt
-    c.key(loose - 2, ease='linear', hips=(0, -0.03, -0.08), hips_rot=(-12, 0, 0), spine=(-6, 0, 0), chest=(-6, 0, 0), neck=(-3, 2, 0), head=(-7, 2, 1), jaw=(24, 0, 0),
+    # the throw: overhand, the fist opening where the game looses the bolt before its muzzle; still reared as it lets go (the trunk
+    # follows the arm down after), the head turned to its left off the line of its own arm
+    c.key(loose - 2, ease='linear', hips=(0, -0.03, -0.08), hips_rot=(-12, 0, 0), spine=(-6, 0, 0), chest=(-6, 0, 0), neck=(-8, 9, 0), head=(-7, 18, 1), jaw=(24, 0, 0),
           handR=np.array([-0.32, 1.78, 0.5]), handR_rot=(-70, -8, 0), curlR=(50,), elbowR=(-0.8, -0.3, -0.45))
-    c.key(loose, ease='linear', hips=(0, -0.03, -0.04), hips_rot=(-8, 2, 0), spine=(-3, 2, 0), chest=(-2, 4, 1), neck=(-2, -2, 0), head=(-5, -3, 0), jaw=(26, 0, 0),  # (still reared as it lets go: the trunk follows the arm down after)
+    c.key(loose, ease='linear', hips=(0, -0.03, -0.04), hips_rot=(-8, 2, 0), spine=(-3, 2, 0), chest=(-2, 4, 1), neck=(-9, 11, 0), head=(-5, 25, 0), jaw=(26, 0, 0),
           handR=out + [0.01, 0.08, -0.26], handR_rot=(-55, 0, 0), curlR=(0,), spreadR=(14,), elbowR=(-0.8, -0.4, -0.4), handL=np.array([0.5, 0.6, 0.6]), handL_rot=(-10, 0, 0))
     c.key(loose + 7, ease='out', hips=(0.02, -0.08, 0.1), hips_rot=(4, 8, 0), spine=(5, 8, 0), chest=(12, 18, 3), neck=(-2, -8, 0), head=(-2, -10, 0), jaw=(10, 0, 0),
           handR=np.array([-0.05, 0.55, 0.85]), handR_rot=(30, 20, 0), curlR=(10,), spreadR=(6,), elbowR=(-0.7, -0.5, -0.3), handL=hl + [0, 0, 0.05], handL_rot=(0, 0, 0), spreadL=(0,), earL=(8, 0, 0), earR=(8, 0, 0))
@@ -68,7 +70,7 @@ def ghoul_glibber(sk, mod):
     c.key(s0 * 0.3, ease='out', hips=(0, 0.02, -0.1), hips_rot=(-14, 0, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), neck=(-2, 0, 0), head=(4, 0, 0), jaw=(6, 0, 0),
           handL=hl + [-0.15, 0.5, 0.1], handR=hr + [0.15, 0.5, 0.1], handL_rot=(40, 0, 0), handR_rot=(40, 0, 0), curlL=(30,), curlR=(30,))
     c.key(s0 * 0.66, ease='smooth', hips=(0, 0.05, -0.16), hips_rot=(-22, 0, 0), spine=(-10, 0, 0), chest=(-14, 0, 0), neck=(-12, 0, 0), head=(-22, 0, 0), jaw=(10, 0, 0),
-          handL=np.array([0.5, 1.05, 0.25]), handR=np.array([-0.5, 1.05, 0.25]), handL_rot=(30, 0, 0), handR_rot=(30, 0, 0), curlL=(40,), curlR=(40,), earL=(-18, 0, 0), earR=(-18, 0, 0))
+          handL=np.array([0.5, 1.05, 0.25]), handR=np.array([-0.5, 1.05, 0.25]), handL_rot=(30, 0, 0), handR_rot=(30, 0, 0), curlL=(40,), curlR=(40,), earL=(-8, 0, -12), earR=(-8, 0, 12))  # (the ears laid back and out along the skull, clear of the hump)
     # the cry: the head thrust forward, the jaws working, the claws opened at the air
     c.key(s0 - 2, ease='in', hips=(0, 0.05, -0.15), hips_rot=(-20, 0, 0), spine=(-9, 0, 0), chest=(-8, 0, 0), neck=(2, 0, 0), head=(-2, 0, 0), jaw=(30, 0, 0),
           handL=np.array([0.55, 1.1, 0.4]), handR=np.array([-0.55, 1.1, 0.4]), handL_rot=(-10, 0, 0), handR_rot=(-10, 0, 0), curlL=(10,), curlR=(10,), spreadL=(16,), spreadR=(16,),
