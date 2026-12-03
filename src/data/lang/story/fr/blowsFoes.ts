@@ -19,7 +19,7 @@ export const FR_BLOWSFOES: StoryTable = {
     "One hand claws down across you, quick and light: so it clawed the watchman. Guard it, or step back a pace.": "Une main vous griffe en travers, rapide et légère : c'est ainsi qu'il déchira le veilleur. Parez, ou reculez d'un pas.",
     "Both arms reach to seize and tear, and no guard holds them. Roll away as its hands open.": "Ses deux bras se tendent pour saisir et déchirer, et aucune garde ne les arrête. Roulez au loin quand ses mains s'ouvrent.",
     "It hammers both fists down as on a door, then beats its head into you. Guard the fists; roll the head.": "Il abat ses deux poings comme sur une porte, puis vous frappe de la tête. Parez les poings ; roulez sous la tête.",
-    "It wrenches a stone from the wall and heaves it high; it falls where you stood. Keep moving when you hear it.": "Il arrache une pierre au mur et la soulève bien haut ; elle tombe là où vous étiez. Restez en mouvement quand vous l'entendez.",
+    "It wrenches a stone from the ground and heaves it high; it falls where you stood. Keep moving when you hear it.": "Il arrache une pierre au sol et la soulève bien haut ; elle tombe là où vous étiez. Restez en mouvement quand vous l'entendez.",
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "Le cri des morts prend l'esprit, non le corps. Mettez un mur entre vous, ou frappez-le pendant qu'il crie.",
   },
   cthulhu_cultist: {

@@ -19,7 +19,7 @@ export const DE_BLOWSFOES: StoryTable = {
     "One hand claws down across you, quick and light: so it clawed the watchman. Guard it, or step back a pace.": "Eine Hand krallt quer über euch herab, schnell und leicht: so zerfleischte sie den Wächter. Blockt, oder tretet einen Schritt zurück.",
     "Both arms reach to seize and tear, and no guard holds them. Roll away as its hands open.": "Beide Arme greifen zu, um zu packen und zu zerreißen, und kein Block hält sie. Rollt weg, wenn sich ihre Hände öffnen.",
     "It hammers both fists down as on a door, then beats its head into you. Guard the fists; roll the head.": "Sie hämmert beide Fäuste herab wie gegen eine Tür, dann rammt sie euch den Kopf entgegen. Blockt die Fäuste; rollt beim Kopf.",
-    "It wrenches a stone from the wall and heaves it high; it falls where you stood. Keep moving when you hear it.": "Sie reißt einen Stein aus der Mauer und wuchtet ihn hoch; er fällt, wo ihr standet. Bleibt in Bewegung, wenn ihr es hört.",
+    "It wrenches a stone from the ground and heaves it high; it falls where you stood. Keep moving when you hear it.": "Sie reißt einen Stein aus dem Boden und wuchtet ihn hoch; er fällt, wo ihr standet. Bleibt in Bewegung, wenn ihr es hört.",
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "Der Schrei der Toten nimmt den Geist, nicht den Körper. Bringt eine Mauer zwischen euch, oder schlagt zu, solange sie schreit.",
   },
   cthulhu_cultist: {

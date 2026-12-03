@@ -23,7 +23,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   kn_yan_dweller: 'The people of blue-litten K\'n-yan have no use for the surface and little for each other. They are scholars of sensation, and pain is one of the arts.',
   ym_bhi: "Y'm-bhi: the dead of K'n-yan, brought back from their tombs with the fire in the flesh and none of the mind. They are made to labour and they do not tire.",
   gyaa_yothn: 'Hulking things bred in Yoth to carry loads: blind, strong, and loyal to nobody in particular.',
-  reanimated_corpse: "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without minding. Fire ends it.",
+  reanimated_corpse: "West's work: a dead man brought back when not quite fresh enough. White and stooped like a malformed ape, it is voiceless, savage, and sometimes hungry. Fire ends it.",
   martense_degenerate: 'The Martense line went under the mountain when the house fell and took on the habits of the place. They hunt on all fours in the dark, and thunder wakes them.',
   exham_troglodyte: 'Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: pale, grey-eyed, and long since unable to say what they descend from.',
   rat_swarm: 'A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.',
