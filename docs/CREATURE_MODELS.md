@@ -685,6 +685,31 @@ the bone, the bound, the death); the forearms through the thighs in the run; the
 back to glibber; and in the death, the feet into the hips and the rags through the head. Its clips are re-keyed to clear them
 (the author asked for the arm; the gate holds every model to all of it); the look, timings, marks and hit spheres stay.
 
+What was changed, clip by clip (`creatures/ghoul_clips.py`, `ghoul_blows.py`, `ghoul_chain.py`, `ghoul_far.py`; the mesh and
+the page untouched, `build.py ghoul --redo clips`; the file 399,096 bytes before, 400,264 after with its `selfHit`). The rule
+it came to: **when a claw crosses before the face, the face gets out of its way** (the head and neck thrown up and back off the
+arm's line, the jaw a little shut, the ears laid forward), **and the claw passes under the jaw and in front of the rags**.
+- The rake: the head reared through its window and still up in the follow-through; the elbow carried out before it through the
+  window, not back against its belly, so the arm comes down in front of the rags; the claw set down a little further out.
+  Same arc, frames and marks; its claw 32 cm inside the sphere at its worst, as before.
+- The worry: the head thrown up and back as the claw comes round, the trunk turned 10 degrees further after it, the claw
+  ending higher and further out (`_across`, which the backhand starts from); 25 cm inside its sphere (21 before).
+- The worry's backhand: the head kept up until the claw has passed under its jaw, then down after it; the claw starts higher,
+  dips 15 cm and draws in 10 as it passes before the face; the rags on its chest swung aside as the arm is drawn across them;
+  its right hand's curl and spread are keyed again (a comment had swallowed them). 4 cm inside its sphere at its worst.
+- The bound: at its low strike the neck drops less and the jaw opens a little less. The bone: the neck carried up and turned as it digs, the head bent
+  down from it; at the throw the head turned to its left off the line of its own arm (the fist still opens 1.3 cm from where
+  the game looses the bone). The glibber: the ears laid forward as it throws its head back.
+- The idle's sniff and two flinches (back, left): the neck lifted and the head less dropped, so the jaw rides over the
+  shoulder; the flinches' jaw less open.
+- The run: the knees come up under it inside the arms and the elbows are carried out, so the arms swing outside the thighs.
+- The death: its body comes down 20 cm further forward of its planted hooves, so the legs fold beside it rather than up
+  into its hips; the neck is stretched out and the head lies before it, not bent down and turned into its chest; the jaw a
+  little less open, the hands set further forward. Its frames and the clench at 56 are as they were.
+
+Every clip is now clear: the deepest touch is 1.5 cm in the walk (unchanged), 1.4 in the run and the rake, 1.3 in the death,
+1.1 in the glibber, 1.0 in the worry, 0.9 in its backhand, none in the rest.
+
 ## What a full Blender adds (2026-12-02)
 
 Asked before Phase 2: whether the author's own computer, with a full Blender and its add-ons, makes the ghoul's three weak

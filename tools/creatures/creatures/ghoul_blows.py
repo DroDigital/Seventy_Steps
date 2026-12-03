@@ -16,6 +16,8 @@ from keykit import Clip
 from ghoul_clips import GAME, base
 
 
+
+
 def polar(bearing, reach, height):
     """A point about the body: `bearing` degrees to its right of straight ahead (the game's arc), `reach` out, `height` up."""
     a = radians(bearing)
@@ -130,19 +132,22 @@ def ghoul_rake(sk, mod):
         thrown = ease(p + 0.3)  # the weight thrown forward behind it
         ahead = ease((fr - 16) / (h0 - 16))  # the left hand comes up before it as the right starts round (both claws out, as its painted attack has them)
         left = -20 - (turn - turn0) * max(0.0, p) ** 0.5  # and is carried out to its left by the trunk's turn, to the arc's far end
-        c.key(fr, ease='linear', hips=(0.05 * max(0, p), -0.06 - 0.01 * go, -0.07 + 0.01 * go + 0.17 * thrown), hips_rot=(-10 + go + 11 * thrown, turn * 0.27, 0),
-              spine=(-7 + go + 9 * thrown, turn * 0.23, 0), chest=(-8 + 2 * go + 11 * thrown, turn * 0.5, -5 + 5 * go + 3 * max(0, p)), neck=(-4, -turn * 0.3, 0), head=(-7 + go, -turn * 0.52, 3 - 3 * go), jaw=(27 + 3 * go, 0, 0),
+        rear = ease((p + 0.3) / 0.6)  # the head thrown up and back off the line of its own arm as the claw comes round under its jaw (selfhit.py)
+        c.key(fr, ease='linear', hips=(0.05 * max(0, p), -0.06 - 0.01 * go, -0.07 + 0.01 * go + 0.17 * thrown), hips_rot=(-10 + go + 11 * thrown - 5 * rear, turn * 0.27, 0),
+              spine=(-7 + go + 9 * thrown - 5 * rear, turn * 0.23, 0), chest=(-8 + 2 * go + 11 * thrown - 8 * rear, turn * 0.5, -5 + 5 * go + 3 * max(0, p)), neck=(-4 - 16 * rear, -turn * 0.3, 0),
+              head=(-7 + go - 24 * rear, -turn * 0.52, 3 - 3 * go), jaw=(27 + 3 * go - 12 * rear, 0, 0),
               handR=polar(bearing, 1.02 + (reach - 0.2 - 1.02) * go - 0.14 * max(0.0, p - 0.6) / 0.4, 1.3 + (high + 0.05 - 1.3) * go - 0.07 * max(0.0, p)),
-              handR_rot=(-50 + 12 * go, -bearing, 0), curlR=(-10 + 26 * go,), spreadR=(18 - 2 * go,), elbowR=(-0.8 + 0.4 * go, 0.5 - go, -0.5 - 0.2 * go),
+              handR_rot=(-50 + 12 * go, -bearing, 0), curlR=(-10 + 26 * go,), spreadR=(18 - 2 * go,), elbowR=(-0.8 + 0.4 * go, 0.5 - go, -0.5 - 0.2 * go + 0.9 * ease(p)),
               handL=hl + (polar(left, 0.95 + 0.12 * max(0.0, p), 1.0) - hl) * ahead, handL_rot=(-34 * ahead, -left * ahead, 0), curlL=(14 * ahead,), spreadL=(16 * ahead,), elbowL=(0.6, 0.1 - 0.4 * ahead, -0.8),
-              earL=(26 + 2 * go, 0, 0), earR=(28 + 2 * go, 0, 0))
-    # follow-through: the arms carry on round and down, the trunk past its mark, the jaws snapping shut on nothing
-    c.key(h1 + 4, ease='out', hips=(0.05, -0.08, 0.12), hips_rot=(3, 11, 0), spine=(4, 10, 0), chest=(6, 22, 4), neck=(-2, -13, 0), head=(-2, -20, -3), jaw=(4, 0, 0),
-          handR=polar(-40, 0.86, 0.66), handR_rot=(-10, 40, 0), curlR=(22,), spreadR=(8,), elbowR=(-0.4, -0.5, -0.7),
+              earL=(26 + 2 * go + 10 * rear, 0, 0), earR=(28 + 2 * go + 10 * rear, 0, 0))
+    # (through the window the elbow is carried out before it, not back against its belly, so the arm comes down in front of the rags)
+    # follow-through: the arms carry on round and down, the trunk past its mark, the head still up off the arm, the jaws snapping shut on nothing
+    c.key(h1 + 4, ease='out', hips=(0.05, -0.08, 0.12), hips_rot=(3, 11, 0), spine=(4, 10, 0), chest=(6, 22, 4), neck=(-12, -13, 0), head=(-16, -20, -3), jaw=(4, 0, 0),
+          handR=polar(-40, 0.86, 0.66), handR_rot=(-10, 40, 0), curlR=(22,), spreadR=(8,), elbowR=(-0.4, -0.5, 0.2),
           handL=polar(-104, 0.98, 0.62), handL_rot=(-10, 100, 0), curlL=(18,), spreadL=(8,), elbowL=(0.6, -0.2, -0.8), earL=(16, 0, 0), earR=(18, 0, 0))
     # recovery: both hands come down before it, the right across its front; then it sets the right back where it carries it and unwinds
-    c.key(h1 + 9, ease='smooth', hips=(0.04, -0.06, 0.09), hips_rot=(2, 8, 0), spine=(3, 7, 0), chest=(5, 14, 2), neck=(0, -8, 0), head=(2, -12, -2), jaw=(8, 0, 0),
-          handR=np.array([-0.08, 0.27, 0.62]), handR_rot=(0, 20, 0), curlR=(4,), spreadR=(0,), elbowR=(-0.6, 0.1, -0.8),
+    c.key(h1 + 9, ease='smooth', hips=(0.04, -0.06, 0.09), hips_rot=(2, 8, 0), spine=(3, 7, 0), chest=(5, 14, 2), neck=(-6, -8, 0), head=(-6, -12, -2), jaw=(8, 0, 0),
+          handR=np.array([-0.08, 0.27, 0.72]), handR_rot=(0, 20, 0), curlR=(4,), spreadR=(0,), elbowR=(-0.6, 0.1, -0.8),
           handL=hl + [0.03, 0.0, -0.02], handL_rot=(0, 0, 0), curlL=(0,), spreadL=(0,), elbowL=(0.6, 0.1, -0.8), earL=(8, 0, 0), earR=(10, 0, 0))
     c.key(h1 + 13, ease='smooth', hips=(0.02, -0.04, 0.05), hips_rot=(1, 4, 0), spine=(2, 4, 0), chest=(3, 8, 1), neck=(0, -4, 0), head=(1, -6, -1), jaw=(9, 0, 0),
           handR=np.array([-0.36, 0.37, 0.48]), handR_rot=(14, 8, 0), curlR=(8,), handL=hl + [0.03, 0.0, -0.02], earL=(4, 0, 0), earR=(5, 0, 0))

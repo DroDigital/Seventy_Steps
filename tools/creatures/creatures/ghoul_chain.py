@@ -14,10 +14,11 @@ from ghoul_blows import carried, ease, polar, rest_keys
 from ghoul_clips import GAME, base
 
 
+
 def _across(b):
-    """As the first rake leaves it: the right claw swept across to its left, low, the trunk turned after it."""
-    return dict(rest_keys(b), hips=(0.02, -0.05, 0.04), hips_rot=(2, 8, 0), spine=(2, 7, 0), chest=(4, 16, 2), neck=(-2, -9, 0), head=(-3, -14, 0), jaw=(10, 0, 0),
-                handR=polar(-52, 0.82, 0.8), handR_rot=(-20, 52, 0), curlR=(18,), spreadR=(8,), elbowR=(-0.4, -0.5, -0.7), earL=(14, 0, 0), earR=(14, 0, 0))
+    """As the first rake leaves it: the right claw swept across to its left, out before it, the trunk turned after it and the head still up off the arm."""
+    return dict(rest_keys(b), hips=(0.02, -0.05, 0.04), hips_rot=(-3, 8, 0), spine=(-3, 7, 0), chest=(-1, 16, 2), neck=(-14, -9, 0), head=(-23, -14, 0), jaw=(4, 0, 0),
+                handR=polar(-40, 0.95, 1.0), handR_rot=(-20, 40, 0), curlR=(18,), spreadR=(8,), elbowR=(-0.4, -0.5, -0.7), earL=(14, 0, 0), earR=(14, 0, 0))
 
 
 def _flung(b):
@@ -44,12 +45,13 @@ def ghoul_worry(sk, mod):
     for fr in range(wound + 1, h1 + 1):
         p, back = (fr - h0) / span, h0 - fr
         bearing = max(a1, a0 + (a1 - a0) * p if p >= 0 else a0 - rate * back - slow * (back / (h0 - wound)) ** 2)
-        turn = -32 + 62 * ease((fr - wound - 1) / (h1 - wound - 1))
+        turn = -32 + 72 * ease((fr - wound - 1) / (h1 - wound - 1))
         go, thrown = ease((fr - wound) / (h0 - wound)), ease(p + 0.3)
-        c.key(fr, ease='linear', hips=(0.03 - 0.03 * go, -0.05, -0.05 + 0.12 * thrown), hips_rot=(-6 + 8 * thrown, turn * 0.27, 0), spine=(-4 + 6 * thrown, turn * 0.23, 0),
-              chest=(-5 + 8 * thrown, turn * 0.5, -4 + 4 * go), neck=(-3, -turn * 0.3, 0), head=(-4, -turn * 0.5, 0), jaw=(18 + 8 * go, 0, 0),
-              handR=polar(bearing, 0.98 + (reach - 0.14 - 0.98) * go - 0.14 * max(0.0, p - 0.5) / 0.5, 1.2 + (high + 0.04 - 1.2) * go - 0.1 * max(0.0, p)),
-              handR_rot=(-45 + 10 * go, -bearing, 0), curlR=(-8 + 24 * go,), spreadR=(16,), elbowR=(-0.8 + 0.4 * go, 0.4 - 0.9 * go, -0.5 - 0.2 * go),
+        rear = ease((p + 0.35) / 0.6)  # the head thrown up and back off the line of its own arm, the claw raked across under its jaw (selfhit.py)
+        c.key(fr, ease='linear', hips=(0.03 - 0.03 * go, -0.05, -0.05 + 0.12 * thrown), hips_rot=(-6 + 8 * thrown - 5 * rear, turn * 0.27, 0), spine=(-4 + 6 * thrown - 5 * rear, turn * 0.23, 0),
+              chest=(-5 + 8 * thrown - 8 * rear, turn * 0.5, -4 + 4 * go), neck=(-3 - 14 * rear, -turn * 0.3, 0), head=(-4 - 22 * rear, -turn * (0.5 - 0.3 * rear), 0), jaw=(18 + 8 * go - 12 * rear, 0, 0),
+              handR=polar(bearing, 0.98 + (reach - 0.14 - 0.98) * go - 0.08 * max(0.0, p - 0.5) / 0.5, 1.2 + (high + 0.04 - 1.2) * go - 0.05 * rear),
+              handR_rot=(-45 + 10 * go, -bearing, 0), curlR=(-8 + 24 * go,), spreadR=(16,), elbowR=(-0.8 + 0.4 * go, 0.4 - 0.7 * go, -0.5 - 0.2 * go),
               earL=(22, 0, 0), earR=(26, 0, 0))
     c.key(f, ease='out', **_across(b))
     carried(c, m['motion']['window'], lift=0.04, reach=0.03, tuck=12, hands='L')
@@ -68,20 +70,28 @@ def ghoul_worry_2(sk, mod):
     c = Clip('ghoul_worry_2', f, base=b)
     c.key(0, **_across(b))
     wound = h0 - 6
-    c.key(wound, ease='smooth', hips=(0.02, -0.05, 0.03), hips_rot=(2, 9, 0), spine=(2, 8, 0), chest=(3, 19, 2), neck=(-2, -10, 0), head=(-4, -17, 0), jaw=(16, 0, 0),
-          handR=polar(-62, 0.84, 0.92), handR_rot=(-30, 62, 0), curlR=(-4,), spreadR=(14,), elbowR=(-0.4, -0.4, -0.7), earL=(20, 0, 0), earR=(20, 0, 0))
+    c.key(wound, ease='smooth', hips=(0.02, -0.05, 0.03), hips_rot=(0, 9, 0), spine=(0, 8, 0), chest=(1, 19, 2), neck=(-18, -10, 0), head=(-28, -17, 0), jaw=(10, 0, 0),
+          handR=polar(-62, 0.84, 1.0), handR_rot=(-30, 62, 0), curlR=(-4,), spreadR=(14,), elbowR=(-0.4, -0.4, -0.7), earL=(28, 0, 0), earR=(28, 0, 0))
     span, rate = h1 - h0, (a1 - a0) / (h1 - h0)
     for fr in range(wound + 1, h1 + 1):
         p, back = (fr - h0) / span, h0 - fr
         bearing = min(a1, max(-66.0, a0 + (a1 - a0) * p if p >= 0 else a0 - rate * back * (1 - back / (2.0 * (h0 - wound)))))
         turn = 36 - 66 * ease((fr - wound - 1) / (h1 - wound - 1))
         go, thrown = ease((fr - wound) / (h0 - wound)), ease(p + 0.3)
-        c.key(fr, ease='linear', hips=(0.02 - 0.04 * thrown, -0.05, 0.03 + 0.05 * thrown), hips_rot=(2, turn * 0.25, 0), spine=(2, turn * 0.22, 0), chest=(3, turn * 0.53, 2 - 4 * thrown),
-              neck=(-2, -turn * 0.3, 0), head=(-4, -turn * 0.5, 0), jaw=(16 + 8 * go, 0, 0),
-              handR=polar(bearing, 0.84 + (reach - 0.16 - 0.84) * go - 0.3 * go * max(0.0, min(1.0, (10 - bearing) / 60)), 0.92 + (high + 0.03 - 0.92) * go), handR_rot=(-30, -bearing, 0),  # (across its own chest the arm is shorter) curlR=(-4 + 14 * go,), spreadR=(14,),
-              elbowR=(-0.4 - 0.3 * go, -0.4 + 0.2 * go, -0.7 + 0.1 * go), earL=(20, 0, 0), earR=(20, 0, 0))
+        rear = 1 - ease((p - 0.7) / 0.5)  # the head kept up and back off the arm's line until the backhand has passed under its jaw, then down after it
+        under = go * max(0.0, 1 - abs(bearing) / 40)  # and the claw dipped and drawn in as it passes before it, under the jaw (selfhit.py)
+        c.key(fr, ease='linear', hips=(0.02 - 0.04 * thrown, -0.05, 0.03 + 0.05 * thrown), hips_rot=(2 - 2 * rear, turn * 0.25, 0), spine=(2 - 2 * rear, turn * 0.22, 0),
+              chest=(3 - 2 * rear, turn * 0.53, 2 - 4 * thrown), neck=(-2 - 16 * rear, -turn * 0.3, 0), head=(-4 - 24 * rear, -turn * 0.5, 0), jaw=(16 + 8 * go - 6 * rear, 0, 0),
+              handR=polar(bearing, 0.84 + (reach - 1.0) * go - 0.37 * go * max(0.0, min(1.0, (10 - bearing) / 60)) - 0.1 * under, 1.0 + (high - 1.06) * go - 0.15 * under), handR_rot=(-30, -bearing, 0),
+              curlR=(-4 + 14 * go,), spreadR=(14,), elbowR=(-0.4 - 0.3 * go, -0.4 + 0.2 * go, -0.7 + 0.7 * go), earL=(28, 0, 0), earR=(28, 0, 0))  # (across its own chest the arm is shorter)
     c.key(f, ease='out', **_flung(b))
     carried(c, m['motion']['window'], lift=0.04, reach=0.03, tuck=12, hands='L')
+
+    def rags(fr, ch):  # the rags on its chest swung aside by the arm drawn across them
+        w = ease((fr - 2) / 6) * (1 - ease((fr - 18) / 8))
+        ch.add('ragA', (0, 0, -15 * w))
+        ch.add('ragB', (0, 0, -10 * w))
+    c.layer(rags)
     c.mark(hit0=h0, hit1=h1)
     return c
 
@@ -99,7 +109,7 @@ def _pounce(c, b, m, start, crouch, lift, trail):
           handL=hl + [0, 0, -0.07], handR=hr + [0, 0, -0.07], curlL=(10,), curlR=(10,), earL=(-16, 0, 0), earR=(-16, 0, 0))
     c.key(lo + 2, ease='in', hips=(0, -0.03, 0.05), hips_rot=(6, 0, 0), spine=(-3, 0, 0), chest=(-6, 0, 0), neck=(-6, 0, 0), head=(-10, 0, 0), jaw=(26, 0, 0),
           handL=hl + [-0.12, 0.3, 0.36], handR=hr + [0.12, 0.3, 0.36], handL_rot=(-22, 0, 0), handR_rot=(-22, 0, 0), curlL=(14,), curlR=(14,), spreadL=(10,), spreadR=(10,))
-    c.key(h0, ease='linear', hips=(0, -0.02 - 0.05 * low, 0.2), hips_rot=(8 + 5 * low, 0, 0), spine=(0, 0, 0), chest=(-2, 0, 0), neck=(-4 + 8 * low, 0, 0), head=(-9 + 6 * low, 0, 0), jaw=(38, 0, 0),
+    c.key(h0, ease='linear', hips=(0, -0.02 - 0.05 * low, 0.2), hips_rot=(8 + 5 * low, 0, 0), spine=(0, 0, 0), chest=(-2, 0, 0), neck=(-4 + 4 * low, 0, 0), head=(-9 + 6 * low, 0, 0), jaw=(38 - 8 * low, 0, 0),
           handL=hl + [-0.17, 0.46 - 0.1 * low, 0.6], handR=hr + [0.17, 0.46 - 0.1 * low, 0.6], handL_rot=(-28, 0, 0), handR_rot=(-28, 0, 0), curlL=(10,), curlR=(10,), spreadL=(14,), spreadR=(14,),
           earL=(-18, 0, 0), earR=(-18, 0, 0))
     c.key(h1, ease='linear', hips=(0, -0.08, 0.25), hips_rot=(6, 0, 0), spine=(4, 0, 0), chest=(4, 0, 0), neck=(0, 3, 0), head=(-2, 8, 5), jaw=(-1, 0, 0),

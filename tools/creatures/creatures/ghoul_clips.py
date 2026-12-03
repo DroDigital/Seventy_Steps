@@ -55,7 +55,7 @@ def idle(sk, mod):
     c.key(56, head=(4, 13, 9), neck=(0, 6, 2), jaw=(0, 0, 0), ease='smooth')
     c.key(84, head=(-13, 3, -2), neck=(-5, 0, 0), jaw=(9, 0, 0), ease='smooth')
     c.key(100, head=(-11, -2, -3), neck=(-4, -2, 0), jaw=(6, 0, 0), ease='smooth')
-    c.key(128, head=(5, -11, -4), neck=(1, -4, -1), jaw=(0, 0, 0), ease='smooth')
+    c.key(128, head=(1, -11, -4), neck=(-2, -4, -1), jaw=(0, 0, 0), ease='smooth')  # (the neck lifted as it looks aside: the jaw rides over the shoulder)
     c.key(150, head=(0, 0, 0), neck=(0, 0, 0), jaw=(0, 0, 0), ease='smooth')
     # the claws knead the ground, one hand and then the other
     for start, side in ((16, 'L'), (92, 'R')):
@@ -136,12 +136,14 @@ def _run_life(u, ch):
     ch.add('jaw', (10 + 7 * sin(a + 1.2), 0, 0))  # it runs open-mouthed
     ch.add('earL', (24 + 6 * fold, 0, 0))
     ch.add('earR', (20 + 8 * fold, 0, 0))  # ears laid back
-    ch['kneeL'] = (0.85, 0.1, 1.0)  # the knees come up outside the ribs as it gathers, not through them
-    ch['kneeR'] = (-0.85, 0.1, 1.0)
+    ch['kneeL'] = (0.4, 0.1, 1.0)  # the knees come up under it, inside the arms, as it gathers
+    ch['kneeR'] = (-0.4, 0.1, 1.0)
+    ch['elbowL'] = (0.9, 0.1, -0.4)  # and the elbows are carried out, so the arms swing back outside the thighs (selfhit.py)
+    ch['elbowR'] = (-0.9, 0.1, -0.4)
 
 
 walk = gait('walk', 54, 0.9, 0.68, {'hoofL': 0.0, 'handL': 0.25, 'hoofR': 0.5, 'handR': 0.75}, (0.1, 0.075), {'hand_in': 0.9}, _walk_life)
-run = gait('run', 32, 2.1, 0.34, {'handL': 0.0, 'handR': 0.09, 'hoofR': 0.48, 'hoofL': 0.6}, (0.16, 0.14), {'hand_in': 0.86, 'hoof_z': 0.1, 'hand_z': 0.05}, _run_life)
+run = gait('run', 32, 2.1, 0.34, {'handL': 0.0, 'handR': 0.09, 'hoofR': 0.48, 'hoofL': 0.6}, (0.16, 0.14), {'hand_in': 0.95, 'hoof_z': 0.1, 'hand_z': 0.05}, _run_life)
 
 
 def turn(sk, mod):
@@ -187,8 +189,8 @@ def _flinch(name, frames, peak, **at_peak):
 
 
 hurt_front = _flinch('hurt_front', 24, 4, hips=(0.0, 0.01, -0.05), chest=(-9, 0, 2), neck=(-8, 0, 0), head=(-17, 5, 4), jaw=(15, 0, 0), earL=(22, 0, 0), earR=(18, 0, 0))
-hurt_back = _flinch('hurt_back', 26, 5, hips=(0.0, -0.03, 0.06), spine=(6, 0, 0), chest=(10, 0, -2), neck=(4, 0, 0), head=(13, -4, 0), jaw=(9, 0, 0), earL=(-8, 0, 0), earR=(-10, 0, 0))
-hurt_left = _flinch('hurt_left', 24, 4, hips=(-0.035, -0.03, 0.0), hips_rot=(0, -4, -5), chest=(3, -9, -8), neck=(0, -8, -4), head=(4, -14, -8), jaw=(12, 0, 0), earL=(16, 0, 0))
+hurt_back = _flinch('hurt_back', 26, 5, hips=(0.0, -0.03, 0.06), spine=(6, 0, 0), chest=(10, 0, -2), neck=(-3, 0, 0), head=(9, -4, 0), jaw=(4, 0, 0), earL=(-8, 0, 0), earR=(-10, 0, 0))
+hurt_left = _flinch('hurt_left', 24, 4, hips=(-0.035, -0.03, 0.0), hips_rot=(0, -4, -5), chest=(3, -9, -8), neck=(-8, -8, -4), head=(-1, -13, -8), jaw=(5, 0, 0), earL=(16, 0, 0))
 hurt_right = _flinch('hurt_right', 22, 5, hips=(0.03, -0.035, 0.0), hips_rot=(0, 5, 6), chest=(4, 11, 7), neck=(0, 6, 5), head=(-3, 16, 6), jaw=(14, 0, 0), earR=(20, 0, 0))
 
 
@@ -222,20 +224,20 @@ def death(sk, mod):
     c.key(0, **zero)
     c.key(6, ease='out', hips=(0.0, 0.03, -0.07), hips_rot=(-5, 0, 0), spine=(-6, 0, 0), chest=(-13, -3, 3), neck=(-8, 0, 0), head=(-24, -6, 5), jaw=(24, 0, 0),
           handL=hl + [0, 0.05, 0], handR=hr + [0, 0.12, -0.04], handL_rot=(8, 0, 0), handR_rot=(20, 0, 0), curlL=(18,), curlR=(30,), earL=(24, 0, 0), earR=(20, 0, 0))
-    c.key(20, ease='in', hips=(-0.05, -0.2, 0.05), hips_rot=(6, -3, -7), spine=(14, 0, -4), chest=(15, -6, -9), neck=(4, 0, 0), head=(2, -12, -6), jaw=(18, 0, 0),
-          handL=hl + [0.1, 0.0, 0.02], handR=hr + [-0.22, 0.0, -0.1], handL_rot=(0, 0, 0), handR_rot=(0, 25, 0), curlL=(6,), curlR=(22,),
+    c.key(20, ease='in', hips=(-0.05, -0.18, 0.12), hips_rot=(6, -3, -7), spine=(14, 0, -4), chest=(15, -6, -9), neck=(-12, 0, 0), head=(0, -12, -6), jaw=(12, 0, 0),
+          handL=hl + [0.1, 0.0, 0.07], handR=hr + [-0.22, 0.0, -0.05], handL_rot=(0, 0, 0), handR_rot=(0, 25, 0), curlL=(6,), curlR=(22,),
           elbowL=(0.7, 0.4, -0.6), elbowR=(-0.8, 0.5, -0.3), kneeL=(0.6, 0.1, 0.8), kneeR=(-0.6, 0.1, 0.8), earL=(6, 0, 0), earR=(10, 0, 0))
-    c.key(32, ease='in', hips=(-0.04, -0.56, 0.12), hips_rot=(4, -4, -9), spine=(26, 0, -6), chest=(22, -8, -12), neck=(10, -6, 0), head=(26, -24, -14), jaw=(27, 0, 0),
-          handL=hl + [0.22, -0.17, 0.02], handR=hr + [-0.3, -0.17, -0.2], handL_rot=(0, -20, 0), handR_rot=(0, 40, 0), curlL=(10,), curlR=(14,),
+    c.key(32, ease='in', hips=(-0.04, -0.48, 0.32), hips_rot=(4, -4, -9), spine=(26, 0, -6), chest=(22, -8, -12), neck=(-30, -6, 0), head=(4, -16, -14), jaw=(24, 0, 0),
+          handL=hl + [0.22, -0.17, 0.17], handR=hr + [-0.3, -0.17, -0.05], handL_rot=(0, -20, 0), handR_rot=(0, 40, 0), curlL=(10,), curlR=(14,),
           elbowL=(0.8, 0.7, -0.4), elbowR=(-0.9, 0.7, -0.1), kneeL=(1.0, 0.25, 0.3), kneeR=(-1.0, 0.25, 0.3), earL=(0, 0, 0), earR=(0, 0, 0))
-    c.key(38, ease='out', hips=(-0.04, -0.525, 0.12), hips_rot=(3, -4, -11), spine=(24, 0, -7), chest=(20, -8, -13), neck=(8, -8, 0), head=(20, -28, -16), jaw=(22, 0, 0),
-          handL=hl + [0.24, -0.17, 0.02], handR=hr + [-0.32, -0.17, -0.22], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(12,), curlR=(10,),
+    c.key(38, ease='out', hips=(-0.04, -0.445, 0.32), hips_rot=(3, -4, -11), spine=(24, 0, -7), chest=(20, -8, -13), neck=(-30, -8, 0), head=(2, -20, -16), jaw=(18, 0, 0),
+          handL=hl + [0.24, -0.17, 0.17], handR=hr + [-0.32, -0.17, -0.07], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(12,), curlR=(10,),
           elbowL=(0.8, 0.7, -0.4), elbowR=(-0.9, 0.7, -0.1), kneeL=(1.0, 0.25, 0.3), kneeR=(-1.0, 0.25, 0.3))
-    lying = dict(hips=(-0.05, -0.565, 0.12), hips_rot=(3, -5, -17), spine=(27, 0, -8), chest=(22, -9, -15), neck=(10, -10, 0), head=(27, -33, -18), jaw=(28, 0, 0),
-                 handL=hl + [0.25, -0.17, 0.02], handR=hr + [-0.33, -0.17, -0.23], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(8,), curlR=(8,),
+    lying = dict(hips=(-0.05, -0.485, 0.32), hips_rot=(3, -5, -17), spine=(27, 0, -8), chest=(22, -9, -15), neck=(-35, -10, 0), head=(2, -23, -18), jaw=(24, 0, 0),
+                 handL=hl + [0.25, -0.17, 0.17], handR=hr + [-0.33, -0.17, -0.08], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(8,), curlR=(8,),
                  elbowL=(0.8, 0.7, -0.4), elbowR=(-0.9, 0.7, -0.1), kneeL=(1.0, 0.25, 0.3), kneeR=(-1.0, 0.25, 0.3), earL=(-6, 0, 0), earR=(-10, 0, 0))
     c.key(48, ease='smooth', **lying)
-    c.key(56, ease='smooth', **{**lying, 'curlL': (30,), 'jaw': (24, 0, 0), 'handL_rot': (0, -22, 6)})  # a last clench of the left hand
+    c.key(56, ease='smooth', **{**lying, 'curlL': (30,), 'jaw': (20, 0, 0), 'handL_rot': (0, -22, 6)})  # a last clench of the left hand
     c.key(66, ease='smooth', **lying)
     c.key(f, ease='hold', **lying)
     for a in ('hoofL', 'hoofR'):
