@@ -178,7 +178,7 @@ describe('ghouls in the arena, with blows of their own', () => {
 
 describe('the bot still fells each standard enemy whose blows are its own (2026-12-02, Phase 3)', () => {
   /** Each creature, and the mind it is fought with (a Being from Beyond is there only to a mind sunk past its floor). */
-  const FELLED: readonly (readonly [string, number | undefined])[] = [['reanimated_corpse', undefined], ['cthulhu_cultist', undefined], ['exham_troglodyte', undefined], ['rat_swarm', undefined]];
+  const FELLED: readonly (readonly [string, number | undefined])[] = [['reanimated_corpse', undefined], ['cthulhu_cultist', undefined], ['exham_troglodyte', undefined], ['rat_swarm', undefined], ['being_from_beyond', 10]];
 
   it.each(FELLED)('%s, from near and from far', (id, sanity) => {
     for (const start of [5, 9, 15]) {

@@ -1258,6 +1258,10 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   frames are gaunt (no number changed); the rats' line under UNMADE no longer says fire turns them, which only their field note said; of
   the corpse's Part III only the knocking is kept, its thing drawn as a caricature. Each creature's sheet says where its tale chose.
 - **The exceptions** (`EXCEPT` in tests/foeMovesets.test.ts, the reasons in the sheet): the rat swarm (a swarm: one blow, its hundred mouths;
-  the brain lets a swarm repeat it, systems/foeChoice.ts, where "never twice running" would leave it mute after its first bite), and, as their
-  blows are written, those that work on the mind alone (tests/foesStrike's `MIND_ONLY`). Each strikes only blows of its own and keeps the budget; the set's shape
+  the brain lets a swarm repeat it, systems/foeChoice.ts, where "never twice running" would leave it mute after its first bite), the Being from
+  Beyond and, as its blows are written, the moon-bog wraith (tests/foesStrike's `MIND_ONLY`). Each strikes only blows of its own and keeps the budget; the set's shape
   (five, two near, two far, a chain, a quick and a heavy) and two blows at every distance are not asked of them.
+- **The Being from Beyond** keeps its two jobs as two blows of its own at the old weights (the launch that devours, the filaments all round):
+  its tale's harm is the seeing, which its dread already is, so it is given no cry; its passing through solids is not given it (no standard
+  enemy's blow passes a wall). Its quiver is slower and closer than Yeb's tendrils, whose shape it first had. Its body is the tale's
+  "inky", "jellyish" jelly, not its frames' pale jellyfish with a domed bell (the author's rule above): no bell, no count of filaments.

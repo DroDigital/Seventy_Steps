@@ -31,7 +31,7 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 
 /** Still on the shared blows (docs/CREATURE_MODELS.md §10 gives each its own in turn). This list may only shrink: take a creature out as its moveset is written. */
 const SHARED_STILL = [
-  'albino_penguin', 'beast_in_the_cave', 'being_from_beyond', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
+  'albino_penguin', 'beast_in_the_cave', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
   'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'innsmouth_hybrid', 'kn_yan_dweller', 'man_of_leng',
   'martense_degenerate', 'mi_go', 'moon_beast', 'moon_bog_wraith', 'nameless_city_reptile', 'night_gaunt', 'serpent_man', 'shantak', 'shoggoth',
   'star_spawn', 'thousand_young', 'venusian_man_lizard', 'wamp', 'winged_hybrid', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
@@ -44,6 +44,7 @@ const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   cthulhu_cultist: ['sweep', 'lunge', 'combo'],
   exham_troglodyte: ['bite', 'grab'],
   rat_swarm: ['bite'],
+  being_from_beyond: ['grab', 'tentacle_burst'],
 };
 
 /**
@@ -58,6 +59,7 @@ const WEIGHS: Readonly<Record<string, number>> = {
   cthulhu_cultist: 6.5, // its sweep, lunge and chain of three had 5.4 (its two blows from afar are cries since 2026-12-03, its tale's)
   exham_troglodyte: 3.8, // its bite and grab had 2.3
   rat_swarm: 0.9, // as its bite
+  being_from_beyond: 2.6, // as its grab and tentacles
 };
 
 /**
@@ -68,6 +70,7 @@ const WEIGHS: Readonly<Record<string, number>> = {
  */
 const EXCEPT: Readonly<Record<string, string>> = {
   rat_swarm: 'a swarm: its hundred mouths are one blow, struck again and again ("the lean, filthy, ravenous army which had swept all before it and devoured"); it has no heavy blow, no chain, and nothing it throws or cries',
+  being_from_beyond: 'it works on the mind (foesStrike: unseen by the sane, and by its tale "it was the seeing that made the poor devils scream so"); to a mind sunk far enough to see it, it launches itself and devours, and its filaments quiver; it throws nothing and cries nothing',
 };
 /** The standard enemies tests/foesStrike.test.ts lists as working on the mind alone (`MIND_ONLY`), the harmless penguin among them. */
 const MIND = ['albino_penguin', 'being_from_beyond', 'moon_bog_wraith'];
@@ -81,12 +84,12 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'exham_troglodyte', 'rat_swarm']);
+    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'exham_troglodyte', 'rat_swarm', 'being_from_beyond']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WEIGHS).sort()).toEqual(own.map((d) => d.id).sort());
-    expect(SHARED_STILL.length).toBeLessThanOrEqual(39);
+    expect(SHARED_STILL.length).toBeLessThanOrEqual(38);
   });
 
   it('the exceptions are the swarms and those that work on the mind alone, no other, each with its reason', () => {

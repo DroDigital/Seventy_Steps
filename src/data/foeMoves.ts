@@ -6,11 +6,12 @@
  * here has a quick blow, a heavy one and a chain at close quarters, and two blows from afar that take their turn in a pack
  * (systems/foeChoice.ts), unless its tale forbids it (a swarm, and those that work on the mind alone: their reasons are in
  * tests/foeMovesets.test.ts); none winds up quicker than data/foePace.ts allows, and none weighs more than the blow it is built on, so the
- * set shares the budget the shared blows had. By roster id, kept tier by tier (2026-12-02, Phase 3: data/foeMovesLesser.ts), gathered here.
+ * set shares the budget the shared blows had. By roster id, kept tier by tier (2026-12-02, Phase 3: data/foeMovesLesser.ts, data/foeMovesGreater.ts), gathered here.
  * Pure data: no Three.js.
  */
 
 import type { OwnTable } from './bossMoveKit';
+import { GREATER_FOE_MOVES } from './foeMovesGreater';
 import { LESSER_FOE_MOVES } from './foeMovesLesser';
 
-export const FOE_MOVES = { ...LESSER_FOE_MOVES } as const satisfies OwnTable;
+export const FOE_MOVES = { ...LESSER_FOE_MOVES, ...GREATER_FOE_MOVES } as const satisfies OwnTable;

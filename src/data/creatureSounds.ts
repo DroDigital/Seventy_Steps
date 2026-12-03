@@ -116,7 +116,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   shantak: s('raven', 'shriek', 'bat', 'dieBig', 0.5, 0.6),
   formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75, { tentacle_burst: 'slime', grab: 'slime' }),
   yekubian: s('chant', 'wail', 'shriek', 'dieMid', 0.6, 0.7),
-  being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3),
+  being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3, { being_devour: 'slime', being_quiver: 'whip' }), // (2026-12-02, its own blows)
   thousand_young: s('beast', 'troll', 'squeal', 'dieSlime', 0.75, 0.85),
   // The named
   colour_out_of_space: s('choral', 'wail', 'bat', 'dieBreath', 1.4, 1.6),

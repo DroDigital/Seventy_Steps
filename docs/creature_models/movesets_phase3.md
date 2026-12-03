@@ -13,7 +13,7 @@ when it does not sweep; its reach and radius in metres and the height of its cen
 blow; damage and poise at the creature's own `damage` (the mildest land it lives in; a harder land presses it, data/regionPress.ts).
 
 Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist) · [the Exham troglodyte](#the-exham-troglodyte) ·
-[the rat swarm](#the-rat-swarm)
+[the rat swarm](#the-rat-swarm) · [the Being from Beyond](#the-being-from-beyond)
 
 ## The reanimated corpse
 
@@ -205,3 +205,42 @@ its prey; it has no heavy blow, no chain, and nothing it throws or cries, and th
 - **Its budget**: 0.85 of power against the bite's 0.9.
 - **Its model must have**: `jaw`, the part each member's bite is made by (a swarm's model is one rat, lean, filthy and large for a rat,
   its members instances of it, docs/CREATURE_MODELS.md "The formats"). No anchor: it looses nothing.
+
+## The Being from Beyond
+
+**Its tale.** "From Beyond" (The Fantasy Fan, June 1934), read on 2026-12-02 in americanliterature.com's text and in the passage a
+Yog-Sothoth wiki prints, checked against each other (Project Gutenberg's transcription of the issue and hplovecraft.com would not load
+that day). Both print "jellyfish" where the corrected text reads "jellyish"; the wiki prints "loath some" for "loathsome".
+
+- "Foremost among the living objects were inky, jellyish monstrosities which flabbily quivered in harmony with the vibrations from the
+  machine." "They were present in loathsome profusion, and I saw to my horror that they overlapped; that they were semi-fluid and capable
+  of passing through one another and through what we knew as solids." "These things were never still, but seemed ever floating about
+  with some malignant purpose." "Sometimes they appeared to devour one another, the attacker launching itself at its victim and
+  instantaneously obliterating the latter from sight."
+- Tillinghast: "They didn't hurt the servants - it was the seeing that made the poor devils scream so."
+- Its field note (unchanged): "a jelly in the corner of the eye that is always there and always hungry. It is seen only by a mind that
+  cannot rest."
+
+**Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): its body is the tale's, "inky" and "jellyish", "semi-fluid",
+a thing that "flabbily quivered", not its painted frames' pale lavender jellyfish with a domed bell and trailing tentacles: so its model has
+no bell and no count of limbs, an inky jelly that draws out threads as it quivers. Its field note ("a jelly in the corner of the eye")
+agrees with the tale; no number of its blows changed.
+
+**Its exception**: it works on the mind (tests/foesStrike.test.ts `MIND_ONLY`): unseen by the sane, and by its tale the seeing is the
+harm, which its dread already is. To a mind sunk far enough to see it, it launches itself and devours, and its filaments quiver; it throws
+nothing and cries nothing. Its tale's passing through solids is not given it: no blow of a standard enemy passes a wall (systems/walled.ts).
+
+| attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
+|---|---|---|---|---|---|---|---|---|
+| `being_devour` | close, the heavy (the old grab: no guard holds it) | the mass launches itself and closes over its prey | 88, 36–44 | 25° to -25°, 1.03 m, r 0.67, 0.98 m up | 1.4 m | 31, 13 | slime | a blot swelling, an eye at the wound |
+| `being_quiver` | close, all round (the old tentacles' job) | its filaments quiver out all round it at once | 90, 40–58 | all round, 1.44 m, r 0.93, 0.98 m up | none | 26, 22 | whip | its own line: a lash in two beats, an eye |
+
+- **How it chooses**: both within 2.9 m, never twice running, so it gives them in turn; it closes in to do so.
+- **Its budget**: 2.6 of power, as its grab and tentacles had.
+
+**Its model must have** (a soft body, docs/CREATURE_MODELS.md "The formats"):
+
+| name | kind | where | used by |
+|---|---|---|---|
+| `mass` | part | the inky, semi-fluid jelly that is its body | `being_devour` |
+| `filaments` | part | the threads its jelly draws out as it quivers ("flabbily quivered"), as one part | `being_quiver` |

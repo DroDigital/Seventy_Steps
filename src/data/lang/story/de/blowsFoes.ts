@@ -41,4 +41,8 @@ export const DE_BLOWSFOES: StoryTable = {
   rat_swarm: {
     "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.": "Hundert Mäuler nagen, während der Schwarm über eure Füße läuft. Rollt hinaus, und schlagt zu, während er wimmelt.",
   },
+  being_from_beyond: {
+    "It launches itself and closes over you, as the things beyond devour one another. No guard holds it; roll as it gathers.": "Es wirft sich auf euch und schließt sich über euch, wie die Dinge von jenseits einander verschlingen. Kein Block hält es; rollt, wenn es sich sammelt.",
+    "Its filaments quiver out all round it at once. Step back past their reach, or roll through them.": "Seine Fäden zucken auf einmal rings um es hervor. Tretet über ihre Reichweite zurück, oder rollt durch sie hindurch.",
+  },
 };
