@@ -732,7 +732,7 @@ be a source under §5 and need its own licence read. None was used. Those that b
 |---|---|---|
 | unwrap and pack | Zeeks Auto UV Unwrap, UV Islands Edge (both call Blender's own unwrap and packer) | UniV, Mio3 UV, Magic UV, rmKitUV, Texel Density Checker |
 | remesh and retopology | MMGpy (the MMG library), Simply Loopy, LODGen | PolyQuilt, TopoPot, Bsurfaces, EdgeFlowDraw |
-| rig and weights | none makes weights; Deform to Corrective and Corrective Shape Keys make shape keys (the format's `morphs`, not built) | EasyWeight, CloudRig, the weight copiers |
+| rig and weights | none makes weights; Deform to Corrective and Corrective Shape Keys make shape keys (the format's `morphs`, built since 2026-12-03 from code alone, `tools/creatures/morphs.py`) | EasyWeight, CloudRig, the weight copiers |
 | baking | PAWS: Bakery, The Better Baker, Attribute Baker (not tried: no weak stage is a bake) | Bake Preflight |
 
 **The build as it stands, run there.** Inside that Blender, headless (`tools/creatures/in_blender.py`), in 13 seconds; pip's

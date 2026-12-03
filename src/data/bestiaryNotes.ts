@@ -49,7 +49,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   shantak: 'A horse-headed, scaly, bat-winged bird the size of an elephant, ridden by the Men of Leng. Light drives it off. It does not care for a lamp.',
   formless_spawn: "Tsathoggua's spawn: a black mass that spreads and draws back, taking its shape from the last thing it ate. Fire is the one thing it prefers not to.",
   yekubian: 'A being from the planet Yekub, who understood the human body better than its owner did, and spoke through the hum of the lamp.',
-  being_from_beyond: 'What Tillinghast\'s resonator brought into sight: a jelly in the corner of the eye that is always there and always hungry. It is seen only by a mind that cannot rest.',
+  being_from_beyond: 'What Tillinghast\'s resonator brought into sight: an inky jelly afloat at a man\'s chest, never still, quivering, trailing threads of itself, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.',
   thousand_young: "The Thousand Young of the Black Goat: black, rubbery, cloven-footed, ropy with tentacles. They are the Goat's brood, and the woods' answer to the farmer who cuts a tree.",
   // The named
   colour_out_of_space: 'Not a monster so much as a stain on the idea of colour. It drinks the life out of the land, and paints the dying in a shade that does not exist.',
