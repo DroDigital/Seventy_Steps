@@ -294,7 +294,7 @@ rest pose.
 
 | in the meta | what it is | built |
 |---|---|---|
-| `plan` | jointed, winged, limbed, serpent, soft, swarm, colossus or form | jointed |
+| `plan` | jointed, winged, limbed, serpent, soft, swarm, colossus or form | jointed (the ghoul, the reanimated corpse, the cultist, the troglodyte) |
 | `height`, `radius` | the capsule it was built to (data/bodies.ts; a test compares them) | yes |
 | `bones[]` | name, parent, rest translation, rotation, scale; at most 64 (128 for a horror) | yes |
 | `anchors[]` | a named point on a bone: eyes, muzzle, palms, hooves; later a bolt's origin (§9) | yes |

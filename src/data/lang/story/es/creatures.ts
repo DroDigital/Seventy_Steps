@@ -109,7 +109,7 @@ export const ES_CREATURES: StoryTable = {
   exham_troglodyte: {
     "Exham Priory Troglodyte": "Troglodita del priorato de Exham",
     "The Rats in the Walls": "Las ratas de las paredes",
-    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: pale, grey-eyed, and long since unable to say what they descend from.": "Bajo el priorato de Exham, los sótanos y las ratas son un mismo cuento. Esto es lo que guardaban las ratas: pálidos, de ojos grises, y hace mucho incapaces de decir de qué descienden.",
+    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: men gone on all fours, fattened in the pens, pale and fungous, grey-eyed, and long since unable to say what they descend from.": "Bajo el priorato de Exham, los sótanos y las ratas son un mismo cuento. Esto guardaban las ratas: hombres a cuatro patas, cebados en los corrales, pálidos y fungosos, de ojos grises, incapaces ya de decir de qué descienden.",
   },
   rat_swarm: {
     "Rat Swarm": "Enjambre de ratas",

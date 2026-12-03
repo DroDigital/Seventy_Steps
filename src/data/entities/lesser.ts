@@ -124,7 +124,7 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'exham_troglodyte', name: 'Exham Priory Troglodyte', source: 'The Rats in the Walls', regions: ['hub'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'pallid', scale: 1.8, eyes: 2 },
+    sprite: { silhouette: 'hunched', palette: 'pallid', scale: 1.8, eyes: 2 }, model: { asset: 'exham_troglodyte' },
     behavior: { archetype: 'pack_hunter', attacks: ['trog_gnaw', 'trog_drag', 'trog_frenzy', 'trog_gibber', 'trog_skull'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(130, 34, 14, 3.8, 0.3, 2), drops: { echoes: 50 }, insightOnSight: 0,
   },

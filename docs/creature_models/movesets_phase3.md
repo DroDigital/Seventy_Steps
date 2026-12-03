@@ -145,7 +145,9 @@ Walls") on 2026-12-02. The tale's drove is found as bones; the game's troglodyte
   last twenty or more generations".
 - Delapore, gone down to what his line was, is found "crouching in the blackness over the plump, half-eaten body of Captain Norrys",
   babbling down the ages to "Ungl . . . nngl . . . rrrlh . . . chchch".
-- Its field note (unchanged): "pale, grey-eyed, and long since unable to say what they descend from."
+- Its field note, rewritten on 2026-12-03 to its model (in the four languages; its sheet, docs/creature_models/exham_troglodyte.md): "men
+  gone on all fours, fattened in the pens, pale and fungous, grey-eyed, and long since unable to say what they descend from." It was
+  "pale, grey-eyed, and long since unable to say what they descend from."
 
 **Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): the drove are "The quadruped things—with their occasional
 recruits from the biped class", yet "in every case definitely human": so it goes on all fours, a man's body carried as a beast's, its
