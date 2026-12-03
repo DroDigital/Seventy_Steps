@@ -6,7 +6,8 @@
  * from afar; tells that are honest; a floor under every wind-up; no blow heavier than the shared blow it is built on and the whole set no
  * heavier than the sum written for it; a cry that takes no more of the mind than one of its landed blows; two blows to choose between at every
  * distance, so that none need come twice running; and for each attack its own mark and matter, its own sound, its performer, and what it
- * teaches. The brain's side of it is tests/foeChoice.test.ts.
+ * teaches. Where its tale forbids the full set (2026-12-02, Phase 3: a swarm, and those that work on the mind alone), its reason is written
+ * in place of the set's shape (`EXCEPT`); the rest is asked of it all the same. The brain's side of it is tests/foeChoice.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 import { ATTACKS, LIBRARY, attackRange, pacedAttack, type AttackDef } from '../src/data/attacks';
@@ -32,7 +33,7 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 const SHARED_STILL = [
   'albino_penguin', 'beast_in_the_cave', 'being_from_beyond', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
   'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'innsmouth_hybrid', 'kn_yan_dweller', 'man_of_leng',
-  'martense_degenerate', 'mi_go', 'moon_beast', 'moon_bog_wraith', 'nameless_city_reptile', 'night_gaunt', 'rat_swarm', 'serpent_man', 'shantak', 'shoggoth',
+  'martense_degenerate', 'mi_go', 'moon_beast', 'moon_bog_wraith', 'nameless_city_reptile', 'night_gaunt', 'serpent_man', 'shantak', 'shoggoth',
   'star_spawn', 'thousand_young', 'venusian_man_lizard', 'wamp', 'winged_hybrid', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
 ];
 
@@ -42,6 +43,7 @@ const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   reanimated_corpse: ['grab', 'sweep'], // (2026-12-02, Phase 3)
   cthulhu_cultist: ['sweep', 'lunge', 'combo'],
   exham_troglodyte: ['bite', 'grab'],
+  rat_swarm: ['bite'],
 };
 
 /**
@@ -55,7 +57,20 @@ const WEIGHS: Readonly<Record<string, number>> = {
   reanimated_corpse: 3.75, // its grab and sweep had 2.4
   cthulhu_cultist: 7.1, // its sweep, lunge and chain of three had 5.4
   exham_troglodyte: 3.8, // its bite and grab had 2.3
+  rat_swarm: 0.9, // as its bite
 };
+
+/**
+ * Those whose tale forbids the full set (docs/CREATURE_MODELS.md §10: "those that work on the mind alone or are harmless by design, which
+ * tests/foesStrike.test.ts lists, and the two swarms"), and why: every attack is still its own and shares the budget, but in place of five
+ * attacks, a quick one, a heavy one and a chain at close quarters and two from afar, this. A swarm strikes its one blow again and again
+ * (systems/foeChoice.ts).
+ */
+const EXCEPT: Readonly<Record<string, string>> = {
+  rat_swarm: 'a swarm: its hundred mouths are one blow, struck again and again ("the lean, filthy, ravenous army which had swept all before it and devoured"); it has no heavy blow, no chain, and nothing it throws or cries',
+};
+/** The standard enemies tests/foesStrike.test.ts lists as working on the mind alone (`MIND_ONLY`), the harmless penguin among them. */
+const MIND = ['albino_penguin', 'being_from_beyond', 'moon_bog_wraith'];
 
 const chain = (id: AttackId): AttackId[] => (ATTACKS[id].follow ? [id, ...chain(ATTACKS[id].follow!)] : [id]);
 const weight = (ids: readonly AttackId[]): number => ids.flatMap(chain).reduce((sum, id) => sum + ATTACKS[id].power, 0);
@@ -66,12 +81,18 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'exham_troglodyte']);
+    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'exham_troglodyte', 'rat_swarm']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WEIGHS).sort()).toEqual(own.map((d) => d.id).sort());
-    expect(SHARED_STILL.length).toBeLessThanOrEqual(40);
+    expect(SHARED_STILL.length).toBeLessThanOrEqual(39);
+  });
+
+  it('the exceptions are the swarms and those that work on the mind alone, no other, each with its reason', () => {
+    const swarms = own.filter((d) => d.behavior.archetype === 'swarm').map((d) => d.id);
+    expect(Object.keys(EXCEPT).sort()).toEqual([...swarms, ...MIND.filter((id) => own.some((d) => d.id === id))].sort());
+    for (const why of Object.values(EXCEPT)) expect(why.length).toBeGreaterThan(80);
   });
 
   it('one with its own strikes nothing shared, and its eldritch form strikes the same', () => {
@@ -90,7 +111,8 @@ describe.each(each)("%s's own moveset", (id) => {
   const all = attacksOf(def);
   const blows = opens(id);
 
-  it('five attacks or more: at close quarters a quick blow, a heavy one and a chain, and two from afar', () => {
+  it('five attacks or more: at close quarters a quick blow, a heavy one and a chain, and two from afar (or its reason)', () => {
+    if (EXCEPT[id]) return void expect(def.behavior.attacks.length, 'what its tale gives').toBeGreaterThanOrEqual(1);
     expect(blows.length).toBeGreaterThanOrEqual(5);
     const near = blows.filter(close);
     expect(near.filter((a) => !a.follow).length).toBeGreaterThanOrEqual(2);
@@ -99,14 +121,16 @@ describe.each(each)("%s's own moveset", (id) => {
     for (const a of blows) expect(close(a) || fromAfar(a), 'each is one or the other').toBe(true);
   });
 
-  it('tells are honest: the quick blow winds up shorter and smaller than the heavy one, and every wind-up keeps its floor', () => {
+  it('tells are honest: the quick blow winds up shorter and smaller than the heavy one (where it has both), and every wind-up keeps its floor', () => {
     const single = blows.filter((a) => close(a) && !a.follow && !(a.lunge && a.lunge > 1));
-    const quick = single.reduce((a, b) => (b.windup < a.windup ? b : a));
-    const heavy = single.reduce((a, b) => (b.power > a.power ? b : a));
-    expect(quick).not.toBe(heavy);
-    expect(quick.windup).toBeLessThan(heavy.windup);
-    expect(quick.radius!).toBeLessThan(heavy.radius!);
-    expect(quick.power).toBeLessThan(heavy.power);
+    if (!EXCEPT[id]) {
+      const quick = single.reduce((a, b) => (b.windup < a.windup ? b : a));
+      const heavy = single.reduce((a, b) => (b.power > a.power ? b : a));
+      expect(quick).not.toBe(heavy);
+      expect(quick.windup).toBeLessThan(heavy.windup);
+      expect(quick.radius!).toBeLessThan(heavy.radius!);
+      expect(quick.power).toBeLessThan(heavy.power);
+    }
     const lead = new Map(all.filter((a) => ATTACKS[a].follow).map((a) => [ATTACKS[a].follow!, ATTACKS[a]]));
     for (const a of all) {
       expect(ATTACKS[a].windup, a).toBeGreaterThanOrEqual(leastFoeWindup(ATTACKS[a], lead.get(a)));
@@ -146,7 +170,8 @@ describe.each(each)("%s's own moveset", (id) => {
     for (const a of all) if (moves[a].sanity) expect(moves[a].hit ?? moves[a].volley, `${a} takes the mind, not the body`).toBeUndefined();
   });
 
-  it('has two blows to choose between at every distance it strikes from, so none need come twice running', () => {
+  it('has two blows to choose between at every distance it strikes from, so none need come twice running (or its reason)', () => {
+    if (EXCEPT[id]) return void expect(EXCEPT[id]).toBeTruthy();
     const brackets = def.behavior.attacks.map((a) => attackRange(a, reachOf(def)));
     const far = Math.max(...brackets.map((r) => r[1]));
     for (let d = 0; d <= far; d += 0.05) expect(brackets.filter((r) => d >= r[0] && d <= r[1]).length, `at ${d.toFixed(2)} m`).toBeGreaterThanOrEqual(2);

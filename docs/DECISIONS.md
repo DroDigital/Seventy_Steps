@@ -1245,3 +1245,7 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   the ... half-eaten body" (the drag down to feed, the old grab), the skeletons' "postures of daemoniac frenzy" (the chain, on the sweep and the
   bite: tests/standardFoes keeps it off the library's chain), a skull from the bone-heaps lobbed (shot form `cranium`), and the gibbering of
   the speech its kind lost (Delapore's "Ungl . . . nngl . . . rrrlh . . . chchch": what his line went down to is what the drove was).
+- **The exceptions** (`EXCEPT` in tests/foeMovesets.test.ts, the reasons in the sheet): the rat swarm (a swarm: one blow, its hundred mouths;
+  the brain lets a swarm repeat it, systems/foeChoice.ts, where "never twice running" would leave it mute after its first bite), and, as their
+  blows are written, those that work on the mind alone (tests/foesStrike's `MIND_ONLY`). Each strikes only blows of its own and keeps the budget; the set's shape
+  (five, two near, two far, a chain, a quick and a heavy) and two blows at every distance are not asked of them.

@@ -12,7 +12,8 @@ Numbers are as the game compiles them (`toCombatant`): frames at 60 Hz; a volume
 when it does not sweep; its reach and radius in metres and the height of its centre; "carried" the metres the body travels through the
 blow; damage and poise at the creature's own `damage` (the mildest land it lives in; a harder land presses it, data/regionPress.ts).
 
-Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist) · [the Exham troglodyte](#the-exham-troglodyte)
+Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist) · [the Exham troglodyte](#the-exham-troglodyte) ·
+[the rat swarm](#the-rat-swarm)
 
 ## The reanimated corpse
 
@@ -158,3 +159,23 @@ built on the sweep and the bite, not the library's chain (tests/standardFoes kee
 | `muzzle` | anchor | the front of the jaws | the gnaw and the fall |
 | `palmL`, `palmR` | anchors | the palms | the drag and the frenzy; `palmR` where the skull leaves, on frame 44 (`LOOSES`) |
 | `mouth` | anchor | inside the jaw | where the gibbering leaves |
+
+## The rat swarm
+
+**Its tale.** "The Rats in the Walls", as above: "the lean, filthy, ravenous army which had swept all before it and devoured fowl,
+cats, dogs, hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic
+rats"; "The oak-paneled walls were alive with rats, scampering and milling"; "stampeding with such force". Its field note (unchanged):
+"A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low
+parts them."
+
+**Its exception** (tests/foeMovesets.test.ts `EXCEPT`): a swarm. Its hundred mouths are one blow, struck again and again as it floods over
+its prey; it has no heavy blow, no chain, and nothing it throws or cries, and the brain lets a swarm strike its one blow twice running
+(systems/foeChoice.ts), which "never the same twice running" would otherwise leave mute after its first bite.
+
+| attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
+|---|---|---|---|---|---|---|---|---|
+| `rats_devour` | its one blow (the old bite's job) | the swarm runs over the feet and gnaws as it goes | 44, 18–26 | 40° to -40°, 0.8 m, r 0.60, 0.3 m up | 0.8 m | 9, 6 | a hundred teeth (crunch) | its own line: ticks fluttering, fur |
+
+- **Its budget**: 0.85 of power against the bite's 0.9.
+- **Its model must have**: `jaw`, the part each member's bite is made by (a swarm's model is one small rat, its members instances of it,
+  docs/CREATURE_MODELS.md "The formats"). No anchor: it looses nothing.

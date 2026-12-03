@@ -68,4 +68,11 @@ export const LESSER_FOE_MOVES = {
     trog_gibber: own('roar', { windup: 48, active: 18, recovery: 32, range: [2, 9], sanity: 0.5, by: 'head', from: 'mouth' }, 'It gibbers in the speech its kind has lost, and the mind goes with it. Put stone between you, or strike it quiet.'),
     trog_skull: own('projectile', { windup: 44, recovery: 42, power: 0.4, poise: 0.3, range: [2, 9], bolts: { speed: 8, radius: 0.3, lob: true }, by: 'handR', from: 'palmR' }, 'It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.'),
   },
+  // The rat swarm ("The Rats in the Walls"): "the lean, filthy, ravenous army which had swept all before it and devoured fowl, cats, dogs,
+  // hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic rats",
+  // "scampering and milling", "stampeding". A swarm: its hundred mouths are one blow (the old bite), struck again and again as it floods over
+  // its prey; nothing more is forced on it (tests/foeMovesets.test.ts, its exception).
+  rat_swarm: {
+    rats_devour: own('bite', { active: 8, recovery: 18, power: 0.85, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.6, arc: [40, -40], lunge: 0.8, by: 'jaw' }, 'A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, or turn it with fire.'),
+  },
 } as const satisfies OwnTable;

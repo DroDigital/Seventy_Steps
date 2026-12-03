@@ -62,6 +62,13 @@ describe('the choice of a standard enemy with blows of its own', () => {
     expect(chooseOwn(still, 1, createRng(1), true, { last: 'ghoul_snap', only: false, shoot: () => true })).toBeNull();
   });
 
+  it('but a swarm, whose hundred mouths are one blow, strikes it again and again (2026-12-02, Phase 3: its exception)', () => {
+    const rats = toCombatant(getEntity('rat_swarm')!).brain!;
+    expect(rats.attacks.map((a) => a.move)).toEqual(['rats_devour']);
+    for (const seed of [1, 2, 3]) expect(chooseOwn(rats, 1, createRng(seed), true, { last: 'rats_devour', only: false, shoot: () => true })).toBe('rats_devour');
+    expect(chooseOwn(rats, 3, createRng(1), true, { last: 'rats_devour', only: false, shoot: () => true })).toBeNull(); // (out of its reach, nothing)
+  });
+
   it('strikes from afar only when it may, and one waiting out of reach strikes nothing else', () => {
     expect(new Set(rolls(5, { shoot: () => false }))).toEqual(new Set(['ghoul_bound']));
     expect(new Set(rolls(8, { shoot: () => false }))).toEqual(new Set(['none']));
@@ -171,7 +178,7 @@ describe('ghouls in the arena, with blows of their own', () => {
 
 describe('the bot still fells each standard enemy whose blows are its own (2026-12-02, Phase 3)', () => {
   /** Each creature, and the mind it is fought with (a Being from Beyond is there only to a mind sunk past its floor). */
-  const FELLED: readonly (readonly [string, number | undefined])[] = [['reanimated_corpse', undefined], ['cthulhu_cultist', undefined], ['exham_troglodyte', undefined]];
+  const FELLED: readonly (readonly [string, number | undefined])[] = [['reanimated_corpse', undefined], ['cthulhu_cultist', undefined], ['exham_troglodyte', undefined], ['rat_swarm', undefined]];
 
   it.each(FELLED)('%s, from near and from far', (id, sanity) => {
     for (const start of [5, 9, 15]) {

@@ -38,4 +38,7 @@ export const DE_BLOWSFOES: StoryTable = {
     "It gibbers in the speech its kind has lost, and the mind goes with it. Put stone between you, or strike it quiet.": "Er brabbelt in der Sprache, die seine Art verloren hat, und der Geist geht mit. Bringt Stein zwischen euch, oder schlagt ihn stumm.",
     "It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.": "Er schleudert einen benagten Schädel aus den Haufen; er fällt, wo ihr standet. Bleibt in Bewegung, und er fällt hinter euch.",
   },
+  rat_swarm: {
+    "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, or turn it with fire.": "Hundert Mäuler nagen, während der Schwarm über eure Füße läuft. Rollt hinaus, oder treibt ihn mit Feuer zurück.",
+  },
 };
