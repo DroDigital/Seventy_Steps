@@ -41,19 +41,21 @@ def mark(col, surf, kit, mod, sk, r):
     # the smock torn down its front, right of the middle, over a stitched cut; the cloth soaked dark from it, and the stain run down
     mid = -0.034 + 0.016 * np.sin(y * 11.0)
     front = (n[..., 2] > 0.15) & (z > 0.02)
-    tear = r['smock'] & front & (y > 0.98) & (y < 1.36) & (np.abs(x - mid) < 0.022 + 0.012 * fine)
-    col = np.where(tear[..., None], mix(SKIN * 0.7, LIVID, 0.5), col)  # the chest beneath
-    cut = tear & (np.abs(x - mid) < 0.005)
+    tear = r['smock'] & front & (y > 0.98) & (y < 1.36) & (np.abs(x - mid) < 0.014 + 0.008 * fine)
+    col = np.where(tear[..., None], mix(SKIN * 0.6, LIVID, 0.5), col)  # the chest beneath
+    cut = tear & (np.abs(x - mid) < 0.004)
     col = np.where(cut[..., None], CAKED * 1.2, col)
-    nicks = tear & (np.abs(x - mid) < 0.013) & ((y * 70) % 1.0 < 0.22)
-    col = np.where(nicks[..., None], THREAD, col)
-    edge = r['smock'] & front & (y > 0.96) & (y < 1.38) & (np.abs(np.abs(x - mid) - 0.026) < 0.006) & ~tear
-    col = np.where(edge[..., None], col * 0.45, col)
-    soak = kit.noise(9.0, seed=31, octaves=3)
-    wet = r['smock'] & front & (np.abs(x - mid) < 0.05 + 0.12 * soak) & (y > 0.62 + 0.25 * soak) & (y < 1.37) & ~tear
-    col = np.where(wet[..., None], mix(col, mix(STAIN, CAKED, smooth(0.09, 0.02, np.abs(x - mid))), 0.82), col)
-    drips = r['smock'] & front & (np.abs(((x - mid) * 31.0) % 1.0 - 0.5) < 0.12) & (np.abs(x - mid) < 0.09) & (y < 1.0) & (y > 0.66 + 0.2 * soak)
-    col = np.where(drips[..., None], mix(col, STAIN * 0.8, 0.7), col)
+    across = np.min([np.abs(y - h - 0.35 * (x - mid)) for h in (1.03, 1.1, 1.2, 1.25, 1.33)], axis=0)  # a few crude sutures across it (a ladder of them read as a zip)
+    col = np.where((tear & (np.abs(x - mid) < 0.011) & (across < 0.0035))[..., None], THREAD, col)
+    edge = r['smock'] & front & (y > 0.96) & (y < 1.38) & (np.abs(np.abs(x - mid) - 0.018) < 0.005) & ~tear
+    col = np.where(edge[..., None], col * 0.5, col)
+    soak = kit.noise(9.0, seed=31, octaves=3)  # (a blotch from the breastbone to the belly, rust flecked lighter, as painted: the rest of the smock its pale grey)
+    fleck = kit.noise(45.0, seed=33, octaves=2)
+    wet = r['smock'] & front & (np.abs(x) < 0.05 + 0.07 * soak) & (y > 0.95 + 0.1 * soak) & (y < 1.37) & ~tear
+    rust = mix(STAIN * (0.85 + 0.6 * fleck[..., None]), CAKED, smooth(0.045, 0.012, np.abs(x - mid)))
+    col = np.where(wet[..., None], mix(col, rust, 0.75), col)
+    drips = r['smock'] & front & (np.abs(((x - mid) * 31.0) % 1.0 - 0.5) < 0.12) & (np.abs(x - mid) < 0.07) & (y < 1.0) & (y > 0.8 + 0.14 * soak)
+    col = np.where(drips[..., None], mix(col, STAIN * 0.8, 0.6), col)
 
     # the skin in the collar's opening, raw at its rim
     col = np.where(r['vee'][..., None], mix(SKIN * 0.8, LIVID, 0.35 + 0.3 * fine[..., None]), col)

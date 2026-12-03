@@ -25,10 +25,10 @@ def stagger(sk, mod):
     c = Clip('stagger', f, base=b)
     rest = dict(ZERO, hangL=hl, hangR=hr, curlL=b['curlL'], curlR=b['curlR'], wristL=b['wristL'], wristR=b['wristR'])
     c.key(0, **rest)
-    c.key(5, ease='out', hips=(0.0, -0.012, -0.07), hips_rot=(-6, 3, 2), spine=(-6, 0, 0), chest=(-12, 5, -3), neck=(-8, 0, 0), head=(-20, 8, -6), jaw=(24, 0, 0),
-          hangL=hl + [-0.06, 0.6, 0.16], hangR=hr + [-0.2, 0.3, -0.08], curlL=(42,), curlR=(46,), wristL=(-30, 0, 0), wristR=(-14, 0, 0))  # (the left up across its face)
+    c.key(6, ease='smooth', hips=(0.0, -0.012, -0.07), hips_rot=(-6, 3, 2), spine=(-6, 0, 0), chest=(-12, 5, -3), neck=(-8, 0, 0), head=(-20, 8, -6), jaw=(24, 0, 0),
+          hangL=hl + [-0.06, 0.6, 0.24], hangR=hr + [-0.2, 0.3, -0.08], curlL=(42,), curlR=(46,), wristL=(-30, 0, 0), wristR=(-14, 0, 0))  # (the left up across its face)
     c.key(12, ease='smooth', hips=(0.0, -0.035, -0.09), hips_rot=(-7, 4, 3), spine=(-7, 0, 0), chest=(-13, 7, -4), neck=(-6, 2, 0), head=(-15, 12, -8), jaw=(20, 0, 0),
-          hangL=hl + [-0.04, 0.56, 0.12], hangR=hr + [-0.22, 0.28, -0.1], curlL=(36,), curlR=(40,), wristL=(-24, 0, 0), wristR=(-10, 0, 0))
+          hangL=hl + [-0.04, 0.56, 0.22], hangR=hr + [-0.22, 0.28, -0.1], curlL=(36,), curlR=(40,), wristL=(-24, 0, 0), wristR=(-10, 0, 0))
     c.key(20, ease='smooth', hips=(0.0, -0.06, 0.02), hips_rot=(4, 1, 0), spine=(8, 0, 0), chest=(12, 2, 1), neck=(6, 0, 0), head=(10, 3, 6), jaw=(16, 0, 0),
           hangL=hl + [0.0, 0.03, 0.12], hangR=hr + [0.0, 0.02, 0.12], curlL=(20,), curlR=(24,), wristL=(8, 0, 0), wristR=(10, 0, 0))
     c.key(27, ease='smooth', hips=(0.0, -0.022, 0.012), hips_rot=(1, 0, 0), spine=(2, 0, 0), chest=(3, 1, 0), neck=(1, 0, 0), head=(2, 1, 2), jaw=(9, 0, 0),
@@ -65,7 +65,7 @@ def death(sk, mod):
     c.key(6, ease='out', **dict(rest, hips=(0.0, 0.01, -0.03), chest=(-8, -4, 3), neck=(-4, 0, 0), head=(-18, -8, -4), jaw=(26, 0, 0),
                                 handL=hl + [0.06, 0.14, -0.02], handR=hr + [-0.04, 0.1, 0.0], curlL=(52,), curlR=(56,)))
     # its knees go: the heels come up off the ground, the knees fall forward, and it drops onto them
-    kneel = dict(rest, hips=(0.0, -0.44, 0.36), hips_rot=(10, -3, 2), spine=(8, 0, 0), chest=(12, 2, 4), neck=(4, 0, 0), head=(14, 4, 9), jaw=(18, 0, 0),
+    kneel = dict(rest, hips=(0.0, -0.44, 0.36), hips_rot=(10, -3, 2), spine=(8, 0, 0), chest=(12, 2, 4), neck=(0, 0, 0), head=(8, 4, 9), jaw=(10, 0, 0),
                  handL=hl + [0.0, -0.38, 0.36], handR=hr + [-0.02, -0.4, 0.38], curlL=(20,), curlR=(26,), **up(76),
                  kneeL=(0.25, -0.6, 1.0), kneeR=(-0.25, -0.6, 1.0))
     kneel = _rested(mod, sk, b, kneel)
@@ -73,7 +73,7 @@ def death(sk, mod):
                                 handL=hl + [0.0, -0.16, 0.16], handR=hr + [-0.02, -0.18, 0.18], curlL=(30,), curlR=(34,), **up(44),
                                 kneeL=(0.3, -0.3, 1.0), kneeR=(-0.3, -0.3, 1.0)))
     c.key(24, ease='out', **kneel)
-    c.key(32, ease='smooth', **dict(kneel, hips_rot=(16, -4, 4), chest=(16, 3, 6), head=(18, 6, 12)))  # swaying on its knees
+    c.key(32, ease='smooth', **dict(kneel, hips_rot=(16, -4, 4), chest=(16, 3, 6), head=(10, 6, 12)))  # swaying on its knees
     # it pitches forward over its knees onto its face, the feet left where they were, the right arm flung out past its head
     prone = dict(rest, hips=(0.0, -0.75, 0.89), hips_rot=(84, -4, 6), spine=(4, 0, -2), chest=(5, -3, -3), neck=(-12, 0, 0), head=(-30, -48, -12), jaw=(22, 0, 0),
                  handL=np.array([0.31, 0.08, 1.0]), handR=np.array([-0.36, 0.07, 1.62]), curlL=(18,), curlR=(24,), wristL=(0, 0, 0), wristR=(0, 0, 0),

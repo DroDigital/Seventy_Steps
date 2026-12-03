@@ -160,27 +160,36 @@ def turn(name, frames, angle, steps, carriage, lift=0.05, duty=0.62, anchors=('b
     return make
 
 
-def stepped(c, mod, window, distance, lead, lift=0.07, after=12):
+def stepped(c, mod, window, distance, lead, lift=0.07, after=12, roll=0.0, leave=1.0):
     """While the simulation carries a body `distance` metres ahead over `window` (systems/movement.ts: evenly, frame by frame), its
     feet step as a man's do: the `lead` foot leaves as the carry begins and comes down where it is carried as the carry ends, the
     other stays where it stood on the ground until then and is brought up after it over `after` frames. Nothing slides: each foot is
     held planted while it is down outside the carry (keykit's check knows no carried ground; within it the trailing foot is fixed
-    to the world by construction)."""
+    to the world by construction). `roll`: the trailing heel rises that many degrees as the body leaves it, its ball kept on its
+    print (a lunge), and is set down again as the foot is brought up; `leave`: the share of the carry after which the trailing foot
+    leaves the ground and is brought up (a long carry, which a planted foot could not reach the end of)."""
     (w0, w1), trail = window, 'L' if lead == 'R' else 'R'
     home = {s: np.asarray(c.base['foot' + s], float) for s in 'LR'}
+    heel = Footwork(mod.J, trail, home[trail])
+    yaw = float(np.asarray(c.base.get('foot' + trail + '_rot', (0.0, 0.0, 0.0)))[1])
+    gone = w0 + leave * (w1 - w0)  # the frame the trailing foot leaves the ground
 
     def layer(f, ch):
         p = min(1.0, max(0.0, (f - w0) / (w1 - w0)))
         if 0.0 < p < 1.0:  # the lead foot in the air, set down ahead of where it rose by what the body is carried
             ch.add('foot' + lead, (0.0, lift * sin(pi * p), 0.06 * sin(pi * p)))
             ch.add('foot' + lead + '_rot', (-10 * sin(pi * p), 0, 0))
-        back = distance * p
-        if f > w1:
-            q = min(1.0, (f - w1) / after)
-            back = distance * (1 - hermite(q, 0.0, 1.0, 0.0, 0.0))
+        back, up = distance * p, roll * sin(0.5 * pi * min(1.0, p / leave))
+        if f > gone:
+            q = min(1.0, (f - gone) / (w1 + after - gone))
+            back, up = distance * leave * (1 - hermite(q, 0.0, 1.0, 0.0, 0.0)), roll * (1 - hermite(min(1.0, 2 * q), 0.0, 1.0, 0.0, 0.0))
             if q < 1.0:
                 ch.add('foot' + trail, (0.0, lift * 0.7 * sin(pi * q), 0.0))
                 ch.add('foot' + trail + '_rot', (12 * sin(pi * q), 0, 0))
+        if up > 0.0:
+            ch.add('foot' + trail, heel.rolled(up, yaw) - home[trail])
+            ch.add('foot' + trail + '_rot', (up, 0, 0))
+            ch.add('toe' + trail, (up,))
         ch.add('foot' + trail, (0.0, 0.0, -back))
     c.layer(layer)
     end = c.frames

@@ -17,8 +17,8 @@ from keykit import Channels
 SKIN = np.array([0x8a, 0x7c, 0x72]) / 255
 SKIN_HI = np.array([0xb6, 0xa9, 0x9b]) / 255
 LIVID = np.array([0x5c, 0x4c, 0x56]) / 255  # where the blood has settled
-CLOTH = np.array([0x55, 0x4f, 0x48]) / 255
-CLOTH_HI = np.array([0x6f, 0x65, 0x5b]) / 255
+CLOTH = np.array([0x85, 0x7e, 0x76]) / 255  # (the painted smock's lit tones: the game's light shades it again, as the painting's own shading did)
+CLOTH_HI = np.array([0x9d, 0x96, 0x8d]) / 255
 WOOL = np.array([0x37, 0x36, 0x35]) / 255
 HAIR = np.array([0x26, 0x21, 0x1d]) / 255
 STAIN = np.array([0x58, 0x44, 0x36]) / 255
@@ -120,6 +120,6 @@ def paint(surf, kit, skin_name, mod, sk):
     body = surf.mask & ~marks.SPECIAL(r, surf, mod)
     have = col[body].mean(0)
     matter = np.array(MATTER)
-    gain = matter / np.maximum(have, 1e-3) * 1.04  # (a hair over the picture's mean: its ink outline is no part of a body; lit, it reads as bright as its sprite)
+    gain = matter / np.maximum(have, 1e-3) * 1.3  # (well over the picture's mean: its ink outline is no part of a body, and the game's light shades it again, where a sprite keeps its painted light; lit, it reads about as bright as its sprite)
     col = np.where(body[..., None], col * gain, col)
     return np.clip(col, 0, 1) * surf.mask[..., None], np.zeros(surf.mask.shape)

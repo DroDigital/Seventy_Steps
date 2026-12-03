@@ -128,6 +128,19 @@ class Rig:
             rot[name] = euler(own[0] + (-push if way == 'front' else push), own[1], own[2])
 
 
+def reach(mod, sk, keys, s, target, most=0.52, palm=0.05):
+    """The wrist for the `s` hand reaching toward `target` (a blow's: where the game wounds) from its shoulder, as `keys` (a clip's key
+    over the creature's base, its carry laid on) pose the trunk: the palm on the target if it is in reach, else `most` metres out."""
+    from keykit import Channels
+    ch = Channels({**mod.base(sk, hang=False), **{k: np.asarray(v, float) for k, v in keys.items()}})
+    for name, v in mod.CARRY.items():
+        ch.add(name, v)
+    at = mod.rig(sk).shoulder(sk, ch, s)
+    to = np.asarray(target, float) - at
+    d = float(np.linalg.norm(to)) or 1e-6
+    return at + to / d * min(d - palm, most)
+
+
 def world_points(sk, rot, pos, points):
     """Each (bone, rest point) as the pose has it."""
     wq, wp = sk.world(rot, pos)

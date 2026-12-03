@@ -113,15 +113,16 @@ a sack of a trunk from the yoke to the hips in three cones end to end, a broad y
 (the left torn at the shoulder, the right whole to mid-arm), bare arms with their muscle, broad hands, the bandage's ridge on the
 left forearm, baggy trousers gathered at the ankles (the left rolled to mid-calf), bare feet that stand flat, a thick neck and a
 heavy head with its own jaw. The smock's tails hang from under its gathered hips as cloth made by hand. 3,394 triangles (1,700 and
-800 at the lighter levels), 31 bones, 2,446 vertices; the face kept from the collapse at about twice its share (595 triangles),
-taken from the trunk and the trousers, whose broad cloth needs fewest.
+800 at the lighter levels), 31 bones, 2,455 vertices; the head kept from the collapse at about twice its share (669 triangles with
+its neck), taken from the trunk and the trousers, whose broad cloth needs fewest. The head was made larger and the shoulders lower
+after the second pass in the game (below).
 
 **The page** (256 px, one skin): the painted frames thrown on from four sides onto the body standing as it was painted, for where
 its colours lie; the CC0 weave and mottle under them; in code the seam at the neck, the tear and its stitched cut, the soaking, the
 veins, the bandage, the grave earth, the face and the cropped, thinning hair (`reanimated_corpse_paint.py`, `_marks.py`). Brought to
-the painted frames' mean colour, so its realm tone turns it as it turned them. 101 texels to the metre (the investigator has 115,
-the ghoul 65), no triangle's density past 1.65 of the median, the worst pull 1.31; 58% of the page used (the ghoul's is 55%: the
-75% asked is not reached; Blender's packer filled less than the skyline's 51% of the area here, 40 to 44%).
+the painted frames' mean colour, so its realm tone turns it as it turned them. 98 texels to the metre (the investigator has 115,
+the ghoul 65), no triangle's density past 1.66 of the median, the worst pull 1.26; 55% of the page used, as the ghoul's (the 75%
+asked is not reached; Blender's packer filled less than the skyline's 48% of the area here, 39 to 44%).
 
 ![its page](reanimated_corpse_page.png)
 
@@ -134,6 +135,46 @@ the game blends dual quaternions).
 
 ![the rig at its extremes](reanimated_corpse_extremes.png)
 
+## Clips (§12.4)
+
+Its own, keyed for its weight (a heavy labourer's body, stiff in the joints) and its temperament (an automaton that has stopped:
+still, then a twitch; it lurches more than it walks), on the game's frames (`export_data.mjs reanimated_corpse`, with the moveset of
+docs/creature_models/movesets_phase3.md merged in). Carried in `reanimated_corpse_clips.py`, its stagger and fall in `_fall.py`, its
+blows in `_blows.py`, what it does from afar in `_far.py`.
+
+| clip | frames | what it does |
+|---|---|---|
+| idle | 360, a loop | it breathes, wrongly (the tale's "audible breathing and visible motion of the chest"): a long draw that catches and is drawn again, a shallow one, a deep one that shudders as it is held; the head sags to its right, jerks up, turns to its left as if it listened and sags again; a twitch of a hand and a shoulder between |
+| walk | 70, 1.1 m a stride | a stiff, dragging shamble: its weight lurched over the leg that bears it, the right foot turned out and scuffed through, the left set down hard, the arms swung as dead weight, the head lolling a beat behind |
+| run | 44, 2.0 m | thrown forward, the shoulders rolling, the head jutting, open-mouthed, the heavy arms flung forward and back |
+| turn | 50 | short steps about itself, looking where it turns |
+| hurt, four sides | 22 to 26 | knocked back from before, forward from behind, bent away from a side; laid over whatever plays |
+| stagger | 34 | thrown back on its heels, head and arms flung up, then doubled forward (its painted hurt's two frames); `guardBreak` and `parried` play it (`BORROWS`) |
+| death | 80 | it stiffens, its knees go from under it, it kneels a moment swaying, pitches onto its face and lies with its head turned to its right; a last spasm closes its left hand; lying, it rests on the ground (`biped.lowest`) |
+| `corpse_claw` | 47, strikes 20 to 25 | the right hand drawn back past its ear and raked down and across to its left, a step in on its left foot, the trunk turned into it |
+| `corpse_seize` | 84, 34 to 40 | both arms spread wide and closed on the prey together as the trunk turns with the sweep; then it tears and worries what it holds |
+| `corpse_batter` | 39, 26 to 31 | both fists raised high and hammered down together, as on a door; it ends doubled over them |
+| `corpse_batter_2` | 61, 16 to 21 | from the fists, it rears and drives its brow down into the prey, and stands a moment dazed |
+| `corpse_stone` | 95, loosed on 54 | it stoops and grips a stone between its knees, wrenches it loose, heaves it to its chest, gathers and throws: the right palm 10 cm from where the game looses the bolt, on that frame |
+| `corpse_scream` | 104, the mind taken 44 to 74 | it fills its dead lungs, throws its head back and its hands out ("threw out its frantic hands"), and screams, the jaw shaking and the hands clawing at nothing; then it sags |
+
+Each blow is keyed where it lands: a hand's target is the game's hit sphere at that frame, brought within the arm's reach of the
+shoulder as the pose holds it (`biped.reach`), so every striking point is in its sphere on every active frame (`check.py`, at worst
+the claw's palm 1 cm outside the surface, the seize's 16 cm inside, the fists' 8, the brow's 10). The game carries the body through
+a blow; the foot it steps in on is set down where the carry ends, and the foot left behind rolls onto its ball and leaves its print
+when the leg runs out (`biped_gait.stepped`, `roll`, `leave`), so no planted heel or ball slides 2 cm or sinks 1 cm (`keykit`
+checks each while it is down: no clip has a warning).
+
+**Through itself** (`tools/creatures/crossing.py`: every other frame of every clip, each skinned vertex against every other part's
+clay, counted where it stood clear at rest): no limb passes through another; what remains is pressed flesh and cloth, not a pass:
+the armpit's fold as an arm hangs or sweeps across (the chest under the upper arm, 1.5 to 4.2 cm), the jaw under the chin as the head
+drops (1.8 to 3.0 cm), and at the stone's deepest stoop the belly on its thighs (5 cm) and a corner of the smock against the reaching
+arm (5 cm, two vertices). The smock's front tail was narrowed and filled out after the first measure, when the thighs pierced its
+side corners in a stride (3.6 cm walking, 5.9 running, 10 in the stoop); it is clear walking now, 2.4 cm running. The measure also
+found the batter's fists crossed at the top of their raise (the right hand 3.3 cm into the left forearm: both came down from one
+point); each comes down from where it was raised now. No bone turns more than 54 degrees in a frame (the fists coming down; the
+game's player holds 60).
+
 ## The biped kit (for the troglodyte and the cultist next)
 
 What an upright plantigrade biped shares, in three files of `tools/creatures/`; a creature of the family names its joints `J` (the
@@ -142,8 +183,8 @@ The clips stay each creature's own (§8): the kit keeps the feet honest and the 
 
 | file | what it gives |
 |---|---|
-| `biped.py` | the skeleton from J (root, hips, spine, chest, neck, head, jaw; each side's clavicle, arm, forearm, hand, thumb and two finger bones, thigh, shin, foot, toes; the creature's cloth bones and its own extras); `Rig`, the solver over `jointed.py`: the hands carried by the forearms and bent at the wrist (`wrist<side>`), the fingers and the thumb closed about their own hinges (`curl<side>`, `thumb<side>`), the toes bent at the ball (`toe<side>`), an arm that hangs placed from where its shoulder is now (`hang<side>`, so it rides the trunk's sway), and cloth the thighs push (a smock's tails, a robe's panels: `pushes`); `lowest`, how far a pose's lowest point is above the ground (a body lying down is raised to rest on it); `extremes`, the rig at ten extremes on one sheet before anything is keyed |
-| `biped_gait.py` | the feet: a heel strikes and rolls flat, is carried back by the ground, rolls off the ball with the toes bent, and swings through, every planted point fixed in the world (so a clip stepped by the ground covered cannot slide its feet, and `keykit` checks heel and ball while each is down); `Foot` (phase, duty, lift, strike, push, roll, a turned foot, a dragged one), `gait` and `turn` builders that take the creature's own carriage of trunk, arms and head, `Footwork.rolled` (a foot rolled up onto its ball, the ball kept on its print), and `flinch` (a wound's flinch from one side, offset from the carried pose) |
+| `biped.py` | the skeleton from J (root, hips, spine, chest, neck, head, jaw; each side's clavicle, arm, forearm, hand, thumb and two finger bones, thigh, shin, foot, toes; the creature's cloth bones and its own extras); `Rig`, the solver over `jointed.py`: the hands carried by the forearms and bent at the wrist (`wrist<side>`), the fingers and the thumb closed about their own hinges (`curl<side>`, `thumb<side>`), the toes bent at the ball (`toe<side>`), an arm that hangs placed from where its shoulder is now (`hang<side>`, so it rides the trunk's sway), and cloth the thighs push (a smock's tails, a robe's panels: `pushes`); `reach`, a hand's target brought within the arm's reach of where its shoulder is in a pose; `lowest`, how far a pose's lowest point is above the ground (a body lying down is raised to rest on it); `extremes`, the rig at ten extremes on one sheet before anything is keyed |
+| `biped_gait.py` | the feet: a heel strikes and rolls flat, is carried back by the ground, rolls off the ball with the toes bent, and swings through, every planted point fixed in the world (so a clip stepped by the ground covered cannot slide its feet, and `keykit` checks heel and ball while each is down); `Foot` (phase, duty, lift, strike, push, roll, a turned foot, a dragged one), `gait` and `turn` builders that take the creature's own carriage of trunk, arms and head, `Footwork.rolled` (a foot rolled up onto its ball, the ball kept on its print), `flinch` (a wound's flinch from one side, offset from the carried pose), and `stepped` (a blow's step in as the game carries the body: the lead foot set down where the carry ends, the trailing one rolled onto its ball and, with `leave`, drawn up before the carry ends) |
 | `biped_clay.py` | anatomy for the clay: a broad hand (palm, its heel, four fingers in two bones, a thumb), `digits` (those bones from the wrist, the knuckles and the palm's facing), a bare foot that stands flat on the ground, a limb's segment with its muscle's belly, a man's head with a jaw that opens |
 
 Beside the kit, two tool changes any creature may use and the ghoul does not (it builds the same bytes): `spare(sk, points, owner)` in

@@ -14,7 +14,7 @@ import numpy as np
 
 from keykit import Clip
 
-from reanimated_corpse_blows import held
+from reanimated_corpse_blows import armed, held
 from reanimated_corpse_clips import GAME
 
 
@@ -25,26 +25,30 @@ def corpse_stone(sk, mod):
     out = np.array([0.0, GAME.get('aim') or GAME['height'] * 0.6, GAME['radius'] + 0.3])  # where the bolt leaves (systems/projectiles.ts launch)
     k = loose / 54.0  # (keyed for a heave on frame 54: its beats keep their shares if the move's frame moves)
     c = Clip('corpse_stone', f, base=b)
-    rest = held(b)
+    rest = dict(held(b), tailF=(0, 0, 0), tailB=(0, 0, 0), kneeL=(0.35, 0.1, 1.0), kneeR=(-0.35, 0.1, 1.0))  # (the smock's front tail is pushed further out as it stoops: its thighs come up into it)
     grip = dict(curlL=(64,), curlR=(66,), thumbL=(44,), thumbR=(44,))
     c.key(0, **rest)
-    stoop = dict(rest, **grip, hips=(0.0, -0.3, -0.12), hips_rot=(30, -6, 0), spine=(18, -4, 0), chest=(16, -6, 0), neck=(-8, 0, 0), head=(-6, 4, 0), jaw=(14, 0, 0),
-                 handL=np.array([0.05, 0.12, 0.5]), handR=np.array([-0.2, 0.11, 0.5]), wristL=(30, 0, 0), wristR=(30, 0, 0), elbowL=(0.6, 0.0, -0.8), elbowR=(-0.6, 0.0, -0.8))
-    c.key(12 * k, ease='smooth', **dict(stoop, curlL=(20,), curlR=(20,)))
+    c.key(10 * k, ease='smooth', **armed(mod, sk, dict(rest, hips=(0.0, -0.14, -0.06), hips_rot=(16, -4, 0), spine=(10, -2, 0), chest=(8, -3, 0), neck=(-4, 0, 0),
+                                                       head=(-4, 2, 0), jaw=(10, 0, 0), curlL=(20,), curlR=(20,)), L=[0.14, 0.62, 0.36], R=[-0.2, 0.6, 0.36]))
+    stoop = dict(rest, **grip, hips=(0.0, -0.32, -0.14), hips_rot=(40, -4, 0), spine=(22, -3, 0), chest=(20, -4, 0), neck=(-14, 0, 0), head=(-10, 4, 0), jaw=(14, 0, 0),
+                 tailF=(-30, 0, 0), tailB=(-22, 0, 0), kneeL=(0.85, 0.1, 0.9), kneeR=(-0.85, 0.1, 0.9),
+                 wristL=(30, 0, 0), wristR=(30, 0, 0), elbowL=(0.6, 0.0, -0.8), elbowR=(-0.6, 0.0, -0.8))
+    stoop = armed(mod, sk, stoop, L=[0.06, 0.24, 0.38], R=[-0.08, 0.24, 0.38])  # (between its knees)
     c.key(18 * k, ease='smooth', **stoop)
     for i, fr in enumerate(np.arange(21, 33, 3) * k):  # it wrenches the stone loose, back and forth
         s = 1 if i % 2 else -1
-        c.key(fr, ease='smooth', **dict(stoop, hips_rot=(30, -6 + 5 * s, 2 * s), chest=(16, -6 + 7 * s, 3 * s), handL=stoop['handL'] + [0.03 * s, 0.03, 0.0],
-                                        handR=stoop['handR'] + [0.03 * s, 0.03, 0.0]))
+        c.key(fr, ease='smooth', **dict(stoop, hips_rot=(40, -4 + 5 * s, 2 * s), chest=(20, -4 + 7 * s, 3 * s), handL=stoop['handL'] + [0.03 * s, 0.02, -0.01],
+                                        handR=stoop['handR'] + [0.03 * s, 0.02, -0.01]))
     chest = dict(rest, **grip, hips=(0.0, -0.02, -0.03), hips_rot=(-2, 0, 0), spine=(-4, 0, 0), chest=(-9, 0, 0), neck=(-2, 0, 0), head=(-6, 0, 0), jaw=(16, 0, 0),
-                 handL=np.array([0.11, 1.18, 0.3]), handR=np.array([-0.11, 1.17, 0.3]), wristL=(-20, 0, 0), wristR=(-20, 0, 0), elbowL=(0.9, -0.4, -0.3), elbowR=(-0.9, -0.4, -0.3))
-    c.key(40 * k, ease='smooth', **chest)  # heaved up to its chest
-    c.key(loose - 6, ease='smooth', **dict(chest, hips=(0.0, -0.06, -0.06), spine=(-6, 0, 0), chest=(-12, 0, 0), head=(-8, 0, 0), handL=np.array([0.11, 1.02, 0.28]),
-                                           handR=np.array([-0.11, 1.01, 0.28]), jaw=(22, 0, 0)))  # gathered low for the heave
-    c.key(loose, ease='in', **dict(chest, hips=(0.0, -0.02, 0.04), spine=(2, 0, 0), chest=(6, 0, 0), head=(-2, 0, 0), handL=out + [0.07, 0.03, -0.04],
-                                   handR=out + [-0.07, 0.03, -0.04], curlL=(10,), curlR=(10,), thumbL=(10,), thumbR=(10,), wristL=(-30, 0, 0), wristR=(-30, 0, 0), jaw=(26, 0, 0)))
-    c.key(loose + 6, ease='out', **dict(chest, hips=(0.0, -0.02, 0.06), spine=(4, 0, 0), chest=(8, 0, 0), handL=out + [0.1, 0.24, 0.02], handR=out + [-0.1, 0.24, 0.02],
-                                        curlL=(6,), curlR=(6,), thumbL=(6,), thumbR=(6,), wristL=(-36, 0, 0), wristR=(-36, 0, 0), jaw=(16, 0, 0)))
+                 wristL=(-20, 0, 0), wristR=(-20, 0, 0), elbowL=(0.9, -0.4, -0.3), elbowR=(-0.9, -0.4, -0.3))
+    c.key(40 * k, ease='smooth', **armed(mod, sk, chest, L=[0.11, 1.2, 0.3], R=[-0.11, 1.19, 0.3]))  # heaved up to its chest
+    low = dict(chest, hips=(0.0, -0.07, -0.06), spine=(-6, 0, 0), chest=(-12, 0, 0), head=(-8, 0, 0), jaw=(22, 0, 0))
+    c.key(loose - 6, ease='smooth', **armed(mod, sk, low, L=[0.11, 1.04, 0.28], R=[-0.11, 1.03, 0.28]))  # gathered low for the heave
+    thrown = dict(chest, hips=(0.0, -0.02, 0.1), spine=(4, 0, 0), chest=(10, 0, 0), head=(-4, 0, 0), curlL=(10,), curlR=(10,), thumbL=(10,), thumbR=(10,),
+                  wristL=(-30, 0, 0), wristR=(-30, 0, 0), jaw=(26, 0, 0))
+    c.key(loose, ease='in', **armed(mod, sk, thrown, L=out + [0.07, 0.03, -0.02], R=out + [-0.07, 0.03, -0.02]))
+    c.key(loose + 6, ease='out', **armed(mod, sk, dict(thrown, hips=(0.0, -0.02, 0.1), spine=(2, 0, 0), chest=(4, 0, 0), curlL=(6,), curlR=(6,), thumbL=(6,), thumbR=(6,),
+                                                        wristL=(-36, 0, 0), wristR=(-36, 0, 0), jaw=(16, 0, 0)), L=out + [0.1, 0.26, 0.0], R=out + [-0.1, 0.26, 0.0]))
     c.key(loose + 20, ease='smooth', **dict(rest, hips=(0.0, -0.01, 0.03), chest=(4, 0, 0), handL=b['handL'] + [0.0, 0.1, 0.14], handR=b['handR'] + [0.0, 0.1, 0.14], jaw=(10, 0, 0)))
     c.key(f, ease='smooth', **rest)
     c.mark(loose=loose, cry=[int(14 * k), loose - 6])
@@ -63,9 +67,9 @@ def corpse_scream(sk, mod):
     full = dict(rest, hips=(0.0, 0.01, -0.02), spine=(-4, 0, 0), chest=(-10, 0, 0), neck=(-4, 0, 0), head=(-8, 0, 0), jaw=(8, 0, 0),
                 handL=b['handL'] + [0.04, 0.04, -0.02], handR=b['handR'] + [-0.04, 0.04, -0.02], curlL=(40,), curlR=(44,))
     c.key(s0 * 0.75, ease='smooth', **full)  # it fills its dead lungs
-    thrown = dict(full, spine=(-6, 0, 0), chest=(-12, 0, 0), neck=(-12, 0, 0), head=(-26, 4, 6), jaw=(38, 0, 0),
-                  handL=np.array([0.62, 1.22, 0.18]), handR=np.array([-0.6, 1.16, 0.22]), curlL=(-6,), curlR=(-4,), thumbL=(-10,), thumbR=(-10,),
-                  wristL=(-24, 0, 0), wristR=(-24, 0, 0), elbowL=(0.6, -0.8, -0.2), elbowR=(-0.6, -0.8, -0.2))
+    thrown = armed(mod, sk, dict(full, spine=(-6, 0, 0), chest=(-12, 0, 0), neck=(-12, 0, 0), head=(-26, 4, 6), jaw=(38, 0, 0), curlL=(-6,), curlR=(-4,),
+                                 thumbL=(-10,), thumbR=(-10,), wristL=(-24, 0, 0), wristR=(-24, 0, 0), elbowL=(0.6, -0.8, -0.2), elbowR=(-0.6, -0.8, -0.2)),
+                   L=[0.62, 1.22, 0.18], R=[-0.6, 1.16, 0.22])
     c.key(s0 - 2, ease='in', **thrown)
     c.key((s0 + s1) / 2, ease='smooth', **dict(thrown, head=(-30, -4, 2), handL=thrown['handL'] + [0.02, 0.05, 0.02], handR=thrown['handR'] + [-0.02, 0.06, 0.02]))
     c.key(s1, ease='smooth', **dict(thrown, head=(-22, 2, 4), jaw=(32, 0, 0)))

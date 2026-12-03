@@ -156,5 +156,5 @@ def clips(sk, mod):
     import reanimated_corpse_fall as fall
     import reanimated_corpse_far as far
     carried = [idle(sk, mod)] + [make(sk, mod) for make in (walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right)]
-    own = [make(sk, mod) for make in (*blows.blows(), far.corpse_stone, far.corpse_scream) if make.__name__ in GAME['moves']]  # (its own moves, once the game has them)
+    own = [make(sk, mod) for make in (*blows.blows(), far.corpse_stone, far.corpse_scream)]
     return carried + [fall.stagger(sk, mod), fall.death(sk, mod)] + own

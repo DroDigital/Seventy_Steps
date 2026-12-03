@@ -28,7 +28,7 @@ DENSITY = {'head': 1.55, 'jaw': 1.45, 'handL': 1.25, 'handR': 1.25, 'f1L': 1.2, 
 
 J = anatomy.digits({  # its joints at rest, the left side's
     'hips': (0.0, 0.96, -0.01), 'spine': (0.0, 1.1, -0.025), 'chest': (0.0, 1.262, -0.02), 'neck': (0.0, 1.465, -0.012),
-    'head': (0.0, 1.575, 0.012), 'crown': (0.0, 1.748, 0.0), 'jaw': (0.0, 1.586, 0.046), 'chin': (0.0, 1.503, 0.11),
+    'head': (0.0, 1.575, 0.012), 'crown': (0.0, 1.762, 0.0), 'jaw': (0.0, 1.586, 0.046), 'chin': (0.0, 1.503, 0.11),
     'clav': (0.025, 1.445, 0.04), 'shoulder': (0.212, 1.425, -0.02), 'elbow': (0.33, 1.16, -0.04), 'wrist': (0.44, 0.925, -0.02),
     'knuckle': (0.482, 0.835, -0.012), 'palm': (-0.906, -0.423, 0.0),
     'thigh': (0.1, 0.9, 0.0), 'knee': (0.13, 0.49, 0.03), 'ankle': (0.15, 0.085, -0.03), 'heel': -0.088,
@@ -38,7 +38,7 @@ TAILS = [  # the smock's two tails, hung from the hips: the thighs push them (bi
     ('tailF', 'hips', (0.0, 0.925, 0.13), (0.0, 0.655, 0.19)),
     ('tailB', 'hips', (0.0, 0.925, -0.15), (0.0, 0.655, -0.21)),
 ]
-PUSHES = {'tailF': ('front', 0.92, 4.0), 'tailB': ('back', 0.85, 2.0)}
+PUSHES = {'tailF': ('front', 1.05, 2.0), 'tailB': ('back', 0.85, 2.0)}
 
 
 def skeleton():
@@ -49,9 +49,9 @@ def _arm(c, s, sleeve, bandage):
     """A shoulder in the smock's short sleeve, the bare arm of a man who worked: `sleeve` how far down the upper arm the cloth comes."""
     f = lambda p: np.array(p, float) * biped.SIDES[s]  # noqa: E731
     sh, el, wr = f(J['shoulder']), f(J['elbow']), f(J['wrist'])
-    c.cone('clav' + s, f((0.06, 1.455, -0.032)), f((0.2, 1.425, -0.026)), 0.062, 0.072, k=0.04)  # the slope from the neck to the shoulder
-    c.ball('arm' + s, sh + f((0.018, -0.006, 0.0)), 0.088, k=0.04)  # the deltoid in its sleeve
-    c.cone('arm' + s, sh, sh + (el - sh) * sleeve, 0.084, 0.076, k=0.018)  # the sleeve, its hem standing off the arm
+    c.cone('clav' + s, f((0.06, 1.44, -0.032)), f((0.2, 1.41, -0.026)), 0.056, 0.066, k=0.04)  # the slope from the neck to the shoulder
+    c.ball('arm' + s, sh + f((0.008, -0.03, 0.0)), 0.075, k=0.04)  # the deltoid in its sleeve
+    c.cone('arm' + s, sh + f((0.0, -0.02, 0.0)), sh + (el - sh) * sleeve, 0.074, 0.07, k=0.018)  # the sleeve, its hem standing off the arm
     anatomy.limb(c, 'arm' + s, sh, el, 0.069, 0.052, bulge=(0.46, 1.14, f((0.0, 0.0, 0.012))), k=0.025)
     c.ball('fore' + s, el + f((0.004, 0.0, -0.016)), 0.05, k=0.016)  # the elbow's point
     anatomy.limb(c, 'fore' + s, el, wr, 0.058, 0.039, bulge=(0.28, 1.16, f((0.007, 0.0, 0.007))), k=0.024)
@@ -82,10 +82,10 @@ def clay() -> Clay:
     c.ball('spine', (0.0, 1.075, 0.055), (0.15, 0.11, 0.1), k=0.05)  # the belly
     c.cone('chest', (0.0, 1.18, -0.006), (0.0, 1.365, -0.03), 0.214, 0.2, k=0.05, squash=(1.0, 0.74), across=(1, 0, 0))
     c.ball('chest', (0.0, 1.28, 0.07), (0.17, 0.1, 0.075), k=0.05)  # the breast, the cloth hanging off it
-    c.ball('chest', (0.0, 1.398, -0.04), (0.2, 0.074, 0.115), k=0.05)  # the yoke of the shoulders
+    c.ball('chest', (0.0, 1.385, -0.045), (0.19, 0.068, 0.11), k=0.05)  # the yoke of the shoulders
     c.ball('hips', (0.0, 0.89, -0.04), (0.17, 0.084, 0.124), k=0.04)  # the trousers' seat
-    c.cone('neck', (0.0, 1.42, -0.014), (0.0, 1.59, 0.004), 0.076, 0.066, k=0.035)  # a thick neck
-    anatomy.head(c, J, width=0.088, high=0.106, deep=0.105, brow=1.15, nose=1.1, jaw=1.15, ears=1.2)
+    c.cone('neck', (0.0, 1.42, -0.014), (0.0, 1.59, 0.004), 0.07, 0.062, k=0.035)  # a thick neck
+    anatomy.head(c, J, width=0.1, high=0.115, deep=0.112, brow=1.15, nose=1.1, jaw=1.22, ears=1.33)
     # its sides, unlike (§3): the left sleeve torn short and West's bandage on that forearm; the left trouser leg rolled to the calf
     _arm(c, 'L', 0.2, True)
     _arm(c, 'R', 0.5, False)
@@ -106,13 +106,13 @@ def mx(p):
     return (-p[0], p[1], p[2])
 
 
-_EYE = (0.033, 1.627, 0.085)
+_EYE = (0.033, 1.632, 0.089)
 ANCHORS = {  # a named point on a bone, in the rest pose
     'eyeL': ('head', _EYE),
     'eyeR': ('head', mx(_EYE)),
-    'muzzle': ('head', (0.0, 1.6, 0.13)),  # the face's foremost point, the nose (the name the game's halo and turn read)
+    'muzzle': ('head', (0.0, 1.605, 0.134)),  # the face's foremost point, the nose (the name the game's halo and turn read)
     'mouth': ('jaw', (0.0, 1.548, 0.108)),
-    'brow': ('head', (0.0, 1.676, 0.103)),
+    'brow': ('head', (0.0, 1.681, 0.107)),
     'palmL': ('handL', (0.452, 0.875, -0.016)),
     'palmR': ('handR', mx((0.452, 0.875, -0.016))),
     'heelL': ('footL', (0.15, 0.0, -0.088)),
@@ -126,7 +126,7 @@ ANCHORS = {  # a named point on a bone, in the rest pose
 STRIKES = {'corpse_claw': ('palmR',), 'corpse_seize': ('palmR', 'palmL'), 'corpse_batter': ('palmL', 'palmR'), 'corpse_batter_2': ('brow',)}  # what delivers each
 # blow: one of them inside the game's hit sphere on every active frame, as the sphere goes round its arc (check.py)
 LOOSES = {'corpse_stone': 'palmR'}  # what a thing thrown leaves: the simulation looses its bolt there, on that frame (check.py)
-BORROWS = {'grab': 'stagger', 'sweep': 'stagger', 'guardBreak': 'stagger', 'parried': 'stagger'}
+BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
 
 PARTS = {  # a part hangs from its parent by the joint at its first bone's head: where it is severed
     'hips': ['hips'],
@@ -152,7 +152,7 @@ CHAINS = [  # what never rests
     {'bones': ['jaw'], 'stiff': 64.0, 'damp': 5.5, 'weight': 0.45, 'sway': [1.3, 1.1]},  # the slack jaw, never quite still
 ]
 
-CARRY = {'hips': (0.0, -0.012, 0.0), 'spine': (1.5, 0.0, 0.0), 'chest': (3.0, 0.0, -2.0), 'neck': (6.0, 0.0, 3.0), 'head': (-4.0, 0.0, 10.0),
+CARRY = {'hips': (0.0, -0.012, 0.0), 'spine': (1.5, 0.0, 0.0), 'chest': (3.0, 0.0, -2.0), 'neck': (2.0, 0.0, 3.0), 'head': (-1.0, 0.0, 10.0),
          'jaw': (6.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 5.0), 'clavR': (0.0, 0.0, 5.0)}  # stooped a little, the head lolled to its right, the left shoulder hitched, the right dropped
 
 _RIGS = {}
@@ -168,7 +168,7 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.07, -0.522, 0.045), 'R': (-0.064, -0.525, 0.08)}  # each wrist from its shoulder as the arms hang: the right lower and further forward
+HANG = {'L': (0.088, -0.52, 0.045), 'R': (-0.1, -0.52, 0.08)}  # each wrist from its shoulder as the arms hang: the right lower and further forward
 
 
 def base(sk, mod=None, hang=True):
@@ -176,7 +176,7 @@ def base(sk, mod=None, hang=True):
     same pose with the hands set where they hang (a blow, a fall: clips that place the hands themselves)."""
     from keykit import Channels
     b = rig(sk).rest()
-    b['elbowL'], b['elbowR'] = (0.45, 0.0, -1.0), (-0.45, 0.0, -1.0)
+    b['elbowL'], b['elbowR'] = (0.7, 0.0, -0.8), (-0.7, 0.0, -0.8)
     b['wristL'], b['wristR'] = (0.0, 0.0, 0.0), (6.0, 0.0, 0.0)
     b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (14.0,), (22.0,), (10.0,), (14.0,)
     b['footL'], b['footR'] = np.array([0.122, 0.085, -0.025]), np.array([-0.112, 0.085, -0.045])
@@ -218,8 +218,8 @@ def _flap(rows, around, bones, back=False):
 
 def extras(sk, body_p, body_t):
     """What is added by hand to the finished body: the smock's two tails, hanging free of the thighs from under its gathered hips."""
-    around = (-66.0, -33.0, 0.0, 33.0, 66.0)
-    front = _flap([(0.925, 0.182, 0.13), (0.795, 0.25, 0.18), (0.65, 0.262, 0.19)], around, ['hips', 'tailF', 'tailF'])
+    around = (-66.0, -33.0, 0.0, 33.0, 66.0)  # (the front one narrower and fuller, its edges before the thighs and not about their sides)
+    front = _flap([(0.925, 0.182, 0.13), (0.795, 0.27, 0.2), (0.65, 0.285, 0.215)], (-52.0, -26.0, 0.0, 26.0, 52.0), ['hips', 'tailF', 'tailF'])
     back = _flap([(0.925, 0.186, 0.152), (0.795, 0.254, 0.2), (0.65, 0.266, 0.212)], around, ['hips', 'tailB', 'tailB'], back=True)
     return [front, back]
 
