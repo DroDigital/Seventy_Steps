@@ -87,9 +87,9 @@ the Deep": no line of its blows names Cthulhu, so the demo holds nothing of the 
   well-drilled chorus of hoarse voices would rise in singsong chant" the phrase "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn."
 - The raid: "Wild blows were struck, shots were fired, and escapes were made". The cult's work: "Besides nameless rites and human
   sacrifices", and the squatters "hung, head downward, the oddly marred bodies".
-- Its field note, rewritten on 2026-12-03 to its model (in the four languages): "A worshipper from the ring that leaps about the
-  swamp-fire: unclothed, a knife in his hand and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far." It was "A
-  hooded man with a stone in his pocket and a chant he cannot pronounce." Its painted frames: "a plain black hooded robe that falls to the
+- Its field note, rewritten on 2026-12-03 to its model (in the four languages; its sheet, docs/creature_models/cthulhu_cultist.md): "A
+  worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, a
+  knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far." It was "A hooded man with a stone in his pocket and a chant he cannot pronounce." Its painted frames: "a plain black hooded robe that falls to the
   ground, the face in shadow, the hands hidden in the sleeves".
 
 **Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): he is the bayou's worshipper, "void of clothing": no hood, no

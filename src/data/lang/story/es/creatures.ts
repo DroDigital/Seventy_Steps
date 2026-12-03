@@ -19,7 +19,7 @@ export const ES_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Los sacerdotes de la Orden llevan la tiara de la iglesia de New Church Green y salmodian tras una pantalla de otros fieles. Mata al cantor y el canto sigue.",
   },
   cthulhu_cultist: {
-    "A worshipper from the ring that leaps about the swamp-fire: unclothed, a knife in his hand and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un adorador del corro que salta en torno al fuego del pantano: sin ropa, con un cuchillo en la mano y un cántico que no sabe pronunciar. Valiente en la multitud; la multitud no suele estar lejos.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, a knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un adorador del corro que salta en torno al fuego del pantano: desnudo, cubierto del barro gris de la ciénaga y ennegrecido por el hollín del fuego, un cuchillo en el puño y un cántico que no sabe pronunciar. Valiente en la multitud; la multitud no suele andar lejos.",
     ...(__DEMO__
       ? { "Cultist": "Sectario", "A Tale of the Deep": "Un relato de las profundidades" }
       : {
