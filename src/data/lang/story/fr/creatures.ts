@@ -99,7 +99,7 @@ export const FR_CREATURES: StoryTable = {
   reanimated_corpse: {
     "Reanimated Corpse": "Cadavre ranimé",
     "Herbert West—Reanimator": "Herbert West, réanimateur",
-    "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without minding. Fire ends it.": "L'œuvre de West : un corps mis en marche par un sérum qui préférait la marchandise plus fraîche. Il frappe sans rien sentir et pourrit sans s'en soucier. Le feu y met fin.",
+    "West's work: a dead man brought back when not quite fresh enough. White and stooped like a malformed ape, it is voiceless, savage, and sometimes hungry. Fire ends it.": "L'œuvre de West : un mort ramené alors qu'il n'était plus tout à fait assez frais. Blanc et voûté comme un singe difforme, il est muet, sauvage, et parfois affamé. Le feu y met fin.",
   },
   martense_degenerate: {
     "Martense Degenerate": "Martense dégénéré",

@@ -49,7 +49,7 @@ export function sampleClip(clip: ModelClip, frame: number, out: Pose): void {
       const n = 1 / (Math.hypot(x, y, z, w) || 1);
       [x, y, z, w] = [x * n, y * n, z * n, w * n];
       rot[o] = x; rot[o + 1] = y; rot[o + 2] = z; rot[o + 3] = w;
-    } else {
+    } else if (t.kind === 'pos') { // (a scale's or a morph's track is its plan's to read)
       const [a, b, o, s] = [lo * 3, hi * 3, t.bone * 3, t.scale / 32767];
       for (let c = 0; c < 3; c++) pos[o + c] = (v[a + c] + (v[b + c] - v[a + c]) * k) * s;
     }

@@ -6,7 +6,8 @@ shoulder), its feet stepping as the simulation carries it (biped_gait.stepped, t
 the right hand drawn up and back at its right and raked down across it to its left ("clawed to death", II). The seize: both arms
 flung wide and high, then brought together on what is before it, closed and torn back ("sprang at him and tore him to pieces",
 VI). The batter: both fists raised over its head and hammered down as on a door ("the steady rattling at the back door", III),
-then the head driven in ("it beat its head against the walls", II). What it does from afar is in reanimated_corpse_far.py.
+then the head driven in ("it beat its head against the walls", II). Each rears up out of its stoop to strike (`armed`, REAR) and
+sinks back into it as it recovers. What it does from afar is in reanimated_corpse_far.py.
 """
 
 from __future__ import annotations
@@ -19,7 +20,9 @@ import biped
 import biped_gait as gaitkit
 from keykit import Clip
 
-from reanimated_corpse_clips import GAME
+from reanimated_corpse_clips import GAME, uncarried
+
+REAR = 0.55  # how far it rears up out of its crouch to strike: that share of its carriage taken back out
 
 
 def polar(bearing, reach, height):
@@ -39,18 +42,33 @@ def centre(hit, f):
     return polar(a0 + (a1 - a0) * min(1.0, max(0.0, (f - w0) / max(1, w1 - w0))), hit['reach'], hit['height'])
 
 
+def arc(a, b, k, pivot):
+    """From `a` toward `b` by the share `k`, swung round `pivot` (about where the shoulder is): a hand brought down on its arm's length,
+    not drawn in past the shoulder on the straight line between."""
+    pa, pb = np.asarray(a, float) - pivot, np.asarray(b, float) - pivot
+    la, lb = float(np.linalg.norm(pa)), float(np.linalg.norm(pb))
+    ua, ub = pa / la, pb / lb
+    w = float(np.arccos(np.clip(ua @ ub, -1.0, 1.0)))
+    u = ua if w < 1e-4 else (np.sin((1 - k) * w) * ua + np.sin(k * w) * ub) / np.sin(w)
+    return pivot + u * (la + (lb - la) * k)
+
+
 def held(b):
     """Every channel a blow keys, as the body is carried: a blow's first key and its last."""
-    return dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0),
+    return dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), clavL=(0, 0, 0), clavR=(0, 0, 0),
                 handL=b['handL'], handR=b['handR'], wristL=b['wristL'], wristR=b['wristR'], curlL=b['curlL'], curlR=b['curlR'], thumbL=b['thumbL'],
                 thumbR=b['thumbR'], elbowL=b['elbowL'], elbowR=b['elbowR'])
 
 
 def armed(mod, sk, keys, **targets):
-    """The key with each named hand (`L`, `R`) placed toward its target from where the key's trunk carries that shoulder."""
-    out = dict(keys)
-    for s, target in targets.items():
-        out['hand' + s] = biped.reach(mod, sk, keys, s, target)
+    """The key reared up out of its crouch (REAR), with each named hand (`L`, `R`) placed toward its target from where the reared trunk
+    carries that shoulder; a hand it keys but does not name goes up with its shoulder."""
+    out = uncarried(mod, keys, REAR)
+    for s in 'LR':
+        if s in targets:
+            out['hand' + s] = biped.reach(mod, sk, out, s, targets[s])
+        elif 'hand' + s in keys:
+            out['hand' + s] = np.asarray(keys['hand' + s], float) + biped.shoulder(mod, sk, out, s) - biped.shoulder(mod, sk, keys, s)
     return out
 
 
@@ -112,7 +130,7 @@ def corpse_seize(sk, mod):
     c.key(0, **rest)
     up = dict(rest, chest=(-4, 0, 0), neck=(-2, 0, 0), head=(-4, 0, 0), jaw=(14, 0, 0), wristL=(-24, 0, 0), wristR=(-24, 0, 0), curlL=(34,), curlR=(36,),
               thumbL=(20,), thumbR=(20,), elbowL=(0.9, -0.4, -0.2), elbowR=(-0.9, -0.4, -0.2))
-    c.key(12, ease='out', **armed(mod, sk, up, L=[0.18, 1.3, 0.26], R=[-0.18, 1.28, 0.26]))  # (its painted attack's first frame)
+    c.key(12, ease='out', **armed(mod, sk, up, L=[0.27, 1.2, 0.42], R=[-0.27, 1.18, 0.42]))  # (its painted attack's first frame)
     wide = dict(up, hips=(0.0, 0.0, -0.05), spine=(-4, 0, 0), chest=(-11, 0, 0), neck=(-6, 0, 0), head=(-8, 0, 0), jaw=(30, 0, 0), wristL=(-30, 0, 0), wristR=(-30, 0, 0),
                 curlL=(-4,), curlR=(-2,), thumbL=(-8,), thumbR=(-8,), elbowL=(0.6, -0.6, -0.5), elbowR=(-0.6, -0.6, -0.5))
     c.key(h0 - 10, ease='smooth', **armed(mod, sk, wide, **WIDE))
@@ -132,8 +150,8 @@ def corpse_seize(sk, mod):
     c.key(h1 + 9, ease='out', **torn)
     for k, fr in enumerate(range(h1 + 14, h1 + 34, 5)):  # it worries what it holds
         s = 1 if k % 2 else -1
-        c.key(fr, ease='smooth', **dict(torn, handL=torn['handL'] + [0.04 * s, 0.03, -0.02], handR=torn['handR'] + [0.04 * s, -0.03, -0.02], chest=(5, -4 + 6 * s, 2 * s),
-                                         head=(4, 6 - 8 * s, 6)))
+        c.key(fr, ease='smooth', **dict(torn, handL=torn['handL'] + [0.04 * s, 0.03, -0.02], handR=torn['handR'] + [0.04 * s, -0.03, -0.02],
+                                         chest=torn['chest'] + [0, 6 * s, 2 * s], head=torn['head'] + [0, -8 * s, 0]))
     c.key(f - 10, ease='smooth', **dict(rest, hips=(0.0, -0.01, 0.02), chest=(3, 0, 0), handL=b['handL'] + [0.0, 0.08, 0.1], handR=b['handR'] + [0.0, 0.06, 0.12], jaw=(10, 0, 0)))
     c.key(f, ease='smooth', **rest)
     gaitkit.stepped(c, mod, m['motion']['window'], m['motion']['distance'], 'L', after=min(12, f - m['motion']['window'][1] - 2), roll=30, leave=0.7)
@@ -141,12 +159,15 @@ def corpse_seize(sk, mod):
     return c
 
 
-def battered(sk, mod):
-    """As the fists' blow leaves it and the head's begins: bent over what it beat down, the fists low before it."""
-    b = mod.base(sk, hang=False)
-    keys = dict(held(b), hips=(0.0, -0.06, 0.06), spine=(8, 0, 0), chest=(18, 0, 0), neck=(4, 0, 0), head=(6, 0, 0), jaw=(12, 0, 0), curlL=(78,), curlR=(80,),
+def bent(b):
+    """As the fists' blow leaves it and the head's begins, as keyed: bent over what it beat down."""
+    return dict(held(b), hips=(0.0, -0.06, 0.06), spine=(8, 0, 0), chest=(18, 0, 0), neck=(4, 0, 0), head=(6, 0, 0), jaw=(12, 0, 0), curlL=(78,), curlR=(80,),
                 thumbL=(40,), thumbR=(40,), wristL=(20, 0, 0), wristR=(20, 0, 0), elbowL=(0.8, 0.0, -0.6), elbowR=(-0.8, 0.0, -0.6))
-    return armed(mod, sk, keys, L=[0.13, 0.98, 0.62], R=[-0.13, 0.96, 0.62])
+
+
+def battered(sk, mod):
+    """The same reared, the fists low before it."""
+    return armed(mod, sk, bent(mod.base(sk, hang=False)), L=[0.13, 0.98, 0.62], R=[-0.13, 0.96, 0.62])
 
 
 def corpse_batter(sk, mod):
@@ -166,6 +187,7 @@ def corpse_batter(sk, mod):
     top = dict(raised, hips=(0.0, 0.01, -0.03), spine=(-6, 0, 0), chest=(-13, 0, 0), neck=(-4, 0, 0), head=(-11, 0, 0), jaw=(24, 0, 0), wristL=(-20, 0, 0),
                wristR=(-20, 0, 0), elbowL=(0.9, 0.2, -0.3), elbowR=(-0.9, 0.2, -0.3))
     highL, highR = np.array([0.13, 2.0, 0.02]), np.array([-0.13, 1.98, 0.02])  # (each fist from where it was raised: from one point, the hands crossed)
+    SHOULDER = {'L': np.array([0.21, 1.37, 0.06]), 'R': np.array([-0.21, 1.37, 0.06])}  # (about where the reared shoulders are as the fists come down)
     c.key(h0 - 5, ease='smooth', **armed(mod, sk, top, L=highL, R=highR))
     end = battered(sk, mod)
     for fr in range(h0 - 4, h1 + 1):  # down on what is before it by the window's first frame: the fists through the game's sphere
@@ -175,7 +197,7 @@ def corpse_batter(sk, mod):
                     head=(-11 + 17 * k, 0, 0), jaw=(24 - 12 * k, 0, 0), wristL=(-20 + 40 * k, 0, 0), wristR=(-20 + 40 * k, 0, 0),
                     elbowL=(0.9, 0.2 - 0.2 * k, -0.3 - 0.3 * k), elbowR=(-0.9, 0.2 - 0.2 * k, -0.3 - 0.3 * k))
         o = centre(hit, fr) + [0.0, 0.12 - 0.22 * p, 0.0]
-        c.key(fr, ease='linear', **armed(mod, sk, keys, L=highL + (o + [0.12, 0, 0] - highL) * k, R=highR + (o + [-0.12, 0, 0] - highR) * k))
+        c.key(fr, ease='linear', **armed(mod, sk, keys, L=arc(highL, o + [0.12, 0, 0], k, SHOULDER['L']), R=arc(highR, o + [-0.12, 0, 0], k, SHOULDER['R'])))
     c.key(f, ease='out', **end)
     w = m['motion']['window']
     gaitkit.stepped(c, mod, w, m['motion']['distance'], 'L', after=max(4, min(12, f - w[1] - 1)), roll=24, leave=0.85)
@@ -189,14 +211,14 @@ def corpse_batter_2(sk, mod):
     f, (h0, h1) = m['frames'], m['hit']['window']
     b = mod.base(sk, hang=False)
     c = Clip('corpse_batter_2', f, base=b)
-    start = battered(sk, mod)
+    start, keyed = battered(sk, mod), bent(b)
     c.key(0, **start)
-    reared = dict(start, hips=(0.0, -0.04, 0.06), spine=(2, 0, 0), chest=(6, 0, 0), neck=(-16, 0, 0), head=(-24, 0, 0), jaw=(22, 0, 0))
+    reared = dict(keyed, hips=(0.0, -0.04, 0.06), spine=(2, 0, 0), chest=(6, 0, 0), neck=(-16, 0, 0), head=(-24, 0, 0), jaw=(22, 0, 0))
     c.key(h0 - 6, ease='out', **armed(mod, sk, reared, L=[0.16, 1.02, 0.5], R=[-0.16, 1.0, 0.5]))
-    driven = dict(start, hips=(0.0, -0.1, 0.16), hips_rot=(10, 0, 0), spine=(14, 0, 0), chest=(22, 0, 0), neck=(-6, 0, 0), head=(16, 0, 0), jaw=(2, 0, 0))
+    driven = dict(keyed, hips=(0.0, -0.1, 0.16), hips_rot=(10, 0, 0), spine=(14, 0, 0), chest=(22, 0, 0), neck=(-6, 0, 0), head=(16, 0, 0), jaw=(2, 0, 0))
     c.key(h0, ease='in', **armed(mod, sk, driven, L=[0.2, 0.9, 0.62], R=[-0.2, 0.88, 0.62]))
     c.key(h1, ease='linear', **armed(mod, sk, dict(driven, hips=(0.0, -0.11, 0.18), chest=(24, 0, 0), head=(18, 0, 0)), L=[0.2, 0.88, 0.64], R=[-0.2, 0.86, 0.64]))
-    dazed = dict(start, hips=(0.0, -0.06, 0.1), spine=(12, 2, 0), chest=(18, 3, 2), neck=(4, 0, 0), head=(-4, 4, 8), jaw=(20, 0, 0), curlL=(40,), curlR=(44,))
+    dazed = dict(keyed, hips=(0.0, -0.06, 0.1), spine=(12, 2, 0), chest=(18, 3, 2), neck=(4, 0, 0), head=(-4, 4, 8), jaw=(20, 0, 0), curlL=(40,), curlR=(44,))
     c.key(h1 + 8, ease='out', **armed(mod, sk, dazed, L=[0.2, 0.92, 0.48], R=[-0.2, 0.9, 0.48]))  # (it recoils, dazed)
     c.key(h1 + 22, ease='smooth', **dict(held(b), hips=(0.0, -0.02, 0.05), spine=(4, 0, 0), chest=(6, 2, 0), head=(2, 3, 3), jaw=(12, 0, 0),
                                          handL=b['handL'] + [0.0, 0.08, 0.1], handR=b['handR'] + [0.0, 0.06, 0.12]))

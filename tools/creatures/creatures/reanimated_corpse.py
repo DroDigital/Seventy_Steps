@@ -1,10 +1,11 @@
 """
 The reanimated corpse ("Herbert West—Reanimator"): its skeleton, its clay and what the game reads of its body. The sheet is
-docs/creature_models/reanimated_corpse.md; the numbers are read off its painted frames (64 px to 2.1 m: the crown 1.74 m up, 0.59 m
-across the shoulders, the smock to 0.62 m, the baggy trousers gathered at bare ankles) and the tale's words: "a brawny young
-workman drowned only the morning before ... buried at the town's expense without delay or embalming", "large-framed, grey-eyed,
-and brown-haired". An upright plantigrade biped (biped.py); its left is +x, it faces +z; metres. The rest pose stands its arms out
-from its sides and its feet apart, so the skin has both ways to bend; it is carried hanging (CARRY, base).
+docs/creature_models/reanimated_corpse.md. Its body is the tale's: Dr Allan Halsey's, brought back when "it wasn't quite fresh
+enough" (II), "white and like a malformed ape or anthropomorphic fiend", and yet "it had been a man" (II); the "mad-eyed
+monstrosity" that "seized on Herbert West" (VI). Its size and what it wears are read off its painted frames (64 px to 2.1 m: the
+crown 1.74 m up as it would stand, 0.59 m across the shoulders, the smock to 0.62 m, the baggy trousers gathered at bare ankles);
+its shape, its face and its carriage are the tale's. A plantigrade biped (biped.py) carried stooped (CARRY); its left is +x, it
+faces +z; metres. The rest pose stands it upright, its arms out from its sides and its feet apart, so the skin has both ways to bend.
 """
 
 from __future__ import annotations
@@ -29,11 +30,11 @@ DENSITY = {'head': 1.55, 'jaw': 1.45, 'handL': 1.25, 'handR': 1.25, 'f1L': 1.2, 
 J = anatomy.digits({  # its joints at rest, the left side's
     'hips': (0.0, 0.96, -0.01), 'spine': (0.0, 1.1, -0.025), 'chest': (0.0, 1.262, -0.02), 'neck': (0.0, 1.465, -0.012),
     'head': (0.0, 1.575, 0.012), 'crown': (0.0, 1.762, 0.0), 'jaw': (0.0, 1.586, 0.046), 'chin': (0.0, 1.503, 0.11),
-    'clav': (0.025, 1.445, 0.04), 'shoulder': (0.212, 1.425, -0.02), 'elbow': (0.33, 1.16, -0.04), 'wrist': (0.44, 0.925, -0.02),
-    'knuckle': (0.482, 0.835, -0.012), 'palm': (-0.906, -0.423, 0.0),
+    'clav': (0.025, 1.445, 0.04), 'shoulder': (0.212, 1.425, -0.02), 'elbow': (0.33, 1.16, -0.04), 'wrist': (0.453, 0.898, -0.018),
+    'knuckle': (0.495, 0.808, -0.01), 'palm': (-0.906, -0.423, 0.0),
     'thigh': (0.1, 0.9, 0.0), 'knee': (0.13, 0.49, 0.03), 'ankle': (0.15, 0.085, -0.03), 'heel': -0.088,
     'ball': (0.158, 0.028, 0.112), 'toe': (0.163, 0.016, 0.18),
-})
+}, length=0.102, breadth=0.046)
 TAILS = [  # the smock's two tails, hung from the hips: the thighs push them (biped.Rig), their chains swing them
     ('tailF', 'hips', (0.0, 0.925, 0.13), (0.0, 0.655, 0.19)),
     ('tailB', 'hips', (0.0, 0.925, -0.15), (0.0, 0.655, -0.21)),
@@ -46,7 +47,8 @@ def skeleton():
 
 
 def _arm(c, s, sleeve, bandage):
-    """A shoulder in the smock's short sleeve, the bare arm of a man who worked: `sleeve` how far down the upper arm the cloth comes."""
+    """A shoulder in the smock's short sleeve and the long bare arm below it: `sleeve` how far down the upper arm the cloth comes;
+    `bandage` the dressing on its wound ("They dressed its wound", II)."""
     f = lambda p: np.array(p, float) * biped.SIDES[s]  # noqa: E731
     sh, el, wr = f(J['shoulder']), f(J['elbow']), f(J['wrist'])
     c.cone('clav' + s, f((0.06, 1.44, -0.032)), f((0.2, 1.41, -0.026)), 0.056, 0.066, k=0.04)  # the slope from the neck to the shoulder
@@ -55,8 +57,8 @@ def _arm(c, s, sleeve, bandage):
     anatomy.limb(c, 'arm' + s, sh, el, 0.069, 0.052, bulge=(0.46, 1.14, f((0.0, 0.0, 0.012))), k=0.025)
     c.ball('fore' + s, el + f((0.004, 0.0, -0.016)), 0.05, k=0.016)  # the elbow's point
     anatomy.limb(c, 'fore' + s, el, wr, 0.058, 0.039, bulge=(0.28, 1.16, f((0.007, 0.0, 0.007))), k=0.024)
-    if bandage:  # West's binding over the vein he forced his fluid into
-        c.cone('fore' + s, el + (wr - el) * 0.2, el + (wr - el) * 0.42, 0.066, 0.058, k=0.006)
+    if bandage:  # the dressing about the bullet's wound, standing off the arm
+        c.cone('arm' + s, sh + (el - sh) * 0.3, sh + (el - sh) * 0.55, 0.075, 0.066, k=0.006)
     anatomy.hand(c, J, s, breadth=0.05, thick=0.025, finger=0.0135)
 
 
@@ -76,17 +78,19 @@ def _leg(c, s, cuff):
 
 def clay() -> Clay:
     c = Clay()
-    # the trunk of a heavy labourer under a loose smock: a sack from the yoke to the hips, broad and deep
+    # the trunk under a loose smock: a sack from the yoke to the hips, broad and deep
     c.cone('hips', (0.0, 0.925, -0.022), (0.0, 1.02, -0.014), 0.2, 0.206, k=0.05, squash=(1.0, 0.72), across=(1, 0, 0))
     c.cone('spine', (0.0, 1.02, -0.014), (0.0, 1.18, -0.006), 0.206, 0.214, k=0.05, squash=(1.0, 0.76), across=(1, 0, 0))
-    c.ball('spine', (0.0, 1.075, 0.055), (0.15, 0.11, 0.1), k=0.05)  # the belly
+    c.ball('spine', (0.0, 1.07, 0.04), (0.14, 0.1, 0.075), k=0.05)  # the belly
     c.cone('chest', (0.0, 1.18, -0.006), (0.0, 1.365, -0.03), 0.214, 0.2, k=0.05, squash=(1.0, 0.74), across=(1, 0, 0))
     c.ball('chest', (0.0, 1.28, 0.07), (0.17, 0.1, 0.075), k=0.05)  # the breast, the cloth hanging off it
     c.ball('chest', (0.0, 1.385, -0.045), (0.19, 0.068, 0.11), k=0.05)  # the yoke of the shoulders
+    c.ball('chest', (0.03, 1.3, -0.1), (0.15, 0.105, 0.072), k=0.05)  # the hump, risen to its left
     c.ball('hips', (0.0, 0.89, -0.04), (0.17, 0.084, 0.124), k=0.04)  # the trousers' seat
     c.cone('neck', (0.0, 1.42, -0.014), (0.0, 1.59, 0.004), 0.07, 0.062, k=0.035)  # a thick neck
-    anatomy.head(c, J, width=0.1, high=0.115, deep=0.112, brow=1.15, nose=1.1, jaw=1.22, ears=1.33)
-    # its sides, unlike (§3): the left sleeve torn short and West's bandage on that forearm; the left trouser leg rolled to the calf
+    # an old scholar's long, gaunt face ("a learned and self-sacrificing martyr", II): a high brow, hollow cheeks, thin lips
+    anatomy.head(c, J, width=0.092, high=0.122, deep=0.112, brow=1.1, nose=1.12, jaw=1.0, ears=1.25, full=0.78, lip=0.75, cheek=1.15)
+    # its sides, unlike (§3): the left sleeve torn short and the dressing on that upper arm; the left trouser leg rolled to the calf
     _arm(c, 'L', 0.2, True)
     _arm(c, 'R', 0.5, False)
     _leg(c, 'L', 0.24)
@@ -113,8 +117,8 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'muzzle': ('head', (0.0, 1.605, 0.134)),  # the face's foremost point, the nose (the name the game's halo and turn read)
     'mouth': ('jaw', (0.0, 1.548, 0.108)),
     'brow': ('head', (0.0, 1.681, 0.107)),
-    'palmL': ('handL', (0.452, 0.875, -0.016)),
-    'palmR': ('handR', mx((0.452, 0.875, -0.016))),
+    'palmL': ('handL', (0.465, 0.848, -0.014)),
+    'palmR': ('handR', mx((0.465, 0.848, -0.014))),
     'heelL': ('footL', (0.15, 0.0, -0.088)),
     'heelR': ('footR', mx((0.15, 0.0, -0.088))),
     'ballL': ('footL', (0.158, 0.0, 0.112)),
@@ -142,8 +146,8 @@ PARTS = {  # a part hangs from its parent by the joint at its first bone's head:
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
 }
 
-# where it comes apart (§11): its head where West sewed it on, its limbs at their joints, its trunk at the waist; its smock is never cut
-SEVER = {'chest': 'kill', 'head': 'kill', 'jaw': 'kill', 'armL': 'kill', 'armR': 'kill', 'foreL': 'kill', 'foreR': 'kill', 'handL': 'kill', 'handR': 'kill',
+# where it comes apart (§11): its head at the neck, its limbs at their joints, its trunk at the waist; its smock is never cut, nor its jaw alone (it sits inside the head, so a blade's cut there is read as the head's)
+SEVER = {'chest': 'kill', 'head': 'kill', 'armL': 'kill', 'armR': 'kill', 'foreL': 'kill', 'foreR': 'kill', 'handL': 'kill', 'handR': 'kill',
          'thighL': 'kill', 'thighR': 'kill', 'shinL': 'kill', 'shinR': 'kill', 'footL': 'kill', 'footR': 'kill'}
 
 CHAINS = [  # what never rests
@@ -152,8 +156,9 @@ CHAINS = [  # what never rests
     {'bones': ['jaw'], 'stiff': 64.0, 'damp': 5.5, 'weight': 0.45, 'sway': [1.3, 1.1]},  # the slack jaw, never quite still
 ]
 
-CARRY = {'hips': (0.0, -0.012, 0.0), 'spine': (1.5, 0.0, 0.0), 'chest': (3.0, 0.0, -2.0), 'neck': (2.0, 0.0, 3.0), 'head': (-1.0, 0.0, 10.0),
-         'jaw': (6.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 5.0), 'clavR': (0.0, 0.0, 5.0)}  # stooped a little, the head lolled to its right, the left shoulder hitched, the right dropped
+CARRY = {'hips': (0.0, -0.08, 0.035), 'hips_rot': (12.0, 0.0, 0.0), 'spine': (9.0, 0.0, 2.0), 'chest': (15.0, -4.0, -3.0), 'neck': (8.0, 0.0, 4.0),
+         'head': (-38.0, 0.0, 9.0), 'jaw': (3.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 9.0), 'clavR': (0.0, 0.0, 2.0)}  # how it is carried: stooped from
+# the hips, the back hunched, the head thrust forward and turned up to look out from between its shoulders, the left one hitched
 
 _RIGS = {}
 
@@ -168,18 +173,20 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.088, -0.52, 0.045), 'R': (-0.1, -0.52, 0.08)}  # each wrist from its shoulder as the arms hang: the right lower and further forward
+HANG = {'L': (0.07, -0.515, 0.08), 'R': (-0.085, -0.525, 0.1)}  # each wrist from its shoulder as the long arms hang before it: the right lower and further forward
 
 
 def base(sk, mod=None, hang=True):
-    """The carried pose: arms hanging from the shoulders; the feet under it, the left turned out, the right in. `hang` False: the
+    """The carried pose: arms hanging from the shoulders, the fingers hooked; the feet apart under it, the knees bowed out, the left foot
+    turned out and the right in. `hang` False: the
     same pose with the hands set where they hang (a blow, a fall: clips that place the hands themselves)."""
     from keykit import Channels
     b = rig(sk).rest()
     b['elbowL'], b['elbowR'] = (0.7, 0.0, -0.8), (-0.7, 0.0, -0.8)
     b['wristL'], b['wristR'] = (0.0, 0.0, 0.0), (6.0, 0.0, 0.0)
-    b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (14.0,), (22.0,), (10.0,), (14.0,)
-    b['footL'], b['footR'] = np.array([0.122, 0.085, -0.025]), np.array([-0.112, 0.085, -0.045])
+    b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (30.0,), (36.0,), (14.0,), (18.0,)
+    b['footL'], b['footR'] = np.array([0.15, 0.085, -0.02]), np.array([-0.14, 0.085, -0.045])
+    b['kneeL'], b['kneeR'] = (0.35, 0.0, 1.0), (-0.3, 0.0, 1.0)
     b['footL_rot'], b['footR_rot'] = (0.0, 6.0, 0.0), (0.0, 12.0, 0.0)
     carried = Channels(b)
     for name, v in CARRY.items():

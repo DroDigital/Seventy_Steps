@@ -2,7 +2,8 @@
 The reanimated corpse's stagger and its fall (docs/CREATURE_MODELS.md §8), on the game's frames for them. Reeling, it is thrown back
 on its heels with its head and its arms flung up (its painted hurt's first frame) and comes down doubled forward (its second). Its
 death: struck, it stiffens; its knees go from under it; it kneels a moment, swaying; it pitches onto its face and lies with its head
-turned to its right, and a last spasm closes its left hand. Lying, it rests on the ground and not in it (biped.lowest).
+turned to its right, and a last spasm closes its left hand. Lying, it rests on the ground and not in it (biped.lowest), and it lies
+out of its stoop (uncarried): a body on its face lies flat, not hunched.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import biped
 from biped_gait import Footwork
 from keykit import Channels, Clip
 
-from reanimated_corpse_clips import GAME
+from reanimated_corpse_clips import GAME, uncarried
 
 ZERO = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
 
@@ -58,8 +59,8 @@ def death(sk, mod):
     up = lambda deg: dict(footL=wl.rolled(deg, yl), footR=wr.rolled(deg * 0.94, yr), footL_rot=(deg, yl, 0), footR_rot=(deg * 0.94, yr, 0),  # noqa: E731
                           toeL=(deg,), toeR=(deg * 0.94,))  # the feet rolled up onto their balls, the toes kept on the ground
     c = Clip('death', f, base=b)
-    rest = dict(ZERO, handL=hl, handR=hr, footL=fl, footR=fr, footL_rot=b['footL_rot'], footR_rot=b['footR_rot'], curlL=b['curlL'], curlR=b['curlR'],
-                wristL=b['wristL'], wristR=b['wristR'], elbowL=b['elbowL'], elbowR=b['elbowR'], kneeL=(0.35, 0.1, 1.0), kneeR=(-0.35, 0.1, 1.0), toeL=(0,), toeR=(0,))
+    rest = dict(ZERO, clavL=(0, 0, 0), clavR=(0, 0, 0), handL=hl, handR=hr, footL=fl, footR=fr, footL_rot=b['footL_rot'], footR_rot=b['footR_rot'], curlL=b['curlL'], curlR=b['curlR'],
+                wristL=b['wristL'], wristR=b['wristR'], elbowL=b['elbowL'], elbowR=b['elbowR'], kneeL=b['kneeL'], kneeR=b['kneeR'], toeL=(0,), toeR=(0,))
     c.key(0, **rest)
     # struck: it stiffens, the head thrown back, the hands come up clenched
     c.key(6, ease='out', **dict(rest, hips=(0.0, 0.01, -0.03), chest=(-8, -4, 3), neck=(-4, 0, 0), head=(-18, -8, -4), jaw=(26, 0, 0),
@@ -78,13 +79,13 @@ def death(sk, mod):
     prone = dict(rest, hips=(0.0, -0.75, 0.89), hips_rot=(84, -4, 6), spine=(4, 0, -2), chest=(5, -3, -3), neck=(-12, 0, 0), head=(-30, -48, -12), jaw=(22, 0, 0),
                  handL=np.array([0.31, 0.08, 1.0]), handR=np.array([-0.36, 0.07, 1.62]), curlL=(18,), curlR=(24,), wristL=(0, 0, 0), wristR=(0, 0, 0),
                  elbowL=(0.6, 0.6, 0.2), elbowR=(-0.4, 1.0, 0.3),
-                 footL=fl + [0.03, -0.005, 0.09], footR=fr + [-0.02, -0.005, 0.08], footL_rot=(140, 4, -4), footR_rot=(136, 18, 6), toeL=(10,), toeR=(14,),
+                 footL=fl + [0.03, -0.005, 0.105], footR=fr + [-0.02, -0.005, 0.095], footL_rot=(140, 4, -4), footR_rot=(136, 18, 6), toeL=(10,), toeR=(14,),
                  kneeL=(0.2, -1.0, 0.1), kneeR=(-0.2, -1.0, 0.1))
-    prone = _rested(mod, sk, b, prone)
-    c.key(40, ease='in', **dict(kneel, hips=np.asarray(kneel['hips']) + [0.0, -0.08, 0.24], hips_rot=(42, -3, 5), spine=(8, 0, 0), chest=(14, 0, 4), neck=(0, 0, 0),
-                                head=(-4, -10, 8), handL=hl + [0.0, -0.3, 0.62], handR=hr + [-0.04, -0.2, 0.74], kneeL=(0.2, -1.0, 0.4), kneeR=(-0.2, -1.0, 0.4)))
+    prone = _rested(mod, sk, b, uncarried(mod, prone, hips=False))
+    c.key(40, ease='in', **uncarried(mod, dict(kneel, hips=np.asarray(kneel['hips']) + [0.0, -0.08, 0.24], hips_rot=(42, -3, 5), spine=(8, 0, 0), chest=(14, 0, 4), neck=(0, 0, 0),
+                                head=(-4, -10, 8), handL=hl + [0.0, -0.3, 0.62], handR=hr + [-0.04, -0.2, 0.74], kneeL=(0.2, -1.0, 0.4), kneeR=(-0.2, -1.0, 0.4)), 0.5, hips=False))
     c.key(48, ease='in', **prone)
-    c.key(53, ease='out', **dict(prone, hips=np.asarray(prone['hips']) + [0.0, 0.014, 0.0], hips_rot=(82, -4, 6), head=(-26, -46, -12)))  # it settles
+    c.key(53, ease='out', **dict(prone, hips=np.asarray(prone['hips']) + [0.0, 0.008, -0.008], hips_rot=np.asarray(prone['hips_rot']) - [1, 0, 0], head=np.asarray(prone['head']) + [4, 2, 0]))  # it settles
     c.key(58, ease='smooth', **prone)
     c.key(64, ease='smooth', **dict(prone, curlL=(60,), wristL=(-14, 0, 0)))  # a last spasm closes its left hand
     c.key(72, ease='smooth', **dict(prone, curlL=(30,)))

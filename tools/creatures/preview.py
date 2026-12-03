@@ -87,3 +87,15 @@ def sheet(points, tris, nrm, views=('front', 'left', 'back', 'q34'), size=256, s
     for i, v in enumerate(views):
         out.paste(raster(points, tris, v, size, span, centre, shade, texture, uv)[0], (i * size, 0))
     return out
+
+
+def dots(img, points, view='front', size=256, span=2.2, centre=(0.0, 0.95, 0.0), colour=(255, 40, 0), r=2):
+    """Points drawn over a picture raster() made with the same view, wherever they are (the gate's faults: what lies inside the body)."""
+    from PIL import ImageDraw
+    look, right, up = frame(view)
+    rel = np.asarray(points, float).reshape(-1, 3) - np.asarray(centre, float)
+    sx, sy = (rel @ right / span + 0.5) * size, (0.5 - rel @ up / span) * size
+    pen = ImageDraw.Draw(img)
+    for x, y in zip(sx, sy):
+        pen.ellipse([x - r, y - r, x + r, y + r], fill=colour)
+    return img

@@ -100,20 +100,20 @@ def limb(c, bone, a, b, ra, rb, bulge=None, k=0.03, squash=(1.0, 1.0), across=No
     return c
 
 
-def head(c, J, width=0.078, high=0.1, deep=0.1, brow=1.0, nose=1.0, jaw=1.0, ears=1.0):
+def head(c, J, width=0.078, high=0.1, deep=0.1, brow=1.0, nose=1.0, jaw=1.0, ears=1.0, full=1.0, lip=1.0, cheek=1.0):
     """A man's head: the skull, the brow, cheekbones, a nose, ears, and a jaw of its own bone that opens; its eye sockets are cut."""
     hd, crown, hinge, chin = (np.array(J[n], float) for n in ('head', 'crown', 'jaw', 'chin'))
     skull = np.array([0.0, crown[1] - high, hd[2] - 0.012])
     c.ball('head', skull, (width, high, deep), k=0.02)
     c.ball('head', skull + [0, -0.02, -0.045], (width * 0.92, high * 0.8, deep * 0.7), k=0.02)  # the back of the skull, down to the nape
     face = skull + [0.0, -0.045, deep * 0.62]
-    c.ball('head', face + [0, -0.018, -0.012], (width * 0.84, 0.05, 0.05), k=0.02)  # the face's fullness: the cheeks, the upper jaw
+    c.ball('head', face + [0, -0.018, -0.012], (width * 0.84 * full, 0.05, 0.05 * full), k=0.02)  # the face's fullness: the cheeks, the upper jaw
     c.ball('head', face + [0, 0.045, 0.01], (width * 0.86, 0.022 * brow, 0.03), k=0.012)  # the brow's ridge
     for sx in (1, -1):
-        c.ball('head', face + [0.045 * sx, -0.01, -0.005], (0.022, 0.018, 0.024), k=0.012)  # a cheekbone
+        c.ball('head', face + [0.045 * sx, -0.01, -0.005], (0.022 * cheek, 0.018 * cheek, 0.024 * cheek), k=0.012)  # a cheekbone
         c.ball('head', skull + [0.074 * sx * ears, -0.035, -0.002], (0.012, 0.03 * ears, 0.02 * ears), k=0.008)  # an ear
     c.cone('head', face + [0, 0.035, 0.012], face + [0, -0.012, 0.042 * nose], 0.012, 0.016 * nose, k=0.008)  # the nose
-    c.ball('head', face + [0, -0.03, 0.022], (0.03, 0.016, 0.018), k=0.01)  # the upper lip
+    c.ball('head', face + [0, -0.03, 0.022], (0.03 * lip, 0.016, 0.018 * lip), k=0.01)  # the upper lip
     # the jaw: its two branches from the hinges to the chin, a jaw that can hang open
     for sx in (1, -1):
         c.cone('jaw', hinge + [0.052 * sx * jaw, 0.0, -0.035], chin + [0.022 * sx * jaw, 0.012, -0.012], 0.022 * jaw, 0.019 * jaw, k=0.012)

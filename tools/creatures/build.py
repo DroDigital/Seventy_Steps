@@ -218,6 +218,9 @@ def main():
     clips = keykit.bake(mod, sk, work, redo='clips' in redo)
     meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
     meta['borrows'] = borrows(mod, [c['name'] for c in clips])
+    import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it
+    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos']) for c in clips])
+    meta['selfHit'] = selfhit.record(hit, blob.bytes())
 
     data = s7m.pack(meta, blob)
     os.makedirs(a.out, exist_ok=True)
@@ -227,6 +230,13 @@ def main():
     if a.module:
         open(os.path.join(work, 'model.ts'), 'w').write(s7m.as_module(data, 'MODEL'))
     json.dump({k: v for k, v in meta.items() if k not in ('lods', 'pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
+    if meta['selfHit']['faults']:
+        for name, pairs in hit.items():
+            lines = selfhit.say(name, pairs)
+            if len(lines) > 1:
+                print('\n'.join('  FAIL ' + line for line in lines), flush=True)
+        raise SystemExit(f'{mod.ID}: parts pass into each other (above; check.py --clip <name> --frames <f> draws them red): the file is written to be '
+                         'looked at, and tests/modelSelfHit.test.ts refuses it')
 
 
 if __name__ == '__main__':
