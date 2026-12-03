@@ -64,8 +64,9 @@ def main():
             shade = preview.lambert(nrm) * lod['ao'][:, None]
             deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f])
             for j, v in enumerate(views):
-                img = preview.raster(posed, lod['tris'], v, a.size, 2.6, (0.0, 0.85, 0.15), shade, tex, lod['uv'])[0]
-                sheet.paste(preview.dots(img, deep, v, a.size, 2.6, (0.0, 0.85, 0.15)), (i * a.size, j * a.size))
+                span, centre = getattr(mod, 'VIEW', (2.6, (0.0, 0.85, 0.15)))  # a small body (a swarm's rat) is drawn nearer
+                img = preview.raster(posed, lod['tris'], v, a.size, span, centre, shade, tex, lod['uv'])[0]
+                sheet.paste(preview.dots(img, deep, v, a.size, span, centre), (i * a.size, j * a.size))
         sheet.save(a.out or f'{a.clip}.png')
         return
 
@@ -78,7 +79,9 @@ def main():
         bad += 0 if ok else 1
         print(('ok   ' if ok else 'FAIL ') + text)
     tris = [len(d[f'tris{i}']) for i in range(int(d['levels']))]
-    say(lim['tris'][0] <= tris[0] <= lim['tris'][1], f'triangles {tris} (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
+    members = getattr(mod, 'MEMBERS', {}).get('count', 1)  # a swarm's budget is its members together, each one of the same small model
+    whole = [t * members for t in tris]
+    say(lim['tris'][0] <= whole[0] <= lim['tris'][1], f'triangles {whole}' + (f' ({members} of {tris})' if members > 1 else '') + f' (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
     say(len(tris) == 3 and tris[1] < tris[0] and tris[2] < tris[1], 'three levels of detail, each lighter')
     say(len(sk.names) <= lim['bones'], f'{len(sk.names)} bones (at most {lim["bones"]})')
     say(mod.PAGE <= lim['page'], f'a {mod.PAGE} px page (at most {lim["page"]})')
@@ -110,6 +113,7 @@ def main():
                     from rig import qrot
                     hit = move['hit']
                     worst, span = -9.0, hit['window'][1] - hit['window'][0]
+                    lead = np.array([getattr(mod, 'MEMBERS', {}).get('lead', [0.0, 0.0])[0], 0.0, getattr(mod, 'MEMBERS', {}).get('lead', [0.0, 0.0])[1]])  # a swarm's first to bite, from its place
                     for f in range(hit['window'][0], hit['window'][1] + 1):
                         wq, wp = sk.world({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
                         arc = np.radians(hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * (f - hit['window'][0]) / span)
@@ -118,7 +122,7 @@ def main():
                         for anchor in anchors:
                             bone, at = mod.ANCHORS[anchor]
                             b = sk.index(bone)
-                            near = min(near, float(np.linalg.norm(wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
+                            near = min(near, float(np.linalg.norm(lead + wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
     for name, pairs in selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items():  # nothing passes through its own body (§12)

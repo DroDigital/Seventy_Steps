@@ -13,6 +13,7 @@ import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
+import { swarmOf } from '../src/render/models/modelSwarm';
 import { OWN_SPECS } from '../src/data/bossMoves';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
 import { LADDER, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
@@ -46,8 +47,10 @@ describe('the creatures that have a model', () => {
     expect(m.radius).toBeCloseTo(body.radius, 2);
     const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 512] as const : [[2500, 6000], 64, 256] as const;
     expect(m.lods).toHaveLength(3);
-    expect(m.lods[0].tris).toBeGreaterThanOrEqual(tris[0]);
-    expect(m.lods[0].tris).toBeLessThanOrEqual(tris[1]);
+    const members = swarmOf(m)?.count ?? 1; // a swarm's budget is its members together, each the same small model in the one batch
+    if (m.plan === 'swarm') expect(swarmOf(m)!.slots.length, 'a place for every member').toBeGreaterThanOrEqual(members);
+    expect(m.lods[0].tris * members).toBeGreaterThanOrEqual(tris[0]);
+    expect(m.lods[0].tris * members).toBeLessThanOrEqual(tris[1]);
     expect(m.lods[1].tris).toBeLessThan(m.lods[0].tris);
     expect(m.lods[2].tris).toBeLessThan(m.lods[1].tris);
     expect(m.bones.length).toBeLessThanOrEqual(bones);
@@ -102,7 +105,7 @@ describe('the creatures that have a model', () => {
     for (const gait of ['walk', 'run']) {
       const c = m.clips.get(gait)!;
       expect(c.loop).toBe(true);
-      expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2);
+      expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * (swarmOf(m) ? m.box[4] : 1)); // (a swarm's member by its own size)
       expect(Object.keys(c.markers).length, `${gait} marks its footfalls`).toBeGreaterThanOrEqual(2);
     }
     expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);
@@ -213,13 +216,16 @@ describe('the creatures that have a model', () => {
       expect(player.state.clip, id).toBe('idle');
       player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60)); // its first frame at a run's pace
       expect([player.state.clip, player.state.walk, player.state.run], `${id} sets off running`).toEqual(['run', 1, 1]);
-      for (let f = 0; f < 12; f++) player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60));
+      for (let f = 0; f < 11; f++) player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60));
+      const prior = Float32Array.from(player.update(at(time, 0, 0)).rot);
+      player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60));
       const cycle = player.state.frame;
       const held = Float32Array.from(player.update(at(time, 0, 0)).rot); // the game paused, or a lab's held frame: the clock has not moved
+      const ordinary = Math.max(...held.map((v, i) => Math.abs(v - prior[i]))); // how far one frame of its own gait goes (a rat's short legs go far)
       expect([player.state.clip, player.state.frame], `${id} held`).toEqual(['run', cycle]);
       const next = player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60)).rot;
       expect(player.state.frame, `${id} runs on where it was`).toBeGreaterThan(cycle);
-      expect(Math.max(...held.map((v, i) => Math.abs(v - next[i]))), `${id} takes up its stride without a start over`).toBeLessThan(0.2);
+      expect(Math.max(...held.map((v, i) => Math.abs(v - next[i]))), `${id} takes up its stride without a start over`).toBeLessThan(Math.max(0.2, 1.5 * ordinary));
       for (let f = 0; f < 3; f++) player.update(at((time += 1 / 60), 1 / 60, 0));
       expect(player.state.clip, `${id} stops`).toBe('idle');
     }

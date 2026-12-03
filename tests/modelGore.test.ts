@@ -13,6 +13,7 @@ import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin
 import type { Blow } from '../src/render/models/modelBlows';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { createModelGore } from '../src/render/models/modelGore';
+import { swarmOf } from '../src/render/models/modelSwarm';
 import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
 
@@ -21,6 +22,8 @@ const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.e
   const b = readFileSync(join(DIR, f));
   return [f.slice(0, -4), parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)];
 }));
+// a swarm's members are not cut, thrown or wounded as one body is: modelSwarm.ts throws and kills them (tests/modelSwarm.test.ts)
+const bodies = new Map([...models].filter(([, m]) => !swarmOf(m)));
 const fakeGame = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground: () => 0 }, player: { id: 0 } } as unknown as Game;
 
 describe('a model as a body that is struck and cut', () => {
@@ -35,7 +38,7 @@ describe('a model as a body that is struck and cut', () => {
         if (j.sever) expect(j.parent, `${id}: ${j.name} is severed from something`).toBeGreaterThanOrEqual(0);
       });
       for (const name of Object.keys(m.sever)) expect(m.parts.some((p) => p.name === name), `${id} severs ${name}`).toBe(true);
-      expect(Object.values(m.sever).includes('kill'), `${id} has something a killing cut may take`).toBe(true);
+      if (bodies.has(id)) expect(Object.values(m.sever).includes('kill'), `${id} has something a killing cut may take`).toBe(true);
       for (const lod of m.lods) for (let v = 0; v < lod.verts; v++) expect(lod.part[v]).toBeLessThan(m.parts.length);
     }
   });
@@ -60,7 +63,7 @@ describe('a model as a body that is struck and cut', () => {
   });
 
   it('a blow that does not kill throws the part it met along the blow, and the part comes back to where its clip has it', () => {
-    for (const [id, m] of models) {
+    for (const [id, m] of bodies) {
       const n = m.bones.length;
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
       const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
@@ -93,7 +96,7 @@ describe('a model as a body that is struck and cut', () => {
   });
 
   it("a wound is laid on the side of the part the blow came from, though the blade's path runs through the body", () => {
-    for (const [id, m] of models) {
+    for (const [id, m] of bodies) {
       const n = m.bones.length;
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
       const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
@@ -115,7 +118,7 @@ describe('a model as a body that is struck and cut', () => {
   });
 
   it("a blade's killing cut takes the part it crossed and what hangs from it; the piece is the rest drawn at that joint; gore off, nothing is cut or marked", () => {
-    for (const [id, m] of models) {
+    for (const [id, m] of bodies) {
       const n = m.bones.length;
       const joints = partJoints(m);
       const part = joints.findIndex((j) => j.sever === 'kill' && j.below.length === 1 && m.parts[j.below[0]].capsules.length > 0);

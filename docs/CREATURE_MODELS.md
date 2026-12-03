@@ -307,7 +307,7 @@ rest pose.
 | `chains[]` | bones that never rest: a tail, a tentacle, a rag, a slack jaw; stiffness, damping, weight and an idle sway, solved in the game each frame over the clip | yes (the ghoul's rags) |
 | `morphs[]` | soft bodies: sparse vertex offsets, weighted by a clip's `morph:<name>` tracks; four at once in the shader | no |
 | `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
-| `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | no |
+| `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | yes (the rats, 2026-12-03: `count`, `spread`, `length`, `lead`, `slots` of place, heap and phase; `render/models/modelSwarm.ts`) |
 | `form` | the bodiless: no mesh, a list of layers (light, matter, distortion, ribbon) with the same clips and markers, so its blows keep their timing | no |
 | `selfHit` | what the gate found (2026-12-03, `tools/creatures/selfhit.py`): its version and depth, the deepest any part lies in another on any frame, every pair past the depth by clip and frame, and the digest of the blob it was measured on; `tests/modelSelfHit.test.ts` holds it | yes |
 
@@ -441,10 +441,10 @@ a phase's number says when it is due, because nothing made yet needs it.
 | a boss's arrival | Its coming into view is the same dither; rising out of the ground: **Phase 4**. |
 | death: its texels go in the style of its matter | **Carried**: it falls (its clip), then goes texel by texel in its page's own space, a rim of light about what is going; its shadow loses the same texels. The sprite's sinking is **retired**. Each horror's own death: **Phase 4**. |
 | a blow's flash | **Carried**. |
-| wounds where it was struck, blood, the killing cut, the pool | **Carried (Phase 2, §11)**: a wound stays where it landed, by the blow's kind; a blade's killing cut takes a part at its joint and the piece falls and bleeds; the pool is laid as the sprite's ("Struck and cut"). |
+| wounds where it was struck, blood, the killing cut, the pool | **Carried (Phase 2, §11)**: a wound stays where it landed, by the blow's kind; a blade's killing cut takes a part at its joint and the piece falls and bleeds; the pool is laid as the sprite's ("Struck and cut"). A swarm (2026-12-03, the rats): no wound and no cut; a blow throws and flinches the members within 32 cm of it, the killing blow kills those its path crosses and the rest flee and fall; the pool is the sprite's. |
 | a horror's presence (voice, phase, halo), echoes, the stoop | **Phase 4** and **8**. |
 | the Colour's hue outside the palette | **Phases 5–7** (a form, not a mesh). |
-| mist wakes, prints, breath, dust; footfalls heard | Prints: **carried (Phase 2)**, laid where the clips' feet come down. Dust: **carried (Phase 3)**, raised where they come down running hard. Footfalls: **heard (Phase 3)**, on the clips' contact frames (render/audio/creatureSteps.ts); a picture's by the ground it covers at its build's stride, in the same voice (data/creatureSteps.ts; tests/creatureSteps.test.ts holds both). Mist wakes and breath still read the simulation. |
+| mist wakes, prints, breath, dust; footfalls heard | Prints: **carried (Phase 2)**, laid where the clips' feet come down. Dust: **carried (Phase 3)**, raised where they come down running hard. Footfalls: **heard (Phase 3)**, on the clips' contact frames (render/audio/creatureSteps.ts); a picture's by the ground it covers at its build's stride, in the same voice (data/creatureSteps.ts; tests/creatureSteps.test.ts holds both). Mist wakes and breath still read the simulation. A swarm (2026-12-03) lays what one body lays: at most nine footfalls a second, one member's at a time, its prints rat-sized (`SWARM.steps`, `SWARM.print`). |
 | nameplate, lock-on, camera | Unchanged: the capsule's. `creatureViews.figure` gives the model's top. |
 | `?bestiary` | **Carried**: the body turning through its clips. |
 
