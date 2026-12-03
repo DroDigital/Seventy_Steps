@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parseModel } from '../src/render/models/modelFormat';
-import { createSwarm, leadersOf, stepSwarm, swarmOf, type SwarmBlow, type SwarmInput, type SwarmState } from '../src/render/models/modelSwarm';
+import { createSwarm, leadersOf, reachOf, stepSwarm, swarmOf, type SwarmBlow, type SwarmInput, type SwarmState } from '../src/render/models/modelSwarm';
 
 const DIR = join(fileURLToPath(new URL('../', import.meta.url)), 'public', 'creatures', 'models');
 const bytes = readFileSync(join(DIR, 'rat_swarm.s7m'));
@@ -40,7 +40,7 @@ describe('a swarm of members', () => {
       t += 1 / 60;
       stepSwarm(s, spec, { ...base, time: t, x: Math.sin(t) * 6, z: t * 4.5, yaw: Math.cos(t) }, [], () => {}, flat);
       for (const m of s.members) {
-        expect(Math.hypot(m.x - Math.sin(t) * 6, m.z - t * 4.5)).toBeLessThanOrEqual(spec.spread + spec.length + 1e-6);
+        expect(Math.hypot(m.x - Math.sin(t) * 6, m.z - t * 4.5)).toBeLessThanOrEqual(reachOf(spec) + 1e-6);
         expect(Number.isFinite(m.yaw + m.x + m.z)).toBe(true);
       }
     }
@@ -82,7 +82,7 @@ describe('a swarm of members', () => {
       expect(m.dead, `member ${i} has fallen`).toBeGreaterThanOrEqual(0);
       expect(m.play.kind).toBe('death');
       if (!crossed[i]) expect(Math.hypot(m.x, m.z), `member ${i} fled outward`).toBeGreaterThanOrEqual(from[i] - 1e-6);
-      expect(Math.hypot(m.x, m.z)).toBeLessThanOrEqual(spec.spread + spec.length + 1e-6);
+      expect(Math.hypot(m.x, m.z)).toBeLessThanOrEqual(reachOf(spec) + 1e-6);
     });
     const fled = s.members.filter((m, i) => !crossed[i] && Math.hypot(m.x, m.z) > from[i] + 0.05);
     expect(fled.length).toBeGreaterThan(0);

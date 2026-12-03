@@ -26,7 +26,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   reanimated_corpse: "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without minding. Fire ends it.",
   martense_degenerate: 'The Martense line went under the mountain when the house fell and took on the habits of the place. They hunt on all fours in the dark, and thunder wakes them.',
   exham_troglodyte: 'Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: pale, grey-eyed, and long since unable to say what they descend from.',
-  rat_swarm: 'A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.',
+  rat_swarm: 'Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.',
   winged_hybrid: 'At the Festival in Kingsport they come up out of the crypt on beaten wings in the shape of men, and nobody in the town will say why the old church bell is so slow.',
   moon_bog_wraith: 'The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.',
   being_of_ib: 'Grey, bulging-eyed, froglike and mute: the dead city of Sarnath was built where they lived. They do not remember Sarnath. They have not forgotten it.',

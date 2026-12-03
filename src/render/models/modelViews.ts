@@ -170,6 +170,22 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
+      const glint = REVIEWED_GLINTS[key];
+      /** Its eyes look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
+      const eyes = (cx: number, cz: number, size: number): void => {
+        if (!glint || dissolve >= 0.5) return;
+        const head = model.anchors.find((n) => n.name === 'muzzle');
+        for (const anchor of model.anchors) {
+          if (!anchor.name.startsWith('eye')) continue;
+          pointOn(mats, 0, anchor.bone, anchor.at, at);
+          const [ex, ey, ez] = [at.x, at.y, at.z];
+          if (head) { // only the eyes that look toward the lens: a head turned away shows none
+            pointOn(mats, 0, head.bone, head.at, at);
+            if ((at.x - cx) * (eye.x - cx) + (at.z - cz) * (eye.z - cz) < 0) continue;
+          }
+          halo(ex, ey, ez, 0.03 * size, glint, 1, d.look, d.out);
+        }
+      };
       if (body.swarm && spec) { // its members, each a row (modelSwarmViews.ts)
         const struck = gore.body(d.id, model);
         const lit = (worldUniforms.uLanternColor.value as THREE.Vector3).lengthSq() > 1e-6;
@@ -178,7 +194,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         const drawn = drawSwarm(body.swarm, model, spec, {
           id: d.id, time, dt, batch, head: HEAD, lod: lodAt, scratch: s, mats, scale, volumes: MODELS.volumes,
           input: { time, dt, x: d.x, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, kind, move: a?.move ?? null, frame: input.frame, frames: input.frames, window: input.window, lantern },
-          blows: struck.blows.splice(0),
+          blows: struck.blows.splice(0), eyes,
           ground: (x, z) => d.y + Math.min(0.3, Math.max(-0.3, g.world.ground(x, z) - base)),
         });
         heard.length = 0;
@@ -208,21 +224,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       gore.fill(struck, rows, o);
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
-      const glint = REVIEWED_GLINTS[key];
-      if (glint && dissolve < 0.5) { // its eyes look out of the dark as the investigator nears, and out of a mist once it has seen them
-        const head = model.anchors.find((n) => n.name === 'muzzle');
-        for (const anchor of model.anchors) {
-          if (!anchor.name.startsWith('eye')) continue;
-          pointOn(mats, 0, anchor.bone, anchor.at, at);
-          const [ex, ey, ez] = [at.x, at.y, at.z];
-          if (head) { // only the eyes that look toward the lens: a head turned away shows none
-            pointOn(mats, 0, head.bone, head.at, at);
-            const facing = (at.x - d.x) * (eye.x - d.x) + (at.z - d.z) * (eye.z - d.z);
-            if (facing < 0) continue;
-          }
-          halo(ex, ey, ez, 0.03 * scale, glint, 1, d.look, d.out);
-        }
-      }
+      eyes(d.x, d.z, scale);
       return true;
     },
     end() {

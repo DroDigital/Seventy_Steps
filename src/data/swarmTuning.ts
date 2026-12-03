@@ -4,13 +4,14 @@
  */
 
 export const SWARM = {
+  size: 1.3, // each member drawn this much larger than its model was built: the tale's "gigantic rats", and a swarm that reads at 25 m
   follow: 5, // how hard a member pulls toward its place in the swarm, 1/s
   most: 2.2, // how much faster than the swarm itself a member may go, m/s
   ease: 9, // how fast a member's speed comes round to what it wants, 1/s
-  apart: 0.13, // members on the ground keep this far apart, centre to centre
+  apart: 0.17, // members on the ground keep this far apart, centre to centre
   wander: [0.05, 0.6] as const, // how far a member strays about its place, and how fast, while the swarm stands
   stretch: 3, // m/s at which a moving swarm is strung out along its way, flat on the ground (the heap ridden down)
-  heap: 0.072, // how high a member rides on the others' backs
+  heap: 0.13, // how high a member rides on the others' backs
   turn: 7, // how fast a member comes round, rad/s
   facing: 0.25, // m/s over which it faces the way it goes; under, the swarm's way and its own
   leads: 3, // the members that bite in a blow, the nearest the front first
@@ -21,5 +22,5 @@ export const SWARM = {
   flee: { speed: 3.4, after: [0.18, 0.5] as const, rate: 1.35 }, // the swarm dead: the rest flee outward and fall, each after so long; their death played this much faster
   lantern: { reach: 1.7, push: 0.3 }, // a lit lantern this near (on the ground's plane) parts them: each pushed off it, the nearer the more
   steps: 9, // footfalls a second the swarm lays at most (prints, dust and sound), however many feet come down
-  print: 0.022, // a rat's print, metres across
+  print: 0.028, // a rat's print, metres across
 };

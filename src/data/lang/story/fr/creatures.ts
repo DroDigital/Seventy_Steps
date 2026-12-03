@@ -114,7 +114,7 @@ export const FR_CREATURES: StoryTable = {
   rat_swarm: {
     "Rat Swarm": "Nuée de rats",
     "The Rats in the Walls": "Les Rats dans les murs",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Cent petites pattes qui courent vers vous en une vague, et cent petites voix qui ne disent rien du tout. Le feu les repousse ; une lanterne tenue bas les fend.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Des rats gigantesques, maigres, immondes et voraces, qui grouillent les uns sur les autres et déferlent sur tout ce qui tient debout. Leurs yeux gardent dans le noir une lueur rouge. Le feu les repousse ; une lanterne tenue bas les fend.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Hybride ailé",

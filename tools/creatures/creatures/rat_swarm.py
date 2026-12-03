@@ -39,7 +39,7 @@ HEAD = (0.0, 0.082, 0.158)
 SNOUT = (0.0, 0.058, 0.252)
 JAW = (0.0, 0.064, 0.172)
 EAR = (0.021, 0.104, 0.162)
-EAR_TIP = (0.040, 0.128, 0.150)
+EAR_TIP = (0.037, 0.123, 0.151)
 SCAP = (0.024, 0.088, 0.095)
 SHOULDER = (0.034, 0.070, 0.098)
 ELBOW = (0.036, 0.040, 0.078)
@@ -62,9 +62,9 @@ MEMBERS = {
     'lead': [0.0, 0.30],  # where the first to bite stands in a blow (check.py holds its mouth to the game's sphere from there)
     'slots': [
         # x, z, heap, phase, turned
-        [0.03, 0.30, 0, 0.00, 0], [-0.20, 0.20, 0, 0.37, -14], [0.24, 0.13, 0, 0.71, 18], [-0.05, 0.02, 0, 0.18, 4],
-        [0.18, -0.16, 0, 0.55, 9], [-0.24, -0.12, 0, 0.83, -21], [0.03, -0.30, 0, 0.29, 6],
-        [0.10, 0.10, 1, 0.62, 25], [-0.11, -0.05, 1, 0.09, -30], [0.08, -0.16, 1, 0.46, 160],
+        [0.03, 0.30, 0, 0.00, 0], [-0.20, 0.20, 0, 0.37, -34], [0.24, 0.13, 0, 0.71, 28], [-0.05, 0.02, 0, 0.18, -8],
+        [0.18, -0.16, 0, 0.55, 40], [-0.24, -0.12, 0, 0.83, -52], [0.03, -0.30, 0, 0.29, 15],
+        [0.10, 0.10, 1, 0.62, 62], [-0.11, -0.05, 1, 0.09, -75], [0.08, -0.16, 1, 0.46, 160],
     ],
 }
 
@@ -109,7 +109,7 @@ def _side() -> Clay:
     c.cone('shinL', KNEE, ANKLE, 0.0095, 0.0068, k=0.005)
     c.cone('footL', ANKLE, TOE, 0.0075, 0.006, k=0.003, squash=(1.0, 0.5), across=(1, 0, 0))
     # an ear: a round leaf of skin, thin
-    c.cone('earL', EAR, EAR_TIP, 0.0125, 0.0095, k=0.004, squash=(1.0, 0.32), across=(0.7, 0, 0.7))
+    c.cone('earL', EAR, EAR_TIP, 0.0115, 0.0088, k=0.004, squash=(1.0, 0.32), across=(0.7, 0, 0.7))
     # the face's side: a cheek
     c.ball('head', (0.018, 0.074, 0.180), (0.016, 0.017, 0.022), k=0.008)
     return c
@@ -132,7 +132,7 @@ def clay() -> Clay:
     # a lean thing: the hips' bones stand under the hide, the ribs lie close; the left ear torn, a bite out of the right flank
     c.ball('hips', (0.024, 0.112, -0.10), 0.010, k=0.008)
     c.ball('hips', (-0.024, 0.112, -0.10), 0.010, k=0.008)
-    c.ball('earL', (0.044, 0.130, 0.150), 0.010, k=0.002, cut=True)
+    c.ball('earL', (0.040, 0.125, 0.151), 0.009, k=0.002, cut=True)
     c.ball('spine', (-0.046, 0.090, -0.020), 0.012, k=0.004, cut=True)
     for s in (1, -1):  # the eyes' sockets, small and set far forward
         c.ball('head', (0.0175 * s, 0.087, 0.197), 0.0058, k=0.002, cut=True)

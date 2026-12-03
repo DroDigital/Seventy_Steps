@@ -35,6 +35,7 @@ export interface SwarmDraw {
   scratch: PoseScratch; mats: Float32Array; scale: number;
   ground: (x: number, z: number) => number;
   volumes: boolean;
+  eyes?: (x: number, z: number, scale: number) => void; // its eyes' halos, from `mats` as a member was just posed
 }
 
 /** Draws the members: the rows they took, the capsules of all of them (only with `volumes`) and the top of the foremost's head. */
@@ -46,7 +47,7 @@ export function drawSwarm(sb: SwarmBody, model: CreatureModel, spec: SwarmSpec, 
   let rows = 0;
   sb.swarm.members.forEach((m, i) => {
     const p = m.play;
-    const input: PlayInput = { time: d.time, dt: d.dt, kind: p.kind, move: p.move, frame: p.frame, frames: p.frames, window: p.window, travelled: m.travelled, turned: m.turned, seed: spec.slots[i][3] };
+    const input: PlayInput = { time: d.time, dt: d.dt, kind: p.kind, move: p.move, frame: p.frame, frames: p.frames, window: p.window, travelled: m.travelled / SWARM.size, turned: m.turned, seed: spec.slots[i][3] };
     heard.length = 0;
     const pose = sb.players[i].update(input, (name) => heard.push(name));
     const row = d.batch.put(d.lod(m.x, m.y, m.z));
@@ -56,14 +57,15 @@ export function drawSwarm(sb: SwarmBody, model: CreatureModel, spec: SwarmSpec, 
     const out = d.batch.rows;
     out.set(d.head, o);
     out[o + 10] = (d.head[10] + i * 0.7071) % 6.2832; // its own seed: no two slip or waver alike
-    const place = { x: m.x, y: m.y, z: m.z, yaw: m.yaw, scale: d.scale };
+    const place = { x: m.x, y: m.y, z: m.z, yaw: m.yaw, scale: d.scale * SWARM.size }; // (drawn larger than built: its gait steps by the ground covered over its size)
     out[o + 9] = place.y; out[o + 12] = place.x; out[o + 13] = place.y; out[o + 14] = place.z;
     out.fill(0, o + 16, o + SKIN_HEADER * 4); // nothing is cut from a member, and it carries no wound (data/gore.ts: a swarm's is 'none')
     boneMatrices(model, pose, place, d.scratch, d.mats, 0, sb.chains[i], d.dt, d.time);
     skinTexels(model, d.scratch, place, out, o + SKIN_HEADER * 4);
-    if (d.volumes) caps.push(capsulesNow(model, d.mats, d.scale));
+    if (m.dead < 0) d.eyes?.(m.x, m.z, place.scale);
+    if (d.volumes) caps.push(capsulesNow(model, d.mats, place.scale));
     if (stepping && i === sb.turn % sb.swarm.members.length && p.kind === 'carried' && heard.length) {
-      layContacts(model, heard, d.mats, { id: d.id, yaw: m.yaw, scale: d.scale, time: d.time, radius: SWARM.print });
+      layContacts(model, heard, d.mats, { id: d.id, yaw: m.yaw, scale: place.scale, time: d.time, radius: SWARM.print });
       sb.stepAt = d.time + 1 / SWARM.steps;
     }
   });

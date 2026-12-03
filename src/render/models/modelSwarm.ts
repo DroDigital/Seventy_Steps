@@ -53,11 +53,14 @@ const toWorld = (x: number, z: number, yaw: number, lx: number, lz: number): [nu
 
 export function createSwarm(spec: SwarmSpec, x: number, z: number, yaw: number): SwarmState {
   const members = spec.slots.slice(0, spec.count).map(([lx, lz, , , turned]): Member => {
-    const [wx, wz] = toWorld(x, z, yaw, lx, lz);
+    const [wx, wz] = toWorld(x, z, yaw, lx * SWARM.size, lz * SWARM.size);
     return { x: wx, y: 0, z: wz, yaw: yaw + (turned * Math.PI) / 180, vx: 0, vz: 0, kx: 0, kz: 0, dead: -1, flee: -1, travelled: 0, turned: 0, play: { kind: 'carried', move: null, frame: 0, frames: 1 } };
   });
   return { members, x, z, speed: 0, dying: false, time: -Infinity };
 }
+
+/** How far from the swarm's middle a member may be: the capsule's radius and one member's length, as it is drawn. */
+export const reachOf = (spec: SwarmSpec): number => spec.spread + spec.length * SWARM.size;
 
 /** The leaders of a blow: the members whose places are nearest the front, first to bite first. */
 export function leadersOf(spec: SwarmSpec): number[] {
@@ -86,7 +89,7 @@ export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows:
   const leap = moved > 4 || at.time - s.time > 0.5; // a move to another place, or long unseen: the members are set down at their places
   s.speed += ((dt > 0 && !leap ? moved / dt : 0) - s.speed) * Math.min(1, 6 * dt);
   [s.x, s.z, s.time] = [at.x, at.z, at.time];
-  const reach = spec.spread + spec.length;
+  const reach = reachOf(spec);
   const ms = s.members;
   const leaders = leadersOf(spec);
   // what a blow did: thrown off a wound; killed where the killing blow crossed
@@ -127,7 +130,8 @@ export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows:
   const surge = blow ? smooth((at.frame - (blow[0] - 8)) / 8) * (1 - smooth((at.frame - blow[1]) / Math.max(1, at.frames - blow[1]))) : 0;
   const lead = blow ? leaders : [];
   ms.forEach((m, i) => {
-    const [lx0, lz0, heap, phase, turned] = spec.slots[i];
+    const [sx, sz, heap, phase, turned] = spec.slots[i];
+    const [lx0, lz0] = [sx * SWARM.size, sz * SWARM.size]; // (the slots were laid for the rat as built: drawn larger, they lie wider)
     const ox = m.x, oz = m.z, oyaw = m.yaw;
     if (m.flee >= 0 && at.time >= m.flee && m.dead < 0) m.dead = m.flee;
     if (m.dead >= 0) { // where it fell it lies: its death played through, with the swarm's own going
@@ -181,7 +185,7 @@ export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows:
     const ride = heap * SWARM.heap * (1 - sp) * (m.flee >= 0 ? 0 : 1);
     m.y = ground(m.x, m.z) + ride;
     // which way it faces: the way it goes, or the swarm's and its own; a biter at the prey
-    const vel = Math.hypot(m.x - ox, m.z - oz) / Math.max(dt, 1e-4);
+    const vel = leap ? 0 : Math.hypot(m.x - ox, m.z - oz) / Math.max(dt, 1e-4); // (set down at its place: it faces as it rests, not the way it was carried)
     const face = k >= 0 && surge > 0.05 ? at.yaw : vel > SWARM.facing ? Math.atan2(m.x - ox, m.z - oz) : at.yaw + (turned * Math.PI) / 180 * (1 - sp);
     const d = wrap(face - m.yaw);
     m.yaw += Math.sign(d) * Math.min(Math.abs(d), SWARM.turn * dt);
