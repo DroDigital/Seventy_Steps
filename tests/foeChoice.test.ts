@@ -130,7 +130,8 @@ describe('ghouls in the arena, with blows of their own', () => {
     const foes = [foe, ...[[-6, 0], [6, 0], [-6, 10], [6, 10], [0, -4]].map(([x, z]) => spawnCreature(g, 'ghoul', { x, z, yaw: 0 })!)];
     for (const f of foes) Object.assign(brain(g, f), { state: 'engage', target: player, aware: 1 });
     let most = 0;
-    const begun = run(60 * 60, () => {
+    const frames = 5 * (lengthOf('ghoul_bone') + RANK.afarGap); // (long enough for five turns of the pack's long breath, whatever it is tuned to)
+    const begun = run(frames, () => {
       most = Math.max(most, foes.filter((f) => isAfar(g.ecs.c.actor.get(f)!.move ?? '')).length);
       expect(foes.filter((f) => brain(g, f).token).length).toBeLessThanOrEqual(AI.tokens);
     });
@@ -140,7 +141,7 @@ describe('ghouls in the arena, with blows of their own', () => {
     expect(new Set(afar.map((b) => b.id)).size, 'more than one of the pack takes a turn').toBeGreaterThan(1);
     expect(afar.some((b) => !b.token), 'one waiting its turn strikes from afar where it waits').toBe(true);
     for (let i = 1; i < afar.length; i++) expect(afar[i].at - afar[i - 1].at, `between blows from afar ${i - 1} and ${i}`).toBeGreaterThanOrEqual(lengthOf(afar[i - 1].move) + RANK.afarGap);
-    expect(afar.length, 'the pack\'s blows from afar, however many wait: one every five seconds and a half at most').toBeLessThanOrEqual(Math.ceil((60 * 60) / (lengthOf('ghoul_bone') + RANK.afarGap)));
+    expect(afar.length, 'the pack\'s blows from afar, however many wait: one a long breath at most').toBeLessThanOrEqual(Math.ceil(frames / (lengthOf('ghoul_bone') + RANK.afarGap)));
     for (const b of begun) if (!isAfar(b.move) && !b.token) expect(b.gap, `${b.move} by one waiting its turn`).toBeLessThanOrEqual(def.params.range[1] + 1 + 0.3); // (it strikes at close quarters only what comes to it, as before)
     for (const f of foes) {
       const mine = begun.filter((b) => b.id === f);

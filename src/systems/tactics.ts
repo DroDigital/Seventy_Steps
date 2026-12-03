@@ -131,6 +131,15 @@ function volleyBusy(g: Game, id: Entity): boolean {
   return g.frame < (volleyFree.get(g) ?? 0);
 }
 
+/**
+ * When the next blow from afar of one that closes in to strike may begin (2026-12-02, Phase 3): a pack that also closes in keeps its own long
+ * breath, `RANK.afarGap`, between its blows from afar, apart from the turns every ranged blow takes (`volleyFree`), so that it does not hold
+ * back a caster or a mind-thief that works from where it stands.
+ */
+const packFree = new WeakMap<Game, number>();
+const closesIn = (br: Brain): boolean => br.def.params.range[1] <= AI.wait;
+const packBusy = (g: Game, br: Brain): boolean => closesIn(br) && g.frame < (packFree.get(g) ?? 0);
+
 /** A horror's wait between blows in its arena: its band's gap (data/bossPunish.ts), else `BOSS.gap`, never under its own pace. */
 const gapFor = (own: readonly [number, number], boss: string | undefined): [number, number] => {
   const gap = (boss && bandOf(boss) && PUNISH[bandOf(boss)!].gap) || BOSS.gap;
@@ -153,10 +162,11 @@ function situation(g: Game, id: Entity, br: Brain, target: Entity): Situation {
 
 /**
  * The blow of a standard enemy with blows of its own (2026-12-02, foeChoice.ts): one from afar only in its turn (never into an opening, never
- * while another's at the investigator is under way or a breath behind it) and with a clear line; `apart`: it waits out of reach, and strikes nothing else.
+ * while another's at the investigator is under way or a breath behind it, nor, for one that closes in, within its pack's long breath) and with a
+ * clear line; `apart`: it waits out of reach, and strikes nothing else.
  */
 function ownBlow(g: Game, id: Entity, br: Brain, target: Entity, d: number, apart: boolean): string | null {
-  const shoot = (): boolean => (!isPilot(g, target) || (br.cooldown === 0 && !volleyBusy(g, id))) && clearLine(g, id, target);
+  const shoot = (): boolean => (!isPilot(g, target) || (br.cooldown === 0 && !volleyBusy(g, id) && !packBusy(g, br))) && clearLine(g, id, target);
   return chooseOwn(br.def, d, g.rng, br.def.params.mobile, { last: br.recent?.[0], only: apart, shoot });
 }
 
@@ -190,7 +200,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   if (ready && (!apart || own)) { // ...or, with blows of its own, from afar where it waits (2026-12-02)
     let attack = own ? ownBlow(g, id, br, target, d, apart) : chooseAttack(br.def, d, g.rng, p.mobile, arena && situation(g, id, br, target));
     const shooting = attack !== null && isRanged(attack) && !arena && isPilot(g, target);
-    if (shooting && (br.cooldown > 0 || volleyBusy(g, id))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
+    if (shooting && (br.cooldown > 0 || volleyBusy(g, id) || (own && packBusy(g, br)))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
     if (attack) {
       startMove(c.actor.get(id)!, attack);
       if (arena || own) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
@@ -199,7 +209,9 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
       if (shooting) {
         br.cooldown = Math.max(br.cooldown, AI.rangedGap);
         const a = ATTACKS[attack as keyof typeof ATTACKS];
-        volleyFree.set(g, g.frame + a.windup + a.active + a.recovery + (own ? RANK.afarGap : AI.volleyGap));
+        const over = g.frame + a.windup + a.active + a.recovery;
+        volleyFree.set(g, over + AI.volleyGap);
+        if (own && closesIn(br)) packFree.set(g, over + RANK.afarGap); // (2026-12-02, Phase 3: the pack's long breath, its own clock)
       }
       if (!arena && p.strafe >= 0.8) br.fallBack = Math.round(AI.fallBack * SIM.hz);
       return;

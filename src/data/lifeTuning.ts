@@ -62,7 +62,14 @@ export const RANK = {
   cooldown: [52, 84] as const, // frames between blows: a short rest after a sweep, not a pause
   punish: 0.35, // an opening (a swallow, a recovery, a stagger) lets the next blow start once this share of the wait is left
   // A standard enemy with blows of its own (2026-12-02; data/foeMoves.ts, systems/foeChoice.ts) strikes from afar too, and those waiting their turn out of reach do so where they wait:
-  afarGap: 240, // frames between one of a pack's blows from afar ending and the next beginning at the investigator (4 s, against the casters' `AI.volleyGap`: a pack that also closes in must not do both at full pace)
+  // frames between one of a pack's blows from afar ending and the next beginning at the investigator, kept by those that close in to strike on a clock of
+  // their own (systems/tactics.ts), beside the casters' `AI.volleyGap` that every ranged blow keeps: a pack that also closes in must not do both at full pace.
+  // 2026-12-02, by measure (tests/foeAfar.test.ts) and the lead's call: 10 s, so that a pack's blows from afar still take turns (at 30 s, the gap the
+  // measure first chose, they came about twice a minute), the ghoul's glibber lightened to fit (data/foeMovesLesser.ts). A ghoul's own blows at close
+  // quarters already take about what its four old ones did of the mind, so anything those waiting their turn add from afar is more: at 4 s its packs
+  // of four and six took 14 to 19% more of the mind, at 10 s 8% (3% and 2% with the glibber lightened), at 30 s 2%; the cultist's and the
+  // troglodyte's packs at 10 s no more than 2%.
+  afarGap: 600,
   afarLean: 0.5, // where a blow at close quarters fits the distance too, one from afar weighs this share of it
 };
 

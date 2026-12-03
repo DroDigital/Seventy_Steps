@@ -810,19 +810,20 @@ Numbers as the game compiles them (frames at 60 Hz; the arc in degrees, + to its
 | `ghoul_worry` then `_2`, `_3` | chain of three | the right claw; its backhand; a pounce that ends in the jaws | 32, 20–26; 28, 14–20; 75, 34–39 | 60° to -45°; -60° to 60°; ahead | 0.6, 0.4, 1.8 m | 20, 20, 35 | whip, smack, crunch | three marks of its own |
 | `ghoul_bound` | gap-closer (melee) | down on all fours, thrown out flat, the jaws low | 72, 28–38 | ahead, 1.1 m, r 0.5, 0.84 m up | 3.8 m | 30, 29 | snarl | jaws, dirt settling |
 | `ghoul_bone` | from afar | the right hand: dug out, then overhand | 87, loosed on 48 | a straight bolt, 11 m/s, to 16.5 m | none | 10 | a rattle as it digs, then a grunt | splinters, bone ash; shot form `bone` |
-| `ghoul_glibber` | on the mind | it rears and gives voice | 94, the mind taken over 40–64 | about it, 11 m (muffled by walls) | none | 2 of sanity | a meep, then the glibber | a ring in two beats |
+| `ghoul_glibber` | on the mind | it rears and gives voice | 94, the mind taken over 40–64 | about it, 11 m (muffled by walls) | none | 0.7 of sanity (2 before Phase 3) | a meep, then the glibber | a ring in two beats |
 
 - **How it chooses** (`systems/foeChoice.ts`, from `tactics.ts`): only a blow whose bracket holds the distance; one from afar
   weighs half where one at close quarters fits too; never the same blow twice running; from afar only in its turn (one of a
-  pack's at the investigator at a time, `RANK.afarGap` 4 s after the last), with a clear line, and never into an opening. One
-  waiting its turn out of reach now throws or cries from where it waits.
+  pack's at the investigator at a time, `RANK.afarGap` 4 s after the last, 10 s since Phase 3), with a clear line, and never into
+  an opening. One waiting its turn out of reach now throws or cries from where it waits.
 - **Its tells** (`data/foePace.ts`, applied as a blow is compiled): no wind-up under 18 frames at close quarters, more for weight
   and for the ground a leap covers, 14 for a chain's later link, 40 for a blow from afar, which is heard as it begins
   (`tells` in `data/creatureSounds.ts`, within 34 m).
 - **Its budget** (`tests/foeMovesets.test.ts`): no blow heavier than the shared blow it is built on, and the set's power no more
   than the set it replaced (6.3 and 6.3). Measured against a standing investigator over a minute: one ghoul 11% less damage than
   before, two 8% less, four 1% more, six the same; the mind 16 to 19% more in a pack of four or more (the cries), the same in a
-  smaller one. The foes' bot still fells it, the soak holds, and no horror summons ghouls.
+  smaller one (since Phase 3, at 10 s and its glibber lighter: 3% and 2% more, docs/creature_models/movesets_phase3.md). The foes'
+  bot still fells it, the soak holds, and no horror summons ghouls.
 - **The 43 others** stay on the shared blows, listed in `tests/foeMovesets.test.ts`, a list that may only shrink.
 
 ### Each blow on its body (§9)

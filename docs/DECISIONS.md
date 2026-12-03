@@ -1271,3 +1271,17 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   its tale's harm is the seeing, which its dread already is, so it is given no cry; its passing through solids is not given it (no standard
   enemy's blow passes a wall). Its quiver is slower and closer than Yeb's tendrils, whose shape it first had. Its body is the tale's
   "inky", "jellyish" jelly, not its frames' pale jellyfish with a domed bell (the author's rule above): no bell, no count of filaments.
+- **`RANK.afarGap` is 600 (10 s), the ghoul's glibber 0.35 of the roar's toll** (the lead's call: at 30 s, the measure's gap, a pack's blows from afar came twice a minute, where the brief asks them taken in turn): its packs of four and six take 3% and 2% more of the mind than their old blows (8% at the glibber's whole toll), within the test's 3% (tests/foeAfar.test.ts, the table in the sheet).
+- **The long breath is a clock of its own** (systems/tactics.ts), kept by those that close in to strike (their reach within `AI.wait`): at 10 s
+  on the clock every ranged blow keeps, a ghoul's bone would have held back a caster's shot or a wraith's cry for ten seconds. Every ranged
+  blow still takes its turn on the old clock (`AI.volleyGap`).
+- **The budget, measured** (one minute, eight seeds, against each creature's old shared blows, at 10 s): the body 18% less for a lone
+  corpse, 14 to 17% for the troglodyte, 9 to 13% for the cultist, 11% for the rat swarm, 10% for the Being and 1 to 7% for the ghoul, alone
+  and in packs: within the fifth the lead allowed, the quick blow lighter by its nature. The mind never more than 3% more; a lone corpse,
+  cultist or troglodyte 7 to 13% less, the wraith a quarter less.
+- **The horrors that summon them, rerun** (`BALANCE_WRITE=1`, docs/BALANCE.md rewritten; `data/bossStanding.ts` unchanged): the Terrible Old
+  Man (wraiths) 0.42 to 0.38 lives, Simon Orne (corpses) 0.48 to 0.44, Lilith (cultists) 0.39 to 0.54; Curwen and Hutchinson (corpses) and
+  Keziah (rats) as they were; none leaves its band. Lilith's rise is the bot's chaos more than her cultists: from nine starts, before and
+  after, she cost 622 and 681 health (+9%), Orne 437 and 462, the Old Man 520 and 471. Rows of horrors that summon none of them moved too, by
+  as much (the Haunter, the gods): the fights are chaos, and a failing mind's visions now walk up as the corpse, the cultist and the
+  troglodyte do.

@@ -21,7 +21,9 @@ export const LESSER_FOE_MOVES = {
     ghoul_worry_3: link('combo_3', { reach: 1.1, radius: 0.5, height: 0.5, lunge: 1.8, power: 1.35, poise: 1.4, by: 'jaw' }, 'The pounce that ends its worrying is the heavy one, a breath late. Roll it, then strike while it gathers itself.'),
     ghoul_bound: own('lunge', { arc: [0, 0], radius: 0.5, height: 0.45, lunge: 3.8, range: [2.3, 5.5], power: 1.15, poise: 1.1, by: 'jaw' }, 'It drops to all fours and bounds, the teeth last. Roll aside as its hands leave the ground, and it lands past you.'),
     ghoul_bone: own('projectile', { windup: 48, range: [4.5, 11], power: 0.4, poise: 0.4, bolts: { speed: 11, radius: 0.26 }, by: 'hands', from: 'palmR' }, 'It claws a bone from the ground and hurls it. You hear it dig: turn, and step off the line of the throw.'),
-    ghoul_glibber: own('roar', { windup: 40, active: 24, range: [2.4, 11], sanity: 1, by: 'head', from: 'mouth' }, 'Its meeping and glibbering take the mind, not the body. Put stone between you, or strike it while it cries.'),
+    // (its toll of the mind 0.35 of the roar's, 2026-12-02, Phase 3, the lead's call: at `RANK.afarGap`'s 10 s its packs of four and six take no
+    // more than 3% more of the mind than their old blows did, tests/foeAfar.test.ts; at the roar's whole toll, 8% more)
+    ghoul_glibber: own('roar', { windup: 40, active: 24, range: [2.4, 11], sanity: 0.35, by: 'head', from: 'mouth' }, 'Its meeping and glibbering take the mind, not the body. Put stone between you, or strike it while it cries.'),
   },
   // The reanimated corpse ("Herbert West—Reanimator"): "white and like a malformed ape or anthropomorphic fiend", "a watchman having been
   // clawed to death", "it beat its head against the walls of a padded cell", "the steady rattling at the back door", "seized on Herbert West

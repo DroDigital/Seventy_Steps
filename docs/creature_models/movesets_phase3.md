@@ -13,7 +13,8 @@ when it does not sweep; its reach and radius in metres and the height of its cen
 blow; damage and poise at the creature's own `damage` (the mildest land it lives in; a harder land presses it, data/regionPress.ts).
 
 Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist) · [the Exham troglodyte](#the-exham-troglodyte) ·
-[the rat swarm](#the-rat-swarm) · [the moon-bog wraith](#the-moon-bog-wraith) · [the Being from Beyond](#the-being-from-beyond)
+[the rat swarm](#the-rat-swarm) · [the moon-bog wraith](#the-moon-bog-wraith) · [the Being from Beyond](#the-being-from-beyond) ·
+[the budget, measured](#the-budget-measured) · [how hard a pack presses from afar](#how-hard-a-pack-presses-from-afar)
 
 ## The reanimated corpse
 
@@ -287,3 +288,79 @@ nothing and cries nothing. Its tale's passing through solids is not given it: no
 |---|---|---|---|
 | `mass` | part | the inky, semi-fluid jelly that is its body | `being_devour` |
 | `filaments` | part | the threads its jelly draws out as it quivers ("flabbily quivered"), as one part | `being_quiver` |
+
+## The budget, measured
+
+Held as the ghoul's was (`tests/foeMovesets.test.ts`): no blow heavier than the library blow it is built on, no poise or mind past it, and
+the set's whole power no more than the sum written for it (`WEIGHS`, never under the set it replaced) nor a tenth under it; a cry takes no
+more of the mind than one of its landed blows; no wind-up under its floor (`data/foePace.ts`). Then measured (`tests/foeAfar.test.ts`, an
+audit): a standing investigator who cannot die, one minute, the mean of eight seeds, each creature struck first with its old shared blows
+and then with its own, at `RANK.afarGap` 600 (10 s), the ghoul's glibber at 0.35 of the roar's toll.
+
+| creature | pack | body, old | body, own | mind, old | mind, own |
+|---|---|---|---|---|---|
+| ghoul | 1 | 1052 | 980 (-7%) | 59.2 | 58.5 (-1%) |
+| ghoul | 2 | 2177 | 2107 (-3%) | 62.0 | 64.1 (+3%) |
+| ghoul | 4 | 2147 | 2119 (-1%) | 63.3 | 64.9 (+3%) |
+| ghoul | 6 | 2226 | 2159 (-3%) | 65.7 | 66.7 (+2%) |
+| reanimated corpse | 1 | 440 | 360 (-18%) | 47.9 | 44.4 (-7%) |
+| cultist | 1 | 884 | 773 (-13%) | 29.8 | 26.6 (-11%) |
+| cultist | 2 | 1830 | 1616 (-12%) | 31.6 | 29.4 (-7%) |
+| cultist | 4 | 1841 | 1624 (-12%) | 32.4 | 31.8 (-2%) |
+| cultist | 6 | 1821 | 1649 (-9%) | 32.4 | 32.8 (+1%) |
+| Exham troglodyte | 1 | 452 | 376 (-17%) | 51.7 | 45.0 (-13%) |
+| Exham troglodyte | 2 | 926 | 783 (-15%) | 54.4 | 51.7 (-5%) |
+| Exham troglodyte | 4 | 921 | 791 (-14%) | 54.2 | 55.4 (+2%) |
+| Exham troglodyte | 6 | 932 | 797 (-14%) | 56.4 | 56.1 (0%) |
+| rat swarm | 1 | 514 | 456 (-11%) | 28.8 | 29.4 (+2%) |
+| moon-bog wraith | 1 | 0 | 2 | 97.4 | 71.8 (-26%) |
+| Being from Beyond (the mind held at 10) | 1 | 951 | 854 (-10%) | 368.9 | 361.8 (-2%) |
+
+**Decided: the measure, not the sum** (the lead's call; the author left such calls to it). For the ghoul, whose old set was four blows,
+holding the set's power held its threat (7% less alone). The corpse and the troglodyte had two blows and the cultist three; with five or
+six sharing what two or three had, the corpse and the troglodyte took half the body their old blows did (49% less), the cultist 30% less.
+So the brief's "its total threat stays" is read as the measure: each of their blows is lifted near the blow it replaced, none heavier
+than the library blow it is built on (the corpse's set 3.75 where its grab and sweep had 2.4, the troglodyte's 3.8 where its bite and grab
+had 2.3, the cultist's 6.5 where its sweep, lunge and chain had 5.4), and `tests/foeMovesets.test.ts` holds each set to the sum written
+for it. They take 18%, 14 to 17% and 9 to 13% less of the body than their old blows did, alone and in packs: within the fifth allowed, the
+quick blow lighter by its nature.
+The wraith takes a quarter less of the mind: its cries now take their turn among every blow from afar (as the ghoul's do), wind up for
+two-thirds of a second where its roar took 0.4, and rest as a shot does after them; each already takes all the mind the roar did.
+
+**The horrors that summon them** (docs/BALANCE.md, rewritten): the Terrible Old Man (wraiths) 0.42 to 0.38 lives, Simon Orne (corpses) 0.48
+to 0.44, Lilith (cultists) 0.39 to 0.54, Joseph Curwen and Edward Hutchinson (corpses) and Keziah Mason (rats) as they were; none leaves its
+band. The table is the mean of three starts; from nine, before and after, Lilith cost the bot 622 and 681 health, Orne 437 and 462, the Old
+Man 520 and 471: within the bot's chaos.
+
+## How hard a pack presses from afar
+
+`RANK.afarGap` (data/lifeTuning.ts) is the breath between one of a pack's blows from afar and the next. The author asked it set by measure
+so that no pack of four or more takes more of the mind (or of the body) than its old blows did; at Phase 2's 4 s the ghouls' packs took 14
+to 19% more of the mind. Measured as above, packs of four and six, the mind lost against the old blows' (`AFAR_GAPS`; seeds 1 to 8, and
+9 to 16 where a second set was run; every row but the last with the ghoul's glibber at the roar's whole toll, the sets before they were
+lifted and the cultist throwing its stone):
+
+| gap (frames) | ghoul ×4 | ghoul ×6 | cultist ×4 | cultist ×6 | troglodyte ×4 | troglodyte ×6 |
+|---|---|---|---|---|---|---|
+| 240 (4 s) | +17%, +14% | +15%, +18% | +3%, +4% | +6%, +7% | +7%, +2% | +7%, +6% |
+| 600 (10 s) | +8% | +8% | -1% | +1% | +1% | 0% |
+| 900 (15 s) | +8% | +5% | -1% | -1% | +2% | -4% |
+| 1200 (20 s) | +5%, +5% | +2%, +6% | -3%, -6% | -3%, -3% | -2%, -5% | -4%, -4% |
+| 1800 (30 s) | +2%, +2% | +2%, +2% | -4%, -6% | -4%, -5% | -1%, -7% | -6%, -5% |
+| 2400 (40 s) | +2% | +2% | -7% | -6% | -6% | -5% |
+| never again in the minute | 0% | +1% | -8% | -7% | -7% | -7% |
+| **600 (10 s), the glibber at 0.35, the sets lifted, the cultist howling** | **+3%** | **+2%** | **-2%** | **+1%** | **+2%** | **0%** |
+
+The body never takes more (-1% to -18%). The ghoul's own blows at close quarters already take about what its four old ones did of the
+mind, so anything those waiting their turn add from afar is more: its packs came within their one opening blow from afar (+2%: they begin
+8 m off) at 30 s and no shorter gap. But at 30 s a pack's blows from afar all but vanish, about twice a minute between them, where the
+brief asks a pack's ranged blows to take turns. **Decided** (the lead's call): `RANK.afarGap` is 600 (10 s), and the lever is the ghoul's
+cry: its glibber takes 0.35 of the roar's toll of the mind (0.7 of sanity a cry, where it took a landed blow's 2), the most that keeps its
+packs of four and six within 3% of their old blows (at 0.4, +3.1% and +2.1%; at 0.35, +2.6% and +1.6%; at 0.3, +2.2% and +1.1%). The test
+holds every pack of four or more within that 3%. Two consequences:
+
+- The long breath is a clock of its own, kept only by those that close in to strike (`systems/tactics.ts`): at 10 s on the clock every
+  ranged blow keeps, it would silence a caster or a mind-thief for ten seconds after a ghoul's bone. Every ranged blow still takes its
+  turn (never two at once, `AI.volleyGap` between).
+- A pack of ghouls, cultists or troglodytes strikes from afar at most about five times a minute between them (one blow and a long breath),
+  where at 4 s it was about ten and at 30 s twice; and a ghoul's glibber takes about a third of the mind it did.
