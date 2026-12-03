@@ -16,7 +16,7 @@ import { moveDef } from '../../systems/actions';
 import type { Game } from '../../systems/components';
 import type { Look } from '../creatureLook';
 import { WRONGNESS } from '../eldritch';
-import { SKIN_HEADER } from '../shaders/skin';
+import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
@@ -222,6 +222,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
       gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
       gore.fill(struck, rows, o);
+      rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
       eyes(d.x, d.z, scale);

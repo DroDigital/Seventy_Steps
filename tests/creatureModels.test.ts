@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
+import { FEET } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
@@ -29,6 +30,10 @@ const read = (asset: string): CreatureModel => {
 const withModel = ENTITIES.filter((d) => d.model);
 const models = new Map(withModel.map((d) => [d.id, read(d.model!.asset)]));
 const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly;
+const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own
+  const look = withModel.find((d) => d.id === id)?.sprite;
+  return !swarmOf(models.get(id)!) && !!look && FEET[look.silhouette] === null;
+};
 const CARRIED = ['idle', 'walk', 'run', 'turn', 'hurt_front', 'hurt_back', 'hurt_left', 'hurt_right', 'stagger', 'death'];
 
 describe('the creatures that have a model', () => {
@@ -106,7 +111,8 @@ describe('the creatures that have a model', () => {
       const c = m.clips.get(gait)!;
       expect(c.loop).toBe(true);
       expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * (swarmOf(m) ? m.box[4] : 1)); // (a swarm's member by its own size)
-      expect(Object.keys(c.markers).length, `${gait} marks its footfalls`).toBeGreaterThanOrEqual(2);
+      if (footless(d.id)) expect(Object.keys(c.markers).length, `${gait} marks no footfalls: it has no feet`).toBe(0);
+      else expect(Object.keys(c.markers).length, `${gait} marks its footfalls`).toBeGreaterThanOrEqual(2);
     }
     expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);
   });
@@ -185,7 +191,7 @@ describe('the creatures that have a model', () => {
           last.rot.set(pose.rot);
         }
       }
-      expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(4);
+      expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(footless(id) ? 3 : 4); // (afloat: its blows' markers alone)
     }
   });
   it("the skin's texels carry a point where the bone's matrix does: a turn, a place from the body's own, its size", () => {

@@ -10,6 +10,7 @@
  *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (with --volumes: its hit volume over the model)
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
+ *   --sanity 10: the investigator's mind held there (a creature only a sunken mind sees, `hidden`, is then drawn; its distortion stays off)
  *   options: --volumes (the fight's volumes drawn over the model)   --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --url http://127.0.0.1:5173   --bright 0.1
  *
  * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
@@ -41,6 +42,7 @@ page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('c
 const filter = flag('--filter', '');
 const dual = args.includes('--dual') ? Number(flag('--dual', '1')) : null; // how far a bend is blended as dual quaternions (the game's own share unless said)
 const world = args.includes('--world');
+const sanity = args.includes('--sanity') ? Number(flag('--sanity', '10')) : null;
 await page.goto(world ? `${base}/?fresh&debug&models${filter ? `=${filter}` : ''}` : `${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
 await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
 if (dual !== null) await page.evaluate((d) => { window.models.switch.dual = d; }, dual);
@@ -49,7 +51,7 @@ if (world) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500)
 await page.keyboard.press('h');
 await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')));
 
-const stage = await page.evaluate(async ({ creature, variant, scale, bright, world }) => {
+const stage = await page.evaluate(async ({ creature, variant, scale, bright, world, sanity }) => {
   const { worldUniforms } = await import('/src/render/worldMaterial.ts');
   const { spawnCreature } = await import('/src/systems/creatures.ts');
   const g = window.game;
@@ -78,9 +80,10 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright, wor
   const me = c.transform.get(g.player.id);
   window.__stage = { model, sprite, me: g.player.id, x: me.pos.x, y: me.pos.y, z: me.pos.z };
   window.fxlab.hold(true);
+  if (sanity !== null) { g.mind.sanity = sanity; setInterval(() => { g.mind.sanity = sanity; }, 16); } // (its band follows by the game's own hysteresis)
   if (bright) setInterval(() => worldUniforms.uAmbient.value.addScalar(bright), 16); // (the game sets the ambient anew each frame: the light asked for is added after it)
   return window.__stage;
-}, { creature, variant, scale, bright, world });
+}, { creature, variant, scale, bright, world, sanity });
 
 /** Stands the two `gap` metres apart about (x, z), facing `yaw`, side by side as a lens at `bearing` round from their front sees them (the model on its left); the investigator `aside` metres off (near: his lantern lights them). */
 const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw, gap, aside, bearing }) => {

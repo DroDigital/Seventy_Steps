@@ -14,7 +14,7 @@ import { loadCreatureModels, loadedModel } from '../render/models/modelLoad';
 import { createModelPlayer, type ModelPlayer, type PlayInput } from '../render/models/modelPlayer';
 import { boneMatrices, createScratch, skinTexels } from '../render/models/modelPose';
 import { MODELS } from '../render/models/modelSwitch';
-import { SKIN_HEADER } from '../render/shaders/skin';
+import { SKIN_HEADER, SKIN_MORPH } from '../render/shaders/skin';
 import { worldUniforms } from '../render/worldMaterial';
 
 const SIZE = 192;
@@ -74,6 +74,7 @@ export async function createModelTiles(): Promise<ModelTiles | null> {
         const o = row * c.batch.stride;
         c.batch.rows.fill(0, o, o + SKIN_HEADER * 4);
         c.batch.rows.set([1, 0, 1, 0, c.model.height, 0, 0, 0], o + 4);
+        c.batch.rows.set(pose.morph, o + SKIN_MORPH.at * 4);
         const [place, scratch] = [{ x: 0, y: 0, z: 0, yaw: c.time * 0.5, scale: 1 }, createScratch(c.model.bones.length)];
         boneMatrices(c.model, pose, place, scratch, new Float32Array(c.model.bones.length * 12), 0);
         skinTexels(c.model, scratch, place, c.batch.rows, o + SKIN_HEADER * 4);

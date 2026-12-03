@@ -46,3 +46,10 @@ export const MIND_SLIP = {
   most: 2, // ...and never more than this
   cell: 64, // texels across a drawn creature's square picture (public/creatures/reviewed: a standard enemy's 64 x 64), whose texel a model's slip steps by
 } as const;
+
+/** A soft body's own quiver (shaders/skin.ts `skinMorph`): its first morph run on by a ripple that never stops, so it is never still ("flabbily quivered"), over whatever its clip weighs. */
+export const SOFT_QUIVER = {
+  size: 0.45, // of the quiver morph at its crest (its 4 cm), laid over the clip's weight
+  rate: 4.4, // radians a second: about two-thirds of a quiver a second
+  wave: 6.0, // radians a metre across it: the ripple runs over its skin, not all of it at once
+} as const;

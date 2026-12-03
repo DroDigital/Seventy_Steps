@@ -70,7 +70,8 @@ describe('a model as a body that is struck and cut', () => {
       const place = { x: 0, y: 0, z: 0, yaw: 0.8, scale: 1 };
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
-      const head = m.parts.findIndex((p) => p.name === 'head');
+      const named = m.parts.findIndex((p) => p.name === 'head');
+      const head = named >= 0 ? named : m.parts.findIndex((p) => m.sever[p.name] === 'kill'); // (a body without a head, a soft one: what a killing cut takes)
       const c = m.parts[head].capsules[0];
       const at = { x: 0, y: 0, z: 0 };
       pointOn(mats, 0, c[0], [c[4], c[5], c[6]], at);
@@ -103,7 +104,7 @@ describe('a model as a body that is struck and cut', () => {
       const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
-      const chest = m.parts.findIndex((p) => p.name === 'chest');
+      const chest = Math.max(0, m.parts.findIndex((p) => p.name === 'chest')); // (a body without a chest, a soft one: its first part, its mass)
       const c = m.parts[chest].capsules[0];
       const mid = { x: (c[1] + c[4]) / 2, y: (c[2] + c[5]) / 2, z: (c[3] + c[6]) / 2 }; // the middle of its axis: deep inside it
       for (const [ax, az] of [[1, 0], [-1, 0], [0, 1]] as const) {
