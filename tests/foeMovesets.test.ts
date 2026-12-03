@@ -55,7 +55,7 @@ const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
 const WEIGHS: Readonly<Record<string, number>> = {
   ghoul: 6.3, // as its bite, sweep, lunge and chain of three
   reanimated_corpse: 3.75, // its grab and sweep had 2.4
-  cthulhu_cultist: 7.1, // its sweep, lunge and chain of three had 5.4
+  cthulhu_cultist: 6.5, // its sweep, lunge and chain of three had 5.4 (its two blows from afar are cries since 2026-12-03, its tale's)
   exham_troglodyte: 3.8, // its bite and grab had 2.3
   rat_swarm: 0.9, // as its bite
 };
@@ -258,11 +258,11 @@ describe('the cultist, as the game compiles it (2026-12-02, Phase 3: its model\'
     expect(moves.cultist_jostle.motion!.distance).toBeGreaterThan(3);
   });
 
-  it('throws one stone, straight, on frame 42, and chants with the mind alone', () => {
-    expect(moves.cultist_stone.volley).toMatchObject({ frame: 42, count: 1, spread: 0, lob: false });
+  it('howls and chants with the mind alone, and throws nothing (2026-12-03: its tale gives it nothing to throw, and nowhere to carry a thing)', () => {
+    expect(moves.cultist_howl.sanity).toMatchObject({ window: [42, 62], sight: false });
     expect(moves.cultist_chant.sanity).toMatchObject({ window: [46, 82], sight: false });
-    expect(moves.cultist_chant.hit ?? moves.cultist_chant.volley).toBeUndefined();
-    expect(SHOTS.cthulhu_cultist.bolt).toBe('soapstone');
+    for (const a of ['cultist_howl', 'cultist_chant'] as const) expect(moves[a].hit ?? moves[a].volley, a).toBeUndefined();
+    expect(SHOTS.cthulhu_cultist).toBeUndefined();
   });
 });
 

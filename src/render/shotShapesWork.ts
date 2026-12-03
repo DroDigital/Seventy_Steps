@@ -156,13 +156,3 @@ export const masonry = (): THREE.BufferGeometry =>
     rock(0.36, DARK, [0.42, -0.3, 0.7], [1, 0.8, 0.9], 5),
     gem(0.14, HOT, [0.2, 0.43, -0.5], [1, 0.4, 1.4]),
   ]);
-
-/** The cultist's stone (2026-12-02): a knob of greenish-black stone, smoothed by the pocket, the cult's sign cut into its face and lit. */
-export const soapstone = (): THREE.BufferGeometry =>
-  solid([
-    rock(0.8, BODY, [0, 0, 0], [0.85, 0.7, 1.05], 13, 0.18),
-    rock(0.32, DARK, [-0.35, -0.3, -0.55], [1, 0.8, 1], 17),
-    slab(0.08, 0.7, 0.06, HOT, [0, 0.05, 0.84]),
-    slab(0.5, 0.08, 0.06, HOT, [0, 0.12, 0.84]),
-    ring(0.16, 0.04, HOT, [0, -0.28, 0.84], [0, 0, 0], [1, 1, 1], 6),
-  ]);

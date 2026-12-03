@@ -156,14 +156,14 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     corpse_scream: mine('reanimated_corpse', 'plume', 'bloom', 'none', 'swirl'), // the scream of the dead: a breath of rot swelling from the mouth, a ring at the ear
   },
   cthulhu_cultist: { // (2026-12-02, Phase 3)
-    cultist_cut: mine('cthulhu_cultist', 'crescent', 'snap', 'none'), // the knife across, out of the sleeve: the blade's arc alone
+    cultist_cut: mine('cthulhu_cultist', 'crescent', 'snap', 'none'), // the knife across: the blade's arc alone
     cultist_offering: mine('cthulhu_cultist', 'sigil', 'settle', 'ember', 'crescent'), // the sacrifice: the cult's sign burning where the knife comes down, the blade's arc at the wound
     cultist_rite: mine('cthulhu_cultist', 'crescent', 'drag', 'none'), // the rite's first cut, from left to right, laid along the swing
     cultist_rite_2: mine('cthulhu_cultist', 'glint', 'snap', 'none'), // the cut back: the blade's glint as it turns
     cultist_rite_3: mine('cthulhu_cultist', 'sigil', 'snap', 'ember', 'crescent'), // the leap and the stab: the creature's own line, as it was drawn
     cultist_jostle: mine('cthulhu_cultist', 'dash', 'settle', 'dust'), // the run and the shoulder: the dust of it, stitched along the way it came
     cultist_chant: mine('cthulhu_cultist', 'sigil', 'pulse', 'mote', 'swirl'), // the chant: the sign kindling in two beats, motes, a ring at the ear
-    cultist_stone: mine('cthulhu_cultist', 'glint', 'settle', 'dust'), // the stone from its pocket: a glint where it strikes, grit settling
+    cultist_howl: mine('cthulhu_cultist', 'plume', 'bloom', 'ember', 'swirl'), // the frenzy's howling (2026-12-03): a breath swelling from the mouth, sparks of the fire it writhed about, a ring at the ear
   },
   exham_troglodyte: { // (2026-12-02, Phase 3)
     trog_gnaw: mine('exham_troglodyte', 'jaws', 'snap', 'ash'), // the gnawing teeth, low: jaws at once, ash shaken off

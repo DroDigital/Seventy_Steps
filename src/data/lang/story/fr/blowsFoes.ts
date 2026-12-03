@@ -23,13 +23,13 @@ export const FR_BLOWSFOES: StoryTable = {
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "Le cri des morts prend l'esprit, non le corps. Mettez un mur entre vous, ou frappez-le pendant qu'il crie.",
   },
   cthulhu_cultist: {
-    "A knife comes out of the sleeve and across, quick and short. Guard it; there is little weight behind it.": "Un couteau sort de la manche et passe en travers, vif et court. Parez-le ; il y a peu de poids derrière.",
+    "The knife in its hand comes across, quick and short. Guard it; there is little weight behind it.": "Le couteau qu'il tient passe en travers, vif et court. Parez-le ; il y a peu de poids derrière.",
     "It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.": "Il lève le couteau à deux mains, comme pour un sacrifice ; il descend tard et droit. Écartez-vous, puis frappez.",
     "Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.": "Son rite tourne de gauche à droite : une entaille, une entaille en retour, puis un bond et un coup de lame. Parez les entailles, et roulez sous le bond.",
     "The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.": "Le rite s'achève sur un bond et un coup de lame, un souffle plus tard. Roulez quand il quitte le sol, puis frappez quand il retombe.",
     "It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.": "Il court sur vous l'épaule en avant, pour vous renverser. Roulez de côté quand il s'élance.",
     "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "La psalmodie qu'il ne sait pas prononcer prend l'esprit. Mettez un mur entre vous, ou coupez-la court.",
-    "It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.": "Il lance la pierre de sa poche. Vous l'entendez la sortir : retournez-vous, et sortez de la ligne du jet.",
+    "It howls in its frenzy, and the mind reels. You hear it bellow first: put stone between you, or strike it as it howls.": "Il hurle dans sa frénésie, et l'esprit chancelle. Vous l'entendez d'abord mugir : mettez de la pierre entre vous, ou frappez-le pendant qu'il hurle.",
   },
   exham_troglodyte: {
     "It gnaws low and quick from all fours, as the drove gnawed the bones of its pens. Guard low, or step back a pace.": "Il ronge bas et vite, à quatre pattes, comme le troupeau rongeait les os de ses enclos. Parez bas, ou reculez d'un pas.",
@@ -39,6 +39,6 @@ export const FR_BLOWSFOES: StoryTable = {
     "It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.": "Il lance un crâne rongé tiré des tas ; il retombe là où vous étiez. Restez en mouvement, et il tombe derrière vous.",
   },
   rat_swarm: {
-    "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, or turn it with fire.": "Cent gueules rongent tandis que la nuée vous court sur les pieds. Roulez hors d'elle, ou repoussez-la par le feu.",
+    "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.": "Cent gueules rongent tandis que la nuée vous court sur les pieds. Roulez hors d'elle, et frappez tandis qu'elle grouille.",
   },
 };

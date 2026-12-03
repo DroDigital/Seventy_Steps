@@ -23,13 +23,13 @@ export const ES_BLOWSFOES: StoryTable = {
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "El grito de los muertos toma la mente, no el cuerpo. Pon un muro entre los dos, o golpéalo mientras grita.",
   },
   cthulhu_cultist: {
-    "A knife comes out of the sleeve and across, quick and short. Guard it; there is little weight behind it.": "Un cuchillo sale de la manga y cruza, rápido y corto. Bloquéalo; lleva poco peso detrás.",
+    "The knife in its hand comes across, quick and short. Guard it; there is little weight behind it.": "El cuchillo que empuña cruza, rápido y corto. Bloquéalo; lleva poco peso detrás.",
     "It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.": "Alza el cuchillo con las dos manos, como para un sacrificio; baja tarde y recto. Hazte a un lado, y luego golpea.",
     "Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.": "Su rito gira de izquierda a derecha: un tajo, un tajo de vuelta, y luego un salto y una puñalada. Bloquea los tajos, y rueda el salto.",
     "The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.": "El rito acaba en un salto y una puñalada, un suspiro después. Rueda cuando deje el suelo, y golpea cuando caiga.",
     "It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.": "Corre hacia ti con el hombro por delante, para tirarte al suelo. Rueda a un lado cuando arranque.",
     "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "El cántico que no sabe pronunciar toma la mente. Pon un muro entre los dos, o córtalo.",
-    "It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.": "Lanza la piedra de su bolsillo. Lo oyes sacarla: vuélvete, y sal de la línea del tiro.",
+    "It howls in its frenzy, and the mind reels. You hear it bellow first: put stone between you, or strike it as it howls.": "Aúlla en su frenesí, y la mente se tambalea. Lo oyes bramar primero: pon piedra entre los dos, o golpéalo mientras aúlla.",
   },
   exham_troglodyte: {
     "It gnaws low and quick from all fours, as the drove gnawed the bones of its pens. Guard low, or step back a pace.": "Roe bajo y rápido a cuatro patas, como la manada roía los huesos de sus corrales. Bloquea bajo, o retrocede un paso.",
@@ -39,6 +39,6 @@ export const ES_BLOWSFOES: StoryTable = {
     "It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.": "Lanza un cráneo roído de los montones; cae donde estabas. Sigue moviéndote, y caerá detrás de ti.",
   },
   rat_swarm: {
-    "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, or turn it with fire.": "Cien bocas roen mientras el enjambre te corre por los pies. Rueda fuera de él, o hazlo retroceder con fuego.",
+    "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.": "Cien bocas roen mientras el enjambre te corre por los pies. Rueda fuera de él, y golpea mientras se arremolina.",
   },
 };

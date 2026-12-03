@@ -23,7 +23,7 @@ parts) on 2026-12-02. Wikisource's page heading spells Part II "The Plague-Demon
 - Part II: "A few persons had half seen it in the dark, and said it was white and like a malformed ape or anthropomorphic fiend."
   "a watchman having been clawed to death in a manner not only too hideous for description" ... "the voiceless simianism, and the
   daemoniac savagery" ... "where it beat its head against the walls of a padded cell for sixteen years".
-- Part III: "a glassy-eyed, ink-black apparition nearly on all fours" ... "Then came the steady rattling at the back door."
+- Part III: "Then came the steady rattling at the back door."
 - Part I: "the most appalling and daemoniac succession of cries that either of us had ever heard"; Part IV is "The Scream of the
   Dead", and its dead man "threw out its frantic hands in a life and death struggle with the air".
 - Part VI: "They were removing the stones quietly, one by one, from the centuried wall." ... "A sort of mad-eyed monstrosity behind
@@ -34,6 +34,12 @@ parts) on 2026-12-02. Wikisource's page heading spells Part II "The Plague-Demon
 
 Part II's thing is "voiceless"; Parts I and IV give the dead a scream as they wake, and the game already gives the corpse a voice (its
 call and cry), so it screams.
+
+**Where the tale chose** (the author's rule of 2026-12-03: the tale's words choose the body and stage its blows, not the painted frames
+nor the game's own words, and nothing of a tale's racial caricature is modelled): of Part III only the knocking is taken, for the tale
+draws that part's thing as a racial caricature, and nothing of it is modelled. The body is West's dead as Part II shows them, "white and
+like a malformed ape or anthropomorphic fiend"; the frames' shirt, trousers and bare feet stand where the tale says nothing, and its field
+note decides nothing of it.
 
 **Its moveset.** It struck the library's grab and sweep (2.4 of power between them); now six blows of its own, five it may open with.
 
@@ -69,53 +75,56 @@ call and cry), so it screams.
 ## The cultist
 
 **Its tale.** "The Call of Cthulhu" (Weird Tales, February 1928), read on Wikisource ("Weird Tales/Volume 11/Issue 2/The Call of
-Cthulhu") on 2026-12-02; that transcription spells it "license". In the demo it is "Cultist", of "A Tale of the Deep": no line of its
-blows names Cthulhu or Angell, so the demo holds nothing of the tale it leaves out.
+Cthulhu") on 2026-12-02 and 2026-12-03; that transcription spells it "license" and "singsong". In the demo it is "Cultist", of "A Tale of
+the Deep": no line of its blows names Cthulhu, so the demo holds nothing of the tale it leaves out.
 
-- The bayou's worshippers: "Void of clothing, this hybrid spawn were braying, bellowing and writhing about a monstrous ring-shaped
-  bonfire"; "On this now leaped and twisted a more indescribable horde of human abnormality"; "the ring of worshipers jumped and roared";
-  "the general direction of the mass motion being from left to right in endless bacchanals"; "Animal fury and orgiastic license here
-  whipped themselves to demoniac heights by howls and squawking ecstasies"; the chant, "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl
-  fhtagn."
-- The raid: "Wild blows were struck, shots were fired, and escapes were made." The cult's work: "Besides nameless rites and human
-  sacrifices", and the squatters "hung, head downward, the oddly marred bodies". Professor Angell fell "jostled" by a sailor the
-  narrator later suspects of the cult.
-- Its field note (unchanged): "A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is
-  not usually far." Its painted frames: "a plain black hooded robe that falls to the ground, the face in shadow, the hands hidden in the
-  sleeves". The tale names no knife; the sacrifices and the marred bodies do, and the round-90 design of its blows drew "a knife and a
-  rite", so the knife comes out of the sleeve.
+- The bayou's worshippers, "Void of clothing", "braying, bellowing and writhing about a monstrous ring-shaped bonfire"; they "leaped and
+  twisted"; "the ring of worshipers jumped and roared", "the general direction of the mass motion being from left to right in endless
+  bacchanals"; "Animal fury and orgiastic license here whipped themselves to demoniac heights by howls and squawking ecstasies"; and "a
+  well-drilled chorus of hoarse voices would rise in singsong chant" the phrase "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn."
+- The raid: "Wild blows were struck, shots were fired, and escapes were made". The cult's work: "Besides nameless rites and human
+  sacrifices", and the squatters "hung, head downward, the oddly marred bodies".
+- Its field note, rewritten on 2026-12-03 to its model (in the four languages): "A worshipper from the ring that leaps about the
+  swamp-fire: unclothed, a knife in his hand and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far." It was "A
+  hooded man with a stone in his pocket and a chant he cannot pronounce." Its painted frames: "a plain black hooded robe that falls to the
+  ground, the face in shadow, the hands hidden in the sleeves".
+
+**Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): he is the bayou's worshipper, "void of clothing": no hood, no
+robe, no sleeve to draw a knife from, no pocket for a stone. The stone he threw from afar was his old field note's, and goes (its shot
+form, `soapstone`, with it); the frenzy's howling takes its place. His run is the raid's "Wild blows were struck", where it was Professor
+Angell "jostled", a street in Providence and not the bayou's fire. The tale names no knife; its sacrifices and marred bodies give one, held
+in the hand. Nothing explicit is modelled on the bare body, and nothing of the tale's racial caricature of the worshippers.
 
 **Its moveset.** It struck the library's sweep, lunge and chain of three (5.4 of power); now eight blows of its own, six it may open with.
 
 | attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
 |---|---|---|---|---|---|---|---|---|
-| `cultist_cut` | quick blow (the old sweep's job) | the knife out of the sleeve and across | 43, 18–23 | 65° to -35°, 1.15 m, r 0.38, 1.17 m up | 0.4 m | 18, 10 | slash | the blade's arc alone |
+| `cultist_cut` | quick blow (the old sweep's job) | the knife held in the right hand, slashed across (the marred bodies) | 43, 18–23 | 65° to -35°, 1.15 m, r 0.38, 1.17 m up | 0.4 m | 18, 10 | slash | the blade's arc alone |
 | `cultist_offering` | heavy blow | the knife raised in both hands and driven down, as for a sacrifice | 77, 36–41 | ahead, 1.0 m, r 0.50, 1.3 m up | none | 30, 20 | stab | the cult's sign burning where it falls, the blade's arc |
-| `cultist_rite` then `_2`, `_3` | chain of three (the old chain's job) | the rite from left to right: a cut, a cut back, then a leap and a stab | 34, 22–28; 30, 16–22; 73, 30–35 | -70° to 50°; 60° to -70°; ahead, 1.3 m, r 0.60 | 0.7, 0.5, 1.6 m | 16, 12; 16, 12; 30, 26 | swipe, whip, chop | the cut laid along; the blade's glint; the creature's own sign at the stab |
-| `cultist_jostle` | gap-closer (melee; the old lunge's job) | a run, shoulder first, that shoves (Angell "jostled") | 74, 30–40 | ahead, 1.0 m, r 0.50, a shove of 1.6 m | 3.4 m | 20, 20 | thud | the run's dust stitched along |
-| `cultist_chant` | on the mind, from afar | the chant it cannot pronounce | 112, the mind taken over 46–82 | about it, 12 m (muffled through walls) | none | 0.75 of sanity | a whisper, then the chant | the sign kindling in two beats, motes |
-| `cultist_stone` | from afar | the stone from its pocket, thrown straight | 83, loosed on 42 | a straight bolt, 12 m/s, r 0.22, to 18 m | none | 12, 8 | a click as it is drawn out, then the throw's whoosh | a glint, grit settling; shot form `soapstone` |
+| `cultist_rite` then `_2`, `_3` | chain of three (the old chain's job) | the rite turning "from left to right": a cut, a cut back, then a leap ("leaped and twisted") and a stab | 34, 22–28; 30, 16–22; 73, 30–35 | -70° to 50°; 60° to -70°; ahead, 1.3 m, r 0.60 | 0.7, 0.5, 1.6 m | 16, 12; 16, 12; 30, 26 | swipe, whip, chop | the cut laid along; the blade's glint; the creature's own sign at the stab |
+| `cultist_jostle` | gap-closer (melee; the old lunge's job) | a wild rush, shoulder first, that bowls the investigator off their feet ("Wild blows were struck") | 74, 30–40 | ahead, 1.0 m, r 0.50, a shove of 1.6 m | 3.4 m | 20, 20 | thud | the run's dust stitched along |
+| `cultist_chant` | on the mind, from afar | the chant ("a well-drilled chorus of hoarse voices"), which it cannot pronounce | 112, the mind taken over 46–82 | about it, 12 m (muffled through walls) | none | 0.75 of sanity | a whisper, then the chant | the sign kindling in two beats, motes |
+| `cultist_howl` | on the mind, from afar | the frenzy's howling ("howls and squawking ecstasies") | 92, the mind taken over 42–62 | about it, 12 m (muffled through walls) | none | 0.4 of sanity | a bellow, then the shriek | a breath swelling from the mouth, sparks of the fire, a ring at the ear |
 
 - **How it chooses**: the cut, the offering and the rite within 1.9 m, the cut and the rite to 2.3 and 2.4; the run from 2.3 to 5.5 m;
-  the chant from 2.3 and the stone from 4 m, each from afar only in its turn; never twice running; two to choose between at every distance
-  to 12 m. A vision of it (a failing mind's) cuts, offers or runs at you: no rite, nothing from afar.
+  the chant from 2.3 m and the howl from 4 m, each from afar only in its turn; never twice running; two to choose between at every
+  distance to 12 m. A vision of it (a failing mind's) cuts, offers or runs at you: no rite, nothing from afar.
 - **Its tells**: the cut 18 frames and narrow (0.38); the offering 36 and wider (0.50), raised over the head; the rite's links 22, 16, then
-  30 for the leap; the chant 46 and the stone 42, each heard as it begins.
-- **Its budget**: the set's power 7.1 where its sweep, lunge and chain had 5.4, each blow lifted near the one it replaced (the cut 0.9,
-  the offering 1.5, the rite 0.8, 0.8 and 1.5, the run 1, the stone 0.6, the chant none).
+  30 for the leap; the chant 46 and the howl 42, each heard as it begins.
+- **Its budget**: the set's power 6.5 where its sweep, lunge and chain had 5.4, each blow lifted near the one it replaced (the cut 0.9,
+  the offering 1.5, the rite 0.8, 0.8 and 1.5, the run 1; the chant and the howl none); each cry takes no more of the mind than one of its
+  landed blows (1).
 
 **Its model must have**:
 
 | name | kind | where | used by |
 |---|---|---|---|
-| `knife` | part | a knife in the right hand, hidden in the sleeve until a blow draws it | `cultist_cut`, `cultist_offering`, the rite (strikes with `knifeTip`) |
+| `knife` | part | a knife held in the right hand | `cultist_cut`, `cultist_offering`, the rite (strikes with `knifeTip`) |
 | `chest` | part | the chest and the clavicles | `cultist_jostle` (strikes with `shoulderR`) |
-| `head` | part | the head under the hood | `cultist_chant` |
-| `handR` | part | the right hand | `cultist_stone` |
+| `head` | part | neck and head | `cultist_chant`, `cultist_howl` |
 | `knifeTip` | anchor | the blade's point | the knife's strikes |
 | `shoulderR` | anchor | the right shoulder | the run's strike |
-| `palmR` | anchor | the right palm | where the stone leaves, on frame 42 (`LOOSES`) |
-| `mouth` | anchor | in the hood's shadow, where the mouth is | where the chant leaves |
+| `mouth` | anchor | inside the jaw | where the chant and the howl leave |
 
 ## The Exham troglodyte
 
@@ -130,16 +139,21 @@ Walls") on 2026-12-02. The tale's drove is found as bones; the game's troglodyte
   babbling down the ages to "Ungl . . . nngl . . . rrrlh . . . chchch".
 - Its field note (unchanged): "pale, grey-eyed, and long since unable to say what they descend from."
 
+**Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): the drove are "The quadruped things—with their occasional
+recruits from the biped class", yet "in every case definitely human": so it goes on all fours, a man's body carried as a beast's, its
+hands for forefeet, and rears onto its legs only to flail. Its frames draw it standing, gaunt, bone-pale and bald in a ragged loincloth:
+the tale makes it a quadruped and says nothing of the rest, which is kept. Its field note decided nothing; no number of its blows changed.
+
 **Its moveset.** It struck the library's bite and grab (2.3 of power); now six blows of its own, five it may open with. Its chain is
 built on the sweep and the bite, not the library's chain (tests/standardFoes keeps the troglodyte off it).
 
 | attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
 |---|---|---|---|---|---|---|---|---|
 | `trog_gnaw` | quick blow (the old bite's job) | the teeth, low from all fours, the head turned to gnaw | 47, 18–23 | 25° to -25°, 1.0 m, r 0.38, 0.54 m up | 0.5 m | 12, 6 | snap | jaws, ash |
-| `trog_drag` | heavy blow (the old grab: no guard holds it) | both hands seize and drag the prey down to feed (Norrys) | 82, 32–38 | 60° to -20°, 1.0 m, r 0.50, 0.69 m up | 0.6 m | 20, 8 | rip | the creature's own jaws in two beats, the nails at the wound |
-| `trog_frenzy` then `_2` | chain of two | it rears and flails both arms down in a frenzy, then falls on its prey with its teeth | 36, 22–28; 59, 18–23 | 45° to -70°, 1.1 m, r 0.45; ahead, 1.0 m, r 0.42, 0.61 m up | none, 0.9 m | 8, 6; 8, 6 | swipe, crunch | the nails laid along; jaws, the pens' dirt |
+| `trog_drag` | heavy blow (the old grab: no guard holds it) | from all fours it lunges, and both hands seize and drag the prey down to feed (Norrys) | 82, 32–38 | 60° to -20°, 1.0 m, r 0.50, 0.69 m up | 0.6 m | 20, 8 | rip | the creature's own jaws in two beats, the nails at the wound |
+| `trog_frenzy` then `_2` | chain of two | it rears up off its hands and flails both arms down in a frenzy ("postures of daemoniac frenzy"), then drops onto its prey with its teeth | 36, 22–28; 59, 18–23 | 45° to -70°, 1.1 m, r 0.45, 0.84 m up; ahead, 1.0 m, r 0.42, 0.61 m up | none, 0.9 m | 8, 6; 8, 6 | swipe, crunch | the nails laid along; jaws, the pens' dirt |
 | `trog_gibber` | on the mind, from afar | the speech its kind has lost (Delapore's "Ungl ... chchch") | 98, the mind taken over 48–66 | about it, 9 m (muffled through walls) | none | 1.0 of sanity | a growl in the throat, then the gibbering | its breath of the pits in two beats |
-| `trog_skull` | from afar | a gnawed skull from the bone-heaps, lobbed underhand | 87, loosed on 44 | a lobbed bolt, 8 m/s, r 0.30, to 13.5 m | none | 6, 4 | bones rattled as it pulls the skull loose, then a grunt | bone splinters, bone ash; shot form `cranium` |
+| `trog_skull` | from afar | a gnawed skull from the bone-heaps, caught up in one hand and flung underhand from a crouch, the other hand on the ground | 87, loosed on 44 | a lobbed bolt, 8 m/s, r 0.30, to 13.5 m | none | 6, 4 | bones rattled as it pulls the skull loose, then a grunt | bone splinters, bone ash; shot form `cranium` |
 
 - **How it chooses**: the gnaw, the drag and the frenzy within 1.8 m, the gnaw and the frenzy to 2 m; the gibber and the skull from 2 m
   to 9 m, each from afar only in its turn; never twice running; two to choose between at every distance.
@@ -153,9 +167,9 @@ built on the sweep and the bite, not the library's chain (tests/standardFoes kee
 | name | kind | where | used by |
 |---|---|---|---|
 | `jaw` | part | the lower jaw | `trog_gnaw`, `trog_frenzy_2` (strike with `muzzle`) |
-| `hands` | parts `handL`, `handR` | both hands | `trog_drag`, `trog_frenzy` (strike with `palmL`/`palmR`) |
+| `hands` | parts `handL`, `handR` | both hands, which it goes on as forefeet | `trog_drag`, `trog_frenzy` (strike with `palmL`/`palmR`) |
 | `handR` | part | the right hand | `trog_skull` |
-| `head` | part | neck and head | `trog_gibber` |
+| `head` | part | neck and head, carried low and forward | `trog_gibber` |
 | `muzzle` | anchor | the front of the jaws | the gnaw and the fall |
 | `palmL`, `palmR` | anchors | the palms | the drag and the frenzy; `palmR` where the skull leaves, on frame 44 (`LOOSES`) |
 | `mouth` | anchor | inside the jaw | where the gibbering leaves |
@@ -168,6 +182,11 @@ rats"; "The oak-paneled walls were alive with rats, scampering and milling"; "st
 "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low
 parts them."
 
+**Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): its swarm is the tale's "lean, filthy, ravenous army" of
+"gigantic rats", each large for a rat, where the field note has "small feet"; its frames' black rats with amber eyes and pink tails stand where the tale says nothing.
+Nothing in the tale turns them, fire or a lantern, so its line under UNMADE no longer says fire turns it (the field note's words are its
+modeller's to mend; the game's `weak: ['fire']` stands, a rule of play).
+
 **Its exception** (tests/foeMovesets.test.ts `EXCEPT`): a swarm. Its hundred mouths are one blow, struck again and again as it floods over
 its prey; it has no heavy blow, no chain, and nothing it throws or cries, and the brain lets a swarm strike its one blow twice running
 (systems/foeChoice.ts), which "never the same twice running" would otherwise leave mute after its first bite.
@@ -177,5 +196,5 @@ its prey; it has no heavy blow, no chain, and nothing it throws or cries, and th
 | `rats_devour` | its one blow (the old bite's job) | the swarm runs over the feet and gnaws as it goes | 44, 18–26 | 40° to -40°, 0.8 m, r 0.60, 0.3 m up | 0.8 m | 9, 6 | a hundred teeth (crunch) | its own line: ticks fluttering, fur |
 
 - **Its budget**: 0.85 of power against the bite's 0.9.
-- **Its model must have**: `jaw`, the part each member's bite is made by (a swarm's model is one small rat, its members instances of it,
-  docs/CREATURE_MODELS.md "The formats"). No anchor: it looses nothing.
+- **Its model must have**: `jaw`, the part each member's bite is made by (a swarm's model is one rat, lean, filthy and large for a rat,
+  its members instances of it, docs/CREATURE_MODELS.md "The formats"). No anchor: it looses nothing.

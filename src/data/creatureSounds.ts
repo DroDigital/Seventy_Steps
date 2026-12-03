@@ -62,11 +62,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   being_of_ib: s('croak', 'gargle', 'frog', 'dieSlime', 0.6, 0.7),
   moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62, { tentacle_burst: 'slime' }),
   // The cults and the men
-  // (2026-12-02, its own blows: the knife's slash and stab, the rite's swipe, whip and chop, the thud of the shoulder, the chant itself and the
-  // throw's whoosh; the stone is heard drawn from the pocket, and the chant begins as a whisper)
+  // (2026-12-02, its own blows: the knife's slash and stab, the rite's swipe, whip and chop, the thud of the shoulder, the chant itself and,
+  // since 2026-12-03, the frenzy's shriek in place of a stone's throw; the chant begins as a whisper, the howling as a bellow)
   cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15,
-    { cultist_cut: 'slash', cultist_offering: 'stab', cultist_rite: 'swipe', cultist_rite_2: 'whip', cultist_rite_3: 'chop', cultist_jostle: 'thud', cultist_chant: 'chant', cultist_stone: 'swingLight' },
-    { cultist_chant: 'whisper', cultist_stone: 'click' }),
+    { cultist_cut: 'slash', cultist_offering: 'stab', cultist_rite: 'swipe', cultist_rite_2: 'whip', cultist_rite_3: 'chop', cultist_jostle: 'thud', cultist_chant: 'chant', cultist_howl: 'shriek' },
+    { cultist_chant: 'whisper', cultist_howl: 'bellow' }),
   man_of_leng: s('whisper', 'laugh', 'hurtMan', 'dieMan', 1.15, 1.3),
   // (2026-12-02, its own blows: the nails' rip, the seized flesh, the fists' thud and the head's smack, the grunt of the heave and the
   // scream itself; the stone is heard grinding out of the wall, and the scream begins with a groan of the dead lungs)

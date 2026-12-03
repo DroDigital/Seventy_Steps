@@ -36,22 +36,24 @@ export const LESSER_FOE_MOVES = {
     corpse_stone: own('projectile', { windup: 54, recovery: 40, power: 0.45, poise: 0.3, range: [2.2, 10], bolts: { speed: 8.5, radius: 0.34, lob: true }, by: 'hands', from: 'palmR' }, 'It wrenches a stone from the wall and heaves it high; it falls where you stood. Keep moving when you hear it.'),
     corpse_scream: own('roar', { windup: 44, active: 30, range: [2, 10], sanity: 0.6, by: 'head', from: 'mouth' }, 'The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.'),
   },
-  // The cultist ("The Call of Cthulhu"; in the demo, of "A Tale of the Deep"): the swamp's worshippers "leaped and twisted", "the ring of
-  // worshipers jumped and roared", their motion "from left to right in endless bacchanals"; "Wild blows were struck"; "Besides nameless rites
-  // and human sacrifices", "the oddly marred bodies of the helpless squatters"; the chant "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl
-  // fhtagn"; Professor Angell fell "jostled" by a sailor; and its field note, "a stone in his pocket and a chant he cannot pronounce". A knife
-  // from the sleeve (the old sweep's job), raised two-handed for the sacrifice, the rite's cuts from left to right and back ending in a leap
-  // and a stab (the old chain), a run that shoulders the investigator off their feet (the old lunge's job); from afar the stone from its
-  // pocket, and the chant.
+  // The cultist ("The Call of Cthulhu"; in the demo, of "A Tale of the Deep"), the swamp's worshipper as the tale has him (2026-12-03, the
+  // author's rule: the tale's words, not the painted robe or the field note's hooded man): "Void of clothing", "braying, bellowing and writhing
+  // about a monstrous ring-shaped bonfire"; they "leaped and twisted", "the ring of worshipers jumped and roared", their motion "from left to
+  // right in endless bacchanals"; "Animal fury and orgiastic license here whipped themselves to demoniac heights by howls and squawking
+  // ecstasies", then "a well-drilled chorus of hoarse voices would rise in singsong chant" the chant "Ph'nglui mglw'nafh Cthulhu R'lyeh
+  // wgah'nagl fhtagn"; at the raid "Wild blows were struck"; "Besides nameless rites and human sacrifices", "the oddly marred bodies of the
+  // helpless squatters". A knife held in the hand (the tale names none; its sacrifices and marred bodies give one) cuts across (the old sweep's
+  // job) and is raised two-handed for the sacrifice, the rite's cuts from left to right and back end in a leap and a stab (the old chain), a
+  // wild rush bowls the investigator off their feet (the old lunge's job); from afar its frenzy's howling, and the chant.
   cthulhu_cultist: {
-    cultist_cut: own('sweep', { windup: 18, active: 5, recovery: 20, power: 0.9, poise: 0.5, range: [0, 2.3], reach: 1.15, radius: 0.38, height: 0.62, arc: [65, -35], lunge: 0.4, by: 'knife' }, 'A knife comes out of the sleeve and across, quick and short. Guard it; there is little weight behind it.'),
+    cultist_cut: own('sweep', { windup: 18, active: 5, recovery: 20, power: 0.9, poise: 0.5, range: [0, 2.3], reach: 1.15, radius: 0.38, height: 0.62, arc: [65, -35], lunge: 0.4, by: 'knife' }, 'The knife in its hand comes across, quick and short. Guard it; there is little weight behind it.'),
     cultist_offering: own('slam', { windup: 36, recovery: 36, power: 1.5, poise: 1, range: [0, 1.9], reach: 1, radius: 0.5, height: 0.7, by: 'knife' }, 'It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.'),
     cultist_rite: own('combo', { windup: 22, power: 0.8, poise: 0.6, range: [0, 2.4], reach: 1.25, radius: 0.45, arc: [-70, 50], lunge: 0.7, follow: 'cultist_rite_2', by: 'knife' }, 'Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.'),
     cultist_rite_2: link('combo_2', { windup: 16, power: 0.8, poise: 0.6, reach: 1.25, radius: 0.45, arc: [60, -70], lunge: 0.5, follow: 'cultist_rite_3', by: 'knife' }),
     cultist_rite_3: link('combo_3', { windup: 30, recovery: 38, power: 1.5, poise: 1.3, reach: 1.3, radius: 0.6, height: 0.45, lunge: 1.6, by: 'knife' }, 'The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.'),
     cultist_jostle: own('lunge', { windup: 30, power: 1, poise: 1, range: [2.3, 5.5], reach: 1, radius: 0.5, height: 0.6, arc: [0, 0], lunge: 3.4, push: 1.6, by: 'chest' }, 'It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.'),
     cultist_chant: own('roar', { windup: 46, active: 36, range: [2.3, 12], sanity: 0.75, by: 'head', from: 'mouth' }, 'The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.'),
-    cultist_stone: own('projectile', { windup: 42, recovery: 40, power: 0.6, poise: 0.4, range: [4, 12], bolts: { speed: 12, radius: 0.22 }, by: 'handR', from: 'palmR' }, 'It throws the stone from its pocket. You hear it drawn out: turn, and step off the line of the throw.'),
+    cultist_howl: own('roar', { windup: 42, active: 20, recovery: 30, range: [4, 12], sanity: 0.4, by: 'head', from: 'mouth' }, 'It howls in its frenzy, and the mind reels. You hear it bellow first: put stone between you, or strike it as it howls.'),
   },
   // The Exham troglodyte ("The Rats in the Walls"): "mostly lower than the Piltdown man in the scale of evolution, but in every case
   // definitely human", "primitive semi-apedom", "The quadruped things—with their occasional recruits from the biped class—had been kept in
@@ -73,6 +75,6 @@ export const LESSER_FOE_MOVES = {
   // "scampering and milling", "stampeding". A swarm: its hundred mouths are one blow (the old bite), struck again and again as it floods over
   // its prey; nothing more is forced on it (tests/foeMovesets.test.ts, its exception).
   rat_swarm: {
-    rats_devour: own('bite', { active: 8, recovery: 18, power: 0.85, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.6, arc: [40, -40], lunge: 0.8, by: 'jaw' }, 'A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, or turn it with fire.'),
+    rats_devour: own('bite', { active: 8, recovery: 18, power: 0.85, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.6, arc: [40, -40], lunge: 0.8, by: 'jaw' }, 'A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.'),
   },
 } as const satisfies OwnTable;
