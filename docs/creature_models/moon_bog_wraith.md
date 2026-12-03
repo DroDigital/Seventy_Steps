@@ -48,3 +48,29 @@ at two phases of the idle sway (0.2, 0.7), each loop twice round after 60 frames
 crossing (and each ribbon against itself, two rows apart). How the ribbons are kept apart: a gown's point is skinned to the two nearest
 panels' chains by its angle round the body, so neighbours' facing edges move as one; the hems flare out from the body, never toward a
 neighbour; every panel's chain is alike; below the neck the head's veil rides the trunk as the gown does; a sleeve is sewn to its arm.
+
+Measured (2026-12-03, the painted build): no crossing on any frame of its thirteen clips (idle, walk and run (its glides), turn,
+hurt_front/back/left/right, stagger, death, wraith_pipes, wraith_beckon, wraith_drown) at either phase; the drowning's palms are within the
+hit sphere on every active frame (at worst +5 cm from its surface, 15 cm allowed). The look's first try crossed and the build
+refused it: gown panels covering 95% of their share met their neighbours in the drowning's lunge, and hood sides inside the
+crown's line crossed it on every frame; 88% and hood sides outside the crown pass.
+
+## The look, three passes
+
+Each pass photographed in the game (the arena, 400x225, four sides and a quarter, by moon and by lantern, beside the sprite).
+
+1. Found: thin stick arms; no folds, the gown one flat grey; a ring of halo behind the head where the face card's halo sat too far
+   back; a dark blob under the hem (the game's contact blob, the sprite's too, kept). Mended: sleeves sewn to the arms from mid upper
+   arm, hanging 6 to 34 cm under them; the page's folds, dark toward the panels' edges and lighter low; the face's light 0.6 of
+   its size; the gown's panels 88% of their share, tapering over their last 20%; a denser veil at the waist (0.86 to 0.7 to 0).
+2. Found: the sleeves too faint to read as arms' cloth from the side; the lantern thins it to a pale white (as meant: "light
+   does not" go through it). Mended: the sleeves' veil 0.9 at the arm, 0.55 at the hang.
+3. Found: the sleeves read; the hood is there from the side; at 25 m the white shape stands against the dark (the tale's
+   "white-clad"), lighter as a silhouette than the sprite's solid figure. Left so: the tale's "translucent" and
+   "half-indeterminate" outweigh the sprite's solidity.
+
+![by moon](moon_bog_wraith_turn_moon.png)
+
+![by lantern](moon_bog_wraith_turn_lantern.png)
+
+Four sides and a quarter (front, left, back, three-quarter, right; the model above its sprite), by moon, then lantern.

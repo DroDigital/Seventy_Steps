@@ -308,7 +308,7 @@ rest pose.
 | `morphs[]` | soft bodies: sparse vertex offsets, weighted by a clip's `morph:<name>` tracks; four at once in the shader | no |
 | `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
 | `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | no |
-| `form` | the bodiless: no mesh, a list of layers (light, matter, distortion, ribbon) with the same clips and markers, so its blows keep their timing | no |
+| `form` | the bodiless: no mesh (`lods` empty), a list of layers with the same skeleton, clips and markers, so its blows keep their timing: `ribbons` (strips of rows of two skinned points, each with its veil and how far along; one draw for every creature of the model), `light` (cards and halos at bones, lit of themselves), `matter` (motes shed at the ribbons' tips, a budget), `distortion` (the veil's shimmer, in its own vertex stage: no full-screen pass); `formHit` beside `selfHit`, what `tools/creatures/formhit.py` found (2026-12-03) | yes (the moon-bog wraith, docs/creature_models/moon_bog_wraith.md) |
 | `selfHit` | what the gate found (2026-12-03, `tools/creatures/selfhit.py`): its version and depth, the deepest any part lies in another on any frame, every pair past the depth by clip and frame, and the digest of the blob it was measured on; `tests/modelSelfHit.test.ts` holds it | yes |
 
 How each plan uses it:
@@ -327,8 +327,11 @@ How each plan uses it:
   members only fill it.
 - **Colossus** (Dagon, Hydra, Cthulhu): 128 bones, two pages, parts whose capsules become the hurt zones (§9), the
   stoop a clip; its shadow is drawn from its lightest level of detail.
-- **Bodiless** (the wraith, the Colour, the Haunter): `form`. Made in Phase 3 with the moon-bog wraith; the container
-  only promises it the same clips, markers and anchors, so a blow's timing and origin are told the same way.
+- **Bodiless** (the wraith, the Colour, the Haunter): `form`. Made in Phase 3 with the moon-bog wraith (2026-12-03): its
+  ribbons are skinned as a mesh is, by the same row of bones, through `CREATURE_FORM` in the model's shader
+  (`render/shaders/formRibbon.ts`), drawn double-sided and dithered by their veil; `render/models/formViews.ts` keeps its
+  light, its mist and its parted veils. Nothing through itself is `formhit.py`'s (every pair of ribbon triangles on every
+  frame, its chains swung as the game swings them), as `selfhit.py` is a mesh's.
 
 Drawing, for all of them: every creature of a model is one instance of one batch (an instanced mesh for each level of
 detail). Each instance has a row of a float texture: four texels of its own state (how lit, how far gone, how wrong,
@@ -428,7 +431,7 @@ a phase's number says when it is due, because nothing made yet needs it.
 | its realm's tone (`spriteTone`, `spriteGrade`) | **Carried**, the same function for each creature (a texel of its row). The texture is brought to the painted frames' own mean colour, so the tone measured on them turns it as it turned them. |
 | the lantern's reveal of its own colours; the lamps' warmth | **Carried**, per pixel, by the lantern's light there; the same numbers. |
 | eyes and lit marks that keep their light; their halo out of the dark and the mist | **Carried**: texels lit of themselves (the palette's alpha), and a halo at each eye's anchor when the head is toward the lens (`creatureGlow.spot`). |
-| the shadow it casts | **Replaced by the real thing**: its geometry in the moon's, the lantern's and the lamps' maps. The blob under it is kept, as wide as the model. |
+| the shadow it casts | **Replaced by the real thing**: its geometry in the moon's, the lantern's and the lamps' maps. The blob under it is kept, as wide as the model. A `form` casts none (it is not in the casters), as its sprite, a spectre, cast none; the blob under it is the game's, as under the sprite. |
 | the light on it (round 113: per-pixel moon and lantern shadow, a light behind darkens it, the ground's bounce, the sky) | **Carried by the world's material**: the moon's, the lantern's and the lamps' shadows per pixel, each face by how it turns to the light, with a floor so it is read from any side (moon 0.42, lantern 0.36), and a creature's ambient (0.82 below to 1.16 above). **Retired**: the painted edge's shade and the Relight setting, which stood in for the faces a body has. |
 | its depth, its grain, the far average of its texels | Its depth is its own. The grain is the texture's. Far off it is drawn from the page's lighter mips (nearest), not from an average of a billboard. |
 | feet sunk in snow and mud | **Retired**: a model's feet stand on the ground (§12 holds them to a centimetre). |
@@ -437,11 +440,11 @@ a phase's number says when it is due, because nothing made yet needs it.
 | the realm's matter on what faces up (snow, sand, soot) | **Carried** (the world's coat on a character). |
 | the eldritch variant | **Carried**: a skin of the same mesh and clips; a cold rim at its edges by the way they turn from the eye; the tier's wrongness through the world's own `writhe`. |
 | the hallucination's glitch (a phantom, a decoy) | **Carried**: bands of the body slip aside and snap back, at the picture's cadence, in the vertex stage. A failing mind's small slips of a real creature (`uMind`): **carried (Phase 3)**, by the picture's own numbers (`MIND_SLIP` in data/creatureFx.ts): eight bands of its height, each now and then slid a texel or two of its drawn art (3.4 cm for the ghoul) across the lens, in the vertex stage (`creature_models/p3_treat_mind.png`: two beats, and what slipped). |
-| the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. The dissolve between a sprite's views is **retired**: a body turns. |
+| the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. The dissolve between a sprite's views is **retired**: a body turns. On a `form` the fade thins the same dither its veils are drawn by, and the phantom's slips move its ribbons as they move a mesh. |
 | a boss's arrival | Its coming into view is the same dither; rising out of the ground: **Phase 4**. |
 | death: its texels go in the style of its matter | **Carried**: it falls (its clip), then goes texel by texel in its page's own space, a rim of light about what is going; its shadow loses the same texels. The sprite's sinking is **retired**. Each horror's own death: **Phase 4**. |
 | a blow's flash | **Carried**. |
-| wounds where it was struck, blood, the killing cut, the pool | **Carried (Phase 2, §11)**: a wound stays where it landed, by the blow's kind; a blade's killing cut takes a part at its joint and the piece falls and bleeds; the pool is laid as the sprite's ("Struck and cut"). |
+| wounds where it was struck, blood, the killing cut, the pool | **Carried (Phase 2, §11)**: a wound stays where it landed, by the blow's kind; a blade's killing cut takes a part at its joint and the piece falls and bleeds; the pool is laid as the sprite's ("Struck and cut"). A `form` (Phase 3) is never cut and never bleeds: a blow's path parts its veils there (the wound texel marked a gap), and they close again over 0.7 s. Its death unravels it into mist from its tips (46 motes), its light going out. |
 | a horror's presence (voice, phase, halo), echoes, the stoop | **Phase 4** and **8**. |
 | the Colour's hue outside the palette | **Phases 5–7** (a form, not a mesh). |
 | mist wakes, prints, breath, dust; footfalls heard | Prints: **carried (Phase 2)**, laid where the clips' feet come down. Dust: **carried (Phase 3)**, raised where they come down running hard. Footfalls: **heard (Phase 3)**, on the clips' contact frames (render/audio/creatureSteps.ts); a picture's by the ground it covers at its build's stride, in the same voice (data/creatureSteps.ts; tests/creatureSteps.test.ts holds both). Mist wakes and breath still read the simulation. |

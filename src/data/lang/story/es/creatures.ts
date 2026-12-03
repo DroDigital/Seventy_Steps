@@ -124,7 +124,7 @@ export const ES_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Espectro de la Ciénaga de la Luna",
     "The Moon-Bog": "La ciénaga de la luna",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: las formas que toma la luz de la luna sobre una aldea anegada. El acero los atraviesa; la luz, no. Se llevan la mente antes que el cuerpo.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: formas aéreas vestidas de blanco, a medias indeterminadas, que hacen señas al son de flautas invisibles y arrastran a quien escucha hacia el agua quieta. El acero aparta sus velos, que vuelven a cerrarse; la linterna los turba. Se llevan la mente antes que el cuerpo.",
   },
   being_of_ib: {
     "Being of Ib": "Ser de Ib",
