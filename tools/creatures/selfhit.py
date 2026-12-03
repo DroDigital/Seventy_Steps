@@ -125,7 +125,7 @@ def skin(body, q, d, morph=None):
     r, dd = r / norm, dd / norm
     u, s = r[:, :3], r[:, 3:]
     x = body.rest
-    for m, w in zip(body.morphs, () if morph is None else morph):
+    for m, w in zip(getattr(body, 'morphs', ()), () if morph is None else morph):  # (a soft body's surface; a form's ribbons have none)
         x = x + w * m
     turned = x + 2 * np.cross(u, np.cross(u, x) + s * x)
     return turned + 2 * (s * dd[:, :3] - dd[:, 3:] * u + np.cross(u, dd[:, :3]))

@@ -173,6 +173,10 @@ def main():
     redo = set(a.redo.split(',')) if a.redo else set()
     if 'all' in redo:
         redo = {'mesh', 'paint', 'clips'}
+    if mod.PLAN == 'form':  # the bodiless: no mesh, its layers (formbuild.py)
+        import formbuild
+        a.redo_set = redo
+        return formbuild.build(mod, a, work, a.out, borrows, log)
     sk, clay = mod.skeleton(), mod.clay()
 
     if 'mesh' in redo or not os.path.exists(os.path.join(work, 'mesh.npz')):

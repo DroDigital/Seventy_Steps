@@ -20,8 +20,10 @@ export const morphNames = (model: CreatureModel): string[] => raw(model).map((m)
 
 /** Each morph's offset of every vertex of level `lod` (metres, three floats a vertex); none for a body without morphs. */
 export function morphOffsets(model: CreatureModel, lod: number): Float32Array[] {
-  const verts = model.lods[lod].verts;
+  const level = model.lods[lod];
+  if (!level) return []; // (a form has no levels of a mesh: render/models/formRibbons.ts)
   return raw(model).map((m) => {
+    const verts = level.verts;
     const out = new Float32Array(verts * 3);
     const l = m.lods[lod];
     if (!l || l.n === 0) return out;

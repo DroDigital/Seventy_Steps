@@ -1396,6 +1396,31 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **The self-hit gate merged and passed** (2026-12-03): the walk's and the run's arms swung out from the sides (12 to 16 degrees, `biped.swung`, moved into the kit) so a hand passes outside the thigh coming through; the seize's raised hands brought out before the chest and the head; the stone gripped before the knees, not between them, the knees spread and the hands parted at the heave. The death and the stone begin from the carried knees (the clip test found 1.4 degrees at the right thigh). Every clip clear; the deepest touch 1.4 cm, at the stone's squat.
 - **Its jaw is not cut alone** (`SEVER`): on the remade head the jaw sits inside the head's volume, so the gore's part finder read a cut at the jaw as the head's (`tests/modelGore.test.ts`); a blade there takes the head at the neck.
 
+## 2026-12-03: Phase 3, the bodiless plan (`form`) and the moon-bog wraith
+
+- **A form is ribbons on a skeleton**: rows of two skinned points (tools/creatures/formkit.py), laid out as strips by the game
+  (render/models/formRibbons.ts) and drawn by the world's material with `CREATURE_FORM` beside `CREATURE_MODEL`: one instanced draw for
+  every wraith, as a body's; no levels of detail (298 triangles); both faces, its normal turned to the eye.
+- **Translucent by dither, not blending**: a ribbon is there by its veil against the screen's 4 x 4 pattern, offset by its own seed so two
+  layers do not hide behind one pattern; it frays toward its tip and thins where the lantern falls (data/formTuning.ts). No sort, no
+  depth trouble, the game's own look of what is partly there.
+- **Its light is a halo** at each anchor the file names (face, palms) in the sprite's #2BFFA0; its matter is mist shed from its hems into
+  the blood's particles, within one budget for every form (40 a frame) and 30 m; its distortion is a shimmer of the ribbons along their
+  normal, more toward the tips and in lamplight: no pass of the screen's own.
+- **A blade parts it**: the blow's path is read as a body's (modelBlows.ts) and kept in the wound texels as a gap in the rest pose the
+  shader pushes the points off, opening in 0.06 s and closing over 0.7 s; nothing is severed, no flinch, no blood (`SEVER` empty).
+- **It casts no shadow**: a form is not joined to the shadow casters (modelBatch.ts), as its sprite (a spectre) casts none.
+- **Not through itself**: the self-hit gate measures a skin, and a form has none, so the gate is run and records nothing (unchanged);
+  what holds a form is formhit.py, beside it in the file as `formHit`: every frame of every clip, the chains swung as the game swings
+  them (its spring ported), at two phases of the idle sway, loops twice round, every pair of ribbon triangles tested for crossing.
+  Measured: no ribbon crosses another or itself in any of 13 clips. How it is kept: a gown's points blend the two nearest panels'
+  chains by angle (neighbours' facing edges move as one), hems flare out from the body and never sideways, every panel's chain alike,
+  the head's veil rides the trunk below the neck, a sleeve is sewn to its own arm (`JOINED`: the one pair allowed to meet, along that
+  seam). The build refuses a file with a crossing; tests/creatureModels.test.ts holds `formHit.faults` empty.
+- **check.py** holds a form to formcheck.py's budgets (32 ribbons, 800 triangles) and the swung crossings in place of a mesh's; its
+  clips, markers and strike sphere as any model's (the drowning's palms within the sphere, at worst +5 cm).
+- **The player test** scripted the ghoul's own blows by name; it now plays each model's first two blows (the clips with strike markers).
+
 ## 2026-12-03: Phase 3, the swarm and the soft body (the rats, then the Being from Beyond)
 - **The swarm's members are rows of one batch**: each rat is a row of the rat's model with its own player, tail spring and place, so ten rats are one draw a level of detail; the batch holds `members` rows for each swarm it may draw.
 - **Where a member stands is picture only** (render/models/modelSwarm.ts): its slot in the capsule, wandering at rest, strung out at a run, poured forward in a blow; never further from the swarm's centre than its spread and one rat (`spread + length`), held hard.
@@ -1416,7 +1441,7 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **Its quiver never stops of itself**: the shader runs its first morph on by a ripple of its own over the clip's weight (`SOFT_QUIVER` in data/creatureFx.ts, 0.45 of the morph's 4 cm), so it is never still between keys; the cast shadow quivers with it.
 - **Its threads' roots leave from under the mass, not its flanks**, and its blows lift them no more than the gate allows: lifted from the flanks they lay up to 8 cm in the lumps (`selfhit.py`). The quiver straightens them (`curl` +24 at its height, lift 32) and draws their lengths out 12 cm along themselves (`stretch`), so their tips reach the game's hit sphere all round while they hang drawn in at rest.
 - **A one-shot's never-still layer swells in and dies away at its ends** (`alive(..., ends)`), so the devour and the quiver leave and come back to the carried pose.
-- **It marks no footfalls and lays nothing**: `tests/creatureModels.test.ts` asks a body with no feet (`FEET[silhouette]` null, not a swarm) for no contact markers instead of two.
+- **It marks no footfalls and lays nothing**: `tests/creatureModels.test.ts` asks a body with no feet (`FEET[silhouette]` null, not a swarm) for no contact markers instead of two; a contact is a marker named for an anchor (`modelSteps.ts`), so the wraith's sway markers are not footfalls. A form, which has no levels of a mesh, reads no morphs, and the self-hit skin of its ribbons lays none.
 - **Its threads hang, they do not stand** (pass 2 and 3 in the game): splayed out and down to the ground they read under the moon as legs, a dark thing walking on six; shortened clear of the ground (its drops 17 cm off it at rest), thinner at the root (5.5 cm at most) and drawn back in under the mass along their length, as a jelly's threads hang.
 - **Its ink holds a little light**: black as the tale has it, it read in the game as a hole in the night beside the sprite's glow; the motes are more and larger, the thread drops lit, and the stirred swirls of its ink glow faintly (0.18), its body still black.
 - **Its death sinks 26 cm and slumps by `sag` 0.65**, its threads drawn up and out: sunk 36 cm and slumped harder, the shortened threads lay in its underside past the gate.

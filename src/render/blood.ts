@@ -32,6 +32,8 @@ export interface Blood {
   /** A pool spreading under (x, z), `size` metres across when whole. */
   pool(x: number, z: number, kind: BloodKind, size: number, time: number, grow?: number): void;
   update(time: number): void;
+  /** The particles it throws, which a form's mist is shed into as well (render/models/formViews.ts). */
+  readonly fx: Particles;
 }
 
 export function createBlood(g: Game, fx: Particles, pools: BloodPools): Blood {
@@ -62,6 +64,7 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools): Blood {
   }
 
   const blood: Blood = {
+    fx,
     kindOf,
     spray(at, dir, kind, count, speed, time) {
       if (!GORE_SETTING.on || kind === 'none') return;

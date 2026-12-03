@@ -19,6 +19,7 @@ import { OWN_SPECS } from '../src/data/bossMoves';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
 import { LADDER, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
 import { MODELS, readModelSwitch } from '../src/render/models/modelSwitch';
+import { formOf, isForm } from '../src/render/models/formRibbons';
 import { toCombatant } from '../src/systems/creatures';
 import { clipDistance, sameClip } from './modelClips';
 
@@ -51,16 +52,25 @@ describe('the creatures that have a model', () => {
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
     const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 512] as const : [[2500, 6000], 64, 256] as const;
-    expect(m.lods).toHaveLength(3);
-    const members = swarmOf(m)?.count ?? 1; // a swarm's budget is its members together, each the same small model in the one batch
-    if (m.plan === 'swarm') expect(swarmOf(m)!.slots.length, 'a place for every member').toBeGreaterThanOrEqual(members);
-    expect(m.lods[0].tris * members).toBeGreaterThanOrEqual(tris[0]);
-    expect(m.lods[0].tris * members).toBeLessThanOrEqual(tris[1]);
-    expect(m.lods[1].tris).toBeLessThan(m.lods[0].tris);
-    expect(m.lods[2].tris).toBeLessThan(m.lods[1].tris);
+    const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
+    if (form) {
+      expect(m.lods).toHaveLength(0);
+      expect(form.ribbons).toBeLessThanOrEqual(32);
+      expect(form.lod.tris).toBeLessThanOrEqual(800);
+      for (let v = 0; v < form.lod.verts; v++) expect(form.form[v * 3], 'a veil is between nothing and whole').toBeLessThanOrEqual(1);
+      expect((m.meta.formHit as { faults: unknown[] }).faults, 'no ribbon passes through another, swung (tools/creatures/formhit.py)').toEqual([]);
+    } else {
+      expect(m.lods).toHaveLength(3);
+      const members = swarmOf(m)?.count ?? 1; // a swarm's budget is its members together, each the same small model in the one batch
+      if (m.plan === 'swarm') expect(swarmOf(m)!.slots.length, 'a place for every member').toBeGreaterThanOrEqual(members);
+      expect(m.lods[0].tris * members).toBeGreaterThanOrEqual(tris[0]);
+      expect(m.lods[0].tris * members).toBeLessThanOrEqual(tris[1]);
+      expect(m.lods[1].tris).toBeLessThan(m.lods[0].tris);
+      expect(m.lods[2].tris).toBeLessThan(m.lods[1].tris);
+    }
     expect(m.bones.length).toBeLessThanOrEqual(bones);
     for (const p of m.pages) expect(p.size).toBeLessThanOrEqual(page);
-    for (const lod of m.lods) {
+    for (const lod of form ? [form.lod] : m.lods) {
       let top = 0;
       for (let v = 0; v < lod.verts; v++) {
         const w = lod.weights.subarray(v * 4, v * 4 + 4);
@@ -111,7 +121,7 @@ describe('the creatures that have a model', () => {
       const c = m.clips.get(gait)!;
       expect(c.loop).toBe(true);
       expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * (swarmOf(m) ? m.box[4] : 1)); // (a swarm's member by its own size)
-      if (footless(d.id)) expect(Object.keys(c.markers).length, `${gait} marks no footfalls: it has no feet`).toBe(0);
+      if (footless(d.id)) expect(Object.keys(c.markers).filter((k) => m.anchors.some((n) => n.name === k)).length, `${gait} marks no footfalls: it has no feet`).toBe(0); // (a contact is a marker named for an anchor: modelSteps.ts)
       else expect(Object.keys(c.markers).length, `${gait} marks its footfalls`).toBeGreaterThanOrEqual(2);
     }
     expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);

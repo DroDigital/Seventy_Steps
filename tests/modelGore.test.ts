@@ -13,6 +13,7 @@ import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin
 import type { Blow } from '../src/render/models/modelBlows';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { createModelGore } from '../src/render/models/modelGore';
+import { isForm } from '../src/render/models/formRibbons';
 import { swarmOf } from '../src/render/models/modelSwarm';
 import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
@@ -20,8 +21,8 @@ import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexel
 const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
 const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
   const b = readFileSync(join(DIR, f));
-  return [f.slice(0, -4), parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)];
-}));
+  return [f.slice(0, -4), parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)] as const;
+}).filter(([, m]) => !isForm(m))); // (a form is never cut: steel parts its veils, render/models/formViews.ts, tests/formViews.test.ts)
 // a swarm's members are not cut, thrown or wounded as one body is: modelSwarm.ts throws and kills them (tests/modelSwarm.test.ts)
 const bodies = new Map([...models].filter(([, m]) => !swarmOf(m)));
 const fakeGame = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground: () => 0 }, player: { id: 0 } } as unknown as Game;
