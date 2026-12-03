@@ -29,8 +29,10 @@ parts) on 2026-12-02. Wikisource's page heading spells Part II "The Plague-Demon
   Dead", and its dead man "threw out its frantic hands in a life and death struggle with the air".
 - Part VI: "They were removing the stones quietly, one by one, from the centuried wall." ... "A sort of mad-eyed monstrosity behind
   the leader seized on Herbert West." ... "Then they all sprang at him and tore him to pieces before my eyes".
-- Its field note (unchanged): "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling
-  and rots without minding. Fire ends it." Its painted frames: "a pale grey-skinned man in a plain grey shirt and dark trousers,
+- Its field note, rewritten on 2026-12-03 to its model (docs/creature_models/reanimated_corpse.md): "West's work: a dead man brought
+  back when not quite fresh enough. White and stooped like a malformed ape, it is voiceless, savage, and sometimes hungry. Fire ends
+  it." (It was: "a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without
+  minding.") Its painted frames: "a pale grey-skinned man in a plain grey shirt and dark trousers,
   barefoot, the arms hanging", "a stiff, slightly dragging shamble".
 
 Part II's thing is "voiceless"; Parts I and IV give the dead a scream as they wake, and the game already gives the corpse a voice (its

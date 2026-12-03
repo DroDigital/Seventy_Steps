@@ -166,7 +166,9 @@ describe('the creatures that have a model', () => {
       const [scratch, chains, out] = [createScratch(m.bones.length), createChains(m, 0.3), new Float32Array(m.bones.length * 12)];
       const last = createPose(m.bones.length);
       let heard = 0;
-      const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], [43, { kind: 'attack', move: 'bite' }], [50, { kind: 'attack', move: 'sweep' }], [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
+      const own = [...m.clips.values()].filter((c) => c.markers.hit0).slice(0, 2); // two of its own blows, each at its own length (the library's bite and sweep are no modelled creature's now)
+      const blows: [number, Partial<PlayInput>][] = own.length ? own.map((c) => [c.frames, { kind: 'attack', move: c.name }]) : [[43, { kind: 'attack', move: 'bite' }], [50, { kind: 'attack', move: 'sweep' }]];
+      const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], ...blows, [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
       let time = 0;
       for (const [frames, part] of script) {
         for (let f = 0; f < frames; f++) {

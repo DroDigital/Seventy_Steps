@@ -105,7 +105,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   beast_in_the_cave: blow('rake', 'settle', 'dust', [0xedf0d3, 0x9ca8b8, 0x3c5c4c]), // blind, pallid, an ambusher: a rake that settles in dust; cave-slate to dark green
   child_of_yig: blow('dash', 'pulse', 'ichor', [0xeff0c5, 0x769e5c, 0x23574a]), // a snake-child, many small bites of venom: ticks, pulsing; venom green to deep green
   // The waking world: Arkham, Providence, Vermont and Dunwich
-  reanimated_corpse: blow('splat', 'settle', 'ichor', [0xf0eac5, 0x9ebd68, 0x235755]), // West's work, grab and sweep: a splat of ichor settling; the reagent's acid lime to teal
+  reanimated_corpse: blow('splat', 'settle', 'ichor', [0xf0eac5, 0x9ebd68, 0x235755]), // West's work, its claw, seize and batter: a splat of ichor settling; the reagent's acid lime to teal
   martense_degenerate: blow('rake', 'snap', 'ash', [0xf0e6c5, 0xb2674b, 0x572338]), // mutated cannibals, claws: a quick rake, ash; burnt sienna to wine
   exham_troglodyte: blow('jaws', 'pulse', 'ash', [0xd5e7f0, 0xbdb39f, 0x515734]), // the priory's cannibals, bite and grab: jaws in two beats, ash; bone to dark moss
   rat_swarm: blow('dash', 'flutter', 'down', [0xc5f0ca, 0x62a89f, 0x473a20]), // a hundred nips: ticks, fluttering, fur; phosphorescent teal to filth brown
@@ -153,7 +153,7 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     corpse_batter: mine('reanimated_corpse', 'crescent', 'snap', 'none'), // both fists hammered down as on a door: the arc of the forearms, the mark alone
     corpse_batter_2: mine('reanimated_corpse', 'splat', 'snap', 'dust'), // the head beaten in: a wet blot, the grave's dust shaken off it
     corpse_stone: mine('reanimated_corpse', 'dash', 'settle', 'dust'), // a stone of the old wall: grit stitched where it lands, mortar settling
-    corpse_scream: mine('reanimated_corpse', 'plume', 'bloom', 'none', 'swirl'), // the scream of the dead: a breath of rot swelling from the mouth, a ring at the ear
+    corpse_scream: mine('reanimated_corpse', 'plume', 'bloom', 'none', 'swirl'), // the scream of the dead: a cry swelling from the mouth, a ring at the ear
   },
   cthulhu_cultist: { // (2026-12-02, Phase 3)
     cultist_cut: mine('cthulhu_cultist', 'crescent', 'snap', 'none'), // the knife across: the blade's arc alone

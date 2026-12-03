@@ -35,7 +35,7 @@ export const LESSER_FOE_MOVES = {
     corpse_seize: own('grab', { windup: 34, recovery: 44, power: 1.4, range: [0, 1.8], reach: 1.05, radius: 0.55, arc: [40, -40], lunge: 0.5, by: 'hands' }, 'Both arms reach to seize and tear, and no guard holds them. Roll away as its hands open.'),
     corpse_batter: own('slam', { windup: 26, recovery: 8, power: 0.55, poise: 0.5, range: [0, 2.2], reach: 1, radius: 0.45, height: 0.55, lunge: 0.4, follow: 'corpse_batter_2', by: 'hands' }, 'It hammers both fists down as on a door, then beats its head into you. Guard the fists; roll the head.'),
     corpse_batter_2: link('bite', { windup: 16, recovery: 40, power: 0.65, poise: 0.45, reach: 0.95, radius: 0.42, height: 0.8, arc: [0, 0], lunge: 0.5, by: 'head' }),
-    corpse_stone: own('projectile', { windup: 54, recovery: 40, power: 0.45, poise: 0.3, range: [2.2, 10], bolts: { speed: 8.5, radius: 0.34, lob: true }, by: 'hands', from: 'palmR' }, 'It wrenches a stone from the wall and heaves it high; it falls where you stood. Keep moving when you hear it.'),
+    corpse_stone: own('projectile', { windup: 54, recovery: 40, power: 0.45, poise: 0.3, range: [2.2, 10], bolts: { speed: 8.5, radius: 0.34, lob: true }, by: 'hands', from: 'palmR' }, 'It wrenches a stone from the ground and heaves it high; it falls where you stood. Keep moving when you hear it.'),
     corpse_scream: own('roar', { windup: 44, active: 30, range: [2, 10], sanity: 0.6, by: 'head', from: 'mouth' }, 'The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.'),
   },
   // The cultist ("The Call of Cthulhu"; in the demo, of "A Tale of the Deep"), the swamp's worshipper as the tale has him (2026-12-03, the

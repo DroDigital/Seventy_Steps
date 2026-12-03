@@ -40,6 +40,7 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--skin', default='base')
     ap.add_argument('--size', type=int, default=300)
+    ap.add_argument('--look', help="a clip's pictures: the point they are centred on and how many metres across (x,y,z,span; else the creature's VIEW, else 0,0.85,0.15,2.6)")
     ap.add_argument('--work', help='the folder under build/ to read (the creature\'s id): a comparison\'s own (build.py --work)')
     a = ap.parse_args()
     mod = importlib.import_module(a.creature)
@@ -54,11 +55,12 @@ def main():
     weigh = (lambda c: morphs.weights(mod, c, c.frames + 1)) if soft else (lambda c: None)
 
     if a.clip:
-        clip = next(c for c in mod.clips(sk) if c.name == a.clip)
+        clip = next(c for c in mod.clips(sk) + ([mod.poses(sk)] if hasattr(mod, 'poses') else []) if c.name == a.clip)  # (or the rig at its extremes)
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
         for line in sorted(notes) + keykit.qa(mod, sk, clip, rot, pos):
             print('WARN', line)
-        tex = np.array(Image.open(os.path.join(work, f'page_{a.skin}.png')).convert('RGB'))
+        page = os.path.join(work, f'page_{a.skin}.png')
+        tex = np.array(Image.open(page).convert('RGB')) if os.path.exists(page) else np.full((4, 4, 3), 168, np.uint8)  # (a block-out: grey)
         frames = [int(f) for f in a.frames.split(',')]
         views = a.views.split(',')
         sheet = Image.new('RGB', (a.size * len(frames), a.size * len(views)))
@@ -71,7 +73,11 @@ def main():
             shade = preview.lambert(nrm) * lod['ao'][:, None]
             deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f])
             for j, v in enumerate(views):
-                span, centre = getattr(mod, 'VIEW', (2.6, (0.0, 0.85, 0.15)))  # a small body (a swarm's rat) is drawn nearer
+                if a.look:
+                    x, y, z, span = (float(n) for n in a.look.split(','))
+                    centre = (x, y, z)
+                else:
+                    span, centre = getattr(mod, 'VIEW', (2.6, (0.0, 0.85, 0.15)))  # a small body (a swarm's rat) is drawn nearer
                 img = preview.raster(posed, lod['tris'], v, a.size, span, centre, shade, tex, lod['uv'])[0]
                 sheet.paste(preview.dots(img, deep, v, a.size, span, centre), (i * a.size, j * a.size))
         sheet.save(a.out or f'{a.clip}.png')

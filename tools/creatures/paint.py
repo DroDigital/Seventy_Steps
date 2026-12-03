@@ -117,9 +117,9 @@ class Kit:
             out += n[..., axis:axis + 1] * tex[iv, iu]
         return out
 
-    def project(self, frames, points=None, scale=2.2, outline=1, crisp=0.6):
-        """The painted frames thrown onto the body: {view: RGBA frame}. Each view paints what faces it and is not hidden from it;
-        the frame is fitted to the body's own outline in that view. Returns (rgb (S, S, 3) 0..1, weight (S, S) 0..1)."""
+    def project(self, frames, points=None, scale=2.2, outline=1, crisp=0.6, texels=None):
+        """The painted frames ({view: RGBA}) on the body, each view where it faces and is unhidden, fitted to its outline there (`points`,
+        `texels`: posed as it was painted, paint_pose.py). Returns (rgb (S, S, 3) 0..1, weight (S, S) 0..1)."""
         surf = self.surf
         lod = surf.lod
         pos = lod['pos'] if points is None else points
@@ -128,7 +128,7 @@ class Kit:
         res = 220
         span = scale * 1.15
         centre = (0.0, scale * 0.42, 0.0)
-        texel_p = surf.pos
+        texel_p, texel_n = texels if texels is not None else (surf.pos, surf.nrm)
         for view, frame in frames.items():
             look, right, up = preview.frame(view)
             _, depth, tri_at, _ = preview.raster(pos, lod['tris'], view, res, span, centre)
@@ -157,7 +157,7 @@ class Kit:
             py = np.clip(((0.5 - my / span) * res).astype(int), 0, res - 1)
             front = depth[py, px]
             seen = mz <= front + 0.035
-            facing = np.clip(-(surf.nrm @ look), 0, 1)
+            facing = np.clip(-(texel_n @ look), 0, 1)
             w = facing ** 1.5 * seen * surf.mask
             acc += col * w[..., None]
             weight += w

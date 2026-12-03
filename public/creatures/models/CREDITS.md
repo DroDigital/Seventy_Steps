@@ -10,8 +10,8 @@ downloads are fetched by `tools/creatures/fetch.py` into a work folder and never
 |---|---|---|---|---|---|
 | [Bark008](https://ambientcg.com/a/Bark008) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul | The colour map's light and dark only (its colour is not used), laid over the body by its own axes at 0.85 repeats to the metre: the cracks of a dry hide. Resized to 512 px, reduced to brightness, normalised, multiplied into the hide. |
 | [Rock036](https://ambientcg.com/a/Rock036) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul | Where its colour map is green, as a mask of where mould lies on what faces up; the mould itself is painted in the ghoul's own colour. Resized to 512 px, thresholded. |
-| [Concrete032](https://ambientcg.com/a/Concrete032) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul | The colour map's stains, as a damp mottle of light and dark. Resized to 512 px, reduced to brightness. |
-| [Fabric030](https://ambientcg.com/a/Fabric030) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul | The colour map's weave, as the thread of the rags; their colour is the painted frames' rust. Resized to 512 px, reduced to brightness. |
+| [Concrete032](https://ambientcg.com/a/Concrete032) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul, reanimated corpse | The colour map's stains, as a damp mottle of light and dark (the corpse: where its settled blood lies, and its smock's damp). Resized to 512 px, reduced to brightness. |
+| [Fabric030](https://ambientcg.com/a/Fabric030) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul, reanimated corpse | The colour map's weave, as the thread of the rags; their colour is the painted frames' rust (the corpse: the thread of its smock, its trousers and its bandage, their colours its own). Resized to 512 px, reduced to brightness. |
 
 Licence page read: https://docs.ambientcg.com/license/ ("All ambientCG assets are provided under the Creative Commons CC0 1.0
 Universal License"; no credit is required). The author's painted frames (public/creatures/reviewed) are the game's own art.
