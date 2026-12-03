@@ -6,7 +6,8 @@ Checks a baked creature against the brief (docs/CREATURE_MODELS.md §6, §8, §1
                                                                                 (red: what lies inside another part, selfhit.py)
 
 It reads the stages build.py kept (tools/creatures/build/<id>/) and the game's numbers (export_data.mjs). The pictures are for
-keying only: a look is judged in the running game (tools/creature_shots.mjs).
+keying only: a look is judged in the running game (tools/creature_shots.mjs). A form (`PLAN = 'form'`, the bodiless) is held to
+formcheck.py's budgets and swung crossings in place of a mesh's; its clips as any model's.
 """
 
 from __future__ import annotations
@@ -45,9 +46,17 @@ def main():
     mod = importlib.import_module(a.creature)
     work = os.path.join(HERE, 'build', a.work or a.creature)
     sk = mod.skeleton()
-    d = np.load(os.path.join(work, 'mesh.npz'))
-    lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris', 'part')}
+    form = getattr(mod, 'PLAN', '') == 'form'
+    if form:
+        import formcheck
+    else:
+        d = np.load(os.path.join(work, 'mesh.npz'))
+        lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris', 'part')}
 
+    if a.clip and form:
+        clip = next(c for c in mod.clips(sk) if c.name == a.clip)
+        formcheck.picture(mod, sk, clip, [int(f) for f in a.frames.split(',')], a.views.split(','), a.size, a.out or f'{a.clip}.png')
+        return
     if a.clip:
         clip = next(c for c in mod.clips(sk) if c.name == a.clip)
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
@@ -77,21 +86,24 @@ def main():
         nonlocal bad
         bad += 0 if ok else 1
         print(('ok   ' if ok else 'FAIL ') + text)
-    tris = [len(d[f'tris{i}']) for i in range(int(d['levels']))]
-    say(lim['tris'][0] <= tris[0] <= lim['tris'][1], f'triangles {tris} (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
-    say(len(tris) == 3 and tris[1] < tris[0] and tris[2] < tris[1], 'three levels of detail, each lighter')
-    say(len(sk.names) <= lim['bones'], f'{len(sk.names)} bones (at most {lim["bones"]})')
-    say(mod.PAGE <= lim['page'], f'a {mod.PAGE} px page (at most {lim["page"]})')
-    per = (lod['bw'] > 0).sum(1)
-    say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
-    top = float(lod['pos'][:, 1].max())
-    say(top <= mod.HEIGHT + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule')
-    low = float(lod['pos'][:, 1].min())
-    say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
-    if os.path.exists(os.path.join(work, 'page.json')):
-        st = json.load(open(os.path.join(work, 'page.json')))
-        say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
-        say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
+    if form:
+        ribs = formcheck.budgets(mod, sk, say)
+    else:
+        tris = [len(d[f'tris{i}']) for i in range(int(d['levels']))]
+        say(lim['tris'][0] <= tris[0] <= lim['tris'][1], f'triangles {tris} (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
+        say(len(tris) == 3 and tris[1] < tris[0] and tris[2] < tris[1], 'three levels of detail, each lighter')
+        say(len(sk.names) <= lim['bones'], f'{len(sk.names)} bones (at most {lim["bones"]})')
+        say(mod.PAGE <= lim['page'], f'a {mod.PAGE} px page (at most {lim["page"]})')
+        per = (lod['bw'] > 0).sum(1)
+        say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
+        top = float(lod['pos'][:, 1].max())
+        say(top <= mod.HEIGHT + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule')
+        low = float(lod['pos'][:, 1].min())
+        say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
+        if os.path.exists(os.path.join(work, 'page.json')):
+            st = json.load(open(os.path.join(work, 'page.json')))
+            say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
+            say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
     posed = []
     for clip in mod.clips(sk):
@@ -121,7 +133,9 @@ def main():
                             near = min(near, float(np.linalg.norm(wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
-    for name, pairs in selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items():  # nothing passes through its own body (§12)
+    if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
+        formcheck.crossings(work, mod, sk, ribs, say)
+    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items()):  # nothing passes through its own body (§12)
         lines = selfhit.say(name, pairs)
         say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))
     for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame

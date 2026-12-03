@@ -17,6 +17,7 @@ import { OWN_SPECS } from '../src/data/bossMoves';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
 import { LADDER, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
 import { MODELS, readModelSwitch } from '../src/render/models/modelSwitch';
+import { formOf, isForm } from '../src/render/models/formRibbons';
 import { toCombatant } from '../src/systems/creatures';
 import { clipDistance, sameClip } from './modelClips';
 
@@ -45,14 +46,23 @@ describe('the creatures that have a model', () => {
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
     const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 512] as const : [[2500, 6000], 64, 256] as const;
-    expect(m.lods).toHaveLength(3);
-    expect(m.lods[0].tris).toBeGreaterThanOrEqual(tris[0]);
-    expect(m.lods[0].tris).toBeLessThanOrEqual(tris[1]);
-    expect(m.lods[1].tris).toBeLessThan(m.lods[0].tris);
-    expect(m.lods[2].tris).toBeLessThan(m.lods[1].tris);
+    const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
+    if (form) {
+      expect(m.lods).toHaveLength(0);
+      expect(form.ribbons).toBeLessThanOrEqual(32);
+      expect(form.lod.tris).toBeLessThanOrEqual(800);
+      for (let v = 0; v < form.lod.verts; v++) expect(form.form[v * 3], 'a veil is between nothing and whole').toBeLessThanOrEqual(1);
+      expect((m.meta.formHit as { faults: unknown[] }).faults, 'no ribbon passes through another, swung (tools/creatures/formhit.py)').toEqual([]);
+    } else {
+      expect(m.lods).toHaveLength(3);
+      expect(m.lods[0].tris).toBeGreaterThanOrEqual(tris[0]);
+      expect(m.lods[0].tris).toBeLessThanOrEqual(tris[1]);
+      expect(m.lods[1].tris).toBeLessThan(m.lods[0].tris);
+      expect(m.lods[2].tris).toBeLessThan(m.lods[1].tris);
+    }
     expect(m.bones.length).toBeLessThanOrEqual(bones);
     for (const p of m.pages) expect(p.size).toBeLessThanOrEqual(page);
-    for (const lod of m.lods) {
+    for (const lod of form ? [form.lod] : m.lods) {
       let top = 0;
       for (let v = 0; v < lod.verts; v++) {
         const w = lod.weights.subarray(v * 4, v * 4 + 4);
@@ -163,7 +173,8 @@ describe('the creatures that have a model', () => {
       const [scratch, chains, out] = [createScratch(m.bones.length), createChains(m, 0.3), new Float32Array(m.bones.length * 12)];
       const last = createPose(m.bones.length);
       let heard = 0;
-      const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], [43, { kind: 'attack', move: 'bite' }], [50, { kind: 'attack', move: 'sweep' }], [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
+      const blows = [...m.clips.values()].filter((c) => c.markers.hit0).map((c) => c.name); // its own blows (a strike's markers)
+      const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], [43, { kind: 'attack', move: blows[0] ?? 'bite' }], [50, { kind: 'attack', move: blows[1] ?? blows[0] ?? 'sweep' }], [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
       let time = 0;
       for (const [frames, part] of script) {
         for (let f = 0; f < frames; f++) {

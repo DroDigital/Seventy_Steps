@@ -1357,3 +1357,28 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **Rain** breaks on its own head: the first head anchor it has (the ghoul's brow), within 12 cm, and the spray as before.
 - **A failing mind's slips**: the sprite's numbers moved into data (`MIND_SLIP` in data/creatureFx.ts) and read by both shaders; a model's bands slide along the lens's right by whole texels of its drawn art, its picture's side over 64 texels (3.4 cm for the ghoul; exact for every standard enemy's 64 x 64 picture, a horror's art has other cells: Phase 4). Not in the shadow maps, as the phantom's slip is not.
 - **Proof**: no creature wades in the world as it is, picture or model: no walkable ground lies under the sea in any realm (every 2 m of every realm read), and every body but the investigator is held inside the walkable chunks (world/worldCollision.ts `contain`), who falls before his feet reach the water. So the ghoul is shown in the sea on the bank south of the start, along its contour, with that hold lifted for the shot alone (nothing in the game changed). The rain is shown in the combat arena, which has no weather: for the shot, the weather's drawing alone (render/weather.ts, bodyWeather.ts, worldLife.ts) read a rainy overworld, the simulation none, and the spray was made sixty times as frequent for the still. Whether foes may wade at all is the lead's to decide.
+
+## 2026-12-03: Phase 3, the bodiless plan (`form`) and the moon-bog wraith
+
+- **A form is ribbons on a skeleton**: rows of two skinned points (tools/creatures/formkit.py), laid out as strips by the game
+  (render/models/formRibbons.ts) and drawn by the world's material with `CREATURE_FORM` beside `CREATURE_MODEL`: one instanced draw for
+  every wraith, as a body's; no levels of detail (298 triangles); both faces, its normal turned to the eye.
+- **Translucent by dither, not blending**: a ribbon is there by its veil against the screen's 4 x 4 pattern, offset by its own seed so two
+  layers do not hide behind one pattern; it frays toward its tip and thins where the lantern falls (data/formTuning.ts). No sort, no
+  depth trouble, the game's own look of what is partly there.
+- **Its light is a halo** at each anchor the file names (face, palms) in the sprite's #2BFFA0; its matter is mist shed from its hems into
+  the blood's particles, within one budget for every form (40 a frame) and 30 m; its distortion is a shimmer of the ribbons along their
+  normal, more toward the tips and in lamplight: no pass of the screen's own.
+- **A blade parts it**: the blow's path is read as a body's (modelBlows.ts) and kept in the wound texels as a gap in the rest pose the
+  shader pushes the points off, opening in 0.06 s and closing over 0.7 s; nothing is severed, no flinch, no blood (`SEVER` empty).
+- **It casts no shadow**: a form is not joined to the shadow casters (modelBatch.ts), as its sprite (a spectre) casts none.
+- **Not through itself**: the self-hit gate measures a skin, and a form has none, so the gate is run and records nothing (unchanged);
+  what holds a form is formhit.py, beside it in the file as `formHit`: every frame of every clip, the chains swung as the game swings
+  them (its spring ported), at two phases of the idle sway, loops twice round, every pair of ribbon triangles tested for crossing.
+  Measured: no ribbon crosses another or itself in any of 13 clips. How it is kept: a gown's points blend the two nearest panels'
+  chains by angle (neighbours' facing edges move as one), hems flare out from the body and never sideways, every panel's chain alike,
+  the head's veil rides the trunk below the neck, a sleeve is sewn to its own arm (`JOINED`: the one pair allowed to meet, along that
+  seam). The build refuses a file with a crossing; tests/creatureModels.test.ts holds `formHit.faults` empty.
+- **check.py** holds a form to formcheck.py's budgets (32 ribbons, 800 triangles) and the swung crossings in place of a mesh's; its
+  clips, markers and strike sphere as any model's (the drowning's palms within the sphere, at worst +5 cm).
+- **The player test** scripted the ghoul's own blows by name; it now plays each model's first two blows (the clips with strike markers).

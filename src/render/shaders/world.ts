@@ -13,6 +13,7 @@ import { PANE_GLSL } from '../paneLife';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { SHADOW_GLSL } from './shadow';
+import { FORM_FRAG, FORM_VERT } from './formRibbon';
 import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_VERT } from './skin';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
@@ -64,6 +65,9 @@ ${FOLIAGE_VERT}
 #ifdef CREATURE_MODEL
 ${SKIN_VERT}
 #endif
+#ifdef CREATURE_FORM
+${FORM_VERT}
+#endif
 
 varying vec2 vUv;
 varying vec3 vUvw;
@@ -81,7 +85,13 @@ void main() {
 #ifdef CREATURE_MODEL
   vec4 wp = vec4(0.0, 0.0, 0.0, 1.0); // a creature's model: placed in the world by its bones (shaders/skin.ts; docs/CREATURE_MODELS.md)
   vec3 wn;
+#ifdef CREATURE_FORM
+  vForm = aForm;
+  skinBody(formParted(position, int(aRow + 0.5)), normal, wp.xyz, wn); // the bodiless: its ribbons parted where a blade passed, then shimmering (shaders/formRibbon.ts)
+  formShimmer(wp.xyz, wn);
+#else
   skinBody(uEldritch > 0.0 ? writhe(position, normal) : position, normal, wp.xyz, wn);
+#endif
 #else
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
@@ -244,6 +254,9 @@ ${ELDRITCH_FRAG}
 #ifdef CREATURE_MODEL
 ${SPRITE_GRADE_GLSL}
 ${WADE_GLSL}
+#ifdef CREATURE_FORM
+${FORM_FRAG}
+#endif
 #endif
 #ifdef PANES
 varying float vPane;
@@ -450,8 +463,14 @@ void main() {
   lit *= mix(1.0, min(1.0, uSelfMax / peak), self * max(1.0 - uEmissive, 0.0));
   tex = mix(tex, vec3(1.0), 0.6 * uEmissive); // a lit thing shines through its texture
   vec3 col = eldritch(tex * lit);
+#ifdef CREATURE_FORM
+  formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
+#endif
 #ifdef CREATURE_MODEL
 ${SKIN_FRAG_APPLY}
+#endif
+#ifdef CREATURE_FORM
+  col = mix(col, tex4.rgb * 1.2, tex4.a); // its own light keeps at any distance: where a face would be, and its fingertips
 #endif
   if (floorish > 0.01) { // a streak of the lights across damp stone: stronger where the stone is pale and the ground wet, broken up so it glints
     float gloss = uSheen.x * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3 + 4.0)) * (0.4 + 1.2 * dot(tex, vec3(0.33))) + 0.6 * uWet;
