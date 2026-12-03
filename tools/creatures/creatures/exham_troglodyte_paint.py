@@ -25,7 +25,8 @@ PUPIL = np.array([0x1c, 0x1a, 0x18]) / 255
 MOUTH = np.array([0x3a, 0x1e, 0x1a]) / 255
 TEETH = np.array([0x9a, 0x8a, 0x62]) / 255  # yellowed, worn
 MATTER = np.array([0.507, 0.432, 0.331])  # the painted frames' mean (src/data/reviewedLook.ts REVIEWED_MATTER): what its realm tone is measured on
-EXPOSURE = 1.0
+EXPOSURE = 0.92
+KNEE = 1.12  # the palest skin, a share of the page's mean, past which it is compressed
 
 
 def luma(c):
@@ -83,6 +84,10 @@ def paint(surf, kit, skin_name, mod, sk):
     col = face(col, surf, mod, head, fine)
     col *= (0.72 + 0.36 * surf.ao + 0.06 * n[..., 1])[..., None]  # shade in the folds, as a texture of its time carries
 
+    # its palest skin held under a knee: whole, it burnt out white under the lantern where its sprite's paint does not (pass 1)
+    lum = luma(col)
+    knee = KNEE * luma(col[surf.mask]).mean()
+    col = col * np.where(lum > knee, (knee + (lum - knee) * 0.3) / np.maximum(lum, 1e-6), 1.0)[..., None]
     mean = luma(col[surf.mask]).mean()
     col = col * (luma(MATTER) * EXPOSURE / max(mean, 1e-6))
     return np.clip(col, 0, 1) * surf.mask[..., None], np.zeros(surf.mask.shape)

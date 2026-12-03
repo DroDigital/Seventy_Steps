@@ -1,0 +1,170 @@
+# The cultist
+
+Phase 3 (docs/CREATURE_MODELS.md §15), built by §12's method: its sheet, its block-out, its model and rig, its clips, the passes in
+the game, and its proof. It is an upright plantigrade biped on the corpse's kit (`tools/creatures/biped.py`, `biped_gait.py`,
+`biped_clay.py`; docs/creature_models/reanimated_corpse.md, "The biped kit"). Its blows share `tools/creatures/biped_blow.py`
+with the troglodyte. Its own files are `tools/creatures/creatures/cthulhu_cultist*.py`. Its moveset is in
+docs/creature_models/movesets_phase3.md.
+
+## The tale, the sprite and the model
+
+**Its body is the bayou's worshipper** ("The Call of Cthulhu", II): one of the "horde of human abnormality" about "a monstrous
+ring-shaped bonfire" in the morass south of New Orleans. The author's rule holds: the tale outweighs the sprite every time. The
+painted frames draw a hooded man in a black robe. The tale's worshippers are "Void of clothing", so no robe is modelled. The tale
+gives the worshippers' bodies nothing more except its racial caricature of them. No body carries that, and nothing of it is
+modelled or painted. What the place and the rite would leave on a bare body fills the rest.
+
+| | the tale says | the sprite says | the model does |
+|---|---|---|---|
+| what it wears | "Void of clothing" | a plain black hooded robe to the ground, the face in shadow, the hands in the sleeves | nothing. The robe's charcoal is kept as the swamp's mud and the fire's soot on the skin. Nothing explicit: the loins are in shadow and caked mud |
+| its body | nothing but the caricature, which is not modelled | hidden | a lean, wiry man, wild-haired |
+| its skin | the swamp: "the black morass", "the fire" | black cloth | coated in the morass's grey mud, dried pale where it is thin and caked where it is thick, and blackened with soot down the side it turns to the fire; an old burn scar on the left shoulder |
+| its knife | none named; "human sacrifices", the squatters' "oddly marred bodies" | none (the hands hidden) | a plain broad-bladed knife in the right fist, its edge down. The blood of the rite's work is dried in patches on the knife hand, spattered up the forearm and across the chest |
+| how it moves | "leaped and twisted", "jumped and roared", "the general direction of the mass motion being from left to right" | stands | never still. It bobs on sprung knees to the tom-toms' beat, sways from left to right, throws its head about and turns the knife in its fist. It goes at a crouching lope and runs in a wild rush |
+| its rite | "a well-drilled chorus of hoarse voices", "howls and squawking ecstasies" | | the chant: its arms up to the sky, swaying as the ring moved. The howl: it rears and bellows until it shakes |
+| its field note | (the game's words, which the tale outranks) "A hooded man with a stone in his pocket and a chant he cannot pronounce." | | rewritten to the model (below) |
+
+**Its field note**, rewritten (`src/data/bestiaryNotes.ts`, and in German, French and Spanish in
+`src/data/lang/story/{de,fr,es}/creatures.ts`): "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with
+the morass's mud and blackened by the fire's soot, a knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd
+is not usually far." No recorded line describes its look.
+
+## Sheet (§12.1)
+
+The tale was read on Wikisource ("Weird Tales/Volume 11/Issue 2/The Call of Cthulhu") on 2026-12-02 and 2026-12-03. Its words are
+in docs/creature_models/movesets_phase3.md, "The cultist". The model must have: `knife` (a bone and the part that strikes, its point
+an anchor), `handR` and `handL`, `palmL` and `palmR`, `mouth` for the chant and the howl, and the head and the jaw. Its capsule is
+data/bodies.ts's, which stays: 1.89 m tall and 0.42 m across.
+
+## Block-out (§12.2)
+
+It was shown grey, in the game, at 400×225, beside the sprite, at 5, 10 and 25 m.
+
+![the cultist's block-out beside its sprite, 5, 10 and 25 m](cthulhu_cultist_blockout.png)
+
+- **At 5 m**: a lean, bare, crouched man with a knife low before him, where the sprite is a still black robe.
+- **At 10 m**: the crouch and the arms held out from its sides read.
+- **At 25 m**: it is a small pale upright figure. In the grey of the block-out it reads paler than it will.
+
+It was judged to read as the tale's worshipper and not as the sprite's monk, which is what the author's rule asks.
+
+## Model, texture, rig (§12.3)
+
+**The body**: clay on a frame of joints (`cthulhu_cultist.py`).
+
+- A lean trunk, long wiry limbs, a hollow-cheeked face under matted hair, and a jaw of its own.
+- It is modelled upright with its arms out and its feet apart. It is carried in a frenzied crouch (`CARRY`): bent from the hips,
+  the head up and thrust out, the shoulders drawn up, turned a little to its knife's side.
+- The knife is made by hand on the finished body (`cthulhu_cultist_knife.py`), riding a bone of its own.
+- 3,280 triangles (1,650 and 780 at the lighter levels), 30 bones.
+
+**The page** (256 px, one skin, all of it made in code; `cthulhu_cultist_paint.py`):
+
+- the mud and the soot, the hair, the scar, the blood, the face and the steel;
+- 113 texels to the metre;
+- no triangle's density past 1.78 of the median, the worst pull 1.31;
+- 52% of the page used;
+- the whole page brought to its painted frames' mean (`MATTER`), the colour its realm tone is measured on.
+
+![its page](cthulhu_cultist_page.png)
+
+**The rig** (`biped.py`) was posed at its extremes before anything was keyed, carried as it is (`biped.extremes`). No joint
+collapses and there is no hard edge of weight at a bend.
+
+![the rig at its extremes, from its left and from the front](cthulhu_cultist_extremes.png)
+
+## Clips (§12.4)
+
+Its clips are its own, keyed on the game's frames (`export_data.mjs cthulhu_cultist`):
+
+- carried clips in `_clips.py`;
+- the stagger and the fall in `_fall.py`;
+- the cut, the offering and the jostle in `_blows.py`;
+- the rite's chain of three in `_rite.py`;
+- the chant and the howl in `_cries.py`.
+
+| clip | frames | what it does |
+|---|---|---|
+| idle | 360, a loop | it bobs on its sprung knees to a beat, sways, throws its head about, mutters at the chant, turns the knife |
+| walk | 62 | a crouching lope |
+| run | 40 | the wild rush |
+| turn | 46 | short steps about itself |
+| hurt, four sides | 22 to 24 | knocked back, forward or aside, laid over what plays |
+| stagger | 34 | knocked up out of its crouch, the knife arm flung wide, the left hand to its chest; `guardBreak` and `parried` play it (`BORROWS`) |
+| death | 80 | it rears up rigid, its knees buckle, it drops onto its haunches and topples onto its back, its arms wide; it lies out of its crouch |
+| `cultist_cut` | 43, strikes 18 to 23 | the knife drawn back at its right shoulder and slashed across to its left |
+| `cultist_offering` | 77, 36 to 41 | the knife raised in both fists over its head, held as at an altar, driven down late and straight, then wrenched free |
+| `cultist_rite`, `_2`, `_3` | 34, 30 and 73 | a backhand cut from its left round to its right, a cut back, then a leap, twisting, and a stab low and in |
+| `cultist_jostle` | 74, 30 to 40 | the head down and the right shoulder first, off its feet across 3.4 m |
+| `cultist_chant` | 112 | the arms up to the sky, the knife's point up, swaying from left to right |
+| `cultist_howl` | 92 | it sinks, rears with its chest flung out and bellows until it shakes |
+
+**What strikes is placed where the game wounds** (`biped_blow.place`): the knife's point is put on the game's hit sphere each
+active frame, the blade turned the way it goes. `check.py` holds every point inside the sphere on every active frame.
+
+**Every hand and foot stays within reach** (`reachable`): a one-shot's hands and feet are kept within their limb's reach of
+where the trunk carries it.
+
+**The rite's links begin on the last link's final key** (`_ENDS`). Played as a chain it runs on without a seam.
+
+**Through itself** (`selfhit.py`): every clip is clear, the deepest touch 1.4 cm. No bone turns more than 56 degrees in a frame (the cut's forearm; the game's player holds 60)
+after pass 2's mends (below).
+
+## In the game (§12.5)
+
+Each pass was photographed in the running game (`tools/creature_shots.mjs`, `?spawn=cthulhu_cultist&models`, the arena at night,
+400×225 enlarged by whole pixels, beside its sprite), every picture was looked at, and what was wrong was listed and mended.
+
+**Pass 1.**
+- Read rightly: by moonlight a dark crouched man beside the sprite's robe, darker than the robe's green; by the lantern, the mud,
+  the soot and the blood.
+- Wrong: the model test found the rite's second link starting half a radian from where the first left the knife arm, a snap when
+  the chain is played through.
+- Mended: each link begins on the last link's final key (`_ENDS`).
+
+**Pass 2.**
+- Wrong: under the lantern the blood on the knife hand was even and read as a red glove.
+- Wrong: two blows turned a forearm faster than the game's player allows, a jump on screen. In the rite's last link it was 65
+  degrees in a frame: two keys fell on one frame, and the stab was past the arm's reach, so the arm snapped straight. In the
+  jostle it was 65: the left hand was left behind and held at full stretch.
+- Mended: the blood dried in patches with the skin between. The leap's hold and the thrust's start are keyed apart. The stab is
+  drawn in within reach and the thrust begins with the wrist set as it strikes. The jostle's left hand is flung back from its
+  shoulder.
+- Tried and taken back: from the front its arms held out from its sides read a little as hands on hips. With the hands brought
+  before it, they crossed the knife arm's sweep in the cut and the rite (the self-hit gate found 2 to 5 cm). It is kept as it was.
+  The arms out from its sides are the crouch's, and the gate is not loosened.
+- Not mended: the matted hair reads as close-cropped hair at 400×225. A wilder outline would be a new clay and was not made.
+
+**Pass 3.**
+- By moonlight it is a dark crouched figure, darker than the sprite's green robe, in its realm's colours. By the lantern the mud,
+  the soot, the patchy blood and the knife read. The hand reads no longer as a glove.
+- Its walk reads from all four sides as a crouching lope, and the idle never rests.
+- Each blow meets its sphere: the cut across, the offering down, the rite's three, the jostle's shoulder.
+- Nothing more found wrong.
+
+![by moonlight and by lantern, beside its sprite](cthulhu_cultist_turn.png)
+
+## Proof (§13)
+
+From the running game, beside its sprite (`?spawn=cthulhu_cultist&models`, the game's own 400×225 frame): its four sides and a
+quarter view by moonlight and by lantern (above, pass 3); at 5, 10 and 25 m (the block-out); its idle and its walk; each blow on the
+frames it strikes on with the fight's volumes drawn over it (`strike <move> --volumes`: the knife hand, the shoulder, inside the
+game's hit sphere on each); the investigator's heavy blow killing it (`cut heavy1 --kill`), from behind him and from the side: it
+flinches white, staggers, falls and goes in texels.
+
+![its six blows at their strike frames with the fight's volumes, its walk, its idle, and the killing blow](cthulhu_cultist_proof.png)
+
+Short videos of each blow (the cut, the offering, the rite's three, the jostle), the chant, the howl and the death were made and
+looked at, and kept in the scratch folder, not in the game (`video_<move>/*.mp4`, 3 s each, 1200×676): each plays from and back into
+its crouched carriage; the offering's knife comes down on the sigil it leaves, the rite's third stab goes into the ground with its
+ring, the death falls to its knees and onto its face, and goes in texels, leaving its blood.
+
+**Size and load**: `public/creatures/models/cthulhu_cultist.s7m` is 330,952 bytes (5,710 triangles over three levels, 30 bones, 18
+clips, one 256 px page); parsed in 10.3 ms the first time and 2.9 to 8.3 ms after; fetched from the dev server in 2 to 14 ms.
+`check.py cthulhu_cultist` is clean, the self-hit gate with it (its deepest touch 1.44 cm, under the gate's 1.5).
+
+**The entity**: `src/data/entities/lesser.ts`, `model: { asset: 'cthulhu_cultist' }` beside its sprite; drawn only with the switch on.
+
+**What could not be judged**: its hair is short and close to the skull in the game's frame, where the tale's "wild" hair would need
+another clay; the piece the killing cut parts could not be told apart at this size; the chant and the howl were judged without their
+sound; it has no eldritch variant.
