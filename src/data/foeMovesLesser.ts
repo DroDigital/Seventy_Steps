@@ -74,10 +74,10 @@ export const LESSER_FOE_MOVES = {
   },
   // The rat swarm ("The Rats in the Walls"): "the lean, filthy, ravenous army which had swept all before it and devoured fowl, cats, dogs,
   // hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic rats",
-  // "scampering and milling", "stampeding". A swarm: its hundred mouths are one blow (the old bite), struck again and again as it floods over
+  // "scampering and milling", "stampeding". A swarm: its jaws are one blow (the old bite), struck again and again as it floods over
   // its prey; nothing more is forced on it (tests/foeMovesets.test.ts, its exception).
   rat_swarm: {
-    rats_devour: own('bite', { active: 8, recovery: 18, power: 0.85, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.6, arc: [40, -40], lunge: 0.8, by: 'jaw' }, 'A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.'),
+    rats_devour: own('bite', { active: 8, recovery: 18, power: 0.85, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.6, arc: [40, -40], lunge: 0.8, by: 'jaw' }, 'Lean jaws gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.'),
   },
   // The moon-bog wraith ("The Moon-Bog"): "strange airy beings in white, half-indeterminate in nature", "Half gliding, half floating in the air,
   // the white-clad bog-wraiths were slowly retreating toward the still waters", "Their waving translucent arms, guided by the detestable

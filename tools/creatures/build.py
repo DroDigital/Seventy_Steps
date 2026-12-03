@@ -48,8 +48,9 @@ def build_mesh(mod, work, alt=None):
     alt = {**WAYS, **(alt or {})}  # the build's own ways, and another asked for by name to compare (mesh_alt.py)
     import mesh_alt
     t = time.time()
-    field, origin = sdf.field_of(clay, STEP)
-    points, quads = sdf.surface_nets(field, origin, STEP)
+    step = getattr(mod, 'STEP', STEP)  # a small body (a swarm's rat) asks a finer grid of its own
+    field, origin = sdf.field_of(clay, step)
+    points, quads = sdf.surface_nets(field, origin, step)
     log(f'  clay: {len(points)} points, {len(quads)} quads ({time.time() - t:.1f} s)')
     extra_tris = getattr(mod, 'EXTRA_TRIS', 0)
     if 'mesh' in alt:
@@ -90,7 +91,7 @@ def build_mesh(mod, work, alt=None):
             p, tris, cuv = P, T, corner_uv
             fix = fixed
         else:
-            bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris)
+            bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris, seams=level not in getattr(mod, 'ACROSS_SEAMS', ()))
             p = np.concatenate([bp] + all_p[1:])
             shift = len(bp) - len(body_p)
             tris = np.concatenate([bt] + [t + shift for t in all_t[1:]])
@@ -190,7 +191,8 @@ def main():
 
     if a.sheet:
         l0 = lods[0]
-        preview.sheet(l0['pos'], l0['tris'], l0['nrm'], size=360, tint=l0['ao'][:, None]).save(a.sheet)
+        span, centre = getattr(mod, 'VIEW', (2.2, (0.0, 0.95, 0.0)))  # a small body (a swarm's rat) is drawn nearer
+        preview.sheet(l0['pos'], l0['tris'], l0['nrm'], size=360, tint=l0['ao'][:, None], span=span, centre=centre).save(a.sheet)
 
     blob = s7m.Blob()
     lo = np.min([l['pos'].min(0) for l in lods], 0) - 0.002
@@ -202,11 +204,21 @@ def main():
         'anchors': [{'name': n, 'bone': sk.index(b), 'at': list(at)} for n, (b, at) in mod.ANCHORS.items()],
         'chains': [{**c, 'bones': [sk.index(b) for b in c['bones']]} for c in getattr(mod, 'CHAINS', [])],
     }
+    if mod.PLAN == 'swarm':  # how many fill the swarm's capsule, how they scatter, each one's place and phase (render/models/modelSwarm.ts)
+        meta['members'] = mod.MEMBERS
+    if hasattr(mod, 'CADENCE'):  # the most gait cycles a second it is played at (render/models/modelPlayer.ts): past it a small body's feet glide
+        meta['cadence'] = mod.CADENCE
+    if hasattr(mod, 'RUN'):  # the speeds over which its walk becomes its run, if not a man's (MODEL_PLAY.run)
+        meta['run'] = list(mod.RUN)
     caps = capsules(mod, sk, clay)
     meta['sever'] = dict(getattr(mod, 'SEVER', {}))
     assert len(mod.PARTS) <= 20 and set(meta['sever']) <= set(mod.PARTS), 'at most twenty parts, and only a part is severed'
     meta['parts'] = [{'name': n, 'bones': [sk.index(b) for b in bones], 'capsules': [[sk.index(b), *caps[b]] for b in bones if b in caps]} for n, bones in mod.PARTS.items()]
     meta['lods'] = [s7m.mesh_block(blob, l, box) for l in lods]
+    if getattr(mod, 'MORPHS', None):  # a soft body's surface (morphs.py): sparse offsets for each level, weighted by its clips
+        import morphs
+        meta['morphs'] = morphs.block(blob, mod, sk, lods)
+        lods[0]['morphs'] = morphs.dense(mod, sk, lods[0])
 
     if a.grey:
         palette, texels = grey_page()
@@ -223,7 +235,7 @@ def main():
     meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
     meta['borrows'] = borrows(mod, [c['name'] for c in clips])
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it
-    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos']) for c in clips])
+    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips])
     meta['selfHit'] = selfhit.record(hit, blob.bytes())
 
     data = s7m.pack(meta, blob)

@@ -183,8 +183,12 @@ def pack(points, tris, cuv, gutter, boost=None, columns=512):
     return cuv
 
 
-def lighter(points, tris, corner_uv, target_tris: int):
-    """A lighter level of detail of an unwrapped mesh, its UVs carried through the collapse."""
+def lighter(points, tris, corner_uv, target_tris: int, seams=True):
+    """A lighter level of detail of an unwrapped mesh, its UVs carried through the collapse (across the charts' seams too when `seams` is
+    False: a body so small its far levels are a few pixels, where a smear along a seam is never seen, but the seams leave nothing to collapse)."""
+    if not seams:  # collapsed as a bare mesh, each corner then given the page's uv where it lies on the finer one (Blender's collapse keeps every seam)
+        p2, t2 = _collapse(points, tris, target_tris)
+        return p2, t2, _uvs_from(points, tris, corner_uv, p2, t2)
     bpy = _bpy()
     obj = _object(points, tris)
     layer = obj.data.uv_layers.new(name='uv')
@@ -194,10 +198,50 @@ def lighter(points, tris, corner_uv, target_tris: int):
     dec = obj.modifiers.new('dec', 'DECIMATE')
     dec.decimate_type = 'COLLAPSE'
     dec.ratio = min(1.0, target_tris / max(len(tris), 1))
-    dec.delimit = {'UV'}
+    dec.delimit = {'UV'} if seams else set()
     _apply(obj, dec)
     out = _read(obj, uv=True)
     _drop(obj)
+    return out
+
+
+def _collapse(points, tris, target_tris):
+    obj = _object(points, tris)
+    dec = obj.modifiers.new('dec', 'DECIMATE')
+    dec.decimate_type = 'COLLAPSE'
+    dec.ratio = min(1.0, target_tris / max(len(tris), 1))
+    _apply(obj, dec)
+    out = _read(obj)
+    _drop(obj)
+    return out
+
+
+def _closest(q, a, b, c):
+    """The point of each triangle (a, b, c: (T, 3)) nearest q, as barycentric weights (T, 3) and its distance (T)."""
+    ab, ac, aq = b - a, c - a, q - a
+    d00, d01, d11 = (ab * ab).sum(1), (ab * ac).sum(1), (ac * ac).sum(1)
+    d20, d21 = (aq * ab).sum(1), (aq * ac).sum(1)
+    den = np.maximum(d00 * d11 - d01 * d01, 1e-18)
+    v = (d11 * d20 - d01 * d21) / den
+    w = (d00 * d21 - d01 * d20) / den
+    bary = np.clip(np.stack([1 - v - w, v, w], 1), 0, None)
+    bary /= np.maximum(bary.sum(1, keepdims=True), 1e-12)
+    at = bary[:, :1] * a + bary[:, 1:2] * b + bary[:, 2:] * c
+    return bary, np.linalg.norm(at - q, axis=1)
+
+
+def _uvs_from(points, tris, corner_uv, p2, t2):
+    """Each corner of the lighter mesh: the uv of the finer mesh where it lies, looked for a little inside its own triangle, so a corner
+    on a seam takes the chart its triangle mostly covers."""
+    a, b, c = points[tris[:, 0]], points[tris[:, 1]], points[tris[:, 2]]
+    out = np.zeros((len(t2), 3, 2))
+    for t, tri in enumerate(t2):
+        mid = p2[tri].mean(0)
+        for k in range(3):
+            q = 0.85 * p2[tri[k]] + 0.15 * mid
+            bary, dist = _closest(q, a, b, c)
+            i = int(dist.argmin())
+            out[t, k] = bary[i] @ corner_uv[i]
     return out
 
 

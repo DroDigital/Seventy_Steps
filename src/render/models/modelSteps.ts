@@ -33,14 +33,14 @@ export const MODEL_STEPS = {
 /** Whether an anchor that comes down is a hand or a forefoot. */
 export const isFore = (anchor: string): boolean => FORE.test(anchor);
 
-/** The contacts body `id` (drawn as `model`, its bones' matrices in `mats` from 0) has just made: each marker named for one of its anchors, where its bone has it now. */
-export function layContacts(model: CreatureModel, markers: readonly string[], mats: Float32Array, body: { id: Entity; yaw: number; scale: number; time: number }): void {
+/** The contacts body `id` (drawn as `model`, its bones' matrices in `mats` from 0) has just made: each marker named for one of its anchors, where its bone has it now (`radius`: its print's, if not a man-sized foot's). */
+export function layContacts(model: CreatureModel, markers: readonly string[], mats: Float32Array, body: { id: Entity; yaw: number; scale: number; time: number; radius?: number }): void {
   const at = { x: 0, y: 0, z: 0 };
   for (const name of markers) {
     const foot = model.anchors.find((n) => n.name === name);
     if (!foot) continue; // (a strike, a cry: not a contact)
     pointOn(mats, 0, foot.bone, foot.at, at);
-    MODEL_STEPS.last.push({ id: body.id, x: at.x, y: at.y, z: at.z, yaw: body.yaw, radius: 0.1 * body.scale, fore: isFore(name), time: body.time, n: ++MODEL_STEPS.serial });
+    MODEL_STEPS.last.push({ id: body.id, x: at.x, y: at.y, z: at.z, yaw: body.yaw, radius: body.radius ?? 0.1 * body.scale, fore: isFore(name), time: body.time, n: ++MODEL_STEPS.serial });
   }
   if (MODEL_STEPS.last.length > KEEP) MODEL_STEPS.last.splice(0, MODEL_STEPS.last.length - KEEP);
 }

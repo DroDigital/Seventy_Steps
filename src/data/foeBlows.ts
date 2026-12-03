@@ -108,7 +108,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   reanimated_corpse: blow('splat', 'settle', 'ichor', [0xf0eac5, 0x9ebd68, 0x235755]), // West's work, its claw, seize and batter: a splat of ichor settling; the reagent's acid lime to teal
   martense_degenerate: blow('rake', 'snap', 'ash', [0xf0e6c5, 0xb2674b, 0x572338]), // mutated cannibals, claws: a quick rake, ash; burnt sienna to wine
   exham_troglodyte: blow('jaws', 'pulse', 'ash', [0xd5e7f0, 0xbdb39f, 0x515734]), // the priory's cannibals, bite and grab: jaws in two beats, ash; bone to dark moss
-  rat_swarm: blow('dash', 'flutter', 'down', [0xc5f0ca, 0x62a89f, 0x473a20]), // a hundred nips: ticks, fluttering, fur; phosphorescent teal to filth brown
+  rat_swarm: blow('dash', 'flutter', 'down', [0xc5f0ca, 0x62a89f, 0x473a20]), // nips: ticks, fluttering, fur; phosphorescent teal to filth brown
   winged_hybrid: blow('crescent', 'flutter', 'down', [0xc5cff0, 0x9673c7, 0x57234a]), // the Festival's not-quite-birds, grab and dive: a crescent of wing, down; lilac to dark magenta
   moon_bog_wraith: blow('plume', 'bloom', 'frost', [0xc5f0e9, 0x88a6d1, 0x382357], 'swirl'), // bog-mist and moonlight, it roars and grabs: a plume blooming, a swirl, frost; moon-blue to violet
   curwen_pit_thing: blow('splat', 'pulse', 'ichor', [0xf0c5c8, 0xb26ba7, 0x572327], 'lash'), // a half-formed horror in the pits, grab and tentacle: a splat in two beats, a lash; orchid to old blood
@@ -173,7 +173,7 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     trog_gibber: mine('exham_troglodyte', 'plume', 'pulse', 'ash', 'swirl'), // the gibbering: its breath of the pits in two beats, a ring at the ear
     trog_skull: mine('exham_troglodyte', 'dash', 'snap', 'ash'), // the skull lobbed from the heaps: bone splinters where it lands, bone ash
   },
-  rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: a hundred nips, fluttering, fur
+  rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight
     wraith_beckon: mine('moon_bog_wraith', 'swirl', 'drag', 'mote'), // the beckoning arms: a ring drawn in toward it, motes of the moon

@@ -15,6 +15,7 @@ import { UV_PER_TEXTURE } from '../textures';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, isForm } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
+import { morphOffsets } from './modelMorphs';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
 
@@ -33,7 +34,7 @@ export interface ModelBatch {
   readonly triangles: number;
 }
 
-function geometryOf(lod: ModelLod, capacity: number): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
+function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[]): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
   const geo = new THREE.InstancedBufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(lod.pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(lod.nrm, 4, true));
@@ -44,6 +45,8 @@ function geometryOf(lod: ModelLod, capacity: number): { geo: THREE.InstancedBuff
   geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(lod.bones, 4, false));
   geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(lod.weights, 4, true));
   geo.setAttribute('aPart', new THREE.BufferAttribute(lod.part, 1, false));
+  morphs.forEach((m, i) => geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(m, 3))); // a soft body's (shaders/skin.ts SKIN_MORPHS: four, the absent ones none)
+  for (let i = morphs.length; morphs.length > 0 && i < 4; i++) geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(new Float32Array(lod.verts * 3), 3));
   const row = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aRow', row);
   geo.setIndex(new THREE.BufferAttribute(lod.index, 1));
@@ -83,12 +86,15 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     return j ? new THREE.Vector4(j.at[0], j.at[1], j.at[2], j.bone) : new THREE.Vector4();
   });
   material.uniforms.uJoint.value = joints;
+  const soft = model.lods.map((_, i) => morphOffsets(model, i));
+  if ((soft[0]?.length ?? 0) > 0) material.defines = { ...material.defines, SKIN_MORPHS: '' };
   const cast = new THREE.ShaderMaterial({
-    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
+    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
+    defines: (soft[0]?.length ?? 0) > 0 ? { SKIN_MORPHS: '' } : {},
   });
-  const levels = (form ? [form.lod] : model.lods).map((lod) => {
-    const { geo, row } = geometryOf(lod, capacity);
+  const levels = (form ? [form.lod] : model.lods).map((lod, i) => {
+    const { geo, row } = geometryOf(lod, capacity, form ? [] : soft[i]);
     if (form) geo.setAttribute('aForm', new THREE.BufferAttribute(form.form, 3));
     const mesh = new THREE.Mesh(geo, material);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)

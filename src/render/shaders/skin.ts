@@ -19,18 +19,22 @@
  *     drawn at that joint, so what joined it closes over the stump (render/models/modelSever.ts); a severed piece is the same
  *     mesh with every other part drawn at the joint it was cut from
  *   texels 9..14: three wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it
+ *   texel 15: a soft body's four morph weights (render/models/modelMorphs.ts; 0 for a body with none), added before its bones
+ *     carry the vertex, with the jelly's own quiver laid over its first (`SOFT_QUIVER`, data/creatureFx.ts), under `SKIN_MORPHS`
  */
 
-import { MIND_SLIP } from '../../data/creatureFx';
+import { MIND_SLIP, SOFT_QUIVER } from '../../data/creatureFx';
 import { WAVER_GLSL } from './bodyMatter';
 
 const glf = (n: number): string => n.toFixed(4);
 
 /** Texels of state before the bones in a row. */
-export const SKIN_HEADER = 15;
+export const SKIN_HEADER = 16;
 /** Where a row's part table and its wounds begin, and how many of each. */
 export const SKIN_PARTS = { at: 4, most: 20 };
 export const SKIN_WOUNDS = { at: 9, most: 3 };
+/** The texel of a row's morph weights, and how many it holds. */
+export const SKIN_MORPH = { at: 15, most: 4 };
 
 /** A vertex blended from its bones, shared by the picture's and the shadow maps' vertex stages. */
 const SKIN_BLEND = /* glsl */ `
@@ -61,6 +65,22 @@ bool skinCut(int row, float part, out vec3 at) {
   at = t.w * skinTurn(texelFetch(uBones, ivec2(x, row), 0), joint.xyz) + t.xyz;
   return true;
 }
+
+/** A soft body's surface before its bones carry it: its row's morph weights, and its first morph (its quiver) run on by a ripple of
+ * its own that never stops, so it is never still (SOFT_QUIVER, data/creatureFx.ts). Nothing for a body without morphs. */
+#ifdef SKIN_MORPHS
+attribute vec3 aMorph0;
+attribute vec3 aMorph1;
+attribute vec3 aMorph2;
+attribute vec3 aMorph3;
+vec3 skinMorph(vec3 p, int row, float seed, float time) {
+  vec4 w = texelFetch(uBones, ivec2(${SKIN_MORPH.at}, row), 0);
+  float ripple = sin(time * ${glf(SOFT_QUIVER.rate)} + dot(p, vec3(0.6, 0.64, 0.48)) * ${glf(SOFT_QUIVER.wave)} + seed) * ${glf(SOFT_QUIVER.size)};
+  return p + (w.x + ripple) * aMorph0 + w.y * aMorph1 + w.z * aMorph2 + w.w * aMorph3;
+}
+#else
+vec3 skinMorph(vec3 p, int row, float seed, float time) { return p; }
+#endif
 
 /** A vertex from its bones, measured from the body's place: dual of the way by dual quaternions. */
 void skinBlend(vec3 p, vec3 n, int row, vec4 index, vec4 weight, float dual, out vec3 at, out vec3 nrm) {
@@ -114,7 +134,7 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vec4 own = texelFetch(uBones, ivec2(2, row), 0);
   vec4 place = texelFetch(uBones, ivec2(3, row), 0);
   bodyLit = vBody.x;
-  skinBlend(p, n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
+  skinBlend(skinMorph(p, row, own.z, uTime), n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
   vRest = p; vRow = aRow; vCut = 0.0;
   vec3 stump;
   if (skinCut(row, aPart, stump)) { wp = stump; vCut = 1.0; }
@@ -222,6 +242,7 @@ attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 attribute float aPart;
 attribute float aRow;
+uniform float uTime;
 varying vec2 vUv;
 varying vec4 vBody;
 ${SKIN_BLEND}
@@ -229,7 +250,7 @@ void main() {
   int row = int(aRow + 0.5);
   vBody = texelFetch(uBones, ivec2(0, row), 0);
   vec3 at, nrm;
-  skinBlend(position, vec3(0.0, 1.0, 0.0), row, aSkinIndex, aSkinWeight, uSkinDual, at, nrm);
+  skinBlend(skinMorph(position, row, texelFetch(uBones, ivec2(2, row), 0).z, uTime), vec3(0.0, 1.0, 0.0), row, aSkinIndex, aSkinWeight, uSkinDual, at, nrm);
   vec3 stump;
   if (skinCut(row, aPart, stump)) at = stump;
   vUv = uv;

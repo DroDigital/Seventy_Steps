@@ -39,7 +39,7 @@ export const ES_BLOWSFOES: StoryTable = {
     "It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.": "Lanza un cráneo roído de los montones; cae donde estabas. Sigue moviéndote, y caerá detrás de ti.",
   },
   rat_swarm: {
-    "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.": "Cien bocas roen mientras el enjambre te corre por los pies. Rueda fuera de él, y golpea mientras se arremolina.",
+    "Lean jaws gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.": "Fauces flacas roen mientras el enjambre te corre por los pies. Rueda fuera de él, y golpea mientras se arremolina.",
   },
   moon_bog_wraith: {
     "Its flutes pipe and the mind follows them. Put stone between you, or strike it while it pipes.": "Sus flautas suenan y la mente las sigue. Pon piedra entre los dos, o golpéalo mientras toca.",
