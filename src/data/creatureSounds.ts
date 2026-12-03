@@ -103,7 +103,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25),
   wamp: s('yelp', 'snarl', 'squeal', 'dieBreath', 0.85, 1),
   winged_hybrid: s('raven', 'shriek', 'yelp', 'dieBreath', 0.8, 0.9),
-  moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95),
+  // (2026-12-02, its own blows: the piping, a breath drawing the body in, the bubbles as one is drawn under; the piping begins as a chorus and
+  // the beckoning as a whisper)
+  moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95,
+    { wraith_pipes: 'ghost', wraith_beckon: 'gust', wraith_drown: 'gurgle' },
+    { wraith_pipes: 'choral', wraith_beckon: 'whisper' }),
   // The greater
   mi_go: s('buzz', 'click', 'bat', 'dieBreath', 0.85, 0.95, { grab: 'click' }),
   elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7, { tentacle_burst: 'whip' }),

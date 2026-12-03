@@ -41,6 +41,11 @@ export const ES_BLOWSFOES: StoryTable = {
   rat_swarm: {
     "A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.": "Cien bocas roen mientras el enjambre te corre por los pies. Rueda fuera de él, y golpea mientras se arremolina.",
   },
+  moon_bog_wraith: {
+    "Its flutes pipe and the mind follows them. Put stone between you, or strike it while it pipes.": "Sus flautas suenan y la mente las sigue. Pon piedra entre los dos, o golpéalo mientras toca.",
+    "Its arms beckon, and the body follows them to the water. Walk away against it: it cannot hold one who keeps walking.": "Sus brazos llaman, y el cuerpo los sigue hacia el agua. Aléjate andando: no puede retener a quien sigue caminando.",
+    "Come into its arms and they close and draw you under; no guard holds them. Roll back out as they rise.": "Entra en sus brazos y se cierran y te arrastran al fondo; ningún bloqueo los detiene. Rueda fuera cuando se alcen.",
+  },
   being_from_beyond: {
     "It launches itself and closes over you, as the things beyond devour one another. No guard holds it; roll as it gathers.": "Se lanza sobre ti y se cierra encima, como las cosas del más allá se devoran entre sí. Ningún bloqueo lo detiene; rueda cuando se recoja.",
     "Its filaments quiver out all round it at once. Step back past their reach, or roll through them.": "Sus filamentos tiemblan hacia fuera a su alrededor, todos a la vez. Retrocede más allá de su alcance, o rueda a través de ellos.",

@@ -13,7 +13,7 @@ when it does not sweep; its reach and radius in metres and the height of its cen
 blow; damage and poise at the creature's own `damage` (the mildest land it lives in; a harder land presses it, data/regionPress.ts).
 
 Contents: [the reanimated corpse](#the-reanimated-corpse) · [the cultist](#the-cultist) · [the Exham troglodyte](#the-exham-troglodyte) ·
-[the rat swarm](#the-rat-swarm) · [the Being from Beyond](#the-being-from-beyond)
+[the rat swarm](#the-rat-swarm) · [the moon-bog wraith](#the-moon-bog-wraith) · [the Being from Beyond](#the-being-from-beyond)
 
 ## The reanimated corpse
 
@@ -205,6 +205,49 @@ its prey; it has no heavy blow, no chain, and nothing it throws or cries, and th
 - **Its budget**: 0.85 of power against the bite's 0.9.
 - **Its model must have**: `jaw`, the part each member's bite is made by (a swarm's model is one rat, lean, filthy and large for a rat,
   its members instances of it, docs/CREATURE_MODELS.md "The formats"). No anchor: it looses nothing.
+
+## The moon-bog wraith
+
+**Its tale.** "The Moon-Bog" (Weird Tales, June 1926), read in Standard Ebooks' edition of Lovecraft's short fiction on 2026-12-02
+(Wikisource holds only the scanned issue).
+
+- "strange airy beings in white, half-indeterminate in nature"; "Half gliding, half floating in the air, the white-clad bog-wraiths were
+  slowly retreating toward the still waters"; "Their waving translucent arms, guided by the detestable piping of those unseen flutes,
+  beckoned in uncanny rhythm"; and the labourers, "a throng of lurching laborers who followed doglike with blind, brainless, floundering
+  steps".
+- "The flutes piped horribly"; "the maddening, incessant piping whined and reverberated through the castle and over all the village";
+  the narrator "Trembling with a terror oddly mixed with ecstasy".
+- The drowned: one "splashed awkwardly after them and vanished amidst a tiny vortex of unwholesome bubbles"; "the fat cook, sank heavily
+  out of sight in that sullen pool".
+- Its field note (unchanged): "the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the
+  mind before the body."
+
+**Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): its tale and its painted frames agree in white, in a figure
+that glides, in arms held out; where the frames draw it whole, a pale, long-haired wraith in a flowing white-grey gown, the tale's
+"half-indeterminate" and "translucent" choose: its form is white, half-made and seen through, its arms the plainest of it, a face only
+where a face would be. Its field note ("the shapes moonlight takes over a drowned village") agrees; no number of its blows changed.
+
+**Its exception**: it works on the mind from where it is (tests/foesStrike.test.ts `MIND_ONLY`): its flutes pipe and its arms beckon the
+body toward the bog, and it draws under only one who comes into its arms. No quick blow, no heavy one, no chain, nothing thrown. The
+beam of moonlight in its tale is the ruin's, not the wraiths', and is left to it.
+
+| attack | its job | what does it | frames, active | volume | carried | damage, poise | heard | its mark |
+|---|---|---|---|---|---|---|---|---|
+| `wraith_pipes` | on the mind, from afar (the old roar's job) | its unseen flutes pipe | 84, the mind taken over 40–54 | about it, 12.5 m (muffled through walls) | none | 5.0 of sanity | a chorus as it begins, then the piping (ghost) | its own line: a plume of bog-mist, frost |
+| `wraith_beckon` | on the mind and the body, from afar | its arms beckon and the body follows them toward it: a pull of 2.4 m/s, which a walk (4.2) outwalks | 114, the mind and the pull over 44–84 | about it, 11.5 m | none | 4.5 of sanity | a whisper, then a breath drawing in (gust) | a ring drawn inward, motes |
+| `wraith_drown` | close (the old grab: no guard holds it) | its arms close about one who comes in and draw them under | 92, 38–48 | 60° to -60°, 1.04 m, r 0.63, 0.89 m up | none | 19, 8 | bubbles (gurgle) | the vortex of bubbles, the bog's water falling back |
+
+- **How it chooses**: as a mind-thief it keeps 5 to 10 m off; the pipes and the beckoning from 3 m (taking turns with every blow from afar,
+  never twice running), the drowning within 2 m.
+- **Its budget**: 1.35 of power against the grab's 1.4; each cry takes no more of the mind than one of its landed blows (5).
+
+**Its form must have** (a bodiless form, docs/CREATURE_MODELS.md "The formats": layers with clips, markers and anchors):
+
+| name | kind | where | used by |
+|---|---|---|---|
+| `veil` | part | the white, half-indeterminate body | `wraith_pipes` |
+| `arms` | parts `armL`, `armR` | the waving translucent arms | `wraith_beckon`, `wraith_drown` |
+| `face` | anchor | where a face would be | where the piping and the beckoning leave |
 
 ## The Being from Beyond
 

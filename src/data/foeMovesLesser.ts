@@ -77,4 +77,15 @@ export const LESSER_FOE_MOVES = {
   rat_swarm: {
     rats_devour: own('bite', { active: 8, recovery: 18, power: 0.85, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.6, arc: [40, -40], lunge: 0.8, by: 'jaw' }, 'A hundred mouths gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.'),
   },
+  // The moon-bog wraith ("The Moon-Bog"): "strange airy beings in white, half-indeterminate in nature", "Half gliding, half floating in the air,
+  // the white-clad bog-wraiths were slowly retreating toward the still waters", "Their waving translucent arms, guided by the detestable
+  // piping of those unseen flutes, beckoned in uncanny rhythm", and "a throng of lurching laborers who followed doglike with blind, brainless,
+  // floundering steps"; "The flutes piped horribly"; the laborers "vanished amidst a tiny vortex of unwholesome bubbles" and "sank heavily out
+  // of sight in that sullen pool". It works on the mind from where it is: its flutes pipe (the old roar), its arms beckon and the body follows
+  // them, and it draws under only one who comes into its arms (the old grab); nothing more is forced on it (its exception).
+  moon_bog_wraith: {
+    wraith_pipes: own('roar', { windup: 40, active: 14, range: [3, 12], sanity: 1, by: 'veil', from: 'face' }, 'Its flutes pipe and the mind follows them. Put stone between you, or strike it while it pipes.'),
+    wraith_beckon: own('roar', { windup: 44, active: 40, range: [3, 11], sanity: 0.9, pull: { speed: 2.4, range: 11 }, by: 'arms', from: 'face' }, 'Its arms beckon, and the body follows them to the water. Walk away against it: it cannot hold one who keeps walking.'),
+    wraith_drown: own('grab', { windup: 38, active: 10, recovery: 44, power: 1.35, poise: 0.55, range: [0, 2], reach: 1, radius: 0.6, height: 0.45, arc: [60, -60], by: 'arms' }, 'Come into its arms and they close and draw you under; no guard holds them. Roll back out as they rise.'),
+  },
 } as const satisfies OwnTable;

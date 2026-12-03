@@ -174,6 +174,11 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     trog_skull: mine('exham_troglodyte', 'dash', 'snap', 'ash'), // the skull lobbed from the heaps: bone splinters where it lands, bone ash
   },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: a hundred nips, fluttering, fur
+  moon_bog_wraith: { // (2026-12-02, Phase 3)
+    wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight
+    wraith_beckon: mine('moon_bog_wraith', 'swirl', 'drag', 'mote'), // the beckoning arms: a ring drawn in toward it, motes of the moon
+    wraith_drown: mine('moon_bog_wraith', 'swirl', 'settle', 'brine'), // drawn under: the vortex of bubbles, the bog's water falling back
+  },
   being_from_beyond: { // (2026-12-02, Phase 3)
     being_devour: mine('being_from_beyond', 'splat', 'bloom', 'mote', 'eye'), // it closes over: a blot swelling where it falls, an eye at the wound
     being_quiver: mine('being_from_beyond', 'lash', 'pulse', 'mote', 'eye'), // its filaments: the creature's own line, a lash in two beats
