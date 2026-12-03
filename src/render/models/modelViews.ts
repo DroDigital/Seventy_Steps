@@ -3,7 +3,8 @@
  * switch is on, its clips are played from the simulation's own state (modelPlayer.ts), its bones written to its batch's row
  * (modelBatch.ts) with the treatments its picture had (its realm tone, a blow's flash, how far it has faded or gone, the slip of
  * what was never there), and its eyes given their halo. render/creatureViews.ts asks `draw` for each creature and draws the
- * sprite only where it answers no. Read-only on the simulation.
+ * sprite only where it answers no. A form (the bodiless plan) has no wound and no gore: its light, its mist and the gap a blow parts in
+ * its veils are formViews.ts's. Read-only on the simulation.
  */
 
 import * as THREE from 'three';
@@ -27,6 +28,8 @@ import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
 import { MODELS } from './modelSwitch';
 import { createModelGore } from './modelGore';
+import { isForm } from './formRibbons';
+import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
 import { layContacts, MODEL_STEPS } from './modelSteps';
 import { artTexel, headOf } from './modelWeather';
@@ -93,6 +96,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
   let [time, eye, frame] = [0, new THREE.Vector3(), 0];
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
+  const forms = createFormViews(g, halo, blood?.fx); // the bodiless' layers
   const at = { x: 0, y: 0, z: 0 };
   const heard: string[] = []; // the markers the body being drawn has just passed
   const hear = (name: string): void => { stats.markers++; heard.push(name); };
@@ -119,6 +123,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       stats.drawn = stats.triangles = 0;
       sizes.clear();
       for (const b of batches.values()) b.begin();
+      forms.begin();
     },
     draw(d) {
       const recipe = d.def.model;
@@ -172,15 +177,17 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
       rows[o + 12] = place.x; rows[o + 13] = place.y; rows[o + 14] = place.z; rows[o + 15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
       if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
-      const struck = gore.body(d.id, model);
-      boneMatrices(model, gore.flinch(struck, model, pose, place.yaw, dt), place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
+      boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       MODEL_STEPS.own.add(d.id);
       if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
       heard.length = 0;
       body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
-      gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
-      gore.fill(struck, rows, o);
+      if (struck) {
+        gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
+        gore.fill(struck, rows, o);
+      } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
       const glint = REVIEWED_GLINTS[key];
@@ -214,6 +221,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     forget(live) {
       for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id), MODEL_STEPS.own.delete(id));
       gore.forget(live);
+      forms.forget(live);
     },
   };
 }

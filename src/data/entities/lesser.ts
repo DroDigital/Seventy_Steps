@@ -142,7 +142,7 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'moon_bog_wraith', name: 'Moon-Bog Wraith', source: 'The Moon-Bog', regions: ['arkham', 'vermont'], canonLooks: true,
-    sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' },
+    sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' }, model: { asset: 'moon_bog_wraith' }, // the bodiless plan: ribbons, light and mist (docs/creature_models/moon_bog_wraith.md)
     behavior: { archetype: 'mind_thief', attacks: ['wraith_pipes', 'wraith_beckon', 'wraith_drown'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(120, 30, 14, 3.2, 0.8, 5), resist: ['slash', 'blunt'], weak: ['light'], drops: { echoes: 80 }, insightOnSight: 0,
   },

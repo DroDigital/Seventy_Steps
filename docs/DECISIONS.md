@@ -1395,3 +1395,28 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **The tear opened wide, the feet dirtied, the hands' blood darker and patchier** (pass 5): a narrow dark tear read as a necktie, the white bare feet as shoes, the red hands as gloves.
 - **The self-hit gate merged and passed** (2026-12-03): the walk's and the run's arms swung out from the sides (12 to 16 degrees, `biped.swung`, moved into the kit) so a hand passes outside the thigh coming through; the seize's raised hands brought out before the chest and the head; the stone gripped before the knees, not between them, the knees spread and the hands parted at the heave. The death and the stone begin from the carried knees (the clip test found 1.4 degrees at the right thigh). Every clip clear; the deepest touch 1.4 cm, at the stone's squat.
 - **Its jaw is not cut alone** (`SEVER`): on the remade head the jaw sits inside the head's volume, so the gore's part finder read a cut at the jaw as the head's (`tests/modelGore.test.ts`); a blade there takes the head at the neck.
+
+## 2026-12-03: Phase 3, the bodiless plan (`form`) and the moon-bog wraith
+
+- **A form is ribbons on a skeleton**: rows of two skinned points (tools/creatures/formkit.py), laid out as strips by the game
+  (render/models/formRibbons.ts) and drawn by the world's material with `CREATURE_FORM` beside `CREATURE_MODEL`: one instanced draw for
+  every wraith, as a body's; no levels of detail (298 triangles); both faces, its normal turned to the eye.
+- **Translucent by dither, not blending**: a ribbon is there by its veil against the screen's 4 x 4 pattern, offset by its own seed so two
+  layers do not hide behind one pattern; it frays toward its tip and thins where the lantern falls (data/formTuning.ts). No sort, no
+  depth trouble, the game's own look of what is partly there.
+- **Its light is a halo** at each anchor the file names (face, palms) in the sprite's #2BFFA0; its matter is mist shed from its hems into
+  the blood's particles, within one budget for every form (40 a frame) and 30 m; its distortion is a shimmer of the ribbons along their
+  normal, more toward the tips and in lamplight: no pass of the screen's own.
+- **A blade parts it**: the blow's path is read as a body's (modelBlows.ts) and kept in the wound texels as a gap in the rest pose the
+  shader pushes the points off, opening in 0.06 s and closing over 0.7 s; nothing is severed, no flinch, no blood (`SEVER` empty).
+- **It casts no shadow**: a form is not joined to the shadow casters (modelBatch.ts), as its sprite (a spectre) casts none.
+- **Not through itself**: the self-hit gate measures a skin, and a form has none, so the gate is run and records nothing (unchanged);
+  what holds a form is formhit.py, beside it in the file as `formHit`: every frame of every clip, the chains swung as the game swings
+  them (its spring ported), at two phases of the idle sway, loops twice round, every pair of ribbon triangles tested for crossing.
+  Measured: no ribbon crosses another or itself in any of 13 clips. How it is kept: a gown's points blend the two nearest panels'
+  chains by angle (neighbours' facing edges move as one), hems flare out from the body and never sideways, every panel's chain alike,
+  the head's veil rides the trunk below the neck, a sleeve is sewn to its own arm (`JOINED`: the one pair allowed to meet, along that
+  seam). The build refuses a file with a crossing; tests/creatureModels.test.ts holds `formHit.faults` empty.
+- **check.py** holds a form to formcheck.py's budgets (32 ribbons, 800 triangles) and the swung crossings in place of a mesh's; its
+  clips, markers and strike sphere as any model's (the drowning's palms within the sphere, at worst +5 cm).
+- **The player test** scripted the ghoul's own blows by name; it now plays each model's first two blows (the clips with strike markers).

@@ -167,7 +167,8 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
     float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);
     int woundRow = int(vRow + 0.5);
-    for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // what has struck it stays where it struck (render/models/modelGore.ts)
+#ifndef CREATURE_FORM
+    for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // what has struck it stays where it struck (render/models/modelGore.ts); a form's texels hold the gap a blade parted instead (shaders/formRibbon.ts)
       vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, woundRow), 0);
       if (w.w <= 0.0) continue;
       vec4 d = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at + 1} + i * 2, woundRow), 0);
@@ -195,6 +196,7 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       vec3 meat = mix(uGore * (1.1 + 0.6 * grit) + vec3(0.05, 0.0, 0.0), vec3(0.5, 0.45, 0.37), smoothstep(0.66, 0.88, vCut + grit * 0.1));
       col = mix(col, meat * lightOn, smoothstep(0.02, 0.22, vCut));
     }
+#endif
     if (uModelRim > 0.0) { // an eldritch form: a cold violet and corpse-teal clinging to its edges, breathing
       float drift = vnoise(vWorld.xy * 3.1 + vec2(sin(uTime * 0.3), -uTime * 0.45));
       float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);
