@@ -1222,3 +1222,21 @@ phase)"; my eight calls "you decide what's the best". Then "continue with phase 
 - **What was not done** (a failing mind's slips on a model, footfalls heard at the clips' contacts, dust at them): done in Phase 3,
   since no later phase names them.
 - **A helper's worktree** (`.claude/worktrees`) is kept out of git and out of the Vitest run (it holds a copy of the tests).
+
+## 2026-12-03: the tale outweighs the sprite
+
+Asked (the author): "I want the tale to outweigh the sprite every time, but don't change anything for the ones already done (ghoul)",
+and "I don't want that limit where it needs to read as its sprite creature at 25m". docs/CREATURE_MODELS.md §3 and §12 amended.
+
+- **The tale outweighs the game's own words too** (the author, the same day: "I don't want rule 1. you added", which had kept the
+  field notes binding and choosing which of a tale's beings a creature is). The words themselves are not changed (names, field notes,
+  bestiary facts); the body follows the tale where they part: the cultist is the bayou's worshipper, "void of clothing", though his
+  field note says "a hooded man". Nothing explicit is modelled on a naked body.
+- **The words follow the model** (the author: "Change those lines to match the models of course"): each creature's field note
+  (`data/bestiaryNotes.ts` and `lang/story/*/creatures.ts`) and any other unrecorded text on its look is rewritten to match its model,
+  by its modeller once its look is settled (the cultist's now, by the moveset's writer, since the tale already settles it). Recorded
+  lines do not change (§1); one that no longer matches is reported. While the switch is off the sprites still draw the old look.
+- **Nothing of a tale's racial caricature is carried into a body** (the corpse's Part III, the bayou raid's words on the worshippers).
+- **The sprite stays beside the model** in the block-out and the proof, for the author to compare; a model reads at 400×225 at 25 m as
+  its tale's creature, not as its sprite's.
+- **The ghoul stays as made.** The corpse, begun to its painted frames, is remade to its tale (its kit, capsule and moveset stand).

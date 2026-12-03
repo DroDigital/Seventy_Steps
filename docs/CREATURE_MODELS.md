@@ -33,6 +33,8 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   0.15 m, a pack's pressure from afar, an ear in the fight and a severed limb's flight were left to me (docs/DECISIONS.md,
   "Phase 2's open questions"; docs/CREATURE_REVIEWS.md, "Decided"); what Phase 2 left undone is done in Phase 3.
 - **Phase 3 is begun**: the demo's other standard enemies (§15).
+- **Amended (2026-12-03)**: the tale outweighs the sprite every time, and a model need no longer read as its sprite's
+  creature at 25 m (§3, §12); the ghoul stays as made. The corpse, begun to its painted frames, is remade to its tale.
 
 ## Brief (holds for every phase)
 
@@ -56,6 +58,16 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   Where they describe how a creature looks, moves or fights, the body and the blows are made to fit the words.
 - Each model's brief is its tale's own description, quoted, plus its painted frames; where `canonLooks` is false the
   painted design is the authority.
+- **Amended (2026-12-03), the author**: "I want the tale to outweigh the sprite every time, but don't change anything for
+  the ones already done (ghoul)", and "I don't want that limit where it needs to read as its sprite creature at 25m".
+  So where the tale's words and anything else disagree (the painted frames, and the game's own words above: those words
+  are not changed, but the body follows the tale where they part), the body follows the tale; the frames and the game's
+  words fill in only what the tale leaves unsaid (where `canonLooks` is false the tale says little, so they fill in
+  more). Each sheet carries a table: the tale says / the sprite says / the model does. Nothing of a tale's racial
+  caricature is carried into a body. The ghoul stays as made. And (the author, the same day: "Change those lines to
+  match the models of course") the game's words that describe a creature's look (its field note, in English and its
+  three translations, and any other unrecorded text that describes it) are changed to match its model when its look is
+  settled; recorded lines still do not change (§1), and one that no longer matches is reported.
 - Lovecraft's forms are not men in suits: asymmetry, too many or too few limbs, eyes and mouths where none belong, wet
   and dry matter in one body, parts that never stop moving.
 - What has no body (the `none` rows of data/gore.ts) gets a form made for it (light, matter, distortion), not a mesh.
@@ -232,6 +244,9 @@ dash by 7. Fourteen creatures have a moveset identical to another's; 25 strike i
 Accepted when: it is its sprite's creature at 25 m; it beats the sprite side by side; no texel is stretched past
 double; no joint collapses; feet slide under 2 cm and sink under 1 cm; nothing passes through its own body; it reads in
 moonlight, lantern light and mist.
+(Amended 2026-12-03, §3: in place of "its sprite's creature at 25 m", it is its tale's creature, every word of the tale on
+its look and movement answered, and it reads at 400×225 at 25 m. The sprite stays beside it in the block-out and the proof
+for the author to compare; it need not look like it. The ghoul was accepted under the old words and stays.)
 
 ### §13 BUDGETS AND PROOF, every phase
 - With models on, no more than 10% frame-time loss at ?bench's busiest places.
