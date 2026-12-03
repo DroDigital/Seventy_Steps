@@ -247,6 +247,9 @@ moonlight, lantern light and mist.
 (Amended 2026-12-03, §3: in place of "its sprite's creature at 25 m", it is its tale's creature, every word of the tale on
 its look and movement answered, and it reads at 400×225 at 25 m. The sprite stays beside it in the block-out and the proof
 for the author to compare; it need not look like it. The ghoul was accepted under the old words and stays.)
+(Amended 2026-12-03, the author: "nothing passes through its own body" is measured, not judged by eye: every frame of every
+clip by `tools/creatures/selfhit.py`, at the build and in `check.py`, and every shipped model held to it by a test. See
+[Nothing through its own body, measured](#nothing-through-its-own-body-measured-2026-12-03).)
 
 ### §13 BUDGETS AND PROOF, every phase
 - With models on, no more than 10% frame-time loss at ?bench's busiest places.
@@ -306,6 +309,7 @@ rest pose.
 | `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
 | `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | no |
 | `form` | the bodiless: no mesh, a list of layers (light, matter, distortion, ribbon) with the same clips and markers, so its blows keep their timing | no |
+| `selfHit` | what the gate found (2026-12-03, `tools/creatures/selfhit.py`): its version and depth, the deepest any part lies in another on any frame, every pair past the depth by clip and frame, and the digest of the blob it was measured on; `tests/modelSelfHit.test.ts` holds it | yes |
 
 How each plan uses it:
 
@@ -646,12 +650,40 @@ The author asked whether the first ghoul's errors can recur. Held by a tool or a
 | clip lengths or markers off the game's frame data | `check.py` and the tests, against `export_data.mjs`'s numbers |
 | a body drawn at a number that is no number, or at another's height | `modelViews.ts` (guarded; the scale is the creature's own capsule over the model's height) |
 | over budget | `check.py` and the tests |
+| a part through its own body (2026-12-03, the author's eye: the forearm through the muzzle in the rake and the worry) | `selfhit.py`: every frame of every clip posed as the game skins it and every point measured against the parts it is not jointed to; `build.py` fails and records it in the file, `check.py` names each clip, frame and pair and draws them red, `tests/modelSelfHit.test.ts` holds every shipped model on its own bytes |
 | the proof's videos misleading (begun at speed, the pair drifting, something crossing the lens) | `creature_shots.mjs`: both bodies held to one place and facing, a clear lane, gaits filmed from standing |
 
 Not held by any tool, and so still the author's eye first: whether a body is too lean, too dark or the wrong hue beside its sprite
 (the ghoul was all three before it was sent); whether its motion feels right at speed (I read frames, never motion); the page's
 use (42% on the ghoul; 75% asked from Phase 2, to be made a check with the unwrap's mend). A measure of a model's brightness and
 hue against its sprite in the same picture is the next gate worth making.
+
+## Nothing through its own body, measured (2026-12-03)
+
+The author saw the ghoul's arm pass through its head in its blows. Phase 1 had measured "nothing passes through its own
+body" once, by hand, with the parts' capsules and on Phase 1's clips only (above); Phase 2's blows were never measured, and
+capsules are too coarse to see a forearm through a muzzle. It is now a gate, `tools/creatures/selfhit.py`, run by `build.py`
+(which fails, and records the result in the file's `selfHit`) and `check.py` (which names each clip, frame and pair of parts,
+and draws them red in `--clip` pictures), and `tests/modelSelfHit.test.ts` refuses a shipped model that was not measured on its
+own bytes by the gate as it stands, or that failed it.
+
+- What: every frame of every clip, the first level of detail posed as the shader poses it (dual quaternions); every point of
+  the skin against the skin of each part it is not jointed to. A point deeper than 1.5 cm (`DEPTH`: skin pressed on skin, a
+  hand laid on a thigh) inside another part is a fault.
+- Jointed: bones two joints apart or nearer, or kin, bend into each other at a joint; a point is measured as its heaviest
+  bone's and not against those neighbours' skin (a crease is the skinning's).
+- Inside: the winding number of the skin it is measured against, with the openings left where the neighbours were taken
+  away closed by a fan from each one's middle, so that holes, seams welded shut and the rags' two-sided strips do not mislead
+  it. Every point it found on the ghoul was checked against the whole skin's winding just outside it, and every one lay
+  inside other skin.
+- What it does not see: the clips as solved, not as the key reduction leaves them (within 0.5 degrees); a chain's swing
+  in the game beyond its keyed pose; the far levels of detail; two clips blended, and a flinch laid over a blow.
+
+On the ghoul it found faults in eleven of its eighteen clips: the right forearm and arm through the muzzle in the rake and
+the worry's first two links; the jaw into the chest wherever the head drops or turns hard (the idle's sniff, the flinches,
+the bone, the bound, the death); the forearms through the thighs in the run; the ears into the shoulders as it throws its head
+back to glibber; and in the death, the feet into the hips and the rags through the head. Its clips are re-keyed to clear them
+(the author asked for the arm; the gate holds every model to all of it); the look, timings, marks and hit spheres stay.
 
 ## What a full Blender adds (2026-12-02)
 

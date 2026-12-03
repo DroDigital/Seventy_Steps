@@ -3,6 +3,7 @@ Checks a baked creature against the brief (docs/CREATURE_MODELS.md §6, §8, §1
 
     python3 -I tools/creatures/check.py ghoul                                   budgets, the page's stretch, every clip's warnings, the markers against the game's frames
     python3 -I tools/creatures/check.py ghoul --clip walk --frames 0,9,18,27 --views left,front --out walk.png     a clip's frames, the textured body posed
+                                                                                (red: what lies inside another part, selfhit.py)
 
 It reads the stages build.py kept (tools/creatures/build/<id>/) and the game's numbers (export_data.mjs). The pictures are for
 keying only: a look is judged in the running game (tools/creature_shots.mjs).
@@ -25,6 +26,7 @@ from PIL import Image  # noqa: E402
 import keykit  # noqa: E402
 import mesh_ops  # noqa: E402
 import preview  # noqa: E402
+import selfhit  # noqa: E402
 
 LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 64, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 128, 'page': 512}}
 
@@ -44,7 +46,7 @@ def main():
     work = os.path.join(HERE, 'build', a.work or a.creature)
     sk = mod.skeleton()
     d = np.load(os.path.join(work, 'mesh.npz'))
-    lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris')}
+    lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris', 'part')}
 
     if a.clip:
         clip = next(c for c in mod.clips(sk) if c.name == a.clip)
@@ -60,8 +62,10 @@ def main():
             posed = sk.skin(lod['pos'], lod['bi'], lod['bw'], mats)
             nrm = mesh_ops.normals(posed, lod['tris'])
             shade = preview.lambert(nrm) * lod['ao'][:, None]
+            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f])
             for j, v in enumerate(views):
-                sheet.paste(preview.raster(posed, lod['tris'], v, a.size, 2.6, (0.0, 0.85, 0.15), shade, tex, lod['uv'])[0], (i * a.size, j * a.size))
+                img = preview.raster(posed, lod['tris'], v, a.size, 2.6, (0.0, 0.85, 0.15), shade, tex, lod['uv'])[0]
+                sheet.paste(preview.dots(img, deep, v, a.size, 2.6, (0.0, 0.85, 0.15)), (i * a.size, j * a.size))
         sheet.save(a.out or f'{a.clip}.png')
         return
 
@@ -89,8 +93,10 @@ def main():
         say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
         say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
+    posed = []
     for clip in mod.clips(sk):
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
+        posed.append((clip.name, rot, pos))
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
         move = game and game['moves'].get(clip.name)
@@ -115,6 +121,9 @@ def main():
                             near = min(near, float(np.linalg.norm(wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
+    for name, pairs in selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items():  # nothing passes through its own body (§12)
+        lines = selfhit.say(name, pairs)
+        say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))
     for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame
         move = game and game['moves'].get(name)
         clip = next((c for c in mod.clips(sk) if c.name == name), None)

@@ -1240,3 +1240,24 @@ and "I don't want that limit where it needs to read as its sprite creature at 25
 - **The sprite stays beside the model** in the block-out and the proof, for the author to compare; a model reads at 400×225 at 25 m as
   its tale's creature, not as its sprite's.
 - **The ghoul stays as made.** The corpse, begun to its painted frames, is remade to its tale (its kit, capsule and moveset stand).
+
+## 2026-12-03: nothing passes through its own body, measured
+
+The author saw the ghoul's arm pass through its head as it attacked, and asked that it never happen on any model again
+(docs/CREATURE_MODELS.md, "Nothing through its own body, measured"). Phase 1 had measured it once by hand with capsules, on
+Phase 1's clips only; it is now `tools/creatures/selfhit.py`, run by `build.py` and `check.py`, and every shipped model is held
+to it by `tests/modelSelfHit.test.ts`.
+- **What counts**: a point of the skin more than 1.5 cm inside the skin of a part it is not jointed to, on any frame of any clip.
+  1.5 cm is skin pressed on skin (a hand laid on a thigh), and about a pixel at the closest the camera comes.
+- **Jointed**: two joints apart or nearer, or kin. A point is measured as its heaviest bone's, and the skin of that bone's neighbours
+  is left out (a crease at a joint is the skinning's), so a forearm is measured against the chest, the head and the thighs, a jaw
+  against the chest, an ear against the shoulders.
+- **Inside**: the winding number of the skin measured against, its openings closed by a fan from each one's middle. Nearest-point
+  signs were tried first and misread the ghoul's open seams, welded joins and two-sided rags; every point the winding number finds
+  was checked against the whole skin just outside it.
+- **As the game draws it**: dual quaternions, the first level of detail. The far levels, blends of two clips, a flinch laid over a
+  blow and a chain's swing beyond its keyed pose are not measured (the chains have no collision in the game either).
+- **The record**: `build.py` writes what it found into the file's meta with a digest of the blob it measured, and fails; the test
+  reads the gate's version and depth out of `selfhit.py`, so a model measured by an older gate, or edited after it, is refused.
+- **The ghoul is re-keyed** although "the ghoul stays": the author asked for the arm, and the gate holds every model to all of it
+  (eleven of its eighteen clips). Its look, timings, markers, hit spheres and plants stay as they were.
