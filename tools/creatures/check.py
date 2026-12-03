@@ -47,6 +47,11 @@ def main():
     sk = mod.skeleton()
     d = np.load(os.path.join(work, 'mesh.npz'))
     lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris', 'part')}
+    soft = bool(getattr(mod, 'MORPHS', None))  # a soft body's morphs are laid on before the bones pose it (morphs.py)
+    if soft:
+        import morphs
+        lod['morphs'] = morphs.dense(mod, sk, lod)
+    weigh = (lambda c: morphs.weights(mod, c, c.frames + 1)) if soft else (lambda c: None)
 
     if a.clip:
         clip = next(c for c in mod.clips(sk) if c.name == a.clip)
@@ -57,12 +62,14 @@ def main():
         frames = [int(f) for f in a.frames.split(',')]
         views = a.views.split(',')
         sheet = Image.new('RGB', (a.size * len(frames), a.size * len(views)))
+        w = weigh(clip)
         for i, f in enumerate(frames):
             mats = sk.skin_matrices({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
-            posed = sk.skin(lod['pos'], lod['bi'], lod['bw'], mats)
+            rest = lod['pos'] + sum(w[f, m] * o for m, o in enumerate(lod['morphs'])) if soft else lod['pos']
+            posed = sk.skin(rest, lod['bi'], lod['bw'], mats)
             nrm = mesh_ops.normals(posed, lod['tris'])
             shade = preview.lambert(nrm) * lod['ao'][:, None]
-            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f])
+            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f])
             for j, v in enumerate(views):
                 span, centre = getattr(mod, 'VIEW', (2.6, (0.0, 0.85, 0.15)))  # a small body (a swarm's rat) is drawn nearer
                 img = preview.raster(posed, lod['tris'], v, a.size, span, centre, shade, tex, lod['uv'])[0]
@@ -99,7 +106,7 @@ def main():
     posed = []
     for clip in mod.clips(sk):
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
-        posed.append((clip.name, rot, pos))
+        posed.append((clip.name, rot, pos) + ((weigh(clip),) if soft else ()))
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
         move = game and game['moves'].get(clip.name)

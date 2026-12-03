@@ -208,6 +208,10 @@ def main():
     assert len(mod.PARTS) <= 20 and set(meta['sever']) <= set(mod.PARTS), 'at most twenty parts, and only a part is severed'
     meta['parts'] = [{'name': n, 'bones': [sk.index(b) for b in bones], 'capsules': [[sk.index(b), *caps[b]] for b in bones if b in caps]} for n, bones in mod.PARTS.items()]
     meta['lods'] = [s7m.mesh_block(blob, l, box) for l in lods]
+    if getattr(mod, 'MORPHS', None):  # a soft body's surface (morphs.py): sparse offsets for each level, weighted by its clips
+        import morphs
+        meta['morphs'] = morphs.block(blob, mod, sk, lods)
+        lods[0]['morphs'] = morphs.dense(mod, sk, lods[0])
 
     if a.grey:
         palette, texels = grey_page()
@@ -224,7 +228,7 @@ def main():
     meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
     meta['borrows'] = borrows(mod, [c['name'] for c in clips])
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it
-    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos']) for c in clips])
+    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips])
     meta['selfHit'] = selfhit.record(hit, blob.bytes())
 
     data = s7m.pack(meta, blob)

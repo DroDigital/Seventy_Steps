@@ -68,6 +68,7 @@ class Body:
         self.bi = np.asarray(lod['bi'])[first].astype(int)
         self.bw = np.asarray(lod['bw'], float)[first]
         self.part = np.asarray(lod['part'])[first].astype(int)
+        self.morphs = [np.asarray(m, float)[first] for m in lod.get('morphs', [])]  # a soft body's (morphs.py), added before the skinning
         tris = inv[np.asarray(lod['tris'], int)]
         self.tris = tris[(tris[:, 0] != tris[:, 1]) & (tris[:, 1] != tris[:, 2]) & (tris[:, 0] != tris[:, 2])]
         self.parts = list(parts)
@@ -113,8 +114,8 @@ def dual_quats(sk, rot, pos):
     return q, d
 
 
-def skin(body, q, d):
-    """The points as the shader poses them: their bones' dual quaternions blended, each turned to the first's side."""
+def skin(body, q, d, morph=None):
+    """The points as the shader poses them: their morphs added, then their bones' dual quaternions blended, each turned to the first's side."""
     qi, di = q[body.bi], d[body.bi]
     sign = np.where(np.einsum('nki,ni->nk', qi, qi[:, 0]) < 0, -1.0, 1.0)
     w = body.bw * sign
@@ -124,6 +125,8 @@ def skin(body, q, d):
     r, dd = r / norm, dd / norm
     u, s = r[:, :3], r[:, 3:]
     x = body.rest
+    for m, w in zip(body.morphs, () if morph is None else morph):
+        x = x + w * m
     turned = x + 2 * np.cross(u, np.cross(u, x) + s * x)
     return turned + 2 * (s * dd[:, :3] - dd[:, 3:] * u + np.cross(u, dd[:, :3]))
 
@@ -208,13 +211,13 @@ def frame_pairs(body, p):
 
 
 def measure(sk, lod, parts, clips, log=None):
-    """Every frame of every clip [(name, rot, pos)]: {clip: {(part, part): [the deepest, its frame, the frames past DEPTH]}}."""
+    """Every frame of every clip [(name, rot, pos[, morph weights])]: {clip: {(part, part): [the deepest, its frame, the frames past DEPTH]}}."""
     body = Body(sk, lod, parts)
     out = {}
-    for name, rot, pos in clips:
+    for name, rot, pos, *more in clips:
         pairs = {}
         for f in range(len(rot)):
-            for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]))).items():
+            for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None)).items():
                 r = pairs.setdefault(key, [0.0, 0, 0])
                 r[2] += deep > DEPTH
                 if deep > r[0]:
@@ -228,10 +231,10 @@ def measure(sk, lod, parts, clips, log=None):
 def measure_kept(work, sk, lod, parts, clips, log=None):
     """measure(), kept in the creature's work folder under a digest of all it reads: a build that changes only the paint measures nothing again."""
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))).encode())
-    for a in [np.asarray(sk.head, float)] + [np.ascontiguousarray(lod[k]) for k in ('pos', 'bi', 'bw', 'tris', 'part')]:
+    for a in [np.asarray(sk.head, float)] + [np.ascontiguousarray(lod[k]) for k in ('pos', 'bi', 'bw', 'tris', 'part')] + [np.ascontiguousarray(m) for m in lod.get('morphs', [])]:
         h.update(a.tobytes())
-    for name, rot, pos in clips:
-        h.update(name.encode() + np.ascontiguousarray(rot).tobytes() + np.ascontiguousarray(pos).tobytes())
+    for name, rot, pos, *more in clips:
+        h.update(name.encode() + np.ascontiguousarray(rot).tobytes() + np.ascontiguousarray(pos).tobytes() + b''.join(np.ascontiguousarray(m).tobytes() for m in more))
     path = os.path.join(work, 'selfhit.json')
     kept = json.load(open(path)) if os.path.exists(path) else {}
     if kept.get('key') == h.hexdigest():
@@ -241,10 +244,10 @@ def measure_kept(work, sk, lod, parts, clips, log=None):
     return result
 
 
-def inside(sk, lod, parts, rot, pos):
+def inside(sk, lod, parts, rot, pos, morph=None):
     """For a picture of one frame: the points (welded, posed) that lie inside another part past DEPTH."""
     body = Body(sk, lod, parts)
-    p = skin(body, *dual_quats(sk, rot, pos))
+    p = skin(body, *dual_quats(sk, rot, pos), morph)
     return p[depths(body, p)[0] > DEPTH]
 
 

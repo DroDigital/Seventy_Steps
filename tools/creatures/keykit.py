@@ -23,6 +23,7 @@ from rig import IDENT, qmul, qinv, qnorm, slerp
 
 ROT_TOL = np.radians(0.45)  # a reduced track strays from the solved one by less than this
 POS_TOL = 0.0015
+MORPH_TOL = 0.01  # a morph's weight
 POP = np.radians(75)
 
 EASE = {
@@ -215,6 +216,9 @@ def bake(mod, sk, work, redo=False):
         rot, pos, notes = solve_clip(mod, sk, c)
         said += sorted(notes) + qa(mod, sk, c, rot, pos)
         out.append({'name': c.name, 'frames': c.frames, 'loop': c.loop, 'stride': c.stride, 'markers': c.markers, 'rot': rot, 'pos': pos})
+        if getattr(mod, 'MORPHS', None):  # a soft body's surface: its morphs' weights on every frame (morphs.py)
+            import morphs
+            out[-1]['morph'] = morphs.weights(mod, c, c.frames + 1)
     for line in said:
         print('  WARN', line, flush=True)
     print(f'  clips: {len(out)}, {sum(c["frames"] for c in out)} frames, {len(said)} warnings', flush=True)
@@ -236,4 +240,9 @@ def clip_block(blob, sk, c):
         if np.abs(p).max() > 1e-5:
             keep = reduce(times, p, _pos_error, POS_TOL)
             tracks.append(s7m.track_block(blob, b, 'pos', keep, p[keep]))
+    w = c.get('morph')
+    for m in range(0 if w is None else w.shape[1]):  # a morph's weight: kind `morph`, its `bone` the morph's index
+        if np.abs(w[:, m]).max() > 1e-3:
+            keep = reduce(times, w[:, m:m + 1], _pos_error, MORPH_TOL)
+            tracks.append(s7m.track_block(blob, m, 'morph', keep, w[keep, m:m + 1]))
     return {'name': c['name'], 'frames': c['frames'], 'loop': bool(c['loop']), 'stride': c['stride'], 'markers': c['markers'], 'tracks': tracks}
