@@ -9,10 +9,10 @@ Built with Claude Code, one phase per session. At the start of each session, rea
 - Never echo file contents or large diffs in chat. End each phase with a summary of 10 lines or fewer, plus a git commit.
 - Make surgical edits. Never rewrite a whole file for a small change. Keep files under 300 lines with one responsibility each.
 - Verify with `npm run check` (typecheck + tests). Read only the failing output. Never open `node_modules/` or `dist/`.
-- No asset files. Textures, sprites, meshes, and audio are all generated in code.
+- No asset files. Textures, sprites, meshes, and audio are all generated in code. (The exceptions asked for since are listed in `CLAUDE.md`; 2026-11-29: the adversaries' models, `docs/CREATURE_MODELS.md`.)
 - Creatures are data, not classes. A typical entity is 15–30 lines of data. Bosses get phase scripts, and those are data too.
 - Dependencies are limited to `three`, `typescript`, `vite`, and `vitest`. Ask before adding anything else.
-- Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile.
+- Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile. (2026-11-29, asked for: the adversaries alone may be skinned meshes on skeletons, built from free CC0 or CC BY sources and code, `docs/CREATURE_MODELS.md` §4 and §5; everything else stays as written.)
 
 ## 1. Stack & architecture
 - TypeScript (strict) + Three.js (WebGL2) + Vite, with Vitest for tests. Runs in the browser, with keyboard/mouse and the Gamepad API for input.
@@ -44,7 +44,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - vertex snapping
   - affine texture wobble, emulated because WebGL2 has no `noperspective`: pass uv·w and divide in the fragment shader
   - dense fog fading to near-black, which also hides chunk streaming
-- **Creatures:** instanced billboard sprites, generated at startup from each entity's `sprite` recipe.
+- **Creatures:** instanced billboard sprites, generated at startup from each entity's `sprite` recipe. (2026-11-29: the adversaries are becoming 3D models, a creature at a time, to the late PlayStation 2's ceiling: an entity's `model` recipe beside its `sprite`, drawn with the world's material and GPU skinning. Until the author flips the switch the game draws the sprites; models show with `?models` and in `?spawn` and `?bestiary`. `docs/CREATURE_MODELS.md`.)
   - A recipe is a silhouette archetype + palette + feature params (eye count, tentacles, wings, limbs, glow, scale).
   - Each state gets 2–4 frames, and everything is packed into one atlas.
   - Colossal bosses are low-poly primitive assemblies (segment-chain tentacles, lathed bodies) built from the same data.
@@ -96,14 +96,14 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - candidates are scored by distance plus angle from the camera's forward direction
   - the player can switch targets left/right
   - lock breaks automatically on range or LOS loss
-- Animation is procedural (tweened primitives and sprite frames). No skeletal assets.
+- Animation is procedural (tweened primitives and sprite frames). No skeletal assets, but for the adversaries' models (2026-11-29, `docs/CREATURE_MODELS.md` §8: clips on skeletons, made for the game's frame data and carrying its markers).
 - Death: the player drops currency ("Echoes") where they fell and respawns at the last Elder Sign (checkpoint). Non-boss enemies reset. Touching the drop recovers it. Every arrival (round 88: a rising, fast travel, a rest, a game continued at its stone) is at peace: nothing notices or reaches the investigator until they have moved or acted and a few seconds more have passed, or at once if they strike, shoot or throw first, or come to a sleeping horror's ring, which they then wake as ever.
 
 ### C. Entity registry
 - `src/data/roster.ts` holds every id from §4 and is the source of truth.
 - `EntityDef` fields:
   - `id`, `name`, `tier`, `source` (the story title), `regions[]`, `canonLooks: boolean`
-  - `sprite` or `assembly`
+  - `sprite` or `assembly`, and (2026-11-29) `model` beside them: the baked 3D model that is drawn when models are on
   - `behavior {archetype, params}`
   - `stats {hp, poise, damage, speed, sanityAura, sanityDamage}`
   - `resist`/`weak`, `drops`, `insightOnSight`

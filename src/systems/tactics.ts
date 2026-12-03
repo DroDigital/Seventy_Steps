@@ -5,7 +5,9 @@
  * comes on in waves rather than all together. A hunter keeps its preferred range (approach, back
  * off, circle) and strikes from its attacks when its cooldown allows, and sooner into an opening —
  * the investigator swallowing a dose, recovering from a blow, staggered; a quick one (strafe ≥ 0.8)
- * falls back after its blow. Hunters keep apart, and one that pushes without getting anywhere
+ * falls back after its blow. A standard enemy with blows of its own (2026-12-02, foeChoice.ts) never
+ * strikes the same blow twice running, and strikes from afar in its turn, even where it waits.
+ * Hunters keep apart, and one that pushes without getting anywhere
  * steps aside a moment to get round what blocks it. A boss holds its ring (bossArena.ts): it gives
  * little ground, backs off only from close by, slowly, and circles at its rim.
  */
@@ -21,6 +23,7 @@ import { evade, holdInside, rimGap } from './bossArena';
 import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
 import { seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
+import { chooseOwn, isAfar } from './foeChoice';
 import { hasLineOfSight } from '../world/colliders';
 import { isPilot, standingPilots } from './seats';
 
@@ -122,11 +125,20 @@ function unstick(g: Game, br: Brain, tr: Transform, m: Mover): void {
 /** One step of the hunt for `target` (the creature is free: no move under way). */
 /** When the last ranged blow at the investigator by a foe not in an arena is over (the next may begin a breath after): they shoot in turn, never two at once (round 45). */
 const volleyFree = new WeakMap<Game, number>();
-const isRanged = (attack: string): boolean => ATTACKS[attack as keyof typeof ATTACKS]?.kind === 'ranged';
+const isRanged = (attack: string): boolean => ATTACKS[attack as keyof typeof ATTACKS]?.kind === 'ranged' || isAfar(attack); // (2026-12-02: and a standard enemy's own cry, which takes its turn as a shot does)
 function volleyBusy(g: Game, id: Entity): boolean {
   for (const [o, a] of g.ecs.c.actor) if (o !== id && a.move !== null && isRanged(a.move) && isPilot(g, g.ecs.c.brain.get(o)?.target) && !g.ecs.c.fight.has(o)) return true;
   return g.frame < (volleyFree.get(g) ?? 0);
 }
+
+/**
+ * When the next blow from afar of one that closes in to strike may begin (2026-12-02, Phase 3): a pack that also closes in keeps its own long
+ * breath, `RANK.afarGap`, between its blows from afar, apart from the turns every ranged blow takes (`volleyFree`), so that it does not hold
+ * back a caster or a mind-thief that works from where it stands.
+ */
+const packFree = new WeakMap<Game, number>();
+const closesIn = (br: Brain): boolean => br.def.params.range[1] <= AI.wait;
+const packBusy = (g: Game, br: Brain): boolean => closesIn(br) && g.frame < (packFree.get(g) ?? 0);
 
 /** A horror's wait between blows in its arena: its band's gap (data/bossPunish.ts), else `BOSS.gap`, never under its own pace. */
 const gapFor = (own: readonly [number, number], boss: string | undefined): [number, number] => {
@@ -134,13 +146,28 @@ const gapFor = (own: readonly [number, number], boss: string | undefined): [numb
   return [Math.max(own[0], gap[0]), Math.max(own[1], gap[1])];
 };
 
-/** What a horror in its fight sees as it chooses its blow (round 107, attackChoice.ts). */
-function situation(g: Game, id: Entity, br: Brain, target: Entity): Situation {
+/** Whether nothing stands between a creature's chest and its quarry's. */
+function clearLine(g: Game, id: Entity, target: Entity): boolean {
   const c = g.ecs.c;
   const [from, to] = [c.transform.get(id)!.pos, c.transform.get(target)!.pos];
   const eye = (p: { x: number; y: number; z: number }, e: Entity) => ({ x: p.x, y: p.y + Math.min(c.body.get(e)?.aimHeight ?? 1.2, 4), z: p.z });
-  const move = c.actor.get(target)?.move;
-  return { recent: br.recent ?? [], usedAt: br.usedAt ?? {}, now: g.frame, hidden: !hasLineOfSight(g.world, eye(from, id), eye(to, target)), healing: move === 'drink' || move === 'inject', learnt: br.learnt };
+  return hasLineOfSight(g.world, eye(from, id), eye(to, target));
+}
+
+/** What a horror in its fight sees as it chooses its blow (round 107, attackChoice.ts). */
+function situation(g: Game, id: Entity, br: Brain, target: Entity): Situation {
+  const move = g.ecs.c.actor.get(target)?.move;
+  return { recent: br.recent ?? [], usedAt: br.usedAt ?? {}, now: g.frame, hidden: !clearLine(g, id, target), healing: move === 'drink' || move === 'inject', learnt: br.learnt };
+}
+
+/**
+ * The blow of a standard enemy with blows of its own (2026-12-02, foeChoice.ts): one from afar only in its turn (never into an opening, never
+ * while another's at the investigator is under way or a breath behind it, nor, for one that closes in, within its pack's long breath) and with a
+ * clear line; `apart`: it waits out of reach, and strikes nothing else.
+ */
+function ownBlow(g: Game, id: Entity, br: Brain, target: Entity, d: number, apart: boolean): string | null {
+  const shoot = (): boolean => (!isPilot(g, target) || (br.cooldown === 0 && !volleyBusy(g, id) && !packBusy(g, br))) && clearLine(g, id, target);
+  return chooseOwn(br.def, d, g.rng, br.def.params.mobile, { last: br.recent?.[0], only: apart, shoot });
 }
 
 export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, arena: ArenaCircle | undefined): void {
@@ -168,19 +195,23 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const seaWaiting = seaPartnerBusy(g, id, target);
   const ready = (br.cooldown === 0 || into) && !seaWaiting;
   let [dart, held] = [false, false];
-  if (ready && !(waiting && d > p.range[1] + 1)) { // one waiting its turn strikes only what comes to it
-    let attack = chooseAttack(br.def, d, g.rng, p.mobile, arena && situation(g, id, br, target));
+  const apart = waiting && d > p.range[1] + 1; // one waiting its turn strikes only what comes to it...
+  const own = !!br.def.own && !arena;
+  if (ready && (!apart || own)) { // ...or, with blows of its own, from afar where it waits (2026-12-02)
+    let attack = own ? ownBlow(g, id, br, target, d, apart) : chooseAttack(br.def, d, g.rng, p.mobile, arena && situation(g, id, br, target));
     const shooting = attack !== null && isRanged(attack) && !arena && isPilot(g, target);
-    if (shooting && (br.cooldown > 0 || volleyBusy(g, id))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
+    if (shooting && (br.cooldown > 0 || volleyBusy(g, id) || (own && packBusy(g, br)))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
     if (attack) {
       startMove(c.actor.get(id)!, attack);
-      if (arena) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
+      if (arena || own) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
       if (arena) seaStruck(g, id);
       br.cooldown = lo + Math.floor(g.rng() * (hi - lo + 1));
       if (shooting) {
         br.cooldown = Math.max(br.cooldown, AI.rangedGap);
         const a = ATTACKS[attack as keyof typeof ATTACKS];
-        volleyFree.set(g, g.frame + a.windup + a.active + a.recovery + AI.volleyGap);
+        const over = g.frame + a.windup + a.active + a.recovery;
+        volleyFree.set(g, over + AI.volleyGap);
+        if (own && closesIn(br)) packFree.set(g, over + RANK.afarGap); // (2026-12-02, Phase 3: the pack's long breath, its own clock)
       }
       if (!arena && p.strafe >= 0.8) br.fallBack = Math.round(AI.fallBack * SIM.hz);
       return;

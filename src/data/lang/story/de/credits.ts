@@ -29,7 +29,7 @@ export const DE_CREDITS: StoryTable = {
     "Samuel Francis Johnson (Oneironauticus) · TheoClarke · Goblinatron (PSX Dungeon) · BlenderVoyage · bobjh · Marin PETTE · 3D Vault": "Samuel Francis Johnson (Oneironauticus) · TheoClarke · Goblinatron (PSX Dungeon) · BlenderVoyage · bobjh · Marin PETTE · 3D Vault",
     "Bruno Macchioni · Bl4ckGh0st · mynameismary · Animex · zacharykozak": "Bruno Macchioni · Bl4ckGh0st · mynameismary · Animex · zacharykozak",
     "dedicated to the public domain (CC0 1.0): Kenney · Quaternius · Kay Lousberg · chilly_durango · Elegant Crow · SigilsVault · RotoPoly": "gemeinfrei (CC0 1.0): Kenney · Quaternius · Kay Lousberg · chilly_durango · Elegant Crow · SigilsVault · RotoPoly",
-    "Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool": "Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool",
+    "Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool · ambientCG": "Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool · ambientCG",
     "TITLE THEME": "TITELTHEMA",
     "\"Subterranean Pulse\"": "„Subterranean Pulse“",
     "Thank you for dreaming.": "Danke, dass ihr geträumt habt.",

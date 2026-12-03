@@ -1,4 +1,4 @@
-/** How each horror's own blows are met (data/bossMoves.ts), by the horror in Spanish, mother_hydra to shub_niggurath. */
+/** How each horror's own blows are met (data/bossMoves.ts; the standard enemies' are blowsFoes.ts), by the creature in Spanish, mother_hydra to shub_niggurath. */
 
 import type { StoryTable } from '..';
 

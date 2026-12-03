@@ -18,7 +18,7 @@ export interface Wandering {
 }
 
 export const WANDERINGS: readonly Wandering[] = [
-  { id: 'heath_procession', regions: ['arkham'], who: [{ id: 'cthulhu_cultist', n: [4, 6] }], words: 'A LINE OF ROBED FIGURES CROSSES THE HEATH', sound: 'chant' },
+  { id: 'heath_procession', regions: ['arkham'], who: [{ id: 'cthulhu_cultist', n: [4, 6] }], words: 'A LINE OF CHANTING FIGURES CROSSES THE HEATH', sound: 'chant' },
   { id: 'burden', regions: ['arkham', 'providence'], who: [{ id: 'ghoul', n: [3, 4] }], words: 'SOMETHING IS BEING DRAGGED ACROSS THE GROUND', sound: 'growl' },
   { id: 'hill_rite', regions: ['dunwich'], who: [{ id: 'martense_degenerate', n: [3, 4] }], words: 'FIGURES GO UP THE HILL IN THE DARK', sound: 'howl' },
   { id: 'tide_procession', regions: ['innsmouth'], who: [{ id: 'dagon_priest', n: [1, 1] }, { id: 'innsmouth_hybrid', n: [3, 4] }], words: 'THEY GO DOWN TO THE WATER IN A FILE', sound: 'chant' },

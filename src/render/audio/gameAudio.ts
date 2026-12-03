@@ -21,6 +21,7 @@ import { AMBIENCE, PLANNED_SETS, RECORDED_FOR, SAMPLE_SETS, setOf, STINGER_SAMPL
 import { STINGERS, type Sound, type StingerId } from '../../data/sounds';
 import { CLASS_GAIN, HANDS, STINGER_VARY } from '../../data/foleySounds';
 import { AUDIO } from '../../data/tuning';
+import { CREATURE_STEPS } from '../../data/creatureSteps';
 import { ENDING_NARRATION } from '../../data/endingNarration';
 import type { EndingId } from '../../data/endings';
 import { NARRATOR } from '../../data/intro';
@@ -50,6 +51,7 @@ import type { Drones } from './drones';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
 import { createFoley } from './foley';
+import { createCreatureSteps } from './creatureSteps';
 import { createAttackAudio } from './attackAudio';
 import { createStormAudio } from './stormAudio';
 import { createWayAudio } from './wayAudio';
@@ -112,6 +114,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const ambience = createAmbience(e, sampler);
   const foley = createFoley(g, sampler, (key, sound, o) => recipe(key, sound, o), () => (e.space?.state.on ? e.space.state.echo : undefined)); // round 83: the room answers a footfall
   const acts = createActFoley(g, (key, sound, o) => recipe(key, sound, o));
+  const treads = createCreatureSteps(g, sampler, () => e.playing >= AUDIO.polyphony * CREATURE_STEPS.busy); // 2026-12-02: the creatures' footfalls (a model's at its clips' contacts)
   const weatherBed = createWeatherBed(e, sampler); // round 59: the rain is recorded
   const dread = createDread(e, g, (set, gain, pitch) => void sampler.play(SAMPLE_SETS[set], { gain, pan: (Math.random() * 2 - 1) * 0.6, lowpass: 700 + 3000 * gain, pitch })); // round 26: the ground goes quiet, and far off it is heard
   const occlusion = createOcclusion(g); // round 80: a wall, a roof or a horror's fog between the investigator and a sound dulls it
@@ -367,6 +370,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       whispers(fx.heard, seconds); // (round 80: the mind's pressure leans the whispers in: fx.ts)
       calls(seconds);
       foley.update(seconds, place, (at) => play({ sound: 'danger', at: { ...at } }));
+      treads.update(seconds, place);
       acts.update(seconds);
     },
   };

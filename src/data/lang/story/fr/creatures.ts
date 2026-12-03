@@ -19,7 +19,7 @@ export const FR_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Les prêtres de l'Ordre portent la tiare de l'église de New Church Green et psalmodient derrière un écran d'autres fidèles. Tuez le chanteur, et le chant continue.",
   },
   cthulhu_cultist: {
-    "A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un homme encapuchonné, une pierre dans la poche et une psalmodie qu'il ne sait pas prononcer. Brave dans la foule ; la foule n'est généralement pas loin.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, a knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un fidèle du cercle qui bondit autour du feu des marais : nu, croûté de la boue grise du marécage et noirci de la suie du feu, un couteau au poing et une psalmodie qu'il ne sait pas prononcer. Brave dans la foule ; la foule n'est généralement pas loin.",
     ...(__DEMO__
       ? { "Cultist": "Cultiste", "A Tale of the Deep": "Un récit des profondeurs" }
       : {
@@ -99,7 +99,7 @@ export const FR_CREATURES: StoryTable = {
   reanimated_corpse: {
     "Reanimated Corpse": "Cadavre ranimé",
     "Herbert West—Reanimator": "Herbert West, réanimateur",
-    "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without minding. Fire ends it.": "L'œuvre de West : un corps mis en marche par un sérum qui préférait la marchandise plus fraîche. Il frappe sans rien sentir et pourrit sans s'en soucier. Le feu y met fin.",
+    "West's work: a dead man brought back when not quite fresh enough. White and stooped like a malformed ape, it is voiceless, savage, and sometimes hungry. Fire ends it.": "L'œuvre de West : un mort ramené alors qu'il n'était plus tout à fait assez frais. Blanc et voûté comme un singe difforme, il est muet, sauvage, et parfois affamé. Le feu y met fin.",
   },
   martense_degenerate: {
     "Martense Degenerate": "Martense dégénéré",
@@ -109,12 +109,12 @@ export const FR_CREATURES: StoryTable = {
   exham_troglodyte: {
     "Exham Priory Troglodyte": "Troglodyte d'Exham Priory",
     "The Rats in the Walls": "Les Rats dans les murs",
-    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: pale, grey-eyed, and long since unable to say what they descend from.": "Sous Exham Priory, les caves et les rats ne font qu'une seule histoire. Voici ce que gardaient les rats : pâles, aux yeux gris, et depuis longtemps incapables de dire de quoi ils descendent.",
+    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: men gone on all fours, fattened in the pens, pale and fungous, grey-eyed, and long since unable to say what they descend from.": "Sous Exham Priory, les caves et les rats ne font qu'une histoire. Voici ce que gardaient les rats : des hommes passés à quatre pattes, engraissés dans les enclos, pâles et fongueux, aux yeux gris, et incapables de dire de quoi ils descendent.",
   },
   rat_swarm: {
     "Rat Swarm": "Nuée de rats",
     "The Rats in the Walls": "Les Rats dans les murs",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Cent petites pattes qui courent vers vous en une vague, et cent petites voix qui ne disent rien du tout. Le feu les repousse ; une lanterne tenue bas les fend.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Des rats gigantesques, maigres, immondes et voraces, qui grouillent les uns sur les autres et déferlent sur tout ce qui tient debout. Leurs yeux gardent dans le noir une lueur rouge. Le feu les repousse ; une lanterne tenue bas les fend.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Hybride ailé",
@@ -124,7 +124,7 @@ export const FR_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Spectre du Marais de la Lune",
     "The Moon-Bog": "Le Marais de la Lune",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Les spectres du Marais de la Lune : les formes que prend le clair de lune au-dessus d'un village noyé. L'acier les traverse ; la lumière, non. Ils prennent l'esprit avant le corps.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Les spectres du Marais de la Lune : des formes aériennes vêtues de blanc, à demi indéterminées, qui font signe au son de flûtes invisibles et attirent qui les écoute vers l'eau dormante. L'acier écarte leurs voiles, qui se referment ; la lanterne les trouble. Ils prennent l'esprit avant le corps.",
   },
   being_of_ib: {
     "Being of Ib": "Être d'Ib",

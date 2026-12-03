@@ -146,3 +146,13 @@ export const tablet = (): THREE.BufferGeometry =>
     ring(0.2, 0.05, HOT, [0, 0.62, 0.16], [0, 0, 0], [1, 1, 1], 8),
     gem(0.2, PALE, [0.45, 0.95, 0], [1, 0.7, 0.6]),
   ]);
+
+/** The reanimated dead's stone (2026-12-02): a block of the old wall, mortar left on two faces, a corner broken off and its dark bed showing. */
+export const masonry = (): THREE.BufferGeometry =>
+  solid([
+    slab(1.05, 0.8, 1.6, BODY),
+    slab(1.07, 0.12, 1.62, PALE, [0, 0.42, 0]),
+    slab(0.12, 0.82, 1.62, PALE, [-0.55, 0, 0]),
+    rock(0.36, DARK, [0.42, -0.3, 0.7], [1, 0.8, 0.9], 5),
+    gem(0.14, HOT, [0.2, 0.43, -0.5], [1, 0.4, 1.4]),
+  ]);

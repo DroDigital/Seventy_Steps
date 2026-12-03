@@ -1,0 +1,34 @@
+/**
+ * What a body drawn as its model gives the rain and how far its picture steps (2026-12-02, docs/CREATURE_MODELS.md "Treatments"):
+ * the top of its head, where the rain breaks on it (render/bodyWeather.ts), from its own anchors rather than a billboard's top; and a
+ * texel of the art it was drawn in, in metres, which a failing mind's slips and the wavering under the sea move it by, as they moved its
+ * picture by whole texels (shaders/skin.ts, data/creatureFx.ts MIND_SLIP). Pure: no Three.js.
+ */
+
+import { MIND_SLIP } from '../../data/creatureFx';
+import type { EntityDef } from '../../data/schema';
+import type { CreatureModel, ModelAnchor } from './modelFormat';
+import { pointOn } from './modelPose';
+
+const HEAD = ['crown', 'brow', 'head', 'eyeL', 'eyeR', 'eye', 'muzzle', 'mouth']; // the anchors that say where its head is, the highest first
+
+/** A texel of the art `def` was drawn in, in metres: its square picture's side over its texels (one with no picture: its height, `tall`, over the same). */
+export const artTexel = (def: Pick<EntityDef, 'sprite'>, tall: number): number => (def.sprite?.scale ?? tall) / MIND_SLIP.cell;
+
+const heads = new WeakMap<CreatureModel, ModelAnchor | null>();
+
+/** The anchor a model's head is told by, if it has one. */
+export function headAnchor(model: CreatureModel): ModelAnchor | null {
+  let a = heads.get(model);
+  if (a === undefined) heads.set(model, (a = HEAD.map((name) => model.anchors.find((n) => n.name === name)).find((n) => n !== undefined) ?? null));
+  return a;
+}
+
+/** Where a body drawn as `model` has its head now (its bones' matrices in `mats` from 0), into `out` (a new point if none): undefined for a model with no head. */
+export function headOf(model: CreatureModel, mats: Float32Array, out?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | undefined {
+  const a = headAnchor(model);
+  if (!a) return undefined;
+  const at = out ?? { x: 0, y: 0, z: 0 };
+  pointOn(mats, 0, a.bone, a.at, at);
+  return at;
+}

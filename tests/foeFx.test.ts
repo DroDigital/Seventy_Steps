@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { emptyInput } from '../src/core/input';
 import { BOSS_ATTACK_THEME } from '../src/data/bossAttackTheme';
-import { MARKS, type FoeBlow, type Mark } from '../src/data/foeBlows';
+import { FOE_BLOWS, MARKS, type FoeBlow, type Mark } from '../src/data/foeBlows';
 import { FLASH_LIGHTS, FOE_FX } from '../src/data/fxTuning';
 import { ENTITIES } from '../src/data/registry';
 import { isQuiet, isThemed } from '../src/render/attackLook';
@@ -145,8 +145,8 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
   });
 
   it('a rake creature\'s bite is three strokes laid one after another, and a creature with a seed blow is drawn in it', () => {
-    const bite = rig('ghoul');
-    bite.swing(bite.foe, 'bite');
+    const bite = rig('ghoul', FOE_BLOWS.ghoul); // (its creature's line: since 2026-12-02 each of the ghoul's own attacks has a line of its own, data/foeBlows.ts OWN_BLOWS)
+    bite.swing(bite.foe, 'ghoul_snap');
     bite.update();
     const first = bite.spawned.filter((p) => p.shape === 'crescent').length;
     bite.settle();
@@ -405,7 +405,7 @@ describe('a crowd is thinned (round 90)', () => {
     fx.update(0);
     for (const f of foes) {
       const a = c.actor.get(f)!;
-      startMove(a, 'bite');
+      startMove(a, 'ghoul_snap');
       a.frame = moveDef(a)!.hit!.window[0];
       g.events.emit('Swung', { entity: f, at: { ...c.transform.get(f)!.pos }, yaw: c.transform.get(f)!.yaw });
       g.events.emit('Hit', { attacker: f, target: g.player.id, outcome: 'hit', damage: 12 });

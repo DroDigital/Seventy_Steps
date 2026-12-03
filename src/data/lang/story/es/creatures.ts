@@ -19,7 +19,7 @@ export const ES_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Los sacerdotes de la Orden llevan la tiara de la iglesia de New Church Green y salmodian tras una pantalla de otros fieles. Mata al cantor y el canto sigue.",
   },
   cthulhu_cultist: {
-    "A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un encapuchado con una piedra en el bolsillo y un cántico que no sabe pronunciar. Valiente en la multitud; la multitud no suele estar lejos.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, a knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un adorador del corro que salta en torno al fuego del pantano: desnudo, cubierto del barro gris de la ciénaga y ennegrecido por el hollín del fuego, un cuchillo en el puño y un cántico que no sabe pronunciar. Valiente en la multitud; la multitud no suele andar lejos.",
     ...(__DEMO__
       ? { "Cultist": "Sectario", "A Tale of the Deep": "Un relato de las profundidades" }
       : {
@@ -99,7 +99,7 @@ export const ES_CREATURES: StoryTable = {
   reanimated_corpse: {
     "Reanimated Corpse": "Cadáver reanimado",
     "Herbert West—Reanimator": "Herbert West, reanimador",
-    "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without minding. Fire ends it.": "La obra de West: un cuerpo puesto a caminar por un suero que prefería género más fresco. Golpea sin sentir y se pudre sin que le importe. El fuego acaba con él.",
+    "West's work: a dead man brought back when not quite fresh enough. White and stooped like a malformed ape, it is voiceless, savage, and sometimes hungry. Fire ends it.": "La obra de West: un muerto devuelto a la vida cuando ya no estaba lo bastante fresco. Blanco y encorvado como un simio deforme, es mudo, salvaje y a veces hambriento. El fuego acaba con él.",
   },
   martense_degenerate: {
     "Martense Degenerate": "Degenerado Martense",
@@ -109,12 +109,12 @@ export const ES_CREATURES: StoryTable = {
   exham_troglodyte: {
     "Exham Priory Troglodyte": "Troglodita del priorato de Exham",
     "The Rats in the Walls": "Las ratas de las paredes",
-    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: pale, grey-eyed, and long since unable to say what they descend from.": "Bajo el priorato de Exham, los sótanos y las ratas son un mismo cuento. Esto es lo que guardaban las ratas: pálidos, de ojos grises, y hace mucho incapaces de decir de qué descienden.",
+    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: men gone on all fours, fattened in the pens, pale and fungous, grey-eyed, and long since unable to say what they descend from.": "Bajo el priorato de Exham, los sótanos y las ratas son un mismo cuento. Esto guardaban las ratas: hombres a cuatro patas, cebados en los corrales, pálidos y fungosos, de ojos grises, incapaces ya de decir de qué descienden.",
   },
   rat_swarm: {
     "Rat Swarm": "Enjambre de ratas",
     "The Rats in the Walls": "Las ratas de las paredes",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Cien patitas corriendo hacia ti en una oleada y cien vocecitas que no dicen nada. El fuego las hace retroceder; un farol sostenido bajo las aparta.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Ratas gigantescas, flacas, inmundas y voraces, que se arremolinan unas sobre otras y se abalanzan sobre todo lo que sigue en pie. Sus ojos guardan un brillo rojo en la oscuridad. El fuego las hace retroceder; un farol sostenido bajo las aparta.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Híbrido alado",
@@ -124,7 +124,7 @@ export const ES_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Espectro de la Ciénaga de la Luna",
     "The Moon-Bog": "La ciénaga de la luna",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: las formas que toma la luz de la luna sobre una aldea anegada. El acero los atraviesa; la luz, no. Se llevan la mente antes que el cuerpo.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: formas aéreas vestidas de blanco, a medias indeterminadas, que hacen señas al son de flautas invisibles y arrastran a quien escucha hacia el agua quieta. El acero aparta sus velos, que vuelven a cerrarse; la linterna los turba. Se llevan la mente antes que el cuerpo.",
   },
   being_of_ib: {
     "Being of Ib": "Ser de Ib",

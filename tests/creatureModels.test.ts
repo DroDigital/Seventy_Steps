@@ -1,0 +1,279 @@
+/**
+ * The creatures' baked models (docs/CREATURE_MODELS.md): every entity that names one has its file, built to its capsule and its
+ * budgets; its clips are made for the game's frame data and carry its markers; the pose code places a body where it stands; and no
+ * two creatures' clips are the same tracks, a mirror or a scaled copy.
+ */
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { bodyOf } from '../src/data/bodies';
+import { FEET } from '../src/data/creatureSteps';
+import { ENTITIES, variantOf } from '../src/data/registry';
+import type { EntityDef } from '../src/data/schema';
+import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
+import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
+import { swarmOf } from '../src/render/models/modelSwarm';
+import { OWN_SPECS } from '../src/data/bossMoves';
+import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
+import { formOf, isForm } from '../src/render/models/formRibbons';
+import { toCombatant } from '../src/systems/creatures';
+import { clipDistance, sameClip } from './modelClips';
+
+const DIR = join(fileURLToPath(new URL('../', import.meta.url)), 'public', 'creatures', 'models');
+const read = (asset: string): CreatureModel => {
+  const bytes = readFileSync(join(DIR, `${asset}.s7m`));
+  return parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+};
+const withModel = ENTITIES.filter((d) => d.model);
+const models = new Map(withModel.map((d) => [d.id, read(d.model!.asset)]));
+const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly;
+const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own
+  const look = withModel.find((d) => d.id === id)?.sprite;
+  return !swarmOf(models.get(id)!) && !!look && FEET[look.silhouette] === null;
+};
+const CARRIED = ['idle', 'walk', 'run', 'turn', 'hurt_front', 'hurt_back', 'hurt_left', 'hurt_right', 'stagger', 'death'];
+
+describe('the creatures that have a model', () => {
+  it('each has its file, and no file is without its creature', () => {
+    expect(withModel.length).toBeGreaterThan(0);
+    for (const d of withModel) expect(existsSync(join(DIR, `${d.model!.asset}.s7m`)), d.id).toBe(true);
+    const files = readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4)).sort();
+    expect(files).toEqual([...new Set(withModel.map((d) => d.model!.asset))].sort());
+    for (const d of withModel) expect(d.model!.asset, 'a model is named for the creature it is').toBe(d.id);
+  });
+
+  it.each(withModel.map((d) => [d.id, d] as const))('%s is built to its capsule and its budgets', (id, d) => {
+    const m = models.get(id)!;
+    const body = bodyOf(d);
+    expect(m.height).toBeCloseTo(body.height, 2);
+    expect(m.radius).toBeCloseTo(body.radius, 2);
+    const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 512] as const : [[2500, 6000], 64, 256] as const;
+    const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
+    if (form) {
+      expect(m.lods).toHaveLength(0);
+      expect(form.ribbons).toBeLessThanOrEqual(32);
+      expect(form.lod.tris).toBeLessThanOrEqual(800);
+      for (let v = 0; v < form.lod.verts; v++) expect(form.form[v * 3], 'a veil is between nothing and whole').toBeLessThanOrEqual(1);
+      expect((m.meta.formHit as { faults: unknown[] }).faults, 'no ribbon passes through another, swung (tools/creatures/formhit.py)').toEqual([]);
+    } else {
+      expect(m.lods).toHaveLength(3);
+      const members = swarmOf(m)?.count ?? 1; // a swarm's budget is its members together, each the same small model in the one batch
+      if (m.plan === 'swarm') expect(swarmOf(m)!.slots.length, 'a place for every member').toBeGreaterThanOrEqual(members);
+      expect(m.lods[0].tris * members).toBeGreaterThanOrEqual(tris[0]);
+      expect(m.lods[0].tris * members).toBeLessThanOrEqual(tris[1]);
+      expect(m.lods[1].tris).toBeLessThan(m.lods[0].tris);
+      expect(m.lods[2].tris).toBeLessThan(m.lods[1].tris);
+    }
+    expect(m.bones.length).toBeLessThanOrEqual(bones);
+    for (const p of m.pages) expect(p.size).toBeLessThanOrEqual(page);
+    for (const lod of form ? [form.lod] : m.lods) {
+      let top = 0;
+      for (let v = 0; v < lod.verts; v++) {
+        const w = lod.weights.subarray(v * 4, v * 4 + 4);
+        expect(w[0] + w[1] + w[2] + w[3]).toBe(255);
+        for (let k = 0; k < 4; k++) expect(lod.bones[v * 4 + k]).toBeLessThan(m.bones.length);
+        top = Math.max(top, lod.pos[v * 3 + 1]);
+      }
+      expect(top, 'it stands within its capsule').toBeLessThanOrEqual(body.height + 0.02);
+      for (let i = 0; i < lod.index.length; i++) expect(lod.index[i]).toBeLessThan(lod.verts);
+    }
+    for (const b of m.bones) expect(b.parent).toBeLessThan(m.bones.indexOf(b)); // a parent comes before its children
+    for (const variant of ['eldritch', 'boss'] as const) {
+      const v = variantOf(d, variant);
+      if (v?.model?.skin) expect(Object.keys(m.skins), `${id}#${variant}`).toContain(v.model.skin);
+    }
+    expect(Object.keys(m.skins)).toContain('base');
+  });
+
+  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips are made for the game's frame data", (id, d) => {
+    const m = models.get(id)!;
+    for (const name of CARRIED) expect(m.clips.has(name), `${id} has no ${name}`).toBe(true);
+    const moves = toCombatant(d).moves;
+    const attacks = Object.keys(moves).filter((k) => moves[k].hit && m.clips.has(k));
+    expect(attacks.length, `${id} has a clip for at least one of its blows`).toBeGreaterThan(0);
+    for (const [k, move] of Object.entries(moves)) { // every attack is drawn by a clip of its own: none borrows another's (§8, §10)
+      if (['stagger', 'guardBreak', 'parried', 'death', 'evade'].includes(k)) continue;
+      expect(m.clips.has(k), `${id}'s ${k} has a clip of its own`).toBe(true);
+      if (move.volley) expect(m.clips.get(k)?.markers.loose, `${id}'s ${k} marks the frame its bolt leaves`).toEqual([move.volley.frame]);
+      const spec = OWN_SPECS[k]; // who on the body performs it and where what it looses leaves (§9): the model has that part (or, by its plural, that pair) and that anchor
+      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || ['L', 'R'].every((side) => m.parts.some((p) => p.name === spec.by!.replace(/s$/, '') + side)), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
+      if (spec?.from) expect(m.anchors.some((n) => n.name === spec.from), `${id}'s ${k} leaves from its ${spec.from}`).toBe(true);
+    }
+    for (const k of attacks) {
+      const [clip, move] = [m.clips.get(k)!, moves[k]];
+      expect(clip.frames).toBe(move.frames);
+      expect(clip.markers.hit0).toEqual([move.hit!.window[0]]);
+      expect(clip.markers.hit1).toEqual([move.hit!.window[1]]);
+      expect(clipFrame(clip, move.hit!.window[0], move.frames, move.hit!.window)).toBeCloseTo(move.hit!.window[0], 6);
+    }
+    for (const k of Object.keys(moves)) { // no move plays another's clip unsaid: it is keyed, or its maker names the clip it borrows
+      const lent = m.borrows[k];
+      expect(m.clips.has(k) || (lent !== undefined && m.clips.has(lent)), `${id}'s ${k} has no clip and borrows none`).toBe(true);
+      expect(m.clips.has(k) && lent !== undefined, `${id}'s ${k} is keyed and still declared borrowed`).toBe(false);
+    }
+    expect(m.clips.get('death')!.frames).toBe(moves.death.frames);
+    expect(m.clips.get('stagger')!.frames).toBe(moves.stagger.frames);
+    for (const gait of ['walk', 'run']) {
+      const c = m.clips.get(gait)!;
+      expect(c.loop).toBe(true);
+      expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * (swarmOf(m) ? m.box[4] : 1)); // (a swarm's member by its own size)
+      if (footless(d.id)) expect(Object.keys(c.markers).filter((k) => m.anchors.some((n) => n.name === k)).length, `${gait} marks no footfalls: it has no feet`).toBe(0); // (a contact is a marker named for an anchor: modelSteps.ts)
+      else expect(Object.keys(c.markers).length, `${gait} marks its footfalls`).toBeGreaterThanOrEqual(2);
+    }
+    expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);
+  });
+
+  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => {
+    const m = models.get(id)!;
+    const moves = toCombatant(d).moves;
+    const n = m.bones.length;
+    const [a, b, first] = [createPose(n), createPose(n), createPose(n)];
+    const turn = (p: Float32Array, q: Float32Array, j: number): number => 2 * Math.acos(Math.min(1, Math.abs(p[j * 4] * q[j * 4] + p[j * 4 + 1] * q[j * 4 + 1] + p[j * 4 + 2] * q[j * 4 + 2] + p[j * 4 + 3] * q[j * 4 + 3])));
+    sampleClip(m.clips.get('stagger')!, 0, first); // the carried pose every one-shot leaves from
+    for (const clip of m.clips.values()) {
+      for (let f = 0; f < clip.frames; f++) {
+        sampleClip(clip, f, a);
+        sampleClip(clip, f + 1, b);
+        for (let j = 0; j < n; j++) {
+          expect(Number.isFinite(a.rot[j * 4] + a.rot[j * 4 + 3] + a.pos[j * 3 + 1])).toBe(true);
+          expect(turn(a.rot, b.rot, j), `${clip.name} frame ${f} ${m.bones[j].name}`).toBeLessThan(75 * Math.PI / 180);
+        }
+      }
+      sampleClip(clip, 0, a);
+      if (clip.loop) {
+        sampleClip(clip, clip.frames - 1e-3, b);
+        for (let j = 0; j < n; j++) expect(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
+      } else {
+        const before = [...m.clips.values()].find((c) => moves[c.name]?.then === clip.name); // a chain's link begins as the link before it ends, and that one runs on into it
+        const from = before ? (sampleClip(before, before.frames, b), b) : first;
+        for (let j = 0; j < n; j++) expect(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
+        if (clip.name !== 'death' && !(moves[clip.name]?.then && m.clips.has(moves[clip.name].then!))) {
+          sampleClip(clip, clip.frames, b);
+          for (let j = 0; j < n; j++) expect(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
+        }
+      }
+    }
+  });
+
+  it('a body at rest is drawn where it stands, turned as it faces', () => {
+    const m = [...models.values()][0];
+    const out = new Float32Array(m.bones.length * 12);
+    const at = { x: 0, y: 0, z: 0 };
+    boneMatrices(m, createPose(m.bones.length), { x: 10, y: 2, z: -5, yaw: 0, scale: 1 }, createScratch(m.bones.length), out, 0);
+    for (const anchor of m.anchors) {
+      pointOn(out, 0, anchor.bone, anchor.at, at);
+      expect([at.x, at.y, at.z].map((v, i) => v - [10, 2, -5][i])).toEqual(anchor.at.map((v) => expect.closeTo(v, 4)));
+    }
+    boneMatrices(m, createPose(m.bones.length), { x: 0, y: 0, z: 0, yaw: Math.PI / 2, scale: 2 }, createScratch(m.bones.length), out, 0);
+    const ahead = m.anchors.find((n) => n.name === 'muzzle') ?? m.anchors[0];
+    pointOn(out, 0, ahead.bone, ahead.at, at); // yaw a quarter turn: what was ahead (+z) is now along +x, twice as far
+    expect(at.x).toBeCloseTo(2 * ahead.at[2], 3);
+    expect(at.z).toBeCloseTo(-2 * ahead.at[0], 3);
+    expect(at.y).toBeCloseTo(2 * ahead.at[1], 3);
+  });
+
+  it('the player goes from clip to clip without a snap, and what never rests stays a number', () => {
+    for (const [id, m] of models) {
+      const player = createModelPlayer(m);
+      const [scratch, chains, out] = [createScratch(m.bones.length), createChains(m, 0.3), new Float32Array(m.bones.length * 12)];
+      const last = createPose(m.bones.length);
+      let heard = 0;
+      const own = [...m.clips.values()].filter((c) => c.markers.hit0).slice(0, 2); // two of its own blows, each at its own length (the library's bite and sweep are no modelled creature's now)
+      const blows: [number, Partial<PlayInput>][] = own.length ? own.map((c) => [c.frames, { kind: 'attack', move: c.name }]) : [[43, { kind: 'attack', move: 'bite' }], [50, { kind: 'attack', move: 'sweep' }]];
+      const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], ...blows, [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
+      let time = 0;
+      for (const [frames, part] of script) {
+        for (let f = 0; f < frames; f++) {
+          time += 1 / 60;
+          const input: PlayInput = { time, dt: 1 / 60, kind: 'carried', move: null, frame: f, frames, travelled: 0, turned: 0, seed: 0.2, ...part };
+          if (f === 5 && part.travelled) player.hurt('left', time);
+          const pose = player.update(input, () => void heard++);
+          boneMatrices(m, pose, { x: time, y: 0, z: 0, yaw: 0.3, scale: 1 }, scratch, out, 0, chains, 1 / 60, time);
+          for (let i = 0; i < out.length; i++) expect(Number.isFinite(out[i]), `${id} at ${time.toFixed(2)}`).toBe(true);
+          if (time > 2 / 60) for (let j = 0; j < m.bones.length; j++) {
+            const d = Math.abs(pose.rot[j * 4] * last.rot[j * 4] + pose.rot[j * 4 + 1] * last.rot[j * 4 + 1] + pose.rot[j * 4 + 2] * last.rot[j * 4 + 2] + pose.rot[j * 4 + 3] * last.rot[j * 4 + 3]);
+            expect(2 * Math.acos(Math.min(1, d)), `${id} ${m.bones[j].name} at ${time.toFixed(2)} (${player.state.clip})`).toBeLessThan(60 * Math.PI / 180);
+          }
+          last.rot.set(pose.rot);
+        }
+      }
+      expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(footless(id) ? 3 : 4); // (afloat: its blows' markers alone)
+    }
+  });
+  it("the skin's texels carry a point where the bone's matrix does: a turn, a place from the body's own, its size", () => {
+    for (const [id, m] of models) {
+      const n = m.bones.length;
+      const [scratch, mats, texels, pose] = [createScratch(n), new Float32Array(n * 12), new Float32Array(n * 8), createPose(n)];
+      sampleClip(m.clips.get('death')!, 40, pose);
+      const place = { x: 4321.5, y: 12.25, z: -987.75, yaw: 0.7, scale: 1.3 };
+      boneMatrices(m, pose, place, scratch, mats, 0);
+      skinTexels(m, scratch, place, texels, 0);
+      const [p, by] = [[0.31, 0.9, -0.2] as const, { x: 0, y: 0, z: 0 }];
+      for (let b = 0; b < n; b++) {
+        pointOn(mats, 0, b, p, by);
+        const [qx, qy, qz, qw, tx, ty, tz, size] = texels.subarray(b * 8, b * 8 + 8);
+        expect(Math.hypot(qx, qy, qz, qw), `${id} ${m.bones[b].name}`).toBeCloseTo(1, 4);
+        const c = [qy * p[2] - qz * p[1] + qw * p[0], qz * p[0] - qx * p[2] + qw * p[1], qx * p[1] - qy * p[0] + qw * p[2]];
+        const turned = [p[0] + 2 * (qy * c[2] - qz * c[1]), p[1] + 2 * (qz * c[0] - qx * c[2]), p[2] + 2 * (qx * c[1] - qy * c[0])];
+        expect(Math.hypot(place.x + tx + size * turned[0] - by.x, place.y + ty + size * turned[1] - by.y, place.z + tz + size * turned[2] - by.z), `${id} ${m.bones[b].name}`).toBeLessThan(2e-3);
+        expect(Math.hypot(tx, ty, tz), 'measured from the body, not from the world').toBeLessThan(10);
+      }
+    }
+  });
+
+  it('a gait is whole from the frame it sets off, and a clock that stands is not a stop', () => {
+    for (const [id, m] of models) {
+      const player = createModelPlayer(m);
+      const at = (time: number, dt: number, travelled: number): PlayInput => ({ time, dt, kind: 'carried', move: null, frame: 0, frames: 1, travelled, turned: 0, seed: 0.2 });
+      let time = 0;
+      for (let f = 0; f < 30; f++) player.update(at((time += 1 / 60), 1 / 60, 0));
+      expect(player.state.clip, id).toBe('idle');
+      player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60)); // its first frame at a run's pace
+      expect([player.state.clip, player.state.walk, player.state.run], `${id} sets off running`).toEqual(['run', 1, 1]);
+      for (let f = 0; f < 11; f++) player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60));
+      const prior = Float32Array.from(player.update(at(time, 0, 0)).rot);
+      player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60));
+      const cycle = player.state.frame;
+      const held = Float32Array.from(player.update(at(time, 0, 0)).rot); // the game paused, or a lab's held frame: the clock has not moved
+      const ordinary = Math.max(...held.map((v, i) => Math.abs(v - prior[i]))); // how far one frame of its own gait goes (a rat's short legs go far)
+      expect([player.state.clip, player.state.frame], `${id} held`).toEqual(['run', cycle]);
+      const next = player.update(at((time += 1 / 60), 1 / 60, 3.8 / 60)).rot;
+      expect(player.state.frame, `${id} runs on where it was`).toBeGreaterThan(cycle);
+      expect(Math.max(...held.map((v, i) => Math.abs(v - next[i]))), `${id} takes up its stride without a start over`).toBeLessThan(Math.max(0.2, 1.5 * ordinary));
+      for (let f = 0; f < 3; f++) player.update(at((time += 1 / 60), 1 / 60, 0));
+      expect(player.state.clip, `${id} stops`).toBe('idle');
+    }
+  });
+});
+
+describe('no two creatures share a clip', () => {
+  const all: [string, CreatureModel, ModelClip][] = [...models].flatMap(([id, m]) => [...m.clips.values()].map((c) => [id, m, c] as [string, CreatureModel, ModelClip]));
+
+  it("no creature's clip is another's tracks, a mirror of them or a scaled copy", () => {
+    for (const [ia, ma, a] of all) for (const [ib, mb, b] of all) {
+      if (ia >= ib) continue;
+      expect(sameClip(ma, a, mb, b), `${ia}'s ${a.name} and ${ib}'s ${b.name}`).toBe(false);
+    }
+  });
+
+  it('the measure knows a copy, a mirror and a faster copy when it sees one', () => {
+    const [, m, bite] = all.find(([, , c]) => c.name === 'bite' || c.markers.hit0) ?? all[0];
+    expect(sameClip(m, bite, m, bite)).toBe(true);
+    const mirrored: ModelClip = { ...bite, tracks: bite.tracks.map((t) => { // left for right, each rotation reflected: a retargeted mirror
+      const name = m.bones[t.bone].name;
+      const swap = /[LR]$/.test(name) ? m.bones.findIndex((b) => b.name === name.slice(0, -1) + (name.endsWith('L') ? 'R' : 'L')) : t.bone;
+      const values = new Int16Array(t.values);
+      if (t.kind === 'rot') for (let i = 0; i < values.length; i += 4) { values[i + 1] = -values[i + 1]; values[i + 2] = -values[i + 2]; }
+      else for (let i = 0; i < values.length; i += 3) values[i] = -values[i];
+      return { ...t, bone: swap, values };
+    }) };
+    expect(clipDistance(m, bite, m, mirrored)).toBeGreaterThan(0.01); // (it is not the same tracks...)
+    expect(sameClip(m, bite, m, mirrored)).toBe(true); // ...but it is the same clip
+    const faster: ModelClip = { ...bite, frames: Math.round(bite.frames / 2), tracks: bite.tracks.map((t) => ({ ...t, times: t.times.map((f) => Math.round(f / 2)) })) };
+    expect(sameClip(m, bite, m, faster)).toBe(true);
+    const other = all.find(([, , c]) => c.name === 'stagger')!;
+    expect(sameClip(m, bite, other[1], other[2])).toBe(false);
+  });
+});

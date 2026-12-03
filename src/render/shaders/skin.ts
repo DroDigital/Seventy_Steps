@@ -1,0 +1,276 @@
+/**
+ * A creature's model in the world's material (docs/CREATURE_MODELS.md §7; `CREATURE_MODEL` in shaders/world.ts): GPU skinning
+ * from a float texture that holds, for each creature drawn, a row of its own state and its bones' places in the world, and
+ * the treatments a creature's picture has, carried to a body: its realm's tone and the lantern's reveal of its own colours
+ * (shaders/spriteGrade.ts), the texels that are lit of themselves (eyes), the texels that go as it dies, the bands that slip
+ * for what was never there, the cold rim of an eldritch form; and (2026-12-02) a failing mind's small slips of a real body and the
+ * sea it wades in, wavering under its surface, coloured by it and foaming at its line, as its picture had them (shaders/bodyMatter.ts).
+ *
+ * A row of `uBones`: four texels of state, then two texels a bone (render/models/modelPose.ts `skinTexels`): its turn as a
+ * quaternion, then where it carries the model's origin, from the body's place, and the body's size. A vertex's bones are blended
+ * as dual quaternions (`uSkinDual` of the way: a folded elbow keeps its girth, where matrices blended half and half draw it at
+ * the cosine of half the fold), the rest as the matrices would be.
+ *   state 0: how lit of itself (a blow's flash), how far dithered away (1 - opacity), how far gone texel by texel, how far it slips
+ *   state 1: its realm tone (render/spriteTone.ts: cos, sin, lift, fill)
+ *   state 2: its height in metres, its feet's height in the world, a seed of its own, a texel of the art it was drawn in (metres:
+ *     what its slips and its wavering step by, render/models/modelWeather.ts)
+ *   state 3: its place in the world, and the sea's surface it wades in + 10000 (0: it does not; render/bodyGround.ts)
+ *   texels 4..8: for each of its parts (twenty at most), 0, or 1 + the part whose joint it is cut away at: a part cut away is
+ *     drawn at that joint, so what joined it closes over the stump (render/models/modelSever.ts); a severed piece is the same
+ *     mesh with every other part drawn at the joint it was cut from
+ *   texels 9..14: three wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it
+ *   texel 15: a soft body's four morph weights (render/models/modelMorphs.ts; 0 for a body with none), added before its bones
+ *     carry the vertex, with the jelly's own quiver laid over its first (`SOFT_QUIVER`, data/creatureFx.ts), under `SKIN_MORPHS`
+ */
+
+import { MIND_SLIP, SOFT_QUIVER } from '../../data/creatureFx';
+import { WAVER_GLSL } from './bodyMatter';
+
+const glf = (n: number): string => n.toFixed(4);
+
+/** Texels of state before the bones in a row. */
+export const SKIN_HEADER = 16;
+/** Where a row's part table and its wounds begin, and how many of each. */
+export const SKIN_PARTS = { at: 4, most: 20 };
+export const SKIN_WOUNDS = { at: 9, most: 3 };
+/** The texel of a row's morph weights, and how many it holds. */
+export const SKIN_MORPH = { at: 15, most: 4 };
+
+/** A vertex blended from its bones, shared by the picture's and the shadow maps' vertex stages. */
+const SKIN_BLEND = /* glsl */ `
+vec3 skinTurn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+
+/** One bone's share of a vertex: as a matrix would carry it (lp, ln), and into the dual quaternion (b0 its turn, be its place). */
+void skinBone(float bone, int row, float w, vec3 p, vec3 n, inout vec4 b0, inout vec4 be, inout vec3 lp, inout vec3 ln, inout float size) {
+  int x = ${SKIN_HEADER} + int(bone + 0.5) * 2;
+  vec4 q = texelFetch(uBones, ivec2(x, row), 0);
+  vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
+  size = t.w;
+  lp += w * (t.w * skinTurn(q, p) + t.xyz);
+  ln += w * skinTurn(q, n);
+  if (dot(q, b0) < 0.0) q = -q; // the same turn by its nearer sign
+  vec3 at = t.xyz / t.w;
+  b0 += w * q;
+  be += w * 0.5 * vec4(at * q.w + cross(at, q.xyz), -dot(at, q.xyz));
+}
+
+/** Whether this vertex's part is cut away in this row, and the joint it is drawn at if so (from the body's place). */
+bool skinCut(int row, float part, out vec3 at) {
+  int k = int(part + 0.5);
+  float cut = texelFetch(uBones, ivec2(${SKIN_PARTS.at} + k / 4, row), 0)[k % 4];
+  if (cut < 0.5) return false;
+  vec4 joint = uJoint[int(cut - 0.5)];
+  int x = ${SKIN_HEADER} + int(joint.w + 0.5) * 2;
+  vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
+  at = t.w * skinTurn(texelFetch(uBones, ivec2(x, row), 0), joint.xyz) + t.xyz;
+  return true;
+}
+
+/** A soft body's surface before its bones carry it: its row's morph weights, and its first morph (its quiver) run on by a ripple of
+ * its own that never stops, so it is never still (SOFT_QUIVER, data/creatureFx.ts). Nothing for a body without morphs. */
+#ifdef SKIN_MORPHS
+attribute vec3 aMorph0;
+attribute vec3 aMorph1;
+attribute vec3 aMorph2;
+attribute vec3 aMorph3;
+vec3 skinMorph(vec3 p, int row, float seed, float time) {
+  vec4 w = texelFetch(uBones, ivec2(${SKIN_MORPH.at}, row), 0);
+  float ripple = sin(time * ${glf(SOFT_QUIVER.rate)} + dot(p, vec3(0.6, 0.64, 0.48)) * ${glf(SOFT_QUIVER.wave)} + seed) * ${glf(SOFT_QUIVER.size)};
+  return p + (w.x + ripple) * aMorph0 + w.y * aMorph1 + w.z * aMorph2 + w.w * aMorph3;
+}
+#else
+vec3 skinMorph(vec3 p, int row, float seed, float time) { return p; }
+#endif
+
+/** A vertex from its bones, measured from the body's place: dual of the way by dual quaternions. */
+void skinBlend(vec3 p, vec3 n, int row, vec4 index, vec4 weight, float dual, out vec3 at, out vec3 nrm) {
+  vec4 b0 = vec4(0.0), be = vec4(0.0);
+  vec3 lp = vec3(0.0), ln = vec3(0.0);
+  float size = 1.0;
+  skinBone(index.x, row, weight.x, p, n, b0, be, lp, ln, size);
+  if (weight.y > 0.0) skinBone(index.y, row, weight.y, p, n, b0, be, lp, ln, size);
+  if (weight.z > 0.0) skinBone(index.z, row, weight.z, p, n, b0, be, lp, ln, size);
+  if (weight.w > 0.0) skinBone(index.w, row, weight.w, p, n, b0, be, lp, ln, size);
+  float len = max(length(b0), 1e-5);
+  b0 /= len; be /= len;
+  vec3 dp = size * (skinTurn(b0, p) + 2.0 * (b0.w * be.xyz - be.w * b0.xyz + cross(b0.xyz, be.xyz)));
+  at = mix(lp, dp, dual);
+  nrm = normalize(mix(ln, skinTurn(b0, n), dual));
+}
+`;
+
+export const SKIN_VERT = /* glsl */ `
+uniform highp sampler2D uBones;
+uniform float uSkinDual;
+uniform vec4 uJoint[${SKIN_PARTS.most}]; // each part's joint in the rest pose, and the bone that carries it
+uniform float uMind; // 0..1: a failing mind's hold on what it sees of the creatures (render/fx.ts: mind)
+attribute vec4 aSkinIndex;
+attribute vec4 aSkinWeight;
+attribute float aPart;
+attribute float aRow; // an instance's row of uBones
+varying vec4 vBody;
+varying vec4 vTone;
+varying vec3 vRest; // where it is in the rest pose: a wound stays there
+varying float vCut; // 1 at a joint something was cut away at, 0 on the skin about it
+varying float vSea; // the sea's surface it wades in, world y (far below: none)
+flat varying float vRow;
+float bodyLit; // the instance's own light, where a material has uEmissive
+#define uEmissive bodyLit
+
+${SKIN_BLEND}
+${WAVER_GLSL}
+/** The ground shader's hash (shaders/common.ts hash12), which the picture's slips are drawn by. */
+float skinHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+/** The vertex as its bones have it, in the world; its state is read on the way. */
+void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
+  int row = int(aRow + 0.5);
+  vBody = texelFetch(uBones, ivec2(0, row), 0);
+  vTone = texelFetch(uBones, ivec2(1, row), 0);
+  vec4 own = texelFetch(uBones, ivec2(2, row), 0);
+  vec4 place = texelFetch(uBones, ivec2(3, row), 0);
+  bodyLit = vBody.x;
+  skinBlend(skinMorph(p, row, own.z, uTime), n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
+  vRest = p; vRow = aRow; vCut = 0.0;
+  vec3 stump;
+  if (skinCut(row, aPart, stump)) { wp = stump; vCut = 1.0; }
+  wp += place.xyz;
+  vSea = place.w > 0.5 ? place.w - 10000.0 : -1e9;
+  vec3 across = normalize(vec3(uCamPos.z - wp.z, 0.0, wp.x - uCamPos.x) + vec3(1e-4, 0.0, 0.0)); // across the lens: what slips goes aside on the screen, as the picture's rows did
+  float weird = vBody.w;
+  if (weird > 0.0) { // what was never there will not hold its shape: bands of it slip aside and snap back, as the picture's rows did
+    float band = floor((wp.y - own.y) / max(own.x, 0.01) * 12.0);
+    float beat = floor(uTime * (2.0 + 6.0 * weird));
+    float on = step(1.0 - 0.2 * weird, fract(sin(band * 12.9898 + beat * 78.233 + own.z) * 43758.5453));
+    float side = (fract(sin(beat * 39.3468 + band * 11.135 + own.z) * 24634.6345) - 0.5) * 0.3 * own.x * weird;
+    wp += across * on * side;
+  } else if (uMind > 0.0) { // a failing mind sees a real body's bands slide aside a texel or two of its art now and then, whole texels, never more (data/creatureFx.ts MIND_SLIP, as shaders/sprite.ts mindSlip)
+    float seed = own.z * 0.159155; // (its own beat: 0..1)
+    float band = floor((wp.y - own.y) / max(own.x, 0.01) * ${glf(MIND_SLIP.bands)});
+    float beat = floor(uTime * (${glf(MIND_SLIP.beat[0])} + ${glf(MIND_SLIP.beat[1])} * uMind) + seed * 13.0);
+    float on = step(1.0 - ${glf(MIND_SLIP.chance)} * uMind, skinHash(vec2(band + seed * 31.0, beat)));
+    float shift = clamp(floor((skinHash(vec2(beat + 3.0, band)) - 0.5) * (${glf(MIND_SLIP.spread[0])} + ${glf(MIND_SLIP.spread[1])} * uMind) + 0.5), -${glf(MIND_SLIP.most)}, ${glf(MIND_SLIP.most)});
+    wp += across * on * shift * own.w;
+  }
+  if (wp.y < vSea) wp += across * bodyWaverTexels(wp.y) * own.w; // under the sea's surface it wavers, a texel of its art either way (shaders/bodyMatter.ts)
+}
+`;
+
+/** Declarations for the fragment stage: the state, and what replaces the material's uniforms for a body drawn many at once. */
+export const SKIN_FRAG_HEAD = /* glsl */ `
+varying vec4 vBody; // how lit of itself, how far dithered away, how far gone, how far it slips
+varying vec4 vTone;
+varying vec3 vRest;
+varying float vCut;
+varying float vSea; // the sea's surface it wades in (far below: none)
+flat varying float vRow;
+uniform highp sampler2D uBones;
+uniform vec3 uGore; // what it bleeds (data/gore.ts)
+#define uEmissive vBody.x
+#define uGhost vBody.y
+uniform float uModelRim; // an eldritch form's cold rim
+uniform vec2 uSpriteReveal;
+uniform float uSpriteRevealMost;
+uniform float uSpriteWarm;
+uniform vec2 uEyeRange;
+`;
+
+/** After the lit colour `col` is made: `tex4` is the texel with its alpha (how far it is lit of itself), `lit` the light on it, `lanternLuma` the lantern's light there, `n` the normal, `toEye`; WADE_GLSL before it. */
+export const SKIN_FRAG_APPLY = /* glsl */ `
+  {
+    float lightOn = clamp(dot(col, vec3(0.333)) / max(dot(tex4.rgb, vec3(0.333)), 0.04), 0.1, 1.0); // how lit this texel is, for what is laid over it after its realm's tone (blood keeps its own colour: never an anomaly hue)
+    float shown = smoothstep(uSpriteReveal.x, uSpriteReveal.y, lanternLuma);
+    col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
+    float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);
+    int woundRow = int(vRow + 0.5);
+#ifndef CREATURE_FORM
+    for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // what has struck it stays where it struck (render/models/modelGore.ts); a form's texels hold the gap a blade parted instead (shaders/formRibbon.ts)
+      vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, woundRow), 0);
+      if (w.w <= 0.0) continue;
+      vec4 d = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at + 1} + i * 2, woundRow), 0);
+      vec3 r = vRest - w.xyz;
+      float far = length(r) / w.w;
+      if (far > 2.2) continue;
+      if (d.w < 0.5) { // a cut: a dark line the way the blade went, wet at its lips
+        float along = dot(r, d.xyz);
+        float across = length(r - d.xyz * along) / w.w;
+        float run = 1.0 - smoothstep(1.3, 2.0, abs(along) / w.w + grit * 0.3);
+        col = mix(col, uGore * 1.5 * lightOn, run * (1.0 - smoothstep(0.25, 0.6, across)) * 0.8);
+        col = mix(col, uGore * 0.3, run * (1.0 - smoothstep(0.1, 0.25, across)));
+      } else if (d.w < 1.5) { // a crushing blow: a bruise, mottled
+        col = mix(col, col * vec3(0.5, 0.36, 0.36), (1.0 - smoothstep(0.45, 1.0, far + grit * 0.25)) * 0.85); // (darkened toward a dull red: no purple, which is an anomaly's)
+      } else if (d.w < 2.5) { // a shot: a small black hole in a red ring
+        col = mix(col, uGore * 1.4 * lightOn, (1.0 - smoothstep(0.3, 0.62, far + grit * 0.12)) * 0.8);
+        col = mix(col, vec3(0.015), 1.0 - smoothstep(0.16, 0.3, far));
+      } else { // fire: charred, its rim still alight
+        float burnt = 1.0 - smoothstep(0.5, 1.0, far + grit * 0.35);
+        col = mix(col, vec3(0.03, 0.026, 0.022), burnt * 0.92);
+        col += vec3(0.9, 0.34, 0.07) * smoothstep(0.55, 0.8, far + grit * 0.35) * (1.0 - smoothstep(0.8, 1.05, far + grit * 0.35)) * (0.55 + 0.45 * sin(uTime * 7.0 + grit * 40.0)) * 0.5;
+      }
+    }
+    if (vCut > 0.02) { // a stump: raw meat closing on a pale core
+      vec3 meat = mix(uGore * (1.1 + 0.6 * grit) + vec3(0.05, 0.0, 0.0), vec3(0.5, 0.45, 0.37), smoothstep(0.66, 0.88, vCut + grit * 0.1));
+      col = mix(col, meat * lightOn, smoothstep(0.02, 0.22, vCut));
+    }
+#endif
+    if (uModelRim > 0.0) { // an eldritch form: a cold violet and corpse-teal clinging to its edges, breathing
+      float drift = vnoise(vWorld.xy * 3.1 + vec2(sin(uTime * 0.3), -uTime * 0.45));
+      float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);
+      col = col * vec3(0.90, 0.89, 0.94) + mix(vec3(0.22, 0.10, 0.32), vec3(0.10, 0.26, 0.22), smoothstep(0.25, 0.85, drift)) * rim * (0.72 + 0.28 * sin(uTime * 1.9)) * 0.46 * uModelRim;
+    }
+    col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(uEyeRange.x, uEyeRange.y, distance(cameraPosition, vWorld)))); // eyes and marks keep their light in the dark, until too far to pick out
+    if (vBody.z > 0.0) { // dying: it goes texel by texel, a rim of its matter's light about what is going
+      vec2 texel = floor(uv * vec2(textureSize(uMap, 0)));
+      float go = hash12(texel * 0.37 + 3.1);
+      if (go < vBody.z) discard;
+      col += vec3(0.5, 0.42, 0.3) * smoothstep(vBody.z + 0.08, vBody.z, go) * 0.5;
+    }
+    col = wadeColour(col, lit, vSea, vWorld); // the sea it wades in: darker and its colour below the surface, foam at its line (shaders/bodyMatter.ts WADE_GLSL)
+  }
+`;
+
+/** Depth only, for the moon's, the lantern's and the lamps' maps (render/models/modelBatch.ts): the same skin, the same texels gone. */
+export const SKIN_CAST_VERT = /* glsl */ `
+uniform highp sampler2D uBones;
+uniform float uSkinDual;
+uniform vec4 uJoint[${SKIN_PARTS.most}];
+attribute vec4 aSkinIndex;
+attribute vec4 aSkinWeight;
+attribute float aPart;
+attribute float aRow;
+uniform float uTime;
+varying vec2 vUv;
+varying vec4 vBody;
+${SKIN_BLEND}
+void main() {
+  int row = int(aRow + 0.5);
+  vBody = texelFetch(uBones, ivec2(0, row), 0);
+  vec3 at, nrm;
+  skinBlend(skinMorph(position, row, texelFetch(uBones, ivec2(2, row), 0).z, uTime), vec3(0.0, 1.0, 0.0), row, aSkinIndex, aSkinWeight, uSkinDual, at, nrm);
+  vec3 stump;
+  if (skinCut(row, aPart, stump)) at = stump;
+  vUv = uv;
+  gl_Position = projectionMatrix * viewMatrix * vec4(at + texelFetch(uBones, ivec2(3, row), 0).xyz, 1.0);
+}
+`;
+
+export const SKIN_CAST_FRAG = /* glsl */ `
+uniform vec2 uPage; // the page's size in texels
+uniform float uCastLeast; // a body dithered further away than this casts nothing
+varying vec2 vUv;
+varying vec4 vBody;
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+void main() {
+  if (vBody.y > uCastLeast) discard;
+  if (vBody.z > 0.0 && hash12(floor(vUv * uPage) * 0.37 + 3.1) < vBody.z) discard;
+  gl_FragColor = vec4(1.0);
+}
+`;

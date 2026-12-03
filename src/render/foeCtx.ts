@@ -5,7 +5,7 @@
  */
 
 import type { V3 } from '../core/geom';
-import { blowOf, type FoeBlow, type Matter } from '../data/foeBlows';
+import { blowOf, OWN_BLOWS, type FoeBlow, type Matter } from '../data/foeBlows';
 import { FOE_FX } from '../data/fxTuning';
 import type { MoveSet } from '../data/moves';
 import type { CreaturePalette } from '../data/schema';
@@ -27,9 +27,9 @@ const MATTER_OF: Readonly<Record<CreaturePalette, Matter>> = {
 
 const pack = (c: Rgb): number => (Math.round(c[0] * 255) << 16) | (Math.round(c[1] * 255) << 8) | Math.round(c[2] * 255);
 
-/** The blow of roster id `who`: the one written for it (data/foeBlows.ts), else a plain crescent in the colours of its look and the matter of its hide. */
-export function blowFor(who: string): FoeBlow {
-  const written = blowOf(who);
+/** The blow of roster id `who` (as it strikes `move`, where that attack has a line of its own): the one written for it (data/foeBlows.ts), else a plain crescent in the colours of its look and the matter of its hide. */
+export function blowFor(who: string, move?: string | null): FoeBlow {
+  const written = blowOf(who, move);
   if (written) return written;
   const look = lookOf(who);
   return { mark: 'crescent', tempo: 'snap', matter: MATTER_OF[paletteOf(who)], hues: [pack(look.line), pack(look.danger), pack(mixRgb(look.ring, look.ember, 0.5))] };
@@ -87,9 +87,10 @@ export interface FoeCtx {
   rank(): void;
 }
 
-export function createFoeCtx(g: Game, fx: Particles, ground: GroundFx, kit: BlowKit, crowd: Crowd = createCrowd(), blows: (who: string) => FoeBlow = blowFor): FoeCtx {
+export function createFoeCtx(g: Game, fx: Particles, ground: GroundFx, kit: BlowKit, crowd: Crowd = createCrowd(), blows: (who: string, move?: string | null) => FoeBlow = blowFor): FoeCtx {
   const c = g.ecs.c;
-  const styles = new Map<string, { blow: FoeBlow; look: AttackLook }>();
+  const styles = new Map<string, { blow: FoeBlow; look: AttackLook }>(); // by creature, and by creature and attack where the attack has its own line (2026-12-02)
+  const struck = new Map<number, string>(); // the last attack with a line of its own each such creature began
   let rankedAt = -1;
   const now = (): number => g.frame / 60;
   const ctx: FoeCtx = {
@@ -110,8 +111,13 @@ export function createFoeCtx(g: Game, fx: Particles, ground: GroundFx, kit: Blow
       const who = creatureOf(g, id)?.id;
       if (!who || !isQuiet(g, id)) return undefined;
       ctx.rank();
-      let s = styles.get(who);
-      if (!s) styles.set(who, (s = { blow: blows(who), look: lookOf(who) }));
+      const move = c.actor.get(id)?.move;
+      const lines = OWN_BLOWS[who];
+      if (lines && move && lines[move]) struck.set(id, move);
+      const last = lines && struck.get(id); // (its last such attack: a thrown bone lands after the throw is over)
+      const key = last && lines[last] ? `${who}:${last}` : who;
+      let s = styles.get(key);
+      if (!s) styles.set(key, (s = { blow: blows(who, key === who ? null : last), look: lookOf(who) }));
       const radius = c.body.get(id)?.radius ?? 0.5;
       return { who, blow: s.blow, look: s.look, radius, scale: scaleOf(radius) };
     },

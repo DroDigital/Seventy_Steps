@@ -16,7 +16,27 @@ import { BODY_MATTER, SINKS, SINK_COLOURS } from '../../data/bodyLight';
 const f = (n: number): string => n.toFixed(4);
 const rgb = (c: readonly number[]): string => `vec3(${c.map(f).join(', ')})`;
 
+/** How many whole texels of its art a body under the sea's surface wavers aside at the height `y` (world metres), now: a picture's and a model's alike (2026-12-02). Needs `uTime`. */
+export const WAVER_GLSL = /* glsl */ `
+float bodyWaverTexels(float y) {
+  return floor(sin(y * ${f(BODY_MATTER.waver.wave)} + uTime * ${f(BODY_MATTER.waver.speed)}) * ${f(BODY_MATTER.waver.texels)} + 0.5);
+}
+`;
+
+/** The sea about a wading body, below its surface `sea` (world y; far below: none): darkened and the colour of the water, a line of foam where it meets it. A picture's and a model's alike (2026-12-02). Needs the noise and `uTime`. */
+export const WADE_GLSL = /* glsl */ `
+vec3 wadeColour(vec3 col, vec3 light, float sea, vec3 p) {
+  float d = sea - p.y; // metres under the sea's surface
+  if (d <= 0.0) return col;
+  col = mix(col * 0.55, ${rgb(BODY_MATTER.water)} * light * 1.6, smoothstep(0.0, 0.7, d) * 0.75 + 0.15);
+  if (d < ${f(BODY_MATTER.foam)} * (0.7 + 0.6 * hash12(floor(p.xz * 24.0) + floor(uTime * 6.0)))) col = mix(col, vec3(0.72, 0.76, 0.78) * light, 0.7);
+  return col;
+}
+`;
+
 export const BODY_MATTER_GLSL = /* glsl */ `
+${WAVER_GLSL}
+${WADE_GLSL}
 uniform mat4 projectionMatrix; // (the vertex stage has it; a pixel needs it for its own depth)
 varying vec4 vGround; // the sea's surface (world y; far below: none), metres the ground takes the feet into, what ground (SINKS, from 1), the feet's height
 uniform vec3 uCoatCol; // the realm's matter on what faces up (render/coat.ts)
@@ -90,11 +110,7 @@ bool bodyGround(inout vec3 col, vec3 light) {
     if (h < line) return false;
     if (h < line + 0.03) col = mix(col, sinkColour(vGround.z) * light, 0.75);
   }
-  float d = vGround.x - vWorld.y; // metres under the sea's surface
-  if (d > 0.0) {
-    col = mix(col * 0.55, ${rgb(BODY_MATTER.water)} * light * 1.6, smoothstep(0.0, 0.7, d) * 0.75 + 0.15);
-    if (d < ${f(BODY_MATTER.foam)} * (0.7 + 0.6 * hash12(floor(vWorld.xz * 24.0) + floor(uTime * 6.0)))) col = mix(col, vec3(0.72, 0.76, 0.78) * light, 0.7);
-  }
+  col = wadeColour(col, light, vGround.x, vWorld); // the sea it wades in
   return true;
 }
 
@@ -102,7 +118,7 @@ bool bodyGround(inout vec3 col, vec3 light) {
 vec2 bodyWaver(vec2 uv) {
   if (vWorld.y >= vGround.x) return uv;
   float texel = 1.0 / float(textureSize(uAtlas, 0).x);
-  return vec2(clamp(uv.x + floor(sin(vWorld.y * 26.0 + uTime * 3.5) * 1.5 + 0.5) * texel, vCell.x, vCell.z), uv.y);
+  return vec2(clamp(uv.x + bodyWaverTexels(vWorld.y) * texel, vCell.x, vCell.z), uv.y);
 }
 
 /** The realm's matter lies on what of the outline faces up. */

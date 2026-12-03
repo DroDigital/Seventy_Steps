@@ -43,10 +43,11 @@ import type { Sampler, SampleEcho, SampleLife } from './sampler';
 
 export type Surface = 'water' | 'stone' | 'road' | 'dirt';
 
-const STEPS: Record<Surface, SampleSetId> = { water: 'stepWater', stone: 'stepStone', road: 'stepRoad', dirt: 'stepDirt' };
+export const STEPS: Record<Surface, SampleSetId> = { water: 'stepWater', stone: 'stepStone', road: 'stepRoad', dirt: 'stepDirt' }; // (a creature's tread is taken from the same: creatureSteps.ts)
 const SWING_LEAD = 4; // frames before a blow lands that its whoosh is heard
 const TICK = 0.05; // seconds: a frame this soon after the body last moved is a frame between two simulation steps, drawn faster than 60 Hz (render/footfalls.ts TICKS_BETWEEN)
 const SWING_RANGE = 26; // metres a creature's swing carries
+const TELL_RANGE = 34; // ...and the sound that announces its blow from afar (2026-12-02)
 
 /** What the ground is at (x, y, z): the arena's flags are stone. */
 export function surfaceAt(g: Game, x: number, y: number, z: number): Surface {
@@ -80,6 +81,9 @@ export function attackSound(rosterId: string | undefined, move: string): AttackS
   const own = mine?.[move as AttackId] ?? mine?.[of];
   return own ? { gain: 0.8, ...base, set: own } : base;
 }
+
+/** The sound that announces creature `rosterId`'s attack `move` as its wind-up begins (2026-12-02: a standard enemy's blow from afar is heard before it is seen, in time to turn to it). */
+export const tellSound = (rosterId: string | undefined, move: string): SampleSetId | undefined => (rosterId ? soundOf(rosterId)?.tells?.[move as AttackId] : undefined);
 
 /** Whether a move running `frame` (at `was` the frame before, or a new move) has just reached `at`. */
 export const reached = (at: number, frame: number, was: number | null): boolean => frame >= at && (was === null || was < at);
@@ -189,6 +193,11 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.lob, a.frame, prev)) hand('lob');
       }
       if (!player && def.hit?.unblockable && prev === null) warn(transform.get(id)!.pos); // a grab: no guard will stop it
+      const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
+      if (tell) {
+        const { gain, pan } = place(transform.get(id)!.pos, TELL_RANGE);
+        if (gain > 0) play(tell, gain * 0.9, pan, Math.max(0.55, Math.min(1.2, 1.25 - 0.25 * (body.get(id)?.radius ?? 0.5))), dullness(gain));
+      }
       const strike = player ? undefined : strikeFrame(def);
       if (strike !== undefined && reached(strike, a.frame, prev)) {
         const sound = attackSound(g.ecs.c.dread.get(id)?.id, a.move); // its jaws, its claws, its lash, its spit (round 20)

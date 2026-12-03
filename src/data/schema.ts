@@ -95,9 +95,9 @@ export const LIBRARY_IDS = [
   'cave_in',
 ] as const;
 export type LibraryId = (typeof LIBRARY_IDS)[number];
-/** A blow of the library, or a horror's own (2026-11-24: data/bossMoves.ts, every horror's moveset its own). */
+/** A blow of the library, or a creature's own (2026-11-24: data/bossMoves.ts, every horror's moveset its own; 2026-12-02: data/foeMoves.ts, the standard enemies'). */
 export type AttackId = LibraryId | OwnAttackId;
-/** Every attack there is: the library's, then the horrors' own. */
+/** Every attack there is: the library's, then the creatures' own. */
 export const ATTACK_IDS: readonly AttackId[] = [...LIBRARY_IDS, ...OWN_IDS];
 
 /** Boss reality hooks (spec §3E). */
@@ -200,6 +200,12 @@ export interface AssemblyRecipe {
   glow?: Glow;
 }
 
+/** A creature's 3D model (docs/CREATURE_MODELS.md): the baked asset drawn when models are on, beside the `sprite` or `assembly` the game draws until the switch flips. Its size and capsule are still the sprite's or the assembly's (data/bodies.ts). */
+export interface ModelRecipe {
+  asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for
+  skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
+}
+
 export interface Stats {
   hp: number;
   poise: number;
@@ -260,6 +266,7 @@ export interface EntityDef {
   canonLooks: boolean; // false where Lovecraft barely describes it
   sprite?: SpriteRecipe;
   assembly?: AssemblyRecipe;
+  model?: ModelRecipe;
   behavior: Behavior;
   stats: Stats;
   resist?: readonly DamageType[];
@@ -278,6 +285,7 @@ export interface EntityOverride {
   name?: string;
   sprite?: Partial<SpriteRecipe>;
   assembly?: Partial<AssemblyRecipe>;
+  model?: Partial<ModelRecipe>;
   behavior?: Partial<Behavior>;
   stats?: Partial<Stats>;
   resist?: readonly DamageType[];

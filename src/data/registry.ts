@@ -32,6 +32,7 @@ export function applyOverride(def: EntityDef, o: EntityOverride): EntityDef {
     name: o.name ?? def.name,
     sprite: o.sprite ? spriteOf(def.sprite, o.sprite) : def.sprite,
     assembly: o.assembly ? ({ ...def.assembly, ...o.assembly } as AssemblyRecipe) : def.assembly,
+    model: def.model && o.model ? { ...def.model, ...o.model } : def.model, // (a variant wears another skin of its base's model: docs/CREATURE_MODELS.md)
     behavior: o.behavior ? ({ ...def.behavior, ...o.behavior } as Behavior) : def.behavior,
     stats: { ...def.stats, ...o.stats },
     resist: o.resist ?? def.resist,

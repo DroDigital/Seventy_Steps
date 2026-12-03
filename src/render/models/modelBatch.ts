@@ -1,0 +1,132 @@
+/**
+ * Every creature of one model drawn at once (docs/CREATURE_MODELS.md, "Drawing"): an instanced mesh for each level of detail, in
+ * the world's material with its skinning block (shaders/skin.ts), and a float texture with a row for each creature: its state and
+ * its bones' places in the world. The same geometry is drawn again, depth only and by its far faces, into the moon's, the
+ * lantern's and the lamps' shadow maps (render/silhouetteCasters.ts), so a body casts its own shape and takes its own shadow. A form
+ * (the bodiless plan) is drawn the same way from its ribbons laid out as one level (formRibbons.ts), both faces, and casts nothing.
+ */
+
+import * as THREE from 'three';
+import { CAST } from '../../data/fxTuning';
+import { BLOOD, goreOf } from '../../data/gore';
+import { castSilhouettes } from '../silhouetteCasters';
+import { SKIN_CAST_FRAG, SKIN_CAST_VERT, SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
+import { UV_PER_TEXTURE } from '../textures';
+import { createWorldMaterial } from '../worldMaterial';
+import { formOf, isForm } from './formRibbons';
+import type { CreatureModel, ModelLod } from './modelFormat';
+import { morphOffsets } from './modelMorphs';
+import { partJoints } from './modelParts';
+import { MODELS, type ModelFilter } from './modelSwitch';
+
+export interface ModelBatch {
+  readonly model: CreatureModel;
+  /** A row's floats: `SKIN_HEADER` texels of state, then eight floats a bone (modelPose.ts `skinTexels`). */
+  readonly rows: Float32Array;
+  /** Floats to a row. */
+  readonly stride: number;
+  readonly material: THREE.ShaderMaterial;
+  begin(): void;
+  /** A creature to draw at level of detail `lod`: its row, or -1 when the batch is full. */
+  put(lod: number): number;
+  finish(): void;
+  /** Triangles asked of the picture this frame (not the shadow maps'). */
+  readonly triangles: number;
+}
+
+function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[]): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(lod.pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(lod.nrm, 4, true));
+  geo.setAttribute('uv', new THREE.BufferAttribute(lod.uv, 2, true));
+  const shade = new Uint8Array(lod.verts * 3);
+  for (let i = 0; i < lod.verts; i++) shade[i * 3] = shade[i * 3 + 1] = shade[i * 3 + 2] = lod.ao[i];
+  geo.setAttribute('color', new THREE.BufferAttribute(shade, 3, true)); // the occlusion baked into each vertex, as the world's vertex colours are
+  geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(lod.bones, 4, false));
+  geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(lod.weights, 4, true));
+  geo.setAttribute('aPart', new THREE.BufferAttribute(lod.part, 1, false));
+  morphs.forEach((m, i) => geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(m, 3))); // a soft body's (shaders/skin.ts SKIN_MORPHS: four, the absent ones none)
+  for (let i = morphs.length; morphs.length > 0 && i < 4; i++) geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(new Float32Array(lod.verts * 3), 3));
+  const row = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aRow', row);
+  geo.setIndex(new THREE.BufferAttribute(lod.index, 1));
+  geo.instanceCount = 0;
+  return { geo, row };
+}
+
+export function pageTexture(model: CreatureModel, page: number, filter: ModelFilter): THREE.DataTexture {
+  const p = model.pages[page];
+  const tex = new THREE.DataTexture(p.rgba, p.size, p.size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.name = `creature:${model.id}:${p.name}`;
+  tex.magFilter = filter === 'bilinear' ? THREE.LinearFilter : THREE.NearestFilter;
+  tex.minFilter = filter === 'bilinear' ? THREE.LinearMipmapLinearFilter : THREE.NearestMipmapNearestFilter;
+  tex.generateMipmaps = true;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** A batch of `model` in the skin `skin` (its variant's pages), for at most `capacity` creatures at once. `wrong`: how far its tier refuses to hold its shape (render/eldritch.ts). */
+export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin: string, capacity: number, filter: ModelFilter, wrong = 0): ModelBatch {
+  const stride = (SKIN_HEADER + model.bones.length * 2) * 4;
+  const rows = new Float32Array(stride * capacity);
+  const bones = new THREE.DataTexture(rows, stride / 4, capacity, THREE.RGBAFormat, THREE.FloatType);
+  bones.magFilter = bones.minFilter = THREE.NearestFilter;
+  bones.generateMipmaps = false;
+  const page = pageTexture(model, (model.skins[skin] ?? model.skins.base)[0], filter);
+  const form = isForm(model) ? formOf(model) : null;
+  const material = createWorldMaterial({ texture: 'flesh', vertexColors: true, character: 'creature', skinned: true, form: !!form, coat: !form, uvScale: [UV_PER_TEXTURE, UV_PER_TEXTURE], eldritch: wrong, bodyScale: model.height });
+  material.uniforms.uMap.value = page;
+  material.uniforms.uBones.value = bones;
+  material.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
+  const spilt = goreOf(model.id)[1];
+  if (spilt !== 'none') (material.uniforms.uGore.value as THREE.Color).setRGB(...BLOOD[spilt]); // what its wounds and stumps show (data/gore.ts)
+  const joints = Array.from({ length: SKIN_PARTS.most }, (_, i) => { // each part's joint: what is cut away is drawn there (shaders/skin.ts)
+    const j = partJoints(model)[i];
+    return j ? new THREE.Vector4(j.at[0], j.at[1], j.at[2], j.bone) : new THREE.Vector4();
+  });
+  material.uniforms.uJoint.value = joints;
+  const soft = model.lods.map((_, i) => morphOffsets(model, i));
+  if ((soft[0]?.length ?? 0) > 0) material.defines = { ...material.defines, SKIN_MORPHS: '' };
+  const cast = new THREE.ShaderMaterial({
+    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
+    vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
+    defines: (soft[0]?.length ?? 0) > 0 ? { SKIN_MORPHS: '' } : {},
+  });
+  const levels = (form ? [form.lod] : model.lods).map((lod, i) => {
+    const { geo, row } = geometryOf(lod, capacity, form ? [] : soft[i]);
+    if (form) geo.setAttribute('aForm', new THREE.BufferAttribute(form.form, 3));
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
+    mesh.name = `creature:${model.id}:${skin}`;
+    scene.add(mesh);
+    if (!form) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
+    return { geo, row, mesh, tris: lod.tris };
+  });
+  let used = 0;
+  let triangles = 0;
+  return {
+    model, rows, stride, material,
+    get triangles() { return triangles; },
+    begin() {
+      used = 0;
+      triangles = 0;
+      for (const l of levels) l.geo.instanceCount = 0;
+    },
+    put(lod) {
+      if (used >= capacity) return -1;
+      const l = levels[Math.min(lod, levels.length - 1)];
+      l.row.setX(l.geo.instanceCount++, used);
+      triangles += l.tris;
+      return used++;
+    },
+    finish() {
+      for (const l of levels) {
+        l.mesh.visible = l.geo.instanceCount > 0;
+        if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
+      }
+      if (used > 0) bones.needsUpdate = true;
+      material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
+    },
+  };
+}
