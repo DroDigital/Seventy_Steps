@@ -220,7 +220,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         const y = tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + (hover > 0 ? hover + 0.2 * Math.sin(time * 2 + id) : 0);
         const flash = FEEDBACK.flashLevel * Math.max(0, 1 - (time - (hitAt.get(id) ?? -Infinity)) / FEEDBACK.flashSeconds);
         const [voice, deep] = [presence.voice(id, time), presence.deep(id)]; // a horror's voice and how far into its fight it is, worn by its picture (round 83)
-        if (look && def.model && models.draw({ id, cid, variant, def, look, x, y, z, yaw, alpha, flash, weird: g.ecs.c.phantom.has(id) ? PHANTOM_WEIRD : 0, sky: roofs.sky(id, roofedAt(x, z), time), realm, out: glow.mistLook(id, time) })) { // a body, not a picture (docs/CREATURE_MODELS.md)
+        if (look && def.model && models.draw({ id, cid, variant, def, look, x, y, z, yaw, alpha, flash, weird: g.ecs.c.phantom.has(id) ? PHANTOM_WEIRD : 0, sky: roofs.sky(id, roofedAt(x, z), time), realm, out: glow.mistLook(id, time), wade: grounds.of(id, x, y, z, hover)[0] })) { // a body, not a picture (docs/CREATURE_MODELS.md); the sea it wades in, as the picture is told it
           roofSeen.add(id);
           painted.set(id, models.size(id)?.across ?? 1);
           continue;
