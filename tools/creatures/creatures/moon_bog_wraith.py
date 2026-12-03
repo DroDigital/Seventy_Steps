@@ -37,7 +37,7 @@ TIP = (0.625, 1.06, 0.125)
 RINGS = [(1.47, 0.19, 0.10), (1.30, 0.155, 0.11), (1.10, 0.14, 0.10), (0.95, 0.17, 0.13), (0.62, 0.28, 0.24), (0.32, 0.40, 0.36), (0.10, 0.48, 0.44)]
 # the gown's panels: (the angle of its middle from ahead toward its left, where its top begins, where its tip ends): ragged, nowhere mirrored
 PANELS = [(0, 1.47, 0.16), (45, 1.40, 0.22), (90, 1.29, 0.13), (135, 1.40, 0.25), (180, 1.47, 0.12), (225, 1.40, 0.19), (270, 1.29, 0.27), (315, 1.40, 0.15)]
-SHARE = 0.78  # of its eighth of the round each panel covers: the rest is gap, so no two panels meet
+SHARE = 0.88  # of its eighth of the round each panel covers: the rest is gap, so no two panels meet (0.78 at the block-out read as strips)
 SKIRT_AT = (0.95, 0.62, 0.32)  # the joints of each panel's chain, by height
 
 
@@ -93,7 +93,7 @@ PARTS = {  # what the game reads: what performs its blows (data/foeMoves*.ts `by
 # The layers beside its ribbons (formbuild.py writes them into the file; src/data/formTuning.ts holds how strong each is in the game):
 # its light where a face would be and at its fingertips, the mist its hems shed, and what of it shimmers.
 FORM = {
-    'light': [{'anchor': 'face', 'colour': '#2BFFA0', 'size': 1.0}, {'anchor': 'palmL', 'colour': '#2BFFA0', 'size': 0.45},
+    'light': [{'anchor': 'face', 'colour': '#2BFFA0', 'size': 0.6}, {'anchor': 'palmL', 'colour': '#2BFFA0', 'size': 0.45},
               {'anchor': 'palmR', 'colour': '#2BFFA0', 'size': 0.45}],
     'matter': {'kind': 'mist', 'from': [f'gown{k}' for k in range(len(PANELS))] + ['sleeveL', 'sleeveR'], 'at': 'tip'},
     'distortion': {'kind': 'shimmer', 'parts': ['veil', 'armL', 'armR', 'head']},
@@ -129,21 +129,21 @@ def ribbons(sk) -> list[Ribbon]:
     sleeves, and the light where a face would be. Each row's two ends ride their bones (formkit.py)."""
     out = []
     for k, (angle, top, tip) in enumerate(PANELS):
-        out.append(Ribbon(f'gown{k}', 'veil', panel_rows(RINGS, np.radians(angle), SHARE * np.pi / 8, top, tip, gown_skin, rows=15, veil=(0.66, 0.5, 0.0), seed=k)))
+        out.append(Ribbon(f'gown{k}', 'veil', panel_rows(RINGS, np.radians(angle), SHARE * np.pi / 8, top, tip, gown_skin, rows=15, veil=(0.86, 0.7, 0.0), seed=k, point=0.2)))
     crown = [(0.0, 1.80, 0.088), (0.0, 1.865, 0.055), (0.0, 1.885, 0.0), (0.0, 1.85, -0.07), (0.0, 1.76, -0.115), (0.0, 1.64, -0.13),
              (0.0, 1.52, -0.145), (0.0, 1.40, -0.165), (0.0, 1.30, -0.185), (0.0, 1.20, -0.20)]
     out.append(Ribbon('crown', 'head', path_rows(crown, [0.15, 0.18, 0.19, 0.19, 0.19, 0.19, 0.22, 0.25, 0.25, 0.18], across=(1, 0, 0),
                                                   skin=_crown, veil=(0.82, 0.62, 0.0), seed=11)))
     for side, s in (('L', 1), ('R', -1)):
-        beside = [(s * 0.088, 1.80, 0.05), (s * 0.095, 1.72, 0.055), (s * 0.10, 1.64, 0.05), (s * 0.105, 1.56, 0.06), (s * 0.115, 1.48, 0.10)]
-        out.append(Ribbon('lock' + side, 'head', path_rows(beside, [0.05, 0.055, 0.055, 0.05, 0.03], across=(s * 0.45, 0, -0.9),
+        beside = [(s * 0.108, 1.80, 0.04), (s * 0.115, 1.72, 0.045), (s * 0.118, 1.64, 0.04), (s * 0.12, 1.56, 0.05), (s * 0.125, 1.48, 0.09)]  # the hood's sides, outside its crown
+        out.append(Ribbon('lock' + side, 'head', path_rows(beside, [0.10, 0.12, 0.12, 0.10, 0.05], across=(s * 0.12, 0, -1.0),
                                                             skin=lambda p: {'head': 1.0} if p[1] > 1.60 else {'head': 0.5, 'neck': 0.5}, veil=(0.8, 0.6, 0.15), seed=12 + s)))
         f = (lambda p: p) if s > 0 else mx
         arm = [f(SHOULDER), f((0.265, 1.37, 0.022)), f(ELBOW), f((0.455, 1.205, 0.072)), f(WRIST), f((0.59, 1.09, 0.115)), f(TIP)]
         bones = ['arm' + side, 'arm' + side, ('arm' + side, 'fore' + side), 'fore' + side, ('fore' + side, 'hand' + side), 'hand' + side, 'hand' + side]
         out.append(Ribbon('arm' + side, 'arm' + side, path_rows(arm, [0.075, 0.07, 0.06, 0.055, 0.05, 0.06, 0.02], across=(0, 0.7, 0.7),
                                                                  skin=_by(arm, bones), veil=(0.9, 0.9, 0.6), seed=20 + s), glow=0.25))
-        sleeve = [f((0.385, 1.262, 0.052)), f((0.45, 1.205, 0.07)), f((0.515, 1.15, 0.09)), f(WRIST)]
+        sleeve = [f((0.30, 1.345, 0.03)), f((0.385, 1.262, 0.052)), f((0.45, 1.205, 0.07)), f((0.515, 1.15, 0.09)), f(WRIST)]  # from mid upper arm (look pass 1)
         out.append(Ribbon('sleeve' + side, 'arm' + side, _sleeve_rows(sleeve, side, s), light=False))
     out.append(Ribbon('face', 'head', path_rows([(0.0, 1.775, 0.078), (0.0, 1.70, 0.083), (0.0, 1.625, 0.075)], [0.105, 0.11, 0.07], across=(1, 0, 0),
                                                 skin=lambda p: {'head': 1.0}, veil=(0.9, 0.9, 0.9), seed=30), light=True))
@@ -195,12 +195,14 @@ def _by(points, bones):
 def _sleeve_rows(top, side, s):
     """A sleeve: its upper edge along the forearm's underside, its lower edge hanging, deeper toward the wrist, on the sleeve's own bone."""
     rows = []
-    depths = [0.07, 0.17, 0.25, 0.28]
+    depths = [0.06, 0.13, 0.21, 0.29, 0.34]
     for i, p in enumerate(top):
         p = np.asarray(p, float)
         hang = p + np.array([s * 0.03, -depths[i], 0.01])
         along = i / (len(top) - 1)
-        rows.append(((p, {'fore' + side: 1.0}, 0.8, along), (hang, {'sleeve' + side: 0.85, 'fore' + side: 0.15}, 0.25, along)))
+        upper = {'arm' + side: 1.0} if i == 0 else {'fore' + side: 1.0}  # its first row on the upper arm, the rest on the forearm
+        low = {'arm' + side: 0.5, 'sleeve' + side: 0.5} if i == 0 else {'sleeve' + side: 0.85, 'fore' + side: 0.15}
+        rows.append(((p, upper, 0.9, along), (hang, low, 0.55, along)))  # (look pass 3: at 0.3 its hang was smoke)
     return rows
 
 

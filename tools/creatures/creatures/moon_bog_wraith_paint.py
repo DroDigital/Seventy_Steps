@@ -47,7 +47,7 @@ def paint(ribs, page, skin='base', seed=7):
         else:
             threads = _threads(rng, w, max(8, w // 2))[None, :] * 0.06 + rng.normal(0, 0.025, (h, w))
             base = SKIN if r.part.startswith('arm') and r.name.startswith('arm') else CLOTH
-            fold = 0.55 * (1 - edge) ** 2 + 0.35 * Y ** 1.5  # greyer toward its edges and its hem
+            fold = np.clip(0.85 * (1 - edge) ** 1.6 + 0.4 * Y ** 1.5, 0, 1)  # greyer toward its edges and its hem: its folds (look pass 1)
             col = base[None, None] * (1 - fold[..., None]) + FOLD[None, None] * fold[..., None]
             col = col + threads[..., None]
             col = col * (1 - 0.35 * np.clip(Y - 0.75, 0, 1)[..., None]) + SHADOW[None, None] * 0.35 * np.clip(Y - 0.75, 0, 1)[..., None]
