@@ -135,14 +135,21 @@ Walls") on 2026-12-02. The tale's drove is found as bones; the game's troglodyte
   nothing short of utter idiocy, cretinism, or primitive semi-apedom." "The quadruped things—with their occasional recruits from the
   biped class—had been kept in stone pens". "All the bones were gnawed, mostly by rats, but somewhat by others of the half-human drove."
   The skeletons lie "invariably in postures of daemoniac frenzy".
+- Alive, in Delapore's dream: "a white-bearded daemon swineherd drove about with his staff a flock of fungous, flabby beasts whose
+  appearance filled me with unutterable loathing"; dreamed again, "the swineherd with his unmentionable fungous beasts wallowing in
+  filth", and nearer, "Then I did observe the flabby features of one of them". Of what lay below: "There had been great herds of
+  them, evidently fattened on the coarse vegetables"; "some of the skeleton things must have descended as quadrupeds through the
+  last twenty or more generations".
 - Delapore, gone down to what his line was, is found "crouching in the blackness over the plump, half-eaten body of Captain Norrys",
   babbling down the ages to "Ungl . . . nngl . . . rrrlh . . . chchch".
 - Its field note (unchanged): "pale, grey-eyed, and long since unable to say what they descend from."
 
 **Where the tale chose** (the author's rule of 2026-12-03, as the corpse's): the drove are "The quadruped things—with their occasional
 recruits from the biped class", yet "in every case definitely human": so it goes on all fours, a man's body carried as a beast's, its
-hands for forefeet, and rears onto its legs only to flail. Its frames draw it standing, gaunt, bone-pale and bald in a ragged loincloth:
-the tale makes it a quadruped and says nothing of the rest, which is kept. Its field note decided nothing; no number of its blows changed.
+hands for forefeet, and rears onto its legs only to flail. And it is the herd's beast, "evidently fattened", "fungous, flabby": heavy
+and soft, its flesh fungous and its features slack, filthy from the pens. Its frames draw it standing and gaunt, bone-pale and bald in a
+ragged loincloth: the tale sets aside the standing and the gauntness; the pallor fits "fungous", and the bald head and the loincloth, of
+which it says nothing, are kept (nothing explicit on a bare body). Its field note decided nothing; no number of its blows changed.
 
 **Its moveset.** It struck the library's bite and grab (2.3 of power); now six blows of its own, five it may open with. Its chain is
 built on the sweep and the bite, not the library's chain (tests/standardFoes keeps the troglodyte off it).

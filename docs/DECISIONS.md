@@ -1254,9 +1254,9 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   racial caricature is modelled, and nothing explicit on a bare body. Its field note (`data/bestiaryNotes.ts`, translated in
   `lang/story/*/creatures.ts`) and any other words not recorded that tell its look are rewritten to its model by whoever models it; no
   recorded line changes (none speaks of these creatures' looks). So the cultist is the bayou's worshipper (above, his field note rewritten
-  now); the troglodyte goes on all fours, the drove's "quadruped things" (its staging, no number changed); the rats' line under UNMADE no
-  longer says fire turns them, which only their field note said; of the corpse's Part III only the knocking is kept, its thing drawn as a
-  caricature. Each creature's sheet says where its tale chose.
+  now); the troglodyte goes on all fours, the drove's "quadruped things", and is the herd's "fattened", "fungous, flabby" beast where its
+  frames are gaunt (no number changed); the rats' line under UNMADE no longer says fire turns them, which only their field note said; of
+  the corpse's Part III only the knocking is kept, its thing drawn as a caricature. Each creature's sheet says where its tale chose.
 - **The exceptions** (`EXCEPT` in tests/foeMovesets.test.ts, the reasons in the sheet): the rat swarm (a swarm: one blow, its hundred mouths;
   the brain lets a swarm repeat it, systems/foeChoice.ts, where "never twice running" would leave it mute after its first bite), and, as their
   blows are written, those that work on the mind alone (tests/foesStrike's `MIND_ONLY`). Each strikes only blows of its own and keeps the budget; the set's shape
