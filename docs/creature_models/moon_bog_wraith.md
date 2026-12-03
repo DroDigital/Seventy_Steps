@@ -74,3 +74,38 @@ Each pass photographed in the game (the arena, 400x225, four sides and a quarter
 ![by lantern](moon_bog_wraith_turn_lantern.png)
 
 Four sides and a quarter (front, left, back, three-quarter, right; the model above its sprite), by moon, then lantern.
+
+## Proof (§13)
+
+**Its blows at their strike frames, the fight's volumes over it** (`creature_shots.mjs strike <move> --volumes`; the pipes, the
+beckoning, the drowning): the pipes raise a hand to the face as to a flute, the beckoning holds both arms out, the drowning's arms
+close in the hit sphere (red) before it. The pipes and the beckoning take the mind and pull; they have no hit sphere.
+
+![strikes](moon_bog_wraith_strikes.png)
+
+**A blade through it** (`cut light1`, frames 1, 3, 8 and 45 after the blow lands; then `--kill`, 4 and 20): the cane passes
+through; along its path the veil thins, then is whole again by frame 45 (0.7 s). Nothing is severed and nothing bleeds. At 400x225
+the parting is faint: it reads as the veil wavering more than as a cut held open. Killed, it goes up as its mist (the green motes)
+over the death's own light.
+
+![cut](moon_bog_wraith_cut.png)
+
+**Videos** (scratch only, not committed): each blow and the death beside the sprite, by moon. In the death it sinks with its hems
+spread, thins from its tips and is mist by 1.5 s, as the sprite dissolves.
+
+**Size and load**: `moon_bog_wraith.s7m` 150,580 bytes (67,607 gzipped), against the ghoul's 400,264 (255,016); read and laid out in
+3.5 ms in Node (the ghoul's read: 9.2 ms). It has no texture pages beyond its one small page, no levels of detail.
+
+**Cost a frame** (`bench_models.mjs crowd`, the arena, SwiftShader in software: a ratio, not a frame rate):
+
+| wraiths | sprites ms | model ms | draws (sprites / model) | its triangles |
+|---|---|---|---|---|
+| 1 | 245.0 | 236.8 | 16 / 17 | 302 |
+| 4 | 246.2 | 237.7 | 16 / 17 | 1,208 |
+| 8 | 253.9 | 275.8 | 16 / 17 | 2,416 |
+
+One draw for all of them (the ribbons), as promised. Eight cost about 9% more than eight sprites in software, where a frame's cost is
+the pixels it fills: a wraith is seen through, so every pixel of it is drawn over the ground behind it.
+
+**What I could not judge**: how its dither reads on a real screen at speed (the videos are software frames at 30 a second); whether
+the parted veil is plain enough in the heat of a fight (it is faint at 400x225).
