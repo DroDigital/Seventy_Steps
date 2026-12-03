@@ -38,7 +38,8 @@ def paint(surf, kit, skin, mod, sk):
     fine = kit.noise(22.0, seed=7, octaves=2)
     col = mix(INK, DEEP, smooth(0.2, -0.7, up) * 0.8 + (1 - surf.ao) * 0.6)
     bands = np.abs(np.sin(swirl * 9.0 + p[..., 1] * 4.0))
-    col = mix(col, DRIFT, 0.75 * smooth(0.8, 0.98, bands) * smooth(0.35, 0.6, swirl))
+    stir = smooth(0.8, 0.98, bands) * smooth(0.35, 0.6, swirl)
+    col = mix(col, DRIFT, 0.75 * stir)
 
     # 2. wet: a gloss where it faces up, broken by the skin's slow ripples
     gloss = smooth(0.35, 0.95, up) * smooth(0.45, 0.75, fine)
@@ -49,10 +50,19 @@ def paint(surf, kit, skin, mod, sk):
     col = np.where(thread[..., None], mix(col, THIN, 0.35 + 0.5 * out), col)
 
     # 4. the light held in it: sparse motes, lit of themselves, more of them deep in the mass than in the threads
-    spot, sid = kit.cells(9.0, seed=11)
-    held = (spot < 0.08 + 0.05 * sid) & (sid > 0.72) & ~thread
-    col = np.where(held[..., None], mix(col, MOTE, 0.85 * smooth(0.12, 0.0, spot)), col)
-    glow = np.where(held, 0.75 * smooth(0.12, 0.02, spot), 0.0)
+    # (points in the body's space, 20 cm apart: a texel's distance is to a point that may lie a little off the skin, so each mote
+    # shows as a disc of 3 to 10 cm, a handful of texels, enough to be seen at play distance)
+    spot, sid = kit.cells(5.0, seed=11)
+    held = (spot < 0.2 + 0.12 * sid) & (sid > 0.5) & ~thread
+    col = np.where(held[..., None], mix(col, MOTE, 0.95 * smooth(0.32, 0.0, spot)), col)
+    glow = np.where(held, smooth(0.32, 0.04, spot), 0.0)
+    # the stirred ink itself holds the faintest of that light, so the mass is not a hole in the night
+    glow = np.maximum(glow, 0.18 * stir * ~thread)
+
+    # 5. the drops at its threads' ends hold a little of the same light, as the frames' tentacles glow
+    end = thread & (out > 0.78)
+    col = np.where(end[..., None], mix(col, MOTE, 0.55 * smooth(0.78, 0.95, out)), col)
+    glow = np.where(end, np.maximum(glow, 0.5 * smooth(0.78, 0.95, out)), glow)
     return np.clip(col, 0, 1) * surf.mask[..., None], glow * surf.mask
 
 

@@ -55,12 +55,18 @@ def alive(period, rate=1.0, size=1.0, ends=0):
     return layer
 
 
-def threads(c, frame, ease='cr', lift=0.0, curl=0.0, trail=0.0, swing=0.0, only=None, out=None):
+def threads(c, frame, ease='cr', lift=0.0, curl=0.0, trail=0.0, swing=0.0, only=None, out=None, stretch=None):
     """Keys every thread (or `only` those) at `frame`: the root's lift, the curl down its length, its trail behind, its swing aside;
-    `out` (metres out, metres up) carries each root with a flank that spreads."""
-    from being_from_beyond import THREADS
+    `out` (metres out, metres up) carries each root with a flank that spreads; `stretch` (metres) draws each of its first two lengths
+    out further: it is semi-fluid, and a thread lashed out is drawn thinner and longer."""
+    from being_from_beyond import THREADS, thread_points
     for i in range(N) if only is None else only:
         keys = {f't{i}0': (lift, swing, trail), f't{i}1': (curl, 0.0, trail * 0.6), f't{i}2': (curl * 1.3, 0.0, trail * 0.5)}
+        if stretch is not None:
+            p = thread_points(i)
+            for k in (1, 2):
+                way = (p[k] - p[k - 1]) / np.linalg.norm(p[k] - p[k - 1])
+                keys[f't{i}{k}_at'] = tuple(float(v) for v in way * stretch)
         if out is not None:
             a = THREADS[i][0] * pi / 180
             keys[f't{i}0_at'] = (out[0] * sin(a), out[1], out[0] * cos(a))
@@ -143,14 +149,14 @@ def death():
     c.key(18, morph_quiver=-1.0, morph_sag=0.35)
     c.key(28, morph_quiver=0.8)
     c.key(38, morph_quiver=-0.5)
-    c.key(52, 'in', core_at=(0.0, -0.32, 0.0), core=(3.0, 0.0, -2.0), morph_sag=0.75, morph_quiver=0.25, morph_spread=0.1)
-    c.key(60, morph_quiver=-0.15, core_at=(0.0, -0.34, 0.0))
-    c.key(frames, 'smooth', morph_quiver=0.0, core_at=(0.0, -0.36, 0.0), core=(3.0, 0.0, -2.0), morph_sag=0.8, morph_spread=0.1)
+    c.key(52, 'in', core_at=(0.0, -0.24, 0.0), core=(3.0, 0.0, -2.0), morph_sag=0.6, morph_quiver=0.25, morph_spread=0.1)
+    c.key(60, morph_quiver=-0.15, core_at=(0.0, -0.25, 0.0))
+    c.key(frames, 'smooth', morph_quiver=0.0, core_at=(0.0, -0.26, 0.0), core=(3.0, 0.0, -2.0), morph_sag=0.65, morph_spread=0.1)
     threads(c, 0)
     threads(c, 10, 'out', lift=12.0, curl=-10.0)
     threads(c, 40, lift=24.0, curl=4.0)
-    threads(c, 54, 'in', lift=36.0, curl=10.0)
-    threads(c, frames, 'smooth', lift=40.0, curl=12.0)
+    threads(c, 54, 'in', lift=28.0, curl=16.0)
+    threads(c, frames, 'smooth', lift=30.0, curl=18.0)
     return c
 
 
@@ -188,12 +194,12 @@ def quiver():
     c.key(h0, 'snap', core_at=(0.0, 0.02, 0.0), morph_gather=0.0, morph_sag=0.25)
     c.key(h1, core_at=(0.0, 0.0, 0.0), morph_sag=0.25)
     c.key(frames, 'smooth', core_at=(0.0, 0.0, 0.0), morph_sag=0.0)
-    threads(c, 0)
-    threads(c, 30, 'smooth', lift=-8.0, curl=10.0)
-    threads(c, h0 - 2, 'snap', lift=34.0, curl=8.0)
-    threads(c, h1, lift=30.0, curl=6.0)
-    threads(c, h1 + 12, lift=12.0, curl=4.0)
-    threads(c, frames, 'smooth')
+    threads(c, 0, stretch=0.0)
+    threads(c, 30, 'smooth', lift=-8.0, curl=10.0, stretch=0.0)
+    threads(c, h0 - 2, 'snap', lift=32.0, curl=24.0, stretch=0.12)
+    threads(c, h1, lift=28.0, curl=20.0, stretch=0.11)
+    threads(c, h1 + 12, lift=14.0, curl=10.0, stretch=0.03)
+    threads(c, frames, 'smooth', stretch=0.0)
 
     def shake(f, ch):  # the threads shake as the jelly quivers, hardest while they are out
         out = bump(h0 - 6, h0, h1 + 6, f)

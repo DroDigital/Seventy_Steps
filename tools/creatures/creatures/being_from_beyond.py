@@ -33,7 +33,7 @@ THREADS = [  # each thread: where it leaves the mass's underside (degrees from a
     (20, 0.24, 0.78, 1.00, 1.00), (85, 0.28, 0.80, 0.85, 1.20), (140, 0.20, 0.76, 1.10, 0.80),
     (200, 0.26, 0.79, 0.92, 1.05), (250, 0.27, 0.75, 1.02, 0.75), (312, 0.22, 0.78, 0.88, 1.15),
 ]
-SEGS = ((0.15, -0.22), (0.10, -0.20), (0.03, -0.17))  # each of a thread's three bones: out, then down; it droops to its end
+SEGS = ((0.10, -0.16), (0.02, -0.17), (-0.02, -0.14))  # each of a thread's three bones: out a little, then hanging and drawn back in under it, as a jelly's threads hang and no leg stands; well clear of the ground
 LOBES = {  # the mass is lopsided: lumps of jelly heaped and sagging off its core, each carried by its own bone
     'lobeF': ((0.10, 1.00, 0.30), (0.30, 0.26, 0.28)),
     'lobeB': ((-0.12, 1.22, -0.28), (0.32, 0.30, 0.30)),
@@ -81,7 +81,7 @@ def clay() -> Clay:
     for i in range(len(THREADS)):  # each thread drawn out of it, thick where it leaves the jelly, to a string with a knot in it
         p = thread_points(i)
         share = THREADS[i][3]
-        radii = (0.07 * share, 0.038, 0.022, 0.009)
+        radii = (0.055 * share, 0.03, 0.018, 0.008)
         for k in range(3):
             c.cone(f't{i}{k}', p[k], p[k + 1], radii[k], radii[k + 1], k=0.05 if k == 0 else 0.015)
         c.ball(f't{i}1', p[1] + 0.45 * (p[2] - p[1]), 0.032 + 0.005 * (i % 3), k=0.015)
