@@ -1,0 +1,65 @@
+/**
+ * The bodiless plan's ribbons in the world's material (`CREATURE_FORM` beside `CREATURE_MODEL`; render/models/formRibbons.ts lays
+ * them out, data/formTuning.ts holds their numbers). A ribbon is skinned as a body is (shaders/skin.ts); before that, where a blade
+ * has just passed (the row's wound texels, written by render/models/formViews.ts: where in the rest pose, how wide the gap is now,
+ * which way the blade went), the rest point is pushed off the blade's line, so the veils part and close again. After it, its
+ * normal is turned to the eye (a veil has two faces) and it shimmers along that normal, more toward its tip and in the lantern's
+ * light: the form's distortion, with no pass of the screen's own. In the fragment stage a ribbon is there by its veil, dithered by
+ * the screen's 4 x 4 pattern as the game dithers what is partly there (offset by its own seed, so two layers do not hide behind
+ * one pattern), ragged toward its tip by the texel, and thinned, flickering, where the lantern falls on it.
+ */
+
+import { FORM_FX } from '../../data/formTuning';
+import { SKIN_WOUNDS } from './skin';
+
+const glf = (n: number): string => n.toFixed(4);
+
+export const FORM_VERT = /* glsl */ `
+attribute vec3 aForm; // its veil, how far along its strip, a seed of its own
+varying vec3 vForm;
+uniform vec3 uLanternPos;
+
+/** A rest point pushed off the line of each blade that has just passed through (formViews.ts), as far as its gap is open now. */
+vec3 formParted(vec3 p, int row) {
+  for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) {
+    vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, row), 0);
+    if (w.w <= 0.0) continue;
+    vec4 d = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at + 1} + i * 2, row), 0);
+    vec3 r = p - w.xyz;
+    float along = dot(r, d.xyz);
+    vec3 off = r - d.xyz * along;
+    float dist = length(off);
+    float k = (1.0 - smoothstep(0.0, 2.2 * w.w, dist)) * (1.0 - smoothstep(0.6 * ${glf(FORM_FX.part.along)}, ${glf(FORM_FX.part.along)}, abs(along)));
+    p += off / max(dist, 1e-4) * w.w * k;
+  }
+  return p;
+}
+
+/** Its normal turned to the eye, and the shimmer of a veil along it. */
+void formShimmer(inout vec3 wp, inout vec3 wn) {
+  if (dot(wn, uCamPos - wp) < 0.0) wn = -wn;
+  float lamp = 1.0 + ${glf(FORM_FX.shimmer.lantern)} * clamp(1.0 - distance(wp, uLanternPos) / 5.0, 0.0, 1.0);
+  float wave = sin(uTime * ${glf(FORM_FX.shimmer.hertz * 6.2832)} + vForm.y * 9.0 + vForm.z * 23.0 + wp.y * 3.0) + 0.5 * sin(uTime * ${glf(FORM_FX.shimmer.hertz * 6.2832 * 2.3)} - vForm.y * 15.0);
+  wp += wn * wave * ${glf(FORM_FX.shimmer.metres)} * vForm.y * lamp;
+}
+`;
+
+export const FORM_FRAG = /* glsl */ `
+varying vec3 vForm;
+float formHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+/** Whether this point of a ribbon is there: its veil, frayed toward its tip, thinned in the lantern's light, against the dither. */
+void formVeil(vec2 uv, float lanternLuma) {
+  float keep = vForm.x;
+  float fray = smoothstep(0.62, 1.0, vForm.y) * ${glf(FORM_FX.veil.fray)};
+  keep -= fray * formHash(floor(uv * vec2(textureSize(uMap, 0))) * 0.73 + vForm.z * 17.0);
+  float troubled = smoothstep(${glf(FORM_FX.veil.reveal[0])}, ${glf(FORM_FX.veil.reveal[1])}, lanternLuma);
+  keep *= 1.0 - ${glf(FORM_FX.veil.lantern)} * troubled * (1.0 - ${glf(FORM_FX.veil.flicker)} * (0.5 + 0.5 * sin(uTime * 13.0 + vForm.y * 20.0 + vForm.z * 40.0)));
+  vec2 cell = mod(gl_FragCoord.xy + floor(vForm.z * 16.0) * vec2(1.0, 3.0), 4.0);
+  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  if (keep < (m[int(cell.x) + int(cell.y) * 4] + 0.5) / 16.0) discard;
+}
+`;

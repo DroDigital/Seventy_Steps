@@ -199,7 +199,7 @@ parts them."
 Nothing in the tale turns them, fire or a lantern, so its line under UNMADE no longer says fire turns it (the field note's words are its
 modeller's to mend; the game's `weak: ['fire']` stands, a rule of play).
 
-**Its exception** (tests/foeMovesets.test.ts `EXCEPT`): a swarm. Its hundred mouths are one blow, struck again and again as it floods over
+**Its exception** (tests/foeMovesets.test.ts `EXCEPT`): a swarm. Its many jaws are one blow, struck again and again as it floods over
 its prey; it has no heavy blow, no chain, and nothing it throws or cries, and the brain lets a swarm strike its one blow twice running
 (systems/foeChoice.ts), which "never the same twice running" would otherwise leave mute after its first bite.
 

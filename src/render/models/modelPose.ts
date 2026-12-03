@@ -10,17 +10,19 @@ import type { CreatureModel, ModelClip } from './modelFormat';
 export interface Pose {
   rot: Float32Array; // four to a bone
   pos: Float32Array; // three to a bone: metres added to its rest
+  morph: Float32Array; // a soft body's morph weights (render/models/modelMorphs.ts), four
 }
 
 export const createPose = (bones: number): Pose => {
   const rot = new Float32Array(bones * 4);
   for (let i = 3; i < rot.length; i += 4) rot[i] = 1;
-  return { rot, pos: new Float32Array(bones * 3) };
+  return { rot, pos: new Float32Array(bones * 3), morph: new Float32Array(4) };
 };
 
 export function copyPose(from: Pose, to: Pose): void {
   to.rot.set(from.rot);
   to.pos.set(from.pos);
+  to.morph.set(from.morph);
 }
 
 /** The clip at `frame` (a loop wraps; another holds its ends): bones it has no track for rest. */
@@ -29,6 +31,7 @@ export function sampleClip(clip: ModelClip, frame: number, out: Pose): void {
   rot.fill(0);
   for (let i = 3; i < rot.length; i += 4) rot[i] = 1;
   pos.fill(0);
+  out.morph.fill(0);
   const f = clip.loop ? ((frame % clip.frames) + clip.frames) % clip.frames : Math.min(Math.max(frame, 0), clip.frames);
   for (const t of clip.tracks) {
     const times = t.times;
@@ -49,7 +52,9 @@ export function sampleClip(clip: ModelClip, frame: number, out: Pose): void {
       const n = 1 / (Math.hypot(x, y, z, w) || 1);
       [x, y, z, w] = [x * n, y * n, z * n, w * n];
       rot[o] = x; rot[o + 1] = y; rot[o + 2] = z; rot[o + 3] = w;
-    } else if (t.kind === 'pos') { // (a scale's or a morph's track is its plan's to read)
+    } else if (t.kind === 'morph') {
+      if (t.bone < 4) out.morph[t.bone] = (v[lo] + (v[hi] - v[lo]) * k) * (t.scale / 32767);
+    } else if (t.kind === 'pos') { // (a scale's track is its plan's to read)
       const [a, b, o, s] = [lo * 3, hi * 3, t.bone * 3, t.scale / 32767];
       for (let c = 0; c < 3; c++) pos[o + c] = (v[a + c] + (v[b + c] - v[a + c]) * k) * s;
     }
@@ -68,6 +73,7 @@ export function mixPose(a: Pose, b: Pose, t: number, out: Pose): void {
     ro[o] = x * n; ro[o + 1] = y * n; ro[o + 2] = z * n; ro[o + 3] = w * n;
   }
   for (let i = 0; i < out.pos.length; i++) out.pos[i] = a.pos[i] + (b.pos[i] - a.pos[i]) * t;
+  for (let i = 0; i < 4; i++) out.morph[i] = a.morph[i] + (b.morph[i] - a.morph[i]) * t;
 }
 
 /** Lays a reaction over a pose: what `layer` has turned each bone from `from` (the pose the reaction began in), `weight` of it, onto `onto`. */
@@ -92,6 +98,7 @@ export function layPose(onto: Pose, from: Pose, layer: Pose, weight: number): vo
     o[i + 3] = w * dw - x * dx - y * dy - z * dz;
   }
   for (let i = 0; i < onto.pos.length; i++) onto.pos[i] += (layer.pos[i] - from.pos[i]) * weight;
+  for (let i = 0; i < 4; i++) onto.morph[i] += (layer.morph[i] - from.morph[i]) * weight;
 }
 
 export interface Placement { x: number; y: number; z: number; yaw: number; scale: number }

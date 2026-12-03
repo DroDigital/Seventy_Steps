@@ -114,7 +114,7 @@ export const DE_CREATURES: StoryTable = {
   rat_swarm: {
     "Rat Swarm": "Rattenschwarm",
     "The Rats in the Walls": "Die Ratten im Gemäuer",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Hundert kleine Füße, die in einer Woge auf euch zulaufen, und hundert kleine Stimmen, die gar nichts sagen. Feuer treibt sie zurück; eine tief gehaltene Laterne teilt sie.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Riesige Ratten, mager, schmutzig und ausgehungert, die übereinander wimmeln und sich auf alles ergießen, was noch steht. Ihre Augen behalten im Dunkeln einen roten Schimmer. Feuer treibt sie zurück; eine tief gehaltene Laterne teilt sie.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Geflügelter Mischling",
@@ -124,7 +124,7 @@ export const DE_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Mondmoor-Gespenst",
     "The Moon-Bog": "Das Mondmoor",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Die Gespenster des Mondmoors: die Gestalten, die das Mondlicht über einem ertrunkenen Dorf annimmt. Stahl geht durch sie hindurch; Licht nicht. Sie nehmen den Geist vor dem Körper.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Die Gespenster des Mondmoors: luftige Gestalten in Weiß, halb unbestimmt, die zum Pfeifen ungesehener Flöten winken und den Lauschenden ans stille Wasser ziehen. Stahl teilt ihre Schleier, und sie schließen sich wieder; die Laterne beunruhigt sie. Sie nehmen den Geist vor dem Körper.",
   },
   being_of_ib: {
     "Being of Ib": "Wesen aus Ib",

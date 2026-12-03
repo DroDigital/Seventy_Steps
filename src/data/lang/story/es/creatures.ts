@@ -114,7 +114,7 @@ export const ES_CREATURES: StoryTable = {
   rat_swarm: {
     "Rat Swarm": "Enjambre de ratas",
     "The Rats in the Walls": "Las ratas de las paredes",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Cien patitas corriendo hacia ti en una oleada y cien vocecitas que no dicen nada. El fuego las hace retroceder; un farol sostenido bajo las aparta.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Ratas gigantescas, flacas, inmundas y voraces, que se arremolinan unas sobre otras y se abalanzan sobre todo lo que sigue en pie. Sus ojos guardan un brillo rojo en la oscuridad. El fuego las hace retroceder; un farol sostenido bajo las aparta.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Híbrido alado",
@@ -124,7 +124,7 @@ export const ES_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Espectro de la Ciénaga de la Luna",
     "The Moon-Bog": "La ciénaga de la luna",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: las formas que toma la luz de la luna sobre una aldea anegada. El acero los atraviesa; la luz, no. Se llevan la mente antes que el cuerpo.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: formas aéreas vestidas de blanco, a medias indeterminadas, que hacen señas al son de flautas invisibles y arrastran a quien escucha hacia el agua quieta. El acero aparta sus velos, que vuelven a cerrarse; la linterna los turba. Se llevan la mente antes que el cuerpo.",
   },
   being_of_ib: {
     "Being of Ib": "Ser de Ib",

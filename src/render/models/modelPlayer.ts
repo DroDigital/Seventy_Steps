@@ -67,6 +67,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const walk = clip('walk') ?? idle;
   const run = clip('run') ?? walk;
   const turn = clip('turn');
+  const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
+  const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
   let key = '';
   let lastFrame = 0;
@@ -78,7 +80,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
   const axes = new Float32Array(n * 3);
   const decays: Decay[] = Array.from({ length: n }, () => NO_DECAY);
-  const slide = new Float32Array(n * 3); // and its offset's
+  const slide = new Float32Array(n * 3 + 4); // and its offset's, and its morphs' (a soft body's)
   let slideDecay: Decay = NO_DECAY;
   let blendAt = -Infinity;
   const state = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0 };
@@ -109,6 +111,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     }
     let far = 0;
     for (let i = 0; i < n * 3; i++) { slide[i] = last.pos[i] - target.pos[i]; far = Math.max(far, Math.abs(slide[i])); }
+    for (let i = 0; i < 4; i++) { slide[n * 3 + i] = last.morph[i] - target.morph[i]; far = Math.max(far, Math.abs(slide[n * 3 + i])); }
     slideDecay = far > 1e-5 ? decayOf(1, 0, MODEL_PLAY.blend) : NO_DECAY;
     blendAt = time;
   };
@@ -127,7 +130,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       if (input.kind === 'carried' || input.kind === 'evade') {
         const speed = dt > 0 ? input.travelled / dt : 0;
         const moving = speed > MODEL_PLAY.walk[wWalk > 0 ? 1 : 0] || input.kind === 'evade' ? 1 : 0;
-        const fast = input.kind === 'evade' ? 1 : Math.min(1, Math.max(0, (speed - MODEL_PLAY.run[0]) / (MODEL_PLAY.run[1] - MODEL_PLAY.run[0])));
+        const fast = input.kind === 'evade' ? 1 : Math.min(1, Math.max(0, (speed - runAt[0]) / (runAt[1] - runAt[0])));
         now = moving ? 'carried:go' : 'carried';
         if (moving && !wWalk) [wRun, cycle] = [fast, MODEL_PLAY.first]; // setting off: the gait of its speed from its first frame, at a push
         else wRun += (fast * moving - wRun) * Math.min(1, MODEL_PLAY.ease * dt);
@@ -135,7 +138,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         const turning = turn && !moving ? Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn) : 0;
         wTurn += (turning - wTurn) * Math.min(1, 10 * dt);
         const stride = walk.stride + (run.stride - walk.stride) * wRun || 1;
-        const stepped = input.kind === 'evade' ? dt * 2.2 : input.travelled / stride;
+        const stepped = input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
         const was = cycle;
         cycle += stepped;
         sampleClip(idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
@@ -189,7 +192,10 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
           out.rot[o + 3] = c * w - dx * x - dy * y - dz * z;
         }
         const left = decayAt(slideDecay, t);
-        if (left > 0) for (let i = 0; i < n * 3; i++) out.pos[i] += slide[i] * left;
+        if (left > 0) {
+          for (let i = 0; i < n * 3; i++) out.pos[i] += slide[i] * left;
+          for (let i = 0; i < 4; i++) out.morph[i] += slide[n * 3 + i] * left;
+        }
       }
       if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays
         const age = time - flinch.at;

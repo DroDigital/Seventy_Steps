@@ -114,7 +114,7 @@ export const FR_CREATURES: StoryTable = {
   rat_swarm: {
     "Rat Swarm": "Nuée de rats",
     "The Rats in the Walls": "Les Rats dans les murs",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Cent petites pattes qui courent vers vous en une vague, et cent petites voix qui ne disent rien du tout. Le feu les repousse ; une lanterne tenue bas les fend.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Des rats gigantesques, maigres, immondes et voraces, qui grouillent les uns sur les autres et déferlent sur tout ce qui tient debout. Leurs yeux gardent dans le noir une lueur rouge. Le feu les repousse ; une lanterne tenue bas les fend.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Hybride ailé",
@@ -124,7 +124,7 @@ export const FR_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Spectre du Marais de la Lune",
     "The Moon-Bog": "Le Marais de la Lune",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Les spectres du Marais de la Lune : les formes que prend le clair de lune au-dessus d'un village noyé. L'acier les traverse ; la lumière, non. Ils prennent l'esprit avant le corps.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Les spectres du Marais de la Lune : des formes aériennes vêtues de blanc, à demi indéterminées, qui font signe au son de flûtes invisibles et attirent qui les écoute vers l'eau dormante. L'acier écarte leurs voiles, qui se referment ; la lanterne les trouble. Ils prennent l'esprit avant le corps.",
   },
   being_of_ib: {
     "Being of Ib": "Être d'Ib",

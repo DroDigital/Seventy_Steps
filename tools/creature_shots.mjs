@@ -9,6 +9,8 @@
  *   --world: the same pictures in the open world (the university's grounds at the game's start: its mist, its moon's and lantern's shadows) instead of the arena
  *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (with --volumes: its hit volume over the model)
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
+ *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
+ *   --sanity 10: the investigator's mind held there (a creature only a sunken mind sees, `hidden`, is then drawn; its distortion stays off)
  *   options: --volumes (the fight's volumes drawn over the model)   --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --url http://127.0.0.1:5173   --bright 0.1
  *
  * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
@@ -27,6 +29,8 @@ const scale = Number(flag('--scale', '1'));
 const bright = Number(flag('--bright', '0'));
 const light = flag('--light', 'moon');
 const zoom = Number(flag('--zoom', scale >= 2 ? '2' : '3'));
+const H = (h) => Number(flag('--h', h)); // the lens's height and the height it looks at: a small body (a swarm) wants them lower
+const AIM = (y) => Number(flag('--aim', y));
 mkdirSync(out, { recursive: true });
 
 const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -38,6 +42,7 @@ page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('c
 const filter = flag('--filter', '');
 const dual = args.includes('--dual') ? Number(flag('--dual', '1')) : null; // how far a bend is blended as dual quaternions (the game's own share unless said)
 const world = args.includes('--world');
+const sanity = args.includes('--sanity') ? Number(flag('--sanity', '10')) : null;
 await page.goto(world ? `${base}/?fresh&debug&models${filter ? `=${filter}` : ''}` : `${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
 await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
 if (dual !== null) await page.evaluate((d) => { window.models.switch.dual = d; }, dual);
@@ -46,7 +51,7 @@ if (world) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500)
 await page.keyboard.press('h');
 await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')));
 
-const stage = await page.evaluate(async ({ creature, variant, scale, bright, world }) => {
+const stage = await page.evaluate(async ({ creature, variant, scale, bright, world, sanity }) => {
   const { worldUniforms } = await import('/src/render/worldMaterial.ts');
   const { spawnCreature } = await import('/src/systems/creatures.ts');
   const g = window.game;
@@ -75,9 +80,10 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright, wor
   const me = c.transform.get(g.player.id);
   window.__stage = { model, sprite, me: g.player.id, x: me.pos.x, y: me.pos.y, z: me.pos.z };
   window.fxlab.hold(true);
+  if (sanity !== null) { g.mind.sanity = sanity; setInterval(() => { g.mind.sanity = sanity; }, 16); } // (its band follows by the game's own hysteresis)
   if (bright) setInterval(() => worldUniforms.uAmbient.value.addScalar(bright), 16); // (the game sets the ambient anew each frame: the light asked for is added after it)
   return window.__stage;
-}, { creature, variant, scale, bright, world });
+}, { creature, variant, scale, bright, world, sanity });
 
 /** Stands the two `gap` metres apart about (x, z), facing `yaw`, side by side as a lens at `bearing` round from their front sees them (the model on its left); the investigator `aside` metres off (near: his lantern lights them). */
 const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw, gap, aside, bearing }) => {
@@ -153,7 +159,7 @@ if (mode === 'blockout') {
   for (const d of [5, 10, 25]) {
     for (const [name, bearing] of [['front', 0], ['q34', Math.PI / 4], ['left', Math.PI / 2]]) {
       await place(X, Z, YAW, 2.6, [-14, 9], bearing);
-      await lens(X, Z, YAW, bearing, d, 1.5, 0.95, 66);
+      await lens(X, Z, YAW, bearing, d, H(1.5), AIM(0.95), 66);
       await settle();
       await grab(`blockout_${d}m_${name}`);
     }
@@ -161,7 +167,7 @@ if (mode === 'blockout') {
 } else if (mode === 'turn') {
   for (const [name, bearing] of Object.entries(VIEWS)) {
     await place(X, Z, YAW, 2.6, far, bearing);
-    await lens(X, Z, YAW, bearing, Number(flag('--dist', '5.2')), 1.35, 0.9, 50);
+    await lens(X, Z, YAW, bearing, Number(flag('--dist', '5.2')), H(1.35), AIM(0.9), 50);
     await settle();
     await grab(`turn_${light}_${name}${variant ? `_${variant}` : ''}`);
   }
@@ -171,7 +177,7 @@ if (mode === 'blockout') {
   await place(X, Z, YAW, 2.6, far, VIEWS[view]);
   const a = YAW + VIEWS[view];
   const [mx, mz] = [X - Math.cos(a) * 1.3, Z + Math.sin(a) * 1.3]; // the model itself, on the lens's left
-  await lens(mx, mz, YAW, VIEWS[view], Number(flag('--dist', '4.6')), 1.3, 0.85, 50);
+  await lens(mx, mz, YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
   for (const f of frames) {
     await pin(what, f);
     await settle(2);
@@ -181,7 +187,7 @@ if (mode === 'blockout') {
   const view = flag('--view', 'q34');
   const seconds = Number(flag('--seconds', '3'));
   await place(X, Z, YAW, 2.6, far, VIEWS[view]);
-  await lens(X, Z, YAW, VIEWS[view], Number(flag('--dist', '5.2')), 1.35, 0.9, 50);
+  await lens(X, Z, YAW, VIEWS[view], Number(flag('--dist', '5.2')), H(1.35), AIM(0.9), 50);
   const dir = `${out}/_frames_${what}`;
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -237,7 +243,7 @@ if (mode === 'strike') { // the simulation's own move, stepped to the frames it 
       const p = c.transform.get(s.model).pos;
       return [p.x, p.z];
     }, f);
-    await lens(at[0], at[1], YAW, VIEWS[view], Number(flag('--dist', '4.6')), 1.3, 0.85, 50);
+    await lens(at[0], at[1], YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
     await page.waitForTimeout(320);
     await grab(`strike_${what}_${view}_${String(f).padStart(3, '0')}`, [0.22, 0.06, 0.56, 0.88]);
   }
@@ -248,7 +254,7 @@ if (mode === 'cut') { // the investigator strikes it with `what` (light1, heavy1
   const gap = 2.6;
   await place(X, Z, YAW, gap, [Number(flag('--reach', '1.25')), -gap / 2], VIEWS[view]);
   const a = YAW + VIEWS[view];
-  await lens(X - Math.cos(a) * 1.3, Z + Math.sin(a) * 1.3, YAW, VIEWS[view], Number(flag('--dist', '4.6')), 1.3, 0.85, 50);
+  await lens(X - Math.cos(a) * 1.3, Z + Math.sin(a) * 1.3, YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
   await settle();
   const landed = await page.evaluate(async ({ what, kill }) => {
     const { startMove } = await import('/src/systems/actions.ts');

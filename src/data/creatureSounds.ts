@@ -89,7 +89,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4,
     { trog_gnaw: 'snap', trog_drag: 'rip', trog_frenzy: 'swipe', trog_frenzy_2: 'crunch', trog_gibber: 'gargle', trog_skull: 'grunt' },
     { trog_gibber: 'growl', trog_skull: 'rattle' }),
-  rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5, { rats_devour: 'crunch' }), // (2026-12-02, its own blow: a hundred teeth)
+  rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5, { rats_devour: 'crunch' }), // (2026-12-02, its own blow: lean jaws)
   beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1),
   gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95),
   ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8),

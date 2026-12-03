@@ -6,7 +6,8 @@ Checks a baked creature against the brief (docs/CREATURE_MODELS.md §6, §8, §1
                                                                                 (red: what lies inside another part, selfhit.py)
 
 It reads the stages build.py kept (tools/creatures/build/<id>/) and the game's numbers (export_data.mjs). The pictures are for
-keying only: a look is judged in the running game (tools/creature_shots.mjs).
+keying only: a look is judged in the running game (tools/creature_shots.mjs). A form (`PLAN = 'form'`, the bodiless) is held to
+formcheck.py's budgets and swung crossings in place of a mesh's; its clips as any model's.
 """
 
 from __future__ import annotations
@@ -40,15 +41,28 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--skin', default='base')
     ap.add_argument('--size', type=int, default=300)
-    ap.add_argument('--look', default='0,0.85,0.15,2.6', help="a clip's pictures: the point they are centred on and how many metres across")
+    ap.add_argument('--look', help="a clip's pictures: the point they are centred on and how many metres across (x,y,z,span; else the creature's VIEW, else 0,0.85,0.15,2.6)")
     ap.add_argument('--work', help='the folder under build/ to read (the creature\'s id): a comparison\'s own (build.py --work)')
     a = ap.parse_args()
     mod = importlib.import_module(a.creature)
     work = os.path.join(HERE, 'build', a.work or a.creature)
     sk = mod.skeleton()
-    d = np.load(os.path.join(work, 'mesh.npz'))
-    lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris', 'part')}
+    form = getattr(mod, 'PLAN', '') == 'form'
+    soft = bool(getattr(mod, 'MORPHS', None))  # a soft body's morphs are laid on before the bones pose it (morphs.py)
+    if form:
+        import formcheck
+    else:
+        d = np.load(os.path.join(work, 'mesh.npz'))
+        lod = {k: d[f'{k}0'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'tris', 'part')}
+        if soft:
+            import morphs
+            lod['morphs'] = morphs.dense(mod, sk, lod)
+    weigh = (lambda c: morphs.weights(mod, c, c.frames + 1)) if soft else (lambda c: None)
 
+    if a.clip and form:
+        clip = next(c for c in mod.clips(sk) if c.name == a.clip)
+        formcheck.picture(mod, sk, clip, [int(f) for f in a.frames.split(',')], a.views.split(','), a.size, a.out or f'{a.clip}.png')
+        return
     if a.clip:
         clip = next(c for c in mod.clips(sk) + ([mod.poses(sk)] if hasattr(mod, 'poses') else []) if c.name == a.clip)  # (or the rig at its extremes)
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
@@ -59,16 +73,22 @@ def main():
         frames = [int(f) for f in a.frames.split(',')]
         views = a.views.split(',')
         sheet = Image.new('RGB', (a.size * len(frames), a.size * len(views)))
+        w = weigh(clip)
         for i, f in enumerate(frames):
             mats = sk.skin_matrices({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
-            posed = sk.skin(lod['pos'], lod['bi'], lod['bw'], mats)
+            rest = lod['pos'] + sum(w[f, m] * o for m, o in enumerate(lod['morphs'])) if soft else lod['pos']
+            posed = sk.skin(rest, lod['bi'], lod['bw'], mats)
             nrm = mesh_ops.normals(posed, lod['tris'])
             shade = preview.lambert(nrm) * lod['ao'][:, None]
-            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f])
+            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f])
             for j, v in enumerate(views):
-                x, y, z, span = (float(n) for n in a.look.split(','))
-                img = preview.raster(posed, lod['tris'], v, a.size, span, (x, y, z), shade, tex, lod['uv'])[0]
-                sheet.paste(preview.dots(img, deep, v, a.size, span, (x, y, z)), (i * a.size, j * a.size))
+                if a.look:
+                    x, y, z, span = (float(n) for n in a.look.split(','))
+                    centre = (x, y, z)
+                else:
+                    span, centre = getattr(mod, 'VIEW', (2.6, (0.0, 0.85, 0.15)))  # a small body (a swarm's rat) is drawn nearer
+                img = preview.raster(posed, lod['tris'], v, a.size, span, centre, shade, tex, lod['uv'])[0]
+                sheet.paste(preview.dots(img, deep, v, a.size, span, centre), (i * a.size, j * a.size))
         sheet.save(a.out or f'{a.clip}.png')
         return
 
@@ -80,26 +100,31 @@ def main():
         nonlocal bad
         bad += 0 if ok else 1
         print(('ok   ' if ok else 'FAIL ') + text)
-    tris = [len(d[f'tris{i}']) for i in range(int(d['levels']))]
-    say(lim['tris'][0] <= tris[0] <= lim['tris'][1], f'triangles {tris} (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
-    say(len(tris) == 3 and tris[1] < tris[0] and tris[2] < tris[1], 'three levels of detail, each lighter')
-    say(len(sk.names) <= lim['bones'], f'{len(sk.names)} bones (at most {lim["bones"]})')
-    say(mod.PAGE <= lim['page'], f'a {mod.PAGE} px page (at most {lim["page"]})')
-    per = (lod['bw'] > 0).sum(1)
-    say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
-    top = float(lod['pos'][:, 1].max())
-    say(top <= mod.HEIGHT + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule')
-    low = float(lod['pos'][:, 1].min())
-    say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
-    if os.path.exists(os.path.join(work, 'page.json')):
-        st = json.load(open(os.path.join(work, 'page.json')))
-        say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
-        say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
+    if form:
+        ribs = formcheck.budgets(mod, sk, say)
+    else:
+        tris = [len(d[f'tris{i}']) for i in range(int(d['levels']))]
+        members = getattr(mod, 'MEMBERS', {}).get('count', 1)  # a swarm's budget is its members together, each one of the same small model
+        whole = [t * members for t in tris]
+        say(lim['tris'][0] <= whole[0] <= lim['tris'][1], f'triangles {whole}' + (f' ({members} of {tris})' if members > 1 else '') + f' (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
+        say(len(tris) == 3 and tris[1] < tris[0] and tris[2] < tris[1], 'three levels of detail, each lighter')
+        say(len(sk.names) <= lim['bones'], f'{len(sk.names)} bones (at most {lim["bones"]})')
+        say(mod.PAGE <= lim['page'], f'a {mod.PAGE} px page (at most {lim["page"]})')
+        per = (lod['bw'] > 0).sum(1)
+        say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
+        top = float(lod['pos'][:, 1].max())
+        say(top <= mod.HEIGHT + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule')
+        low = float(lod['pos'][:, 1].min())
+        say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
+        if os.path.exists(os.path.join(work, 'page.json')):
+            st = json.load(open(os.path.join(work, 'page.json')))
+            say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
+            say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
     posed = []
     for clip in mod.clips(sk):
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
-        posed.append((clip.name, rot, pos))
+        posed.append((clip.name, rot, pos) + ((weigh(clip),) if soft else ()))
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
         move = game and game['moves'].get(clip.name)
@@ -113,6 +138,7 @@ def main():
                     from rig import qrot
                     hit = move['hit']
                     worst, span = -9.0, hit['window'][1] - hit['window'][0]
+                    lead = np.array([getattr(mod, 'MEMBERS', {}).get('lead', [0.0, 0.0])[0], 0.0, getattr(mod, 'MEMBERS', {}).get('lead', [0.0, 0.0])[1]])  # a swarm's first to bite, from its place
                     for f in range(hit['window'][0], hit['window'][1] + 1):
                         wq, wp = sk.world({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
                         arc = np.radians(hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * (f - hit['window'][0]) / span)
@@ -121,10 +147,12 @@ def main():
                         for anchor in anchors:
                             bone, at = mod.ANCHORS[anchor]
                             b = sk.index(bone)
-                            near = min(near, float(np.linalg.norm(wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
+                            near = min(near, float(np.linalg.norm(lead + wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
-    for name, pairs in selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items():  # nothing passes through its own body (§12)
+    if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
+        formcheck.crossings(work, mod, sk, ribs, say)
+    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items()):  # nothing passes through its own body (§12)
         lines = selfhit.say(name, pairs)
         say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))
     for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame

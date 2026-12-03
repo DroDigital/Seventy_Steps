@@ -90,7 +90,8 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
     pointOn(c.mats, 0, j.bone, j.at, P);
     const place = [c.rows[c.o + 12], c.rows[c.o + 13], c.rows[c.o + 14]];
     const heavy = j.below.length > 3 ? 0.5 : 1; // (half a body does not fly as a hand does)
-    const speed = (GORE_FX.speed[0] + Math.random() * (GORE_FX.speed[1] - GORE_FX.speed[0])) * heavy;
+    const tear = goreOf(c.key)[0] === 'split' ? GORE_FX.splitSlide : 1; // a soft body's lump is torn away and slides, little lifted; a limb is thrown
+    const speed = (GORE_FX.speed[0] + Math.random() * (GORE_FX.speed[1] - GORE_FX.speed[0])) * heavy * tear;
     const level = Math.hypot(blow.dx, blow.dz) || 1;
     const [ux, uz] = [blow.dx / level, blow.dz / level];
     if (pieces.length >= MODEL_GORE.pieces) pieces.shift();
@@ -98,7 +99,7 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
       owner: c.id, model: c.model, skin: c.skin, root: part, table,
       texels: c.rows.slice(c.o + SKIN_HEADER * 4, c.o + SKIN_HEADER * 4 + n * 8), head: c.rows.slice(c.o, c.o + 16),
       pivot: [P.x - place[0], P.y - place[1], P.z - place[2]], off: [0, 0, 0],
-      vel: [ux * speed, (MODEL_GORE.lift[0] + Math.random() * (MODEL_GORE.lift[1] - MODEL_GORE.lift[0])) * heavy, uz * speed],
+      vel: [ux * speed, (MODEL_GORE.lift[0] + Math.random() * (MODEL_GORE.lift[1] - MODEL_GORE.lift[0])) * heavy * tear * tear, uz * speed],
       axis: [uz, 0, -ux], angle: 0, rate: MODEL_GORE.spin[0] + Math.random() * (MODEL_GORE.spin[1] - MODEL_GORE.spin[0]),
       clear: (c.model.parts[part].capsules[0]?.[7] ?? 0.08) * c.scale, born: c.time, landed: false, bounced: false, dripped: c.time,
     });
@@ -162,7 +163,8 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
         b.wounds.set([P.x, P.y, P.z, BLOW_CODE[blow.kind]], w + 4);
         const level = Math.hypot(blow.dx, blow.dz) || 1; // the struck part is thrown the way the blow went
         b.kick = { bone: joints[hit.part].bone, ax: blow.dz / level, ay: 0, az: -blow.dx / level, angle: b.kick.angle * 0.3, speed: MODEL_GORE.kick[blow.heavy ? 1 : 0] * (0.6 + 0.4 * blow.weight) };
-        if (!blow.cuts || goreOf(c.key)[0] !== 'sever') continue;
+        const breaks = goreOf(c.key)[0];
+        if (!blow.cuts || (breaks !== 'sever' && breaks !== 'split')) continue;
         if (blow.kill) { // the killing cut takes what the blade crossed: that part if it may be cut, else the nearest that may
           let part = hit.part;
           while (part >= 0 && joints[part].sever !== 'kill') part = joints[part].parent;
