@@ -10,7 +10,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 [What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
 [Phase 2](#phase-2-the-ghouls-fight-2026-12-02) · [The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
 
-## Where it stands (2026-12-02)
+## Where it stands (2026-12-03)
 
 - **Phase 1 is done and sent**: the machinery, the ghoul's picture and twelve clips, its proof (below). It is on the branch
   `claude/adversaries-3d-models-5p44dj` (pull request #335), not yet on `main`. The game draws sprites; `?models`, `?spawn`
@@ -35,6 +35,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 3 is begun**: the demo's other standard enemies (§15).
 - **Amended (2026-12-03)**: the tale outweighs the sprite every time, and a model need no longer read as its sprite's
   creature at 25 m (§3, §12); the ghoul stays as made. The corpse, begun to its painted frames, is remade to its tale.
+- **Measured (2026-12-03)**: nothing passes through its own body on any frame of any clip, by `selfhit.py` (and, for a
+  `form`, `formhit.py`), recorded in each file and held by a test; the ghoul's arm through its head was mended by it.
+- **Phase 3 is done and sent** ("Proof (Phase 3)", below): the reanimated corpse, the cultist and the Exham troglodyte
+  (jointed, on the biped kit), the rat swarm (`swarm`), the Being from Beyond (`soft`) and the moon-bog wraith (`form`),
+  each with its own blows (§10), fit to its volumes (§9), struck and cut or parted by its plan (§11), and the treatments a
+  model was owed (a failing mind's slips, footfalls heard, dust, wading, rain). Each has its sheet in `creature_models/`.
 
 ## Brief (holds for every phase)
 
@@ -1000,6 +1006,62 @@ horrors come in later phases).
 means of the volume's surface, as I hold it, or of its centre; the review tables' choices (`docs/CREATURE_REVIEWS.md`); how hard a
 pack may press from afar (`RANK.afarGap`, 4 s); whether an ear may come off in the fight at all (two in five cuts about the head);
 and whether a severed limb should fly lower than it does.
+
+### Proof (Phase 3)
+
+Each creature's sheet holds its tale, its painted frames, its block-out, its passes in the game and its proof from the running
+game beside its sprite (§13: four sides by moon and by lantern, idle and walk, each blow at its strike frames with the volumes
+drawn, the killing cut or what stands for it): `creature_models/reanimated_corpse.md`, `cthulhu_cultist.md`,
+`exham_troglodyte.md`, `rat_swarm.md`, `being_from_beyond.md`, `moon_bog_wraith.md`. Videos of each blow, cry and death were
+made and looked at by the helper that made it, and are not kept in the repository.
+
+| creature | plan | file (gzipped) | triangles (three levels) | bones | clips | deepest touch of itself |
+|---|---|---|---|---|---|---|
+| reanimated corpse | jointed | 321,960 (199,397) | 5,894 | 31 | 16 | 1.38 cm |
+| cultist | jointed | 330,952 (200,700) | 5,710 | 30 | 18 | 1.44 cm |
+| Exham troglodyte | jointed, on all fours | 305,492 (183,605) | 5,730 | 29 | 16 | 0.54 cm |
+| rat swarm | swarm: ten of one rat | 107,692 (56,945) | 291 / 169 / 143 a rat | 28 | 11 | 0.09 cm |
+| Being from Beyond | soft: four morphs | 356,818 (203,960) | 3,200 / 1,900 / 1,000 | 26 | 12 | 0.95 cm |
+| moon-bog wraith | form: sixteen ribbons | 150,580 (67,607) | 302, one level | 38 | 13 | no two ribbons cross |
+
+**Size**: the seven models made so far weigh 1.97 MB (1.17 MB gzipped), 282 KB a creature (167 KB gzipped); all 112 at that
+rate would be about 31.6 MB (18.7 MB gzipped), before the horrors' pages, which are four times the texels (Phase 1's close, 7).
+Each is read in 1 to 10 ms once fetched.
+
+**Cost a frame** (`bench_models.mjs crowd`, the arena, SwiftShader in software, ms a frame: a ratio, not a frame rate; the
+Being with `--sanity 10`, as it is drawn only to a sunken mind, the extra models in its rows a failing mind's phantoms):
+
+| creature | 1: sprite, model | 4: sprite, model | 8: sprite, model |
+|---|---|---|---|
+| reanimated corpse | 232.6, 247.2 | 224.2, 225.2 | 216.1, 241.1 |
+| cultist | 216.8, 226.6 | 228.0, 243.8 | 238.8, 251.1 |
+| Exham troglodyte | 219.4, 208.4 | 234.6, 244.4 | 241.1, 274.3 |
+| rat swarm (10, 40, 80 rats) | 232.6, 243.0 | 229.2, 222.8 | 244.5, 253.2 |
+| Being from Beyond | 261.7, 300.7 | 280.7, 272.2 | 281.1, 287.6 |
+| moon-bog wraith | 245.0, 236.8 | 246.2, 237.7 | 253.9, 275.8 |
+
+The same draws as sprites, a frame's cost within the run's own noise for one to four; eight cost 2 to 14% more, the most the
+troglodyte's and the wraith's (every see-through pixel drawn). The game's own `?bench` with models on could not be read here: in
+software it ran at 1 to 2 frames a second, where one frame is the whole difference. Run `bench_models.mjs bench` on the machines
+that matter.
+
+**Checks**: `npm run check` (542 files, 5,099 tests on the last merge) and `npm run check:demo` pass; of the audit, the foes' bot,
+the soak, the balance and the pressure from afar (`foeAfar`) pass (173 tests); `check.py` is clean for all seven.
+
+**Does each beat its sprite?** By the tale, yes, for all six; at a distance, not all. The cultist is bare as the tale has him,
+the troglodyte one of the tale's quadruped drove, the corpse the stooped white thing West brought back, the wraith white,
+half-made and seen through. The rats are gaunt and red-eyed close and by the lantern, but under the moon past about 8 m a low dark
+patch, weaker than the sprite's heap. The Being, inky and jellyish as the tale has it, reads by the lantern and within 10 m, and
+under the moon at 25 m cannot be seen where the sprite's glow still shows. By the amended rule the tale wins; the author may
+judge otherwise.
+
+**What could not be judged**: the motion in the hand; any sound by ear (the cries were judged without their sound); the frame
+rate on a real card; the piece a killing cut parts, at the game's frame size, for the corpse, the cultist and the troglodyte;
+whether the wraith's dither and the Being's quiver read in motion at play distance; the cultist's "wild" hair, which reads as
+cropped. None of the six has an eldritch variant.
+
+**For the author**: whether the Being's tale-black should give way a little to be seen at a distance; whether ten rats are enough
+for the tale's "army"; whether foes may wade (the treatments carry it; no foe stands in the sea today).
 
 ## The message that began it, outside the Brief (2026-11-29)
 

@@ -2,7 +2,7 @@
  * What the creatures' models cost a frame (docs/CREATURE_MODELS.md §13). Needs Playwright with a Chromium and the dev server.
  *
  *   node tools/creatures/bench_models.mjs bench  [--url http://127.0.0.1:5173]     the game's own ?bench, sprites and then models: each place's frames a second
- *   node tools/creatures/bench_models.mjs crowd  [--creature ghoul] [--counts 1,4,8,16]   that many of one creature before the lens in the arena, drawn as sprites
+ *   node tools/creatures/bench_models.mjs crowd  [--creature ghoul] [--counts 1,4,8,16] [--sanity 10]   that many of one creature before the lens in the arena, drawn as sprites
  *                                                                                    and then as models: milliseconds a frame, draws, triangles
  *
  * In a container with no GPU the browser draws in software (SwiftShader), where a frame's cost is the pixels it fills far more than
@@ -38,6 +38,7 @@ if (mode === 'bench') {
 } else {
   const creature = flag('--creature', 'ghoul');
   const counts = flag('--counts', '1,4,8,16').split(',').map(Number);
+  const sanity = args.includes('--sanity') ? Number(flag('--sanity', '10')) : null; // a creature only a sunken mind sees (`hidden`) is drawn only then
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
   await page.goto(`${base}/?spawn=${creature}&debug`);
@@ -46,9 +47,10 @@ if (mode === 'bench') {
   console.log('count  as       ms/frame   draws  triangles   (model triangles)');
   for (const n of counts) {
     for (const as of ['sprites', 'models']) {
-      const row = await page.evaluate(async ({ creature, n, as }) => {
+      const row = await page.evaluate(async ({ creature, n, as, sanity }) => {
         const { spawnCreature } = await import('/src/systems/creatures.ts');
         const g = window.game, c = g.ecs.c;
+        if (sanity !== null && !window.__benchMind) { window.__benchMind = setInterval(() => { g.mind.sanity = sanity; }, 16); g.mind.sanity = sanity; }
         const mine = () => [...c.model].filter(([, m]) => m.startsWith(`creature:${creature}`)).map(([id]) => id);
         while (mine().length < n) spawnCreature(g, creature, { x: 0, y: 0, z: 0, yaw: 0 });
         const ids = mine();
@@ -74,7 +76,7 @@ if (mode === 'bench') {
         let frames = 0;
         while (performance.now() - from < 6000) { await frame(); frames++; }
         return { ms: (performance.now() - from) / frames, draws: info.render.calls, tris: info.render.triangles, model: m.stats.triangles, drawn: m.stats.drawn };
-      }, { creature, n, as });
+      }, { creature, n, as, sanity });
       console.log(String(n).padEnd(6), as.padEnd(8), row.ms.toFixed(1).padStart(8), String(row.draws).padStart(7), String(row.tris).padStart(10), `   (${row.model} over ${row.drawn})`);
     }
   }

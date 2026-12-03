@@ -1469,3 +1469,8 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **Its death sinks 26 cm and slumps by `sag` 0.65**, its threads drawn up and out: sunk 36 cm and slumped harder, the shortened threads lay in its underside past the gate.
 - **Its killing cut tears the crown away**: the model's cut was only for `sever`; a `split` body's piece now slides (`GORE_FX.splitSlide` of the speed, its square of the lift), as the sprite's torn lump does. `tests/modelGore.test.ts` finds a body's head, else what a killing cut takes, and its chest, else its first part.
 - **The rats' tip, on the merge**: ten rats bite, so the bite's tip no longer counts a hundred mouths: "Lean jaws gnaw as the swarm runs over your feet" (en, de, fr, es; not voiced), and the comments that spoke of a hundred mouths say jaws.
+
+## 2026-12-03: Phase 3's proof
+
+- **The game's `?bench` with models on is not read in this container**: in software it ran at 1 to 2 frames a second, where one frame is the whole difference; the crowd measure stands in for it, a creature at a time (`bench_models.mjs crowd`), and `bench` is for the machines that matter.
+- **The crowd measure takes `--sanity n`**: the Being from Beyond is drawn only to a mind at 15 or below (`hidden`), so at a whole mind the measure drew nothing, as model or sprite; held at 10, the phantoms a failing mind sees are drawn too, and are counted in its rows.
