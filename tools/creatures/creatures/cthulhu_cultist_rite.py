@@ -132,12 +132,12 @@ def cultist_rite_3(sk, mod):
                     jaw=(26 + 8 * go, 0, 0))
         keys['handL'] = biped.shoulder(mod, sk, keys, 'L') + [0.14, -0.4 + 0.12 * go, -0.12 + 0.2 * go]  # the left arm flung back for the leap, then out
         return keys
-    over = (w0 + h0) // 2
+    over = w0 + 2  # (two keys on one frame snapped the forearm: the leap's hold and the thrust's start apart)
     c.key(over, ease='smooth', **up(air(over), [-0.22, -0.26, -0.1], (8, 0, 0)))  # held back at its hip through the leap
-    c.key(h0 - 3, ease='smooth', **up(air(h0 - 3), [-0.14, -0.22, 0.18], (2, -6, 0)))  # the thrust begun
-    strike = knife(mod, sk, air(h0), centre(hit, h0) + [-0.24, 0.2, -0.36], toward=(0.2, -0.4, 1.0))
+    strike = knife(mod, sk, air(h0), centre(hit, h0) + [-0.2, 0.2, -0.5], toward=(0.2, -0.4, 1.0))
+    c.key(h0 - 2, ease='smooth', **knife(mod, sk, air(h0 - 2), centre(hit, h0) + [-0.2, 0.26, -0.72], after=strike, turn=False))  # the thrust begun, the wrist already set as it strikes
     for fr in range(h0, h1 + 1):  # driven down and in through the sphere, the wrist held
-        target = centre(hit, fr) + [-0.24, 0.2 - 0.26 * (fr - h0) / (h1 - h0), -0.36 + 0.08 * (fr - h0) / (h1 - h0)]
+        target = centre(hit, fr) + [-0.2, 0.2 - 0.26 * (fr - h0) / (h1 - h0), -0.5 + 0.08 * (fr - h0) / (h1 - h0)]
         prev = knife(mod, sk, air(fr), target, after=strike, turn=False)
         c.key(fr, ease='linear', **prev)
     down = dict(gather, hips=(0.0, -0.2, 0.08), hips_rot=(14, -8, 0), spine=(6, -4, 0), chest=(8, -8, 0), neck=(-2, 0, 0), head=(-8, 4, 0), jaw=(20, 0, 0),

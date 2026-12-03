@@ -147,13 +147,14 @@ def cultist_jostle(sk, mod):
         fly = min(1.0, (fr - w0) / (w1 - w0))
         keys = dict(low, hips=(0.0, -0.11 + 0.14 * np.sin(np.pi * fly) - 0.02 * fly, -0.06 + 0.2 * go), hips_rot=(18 + 14 * go, 14 + 10 * go, 0), spine=(10 + 6 * go, 8 + 6 * go, 0),
                     chest=(18 + 8 * go, 16 + 8 * go, 0), neck=(-6 - 6 * go, -6, 0), head=(-18 - 8 * go, -12 - 6 * go, 0), jaw=(20 + 10 * go, 0, 0),
-                    handL=b['handL'] + [0.02, 0.06 * go, -0.2 * go])
+                    handL=b['handL'])
         if fr >= h0:
             for _ in range(2):  # the hips carried so that the shoulder is well inside where the game wounds
                 miss = centre(hit, fr) - point(mod, sk, keys, 'shoulderR')
                 gap = float(np.linalg.norm(miss))
                 if gap > 0.3:
                     keys['hips'] = np.asarray(keys['hips'], float) + miss * [0.6, 0.3, 0.8] * (gap - 0.3) / gap
+        keys['handL'] = biped.shoulder(mod, sk, keys, 'L') + [0.13, -0.42 + 0.06 * go, 0.09 - 0.2 * go]  # flung back from its shoulder, not left behind
         c.key(fr, ease='linear', **tucked(keys))
     landed = dict(low, hips=(0.0, -0.1, 0.08), hips_rot=(14, 6, 0), spine=(8, 4, 0), chest=(10, 6, 0), neck=(-2, 0, 0), head=(-6, -4, 4), jaw=(14, 0, 0),
                   handL=b['handL'] + [0.12, 0.1, 0.12], curlL=(30,))

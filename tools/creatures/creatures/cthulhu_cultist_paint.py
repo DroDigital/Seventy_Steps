@@ -90,7 +90,8 @@ def paint(surf, kit, skin_name, mod, sk):
 
     # the rite's blood: the right hand red to the wrist and spattered up the forearm and across the chest
     hands = is_('handR', 'thR', 'f1R', 'f2R')
-    col = np.where(hands[..., None], mix(col, BLOOD * (0.8 + 0.4 * fine[..., None]), 0.45 + 0.4 * (blot[..., None] > 0.5)), col)
+    caked = kit.noise(18.0, seed=29, octaves=2) > 0.46  # dried in patches, the skin between: even, it read as a red glove (pass 2)
+    col = np.where(hands[..., None], mix(col, BLOOD * (0.6 + 0.3 * fine[..., None]), 0.12 + 0.5 * caked[..., None]), col)
     wr, el = np.array(mod.J['wrist']) * [-1, 1, 1], np.array(mod.J['elbow']) * [-1, 1, 1]
     spat = is_('foreR') & (kit.noise(32.0, seed=13, octaves=2) > 0.48 + 0.5 * along(p, wr, el))
     col = np.where(spat[..., None], mix(col, BLOOD, 0.75), col)
