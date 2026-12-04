@@ -9,7 +9,8 @@
 
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
-import { isAbsent, isUnseen, type Game } from '../systems/components';
+import { hoverOf, isAbsent, isUnseen, type Game } from '../systems/components';
+import { aloftLift } from './aloft';
 import { blobShape, type Blob } from './blobShape';
 import { worldUniforms } from './worldMaterial';
 
@@ -94,7 +95,7 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
         if (!tr) continue;
         const x = tr.prev.x + (tr.pos.x - tr.prev.x) * alpha;
         const z = tr.prev.z + (tr.pos.z - tr.prev.z) * alpha;
-        const hover = c.brain.get(id)?.def.params.hover ?? 0;
+        const hover = hoverOf(c.brain.get(id)) + aloftLift(c.actor.get(id), alpha); // (a body in the air through a blow's `aloft`: its shadow smaller, aloft.ts)
         blobShape(body.radius, painted.get(id), hover, moon, blob);
         q.setFromAxisAngle(up, blob.yaw);
         at.set(x + Math.sin(blob.yaw) * blob.shift, g.world.ground(x, z) + LIFT, z + Math.cos(blob.yaw) * blob.shift);

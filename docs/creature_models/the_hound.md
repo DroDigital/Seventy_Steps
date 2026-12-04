@@ -57,11 +57,11 @@ turned them.
 
 ## Clips (§8)
 
-Twenty-one. **Carried**: `idle` (4 s; no breath: the wings raised as the frames hold them and now and then rustling half shut and
+Twenty-two. **Carried**: `idle` (4 s; no breath: the wings raised as the frames hold them and now and then rustling half shut and
 open, the head low and turning to the scent, the jaw slack and working, the tail sweeping), `walk` (a dog's walk, each hind foot then
 the fore on its side, the wings lifting a little with each stride), `run` (a gallop, the back folding and throwing, the wings swept
 back half shut), `turn`, four hurts. **Its own**: `stagger` (knocked back off its forefeet, the wings flung up, the head snapped
-back; down again and a shake of the head), `death`, and its nine blows below. **Laid over whatever plays** (render/models/modelPlayer.ts
+back; down again and a shake of the head), `death`, and its ten blows below. **Laid over whatever plays** (render/models/modelPlayer.ts
 `act`): `phase`, its first bay as its second phase begins, and `howl`, the bay of its arrival (its scene bids it at 2.5 s, its jaw
 widest at the howl heard at 3 s). It does not speak: no `speak`.
 
@@ -77,6 +77,7 @@ open (check.py). `by` and `from` are in the data.
 | `hound_pounce` | keep, flat and wing-thrown | `fore` (both forelegs) | crouched low, the wings raised; the hind legs spring and the wings thrust down once at the take-off; a flat bound, the forepaws and chest leading under 1 m; down on the forefeet | −17 cm |
 | `hound_worry` | keep | `jaw` | the forefeet planted, one wrench of the head from its right to its left | −17 cm |
 | `hound_wings` | keep, inside 0.9 m | `wings` | two beats on the spot through the wind-up, then a low rush with the wings half shut, the head and the wings' wrists leading; every point of the wings within 0.34 m of its axis while it is open | −61 cm |
+| `hound_dive` | added 2026-12-04 (the author: "at least 1 flying attack") | `fore` (both forelegs) | gathered low with the wings up, one hard beat at the take-off; the game carries it 2.8 m up (`aloft`), where it hangs head-down over its prey beat on beat, the legs let down; as it drops the wings half shut and it comes in flat along the ground on the pounce's lines, forepaws and jaws leading; down on its forefeet | −81 cm |
 | `hound_maul` | re-stage: reared | `foreR` | up on its hind legs, the wings thrown wide for balance, the right forepaw drawn back high on its own side and raked across from its right to its left, then carried back up over the left, which is held up low before its own shoulder | −28 cm |
 | `hound_maul_2` | re-stage: reared | `foreL` | still reared, the left forepaw back across from its left | −27 cm |
 | `hound_maul_3` | keep | `jaw` | squared on its hind legs out of the second rake's turn, it falls forward out of the rear onto the prey, the bite landing low with its weight behind it | −32 cm |
@@ -126,6 +127,12 @@ the sphere and the other held low before its shoulder:
 
 ![its blows at their strike frames](the_hound_strike.png)
 
+Its dive (2026-12-04): above from its left at frames 4 (gathered, the wings up), 24 and 40 (hanging 2.8 m up, the legs let down,
+its shadow and capsule on the ground below it) and 47 (falling head-first); below at the frames it strikes on, 56, 61 and 66, flat
+along the ground, its forepaws and jaws in the sphere:
+
+![its dive](the_hound_dive.png)
+
 The killing blow (the cane's first light blow, `cut light1 --kill`; frames 2 to 80): its head thrown back, it sinks onto its
 haunches into its amulet's crouch, the wings drawn in, and goes up in dark blocks of its texels; the green motes are the Echoes the
 investigator draws in, not the Hound:
@@ -153,6 +160,7 @@ Its blows against the contract of fair play (docs/SPEC.md §3E), as the game com
 | The snaps (`hound_snap`, `_2`) | 33 frames (0.55 s) | the second bite 38 frames after the first (0.63 s) | 44 | 30, then 22 |
 | The pounce, then the worrying | 40 frames (0.67 s), a 6 m leap | the worrying 52 frames after the leap (0.87 s) | 44 | 58, then 25 |
 | The wings (`hound_wings`) | 44 frames (0.73 s), a 10 m rush | | 51 | 63 |
+| The dive (`hound_dive`) | 56 frames (0.93 s), up 2.8 m from frame 6, falling from 42, then a 7 m rush | | 50 | 58 |
 | The maul (claw, claw, jaws) | 33 frames (0.55 s) | the second claw 24 frames after the first (0.4 s), the jaws 36 after it (0.6 s) | 51 | 35, 29, then 63 |
 | The bay (`hound_bay`) | 32 frames | | 44 | the mind, not the body |
 
@@ -162,8 +170,12 @@ Its blows against the contract of fair play (docs/SPEC.md §3E), as the game com
 - Its heaviest blows (the wings, the jaws) take 23% of the health a person has when they meet it: under the 30% a horror's heaviest may take,
   and far under the 60% no foe's blow may pass. The whole maul, every blow landing, takes 47%.
 - A predator, relentless: it costs more than Muñoz, about 0.41 lives over ten starts (docs/BALANCE.md; 0.36 with the mercy after every blow).
-  Its chains are its danger, and no true combos takes the link after a stagger from them; its stoop from the air (next) is the blow its tale
-  still owes it.
+  Its chains are its danger, and no true combos takes the link after a stagger from them.
+- Its dive from the air (2026-12-04): up there a blade passes beneath it and a shot brings it down (the revolver interrupts it from frame 17 to 56);
+  else a roll begun as it starts to fall (frames 42 to 54) clears the hit. It is the only blow of its that asks for the gun.
+  The balance bot does not meet it: it fights from 1 to 2 m, where the Hound chooses only its snaps, its maul and its bay (the dive wants
+  3 to 9 m, the wings 4 to 10). Met farther off, the dive takes a third of the turns the pounce and the wings had, each about as heavy
+  (58 against 58 and 63) and slower, so the 0.42 lives stand.
 
 ## What I could not judge
 

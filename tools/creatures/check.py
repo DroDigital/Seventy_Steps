@@ -129,9 +129,6 @@ def main():
         loops[clip.name] = clip.loop
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
-    import seams  # the seams the test holds (build.py stops on them before the self-hit pass)
-    bad = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names)
-    say(not bad, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in bad))
         move = game and game['moves'].get(clip.name)
         if move:
             say(clip.frames == move['frames'], f'  {clip.name} is the move\'s {move["frames"]} frames')
@@ -155,6 +152,9 @@ def main():
                             near = min(near, float(np.linalg.norm(lead + wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
+    import seams  # the seams the test holds (build.py stops on them before the self-hit pass)
+    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names)
+    say(not torn, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in torn))
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)
     for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items()):  # nothing passes through its own body (§12)

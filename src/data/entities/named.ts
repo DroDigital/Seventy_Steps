@@ -95,7 +95,7 @@ export const NAMED = tier('named', [
   {
     id: 'the_hound', name: 'The Hound', source: 'The Hound', regions: ['arkham'], canonLooks: false, voice: 'bay',
     sprite: { silhouette: 'quadruped', palette: 'bone', scale: 2.4, eyes: 2, wings: 2, glow: 'green' }, model: { asset: 'the_hound', over: 0.3 }, // its bones, its web-wings (raised to 1.6 m as its frames raise them) and its jade (2026-12-04, docs/creature_models/the_hound.md)
-    ...scripted('pack_hunter', phases(ph(1, { hound_snap: 2, hound_pounce: 1, hound_wings: 1, hound_maul: 1 }), ph(0.4, { hound_snap: 2, hound_pounce: 2, hound_wings: 1, hound_bay: 1, hound_maul: 2 }))),
+    ...scripted('pack_hunter', phases(ph(1, { hound_snap: 2, hound_pounce: 1, hound_wings: 1, hound_dive: 1, hound_maul: 1 }), ph(0.4, { hound_snap: 2, hound_pounce: 2, hound_wings: 1, hound_dive: 1, hound_bay: 1, hound_maul: 2 }))),
     stats: st(1450, 140, 42, 5.4, 2, 8), drops: { echoes: 1500 }, insightOnSight: 1, // (2026-11-29 calibration: damage 33 to 42)
   },
   {

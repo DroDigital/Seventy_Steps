@@ -265,6 +265,7 @@ export interface EntityDef {
   tier: Tier;
   source: string; // the story title
   regions: readonly string[];
+  fliesIn?: readonly string[]; // (2026-12-04) one whose archetype hovers flies only in these regions, and elsewhere goes on the ground with a clumsy hop (render/aloft.ts `hopLift`): the Mi-Go, whose wings are "too poor at steering to be of much use in helping them about on earth"
   canonLooks: boolean; // false where Lovecraft barely describes it
   sprite?: SpriteRecipe;
   assembly?: AssemblyRecipe;

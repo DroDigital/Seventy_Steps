@@ -169,7 +169,7 @@ ANCHORS = {
 KIND = 'horror'  # (check.py's budget: a horror's, 8,000 to 20,000 triangles on a 512 px page)
 STRIKES = {  # what delivers each blow (check.py): the jaws four, the foreclaws two and the pounce's landing, the stoop led by head and wrists
     'hound_snap': ('mouth',), 'hound_snap_2': ('mouth',), 'hound_worry': ('mouth',), 'hound_maul_3': ('mouth',),
-    'hound_pounce': ('clawL', 'clawR', 'mouth'), 'hound_wings': ('mouth', 'wristL', 'wristR'),
+    'hound_pounce': ('clawL', 'clawR', 'mouth'), 'hound_wings': ('mouth', 'wristL', 'wristR'), 'hound_dive': ('clawL', 'clawR', 'mouth'),
     'hound_maul': ('clawR',), 'hound_maul_2': ('clawL',),
 }
 LOOSES = {}

@@ -151,6 +151,7 @@ export interface MoveDef {
   walk?: number; // share of the walking pace kept through it (a swallow, a shot of Reagent): the investigator walks on, slowly
   combo?: { light?: string; heavy?: string }; // chain: the next move for each attack button
   iframes?: Window; // invulnerable
+  aloft?: Window; // (2026-12-04) in the air, above a blade's reach: a melee blow passes beneath, a shot still finds it (combat.ts; drawn lifted, render/aloft.ts)
   parry?: Window; // frontal melee hits are parried
   interrupt?: Window; // wind-up frames in which a revolver hit interrupts this move
   hit?: HitDef;

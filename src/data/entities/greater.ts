@@ -6,7 +6,7 @@ export const GREATER = tier('greater', [
   {
     id: 'mi_go', name: 'Mi-Go', source: 'The Whisperer in Darkness', regions: ['vermont', 'yuggoth', 'dunwich', 'black_wood'], canonLooks: true, voice: 'buzz',
     sprite: { silhouette: 'crustacean', palette: 'fungus', scale: 2.6, eyes: 0, wings: 2, limbs: 6 },
-    behavior: { archetype: 'hover_ranged', attacks: ['projectile', 'grab', 'beam'] },
+    behavior: { archetype: 'hover_ranged', attacks: ['projectile', 'grab', 'beam'] }, fliesIn: ['yuggoth'], // (2026-12-04) it flies on Yuggoth; on Earth it walks, with a clumsy hop: its wings are "too poor at steering to be of much use in helping them about on earth"
     stats: st(420, 60, 24, 4, 1, 5), resist: ['shot'], drops: { echoes: 450 }, insightOnSight: 0,
     eldritchVariant: { sprite: { glow: 'purple' } },
   },

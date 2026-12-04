@@ -67,6 +67,7 @@ export const FR_BLOWS: StoryTable = {
     "It snaps twice, the second quicker than the first. Guard both, or step back from the first.": "Il claque des mâchoires deux fois, la seconde plus vite que la première. Parez les deux, ou reculez devant la première.",
     "It pounces from far off and worries what it lands on. Roll as it leaves the ground, and keep rolling.": "Il bondit de loin et s'acharne sur ce qu'il atteint. Roulez quand il quitte le sol, et continuez de rouler.",
     "It beats its wings and sweeps low and far. Step aside at the very last.": "Il bat des ailes et fond bas et loin. Écartez-vous au tout dernier moment.",
+    "Its web-wings whir it up past any blade's reach, and it drops on you. A shot brings it down; else roll as it falls.": "Ses ailes membraneuses l'emportent hors de portée de toute lame, puis il fond sur vous. Un tir l'abat ; sinon, roulez quand il tombe.",
     "Claw, claw, and the jaws. Guard the claws; roll the bite.": "Griffe, griffe, et les mâchoires. Parez les griffes ; roulez sous la morsure.",
     "The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.": "L'aboiement d'un grand chien porte loin, et prend l'esprit. Reprenez-vous ; il ne peut vous atteindre par là.",
   },

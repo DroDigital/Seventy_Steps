@@ -67,6 +67,13 @@ export const SEA_BOSSES = {
  */
 export const ESCAPE = { after: 18 };
 
+/**
+ * (2026-12-04) A body in the air through a blow's `aloft` frames (the Hound's dive, asked: "shouldn't the hound ... have at least 1 flying
+ * attack"): drawn `height` metres up, out of a blade's reach over a person's head, rising over `rise` frames and falling over the last `fall`
+ * onto where it strikes (render/aloft.ts). A blade passes beneath it there; a shot finds it (combat.ts).
+ */
+export const ALOFT = { height: 2.8, rise: 16, fall: 10 };
+
 /** The reality hooks (spec §3E), live while an engaged boss's phase lists them. */
 export const REALITY = {
   ease: 1 / 90, // darkness, flood and warp move toward their targets by this much a frame

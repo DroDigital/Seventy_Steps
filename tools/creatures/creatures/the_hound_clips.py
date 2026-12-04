@@ -207,9 +207,10 @@ howl = _bay('howl', 120, 30)  # its arrival's howl: the jaw wide at 3.0 s of the
 
 
 def clips(sk, mod):
+    import the_hound_air as air
     import the_hound_blows as blows
     import the_hound_fall as fall
     import the_hound_rear as rear
     carried_ = [make(sk, mod) for make in (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right)]
-    moves = [make(sk, mod) for make in (fall.stagger, fall.death, *blows.blows(), *rear.blows())]
+    moves = [make(sk, mod) for make in (fall.stagger, fall.death, *blows.blows(), *rear.blows(), *air.blows())]
     return carried_ + moves + [phase(sk, mod), howl(sk, mod)]

@@ -143,6 +143,8 @@ export function spawnCreature(g: Game, id: string, at: Place, variant?: Variant,
   else if (foe && !def.bossScript) cd.hp = Math.round(cd.hp * foeHealth(g, home) * land);
   if (foe && g.player.cycle > 0) cd.bounty = Math.round(cd.bounty * foeBounty(g));
   const e = spawnCombatant(g, cd, at, foe ? 'enemy' : 'player');
+  const br = g.ecs.c.brain.get(e);
+  if (br && def.fliesIn && !def.fliesIn.includes(regionAt(at.x, at.z)?.id ?? '')) br.hover = 0; // (2026-12-04) out of the air it flies in, it goes on the ground
   if (foe) g.ecs.c.journey.set(e, home);
   g.ecs.c.dread.set(e, dreadOf(def, land));
   if (swaps) g.ecs.c.swap.set(e, { id, eldritch: v === 'eldritch' });

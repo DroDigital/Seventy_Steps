@@ -59,6 +59,7 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
   const def = moveDef(d.actor);
   const f = d.actor.frame;
   if (inWindow(def?.iframes, f)) return { outcome: 'dodged', damage: 0 };
+  if (!blow.ranged && inWindow(def?.aloft, f)) return { outcome: 'dodged', damage: 0 }; // (2026-12-04) in the air: a blade passes beneath it
   if (blow.parryable && frontal && inWindow(def?.parry, f)) return { outcome: 'parried', damage: 0 };
   let damage = blow.damage;
   let broken = false;

@@ -67,6 +67,7 @@ export const ES_BLOWS: StoryTable = {
     "It snaps twice, the second quicker than the first. Guard both, or step back from the first.": "Muerde dos veces, la segunda más rápida que la primera. Bloquea ambas, o retrocede ante la primera.",
     "It pounces from far off and worries what it lands on. Roll as it leaves the ground, and keep rolling.": "Salta desde lejos y zarandea lo que alcanza. Rueda cuando se despegue del suelo, y sigue rodando.",
     "It beats its wings and sweeps low and far. Step aside at the very last.": "Bate las alas y se lanza bajo y lejos. Apártate en el último instante.",
+    "Its web-wings whir it up past any blade's reach, and it drops on you. A shot brings it down; else roll as it falls.": "Sus alas membranosas lo alzan fuera del alcance de toda hoja y cae sobre ti. Un disparo lo derriba; si no, rueda cuando caiga.",
     "Claw, claw, and the jaws. Guard the claws; roll the bite.": "Garra, garra, y las fauces. Bloquea las garras; rueda el mordisco.",
     "The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.": "El aullido de un gran sabueso llega lejos, y se lleva la mente. Serénate; no puede alcanzarte a través de él.",
   },

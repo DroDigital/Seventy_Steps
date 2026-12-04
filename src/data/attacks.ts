@@ -43,6 +43,7 @@ export interface AttackDef {
   sweep?: { arc: readonly [number, number]; length: number; width: number; arms?: number; blind?: boolean }; // a sweeping beam; a blind sweep does not track its target
   barrage?: { arms: number; every: number; spin: number; speed: number; radius: number }; // over the active frames
   pull?: { speed: number; range: number }; // the vortex draws its prey in over the active frames
+  aloft?: readonly [from: number, to: number]; // (2026-12-04) the frames of its wind-up it is in the air, above a blade's reach: a blade passes beneath it, a shot finds it (MoveDef's `aloft`)
   follow?: AttackId; // runs straight on into this attack as it ends (a chain)
   once?: boolean; // round 107: never chosen twice running (attackChoice.ts); the spinning barrage, the court-wide patterns and the heaviest of the rest, which two in a row made a wall of
   rest?: number; // round 107: frames after it is struck before a horror strikes it again (unless nothing else would fit)
@@ -199,6 +200,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
     ? { window: [Math.max(0, a.windup - 6), a.windup + a.active] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const }
     : undefined;
   const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - 4)], rate: 3 }, motion };
+  if (a.aloft) move.aloft = [a.aloft[0], Math.min(a.aloft[1], a.windup)]; // (never past its wind-up: it strikes on the ground)
   if (a.sweep?.blind) delete move.track;
   if (a.sanity && stats.sanityDamage > 0) {
     const range = far * k;

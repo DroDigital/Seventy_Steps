@@ -50,6 +50,8 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   (`model.over`). Harder horrors are welcome, held to fair patterns; the balance system is mine to shape as a soulslike's
   (docs/DECISIONS.md, 2026-12-04). The switch is now a creature at a time: what the author approves (`model.approved`) is drawn as
   its model by default; none is yet.
+- **Added (2026-12-04)**: the Hound's dive from the air (`hound_dive`, a blow's `aloft` frames), the author asking for a flying
+  attack; its clip and proof are in its sheet. The Mi-Go walk on Earth (`fliesIn`).
 
 ## Brief (holds for every phase)
 
