@@ -136,3 +136,12 @@ in the ink; under the moon at a distance it is the harder to see. Whether the qu
 as "flabbily quivered" at play distance: it shows in the videos close; at ten metres it is the threads that move. The crown's tear
 on the killing cut (`split`, held by `tests/modelGore.test.ts`) is not plainly seen from the three-quarter view in these frames:
 the piece is small against the mass and the ichor over it.
+
+## Mended far off (2026-12-04)
+
+The author: "The Being can't be seen at 25 m, where the sprite's glow still shows … fix these". Its motes and lit drops are points
+too small for a pixel far off, so from 7 to 20 m they are drawn as the glow they make, in their violet, most where the eye looks
+deepest into the mass (`FAR_READ.being_from_beyond.glow`), and its lit texels and its drops' halos keep their light to 44 m. Within
+7 m it is as made: inky. Before and after at 5, 10 and 25 m under the moon, the sprite beside each:
+
+![before and after](being_from_beyond_far_mend.png)

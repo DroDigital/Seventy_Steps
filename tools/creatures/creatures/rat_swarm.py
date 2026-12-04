@@ -56,7 +56,7 @@ TAIL = [(0.0, 0.074, -0.140), (0.0, 0.058, -0.205), (0.0, 0.040, -0.268), (0.0, 
 # oval a little longer than broad, the front two ahead of the rest and the three on top over the middle: the painted heap's six or
 # seven piled, and the tale's army pouring round them.
 MEMBERS = {
-    'count': 10,
+    'count': 18,  # (2026-12-04: ten read as a low dark patch past 8 m; eighteen, mounded, are the tale's "army" within a standard enemy's 6,000 triangles)
     'spread': 0.56,  # metres from the middle the members keep within, before a rat's length more (the capsule's radius)
     'length': 0.46,  # a rat's length, snout to tail's tip: how far past the capsule one may stray
     'lead': [0.0, 0.30],  # where the first to bite stands in a blow (check.py holds its mouth to the game's sphere from there)
@@ -65,6 +65,8 @@ MEMBERS = {
         [0.03, 0.30, 0, 0.00, 0], [-0.20, 0.20, 0, 0.37, -34], [0.24, 0.13, 0, 0.71, 28], [-0.05, 0.02, 0, 0.18, -8],
         [0.18, -0.16, 0, 0.55, 40], [-0.24, -0.12, 0, 0.83, -52], [0.03, -0.30, 0, 0.29, 15],
         [0.10, 0.10, 1, 0.62, 62], [-0.11, -0.05, 1, 0.09, -75], [0.08, -0.16, 1, 0.46, 160],
+        [0.37, -0.02, 0, 0.12, 95], [-0.38, 0.05, 0, 0.66, -110], [-0.17, -0.37, 0, 0.41, -20], [0.25, -0.33, 0, 0.93, 130],
+        [0.11, 0.05, 2, 0.24, -150], [-0.24, 0.07, 1, 0.77, 48], [0.24, -0.03, 1, 0.35, -140], [-0.03, -0.09, 2, 0.58, 25],  # (2026-12-04: two ride two deep)
     ],
 }
 

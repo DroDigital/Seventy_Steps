@@ -125,3 +125,14 @@ the self-hit gate with it: nothing through its own body on any frame of any clip
 Whether ten rats are enough for the tale's "army" at play distance: more members at this detail would break the budget, fewer
 triangles a rat would lose the legs. Whether the lantern's parting should stay: the tale has nothing turn them, the field note has a
 lantern part them, and the play rule is the author's.
+
+## Mended far off (2026-12-04)
+
+The author: "Under the moon, the rats become a low dark patch past about 8 m … fix these". Eighteen rats (5,238 triangles), two
+riding two deep (`SWARM.heap` 0.15 m), the biting three unchanged; from 4 to 12 m their backs and edges catch the light on them as
+the grey-tipped coat would (`FAR_READ.rat_swarm.sheen`), and their eyes wear a small dark-red halo out to 30 m (they had none: a
+swarm has no `REVIEWED_GLINTS` entry). Before and after at 5, 10 and 25 m under the moon, the sprite beside each:
+
+![before and after](rat_swarm_far_mend.png)
+
+At 10 m it is a mound of pale-backed bodies with red eyes, where it was a black slab; at 25 m it is seen, smaller than the heap.

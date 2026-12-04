@@ -17,6 +17,7 @@ import { moveDef } from '../../systems/actions';
 import type { Game } from '../../systems/components';
 import type { Look } from '../creatureLook';
 import { WRONGNESS } from '../eldritch';
+import { FAR_READ } from '../../data/creatureFx';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -80,7 +81,7 @@ export interface ModelViews {
 interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 
-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number) => void, blood?: Blood): ModelViews {
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
   const batches = new Map<string, ModelBatch>();
   const scratch = new Map<CreatureModel, PoseScratch>();
   let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
@@ -175,20 +176,22 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
-      const glint = REVIEWED_GLINTS[key];
-      /** Its eyes look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
+      const far = FAR_READ[model.id]?.halos; // a model's own lights that carry far off (data/creatureFx.ts FAR_READ)
+      const glint = REVIEWED_GLINTS[key] ?? far?.rgb;
+      const prefix = far?.prefix ?? 'eye';
+      /** Its eyes (or its lights) look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
       const eyes = (cx: number, cz: number, size: number): void => {
         if (!glint || dissolve >= 0.5) return;
-        const head = model.anchors.find((n) => n.name === 'muzzle');
+        const head = prefix === 'eye' ? model.anchors.find((n) => n.name === 'muzzle') : undefined;
         for (const anchor of model.anchors) {
-          if (!anchor.name.startsWith('eye')) continue;
+          if (!anchor.name.startsWith(prefix)) continue;
           pointOn(mats, 0, anchor.bone, anchor.at, at);
           const [ex, ey, ez] = [at.x, at.y, at.z];
           if (head) { // only the eyes that look toward the lens: a head turned away shows none
             pointOn(mats, 0, head.bone, head.at, at);
             if ((at.x - cx) * (eye.x - cx) + (at.z - cz) * (eye.z - cz) < 0) continue;
           }
-          halo(ex, ey, ez, 0.03 * size, glint, 1, d.look, d.out);
+          halo(ex, ey, ez, (far?.size ?? 0.03) * size, glint, 1, d.look, d.out, FAR_READ[model.id]?.marks);
         }
       };
       if (body.swarm && spec) { // its members, each a row (modelSwarmViews.ts)

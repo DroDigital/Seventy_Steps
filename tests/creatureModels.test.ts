@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
+import { FAR_READ } from '../src/data/creatureFx';
 import { FEET } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
@@ -42,6 +43,17 @@ describe('the creatures that have a model', () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4)).sort();
     expect(files).toEqual([...new Set(withModel.map((d) => d.model!.asset))].sort());
     for (const d of withModel) expect(d.model!.asset, 'a model is named for the creature it is').toBe(d.id);
+  });
+
+  it("a far read (FAR_READ) is a model's, leaves it as it is near, and haloes anchors it has", () => {
+    for (const [id, far] of Object.entries(FAR_READ)) {
+      const m = models.get(id);
+      expect(m, `${id} has a model`).toBeDefined();
+      expect(far.from, 'nothing changes within a few metres').toBeGreaterThanOrEqual(3);
+      expect(far.to).toBeGreaterThan(far.from);
+      expect(far.marks, 'its lights carry further than LIGHT.eyes, or it would not be needed').toBeGreaterThan(22);
+      if (far.halos) expect(m!.anchors.some((a) => a.name.startsWith(far.halos!.prefix)), `${id} has ${far.halos.prefix} anchors`).toBe(true);
+    }
   });
 
   it.each(withModel.map((d) => [d.id, d] as const))('%s is built to its capsule and its budgets', (id, d) => {

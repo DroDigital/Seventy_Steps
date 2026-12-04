@@ -103,7 +103,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const presence = createBossPresence(g); // how deep in its fight a horror is, and how loud its voice
   scene.add(glow.mesh);
   let lens = new THREE.Vector3(); // the eye, this frame
-  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out) => glow.spot(mx, my, mz, spread, rgb, look, lens, out), blood); // the creatures that are bodies, not pictures, while the switch shows them
+  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach), blood); // the creatures that are bodies, not pictures, while the switch shows them
   const counts = pages.map(() => 0); // billboards put in each reviewed page's batch this frame
   const sizes = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSize(entity, art!.manifest)]));
   const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));

@@ -1048,7 +1048,7 @@ that matter.
 **Checks**: `npm run check` (542 files, 5,099 tests on the last merge) and `npm run check:demo` pass; of the audit, the foes' bot,
 the soak, the balance and the pressure from afar (`foeAfar`) pass (173 tests); `check.py` is clean for all seven.
 
-**Does each beat its sprite?** By the tale, yes, for all six; at a distance, not all. The cultist is bare as the tale has him,
+**Does each beat its sprite?** By the tale, yes, for all six; at a distance, not all (mended on 2026-12-04, below). The cultist is bare as the tale has him,
 the troglodyte one of the tale's quadruped drove, the corpse the stooped white thing West brought back, the wraith white,
 half-made and seen through. The rats are gaunt and red-eyed close and by the lantern, but under the moon past about 8 m a low dark
 patch, weaker than the sprite's heap. The Being, inky and jellyish as the tale has it, reads by the lantern and within 10 m, and
@@ -1062,6 +1062,13 @@ cropped. None of the six has an eldritch variant.
 
 **For the author**: whether the Being's tale-black should give way a little to be seen at a distance; whether ten rats are enough
 for the tale's "army"; whether foes may wade (the treatments carry it; no foe stands in the sea today).
+
+**Mended after the author's look (2026-12-04)**: "Weaker than the sprite at a distance … fix these". A far read for each (`FAR_READ`,
+data/creatureFx.ts; docs/DECISIONS.md): the rats are eighteen, two riding two deep, and far off their backs catch the moon and their
+eyes keep a small red halo to 30 m; the Being's motes and drops blur into a violet glow over its mass from 7 to 20 m, seen to 44 m.
+Nothing within a few metres changes. Before and after, at 5, 10 and 25 m under the moon (`rat_swarm_far_mend.png`,
+`being_from_beyond_far_mend.png` in `creature_models/`). At 25 m the swarm is still smaller than the frames' heap, which stands half a
+metre tall; it is seen there now, as a few pale backs.
 
 ## The message that began it, outside the Brief (2026-11-29)
 

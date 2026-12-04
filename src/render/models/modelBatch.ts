@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { FAR_READ } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
@@ -79,6 +80,12 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   material.uniforms.uMap.value = page;
   material.uniforms.uBones.value = bones;
   material.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
+  const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)
+  if (far) {
+    (material.uniforms.uFarRead.value as THREE.Vector4).set(far.from, far.to, far.sheen, 0);
+    material.uniforms.uFarMarks.value = far.marks;
+    (material.uniforms.uFarGlow.value as THREE.Vector3).set(...(far.halos?.rgb ?? [0, 0, 0])).multiplyScalar(far.glow);
+  }
   const spilt = goreOf(model.id)[1];
   if (spilt !== 'none') (material.uniforms.uGore.value as THREE.Color).setRGB(...BLOOD[spilt]); // what its wounds and stumps show (data/gore.ts)
   const joints = Array.from({ length: SKIN_PARTS.most }, (_, i) => { // each part's joint: what is cut away is drawn there (shaders/skin.ts)

@@ -173,6 +173,9 @@ uniform vec3 uGore; // what it bleeds (data/gore.ts)
 #define uEmissive vBody.x
 #define uGhost vBody.y
 uniform float uModelRim; // an eldritch form's cold rim
+uniform vec4 uFarRead; // how it still reads far off: from, to (metres), the sheen on its back and edges (data/creatureFx.ts FAR_READ)
+uniform float uFarMarks; // metres out to which its lit texels keep their light (0: LIGHT.eyes')
+uniform vec3 uFarGlow; // its lights' colour, by how far they glow (FAR_READ: glow and halos.rgb)
 uniform vec2 uSpriteReveal;
 uniform float uSpriteRevealMost;
 uniform float uSpriteWarm;
@@ -222,7 +225,15 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);
       col = col * vec3(0.90, 0.89, 0.94) + mix(vec3(0.22, 0.10, 0.32), vec3(0.10, 0.26, 0.22), smoothstep(0.25, 0.85, drift)) * rim * (0.72 + 0.28 * sin(uTime * 1.9)) * 0.46 * uModelRim;
     }
-    col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(uEyeRange.x, uEyeRange.y, distance(cameraPosition, vWorld)))); // eyes and marks keep their light in the dark, until too far to pick out
+    float seen = distance(cameraPosition, vWorld);
+    float far = smoothstep(uFarRead.x, uFarRead.y, seen); // far off, a body the night would swallow keeps what the eye takes of it there (FAR_READ)
+    if (far > 0.0) {
+      float back = 0.65 * smoothstep(0.15, 0.85, n.y) + 0.35 * pow(1.0 - max(dot(n, toEye), 0.0), 2.0); // its back and its edges...
+      col += lit * vec3(0.62, 0.62, 0.66) * back * uFarRead.z * far; // ...catch the light on it, as a coat's pale tips do
+      col += uFarGlow * far * (0.4 + 0.6 * max(dot(n, toEye), 0.0)); // its points of light, too small to see, blurred into a glow: most where the eye looks deepest into it
+    }
+    vec2 markRange = uFarMarks > 0.0 ? vec2(uFarMarks * 0.6, uFarMarks) : uEyeRange;
+    col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(markRange.x, markRange.y, seen))); // eyes and marks keep their light in the dark, until too far to pick out
     if (vBody.z > 0.0) { // dying: it goes texel by texel, a rim of its matter's light about what is going
       vec2 texel = floor(uv * vec2(textureSize(uMap, 0)));
       float go = hash12(texel * 0.37 + 3.1);

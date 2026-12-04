@@ -11,7 +11,7 @@ export const SWARM = {
   apart: 0.17, // members on the ground keep this far apart, centre to centre
   wander: [0.05, 0.6] as const, // how far a member strays about its place, and how fast, while the swarm stands
   stretch: 3, // m/s at which a moving swarm is strung out along its way, flat on the ground (the heap ridden down)
-  heap: 0.13, // how high a member rides on the others' backs
+  heap: 0.15, // how high a member rides on the others' backs (2026-12-04: one rides two deep, so the standing swarm mounds as the frames' heap)
   turn: 7, // how fast a member comes round, rad/s
   facing: 0.25, // m/s over which it faces the way it goes; under, the swarm's way and its own
   leads: 3, // the members that bite in a blow, the nearest the front first

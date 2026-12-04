@@ -53,3 +53,21 @@ export const SOFT_QUIVER = {
   rate: 4.4, // radians a second: about two-thirds of a quiver a second
   wave: 6.0, // radians a metre across it: the ripple runs over its skin, not all of it at once
 } as const;
+
+/**
+ * How a model the night would swallow far off still reads (2026-12-04, the author on Phase 3's proof: the rats "a low dark patch past
+ * about 8 m" under the moon, the Being "can't be seen at 25 m, where the sprite's glow still shows"), by its asset (the roster id): from
+ * `from` to `to` metres the eye takes what a body gives at a distance rather than close. Close, nothing changes. Picture only
+ * (shaders/skin.ts `uFarRead`, render/models/modelViews.ts `eyes`).
+ */
+export interface FarRead {
+  from: number; to: number; // metres over which it takes hold
+  sheen: number; // the light on it caught along its back and its edges, as a coat's pale tips catch the moon: a share of that light laid over
+  glow: number; // its lit points' light blurred over the body they lie in, as the eye blurs points of light far off: a share of `halos.rgb`
+  marks: number; // metres out to which its lit texels and the halos at its lights keep their light (in place of LIGHT.eyes' 22)
+  halos?: { prefix: string; rgb: readonly [number, number, number]; size: number }; // the anchors that wear a halo (`eye` for eyes), its colour, metres across
+}
+export const FAR_READ: Readonly<Record<string, FarRead>> = {
+  rat_swarm: { from: 4, to: 12, sheen: 1.15, glow: 0, marks: 30, halos: { prefix: 'eye', rgb: [0.3, 0.045, 0.03], size: 0 } }, // the grey-tipped backs and the red eyes of the frames
+  being_from_beyond: { from: 7, to: 20, sheen: 0.12, glow: 0.42, marks: 44, halos: { prefix: 'tip', rgb: [0.5, 0.34, 0.86], size: 0.12 } }, // its motes and stirred ink, and the lit drops at its threads' ends
+};
