@@ -12,12 +12,10 @@ export const ES_BLOWS: StoryTable = {
   },
   charles_le_sorcier: {
     "He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.": "Lanza un frasco alto, para que se rompa donde estabas. Muévete en cuanto deje su mano, y evita lo que derrama.",
-    "He is gone into the shadow and out of it at your side, the blade already moving. Turn as he vanishes, and guard.": "Se ha ido a la sombra y sale de ella a tu lado, con la hoja ya en movimiento. Gírate cuando desaparezca, y bloquea.",
-    "The staff comes down, sweeps back and drives on. Guard the first two; roll the last.": "El bastón cae, barre hacia atrás y empuja de nuevo. Bloquea los dos primeros; rueda el último.",
+    "He dashes a phial in your face and leaps back into the dark. Guard it, or be out of his reach.": "Te arroja un frasco a la cara y salta hacia atrás, a la oscuridad. Bloquéalo, o ponte fuera de su alcance.",
+    "He seizes you by the throat to force his poison down it. A guard will not hold him: roll.": "Te agarra por la garganta para hacerte tragar su veneno. Bloquear no lo detendrá: rueda.",
+    "He speaks his father's curse, and it reaches the mind. Keep far from him while he speaks.": "Pronuncia la maldición de su padre, y alcanza la mente. Mantente lejos de él mientras habla.",
     "Three vials, thrown in a spread. They break where you are going: step back through a gap, not on.": "Tres frascos, lanzados en abanico. Se rompen hacia donde vas: retrocede por un hueco, no avances.",
-    "The elixir spreads under you and eats at the feet. Leave it at once; it will not follow.": "El elixir se extiende bajo tus pies y te corroe. Sal de él al instante; no te seguirá.",
-    "Fire runs out of him both ways, a line before him and a line behind. Stand to his side until it dies.": "El fuego sale de él en ambos sentidos, una línea delante y otra detrás. Ponte a su costado hasta que se apague.",
-    "The torch's flame sweeps one way and far past you. Roll through it as it reaches you, toward where it began.": "La llama de la antorcha barre hacia un lado y mucho más allá de ti. Rueda a través de ella cuando te alcance, hacia donde empezó.",
   },
   the_outsider: {
     "It rakes across from one side only, and far round. Go to the side it came from.": "Araña desde un solo lado, y muy amplio. Ve hacia el lado del que viene.",
@@ -26,7 +24,6 @@ export const ES_BLOWS: StoryTable = {
     "It topples onto you after a long, swaying breath. Do not roll early: roll as it falls.": "Se desploma sobre ti tras un largo suspiro tambaleante. No ruedes pronto: rueda cuando caiga.",
     "It claws twice and lurches in. Guard the claws, and roll the lurch.": "Araña dos veces y se abalanza dando tumbos. Bloquea las garras, y rueda el embate.",
     "It stumbles across the hall at you, short and sudden. Step aside as it comes, not before.": "Cruza la sala hacia ti a trompicones, corto y repentino. Apártate cuando venga, no antes.",
-    "The flagstones heave out from where it falls. Roll through the ripple as it reaches you.": "Las losas se levantan desde donde cae. Rueda a través de la onda cuando te alcance.",
   },
   brown_jenkin: {
     "Quick and low, it nips and darts back. Block it, or be a step further off than it likes.": "Rápido y bajo, muerde y se aparta. Bloquéalo, o quédate un paso más lejos de lo que le gusta.",

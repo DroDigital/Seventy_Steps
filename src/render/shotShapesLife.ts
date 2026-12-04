@@ -182,19 +182,6 @@ export const bone = (): THREE.BufferGeometry =>
     ball(0.09, HOT, [0, 0.05, 0.86]),
   ]);
 
-/** A skull aflame: cranium, jaw, sockets with a light in each, and fire streaming up from the crown. */
-export const skull = (): THREE.BufferGeometry =>
-  solid([
-    ball(0.75, PALE, [0, 0.1, 0]),
-    slab(0.62, 0.28, 0.55, PALE, [0, -0.62, 0.12]),
-    ...[-1, 1].flatMap((s) => [ball(0.24, DARK, [s * 0.28, 0.1, 0.62], [1, 1.1, 0.6]), ball(0.11, HOT, [s * 0.28, 0.1, 0.78])]),
-    gem(0.12, DARK, [0, -0.2, 0.74]),
-    slab(0.5, 0.08, 0.06, DARK, [0, -0.5, 0.42]),
-    ball(0.3, HOT, [0, 0.55, -0.8], [0.9, 0.9, 2.1], BREATHE),
-    ball(0.22, BODY, [0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
-    ball(0.22, BODY, [-0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
-  ]);
-
 /** The troglodyte's skull (2026-12-02): long and low-browed, jawless, a heavy ridge over dark sockets, gnawed along its crown. */
 export const cranium = (): THREE.BufferGeometry =>
   solid([

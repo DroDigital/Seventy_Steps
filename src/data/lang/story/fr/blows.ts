@@ -12,12 +12,10 @@ export const FR_BLOWS: StoryTable = {
   },
   charles_le_sorcier: {
     "He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.": "Il lance une fiole haut, pour qu'elle se brise là où vous étiez. Bougez dès qu'elle quitte sa main, et évitez ce qu'elle répand.",
-    "He is gone into the shadow and out of it at your side, the blade already moving. Turn as he vanishes, and guard.": "Il est entré dans l'ombre et en ressort à votre côté, la lame déjà en mouvement. Tournez-vous quand il disparaît, et parez.",
-    "The staff comes down, sweeps back and drives on. Guard the first two; roll the last.": "Le bâton s'abat, balaie en arrière et pousse encore. Parez les deux premiers ; roulez sous le dernier.",
+    "He dashes a phial in your face and leaps back into the dark. Guard it, or be out of his reach.": "Il vous jette une fiole au visage et bondit en arrière dans l'obscurité. Parez-la, ou soyez hors de sa portée.",
+    "He seizes you by the throat to force his poison down it. A guard will not hold him: roll.": "Il vous saisit à la gorge pour vous faire avaler son poison. Une parade ne le retiendra pas : roulez.",
+    "He speaks his father's curse, and it reaches the mind. Keep far from him while he speaks.": "Il prononce la malédiction de son père, et elle atteint l'esprit. Restez loin de lui tant qu'il parle.",
     "Three vials, thrown in a spread. They break where you are going: step back through a gap, not on.": "Trois fioles, lancées en éventail. Elles se brisent là où vous allez : reculez par un espace, n'avancez pas.",
-    "The elixir spreads under you and eats at the feet. Leave it at once; it will not follow.": "L'élixir se répand sous vous et ronge les pieds. Quittez-le aussitôt ; il ne vous suivra pas.",
-    "Fire runs out of him both ways, a line before him and a line behind. Stand to his side until it dies.": "Le feu jaillit de lui dans les deux sens, une ligne devant lui et une derrière. Tenez-vous à son flanc jusqu'à ce qu'il meure.",
-    "The torch's flame sweeps one way and far past you. Roll through it as it reaches you, toward where it began.": "La flamme de la torche balaie d'un côté et bien au-delà de vous. Roulez au travers quand elle vous atteint, vers là où elle a commencé.",
   },
   the_outsider: {
     "It rakes across from one side only, and far round. Go to the side it came from.": "Il griffe d'un seul côté, et loin autour. Allez du côté d'où il vient.",
@@ -26,7 +24,6 @@ export const FR_BLOWS: StoryTable = {
     "It topples onto you after a long, swaying breath. Do not roll early: roll as it falls.": "Il bascule sur vous après un long souffle chancelant. Ne roulez pas trop tôt : roulez quand il tombe.",
     "It claws twice and lurches in. Guard the claws, and roll the lurch.": "Il griffe deux fois et titube vers vous. Parez les griffes, et roulez sous l'embardée.",
     "It stumbles across the hall at you, short and sudden. Step aside as it comes, not before.": "Il trébuche à travers la salle vers vous, court et soudain. Écartez-vous quand il vient, pas avant.",
-    "The flagstones heave out from where it falls. Roll through the ripple as it reaches you.": "Les dalles se soulèvent à partir de là où il tombe. Roulez à travers l'onde quand elle vous atteint.",
   },
   brown_jenkin: {
     "Quick and low, it nips and darts back. Block it, or be a step further off than it likes.": "Rapide et bas, il mordille et file en arrière. Bloquez-le, ou tenez-vous un pas plus loin qu'il ne le voudrait.",

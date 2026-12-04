@@ -159,8 +159,8 @@ export const NAMED = tier('named', [
   },
   {
     id: 'charles_le_sorcier', name: 'Charles le Sorcier', source: 'The Alchemist', regions: ['hub'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['cowl', 'staff'] },
-    ...scripted('caster', phases(ph(1, { charles_vial: 2, charles_vanish: 1, charles_staff: 1 }), ph(0.5, { charles_vials: 2, charles_vanish: 1, charles_elixir: 1, charles_torches: 1, charles_brand: 1 }))),
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['cowl', 'staff'] }, // (the generated sprite's look; the model is the tale's, docs/CREATURE_REVIEWS.md §3)
+    ...scripted('caster', phases(ph(1, { charles_vial: 2, charles_splash: 1, charles_poison: 1 }), ph(0.5, { charles_vials: 2, charles_vial: 1, charles_splash: 1, charles_poison: 1, charles_curse: 1 }))), // (2026-12-04: the tale's blows only, docs/CREATURE_REVIEWS.md §3)
     stats: st(800, 120, 17, 3.4, 2, 7), drops: { echoes: 1400 }, insightOnSight: 1, // 690 to 699 keeps the ten-second cap fight after the progression rebalance, below Brown Jenkin in meet order (2026-11-29 calibration: health 550 to 800, damage 21 to 17)
   },
   {
@@ -178,7 +178,7 @@ export const NAMED = tier('named', [
   {
     id: 'the_outsider', name: 'The Outsider', source: 'The Outsider', regions: ['hub'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2, eyes: 2, gear: ['tatters'] },
-    ...scripted('brute', phases(ph(1, { outsider_clutch: 1, outsider_rake: 2, outsider_shriek: 1, outsider_topple: 1, outsider_maul: 1 }), ph(0.4, { outsider_clutch: 2, outsider_rake: 1, outsider_stumble: 1, outsider_shriek: 1, outsider_maul: 1, outsider_flags: 1 }))),
+    ...scripted('brute', phases(ph(1, { outsider_clutch: 1, outsider_rake: 2, outsider_shriek: 1, outsider_topple: 1, outsider_maul: 1 }), ph(0.4, { outsider_clutch: 2, outsider_rake: 1, outsider_stumble: 1, outsider_shriek: 1, outsider_maul: 1, outsider_topple: 1 }))),
     stats: st(1150, 120, 26, 3, 3, 10), drops: { echoes: 1200 }, insightOnSight: 1, // (2026-11-29 calibration: health 950 to 1150, damage 31 to 26)
   },
   {

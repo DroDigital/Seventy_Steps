@@ -1,6 +1,6 @@
 /**
  * The shots of the cast and the conjured, and of what a sorcerer made or kept (round 69; data/shotForms.ts): globes and stars and
- * coils of light, stone, crystal and rime, a torn page, a crooked knife, a pen, a flask, an urn. Each is in its own frame, flying toward
+ * coils of light, stone, crystal and rime, a torn page, a crooked knife, a pen, a flask, a phial, an urn. Each is in its own frame, flying toward
  * +z, about two units long. Render only: geometry.
  */
 
@@ -120,6 +120,17 @@ export const flask = (): THREE.BufferGeometry =>
     ring(0.5, 0.1, PALE, [0, 0.38, 0], [Math.PI / 2, 0, 0]),
     rod(0.2, 0.2, 0.7, PALE, [0, 0.85, 0], [Math.PI / 2, 0, 0]),
     rod(0.26, 0.23, 0.28, DARK, [0, 1.3, 0], [Math.PI / 2, 0, 0]),
+  ]);
+
+/** Charles le Sorcier's "phial of colourless liquid" (2026-12-04, The Alchemist): a slender glass tube, round at the foot, the liquid
+ * standing in its lower half, a lip and a stopper at its mouth. Nothing on it the tale does not give. */
+export const phial = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.25, BODY, [0, 0, -0.8]),
+    rod(0.25, 0.25, 0.8, BODY, [0, 0, -0.4], [0, 0, 0], 0, 8),
+    rod(0.24, 0.2, 0.62, PALE, [0, 0, 0.31], [0, 0, 0], 0, 8),
+    ring(0.2, 0.05, PALE, [0, 0, 0.63]),
+    rod(0.13, 0.16, 0.3, DARK, [0, 0, 0.8]),
   ]);
 
 /** Orne's urn: banded, two handles, a lid, and the glow of what it holds showing in its cracks. */

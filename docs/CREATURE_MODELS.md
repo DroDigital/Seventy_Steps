@@ -88,6 +88,15 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   match the models of course") the game's words that describe a creature's look (its field note, in English and its
   three translations, and any other unrecorded text that describes it) are changed to match its model when its look is
   settled; recorded lines still do not change (§1), and one that no longer matches is reported.
+- **Amended (2026-12-04), the author**: "everything should be highly lore accurate, don't invent anything (counts for every
+  entity)". A body, its gear, its powers and its blows are what its tale gives it: what the tale names, and what its acts plainly
+  need. A blow is struck by a part or a thing the tale gives the body, in a way the tale shows or the body plainly can; a blow with no
+  warrant is replaced by one from the tale at its weight, or cut where another does its job. No instrument, part, light, colour or
+  power is added where the tale is silent; where a body must still be drawn (a clothed man's clothes), the least its place and time
+  imply, the painted frames' where they add nothing. This holds for every creature, the ones already built included (it supersedes
+  "the ghoul stays as made" as to anything invented). The game's own systems stay the game's: the numbers, the fair-play contract,
+  the colour that marks whose a blow is, the eldritch variants a failing mind sees. The audit of the built ones: docs/DECISIONS.md,
+  2026-12-04.
 - Lovecraft's forms are not men in suits: asymmetry, too many or too few limbs, eyes and mouths where none belong, wet
   and dry matter in one body, parts that never stop moving.
 - What has no body (the `none` rows of data/gore.ts) gets a form made for it (light, matter, distortion), not a mesh.

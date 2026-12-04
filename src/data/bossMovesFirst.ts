@@ -17,17 +17,12 @@ export const FIRST_MOVES = {
     munoz_ammonia: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 240, power: 0.18 }, by: 'handR', from: 'cock' }, 'The ammonia hangs low and spreads slowly. Walk out of it; it cannot keep pace with you.'),
     munoz_thaw: own('closing_walls', { windup: 40, power: 1, marks: { rings: 2, stagger: 4, radius: 1.2 }, by: 'handR' }, 'The cold runs round the walls, then round again within. Stand in toward the middle of the room until it has passed.'),
   },
-  charles_le_sorcier: {
-    charles_vial: own('projectile', { windup: 42, bolts: { speed: 10, radius: 0.32, lob: true }, pool: { radius: 1, life: 150, tick: 30, power: 0.12 } }, 'He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.'),
-    charles_vanish: own('teleport', { windup: 24, follow: 'charles_dagger' }, 'He is gone into the shadow and out of it at your side, the blade already moving. Turn as he vanishes, and guard.'),
-    charles_dagger: link('sweep', { windup: 20, arc: [100, -30], reach: 1.2 }),
-    charles_staff: own('combo', { windup: 24, arc: [0, 0], reach: 1.6, lunge: 0.4, follow: 'charles_staff_2' }, 'The staff comes down, sweeps back and drives on. Guard the first two; roll the last.'),
-    charles_staff_2: link('combo_2', { windup: 16, arc: [-90, 90], reach: 1.6, follow: 'charles_staff_3' }),
-    charles_staff_3: link('combo_3', { windup: 30, reach: 1.9, radius: 0.6, lunge: 1 }),
+  charles_le_sorcier: { // (2026-12-04, the author: "don't invent anything": his blows are the tale's, docs/CREATURE_REVIEWS.md §3)
+    charles_vial: own('projectile', { windup: 42, bolts: { speed: 10, radius: 0.32, lob: true }, pool: { radius: 1, life: 150, tick: 30, power: 0.12 } }, 'He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.'), // "a phial of colourless liquid which he threw"
+    charles_splash: own('bite', { windup: 30, height: 0.8, reach: 1.1, radius: 0.45, arc: [10, -10], lunge: 0, leap: 3.5, power: 1, range: [0, 3], by: 'handR', from: 'phial' }, 'He dashes a phial in your face and leaps back into the dark. Guard it, or be out of his reach.'), // the phial "in the face of his father's slayer", then he "leapt backward into the black wood"
+    charles_poison: own('grab', { windup: 30, reach: 1, height: 0.63, lunge: 0.8, power: 1.4, by: 'hands', from: 'phial' }, 'He seizes you by the throat to force his poison down it. A guard will not hold him: roll.'), // "seized him ... and forced poison down his throat" (Robert, by his own account)
     charles_vials: own('projectile_fan', { windup: 48, bolts: { count: 3, spread: 36, speed: 9, radius: 0.32, lob: true }, pool: { radius: 0.9, life: 150, tick: 30, power: 0.1 } }, 'Three vials, thrown in a spread. They break where you are going: step back through a gap, not on.'),
-    charles_elixir: own('pool', { windup: 34, pool: { radius: 2.2, life: 240 } }, 'The elixir spreads under you and eats at the feet. Leave it at once; it will not follow.'),
-    charles_torches: own('conflagration', { windup: 40, marks: { spokes: 2, count: 8, ring: [2.2, 9], stagger: 9 } }, 'Fire runs out of him both ways, a line before him and a line behind. Stand to his side until it dies.'),
-    charles_brand: own('sweep_beam', { windup: 44, active: 40, sweep: { arc: [40, -100], length: 12, width: 0.6 } }, "The torch's flame sweeps one way and far past you. Roll through it as it reaches you, toward where it began."),
+    charles_curse: own('roar', { windup: 40, active: 24, range: [0, 12], from: 'mouth' }, 'He speaks his father\'s curse, and it reaches the mind. Keep far from him while he speaks.'), // "May ne'er a noble of thy murd'rous line / Survive to reach a greater age than thine!"
   },
   the_outsider: {
     outsider_rake: own('sweep', { windup: 20, arc: [40, -110], reach: 1.4 }, 'It rakes across from one side only, and far round. Go to the side it came from.'),
@@ -37,8 +32,7 @@ export const FIRST_MOVES = {
     outsider_maul: own('combo', { windup: 18, arc: [70, -50], follow: 'outsider_maul_2' }, 'It claws twice and lurches in. Guard the claws, and roll the lurch.'),
     outsider_maul_2: link('combo_2', { windup: 12, arc: [-60, 70], follow: 'outsider_lurch' }),
     outsider_lurch: link('lunge', { windup: 28, active: 8, lunge: 2.4 }),
-    outsider_stumble: own('charge', { windup: 24, active: 14, lunge: 6 }, 'It stumbles across the hall at you, short and sudden. Step aside as it comes, not before.'),
-    outsider_flags: own('quake', { windup: 36, wave: { speed: 6.5, width: 1.4, reach: 10 } }, 'The flagstones heave out from where it falls. Roll through the ripple as it reaches you.'),
+    outsider_stumble: own('charge', { windup: 24, active: 28, lunge: 6, range: [4, 9] }, 'It stumbles across the hall at you, short and sudden. Step aside as it comes, not before.'), // (2026-12-04: 6 m over 28 frames, about 10 m/s; 14 was 18 m/s, past any body without wings)
   },
   brown_jenkin: {
     jenkin_nip: own('bite', { reach: 1, radius: 0.35, lunge: 1 }, 'Quick and low, it nips and darts back. Block it, or be a step further off than it likes.'),

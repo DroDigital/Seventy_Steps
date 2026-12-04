@@ -29,6 +29,7 @@ export interface AttackDef {
   height?: number; // fraction of body height
   arc?: readonly [from: number, to: number];
   lunge?: number; // metres travelled while striking
+  leap?: number; // 2026-12-04: metres it leaps back once the blow is struck (Charles le Sorcier, who "leapt backward into the black wood")
   shot?: number; // metres: hitscan range (the beam)
   bolts?: { count: number; spread: number; speed: number; radius: number; lob?: boolean; bounces?: number }; // a volley (spread in degrees, speed m/s); round 107: `bounces`, the walls and pillars it glances off before it is spent
   pool?: { radius: number; life: number; tick: number; power: number }; // lingering: frames, frames per tick, damage per tick = power × stats.damage
@@ -186,6 +187,9 @@ export function attackRange(id: AttackId, height: number): readonly [number, num
   return [Math.min(lo * k, Math.max(lo, LEAST_CAP)), hi * k];
 }
 
+
+/** Frames a leap back takes (`leap`). */
+const LEAP_FRAMES = 14;
 /** A MoveDef for this attack on a body `height` metres tall with these stats; a horror's `band` is how long it is held after the blow (data/bossPunish.ts, round 83). */
 export function compileAttack(id: AttackId, stats: Stats, height: number, band?: PunishBand): MoveDef {
   const a = pacedAttack(id, height, band); // a horror's paced (2026-11-27)
@@ -200,6 +204,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
     ? { window: [Math.max(0, a.windup - 6), a.windup + a.active] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const }
     : undefined;
   const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - 4)], rate: 3 }, motion };
+  if (a.leap) move.motion = { window: [a.windup + a.active, a.windup + a.active + LEAP_FRAMES], distance: a.leap * Math.sqrt(k), dir: 'back' }; // (its blow struck, it leaps back: the blow has no lunge)
   if (a.aloft) move.aloft = [a.aloft[0], Math.min(a.aloft[1], a.windup)]; // (never past its wind-up: it strikes on the ground)
   if (a.sweep?.blind) delete move.track;
   if (a.sanity && stats.sanityDamage > 0) {
