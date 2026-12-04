@@ -138,7 +138,7 @@ describe('the creatures that have a model', () => {
     expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);
   });
 
-  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => {
+  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => { // (soft: every fault is told at once, not the first alone)
     const m = models.get(id)!;
     const moves = toCombatant(d).moves;
     const n = m.bones.length;
@@ -150,21 +150,21 @@ describe('the creatures that have a model', () => {
         sampleClip(clip, f, a);
         sampleClip(clip, f + 1, b);
         for (let j = 0; j < n; j++) {
-          expect(Number.isFinite(a.rot[j * 4] + a.rot[j * 4 + 3] + a.pos[j * 3 + 1])).toBe(true);
-          expect(turn(a.rot, b.rot, j), `${clip.name} frame ${f} ${m.bones[j].name}`).toBeLessThan(75 * Math.PI / 180);
+          expect.soft(Number.isFinite(a.rot[j * 4] + a.rot[j * 4 + 3] + a.pos[j * 3 + 1])).toBe(true);
+          expect.soft(turn(a.rot, b.rot, j), `${clip.name} frame ${f} ${m.bones[j].name}`).toBeLessThan(75 * Math.PI / 180);
         }
       }
       sampleClip(clip, 0, a);
       if (clip.loop) {
         sampleClip(clip, clip.frames - 1e-3, b);
-        for (let j = 0; j < n; j++) expect(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
+        for (let j = 0; j < n; j++) expect.soft(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
       } else {
         const before = [...m.clips.values()].find((c) => moves[c.name]?.then === clip.name); // a chain's link begins as the link before it ends, and that one runs on into it
         const from = before ? (sampleClip(before, before.frames, b), b) : first;
-        for (let j = 0; j < n; j++) expect(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
+        for (let j = 0; j < n; j++) expect.soft(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
         if (clip.name !== 'death' && !(moves[clip.name]?.then && m.clips.has(moves[clip.name].then!))) {
           sampleClip(clip, clip.frames, b);
-          for (let j = 0; j < n; j++) expect(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
+          for (let j = 0; j < n; j++) expect.soft(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
         }
       }
     }

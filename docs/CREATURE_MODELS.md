@@ -46,6 +46,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   horror's budget, their blows staged as decided and fit to their volumes, each blow's performer and origin in the data; a
   horror's acts laid over whatever it plays (its phase, its words, what its arrival bids it do), its halo by phase, and its own
   death on its body. Each has its sheet in `creature_models/`.
+- **Answered (2026-12-04)**: the Hound's web-wings stay dark, and a model may stand above its capsule where its frames paint it
+  (`model.over`). Harder horrors are welcome, held to fair patterns; the balance system is mine to shape as a soulslike's
+  (docs/DECISIONS.md, 2026-12-04). The switch is now a creature at a time: what the author approves (`model.approved`) is drawn as
+  its model by default; none is yet.
 
 ## Brief (holds for every phase)
 
@@ -372,8 +376,10 @@ badly): the first thing to mend in Phase 2 is the unwrap, which is worth about 7
 
 **The recipe and the switch.** An entity has `model: { asset, skin? }` beside its `sprite` or `assembly` (`data/schema.ts`;
 a variant's override names another skin of its base's model). Its size and capsule stay the sprite's (`data/bodies.ts`).
-`render/models/modelSwitch.ts` is the one switch: off, until `?models` (`?models=bilinear` filters the textures,
-`?models=off` keeps sprites); `?spawn` and `?bestiary` turn it on. Nothing in `src/systems` reads it.
+`render/models/modelSwitch.ts` is the one switch (2026-12-04): a creature whose recipe the author has approved
+(`model.approved`) is drawn as its model by default, the rest as their sprites; `?models` shows every model (`?models=bilinear`
+filters the textures), `?models=off` keeps every sprite; `?spawn` and `?bestiary` show every model. Nothing in `src/systems`
+reads it. Before, it was one switch for all, off: a model was seen only with a flag, and never played.
 
 **The loader.** `render/models/modelLoad.ts` fetches `creatures/models/<asset>.s7m` for every entity of the edition that
 names one, under the veil with the arenas' models and the flora, only when the switch is on; `modelFormat.ts` reads the

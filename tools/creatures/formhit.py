@@ -12,7 +12,6 @@ along their seam by design and are not measured against each other.
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 
 import numpy as np
@@ -180,18 +179,13 @@ def measure(mod, sk, ribs, clips, log=None):
 
 
 def measure_kept(work, mod, sk, ribs, clips, log=None):
+    """measure(), kept per clip (clipcache.py) under a digest of the ribbons and the measure's numbers, and each clip's own frames."""
+    import clipcache
     h = hashlib.sha256(repr((VERSION, WARM, PHASES, sk.names, getattr(mod, 'CHAINS', []), getattr(mod, 'JOINED', []))).encode())
     for r in ribs:
         h.update(r.name.encode() + np.ascontiguousarray(formkit.extrude(r)[0]).tobytes())
-    for c in clips:
-        h.update(c['name'].encode() + np.ascontiguousarray(c['rot']).tobytes() + np.ascontiguousarray(c['pos']).tobytes())
-    path = os.path.join(work, 'formhit.json')
-    kept = json.load(open(path)) if os.path.exists(path) else {}
-    if kept.get('key') == h.hexdigest():
-        return {n: {tuple(k.split('|')): r for k, r in p.items()} for n, p in kept['result'].items()}
-    result = measure(mod, sk, ribs, clips, log)
-    json.dump({'key': h.hexdigest(), 'result': {n: {'|'.join(k): r for k, r in p.items()} for n, p in result.items()}}, open(path, 'w'))
-    return result
+    own = lambda c: c['name'].encode() + np.ascontiguousarray(c['rot']).tobytes() + np.ascontiguousarray(c['pos']).tobytes()
+    return clipcache.kept(os.path.join(work, 'formhit.json'), h, clips, lambda c: c['name'], own, lambda todo: measure(mod, sk, ribs, todo, log))
 
 
 def record(result):

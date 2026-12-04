@@ -27,7 +27,7 @@ import type { CreatureModel } from './modelFormat';
 import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
-import { MODELS } from './modelSwitch';
+import { MODELS, showsModel } from './modelSwitch';
 import { createModelGore } from './modelGore';
 import { isForm } from './formRibbons';
 import { createFormViews } from './formViews';
@@ -134,7 +134,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     },
     draw(d) {
       const recipe = d.def.model;
-      const model = MODELS.on && recipe ? loadedModel(recipe.asset) : undefined;
+      const model = showsModel(recipe) ? loadedModel(recipe.asset) : undefined;
       if (!model || !recipe || sprites.has(d.id)) return false;
       let body = bodies.get(d.id);
       const spec = swarmOf(model);

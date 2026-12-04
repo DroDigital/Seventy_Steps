@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import hashlib
 import itertools
-import json
 import os
 
 import numpy as np
@@ -229,19 +228,14 @@ def measure(sk, lod, parts, clips, log=None):
 
 
 def measure_kept(work, sk, lod, parts, clips, log=None):
-    """measure(), kept in the creature's work folder under a digest of all it reads: a build that changes only the paint measures nothing again."""
+    """measure(), kept in the creature's work folder per clip (clipcache.py): under a digest of the body and the measure's numbers, and
+    each clip's own frames, so a build that changes only the paint measures nothing again and one that changes one clip measures that one."""
+    import clipcache
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))).encode())
     for a in [np.asarray(sk.head, float)] + [np.ascontiguousarray(lod[k]) for k in ('pos', 'bi', 'bw', 'tris', 'part')] + [np.ascontiguousarray(m) for m in lod.get('morphs', [])]:
         h.update(a.tobytes())
-    for name, rot, pos, *more in clips:
-        h.update(name.encode() + np.ascontiguousarray(rot).tobytes() + np.ascontiguousarray(pos).tobytes() + b''.join(np.ascontiguousarray(m).tobytes() for m in more))
-    path = os.path.join(work, 'selfhit.json')
-    kept = json.load(open(path)) if os.path.exists(path) else {}
-    if kept.get('key') == h.hexdigest():
-        return {n: {tuple(k.split('|')): r for k, r in pairs.items()} for n, pairs in kept['result'].items()}
-    result = measure(sk, lod, parts, clips, log)
-    json.dump({'key': h.hexdigest(), 'result': {n: {'|'.join(k): r for k, r in pairs.items()} for n, pairs in result.items()}}, open(path, 'w'))
-    return result
+    own = lambda c: c[0].encode() + np.ascontiguousarray(c[1]).tobytes() + np.ascontiguousarray(c[2]).tobytes() + b''.join(np.ascontiguousarray(m).tobytes() for m in c[3:])
+    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo: measure(sk, lod, parts, todo, log))
 
 
 def inside(sk, lod, parts, rot, pos, morph=None):

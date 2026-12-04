@@ -122,12 +122,16 @@ def main():
             say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
             say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
-    posed = []
+    posed, loops = [], {}
     for clip in mod.clips(sk):
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
         posed.append((clip.name, rot, pos) + ((weigh(clip),) if soft else ()))
+        loops[clip.name] = clip.loop
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
+    import seams  # the seams the test holds (build.py stops on them before the self-hit pass)
+    bad = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names)
+    say(not bad, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in bad))
         move = game and game['moves'].get(clip.name)
         if move:
             say(clip.frames == move['frames'], f'  {clip.name} is the move\'s {move["frames"]} frames')

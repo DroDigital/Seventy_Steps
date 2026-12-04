@@ -234,7 +234,13 @@ def main():
     clips = keykit.bake(mod, sk, work, redo='clips' in redo)
     meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
     meta['borrows'] = borrows(mod, [c['name'] for c in clips])
-    import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it
+    import seams  # the test's seams first, in seconds: a fault stops the build before the self-hit pass
+    path = os.path.join(HERE, 'build', 'game.json')
+    bad = seams.faults(clips, json.load(open(path)).get(mod.ID, {}).get('moves', {}) if os.path.exists(path) else {}, sk.names)
+    if bad:
+        print('\n'.join('  FAIL ' + line for line in bad), flush=True)
+        raise SystemExit(f'{mod.ID}: the clips do not hold together (above; tests/creatureModels.test.ts would refuse them): nothing written')
+    import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
     hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips])
     meta['selfHit'] = selfhit.record(hit, blob.bytes())
 
