@@ -10,7 +10,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 [What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
 [Phase 2](#phase-2-the-ghouls-fight-2026-12-02) · [The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
 
-## Where it stands (2026-12-03)
+## Where it stands (2026-12-04)
 
 - **Phase 1 is done and sent**: the machinery, the ghoul's picture and twelve clips, its proof (below). It is on the branch
   `claude/adversaries-3d-models-5p44dj` (pull request #335), not yet on `main`. The game draws sprites; `?models`, `?spawn`
@@ -41,6 +41,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   (jointed, on the biped kit), the rat swarm (`swarm`), the Being from Beyond (`soft`) and the moon-bog wraith (`form`),
   each with its own blows (§10), fit to its volumes (§9), struck and cut or parted by its plan (§11), and the treatments a
   model was owed (a failing mind's slips, footfalls heard, dust, wading, rain). Each has its sheet in `creature_models/`.
+- **Mended (2026-12-04)**: the rats and the Being read far off ("Proof (Phase 3)", its last paragraph).
+- **Phase 4 is done and sent** ("Proof (Phase 4)", below): Dr Muñoz and the Hound, the first horrors drawn as bodies, at a
+  horror's budget, their blows staged as decided and fit to their volumes, each blow's performer and origin in the data; a
+  horror's acts laid over whatever it plays (its phase, its words, what its arrival bids it do), its halo by phase, and its own
+  death on its body. Each has its sheet in `creature_models/`.
 
 ## Brief (holds for every phase)
 
@@ -447,11 +452,11 @@ a phase's number says when it is due, because nothing made yet needs it.
 | the eldritch variant | **Carried**: a skin of the same mesh and clips; a cold rim at its edges by the way they turn from the eye; the tier's wrongness through the world's own `writhe`. |
 | the hallucination's glitch (a phantom, a decoy) | **Carried**: bands of the body slip aside and snap back, at the picture's cadence, in the vertex stage. A failing mind's small slips of a real creature (`uMind`): **carried (Phase 3)**, by the picture's own numbers (`MIND_SLIP` in data/creatureFx.ts): eight bands of its height, each now and then slid a texel or two of its drawn art (3.4 cm for the ghoul) across the lens, in the vertex stage (`creature_models/p3_treat_mind.png`: two beats, and what slipped). |
 | the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. The dissolve between a sprite's views is **retired**: a body turns. On a `form` the fade thins the same dither its veils are drawn by, and the phantom's slips move its ribbons as they move a mesh. |
-| a boss's arrival | Its coming into view is the same dither; rising out of the ground: **Phase 4**. |
-| death: its texels go in the style of its matter | **Carried**: it falls (its clip), then goes texel by texel in its page's own space, a rim of light about what is going; its shadow loses the same texels. The sprite's sinking is **retired**. Each horror's own death: **Phase 4**. |
+| a boss's arrival | **Carried (Phase 4)**: its coming into view is the same dither, and its scene may bid its body act (`does`, told by `BodyAct`: the Hound throws its head back for its howl; render/cinema.ts). Rising out of the ground is for the great bodies (a lathe, a mound), none of them a model yet: **Phase 8**. |
+| death: its texels go in the style of its matter | **Carried**: it falls (its clip), then goes texel by texel in its page's own space, a rim of light about what is going; its shadow loses the same texels. The sprite's sinking is **retired**. Each horror's own death: **carried (Phase 4)**: its order, motion, tint and rim, read from the picture's own tables by where a texel lies in the rest pose, its motion moving the vertices and the whole body drifting as the picture did (shaders/deathModel.ts); its shadow loses the same texels. The picture's squash (`sx`, `sy`) is not carried: a body has its own fall. |
 | a blow's flash | **Carried**. |
 | wounds where it was struck, blood, the killing cut, the pool | **Carried (Phase 2, §11)**: a wound stays where it landed, by the blow's kind; a blade's killing cut takes a part at its joint and the piece falls and bleeds; the pool is laid as the sprite's ("Struck and cut"). A `form` (Phase 3) is never cut and never bleeds: a blow's path parts its veils there (the wound texel marked a gap), and they close again over 0.7 s. Its death unravels it into mist from its tips (46 motes), its light going out. A swarm (2026-12-03, the rats): no wound and no cut; a blow throws and flinches the members within 32 cm of it, the killing blow kills those its path crosses and the rest flee and fall; the pool is the sprite's. A soft body (2026-12-03, the Being): a wound is a body's; its killing cut tears its crown away (`split`), which slides off, little lifted, and slumps. |
-| a horror's presence (voice, phase, halo), echoes, the stoop | **Phase 4** and **8**. |
+| a horror's presence (voice, phase, halo), echoes, the stoop | **Carried (Phase 4)**: its voice moves its jaw (`speak`, laid as loud as the voice), its phase's change is a clip laid over what it does (`phase`, on `BossPhase`), and the halo in its blows' colour deepens about its body by phase. Not carried: its glints' gain by voice (its lit texels keep their full light already). Echoes and the stoop: **Phase 8**. |
 | the Colour's hue outside the palette | **Phases 5–7** (a form, not a mesh). |
 | mist wakes, prints, breath, dust; footfalls heard | Prints: **carried (Phase 2)**, laid where the clips' feet come down. Dust: **carried (Phase 3)**, raised where they come down running hard. Footfalls: **heard (Phase 3)**, on the clips' contact frames (render/audio/creatureSteps.ts); a picture's by the ground it covers at its build's stride, in the same voice (data/creatureSteps.ts; tests/creatureSteps.test.ts holds both). Mist wakes and breath still read the simulation. A swarm (2026-12-03) lays what one body lays: at most nine footfalls a second, one member's at a time, its prints rat-sized (`SWARM.steps`, `SWARM.print`). A body afloat (2026-12-03, the Being: `FEET.orb` is null): none; its clips mark no contact. |
 | nameplate, lock-on, camera | Unchanged: the capsule's. `creatureViews.figure` gives the model's top. |
@@ -1069,6 +1074,37 @@ eyes keep a small red halo to 30 m; the Being's motes and drops blur into a viol
 Nothing within a few metres changes. Before and after, at 5, 10 and 25 m under the moon (`rat_swarm_far_mend.png`,
 `being_from_beyond_far_mend.png` in `creature_models/`). At 25 m the swarm is still smaller than the frames' heap, which stands half a
 metre tall; it is seen there now, as a few pale backs.
+
+### Proof (Phase 4)
+
+Each horror's sheet holds its tale, its painted frames, its blows as decided with the worst gap of each, its acts, its own death on
+its body and its proof from the running game beside its sprite (§13: four sides by moon and by lantern, the block-out, idle, walk and
+the acts, each blow at its strike frames with the volumes drawn, the killing blow and the death): `creature_models/dr_munoz.md`,
+`the_hound.md`. Videos of the idle, the blows and the bay were made and looked at, and are not kept in the repository.
+
+| horror | file (gzipped) | triangles (three levels) | bones | clips | page | deepest touch of itself |
+|---|---|---|---|---|---|---|
+| Dr Muñoz | 748,716 (436,081) | 8,196 / 4,000 / 1,800 | 36 | 18 | 512 px | 1.3 cm |
+| the Hound | 774,120 (427,411) | 8,352 / 4,100 / 1,800 | 42 | 21 | 512 px | 1.5 cm |
+
+**What a horror's model has that a standard enemy's has not**: its acts laid over whatever it plays (`act` in
+`render/models/modelPlayer.ts`: `phase` at its phase's change, `speak` by its voice, a scene's `does` told by `BodyAct`), its halo
+by phase about the body, and its own death on its body (`render/shaders/deathModel.ts`: the picture's order, motion, tint and rim,
+read by the rest pose, its cast shadow losing the same texels).
+
+**The blows**: every strike within the gate (Muñoz's worst +13 cm, the clasp's bare hand at the sphere's edge; the Hound's worst
+−17 cm, inside), the chill's bolts from the nozzle within 5 cm on the frame they leave, `by` and `from` in the data for both. The three
+reshapes of Muñoz's (§9, as decided) and nothing else moved; the Hound's numbers are untouched.
+
+**Balance** (`BALANCE_WRITE=1 npm run audit`): Muñoz is harder, 0.41 of a life at his standing where he was 0.25, as hard as
+Charles le Sorcier (0.39), the next met; the incision's wound along the blade meets what stands close. The Hound's fight is as it was.
+The rest of the audit (the bosses' bot, the foes' bot, the soak, the pressure from afar) passes.
+
+**Checks**: `npm run check` passes; `check.py` is clean for both, with a horror's budget (`KIND`).
+
+**For the author**: whether Muñoz should stay as hard as the reshapes made him, or his health come back down; whether the Hound's
+dark web-wings, smaller marks than its frames' lit wings by moonlight past 10 m, are right; whether a model may stand above its
+capsule where its frames paint it (`model.over`, the Hound's wings: the capsule, and so the fight, is unchanged).
 
 ## The message that began it, outside the Brief (2026-11-29)
 

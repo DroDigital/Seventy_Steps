@@ -34,6 +34,7 @@ export interface AttackDef {
   pool?: { radius: number; life: number; tick: number; power: number }; // lingering: frames, frames per tick, damage per tick = power × stats.damage
   push?: number; // metres a blow shoves its victim, guarded or not
   unblockable?: boolean;
+  thrust?: boolean; // 2026-12-04: a point at the end of a blade, the line from the hand to it wounding too (HitDef's `thrust`)
   sanity?: number; // sanity damage = sanity × stats.sanityDamage, over the active frames
   effect?: EffectKind;
   marks?: { count: number; ring: readonly [number, number]; delay: number; stagger: number; radius: number; pattern?: MarkPattern; look?: MarkLook; spokes?: number; rings?: number; turns?: number; seek?: { speed: number; lock: number }; leaves?: { radius: number; life: number; tick: number; power: number } }; // the eruption (see MarksDef)
@@ -242,6 +243,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
       arc: a.arc ?? [0, 0],
       ...(a.push && { push: a.push * Math.sqrt(k) }),
       ...(a.unblockable && { unblockable: true }),
+      ...(a.thrust && { thrust: true }),
     };
   }
   return move;

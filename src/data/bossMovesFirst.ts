@@ -10,12 +10,12 @@ import { link, own, type OwnTable } from './bossMoveKit';
 
 export const FIRST_MOVES = {
   dr_munoz: {
-    munoz_chill: own('projectile', { windup: 44, power: 1, bolts: { count: 3, spread: 18, speed: 12, radius: 0.24 } }, 'The cold comes in a breath of three. Step wide of the middle one, and the others pass you by.'),
-    munoz_scalpel: own('combo', { windup: 18, power: 1, arc: [50, -50], lunge: 0.5, follow: 'munoz_incision' }, "A physician's cut, quick and narrow, then the point. Guard the cut; roll the thrust that follows it."),
-    munoz_incision: link('combo_3', { windup: 24, arc: [0, 0], reach: 1.8, radius: 0.45, lunge: 1.6 }),
-    munoz_clasp: own('grab', { windup: 30, reach: 1.3, arc: [50, -50] }, 'His hand is cold and slow, and it does not let go. It reaches wide: roll back from it, not aside.'),
-    munoz_ammonia: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 240, power: 0.18 } }, 'The ammonia hangs low and spreads slowly. Walk out of it; it cannot keep pace with you.'),
-    munoz_thaw: own('closing_walls', { windup: 40, power: 1, marks: { rings: 2, stagger: 4, radius: 1.2 } }, 'The cold runs round the walls of the room, then round again within. Stand in toward him until it has passed.'),
+    munoz_chill: own('projectile', { windup: 44, power: 1, bolts: { count: 3, spread: 18, speed: 12, radius: 0.24 }, by: 'handL', from: 'nozzle' }, 'The cold comes in a breath of three. Step wide of the middle one, and the others pass you by.'),
+    munoz_scalpel: own('combo', { windup: 18, power: 1, arc: [50, -50], reach: 1, radius: 0.35, lunge: 0.8, range: [0, 2.1], follow: 'munoz_incision', by: 'knife' }, "A physician's cut, quick and narrow, then the point. Guard the cut; roll the thrust that follows it."),
+    munoz_incision: link('combo_3', { windup: 24, arc: [0, 0], reach: 1.3, radius: 0.35, lunge: 1.6, thrust: true, by: 'knife' }),
+    munoz_clasp: own('grab', { windup: 30, reach: 1, radius: 0.4, lunge: 0.4, arc: [50, -50], by: 'handL' }, 'His hand is cold and slow, and it does not let go. It reaches wide: roll back from it, not aside.'),
+    munoz_ammonia: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 240, power: 0.18 }, by: 'handR', from: 'cock' }, 'The ammonia hangs low and spreads slowly. Walk out of it; it cannot keep pace with you.'),
+    munoz_thaw: own('closing_walls', { windup: 40, power: 1, marks: { rings: 2, stagger: 4, radius: 1.2 }, by: 'handR' }, 'The cold runs round the walls, then round again within. Stand in toward the middle of the room until it has passed.'),
   },
   charles_le_sorcier: {
     charles_vial: own('projectile', { windup: 42, bolts: { speed: 10, radius: 0.32, lob: true }, pool: { radius: 1, life: 150, tick: 30, power: 0.12 } }, 'He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.'),
@@ -88,15 +88,15 @@ export const FIRST_MOVES = {
     keziah_sabbath: own('eruption', { windup: 30, marks: { count: 6, ring: [2, 3], delay: 44, radius: 1.5 } }, 'The sabbath ring is marked about you, one under your feet. Leave the circle before it lights.'),
   },
   the_hound: {
-    hound_snap: own('bite', { windup: 20, power: 0.7, follow: 'hound_snap_2' }, 'It snaps twice, the second quicker than the first. Guard both, or step back from the first.'),
-    hound_snap_2: link('bite', { windup: 12, power: 0.6, lunge: 1 }),
-    hound_pounce: own('lunge', { windup: 24, lunge: 6, follow: 'hound_worry' }, 'It pounces from far off and worries what it lands on. Roll as it leaves the ground, and keep rolling.'),
-    hound_worry: link('bite', { windup: 14, active: 10, arc: [40, -40], power: 0.7 }),
-    hound_wings: own('charge', { windup: 34, lunge: 10, radius: 0.9, height: 0.7 }, 'It beats its wings and sweeps low and far. Step aside at the very last.'),
-    hound_maul: own('combo', { arc: [60, -60], follow: 'hound_maul_2' }, 'Claw, claw, and the jaws. Guard the claws; roll the bite.'),
-    hound_maul_2: link('combo_2', { arc: [-60, 60], follow: 'hound_maul_3' }),
-    hound_maul_3: link('combo_3', { windup: 28, reach: 1.3, radius: 0.6, lunge: 2 }),
-    hound_bay: own('roar', { windup: 32, active: 18, range: [0, 18], sanity: 1.2 }, 'The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.'),
+    hound_snap: own('bite', { windup: 20, power: 0.7, follow: 'hound_snap_2', by: 'jaw' }, 'It snaps twice, the second quicker than the first. Guard both, or step back from the first.'),
+    hound_snap_2: link('bite', { windup: 12, power: 0.6, lunge: 1, by: 'jaw' }),
+    hound_pounce: own('lunge', { windup: 24, lunge: 6, follow: 'hound_worry', by: 'fore' }, 'It pounces from far off and worries what it lands on. Roll as it leaves the ground, and keep rolling.'),
+    hound_worry: link('bite', { windup: 14, active: 10, arc: [40, -40], power: 0.7, by: 'jaw' }),
+    hound_wings: own('charge', { windup: 34, lunge: 10, radius: 0.9, height: 0.7, by: 'wings' }, 'It beats its wings and sweeps low and far. Step aside at the very last.'),
+    hound_maul: own('combo', { arc: [60, -60], follow: 'hound_maul_2', by: 'foreR' }, 'Claw, claw, and the jaws. Guard the claws; roll the bite.'),
+    hound_maul_2: link('combo_2', { arc: [-60, 60], follow: 'hound_maul_3', by: 'foreL' }),
+    hound_maul_3: link('combo_3', { windup: 28, reach: 1.3, radius: 0.6, lunge: 2, by: 'jaw' }),
+    hound_bay: own('roar', { windup: 32, active: 18, range: [0, 18], sanity: 1.2, by: 'head', from: 'mouth' }, 'The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.'),
   },
   the_unnamable: {
     unnamable_engulf: own('grab', { windup: 30, reach: 1.3, radius: 0.8 }, 'It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.'),

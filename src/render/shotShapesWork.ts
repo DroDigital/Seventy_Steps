@@ -24,15 +24,6 @@ export const cylinder = (): THREE.BufferGeometry =>
     ring(0.58, 0.08, PALE, [0, 0, 0], [0, 0, 0], [1, 1, 1], 8),
   ]);
 
-/** Muñoz's pump: a cog with frosted teeth and a dark hub. */
-export const cog = (): THREE.BufferGeometry =>
-  solid([
-    rod(0.8, 0.8, 0.34, BODY, [0, 0, 0], [0, 0, 0], 0, 8),
-    ...around(8, (a) => slab(0.3, 0.32, 0.34, PALE, [Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0], [0, 0, a])),
-    rod(0.26, 0.26, 0.5, DARK),
-    ...around(4, (a) => ball(0.1, HOT, [Math.cos(a + 0.4) * 0.55, Math.sin(a + 0.4) * 0.55, 0.18])),
-  ]);
-
 /** The Terrible Old Man's Spanish gold: a thick coin, a milled rim, a cross struck on its face. */
 export const coin = (): THREE.BufferGeometry =>
   solid([

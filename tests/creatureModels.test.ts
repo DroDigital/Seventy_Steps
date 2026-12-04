@@ -61,6 +61,7 @@ describe('the creatures that have a model', () => {
     const body = bodyOf(d);
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
+    if (d.model?.over) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite!.scale);
     const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 512] as const : [[2500, 6000], 64, 256] as const;
     const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
     if (form) {
@@ -88,7 +89,7 @@ describe('the creatures that have a model', () => {
         for (let k = 0; k < 4; k++) expect(lod.bones[v * 4 + k]).toBeLessThan(m.bones.length);
         top = Math.max(top, lod.pos[v * 3 + 1]);
       }
-      expect(top, 'it stands within its capsule').toBeLessThanOrEqual(body.height + 0.02);
+      expect(top, 'it stands within its capsule, or what its frames paint above it').toBeLessThanOrEqual(body.height + (d.model?.over ?? 0) + 0.02);
       for (let i = 0; i < lod.index.length; i++) expect(lod.index[i]).toBeLessThan(lod.verts);
     }
     for (const b of m.bones) expect(b.parent).toBeLessThan(m.bones.indexOf(b)); // a parent comes before its children

@@ -31,7 +31,7 @@ nothing in its way.
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 750 | 45 | 114 | 176 | 4 | 0.25 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 750 | 48 | 187 | 176 | 4 | 0.41 | 0 |
 | 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 45 | 210 | 208 | 4 | 0.39 | 0 |
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 41 | 192 | 224 | 4 | 0.33 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 46 | 183 | 240 | 4 | 0.29 | 0 |
@@ -88,7 +88,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 30/30/30 | 10 | 750 | 35 | 115 | 224 | 4 | 0.20 | 0 |
+| 1 | Dr. Muñoz | 30/30/30 | 10 | 750 | 33 | 127 | 224 | 4 | 0.22 | 0 |
 | 2 | Charles le Sorcier | 30/30/30 | 10 | 800 | 26 | 102 | 256 | 4 | 0.15 | 0 |
 | 3 | The Outsider | 30/30/30 | 10 | 1150 | 30 | 121 | 272 | 4 | 0.17 | 0 |
 | 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 26 | 132 | 288 | 4 | 0.18 | 0 |
@@ -144,7 +144,7 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 750 | 45 | 114 | 176 | 4 | 0.25 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 750 | 48 | 187 | 176 | 4 | 0.41 | 0 |
 | 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 45 | 210 | 208 | 4 | 0.39 | 0 |
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 41 | 192 | 224 | 4 | 0.33 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 46 | 183 | 240 | 4 | 0.29 | 0 |

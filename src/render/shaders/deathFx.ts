@@ -21,17 +21,25 @@ const table = (type: string, name: string, row: (d: BossDeath) => string): strin
 const M = (name: (typeof DEATH_MOTIONS)[number]): string => f(DEATH_MOTIONS.indexOf(name) + 0.5);
 const O = (name: (typeof DEATH_ORDERS)[number]): string => f(DEATH_ORDERS.indexOf(name) + 0.5);
 
-export const DEATH_FX_GLSL = /* glsl */ `
+/** The tables, and what reads them alone: shared by a picture's death and a model's (shaders/deathModel.ts). */
+export const DEATH_TABLES_GLSL = /* glsl */ `
 ${table('vec4', 'DEATH_BODY', (d) => v4([DEATH_ORDERS.indexOf(d.body.order), DEATH_MOTIONS.indexOf(d.body.motion), d.body.strength ?? 1, d.body.first ?? 0]))}
 ${table('vec4', 'DEATH_RIM', (d) => v4([...d.body.rim, d.body.lit ? 1 : 0]))}
 ${table('vec4', 'DEATH_TINT', (d) => v4([...(d.body.tint ?? [0, 0, 0]), d.body.tint ? (d.body.tintBy ?? 1) : 0]))}
 ${table('float', 'DEATH_DIR', (d) => f(d.body.dir ?? 0))}
-
-int deathIndex() { return clamp(int(vFx.y + 0.5) - ${DEATH_STYLE_BASE}, 0, ${Math.max(1, rows.length) - 1}); }
 /** How far through its going a body is once its tint has come: 0..1. */
 float deathGoing(float s, vec4 body) { return clamp((s - body.w) / max(1.0 - body.w, 0.05), 0.0, 1.0); }
 /** A corner of the frame by its number: 0 upper left, 1 upper right, 2 lower left, 3 lower right (y down). */
 vec2 deathCorner(float n) { int c = int(n + 0.5); return vec2(c == 1 || c == 3 ? 1.0 : 0.0, c >= 2 ? 1.0 : 0.0); }
+`;
+
+/** A motion's and an order's number, by name, for a shader's branches (its index and a half). */
+export const deathMotionAt = M;
+export const deathOrderAt = O;
+
+export const DEATH_FX_GLSL = /* glsl */ `
+${DEATH_TABLES_GLSL}
+int deathIndex() { return clamp(int(vFx.y + 0.5) - ${DEATH_STYLE_BASE}, 0, ${Math.max(1, rows.length) - 1}); }
 vec2 deathTexels() { return (vCell.zw - vCell.xy) * vec2(textureSize(uAtlas, 0)); }
 
 /** The place in the frame whose texel the pixel at p shows, moved by the motion as the body goes (s: how far gone, 0..1). */

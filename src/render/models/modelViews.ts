@@ -57,6 +57,7 @@ export interface ModelDraw {
   realm: readonly [number, number, number];
   out: number; // how far its eyes have come out of the mist
   wade: number; // the sea's surface it wades in, + 10000; 0 when it does not (render/bodyGround.ts)
+  voice?: number; // 0..1, how loud its voice sounds now (render/bossPresence.ts): its words' clip is laid over by it
 }
 
 export interface ModelViews {
@@ -114,6 +115,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const side: HurtSide = Math.abs(ahead) >= Math.abs(right) ? (ahead >= 0 ? 'front' : 'back') : right >= 0 ? 'right' : 'left';
     body.player.hurt(side, time);
   });
+  g.events.on('BossPhase', ({ entity, phase }) => void (phase > 0 && bodies.get(entity)?.player.act('phase', time))); // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8)
+  g.events.on('BodyAct', ({ entity, act }) => bodies.get(entity)?.player.act(act, time)); // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
 
   return {
     stats, sprites, pins,
@@ -148,6 +151,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
         seed: (d.id * 0.6180339887) % 1,
+        voice: d.voice ?? 0,
       };
       let pose = body.player.update(input, hear);
       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
@@ -172,7 +176,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)
-      HEAD[12] = d.x; HEAD[13] = d.y; HEAD[14] = d.z; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
+      const across = (model.box[3] - model.box[0]) * 0.62 * scale; // (a horror's own death moves the whole of it, as its picture: data/bossDeaths.ts, render/creatureLook.ts)
+      const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + (d.look.lift ?? 0) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
+      HEAD[12] = px; HEAD[13] = py; HEAD[14] = pz; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
@@ -219,7 +225,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const o = row * batch.stride;
       const rows = batch.rows;
       rows.set(HEAD, o);
-      const place = { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
+      const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
       if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)

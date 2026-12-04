@@ -113,7 +113,8 @@ def main():
         per = (lod['bw'] > 0).sum(1)
         say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
         top = float(lod['pos'][:, 1].max())
-        say(top <= mod.HEIGHT + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule')
+        over = getattr(mod, 'OVER', 0.0)  # what its frames paint above its capsule (data: its entity's `model.over`)
+        say(top <= mod.HEIGHT + over + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule' + (f' and the {over:.2f} m its frames paint above it' if over else ''))
         low = float(lod['pos'][:, 1].min())
         say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
         if os.path.exists(os.path.join(work, 'page.json')):

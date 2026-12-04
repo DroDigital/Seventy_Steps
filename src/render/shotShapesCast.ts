@@ -1,6 +1,6 @@
 /**
  * The shots of the cast and the conjured, and of what a sorcerer made or kept (round 69; data/shotForms.ts): globes and stars and
- * coils of light, stone and crystal, a torn page, a crooked knife, a pen, a flask, an urn. Each is in its own frame, flying toward
+ * coils of light, stone, crystal and rime, a torn page, a crooked knife, a pen, a flask, an urn. Each is in its own frame, flying toward
  * +z, about two units long. Render only: geometry.
  */
 
@@ -59,6 +59,23 @@ export const crystal = (): THREE.BufferGeometry =>
     gem(1, BODY, [0.2, 0.1, 0.1], [0.3, 0.3, 1.2], [0.5, 0.4, 0]),
     gem(1, PALE, [-0.2, -0.1, -0.1], [0.28, 0.28, 1.1], [-0.4, 0.5, 0.5]),
     ball(0.22, HOT),
+  ]);
+
+/** Muñoz's cold, let out of his nozzle (2026-12-04, Phase 4: in place of the pump's cog): a white puff of rime, its frost feathered back along
+ * the gust and a few needles thrown ahead of it. A needle along `d` from `at`: the octahedron's z turned onto d (Euler XYZ). */
+const needle = (len: number, tone: number, d: readonly [number, number, number], from: number): THREE.BufferGeometry => {
+  const [x, y, z] = d;
+  const n = Math.hypot(x, y, z);
+  return gem(1, tone, [(x / n) * (from + len * 0.5), (y / n) * (from + len * 0.5), (z / n) * (from + len * 0.5)], [0.07, 0.07, len * 0.5], [Math.atan2(-y / n, z / n), Math.asin(x / n), 0]);
+};
+export const rime = (): THREE.BufferGeometry =>
+  solid([
+    rock(0.55, PALE, [0, 0, 0.15], [1, 0.9, 1.15], 5, 0.4),
+    rock(0.38, BODY, [0.25, 0.1, -0.3], [1, 1, 1], 9, 0.35),
+    rock(0.32, BODY, [-0.22, -0.12, -0.42], [1, 1, 1], 13, 0.35),
+    ...around(7, (a, i) => needle(0.9 + 0.25 * (i % 3), i % 2 ? PALE : BODY, [Math.cos(a) * 0.62, Math.sin(a) * 0.62, -1], 0.35)),
+    ...around(3, (a) => needle(0.55, PALE, [Math.cos(a + 0.5) * 0.45, Math.sin(a + 0.5) * 0.45, 1], 0.4)),
+    ball(0.2, HOT, [0, 0, 0.3]),
   ]);
 
 /** A gods' stone: a rough boulder with a second and a third knocked against it. */

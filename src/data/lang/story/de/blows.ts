@@ -8,7 +8,7 @@ export const DE_BLOWS: StoryTable = {
     "A physician's cut, quick and narrow, then the point. Guard the cut; roll the thrust that follows it.": "Ein Schnitt des Arztes, schnell und schmal, dann die Spitze. Blockt den Schnitt; rollt beim Stoß, der ihm folgt.",
     "His hand is cold and slow, and it does not let go. It reaches wide: roll back from it, not aside.": "Seine Hand ist kalt und langsam, und sie lässt nicht los. Sie greift weit: Rollt von ihr zurück, nicht zur Seite.",
     "The ammonia hangs low and spreads slowly. Walk out of it; it cannot keep pace with you.": "Das Ammoniak hängt tief und breitet sich langsam aus. Geht hinaus; es kann nicht mit euch Schritt halten.",
-    "The cold runs round the walls of the room, then round again within. Stand in toward him until it has passed.": "Die Kälte läuft an den Wänden des Raums entlang, dann innen noch einmal herum. Tretet zu ihm heran, bis sie vorüber ist.",
+    "The cold runs round the walls, then round again within. Stand in toward the middle of the room until it has passed.": "Die Kälte läuft an den Wänden des Raums entlang, dann innen noch einmal herum. Tretet zur Mitte des Raums, bis sie vorüber ist.",
   },
   charles_le_sorcier: {
     "He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.": "Er wirft eine Phiole hoch, damit sie zerbricht, wo ihr standet. Bewegt euch, sobald sie seine Hand verlässt, und meidet, was sie verschüttet.",

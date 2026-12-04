@@ -11,7 +11,9 @@ import { FAR_READ } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
-import { SKIN_CAST_FRAG, SKIN_CAST_VERT, SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
+import { DEATH_KEYS, deathKey } from '../../data/bossDeaths';
+import { SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
+import { SKIN_CAST_FRAG, SKIN_CAST_VERT } from '../shaders/skinCast';
 import { UV_PER_TEXTURE } from '../textures';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, isForm } from './formRibbons';
@@ -80,6 +82,8 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   material.uniforms.uMap.value = page;
   material.uniforms.uBones.value = bones;
   material.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
+  const own = deathKey(model.id);
+  material.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
   const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)
   if (far) {
     (material.uniforms.uFarRead.value as THREE.Vector4).set(far.from, far.to, far.sheen, 0);
@@ -96,7 +100,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   const soft = model.lods.map((_, i) => morphOffsets(model, i));
   if ((soft[0]?.length ?? 0) > 0) material.defines = { ...material.defines, SKIN_MORPHS: '' };
   const cast = new THREE.ShaderMaterial({
-    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
+    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
     defines: (soft[0]?.length ?? 0) > 0 ? { SKIN_MORPHS: '' } : {},
   });

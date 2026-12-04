@@ -204,6 +204,7 @@ export interface AssemblyRecipe {
 export interface ModelRecipe {
   asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for
   skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
+  over?: number; // metres its rest pose stands above its capsule where its frames paint it so (raised wings), within the frames' own height; 0 by default
 }
 
 export interface Stats {
