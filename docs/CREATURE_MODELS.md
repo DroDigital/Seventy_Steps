@@ -52,6 +52,9 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   its model by default; none is yet.
 - **Added (2026-12-04)**: the Hound's dive from the air (`hound_dive`, a blow's `aloft` frames), the author asking for a flying
   attack; its clip and proof are in its sheet. The Mi-Go walk on Earth (`fliesIn`).
+- **Phase 5 is begun, on paper**: the review tables for Charles le Sorcier and the Outsider (`docs/CREATURE_REVIEWS.md` §3 and §4,
+  the tales checked against Wikisource), sent before anything of either is keyed, as §9 asks. Six choices are the author's (the
+  section's end): Charles's face and staff, his fire, his dagger, the Outsider's stumble and its shriek. The bodies follow the answer.
 
 ## Brief (holds for every phase)
 

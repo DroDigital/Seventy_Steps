@@ -218,3 +218,144 @@ Phase 4:
 `munoz_chill`'s "breath of three" is kept, read as a gust from the nozzle; `munoz_clasp`'s "it does not let go" is shown by a grip
 held through the hit-stop.
 
+
+---
+---
+
+<!-- Phase 5 (docs/CREATURE_MODELS.md §15 item 5): the next two horrors met, Charles le Sorcier and the Outsider. On paper, sent before
+anything of either is keyed (§9); nothing here is built. The author decides every replace and cut, and the looks. -->
+
+# §9 review tables, on paper: Charles le Sorcier and the Outsider (Phase 5, 2026-12-04)
+
+Numbers are written as above (60 Hz, first band, wind-up after the floors with the data's own number in brackets, then active, then
+held; `h` the centre's height on the capsule). Neither body is over 1.9 m, so nothing is scaled. `p` is power: Charles's damage is 17
+and the Outsider's 26 before the band's weights and the standing. Neither fights beside another horror.
+
+The tales' words were checked against Wikisource's texts (2026-12-04): "The Alchemist" as printed in The United Amateur, November
+1916, and "The Outsider" as printed in Weird Tales, April 1926. The first has a few misprints ("Muavais", "throw", "harmlesly"),
+quoted as corrected.
+
+---
+
+## 3. Charles le Sorcier (`charles_le_sorcier`, "The Alchemist", named tier, `caster`, the second horror met)
+
+Where the data stands: `named.ts` (sprite `robed`, scale 2.1, `canonLooks: true`, glow magenta, `gear: ['cowl', 'staff']`, speed
+3.4 m/s); blows in `bossMovesFirst.ts`; fought only in the `laboratory` of the lairs (`lairs.ts`), a wide hall of shelves, specimens
+and hanging chains about a great still, retorts and flasks, a coffin and a skeleton (`hallLoreLairs.ts`, `hallSetsLairs.ts`): the
+tale's own "alchemist's laboratory" beyond the Gothic door. Capsule (`data/bodies.ts`): 1.89 m high, 0.42 m in radius. Phases:
+the first to half his health (the vial 2, the vanish 1, the staff 1), then the second (the vials 2, the vanish, the elixir, the
+torches and the brand 1 each). He speaks.
+
+### The body the model will have
+
+- The tale fixes him, the stranger in the Gothic doorway who names himself Charles: "clad in a skull-cap and long mediaeval tunic
+  of dark colour", "His long hair and flowing beard were of a terrible and intense black hue", "his hands, long, claw-like and
+  gnarled, were of such a deathly, marble-like whiteness", "His figure, lean to the proportions of a skeleton", and eyes like "twin
+  caves of abysmal blackness". He has lived "six hundred years" on the elixir.
+- The painted frames (`canonLooks: true`) do not show him: a dark hooded robe hiding the face, two magenta eyes in the hood, the
+  hands thin and pale. Their attack frames are both arms raised, then a magenta cloud flung from the right hand, then a crouch
+  drawn in; no staff is painted. By §3 the tale outweighs the frames: **I propose the tale's man** (skull-cap, the long dark tunic
+  belted, the black hair to the shoulders and the beard to the chest, the white face and hands, a body like a skeleton's under the
+  cloth) and keep of the frames only what the tale leaves open: the tunic's charcoal, and a magenta point deep in each black eye,
+  the game's colour for his blows.
+- What the tale gives him in hand: **a phial**, twice. "He drew from his tunic a phial of colourless liquid which he threw in the
+  face of his father's slayer"; and at the end the stranger "raised a glass phial with the evident intent of ending my life".
+  Phials ride in loops across the tunic's breast, where the right hand draws them.
+- What it does not give him: **a staff, a blade or a torch**. The torch is the narrator's ("flung my now dying torch at the creature
+  who menaced my existence"); it burns him ("the distorted and blackened form of the mysterious stranger"). The staff is the game's
+  first design (`gear: ['cowl', 'staff']`, the generated sprite's), as Muñoz's canister was his; three of his blows and the
+  second phase's fire need it or a reshape (decisions 2 and 3).
+- What the tale gives and no blow uses: the flint and steel, the "huge and violently boiling cauldron" of his father (the room's
+  still stands for it), the curse spoken.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale and weight | Verdict |
+|---|---|---|---|---|---|---|---|
+| `charles_vial` (`projectile`, lobbed) | Ranged pressure and a pool where it breaks; his commonest blow in the first phase (weight 2 of 4). | Wind-up 42, loosed on 42, held 48 (91). One vial at 10 m/s, r 0.32, lobbed; breaks into a pool r 1 m for 150 frames, a tick every 30 of 0.12; p 0.9. Bracket 4–18 m. | Right hand: draws a phial from the tunic's breast and throws it high, overarm. | The phial in the right hand. | None (a thrown thing); the pool is where it breaks. | The tale's own ("a phial ... which he threw"); a high lob of 18 m from a standing throw is a man's. | **Keep.** |
+| `charles_vanish` (`teleport`) | Repositioning; it opens the claws at the investigator's side. Weight 1 in both phases. | Wind-up 24, gone on 24, 45 in all, then `charles_dagger`. Bracket 6–30 m. | The whole body: he draws the tunic about him and the dark takes him; he comes out of it at the side. | None. | His going is the sign: the tunic drawn across, the eyes' points the last to go. | Not the tale's, which has him come and go by passages; it suits "six hundred years" in the château's dark. Nothing physical to weigh. | **Keep.** |
+| `charles_dagger` (link, `sweep`) | The punish out of the vanish, from the side. | Wind-up 32 (data 20), hit 32–38, held 44. Reach 1.2, r 0.5, h 1.13, arc +100 to −30; p 1.0. | **Re-stage:** the right hand's claws, raking across from far behind his right to his left front, the long white fingers spread. | None. | None. | No blade in the tale; his hands are "long, claw-like and gnarled". The fingertips reach about 1.0 m from the axis with the lean, inside a sphere spanning 0.7–1.7 m. | **Re-stage** (claws). Its line says "the blade already moving": untrue, to be reworded (below). |
+| `charles_staff` (`combo`) | Close punish, the head of his only melee chain; first phase only (weight 1 of 4). | Wind-up 32 (data 24), hit 32–38, runs on. Reach 1.6, r 0.5, h 1.13, arc 0, lunge 0.4 m; p 0.8. Bracket 0–2.4 m. | The staff in both hands, brought down overhead. | None. | None. | The game's, not the tale's (decision 2). A 1.9 m man with a 1.7 m staff reaches 1.6–2.1 m. | **Keep** if he carries the staff; else **reshape** to the claws (reach 1.6 to 1.0, with a step). |
+| `charles_staff_2` (link, `combo_2`) | The chain's second, back across. | Wind-up 18 (data 16), hit 18–24, runs on. Reach 1.6, r 0.5, h 1.04, arc −90 to +90, lunge 0.6; p 0.8. | The staff swept back from his left to his right at the waist. | None. | None. | As above. | As above. |
+| `charles_staff_3` (link, `combo_3`) | The chain's heavy end, rolled rather than guarded. | Wind-up 30, hit 30–35, held 51. Reach 1.9, r 0.6, h 0.76, arc 0, lunge 1; p 1.5. | The staff's foot driven low and on at the legs, his weight behind it. | None. | None. | As above. | As above. |
+| `charles_vials` (`projectile_fan`, lobbed) | Ranged pressure in a spread; the second phase's commonest (weight 2 of 6). | Wind-up 48, loosed on 48, held 50 (99). Three vials 36° apart at 9 m/s, r 0.32; pools r 0.9 for 150 frames, 0.1 a tick; p 0.7. Bracket 3–14 m. | Right hand: three phials drawn at once, fanned between the fingers, flung sidearm. | The phials in the right hand. | None. | The tale's phial, thrice. | **Keep.** |
+| `charles_elixir` (`pool`) | Area denial under the investigator; second phase (weight 1). | Wind-up 34, laid on 35, held 44 (79). A pool r 2.2 m for 240 frames, 0.3 a tick. Bracket 2–9 m. | Right hand: he uncorks a flask of the elixir and flings its whole draught in a low arc at the investigator's feet. | The flask in the right hand. | The fling: the pool spreads where it splashes. | The tale's "elixir of eternal life", which keeps him and eats at the living: the game's reading, and his line's. | **Keep**, staged with the flask (it needs an origin, `flask`). |
+| `charles_torches` (`conflagration`) | Area denial, two lines of fire, one before him and one behind; second phase (weight 1). | Wind-up 40, the marks from 36 on, eight of r 1.35 between 2.2 and 9 m on two spokes, nine frames apart, each leaving fire for 210; p 0.9. Held 63 (104). Bracket 0–14 m. | The burning staff (decision 3), its head struck down on the flags before him and its foot behind. | The staff's burning head. | The two blows of the staff on the floor; the fire runs out from each along its line. | The tale's fire is the narrator's torch, which burned him; a burning staff carries it. | **Re-stage** (the staff, alight). Its line, "Fire runs out of him both ways", stands. |
+| `charles_brand` (`sweep_beam`) | A long sweeping beam; second phase (weight 1). | Wind-up 44, sweeps for 40 frames from +40° to −100°, 12 m long, 0.6 wide; p 1.2; held 47 (131). Bracket 3–15 m. | The burning staff swept one way, its flame leaping out along its line. | The staff's burning head. | The sweep. | As above; a brand is a burning stick, as its id says. | **Re-stage** (the staff, alight). Its line says "The torch's flame": untrue, to be reworded (below). |
+
+Read whole: the phials have three blows, the staff five, the claws one, the dark one. Nothing is left without a blow but the eyes,
+and they are the vanish's sign. None does all the work.
+
+---
+
+## 4. The Outsider (`the_outsider`, "The Outsider", named tier, `brute`, the third horror met)
+
+Where the data stands: `named.ts` (sprite `humanoid`, scale 2, `canonLooks: true`, palette mould, `gear: ['tatters']`, speed 3 m/s);
+blows in `bossMovesFirst.ts`; fought only in the `mirror` room of the lairs, a ruined castle hall with an enormous mirror at its
+heart, broken columns, chandeliers fallen, coffins and an iron gate (the tale's lit castle and its "golden-arched doorway").
+Capsule: 1.80 m high, 0.36 m in radius. Phases: the first to 40% (the rake 2, the clutch, the shriek, the topple and the maul 1),
+then the second (the clutch 2, the rake, the stumble, the shriek, the maul and the flagstones 1 each).
+
+### The body the model will have
+
+- The tale, seen in the mirror: "the putrid, dripping eidolon of unwholesome revelation", "the ghoulish shade of decay, antiquity,
+  and desolation", "in its eaten-away and bone-revealing outlines a leering, abhorrent travesty on the human shape", "in its moldy,
+  disintegrating apparel an unspeakable quality"; "the rotting outstretched paw"; "the carrion thing, whose hideous hollow
+  breathing"; "the glassy orbs". And, before he knows it is himself: "something mockingly like myself, yet distorted, shriveled,
+  and decaying like the castle".
+- The painted frames agree: a man's frame in grey-green rot, the clothes in tatters; attack frames a right fist raised, both arms
+  reaching, a crouch. **I propose**: a man's height, shrivelled and stooped a little, the flesh eaten to the bone in places (the
+  cheek and jaw on one side, the ribs through the rotted shirt, the bones of one forearm), the hands gone to paws, the
+  eyes glassy, an antique gentleman's coat, waistcoat and breeches rotted to tatters and mould, wet where it drips.
+- It breathes: "hideous hollow breathing". Its idle is that breath, slow and deep, the ribs moving under the rags; its gait the
+  tale's own, a stagger ("I had to stagger forward several steps to avoid falling", "staggered out upon the white gravel path").
+- It does not cry out: "I did not shriek, but all the fiendish ghouls that ride the night-wind shrieked for me".
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale and weight | Verdict |
+|---|---|---|---|---|---|---|---|
+| `outsider_rake` (`sweep`) | Close punish far round one side; its commonest in the first phase (weight 2 of 6), then 1. | Wind-up 32 (data 20), hit 32–38, held 44. Reach 1.4, r 0.5, h 1.08, arc +40 to −110; p 1.0. Bracket 0–2.2 m. | The right paw, raking across from its right to far round its left, the body turning after it. | None. | None. | "The rotting outstretched paw". A paw at full stretch with the turn is about 1.0 m out, the sphere's near side at 0.9. | **Keep.** If the overlay's worst gap passes 0.15 m, reach 1.4 to 1.25 (a reshape). |
+| `outsider_clutch` (`grab`) | A grab no guard holds, covering ground; weight 1, then 2. | Wind-up 37 (data 32), hit 37–43, held 50. Reach 0.9, r 0.5, h 1.08, arc +30 to −30, lunge 1.5 m; p 1.4. Bracket 0–1.8 m. | Both paws outstretched, it lurches forward onto them. | None. | None. | The tale's own: the outstretched paw, and "I had to stagger forward several steps to avoid falling". | **Keep.** |
+| `outsider_shriek` (`roar`) | Pressure on the mind within 9 m; weight 1 in both phases. | Wind-up 20, takes sanity over 20–44, held 44 (88). Bracket 0–9 m. | **Re-stage:** not its mouth. It straightens, lifts its face into the light and spreads its arms: it shows itself. | Its face, shown. | The showing; the shriek heard is the night-wind's ghouls', about it, not its own. | "I did not shriek, but all the fiendish ghouls ... shrieked for me"; the revellers' "most horrible screams". The line already says "The revellers' shriek, as they saw it". | **Re-stage** (shown, not cried). Its sound wants to be a chorus about it, not its voice's roar. |
+| `outsider_topple` (`delayed_slam`) | A slow heavy punish, rolled late; first phase (weight 1). | Wind-up 48, hit 48–53, held 55 (108). Reach 1.7, r 0.9, h 0.72, arc +30 to −30; p 1.8. Bracket 0–2.6 m. | The whole body: it sways back on its heels on a hollow breath, then falls forward full length onto its paws. | None. | None. | "The sudden veiling of the moon by a cloud caused me to stumble"; "a backward stumble". Falling from 1.8 m it covers 0.8–2.6 m; it lands on its paws and knees, so it is up in time. | **Keep.** |
+| `outsider_maul` (`combo`) | Close punish, the head of its chain; weight 1. | Wind-up 33 (data 18), hit 33–39, runs on. Reach 1.3, r 0.5, h 1.08, arc +70 to −50, lunge 0.8; p 0.8. Bracket 0–2.4 m. | The right paw clawing across. | None. | None. | The paw. | **Keep.** |
+| `outsider_maul_2` (link, `combo_2`) | The second claw, back. | Wind-up 18 (data 12), hit 18–24, runs on. Reach 1.3, r 0.5, h 0.99, arc −60 to +70, lunge 0.6; p 0.8. | The left paw clawing back. | None. | None. | As above. | **Keep.** |
+| `outsider_lurch` (link, `lunge`) | The chain's end, rolled. | Wind-up 28, hit 28–36, held 48. Reach 1.1, r 0.55, h 0.99, arc +15 to −15, lunge 2.4 m; p 1.3. | The whole body pitching in after the claws, the paws first. | None. | None. | Its stagger. | **Keep.** |
+| `outsider_stumble` (`charge`) | Gap-closer across the hall; second phase (weight 1). | Wind-up 42 (data 24), hit 42–56, held 51. Reach 1.2, r 0.8, h 0.9, lunge 6 m in 20 frames; p 1.5. Bracket 4–10 m. | The whole body in a headlong stagger, each step a fall caught. | None. | None. | Its stagger is the tale's, but 6 m in a third of a second is 18 m/s, faster than any runner and far past a shrivelled body falling forward. | **Reshape:** 6 m over 34 frames (active 14 to 28, about 10 m/s, a fall run headlong), bracket to 4–9 m. "Short and sudden" stays true. |
+| `outsider_flags` (`quake`) | Area denial, a ripple from where it falls; second phase (weight 1). | Wind-up 36, laid on 37, a wave at 6.5 m/s, 1.4 wide, to 10 m; p 1.1; held 53 (90). Bracket 0–11 m. | The whole body: it drops to its knees and drives both paws flat on the floor. | Its paws on the floor. | The blow on the flags; they heave outward from it as the crypt's slab once rose under its head ("pushing the slab or door with my head"). | Its weight cannot heave stone; the place does, for what came up out of it. A ring of stone from a falling body is the game's uncanny, and the line says it so. | **Keep.** |
+
+Read whole: the paws have four blows, the whole body four (topple, lurch, stumble, the flags), the face one. The glassy eyes and the
+breathing have none, and are its idle. None does all the work.
+
+---
+
+## For the author to decide (Phase 5)
+
+**Replaces and cuts proposed: none.** Of the nineteen blows: 14 keeps, 4 re-stagings (`charles_dagger`, `charles_torches`,
+`charles_brand`, `outsider_shriek`) and 1 reshape (`outsider_stumble`), with the staff chain kept, or reshaped by decision 2.
+
+| | keep | re-stage | reshape | replace | cut |
+|---|---|---|---|---|---|
+| Charles le Sorcier (10 blows) | 7 (4 without the staff) | 3 (`charles_dagger`, `charles_torches`, `charles_brand`) | 0 (3 without the staff) | 0 | 0 |
+| The Outsider (9 blows) | 7 | 1 (`outsider_shriek`) | 1 (`outsider_stumble`) | 0 | 0 |
+
+Yours, since the bodies rest on them:
+
+1. **Charles's face.** The tale's skull-cap, black hair and beard and white face (my proposal, §3), or the painting's cowl over a
+   hidden face? And his eyes: the tale's black caves with a magenta point deep in each, or wholly black?
+2. **Charles's staff.** The game's first design, in neither the tale nor the painting. With it the staff chain stands as it is;
+   without it the chain is reshaped to his claws (reach 1.6 to 1.0 m, with a step), its line reworded, and the fire needs another
+   source (decision 3).
+3. **Charles's fire in the second phase.** My proposal: at his phase's change he thrusts the staff's head into the still's fire and
+   it burns from then on; the torches and the brand come from it. Without a staff: phials of fire for the torches, and a torch taken
+   from the wall for the brand.
+4. **Charles's dagger as his claws**, or a knife put on him?
+5. **The Outsider's stumble slowed** from 18 to about 10 m/s, as reshaped above.
+6. **The Outsider's shriek as a showing**, its sound a chorus of the night-wind about it, not its own voice.
+
+Lines under UNMADE that would become untrue (each to be rewritten with its translations when built):
+
+- `charles_vanish`: "the blade already moving" becomes "the claws already moving" (by decision 4).
+- `charles_brand`: "The torch's flame sweeps one way" becomes "The burning staff sweeps its flame one way" (by decisions 2 and 3).
+- No other line changes: the stumble's "short and sudden" and the shriek's "The revellers' shriek, as they saw it" stay true.
+
+What I could not judge on paper: whether a 1.7 m staff reads past 10 m at 400×225; how a body made of rags and bone reads by the
+mirror room's warm light; whether the slowed stumble changes the Outsider's place in the balance (the bot fights it close and
+rarely draws it, as with the Hound's long blows).
