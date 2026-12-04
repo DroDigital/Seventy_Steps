@@ -42,7 +42,7 @@ export const NAMED = tier('named', [
     id: 'black_man', name: 'The Black Man', source: 'The Dreams in the Witch House', regions: ['arkham'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.6, eyes: 2, glow: 'purple', gear: ['tall', 'coat'] },
     ...scripted('mind_thief', phases(ph(1, { blackman_ink: 1, blackman_ricochet: 1, blackman_regard: 1, blackman_door: 1, blackman_sweep: 1, blackman_files: 1 }), ph(0.5, { blackman_regard: 1, blackman_fan: 1, blackman_sabbath: 1, blackman_files: 2, blackman_crosses: 1, blackman_ricochet: 2, blackman_draw: 1 }, { hooks: ['decoys'] }))),
-    stats: st(2900, 200, 54, 3.8, 3, 10), drops: { echoes: 2500 }, insightOnSight: 2, // (round 107: health 3100 to 2500: with the barrage gone his court patterns are dodged slowly and the bot's fight ran 122 s) (round 97: health 1500 to 2700, a buff: the bot took 0.28 lives of him, under the early horrors' 0.4) (round 83: health 1150 to 1500: the longer pauses after his blows left the bot 0.12 lives of him, under the 0.2 floor, and his vortex is already the 30% a heaviest blow may take) (2026-11-29 calibration: health 2500 to 2900, damage 45 to 54)
+    stats: st(2500, 200, 54, 3.8, 3, 10), drops: { echoes: 2500 }, insightOnSight: 2, // (round 107: health 3100 to 2500: with the barrage gone his court patterns are dodged slowly and the bot's fight ran 122 s) (round 97: health 1500 to 2700, a buff: the bot took 0.28 lives of him, under the early horrors' 0.4) (round 83: health 1150 to 1500: the longer pauses after his blows left the bot 0.12 lives of him, under the 0.2 floor, and his vortex is already the 30% a heaviest blow may take) (2026-11-29 calibration: health 2500 to 2900, damage 45 to 54) (2026-12-04: health 2900 to 2500 again: a caster's breath is time spent crossing to him, and the bot's fight ran 98 s over ten starts, 81 s before the breath)
   },
   {
     id: 'joseph_curwen', name: 'Joseph Curwen', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
@@ -155,7 +155,7 @@ export const NAMED = tier('named', [
     id: 'dr_munoz', name: 'Dr. Muñoz', source: 'Cool Air', regions: ['hub'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'pallid', scale: 2, eyes: 2, gear: ['coat', 'pipes'] }, model: { asset: 'dr_munoz' }, // his suit, his canister and its lines (2026-12-04, docs/creature_models/dr_munoz.md)
     ...scripted('caster', phases(ph(1, { munoz_chill: 2, munoz_clasp: 1, munoz_scalpel: 1 }), ph(0.5, { munoz_clasp: 2, munoz_ammonia: 1, munoz_chill: 1, munoz_thaw: 1 }))),
-    stats: st(750, 80, 13, 2.6, 2, 6), weak: ['fire'], drops: { echoes: 800 }, insightOnSight: 1, // (round 97: health 550 to 600, a buff: the bot took 0.36 lives of him, under the early horrors' 0.4) (2026-11-29 calibration: health 500 to 750, damage 15 to 13)
+    stats: st(650, 80, 13, 2.6, 2, 6), weak: ['fire'], drops: { echoes: 800 }, insightOnSight: 1, // (round 97: health 550 to 600, a buff: the bot took 0.36 lives of him, under the early horrors' 0.4) (2026-11-29 calibration: health 500 to 750, damage 15 to 13) (2026-12-04: health 750 to 650: the first horror, and the frailest in his tale, whose danger is the cold, not his hand; after his blows' reshapes and the new rules he cost 0.36 lives, more than the first band's 0.3)
   },
   {
     id: 'charles_le_sorcier', name: 'Charles le Sorcier', source: 'The Alchemist', regions: ['hub'], canonLooks: true,

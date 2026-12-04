@@ -18,6 +18,9 @@ import { isAbsent, type Actor, type Game } from './components';
 
 const PARTNER: Readonly<Record<string, string>> = { father_dagon: 'mother_hydra', mother_hydra: 'father_dagon' };
 
+/** Whether roster id `id` is one of the sea pair, whose breather is the pair's (2026-12-04: the bands' breath is for the rest, tactics.ts). */
+export const seaGod = (id: string): boolean => id in PARTNER;
+
 /** A sea god has begun a blow of its own choosing (tactics.ts; a chain's links are the one blow): it counts toward the pair's breather. */
 export function seaStruck(g: Game, id: Entity): void {
   const f = g.ecs.c.fight.get(id);

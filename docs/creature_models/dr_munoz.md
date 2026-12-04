@@ -148,6 +148,25 @@ the bot's fight with him took 0.41 of a life, where it took 0.25 before the resh
 where it was 45): the incision's wound along the blade meets what stands close, and the bot stands close. Charles le Sorcier, the
 next met, takes 0.39. At the last journey's reference (30/30/30, +10) 0.22, where it was 0.20.
 
+## Fair play (2026-12-04)
+
+His blows against the contract of fair play (docs/SPEC.md §3E), as the game compiles them at 60 frames a second, first band:
+
+| Blow | Shown for | Then | Free after | What it takes (of 176 health at his standing) |
+| --- | --- | --- | --- | --- |
+| The chill (`munoz_chill`) | 44 frames (0.73 s), three bolts at 12 m/s | | 49 | 13 a bolt |
+| The scalpel, then the incision | the cut 33 frames (0.55 s) | the thrust lands 32 frames after the cut (0.53 s) | 51 (0.85 s) | 13, then 20 |
+| The clasp (`munoz_clasp`) | 36 frames (0.6 s), no guard holds it | | 50 | 19 |
+| The ammonia (`munoz_ammonia`) | 40 frames; three clouds drift at 0.8 m/s, slower than a walk | | 59 | a little a tick |
+| The thaw (`munoz_thaw`) | 40 frames; two rings, the inner after the outer | | 61 | 13 a ring |
+
+- Every blow is shown for more than half a second; the one string (cut and thrust) leaves 0.53 s between its blows, and the thrust passes by
+  one the cut staggered (no true combos). Every blow is followed by 49 to 61 frames he cannot act in, and he waits 72 to 124 frames between
+  blows, 210 after every third (his breath, in which he stands his ground).
+- No blow takes more than 11% of the health a person has when they meet him.
+- He is the first horror and the frailest: a dead man kept by the cold, whose danger is the cold and not his hand. After his blows' reshapes he
+  cost 0.41 lives, and 0.36 under the new rules; his health is now 650 (from 750), and he costs about 0.29 (docs/BALANCE.md).
+
 ## What I could not judge
 
 Whether his harder fight is wanted: by the reshapes as decided he is now as hard as Charles, the second horror met, where he was

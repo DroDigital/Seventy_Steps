@@ -24,7 +24,7 @@ import { absorb } from './stamina';
 import { refreshStoops, zoneGap } from './hurt';
 import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
-import { spare } from './mercy';
+import { escaping, ward } from './escape';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
 
@@ -150,6 +150,8 @@ export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): {
 export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, from?: V3): HitOutcome {
   if (beyondReach(g, target) || awaitsIntroduction(g, target)) return 'dodged'; // (a body over an edge is out of reach of every source, a ground strike's included: round 54)
   if (blow.lingering && (pilotOf(g, target)?.mended ?? 0) > 0) return 'dodged'; // the Reagent holds: a pool's or the void's tick does nothing
+  const foe = blow.lingering || blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy';
+  if (foe && escaping(g, target)) return 'dodged'; // (2026-12-04) staggered by a foe's blow, and the breath after: no true combos (escape.ts)
   const { actor, health, poise, stamina, transform } = g.ecs.c;
   const aa = actor.get(attacker);
   const ta = actor.get(target)!;
@@ -160,7 +162,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
     : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
-  if (isPilot(g, target) && (blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy')) felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
+  if (isPilot(g, target) && foe) felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
   const fight = g.ecs.c.fight.get(target);
   if (fight && g.frame - (fight.interruptedAt ?? -Infinity) < BOSS.rearm) felt.interrupts = false; // a horror's wind-up broken is not broken again at once
   const { outcome, damage } = resolveHit(defender, felt, frontal);
@@ -171,7 +173,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     if (aa && !from) aa.hitstop = stop;
     ta.hitstop = stop;
   }
-  if (isPilot(g, target) && damage > 0 && !blow.lingering && (outcome === 'hit' || outcome === 'stagger' || outcome === 'guardBreak')) spare(g, attacker); // (2026-11-29: a blow landed buys the investigator a breath)
+  if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
   g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, attacker), at: { ...tt.pos } }); // (a companion's kill is the host's: seats.ts)
   return outcome;

@@ -283,7 +283,6 @@ export const DE: Readonly<Record<Key, string>> = {
   'n.gateHeld': "DAS TOR ÖFFNET SICH NICHT, SOLANGE EIN SCHRECKEN EUCH HÄLT",
   'n.cache': "EIN VERSTECK VON ECHOS · +{n}",
   'n.shard': "EIN SPLITTER DES LEUCHTENDEN TRAPEZOEDERS · {n} BEI EUCH",
-  'n.measure': "VOR {name} HÄLT EUCH DER TRAUM AN SEINEM MASS",
   'n.markerReached': "ZIEL ERREICHT",
   'n.markersFull': "ZIELLIMIT · {n} · ERST EINES ENTFERNEN",
   'n.vial': "SILBERNE PHIOLE · REAGENZDOSEN {n}",

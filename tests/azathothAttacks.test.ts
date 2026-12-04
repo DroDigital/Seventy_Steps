@@ -169,6 +169,7 @@ describe('Azathoth\'s marked ground is laid about its body and aimed at no one',
 describe('Azathoth\'s attacks, played in its Court', () => {
   it('the dirge is three rings, a beat apart, each striking what stands at the body\'s edge once', () => {
     const { g, boss } = court(body + 1.6);
+    Object.assign(g.ecs.c.poise.get(g.player.id)!, { value: 1e9, max: 1e9 }); // (2026-12-04: one who stands and is staggered by the first ring is passed by the next, no true combos, escape.ts; here each ring's reach is what is weighed)
     const at: number[] = [];
     g.events.on('Quaked', () => at.push(g.frame));
     const hits = record(g, 'Hit');

@@ -144,6 +144,27 @@ and so is the self-hit gate with it: nothing passes through its own body on any 
 right forearm against the chest as the second rake begins and that paw is drawn up before it). It stands 1.62 m at rest, its raised wings 0.30 m over its 1.32 m
 capsule as its frames hold them (`model.over`); the capsule is unchanged.
 
+## Fair play (2026-12-04)
+
+Its blows against the contract of fair play (docs/SPEC.md §3E), as the game compiles them at 60 frames a second, first band:
+
+| Blow | Shown for | Then | Free after | What it takes (of 272 health at its standing) |
+| --- | --- | --- | --- | --- |
+| The snaps (`hound_snap`, `_2`) | 33 frames (0.55 s) | the second bite 38 frames after the first (0.63 s) | 44 | 30, then 22 |
+| The pounce, then the worrying | 40 frames (0.67 s), a 6 m leap | the worrying 52 frames after the leap (0.87 s) | 44 | 58, then 25 |
+| The wings (`hound_wings`) | 44 frames (0.73 s), a 10 m rush | | 51 | 63 |
+| The maul (claw, claw, jaws) | 33 frames (0.55 s) | the second claw 24 frames after the first (0.4 s), the jaws 36 after it (0.6 s) | 51 | 35, 29, then 63 |
+| The bay (`hound_bay`) | 32 frames | | 44 | the mind, not the body |
+
+- Every blow is shown for more than half a second; the quickest link, the maul's second claw, for 0.4 s (the links' floor is 0.3). A blow that
+  staggers passes the next by (no true combos): staggered by the first claw, a person has risen 35 frames (0.58 s) before the jaws.
+- Every string ends with 44 to 51 frames it cannot act in, and it waits 72 to 124 frames between blows, 210 after every third (its breath).
+- Its heaviest blows (the wings, the jaws) take 23% of the health a person has when they meet it: under the 30% a horror's heaviest may take,
+  and far under the 60% no foe's blow may pass. The whole maul, every blow landing, takes 47%.
+- A predator, relentless: it costs more than Muñoz, about 0.41 lives over ten starts (docs/BALANCE.md; 0.36 with the mercy after every blow).
+  Its chains are its danger, and no true combos takes the link after a stagger from them; its stoop from the air (next) is the blow its tale
+  still owes it.
+
 ## What I could not judge
 
 Whether its wings read as the frames' do: by moonlight the model's web is dark and the frames' is lit, so from 10 m and further the

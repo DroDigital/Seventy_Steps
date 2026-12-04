@@ -21,7 +21,6 @@ export const BOSS = {
   summonCap: 3, // (round 100) summons alive at once in a boss fight, from every source together: its phases', its attack's, Shub-Niggurath's roots'; decoys are illusions and are not counted
   summonEvery: 810, // frames before a summoner calls again (round 46; round 100: 540, now one and a half times as long)
   gap: [60, 110] as const, // frames between a boss's blows are never fewer than these (round 46: the hound struck every half-second)
-  mercy: 36, // (2026-11-29) frames past the longest gap a horror with no band (data/bossPunish.ts `mercy` for the rest) holds its next blow once one has landed on the investigator: systems/mercy.ts
   servantGap: [60, 110] as const, // and a summon's, whose own pace is longer still by 1.4x: the boss is the fight, its servants the weather
   servantDamage: 0.6, // what a summon's blow weighs against its kind's own (2026-11-29: 0.7; a horror's servants are the weather, not the fight, and Yog-Sothoth's dholes dealt half its fight)
   summonRing: [2.5, 4.5] as const, // a summon rises this far from its summoner
@@ -60,6 +59,13 @@ export const SEA_BOSSES = {
   breather: { after: 3, frames: 150 }, // (2026-11-29) and after every `after` blows between them both hold back until the last is `frames` behind them: the pair's mercy
   clearance: 0.75, // metres beyond both collision radii: room to move while the waiting partner stays within a blade's reach
 };
+
+/**
+ * No true combos (2026-12-04, systems/escape.ts; it replaces the mercy after any blow): every foe's, not a horror's alone. Staggered by a
+ * foe's blow, the investigator escapes what follows until the stagger is over and `after` frames more: a person's time to see and
+ * begin a roll (a quarter of a second and a little), whose i-frames begin on its second frame.
+ */
+export const ESCAPE = { after: 18 };
 
 /** The reality hooks (spec §3E), live while an engaged boss's phase lists them. */
 export const REALITY = {

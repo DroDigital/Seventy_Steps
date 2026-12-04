@@ -33,7 +33,7 @@ function bringBack(g: Game, change: 'returned' | null): void {
   restore(g, id, besideHost(g));
   faceToward(g, id, g.ecs.c.transform.get(c.host.id)!.pos);
   Object.assign(c, { downed: 0, away: 0, reviving: 0, aboard: false });
-  Object.assign(c.seat, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, blockHeld: false, blockRaised: false, mended: 0 });
+  Object.assign(c.seat, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, blockHeld: false, blockRaised: false, mended: 0, escape: 0 });
   c.lock.target = null;
   if (change) g.events.emit('Companion', { entity: id, change });
 }
