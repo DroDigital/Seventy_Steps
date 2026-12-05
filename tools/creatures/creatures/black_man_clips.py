@@ -47,7 +47,7 @@ def idle(sk, mod):
 
 def _walk_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.008 * sin(a - 0.5), -0.05 + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))
+    ch.add('hips', (0.008 * sin(a - 0.5), -0.07 + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))
     ch.add('hips_rot', (0.0, -4.0 * cos(a), 1.5 * sin(a - 0.5)))
     ch.add('spine', (0.0, 2.0 * cos(a), -0.8 * sin(a - 0.5)))
     ch.add('chest', (0.0, 2.5 * cos(a), -0.8 * sin(a - 0.5)))
@@ -63,7 +63,7 @@ walk = gaitkit.gait('walk', 70, 1.44, {'L': gaitkit.Foot(0.0, 0.62, lift=0.07, s
 
 def _run_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.008 * sin(a - 0.4), -0.09 + 0.024 * cos(2 * (a - 0.27 * tau)), 0.03))
+    ch.add('hips', (0.008 * sin(a - 0.4), -0.105 + 0.024 * cos(2 * (a - 0.27 * tau)), 0.03))
     ch.add('hips_rot', (4.0, -5.0 * cos(a), 1.5 * sin(a - 0.4)))
     ch.add('spine', (2.0, 2.5 * cos(a), -0.8 * sin(a - 0.4)))
     ch.add('chest', (3.0, 3.5 * cos(a), -1.0 * sin(a - 0.4)))

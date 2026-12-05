@@ -114,7 +114,9 @@ def blackman_strike(sk, mod):
         prev = place(mod, sk, body(go), 'R', 'backR', target, lean=0.3, within=0.3)
         c.key(fr, ease='linear', **prev)
     c.key(h1 + 8, ease='out', **dict(prev, handL=b['handL'] + [0.04, 0.04, -0.08]))  # carried on across, held
-    c.key(f - 16, ease='smooth', **dict(rest, hips=(0.0, -0.03, 0.0), hips_rot=(0, 5, 0), chest=(1, 8, 0), handR=b['handR'] + [0.06, 0.06, 0.1]))
+    back = place(mod, sk, dict(rest, hips=(0.0, -0.04, 0.0), hips_rot=(0, 10, 0), chest=(1, 14, 0), elbowR=(-0.8, -0.2, 0.4)), 'R', 'palmR', [0.0, 1.12, 0.56])
+    c.key(h1 + 18, ease='smooth', **back)  # brought back round before him, the arm well out from his body
+    c.key(f - 14, ease='smooth', **dict(rest, hips=(0.0, -0.03, 0.0), hips_rot=(0, 4, 0), chest=(1, 6, 0), handR=b['handR'] + [0.02, 0.08, 0.22]))
     c.key(f, ease='smooth', **rest)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
         c.plant(a, 0, f)

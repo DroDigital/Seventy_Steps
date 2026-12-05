@@ -56,7 +56,7 @@ def paint(surf, kit, skin_name, mod, sk):
 
     head = is_('head', 'jaw', 'neck')
     hands = is_('handL', 'handR', 'f1L', 'f2L', 'thL', 'f1R', 'f2R', 'thR') | (is_('foreL', 'foreR') & (np.abs(x) > 0.3 * S))  # (the bare wrist below the sleeve)
-    feet = is_('footL', 'footR', 'toeL', 'toeR') | (is_('shinL', 'shinR') & (y < 0.08))
+    feet = is_('footL', 'footR', 'toeL', 'toeR') | (is_('shinL', 'shinR') & (y < 0.2 * S))  # (dark shoes and the shin over them, under the hem)
 
     # the garments: a brown wool, coarse, darker in the folds and under the arms, stained in blotches, paler where the rags hang
     stain = smooth(0.55, 0.8, kit.noise(9.0, seed=23))

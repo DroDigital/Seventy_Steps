@@ -1607,3 +1607,12 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **Recalibrated** (tests/balance.test.ts, the probe of three fights from three starts): Keziah's damage 38 to 44 (0.37 to 0.42 lives,
   her floor 0.38; more health did not raise it), Brown Jenkin's 24 to 27 (0.36 to 0.42, floor 0.36), the Black Man's 54 to 58 (0.40
   to 0.43, floor 0.39).
+- **Fitted to the self-hit and reach rules (check.py)**, each changing what is seen and not what is done: Keziah's right wrist is
+  keyed per blow (the throttle's, the yank's, the arms'), as the knife's bone runs along her hand and a raised hand turned its point
+  back into her; her robe's hem is raised above the ankle (a ragged hem, "a little old woman in rags"), as her stride passed her shins
+  through the floor-length skirts; in her fall the left claw goes to the chain and the right is flung out with the knife, not both at
+  the throat (the blade went into her neck); her arms cross with the right forearm over and out before her, the left under it, the
+  chest not turning while they are held. The Black Man's strike is carried back round before him, the arm well out from his body (it
+  passed through his chest), and his gait sits 2 cm lower (his feet fell short of the long strides). Brown Jenkin's four hands, clinging,
+  are where its trunk carries them, reached 1 cm out (they were keyed on the upright, 5 to 9 cm past its legs' length), and the kick
+  throws its fore hands up off the floor with it.

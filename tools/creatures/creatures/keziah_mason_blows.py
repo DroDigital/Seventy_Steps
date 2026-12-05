@@ -82,7 +82,7 @@ def keziah_rite(sk, mod):
     high = dict(rest, hips=(0.0, 0.02, -0.04), hips_rot=(-4, 0, 0), spine=(-6, 0, 0), chest=(-14, -4, 0), neck=(-2, 0, 0), head=(-12, 4, 0), jaw=(6, 0, 0),
                 elbowR=(-0.8, 0.0, -0.6), wristR=(-20.0, 0.0, 0.0), handL=b['handL'] + [0.02, 0.18, 0.14])
     top = place(mod, sk, high, 'R', 'palmR', [-0.12, 1.62, 0.2])  # as high as her right hand can reach, the point up
-    c.key(16, ease='smooth', **place(mod, sk, dict(high, chest=(-6, -2, 0), head=(-6, 2, 0)), 'R', 'palmR', [-0.3, 1.2, 0.3]))  # (up out before her side)
+    c.key(16, ease='smooth', **place(mod, sk, dict(high, chest=(-6, -2, 0), head=(-6, 2, 0), wristR=(30.0, -70.0, 0.0)), 'R', 'palmR', [-0.34, 1.2, 0.34]))  # (up out before her side, the point up)
     c.key(26, ease='out', **top)
     c.key(h0 - 7, ease='smooth', **dict(top, head=(-14, 4, 0), jaw=(10, 0, 0)))  # held there, her face lifted to it
     from biped_blow import point
@@ -106,6 +106,9 @@ def keziah_rite(sk, mod):
     return c.layer(reachable(mod, sk))
 
 
+THROTTLE_GRIP = (60.0, -90.0, 40.0)  # the right wrist as her claws close: the knife's point turned down and out, away from her left arm
+
+
 def clawed(keys, k):
     """`keys` with both hands' claws closed by `k` (0 open and hooked, 1 locked) on what they take; each keeps its hold of the knife's
     haft or the bowl's handle."""
@@ -122,7 +125,7 @@ def keziah_throttle(sk, mod):
     rest = carried(b)
     c.key(0, **rest)
     wide = clawed(dict(rest, hips=(0.0, -0.06, -0.04), hips_rot=(4, 0, 0), spine=(2, 0, 0), chest=(6, 0, 0), head=(-12, 0, 0), jaw=(4, 0, 0),
-                       wristL=(10, 0, -10), wristR=(10, 0, 10), elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.2, -0.3)), 0.0)
+                       wristL=(10, 0, -10), wristR=THROTTLE_GRIP, elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.2, -0.3)), 0.0)
     prev = place(mod, sk, wide, 'R', 'palmR', [-0.32, 1.08, 0.3])
     prev = place(mod, sk, prev, 'L', 'palmL', [0.32, 1.08, 0.3])  # both claws up and open before her, crouched to spring
     c.key(h0 - 10, ease='smooth', **prev)
@@ -131,7 +134,7 @@ def keziah_throttle(sk, mod):
         go = ease((fr - h0 + 6) / (h1 - h0 + 7))
         keys = clawed(dict(rest, hips=(0.0, -0.06 + 0.08 * go, -0.04 + 0.18 * go), hips_rot=(4 - 12 * go, 0, 0), spine=(2 - 10 * go, 0, 0),
                            chest=(6 - 22 * go, 0, 0), neck=(0, 0, 0), head=(-12 + 4 * go, 0, 0), jaw=(4 + 6 * go, 0, 0),
-                           wristL=(10, 0, -10), wristR=(10, 0, 10), elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.2, -0.3)), max(0.0, (fr - h0) / max(1, h1 - h0)))
+                           wristL=(10, 0, -10), wristR=THROTTLE_GRIP, elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.2, -0.3)), max(0.0, (fr - h0) / max(1, h1 - h0)))
         near = ease((fr - h0 + 6) / 6)
         at = throat * near + np.array([0.0, 1.08, 0.3]) * (1 - near)
         spread = 0.32 - 0.21 * near  # (in from wide apart, closed a throat's breadth apart)
@@ -147,6 +150,10 @@ def keziah_throttle(sk, mod):
     return c.layer(reachable(mod, sk))
 
 
+YANK_GRIP = (0.0, 90.0, 40.0)  # the right wrist as she flings them: the knife's point kept off her left arm and her face
+YANK_GONE = ((-14, 0.66, 0.82), (-62, 0.66, 0.72))  # where the right and the left let go, low at her left (polar: angle, out, height)
+
+
 def keziah_yank(sk, mod):
     m = GAME['moves']['keziah_yank']
     f, hit = m['frames'], m['hit']
@@ -158,21 +165,22 @@ def keziah_yank(sk, mod):
     reach = clawed(dict(rest, hips=(0.0, -0.04, 0.02), hips_rot=(2, -8, 0), spine=(0, -6, 0), chest=(-4, -10, 0), head=(-14, 8, 0), jaw=(4, 0, 0),
                         elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, -0.2, -0.4)), 0.0)
     start = within(hit, h0, 0.35)
-    prev = place(mod, sk, reach, 'R', 'palmR', start + [-0.2, -0.04, 0.0], lean=0.2, within=0.3)
-    prev = place(mod, sk, prev, 'L', 'palmL', start + [0.2, -0.04, 0.0])
+    prev = place(mod, sk, reach, 'R', 'palmR', start + [-0.2, -0.16, 0.0], lean=0.2, within=0.3)
+    prev = place(mod, sk, prev, 'L', 'palmL', start + [0.2, -0.16, 0.0])
     c.key(h0 - 12, ease='smooth', **prev)  # the claws out at the shoulders, a little to her right
     for fr in range(h0 - 5, h1 + 1):  # they take the shoulders, and fling them round to her left
         go = ease((fr - h0 + 5) / (h1 - h0 + 5))
-        turn = -8 + 46 * go
-        keys = clawed(dict(rest, hips=(0.0, -0.04 - 0.04 * go, 0.02), hips_rot=(2 + 4 * go, turn * 0.35, 0), spine=(4 * go, turn * 0.3, 0), chest=(-4 + 10 * go, turn * 0.4, -4 * go),
-                           head=(-14 + 6 * go, 8 - 20 * go, 0), jaw=(4 + 4 * go, 0, 0), elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, -0.2, -0.4)), min(1.0, go * 2))
+        turn = -8 + 36 * go
+        keys = clawed(dict(rest, hips=(0.0, -0.04 - 0.03 * go, 0.02), hips_rot=(2 + 2 * go, turn * 0.35, 0), spine=(2 * go, turn * 0.3, 0), chest=(-6 + 4 * go, turn * 0.4, -4 * go),
+                           neck=(-12 * go, 0, 0), head=(-18 + 2 * go, 8 + 8 * go, 0), jaw=(4 + 4 * go, 0, 0), elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, -0.2, -0.4),
+                           wristR=tuple(np.asarray(YANK_GRIP) * go)), min(1.0, go * 2))
         at = within(hit, fr, 0.35) if fr >= h0 else start
-        prev = place(mod, sk, keys, 'R', 'palmR', at + [-0.2, -0.04 - 0.1 * go, 0.0], lean=0.2, within=0.3)
-        prev = place(mod, sk, prev, 'L', 'palmL', at + [0.2, -0.04 - 0.1 * go, 0.0])
+        prev = place(mod, sk, keys, 'R', 'palmR', at + [-0.2, -0.16 - 0.1 * go, 0.0], lean=0.2, within=0.3)
+        prev = place(mod, sk, prev, 'L', 'palmL', at + [0.2, -0.16 - 0.1 * go, 0.0])
         c.key(fr, ease='linear', **prev)
-    gone = clawed(dict(prev, hips_rot=(6, 22, 0), spine=(4, 16, 0), chest=(8, 22, -4)), 0.0)
-    gone = place(mod, sk, gone, 'R', 'palmR', polar(-36, 0.56, 0.86))
-    gone = place(mod, sk, gone, 'L', 'palmL', polar(-58, 0.6, 0.8))
+    gone = clawed(dict(prev, hips_rot=(4, 18, 0), spine=(2, 12, 0), chest=(2, 16, -4), neck=(-12, 0, 0), head=(-16, 10, 0), wristR=YANK_GRIP), 0.0)
+    gone = place(mod, sk, gone, 'R', 'palmR', polar(*YANK_GONE[0]))
+    gone = place(mod, sk, gone, 'L', 'palmL', polar(*YANK_GONE[1]))
     c.key(h1 + 9, ease='out', **gone)  # let go, low at her left, into empty space
     c.key(f - 18, ease='smooth', **dict(rest, hips_rot=(0, 10, 0), chest=(2, 10, 0), handL=b['handL'] + [0.04, 0.06, 0.08], handR=b['handR'] + [0.04, 0.06, 0.12]))
     c.key(f, ease='smooth', **rest)

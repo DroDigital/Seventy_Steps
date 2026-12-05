@@ -70,8 +70,8 @@ def _walk_carriage(u, ch, swing):
     ch.add('hangR', swung('R', 6.0 * cos(a), 8.0))
 
 
-walk = gaitkit.gait('walk', 72, 0.9, {'L': gaitkit.Foot(0.0, 0.66, lift=0.05, strike=12, push=14, flat=0.16, rise=0.66, yaw=-6),
-                                      'R': gaitkit.Foot(0.5, 0.66, lift=0.05, strike=12, push=14, flat=0.16, rise=0.66, yaw=-7)},
+walk = gaitkit.gait('walk', 72, 0.84, {'L': gaitkit.Foot(0.0, 0.66, lift=0.04, strike=3, push=14, flat=0.16, rise=0.66, yaw=-6),
+                                       'R': gaitkit.Foot(0.5, 0.66, lift=0.04, strike=3, push=14, flat=0.16, rise=0.66, yaw=-7)},
                     _walk_carriage)
 
 
@@ -104,7 +104,7 @@ def _turn_carriage(u, ch, swing):
 turn = gaitkit.turn('turn', 54, 0.8, {'L': 0.0, 'R': 0.5}, _turn_carriage, lift=0.04)
 
 hurt_front = gaitkit.flinch('hurt_front', 22, 4, hips=(0.0, 0.004, -0.04), spine=(-4, 0, 0), chest=(-9, 0, 2), neck=(-5, 0, 0), head=(-12, 3, -4),
-                            hangL=(0.02, 0.06, -0.03), hangR=(-0.02, 0.06, -0.04))
+                            hangL=(0.02, 0.06, 0.0), hangR=(-0.02, 0.06, -0.04))
 hurt_back = gaitkit.flinch('hurt_back', 24, 5, hips=(0.0, -0.01, 0.045), spine=(5, 0, 0), chest=(9, 0, -2), neck=(4, 0, 0), head=(10, -3, 3),
                            hangL=(0.0, 0.03, 0.05), hangR=(0.0, 0.03, 0.05))
 hurt_left = gaitkit.flinch('hurt_left', 22, 4, hips=(-0.025, -0.008, 0.0), hips_rot=(0, -3, 3), chest=(2, -8, 7), neck=(0, -5, 4), head=(3, -10, 8),
@@ -134,9 +134,9 @@ def phase(sk, mod):
     hl, hr = np.array(b['hangL']), np.array(b['hangR'])
     rest = dict(hangL=hl, hangR=hr, spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), wristL=b['wristL'], wristR=b['wristR'])
     raised = dict(rest, spine=(-4, 0, 0), chest=(-8, 0, 0), neck=(4, 0, 0), head=(-6, 0, 0), jaw=(8, 0, 0),
-                  hangL=np.array([0.02, -0.08, 0.34]), hangR=np.array([-0.04, 0.0, 0.3]), wristR=(-30.0, 0.0, 0.0))
+                  hangL=np.array([0.02, -0.08, 0.34]), hangR=np.array([-0.1, 0.0, 0.3]), wristR=(30.0, -70.0, 0.0))
     c.key(0, **rest)
-    c.key(14, ease='smooth', **dict(rest, chest=(-3, 0, 0), hangL=hl + [0.0, 0.12, 0.1], hangR=hr + [0.0, 0.12, 0.08]))
+    c.key(14, ease='smooth', **dict(rest, chest=(-3, 0, 0), hangL=hl + [0.0, 0.12, 0.1], hangR=hr + [-0.02, 0.12, 0.12], wristR=(20.0, -30.0, 0.0)))
     c.key(30, ease='out', **raised)  # the bowl and the knife up before her, her face lifted over them
     c.key(64, ease='smooth', **dict(raised, jaw=(5, 0, 0), head=(-8, 3, 0)))  # held
     c.key(80, ease='smooth', **dict(rest, hangL=hl + [0.0, 0.06, 0.06], hangR=hr + [0.0, 0.06, 0.04]))

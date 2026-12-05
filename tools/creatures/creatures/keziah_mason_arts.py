@@ -24,6 +24,11 @@ def carried(b):
     return dict(held(b))
 
 
+ARMS_GRIP = (-60.0, -90.0, 0.0)  # the right wrist while her arms are up: the knife's point kept off her face and her other arm
+CROSSED = ([0.16, 1.26, 0.56], [-0.14, 0.9, 0.34])  # the right hand's palm, high and in front; the left's, low and under it
+CROSSED_ELBOWS = ((0.6, -1.0, 0.6), (-0.8, -0.2, 0.5))  # (the left elbow down and out before her, under the right forearm)
+
+
 def keziah_arms(sk, mod):
     m = GAME['moves']['keziah_arms']
     f = m['frames']
@@ -33,15 +38,15 @@ def keziah_arms(sk, mod):
     rest = carried(b)
     c.key(0, **rest)
     up = dict(rest, hips=(0.0, 0.03, -0.02), hips_rot=(-6, 0, 0), spine=(-6, 0, 0), chest=(-10, 0, 0), neck=(0, 0, 0), head=(-10, 0, 0), jaw=(4, 0, 0),
-              elbowL=(0.6, -0.6, 0.3), elbowR=(-0.6, -0.6, 0.3), wristL=(0, 0, 20), wristR=(0, 0, -20))
-    half = place(mod, sk, up, 'R', 'palmR', [-0.16, 1.1, 0.34])
-    half = place(mod, sk, half, 'L', 'palmL', [0.16, 1.06, 0.34])
+              elbowL=(0.6, -0.6, 0.3), elbowR=(-0.6, -0.6, 0.3), wristL=(0, 0, 20), wristR=ARMS_GRIP)
+    half = place(mod, sk, up, 'R', 'palmR', [-0.14, 1.18, 0.5])
+    half = place(mod, sk, half, 'L', 'palmL', [0.16, 0.96, 0.26])  # (the right already high and out in front, the left low against her)
     c.key(p0 - 16, ease='smooth', **half)  # strained up, the arms coming before her
-    crossed = place(mod, sk, up, 'R', 'palmR', [0.14, 1.2, 0.28])
-    crossed = place(mod, sk, crossed, 'L', 'palmL', [-0.15, 1.06, 0.33])  # crossed in the singular fashion: the right over, high, the left under
+    crossed = place(mod, sk, dict(up, elbowL=CROSSED_ELBOWS[0], elbowR=CROSSED_ELBOWS[1]), 'R', 'palmR', CROSSED[0])
+    crossed = place(mod, sk, crossed, 'L', 'palmL', CROSSED[1])  # crossed in the singular fashion: the right over, high, the left under
     c.key(p0, ease='out', **crossed)
-    c.key(p0 + 24, ease='smooth', **dict(crossed, head=(-12, 3, 0), chest=(-11, 2, 0)))
-    c.key(p1 - 16, ease='smooth', **dict(crossed, head=(-12, -2, 0), chest=(-10, -1, 0), jaw=(6, 0, 0)))  # held while the investigator is drawn
+    c.key(p0 + 24, ease='smooth', **dict(crossed, head=(-12, 3, 0), chest=(-10, -1, 0)))
+    c.key(p1 - 16, ease='smooth', **dict(crossed, head=(-12, -2, 0), chest=(-10, -2, 0), jaw=(6, 0, 0)))  # held while the investigator is drawn
     c.key(p1 - 4, ease='smooth', **dict(rest, handL=b['handL'] + [0.06, 0.12, 0.12], handR=b['handR'] + [-0.06, 0.12, 0.12]))  # uncrossed, the claws coming up
     c.key(f, ease='smooth', **rest)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
@@ -109,7 +114,7 @@ def keziah_step(sk, mod):
     feet = dict(footL=fl, footR=fr_)
     c.key(0, **rest, **feet)
     small = dict(rest, hips=(0.0, -0.08, -0.02), hips_rot=(6, 0, 0), spine=(6, 0, 0), chest=(10, 0, 0), head=(-6, 0, 0),
-                 handL=b['handL'] + [-0.06, 0.1, 0.0], handR=b['handR'] + [0.06, 0.1, 0.0])
+                 handL=b['handL'] + [-0.06, 0.1, 0.0], handR=b['handR'] + [-0.04, 0.06, 0.08])
     c.key(at - 2, ease='smooth', **small, **feet)  # drawn in, small: then gone
     c.key(at, ease='hold', **small, **feet)
     lift = np.array([0.0, 0.5, 0.0])

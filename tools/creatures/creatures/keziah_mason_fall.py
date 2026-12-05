@@ -48,18 +48,18 @@ def death(sk, mod):
                 curlR=b['curlR'], thumbL=b['thumbL'], thumbR=b['thumbR'], wristL=b['wristL'], wristR=b['wristR'], elbowL=b['elbowL'], elbowR=b['elbowR'],
                 kneeL=b['kneeL'], kneeR=b['kneeR'], toeL=(0,), toeR=(0,))
     c.key(0, **rest)
-    # the chain about her throat: the head thrown back, the claws at it (each still on what it holds)
+    # the chain about her throat: the head thrown back, the left claw at it (on the bowl's handle still), the right flung out from her with the knife
     choked = dict(rest, hips=(0.0, 0.0, -0.04), spine=(-4, 0, 0), chest=(-10, 0, 0), neck=(-8, 0, 0), head=(-18, 0, 0), jaw=(16, 0, 0),
-                  handL=np.array([0.2, 1.06, 0.3]), handR=np.array([-0.2, 1.08, 0.3]), elbowL=(0.8, -0.6, 0.0), elbowR=(-0.8, -0.6, 0.0), wristL=(-30, 0, 10), wristR=(-30, 0, -10))
-    c.key(6, ease='out', **dict(choked, handL=np.array([0.26, 0.94, 0.3]), handR=np.array([-0.26, 0.96, 0.3]), head=(-10, 0, 0)))
+                  handL=np.array([0.2, 1.06, 0.3]), handR=np.array([-0.34, 0.86, 0.16]), elbowL=(0.8, -0.6, 0.0), wristL=(-30, 0, 10))
+    c.key(6, ease='out', **dict(choked, handL=np.array([0.26, 0.94, 0.3]), handR=np.array([-0.32, 0.8, 0.2]), head=(-10, 0, 0)))
     c.key(12, ease='smooth', **choked)
     for i, at in enumerate((18, 24, 30, 36)):  # she writhes against it, this way and that, the choked croak in her
         k = 1 if i % 2 else -1
         c.key(at, ease='smooth', **dict(choked, hips=(0.015 * k, -0.02 * i, -0.04), hips_rot=(2, 6 * k, 3 * k), spine=(2, 6 * k, 3 * k), chest=(-8 + 2 * i, 10 * k, 5 * k),
                                        head=(-16, -8 * k, 6 * k), jaw=(18 - 2 * i, 0, 0), handL=np.array([0.2, 1.04 - 0.02 * i, 0.3 + 0.02 * k]),
-                                       handR=np.array([-0.2, 1.06 - 0.02 * i, 0.3 - 0.02 * k])))
+                                       handR=np.array([-0.34 - 0.02 * k, 0.86 - 0.03 * i, 0.16 + 0.03 * k])))
     knees = dict(rest, hips=(0.0, -0.44, -0.08), hips_rot=(10, 0, 0), spine=(8, 0, 0), chest=(6, 0, 0), neck=(0, 0, 0), head=(-8, 4, 2), jaw=(12, 0, 0),
-                 handL=np.array([0.18, 0.64, 0.3]), handR=np.array([-0.18, 0.66, 0.3]),
+                 handL=np.array([0.18, 0.64, 0.3]), handR=np.array([-0.32, 0.44, 0.24]),
                  footL=fl + [0.01, 0.0, -0.34], footR=fr + [-0.01, 0.0, -0.34], footL_rot=(86, b['footL_rot'][1], 0), footR_rot=(86, b['footR_rot'][1], 0),
                  kneeL=(0.15, -0.3, 1.0), kneeR=(-0.15, -0.3, 1.0))
     knees = rested(mod, sk, b, knees)
@@ -71,7 +71,7 @@ def death(sk, mod):
                  kneeL=(0.1, -1.0, 0.1), kneeR=(-0.1, -1.0, 0.1))
     lying = rested(mod, sk, b, uncarried(mod, lying, hips=False))
     c.key(58, ease='in', **dict(knees, hips=np.asarray(knees['hips']) + [0.0, -0.06, 0.22], hips_rot=(46, 4, 0), chest=(12, 2, 0), head=(-4, -20, 2),
-                                handL=np.array([0.3, 0.32, 0.74]), handR=np.array([-0.3, 0.32, 0.76])))
+                                handL=np.array([0.3, 0.32, 0.74]), handR=np.array([-0.36, 0.26, 0.7])))
     c.key(66, ease='in', **lying)  # forward onto the floor, where she lies still
     c.key(70, ease='out', **dict(lying, hips=np.asarray(lying['hips']) + [0.0, 0.01, 0.0]))
     c.key(f, ease='hold', **lying)

@@ -231,7 +231,9 @@ def death(sk, mod):
     c = Clip('death', f, base=b)
     z = zero(b)
     c.key(0, **z)
-    c.key(4, ease='out', **dict(z, hips=(0.0, 0.03, -0.04), hips_rot=(-20, 0, 0), chest=(-10, 0, 0), head=(-20, 0, 0), jaw=(30, 0, 0)))
+    kicked = dict(z, hips=(0.0, 0.03, -0.04), hips_rot=(-20, 0, 0), chest=(-10, 0, 0), head=(-20, 0, 0), jaw=(30, 0, 0))
+    kicked.update({'hand' + s: lifted(WRIST * SIDE[s], kicked['hips'], -20) for s in 'LR'})  # (the fore hands thrown up off the floor with it)
+    c.key(4, ease='out', **kicked)
 
     def rolled(roll, hips, legs_up=0.0):  # the trunk rolled over onto its side and its back, the four hands carried with it
         a = np.radians(roll)
@@ -244,13 +246,13 @@ def death(sk, mod):
                 out[k + s + '_rot'] = (0, 0, roll)
         return out
     c.key(10, ease='linear', **rolled(90, (0.0, 0.06, -0.12), 0.01))  # over sideways, flung back
-    back = rolled(176, (0.0, -0.01, -0.24), 0.03)
+    back = rolled(176, (0.0, -0.01, -0.24), 0.016)
     back.update(spine=(4, 0, 0), chest=(6, 0, 0), neck=(6, 0, 0), head=(10, 0, 0), jaw=(26, 0, 0))
     c.key(18, ease='in', **dict(back, hips=(0.0, 0.03, -0.22)))
     c.key(24, ease='out', **back)  # down on its back
     for i, at in enumerate((32, 38, 44, 52)):  # the hands scrabbling, weaker each time; the whimper
         k = 1 if i % 2 else -1
-        d = 0.02 * (1 - i / 5)
+        d = 0.008 * (1 - i / 5)
         c.key(at, ease='smooth', **dict(back, handL=back['handL'] + [0.0, d, 0.008 * k], handR=back['handR'] + [0.0, d, -0.008 * k],
                                         footL=back['footL'] + [0.0, d, -0.008 * k], footR=back['footR'] + [0.0, d, 0.008 * k], jaw=(18 + 8 * k, 0, 0), head=(10, 6 * k, 0)))
     still = dict(back, jaw=(12, 0, 0), head=(14, -8, 0))

@@ -26,7 +26,7 @@ narrator's own words already exclude it.
 
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
-| the man | "a tall, lean man" | a tall robed figure, 2.34 m | a long, lean frame, 1.95 m to the crown, carried upright and still |
+| the man | "a tall, lean man" | a tall robed figure, 2.34 m | a long, lean frame, 1.93 m to the crown, carried upright and still |
 | his skin | "dead black colouration", "wholly devoid of either hair or beard" | hidden in the hood | a flat, dead black as no living skin is: no sheen, no warmth, no mottling; the scalp bare and as black |
 | his dress | "a shapeless robe of some heavy black fabric", his "only garment" | a hooded robe | one heavy black robe from the shoulders to the ground, long in the sleeve, no belt, no hood; its four skirts swing slowly |
 | his face | "no trace of expression on his small, regular features" | two violet eyes in the hood | a small, regular face that never moves, its features shown only by the shade in their hollows; the eyes unlit (`MODEL_EYES`: none) |
@@ -36,7 +36,7 @@ narrator's own words already exclude it.
 
 ## Sheet (§12.1)
 
-**Size and capsule** (data/bodies.ts): humanoid, scale 2.17: 1.95 m high, 0.39 m in radius. The model stands 1.95 m to the crown.
+**Size and capsule** (data/bodies.ts): humanoid, scale 2.17: 1.95 m high, 0.39 m in radius. The model stands 1.93 m to the crown.
 
 **Bones**: a plantigrade biped (`biped.py`), lean, with hands of a thumb and two fingers and a jaw that never opens, and four skirts of
 the robe hung from the hips to the ground, each kin to both thighs (a stride pushes the cloth, it does not pierce it). Chains swing
@@ -69,10 +69,10 @@ blow is open (check.py).
 | `blackman_regard` | his face | he stands still and looks, the head turned full on the investigator and held over the gaze's frames, nothing in the face moving | (no sphere) |
 | `blackman_door` | the whole body | still before he goes, and still where he stands after it, ahead of the investigator where they were going, waiting | (no sphere) |
 | `blackman_draw` | his right arm | he points, silent, the arm straight out at the investigator and held while they are drawn along it; lowered as his hands come up for the choke | (no sphere) |
-| `blackman_choke` | `palmL`, `palmR` | both long hands up and open; in at the throat as he steps in, closing; lifting by the throat, held; let go | (measured once built) |
-| `blackman_seize` | `palmL`, `palmR` | the same hands from a long step off, 1.6 m | (measured once built) |
-| `blackman_strike` | `backR` | the long right arm drawn back out at his right and swept across him, the back of the hand leading, the trunk turning after it; carried on across | (measured once built) |
-| `blackman_stride` | `palmL`, `palmR` | long strides as the simulation carries him 6 m, the long hands coming up before him as he arrives | (measured once built) |
+| `blackman_choke` | `palmL`, `palmR` | both long hands up and open; in at the throat as he steps in, closing; lifting by the throat, held; let go | 4 cm out from it |
+| `blackman_seize` | `palmL`, `palmR` | the same hands from a long step off, 1.6 m | 4 cm out from it |
+| `blackman_strike` | `backR` | the long right arm drawn back out at his right and swept across him, the back of the hand leading, the trunk turning after it; carried on across, and brought back round before him, the arm well out from his body | 9 cm out from it |
+| `blackman_stride` | `palmL`, `palmR` | long strides as the simulation carries him 6 m, the long hands coming up before him as he arrives | inside by 11 cm |
 
 The strike's reach is 1.2 m, not the table's 1.6: swept across his body, the back of his hand could not come within 0.15 m of the
 farther sphere on its last frames.
@@ -86,7 +86,10 @@ dead black of him goes into the dark as the death's treatment takes him, with no
 
 Pending: the pictures are taken once the model is built.
 
-**Size**: pending the build.
+**Size**: `public/creatures/models/black_man.s7m` is 663,256 bytes (371,251 gzipped): 8,200 / 4,000 / 1,800 triangles, 33 bones,
+18 clips, one 512 px page. `check.py black_man` is clean and so is the self-hit gate: nothing passes through his own body on any
+frame of any clip, the deepest touch 1.2 cm (in the turn); no bone turns more than 40° between two frames (the forearms, as his hands
+go in at the throat in the choke and the seize).
 
 **His balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at his standing (the tenth horror met) the bot's fight with him cost 0.40 of a life against a floor of 0.39, too near it to hold. So (2026-12-05) his damage is 58 (from 54): 0.43 of a life. His health is kept at 2,500 (2,650 would have put him at 0.54).
 

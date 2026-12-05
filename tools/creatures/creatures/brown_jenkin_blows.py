@@ -79,11 +79,10 @@ def jenkin_nip(sk, mod):
     return c
 
 
-def climbing(z, hips, pitch, up, **more):
-    """Clinging to an upright (a leg, a body) before it, belly to it: the hands and the feet up it, about the trunk's height `up`."""
-    front = hips[2] + 0.06
-    hands = {s: np.array([0.032 * SIDE[s][0], up + 0.09, front + 0.04]) for s in 'LR'}
-    feet = {s: np.array([0.04 * SIDE[s][0], up - 0.06, front + 0.02]) for s in 'LR'}
+def climbing(z, hips, pitch, **more):
+    """Clinging to an upright (a leg, a body) before it, belly to it: the four hands where the trunk carries them, reached out to it."""
+    hands = {s: lifted(WRIST * SIDE[s], hips, pitch) + [0.0, 0.0, 0.012] for s in 'LR'}
+    feet = {s: lifted(ANKLE * SIDE[s], hips, pitch) + [0.0, 0.0, 0.02] for s in 'LR'}
     return body(z, hips, pitch, hands, feet, **more)
 
 
@@ -109,9 +108,9 @@ def jenkin_hands(sk, mod):
     c.key(0, **z)
     gather = body(z, (0.0, -0.016, -0.02), 6, hands, feet, chest=(6, 0, 0), head=(-10, 0, 0), earL=(20, 0, 0), earR=(20, 0, 0))
     c.key(h0 - 14, ease='smooth', **gather)
-    cling = climbing(z, (0.0, 0.3, 0.42), -80, 0.42, neck=(-10, 0, 0), head=(-20, 0, 0), jaw=(10, 0, 0), tail1=(30, 0, 0), tail2=(10, 0, 0))
+    cling = climbing(z, (0.0, 0.3, 0.42), -80, neck=(-10, 0, 0), head=(-20, 0, 0), jaw=(10, 0, 0), tail1=(30, 0, 0), tail2=(10, 0, 0))
     leap(c, z, h0 - 14, cling, 10)  # onto the leg
-    high = climbing(z, (0.0, 0.4, 0.4), -84, 0.52, neck=(-16, 0, 0), head=(-26, 0, 0), jaw=(36, 0, 0), tail1=(34, 0, 0), tail2=(12, 0, 0))
+    high = climbing(z, (0.0, 0.4, 0.4), -84, neck=(-16, 0, 0), head=(-26, 0, 0), jaw=(36, 0, 0), tail1=(34, 0, 0), tail2=(12, 0, 0))
     c.key(h0, ease='smooth', **high)  # up the clothing, the head reaching for the arm
     bites(c, high, h0, h1, hit['arc'], every=2)
     c.key(h1 + 8, ease='smooth', **dict(cling, jaw=(14, 0, 0)))
@@ -164,7 +163,7 @@ def jenkin_heart(sk, mod):
     c.key(0, **z)
     gather = body(z, (0.0, -0.02, -0.025), 8, hands, feet, chest=(8, 0, 0), head=(-14, 0, 0), earL=(24, 0, 0), earR=(24, 0, 0))
     c.key(w0, ease='smooth', **gather)
-    chest = climbing(z, (0.0, 0.84, 0.4), -82, 0.96, neck=(-14, 0, 0), head=(-22, 0, 0), jaw=(40, 0, 0), tail1=(34, 0, 0), tail2=(12, 0, 0))
+    chest = climbing(z, (0.0, 0.84, 0.4), -82, neck=(-14, 0, 0), head=(-22, 0, 0), jaw=(40, 0, 0), tail1=(34, 0, 0), tail2=(12, 0, 0))
     leap(c, z, w0, chest, h0 - w0)  # up the body to the chest
     bites(c, chest, h0, h1, hit['arc'], every=2)
     c.key(h1 + 6, ease='smooth', **dict(chest, jaw=(20, 0, 0)))

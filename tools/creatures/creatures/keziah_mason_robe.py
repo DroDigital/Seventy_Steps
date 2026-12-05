@@ -42,8 +42,9 @@ def _flap(rows, around, bones, ragged, back=False, inset=1.0):
     return {'points': np.concatenate([pts, inward]), 'tris': np.concatenate([tris, tris[:, ::-1] + len(pts)]), 'bones': names + names}
 
 
-# the skirts' rows: from the hips, widening to a hem a hand above the ground (each a height, its half breadths)
-ROWS = [(0.91 * S, 0.188, 0.168), (0.66 * S, 0.226, 0.204), (0.4 * S, 0.252, 0.23), (0.14 * S, 0.272, 0.25)]
+# the skirts' rows: from the hips, widening to a ragged hem above the ankle, where a foot swung under it clears it (each a height, its half
+# breadths)
+ROWS = [(0.91 * S, 0.188, 0.168), (0.68 * S, 0.226, 0.204), (0.44 * S, 0.252, 0.23), (0.2 * S, 0.272, 0.25)]
 
 
 def skirts():
