@@ -176,6 +176,9 @@ Its blows against the contract of fair play (docs/SPEC.md §3E), as the game com
   The balance bot does not meet it: it fights from 1 to 2 m, where the Hound chooses only its snaps, its maul and its bay (the dive wants
   3 to 9 m, the wings 4 to 10). Met farther off, the dive takes a third of the turns the pounce and the wings had, each about as heavy
   (58 against 58 and 63) and slower, so the 0.42 lives stand.
+- **2026-12-05, the soulslike's contract** (docs/SPEC.md §3E): it is recalibrated. It no longer holds back after every third blow; one heals
+  in the openings after its strings. Its damage is 46 (from 42), so each blow above takes about a tenth more: the wings and the jaws 69 (25%,
+  under the 40% a horror's heaviest may now take), the whole maul about half of a person's health. It costs about 0.43 lives.
 
 ## What I could not judge
 

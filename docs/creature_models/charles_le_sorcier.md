@@ -130,10 +130,12 @@ body on any frame of any clip, the deepest touch 1.4 cm (in the run); no bone tu
 right forearm as he writhes in the fire).
 
 **His balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at the standing he is met at (Vigour 3, Endurance 1, Might 3, the
-cane +1), the bot's fight with him took 91 of the bot's 208 health in 52 seconds, 0.17 of a life, where it took 176 in 42 seconds (0.32)
-before his blows were cut to the tale's (5b44e80: the dagger, the staff's chain, the elixir, the torches and the brand gone, the
-phials, the splash, the poison and the curse kept). He is now the easiest of the first three, as the tale has him: an old man whose
-danger is his phials and his poison, put to flight by a torch. At the last journey's reference (30/30/30, +10) 0.02.
+cane +1), the bot's fight with him took 238 of the bot's 208 health in 57 seconds, 0.44 of a life. When his blows were cut to the tale's
+(5b44e80: the dagger, the staff's chain, the elixir, the torches and the brand gone) he took 91 in 52 seconds, 0.17, the easiest
+horror in the game; the author: "make him harder - no boss should be so easy, it's a soulslike after all". So (2026-12-05) his health
+is 950 (from 800) and his damage 32 (from 17): the poison at the throat takes 45 (22% of a person's health where he is met), the splash
+37; and under the soulslike's contract (docs/SPEC.md §3E) he no longer holds back after every third blow, so one heals in the openings
+after his blows. At the last journey's reference (30/30/30, +10) 0.04.
 
 ## What I could not judge
 

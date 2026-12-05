@@ -1,7 +1,7 @@
 /** The pause in a horror's pattern (2026-12-04, tactics.ts `breathe`, `PUNISH.breath`): after every few blows it holds back, the time a person heals in. */
 import { describe, expect, it } from 'vitest';
 import { ATTACKS } from '../src/data/attacks';
-import { PUNISH, type PunishBand } from '../src/data/bossPunish';
+import { PUNISH, RECALIBRATED, type PunishBand } from '../src/data/bossPunish';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { fight } from '../src/systems/tactics';
 import { bossGame, engage, type BossGame } from './bossHelpers';
@@ -38,11 +38,19 @@ describe('the breath in a horror\'s pattern (2026-12-04)', () => {
     });
   });
 
-  it('holds Dr Muñoz back after every third blow he chooses, and only then', () => {
+  it('holds Ephraim Waite back after every third blow he chooses, and only then', () => {
+    const [after, frames] = PUNISH.first.breath;
+    const seen = chosen(bossGame('ephraim_waite', undefined, 2), after * 2);
+    expect(seen).toHaveLength(after * 2);
+    seen.forEach((cd, i) => ((i + 1) % after === 0 ? expect(cd, `blow ${i + 1}`).toBe(frames) : expect(cd, `blow ${i + 1}`).toBeLessThan(frames)));
+  });
+
+  it('gives no pause to heal in once a horror is recalibrated under the soulslike\'s contract (2026-12-05): one drinks in its openings', () => {
+    expect(RECALIBRATED.has('dr_munoz')).toBe(true);
     const [after, frames] = PUNISH.first.breath;
     const seen = chosen(bossGame('dr_munoz', undefined, 2), after * 2);
     expect(seen).toHaveLength(after * 2);
-    seen.forEach((cd, i) => ((i + 1) % after === 0 ? expect(cd, `blow ${i + 1}`).toBe(frames) : expect(cd, `blow ${i + 1}`).toBeLessThan(frames)));
+    seen.forEach((cd, i) => expect(cd, `blow ${i + 1}`).toBeLessThan(frames));
   });
 
   it('holds its ground in its breath, where between blows it keeps its distance: the pause is an opening to punish in, not only to heal', () => {

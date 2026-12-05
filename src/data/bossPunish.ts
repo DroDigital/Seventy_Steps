@@ -44,6 +44,13 @@ export const BOSS_BAND: Readonly<Record<string, PunishBand>> = {
   zkauba: 'last', zann_window_thing: 'last', daemon_pipers: 'last', nyarlathotep: 'last', other_gods: 'last', ancient_ones: 'last', umr_at_tawil: 'last', yog_sothoth: 'last', shub_niggurath: 'last', azathoth: 'last',
 };
 
+/**
+ * (2026-12-05) The horrors fought under the soulslike's contract (docs/SPEC.md §3E): no pause in their pattern to heal in (one drinks in
+ * the openings their strings leave), and each costs at least its floor (tests/balance.test.ts). A horror joins as it is modelled and
+ * recalibrated (docs/CREATURE_MODELS.md §15); the rest keep their breath until then.
+ */
+export const RECALIBRATED: ReadonlySet<string> = new Set(['dr_munoz', 'the_hound', 'charles_le_sorcier', 'the_outsider']);
+
 /** The band of a horror by its roster id, if it fights by a script. */
 export const bandOf = (id: string): PunishBand | undefined => BOSS_BAND[id];
 

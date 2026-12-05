@@ -17,7 +17,7 @@ import { distXZ, yawOf, type XZ } from '../core/geom';
 import type { BrainDef } from '../data/archetypes';
 import { AI, BOSS, RANK, SEA_BOSSES, SIM } from '../data/tuning';
 import { ATTACKS } from '../data/attacks';
-import { PUNISH, bandOf } from '../data/bossPunish';
+import { PUNISH, RECALIBRATED, bandOf } from '../data/bossPunish';
 import { moveDef, startMove } from './actions';
 import { evade, holdInside, rimGap } from './bossArena';
 import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
@@ -148,13 +148,15 @@ const gapFor = (own: readonly [number, number], boss: string | undefined): [numb
 
 /**
  * (2026-12-04) The pause in a horror's pattern: after every `PUNISH.breath[0]` blows it chooses in its arena (a chain is one), it holds back
- * `breath[1]` frames after the last, the time a person heals in. The sea pair keeps the pair's breather (seaBosses.ts).
+ * `breath[1]` frames after the last, the time a person heals in. The sea pair keeps the pair's breather (seaBosses.ts); a horror recalibrated
+ * under the soulslike's contract (`RECALIBRATED`, 2026-12-05) has none: one heals in the openings its strings leave.
  */
 function breathe(g: Game, id: Entity, cooldown: number): number {
   const f = g.ecs.c.fight.get(id);
   const band = f && !seaGod(f.id) ? bandOf(f.id) : undefined;
   if (!f || !band) return cooldown;
   f.struck = (f.struck ?? 0) + 1;
+  if (RECALIBRATED.has(f.id)) return cooldown; // (2026-12-05) no pause to heal in
   const [after, frames] = PUNISH[band].breath;
   return f.struck % after === 0 ? Math.max(cooldown, frames) : cooldown;
 }

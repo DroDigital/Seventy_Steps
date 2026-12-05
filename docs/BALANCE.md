@@ -16,6 +16,7 @@ nothing in its way.
 
 - On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: 0.3% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
 - Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band).
+- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider).
 - No true combos (2026-12-04, `systems/escape.ts`, in place of 2026-11-29's mercy after any blow): a foe's blow that staggers the investigator lets no other land until the stagger is over and 18 frames more; a blow that only hurts buys nothing.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (4 doses of 40% at the start, a vial more as the horrors fall, to 10):
@@ -31,13 +32,13 @@ nothing in its way.
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 650 | 41 | 121 | 176 | 4 | 0.26 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 52 | 91 | 208 | 4 | 0.17 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 41 | 220 | 224 | 4 | 0.38 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 680 | 46 | 181 | 176 | 4 | 0.40 | 0 |
+| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 57 | 238 | 208 | 4 | 0.44 | 0 |
+| 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 265 | 224 | 4 | 0.46 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 53 | 225 | 240 | 4 | 0.36 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 109 | 545 | 256 | 5 | 0.71 | 0 |
-| 7 | The Hound | 7/3/6 | 4 | 1450 | 41 | 339 | 272 | 5 | 0.42 | 0 |
+| 7 | The Hound | 7/3/6 | 4 | 1450 | 44 | 354 | 272 | 5 | 0.43 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 47 | 156 | 272 | 5 | 0.19 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
 | 10 | The Black Man | 8/4/7 | 5 | 2500 | 80 | 392 | 288 | 6 | 0.40 | 0 |
@@ -88,13 +89,13 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 30/30/30 | 10 | 650 | 6 | 53 | 640 | 4 | 0.03 | 0 |
-| 2 | Charles le Sorcier | 30/30/30 | 10 | 800 | 9 | 27 | 640 | 4 | 0.02 | 0 |
+| 1 | Dr. Muñoz | 30/30/30 | 10 | 680 | 7 | 54 | 640 | 4 | 0.03 | 0 |
+| 2 | Charles le Sorcier | 30/30/30 | 10 | 950 | 10 | 64 | 640 | 4 | 0.04 | 0 |
 | 3 | The Outsider | 30/30/30 | 10 | 1150 | 7 | 16 | 640 | 4 | 0.01 | 0 |
 | 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 5 | 27 | 640 | 4 | 0.02 | 0 |
 | 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 10 | 38 | 640 | 5 | 0.02 | 0 |
 | 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 10 | 87 | 640 | 5 | 0.05 | 0 |
-| 7 | The Hound | 30/30/30 | 10 | 1450 | 8 | 90 | 640 | 5 | 0.05 | 0 |
+| 7 | The Hound | 30/30/30 | 10 | 1450 | 8 | 75 | 640 | 5 | 0.04 | 0 |
 | 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 13 | 61 | 640 | 5 | 0.03 | 0 |
 | 9 | The Unnamable | 30/30/30 | 10 | 2000 | 10 | 52 | 640 | 6 | 0.02 | 0 |
 | 10 | The Black Man | 30/30/30 | 10 | 2500 | 16 | 38 | 640 | 6 | 0.02 | 0 |
@@ -144,13 +145,13 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 650 | 41 | 121 | 176 | 4 | 0.26 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 52 | 91 | 208 | 4 | 0.17 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 41 | 220 | 224 | 4 | 0.38 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 680 | 46 | 181 | 176 | 4 | 0.40 | 0 |
+| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 57 | 238 | 208 | 4 | 0.44 | 0 |
+| 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 265 | 224 | 4 | 0.46 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 53 | 225 | 240 | 4 | 0.36 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 109 | 545 | 256 | 5 | 0.71 | 0 |
-| 7 | The Hound | 7/3/6 | 4 | 1450 | 41 | 339 | 272 | 5 | 0.42 | 0 |
+| 7 | The Hound | 7/3/6 | 4 | 1450 | 44 | 354 | 272 | 5 | 0.43 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 47 | 156 | 272 | 5 | 0.19 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
 | 10 | The Black Man | 8/4/7 | 5 | 2500 | 80 | 392 | 288 | 6 | 0.40 | 0 |

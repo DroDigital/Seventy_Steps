@@ -119,9 +119,10 @@ frame of any clip, the deepest touch 1.0 cm (in the clutch); no bone turns more 
 left forearm as it pitches forward in its phase).
 
 **Its balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at the standing it is met at (Vigour 4, Endurance 2, Might 4, the
-cane +2), the bot's fight with it took 220 of the bot's 224 health in 41 seconds, 0.38 of a life, where it took 237 in 42 seconds (0.41)
-before its blows were cut to the tale's (5b44e80: the flagstones gone, the stumble slowed). At the last journey's reference
-(30/30/30, +10) 0.01.
+cane +2), the bot's fight with it took 265 of the bot's 224 health in 42 seconds, 0.46 of a life. Before its blows were cut to the
+tale's (5b44e80: the flagstones gone, the stumble slowed) it took 237 (0.41), and 220 (0.38) after. Its numbers are unchanged since
+then; under the soulslike's contract (2026-12-05, docs/SPEC.md §3E) it no longer holds back after every third blow, and one heals in
+the openings after its blows. At the last journey's reference (30/30/30, +10) 0.01.
 
 ## What I could not judge
 

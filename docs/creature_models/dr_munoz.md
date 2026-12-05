@@ -176,6 +176,9 @@ His blows against the contract of fair play (docs/SPEC.md §3E), as the game com
 - No blow takes more than 11% of the health a person has when they meet him.
 - He is the first horror and the frailest: a dead man kept by the cold, whose danger is the cold and not his hand. After his blows' reshapes he
   cost 0.41 lives, and 0.36 under the new rules; his health is now 650 (from 750), and he costs about 0.29 (docs/BALANCE.md).
+- **2026-12-05, the soulslike's contract** (docs/SPEC.md §3E): he is recalibrated. He no longer holds back after every third blow; one heals
+  in the openings after his blows. His health is 680. His heaviest blow, the palm at the chest, takes 20 (11%). He costs about 0.40 lives, and
+  the first horror met may cost no less than 0.35.
 
 ## What I could not judge
 
