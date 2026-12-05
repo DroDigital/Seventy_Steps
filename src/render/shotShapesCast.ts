@@ -76,25 +76,6 @@ export const page = (): THREE.BufferGeometry => {
   ]);
 };
 
-/** Keziah's knife: a crooked blade, a guard, a grip and a pommel set with a red stone. */
-export const dagger = (): THREE.BufferGeometry =>
-  solid([
-    ...[0, 1, 2, 3].map((k) => slab(0.09, 0.62 - k * 0.13, 0.38, PALE, [k ? 0.11 * Math.sin(k * 1.7) : 0, 0, 0.12 + 0.34 * k], [0, k ? 0.12 * Math.sin(k * 1.7) : 0, 0])),
-    gem(0.2, PALE, [0.1, 0, 1.5], [0.4, 1, 1.9]),
-    slab(0.14, 0.95, 0.16, DARK, [0, 0, -0.1]),
-    rod(0.1, 0.1, 0.8, BODY, [0, 0, -0.55]),
-    ball(0.18, HOT, [0, 0, -1.02]),
-  ]);
-
-/** The Black Man's pen: a long quill with vanes trailing and a nib wet with red. */
-export const quill = (): THREE.BufferGeometry =>
-  solid([
-    rod(0.05, 0.05, 2.8, PALE, [0, 0, -0.2]),
-    ...[-1, 1].flatMap((s) => [slab(0.7, 0.05, 1.7, DARK, [s * 0.38, 0, -0.5], [0, -s * 0.22, 0], FLAP), slab(0.34, 0.06, 1.4, BODY, [s * 0.2, 0, -0.5], [0, -s * 0.12, 0], FLAP)]),
-    rod(0.08, 0.03, 0.5, HOT, [0, 0, 1.45]),
-    ball(0.09, HOT, [0, 0, 1.8]),
-  ]);
-
 /** Curwen's alembic: a bulb of glowing salts in glass, a neck, a cork. */
 export const flask = (): THREE.BufferGeometry =>
   solid([

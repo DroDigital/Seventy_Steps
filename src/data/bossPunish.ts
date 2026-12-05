@@ -49,7 +49,7 @@ export const BOSS_BAND: Readonly<Record<string, PunishBand>> = {
  * the openings their strings leave), and each costs at least its floor (tests/balance.test.ts). A horror joins as it is modelled and
  * recalibrated (docs/CREATURE_MODELS.md §15); the rest keep their breath until then.
  */
-export const RECALIBRATED: ReadonlySet<string> = new Set(['dr_munoz', 'the_hound', 'charles_le_sorcier', 'the_outsider']);
+export const RECALIBRATED: ReadonlySet<string> = new Set(['dr_munoz', 'the_hound', 'charles_le_sorcier', 'the_outsider', 'keziah_mason', 'brown_jenkin', 'black_man']);
 
 /** The band of a horror by its roster id, if it fights by a script. */
 export const bandOf = (id: string): PunishBand | undefined => BOSS_BAND[id];

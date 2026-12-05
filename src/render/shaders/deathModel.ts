@@ -54,11 +54,6 @@ vec3 deathMoved(vec3 at, vec3 rest, float s0, float h, float restH, vec3 across,
   if (m < ${M('ripple')}) return at + across * sin(at.y / h * 24.0 + time * 9.0 + seed * 7.0) * 0.045 * a * h;
   if (m < ${M('tatter')}) return at + across * DEATH_DIR[k] * a * a * (0.12 + 0.88 * dHash(vec2(floor(up * 30.0), 11.0 + seed))) * h;
   if (m < ${M('spread')}) { at.y *= max(1.0 - 0.8 * a, 0.1); at.xz /= max(1.0 - 0.45 * a, 0.1); return at; }
-  if (m < ${M('fold')}) {
-    vec2 c = deathCorner(DEATH_DIR[k]);
-    vec3 to = across * (c.x - 0.5) * h * 0.6 + vec3(0.0, (1.0 - c.y) * h, 0.0);
-    return to + (at - to) * max(1.0 - 0.92 * a, 0.05);
-  }
   if (m < ${M('narrow')}) { at.xz *= max(1.0 - 0.95 * a, 0.04); return at; }
   if (m < ${M('drip')}) { at.y = max(at.y - a * a * (0.08 + 0.55 * col) * (0.35 + 0.65 * up) * h, 0.0); return at; } // (it runs down from the head: what is highest runs furthest)
   if (m < ${M('boil')}) return at + (vec3(dNoise(at.xy * 7.0 / h + time * 2.3), dNoise(at.zy * 7.0 / h + 9.1 - time * 1.9), dNoise(at.xz * 7.0 / h + 4.7 + time * 1.7)) - 0.5) * 0.09 * a * (1.0 - 0.5 * s) * h;
@@ -90,7 +85,6 @@ float deathModelOrder(int k, vec2 p, vec2 px, float cell, float t, float seed) {
     vec2 inCell = fract(q) - 0.5 - (vec2(dHash(id + 2.3), dHash(id + 7.1)) - 0.5) * 0.4;
     return 0.7 * dHash(id + seed * 3.0) + 0.3 * clamp(length(inCell) * 1.6, 0.0, 1.0);
   }
-  if (o < ${O('corner')}) return 0.85 * clamp(length(p - deathCorner(DEATH_DIR[k])) / 1.2, 0.0, 1.0) + 0.15 * t;
   if (o < ${O('columns')}) return 0.75 * dHash(vec2(floor(px.x / 3.0), 5.0 + seed * 17.0)) + 0.25 * t;
   if (o < ${O('lids')}) return 0.85 * (1.0 - abs(p.y - 0.5) * 2.0) + 0.15 * t;
   if (o < ${O('doors')}) return 0.85 * (1.0 - abs(p.x - 0.5) * 2.0) + 0.15 * t;

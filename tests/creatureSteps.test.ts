@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CREATURE_STEPS, FEET } from '../src/data/creatureSteps';
+import { CREATURE_STEPS, FEET, OWN_STEP } from '../src/data/creatureSteps';
 import { SAMPLE_SETS } from '../src/data/samples';
 import { SILHOUETTES } from '../src/data/schema';
 import { getEntity } from '../src/data/registry';
@@ -83,6 +83,16 @@ describe('a creature footfall', () => {
     expect(treadOf(1, { ...on, surface: 'stone', ground: 'stone', fore: false }).set).toBe('stepStone');
     expect(treadOf(1, { ...on, surface: 'road', ground: 'road', fore: false }).set).toBe('stepRoad');
     expect(treadOf(1, { ...on, surface: 'dirt', ground: 'snow', fore: false }).set).toBe('stepDirt');
+  });
+
+  it("is the Black Man's click, whatever the ground: \"there was a clicking whenever he changed position\"", () => {
+    const own = OWN_STEP.black_man;
+    expect(getEntity('black_man')).toBeDefined();
+    for (const [surface, ground] of [['stone', 'stone'], ['dirt', 'snow'], ['water', 'water']] as const) {
+      const t = treadOf(heftOf(1.953, 0.39), { ...on, surface, ground, fore: false, own });
+      expect(t.set, surface).toBe('click');
+      expect(t.lowpass, surface).toBeGreaterThan(CREATURE_STEPS.tread.most); // nothing closes its top: a hard heel, not a pad
+    }
   });
 
   it('comes from what walks only: a serpent, a mass, a swarm, an orb, a gliding cone, a thing of tentacles and a spectre have no feet', () => {

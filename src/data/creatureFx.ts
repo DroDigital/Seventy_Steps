@@ -79,4 +79,5 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
 export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number, b: number] | null>> = {
   ghoul: [0.72, 0.15, 0.09], // "glaring red eyes", "bloodshot eyes" ("Pickman's Model"), where its frames have small pale ones
   charles_le_sorcier: null, // "twin caves of abysmal blackness" ("The Alchemist"): no light in them, where his frames have magenta ones in a hood
+  black_man: null, // "no trace of expression on his small, regular features" ("The Dreams in the Witch House"): nothing lit in them, where his frames have violet eyes in a hood (2026-12-05)
 };

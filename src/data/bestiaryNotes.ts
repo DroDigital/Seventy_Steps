@@ -57,7 +57,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   dunwich_horror: "Wilbur's twin brother, if the word is allowed: it grew in the farmhouse on cattle, and cannot be seen without the Powder of Ibn Ghazi. It leaves tracks like a hogshead rolled through mud.",
   keziah_mason: 'A witch of 1692 who passed through the wall of a Salem gaol cell, and who keeps a rat with a human face to carry her messages. She knows where the corners lead.',
   brown_jenkin: 'The rat with the little man\'s hands and the sharp yellow teeth. It runs between the walls of the Witch House, and it prefers the sleeping.',
-  black_man: 'The Black Man of the witches\' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of ' + (__DEMO__ ? 'the dark.' : 'the crawling chaos.'),
+  black_man: 'The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of ' + (__DEMO__ ? 'the dark.' : 'the crawling chaos.'), // (2026-12-05: his look is the tale's, docs/CREATURE_REVIEWS.md §6: no pen and no ice in it)
   joseph_curwen: 'Curwen of Providence, who never aged, who sent for the Essential Saltes, and who killed the boy he had made himself resemble. He said the dead might be consulted. It was the dead who consulted him.',
   simon_orne: 'Simon Orne of Salem, who lived by the Saltes a hundred and fifty years, and wrote letters to Curwen in a hand that was the same at both ends of them.',
   edward_hutchinson: 'Hutchinson, of Salem, known for his skill with a pendulum and his place at Curwen\'s table. Not on your side: simply the sort of man who can be reasoned with.',

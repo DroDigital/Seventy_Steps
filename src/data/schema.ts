@@ -206,6 +206,7 @@ export interface ModelRecipe {
   skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
   over?: number; // metres its rest pose stands above its capsule where its frames paint it so (raised wings), within the frames' own height; 0 by default
   approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
+  still?: boolean; // (2026-12-05) its face never moves: its lines play over it with no `speak` clip (the Black Man, "bore no trace of expression")
 }
 
 export interface Stats {

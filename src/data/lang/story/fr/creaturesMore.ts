@@ -92,9 +92,9 @@ export const FR_CREATURESMORE: StoryTable = {
     "He carries the book to be signed": "Il porte le livre qu'il faut signer",
     "The book goes unsigned tonight.": "Le livre reste sans signature cette nuit.",
     ...(__DEMO__
-      ? { "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the dark.": "L'Homme Noir du sabbat des sorcières : grand, sombre, jamais tout à fait de la forme d'un homme, écrivant dans un livre avec une plume de glace. L'un des mille masques des ténèbres." }
+      ? { "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the dark.": "L'Homme Noir du culte des sorcières : un homme grand et maigre d'un noir mort, sans un poil, vêtu d'une robe noire informe. Dans le rêve il ne parla pas ; il désigna le livre à signer. L'un des mille masques des ténèbres." }
       : {
-          "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the crawling chaos.": "L'Homme Noir du sabbat des sorcières : grand, sombre, jamais tout à fait de la forme d'un homme, écrivant dans un livre avec une plume de glace. L'un des mille masques du chaos rampant.",
+          "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the crawling chaos.": "L'Homme Noir du culte des sorcières : un homme grand et maigre d'un noir mort, sans un poil, vêtu d'une robe noire informe. Dans le rêve il ne parla pas ; il désigna le livre à signer. L'un des mille masques du chaos rampant.",
         }),
   },
   joseph_curwen: {

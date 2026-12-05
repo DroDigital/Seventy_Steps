@@ -59,6 +59,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 6 is on paper** (2026-12-05): the §9 tables for Keziah Mason with Brown Jenkin (one fight) and for the Black Man, in
   docs/CREATURE_REVIEWS.md. The tale gives Keziah no thrown thing and the Black Man nothing in his hands, so most of their blows are
   proposed replaces; nothing is keyed until the author decides them.
+- **Phase 6 is built** (2026-12-05): the author's "go" to all seven. Keziah Mason (bent, 1.44 m, the knife and the bowl in her
+  hands), Brown Jenkin (a good-sized rat with a bearded human face and four tiny hands) and the Black Man (tall, lean, dead black,
+  his face never moving, a click at each step) as bodies, each blow their tale's or what their bodies plainly can; recalibrated to
+  the floor. Each has its sheet in `creature_models/`.
 
 ## Brief (holds for every phase)
 

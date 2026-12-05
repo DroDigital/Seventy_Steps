@@ -37,10 +37,10 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0, burst: 'powder', n: 36 }, { at: 0.1, set: 'shriek', gain: 0.9, pitch: 0.55 }, { at: 0.38, bolt: [0.62, 0.78, 1] }, { at: 0.39, blast: 0.9 }, { at: 0.4, ring: [0.86, 0.9, 1], to: 10, life: 0.8 }, { at: 0.45, until: 0.95, stream: 'stench', n: 30, where: 'feet' }, { at: 0.9, scar: [0.18, 0.16, 0.14], r: 6, life: 30 }],
   },
   keziah_mason: {
-    lore: 'The Dreams in the Witch House: she went out of Salem gaol by angles that lead through the walls of space, and at the Walpurgis rite Gilman strangled her with the chain of the crucifix. The chain takes her by the throat, and she slips out by the angle she came, drawn small into the garret\'s corner.',
-    body: { order: 'corner', motion: 'fold', dir: 1, rim: [0.62, 0.32, 0.95], lit: true },
+    lore: 'The Dreams in the Witch House: at the Walpurgis rite Gilman twisted the chain of the crucifix about her neck and tightened it until it cut off her breath; he let her rest on the floor where she had fallen, and the violet light went out. The chain takes her by the throat; she sinks to the floor and lies still, and the violet light about her goes out.',
+    body: { order: 'rim', motion: 'sink', rim: [0.62, 0.32, 0.95], lit: true }, // (2026-12-05: the tale's; she slipped out by the angle she came, which it does not give)
     move: { shake: 0.07 },
-    cues: [{ at: 0, burst: 'chain', n: 18, where: 'head' }, { at: 0.05, set: 'cackle', gain: 0.5, pitch: 0.6 }, { at: 0.35, until: 0.9, stream: 'angles', n: 40 }, { at: 0.95, light: [0.62, 0.32, 0.95], strength: 1.2, range: 6, seconds: 0.8 }],
+    cues: [{ at: 0, burst: 'chain', n: 18, where: 'head' }, { at: 0, light: [0.62, 0.32, 0.95], strength: 1, range: 5, seconds: 1.3 }], // "the old woman seemed to radiate a faint violet light"; "the violet light went out"
   },
   brown_jenkin: {
     lore: 'The Dreams in the Witch House: the rat-thing with human hands; Gilman kicked it over the gulf\'s brink and heard it whimper far below, and when the house came down its skeleton was found. Kicked, it goes over the brink into the dark, whimpering far below; a few small bones are left.',
@@ -49,10 +49,10 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0, set: 'squeal', gain: 0.7, pitch: 1.3 }, { at: 0.05, burst: 'dust', n: 8, where: 'feet' }, { at: 0.5, burst: 'bone', n: 6, where: 'ground' }, { at: 0.75, set: 'squeak', gain: 0.35, pitch: 0.6 }],
   },
   black_man: {
-    lore: 'The Dreams in the Witch House: the Black Man of the witch-cult, of a dead black, with the book to be signed, the messenger of what lies outside. He is not wounded: the black of him runs out of his shape like ink into the dark, and the book is shut.',
+    lore: 'The Dreams in the Witch House: the Black Man of the witch-cult, of a dead black, who pointed to the book to be signed, the messenger of what lies outside; the tale never wounds him. He is not wounded: the dead black of him goes out of his shape into the dark, and the book is shut.',
     body: { order: 'rim', motion: 'diffuse', first: 0.35, rim: [0.06, 0.05, 0.08], tint: [0.02, 0.02, 0.03], tintBy: 1 },
     move: { sx: 1.35, sy: 1.12, ease: 'out' },
-    cues: [{ at: 0, sting: 'darkness', gain: 0.6 }, { at: 0.12, set: 'page', gain: 0.7, pitch: 0.7 }, { at: 0.3, until: 0.9, stream: 'ink', n: 36 }, { at: 0.92, burst: 'violet_motes', n: 8, where: 'head' }],
+    cues: [{ at: 0, sting: 'darkness', gain: 0.6 }, { at: 0.12, set: 'page', gain: 0.7, pitch: 0.7 }, { at: 0.3, until: 0.9, stream: 'ink', n: 36 }], // (2026-12-05: no violet: it is Keziah's light, not his)
   },
   joseph_curwen: {
     lore: 'The Case of Charles Dexter Ward: Willett said the formula of the Dragon\'s Tail against him, and Curwen fell to a thin coating of fine bluish-grey dust, his essential salts. He greys, falls in from the head down, and is a little of that dust on the floor.',

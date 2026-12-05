@@ -536,3 +536,19 @@ Changed and new lines (with their four languages) when built: `keziah_rite`, `ke
 lines of the hexes, angles, gust, fan, corners, daggers, sabbath, ink, ricochet, sweep, files, fan, sabbath and crosses go with their
 blows. The field notes that describe their looks (the Black Man's "never quite the shape of a man, writing in a book with a pen of
 ice"; Brown Jenkin's size) are rewritten to match the models when their looks are settled (§3).
+
+## Decided (2026-12-05)
+
+The author: "go", to all seven. So, as recommended, and built in Phase 6:
+
+1. **Brown Jenkin a good-sized rat**: 0.165 m at the shoulder (sprite scale 0.3), its capsule a long low body, 0.27 m wide from nose
+   to tail (`sprite.body`), so the cane's arc still finds it on the floor.
+2. **Keziah 1.44 m, bent**; **the Black Man 1.95 m, tall and lean**. Their capsules and every height scaled by them follow.
+3. **Keziah's blows**: the rite, the throttle, the arms, the yank and the croak, as the table has them; the daggers are cut.
+4. **The house's rats** pour out of the garret's rat-holes of themselves; she grins as they come and calls nothing.
+5. **The Black Man's chains end in the choke**; the seize, the strike and the stride replace the old blows; the files, crosses and
+   dream cloud are cut. The strike's reach is 1.2 m (the table's 1.6 was past what his arm can, swept across his body: check.py), so
+   "step inside his reach" means a step.
+6. **His look**: bare-headed, hairless, dead black, small unmoving features, no hood, no light in his eyes, the feet under the robe,
+   and a click at each footfall (`OWN_STEP`, data/creatureSteps.ts), whatever the ground.
+7. **His recorded lines play over a still face**: his model has no `speak` clip and says so (`model.still`).

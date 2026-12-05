@@ -1,6 +1,6 @@
 /**
  * A horror's acts on its model (2026-12-04, Phase 4; docs/CREATURE_MODELS.md §8): a clip for its phase's change, a loop for its words
- * if it speaks, and a clip for every act its scenes bid it do (data/cutscenes.ts `does`); and the player lays each over whatever plays,
+ * if it speaks (none if its face is still, `model.still`), and a clip for every act its scenes bid it do (data/cutscenes.ts `does`); and the player lays each over whatever plays,
  * once through or as loud as the voice is, and lets go of it after (render/models/modelPlayer.ts).
  */
 
@@ -29,7 +29,7 @@ describe("a horror's acts on its model", () => {
   it.each(horrors.map((d) => [d.id, d] as const))('%s has its phase, its words if it speaks, and what its scenes bid it do', (id, d) => {
     const m = read(d.model!.asset);
     if ((d.bossScript?.phases.length ?? 1) > 1) expect(m.clips.has('phase'), `${id} has a clip for its phase's change`).toBe(true);
-    if (BOSS_SAY[id]) expect(m.clips.get('speak')?.loop, `${id} speaks: its words' clip is a loop`).toBe(true);
+    if (BOSS_SAY[id] && !d.model!.still) expect(m.clips.get('speak')?.loop, `${id} speaks: its words' clip is a loop`).toBe(true);
     for (const beat of arrivalOf(id, d.name, undefined)?.beats ?? []) if (beat.does) expect(m.clips.has(beat.does), `${id}'s arrival bids it ${beat.does}`).toBe(true);
   });
 

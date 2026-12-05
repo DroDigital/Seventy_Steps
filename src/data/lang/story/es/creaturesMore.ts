@@ -92,9 +92,9 @@ export const ES_CREATURESMORE: StoryTable = {
     "He carries the book to be signed": "Lleva el libro que hay que firmar",
     "The book goes unsigned tonight.": "El libro se queda sin firmar esta noche.",
     ...(__DEMO__
-      ? { "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the dark.": "El Hombre Negro del aquelarre: alto, oscuro, nunca del todo con forma de hombre, escribiendo en un libro con una pluma de hielo. Una de las mil máscaras de la oscuridad." }
+      ? { "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the dark.": "El Hombre Negro del culto de las brujas: un hombre alto y enjuto de un negro muerto, sin un pelo, con una túnica negra informe. En el sueño no habló; señaló el libro que había que firmar. Una de las mil máscaras de la oscuridad." }
       : {
-          "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the crawling chaos.": "El Hombre Negro del aquelarre: alto, oscuro, nunca del todo con forma de hombre, escribiendo en un libro con una pluma de hielo. Una de las mil máscaras del caos reptante.",
+          "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the crawling chaos.": "El Hombre Negro del culto de las brujas: un hombre alto y enjuto de un negro muerto, sin un pelo, con una túnica negra informe. En el sueño no habló; señaló el libro que había que firmar. Una de las mil máscaras del caos reptante.",
         }),
   },
   joseph_curwen: {

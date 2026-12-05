@@ -2,7 +2,7 @@
  * A horror's own death in its picture (2026-11-23; data/bossDeaths.ts): the style numbers from DEATH_STYLE_BASE on, each a row of
  * four tables made from the data, so a death is told to the shader by the number it already reads (aFx.y) and no attribute is added
  * (the batches are at the GPU's most). A row is its order and motion, how far it moves and the share of its going its tint takes
- * first, the edge of what is left (lit of itself or by the light it stands in), what it turns to, and its side or corner or wind.
+ * first, the edge of what is left (lit of itself or by the light it stands in), what it turns to, and its side or wind.
  * `deathSource` moves the texel a pixel shows by the motion; `deathKeep` turns it, drops it in its order, and lays the edge. Needs
  * `uAtlas`, `vCell`, `vFx`, `vSize`, `uTime`, `fxCell` and the noise (shaders/common.ts) before it.
  */
@@ -29,8 +29,6 @@ ${table('vec4', 'DEATH_TINT', (d) => v4([...(d.body.tint ?? [0, 0, 0]), d.body.t
 ${table('float', 'DEATH_DIR', (d) => f(d.body.dir ?? 0))}
 /** How far through its going a body is once its tint has come: 0..1. */
 float deathGoing(float s, vec4 body) { return clamp((s - body.w) / max(1.0 - body.w, 0.05), 0.0, 1.0); }
-/** A corner of the frame by its number: 0 upper left, 1 upper right, 2 lower left, 3 lower right (y down). */
-vec2 deathCorner(float n) { int c = int(n + 0.5); return vec2(c == 1 || c == 3 ? 1.0 : 0.0, c >= 2 ? 1.0 : 0.0); }
 `;
 
 /** A motion's and an order's number, by name, for a shader's branches (its index and a half). */
@@ -67,7 +65,6 @@ vec2 deathSource(vec2 p, float s0) {
   if (m < ${M('ripple')}) { p.x += sin(p.y * 24.0 + uTime * 9.0 + vFx.w * 7.0) * 0.045 * a; return p; }
   if (m < ${M('tatter')}) { p.x -= DEATH_DIR[k] * a * a * (0.12 + 0.88 * hash12(vec2(floor(px.y / 3.0), 11.0 + vFx.w))); return p; }
   if (m < ${M('spread')}) { p.y = 1.0 - (1.0 - p.y) / max(1.0 - 0.8 * a, 0.1); p.x = 0.5 + (p.x - 0.5) * (1.0 - 0.45 * a); return p; }
-  if (m < ${M('fold')}) { vec2 c = deathCorner(DEATH_DIR[k]); return c + (p - c) / max(1.0 - 0.92 * a, 0.05); }
   if (m < ${M('narrow')}) { p.x = 0.5 + (p.x - 0.5) / max(1.0 - 0.95 * a, 0.04); return p; }
   if (m < ${M('drip')}) { p.y -= a * a * (0.08 + 0.55 * col) * (0.35 + 0.65 * p.y); return p; }
   if (m < ${M('boil')}) return p + (vec2(vnoise(p * 7.0 + uTime * 2.3), vnoise(p * 7.0 + 9.1 - uTime * 1.9)) - 0.5) * 0.09 * a * (1.0 - 0.5 * s);
@@ -96,7 +93,6 @@ float deathOrder(vec2 p, vec2 px, float h) {
     vec2 inCell = fract(q) - 0.5 - (vec2(hash12(id + 2.3), hash12(id + 7.1)) - 0.5) * 0.4;
     return 0.7 * hash12(id + vFx.w * 3.0) + 0.3 * clamp(length(inCell) * 1.6, 0.0, 1.0);
   }
-  if (o < ${O('corner')}) return 0.85 * clamp(length(p - deathCorner(DEATH_DIR[k])) / 1.2, 0.0, 1.0) + 0.15 * h;
   if (o < ${O('columns')}) return 0.75 * hash12(vec2(floor(px.x / 3.0), 5.0 + vFx.w * 17.0)) + 0.25 * h;
   if (o < ${O('lids')}) return 0.85 * (1.0 - abs(p.y - 0.5) * 2.0) + 0.15 * h;
   if (o < ${O('doors')}) return 0.85 * (1.0 - abs(p.x - 0.5) * 2.0) + 0.15 * h;

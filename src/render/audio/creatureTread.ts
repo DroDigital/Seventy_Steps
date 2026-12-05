@@ -5,7 +5,7 @@
  * feet and its height. The same voice for a body drawn as its model and one drawn as its picture. Pure: no Three.js, no sound played.
  */
 
-import { CREATURE_STEPS, FEET, type Feet } from '../../data/creatureSteps';
+import { CREATURE_STEPS, FEET, type Feet, type OWN_STEP } from '../../data/creatureSteps';
 import type { SampleSetId } from '../../data/samples';
 import type { EntityDef } from '../../data/schema';
 import type { GroundKind } from '../../world/groundKind';
@@ -19,6 +19,8 @@ export interface Tread {
   lowpass: number; // Hz
 }
 
+type OwnStep = (typeof OWN_STEP)[string];
+
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 /** The feet a creature walks on, by its build (null: it has none to fall: a serpent, a mass, a swarm, a spectre, an assembly). */
@@ -27,9 +29,10 @@ export const feetOf = (def: Pick<EntityDef, 'sprite'>): Feet | null => (def.spri
 /** How heavy a body is heard as: its height times its girth against the investigator's, within the lightest and the heaviest. */
 export const heftOf = (height: number, radius: number): number => clamp((height / CREATURE_STEPS.man.height) * (radius / CREATURE_STEPS.man.radius), CREATURE_STEPS.heft[0], CREATURE_STEPS.heft[1]);
 
-/** One footfall of a body of `heft`: a hand's or a forefoot's (`fore`), `soft` under a hem or a wet flop, at `speed` m/s, on `surface` and `ground`, on a dungeon room's floor (`indoors`). */
-export function treadOf(heft: number, o: { fore: boolean; soft?: boolean; speed: number; surface: Surface; ground: GroundKind; indoors: boolean }): Tread {
+/** One footfall of a body of `heft`: a hand's or a forefoot's (`fore`), `soft` under a hem or a wet flop, at `speed` m/s, on `surface` and `ground`, on a dungeon room's floor (`indoors`); a body with its `own` sound is heard by it instead (OWN_STEP). */
+export function treadOf(heft: number, o: { fore: boolean; soft?: boolean; speed: number; surface: Surface; ground: GroundKind; indoors: boolean; own?: OwnStep }): Tread {
   const S = CREATURE_STEPS;
+  if (o.own) return { set: o.own.set, gain: S.level * o.own.gain * stepLevel(o.speed) * stepGain(o.surface, o.indoors), pitch: o.own.pitch, lowpass: S.tread.most * 4 };
   const feel = footFeel(o.surface, o.ground);
   const limb = o.fore ? S.fore : { gain: 1, pitch: 1 };
   const soft = o.soft ? S.soft : { gain: 1, tread: 1 };

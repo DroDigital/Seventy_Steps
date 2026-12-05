@@ -29,6 +29,7 @@ export interface AttackDef {
   height?: number; // fraction of body height
   arc?: readonly [from: number, to: number];
   lunge?: number; // metres travelled while striking
+  ahead?: boolean; // 2026-12-05: a teleport lands ahead of its target, where it is going (the Black Man, "waiting" there)
   leap?: number; // 2026-12-04: metres it leaps back once the blow is struck (Charles le Sorcier, who "leapt backward into the black wood")
   shot?: number; // metres: hitscan range (the beam)
   bolts?: { count: number; spread: number; speed: number; radius: number; lob?: boolean; bounces?: number }; // a volley (spread in degrees, speed m/s); round 107: `bounces`, the walls and pillars it glances off before it is spent
@@ -211,7 +212,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
     const range = far * k;
     move.sanity = { window: [a.windup, a.windup + a.active], amount: a.sanity * stats.sanityDamage, range, sight: a.effect === 'gaze' };
   }
-  if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k };
+  if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k, ...(a.ahead && { ahead: true }) };
   if (a.follow) move.then = a.follow;
   else if (a.kind !== 'special') move.open = a.windup + a.active; // it recovers, stooped, after the blow (hurt.ts)
   if (a.pull) move.pull = { window: [a.windup, a.windup + a.active], speed: a.pull.speed, range: a.pull.range * k };

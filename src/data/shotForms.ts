@@ -18,7 +18,7 @@ export const SHOT_FORMS = [
   // the cast and the conjured
   'orb', 'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
-  'page', 'dagger', 'quill', 'flask', 'phial', 'urn', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
+  'page', 'flask', 'phial', 'urn', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
   'masonry', 'cranium',
   // shapes of the night
@@ -71,8 +71,6 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   great_ones: one('crag'), // gods of the earth throw its stone
   // what a sorcerer made or kept
   wilbur_whateley: one('page'), // a leaf torn from the Necronomicon
-  keziah_mason: one('dagger'), // the crooked knife of the Walpurgis rite
-  black_man: one('quill'), // the pen of the Black Man's book, dipped in red
   joseph_curwen: one('flask'), // an alembic of the Essential Saltes
   charles_le_sorcier: one('phial'), // "a phial of colourless liquid", drawn from his tunic (2026-12-04: it was a skull aflame, which the tale never gives him)
   simon_orne: one('urn'), // the urn his dust was raised from

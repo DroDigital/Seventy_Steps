@@ -22,10 +22,10 @@ import type { MatterId } from './bossDeathMatter';
 
 type Rgb = readonly [number, number, number];
 
-/** The orders a body's texels can go in, by the number the shader is told: the head first, the feet first, a noise of char, a block at a time, the middle out, the rim in, swept across from one side (`dir`), band by band across, round cells each from its middle out, nearest a corner first (`dir`), band by band up and down, from the top and the bottom to a line across the middle (an eye shutting), from the sides to a line up the middle (a door shutting), all of it at once and evenly. */
-export const DEATH_ORDERS = ['top', 'feet', 'char', 'blocks', 'centre', 'rim', 'sweep', 'rows', 'cells', 'corner', 'columns', 'lids', 'doors', 'even'] as const;
-/** How what is left of it moves: not at all, its columns falling, sinking into itself, flying apart in blocks, streaming up, whirling into its middle, drawing off to a point, in waves, its bands blown aside (`dir`), flattening over the ground, drawn into a corner (`dir`), squeezed to a slit, running down in drips, seething, blinking in and out of sight, spreading out of itself like ink, drawn down into a hole under it. */
-export const DEATH_MOTIONS = ['none', 'fall', 'sink', 'scatter', 'rise', 'spiral', 'shrink', 'ripple', 'tatter', 'spread', 'fold', 'narrow', 'drip', 'boil', 'flicker', 'diffuse', 'drain'] as const;
+/** The orders a body's texels can go in, by the number the shader is told: the head first, the feet first, a noise of char, a block at a time, the middle out, the rim in, swept across from one side (`dir`), band by band across, round cells each from its middle out, band by band up and down, from the top and the bottom to a line across the middle (an eye shutting), from the sides to a line up the middle (a door shutting), all of it at once and evenly. */
+export const DEATH_ORDERS = ['top', 'feet', 'char', 'blocks', 'centre', 'rim', 'sweep', 'rows', 'cells', 'columns', 'lids', 'doors', 'even'] as const;
+/** How what is left of it moves: not at all, its columns falling, sinking into itself, flying apart in blocks, streaming up, whirling into its middle, drawing off to a point, in waves, its bands blown aside (`dir`), flattening over the ground, squeezed to a slit, running down in drips, seething, blinking in and out of sight, spreading out of itself like ink, drawn down into a hole under it. */
+export const DEATH_MOTIONS = ['none', 'fall', 'sink', 'scatter', 'rise', 'spiral', 'shrink', 'ripple', 'tatter', 'spread', 'narrow', 'drip', 'boil', 'flicker', 'diffuse', 'drain'] as const;
 export type DeathOrder = (typeof DEATH_ORDERS)[number];
 export type DeathMotion = (typeof DEATH_MOTIONS)[number];
 
@@ -37,7 +37,7 @@ export interface DeathBody {
   motion: DeathMotion;
   strength?: number; // how far it moves (1)
   first?: number; // the share of its going that its tint takes before a texel goes (0: both at once)
-  dir?: number; // sweep: the side it comes from, radians (0 the left, π/2 below); tatter: the wind, +1 or -1; corner, fold: 0 upper left, 1 upper right, 2 lower left, 3 lower right
+  dir?: number; // sweep: the side it comes from, radians (0 the left, π/2 below); tatter: the wind, +1 or -1 (2026-12-05: the corner and the fold went with Keziah's going out by the angle, which her tale does not give)
   rim: Rgb; // the edge of what is left
   lit?: boolean; // the edge shines of itself (embers, light), not by the light it stands in (dust, slime)
   tint?: Rgb; // what the body turns to as it goes, its own light and dark kept

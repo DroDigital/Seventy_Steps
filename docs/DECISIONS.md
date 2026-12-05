@@ -1583,3 +1583,27 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   never has; the Black Man's chains end in the choke, the one violence the tale gives him, with a seize, a strike and a stride his
   body plainly can; Brown Jenkin at a good-sized rat's size; Keziah undersized and bent, the Black Man tall and lean, their capsules
   following. Seven questions are put to the author; none is built until answered.
+
+## 2026-12-05: Phase 6: Keziah Mason, Brown Jenkin and the Black Man as bodies
+
+- **Decided**: the author's "go" to all seven of docs/CREATURE_REVIEWS.md (Phase 6), recorded there under "Decided (2026-12-05)".
+- **Keziah holds the knife and the bowl the whole fight**, on rigid bones under her hands, not drawn for the rite alone: the tale shows
+  them in her hands at the rite, which is where she is fought, and a knife that came and went would be the game's invention.
+- **Brown Jenkin's capsule** is a long low body (`sprite.body`: 0.55 of its height high, 0.9 of its scale wide: 0.27 m), a rat's
+  length from nose to tail, so the cane's arc (tests/reach.test.ts) finds it on the floor; the validator's bound on `sprite.body`'s
+  radius rises from 0.5 to 1 of the scale to allow it. Its gait cycles are capped at the rats' 6 a second (`CADENCE`), past which
+  its feet would glide.
+- **Tests changed with the blows**: tests/attackEvents.test.ts's fan is Zkauba's (Keziah's fan was cut: she throws nothing);
+  tests/courtAttacks.test.ts's barrage list loses Keziah (the daggers cut).
+- **The Black Man's strike reaches 1.2 m**, not the table's 1.6: swept across his body, the back of his right hand could not come
+  within 0.15 m of the 1.6 m sphere on its last frames (check.py's rule), and "what a tall man's body plainly can" bounds it.
+- **A still face** (`model.still`, data/schema.ts): his model has no `speak` clip, and tests/modelActs.test.ts asks one only of a
+  speaker whose face moves. His eyes are unlit (`MODEL_EYES.black_man: null`), over his frames' violet.
+- **His click** (`OWN_STEP`, data/creatureSteps.ts): each footfall his clips set down is the recorded `click`, whatever the ground,
+  its top end open (a heel, not a pad) and its pitch its own; the other walkers keep the ground's step.
+- **The teleport's landing** (2026-12-04's finding) goes in with these fights: a recalibrated horror's teleport lands within reach of
+  the blow it runs into (`landing`, systems/specials.ts), Keziah's step out of the air within her knife's reach (the garret's corners are not yet a place the game knows), the Black Man's door ahead of the
+  investigator where they are going (`ahead`); the other horrors land as before until their phases.
+- **Recalibrated** (tests/balance.test.ts, the probe of three fights from three starts): Keziah's damage 38 to 44 (0.37 to 0.42 lives,
+  her floor 0.38; more health did not raise it), Brown Jenkin's 24 to 27 (0.36 to 0.42, floor 0.36), the Black Man's 54 to 58 (0.40
+  to 0.43, floor 0.39).

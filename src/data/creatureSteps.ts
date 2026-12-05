@@ -8,6 +8,7 @@
  * (render/traceless.ts), or a build with no feet (`FEET`). Data only.
  */
 
+import type { SampleSetId } from './samples';
 import type { Silhouette } from './schema';
 
 export const CREATURE_STEPS = {
@@ -59,4 +60,13 @@ export const FEET: Readonly<Record<Silhouette, Feet | null>> = {
   giant: { hind: 2, fore: 0, walk: 0.7, run: 1.6 },
   toad: { hind: 2, fore: 2, walk: 0.6, run: 1.3, soft: true },
   spectre: null,
+};
+
+/**
+ * A body heard by its own sound at each footfall rather than the ground's (2026-12-05, docs/CREATURE_REVIEWS.md §6): the Black Man, "His
+ * feet were indistinguishable ... but he must have been shod, since there was a clicking whenever he changed position." A hard, high
+ * sound: no pad closes its top, and its pitch is its own, not his heft's. `gain` against its set's own level, as a step's is.
+ */
+export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number; pitch: number }>> = {
+  black_man: { set: 'click', gain: 1.6, pitch: 0.9 },
 };

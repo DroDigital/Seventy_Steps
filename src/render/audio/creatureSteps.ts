@@ -10,7 +10,7 @@
 
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
-import { CREATURE_STEPS, type Feet } from '../../data/creatureSteps';
+import { CREATURE_STEPS, OWN_STEP, type Feet } from '../../data/creatureSteps';
 import { SAMPLE_SETS, type SampleSet } from '../../data/samples';
 import { SIM } from '../../data/tuning';
 import type { Game } from '../../systems/components';
@@ -61,7 +61,8 @@ export function createCreatureSteps(g: Game, sampler: { play(set: SampleSet, o?:
     if (!body || busy()) return;
     const heardAs = place(at, CREATURE_STEPS.range);
     if (heardAs.gain <= 0) return;
-    const t = treadOf(heftOf(body.height, body.radius), { fore, soft: feet.soft, speed, surface: surfaceAt(g, at.x, at.y, at.z), ground: groundAt(g, at.x, at.y, at.z), indoors: indoorsAt(g, at.x, at.y, at.z) });
+    const own = OWN_STEP[(c.model.get(id) ?? '').slice(MODEL_PREFIX.length).split('#')[0]];
+    const t = treadOf(heftOf(body.height, body.radius), { fore, soft: feet.soft, speed, surface: surfaceAt(g, at.x, at.y, at.z), ground: groundAt(g, at.x, at.y, at.z), indoors: indoorsAt(g, at.x, at.y, at.z), own });
     sampler.play(SAMPLE_SETS[t.set], { gain: t.gain * heardAs.gain, pan: heardAs.pan, pitch: t.pitch, lowpass: Math.min(t.lowpass, heardAs.lowpass ?? Infinity) });
   };
   /** A picture's stride, counted by the ground it covers: its footfall is heard if it is among the nearest. */
