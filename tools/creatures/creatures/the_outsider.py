@@ -19,9 +19,9 @@ from sdf import Clay
 ID = 'the_outsider'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.8, 0.36  # data/bodies.ts: humanoid, scale 2
-TRIS = (8200, 4000, 1800)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
+TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
 EXTRA_TRIS = 144  # of the first level's: the jacket's torn skirts, made by hand (extras)
-PAGE = 512  # a horror's page
+PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']  # (no eldritch variant in its row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
@@ -180,6 +180,9 @@ CHAINS = [  # what never rests: the torn skirts, and the jaw, slack
     {'bones': ['tailR'], 'stiff': 44.0, 'damp': 5.5, 'weight': 0.8, 'sway': [1.0, 0.31]},
     {'bones': ['tailB'], 'stiff': 40.0, 'damp': 5.0, 'weight': 0.9, 'sway': [1.2, 0.22]},
     {'bones': ['jaw'], 'stiff': 64.0, 'damp': 5.5, 'weight': 0.4, 'sway': [1.0, 0.9]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.03, 0.01), 'hips_rot': (5.0, 0.0, 0.0), 'spine': (4.0, 0.0, 1.0), 'chest': (9.0, -3.0, -2.0), 'neck': (5.0, 0.0, 2.0),

@@ -29,7 +29,7 @@ import mesh_ops  # noqa: E402
 import preview  # noqa: E402
 import selfhit  # noqa: E402
 
-LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 64, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 128, 'page': 512}}
+LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 64, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 128, 'page': 1024}}  # (a horror's page 1024 px from 2026-12-05)
 
 
 def main():
@@ -157,8 +157,8 @@ def main():
     say(not torn, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in torn))
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)
-    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items()):  # nothing passes through its own body (§12)
-        lines = selfhit.say(name, pairs)
+    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=tuple(getattr(mod, 'CLOTH', ()))).items()):  # nothing passes through its own body (§12)
+        lines = selfhit.say(name, pairs, tuple(getattr(mod, 'CLOTH', ())))
         say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))
     for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame
         move = game and game['moves'].get(name)

@@ -61,7 +61,7 @@ def paint(surf, kit, skin_name, mod, sk):
     # the garments: a brown wool, coarse, darker in the folds and under the arms, stained in blotches, paler where the rags hang
     stain = smooth(0.55, 0.8, kit.noise(9.0, seed=23))
     col = ROBE * (0.88 + 0.08 * np.clip(weave, -2, 2)[..., None] + 0.14 * (low[..., None] - 0.5) - 0.12 * stain[..., None])
-    skirt = is_('tailF', 'tailB', 'tailL', 'tailR')
+    skirt = is_('tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2')
     hem = smooth(0.3 * S, 0.1 * S, y)
     col = np.where(skirt[..., None], mix(col, RAG * (0.9 + 0.1 * fine[..., None]), 0.6 * hem) * (0.95 - 0.1 * smooth(0.0, -1.0, n[..., 1]))[..., None], col)
     sleeve = is_('foreL', 'foreR') & ~hands

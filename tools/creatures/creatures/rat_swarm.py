@@ -171,6 +171,10 @@ CHAINS = [  # what never rests: the tail, lashing late behind every turn; the ea
     {'bones': ['earL'], 'stiff': 220.0, 'damp': 12.0, 'weight': 0.0, 'sway': [4.0, 1.7]},
     {'bones': ['earR'], 'stiff': 200.0, 'damp': 11.0, 'weight': 0.0, 'sway': [4.0, 1.3]},
 ]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck, the tail behind itself
+    (('chest', 'neck', 'head'), 3, 0.5),
+    (('tail1', 'tail2', 'tail3', 'tail4', 'tail5'), 2, 0.6),
+]
 
 _LIMBS = {}
 

@@ -20,7 +20,7 @@ from sdf import Clay
 ID = 'cthulhu_cultist'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.89, 0.42  # data/bodies.ts: robed, scale 2.1
-TRIS = (3300, 1650, 780)
+TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 EXTRA_TRIS = 0  # (nothing is made by hand: its knife is gone, 2026-12-04)
 PAGE = 256
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)
@@ -147,6 +147,9 @@ SEVER = {'chest': 'kill', 'head': 'kill', 'armL': 'kill', 'armR': 'kill', 'foreL
 
 CHAINS = [  # what never rests
     {'bones': ['jaw'], 'stiff': 80.0, 'damp': 6.0, 'weight': 0.3, 'sway': [2.2, 0.8]},  # the mouth working on the chant it cannot pronounce
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.06, 0.02), 'hips_rot': (8.0, 0.0, 0.0), 'spine': (6.0, 0.0, -1.0), 'chest': (8.0, 3.0, 2.0), 'neck': (2.0, 0.0, -2.0),

@@ -21,9 +21,9 @@ PLAN = 'jointed'
 HEIGHT, RADIUS = 1.32, 0.72  # data/bodies.ts: its capsule (head, wings, nose and tail stand outside it, as the painting's do)
 OVER = 0.3  # the raised wings' tips above it, as its frames hold them (its entity's `model.over`)
 STEP = 0.01  # the clay's grid: its ears and claws are thin
-TRIS = (8400, 4100, 1800)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
+TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
 EXTRA_TRIS = 400  # the wings' membranes, bones and thumb-claws, made by hand (extras, the_hound_wings.py)
-PAGE = 512  # a horror's page
+PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']
 VIEW = (2.6, (0.0, 0.85, 0.0))
 DENSITY = {'head': 1.7, 'jaw': 1.5, 'earL': 1.2, 'earR': 1.2, 'amulet': 1.6}
@@ -193,6 +193,10 @@ CHAINS = [  # what never rests: the tail, late behind every turn; the amulet on 
     {'bones': ['amulet'], 'stiff': 140.0, 'damp': 6.0, 'weight': 0.4, 'sway': [3.0, 1.1]},
     {'bones': ['earL'], 'stiff': 260.0, 'damp': 14.0, 'weight': 0.0, 'sway': [2.0, 1.4]},
     {'bones': ['earR'], 'stiff': 240.0, 'damp': 13.0, 'weight': 0.0, 'sway': [2.0, 1.1]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck, the tail behind itself
+    (('chest', 'neck', 'head'), 3, 0.5),
+    (('tail1', 'tail2', 'tail3', 'tail4', 'tail5', 'tail6'), 2, 0.6),
 ]
 
 WINGS = [f'wing{s}{k}' for s in 'LR' for k in range(1, 6)]

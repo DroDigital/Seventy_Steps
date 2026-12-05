@@ -53,7 +53,7 @@ def paint(surf, kit, skin_name, mod, sk):
     # the robe: heavy, close-woven, its folds and its hem darker; nothing on it
     col = ROBE * (0.9 + 0.07 * np.clip(weave, -2, 2)[..., None] + 0.1 * (low[..., None] - 0.5))
     col = mix(col, FOLD, 0.6 * smooth(0.5, 1.0, 1 - surf.ao) + 0.25 * smooth(0.4 * S, 0.06 * S, y))
-    skirt = is_('tailF', 'tailB', 'tailL', 'tailR')
+    skirt = is_('tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2')
     col = np.where(skirt[..., None], col * (0.94 - 0.08 * smooth(0.0, -1.0, n[..., 1]))[..., None], col)
     col = np.where(feet[..., None], SHOE * (0.9 + 0.2 * smooth(0.3, 0.95, n[..., 1]))[..., None], col)
 

@@ -21,9 +21,9 @@ from sdf import Clay
 ID = 'charles_le_sorcier'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.89, 0.42  # data/bodies.ts: robed, scale 2.1
-TRIS = (8200, 4000, 1800)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
-EXTRA_TRIS = 192  # of the first level's: the tunic's four skirts, made by hand (extras)
-PAGE = 512  # a horror's page
+TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
+EXTRA_TRIS = 256  # of the first level's: the tunic's four skirts, made by hand (extras), each two bones cut at the knee
+PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']  # (no eldritch variant in his row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
@@ -62,8 +62,7 @@ BEARD = (_s((0.0, 1.49, 0.11)), _s((0.0, 1.27, 0.15)))  # the beard's own bone, 
 def _cloth(sk):
     """The skirts, each kin to both thighs (it hangs about them: where the legs stride inside it, the tunic is pushed, not pierced);
     the beard, kin to the chest it lies on."""
-    for name, head, tail in TAILS:
-        sk.bone(name, 'hips', head, tail, kin=('thighL', 'thighR'))
+    biped.long_skirts(sk, TAILS)  # (each two bones, folding at the knee: docs/CREATURE_MODELS.md, Motion)
     sk.bone('beard', 'jaw', *BEARD, kin=('chest',))
 
 
@@ -166,7 +165,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}  # (a 
 
 PARTS = {
     'hips': ['hips'],
-    'tunic': ['tailF', 'tailB', 'tailL', 'tailR'],
+    'tunic': ['tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2'],
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
     'head': ['neck', 'head'],
     'jaw': ['jaw', 'beard'],
@@ -177,15 +176,19 @@ PARTS = {
     'shinL': ['shinL'], 'shinR': ['shinR'],
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
 }
+CLOTH = ('tunic',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the tunic's skirts, pushed by the striding legs
 
 SEVER = {}  # (a horror whose death burns him, data/bossDeaths: no blade parts him)
 
 CHAINS = [  # what never rests: the long skirts of the tunic, heavy, and the beard
     {'bones': ['beard'], 'stiff': 70.0, 'damp': 7.0, 'weight': 0.5, 'sway': [0.4, 0.21]},
-    {'bones': ['tailF'], 'stiff': 40.0, 'damp': 6.0, 'weight': 1.0, 'sway': [1.0, 0.2]},
-    {'bones': ['tailB'], 'stiff': 36.0, 'damp': 5.5, 'weight': 1.0, 'sway': [1.2, 0.17]},
-    {'bones': ['tailL'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.23]},
-    {'bones': ['tailR'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.19]},
+    {'bones': ['tailF', 'tailF2'], 'stiff': 40.0, 'damp': 6.0, 'weight': 1.0, 'sway': [1.0, 0.2]},
+    {'bones': ['tailB', 'tailB2'], 'stiff': 36.0, 'damp': 5.5, 'weight': 1.0, 'sway': [1.2, 0.17]},
+    {'bones': ['tailL', 'tailL2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.23]},
+    {'bones': ['tailR', 'tailR2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.19]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.02, 0.01), 'hips_rot': (4.0, 0.0, 0.0), 'spine': (6.0, 0.0, 0.0), 'chest': (12.0, 0.0, 0.0), 'neck': (6.0, 0.0, 0.0),

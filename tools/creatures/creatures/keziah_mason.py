@@ -21,9 +21,9 @@ ID = 'keziah_mason'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.44, 0.32  # data/bodies.ts: her capsule, undersized and bent (decided 2026-12-05)
 OVER = 0.09  # her rest pose, straight, stands 1.53 m and is never drawn: carried bent she stands 1.39 to 1.41 (her entity's `model.over`)
-TRIS = (9000, 4400, 2000)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
-EXTRA_TRIS = 480  # of the first level's: the robe's ragged skirts, the knife and the bowl, made by hand (extras)
-PAGE = 512  # a horror's page
+TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
+EXTRA_TRIS = 544  # of the first level's: the robe's ragged skirts (two bones each), the knife and the bowl, made by hand (extras)
+PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
@@ -78,8 +78,7 @@ KNIFE, BOWL = _held()
 def _cloth(sk):
     """The skirts, each kin to both thighs (where the legs stride inside it, the robe is pushed, not pierced); the knife and the bowl,
     each riding the hand that holds it."""
-    for name, head, tail in TAILS:
-        sk.bone(name, 'hips', head, tail, kin=('thighL', 'thighR'))
+    biped.long_skirts(sk, TAILS)  # (each two bones, folding at the knee: docs/CREATURE_MODELS.md, Motion)
     sk.bone('knife', 'handR', *KNIFE)
     sk.bone('bowl', 'handL', *BOWL)
 
@@ -177,7 +176,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
 
 PARTS = {
     'hips': ['hips'],
-    'robe': ['tailF', 'tailB', 'tailL', 'tailR'],
+    'robe': ['tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2'],
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
     'head': ['neck', 'head'],
     'jaw': ['jaw'],
@@ -189,14 +188,18 @@ PARTS = {
     'shinL': ['shinL'], 'shinR': ['shinR'],
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
 }
+CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the robe's skirts, pushed by the striding legs
 
 SEVER = {}  # (her death is the chain at her throat: no blade parts her)
 
 CHAINS = [  # what never rests: the long heavy skirts of her garments
-    {'bones': ['tailF'], 'stiff': 40.0, 'damp': 6.0, 'weight': 1.0, 'sway': [1.0, 0.2]},
-    {'bones': ['tailB'], 'stiff': 36.0, 'damp': 5.5, 'weight': 1.0, 'sway': [1.2, 0.17]},
-    {'bones': ['tailL'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.23]},
-    {'bones': ['tailR'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.19]},
+    {'bones': ['tailF', 'tailF2'], 'stiff': 40.0, 'damp': 6.0, 'weight': 1.0, 'sway': [1.0, 0.2]},
+    {'bones': ['tailB', 'tailB2'], 'stiff': 36.0, 'damp': 5.5, 'weight': 1.0, 'sway': [1.2, 0.17]},
+    {'bones': ['tailL', 'tailL2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.23]},
+    {'bones': ['tailR', 'tailR2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.19]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.03, 0.02), 'hips_rot': (8.0, 0.0, 0.0), 'spine': (12.0, 0.0, 0.0), 'chest': (20.0, 0.0, 0.0), 'neck': (8.0, 0.0, 0.0),

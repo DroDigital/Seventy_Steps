@@ -18,6 +18,7 @@ from math import cos, pi, sin, tau
 import numpy as np
 
 from keykit import Clip
+from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['ghoul']
@@ -83,8 +84,8 @@ def idle(sk, mod):
         c.key(150, **{'curl' + side: HANG_CURL}, ease='smooth')
 
     def life(f, ch):
-        breath = sin(tau * 2 * f / 150)  # two breaths a loop: it pants
-        sway = sin(tau * f / 150 + 0.6)  # its weight from one hoof to the other
+        breath = wander(f / 150, 2, seed=1.7)  # two breaths a loop: it pants
+        sway = wander(f / 150 + 0.1, 1, seed=0.6)  # its weight from one hoof to the other
         ch.add('chest', (-1.8 * breath, 0, -2.2 * sway))
         ch.add('spine', (0.9 * breath, 0, 1.0 * sway))
         ch.add('hips', (0.024 * sway, 0.006 * breath - 0.004, 0.0))

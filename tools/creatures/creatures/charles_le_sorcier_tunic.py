@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+import biped
 import charles_le_sorcier as body
 
 S = body.S
@@ -41,10 +42,16 @@ def _flap(rows, around, bones, back=False, inset=1.0):
 ROWS = [(0.92 * S, 0.19, 0.162), (0.68 * S, 0.236, 0.206), (0.45 * S, 0.266, 0.236), (0.22 * S, 0.29, 0.258)]
 
 
+def _cut(name, around):
+    """A panel's rows cut again at the knee, where the skirt folds, its angles across, and the bone each row rides (biped.skirt_rows)."""
+    rows, bones = biped.skirt_rows(ROWS, body.TAILS, name)
+    return rows, around, bones
+
+
 def skirts():
     """The four panels: the front and the back over the legs, the two sides between, overlapping each a little."""
-    front = _flap(ROWS, (-52.0, -26.0, 0.0, 26.0, 52.0), ['hips', 'tailF', 'tailF', 'tailF'])
-    back = _flap(ROWS, (-52.0, -26.0, 0.0, 26.0, 52.0), ['hips', 'tailB', 'tailB', 'tailB'], back=True)
-    left = _flap(ROWS, (40.0, 65.0, 90.0, 115.0, 140.0), ['hips', 'tailL', 'tailL', 'tailL'], inset=0.985)
-    right = _flap(ROWS, (-140.0, -115.0, -90.0, -65.0, -40.0), ['hips', 'tailR', 'tailR', 'tailR'], inset=0.985)
+    front = _flap(*_cut('tailF', (-52.0, -26.0, 0.0, 26.0, 52.0)))
+    back = _flap(*_cut('tailB', (-52.0, -26.0, 0.0, 26.0, 52.0)), back=True)
+    left = _flap(*_cut('tailL', (40.0, 65.0, 90.0, 115.0, 140.0)), inset=0.985)
+    right = _flap(*_cut('tailR', (-140.0, -115.0, -90.0, -65.0, -40.0)), inset=0.985)
     return [front, back, left, right]

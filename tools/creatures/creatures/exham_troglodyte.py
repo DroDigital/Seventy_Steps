@@ -24,7 +24,7 @@ from sdf import Clay
 ID = 'exham_troglodyte'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.53, 0.396  # data/bodies.ts: hunched, scale 1.8
-TRIS = (3300, 1650, 780)
+TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 PAGE = 256
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)
 SEAMS = {'chest': (0, -1, 0), 'hips': (0, -1, 0), 'armL': (-1, 0, 0), 'armR': (1, 0, 0), 'foreL': (-1, 0, 0), 'foreR': (1, 0, 0),
@@ -155,6 +155,9 @@ SEVER = {'chest': 'kill', 'head': 'kill', 'armL': 'kill', 'armR': 'kill', 'foreL
 
 CHAINS = [  # what never rests
     {'bones': ['jaw'], 'stiff': 52.0, 'damp': 5.0, 'weight': 0.5, 'sway': [1.8, 1.3]},  # the slack jaw, working
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.06, 0.0), 'hips_rot': (-4.0, 0.0, 0.0), 'spine': (3.0, 0.0, 0.0), 'chest': (5.0, 0.0, 0.0), 'neck': (-6.0, 0.0, 0.0),

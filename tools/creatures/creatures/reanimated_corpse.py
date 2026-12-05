@@ -19,7 +19,7 @@ from sdf import Clay
 ID = 'reanimated_corpse'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.89, 0.378  # data/bodies.ts: humanoid, scale 2.1
-TRIS = (3400, 1700, 800)
+TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 EXTRA_TRIS = 70  # of the first level's: the smock's two tails, made by hand (extras)
 PAGE = 256
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)
@@ -154,6 +154,9 @@ CHAINS = [  # what never rests
     {'bones': ['tailF'], 'stiff': 34.0, 'damp': 5.0, 'weight': 1.0, 'sway': [1.6, 0.29]},
     {'bones': ['tailB'], 'stiff': 30.0, 'damp': 4.6, 'weight': 1.0, 'sway': [2.0, 0.23]},
     {'bones': ['jaw'], 'stiff': 64.0, 'damp': 5.5, 'weight': 0.45, 'sway': [1.3, 1.1]},  # the slack jaw, never quite still
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.08, 0.035), 'hips_rot': (12.0, 0.0, 0.0), 'spine': (9.0, 0.0, 2.0), 'chest': (15.0, -4.0, -3.0), 'neck': (8.0, 0.0, 4.0),

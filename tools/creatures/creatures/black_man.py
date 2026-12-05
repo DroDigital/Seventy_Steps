@@ -20,9 +20,9 @@ from sdf import Clay
 ID = 'black_man'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.953, 0.39  # data/bodies.ts: humanoid, scale 2.17 (decided 2026-12-05: about 1.95 m)
-TRIS = (8200, 4000, 1800)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
-EXTRA_TRIS = 192  # of the first level's: the robe's four skirts, made by hand (extras)
-PAGE = 512
+TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
+EXTRA_TRIS = 256  # of the first level's: the robe's four skirts, made by hand (extras), each two bones cut at the knee
+PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
@@ -56,8 +56,7 @@ PUSHES = {'tailF': ('front', 1.0, 2.0), 'tailB': ('back', 0.9, 2.0), 'tailL': ('
 
 def _cloth(sk):
     """The skirts, each kin to both thighs: where the legs stride inside the robe, it is pushed, not pierced."""
-    for name, head, tail in TAILS:
-        sk.bone(name, 'hips', head, tail, kin=('thighL', 'thighR'))
+    biped.long_skirts(sk, TAILS)  # (each two bones, folding at the knee: docs/CREATURE_MODELS.md, Motion)
 
 
 def skeleton():
@@ -146,7 +145,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}
 
 PARTS = {
     'hips': ['hips'],
-    'robe': ['tailF', 'tailB', 'tailL', 'tailR'],
+    'robe': ['tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2'],
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
     'head': ['neck', 'head'],
     'jaw': ['jaw'],
@@ -157,14 +156,18 @@ PARTS = {
     'shinL': ['shinL'], 'shinR': ['shinR'],
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
 }
+CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the robe's skirts, pushed by the striding legs
 
 SEVER = {}  # (he is never wounded: his death takes him into the dark, data/bossDeathsWaking.ts)
 
 CHAINS = [  # what never rests: the heavy skirts of the robe, slow
-    {'bones': ['tailF'], 'stiff': 46.0, 'damp': 7.0, 'weight': 1.2, 'sway': [0.6, 0.16]},
-    {'bones': ['tailB'], 'stiff': 42.0, 'damp': 6.5, 'weight': 1.2, 'sway': [0.7, 0.14]},
-    {'bones': ['tailL'], 'stiff': 50.0, 'damp': 7.0, 'weight': 1.1, 'sway': [0.5, 0.18]},
-    {'bones': ['tailR'], 'stiff': 50.0, 'damp': 7.0, 'weight': 1.1, 'sway': [0.5, 0.15]},
+    {'bones': ['tailF', 'tailF2'], 'stiff': 46.0, 'damp': 7.0, 'weight': 1.2, 'sway': [0.6, 0.16]},
+    {'bones': ['tailB', 'tailB2'], 'stiff': 42.0, 'damp': 6.5, 'weight': 1.2, 'sway': [0.7, 0.14]},
+    {'bones': ['tailL', 'tailL2'], 'stiff': 50.0, 'damp': 7.0, 'weight': 1.1, 'sway': [0.5, 0.18]},
+    {'bones': ['tailR', 'tailR2'], 'stiff': 50.0, 'damp': 7.0, 'weight': 1.1, 'sway': [0.5, 0.15]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, 0.0, 0.0), 'hips_rot': (0.0, 0.0, 0.0), 'spine': (0.0, 0.0, 0.0), 'chest': (1.0, 0.0, 0.0), 'neck': (2.0, 0.0, 0.0),

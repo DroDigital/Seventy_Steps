@@ -17,6 +17,7 @@ from math import pi, sin, tau
 import numpy as np
 
 from keykit import Clip
+from motion import wander
 from rat_swarm_clips import step
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,7 +88,7 @@ def idle(sk, mod):
         tit = min(1.0, max(0.0, (f - 98) / 6), max(0.0, (140 - f) / 6))
         ch.add('jaw', (3 + 3 * max(0.0, sin(tau * f / 9.0)) * (1 - low) + 9 * max(0.0, sin(tau * f / 5.0)) * tit, 0, 0))  # tittering, sat up
         ch.add('chest', (2.5 * sin(tau * f / 5.0) * tit, 0, 0))  # its shoulders shaking with it
-        breath = sin(tau * f / 22.5)
+        breath = wander(u, 8, seed=1.3)  # (quick, uneven: motion.py)
         ch.add('chest', (-1.2 * breath, 0, 0))
         tail_wave(ch, tau * u * 2, 7)
     c.layer(life)

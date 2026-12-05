@@ -21,6 +21,7 @@ import numpy as np
 import biped
 import biped_gait as gaitkit
 from keykit import Clip
+from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['reanimated_corpse']
@@ -80,11 +81,11 @@ def idle(sk, mod):
     c.key(0, hips=(0.0, 0.0, 0.0), hips_rot=(0, 0, 0))
 
     def life(f, ch):
-        rock = sin(tau * f / 120)
+        rock = wander(f / 360, 3, seed=5.0)  # (each rock a little longer or shorter than the last: motion.py)
         ch.add('hips', (0.024 * rock, -0.006 * abs(rock), 0.0))
         ch.add('hips_rot', (0.0, 2.0 * sin(tau * f / 120 + 0.6), 3.0 * rock))
         ch.add('spine', (0.0, -1.5 * sin(tau * f / 120 + 0.6), -1.5 * rock))
-        ch.add('chest', (-1.2 * sin(tau * f / 72), -1.5 * sin(tau * f / 120 + 0.6), -2.0 * rock))  # (a shallow breath it never needs)
+        ch.add('chest', (-1.2 * wander(f / 360, 5, seed=1.1), -1.5 * sin(tau * f / 120 + 0.6), -2.0 * rock))  # (a shallow breath it never needs)
         start = bump(f, 258, 5, 40)  # the start: its shoulders jerk up and its hands clench
         ch.add('clavL', (0, 0, 7.0 * start))
         ch.add('clavR', (0, 0, 6.0 * start))
@@ -99,7 +100,7 @@ def idle(sk, mod):
         ch.add('wristR', (-18.0 * scratch - 10.0 * paw, 0, 0))
         ch['curlL'] = (30.0 + 34.0 * start + 12.0 * bump(f, 44, 3, 9),)
         ch['thumbL'] = (14.0 + 16.0 * start,)
-        sway = sin(tau * f / 120 - 0.4)  # the long arms hang and go with the rock, a little behind it
+        sway = wander((f - 8) / 360, 3, seed=5.0)  # the long arms hang and go with the rock, a little behind it
         ch.add('hangL', (0.01 * sway, 0.0, 0.016 * sin(tau * f / 120 + 1.2)))
         ch.add('hangR', (0.01 * sway * (1 - lift), 0.0, 0.014 * sin(tau * f / 120 + 2.0) * (1 - lift)))
     c.layer(life)

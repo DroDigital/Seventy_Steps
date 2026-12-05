@@ -62,7 +62,7 @@ describe('the creatures that have a model', () => {
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
     if (d.model?.over) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite!.scale);
-    const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 512] as const : [[2500, 6000], 64, 256] as const;
+    const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 1024] as const : [[2500, 6000], 64, 256] as const; // (a horror's page 1024 from 2026-12-05)
     const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
     if (form) {
       expect(m.lods).toHaveLength(0);

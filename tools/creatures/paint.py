@@ -16,70 +16,11 @@ import numpy as np
 from PIL import Image
 
 import preview
+from paint_surface import Surface  # (the page's texels on the body)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SOURCES = os.path.join(HERE, 'build', 'sources')
-
-
-class Surface:
-    """The page's texels on the body: for each, whether it is used, where it is, how it faces, which bone owns it."""
-
-    def __init__(self, lod, size):
-        self.size = size
-        pos, nrm, uv, tris = lod['pos'], lod['nrm'], lod['uv'], lod['tris']
-        self.lod = lod
-        self.mask = np.zeros((size, size), bool)
-        self.pos = np.zeros((size, size, 3))
-        self.nrm = np.zeros((size, size, 3))
-        self.tri = np.full((size, size), -1, np.int64)
-        owner = lod['bi'][np.arange(len(pos)), lod['bw'].argmax(1)]
-        self.bone = np.zeros((size, size), np.int64)
-        self.ao = np.ones((size, size))
-        sx, sy = uv[:, 0] * size, (1 - uv[:, 1]) * size
-        for t, (a, b, c) in enumerate(tris):
-            x0, x1 = int(max(np.floor(min(sx[a], sx[b], sx[c])) - 1, 0)), int(min(np.ceil(max(sx[a], sx[b], sx[c])) + 1, size - 1))
-            y0, y1 = int(max(np.floor(min(sy[a], sy[b], sy[c])) - 1, 0)), int(min(np.ceil(max(sy[a], sy[b], sy[c])) + 1, size - 1))
-            area = (sx[b] - sx[a]) * (sy[c] - sy[a]) - (sx[c] - sx[a]) * (sy[b] - sy[a])
-            if abs(area) < 1e-9 or x1 < x0 or y1 < y0:
-                continue
-            px, py = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
-            w0 = ((sx[b] - px) * (sy[c] - py) - (sx[c] - px) * (sy[b] - py)) / area
-            w1 = ((sx[c] - px) * (sy[a] - py) - (sx[a] - px) * (sy[c] - py)) / area
-            w2 = 1 - w0 - w1
-            edge = 0.75 / max(np.sqrt(abs(area)), 1.0)  # a texel whose centre is just off the triangle is still its own (no gaps along seams)
-            inside = (w0 >= -edge) & (w1 >= -edge) & (w2 >= -edge)
-            true = (w0 >= 0) & (w1 >= 0) & (w2 >= 0)
-            box = (slice(y0, y1 + 1), slice(x0, x1 + 1))
-            take = inside & (true | ~self.mask[box])
-            w = np.clip(np.stack([w0, w1, w2], -1), 0, 1)
-            w /= w.sum(-1, keepdims=True)
-            self.mask[box] |= take
-            self.pos[box][take] = (w @ pos[[a, b, c]])[take]
-            n = w @ nrm[[a, b, c]]
-            self.nrm[box][take] = (n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9))[take]
-            self.tri[box][take] = t
-            self.bone[box][take] = owner[[a, b, c]][w.argmax(-1)][take]
-            self.ao[box][take] = (w @ lod['ao'][[a, b, c]])[take]
-
-    def stretch(self):
-        """How many times more (or fewer) texels a triangle has to the metre than the page's median: the brief allows no texel stretched past double."""
-        pos, uv, tris = self.lod['pos'], self.lod['uv'], self.lod['tris']
-        a3 = 0.5 * np.linalg.norm(np.cross(pos[tris[:, 1]] - pos[tris[:, 0]], pos[tris[:, 2]] - pos[tris[:, 0]]), axis=1)
-        e1, e2 = uv[tris[:, 1]] - uv[tris[:, 0]], uv[tris[:, 2]] - uv[tris[:, 0]]
-        a2 = 0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) * self.size * self.size
-        ok = (a3 > 1e-8) & (a2 > 1e-8)
-        density = np.sqrt(a2[ok] / a3[ok])
-        order = np.argsort(density)
-        cum = np.cumsum(a3[ok][order])
-        median = density[order][np.searchsorted(cum, cum[-1] / 2)]
-        ratio = density / median
-        # a single triangle's worst pull along one edge against another
-        l3 = np.stack([np.linalg.norm(pos[tris[:, i]] - pos[tris[:, (i + 1) % 3]], axis=1) for i in range(3)], 1)[ok]
-        l2 = np.stack([np.linalg.norm(uv[tris[:, i]] - uv[tris[:, (i + 1) % 3]], axis=1) for i in range(3)], 1)[ok] * self.size
-        per = l2 / np.maximum(l3, 1e-9)
-        aniso = per.max(1) / np.maximum(per.min(1), 1e-9)
-        return {'texels_per_metre': float(median), 'least': float(ratio.min()), 'most': float(ratio.max()), 'worst_pull': float(np.percentile(aniso, 99)), 'used': float(self.mask.mean())}
 
 
 class Kit:
@@ -103,7 +44,8 @@ class Kit:
 
     def scan(self, name):
         if name not in self._scans:
-            self._scans[name] = np.asarray(Image.open(os.path.join(SOURCES, f'{name}_Color.jpg')).convert('RGB').resize((512, 512), Image.LANCZOS), float) / 255
+            side = max(512, self.surf.size)  # (a horror's page of 1024 reads its scans at 1024: docs/CREATURE_MODELS.md, Textures)
+            self._scans[name] = np.asarray(Image.open(os.path.join(SOURCES, f'{name}_Color.jpg')).convert('RGB').resize((side, side), Image.LANCZOS), float) / 255
         return self._scans[name]
 
     def triplanar(self, name, per_metre, sharp=4.0):
@@ -112,8 +54,9 @@ class Kit:
         n = n / np.maximum(n.sum(-1, keepdims=True), 1e-9)
         out = np.zeros(p.shape)
         for axis, (u, v) in enumerate(((2, 1), (0, 2), (0, 1))):
-            iu = (np.floor(p[..., u] * per_metre * 512).astype(int)) % 512
-            iv = (np.floor(-p[..., v] * per_metre * 512).astype(int)) % 512
+            side = len(tex)
+            iu = (np.floor(p[..., u] * per_metre * side).astype(int)) % side
+            iv = (np.floor(-p[..., v] * per_metre * side).astype(int)) % side
             out += n[..., axis:axis + 1] * tex[iv, iu]
         return out
 

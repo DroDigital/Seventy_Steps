@@ -23,9 +23,9 @@ HEIGHT, RADIUS = 0.165, 0.27  # data/bodies.ts: quadruped at scale 0.3, its own 
 CADENCE = 6.0  # the most gait cycles a second (rat_swarm.py's): its legs are a rat's, and past it its feet glide
 RUN = (0.5, 1.0)  # m/s over which its trot becomes its run
 STEP = 0.0018  # the clay's grid: its fingers are a few millimetres across
-TRIS = (8200, 4000, 1800)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
+TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
 EXTRA_TRIS = 64  # the tail and the four fangs, made by hand (extras): too thin for the clay's grid
-PAGE = 512
+PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']
 VIEW = (0.36, (0.0, 0.08, -0.02))  # how the tools' sheets frame it (check.py, build.py --sheet)
 DENSITY = {'head': 2.0, 'jaw': 1.8, 'pawL': 1.5, 'pawR': 1.5, 'footL': 1.3, 'footR': 1.3}
@@ -182,6 +182,10 @@ SEVER = {}  # (its death is its own: kicked over the brink, data/bossDeathsWakin
 
 CHAINS = [  # what never rests: the naked tail, lashing late behind every turn
     {'bones': ['tail2', 'tail3', 'tail4', 'tail5'], 'stiff': 70.0, 'damp': 7.5, 'weight': 0.15, 'sway': [9.0, 0.9]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck, the tail behind itself
+    (('chest', 'neck', 'head'), 3, 0.5),
+    (('tail1', 'tail2', 'tail3', 'tail4', 'tail5'), 2, 0.6),
 ]
 
 _LIMBS = {}

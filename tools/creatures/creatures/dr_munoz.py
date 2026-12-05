@@ -19,9 +19,9 @@ from sdf import Clay
 ID = 'dr_munoz'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.8, 0.36  # data/bodies.ts: humanoid, scale 2
-TRIS = (8200, 4000, 1800)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
+TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
 EXTRA_TRIS = 120  # of the first level's: the coat's skirts, made by hand (extras)
-PAGE = 512  # a horror's page
+PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
@@ -169,6 +169,9 @@ CHAINS = [  # what never rests: the coat's skirts, a little
     {'bones': ['skirtL'], 'stiff': 60.0, 'damp': 7.0, 'weight': 0.8, 'sway': [0.6, 0.2]},
     {'bones': ['skirtR'], 'stiff': 60.0, 'damp': 7.0, 'weight': 0.8, 'sway': [0.6, 0.25]},
     {'bones': ['skirtB'], 'stiff': 52.0, 'damp': 6.5, 'weight': 0.9, 'sway': [0.7, 0.2]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.01, 0.0), 'hips_rot': (1.0, 0.0, 0.0), 'spine': (-1.0, 0.0, 0.0), 'chest': (-2.0, 0.0, 0.0), 'neck': (4.0, 0.0, 0.0),

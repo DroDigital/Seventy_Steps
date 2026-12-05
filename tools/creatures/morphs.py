@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import numpy as np
 
+import motion
+
 MOST = 4  # morphs at once in the shader (one texel of weights a row)
 LEAST = 1e-4  # metres: an offset under this is no offset
 
@@ -50,7 +52,7 @@ def weights(mod, clip, frames):
     names = list(getattr(mod, 'MORPHS', {}))
     w = np.zeros((frames, len(names)))
     for f in range(frames):
-        ch = clip.at(f)
+        ch = motion.channels(mod, clip, f)
         for i, name in enumerate(names):
             w[f, i] = float(np.asarray(ch.get('morph_' + name, 0.0)).ravel()[0])
     return w

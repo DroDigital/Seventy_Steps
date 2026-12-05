@@ -135,12 +135,20 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
 - They share a picture with a low-poly world and a rigid-part investigator. Measure the world's and his texel density
   and triangle scale first; shade creatures with the world's material; put detail into silhouette, texture and motion,
   not smooth surfaces.
-- Triangles: 2,500–6,000 for a standard enemy, 8,000–20,000 for a horror, up to 30,000 for a colossus. The low end is
-  the default; the high end is for bodies that need it. Two lighter levels of detail each.
+- Triangles: 2,500–6,000 for a standard enemy, 8,000–20,000 for a horror, up to 30,000 for a colossus. Two lighter
+  levels of detail each. (Amended 2026-12-05, the author: the headroom is used, not left: about 14,000 for a horror and
+  5,000 for a jointed standard enemy, the more where the light catches.)
 - Skeletons: up to 64 bones for a standard enemy and 128 for a horror, four weights a vertex.
-- Textures: 256 px for a standard enemy, 512 px for a horror, two pages for a colossus. Build them from CC0 scans, the
+- Textures: 256 px for a standard enemy, 1024 px for a horror (512 until 2026-12-05, the author), two pages for a
+  colossus. Build them from CC0 scans, the
   painted frames projected on, and detail painted in code (veins, gills, sores, barnacles, stitching, wet and dry).
   Vertex colour for baked occlusion. Glow only where the art glows, in the anomaly hues the palette rules allow.
+- Motion (2026-12-05, the author): what hangs swings on a chain, each bone further down it later and looser than the one above; a
+  hanging panel long enough to fold (a robe's skirt to the ground) is two bones, not one plate. Clips carry follow-through: down
+  the spine to the head and down a tail each bone comes a few frames behind its parent (`FOLLOW`, tools/creatures/motion.py, laid
+  on by the solver). What never rests does not keep one sine's time: breath and sway wander over the loop (`motion.wander`). Cloth
+  gives: a part named as cloth (`CLOTH`) may be pressed by a limb up to 4 cm (selfhit.py, `CLOTH_DEPTH`); skin on skin stays at
+  1.5 cm.
 - It must read at 400×225 and reward the 2× setting. Judge in the running game, never in Blender.
 
 ### §7 FIT TO THE GAME

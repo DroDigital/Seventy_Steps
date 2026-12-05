@@ -12,6 +12,7 @@ from math import cos, pi, sin
 
 import numpy as np
 
+import biped
 import biped_clay as anatomy
 import keziah_mason as body
 
@@ -47,11 +48,17 @@ def _flap(rows, around, bones, ragged, back=False, inset=1.0):
 ROWS = [(0.91 * S, 0.188, 0.168), (0.68 * S, 0.226, 0.204), (0.44 * S, 0.252, 0.23), (0.2 * S, 0.272, 0.25)]
 
 
+def _cut(name, around):
+    """A panel's rows cut again at the knee, where the skirt folds, its angles across, and the bone each row rides (biped.skirt_rows)."""
+    rows, bones = biped.skirt_rows(ROWS, body.TAILS, name)
+    return rows, around, bones
+
+
 def skirts():
-    front = _flap(ROWS, (-52.0, -26.0, 0.0, 26.0, 52.0), ['hips', 'tailF', 'tailF', 'tailF'], (0.03, 0.0, 0.05, 0.01, 0.04))
-    back = _flap(ROWS, (-52.0, -26.0, 0.0, 26.0, 52.0), ['hips', 'tailB', 'tailB', 'tailB'], (0.02, 0.06, 0.0, 0.04, 0.01), back=True)
-    left = _flap(ROWS, (40.0, 65.0, 90.0, 115.0, 140.0), ['hips', 'tailL', 'tailL', 'tailL'], (0.0, 0.05, 0.02, 0.0, 0.04), inset=0.985)
-    right = _flap(ROWS, (-140.0, -115.0, -90.0, -65.0, -40.0), ['hips', 'tailR', 'tailR', 'tailR'], (0.04, 0.0, 0.03, 0.06, 0.0), inset=0.985)
+    front = _flap(*_cut('tailF', (-52.0, -26.0, 0.0, 26.0, 52.0)), (0.03, 0.0, 0.05, 0.01, 0.04))
+    back = _flap(*_cut('tailB', (-52.0, -26.0, 0.0, 26.0, 52.0)), (0.02, 0.06, 0.0, 0.04, 0.01), back=True)
+    left = _flap(*_cut('tailL', (40.0, 65.0, 90.0, 115.0, 140.0)), (0.0, 0.05, 0.02, 0.0, 0.04), inset=0.985)
+    right = _flap(*_cut('tailR', (-140.0, -115.0, -90.0, -65.0, -40.0)), (0.04, 0.0, 0.03, 0.06, 0.0), inset=0.985)
     return [front, back, left, right]
 
 

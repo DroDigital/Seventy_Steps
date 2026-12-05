@@ -16,6 +16,7 @@ from math import pi, sin, tau
 import numpy as np
 
 from keykit import Clip
+from motion import wander
 
 from the_hound_kit import base, reachable, wings, zero
 
@@ -59,10 +60,10 @@ def idle(sk, mod):
 
     def life(f, ch):
         u = f / n
-        ch.add('jaw', (3.0 * max(0.0, sin(tau * u * 6.0)), 0.0, 0.0))  # the slack jaw working
+        ch.add('jaw', (3.0 * max(0.0, wander(u, 6, seed=0.3)), 0.0, 0.0))  # the slack jaw working, unevenly
         tail_wave(ch, tau * u * 2.0, 9.0, lift=-4.0)
         for s, m in (('L', 1.0), ('R', -1.0)):
-            ch.add(f'wing{s}5', (0.0, m * 3.0 * sin(tau * u * 4.0 + (0.0 if s == 'L' else 1.0)), 0.0))
+            ch.add(f'wing{s}5', (0.0, m * 3.0 * wander(u, 4, seed=1.0 if s == 'L' else 2.3), 0.0))
     c.layer(life)
     for a in ('handL', 'handR', 'footL', 'footR'):
         c.plant(a, 0, n)

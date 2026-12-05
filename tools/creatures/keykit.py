@@ -18,6 +18,7 @@ import pickle
 
 import numpy as np
 
+import motion
 import s7m
 from rig import IDENT, qmul, qinv, qnorm, slerp
 
@@ -124,7 +125,7 @@ def solve_clip(mod, sk, clip):
     notes = set()
     worst = {}  # what the solver could not reach, by limb: the furthest it fell short, and when
     for f in range(n):
-        r, p, said = mod.solve(sk, clip.at(f))
+        r, p, said = mod.solve(sk, motion.channels(mod, clip, f))  # (with its follow-through, motion.py)
         for text in said:
             limb, _, rest = text.partition(' is ')
             short = float(rest.split(' ')[0])

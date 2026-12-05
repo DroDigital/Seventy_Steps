@@ -18,6 +18,7 @@ import numpy as np
 import biped
 import biped_gait as gaitkit
 from keykit import Clip
+from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['the_outsider']
@@ -32,7 +33,7 @@ def idle(sk, mod):
     c = Clip('idle', 360, loop=True, base=mod.base(sk))
 
     def breath(f, ch):  # the hollow breath: four in the loop, each drawn deep and let go slowly
-        a = sin(tau * f / 90.0)
+        a = wander(f / 360.0, 4, seed=4.4)  # (each breath a little longer or shorter than the last: motion.py)
         draw = max(0.0, a) ** 1.5
         ch.add('chest', (-3.0 * draw, 0.0, 0.0))
         ch.add('spine', (-1.0 * draw, 0.0, 0.0))

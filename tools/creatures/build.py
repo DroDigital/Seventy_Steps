@@ -241,8 +241,9 @@ def main():
         print('\n'.join('  FAIL ' + line for line in bad), flush=True)
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above; tests/creatureModels.test.ts would refuse them): nothing written')
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
-    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips])
-    meta['selfHit'] = selfhit.record(hit, blob.bytes())
+    cloth = tuple(getattr(mod, 'CLOTH', ()))  # the parts a limb may press (selfhit.CLOTH_DEPTH)
+    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips], cloth=cloth)
+    meta['selfHit'] = selfhit.record(hit, blob.bytes(), cloth)
 
     data = s7m.pack(meta, blob)
     os.makedirs(a.out, exist_ok=True)
@@ -254,7 +255,7 @@ def main():
     json.dump({k: v for k, v in meta.items() if k not in ('lods', 'pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
     if meta['selfHit']['faults']:
         for name, pairs in hit.items():
-            lines = selfhit.say(name, pairs)
+            lines = selfhit.say(name, pairs, cloth)
             if len(lines) > 1:
                 print('\n'.join('  FAIL ' + line for line in lines), flush=True)
         raise SystemExit(f'{mod.ID}: parts pass into each other (above; check.py --clip <name> --frames <f> draws them red): the file is written to be '

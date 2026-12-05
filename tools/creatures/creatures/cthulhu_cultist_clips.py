@@ -19,6 +19,7 @@ import numpy as np
 import biped
 import biped_gait as gaitkit
 from keykit import Clip
+from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['cthulhu_cultist']
@@ -62,11 +63,11 @@ def idle(sk, mod):
 
     def life(f, ch):
         beat = sin(tau * f / 30.0)  # a bob on its sprung knees to the drum: twelve in the loop
-        sway = sin(tau * f / 180.0)  # its weight from its left to its right and back, twice in the loop
+        sway = wander(f / 360.0, 2, seed=0.8)  # its weight from its left to its right and back, twice in the loop
         ch.add('hips', (0.03 * sway, -0.012 * (0.5 + 0.5 * beat), 0.0))
         ch.add('hips_rot', (1.5 * beat, 4.0 * sin(tau * f / 180.0 + 0.8), 3.0 * sway))
         ch.add('spine', (-1.0 * beat, -2.0 * sin(tau * f / 180.0 + 0.8), -2.0 * sway))
-        ch.add('chest', (-2.0 * beat + 1.5 * sin(tau * f / 90.0), -3.0 * sin(tau * f / 180.0 + 0.8), -2.5 * sway))  # it breathes hard
+        ch.add('chest', (-2.0 * beat + 1.5 * wander(f / 360.0, 4, seed=3.0), -3.0 * sin(tau * f / 180.0 + 0.8), -2.5 * sway))  # it breathes hard
         howl = bump(f, 248, 6, 40)
         ch.add('jaw', (7.0 * mutter(f, 120, 110) + 20.0 * howl, 0, 0))  # its mouth at the chant, then wide on the swallowed howl
         ch.add('clavL', (0, 0, 4.0 * howl))

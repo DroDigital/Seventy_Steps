@@ -19,6 +19,7 @@ import numpy as np
 import biped
 import biped_gait as gaitkit
 from keykit import Clip
+from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['charles_le_sorcier']
@@ -42,7 +43,7 @@ def idle(sk, mod):
     c = Clip('idle', 360, loop=True, base=mod.base(sk))
 
     def breath(f, ch):  # shallow: four breaths in the loop
-        a = sin(tau * f / 90.0)
+        a = wander(f / 360.0, 4, seed=2.1)  # (four breaths, each a little longer or shorter than the last: motion.py)
         ch.add('chest', (-0.8 * a, 0.0, 0.0))
         ch.add('hips', (0.0, 0.002 * a, 0.0))
         ch.add('clavL', (0.0, 0.0, 0.6 * a))

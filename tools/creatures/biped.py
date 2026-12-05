@@ -59,6 +59,36 @@ def skeleton(J, cloth=(), extra=None) -> Skeleton:
     return sk
 
 
+FOLD = 0.5  # where a long skirt folds: this share of the way from the hips to its hem
+FALL = 0.4  # how much of the thighs' push a long skirt gives back below its fold, hanging again toward plumb
+
+
+def long_skirts(sk, tails, fold=FOLD):
+    """A skirt to the ground is two bones (docs/CREATURE_MODELS.md, Motion): `name` from the hips to its fold, kin to both thighs (the
+    legs stride inside it and push it, not pierce it), and `name`2 from the fold to the hem, kin to both shins as the upper is to the
+    thighs. `tails`: (name, head, tail) from the hips to the hem. Its rows of cloth are cut at the fold by `skirt_rows`."""
+    for name, head, tail in tails:
+        head, tail = np.asarray(head, float), np.asarray(tail, float)
+        mid = head + (tail - head) * fold
+        sk.bone(name, 'hips', head, mid, kin=('thighL', 'thighR'))
+        sk.bone(name + '2', name, mid, tail, kin=('shinL', 'shinR'))
+
+
+def skirt_rows(rows, tails, name, fold=FOLD, each=2):
+    """A long skirt's rows of cloth (each a height and its half breadths, from the hips to the hem) cut again: `each` spans from the hips
+    to the fold and as many from the fold to the hem, the breadths between taken along the rows given; and the bone each rides, the
+    first the hips', the fold's and those above it `name`'s, those below it `name`2's (each row rigid on its bone: the fold row turns
+    with the upper, and the lower turns about the joint on it)."""
+    head, tail = next((np.asarray(h, float), np.asarray(t, float)) for n, h, t in tails if n == name)
+    top, low = rows[0][0], rows[-1][0]
+    at = head[1] + (tail[1] - head[1]) * fold
+    ys = [top + (at - top) * k / each for k in range(each)] + [at + (low - at) * k / each for k in range(each + 1)]
+    y0 = [r[0] for r in rows][::-1]
+    cut = [(y, float(np.interp(y, y0, [r[1] for r in rows][::-1])), float(np.interp(y, y0, [r[2] for r in rows][::-1]))) for y in ys]
+    bones = ['hips'] + [name] * each + [name + '2'] * each
+    return cut, bones
+
+
 class Rig:
     """A biped's solver: jointed.py's limbs, then the hands carried by their forearms, the digits closed about their own hinges, and the
     cloth the thighs push. `pushes`: {cloth bone: (how it hangs: 'front' or 'back', how far it follows, the slack in degrees)}."""
@@ -66,6 +96,7 @@ class Rig:
     def __init__(self, sk, J, pushes=None, free=()):
         self.sk, self.J = sk, J
         self.pushes = dict(pushes or {})
+        self.folds = {n for n in self.pushes if n + '2' in sk.names}  # the long skirts (long_skirts): their lower bone falls back
         self.limbs = jointed.Limbed(sk, trunk=TRUNK, arms={s: ('clav' + s, 'arm' + s, 'fore' + s, 'hand' + s) for s in 'LR'},
                                     legs={s: ('thigh' + s, 'shin' + s, 'foot' + s) for s in 'LR'}, free=['jaw', *free])
         # each digit closes toward the palm: about the axis across the finger and the way the palm faces, at rest
@@ -124,8 +155,11 @@ class Rig:
         for name, (way, follow, slack) in self.pushes.items():
             push = max(swing) if way == 'front' else -min(swing)
             push = max(0.0, push - slack) * follow
-            own = ch.v(name)
-            rot[name] = euler(own[0] + (-push if way == 'front' else push), own[1], own[2])
+            own, turn = ch.v(name), -push if way == 'front' else push
+            rot[name] = euler(own[0] + turn, own[1], own[2])
+            if name in self.folds:  # below the fold the cloth hangs again toward plumb: the knee pushes the upper, not the hem
+                low = ch.v(name + '2')
+                rot[name + '2'] = euler(low[0] - FALL * turn, low[1], low[2])
 
 
 def shoulder(mod, sk, keys, s):

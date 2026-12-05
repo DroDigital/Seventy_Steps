@@ -54,3 +54,10 @@ New work adds its line here, not to CLAUDE.md.
   `_clips.py` his stillness, the regard, the door, the point of his phase; `_blows.py` the draw, the choke, the seize, the strike, the
   stride). His click at each footfall, whatever the ground: `OWN_STEP` in `data/creatureSteps.ts`; a face that never moves to its
   words: `model.still` (`data/schema.ts`).
+- 2026-12-05, Phase 6b, motion and detail for the creature models (docs/CREATURE_MODELS.md, Motion; docs/DECISIONS.md):
+  `tools/creatures/motion.py` (follow-through laid over every clip by the solver, `FOLLOW` in a creature's module: down a chain each
+  channel a few frames behind the one above it; `wander`, an uneven beat for breath and sway); `biped.long_skirts` and
+  `biped.skirt_rows` (a robe's skirt to the ground as two bones folding at the knee, `Rig` letting the lower fall back toward plumb);
+  cloth pressed deeper than skin (`CLOTH`, `selfhit.CLOTH_DEPTH`); `paint_surface.py` (the page's texels on the body, out of
+  `paint.py`; a horror's page 1024 px, its scans read at 1024); in the game a chain's lower bones softer and later
+  (`DOWN_LOOSE`, `DOWN_PHASE` in `render/models/modelPose.ts`).

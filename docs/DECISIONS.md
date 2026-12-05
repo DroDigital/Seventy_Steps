@@ -1638,3 +1638,27 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   ears lie still. Struck, it cowers low and turns its man's face aside (the rats rear and squeal); thrown, it is knocked flat, the
   four hands splayed (the rats rear on their haunches). Its walk covers 0.14 m: the stride floor of tests/creatureModels.test.ts
   (0.2 m, which a swarm's member had at its own size) is now any body's under a metre by its height, as no other model is.
+
+## 2026-12-05, Phase 6b: motion and detail for the creature models
+
+The author lifted the rules that made the models stiff and plain (docs/CREATURE_MODELS.md, Triangles, Textures, Motion): the headroom
+used (about 14,000 triangles for a horror, 5,000 for a jointed standard enemy), a horror's page 1024 px, follow-through and overlap,
+cloth that gives. The judgment calls:
+- **Which skirts fold**: only a skirt to the ground (Keziah's robe, the Black Man's, Charles's tunic: 70 cm and more from the hips)
+  is two bones, folding at its middle, about the knee (`biped.FOLD`). Muñoz's coat skirts, the Outsider's rags and the corpse's smock
+  tails hang 19 to 27 cm, above the knee: no fold to make, one bone each as before. The rag panels of the wraith are its own ribbons.
+- **How the fold moves**: the thighs push the upper bone as before; the lower gives back 40% of that push (`biped.FALL`), hanging
+  again toward plumb below the knee, kin to the shins as the upper is to the thighs (they stride inside it). Each row of cloth rides
+  one bone rigidly (the fold row the upper's), cut again at the fold: two spans above it and two below (64 triangles a panel, from 48).
+- **Follow-through** (`motion.py`, `FOLLOW`): the neck comes 3 frames behind the chest's turn by half of it and the head behind the
+  neck; down a keyed tail (the Hound, Jenkin, the rats) each bone 2 frames behind the one before by 0.6. It starts from the chest, not
+  the hips, so the shoulders, and with them every hand's reach and every blow's place, are as keyed. A clip that ends lets the lag go
+  over its last frames, so it ends where it was keyed and its seams hold.
+- **What never rests**: breath and sway that were one sine now wander (`motion.wander`: whole beats a loop, each a little quicker or
+  deeper than the last, so a loop still closes). Kept to one time: the cultist's bob to the drum (a drum keeps time) and Muñoz's
+  tremor (two beats already out of step). In the game each bone down a chain springs back at 0.78 of the one above's stiffness
+  (damped by the root of that, the same overshoot, slower) and sways 0.11 of a beat after it, so a tail's lash runs down it.
+- **Cloth's depth**: a limb may press cloth (a part named in `CLOTH`) 4 cm deep; skin on skin stays 1.5 cm. Only the three long
+  skirts are named: the short ones passed at 1.5 cm and stay held to it.
+- **Scans at the page's size**: a 1024 page reads the CC0 scans at 1024 (their own size); a smaller page at 512, as before. The UV
+  gutter stays 2/256 of the page (8 texels at 1024), which pads more and costs a little of the page.

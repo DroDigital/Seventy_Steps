@@ -24,6 +24,7 @@ from rig import qmul, qrot
 
 VERSION = 1
 DEPTH = 0.015  # metres: skin may press into skin this deep (a hand laid on a thigh), no deeper
+CLOTH_DEPTH = 0.04  # metres: a part may press cloth this deep (a thigh striding inside a robe's skirt pushes it out), 2026-12-05
 REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
 MARGIN = 0.08  # how far about a point the skin it may be inside is sought: more than DEPTH and the skin's longest edge
 OWN = 0.1  # a bone that weighs this much on a point is one of its own
@@ -209,8 +210,13 @@ def frame_pairs(body, p):
     return out
 
 
-def measure(sk, lod, parts, clips, log=None):
-    """Every frame of every clip [(name, rot, pos[, morph weights])]: {clip: {(part, part): [the deepest, its frame, the frames past DEPTH]}}."""
+def limit(key, cloth=()):
+    """How deep the two parts of `key` may lie in each other: cloth gives (CLOTH_DEPTH), skin on skin does not (DEPTH)."""
+    return CLOTH_DEPTH if key[0] in cloth or key[1] in cloth else DEPTH
+
+
+def measure(sk, lod, parts, clips, log=None, cloth=()):
+    """Every frame of every clip [(name, rot, pos[, morph weights])]: {clip: {(part, part): [the deepest, its frame, the frames past its limit]}}."""
     body = Body(sk, lod, parts)
     out = {}
     for name, rot, pos, *more in clips:
@@ -218,7 +224,7 @@ def measure(sk, lod, parts, clips, log=None):
         for f in range(len(rot)):
             for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None)).items():
                 r = pairs.setdefault(key, [0.0, 0, 0])
-                r[2] += deep > DEPTH
+                r[2] += deep > limit(key, cloth)
                 if deep > r[0]:
                     r[0], r[1] = deep, f
         out[name] = pairs
@@ -227,15 +233,16 @@ def measure(sk, lod, parts, clips, log=None):
     return out
 
 
-def measure_kept(work, sk, lod, parts, clips, log=None):
+def measure_kept(work, sk, lod, parts, clips, log=None, cloth=()):
     """measure(), kept in the creature's work folder per clip (clipcache.py): under a digest of the body and the measure's numbers, and
     each clip's own frames, so a build that changes only the paint measures nothing again and one that changes one clip measures that one."""
     import clipcache
-    h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))).encode())
+    h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))
+                            + (((tuple(sorted(cloth)), CLOTH_DEPTH),) if cloth else ())).encode())  # (a body with no cloth keeps the digest it had)
     for a in [np.asarray(sk.head, float)] + [np.ascontiguousarray(lod[k]) for k in ('pos', 'bi', 'bw', 'tris', 'part')] + [np.ascontiguousarray(m) for m in lod.get('morphs', [])]:
         h.update(a.tobytes())
     own = lambda c: c[0].encode() + np.ascontiguousarray(c[1]).tobytes() + np.ascontiguousarray(c[2]).tobytes() + b''.join(np.ascontiguousarray(m).tobytes() for m in c[3:])
-    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo: measure(sk, lod, parts, todo, log))
+    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo: measure(sk, lod, parts, todo, log, cloth))
 
 
 def inside(sk, lod, parts, rot, pos, morph=None):
@@ -245,21 +252,27 @@ def inside(sk, lod, parts, rot, pos, morph=None):
     return p[depths(body, p)[0] > DEPTH]
 
 
-def faults(result):
-    """Every pair past DEPTH: [clip, part, part, the deepest, its frame, the frames past]."""
-    return [[n, *k, round(r[0], 4), r[1], r[2]] for n, pairs in result.items() for k, r in sorted(pairs.items()) if r[0] > DEPTH]
+def faults(result, cloth=()):
+    """Every pair past its limit: [clip, part, part, the deepest, its frame, the frames past]."""
+    return [[n, *k, round(r[0], 4), r[1], r[2]] for n, pairs in result.items() for k, r in sorted(pairs.items()) if r[0] > limit(k, cloth)]
 
 
-def record(result, blob_bytes):
-    """What build.py writes in the meta: the gate's version and depth, the deepest of all, the faults, and the digest of the bytes measured."""
-    worst = max((r[0] for pairs in result.values() for r in pairs.values()), default=0.0)
-    return {'version': VERSION, 'depth': DEPTH, 'worst': round(worst, 4), 'faults': faults(result),
-            'digest': hashlib.sha256(blob_bytes).hexdigest()[:16]}
+def record(result, blob_bytes, cloth=()):
+    """What build.py writes in the meta: the gate's version and depth, the deepest of all (skin on skin), the faults, and the digest of the
+    bytes measured; with cloth, its parts, its depth and the deepest any part pressed it."""
+    worst = lambda soft: max((r[0] for pairs in result.values() for k, r in pairs.items() if (limit(k, cloth) == CLOTH_DEPTH) == soft), default=0.0)
+    out = {'version': VERSION, 'depth': DEPTH, 'worst': round(worst(False), 4), 'faults': faults(result, cloth),
+           'digest': hashlib.sha256(blob_bytes).hexdigest()[:16]}
+    if cloth:
+        out['cloth'] = {'parts': sorted(cloth), 'depth': CLOTH_DEPTH, 'worst': round(worst(True), 4)}
+    return out
 
 
-def say(name, pairs):
-    """One line for a clip, then one for each pair of parts that pass into each other past DEPTH."""
-    bad = sorted(((k, r) for k, r in pairs.items() if r[0] > DEPTH), key=lambda kr: -kr[1][0])
-    deepest = max((r[0] for r in pairs.values()), default=0.0)
-    head = f'{name}: ' + (f'{len(bad)} pairs of parts pass into each other' if bad else f'clear (the deepest touch {deepest * 100:.1f} cm, {DEPTH * 100:.1f} allowed)')
-    return [head] + [f'  the {a} and the {b}: {r[0] * 100:.1f} cm deep on frame {r[1]}, {r[2]} frames past {DEPTH * 100:.1f} cm' for (a, b), r in bad]
+def say(name, pairs, cloth=()):
+    """One line for a clip, then one for each pair of parts that pass into each other past their limit."""
+    bad = sorted(((k, r) for k, r in pairs.items() if r[0] > limit(k, cloth)), key=lambda kr: -kr[1][0])
+    deepest = max((r[0] for k, r in pairs.items() if limit(k, cloth) == DEPTH), default=0.0)
+    pressed = max((r[0] for k, r in pairs.items() if limit(k, cloth) != DEPTH), default=0.0)
+    soft = f'; cloth pressed {pressed * 100:.1f} cm, {CLOTH_DEPTH * 100:.1f} allowed' if cloth else ''
+    head = f'{name}: ' + (f'{len(bad)} pairs of parts pass into each other' if bad else f'clear (the deepest touch {deepest * 100:.1f} cm, {DEPTH * 100:.1f} allowed{soft})')
+    return [head] + [f'  the {a} and the {b}: {r[0] * 100:.1f} cm deep on frame {r[1]}, {r[2]} frames past {limit((a, b), cloth) * 100:.1f} cm' for (a, b), r in bad]

@@ -18,7 +18,7 @@ from sdf import Clay
 ID = 'ghoul'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.87, 0.484  # data/bodies.ts: hunched, scale 2.2
-TRIS = (3000, 1500, 700)
+TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 EXTRA_TRIS = 24  # of the first level's: the crest, made by hand (extras); its rags are gone (2026-12-04: its tale gives it no cloth)
 PAGE = 256
 SKINS = ['base', 'eldritch']
@@ -200,6 +200,9 @@ CHAINS = [  # what never rests: each a run of bones, how stiffly it follows, how
     {'bones': ['earL'], 'stiff': 160.0, 'damp': 11.0, 'weight': 0.0, 'sway': [2.0, 0.9]},
     {'bones': ['earR'], 'stiff': 150.0, 'damp': 10.0, 'weight': 0.0, 'sway': [2.6, 0.71]},
     {'bones': ['jaw'], 'stiff': 90.0, 'damp': 7.0, 'weight': 0.35, 'sway': [1.6, 1.7]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 
