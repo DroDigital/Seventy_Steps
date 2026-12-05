@@ -37,13 +37,13 @@ export const FIRST_MOVES = {
     outsider_stumble: own('charge', { windup: 24, active: 28, lunge: 6, range: [4, 9] }, 'It stumbles across the hall at you, short and sudden. Step aside as it comes, not before.'), // (2026-12-04: 6 m over 28 frames, about 10 m/s; 14 was 18 m/s, past any body without wings)
   },
   brown_jenkin: { // (2026-12-05, decided: its tale's, at a good-sized rat's size, docs/CREATURE_REVIEWS.md §5; its heights are of a body 0.16 m tall)
-    jenkin_nip: own('bite', { reach: 0.45, radius: 0.22, lunge: 1, by: 'jaws', from: 'fangs' }, 'Quick and low, it nips and darts back. Block it, or be a step further off than it likes.'), // "he felt something bite at his ankle"
-    jenkin_gnaw: own('combo', { windup: 18, power: 0.7, arc: [15, -15], reach: 0.5, radius: 0.3, height: 1, lunge: 0.5, follow: 'jenkin_gnaw_2', by: 'jaws', from: 'fangs' }, 'It gnaws in three quick bites, then goes for the heart. Guard the bites; roll the last.'),
-    jenkin_gnaw_2: link('combo_2', { windup: 12, power: 0.7, arc: [-15, 15], reach: 0.5, radius: 0.3, height: 1, follow: 'jenkin_gnaw_3', by: 'jaws', from: 'fangs' }),
-    jenkin_gnaw_3: link('combo_2', { windup: 12, power: 0.7, arc: [10, -10], reach: 0.5, radius: 0.3, height: 1, follow: 'jenkin_heart', by: 'jaws', from: 'fangs' }),
-    jenkin_heart: link('combo_3', { windup: 26, reach: 0.6, radius: 0.4, height: 7.2, lunge: 1.2, by: 'jaws', from: 'fangs' }), // (2026-12-05: at the heart's height, 1.15 m, not the ankle's: "something had eaten his heart out")
-    jenkin_hands: own('grab', { windup: 22, reach: 0.6, radius: 0.4, height: 4, power: 1.2, by: 'hands', from: 'fangs' }, 'Its small hands are human, and quick. Roll the moment it reaches; a guard will not hold them.'), // it "ran up the dreamer's clothing ... biting him sharply in the wrist"
-    jenkin_scurry: own('lunge', { windup: 20, active: 32, lunge: 5.5, reach: 0.4, radius: 0.3, height: 1, by: 'body', from: 'fangs' }, 'It scurries in along the floor from afar. Roll as it comes off the wall, and be behind it.'), // (2026-12-05: 5.5 m in 38 frames, under 9 m/s; it was 24, past any rat) "pop out of the rat-hole in the corner and patter toward him"
+    jenkin_nip: own('bite', { reach: 0.45, radius: 0.22, lunge: 1, by: 'jaw', from: 'mouth' }, 'Quick and low, it nips and darts back. Block it, or be a step further off than it likes.'), // "he felt something bite at his ankle"
+    jenkin_gnaw: own('combo', { windup: 18, power: 0.7, arc: [15, -15], reach: 0.5, radius: 0.3, height: 1, lunge: 0.5, follow: 'jenkin_gnaw_2', by: 'jaw', from: 'mouth' }, 'It gnaws in three quick bites, then goes for the heart. Guard the bites; roll the last.'),
+    jenkin_gnaw_2: link('combo_2', { windup: 12, power: 0.7, arc: [-15, 15], reach: 0.5, radius: 0.3, height: 1, follow: 'jenkin_gnaw_3', by: 'jaw', from: 'mouth' }),
+    jenkin_gnaw_3: link('combo_2', { windup: 12, power: 0.7, arc: [10, -10], reach: 0.5, radius: 0.3, height: 1, follow: 'jenkin_heart', by: 'jaw', from: 'mouth' }),
+    jenkin_heart: link('combo_3', { windup: 26, reach: 0.6, radius: 0.4, height: 7.2, lunge: 1.2, by: 'jaw', from: 'mouth' }), // (2026-12-05: at the heart's height, 1.15 m, not the ankle's: "something had eaten his heart out")
+    jenkin_hands: own('grab', { windup: 22, reach: 0.6, radius: 0.4, height: 4, power: 1.2, by: 'fore', from: 'mouth' }, 'Its small hands are human, and quick. Roll the moment it reaches; a guard will not hold them.'), // it "ran up the dreamer's clothing ... biting him sharply in the wrist"
+    jenkin_scurry: own('lunge', { windup: 20, active: 32, lunge: 5.5, reach: 0.4, radius: 0.3, height: 1, by: 'body', from: 'mouth' }, 'It scurries in along the floor from afar. Roll as it comes off the wall, and be behind it.'), // (2026-12-05: 5.5 m in 38 frames, under 9 m/s; it was 24, past any rat) "pop out of the rat-hole in the corner and patter toward him"
   },
   ephraim_waite: {
     ephraim_stare: own('gaze', { windup: 26, active: 30, sanity: 0.6 }, "Asenath's eyes look out of him, and they take hold of the mind. Break their sight, behind anything."),
@@ -72,13 +72,13 @@ export const FIRST_MOVES = {
     colour_column: own('sweep_beam', { windup: 50, active: 50, sweep: { arc: [90, -90], length: 14, arms: 2 } }, 'Two arms of the column sweep at once, opposite. Roll through the near one as it passes.'),
   },
   keziah_mason: { // (2026-12-05, decided: her blows are her tale's acts, docs/CREATURE_REVIEWS.md §5: she throws nothing)
-    keziah_step: own('teleport', { windup: 22, follow: 'keziah_knife', by: 'body' }, 'She steps out of an angle with the knife. Turn as she goes, and guard the cut.'), // "always appeared out of thin air near the corner where the downward slant met the inward slant"
+    keziah_step: own('teleport', { windup: 22, follow: 'keziah_knife' }, 'She steps out of an angle with the knife. Turn as she goes, and guard the cut.'), // "always appeared out of thin air near the corner where the downward slant met the inward slant"
     keziah_knife: own('sweep', { windup: 18, arc: [90, -30], reach: 1.2, by: 'handR', from: 'knife' }, 'The knife comes from the side she steps out on. Guard it, or roll toward the bowl in her other hand.'), // "a gleaming, grotesque-hafted knife in her right hand"
     keziah_rite: own('delayed_slam', { windup: 48, reach: 1, radius: 0.6, height: 0.7, power: 1.3, poise: 1.6, range: [0, 2], by: 'handR', from: 'knife' }, 'She raises the knife of the rite as high as her arm will reach. Roll as it comes down, not before.'), // "raised the huge, grotesque knife ... as high as her right hand could reach"
     keziah_throttle: own('grab', { windup: 36, reach: 0.9, height: 0.9, lunge: 1.2, power: 1, by: 'hands' }, "Her claws lock on your throat, and her strength is not an old woman's. A guard will not hold her: roll."), // "those murderous claws had locked themselves tightly around his own throat ... Her strength was altogether superhuman"
     keziah_arms: own('vortex', { windup: 30, active: 48, rest: 240, range: [3, 8], pull: { speed: 3, range: 8 }, follow: 'keziah_throttle', by: 'arms' }, 'She crosses her arms, and you are drawn along their angle to her. Fight the pull, and roll as she reaches.'), // "dragged himself forward along a course determined by the angle of the old woman's arms"
     keziah_yank: own('grab', { windup: 26, reach: 1, radius: 0.6, height: 0.85, arc: [40, -40], power: 0.4, poise: 2, push: 4.2, range: [0, 2], by: 'hands' }, 'She seizes you by the shoulders and flings you into empty space. Roll from her hands, or come back in when you land.'), // "seized Gilman by the shoulders, yanking him out of bed and into empty space"
-    keziah_eye: own('gaze', { windup: 34, active: 16, sanity: 0.6, by: 'head', from: 'eyes' }, "The witch's look is short and sharp. Break her sight before it takes hold."), // "the evil, sardonic, and seemingly unmotivated stare of the beldame"
+    keziah_eye: own('gaze', { windup: 34, active: 16, sanity: 0.6, by: 'head', from: 'brow' }, "The witch's look is short and sharp. Break her sight before it takes hold."), // "the evil, sardonic, and seemingly unmotivated stare of the beldame"
     keziah_croak: own('roar', { windup: 46, active: 30, range: [0, 10], from: 'mouth' }, 'She croaks her ritual, and the words reach the mind. Keep far from her while she intones.'), // "a croaking voice that persuaded and threatened"; "intoning some croaking ritual"
   },
   the_hound: {
@@ -103,13 +103,13 @@ export const FIRST_MOVES = {
     unnamable_maw_shut: link('vortex_burst', { windup: 6, radius: 3.6 }),
   },
   black_man: { // (2026-12-05, decided: he points, looks, waits and chokes, docs/CREATURE_REVIEWS.md §6: he throws nothing and holds nothing)
-    blackman_regard: own('gaze', { windup: 40, active: 24, by: 'head', from: 'eyes' }, 'He looks at you a long while, and the mind gives. Break his sight.'), // "bore no trace of expression on his small, regular features"
-    blackman_draw: own('vortex', { active: 60, rest: 300, range: [3, 9], pull: { speed: 3, range: 9 }, follow: 'blackman_choke', by: 'armR', from: 'handR' }, 'He points, and you go where he points. Fight the pull, and roll as his hands come up.'), // "He merely pointed"; "a dark open doorway on the right, to which the black man silently pointed"
-    blackman_door: own('teleport', { windup: 26, ahead: true, follow: 'blackman_choke', by: 'body' }, 'He is waiting ahead of you, where you were going. Turn aside before his hands close.'), // "Ahead was the robed black man"
+    blackman_regard: own('gaze', { windup: 40, active: 24, by: 'head', from: 'brow' }, 'He looks at you a long while, and the mind gives. Break his sight.'), // "bore no trace of expression on his small, regular features"
+    blackman_draw: own('vortex', { active: 60, rest: 300, range: [3, 9], pull: { speed: 3, range: 9 }, follow: 'blackman_choke', by: 'armR', from: 'palmR' }, 'He points, and you go where he points. Fight the pull, and roll as his hands come up.'), // "He merely pointed"; "a dark open doorway on the right, to which the black man silently pointed"
+    blackman_door: own('teleport', { windup: 26, ahead: true, follow: 'blackman_choke' }, 'He is waiting ahead of you, where you were going. Turn aside before his hands close.'), // "Ahead was the robed black man"
     blackman_choke: link('grab', { windup: 22, reach: 1.1, height: 0.67, lunge: 0.6, power: 1.3, by: 'hands' }), // "seized and choked by the waiting black man"
     blackman_seize: own('grab', { windup: 34, reach: 1.1, height: 0.67, lunge: 1.6, power: 1.2, range: [0, 2.8], by: 'hands' }, 'His long hands reach for your throat as he steps in. A guard will not hold them: roll.'),
     blackman_strike: own('sweep', { windup: 30, reach: 1.2, radius: 0.5, height: 0.67, arc: [80, -60], power: 1.1, range: [0, 2.4], by: 'handR' }, 'His long arm sweeps across. Guard it, or step inside his reach.'), // (what a tall man's body plainly can, docs/CREATURE_MODELS.md §3)
-    blackman_stride: own('charge', { windup: 30, active: 36, lunge: 6, power: 1.2, range: [4, 9], by: 'body' }, 'He comes on in long strides, the clicks quickening. Roll aside as he arrives.'), // "there was a clicking whenever he changed position"
+    blackman_stride: own('charge', { windup: 30, active: 36, lunge: 6, power: 1.2, range: [4, 9], by: 'hands' }, 'He comes on in long strides, the clicks quickening. Roll aside as he arrives.'), // "there was a clicking whenever he changed position"
   },
   haunter_of_the_dark: {
     haunter_stoop: own('dive', { lunge: 7 }, 'It stoops from the dark above. Watch its shadow, and roll as it falls.'),

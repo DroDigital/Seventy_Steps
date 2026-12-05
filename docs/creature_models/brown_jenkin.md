@@ -122,9 +122,9 @@ Its page (512 px, painted in code):
 
 ![its page](brown_jenkin_page.png)
 
-**Size**: `public/creatures/models/brown_jenkin.s7m` is 755,352 bytes (418,168 gzipped): 8,185 / 3,999 / 1,799 triangles, 28 bones,
+**Size**: `public/creatures/models/brown_jenkin.s7m` is 756,468 bytes (419,078 gzipped): 8,185 / 3,999 / 1,799 triangles, 28 bones,
 18 clips, one 512 px page. `check.py brown_jenkin` is clean and so is the self-hit gate: nothing passes through its own body on any
-frame of any clip, the deepest touch 0.5 cm (in the scurry); no bone turns more than 57° between two frames (the forelegs, folding
+frame of any clip, the deepest touch 1.2 cm (knocked flat in the stagger); no bone turns more than 58° between two frames (the forelegs, folding
 under it as it leaps for the chest). It stands 0.163 m at its highest.
 
 **Its balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at its standing (the fourth horror met) the bot's fight with it cost 0.36 of a life against a floor of 0.36. So (2026-12-05) its damage is 27 (from 24): 0.42 of a life.

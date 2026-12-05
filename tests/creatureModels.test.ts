@@ -131,7 +131,7 @@ describe('the creatures that have a model', () => {
     for (const gait of ['walk', 'run']) {
       const c = m.clips.get(gait)!;
       expect(c.loop).toBe(true);
-      expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * (swarmOf(m) ? m.box[4] : 1)); // (a swarm's member by its own size)
+      expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * Math.min(1, m.box[4])); // (a body under a metre by its own size: a swarm's member, Brown Jenkin)
       if (footless(d.id)) expect(Object.keys(c.markers).filter((k) => m.anchors.some((n) => n.name === k)).length, `${gait} marks no footfalls: it has no feet`).toBe(0); // (a contact is a marker named for an anchor: modelSteps.ts)
       else expect(Object.keys(c.markers).length, `${gait} marks its footfalls`).toBeGreaterThanOrEqual(2);
     }
