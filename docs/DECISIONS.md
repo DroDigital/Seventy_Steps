@@ -1620,3 +1620,21 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   1.41 m, inside her 1.44 m capsule; the straight rest pose, never drawn, is declared as `model.over: 0.09` (the field the Hound's
   raised wings use), within her frames' 1.6 m. Her run is shorter and quicker in the step at the same speed (44 frames a cycle for
   1.375 m, from 48 for 1.5) and less crouched (the hips 5 cm down, from 8): lower, the heel kicked up behind into the skirts.
+- **Named for their bodies** (tests/creatureModels.test.ts: a blow's `by` is a part the model has, its `from` an anchor): Jenkin's bites
+  are by its `jaw` from its `mouth` (not "jaws" and "fangs"), its hands' blow by its forelegs (`fore`, the hands at their ends); the
+  gazes leave from the `brow`, between the eyes; the Black Man points from his `palmR`, strides in with his `hands`; the two
+  teleports name no part, as every other horror's does not. The simulation reads none of these.
+- **Keziah's rite** carries the hand on down through the sphere after the strike frame, not the point: chasing the point as the wrist
+  turned down threw her forearm 65 degrees in a frame (the game's player allows 60). **Jenkin's idle** is its own and not the rats':
+  it sits up straighter, rubs its face, then throws the bearded face up and titters, the jaw quick and the shoulders shaking ("a kind
+  of loathsome titter"); the rats' washing was too near it (tests/modelClips.ts).
+- **A bloodless body** (gore `none`: the Black Man since data/gore.ts was made) is neither thrown nor marked by a blow, as every body
+  is with gore off; tests/modelGore.test.ts asks those of the others only. His four hurts show the blow.
+- **Jenkin moves as itself, not as the rats** (tests/modelClips.ts found its walk, run, turn, hurts and stagger within 3 degrees of
+  the swarm's: they were its numbers at Jenkin's size). The tale gives its gait no word, but its paws are "more typical of a
+  diminutive monkey than of a rat": it walks in a monkey's order (each hind foot, then the other side's hand; the rats walk a rat's),
+  and runs that order quickened to an amble, a patter with a foot always down (the rats bound in a gallop); its scurry pattering to
+  the investigator's feet is that amble. Its flat face is carried up, looking ahead, where a rat's snout goes low; its small round
+  ears lie still. Struck, it cowers low and turns its man's face aside (the rats rear and squeal); thrown, it is knocked flat, the
+  four hands splayed (the rats rear on their haunches). Its walk covers 0.14 m: the stride floor of tests/creatureModels.test.ts
+  (0.2 m, which a swarm's member had at its own size) is now any body's under a metre by its height, as no other model is.
