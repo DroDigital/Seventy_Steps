@@ -84,7 +84,38 @@ dead black of him goes into the dark as the death's treatment takes him, with no
 
 ## Proof (§13)
 
-Pending: the pictures are taken once the model is built.
+The four sides beside the sprite, idle, under the moon (`creature_shots.mjs black_man turn`); the model at the left of each frame, the
+painted frames at the right. Bare-headed and hairless where the frames hood him; no light in his face where the frames give him violet
+eyes; the robe to the ground, the feet unseen under it:
+
+![four sides under the moon](black_man_turn_moon.png)
+
+The same by the lantern (`--light lantern`):
+
+![four sides by the lantern](black_man_turn_lantern.png)
+
+His silhouette beside the sprite's at 5, 10 and 25 m, from the front, his left and three-quarters (`blockout`):
+
+![at 5, 10 and 25 m](black_man_blockout.png)
+
+His four blows at a frame they strike on, the game's volumes drawn (`strike <move> --volumes`: red the blow's sphere, green the capsule
+he is struck by): the choke and the seize, both hands in at the throat; the strike, the long arm swept across; the stride, the long
+hands up before him as he arrives:
+
+![his blows at their strike frames](black_man_strike.png)
+
+His acts (`clip`): he points (the draw, frame 50), he regards (frame 52), and his second phase's pointing (frame 30):
+
+![his acts](black_man_acts.png)
+
+The killing blow (the cane's first light blow, `cut light1 --kill`; frames 2 to 70): he stands, and the dead black of him goes into the
+dark. The green motes are the Echoes the investigator draws in:
+
+![the killing blow](black_man_kill.png)
+
+His page (512 px, painted in code):
+
+![his page](black_man_page.png)
 
 **Size**: `public/creatures/models/black_man.s7m` is 663,256 bytes (371,251 gzipped): 8,200 / 4,000 / 1,800 triangles, 33 bones,
 18 clips, one 512 px page. `check.py black_man` is clean and so is the self-hit gate: nothing passes through his own body on any
