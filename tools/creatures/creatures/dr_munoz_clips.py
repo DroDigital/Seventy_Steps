@@ -1,8 +1,8 @@
 """
 Dr Muñoz's carried clips (docs/CREATURE_MODELS.md §8): "I could not even perceive that he breathed" ("Cool Air"), so his idle has no
 breath: he stands composed and nearly still, the hands trembling finely at his sides, the head turning slowly to regard what is before
-him; once in the loop the right hand rises to settle the pince-nez. He walks as a gentleman does, measured and upright, the left arm
-held clear of the canister; he hurries rather than runs. Two clips the game lays over whatever plays (render/models/modelPlayer.ts):
+him; once in the loop the right hand rises to settle the pince-nez. He walks as a gentleman does, measured and upright, his arms
+swinging little; he hurries rather than runs. Two clips the game lays over whatever plays (render/models/modelPlayer.ts):
 `phase`, the pump failing ("a spasm caused him to clap his hands to his eyes"), and `speak`, his jaw to his two lines. Made for the
 game's frame data (tools/creatures/export_data.mjs -> build/game.json); his feet are biped_gait.py's. His blows are in
 dr_munoz_blows.py and _cold.py, his stagger and fall in _fall.py.
@@ -82,7 +82,7 @@ def _walk_carriage(u, ch, swing):
     ch.add('spine', (0.0, 2.5 * cos(a), -1.0 * sin(a - 0.5)))
     ch.add('chest', (0.5 * cos(2 * a), 3.5 * cos(a), -1.0 * sin(a - 0.5)))
     ch.add('head', (0.0, -2.0 * cos(a), 0.8 * sin(a - 0.5)))  # his regard held steady ahead
-    ch.add('hangL', swung('L', -10.0 * cos(a), 8.0))  # the left arm held a little out, clear of the canister, swinging less
+    ch.add('hangL', swung('L', -16.0 * cos(a), 3.0))
     ch.add('hangR', swung('R', 16.0 * cos(a), 3.0))
     ch.add('wristR', (6.0 * sin(a + 0.6), 0, 0))
 

@@ -1,5 +1,12 @@
 # The Being from Beyond
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** "From Beyond" gives "inky, jellyish monstrosities which
+> flabbily quivered", "semi-fluid", "ever floating about": no threads, no tentacles and no light (the violet is the machine's). The
+> filaments and their bones, the glowing motes and the eye at the wound are gone. Its second blow is the whole mass quivering out all
+> round it (`being_quiver`, by its mass: the rim of each lobe strikes; reach 0.9, radius 0.85); its mark is a plume of its ink
+> (data/foeBlows.ts). It reads less far off for want of its lights (FAR_READ: its wet skin's sheen alone). What follows is the sheet
+> as built on 2026-12-02; where it names those, this note stands over it.
+
 Phase 3 (docs/CREATURE_MODELS.md §15), by §12's method: the first body of the plan `soft` ("The formats": `morphs`). A lopsided
 mass of black jelly afloat at a man's chest, carried by a few bones, its surface changed by four morphs that its clips weigh and
 the shader quivers on its own, and six threads drawn out beneath it on chains that never rest. Its files:

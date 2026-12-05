@@ -31,9 +31,9 @@ nothing in its way.
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 650 | 41 | 124 | 176 | 4 | 0.27 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 42 | 176 | 208 | 4 | 0.32 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 237 | 224 | 4 | 0.41 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 650 | 41 | 121 | 176 | 4 | 0.26 | 0 |
+| 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 52 | 91 | 208 | 4 | 0.17 | 0 |
+| 3 | The Outsider | 4/2/4 | 2 | 1150 | 41 | 220 | 224 | 4 | 0.38 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 53 | 225 | 240 | 4 | 0.36 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 109 | 545 | 256 | 5 | 0.71 | 0 |
@@ -67,16 +67,16 @@ nothing in its way.
 | 34 | Rhan-Tegoth | 17/8/16 | 5 | 5100 | 96 | 1089 | 432 | 10 | 0.50 | 0 |
 | 35 | Cthulhu | 17/8/16 | 5 | 6050 | 96 | 1184 | 432 | 10 | 0.55 | 0 |
 | 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 233 | 1426 | 432 | 10 | 0.66 | 0 |
-| 37 | Hastur | 17/8/16 | 5 | 7700 | 180 | 1067 | 432 | 10 | 0.49 | 0 |
+| 37 | Hastur | 17/8/16 | 5 | 7700 | 178 | 1067 | 432 | 10 | 0.49 | 0 |
 | 38 | Zkauba the Wizard | 19/9/19 | 5 | 4150 | 122 | 1158 | 464 | 10 | 0.50 | 0 |
 | 39 | The Thing Beyond Erich Zann's Window | 20/9/19 | 5 | 5500 | 87 | 1192 | 480 | 10 | 0.50 | 0 |
 | 40 | The Other Gods | 19/9/19 | 5 | 3700 | 57 | 713 | 464 | 10 | 0.31 | 0 |
 | 41 | The Daemon Pipers | 19/9/19 | 5 | 3900 | 60 | 833 | 464 | 10 | 0.36 | 0 |
-| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 228 | 1373 | 464 | 10 | 0.59 | 0 |
+| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 220 | 1450 | 464 | 10 | 0.63 | 0 |
 | 43 | The Ancient Ones | 19/9/19 | 5 | 5750 | 83 | 618 | 464 | 10 | 0.27 | 0 |
 | 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 210 | 1312 | 464 | 10 | 0.57 | 0 |
 | 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 128 | 1155 | 464 | 10 | 0.50 | 0 |
-| 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 187 | 1093 | 464 | 10 | 0.47 | 0 |
+| 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 185 | 1146 | 464 | 10 | 0.49 | 0 |
 | 47 | Azathoth | 19/9/19 | 5 | 15075 | 410 | 3247 | 464 | 10 | 1.40 | 0 |
 
 Bounds held by the test: each non-exempt boss finishes within 6 to 450 seconds, and costs at most 1.5 lives (a colossus, 2; a Great Old One or an Outer God, 1.35), and the bot does not die, subject to the named pressure exceptions below.
@@ -88,8 +88,8 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 30/30/30 | 10 | 650 | 6 | 16 | 640 | 4 | 0.01 | 0 |
-| 2 | Charles le Sorcier | 30/30/30 | 10 | 800 | 7 | 22 | 640 | 4 | 0.01 | 0 |
+| 1 | Dr. Muñoz | 30/30/30 | 10 | 650 | 6 | 53 | 640 | 4 | 0.03 | 0 |
+| 2 | Charles le Sorcier | 30/30/30 | 10 | 800 | 9 | 27 | 640 | 4 | 0.02 | 0 |
 | 3 | The Outsider | 30/30/30 | 10 | 1150 | 7 | 16 | 640 | 4 | 0.01 | 0 |
 | 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 5 | 27 | 640 | 4 | 0.02 | 0 |
 | 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 10 | 38 | 640 | 5 | 0.02 | 0 |
@@ -131,10 +131,10 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 41 | The Daemon Pipers | 30/30/30 | 10 | 3900 | 28 | 376 | 640 | 10 | 0.12 | 0 |
 | 42 | Nyarlathotep | 30/30/30 | 10 | 5150 | 59 | 353 | 640 | 10 | 0.11 | 0 |
 | 43 | The Ancient Ones | 30/30/30 | 10 | 5750 | 44 | 508 | 640 | 10 | 0.16 | 0 |
-| 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 72 | 422 | 640 | 10 | 0.13 | 0 |
+| 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 72 | 421 | 640 | 10 | 0.13 | 0 |
 | 45 | 'Umr at-Tawil | 30/30/30 | 10 | 6350 | 59 | 478 | 640 | 10 | 0.15 | 0 |
 | 46 | Shub-Niggurath | 30/30/30 | 10 | 7650 | 104 | 646 | 640 | 10 | 0.20 | 0 |
-| 47 | Azathoth | 30/30/30 | 10 | 15075 | 171 | 1317 | 640 | 10 | 0.41 | 0 |
+| 47 | Azathoth | 30/30/30 | 10 | 15075 | 171 | 1313 | 640 | 10 | 0.41 | 0 |
 
 ## The opening
 
@@ -144,9 +144,9 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 650 | 41 | 124 | 176 | 4 | 0.27 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 42 | 176 | 208 | 4 | 0.32 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 237 | 224 | 4 | 0.41 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 650 | 41 | 121 | 176 | 4 | 0.26 | 0 |
+| 2 | Charles le Sorcier | 3/1/3 | 1 | 800 | 52 | 91 | 208 | 4 | 0.17 | 0 |
+| 3 | The Outsider | 4/2/4 | 2 | 1150 | 41 | 220 | 224 | 4 | 0.38 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 53 | 225 | 240 | 4 | 0.36 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 109 | 545 | 256 | 5 | 0.71 | 0 |

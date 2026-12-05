@@ -20,7 +20,6 @@ export const SWARM = {
   scatter: { reach: 0.32, speed: 1.6, decay: 4 }, // a wound: members this near where it landed are thrown off it at this speed, slowing
   kill: { reach: 0.22, least: 1 }, // the killing blow: the members this near its path die where they stand, and at least this many
   flee: { speed: 3.4, after: [0.18, 0.5] as const, rate: 1.35 }, // the swarm dead: the rest flee outward and fall, each after so long; their death played this much faster
-  lantern: { reach: 1.7, push: 0.3 }, // a lit lantern this near (on the ground's plane) parts them: each pushed off it, the nearer the more
   steps: 9, // footfalls a second the swarm lays at most (prints, dust and sound), however many feet come down
   print: 0.028, // a rat's print, metres across
 };

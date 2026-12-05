@@ -64,10 +64,19 @@ export interface FarRead {
   from: number; to: number; // metres over which it takes hold
   sheen: number; // the light on it caught along its back and its edges, as a coat's pale tips catch the moon: a share of that light laid over
   glow: number; // its lit points' light blurred over the body they lie in, as the eye blurs points of light far off: a share of `halos.rgb`
-  marks: number; // metres out to which its lit texels and the halos at its lights keep their light (in place of LIGHT.eyes' 22)
+  marks: number; // metres out to which its lit texels and the halos at its lights keep their light (in place of LIGHT.eyes' 22; 0: those)
   halos?: { prefix: string; rgb: readonly [number, number, number]; size: number }; // the anchors that wear a halo (`eye` for eyes), its colour, metres across
 }
 export const FAR_READ: Readonly<Record<string, FarRead>> = {
-  rat_swarm: { from: 4, to: 12, sheen: 1.15, glow: 0, marks: 30, halos: { prefix: 'eye', rgb: [0.3, 0.045, 0.03], size: 0 } }, // the grey-tipped backs and the red eyes of the frames
-  being_from_beyond: { from: 7, to: 20, sheen: 0.12, glow: 0.42, marks: 44, halos: { prefix: 'tip', rgb: [0.5, 0.34, 0.86], size: 0.12 } }, // its motes and stirred ink, and the lit drops at its threads' ends
+  rat_swarm: { from: 4, to: 12, sheen: 1.15, glow: 0, marks: 0 }, // the grey-tipped backs (2026-12-04: the frames' red eyes are gone, lit of nothing in the tale)
+  being_from_beyond: { from: 7, to: 20, sheen: 0.6, glow: 0, marks: 0 }, // its wet skin catching the light (2026-12-04: its lit motes and the drops at its threads' ends are gone: the tale gives it no light)
+};
+
+/**
+ * By form: the colour (0..1) of a model's eyes in the dark, where its tale gives them a colour its painted frames do not (2026-12-04, the
+ * author: "don't invent anything"), in place of REVIEWED_GLINTS' (measured off the frames); `null`: none. The glint itself is the game's.
+ */
+export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number, b: number] | null>> = {
+  ghoul: [0.72, 0.15, 0.09], // "glaring red eyes", "bloodshot eyes" ("Pickman's Model"), where its frames have small pale ones
+  charles_le_sorcier: null, // "twin caves of abysmal blackness" ("The Alchemist"): no light in them, where his frames have magenta ones in a hood
 };

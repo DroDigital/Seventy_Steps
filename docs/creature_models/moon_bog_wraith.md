@@ -1,5 +1,10 @@
 # The moon-bog wraith: the bodiless plan (`form`)
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** The tale's wraiths are "airy beings in white,
+> half-indeterminate", "waving translucent arms": no face and no light of their own. The face ribbon, the arms' glow and the lantern of
+> its veil are gone; it is white cloth and its shadow (data/formTuning.ts). What follows is the sheet as built on 2026-12-02; where it
+> names its face or its light, this note stands over it.
+
 Phase 3's bodiless creature, and the first `form` (docs/CREATURE_MODELS.md, "The formats"). Its tools: `tools/creatures/creatures/
 moon_bog_wraith.py` (its skeleton, ribbons, layers), `_clips.py`, `_paint.py`; the plan's own `formkit.py` (rows of two skinned points),
 `formbuild.py` (what `build.py` does for a form), `formhit.py` (nothing through itself, swung), `formcheck.py` (what `check.py` holds it

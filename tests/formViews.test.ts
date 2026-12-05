@@ -1,7 +1,7 @@
 /**
  * The bodiless plan (docs/CREATURE_MODELS.md "The formats": `form`; docs/creature_models/moon_bog_wraith.md): its ribbons laid out
  * as strips from the file (render/models/formRibbons.ts), and what it has beside them (formViews.ts): a blow parts its veils where it
- * passed and they close again, nothing cut and nothing bled; its light where its file names it; and all of it gone up as mist when it dies.
+ * passed and they close again, nothing cut and nothing bled; no light of its own (2026-12-04: its tale gives it none); and all of it gone up as mist when it dies.
  */
 
 import { readFileSync } from 'node:fs';
@@ -41,7 +41,7 @@ describe('the bodiless plan', () => {
     expect(laid.tips.length, 'its hems and sleeves shed its mist').toBeGreaterThanOrEqual(8);
   });
 
-  it('a blow parts its veils where it passed and they close again; its light is where its file says; it dies into mist', () => {
+  it('a blow parts its veils where it passed and they close again; it has no light of its own; it dies into mist', () => {
     const on: Record<string, (e: unknown) => void> = {};
     const c = {
       transform: new Map([[1, { pos: { x: 0, y: 0, z: -3 }, yaw: 0 }], [2, { pos: { x: 0, y: 0, z: 0 }, yaw: 0 }]]),
@@ -64,8 +64,7 @@ describe('the bodiless plan', () => {
     const gap = (): number => rows[SKIN_WOUNDS.at * 4 + 3];
 
     draw(1); // (a form is known once drawn)
-    expect(halos.length, 'a face and two palms').toBe(3);
-    for (const h of halos) expect(h.slice(3).map((v) => Math.round(v * 255))).toEqual([0x2b, 0xff, 0xa0]);
+    expect(halos.length, 'no light of its own: its tale gives it none (2026-12-04)').toBe(0);
     expect(gap()).toBe(0);
     on.Hit({ attacker: 1, target: 2, outcome: 'hit', damage: 20, lingering: false });
     draw(1.02); // (the frame that sees the blow lays the gap, opening from nothing)
@@ -78,8 +77,5 @@ describe('the bodiless plan', () => {
     motes = 0;
     draw(5, 0.1);
     expect(motes, 'it unravels into mist as it dies').toBeGreaterThanOrEqual(FORM_FX.mist.death);
-    halos.length = 0;
-    draw(6, 0.9);
-    expect(halos.length, 'its light goes out as it goes').toBe(0);
   });
 });

@@ -4,8 +4,7 @@ import type { StoryTable } from '..';
 
 export const DE_BLOWS: StoryTable = {
   dr_munoz: {
-    "The cold comes in a breath of three. Step wide of the middle one, and the others pass you by.": "Die Kälte kommt in einem Hauch zu dreien. Haltet weiten Abstand vom mittleren, und die anderen ziehen an euch vorbei.",
-    "A physician's cut, quick and narrow, then the point. Guard the cut; roll the thrust that follows it.": "Ein Schnitt des Arztes, schnell und schmal, dann die Spitze. Blockt den Schnitt; rollt beim Stoß, der ihm folgt.",
+    "His ice-cold hand sweeps across, then the other comes flat at your chest. Guard the sweep; roll the hand that follows.": "Seine eiskalte Hand fährt quer herüber, dann kommt die andere flach gegen eure Brust. Blockt das Fegen; rollt bei der Hand, die folgt.",
     "His hand is cold and slow, and it does not let go. It reaches wide: roll back from it, not aside.": "Seine Hand ist kalt und langsam, und sie lässt nicht los. Sie greift weit: Rollt von ihr zurück, nicht zur Seite.",
     "The ammonia hangs low and spreads slowly. Walk out of it; it cannot keep pace with you.": "Das Ammoniak hängt tief und breitet sich langsam aus. Geht hinaus; es kann nicht mit euch Schritt halten.",
     "The cold runs round the walls, then round again within. Stand in toward the middle of the room until it has passed.": "Die Kälte läuft an den Wänden des Raums entlang, dann innen noch einmal herum. Tretet zur Mitte des Raums, bis sie vorüber ist.",

@@ -4,8 +4,8 @@ docs/creature_models/exham_troglodyte.md. Its body is the tale's: one of "the qu
 definitely human", of a line that had "descended as quadrupeds through the last twenty or more generations": a man's body carried as a
 beast's, on its knuckles and its flat feet. And the herd's beast, "evidently fattened on the coarse vegetables", one of the "fungous,
 flabby beasts" Delapore dreamed of: heavy and soft, its belly hanging, its flesh pale and mottled with what grows in the dark, its
-"flabby features" slack. The painted frames' pallor, bald head, large ears and ragged hide loincloth fill in what the tale leaves unsaid;
-their gaunt standing body does not bind it. Nothing explicit is modelled on the bare body.
+"flabby features" slack. The painted frames' pallor, bald head and large ears fill in what the tale leaves unsaid; their gaunt
+standing body does not bind it, nor their hide loincloth, which a beast of the pens is not given (2026-12-04). Nothing explicit is modelled on the bare body.
 
 A plantigrade biped (biped.py) whose rest pose is already on all fours: the trunk carried level, the long arms hanging straight down to
 the ground before it, the head held up on a short neck, the legs bent under the rump with the feet flat behind. So its arms' rest is

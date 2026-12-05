@@ -19,7 +19,7 @@ ID = 'ghoul'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.87, 0.484  # data/bodies.ts: hunched, scale 2.2
 TRIS = (3000, 1500, 700)
-EXTRA_TRIS = 60  # of the first level's: the crest and the rags, made by hand (extras)
+EXTRA_TRIS = 24  # of the first level's: the crest, made by hand (extras); its rags are gone (2026-12-04: its tale gives it no cloth)
 PAGE = 256
 SKINS = ['base', 'eldritch']
 DENSITY = {'head': 1.5, 'jaw': 1.4, 'earL': 1.3, 'earR': 1.3, 'handL': 1.2, 'handR': 1.2}  # texels to the metre, x the body's: where it is looked at
@@ -56,10 +56,6 @@ def _finger(dx, dz):
 
 # a finger: its knuckle, its bend, its claw's tip (the left hand; the thumb turns in)
 FINGERS = {'f1': _finger(0.85, 0.52), 'f2': _finger(0.45, 0.89), 'f3': _finger(-0.02, 1.0), 'th': _finger(-0.80, 0.60)}
-RAGS = {  # a strip of rag: where it hangs from, its middle, its end
-    'ragA': ((0.07, 1.00, 0.40), (0.08, 0.84, 0.42), (0.085, 0.68, 0.41)),
-    'ragB': ((-0.11, 0.88, 0.34), (-0.12, 0.74, 0.35), (-0.125, 0.61, 0.34)),
-}
 
 
 def mx(p):
@@ -87,10 +83,6 @@ def skeleton() -> Skeleton:
         sk.bone('shin' + side, 'thigh' + side, f(KNEE), f(HOCK))
         sk.bone('hock' + side, 'shin' + side, f(HOCK), f(FETLOCK))
         sk.bone('hoof' + side, 'hock' + side, f(FETLOCK), f(TOE))
-    for name, (a, b, c) in RAGS.items():
-        parent = 'chest' if name == 'ragA' else 'spine'
-        sk.bone(name, parent, a, b)
-        sk.bone(name + '2', name, b, c)
     return sk
 
 
@@ -150,11 +142,8 @@ def clay() -> Clay:
     left = _side()
     right = left.mirrored()
     c.extend(left).extend(right)
-    # unlike sides: the right shoulder carried lower and heavier, the left ear torn short, a growth on the left of the hump
+    # unlike sides: the right shoulder carried lower and heavier (the torn ear and the growth on the hump are gone, 2026-12-04: invented)
     c.ball('clavR', (-0.33, 1.225, 0.02), (0.18, 0.12, 0.16), k=0.06)
-    c.ball('chest', (0.14, 1.495, -0.08), (0.09, 0.06, 0.085), k=0.035)
-    c.ball('earL', (0.265, 1.70, 0.335), 0.08, k=0.004, cut=True)  # its tip bitten away
-    c.ball('earL', (0.12, 1.60, 0.35), 0.036, k=0.003, cut=True)  # and a notch
     # sockets for the eyes, the nostrils, the cleft of each hoof
     for s in (1, -1):
         c.ball('head', (0.092 * s, 1.335, 0.56), 0.038, k=0.006, cut=True)
@@ -200,17 +189,14 @@ PARTS = {  # what the game reads: a part's bones (a capsule is made about each f
     'handL': ['handL', 'f1L', 'f2L', 'f3L', 'thL'], 'handR': ['handR', 'f1R', 'f2R', 'f3R', 'thR'],
     'thighL': ['thighL'], 'thighR': ['thighR'],
     'shinL': ['shinL', 'hockL', 'hoofL'], 'shinR': ['shinR', 'hockR', 'hoofR'],
-    'rags': ['ragA', 'ragA2', 'ragB', 'ragB2'],
 }
 
 # Where it comes apart (docs/CREATURE_MODELS.md §11): 'kill' a part a killing cut may take with all that hangs from it; 'any' a part no blow of
-# its own uses, which may come off in the fight (an ear). Its cloth is never cut loose, and its hips are what the rest is cut from.
+# its own uses, which may come off in the fight (an ear). Its hips are what the rest is cut from.
 SEVER = {'chest': 'kill', 'head': 'kill', 'jaw': 'kill', 'earL': 'any', 'earR': 'any', 'armL': 'kill', 'armR': 'kill', 'foreL': 'kill', 'foreR': 'kill',
          'handL': 'kill', 'handR': 'kill', 'thighL': 'kill', 'thighR': 'kill', 'shinL': 'kill', 'shinR': 'kill'}
 
 CHAINS = [  # what never rests: each a run of bones, how stiffly it follows, how it is damped, how heavy it hangs, its idle sway (degrees, cycles a second)
-    {'bones': ['ragA', 'ragA2'], 'stiff': 38.0, 'damp': 5.0, 'weight': 1.0, 'sway': [5.0, 0.31]},
-    {'bones': ['ragB', 'ragB2'], 'stiff': 30.0, 'damp': 4.2, 'weight': 1.0, 'sway': [6.5, 0.23]},
     {'bones': ['earL'], 'stiff': 160.0, 'damp': 11.0, 'weight': 0.0, 'sway': [2.0, 0.9]},
     {'bones': ['earR'], 'stiff': 150.0, 'damp': 10.0, 'weight': 0.0, 'sway': [2.6, 0.71]},
     {'bones': ['jaw'], 'stiff': 90.0, 'damp': 7.0, 'weight': 0.35, 'sway': [1.6, 1.7]},
@@ -239,26 +225,9 @@ def solve(sk, ch):
     return limbs(sk).solve(sk, ch)
 
 
-def _strip(points, width, bones, taper=0.55, lift=(0.0, 0.0, 0.012)):
-    """A two-sided strip of cloth down `points` (its knot, its middle, its end), `width` across, each row riding the bone named for it."""
-    rows = []
-    for i, p in enumerate(points):
-        w = width * (1.0 if i < len(points) - 1 else taper) / 2
-        rows.append((np.asarray(p) + lift + [-w, 0, 0], np.asarray(p) + lift + [w, 0, 0]))
-    pts = np.array([q for row in rows for q in row])
-    names = [bones[i] for i in range(len(rows)) for _ in range(2)]
-    tris = []
-    for i in range(len(rows) - 1):
-        a, b, c, d = 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3
-        tris += [(a, c, b), (b, c, d)]
-    tris = np.array(tris)
-    back = tris[:, ::-1] + len(pts)  # its other face, on points of its own so each side takes its own light
-    return {'points': np.concatenate([pts, pts - np.asarray(lift) * 0.5]), 'tris': np.concatenate([tris, back]), 'bones': names + names}
-
-
 def extras(sk, body_p, body_t):
-    """What is added by hand to the finished body: the ragged ridge of bristle down the spine, and two strips of a grave's cloth."""
-    out = [_strip(RAGS['ragA'], 0.085, ['ragA', 'ragA2', 'ragA2']), _strip(RAGS['ragB'], 0.07, ['ragB', 'ragB2', 'ragB2'])]
+    """What is added by hand to the finished body: the ragged ridge of bristle down the spine."""
+    out = []
     # the crest: a saw-edged fin on the body's own middle line, from the nape over the hump to the loins
     mid = body_p[np.abs(body_p[:, 0]) < 0.07]
     stations = np.linspace(0.24, -0.44, 12)

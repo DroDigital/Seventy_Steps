@@ -137,11 +137,9 @@ describe('a body drawn as its model', () => {
       }
       MODEL_STEPS.own.delete(id);
       const expected = contactFrames(gait, speed, frames);
-      expect(expected.length, 'contacts in two and a half seconds').toBeGreaterThan(gait === 'walk' ? 10 : 16);
+      expect(expected.length, 'contacts in two and a half seconds').toBeGreaterThan(gait === 'walk' ? 4 : 6);
       expect(plays.map((p) => p.frame)).toEqual(expected.map((e) => e.frame));
-      const [hand, hoof] = [plays.filter((_, i) => expected[i].fore), plays.filter((_, i) => !expected[i].fore)];
-      expect(hand.length).toBeGreaterThan(0);
-      expect(Math.max(...hand.map((p) => p.gain)), 'a hand comes down softer than a hoof').toBeLessThan(Math.min(...hoof.map((p) => p.gain)));
+      expect(expected.every((e) => !e.fore), 'it goes on its hooves, "roughly bipedal" (2026-12-04): its hands hang clear of the ground').toBe(true);
       for (const p of plays) expect(p.set).toBe('stepStone'); // (the arena's flags)
     });
   }

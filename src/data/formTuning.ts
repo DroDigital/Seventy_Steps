@@ -8,19 +8,19 @@ export const FORM_FX = {
   /** The ribbons: a veil dithered as the game dithers what is partly there, frayed toward its tips by the texel. */
   veil: {
     fray: 0.45, // how ragged a strip's last third is: a texel's chance of being gone, at its tip
-    lantern: 0.55, // how far the lantern's light thins it (what is not of this world is troubled by it), at its brightest
-    flicker: 0.35, // and how much of that thinning flickers
+    lantern: 0, // how far the lantern's light thins it, at its brightest (2026-12-04: none; it was 0.55, but nothing in its tale is troubled by light)
+    flicker: 0, // and how much of that thinning flickers
     reveal: [0.12, 0.75] as readonly [number, number], // the lantern's light on it over which that thinning comes in
   },
   /** The distortion: its veils shimmer along their normals, more toward their tips (no pass of the screen's own). */
-  shimmer: { metres: 0.022, hertz: 1.7, lantern: 1.8 }, // at a tip; how much more in the lantern's light (shaders/formRibbon.ts)
+  shimmer: { metres: 0.022, hertz: 1.7, lantern: 0 }, // at a tip; how much more in the lantern's light (2026-12-04: none, as the veil) (shaders/formRibbon.ts)
   /** A blade passes through and parts the veils it crosses; they close again. Nothing is cut, nothing bleeds. */
   part: { width: 0.2, open: 0.06, close: 0.7, along: 0.75 }, // metres the gap opens to; seconds to open; to close; how far along the blade's path it runs
-  /** The light where a face would be and at its fingertips: a halo at each anchor the file names. */
+  /** A light at each anchor the file names, a halo (2026-12-04: the wraith's face and fingertips no longer: its tale gives it no light). */
   light: { spread: 0.05, gain: 1 },
   /** The matter: mist shed from its hems while it moves, a budget of it, and at its death all of it unravelled. */
   mist: {
-    rate: 2.2, // motes a second from each hem, while near enough to be seen
+    rate: 0, // motes a second from each hem, while near enough to be seen (2026-12-04: none; it was 2.2, a mist its tale does not give it)
     reach: 30, // metres from the eye past which it sheds none
     most: 40, // motes a frame, for all forms together
     life: [1.4, 2.4] as readonly [number, number],

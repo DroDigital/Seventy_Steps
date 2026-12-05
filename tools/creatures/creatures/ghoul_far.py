@@ -14,7 +14,7 @@ import numpy as np
 from keykit import Clip
 
 from ghoul_blows import polar, rest_keys
-from ghoul_clips import GAME, base
+from ghoul_clips import GAME, HANG_CURL, HANG_ROT, base
 
 
 def ghoul_bone(sk, mod):
@@ -32,7 +32,7 @@ def ghoul_bone(sk, mod):
     c.key(14 * k, ease='smooth', handR=np.array([-0.7, 0.22, 0.3]), handR_rot=(35, 0, 0), curlR=(55,), head=(10, -10, -4))
     c.key(19 * k, ease='smooth', handR=np.array([-0.74, 0.26, 0.62]), handR_rot=(15, 0, 0), curlR=(20,))
     c.key(25 * k, ease='smooth', hips=(-0.02, -0.06, 0.02), chest=(8, -10, 0), neck=(-13, -8, 0), head=(6, -6, -2), jaw=(0, 0, 0), handR=np.array([-0.7, 0.22, 0.34]), handR_rot=(30, 0, 0), curlR=(70,),
-          handL=hl, handL_rot=(0, 0, 0), spreadL=(0,), hips_rot=(0, 0, 0), spine=(0, 0, 0))
+          handL=hl, handL_rot=HANG_ROT, spreadL=(0,), hips_rot=(0, 0, 0), spine=(0, 0, 0))
     # it rears onto its haunches, the arm drawn back high behind its head, the other out before it; its eyes on its mark
     c.key(36 * k, ease='smooth', hips=(0.0, -0.02, -0.12), hips_rot=(-16, -8, 0), spine=(-8, -6, 0), chest=(-10, -14, -4), neck=(-4, 10, 0), head=(-10, 14, 2), jaw=(18, 0, 0),
           handR=polar(118, 0.7, 1.6), handR_rot=(-70, -60, 0), curlR=(70,), elbowR=(-0.8, -0.2, -0.5), handL=np.array([0.4, 0.85, 0.75]), handL_rot=(-30, 0, 0), spreadL=(12,),
@@ -45,7 +45,7 @@ def ghoul_bone(sk, mod):
     c.key(loose, ease='linear', hips=(0, -0.03, -0.04), hips_rot=(-8, 2, 0), spine=(-3, 2, 0), chest=(-2, 4, 1), neck=(-9, 11, 0), head=(-5, 25, 0), jaw=(26, 0, 0),
           handR=out + [0.01, 0.08, -0.26], handR_rot=(-55, 0, 0), curlR=(0,), spreadR=(14,), elbowR=(-0.8, -0.4, -0.4), handL=np.array([0.5, 0.6, 0.6]), handL_rot=(-10, 0, 0))
     c.key(loose + 7, ease='out', hips=(0.02, -0.08, 0.1), hips_rot=(4, 8, 0), spine=(5, 8, 0), chest=(12, 18, 3), neck=(-2, -8, 0), head=(-2, -10, 0), jaw=(10, 0, 0),
-          handR=np.array([-0.05, 0.55, 0.85]), handR_rot=(30, 20, 0), curlR=(10,), spreadR=(6,), elbowR=(-0.7, -0.5, -0.3), handL=hl + [0, 0, 0.05], handL_rot=(0, 0, 0), spreadL=(0,), earL=(8, 0, 0), earR=(8, 0, 0))
+          handR=np.array([-0.05, 0.55, 0.85]), handR_rot=(30, 20, 0), curlR=(10,), spreadR=(6,), elbowR=(-0.7, -0.5, -0.3), handL=hl + [0, 0, 0.05], handL_rot=HANG_ROT, spreadL=(0,), earL=(8, 0, 0), earR=(8, 0, 0))
     left = f - loose - 7
     c.key(loose + 7 + left * 0.34, ease='smooth', hips=(0, -0.05, 0.05), hips_rot=(2, 3, 0), spine=(2, 3, 0), chest=(6, 6, 0), neck=(0, -2, 0), head=(-2, 0, 0), jaw=(6, 0, 0),
           handR=np.array([-0.5, 0.5, 0.6]), handR_rot=(20, 0, 0), curlR=(6,), spreadR=(0,), elbowR=(-0.6, 0.1, -0.8), handL=hl + [0, 0, 0.03])
@@ -55,7 +55,6 @@ def ghoul_bone(sk, mod):
     c.mark(loose=loose, cry=int(30 * k))
     for a in ('hoofL', 'hoofR'):
         c.plant(a, 0, f)
-    c.plant('palmL', 0, int(26 * k))
     return c
 
 
@@ -66,7 +65,7 @@ def ghoul_glibber(sk, mod):
     hl, hr = b['handL'], b['handR']
     c = Clip('ghoul_glibber', f, base=b)
     c.key(0, **rest_keys(b))
-    # it comes up off its hands to all its height, the head thrown back as it fills its chest
+    # it rears up to all its height, the head thrown back as it fills its chest
     c.key(s0 * 0.3, ease='out', hips=(0, 0.02, -0.1), hips_rot=(-14, 0, 0), spine=(-8, 0, 0), chest=(-10, 0, 0), neck=(-2, 0, 0), head=(4, 0, 0), jaw=(6, 0, 0),
           handL=hl + [-0.15, 0.5, 0.1], handR=hr + [0.15, 0.5, 0.1], handL_rot=(40, 0, 0), handR_rot=(40, 0, 0), curlL=(30,), curlR=(30,))
     c.key(s0 * 0.66, ease='smooth', hips=(0, 0.05, -0.16), hips_rot=(-22, 0, 0), spine=(-10, 0, 0), chest=(-14, 0, 0), neck=(-12, 0, 0), head=(-22, 0, 0), jaw=(10, 0, 0),

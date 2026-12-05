@@ -1,17 +1,17 @@
 """
 Dr Muñoz's stagger and his fall (docs/CREATURE_MODELS.md §8), on the game's frames for them. Reeling, he is knocked back on his heels,
-the hands thrown up and the head snapped back; he steadies, puts a hand to the canister at his hip as if to be sure of it, and is upright
-again. His death is the cold failing ("the end … had come at last", "Cool Air"): struck, he goes rigid with his hands at his chest; the
-knees give and he sags onto them, the head dropping; he sways, and falls forward onto his face, one arm under him and the other flung
-out before him; the head turns to its side and he lies so, to melt (the death's own treatment, data/bossDeathsWaking.ts). Lying, he
-rests on the ground and not in it (biped.lowest).
+the hands thrown up and the head snapped back; he steadies, puts a hand flat to his breast, and is upright again. His death is the cold
+failing ("The end ... is here", his last note, "Cool Air"): struck, he goes rigid with his hands at his chest; the knees give and he
+sags onto them, the head dropping; he sways, and falls forward onto his face, one arm under him and the other flung out before him; the
+head turns to its side and he lies so, to melt (the death's own treatment, data/bossDeathsWaking.ts). Lying, he rests on the ground and
+not in it (biped.lowest).
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from biped_blow import point, reachable, rested, uncarried
+from biped_blow import reachable, rested, uncarried
 from keykit import Clip
 
 from dr_munoz_clips import GAME
@@ -30,7 +30,7 @@ def stagger(sk, mod):
           hangL=hl + [0.1, 0.3, 0.16], hangR=hr + [-0.12, 0.34, 0.14], curlL=(50,), curlR=(50,), wristL=(-30, 0, 0), wristR=(-30, 0, 0))
     c.key(12, ease='smooth', hips=(0.0, 0.0, -0.08), hips_rot=(-5, 4, 2), spine=(-4, 0, 0), chest=(-8, 6, -3), neck=(-4, 2, 0), head=(-12, 8, -6), jaw=(10, 0, 0),
           hangL=hl + [0.06, 0.24, 0.12], hangR=hr + [-0.1, 0.26, 0.12], curlL=(44,), curlR=(44,), wristL=(-24, 0, 0), wristR=(-24, 0, 0))
-    hand = point(mod, sk, {}, 'canister') - mod.base(sk, hang=False)['handL'] + hl + [0.02, 0.04, 0.03]  # the left hand to the canister
+    hand = np.array([0.07, 1.28, 0.16]) - mod.base(sk, hang=False)['handL'] + hl  # the left hand flat to his breast
     c.key(20, ease='smooth', hips=(0.0, -0.02, 0.0), hips_rot=(3, -2, 0), spine=(2, 0, 0), chest=(5, -6, 0), neck=(2, -4, 0), head=(8, -10, 2), jaw=(4, 0, 0),
           hangL=hand, hangR=hr + [-0.02, 0.06, 0.04], curlL=(30,), curlR=b['curlR'], wristL=(0, 0, 10), wristR=(0, 0, 0))
     c.key(27, ease='smooth', hips=(0.0, -0.01, 0.0), hips_rot=(1, 0, 0), chest=(2, -2, 0), head=(2, -3, 0), jaw=(0, 0, 0), hangL=hand, curlL=(30,))
@@ -48,7 +48,7 @@ def death(sk, mod):
     c = Clip('death', f, base=b)
     rest = dict(ZERO, clavL=(0, 0, 0), clavR=(0, 0, 0), handL=hl, handR=hr, footL=fl, footR=fr, footL_rot=b['footL_rot'], footR_rot=b['footR_rot'], curlL=b['curlL'],
                 curlR=b['curlR'], thumbL=b['thumbL'], thumbR=b['thumbR'], wristL=b['wristL'], wristR=b['wristR'], elbowL=b['elbowL'], elbowR=b['elbowR'],
-                kneeL=b['kneeL'], kneeR=b['kneeR'], toeL=(0,), toeR=(0,), drawn=(0,), held=(0,))
+                kneeL=b['kneeL'], kneeR=b['kneeR'], toeL=(0,), toeR=(0,))
     c.key(0, **rest)
     # struck: rigid, the hands drawn up to his chest, the head back
     rigid = dict(rest, hips=(0.0, 0.01, -0.03), chest=(-6, 0, 0), neck=(-4, 0, 0), head=(-14, 4, 0), jaw=(10, 0, 0), handL=np.array([0.1, 1.28, 0.24]),

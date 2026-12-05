@@ -16,7 +16,7 @@ export const SHOT_FORMS = [
   // eyes and faces
   'eyeball', 'trilobe', 'mask', 'lens',
   // the cast and the conjured
-  'orb', 'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag', 'rime',
+  'orb', 'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
   'page', 'dagger', 'quill', 'flask', 'phial', 'urn', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
@@ -78,7 +78,6 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   simon_orne: one('urn'), // the urn his dust was raised from
   edward_hutchinson: one('chainlink'), // linked iron, rimed
   whisperer: one('cylinder'), // Akeley's wax cylinder, the record that spoke in a voice that was not his
-  dr_munoz: one('rime'), // the cold let out of his nozzle, "a rush of cool air" (2026-12-04: the pump's frosted cog read as a thrown machine part once loosed from a nozzle)
   terrible_old_man: one('coin'), // the old Spanish gold he sold for the things that he feared
   zkauba: one('key'), // the Silver Key, in the hand of Yaddith's wizard
   nasht_kaman_thah: one('brand'), // the torches of the Cavern of Flame

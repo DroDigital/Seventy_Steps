@@ -34,7 +34,7 @@ describe('the choice of a standard enemy with blows of its own', () => {
     expect(AFAR.sort()).toEqual(['ghoul_bone', 'ghoul_glibber']);
     expect(isAfar('projectile')).toBe(false);
     expect(isAfar('roar')).toBe(false);
-    expect(isAfar('munoz_chill')).toBe(false); // (a horror's are its script's)
+    expect(isAfar('charles_vial')).toBe(false); // (a horror's are its script's)
   });
 
   it('chooses by distance: jaws and claws in reach, the bound across a few paces, the bone and the cry beyond', () => {

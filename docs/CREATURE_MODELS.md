@@ -52,9 +52,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   its model by default; none is yet.
 - **Added (2026-12-04)**: the Hound's dive from the air (`hound_dive`, a blow's `aloft` frames), the author asking for a flying
   attack; its clip and proof are in its sheet. The Mi-Go walk on Earth (`fliesIn`).
-- **Phase 5 is begun, on paper**: the review tables for Charles le Sorcier and the Outsider (`docs/CREATURE_REVIEWS.md` §3 and §4,
-  the tales checked against Wikisource), sent before anything of either is keyed, as §9 asks. Six choices are the author's (the
-  section's end): Charles's face and staff, his fire, his dagger, the Outsider's stumble and its shriek. The bodies follow the answer.
+- **Phase 5 is built** (2026-12-04): the six choices were left to me under the author's rule, "everything should be highly lore
+  accurate, don't invent anything (counts for every entity)" (§3, and docs/DECISIONS.md). Charles le Sorcier is the tale's man, not
+  his frames' hooded caster; the Outsider is its tale's thing in the glass, dressed from its frames. Each has its sheet in
+  `creature_models/`. The creatures built before were audited by the same rule and rebuilt.
 
 ## Brief (holds for every phase)
 
@@ -483,6 +484,13 @@ a phase's number says when it is due, because nothing made yet needs it.
 | `?bestiary` | **Carried**: the body turning through its clips. |
 
 ## The ghoul
+
+> **Amended 2026-12-04 (nothing invented, §3).** Where the painted frames and the tale part, the tale wins: the ghoul is "roughly
+> bipedal, ... a forward slumping": it walks and runs on its half-hooved feet, slumped, its long arms hanging with the claws just off
+> the ground (a fall and a pounce still put its hands down); its eyes are the tale's "glaring red eyes", painted red, and their glint in
+> the dark is red (data/creatureFx.ts `MODEL_EYES`), with no light of their own. The rags (no tale gives it cloth), the bitten and
+> notched ear and the growth on the hump (the build's) are gone. What follows is the sheet and the passes as they were; where they
+> name those, this note stands over them.
 
 ### Sheet (§12.1)
 

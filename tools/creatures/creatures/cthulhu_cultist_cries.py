@@ -1,7 +1,7 @@
 """
 The cultist's cries (docs/CREATURE_MODELS.md §8; data/foeMovesLesser.ts), what it does from afar on the mind. The chant: the ring's
 "well-drilled chorus of hoarse voices" ("The Call of Cthulhu", II), which it cannot pronounce; its arms go up and out to the sky, the
-knife's point up, and it sways from its left to its right as the ring moved, its mouth at the words, its head thrown back. The howl:
+fists up, and it sways from its left to its right as the ring moved, its mouth at the words, its head thrown back. The howl:
 the frenzy's "howls and squawking ecstasies"; it sinks, drawing its breath, then rears up with its chest flung out, its arms thrown
 down and back and its head back, and bellows until it shakes. Each takes the mind over the game's window for it (`sanity`), and its
 feet stay where they stand.
@@ -37,7 +37,7 @@ def cultist_chant(sk, mod):
                  elbowL=(0.9, -0.3, -0.3), elbowR=(-0.9, -0.3, -0.3), wristL=(-30, 0, 0), wristR=(-50, 0, 0), curlL=(10,), thumbL=(0,), curlR=(84,), thumbR=(48,))
     c.key(s0 * 0.45, ease='smooth', **lift(open_, [0.36, -0.06, 0.18], [-0.34, -0.02, 0.2]))  # the arms come up and out before it
     raised = dict(open_, chest=(-12, 0, 0), neck=(-10, 0, 0), head=(-24, 0, 0), jaw=(16, 0, 0), elbowL=(1.0, -0.2, -0.2), elbowR=(-1.0, -0.2, -0.2))
-    c.key(s0 - 4, ease='smooth', **lift(raised, [0.34, 0.38, 0.12], [-0.32, 0.4, 0.14]))  # up and out to the sky, the knife's point up
+    c.key(s0 - 4, ease='smooth', **lift(raised, [0.34, 0.38, 0.12], [-0.32, 0.4, 0.14]))  # up and out to the sky, the fists up
     c.key(s1 + 2, ease='smooth', **lift(raised, [0.36, 0.36, 0.1], [-0.34, 0.38, 0.12]))
     c.key(s1 + 16, ease='smooth', **lift(dict(open_, head=(-6, 0, 0), jaw=(6, 0, 0)), [0.3, -0.16, 0.14], [-0.28, -0.14, 0.18]))
     c.key(f, ease='smooth', **rest)

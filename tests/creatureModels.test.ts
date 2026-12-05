@@ -51,7 +51,7 @@ describe('the creatures that have a model', () => {
       expect(m, `${id} has a model`).toBeDefined();
       expect(far.from, 'nothing changes within a few metres').toBeGreaterThanOrEqual(3);
       expect(far.to).toBeGreaterThan(far.from);
-      expect(far.marks, 'its lights carry further than LIGHT.eyes, or it would not be needed').toBeGreaterThan(22);
+      if (far.glow > 0 || far.halos) expect(far.marks, 'its lights carry further than LIGHT.eyes, or it would not be needed').toBeGreaterThan(22);
       if (far.halos) expect(m!.anchors.some((a) => a.name.startsWith(far.halos!.prefix)), `${id} has ${far.halos.prefix} anchors`).toBe(true);
     }
   });

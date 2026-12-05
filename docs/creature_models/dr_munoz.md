@@ -1,5 +1,15 @@
 # Dr Muñoz
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** "Cool Air" gives him no knife and no device: the canister,
+> its hose, nozzle and cock, the amputating knife and the rime at his beard and cuffs are gone, and with them the chill he shot from the
+> nozzle (`munoz_chill`, cut: nothing of his looses a bolt). His blows are his "ice-coldness ... of his bloodless-looking hands": the
+> touch (`munoz_touch`, the right hand swept flat across, the scalpel's place and numbers) runs on into the hand at the chest
+> (`munoz_chest`, the left palm driven flat at the breast, "sounded my chest": the incision's place and numbers), and the clasp. The
+> ammonia and the cold running round the walls are his rooms' ("an absorption system of ammonia cooling"): he steps back from the
+> fumes, his forearm before his face, and draws his coat about him while the cold runs. He is a `brute` now, not a `caster`. His
+> coat's skirts are in `dr_munoz_coat.py`. What follows is the sheet as built on 2026-12-03; where it names the gear or the cut blows,
+> this note stands over it.
+
 Phase 4 (docs/CREATURE_MODELS.md §15), by §12's method and §9's table (docs/CREATURE_REVIEWS.md §1, decided 2026-12-02): the first
 horror met, the first drawn as a body. A short physician in a grey three-piece suit, his apparatus at his hip, a knife in his
 breast pocket. His files: `tools/creatures/creatures/dr_munoz*.py` (the body, its gear, its clips, blows, fall and page), his blows'

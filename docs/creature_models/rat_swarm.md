@@ -1,5 +1,10 @@
 # The rat swarm
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** The torn ear, the bite, the mange, the scar and the eyes'
+> red glint were the build's, not the tale's: they are gone, the eyes are black beads, and the swarm keeps no light of its own
+> (data/creatureFx.ts FAR_READ: its backs' sheen alone). What follows is the sheet as built on 2026-12-02; where it names those, this
+> note stands over it.
+
 Phase 3 (docs/CREATURE_MODELS.md §15), by §12's method: the first body of the plan `swarm` ("The formats": `members`). One small
 jointed rat, drawn as ten members of one creature, every member a row of the same batch: one draw a level of detail for the whole
 swarm. Its files: `tools/creatures/creatures/rat_swarm*.py` (the rat), `src/render/models/modelSwarm.ts` (where each member is,

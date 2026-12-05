@@ -47,7 +47,7 @@ export const ES_CREATURESMORE: StoryTable = {
   being_from_beyond: {
     "Being from Beyond": "Ser del más allá",
     "From Beyond": "Desde el más allá",
-    "What Tillinghast's resonator brought into sight: an inky jelly afloat at a man's chest, never still, quivering, trailing threads of itself, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.": "Lo que el resonador de Tillinghast hizo visible: una gelatina de tinta que flota a la altura del pecho, nunca quieta, temblorosa, arrastrando hilos de sí misma, que se lanza con toda su masa sobre lo que devora. Solo la ve una mente que no encuentra descanso.",
+    "What Tillinghast's resonator brought into sight: an inky jelly afloat at a man's chest, never still, quivering, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.": "Lo que el resonador de Tillinghast hizo visible: una gelatina de tinta que flota a la altura del pecho, nunca quieta, temblorosa, que se lanza con toda su masa sobre lo que devora. Solo la ve una mente que no encuentra descanso.",
   },
   thousand_young: {
     "Thousand Young of Shub-Niggurath": "Mil Retoños de Shub-Niggurath",

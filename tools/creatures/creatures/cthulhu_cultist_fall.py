@@ -1,7 +1,7 @@
 """
 The cultist's stagger and its fall (docs/CREATURE_MODELS.md §8), on the game's frames for them. Reeling, it is knocked up out of its
-crouch and back on its heels, the knife arm flung out wide to its right and the left hand clutched to its chest, its head snapped
-back; it hunches, shakes its head, and is in its crouch again. Its death: struck, it rears up rigid, the knife arm flung up and out;
+crouch and back on its heels, the right arm flung out wide and the left hand clutched to its chest, its head snapped
+back; it hunches, shakes its head, and is in its crouch again. Its death: struck, it rears up rigid, the right arm flung up and out;
 its knees buckle and it drops back onto its haunches; it topples onto its back with its arms thrown wide, the knees still up; its
 head rolls to its right and one knee falls out to its side. Lying, it rests on the ground and not in it (biped.lowest), and it lies
 out of its crouch (its carriage taken back out): a body on its back lies flat.
@@ -70,7 +70,7 @@ def death(sk, mod):
                 curlR=b['curlR'], thumbL=b['thumbL'], thumbR=b['thumbR'], wristL=b['wristL'], wristR=b['wristR'], elbowL=b['elbowL'], elbowR=b['elbowR'],
                 kneeL=b['kneeL'], kneeR=b['kneeR'], toeL=(0,), toeR=(0,))
     c.key(0, **rest)
-    # struck: it rears up rigid, the knife arm flung up and out, the left hand clawing at the wound
+    # struck: it rears up rigid, the right arm flung up and out, the left hand clawing at the wound
     rigid = uncarried(mod, dict(rest, hips=(0.0, 0.03, -0.04), chest=(-8, 6, 4), neck=(-4, 0, 0), head=(-20, 10, 6), jaw=(32, 0, 0),
                                 handL=np.array([0.1, 1.18, 0.26]), handR=np.array([-0.58, 1.3, 0.08]), curlL=(66,), elbowR=(-0.4, -0.8, -0.4), wristR=(-30, 0, 0)), 0.6)
     c.key(7, ease='out', **rigid)

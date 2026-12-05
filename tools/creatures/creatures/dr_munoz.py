@@ -2,11 +2,10 @@
 Dr Muñoz ("Cool Air"): his skeleton, his clay and what the game reads of his body. The sheet is docs/creature_models/dr_munoz.md, his
 table docs/CREATURE_REVIEWS.md (decided 2026-12-02). The tale's man: "short but exquisitely proportioned, and clad in somewhat formal
 dress of perfect cut and fit", a "short iron-grey full beard", "an old-fashioned pince-nez", the "lividly inclined complexion"; the painted
-frames' grey three-piece suit and wild grey hair, 1.69 m to the crown. On him, as decided: a canister at the left hip worn over the coat
-on a belt, two rimed lines from it up to the left shoulder, a short hose from its foot to a brass nozzle clipped on its face (the game's
-first design, and the bestiary's "ammonia engine to cool his own flesh"); an amputating knife in the coat's inner breast pocket, which
-the right hand draws. The knife, the nozzle and the hose are bones the solver places each frame (`solve`): put away, or carried in the
-hand that holds them, as a clip's `drawn` and `held` say. A plantigrade biped (biped.py) carried upright; his left is +x, he faces +z.
+frames' grey three-piece suit and wild grey hair, 1.69 m to the crown. Nothing else is on him: the tale gives him no device and no
+instrument (2026-12-04, the author: "don't invent anything"; the canister, its lines, the hose, the brass nozzle and the amputating
+knife of the game's first design are gone). His cold is his rooms', made by "an absorption system of ammonia cooling"; what is his own
+is "the ice-coldness ... of his bloodless-looking hands". A plantigrade biped (biped.py) carried upright; his left is +x, he faces +z.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ ID = 'dr_munoz'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.8, 0.36  # data/bodies.ts: humanoid, scale 2
 TRIS = (8200, 4000, 1800)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
-EXTRA_TRIS = 380  # of the first level's: the coat's skirts, the knife, the nozzle and the hose, made by hand (extras)
+EXTRA_TRIS = 120  # of the first level's: the coat's skirts, made by hand (extras)
 PAGE = 512  # a horror's page
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
@@ -51,37 +50,12 @@ SKIRTS = [  # the coat's skirts, hung from the hips: the thighs push them (biped
 ]
 PUSHES = {'skirtL': ('front', 1.0, 4.0), 'skirtR': ('front', 1.0, 4.0), 'skirtB': ('back', 0.85, 4.0)}
 
-# the right hand's knife: an amputating knife, its grip closed in the fist (a hammer grip, the blade out of the thumb's side, the edge down)
-_ALONG, _ACROSS, _PALM = anatomy.frame_of(J, 'R')
-_WR, _KN = np.array(J['wrist']) * [-1, 1, 1], np.array(J['knuckle']) * [-1, 1, 1]
-GRIP = _WR + (_KN - _WR) * 0.9 + _PALM * 0.024
-BLADE = 0.21
-TIP = GRIP + _ACROSS * (0.05 + BLADE)
-POCKET = np.array([0.07, 1.34, 0.055])  # where the grip sits put away: in the coat's inner breast pocket at his left, the blade down within (its point clear of the waistcoat's front as his chest turns)
-# the left hand's nozzle: a brass nozzle, its grip in the fist, its mouth out of the thumb's side
+# the left hand's frame, for its palm
 _AL, _AC, _PL = anatomy.frame_of(J, 'L')
-_WL, _KL = np.array(J['wrist']), np.array(J['knuckle'])
-NGRIP = _WL + (_KL - _WL) * 0.88 + _PL * 0.022
-NOZZLE = 0.15  # from the grip to the mouth
-MOUTH = NGRIP + _AC * NOZZLE
-NBACK = NGRIP - _AC * 0.04  # where the hose joins it
-CAN = np.array([0.255, 0.95, -0.07]) * [1, 1, 1]  # the canister's middle, worn at the left hip over the coat
-CAN_R, CAN_H = 0.052, 0.2
-OUTLET = CAN + [0.012, -CAN_H / 2 - 0.01, 0.035]  # the hose leaves its foot
-CLIP = CAN + [0.03, -0.02, CAN_R + 0.016]  # the nozzle clipped on its face, mouth up
-COCK = CAN + [-0.01, -0.06, CAN_R + 0.01]  # the drain cock on its face, below the clip
-HOSE = 0.3  # each of the hose's two lengths
-
-
-def _gear(sk):
-    sk.bone('knife', 'chest', tuple(GRIP), tuple(TIP), kin=('handR',))
-    sk.bone('hose1', 'hips', tuple(OUTLET), tuple(OUTLET + [0.0, -HOSE, 0.0]))
-    sk.bone('hose2', 'hose1', tuple(OUTLET + [0.0, -HOSE, 0.0]), tuple(OUTLET + [0.0, -2 * HOSE, 0.0]))
-    sk.bone('nozzle', 'hips', tuple(NGRIP), tuple(MOUTH), kin=('handL', 'hose2'))
 
 
 def skeleton():
-    return biped.skeleton(J, cloth=SKIRTS, extra=_gear)
+    return biped.skeleton(J, cloth=SKIRTS)
 
 
 def _arm(c, s):
@@ -112,26 +86,6 @@ def _leg(c, s):
     c.ball('foot' + s, f(J['ankle']) + f((0.0, -0.01, 0.0)), (0.044, 0.04, 0.05), k=0.014)  # the shoe's quarter about the ankle
 
 
-def _gear_clay(c):
-    """The canister, its two lines up to the shoulder, its belt; worn over the coat at his left hip."""
-    c.cone('hips', CAN + [0, -CAN_H / 2, 0], CAN + [0, CAN_H / 2, 0], CAN_R, CAN_R, k=0.008)
-    c.ball('hips', CAN + [0, CAN_H / 2, 0], (CAN_R * 0.95, 0.022, CAN_R * 0.95), k=0.008)  # its domed top
-    c.ball('hips', CAN + [0, -CAN_H / 2, 0], (CAN_R * 0.9, 0.016, CAN_R * 0.9), k=0.006)
-    c.cone('hips', CAN + [0, -0.03, CAN_R - 0.004], CAN + [0, -0.07, CAN_R + 0.006], 0.012, 0.009, k=0.004)  # the drain cock's barrel
-    c.cone('hips', _s((0.0, 0.93, 0.0)) + np.array([0.165, 0.0, 0.07]), _s((0.0, 0.93, 0.0)) + np.array([0.2, 0.0, -0.06]), 0.02, 0.02, k=0.012)  # the belt's strap
-    top = CAN + [0.0, CAN_H / 2 + 0.01, 0.0]
-    for dx in (-0.012, 0.016):  # the two lines: up out of its top, over the hip and the waist, to the shoulder's front
-        a = top + [dx, 0.0, 0.0]
-        b = np.array(_s((0.2, 1.08, 0.115))) + [dx, 0.0, 0.0]
-        d = np.array(_s((0.17, 1.27, 0.132))) + [dx * 0.8, 0.0, 0.0]
-        e = np.array(_s((0.15, 1.4, 0.07))) + [dx * 0.6, 0.0, 0.0]
-        c.cone('hips', a, a + (b - a) * 0.5, 0.0095, 0.0095, k=0.004)
-        c.cone('spine', a + (b - a) * 0.5, b, 0.0095, 0.0095, k=0.004)
-        c.cone('spine', b, b + (d - b) * 0.4, 0.0095, 0.0095, k=0.004)
-        c.cone('chest', b + (d - b) * 0.4, d, 0.0095, 0.0095, k=0.004)
-        c.cone('chest', d, e, 0.0095, 0.009, k=0.004)
-
-
 def clay() -> Clay:
     c = Clay()
     # a slight, upright trunk in a coat of perfect cut: buttoned at the waist, the waistcoat and the shirt's front in its V
@@ -160,7 +114,6 @@ def clay() -> Clay:
     _arm(c, 'R')
     _leg(c, 'L')
     _leg(c, 'R')
-    _gear_clay(c)
     return c
 
 
@@ -181,12 +134,6 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'muzzle': ('head', _s((0.0, 1.594, 0.124))),
     'mouth': ('jaw', _s((0.0, 1.543, 0.1))),
     'brow': ('head', _s((0.0, 1.668, 0.097))),
-    'knifeTip': ('knife', tuple(TIP)),
-    'nozzle': ('nozzle', tuple(MOUTH)),  # where his cold leaves (munoz_chill: the simulation looses its bolts there)
-    'cock': ('hips', tuple(COCK)),  # what the ammonia is let out of (munoz_ammonia)
-    'clip': ('hips', tuple(CLIP + [0.0, 0.0, 0.03])),  # where the left hand takes the nozzle from and gives it back
-    'canister': ('hips', tuple(CAN + [0.0, CAN_H / 2 + 0.03, 0.0])),  # its top, where the left hand steadies it
-    'pocket': ('chest', tuple(POCKET + [0.0, 0.02, 0.07])),  # the coat's breast, where the right hand draws the knife from
     'palmL': ('handL', tuple(np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.5 + _PL * 0.02)),
     'palmR': ('handR', mx(np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.5 + _PL * 0.02)),
     'heelL': ('footL', (J['ankle'][0], 0.0, J['heel'])),
@@ -198,8 +145,8 @@ ANCHORS = {  # a named point on a bone, in the rest pose
 }
 
 KIND = 'horror'  # (check.py's budget: a horror's, 8,000 to 20,000 triangles on a 512 px page)
-STRIKES = {'munoz_scalpel': ('knifeTip',), 'munoz_incision': ('knifeTip',), 'munoz_clasp': ('palmL',)}  # what delivers each blow (check.py)
-LOOSES = {'munoz_chill': 'nozzle'}  # where his bolts leave, on the frame the simulation looses them (check.py)
+STRIKES = {'munoz_touch': ('palmR',), 'munoz_chest': ('palmL',), 'munoz_clasp': ('palmL',)}  # what delivers each blow: his hands (check.py)
+LOOSES = {}  # he throws nothing
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}  # (a step aside plays the gaits, modelPlayer.ts)
 
 PARTS = {
@@ -211,9 +158,6 @@ PARTS = {
     'armL': ['armL'], 'armR': ['armR'],
     'foreL': ['foreL'], 'foreR': ['foreR'],
     'handL': ['handL', 'thL', 'f1L', 'f2L'], 'handR': ['handR', 'thR', 'f1R', 'f2R'],
-    'knife': ['knife'],
-    'hose': ['hose1', 'hose2'],
-    'nozzle': ['nozzle'],
     'thighL': ['thighL'], 'thighR': ['thighR'],
     'shinL': ['shinL'], 'shinR': ['shinR'],
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
@@ -228,15 +172,15 @@ CHAINS = [  # what never rests: the coat's skirts, a little
 ]
 
 CARRY = {'hips': (0.0, -0.01, 0.0), 'hips_rot': (1.0, 0.0, 0.0), 'spine': (-1.0, 0.0, 0.0), 'chest': (-2.0, 0.0, 0.0), 'neck': (4.0, 0.0, 0.0),
-         'head': (-2.0, 0.0, 0.0), 'jaw': (0.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 1.0), 'clavR': (0.0, 0.0, 0.0)}  # how he is carried: upright and
-# composed, the chest a little out, the chin drawn in; the left shoulder a shade higher for the canister's lines
+         'head': (-2.0, 0.0, 0.0), 'jaw': (0.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 0.0), 'clavR': (0.0, 0.0, 0.0)}  # how he is carried: upright and
+# composed, the chest a little out, the chin drawn in
 
 _RIGS = {}
 
 
 def rig(sk) -> biped.Rig:
     if id(sk) not in _RIGS:
-        _RIGS[id(sk)] = biped.Rig(sk, J, PUSHES, free=('knife', 'hose1', 'hose2', 'nozzle'))
+        _RIGS[id(sk)] = biped.Rig(sk, J, PUSHES)
     return _RIGS[id(sk)]
 
 
@@ -244,7 +188,7 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.165, -0.495, 0.05), 'R': (-0.13, -0.5, 0.05)}  # each wrist from its shoulder: the arms hang straight, the left held clear of the canister
+HANG = {'L': (0.13, -0.5, 0.05), 'R': (-0.13, -0.5, 0.05)}  # each wrist from its shoulder: the arms hang straight
 
 
 def base(sk, mod=None, hang=True):
@@ -257,7 +201,6 @@ def base(sk, mod=None, hang=True):
     b['footL'], b['footR'] = np.array([0.11, J['ankle'][1], -0.02]), np.array([-0.11, J['ankle'][1], -0.035])
     b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
     b['footL_rot'], b['footR_rot'] = (0.0, -8.0, 0.0), (0.0, 9.0, 0.0)
-    b['drawn'], b['held'] = (0.0,), (0.0,)
     carried = Channels(b)
     for name, v in CARRY.items():
         carried.add(name, v)
@@ -269,15 +212,14 @@ def base(sk, mod=None, hang=True):
 
 
 def solve(sk, ch):
-    """The body by its rig, then his gear put away or in his hand (dr_munoz_carry.py)."""
-    import dr_munoz_carry
-    return dr_munoz_carry.solve(sk, ch)
+    """The body by its rig."""
+    return rig(sk).solve(sk, ch, CARRY)
 
 
 def extras(sk, body_p, body_t):
-    """What is added by hand: the knife, the nozzle and the hose (dr_munoz_gear.py)."""
-    import dr_munoz_gear as gear
-    return gear.meshes()
+    """What is added by hand: the coat's skirts (dr_munoz_coat.py)."""
+    import dr_munoz_coat as coat
+    return coat.skirts()
 
 
 def poses(sk):

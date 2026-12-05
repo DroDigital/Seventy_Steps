@@ -17,7 +17,7 @@ import { moveDef } from '../../systems/actions';
 import type { Game } from '../../systems/components';
 import type { Look } from '../creatureLook';
 import { WRONGNESS } from '../eldritch';
-import { FAR_READ } from '../../data/creatureFx';
+import { FAR_READ, MODEL_EYES } from '../../data/creatureFx';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -183,7 +183,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
       const far = FAR_READ[model.id]?.halos; // a model's own lights that carry far off (data/creatureFx.ts FAR_READ)
-      const glint = REVIEWED_GLINTS[key] ?? far?.rgb;
+      const glint = key in MODEL_EYES ? MODEL_EYES[key] : REVIEWED_GLINTS[key] ?? far?.rgb; // (its tale's eyes over its frames', data/creatureFx.ts)
       const prefix = far?.prefix ?? 'eye';
       /** Its eyes (or its lights) look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
       const eyes = (cx: number, cz: number, size: number): void => {
@@ -202,12 +202,10 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       };
       if (body.swarm && spec) { // its members, each a row (modelSwarmViews.ts)
         const struck = gore.body(d.id, model);
-        const lit = (worldUniforms.uLanternColor.value as THREE.Vector3).lengthSq() > 1e-6;
-        const lantern = lit ? { x: (worldUniforms.uLanternPos.value as THREE.Vector3).x, z: (worldUniforms.uLanternPos.value as THREE.Vector3).z } : null;
         const base = g.world.ground(d.x, d.z);
         const drawn = drawSwarm(body.swarm, model, spec, {
           id: d.id, time, dt, batch, head: HEAD, lod: lodAt, scratch: s, mats, scale, volumes: MODELS.volumes,
-          input: { time, dt, x: d.x, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, kind, move: a?.move ?? null, frame: input.frame, frames: input.frames, window: input.window, lantern },
+          input: { time, dt, x: d.x, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, kind, move: a?.move ?? null, frame: input.frame, frames: input.frames, window: input.window },
           blows: struck.blows.splice(0), eyes,
           ground: (x, z) => d.y + Math.min(0.3, Math.max(-0.3, g.world.ground(x, z) - base)),
         });

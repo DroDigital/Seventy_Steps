@@ -23,10 +23,10 @@ export const ES_BLOWSFOES: StoryTable = {
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "El grito de los muertos toma la mente, no el cuerpo. Pon un muro entre los dos, o golpéalo mientras grita.",
   },
   cthulhu_cultist: {
-    "The knife in its hand comes across, quick and short. Guard it; there is little weight behind it.": "El cuchillo que empuña cruza, rápido y corto. Bloquéalo; lleva poco peso detrás.",
-    "It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.": "Alza el cuchillo con las dos manos, como para un sacrificio; baja tarde y recto. Hazte a un lado, y luego golpea.",
-    "Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.": "Su rito gira de izquierda a derecha: un tajo, un tajo de vuelta, y luego un salto y una puñalada. Bloquea los tajos, y rueda el salto.",
-    "The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.": "El rito acaba en un salto y una puñalada, un suspiro después. Rueda cuando deje el suelo, y golpea cuando caiga.",
+    "Its fist comes across, wild and short. Guard it; there is little weight behind it.": "Su puño cruza, salvaje y corto. Bloquéalo; lleva poco peso detrás.",
+    "It raises both fists over its head and clubs them down, late and straight. Step aside, then strike.": "Alza los dos puños sobre la cabeza y los descarga, tarde y recto. Hazte a un lado, y luego golpea.",
+    "Its rite turns left to right: a blow, a blow back, then a leap and a fist driven down. Guard the blows, roll the leap.": "Su rito gira de izquierda a derecha: un golpe, un golpe de vuelta, y luego un salto y un puño que cae. Bloquea los golpes, y rueda el salto.",
+    "The rite ends in a leap and a fist driven down, a breath late. Roll as it leaves the ground, then strike as it lands.": "El rito acaba en un salto y un puño que cae, un suspiro después. Rueda cuando deje el suelo, y golpea cuando caiga.",
     "It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.": "Corre hacia ti con el hombro por delante, para tirarte al suelo. Rueda a un lado cuando arranque.",
     "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "El cántico que no sabe pronunciar toma la mente. Pon un muro entre los dos, o córtalo.",
     "It howls in its frenzy, and the mind reels. You hear it bellow first: put stone between you, or strike it as it howls.": "Aúlla en su frenesí, y la mente se tambalea. Lo oyes bramar primero: pon piedra entre los dos, o golpéalo mientras aúlla.",
@@ -48,6 +48,6 @@ export const ES_BLOWSFOES: StoryTable = {
   },
   being_from_beyond: {
     "It launches itself and closes over you, as the things beyond devour one another. No guard holds it; roll as it gathers.": "Se lanza sobre ti y se cierra encima, como las cosas del más allá se devoran entre sí. Ningún bloqueo lo detiene; rueda cuando se recoja.",
-    "Its filaments quiver out all round it at once. Step back past their reach, or roll through them.": "Sus filamentos tiemblan hacia fuera a su alrededor, todos a la vez. Retrocede más allá de su alcance, o rueda a través de ellos.",
+    "Its whole mass quivers out all round it at once. Step back past its reach, or roll through it.": "Toda su masa tiembla de golpe a su alrededor. Retrocede fuera de su alcance, o rueda a través.",
   },
 };

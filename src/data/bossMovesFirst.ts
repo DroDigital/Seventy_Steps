@@ -1,6 +1,6 @@
 /**
  * The own blows of the horrors of the first hours (2026-11-24; data/bossMoveKit.ts): the university and Arkham, the thirteen of
- * data/bossPunish.ts's first band, and the Voice in the Tomb. Each is its tale's: Muñoz's cold and his scalpel, the Alchemist's vials
+ * data/bossPunish.ts's first band, and the Voice in the Tomb. Each is its tale's: Muñoz's cold hands and his rooms' cold, the Alchemist's vials
  * and torch, the Outsider's lurch, Brown Jenkin's gnawing, the knock of three and two at Ephraim's door, the Colour's shaft and its
  * grey, Keziah's angles, the Hound's pounce and its wings, the Unnamable's shapelessness, the Black Man's book, the Haunter's stoop
  * from the dark, the Terrible Old Man's cutlasses and pendulums, the Gorgon's coils and dance.
@@ -10,12 +10,14 @@ import { link, own, type OwnTable } from './bossMoveKit';
 
 export const FIRST_MOVES = {
   dr_munoz: {
-    munoz_chill: own('projectile', { windup: 44, power: 1, bolts: { count: 3, spread: 18, speed: 12, radius: 0.24 }, by: 'handL', from: 'nozzle' }, 'The cold comes in a breath of three. Step wide of the middle one, and the others pass you by.'),
-    munoz_scalpel: own('combo', { windup: 18, power: 1, arc: [50, -50], reach: 1, radius: 0.35, lunge: 0.8, range: [0, 2.1], follow: 'munoz_incision', by: 'knife' }, "A physician's cut, quick and narrow, then the point. Guard the cut; roll the thrust that follows it."),
-    munoz_incision: link('combo_3', { windup: 24, arc: [0, 0], reach: 1.3, radius: 0.35, lunge: 1.6, thrust: true, by: 'knife' }),
+    // (2026-12-04, the author: "don't invent anything": the tale gives him no scalpel and no device, so the chill he shot from a nozzle is
+    // cut and his blows are his "ice-coldness ... of his bloodless-looking hands", the sweep and the palm at the chest ("sounded my chest")
+    // in the old cut and thrust's place; the ammonia and the cold are his rooms', "an absorption system of ammonia cooling")
+    munoz_touch: own('combo', { windup: 18, power: 1, arc: [50, -50], reach: 1, radius: 0.35, lunge: 0.8, range: [0, 2.1], follow: 'munoz_chest', by: 'handR' }, 'His ice-cold hand sweeps across, then the other comes flat at your chest. Guard the sweep; roll the hand that follows.'),
+    munoz_chest: link('combo_3', { windup: 24, arc: [0, 0], reach: 1.3, radius: 0.35, lunge: 1.6, thrust: true, by: 'handL' }),
     munoz_clasp: own('grab', { windup: 30, reach: 1, radius: 0.4, lunge: 0.4, arc: [50, -50], by: 'handL' }, 'His hand is cold and slow, and it does not let go. It reaches wide: roll back from it, not aside.'),
-    munoz_ammonia: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 240, power: 0.18 }, by: 'handR', from: 'cock' }, 'The ammonia hangs low and spreads slowly. Walk out of it; it cannot keep pace with you.'),
-    munoz_thaw: own('closing_walls', { windup: 40, power: 1, marks: { rings: 2, stagger: 4, radius: 1.2 }, by: 'handR' }, 'The cold runs round the walls, then round again within. Stand in toward the middle of the room until it has passed.'),
+    munoz_ammonia: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 240, power: 0.18 } }, 'The ammonia hangs low and spreads slowly. Walk out of it; it cannot keep pace with you.'),
+    munoz_thaw: own('closing_walls', { windup: 40, power: 1, marks: { rings: 2, stagger: 4, radius: 1.2 } }, 'The cold runs round the walls, then round again within. Stand in toward the middle of the room until it has passed.'),
   },
   charles_le_sorcier: { // (2026-12-04, the author: "don't invent anything": his blows are the tale's, docs/CREATURE_REVIEWS.md §3)
     charles_vial: own('projectile', { windup: 42, bolts: { speed: 10, radius: 0.32, lob: true }, pool: { radius: 1, life: 150, tick: 30, power: 0.12 } }, 'He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.'), // "a phial of colourless liquid which he threw"

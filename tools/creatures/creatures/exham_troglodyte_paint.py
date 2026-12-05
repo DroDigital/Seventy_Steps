@@ -2,8 +2,9 @@
 The Exham troglodyte's page (docs/creature_models/exham_troglodyte.md): one of the priory's drove, "fungous, flabby beasts" kept in
 "stone pens" and "wallowing in filth" ("The Rats in the Walls"). Its skin is a man's gone pale in the dark, soft and blotched with what
 grows on it there (grey-green and ochre, the "fungous"), its lower body and its limbs filthy from the pens; it goes on its knuckles and
-the soles of its feet, which are black and horned with it. Its frames' ragged hide loincloth is painted about its hips (no cloth is
-modelled: the clay's hips are soft and shapeless there), its head bald, its small eyes grey ("pale, grey-eyed", its field note) in fat.
+the soles of its feet, which are black and horned with it. It wears nothing (2026-12-04: the frames' hide loincloth is gone, which the
+tale does not give a beast of the pens); the pens' filth is thickest about its hips, where nothing explicit is modelled. Its head is
+bald, its small eyes grey ("pale, grey-eyed", its field note) in fat.
 The whole page is brought to the frames' own mean (`MATTER`, the colour its realm tone is measured on). Nothing keeps its own light.
 """
 
@@ -17,8 +18,6 @@ MOULD = np.array([0x8c, 0x8e, 0x6c]) / 255  # what grows on it: grey-green
 OCHRE = np.array([0xa8, 0x8a, 0x52]) / 255  # and yellowed
 FILTH = np.array([0x40, 0x34, 0x26]) / 255  # the pens' dirt
 HORN = np.array([0x2c, 0x25, 0x1e]) / 255  # the soles and the knuckles it walks on
-HIDE = np.array([0x5e, 0x48, 0x32]) / 255  # the loincloth, a beast's hide gone stiff
-HIDE_DARK = np.array([0x3a, 0x2c, 0x1e]) / 255
 EYE = np.array([0xb4, 0xb0, 0xa2]) / 255
 IRIS = np.array([0x8a, 0x8e, 0x8c]) / 255  # grey
 PUPIL = np.array([0x1c, 0x1a, 0x18]) / 255
@@ -68,19 +67,12 @@ def paint(surf, kit, skin_name, mod, sk):
     spots = (kit.noise(40.0, seed=17, octaves=1) > 0.78) & ~feet
     col = np.where(spots[..., None], mix(col, OCHRE * 0.8, 0.6), col)
     # the pens' filth: up the legs and the forearms from the ground, on the belly where it drags
-    dirt = np.clip(0.9 - y * 1.6 + 0.4 * (blot - 0.5), 0, 1) + 0.5 * is_('spine') * smooth(0.6, 0.45, y)
+    dirt = np.clip(0.9 - y * 1.6 + 0.4 * (blot - 0.5), 0, 1) + 0.5 * is_('spine') * smooth(0.6, 0.45, y) + 0.45 * is_('hips')  # (and about its hips, where it sits and wallows)
     col = mix(col, FILTH * (0.8 + 0.4 * blot[..., None]), np.clip(dirt, 0, 0.85))
     # horned soles and knuckles, black with it
     sole = feet & (n[..., 1] < -0.3)
     knuck = is_('f1L', 'f1R', 'f2L', 'f2R') & (n[..., 1] < 0.1)
     col = np.where((sole | knuck)[..., None], HORN * (0.85 + 0.3 * fine[..., None]), col)
-    # the loincloth: a band of hide about the hips and the tops of the thighs, its lower edge ragged
-    hip = np.array(mod.J['hips'])
-    ragged = 0.04 * (kit.noise(24.0, seed=19, octaves=2) - 0.5)
-    band = is_('hips', 'thighL', 'thighR', 'spine') & (np.abs(z - (hip[2] - 0.02)) < 0.16 + ragged) & (y > 0.55)
-    band &= ~(is_('spine') & (z > -0.18))
-    col = np.where(band[..., None], mix(HIDE, HIDE_DARK, smooth(0.4, 0.8, blot)) * (0.85 + 0.3 * fine[..., None]), col)
-    col = np.where((band & (fine > 0.86))[..., None], HIDE_DARK * 0.7, col)  # its holes and stitching
     col = face(col, surf, mod, head, fine)
     col *= (0.72 + 0.36 * surf.ao + 0.06 * n[..., 1])[..., None]  # shade in the folds, as a texture of its time carries
 
