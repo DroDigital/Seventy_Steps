@@ -116,6 +116,8 @@ export const createChains = (model: CreatureModel, phase: number): ChainState =>
 
 const GRAVITY = 9.8;
 const CHAIN_LENGTH = 0.16; // metres from a chain bone's joint to the point that swings
+const DOWN_LOOSE = 0.78; // each bone down a chain springs back at this share of the stiffness of the one above it
+const DOWN_PHASE = 0.11; // and sways this share of a beat after it
 
 /**
  * Each bone's matrix in the world for `pose` at `place`, written as three rows of four into `out` from `at` (12 floats a bone):
@@ -164,13 +166,17 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   if (chains) chains.live = true;
 }
 
-const chainSets = new WeakMap<CreatureModel, { bone: Uint8Array; spec: Int16Array }>();
-function chainsOf(model: CreatureModel): { bone: Uint8Array; spec: Int16Array } {
+/** Each bone's chain (or -1), how far down it it hangs (0 for the first), and its child (or -1). */
+interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array }
+const chainSets = new WeakMap<CreatureModel, ChainSet>();
+function chainsOf(model: CreatureModel): ChainSet {
   let set = chainSets.get(model);
   if (!set) {
-    set = { bone: new Uint8Array(model.bones.length), spec: new Int16Array(model.bones.length).fill(-1) };
-    model.chains.forEach((c, k) => c.bones.forEach((b) => { set!.bone[b] = 1; set!.spec[b] = k; }));
-    chainSets.set(model, set);
+    const n = model.bones.length;
+    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1) };
+    model.chains.forEach((c, k) => c.bones.forEach((b, d) => { s.bone[b] = 1; s.spec[b] = k; s.depth[b] = d; }));
+    for (let i = n - 1; i >= 0; i--) if (model.bones[i].parent >= 0) s.child[model.bones[i].parent] = i;
+    chainSets.set(model, (set = s));
   }
   return set;
 }
@@ -179,19 +185,20 @@ const isChain = (model: CreatureModel, bone: number): boolean => chainsOf(model)
 const swung: [number, number, number, number] = [0, 0, 0, 1];
 /** A chain bone's world rotation: the clip's, turned so the bone points at its swinging tip. */
 function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, hx: number, hy: number, hz: number, dt: number, time: number, scale: number): [number, number, number, number] {
-  const spec = model.chains[chainsOf(model).spec[bone]];
+  const set = chainsOf(model);
+  const [spec, depth, child] = [model.chains[set.spec[bone]], set.depth[bone], set.child[bone]];
   const b = model.bones[bone];
   // the bone's rest direction: toward its child's joint, or straight down for a leaf (a rag's end, an ear, a jaw)
-  const child = model.bones.findIndex((c) => c.parent === bone);
   let [dx, dy, dz] = child >= 0 ? [model.bones[child].at[0] - b.at[0], model.bones[child].at[1] - b.at[1], model.bones[child].at[2] - b.at[2]] : restDir(model, bone);
   const dn = 1 / (Math.hypot(dx, dy, dz) || 1);
   [dx, dy, dz] = [dx * dn, dy * dn, dz * dn];
   // where the clip points it, in the world
   const [cx, cy, cz] = [qy * dz - qz * dy, qz * dx - qx * dz, qx * dy - qy * dx];
   let [tx, ty, tz] = [dx + 2 * (qw * cx + qy * cz - qz * cy), dy + 2 * (qw * cy + qz * cx - qx * cz), dz + 2 * (qw * cz + qx * cy - qy * cx)];
-  // its idle sway: the direction nodded, and leaned a little from side to side, each chain at its own pace
+  // its idle sway: the direction nodded, and leaned a little from side to side, each chain at its own pace, each bone down it a little
+  // after the one above, so the sway runs down it
   const amount = spec.sway[0] * Math.PI / 180;
-  const beat = (time * spec.sway[1] + st.phase + k * 0.37) * 2 * Math.PI;
+  const beat = (time * spec.sway[1] + st.phase + set.spec[bone] * 0.37 + depth * DOWN_PHASE) * 2 * Math.PI;
   const [sx, sz] = Math.abs(ty) > 0.9 ? [1, 0] : [-tz / (Math.hypot(tx, tz) || 1), tx / (Math.hypot(tx, tz) || 1)]; // across it, level
   const [nx0, ny0, nz0] = [-ty * sz, tz * sx - tx * sz, ty * sx]; // and the way it nods: across both
   const [nod, lean] = [amount * Math.sin(beat), 0.4 * amount * Math.sin(beat * 0.61 + 1.3)];
@@ -207,10 +214,12 @@ function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx
   } else {
     const steps = Math.max(1, Math.round(dt * 120));
     const h = dt / steps;
+    // further down, looser and so later: the spring softer, its damping by the root of that (the same overshoot, slower)
+    const [stiff, damp] = [spec.stiff * DOWN_LOOSE ** depth, spec.damp * DOWN_LOOSE ** (depth / 2)];
     for (let n = 0; n < steps; n++) {
-      st.vel[o] += (spec.stiff * (gx - st.tip[o]) - spec.damp * st.vel[o]) * h;
-      st.vel[o + 1] += (spec.stiff * (gy - st.tip[o + 1]) - spec.damp * st.vel[o + 1] - GRAVITY * spec.weight * 0.2) * h;
-      st.vel[o + 2] += (spec.stiff * (gz - st.tip[o + 2]) - spec.damp * st.vel[o + 2]) * h;
+      st.vel[o] += (stiff * (gx - st.tip[o]) - damp * st.vel[o]) * h;
+      st.vel[o + 1] += (stiff * (gy - st.tip[o + 1]) - damp * st.vel[o + 1] - GRAVITY * spec.weight * 0.2) * h;
+      st.vel[o + 2] += (stiff * (gz - st.tip[o + 2]) - damp * st.vel[o + 2]) * h;
       st.tip[o] += st.vel[o] * h; st.tip[o + 1] += st.vel[o + 1] * h; st.tip[o + 2] += st.vel[o + 2] * h;
     }
     // the tip keeps its distance from the joint

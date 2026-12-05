@@ -1,10 +1,12 @@
 """
-The ghoul's clips (docs/CREATURE_MODELS.md §8): its own, keyed for its weight (a heavy thing on its knuckles, quick in the
-head and jaw) and its temperament (a pack hunter: it listens, scents and never quite keeps still). Made for the game's frame
+The ghoul's clips (docs/CREATURE_MODELS.md §8): its own, keyed for its weight (a heavy thing, quick in the head and jaw) and its
+temperament (a pack hunter: it listens, scents and never quite keeps still). It goes on its two half-hooved feet, slumped forward, its
+long arms hanging, the claws just off the ground: "roughly bipedal, ... a forward slumping" ("Pickman's Model"; 2026-12-04, the
+author: "don't invent anything": its frames had it on its knuckles, and the tale wins where they part). Made for the game's frame
 data (tools/creatures/export_data.mjs -> build/game.json): a blow is its move's frames with its hit window on the frames the
 simulation opens it (ghoul_blows.py).
 
-Channels are jointed.py's; the carried pose is the rest pose with every hand and hoof on the ground.
+Channels are jointed.py's; the carried pose is the rest pose with its hooves on the ground and its hands hanging (`base`).
 """
 
 from __future__ import annotations
@@ -16,13 +18,16 @@ from math import cos, pi, sin, tau
 import numpy as np
 
 from keykit import Clip
+from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['ghoul']
 
-# where each limb meets the ground at rest, and where its driven joint is above that (the wrist over the palm, the fetlock over the hoof)
-PALM = np.array([0.695, 0.0, 0.36])
-WRIST_UP = np.array([-0.01, 0.27, -0.09])
+# where each hand hangs (its wrist: the long arm a little bent, the hand hanging from it, the claws just off the ground), how it hangs,
+# and how its claws are drawn in; where each hoof meets the ground at rest, and its fetlock above that
+HANG = np.array([0.62, 0.36, 0.22])
+HANG_ROT = (45.0, 0.0, 0.0)
+HANG_CURL = (22.0,)
 HOOF = np.array([0.28, 0.0, -0.01])
 FETLOCK_UP = np.array([0.0, 0.09, -0.12])
 SIDE = {'L': np.array([1.0, 1, 1]), 'R': np.array([-1.0, 1, 1])}
@@ -44,7 +49,20 @@ def step(u, duty, half, lift):
 
 
 def base(sk, mod):
+    b = mod.limbs(sk).rest()
+    for side in 'LR':
+        b['hand' + side], b['hand' + side + '_rot'], b['curl' + side] = HANG * SIDE[side], HANG_ROT, HANG_CURL
+    return b
+
+
+def ground(sk, mod):
+    """Where its hands lay as it was modelled, flat on the ground before it: where a fall or a claw at the earth puts them."""
     return mod.limbs(sk).rest()
+
+
+def hang(x=0.0, y=0.0, z=0.0):
+    """A hand's turn at the wrist, from its hanging."""
+    return (HANG_ROT[0] + x, y, z)
 
 
 def idle(sk, mod):
@@ -57,56 +75,58 @@ def idle(sk, mod):
     c.key(100, head=(-11, -2, -3), neck=(-4, -2, 0), jaw=(6, 0, 0), ease='smooth')
     c.key(128, head=(1, -11, -4), neck=(-2, -4, -1), jaw=(0, 0, 0), ease='smooth')  # (the neck lifted as it looks aside: the jaw rides over the shoulder)
     c.key(150, head=(0, 0, 0), neck=(0, 0, 0), jaw=(0, 0, 0), ease='smooth')
-    # the claws knead the ground, one hand and then the other
+    # the hanging claws work, one hand and then the other
     for start, side in ((16, 'L'), (92, 'R')):
-        c.key(0, **{'curl' + side: (0,)})
-        c.key(start, **{'curl' + side: (0,)}, ease='smooth')
-        c.key(start + 9, **{'curl' + side: (16,)}, ease='smooth')
-        c.key(start + 24, **{'curl' + side: (0,)}, ease='smooth')
-        c.key(150, **{'curl' + side: (0,)}, ease='smooth')
+        c.key(0, **{'curl' + side: HANG_CURL})
+        c.key(start, **{'curl' + side: HANG_CURL}, ease='smooth')
+        c.key(start + 9, **{'curl' + side: (HANG_CURL[0] + 18,)}, ease='smooth')
+        c.key(start + 24, **{'curl' + side: HANG_CURL}, ease='smooth')
+        c.key(150, **{'curl' + side: HANG_CURL}, ease='smooth')
 
     def life(f, ch):
-        breath = sin(tau * 2 * f / 150)  # two breaths a loop: it pants
-        sway = sin(tau * f / 150 + 0.6)  # its weight from one set of knuckles to the other
+        breath = wander(f / 150, 2, seed=1.7)  # two breaths a loop: it pants
+        sway = wander(f / 150 + 0.1, 1, seed=0.6)  # its weight from one hoof to the other
         ch.add('chest', (-1.8 * breath, 0, -2.2 * sway))
         ch.add('spine', (0.9 * breath, 0, 1.0 * sway))
         ch.add('hips', (0.024 * sway, 0.006 * breath - 0.004, 0.0))
         ch.add('hips_rot', (0, 0, 1.6 * sway))
         ch.add('clavL', (0, 0, 2.0 * breath))
         ch.add('clavR', (0, 0, -1.6 * breath))
+        ch.add('handL', (0, 0, 0.02 * sway))  # the hanging arms sway a little with it
+        ch.add('handR', (0, 0, -0.02 * sway))
     c.layer(life)
-    for a in ('palmL', 'palmR', 'hoofL', 'hoofR'):
+    for a in ('hoofL', 'hoofR'):
         c.plant(a, 0, 150)
     return c
 
 
-def gait(name, frames, stride, duty, phases, lifts, drop, life, loop=True):
-    """A cycle of four limbs: `phases` when each lands, `lifts` how high each swings; `drop` lowers the shoulders so the arms can reach their stride."""
+def gait(name, frames, stride, duty, lift, swing, life, loop=True, hoof_z=0.0, held=(0.0, 0.0, 0.0)):
+    """A cycle of its two hooves, each landing half a cycle after the other, and of its hanging arms swung against them (each forward as the
+    other side's leg is): `swing` metres either way, carried `held` (higher, further forward, further out) as it goes faster."""
     def make(sk, mod):
         c = Clip(name, frames, loop=loop, stride=stride, base=base(sk, mod))
         half = stride * duty / 2
+        phases = {'L': 0.0, 'R': 0.5}
 
         def limbs(f, ch):
             u = f / frames
             for side in 'LR':
-                dz, dy, s = step(u - phases['hand' + side], duty, half, lifts[0])
-                palm = PALM * SIDE[side] + [0.0, dy, dz + drop.get('hand_z', 0.0)]
-                palm[0] *= drop.get('hand_in', 1.0)
-                ch['hand' + side] = palm + WRIST_UP * SIDE[side] + [0, 0.05 * sin(pi * s), 0]
-                ch['hand' + side + '_rot'] = (38 * sin(pi * s) ** 0.8, 0, 0)  # the hand hangs from the wrist as it is carried
-                ch['curl' + side] = (26 * sin(pi * s),)
-                dz, dy, s = step(u - phases['hoof' + side], duty, half, lifts[1])
-                hoof = HOOF * SIDE[side] + [0.0, dy, dz + drop.get('hoof_z', 0.0)]
+                dz, dy, s = step(u - phases[side], duty, half, lift)
+                hoof = HOOF * SIDE[side] + [0.0, dy, dz + hoof_z]
                 ch['foot' + side] = hoof + FETLOCK_UP + [0, 0.03 * sin(pi * s), 0]
                 ch['foot' + side + '_rot'] = (34 * sin(pi * s) - 10 * sin(tau * min(s * 1.4, 1.0)) * (s > 0), 0, 0)
                 ch['meta' + side] = (44 + 22 * sin(pi * s),)
+                fore = -cos(tau * (u - phases[side]))  # its arm: back as its own leg lands before it, forward as the other's does
+                ch['hand' + side] = (HANG + [held[2], held[0] + 0.05 * fore * fore, held[1] + swing * fore]) * SIDE[side]
+                ch['hand' + side + '_rot'] = hang(-18 * fore)  # the hand trails the arm's swing
+                ch['curl' + side] = (HANG_CURL[0] + 6 * fore,)
             life(u, ch)
         c.layer(limbs)
         marks = {}
-        for limb, anchor in (('handL', 'palmL'), ('handR', 'palmR'), ('hoofL', 'hoofL'), ('hoofR', 'hoofR')):
-            start = phases[limb] * frames
-            c.plant(anchor, int(np.ceil(start)) + 1, int(np.floor(start + duty * frames)) - 1)
-            marks[anchor] = int(round(start)) % frames
+        for side in 'LR':
+            start = phases[side] * frames
+            c.plant('hoof' + side, int(np.ceil(start)) + 1, int(np.floor(start + duty * frames)) - 1)
+            marks['hoof' + side] = int(round(start)) % frames
         c.mark(**marks)
         return c
     return make
@@ -114,36 +134,34 @@ def gait(name, frames, stride, duty, phases, lifts, drop, life, loop=True):
 
 def _walk_life(u, ch):
     a = tau * u
-    ch.add('hips', (0.02 * sin(a + 0.4), -0.05 + 0.012 * cos(2 * a), 0.0))
-    ch.add('hips_rot', (4.0, 4.5 * sin(a), 3.0 * sin(a + 0.5)))
+    ch.add('hips', (0.022 * sin(a), -0.05 + 0.014 * cos(2 * a), 0.0))  # it rides up over each hoof in turn, swaying onto it
+    ch.add('hips_rot', (4.0, 5.0 * sin(a), 3.0 * sin(a + 0.5)))
     ch.add('spine', (5.0, -3.0 * sin(a), -1.5 * sin(a + 0.5)))
-    ch.add('chest', (6.0 + 1.5 * cos(2 * a + 0.5), -4.0 * sin(a + pi / 2), -4.0 * sin(a + 1.9)))  # the shoulders roll onto the arm that bears
-    ch.add('neck', (-6.0, 2.0 * sin(a + pi / 2), 2.0 * sin(a + 1.9)))
-    ch.add('head', (-3.0 + 2.5 * cos(2 * a), 3.0 * sin(a + pi / 2), 2.5 * sin(a + 1.9)))  # the head kept level, nodding a little, the muzzle searching
+    ch.add('chest', (6.0 + 1.5 * cos(2 * a + 0.5), -6.0 * sin(a), -3.0 * sin(a + 1.9)))  # the slumped shoulders turned against the hips
+    ch.add('neck', (-6.0, 3.0 * sin(a), 2.0 * sin(a + 1.9)))
+    ch.add('head', (-3.0 + 2.5 * cos(2 * a), 3.0 * sin(a), 2.5 * sin(a + 1.9)))  # the head kept level, nodding a little, the muzzle searching
     ch.add('jaw', (4 + 2 * cos(2 * a + 1.0), 0, 0))
 
 
 def _run_life(u, ch):
     a = tau * u
-    # hands land (u about 0.05), the back folds as the hind legs come under (0.5), then it throws itself out again
-    fold = sin(a + 0.35)
-    ch.add('hips', (0.0, -0.07 + 0.055 * sin(a + 2.3), 0.03 * cos(a)))
-    ch.add('hips_rot', (-7.0 * fold, 0, 2.0 * sin(a)))
-    ch.add('spine', (7.0 + 8.0 * fold, 0, 0))
-    ch.add('chest', (8.0 + 9.0 * fold, 0, 3.0 * sin(a + 0.8)))
-    ch.add('neck', (-10.0 - 9.0 * fold, 0, 0))
-    ch.add('head', (-8.0 - 7.0 * fold, 0, -3.0 * sin(a + 0.8)))
-    ch.add('jaw', (10 + 7 * sin(a + 1.2), 0, 0))  # it runs open-mouthed
-    ch.add('earL', (24 + 6 * fold, 0, 0))
-    ch.add('earR', (20 + 8 * fold, 0, 0))  # ears laid back
-    ch['kneeL'] = (0.4, 0.1, 1.0)  # the knees come up under it, inside the arms, as it gathers
-    ch['kneeR'] = (-0.4, 0.1, 1.0)
-    ch['elbowL'] = (0.9, 0.1, -0.4)  # and the elbows are carried out, so the arms swing back outside the thighs (selfhit.py)
+    # it lopes, slumped lower, bounding from one hoof to the other: down as each lands, thrown up off it
+    bob = cos(2 * a)
+    ch.add('hips', (0.03 * sin(a), -0.08 + 0.05 * bob, 0.04))
+    ch.add('hips_rot', (8.0 + 3.0 * bob, 6.0 * sin(a), 3.0 * sin(a)))
+    ch.add('spine', (8.0 + 2.0 * bob, -4.0 * sin(a), 0))
+    ch.add('chest', (10.0 + 3.0 * bob, -8.0 * sin(a), 2.0 * sin(a + 0.8)))
+    ch.add('neck', (-14.0 - 3.0 * bob, 3.0 * sin(a), 0))
+    ch.add('head', (-10.0 - 2.0 * bob, 3.0 * sin(a), -2.0 * sin(a + 0.8)))
+    ch.add('jaw', (10 + 7 * sin(2 * a + 1.2), 0, 0))  # it runs open-mouthed
+    ch.add('earL', (24 + 6 * bob, 0, 0))
+    ch.add('earR', (20 + 8 * bob, 0, 0))  # ears laid back
+    ch['elbowL'] = (0.9, 0.1, -0.4)  # the elbows carried out, so the arms swing outside the thighs (selfhit.py)
     ch['elbowR'] = (-0.9, 0.1, -0.4)
 
 
-walk = gait('walk', 54, 0.9, 0.68, {'hoofL': 0.0, 'handL': 0.25, 'hoofR': 0.5, 'handR': 0.75}, (0.1, 0.075), {'hand_in': 0.9}, _walk_life)
-run = gait('run', 32, 2.1, 0.34, {'handL': 0.0, 'handR': 0.09, 'hoofR': 0.48, 'hoofL': 0.6}, (0.16, 0.14), {'hand_in': 0.95, 'hoof_z': 0.1, 'hand_z': 0.05}, _run_life)
+walk = gait('walk', 54, 0.9, 0.64, 0.1, 0.15, _walk_life)
+run = gait('run', 32, 2.1, 0.36, 0.16, 0.26, _run_life, hoof_z=0.06, held=(0.12, 0.08, 0.07))
 
 
 def turn(sk, mod):
@@ -151,27 +169,25 @@ def turn(sk, mod):
     frames, stride, duty = 44, 0.7, 0.66
     c = Clip('turn', frames, loop=True, stride=stride, base=base(sk, mod))
     half = stride * duty / 2
-    phases = {'handL': 0.0, 'hoofR': 0.08, 'handR': 0.5, 'hoofL': 0.58}
+    phases = {'L': 0.0, 'R': 0.5}
 
     def limbs(f, ch):
         u = f / frames
         for side in 'LR':
-            for limb, rest, up, lift in (('hand', PALM, WRIST_UP, 0.07), ('hoof', HOOF, FETLOCK_UP, 0.05)):
-                ang, dy, s = step(u - phases[limb + side], duty, half, lift)
-                p = rest * SIDE[side]
-                q = np.array([p[0] * cos(ang) + p[2] * sin(ang), dy, -p[0] * sin(ang) + p[2] * cos(ang)])  # the ground turns under it as it turns
-                key = 'hand' + side if limb == 'hand' else 'foot' + side
-                ch[key] = q + up * SIDE[side] + [0, 0.03 * sin(pi * s), 0]
-                ch[key + '_rot'] = (26 * sin(pi * s), np.degrees(ang), 0)
-            ch['curl' + side] = (0,)
+            ang, dy, s = step(u - phases[side], duty, half, 0.06)
+            p = HOOF * SIDE[side]
+            q = np.array([p[0] * cos(ang) + p[2] * sin(ang), dy, -p[0] * sin(ang) + p[2] * cos(ang)])  # the ground turns under it as it turns
+            ch['foot' + side] = q + FETLOCK_UP * SIDE[side] + [0, 0.03 * sin(pi * s), 0]
+            ch['foot' + side + '_rot'] = (26 * sin(pi * s), np.degrees(ang), 0)
+            ch['hand' + side] = HANG * SIDE[side] + [0.0, 0.0, 0.04 * sin(tau * (u - phases[side]))]  # the hanging arms carried round with it
         a = tau * u
         ch.add('hips', (0.015 * sin(a), -0.02 + 0.008 * cos(2 * a), 0.0))
         ch.add('chest', (2.0, 0, 2.5 * sin(a + 1.2)))
         ch.add('neck', (0, 9.0, 0))
         ch.add('head', (0, 12.0, 3.0))  # it looks where it turns
     c.layer(limbs)
-    for limb, anchor in (('handL', 'palmL'), ('handR', 'palmR'), ('hoofL', 'hoofL'), ('hoofR', 'hoofR')):
-        c.mark(**{anchor: int(round(phases[limb] * frames)) % frames})
+    for side in 'LR':
+        c.mark(**{'hoof' + side: int(round(phases[side] * frames)) % frames})
     return c
 
 
@@ -195,46 +211,48 @@ hurt_right = _flinch('hurt_right', 22, 5, hips=(0.03, -0.035, 0.0), hips_rot=(0,
 
 
 def stagger(sk, mod):
-    """Reeling: it rears back off its right hand, the jaw thrown open, and comes down again."""
+    """Reeling: it rears back, the right arm flung up, the jaw thrown open, and slumps again."""
     f = GAME['moves']['stagger']['frames']
     b = base(sk, mod)
     c = Clip('stagger', f, base=b)
     hand = b['handR']
-    c.key(0, hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handR=hand, handR_rot=(0, 0, 0), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
+    c.key(0, hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handR=hand, handR_rot=HANG_ROT, curlR=HANG_CURL, earL=(0, 0, 0), earR=(0, 0, 0))
     c.key(6, ease='out', hips=(0.03, 0.02, -0.13), hips_rot=(-6, 4, -4), spine=(-9, 0, 0), chest=(-16, 8, -5), neck=(-10, 0, 0), head=(-22, 9, 6), jaw=(26, 0, 0),
-          handR=hand + [0.02, 0.34, -0.12], handR_rot=(30, 0, -20), curlR=(34,), earL=(26, 0, 0), earR=(22, 0, 0))
+          handR=hand + [0.02, 0.34, -0.12], handR_rot=hang(-15, 0, -20), curlR=(34,), earL=(26, 0, 0), earR=(22, 0, 0))
     c.key(13, ease='smooth', hips=(0.04, 0.0, -0.15), hips_rot=(-7, 6, -6), spine=(-10, 0, 0), chest=(-17, 11, -7), neck=(-8, 4, 0), head=(-14, 16, 9), jaw=(20, 0, 0),
-          handR=hand + [0.06, 0.4, -0.2], handR_rot=(44, 0, -28), curlR=(40,), earL=(20, 0, 0), earR=(24, 0, 0))
+          handR=hand + [0.06, 0.4, -0.2], handR_rot=hang(-5, 0, -28), curlR=(40,), earL=(20, 0, 0), earR=(24, 0, 0))
     c.key(24, ease='smooth', hips=(0.01, -0.03, -0.03), hips_rot=(2, 1, -1), spine=(3, 0, 0), chest=(5, 2, -1), neck=(2, 0, 0), head=(6, 3, 2), jaw=(8, 0, 0),
-          handR=hand + [0.0, 0.02, 0.0], handR_rot=(6, 0, 0), curlR=(8,), earL=(4, 0, 0), earR=(6, 0, 0))
-    c.key(f, ease='smooth', hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handR=hand, handR_rot=(0, 0, 0), curlR=(0,), earL=(0, 0, 0), earR=(0, 0, 0))
-    for a in ('palmL', 'hoofL', 'hoofR'):
+          handR=hand + [0.0, 0.02, 0.0], handR_rot=hang(4), curlR=(24,), earL=(4, 0, 0), earR=(6, 0, 0))
+    c.key(f, ease='smooth', hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handR=hand, handR_rot=HANG_ROT, curlR=HANG_CURL, earL=(0, 0, 0), earR=(0, 0, 0))
+    for a in ('hoofL', 'hoofR'):
         c.plant(a, 0, f)
     return c
 
 
 def death(sk, mod):
-    """It is struck up and back, its arms go from under it, right then left, and it comes down on its chest and lies, the head turned, the jaw open."""
+    """It is struck up and back, its arms flung up; it pitches forward onto its hands, they go from under it, right then left, and it comes
+    down on its chest and lies, the head turned, the jaw open."""
     f = GAME['moves']['death']['frames']
     b = base(sk, mod)
     hl, hr = b['handL'], b['handR']
+    gl, gr = ground(sk, mod)['handL'], ground(sk, mod)['handR']  # (from its fall on: where it puts its hands down)
     c = Clip('death', f, base=b)
-    zero = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=hl, handR=hr, handL_rot=(0, 0, 0), handR_rot=(0, 0, 0),
-                curlL=(0,), curlR=(0,), elbowL=(0.6, 0.1, -0.8), elbowR=(-0.6, 0.1, -0.8), kneeL=(0.35, 0.1, 1.0), kneeR=(-0.35, 0.1, 1.0), earL=(0, 0, 0), earR=(0, 0, 0))
+    zero = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), handL=hl, handR=hr, handL_rot=HANG_ROT, handR_rot=HANG_ROT,
+                curlL=HANG_CURL, curlR=HANG_CURL, elbowL=(0.6, 0.1, -0.8), elbowR=(-0.6, 0.1, -0.8), kneeL=(0.35, 0.1, 1.0), kneeR=(-0.35, 0.1, 1.0), earL=(0, 0, 0), earR=(0, 0, 0))
     c.key(0, **zero)
     c.key(6, ease='out', hips=(0.0, 0.03, -0.07), hips_rot=(-5, 0, 0), spine=(-6, 0, 0), chest=(-13, -3, 3), neck=(-8, 0, 0), head=(-24, -6, 5), jaw=(24, 0, 0),
-          handL=hl + [0, 0.05, 0], handR=hr + [0, 0.12, -0.04], handL_rot=(8, 0, 0), handR_rot=(20, 0, 0), curlL=(18,), curlR=(30,), earL=(24, 0, 0), earR=(20, 0, 0))
+          handL=hl + [0.04, 0.2, 0.02], handR=hr + [-0.04, 0.3, -0.04], handL_rot=hang(-20), handR_rot=hang(-10), curlL=(18,), curlR=(30,), earL=(24, 0, 0), earR=(20, 0, 0))
     c.key(20, ease='in', hips=(-0.05, -0.18, 0.12), hips_rot=(6, -3, -7), spine=(14, 0, -4), chest=(15, -6, -9), neck=(-12, 0, 0), head=(0, -12, -6), jaw=(12, 0, 0),
-          handL=hl + [0.1, 0.0, 0.07], handR=hr + [-0.22, 0.0, -0.05], handL_rot=(0, 0, 0), handR_rot=(0, 25, 0), curlL=(6,), curlR=(22,),
+          handL=gl + [0.1, 0.0, 0.07], handR=gr + [-0.22, 0.0, -0.05], handL_rot=(0, 0, 0), handR_rot=(0, 25, 0), curlL=(6,), curlR=(22,),
           elbowL=(0.7, 0.4, -0.6), elbowR=(-0.8, 0.5, -0.3), kneeL=(0.6, 0.1, 0.8), kneeR=(-0.6, 0.1, 0.8), earL=(6, 0, 0), earR=(10, 0, 0))
     c.key(32, ease='in', hips=(-0.04, -0.48, 0.32), hips_rot=(4, -4, -9), spine=(26, 0, -6), chest=(22, -8, -12), neck=(-30, -6, 0), head=(4, -16, -14), jaw=(24, 0, 0),
-          handL=hl + [0.22, -0.17, 0.17], handR=hr + [-0.3, -0.17, -0.05], handL_rot=(0, -20, 0), handR_rot=(0, 40, 0), curlL=(10,), curlR=(14,),
+          handL=gl + [0.22, -0.17, 0.17], handR=gr + [-0.3, -0.17, -0.05], handL_rot=(0, -20, 0), handR_rot=(0, 40, 0), curlL=(10,), curlR=(14,),
           elbowL=(0.8, 0.7, -0.4), elbowR=(-0.9, 0.7, -0.1), kneeL=(1.0, 0.25, 0.3), kneeR=(-1.0, 0.25, 0.3), earL=(0, 0, 0), earR=(0, 0, 0))
     c.key(38, ease='out', hips=(-0.04, -0.445, 0.32), hips_rot=(3, -4, -11), spine=(24, 0, -7), chest=(20, -8, -13), neck=(-30, -8, 0), head=(2, -20, -16), jaw=(18, 0, 0),
-          handL=hl + [0.24, -0.17, 0.17], handR=hr + [-0.32, -0.17, -0.07], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(12,), curlR=(10,),
+          handL=gl + [0.24, -0.17, 0.17], handR=gr + [-0.32, -0.17, -0.07], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(12,), curlR=(10,),
           elbowL=(0.8, 0.7, -0.4), elbowR=(-0.9, 0.7, -0.1), kneeL=(1.0, 0.25, 0.3), kneeR=(-1.0, 0.25, 0.3))
     lying = dict(hips=(-0.05, -0.485, 0.32), hips_rot=(3, -5, -17), spine=(27, 0, -8), chest=(22, -9, -15), neck=(-35, -10, 0), head=(2, -23, -18), jaw=(24, 0, 0),
-                 handL=hl + [0.25, -0.17, 0.17], handR=hr + [-0.33, -0.17, -0.08], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(8,), curlR=(8,),
+                 handL=gl + [0.25, -0.17, 0.17], handR=gr + [-0.33, -0.17, -0.08], handL_rot=(0, -22, 0), handR_rot=(0, 42, 0), curlL=(8,), curlR=(8,),
                  elbowL=(0.8, 0.7, -0.4), elbowR=(-0.9, 0.7, -0.1), kneeL=(1.0, 0.25, 0.3), kneeR=(-1.0, 0.25, 0.3), earL=(-6, 0, 0), earR=(-10, 0, 0))
     c.key(48, ease='smooth', **lying)
     c.key(56, ease='smooth', **{**lying, 'curlL': (30,), 'jaw': (20, 0, 0), 'handL_rot': (0, -22, 6)})  # a last clench of the left hand

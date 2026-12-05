@@ -23,10 +23,10 @@ export const FR_BLOWSFOES: StoryTable = {
     "The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.": "Le cri des morts prend l'esprit, non le corps. Mettez un mur entre vous, ou frappez-le pendant qu'il crie.",
   },
   cthulhu_cultist: {
-    "The knife in its hand comes across, quick and short. Guard it; there is little weight behind it.": "Le couteau qu'il tient passe en travers, vif et court. Parez-le ; il y a peu de poids derrière.",
-    "It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.": "Il lève le couteau à deux mains, comme pour un sacrifice ; il descend tard et droit. Écartez-vous, puis frappez.",
-    "Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.": "Son rite tourne de gauche à droite : une entaille, une entaille en retour, puis un bond et un coup de lame. Parez les entailles, et roulez sous le bond.",
-    "The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.": "Le rite s'achève sur un bond et un coup de lame, un souffle plus tard. Roulez quand il quitte le sol, puis frappez quand il retombe.",
+    "Its fist comes across, wild and short. Guard it; there is little weight behind it.": "Son poing passe en travers, sauvage et court. Parez-le ; il y a peu de poids derrière.",
+    "It raises both fists over its head and clubs them down, late and straight. Step aside, then strike.": "Il lève les deux poings au-dessus de sa tête et les abat, tard et droit. Écartez-vous, puis frappez.",
+    "Its rite turns left to right: a blow, a blow back, then a leap and a fist driven down. Guard the blows, roll the leap.": "Son rite tourne de gauche à droite : un coup, un coup en retour, puis un bond et un poing abattu. Parez les coups, et roulez sous le bond.",
+    "The rite ends in a leap and a fist driven down, a breath late. Roll as it leaves the ground, then strike as it lands.": "Le rite s'achève sur un bond et un poing abattu, un souffle plus tard. Roulez quand il quitte le sol, puis frappez quand il retombe.",
     "It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.": "Il court sur vous l'épaule en avant, pour vous renverser. Roulez de côté quand il s'élance.",
     "The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.": "La psalmodie qu'il ne sait pas prononcer prend l'esprit. Mettez un mur entre vous, ou coupez-la court.",
     "It howls in its frenzy, and the mind reels. You hear it bellow first: put stone between you, or strike it as it howls.": "Il hurle dans sa frénésie, et l'esprit chancelle. Vous l'entendez d'abord mugir : mettez de la pierre entre vous, ou frappez-le pendant qu'il hurle.",
@@ -48,6 +48,6 @@ export const FR_BLOWSFOES: StoryTable = {
   },
   being_from_beyond: {
     "It launches itself and closes over you, as the things beyond devour one another. No guard holds it; roll as it gathers.": "Il se jette sur vous et se referme, comme les choses de l'au-delà se dévorent entre elles. Aucune garde ne le retient ; roulez quand il se ramasse.",
-    "Its filaments quiver out all round it at once. Step back past their reach, or roll through them.": "Ses filaments jaillissent en tremblant tout autour de lui à la fois. Reculez hors de leur portée, ou roulez au travers.",
+    "Its whole mass quivers out all round it at once. Step back past its reach, or roll through it.": "Toute sa masse frémit d'un coup tout autour de lui. Reculez hors de sa portée, ou roulez au travers.",
   },
 };

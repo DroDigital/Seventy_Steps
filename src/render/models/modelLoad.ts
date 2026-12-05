@@ -6,6 +6,7 @@
 
 import { ENTITIES } from '../../data/registry';
 import { parseModel, type CreatureModel } from './modelFormat';
+import { showsModel } from './modelSwitch';
 
 const loaded = new Map<string, CreatureModel>();
 export const MODEL_LOAD = { ms: 0, bytes: 0 }; // what the last load took, for the proof (docs/CREATURE_MODELS.md §13)
@@ -14,8 +15,8 @@ export const MODEL_LOAD = { ms: 0, bytes: 0 }; // what the last load took, for t
 export const loadedModel = (asset: string): CreatureModel | undefined => loaded.get(asset);
 export const loadedModels = (): readonly CreatureModel[] => [...loaded.values()];
 
-/** Every asset the edition's creatures name (an eldritch or boss variant draws its base's). */
-export const modelAssets = (): string[] => [...new Set(ENTITIES.flatMap((d) => (d.model ? [d.model.asset] : [])))];
+/** Every asset the edition's creatures name that the switch shows (an eldritch or boss variant draws its base's). */
+export const modelAssets = (): string[] => [...new Set(ENTITIES.flatMap((d) => (showsModel(d.model) ? [d.model.asset] : [])))];
 
 export async function loadCreatureModels(assets: readonly string[] = modelAssets()): Promise<void> {
   const from = performance.now();

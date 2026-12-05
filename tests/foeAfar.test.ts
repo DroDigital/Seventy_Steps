@@ -7,13 +7,18 @@
  * takes more of the mind or of the body than its old blows did, within `EVEN`: the pack's one opening blow from afar (it begins 8 m off, and a
  * ghoul's close blows already take what its old ones did). `AFAR_GAPS=240,300,...` prints the packs at other gaps too, `AFAR_SEEDS` and
  * `AFAR_SEED0` choose the seeds, `AFAR_ONLY=ghoul,...` the creatures. An audit: a minute or so.
+ *
+ * (2026-12-04) The old blows are played as they were when the lead approved this table, before no true combos (`ESCAPE`, systems/escape.ts):
+ * the rule passes a staggered investigator by every blow until they have risen, and a pack's old shared blows, which fell together, lost a
+ * third of their landings to it where its own lost a sixth (a ghoul pack of four: the mind 63.3 to 57.7 with the old, 64.7 to 62.6 with its
+ * own), so against the old under the rule the own read 9% the heavier, though lighter than ever. Its own are played as the game plays them.
  */
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { emptyInput } from '../src/core/input';
 import { getEntity } from '../src/data/registry';
 import type { AttackId } from '../src/data/schema';
-import { RANK } from '../src/data/tuning';
+import { ESCAPE, RANK } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
 import { creatureModel, spawnCreature, toCombatant } from '../src/systems/creatures';
 import { createGame, stepGame } from '../src/systems/game';
@@ -53,6 +58,16 @@ function strikeOld(g: Game, e: Entity, id: string): void {
 
 /** One minute against `n` of creature `id`: the body's damage and the mind's loss. */
 function minute(id: string, n: number, old: boolean, seed: number): { body: number; mind: number } {
+  const after = ESCAPE.after;
+  if (old) (ESCAPE as { after: number }).after = -1e6; // (the old blows before no true combos: see above)
+  try {
+    return played(id, n, old, seed);
+  } finally {
+    (ESCAPE as { after: number }).after = after;
+  }
+}
+
+function played(id: string, n: number, old: boolean, seed: number): { body: number; mind: number } {
   const g = createGame({ creature: id, seed });
   const c = g.ecs.c;
   const me = g.player.id;

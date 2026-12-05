@@ -1,5 +1,12 @@
 # The Being from Beyond
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** "From Beyond" gives "inky, jellyish monstrosities which
+> flabbily quivered", "semi-fluid", "ever floating about": no threads, no tentacles and no light (the violet is the machine's). The
+> filaments and their bones, the glowing motes and the eye at the wound are gone. Its second blow is the whole mass quivering out all
+> round it (`being_quiver`, by its mass: the rim of each lobe strikes; reach 0.9, radius 0.85); its mark is a plume of its ink
+> (data/foeBlows.ts). It reads less far off for want of its lights (FAR_READ: its wet skin's sheen alone). What follows is the sheet
+> as built on 2026-12-02; where it names those, this note stands over it.
+
 Phase 3 (docs/CREATURE_MODELS.md §15), by §12's method: the first body of the plan `soft` ("The formats": `morphs`). A lopsided
 mass of black jelly afloat at a man's chest, carried by a few bones, its surface changed by four morphs that its clips weigh and
 the shader quivers on its own, and six threads drawn out beneath it on chains that never rest. Its files:
@@ -136,3 +143,12 @@ in the ink; under the moon at a distance it is the harder to see. Whether the qu
 as "flabbily quivered" at play distance: it shows in the videos close; at ten metres it is the threads that move. The crown's tear
 on the killing cut (`split`, held by `tests/modelGore.test.ts`) is not plainly seen from the three-quarter view in these frames:
 the piece is small against the mass and the ichor over it.
+
+## Mended far off (2026-12-04)
+
+The author: "The Being can't be seen at 25 m, where the sprite's glow still shows … fix these". Its motes and lit drops are points
+too small for a pixel far off, so from 7 to 20 m they are drawn as the glow they make, in their violet, most where the eye looks
+deepest into the mass (`FAR_READ.being_from_beyond.glow`), and its lit texels and its drops' halos keep their light to 44 m. Within
+7 m it is as made: inky. Before and after at 5, 10 and 25 m under the moon, the sprite beside each:
+
+![before and after](being_from_beyond_far_mend.png)

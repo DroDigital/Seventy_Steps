@@ -70,11 +70,11 @@ const blow = (mark: Mark, tempo: Tempo, matter: Matter, hues: FoeBlow['hues'], a
  * mummy, the light-being), and five are pale on purpose, the bone and ash things (ghast, troglodyte, the cave beast, the penguin, the voice).
  */
 export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
-  // The sea: Innsmouth, R'lyeh and the deeps (sea-foam and teal fade to the dark water; the sigil and the knife are the cult's)
+  // The sea: Innsmouth, R'lyeh and the deeps (sea-foam and teal fade to the dark water; the sigil is the cult's)
   deep_one: blow('crescent', 'drag', 'brine', [0xc5f0da, 0x4faabd, 0x182e61], 'ripple'), // webbed claws sweeping, a lunge from the water: a crescent along the arm, ripples at the wound; sea-foam, teal, the deep
   innsmouth_hybrid: blow('rake', 'snap', 'brine', [0xdef0c5, 0x62a873, 0x4b4c22]), // half-human, it claws and grabs: a quick rake, brine on the hands; the sick jade of the Innsmouth look, going to brackish murk
   dagon_priest: blow('sigil', 'pulse', 'mote', [0xc5e6f0, 0x6b88d6, 0x4b256b], 'swirl'), // a rite spoken over the water, a thing summoned: a pulsing sigil with a swirl at the wound; sea-blue to violet
-  cthulhu_cultist: blow('sigil', 'snap', 'ember', [0xf0d1c5, 0xb85367, 0x491f4c], 'crescent'), // a knife and a rite: the cult's sigil, a blade's arc at the wound, embers of the fire it kneels at; crimson to plum
+  cthulhu_cultist: blow('sigil', 'snap', 'ember', [0xf0d1c5, 0xb85367, 0x491f4c], 'crescent'), // a rite and its blows: the cult's sigil, a swing's arc at the wound, embers of the fire it kneels at; crimson to plum
   gnorri: blow('splat', 'bloom', 'brine', [0xecf0c5, 0x7dad65, 0x235750], 'ripple'), // a labyrinth-builder of the sea floor, it spits and sweeps: a splat, a ring on the water; kelp-olive to the deep green
   tritons: blow('dash', 'snap', 'brine', [0xc5f0e9, 0x88b9db, 0x372e66], 'glint'), // ally; a trident's points stitch the blow, a glint at the tines; pearl blue to dusk indigo
   star_spawn: blow('lash', 'settle', 'ichor', [0xc5f0c5, 0x4ca891, 0x233857], 'eye'), // Cthulhu's kin, tentacles bursting and slamming: a lash, one eye opening at the wound; drowned green to ink
@@ -125,7 +125,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   yithian_archivist: blow('eye', 'bloom', 'mote', [0xd3c5f0, 0xbd79b7, 0x57232b], 'glint'), // ally; the archivist's gaze and bolt: an eye blooming, a glint, motes; orchid to wine
   algol_light_being: blow('glint', 'pulse', 'ember', [0xc5e9f0, 0xe6dc6e, 0x592116]), // ally; a being of light, beam and bolt: a glint pulsing, embers; cold white to star gold to coal
   yekubian: blow('eye', 'pulse', 'mote', [0xc5e1f0, 0x7770c2, 0x234e57]), // a mind from Yekub, bolt, gaze and grab: an eye in two beats, motes; periwinkle to deep teal
-  being_from_beyond: blow('lash', 'pulse', 'mote', [0xf0c5cf, 0xaf78c2, 0x232b57], 'eye'), // unseen filaments pulling at the flesh: a lash in two beats, an eye at the wound; the resonator's orchid to blue
+  being_from_beyond: blow('plume', 'pulse', 'ichor', [0xf0c5cf, 0xaf78c2, 0x232b57]), // "semi-fluid" ink: a cloud of it spreading in two beats, dark beads; the resonator's orchid to blue (2026-12-04: its filaments and the eye at the wound are gone, which its tale never gave it)
 };
 
 /** One attack's own mark, tempo, matter and accent, in its creature's three colours. */
@@ -156,11 +156,11 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     corpse_scream: mine('reanimated_corpse', 'plume', 'bloom', 'none', 'swirl'), // the scream of the dead: a cry swelling from the mouth, a ring at the ear
   },
   cthulhu_cultist: { // (2026-12-02, Phase 3)
-    cultist_cut: mine('cthulhu_cultist', 'crescent', 'snap', 'none'), // the knife across: the blade's arc alone
-    cultist_offering: mine('cthulhu_cultist', 'sigil', 'settle', 'ember', 'crescent'), // the sacrifice: the cult's sign burning where the knife comes down, the blade's arc at the wound
-    cultist_rite: mine('cthulhu_cultist', 'crescent', 'drag', 'none'), // the rite's first cut, from left to right, laid along the swing
-    cultist_rite_2: mine('cthulhu_cultist', 'glint', 'snap', 'none'), // the cut back: the blade's glint as it turns
-    cultist_rite_3: mine('cthulhu_cultist', 'sigil', 'snap', 'ember', 'crescent'), // the leap and the stab: the creature's own line, as it was drawn
+    cultist_cut: mine('cthulhu_cultist', 'crescent', 'snap', 'none'), // the fist across: the swing's arc alone
+    cultist_offering: mine('cthulhu_cultist', 'sigil', 'settle', 'ember', 'crescent'), // the offering: the cult's sign burning where the fists come down, the swing's arc at the wound
+    cultist_rite: mine('cthulhu_cultist', 'crescent', 'drag', 'none'), // the rite's first blow, from left to right, laid along the swing
+    cultist_rite_2: mine('cthulhu_cultist', 'glint', 'snap', 'none'), // the blow back: a glint as it turns
+    cultist_rite_3: mine('cthulhu_cultist', 'sigil', 'snap', 'ember', 'crescent'), // the leap and the fist driven down: the creature's own line, as it was drawn
     cultist_jostle: mine('cthulhu_cultist', 'dash', 'settle', 'dust'), // the run and the shoulder: the dust of it, stitched along the way it came
     cultist_chant: mine('cthulhu_cultist', 'sigil', 'pulse', 'mote', 'swirl'), // the chant: the sign kindling in two beats, motes, a ring at the ear
     cultist_howl: mine('cthulhu_cultist', 'plume', 'bloom', 'ember', 'swirl'), // the frenzy's howling (2026-12-03): a breath swelling from the mouth, sparks of the fire it writhed about, a ring at the ear
@@ -180,8 +180,8 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     wraith_drown: mine('moon_bog_wraith', 'swirl', 'settle', 'brine'), // drawn under: the vortex of bubbles, the bog's water falling back
   },
   being_from_beyond: { // (2026-12-02, Phase 3)
-    being_devour: mine('being_from_beyond', 'splat', 'bloom', 'mote', 'eye'), // it closes over: a blot swelling where it falls, an eye at the wound
-    being_quiver: mine('being_from_beyond', 'lash', 'pulse', 'mote', 'eye'), // its filaments: the creature's own line, a lash in two beats
+    being_devour: mine('being_from_beyond', 'splat', 'bloom', 'ichor'), // it closes over: a blot of its ink swelling where it falls
+    being_quiver: mine('being_from_beyond', 'ripple', 'pulse', 'ichor'), // it quivers all round: a ring run out twice, as its jelly shakes
   },
 };
 

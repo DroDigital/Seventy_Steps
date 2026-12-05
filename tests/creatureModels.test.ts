@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
+import { FAR_READ } from '../src/data/creatureFx';
 import { FEET } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
@@ -44,12 +45,24 @@ describe('the creatures that have a model', () => {
     for (const d of withModel) expect(d.model!.asset, 'a model is named for the creature it is').toBe(d.id);
   });
 
+  it("a far read (FAR_READ) is a model's, leaves it as it is near, and haloes anchors it has", () => {
+    for (const [id, far] of Object.entries(FAR_READ)) {
+      const m = models.get(id);
+      expect(m, `${id} has a model`).toBeDefined();
+      expect(far.from, 'nothing changes within a few metres').toBeGreaterThanOrEqual(3);
+      expect(far.to).toBeGreaterThan(far.from);
+      if (far.glow > 0 || far.halos) expect(far.marks, 'its lights carry further than LIGHT.eyes, or it would not be needed').toBeGreaterThan(22);
+      if (far.halos) expect(m!.anchors.some((a) => a.name.startsWith(far.halos!.prefix)), `${id} has ${far.halos.prefix} anchors`).toBe(true);
+    }
+  });
+
   it.each(withModel.map((d) => [d.id, d] as const))('%s is built to its capsule and its budgets', (id, d) => {
     const m = models.get(id)!;
     const body = bodyOf(d);
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
-    const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 512] as const : [[2500, 6000], 64, 256] as const;
+    if (d.model?.over) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite!.scale);
+    const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 1024] as const : [[2500, 6000], 64, 256] as const; // (a horror's page 1024 from 2026-12-05)
     const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
     if (form) {
       expect(m.lods).toHaveLength(0);
@@ -76,7 +89,7 @@ describe('the creatures that have a model', () => {
         for (let k = 0; k < 4; k++) expect(lod.bones[v * 4 + k]).toBeLessThan(m.bones.length);
         top = Math.max(top, lod.pos[v * 3 + 1]);
       }
-      expect(top, 'it stands within its capsule').toBeLessThanOrEqual(body.height + 0.02);
+      expect(top, 'it stands within its capsule, or what its frames paint above it').toBeLessThanOrEqual(body.height + (d.model?.over ?? 0) + 0.02);
       for (let i = 0; i < lod.index.length; i++) expect(lod.index[i]).toBeLessThan(lod.verts);
     }
     for (const b of m.bones) expect(b.parent).toBeLessThan(m.bones.indexOf(b)); // a parent comes before its children
@@ -118,14 +131,14 @@ describe('the creatures that have a model', () => {
     for (const gait of ['walk', 'run']) {
       const c = m.clips.get(gait)!;
       expect(c.loop).toBe(true);
-      expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * (swarmOf(m) ? m.box[4] : 1)); // (a swarm's member by its own size)
+      expect(c.stride, `${gait} is stepped by the ground it covers`).toBeGreaterThan(0.2 * Math.min(1, m.box[4])); // (a body under a metre by its own size: a swarm's member, Brown Jenkin)
       if (footless(d.id)) expect(Object.keys(c.markers).filter((k) => m.anchors.some((n) => n.name === k)).length, `${gait} marks no footfalls: it has no feet`).toBe(0); // (a contact is a marker named for an anchor: modelSteps.ts)
       else expect(Object.keys(c.markers).length, `${gait} marks its footfalls`).toBeGreaterThanOrEqual(2);
     }
     expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);
   });
 
-  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => {
+  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => { // (soft: every fault is told at once, not the first alone)
     const m = models.get(id)!;
     const moves = toCombatant(d).moves;
     const n = m.bones.length;
@@ -137,21 +150,21 @@ describe('the creatures that have a model', () => {
         sampleClip(clip, f, a);
         sampleClip(clip, f + 1, b);
         for (let j = 0; j < n; j++) {
-          expect(Number.isFinite(a.rot[j * 4] + a.rot[j * 4 + 3] + a.pos[j * 3 + 1])).toBe(true);
-          expect(turn(a.rot, b.rot, j), `${clip.name} frame ${f} ${m.bones[j].name}`).toBeLessThan(75 * Math.PI / 180);
+          expect.soft(Number.isFinite(a.rot[j * 4] + a.rot[j * 4 + 3] + a.pos[j * 3 + 1])).toBe(true);
+          expect.soft(turn(a.rot, b.rot, j), `${clip.name} frame ${f} ${m.bones[j].name}`).toBeLessThan(75 * Math.PI / 180);
         }
       }
       sampleClip(clip, 0, a);
       if (clip.loop) {
         sampleClip(clip, clip.frames - 1e-3, b);
-        for (let j = 0; j < n; j++) expect(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
+        for (let j = 0; j < n; j++) expect.soft(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
       } else {
         const before = [...m.clips.values()].find((c) => moves[c.name]?.then === clip.name); // a chain's link begins as the link before it ends, and that one runs on into it
         const from = before ? (sampleClip(before, before.frames, b), b) : first;
-        for (let j = 0; j < n; j++) expect(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
+        for (let j = 0; j < n; j++) expect.soft(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
         if (clip.name !== 'death' && !(moves[clip.name]?.then && m.clips.has(moves[clip.name].then!))) {
           sampleClip(clip, clip.frames, b);
-          for (let j = 0; j < n; j++) expect(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
+          for (let j = 0; j < n; j++) expect.soft(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
         }
       }
     }

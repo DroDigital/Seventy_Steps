@@ -1,5 +1,11 @@
 # The cultist
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** The tale names no knife: it is gone, and with it the blood of
+> its work and the burn's scar. Its blows are the raid's "Wild blows": the right fist swung across (`cultist_cut`), both fists raised
+> and clubbed down as at an altar (`cultist_offering`), the rite's blows from left to right and back and the leap that ends with the
+> fist driven down; each reach is 0.2 m shorter than the knife's (`fistR`, `fistL` strike; data/foeMovesLesser.ts). The blows keep
+> their names. What follows is the sheet as built on 2026-12-02; where it names the knife, this note stands over it.
+
 Phase 3 (docs/CREATURE_MODELS.md §15), built by §12's method: its sheet, its block-out, its model and rig, its clips, the passes in
 the game, and its proof. It is an upright plantigrade biped on the corpse's kit (`tools/creatures/biped.py`, `biped_gait.py`,
 `biped_clay.py`; docs/creature_models/reanimated_corpse.md, "The biped kit"). Its blows share `tools/creatures/biped_blow.py`

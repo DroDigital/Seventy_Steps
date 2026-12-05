@@ -1,5 +1,10 @@
 # The rat swarm
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** The torn ear, the bite, the mange, the scar and the eyes'
+> red glint were the build's, not the tale's: they are gone, the eyes are black beads, and the swarm keeps no light of its own
+> (data/creatureFx.ts FAR_READ: its backs' sheen alone). What follows is the sheet as built on 2026-12-02; where it names those, this
+> note stands over it.
+
 Phase 3 (docs/CREATURE_MODELS.md §15), by §12's method: the first body of the plan `swarm` ("The formats": `members`). One small
 jointed rat, drawn as ten members of one creature, every member a row of the same batch: one draw a level of detail for the whole
 swarm. Its files: `tools/creatures/creatures/rat_swarm*.py` (the rat), `src/render/models/modelSwarm.ts` (where each member is,
@@ -125,3 +130,14 @@ the self-hit gate with it: nothing through its own body on any frame of any clip
 Whether ten rats are enough for the tale's "army" at play distance: more members at this detail would break the budget, fewer
 triangles a rat would lose the legs. Whether the lantern's parting should stay: the tale has nothing turn them, the field note has a
 lantern part them, and the play rule is the author's.
+
+## Mended far off (2026-12-04)
+
+The author: "Under the moon, the rats become a low dark patch past about 8 m … fix these". Eighteen rats (5,238 triangles), two
+riding two deep (`SWARM.heap` 0.15 m), the biting three unchanged; from 4 to 12 m their backs and edges catch the light on them as
+the grey-tipped coat would (`FAR_READ.rat_swarm.sheen`), and their eyes wear a small dark-red halo out to 30 m (they had none: a
+swarm has no `REVIEWED_GLINTS` entry). Before and after at 5, 10 and 25 m under the moon, the sprite beside each:
+
+![before and after](rat_swarm_far_mend.png)
+
+At 10 m it is a mound of pale-backed bodies with red eyes, where it was a black slab; at 25 m it is seen, smaller than the heap.

@@ -116,7 +116,7 @@ export function snapshot(g: Game): SaveData {
     read: [...ow.read],
     echoes: g.player.echoes,
     drop: drop === undefined ? null : { ...c.transform.get(drop)!.pos, amount: c.drop.get(drop)!.amount },
-    hp: savedHealth(g), // (a share of their whole health, though a horror's measure holds them as it is saved: 2026-11-29)
+    hp: savedHealth(g), // (a share of their whole health: 2026-11-29)
     sanity: g.mind.sanity,
     insight: g.mind.insight,
     upgrades: { ...g.mind.upgrades },

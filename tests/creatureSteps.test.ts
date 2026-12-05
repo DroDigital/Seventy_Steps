@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CREATURE_STEPS, FEET } from '../src/data/creatureSteps';
+import { CREATURE_STEPS, FEET, OWN_STEP } from '../src/data/creatureSteps';
 import { SAMPLE_SETS } from '../src/data/samples';
 import { SILHOUETTES } from '../src/data/schema';
 import { getEntity } from '../src/data/registry';
@@ -85,6 +85,16 @@ describe('a creature footfall', () => {
     expect(treadOf(1, { ...on, surface: 'dirt', ground: 'snow', fore: false }).set).toBe('stepDirt');
   });
 
+  it("is the Black Man's click, whatever the ground: \"there was a clicking whenever he changed position\"", () => {
+    const own = OWN_STEP.black_man;
+    expect(getEntity('black_man')).toBeDefined();
+    for (const [surface, ground] of [['stone', 'stone'], ['dirt', 'snow'], ['water', 'water']] as const) {
+      const t = treadOf(heftOf(1.953, 0.39), { ...on, surface, ground, fore: false, own });
+      expect(t.set, surface).toBe('click');
+      expect(t.lowpass, surface).toBeGreaterThan(CREATURE_STEPS.tread.most); // nothing closes its top: a hard heel, not a pad
+    }
+  });
+
   it('comes from what walks only: a serpent, a mass, a swarm, an orb, a gliding cone, a thing of tentacles and a spectre have no feet', () => {
     for (const s of SILHOUETTES) expect(s in FEET, s).toBe(true);
     for (const s of ['serpent', 'blob', 'swarm', 'orb', 'cone', 'cephalopod', 'spectre'] as const) expect(FEET[s], s).toBeNull();
@@ -137,11 +147,9 @@ describe('a body drawn as its model', () => {
       }
       MODEL_STEPS.own.delete(id);
       const expected = contactFrames(gait, speed, frames);
-      expect(expected.length, 'contacts in two and a half seconds').toBeGreaterThan(gait === 'walk' ? 10 : 16);
+      expect(expected.length, 'contacts in two and a half seconds').toBeGreaterThan(gait === 'walk' ? 4 : 6);
       expect(plays.map((p) => p.frame)).toEqual(expected.map((e) => e.frame));
-      const [hand, hoof] = [plays.filter((_, i) => expected[i].fore), plays.filter((_, i) => !expected[i].fore)];
-      expect(hand.length).toBeGreaterThan(0);
-      expect(Math.max(...hand.map((p) => p.gain)), 'a hand comes down softer than a hoof').toBeLessThan(Math.min(...hoof.map((p) => p.gain)));
+      expect(expected.every((e) => !e.fore), 'it goes on its hooves, "roughly bipedal" (2026-12-04): its hands hang clear of the ground').toBe(true);
       for (const p of plays) expect(p.set).toBe('stepStone'); // (the arena's flags)
     });
   }

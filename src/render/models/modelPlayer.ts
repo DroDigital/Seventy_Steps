@@ -4,7 +4,9 @@
  * move's own frames, a blow's clip retimed through its strike markers as the investigator's are (render/playerClips.ts), so what
  * the clip draws at a marker is what the game does then; a wound lays a flinch from its side over whatever plays. A change of clip
  * is taken up by inertialization (render/inertia.ts: each bone's difference and its speed decayed over at most 0.15 s), the game's
- * own blending. Pure but for its buffers: no Three.js, and the simulation is read by the caller (modelViews.ts).
+ * own blending. A horror's acts are laid over whatever plays (2026-12-04): a clip once through as its phase changes or its arrival
+ * bids (`act`), and its `speak` loop by its voice's loudness (`voice`, render/bossPresence.ts). Pure but for its buffers: no Three.js,
+ * and the simulation is read by the caller (modelViews.ts).
  */
 
 import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
@@ -21,6 +23,8 @@ export const MODEL_PLAY = {
   turn: 0.6, // radians a second of turning on the spot at which the turn's shuffle is whole
   flinch: 0.42, // seconds a wound's flinch lasts
   idleRate: 1, // the idle's pace
+  act: [0.12, 0.3] as const, // seconds an act takes to be laid on, and to be taken off at its end
+  speak: 1.4, // how much of its `speak` loop a voice at its loudest lays (more than whole at a stressed word: it opens as wide as it is keyed)
 };
 
 export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
@@ -37,6 +41,7 @@ export interface PlayInput {
   travelled: number; // metres of ground covered since it was last drawn
   turned: number; // radians turned since then, signed
   seed: number; // 0..1, its own place in its cycles
+  voice?: number; // 0..1, how loud its voice is sounding now: its `speak` loop is laid over by it
 }
 
 export interface ModelPlayer {
@@ -44,6 +49,8 @@ export interface ModelPlayer {
   update(input: PlayInput, marker?: (name: string) => void): Pose;
   /** A wound from `side`: its flinch begins. */
   hurt(side: HurtSide, time: number): void;
+  /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. */
+  act(name: string, time: number): void;
   /** What is playing, for the debug read-out. */
   readonly state: { clip: string; frame: number; walk: number; run: number; turn: number };
 }
@@ -77,6 +84,9 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let turnCycle = 0;
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
   let flinch: { clip: ModelClip; at: number } | null = null;
+  let acting: { clip: ModelClip; at: number } | null = null;
+  const speak = clip('speak');
+  let said = 0; // the speak loop's own clock, run only while it is heard
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
   const axes = new Float32Array(n * 3);
   const decays: Decay[] = Array.from({ length: n }, () => NO_DECAY);
@@ -121,6 +131,10 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     hurt(side, time) {
       const c = clip(`hurt_${side}`);
       if (c) flinch = { clip: c, at: time };
+    },
+    act(name, time) {
+      const c = clip(name);
+      if (c) acting = { clip: c, at: time };
     },
     update(input, marker) {
       const { time, dt } = input;
@@ -205,6 +219,23 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
           sampleClip(flinch.clip, (age / MODEL_PLAY.flinch) * flinch.clip.frames, layer);
           layPose(out, from, layer, input.kind === 'reaction' ? 0.4 : 1);
         }
+      }
+      if (acting) { // an act of its own, laid over whatever plays: on and off quickly, its frames at the game's sixty a second
+        const age = time - acting.at;
+        const f = age * 60;
+        if (f >= acting.clip.frames || input.kind === 'death') acting = null;
+        else {
+          sampleClip(acting.clip, 0, from);
+          sampleClip(acting.clip, f, layer);
+          layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));
+        }
+      }
+      const voice = speak && input.kind !== 'death' ? input.voice ?? 0 : 0;
+      if (speak && voice > 0.01) { // its words: the jaw and what goes with them, as loud as the voice is
+        said += dt;
+        sampleClip(speak, 0, from);
+        sampleClip(speak, (said * 60) % speak.frames, layer);
+        layPose(out, from, layer, Math.min(1, voice * MODEL_PLAY.speak));
       }
       copyPose(last, before);
       copyPose(out, last);

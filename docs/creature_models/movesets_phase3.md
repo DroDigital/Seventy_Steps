@@ -1,5 +1,9 @@
 # Phase 3: the six standard enemies' own blows
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** The cultist holds no knife (its blows are its fists', each
+> reach 0.2 m shorter) and the Being has no filaments (its quiver is the whole mass shaken out all round it, reach 0.9, radius 0.85):
+> their sheets' notes say how. The tables below are as decided on 2026-12-02.
+
 The brief is docs/CREATURE_MODELS.md §10 (and §9's four questions for every blow); the machinery and the worked example, the ghoul,
 are "Phase 2: the ghoul's fight" there. This file is the moveset sheet of each of the demo's six other standard enemies, written as
 each was finished: the tale's words, each attack (its job, what performs it, its frames and volume, what it costs, how it is heard and

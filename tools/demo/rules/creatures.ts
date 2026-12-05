@@ -54,6 +54,7 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),
   byEntity('src/data/foeBlows.ts', 'FOE_BLOWS'),
   byEntity('src/data/foeBlows.ts', 'OWN_BLOWS', false), // (a line for each of their attacks)
+  byEntity('src/data/creatureFx.ts', 'FAR_READ', false), // how a model still reads far off (2026-12-04): so far the demo's own
   byEntity('src/data/shotForms.ts', 'SHOTS'),
   byEntity('src/data/beamStyles.ts', 'BEAM_STYLES'),
   byEntity('src/data/epitaphs.ts', 'EPITAPHS'),

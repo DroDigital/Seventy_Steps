@@ -17,11 +17,11 @@ import { distXZ, yawOf, type XZ } from '../core/geom';
 import type { BrainDef } from '../data/archetypes';
 import { AI, BOSS, RANK, SEA_BOSSES, SIM } from '../data/tuning';
 import { ATTACKS } from '../data/attacks';
-import { PUNISH, bandOf } from '../data/bossPunish';
+import { PUNISH, RECALIBRATED, bandOf } from '../data/bossPunish';
 import { moveDef, startMove } from './actions';
 import { evade, holdInside, rimGap } from './bossArena';
 import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
-import { seaPartnerBusy, seaStruck } from './seaBosses';
+import { seaGod, seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
 import { chooseOwn, isAfar } from './foeChoice';
 import { hasLineOfSight } from '../world/colliders';
@@ -146,6 +146,21 @@ const gapFor = (own: readonly [number, number], boss: string | undefined): [numb
   return [Math.max(own[0], gap[0]), Math.max(own[1], gap[1])];
 };
 
+/**
+ * (2026-12-04) The pause in a horror's pattern: after every `PUNISH.breath[0]` blows it chooses in its arena (a chain is one), it holds back
+ * `breath[1]` frames after the last, the time a person heals in. The sea pair keeps the pair's breather (seaBosses.ts); a horror recalibrated
+ * under the soulslike's contract (`RECALIBRATED`, 2026-12-05) has none: one heals in the openings its strings leave.
+ */
+function breathe(g: Game, id: Entity, cooldown: number): number {
+  const f = g.ecs.c.fight.get(id);
+  const band = f && !seaGod(f.id) ? bandOf(f.id) : undefined;
+  if (!f || !band) return cooldown;
+  f.struck = (f.struck ?? 0) + 1;
+  if (RECALIBRATED.has(f.id)) return cooldown; // (2026-12-05) no pause to heal in
+  const [after, frames] = PUNISH[band].breath;
+  return f.struck % after === 0 ? Math.max(cooldown, frames) : cooldown;
+}
+
 /** Whether nothing stands between a creature's chest and its quarry's. */
 function clearLine(g: Game, id: Entity, target: Entity): boolean {
   const c = g.ecs.c;
@@ -206,6 +221,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
       if (arena || own) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
       if (arena) seaStruck(g, id);
       br.cooldown = lo + Math.floor(g.rng() * (hi - lo + 1));
+      if (arena) br.cooldown = breathe(g, id, br.cooldown);
       if (shooting) {
         br.cooldown = Math.max(br.cooldown, AI.rangedGap);
         const a = ATTACKS[attack as keyof typeof ATTACKS];
@@ -229,6 +245,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
       holdInside(arena, pos, m, br.speed);
       return;
     }
+    if (br.cooldown > hi && !fleeing && d <= p.range[1]) return void holdInside(arena, pos, m, br.speed); // (2026-12-04) in its breath it holds its ground: an opening to close in and punish, as to heal (breathe)
     const [near, far] = fleeing ? [Math.min(p.range[1], 5), p.range[1] + 1] : [Math.min(p.range[0], 4), p.range[1]];
     const cornered = rimGap(arena, pos) < BOSS.rim + 2;
     if (d > far || dart) walk(m, pos, tp, br.speed);

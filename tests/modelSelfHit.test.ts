@@ -16,7 +16,7 @@ const DIR = join(ROOT, 'public', 'creatures', 'models');
 const GATE = readFileSync(join(ROOT, 'tools', 'creatures', 'selfhit.py'), 'utf8');
 const constant = (name: string): number => Number(new RegExp(`^${name} = ([0-9.]+)`, 'm').exec(GATE)?.[1]);
 
-interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string }
+interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: { parts: string[]; depth: number; worst: number } }
 
 /** The container's meta and the blob after it (tools/creatures/s7m.py `pack`: magic, version, the meta's length, the meta, the blob). */
 function open(bytes: Buffer): { meta: { selfHit?: SelfHit }; blob: Buffer } {
@@ -32,6 +32,7 @@ describe('no creature passes through its own body', () => {
     expect(constant('VERSION')).toBeGreaterThan(0);
     expect(constant('DEPTH')).toBeGreaterThan(0);
     expect(constant('DEPTH')).toBeLessThanOrEqual(0.02);
+    expect(constant('CLOTH_DEPTH'), 'cloth gives, but no further than a fold of it (docs/CREATURE_MODELS.md, Brief: motion)').toBeLessThanOrEqual(0.05);
     expect(files.length).toBeGreaterThan(0);
   });
 
@@ -44,5 +45,9 @@ describe('no creature passes through its own body', () => {
     expect(hit!.digest, 'the bytes it ships are the bytes that were measured').toBe(createHash('sha256').update(blob).digest('hex').slice(0, 16));
     expect(hit!.faults, 'check.py names each clip, frame and pair of parts').toEqual([]);
     expect(hit!.worst).toBeLessThanOrEqual(hit!.depth);
+    if (hit!.cloth) { // what it names as cloth, a limb may press as far as the gate lets cloth give, and no further
+      expect(hit!.cloth.depth).toBe(constant('CLOTH_DEPTH'));
+      expect(hit!.cloth.worst).toBeLessThanOrEqual(hit!.cloth.depth);
+    }
   });
 });

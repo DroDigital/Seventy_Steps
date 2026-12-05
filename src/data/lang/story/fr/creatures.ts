@@ -19,7 +19,7 @@ export const FR_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Les prêtres de l'Ordre portent la tiare de l'église de New Church Green et psalmodient derrière un écran d'autres fidèles. Tuez le chanteur, et le chant continue.",
   },
   cthulhu_cultist: {
-    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, a knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un fidèle du cercle qui bondit autour du feu des marais : nu, croûté de la boue grise du marécage et noirci de la suie du feu, un couteau au poing et une psalmodie qu'il ne sait pas prononcer. Brave dans la foule ; la foule n'est généralement pas loin.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, bare-fisted, with a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un fidèle du cercle qui bondit autour du feu des marais : nu, croûté de la boue grise du marécage et noirci de la suie du feu, les poings nus, avec une psalmodie qu'il ne sait pas prononcer. Brave dans la foule ; la foule n'est généralement pas loin.",
     ...(__DEMO__
       ? { "Cultist": "Cultiste", "A Tale of the Deep": "Un récit des profondeurs" }
       : {
@@ -114,7 +114,7 @@ export const FR_CREATURES: StoryTable = {
   rat_swarm: {
     "Rat Swarm": "Nuée de rats",
     "The Rats in the Walls": "Les Rats dans les murs",
-    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Des rats gigantesques, maigres, immondes et voraces, qui grouillent les uns sur les autres et déferlent sur tout ce qui tient debout. Leurs yeux gardent dans le noir une lueur rouge. Le feu les repousse ; une lanterne tenue bas les fend.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their army devoured fowl, cats, dogs, hogs and sheep, and men besides.": "Des rats gigantesques, maigres, immondes et voraces, qui grouillent les uns sur les autres et déferlent sur tout ce qui tient debout. Leur armée dévora volailles, chats, chiens, porcs et moutons, et des hommes avec.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Hybride ailé",
@@ -124,7 +124,7 @@ export const FR_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Spectre du Marais de la Lune",
     "The Moon-Bog": "Le Marais de la Lune",
-    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Les spectres du Marais de la Lune : des formes aériennes vêtues de blanc, à demi indéterminées, qui font signe au son de flûtes invisibles et attirent qui les écoute vers l'eau dormante. L'acier écarte leurs voiles, qui se referment ; la lanterne les trouble. Ils prennent l'esprit avant le corps.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, their translucent arms beckoning to the piping of unseen flutes; those who follow go down into the bog. They take the mind before the body.": "Les spectres du Marais de la Lune : des formes aériennes vêtues de blanc, à demi indéterminées, dont les bras translucides font signe au son de flûtes invisibles ; qui les suit s'enfonce dans le marais. Ils prennent l'esprit avant le corps.",
   },
   being_of_ib: {
     "Being of Ib": "Être d'Ib",

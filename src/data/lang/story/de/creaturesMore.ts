@@ -47,7 +47,7 @@ export const DE_CREATURESMORE: StoryTable = {
   being_from_beyond: {
     "Being from Beyond": "Wesen aus dem Jenseits",
     "From Beyond": "Aus dem Jenseits",
-    "What Tillinghast's resonator brought into sight: an inky jelly afloat at a man's chest, never still, quivering, trailing threads of itself, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.": "Was Tillinghasts Resonator sichtbar machte: eine tintenschwarze Gallerte, die in Brusthöhe schwebt, nie still, bebend, Fäden ihrer selbst hinter sich herziehend, und sich mit ihrer ganzen Masse auf das stürzt, was sie verschlingt. Nur ein Geist, der keine Ruhe findet, sieht sie.",
+    "What Tillinghast's resonator brought into sight: an inky jelly afloat at a man's chest, never still, quivering, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.": "Was Tillinghasts Resonator sichtbar machte: eine tintenschwarze Gallerte, die in Brusthöhe schwebt, nie still, bebend, und sich mit ihrer ganzen Masse auf das stürzt, was sie verschlingt. Nur ein Geist, der keine Ruhe findet, sieht sie.",
   },
   thousand_young: {
     "Thousand Young of Shub-Niggurath": "Tausend Junge der Shub-Niggurath",
@@ -92,9 +92,9 @@ export const DE_CREATURESMORE: StoryTable = {
     "He carries the book to be signed": "Er bringt das Buch, das unterzeichnet werden soll",
     "The book goes unsigned tonight.": "Das Buch bleibt heute Nacht ohne Unterschrift.",
     ...(__DEMO__
-      ? { "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the dark.": "Der Schwarze Mann des Hexensabbats: groß, dunkel, nie ganz von der Gestalt eines Menschen, schreibend in einem Buch mit einer Feder aus Eis. Eine der tausend Masken des Dunkels." }
+      ? { "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the dark.": "Der Schwarze Mann des Hexenkults: ein großer, hagerer Mann von totem Schwarz, haarlos, in einer formlosen schwarzen Robe. Im Traum sprach er nicht; er wies auf das Buch, das unterschrieben werden sollte. Eine der tausend Masken des Dunkels." }
       : {
-          "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the crawling chaos.": "Der Schwarze Mann des Hexensabbats: groß, dunkel, nie ganz von der Gestalt eines Menschen, schreibend in einem Buch mit einer Feder aus Eis. Eine der tausend Masken des kriechenden Chaos.",
+          "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the crawling chaos.": "Der Schwarze Mann des Hexenkults: ein großer, hagerer Mann von totem Schwarz, haarlos, in einer formlosen schwarzen Robe. Im Traum sprach er nicht; er wies auf das Buch, das unterschrieben werden sollte. Eine der tausend Masken des kriechenden Chaos.",
         }),
   },
   joseph_curwen: {

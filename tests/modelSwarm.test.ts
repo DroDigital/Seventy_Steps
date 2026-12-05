@@ -1,7 +1,7 @@
 /**
  * A swarm's members (render/models/modelSwarm.ts): they keep to the swarm's capsule and one of their own lengths past it, the
  * first few bite in a blow, a wound throws those it lands among, the killing blow kills those it crosses, and on the swarm's death
- * the rest flee and fall; a lit lantern near parts them. Picture only: none of it is read by the simulation.
+ * the rest flee and fall (a lit lantern no longer parts them, 2026-12-04: nothing in the tale turns them). Picture only: none of it is read by the simulation.
  */
 
 import { readFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ const bytes = readFileSync(join(DIR, 'rat_swarm.s7m'));
 const model = parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
 const spec = swarmOf(model)!;
 const flat = (): number => 0;
-const base: SwarmInput = { time: 0, dt: 1 / 60, x: 0, z: 0, yaw: 0, kind: 'carried', move: null, frame: 0, frames: 1, lantern: null };
+const base: SwarmInput = { time: 0, dt: 1 / 60, x: 0, z: 0, yaw: 0, kind: 'carried', move: null, frame: 0, frames: 1 };
 
 function run(s: SwarmState, frames: number, at: (f: number) => Partial<SwarmInput>, blows: (f: number) => SwarmBlow[] = () => [], hurt: (i: number) => void = () => {}): void {
   for (let f = 0; f < frames; f++) {
@@ -86,15 +86,5 @@ describe('a swarm of members', () => {
     });
     const fled = s.members.filter((m, i) => !crossed[i] && Math.hypot(m.x, m.z) > from[i] + 0.05);
     expect(fled.length).toBeGreaterThan(0);
-  });
-
-  it('a lit lantern near parts them', () => {
-    const [lit, dark] = [createSwarm(spec, 0, 0, 0), createSwarm(spec, 0, 0, 0)];
-    for (let f = 0; f < 120; f++) {
-      stepSwarm(lit, spec, { ...base, time: f / 60, lantern: { x: 0, z: 0.1 } }, [], () => {}, flat);
-      stepSwarm(dark, spec, { ...base, time: f / 60 }, [], () => {}, flat);
-    }
-    const near = (s: SwarmState): number => Math.min(...s.members.map((m) => Math.hypot(m.x, m.z - 0.1)));
-    expect(near(lit)).toBeGreaterThan(near(dark) + 0.05);
   });
 });

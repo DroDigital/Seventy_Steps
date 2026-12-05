@@ -204,6 +204,9 @@ export interface AssemblyRecipe {
 export interface ModelRecipe {
   asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for
   skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
+  over?: number; // metres its rest pose stands above its capsule where its frames paint it so (raised wings), within the frames' own height; 0 by default
+  approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
+  still?: boolean; // (2026-12-05) its face never moves: its lines play over it with no `speak` clip (the Black Man, "bore no trace of expression")
 }
 
 export interface Stats {
@@ -263,6 +266,7 @@ export interface EntityDef {
   tier: Tier;
   source: string; // the story title
   regions: readonly string[];
+  fliesIn?: readonly string[]; // (2026-12-04) one whose archetype hovers flies only in these regions, and elsewhere goes on the ground with a clumsy hop (render/aloft.ts `hopLift`): the Mi-Go, whose wings are "too poor at steering to be of much use in helping them about on earth"
   canonLooks: boolean; // false where Lovecraft barely describes it
   sprite?: SpriteRecipe;
   assembly?: AssemblyRecipe;

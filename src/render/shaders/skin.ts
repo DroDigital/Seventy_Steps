@@ -25,6 +25,7 @@
 
 import { MIND_SLIP, SOFT_QUIVER } from '../../data/creatureFx';
 import { WAVER_GLSL } from './bodyMatter';
+import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 
 const glf = (n: number): string => n.toFixed(4);
 
@@ -37,7 +38,7 @@ export const SKIN_WOUNDS = { at: 9, most: 3 };
 export const SKIN_MORPH = { at: 15, most: 4 };
 
 /** A vertex blended from its bones, shared by the picture's and the shadow maps' vertex stages. */
-const SKIN_BLEND = /* glsl */ `
+export const SKIN_BLEND = /* glsl */ `
 vec3 skinTurn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 
 /** One bone's share of a vertex: as a matrix would carry it (lp, ln), and into the dual quaternion (b0 its turn, be its place). */
@@ -119,6 +120,7 @@ float bodyLit; // the instance's own light, where a material has uEmissive
 
 ${SKIN_BLEND}
 ${WAVER_GLSL}
+${DEATH_MODEL_VERT}
 /** The ground shader's hash (shaders/common.ts hash12), which the picture's slips are drawn by. */
 float skinHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -138,6 +140,7 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vRest = p; vRow = aRow; vCut = 0.0;
   vec3 stump;
   if (skinCut(row, aPart, stump)) { wp = stump; vCut = 1.0; }
+  if (vBody.z > 0.0) wp = deathMoved(wp, p, vBody.z, own.x, uBodyScale, normalize(vec3(uCamPos.z - place.z, 0.0, place.x - uCamPos.x) + vec3(1e-4, 0.0, 0.0)), own.z, uTime); // a horror's own death moves it (shaders/deathModel.ts)
   wp += place.xyz;
   vSea = place.w > 0.5 ? place.w - 10000.0 : -1e9;
   vec3 across = normalize(vec3(uCamPos.z - wp.z, 0.0, wp.x - uCamPos.x) + vec3(1e-4, 0.0, 0.0)); // across the lens: what slips goes aside on the screen, as the picture's rows did
@@ -173,10 +176,15 @@ uniform vec3 uGore; // what it bleeds (data/gore.ts)
 #define uEmissive vBody.x
 #define uGhost vBody.y
 uniform float uModelRim; // an eldritch form's cold rim
+uniform vec4 uFarRead; // how it still reads far off: from, to (metres), the sheen on its back and edges (data/creatureFx.ts FAR_READ)
+uniform float uFarMarks; // metres out to which its lit texels keep their light (0: LIGHT.eyes')
+uniform vec3 uFarGlow; // its lights' colour, by how far they glow (FAR_READ: glow and halos.rgb)
 uniform vec2 uSpriteReveal;
 uniform float uSpriteRevealMost;
 uniform float uSpriteWarm;
 uniform vec2 uEyeRange;
+uniform float uBodyScale; // its height in the rest pose
+${DEATH_MODEL_FRAG}
 `;
 
 /** After the lit colour `col` is made: `tex4` is the texel with its alpha (how far it is lit of itself), `lit` the light on it, `lanternLuma` the lantern's light there, `n` the normal, `toEye`; WADE_GLSL before it. */
@@ -222,55 +230,26 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);
       col = col * vec3(0.90, 0.89, 0.94) + mix(vec3(0.22, 0.10, 0.32), vec3(0.10, 0.26, 0.22), smoothstep(0.25, 0.85, drift)) * rim * (0.72 + 0.28 * sin(uTime * 1.9)) * 0.46 * uModelRim;
     }
-    col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(uEyeRange.x, uEyeRange.y, distance(cameraPosition, vWorld)))); // eyes and marks keep their light in the dark, until too far to pick out
+    float seen = distance(cameraPosition, vWorld);
+    float far = smoothstep(uFarRead.x, uFarRead.y, seen); // far off, a body the night would swallow keeps what the eye takes of it there (FAR_READ)
+    if (far > 0.0) {
+      float back = 0.65 * smoothstep(0.15, 0.85, n.y) + 0.35 * pow(1.0 - max(dot(n, toEye), 0.0), 2.0); // its back and its edges...
+      col += lit * vec3(0.62, 0.62, 0.66) * back * uFarRead.z * far; // ...catch the light on it, as a coat's pale tips do
+      col += uFarGlow * far * (0.4 + 0.6 * max(dot(n, toEye), 0.0)); // its points of light, too small to see, blurred into a glow: most where the eye looks deepest into it
+    }
+    vec2 markRange = uFarMarks > 0.0 ? vec2(uFarMarks * 0.6, uFarMarks) : uEyeRange;
+    col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(markRange.x, markRange.y, seen))); // eyes and marks keep their light in the dark, until too far to pick out
     if (vBody.z > 0.0) { // dying: it goes texel by texel, a rim of its matter's light about what is going
       vec2 texel = floor(uv * vec2(textureSize(uMap, 0)));
-      float go = hash12(texel * 0.37 + 3.1);
-      if (go < vBody.z) discard;
-      col += vec3(0.5, 0.42, 0.3) * smoothstep(vBody.z + 0.08, vBody.z, go) * 0.5;
+      if (uDeath >= 0.0) { // a horror's own death: its order, its tint and its rim (shaders/deathModel.ts)
+        vec4 own = texelFetch(uBones, ivec2(2, woundRow), 0);
+        if (!deathModelKeep(col, vRest, texel, vBody.z, uBodyScale, own.w, own.z, uTime)) discard;
+      } else {
+        float go = hash12(texel * 0.37 + 3.1);
+        if (go < vBody.z) discard;
+        col += vec3(0.5, 0.42, 0.3) * smoothstep(vBody.z + 0.08, vBody.z, go) * 0.5;
+      }
     }
     col = wadeColour(col, lit, vSea, vWorld); // the sea it wades in: darker and its colour below the surface, foam at its line (shaders/bodyMatter.ts WADE_GLSL)
   }
-`;
-
-/** Depth only, for the moon's, the lantern's and the lamps' maps (render/models/modelBatch.ts): the same skin, the same texels gone. */
-export const SKIN_CAST_VERT = /* glsl */ `
-uniform highp sampler2D uBones;
-uniform float uSkinDual;
-uniform vec4 uJoint[${SKIN_PARTS.most}];
-attribute vec4 aSkinIndex;
-attribute vec4 aSkinWeight;
-attribute float aPart;
-attribute float aRow;
-uniform float uTime;
-varying vec2 vUv;
-varying vec4 vBody;
-${SKIN_BLEND}
-void main() {
-  int row = int(aRow + 0.5);
-  vBody = texelFetch(uBones, ivec2(0, row), 0);
-  vec3 at, nrm;
-  skinBlend(skinMorph(position, row, texelFetch(uBones, ivec2(2, row), 0).z, uTime), vec3(0.0, 1.0, 0.0), row, aSkinIndex, aSkinWeight, uSkinDual, at, nrm);
-  vec3 stump;
-  if (skinCut(row, aPart, stump)) at = stump;
-  vUv = uv;
-  gl_Position = projectionMatrix * viewMatrix * vec4(at + texelFetch(uBones, ivec2(3, row), 0).xyz, 1.0);
-}
-`;
-
-export const SKIN_CAST_FRAG = /* glsl */ `
-uniform vec2 uPage; // the page's size in texels
-uniform float uCastLeast; // a body dithered further away than this casts nothing
-varying vec2 vUv;
-varying vec4 vBody;
-float hash12(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-void main() {
-  if (vBody.y > uCastLeast) discard;
-  if (vBody.z > 0.0 && hash12(floor(vUv * uPage) * 0.37 + 3.1) < vBody.z) discard;
-  gl_FragColor = vec4(1.0);
-}
 `;

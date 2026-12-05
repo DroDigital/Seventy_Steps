@@ -6,8 +6,8 @@ from chains that never rest (formkit.py). The sheet is docs/creature_models/moon
 The tale's words choose the body: "strange airy beings in white, half-indeterminate in nature, but suggesting pale wistful naiads
 from the haunted fountains of the bog"; "Half gliding, half floating in the air, the white-clad bog-wraiths"; "Their waving
 translucent arms ... beckoned in uncanny rhythm". So a pale woman's shape made of hanging veils that thin to nothing before they
-reach the ground (it floats), long hair and a veil in place of the painted hood, a cold light only where a face would be, and arms
-the plainest of it. Its left is +x; it faces +z; metres. 1.98 m capsule (data/bodies.ts: spectre, scale 2.2).
+reach the ground (it floats), a veil over its head in place of the painted hood, no face (none is said), and arms the plainest of it.
+Nothing of it is lit of itself (2026-12-04: the tale gives it no light; the sprite's green was the painter's). Its left is +x; it faces +z; metres. 1.98 m capsule (data/bodies.ts: spectre, scale 2.2).
 """
 
 from __future__ import annotations
@@ -91,10 +91,8 @@ PARTS = {  # what the game reads: what performs its blows (data/foeMoves*.ts `by
     'armR': ['armR', 'foreR', 'handR', 'sleeveR'],
 }
 # The layers beside its ribbons (formbuild.py writes them into the file; src/data/formTuning.ts holds how strong each is in the game):
-# its light where a face would be and at its fingertips, the mist its hems shed, and what of it shimmers.
+# the mist it melts into ("melted one by one into the ancient bog") and what of it shimmers. No light (2026-12-04).
 FORM = {
-    'light': [{'anchor': 'face', 'colour': '#2BFFA0', 'size': 0.6}, {'anchor': 'palmL', 'colour': '#2BFFA0', 'size': 0.45},
-              {'anchor': 'palmR', 'colour': '#2BFFA0', 'size': 0.45}],
     'matter': {'kind': 'mist', 'from': [f'gown{k}' for k in range(len(PANELS))] + ['sleeveL', 'sleeveR'], 'at': 'tip'},
     'distortion': {'kind': 'shimmer', 'parts': ['veil', 'armL', 'armR', 'head']},
 }
@@ -125,8 +123,8 @@ def capsules(sk):
 
 
 def ribbons(sk) -> list[Ribbon]:
-    """Its layers of ribbon: the gown's eight panels, the veil over its head and down its back, the hair beside the face, the arms, the
-    sleeves, and the light where a face would be. Each row's two ends ride their bones (formkit.py)."""
+    """Its layers of ribbon: the gown's eight panels, the veil over its head and down its back, the hood's sides, the arms and the
+    sleeves. Each row's two ends ride their bones (formkit.py)."""
     out = []
     for k, (angle, top, tip) in enumerate(PANELS):
         out.append(Ribbon(f'gown{k}', 'veil', panel_rows(RINGS, np.radians(angle), SHARE * np.pi / 8, top, tip, gown_skin, rows=15, veil=(0.86, 0.7, 0.0), seed=k, point=0.2)))
@@ -142,11 +140,9 @@ def ribbons(sk) -> list[Ribbon]:
         arm = [f(SHOULDER), f((0.265, 1.37, 0.022)), f(ELBOW), f((0.455, 1.205, 0.072)), f(WRIST), f((0.59, 1.09, 0.115)), f(TIP)]
         bones = ['arm' + side, 'arm' + side, ('arm' + side, 'fore' + side), 'fore' + side, ('fore' + side, 'hand' + side), 'hand' + side, 'hand' + side]
         out.append(Ribbon('arm' + side, 'arm' + side, path_rows(arm, [0.075, 0.07, 0.06, 0.055, 0.05, 0.06, 0.02], across=(0, 0.7, 0.7),
-                                                                 skin=_by(arm, bones), veil=(0.9, 0.9, 0.6), seed=20 + s), glow=0.25))
+                                                                 skin=_by(arm, bones), veil=(0.9, 0.9, 0.6), seed=20 + s)))
         sleeve = [f((0.30, 1.345, 0.03)), f((0.385, 1.262, 0.052)), f((0.45, 1.205, 0.07)), f((0.515, 1.15, 0.09)), f(WRIST)]  # from mid upper arm (look pass 1)
         out.append(Ribbon('sleeve' + side, 'arm' + side, _sleeve_rows(sleeve, side, s), light=False))
-    out.append(Ribbon('face', 'head', path_rows([(0.0, 1.775, 0.078), (0.0, 1.70, 0.083), (0.0, 1.625, 0.075)], [0.105, 0.11, 0.07], across=(1, 0, 0),
-                                                skin=lambda p: {'head': 1.0}, veil=(0.9, 0.9, 0.9), seed=30), light=True))
     return out
 
 

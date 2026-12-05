@@ -5,20 +5,21 @@
 
 import { describe, expect, it } from 'vitest';
 import { LADDER, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
-import { MODELS, readModelSwitch } from '../src/render/models/modelSwitch';
+import { MODELS, readModelSwitch, showsModel } from '../src/render/models/modelSwitch';
 
 describe('the one switch', () => {
-  it('sprites, until models are asked for', () => {
+  it('an approved creature as its model, the rest their sprites, until every model is asked for', () => {
+    const [approved, waiting] = [{ asset: 'ghoul', approved: true }, { asset: 'ghoul' }];
     readModelSwitch(new URLSearchParams(''), false);
-    expect(MODELS.on).toBe(false);
+    expect([MODELS.on, MODELS.all, showsModel(approved), showsModel(waiting), showsModel(undefined)]).toEqual([true, false, true, false, false]);
     readModelSwitch(new URLSearchParams('models'), false);
-    expect(MODELS.on).toBe(true);
+    expect([MODELS.all, showsModel(waiting)]).toEqual([true, true]);
     readModelSwitch(new URLSearchParams('spawn=ghoul'), true);
-    expect([MODELS.on, MODELS.filter]).toEqual([true, 'nearest']);
+    expect([MODELS.all, MODELS.filter]).toEqual([true, 'nearest']);
     readModelSwitch(new URLSearchParams('spawn=ghoul&models=off'), true);
-    expect(MODELS.on).toBe(false);
+    expect([MODELS.on, showsModel(approved), showsModel(waiting)]).toEqual([false, false, false]);
     readModelSwitch(new URLSearchParams('models=bilinear'), false);
-    expect([MODELS.on, MODELS.filter]).toEqual([true, 'bilinear']);
+    expect([MODELS.all, MODELS.filter]).toEqual([true, 'bilinear']);
     readModelSwitch(new URLSearchParams(''), false);
   });
 

@@ -80,6 +80,7 @@ export function joinCompanion(g: Game): boolean {
     rounds: COOP.rounds,
     steady: 0,
     mended: 0,
+    escape: 0,
     listening: null,
     glance: false,
     kneeling: null,
@@ -122,7 +123,7 @@ export function syncSeat(g: Game): void {
   const [ch, cs] = [g.ecs.c.health.get(seat.id), g.ecs.c.stamina.get(seat.id)];
   if (ch) {
     const max = Math.max(1, Math.round(hh.max * COOP.health));
-    if (max !== ch.max) [ch.hp, ch.max] = [Math.round((ch.hp / ch.max) * max), max]; // a level bought, or a horror's measure: the same share of a new whole
+    if (max !== ch.max) [ch.hp, ch.max] = [Math.round((ch.hp / ch.max) * max), max]; // a level bought: the same share of a new whole
   }
   if (cs) [cs.max, cs.regen] = [Math.round(hs.max * COOP.stamina), hs.regen];
 }

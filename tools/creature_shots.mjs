@@ -38,7 +38,7 @@ const chromium = pw.chromium ?? pw.default.chromium;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 400)));
-page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('creature model')) console.log(m.text().slice(0, 700)); });
+page.on('console', (m) => { if ((m.type() === 'warning' && m.text().startsWith('creature model')) || (m.type() === 'error' && m.text().includes('Shader'))) console.log(m.text().slice(0, 1400)); }); // (and a shader that will not compile)
 const filter = flag('--filter', '');
 const dual = args.includes('--dual') ? Number(flag('--dual', '1')) : null; // how far a bend is blended as dual quaternions (the game's own share unless said)
 const world = args.includes('--world');

@@ -151,13 +151,14 @@ export interface MoveDef {
   walk?: number; // share of the walking pace kept through it (a swallow, a shot of Reagent): the investigator walks on, slowly
   combo?: { light?: string; heavy?: string }; // chain: the next move for each attack button
   iframes?: Window; // invulnerable
+  aloft?: Window; // (2026-12-04) in the air, above a blade's reach: a melee blow passes beneath, a shot still finds it (combat.ts; drawn lifted, render/aloft.ts)
   parry?: Window; // frontal melee hits are parried
   interrupt?: Window; // wind-up frames in which a revolver hit interrupts this move
   hit?: HitDef;
   shot?: ShotDef;
   volley?: VolleyDef;
   pool?: PoolDef & { frame: number }; // spreads under the target on this frame
-  effect?: { window: Window; kind: EffectKind; range: number }; // range: how far a gaze reaches
+  effect?: { window: Window; kind: EffectKind; range: number; ahead?: boolean }; // range: how far a gaze reaches; ahead: a teleport lands where its target is going (2026-12-05)
   motion?: { window: Window; distance: number; dir: 'facing' | 'input' | 'back' };
   track?: { window: Window; rate: number }; // turn toward the target during these frames (rad/s)
   sanity?: SanityDef;

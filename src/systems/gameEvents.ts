@@ -111,6 +111,7 @@ export interface GameEvents {
   Talked: { npc: string; name: string; title: string; lines: readonly string[]; voice?: string; rumor?: { boss: string; text: string }; shop?: string }; // recorded dialogue (in the recordings of `voice`, when someone speaks as another: the trader at the lamps); an optional written rumour and a merchant's wares follow
   RumorRead: { npc: string; boss: string }; // a written rumour was shown after a completed conversation (omens.ts)
   Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
+  BodyAct: { entity: Entity; act: string }; // a scene bids a body do an act of its own (data/cutscenes.ts `does`): a model plays its clip of that name over what it plays (render/models/modelPlayer.ts)
   Said: { speaker: string; text: string }; // a line said aloud, by `npc:<id>` (ui/dialogue.ts) or `boss:<id>` (a horror's scene: render/cinema.ts, cinemaDirector.ts): its recording plays (render/audio/speech.ts; the voices)
   Silenced: Record<string, never>; // a talk ended, or a scene was skipped: whoever was speaking is cut off
   Trade: { shop: string; name: string }; // a merchant's wares are shown (ui/shopMenu.ts; round 12)

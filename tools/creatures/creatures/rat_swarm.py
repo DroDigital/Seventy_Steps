@@ -2,7 +2,8 @@
 The rat swarm ("The Rats in the Walls"): one rat, its skeleton and its clay, drawn as the swarm's members (docs/CREATURE_MODELS.md,
 "The formats": `members`; docs/creature_models/rat_swarm.md). The tale's rats are "the lean, filthy, ravenous army", "ravenous, gigantic
 rats", "scampering and milling", "stampeding": so each is a large rat, long in the body and lean, its tail naked and long; the painted
-frames give what the tale leaves unsaid, black fur, the eyes lit red, the tails a dull flesh. Its left is +x; it faces +z; metres.
+frames give what the tale leaves unsaid, black fur and the tails a dull flesh (their eyes lit red, and the scars, the torn ear and the
+bite, were the painter's and the game's: gone, 2026-12-04, the author: "don't invent anything"). Its left is +x; it faces +z; metres.
 
 The members fill the swarm's capsule (data/bodies.ts: 0.49 m high, 0.56 m round): `MEMBERS` says how many, where each rests in the
 swarm's own frame, which ride on the heap, and each one's phase; render/models/modelSwarm.ts moves them in the game.
@@ -56,7 +57,7 @@ TAIL = [(0.0, 0.074, -0.140), (0.0, 0.058, -0.205), (0.0, 0.040, -0.268), (0.0, 
 # oval a little longer than broad, the front two ahead of the rest and the three on top over the middle: the painted heap's six or
 # seven piled, and the tale's army pouring round them.
 MEMBERS = {
-    'count': 10,
+    'count': 18,  # (2026-12-04: ten read as a low dark patch past 8 m; eighteen, mounded, are the tale's "army" within a standard enemy's 6,000 triangles)
     'spread': 0.56,  # metres from the middle the members keep within, before a rat's length more (the capsule's radius)
     'length': 0.46,  # a rat's length, snout to tail's tip: how far past the capsule one may stray
     'lead': [0.0, 0.30],  # where the first to bite stands in a blow (check.py holds its mouth to the game's sphere from there)
@@ -65,6 +66,8 @@ MEMBERS = {
         [0.03, 0.30, 0, 0.00, 0], [-0.20, 0.20, 0, 0.37, -34], [0.24, 0.13, 0, 0.71, 28], [-0.05, 0.02, 0, 0.18, -8],
         [0.18, -0.16, 0, 0.55, 40], [-0.24, -0.12, 0, 0.83, -52], [0.03, -0.30, 0, 0.29, 15],
         [0.10, 0.10, 1, 0.62, 62], [-0.11, -0.05, 1, 0.09, -75], [0.08, -0.16, 1, 0.46, 160],
+        [0.37, -0.02, 0, 0.12, 95], [-0.38, 0.05, 0, 0.66, -110], [-0.17, -0.37, 0, 0.41, -20], [0.25, -0.33, 0, 0.93, 130],
+        [0.11, 0.05, 2, 0.24, -150], [-0.24, 0.07, 1, 0.77, 48], [0.24, -0.03, 1, 0.35, -140], [-0.03, -0.09, 2, 0.58, 25],  # (2026-12-04: two ride two deep)
     ],
 }
 
@@ -129,11 +132,9 @@ def clay() -> Clay:
     c.cone('jaw', (0.0, 0.060, 0.178), (0.0, 0.051, 0.232), 0.011, 0.0055, k=0.004, squash=(1.0, 0.6), across=(1, 0, 0))
     left = _side()
     c.extend(left).extend(left.mirrored())
-    # a lean thing: the hips' bones stand under the hide, the ribs lie close; the left ear torn, a bite out of the right flank
+    # a lean thing ("lean"): the hips' bones stand under the hide, the ribs lie close
     c.ball('hips', (0.024, 0.112, -0.10), 0.010, k=0.008)
     c.ball('hips', (-0.024, 0.112, -0.10), 0.010, k=0.008)
-    c.ball('earL', (0.040, 0.125, 0.151), 0.009, k=0.002, cut=True)
-    c.ball('spine', (-0.046, 0.090, -0.020), 0.012, k=0.004, cut=True)
     for s in (1, -1):  # the eyes' sockets, small and set far forward
         c.ball('head', (0.0175 * s, 0.087, 0.197), 0.0058, k=0.002, cut=True)
     return c
@@ -169,6 +170,10 @@ CHAINS = [  # what never rests: the tail, lashing late behind every turn; the ea
     {'bones': ['tail2', 'tail3', 'tail4', 'tail5'], 'stiff': 70.0, 'damp': 7.5, 'weight': 0.15, 'sway': [9.0, 0.9]},
     {'bones': ['earL'], 'stiff': 220.0, 'damp': 12.0, 'weight': 0.0, 'sway': [4.0, 1.7]},
     {'bones': ['earR'], 'stiff': 200.0, 'damp': 11.0, 'weight': 0.0, 'sway': [4.0, 1.3]},
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck, the tail behind itself
+    (('chest', 'neck', 'head'), 3, 0.5),
+    (('tail1', 'tail2', 'tail3', 'tail4', 'tail5'), 2, 0.6),
 ]
 
 _LIMBS = {}

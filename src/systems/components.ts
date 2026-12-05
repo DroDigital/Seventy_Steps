@@ -105,6 +105,7 @@ export interface Brain {
   strafe: 1 | -1; // circling direction
   cooldown: number; // frames before the next attack
   speed: number;
+  hover?: number; // (2026-12-04) metres it is drawn above the ground, where not its archetype's: 0 for one that flies only elsewhere (EntityDef `fliesIn`)
   evadeIn?: number; // frames before it may try to slip another blow
   // How it hunts (playtest round 8: perception.ts, tactics.ts).
   aware?: number; // 0..1: how sure it is that a foe is about (alert below 1, hunting at 1)
@@ -260,6 +261,9 @@ export const isUnroused = (g: Pick<Game, 'ecs' | 'overworld'>, id: Entity): bool
 export const isUnseen = (g: Pick<Game, 'ecs' | 'overworld'>, id: Entity): boolean => (g.ecs.c.unseen.get(id)?.revealed ?? 1) <= 0 || isUnroused(g, id);
 
 /** Not in the world at all: dead, or on a hidden layer that is not shown. It neither acts nor collides, and nothing can touch it. */
+/** Metres a creature is drawn above its ground: its own (`Brain.hover`), else its archetype's. */
+export const hoverOf = (br: Brain | undefined): number => br?.hover ?? br?.def.params.hover ?? 0;
+
 export const isAbsent = (g: Pick<Game, 'ecs'>, id: Entity): boolean => g.ecs.c.dead.has(id) || g.ecs.c.layer.get(id)?.shown === false;
 
 /**
@@ -303,6 +307,7 @@ export interface Pilot {
   cycle: number; // the journey through the dream, 0 the first (NG+, cycles.ts; round 12)
   steady: number; // frames left in which a swallow of Laudanum holds the mind: no sanity lost to auras, roars, gazes or the void
   mended: number; // frames left in which a shot of Reagent holds the body: lingering hurts (pools, the void) do no harm
+  escape: number; // (2026-12-04) the frame until which no foe's blow lands: staggered by one, and a breath to roll after (systems/escape.ts)
   listening: Entity | null; // the person talked with: they face them and the camera frames them until they move (round 12; round 68: or until the hand takes the camera, `glance`; looking about no longer ends the talk)
   glance: boolean; // the hand has turned the camera since this talk began: it lets go of the speaker and stays where it is put (round 68)
   kneeling: { x: number; z: number } | null; // the Elder Sign rested at: they kneel to it until they move or act (round 15)

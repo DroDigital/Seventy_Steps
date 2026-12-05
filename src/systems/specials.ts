@@ -9,6 +9,7 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, yawOf, type XZ } from '../core/geom';
 import type { MoveDef } from '../data/moves';
+import { RECALIBRATED } from '../data/bossPunish';
 import { BOSS } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef, startMove } from './actions';
@@ -22,8 +23,8 @@ import { loseSanity } from './sanity';
 export const targetOf = (g: Game, id: Entity): Entity => g.ecs.c.brain.get(id)?.target ?? g.player.id;
 
 /** A point on the ground `[lo, hi]` metres from `around`, out of walls and inside `arena` (when given). */
-export function groundNear(g: Game, around: XZ, [lo, hi]: readonly [number, number], r: number, arena?: { x: number; z: number; radius: number }): XZ {
-  const yaw = g.rng() * Math.PI * 2;
+export function groundNear(g: Game, around: XZ, [lo, hi]: readonly [number, number], r: number, arena?: { x: number; z: number; radius: number }, toward?: number): XZ {
+  const yaw = toward === undefined ? g.rng() * Math.PI * 2 : toward + (g.rng() - 0.5) * AHEAD_SPREAD;
   const d = lo + (hi - lo) * g.rng();
   const p = { x: around.x + Math.sin(yaw) * d, y: 0, z: around.z + Math.cos(yaw) * d };
   if (arena) {
@@ -37,18 +38,42 @@ export function groundNear(g: Game, around: XZ, [lo, hi]: readonly [number, numb
   return { x: p.x, z: p.z };
 }
 
-/** Moves a creature to a spot near its target, facing it, with no in-between frame. */
-export function teleport(g: Game, id: Entity, range: readonly [number, number] = BOSS.teleport): void {
+/** How far either side of a target's way a teleport `ahead` of it may land (radians). */
+const AHEAD_SPREAD = 0.8;
+
+/** Where a target is going: the way it moved last, else the way it faces (yaw 0 faces +z). */
+function headingOf(g: Game, target: Entity): number | undefined {
+  const t = g.ecs.c.transform.get(target);
+  if (!t) return undefined;
+  const [dx, dz] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
+  return Math.hypot(dx, dz) > 1e-3 ? Math.atan2(dx, dz) : t.yaw;
+}
+
+/** Moves a creature to a spot near its target (ahead of it, where it is going, when `ahead`), facing it, with no in-between frame. */
+export function teleport(g: Game, id: Entity, range: readonly [number, number] = BOSS.teleport, ahead = false): void {
   const tr = g.ecs.c.transform.get(id)!;
   const tp = g.ecs.c.transform.get(targetOf(g, id))?.pos;
   if (!tp) return;
   const r = g.ecs.c.body.get(id)?.radius ?? 0.5;
-  const to = groundNear(g, tp, range, r, g.ecs.c.fight.get(id)?.arena);
+  const to = groundNear(g, tp, range, r, g.ecs.c.fight.get(id)?.arena, ahead ? headingOf(g, targetOf(g, id)) : undefined);
   const from = { ...tr.pos };
   tr.pos = { x: to.x, y: g.world.ground(to.x, to.z), z: to.z };
   tr.prev = { ...tr.pos };
   tr.yaw = tr.prevYaw = yawOf(tp.x - to.x, tp.z - to.z);
   g.events.emit('Teleported', { entity: id, from, to: { ...tr.pos } });
+}
+
+/**
+ * (2026-12-05) Where a teleport lands: within reach of the blow it runs into, as each one's tip has it ("beside you", "ahead of you"). It
+ * lands `BOSS.teleport` off, 3.5 to 8 m, from which a grab or a cut after it could never reach. Held to the horrors as each is modelled
+ * and recalibrated (`RECALIBRATED`, docs/DECISIONS.md 2026-12-05); one that runs into no blow of its own reach lands where a teleport does.
+ */
+export function landing(def: MoveDef, moves: Readonly<Record<string, MoveDef>>, r: number): readonly [number, number] {
+  const next = def.then ? moves[def.then] : undefined;
+  const h = next?.hit;
+  if (!h) return BOSS.teleport;
+  const far = h.reach + h.radius * 0.5 + (next.motion && next.motion.dir !== 'back' ? next.motion.distance : 0);
+  return [Math.max(r + 0.6, far - 0.8), Math.max(r + 0.8, far)];
 }
 
 /** What a summoner calls up: its boss phase's summons (or its first phase with any), else its own list. */
@@ -131,7 +156,10 @@ export function specialSystem(g: Game): void {
     if (!def || a.frozen || isAbsent(g, id)) continue;
     const ef = def.effect;
     if (ef && a.frame === ef.window[0]) {
-      if (ef.kind === 'teleport') teleport(g, id);
+      if (ef.kind === 'teleport') {
+        const by = defOf(g, id)?.id ?? '';
+        teleport(g, id, RECALIBRATED.has(by) ? landing(def, a.moves, g.ecs.c.body.get(id)?.radius ?? 0.5) : BOSS.teleport, !!ef.ahead);
+      }
       else if (ef.kind === 'summon') summonOne(g, id);
       else if (ef.kind === 'darkness') {
         g.reality.dark = BOSS.darkFrames;

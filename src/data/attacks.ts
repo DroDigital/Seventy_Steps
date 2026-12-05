@@ -29,11 +29,14 @@ export interface AttackDef {
   height?: number; // fraction of body height
   arc?: readonly [from: number, to: number];
   lunge?: number; // metres travelled while striking
+  ahead?: boolean; // 2026-12-05: a teleport lands ahead of its target, where it is going (the Black Man, "waiting" there)
+  leap?: number; // 2026-12-04: metres it leaps back once the blow is struck (Charles le Sorcier, who "leapt backward into the black wood")
   shot?: number; // metres: hitscan range (the beam)
   bolts?: { count: number; spread: number; speed: number; radius: number; lob?: boolean; bounces?: number }; // a volley (spread in degrees, speed m/s); round 107: `bounces`, the walls and pillars it glances off before it is spent
   pool?: { radius: number; life: number; tick: number; power: number }; // lingering: frames, frames per tick, damage per tick = power × stats.damage
   push?: number; // metres a blow shoves its victim, guarded or not
   unblockable?: boolean;
+  thrust?: boolean; // 2026-12-04: a point at the end of a blade, the line from the hand to it wounding too (HitDef's `thrust`)
   sanity?: number; // sanity damage = sanity × stats.sanityDamage, over the active frames
   effect?: EffectKind;
   marks?: { count: number; ring: readonly [number, number]; delay: number; stagger: number; radius: number; pattern?: MarkPattern; look?: MarkLook; spokes?: number; rings?: number; turns?: number; seek?: { speed: number; lock: number }; leaves?: { radius: number; life: number; tick: number; power: number } }; // the eruption (see MarksDef)
@@ -42,6 +45,7 @@ export interface AttackDef {
   sweep?: { arc: readonly [number, number]; length: number; width: number; arms?: number; blind?: boolean }; // a sweeping beam; a blind sweep does not track its target
   barrage?: { arms: number; every: number; spin: number; speed: number; radius: number }; // over the active frames
   pull?: { speed: number; range: number }; // the vortex draws its prey in over the active frames
+  aloft?: readonly [from: number, to: number]; // (2026-12-04) the frames of its wind-up it is in the air, above a blade's reach: a blade passes beneath it, a shot finds it (MoveDef's `aloft`)
   follow?: AttackId; // runs straight on into this attack as it ends (a chain)
   once?: boolean; // round 107: never chosen twice running (attackChoice.ts); the spinning barrage, the court-wide patterns and the heaviest of the rest, which two in a row made a wall of
   rest?: number; // round 107: frames after it is struck before a horror strikes it again (unless nothing else would fit)
@@ -184,6 +188,9 @@ export function attackRange(id: AttackId, height: number): readonly [number, num
   return [Math.min(lo * k, Math.max(lo, LEAST_CAP)), hi * k];
 }
 
+
+/** Frames a leap back takes (`leap`). */
+const LEAP_FRAMES = 14;
 /** A MoveDef for this attack on a body `height` metres tall with these stats; a horror's `band` is how long it is held after the blow (data/bossPunish.ts, round 83). */
 export function compileAttack(id: AttackId, stats: Stats, height: number, band?: PunishBand): MoveDef {
   const a = pacedAttack(id, height, band); // a horror's paced (2026-11-27)
@@ -198,12 +205,14 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
     ? { window: [Math.max(0, a.windup - 6), a.windup + a.active] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const }
     : undefined;
   const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - 4)], rate: 3 }, motion };
+  if (a.leap) move.motion = { window: [a.windup + a.active, a.windup + a.active + LEAP_FRAMES], distance: a.leap * Math.sqrt(k), dir: 'back' }; // (its blow struck, it leaps back: the blow has no lunge)
+  if (a.aloft) move.aloft = [a.aloft[0], Math.min(a.aloft[1], a.windup)]; // (never past its wind-up: it strikes on the ground)
   if (a.sweep?.blind) delete move.track;
   if (a.sanity && stats.sanityDamage > 0) {
     const range = far * k;
     move.sanity = { window: [a.windup, a.windup + a.active], amount: a.sanity * stats.sanityDamage, range, sight: a.effect === 'gaze' };
   }
-  if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k };
+  if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k, ...(a.ahead && { ahead: true }) };
   if (a.follow) move.then = a.follow;
   else if (a.kind !== 'special') move.open = a.windup + a.active; // it recovers, stooped, after the blow (hurt.ts)
   if (a.pull) move.pull = { window: [a.windup, a.windup + a.active], speed: a.pull.speed, range: a.pull.range * k };
@@ -242,6 +251,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
       arc: a.arc ?? [0, 0],
       ...(a.push && { push: a.push * Math.sqrt(k) }),
       ...(a.unblockable && { unblockable: true }),
+      ...(a.thrust && { thrust: true }),
     };
   }
   return move;

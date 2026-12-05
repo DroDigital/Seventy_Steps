@@ -17,6 +17,7 @@ import { moveDef } from '../../systems/actions';
 import type { Game } from '../../systems/components';
 import type { Look } from '../creatureLook';
 import { WRONGNESS } from '../eldritch';
+import { FAR_READ, MODEL_EYES } from '../../data/creatureFx';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -26,7 +27,7 @@ import type { CreatureModel } from './modelFormat';
 import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
-import { MODELS } from './modelSwitch';
+import { MODELS, showsModel } from './modelSwitch';
 import { createModelGore } from './modelGore';
 import { isForm } from './formRibbons';
 import { createFormViews } from './formViews';
@@ -56,6 +57,7 @@ export interface ModelDraw {
   realm: readonly [number, number, number];
   out: number; // how far its eyes have come out of the mist
   wade: number; // the sea's surface it wades in, + 10000; 0 when it does not (render/bodyGround.ts)
+  voice?: number; // 0..1, how loud its voice sounds now (render/bossPresence.ts): its words' clip is laid over by it
 }
 
 export interface ModelViews {
@@ -80,7 +82,7 @@ export interface ModelViews {
 interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 
-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number) => void, blood?: Blood): ModelViews {
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
   const batches = new Map<string, ModelBatch>();
   const scratch = new Map<CreatureModel, PoseScratch>();
   let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
@@ -113,6 +115,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const side: HurtSide = Math.abs(ahead) >= Math.abs(right) ? (ahead >= 0 ? 'front' : 'back') : right >= 0 ? 'right' : 'left';
     body.player.hurt(side, time);
   });
+  g.events.on('BossPhase', ({ entity, phase }) => void (phase > 0 && bodies.get(entity)?.player.act('phase', time))); // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8)
+  g.events.on('BodyAct', ({ entity, act }) => bodies.get(entity)?.player.act(act, time)); // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
 
   return {
     stats, sprites, pins,
@@ -130,7 +134,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     },
     draw(d) {
       const recipe = d.def.model;
-      const model = MODELS.on && recipe ? loadedModel(recipe.asset) : undefined;
+      const model = showsModel(recipe) ? loadedModel(recipe.asset) : undefined;
       if (!model || !recipe || sprites.has(d.id)) return false;
       let body = bodies.get(d.id);
       const spec = swarmOf(model);
@@ -147,6 +151,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
         seed: (d.id * 0.6180339887) % 1,
+        voice: d.voice ?? 0,
       };
       let pose = body.player.update(input, hear);
       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
@@ -171,34 +176,36 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)
-      HEAD[12] = d.x; HEAD[13] = d.y; HEAD[14] = d.z; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
+      const across = (model.box[3] - model.box[0]) * 0.62 * scale; // (a horror's own death moves the whole of it, as its picture: data/bossDeaths.ts, render/creatureLook.ts)
+      const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + (d.look.lift ?? 0) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
+      HEAD[12] = px; HEAD[13] = py; HEAD[14] = pz; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
-      const glint = REVIEWED_GLINTS[key];
-      /** Its eyes look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
+      const far = FAR_READ[model.id]?.halos; // a model's own lights that carry far off (data/creatureFx.ts FAR_READ)
+      const glint = key in MODEL_EYES ? MODEL_EYES[key] : REVIEWED_GLINTS[key] ?? far?.rgb; // (its tale's eyes over its frames', data/creatureFx.ts)
+      const prefix = far?.prefix ?? 'eye';
+      /** Its eyes (or its lights) look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
       const eyes = (cx: number, cz: number, size: number): void => {
         if (!glint || dissolve >= 0.5) return;
-        const head = model.anchors.find((n) => n.name === 'muzzle');
+        const head = prefix === 'eye' ? model.anchors.find((n) => n.name === 'muzzle') : undefined;
         for (const anchor of model.anchors) {
-          if (!anchor.name.startsWith('eye')) continue;
+          if (!anchor.name.startsWith(prefix)) continue;
           pointOn(mats, 0, anchor.bone, anchor.at, at);
           const [ex, ey, ez] = [at.x, at.y, at.z];
           if (head) { // only the eyes that look toward the lens: a head turned away shows none
             pointOn(mats, 0, head.bone, head.at, at);
             if ((at.x - cx) * (eye.x - cx) + (at.z - cz) * (eye.z - cz) < 0) continue;
           }
-          halo(ex, ey, ez, 0.03 * size, glint, 1, d.look, d.out);
+          halo(ex, ey, ez, (far?.size ?? 0.03) * size, glint, 1, d.look, d.out, FAR_READ[model.id]?.marks);
         }
       };
       if (body.swarm && spec) { // its members, each a row (modelSwarmViews.ts)
         const struck = gore.body(d.id, model);
-        const lit = (worldUniforms.uLanternColor.value as THREE.Vector3).lengthSq() > 1e-6;
-        const lantern = lit ? { x: (worldUniforms.uLanternPos.value as THREE.Vector3).x, z: (worldUniforms.uLanternPos.value as THREE.Vector3).z } : null;
         const base = g.world.ground(d.x, d.z);
         const drawn = drawSwarm(body.swarm, model, spec, {
           id: d.id, time, dt, batch, head: HEAD, lod: lodAt, scratch: s, mats, scale, volumes: MODELS.volumes,
-          input: { time, dt, x: d.x, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, kind, move: a?.move ?? null, frame: input.frame, frames: input.frames, window: input.window, lantern },
+          input: { time, dt, x: d.x, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, kind, move: a?.move ?? null, frame: input.frame, frames: input.frames, window: input.window },
           blows: struck.blows.splice(0), eyes,
           ground: (x, z) => d.y + Math.min(0.3, Math.max(-0.3, g.world.ground(x, z) - base)),
         });
@@ -216,7 +223,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const o = row * batch.stride;
       const rows = batch.rows;
       rows.set(HEAD, o);
-      const place = { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
+      const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
       if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)

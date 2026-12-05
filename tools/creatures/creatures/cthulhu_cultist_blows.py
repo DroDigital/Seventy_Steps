@@ -1,11 +1,12 @@
 """
 The cultist's blows (docs/CREATURE_MODELS.md §8 to §10; its moveset is data/foeMovesLesser.ts, its sheet
-docs/creature_models/movesets_phase3.md): each on its move's frames, the knife's point inside the game's hit sphere on every frame the
-simulation opens it (check.py holds both: `biped_blow.place` lands the point where the game wounds and turns the blade the way it
-goes), its feet stepping as the simulation carries it (biped_gait.stepped). The cut: the knife drawn back at its right shoulder and
-slashed across from its right to its left, short and quick ("the marred bodies", II). The offering: the knife raised in both fists over
-its head, held there as at an altar, and driven down late and straight, then wrenched free. The jostle: a wild rush, the head down
-and the right shoulder first ("Wild blows were struck"), off its feet and into what is before it. The rite's three are in
+docs/creature_models/movesets_phase3.md): each on its move's frames, the right fist's knuckles inside the game's hit sphere on every
+frame the simulation opens it (check.py holds both: `biped_blow.place` lands the knuckles where the game wounds and turns the hand the
+way it goes), its feet stepping as the simulation carries it (biped_gait.stepped). It has nothing in its hands (2026-12-04, the
+author: "don't invent anything": the tale names no knife), and its blows are the raid's "Wild blows" ("The Call of Cthulhu", II). The
+cut: the right fist drawn back at its shoulder and swung across from its right to its left, short and quick. The offering: both fists
+raised together over its head, held there as at an altar, and clubbed down late and straight. The jostle: a wild rush, the head down
+and the right shoulder first, off its feet and into what is before it. The rite's three are in
 cthulhu_cultist_rite.py, its cries in _cries.py.
 """
 
@@ -20,21 +21,22 @@ from keykit import Clip
 
 from cthulhu_cultist_clips import GAME
 
-SHOULDER = np.array([-0.15, 1.36, 0.08])  # about where its right shoulder is carried: what the blade points out from
+SHOULDER = np.array([-0.15, 1.36, 0.08])  # about where its right shoulder is carried: what the fist points out from
 
 
-def knife(mod, sk, keys, tip, toward=None, lean=0.0, within=0.0, after=None, turn=True):
-    """`keys` with the right fist placed so the knife's point is at `tip`, its blade pointing `toward` (or out from the shoulder); `after`
-    the key before, whose wrist the search starts from (so a blade turned frame by frame turns on, not over); `turn` False keeps that
-    wrist as it is and only moves the fist."""
+def fist(mod, sk, keys, tip, toward=None, lean=0.0, within=0.0, after=None, turn=True):
+    """`keys` with the right fist, closed, placed so its knuckles are at `tip`, the hand pointing `toward` (or out from the shoulder);
+    `after` the key before, whose wrist the search starts from (so a hand turned frame by frame turns on, not over); `turn` False keeps
+    that wrist as it is and only moves the fist."""
+    keys = dict(keys, curlR=(88,), thumbR=(50,))
     if after is not None:
         keys = dict(keys, wristR=after['wristR'])
     way = np.asarray(tip, float) - SHOULDER if toward is None else np.asarray(toward, float)
-    return place(mod, sk, keys, 'R', 'knifeTip', tip, toward=way if turn else None, bone='knife', lean=lean, within=within)
+    return place(mod, sk, keys, 'R', 'fistR', tip, toward=way if turn else None, bone='handR', lean=lean, within=within)
 
 
 def cultist_cut(sk, mod):
-    """Its quick blow: the knife drawn back and up at its right shoulder, the trunk wound after it; slashed round through the game's
+    """Its quick blow: the right fist drawn back and up at its shoulder, the trunk wound after it; swung round through the game's
     sphere from its right to its left as the trunk unwinds and the left foot steps in; carried through low at its left, and home."""
     m = GAME['moves']['cultist_cut']
     f, hit = m['frames'], m['hit']
@@ -48,9 +50,9 @@ def cultist_cut(sk, mod):
     back = polar(116, 0.66, 1.56)
     prev = dict(drawn, hips_rot=(0, -3, 0), spine=(-1, -3, 0), chest=(-3, -7, 2), head=(-2, 6, -2), handR=np.array([-0.5, 1.2, -0.06]), wristR=(-30, -20, 0))
     c.key(5, ease='smooth', **prev)  # (out at its side first: the fist goes round its shoulder, not through it)
-    prev = knife(mod, sk, drawn, back, toward=(-0.4, 0.8, -0.3), after=prev)
+    prev = fist(mod, sk, drawn, back, toward=(-0.4, 0.8, -0.3), after=prev)
     c.key(h0 - 8, ease='out', **prev)
-    for fr in range(h0 - 7, h1 + 2):  # the slash, a frame at a time: the trunk unwinds, the point comes round through the sphere
+    for fr in range(h0 - 7, h1 + 2):  # the swing, a frame at a time: the trunk unwinds, the fist comes round through the sphere
         go = ease((fr - h0 + 7) / (h1 - h0 + 8))
         p = min(1.0, max(0.0, (fr - h0) / (h1 - h0)))
         turn = -16 + 42 * go
@@ -64,12 +66,12 @@ def cultist_cut(sk, mod):
         else:
             target = centre(hit, fr) + [0.0, 0.05 - 0.12 * p, -0.06]
             way = target - SHOULDER
-        prev = knife(mod, sk, keys, target, toward=way, lean=0.08, within=0.25, after=prev)
+        prev = fist(mod, sk, keys, target, toward=way, lean=0.08, within=0.25, after=prev)
         c.key(fr, ease='linear', **prev)
     through = dict(rest, hips=(0.0, -0.04, 0.05), hips_rot=(3, 9, 0), spine=(4, 10, 0), chest=(10, 22, -3), neck=(0, -8, 0), head=(2, -12, 2), jaw=(14, 0, 0),
                    curlR=(84,), thumbR=(48,), elbowR=(-0.6, -0.5, -0.6), handL=b['handL'] + [0.18, 0.1, -0.16], curlL=(50,))
-    c.key(h1 + 8, ease='out', **knife(mod, sk, through, polar(-62, 0.72, 0.92), toward=(0.8, -0.2, 0.5)))
-    c.key(h1 + 13, ease='smooth', **knife(mod, sk, dict(through, hips_rot=(2, 4, 0), spine=(2, 4, 0), chest=(6, 10, -1), head=(1, -6, 1)), polar(-20, 0.62, 0.9),
+    c.key(h1 + 8, ease='out', **fist(mod, sk, through, polar(-62, 0.72, 0.92), toward=(0.8, -0.2, 0.5)))
+    c.key(h1 + 13, ease='smooth', **fist(mod, sk, dict(through, hips_rot=(2, 4, 0), spine=(2, 4, 0), chest=(6, 10, -1), head=(1, -6, 1)), polar(-20, 0.62, 0.9),
                                           toward=(0.3, -0.1, 1.0)))
     c.key(f, ease='smooth', **rest)
     gaitkit.stepped(c, mod, m['motion']['window'], m['motion']['distance'], 'L', after=min(12, f - m['motion']['window'][1] - 2), roll=18)
@@ -78,16 +80,16 @@ def cultist_cut(sk, mod):
 
 
 def _both(mod, sk, keys, tip, toward, after=None):
-    """The knife's point at `tip` in the right fist, the left fist raised with it close at its side."""
-    out = knife(mod, sk, keys, tip, toward=toward, after=after)
+    """The right fist's knuckles at `tip`, the left fist raised with it close at its side."""
+    out = fist(mod, sk, keys, tip, toward=toward, after=after)
     out['handL'] = np.asarray(out['handR'], float) + [0.2, -0.03, -0.02]
     return out
 
 
 def cultist_offering(sk, mod):
     """Its heavy blow: both fists brought together before its chest; raised over its head, the trunk arched back and the face turned up,
-    held there as at an altar; driven down late and straight through the game's sphere, the trunk folding after them; held in what it
-    has struck, wrenched free, and home."""
+    held there as at an altar; clubbed down late and straight through the game's sphere, the trunk folding after them; it straightens,
+    and goes home."""
     m = GAME['moves']['cultist_offering']
     f, hit = m['frames'], m['hit']
     h0, h1 = hit['window']
@@ -106,7 +108,7 @@ def cultist_offering(sk, mod):
     c.key(26, ease='smooth', **prev)
     prev = _both(mod, sk, dict(lifted, chest=(-16, 0, 0), head=(-26, 0, 0), jaw=(34, 0, 0)), np.add(high, [0.0, 0.04, -0.04]), (0.0, 0.4, 1.0), after=prev)
     c.key(h0 - 4, ease='smooth', **prev)
-    for fr in range(h0 - 2, h1 + 3):  # driven down: the point falls through the sphere, the trunk folds after it
+    for fr in range(h0 - 2, h1 + 3):  # clubbed down: the fists fall through the sphere, the trunk folds after them
         go = ease((fr - h0 + 2) / (h1 - h0 + 4))
         keys = dict(lifted, hips=(0.0, 0.02 - 0.09 * go, -0.03 + 0.08 * go), hips_rot=(-3 + 12 * go, 0, 0), spine=(-6 + 14 * go, 0, 0), chest=(-16 + 40 * go, 0, 0),
                     neck=(-8 + 8 * go, 0, 0), head=(-26 + 30 * go, 0, 0), jaw=(34 - 12 * go, 0, 0), elbowL=(1.0, 0.1 - 0.3 * go, -0.2 + 0.2 * go),
@@ -119,7 +121,7 @@ def cultist_offering(sk, mod):
     prev = _both(mod, sk, sunk, [0.03, 0.74, 0.98], (0.0, -1.0, 0.4), after=prev)
     c.key(h1 + 10, ease='smooth', **prev)
     torn = dict(sunk, hips=(0.0, -0.04, 0.0), hips_rot=(4, -4, 0), spine=(2, -4, 0), chest=(6, -8, 2), head=(-6, 6, 0), jaw=(26, 0, 0))
-    c.key(h1 + 17, ease='out', **knife(mod, sk, dict(torn, handL=b['handL'] + [0.06, 0.12, 0.2], curlL=(40,)), [-0.12, 1.18, 0.62], toward=(0.0, 0.6, 1.0), after=prev))
+    c.key(h1 + 17, ease='out', **fist(mod, sk, dict(torn, handL=b['handL'] + [0.06, 0.12, 0.2], curlL=(40,)), [-0.12, 1.18, 0.62], toward=(0.0, 0.6, 1.0), after=prev))
     c.key(f, ease='smooth', **rest)
     c.mark(hit0=h0, hit1=h1, cry=h0 - 4)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
@@ -137,7 +139,7 @@ def cultist_jostle(sk, mod):
     c = Clip('cultist_jostle', f, base=b)
     rest = held(b)
     c.key(0, **rest)
-    tucked = lambda keys: knife(mod, sk, keys, biped.shoulder(mod, sk, keys, 'R') + [0.12, -0.36, 0.32], toward=(0.2, 0.3, 1.0))  # noqa: E731  the knife held in
+    tucked = lambda keys: fist(mod, sk, keys, biped.shoulder(mod, sk, keys, 'R') + [0.12, -0.36, 0.32], toward=(0.2, 0.3, 1.0))  # noqa: E731  the fist held in
     low = dict(rest, hips=(0.0, -0.08, -0.04), hips_rot=(14, 10, 0), spine=(10, 8, 0), chest=(14, 12, 0), neck=(-6, -6, 0), head=(-14, -10, 0), jaw=(20, 0, 0),
                curlR=(84,), thumbR=(48,), elbowR=(-0.8, -0.5, -0.3), handL=b['handL'] + [0.02, 0.0, -0.14], curlL=(56,))
     c.key(14, ease='smooth', **tucked(low))

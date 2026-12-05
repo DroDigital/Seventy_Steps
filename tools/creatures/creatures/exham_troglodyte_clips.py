@@ -16,6 +16,7 @@ from math import pi, sin, tau
 
 import biped_gait as gaitkit
 from keykit import Clip
+from motion import wander
 
 import exham_troglodyte_gait as fours
 
@@ -46,8 +47,8 @@ def idle(sk, mod):
 
     def life(f, ch):
         a = tau * f / frames
-        rock = sin(a * 2)  # two rocks a loop, from its left limbs to its right
-        breath = sin(a * 5)  # it breathes heavily, its belly heaving
+        rock = wander(f / frames, 2, seed=2.6)  # two rocks a loop, from its left limbs to its right
+        breath = wander(f / frames, 5, seed=0.9)  # it breathes heavily, its belly heaving
         ch.add('hips', (0.016 * rock, 0.006 * breath, 0.0))
         ch.add('hips_rot', (0.0, 0.0, -2.0 * rock))
         ch.add('spine', (1.2 * breath, 0.0, 1.0 * rock))

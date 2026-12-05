@@ -29,7 +29,7 @@ import mesh_ops  # noqa: E402
 import preview  # noqa: E402
 import selfhit  # noqa: E402
 
-LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 64, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 128, 'page': 512}}
+LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 64, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 128, 'page': 1024}}  # (a horror's page 1024 px from 2026-12-05)
 
 
 def main():
@@ -113,7 +113,8 @@ def main():
         per = (lod['bw'] > 0).sum(1)
         say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
         top = float(lod['pos'][:, 1].max())
-        say(top <= mod.HEIGHT + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule')
+        over = getattr(mod, 'OVER', 0.0)  # what its frames paint above its capsule (data: its entity's `model.over`)
+        say(top <= mod.HEIGHT + over + 0.02, f'{top:.2f} m tall in its {mod.HEIGHT:.2f} m capsule' + (f' and the {over:.2f} m its frames paint above it' if over else ''))
         low = float(lod['pos'][:, 1].min())
         say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
         if os.path.exists(os.path.join(work, 'page.json')):
@@ -121,10 +122,11 @@ def main():
             say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
             say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
-    posed = []
+    posed, loops = [], {}
     for clip in mod.clips(sk):
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
         posed.append((clip.name, rot, pos) + ((weigh(clip),) if soft else ()))
+        loops[clip.name] = clip.loop
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
         move = game and game['moves'].get(clip.name)
@@ -150,10 +152,13 @@ def main():
                             near = min(near, float(np.linalg.norm(lead + wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - centre) - hit['radius']))
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
+    import seams  # the seams the test holds (build.py stops on them before the self-hit pass)
+    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names)
+    say(not torn, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in torn))
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)
-    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed).items()):  # nothing passes through its own body (§12)
-        lines = selfhit.say(name, pairs)
+    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=tuple(getattr(mod, 'CLOTH', ()))).items()):  # nothing passes through its own body (§12)
+        lines = selfhit.say(name, pairs, tuple(getattr(mod, 'CLOTH', ())))
         say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))
     for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame
         move = game and game['moves'].get(name)

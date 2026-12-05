@@ -297,7 +297,6 @@ export const EN = {
   'n.gateHeld': 'THE GATE WILL NOT OPEN WHILE A HORROR HOLDS YOU',
   'n.cache': 'A CACHE OF ECHOES · +{n}',
   'n.shard': 'A SHARD OF THE SHINING TRAPEZOHEDRON · {n} CARRIED',
-  'n.measure': 'BEFORE {name} THE DREAM HOLDS YOU TO ITS MEASURE',
   'n.markerReached': "MARKER REACHED",
   'n.markersFull': "MARKER LIMIT · {n} · REMOVE ONE FIRST",
   'n.vial': 'SILVER VIAL · REAGENT DOSES {n}',

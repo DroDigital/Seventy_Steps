@@ -4,8 +4,8 @@ docs/creature_models/exham_troglodyte.md. Its body is the tale's: one of "the qu
 definitely human", of a line that had "descended as quadrupeds through the last twenty or more generations": a man's body carried as a
 beast's, on its knuckles and its flat feet. And the herd's beast, "evidently fattened on the coarse vegetables", one of the "fungous,
 flabby beasts" Delapore dreamed of: heavy and soft, its belly hanging, its flesh pale and mottled with what grows in the dark, its
-"flabby features" slack. The painted frames' pallor, bald head, large ears and ragged hide loincloth fill in what the tale leaves unsaid;
-their gaunt standing body does not bind it. Nothing explicit is modelled on the bare body.
+"flabby features" slack. The painted frames' pallor, bald head and large ears fill in what the tale leaves unsaid; their gaunt
+standing body does not bind it, nor their hide loincloth, which a beast of the pens is not given (2026-12-04). Nothing explicit is modelled on the bare body.
 
 A plantigrade biped (biped.py) whose rest pose is already on all fours: the trunk carried level, the long arms hanging straight down to
 the ground before it, the head held up on a short neck, the legs bent under the rump with the feet flat behind. So its arms' rest is
@@ -24,7 +24,7 @@ from sdf import Clay
 ID = 'exham_troglodyte'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.53, 0.396  # data/bodies.ts: hunched, scale 1.8
-TRIS = (3300, 1650, 780)
+TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 PAGE = 256
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)
 SEAMS = {'chest': (0, -1, 0), 'hips': (0, -1, 0), 'armL': (-1, 0, 0), 'armR': (1, 0, 0), 'foreL': (-1, 0, 0), 'foreR': (1, 0, 0),
@@ -155,6 +155,9 @@ SEVER = {'chest': 'kill', 'head': 'kill', 'armL': 'kill', 'armR': 'kill', 'foreL
 
 CHAINS = [  # what never rests
     {'bones': ['jaw'], 'stiff': 52.0, 'damp': 5.0, 'weight': 0.5, 'sway': [1.8, 1.3]},  # the slack jaw, working
+]
+FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
+    (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
 CARRY = {'hips': (0.0, -0.06, 0.0), 'hips_rot': (-4.0, 0.0, 0.0), 'spine': (3.0, 0.0, 0.0), 'chest': (5.0, 0.0, 0.0), 'neck': (-6.0, 0.0, 0.0),

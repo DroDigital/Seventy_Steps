@@ -1,5 +1,9 @@
 # The Exham troglodyte
 
+> **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** No tale or place gives it a loincloth: it is gone, the hips
+> caked with the warren's dirt instead. What follows is the sheet as built on 2026-12-02; where it names the loincloth, this note
+> stands over it.
+
 Phase 3 (docs/CREATURE_MODELS.md §15), built by §12's method: its sheet, its block-out, its model and rig, its clips, the passes in
 the game, and its proof. It is a plantigrade biped on the corpse's kit (`tools/creatures/biped.py`, `biped_gait.py`,
 `biped_clay.py`) that goes on all fours: its knuckles are its own (`exham_troglodyte_gait.py`), and its blows share

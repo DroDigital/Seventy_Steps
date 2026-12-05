@@ -9,14 +9,13 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ZONES } from '../src/data/bossTuning';
+import { RECALIBRATED } from '../src/data/bossPunish';
 import { getEntity } from '../src/data/registry';
-import { PUNISH } from '../src/data/bossPunish';
-import { BOSS_LEVEL_SCALING, LEVELS, MEASURE, REAGENT, REINFORCE, SEA_BOSSES, SIM } from '../src/data/tuning';
+import { BOSS_LEVEL_SCALING, ESCAPE, LEVELS, REAGENT, REINFORCE, SEA_BOSSES, SIM } from '../src/data/tuning';
 import { botFight, type BotFight } from './botHelpers';
 import { bossDamageScale } from '../src/systems/bossScaling';
 import { levelsOf } from '../src/systems/levels';
 import { healthAt, levelsWorth, mightAt, staminaAt } from '../src/systems/levelWorth';
-import { heldTo, MEASURE_LEVELS } from '../src/systems/measure';
 import { dosesAt, KILLED, standings, type Standing } from './balanceModel';
 
 const FRAMES = 60 * 60 * 10; // ten minutes
@@ -75,6 +74,14 @@ const WIDER: Partial<Record<string, { seconds?: readonly [number, number]; lives
 };
 const bandOf = (id: string, tier: 'named' | 'god') => ({ ...BANDS[tier], ...WIDER[id] });
 /**
+ * (2026-12-05, the author: "no boss should be so easy, it's a soulslike after all") The least a horror recalibrated under the soulslike's
+ * contract (data/bossPunish.ts `RECALIBRATED`) may cost at its standing, rising by when it is met: 0.35 lives for the first, 0.55 for the
+ * last. The others keep their tier's floor until they are modelled and recalibrated.
+ */
+const FLOOR = { first: 0.35, last: 0.55 } as const;
+const floorAt = (rank: number): number => FLOOR.first + ((FLOOR.last - FLOOR.first) * rank) / (TOTAL - 1);
+const leastOf = (id: string, rank: number, band: { lives: readonly [number, number] }): number => (RECALIBRATED.has(id) ? Math.max(band.lives[0], floorAt(rank)) : band.lives[0]);
+/**
  * The same fights again at the cap (every level bought, the cane at its most). Bosses keep their authored health and blows; the
  * investigator is held to each horror's measure (systems/measure.ts, 2026-11-29), so these runs are near those at the standing,
  * a little easier: upper pressure and completion remain checked for non-exempt fights.
@@ -92,7 +99,7 @@ const BOUNDS_TEXT = `${BOUNDS.seconds[0]} to ${BOUNDS.seconds[1]} seconds`;
 const AT_CAP_TEXT = `
 ## At the cap
 
-The same bot, from ${CAP.starts.length} starts (${CAP.starts[0]} to ${CAP.starts[CAP.starts.length - 1]} metres off), with every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might, which give ${healthAt(LEVELS.vigour.max)} health, ${staminaAt(LEVELS.endurance.max)} stamina and blows of ${mightAt(LEVELS.might.max).toFixed(2)}) and the cane at +${CAP.reinforced}. The horrors are as they are at the standing; the investigator is held to each horror's measure (\`systems/measure.ts\`): their levels count to ${MEASURE_LEVELS} more in all than its standing's, however spent, the cane's star-stones to +${MEASURE.edge} past its reinforcement and its shards' levels in full only where the standing's cane has its five (the first table's *Cane +* at 5), so these fights are a little easier than at the standing, never a walk-over. **Our health** is the health the measure leaves them in the fight, and the lives are weighed against it. Dagon and Hydra's combined encounter is additionally bounded in \`tests/seaBosses.test.ts\`.
+The same bot, from ${CAP.starts.length} starts (${CAP.starts[0]} to ${CAP.starts[CAP.starts.length - 1]} metres off), with every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might, which give ${healthAt(LEVELS.vigour.max)} health, ${staminaAt(LEVELS.endurance.max)} stamina and blows of ${mightAt(LEVELS.might.max).toFixed(2)}) and the cane at +${CAP.reinforced}. The horrors are as they are at the standing, and every level counts (2026-12-04: the measure that held a person to a horror's standing is gone; as in the soulslikes, a person who levels past the road makes a horror easier by their own choice): this table is how far the levels carry them. **Our health** is their whole health, and the lives are weighed against it. Dagon and Hydra's combined encounter is additionally bounded in \`tests/seaBosses.test.ts\`.
 `;
 /** The Haunter needs lamplight; Azathoth's health is intentionally outside the bot's balance limits. */
 const EXEMPT = ['haunter_of_the_dark', 'azathoth'];
@@ -114,8 +121,9 @@ low walls and training dummy set aside: a body that wide finds no place to stand
 nothing in its way.
 
 - On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: ${BOSS_LEVEL_SCALING.damage * 100}% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
-- Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band), and in its fight the investigator is held to its measure (\`systems/measure.ts\`), so it is met the same whenever it is met.
-- A blow that lands on the investigator buys them a breath (2026-11-29, \`systems/mercy.ts\`): the horror, and any beside it in its arena, waits its longest gap and its band's mercy (${Object.values(PUNISH).map((p) => p.mercy).join(', ')} frames, first to last) before its next.
+- Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band).
+- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least ${FLOOR.first} lives for the first met, rising to ${FLOOR.last} for the last, at its standing, and gives no pause in its pattern to heal in (${[...RECALIBRATED].map((id) => getEntity(id)!.name).join(', ')}).
+- No true combos (2026-12-04, \`systems/escape.ts\`, in place of 2026-11-29's mercy after any blow): a foe's blow that staggers the investigator lets no other land until the stagger is over and ${ESCAPE.after} frames more; a blow that only hurts buys nothing.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (${REAGENT.doses} doses of ${Math.round(REAGENT.heal * 100)}% at the start, a vial more as the horrors fall, to ${REAGENT.maxDoses}):
   1 is the equivalent of all of it. A selected dodge can fail to start or avoid damage, and a value above 1 exceeds the carried healing
@@ -192,7 +200,8 @@ describe('the balance table (round 25)', () => {
       if (r.deaths > 0) bad.push(`${label}: died ${r.deaths} times`);
       const band = bandOf(r.id, GREAT.has(r.id) ? 'god' : 'named'); // (the lesser Outer Gods, the Pipers, the Other Gods and the Ancient Ones, are fought as the named are)
       if (r.seconds < band.seconds[0] || r.seconds > band.seconds[1]) bad.push(`${label}: ${r.seconds.toFixed(0)} seconds, its tier's band is ${band.seconds.join(' to ')}`);
-      if (r.pressure < band.lives[0] || r.pressure > band.lives[1]) bad.push(`${label}: ${r.pressure.toFixed(2)} lives, its tier's band is ${band.lives[0]} to ${band.lives[1]}`);
+      const least = leastOf(r.id, r.rank, band);
+      if (r.pressure < least || r.pressure > band.lives[1]) bad.push(`${label}: ${r.pressure.toFixed(2)} lives, its band is ${least.toFixed(2)} to ${band.lives[1]}`);
     }
     expect(bad).toEqual([]);
   });
@@ -217,13 +226,12 @@ describe('the balance table (round 25)', () => {
 
 const atCap: Row[] = [];
 /**
- * Every standing again with all the levels bought and the cane at its best. Its lives are weighed against the health the horror's measure leaves
- * them in the fight (2026-11-29: they were weighed against the whole 640, which the measure never lets count, and read 20 to 65% light).
+ * Every standing again with all the levels bought and the cane at its best, its lives weighed against the whole health they give (2026-12-04: the
+ * horror's measure, which held them to a few levels past the standing, is gone).
  */
 const atCapOf = (s: Standing): Standing => {
   const levels = { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max } as Standing['levels'];
-  const held = heldTo(levels, s.levels, levelsOf(s.levels) + MEASURE_LEVELS);
-  return { ...s, levels, hp: healthAt(held.vigour), reinforced: CAP.reinforced };
+  return { ...s, levels, hp: healthAt(levels.vigour), reinforced: CAP.reinforced };
 };
 
 describe('at the cap: every level bought, with bosses at authored health', () => {

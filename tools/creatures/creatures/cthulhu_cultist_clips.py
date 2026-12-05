@@ -3,7 +3,7 @@ The cultist's carried clips (docs/CREATURE_MODELS.md §8): its own, keyed for th
 the "horde of human abnormality" that "leaped and twisted" about the fire, "braying, bellowing and writhing", the ring of them that
 "jumped and roared, the general direction of the mass motion being from left to right in endless bacchanals". Never still: it bobs on
 its sprung knees to a beat it alone hears (the "muffled beat of tom-toms"), sways from its left to its right, throws its head about,
-mutters at the chant, turns the knife in its fist; it goes at a crouching lope and runs in a wild rush. Made for the game's frame data
+mutters at the chant, works its right fist; it goes at a crouching lope and runs in a wild rush. Made for the game's frame data
 (tools/creatures/export_data.mjs -> build/game.json). Its feet are biped_gait.py's; its trunk, arms and head are keyed here. Its blows
 are in cthulhu_cultist_blows.py and _rite.py, its cries in _cries.py, its stagger and fall in _fall.py.
 """
@@ -19,6 +19,7 @@ import numpy as np
 import biped
 import biped_gait as gaitkit
 from keykit import Clip
+from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['cthulhu_cultist']
@@ -62,17 +63,17 @@ def idle(sk, mod):
 
     def life(f, ch):
         beat = sin(tau * f / 30.0)  # a bob on its sprung knees to the drum: twelve in the loop
-        sway = sin(tau * f / 180.0)  # its weight from its left to its right and back, twice in the loop
+        sway = wander(f / 360.0, 2, seed=0.8)  # its weight from its left to its right and back, twice in the loop
         ch.add('hips', (0.03 * sway, -0.012 * (0.5 + 0.5 * beat), 0.0))
         ch.add('hips_rot', (1.5 * beat, 4.0 * sin(tau * f / 180.0 + 0.8), 3.0 * sway))
         ch.add('spine', (-1.0 * beat, -2.0 * sin(tau * f / 180.0 + 0.8), -2.0 * sway))
-        ch.add('chest', (-2.0 * beat + 1.5 * sin(tau * f / 90.0), -3.0 * sin(tau * f / 180.0 + 0.8), -2.5 * sway))  # it breathes hard
+        ch.add('chest', (-2.0 * beat + 1.5 * wander(f / 360.0, 4, seed=3.0), -3.0 * sin(tau * f / 180.0 + 0.8), -2.5 * sway))  # it breathes hard
         howl = bump(f, 248, 6, 40)
         ch.add('jaw', (7.0 * mutter(f, 120, 110) + 20.0 * howl, 0, 0))  # its mouth at the chant, then wide on the swallowed howl
         ch.add('clavL', (0, 0, 4.0 * howl))
         ch.add('clavR', (0, 0, 5.0 * howl))
         ch.add('chest', (-5.0 * howl, 0, 0))
-        twist = bump(f, 60, 14, 30) - bump(f, 200, 12, 26)  # it turns the knife in its fist, one way and then back
+        twist = bump(f, 60, 14, 30) - bump(f, 200, 12, 26)  # it works its right fist, turning it one way and then back
         ch.add('wristR', (-10.0 * abs(twist), 0.0, 30.0 * twist))
         claw = 0.5 - 0.5 * cos(tau * f / 45.0)  # the left hand clawing slowly at nothing
         ch['curlL'] = (20.0 + 38.0 * claw + 20.0 * howl,)
@@ -94,7 +95,7 @@ def _walk_carriage(u, ch, swing):
     ch.add('neck', (0.0, -3.0 * cos(a), 2.0 * sin(a - 0.5)))
     ch.add('head', (1.5 * cos(2 * (a - 0.2 * tau)), -5.0 * cos(a), 3.0 * sin(a - 0.5)))  # its stare held on what it goes at
     ch.add('jaw', (3.0, 0, 0))
-    ch.add('hangL', swung('L', -22.0 * cos(a), 10.0 + 3.0 * sin(a)))  # the left arm swung wide, the knife hand carried before it, swinging less
+    ch.add('hangL', swung('L', -22.0 * cos(a), 10.0 + 3.0 * sin(a)))  # the left arm swung wide, the right fist carried before it, swinging less
     ch.add('hangR', swung('R', 12.0 * cos(a), 8.0 - 2.0 * sin(a)))
     ch.add('wristL', (10.0 * sin(a + 0.6), 0, 0))
     ch['curlL'] = (30.0,)

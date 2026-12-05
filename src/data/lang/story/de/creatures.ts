@@ -19,7 +19,7 @@ export const DE_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Die Priester des Ordens tragen die Tiara aus der Kirche am New Church Green und singen hinter einer Wand aus anderen. Tötet den Sänger, und das Lied geht weiter.",
   },
   cthulhu_cultist: {
-    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, a knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Anbeter aus dem Ring, der um das Sumpffeuer springt: nackt, grau verkrustet vom Schlamm des Morasts und geschwärzt vom Ruß des Feuers, ein Messer in der Faust und ein Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, bare-fisted, with a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Anbeter aus dem Ring, der um das Sumpffeuer springt: nackt, grau verkrustet vom Schlamm des Morasts und geschwärzt vom Ruß des Feuers, mit bloßen Fäusten und einem Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
     ...(__DEMO__
       ? { "Cultist": "Kultist", "A Tale of the Deep": "Eine Geschichte aus der Tiefe" }
       : {
@@ -114,7 +114,7 @@ export const DE_CREATURES: StoryTable = {
   rat_swarm: {
     "Rat Swarm": "Rattenschwarm",
     "The Rats in the Walls": "Die Ratten im Gemäuer",
-    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Riesige Ratten, mager, schmutzig und ausgehungert, die übereinander wimmeln und sich auf alles ergießen, was noch steht. Ihre Augen behalten im Dunkeln einen roten Schimmer. Feuer treibt sie zurück; eine tief gehaltene Laterne teilt sie.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their army devoured fowl, cats, dogs, hogs and sheep, and men besides.": "Riesige Ratten, mager, schmutzig und ausgehungert, die übereinander wimmeln und sich auf alles ergießen, was noch steht. Ihr Heer verschlang Geflügel, Katzen, Hunde, Schweine und Schafe, und Menschen dazu.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Geflügelter Mischling",
@@ -124,7 +124,7 @@ export const DE_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Mondmoor-Gespenst",
     "The Moon-Bog": "Das Mondmoor",
-    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Die Gespenster des Mondmoors: luftige Gestalten in Weiß, halb unbestimmt, die zum Pfeifen ungesehener Flöten winken und den Lauschenden ans stille Wasser ziehen. Stahl teilt ihre Schleier, und sie schließen sich wieder; die Laterne beunruhigt sie. Sie nehmen den Geist vor dem Körper.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, their translucent arms beckoning to the piping of unseen flutes; those who follow go down into the bog. They take the mind before the body.": "Die Gespenster des Mondmoors: luftige Gestalten in Weiß, halb unbestimmt, deren durchscheinende Arme zum Pfeifen ungesehener Flöten winken; wer ihnen folgt, versinkt im Moor. Sie nehmen den Geist vor dem Körper.",
   },
   being_of_ib: {
     "Being of Ib": "Wesen aus Ib",

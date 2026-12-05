@@ -1,9 +1,9 @@
 """
 A rat's hide (the swarm's sheet, docs/creature_models/rat_swarm.md): painted in code, not thrown from the painted frames, which draw
 a heap of rats and no one rat that could be laid on this body. What the tale gives, "lean, filthy, ravenous": a coarse black-brown
-coat, darker down the spine and greyer under the belly, matted in clumps and grimed with what it has been through, bare in a few
-mangy patches and scarred; the naked parts dull flesh, darkened with dirt (the tail ringed with its scales, the ears, the feet, the nose);
-yellow chisel teeth; black bead eyes that keep a red glint, as the frames paint them.
+coat, darker down the spine and greyer under the belly, matted in clumps and grimed with what it has been through; the naked parts
+dull flesh, darkened with dirt (the tail ringed with its scales, the ears, the feet, the nose); yellow chisel teeth; black bead eyes,
+lit of nothing (2026-12-04: the frames' red glint, the mange and the scars are gone: the tale gives none of them).
 """
 
 from __future__ import annotations
@@ -15,12 +15,9 @@ BACK = np.array([0x12, 0x0f, 0x0e]) / 255
 BELLY = np.array([0x4e, 0x46, 0x40]) / 255
 SKIN = np.array([0x6a, 0x4f, 0x4a]) / 255  # the naked parts: dull flesh, a rat's own
 GRIME = np.array([0x1e, 0x1a, 0x12]) / 255
-MANGE = np.array([0x5c, 0x46, 0x40]) / 255
-SCAR = np.array([0x7a, 0x60, 0x58]) / 255
 TOOTH = np.array([0xc8, 0xa4, 0x52]) / 255
 EYE = np.array([0x0a, 0x06, 0x06]) / 255
 SHEEN = np.array([0x5a, 0x58, 0x5e]) / 255  # the guard hairs' grey tips along the back, which the frames paint as the coat's light
-GLINT = np.array([0xe0, 0x3a, 0x1c]) / 255
 MATTER = (0.144, 0.114, 0.12)  # the painted frames' mean colour (data/reviewedLook.ts REVIEWED_MATTER: what its realm tone was measured on)
 
 
@@ -64,14 +61,6 @@ def paint(surf, kit, skin, mod, sk):
     col = mix(col, GRIME * (0.8 + 0.2 * np.clip(damp, -2, 2))[..., None], 0.55 * lowdown)
     col *= (1.0 + 0.08 * np.clip(damp, -2, 2))[..., None]
 
-    # 3. lean and fought: mangy bare patches on the haunch and the neck, a pale scar or two across the back
-    body = is_('hips', 'spine', 'chest', 'neck')
-    patch, pid = kit.cells(30.0, seed=21)
-    mange = body & (pid > 0.78) & (patch < 0.22 + 0.1 * pid)
-    col = np.where(mange[..., None], mix(col, MANGE * (0.8 + 0.4 * low[..., None]), 0.7 * smooth(0.32, 0.12, patch)), col)
-    scar = body & (np.abs(np.sin(p[..., 2] * 90.0 + p[..., 0] * 160.0)) < 0.05) & (kit.noise(25.0, seed=23) > 0.68) & (up > 0.2)
-    col = np.where(scar[..., None], SCAR, col)
-
     # 4. the naked parts: the tail ringed with scales and darker to its tip, the ears, the feet, the nose
     tail = is_('tail1', 'tail2', 'tail3', 'tail4', 'tail5')
     along = np.clip((-p[..., 2] - 0.14) / 0.31, 0, 1)
@@ -103,13 +92,10 @@ def paint(surf, kit, skin, mod, sk):
     gain = matter / np.maximum(have, 1e-3)
     col = np.where(flesh_mask[..., None], col * gain, col)
 
-    # 6. the eyes: black beads, a red glint that keeps its light
+    # 6. the eyes: black beads, nothing of them lit
     glow = np.zeros(surf.mask.shape)
     for name in ('eyeL', 'eyeR'):
         e = np.array(mod.ANCHORS[name][1])
         r = np.linalg.norm(p - e, axis=-1)
         col = np.where((r < 0.0085)[..., None], mix(EYE, col, smooth(0.006, 0.0085, r)), col)
-        glint = (r < 0.0058) | (r <= r[surf.mask].min() + 1e-9)  # (larger than a rat's own, as the frames paint it: a glint read at 10 m)
-        col = np.where(glint[..., None], GLINT, col)
-        glow = np.where(glint, 0.9, glow)
     return np.clip(col, 0, 1) * surf.mask[..., None], glow * surf.mask

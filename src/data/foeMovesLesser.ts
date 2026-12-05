@@ -44,17 +44,19 @@ export const LESSER_FOE_MOVES = {
   // right in endless bacchanals"; "Animal fury and orgiastic license here whipped themselves to demoniac heights by howls and squawking
   // ecstasies", then "a well-drilled chorus of hoarse voices would rise in singsong chant" the chant "Ph'nglui mglw'nafh Cthulhu R'lyeh
   // wgah'nagl fhtagn"; at the raid "Wild blows were struck"; "Besides nameless rites and human sacrifices", "the oddly marred bodies of the
-  // helpless squatters". A knife held in the hand (the tale names none; its sacrifices and marred bodies give one) cuts across (the old sweep's
-  // job) and is raised two-handed for the sacrifice, the rite's cuts from left to right and back end in a leap and a stab (the old chain), a
-  // wild rush bowls the investigator off their feet (the old lunge's job); from afar its frenzy's howling, and the chant.
+  // helpless squatters". It holds nothing (2026-12-04, the author: "don't invent anything": the knife its sacrifices were thought to give it
+  // is gone, and the reaches with it): its "Wild blows" are its fists. The right fist swung across (the old sweep's job), both raised and
+  // clubbed down as at an altar, the rite's blows from left to right and back end in a leap and a fist driven down (the old chain), a wild
+  // rush bowls the investigator off their feet (the old lunge's job); from afar its frenzy's howling, and the chant. (The blows keep their
+  // names: a cut, a rite; the rush and the chant begin where its shorter blows leave off, 2.1 m.)
   cthulhu_cultist: {
-    cultist_cut: own('sweep', { windup: 18, active: 5, recovery: 20, power: 0.9, poise: 0.5, range: [0, 2.3], reach: 1.15, radius: 0.38, height: 0.62, arc: [65, -35], lunge: 0.4, by: 'knife' }, 'The knife in its hand comes across, quick and short. Guard it; there is little weight behind it.'),
-    cultist_offering: own('slam', { windup: 36, recovery: 36, power: 1.5, poise: 1, range: [0, 1.9], reach: 1, radius: 0.5, height: 0.7, by: 'knife' }, 'It raises the knife in both hands, as for a sacrifice; it comes down late and straight. Step aside, then strike.'),
-    cultist_rite: own('combo', { windup: 22, power: 0.8, poise: 0.6, range: [0, 2.4], reach: 1.25, radius: 0.45, arc: [-70, 50], lunge: 0.7, follow: 'cultist_rite_2', by: 'knife' }, 'Its rite turns from left to right: a cut, a cut back, then a leap and a stab. Guard the cuts, and roll the leap.'),
-    cultist_rite_2: link('combo_2', { windup: 16, power: 0.8, poise: 0.6, reach: 1.25, radius: 0.45, arc: [60, -70], lunge: 0.5, follow: 'cultist_rite_3', by: 'knife' }),
-    cultist_rite_3: link('combo_3', { windup: 30, recovery: 38, power: 1.5, poise: 1.3, reach: 1.3, radius: 0.6, height: 0.45, lunge: 1.6, by: 'knife' }, 'The rite ends in a leap and a stab, a breath late. Roll as it leaves the ground, then strike as it lands.'),
-    cultist_jostle: own('lunge', { windup: 30, power: 1, poise: 1, range: [2.3, 5.5], reach: 1, radius: 0.5, height: 0.6, arc: [0, 0], lunge: 3.4, push: 1.6, by: 'chest' }, 'It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.'),
-    cultist_chant: own('roar', { windup: 46, active: 36, range: [2.3, 12], sanity: 0.75, by: 'head', from: 'mouth' }, 'The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.'),
+    cultist_cut: own('sweep', { windup: 18, active: 5, recovery: 20, power: 0.9, poise: 0.5, range: [0, 2.1], reach: 0.95, radius: 0.38, height: 0.62, arc: [65, -35], lunge: 0.4, by: 'handR' }, 'Its fist comes across, wild and short. Guard it; there is little weight behind it.'),
+    cultist_offering: own('slam', { windup: 36, recovery: 36, power: 1.5, poise: 1, range: [0, 1.75], reach: 0.85, radius: 0.5, height: 0.7, by: 'handR' }, 'It raises both fists over its head and clubs them down, late and straight. Step aside, then strike.'),
+    cultist_rite: own('combo', { windup: 22, power: 0.8, poise: 0.6, range: [0, 2.2], reach: 1.05, radius: 0.45, arc: [-70, 50], lunge: 0.7, follow: 'cultist_rite_2', by: 'handR' }, 'Its rite turns left to right: a blow, a blow back, then a leap and a fist driven down. Guard the blows, roll the leap.'),
+    cultist_rite_2: link('combo_2', { windup: 16, power: 0.8, poise: 0.6, reach: 1.05, radius: 0.45, arc: [60, -70], lunge: 0.5, follow: 'cultist_rite_3', by: 'handR' }),
+    cultist_rite_3: link('combo_3', { windup: 30, recovery: 38, power: 1.5, poise: 1.3, reach: 1.1, radius: 0.6, height: 0.45, lunge: 1.6, by: 'handR' }, 'The rite ends in a leap and a fist driven down, a breath late. Roll as it leaves the ground, then strike as it lands.'),
+    cultist_jostle: own('lunge', { windup: 30, power: 1, poise: 1, range: [2.1, 5.5], reach: 1, radius: 0.5, height: 0.6, arc: [0, 0], lunge: 3.4, push: 1.6, by: 'chest' }, 'It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.'),
+    cultist_chant: own('roar', { windup: 46, active: 36, range: [2.1, 12], sanity: 0.75, by: 'head', from: 'mouth' }, 'The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.'),
     cultist_howl: own('roar', { windup: 42, active: 20, recovery: 30, range: [4, 12], sanity: 0.4, by: 'head', from: 'mouth' }, 'It howls in its frenzy, and the mind reels. You hear it bellow first: put stone between you, or strike it as it howls.'),
   },
   // The Exham troglodyte ("The Rats in the Walls"): "mostly lower than the Piltdown man in the scale of evolution, but in every case

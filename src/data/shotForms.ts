@@ -14,11 +14,11 @@ export const SHOT_FORMS = [
   // flesh, ichor, slime
   'spawn', 'ooze', 'eyeglob', 'grub', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
-  'eyeball', 'trilobe', 'mask', 'skull', 'lens',
+  'eyeball', 'trilobe', 'mask', 'lens',
   // the cast and the conjured
   'orb', 'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
-  'page', 'dagger', 'quill', 'flask', 'urn', 'chainlink', 'cylinder', 'cog', 'coin', 'key', 'brand',
+  'page', 'flask', 'phial', 'urn', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
   'masonry', 'cranium',
   // shapes of the night
@@ -59,7 +59,6 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   ephraim_waite: one('eyeball'), // the eyes that stared out of Asenath's face
   haunter_of_the_dark: one('trilobe'), // the three-lobed burning eye
   high_priest: one('mask'), // the yellow silk mask he is never without
-  charles_le_sorcier: one('skull'), // the alchemist of the line of Mauvais: a skull aflame
   yekubian: one('lens'), // the crystal lens through which the Yekubians reach over the gulf
   // the cast and the conjured
   colour_out_of_space: one('orb'), // the globule that was not of this earth
@@ -72,13 +71,11 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   great_ones: one('crag'), // gods of the earth throw its stone
   // what a sorcerer made or kept
   wilbur_whateley: one('page'), // a leaf torn from the Necronomicon
-  keziah_mason: one('dagger'), // the crooked knife of the Walpurgis rite
-  black_man: one('quill'), // the pen of the Black Man's book, dipped in red
   joseph_curwen: one('flask'), // an alembic of the Essential Saltes
+  charles_le_sorcier: one('phial'), // "a phial of colourless liquid", drawn from his tunic (2026-12-04: it was a skull aflame, which the tale never gives him)
   simon_orne: one('urn'), // the urn his dust was raised from
   edward_hutchinson: one('chainlink'), // linked iron, rimed
   whisperer: one('cylinder'), // Akeley's wax cylinder, the record that spoke in a voice that was not his
-  dr_munoz: one('cog'), // the pump that kept him cold, its gear frosted
   terrible_old_man: one('coin'), // the old Spanish gold he sold for the things that he feared
   zkauba: one('key'), // the Silver Key, in the hand of Yaddith's wizard
   nasht_kaman_thah: one('brand'), // the torches of the Cavern of Flame

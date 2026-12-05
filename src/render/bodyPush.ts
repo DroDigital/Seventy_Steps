@@ -8,7 +8,7 @@
 
 import type { Entity } from '../core/ecs';
 import { BODY_PUSH as B, FOOT_RINGS as F, TRAMPLE as T } from '../data/groundSkin';
-import { isAbsent, isUnseen, type Game } from '../systems/components';
+import { hoverOf, isAbsent, isUnseen, type Game } from '../systems/components';
 import { trample } from './trample';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
@@ -30,7 +30,7 @@ function standing(g: Game, id: Entity): boolean {
   const c = g.ecs.c;
   const model = c.model.get(id);
   if (!model || model.startsWith('fx:') || isAbsent(g, id) || isUnseen(g, id) || c.brain.get(id)?.state === 'hidden') return false;
-  return (c.brain.get(id)?.def.params.hover ?? 0) <= B.hover;
+  return hoverOf(c.brain.get(id)) <= B.hover;
 }
 
 const clampR = (r: number): number => Math.min(B.most, Math.max(B.least, r));

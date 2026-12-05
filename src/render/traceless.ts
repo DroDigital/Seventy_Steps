@@ -6,7 +6,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { isAbsent, isUnseen, type Game } from '../systems/components';
+import { hoverOf, isAbsent, isUnseen, type Game } from '../systems/components';
 import { defOf } from '../systems/creatures';
 
 export function leavesNone(g: Game, id: Entity): boolean {
@@ -14,5 +14,5 @@ export function leavesNone(g: Game, id: Entity): boolean {
   const model = c.model.get(id);
   if (!model || model.startsWith('fx:') || isAbsent(g, id) || isUnseen(g, id) || c.dead.has(id) || c.brain.get(id)?.state === 'hidden') return true;
   const def = defOf(g, id);
-  return (c.brain.get(id)?.def.params.hover ?? 0) > 0 || def?.sprite?.silhouette === 'spectre' || !!def?.sprite?.outside;
+  return hoverOf(c.brain.get(id)) > 0 || def?.sprite?.silhouette === 'spectre' || !!def?.sprite?.outside;
 }

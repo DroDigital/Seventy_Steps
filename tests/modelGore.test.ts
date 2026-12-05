@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Game } from '../src/systems/components';
 import { GORE_SETTING } from '../src/render/blood';
+import { deathOf } from '../src/data/bossDeaths';
+import { goreOf } from '../src/data/gore';
 import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin';
 import type { Blow } from '../src/render/models/modelBlows';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
@@ -25,6 +27,10 @@ const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.e
 }).filter(([, m]) => !isForm(m))); // (a form is never cut: steel parts its veils, render/models/formViews.ts, tests/formViews.test.ts)
 // a swarm's members are not cut, thrown or wounded as one body is: modelSwarm.ts throws and kills them (tests/modelSwarm.test.ts)
 const bodies = new Map([...models].filter(([, m]) => !swarmOf(m)));
+// a horror that dies its own death is parted by a blade only where its tale lets it (`gore` in data/bossDeaths*.ts): no other has a part a killing cut may take
+const cuttable = new Map([...bodies].filter(([id]) => { const own = deathOf(id); return !own || !!own.gore; }));
+// a body whose gore is none (data/gore.ts: the Black Man, as Nyarlathotep, whom the tale makes him) is neither thrown nor marked by a blow, as every body is with gore off
+const struck = new Map([...bodies].filter(([id]) => goreOf(id)[0] !== 'none'));
 const fakeGame = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground: () => 0 }, player: { id: 0 } } as unknown as Game;
 
 describe('a model as a body that is struck and cut', () => {
@@ -39,7 +45,7 @@ describe('a model as a body that is struck and cut', () => {
         if (j.sever) expect(j.parent, `${id}: ${j.name} is severed from something`).toBeGreaterThanOrEqual(0);
       });
       for (const name of Object.keys(m.sever)) expect(m.parts.some((p) => p.name === name), `${id} severs ${name}`).toBe(true);
-      if (bodies.has(id)) expect(Object.values(m.sever).includes('kill'), `${id} has something a killing cut may take`).toBe(true);
+      if (bodies.has(id)) expect(Object.values(m.sever).includes('kill'), `${id} has something a killing cut may take, if its death lets a blade part it`).toBe(cuttable.has(id));
       for (const lod of m.lods) for (let v = 0; v < lod.verts; v++) expect(lod.part[v]).toBeLessThan(m.parts.length);
     }
   });
@@ -64,7 +70,7 @@ describe('a model as a body that is struck and cut', () => {
   });
 
   it('a blow that does not kill throws the part it met along the blow, and the part comes back to where its clip has it', () => {
-    for (const [id, m] of bodies) {
+    for (const [id, m] of struck) {
       const n = m.bones.length;
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
       const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
@@ -98,7 +104,7 @@ describe('a model as a body that is struck and cut', () => {
   });
 
   it("a wound is laid on the side of the part the blow came from, though the blade's path runs through the body", () => {
-    for (const [id, m] of bodies) {
+    for (const [id, m] of struck) {
       const n = m.bones.length;
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
       const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
@@ -120,7 +126,7 @@ describe('a model as a body that is struck and cut', () => {
   });
 
   it("a blade's killing cut takes the part it crossed and what hangs from it; the piece is the rest drawn at that joint; gore off, nothing is cut or marked", () => {
-    for (const [id, m] of bodies) {
+    for (const [id, m] of cuttable) {
       const n = m.bones.length;
       const joints = partJoints(m);
       const part = joints.findIndex((j) => j.sever === 'kill' && j.below.length === 1 && m.parts[j.below[0]].capsules.length > 0);

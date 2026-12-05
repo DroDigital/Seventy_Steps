@@ -28,21 +28,21 @@ export const NAMED = tier('named', [
   },
   {
     id: 'keziah_mason', name: 'Keziah Mason', source: 'The Dreams in the Witch House', regions: ['arkham'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2, eyes: 2, gear: ['witch'] },
-    ...scripted('boss', phases(ph(1, { keziah_hex: 2, keziah_step: 1, summon: 1, keziah_angles: 2, keziah_gust: 2 }, { summons: ['rat_swarm'] }), ph(0.5, { keziah_fan: 2, keziah_step: 2, keziah_eye: 1, summon: 1, keziah_corners: 1, keziah_daggers: 1, keziah_sabbath: 1, keziah_gust: 1, keziah_knife: 1 }, { summons: ['rat_swarm'], hooks: ['arena_reconnect', 'camera_warp'] })), { range: [6, 12], strafe: 0.5 }), // 2026-11-03: a gust that shoves the investigator off (and, past half, one slash of her knife) at close quarters, where the 360-degree volley was all she had within 4 m
-    stats: st(1600, 120, 38, 3.4, 2, 8), drops: { echoes: 2500 }, insightOnSight: 1, // (round 97, asked back: health 1100 to 1600, its pre-history value; round 12 had it at 1600 before the compression to 700) (round 107: health 1350 to 1600: her first barrage gone, the bot took 0.11 lives of her) (2026-11-29 calibration: damage 28 to 38)
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 1.6, eyes: 2, gear: ['witch'] }, model: { asset: 'keziah_mason', over: 0.09 }, // her rags, her knife and her bowl (docs/creature_models/keziah_mason.md) (2026-12-05: 1.44 m, "a rather undersized, bent female"; the generated sprite's look, the model is the tale's, docs/CREATURE_REVIEWS.md §5)
+    ...scripted('boss', phases(ph(1, { keziah_arms: 2, keziah_yank: 2, keziah_step: 1, summon: 1, keziah_throttle: 2 }, { summons: ['rat_swarm'] }), ph(0.5, { keziah_arms: 2, keziah_step: 3, keziah_eye: 1, summon: 1, keziah_croak: 1, keziah_rite: 1, keziah_yank: 1, keziah_knife: 1 }, { summons: ['rat_swarm'], hooks: ['arena_reconnect', 'camera_warp'] })), { range: [1.5, 6], strafe: 0.3 }), // (2026-12-05, decided: her tale's acts; she throws nothing, so she keeps no distance. The rats are the house's, "the real tenants of the partitions", out of the rat-holes of themselves)
+    stats: st(1600, 120, 44, 3.4, 2, 8), drops: { echoes: 2500 }, insightOnSight: 1, // (2026-12-05, recalibrated as modelled: damage 38 to 44, 0.37 to 0.42 lives at her standing, docs/BALANCE.md) (round 97, asked back: health 1100 to 1600, its pre-history value; round 12 had it at 1600 before the compression to 700) (round 107: health 1350 to 1600: her first barrage gone, the bot took 0.11 lives of her) (2026-11-29 calibration: damage 28 to 38)
   },
   {
     id: 'brown_jenkin', name: 'Brown Jenkin', source: 'The Dreams in the Witch House', regions: ['arkham'], canonLooks: true,
-    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 1, eyes: 2 },
+    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 0.3, eyes: 2, body: [0.55, 0.9] }, model: { asset: 'brown_jenkin' }, // its face and its tiny hands (docs/creature_models/brown_jenkin.md) (2026-12-05: "no larger than a good-sized rat", 0.165 m; docs/CREATURE_REVIEWS.md §5; its capsule 0.27 m wide, nose to tail, so the cane's arc still finds it, tests/reach.test.ts)
     ...scripted('skirmisher', { ...phases(ph(1, { jenkin_nip: 2, jenkin_hands: 1, jenkin_gnaw: 1 }), ph(0.4, { jenkin_nip: 3, jenkin_scurry: 1, jenkin_gnaw: 2 })), joins: { with: 'keziah_mason', below: 0.5 } }), // in the walls until she is half spent
-    stats: st(600, 40, 24, 5.5, 1.5, 5), drops: { echoes: 800 }, insightOnSight: 1, // (round 97: health 650 to 700, a buff: the bot took 0.39 lives of him, under the early horrors' 0.4) (2026-11-29 calibration: health 450 to 600, damage 19 to 24)
+    stats: st(600, 40, 27, 5.5, 1.5, 5), drops: { echoes: 800 }, insightOnSight: 1, // (2026-12-05, recalibrated as modelled: damage 24 to 27, 0.36 to 0.42 lives) (round 97: health 650 to 700, a buff: the bot took 0.39 lives of him, under the early horrors' 0.4) (2026-11-29 calibration: health 450 to 600, damage 19 to 24)
   },
   {
     id: 'black_man', name: 'The Black Man', source: 'The Dreams in the Witch House', regions: ['arkham'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.6, eyes: 2, glow: 'purple', gear: ['tall', 'coat'] },
-    ...scripted('mind_thief', phases(ph(1, { blackman_ink: 1, blackman_ricochet: 1, blackman_regard: 1, blackman_door: 1, blackman_sweep: 1, blackman_files: 1 }), ph(0.5, { blackman_regard: 1, blackman_fan: 1, blackman_sabbath: 1, blackman_files: 2, blackman_crosses: 1, blackman_ricochet: 2, blackman_draw: 1 }, { hooks: ['decoys'] }))),
-    stats: st(2900, 200, 54, 3.8, 3, 10), drops: { echoes: 2500 }, insightOnSight: 2, // (round 107: health 3100 to 2500: with the barrage gone his court patterns are dodged slowly and the bot's fight ran 122 s) (round 97: health 1500 to 2700, a buff: the bot took 0.28 lives of him, under the early horrors' 0.4) (round 83: health 1150 to 1500: the longer pauses after his blows left the bot 0.12 lives of him, under the 0.2 floor, and his vortex is already the 30% a heaviest blow may take) (2026-11-29 calibration: health 2500 to 2900, damage 45 to 54)
+    sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.17, eyes: 2, glow: 'purple', gear: ['tall', 'coat'] }, model: { asset: 'black_man', still: true }, // dead black, his face still to his words (docs/creature_models/black_man.md) (2026-12-05: 1.95 m, "a tall, lean man"; the generated sprite's look, the model is the tale's, docs/CREATURE_REVIEWS.md §6)
+    ...scripted('mind_thief', phases(ph(1, { blackman_regard: 1, blackman_door: 1, blackman_draw: 1, blackman_seize: 1, blackman_strike: 1, blackman_stride: 1 }), ph(0.5, { blackman_regard: 2, blackman_draw: 2, blackman_door: 1, blackman_seize: 1, blackman_strike: 2, blackman_stride: 1 }, { hooks: ['decoys'] })), { range: [1.5, 6], strafe: 0.3 }), // (2026-12-05, decided: a silent pursuer whose chains end at the throat, docs/CREATURE_REVIEWS.md §6)
+    stats: st(2500, 200, 58, 3.8, 3, 10), drops: { echoes: 2500 }, insightOnSight: 2, // (2026-12-05, recalibrated as modelled: damage 54 to 58, 0.40 to 0.43 lives) (round 107: health 3100 to 2500: with the barrage gone his court patterns are dodged slowly and the bot's fight ran 122 s) (round 97: health 1500 to 2700, a buff: the bot took 0.28 lives of him, under the early horrors' 0.4) (round 83: health 1150 to 1500: the longer pauses after his blows left the bot 0.12 lives of him, under the 0.2 floor, and his vortex is already the 30% a heaviest blow may take) (2026-11-29 calibration: health 2500 to 2900, damage 45 to 54) (2026-12-04: health 2900 to 2500 again: a caster's breath is time spent crossing to him, and the bot's fight ran 98 s over ten starts, 81 s before the breath)
   },
   {
     id: 'joseph_curwen', name: 'Joseph Curwen', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
@@ -94,9 +94,9 @@ export const NAMED = tier('named', [
   },
   {
     id: 'the_hound', name: 'The Hound', source: 'The Hound', regions: ['arkham'], canonLooks: false, voice: 'bay',
-    sprite: { silhouette: 'quadruped', palette: 'bone', scale: 2.4, eyes: 2, wings: 2, glow: 'green' },
-    ...scripted('pack_hunter', phases(ph(1, { hound_snap: 2, hound_pounce: 1, hound_wings: 1, hound_maul: 1 }), ph(0.4, { hound_snap: 2, hound_pounce: 2, hound_wings: 1, hound_bay: 1, hound_maul: 2 }))),
-    stats: st(1450, 140, 42, 5.4, 2, 8), drops: { echoes: 1500 }, insightOnSight: 1, // (2026-11-29 calibration: damage 33 to 42)
+    sprite: { silhouette: 'quadruped', palette: 'bone', scale: 2.4, eyes: 2, wings: 2, glow: 'green' }, model: { asset: 'the_hound', over: 0.3 }, // its bones, its web-wings (raised to 1.6 m as its frames raise them) and its jade (2026-12-04, docs/creature_models/the_hound.md)
+    ...scripted('pack_hunter', phases(ph(1, { hound_snap: 2, hound_pounce: 1, hound_wings: 1, hound_dive: 1, hound_maul: 1 }), ph(0.4, { hound_snap: 2, hound_pounce: 2, hound_wings: 1, hound_dive: 1, hound_bay: 1, hound_maul: 2 }))),
+    stats: st(1450, 140, 46, 5.4, 2, 8), drops: { echoes: 1500 }, insightOnSight: 1, // (2026-11-29 calibration: damage 33 to 42) (2026-12-05, the soulslike's contract: no pause to heal in; damage 42 to 46, 0.43 lives)
   },
   {
     id: 'the_unnamable', name: 'The Unnamable', source: 'The Unnamable', regions: ['arkham'], canonLooks: false,
@@ -153,15 +153,15 @@ export const NAMED = tier('named', [
   },
   {
     id: 'dr_munoz', name: 'Dr. Muñoz', source: 'Cool Air', regions: ['hub'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'pallid', scale: 2, eyes: 2, gear: ['coat', 'pipes'] },
-    ...scripted('caster', phases(ph(1, { munoz_chill: 2, munoz_clasp: 1, munoz_scalpel: 1 }), ph(0.5, { munoz_clasp: 2, munoz_ammonia: 1, munoz_chill: 1, munoz_thaw: 1 }))),
-    stats: st(750, 80, 13, 2.6, 2, 6), weak: ['fire'], drops: { echoes: 800 }, insightOnSight: 1, // (round 97: health 550 to 600, a buff: the bot took 0.36 lives of him, under the early horrors' 0.4) (2026-11-29 calibration: health 500 to 750, damage 15 to 13)
+    sprite: { silhouette: 'humanoid', palette: 'pallid', scale: 2, eyes: 2, gear: ['coat'] }, model: { asset: 'dr_munoz' }, // his suit (2026-12-04, docs/creature_models/dr_munoz.md: the canister and its lines are gone, as the tale gives none)
+    ...scripted('brute', phases(ph(1, { munoz_touch: 2, munoz_clasp: 1, munoz_ammonia: 1 }), ph(0.5, { munoz_clasp: 2, munoz_touch: 1, munoz_ammonia: 1, munoz_thaw: 1 }))), // (2026-12-04: a brute, not a caster: he looses nothing)
+    stats: st(680, 80, 13, 2.6, 2, 6), weak: ['fire'], drops: { echoes: 800 }, insightOnSight: 1, // (round 97: health 550 to 600, a buff: the bot took 0.36 lives of him, under the early horrors' 0.4) (2026-11-29 calibration: health 500 to 750, damage 15 to 13) (2026-12-04: health 750 to 650: the first horror, and the frailest in his tale, whose danger is the cold, not his hand; after his blows' reshapes and the new rules he cost 0.36 lives, more than the first band's 0.3) (2026-12-05, the soulslike's contract: no pause to heal in; health 650 to 680, 0.40 lives)
   },
   {
     id: 'charles_le_sorcier', name: 'Charles le Sorcier', source: 'The Alchemist', regions: ['hub'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['cowl', 'staff'] },
-    ...scripted('caster', phases(ph(1, { charles_vial: 2, charles_vanish: 1, charles_staff: 1 }), ph(0.5, { charles_vials: 2, charles_vanish: 1, charles_elixir: 1, charles_torches: 1, charles_brand: 1 }))),
-    stats: st(800, 120, 17, 3.4, 2, 7), drops: { echoes: 1400 }, insightOnSight: 1, // 690 to 699 keeps the ten-second cap fight after the progression rebalance, below Brown Jenkin in meet order (2026-11-29 calibration: health 550 to 800, damage 21 to 17)
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['cowl', 'staff'] }, model: { asset: 'charles_le_sorcier' }, // (the generated sprite's look; the model is the tale's: skull-cap, dark tunic, black hair and beard, white hands, docs/creature_models/charles_le_sorcier.md)
+    ...scripted('caster', phases(ph(1, { charles_vial: 2, charles_splash: 1, charles_poison: 1 }), ph(0.5, { charles_vials: 2, charles_vial: 1, charles_splash: 1, charles_poison: 1, charles_curse: 1 }))), // (2026-12-04: the tale's blows only, docs/CREATURE_REVIEWS.md §3)
+    stats: st(950, 120, 32, 3.4, 2, 7), drops: { echoes: 1400 }, insightOnSight: 1, // 690 to 699 keeps the ten-second cap fight after the progression rebalance, below Brown Jenkin in meet order (2026-11-29 calibration: health 550 to 800, damage 21 to 17) (2026-12-05, the author: "make him harder"; health 800 to 950, damage 17 to 32, and no pause to heal in: 0.17 lives to 0.44)
   },
   {
     id: 'medusa_gorgon', name: "The Gorgon of Medusa's Coil", source: "Medusa's Coil", regions: ['dunwich'], canonLooks: true,
@@ -177,9 +177,9 @@ export const NAMED = tier('named', [
   },
   {
     id: 'the_outsider', name: 'The Outsider', source: 'The Outsider', regions: ['hub'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2, eyes: 2, gear: ['tatters'] },
-    ...scripted('brute', phases(ph(1, { outsider_clutch: 1, outsider_rake: 2, outsider_shriek: 1, outsider_topple: 1, outsider_maul: 1 }), ph(0.4, { outsider_clutch: 2, outsider_rake: 1, outsider_stumble: 1, outsider_shriek: 1, outsider_maul: 1, outsider_flags: 1 }))),
-    stats: st(1150, 120, 26, 3, 3, 10), drops: { echoes: 1200 }, insightOnSight: 1, // (2026-11-29 calibration: health 950 to 1150, damage 31 to 26)
+    sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2, eyes: 2, gear: ['tatters'] }, model: { asset: 'the_outsider' }, // its eaten frame in its rotted jacket (docs/creature_models/the_outsider.md)
+    ...scripted('brute', phases(ph(1, { outsider_clutch: 1, outsider_rake: 2, outsider_shriek: 1, outsider_topple: 1, outsider_maul: 1 }), ph(0.4, { outsider_clutch: 2, outsider_rake: 1, outsider_stumble: 1, outsider_shriek: 1, outsider_maul: 1, outsider_topple: 1 }))),
+    stats: st(1150, 120, 26, 3, 3, 10), drops: { echoes: 1200 }, insightOnSight: 1, // (2026-11-29 calibration: health 950 to 1150, damage 31 to 26) (2026-12-05, the soulslike's contract: no pause to heal in, 0.38 lives to 0.46)
   },
   {
     id: 'terrible_old_man', name: 'The Terrible Old Man', source: 'The Terrible Old Man', regions: ['providence'], canonLooks: true,

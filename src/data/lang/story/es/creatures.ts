@@ -19,7 +19,7 @@ export const ES_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Los sacerdotes de la Orden llevan la tiara de la iglesia de New Church Green y salmodian tras una pantalla de otros fieles. Mata al cantor y el canto sigue.",
   },
   cthulhu_cultist: {
-    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, a knife in his fist and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un adorador del corro que salta en torno al fuego del pantano: desnudo, cubierto del barro gris de la ciénaga y ennegrecido por el hollín del fuego, un cuchillo en el puño y un cántico que no sabe pronunciar. Valiente en la multitud; la multitud no suele andar lejos.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, bare-fisted, with a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Un adorador del corro que salta en torno al fuego del pantano: desnudo, cubierto del barro gris de la ciénaga y ennegrecido por el hollín del fuego, con los puños desnudos y un cántico que no sabe pronunciar. Valiente en la multitud; la multitud no suele andar lejos.",
     ...(__DEMO__
       ? { "Cultist": "Sectario", "A Tale of the Deep": "Un relato de las profundidades" }
       : {
@@ -114,7 +114,7 @@ export const ES_CREATURES: StoryTable = {
   rat_swarm: {
     "Rat Swarm": "Enjambre de ratas",
     "The Rats in the Walls": "Las ratas de las paredes",
-    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their eyes keep a red glint in the dark. Fire turns them; a lantern held low parts them.": "Ratas gigantescas, flacas, inmundas y voraces, que se arremolinan unas sobre otras y se abalanzan sobre todo lo que sigue en pie. Sus ojos guardan un brillo rojo en la oscuridad. El fuego las hace retroceder; un farol sostenido bajo las aparta.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their army devoured fowl, cats, dogs, hogs and sheep, and men besides.": "Ratas gigantescas, flacas, inmundas y voraces, que se arremolinan unas sobre otras y se abalanzan sobre todo lo que sigue en pie. Su ejército devoró aves, gatos, perros, cerdos y ovejas, y hombres además.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Híbrido alado",
@@ -124,7 +124,7 @@ export const ES_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Espectro de la Ciénaga de la Luna",
     "The Moon-Bog": "La ciénaga de la luna",
-    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, beckoning to unseen flutes and drawing the listener to the still water. Steel parts their veils, which close again; the lantern troubles them. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: formas aéreas vestidas de blanco, a medias indeterminadas, que hacen señas al son de flautas invisibles y arrastran a quien escucha hacia el agua quieta. El acero aparta sus velos, que vuelven a cerrarse; la linterna los turba. Se llevan la mente antes que el cuerpo.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, their translucent arms beckoning to the piping of unseen flutes; those who follow go down into the bog. They take the mind before the body.": "Los espectros de la Ciénaga de la Luna: formas aéreas vestidas de blanco, a medias indeterminadas, cuyos brazos translúcidos hacen señas al son de flautas invisibles; quien los sigue se hunde en la ciénaga. Se llevan la mente antes que el cuerpo.",
   },
   being_of_ib: {
     "Being of Ib": "Ser de Ib",

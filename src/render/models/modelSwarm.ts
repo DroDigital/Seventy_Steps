@@ -2,9 +2,8 @@
  * A swarm's members (docs/CREATURE_MODELS.md, "The formats": a swarm's `members`): the simulation has one body, a capsule, and
  * the members only fill it. Each is the same small model, drawn in the same batch (modelSwarmViews.ts); this says where each
  * stands, which way it faces and what it plays, from the swarm's place, motion and move: flowing with it, never past its capsule by
- * more than one member's length, pouring at the prey in a blow (the first few biting), thrown off a wound, parted by a lit lantern
- * near the ground, and on the swarm's death the ones the killing blow crossed dead where they lay, the rest fleeing outward and
- * falling. Picture only, and pure: no Three.js, nothing of the simulation's is changed.
+ * more than one member's length, pouring at the prey in a blow (the first few biting), thrown off a wound, and on the swarm's death
+ * the ones the killing blow crossed dead where they lay, the rest fleeing outward and falling. Picture only, and pure: no Three.js, nothing of the simulation's is changed.
  */
 
 import { SWARM } from '../../data/swarmTuning';
@@ -38,7 +37,6 @@ export interface SwarmInput {
   time: number; dt: number;
   x: number; z: number; yaw: number; // the swarm's body
   kind: MoveKind; move: string | null; frame: number; frames: number; window?: readonly [number, number];
-  lantern: { x: number; z: number } | null; // a lit lantern, where it is on the ground's plane
 }
 
 /** A landed blow's path through the swarm (modelBlows.ts `points`), and whether it killed. */
@@ -152,7 +150,7 @@ export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows:
     let [tx, tz] = toWorld(at.x, at.z, at.yaw, lx, lz);
     if (m.flee >= 0) { const l = Math.hypot(m.x - at.x, m.z - at.z) || 1; [tx, tz] = [at.x + ((m.x - at.x) / l) * reach, at.z + ((m.z - at.z) / l) * reach]; }
     if (leap) [m.x, m.z, m.vx, m.vz] = [tx, tz, 0, 0];
-    // its speed toward its place, apart from the others, off the lantern, and what a wound threw it with
+    // its speed toward its place, apart from the others, and what a wound threw it with
     const top = s.speed + SWARM.most + (m.flee >= 0 ? SWARM.flee.speed : 0);
     let [wx, wz] = [(tx - m.x) * SWARM.follow, (tz - m.z) * SWARM.follow];
     const want = Math.hypot(wx, wz);
@@ -166,14 +164,6 @@ export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows:
       const [dx, dz] = [m.x - o.x, m.z - o.z];
       const d = Math.hypot(dx, dz);
       if (d < SWARM.apart && d > 1e-4) [px, pz] = [px + (dx / d) * (SWARM.apart - d), pz + (dz / d) * (SWARM.apart - d)];
-    }
-    if (at.lantern) {
-      const [dx, dz] = [m.x - at.lantern.x, m.z - at.lantern.z];
-      const d = Math.hypot(dx, dz);
-      if (d < SWARM.lantern.reach && d > 1e-3) {
-        const push = SWARM.lantern.push * (1 - d / SWARM.lantern.reach);
-        [px, pz] = [px + (dx / d) * push, pz + (dz / d) * push];
-      }
     }
     m.x += (m.vx + m.kx) * dt + px * Math.min(1, 8 * dt);
     m.z += (m.vz + m.kz) * dt + pz * Math.min(1, 8 * dt);
