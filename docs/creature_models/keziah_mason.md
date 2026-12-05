@@ -70,7 +70,7 @@ blow is open (check.py).
 | blow | performed by | as the clip has it | worst gap |
 |---|---|---|---|
 | `keziah_knife` | `knife` | the knife drawn back at her right and drawn across before her, from her right to her left | 4 cm out from it |
-| `keziah_rite` | `knife` | the knife raised "as high as her right hand could reach", held there, and brought down | inside by 27 cm |
+| `keziah_rite` | `knife` | the knife raised "as high as her right hand could reach", held there, and brought down | inside by 21 cm |
 | `keziah_throttle` | `palmL`, `palmR` | the claws come in from wide apart and lock at the throat as she steps in, with a strength past an old woman's; held; let go | inside by 13 cm |
 | `keziah_yank` | `palmL`, `palmR` | she seizes the investigator by the shoulders and yanks them out to her side, into empty space | inside by 13 cm |
 | `keziah_arms` | her arms | she strains up and crosses her arms "in a singular fashion", held while the investigator is drawn along their angle; uncrossed as her claws come up for the throttle | (no sphere) |
@@ -85,9 +85,45 @@ goes onto her knees and down onto her face, and lies still where she has fallen 
 
 ## Proof (§13)
 
-Pending: the pictures are taken once the model is built.
+The four sides beside the sprite, idle, under the moon (`creature_shots.mjs keziah_mason turn`); the model at the left of each frame,
+the painted frames at the right. A small bent crone in brown wool where the frames stand a taller figure in charcoal, the bowl low in
+her left hand. Under the arena's moon her pale skin and thin grey hair take its teal, as the frames do:
 
-**Size**: pending the build.
+![four sides under the moon](keziah_mason_turn_moon.png)
+
+The same by the lantern (`--light lantern`):
+
+![four sides by the lantern](keziah_mason_turn_lantern.png)
+
+Her silhouette beside the sprite's at 5, 10 and 25 m, from the front, her left and three-quarters (`blockout`):
+
+![at 5, 10 and 25 m](keziah_mason_blockout.png)
+
+Her four blows at a frame they strike on, the game's volumes drawn (`strike <move> --volumes`: red the blow's sphere, green the capsule
+she is struck by): the knife drawn across; the rite's knife brought down; the throttle, both claws at the throat; the yank, the
+shoulders seized:
+
+![her blows at their strike frames](keziah_mason_strike.png)
+
+Her arts and acts (`clip`): her arms crossed "in a singular fashion" (frame 50), the bowl held up to the croak (frame 60, from before her), forming out
+of the air at her step (frame 24), turned to the rat-holes as the rats come (`summon`, frame 44), the stare (frame 44), and her second
+phase's bowl and knife raised (frame 30):
+
+![her acts](keziah_mason_acts.png)
+
+The killing blow (the cane's first light blow, `cut light1 --kill`; frames 2 to 70). The green motes are the Echoes the investigator
+draws in:
+
+![the killing blow](keziah_mason_kill.png)
+
+Her page (512 px, painted in code):
+
+![her page](keziah_mason_page.png)
+
+**Size**: `public/creatures/models/keziah_mason.s7m` is 836,116 bytes (467,726 gzipped): 8,992 / 4,400 / 2,000 triangles, 35 bones,
+21 clips, one 512 px page. `check.py keziah_mason` is clean and so is the self-hit gate: nothing passes through her own body on any
+frame of any clip, the deepest touch 0.7 cm (the run's heel in the skirts); no bone turns more than 57° between two frames (the right
+forearm, as the knife is drawn across). Carried bent, she stands 1.39 to 1.41 m at idle, 1.28 to 1.32 m in her hurried run.
 
 **Her balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at her standing (the eighth horror met) the bot's fight with her cost 0.37 of a life against a floor of 0.38, and more health did not raise it (1,750 cost 0.36, 1,900 0.35). So (2026-12-05) her damage is 44 (from 38): 0.42 of a life.
 
