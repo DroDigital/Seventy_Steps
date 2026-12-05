@@ -28,6 +28,7 @@ WRIST = np.array([0.034, 0.012, 0.100]) * S  # each wrist and ankle at rest: whe
 ANKLE = np.array([0.044, 0.016, -0.094]) * S
 HIPS = np.array([0.0, 0.085, -0.075]) * S
 TAILS = ('tail1', 'tail2', 'tail3', 'tail4', 'tail5')
+FACE = (-8, -12)  # (neck, head) its flat human face carried up, looking ahead, where a rat's snout goes low and searching
 
 
 def lifted(p, hips=(0.0, 0.0, 0.0), pitch=0.0):
@@ -134,7 +135,8 @@ def _walk_life(u, ch):
     ch.add('hips', (0.003 * sin(a), 0.003 * cos2(a), 0.0))
     ch.add('hips_rot', (0, 4 * sin(a), 2 * sin(a + 0.5)))
     ch.add('chest', (0, -4 * sin(a), -2 * sin(a + 0.5)))
-    ch.add('head', (4, 6 * sin(a + 0.6), 0))
+    ch.add('neck', (FACE[0], 0, 0))
+    ch.add('head', (FACE[1] + 2 * cos2(a), 6 * sin(a + 0.6), 0))
     ch.add('jaw', (2, 0, 0))
     tail_wave(ch, a, 10)
 
@@ -144,23 +146,21 @@ def cos2(a):
 
 
 def run_life(u, ch):
+    """The amble's carriage: low and level, the back not folding, the face held up on what it runs at; its small round ears lie still."""
     a = tau * u
-    fold = sin(a - 0.6)  # the forefeet land and the back folds as the hind feet come up past them, then it throws itself out
-    ch.add('hips', (0.0, -0.013 + 0.009 * sin(a + 1.9), 0.0))
-    ch.add('hips_rot', (-7 * fold, 0, 0))
-    ch.add('spine', (5 * fold, 0, 0))
-    ch.add('chest', (4 * fold, 0, 0))
-    ch.add('neck', (-6 * fold - 4, 0, 0))
-    ch.add('head', (-4 * fold + 4, 0, 0))
+    ch.add('hips', (0.002 * sin(a), -0.01 + 0.003 * cos2(2 * a), 0.0))
+    ch.add('hips_rot', (0, 3 * sin(a), 2 * sin(a + 0.5)))
+    ch.add('chest', (0, -3 * sin(a), -2 * sin(a + 0.5)))
+    ch.add('neck', (FACE[0], 0, 0))
+    ch.add('head', (FACE[1], 3 * sin(a + 0.6), 0))
     ch.add('jaw', (6, 0, 0))
-    ch.add('earL', (26, 0, 0))
-    ch.add('earR', (24, 0, 0))
-    tail_wave(ch, a, 5, lift=12)
+    tail_wave(ch, a, 6, lift=8)
 
 
-RUN = {'handL': 0.0, 'handR': 0.08, 'footL': 0.46, 'footR': 0.54}
-walk = gait('walk', 18, 0.14, 0.6, {'handL': 0.0, 'footR': 0.03, 'handR': 0.5, 'footL': 0.53}, (0.018, 0.02), _walk_life)
-run = gait('run', 20, 0.33, 0.2, RUN, (0.009, 0.011), run_life, fold=(24, 20))
+DIAGONAL = {'handL': 0.0, 'footL': 0.25, 'handR': 0.5, 'footR': 0.75}  # each hind foot and then the other side's hand: a monkey's order, its hands a monkey's
+AMBLE = dict(stride=0.3, duty=0.32, lifts=(0.012, 0.014), fold=(30, 26))  # its run: that order quickened to an amble, a foot always down and no bound (the rats gallop)
+walk = gait('walk', 18, 0.14, 0.6, DIAGONAL, (0.018, 0.02), _walk_life)
+run = gait('run', 20, AMBLE['stride'], AMBLE['duty'], DIAGONAL, AMBLE['lifts'], run_life, fold=AMBLE['fold'])
 
 
 def turn(sk, mod):
@@ -168,7 +168,7 @@ def turn(sk, mod):
     frames, stride, duty = 20, 1.1, 0.6
     c = Clip('turn', frames, loop=True, stride=stride, base=base(sk, mod))
     half = stride * duty / 2
-    phases = {'handL': 0.0, 'footR': 0.06, 'handR': 0.5, 'footL': 0.56}
+    phases = DIAGONAL
 
     def limbs(f, ch):
         u = f / frames
@@ -181,8 +181,8 @@ def turn(sk, mod):
                 ch[limb + side + '_rot'] = (30 * sin(pi * s), np.degrees(ang), 0)
         a = tau * u
         ch.add('chest', (0, 0, 2 * sin(a)))
-        ch.add('neck', (0, 10, 0))
-        ch.add('head', (0, 14, 3))
+        ch.add('neck', (FACE[0], 10, 0))
+        ch.add('head', (FACE[1], 14, 3))
         tail_wave(ch, a, 14)
         ch.add('tail1', (0, -10, 0))
     c.layer(limbs)
@@ -203,27 +203,27 @@ def _flinch(name, frames, peak, **at_peak):
     return make
 
 
-hurt_front = _flinch('hurt_front', 18, 3, hips=(0.0, 0.004, -0.013), chest=(-10, 0, 0), neck=(-12, 0, 0), head=(-18, 0, 4), jaw=(22, 0, 0), tail2=(14, 0, 0))
-hurt_back = _flinch('hurt_back', 18, 3, hips=(0.0, 0.004, 0.008), hips_rot=(-8, 0, 0), spine=(6, 0, 0), chest=(5, 0, 0), head=(10, 0, 0), jaw=(10, 0, 0), tail1=(24, 0, 0), tail2=(16, 0, 0))
-hurt_left = _flinch('hurt_left', 18, 3, hips=(-0.003, 0.0, 0.0), hips_rot=(0, -8, -4), chest=(0, -10, -6), neck=(0, -12, 0), head=(-6, -18, -8), jaw=(16, 0, 0), tail2=(0, 24, 0))
-hurt_right = _flinch('hurt_right', 18, 3, hips=(0.003, 0.0, 0.0), hips_rot=(0, 8, 4), chest=(0, 10, 6), neck=(0, 12, 0), head=(-6, 18, 8), jaw=(16, 0, 0), tail2=(0, -24, 0))
+# it cowers low from a blow, the lips drawn back off the fangs, and turns its man's face aside (round over its shoulder at one from behind); the rats rear and squeal
+hurt_front = _flinch('hurt_front', 18, 3, hips=(0.0, -0.008, -0.01), chest=(8, 0, 0), neck=(10, 8, 0), head=(16, 16, 0), jaw=(12, 0, 0), tail1=(-6, 16, 0))
+hurt_back = _flinch('hurt_back', 18, 3, hips=(0.0, -0.008, 0.004), spine=(-6, 0, 0), chest=(0, 8, 0), neck=(-4, 18, 0), head=(-6, 24, 0), jaw=(14, 0, 0), tail1=(-12, 0, 0), tail2=(-8, 0, 0))
+hurt_left = _flinch('hurt_left', 18, 3, hips=(-0.004, -0.006, 0.0), hips_rot=(0, -4, -10), chest=(6, -6, -8), neck=(8, -16, 0), head=(14, -24, 0), jaw=(12, 0, 0), tail1=(0, 20, 0))
+hurt_right = _flinch('hurt_right', 18, 3, hips=(0.004, -0.006, 0.0), hips_rot=(0, 4, 10), chest=(6, 6, 8), neck=(8, 16, 0), head=(14, 24, 0), jaw=(12, 0, 0), tail1=(0, -20, 0))
 
 
 def stagger(sk, mod):
-    """Thrown: it skitters back on its haunches, the hands off the ground and the jaw wide, and drops again."""
+    """Thrown: it is knocked flat on its belly, slewed round, the four hands splayed out on the floor, the face down; it gathers itself
+    (the rats rear back on their haunches)."""
     f = GAME['moves']['stagger']['frames']
     b = base(sk, mod)
     hl, hr = b['handL'], b['handR']
     c = Clip('stagger', f, base=b)
     z = zero(b)
     c.key(0, **z)
-    h = (0.004, 0.0, -0.028)
-    rear = dict(z, hips=h, hips_rot=(-24, 8, -6), spine=(-8, 0, 0), chest=(-6, 6, 0), neck=(-8, 0, 0), head=(-14, 10, 8), jaw=(30, 0, 0),
-                handL=lifted(hl, h, -38) + [0.006, 0.004, 0.006], handR=lifted(hr, h, -38) + [-0.006, 0.01, 0.004], handL_rot=(-30, 0, 0), handR_rot=(-36, 0, 0),
-                tail1=(22, 12, 0), tail2=(8, 20, 0))
-    c.key(5, ease='out', **rear)
-    c.key(13, ease='smooth', **{**rear, 'hips_rot': (-26, 14, -4), 'head': (-10, 20, 6), 'jaw': (20, 0, 0)})
-    c.key(24, ease='in', **{**z, 'hips': (0.0, -0.004, -0.013), 'head': (6, 4, 0), 'jaw': (6, 0, 0)})
+    flat = dict(z, hips=(-0.003, -0.03, 0.006), hips_rot=(4, -14, 8), spine=(4, -6, 0), chest=(6, -8, -4), neck=(12, -10, 0), head=(14, -16, -8), jaw=(18, 0, 0),
+                handL=hl + [0.006, 0.0, 0.004], handR=hr + [-0.02, 0.0, 0.004], handL_rot=(0, 30, 0), handR_rot=(0, -36, 0), tail1=(-8, -24, 0), tail2=(0, -20, 0))
+    c.key(5, ease='out', **flat)
+    c.key(14, ease='smooth', **{**flat, 'hips_rot': (4, -14, 6), 'head': (10, -22, -6), 'jaw': (10, 0, 0)})
+    c.key(24, ease='in', **{**z, 'hips': (0.0, -0.012, 0.0), 'neck': (FACE[0], 0, 0), 'head': (FACE[1], -4, 0), 'jaw': (6, 0, 0)})
     c.key(f, ease='smooth', **z)
     for a in ('footL', 'footR'):
         c.plant(a, 0, f)

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from brown_jenkin_clips import GAME, RUN, WRIST, ANKLE, SIDE, base, legs, lifted, run_life, tail_wave, zero
+from brown_jenkin_clips import AMBLE, DIAGONAL, GAME, WRIST, ANKLE, SIDE, base, legs, lifted, run_life, tail_wave, zero
 from keykit import Clip
 
 
@@ -41,13 +41,13 @@ def bites(c, keys, w0, w1, arc, every=2):
 
 
 def scamper(c, w0, w1, cycle=20):
-    """Its feet run in place under it while the simulation carries it over the window, the run's back folding with them."""
+    """Its feet run in place under it while the simulation carries it over the window, at its run's amble."""
     def layer(f, ch):
         if w0 <= f < w1:
             u = (f - w0) / cycle
             fade = min(1.0, (f - w0) / 5, (w1 - f) / 5)
             keep = {k: ch.v(k) for k in ('handL', 'handR', 'footL', 'footR', 'handL_rot', 'handR_rot', 'footL_rot', 'footR_rot')}
-            legs(ch, u, RUN, 0.2, 0.033, (0.009, 0.011), fold=(24, 20))
+            legs(ch, u, DIAGONAL, AMBLE['duty'], AMBLE['stride'] * AMBLE['duty'] / 2, AMBLE['lifts'], fold=AMBLE['fold'])
             for k, v in keep.items():
                 ch[k] = np.asarray(v) * (1 - fade) + np.asarray(ch.v(k)) * fade
             run_life(u, ch)

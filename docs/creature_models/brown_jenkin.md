@@ -53,9 +53,14 @@ hand.
 
 ## Clips (§8)
 
-Eighteen. **Carried**: `idle` (it sits up and rubs its face with its tiny hands, tittering), `walk` and `run` (a rat's patter, its
-legs at the rats' cadence), `turn`, four hurts. **Its own**: `stagger`, `death`, its blows below. A dart aside plays its run
-(`BORROWS.evade`). **Laid over whatever plays**: `phase`, its second phase's coming: it sits up on its haunches and titters.
+Eighteen. **Carried**: `idle` (it sits up and rubs its face with its tiny hands, tittering), `walk` (its feet in a monkey's order, each
+hind foot and then the other side's hand, as its paws are "more typical of a diminutive monkey than of a rat"; the rats walk a rat's),
+`run` (that order quickened to an amble, a patter with a foot always down and no bound: the rats gallop), `turn` (a patter round in
+the walk's order), four hurts (it cowers low, the lips drawn off the fangs, and turns its man's face aside, round over its shoulder
+from a blow behind; the rats rear and squeal). It carries its flat face up, looking ahead, where a rat's snout goes low and
+searching, at the rats' cadence (`CADENCE`). **Its own**: `stagger` (knocked flat on its belly and slewed round, the four hands
+splayed on the floor), `death`, its blows below. A dart aside plays its run (`BORROWS.evade`). **Laid over whatever plays**:
+`phase`, its second phase's coming: it sits up on its haunches and titters.
 
 ## Its blows (as decided)
 
@@ -68,7 +73,7 @@ blow is open (check.py).
 | `jenkin_hands` | `mouth`, its hands | a leap onto the leg; it clings and runs up the clothing on its tiny hands, and bites at the wrist's height | inside by 13 cm |
 | `jenkin_gnaw`, `_2`, `_3` | `mouth` | three quick bites low, the head snapping from side to side | inside by 2 to 3 cm |
 | `jenkin_heart` | `mouth` | it leaps and runs up the body to the chest and bites there: "something had eaten his heart out" | inside by 11 cm |
-| `jenkin_scurry` | `mouth` | out of the wall, pattering across the floor at the investigator's feet, 5.5 m, at the end a bite | 2 cm out from it |
+| `jenkin_scurry` | `mouth` | out of the wall, pattering across the floor at the investigator's feet (its run's amble), 5.5 m, at the end a bite | inside by 1 cm |
 
 ## Its fall
 
