@@ -1616,3 +1616,7 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
   passed through his chest), and his gait sits 2 cm lower (his feet fell short of the long strides). Brown Jenkin's four hands, clinging,
   are where its trunk carries them, reached 1 cm out (they were keyed on the upright, 5 to 9 cm past its legs' length), and the kick
   throws its fore hands up off the floor with it.
+- **Keziah's height**: her clay is built straight (1.53 m) and carried bent by every clip (`CARRY`), so as drawn she stands 1.39 to
+  1.41 m, inside her 1.44 m capsule; the straight rest pose, never drawn, is declared as `model.over: 0.09` (the field the Hound's
+  raised wings use), within her frames' 1.6 m. Her run is shorter and quicker in the step at the same speed (44 frames a cycle for
+  1.375 m, from 48 for 1.5) and less crouched (the hips 5 cm down, from 8): lower, the heel kicked up behind into the skirts.

@@ -77,7 +77,7 @@ walk = gaitkit.gait('walk', 72, 0.84, {'L': gaitkit.Foot(0.0, 0.66, lift=0.04, s
 
 def _run_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.02 * sin(a - 0.4), -0.08 + 0.016 * cos(2 * (a - 0.27 * tau)), 0.02))
+    ch.add('hips', (0.02 * sin(a - 0.4), -0.05 + 0.016 * cos(2 * (a - 0.27 * tau)), 0.0))  # (no lower: a heel kicked up behind caught the skirts)
     ch.add('hips_rot', (4.0, -5.0 * cos(a), 4.0 * sin(a - 0.4)))
     ch.add('spine', (3.0, 2.5 * cos(a), -2.0 * sin(a - 0.4)))
     ch.add('chest', (4.0 + 1.5 * cos(2 * a), 4.0 * cos(a), -2.5 * sin(a - 0.4)))  # bent further, hobbling fast
@@ -86,8 +86,8 @@ def _run_carriage(u, ch, swing):
     ch.add('hangR', swung('R', 4.0 + 10.0 * cos(a), 12.0))
 
 
-run = gaitkit.gait('run', 48, 1.5, {'L': gaitkit.Foot(0.0, 0.54, lift=0.07, strike=10, push=18, flat=0.12, rise=0.58, yaw=-5),
-                                    'R': gaitkit.Foot(0.5, 0.54, lift=0.07, strike=10, push=18, flat=0.12, rise=0.58, yaw=-6)},
+run = gaitkit.gait('run', 44, 1.375, {'L': gaitkit.Foot(0.0, 0.54, lift=0.06, strike=10, push=14, flat=0.12, rise=0.58, yaw=-5),
+                                    'R': gaitkit.Foot(0.5, 0.54, lift=0.06, strike=10, push=14, flat=0.12, rise=0.58, yaw=-6)},
                    _run_carriage)
 
 

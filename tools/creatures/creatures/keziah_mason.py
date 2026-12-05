@@ -20,6 +20,7 @@ from sdf import Clay
 ID = 'keziah_mason'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.44, 0.32  # data/bodies.ts: her capsule, undersized and bent (decided 2026-12-05)
+OVER = 0.09  # her rest pose, straight, stands 1.53 m and is never drawn: carried bent she stands 1.39 to 1.41 (her entity's `model.over`)
 TRIS = (9000, 4400, 2000)  # a horror's budget, at its low end (docs/CREATURE_MODELS.md, Brief: 8,000 to 20,000)
 EXTRA_TRIS = 480  # of the first level's: the robe's ragged skirts, the knife and the bowl, made by hand (extras)
 PAGE = 512  # a horror's page
