@@ -78,7 +78,44 @@ treatment carries it over the brink into the dark; a few small bones are left.
 
 ## Proof (§13)
 
-Pending: the pictures are taken once the model is built.
+The four sides beside the sprite, idle, under the moon (`creature_shots.mjs brown_jenkin turn`); the model at the left of each frame,
+the painted frames at the right. At a good-sized rat's size it is a small dark shape on the floor beside its frames' dog-sized beast:
+
+![four sides under the moon](brown_jenkin_turn_moon.png)
+
+The same by the lantern (`--light lantern`):
+
+![four sides by the lantern](brown_jenkin_turn_lantern.png)
+
+Close, the lens brought down to it (`clip idle --dist 0.9 --h 0.3 --aim 0.1`): the long brown coat, the small grey bearded face with
+its fangs over the lip, the tiny hands, the naked ringed tail:
+
+![close, four sides](brown_jenkin_close.png)
+
+Its silhouette beside the sprite's at 5, 10 and 25 m (`blockout`): at 10 m a few pixels on the floor, at 25 m not to be seen, as a rat
+in a dark garret is not; its titter and the rats about it tell where it is:
+
+![at 5, 10 and 25 m](brown_jenkin_blockout.png)
+
+Its blows at a frame they strike on, the game's volumes drawn (`strike <move> --volumes`, the lens lower and nearer: red the blow's
+sphere, green the capsule it is struck by): the nip at the ankle; the hands, up the leg at the wrist's height; a gnaw; the heart, up at
+the chest; the scurry's bite at its end. Its capsule stays on the floor while it climbs:
+
+![its blows at their strike frames](brown_jenkin_strike.png)
+
+Its acts, close (`clip`): sitting up to rub its face (idle, frame 60), its second phase's titter on its haunches (frame 30), and its fall,
+kicked over onto its back, the hands scrabbling (frames 8, 24, 40):
+
+![its acts](brown_jenkin_acts.png)
+
+The killing blow (the cane's first light blow, `cut light1 --kill`; frames 2 to 70). The green motes are the Echoes the investigator
+draws in:
+
+![the killing blow](brown_jenkin_kill.png)
+
+Its page (512 px, painted in code):
+
+![its page](brown_jenkin_page.png)
 
 **Size**: `public/creatures/models/brown_jenkin.s7m` is 755,352 bytes (418,168 gzipped): 8,185 / 3,999 / 1,799 triangles, 28 bones,
 18 clips, one 512 px page. `check.py brown_jenkin` is clean and so is the self-hit gate: nothing passes through its own body on any
