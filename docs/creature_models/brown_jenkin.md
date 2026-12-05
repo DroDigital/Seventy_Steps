@@ -64,11 +64,11 @@ blow is open (check.py).
 
 | blow | performed by | as the clip has it | worst gap |
 |---|---|---|---|
-| `jenkin_nip` | `mouth` | gathered low, a dart in and a bite at the ankle, and back | (measured once built) |
-| `jenkin_hands` | `mouth`, its hands | a leap onto the leg; it clings and runs up the clothing on its tiny hands, and bites at the wrist's height | (measured once built) |
-| `jenkin_gnaw`, `_2`, `_3` | `mouth` | three quick bites low, the head snapping from side to side | (measured once built) |
-| `jenkin_heart` | `mouth` | it leaps and runs up the body to the chest and bites there: "something had eaten his heart out" | (measured once built) |
-| `jenkin_scurry` | `mouth` | out of the wall, pattering across the floor at the investigator's feet, 5.5 m, at the end a bite | (measured once built) |
+| `jenkin_nip` | `mouth` | gathered low, a dart in and a bite at the ankle, and back | 7 cm out from it |
+| `jenkin_hands` | `mouth`, its hands | a leap onto the leg; it clings and runs up the clothing on its tiny hands, and bites at the wrist's height | inside by 13 cm |
+| `jenkin_gnaw`, `_2`, `_3` | `mouth` | three quick bites low, the head snapping from side to side | inside by 2 to 3 cm |
+| `jenkin_heart` | `mouth` | it leaps and runs up the body to the chest and bites there: "something had eaten his heart out" | inside by 11 cm |
+| `jenkin_scurry` | `mouth` | out of the wall, pattering across the floor at the investigator's feet, 5.5 m, at the end a bite | 2 cm out from it |
 
 ## Its fall
 
@@ -80,7 +80,10 @@ treatment carries it over the brink into the dark; a few small bones are left.
 
 Pending: the pictures are taken once the model is built.
 
-**Size**: pending the build.
+**Size**: `public/creatures/models/brown_jenkin.s7m` is 755,352 bytes (418,168 gzipped): 8,185 / 3,999 / 1,799 triangles, 28 bones,
+18 clips, one 512 px page. `check.py brown_jenkin` is clean and so is the self-hit gate: nothing passes through its own body on any
+frame of any clip, the deepest touch 0.5 cm (in the scurry); no bone turns more than 57° between two frames (the forelegs, folding
+under it as it leaps for the chest). It stands 0.163 m at its highest.
 
 **Its balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at its standing (the fourth horror met) the bot's fight with it cost 0.36 of a life against a floor of 0.36. So (2026-12-05) its damage is 27 (from 24): 0.42 of a life.
 
