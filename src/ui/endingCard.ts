@@ -89,8 +89,8 @@ function numbers(g: Game, records: Records): [string, string][] {
   ];
 }
 
-/** `theme` sounds the title's theme (main.ts), from the ending until the investigator walks on. */
-export function createEndingCard(g: Game, store: SaveStore | null, theme?: () => Music): EndingCard {
+/** `theme` sounds the title's theme (main.ts), from the ending until the investigator walks on; `yieldMusic` gives the world's music up for that span (the world's tracks would otherwise sound under it). */
+export function createEndingCard(g: Game, store: SaveStore | null, theme?: () => Music, yieldMusic?: (on: boolean) => void): EndingCard {
   const screen = createScreen(4, '#050506', `left:50%;top:50%;width:min(640px,90vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;padding:12px;transform:translate(-50%,-50%);text-align:center;font:16px/1.8 ${SERIF}`);
   let music: Music | undefined;
   let noted: Records | null = null; // the ending is remembered when it is chosen, not when the card opens (round 55: a quit during the scene lost it)
@@ -101,11 +101,15 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     screen.close();
     music?.fadeOut(4);
     music = undefined;
+    yieldMusic?.(false); // the world's music comes back as the title's theme sinks
   };
   const show = (id: string): void => {
     const e = ENDINGS[id as EndingId];
     if (!e || !g.overworld) return;
-    music ??= theme?.();
+    if (!music) {
+      yieldMusic?.(true); // the world's tracks give way before the title's theme comes in
+      music = theme?.();
+    }
     const records = noted ?? noteEnding(store, id as EndingId);
     const told = fates(g, id as EndingId);
     const goOn = (p: HTMLElement, next: Page): void => void (boxed(button(el('', '', p), tr('end.goOn'), () => screen.show(next))));

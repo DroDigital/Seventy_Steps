@@ -34,7 +34,7 @@ import type { FxParams } from '../fx';
 import { createAmbience } from './ambience';
 import { roomAmbience } from './roomAmbience';
 import { createBossMusic } from './bossMusic';
-import { bossScene } from './bossScene';
+import { bossScene, type BossScene } from './bossScene';
 import { realmTrackOf, type RealmTrackId } from '../../data/realmMusic';
 import { createRealmMusic } from './realmMusic';
 import { createDread } from './dread';
@@ -92,6 +92,8 @@ export interface GameAudio {
   warm(): void;
   /** Holds the narrator's line, or lets it go on, at the word an ending's gesture answers (round 98). */
   holdVoice(on: boolean): void;
+  /** Yields the world's music (the realm's track, a horror's theme, the drones) to the title's theme under an ending card (on), or hands it back (off). Held until then, not a one-off fade. */
+  yieldMusic(on: boolean): void;
 }
 
 interface Caller {
@@ -252,6 +254,8 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const music = createBossMusic(e);
   const realm = createRealmMusic(e); // round 28: each realm's background track, crossfaded
   let region: string | null = null;
+  let yielded = false; // under an ending card the title's theme has the music: the world's tracks stay down
+  const silent: BossScene = { fights: [], warm: null };
 
   /** The track of where the investigator is: their realm's, or the stairs of slumber's. */
   const trackHere = (at: V3 | undefined): RealmTrackId | null => {
@@ -310,6 +314,9 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     holdVoice(on) {
       speech.hold(on);
     },
+    yieldMusic(on) {
+      yielded = on;
+    },
     far(set, gain = 1, pitch) {
       sampler.play(SAMPLE_SETS[set], { gain, pan: (Math.random() * 2 - 1) * 0.7, lowpass: 900 + 4000 * gain, pitch, bus: e.bed ?? undefined });
     },
@@ -345,8 +352,8 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       hush += (hushTo - hush) * (hushTo > hush ? 0.018 : 0.012); // a few seconds to close, a few to open
       e.setMuffle(Math.max(HEART.need, hush * 0.9, DREAD_AIR.muffle, MIND_TIDE.muffle)); // near death the world dulls, and the heart is heard (round 23); a sanity blow closes its high end (round 80), and Unmoored it breathes (round 80)
       region = g.overworld ? (g.overworld.region ?? region) : 'arena'; // out at sea, the last shore's drone
-      const scene = bossScene(g); // round 44: the fights engaged, and the horror nearest unmet
-      drones.set(region, scene.fights.length > 0);
+      const scene = yielded ? silent : bossScene(g); // round 44: the fights engaged, and the horror nearest unmet (none under an ending card: 2026-12-05)
+      drones.set(yielded ? null : region, scene.fights.length > 0);
       const at = g.ecs.c.transform.get(g.player.id)?.pos;
       const roofed = (g.overworld && at && inside(at)) || null;
       ambience.set(roofed || (AMBIENCE[soundscapeAt(region, at) ?? ''] ?? null));
@@ -354,7 +361,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       if (at) leafBed.set(at.x, at.z, worldUniforms.uTime.value, worldUniforms.uWind.value, rainOf(g.overworld?.weather), !!roofed || !g.overworld);
       ambience.update(seconds);
       music.update({ ...scene, scene: cinematic });
-      realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: e.hushed, paused });
+      realm.update(seconds, { track: yielded ? null : trackHere(at), fight: scene.fights.length > 0, hush: e.hushed, paused });
       dread.update(seconds, paused);
       drones.update(fx, seconds);
       atmosphere.update(fx, seconds, camera, paused);

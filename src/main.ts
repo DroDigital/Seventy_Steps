@@ -214,7 +214,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   scene.add(lights.halos);
   scene.add(lights.flames);
   const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
-  const ending = createEndingCard(game, store, () => (shell.music = playMenuMusic(shell.engine, settings.volume))); // the title's theme again, under an ending
+  const ending = createEndingCard(game, store, () => (shell.music = playMenuMusic(shell.engine, settings.volume)), (on) => audio.yieldMusic(on)); // the title's theme again, under an ending, with the world's music yielded (audio is made below; read only once an ending shows)
   let building = true; // until the loop starts
   const pause = createPauseMenu({
     settings,
