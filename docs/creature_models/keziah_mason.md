@@ -26,7 +26,7 @@ robe is charcoal where the tale's garments are brown, and the tale outranks them
 
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
-| the woman | "a rather undersized, bent female of advanced years", "her bent back" | a hunched robed figure, 1.8 m | a small, narrow old woman, 1.44 m to the crown as she stands bent: the back bowed, the head thrust forward and lifted to stare out from under the brow |
+| the woman | "a rather undersized, bent female of advanced years", "her bent back" | a hunched robed figure, 1.8 m | a small, narrow old woman, 1.40 m to the crown as she stands bent (in her 1.44 m capsule): the back bowed, the head thrust forward and lifted to stare out from under the brow |
 | her dress | "shapeless brown garments", "a little old woman in rags", "shreds of rotten brownish cloth" | a long tattered charcoal robe | a shapeless brown wool gone to rags, its skirts torn at the hems in ragged flaps; plain dark shoes under it (the tale is silent: the plainest) |
 | her face | "long nose, and shrivelled chin", "evilly-grinning" | a hooded old face | the long hooked nose, the shrivelled chin, the face sallow, creased and spotted; thin grey hair (the frames'; the tale is silent), the scalp showing through it |
 | her eyes | "the evil, sardonic ... stare" | | small and dark under the brow, with no light in them |
@@ -36,7 +36,8 @@ robe is charcoal where the tale's garments are brown, and the tale outranks them
 
 ## Sheet (§12.1)
 
-**Size and capsule** (data/bodies.ts): robed, scale 1.6: 1.44 m high, 0.32 m in radius.
+**Size and capsule** (data/bodies.ts): robed, scale 1.6: 1.44 m high, 0.32 m in radius. Carried bent, as every clip carries her
+(`CARRY`), she stands 1.39 to 1.41 m to the crown; her clay, straight and never drawn so, 1.53 m (`model.over`: 0.09).
 
 **Bones**: a plantigrade biped (`biped.py`), narrow-shouldered, with hands of a thumb and two fingers, a jaw, four skirts of the robe
 hung from the hips to the ground (each kin to both thighs), and two bones of what she holds: `knife` under the right hand, `bowl`
@@ -68,10 +69,10 @@ blow is open (check.py).
 
 | blow | performed by | as the clip has it | worst gap |
 |---|---|---|---|
-| `keziah_knife` | `knife` | the knife drawn back at her right and drawn across before her, from her right to her left | (measured once built) |
-| `keziah_rite` | `knife` | the knife raised "as high as her right hand could reach", held there, and brought down | (measured once built) |
-| `keziah_throttle` | `palmL`, `palmR` | the claws come in from wide apart and lock at the throat as she steps in, with a strength past an old woman's; held; let go | (measured once built) |
-| `keziah_yank` | `palmL`, `palmR` | she seizes the investigator by the shoulders and yanks them out to her side, into empty space | (measured once built) |
+| `keziah_knife` | `knife` | the knife drawn back at her right and drawn across before her, from her right to her left | 4 cm out from it |
+| `keziah_rite` | `knife` | the knife raised "as high as her right hand could reach", held there, and brought down | inside by 27 cm |
+| `keziah_throttle` | `palmL`, `palmR` | the claws come in from wide apart and lock at the throat as she steps in, with a strength past an old woman's; held; let go | inside by 13 cm |
+| `keziah_yank` | `palmL`, `palmR` | she seizes the investigator by the shoulders and yanks them out to her side, into empty space | inside by 13 cm |
 | `keziah_arms` | her arms | she strains up and crosses her arms "in a singular fashion", held while the investigator is drawn along their angle; uncrossed as her claws come up for the throttle | (no sphere) |
 | `keziah_eye` | her face | the stare turned full on the investigator, grinning | (no sphere) |
 | `keziah_croak` | her mouth | the bowl held up in her left hand, the jaw to the croaking ritual | (no sphere) |
