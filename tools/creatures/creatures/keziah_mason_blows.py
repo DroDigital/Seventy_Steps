@@ -94,8 +94,11 @@ def keziah_rite(sk, mod):
                     neck=(-2, 0, 0), head=(-12 + 10 * go, 4 - 4 * go, 0), jaw=(10, 0, 0), elbowR=(-0.8, -0.3 * go, -0.6 + 0.4 * go), handL=b['handL'] + [0.02, 0.18 - 0.1 * go, 0.14],
                     handR=prev['handR'], wristR=np.asarray(top['wristR'], float) * (1 - go) + np.array([50.0, 0.0, 0.0]) * go)
         k = ease((fr - h0 + 7) / 7)
-        strike = within(hit, max(fr, h0), 0.25) + [0.0, -0.04 * max(0, fr - h0), 0.0]
-        prev = place(mod, sk, keys, 'R', 'knife', tip + (strike - tip) * k, lean=0.2, within=0.25)
+        if fr <= h0:
+            prev = place(mod, sk, keys, 'R', 'knife', tip + (within(hit, h0, 0.25) - tip) * k, lean=0.2, within=0.25)
+            struck = np.asarray(prev['handR'], float)
+        else:  # driven on down through the sphere: the hand carried down, not the point chased (the arm flipped chasing it)
+            prev = dict(keys, hips=prev['hips'], handR=struck + [0.0, -0.035 * (fr - h0), 0.01 * (fr - h0)])
         c.key(fr, ease='linear', **prev)
     c.key(h1 + 10, ease='out', **dict(prev, chest=(12, 0, 0)))  # driven down, held
     c.key(f - 20, ease='smooth', **dict(rest, hips=(0.0, -0.02, 0.02), chest=(4, 0, 0), handR=b['handR'] + [0.02, 0.1, 0.12]))

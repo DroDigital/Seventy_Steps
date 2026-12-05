@@ -54,7 +54,8 @@ def tail_wave(ch, phase, amount, lift=0.0):
 
 
 def idle(sk, mod):
-    """It sniffs low and high; sits back on its haunches and rubs its face with both tiny hands; drops and sniffs again, tittering."""
+    """It sniffs low and high; sits up on its haunches and rubs its face with both tiny hands; throws the face up and titters, the
+    shoulders shaking; drops and sniffs again."""
     b = base(sk, mod)
     n = 180
     c = Clip('idle', n, loop=True, base=b)
@@ -62,16 +63,19 @@ def idle(sk, mod):
     rest = dict(tail1=(0, 0, 0), tail2=(0, 0, 0), hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), handL=hl, handR=hr,
                 handL_rot=(0, 0, 0), handR_rot=(0, 0, 0))
     c.key(0, **rest)
-    c.key(30, **rest, ease='smooth')
-    sit = dict(tail1=(42, 0, 0), tail2=(4, 0, 0), hips=(0, -0.026, -0.033), hips_rot=(-38, 0, 0), spine=(-6, 0, 0), chest=(-4, 0, 0), neck=(16, 0, 0), head=(22, 0, 0))
-    up = lifted(hl, sit['hips'], -48) - hl + [0.0, 0.02, -0.006]  # the hands carried up with the trunk and drawn in before its chest
-    c.key(62, **sit, handL=hl + up + [-0.013, 0, 0], handR=hr + up + [0.013, 0, 0], handL_rot=(-40, -20, 0), handR_rot=(-40, 20, 0), ease='smooth')
-    for k, f in enumerate(range(72, 122, 10)):  # the hands rubbed down the beard, one and then the other
+    c.key(24, **rest, ease='smooth')
+    sit = dict(tail1=(50, 0, 0), tail2=(6, 0, 0), hips=(0, -0.03, -0.04), hips_rot=(-50, 0, 0), spine=(-8, 0, 0), chest=(-6, 0, 0), neck=(10, 0, 0), head=(14, 0, 0))
+    up = lifted(hl, sit['hips'], -60) - hl + [0.0, 0.02, -0.006]  # sat up straighter than a rat sits, the hands drawn in before its chest
+    c.key(46, **sit, handL=hl + up + [-0.013, 0, 0], handR=hr + up + [0.013, 0, 0], handL_rot=(-40, -20, 0), handR_rot=(-40, 20, 0), ease='smooth')
+    for k, f in enumerate(range(54, 94, 10)):  # the hands rubbed down the beard, one and then the other
         a, bb = (0.01, -0.002) if k % 2 == 0 else (-0.002, 0.01)
-        c.key(f, **{**sit, 'head': (26 + 4 * (k % 2), 6 * (1 if k % 2 else -1), 0)}, handL=hl + up + [-0.013, a, 0.004], handR=hr + up + [0.013, bb, 0.004],
+        c.key(f, **{**sit, 'head': (20 + 4 * (k % 2), 6 * (1 if k % 2 else -1), 0)}, handL=hl + up + [-0.013, a, 0.004], handR=hr + up + [0.013, bb, 0.004],
               handL_rot=(-44, -20, 0), handR_rot=(-44, 20, 0), ease='smooth')
-    c.key(128, **sit, handL=hl + up + [-0.013, 0, 0], handR=hr + up + [0.013, 0, 0], handL_rot=(-40, -20, 0), handR_rot=(-40, 20, 0), ease='smooth')
-    c.key(154, **rest, ease='smooth')
+    titter = dict(sit, neck=(-6, 0, 0), head=(-16, -10, 0), chest=(-10, 0, 0))  # the bearded face thrown up and turned, tittering ("a kind of loathsome titter")
+    held = dict(handL=hl + up + [-0.016, -0.006, 0.0], handR=hr + up + [0.016, -0.006, 0.0], handL_rot=(-30, -20, 0), handR_rot=(-30, 20, 0))
+    c.key(104, **titter, **held, ease='smooth')
+    c.key(134, **dict(titter, head=(-14, 12, 0)), **held, ease='smooth')
+    c.key(158, **rest, ease='smooth')
     c.key(n, **rest, ease='smooth')
 
     def life(f, ch):
@@ -79,7 +83,9 @@ def idle(sk, mod):
         low = 1 - min(1.0, max(0.0, (u - 0.12) / 0.08)) + min(1.0, max(0.0, (u - 0.8) / 0.08))
         ch.add('head', (7 * sin(tau * u * 3) * low, 9 * sin(tau * u * 2 + 0.5) * low, 0))
         ch.add('neck', (5 * sin(tau * u * 3 + 1.0) * low, 0, 0))
-        ch.add('jaw', (3 + 3 * max(0.0, sin(tau * f / 9.0)) * (1 - low), 0, 0))  # tittering, sat up
+        tit = min(1.0, max(0.0, (f - 98) / 6), max(0.0, (140 - f) / 6))
+        ch.add('jaw', (3 + 3 * max(0.0, sin(tau * f / 9.0)) * (1 - low) + 9 * max(0.0, sin(tau * f / 5.0)) * tit, 0, 0))  # tittering, sat up
+        ch.add('chest', (2.5 * sin(tau * f / 5.0) * tit, 0, 0))  # its shoulders shaking with it
         breath = sin(tau * f / 22.5)
         ch.add('chest', (-1.2 * breath, 0, 0))
         tail_wave(ch, tau * u * 2, 7)
