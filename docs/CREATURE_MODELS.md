@@ -56,6 +56,9 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   accurate, don't invent anything (counts for every entity)" (§3, and docs/DECISIONS.md). Charles le Sorcier is the tale's man, not
   his frames' hooded caster; the Outsider is its tale's thing in the glass, dressed from its frames. Each has its sheet in
   `creature_models/`. The creatures built before were audited by the same rule and rebuilt.
+- **Phase 6 is on paper** (2026-12-05): the §9 tables for Keziah Mason with Brown Jenkin (one fight) and for the Black Man, in
+  docs/CREATURE_REVIEWS.md. The tale gives Keziah no thrown thing and the Black Man nothing in his hands, so most of their blows are
+  proposed replaces; nothing is keyed until the author decides them.
 
 ## Brief (holds for every phase)
 

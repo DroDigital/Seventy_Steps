@@ -1572,3 +1572,14 @@ work). The sheets: docs/creature_models/movesets_phase3.md.
 - **Recalibrated now** (`RECALIBRATED`, data/bossPunish.ts): Dr Muñoz (health 650 to 680; 0.40 lives), Charles le Sorcier (health 800 to 950, damage 17 to 32; 0.17 to 0.44), the Outsider (unchanged; 0.38 to 0.46 without the pause), the Hound (damage 42 to 46; 0.43).
 - **Found, left for each horror's phase**: a teleport lands 3.5 to 8 m from its target (`BOSS.teleport`), but most of the blows it runs into reach 1 to 3 m, so they cannot land, though their tips say "beside you" (the High Priest's silk, Hypnos's poppies, the Colour's flare, Hutchinson's fangs, Lilith's embrace, 'Umr's staff, the Great Ones' descent). The bot never sees them, as it fights close and a teleport is chosen only from 6 m. The fix (in systems/specials.ts, where `teleport` is called): land between the follow-up's `hit.reach + hit.radius / 2` (and its lunge) and 0.8 m nearer, never closer than 0.6 m past the body; a teleport with no such blow after it lands as now. It changes those fights, so it goes in with them.
 - **What the bot cannot see**: the mind. The High Priest, Hypnos, the Whisperer and the Ancient Ones spend much of their pattern on gazes and chants, which take sanity and not health. Their recalibration should weigh that, not only health and damage.
+
+## 2026-12-05: Phase 6 on paper: the Witch House's tables
+
+- **Sent before keying** (brief §9: "Send me each horror's table before keying its clips. I decide every replace and cut."): Keziah
+  Mason with Brown Jenkin, reviewed as one fight, and the Black Man (docs/CREATURE_REVIEWS.md, 5 and 6). The tale was read whole
+  (Wikisource) for every act of the three.
+- **What I recommend, by the rule of 2026-12-04**: Keziah's blows become her own acts on the page (the rite's raised knife, the
+  throttle, the arms' angle that draws Gilman, the yank by the shoulders, the croak), in place of hexes, bolts, wind and marks she
+  never has; the Black Man's chains end in the choke, the one violence the tale gives him, with a seize, a strike and a stride his
+  body plainly can; Brown Jenkin at a good-sized rat's size; Keziah undersized and bent, the Black Man tall and lean, their capsules
+  following. Seven questions are put to the author; none is built until answered.

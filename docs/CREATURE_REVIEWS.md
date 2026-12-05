@@ -339,3 +339,200 @@ The author: "1.-6.: you decide. everything should be highly lore accurate, don't
 
 Changed and new lines (with their translations, in the four languages): `charles_splash`, `charles_poison`, `charles_curse` new; the
 vanish, dagger, staff, elixir, torches, brand and flagstones lines go with their blows.
+
+---
+
+# §9 review tables, on paper: Keziah Mason with Brown Jenkin, and the Black Man (Phase 6)
+
+Numbers are written as above (60 Hz, first band, wind-up then active then held; `h` the centre's height on the capsule; `p` power
+against the horror's damage: Keziah's 38, Brown Jenkin's 24, the Black Man's 54). Keziah and Brown Jenkin fight together, so they are
+reviewed as one fight (§9). Every proposed number is a starting point: each blow kept or made is fitted to its volumes in the build,
+and each horror is recalibrated to the contract of 2026-12-05 (no pause to heal in; the floor of lives in `tests/balance.test.ts`).
+
+The tale's words were checked against Wikisource's text of "The Dreams in the Witch House" (Weird Tales, July 1933) on 2026-12-05,
+read whole. Its transcription has a few misprints; none falls in the words quoted. The rule is the author's of 2026-12-04
+(above): nothing invented.
+
+**What the tale gives all three, read whole.** Keziah throws nothing: no bolt, hex, wind, dagger or mark on the ground, and she does
+not fly or run. The Black Man holds nothing, speaks no word and throws nothing; the book lies open on a table and the quill is
+Keziah's. So most of their blows today have no warrant, and this table proposes more replaces than Phase 5's did. Each proposed
+replacement is something the tale shows them do, or what their bodies plainly can, doing the old blow's job at its weight.
+
+---
+
+## 5. Keziah Mason and Brown Jenkin (`keziah_mason`, `brown_jenkin`, "The Dreams in the Witch House", named tier, one fight)
+
+Where the data stands: `named.ts`. Keziah: sprite `robed`, scale 2, palette charcoal, `gear: ['witch']`, speed 3.4 m/s, archetype
+`boss`, her range kept at 6–12 m; she summons `rat_swarm` in both phases, and her second phase (at half) adds the hooks
+`arena_reconnect` and `camera_warp`. Brown Jenkin: sprite `quadruped`, scale 1, palette rust, speed 5.5 m/s, `skirmisher`; it `joins`
+her below half her health ("in the walls until she is half spent"), and its own second phase is at 0.4 of its health. Their blows are in
+`bossMovesFirst.ts`. They are fought in her hall (`hallSetsEarth.ts`, `hallLore.ts`): the garret, its walls slanting, with rat-holes,
+planks, boarded windows, chests, a bench, bowls and a skeleton. Capsules: Keziah 1.80 m high and 0.40 m in radius; Brown Jenkin
+0.55 m and 0.30 m. She speaks (`boss:keziah_mason`); Brown Jenkin titters (its sounds).
+
+### What the tale gives Keziah
+
+- **Her body**: "Her bent back, long nose, and shrivelled chin were unmistakable"; "her shapeless brown garments"; "that bent, ancient
+  figure in brown"; "a little old woman in rags"; "the crone's withered claws". Her bones were "a rather undersized, bent female of
+  advanced years", "mixed with shreds of rotten brownish cloth". Her face is "alight with inhuman exultation"; she is "evilly-grinning".
+- **Her light**: "the old woman seemed to radiate a faint violet light"; "Keziah's witch-light which played near Brown Jenkin". At the
+  end "the violet light went out and left him in utter blackness".
+- **What she holds** (at the rite): "a gleaming, grotesque-hafted knife in her right hand"; "a queerly proportioned pale metal bowl
+  covered with curiously chased designs, and having delicate lateral handles in her left".
+- **Her acts**: "The old woman always appeared out of thin air near the corner where the downward slant met the inward slant"; "She
+  seemed to crystallize at a point closer to the ceiling than to the floor". She "seized Gilman by the shoulders, yanking him out of
+  bed and into empty space"; she drags him "after her by his pajama sleeves". At the rite she "raised the huge, grotesque knife above
+  the small white victim as high as her right hand could reach". When Gilman stops her, "those murderous claws had locked themselves
+  tightly around his own throat": "Her strength was altogether superhuman". She "managed to cross her arms in a singular fashion", and
+  Gilman "dragged himself forward along a course determined by the angle of the old woman's arms", "spurred by an impulse he did not
+  originate".
+- **Her voice and look**: "a croaking voice that persuaded and threatened"; "intoning some croaking ritual"; "the evil, sardonic, and
+  seemingly unmotivated stare of the beldame had set him almost shivering"; "a monstrous and invincible evil could flow from the
+  sardonic stare".
+- **How she moves**: slowly. She never runs, leaps, glides or flies; on the hillside she is "laboriously crawling" and "strained up
+  to her knees". She comes and goes by the corner; in 1692 she "had drawn those devices on the walls of her cell and vanished".
+- **The house's rats** are the tale's: "the sinister scurrying of rats in the wormy partitions", "the real tenants of the partitions"
+  gnawing the rat-hole open again each night. Nobody calls or sends them: neither she nor Brown Jenkin.
+- **Not hers**: no bolt, hex, fan of bolts, thrown dagger, wind, wand or broom (a broom is only "the old tales of broomstick rides",
+  a guess); no mark or ring on the ground; the sabbath is the cult's, and its fires, dancers and pipes are not her powers. Her `witch`
+  gear and the charcoal palette are the frames'.
+- **The painted frames** agree with much: a hunched old woman, grey-haired, in a long tattered robe, holding a bowl out in one hand.
+  The robe is charcoal where the tale makes her garments brown. Built: an undersized, bent old woman (about 1.45 m to the crown,
+  stooped), long nose and shrivelled chin, thin grey hair (the frames'; the tale is silent), clawed old hands, shapeless brown
+  garments gone to rags, the bowl in her left hand and the knife in her right, and a faint violet light about her.
+
+### What the tale gives Brown Jenkin
+
+- **Its body**: "no larger than a good-sized rat"; "it had long hair and the shape of a rat"; "its sharp-toothed, bearded face was
+  evilly human while its paws were like tiny human hands"; "It had hellishly long, sharp, canine teeth"; "its yellowish-white fangs
+  glistened shockingly in that unearthly violet phosphorescence"; "four tiny hands of demoniac dexterity". Its bones: "the long,
+  brownish hairs", "the small skull with its savage yellow fangs", "a miniature, monstrously degraded parody of a human skull", paws
+  "more typical of a diminutive monkey than of a rat".
+- **Its acts**: it would "pop out of the rat-hole in the corner and patter toward him"; it "scuttled", "darting", "scrambled up over
+  the brink"; "the furry thing ran up the dreamer's clothing to his shoulders and then down his left arm, finally biting him sharply in
+  the wrist just below his cuff". When Gilman strangles her, "he felt something bite at his ankle, and saw that Brown Jenkin had come to
+  her aid". At the end "something had eaten his heart out", "virtually a tunnel through his body", and "a large rat-like form suddenly
+  jumped out from beneath the ensanguined bedclothes": the tale does not name the eater; the reader is meant to know it.
+- **Its voice**: "a kind of loathsome titter". **Its end**: "With one savage kick he sent the morbidity over the edge of the gulf and
+  heard it whimper on some level far below."
+- **Not its**: claws (its paws are hands), and any size past a good-sized rat.
+- **The painted frames** make it a shaggy beast as big as a dog, with a bearded man's face and a rat's clawed feet. Built by the tale:
+  a long-haired brown rat of a good size (about 25 cm of body and 20 cm of tail, 12 cm at the shoulder), a small bearded human face
+  with long yellow fangs, and four tiny human hands for paws.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `keziah_step` (`teleport`, then `keziah_knife`) | Repositioning, then a close punish; weight 1, then 2. | Wind-up 22; she goes on 22 and comes on 23; up to 30 m. | The whole body: she is gone, and out of thin air at the corner of the room nearest the investigator (or out of the air beside them where no corner is near), forming high and settling, the knife already in her right hand. | None. | None. | "Always appeared out of thin air near the corner where the downward slant met the inward slant"; "crystallize at a point closer to the ceiling". | **Keep** (with the landing fix of 2026-12-05: she forms within the knife's reach). |
+| `keziah_knife` (`sweep`) | Close punish; second phase weight 1, and the step's link. | Wind-up 32 (data 18), hit 32–38, reach 1.2, r 0.5, h 1.08, arc +90 to −30; p 1.0. | The right hand: the knife drawn across from her right. | The knife. | None. | "A gleaming, grotesque-hafted knife in her right hand." | **Keep** (its height comes down with her stoop). |
+| `keziah_rite` (`delayed_slam`, its own; **replaces** `keziah_sabbath`) | A slow, heavy punish rolled late, where the sabbath's ring was a late mark under the feet; second phase weight 1. | Wind-up 48, hit 48–53, reach 1.0, r 0.6, h 0.9, arc ±20; p 1.3 (the sabbath's). Bracket 0–2 m. | The right hand: she raises the knife as high as her arm reaches, holds it there, and brings it down. | The knife. | None. | The rite's own act: "raised the huge, grotesque knife above the small white victim as high as her right hand could reach". The sabbath's ring of marks lit under the feet is nowhere in the tale. | **Replace.** Its line: "She raises the knife of the rite as high as her arm will reach. Roll as it comes down, not before." |
+| `keziah_throttle` (`grab`, its own; **replaces** `keziah_hex`, and is the link of `keziah_arms`) | A close punish no guard holds; first phase weight 2 (the hex's), with the arms' pull bringing the investigator into it. | Wind-up 30, hit 30–36, reach 0.9, r 0.5, h 1.0, arc ±30, lunge 0.8; p 1.0 (the hex's). Bracket 0–1.8 m. | Both hands: the old claws locked about the throat, with a strength past any old woman's. | None. | None. | "Those murderous claws had locked themselves tightly around his own throat. ... Her strength was altogether superhuman." Her two hexes are not hers: she throws nothing. | **Replace.** Its line: "Her claws lock on your throat, and her strength is not an old woman's. A guard will not hold her: roll." |
+| `keziah_arms` (`vortex` with no burst, its own, then `keziah_throttle`; **replaces** `keziah_angles` and `keziah_fan`) | Ranged pressure: from far off, she draws the investigator in to her hands; first phase weight 2 (the angles'), second 2 (the fan's). | Wind-up 30, a pull of 2 m/s over 40 frames within 10 m, then the throttle. Bracket 3–10 m. | Both arms: she strains up and crosses them in the singular fashion, and the investigator is drawn along their angle. | Her crossed arms. | The angle of her arms. | "Managed to cross her arms in a singular fashion"; "Spurred by an impulse he did not originate, Gilman dragged himself forward along a course determined by the angle of the old woman's arms." (There the course led him on; here it leads to her.) Bolts glancing off the room's angles, and a fan of six, are not hers. | **Replace.** Its line: "She crosses her arms, and you are drawn along their angle to her. Fight the pull, and roll as she reaches." |
+| `keziah_yank` (`grab` that flings, its own; **replaces** `keziah_gust`) | Shoves the investigator off her at close quarters; first phase weight 2, second 1. | Wind-up 26, hit 26–32, reach 1.0, r 0.6, h 1.3, arc ±40; p 0.4 (the gust's), and the hold throws the investigator 4.2 m (the gust's push). Bracket 0–2 m. | Both hands: she seizes the investigator by the shoulders and yanks them off their feet, out into empty space beside her. | None. | None. | "Seized Gilman by the shoulders, yanking him out of bed and into empty space." The witch-wind is not hers: the only wind in the tale carries the chant. | **Replace.** Its line: "She seizes you by the shoulders and flings you into empty space. Roll from her hands, or come back in when you land." |
+| `keziah_eye` (`gaze`) | Pressure on the mind at range; second phase weight 1. | Wind-up 34, takes sanity over 34–50 within 20 m. | Her face: she turns her stare on the investigator, grinning. | Her eyes, with no light in them. | Her stare. | "The evil, sardonic, and seemingly unmotivated stare of the beldame had set him almost shivering." | **Keep.** |
+| `keziah_croak` (`roar`, its own; **replaces** `keziah_corners`) | Pressure on the mind about her, where the corners denied the ground about her; second phase weight 1. | Wind-up 40, takes sanity over 40–64 within 12 m; held 30. | Voice: she intones, the bowl held up in her left hand. | Her mouth. | Her croaking. | "A croaking voice that persuaded and threatened"; "intoning some croaking ritual". The floor broken along the angles is not in the tale. | **Replace.** Its line: "She croaks her ritual, and the words reach the mind. Keep far from her while she intones." |
+| `summon` (the house's rats, `rat_swarm`) | Summons; weight 1 in both phases. | Wind-up 36, the swarm on 40. | **Re-stage:** not her. The rats of the partitions pour out of the garret's rat-holes; she does nothing to call them, and grins as they come. | The rat-holes in the walls. | The rats' own: "the real tenants of the partitions". | The house's rats are the tale's; that she calls them is not. | **Re-stage** (or cut, the author's to choose; see below). |
+| `keziah_daggers` (`barrage`) | Ranged pressure in a turning spread. | | | | | Thrown daggers: she throws nothing. The arms' pull and the step do the ranged job. | **Cut**; its weight goes to the step (the second phase's step 3). |
+| `jenkin_nip` (`bite`) | Close punish; weight 2, then 3. | Wind-up 33, hit 33–38, reach 1, r 0.35, h 0.3, lunge 1; p 0.9. | The jaws: a dart in and a bite at the ankle, and back. | The fangs. | None. | "He felt something bite at his ankle, and saw that Brown Jenkin had come to her aid." | **Keep** (reach, radius and height come down to a rat's body: the ankle's height). |
+| `jenkin_hands` (`grab`) | A close punish no guard holds; first phase weight 1. | Wind-up 34 (data 22), hit 34–40, reach 0.8, r 0.5, h 0.33; p 1.2. | **Re-stage:** the four tiny hands: it runs up the clothing to the shoulder and down the arm, and bites the wrist. | The fangs. | None. | "Ran up the dreamer's clothing to his shoulders and then down his left arm, finally biting him sharply in the wrist." | **Re-stage.** Its line stands. |
+| `jenkin_gnaw` chain (`combo`, `combo_2` ×2, `jenkin_heart` `combo_3`) | Close punish chain; weight 1, then 2. | Bites at 33–39, 18–24, 18–24 (p 0.7 each, h 0.3); the heart: wind-up 26, hit 26–31, reach 1.1, r 0.5, **h 0.3**, lunge 1.2; p 1.5. | The jaws, three bites low; then the heart: it leaps and runs up the body to the chest. | The fangs. | None. | The bites at the ankle and the wrist; "something had eaten his heart out" (the tale leaves the eater unnamed, as its reader is meant to know it). | **Reshape** (the heart's height from 0.3 to the chest's, about 1.25). The line stands. |
+| `jenkin_scurry` (`lunge`) | Gap-closer; second phase weight 1. | Wind-up 34, 5.5 m in 14 frames (about 24 m/s), hit 40–48; p 1.4. | The whole body: out of a rat-hole and pattering across the floor at the investigator's feet. | None. | None. | "Pop out of the rat-hole in the corner and patter toward him"; it "scuttled", "darting". 24 m/s is past any rat. | **Reshape** (timing: about 8 m/s, 5.5 m in 40 frames). The line stands. |
+
+Read whole. Keziah: the knife has two blows (the cut, the rite), the hands three (the throttle, the yank, and the arms' pull that
+feeds the throttle), the face one (the stare), the voice one (the croak); the corner is her way in (the step), and the house's rats
+come of themselves. Seven of her ten own blows had no warrant: six are replaced by five of her acts, at their weights, and one is cut.
+Brown Jenkin: the jaws have three blows, the hands one, the whole body the scurry; every one is its tale's, two reshaped to a rat's
+body.
+
+Proposed phases. Keziah's first: the arms 2, the yank 2, the step 1, the rats 1, and (in the hex's place) the throttle 2. Her second:
+the arms 2, the step 3, the stare 1, the rats 1, the croak 1, the rite 1, the yank 1, the knife 1. Brown Jenkin's are as they are.
+Her range shrinks from 6–12 m to the arms' 3–10 m: with nothing to throw she has no cause to keep away. Brown Jenkin coming out of the
+wall when she is half spent is the tale's: it comes "to her aid" while she struggles.
+
+**Their deaths.** Brown Jenkin's is the tale's (kicked over the brink, whimpering far below). Keziah's today is half the tale's: the
+crucifix's chain takes her by the throat, as it did; then "she slips out by the angle she came, drawn small into the garret's
+corner", which the tale does not give. Proposed: the chain at her throat, her claws at it, and she sinks to the floor and lies still
+as the violet light about her goes out ("he let her rest on the floor where she had fallen"; "the violet light went out"). Her
+cackle at the start of her death becomes a choked croak.
+
+---
+
+## 6. The Black Man (`black_man`, "The Dreams in the Witch House", named tier, `mind_thief`)
+
+Where the data stands: `named.ts` (sprite `humanoid`, scale 2.6, palette charcoal, glow purple, `gear: ['tall', 'coat']`, speed
+3.8 m/s, range 5–10 m); his blows in `bossMovesFirst.ts`; his second phase adds the `decoys` hook (false copies a failing mind sees).
+He is fought in a demo arena (`arenaSetsEarth.ts`, `arenaHousesEarth.ts`, `arenaWaysEarth.ts`, `arenaStyles.ts`): the witches' sabbat
+on the island, white earth, thirteen standing stones with their fires, and the old white stone with the book laid on it. Capsule:
+2.34 m high and 0.47 m in radius. He speaks in the game (`boss:black_man`), and in the tale "the man did not speak": recorded lines do
+not change (§1), so this is reported, as §3 asks (and see 7 below). The tale does not set him in the ravine or at the sabbath: the revels are held there, and he is the
+cult's, but he is seen only in the peaked loft and in the alley. Where he is fought is the game's.
+
+### What the tale gives him
+
+- **His body**: "beyond the table stood a figure he had never seen before—a tall, lean man of dead black colouration but without the
+  slightest sign of negroid features; wholly devoid of either hair or beard, and wearing as his only garment a shapeless robe of some
+  heavy black fabric." "His feet were indistinguishable because of the table and bench, but he must have been shod, since there was a
+  clicking whenever he changed position." "The man did not speak, and bore no trace of expression on his small, regular features."
+- **His acts**: "He merely pointed to a book of prodigious size which lay open on the table"; "There was a dark open doorway on the
+  right, to which the black man silently pointed"; "Ahead was the robed black man"; Gilman went on, "halting only when seized and
+  choked by the waiting black man". Brown Jenkin "was rubbing itself with a kind of affectionate playfulness around the ankles of the
+  black man". He is named "the 'Black Man' of the witch-cult", "the immemorial figure of the deputy or messenger of hidden and terrible
+  powers"; the signing is demanded by Keziah ("He must sign the book of Azathoth in his own blood").
+- **Not his**: the book in his hands, a pen, a quill (Keziah's), ink, writing, a signature on the ground, bolts, a beam, rows of a
+  coven, broken ground, a dream cloud, a pull and a blast, a hood, eyes that shine, a purple glow. The accounts of a "huge robed negro"
+  are the revellers' and a newspaper's, the tale's racial framing: by §3 nothing of it is carried. The narrator's own words build him.
+- **The painted frames** make him a tall figure in a hooded black robe, faceless in the hood but for two violet eyes. Built by the
+  tale: a tall, lean man (about 1.95 m), bare-headed and hairless, his skin a flat, dead, lightless black, as no living man's is, with
+  small regular features that never move; one shapeless robe of heavy black cloth to the ground, his feet unseen, and a click at each
+  step he takes. No light about him.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `blackman_regard` (`gaze`) | Pressure on the mind at range; weight 1 in both, and the dream cloud's 1 in the second. | Wind-up 40, takes sanity over 40–64 within 24 m. | His face: he stands still and looks, with no expression at all. | His eyes, unlit. | His look; it is the sight of him that takes the mind, as the Outsider's showing does. | "Bore no trace of expression on his small, regular features." | **Keep** (the eyes lose their violet light). |
+| `blackman_draw` (`vortex`, then **`blackman_choke`** in place of the burst) | Ranged pressure: he draws the investigator to him; first phase 1 (the procession's), second 2 (its own and one of the procession's). | Wind-up 24, the pull 2.6 m/s over 60 frames within 13 m; then the choke. Bracket 4–13 m. | His right arm: he points, silent, and the investigator goes where he points: to him. | His pointing hand. | His pointing. | "He merely pointed to a book of prodigious size"; "a dark open doorway on the right, to which the black man silently pointed". The blast at its end (81 at 5.1 m about him) is not his. | **Re-stage** the pull; **replace** the burst with the choke. Its line: "He points, and you go where he points. Fight the pull, and roll as his hands come up." |
+| `blackman_choke` (`grab`, its own link; **replaces** `blackman_draw_burst` and `blackman_signature`) | The close punish both his chains end in. | Wind-up 16, hit 16–22, reach 1.1, r 0.5, h 1.5, arc ±30; p 1.3 (between the signature's 1.1 and the burst's 1.5). | Both hands, at the throat, lifting. | None. | None. | "Seized and choked by the waiting black man." | **Replace.** (A link, with no line of its own.) |
+| `blackman_door` (`teleport`, then `blackman_choke`) | Repositioning, then a close punish; first phase weight 1, second 1 (the crosses'). | Wind-up 26; he goes on 26 and stands on 27. | **Re-stage:** he is simply there, ahead of the investigator where they are going, waiting. | None. | None. | "Ahead was the robed black man"; "the waiting black man". The ground marked for a signing is not in the tale. | **Re-stage** (with the landing fix: ahead, within the choke's reach). Its line: "He is waiting ahead of you, where you were going. Turn aside before his hands close." |
+| `blackman_seize` (`grab` with a lunge, its own; **replaces** `blackman_ricochet` in the first phase and `blackman_fan` in the second) | A close punish no guard holds, from a step off. | Wind-up 34, hit 34–40, reach 1.1, r 0.5, h 1.5, arc ±30, lunge 1.6; p 1.2. Bracket 0–2.8 m. | Both long arms, reaching as he steps in. | None. | None. | "Seized and choked." Bolts glancing off walls and a fan of them are not his: he throws nothing. | **Replace.** Its line: "His long hands reach for your throat as he steps in. A guard will not hold them: roll." |
+| `blackman_strike` (`sweep`, its own; **replaces** `blackman_sweep`, and the second phase's ricochets) | Close punish a guard can hold, where the beam swept wide; first phase 1, second 2. | Wind-up 30, hit 30–36, reach 1.6, r 0.5, h 1.3, arc +80 to −60; p 1.1. Bracket 0–2.4 m. | His long right arm swept across, the back of the hand. | None. | None. | No beam leaves him. The tale shows him seize and choke; a blow of a tall man's long arm is what his body plainly can (§3: "in a way the tale shows or the body plainly can"). | **Replace.** Its line: "His long arm sweeps across. Guard it, or step inside his reach." |
+| `blackman_stride` (`charge`, its own; **replaces** `blackman_ink`) | Gap-closer, where the ink was his pressure at range; weight 1 in both (in the second, one of the procession's). | Wind-up 30, 6 m in 36 frames (10 m/s, the Outsider's stumble's pace), hit on the last 10 frames; p 1.2. Bracket 4–9 m. | The whole body: long, silent strides, the clicks quick under the robe. | None. | None. | "There was a clicking whenever he changed position." He throws no ink; there is no ink in the tale. | **Replace.** Its line: "He comes on in long strides, the clicks quickening. Roll aside as he arrives." |
+| `blackman_files` (`procession`), `blackman_crosses` (`quartering`), `blackman_sabbath` (`dream_cloud`) | Area denial; the mind. | | | | | Rows of the coven, the ground broken in eight, the sabbath's dream drifting after one: none is his, and he is not shown at the sabbath at all. | **Cut**: the procession's weights to the draw and the stride, the crosses' to the door, the dream's to the regard. |
+
+Read whole. The hands have four blows (the choke, the seize, the strike, and the point that draws), the face one, the whole body two
+(the stride, and the waiting ahead). Nine of his twelve blows had no warrant: six are replaced by four of his own (what he does on the
+page, and what his body plainly can), and three are cut. Proposed phases. First: the regard 1, the door 1, the draw 1, the seize 1, the strike 1,
+the stride 1. Second: the regard 2, the draw 2, the door 1, the seize 1, the strike 2, the stride 1. His range shrinks from 5–10 m to
+the draw's 4–13 m and the hands' reach. He becomes a silent pursuer whose every chain ends at the throat, which is all the tale shows
+of him. His shot form (`quill`) goes with his bolts; his decoys (the failing mind's) stay.
+
+**His death.** The tale gives none: he is never wounded. Today he "is not wounded: the black of him runs out of his shape like ink
+into the dark, and the book is shut", with violet motes at his head at the end. Proposed: keep it, without the motes (the violet is
+Keziah's light, not his) and without "ink" in its words (there is no ink in the tale): the dead black of him goes into the dark.
+
+---
+
+## For the author to decide (Phase 6)
+
+Under your rule ("highly lore accurate, don't invent anything") each of these has a clear answer, which I recommend; they are listed
+because each changes the fight a great deal, and §9 leaves every replace and cut to you.
+
+1. **Brown Jenkin at the tale's size**, a good-sized rat (about 12 cm at the shoulder), not the frames' dog-sized beast. A blow already
+   "comes down to a body too short for it", so the investigator can strike him. *Recommended.*
+2. **Keziah undersized and bent** (about 1.45 m, from her capsule's 1.8), and **the Black Man tall and lean** (about 1.95 m, from
+   2.34). Their capsules and the numbers scaled by them follow. *Recommended.*
+3. **Keziah's blows**: the rite, the throttle, the arms, the yank and the croak replace the hexes, the angles, the fan, the gust, the
+   corners and the sabbath ring; the daggers are cut. *Recommended* as the table has it.
+4. **The house's rats**: re-staged as the house's own, coming out of the rat-holes of themselves (recommended), or cut, leaving Brown
+   Jenkin as the fight's only summons.
+5. **The Black Man's blows**: the choke ends both his chains; the seize, the strike and the stride replace the ink, the ricochets, the
+   fan and the beam; the files, crosses and dream cloud are cut. *Recommended.* The strike and the stride are what his body plainly
+   can, not what the tale shows; if you would rather he only point, look and seize, their weights go to the seize and the draw.
+6. **The Black Man's look**: bare-headed and hairless, dead black skin with small, regular, unmoving features, no hood, no light in
+   his eyes, feet hidden under the robe, a click at each step. *Recommended.* By §3 nothing of the tale's racial framing is carried,
+   and the narrator's own words already exclude it: "without the slightest sign of negroid features".
+7. **The Black Man's voice**: he speaks in the game, and "the man did not speak" in the tale. The recorded lines stay (§1); I
+   recommend they play over a face that does not move ("no trace of expression on his small, regular features"), his jaw still.
+
+Changed and new lines (with their four languages) when built: `keziah_rite`, `keziah_throttle`, `keziah_arms`, `keziah_yank`,
+`keziah_croak`, `blackman_draw` (rewritten), `blackman_door` (rewritten), `blackman_seize`, `blackman_strike`, `blackman_stride`. The
+lines of the hexes, angles, gust, fan, corners, daggers, sabbath, ink, ricochet, sweep, files, fan, sabbath and crosses go with their
+blows. The field notes that describe their looks (the Black Man's "never quite the shape of a man, writing in a book with a pen of
+ice"; Brown Jenkin's size) are rewritten to match the models when their looks are settled (§3).
