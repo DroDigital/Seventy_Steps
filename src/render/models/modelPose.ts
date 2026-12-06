@@ -6,6 +6,8 @@
  */
 
 import type { CreatureModel, ModelClip } from './modelFormat';
+import { writeBone } from './modelBones';
+import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
 
 export interface Pose {
   rot: Float32Array; // four to a bone
@@ -107,11 +109,11 @@ export interface Placement { x: number; y: number; z: number; yaw: number; scale
 export interface PoseScratch { wq: Float32Array; wp: Float32Array }
 export const createScratch = (bones: number): PoseScratch => ({ wq: new Float32Array(bones * 4), wp: new Float32Array(bones * 3) });
 
-/** What a chain's bone carries between frames: where its tip is and how fast it goes (world). */
-export interface ChainState { tip: Float32Array; vel: Float32Array; live: boolean; phase: number }
+/** What a chain's bone carries between frames: where its tip is and how fast it goes (world); and its garments' cloth (modelDrape.ts). */
+export interface ChainState { tip: Float32Array; vel: Float32Array; live: boolean; phase: number; drape: DrapeState }
 export const createChains = (model: CreatureModel, phase: number): ChainState => {
   const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
-  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), live: false, phase };
+  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), live: false, phase, drape: createDrapes(model) };
 };
 
 const GRAVITY = 9.8;
@@ -122,7 +124,7 @@ const DOWN_PHASE = 0.11; // and sways this share of a beat after it
 /**
  * Each bone's matrix in the world for `pose` at `place`, written as three rows of four into `out` from `at` (12 floats a bone):
  * a rest point through it is where the shader draws it. `chains`, if given, lets what never rests swing: each chain bone's tip is a
- * weight on a spring that follows where the clip would have it, `dt` seconds on.
+ * weight on a spring that follows where the clip would have it, `dt` seconds on; and hangs a long garment as cloth (modelDrape.ts).
  */
 export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement, s: PoseScratch, out: Float32Array, at: number, chains?: ChainState, dt = 0, time = 0): void {
   const { wq, wp } = s;
@@ -153,16 +155,9 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
       chainAt++;
     }
     wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
-    // rows of the rotation, scaled; the fourth column carries a rest point's own joint back to where the joint is
-    const [xx, xy, xz, xw, yy2, yz2, yw2, zz, zw] = [qx * qx, qx * qy, qx * qz, qx * qw, qy * qy, qy * qz, qy * qw, qz * qz, qz * qw];
-    const m = [1 - 2 * (yy2 + zz), 2 * (xy - zw), 2 * (xz + yw2), 2 * (xy + zw), 1 - 2 * (xx + zz), 2 * (yz2 - xw), 2 * (xz - yw2), 2 * (yz2 + xw), 1 - 2 * (xx + yy2)];
-    const o = at + i * 12;
-    for (let row = 0; row < 3; row++) {
-      const [m0, m1, m2] = [m[row * 3] * s0, m[row * 3 + 1] * s0, m[row * 3 + 2] * s0];
-      out[o + row * 4] = m0; out[o + row * 4 + 1] = m1; out[o + row * 4 + 2] = m2;
-      out[o + row * 4 + 3] = wp[t + row] - (m0 * b.at[0] + m1 * b.at[1] + m2 * b.at[2]);
-    }
+    writeBone(out, at + i * 12, wq, r, wp[t], wp[t + 1], wp[t + 2], b.at, s0);
   }
+  if (chains && model.drapes.length) drapeBones(model, s, out, at, place, chains.drape, dt, time, chains.phase);
   if (chains) chains.live = true;
 }
 

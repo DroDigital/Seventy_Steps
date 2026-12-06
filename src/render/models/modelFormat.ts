@@ -12,6 +12,12 @@ export interface ModelBone { name: string; parent: number; at: readonly [number,
 export interface ModelAnchor { name: string; bone: number; at: readonly [number, number, number] }
 export interface ModelPart { name: string; bones: readonly number[]; capsules: readonly (readonly number[])[] } // a capsule: bone, two ends, a radius
 export interface ModelChain { bones: readonly number[]; stiff: number; damp: number; weight: number; sway: readonly [degrees: number, hertz: number] }
+/** A long garment hung as cloth (render/models/modelDrape.ts): its columns round it in order, each two bones (to the fold, to the hem) and
+ * where its hem is at rest; whether the ring closes; the bones whose capsules keep it out; how it springs, falls, sways and stretches. */
+export interface ModelDrape {
+  columns: readonly (readonly [number, number])[]; hems: readonly (readonly [number, number, number])[]; closed: boolean; legs: readonly number[];
+  stiff: number; damp: number; weight: number; sway: readonly [degrees: number, hertz: number]; stretch: number;
+}
 
 export interface ModelLod {
   verts: number;
@@ -50,6 +56,7 @@ export interface CreatureModel {
   anchors: readonly ModelAnchor[];
   parts: readonly ModelPart[];
   chains: readonly ModelChain[];
+  drapes: readonly ModelDrape[];
   /** The simulation's moves it has no clip of its own for, and whose clip each plays meanwhile: declared by its maker, never a silent fallback. */
   borrows: Readonly<Record<string, string>>;
   /** The parts a blade may take (render/models/modelParts.ts): on the killing cut, or, for a part no blow of its own uses, at any time. */
@@ -116,7 +123,7 @@ export function parseModel(buffer: ArrayBuffer): CreatureModel {
   }
   return {
     id: meta.id, plan: meta.plan, height: meta.height, radius: meta.radius, box, bones: meta.bones, anchors: meta.anchors ?? [],
-    parts: meta.parts ?? [], chains: meta.chains ?? [], borrows: meta.borrows ?? {}, sever: meta.sever ?? {}, lods, pages, skins: meta.skins ?? { base: [0] }, clips, bytes: buffer.byteLength,
+    parts: meta.parts ?? [], chains: meta.chains ?? [], drapes: meta.drapes ?? [], borrows: meta.borrows ?? {}, sever: meta.sever ?? {}, lods, pages, skins: meta.skins ?? { base: [0] }, clips, bytes: buffer.byteLength,
     meta, slice: (at, n) => buffer.slice(base + at, base + at + n),
   };
 }
