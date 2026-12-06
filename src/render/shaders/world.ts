@@ -22,6 +22,7 @@ import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
 import { WIND_GLSL } from './wind';
+import { TWITCH_GLSL } from './twitch';
 
 export { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 
@@ -48,6 +49,7 @@ attribute float aEdge; // the share of the region beside's ground, toward the bo
 attribute float aSway; // metres this vertex is blown at the height of a gust: nothing at a trunk's foot, most at the tip of a bough or a blade (round 34)
 uniform float uWind;
 ${WIND_GLSL}
+${TWITCH_GLSL}
 uniform vec4 uBodies[${BODY_PUSH.slots}]; // round 80: x, feet y, z and radius of the bodies the grass parts for (render/bodyPush.ts)
 uniform sampler2D uTrample; // and the lane of stems laid down where one has gone, 64 x 64 texels wrapped (render/trample.ts)
 uniform vec4 uTrampleBox; // its centre cell, 1 / a cell's metres, the half-width in cells (0: none)
@@ -118,6 +120,7 @@ ${FIGURE_SKIN_PLACE} // 2026-12-06: the investigator and the people, one skin on
   wp.xyz = root + (wp.xyz - root) * (1.0 - smoothstep(NEAR_FIELD * 0.7, NEAR_FIELD, length(root.xz - uBodies[0].xz)));
 #endif
   wp.xyz += windMove(wp.xyz, aSway, aWind, wn, uWind, gusted); // round 125: gust fronts down the realm's wind, the trunk's lean and swing, each bough's own sway, each leaf's shiver (shaders/wind.ts); after vWorld: lit and shadowed where it stands, drawn where the wind has it
+  wp.xyz += twitchMove(wp.xyz, aSway, aWind); // 2026-12-06: the boughs of the Colour's yard, which move with no wind (shaders/twitch.ts)
   if (aSway > 0.002) { // round 80: the grass parts for a body going through it, and lies where one has gone (a trunk's foot and a stone have no sway: they stand)
     float blade = aSway * 6.25; // the height of this vertex above its foot, near enough (a blade's tip is blown 0.16 of its length)
     vec2 away = vec2(0.0);

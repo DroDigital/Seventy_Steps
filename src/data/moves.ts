@@ -104,6 +104,8 @@ export interface CloudDef {
   mind: number; // sanity a second it takes of one within, before the horror's weight (a toxic cloud's is none)
   drift: number; // m/s toward the target
   kind: 'toxic' | 'dream';
+  over?: boolean; // 2026-12-06: the bank rises over its maker (out of the place it is: the Voice's aperture), not out on its prey's side
+  look?: 'miasma'; // 2026-12-06: drawn as this (render/matterLook.ts CLOUDS) and not by its kind: a grey miasma
   blind?: boolean; // 2026-10-29, a blind horror's: the banks rise about its body at even bearings and spread outward, after no one
 }
 
@@ -172,7 +174,7 @@ export interface MoveDef {
   cloud?: CloudDef;
   sweep?: SweepDef;
   barrage?: BarrageDef;
-  pull?: { window: Window; speed: number; range: number; heart?: boolean }; // draws hostiles in range toward the attacker (m/s), or (`heart`, 2026-12-06) toward the heart of its fight (the Colour's well)
+  pull?: { window: Window; speed: number; range: number; heart?: boolean; rim?: number }; // draws hostiles in range toward the attacker (m/s), or (`heart`, 2026-12-06) toward the heart of its fight (the Colour's well); `rim`: metres from there within which it lets go (the well's own stones stand there)
   then?: string; // a creature's chain: the move it runs straight into as this one ends
   open?: number; // from this frame a colossus recovers, stooped, its head down within a blade's reach (hurt.ts; round 24)
 }

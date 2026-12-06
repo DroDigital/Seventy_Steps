@@ -96,7 +96,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
   };
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => { // (round 70: ground with a look is flame, a star, a bolt or a tentacle, whoever strikes it)
     const look = matterLook(attackLook(g, by), kind);
-    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by));
+    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by) && kind !== 'rubble'); // (fallen brick lights nothing)
     ground.scar(at, radius * 1.1, look.line, whoIs(by), 10);
     ground.shock(at, radius * 0.5, radius * 2.4, look.ring, whoIs(by), 0.5, 0.9 + radius * 0.2);
   });

@@ -69,7 +69,7 @@ export const FIRST_MOVES = {
     colour_flicker: own('teleport', { windup: 22, follow: 'colour_flare' }, 'It flickers to your side and flares. Roll out of it as it brightens.'), // attic, kitchen, then "a sort of liquid splash" in the well: it is in one place and then another
     colour_flare: link('aoe_ring', { windup: 26, radius: 2.4, power: 1, by: 'column', from: 'heart' }),
     colour_column: own('sweep_beam', { windup: 50, active: 50, sweep: { arc: [90, -90], length: 14, arms: 2 }, by: 'arms', from: 'heart' }, 'Two arms of the column sweep at once, opposite. Roll through the near one as it passes.'), // "began to weave itself into fantastic suggestions of shape"; "feeling, lapping, reaching"
-    colour_draw: own('vortex', { windup: 36, active: 60, range: [0, 16], pull: { speed: 2.75, range: 8, heart: true }, follow: 'colour_shaft', by: 'column' }, 'It draws you toward the well, and the shaft comes up out of it after. Run against the pull, and be ready to roll.'), // "can't git away . . . draws ye"
+    colour_draw: own('vortex', { windup: 36, active: 60, range: [0, 16], pull: { speed: 2.75, range: 8, heart: true, rim: 3.75 }, follow: 'colour_shaft', by: 'column' }, 'It draws you toward the well, and the shaft comes up out of it after. Run against the pull, and be ready to roll.'), // "can't git away . . . draws ye"
   },
   keziah_mason: { // (2026-12-05, decided: her blows are her tale's acts, docs/CREATURE_REVIEWS.md §5: she throws nothing)
     keziah_step: own('teleport', { windup: 22, follow: 'keziah_knife' }, 'She steps out of an angle with the knife. Turn as she goes, and guard the cut.'), // "always appeared out of thin air near the corner where the downward slant met the inward slant"
@@ -100,7 +100,7 @@ export const FIRST_MOVES = {
     unnamable_boards: own('eruption', { windup: 32, marks: { pattern: 'rain', count: 5, ring: [0, 4], delay: 46, radius: 1.4, look: 'rubble' }, by: 'bulk', from: 'core' }, 'Its threshing shakes loose bricks and plaster down about you, one after another. Keep moving between them.'), // "there came a hideous crash ... the fall of loose bricks and plaster"
     unnamable_rush: own('charge', { windup: 26, lunge: 9, radius: 1, by: 'mass' }, 'It rushes the length of the room, unseen. Step aside when the air moves.'), // "a noxious rush of noisome, frigid air"; "a titanic buffet from an unseen entity of titanic size"
     unnamable_maw: own('vortex', { windup: 26, pull: { speed: 3.4, range: 9 }, follow: 'unnamable_maw_shut', by: 'bulk', from: 'core' }, 'It draws you into itself. Run out of the pull, then roll as its horns come.'), // "a vortex of withering, ice-cold wind"
-    unnamable_maw_shut: link('vortex_burst', { windup: 6, radius: 3.6, by: 'horns' }), // "the marks of horns on his chest"; "a beast with horns four inches long"
+    unnamable_maw_shut: link('vortex_burst', { windup: 6, reach: 2.1, radius: 1.5, height: 1, arc: [45, -45], by: 'horns' }), // (2026-12-06, reshaped, §9: the goring is the horns', before it and across, from its right to its left, as far as the burst reached; no longer all round it) // "the marks of horns on his chest"; "a beast with horns four inches long"
   },
   black_man: { // (2026-12-05, decided: he points, looks, waits and chokes, docs/CREATURE_REVIEWS.md §6: he throws nothing and holds nothing)
     blackman_regard: own('gaze', { windup: 40, active: 24, by: 'head', from: 'brow' }, 'He looks at you a long while, and the mind gives. Break his sight.'), // "bore no trace of expression on his small, regular features"
@@ -144,7 +144,7 @@ export const FIRST_MOVES = {
     // (2026-12-06, decided, docs/CREATURE_REVIEWS.md §9: nothing reaches up in the tale, and nothing is seen. The hand is replaced by the
     // "effluence of miasmal gases" that "rushed" from the "black aperture", at the hand's weight: the hand's wind-up; one bank, whose seven
     // ticks of 0.18 (35 at its damage) are the grab's 1.4 (36) to one who stands it out; struck from where it will cover, as the hand was from where it reached)
-    tomb_gases: own('toxic_cloud', { windup: 40, range: [0, 4], cloud: { count: 1, radius: 2.4, life: 220, power: 0.18, drift: 0.6 }, by: 'gases', from: 'aperture' }, 'Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.'),
+    tomb_gases: own('toxic_cloud', { windup: 40, range: [0, 4], cloud: { count: 1, radius: 2.4, life: 220, power: 0.18, drift: 0.6, over: true, look: 'miasma' }, by: 'gases', from: 'aperture' }, 'Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.'),
   },
   // The Brother of Light ("Beyond the Wall of Sleep"), an ally, never fought (2026-12-06, decided, docs/CREATURE_REVIEWS.md §10: nothing leaves it
   // in the tale, so its thrown bolt is cut and its share goes to the beam, "burning all that impeded his progress": struck from the bolt's nearer

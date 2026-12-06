@@ -148,8 +148,8 @@ def column(sk, mod):
         spin = 0.0 if f < 50 else 180.0 * (f - 50) / 50 if f <= 100 else 180.0 + 180.0 * (1 - (1 - (f - 100) / 47) ** 2)
         ch.add('whorl', (0.0, spin, 0.0))
         ch.add('float', (0.0, 0.12 * lift, 0.0))
-        sheets(ch, -18.0 * lift + 2.0 * held, 2.0 * held, 2.0 * held, only=('armL', 'armR'))
-        seethe(ch, f / F, 0.5 * env(f, F, 0.15), 3)
+        sheets(ch, -18.0 * lift + 16.0 * held, 12.0 * held, 10.0 * held, only=('armL', 'armR'))  # held out level and long while they wound
+        seethe(ch, f / F, 0.5 * env(f, F, 0.15) * (1.0 - 0.8 * held), 3)  # (the column stills about them: the arms are what is seen to move)
     return c.layer(life)
 
 

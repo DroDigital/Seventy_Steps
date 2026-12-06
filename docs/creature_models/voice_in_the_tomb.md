@@ -40,7 +40,7 @@ of it and sink back through it), each slab's top with its sides.
 |---|---|---|
 | the voice | `tomb_voice`, the library's `roar`: wind-up 30, active 20, range 0 to 10 m, sanity 0.9 | the same numbers, now its own (`data/bossMovesFirst.ts`): **performed by the `tomb`, from its `aperture`**; clip `tomb_voice` (80 frames, `cry` at 30, `hush` at 50): the gases rise and shake outward to each word |
 | the hand | `tomb_hand`, a grab: wind-up 40, reach 1.6 m, 36 of harm, no guard holds it | cut: the tale shows no hand |
-| the gases | none | `tomb_gases`, the kit's `toxic_cloud`: wind-up 40 (the hand's), range 0 to 4 m, one bank 2.4 m round, 220 frames, drifting 0.6 m/s: seven hurts of 5, 35 in all against the hand's 36; **performed by the `gases`, from the `aperture`**; clip `tomb_gases` (87 frames, `gather` at 4, `rush` at 40): the plume is drawn down into the tomb, then thrown up and out as the bank rises |
+| the gases | none | `tomb_gases`, the kit's `toxic_cloud`: wind-up 40 (the hand's), range 0 to 4 m, one bank 2.4 m round, 220 frames, drifting 0.6 m/s: seven hurts of 5, 35 in all against the hand's 36; it rises over the aperture (`over`) and is drawn grey (`look: 'miasma'`: grey billows, grey flecks, nothing lit), where every other bank rises 0.6 of its breadth out on its prey's side in its kind's colour; from its very middle it is walked out of in 35 frames, inside the warning, and its first hurt comes 30 frames after it rises; **performed by the `gases`, from the `aperture`**; clip `tomb_gases` (87 frames, `gather` at 4, `rush` at 40): the plume is drawn down into the tomb, then thrown up and out as the bank rises |
 
 Warnings: the voice's is unchanged. The gases': "Miasmal gases rush up out of the open tomb. Start back from them, and keep out
 until they thin." (the tale's "started back"). The hand's line is gone in all four languages. No recorded line changed.
@@ -81,8 +81,8 @@ Front, left, back; quarter, right, the other quarter; by moon, then lantern.
 ## Proof (§13)
 
 **Its blows at their frames, the fight's volumes over it** (`creature_shots.mjs strike <move> --volumes`). Above: the voice at
-frames 10, 30 (the cry) and 40: the gases rise and shake outward about the capsule (green). Below: the gases at 30 (drawn down), 40
-(the rush, the bank rising), 48 and 70 (the bank standing, the plume fallen back). Neither has a hit sphere.
+frames 10, 30 (the cry) and 40: the gases rise and shake outward about the capsule (green). The gases (the last picture of the first row, then the second) at 30 (drawn down), 40 (the rush, the bank rising over the aperture),
+48, 70 and 110 (the grey bank standing about the tomb, the plume fallen back). Neither has a hit sphere.
 
 ![strikes](voice_in_the_tomb_strikes.png)
 
@@ -94,10 +94,10 @@ frames 10, 30 (the cry) and 40: the gases rise and shake outward about the capsu
 page. `check.py voice_in_the_tomb`: clean.
 
 **What I could not judge, and what is left so.**
-- The bank of poisoned air rises where the kit puts every such bank (`systems/clouds.ts`): 2.0 m from its maker on its prey's side,
-  2.4 m round, so its edge lies over the aperture but its middle does not; and it keeps the colour the game marks every toxic bank
-  by. Moving it onto the aperture, or greying it, is a change to the shared simulation and its marking, not made here.
-- The slabs and the wire are of the model, so at its death they thin away with the gases instead of staying as the place.
+- The grey bank is faint by moon at 400x225: a haze and dark flecks about the tomb, the mark on the ground its plainest sign.
+- The slabs and the wire are of the model: a dead creature is taken out of the world once it has thinned, so stone kept whole
+  through the thinning would vanish at a stroke after it. To stay, the slabs must be the hall's (`data/hallSetsLairs.ts`), not the
+  creature's; not done.
 - `walk`, `run` and `turn` are keyed because every model must have them; it has no speed and is rooted, so they never play.
 - A whole ribbon (stone, wire) still takes the shader's shimmer, under a centimetre.
 - How the dithered gases read on a real screen and in motion; whether a column of grey air is presence enough for a named horror

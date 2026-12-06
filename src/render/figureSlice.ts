@@ -78,3 +78,22 @@ export function volume6(soup: Soup): number {
   }
   return v;
 }
+
+/** The soup's pieces: the corners of each set of triangles that hang together (corners within a tenth of a millimetre of one place are one). */
+export function pieces(soup: Soup): number[][] {
+  const p = soup.data.position;
+  const [seen, root, of] = [new Map<string, number>(), [] as number[], [] as number[]];
+  const find = (x: number): number => {
+    while (root[x] !== x) x = root[x] = root[root[x]];
+    return x;
+  };
+  for (let i = 0; i < p.length; i += 3) {
+    const key = `${Math.round(p[i] * 1e4)},${Math.round(p[i + 1] * 1e4)},${Math.round(p[i + 2] * 1e4)}`;
+    const id = seen.get(key) ?? (seen.set(key, root.length), root.push(root.length) - 1);
+    of.push(id);
+    if (of.length % 3 !== 1) root[find(id)] = find(of[of.length - 2]);
+  }
+  const out = new Map<number, number[]>();
+  of.forEach((id, i) => (out.get(find(id)) ?? out.set(find(id), []).get(find(id))!).push(i));
+  return [...out.values()];
+}

@@ -78,7 +78,7 @@ and read by `skinGhost`, so the skin between a part shown and the body unseen th
 `phase`, `arrive`, and its seven blows on the game's frames: `unnamable_engulf` (92 frames, hit 36 to 42), `unnamable_lash` (93, hit
 34 to 46: the bulk thrown across and the limbs swept from behind round its right to before it, as the game's arc 180 to 0),
 `unnamable_shriek` (70), `unnamable_boards` (88: it threshes in place, the marks laid at 32), `unnamable_rush` (114, hit 45 to 63),
-`unnamable_maw` (81: it whirls once round as it draws) and `unnamable_maw_shut` (67, hit 6 to 12: the horns thrust).
+`unnamable_maw` (81: it whirls once round as it draws) and `unnamable_maw_shut` (67, hit 6 to 12: the horns thrust out before it and tossed across, from its right to its left).
 
 **What it lays**: nothing: no feet, no contacts, no print.
 
@@ -122,7 +122,7 @@ The same drawn whole, for this sheet alone (`--whole`; the game never draws this
 ![drawn whole, for the sheet](the_unnamable_turn_whole.png)
 
 Its blows at their strike, the game's volumes drawn (`strike ... --volumes --dist 6.5`): the engulf (40), the threshing (38, 46),
-the goring (`unnamable_maw_shut`, 8), the rush (50) and the shriek (22), the last two showing nothing:
+the goring as it first was (`unnamable_maw_shut`, 8: the burst's sphere all round it, since reshaped, below), the rush (50) and the shriek (22), the last two showing nothing:
 
 ![its blows at their strike](the_unnamable_strike.png)
 
@@ -134,19 +134,39 @@ Its fall (`death`, frames 5, 15, 28, 62): the horns, then the hoof, the hands, t
 
 ![its fall](the_unnamable_fall.png)
 
-**Size and load**: `public/creatures/models/the_unnamable.s7m` is 1,746,198 bytes (729,447 gzipped): 12,000 / 6,000 / 2,800
+**Size and load**: `public/creatures/models/the_unnamable.s7m` is 1,746,410 bytes (729,582 gzipped): 12,000 / 6,000 / 2,800
 triangles, 24 bones, 19 clips, four morphs, one 1024 px page. `check.py the_unnamable` is clean; the self-hit gate with it: the
 deepest touch is 0.9 cm (`unnamable_maw`), 1.5 allowed, every other clip 0.0. The gate measures little of this body: all its lumps
 and shapes hang from `bulk`, two joints or fewer apart, and only an eye against a lump it is not set in is measured.
 
+## Mended after the author's reading (2026-12-06)
+
+**The goring is the horns'** (reshaped, docs/CREATURE_MODELS.md §9). `unnamable_maw_shut` was the library's burst: all round the
+body, reach 0, radius 3.91 m, height 0.67, with the burst's ring. It is now a volume before the body, carried across by the horns:
+reach 2.28 m, radius 1.63 m, height 1.3, arc 45 to -45 (from its right to its left over the hit's six frames), so its far edge is
+where the burst's was (3.91 m) and nothing behind or beside the body is harmed. Wind-up (6), hit window (6 to 12), damage (59),
+poise (78) and the pull before it are as they were. The clip turns the heap to carry the horns along the arc (`gore`, `toss`), and
+`check.py` holds both horn tips inside the game's volume on every frame of the hit. The pictures follow the data: the telegraph is a
+sector before it, the ring burst is gone (a swing's streaks instead). Its line ("...then roll as its horns come.") stays true.
+It is easier than it was: one who circles out of its front during the pull is not struck. No number was moved to answer that.
+
+Above: frames 6, 9, 12 with the game's volume drawn; below: from before and above it, frames 4, 7, 9, the sector on the ground:
+
+![the goring, reshaped](the_unnamable_gore.png)
+
+**The falling bricks, seen.** `unnamable_boards` photographed with its marks about the investigator (`creature_shots.mjs ... strike
+unnamable_boards --marks --frames 60,76,81,84,92,100`): the five rings, brick and plaster pieces coming down over each in its last
+24 frames, then the pieces thrown low and the dust standing. Mended on seeing it: the pieces were a few specks (now three a frame
+and larger); the burst was drawn twice and lit the floor (one burst, unlit: fallen brick lights nothing).
+
+![the falling bricks](the_unnamable_bricks.png)
+
 ## What I could not judge
 
-- The falling bricks and plaster (`look: 'rubble'`, render/matterLook.ts and matterFx.ts) were never photographed: the photograph
-  stage gives the model no quarry, so no ground is marked. Its data is held by `tests/matterLook.test.ts`; its picture is unseen.
+- Whether the reshaped goring leaves the second phase too light: a narrower hit is easier, and only the audit's balance run says by how much.
+- The bricks' telegraph rings are bright cream on the dark floor (the plaster's colour through the game's telegraph): readable, but they glow more than plaster would.
 - The horns are 1.4 times a beast's, not "four inches": "gigantic bestial forms" was read over the diary's line. If they should be
   small, `GROW` is one number.
-- The goring keeps the vortex's burst as its hit (all round, 3.9 m): the horns thrust forward, and the library's burst picture
-  still plays about it. The numbers were kept as decided; whether the all-round hit reads as horns is the author's to say.
 - Whether a shimmer of 0.2 with nothing else is fair to fight: the telegraphs, the lines and the sounds carry the wind-ups of the
   shriek, the bricks and the rush, as before; the engulf, the threshing and the goring show their part from early in the wind-up.
 - The hurts and the stagger show nothing (the strict reading of "a part shows only as it strikes").

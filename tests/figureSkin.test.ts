@@ -9,7 +9,7 @@ import { NPCS } from '../src/data/npcs';
 import { bonesNow } from '../src/render/figureBones';
 import { HUMAN_BLENDS, MOST_TURN, weightsAt } from '../src/render/figureJoints';
 import type { FigureSkin } from '../src/render/figureSkin';
-import { BONE_FLOATS, skinPoint, turnBetween } from '../src/render/figureSkinMath';
+import { BONE_FLOATS, skinPoint, turn, turnBetween, type Q } from '../src/render/figureSkinMath';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { SKIN_HEADER } from '../src/render/shaders/skin';
 import { personPoses, playerPoses, STILL } from './figureSkinPoses';
@@ -111,7 +111,7 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
       const s = buildFigure(id).skin!;
       const across = new Map<number, Set<number>>();
       for (const j of s.blends) {
-        if (j.sides !== 'parent') (across.get(j.childIndex) ?? across.set(j.childIndex, new Set()).get(j.childIndex)!).add(j.parentIndex);
+        if (j.sides !== 'parent') for (const o of j.made ?? [j.parentIndex]) (across.get(j.childIndex) ?? across.set(j.childIndex, new Set()).get(j.childIndex)!).add(o); // (a shoulder: its two made joints)
         if (j.sides !== 'child') (across.get(j.parentIndex) ?? across.set(j.parentIndex, new Set()).get(j.parentIndex)!).add(j.childIndex);
       }
       const [ix, w] = [attr(s, 'aSkinIndex'), attr(s, 'aSkinWeight')];
@@ -119,10 +119,9 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
       for (let i = 0; i < s.own.length; i++) {
         expect(w.getX(i) + w.getY(i), id).toBeCloseTo(1, 6);
         expect(w.getZ(i) + w.getW(i), id).toBe(0);
-        if (w.getX(i) === 1 || w.getY(i) === 1) continue;
-        blended++;
-        const other = ix.getX(i) === s.own[i] ? ix.getY(i) : ix.getX(i);
-        expect([ix.getX(i), ix.getY(i)].includes(s.own[i]) && across.get(s.own[i])?.has(other), `${id} ${s.names[s.own[i]]} with ${s.names[other]}`).toBe(true);
+        const mine = [0, 1].filter((k) => (k ? w.getY(i) : w.getX(i)) > 0).map((k) => (k ? ix.getY(i) : ix.getX(i)));
+        for (const o of mine) expect(o === s.own[i] || across.get(s.own[i])?.has(o), `${id} ${s.names[s.own[i]]} with ${s.names[o]}`).toBe(true);
+        if (mine.length === 2) blended++;
       }
       expect(blended, id).toBeGreaterThan(200);
     }
@@ -154,14 +153,20 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
     expect(met).toBeGreaterThan(1000); // (a flat-shaded soup: every corner is met again by its faces' neighbours)
   });
 
-  it('no joint that blends is turned past 165 degrees from the joint across it: not in a frame of a clip, not in a pose made by hand', () => {
-    expect(HUMAN_BLENDS.some((j) => j.child.startsWith('arm'))).toBe(false); // (the shoulders are: an arm overhead in the chant is 180 degrees from the chest, so they do not blend)
-    const most = { a: 0, what: '' };
+  it('no two joints that share a point are turned past 165 degrees from each other, nor a shoulder swung so far: not in a frame of a clip, not in a pose made by hand', () => {
+    expect(HUMAN_BLENDS.filter((j) => j.swing).map((j) => j.child)).toEqual(['armR', 'armL']); // (an arm overhead in the chant is 180 degrees from the chest: the shoulders bend through their swing, and no more than 64 degrees of it)
+    const [most, swung, half] = [{ a: 0, what: '' }, { a: 0, what: '' }, { a: 0, what: '' }];
     const watch = (f: Figure) => (what: string): void => {
       const bones = bonesNow(f.skin!);
+      const see = (to: { a: number; what: string }, a: number, j: { child: string }): void => void (a > to.a && ([to.a, to.what] = [a, `${j.child} ${what}`]));
       for (const j of f.skin!.blends) {
-        const a = turnBetween(bones, j.childIndex, j.parentIndex);
-        if (a > most.a) [most.a, most.what] = [a, `${j.child} ${what}`];
+        if (!j.made) see(most, turnBetween(bones, j.childIndex, j.parentIndex), j);
+        else {
+          const along = (b: number): THREE.Vector3 => new THREE.Vector3(...turn(Array.from(bones.subarray(b * BONE_FLOATS, b * BONE_FLOATS + 4)) as unknown as Q, j.line));
+          see(swung, along(j.parentIndex).angleTo(along(j.childIndex)), j); // (the swing: how far the arm's length lies from where the chest has it at rest)
+          expect(turnBetween(bones, j.made[0], j.childIndex)).toBeLessThan(j.swing! + 1e-3); // (and the cloth bends through no more of it than it may)
+          see(half, Math.max(turnBetween(bones, j.made[0], j.made[1]), turnBetween(bones, j.made[1], j.childIndex)), j); // (the pairs a point is shared between)
+        }
       }
     };
     const player = buildFigure('player');
@@ -170,8 +175,12 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
       const f = buildFigure(`npc:${id}`);
       personPoses(f, id, watch(f));
     }
-    expect(most.a, `${most.what}: ${((most.a * 180) / Math.PI).toFixed(0)} degrees`).toBeLessThan(MOST_TURN);
+    const deg = (a: number): string => `${((a * 180) / Math.PI).toFixed(0)} degrees`;
+    expect(most.a, `${most.what}: ${deg(most.a)}`).toBeLessThan(MOST_TURN);
     expect(most.a).toBeGreaterThan(2); // (and the poses were truly laid: a knee folds well past a right angle)
+    expect(swung.a, `${swung.what}: ${deg(swung.a)}`).toBeLessThan(MOST_TURN); // (the swing has one answer short of right about: 156 degrees in the chant)
+    expect(swung.a).toBeGreaterThan(2.5);
+    expect(half.a, `${half.what}: ${deg(half.a)}`).toBeLessThan((36 * Math.PI) / 180);
   }, 120_000);
 
   it('is one drawn body, in the figures’ own material with its vertex stage alone changed', () => {
@@ -199,12 +208,31 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
     }
   });
 
+  it('a figure built again has the points made for the first, and colours of its own', () => {
+    for (const id of ['player', 'npc:peaslee']) {
+      const [a, b] = [buildFigure(id).skin!, buildFigure(id).skin!];
+      for (const n of ['position', 'normal', 'uv', 'aSkinIndex', 'aSkinWeight']) {
+        expect(attr(a, n).array, `${id} ${n}`).toBe(attr(b, n).array); // (the same numbers: neither is written to)
+        expect(attr(a, n), `${id} ${n}`).not.toBe(attr(b, n)); // (each mesh its own attribute: a figure let go frees its own)
+      }
+      expect(attr(a, 'color').array).not.toBe(attr(b, 'color').array);
+      expect(Array.from(attr(a, 'color').array)).toEqual(Array.from(attr(b, 'color').array));
+    }
+    const [man, other] = [buildFigure('player').skin!, buildFigure('npc:peaslee').skin!];
+    expect(attr(man, 'position').array).not.toBe(attr(other, 'position').array);
+    const was = Array.from(attr(man, 'color').array);
+    const friend = buildFigure('companion'); // (tinted: the investigator's colours stay his)
+    expect(friend.skin).toBeDefined();
+    expect(Array.from(attr(buildFigure('player').skin!, 'color').array)).toEqual(was);
+    expect(Array.from(attr(man, 'color').array)).toEqual(was);
+  });
+
   it('writes its joints into its own texture as it is about to be drawn, and only marks it when they have moved', () => {
     const f = buildFigure('player');
     const s = f.skin!;
     const texture = (s.mesh.material as THREE.ShaderMaterial).uniforms.uBones.value as THREE.DataTexture;
     const data = texture.image.data as Float32Array;
-    expect(data.length).toBe((SKIN_HEADER + s.bones.length * 2) * 4);
+    expect(data.length).toBe((SKIN_HEADER + s.names.length * 2) * 4);
     const draw = (): void => (f.root.updateMatrixWorld(true), (s.mesh.onBeforeRender as () => void)());
     draw();
     const still = texture.version;

@@ -5,7 +5,7 @@ docs/creature_models/moon_bog_wraith.md). Decided 2026-12-06 (docs/CREATURE_REVI
 a stream and a column by its acts; the game's magenta with its green accent; the shaft stands at the well; the globules cut; one
 blow added, a pull toward the well. Its sources: `tools/creatures/creatures/colour_out_of_space.py` (skeleton, ribbons, layers,
 parts, anchors), `_clips.py` (what it does when it strikes nothing), `_blows.py` (a clip for each blow), `_paint.py` (its page).
-Its file: `public/creatures/models/colour_out_of_space.s7m` (278,328 bytes; 25 ribbons, 212 rows, 374 triangles, 52 bones, 20
+Its file: `public/creatures/models/colour_out_of_space.s7m` (275,652 bytes; 25 ribbons, 212 rows, 374 triangles, 52 bones, 20
 clips, a 256 px page; the plan allows 32 ribbons, 800 triangles, 64 bones). `python3 -I tools/creatures/check.py
 colour_out_of_space`: clean (67 held, 2 notes: `guardBreak` and `parried` play its stagger).
 
@@ -67,9 +67,9 @@ its 20 clips.
 | `colour_flicker` | teleport on frame 22 | the same | (the whole of it) |
 | `colour_flare` (follows) | ring: frames 35 to 41, 4.42 m, damage 23 | the same numbers | `column` / `heart` |
 | `colour_column` | two arms swept: frames 50 to 100, damage 28; weight 2 | the same numbers; weight 4 | `arms` / `heart` |
-| `colour_draw` (new) | | "draws ye": wind-up 36, then 60 frames drawn toward the well at 2.75 m a second from within 14.7 m; no blast, no wound; the shaft follows it; phase 2 only, weight 1 | `column`; the well |
+| `colour_draw` (new) | | "draws ye": wind-up 36, then 60 frames drawn toward the well at 2.75 m a second from within 14.7 m, let go 3.75 m from it (the well's stones, the investigator's breadth and room to turn); no blast, no wound; the shaft follows it; phase 2 only, weight 1 | `column`; the well |
 
-Feeding is no blow; the orchard's boughs are not animated (they are the place's still props); no rule of the mind is added.
+Feeding is no blow; the orchard's boughs only move (below) and strike no one; no rule of the mind is added.
 
 ## Looked at in the game (three passes)
 
@@ -103,7 +103,31 @@ stand at the well (tests/wellBlows.test.ts).
 
 Its fall on frames 20, 50 and 70: gathered, rising, gone up.
 
+## At the real well (2026-12-06)
+
+![at the well](colour_out_of_space_well.png)
+
+Its own yard in the open world (the Gardner place, world/places/colour.ts), the body 11 m off: above, the shaft on frames 60 and 72 of
+its sweep, standing out of the well's mouth and clear of its stones (the well's collider ends 0.9 m up; the shaft runs 1.1 m up, and
+in the simulation it reaches its whole 19 m on every frame of the turn); below, the drawing on frames 60 and 94, the investigator
+drawn from 6 m to 3.71 m and let go there. Found and mended: the shaft could not be seen in the yard at all, only its two ends; a
+beam wrote no depth, so the court's mist was laid over it as over the ground far behind it. A beam now writes its depth
+(render/beams.ts; every horror's beams, in every misted court). It is still muted by the yard's mist, as everything there is.
+In these pictures the fight had lapsed (the script takes the body's brain to hold it still); the blows are the simulation's own.
+
+## The boughs
+
+![the boughs](colour_out_of_space_boughs.png)
+
+"And yet amid that tense, godless calm the high bare boughs of all the trees in the yard were moving. They were twitching morbidly
+and spasmodically, clawing in convulsive and epileptic madness at the moonlit clouds". The yard's dead trees (the orchard's, the
+lane's two, the rim's trunks: the kit's `gt_dead_*`) are moved by a term of the world shader's own (render/shaders/twitch.ts,
+numbers data/boughTuning.ts, told where and how hard by render/atm/boughs.ts): above 30% of a tree's height its points are thrown
+about in fits, each tree on its own time, upward more than aside, up to 0.6 m at a tip; a little (0.22) while the Colour waits,
+wholly while its fight is on, not at all once it has fallen. No wind moves them (their wind's sway is nought), they have no
+volume and strike no one. The two pictures are a tenth of a second or so apart with the fight on: the tops differ. The first try
+tore faces into spikes (a spasm that changed too fast across a tree); it now changes slowly across one.
+
 ## Not judged here
 
-The balance of its fight with the shaft and the drawing at the well (`npm run audit` was not run); how the swept shaft reads in
-its own yard beside the well's stones; the sound of the new blow (it takes its kit's).
+The balance of its fight with the shaft and the drawing at the well (`npm run audit` was not run); the boughs in motion (stills only); the sound of the new blow (it takes its kit's).

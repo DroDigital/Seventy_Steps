@@ -85,6 +85,7 @@ export const worldUniforms = {
   uSeaLevel: { value: WORLD.seaLevel }, // where the sea lies: the shore's waterline (the world shader's SHORE)
   uWind: { value: 1 }, // how hard the wind blows the leaves and grass (shaders/world.ts SWAY): 1 on a calm night, more in a gale (weather.ts; round 34)
   uWindDir: { value: new THREE.Vector2(0.89, 0.45) }, // round 125: where it blows to, the realm's own (render/windField.ts)
+  uTwitch: { value: new THREE.Vector4() }, // the boughs that move with no wind: the yard's middle (x, z), its reach, how hard (shaders/twitch.ts, atm/boughs.ts; 0: none)
   uDamp: { value: 0 }, // round 113: a drowned hall's wet floor (render/wetSheen.ts)
   uWet: wetness, // how soaked the ground is: 0 dry, 1 after hard rain (shaders/world.ts; weather.ts eases it; round 34)
   uShadowMap: { value: null as THREE.Texture | null }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)

@@ -7,7 +7,8 @@ part its tale gives it, and that part alone shown as it strikes (`shows`: the mo
     unnamable_shriek    itself, unseen ("a piercing shriek just beside me"): nothing shows
     unnamable_boards    its threshing in the house, which brings down "loose bricks and plaster": nothing shows
     unnamable_rush      the whole of it, unseen, the cold air before it: nothing shows
-    unnamable_maw       itself, as a wind ("a vortex of withering, ice-cold wind"); then its horns ("marks of horns on his chest")
+    unnamable_maw       itself, as a wind ("a vortex of withering, ice-cold wind"); then its horns ("marks of horns on his chest"), thrust out
+                        before it and tossed across: the harm is where they go
 
 Made for the game's frame data (build/game.json): each strike's markers are its hit window, and what strikes is in the game's hit
 sphere on every frame of it (check.py).
@@ -160,17 +161,27 @@ def maw():
 
 
 def gore():
-    """Its end: the horns are thrust out and down into the chest, tossed up, and drawn in again."""
+    """Its end: the horns are thrust out before it and tossed across, from its right to its left (the game's arc), and drawn in again."""
     move = MOVES['unnamable_maw_shut']
     frames, (h0, h1) = move['frames'], move['hit']['window']
+    a0, a1 = move['hit']['arc']
     c = Clip('unnamable_maw_shut', frames)
-    c.key(0, bulk=ZERO, bulk_at=(0.0, 0.1, -0.12), top_at=(0.0, -0.1, 0.0), morph_gather=0.8, morph_spread=0.0, **_horns(1))
-    c.key(h0, 'in', bulk=(8.0, 0.0, 0.0), bulk_at=(0.0, 0.0, 0.2), morph_gather=0.2, **_horns(-0.8))
-    c.key(h1, 'out', bulk=(-6.0, 0.0, 0.0), bulk_at=(0.0, 0.06, 0.24), top_at=ZERO, morph_gather=0.0, horns=(-6.0, 0.0, 0.0), horns_at=(0.0, 0.16, 0.56))  # tossed up
-    c.key(h1 + 14, bulk=(-2.0, 0.0, 0.0), bulk_at=(0.0, 0.0, 0.1), horns=(-4.0, 0.0, 0.0), horns_at=(0.0, 0.1, 0.3))
-    c.key(frames, 'smooth', bulk=ZERO, bulk_at=ZERO, top_at=ZERO, morph_gather=0.0, **_horns(0))
-    c.layer(lambda f, ch: ch.add('morph_quiver', bump(h0, h1 + 4, h1 + 30, f) * sin(tau * f / 6.0)))
-    return c.mark(hit0=h0, hit1=h1)
+    c.key(0, bulk_at=(0.0, 0.1, -0.12), top_at=(0.0, -0.1, 0.0), morph_gather=0.8, morph_spread=0.0, **_horns(1))
+    c.key(h0, 'in', bulk_at=(0.0, 0.0, 0.2), morph_gather=0.2, **_horns(-0.8))
+    c.key(h1, bulk_at=(0.0, 0.04, 0.24), top_at=ZERO, morph_gather=0.0, **_horns(-0.6))
+    c.key(h1 + 14, 'out', bulk_at=(0.0, 0.0, 0.1), horns=(-4.0, 0.0, 0.0), horns_at=(0.0, 0.1, 0.3))
+    c.key(frames, 'smooth', bulk_at=ZERO, top_at=ZERO, morph_gather=0.0, **_horns(0))
+
+    def toss(f, ch):  # the heap turned to carry its horns across: at the arc's start as the hit opens, at its end as it shuts, then round again
+        if f <= h0:
+            yaw = -a0 * smooth(0, h0, f)
+        elif f <= h1:
+            yaw = -a0 + (a0 - a1) * (f - h0) / (h1 - h0)
+        else:
+            yaw = -a1 * (1 - smooth(h1 + 2, frames - 6, f)) + 6.0 * bump(h1, h1 + 4, h1 + 12, f)  # (it runs on a little past its end)
+        ch.add('bulk', (5.0 * bump(0, h0, h1 + 10, f), yaw, 0.0))
+        ch.add('morph_quiver', bump(h0, h1 + 4, h1 + 30, f) * sin(tau * f / 6.0))
+    return c.layer(toss).mark(hit0=h0, hit1=h1)
 
 
 def shows():

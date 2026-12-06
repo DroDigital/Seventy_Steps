@@ -1889,3 +1889,33 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   Draw calls fall (four people in a frame: 114 to 31).
 - Known and left: the leather elbow patch stretches a little in a bend; the trouser hem bulges a little over the boot in a deep
   fold. Seen only on the software renderer; not seen in co-op, a mirror, mounted, or a town.
+
+## 2026-12-06, what fell short in Phase 7 and 6c, mended (asked for)
+
+- **The Colour's boughs** move with no wind as a term of the world shader (`uTwitch`, `shaders/twitch.ts`): its dead trees are
+  merged into the chunk's wood, so they are marked in `aWind.w` with the wind's own terms nought. A little before the fight
+  (0.22), wholly in it, still once it has fallen. No volume, no blow.
+- **The Colour's drawing** lets go 3.75 m from the well (`pull.rim`: the well's collider, the investigator's breadth, a margin),
+  so no one is held against the stones. The shaft's height (1.1 m) clears the well's collider (0.9 m): held by a test in the yard.
+- **Beams write depth** (`render/beams.ts`; every beam): in its misted yard the shaft could not be seen, the court's mist being
+  laid over it as over the ground behind. A beam is drawn as whole dithered pixels, so its depth is its own. Seen only in the
+  Colour's pictures.
+- **The Unnamable's goring** reshaped (§9): a volume before the body carried across by the horns (reach 2.28, radius 1.63,
+  height 1.3, arc 45 to -45), its far edge the burst's (3.91 m); wind-up, window, harm and the pull before it kept. Easier than
+  the all-round burst (circling out of its front during the pull escapes it); no number moved. Its rubble was seen in a fight and
+  its picture mended (more and larger pieces, one unlit burst).
+- **The Voice's gases** rise over the aperture and are grey: a cloud blow may say `over` and `look: 'miasma'`; every other bank is
+  as it was (`tests/tombGases.test.ts`). Weight kept: 40 frames' warning, 7 hurts of 5, walked out of from its middle in 35.
+- **The Brother's beam** takes the whitest marking the drift rule allows (#ffffff, #bad0ff, #243a66), with no exception to the
+  rule. **Left**: its halo and beam still read cream, which is the realm's grade on added light (`shaders/post.ts`); a way round
+  it would mark the ground under its glow as a figure. **Left**: the Voice's slabs and wire thin with the gases at death; to stay
+  they must be the hall's. **Left**: a thin dark line down the Colour's axis from some sides.
+- **The figures' shoulders** bend: the sleeve's top follows the arm's swing by two joints made each frame (the roll alone, then
+  half the bend), never a blend of chest and arm, because the roll winds right round in the chant. The bend is capped at 64
+  degrees of the swing (`swingBend`): bent 156 degrees in its own length a sleeve folds inside out, so past the cap the rim turns
+  rigidly with the rest, and overhead it still leaves the shoulder by about half what the rigid sleeve did.
+- **The elbow patch** rides the fold whole (a separate piece wholly in one joint's zone and off the limb's line takes its middle's
+  weights). **The trouser hem** takes at most 0.4 of the boot's turn.
+- **A skin's points are kept** by a hash of what they were made of (48 at most), so a second figure of a kind costs 2 to 3 ms.
+- The skin was seen as the companion, seated in the carriage and the car, in the sea's mirror, in a town (29 skins) and as the
+  finale's man (built beside the player, not reached through the ending): each matched its parts.

@@ -123,7 +123,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   mi_go: blow('swirl', 'pulse', 'spore', [0xe3c5f0, 0xc280aa, 0x3a2459], 'dash'), // winged fungi of Yuggoth, bolt, grab and a beam: a swirl in two beats, spores, a tick; pale orchid to violet
   yithian: blow('glint', 'drag', 'mote', [0xc5dff0, 0x7b76cc, 0x4a2357], 'swirl'), // the Great Race's cone, bolt, beam and sweep: a glint dragged, a swirl at the wound, motes; periwinkle to violet
   yithian_archivist: blow('eye', 'bloom', 'mote', [0xd3c5f0, 0xbd79b7, 0x57232b], 'glint'), // ally; the archivist's gaze and bolt: an eye blooming, a glint, motes; orchid to wine
-  algol_light_being: blow('glint', 'pulse', 'ember', [0xc5e9f0, 0xe6dc6e, 0x592116]), // ally; the Brother of Light, its one blow the burning beam (2026-12-06: the bolt cut): a glint pulsing, embers; cold white to star gold to coal
+  algol_light_being: blow('glint', 'pulse', 'ember', [0xffffff, 0xbad0ff, 0x243a66]), // ally; the Brother of Light, its one blow the burning beam (2026-12-06: the bolt cut; "white, plain light": the whitest path the drift rule allows, white to a barely cooler white to dusk, so its beam's line is 0xe7efff and its core whiter): a glint pulsing, embers
   yekubian: blow('eye', 'pulse', 'mote', [0xc5e1f0, 0x7770c2, 0x234e57]), // a mind from Yekub, bolt, gaze and grab: an eye in two beats, motes; periwinkle to deep teal
   being_from_beyond: blow('plume', 'pulse', 'ichor', [0xf0c5cf, 0xaf78c2, 0x232b57]), // "semi-fluid" ink: a cloud of it spreading in two beats, dark beads; the resonator's orchid to blue (2026-12-04: its filaments and the eye at the wound are gone, which its tale never gave it)
 };
@@ -181,7 +181,7 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
   },
   voice_in_the_tomb: { // (2026-12-06: the hand replaced by the tale's gases, docs/CREATURE_REVIEWS.md §9)
     tomb_voice: mine('voice_in_the_tomb', 'plume', 'settle', 'ash', 'swirl'), // the voice welling up: the creature's own line, as it was drawn
-    tomb_gases: mine('voice_in_the_tomb', 'plume', 'bloom', 'spore'), // the "effluence of miasmal gases": a wisp swelling out of the aperture, pale motes rising
+    tomb_gases: mine('voice_in_the_tomb', 'plume', 'bloom', 'ash'), // the "effluence of miasmal gases": a wisp swelling out of the aperture, grey flecks (not the pale motes it had: nothing in it is lit)
   },
   being_from_beyond: { // (2026-12-02, Phase 3)
     being_devour: mine('being_from_beyond', 'splat', 'bloom', 'ichor'), // it closes over: a blot of its ink swelling where it falls

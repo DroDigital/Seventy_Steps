@@ -41,7 +41,8 @@ export function matterLook(base: AttackLook, k: MarkLook | undefined): AttackLoo
 export const matterElement = (base: AttackLook, k: MarkLook | undefined) => ELEMENTS[matterLook(base, k).motif];
 
 /** Each kind of cloud's colours: its billows at birth and at death, and the motes that drift in it. */
-export const CLOUDS: Readonly<Record<'toxic' | 'dream', { billow: readonly [Rgb, Rgb]; mote: Rgb }>> = {
+export const CLOUDS: Readonly<Record<'toxic' | 'dream' | 'miasma', { billow: readonly [Rgb, Rgb]; mote: Rgb }>> = {
   toxic: { billow: [[0.66, 0.8, 0.2], [0.28, 0.4, 0.1]], mote: [0.9, 1, 0.45] },
   dream: { billow: [[0.56, 0.38, 0.88], [0.18, 0.12, 0.38]], mote: [0.92, 0.84, 1] },
+  miasma: { billow: [[0.47, 0.48, 0.45], [0.2, 0.2, 0.19]], mote: [0.6, 0.61, 0.58] }, // (2026-12-06) a bank that names it its `look`: grey air, nothing added (the Voice in the Tomb's "miasmal gases")
 };

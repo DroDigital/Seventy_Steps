@@ -207,10 +207,10 @@ function barrage(g: Game, id: Entity, a: Actor, b: BarrageDef): void {
 }
 
 /** The vortex draws in whatever stands in its reach (not what is already at its heart), toward the body or toward the heart of its fight. */
-function pull(g: Game, id: Entity, p: { speed: number; range: number; heart?: boolean }): void {
+function pull(g: Game, id: Entity, p: { speed: number; range: number; heart?: boolean; rim?: number }): void {
   const c = g.ecs.c;
   const at = blowOrigin(g, id, p.heart);
-  const heart = (c.body.get(id)?.radius ?? 0.5) + 0.8;
+  const heart = p.rim ?? (c.body.get(id)?.radius ?? 0.5) + 0.8; // (a pull toward a well lets go at its rim: drawn on, its prey would be held against the stones)
   for (const t of targetsOf(g, id)) {
     const tp = c.transform.get(t)!.pos;
     const d = distXZ(tp, at);

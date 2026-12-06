@@ -90,6 +90,7 @@ export interface Hazard {
   next: number; // frames to the next tick
   fire?: boolean; // burning oil (round 12)
   cloud?: 'toxic' | 'dream'; // round 70: a bank of air that drifts after its target, drawn as a cloud and not as a pool
+  look?: 'miasma'; // 2026-12-06: a cloud drawn as this and not by its kind (the Voice in the Tomb's grey gases)
   drift?: number; // metres a frame it creeps toward its owner's target
   heading?: number; // 2026-10-29: a blind horror's bank creeps this way instead (radians, yaw 0 = +z), after no one
   mind?: number; // sanity a second it takes of the investigator within it (before the horror's weight)

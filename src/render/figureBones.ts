@@ -9,6 +9,7 @@
  */
 
 import * as THREE from 'three';
+import { swingBend, type PlacedBlend } from './figureJoints';
 import type { FigureSkin } from './figureSkin';
 import { BONE_FLOATS, writeBone } from './figureSkinMath';
 import { SKIN_HEADER } from './shaders/skin';
@@ -26,23 +27,55 @@ export function writeBones(skin: FigureSkin, out: Float32Array): boolean {
     m.multiplyMatrices(fromWorld, skin.bones[i].matrixWorld).multiply(skin.inverseBind[i]);
     if (writeBone(out, i, m.elements)) changed = true;
   }
+  for (const j of skin.blends) if (j.made && writeMade(skin, j, out)) changed = true;
+  return changed;
+}
+
+const [above, below] = [new THREE.Matrix4(), new THREE.Matrix4()];
+const [turn, swing, roll, part] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
+const [line, now, pivot, back] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const ONE = new THREE.Vector3(1, 1, 1);
+
+/**
+ * The two joints made at a joint that swings (figureJoints.ts): the limb's turn from what it hangs on is its roll about its own length, then
+ * the least swing that carries its length from rest to where it lies (one answer, and a smooth one, short of a swing right about: the tests
+ * hold every pose under `MOST_TURN`). The cloth bends through no more of the swing than `swingBend` gives: the first made joint is the
+ * parent's with the roll and the swing less that bend, the second with half the bend more, both about the joint's pivot.
+ */
+function writeMade(skin: FigureSkin, j: PlacedBlend, out: Float32Array): boolean {
+  above.multiplyMatrices(fromWorld, skin.bones[j.parentIndex].matrixWorld).multiply(skin.inverseBind[j.parentIndex]);
+  below.multiplyMatrices(fromWorld, skin.bones[j.childIndex].matrixWorld).multiply(skin.inverseBind[j.childIndex]);
+  turn.setFromRotationMatrix(m.copy(above).invert().multiply(below));
+  line.fromArray(j.line);
+  swing.setFromUnitVectors(line, now.copy(line).applyQuaternion(turn));
+  roll.copy(swing).invert().multiply(turn);
+  const angle = 2 * Math.atan2(Math.hypot(swing.x, swing.y, swing.z), swing.w);
+  const bend = swingBend(angle, j.swing!);
+  line.set(swing.x, swing.y, swing.z).normalize(); // (the swing's axis: nothing, for no swing, and then no turn about it either)
+  pivot.fromArray(j.pivot);
+  let changed = false;
+  for (const k of [0, 1] as const) {
+    part.setFromAxisAngle(line, angle - bend / (k + 1)).multiply(roll);
+    m.compose(now.copy(pivot).sub(back.copy(pivot).applyQuaternion(part)), part, ONE).premultiply(above);
+    if (writeBone(out, j.made![k], m.elements)) changed = true;
+  }
   return changed;
 }
 
 /** The joints of a figure posed as it is, as the vertex stage would read them (for the tests, and for anything that asks where the skin is). */
 export function bonesNow(skin: FigureSkin): Float32Array {
   skin.root.updateMatrixWorld(true);
-  const out = new Float32Array(skin.bones.length * BONE_FLOATS);
+  const out = new Float32Array(skin.names.length * BONE_FLOATS);
   writeBones(skin, out);
   return out;
 }
 
 /** Gives the skin's material its texture of joints and writes it whenever the mesh is drawn. */
 export function attachBones(skin: FigureSkin): void {
-  const width = SKIN_HEADER + skin.bones.length * 2;
+  const width = SKIN_HEADER + skin.names.length * 2;
   const data = new Float32Array(width * 4);
   const joints = data.subarray(HEADER);
-  for (let i = 0; i < skin.bones.length; i++) [joints[i * BONE_FLOATS + 3], joints[i * BONE_FLOATS + 7]] = [1, 1]; // at rest until first drawn
+  for (let i = 0; i < skin.names.length; i++) [joints[i * BONE_FLOATS + 3], joints[i * BONE_FLOATS + 7]] = [1, 1]; // at rest until first drawn
   const texture = new THREE.DataTexture(data, width, 1, THREE.RGBAFormat, THREE.FloatType);
   texture.magFilter = texture.minFilter = THREE.NearestFilter;
   texture.generateMipmaps = false;

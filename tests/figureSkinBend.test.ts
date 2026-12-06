@@ -125,3 +125,32 @@ describe('a folded joint stays closed (render/figureSkin.ts)', () => {
     });
   }
 });
+
+describe('a patch rides a fold whole (render/figureJoints.ts `patchAt`)', () => {
+  it('the investigator’s elbow patches: every point of one takes the same joints in the same shares, and at 140 degrees no two of them have drawn apart', () => {
+    for (const [side, fold] of [['R', (f: Figure) => void (f.elbowR.rotation.x = -2.44)], ['L', (f: Figure) => void (f.elbowL.rotation.x = -2.44)]] as const) {
+      const f = buildFigure('player');
+      const s = f.skin as FigureSkin;
+      const [p, ix, w] = ['position', 'aSkinIndex', 'aSkinWeight'].map((n) => s.mesh.geometry.getAttribute(n) as THREE.BufferAttribute);
+      const j = s.blends.find((b) => b.child === `elbow${side}`)!;
+      // the patch: the forearm's points behind the elbow's own line, off it, that a blend of the two joints carries all alike
+      const shares = new Map<string, number[]>();
+      for (let i = 0; i < s.own.length; i++) {
+        if (s.own[i] !== j.childIndex || w.getY(i) === 0) continue;
+        const key = `${ix.getX(i)}:${w.getX(i)}`;
+        (shares.get(key) ?? shares.set(key, []).get(key)!).push(i);
+      }
+      const patch = [...shares.values()].sort((a, b) => b.length - a.length)[0]; // (a ring of the sleeve shares its weights among a dozen points; the patch among all of its own)
+      expect(patch.length, side).toBeGreaterThan(100);
+      const rest = patch.map((i) => new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)));
+      expect(new THREE.Box3().setFromPoints(rest).getSize(new THREE.Vector3()).length(), side).toBeGreaterThan(0.04); // (a thing with a size: not one ring)
+      fold(f);
+      const bones = bonesNow(s);
+      const now = patch.map((i) => new THREE.Vector3(...skinPoint(bones, [ix.getX(i), ix.getY(i), 0, 0], [w.getX(i), w.getY(i), 0, 0], [p.getX(i), p.getY(i), p.getZ(i)]).at));
+      let worst = 0;
+      for (let a = 0; a < now.length; a += 7) for (let b = 0; b < now.length; b += 11) worst = Math.max(worst, Math.abs(now[a].distanceTo(now[b]) - rest[a].distanceTo(rest[b])));
+      expect(worst, side).toBeLessThan(1e-6);
+    }
+  });
+});
+

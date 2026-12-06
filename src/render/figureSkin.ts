@@ -7,12 +7,13 @@
  * stage places each point by its joints (shaders/figureSkin.ts) from the joints' places, written each frame (figureBones.ts). The parts
  * themselves stay where they hang, undrawn: the poses, the tests and what is hung on them read them still (as render/rigidBatch.ts keeps its).
  * Nothing of the motion changes: every pose turns the same joints, and a point that is wholly one joint's is exactly where it was.
+ * The cutting and the weighing are figureSkinData.ts's, kept by what they were made of: the second figure of a kind costs a copy of its colours.
  */
 
 import * as THREE from 'three';
 import { attachBones } from './figureBones';
-import { blendsOf, HUMAN_BLENDS, weightsAt, type JointBlend, type PlacedBlend } from './figureJoints';
-import { slice, type Soup } from './figureSlice';
+import { HUMAN_BLENDS, madeNames, type JointBlend, type PlacedBlend } from './figureJoints';
+import { buildSkinData, keptSkin, skinKey, type SkinPart } from './figureSkinData';
 import { partMaterial, type Figure } from './figures';
 import type { TextureKind } from './textures';
 
@@ -20,29 +21,13 @@ import type { TextureKind } from './textures';
 export interface FigureSkin {
   mesh: THREE.Mesh & { skin?: FigureSkin }; // (it names its skin: how a tool finds the figures' skins in a scene, to draw the parts in their place and compare)
   root: THREE.Object3D;
-  names: readonly string[];
-  bones: readonly THREE.Object3D[];
+  names: readonly string[]; // the figure's joints, then the two made at each joint that swings (figureJoints.ts)
+  bones: readonly THREE.Object3D[]; // the figure's own joints: the first of `names`
   inverseBind: readonly THREE.Matrix4[];
   blends: readonly PlacedBlend[];
   parts: readonly THREE.Mesh[]; // what it was made of: undrawn now, each still on its joint
   /** For each of the mesh's points, the joint of the part it came from (tests/figureSkin.test.ts). */
   own: Uint8Array;
-}
-
-const SIZES = { position: 3, normal: 3, color: 3, uv: 2 } as const;
-const CUTS = [-1, -0.5, 0, 0.5, 1]; // where a bending part is ringed, in radii along the limb from the joint
-
-/** A part's triangles in the figure's frame at rest. */
-function soupOf(mesh: THREE.Mesh, toRoot: THREE.Matrix4): Soup {
-  const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
-  const data = Object.fromEntries(Object.keys(SIZES).map((n) => [n, Array.from(geo.getAttribute(n).array as ArrayLike<number>)])) as Record<string, number[]>;
-  const turn = new THREE.Matrix3().setFromMatrix4(toRoot); // (rigid: a figure's joints are not scaled)
-  const v = new THREE.Vector3();
-  for (let i = 0; i < data.position.length; i += 3) {
-    v.fromArray(data.position, i).applyMatrix4(toRoot).toArray(data.position, i);
-    v.fromArray(data.normal, i).applyMatrix3(turn).normalize().toArray(data.normal, i);
-  }
-  return { size: SIZES, data };
 }
 
 /**
@@ -52,6 +37,7 @@ function soupOf(mesh: THREE.Mesh, toRoot: THREE.Matrix4): Soup {
 export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Readonly<Record<string, THREE.Object3D>>, blends: readonly JointBlend[] = HUMAN_BLENDS): FigureSkin {
   const names = Object.keys(joints);
   const bones = names.map((n) => joints[n]);
+  for (const j of blends) if (j.swing && names.includes(j.child) && names.includes(j.parent)) names.push(...madeNames(j.child));
   f.root.updateMatrixWorld(true);
   const fromWorld = new THREE.Matrix4().copy(f.root.matrixWorld).invert();
   const bind = bones.map((b) => new THREE.Matrix4().multiplyMatrices(fromWorld, b.matrixWorld));
@@ -59,43 +45,31 @@ export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Read
     const childIndex = names.indexOf(j.child);
     const at = new THREE.Vector3().setFromMatrixPosition(bind[childIndex]);
     const line = new THREE.Vector3(...j.axis).transformDirection(bind[childIndex]);
-    return { ...j, pivot: [at.x, at.y, at.z], line: [line.x, line.y, line.z], childIndex, parentIndex: names.indexOf(j.parent) };
+    const made = j.swing ? ([names.indexOf(madeNames(j.child)[0]), names.indexOf(madeNames(j.child)[1])] as const) : undefined;
+    return { ...j, pivot: [at.x, at.y, at.z], line: [line.x, line.y, line.z], childIndex, parentIndex: names.indexOf(j.parent), made };
   });
   const first = parts[0].material as THREE.ShaderMaterial;
-  const all: Record<string, number[]> = { position: [], normal: [], color: [], uv: [] };
-  const [index, weight, own]: number[][] = [[], [], []];
-  for (const mesh of parts) {
+  const hung = parts.map((mesh): SkinPart => {
     const m = mesh.material as THREE.ShaderMaterial;
     if (m.uniforms.uMap.value !== first.uniforms.uMap.value || m.userData.emissive !== first.userData.emissive) throw new Error('a figure’s skin is of one cloth: its parts must share a texture and a light');
     let bone = mesh.parent;
     while (bone && !bones.includes(bone)) bone = bone.parent;
     if (!bone) throw new Error('a part of a figure’s skin hangs on none of its joints');
-    const b = bones.indexOf(bone);
-    let soup = soupOf(mesh, new THREE.Matrix4().multiplyMatrices(fromWorld, mesh.matrixWorld));
-    const mine = blendsOf(b, placed);
-    for (const j of mine) {
-      for (const k of CUTS) soup = slice(soup, [j.pivot[0] + j.line[0] * j.radius * k, j.pivot[1] + j.line[1] * j.radius * k, j.pivot[2] + j.line[2] * j.radius * k], j.line);
-    }
-    for (const n of Object.keys(all)) for (const x of soup.data[n]) all[n].push(x);
-    const p = soup.data.position;
-    for (let i = 0; i < p.length; i += 3) {
-      const w = mine.length ? weightsAt(b, [p[i], p[i + 1], p[i + 2]], mine) : null; // (a part no joint bends is wholly its own joint's)
-      index.push(w ? w.index[0] : b, w ? w.index[1] : b, 0, 0);
-      weight.push(w ? w.weight[0] : 1, w ? w.weight[1] : 0, 0, 0);
-      own.push(b);
-    }
     mesh.visible = false; // a joint's undrawn part now: the skin draws it
-  }
+    return { geometry: mesh.geometry, toRoot: new THREE.Matrix4().multiplyMatrices(fromWorld, mesh.matrixWorld), bone: bones.indexOf(bone) };
+  });
+  const data = keptSkin(skinKey(hung, names, placed), () => buildSkinData(hung, placed)); // (a figure built again, a person met again: the same points, cut and weighed once)
   const geo = new THREE.BufferGeometry();
-  for (const [n, size] of Object.entries(SIZES)) geo.setAttribute(n, new THREE.Float32BufferAttribute(all[n], size));
-  geo.setAttribute('aSkinIndex', new THREE.Float32BufferAttribute(index, 4));
-  geo.setAttribute('aSkinWeight', new THREE.Float32BufferAttribute(weight, 4));
+  for (const n of ['position', 'normal', 'uv'] as const) geo.setAttribute(n, new THREE.BufferAttribute(data[n], n === 'uv' ? 2 : 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(data.color.slice(), 3)); // (its own: the companion's tint and the tall man's hues are written into it)
+  geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(data.index, 4));
+  geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(data.weight, 4));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, f.hip, 0), 3); // wherever a roll, a fall or a seat has the joints: the rest pose's bounds would cull it
   const material = partMaterial(f, textureOf(first), first.userData.emissive as number, true);
   const mesh: FigureSkin['mesh'] = new THREE.Mesh(geo, material);
   mesh.name = 'skin';
   f.root.add(mesh);
-  const skin: FigureSkin = { mesh, root: f.root, names, bones, inverseBind: bind.map((m) => m.clone().invert()), blends: placed, parts: [...parts], own: Uint8Array.from(own) };
+  const skin: FigureSkin = { mesh, root: f.root, names, bones, inverseBind: bind.map((m) => m.clone().invert()), blends: placed, parts: [...parts], own: data.own };
   mesh.skin = skin;
   attachBones(skin);
   f.skin = skin;

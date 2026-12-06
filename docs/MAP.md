@@ -87,3 +87,9 @@ New work adds its line here, not to CLAUDE.md.
   cut into a part), `render/figureSkinMath.ts` (the vertex stage's blend written again for tests), `render/figureBones.ts` (a
   figure's own float texture of joints, written as its mesh is drawn), `render/shaders/figureSkin.ts` (`FIGURE_SKIN`, the world's
   vertex stage only); `tests/figureSkin.test.ts`, `figureSkinBend.test.ts`, `figureSkinPoses.ts`; `docs/player_6c_*.png`.
+  `render/figureSkinData.ts`: a skin's points, cut and weighed once and kept by a hash of what they were made of. The shoulders
+  bend by two joints made each frame (`figureBones.ts` `writeMade`; `figureJoints.ts` `swing`, `swingBend`, `patchAt`;
+  `tests/figureSkinShoulder.test.ts`).
+- The Colour's yard, its boughs moving with no wind: `data/boughTuning.ts` (which yards, which trees, how far), `render/shaders/twitch.ts`
+  (the world shader's term), `render/atm/boughs.ts` (where and how hard: a little as it waits, wholly in its fight, still when it
+  has fallen). `tests/tombGases.test.ts`: the Voice's bank rises over its maker and is grey; every other cloud unchanged.

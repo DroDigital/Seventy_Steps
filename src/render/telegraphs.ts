@@ -98,7 +98,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     if (wv?.lane && frame < wv.frame) decals.lane(p.x, p.y, p.z, toward, wv.reach, wv.lane.half, frame / wv.frame, RING, 0.9); // the lane the water will take
     else if (wv && frame < wv.frame) decals.ring(p.x, p.y, p.z, body + 0.6 + 2.4 * (frame / wv.frame), 0.35, RING, 0.9);
     const cl = def.cloud;
-    if (cl && frame < cl.frame) decals.swirl(p.x, p.y, p.z, body + cl.radius * 1.6, CLOUDS[cl.kind].billow[0], 0.7);
+    if (cl && frame < cl.frame) decals.swirl(p.x, p.y, p.z, body + cl.radius * 1.6, CLOUDS[cl.look ?? cl.kind].billow[0], 0.7);
     const sw = def.sweep;
     if (sw && frame < sw.window[0]) { // the arc it will cross, and where it starts (the beam itself shows as it sweeps)
       const o = sw.heart ? blowOrigin(g, id, true) : p; // (the Colour's shaft stands at the well, not at the body)
@@ -160,7 +160,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
       }
       for (const [e, h] of c.hazard) { // the reach of a cloud, faint, on the ground under it
         const p = h.cloud && c.transform.get(e)?.pos;
-        if (p) decals.disc(p.x, p.y, p.z, h.radius, 1, CLOUDS[h.cloud!].billow[0], 0.28);
+        if (p) decals.disc(p.x, p.y, p.z, h.radius, 1, CLOUDS[h.look ?? h.cloud!].billow[0], 0.28);
       }
       ground.draw(decals, time);
       decals.end(time);

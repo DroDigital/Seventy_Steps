@@ -7,7 +7,7 @@
  *   node tools/creature_shots.mjs <out dir> <creature> clip <name> [--frames 0,10,20] [--view q34]   a clip's frames
  *   node tools/creature_shots.mjs <out dir> <creature> video <name|move> [--view q34] [--seconds 3]   an .mp4 (needs ffmpeg), the model beside the sprite
  *   --world: the same pictures in the open world (the university's grounds at the game's start: its mist, its moon's and lantern's shadows) instead of the arena
- *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (with --volumes: its hit volume over the model)
+ *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (with --volumes: its hit volume over the model; --marks: the lens on the ground it marked, and frames past the move's end counted from its start)
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
  *   --sanity 10: the investigator's mind held there (a creature only a sunken mind sees, `hidden`, is then drawn; its distortion stays off)
@@ -240,13 +240,17 @@ if (mode === 'strike') { // the simulation's own move, stepped to the frames it 
     const at = await page.evaluate((f) => {
       const c = window.game.ecs.c, s = window.__stage;
       const a = c.actor.get(s.model);
-      for (let i = 0; i < 240 && a.move && a.frame < f; i++) window.fxlab.skip(1 / 60);
+      for (let i = 0; i < 240 && (a.move ? a.frame < f : (s.steps ?? 0) < f); i++) { window.fxlab.skip(1 / 60); s.steps = (s.steps ?? 0) + 1; } // (past the move's end: so many steps from its start, for what it left on the ground)
       const p = c.transform.get(s.model).pos;
-      return [p.x, p.z];
+      const spots = [...c.mark.keys()].map((e) => c.transform.get(e).pos);
+      if (spots.length && !s.marked) s.marked = [spots.reduce((n, q) => n + q.x, 0) / spots.length, spots.reduce((n, q) => n + q.z, 0) / spots.length]; // the middle of the ground it marked
+      return [p.x, p.z, [...c.mark.values()].map((m) => `${m.look ?? 'plain'}:${m.delay}`).join(' '), s.marked];
     }, f);
-    await lens(at[0], at[1], YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
+    if (args.includes('--verbose')) console.log(f, 'marks', at[2]);
+    const on = args.includes('--marks') && at[3] ? at[3] : at; // --marks: the lens on the ground the blow marked, the whole frame kept
+    await lens(on[0], on[1], YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
     await page.waitForTimeout(320);
-    await grab(`strike_${what}_${view}_${String(f).padStart(3, '0')}`, [0.22, 0.06, 0.56, 0.88]);
+    await grab(`strike_${what}_${view}_${String(f).padStart(3, '0')}`, args.includes('--marks') ? undefined : [0.22, 0.06, 0.56, 0.88]);
   }
 }
 if (mode === 'cut') { // the investigator strikes it with `what` (light1, heavy1, shoot ...): pictures so many frames after the blow lands; --kill: the blow kills it

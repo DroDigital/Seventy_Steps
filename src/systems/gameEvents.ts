@@ -105,7 +105,7 @@ export interface GameEvents {
   Erupted: { at: V3; radius: number; by: Entity; look?: MarkLook }; // a marked spot bursts
   Quaked: { at: V3; by: Entity; lane?: boolean }; // a ring goes racing out (round 70: or a wall of water)
   Marked: { at: V3; by: Entity; look?: MarkLook }; // ground marked to erupt (at the first spot)
-  Clouded: { at: V3; by: Entity; kind: 'toxic' | 'dream' }; // a bank of air rises (round 70)
+  Clouded: { at: V3; by: Entity; kind: 'toxic' | 'dream'; look?: 'miasma' }; // a bank of air rises (round 70)
   Swept: { by: Entity }; // a sweeping beam begins its sweep
   Explored: { region: string }; // more of a region seen (exploration.ts)
   Talked: { npc: string; name: string; title: string; lines: readonly string[]; voice?: string; rumor?: { boss: string; text: string }; shop?: string }; // recorded dialogue (in the recordings of `voice`, when someone speaks as another: the trader at the lamps); an optional written rumour and a merchant's wares follow

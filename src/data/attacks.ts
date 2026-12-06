@@ -41,10 +41,10 @@ export interface AttackDef {
   effect?: EffectKind;
   marks?: { count: number; ring: readonly [number, number]; delay: number; stagger: number; radius: number; pattern?: MarkPattern; look?: MarkLook; spokes?: number; rings?: number; turns?: number; seek?: { speed: number; lock: number }; leaves?: { radius: number; life: number; tick: number; power: number } }; // the eruption (see MarksDef)
   wave?: { speed: number; width: number; reach: number; lane?: { half: number; push: number } }; // the quake (see WaveDef)
-  cloud?: Pick<CloudDef, 'count' | 'radius' | 'life' | 'tick' | 'mind' | 'drift' | 'kind' | 'blind'> & { power: number }; // round 70: clouds that rise and drift after the target (see CloudDef)
+  cloud?: Pick<CloudDef, 'count' | 'radius' | 'life' | 'tick' | 'mind' | 'drift' | 'kind' | 'blind' | 'over' | 'look'> & { power: number }; // round 70: clouds that rise and drift after the target (see CloudDef)
   sweep?: { arc: readonly [number, number]; length: number; width: number; arms?: number; blind?: boolean; heart?: boolean }; // a sweeping beam; a blind sweep does not track its target; `heart` (2026-12-06): it stands at the heart of the fight, the Colour's well, not at the body
   barrage?: { arms: number; every: number; spin: number; speed: number; radius: number }; // over the active frames
-  pull?: { speed: number; range: number; heart?: boolean }; // the vortex draws its prey in over the active frames; `heart` (2026-12-06): toward the heart of the fight, the Colour's well
+  pull?: { speed: number; range: number; heart?: boolean; rim?: number }; // the vortex draws its prey in over the active frames; `heart` (2026-12-06): toward the heart of the fight, the Colour's well
   aloft?: readonly [from: number, to: number]; // (2026-12-04) the frames of its wind-up it is in the air, above a blade's reach: a blade passes beneath it, a shot finds it (MoveDef's `aloft`)
   follow?: AttackId; // runs straight on into this attack as it ends (a chain)
   once?: boolean; // round 107: never chosen twice running (attackChoice.ts); the spinning barrage, the court-wide patterns and the heaviest of the rest, which two in a row made a wall of
@@ -215,8 +215,8 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
   if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k, ...(a.ahead && { ahead: true }) };
   if (a.follow) move.then = a.follow;
   else if (a.kind !== 'special') move.open = a.windup + a.active; // it recovers, stooped, after the blow (hurt.ts)
-  if (a.pull) move.pull = { window: [a.windup, a.windup + a.active], speed: a.pull.speed, range: a.pull.range * k, ...(a.pull.heart && { heart: true }) };
-  const cloud: CloudDef | undefined = a.cloud && { frame: a.windup, count: a.cloud.count, radius: a.cloud.radius * Math.min(Math.sqrt(k), CLOUD_MOST), life: a.cloud.life, tick: a.cloud.tick, damage: Math.round(a.cloud.power * stats.damage), mind: a.cloud.mind * stats.sanityDamage, drift: a.cloud.drift, kind: a.cloud.kind, ...(a.cloud.blind && { blind: true }) };
+  if (a.pull) move.pull = { window: [a.windup, a.windup + a.active], speed: a.pull.speed, range: a.pull.range * k, ...(a.pull.heart && { heart: true }), ...(a.pull.rim !== undefined && { rim: a.pull.rim }) };
+  const cloud: CloudDef | undefined = a.cloud && { frame: a.windup, count: a.cloud.count, radius: a.cloud.radius * Math.min(Math.sqrt(k), CLOUD_MOST), life: a.cloud.life, tick: a.cloud.tick, damage: Math.round(a.cloud.power * stats.damage), mind: a.cloud.mind * stats.sanityDamage, drift: a.cloud.drift, kind: a.cloud.kind, ...(a.cloud.blind && { blind: true }), ...(a.cloud.over && { over: true }), ...(a.cloud.look && { look: a.cloud.look }) };
   if (a.kind === 'special' || stats.damage <= 0 || (damage <= 0 && !pool && !cloud)) return move;
   move.interrupt = [Math.round(a.windup * 0.3), a.windup];
   const b = a.bolts;
