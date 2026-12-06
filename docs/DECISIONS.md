@@ -1662,3 +1662,48 @@ cloth that gives. The judgment calls:
   skirts are named: the short ones passed at 1.5 cm and stay held to it.
 - **Scans at the page's size**: a 1024 page reads the CC0 scans at 1024 (their own size); a smaller page at 512, as before. The UV
   gutter stays 2/256 of the page (8 texels at 1024), which pads more and costs a little of the page.
+
+## 2026-12-05, Phase 6b (second session): the self-hit pass across the cores, and seven models rebuilt
+
+**The pass** (`tools/creatures/selfhit.py`, `hitpool.py`, `clipcache.py`). Profiled first, on the ghoul (5,000 triangles) and the
+Outsider (14,000): the time and the memory were not in the winding number but in the list of pairs (a point, a face it may be near).
+Every face was sought to `MARGIN` plus the reach of the body's largest face (21 cm on the ghoul, whose faces are mostly 4 cm), so a
+frame held 650,000 pairs on the ghoul and several million on a horror, as Python lists, then as two dozen arrays in `_closest`.
+- **The pairs by the faces' own size** (`_near`): a face nearer a point than `MARGIN` has its middle within `MARGIN` plus its own
+  reach of it, so faces are sought in eight groups of like size, each to its group's reach, and a pair is kept only within its own
+  face's. This drops only faces that could not be within `MARGIN`; a point's nearest face within `MARGIN`, and so everything after
+  it, is the same (of two as near, still the first). Pairs come as arrays (`sparse_distance_matrix`), measured 200,000 at a time.
+- **Across the cores** (`hitpool.py`): clips are measured each by itself, so they go to worker processes, the longest first. A worker
+  is a plain `python -I hitpool.py` that never loads Blender (no fork of a process holding `bpy`); it reads the body once and answers
+  a clip at a time. Workers: the cores, no more than fit in `SELFHIT_GB` (10) and the memory free, a worker counted at 0.8 GB (the
+  most measured was 0.24); `SELFHIT_JOBS` says the number outright. A worker that dies gives its clip back to the parent.
+- **Kept as it goes**: `clipcache.kept(..., each=True)` writes the file after every clip, whole or not at all (written beside and
+  renamed), so a build that is stopped measures only the clips it had not finished. `formhit.py` keeps its old call.
+- **Nothing measured differently**: `VERSION`, `DEPTH`, `CLOTH_DEPTH`, `REACH`, `MARGIN`, `OWN` and the cache's digest are as they
+  were, so every committed model's record stands. Proven on the same mesh and clips, the old code against the new, every clip and
+  every pair compared for equality (depth to the last bit, frame, count): the ghoul whole (18 clips, 989 frames, 11 pairs), with
+  workers and with one process; the Outsider's `hurt_front`, `hurt_left`, `outsider_maul_2`, `outsider_clutch` and `phase`
+  (5 clips, 258 frames, 5 pairs); and a pass killed after 9 s (3 clips kept), taken up again (15 measured), equal to the old.
+- **Measured** (4 cores, other builds running beside): the ghoul's pass 161 s and 0.19 GB before, 12 s after (43 s in one process),
+  0.11 GB a worker. The Outsider's: 2.8 to 3.2 s a frame before (130 s for 46 frames, 676 s for 212; about 75 minutes for its 1,486,
+  and the other session saw 1.5 to 3 hours with builds side by side), 2.2 GB on those clips (6 GB seen on others); 113 s for the
+  whole pass after, 0.24 GB a worker.
+
+**The five lighter ones' faults at 5,000 triangles** (the finer skin has points where the coarse one had none; none was
+follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no clip is named there):
+- **Ghoul**, `ghoul_rake` and `ghoul_worry_2`: with the head thrown back the right ear, laid flat back, lay in the hump behind the
+  neck (7.6 and 6.1 cm). Turning the head less opened the jaw on the chest or on its own forearm, so the head stays as keyed and the
+  ear is splayed out as the head goes back (`earR` 31 degrees out and 27 rolled in the rake, held through its follow-through; 30 and
+  25 in the second worry). The ears are its own; nothing added.
+- **Reanimated corpse**, `corpse_stone`: the heels of its hands touched 1.6 cm as it heaves the stone; the right hand is 1.5 cm wider
+  at the throw.
+- **Exham troglodyte**, `trog_frenzy` and `trog_frenzy_2`: at the flail's far end the right forearm lay in the left upper arm (4.4 cm).
+  As the blow comes round the right hand is carried before the left arm (8 cm nearer its middle, 16 cm forward) and, late, the left a
+  little wider and back. Mid-sweep nothing moves back: both palms are short of the hit sphere there (14 cm past its surface, 15
+  allowed; 13 before).
+- The cultist and the rats passed as their sources stood.
+- **The Outsider and Dr Muñoz** built and passed as their sources stood, side by side with two workers each, in 6 and 9 minutes whole
+  (mesh, paint, clips and the pass): 13,952 and 13,976 triangles, 1,683,524 and 1,674,056 bytes, the deepest touch 1.0 cm (the
+  Outsider's hands in the clutch) and 1.2 cm (Muñoz's jaw on his chest in the phase). Their sheets' budget and size lines say so;
+  Muñoz's sheet still said 36 bones, 18 clips and 380 triangles made by hand, from before the audit of 2026-12-04, and now says what
+  the file has (32, 17, 120).

@@ -11,9 +11,11 @@ import json
 import os
 
 
-def kept(path, base, clips, name_of, bytes_of, run):
+def kept(path, base, clips, name_of, bytes_of, run, each=False):
     """`run(clips)` -> {name: {(a, b): row}} for the clips whose digest (`base`, a hashlib object over what all share, then the clip's
-    `bytes_of(clip)`) is not kept in `path`; the rest read from it. Returns every clip's result in the clips' order."""
+    `bytes_of(clip)`) is not kept in `path`; the rest read from it. Returns every clip's result in the clips' order. With `each`,
+    `run(clips, keep)` calls `keep(name, pairs)` as each clip is done and the file is written then (2026-12-05), so a run that is
+    stopped has lost only the clips it was in the middle of."""
     old = json.load(open(path)) if os.path.exists(path) else {}
     if 'key' in old:  # the first form, one digest over every clip in order: still good if nothing has changed since, and read as such
         whole = base.copy()
@@ -33,7 +35,14 @@ def kept(path, base, clips, name_of, bytes_of, run):
             out[name] = {tuple(k.split('|')): r for k, r in old[name]['pairs'].items()}
         else:
             todo.append(c)
+    def write():
+        json.dump({'version': 2, 'clips': {n: {'key': keys[n], 'pairs': {'|'.join(k): r for k, r in out[n].items()}} for n in keys if n in out}}, open(path + '.part', 'w'))
+        os.replace(path + '.part', path)  # whole or not at all: a run killed while writing leaves the file it had
+
+    def keep(name, pairs):
+        out[name] = pairs
+        write()
     if todo:
-        out.update(run(todo))
-    json.dump({'version': 2, 'clips': {n: {'key': keys[n], 'pairs': {'|'.join(k): r for k, r in out[n].items()}} for n in keys}}, open(path, 'w'))
+        out.update(run(todo, keep) if each else run(todo))
+    write()
     return {name_of(c): out[name_of(c)] for c in clips}

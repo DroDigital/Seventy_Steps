@@ -14,7 +14,6 @@ a hole, a seam welded shut or a sheet drawn both ways (the rags) does not mislea
 from __future__ import annotations
 
 import hashlib
-import itertools
 import os
 
 import numpy as np
@@ -28,6 +27,7 @@ CLOTH_DEPTH = 0.04  # metres: a part may press cloth this deep (a thigh striding
 REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
 MARGIN = 0.08  # how far about a point the skin it may be inside is sought: more than DEPTH and the skin's longest edge
 OWN = 0.1  # a bone that weighs this much on a point is one of its own
+GROUPS, PAIRS, SLACK = 8, 200_000, 1e-9  # how the pairs are sought and held (_near): none of them changes what is measured
 
 
 def _apart(sk):
@@ -167,27 +167,46 @@ def _closest(p, a, b, c):
     return q
 
 
+def _near(body, p, tri):
+    """Each point's nearest face of the skin it is measured against, where that is within MARGIN: (points, faces, how far), by point.
+    A face nearer a point than MARGIN has its middle within MARGIN and its own reach of it, so faces are sought in groups of like size,
+    each to its own group's reach (2026-12-05: before, every face was sought to the largest face's reach, a fifth of a metre on a body
+    whose faces are mostly 4 cm, and the pairs of a horror's frame ran to gigabytes), and the pairs are measured PAIRS at a time."""
+    cen = tri.mean(1)
+    rad = np.linalg.norm(tri - cen[:, None], axis=2).max(1)
+    points, got = cKDTree(p), []
+    for group in np.array_split(np.argsort(rad, kind='stable'), GROUPS):
+        if len(group):
+            m = points.sparse_distance_matrix(cKDTree(cen[group]), MARGIN + float(rad[group].max()) + SLACK, output_type='ndarray')
+            vi, fi = m['i'].astype(np.int64), group[m['j']]
+            keep = (m['v'] <= MARGIN + rad[fi] + SLACK) & body.far[body.bone[vi], fi]
+            got.append((vi[keep], fi[keep]))
+    vi, fi = (np.concatenate([g[k] for g in got]) for k in (0, 1)) if got else (np.zeros(0, np.int64),) * 2
+    order = np.lexsort((fi, vi))
+    vi, fi = vi[order], fi[order]
+    starts = np.r_[np.nonzero(np.r_[True, vi[1:] != vi[:-1]])[0], len(vi)] if len(vi) else np.zeros(1, int)  # where each point's faces begin
+    out, a = [], 0
+    while a < len(starts) - 1:
+        b = max(a + 1, int(np.searchsorted(starts, starts[a] + PAIRS, 'right')) - 1)  # whole points, PAIRS pairs or so
+        v, f = vi[starts[a]:starts[b]], fi[starts[a]:starts[b]]
+        dist = np.linalg.norm(p[v] - _closest(p[v], tri[f, 0], tri[f, 1], tri[f, 2]), axis=1)
+        o = np.lexsort((f, dist, v))
+        first = o[np.r_[True, v[o][1:] != v[o][:-1]]]  # each point's nearest face (of two as near, the first)
+        out.append((v[first], f[first], dist[first]))
+        a = b
+    vi, fi, dist = (np.concatenate([g[k] for g in out]) for k in (0, 1, 2)) if out else (vi, fi, np.zeros(0))
+    return vi[dist <= MARGIN], fi[dist <= MARGIN], dist[dist <= MARGIN]
+
+
 def depths(body, p):
     """How deep each point lies inside the skin of a part it is not jointed to (0 outside), and that part's index (-1 none)."""
     if not len(body.tris):  # a body with no skin (the bodiless' layers): nothing to pass into
         return np.zeros(len(p)), np.full(len(p), -1)
     tri = p[body.tris]
-    cen = tri.mean(1)
-    rad = float(np.linalg.norm(tri - cen[:, None], axis=2).max())
-    lists = cKDTree(cen).query_ball_point(p, MARGIN + rad)
-    counts = np.fromiter((len(x) for x in lists), int, len(lists))
-    vi = np.repeat(np.arange(len(p)), counts)
-    fi = np.fromiter(itertools.chain.from_iterable(lists), int, int(counts.sum()))
-    keep = body.far[body.bone[vi], fi]
-    vi, fi = vi[keep], fi[keep]
     out, inside = np.zeros(len(p)), np.full(len(p), -1)
+    vi, fi, dist = _near(body, p, tri)
     if not len(vi):
         return out, inside
-    dist = np.linalg.norm(p[vi] - _closest(p[vi], tri[fi, 0], tri[fi, 1], tri[fi, 2]), axis=1)
-    order = np.lexsort((dist, vi))
-    first = order[np.r_[True, vi[order][1:] != vi[order][:-1]]]  # each point's nearest face
-    vi, fi, dist = vi[first], fi[first], dist[first]
-    vi, fi, dist = vi[dist <= MARGIN], fi[dist <= MARGIN], dist[dist <= MARGIN]
     deep = np.zeros(len(vi), bool)
     for b in np.unique(body.bone[vi]):
         mine = body.bone[vi] == b
@@ -215,34 +234,37 @@ def limit(key, cloth=()):
     return CLOTH_DEPTH if key[0] in cloth or key[1] in cloth else DEPTH
 
 
-def measure(sk, lod, parts, clips, log=None, cloth=()):
-    """Every frame of every clip [(name, rot, pos[, morph weights])]: {clip: {(part, part): [the deepest, its frame, the frames past its limit]}}."""
-    body = Body(sk, lod, parts)
-    out = {}
-    for name, rot, pos, *more in clips:
-        pairs = {}
-        for f in range(len(rot)):
-            for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None)).items():
-                r = pairs.setdefault(key, [0.0, 0, 0])
-                r[2] += deep > limit(key, cloth)
-                if deep > r[0]:
-                    r[0], r[1] = deep, f
-        out[name] = pairs
-        if log:
-            log(name, pairs)
-    return out
+def clip_pairs(body, sk, clip, cloth=()):
+    """One clip (name, rot, pos[, morph weights]): {(part, part): [the deepest, its frame, the frames past its limit]}."""
+    name, rot, pos, *more = clip
+    pairs = {}
+    for f in range(len(rot)):
+        for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None)).items():
+            r = pairs.setdefault(key, [0.0, 0, 0])
+            r[2] += deep > limit(key, cloth)
+            if deep > r[0]:
+                r[0], r[1] = deep, f
+    return pairs
+
+
+def measure(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None):
+    """Every frame of every clip: {clip: {(part, part): [the deepest, its frame, the frames past its limit]}}, the clips shared out
+    across the cores (hitpool.py; `jobs` 1: here, one after another), `keep(name, pairs)` told of each clip as it is done."""
+    import hitpool
+    return hitpool.run(sk, lod, parts, clips, log, cloth, keep, jobs)
 
 
 def measure_kept(work, sk, lod, parts, clips, log=None, cloth=()):
     """measure(), kept in the creature's work folder per clip (clipcache.py): under a digest of the body and the measure's numbers, and
-    each clip's own frames, so a build that changes only the paint measures nothing again and one that changes one clip measures that one."""
+    each clip's own frames, so a build that changes only the paint measures nothing again and one that changes one clip measures that one;
+    each clip is kept as soon as it is measured, so a build that is stopped takes up where it was."""
     import clipcache
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))
                             + (((tuple(sorted(cloth)), CLOTH_DEPTH),) if cloth else ())).encode())  # (a body with no cloth keeps the digest it had)
     for a in [np.asarray(sk.head, float)] + [np.ascontiguousarray(lod[k]) for k in ('pos', 'bi', 'bw', 'tris', 'part')] + [np.ascontiguousarray(m) for m in lod.get('morphs', [])]:
         h.update(a.tobytes())
     own = lambda c: c[0].encode() + np.ascontiguousarray(c[1]).tobytes() + np.ascontiguousarray(c[2]).tobytes() + b''.join(np.ascontiguousarray(m).tobytes() for m in c[3:])
-    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo: measure(sk, lod, parts, todo, log, cloth))
+    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo, keep: measure(sk, lod, parts, todo, log, cloth, keep), each=True)
 
 
 def inside(sk, lod, parts, rot, pos, morph=None):
