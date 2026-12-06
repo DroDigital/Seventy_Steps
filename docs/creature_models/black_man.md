@@ -48,7 +48,8 @@ severed: he is never wounded (`SEVER = {}`).
 face a shade deeper; the robe a heavy close-woven black a shade apart from the skin, darker in its folds and at its hem; the unseen
 shoes as black. No mark on him at all. Brought to the frames' own mean. Nothing keeps its own light.
 
-**The budget**: a horror's, at its low end: 8,200 / 4,000 / 1,800 triangles; the robe's skirts are 192 of the first, made by hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the robe's skirts are 256 of the
+first, made by hand, each two bones folding at the knee.
 
 ## Clips (§8)
 
@@ -117,9 +118,10 @@ His page (512 px, painted in code):
 
 ![his page](black_man_page.png)
 
-**Size**: `public/creatures/models/black_man.s7m` is 663,256 bytes (371,251 gzipped): 8,200 / 4,000 / 1,800 triangles, 33 bones,
-18 clips, one 512 px page. `check.py black_man` is clean and so is the self-hit gate: nothing passes through his own body on any
-frame of any clip, the deepest touch 1.2 cm (in the turn); no bone turns more than 40° between two frames (the forearms, as his hands
+**Size**: `public/creatures/models/black_man.s7m` is 1,650,132 bytes (795,225 gzipped): 14,000 / 6,800 / 3,000 triangles, 37 bones,
+18 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 663,256 bytes, 33 bones and a 512 px page). `check.py black_man` is
+clean and so is the self-hit gate: nothing passes through his own body on any frame of any clip, the deepest touch 0.4 cm (a foot in
+the robe's skirts as he walks, which may be pressed 4 cm); no bone turns more than 41° between two frames (the forearms, as his hands
 go in at the throat in the choke and the seize).
 
 **His balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at his standing (the tenth horror met) the bot's fight with him cost 0.40 of a life against a floor of 0.39, too near it to hold. So (2026-12-05) his damage is 58 (from 54): 0.43 of a life. His health is kept at 2,500 (2,650 would have put him at 0.54).
