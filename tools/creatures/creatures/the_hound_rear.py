@@ -40,6 +40,9 @@ def _rake(name, s, start):
         drawn[f'elbow{s}'] = np.array([0.9 * m_, -0.3, -0.3])  # the elbow out to its own side: no flip as the paw goes up past the shoulder
         drawn = claw(mod, sk, tucked(mod, sk, drawn, 'L' if s == 'R' else 'R'), s, np.array([0.55 * m_, 1.22, 0.4]))
         c.key(h0 - 8, ease='smooth', **drawn)  # the paw drawn back high on its own side
+        if start == 'after':  # the other paw comes back from across the chest a little before it, not along it (selfhit.py, 2026-12-06)
+            o, mid = 'L' if s == 'R' else 'R', (h0 - 8) * 2 // 3
+            c.key(mid, ease='smooth', **{f'hand{o}': c.at(mid).v(f'hand{o}') + [0.0, 0.0, 0.05]})
         prev = drawn
         for fr in range(h0 - 4, h1 + 1):
             go = ease((fr - h0 + 4) / (h1 - h0 + 4))

@@ -53,7 +53,8 @@ web; the band and its carved jade; the claws dark horn; the nose dark; the fangs
 the green light in their depths, its only light. The whole page brought to the frames' own mean, so its realm's tone turns it as it
 turned them.
 
-**The budget**: a horror's, at its low end: 8,352 / 4,100 / 1,800 triangles, the wings' 400 made by hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 13,952 / 6,800 / 3,000 triangles (14,000 asked), the wings' 400 made
+by hand.
 
 ## Clips (§8)
 
@@ -145,10 +146,12 @@ Its page (512 px, painted in code):
 
 Videos (in the scratch folder, not committed): idle, the pounce, the stoop, the bay and both rakes, each beside the sprite.
 
-**Size and load**: `public/creatures/models/the_hound.s7m` is 774,120 bytes (427,411 gzipped): 8,352 / 4,100 / 1,800 triangles, 42
-bones, 21 clips, one 512 px page; read in about 12 ms by the game's reader in the browser once fetched (the middle of seven reads, run twice, on this machine while it was busy). `check.py the_hound` is clean
-and so is the self-hit gate with it: nothing passes through its own body on any frame of any clip, the deepest touch 1.5 cm (the
-right forearm against the chest as the second rake begins and that paw is drawn up before it). It stands 1.62 m at rest, its raised wings 0.30 m over its 1.32 m
+**Size and load**: `public/creatures/models/the_hound.s7m` is 1,788,960 bytes (822,597 gzipped): 13,952 / 6,800 / 3,000 triangles,
+42 bones, 22 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 788,120 bytes and a 512 px page); the game's reader takes
+about 58 ms over it where it took 14 over the old (the middle of seven reads, in node, on this machine while it was busy). `check.py the_hound`
+is clean and so is the self-hit gate: nothing passes through its own body on any frame of any clip, the deepest touch 0.2 cm (the
+wings' edges in the idle; the right forearm, 1.9 cm against the finer chest as the second rake began, is now carried 5 cm before it on
+the way, `the_hound_rear.py`); no bone turns more than 73° between two frames (the left foreleg in the second rake). It stands 1.62 m at rest, its raised wings 0.30 m over its 1.32 m
 capsule as its frames hold them (`model.over`); the capsule is unchanged.
 
 ## Fair play (2026-12-04)
