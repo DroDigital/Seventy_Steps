@@ -269,7 +269,7 @@ describe('no two creatures share a clip', () => {
       if (ia >= ib) continue;
       expect(sameClip(ma, a, mb, b), `${ia}'s ${a.name} and ${ib}'s ${b.name}`).toBe(false);
     }
-  });
+  }, 240_000); // every pair of every model's clips: past the everyday limit on a slow machine once there were fourteen models
 
   it('the measure knows a copy, a mirror and a faster copy when it sees one', () => {
     const [, m, bite] = all.find(([, , c]) => c.name === 'bite' || c.markers.hit0) ?? all[0];
