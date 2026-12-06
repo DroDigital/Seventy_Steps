@@ -114,8 +114,9 @@ def trog_frenzy(sk, mod):
         keys = dict(reared, hips_rot=(-48 + 14 * p, 4 - 10 * p, 0), chest=(-8 + 14 * p, 6 - 22 * p, 0), neck=(26 - 10 * p, -4 + 6 * p, 0), jaw=(30 + 8 * p, 0, 0),
                     curlL=(40 + 40 * p,), curlR=(40 + 40 * p,))
         at = centre(hit, fr) * [0.7, 1.0, 1.0] + [0.0, 0.04, -0.2]  # (drawn in toward its middle: the sphere is wide)
-        keys = place(mod, sk, keys, 'R', 'palmR', at, rounds=4)
-        keys = place(mod, sk, keys, 'L', 'palmL', at + [0.36, 0.1, -0.06], rounds=4)
+        late = p ** 3  # as the blow comes round to its left the right hand is carried before the left arm, not into it (selfhit.py, 2026-12-05)
+        keys = place(mod, sk, keys, 'R', 'palmR', at + [-0.08 * p, 0.0, 0.16 * p], rounds=4)
+        keys = place(mod, sk, keys, 'L', 'palmL', at + [0.36 + 0.06 * late, 0.1, -0.06 - 0.08 * late], rounds=4)
         c.key(fr, ease='linear', **keys)
     _ENDS['trog_frenzy'] = dict(keys, hips_rot=(-30, -8, 0), chest=(8, -18, 0), handL=np.asarray(keys['handL']) + [0.16, -0.12, -0.04],
                                 handR=np.asarray(keys['handR']) + [0.0, -0.14, 0.04])
