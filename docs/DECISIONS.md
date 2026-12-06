@@ -1819,3 +1819,17 @@ follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no
   what the gate's measure is judged and said as, taken out of `selfhit.py`, which keeps the measure). It reads what is measured, so
   no model is measured again; the robes' test in the game holds its cloth to the same. The toe and the heel above
   (7.2 cm on two frames, 5.3 on one) would now be notes; they were mended before it, and stay mended: each was seen in pictures.
+
+## 2026-12-06, a trial of Tripo AI on the ghoul (second session); the author: stop, keep the ghoul
+
+- Asked for by the author, who has a Tripo subscription. Nothing of it is in the repository: no file, no code, no model.
+- What was tried: Tripo from the sprite's three views (unusable: the pixels came back as stair-steps); then from the tale's words
+  alone, four times ("Pickman's Model": dog face, pointed ears, flat nose, red eyes, drooling lips, rubbery mould-caked hide, bony
+  scaly claws, half-hooved feet, slumped, no cloth). The fourth was close in all but the feet: no wording gave half-hooves.
+  Tripo's own rigging gave a skeleton and weights in ten seconds; carried onto the ghoul's skeleton and through build.py (4,999
+  triangles, repainted, its 18 clips, no self-hit fault) it walked and struck in the game, but read spindly: our skeleton's long
+  arms and wide shoulders stretched it (arms x1.6 to x2), it had no jaw or ear bones, and its eyes were unlit.
+- Decided by the author: stop here. The ghoul stays as built. Tripo may be tried from the start for a future solid-bodied horror,
+  from its tale's words only (never from a sprite), with the skeleton fitted to the body rather than the body to a skeleton.
+- Still open before any Tripo model could ship: the plan's commercial terms (unchecked), and docs/ASSETS.md, which today allows only
+  the tool's own models and CC0/CC BY sources; using one is the author's change to make there.
