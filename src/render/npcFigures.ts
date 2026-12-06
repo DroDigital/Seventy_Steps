@@ -15,7 +15,8 @@ import { ACTS, SEATED } from '../data/npcActs';
 import { npcDef, type NpcLook } from '../data/npcs';
 import { SHOPS, WARES, type WareId } from '../data/wares';
 import { bevel, coatForms, coatSkirt, faceForms, fist, foreArm, loft, prism, shin, shoe, thigh, upperArm } from './bodyKit';
-import { cylinder, part, shade, skeleton, type Figure, type Loose } from './figures';
+import { jointsOf, skinFigure } from './figureSkin';
+import { cylinder, part as hung, shade, skeleton, type Figure, type Loose } from './figures';
 import { addProps } from './npcProps';
 import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, type Rgb } from './palette';
@@ -100,8 +101,8 @@ function wareToken(f: Figure, ware: WareId, steel: Rgb, brass: Rgb): THREE.Objec
       if (i) shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
       else shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
     }
-    part(f, token, tint(new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: false }), mixRgb(ANOMALY.green, BASE.bone, 0.35)), 'cloth', at.glow);
-  } else part(f, token, mergeGeometries([cylinder(0.014, 0.014, 0.07, 0, steel), cylinder(0.011, 0.011, 0.02, 0.045, brass)]), 'cloth', at.glow);
+    hung(f, token, tint(new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: false }), mixRgb(ANOMALY.green, BASE.bone, 0.35)), 'cloth', at.glow);
+  } else hung(f, token, mergeGeometries([cylinder(0.014, 0.014, 0.07, 0, steel), cylinder(0.011, 0.011, 0.02, 0.045, brass)]), 'cloth', at.glow);
   return token;
 }
 
@@ -112,6 +113,12 @@ export function npcFigure(id: string): Figure {
   const has = (i: Item): boolean => who.items.includes(i);
   const robe = look.coat === 'robe';
   const f = skeleton('humanoid', { hip: 0.9, hunch: look.stoop ?? 0, shoulder: [0.27, 0.57], hipX: 0.11, neck: [0.63, 0], leg: 0.88, thigh: 0.42, upper: 0.3, fore: 0.28 });
+  const body: THREE.Mesh[] = []; // 2026-12-06: what the one skin is made of (figureSkin.ts): every part of plain cloth made below, but the eyes, which close, and a band that glows
+  const part = (fig: Figure, parent: THREE.Object3D, geo: THREE.BufferGeometry, texture: Parameters<typeof hung>[3], emissive = 0): THREE.Mesh => {
+    const mesh = hung(fig, parent, geo, texture, emissive);
+    if (texture === 'cloth' && !emissive) body.push(mesh);
+    return mesh;
+  };
   const coatC = shade(COATS[look.coat], 2);
   const sleeve = shade(COATS[look.coat], 2.3);
   const facing = shade(coatC, 0.78);
@@ -200,7 +207,7 @@ export function npcFigure(id: string): Figure {
   loose.eyes = new THREE.Group(); // eyes: the white of them, and the dark of them, on a joint of their own at the eye line, so they can close (figureBlink.ts)
   loose.eyes.position.set(0, 0.15, 0.125);
   f.head.add(loose.eyes);
-  part(f, loose.eyes, mergeGeometries([
+  hung(f, loose.eyes, mergeGeometries([
     box(0.045, 0.026, 0.02, -0.05, 0, -0.002, shade(BASE.bone, 1.15)), box(0.045, 0.026, 0.02, 0.05, 0, -0.002, shade(BASE.bone, 1.15)),
     box(0.02, 0.024, 0.022, -0.05, 0, 0.001, dark), box(0.02, 0.024, 0.022, 0.05, 0, 0.001, dark),
   ]), 'cloth');
@@ -232,6 +239,7 @@ export function npcFigure(id: string): Figure {
     part(f, foot, mergeGeometries(shoe(leather, shade(BASE.charcoal, 0.9))), 'cloth');
   }
   f.loose = loose;
+  skinFigure(f, body, jointsOf(f, { hat: loose.hat?.group, scarf: loose.scarf, shawl: loose.shawl })); // one skin on the joints, the cloth that sways on joints of its own with it; the parts stay, undrawn
   f.root.scale.set(who.build?.[1] ?? 1, who.build?.[0] ?? 1, who.build?.[1] ?? 1); // each their own height and girth
   const act = ACTS[id] ?? ACTS[npcDef(id)?.figure ?? '']; // (the trader at the lamps leans and smokes as Morgan does)
   if (act) addProps(f, act.kind, SEATED.has(act.kind), act.post); // what they hold, and sit on, while they are at what they do (round 39)

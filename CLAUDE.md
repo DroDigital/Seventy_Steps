@@ -40,8 +40,8 @@ The adversaries are becoming 3D models (2026-11-29): the brief, the formats, the
   `electron-builder`. Ask before adding anything else.
 - Simulation code (`src/systems`: combat, stamina, sanity, AI, registry, streaming math) must not import Three.js.
 - Out of scope: online multiplayer (local co-op is in, docs/COOP.md), mobile, skeletal animation and imported models (but for the
-  baked models above, and the adversaries, skinned on skeletons in the game's own shaders: the investigator, the people, the small
-  lives, the mounts and the props stay rigid parts).
+  baked models above, and the adversaries, the investigator and the people, skinned on skeletons in the game's own shaders: the
+  small lives, the mounts and the props stay rigid parts).
 - New work adds its line to `docs/MAP.md` (where it lives) and `docs/TOOLS.md` (a new command), not to this file.
 
 ## Conventions

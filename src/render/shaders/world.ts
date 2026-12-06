@@ -15,6 +15,7 @@ import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { SHADOW_GLSL } from './shadow';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
 import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_VERT } from './skin';
+import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
@@ -65,6 +66,9 @@ ${FOLIAGE_VERT}
 #ifdef CREATURE_MODEL
 ${SKIN_VERT}
 #endif
+#ifdef FIGURE_SKIN
+${FIGURE_SKIN_VERT}
+#endif
 #ifdef CREATURE_FORM
 ${FORM_VERT}
 #endif
@@ -92,6 +96,8 @@ void main() {
 #else
   skinBody(uEldritch > 0.0 ? writhe(position, normal) : position, normal, wp.xyz, wn);
 #endif
+#elif defined(FIGURE_SKIN)
+${FIGURE_SKIN_PLACE} // 2026-12-06: the investigator and the people, one skin on their joints (shaders/figureSkin.ts): the vertex stage only
 #else
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);

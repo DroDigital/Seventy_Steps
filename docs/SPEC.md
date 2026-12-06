@@ -12,7 +12,7 @@ Built with Claude Code, one phase per session. At the start of each session, rea
 - No asset files. Textures, sprites, meshes, and audio are all generated in code. (The exceptions asked for since are listed in `CLAUDE.md`; 2026-11-29: the adversaries' models, `docs/CREATURE_MODELS.md`.)
 - Creatures are data, not classes. A typical entity is 15–30 lines of data. Bosses get phase scripts, and those are data too.
 - Dependencies are limited to `three`, `typescript`, `vite`, and `vitest`. Ask before adding anything else.
-- Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile. (2026-11-29, asked for: the adversaries alone may be skinned meshes on skeletons, built from free CC0 or CC BY sources and code, `docs/CREATURE_MODELS.md` §4 and §5; everything else stays as written.)
+- Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile. (2026-11-29, asked for: the adversaries alone may be skinned meshes on skeletons, built from free CC0 or CC BY sources and code, `docs/CREATURE_MODELS.md` §4 and §5; everything else stays as written. 2026-12-06, asked for: the investigator and the people are skinned on the joints they always had, `render/figureSkin.ts`; no asset, pose or clip changes.)
 
 ## 1. Stack & architecture
 - TypeScript (strict) + Three.js (WebGL2) + Vite, with Vitest for tests. Runs in the browser, with keyboard/mouse and the Gamepad API for input.
@@ -96,7 +96,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - candidates are scored by distance plus angle from the camera's forward direction
   - the player can switch targets left/right
   - lock breaks automatically on range or LOS loss
-- Animation is procedural (tweened primitives and sprite frames). No skeletal assets, but for the adversaries' models (2026-11-29, `docs/CREATURE_MODELS.md` §8: clips on skeletons, made for the game's frame data and carrying its markers).
+- Animation is procedural (tweened primitives and sprite frames). No skeletal assets, but for the adversaries' models (2026-11-29, `docs/CREATURE_MODELS.md` §8: clips on skeletons, made for the game's frame data and carrying its markers), and the investigator and the people, whose parts are one skin on their joints since 2026-12-06 (the poses and clips are as they were).
 - Death: the player drops currency ("Echoes") where they fell and respawns at the last Elder Sign (checkpoint). Non-boss enemies reset. Touching the drop recovers it. Every arrival (round 88: a rising, fast travel, a rest, a game continued at its stone) is at peace: nothing notices or reaches the investigator until they have moved or acted and a few seconds more have passed, or at once if they strike, shoot or throw first, or come to a sleeping horror's ring, which they then wake as ever.
 
 ### C. Entity registry

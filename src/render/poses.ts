@@ -1,5 +1,6 @@
 /**
- * Procedural animation (spec §3B: tweened primitives, no skeletal assets). Every joint angle is a
+ * Procedural animation (spec §3B: tweened primitives; no skeletal asset: the joints posed here are also the bones of the investigator's and
+ * the people's skin since 2026-12-06, render/figureSkin.ts, which reads them as they are left each frame). Every joint angle is a
  * function of the current move's data (hit arc and windows, motion, parry, shot) and its progress,
  * plus a stride from ground speed (gait.ts); reactions (stagger, guard break, parried, death) are
  * tweens. Joints use 'YXZ' order: z swings sideways, x pitches forward (negative raises an arm or a

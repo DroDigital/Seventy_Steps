@@ -2,7 +2,7 @@
 
 The investigator's figure and every clip he plays (the carried gaits, each weapon's blows and parry, the roll and backstep, the revolver, the swallow, the Reagent, the flask, the
 Powder, the match, the incantation, the helm, the staggers and the fall) are made in Blender from code in `tools/player/`, baked to compact data in `src/data/player/`, and played
-by the game's own figure (`src/render/playerClips.ts`, `playerPose.ts`). He still has no skeletal animation (CLAUDE.md, out of scope; only the adversaries' models are skinned, docs/CREATURE_MODELS.md): a clip is a track of **joint
+by the game's own figure (`src/render/playerClips.ts`, `playerPose.ts`). His clips are not skeletal assets (since 2026-12-06 his parts are drawn as one skin on his joints, `render/figureSkin.ts`, bending at elbow, knee, ankle and neck; the joints and what moves them are unchanged): a clip is a track of **joint
 quaternions for every 60 Hz frame of the move**, sampled with slerp onto the same rigid-part `Figure` the people and the creatures use (`docs/DECISIONS.md`, round 81).
 Nothing about a move's timing, hit sphere, motion or stamina is changed: the clips are made for the numbers in `src/data/moves.ts` and `weapons.ts`, and `tests/playerClips.test.ts`
 keeps each one to them.
