@@ -752,3 +752,30 @@ not answer: those are marked **open**.
 12. **The Light-Being's look and name**: a luminous thing with no human shape and no green (`form`). *Recommended.* **Open:** its
     colour (none is given), and its name: in the tale Algol is its enemy's place and the star it goes to, not where it is from.
     The name is on the page everywhere in the game; reported, not changed.
+
+## Decided (2026-12-06)
+
+The author: "go with all your recommendations, and decide all the open ones". So the recommended parts are as written above, and
+the open ones are settled by one rule: where the tale is silent, show nothing new, keep what the game already has if the tale does
+not contradict it, and add an act only where the tale names it. Nothing is built yet.
+
+1. **The Colour's look**: no orb; a shapeless luminous vapour (`form`). **Hue: kept**, the game's magenta with its green accent.
+   The tale names no tint, so any hue is the game's; this one is already the Colour's in the arena, the fog and the music's cues.
+2. **The shaft** rises from the well's mouth and sweeps from there. **It no longer falls on the investigator where they stand.**
+3. **The globules are cut**, their weight to the column.
+4. **The drawing is added**: one blow, a pull toward the well (the kit's `vortex`, no blast), for "draws ye". **The feeding is no
+   new blow**: it is what the column and the vapour do to whoever stands in them, the harm they already deal. **The boughs only
+   move**; they strike no one, as in the tale.
+5. **Whom it harms**: no new rule. Its harm does not hang on the investigator's sanity; the tale suggests it and does not settle it.
+6. **The Unnamable**: look and blows as recommended. **Eyes: six, kept**, one of them blemished (the tale gives no number).
+   **Shapes: only the four the wounds name** (the horns, the split hoof, the clawed hands, the gelatinous mass); no others.
+7. **The Unnamable is never seen whole.** It stays mostly unseen; a part shows only as it strikes.
+8. **The Voice**: no figure. **Blows land on the vapours at the aperture**: the capsule stays where the spectre's stood, so the
+   fight's measures do not move, and it is drawn as the gases over the open slab.
+9. **The hand is replaced by the gases** (`toxic_cloud`). **The shadows and the legions are never shown.**
+10. **The Voice's recorded lines stay.** Its bestiary note is rewritten on the tale's seven words when its look is built.
+11. **The Light-Being's bolt is cut**, its share to the beam.
+12. **The Light-Being's look**: a luminous thing, no human shape, no green. **Colour: white**, plain light with nothing added.
+    **Name: shown as "The Brother of Light"**, the tale's own words for it ("I am your brother of light"), since Algol is where
+    its enemy is and where it goes, not where it is from. The id `algol_light_being` stays (no save change). The rename waits on
+    one check at build: if any recorded line speaks the old name, the name stays and this is reported instead.

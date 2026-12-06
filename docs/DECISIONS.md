@@ -1833,3 +1833,14 @@ follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no
   from its tale's words only (never from a sprite), with the skeleton fitted to the body rather than the body to a skeleton.
 - Still open before any Tripo model could ship: the plan's commercial terms (unchecked), and docs/ASSETS.md, which today allows only
   the tool's own models and CC0/CC BY sources; using one is the author's change to make there.
+
+## 2026-12-06, Phase 7 decided on paper; the robes' branch taken in (second session)
+
+- The author: "go with all your recommendations, and decide all the open ones". The twelve answers are in
+  docs/CREATURE_REVIEWS.md, "Decided (2026-12-06)". The open ones were settled by one rule: where the tale is silent show nothing
+  new, keep what the game has if the tale does not contradict it, add an act only where the tale names it.
+- The ones that change a fight: the Colour's shaft only at the well, its globules cut, a pull added; the Voice's hand replaced by
+  the gases; the Light-Being's bolt cut. The ones that change a page: the Voice's bestiary note, and the Light-Being shown as
+  "The Brother of Light" if no recorded line speaks the old name (id unchanged, no save change).
+- Nothing built. `claude/blissful-mendel-o8gi0u` (693c6dd: the cloth solver, the closed robes, hitsay.py) was merged here first, a
+  fast-forward, so PR #345 holds nothing this branch lacks.
