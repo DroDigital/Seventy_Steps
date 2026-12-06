@@ -1919,3 +1919,13 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - **A skin's points are kept** by a hash of what they were made of (48 at most), so a second figure of a kind costs 2 to 3 ms.
 - The skin was seen as the companion, seated in the carriage and the car, in the sea's mirror, in a town (29 skins) and as the
   finale's man (built beside the player, not reached through the ending): each matched its parts.
+
+## 2026-12-06, Phase 8 on paper and settled: Father Dagon and Mother Hydra
+
+- The review tables are in docs/CREATURE_REVIEWS.md ("Phase 8 on paper", sections 11 and 12, the one fight, fifteen questions);
+  126 quotations checked by script, the tales' against Wikisource ("Dagon", Weird Tales 1923; "The Shadow over Innsmouth", 1936).
+- The Innsmouth tale names the two once and describes neither; "Dagon" describes one vast thing and never names it. That the thing
+  is Father Dagon is the game's reading, kept. Mother Hydra has no word on her look: she is built as a Deep One's body at her size.
+- Settled by me under the author's rule, as Phase 7's open ones were (the author said "continue with the next phase"): the
+  fifteen answers are under "Decided (2026-12-06, Phase 8)". Two change a horror's blows and are the author's to overturn:
+  `hydra_spit` cut (its weight to the sweep of her paws) and `hydra_brine` replaced by the hop.

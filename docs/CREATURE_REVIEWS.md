@@ -779,3 +779,321 @@ not contradict it, and add an act only where the tale names it. Nothing is built
     **Name: shown as "The Brother of Light"**, the tale's own words for it ("I am your brother of light"), since Algol is where
     its enemy is and where it goes, not where it is from. The id `algol_light_being` stays (no save change). The rename waits on
     one check at build: if any recorded line speaks the old name, the name stays and this is reported instead.
+
+---
+
+# Phase 8 on paper: Father Dagon and Mother Hydra (2026-12-06)
+
+Tables only: no clay, no clips, no code. Both tales were read whole on Wikisource (2026-12-06: "Dagon" as Weird Tales printed it,
+October 1923; "The Shadow Over Innsmouth", the book of 1936, its five chapters), and every quotation of a tale below is from those
+texts, checked against them by a script. What a tale does not give is a question for the author at the end, not an answer of mine.
+The numbers shown are the data's as it stands (the kit's blow with this horror's changes laid over it; reaches are scaled by height
+as every blow's is); a new or re-staged blow's numbers are left to the fair-play contract (`bossPace.ts`, `bossPunish.ts`, the
+middle band) when it is built. These are the first colossi (§15: "the first colossi, one fight"), so the stoop is reviewed too.
+
+## What the two tales give, and what they withhold
+
+**"The Shadow over Innsmouth" names the two and describes neither.** Both names stand in it once, in one sentence of Zadok Allen's:
+"the children shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct". Dagon's name stands
+elsewhere only in the cult's ("Esoteric Order of Dagon", the Oath, the Hall); Hydra's stands nowhere else. No one in the tale sees
+either. It gives them no shape, no size, no colour, no sex beyond the two words Father and Mother, no act, no place (it does not
+say they are in Y'ha-nthlei, or at the reef), and it does not say they are Deep Ones, or the oldest of them, or mates. What it
+gives is one relation: they are what the Deep Ones and their children "come from".
+
+**"Dagon" describes one vast thing and never names it.** The narrator asks afterwards about "the ancient Philistine legend of
+Dagon, the Fish-God"; that the thing he saw is Father Dagon is the game's reading (the entity's `source` is "Dagon"; its death
+lore quotes the sentence), and the common one. Neither tale says so.
+
+So the words that can honestly bear on how these two look are three sets, and no more:
+
+1. **The vast thing of "Dagon"** (one sentence, seen once, by moonlight, across water): "With only a slight churning to mark its
+   rise to the surface, the thing slid into view above the dark waters"; "Vast, Polyphemus-like, and loathsome"; "it darted like a
+   stupendous monster of nightmares to the monolith, about which it flung its gigantic scaly arms, the while it bowed its hideous
+   head and gave vent to certain measured sounds"; and what the sight does: "I think I went mad then".
+2. **The monolith's carvings in "Dagon"**, which the narrator takes for "merely the imaginary gods of some primitive fishing or
+   seafaring tribe" until the thing rises: "damnably human in general outline despite webbed hands and feet, shockingly wide and
+   flabby lips, glassy, bulging eyes, and other features less pleasant to recall"; "Of their faces and forms I dare not speak in
+   detail"; they are shown "disporting like fishes in waters of some marine grotto" and "paying homage at some monolithic shrine";
+   and their size: "one of the creatures was shown in the act of killing a whale represented as but little larger than himself".
+   The tale sets the carvings and the thing side by side and does not say they are one kind; that they are is an inference, the
+   one the tale plainly invites.
+3. **The Deep Ones' bodies in "The Shadow over Innsmouth"**, the only bodies that tale gives the kind the two are parents of: "I
+   think their predominant colour was a greyish-green, though they had white bellies"; "They were mostly shiny and slippery, but the
+   ridges of their backs were scaly"; "Their forms vaguely suggested the anthropoid, while their heads were the heads of fish, with
+   prodigious bulging eyes that never closed"; "At the sides of their necks were palpitating gills, and their long paws were
+   webbed"; "They hopped irregularly, sometimes on two legs and sometimes on four"; "I was somehow glad that they had no more than
+   four limbs"; "Their croaking, baying voices, clearly used for articulate speech". On the tiara they are "half ichthyic and half
+   batrachian in suggestion"; in the water, "the bobbing heads and flailing arms"; on the road, "the ground almost shaking with
+   their alien-rhythmed footfalls", "limitless swarms of them".
+
+Two more passages bear on acts and not on looks. In "Dagon" the narrator's dread, which is of the many and not of the one: things
+"crawling and floundering on its slimy bed", "worshipping their ancient stone idols", that may rise "to drag down in their reeking
+talons" the remnants of mankind; and its last lines, where what comes is heard and not seen: "as of some immense slippery body
+lumbering against it"; "God, that hand!". In "The Shadow over Innsmouth", whether they die: "Them things never died excep' they was
+kilt violent", against the dream's "The Deep Ones could never be destroyed"; and where they live: "dive down through black abysses
+to Cyclopean and many-columned Y'ha-nthlei".
+
+**Silence, marked as silence.** For Father Dagon: the count of his eyes, his colour, his legs and whether he has a tail, anything
+below the water he rose from, any blow struck at anyone (the thing in the tale harms no one but by being seen), any speech in
+words. For Mother Hydra: everything. No word of either tale describes her body, her size, her voice or anything she does.
+
+**What the game has today.** Both are lathed colossi (`greatOldOnes.ts`: `assembly: { body: 'lathe', palette: 'sea' }`), drawn by
+painted frames on a 128-pixel canvas. Father Dagon: 11 m, two eyes, no tentacles, `canonLooks: true`; a capsule 11 m tall and 3.3 m
+in radius; painted as "a huge olive-camouflage, purple-blotched gourd-shaped giant with white eyes" (docs/SPRITE_PROMPTS.md). Mother
+Hydra: 10.5 m, four eyes, six tentacles, `canonLooks: false`; a capsule 10.5 m tall and 3.15 m in radius; painted as "a dark
+gourd-shaped giant with many writhing tentacle arms and white eyes". Both are tall enough for a colossus's three zones
+(`ZONES.height` 10; `assemblyShape.ts`): legs to 0.34 of the height, torso to 0.72, head above, each widened to where the paint is
+(`REVIEWED_BODY`). They stand in Y'ha-nthlei's temple (`dungeonsWaking.ts`, the `sunken` kit: its vault fallen, so nothing is
+overhead), on a ring of stones with a monolith at its centre (`arenaStyles.ts`), and both phases of both carry the `flood` hook:
+0.7 m of water over the floor, which slows the investigator by up to 0.35.
+
+**Where the paint departs from the tales.** A gourd is neither tale's: the carved ones are "damnably human in general outline" and
+the Deep Ones' forms "vaguely suggested the anthropoid". Father Dagon's arms, the one part the tale names twice over ("gigantic
+scaly arms"), are not what the painted body is made of. Mother Hydra's tentacles, her heads (her blow `hydra_heads`) and her four
+eyes are no tale's: the only bodies the Innsmouth tale gives her kind have "no more than four limbs" and a fish's head. The many
+heads are the Greek Hydra's, which Lovecraft's tale does not bring with the name.
+
+**The body each should have** (the tale outweighs the sprite every time, §3; `canonLooks: false` only means the frames fill in
+what the tale leaves unsaid, and since 2026-12-04 they fill in nothing that adds a part).
+
+- **Father Dagon**: a colossus of the jointed plan (docs/CREATURE_MODELS.md, "The formats": 128 bones, two pages, its parts'
+  capsules the hurt zones, the stoop a clip). A man's outline grown vast; two long, heavy, scaled arms that can go about a
+  monolith; a head that bows; from the carvings, webbed hands and feet, wide flabby lips, glassy bulging eyes. Nothing else. Size:
+  11 m, kept: it stands beside a whale "but little larger than himself", and the arms are long enough for a "Cyclopean" stone.
+- **Mother Hydra**: the same plan, and the least body the one relation implies: the body of the kind she is mother of, at her
+  size. The Deep Ones' own list: greyish-green with a white belly, shiny and slippery, the ridge of the back scaled, a fish's head
+  with bulging eyes that do not close, gills at the sides of the neck, long webbed paws, four limbs, going on two legs or on four.
+  No tentacles, no second head. Size: the tale is silent (question 5).
+- **How the two differ**: by their two tales and nothing else. He is "Dagon"'s (the scaled arms, the human outline, the lips);
+  she is the Innsmouth tale's (the fish's head, the gills, the white belly, the hop). Nothing in either marks a sex.
+- **The capsules stay** (3.3 m and 3.15 m in radius): the fight's measures do not move. A body of a man's outline is narrower than
+  a gourd at the legs, so each stands crouched and broad, arms hanging wide (the Deep Ones go "sometimes on four"; the thing of
+  "Dagon" is seen only from the water up), and the bake writes the zones from the parts (§9), in place of the three bands.
+
+## 11. Father Dagon (`father_dagon`, "Dagon", great old one, `boss`, fought with Mother Hydra)
+
+Where the data stands: `greatOldOnes.ts` (health 2550, damage 32; first phase `dagon_monolith` 2, `dagon_arms` 2, `dagon_wake` 1,
+`dagon_tide` 1; from half his health `dagon_monolith` 2, `dagon_arms` 1, `dagon_bellow` 1, `dagon_wade` 1, `dagon_breach` 1,
+`dagon_tide` 1); his blows in `bossMovesDream.ts`; no summons, no darkness (so that Hydra's marks on the ground can be read).
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale and weight | Verdict |
+|---|---|---|---|---|---|---|---|
+| `dagon_arms` (`sweep`: "He flings both scaled arms wide about him") | Wide close punish; 2, then 1. | Wind-up 26, arc 110 to -110, reach 1.5, power 1. | Both arms, flung out and round, as about the monolith. | None. | None. | It "flung its gigantic scaly arms" about the monolith. The tale's own act, and the death lore's words: it is kept by rule. Arms that go about a Cyclopean stone cover this arc; 26 frames is quick for 11 m, and "flung" is the tale's word for it. | **Keep.** |
+| `dagon_monolith` (`slam`: "He brings his whole weight down") | Heavy close punish that lands late; 2 in both. | Wind-up 36, radius 1, power 1.6. | Both arms raised and brought down together, the trunk following, the head bowing after them. | None. | None. | The tale gives the arms and the bow ("the while it bowed its hideous head"); a body of this weight plainly can. The late landing suits the size. | **Keep**, staged on the arms and the bow. |
+| `dagon_wake` (`wind_push`: "The water he wades through is thrown at you") | A shove at short range that a guard holds; 1, first phase only. | Wind-up 32, arc 40 to -40, reach 3, push 4, power 0.4. | One arm and its webbed hand, swept low through the flood. | The water before the hand. | The hand's sweep: the water goes where it is driven. | No word of the tale. He rises from "the dark waters", and the hands are webbed if the carvings are his kind; a hand of this size in 0.7 m of water plainly moves it. Against it: his own rise makes "only a slight churning". | **Keep** on the anatomy, the cause shown: question 10. |
+| `dagon_tide` (`tidal_surge`: "A tide comes down the lane he draws") | Ranged area, once, then a long rest; 1 in both. | Wind-up 56, the wave 6.5 m/s and 2.4 wide, lane half-width 7.5, push 3.5, power 1.15, rest 360. | His whole bulk, dropped forward into the flood on both arms. | The water before his chest. | The fall of his mass: the lane is where the water he displaces must go. | No word of the tale: nothing in it raises a wave. It stands only on a vast body in standing water. Nothing draws a lane; the line is rewritten. | **Keep, re-staged** in its cause, or cut: question 10. |
+| `dagon_bellow` (`roar`) | The mind, within 14 m; 1, second phase. | Wind-up 34, 16 frames, sanity 1. | The head, bowed, and the wide mouth. | The mouth. | The sounds. | It "gave vent to certain measured sounds. I think I went mad then". The tale's sounds are measured, a chant and not a bellow, and they are given with the head bowed. | **Keep, re-staged**: the head down, the sound measured (the sound's cue, when it is made). Question 12. |
+| `dagon_wade` (`charge`: "He wades at you, slow to start and hard to stop") | Gap-closer; 1, second phase. | Wind-up 40, lunge 6, radius 1.2, power 1.5. | The whole body, low in the water, arms forward. | None. | None. | "it darted like a stupendous monster of nightmares to the monolith": the tale's own act, and it is a dart, not a wade. The numbers hold (the wind-up is his gathering down into the water); the going is sudden. | **Re-stage** as the dart. Line rewritten. |
+| `dagon_breach` (`aoe_ring`: "He heaves up out of the water in a ring of spray") | Close area about himself; 1, second phase. | Wind-up 48, radius 3.4, power 1.3. | The whole body: down into the flood, then up. | Himself. | His rise: the ring is the water he lifts. | "the thing slid into view above the dark waters": the rise is the tale's, though there it is nearly silent ("only a slight churning"). In 0.7 m of flood an 11 m body cannot go under; he sinks to his arms and comes up. | **Keep.** The quiet rise is his arrival's; this one is a blow. |
+| `flood` (hook, both phases) | The ground: the investigator is slowed. | 0.7 m, slow 0.35. | | | | "the dark waters"; the caption's "The sea has come up into the temple." | **Keep.** |
+
+Read whole. Six of the seven stand on the tale's one sentence or on the body it gives: the arms have two (the sweep, the slam),
+the whole body two (the dart, the rise), the head and mouth one (the sounds), the hand in the water one (the wake). One, the tide,
+has no word and stands on the water alone. No part does all the work. The webbed feet have no blow, and need none: the tale never
+shows them. One act the tale does name has no blow: the hand that comes at the end ("God, that hand!") and the talons that
+"drag down"; that is question 13.
+
+**The stoop (§8).** The game opens the head after every blow of his own but the bellow (`hurt.ts`, `attacks.ts`: a blow that is
+not `special` opens at the end of its active frames, and stays open through its recovery and 24 frames more): the head zone comes
+down to within 4.5 m of the ground, a little before the face. That is the tale's own gesture: "the while it bowed its hideous
+head". So the stoop is not a pose added for the fight: each of his blows ends in the bow, most plainly the sweep (arms flung
+about, then the head down, the sentence whole) and the slam. The blows that bring the head within a blade's reach: `dagon_arms`,
+`dagon_monolith`, `dagon_wake`, `dagon_tide`, `dagon_wade`, `dagon_breach`, and a stagger or a parry. Not `dagon_bellow` today,
+though it is the one act the tale gives with the bow (question 12).
+
+**His arrival.** Today: he comes up out of the floor as he comes into view (`ARRIVAL`), to a boom and a shake at 0.3 s, the
+caption "The sea has come up into the temple.", and his recorded line. The tale: "With only a slight churning to mark its rise to
+the surface, the thing slid into view". The clip is the slide up out of the flood, the water barely moved; the shots, beats,
+words and timing are kept (§8), and the boom is reported as louder than the tale's rise. His recorded line is English
+("Come down, little land-thing"); the tale's thing gives "certain measured sounds" and no words. Recorded lines do not change
+(§1); reported. The mouth and throat move by the line's loudness.
+
+**His phase change** (half his health). The tale gives none. Proposed: the one sentence performed whole where he stands, the arms
+flung wide and round, the head bowed, the measured sounds; no new light and no change of body.
+
+**His fall.** Today's tale of it: "He bows his head once more and goes down beneath the reef", the sea rising over him. No one
+kills the thing in "Dagon"; the bow is the tale's and the going down is the reverse of its rise. **Keep.**
+
+## 12. Mother Hydra (`mother_hydra`, "The Shadow over Innsmouth", great old one, `boss`, fought with Father Dagon)
+
+Where the data stands: `greatOldOnes.ts` (health 2450, damage 33; first phase `hydra_clasp` 2, `hydra_brine` 1, `hydra_heads` 2,
+`hydra_spawn` 1; from half her health `hydra_heads` 1, `hydra_spawn` 1, `hydra_brine` 2, `hydra_clasp` 1, `hydra_spit` 1,
+`hydra_depths` 1); her blows in `bossMovesDream.ts`; her thrown thing is `tangle` (`shotForms.ts`: kelp and tendrils), her marks on
+the ground are drawn as roots (`aoeLook.ts`) and as tentacles (the kit's `tentacle_rise`).
+
+Every blow below is weighed against a tale that gives her nothing of her own. The only warrant any of them can have is the body of
+her kind (set 3 above), the dread of "Dagon" for the many, and what a body of her size in water plainly can do.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale and weight | Verdict |
+|---|---|---|---|---|---|---|---|
+| `hydra_clasp` (`grab`: "Her clasp is wide and slow") | Close punish no guard holds; 2, then 1. | Wind-up 34, reach 1.5, radius 0.7, power 1.4. | Both long webbed paws, closing. | None. | None. | "their long paws were webbed"; the many of "Dagon" would "drag down in their reeking talons". Wide and slow suits 10.5 m. | **Keep.** |
+| `hydra_heads`, `hydra_heads_2` (`tentacle_burst`, twice: "Her heads sweep one way, then back") | Wide close punish in two beats; 2, then 1. | Wind-up 30, arc 100 to -100, power 0.6, recovery 10; then wind-up 16, the arc back, 0.6. | **Re-stage:** her two long arms, one across and then the other back, in place of heads. | None. | None. | She has one head in any reading of the tale, and her kind "no more than four limbs". What the tale gives to sweep with is "their long paws" and, in the water, "flailing arms". | **Re-stage** as the paws. Line rewritten. |
+| `hydra_spawn` (`tentacle_rise`, three marks that seek: "Three of her spawn creep after your feet, then stop") | Ranged area on marks; 1 in both. | Three marks, seeking at 4 m/s, lock 28, each 1.45 m, power 0.7. | **Re-stage:** her children under the flood, their arms breaking the water, in place of tentacles. | The water at each mark. | Her call (the throat and gills working): they come to it. | She is the Mother of what "we all come from"; her kind come in "limitless swarms" and are seen swimming as "bobbing heads and flailing arms". The tale never shows her with them, and nothing in it has a tentacle. | **Re-stage** (webbed arms out of the water, no bodies added to the fight): question 9. |
+| `hydra_brine` (`pool`: "Brine spreads under you and stings") | Lingering area denial; 1, then 2. | Wind-up 32, radius 1.6, 360 frames, tick 0.3. | | | | Nothing in either tale stings, burns or poisons from the water, and nothing on her body is given to loose it. | **Replace or cut**: question 8. The tale's one act of her kind with no blow yet is the hop and its landing: "They hopped irregularly"; "the ground almost shaking with their alien-rhythmed footfalls". |
+| `hydra_spit` (`spit`, two lobbed, each leaving a pool: "She spits two at once, high") | Ranged pressure, second phase; 1. | Wind-up 36, two bolts 24 degrees apart, pools 1.3 m for 240 frames. | | | | Nothing in either tale spits or throws. The `tangle` of kelp and tendrils is no tale's. | **Cut** (question 7): ranged pressure in the fight is held by the spawn, the depths and Father Dagon's tide. |
+| `hydra_depths`, `hydra_depths_burst` (`vortex`, then a burst: "The depths of Y'ha-nthlei draw you in") | Ranged pull and its punish, once, then a long rest; 1, second phase. | Wind-up 28, pull 3 m/s within 11 m for 54 frames, rest 420; the burst wind-up 16, radius 3.8, power 1.5. | The whole body, going down into the flood; the end: both arms, flung up and out as she comes back. | Herself. | Her sinking: the water follows her down, and is thrown off as she rises. | "dive down through black abysses to Cyclopean and many-columned Y'ha-nthlei" is the going down; "drag down" is the many's in "Dagon". No whirlpool is in either tale; the pull stands on a great body sinking in water. | **Keep**, the cause shown: question 11. |
+| `flood` (hook, both phases) | The ground. | 0.7 m, slow 0.35. | | | | The pair's water. | **Keep.** |
+
+Read whole. Of her six blows two stand on her kind's body as they are (the clasp, the depths), two stand once their part is
+changed for one the tale gives (the sweep to the paws, the spawn to her children's arms), and two have nothing (the brine, the
+spit). With the hop in the brine's place every notable part of a Deep One's body has a blow: the paws two (the clasp, the sweep),
+the legs one (the hop), the whole body one (the going under), the voice one (the call that brings the spawn). The gills strike
+nothing; they move with the voice. None does all the work.
+
+**The stoop (§8).** The tale gives her no gesture. Her kind goes "sometimes on two legs and sometimes on four", so the stoop is
+her coming down onto all four after a blow, the head low before her: no bow, which is his. The blows that bring the head within a
+blade's reach today: `hydra_clasp`, `hydra_brine`, `hydra_heads_2` (the end of the chain; the first sweep does not open),
+`hydra_spawn`, `hydra_spit`, `hydra_depths_burst` (not the pull), and a stagger or a parry. After the review: the clasp, the
+second sweep, the spawn, the hop's landing, the rise from the depths.
+
+**Her arrival.** Today: she sings first, out of the water, her children answer (a chant), then her recorded line. The tale gives
+her no arrival; the voice is her kind's ("croaking, baying voices, clearly used for articulate speech"). The shots, beats, words
+and timing are kept; the clip is her rise from the flood, the throat and the gills working to the line's loudness.
+
+**Her phase change** (half her health). The tale gives none (question 14).
+
+**Her fall.** Today's tale of it: "She coils down into a whirl of the deep she rose from", turning as she goes under, and her
+brood are let go of, and rise. Nothing in the tale kills her; "Them things never died excep' they was kilt violent" is all it
+says of such a death. The going under and the turning are kept. A body with a spine and four limbs does not coil: the word is
+reported, to be rewritten with her look (§3).
+
+## The two read as one fight
+
+They fight together and strike in turn (`systems/seaBosses.ts`, `SEA_BOSSES`): one may begin a wind-up only when the other's blow
+has wholly recovered and 48 frames more have passed; after every three blows between them both hold back until the last is 150
+frames behind; the one waiting yields 0.75 m beyond the two bodies' radii. Each changes phase at half its own health, so for a
+time one may be in its second phase beside the other's first. Each is felled alone; the achievement wants both. They share no
+blow, and none of the proposals gives one's shape to the other: his arms sweep once and wide, hers in two beats; he rises in a
+ring, she hops and lands; he shoves water with a hand, she draws it down.
+
+The jobs, as the pair holds them today and after the review:
+
+| Job | First phases, today | Second phases, today | After the review |
+|---|---|---|---|
+| Close punish | His slam and sweep; her clasp and two-beat sweep. | The same, his sweep and her sweep at less weight. | The same, hers by the paws. Her sweep takes the spit's weight in her second phase. |
+| Close area | None. | His rise (`dagon_breach`); the burst that ends her depths. | The same, and her hop's landing in both phases. |
+| Gap-closer | None. | His charge. | His dart; her hop closes ground too. |
+| Ranged pressure | His wake (short) and tide; her spawn. | His tide; her spawn, spit and depths. | His wake and tide; her spawn and depths. The spit is gone. |
+| Lingering ground | Her brine. | Her brine at twice the weight, and the spit's pools. | None: no pool is left in the fight. |
+| The mind | None. | His bellow. | His measured sounds. |
+| Summons, repositioning | None. | None. | None. |
+
+Balance to be kept. The pair's 5000 health, their damage (32 and 33), the turn, the rest and the breather do not move. The pools
+are the one real loss: they are what stays on the floor through the partner's turn (`seaBosses.ts` says so), so with them gone the
+fight is plainer to read and somewhat easier, unless the hop's landing is weighed to make it up. That is measured, not guessed, when
+it is built: `tests/seaBosses.test.ts` (the two together at their standing) and `npm run audit` with `BALANCE_WRITE=1`; today the
+bot loses 0.22 of a life to him alone, 0.36 to her alone and 0.6 to the pair, and the bots must still fell them. His set keeps
+all seven blows and its weights; hers goes from six blows to five, and each of her phases keeps its total weight.
+
+Words of the game's that part from the tales, reported and not changed here: the two recorded lines apiece (speech in words, where
+the tales give sounds or nothing); the death lore's "with Father Dagon the oldest of the Deep Ones" and the bestiary's "Dagon's
+consort" (the tale says neither); the bestiary's "in a body that has not forgotten what it is to be a mother" (the tale gives no
+such body: question 4); and the monolith at the temple's centre, which in "Dagon" stands in a chasm of the risen Pacific floor
+and not under Devil Reef (the place's, not this phase's).
+
+---
+
+## For the author to decide (Phase 8)
+
+Where the rule ("highly lore accurate, don't invent anything") gives a clear answer I recommend it. Where the tale is silent I do
+not answer: those are marked **open**, and under each stands what the Phase 7 rule would decide, so that they can be settled at
+once.
+
+1. **Father Dagon's body**: the vast thing of "Dagon", not a gourd: a man's outline grown vast, two great scaled arms, a head that
+   bows. *Recommended.* **Open:** may the carved creatures' features (webbed hands and feet, wide flabby lips, glassy bulging eyes)
+   be given him? The tale shows the carvings and then the thing, and never says they are one kind.
+   By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+   act only where the tale names it): yes, those features and no others. A head and hands must be drawn, the carvings are the only
+   words the tale has for them, and the game already holds the two as one.
+2. **Open: his eyes.** "Polyphemus-like" may mean a giant, or a giant with one eye; the tale says no more. The game has two.
+   By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+   act only where the tale names it): two, kept. The tale does not say one, and the carvings have "eyes".
+3. **Open: his colour.** "Dagon" gives the thing no colour at all. The game paints him olive with purple blotches.
+   By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+   act only where the tale names it): the game's olive and its blotches, kept, on a scaled skin; he is not given the Deep Ones'
+   greyish-green, which is the other tale's.
+4. **Mother Hydra's body**: no tentacles, no second head, four limbs: the body of the kind she is mother of, as the Innsmouth tale
+   describes it, at her size; greyish-green with a white belly in place of the dark paint. *Recommended.* **Open:** whether anything
+   marks her as a mother (the bestiary's "a body that has not forgotten what it is to be a mother"), or as other than a Deep One
+   grown vast; and her eyes (the game has four).
+   By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+   act only where the tale names it): nothing marks it. She is a Deep One's body at her size and no part is added. Two eyes: the
+   head is a fish's, and a second pair would be a part the tale does not give. The bestiary note is rewritten on Zadok's sentence
+   when her look is built (§3); her recorded lines stay.
+5. **Sizes.** His 11 m stands on the tale (the whale "but little larger than himself"). *Recommended: kept.* **Open:** hers; the
+   tale gives none.
+   By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+   act only where the tale names it): 10.5 m, kept, and both capsules with it.
+6. **Her heads become her paws**: `hydra_heads` and its second beat are struck by her two long webbed arms, one and then the
+   other; same numbers; the line rewritten. *Recommended* (a re-staging, listed because the blow's name and line both change).
+7. **Her spit is cut**, with the pools it leaves and the `tangle` it throws; its weight in her second phase to the sweep of her
+   paws. *Recommended*: nothing in either tale spits or throws, and the fight's ranged pressure is held by three other blows.
+8. **Her brine**: no word of either tale. Replace it or cut it; I recommend one of the two and the choice is yours. **Open:**
+   which. Replaced, it is the hop: she leaps and lands, and the blow is the ground about her landing, at the brine's weight in
+   both phases. Cut, its weight goes to the spawn.
+   By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+   act only where the tale names it): replaced by the hop. The tale names the act for her kind twice ("They hopped irregularly";
+   "the ground almost shaking with their alien-rhythmed footfalls"), and without it her legs have no blow. No pool is kept.
+9. **Her spawn**: the marks stay, drawn as her children's webbed arms breaking the water, not tentacles or roots. *Recommended.*
+   **Open:** may her children strike in her fight at all? The tale makes her their mother and never shows her among them.
+   By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+   act only where the tale names it): kept as the game has it, three marks and no bodies; only the arms are seen, as the tale sees
+   them in the water, and nothing more of them is shown.
+10. **His water** (`dagon_wake`, `dagon_tide`): no word of the tale; both stand on a vast body in standing water, which the rule
+    allows (a blow the body plainly can strike). Keep both with their causes shown (the hand's sweep; the fall of his bulk), the
+    tide's line rewritten. *Recommended.* **Open:** whether two blows on no words are one too many, and the tide is cut.
+    By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+    act only where the tale names it): both kept. The tale does not contradict them, nothing is shown but the water he moves, and
+    with her spit gone the tide is the fight's only blow at long range that is not on marks.
+11. **Her depths**: the pull is kept, its cause her going under and the water following; the burst is her rising. *Recommended.*
+    **Open:** the whirl. Neither tale has a whirlpool.
+    By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+    act only where the tale names it): the blow and its numbers kept; the water is drawn going down after her and no funnel or
+    spiral is added to it.
+12. **The bow and the sounds**: his bellow is given with the head bowed and the sound measured, as the tale has it. *Recommended.*
+    **Open:** should the head zone open during it, as it does after his other blows? Today a `special` blow opens nothing; opening
+    it is a change to the fight, not to the picture.
+    By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+    act only where the tale names it): no. The pose is the tale's; when a blade may reach the head is the game's own system and
+    stays as it is.
+13. **Open: his hand.** "God, that hand!" and the talons that "drag down" are in the tale, and he has no seizing blow.
+    By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+    act only where the tale names it): no new blow. The tale gives the hand to what comes unseen to the door and the talons to a
+    dream of the many, not to the thing at the monolith; in this fight the seizing is her clasp, and a second would be a shared
+    blow.
+14. **The phase changes.** His: the tale's one sentence performed whole (the arms flung round, the head bowed, the sounds).
+    *Recommended.* **Open:** hers; the tale gives her no gesture.
+    By the Phase 7 rule (where the tale is silent show nothing new, keep what the game has if the tale does not contradict it, add an
+    act only where the tale names it): she drops to all four and gives her kind's voice, the gills working; no light, no change of
+    body, nothing new.
+15. **The words that part from the tales** (listed under "The two read as one fight"): recorded lines stay (§1); the unrecorded
+    words that describe a look or a motion (her bestiary note; "coils" in her death lore; the three changed lines of the blows) are
+    rewritten when the looks are built (§3); the rest are reported and left. *Recommended.*
+
+## Decided (2026-12-06, Phase 8)
+
+The author: "continue with the next phase", having twice left a phase's choices to the rule ("go", Phase 6; "go with all your
+recommendations, and decide all the open ones", Phase 7). So the recommended parts stand as written above and each open one is
+settled as its "By the Phase 7 rule" line says. The two replaces and cuts of a horror's blow are the author's to overturn (§14):
+they are items 7 and 8 below.
+
+1. **Father Dagon** is the vast thing of "Dagon": a man's outline grown vast, two great scaled arms, a head that bows; with the
+   carvings' features and no others (webbed hands and feet, wide flabby lips, glassy bulging eyes). Not a gourd.
+2. **His eyes**: two, kept.
+3. **His colour**: the game's olive and blotches, kept, on a scaled skin.
+4. **Mother Hydra** is a Deep One's body at her size: no tentacles, no second head, four limbs, greyish-green with a white belly,
+   two eyes; nothing marks her a mother. Her bestiary note is rewritten on Zadok's sentence; her recorded lines stay.
+5. **Sizes**: his 11 m and her 10.5 m kept, both capsules with them.
+6. **Her heads become her paws**: `hydra_heads` and its second beat by her two webbed arms; same numbers; the line rewritten.
+7. **Her spit is cut** (`hydra_spit`, its pools, the `tangle` shot form); its second-phase weight to the sweep of her paws.
+8. **Her brine is replaced by the hop** (`hydra_brine`): she leaps and lands, the blow the ground about her landing, at the
+   brine's weight in both phases; no pool kept.
+9. **Her spawn**: three marks, no bodies; drawn as her children's webbed arms breaking the water.
+10. **His water** (`dagon_wake`, `dagon_tide`): both kept, their causes shown (the hand's sweep; the fall of his bulk); the tide's
+    line rewritten.
+11. **Her depths**: blow and numbers kept; the water goes down after her; no funnel or spiral.
+12. **His bellow**: head bowed, the sound measured; the head zone does not open during it (`hurt.ts` unchanged).
+13. **His hand**: no new blow.
+14. **The phase changes**: his, the tale's one sentence performed whole; hers, she drops to all four and gives her kind's voice.
+15. **Words**: recorded lines stay; the unrecorded words that describe a look or a motion are rewritten when the looks are built;
+    the rest are reported and left.
