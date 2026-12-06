@@ -155,12 +155,26 @@ function spread(g: Game, e: Entity, w: Wave): void {
   if (w.r >= w.reach) g.ecs.despawn(e);
 }
 
-/** Where a swept beam runs on this frame of its move: from the body out along its turning line, cut short by walls. */
+/** Metres over the ground a beam stands that rises at the heart of a fight: clear of the rim of a well there (world/arenaPlace.ts: 0.9 m). */
+const HEART_HEIGHT = 1.1;
+
+/**
+ * Where a blow is done from (2026-12-06): the body, or, for one that stands at the `heart` of its horror's fight (the Colour's shaft
+ * out of the well's mouth, its drawing toward the well), the middle of the arena it holds; the body still, where it holds none.
+ */
+export function blowOrigin(g: Game, id: Entity, heart?: boolean): V3 {
+  const at = g.ecs.c.transform.get(id)!.pos;
+  const arena = heart ? g.ecs.c.fight.get(id)?.arena : undefined;
+  return arena ? { x: arena.x, y: g.world.ground(arena.x, arena.z), z: arena.z } : at;
+}
+
+/** Where a swept beam runs on this frame of its move: from the body (or the fight's heart) out along its turning line, cut short by walls. */
 export function beamLine(g: Game, id: Entity, sw: SweepDef, frame: number, arm = 0): { from: V3; to: V3 } {
   const tr = g.ecs.c.transform.get(id)!;
   const t = (frame - sw.window[0] + 0.5) / (sw.window[1] - sw.window[0]);
   const yaw = tr.yaw + arm * Math.PI * 2 / (sw.arms ?? 1) - (sw.arc[0] + (sw.arc[1] - sw.arc[0]) * Math.min(1, Math.max(0, t))) * DEG;
-  const from = { x: tr.pos.x, y: tr.pos.y + BEAM_HEIGHT, z: tr.pos.z };
+  const at = blowOrigin(g, id, sw.heart);
+  const from = { x: at.x, y: at.y + (at === tr.pos ? BEAM_HEIGHT : HEART_HEIGHT), z: at.z };
   const far = { x: from.x + Math.sin(yaw) * sw.length, y: from.y, z: from.z + Math.cos(yaw) * sw.length };
   const k = raycast(g.world, from, far);
   return { from, to: { x: from.x + (far.x - from.x) * k, y: from.y, z: from.z + (far.z - from.z) * k } };
@@ -192,10 +206,10 @@ function barrage(g: Game, id: Entity, a: Actor, b: BarrageDef): void {
   }
 }
 
-/** The vortex draws in whatever stands in its reach (not what is already at its heart). */
-function pull(g: Game, id: Entity, p: { speed: number; range: number }): void {
+/** The vortex draws in whatever stands in its reach (not what is already at its heart), toward the body or toward the heart of its fight. */
+function pull(g: Game, id: Entity, p: { speed: number; range: number; heart?: boolean }): void {
   const c = g.ecs.c;
-  const at = c.transform.get(id)!.pos;
+  const at = blowOrigin(g, id, p.heart);
   const heart = (c.body.get(id)?.radius ?? 0.5) + 0.8;
   for (const t of targetsOf(g, id)) {
     const tp = c.transform.get(t)!.pos;

@@ -28,6 +28,7 @@ ${DEATH_MODEL_VERT}
 void main() {
   int row = int(aRow + 0.5);
   vBody = texelFetch(uBones, ivec2(0, row), 0);
+  vBody.y = skinGhost(row, aPart, vBody.y); // (a part shown or hidden of itself casts as it is drawn: render/models/modelShows.ts)
   vOwn = texelFetch(uBones, ivec2(2, row), 0);
   vec4 place = texelFetch(uBones, ivec2(3, row), 0);
   vec3 at, nrm;

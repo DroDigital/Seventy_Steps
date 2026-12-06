@@ -72,3 +72,18 @@ New work adds its line here, not to CLAUDE.md.
   `modelFormat.ts`; tests/modelDrape.test.ts (a body made in the test), tests/modelDrapeBuilt.test.ts (the three built robes through
   every clip). `tools/creatures/hitsay.py` (what the self-hit gate's measure is judged and said as, out of `selfhit.py`: the faults,
   the meta's record, a clip's lines; a touch too brief to see a note, `BRIEF`, `BRIEF_DEPTH`).
+- Phase 7's four (2026-12-06): `tools/creatures/creatures/colour_out_of_space*.py` (a `form`: licks of vapour, its clips, a clip per
+  blow, its page), `voice_in_the_tomb*.py` (a `form` with no figure: slabs, aperture, wire, gases; `model.rooted`),
+  `algol_light_being*.py` (the Brother of Light, a `form` of white strands), `the_unnamable*.py` (soft, never seen whole: `unseen()`
+  tells the game what shows and when); their models in `public/creatures/models`, their sheets in `docs/creature_models/<id>.md`.
+  `systems/strikes.ts` `blowOrigin`: a blow done from the heart of its fight (`sweep.heart`, `pull.heart`: the Colour's shaft and
+  drawing at the well; `tests/wellBlows.test.ts`). `data/formTuning.ts` `FORM_FX.kinds`: a form's own matter over the mist, read by
+  `render/models/formViews.ts`. `render/models/modelShows.ts`: a body never seen whole (the model's `unseen`, each part's opacity
+  eased by its clips into the row's part table, `skinGhost` in `shaders/skin.ts`; `UNSEEN` in `data/creatureFx.ts`;
+  `tests/modelShows.test.ts`). The mark look `rubble` (`data/moves.ts`, `render/matterLook.ts`, `render/matterFx.ts`).
+- The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
+  body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
+  `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings
+  cut into a part), `render/figureSkinMath.ts` (the vertex stage's blend written again for tests), `render/figureBones.ts` (a
+  figure's own float texture of joints, written as its mesh is drawn), `render/shaders/figureSkin.ts` (`FIGURE_SKIN`, the world's
+  vertex stage only); `tests/figureSkin.test.ts`, `figureSkinBend.test.ts`, `figureSkinPoses.ts`; `docs/player_6c_*.png`.

@@ -52,7 +52,7 @@ export interface ModelPlayer {
   /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. */
   act(name: string, time: number): void;
   /** What is playing, for the debug read-out. */
-  readonly state: { clip: string; frame: number; walk: number; run: number; turn: number };
+  readonly state: { clip: string; frame: number; walk: number; run: number; turn: number; act: { clip: string; frame: number } | null };
 }
 
 /** A move's frame as its clip's: straight through the strike markers where the clip and the move both have them. */
@@ -93,7 +93,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const slide = new Float32Array(n * 3 + 4); // and its offset's, and its morphs' (a soft body's)
   let slideDecay: Decay = NO_DECAY;
   let blendAt = -Infinity;
-  const state = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0 };
+  const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
 
   const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
     for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name); // (a loop that wrapped passes what lies beyond its end and before its start)
@@ -220,11 +220,13 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
           layPose(out, from, layer, input.kind === 'reaction' ? 0.4 : 1);
         }
       }
+      state.act = null;
       if (acting) { // an act of its own, laid over whatever plays: on and off quickly, its frames at the game's sixty a second
         const age = time - acting.at;
         const f = age * 60;
         if (f >= acting.clip.frames || input.kind === 'death') acting = null;
         else {
+          state.act = { clip: acting.clip.name, frame: f };
           sampleClip(acting.clip, 0, from);
           sampleClip(acting.clip, f, layer);
           layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));

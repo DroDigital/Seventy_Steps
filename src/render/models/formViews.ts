@@ -55,14 +55,15 @@ export function createFormViews(g: Game, halo: Halo, fx?: Particles): FormViews 
     if (blow) b.blows.push({ points: blow.points, dx: blow.dx, dy: blow.dy, dz: blow.dz, width: PARTED[blow.kind] });
   });
 
+  const matterOf = (kind: string | undefined) => ({ ...FORM_FX.mist, accent: undefined, glow: false, ...(kind ? FORM_FX.kinds[kind] : undefined) }); // the mist, or the form's own kind of it
   const mist = (x: number, y: number, z: number, d: FormDraw, burst: number): void => {
-    const m = FORM_FX.mist;
+    const m = matterOf(formOf(d.model).layers.matter?.kind);
     const r = (a: number, b: number): number => a + (b - a) * Math.random();
     fx!.spawn({
       x: x + r(-0.04, 0.04), y: y + r(-0.04, 0.04), z: z + r(-0.04, 0.04),
       vx: r(-0.12, 0.12) * (1 + burst), vy: r(0.02, 0.14) * (1 + burst), vz: r(-0.12, 0.12) * (1 + burst),
-      life: r(m.life[0], m.life[1]) * (1 + 0.4 * burst), size: r(m.size[0], m.size[1]) * d.scale, grow: m.grow, color: [...m.colour] as [number, number, number],
-      alpha: m.alpha * d.look.opacity, drag: 0.6, gravity: -0.03, drift: 1,
+      life: r(m.life[0], m.life[1]) * (1 + 0.4 * burst), size: r(m.size[0], m.size[1]) * d.scale, grow: m.grow, color: [...(m.accent && Math.random() < 0.25 ? m.accent : m.colour)] as [number, number, number],
+      alpha: m.alpha * d.look.opacity, drag: 0.6, gravity: -0.03, drift: 1, ...(m.glow && { glow: true }),
     });
   };
 
@@ -102,9 +103,10 @@ export function createFormViews(g: Game, halo: Halo, fx?: Particles): FormViews 
       if (!fx) return;
       const [bx, by, bz] = [d.rows[d.o + 12], d.rows[d.o + 13], d.rows[d.o + 14]]; // (where it stands: modelViews.ts writes it)
       const near = Math.hypot(bx - d.eye.x, bz - d.eye.z) < FORM_FX.mist.reach;
+      const matter = matterOf(laid.layers.matter?.kind);
       if (gone > 0 && !b.burst) { // it dies: all of it goes up as mist
         b.burst = true;
-        for (let k = 0; k < FORM_FX.mist.death; k++) {
+        for (let k = 0; k < matter.death; k++) {
           const tip = laid.tips[k % laid.tips.length];
           pointOn(d.mats, 0, tip.bone, tip.at, Q);
           const t = Math.random();
@@ -112,7 +114,7 @@ export function createFormViews(g: Game, halo: Halo, fx?: Particles): FormViews 
         }
       }
       if (!near) return;
-      const chance = FORM_FX.mist.rate * d.dt * (1 + 3 * gone);
+      const chance = matter.rate * d.dt * (1 + 3 * gone);
       for (const tip of laid.tips) {
         if (budget <= 0 || Math.random() > chance) continue;
         budget--;

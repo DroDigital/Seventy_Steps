@@ -54,7 +54,7 @@ export interface VolleyDef {
 }
 
 /** What a burst of marked ground is made of (round 70): the picture and the sound of it, and what it leaves. */
-export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift';
+export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble';
 
 /**
  * Where marked ground lies (round 70): in a ring about the target, as a shower over the whole court, in lines out from the attacker, or creeping after the target until it locks.
@@ -116,6 +116,7 @@ export interface SweepDef {
   damage: number;
   poise: number;
   arms?: number; // simultaneous evenly spaced rays; each target can be hit only once per sweep
+  heart?: boolean; // 2026-12-06: it stands at the heart of its horror's fight (the Colour's shaft, out of the well's mouth), not at the body
 }
 
 /** Bolts loosed every few frames in several directions at once, the pattern turning as it goes (the barrage). */
@@ -171,7 +172,7 @@ export interface MoveDef {
   cloud?: CloudDef;
   sweep?: SweepDef;
   barrage?: BarrageDef;
-  pull?: { window: Window; speed: number; range: number }; // draws hostiles in range toward the attacker (m/s)
+  pull?: { window: Window; speed: number; range: number; heart?: boolean }; // draws hostiles in range toward the attacker (m/s), or (`heart`, 2026-12-06) toward the heart of its fight (the Colour's well)
   then?: string; // a creature's chain: the move it runs straight into as this one ends
   open?: number; // from this frame a colossus recovers, stooped, its head down within a blade's reach (hurt.ts; round 24)
 }

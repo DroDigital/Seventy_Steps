@@ -10,7 +10,7 @@ import { FLIGHT, SHAPES } from '../src/render/shotShapes';
 const greenOrb = (id: string): boolean => {
   const look = shotLook(id);
   const c = look.color;
-  return look.form === 'orb' && c[1] > 0.75 && c[1] > c[0] + 0.3 && c[0] < 0.4;
+  return (look.form as string) === 'orb' && c[1] > 0.75 && c[1] > c[0] + 0.3 && c[0] < 0.4;
 };
 
 /** Every attack a creature can choose, in its list or in any phase of its script. */
@@ -27,8 +27,7 @@ describe('shot looks', () => {
     expect(ENTITIES.filter((e) => greenOrb(e.id)).map((e) => e.id)).toEqual([]);
     expect(shotLook('yog_sothoth').form).toBe('globes');
     expect(shotLook('yog_sothoth').color).toEqual(ANOMALY.green);
-    expect(shotLook('colour_out_of_space').form).toBe('orb');
-    expect(shotLook('colour_out_of_space').color[0]).toBeGreaterThan(shotLook('colour_out_of_space').color[1]);
+    expect(SHOTS.colour_out_of_space, 'the Colour throws nothing (2026-12-06: its globules cut, the seed is no shot)').toBeUndefined();
     expect(shotLook('mi_go').color).not.toEqual(ANOMALY.green);
     expect(shotLook('yithian').color).not.toEqual(ANOMALY.green);
   });

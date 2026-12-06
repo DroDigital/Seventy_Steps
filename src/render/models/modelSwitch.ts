@@ -10,13 +10,14 @@ import type { ModelRecipe } from '../../data/schema';
 
 export type ModelFilter = 'nearest' | 'bilinear';
 
-export const MODELS: { on: boolean; all: boolean; filter: ModelFilter; detail: number; shadows: boolean; dual: number; volumes: boolean } = {
+export const MODELS: { on: boolean; all: boolean; filter: ModelFilter; detail: number; shadows: boolean; dual: number; volumes: boolean; whole: boolean } = {
   on: true, // any model may be drawn (false: `?models=off`)...
   all: false, // ...every creature's that has one, or only the approved
   filter: 'nearest',
   detail: 1, // the quality ladder's (render/autoQuality.ts): how far each level of detail reaches, x this
   shadows: true, // and whether a model is drawn into the shadow maps
   volumes: false, // the lab's overlay is on: each body keeps its parts' capsules as drawn (ui/fxVolumes.ts)
+  whole: false, // for the proof's pictures alone: a body never seen whole (modelShows.ts) is drawn whole (tools/creature_shots.mjs --whole)
   dual: 1, // how far a bend is blended as dual quaternions, which keep a limb's girth (0: matrices, which draw a folded joint thin)
 };
 

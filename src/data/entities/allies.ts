@@ -34,9 +34,9 @@ export const ALLIES = tier('ally', [
     stats: st(1200, 120, 26, 2.6, 0, 0), drops: { echoes: 0 }, insightOnSight: 1,
   },
   {
-    id: 'algol_light_being', name: 'The Light-Being from Algol', source: 'Beyond the Wall of Sleep', regions: ['hub'], canonLooks: false,
-    sprite: { silhouette: 'orb', palette: 'bone', scale: 2.6, eyes: 0, glow: 'green' },
-    behavior: { archetype: 'ally', params: { range: [4, 9], hover: 1.5 }, attacks: ['beam', 'projectile'] },
+    id: 'algol_light_being', name: 'The Brother of Light', source: 'Beyond the Wall of Sleep', regions: ['hub'], canonLooks: false,
+    sprite: { silhouette: 'orb', palette: 'bone', scale: 2.6, eyes: 0, glow: 'green' }, model: { asset: 'algol_light_being' }, // a luminous thing of no human shape, white: light and its trailing strands (docs/creature_models/algol_light_being.md)
+    behavior: { archetype: 'ally', params: { range: [4, 9], hover: 1.5 }, attacks: ['brother_burning'] }, // (2026-12-06: its thrown bolt cut, its share to the beam, its own: data/bossMovesFirst.ts)
     stats: st(2000, 1000, 50, 4, 0, 0), drops: { echoes: 0 }, insightOnSight: 2,
   },
   {

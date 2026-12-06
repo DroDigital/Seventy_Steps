@@ -37,7 +37,7 @@ nothing in its way.
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 265 | 224 | 4 | 0.46 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 76 | 261 | 240 | 4 | 0.42 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
-| 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 109 | 545 | 256 | 5 | 0.71 | 0 |
+| 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 44 | 354 | 272 | 5 | 0.43 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 58 | 346 | 272 | 5 | 0.42 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
@@ -94,7 +94,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 3 | The Outsider | 30/30/30 | 10 | 1150 | 7 | 16 | 640 | 4 | 0.01 | 0 |
 | 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 5 | 30 | 640 | 4 | 0.02 | 0 |
 | 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 10 | 38 | 640 | 5 | 0.02 | 0 |
-| 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 10 | 87 | 640 | 5 | 0.05 | 0 |
+| 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 9 | 70 | 640 | 5 | 0.04 | 0 |
 | 7 | The Hound | 30/30/30 | 10 | 1450 | 8 | 75 | 640 | 5 | 0.04 | 0 |
 | 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 9 | 92 | 640 | 5 | 0.05 | 0 |
 | 9 | The Unnamable | 30/30/30 | 10 | 2000 | 10 | 52 | 640 | 6 | 0.02 | 0 |
@@ -150,7 +150,7 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 265 | 224 | 4 | 0.46 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 76 | 261 | 240 | 4 | 0.42 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
-| 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 109 | 545 | 256 | 5 | 0.71 | 0 |
+| 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 44 | 354 | 272 | 5 | 0.43 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 58 | 346 | 272 | 5 | 0.42 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |

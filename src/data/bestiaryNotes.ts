@@ -70,7 +70,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   shunned_house_entity: 'In the cellar of the shunned house, a yellowish vapour with a human shape, and beneath it a mass that fed on whatever lived above. Fire and acid were not wasted.',
   lilith: 'Lilith of the Red Hook ritual, bride of the Devil, in the shape of a woman who is not quite alive, whom Suydam brought from the East to marry on the night of the ceremony.',
   zann_window_thing: 'A chaos of music-fed darkness beyond a mansard window in the Rue d\'Auseil, at the end of a street no one has found since. A viol held it back for years. The viol has stopped.',
-  voice_in_the_tomb: 'At the foot of the tomb a voice says: "I am dead, and I am here. I am down here, where it is warm." It is, I think, the worst voice.',
+  voice_in_the_tomb: 'From the open tomb a voice wells up: deep, hollow, gelatinous, remote, unearthly, inhuman, disembodied. It says one thing: "YOU FOOL, WARREN IS DEAD!" It is, I think, the worst voice.',
   high_priest: 'The High Priest Not to Be Described wears a yellow silk mask over a face no one has seen, and sits in a stone monastery on the cold waste of Leng, and plays a flute. One does not look at the hands.',
   colossus_pyramids: 'Under the pyramids, in the shaft below the Sphinx, the many-headed colossus that the mummies serve. Houdini saw its hands and fainted; the Egyptian priests are not surprised.',
   martins_beach_horror: 'What was washed up on the sand at Martin\'s Beach: vast, dying in the sun, not quite the shape of a whale. The children who touched it dreamed of it. They still do.',
@@ -109,6 +109,6 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   cats_of_ulthar: 'The cats of Ulthar, who have stood between the town and its enemies since the cottager and his wife. They will not hurt you if you have not hurt them.',
   pickman: 'Richard Upton Pickman, painter of Boston, who disappeared and came back as one of the things he painted. Good company, in his way, and keeps a fine studio.',
   nasht_kaman_thah: "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.",
-  algol_light_being: 'The Light-Being from Algol comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.',
+  algol_light_being: 'The Brother of Light comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.',
   yithian_archivist: 'An archivist of the Great Race, set to keep the Archives, with the gentle manner of one who has seen every age of the Earth and found them equally interesting.',
 };

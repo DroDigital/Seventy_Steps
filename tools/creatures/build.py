@@ -227,6 +227,8 @@ def main():
         meta['cadence'] = mod.CADENCE
     if hasattr(mod, 'RUN'):  # the speeds over which its walk becomes its run, if not a man's (MODEL_PLAY.run)
         meta['run'] = list(mod.RUN)
+    if hasattr(mod, 'unseen'):  # a body never seen whole: the parts not drawn but when a clip shows them, and each clip's showings (render/models/modelShows.ts)
+        meta['unseen'] = mod.unseen()
     caps = capsules(mod, sk, clay)
     meta['sever'] = dict(getattr(mod, 'SEVER', {}))
     assert len(mod.PARTS) <= 20 and set(meta['sever']) <= set(mod.PARTS), 'at most twenty parts, and only a part is severed'

@@ -16,7 +16,7 @@ export const SHOT_FORMS = [
   // eyes and faces
   'eyeball', 'trilobe', 'mask', 'lens',
   // the cast and the conjured
-  'orb', 'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
+  'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
@@ -61,12 +61,10 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   high_priest: one('mask'), // the yellow silk mask he is never without
   yekubian: one('lens'), // the crystal lens through which the Yekubians reach over the gulf
   // the cast and the conjured
-  colour_out_of_space: one('orb'), // the globule that was not of this earth
   yog_sothoth: one('globes'), // "a congeries of iridescent globes"
   elder_thing: one('pentastar'), // the five-pointed head
   yithian: one('helix'), // the Great Race's tubular weapons: a coil of lightning
   yithian_archivist: one('helix'),
-  algol_light_being: one('flare'), // the star Algol's light, in rays
   venusian_man_lizard: one('crystal'), // the crystal walls of Eryx
   great_ones: one('crag'), // gods of the earth throw its stone
   // what a sorcerer made or kept

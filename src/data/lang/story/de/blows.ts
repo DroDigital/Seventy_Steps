@@ -39,13 +39,13 @@ export const DE_BLOWS: StoryTable = {
     "The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.": "Die Seele wird aus dem Leib zu ihm hingezogen. Lauft aus dem Sog, dann rollt, wenn er bricht.",
   },
   colour_out_of_space: {
-    "The shaft of colour strikes twice where you stand, the second a breath after the first. Move, and move again.": "Die Säule aus Farbe schlägt zweimal ein, wo ihr steht, die zweite einen Atemzug nach der ersten. Bewegt euch, und bewegt euch wieder.",
+    "The shaft of colour stands up out of the well and sweeps the yard round, then back. Roll through it each time it comes.": "Der Strahl aus Farbe steht aus dem Brunnen auf und fegt rings über den Hof, dann wieder zurück. Rollt jedes Mal hindurch, wenn er kommt.",
     "The ground under you goes grey and wrong. Step off it, and stay off it: it lingers.": "Der Boden unter euch wird grau und falsch. Tretet herunter, und bleibt herunter: Es hält an.",
     "It blooms outward in a ring of colour. Be beyond it, or roll as it swells.": "Es blüht in einem Ring aus Farbe nach außen. Seid jenseits davon, oder rollt, wenn er anschwillt.",
-    "The grey dust drifts after you and eats at the body. Keep ahead of it; it is slow.": "Der graue Staub treibt euch nach und frisst am Leib. Bleibt ihm voraus; er ist langsam.",
-    "Globules of the colour drift out wide and slow. The gaps are narrow: weave, do not run.": "Kügelchen der Farbe treiben weit und langsam hinaus. Die Lücken sind schmal: Webt euch hindurch, rennt nicht.",
+    "A piece of the colour comes away and drifts after you, cold and wet, and it burns. Keep ahead of it; it is slow.": "Ein Stück der Farbe löst sich und treibt euch nach, kalt und nass, und es brennt. Bleibt ihm voraus; es ist langsam.",
     "It flickers to your side and flares. Roll out of it as it brightens.": "Es flackert an eure Seite und flammt auf. Rollt hinaus, wenn es heller wird.",
     "Two arms of the column sweep at once, opposite. Roll through the near one as it passes.": "Zwei Arme der Säule fegen zugleich, einander gegenüber. Rollt durch den nahen, wenn er vorüberzieht.",
+    "It draws you toward the well, and the shaft comes up out of it after. Run against the pull, and be ready to roll.": "Es zieht euch zum Brunnen hin, und danach steigt der Strahl aus ihm auf. Lauft gegen den Sog an, und seid bereit zu rollen.",
   },
   keziah_mason: {
     "She steps out of an angle with the knife. Turn as she goes, and guard the cut.": "Sie tritt mit dem Messer aus einem Winkel. Dreht euch, wenn sie geht, und blockt den Schnitt.",
@@ -67,11 +67,11 @@ export const DE_BLOWS: StoryTable = {
   },
   the_unnamable: {
     "It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.": "Es hat keine Gestalt, und sein Griff ist weit. Rollt früh weg; die Deckung ist ihm nichts.",
-    "It lashes round from one side of you to the other. Roll toward the side it came from.": "Es peitscht von einer Seite eurer zur anderen herum. Rollt zu der Seite, von der es kam.",
+    "Its bulk threshes round, a split hoof and claws flung out of it. Roll toward the side they came from.": "Seine Masse drischt herum, ein gespaltener Huf und Klauen fahren aus ihr hervor. Rollt zu der Seite, von der sie kamen.",
     "A sudden shriek out of nothing takes the mind. Steady yourself.": "Ein jäher Schrei aus dem Nichts nimmt den Geist. Fasst euch.",
-    "The old boards burst up about you, one after another. Keep moving between them.": "Die alten Dielen brechen um euch herauf, eine nach der anderen. Bleibt zwischen ihnen in Bewegung.",
+    "Its threshing shakes loose bricks and plaster down about you, one after another. Keep moving between them.": "Sein Dreschen schüttelt lose Ziegel und Putz um euch herab, einen nach dem anderen. Bleibt zwischen ihnen in Bewegung.",
     "It rushes the length of the room, unseen. Step aside when the air moves.": "Es stürmt ungesehen durch den ganzen Raum. Tretet beiseite, wenn sich die Luft bewegt.",
-    "It draws you into itself. Run out of the pull, then roll as it closes.": "Es zieht euch in sich hinein. Lauft aus dem Sog, dann rollt, wenn es sich schließt.",
+    "It draws you into itself. Run out of the pull, then roll as its horns come.": "Es zieht euch in sich hinein. Lauft aus dem Sog, dann rollt, wenn seine Hörner kommen.",
   },
   black_man: {
     "He looks at you a long while, and the mind gives. Break his sight.": "Er sieht euch lange an, und der Geist gibt nach. Brecht seine Sicht.",
@@ -106,7 +106,10 @@ export const DE_BLOWS: StoryTable = {
   },
   voice_in_the_tomb: {
     "The voice from the tomb takes the mind. Steady yourself, and do not linger near it.": "Die Stimme aus der Gruft nimmt den Geist. Fasst euch, und verweilt nicht in ihrer Nähe.",
-    "Something reaches up out of the tomb, slowly. Roll back from it; no guard holds it.": "Etwas greift langsam aus der Gruft herauf. Rollt davon zurück; keine Deckung hält es.",
+    "Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.": "Miasmatische Gase strömen aus der offenen Gruft herauf. Weicht vor ihnen zurück, und bleibt fern, bis sie sich lichten.",
+  },
+  algol_light_being: {
+    "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Der Bruder des Lichts verbrennt, was ihm im Weg steht. Er ist nicht euer Feind; bleibt aus der Bahn seines Lichts.",
   },
   edward_hutchinson: {
     "Two bolts, one on the heels of the other. Step off the line, and stay off it.": "Zwei Geschosse, eines dicht hinter dem anderen. Tretet aus der Bahn, und bleibt draußen.",

@@ -12,7 +12,7 @@ export type BeamPattern = (typeof BEAM_PATTERNS)[number];
 export const BEAM_STYLES: Readonly<Record<string, BeamPattern>> = {
   azathoth: 'fracture', // the blind god's rays break into shifting, dithered facets
   colour_out_of_space: 'prism', // the colour that was not of this earth, in its bands
-  algol_light_being: 'prism',
+  algol_light_being: 'plain', // "my brother of light": plain light, nothing added (2026-12-06; it was the prism's bands)
   nodens: 'prism',
   yog_sothoth: 'braid', // strands of the spheres' light, woven
   umr_at_tawil: 'braid',

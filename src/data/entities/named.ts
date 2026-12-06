@@ -10,8 +10,8 @@ import { ph, phases, scripted, st, tier } from './kit';
 export const NAMED = tier('named', [
   {
     id: 'colour_out_of_space', name: 'The Colour Out of Space', source: 'The Colour Out of Space', regions: ['arkham'], canonLooks: false,
-    sprite: { silhouette: 'orb', palette: 'pallid', scale: 5, eyes: 0, glow: 'magenta', outside: true },
-    ...scripted('boss', phases(ph(1, { colour_shaft: 2, colour_well: 2, colour_bloom: 1, colour_blight: 1 }, { hooks: ['camera_warp'] }), ph(0.5, { colour_shaft: 2, colour_well: 1, colour_bloom: 2, colour_globules: 2, colour_flicker: 1, colour_column: 2, colour_blight: 1 }, { hooks: ['camera_warp'] }))),
+    sprite: { silhouette: 'orb', palette: 'pallid', scale: 5, eyes: 0, glow: 'magenta', outside: true }, model: { asset: 'colour_out_of_space' }, // no orb: a shapeless luminous vapour, the bodiless plan (docs/creature_models/colour_out_of_space.md)
+    ...scripted('boss', phases(ph(1, { colour_shaft: 2, colour_well: 2, colour_bloom: 1, colour_blight: 1 }, { hooks: ['camera_warp'] }), ph(0.5, { colour_shaft: 2, colour_well: 1, colour_bloom: 2, colour_flicker: 1, colour_column: 4, colour_blight: 1, colour_draw: 1 }, { hooks: ['camera_warp'] }))), // (2026-12-06, decided: the globules cut, their weight to the column; the drawing added, docs/CREATURE_REVIEWS.md §7)
     stats: st(1300, 400, 22, 3, 4, 10), resist: ['slash', 'blunt', 'shot'], drops: { echoes: 3000 }, insightOnSight: 2, // (round 97, asked back: health 1150 to 2400, its pre-history value; round 12 had it at 2400 before the 0.9 × hp^0.9 compression to 1000)
   },
   {
@@ -100,7 +100,7 @@ export const NAMED = tier('named', [
   },
   {
     id: 'the_unnamable', name: 'The Unnamable', source: 'The Unnamable', regions: ['arkham'], canonLooks: false,
-    sprite: { silhouette: 'blob', palette: 'rubber', scale: 3.2, eyes: 6, tentacles: 5 },
+    sprite: { silhouette: 'blob', palette: 'rubber', scale: 3.2, eyes: 6, tentacles: 5 }, model: { asset: 'the_unnamable' }, // a soft body never seen whole: a shimmer, and the part that strikes (2026-12-06, docs/creature_models/the_unnamable.md); its model has no tentacles
     ...scripted('invisible_stalker', phases(ph(1, { unnamable_engulf: 2, unnamable_lash: 1, unnamable_shriek: 1, unnamable_boards: 1 }), ph(0.5, { unnamable_engulf: 1, unnamable_lash: 2, unnamable_shriek: 1, unnamable_rush: 1, unnamable_maw: 1 }, { hooks: ['camera_warp'] }))),
     stats: st(2000, 160, 39, 4, 4, 12), drops: { echoes: 1800 }, insightOnSight: 2,
   },
@@ -124,8 +124,8 @@ export const NAMED = tier('named', [
   },
   {
     id: 'voice_in_the_tomb', name: 'The Voice in the Tomb', source: __DEMO__ ? 'A Statement from Arkham' : 'The Statement of Randolph Carter', regions: ['arkham'], canonLooks: false, voice: 'whisper',
-    sprite: { silhouette: 'spectre', palette: 'charcoal', scale: 2.6, eyes: 0 },
-    behavior: { archetype: 'stationary_horror', attacks: ['tomb_voice', 'tomb_hand'] },
+    sprite: { silhouette: 'spectre', palette: 'charcoal', scale: 2.6, eyes: 0 }, model: { asset: 'voice_in_the_tomb', rooted: true }, // no figure: the open slab, the wire, the gases at the aperture (docs/creature_models/voice_in_the_tomb.md)
+    behavior: { archetype: 'stationary_horror', attacks: ['tomb_voice', 'tomb_gases'] }, // (2026-12-06: the hand that reached up is the tale's gases, data/bossMovesFirst.ts)
     stats: st(1000, 1000, 26, 0, 3, 10), drops: { echoes: 1000 }, insightOnSight: 1,
   },
   {

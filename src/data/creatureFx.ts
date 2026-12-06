@@ -81,3 +81,10 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
   charles_le_sorcier: null, // "twin caves of abysmal blackness" ("The Alchemist"): no light in them, where his frames have magenta ones in a hood
   black_man: null, // "no trace of expression on his small, regular features" ("The Dreams in the Witch House"): nothing lit in them, where his frames have violet eyes in a hood (2026-12-05)
 };
+
+/**
+ * A body never seen whole (2026-12-06, the Unnamable: docs/CREATURE_REVIEWS.md "Decided (2026-12-06)" 7; render/models/modelShows.ts):
+ * all of it that no clip shows is never more opaque than `shimmer` (the invisible stalker's shimmer in the air, as its picture has
+ * it: render/creatureLook.ts), and a part comes and goes by no more than `ease` of the whole way a second.
+ */
+export const UNSEEN = { shimmer: 0.2, ease: 9 } as const;

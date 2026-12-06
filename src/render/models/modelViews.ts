@@ -17,7 +17,7 @@ import { moveDef } from '../../systems/actions';
 import type { Game } from '../../systems/components';
 import type { Look } from '../creatureLook';
 import { WRONGNESS } from '../eldritch';
-import { FAR_READ, MODEL_EYES } from '../../data/creatureFx';
+import { FAR_READ, MODEL_EYES, UNSEEN } from '../../data/creatureFx';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -28,6 +28,7 @@ import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, showsModel } from './modelSwitch';
+import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { isForm } from './formRibbons';
 import { createFormViews } from './formViews';
@@ -79,7 +80,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody }
+interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 
 export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
@@ -170,6 +171,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const lodAt = (x: number, y: number, z: number): number => { const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail); return far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2; };
       const dissolve = d.look.dissolve === undefined ? 0 : Math.min(1, Math.max(0, (d.look.dissolve - GONE_FROM) / (1 - GONE_FROM)));
       HEAD[0] = d.flash; HEAD[1] = 1 - Math.min(1, Math.max(0, d.look.opacity * (d.look.appear ?? 1))); HEAD[2] = dissolve; HEAD[3] = d.weird;
+      const seen = 1 - HEAD[1]; // how far it is there to be seen at all, as its look has it
+      const unseen = unseenOf(model); // a body never seen whole: a shimmer, and the parts its clips show (modelShows.ts)
+      if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1]);
       [body.ghost, body.dissolve] = [HEAD[1], dissolve];
       const key = spriteKey(d.cid, d.variant);
       const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky); // (a block-out stays grey)
@@ -235,6 +239,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (struck) {
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
         gore.fill(struck, rows, o);
+        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / UNSEEN.shimmer), rows, o);
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
       stats.drawn++;

@@ -11,7 +11,7 @@
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
  *   --sanity 10: the investigator's mind held there (a creature only a sunken mind sees, `hidden`, is then drawn; its distortion stays off)
- *   options: --volumes (the fight's volumes drawn over the model)   --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --url http://127.0.0.1:5173   --bright 0.1
+ *   options: --volumes (the fight's volumes drawn over the model)   --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --whole (a body never seen whole drawn whole)   --url http://127.0.0.1:5173   --bright 0.1
  *
  * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
  */
@@ -46,6 +46,7 @@ const sanity = args.includes('--sanity') ? Number(flag('--sanity', '10')) : null
 await page.goto(world ? `${base}/?fresh&debug&models${filter ? `=${filter}` : ''}` : `${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
 await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
 if (dual !== null) await page.evaluate((d) => { window.models.switch.dual = d; }, dual);
+if (args.includes('--whole')) await page.evaluate(() => { window.models.switch.whole = true; }); // a body never seen whole (render/models/modelShows.ts), drawn whole: for its sheet's pictures alone
 await page.waitForTimeout(world ? 9000 : 4000);
 if (world) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500); } // the wake is skipped
 await page.keyboard.press('h');

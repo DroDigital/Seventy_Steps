@@ -1844,3 +1844,48 @@ follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no
   "The Brother of Light" if no recorded line speaks the old name (id unchanged, no save change).
 - Nothing built. `claude/blissful-mendel-o8gi0u` (693c6dd: the cloth solver, the closed robes, hitsay.py) was merged here first, a
   fast-forward, so PR #345 holds nothing this branch lacks.
+
+## 2026-12-06, Phase 7 built: the Colour, the Unnamable, the Voice in the Tomb, the Brother of Light
+
+Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; each creature's sheet is in docs/creature_models.
+
+- **The Colour** (`colour_out_of_space.s7m`, 278,328 bytes, 25 ribbons, 374 triangles, 20 clips). "The shaft at the well" is done in
+  the simulation: a sweep or pull marked `heart` starts at the middle of its fight's arena, wherever the body is
+  (`systems/strikes.ts` `blowOrigin`). The shaft sweeps a full circle and its follow sweeps back (from the well no bearing is the
+  investigator's); harm and wind-ups kept (31 and 16; 48 and 30). The globules are cut, their weight to the column (2 to 4), and
+  the `orb` shot form with them. `colour_draw` (the kit's `vortex`, no blast, no harm: 36 frames' warning, 60 of pull) follows
+  into the shaft and is in phase 2 only, weight 1, so phase 1 is as it was.
+- **Short of what was decided, the Colour**: the orchard's boughs are not animated at all (they are props of the place, untouched).
+- **The Unnamable** (`the_unnamable.s7m`, 1,746,198 bytes, 12,000 triangles, 19 clips). "Never seen whole" is a per-part opacity in
+  the skin row's part table (`render/models/modelShows.ts`; no format change): the body is held to the stalker's shimmer (0.2), the
+  eyes and the four shapes are undrawn unless a clip shows them. Every number of every blow is kept; only who performs it, three
+  lines and the marks' look (`rubble`) changed. The shapes are grown 1.4 (`GROW`): "gigantic bestial forms" read over "horns four
+  inches long".
+- **Short of what was decided, the Unnamable**: the goring is named the horns' and they thrust, but the harm is still the burst's
+  all-round sphere; narrowing it would change the fight.
+- **The Voice** (`voice_in_the_tomb.s7m`, 155,572 bytes, 228 triangles). The model is the place (three slabs, the aperture, the
+  wire) and the gases at the capsule, drawn unturned (`model.rooted`). `tomb_hand` became `tomb_gases` (`toxic_cloud`: 7 hurts of 5
+  against the grab's 36, the 40 frames' warning kept).
+- **Short of what was decided, the Voice**: the cloud kit raises a bank 2 m from its maker toward its prey, so the bank's edge, not
+  its middle, is over the aperture, and it keeps the game's toxic colour, not grey. Both are the shared kit's.
+- **The Brother of Light** (`algol_light_being.s7m`, 106,668 bytes, 132 triangles). No recorded line speaks the old name, so the
+  shown name changed in four languages; the id and the save are as they were. The bolt is cut; `brother_burning` takes the mean
+  of the beam and the bolt (46, 39, 1.15, 0.75, range 4 to 22).
+- **Short of what was decided, the Brother**: its body is white, but the grade turns its brightest cream, and its beam keeps this
+  ally's marking (cold white to star gold): tests/foeBlows forbids a marking all of one white.
+- Not judged by anyone: the Unnamable's falling bricks (never photographed), the shaft and the drawing beside the real well, any
+  sound, any video.
+
+## 2026-12-06, Phase 6c: the investigator and the people on skeletons (asked for; the small lives, mounts and props not)
+
+- Each is one skinned mesh on the joints it always had (`render/figureSkin.ts`), in the world's material with `FIGURE_SKIN` (the
+  vertex stage only, never `CREATURE_MODEL`, so the look is the same code). Poses, clips, what is held, the save: untouched. The
+  parts stay on their joints, undrawn, so every attachment and test reads them as before.
+- Elbows and knees blend on both sides (55 and 60 mm), the ankle only on the shin (blended, the boot's toe left the ground), the
+  neck only on the head near its line (beards and long hair stay the head's). **Shoulders stay rigid**: an arm overhead is 170 to
+  180 degrees from the chest (chant, the sea), past the 165 at which the blend flips; a test holds every blended joint under it.
+- Each figure has its own small float texture of joints, not a row of a shared one (figures are built and dropped with no dispose).
+- At idle the picture differs from the rigid parts in under 1% of pixels, all at elbows and knees; in the rest pose it is the same.
+  Draw calls fall (four people in a frame: 114 to 31).
+- Known and left: the leather elbow patch stretches a little in a bend; the trouser hem bulges a little over the boot in a deep
+  fold. Seen only on the software renderer; not seen in co-op, a mirror, mounted, or a town.

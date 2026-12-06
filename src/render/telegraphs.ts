@@ -13,6 +13,7 @@ import type { MoveDef } from '../data/moves';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { targetOf } from '../systems/specials';
+import { blowOrigin } from '../systems/strikes';
 import { creatureOf } from '../systems/creatures';
 import { aoeLook } from './aoeLook';
 import { attackLook } from './attackLook';
@@ -100,17 +101,19 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     if (cl && frame < cl.frame) decals.swirl(p.x, p.y, p.z, body + cl.radius * 1.6, CLOUDS[cl.kind].billow[0], 0.7);
     const sw = def.sweep;
     if (sw && frame < sw.window[0]) { // the arc it will cross, and where it starts (the beam itself shows as it sweeps)
+      const o = sw.heart ? blowOrigin(g, id, true) : p; // (the Colour's shaft stands at the well, not at the body)
       for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
         const bearing = yaw + arm * Math.PI * 2 / (sw.arms ?? 1);
-        decals.sector(p.x, p.y, p.z, bearing, sw.length, sw.arc, frame / sw.window[0], LINE, 0.6);
-        decals.lane(p.x, p.y, p.z, bearing - (sw.arc[0] * Math.PI) / 180, sw.length, sw.width, 1, LINE);
+        decals.sector(o.x, o.y, o.z, bearing, sw.length, sw.arc, frame / sw.window[0], LINE, 0.6);
+        decals.lane(o.x, o.y, o.z, bearing - (sw.arc[0] * Math.PI) / 180, sw.length, sw.width, 1, LINE);
       }
     }
     const b = def.barrage;
     if (b && frame < b.window[0]) decals.disc(p.x, p.y, p.z, body + 1.5, frame / b.window[0], LINE, 0.8);
     const pl = def.pull;
     if (pl && frame < pl.window[1]) {
-      decals.swirl(p.x, p.y, p.z, Math.min(pl.range, (c.fight.get(id)?.arena.radius ?? Infinity) + COURT_SWIRL), MIND, 0.6); // (a colossus's pull reaches past its court: the court is what is drawn, not the whole sky's ground)
+      const o = pl.heart ? blowOrigin(g, id, true) : p; // (the Colour draws toward its well)
+      decals.swirl(o.x, o.y, o.z, Math.min(pl.range, (c.fight.get(id)?.arena.radius ?? Infinity) + COURT_SWIRL), MIND, 0.6); // (a colossus's pull reaches past its court: the court is what is drawn, not the whole sky's ground)
       const blast = def.then ? c.actor.get(id)?.moves[def.then]?.hit : undefined;
       if (blast) decals.disc(p.x, p.y, p.z, blast.radius + 0.4, frame / pl.window[1], DANGER);
     }

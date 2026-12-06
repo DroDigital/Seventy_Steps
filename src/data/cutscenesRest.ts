@@ -52,6 +52,7 @@ export const REST: Readonly<Record<string, Maker>> = {
       { at: 1.3, fade: 'black', over: 0.1, sound: 'darkness', gain: 0.6 },
       { at: 1.55, fade: 'clear', over: 0.4, set: 'whisper', gain: 0.6, pitch: 0.5, burst: { kind: 'smoke', on: 'target', count: 24 } },
       { at: 3.1, caption: 'The attic has been holding its breath.', hold: 2.6, set: 'creak', gain: 0.6, pitch: 0.7, shake: 0.1 },
+      { at: 3.2, does: 'arrive' }, // its model's heap draws itself up and its eyes open, and nothing else of it is seen (tools/creatures/creatures/the_unnamable_clips.py: "There were eyes—and a blemish")
       { at: 4.4, fade: 'black', over: 0.1 },
       { at: 4.65, fade: 'clear', over: 0.35 },
       named(5.8, name, epithet),

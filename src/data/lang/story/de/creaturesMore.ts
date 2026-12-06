@@ -183,7 +183,7 @@ export const DE_CREATURESMORE: StoryTable = {
   },
   voice_in_the_tomb: {
     "The Voice in the Tomb": "Die Stimme in der Gruft",
-    "At the foot of the tomb a voice says: \"I am dead, and I am here. I am down here, where it is warm.\" It is, I think, the worst voice.": "Am Fuß der Gruft sagt eine Stimme: „Ich bin tot, und ich bin hier. Ich bin hier unten, wo es warm ist.“ Es ist, glaube ich, die schlimmste Stimme.",
+    "From the open tomb a voice wells up: deep, hollow, gelatinous, remote, unearthly, inhuman, disembodied. It says one thing: \"YOU FOOL, WARREN IS DEAD!\" It is, I think, the worst voice.": "Aus der offenen Gruft steigt eine Stimme herauf: tief, hohl, gallertartig, fern, unirdisch, unmenschlich, körperlos. Sie sagt nur eines: „DU NARR, WARREN IST TOT!“ Es ist, glaube ich, die schlimmste Stimme.",
     "The Hyde tomb keeps its own counsel again.": "Die Gruft der Hydes bewahrt wieder ihr eigenes Schweigen.",
     ...(__DEMO__
       ? { "A Statement from Arkham": "Eine Aussage aus Arkham" }

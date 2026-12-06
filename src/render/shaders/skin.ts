@@ -17,7 +17,8 @@
  *   state 3: its place in the world, and the sea's surface it wades in + 10000 (0: it does not; render/bodyGround.ts)
  *   texels 4..8: for each of its parts (twenty at most), 0, or 1 + the part whose joint it is cut away at: a part cut away is
  *     drawn at that joint, so what joined it closes over the stump (render/models/modelSever.ts); a severed piece is the same
- *     mesh with every other part drawn at the joint it was cut from
+ *     mesh with every other part drawn at the joint it was cut from; or, below zero, -1 - how opaque that part alone is drawn
+ *     (`skinGhost`: a body never seen whole, render/models/modelShows.ts)
  *   texels 9..14: three wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it
  *   texel 15: a soft body's four morph weights (render/models/modelMorphs.ts; 0 for a body with none), added before its bones
  *     carry the vertex, with the jelly's own quiver laid over its first (`SOFT_QUIVER`, data/creatureFx.ts), under `SKIN_MORPHS`
@@ -65,6 +66,14 @@ bool skinCut(int row, float part, out vec3 at) {
   vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
   at = t.w * skinTurn(texelFetch(uBones, ivec2(x, row), 0), joint.xyz) + t.xyz;
   return true;
+}
+
+/** How far this vertex is dithered away: its row's (ghost), or its part's own where the part's entry is below zero: -1 - how opaque
+ * the part shows (a body never seen whole, each part of it shown as it strikes: render/models/modelShows.ts). */
+float skinGhost(int row, float part, float ghost) {
+  int k = int(part + 0.5);
+  float own = texelFetch(uBones, ivec2(${SKIN_PARTS.at} + k / 4, row), 0)[k % 4];
+  return own < -0.5 ? clamp(2.0 + own, 0.0, 1.0) : ghost;
 }
 
 /** A soft body's surface before its bones carry it: its row's morph weights, and its first morph (its quiver) run on by a ripple of
@@ -132,6 +141,7 @@ float skinHash(vec2 p) {
 void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   int row = int(aRow + 0.5);
   vBody = texelFetch(uBones, ivec2(0, row), 0);
+  vBody.y = skinGhost(row, aPart, vBody.y);
   vTone = texelFetch(uBones, ivec2(1, row), 0);
   vec4 own = texelFetch(uBones, ivec2(2, row), 0);
   vec4 place = texelFetch(uBones, ivec2(3, row), 0);

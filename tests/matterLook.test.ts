@@ -6,7 +6,7 @@ import { CLOUDS, MATTER, matterLook } from '../src/render/matterLook';
 import { upAt, lifespan } from '../src/render/strikeTentacles';
 import { wallGeometry } from '../src/render/surgeView';
 
-const LOOKS: readonly MarkLook[] = ['tentacle', 'star', 'flame', 'bolt'];
+const LOOKS: readonly MarkLook[] = ['tentacle', 'star', 'flame', 'bolt', 'rift', 'rubble'];
 
 describe('the matter of the new attacks (round 70)', () => {
   it('names an element, a colour and a recorded sound for every look of marked ground', () => {

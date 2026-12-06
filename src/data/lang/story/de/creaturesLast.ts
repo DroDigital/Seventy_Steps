@@ -207,9 +207,9 @@ export const DE_CREATURESLAST: StoryTable = {
     "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.": "Nasht und Kaman-Thah, Priester von Ulthars Tempel der Älteren, die den Weg zur Onyxburg kennen und ihn verraten, wenn man höflich fragt, und in der richtigen Reihenfolge.",
   },
   algol_light_being: {
-    "The Light-Being from Algol": "Das Lichtwesen von Algol",
+    "The Brother of Light": "Der Bruder des Lichts",
     "Beyond the Wall of Sleep": "Jenseits der Mauer des Schlafes",
-    "The Light-Being from Algol comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.": "Das Lichtwesen von Algol kommt in ihren tiefsten Träumen zu den Schläfern, ein Wesen aus flüssigem Licht, ohne Arg. Wenn überhaupt, ist es neugierig auf den menschlichen Geist.",
+    "The Brother of Light comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.": "Der Bruder des Lichts kommt in ihren tiefsten Träumen zu den Schläfern, ein Wesen aus flüssigem Licht, ohne Arg. Wenn überhaupt, ist es neugierig auf den menschlichen Geist.",
   },
   yithian_archivist: {
     "Yithian Archivist": "Yithianischer Archivar",

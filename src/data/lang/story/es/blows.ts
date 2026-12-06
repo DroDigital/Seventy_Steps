@@ -39,13 +39,13 @@ export const ES_BLOWS: StoryTable = {
     "The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.": "El alma es arrancada del cuerpo hacia él. Corre fuera de la atracción, y luego rueda cuando estalle.",
   },
   colour_out_of_space: {
-    "The shaft of colour strikes twice where you stand, the second a breath after the first. Move, and move again.": "La columna de color golpea dos veces donde estás, la segunda un suspiro después de la primera. Muévete, y vuelve a moverte.",
+    "The shaft of colour stands up out of the well and sweeps the yard round, then back. Roll through it each time it comes.": "La columna de color se alza del pozo y barre el patio en redondo, y luego de vuelta. Rueda a través de ella cada vez que llegue.",
     "The ground under you goes grey and wrong. Step off it, and stay off it: it lingers.": "El suelo bajo tus pies se vuelve gris y equivocado. Sal de él, y no vuelvas: perdura.",
     "It blooms outward in a ring of colour. Be beyond it, or roll as it swells.": "Florece hacia fuera en un anillo de color. Quédate más allá, o rueda cuando se hinche.",
-    "The grey dust drifts after you and eats at the body. Keep ahead of it; it is slow.": "El polvo gris va tras de ti y corroe el cuerpo. Mantente por delante; es lento.",
-    "Globules of the colour drift out wide and slow. The gaps are narrow: weave, do not run.": "Glóbulos del color flotan lejos y despacio. Los huecos son estrechos: zigzaguea, no corras.",
+    "A piece of the colour comes away and drifts after you, cold and wet, and it burns. Keep ahead of it; it is slow.": "Un jirón del color se desprende y va tras de ti, frío y húmedo, y quema. Mantente por delante; es lento.",
     "It flickers to your side and flares. Roll out of it as it brightens.": "Parpadea hasta tu lado y destella. Rueda fuera de él cuando brille.",
     "Two arms of the column sweep at once, opposite. Roll through the near one as it passes.": "Dos brazos de la columna barren a la vez, opuestos. Rueda a través del más cercano cuando pase.",
+    "It draws you toward the well, and the shaft comes up out of it after. Run against the pull, and be ready to roll.": "Te atrae hacia el pozo, y después la columna se alza de él. Corre contra el tirón, y prepárate para rodar.",
   },
   keziah_mason: {
     "She steps out of an angle with the knife. Turn as she goes, and guard the cut.": "Sale de un ángulo con el cuchillo. Gírate cuando se vaya, y bloquea el corte.",
@@ -67,11 +67,11 @@ export const ES_BLOWS: StoryTable = {
   },
   the_unnamable: {
     "It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.": "No tiene forma, y su agarre es amplio. Rueda lejos pronto; la guardia no es nada para él.",
-    "It lashes round from one side of you to the other. Roll toward the side it came from.": "Azota de un lado de ti al otro. Rueda hacia el lado del que viene.",
+    "Its bulk threshes round, a split hoof and claws flung out of it. Roll toward the side they came from.": "Su mole se revuelve en torno, y de ella salen una pezuña hendida y unas garras. Rueda hacia el lado del que vienen.",
     "A sudden shriek out of nothing takes the mind. Steady yourself.": "Un chillido repentino salido de la nada se lleva la mente. Serénate.",
-    "The old boards burst up about you, one after another. Keep moving between them.": "Las viejas tablas saltan a tu alrededor, una tras otra. Sigue moviéndote entre ellas.",
+    "Its threshing shakes loose bricks and plaster down about you, one after another. Keep moving between them.": "Sus sacudidas hacen caer ladrillos sueltos y yeso a tu alrededor, uno tras otro. Sigue moviéndote entre ellos.",
     "It rushes the length of the room, unseen. Step aside when the air moves.": "Embiste a lo largo de la habitación, sin ser visto. Apártate cuando se mueva el aire.",
-    "It draws you into itself. Run out of the pull, then roll as it closes.": "Te atrae hacia sí. Corre fuera de la atracción, y luego rueda cuando se cierre.",
+    "It draws you into itself. Run out of the pull, then roll as its horns come.": "Te atrae hacia sí. Corre fuera de la atracción, y luego rueda cuando vengan sus cuernos.",
   },
   black_man: {
     "He looks at you a long while, and the mind gives. Break his sight.": "Te mira largo rato, y la mente cede. Rompe su línea de visión.",
@@ -106,7 +106,10 @@ export const ES_BLOWS: StoryTable = {
   },
   voice_in_the_tomb: {
     "The voice from the tomb takes the mind. Steady yourself, and do not linger near it.": "La voz de la tumba se lleva la mente. Serénate, y no te entretengas cerca de ella.",
-    "Something reaches up out of the tomb, slowly. Roll back from it; no guard holds it.": "Algo se alarga desde la tumba, despacio. Rueda hacia atrás; ninguna guardia lo contiene.",
+    "Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.": "Gases miasmáticos brotan de la tumba abierta. Retrocede ante ellos, y no vuelvas hasta que se disipen.",
+  },
+  algol_light_being: {
+    "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "El Hermano de Luz quema lo que se interpone en su camino. No es tu enemigo; apártate de la línea de su luz.",
   },
   edward_hutchinson: {
     "Two bolts, one on the heels of the other. Step off the line, and stay off it.": "Dos proyectiles, uno pisándole los talones al otro. Sal de la línea, y quédate fuera.",

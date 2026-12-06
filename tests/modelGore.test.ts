@@ -78,7 +78,7 @@ describe('a model as a body that is struck and cut', () => {
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
       const named = m.parts.findIndex((p) => p.name === 'head');
-      const head = named >= 0 ? named : m.parts.findIndex((p) => m.sever[p.name] === 'kill'); // (a body without a head, a soft one: what a killing cut takes)
+      const head = named >= 0 ? named : Math.max(0, m.parts.findIndex((p) => m.sever[p.name] === 'kill')); // (a body without a head, a soft one: what a killing cut takes; one no cut parts, the Unnamable: its first part)
       const c = m.parts[head].capsules[0];
       const at = { x: 0, y: 0, z: 0 };
       pointOn(mats, 0, c[0], [c[4], c[5], c[6]], at);

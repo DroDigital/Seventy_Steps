@@ -105,7 +105,7 @@ describe('the creatures that have a model', () => {
     for (const name of CARRIED) expect(m.clips.has(name), `${id} has no ${name}`).toBe(true);
     const moves = toCombatant(d).moves;
     const attacks = Object.keys(moves).filter((k) => moves[k].hit && m.clips.has(k));
-    expect(attacks.length, `${id} has a clip for at least one of its blows`).toBeGreaterThan(0);
+    expect(attacks.length || Object.keys(moves).filter((k) => OWN_SPECS[k] && m.clips.has(k)).length, `${id} has a clip for at least one of its blows`).toBeGreaterThan(0); // (a blow that wounds by no volume, a voice, a bank of air, a beam, counts: 2026-12-06)
     for (const [k, move] of Object.entries(moves)) { // every attack is drawn by a clip of its own: none borrows another's (§8, §10)
       if (['stagger', 'guardBreak', 'parried', 'death', 'evade'].includes(k)) continue;
       expect(m.clips.has(k), `${id}'s ${k} has a clip of its own`).toBe(true);

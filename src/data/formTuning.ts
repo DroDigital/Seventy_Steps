@@ -30,4 +30,20 @@ export const FORM_FX = {
     colour: [0.72, 0.76, 0.72] as readonly [number, number, number],
     death: 46, // motes it goes into as it dies, over the second its texels go
   },
+  /**
+   * What a form's own kind of matter changes of the mist (its file names the kind, `FORM.matter.kind`). `vapour` is the Colour Out of
+   * Space's (2026-12-06, docs/creature_models/colour_out_of_space.md): "scintillating", so lit motes of its own hue leave its tips
+   * all the while, one in four its green accent, and at its death it goes into more of them.
+   */
+  kinds: {
+    vapour: { rate: 1.1, life: [0.9, 1.9], size: [0.05, 0.12], grow: 1.3, alpha: 0.85, colour: [0.88, 0.22, 0.6], accent: [0.4, 0.76, 0.62], glow: true, death: 110 },
+    gases: { rate: 1.6, life: [1.4, 2.4], size: [0.1, 0.22], grow: 2.6, alpha: 0.2, colour: [0.66, 0.67, 0.64], death: 46 }, // the Voice in the Tomb's "effluence of miasmal gases" (2026-12-06): they thin upward off the wisps' ends, a pale grey with nothing added
+    radiance: { rate: 0, life: [0.7, 1.4], size: [0.05, 0.12], grow: 1.6, alpha: 0.8, colour: [1, 1, 1], glow: true, death: 36 }, // the Brother of Light (2026-12-06): it sheds nothing, and goes out into white light, not grey mist
+  } as Readonly<Record<string, MatterKind>>,
 } as const;
+
+/** A kind of matter's own numbers, over the mist's. */
+export interface MatterKind {
+  rate: number; life: readonly [number, number]; size: readonly [number, number]; grow: number; alpha: number;
+  colour: readonly [number, number, number]; accent?: readonly [number, number, number]; glow?: boolean; death: number;
+}

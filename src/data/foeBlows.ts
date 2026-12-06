@@ -112,7 +112,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   winged_hybrid: blow('crescent', 'flutter', 'down', [0xc5cff0, 0x9673c7, 0x57234a]), // the Festival's not-quite-birds, grab and dive: a crescent of wing, down; lilac to dark magenta
   moon_bog_wraith: blow('plume', 'bloom', 'frost', [0xc5f0e9, 0x88a6d1, 0x382357], 'swirl'), // bog-mist and moonlight, it roars and grabs: a plume blooming, a swirl, frost; moon-blue to violet
   curwen_pit_thing: blow('splat', 'pulse', 'ichor', [0xf0c5c8, 0xb26ba7, 0x572327], 'lash'), // a half-formed horror in the pits, grab and tentacle: a splat in two beats, a lash; orchid to old blood
-  voice_in_the_tomb: blow('plume', 'settle', 'ash', [0xd5ebf0, 0xa59cb8, 0x533057], 'swirl'), // a voice from the grave's dark: a plume of ash settling, a swirl; ash-lilac to plum
+  voice_in_the_tomb: blow('plume', 'settle', 'ash', [0xd5ebf0, 0xa59cb8, 0x533057], 'swirl'), // a voice from the open tomb, and the gases that rush from it: a plume of ash settling, a swirl; ash-lilac to plum
   thousand_young: blow('lash', 'snap', 'ichor', [0xf0ecc5, 0x9e473f, 0x451539], 'jaws'), // Shub-Niggurath's black spawn, charge and bite: a lash, snapping, ichor, jaws at the wound; oxblood to dark magenta
   // Pnakotus, Eryx, Greenland, the Mountains and the stars
   nameless_city_reptile: blow('jaws', 'drag', 'dust', [0xf0eec5, 0x8db262, 0x23574a]), // a fanged desert reptile, bite and lunge: jaws dragged, dust; desert olive to deep teal
@@ -123,7 +123,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   mi_go: blow('swirl', 'pulse', 'spore', [0xe3c5f0, 0xc280aa, 0x3a2459], 'dash'), // winged fungi of Yuggoth, bolt, grab and a beam: a swirl in two beats, spores, a tick; pale orchid to violet
   yithian: blow('glint', 'drag', 'mote', [0xc5dff0, 0x7b76cc, 0x4a2357], 'swirl'), // the Great Race's cone, bolt, beam and sweep: a glint dragged, a swirl at the wound, motes; periwinkle to violet
   yithian_archivist: blow('eye', 'bloom', 'mote', [0xd3c5f0, 0xbd79b7, 0x57232b], 'glint'), // ally; the archivist's gaze and bolt: an eye blooming, a glint, motes; orchid to wine
-  algol_light_being: blow('glint', 'pulse', 'ember', [0xc5e9f0, 0xe6dc6e, 0x592116]), // ally; a being of light, beam and bolt: a glint pulsing, embers; cold white to star gold to coal
+  algol_light_being: blow('glint', 'pulse', 'ember', [0xc5e9f0, 0xe6dc6e, 0x592116]), // ally; the Brother of Light, its one blow the burning beam (2026-12-06: the bolt cut): a glint pulsing, embers; cold white to star gold to coal
   yekubian: blow('eye', 'pulse', 'mote', [0xc5e1f0, 0x7770c2, 0x234e57]), // a mind from Yekub, bolt, gaze and grab: an eye in two beats, motes; periwinkle to deep teal
   being_from_beyond: blow('plume', 'pulse', 'ichor', [0xf0c5cf, 0xaf78c2, 0x232b57]), // "semi-fluid" ink: a cloud of it spreading in two beats, dark beads; the resonator's orchid to blue (2026-12-04: its filaments and the eye at the wound are gone, which its tale never gave it)
 };
@@ -178,6 +178,10 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight
     wraith_beckon: mine('moon_bog_wraith', 'swirl', 'drag', 'mote'), // the beckoning arms: a ring drawn in toward it, motes of the moon
     wraith_drown: mine('moon_bog_wraith', 'swirl', 'settle', 'brine'), // drawn under: the vortex of bubbles, the bog's water falling back
+  },
+  voice_in_the_tomb: { // (2026-12-06: the hand replaced by the tale's gases, docs/CREATURE_REVIEWS.md §9)
+    tomb_voice: mine('voice_in_the_tomb', 'plume', 'settle', 'ash', 'swirl'), // the voice welling up: the creature's own line, as it was drawn
+    tomb_gases: mine('voice_in_the_tomb', 'plume', 'bloom', 'spore'), // the "effluence of miasmal gases": a wisp swelling out of the aperture, pale motes rising
   },
   being_from_beyond: { // (2026-12-02, Phase 3)
     being_devour: mine('being_from_beyond', 'splat', 'bloom', 'ichor'), // it closes over: a blot of its ink swelling where it falls

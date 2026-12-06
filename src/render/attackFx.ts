@@ -16,7 +16,7 @@ import type { V3 } from '../core/geom';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
-import { beamLine } from '../systems/strikes';
+import { beamLine, blowOrigin } from '../systems/strikes';
 import { attackLook, isQuiet } from './attackLook';
 import { matterLook } from './matterLook';
 
@@ -257,7 +257,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         if (sa && !sa.sight && a.frame >= sa.window[0] && a.frame < sa.window[1] && tick % 2 === 0) pulse(id, sa, a.frame + alpha);
         const pl = def.pull;
         if (pl && a.frame >= pl.window[0] - 20 && a.frame < pl.window[1]) {
-          const p = c.transform.get(id)!.pos;
+          const p = blowOrigin(g, id, pl.heart);
           const { look } = style(id);
           for (let i = 0; i < 2; i++) {
             const ang = rand(0, Math.PI * 2);

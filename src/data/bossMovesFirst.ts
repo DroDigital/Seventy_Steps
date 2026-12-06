@@ -1,6 +1,6 @@
 /**
  * The own blows of the horrors of the first hours (2026-11-24; data/bossMoveKit.ts): the university and Arkham, the thirteen of
- * data/bossPunish.ts's first band, and the Voice in the Tomb. Each is its tale's: Muñoz's cold hands and his rooms' cold, the Alchemist's vials
+ * data/bossPunish.ts's first band, the Voice in the Tomb, and the one ally whose blow is its own (the Brother of Light). Each is its tale's: Muñoz's cold hands and his rooms' cold, the Alchemist's vials
  * and torch, the Outsider's lurch, Brown Jenkin's gnawing, the knock of three and two at Ephraim's door, the Colour's shaft and its
  * grey, Keziah's angles, the Hound's pounce and its wings, the Unnamable's shapelessness, the Black Man's book, the Haunter's stoop
  * from the dark, the Terrible Old Man's cutlasses and pendulums, the Gorgon's coils and dance.
@@ -58,18 +58,18 @@ export const FIRST_MOVES = {
     ephraim_drawn: own('vortex', { windup: 28, active: 48, pull: { speed: 2.4, range: 10 }, follow: 'ephraim_drawn_out' }, 'The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.'),
     ephraim_drawn_out: link('vortex_burst', { windup: 10, radius: 3.4 }),
   },
-  colour_out_of_space: {
-    colour_shaft: own('beam', { windup: 48, recovery: 12, shot: 20, follow: 'colour_shaft_2' }, 'The shaft of colour strikes twice where you stand, the second a breath after the first. Move, and move again.'),
-    colour_shaft_2: link('beam', { windup: 30, shot: 20, power: 0.7 }),
-    colour_well: own('pool', { windup: 36, pool: { radius: 2.3, life: 360, power: 0.15 } }, // (2026-11-29: 0.25; with the bloom, half of what this early fight cost)
+  colour_out_of_space: { // (2026-12-06, decided: docs/CREATURE_REVIEWS.md §7: the shaft stands at the well and sweeps from there, and no longer falls on the investigator; the globules are cut, their weight to the column; it draws toward the well. `heart`: done from the fight's heart, the well's mouth)
+    colour_shaft: own('sweep_beam', { windup: 48, active: 72, recovery: 12, power: 1.4, poise: 1, range: [5, 22], sweep: { arc: [180, -180], length: 14, heart: true }, follow: 'colour_shaft_2', by: 'column' }, 'The shaft of colour stands up out of the well and sweeps the yard round, then back. Roll through it each time it comes.'), // "shoot up from the black pit like a softened ray from a searchlight"
+    colour_shaft_2: link('sweep_beam', { windup: 30, active: 72, power: 0.7, poise: 1, sweep: { arc: [-180, 180], length: 14, heart: true }, by: 'column' }),
+    colour_well: own('pool', { windup: 36, pool: { radius: 2.3, life: 360, power: 0.15 }, by: 'stream', from: 'wisp' }, // (2026-11-29: 0.25; with the bloom, half of what this early fight cost) "dull reflections in the little ground pools where the water had been emptied"
       'The ground under you goes grey and wrong. Step off it, and stay off it: it lingers.'),
-    colour_bloom: own('aoe_ring', { windup: 42, radius: 3.6, power: 0.9 }, // (2026-11-29: the library's 1.3)
+    colour_bloom: own('aoe_ring', { windup: 42, radius: 3.6, power: 0.9, by: 'column', from: 'heart' }, // (2026-11-29: the library's 1.3) "the column of unknown colour flared suddenly stronger"
       'It blooms outward in a ring of colour. Be beyond it, or roll as it swells.'),
-    colour_blight: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.4, drift: 0.9, life: 240 } }, 'The grey dust drifts after you and eats at the body. Keep ahead of it; it is slow.'),
-    colour_globules: own('projectile_fan', { windup: 50, bolts: { count: 7, spread: 90, speed: 8, radius: 0.28 } }, 'Globules of the colour drift out wide and slow. The gaps are narrow: weave, do not run.'),
-    colour_flicker: own('teleport', { windup: 22, follow: 'colour_flare' }, 'It flickers to your side and flares. Roll out of it as it brightens.'),
-    colour_flare: link('aoe_ring', { windup: 26, radius: 2.4, power: 1 }),
-    colour_column: own('sweep_beam', { windup: 50, active: 50, sweep: { arc: [90, -90], length: 14, arms: 2 } }, 'Two arms of the column sweep at once, opposite. Roll through the near one as it passes.'),
+    colour_blight: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.4, drift: 0.9, life: 240 }, by: 'stream', from: 'wisp' }, 'A piece of the colour comes away and drifts after you, cold and wet, and it burns. Keep ahead of it; it is slow.'), // "a detached piece of the phosphorescence appeared to stir furtively in the yard"; "cold an' wet, but it burns" (the dust does not drift: "which no wind seemed ever to blow about")
+    colour_flicker: own('teleport', { windup: 22, follow: 'colour_flare' }, 'It flickers to your side and flares. Roll out of it as it brightens.'), // attic, kitchen, then "a sort of liquid splash" in the well: it is in one place and then another
+    colour_flare: link('aoe_ring', { windup: 26, radius: 2.4, power: 1, by: 'column', from: 'heart' }),
+    colour_column: own('sweep_beam', { windup: 50, active: 50, sweep: { arc: [90, -90], length: 14, arms: 2 }, by: 'arms', from: 'heart' }, 'Two arms of the column sweep at once, opposite. Roll through the near one as it passes.'), // "began to weave itself into fantastic suggestions of shape"; "feeling, lapping, reaching"
+    colour_draw: own('vortex', { windup: 36, active: 60, range: [0, 16], pull: { speed: 2.75, range: 8, heart: true }, follow: 'colour_shaft', by: 'column' }, 'It draws you toward the well, and the shaft comes up out of it after. Run against the pull, and be ready to roll.'), // "can't git away . . . draws ye"
   },
   keziah_mason: { // (2026-12-05, decided: her blows are her tale's acts, docs/CREATURE_REVIEWS.md §5: she throws nothing)
     keziah_step: own('teleport', { windup: 22, follow: 'keziah_knife' }, 'She steps out of an angle with the knife. Turn as she goes, and guard the cut.'), // "always appeared out of thin air near the corner where the downward slant met the inward slant"
@@ -93,14 +93,14 @@ export const FIRST_MOVES = {
     hound_maul_3: link('combo_3', { windup: 28, reach: 1.3, radius: 0.6, lunge: 2, by: 'jaw' }),
     hound_bay: own('roar', { windup: 32, active: 18, range: [0, 18], sanity: 1.2, by: 'head', from: 'mouth' }, 'The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.'),
   },
-  the_unnamable: {
-    unnamable_engulf: own('grab', { windup: 30, reach: 1.3, radius: 0.8 }, 'It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.'),
-    unnamable_lash: own('tentacle_burst', { windup: 26, arc: [180, 0] }, 'It lashes round from one side of you to the other. Roll toward the side it came from.'),
-    unnamable_shriek: own('roar', { windup: 18, active: 8, sanity: 1.1 }, 'A sudden shriek out of nothing takes the mind. Steady yourself.'),
-    unnamable_boards: own('eruption', { windup: 32, marks: { pattern: 'rain', count: 5, ring: [0, 4], delay: 46, radius: 1.4 } }, 'The old boards burst up about you, one after another. Keep moving between them.'),
-    unnamable_rush: own('charge', { windup: 26, lunge: 9, radius: 1 }, 'It rushes the length of the room, unseen. Step aside when the air moves.'),
-    unnamable_maw: own('vortex', { windup: 26, pull: { speed: 3.4, range: 9 }, follow: 'unnamable_maw_shut' }, 'It draws you into itself. Run out of the pull, then roll as it closes.'),
-    unnamable_maw_shut: link('vortex_burst', { windup: 6, radius: 3.6 }),
+  the_unnamable: { // (2026-12-06, decided: docs/CREATURE_REVIEWS.md §8, "Decided" 6-7: no tentacles; the lash is the threshing, the boards are falling bricks and plaster, the maw ends in the horns. Every number is as it was: each blow is given the part that does it, and that part alone is seen, as it strikes)
+    unnamable_engulf: own('grab', { windup: 30, reach: 1.3, radius: 0.8, by: 'mass' }, 'It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.'), // "gored or smothered"; "a gelatin—a slime"
+    unnamable_lash: own('tentacle_burst', { windup: 26, arc: [180, 0], by: 'hoof' }, 'Its bulk threshes round, a split hoof and claws flung out of it. Roll toward the side they came from.'), // "the print of a split hoof ... the marks of ... apelike claws"; "ploughed and kicked by ... infuriated herds" (the library's name of the blow is kept: its numbers are)
+    unnamable_shriek: own('roar', { windup: 18, active: 8, sanity: 1.1, by: 'bulk', from: 'core' }, 'A sudden shriek out of nothing takes the mind. Steady yourself.'), // "a piercing shriek just beside me"
+    unnamable_boards: own('eruption', { windup: 32, marks: { pattern: 'rain', count: 5, ring: [0, 4], delay: 46, radius: 1.4, look: 'rubble' }, by: 'bulk', from: 'core' }, 'Its threshing shakes loose bricks and plaster down about you, one after another. Keep moving between them.'), // "there came a hideous crash ... the fall of loose bricks and plaster"
+    unnamable_rush: own('charge', { windup: 26, lunge: 9, radius: 1, by: 'mass' }, 'It rushes the length of the room, unseen. Step aside when the air moves.'), // "a noxious rush of noisome, frigid air"; "a titanic buffet from an unseen entity of titanic size"
+    unnamable_maw: own('vortex', { windup: 26, pull: { speed: 3.4, range: 9 }, follow: 'unnamable_maw_shut', by: 'bulk', from: 'core' }, 'It draws you into itself. Run out of the pull, then roll as its horns come.'), // "a vortex of withering, ice-cold wind"
+    unnamable_maw_shut: link('vortex_burst', { windup: 6, radius: 3.6, by: 'horns' }), // "the marks of horns on his chest"; "a beast with horns four inches long"
   },
   black_man: { // (2026-12-05, decided: he points, looks, waits and chokes, docs/CREATURE_REVIEWS.md §6: he throws nothing and holds nothing)
     blackman_regard: own('gaze', { windup: 40, active: 24, by: 'head', from: 'brow' }, 'He looks at you a long while, and the mind gives. Break his sight.'), // "bore no trace of expression on his small, regular features"
@@ -140,7 +140,16 @@ export const FIRST_MOVES = {
     gorgon_portrait: own('sweep_beam', { windup: 40, sweep: { arc: [50, -50], length: 12, width: 0.8 } }, "The portrait's gaze sweeps a short arc. Get behind where it began, or roll through."),
   },
   voice_in_the_tomb: {
-    tomb_voice: own('roar', { windup: 30, active: 20, range: [0, 10], sanity: 0.9 }, 'The voice from the tomb takes the mind. Steady yourself, and do not linger near it.'),
-    tomb_hand: own('grab', { windup: 40, reach: 1.6 }, 'Something reaches up out of the tomb, slowly. Roll back from it; no guard holds it.'),
+    tomb_voice: own('roar', { windup: 30, active: 20, range: [0, 10], sanity: 0.9, by: 'tomb', from: 'aperture' }, 'The voice from the tomb takes the mind. Steady yourself, and do not linger near it.'),
+    // (2026-12-06, decided, docs/CREATURE_REVIEWS.md §9: nothing reaches up in the tale, and nothing is seen. The hand is replaced by the
+    // "effluence of miasmal gases" that "rushed" from the "black aperture", at the hand's weight: the hand's wind-up; one bank, whose seven
+    // ticks of 0.18 (35 at its damage) are the grab's 1.4 (36) to one who stands it out; struck from where it will cover, as the hand was from where it reached)
+    tomb_gases: own('toxic_cloud', { windup: 40, range: [0, 4], cloud: { count: 1, radius: 2.4, life: 220, power: 0.18, drift: 0.6 }, by: 'gases', from: 'aperture' }, 'Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.'),
+  },
+  // The Brother of Light ("Beyond the Wall of Sleep"), an ally, never fought (2026-12-06, decided, docs/CREATURE_REVIEWS.md §10: nothing leaves it
+  // in the tale, so its thrown bolt is cut and its share goes to the beam, "burning all that impeded his progress": struck from the bolt's nearer
+  // bracket, and at the mean of the two blows' wind-up, rest and weight, so its harm beside the investigator is what the two together were)
+  algol_light_being: {
+    brother_burning: own('beam', { windup: 46, recovery: 39, power: 1.15, poise: 0.75, range: [4, 22], by: 'aura', from: 'heart' }, 'The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.'),
   },
 } as const satisfies OwnTable;

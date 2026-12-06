@@ -69,6 +69,15 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 7 is on paper** (2026-12-06, a second session): the §9 tables for the Colour out of Space, the Unnamable, the Voice in the
   Tomb and the Light-Being from Algol, in docs/CREATURE_REVIEWS.md (sections 7 to 10, and "For the author to decide (Phase 7)").
   Nothing is built until the author decides them.
+- **Phase 7 is built** (2026-12-06): the author took every recommendation and left the open ones to me (docs/CREATURE_REVIEWS.md,
+  "Decided (2026-12-06)"). The Colour (a `form`: no orb, licks of vapour; its shaft and its drawing done from the well, the globules
+  cut), the Unnamable (soft, never seen whole: a shimmer, and its eyes, horns, split hoof and clawed hands only as it uses them), the
+  Voice in the Tomb (no figure: the slabs, the aperture, the wire and the gases; the hand replaced by the gases) and the Light-Being,
+  shown as the Brother of Light (white strands; the bolt cut). Each has its sheet in `creature_models/`; what fell short is in
+  docs/DECISIONS.md, "Phase 7 built".
+- **Phase 6c, the investigator and the people only** (2026-12-06, asked for): each is one skin on the joints it always had
+  (`render/figureSkin.ts`), bending at elbow, knee, ankle and neck; poses, clips and what is held are unchanged. The small lives,
+  the mounts and the props stay rigid parts.
 
 ## Brief (holds for every phase)
 

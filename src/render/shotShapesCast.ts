@@ -7,10 +7,6 @@
 import * as THREE from 'three';
 import { around, ball, BODY, DARK, FLAP, gem, HOT, PALE, part, plate, ring, rock, rod, slab, solid } from './shotKit';
 
-/** The Colour's globule: a faceted sphere with two rings of its light about it. */
-export const orb = (): THREE.BufferGeometry =>
-  solid([part(new THREE.IcosahedronGeometry(0.95, 1), BODY), ring(1.18, 0.05, HOT, [0, 0, 0], [1.1, 0, 0], [1, 1, 1], 10), ring(1.18, 0.05, HOT, [0, 0, 0], [0, 1.1, 0.6], [1, 1, 1], 10)]);
-
 /** Yog-Sothoth's "congeries of iridescent globes": five that cling, no two of a size. */
 export const globes = (): THREE.BufferGeometry =>
   solid([
