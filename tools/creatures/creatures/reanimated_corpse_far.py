@@ -46,7 +46,7 @@ def corpse_stone(sk, mod):
     c.key(loose - 6, ease='smooth', **armed(mod, sk, low, L=[0.11, 1.04, 0.28], R=[-0.11, 1.03, 0.28]))  # gathered low for the heave
     thrown = dict(chest, hips=(0.0, -0.02, 0.1), spine=(4, 0, 0), chest=(10, 0, 0), head=(-4, 0, 0), curlL=(10,), curlR=(10,), thumbL=(10,), thumbR=(10,),
                   wristL=(-30, 0, 0), wristR=(-30, 0, 0), jaw=(26, 0, 0))
-    c.key(loose, ease='in', **armed(mod, sk, thrown, L=out + [0.11, 0.03, -0.02], R=out + [-0.07, 0.03, -0.02]))
+    c.key(loose, ease='in', **armed(mod, sk, thrown, L=out + [0.11, 0.03, -0.02], R=out + [-0.085, 0.03, -0.02]))  # (the right 1.5 cm wider: the heels of the hands touched, 2026-12-05)
     c.key(loose + 6, ease='out', **armed(mod, sk, dict(thrown, hips=(0.0, -0.02, 0.1), spine=(2, 0, 0), chest=(4, 0, 0), curlL=(6,), curlR=(6,), thumbL=(6,), thumbR=(6,),
                                                         wristL=(-36, 0, 0), wristR=(-36, 0, 0), jaw=(16, 0, 0)), L=out + [0.1, 0.26, 0.0], R=out + [-0.1, 0.26, 0.0]))
     c.key(loose + 20, ease='smooth', **dict(rest, hips=(0.0, -0.01, 0.03), chest=(4, 0, 0), handL=b['handL'] + [0.0, 0.1, 0.14], handR=b['handR'] + [0.0, 0.1, 0.14], jaw=(10, 0, 0)))
