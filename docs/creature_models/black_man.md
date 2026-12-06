@@ -118,7 +118,7 @@ His page (512 px, painted in code):
 
 ![his page](black_man_page.png)
 
-**Size**: `public/creatures/models/black_man.s7m` is 1,650,132 bytes (795,225 gzipped): 14,000 / 6,800 / 3,000 triangles, 37 bones,
+**Size**: `public/creatures/models/black_man.s7m` is 1,651,316 bytes (795,532 gzipped): 14,000 / 6,800 / 3,000 triangles, 37 bones,
 18 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 663,256 bytes, 33 bones and a 512 px page). `check.py black_man` is
 clean and so is the self-hit gate: nothing passes through his own body on any frame of any clip, the deepest touch 0.4 cm (a foot in
 the robe's skirts as he walks, which may be pressed 4 cm); no bone turns more than 41° between two frames (the forearms, as his hands

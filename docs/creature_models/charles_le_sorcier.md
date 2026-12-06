@@ -54,7 +54,8 @@ the face and hands marble-white, grey in the hollows and in fine wrinkles across
 hair and beard black, a little lighter where the strands catch the light; the eye sockets black. No stain, no mark of his trade, no fire.
 Brought to the frames' own mean. Nothing keeps its own light.
 
-**The budget**: a horror's, at its low end: 8,200 / 4,000 / 1,800 triangles; the tunic's skirts are 192 of the first, made by hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the tunic's skirts are 256 of the
+first, made by hand, each two bones folding at the knee.
 
 ## Clips (§8)
 
@@ -124,10 +125,11 @@ His page (512 px, painted in code):
 
 ![his page](charles_le_sorcier_page.png)
 
-**Size**: `public/creatures/models/charles_le_sorcier.s7m` is 708,404 bytes (419,529 gzipped): 8,200 / 4,000 / 1,800 triangles, 34
-bones, 17 clips, one 512 px page. `check.py charles_le_sorcier` is clean and so is the self-hit gate: nothing passes through his own
-body on any frame of any clip, the deepest touch 1.4 cm (in the run); no bone turns more than 55° between two frames (at the most 54°, the
-right forearm as he writhes in the fire).
+**Size**: `public/creatures/models/charles_le_sorcier.s7m` is 1,706,788 bytes (815,662 gzipped): 14,000 / 6,800 / 3,000 triangles,
+38 bones, 17 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 708,404 bytes, 34 bones and a 512 px page). `check.py
+charles_le_sorcier` is clean and so is the self-hit gate: nothing passes through his own body on any frame of any clip, the deepest
+touch 1.2 cm (the right hand on the chest in the splash), the tunic pressed by no limb past 1.5 cm though it may be by 4; no bone
+turns more than 55° between two frames (at the most 54°, the right forearm as he writhes in the fire).
 
 **His balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at the standing he is met at (Vigour 3, Endurance 1, Might 3, the
 cane +1), the bot's fight with him took 238 of the bot's 208 health in 57 seconds, 0.44 of a life. When his blows were cut to the tale's

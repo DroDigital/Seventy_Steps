@@ -60,7 +60,7 @@ def skeleton(J, cloth=(), extra=None) -> Skeleton:
 
 
 FOLD = 0.5  # where a long skirt folds: this share of the way from the hips to its hem
-FALL = 0.4  # how much of the thighs' push a long skirt gives back below its fold, hanging again toward plumb
+FALL = 0.8  # how much of the thighs' push a long skirt gives back below its fold, hanging again toward plumb (0.4 at first: unread at the game's frame, 2026-12-06)
 
 
 def long_skirts(sk, tails, fold=FOLD):

@@ -51,8 +51,8 @@ the cheeks, spotted, the knuckles creased; the hair thin and grey with the scalp
 gleaming, the haft dark; the bowl a pale metal with fine lines chased about it. Brought to the frames' own mean. Nothing keeps its
 own light.
 
-**The budget**: a horror's: 9,000 / 4,400 / 2,000 triangles; the ragged skirts, the knife and the bowl are 472 of the first, made by
-hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the ragged skirts (two bones
+each, folding at the knee), the knife and the bowl are 544 of the first, made by hand.
 
 ## Clips (§8)
 
@@ -120,9 +120,10 @@ Her page (512 px, painted in code):
 
 ![her page](keziah_mason_page.png)
 
-**Size**: `public/creatures/models/keziah_mason.s7m` is 836,116 bytes (467,726 gzipped): 8,992 / 4,400 / 2,000 triangles, 35 bones,
-21 clips, one 512 px page. `check.py keziah_mason` is clean and so is the self-hit gate: nothing passes through her own body on any
-frame of any clip, the deepest touch 0.7 cm (the run's heel in the skirts); no bone turns more than 57° between two frames (the right
+**Size**: `public/creatures/models/keziah_mason.s7m` is 1,833,924 bytes (856,371 gzipped): 13,992 / 6,800 / 3,000 triangles,
+39 bones, 21 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 836,116 bytes, 35 bones and a 512 px page). `check.py
+keziah_mason` is clean and so is the self-hit gate: nothing passes through her own body on any frame of any clip, the deepest touch
+0.4 cm (the run's left foot in the skirts, which may be pressed 4 cm); no bone turns more than 57° between two frames (the right
 forearm, as the knife is drawn across). Carried bent, she stands 1.39 to 1.41 m at idle, 1.28 to 1.32 m in her hurried run.
 
 **Her balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at her standing (the eighth horror met) the bot's fight with her cost 0.37 of a life against a floor of 0.38, and more health did not raise it (1,750 cost 0.36, 1,900 0.35). So (2026-12-05) her damage is 44 (from 38): 0.42 of a life.
