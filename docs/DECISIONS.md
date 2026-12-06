@@ -1707,3 +1707,16 @@ follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no
   Outsider's hands in the clutch) and 1.2 cm (Muñoz's jaw on his chest in the phase). Their sheets' budget and size lines say so;
   Muñoz's sheet still said 36 bones, 18 clips and 380 triangles made by hand, from before the audit of 2026-12-04, and now says what
   the file has (32, 17, 120).
+
+## 2026-12-06, Phase 7 on paper: four review tables (second session)
+
+- The tables for the Colour out of Space, the Unnamable, the Voice in the Tomb and the Light-Being from Algol are in
+  docs/CREATURE_REVIEWS.md (sections 7 to 10, and "For the author to decide (Phase 7)"). Tables only; nothing is built or changed.
+- Each tale was read whole on Wikisource (the Colour as Amazing Stories printed it, the Unnamable as Weird Tales did); every
+  quotation in the tables was checked against those texts by script.
+- Numbers are the data's as it stands; a re-staged or new blow's numbers are left to the fair-play contract when built.
+- Body plans: `form` for the Colour and the Light-Being, `soft` (mostly unseen) for the Unnamable, and for the Voice no figure at all
+  (a `form` of vapours only, proposed). Where a tale is silent (the Colour's hue, what a blow lands on in the tomb, the count of the
+  Unnamable's eyes, the Light-Being's colour and its name against the tale's Algol) the question is the author's and is marked open.
+- Reported, not changed: the Voice's bestiary note quotes words that are not in the tale; the Light-Being is not "from" Algol in
+  the tale (Algol is its enemy's place).

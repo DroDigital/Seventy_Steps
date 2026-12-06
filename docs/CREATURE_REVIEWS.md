@@ -552,3 +552,203 @@ The author: "go", to all seven. So, as recommended, and built in Phase 6:
 6. **His look**: bare-headed, hairless, dead black, small unmoving features, no hood, no light in his eyes, the feet under the robe,
    and a click at each footfall (`OWN_STEP`, data/creatureSteps.ts), whatever the ground.
 7. **His recorded lines play over a still face**: his model has no `speak` clip and says so (`model.still`).
+
+---
+
+# Phase 7 on paper: the Colour, the Unnamable, the Voice in the Tomb, the Light-Being (2026-12-06)
+
+Tables only: no clay, no clips, no code. Each tale was read whole on Wikisource (2026-12-06: "The Colour Out of Space" as Amazing
+Stories printed it, September 1927; "The Unnamable" as Weird Tales printed it, July 1925; "The Statement of Randolph Carter"; "Beyond
+the Wall of Sleep"), and every quotation below is from those texts. What a tale does not give is a question for the author at the
+end, not an answer of mine. The numbers shown are the data's as it stands; a new or re-staged blow's numbers are left to the
+fair-play contract (`bossPace.ts`, `bossPunish.ts`, the first band) when it is built. All four are bodiless or nearly: none is a
+jointed body, and three of the four want the `form` plan (docs/CREATURE_MODELS.md, "The formats").
+
+## 7. The Colour Out of Space (`colour_out_of_space`, "The Colour Out of Space", named tier, `boss`)
+
+Where the data stands: `named.ts` (sprite `orb`, scale 5, palette pallid, glow magenta, no eyes, `outside`; it resists slash, blunt
+and shot); its blows in `bossMovesFirst.ts`; both phases carry `camera_warp`. It is fought at its place (`world/places/colour.ts`:
+the heath, the farmhouse, the well, the dead orchard), which is the tale's own ground.
+
+### What the tale gives it
+
+- **Its body**: none. "Jest a colour"; "a kind o' smoke"; "jest a cloud of colour like that light out thar now, that ye can hardly
+  see an' can't tell what it is"; "some hateful current of vapour"; "the shapeless stream of unplaceable colour"; "that riot of luminous
+  amorphousness, that alien and undimensioned rainbow of cryptic poison from the well—seething, feeling, lapping, reaching,
+  scintillating, straining, and malignly bubbling". "In terms of matter I suppose the thing Ammi described would be called a gas."
+- **Its colour**: "almost impossible to describe; and it was only by analogy that they called it colour at all"; in the plants,
+  "hectic and prismatic variants of some diseased, underlying primary tone without a place among the known tints of earth". No hue is
+  named anywhere. By day it is a vapour against the sky; by night "a phosphorescent mist".
+- **The globule** is its seed, not its body: "a large coloured globule embedded in the substance", glossy, brittle, hollow, three
+  inches across; "it burst with a nervous little pop. Nothing was emitted". Nahum: "seeds . . . they growed".
+- **Its acts**: it lives in the well ("the well shone at night"; "the moving colours down there"); it brushes past ("he felt himself
+  brushed as if by some hateful current of vapour"; "a clammy and hateful current of vapour"); it feeds ("suckin' the life out of
+  everything"; "it burns . . . cold an' wet, but it burns"; "it beats down your mind an' then gits ye"; "can't git away . . . draws
+  ye"); it passes walls ("what live beast of earth can pass through solid obstacles?"); it shines up out of the well ("shoot up from
+  the black pit like a softened ray from a searchlight"; "It was no longer shining out; it was pouring out"); the column "flared
+  suddenly stronger and began to weave itself into fantastic suggestions of shape which each spectator later described differently";
+  it lights what has lived ("a thousand tiny points of faint and unhalloed radiance, tipping each bough"; "a faint phosphorescence had
+  begun to pervade the entire apartment"); the boughs move with no wind ("twitching morbidly and spasmodically, clawing"); at the last
+  it "shot vertically up toward the sky like a rocket or meteor", and the farm burst up in "a gleamingly eruptive cataclysm of
+  unnatural sparks and substance", "such coloured and fantastic fragments as our universe must needs disown".
+- **What it leaves**: the grey brittle death ("collapse, greying, and disintegration"; "dry fragments were scaling off"), and "a fine
+  grey dust or ash which no wind seemed ever to blow about".
+- **Whom it harms**: "the blasphemy from beyond had not so far hurt any human of unweakened mind"; Ammi, brushed by it, was
+  "uninjured".
+- **Not the tale's**: a round body (the orb is the seed's shape), any named hue, bolts thrown at a man, dust that drifts.
+- **Body plan**: `form`. Ribbons for the stream and the column; `light` for the points on the boughs and the glow on wood; `matter`
+  for the sparks and fragments; `distortion` for what it does to the air ("stagnant vapours played strange tricks with the hues of
+  the sunlight"). No mesh.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `colour_shaft`, `colour_shaft_2` (`beam`, twice) | Pressure at range; weight 2 in both phases. | Wind-up 48, then 30; the second at 0.7. | The colour itself, as a shaft. | **The well's mouth** (today: itself, at where the investigator stands). | Its brightening. | "Shoot up from the black pit like a softened ray from a searchlight"; "that shaft of unknown and unholy iridescence from the slimy depths". The shaft stands up out of the well; the tale does not turn it on a man. | **Re-stage**: it comes up out of the well. Whether it may then fall on the investigator is question 2. |
+| `colour_well` (`pool`) | Area denial; 2, then 1. | Wind-up 36, radius 2.3, 360 frames, 0.15. | The well's water, shining. | The ground where the water lies. | The water. | "Giving dull reflections in the little ground pools where the water had been emptied"; "in the well water . . . evil water"; "cold an' wet, but it burns". | **Keep** (the pools are the well's water, lit by it). |
+| `colour_bloom` (`aoe_ring`) | Close punish about itself; 1, then 2. | Wind-up 42, radius 3.6, 0.9. | The whole of it, flaring. | Itself. | Its flare. | "The column of unknown colour flared suddenly stronger." | **Keep.** |
+| `colour_blight` (`toxic_cloud`: "the grey dust drifts after you") | Slow pressure that follows; 1 in both. | Wind-up 40, three clouds, radius 2.4, 240 frames. | **Re-stage:** a piece of itself, a vapour, in place of the dust. | Itself. | The vapour's touch. | The dust is "a fine grey dust or ash which no wind seemed ever to blow about": it does not drift. What drifts is the colour: "a detached piece of the phosphorescence appeared to stir furtively in the yard"; "brushed as if by some hateful current of vapour"; "it burns an' sucks". | **Re-stage** (the vapour; the grey is what it leaves on the ground it has crossed). Line rewritten. |
+| `colour_globules` (`projectile_fan`, seven) | Ranged pressure, second phase; 2. | Wind-up 50, seven at 8 m/s, spread 90. | | | | The globule is a seed shut in the stone, and it is burst by a hammer; nothing in the tale throws one. What flies is, at the end, "unnatural sparks and substance", upward, and the "points of faint and unhalloed radiance" on the boughs, which stay there. | **Replace or cut**: question 3. |
+| `colour_flicker`, `colour_flare` (`teleport`, then a flare) | Repositioning and a close punish, second phase; 1. | Wind-up 22. | The whole of it: it is in one place and then another. | None. | None. | Attic, then the kitchen below, then "a sort of liquid splash" in the well; it "can pass through solid obstacles". It is not seen to cross between. | **Keep** (it goes as a current of vapour, not a blink: "a momentary cloud eclipsed the window"). |
+| `colour_column` (`sweep_beam`, two arms) | Area denial, second phase; 2. | Wind-up 50, 50 frames, 14 m, two arms. | The column's own substance, reaching out. | The column. | Its reaching. | "Began to weave itself into fantastic suggestions of shape"; "seething, feeling, lapping, reaching". | **Keep, re-staged** as the column's arms feeling outward (not a ray). |
+| `camera_warp` (hook) | The mind. | | | | | "As if some vital element of perspective or chiaroscuro were awry"; Nabby: "the walls and windows shifted". | **Keep.** |
+
+Read whole. Six of the seven blows stand on the page once the shaft is given back to the well and the blight to the vapour; one (the
+globules) does not. Two of its plainest acts are not in the set at all: the drawing ("can't git away . . . draws ye") and the
+feeding ("suckin' the life out"); and the fight has no use yet for the boughs that claw with no wind, which are the place's. These
+are questions 3 and 4.
+
+**Its death.** Today: it goes up like a beam, a little falls back, and the grey spreads. That is the tale ("shot vertically up";
+"something feebly rise, only to sink down again"). **Keep.**
+
+## 8. The Unnamable (`the_unnamable`, "The Unnamable", named tier, `invisible_stalker`)
+
+Where the data stands: `named.ts` (sprite `blob`, palette rubber, scale 3.2, six eyes, five tentacles); blows in
+`bossMovesFirst.ts`; the second phase carries `camera_warp`. Its lair (`hallSetsLairs.ts`) is the attic: boards, planks, the
+willow's roots, a grave.
+
+### What the tale gives it
+
+- **Its body**: "It was everywhere—a gelatin—a slime—yet it had shapes, a thousand shapes of horror beyond all memory. There were
+  eyes—and a blemish. It was the pit—the maelstrom—the ultimate abomination." "Some unseen entity of titanic size but undetermined
+  nature." The legends: "the thing with the blemished eye"; "what was more than beast but less than man"; "apparitions of gigantic
+  bestial forms sometimes visible and sometimes only tangible, which floated about on moonless nights". The bones under the eaves:
+  "It had four-inch horns, but a face and jaw something like yours and mine."
+- **Its acts**: "a noxious rush of noisome, frigid air from that same dreaded direction, followed by a piercing shriek just beside
+  me"; "knocked from my gruesome bench by the devilish threshing of some unseen entity"; "a stifled uproar of gasping and whirring";
+  "a vortex of withering, ice-cold wind, and then the rattle of loose bricks and plaster".
+- **Its marks**: "two malignant wounds in the chest, and some less severe cuts or gougings in the back"; "welts and contusions of the
+  most bewildering character, including the print of a split hoof"; of old, "marks of horns on his chest and of apelike claws on his
+  back"; whether such apparitions "had ever gored or smothered" people.
+- **Not the tale's**: tentacles; a count of six eyes ("There were eyes": no number); boards bursting up from a floor.
+- **Body plan**: `soft` (a mass with morphs: the shapes it puts out are horns, a split hoof, clawed hands, eyes, of the tale's own
+  list), and unseen for most of the fight, as its archetype has it ("sometimes visible and sometimes only tangible").
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `unnamable_engulf` (`grab`) | Close punish no guard holds; 2, then 1. | Wind-up 30, reach 1.3, r 0.8. | The whole mass, closing over. | None. | None. | "It was everywhere—a gelatin—a slime"; "gored or smothered". | **Keep** (the smothering). |
+| `unnamable_lash` (`tentacle_burst`, 180° round) | Wide close punish; 1, then 2. | Wind-up 26, arc 180 to 0. | **Re-stage:** its bulk threshing across, a hoof and clawed hands thrown out of it, in place of tentacles. | None. | None. | "The devilish threshing of some unseen entity of titanic size"; "the print of a split hoof"; "apelike claws on his back". There is no tentacle in the tale. | **Re-stage** as the threshing. Line rewritten. |
+| `unnamable_shriek` (`roar`) | The mind; 1 in both. | Wind-up 18, 8 frames, sanity 1.1. | Itself, unseen. | Beside the investigator. | The shriek. | "A piercing shriek just beside me." | **Keep.** |
+| `unnamable_boards` (`eruption`, five marks: "the old boards burst up") | Area denial, first phase; 1. | Wind-up 32, five marks, radius 1.4, delay 46. | **Re-stage:** the house's bricks and plaster, coming down. | The roof and walls. | Its threshing in the house. | "The rattle of loose bricks and plaster." Nothing bursts up. | **Re-stage** (marks where the bricks fall). Line rewritten. |
+| `unnamable_rush` (`charge`: "step aside when the air moves") | Gap-closer, second phase; 1. | Wind-up 26, lunge 9, r 1. | The whole of it, unseen, the cold air before it. | None. | None. | "A noxious rush of noisome, frigid air from that same dreaded direction." | **Keep.** |
+| `unnamable_maw`, `unnamable_maw_shut` (`vortex`, then a burst) | Ranged pull and its punish, second phase; 1. | Wind-up 26, pull 3.4 m/s within 9 m; the burst 3.6 m. | The pull: itself, as a wind. The end: **its horns**, in place of a blast. | None. | None. | "A vortex of withering, ice-cold wind"; "It was the pit—the maelstrom". What is found at its end is "two malignant wounds in the chest": "marks of horns on his chest". | **Keep** the pull; **re-stage** its end as the goring (question 6). |
+
+Read whole. Every blow has its sentence once the tentacles and the bursting boards are gone: the mass has two (the smothering, the
+rush), the horns one, the hoof and claws one, the voice one, the house one. Nothing is cut and nothing is added.
+
+**Its death.** The tale gives none. Today it "boils through its thousand shapes, its eyes opening and shutting, and is only a slime
+soaking into the old burying ground", in Manton's own words. **Keep.**
+
+## 9. The Voice in the Tomb (`voice_in_the_tomb`, "The Statement of Randolph Carter", named tier, `stationary_horror`)
+
+Where the data stands: `named.ts` (sprite `spectre`, palette charcoal, scale 2.6, no eyes, speed 0); two blows; its lair is the
+vault under the slab, with the wire's end. It speaks (`boss:voice_in_the_tomb`), and the recorded lines do not change (§1).
+
+### What the tale gives it
+
+- **Its body**: none is seen, by anyone who tells of it. It is a voice: "deep; hollow; gelatinous; remote; unearthly; inhuman;
+  disembodied". It says one thing: "You fool, Warren is dead!" It is heard twice over: up the telephone wire, and to "well up from
+  the innermost depths of that damnable open sepulcher".
+- **What is below**: Warren, down the steps, on the wire: "It's terrible—monstrous—unbelievable!"; "Curse these hellish
+  things—legions—My God! Beat it!" What they are he does not say and Carter does not see.
+- **What is above**: "three immense granite slabs", one pried up; "a black aperture, from which rushed an effluence of miasmal gases
+  so nauseous that we started back in horror"; stone steps going down; and, as the voice speaks, "amorphous, necrophagous shadows"
+  that "dance beneath an accursed waning moon".
+- **Its one act**: the voice. "The first words took away my consciousness."
+- **Not the tale's**: a figure, a hand, anything that comes up out of the tomb. The bestiary note's words ("I am dead, and I am
+  here. I am down here, where it is warm.") are not in the tale either; the tale's line is the death lore's.
+- **Body plan**: none of the eight as a body. Proposed (question 8): a `form` with no figure: `matter` and `distortion` for the
+  vapours at the aperture, and nothing else; what is seen is the place's open slab and the wire.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `tomb_voice` (`roar`) | The mind, within 10 m. | Wind-up 30, 20 frames, sanity 0.9. | The voice. | The aperture (and the wire's end). | The words. | "Heard it well up from the innermost depths of that damnable open sepulcher"; "the first words took away my consciousness". | **Keep.** |
+| `tomb_hand` (`grab`: "something reaches up out of the tomb") | Its only blow on the body. | Wind-up 40, reach 1.6. | | | | Nothing reaches up in the tale, and nothing is seen. | **Replace or cut**: question 9. The tale's one thing that comes out of the tomb and drives men back is the "effluence of miasmal gases". |
+
+Read whole. It has one act in the tale, and the game has it. Its second blow has no warrant, and the tale offers one bodily thing
+in its place (the gases), and one sight that harms no one (the shadows). The fight is otherwise the game's: the tale gives nothing a
+man could strike.
+
+**Its death.** Today it "says its last up the wire and goes back down where it came from". The tale gives no end to it. **Keep.**
+
+## 10. The Light-Being from Algol (`algol_light_being`, "Beyond the Wall of Sleep", an ally)
+
+Where the data stands: `allies.ts` (sprite `orb`, palette bone, scale 2.6, glow green, hover 1.5 m, range 4–9 m; `beam` and
+`projectile`); `beamStyles.ts` (`prism`), `shotForms.ts` (`flare`), `foeBlows.ts` (cold white to star gold). It fights beside the
+investigator and is never fought.
+
+### What the tale gives it
+
+- **Its body**: "my brother of light"; "the luminous one"; "the resplendent aura of my brother of light drew near". Of its kind
+  (its enemy is of the same race): "a being of visible yet ethereal structure", "who did not appear to be of human shape", "a
+  luminous thing". No colour is given to it: the "green edifices of light" are buildings Slater raved of, not the being.
+- **Its acts**: "flying through space and burning all that impeded his progress"; "We floated thus"; it speaks without sound, "soul
+  to soul, with silent and perfect interchange of thought"; its purpose is "a flaming cosmic vengeance" on "the oppressor".
+- **Algol**: the star is its enemy's place, not its home: "You on earth have unwittingly felt its distant presence—you who without
+  knowing idly gave the blinking beacon the name of Algol, the Demon-Star." The brother goes there, and is seen as the new star "not
+  very far from Algol".
+- **Not the tale's**: an orb, a green light, anything thrown.
+- **Body plan**: `form`: `light` (the aura, lit of itself) and ribbons for what it trails in flight; no mesh, no face.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `beam` | The ally's steady harm at range. | The kit's. | The whole of it, its light turned on what stands in its way. | Itself. | Its burning. | "Burning all that impeded his progress." | **Keep.** |
+| `projectile` | The ally's second harm at range. | The kit's. | | | | Nothing leaves it in the tale: it burns what it meets. | **Cut**, its share to the beam; or **re-stage** as the being itself flying through its mark ("flying through space and burning"): question 11. |
+| hover 1.5 m | How it goes. | | | | | "We floated thus for a little time." | **Keep.** |
+
+Read whole. One blow is the tale's and one is not. Its look wants only the green taken out of it, and its name is question 12.
+
+---
+
+## For the author to decide (Phase 7)
+
+Where the rule ("highly lore accurate, don't invent anything") gives a clear answer I recommend it. Where the tale is silent I do
+not answer: those are marked **open**.
+
+1. **The Colour's look**: no orb, a shapeless luminous vapour (`form`): a stream and a column by its acts, points of light on what
+   has lived. *Recommended.* **Open:** which hue stands for a colour "without a place among the known tints of earth". The tale
+   names none; the game has painted it magenta with a green accent. Keep that, or choose.
+2. **The shaft**: it rises from the well's mouth, as the tale has it. *Recommended.* **Open:** may it fall on the investigator where
+   they stand (as today), which the tale does not show, or does it only stand and sweep from the well?
+3. **The globules**: nothing in the tale throws one. Cut them, their weight to the column (*recommended*), or re-stage them as the
+   sparks and fragments of the last burst, which fly upward, not at a man.
+4. **Open: the drawing and the feeding.** "Draws ye" and "suckin' the life out" are its plainest acts and it has no blow for either.
+   A pull (the kit's `vortex`, with no blast) and a drain are what the words give; whether to add them, and at what cost to the
+   fight, is yours. So is whether the orchard's boughs, which "claw" with no wind, strike in the fight or only move.
+5. **Open: whom the Colour harms.** It "had not so far hurt any human of unweakened mind", and "it beats down your mind an' then
+   gits ye". Whether its harm should lean on the investigator's sanity is a design the tale suggests and does not settle.
+6. **The Unnamable's look and blows**: a gelatinous mass that is mostly unseen, with eyes and one blemished, and horns, a split hoof
+   and clawed hands put out of it; no tentacles; the lash becomes the threshing, the boards become falling bricks and plaster, the
+   maw ends in the horns. *Recommended.* **Open:** how many eyes ("There were eyes": no number; today six), and how many of its
+   "thousand shapes" are built beyond the four the wounds name.
+7. **Open: is the Unnamable ever seen whole?** Carter never sees it; Manton does, and can say only what is quoted above.
+8. **The Voice's look**: no figure. The open slab, the wire, the vapours at the aperture. *Recommended.* **Open:** the tale gives
+   nothing a man could strike; what the investigator's blows land on (today the spectre) is the game's, and yours to say.
+9. **The Voice's second blow**: the hand is not in the tale. Replace it with the gases that "rushed" from the aperture (the kit's
+   `toxic_cloud`) (*recommended*), or cut it and leave the voice alone. **Open:** whether the "amorphous, necrophagous shadows" and
+   Warren's "legions" may be shown at all; the tale lets no one see what is below.
+10. **The Voice's words**: its recorded lines stay (§1). The bestiary note quotes words that are not in the tale; I recommend the
+    note be rewritten on the tale's seven words for the voice, when its look is settled (§3).
+11. **The Light-Being's blows**: cut the thrown bolt, its share to the beam (*recommended*), or re-stage it as the being's own
+    flight through its mark.
+12. **The Light-Being's look and name**: a luminous thing with no human shape and no green (`form`). *Recommended.* **Open:** its
+    colour (none is given), and its name: in the tale Algol is its enemy's place and the star it goes to, not where it is from.
+    The name is on the page everywhere in the game; reported, not changed.
