@@ -167,7 +167,8 @@ ring, the death falls to its knees and onto its face, and goes in texels, leavin
 
 **Size and load**: `public/creatures/models/cthulhu_cultist.s7m` is 330,952 bytes (5,710 triangles over three levels, 30 bones, 18
 clips, one 256 px page); parsed in 10.3 ms the first time and 2.9 to 8.3 ms after; fetched from the dev server in 2 to 14 ms.
-`check.py cthulhu_cultist` is clean, the self-hit gate with it (its deepest touch 1.44 cm, under the gate's 1.5).
+`check.py cthulhu_cultist` is clean, the self-hit gate with it (its deepest touch 1.44 cm, under the gate's 1.5). Rebuilt in Phase 6b (2026-12-06), the headroom used: 392,448 bytes (244,149 gzipped), 5,000 / 2,500 / 1,150 triangles, 29 bones,
+18 clips, the same 256 px page; nothing of it touches itself.
 
 **The entity**: `src/data/entities/lesser.ts`, `model: { asset: 'cthulhu_cultist' }` beside its sprite; drawn only with the switch on.
 

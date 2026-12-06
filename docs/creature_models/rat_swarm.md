@@ -123,7 +123,9 @@ Videos (in the scratch folder, not committed): the run, `rats_devour` and idle.
 **Size and load**: `public/creatures/models/rat_swarm.s7m` is 107,692 bytes (57,044 gzipped): one rat of 291 / 169 / 143 triangles
 (2,910 / 1,690 / 1,430 for the ten), 28 bones, eleven clips, one 128 px page (49% of it used: a rat's islands are small, and the page
 cannot be smaller than the texels a rat needs at 2 m). Read in 1 to 5 ms (the game's reader in Node). `check.py rat_swarm` is clean,
-the self-hit gate with it: nothing through its own body on any frame of any clip.
+the self-hit gate with it: nothing through its own body on any frame of any clip. Rebuilt in Phase 6b (2026-12-06) with its new clips (the
+tail's follow-through, a breath that wanders): 111,244 bytes (58,504 gzipped), one rat of 291 / 169 / 157 triangles, 28 bones, eleven
+clips, the same 128 px page.
 
 ## What I could not judge
 

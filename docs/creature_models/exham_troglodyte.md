@@ -187,7 +187,8 @@ its carriage on all fours; the skull leaves the right palm and flies, the death 
 
 **Size and load**: `public/creatures/models/exham_troglodyte.s7m` is 305,492 bytes (5,730 triangles over three levels, 29 bones, 16
 clips, one 256 px page); parsed in 3.9 ms the first time and 3.5 to 10.3 ms after; fetched from the dev server in 2 to 14 ms.
-`check.py exham_troglodyte` is clean, the self-hit gate with it (its deepest touch 0.5 cm).
+`check.py exham_troglodyte` is clean, the self-hit gate with it (its deepest touch 0.5 cm). Rebuilt in Phase 6b (2026-12-06), the headroom used: 367,752 bytes (230,055
+gzipped), 5,000 / 2,500 / 1,150 triangles, 29 bones, 16 clips, the same 256 px page; the deepest touch 0.7 cm.
 
 **The entity**: `src/data/entities/lesser.ts`, `model: { asset: 'exham_troglodyte' }` beside its sprite; drawn only with the switch
 on.

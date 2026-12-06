@@ -148,7 +148,7 @@ Videos (in the scratch folder, not committed): idle, the pounce, the stoop, the 
 
 **Size and load**: `public/creatures/models/the_hound.s7m` is 1,788,960 bytes (822,597 gzipped): 13,952 / 6,800 / 3,000 triangles,
 42 bones, 22 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 788,120 bytes and a 512 px page); the game's reader takes
-about 58 ms over it where it took 14 over the old (the middle of seven reads, in node, on this machine while it was busy). `check.py the_hound`
+about 39 ms over it where it took 9 over the old (the middle of seven reads, in node, on this machine idle). `check.py the_hound`
 is clean and so is the self-hit gate: nothing passes through its own body on any frame of any clip, the deepest touch 0.2 cm (the
 wings' edges in the idle; the right forearm, 1.9 cm against the finer chest as the second rake began, is now carried 5 cm before it on
 the way, `the_hound_rear.py`); no bone turns more than 73° between two frames (the left foreleg in the second rake). It stands 1.62 m at rest, its raised wings 0.30 m over its 1.32 m

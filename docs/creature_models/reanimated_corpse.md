@@ -255,7 +255,9 @@ ground and goes.
 
 **Size and load**: `public/creatures/models/reanimated_corpse.s7m` is 321,960 bytes (5,894 triangles over three levels, 31 bones, 16
 clips, one 256 px page); read in 4 to 7 ms once fetched (fetched from the dev server in 0.19 to 0.67 s on this loaded machine); the
-game's load of every model, 704 KB, took 52 ms. `check.py reanimated_corpse` is clean, the self-hit gate with it.
+game's load of every model, 704 KB, took 52 ms. `check.py reanimated_corpse` is clean, the self-hit gate with it. Rebuilt in Phase 6b (2026-12-06),
+the headroom used: 381,440 bytes (239,071 gzipped), 4,994 / 2,500 / 1,150 triangles, 31 bones, 16 clips, the same 256 px page; the
+deepest touch 1.3 cm.
 
 **What could not be judged**: the piece the killing cut parts (its head, at the neck) could not be told apart in these pictures, from
 behind the investigator or from the side; its rare start in the idle (frame 258) was not caught in a picture; the eldritch variant

@@ -1720,3 +1720,34 @@ follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no
   Unnamable's eyes, the Light-Being's colour and its name against the tale's Algol) the question is the author's and is marked open.
 - Reported, not changed: the Voice's bestiary note quotes words that are not in the tale; the Light-Being is not "from" Algol in
   the tale (Algol is its enemy's place).
+
+## 2026-12-06, Phase 6b: the last three horrors rebuilt, the second session's work merged, and the proof
+
+- **The second session's work, checked before it was merged** (`claude/adversaries-3d-models-5p44dj`, nine commits): the self-hit
+  pass across the cores run on Keziah Mason's kept body and clips (a horror at 14,000 triangles, with cloth), every clip and every
+  pair compared with what the old pass had kept: 21 clips, none different, in 245 s where the old took hours. Its clip mends (the
+  ghoul's ear splayed off the hump, the corpse's right hand 1.5 cm wider, the troglodyte's right hand carried before the left arm)
+  move only the creature's own parts; nothing is added.
+- **The Hound**, `hound_maul_2`: at 14,000 triangles the chest met the right forearm 1.9 cm deep on frames 6 and 7, as the paw comes
+  back from across the chest after the first rake (the same with no follow-through, so the finer skin, not the lag). One key on that
+  paw alone, two thirds of the way to the drawn pose, carries it 5 cm before the chest; the deepest touch is now the wings' edges, 0.2 cm.
+- **Not rebuilt**: the Being from Beyond (`soft`, its morphs) and the moon-bog wraith (`form`, its ribbons). The amended budget names
+  a horror and a jointed standard enemy; neither is one, so their budgets stand. The rats were rebuilt by the second session as they
+  were (a rat of the swarm is not a jointed standard enemy's body), their file changing only by its new clips.
+- **The before pictures** are taken from the commit before Phase 6b (73d22c9) served beside the game on another port, so the old
+  models are drawn by the old code (the chains' lag and looseness are new in `modelPose.ts`), not the old files by the new code.
+- **No browser beside a build**: a shot's headless browser, run beside two builds, grew to 6 to 8 GB (alone it holds about 2) and the
+  kernel stopped it twice. The shots and the bench were run after the builds, one browser at a time.
+- **What the proof measures it against**: the bench and the pictures put each model before Phase 6b beside it after, from the same
+  runs one after the other, not against its sprite alone; the sprites' own spread in the same runs is given as the noise.
+- **Pages and sizes in the sheets**: each sheet's page picture is redrawn from its model's file (1024 px for a horror: four times the
+  bytes of the 512 it was); its budget and size lines are the file's own. Its older pictures (turns, strikes, acts, deaths) show the
+  model before and are kept: the before/after sheet (`<id>_6b.png`) shows the change, and a horror's look is the author's to accept.
+- **A small body close**: Brown Jenkin and the rats are a few pixels at the arena's lens, so their before and after are their idle and
+  walk with the lens brought down to them (`--dist 0.9 --h 0.3 --aim 0.1`, as Jenkin's close picture was; the rats from 2.2 m).
+- **The balance is not measured again by hand**: `BALANCE_WRITE=1 npm run audit` rewrote docs/BALANCE.md to the same bytes. A model
+  is drawn; the fight is the data's (`src/systems` reads no model), so no fight changed and none was retuned.
+- **The long skirts give back 80% below the knee, not 40%** (`biped.FALL` 0.8): in the before/after pictures the panel a stride
+  kicks forward still read as a straight board at the game's frame, the fold too slight to see; at 0.8 it folds over the thigh and
+  hangs back toward plumb below the knee. Measured first on the Black Man's walk and run: the feet press the robe 0.4 cm either way
+  (4 allowed). The three long-skirted horrors' clips were baked again.

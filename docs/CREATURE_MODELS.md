@@ -63,6 +63,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   hands), Brown Jenkin (a good-sized rat with a bearded human face and four tiny hands) and the Black Man (tall, lean, dead black,
   his face never moving, a click at each step) as bodies, each blow their tale's or what their bodies plainly can; recalibrated to
   the floor. Each has its sheet in `creature_models/`.
+- **Phase 6b is built** (2026-12-06; "Proof (Phase 6b)", below): the twelve jointed and swarming models rebuilt with the headroom
+  used, the horrors' pages at 1024 px, follow-through and an uneven beat, the long skirts folding at the knee; the self-hit pass
+  shared across the cores. Each sheet's budget, size and page say so; its other pictures still show the model before.
+- **Phase 7 is on paper** (2026-12-06, a second session): the §9 tables for the Colour out of Space, the Unnamable, the Voice in the
+  Tomb and the Light-Being from Algol, in docs/CREATURE_REVIEWS.md (sections 7 to 10, and "For the author to decide (Phase 7)").
+  Nothing is built until the author decides them.
 
 ## Brief (holds for every phase)
 
@@ -1148,6 +1154,85 @@ The rest of the audit (the bosses' bot, the foes' bot, the soak, the pressure fr
 **For the author**: whether Muñoz should stay as hard as the reshapes made him, or his health come back down; whether the Hound's
 dark web-wings, smaller marks than its frames' lit wings by moonlight past 10 m, are right; whether a model may stand above its
 capsule where its frames paint it (`model.over`, the Hound's wings: the capsule, and so the fight, is unchanged).
+
+### Proof (Phase 6b)
+
+The author lifted the limits that kept the models stiff and plain (Triangles, Textures and Motion in the Brief, amended 2026-12-05):
+the headroom used, a horror's page at 1024 px, follow-through and an uneven beat in what never rests (`tools/creatures/motion.py`),
+a lag and looseness down the game's chains (`render/models/modelPose.ts`), the three long skirts on two bones folding at the knee and
+cloth a limb may press 4 cm. Twelve models were rebuilt: Charles le Sorcier, Keziah Mason, Brown Jenkin, the Black Man and the Hound
+here; the Outsider, Dr Muñoz, the ghoul, the cultist, the troglodyte, the corpse and the rats by a second session, whose work was
+checked before it was merged (docs/DECISIONS.md, 2026-12-06). The Being from Beyond (`soft`) and the moon-bog wraith (`form`) keep
+their budgets: the amended rule names a horror and a jointed standard enemy.
+
+| creature | file before (gzipped) | file after (gzipped) | triangles (three levels) | bones | page | deepest touch of itself |
+|---|---|---|---|---|---|---|
+| Charles le Sorcier | 708,404 (416,718) | 1,706,788 (815,662) | 8,200 / 4,000 / 1,800 → 14,000 / 6,800 / 3,000 | 34 → 38 | 512 px → 1024 px | 1.41 cm → 1.18 cm; cloth 0.41 |
+| Keziah Mason | 836,116 (461,738) | 1,833,924 (856,371) | 8,992 / 4,400 / 2,000 → 13,992 / 6,800 / 3,000 | 35 → 39 | 512 px → 1024 px | 0.69 cm → 0.00 cm; cloth 0.41 |
+| the Black Man | 663,256 (367,322) | 1,651,316 (795,532) | 8,200 / 4,000 / 1,800 → 14,000 / 6,800 / 3,000 | 33 → 37 | 512 px → 1024 px | 1.20 cm → 0.00 cm; cloth 0.43 |
+| Brown Jenkin | 756,468 (413,916) | 1,823,280 (756,482) | 8,185 / 3,999 / 1,799 → 13,985 / 6,799 / 2,999 | 28 → 28 | 512 px → 1024 px | 1.17 cm → 1.38 cm |
+| the Hound | 788,120 (432,091) | 1,788,960 (822,597) | 8,352 / 4,100 / 1,800 → 13,952 / 6,800 / 3,000 | 42 → 42 | 512 px → 1024 px | 1.46 cm → 0.18 cm |
+| the Outsider | 700,904 (382,456) | 1,683,524 (737,931) | 8,152 / 4,000 / 1,800 → 13,952 / 6,800 / 3,000 | 32 → 32 | 512 px → 1024 px | 0.99 cm → 1.03 cm |
+| Dr Muñoz | 688,488 (390,433) | 1,674,056 (787,363) | 8,176 / 4,000 / 1,800 → 13,976 / 6,800 / 3,000 | 32 → 32 | 512 px → 1024 px | 1.23 cm → 1.23 cm |
+| ghoul | 400,924 (250,690) | 476,836 (303,820) | 2,998 / 1,500 / 700 → 4,998 / 2,500 / 1,150 | 33 → 33 | 256 + 256 px → 256 + 256 px | 1.34 cm → 1.48 cm |
+| cultist | 330,196 (198,278) | 392,448 (244,149) | 3,300 / 1,650 / 780 → 5,000 / 2,500 / 1,150 | 29 → 29 | 256 px → 256 px | 0.00 cm → 0.00 cm |
+| Exham troglodyte | 305,492 (182,776) | 367,752 (230,055) | 3,300 / 1,650 / 780 → 5,000 / 2,500 / 1,150 | 29 → 29 | 256 px → 256 px | 0.54 cm → 0.72 cm |
+| reanimated corpse | 321,960 (196,993) | 381,440 (239,071) | 3,394 / 1,700 / 800 → 4,994 / 2,500 / 1,150 | 31 → 31 | 256 px → 256 px | 1.38 cm → 1.29 cm |
+| rat swarm (a rat) | 109,256 (57,503) | 111,244 (58,504) | 291 / 169 / 157 → 291 / 169 / 157 | 28 → 28 | 128 px → 128 px | 0.09 cm → 0.09 cm |
+
+(The deepest touch is skin on skin, 1.5 cm allowed; "cloth" is a limb in a long skirt, 4 cm allowed. Every one passes the self-hit
+gate on every frame of every clip, and `check.py` is clean for all twelve.)
+
+**Size and load**: the twelve weigh 13.9 MB (6.6 MB before), all fourteen models 14.4 MB (6.9 MB gzipped). A horror is now 1.65 to
+1.83 MB (0.74 to 0.86 MB gzipped), a jointed standard enemy 0.37 to 0.48 MB; at those rates all 112 (50 horrors, 62 others) would
+weigh about 112 MB (56 MB gzipped), the pages most of it. The game's reader takes 32 to 41 ms over a horror once fetched, where it
+took 8 to 11 (the page's four times the texels), and 2 to 4 ms over a standard enemy, as before (the middle of seven reads, in node,
+on this machine idle).
+
+**Cost a frame** (`bench_models.mjs crowd`, the arena, SwiftShader in software: a ratio, not a frame rate). Each creature's crowd
+drawn as models, before Phase 6b (its commit, 73d22c9, served beside) and after, run one after the other; the last column is the
+spread of the same runs drawn as sprites, the run's own noise:
+
+| creature | 1 model, ms | 4 models | 8 models | 8, change | sprites, the same runs |
+|---|---|---|---|---|---|
+| Charles le Sorcier | 200.2 → 199.3 | 207.3 → 226.0 | 216.9 → 237.5 | +9% | 186 to 204 |
+| Keziah Mason | 199.0 → 209.7 | 217.5 → 209.2 | 232.5 → 241.1 | +4% | 196 to 217 |
+| the Black Man | 207.2 → 200.8 | 216.7 → 214.3 | 232.3 → 240.1 | +3% | 201 to 216 |
+| Brown Jenkin | 197.0 → 210.8 | 207.0 → 211.8 | 215.3 → 231.4 | +7% | 186 to 198 |
+| the Hound | 201.4 → 211.8 | 207.2 → 216.7 | 226.2 → 228.5 | +1% | 191 to 218 |
+| the Outsider | 191.1 → 209.6 | 209.3 → 222.3 | 221.3 → 241.1 | +9% | 199 to 208 |
+| Dr Muñoz | 204.8 → 203.0 | 216.4 → 219.0 | 223.9 → 231.9 | +4% | 198 to 208 |
+| ghoul | 197.6 → 196.4 | 208.4 → 199.3 | 213.3 → 206.8 | -3% | 190 to 206 |
+| cultist | 197.1 → 201.8 | 197.8 → 209.2 | 214.8 → 214.4 | 0% | 187 to 201 |
+| Exham troglodyte | 201.2 → 198.9 | 203.5 → 201.3 | 207.0 → 208.1 | +1% | 195 to 203 |
+| reanimated corpse | 198.4 → 208.5 | 204.0 → 212.3 | 208.4 → 223.4 | +7% | 193 to 209 |
+| rat swarm (18, 72, 144 rats) | 204.8 → 212.8 | 215.5 → 226.4 | 222.9 → 232.0 | +4% | 199 to 216 |
+
+Against the old, a horror's models cost from 3% less to 10% more a frame (the most, one Outsider and eight of Charles), and not
+steadily more for more of them: the same runs drawn as sprites spread by 5 to 14%, as wide as the change. None is past §13's 10%,
+read in software where a frame's cost is the pixels it fills more than the triangles it places. A horror is met alone. The game's own `?bench` with models on still cannot be read in software (one or two frames a second);
+§13's 10% is to be held on the machines that matter (`bench_models.mjs bench`).
+
+**Pictures**: each sheet's page is redrawn from its file. Before and after, from the running game by moon, the model at the game's
+frame enlarged three times (a three-quarter view and the left side) and four frames of its walk: `creature_models/<id>_6b.png` for
+each of the twelve (Brown Jenkin and the rats with the lens brought down to them). What shows most is the long skirts in the walk:
+the panel a stride kicks forward stood out from the Black Man, Charles and Keziah like a board to the ground, and now folds over
+the thigh and hangs back below the knee. (At the first fold, 40% given back, it still read as a board in these pictures; at 80% it
+reads as cloth: docs/DECISIONS.md. The bench above ran at the first fold; the triangles and page it draws are the same.) At the
+game's own frame the finer skin and the larger page show little more than a smoother outline. The idle's pose differs between the
+two because its breath no longer keeps one sine's time; the walks are otherwise as they were but for the head and the tail, which
+come behind.
+
+**Checks**: `npm run check` passes (5,154 tests); `npm run audit` passes (394 tests) and the balance table is the same to the digit
+(`BALANCE_WRITE=1`: docs/BALANCE.md unchanged), as it should be: a model is drawn, and the fight is the data's; `check.py` is clean
+for all twelve.
+
+**What could not be judged**: the motion in the hand, which is most of what this phase changed (follow-through, the wandering
+breath, the lag down a chain, the skirts' fold); stills and strips show a frame, not the lash of a tail. The frame rate on a real card.
+
+**For the author**: whether the horrors' doubled files (the page's four times the texels, about 112 MB for all 112 at this rate) are
+worth what the larger page shows at the game's frame; whether the follow-through's amounts (half a turn, 3 frames behind; 0.6 down a
+tail, 2 frames) read right in motion; whether the Being from Beyond and the moon-bog wraith should be given more of their own.
 
 ## The message that began it, outside the Brief (2026-11-29)
 
