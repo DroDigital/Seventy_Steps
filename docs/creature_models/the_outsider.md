@@ -46,7 +46,7 @@ severed: its death is the mirror's, and no blade parts it (`SEVER = {}`).
 
 **Its page** (512 px, painted in code, `the_outsider_paint.py`), brought to the frames' own mean. Nothing keeps its own light.
 
-**The budget**: a horror's, at its low end: 8,152 / 4,000 / 1,800 triangles (8,200 asked); the jacket's skirts are 144 of the first, made by hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 13,952 / 6,800 / 3,000 triangles (14,000 asked); the jacket's skirts are 144 of the first, made by hand.
 
 ## Clips (§8)
 
@@ -113,8 +113,8 @@ Its page (512 px, painted in code):
 
 ![its page](the_outsider_page.png)
 
-**Size**: `public/creatures/models/the_outsider.s7m` is 700,904 bytes (386,119 gzipped): 8,152 / 4,000 / 1,800 triangles, 32 bones,
-19 clips, one 512 px page. `check.py the_outsider` is clean and so is the self-hit gate: nothing passes through its own body on any
+**Size**: `public/creatures/models/the_outsider.s7m` is 1,683,524 bytes (737,931 gzipped): 13,952 / 6,800 / 3,000 triangles, 32 bones,
+19 clips, one 1024 px page (rebuilt 2026-12-05, Phase 6b). `check.py the_outsider` is clean and so is the self-hit gate: nothing passes through its own body on any
 frame of any clip, the deepest touch 1.0 cm (in the clutch); no bone turns more than 55° between two frames (at the most 50°, the
 left forearm as it pitches forward in its phase).
 
