@@ -62,8 +62,8 @@ livid, the eyes dark under the pince-nez, rime at the beard and cuffs; the canis
 the nozzle and the cock, the hose's rubber, the knife's steel and ebony. Brought to the frames' own mean. Nothing keeps its own
 light.
 
-**The budget**: a horror's, at its low end: 8,196 / 4,000 / 1,800 triangles; the coat's skirts, the knife, the nozzle and the hose
-are 380 of the first, made by hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 13,976 / 6,800 / 3,000 triangles (14,000 asked); the coat's
+skirts are 120 of the first, made by hand.
 
 ## Clips (§8)
 
@@ -148,10 +148,10 @@ His page (512 px, painted in code):
 
 Videos (in the scratch folder, not committed): idle, the scalpel, the incision, the clasp and the chill, each beside the sprite.
 
-**Size and load**: `public/creatures/models/dr_munoz.s7m` is 748,716 bytes (436,081 gzipped): 8,196 / 4,000 / 1,800 triangles, 36
-bones, 18 clips, one 512 px page; read in 10 to 16 ms by the game's reader in the browser once fetched (the middle of seven reads, run twice, on this machine while it was busy). `check.py dr_munoz` is clean
-and so is the self-hit gate with it: nothing passes through his own body on any frame of any clip, the deepest touch 1.3 cm (the
-stagger's left hand against his chest).
+**Size and load**: `public/creatures/models/dr_munoz.s7m` is 1,674,056 bytes (787,363 gzipped): 13,976 / 6,800 / 3,000 triangles, 32
+bones, 17 clips, one 1024 px page (rebuilt 2026-12-05, Phase 6b; the read below was timed on the file before it); read in 10 to 16 ms by the game's reader in the browser once fetched (the middle of seven reads, run twice, on this machine while it was busy). `check.py dr_munoz` is clean
+and so is the self-hit gate with it: nothing passes through his own body on any frame of any clip, the deepest touch 1.2 cm (his
+jaw on his chest in the phase).
 
 **His balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at the standing he is met at (Vigour 1, Might 1, the cane +0),
 the bot's fight with him took 0.41 of a life, where it took 0.25 before the reshapes (114 health taken, now 187, in 48 seconds
