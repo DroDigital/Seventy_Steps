@@ -218,5 +218,5 @@ describe('what reports a light', () => {
       expect(dressed.length - spots.length, d.layout.def.id).toBe(d.decor.reduce((n, p) => n + lightsOf(p), 0)); // and the boss room's braziers (round 13) and the lit pieces of its set (round 62: a hall's candles and lamps; round 122: the Cavern of Flame's rift, a fire and its three tongues)
     }
     expect(total).toBeGreaterThan(10);
-  }, 20_000); // every legacy dungeon built whole: seconds, more when the suite runs in parallel
+  }, 90_000); // every legacy dungeon built whole: seconds, more when the suite runs in parallel
 });
