@@ -16,6 +16,7 @@ import numpy as np
 
 import formhit
 import formkit
+import hitsay
 import keykit
 import paint
 import s7m
@@ -66,7 +67,7 @@ def build(mod, a, work, out_dir, borrows, log):
     crossed = formhit.measure_kept(work, mod, sk, ribs, clips)
     meta['formHit'] = formhit.record(crossed)
     hit = selfhit.measure_kept(work, sk, NO_SKIN, list(mod.PARTS), [(c['name'], c['rot'], c['pos']) for c in clips])
-    meta['selfHit'] = selfhit.record(hit, blob.bytes())  # the gate's own record: a form has no skin for it to find a point inside
+    meta['selfHit'] = hitsay.record(hit, blob.bytes())  # the gate's own record: a form has no skin for it to find a point inside
 
     data = s7m.pack(meta, blob)
     os.makedirs(out_dir, exist_ok=True)

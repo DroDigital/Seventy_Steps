@@ -1,6 +1,7 @@
 /**
  * The geometry of a garment hung as cloth (modelDrape.ts), and of each bone's matrix (modelPose.ts): a quaternion turning a direction, the
- * least turn from one direction to another, a bone's matrix from its turn and joint, and the nearest points of two segments. Pure.
+ * least turn from one direction to another, a bone's matrix from its turn and joint, the nearest points of two segments, a point put at
+ * a length from another. Pure.
  */
 
 /** Turns `v` (x, y, z) by the quaternion at `q[o..o+3]`, into `r`. */
@@ -40,16 +41,31 @@ export function writeBone(out: Float32Array, o: number, q: Float32Array, r: numb
 export const near = { s: 0, t: 0, d: 0, nx: 0, ny: 0, nz: 0 };
 /** The nearest points of segment a0-a1 and segment b0-b1: how far along each (0..1), how far apart, and the way from b's to a's. */
 export function nearest(a0x: number, a0y: number, a0z: number, a1x: number, a1y: number, a1z: number, c: Float32Array, k: number): typeof near {
-  const [d1x, d1y, d1z, d2x, d2y, d2z] = [a1x - a0x, a1y - a0y, a1z - a0z, c[k + 3] - c[k], c[k + 4] - c[k + 1], c[k + 5] - c[k + 2]];
-  const [rx, ry, rz] = [a0x - c[k], a0y - c[k + 1], a0z - c[k + 2]];
-  const [a, e, f] = [d1x * d1x + d1y * d1y + d1z * d1z, d2x * d2x + d2y * d2y + d2z * d2z, d2x * rx + d2y * ry + d2z * rz];
-  const [cc, b] = [d1x * rx + d1y * ry + d1z * rz, d1x * d2x + d1y * d2y + d1z * d2z];
+  const d1x = a1x - a0x, d1y = a1y - a0y, d1z = a1z - a0z, d2x = c[k + 3] - c[k], d2y = c[k + 4] - c[k + 1], d2z = c[k + 5] - c[k + 2];
+  const rx = a0x - c[k], ry = a0y - c[k + 1], rz = a0z - c[k + 2]; // (plain numbers, no arrays: it is called thousands of times a frame)
+  const a = d1x * d1x + d1y * d1y + d1z * d1z, e = d2x * d2x + d2y * d2y + d2z * d2z, f = d2x * rx + d2y * ry + d2z * rz;
+  const cc = d1x * rx + d1y * ry + d1z * rz, b = d1x * d2x + d1y * d2y + d1z * d2z;
   const den = a * e - b * b;
   let s = e < 1e-9 ? Math.min(1, Math.max(0, -cc / (a || 1))) : den > 1e-9 ? Math.min(1, Math.max(0, (b * f - cc * e) / den)) : 0;
   let t = e < 1e-9 ? 0 : (b * s + f) / e;
-  if (t < 0) [t, s] = [0, Math.min(1, Math.max(0, -cc / (a || 1)))];
-  else if (t > 1) [t, s] = [1, Math.min(1, Math.max(0, (b - cc) / (a || 1)))];
-  const [nx, ny, nz] = [a0x + d1x * s - c[k] - d2x * t, a0y + d1y * s - c[k + 1] - d2y * t, a0z + d1z * s - c[k + 2] - d2z * t];
-  near.s = s; near.t = t; near.d = Math.hypot(nx, ny, nz); [near.nx, near.ny, near.nz] = [nx, ny, nz];
+  if (t < 0) {
+    t = 0;
+    s = Math.min(1, Math.max(0, -cc / (a || 1)));
+  } else if (t > 1) {
+    t = 1;
+    s = Math.min(1, Math.max(0, (b - cc) / (a || 1)));
+  }
+  const nx = a0x + d1x * s - c[k] - d2x * t, ny = a0y + d1y * s - c[k + 1] - d2y * t, nz = a0z + d1z * s - c[k + 2] - d2z * t;
+  near.s = s; near.t = t; near.d = len3(nx, ny, nz); near.nx = nx; near.ny = ny; near.nz = nz;
   return near;
+}
+
+/** The length of (x, y, z): Math.hypot's, without its care for overflow, which costs it several times as much (lengths here are metres). */
+export const len3 = (x: number, y: number, z: number): number => Math.sqrt(x * x + y * y + z * z);
+
+/** Puts the point at `p[o..]` at `len` from the one at `from[a..]`, along the way it lies. */
+export function fit(p: Float32Array, o: number, from: Float32Array, a: number, len: number): void {
+  const x = p[o] - from[a], y = p[o + 1] - from[a + 1], z = p[o + 2] - from[a + 2];
+  const k = len / (len3(x, y, z) || 1);
+  p[o] = from[a] + x * k; p[o + 1] = from[a + 1] + y * k; p[o + 2] = from[a + 2] + z * k;
 }

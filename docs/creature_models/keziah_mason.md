@@ -27,7 +27,7 @@ robe is charcoal where the tale's garments are brown, and the tale outranks them
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
 | the woman | "a rather undersized, bent female of advanced years", "her bent back" | a hunched robed figure, 1.8 m | a small, narrow old woman, 1.40 m to the crown as she stands bent (in her 1.44 m capsule): the back bowed, the head thrust forward and lifted to stare out from under the brow |
-| her dress | "shapeless brown garments", "a little old woman in rags", "shreds of rotten brownish cloth" | a long tattered charcoal robe | a shapeless brown wool gone to rags, its skirts torn at the hems in ragged flaps; plain dark shoes under it (the tale is silent: the plainest) |
+| her dress | "shapeless brown garments", "a little old woman in rags", "shreds of rotten brownish cloth" | a long tattered charcoal robe | a shapeless brown wool gone to rags, closed all round, its hem torn to ragged flaps; plain dark shoes under it (the tale is silent: the plainest) |
 | her face | "long nose, and shrivelled chin", "evilly-grinning" | a hooded old face | the long hooked nose, the shrivelled chin, the face sallow, creased and spotted; thin grey hair (the frames'; the tale is silent), the scalp showing through it |
 | her eyes | "the evil, sardonic ... stare" | | small and dark under the brow, with no light in them |
 | her hands | "withered claws", "murderous claws", a strength "altogether superhuman" | | bony old hands, the fingers crooked and knotted, the nails long |
@@ -39,9 +39,11 @@ robe is charcoal where the tale's garments are brown, and the tale outranks them
 **Size and capsule** (data/bodies.ts): robed, scale 1.6: 1.44 m high, 0.32 m in radius. Carried bent, as every clip carries her
 (`CARRY`), she stands 1.39 to 1.41 m to the crown; her clay, straight and never drawn so, 1.53 m (`model.over`: 0.09).
 
-**Bones**: a plantigrade biped (`biped.py`), narrow-shouldered, with hands of a thumb and two fingers, a jaw, four skirts of the robe
-hung from the hips to the ground (each kin to both thighs), and two bones of what she holds: `knife` under the right hand, `bowl`
-under the left. Chains swing the four skirts. Parts: hips, robe, chest, head, jaw, each arm, forearm and hand, each thigh, shin and
+**Bones**: a plantigrade biped (`biped.py`), narrow-shouldered, with hands of a thumb and two fingers, a jaw, her garments below the
+waist closed all round on eight columns of two bones from the hips nearly to the ground, folding at the knee (each kin to both
+thighs; each point of the cloth on its two nearest columns, tools/creatures/drape.py, since 2026-12-06: four skirts parted and showed
+the legs between them), and two bones of what she holds: `knife` under the right hand, `bowl` under the left. The game hangs her
+garments as cloth (render/models/modelDrape.ts). Parts: hips, robe, chest, head, jaw, each arm, forearm and hand, each thigh, shin and
 foot, the knife and the bowl. Anchors besides the eyes, muzzle, mouth, brow, palms and feet: `knife`, the blade's point. Nothing is
 severed: the chain takes her by the throat, and no blade parts her (`SEVER = {}`).
 
@@ -51,8 +53,8 @@ the cheeks, spotted, the knuckles creased; the hair thin and grey with the scalp
 gleaming, the haft dark; the bowl a pale metal with fine lines chased about it. Brought to the frames' own mean. Nothing keeps its
 own light.
 
-**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the ragged skirts (two bones
-each, folding at the knee), the knife and the bowl are 544 of the first, made by hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; her garments below the waist
+(closed all round, the hem ragged), the knife and the bowl are 664 of the first, made by hand (544 with the four skirts they were).
 
 ## Clips (§8)
 
@@ -120,10 +122,11 @@ Her page (512 px, painted in code):
 
 ![her page](keziah_mason_page.png)
 
-**Size**: `public/creatures/models/keziah_mason.s7m` is 1,833,924 bytes (856,371 gzipped): 13,992 / 6,800 / 3,000 triangles,
-39 bones, 21 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 836,116 bytes, 35 bones and a 512 px page). `check.py
-keziah_mason` is clean and so is the self-hit gate: nothing passes through her own body on any frame of any clip, the deepest touch
-0.4 cm (the run's left foot in the skirts, which may be pressed 4 cm); no bone turns more than 57° between two frames (the right
+**Size**: `public/creatures/models/keziah_mason.s7m` is 1,852,204 bytes (871,610 gzipped): 14,000 / 6,800 / 3,000 triangles,
+47 bones, 21 clips, one 1024 px page (2026-12-06, her garments closed and hung as cloth; Phase 6b's was 1,833,924 bytes and 39 bones,
+the first 836,116 bytes, 35 bones and a 512 px page). `check.py keziah_mason` is clean and so is the self-hit gate: nothing of her
+touches anything else of her on any frame of any clip; in the game the cloth keeps 1.5 cm from every leg and foot in every clip
+(tests/modelDrapeBuilt.test.ts); no bone turns more than 57° between two frames (the right
 forearm, as the knife is drawn across). Carried bent, she stands 1.39 to 1.41 m at idle, 1.28 to 1.32 m in her hurried run.
 
 **Her balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at her standing (the eighth horror met) the bot's fight with her cost 0.37 of a life against a floor of 0.38, and more health did not raise it (1,750 cost 0.36, 1,900 0.35). So (2026-12-05) her damage is 44 (from 38): 0.42 of a life.

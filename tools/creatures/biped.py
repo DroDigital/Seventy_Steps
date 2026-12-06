@@ -60,7 +60,9 @@ def skeleton(J, cloth=(), extra=None) -> Skeleton:
 
 
 FOLD = 0.5  # where a long skirt folds: this share of the way from the hips to its hem
-FALL = 0.8  # how much of the thighs' push a long skirt gives back below its fold, hanging again toward plumb (0.4 at first: unread at the game's frame, 2026-12-06)
+FALL = 0.6  # how much of the thighs' push a long skirt gives back below its fold, hanging again toward plumb (0.4 at first: unread at the
+# game's frame; 0.8, until the robes were closed and a planted toe came through the hem: 2026-12-06)
+ROOM = 30.0  # degrees a shin swings inside a long skirt before its foot carries the hem: past it the hem swings with the shin (2026-12-06)
 
 
 def long_skirts(sk, tails, fold=FOLD):
@@ -144,22 +146,25 @@ class Rig:
 
     def _cloth(self, sk, rot, pos, ch):
         """Each cloth bone hangs as it is keyed, pushed out by whichever thigh presses on it: a tail before the body is carried forward by
-        a thigh lifted forward, one behind by a thigh swung back."""
+        a thigh lifted forward, one behind by a thigh swung back; below a long skirt's fold, by the shin too, where it swings past ROOM."""
         wq, _ = sk.world(rot, pos)
         hips = wq[sk.index('hips')]
-        swing = []
+        swing, shins = [], []
         for s in 'LR':
-            i = sk.index('thigh' + s)
-            d = qrot(qinv(hips), qrot(wq[i], sk.head[sk.index('shin' + s)] - sk.head[i]))  # the thigh, in the hips' own frame
-            swing.append(np.degrees(np.arctan2(d[2], -d[1])))  # + forward
+            for limb, end, into in (('thigh', 'shin', swing), ('shin', 'foot', shins)):
+                i = sk.index(limb + s)
+                d = qrot(qinv(hips), qrot(wq[i], sk.head[sk.index(end + s)] - sk.head[i]))  # the limb, in the hips' own frame
+                into.append(np.degrees(np.arctan2(d[2], -d[1])))  # + forward
         for name, (way, follow, slack) in self.pushes.items():
             push = max(swing) if way == 'front' else -min(swing)
             push = max(0.0, push - slack) * follow
             own, turn = ch.v(name), -push if way == 'front' else push
             rot[name] = euler(own[0] + turn, own[1], own[2])
-            if name in self.folds:  # below the fold the cloth hangs again toward plumb: the knee pushes the upper, not the hem
-                low = ch.v(name + '2')
-                rot[name + '2'] = euler(low[0] - FALL * turn, low[1], low[2])
+            if name in self.folds:  # below the fold the cloth hangs again toward plumb (the knee pushes the upper, not the hem), unless a
+                low = ch.v(name + '2')  # shin swung past the room inside carries it: a leg stretched out behind takes the robe with it
+                shin = max(shins) if way == 'front' else -min(shins)
+                hem = max((1.0 - FALL) * push, max(0.0, shin - ROOM) * follow)  # (how far from plumb the hem swings, the way it hangs)
+                rot[name + '2'] = euler(low[0] + (-hem if way == 'front' else hem) - turn, low[1], low[2])
 
 
 def shoulder(mod, sk, keys, s):

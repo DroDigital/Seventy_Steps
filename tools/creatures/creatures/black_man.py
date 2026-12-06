@@ -15,13 +15,14 @@ import numpy as np
 
 import biped
 import biped_clay as anatomy
+import drape
 from sdf import Clay
 
 ID = 'black_man'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.953, 0.39  # data/bodies.ts: humanoid, scale 2.17 (decided 2026-12-05: about 1.95 m)
 TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
-EXTRA_TRIS = 256  # of the first level's: the robe's four skirts, made by hand (extras), each two bones cut at the knee
+EXTRA_TRIS = 384  # of the first level's: the robe below the waist, closed all round (drape.py), made by hand (extras)
 PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
@@ -45,13 +46,12 @@ J = anatomy.digits({  # his joints at rest, the left side's: a tall, lean frame
 }, length=0.1, breadth=0.04)
 
 
-TAILS = [  # the robe's skirts, hung from the hips to the ground: the thighs push them (biped.Rig), their chains swing them
-    ('tailF', _s((0.0, 0.93, 0.16)), _s((0.0, 0.04, 0.25))),
-    ('tailB', _s((0.0, 0.93, -0.18)), _s((0.0, 0.04, -0.27))),
-    ('tailL', _s((0.19, 0.93, -0.01)), _s((0.27, 0.04, -0.01))),
-    ('tailR', _s((-0.19, 0.93, -0.01)), _s((-0.27, 0.04, -0.01))),
-]
-PUSHES = {'tailF': ('front', 1.0, 2.0), 'tailB': ('back', 0.9, 2.0), 'tailL': ('front', 0.35, 6.0), 'tailR': ('front', 0.35, 6.0)}
+# the robe's rows: from the hips, widening a little to a hem just off the ground (each a height, its half breadths across and along); it
+# is closed all round (drape.py), on eight columns of two bones from the hips that the thighs push (biped.Rig) and the game's cloth hangs
+ROWS = [(0.93 * S, 0.2, 0.172), (0.62 * S, 0.236, 0.206), (0.32 * S, 0.258, 0.226), (0.03, 0.274, 0.24)]
+ROBE_Z = -0.01 * S  # the middle of the hips, from before to behind
+TAILS = drape.tails(ROWS, ROBE_Z, 0.93 * S, 0.04 * S)
+PUSHES = drape.pushes()
 
 
 def _cloth(sk):
@@ -145,7 +145,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}
 
 PARTS = {
     'hips': ['hips'],
-    'robe': ['tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2'],
+    'robe': list(drape.BONES),
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
     'head': ['neck', 'head'],
     'jaw': ['jaw'],
@@ -160,12 +160,8 @@ CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the r
 
 SEVER = {}  # (he is never wounded: his death takes him into the dark, data/bossDeathsWaking.ts)
 
-CHAINS = [  # what never rests: the heavy skirts of the robe, slow
-    {'bones': ['tailF', 'tailF2'], 'stiff': 46.0, 'damp': 7.0, 'weight': 1.2, 'sway': [0.6, 0.16]},
-    {'bones': ['tailB', 'tailB2'], 'stiff': 42.0, 'damp': 6.5, 'weight': 1.2, 'sway': [0.7, 0.14]},
-    {'bones': ['tailL', 'tailL2'], 'stiff': 50.0, 'damp': 7.0, 'weight': 1.1, 'sway': [0.5, 0.18]},
-    {'bones': ['tailR', 'tailR2'], 'stiff': 50.0, 'damp': 7.0, 'weight': 1.1, 'sway': [0.5, 0.15]},
-]
+CHAINS = []  # (what never rests is his robe, hung as cloth: DRAPE)
+DRAPE = drape.record(ROWS, ROBE_Z, stiff=46.0, weight=1.2, sway=(0.6, 0.16))  # the heavy skirts of the robe, slow
 FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
@@ -214,9 +210,9 @@ def solve(sk, ch):
 
 
 def extras(sk, body_p, body_t):
-    """What is added by hand: the robe's skirts to the ground (black_man_robe.py)."""
-    import black_man_robe as robe
-    return robe.skirts()
+    """What is added by hand: the robe below the waist, to a hem just off the ground, closed all round ("a shapeless robe of some heavy
+    black fabric", "The Dreams in the Witch House"; "His feet were indistinguishable": the shoes under it are hardly seen)."""
+    return [drape.made(ROWS, ROBE_Z, TAILS)]
 
 
 def poses(sk):

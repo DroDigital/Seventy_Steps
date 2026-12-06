@@ -1751,3 +1751,71 @@ follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no
   kicks forward still read as a straight board at the game's frame, the fold too slight to see; at 0.8 it folds over the thigh and
   hangs back toward plumb below the knee. Measured first on the Black Man's walk and run: the feet press the robe 0.4 cm either way
   (4 allowed). The three long-skirted horrors' clips were baked again.
+
+## 2026-12-06, the robes closed and hung as cloth
+
+- **The author's word**: "I don't like that all the robes are split and you can see through them, they should have a
+  cloth-simulation (like all the other entities that have significant amount of cloth on them)". The three long garments, Keziah
+  Mason's "shapeless brown garments", the Black Man's "shapeless robe of some heavy black fabric" and Charles le Sorcier's "long
+  mediaeval tunic", were each four panels on bones of their own, overlapping a little at rest and parting wherever a thigh pushed
+  one and not its neighbour. A robe and a mediaeval tunic are closed garments: closing them adds nothing the tales do not give.
+- **No cloth was solved anywhere in the game to follow**: what hangs loose on the people (`render/figureSway.ts`) and the creatures'
+  chains (`render/models/modelPose.ts`) are springs on angles, a strip each, and the moon-bog wraith's veils ride those chains. So the
+  robes have the game's first cloth solver (`render/models/modelDrape.ts`), made for them.
+- **One garment closed all round** (`tools/creatures/drape.py`): rings of 24 points from the hips to the hem, two-sided (the lining
+  a hair within, seen only from under the hem), on eight columns of two bones folding at the knee (16 bones where the panels had 8),
+  each point riding its two nearest columns by how near it is to each. As one column swings from the next the cloth between them
+  stretches; it never parts. 384 triangles (the panels were 256), taken from the body's: each still 14,000 / 6,800 / 3,000.
+- **The thighs push the columns in the baked clips as they pushed the panels** (`drape.PUSH`): the front half all as the front
+  panel was, so the cloth over a thigh is never pushed less than it was; the back as the back panel; the sides a third.
+- **The solver, position-based** (each frame, steps of 1/120 s): each column's fold and hem a weight on a spring toward where the
+  clip has it, and falling; then, four passes: round the ring no further apart than a quarter more than the clip has them, nor
+  nearer than a quarter less; no further than 30 cm (the fold) and 45 cm (the hem) from where the clip has it, never lifted above
+  level, each at its length from the one above; out of the legs' and feet's capsules (the cloth down each column and midway between
+  two); above the ground. Its speed what all that left it, at most 4 m/s.
+- **What a leg pushes**: the cloth below the top quarter of the way to the fold (above it the cloth lies on the hips: a lifted thigh
+  passes inside the robe's seam there, and no column could clear it), out along the way away from the garment's own axis and across
+  the leg, so cloth a leg came through in a frame comes out on the outer side of it, not behind it. A push is at most 4 cm a pass, and
+  carried out to the fold at most two and a half times. Each stretch keeps a capsule's radius and 1.5 cm, or as near as it hangs at
+  rest, whichever is less.
+- **A quarter of slack round the ring, not an eighth**: with an eighth, a walking knee the clip left the cloth hanging over drew the
+  ring taut, the back of the robe was dragged forward inside the other leg and flung round it (15 cm in a frame). A robe is
+  "shapeless", its folds "voluminous": a quarter is the cloth's slack, and with it the ring holds.
+- **The tether**: without it, a pose jumping in a frame (a body placed, a clip cut short) could leave the cloth tangled, columns
+  crossed, at rest in a wrong place. Held within 30 and 45 cm of the clip, it comes back to where it would have been (a test).
+- **The hem gives back 60% of the thighs' push below the fold, not 80%, and a shin swung far carries it** (`biped.FALL`, `biped.ROOM`;
+  only the three robes fold so): closed, the Black Man's hem, which reaches the ground, came down over the toe of his planted right
+  foot in the run, 7.2 cm through it for two frames (4 allowed); at 70% 3.3 cm, at 60% 0.4 cm. And Keziah's throttle stretches her
+  left leg out behind her (thigh 60°, shin 68° from plumb, where no other clip carries a shin past 41°): a hem falling back toward
+  plumb below the knee came down on her heel, 5.3 cm through (the four panels had let the foot through the gap between two of them,
+  which is what the author saw). Below the fold a skirt now swings at least as far as a shin swings past the room inside it (30°),
+  as much as it follows the thigh: a walk's heel lifts the back hem some 10° at its push-off; the throttle's leg takes the robe
+  with it, and nothing of her touches anything.
+- **The feet keep the cloth out in the game as the legs do** (`drape.LEGS`: thigh, shin, foot and toes each side): left to its
+  weight the hem sank 3.3 cm into the toes at rest. A capsule lying along the ground at rest (a foot, its toes), or a leg lying
+  across below the folds (knelt on, fallen), pushes the cloth straight off itself and never down, so a hem rides up over a toe; an
+  upright leg's push goes out from the garment's axis and across the leg. Pushed across, a foot under the hem shoved it sideways
+  against the ring and it sat 3 cm in the toe; a fallen leg pushed it into the ground, which lifted it back in.
+- **Each pass holds the softest first and the hardest last**: round the ring (cloth stretches), then near the clip and at its
+  lengths, then out of the legs (a body is not gone through), then above the ground. With the ring last, wherever the legs wanted
+  more cloth round the hem than the ring gave (a stride round both feet, a crouch with the knees apart), the ring won and the cloth
+  was left in a leg; the slack that cured one clip broke another.
+- **Critically damped** (`drape.record`: 2√stiff, where the robes had 6 and 7, about half): Charles's poison kicks his left leg up
+  behind and swings it through; the springy hem swung on 15 cm past where it hangs, through the shin, and was caught in front of
+  it, the back of the tunic dragged between his legs. A heavy hem lags and settles; it does not swing past plumb.
+- **What the game shows** (tests/modelDrapeBuilt.test.ts, every clip played through the solver): the Black Man's cloth keeps 0.4 cm
+  or more from every leg and foot, Keziah's 1.5 cm, Charles's comes 1.7 cm into a thigh as he falls in his death and is clear
+  elsewhere (the test allows 2).
+- **What it costs**: the first solver took about 400 µs a frame for one robed body (`boneMatrices` 16 µs without it); now 35 to 45 µs
+  more than without (the Witch House's two robed horrors about 0.5% of a frame at 60 a second). A pair of a stretch of cloth and a
+  capsule is tested only where their boxes meet; the hot loops hold plain numbers, not arrays (V8 made garbage of them), and take a
+  square root, not `Math.hypot` (which pays for a care for overflow metres never need).
+- **Only the robes**: the author, after: "with 'significant' I only meant things like robes that are hanging and otherwise would
+  look stiff, so 'the outsider' is not affected". Dr Muñoz's coat, the Outsider's jacket and the corpse's smock stay as they were.
+- **A brief self-hit is a note, not a fault** (the author, as this was done: "Please note that minor self-hits, which are virtually
+  imperceptible during gameplay, should not be classified as failed checks, as the resulting analysis would be excessively
+  time-consuming"): a pair of parts past its limit (skin 1.5 cm, cloth 4) on no more than two frames, 1/30 s, and no deeper than
+  twice its limit, is named in the clip's line and does not stop the build (`tools/creatures/hitsay.py`, `BRIEF` and `BRIEF_DEPTH`:
+  what the gate's measure is judged and said as, taken out of `selfhit.py`, which keeps the measure). It reads what is measured, so
+  no model is measured again; the robes' test in the game holds its cloth to the same. The toe and the heel above
+  (7.2 cm on two frames, 5.3 on one) would now be notes; they were mended before it, and stay mended: each was seen in pictures.

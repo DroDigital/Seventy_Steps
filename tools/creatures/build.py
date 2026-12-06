@@ -64,12 +64,13 @@ def build_mesh(mod, work, alt=None):
     assert sum(len(e['tris']) for e in extras) <= extra_tris, 'more added triangles than EXTRA_TRIS allows'
     extra_tris = sum(len(e['tris']) for e in extras)
     # the body and its added pieces unwrapped together, so they share the page
-    all_p, all_t, bone_of = [body_p], [body_t], [np.full(len(body_p), -1)]
+    all_p, all_t, bone_of, blend_of = [body_p], [body_t], [np.full(len(body_p), -1)], [np.full((len(body_p), 2, 2), -1.0)]
     at = len(body_p)
     for e in extras:
         all_p.append(e['points'])
         all_t.append(e['tris'] + at)
         bone_of.append(np.array([sk.index(b) if b else -1 for b in e['bones']]))  # (no bone named: weighted from the clay, as the body is)
+        blend_of.append(_blend(sk, e))
         at += len(e['points'])
     P, T, fixed = np.concatenate(all_p), np.concatenate(all_t), np.concatenate(bone_of)
     boost = None
@@ -89,7 +90,7 @@ def build_mesh(mod, work, alt=None):
     for level, target in enumerate(mod.TRIS):
         if level == 0:
             p, tris, cuv = P, T, corner_uv
-            fix = fixed
+            fix, two = fixed, np.concatenate(blend_of)
         else:
             bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris, seams=level not in getattr(mod, 'ACROSS_SEAMS', ()))
             p = np.concatenate([bp] + all_p[1:])
@@ -97,6 +98,7 @@ def build_mesh(mod, work, alt=None):
             tris = np.concatenate([bt] + [t + shift for t in all_t[1:]])
             cuv = np.concatenate([buv, corner_uv[nb:]])
             fix = np.concatenate([np.full(len(bp), -1)] + bone_of[1:])
+            two = np.concatenate([np.full((len(bp), 2, 2), -1.0)] + blend_of[1:])
         smooth = mesh_ops.normals(p, tris)
         bi, bw, owner = sk.weights(p, clay)
         if 'weights' in alt:
@@ -106,6 +108,9 @@ def build_mesh(mod, work, alt=None):
         bi[rigid] = 0
         bi[rigid, 0] = fix[rigid]
         bw[rigid] = [1.0, 0.0, 0.0, 0.0]
+        shared = two[:, 1, 0] >= 0  # a point of cloth on two bones (drape.py): each by how near it is
+        bi[shared, 0], bi[shared, 1] = two[shared, 0, 0], two[shared, 1, 0]
+        bw[shared, 0], bw[shared, 1] = two[shared, 0, 1], two[shared, 1, 1]
         owner[rigid] = fix[rigid]
         ao = 0.5 + 0.5 * mesh_ops.occlusion(p, smooth, tris)  # (half of it: the texture carries its own shade, and the game's lights the rest)
         ao[rigid] = np.maximum(ao[rigid], 0.75)
@@ -115,6 +120,15 @@ def build_mesh(mod, work, alt=None):
         log(f'  lod {level}: {len(out_tris)} triangles, {len(source)} vertices, {len(p)} points')
     np.savez(os.path.join(work, 'mesh.npz'), **{f'{k}{i}': v for i, lod in enumerate(lods) for k, v in lod.items()}, levels=len(lods))
     return lods
+
+
+def _blend(sk, e):
+    """A hand-made piece's points that ride two bones (drape.py's `blend`): (bone, weight) twice a point, or -1 where it rides one."""
+    out = np.full((len(e['points']), 2, 2), -1.0)
+    for i, b in enumerate(e.get('blend') or []):
+        if len(b) == 2:
+            out[i] = [(sk.index(b[0][0]), b[0][1]), (sk.index(b[1][0]), b[1][1])]
+    return out
 
 
 def load_mesh(work):
@@ -204,6 +218,9 @@ def main():
         'anchors': [{'name': n, 'bone': sk.index(b), 'at': list(at)} for n, (b, at) in mod.ANCHORS.items()],
         'chains': [{**c, 'bones': [sk.index(b) for b in c['bones']]} for c in getattr(mod, 'CHAINS', [])],
     }
+    if hasattr(mod, 'DRAPE'):  # a long garment hung as cloth (drape.py; render/models/modelDrape.ts)
+        d = mod.DRAPE
+        meta['drapes'] = [{**d, 'columns': [[sk.index(b) for b in c] for c in d['columns']], 'legs': [sk.index(b) for b in d['legs']]}]
     if mod.PLAN == 'swarm':  # how many fill the swarm's capsule, how they scatter, each one's place and phase (render/models/modelSwarm.ts)
         meta['members'] = mod.MEMBERS
     if hasattr(mod, 'CADENCE'):  # the most gait cycles a second it is played at (render/models/modelPlayer.ts): past it a small body's feet glide
@@ -243,7 +260,8 @@ def main():
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
     cloth = tuple(getattr(mod, 'CLOTH', ()))  # the parts a limb may press (selfhit.CLOTH_DEPTH)
     hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips], cloth=cloth)
-    meta['selfHit'] = selfhit.record(hit, blob.bytes(), cloth)
+    import hitsay  # (what it found judged: a touch too brief to see is a note)
+    meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth)
 
     data = s7m.pack(meta, blob)
     os.makedirs(a.out, exist_ok=True)
@@ -255,7 +273,7 @@ def main():
     json.dump({k: v for k, v in meta.items() if k not in ('lods', 'pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
     if meta['selfHit']['faults']:
         for name, pairs in hit.items():
-            lines = selfhit.say(name, pairs, cloth)
+            lines = hitsay.say(name, pairs, cloth)
             if len(lines) > 1:
                 print('\n'.join('  FAIL ' + line for line in lines), flush=True)
         raise SystemExit(f'{mod.ID}: parts pass into each other (above; check.py --clip <name> --frames <f> draws them red): the file is written to be '

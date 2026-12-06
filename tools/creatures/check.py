@@ -24,6 +24,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
+import hitsay  # noqa: E402
 import keykit  # noqa: E402
 import mesh_ops  # noqa: E402
 import preview  # noqa: E402
@@ -158,7 +159,7 @@ def main():
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)
     for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=tuple(getattr(mod, 'CLOTH', ()))).items()):  # nothing passes through its own body (§12)
-        lines = selfhit.say(name, pairs, tuple(getattr(mod, 'CLOTH', ())))
+        lines = hitsay.say(name, pairs, tuple(getattr(mod, 'CLOTH', ())))
         say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))
     for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame
         move = game and game['moves'].get(name)

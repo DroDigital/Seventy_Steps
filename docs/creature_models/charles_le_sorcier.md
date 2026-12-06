@@ -43,9 +43,11 @@ the rest.
 crown straight, about 1.78 m bent.
 
 **Bones**: a plantigrade biped (`biped.py`) with hands of a thumb and two fingers, a jaw, the beard on a bone of its own from the chin
-(kin to the chest it lies on: the self-hit gate does not measure the one against the other), and four skirts of the tunic hung from the
-hips, each kin to both thighs (a stride pushes the cloth, it does not pierce it): the front and the back pushed by the thighs, the
-sides a third as much. Chains swing the four skirts and the beard. Parts (eighteen): hips, tunic, chest, head, jaw (with the beard),
+(kin to the chest it lies on: the self-hit gate does not measure the one against the other), and the tunic below the waist closed all
+round on eight columns of two bones from the hips, folding at the knee, each kin to both thighs (a stride pushes the cloth, it does
+not pierce it): the front half and the back pushed by the thighs, the sides a third as much; each point of the cloth rides its two
+nearest columns (tools/creatures/drape.py, since 2026-12-06: four skirts parted and showed the legs between them). The game hangs the
+tunic as cloth (render/models/modelDrape.ts); a chain swings the beard. Parts (eighteen): hips, tunic, chest, head, jaw (with the beard),
 each arm, forearm and hand, each thigh, shin and foot. Anchors besides the eyes, mouth, brow, palms and feet: `phial` (what the right
 hand holds, where a phial leaves it). Nothing is severed: his death burns him, and no blade parts him (`SEVER = {}`).
 
@@ -54,8 +56,8 @@ the face and hands marble-white, grey in the hollows and in fine wrinkles across
 hair and beard black, a little lighter where the strands catch the light; the eye sockets black. No stain, no mark of his trade, no fire.
 Brought to the frames' own mean. Nothing keeps its own light.
 
-**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the tunic's skirts are 256 of the
-first, made by hand, each two bones folding at the knee.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the tunic below the waist is 384 of
+the first, made by hand, closed all round (since 2026-12-06; its four skirts were 256).
 
 ## Clips (§8)
 
@@ -125,10 +127,12 @@ His page (512 px, painted in code):
 
 ![his page](charles_le_sorcier_page.png)
 
-**Size**: `public/creatures/models/charles_le_sorcier.s7m` is 1,706,788 bytes (815,662 gzipped): 14,000 / 6,800 / 3,000 triangles,
-38 bones, 17 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 708,404 bytes, 34 bones and a 512 px page). `check.py
-charles_le_sorcier` is clean and so is the self-hit gate: nothing passes through his own body on any frame of any clip, the deepest
-touch 1.2 cm (the right hand on the chest in the splash), the tunic pressed by no limb past 1.5 cm though it may be by 4; no bone
+**Size**: `public/creatures/models/charles_le_sorcier.s7m` is 1,722,036 bytes (803,320 gzipped): 14,000 / 6,800 / 3,000 triangles,
+46 bones, 17 clips, one 1024 px page (2026-12-06, the tunic closed and hung as cloth; Phase 6b's was 1,706,788 bytes and 38 bones, the
+first 708,404 bytes, 34 bones and a 512 px page). `check.py charles_le_sorcier` is clean and so is the self-hit gate: nothing passes
+through his own body on any frame of any clip, the deepest touch 1.2 cm (the right hand on the chest in the splash), the tunic pressed
+0.4 cm at most though it may be by 4; in the game the cloth comes 1.7 cm into a thigh at the most, as he falls in his death, and
+keeps clear of every leg and foot in every other clip (tests/modelDrapeBuilt.test.ts allows 2); no bone
 turns more than 55° between two frames (at the most 54°, the right forearm as he writhes in the fire).
 
 **His balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at the standing he is met at (Vigour 3, Endurance 1, Might 3, the

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import numpy as np
 
+import drape
+
 TUNIC = np.array([0x2c, 0x27, 0x2a]) / 255  # a dark wool, near black, a little warm
 CAP = np.array([0x24, 0x20, 0x22]) / 255
 HOSE = np.array([0x1e, 0x1b, 0x1c]) / 255
@@ -60,7 +62,7 @@ def paint(surf, kit, skin_name, mod, sk):
 
     # the tunic: a dark wool, its weave coarse, its folds darker; deeper in the skirts' hollows and under the arms
     col = TUNIC * (0.9 + 0.07 * np.clip(weave, -2, 2)[..., None] + 0.1 * (low[..., None] - 0.5))
-    skirt = is_('tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2')
+    skirt = is_(*drape.BONES)
     col = np.where(skirt[..., None], col * (0.95 - 0.1 * smooth(0.0, -1.0, n[..., 1]))[..., None], col)
     col = np.where(legs[..., None], HOSE * (0.94 + 0.06 * fine[..., None]), col)
     col = np.where(feet[..., None], SHOE * (0.9 + 0.3 * smooth(0.3, 0.95, n[..., 1]))[..., None], col)

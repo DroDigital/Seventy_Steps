@@ -16,13 +16,14 @@ import numpy as np
 
 import biped
 import biped_clay as anatomy
+import drape
 from sdf import Clay
 
 ID = 'charles_le_sorcier'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.89, 0.42  # data/bodies.ts: robed, scale 2.1
 TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
-EXTRA_TRIS = 256  # of the first level's: the tunic's four skirts, made by hand (extras), each two bones cut at the knee
+EXTRA_TRIS = 384  # of the first level's: the tunic below the waist, closed all round (drape.py), made by hand (extras)
 PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']  # (no eldritch variant in his row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
@@ -46,14 +47,12 @@ J = anatomy.digits({  # his joints at rest, the left side's: a long, narrow fram
 }, length=0.108, breadth=0.04)  # (long fingers: "long, claw-like, and gnarled")
 
 
-TAILS = [  # the tunic's skirts, hung from the hips: the thighs push them (biped.Rig), their chains swing them
-    ('tailF', _s((0.0, 0.92, 0.152)), _s((0.0, 0.22, 0.248))),
-    ('tailB', _s((0.0, 0.92, -0.172)), _s((0.0, 0.22, -0.268))),
-    ('tailL', _s((0.18, 0.92, -0.01)), _s((0.276, 0.22, -0.01))),
-    ('tailR', _s((-0.18, 0.92, -0.01)), _s((-0.276, 0.22, -0.01))),
-]
-PUSHES = {'tailF': ('front', 1.0, 2.0), 'tailB': ('back', 0.9, 2.0), 'tailL': ('front', 0.35, 6.0), 'tailR': ('front', 0.35, 6.0)}  # (the sides
-# carried a little after the front, so the gap the front leaves as a thigh lifts it is never wide)
+# the tunic's rows: from the hips, widening to the hem above the ankles (each a height, its half breadths across and along); it is closed
+# all round (drape.py), on eight columns of two bones from the hips that the thighs push (biped.Rig) and the game's cloth hangs (DRAPE)
+ROWS = [(0.92 * S, 0.19, 0.162), (0.68 * S, 0.236, 0.206), (0.45 * S, 0.266, 0.236), (0.22 * S, 0.29, 0.258)]
+ROBE_Z = -0.01 * S  # the middle of the hips, from before to behind
+TAILS = drape.tails(ROWS, ROBE_Z, 0.92 * S, 0.22 * S)
+PUSHES = drape.pushes()
 
 
 BEARD = (_s((0.0, 1.49, 0.11)), _s((0.0, 1.27, 0.15)))  # the beard's own bone, from the chin down over the breast
@@ -165,7 +164,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}  # (a 
 
 PARTS = {
     'hips': ['hips'],
-    'tunic': ['tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2'],
+    'tunic': list(drape.BONES),
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
     'head': ['neck', 'head'],
     'jaw': ['jaw', 'beard'],
@@ -180,13 +179,10 @@ CLOTH = ('tunic',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the 
 
 SEVER = {}  # (a horror whose death burns him, data/bossDeaths: no blade parts him)
 
-CHAINS = [  # what never rests: the long skirts of the tunic, heavy, and the beard
+CHAINS = [  # what never rests: the beard (the tunic is hung as cloth: DRAPE)
     {'bones': ['beard'], 'stiff': 70.0, 'damp': 7.0, 'weight': 0.5, 'sway': [0.4, 0.21]},
-    {'bones': ['tailF', 'tailF2'], 'stiff': 40.0, 'damp': 6.0, 'weight': 1.0, 'sway': [1.0, 0.2]},
-    {'bones': ['tailB', 'tailB2'], 'stiff': 36.0, 'damp': 5.5, 'weight': 1.0, 'sway': [1.2, 0.17]},
-    {'bones': ['tailL', 'tailL2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.23]},
-    {'bones': ['tailR', 'tailR2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.19]},
 ]
+DRAPE = drape.record(ROWS, ROBE_Z, stiff=40.0, weight=1.0, sway=(1.0, 0.2))  # the long skirts of the tunic, heavy
 FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
@@ -237,9 +233,9 @@ def solve(sk, ch):
 
 
 def extras(sk, body_p, body_t):
-    """What is added by hand: the tunic's long skirts (charles_le_sorcier_tunic.py)."""
-    import charles_le_sorcier_tunic as tunic
-    return tunic.skirts()
+    """What is added by hand: the tunic below the waist, closed all round, standing well off the legs (the "long mediaeval tunic of dark
+    colour", his figure "almost lost within the voluminous folds of his peculiar garment", "The Alchemist")."""
+    return [drape.made(ROWS, ROBE_Z, TAILS)]
 
 
 def poses(sk):

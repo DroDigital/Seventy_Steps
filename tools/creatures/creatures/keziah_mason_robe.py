@@ -1,7 +1,7 @@
 """
 What Keziah Mason has that is made by hand on the finished body (keziah_mason.extras). Her "shapeless brown garments" below the waist,
-"a little old woman in rags" ("The Dreams in the Witch House"): four panels falling from her hips nearly to the ground, each two-sided
-and riding its skirt bone, their hems gone to rags (each point of a hem at a height of its own). In her right fist "a gleaming,
+"a little old woman in rags" ("The Dreams in the Witch House"): one garment from her hips nearly to the ground, closed all round and hung
+as cloth (drape.py), its hem gone to rags (each point of it at a height of its own). In her right fist "a gleaming,
 grotesque-hafted knife", the haft knobbed, the blade long for her ("the huge, grotesque knife"); by a handle in her left fingers "a
 queerly proportioned pale metal bowl ... having delicate lateral handles", shallow and wide, a little out of round.
 """
@@ -12,54 +12,19 @@ from math import cos, pi, sin
 
 import numpy as np
 
-import biped
 import biped_clay as anatomy
+import drape
 import keziah_mason as body
 
 S = body.S
-Z = -0.012 * S  # the middle of the hips, from before to behind
 
-
-def _flap(rows, around, bones, ragged, back=False, inset=1.0):
-    """A panel of the skirts: rows of points round the hips (a height, its half breadths across and along, the bone it rides), `around`
-    the angles across it (0 straight ahead, + to her left); the last row raised by `ragged` (one a column), its hem rotted to rags;
-    two-sided, each side on points of its own; `inset` draws a side panel a hair within where it overlaps the front and the back."""
-    pts, names = [], []
-    last = len(rows) - 1
-    for r, ((y, ax, az), bone) in enumerate(zip(rows, bones)):
-        for i, a in enumerate(around):
-            t = np.radians(a + (180.0 if back else 0.0))
-            pts.append((ax * inset * np.sin(t), y + ragged[i] * (r == last), az * inset * np.cos(t) + Z))
-            names.append(bone)
-    pts = np.array(pts)
-    n = len(around)
-    tris = []
-    for r in range(len(rows) - 1):
-        for i in range(n - 1):
-            a, b, c, d = r * n + i, r * n + i + 1, (r + 1) * n + i, (r + 1) * n + i + 1
-            tris += [(a, c, b), (b, c, d)]
-    tris = np.array(tris)
-    inward = (pts - [0.0, 0.0, Z]) * [0.965, 1.0, 0.965] + [0.0, 0.0, Z]
-    return {'points': np.concatenate([pts, inward]), 'tris': np.concatenate([tris, tris[:, ::-1] + len(pts)]), 'bones': names + names}
-
-
-# the skirts' rows: from the hips, widening to a ragged hem above the ankle, where a foot swung under it clears it (each a height, its half
-# breadths)
-ROWS = [(0.91 * S, 0.188, 0.168), (0.68 * S, 0.226, 0.204), (0.44 * S, 0.252, 0.23), (0.2 * S, 0.272, 0.25)]
-
-
-def _cut(name, around):
-    """A panel's rows cut again at the knee, where the skirt folds, its angles across, and the bone each row rides (biped.skirt_rows)."""
-    rows, bones = biped.skirt_rows(ROWS, body.TAILS, name)
-    return rows, around, bones
+# her hem rotted to rags: how far each of its points round her is raised (drape.AROUND of them, from straight ahead on to her left)
+RAGS = (0.05, 0.01, 0.04, 0.0, 0.05, 0.02, 0.0, 0.04, 0.01, 0.06, 0.0, 0.03, 0.0, 0.04, 0.01, 0.06, 0.02, 0.0, 0.03, 0.05, 0.0, 0.04, 0.0, 0.03)
 
 
 def skirts():
-    front = _flap(*_cut('tailF', (-52.0, -26.0, 0.0, 26.0, 52.0)), (0.03, 0.0, 0.05, 0.01, 0.04))
-    back = _flap(*_cut('tailB', (-52.0, -26.0, 0.0, 26.0, 52.0)), (0.02, 0.06, 0.0, 0.04, 0.01), back=True)
-    left = _flap(*_cut('tailL', (40.0, 65.0, 90.0, 115.0, 140.0)), (0.0, 0.05, 0.02, 0.0, 0.04), inset=0.985)
-    right = _flap(*_cut('tailR', (-140.0, -115.0, -90.0, -65.0, -40.0)), (0.04, 0.0, 0.03, 0.06, 0.0), inset=0.985)
-    return [front, back, left, right]
+    """Her garments below the waist, closed all round (drape.py), the hem ragged."""
+    return [drape.made(body.ROWS, body.ROBE_Z, body.TAILS, ragged=RAGS)]
 
 
 def _lathe(axis, u, v, origin, profile, sides, bone, cap=True):

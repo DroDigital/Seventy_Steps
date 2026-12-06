@@ -15,6 +15,7 @@ import numpy as np
 
 import biped
 import biped_clay as anatomy
+import drape
 from sdf import Clay
 
 ID = 'keziah_mason'
@@ -22,7 +23,7 @@ PLAN = 'jointed'
 HEIGHT, RADIUS = 1.44, 0.32  # data/bodies.ts: her capsule, undersized and bent (decided 2026-12-05)
 OVER = 0.09  # her rest pose, straight, stands 1.53 m and is never drawn: carried bent she stands 1.39 to 1.41 (her entity's `model.over`)
 TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
-EXTRA_TRIS = 544  # of the first level's: the robe's ragged skirts (two bones each), the knife and the bowl, made by hand (extras)
+EXTRA_TRIS = 664  # of the first level's: the robe closed all round, its hem ragged (drape.py), the knife and the bowl, made by hand (extras)
 PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
@@ -46,13 +47,13 @@ J = anatomy.digits({  # her joints at rest, the left side's: a small, narrow-sho
 }, length=0.094 * S, breadth=0.036)  # (long withered fingers: "the crone's withered claws")
 
 
-TAILS = [  # the robe's skirts, hung from the hips to the ground: the thighs push them (biped.Rig), their chains swing them
-    ('tailF', _s((0.0, 0.92, 0.17)), _s((0.0, 0.1, 0.27))),
-    ('tailB', _s((0.0, 0.92, -0.19)), _s((0.0, 0.1, -0.29))),
-    ('tailL', _s((0.2, 0.92, -0.01)), _s((0.3, 0.1, -0.01))),
-    ('tailR', _s((-0.2, 0.92, -0.01)), _s((-0.3, 0.1, -0.01))),
-]
-PUSHES = {'tailF': ('front', 1.0, 2.0), 'tailB': ('back', 0.9, 2.0), 'tailL': ('front', 0.35, 6.0), 'tailR': ('front', 0.35, 6.0)}
+# the robe's rows: from the hips, widening to a ragged hem above the ankle, where a foot swung under it clears it (each a height, its half
+# breadths across and along); it is closed all round (drape.py), on eight columns of two bones from the hips that the thighs push
+# (biped.Rig) and the game's cloth hangs (DRAPE)
+ROWS = [(0.91 * S, 0.188, 0.168), (0.68 * S, 0.226, 0.204), (0.44 * S, 0.252, 0.23), (0.2 * S, 0.272, 0.25)]
+ROBE_Z = -0.012 * S  # the middle of the hips, from before to behind
+TAILS = drape.tails(ROWS, ROBE_Z, 0.92 * S, 0.1 * S)
+PUSHES = drape.pushes()
 
 
 def _grip(s):
@@ -176,7 +177,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
 
 PARTS = {
     'hips': ['hips'],
-    'robe': ['tailF', 'tailB', 'tailL', 'tailR', 'tailF2', 'tailB2', 'tailL2', 'tailR2'],
+    'robe': list(drape.BONES),
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
     'head': ['neck', 'head'],
     'jaw': ['jaw'],
@@ -192,12 +193,8 @@ CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the r
 
 SEVER = {}  # (her death is the chain at her throat: no blade parts her)
 
-CHAINS = [  # what never rests: the long heavy skirts of her garments
-    {'bones': ['tailF', 'tailF2'], 'stiff': 40.0, 'damp': 6.0, 'weight': 1.0, 'sway': [1.0, 0.2]},
-    {'bones': ['tailB', 'tailB2'], 'stiff': 36.0, 'damp': 5.5, 'weight': 1.0, 'sway': [1.2, 0.17]},
-    {'bones': ['tailL', 'tailL2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.23]},
-    {'bones': ['tailR', 'tailR2'], 'stiff': 44.0, 'damp': 6.0, 'weight': 0.9, 'sway': [0.8, 0.19]},
-]
+CHAINS = []  # (what never rests is her robe, hung as cloth: DRAPE)
+DRAPE = drape.record(ROWS, ROBE_Z, stiff=40.0, weight=1.0, sway=(1.0, 0.2))  # the long heavy skirts of her garments
 FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
     (('chest', 'neck', 'head'), 3, 0.5),
 ]

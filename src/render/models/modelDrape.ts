@@ -11,7 +11,7 @@
  */
 
 import type { CreatureModel, ModelDrape } from './modelFormat';
-import { near, nearest, turn, turnOnto, writeBone } from './modelBones';
+import { fit, len3, near, nearest, turn, turnOnto, writeBone } from './modelBones';
 import type { Placement, PoseScratch } from './modelPose';
 
 /** What a body's garments carry between frames: each column's fold and hem in the world, fold then hem, and how fast they go. */
@@ -37,17 +37,20 @@ export const DRAPE = {
   reset: 1.5, // metres from where the clip has it past which the cloth is laid there again (a body placed anew)
 } as const;
 
-// scratch, grown to the largest garment: targets, joints, what each step began at, the clip's lower arms, the legs' capsules, and the
-// least distance each stretch of cloth keeps from each capsule
+// scratch, grown to the largest garment: targets, joints, what each step began at, the clip's lower arms, the legs' capsules (and which
+// lie along the ground), and the least distance each stretch of cloth keeps from each capsule
 let T = new Float32Array(0), J = new Float32Array(0), P0 = new Float32Array(0), LEN = new Float32Array(0), CAPS = new Float32Array(0), NEED = new Float32Array(0);
+let FLAT = new Uint8Array(0), BOX = new Float32Array(0); // (BOX: each capsule's segment's least and most x, y and z)
 const grow = (cols: number, caps: number): void => {
   if (T.length >= cols * 6 && CAPS.length >= caps * 7 && NEED.length >= cols * 4 * caps) return;
   [T, J, P0, LEN] = [new Float32Array(cols * 6), new Float32Array(cols * 3), new Float32Array(cols * 6), new Float32Array(cols * 2)];
-  [CAPS, NEED] = [new Float32Array(Math.max(caps, 1) * 7), new Float32Array(cols * 4 * Math.max(caps, 1))];
+  const k = Math.max(caps, 1);
+  [CAPS, NEED, FLAT, BOX] = [new Float32Array(k * 7), new Float32Array(cols * 4 * k), new Uint8Array(k), new Float32Array(k * 6)];
 };
 
-/** A garment's legs: their capsules (bone, two ends at rest, a radius), and how near each stretch of the cloth is to each at rest. */
-interface Legs { caps: readonly (readonly number[])[]; rest: Float32Array }
+/** A garment's legs: their capsules (bone, two ends at rest, a radius), how near each stretch of the cloth is to each at rest, and which
+ * lie along the ground at rest (a foot, its toes: more across than up). */
+interface Legs { caps: readonly (readonly number[])[]; rest: Float32Array; flat: Uint8Array }
 const legSets = new WeakMap<ModelDrape, Legs>();
 function legsOf(model: CreatureModel, d: ModelDrape): Legs {
   let legs = legSets.get(d);
@@ -67,7 +70,8 @@ function legsOf(model: CreatureModel, d: ModelDrape): Legs {
         rest[q * caps.length + i] = nearest(E[0], E[1], E[2], E[3], E[4], E[5], cap, 0).d;
       });
     }
-    legSets.set(d, (legs = { caps, rest }));
+    const flat = Uint8Array.from(caps, (c) => (Math.abs(c[5] - c[2]) < Math.hypot(c[4] - c[1], c[6] - c[3]) ? 1 : 0));
+    legSets.set(d, (legs = { caps, rest, flat }));
   }
   return legs;
 }
@@ -86,12 +90,13 @@ export function drapeBones(model: CreatureModel, s: PoseScratch, out: Float32Arr
   for (const d of model.drapes) {
     const n = d.columns.length;
     grow(n, model.parts.reduce((k, p) => k + p.capsules.length, 0));
-    const { caps, rest } = legsOf(model, d);
+    const { caps, rest, flat } = legsOf(model, d);
     // the legs' capsules where the clip has them now
     caps.forEach((c, i) => {
       const o = at + c[0] * 12;
       for (let e = 0; e < 2; e++) for (let r = 0; r < 3; r++) CAPS[i * 7 + e * 3 + r] = out[o + r * 4] * c[1 + e * 3] + out[o + r * 4 + 1] * c[2 + e * 3] + out[o + r * 4 + 2] * c[3 + e * 3] + out[o + r * 4 + 3];
       CAPS[i * 7 + 6] = c[7] * s0 + DRAPE.margin * s0;
+      for (let r = 0; r < 3; r++) [BOX[i * 6 + r], BOX[i * 6 + 3 + r]] = [Math.min(CAPS[i * 7 + r], CAPS[i * 7 + 3 + r]), Math.max(CAPS[i * 7 + r], CAPS[i * 7 + 3 + r])];
     });
     // where the clip has each column's fold and hem, with a slow ripple running round the hem (each column a beat after the one before)
     let [cx, cz] = [0, 0];
@@ -109,13 +114,21 @@ export function drapeBones(model: CreatureModel, s: PoseScratch, out: Float32Arr
       const [ox, oz] = [J[c * 3] - cx, J[c * 3 + 2] - cz];
       const on = Math.hypot(ox, oz) || 1;
       const w = amount * Math.sin((time * d.sway[1] + phase + c / n) * 2 * Math.PI);
-      const [lu, ll] = [Math.hypot(v3[0], v3[1], v3[2]), Math.hypot(w3[0], w3[1], w3[2])];
+      const [lu, ll] = [len3(v3[0], v3[1], v3[2]), len3(w3[0], w3[1], w3[2])];
       [LEN[c * 2], LEN[c * 2 + 1]] = [lu, ll];
       const k = c * 6;
       T[k] = J[c * 3] + v3[0] + (ox / on) * lu * w * 0.5; T[k + 1] = J[c * 3 + 1] + v3[1]; T[k + 2] = J[c * 3 + 2] + v3[2] + (oz / on) * lu * w * 0.5;
       T[k + 3] = T[k] + w3[0] + (ox / on) * ll * w; T[k + 4] = T[k + 1] + w3[1]; T[k + 5] = T[k + 2] + w3[2] + (oz / on) * ll * w;
       const p = (base + c * 2) * 3;
-      if (!reset && Math.hypot(st.p[p] - T[k], st.p[p + 1] - T[k + 1], st.p[p + 2] - T[k + 2]) > DRAPE.reset * s0) reset = true;
+      if (!reset && len3(st.p[p] - T[k], st.p[p + 1] - T[k + 1], st.p[p + 2] - T[k + 2]) > DRAPE.reset * s0) reset = true;
+    }
+    // which push the cloth straight off themselves, never down: a foot, and a leg lying across below the folds (knelt on, fallen)
+    let foldY = 0;
+    for (let c = 0; c < n; c++) foldY += T[c * 6 + 1] / n;
+    for (let i = 0; i < caps.length; i++) {
+      const k = i * 7;
+      const across = Math.abs(CAPS[k + 4] - CAPS[k + 1]) < len3(CAPS[k + 3] - CAPS[k], 0, CAPS[k + 5] - CAPS[k + 2]);
+      FLAT[i] = flat[i] || (across && Math.max(CAPS[k + 1], CAPS[k + 4]) < foldY) ? 1 : 0;
     }
     // how near each stretch of cloth may come to each leg: the capsule and the margin, or as near as it hangs at rest
     for (let k = 0; k < n * 4 * caps.length; k++) NEED[k] = Math.min(CAPS[(k % caps.length) * 7 + 6], rest[k] * s0);
@@ -132,9 +145,9 @@ const E = [0, 0, 0, 0, 0, 0];
 /** Stretch `q` of the cloth (four a column: down it to the fold, on to the hem, and the same midway to the next column), its two ends
  * from `src` (fold and hem a column, from `off`; the joints are J's, and an upper stretch begins below what is sewn on): into `e`. */
 function ends(src: Float32Array, off: number, q: number, n: number, e: number[]): void {
-  const [c, kind] = [q >> 2, q & 3];
+  const c = q >> 2, kind = q & 3;
   const c2 = kind >= 2 ? (c + 1) % n : c;
-  const [la, lb] = kind & 1 ? [0, 1] : [-1, 0];
+  const la = kind & 1 ? 0 : -1, lb = kind & 1 ? 1 : 0;
   for (let r = 0; r < 3; r++) {
     e[3 + r] = (src[(off + c * 2 + lb) * 3 + r] + src[(off + c2 * 2 + lb) * 3 + r]) / 2;
     const top = (J[c * 3 + r] + J[c2 * 3 + r]) / 2;
@@ -157,8 +170,8 @@ function step(d: ModelDrape, n: number, nc: number, base: number, st: DrapeState
   const h = dt / steps;
   for (let k = 0; k < steps; k++) {
     for (let c = 0; c < n; c++) for (let lv = 0; lv < 2; lv++) {
-      const [o, t] = [(base + c * 2 + lv) * 3, (c * 2 + lv) * 3];
-      const [stiff, damp] = lv ? [d.stiff * DRAPE.lower, d.damp * Math.sqrt(DRAPE.lower)] : [d.stiff, d.damp];
+      const o = (base + c * 2 + lv) * 3, t = (c * 2 + lv) * 3;
+      const stiff = lv ? d.stiff * DRAPE.lower : d.stiff, damp = lv ? d.damp * Math.sqrt(DRAPE.lower) : d.damp;
       for (let r = 0; r < 3; r++) {
         const goal = lv ? st.p[o - 3 + r] + T[t + r] - T[t - 3 + r] : T[t + r]; // (the hem: where the clip has it below the fold as it hangs now)
         P0[t + r] = st.p[o + r];
@@ -169,9 +182,9 @@ function step(d: ModelDrape, n: number, nc: number, base: number, st: DrapeState
     for (let it = 0; it < DRAPE.iterations; it++) constrain(d, n, nc, base, st, floor, scale);
     for (let c = 0; c < n * 2; c++) {
       const o = (base + c) * 3;
-      const [vx, vy, vz] = [(st.p[o] - P0[c * 3]) / h, (st.p[o + 1] - P0[c * 3 + 1]) / h, (st.p[o + 2] - P0[c * 3 + 2]) / h];
-      const k = Math.min(1, (DRAPE.speed * scale) / (Math.hypot(vx, vy, vz) || 1));
-      [st.v[o], st.v[o + 1], st.v[o + 2]] = [vx * k, vy * k, vz * k];
+      const vx = (st.p[o] - P0[c * 3]) / h, vy = (st.p[o + 1] - P0[c * 3 + 1]) / h, vz = (st.p[o + 2] - P0[c * 3 + 2]) / h;
+      const k = Math.min(1, (DRAPE.speed * scale) / (len3(vx, vy, vz) || 1));
+      st.v[o] = vx * k; st.v[o + 1] = vy * k; st.v[o + 2] = vz * k;
     }
   }
 }
@@ -180,59 +193,37 @@ function step(d: ModelDrape, n: number, nc: number, base: number, st: DrapeState
 const AXIS = [0, 0, 0, 0, -1, 0];
 const OUT = [0, 0, 0];
 /** The way a stretch touching a capsule is pushed out (into OUT, of unit length) and how far (returned): away from the garment's axis and
- * across the leg, so the cloth comes out on the outer side of it even where a leg came through it in a frame. */
-function way(e: number[], m: typeof near, c: Float32Array, k: number, need: number): number {
-  const [px, py, pz] = [e[0] + (e[3] - e[0]) * m.s, e[1] + (e[4] - e[1]) * m.s, e[2] + (e[5] - e[2]) * m.s];
-  let [ox, oy, oz] = [px - AXIS[0], py - AXIS[1], pz - AXIS[2]];
-  const along = ox * AXIS[3] + oy * AXIS[4] + oz * AXIS[5];
-  [ox, oy, oz] = [ox - along * AXIS[3], oy - along * AXIS[4], oz - along * AXIS[5]];
-  const [ax, ay, az] = [c[k + 3] - c[k], c[k + 4] - c[k + 1], c[k + 5] - c[k + 2]];
-  const al = Math.hypot(ax, ay, az) || 1;
-  const across = (ox * ax + oy * ay + oz * az) / al;
-  let [ux, uy, uz] = m.t > 0 && m.t < 1 ? [ox - (across * ax) / al, oy - (across * ay) / al, oz - (across * az) / al] : [ox, oy, oz]; // (off an end: straight out)
-  let ul = Math.hypot(ux, uy, uz);
-  if (ul < 1e-6) [ux, uy, uz, ul] = [m.nx, m.ny, m.nz, m.d || 1];
-  [OUT[0], OUT[1], OUT[2]] = [ux / ul, uy / ul, uz / ul];
+ * across the leg, so the cloth comes out on the outer side of it even where a leg came through it in a frame; off a foot (`flat`), straight
+ * off it and never down, so a hem to the ground rides up over a toe. */
+function way(e: number[], m: typeof near, c: Float32Array, k: number, need: number, flat: boolean): number {
+  let ux = m.nx, uy = Math.max(0, m.ny), uz = m.nz;
+  if (!flat) {
+    const px = e[0] + (e[3] - e[0]) * m.s, py = e[1] + (e[4] - e[1]) * m.s, pz = e[2] + (e[5] - e[2]) * m.s;
+    let ox = px - AXIS[0], oy = py - AXIS[1], oz = pz - AXIS[2];
+    const along = ox * AXIS[3] + oy * AXIS[4] + oz * AXIS[5];
+    ox -= along * AXIS[3]; oy -= along * AXIS[4]; oz -= along * AXIS[5];
+    const ax = c[k + 3] - c[k], ay = c[k + 4] - c[k + 1], az = c[k + 5] - c[k + 2];
+    const al = len3(ax, ay, az) || 1;
+    const across = m.t > 0 && m.t < 1 ? (ox * ax + oy * ay + oz * az) / al : 0; // (off an end: straight out)
+    ux = ox - (across * ax) / al; uy = oy - (across * ay) / al; uz = oz - (across * az) / al;
+  }
+  let ul = len3(ux, uy, uz);
+  if (ul < 1e-6) {
+    ux = flat ? 0 : m.nx; uy = flat ? 1 : m.ny; uz = flat ? 0 : m.nz; ul = flat ? 1 : m.d || 1;
+  }
+  OUT[0] = ux / ul; OUT[1] = uy / ul; OUT[2] = uz / ul;
   const nd = m.nx * OUT[0] + m.ny * OUT[1] + m.nz * OUT[2]; // how far out along that way it is now; it goes on until it is `need` from the leg
   return -nd + Math.sqrt(Math.max(0, nd * nd - m.d * m.d + need * need));
 }
 
+/** One pass of what holds the cloth, the softest first and the hardest last, so what is left undone is the softest's: round the ring
+ * (cloth stretches), near the clip and at its lengths, out of the legs (a body is not gone through), above the ground. */
 function constrain(d: ModelDrape, n: number, nc: number, base: number, st: DrapeState, floor: number, scale: number): void {
   const p = st.p;
-  for (let q = 0; q < n * 4; q++) { // out of the legs: a stretch pushed off a capsule, its ends by how near each is to the touch
-    if ((q & 3) >= 2 && !d.closed && q >> 2 === n - 1) continue;
-    for (let i = 0; i < nc; i++) {
-      ends(p, base, q, n, E);
-      const m = nearest(E[0], E[1], E[2], E[3], E[4], E[5], CAPS, i * 7);
-      const need = NEED[q * nc + i];
-      if (m.d >= need) continue;
-      const k = Math.min(way(E, m, CAPS, i * 7, need), DRAPE.push * scale);
-      if ((q & 1) === 0) move(st, base, q, n, 0, k * Math.min(DRAPE.lever, 1 / (DRAPE.sewn + (1 - DRAPE.sewn) * m.s)), OUT[0], OUT[1], OUT[2]); // (its top is sewn on: the fold carries it)
-      else {
-        const w = (1 - m.s) ** 2 + m.s ** 2;
-        move(st, base, q, n, 0, (k * (1 - m.s)) / w, OUT[0], OUT[1], OUT[2]);
-        move(st, base, q, n, 1, (k * m.s) / w, OUT[0], OUT[1], OUT[2]);
-      }
-    }
-  }
-  for (let c = 0; c < n; c++) { // above the ground (unless the clip lays it lower), and each at its length from the one above
-    const [f, hm] = [(base + c * 2) * 3, (base + c * 2 + 1) * 3];
-    p[f + 1] = Math.max(p[f + 1], Math.min(T[c * 6 + 1], floor));
-    p[hm + 1] = Math.max(p[hm + 1], Math.min(T[c * 6 + 4], floor));
-    for (const [o, t, most] of [[f, c * 6, DRAPE.tether[0]], [hm, c * 6 + 3, DRAPE.tether[1]]]) {
-      const off = Math.hypot(p[o] - T[t], p[o + 1] - T[t + 1], p[o + 2] - T[t + 2]);
-      if (off > most * scale) for (let r = 0; r < 3; r++) p[o + r] = T[t + r] + ((p[o + r] - T[t + r]) * most * scale) / off;
-    }
-    const below = (p[f] - J[c * 3]) * AXIS[3] + (p[f + 1] - J[c * 3 + 1]) * AXIS[4] + (p[f + 2] - J[c * 3 + 2]) * AXIS[5];
-    const low = -DRAPE.rise * LEN[c * 2]; // (lifted no higher than a little above level: down along the garment's axis at least this)
-    if (below < low) for (let r = 0; r < 3; r++) p[f + r] += (low - below) * AXIS[3 + r];
-    fit(p, f, J, c * 3, LEN[c * 2]);
-    fit(p, hm, p, f, LEN[c * 2 + 1]);
-  }
   for (let lv = 0; lv < 2; lv++) for (let c = 0; c < (d.closed ? n : n - 1); c++) { // round the ring: it stretches a little, gathers a little
-    const [i, j, ti, tj] = [(base + c * 2 + lv) * 3, (base + ((c + 1) % n) * 2 + lv) * 3, (c * 2 + lv) * 3, (((c + 1) % n) * 2 + lv) * 3];
-    const rest = Math.hypot(T[ti] - T[tj], T[ti + 1] - T[tj + 1], T[ti + 2] - T[tj + 2]);
-    const now = Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1], p[i + 2] - p[j + 2]) || 1e-6;
+    const i = (base + c * 2 + lv) * 3, j = (base + ((c + 1) % n) * 2 + lv) * 3, ti = (c * 2 + lv) * 3, tj = (((c + 1) % n) * 2 + lv) * 3;
+    const rest = len3(T[ti] - T[tj], T[ti + 1] - T[tj + 1], T[ti + 2] - T[tj + 2]);
+    const now = len3(p[i] - p[j], p[i + 1] - p[j + 1], p[i + 2] - p[j + 2]) || 1e-6;
     const want = Math.min(rest * (1 + d.stretch), Math.max(rest * (1 - DRAPE.gather), now));
     if (want === now) continue;
     const k = (now - want) / now / 2;
@@ -241,13 +232,46 @@ function constrain(d: ModelDrape, n: number, nc: number, base: number, st: Drape
       p[i + r] += dd; p[j + r] -= dd;
     }
   }
+  for (let c = 0; c < n; c++) { // near the clip, never lifted over the hips, and each at its length from the one above
+    const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
+    tether(p, f, c * 6, DRAPE.tether[0] * scale);
+    tether(p, hm, c * 6 + 3, DRAPE.tether[1] * scale);
+    const below = (p[f] - J[c * 3]) * AXIS[3] + (p[f + 1] - J[c * 3 + 1]) * AXIS[4] + (p[f + 2] - J[c * 3 + 2]) * AXIS[5];
+    const low = -DRAPE.rise * LEN[c * 2]; // (lifted no higher than a little above level: down along the garment's axis at least this)
+    if (below < low) for (let r = 0; r < 3; r++) p[f + r] += (low - below) * AXIS[3 + r];
+    fit(p, f, J, c * 3, LEN[c * 2]);
+    fit(p, hm, p, f, LEN[c * 2 + 1]);
+  }
+  for (let q = 0; q < n * 4; q++) { // out of the legs: a stretch pushed off a capsule, its ends by how near each is to the touch
+    if ((q & 3) >= 2 && !d.closed && q >> 2 === n - 1) continue;
+    ends(p, base, q, n, E);
+    for (let i = 0; i < nc; i++) {
+      const k7 = i * 7, b6 = i * 6, need = NEED[q * nc + i];
+      if (BOX[b6] - need > Math.max(E[0], E[3]) || BOX[b6 + 3] + need < Math.min(E[0], E[3]) || BOX[b6 + 1] - need > Math.max(E[1], E[4])
+        || BOX[b6 + 4] + need < Math.min(E[1], E[4]) || BOX[b6 + 2] - need > Math.max(E[2], E[5]) || BOX[b6 + 5] + need < Math.min(E[2], E[5])) continue; // (apart on an axis: they cannot touch)
+      const m = nearest(E[0], E[1], E[2], E[3], E[4], E[5], CAPS, k7);
+      if (m.d >= need) continue;
+      const k = Math.min(way(E, m, CAPS, k7, need, FLAT[i] === 1), DRAPE.push * scale);
+      if ((q & 1) === 0) move(st, base, q, n, 0, k * Math.min(DRAPE.lever, 1 / (DRAPE.sewn + (1 - DRAPE.sewn) * m.s)), OUT[0], OUT[1], OUT[2]); // (its top is sewn on: the fold carries it)
+      else {
+        const w = (1 - m.s) ** 2 + m.s ** 2;
+        move(st, base, q, n, 0, (k * (1 - m.s)) / w, OUT[0], OUT[1], OUT[2]);
+        move(st, base, q, n, 1, (k * m.s) / w, OUT[0], OUT[1], OUT[2]);
+      }
+      ends(p, base, q, n, E); // (where it is now, for the next capsule)
+    }
+  }
+  for (let c = 0; c < n; c++) { // above the ground (unless the clip lays it lower)
+    const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
+    p[f + 1] = Math.max(p[f + 1], Math.min(T[c * 6 + 1], floor));
+    p[hm + 1] = Math.max(p[hm + 1], Math.min(T[c * 6 + 4], floor));
+  }
 }
 
-/** Puts the point at `p[o..]` at `len` from the one at `from[a..]`, along the way it lies. */
-function fit(p: Float32Array, o: number, from: Float32Array, a: number, len: number): void {
-  const [x, y, z] = [p[o] - from[a], p[o + 1] - from[a + 1], p[o + 2] - from[a + 2]];
-  const k = len / (Math.hypot(x, y, z) || 1);
-  p[o] = from[a] + x * k; p[o + 1] = from[a + 1] + y * k; p[o + 2] = from[a + 2] + z * k;
+/** Brings the point at `p[o..]` within `most` of where the clip has it (`T[t..]`). */
+function tether(p: Float32Array, o: number, t: number, most: number): void {
+  const off = len3(p[o] - T[t], p[o + 1] - T[t + 1], p[o + 2] - T[t + 2]);
+  if (off > most) for (let r = 0; r < 3; r++) p[o + r] = T[t + r] + ((p[o + r] - T[t + r]) * most) / off;
 }
 
 /** Each column's two bones turned from where the clip points them to where the cloth hangs: the upper about its joint onto its fold, the

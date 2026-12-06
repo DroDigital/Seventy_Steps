@@ -154,7 +154,15 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   the spine to the head and down a tail each bone comes a few frames behind its parent (`FOLLOW`, tools/creatures/motion.py, laid
   on by the solver). What never rests does not keep one sine's time: breath and sway wander over the loop (`motion.wander`). Cloth
   gives: a part named as cloth (`CLOTH`) may be pressed by a limb up to 4 cm (selfhit.py, `CLOTH_DEPTH`); skin on skin stays at
-  1.5 cm.
+  1.5 cm. A touch past either for a frame or two (1/30 s) and no more than twice as deep is a note, not a fault (hitsay.py,
+  `BRIEF`, `BRIEF_DEPTH`; the author, 2026-12-06: "minor self-hits, which are virtually imperceptible during gameplay, should not
+  be classified as failed checks"). A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like
+  that all the robes are split and you can see through them, they should have a cloth-simulation"): one robe from the hips to the hem on eight columns of two
+  bones, each point of it riding its two nearest columns (tools/creatures/drape.py), never panels that part; in the game a cloth
+  solver hangs the columns each frame, springs toward the clip, falling, held together round the ring, out of the legs' and feet's
+  capsules and off the ground (render/models/modelDrape.ts). Below the fold a long skirt gives back 60% of the thighs' push
+  (`biped.FALL`: 80% let a planted toe through the closed hem), and swings at least as far as a shin swings past 30° (`biped.ROOM`:
+  a leg stretched out behind takes the robe with it).
 - It must read at 400×225 and reward the 2× setting. Judge in the running game, never in Blender.
 
 ### §7 FIT TO THE GAME
@@ -1218,7 +1226,8 @@ frame enlarged three times (a three-quarter view and the left side) and four fra
 each of the twelve (Brown Jenkin and the rats with the lens brought down to them). What shows most is the long skirts in the walk:
 the panel a stride kicks forward stood out from the Black Man, Charles and Keziah like a board to the ground, and now folds over
 the thigh and hangs back below the knee. (At the first fold, 40% given back, it still read as a board in these pictures; at 80% it
-reads as cloth: docs/DECISIONS.md. The bench above ran at the first fold; the triangles and page it draws are the same.) At the
+reads as cloth: docs/DECISIONS.md; 60% since the robes were closed, the solver's weight hanging it back the rest. The bench above
+ran at the first fold; the triangles and page it draws are the same.) At the
 game's own frame the finer skin and the larger page show little more than a smoother outline. The idle's pose differs between the
 two because its breath no longer keeps one sine's time; the walks are otherwise as they were but for the head and the tail, which
 come behind.

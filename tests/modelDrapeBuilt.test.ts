@@ -1,0 +1,76 @@
+/**
+ * The built robes hung as cloth (render/models/modelDrape.ts; tools/creatures/drape.py): every model that wears one, played through
+ * each of its clips with its cloth solved as the game solves it, keeps its legs inside the cloth (pressing it no further than the baked
+ * clips may).
+ */
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
+
+const along = (a: number[], b: number[], t: number): number[] => a.map((v, i) => v + (b[i] - v) * t);
+/** How near a point comes to the segment a-b. */
+function toSegment(p: number[], a: number[], b: number[]): number {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const t = Math.min(1, Math.max(0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2)));
+  return Math.hypot(p[0] - a[0] - d[0] * t, p[1] - a[1] - d[1] * t, p[2] - a[2] - d[2] * t);
+}
+
+const DIR = join(fileURLToPath(new URL('../', import.meta.url)), 'public', 'creatures', 'models');
+const robed = readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
+  const bytes = readFileSync(join(DIR, f));
+  return parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+}).filter((m) => m.drapes.length);
+
+// as the baked clips' gate (tools/creatures/selfhit.py, hitsay.py): a limb may press cloth 4 cm (CLOTH_DEPTH), and past it only on a frame or two
+// and no more than twice as deep, too brief and shallow to be seen in play (BRIEF, BRIEF_DEPTH; the author, 2026-12-06)
+const [PRESS, BRIEF, BRIEF_DEPTH] = [0.04, 2, 2];
+
+/** On frame after frame of `clip` at 60 a second, how deep any leg comes into the cloth at the most (metres), and on how many frames it
+ * comes in past PRESS. */
+function deepest(m: CreatureModel, clip: string): { deep: number; past: number } {
+  const [d, n] = [m.drapes[0], m.bones.length];
+  const [s, chains, out, pose] = [createScratch(n), createChains(m, 0.4), new Float32Array(n * 12), createPose(n)];
+  const caps = m.parts.flatMap((p) => p.capsules).filter((c) => d.legs.includes(c[0]));
+  const c = m.clips.get(clip)!;
+  const [a, b] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+  let [deep, past] = [0, 0];
+  for (let f = 0; f < c.frames + 60; f++) { // (the first second the clip's first frame held: the cloth settles, as the game would have it)
+    sampleClip(c, Math.max(0, f - 60), pose);
+    boneMatrices(m, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, s, out, 0, chains, 1 / 60, f / 60);
+    if (f < 60) continue;
+    const p = chains.drape.p;
+    let worst = Infinity;
+    const legs = caps.map((cap) => {
+      pointOn(out, 0, cap[0], [cap[1], cap[2], cap[3]], a);
+      pointOn(out, 0, cap[0], [cap[4], cap[5], cap[6]], b);
+      return [[a.x, a.y, a.z], [b.x, b.y, b.z], cap[7]] as [number[], number[], number];
+    });
+    for (let k = 0; k < d.columns.length; k++) {
+      pointOn(out, 0, d.columns[k][0], m.bones[d.columns[k][0]].at, a); // (its joint at the hips, where the clip puts it)
+      const [top, fold, hem] = [[a.x, a.y, a.z], [p[k * 6], p[k * 6 + 1], p[k * 6 + 2]], [p[k * 6 + 3], p[k * 6 + 4], p[k * 6 + 5]]];
+      for (let t = 1; t <= 10; t++) {
+        const at = t <= 5 ? along(top, fold, 0.25 + (0.75 * (t - 1)) / 4) : along(fold, hem, (t - 5) / 5);
+        for (const [e0, e1, r] of legs) worst = Math.min(worst, toSegment(at, e0, e1) - r);
+      }
+    }
+    [deep, past] = [Math.max(deep, -worst), past + (-worst > PRESS ? 1 : 0)];
+  }
+  return { deep, past };
+}
+
+describe('the built robes hung as cloth', () => {
+  it('wear one: Keziah Mason, the Black Man, Charles le Sorcier', () => {
+    expect(robed.map((m) => m.id).sort()).toEqual(['black_man', 'charles_le_sorcier', 'keziah_mason']);
+  });
+  for (const m of robed) it(`${m.id}: no leg comes through the cloth in any clip (but for where it lies on the hips, or too briefly to see)`, () => {
+    for (const clip of m.clips.keys()) {
+      const { deep, past } = deepest(m, clip);
+      expect(deep, `${m.id} ${clip}: the deepest`).toBeLessThanOrEqual(past ? PRESS * BRIEF_DEPTH : PRESS);
+      expect(past, `${m.id} ${clip}: frames past ${PRESS * 100} cm`).toBeLessThanOrEqual(BRIEF);
+    }
+  });
+});

@@ -1,9 +1,9 @@
 """
 Nothing passes through its own body (docs/CREATURE_MODELS.md §12; the gate since 2026-12-03). Every frame of every clip is posed as the
 game skins it (dual quaternions, MODELS.dual) and every point of the skin is measured against the skin of each part it is not jointed to:
-a point deeper than DEPTH inside another part's skin is a fault. build.py records the result in the model's meta beside the digest of the
-bytes it was measured with, and fails; tests/modelSelfHit.test.ts holds every shipped model to that record; check.py names each clip's
-worst frame and its parts.
+a point deeper than DEPTH inside another part's skin is a fault (but for a touch too brief to see: hitsay.py, which judges and says
+it). build.py records the result in the model's meta beside the digest of the bytes it was measured with, and fails;
+tests/modelSelfHit.test.ts holds every shipped model to that record; check.py names each clip's worst frame and its parts.
 
 Bones REACH joints apart or nearer (or kin) bend into each other at a joint: a crease is the skinning's, and a point is not measured
 against the skin of its own bone's neighbours. Inside is told by the winding number of the skin it is measured against (the solid angle
@@ -272,29 +272,3 @@ def inside(sk, lod, parts, rot, pos, morph=None):
     body = Body(sk, lod, parts)
     p = skin(body, *dual_quats(sk, rot, pos), morph)
     return p[depths(body, p)[0] > DEPTH]
-
-
-def faults(result, cloth=()):
-    """Every pair past its limit: [clip, part, part, the deepest, its frame, the frames past]."""
-    return [[n, *k, round(r[0], 4), r[1], r[2]] for n, pairs in result.items() for k, r in sorted(pairs.items()) if r[0] > limit(k, cloth)]
-
-
-def record(result, blob_bytes, cloth=()):
-    """What build.py writes in the meta: the gate's version and depth, the deepest of all (skin on skin), the faults, and the digest of the
-    bytes measured; with cloth, its parts, its depth and the deepest any part pressed it."""
-    worst = lambda soft: max((r[0] for pairs in result.values() for k, r in pairs.items() if (limit(k, cloth) == CLOTH_DEPTH) == soft), default=0.0)
-    out = {'version': VERSION, 'depth': DEPTH, 'worst': round(worst(False), 4), 'faults': faults(result, cloth),
-           'digest': hashlib.sha256(blob_bytes).hexdigest()[:16]}
-    if cloth:
-        out['cloth'] = {'parts': sorted(cloth), 'depth': CLOTH_DEPTH, 'worst': round(worst(True), 4)}
-    return out
-
-
-def say(name, pairs, cloth=()):
-    """One line for a clip, then one for each pair of parts that pass into each other past their limit."""
-    bad = sorted(((k, r) for k, r in pairs.items() if r[0] > limit(k, cloth)), key=lambda kr: -kr[1][0])
-    deepest = max((r[0] for k, r in pairs.items() if limit(k, cloth) == DEPTH), default=0.0)
-    pressed = max((r[0] for k, r in pairs.items() if limit(k, cloth) != DEPTH), default=0.0)
-    soft = f'; cloth pressed {pressed * 100:.1f} cm, {CLOTH_DEPTH * 100:.1f} allowed' if cloth else ''
-    head = f'{name}: ' + (f'{len(bad)} pairs of parts pass into each other' if bad else f'clear (the deepest touch {deepest * 100:.1f} cm, {DEPTH * 100:.1f} allowed{soft})')
-    return [head] + [f'  the {a} and the {b}: {r[0] * 100:.1f} cm deep on frame {r[1]}, {r[2]} frames past {limit((a, b), cloth) * 100:.1f} cm' for (a, b), r in bad]
