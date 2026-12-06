@@ -48,8 +48,8 @@ at the rats' 6 a second (`CADENCE`).
 greyer, grimed low; the face and the hands bare and grey, creased; the tail a dull ringed flesh, darker to its tip; the fangs
 yellowish-white; the eyes dark, lit of nothing. The coat brought to the frames' own mean. Nothing keeps its own light.
 
-**The budget**: a horror's, at its low end: 8,200 / 4,000 / 1,800 triangles; the tail and the four fangs are 64 of the first, made by
-hand.
+**The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the tail and the four fangs
+are 64 of the first, made by hand.
 
 ## Clips (§8)
 
@@ -122,10 +122,12 @@ Its page (512 px, painted in code):
 
 ![its page](brown_jenkin_page.png)
 
-**Size**: `public/creatures/models/brown_jenkin.s7m` is 756,468 bytes (419,078 gzipped): 8,185 / 3,999 / 1,799 triangles, 28 bones,
-18 clips, one 512 px page. `check.py brown_jenkin` is clean and so is the self-hit gate: nothing passes through its own body on any
-frame of any clip, the deepest touch 1.2 cm (knocked flat in the stagger); no bone turns more than 58° between two frames (the forelegs, folding
-under it as it leaps for the chest). It stands 0.163 m at its highest.
+**Size**: `public/creatures/models/brown_jenkin.s7m` is 1,823,280 bytes (756,482 gzipped): 13,985 / 6,799 / 2,999 triangles,
+28 bones, 18 clips, one 1024 px page (rebuilt 2026-12-06, Phase 6b; before, 756,468 bytes and a 512 px page). `check.py brown_jenkin`
+is clean and so is the self-hit gate: nothing passes through its own body on any frame of any clip, the deepest touch 1.4 cm (knocked
+flat in the stagger, the right foreleg on its head); no bone turns more than 58° between two frames (the forelegs, folding under it as
+it leaps for the chest). Its self-hit pass took about 45 minutes with four workers on a shared machine, the longest of all: at 14,000 triangles on a body 16 cm
+long, every point lies within the 8 cm sought of most of its faces. It stands 0.163 m at its highest.
 
 **Its balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): at its standing (the fourth horror met) the bot's fight with it cost 0.36 of a life against a floor of 0.36. So (2026-12-05) its damage is 27 (from 24): 0.42 of a life.
 
