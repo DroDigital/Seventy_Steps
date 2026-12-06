@@ -139,12 +139,12 @@ def ghoul_rake(sk, mod):
               handR=polar(bearing, 1.02 + (reach - 0.2 - 1.02) * go - 0.14 * max(0.0, p - 0.6) / 0.4, 1.3 + (high + 0.05 - 1.3) * go - 0.07 * max(0.0, p)),
               handR_rot=(-50 + 12 * go, -bearing, 0), curlR=(-10 + 26 * go,), spreadR=(18 - 2 * go,), elbowR=(-0.8 + 0.4 * go, 0.5 - go, -0.5 - 0.2 * go + 0.9 * ease(p)),
               handL=hl + (polar(left, 0.95 + 0.12 * max(0.0, p), 1.0) - hl) * ahead, handL_rot=(-34 * ahead, -left * ahead, 0), curlL=(14 * ahead,), spreadL=(16 * ahead,), elbowL=(0.6, 0.1 - 0.4 * ahead, -0.8),
-              earL=(26 + 2 * go + 10 * rear, 0, 0), earR=(36 + 2 * go + 12 * rear, 0, 0))  # (the right ear laid flat back: up, with the head thrown back, it met the hump, selfhit.py)
+              earL=(26 + 2 * go + 10 * rear, 0, 0), earR=(36 + 2 * go + 12 * rear, 31 * rear, -27 * rear))  # (the right ear laid back and, as the head is thrown back, splayed out off the hump, selfhit.py)
     # (through the window the elbow is carried out before it, not back against its belly, so the arm comes down in front of its chest)
     # follow-through: the arms carry on round and down, the trunk past its mark, the head still up off the arm, the jaws snapping shut on nothing
     c.key(h1 + 4, ease='out', hips=(0.05, -0.08, 0.12), hips_rot=(3, 11, 0), spine=(4, 10, 0), chest=(6, 22, 4), neck=(-12, -13, 0), head=(-16, -20, -3), jaw=(4, 0, 0),
           handR=polar(-40, 0.86, 0.66), handR_rot=(-10, 40, 0), curlR=(22,), spreadR=(8,), elbowR=(-0.4, -0.5, 0.2),
-          handL=polar(-104, 0.98, 0.62), handL_rot=(-10, 100, 0), curlL=(18,), spreadL=(8,), elbowL=(0.6, -0.2, -0.8), earL=(16, 0, 0), earR=(18, 0, 0))
+          handL=polar(-104, 0.98, 0.62), handL_rot=(-10, 100, 0), curlL=(18,), spreadL=(8,), elbowL=(0.6, -0.2, -0.8), earL=(16, 0, 0), earR=(26, 31, -27))  # (the ear still splayed while the head is up)
     # recovery: both hands come down before it, the right across its front; then it sets the right back where it carries it and unwinds
     c.key(h1 + 9, ease='smooth', hips=(0.04, -0.06, 0.09), hips_rot=(2, 8, 0), spine=(3, 7, 0), chest=(5, 14, 2), neck=(-6, -8, 0), head=(-6, -12, -2), jaw=(8, 0, 0),
           handR=np.array([-0.08, 0.27, 0.72]), handR_rot=(0, 20, 0), curlR=(4,), spreadR=(0,), elbowR=(-0.6, 0.1, -0.8),

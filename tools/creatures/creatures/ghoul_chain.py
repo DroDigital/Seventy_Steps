@@ -71,7 +71,7 @@ def ghoul_worry_2(sk, mod):
     c.key(0, **_across(b))
     wound = h0 - 6
     c.key(wound, ease='smooth', hips=(0.02, -0.05, 0.03), hips_rot=(0, 9, 0), spine=(0, 8, 0), chest=(1, 19, 2), neck=(-18, -10, 0), head=(-28, -17, 0), jaw=(10, 0, 0),
-          handR=polar(-62, 0.84, 1.0), handR_rot=(-30, 62, 0), curlR=(-4,), spreadR=(14,), elbowR=(-0.4, -0.4, -0.7), earL=(28, 0, 0), earR=(40, 0, 0))  # (the right ear laid flat back: up, with the head back, it met the hump)
+          handR=polar(-62, 0.84, 1.0), handR_rot=(-30, 62, 0), curlR=(-4,), spreadR=(14,), elbowR=(-0.4, -0.4, -0.7), earL=(28, 0, 0), earR=(40, 30, -25))  # (the right ear laid back and splayed out: up, or flat back, with the head back, it met the hump)
     span, rate = h1 - h0, (a1 - a0) / (h1 - h0)
     for fr in range(wound + 1, h1 + 1):
         p, back = (fr - h0) / span, h0 - fr
@@ -83,7 +83,7 @@ def ghoul_worry_2(sk, mod):
         c.key(fr, ease='linear', hips=(0.02 - 0.04 * thrown, -0.05, 0.03 + 0.05 * thrown), hips_rot=(2 - 2 * rear, turn * 0.25, 0), spine=(2 - 2 * rear, turn * 0.22, 0),
               chest=(3 - 2 * rear, turn * 0.53, 2 - 4 * thrown), neck=(-2 - 16 * rear, -turn * 0.3, 0), head=(-4 - 24 * rear, -turn * 0.5, 0), jaw=(16 + 8 * go - 6 * rear, 0, 0),
               handR=polar(bearing, 0.84 + (reach - 1.0) * go - 0.37 * go * max(0.0, min(1.0, (10 - bearing) / 60)) - 0.1 * under, 1.0 + (high - 1.06) * go - 0.15 * under), handR_rot=(-30, -bearing, 0),
-              curlR=(-4 + 14 * go,), spreadR=(14,), elbowR=(-0.4 - 0.3 * go, -0.4 + 0.2 * go, -0.7 + 0.7 * go), earL=(28, 0, 0), earR=(40, 0, 0))  # (across its own chest the arm is shorter)
+              curlR=(-4 + 14 * go,), spreadR=(14,), elbowR=(-0.4 - 0.3 * go, -0.4 + 0.2 * go, -0.7 + 0.7 * go), earL=(28, 0, 0), earR=(40, 30, -25))  # (across its own chest the arm is shorter)
     c.key(f, ease='out', **_flung(b))
     carried(c, m['motion']['window'], lift=0.04, reach=0.03, tuck=12, hands='L')
 
