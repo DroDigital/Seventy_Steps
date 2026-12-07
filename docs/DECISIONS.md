@@ -2065,3 +2065,15 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   on the ground; its summons takes a little sanity). The Deep One is kin to the Tripo pair, no fin; the hybrid in Sargent's
   clothes; the priest in the tiara, not a hood. Tripo recommended for all five; prompts in the sheets. Game words that part from
   the tales are reported in the sheets, not changed.
+
+## 2026-12-07, Tripo's Smart Mesh tried against HD and our decimation (the author asked)
+
+- One Smart Mesh generation (Nexus v2.0-20260801, triangles, face limit 20,000, symmetry, textured; task
+  01a25131-f3d8-7be3-b3b4-187709baee6d) on Father Dagon's exact prompt, set beside the HD v3.5 body decimated to 20,000 by our own
+  collapse (welded first, as tools/creatures/mesh_ops.py does). Both watertight, one island, 2048 px pages. Ours: 3.4% sliver
+  triangles (longest edge over four times the shortest), Smart Mesh's 8.6%; Smart Mesh's more quad-like flow (69% of its
+  triangles pair into quads, ours 46%) is the only gain, and it came back 23,597, over the limit. It takes no negative prompt and
+  drifted from the tale: shoulder spines and tusk-like jaws where the prompt asked for none and for "shockingly wide and flabby
+  lips". Smart low-poly (retopology of an HD model) needs Tripo's part names, which text-to-model HD bodies lack, and its baked
+  normal map has no use in the game's shaders. Kept: HD v3.5 and our decimation. Smart Mesh stays a fallback candidate where HD's
+  shape fails. Picture: none committed (scratchpad only).
