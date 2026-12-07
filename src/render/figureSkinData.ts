@@ -9,7 +9,8 @@
 
 import * as THREE from 'three';
 import { blendsOf, patchAt, weightsAt, type PlacedBlend } from './figureJoints';
-import { pieces, slice, type Soup } from './figureSlice';
+import { joinSoup, mend, partSoup, pieces, slice, type Soup } from './figureSlice';
+import { swingCuts } from './figureSwing';
 
 /** A part of a skin: its triangles, where it stands in the figure's frame at rest, and which of the figure's joints carries it. */
 export interface SkinPart {
@@ -44,7 +45,8 @@ function soupOf(part: SkinPart): Soup {
   return { size: SIZES, data };
 }
 
-export function buildSkinData(parts: readonly SkinPart[], placed: readonly PlacedBlend[]): SkinData {
+/** `bones`: how many joints are the figure's own (those past them are made: figureSwing.ts). */
+export function buildSkinData(parts: readonly SkinPart[], placed: readonly PlacedBlend[], bones: number): SkinData {
   const all: Record<string, number[]> = { position: [], normal: [], color: [], uv: [] };
   const [index, weight, own]: number[][] = [[], [], []];
   for (const part of parts) {
@@ -61,17 +63,42 @@ export function buildSkinData(parts: readonly SkinPart[], placed: readonly Place
       soup = { size: { ...soup.size, held: 3 }, data: { ...soup.data, held } };
     }
     for (const j of mine) {
+      if (j.swing) {
+        if (b !== j.parentIndex) continue; // (the sleeve stays whole)
+        if (!soup.data.shell) {
+          // the chest gives at the armhole in its own shell alone (its piece of most points): what is laid on it keeps its place
+          const most = pieces(soup).reduce((a, c) => (c.length > a.length ? c : a));
+          const shell = new Array<number>(soup.data.position.length / 3).fill(0);
+          for (const i of most) shell[i] = 1;
+          soup = { size: { ...soup.size, shell: 1 }, data: { ...soup.data, shell } };
+        }
+        // only what the swing may reach is cut (a triangle of the shell that enters the box about the armhole): the chest away from it stays as built
+        const reach = j.swing.chest[1];
+        const out = (p: number[], c: number): boolean => [0, 1, 2].some((x) => Math.min(p[c * 3 + x], p[c * 3 + 3 + x], p[c * 3 + 6 + x]) >= j.pivot[x] + reach || Math.max(p[c * 3 + x], p[c * 3 + 3 + x], p[c * 3 + 6 + x]) <= j.pivot[x] - reach);
+        let [near, rest] = [soup, { size: soup.size, data: Object.fromEntries(Object.keys(soup.size).map((n) => [n, [] as number[]])) } as Soup];
+        const [lo, hi] = [[...j.pivot], [...j.pivot]]; // the box of every triangle cut
+        for (const [point, normal] of swingCuts(j)) {
+          const [p, shell] = [near.data.position, near.data.shell];
+          const [still, gone] = partSoup(near, (c) => shell[c] > 0.5 && !out(p, c)); // (a piece cut off beyond the box is cut no more)
+          still.data.position.forEach((y, i) => ((lo[i % 3] = Math.min(lo[i % 3], y)), (hi[i % 3] = Math.max(hi[i % 3], y))));
+          [near, rest] = [slice(still, point, normal), joinSoup(rest, gone)];
+        }
+        soup = mend(joinSoup(near, rest), lo, hi); // (and no corner of a cut triangle is left within an uncut neighbour's edge)
+        continue;
+      }
       for (const k of CUTS) {
         const s = (j.at ?? 0) + j.radius * k;
         soup = slice(soup, [j.pivot[0] + j.line[0] * s, j.pivot[1] + j.line[1] * s, j.pivot[2] + j.line[2] * s], j.line);
       }
     }
     for (const n of Object.keys(all)) for (const x of soup.data[n]) all[n].push(x);
-    const [p, held] = [soup.data.position, soup.data.held];
+    const [p, held, shell] = [soup.data.position, soup.data.held, soup.data.shell];
+    const rigid = mine.filter((j) => !j.swing); // (what the swing's chest side does not reach: a piece laid on the chest)
     for (let i = 0; i < p.length; i += 3) {
       const at = held && held[i] === held[i] ? held : p;
-      const w = mine.length ? weightsAt(b, [at[i], at[i + 1], at[i + 2]], mine) : null; // (a part no joint bends is wholly its own joint's)
-      index.push(w ? w.index[0] : b, w ? w.index[1] : b, 0, 0);
+      const w = mine.length ? weightsAt(b, [at[i], at[i + 1], at[i + 2]], shell && shell[i / 3] < 0.5 ? rigid : mine) : null; // (a part no joint bends is wholly its own joint's)
+      const swung = !!w && ((w.weight[0] > 0 && w.index[0] >= bones) || (w.weight[1] > 0 && w.index[1] >= bones));
+      index.push(w ? w.index[0] : b, w ? w.index[1] : b, swung ? b : -1, 0); // (the third: the joint whose turn lights a point of a shoulder's bend, shaders/figureSkin.ts)
       weight.push(w ? w.weight[0] : 1, w ? w.weight[1] : 0, 0, 0);
       own.push(b);
     }

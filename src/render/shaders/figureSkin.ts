@@ -6,7 +6,7 @@
  * taken (`CREATURE_MODEL`: its light, its grade, its wounds, its death): the fragment stage is the figures' own, untouched.
  */
 
-import { SKIN_BLEND, SKIN_PARTS } from './skin';
+import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
 uniform highp sampler2D uBones;
@@ -20,6 +20,7 @@ ${SKIN_BLEND}
 export const FIGURE_SKIN_PLACE = /* glsl */ `
   vec3 figureAt, figureNormal;
   skinBlend(position, normal, 0, aSkinIndex, aSkinWeight, 1.0, figureAt, figureNormal);
+  if (aSkinIndex.z > -0.5) figureNormal = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER} + int(aSkinIndex.z + 0.5) * 2, 0), 0), normal); // a shoulder's bend is lit as its own part was: the cloth is sheared about the pivot, and its faces keep their light
   vec4 wp = modelMatrix * vec4(figureAt, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * figureNormal);
 `;

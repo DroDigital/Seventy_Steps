@@ -97,3 +97,65 @@ export function pieces(soup: Soup): number[][] {
   of.forEach((id, i) => (out.get(find(id)) ?? out.set(find(id), []).get(find(id))!).push(i));
   return [...out.values()];
 }
+
+/** The soup in two: the triangles `keep` says yes to (asked of each by its first corner's index), and the rest. */
+export function partSoup(soup: Soup, keep: (corner: number) => boolean): [Soup, Soup] {
+  const names = Object.keys(soup.size);
+  const out: [Soup, Soup] = [{ size: soup.size, data: {} }, { size: soup.size, data: {} }];
+  for (const n of names) out[0].data[n] = [], (out[1].data[n] = []);
+  for (let i = 0; i < soup.data.position.length / 3; i += 3) {
+    const to = out[keep(i) ? 0 : 1];
+    for (const n of names) for (let k = i * soup.size[n]; k < (i + 3) * soup.size[n]; k++) to.data[n].push(soup.data[n][k]);
+  }
+  return out;
+}
+
+/** Two soups of the same attributes as one. */
+export const joinSoup = (a: Soup, b: Soup): Soup => ({ size: a.size, data: Object.fromEntries(Object.keys(a.size).map((n) => [n, a.data[n].concat(b.data[n])])) });
+
+const ON = 1e-9; // metres: a corner this near an edge was cut on it (a cut is the same sum for both triangles on an edge, so it lies on it to the last bits)
+
+/**
+ * `soup` with no corner left within another triangle's edge, in the box `lo` to `hi`: a triangle with one there is split at it, from its far
+ * corner, and its pieces looked at again. Cutting some triangles of a shell and not their neighbours leaves such joints, and a pixel of what
+ * lies behind may show through one.
+ */
+export function mend(soup: Soup, lo: readonly number[], hi: readonly number[]): Soup {
+  const names = Object.keys(soup.size);
+  const pos = soup.data.position;
+  const inside = (q: ArrayLike<number>, i = 0): boolean => [0, 1, 2].every((x) => q[i + x] >= lo[x] - EPS && q[i + x] <= hi[x] + EPS);
+  const marks = new Map<string, number[]>();
+  for (let i = 0; i < pos.length; i += 3) if (inside(pos, i)) marks.set(`${pos[i]},${pos[i + 1]},${pos[i + 2]}`, pos.slice(i, i + 3));
+  const all = [...marks.values()];
+  type Corner = Record<string, number[]>;
+  const corner = (i: number): Corner => Object.fromEntries(names.map((n) => [n, soup.data[n].slice(i * soup.size[n], (i + 1) * soup.size[n])]));
+  const out: Soup = { size: soup.size, data: Object.fromEntries(names.map((n) => [n, [] as number[]])) };
+  const todo: Corner[][] = [];
+  for (let i = 0; i < pos.length / 3; i += 3) {
+    const touches = [0, 1, 2].every((x) => Math.min(pos[i * 3 + x], pos[i * 3 + 3 + x], pos[i * 3 + 6 + x]) <= hi[x] + EPS && Math.max(pos[i * 3 + x], pos[i * 3 + 3 + x], pos[i * 3 + 6 + x]) >= lo[x] - EPS);
+    if (touches) todo.push([corner(i), corner(i + 1), corner(i + 2)]);
+    else for (const n of names) for (let k = i * soup.size[n]; k < (i + 3) * soup.size[n]; k++) out.data[n].push(soup.data[n][k]);
+  }
+  const off = (q: number[], x: Corner): boolean => Math.hypot(q[0] - x.position[0], q[1] - x.position[1], q[2] - x.position[2]) > ON;
+  while (todo.length) {
+    const tri = todo.pop()!;
+    let split = false;
+    for (let k = 0; k < 3 && !split; k++) {
+      const [a, b, c] = [tri[k], tri[(k + 1) % 3], tri[(k + 2) % 3]];
+      const [ax, ay, az] = a.position;
+      const [ex, ey, ez] = [b.position[0] - ax, b.position[1] - ay, b.position[2] - az];
+      const length2 = ex * ex + ey * ey + ez * ez;
+      for (const q of all) {
+        const [dx, dy, dz] = [q[0] - ax, q[1] - ay, q[2] - az];
+        const t = (dx * ex + dy * ey + dz * ez) / length2;
+        if (!(t > 0 && t < 1) || Math.hypot(dx - ex * t, dy - ey * t, dz - ez * t) > ON || !off(q, a) || !off(q, b) || !off(q, c)) continue;
+        const m: Corner = Object.fromEntries(names.map((n) => [n, n === 'position' ? q : a[n].map((x, i) => x + (b[n][i] - x) * t)]));
+        todo.push([a, m, c], [m, b, c]);
+        split = true;
+        break;
+      }
+    }
+    if (!split) for (const x of tri) for (const n of names) for (const y of x[n]) out.data[n].push(y);
+  }
+  return out;
+}

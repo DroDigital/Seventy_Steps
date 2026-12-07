@@ -1939,3 +1939,18 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   2026-12-06 is undone); her brine still becomes the hop. Each invention is listed in its creature's sheet ("Invented, fitting").
 - Not applied backwards: Phase 7's four stand as built unless the author asks (the Voice's hand, the Colour's globules and the
   Brother's bolt were cut where their tales do describe the thing and give it no such act).
+
+## 2026-12-07, Phase 6c, the shoulders finished (asked for)
+
+- The sleeve is no longer bent at the shoulder (the 64-degree sleeve bend of 2026-12-06 left the rim open overhead; a chest yoke
+  with a stepped sleeve was tried and made the arm a hose). The sleeve stays the arm's own, and the chest's shell gives: within
+  13 cm of the pivot it turns by a share of the arm's swing set by distance alone (the whole within 7.8 cm, the rim's radius;
+  linear to none), through three joints made each frame (thirds of the swing, no roll). Lapels, strap and collar are other pieces
+  and keep their place (`render/figureSwing.ts`). The rim's gap: 96 mm rigid, 3 to 6 mm now, over every clip; sleeve volume 0.98.
+- Known limit: past about 115 degrees of swing the 5 cm of chest between rim and collar is wound tighter than its 3 cm grid
+  follows; up to 15.6% of the swung cloth's area lies reversed at the chant's top frames (bounded by
+  tests/figureSkinShoulder.test.ts). No hole was seen in nine views; a two-sided material would rule one out and was not done,
+  since it changes how every figure is drawn. The raised shoulder reads as a pulled coat, not a tailored one.
+- Cutting only some of the chest's triangles had left corners inside uncut neighbours' edges (164 on the investigator); `mend`
+  (`render/figureSlice.ts`) splits the neighbours and a test holds the shell closed on him and on every person.
+- The pale strip (a bent sleeve's blended light) and the ring (the sleeve's cap held level) went with the sleeve's bend.

@@ -12,7 +12,8 @@
 
 import * as THREE from 'three';
 import { attachBones } from './figureBones';
-import { HUMAN_BLENDS, madeNames, type JointBlend, type PlacedBlend } from './figureJoints';
+import { HUMAN_BLENDS, type JointBlend, type PlacedBlend } from './figureJoints';
+import { madeNames } from './figureSwing';
 import { buildSkinData, keptSkin, skinKey, type SkinPart } from './figureSkinData';
 import { partMaterial, type Figure } from './figures';
 import type { TextureKind } from './textures';
@@ -45,7 +46,7 @@ export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Read
     const childIndex = names.indexOf(j.child);
     const at = new THREE.Vector3().setFromMatrixPosition(bind[childIndex]);
     const line = new THREE.Vector3(...j.axis).transformDirection(bind[childIndex]);
-    const made = j.swing ? ([names.indexOf(madeNames(j.child)[0]), names.indexOf(madeNames(j.child)[1])] as const) : undefined;
+    const made = j.swing ? madeNames(j.child).map((n) => names.indexOf(n)) : undefined;
     return { ...j, pivot: [at.x, at.y, at.z], line: [line.x, line.y, line.z], childIndex, parentIndex: names.indexOf(j.parent), made };
   });
   const first = parts[0].material as THREE.ShaderMaterial;
@@ -58,7 +59,7 @@ export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Read
     mesh.visible = false; // a joint's undrawn part now: the skin draws it
     return { geometry: mesh.geometry, toRoot: new THREE.Matrix4().multiplyMatrices(fromWorld, mesh.matrixWorld), bone: bones.indexOf(bone) };
   });
-  const data = keptSkin(skinKey(hung, names, placed), () => buildSkinData(hung, placed)); // (a figure built again, a person met again: the same points, cut and weighed once)
+  const data = keptSkin(skinKey(hung, names, placed), () => buildSkinData(hung, placed, bones.length)); // (a figure built again, a person met again: the same points, cut and weighed once)
   const geo = new THREE.BufferGeometry();
   for (const n of ['position', 'normal', 'uv'] as const) geo.setAttribute(n, new THREE.BufferAttribute(data[n], n === 'uv' ? 2 : 3));
   geo.setAttribute('color', new THREE.BufferAttribute(data.color.slice(), 3)); // (its own: the companion's tint and the tall man's hues are written into it)

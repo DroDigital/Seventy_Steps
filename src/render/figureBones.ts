@@ -9,7 +9,8 @@
  */
 
 import * as THREE from 'three';
-import { swingBend, type PlacedBlend } from './figureJoints';
+import type { PlacedBlend } from './figureJoints';
+import { madeShares } from './figureSwing';
 import type { FigureSkin } from './figureSkin';
 import { BONE_FLOATS, writeBone } from './figureSkinMath';
 import { SKIN_HEADER } from './shaders/skin';
@@ -32,15 +33,14 @@ export function writeBones(skin: FigureSkin, out: Float32Array): boolean {
 }
 
 const [above, below] = [new THREE.Matrix4(), new THREE.Matrix4()];
-const [turn, swing, roll, part] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
+const [turn, swing, part] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
 const [line, now, pivot, back] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 const ONE = new THREE.Vector3(1, 1, 1);
 
 /**
- * The two joints made at a joint that swings (figureJoints.ts): the limb's turn from what it hangs on is its roll about its own length, then
+ * The joints made at a joint that swings (figureSwing.ts): the limb's turn from what it hangs on is its roll about its own length, then
  * the least swing that carries its length from rest to where it lies (one answer, and a smooth one, short of a swing right about: the tests
- * hold every pose under `MOST_TURN`). The cloth bends through no more of the swing than `swingBend` gives: the first made joint is the
- * parent's with the roll and the swing less that bend, the second with half the bend more, both about the joint's pivot.
+ * hold every pose under `MOST_TURN`). Each made joint is the parent's turned about the pivot by its share of the swing.
  */
 function writeMade(skin: FigureSkin, j: PlacedBlend, out: Float32Array): boolean {
   above.multiplyMatrices(fromWorld, skin.bones[j.parentIndex].matrixWorld).multiply(skin.inverseBind[j.parentIndex]);
@@ -48,17 +48,15 @@ function writeMade(skin: FigureSkin, j: PlacedBlend, out: Float32Array): boolean
   turn.setFromRotationMatrix(m.copy(above).invert().multiply(below));
   line.fromArray(j.line);
   swing.setFromUnitVectors(line, now.copy(line).applyQuaternion(turn));
-  roll.copy(swing).invert().multiply(turn);
   const angle = 2 * Math.atan2(Math.hypot(swing.x, swing.y, swing.z), swing.w);
-  const bend = swingBend(angle, j.swing!);
   line.set(swing.x, swing.y, swing.z).normalize(); // (the swing's axis: nothing, for no swing, and then no turn about it either)
   pivot.fromArray(j.pivot);
   let changed = false;
-  for (const k of [0, 1] as const) {
-    part.setFromAxisAngle(line, angle - bend / (k + 1)).multiply(roll);
+  madeShares().forEach((share, k) => {
+    part.setFromAxisAngle(line, angle * share);
     m.compose(now.copy(pivot).sub(back.copy(pivot).applyQuaternion(part)), part, ONE).premultiply(above);
     if (writeBone(out, j.made![k], m.elements)) changed = true;
-  }
+  });
   return changed;
 }
 

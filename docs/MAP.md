@@ -89,7 +89,8 @@ New work adds its line here, not to CLAUDE.md.
   vertex stage only); `tests/figureSkin.test.ts`, `figureSkinBend.test.ts`, `figureSkinPoses.ts`; `docs/player_6c_*.png`.
   `render/figureSkinData.ts`: a skin's points, cut and weighed once and kept by a hash of what they were made of. The shoulders
   bend by two joints made each frame (`figureBones.ts` `writeMade`; `figureJoints.ts` `swing`, `swingBend`, `patchAt`;
-  `tests/figureSkinShoulder.test.ts`).
+  `tests/figureSkinShoulder.test.ts`). `render/figureSwing.ts`: the shoulder since 2026-12-07: the chest's own shell gives about
+  the armhole by distance from the pivot (three made joints a shoulder); the sleeve stays whole.
 - The Colour's yard, its boughs moving with no wind: `data/boughTuning.ts` (which yards, which trees, how far), `render/shaders/twitch.ts`
   (the world shader's term), `render/atm/boughs.ts` (where and how hard: a little as it waits, wholly in its fight, still when it
   has fallen). `tests/tombGases.test.ts`: the Voice's bank rises over its maker and is grey; every other cloud unchanged.

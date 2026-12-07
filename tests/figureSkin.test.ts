@@ -91,10 +91,10 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
     }
   }, 120_000);
 
-  it('every point of a hand, the lantern, a hat, a skirt, a scarf’s end and a shawl is wholly its own joint’s; so is the chest', () => {
+  it('every point of a hand, the lantern, a hat, a skirt, a scarf’s end and a shawl is wholly its own joint’s', () => {
     for (const id of ['player', ...PEOPLE.map((p) => `npc:${p}`)]) {
       const s = buildFigure(id).skin!;
-      const rigid = new Set(['handR', 'handL', 'lantern', 'hat', 'scarf', 'shawl', 'skirt0', 'skirt1', 'torso', 'body', 'footR', 'footL'].map((n) => s.names.indexOf(n)));
+      const rigid = new Set(['handR', 'handL', 'lantern', 'hat', 'scarf', 'shawl', 'skirt0', 'skirt1', 'body', 'footR', 'footL'].map((n) => s.names.indexOf(n)));
       const [ix, w] = [attr(s, 'aSkinIndex'), attr(s, 'aSkinWeight')];
       let hands = 0;
       for (let i = 0; i < s.own.length; i++) {
@@ -111,8 +111,8 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
       const s = buildFigure(id).skin!;
       const across = new Map<number, Set<number>>();
       for (const j of s.blends) {
-        if (j.sides !== 'parent') for (const o of j.made ?? [j.parentIndex]) (across.get(j.childIndex) ?? across.set(j.childIndex, new Set()).get(j.childIndex)!).add(o); // (a shoulder: its two made joints)
-        if (j.sides !== 'child') (across.get(j.parentIndex) ?? across.set(j.parentIndex, new Set()).get(j.parentIndex)!).add(j.childIndex);
+        if (j.sides !== 'parent') (across.get(j.childIndex) ?? across.set(j.childIndex, new Set()).get(j.childIndex)!).add(j.parentIndex);
+        if (j.sides !== 'child') for (const o of j.made ?? [j.childIndex]) (across.get(j.parentIndex) ?? across.set(j.parentIndex, new Set()).get(j.parentIndex)!).add(o); // (a shoulder: the chest's joints made there)
       }
       const [ix, w] = [attr(s, 'aSkinIndex'), attr(s, 'aSkinWeight')];
       let blended = 0;
@@ -154,7 +154,7 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
   });
 
   it('no two joints that share a point are turned past 165 degrees from each other, nor a shoulder swung so far: not in a frame of a clip, not in a pose made by hand', () => {
-    expect(HUMAN_BLENDS.filter((j) => j.swing).map((j) => j.child)).toEqual(['armR', 'armL']); // (an arm overhead in the chant is 180 degrees from the chest: the shoulders bend through their swing, and no more than 64 degrees of it)
+    expect(HUMAN_BLENDS.filter((j) => j.swing).map((j) => j.child)).toEqual(['armR', 'armL']); // (an arm overhead in the chant is 180 degrees from the chest: the chest gives at the armhole through the swing, in three steps)
     const [most, swung, half] = [{ a: 0, what: '' }, { a: 0, what: '' }, { a: 0, what: '' }];
     const watch = (f: Figure) => (what: string): void => {
       const bones = bonesNow(f.skin!);
@@ -164,8 +164,8 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
         else {
           const along = (b: number): THREE.Vector3 => new THREE.Vector3(...turn(Array.from(bones.subarray(b * BONE_FLOATS, b * BONE_FLOATS + 4)) as unknown as Q, j.line));
           see(swung, along(j.parentIndex).angleTo(along(j.childIndex)), j); // (the swing: how far the arm's length lies from where the chest has it at rest)
-          expect(turnBetween(bones, j.made[0], j.childIndex)).toBeLessThan(j.swing! + 1e-3); // (and the cloth bends through no more of it than it may)
-          see(half, Math.max(turnBetween(bones, j.made[0], j.made[1]), turnBetween(bones, j.made[1], j.childIndex)), j); // (the pairs a point is shared between)
+          expect(along(j.made[j.made.length - 1]).angleTo(along(j.childIndex))).toBeLessThan(1e-3); // (the last made joint has the chest's cloth along the arm)
+          for (const [k, o] of j.made.entries()) see(half, turnBetween(bones, o, k ? j.made[k - 1] : j.parentIndex), j); // (the pairs a point is shared between)
         }
       }
     };
@@ -180,7 +180,7 @@ describe('a figure’s skin (render/figureSkin.ts)', () => {
     expect(most.a).toBeGreaterThan(2); // (and the poses were truly laid: a knee folds well past a right angle)
     expect(swung.a, `${swung.what}: ${deg(swung.a)}`).toBeLessThan(MOST_TURN); // (the swing has one answer short of right about: 156 degrees in the chant)
     expect(swung.a).toBeGreaterThan(2.5);
-    expect(half.a, `${half.what}: ${deg(half.a)}`).toBeLessThan((36 * Math.PI) / 180);
+    expect(half.a, `${half.what}: ${deg(half.a)}`).toBeLessThan((53 * Math.PI) / 180);
   }, 120_000);
 
   it('is one drawn body, in the figures’ own material with its vertex stage alone changed', () => {

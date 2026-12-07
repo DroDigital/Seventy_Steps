@@ -7,18 +7,13 @@
  *   child  only the part below takes its parent's share, and what it hangs from keeps its shape (the neck: the collar and the lapels do
  *          not bend), within `reach` of the limb's own line where it has one (a beard and long hair stay the head's);
  *   parent only the part above takes the share of the one below (ankles: the trouser's hem goes with the boot, and the sole stays flat).
- *   swing  the shoulders: an arm raised overhead (the chant, a swimmer's stroke) is turned 170 to 180 degrees from the chest, where a blend
- *          of the two turns would jump, and a sleeve bent so far in its own length folds over itself. So the sleeve's top is carried by
- *          two joints made each frame of the arm's turn from the chest (figureBones.ts): the arm's turn is its roll about its own length
- *          and then its swing away from rest; the cloth bends through the swing up to `swing` radians of it (`swingBend`: all of a
- *          small swing, 64 degrees of the widest), the sleeve's rim turning with the rest as the rigid sleeve turned with all of it.
- *          The rim's joint has the roll and the swing less the bend, the next half the bend more, the arm the whole: no two of the
- *          three are more than half the bend apart. Only the sleeve bends (`child`): the lapels and the strap keep their shape.
+ *   swing  the shoulders: the sleeve stays whole and the chest gives about the armhole, by the distance from the pivot (figureSwing.ts).
  * Wrists, hips, the coat's skirts, the lantern, a hat, a scarf's end and a shawl bend nothing: their parts are whole (weight 1).
  * Pure: no Three.js; places are in the figure's own frame as it was built (its rest pose).
  */
 
 import type { V3 } from './figureSkinMath';
+import { swingWeights, type Swing } from './figureSwing';
 
 export interface JointBlend {
   child: string; // the joint below: a name in the figure's set of joints
@@ -29,16 +24,17 @@ export interface JointBlend {
   reach?: readonly [whole: number, none: number]; // metres from the limb's line within which a point bends at all, and beyond which it does not
   share?: number; // the most of the joint across that a point takes (1 unless said)
   at?: number; // metres along the limb from the joint to the middle of where the share changes hands (0: at the joint)
-  swing?: number; // a joint that swings (above): the most of its swing its part bends through, radians; `sides` is 'child'
+  swing?: Swing; // a joint that swings (figureSwing.ts): `radius` is unused; `sides` is 'parent' (the chest's own shell gives)
 }
 
 const DOWN: V3 = [0, -1, 0];
 const ANKLE_SHARE = 0.4;
+const SHOULDER: Swing = { chest: [0.078, 0.13] };
 
 /** A person's joints that blend: the investigator's and the people's (figures.ts `skeleton('humanoid')`). */
 export const HUMAN_BLENDS: readonly JointBlend[] = [
   ...(['R', 'L'] as const).flatMap((s): JointBlend[] => [
-    { child: `arm${s}`, parent: 'torso', axis: DOWN, radius: 0.075, at: 0.06, sides: 'child', swing: (64 * Math.PI) / 180 },
+    { child: `arm${s}`, parent: 'torso', axis: DOWN, radius: 0, sides: 'parent', swing: SHOULDER },
     { child: `elbow${s}`, parent: `arm${s}`, axis: DOWN, radius: 0.055, sides: 'both' },
     { child: `knee${s}`, parent: `leg${s}`, axis: DOWN, radius: 0.06, sides: 'both' },
     { child: `foot${s}`, parent: `knee${s}`, axis: DOWN, radius: 0.045, sides: 'parent', share: ANKLE_SHARE },
@@ -48,11 +44,6 @@ export const HUMAN_BLENDS: readonly JointBlend[] = [
 
 /** The most a blended joint may turn, radians: past it the two turns' nearer signs change places and a shared point would jump (tests/figureSkin.test.ts holds every clip to it). */
 export const MOST_TURN = (165 * Math.PI) / 180;
-/** How much of a swing of `angle` radians the cloth bends through: nearly all of a small one, never more than `most`. */
-export const swingBend = (angle: number, most: number): number => angle / (1 + (angle / most) ** 4) ** 0.25;
-/** The names of the two joints made at a joint that swings: they follow the figure's own in its skin's set. */
-export const madeNames = (child: string): [twist: string, half: string] => [`${child}~roll`, `${child}~half`];
-
 export const smoothstep = (a: number, b: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -64,7 +55,7 @@ export interface PlacedBlend extends JointBlend {
   line: V3; // `axis`, as the figure's frame has it
   childIndex: number;
   parentIndex: number;
-  made?: readonly [twist: number, half: number]; // a joint that swings: the indices of its two made joints
+  made?: readonly number[]; // a joint that swings: the indices of its made joints (figureSwing.ts `madeNames`)
 }
 
 /** The share of the joint below that a point at `p` takes at this joint: 0 above it, 1 below, a smooth step between. */
@@ -98,11 +89,12 @@ export function weightsAt(own: number, p: V3, blends: readonly PlacedBlend[]): W
   for (const j of blends) {
     const below = j.childIndex === own && j.sides !== 'parent';
     if (!below && !(j.parentIndex === own && j.sides !== 'child')) continue;
-    const [c, k] = [childShare(p, j), within(p, j)];
     if (j.made) {
-      if (c >= 1) continue; // (past the shoulder's reach: the arm's own, and the elbow's further down)
-      return c < 0.5 ? { index: [j.made[0], j.made[1]], weight: [1 - 2 * c, 2 * c] } : { index: [j.childIndex, j.made[1]], weight: [2 * c - 1, 2 - 2 * c] };
+      const w = swingWeights(own, p, j);
+      if (w) return w;
+      continue; // (past the shoulder's reach: its own joint's, or the elbow's further down)
     }
+    const [c, k] = [childShare(p, j), within(p, j)];
     const most = k * (j.share ?? 1);
     const other = (below ? 1 - c : c) * most; // what the joint across holds of it
     if (!(other > 0)) continue;
@@ -130,7 +122,7 @@ export function patchAt(points: readonly V3[], blends: readonly PlacedBlend[]): 
     const along = (p: ArrayLike<number>): number => (p[0] - j.pivot[0]) * j.line[0] + (p[1] - j.pivot[1]) * j.line[1] + (p[2] - j.pivot[2]) * j.line[2];
     const s = along(mid);
     const off = Math.hypot(mid[0] - j.pivot[0] - s * j.line[0], mid[1] - j.pivot[1] - s * j.line[1], mid[2] - j.pivot[2] - s * j.line[2]);
-    if (off >= PATCH_OFF && points.every((p) => Math.abs(along(p) - (j.at ?? 0)) <= j.radius)) return [mid[0], mid[1], mid[2]];
+    if (!j.swing && off >= PATCH_OFF && points.every((p) => Math.abs(along(p) - (j.at ?? 0)) <= j.radius)) return [mid[0], mid[1], mid[2]];
   }
   return null;
 }
