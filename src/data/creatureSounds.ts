@@ -156,7 +156,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // The great old ones
   cthulhu: s('whale', 'dragon', 'roar', 'dieBig', 0.4, 0.5, { tentacle_burst: 'slime' }),
   father_dagon: s('rumble', 'whale', 'gargle', 'dieBig', 0.62, 0.72),
-  mother_hydra: s('whale', 'roar', 'frog', 'dieBig', 0.75, 0.85, { spit: 'spit' }),
+  mother_hydra: s('whale', 'roar', 'frog', 'dieBig', 0.75, 0.85, { spit: 'spit', dive: 'croak' }), // (2026-12-07) her hop begins on her kind's croak ("croaking, baying"), not a wing's gust
   hastur: s('wail', 'shriek', 'whisper', 'dieBreath', 0.5, 0.6),
   tsathoggua: s('frog', 'rumble', 'squeal', 'dieSlime', 0.4, 0.5, { spit: 'spit' }),
   ghatanothoa: s('rumble', 'choral', 'shriek', 'dieBig', 0.5, 0.6),

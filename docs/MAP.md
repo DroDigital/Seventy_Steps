@@ -76,6 +76,12 @@ New work adds its line here, not to CLAUDE.md.
   blow, its page), `voice_in_the_tomb*.py` (a `form` with no figure: slabs, aperture, wire, gases; `model.rooted`),
   `algol_light_being*.py` (the Brother of Light, a `form` of white strands), `the_unnamable*.py` (soft, never seen whole: `unseen()`
   tells the game what shows and when); their models in `public/creatures/models`, their sheets in `docs/creature_models/<id>.md`.
+- Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
+  stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
+  (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her
+  children's webbed arms where a mark with the look `arms` bursts (pooled, rigid). `render/models/modelPlayer.ts`: a looping
+  `stoop` clip is mixed in while the simulation holds a colossus's head open; `modelViews.ts` lets a model rise out of the
+  ground as it appears. `tests/motherHydra.test.ts`: her blows, the hop without a pool, the arms, the gout, the stoop.
   `systems/strikes.ts` `blowOrigin`: a blow done from the heart of its fight (`sweep.heart`, `pull.heart`: the Colour's shaft and
   drawing at the well; `tests/wellBlows.test.ts`). `data/formTuning.ts` `FORM_FX.kinds`: a form's own matter over the mist, read by
   `render/models/formViews.ts`. `render/models/modelShows.ts`: a body never seen whole (the model's `unseen`, each part's opacity

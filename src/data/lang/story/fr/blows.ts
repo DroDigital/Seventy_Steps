@@ -197,10 +197,10 @@ export const FR_BLOWS: StoryTable = {
   father_dagon: {
     "He brings his whole weight down. The blow lands late: roll aside as it falls.": "Il abat tout son poids. Le coup tombe tard : roulez de côté quand il tombe.",
     "He flings both scaled arms wide about him. Roll in toward him, through them.": "Il projette ses deux bras écailleux largement autour de lui. Roulez vers lui, à travers eux.",
-    "The water he wades through is thrown at you. Guard it, and come back in.": "L'eau qu'il traverse vous est jetée dessus. Parez-la, et revenez.",
-    "A tide comes down the lane he draws. Roll into it as it reaches you, or leave the lane.": "Une marée descend le couloir qu'il trace. Roulez dedans quand elle vous atteint, ou quittez le couloir.",
-    "His bellow from the deep takes the mind. Steady yourself.": "Son mugissement des profondeurs prend l'esprit. Reprenez-vous.",
-    "He wades at you, slow to start and hard to stop. Step aside at the last.": "Il avance vers vous dans l'eau, lent à partir et dur à arrêter. Écartez-vous au dernier moment.",
+    "His webbed hand sweeps the flood at you, far out. Guard it, and come back in.": "Sa main palmée balaie l'eau vers vous, très loin. Parez-la, et revenez.",
+    "He rears up and falls into the flood. Roll into the wave it throws as it reaches you, or leave the lane.": "Il se dresse et tombe dans l'eau. Roulez dans la vague qu'il soulève quand elle vous atteint, ou quittez le couloir.",
+    "He bows his head and gives out measured sounds that take the mind. Steady yourself.": "Il incline la tête et émet des sons mesurés qui prennent l'esprit. Reprenez-vous.",
+    "He gathers low in the water, then darts at you, hard to stop. Step aside at the last.": "Il se ramasse dans l'eau, puis s'élance vers vous, dur à arrêter. Écartez-vous au dernier moment.",
     "He heaves up out of the water in a ring of spray. Be beyond it, or roll as it breaks.": "Il surgit de l'eau dans un anneau d'écume. Soyez au-delà, ou roulez quand il éclate.",
   },
 };

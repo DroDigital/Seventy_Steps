@@ -25,6 +25,7 @@ export const MODEL_PLAY = {
   idleRate: 1, // the idle's pace
   act: [0.12, 0.3] as const, // seconds an act takes to be laid on, and to be taken off at its end
   speak: 1.4, // how much of its `speak` loop a voice at its loudest lays (more than whole at a stressed word: it opens as wide as it is keyed)
+  stoop: [0.3, 0.55] as const, // seconds a colossus takes to come down into its `stoop` loop, and to rise out of it (systems/hurt.ts says when)
 };
 
 export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
@@ -42,6 +43,7 @@ export interface PlayInput {
   turned: number; // radians turned since then, signed
   seed: number; // 0..1, its own place in its cycles
   voice?: number; // 0..1, how loud its voice is sounding now: its `speak` loop is laid over by it
+  stoop?: boolean; // a colossus stooped, its head within a blade's reach (systems/hurt.ts): a model with a `stoop` loop comes down into it, whatever plays
 }
 
 export interface ModelPlayer {
@@ -86,6 +88,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let flinch: { clip: ModelClip; at: number } | null = null;
   let acting: { clip: ModelClip; at: number } | null = null;
   const speak = clip('speak');
+  const stoop = clip('stoop'); // a colossus's: the pose its head zone comes down to (docs/CREATURE_MODELS.md §8); by data, any model that has the loop
+  let bowed = 0; // how far down into it, 0..1
   let said = 0; // the speak loop's own clock, run only while it is heard
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
   const axes = new Float32Array(n * 3);
@@ -209,6 +213,13 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         if (left > 0) {
           for (let i = 0; i < n * 3; i++) out.pos[i] += slide[i] * left;
           for (let i = 0; i < 4; i++) out.morph[i] += slide[n * 3 + i] * left;
+        }
+      }
+      if (stoop) { // stooped: down into its stoop's loop over whatever plays, and up out of it again when the simulation lets it rise
+        bowed = input.kind === 'death' ? 0 : Math.min(1, Math.max(0, bowed + (input.stoop ? dt / MODEL_PLAY.stoop[0] : -dt / MODEL_PLAY.stoop[1])));
+        if (bowed > 0) {
+          sampleClip(stoop, (time * 60) % stoop.frames, layer);
+          mixPose(out, layer, bowed * bowed * (3 - 2 * bowed), out);
         }
       }
       if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays

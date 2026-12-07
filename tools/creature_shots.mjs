@@ -10,6 +10,7 @@
  *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (with --volumes: its hit volume over the model; --marks: the lens on the ground it marked, and frames past the move's end counted from its start)
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
+ *   --gap 14 --dist 30 --dists 20,40,80: a colossus: the two stood further apart, the lens further off (2026-12-07)
  *   --sanity 10: the investigator's mind held there (a creature only a sunken mind sees, `hidden`, is then drawn; its distortion stays off)
  *   options: --volumes (the fight's volumes drawn over the model)   --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --whole (a body never seen whole drawn whole)   --url http://127.0.0.1:5173   --bright 0.1
  *
@@ -31,6 +32,7 @@ const light = flag('--light', 'moon');
 const zoom = Number(flag('--zoom', scale >= 2 ? '2' : '3'));
 const H = (h) => Number(flag('--h', h)); // the lens's height and the height it looks at: a small body (a swarm) wants them lower
 const AIM = (y) => Number(flag('--aim', y));
+const GAP = Number(flag('--gap', '2.6')); // metres between the model and its sprite: a colossus wants its own breadth and more (with --dist, --h, --aim; a blockout's distances by --dists)
 mkdirSync(out, { recursive: true });
 
 const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -142,7 +144,7 @@ if (args.includes('--volumes')) await page.evaluate(() => window.fxlab.volumes(t
 const VIEWS = { front: 0, q34: Math.PI / 4, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2, q34b: -Math.PI * 0.75 };
 
 if (args.includes('--verbose')) {
-  await place(X, Z, YAW, 2.6, far, 0);
+  await place(X, Z, YAW, GAP, far, 0);
   await settle();
   console.log(JSON.stringify(await page.evaluate(() => {
     const out = [];
@@ -157,9 +159,9 @@ if (args.includes('--verbose')) {
   })));
 }
 if (mode === 'blockout') {
-  for (const d of [5, 10, 25]) {
+  for (const d of flag('--dists', '5,10,25').split(',').map(Number)) {
     for (const [name, bearing] of [['front', 0], ['q34', Math.PI / 4], ['left', Math.PI / 2]]) {
-      await place(X, Z, YAW, 2.6, [-14, 9], bearing);
+      await place(X, Z, YAW, GAP, [-14, 9], bearing);
       await lens(X, Z, YAW, bearing, d, H(1.5), AIM(0.95), 66);
       await settle();
       await grab(`blockout_${d}m_${name}`);
@@ -167,7 +169,7 @@ if (mode === 'blockout') {
   }
 } else if (mode === 'turn') {
   for (const [name, bearing] of Object.entries(VIEWS)) {
-    await place(X, Z, YAW, 2.6, far, bearing);
+    await place(X, Z, YAW, GAP, far, bearing);
     await lens(X, Z, YAW, bearing, Number(flag('--dist', '5.2')), H(1.35), AIM(0.9), 50);
     await settle();
     await grab(`turn_${light}_${name}${variant ? `_${variant}` : ''}`);
@@ -175,9 +177,9 @@ if (mode === 'blockout') {
 } else if (mode === 'clip') {
   const frames = flag('--frames', '0,8,16,24,32').split(',').map(Number);
   const view = flag('--view', 'q34');
-  await place(X, Z, YAW, 2.6, far, VIEWS[view]);
+  await place(X, Z, YAW, GAP, far, VIEWS[view]);
   const a = YAW + VIEWS[view];
-  const [mx, mz] = [X - Math.cos(a) * 1.3, Z + Math.sin(a) * 1.3]; // the model itself, on the lens's left
+  const [mx, mz] = [X - Math.cos(a) * GAP / 2, Z + Math.sin(a) * GAP / 2]; // the model itself, on the lens's left
   await lens(mx, mz, YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
   for (const f of frames) {
     await pin(what, f);
@@ -187,7 +189,7 @@ if (mode === 'blockout') {
 } else if (mode === 'video') {
   const view = flag('--view', 'q34');
   const seconds = Number(flag('--seconds', '3'));
-  await place(X, Z, YAW, 2.6, far, VIEWS[view]);
+  await place(X, Z, YAW, GAP, far, VIEWS[view]);
   await lens(X, Z, YAW, VIEWS[view], Number(flag('--dist', '5.2')), H(1.35), AIM(0.9), 50);
   const dir = `${out}/_frames_${what}`;
   rmSync(dir, { recursive: true, force: true });
@@ -225,7 +227,7 @@ if (mode === 'blockout') {
 }
 if (mode === 'strike') { // the simulation's own move, stepped to the frames it strikes on (or --frames): with --volumes, what wounds drawn over what is seen to strike
   const view = flag('--view', 'q34');
-  await place(X, Z, YAW, 2.6, light === 'lantern' ? [-0.4, -3.6] : far, VIEWS[view]);
+  await place(X, Z, YAW, GAP, light === 'lantern' ? [-0.4, -3.6] : far, VIEWS[view]);
   await settle();
   const frames = await page.evaluate(async ({ what, asked }) => {
     const { startMove } = await import('/src/systems/actions.ts');
@@ -256,10 +258,10 @@ if (mode === 'strike') { // the simulation's own move, stepped to the frames it 
 if (mode === 'cut') { // the investigator strikes it with `what` (light1, heavy1, shoot ...): pictures so many frames after the blow lands; --kill: the blow kills it
   const view = flag('--view', 'q34');
   const after = flag('--frames', '2,8,18,36,70').split(',').map(Number);
-  const gap = 2.6;
+  const gap = GAP;
   await place(X, Z, YAW, gap, [Number(flag('--reach', '1.25')), -gap / 2], VIEWS[view]);
   const a = YAW + VIEWS[view];
-  await lens(X - Math.cos(a) * 1.3, Z + Math.sin(a) * 1.3, YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
+  await lens(X - Math.cos(a) * GAP / 2, Z + Math.sin(a) * GAP / 2, YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);
   await settle();
   const landed = await page.evaluate(async ({ what, kill }) => {
     const { startMove } = await import('/src/systems/actions.ts');

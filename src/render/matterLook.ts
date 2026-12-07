@@ -24,6 +24,7 @@ const PLASTER: Rgb = [0.82, 0.78, 0.7];
 
 export const MATTER: Readonly<Record<MarkLook, Matter>> = {
   tentacle: { motif: 'root', sound: 'slime', gain: 0.55 },
+  arms: { motif: 'tide', sound: 'slime', gain: 0.5 }, // (2026-12-07) Mother Hydra's children: arms out of the water, in the horror's own colours as a tentacle is
   rift: { motif: 'root', colours: { danger: [0.88, 0.55, 0.95], line: [0.83, 0.52, 1], ring: [0.75, 0.4, 0.86], core: [1, 0.85, 1] }, sound: 'slime', gain: 0.65 },
   star: { motif: 'star', colours: { danger: GOLD, line: GOLD, ring: [1, 0.95, 0.75], core: [1, 1, 0.92], ember: [0.5, 0.3, 0.1] }, sound: 'strike', gain: 0.5 },
   flame: { motif: 'flame', colours: { danger: FLAME, line: [1, 0.78, 0.3], ring: [1, 0.62, 0.2], core: [1, 0.96, 0.75], ember: [0.5, 0.1, 0.02] }, sound: 'gust', gain: 0.5 },

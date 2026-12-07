@@ -20,7 +20,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   },
   {
     id: 'father_dagon', name: 'Father Dagon', source: 'Dagon', regions: ['innsmouth'], canonLooks: true,
-    assembly: { body: 'lathe', palette: 'sea', scale: 11, eyes: 2, tentacles: 0 },
+    assembly: { body: 'lathe', palette: 'sea', scale: 11, eyes: 2, tentacles: 0 }, model: { asset: 'father_dagon' },
     // Both sea gods share the temple: keep the flood and their own attacks, with no darkness
     // hiding Hydra's ground cues and no extra servants crowding the two-boss fight.
     ...scripted('boss', phases(ph(1, { dagon_monolith: 2, dagon_arms: 2, dagon_wake: 1, dagon_tide: 1 }, { hooks: ['flood'] }), ph(0.5, { dagon_monolith: 2, dagon_arms: 1, dagon_bellow: 1, dagon_wade: 1, dagon_breach: 1, dagon_tide: 1 }, { hooks: ['flood'] }))),
@@ -28,8 +28,8 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   },
   {
     id: 'mother_hydra', name: 'Mother Hydra', source: 'The Shadow over Innsmouth', regions: ['innsmouth'], canonLooks: false,
-    assembly: { body: 'lathe', palette: 'sea', scale: 10.5, eyes: 4, tentacles: 6 },
-    ...scripted('boss', phases(ph(1, { hydra_clasp: 2, hydra_brine: 1, hydra_heads: 2, hydra_spawn: 1 }, { hooks: ['flood'] }), ph(0.5, { hydra_heads: 1, hydra_spawn: 1, hydra_brine: 2, hydra_clasp: 1, hydra_spit: 1, hydra_depths: 1 }, { hooks: ['flood'] }))),
+    assembly: { body: 'lathe', palette: 'sea', scale: 10.5, eyes: 4, tentacles: 6 }, model: { asset: 'mother_hydra' }, // a Deep One's body at her size, two eyes and four limbs (docs/creature_models/mother_hydra.md); the assembly is her old picture, and her hurt zones' bands
+    ...scripted('boss', phases(ph(1, { hydra_clasp: 2, hydra_hop: 1, hydra_paws: 2, hydra_spawn: 1 }, { hooks: ['flood'] }), ph(0.5, { hydra_paws: 1, hydra_spawn: 1, hydra_hop: 2, hydra_clasp: 1, hydra_spit: 1, hydra_depths: 1 }, { hooks: ['flood'] }))),
     stats: st(2450, 1100, 33, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // the pair retains 5000 authored health and its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two)
   },
   {

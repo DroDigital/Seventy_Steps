@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, limb, PALE, part, ring, rod, slab, SNAKE, solid } from './shotKit';
+import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, PALE, part, ring, rod, slab, SNAKE, solid } from './shotKit';
 
 const sphere = (r: number): THREE.SphereGeometry => new THREE.SphereGeometry(r, 7, 5);
 
@@ -37,6 +37,17 @@ export const conch = (): THREE.BufferGeometry =>
     ...[0, 1, 2].map((i) => gem(0.2, PALE, [Math.cos(i * 2.1) * 0.7, Math.sin(i * 2.1) * 0.7, -0.15 + i * 0.1])),
   ]);
 
+/** Mother Hydra's gout of sea-water (2026-12-07): a heavy head of it with foam on its brow, drawn out behind into a tail and three drops. */
+export const gout = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.6, BODY, [0, 0, 0.3], [1, 0.92, 1.25], BREATHE),
+    ball(0.34, PALE, [0, 0.18, 0.78], [1.2, 0.7, 1]),
+    ball(0.4, BODY, [0, -0.04, -0.45], [0.8, 0.75, 1.5], BREATHE),
+    ball(0.2, PALE, [0.12, 0.05, -1.05]),
+    ball(0.14, HOT, [-0.16, -0.08, -1.4]),
+    ball(0.1, PALE, [0.05, 0.1, -1.7]),
+  ]);
+
 /** Three bubbles of brine that cling, each with its glint. */
 export const bubbles = (): THREE.BufferGeometry =>
   solid([
@@ -46,18 +57,6 @@ export const bubbles = (): THREE.BufferGeometry =>
     ball(0.17, HOT, [0.28, 0.42, 0.5]),
     ball(0.12, HOT, [0.95, 0.7, 0.36]),
     ball(0.1, HOT, [-0.45, 0.86, 0.1]),
-  ]);
-
-/** Mother Hydra's tangle: a dark knot with a bright core, six tendrils of kelp streaming back and unravelling. */
-export const tangle = (): THREE.BufferGeometry =>
-  solid([
-    ball(0.62, DARK, [0, 0, 0.15]),
-    ball(0.32, HOT, [0, 0.08, 0.55]),
-    ...around(6, (a, i) => {
-      const bend = i % 2 ? 0.5 : -0.5;
-      const pts: [number, number, number][] = [0, 1, 2, 3].map((k) => [Math.cos(a + bend * k * 0.45) * (0.45 + 0.26 * k), Math.sin(a + bend * k * 0.45) * (0.45 + 0.26 * k), 0.1 - 0.5 * k]);
-      return solid([0, 1, 2].map((k) => limb(pts[k]!, pts[k + 1]!, 0.2 - k * 0.05, 0.15 - k * 0.05, i % 2 ? PALE : BODY, SNAKE)));
-    }),
   ]);
 
 /** The Ib-folk's spawn: a clot of eggs, each with its dark nucleus turned outward. */

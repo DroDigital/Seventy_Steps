@@ -15,6 +15,7 @@ import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
 import type { EntityDef } from '../../data/schema';
 import { moveDef } from '../../systems/actions';
 import type { Game } from '../../systems/components';
+import { stooped } from '../../systems/hurt';
 import type { Look } from '../creatureLook';
 import { WRONGNESS } from '../eldritch';
 import { FAR_READ, MODEL_EYES, UNSEEN } from '../../data/creatureFx';
@@ -153,6 +154,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
         seed: (d.id * 0.6180339887) % 1,
         voice: d.voice ?? 0,
+        stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
       };
       let pose = body.player.update(input, hear);
       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
@@ -181,7 +183,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)
       const across = (model.box[3] - model.box[0]) * 0.62 * scale; // (a horror's own death moves the whole of it, as its picture: data/bossDeaths.ts, render/creatureLook.ts)
-      const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + (d.look.lift ?? 0) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
+      const rise = (d.look.appear ?? 1) < 1 ? d.look.sink * 0.6 : 0; // a great body of earth or sea comes up out of the ground as it comes into view (render/bossArrival.ts), as far down as its picture began
+      const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + ((d.look.lift ?? 0) - rise) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
       HEAD[12] = px; HEAD[13] = py; HEAD[14] = pz; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));

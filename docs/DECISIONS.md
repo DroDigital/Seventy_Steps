@@ -1954,3 +1954,27 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - Cutting only some of the chest's triangles had left corners inside uncut neighbours' edges (164 on the investigator); `mend`
   (`render/figureSlice.ts`) splits the neighbours and a test holds the shell closed on him and on every person.
 - The pale strip (a bent sleeve's blended light) and the ring (the sleeve's cap held level) went with the sleeve's bend.
+
+## 2026-12-07, Phase 8 built (Father Dagon and Mother Hydra)
+
+- Both are made in a man's measures and grown (he 6.27 times to 10.94 m, she 10.5/1.8); the tools' man-sized constants are grown
+  in their own modules and no shared tool changed. The budget is a horror's: `check.py` has no colossus row, and one 1024 px page
+  is coarse at this size (63 texels a metre on her).
+- Hurt zones stay the simulation's three bands (each keeps its `assembly` beside `model`); nothing reads the model's parts. A
+  model with a looping `stoop` clip has it mixed in while the head is held open (`modelPlayer.ts`); his stoop is a frog's squat,
+  not the sprite's all fours, since the self-touch gate leaves no room for arms beside the knees. In his wake and dart the body
+  goes metres ahead of the bands: a blade can meet the picture and miss. Not mended.
+- A model rises out of the ground while it appears (`modelViews.ts`), as a great body's assembly did.
+- Father Dagon: no blow's number changed; each has its performer. The wake's and bellow's lines were rewritten beside the decided
+  tide and wade, the old ones being untrue of what is shown; the tide's was then cut to fit the 120 letters a line may have.
+- Mother Hydra: her heads' sweep is her two webbed arms at the same numbers (`hydra_paws`, `hydra_paws_2`); `hydra_brine` (a
+  pool) is replaced by `hydra_hop` (a dive about her landing: windup 46, active 8, radius 1.1, lunge 2.2, power 1.1) at the
+  brine's weights; her spit is kept as a gout of sea-water (shot form `gout` replaces `tangle`); her spawn's marks are her
+  children's webbed arms (mark look `arms`), three to a burst. Her sweep's volume is centred 12.16 m out and her claws reach
+  about 9.3 m: inside it, at its inner edge; the number was kept.
+- Her `run` is the hop quickened (the format asks for one; the tale gives her kind no other gait). Her page is brought to the mean
+  of her old frames' matter because the game tones by it; a review should set her own. The texel test's 10 m bound now scales
+  with a body's height.
+- Neither is in `RECALIBRATED`: for the pair to join together, if at all.
+- Fell short: under the arena's moon he reads grey with reddish blotches and ape-like at 30 m (the cause of the colour not found);
+  she reads frog-first. Seen in the arena only, in stills, never in their own flood.

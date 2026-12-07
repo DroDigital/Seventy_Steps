@@ -17,6 +17,7 @@ import type { GroundFx } from './groundFx';
 import { createMatterFx } from './matterFx';
 import { createMeleeFx } from './meleeFx';
 import type { Particles } from './particles';
+import { createStrikeArms } from './strikeArms';
 import { createStrikeTentacles } from './strikeTentacles';
 import { createRifts } from './rifts';
 import { createSurgeView } from './surgeView';
@@ -35,6 +36,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const fx = createAttackFx(g, particles, ground);
   const matter = createMatterFx(g, particles, ground, beams); // round 70: falling stars, lightning, flame and clouds
   const tentacles = createStrikeTentacles(scene, g); // the tentacles that rise from marked ground
+  const arms = createStrikeArms(scene, g); // the webbed arms of Mother Hydra's children, breaking the water (2026-12-07)
   const rifts = createRifts(scene, g);
   const surge = createSurgeView(scene, g, particles); // the wall of water of a tidal surge
   const melee = createMeleeFx(g, particles, ground);
@@ -50,6 +52,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       fx.update(alpha);
       matter.update(alpha);
       tentacles.update(time);
+      arms.update(time);
       rifts.update(time, camera);
       surge.update(alpha);
       melee.update(alpha);

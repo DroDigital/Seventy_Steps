@@ -197,10 +197,10 @@ export const ES_BLOWS: StoryTable = {
   father_dagon: {
     "He brings his whole weight down. The blow lands late: roll aside as it falls.": "Deja caer todo su peso. El golpe llega tarde: rueda a un lado cuando caiga.",
     "He flings both scaled arms wide about him. Roll in toward him, through them.": "Extiende ambos brazos escamosos a su alrededor. Rueda hacia él, a través de ellos.",
-    "The water he wades through is thrown at you. Guard it, and come back in.": "El agua por la que vadea te es arrojada. Bloquéala, y vuelve a acercarte.",
-    "A tide comes down the lane he draws. Roll into it as it reaches you, or leave the lane.": "Una marea baja por el carril que traza. Rueda hacia ella cuando te alcance, o sal del carril.",
-    "His bellow from the deep takes the mind. Steady yourself.": "Su bramido desde lo profundo se lleva la mente. Serénate.",
-    "He wades at you, slow to start and hard to stop. Step aside at the last.": "Vadea hacia ti, lento al arrancar y difícil de detener. Apártate en el último momento.",
+    "His webbed hand sweeps the flood at you, far out. Guard it, and come back in.": "Su mano palmeada barre el agua hacia ti, muy lejos. Bloquéala, y vuelve a acercarte.",
+    "He rears up and falls into the flood. Roll into the wave it throws as it reaches you, or leave the lane.": "Se yergue y cae en el agua. Rueda hacia la ola que levanta cuando te alcance, o sal del carril.",
+    "He bows his head and gives out measured sounds that take the mind. Steady yourself.": "Inclina la cabeza y emite sonidos acompasados que se llevan la mente. Serénate.",
+    "He gathers low in the water, then darts at you, hard to stop. Step aside at the last.": "Se agazapa en el agua y luego se lanza hacia ti, difícil de detener. Apártate en el último momento.",
     "He heaves up out of the water in a ring of spray. Be beyond it, or roll as it breaks.": "Se alza del agua en un anillo de espuma. Quédate más allá, o rueda cuando rompa.",
   },
 };

@@ -59,7 +59,7 @@ export const FR_CREATURESLAST: StoryTable = {
   mother_hydra: {
     "Mother Hydra": "Mère Hydra",
     "The Shadow over Innsmouth": "Le Cauchemar d'Innsmouth",
-    "Mother Hydra, Dagon's consort, who rises beside him out of the same water in a body that has not forgotten what it is to be a mother.": "Mère Hydra, compagne de Dagon, qui surgit à ses côtés de la même eau, dans un corps qui n'a pas oublié ce que c'est que d'être mère.",
+    "Mother Hydra. Old Zadok named her once: the children 'shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct.' She is of their kind, and vast.": "Mère Hydra. Le vieux Zadok ne l'a nommée qu'une fois : les enfants ‘ne mourraient jamais, mais retourneraient à la Mère Hydra et au Père Dagon, dont nous sommes tous venus jadis’. Elle est de leur espèce, et immense.",
     "Mother of the Deep Ones": "Mère des Profonds",
     "Her brood will wait long for her in Y’ha-nthlei.": "Sa couvée l'attendra longtemps à Y'ha-nthlei.",
   },

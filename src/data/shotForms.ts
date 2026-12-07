@@ -10,7 +10,7 @@ export const SHOT_FORMS = [
   // the fallbacks: a creature with no shot of its own
   'shard', 'glob',
   // the sea
-  'fish', 'conch', 'bubbles', 'tangle',
+  'fish', 'conch', 'bubbles', 'gout',
   // flesh, ichor, slime
   'spawn', 'ooze', 'eyeglob', 'grub', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
@@ -42,7 +42,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   dagon_priest: one('fish'), // the Order's sacred fish: a silver fish with a forked tail, thrown
   tritons: one('conch'), // Nodens' tritons blow conches; here the shell is flung
   gnorri: one('bubbles'), // brine and froth, three bubbles of it that cling
-  mother_hydra: one('tangle'), // a knot of kelp and tendrils unravelling in flight
+  mother_hydra: one('gout'), // sea-water from her wide mouth: a gout of it, foam at its head and drops strung out behind (2026-12-07: it was a tangle of kelp and tendrils, which the tale has not)
   // the slime and the flesh
   being_of_ib: one('spawn'), // the batrachian Ib-folk: a clot of spawn, each egg with its dark eye
   formless_spawn: one('ooze'), // Tsathoggua's spawn: a black blob that puts out and draws in its stubs

@@ -81,6 +81,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Amended (2026-12-07, the author)**: "If literally nothing-almost nothing is described in the tale for either aesthetics or
   attacks, movements, etc. you may invent things but only if they are fitting." Where a tale does describe, its words still rule
   (§3). What is invented under this is listed in the creature's sheet under "Invented, fitting", for the author to strike.
+- **Phase 8 is built** (2026-12-07): Father Dagon and Mother Hydra, each a jointed colossus made at a man's measure and grown
+  (he 20,000 / 9,000 / 4,000 triangles, she 19,000 / 9,000 / 3,600; one 1024 px page each), sheets
+  `docs/creature_models/father_dagon.md` and `mother_hydra.md`. His blows keep every number; hers lose the brine pool for a hop,
+  her heads' sweep is her two arms, her spit a gout of sea-water. Seen only in the arena and in stills; he reads grey and
+  ape-like under the moon, she frog-first: both for the author's eye (docs/DECISIONS.md, "Phase 8 built").
 
 ## Brief (holds for every phase)
 

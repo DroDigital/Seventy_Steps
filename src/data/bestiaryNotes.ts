@@ -84,7 +84,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   // The great old ones
   cthulhu: 'Cthulhu waits in R\'lyeh, in the house of the dead one. Dreaming; not dead. The stars come right every so often, and it is easier than anyone expects to wake it.',
   father_dagon: 'Father Dagon: the vast thing from the deeps that the Marshes worship, who will rise out of Devil Reef when the stars are right to raise the sleepers.',
-  mother_hydra: "Mother Hydra, Dagon's consort, who rises beside him out of the same water in a body that has not forgotten what it is to be a mother.",
+  mother_hydra: "Mother Hydra. Old Zadok named her once: the children 'shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct.' She is of their kind, and vast.",
   hastur: 'Hastur the Unspeakable, He Who Is Not To Be Named, in the black lake beside Carcosa. His name must not be said three times. It is easy to hear it said twice.',
   tsathoggua: 'The toad-god of Zhothaqquah, dozing in black N\'kai beneath K\'n-yan. He is not cruel, and he is not kind, and the ones he eats have not asked for kindness.',
   ghatanothoa: 'Ghatanothoa on Mount Yaddith-Gho: the thing whose sight turns flesh to stone and leaves the brain alive in it. Priests hid in the mountain\'s cave to cover their faces.',

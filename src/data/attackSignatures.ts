@@ -28,9 +28,9 @@ const sig = (form: Form, motion: Motion, accent: number): Signature => ({ form, 
 /** The horrors (by element, as aoeLook.ts assigns it). */
 const HORRORS: Readonly<Record<string, Signature>> = {
   // tide
-  cthulhu: sig('tendrils', 'spiral', 0x6ff0c8), father_dagon: sig('bubbles', 'fountain', 0x8fd0ff), bokrug: sig('fangs', 'scatter', 0xc8e070), martins_beach_horror: sig('eyes', 'implode', 0xd8ecff),
+  cthulhu: sig('tendrils', 'spiral', 0x6ff0c8), father_dagon: sig('bubbles', 'fountain', 0x8fd0ff), bokrug: sig('fangs', 'scatter', 0xc8e070), martins_beach_horror: sig('eyes', 'implode', 0xd8ecff), mother_hydra: sig('motes', 'scatter', 0x70e0a0),
   // root
-  mother_hydra: sig('tendrils', 'fountain', 0x70e0a0), shub_niggurath: sig('hands', 'fountain', 0xb8d860), wilbur_whateley: sig('feathers', 'rain', 0xe0c890), shunned_house_entity: sig('swarm', 'implode', 0xc8f080),
+  shub_niggurath: sig('hands', 'fountain', 0xb8d860), wilbur_whateley: sig('feathers', 'rain', 0xe0c890), shunned_house_entity: sig('swarm', 'implode', 0xc8f080),
   // glyph
   hastur: sig('runes', 'orbit', 0xffe060), black_man: sig('void', 'implode', 0xff3060), simon_orne: sig('sand', 'rain', 0xbff0e0), high_priest: sig('cinders', 'spiral', 0xffd070), umr_at_tawil: sig('prism', 'orbit', 0xa0d0ff), zkauba: sig('arcs', 'scatter', 0xc0e8ff),
   // stain

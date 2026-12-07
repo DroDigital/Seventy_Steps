@@ -197,10 +197,10 @@ export const DE_BLOWS: StoryTable = {
   father_dagon: {
     "He brings his whole weight down. The blow lands late: roll aside as it falls.": "Er lässt sein ganzes Gewicht herabfallen. Der Schlag landet spät: Rollt zur Seite, wenn er fällt.",
     "He flings both scaled arms wide about him. Roll in toward him, through them.": "Er schleudert beide geschuppten Arme weit um sich. Rollt auf ihn zu, durch sie hindurch.",
-    "The water he wades through is thrown at you. Guard it, and come back in.": "Das Wasser, durch das er watet, wird auf euch geworfen. Blockt es, und kommt wieder heran.",
-    "A tide comes down the lane he draws. Roll into it as it reaches you, or leave the lane.": "Eine Flut kommt die Bahn herab, die er zieht. Rollt in sie hinein, wenn sie euch erreicht, oder verlasst die Bahn.",
-    "His bellow from the deep takes the mind. Steady yourself.": "Sein Brüllen aus der Tiefe nimmt den Geist. Fasst euch.",
-    "He wades at you, slow to start and hard to stop. Step aside at the last.": "Er watet auf euch zu, langsam im Anlauf und schwer aufzuhalten. Tretet im letzten Augenblick beiseite.",
+    "His webbed hand sweeps the flood at you, far out. Guard it, and come back in.": "Seine Schwimmhand fegt die Flut auf euch zu, weit draußen. Blockt sie, und kommt wieder heran.",
+    "He rears up and falls into the flood. Roll into the wave it throws as it reaches you, or leave the lane.": "Er richtet sich auf und fällt in die Flut. Rollt in die Welle, die er wirft, wenn sie euch erreicht, oder verlasst die Bahn.",
+    "He bows his head and gives out measured sounds that take the mind. Steady yourself.": "Er neigt den Kopf und stößt gemessene Laute aus, die den Geist nehmen. Fasst euch.",
+    "He gathers low in the water, then darts at you, hard to stop. Step aside at the last.": "Er duckt sich tief ins Wasser, dann schnellt er auf euch zu, schwer aufzuhalten. Tretet im letzten Augenblick beiseite.",
     "He heaves up out of the water in a ring of spray. Be beyond it, or roll as it breaks.": "Er hebt sich in einem Ring aus Gischt aus dem Wasser. Seid jenseits davon, oder rollt, wenn er bricht.",
   },
 };

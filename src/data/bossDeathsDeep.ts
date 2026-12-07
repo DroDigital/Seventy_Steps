@@ -20,7 +20,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0.12, sting: 'splash', gain: 1 }, { at: 0.14, ring: [0.8, 0.86, 0.86], to: 8, life: 1.3 }, { at: 0.15, until: 0.6, stream: 'spray', n: 40 }, { at: 0.5, until: 0.95, stream: 'bubbles_sea', n: 30, where: 'feet' }],
   },
   mother_hydra: {
-    lore: 'The Shadow over Innsmouth: Mother Hydra, with Father Dagon the oldest of the Deep Ones, whose city Y\'ha-nthlei lies under the reef. She coils down into a whirl of the deep she rose from, turning as she goes under, and her brood are let go of, and rise.',
+    lore: 'The Shadow over Innsmouth: Mother Hydra, with Father Dagon the oldest of the Deep Ones, whose city Y\'ha-nthlei lies under the reef. She sinks into a whirl of the deep she rose from, turning as she goes under, and her brood are let go of, and rise.',
     body: { order: 'centre', motion: 'spiral', strength: 1.2, rim: [0.6, 0.78, 0.76], tint: [0.1, 0.15, 0.16], tintBy: 0.4 },
     move: { y: -0.9, sx: 0.85, ease: 'in', from: 0.1 },
     cues: [{ at: 0.1, sting: 'splash', gain: 0.8, pitch: 0.8 }, { at: 0.1, until: 0.8, stream: 'whirl', n: 60, where: 'feet' }, { at: 0.3, ring: [0.6, 0.78, 0.76], to: 5, life: 1.6 }, { at: 0.7, burst: 'brood', n: 20 }],
