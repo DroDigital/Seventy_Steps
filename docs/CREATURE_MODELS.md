@@ -78,6 +78,9 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 6c, the investigator and the people only** (2026-12-06, asked for): each is one skin on the joints it always had
   (`render/figureSkin.ts`), bending at elbow, knee, ankle and neck; poses, clips and what is held are unchanged. The small lives,
   the mounts and the props stay rigid parts.
+- **Amended (2026-12-07, the author)**: "If literally nothing-almost nothing is described in the tale for either aesthetics or
+  attacks, movements, etc. you may invent things but only if they are fitting." Where a tale does describe, its words still rule
+  (§3). What is invented under this is listed in the creature's sheet under "Invented, fitting", for the author to strike.
 
 ## Brief (holds for every phase)
 

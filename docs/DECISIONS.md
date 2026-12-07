@@ -1929,3 +1929,13 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - Settled by me under the author's rule, as Phase 7's open ones were (the author said "continue with the next phase"): the
   fifteen answers are under "Decided (2026-12-06, Phase 8)". Two change a horror's blows and are the author's to overturn:
   `hydra_spit` cut (its weight to the sweep of her paws) and `hydra_brine` replaced by the hop.
+
+## 2026-12-07, the lore rule amended by the author: fitting invention where a tale says nothing
+
+- The author: "If literally nothing-almost nothing is described in the tale for either aesthetics or attacks, movements, etc. you
+  may invent things but only if they are fitting." Where a tale describes, its words still rule.
+- Applied from Phase 8 on. Mother Hydra (no word on her in any tale): stays of the Deep Ones' kind, but may be marked ancient and
+  the Mother by invention from her kind and the sea; her spit is kept after all, as a gout of sea-water (the cut decided on
+  2026-12-06 is undone); her brine still becomes the hop. Each invention is listed in its creature's sheet ("Invented, fitting").
+- Not applied backwards: Phase 7's four stand as built unless the author asks (the Voice's hand, the Colour's globules and the
+  Brother's bolt were cut where their tales do describe the thing and give it no such act).

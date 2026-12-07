@@ -1097,3 +1097,15 @@ they are items 7 and 8 below.
 14. **The phase changes**: his, the tale's one sentence performed whole; hers, she drops to all four and gives her kind's voice.
 15. **Words**: recorded lines stay; the unrecorded words that describe a look or a motion are rewritten when the looks are built;
     the rest are reported and left.
+
+### Amended (2026-12-07, the author)
+
+"If literally nothing-almost nothing is described in the tale for either aesthetics or attacks, movements, etc. you may invent
+things but only if they are fitting." It bears on Mother Hydra, of whom no tale says anything, and on how both move and strike:
+
+- Item 4: she is still of the Deep Ones' kind, two-eyed, with no second head and no tentacle arms (those came from the Greek name,
+  not from anything that fits the tale), but she need not be a plain Deep One grown vast: what marks her ancient and the Mother
+  may be invented from her kind's features and the sea. Each invention is listed in her sheet for the author to strike.
+- Item 7 is undone: **her spit is kept**, at its numbers and weight, re-staged as a gout of sea-water from her mouth or gills.
+- Item 8 stands (the hop is her kind's in the tale); a brief wash of water at her landing may be its picture.
+- For both, motion and staging where the tales are silent may be invented, if fitting, and are listed in their sheets.
