@@ -36,13 +36,13 @@ nothing in its way.
 | 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 58 | 262 | 208 | 4 | 0.49 | 0 |
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 233 | 224 | 4 | 0.40 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 80 | 384 | 240 | 4 | 0.62 | 0 |
-| 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
+| 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 38 | 221 | 240 | 5 | 0.31 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 38 | 340 | 272 | 5 | 0.42 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 581 | 288 | 6 | 0.59 | 0 |
-| 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 209 | 1012 | 304 | 6 | 0.98 | 0 |
+| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 585 | 288 | 6 | 0.60 | 0 |
+| 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 218 | 1118 | 304 | 6 | 1.08 | 0 |
 | 12 | The Gorgon of Medusa's Coil | 9/4/9 | 5 | 1600 | 59 | 521 | 304 | 7 | 0.45 | 0 |
 | 13 | The Terrible Old Man | 10/5/9 | 5 | 1650 | 41 | 490 | 320 | 7 | 0.40 | 0 |
 | 14 | Simon Orne | 10/5/10 | 5 | 1700 | 51 | 442 | 320 | 7 | 0.36 | 0 |
@@ -53,7 +53,7 @@ nothing in its way.
 | 19 | Wilbur Whateley | 13/6/12 | 5 | 2400 | 50 | 579 | 368 | 8 | 0.37 | 0 |
 | 20 | The Dunwich Horror | 13/6/13 | 5 | 2950 | 62 | 742 | 368 | 9 | 0.44 | 0 |
 | 21 | The Whisperer in Akeley's Chair | 14/6/13 | 5 | 3150 | 72 | 586 | 384 | 9 | 0.33 | 0 |
-| 22 | The Horror at Martin's Beach | 14/7/13 | 5 | 3700 | 73 | 753 | 384 | 9 | 0.43 | 0 |
+| 22 | The Horror at Martin's Beach | 14/7/13 | 5 | 3700 | 75 | 750 | 384 | 9 | 0.42 | 0 |
 | 23 | Father Dagon | 12/6/11 | 5 | 1500 | 57 | 351 | 352 | 10 | 0.20 | 0 |
 | 24 | Mother Hydra | 12/6/11 | 5 | 1550 | 47 | 530 | 352 | 10 | 0.30 | 0 |
 | 25 | Hypnos | 15/7/15 | 5 | 2900 | 62 | 537 | 400 | 10 | 0.27 | 0 |
@@ -66,19 +66,19 @@ nothing in its way.
 | 32 | Bokrug | 17/8/16 | 5 | 4550 | 112 | 1153 | 432 | 10 | 0.53 | 0 |
 | 33 | The Great Ones | 17/8/16 | 5 | 4650 | 85 | 1330 | 432 | 10 | 0.62 | 0 |
 | 34 | Rhan-Tegoth | 17/8/16 | 5 | 5100 | 96 | 1089 | 432 | 10 | 0.50 | 0 |
-| 35 | Cthulhu | 17/8/16 | 5 | 6050 | 96 | 1184 | 432 | 10 | 0.55 | 0 |
-| 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 233 | 1426 | 432 | 10 | 0.66 | 0 |
-| 37 | Hastur | 17/8/16 | 5 | 7700 | 179 | 1295 | 432 | 10 | 0.60 | 0 |
+| 35 | Cthulhu | 17/8/16 | 5 | 6050 | 97 | 1223 | 432 | 10 | 0.57 | 0 |
+| 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 241 | 1526 | 432 | 10 | 0.71 | 0 |
+| 37 | Hastur | 17/8/16 | 5 | 7700 | 182 | 1179 | 432 | 10 | 0.55 | 0 |
 | 38 | Zkauba the Wizard | 19/9/19 | 5 | 4150 | 122 | 1158 | 464 | 10 | 0.50 | 0 |
 | 39 | The Thing Beyond Erich Zann's Window | 20/9/19 | 5 | 5500 | 87 | 1192 | 480 | 10 | 0.50 | 0 |
 | 40 | The Other Gods | 19/9/19 | 5 | 3700 | 57 | 713 | 464 | 10 | 0.31 | 0 |
 | 41 | The Daemon Pipers | 19/9/19 | 5 | 3900 | 60 | 833 | 464 | 10 | 0.36 | 0 |
-| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 214 | 1401 | 464 | 10 | 0.60 | 0 |
+| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 230 | 1558 | 464 | 10 | 0.67 | 0 |
 | 43 | The Ancient Ones | 19/9/19 | 5 | 5750 | 83 | 618 | 464 | 10 | 0.27 | 0 |
-| 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 211 | 1333 | 464 | 10 | 0.57 | 0 |
+| 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 203 | 1212 | 464 | 10 | 0.52 | 0 |
 | 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 128 | 1155 | 464 | 10 | 0.50 | 0 |
-| 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 185 | 1146 | 464 | 10 | 0.49 | 0 |
-| 47 | Azathoth | 19/9/19 | 5 | 15075 | 424 | 3607 | 464 | 10 | 1.55 | 0 |
+| 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 181 | 1101 | 464 | 10 | 0.47 | 0 |
+| 47 | Azathoth | 19/9/19 | 5 | 15075 | 408 | 3281 | 464 | 10 | 1.41 | 0 |
 
 Bounds held by the test: each non-exempt boss finishes within 6 to 450 seconds, and costs at most 1.5 lives (a colossus, 2; a Great Old One or an Outer God, 1.35), and the bot does not die, subject to the named pressure exceptions below.
 Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 0.8 lives; one of the 17 great fights takes 35 to 170 seconds and costs 0.4 to 1 lives. Named exceptions are brown jenkin 14–120 seconds; colossus pyramids 14–110 seconds; daemon pipers 14–145 seconds; zkauba 14–130 seconds; hypnos 14–120 seconds; mother hydra 0.15–1 lives; father dagon 0.15–1 lives; ghatanothoa 35–330 seconds; nyarlathotep 35–430 seconds 0.4–1.1 lives; shub niggurath 35–250 seconds 0.4–1.1 lives; hastur 35–240 seconds; other gods 14–120 seconds; ancient ones 14–120 seconds; yog sothoth 35–400 seconds 0.4–1.1 lives; umr at tawil 0.3–1 lives; colour out of space 14–135 seconds 0.15–1 lives. Yog-Sothoth is additionally capped at 1.1 lives at its expected standing.
@@ -93,7 +93,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 2 | Charles le Sorcier | 30/30/30 | 10 | 950 | 10 | 70 | 640 | 4 | 0.04 | 0 |
 | 3 | The Outsider | 30/30/30 | 10 | 1150 | 6 | 15 | 640 | 4 | 0.01 | 0 |
 | 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 5 | 24 | 640 | 4 | 0.01 | 0 |
-| 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 10 | 38 | 640 | 5 | 0.02 | 0 |
+| 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 10 | 53 | 640 | 5 | 0.03 | 0 |
 | 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 9 | 70 | 640 | 5 | 0.04 | 0 |
 | 7 | The Hound | 30/30/30 | 10 | 1450 | 8 | 76 | 640 | 5 | 0.04 | 0 |
 | 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 8 | 75 | 640 | 5 | 0.04 | 0 |
@@ -110,7 +110,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 19 | Wilbur Whateley | 30/30/30 | 10 | 2400 | 17 | 236 | 640 | 8 | 0.09 | 0 |
 | 20 | The Dunwich Horror | 30/30/30 | 10 | 2950 | 19 | 151 | 640 | 9 | 0.05 | 0 |
 | 21 | The Whisperer in Akeley's Chair | 30/30/30 | 10 | 3150 | 28 | 256 | 640 | 9 | 0.09 | 0 |
-| 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 30 | 221 | 640 | 9 | 0.08 | 0 |
+| 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 28 | 207 | 640 | 9 | 0.07 | 0 |
 | 23 | Father Dagon | 30/30/30 | 10 | 1500 | 11 | 74 | 640 | 10 | 0.02 | 0 |
 | 24 | Mother Hydra | 30/30/30 | 10 | 1550 | 12 | 142 | 640 | 10 | 0.04 | 0 |
 | 25 | Hypnos | 30/30/30 | 10 | 2900 | 36 | 370 | 640 | 10 | 0.12 | 0 |
@@ -132,10 +132,10 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 41 | The Daemon Pipers | 30/30/30 | 10 | 3900 | 28 | 376 | 640 | 10 | 0.12 | 0 |
 | 42 | Nyarlathotep | 30/30/30 | 10 | 5150 | 59 | 351 | 640 | 10 | 0.11 | 0 |
 | 43 | The Ancient Ones | 30/30/30 | 10 | 5750 | 44 | 508 | 640 | 10 | 0.16 | 0 |
-| 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 72 | 421 | 640 | 10 | 0.13 | 0 |
+| 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 72 | 415 | 640 | 10 | 0.13 | 0 |
 | 45 | 'Umr at-Tawil | 30/30/30 | 10 | 6350 | 59 | 478 | 640 | 10 | 0.15 | 0 |
 | 46 | Shub-Niggurath | 30/30/30 | 10 | 7650 | 104 | 646 | 640 | 10 | 0.20 | 0 |
-| 47 | Azathoth | 30/30/30 | 10 | 15075 | 171 | 1313 | 640 | 10 | 0.41 | 0 |
+| 47 | Azathoth | 30/30/30 | 10 | 15075 | 171 | 1324 | 640 | 10 | 0.41 | 0 |
 
 ## The opening
 
@@ -149,9 +149,9 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 | 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 58 | 262 | 208 | 4 | 0.49 | 0 |
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 233 | 224 | 4 | 0.40 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 80 | 384 | 240 | 4 | 0.62 | 0 |
-| 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
+| 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 38 | 221 | 240 | 5 | 0.31 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 38 | 340 | 272 | 5 | 0.42 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 581 | 288 | 6 | 0.59 | 0 |
+| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 585 | 288 | 6 | 0.60 | 0 |
