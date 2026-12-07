@@ -2048,3 +2048,20 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - Fought among the legs, the pair ran long enough to unmoor the bot's mind (1.6 to 3.1 lives in 250 to 500 s). Their health is
   cut: Dagon 2550 to 1500, Hydra 2450 to 1550 (5000 to 3050 together). Solo now 0.20 and 0.30 lives (were 0.22 and 0.34); the
   pair 0.69 to 0.79 lives in 105 to 150 s (were 0.55 to 0.77). Blows, seaBosses' limits and the band floors unchanged.
+
+## 2026-12-07, Phase 9 on paper and settled: Innsmouth (Deep One, hybrid, priest, Ephraim Waite, Martin's Beach horror)
+
+- The author: "Continue with the next phase" (§15: "9 on. The full game by realm in the order it is met"). Hub and Arkham are
+  wholly modelled; by the horrors' standing the next realm met is Innsmouth (Ephraim Waite, the fifth horror). Met there:
+  deep_one, innsmouth_hybrid, dagon_priest, ephraim_waite, martins_beach_horror (and the done pair); no other creature.
+- Tales: "The Shadow over Innsmouth", "The Thing on the Door-step" (Weird Tales 1937) and "The Invisible Monster" (Weird Tales
+  1923, Greene and Lovecraft); 361 quotations checked verbatim by script.
+- Settled under the author's standing word (go with the recommendations): docs/CREATURE_REVIEWS.md "Decided (2026-12-07,
+  Phase 9)" and the sheets in docs/creature_models/. Ephraim is fought in Asenath's body (about 1.6 m in the 1.8 m capsule);
+  ephraim_bolt replaced by ephraim_storm (thunderfall, the tale's storms), ephraim_glare cut and its weight given to the storm;
+  ephraim_knock re-staged as knocking then clawing, numbers kept. Martin's horror is the young's kind grown (one eye, rudimentary
+  six-toed forelegs, no coils), seen from the forelegs up; martin_coils re-staged as the fore-body's sweep; the rest kept.
+- Standard enemies get their own sets (§10): the Deep One six blows, the hybrid six, the priest six (its bolt replaced by a rite
+  on the ground; its summons takes a little sanity). The Deep One is kin to the Tripo pair, no fin; the hybrid in Sargent's
+  clothes; the priest in the tiara, not a hood. Tripo recommended for all five; prompts in the sheets. Game words that part from
+  the tales are reported in the sheets, not changed.

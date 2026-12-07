@@ -1109,3 +1109,313 @@ things but only if they are fitting." It bears on Mother Hydra, of whom no tale 
 - Item 7 is undone: **her spit is kept**, at its numbers and weight, re-staged as a gout of sea-water from her mouth or gills.
 - Item 8 stands (the hop is her kind's in the tale); a brief wash of water at her landing may be its picture.
 - For both, motion and staging where the tales are silent may be invented, if fitting, and are listed in their sheets.
+
+---
+
+# Phase 9 on paper: Innsmouth (2026-12-07)
+
+The realm met after Arkham (docs/CREATURE_MODELS.md §15: "9 on. The full game by realm in the order it is met: its standard enemies,
+then its horrors; the allies last."; by `bossStanding.ts` Ephraim Waite is the fifth horror met). Tables only: no model, no clip, no
+code.
+
+**Who is met in Innsmouth.** Searched: the realm's spawn table (`regions.ts`), its places (`poisWaking.ts`, `monumentsWaking.ts`),
+its wanderers (`wanderers.ts`), the Waite House (`lairs.ts`), Y'ha-nthlei (`dungeonsWaking.ts`), every entity whose regions name it,
+and every summons in the data. Three standard enemies: `deep_one`, `innsmouth_hybrid` and `dagon_priest` (the table, every place, both
+processions, the house and the dungeon; the priest summons the Deep One). Four horrors: Father Dagon and Mother Hydra (done, Phase 8),
+Ephraim Waite (the Waite House's study) and the Horror at Martin's Beach (its own beach). No other creature is met there: no ally, no
+fourth standard enemy, and no horror of the realm summons anything. The three standard enemies are in their sheets
+(docs/creature_models/deep_one.md, innsmouth_hybrid.md, dagon_priest.md); the two horrors are below, and their bodies and Tripo
+prompts in their sheets (ephraim_waite.md, martins_beach_horror.md).
+
+**The tales.** Read whole on Wikisource on 2026-12-07: "The Thing on the Door-step" as Weird Tales printed it (vol. 29, no. 1,
+1937); "The Invisible Monster", by Sonia H. Greene (Lovecraft's revision), as Weird Tales printed it (vol. 2, no. 4, 1923), the tale
+now called "The Horror at Martin's Beach"; and "The Shadow Over Innsmouth", the book of 1936, its five chapters (as in Phase 8). Every
+quotation of a tale below and in the five sheets is from those texts, checked against them by a script. The numbers shown are the
+data's as it stands; a new or re-staged blow's numbers are left to the fair-play contract (`bossPace.ts`, `bossPunish.ts`: Ephraim in
+the first band, the Horror in the middle) when it is built. The lore rule is the author's of 2026-12-07: the tale's words rule where
+they describe; where they describe almost nothing, fitting invention is allowed and listed.
+
+## 13. Ephraim Waite (`ephraim_waite`, "The Thing on the Doorstep", named tier, `mind_thief`, the fifth horror met)
+
+Where the data stands: `named.ts` (sprite humanoid, palette sea, scale 2, two eyes, a coat: a capsule 1.8 m tall and 0.36 m in
+radius; health 1050, damage 30; first phase `ephraim_stare` 1, `ephraim_bolt` 1, `ephraim_hold` 1, `ephraim_knock` 2; from half his
+health `ephraim_stare` 1, `ephraim_hold` 2, `ephraim_glare` 1, `ephraim_drawn` 1, `ephraim_knock` 1; both phases carry
+`control_swap`, the second `camera_warp`); his blows in `bossMovesFirst.ts`; no summons. He is fought in the study of the Waite
+House (`lairs.ts`). His card is "Who wore his daughter's body"; his recorded lines (§1, unchanged) speak from her body ("She is only
+where I live now."); his painted frames draw "a stern grey-green man in a long jacket and trousers".
+
+### What the tale gives him
+
+- **Whose body.** In the tale he is a soul that goes from body to body: "On, on, on, on—body to body to body—he means never to die."
+  "He changed forms with her when he felt death coming"; in her body he takes Edward's for spells, and at the last holds it ("he who
+  was not Edward Derby when I shot him"). The game fights him in his daughter's body: its card, its field note ("his last was a young
+  woman's") and both recorded lines say so. So the body is Asenath's, as the tale shows it while he wore it (question 1).
+- **That body**: "She was dark, smallish, and very good-looking except for over-protuberant eyes; but something in her expression
+  alienated extremely sensitive people." "Asenath, on the other hand, had the premature crow's-feet which come from the exercise of
+  an intense will." Later: "She had aged tremendously since her marriage, till now—oddly enough—she seemed the elder of the two";
+  "her whole aspect seemed to gain a vague, unplaceable repulsiveness". Her blood: "She was one of the Innsmouth Waites"; to Edward,
+  "that female shell that wasn't even quite human". She "looked fiendishly like him at times".
+- **What looks out of it**: Ephraim's own face was "wolfish, saturnine", with "the wild eyes and the unkempt beard that never turned
+  white? He glared at me once, and I never forgot it. Now she glares that way." "Haven't you seen old Ephraim's soul glaring out of
+  that she-devil's eyes dozens of times". In Edward's body the same: "The blaze of his eyes, though, was phenomenal"; "his firmly set
+  mouth"; a voice "deeper, firmer, and more decisive than I had ever known it to be"; "the deep irony so redolent of potential evil".
+- **How he moves**: the tale gives the body no gait. What it shows is will in a body that had none: "my companion had seized the
+  wheel and forced me to change places with him".
+- **How he harms**: by the eyes: "She was, beyond question, a genuine hypnotist. By gazing peculiarly at a fellow-student she would
+  often give the latter a distinct feeling of exchanged personality", the subject seeing "her real body, whose eyes blazed and
+  protruded with an alien expression"; by "words and glances of a most inexplicable potency"; at a distance, "some invisible force
+  would generally clog his motions or make him forget his destination for the time being"; "it's tugging—from beyond—knocking—clawing—that
+  she-devil"; "nothing can stop that force; not distance, nor magic, nor death". The theft: "she was stealing my
+  body—crowding me out—making a prisoner of me"; "That was when she got me—drove me out of my body." Seen from outside: "The face
+  beside me was twisted almost unrecognizably for a moment, while through the whole body there passed a shivering motion—as if all
+  the bones, organs, muscles, nerves, and glands were readjusting themselves to a radically different posture, set of stresses, and
+  general personality." The weather: of him, "legend averred that he could raise or quell storms at sea according to his whim"; of
+  her, "She professed to be able to raise thunderstorms". And "she could make any dog howl by certain motions of her right hand".
+- **The knock is Edward's.** "the familiar three brisk strokes followed by two more after a pause" is Edward's signal at Upton's
+  door. The soul in Edward's body "did not even trouble to give the old three-and-two signal when ringing the door-bell"; "That new
+  personality had not remembered it". At the end it is Edward, in Asenath's dead body, who knocks: "door-bell and knocker both, plied
+  alternately and uncertainly in a kind of weak desperation, and each trying to keep to Edward's old signal of three-and-two strokes".
+- **The body's end.** Asenath's body was dead before the end: "I saw a candlestick and smashed her head in." "A soul like hers—or
+  Ephraim's—is half detached, and keeps right on after death as long as the body lasts." What comes to the door is that body,
+  "Asenath's rotting carcass", "the dwarfed, humped figure on the steps": "The caller had on one of Edward's overcoats—its bottom
+  almost touching the ground, and its sleeves rolled back yet still covering the hands." It falls where it stood: "What they finally
+  found inside Edward's oddly-assorted clothes was mostly liquescent horror. There were bones, too—and a crushed-in skull."
+- **Not the tale's**: anything thrown or shot; the knock as his; the painted man (Ephraim's own old body, left behind before the tale
+  begins).
+- **Body plan**: jointed, on the biped kit (as Keziah Mason): a small woman, upright and still, in a long coat.
+
+### The body the model will have
+
+Asenath's body as Upton saw it in its last year (her sheet, docs/creature_models/ephraim_waite.md): small and dark, a woman under
+thirty who looks older than a man past forty; the over-protuberant eyes wide and blazing with the old man's glare; premature
+crow's-feet, a hard, set face, the firm mouth; something not quite human kept to the eyes and a greyish cast of the skin, the first of
+the Innsmouth look (the hybrid's earliest stage). A plain dark dress of the time, and over it a long dark overcoat too big for her:
+the frames' coat, and the coat the tale's last scene and the game's death lore put on that body. About 1.6 m, in the capsule as it
+stands (question 2). Her eldritch skin is that body as it truly is (question 3).
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `ephraim_stare` (`gaze`) | The mind; 1 in both. | Wind-up 26, 30 frames, sanity 0.6. | The eyes. | The eyes. | The gaze held. | "By gazing peculiarly at a fellow-student she would often give the latter a distinct feeling of exchanged personality"; "old Ephraim's soul glaring out of that she-devil's eyes". | **Keep.** |
+| `ephraim_bolt` (`projectile`: "One slow, heavy bolt") | Ranged pressure, first phase; 1. | Wind-up 38, one bolt at 12 m/s, r 0.4, power 0.9. | | | | Nothing leaves her body in the tale. What the tale gives at range is the force that would "clog his motions", already the drawing, and the weather: "raise or quell storms at sea"; "raise thunderstorms". | **Replace** by the storm she raises (the kit's `thunderfall`) at the bolt's weight: question 4. |
+| `ephraim_hold` (`grab`: "The hand on your shoulder is his, and it is not") | Close punish no guard holds; 1, then 2. | Wind-up 26, reach 1.4, lunge 1, power 1.4. | Her right hand, closing on the shoulder. | None. | None. | "my companion had seized the wheel and forced me to change places with him"; "She was getting hold of him, and he knew that, some day she would never let go." | **Keep.** The line is the tale's to the letter: the hand is Asenath's, the grip his. |
+| `ephraim_knock` to `_5` (`combo`, five beats: "Three knocks and then two: the signal at the door") | Close chain; 2, then 1. | Wind-ups 18, 12, 12, then 24 and 14; power 0.55 thrice, 0.7, then 1.5 with a lunge of 1. | **Re-stage:** her two hands: three blows of the knuckles, the pause, then two of the nails. | None. | None. | The three-and-two is Edward's, and the soul in his body forgot it ("That new personality had not remembered it"). What the tale gives Ephraim of knocking is his force at the mind's door: "it's tugging—from beyond—knocking—clawing—that she-devil". | **Re-stage**: knocking, then clawing; numbers and rhythm kept; the line rewritten not to call it the signal. Question 5. |
+| `ephraim_glare` (`projectile_fan`: "Three bolts, far apart") | Ranged pressure, second phase; 1. | Wind-up 44, three bolts 70 degrees apart at 11 m/s, power 0.7. | | | | Nothing thrown, as for the bolt. | **Cut**, its weight to the storm: question 4. |
+| `ephraim_drawn`, `ephraim_drawn_out` (`vortex`, then a burst: "The soul is drawn out of the body toward him") | Ranged pull and its punish, once, then a long rest; 1, second phase. | Wind-up 28, pull 2.4 m/s within 10 m for 48 frames, rest 420; the burst wind-up 10, radius 3.4, power 1.5. | The pull: the motions of her right hand, the eyes fixed. The burst: the shudder through her whole body as the exchange breaks. | Herself. | The drawing, then the shudder. | "it's tugging—from beyond"; "she was stealing my body—crowding me out"; "certain motions of her right hand"; "through the whole body there passed a shivering motion". | **Keep**, staged on the hand and the shudder. |
+| `control_swap` (hook, both phases) | The investigator's body not their own for a few breaths. | | | | | "as if the subject were placed momentarily in the magician's body and able to stare half across the room at her real body". | **Keep.** The tale's own act. |
+| `camera_warp` (hook, second phase) | The mind. | | | | | "such a freezing, petrifying sense of utter alienage and abnormality". | **Keep.** |
+
+Read whole. Every part the tale gives her a power with has a blow: the eyes (the stare), the right hand (the hold, and its motions
+in the drawing), the two hands (the knocking and clawing), the whole body (the shudder that ends the drawing), the will at a distance
+(the swap), the weather (the storm). Two blows had no warrant, both thrown bolts; the tale's one act at range that the set lacked, the
+storm, takes the first's place and the second's weight. No part does all the work; her feet and her coat strike nothing.
+
+**Her arrival.** Today: the cutscene flickers violet between two looks, then her recorded line. The tale: the eyes, "The blaze of
+his eyes, though, was phenomenal". The clip: she stands still, then the eyes come up and blaze; shots, beats, words and timing kept.
+
+**Her phase change** (half her health). The tale gives the soul's taking hold one picture, the shudder ("through the whole body there
+passed a shivering motion"). Proposed: that shudder, the face twisted for a moment; no light, no change of body.
+
+**Her fall.** Today: "The body cannot hold him: it slumps in its coat, rotting from the feet up, and leaves the note." The tale: the
+body at the door collapses, "mostly liquescent horror", with "bones, too—and a crushed-in skull". **Keep.** The note is Edward's in
+the tale ("Beyond question, it was in Edward's script"); the death lore gives it to Ephraim: reported.
+
+**Invented, fitting (the author's rule of 2026-12-07).** The tale says next to nothing of her body's dress and nothing of how a
+soul so lodged would fight; so:
+
+1. The plain dark dress of the time under the long overcoat too big for her (the frames' coat; the tale's last scene puts Edward's
+   overcoat on that body).
+2. The greyish cast of the skin, the Innsmouth look at its first stage (the tale: "wasn't even quite human"; her blood, the Innsmouth
+   Waites).
+3. The storm's staging in a room: the lightning at the study's windows, its marks on the floor.
+4. The knock's clawing beats as the nails (the tale's "clawing" is at the mind's door, not the body).
+5. Every pose, gait and timing of her clips; her stillness while she stares.
+
+**Words of the game's that part from the tale**, reported and not changed here: the field note's "his last was a young woman's" (his
+last is Edward's); the death lore's "Ephraim came back in it" (Edward came back in it); the knock's line and the header of
+`bossMovesFirst.ts` ("the knock of three and two at Ephraim's door"); the painted man. The recorded lines agree with the body chosen.
+
+## 14. The Horror at Martin's Beach (`martins_beach_horror`, "The Horror at Martin's Beach", named tier, `mind_thief`, the realm's last by its standing)
+
+Where the data stands: `named.ts` (sprite serpent, palette sea, scale 7, two eyes, a capsule 5.14 m tall and 1.75 m in radius, "the
+head and neck rise 5.1 m out of the coils"; health 3700, damage 71; first phase `martin_eye` 2, `martin_rope` 1, `martin_coils` 1,
+`martin_undertow` 1; from half its health `martin_eye` 2, `martin_rope` 1, `martin_spray` 1, `martin_breaker` 1, `martin_undertow` 1;
+both phases carry `flood`, the second `camera_warp`); its blows in `bossMovesMiddle.ts`; no summons, no recorded lines. It is fought on
+its own beach (`world/places/martins.ts`): the sand below the Wavecrest Inn, the hotel wharf, the tide basin, the museum's hulk, the
+rope lying down the sand; "The men on the rope are not shown." Its painted frames: "a dark teal giant sea-serpent worm with a small
+head raised".
+
+### What the tale gives it
+
+- **It is never seen.** The tale was first printed as "The Invisible Monster"; the men on the rope call it "the unseen leviathan".
+  What the witnesses see is the sea, the rope and the men.
+- **Its kind, by its young** (the only body in the tale, killed by the smack Alma and shown at the hotel wharf): "The object was some
+  fifty feet in length, of roughly cylindrical shape, and about ten feet in diameter. It was unmistakably a gilled fish in its major
+  affiliations; but with certain curious modifications, such as rudimentary forelegs and six-toed feet in place of pectorial fins,
+  which prompted the widest speculation. Its extraordinary mouth, its thick and scaly hide, and its single, deep-set eye were wonders
+  scarcely less remarkable than its colossal dimensions". It was "an infant organism, which could not have been hatched more than a few
+  days", "an inhabitant of almost incredible depths, perhaps thousands of feet". The adult is only wondered at: "He wondered what might
+  be the acts and manifestations of an adult of the species of which the fifty-foot creature had been the merest infant."
+- **Its eye**: the young's "single, deep-set eye"; and, at the height of it, the narrator's fancy: "my fancy conjured up still another
+  eye; a single eye, equally alight, yet with a purpose so revolting to my brain that the vision soon passed".
+- **Its acts**, in their order: the ripple, "a sort of stealthy, deliberate, menacing ripple which rolled in from the far skyline along
+  the shimmering lane of reflected moonbeams, yet which seemed to subside before it reached the shore", "differing in height and motion
+  from the normal waves around it. Some called it cunning and calculating."; the cry, "there suddenly came belching up out of that
+  glitter-streaked brine a cry of death; a scream of anguish and despair that moved pity even while it mocked it", "this unearthly
+  ululation"; the pull, the guards "dragged off their feet and into the water by the strange power which had seized on the proffered
+  life-preserver"; the hold, "he realized that he was unable to let go of the rope", "every struggler was irresistibly held in some
+  mysterious bondage to the hempen line which was slowly, hideously, and relentlessly pulling them out to sea"; the tide, "Slowly the
+  tide advanced"; the storm, "Thunders rolled, softly at first, yet soon increasing to a deafening, maddening intensity", "a
+  cloudburst whose drenching violence overpowered the darkened world as if the heavens themselves had opened to pour forth a vindictive
+  torrent"; the end, "the fading ripples of what seemed to be a whirlpool far out in the path of the moonlight whence the strange cry
+  had first come"; and last, "the faint and sinister echoes of a laugh".
+- **Its power**, named once: the hold is "Held in the clutches of an unknown vise", and the tale is hushed up after "Prof. Alton's
+  article" (its title: "Are Hypnotic Powers Confined to Recognized Humanity?").
+- **Not the tale's**: a serpent and its coils (the snake and the serpent in the tale are the line of men: "that human snake of swaying
+  torsos"; "the serpentine line of nodding heads"); two eyes; coming ashore (the card's "It came ashore with the tide": it drew men out);
+  a mother (the death lore's: the tale says "an adult of the species").
+- **Body plan**: jointed: a fish's long trunk on a spine of bones, its tail a chain, two short forelegs; the trunk goes down under the
+  floor behind it, so only its fore-part is ever seen.
+
+### The body the model will have
+
+The young's body grown past it (its sheet, docs/creature_models/martins_beach_horror.md): a gilled fish, roughly cylindrical, a thick
+scaly hide, an extraordinary mouth, one deep-set eye lit from within ("equally alight"), two rudimentary forelegs ending in six-toed
+feet where a fish has its fins, gill slits behind the head. Seen only from the forelegs up, reared out of the flood on them; the rest
+of its length goes down under the floor behind it, as Father Dagon comes up out of the floor, and is never seen (question 6). No
+coil, no second eye. Colour: the tale gives none; the game's dark grey-teal kept. Size and capsule kept: the young was ten feet
+through, and 3.5 m across is more than that.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `martin_eye` (`gaze`: "The great eye holds you, long") | The mind; 2 in both. | Wind-up 36, 36 frames, sanity 0.45. | The single eye. | The eye. | Its hold. | "a single eye, equally alight"; the young's "single, deep-set eye"; the hold, "Held in the clutches of an unknown vise"; "Are Hypnotic Powers Confined to Recognized Humanity?" | **Keep.** |
+| `martin_rope` (`grab`: "The rope that would not be let go reaches very far, straight at you") | Close punish at length no guard holds; 1 in both. | Wind-up 32, reach 2.6 (grown by its height in play), arc 15 to -15, power 1.4. | The rope, snapped taut out of its mouth along the line; whoever it touches is held to it. | Its mouth. | Its pull on the rope. | "the strange power which had seized on the proffered life-preserver"; "It being decided at last that a whale must have swallowed the air cushion"; "every struggler was irresistibly held in some mysterious bondage to the hempen line". | **Keep**, staged on the rope from its mouth (the rope on the sand is the place's). |
+| `martin_coils` (`tentacle_burst`: "Its coils sweep round from one side") | Wide close punish, first phase; 1. | Wind-up 32, arc 160 to -40, reach 2.2, power 1.2. | **Re-stage:** its head and fore-body swung round through the shallows on the forelegs, as a fish turns. | None. | None. | It has no coils: its kind is "of roughly cylindrical shape", "a gilled fish in its major affiliations". The serpent in the tale is the line of men. | **Re-stage.** Line rewritten. |
+| `martin_undertow`, `martin_undertow_burst` (`vortex`, then a burst: "The undertow draws you to it") | Ranged pull and its punish, once, then a long rest; 1 in both. | Wind-up 30, pull 3.6 m/s within 14 m for 60 frames, rest 420; the burst wind-up 20, radius 4.8, power 1.5. | The whole body, sinking: the water follows it down; the burst, its heave back up. | Itself. | Its going down, and the whirl. | "slowly, hideously, and relentlessly pulling them out to sea"; "the fading ripples of what seemed to be a whirlpool". | **Keep.** The whirl is this tale's (Mother Hydra's had none). |
+| `martin_spray` (`wind_push`: "Storm spray drives you back") | A shove at short range that a guard holds; 1, second phase. | Wind-up 32, arc 80 to -80, reach 3, push 3, power 0.4. | The storm: a squall of the cloudburst driven before it as it throws its head up into the rain. | The air before it. | The storm. | "a cloudburst whose drenching violence overpowered the darkened world as if the heavens themselves had opened to pour forth a vindictive torrent". The tale does not say it raised the storm; the storm comes as its hold closes. | **Keep**, the cause shown: question 7. |
+| `martin_breaker` (`tidal_surge`: "A breaker runs down the lane at you") | Ranged area, once, then a long rest; 1, second phase. | Wind-up 52, the wave 8 m/s and 1.8 wide, lane half-width 5.5, push 3.5, power 1.15, rest 360. | The ripple it sends. | The sea before it. | Its sending. | "a sort of stealthy, deliberate, menacing ripple which rolled in from the far skyline along the shimmering lane of reflected moonbeams"; "Some called it cunning and calculating." In the tale it "seemed to subside before it reached the shore"; in the fight it does not. | **Keep, re-staged** in its picture: the lane is the moon's lane on the water. |
+| `flood` (hook, both phases) | The ground: the investigator is slowed. | 0.7 m, slow 0.35. | | | | "Slowly the tide advanced". | **Keep.** |
+| `camera_warp` (hook, second phase) | The mind. | | | | | "the almost paralytic terror of all who saw it". | **Keep.** |
+
+Read whole. The eye has one blow (the gaze), the mouth one (the rope), the body two (the sweep, the going down), the sea two (the
+ripple, the tide over the sand), the storm one. The forelegs have none, and need none: the tale calls them "rudimentary". Two of its
+acts have no blow: the cry and the laugh (question 8). Nothing is cut and nothing added; one blow is re-staged.
+
+**Its arrival.** Today: "The tide has gone out further than it should." and "Something is coming in with it.", to a gust, a gurgle and
+a whale's call. The tale: the ripple, then the cry. The clip: the ripple along the moon's lane, the cry, then the fore-part rearing out
+of the flood and the eye lighting; shots, beats and words kept.
+
+**Its phase change** (half its health). The tale's second half is the storm: "Thicker clouds now passed over the ascending moon".
+Proposed: the moon goes under cloud and the thunder begins; no change of body. (The rain, if the place can show it, is the place's.)
+
+**Invented, fitting (the author's rule of 2026-12-07).** The tale never shows the adult; so:
+
+1. Its whole body beyond what the young's gives (its size, its rearing on the forelegs, the length going down under the floor).
+2. Its colour, the game's dark grey-teal kept.
+3. The eye's dim light (the tale's "equally alight" is a fancy of the narrator's).
+4. The rope held in its mouth and snapping taut at the investigator (the tale gives the hold, not its means: "It being decided at
+   last that a whale must have swallowed the air cushion").
+5. The sweep of its fore-body through the shallows, the squall driven before it, the heave back up after the undertow.
+
+**Its fall.** Today: "it goes down into the waves in bands of brine under a thunderclap, its great eye the last of it". The tale: the
+last crash, the storm's end, the whirlpool, the laugh. **Keep**, and its last sound the laugh (question 8). The death lore's "the
+mother took hold of the minds" (the tale says an adult, not a mother), its field note ("What was washed up on the sand at Martin's
+Beach: vast, dying in the sun, not quite the shape of a whale. The children who touched it dreamed of it."; in the tale the young was
+killed at sea and shown in a ship, and the adult never came ashore) and its card are reported; the field note describes its look and
+is rewritten on the tale's words when the look is built (§3).
+
+---
+
+## For the author to decide (Phase 9)
+
+Where the rule (the tale's words where it describes; fitting invention where it describes almost nothing) gives a clear answer I
+recommend it. You told me to go with my recommendations and to settle the open ones, so each open one carries the answer I would give.
+
+**Ephraim Waite**
+
+1. **His body**: Asenath's, as the tale shows it while he wore it (*recommended*: the card, the field note and both recorded lines
+   are hers). The other two: the painted man (Ephraim's own body, dead before the tale begins and never seen in it), or Edward's (his
+   last in the tale, but no word of the game's points to it). **Open:** how much of the Innsmouth look she shows. I would keep it to
+   what the tale names: the over-protuberant eyes, and a greyish cast to the skin (invented, listed).
+2. **Her size**: "smallish", about 1.6 m, standing in the capsule as it is (1.8 m), so no reach moves (*recommended*). Or the capsule
+   cut to her height, as Keziah Mason's was: a change to the fight's measures, to be measured when built.
+3. **Her eldritch skin** (what a failing mind sees; today a mould palette): the body as it truly is, "Asenath's rotting carcass"
+   (*recommended*: the tale's, and the death lore's fall made visible), or the game's mould as it is.
+4. **Her two bolts** have no warrant. Replace the bolt by the storm she raises (the kit's `thunderfall`, at the bolt's weight in her
+   first phase), and cut the glare, its weight to the storm in her second (*recommended*: the storm is the tale's one power at range
+   that the set lacks, given twice, to him and to her). Or cut both and bring the drawing into her first phase. **Open:** the storm in
+   a room. The tale gives the power, not the place; I would show it at the study's windows, the lightning's marks on the floor (the
+   staging invented, listed).
+5. **The knock**: re-staged as knocking and then clawing at the body, as the tale's "knocking—clawing" is at the mind's door, numbers
+   and rhythm kept, the line rewritten (*recommended*). Or kept as the game has it, the signal, which the tale gives to Edward and
+   expressly not to the soul that took him.
+
+**The Horror at Martin's Beach**
+
+6. **Its body**: the young's kind grown, seen only from the forelegs up, its length going down under the floor (*recommended*). Or
+   never seen at all, as the tale's first title has it: the eye, the water and the rope only (the Unnamable's way, Phase 7), which the
+   fight's measures and a colossal body's Tripo make poorly. **Open:** the eye's light; the tale's "alight" is the narrator's fancy.
+   I would light it, dimly.
+7. **The spray's cause**: the storm's squall, driven before it as it rears into the rain (*recommended*); the tale does not say the
+   creature raised the storm, and does not say it did not.
+8. **The cry and the laugh**: no new blows. The cry is its arrival's voice and the laugh the last sound of its fall (*recommended*;
+   both are sounds, not recorded lines).
+9. **Its words**: the field note rewritten on the tale when its look is built; the card and the death lore's "mother" reported and
+   left (*recommended*).
+
+**The three standard enemies** (their sheets)
+
+10. **The Deep One**: the body of its kind in the tale, kin to the remade pair (one hide, one wetness, the same fish's head and lidless
+    eyes; leaner, younger, no sea growth); no fin on the back, which is the frames' and not the tale's (*recommended*). Its six blows
+    replace the library's sweep and lunge; three stand on the tale's words, three are invented, fitting.
+11. **The Deep One's thrown blow**: a gout of sea-water from the mouth and gills, lobbed, kin to Mother Hydra's (*recommended*: the
+    author accepted hers). Or none, and an exception it does not qualify for (it is no mind-thief and no swarm).
+12. **The hybrid's look**: the tale's Joe Sargent (shabby blue clothes, a frayed cap, immense feet) in place of the frames' olive coat
+    (*recommended*). **Open:** its stages. I would build two: the base at Sargent's stage, and the eldritch skin at the far one
+    ("Can't shet his eyes no more, an' is all aout o' shape"), by a morph of the head and hands; no stage chosen per creature.
+13. **The hybrid's thrown blow**: the lantern the hunters carry ("lanterns bobbing in the darkness"), lobbed (*recommended*,
+    invented, fitting); its other blow from afar is the tale's jabbering.
+14. **The priest's look**: the tale's humped, hopping fish-frog in robes and the tall tiara, not the frames' hooded man
+    (*recommended*). The robes' grey-brown and the stole are the frames', where the tale gives no colour.
+15. **The priest's set**: the full set of §10, its close blows invented and light (*recommended*: it keeps its distance as a caster,
+    so they are struck only on one who closes), or an exception like the wraith's, which `tests/foeMovesets.test.ts` allows only to the
+    swarms and the mind-only. Its summons stays, staged as the tale's lead charm "drop it daown with the right kind o' prayers". **Open:** the
+    test takes an own blow to be close or from afar, and a summons is neither. I would let the prayers take the mind a little, which
+    counts it from afar; if the engine cannot carry both on one blow, the test names the priest's summons (a test change, yours).
+    Its old bolt has no warrant: replaced by the rite, the sea rising under the feet (invented, fitting).
+
+**All five**
+
+16. **Tripo**: all five bodies generated with Tripo AI from the tale's words, as the remade pair were (*recommended*), the skeleton
+    fitted by hand: four on the biped kit (the Deep One, the hybrid, the priest, Asenath), the Horror on a fish's spine of our own
+    (Tripo's rig is a biped's). The prompts are in the sheets.
+
+## Decided (2026-12-07, Phase 9)
+
+The author: "Continue with the next phase", having left every earlier phase's choices to the rule and to my recommendations. So the
+recommended parts stand and each open one is settled as its question says I would settle it. Nothing is built yet. **Marked ¶ are the
+changes to a horror's blow** (a cut, a replace, or a re-staging that rewrites its line), the author's to overturn (§14).
+
+1. **Ephraim Waite is fought in Asenath's body**: small, dark, the over-protuberant blazing eyes, crow's-feet, the set mouth, a greyish
+   cast; a plain dark dress under a long overcoat too big for her.
+2. **Her size**: about 1.6 m, in the 1.8 m capsule as it stands.
+3. **Her eldritch skin**: the rotting body.
+4. ¶ **`ephraim_bolt` is replaced by the storm** (`thunderfall`, at the bolt's weight, first phase; staged at the study's windows,
+   its marks on the floor); ¶ **`ephraim_glare` is cut**, its weight to the storm in the second phase. Her ranged pressure is the
+   storm in both phases, the drawing in the second.
+5. ¶ **`ephraim_knock` is re-staged**: knocking, then clawing; numbers kept; its line rewritten without the signal.
+6. **The Horror** is the young's kind grown, seen from the forelegs up, its length under the floor; one eye, dimly lit; no coil.
+7. **`martin_spray`** is the storm's squall; kept.
+8. **The cry** is its arrival's voice, **the laugh** its fall's last sound; no new blow.
+9. ¶ **`martin_coils` is re-staged** as its fore-body's sweep; numbers kept; its line rewritten (its id may become `martin_sweep` at
+   build, as `hydra_heads` became `hydra_paws`). Its field note is rewritten on the tale when its look is built.
+10. ¶ **The Deep One**: the tale's body, kin to the pair, no fin; its library sweep and lunge replaced by six own blows (its
+    sheet), as §10 asks of every standard enemy.
+11. **The Deep One's gout** is kept, invented.
+12. ¶ **The hybrid** wears Sargent's clothes; two stages, the far one its eldritch skin; its library sweep, grab and chain
+    replaced by six own blows (its sheet).
+13. **The hybrid's lantern** is kept, invented.
+14. **The priest** is a humped fish-frog in robes and the tiara; the frames' colours on the robes.
+15. ¶ **The priest** has the full set, its close blows light; ¶ its old bolt, which the tale does not give, is replaced by the
+    rite (the sea rising under the feet); its summons is the lead charm and the prayers, and takes the mind a little, so that
+    `tests/foeMovesets.test.ts` counts it from afar (if the engine cannot carry both, the test names its summons: the author's).
+16. **Tripo** for all five; prompts in the sheets.
