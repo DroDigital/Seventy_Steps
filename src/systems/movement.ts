@@ -6,6 +6,7 @@
  */
 
 import { turnToward } from '../core/geom';
+import { STANCE } from '../data/bossTuning';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
@@ -16,6 +17,7 @@ import { dismissMount, moveMounted } from './mounts';
 import { portalVeil } from './mountPortal';
 import { footprintClear } from './mountGround';
 import { fallStep, grounded, heldAt } from './drops';
+import { hasStance, stancePush } from './stance';
 
 export function movementSystem(g: Game, dt: number): void {
   const { transform, body, mover, actor, shove } = g.ecs.c;
@@ -87,10 +89,11 @@ export function movementSystem(g: Game, dt: number): void {
 /** What a body weighs in a shove (round 24): by its footprint, so a colossus is not pushed about at half the pace of the man who bumps it. */
 const mass = (radius: number): number => Math.max(radius, 0.3) ** 2;
 
-/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. */
+/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. A colossus with a model keeps the other off its legs only (stance.ts). */
 function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
   const ids = [...body.keys()].filter((id) => !isAbsent(g, id) && transform.has(id));
+  const stand = new Set(ids.filter((id) => hasStance(g, id)));
   for (let i = 0; i < ids.length; i++) {
     for (let j = i + 1; j < ids.length; j++) {
       const ba = body.get(ids[i])!;
@@ -100,12 +103,21 @@ function separate(g: Game): void {
       if (fixedA && fixedB) continue;
       const pa = transform.get(ids[i])!.pos;
       const pb = transform.get(ids[j])!.pos;
-      const dx = pb.x - pa.x;
-      const dz = pb.z - pa.z;
-      const d = Math.hypot(dx, dz);
-      const push = ba.radius + bb.radius - d;
-      if (push <= 0) continue;
-      const [nx, nz] = d > 1e-6 ? [dx / d, dz / d] : [1, 0];
+      let [nx, nz, push] = [1, 0, 0];
+      if (stand.has(ids[i]) !== stand.has(ids[j])) { // one of them a colossus that keeps the other off its legs only (stance.ts)
+        const out = stand.has(ids[i]) ? stancePush(g, ids[i], pb, bb.radius, bb.height) : stancePush(g, ids[j], pa, ba.radius, ba.height);
+        if (!out) continue;
+        const d = Math.hypot(out.x, out.z);
+        push = Math.min(d, STANCE.give); // slid out from under a foot, not thrown
+        [nx, nz] = stand.has(ids[i]) ? [out.x / d, out.z / d] : [-out.x / d, -out.z / d];
+      } else {
+        const dx = pb.x - pa.x;
+        const dz = pb.z - pa.z;
+        const d = Math.hypot(dx, dz);
+        push = ba.radius + bb.radius - d;
+        if (push <= 0) continue;
+        if (d > 1e-6) [nx, nz] = [dx / d, dz / d];
+      }
       const wa = fixedA ? 0 : fixedB ? 1 : mass(bb.radius) / (mass(ba.radius) + mass(bb.radius)); // the share A gives way by
       pa.x -= nx * push * wa;
       pa.z -= nz * push * wa;

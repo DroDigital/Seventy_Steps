@@ -76,6 +76,10 @@ New work adds its line here, not to CLAUDE.md.
   blow, its page), `voice_in_the_tomb*.py` (a `form` with no figure: slabs, aperture, wire, gases; `model.rooted`),
   `algol_light_being*.py` (the Brother of Light, a `form` of white strands), `the_unnamable*.py` (soft, never seen whole: `unseen()`
   tells the game what shows and when); their models in `public/creatures/models`, their sheets in `docs/creature_models/<id>.md`.
+- 2026-12-07, a colossus among its legs: `systems/stance.ts`: for a colossus with a model only its shins and feet push the
+  investigator out (at most `STANCE.give` a frame), so he may stand between and under its legs; one who strikes at it (the lock,
+  a move's turn, the assist) turns to the part nearest a blade at `STANCE.blade` (`strikeAt`, hurtParts' `nearestPart`). Walls,
+  the arena, presence and the camera keep its radius. `tests/colossusStance.test.ts`; `tests/reachHelpers.ts` `foothold()`.
 - 2026-12-07, struck only where the body is (docs/DECISIONS.md): a creature with a solid model is struck by blade, bolt, bullet,
   beam, mark, pool and blast only at its model's parts as its move's clip poses them (`systems/hurtParts.ts`: `partsGap`,
   `partsTop`, `onGround`, `partsNow`, `shapeOf`; used by `combat.ts` `capsuleGap2` and `meleeSystem`, blasts, hazards, strikes,

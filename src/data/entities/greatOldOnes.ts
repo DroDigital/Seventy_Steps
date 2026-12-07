@@ -24,13 +24,13 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
     // Both sea gods share the temple: keep the flood and their own attacks, with no darkness
     // hiding Hydra's ground cues and no extra servants crowding the two-boss fight.
     ...scripted('boss', phases(ph(1, { dagon_monolith: 2, dagon_arms: 2, dagon_wake: 1, dagon_tide: 1 }, { hooks: ['flood'] }), ph(0.5, { dagon_monolith: 2, dagon_arms: 1, dagon_bellow: 1, dagon_wade: 1, dagon_breach: 1, dagon_tide: 1 }, { hooks: ['flood'] }))),
-    stats: st(2550, 1200, 32, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // balanced with Hydra as one encounter, rather than two full solo god fights (2026-11-29: damage 35, and the pair cost the balance bot 1.6 lives together; with the breathers and the mercy, 0.6)
+    stats: st(1500, 1200, 32, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // balanced with Hydra as one encounter, rather than two full solo god fights (2026-11-29: damage 35, and the pair cost the balance bot 1.6 lives together; with the breathers and the mercy, 0.6) (2026-12-07: health 2550 to 1500; struck only at his body, the bot stands among his legs and the fight ran long enough to unmoor the mind: the pair cost 1.6 to 3.1 lives in 250 to 500 s, now 0.7 to 0.8 in 105 to 150 s)
   },
   {
     id: 'mother_hydra', name: 'Mother Hydra', source: 'The Shadow over Innsmouth', regions: ['innsmouth'], canonLooks: false,
     assembly: { body: 'lathe', palette: 'sea', scale: 10.5, eyes: 4, tentacles: 6 }, model: { asset: 'mother_hydra' }, // a Deep One's body at her size, two eyes and four limbs (docs/creature_models/mother_hydra.md); the assembly is her old picture, and her hurt zones' bands
     ...scripted('boss', phases(ph(1, { hydra_clasp: 2, hydra_hop: 1, hydra_paws: 2, hydra_spawn: 1 }, { hooks: ['flood'] }), ph(0.5, { hydra_paws: 1, hydra_spawn: 1, hydra_hop: 2, hydra_clasp: 1, hydra_spit: 1, hydra_depths: 1 }, { hooks: ['flood'] }))),
-    stats: st(2450, 1100, 33, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // the pair retains 5000 authored health and its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two)
+    stats: st(1550, 1100, 33, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // the pair keeps its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two) (2026-12-07: health 2450 to 1550, with Dagon's: struck only at their bodies, the pair's 5000 became 3050)
   },
   {
     id: 'hastur', name: 'Hastur', source: 'The Whisperer in Darkness', regions: ['yuggoth'], canonLooks: false, voice: 'whisper',

@@ -2031,3 +2031,20 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   from; the Tripo pair takes each realm's tint again (lavender in the arena, blue-grey in Innsmouth), their kin green giving way.
 - Sprites keep their turn (tests/spriteTone.test.ts holds it as the approved look): Dagon's sprite still turns pink in the arena.
 - A model's blows throw its measured colour while it is drawn as its model (`render/creatureMatter.ts` `drawnMatter`).
+
+## 2026-12-07, the sea pair struck only where their bodies are
+
+- Father Dagon and Mother Hydra are struck only at their parts, like every other model; the colossus's bands are retired for any
+  colossus with a model (`ZONES.within` removed). Their legs alone keep the investigator out (`movement.ts` `separate()`,
+  `systems/stance.ts`), so he may stand between and under them; world collision, the arena, presence and the camera keep the
+  radius. Two colossi keep their radii apart.
+- The leg push is capped at 0.1 m a frame (`STANCE.give`): the posed feet jump up to 1.87 m in a frame at a stoop or between
+  blows, which threw him 0.4 to 1 m; capped, he slides out from under a foot.
+- Every one of the pair's blows was measured on an investigator under or between the legs: all land there (the bellow takes the
+  mind there as at 6 m). Under the body is no safe spot.
+- The lock, a move's turn and the assist turn toward the part nearest a blade 1.15 m above his feet (`STANCE.blade`), not the
+  colossus's empty centre; the camera still frames the centre. Other bodies keep facing their centre (their nearest part lies
+  within 0.09 m of their axis).
+- Fought among the legs, the pair ran long enough to unmoor the bot's mind (1.6 to 3.1 lives in 250 to 500 s). Their health is
+  cut: Dagon 2550 to 1500, Hydra 2450 to 1550 (5000 to 3050 together). Solo now 0.20 and 0.30 lives (were 0.22 and 0.34); the
+  pair 0.69 to 0.79 lives in 105 to 150 s (were 0.55 to 0.77). Blows, seaBosses' limits and the band floors unchanged.

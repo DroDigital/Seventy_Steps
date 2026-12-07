@@ -14,7 +14,6 @@ import { segSegDist2, type V3 } from '../src/core/geom';
 import { HURT_DATA } from '../src/data/hurt';
 import { CAPSULE_MODELS, CAPSULE_PLANS, MEAN_CLIPS, PICTURE_CLIPS } from '../src/data/hurt/policy';
 import { capsulesAt, HURT_BAKE, hurtFrame } from '../src/data/hurt/shape';
-import { ZONES } from '../src/data/bossTuning';
 import { COMBAT } from '../src/data/tuning';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { clipFrame } from '../src/render/models/modelPlayer';
@@ -222,14 +221,12 @@ describe('a blade meets a foe only where its body is', () => {
     expect(line(1.4)).toBeGreaterThan(0); // over its back: 1.53 m of capsule, 1.05 m of troglodyte
   });
 
-  it('a colossus with a model is struck at its parts, not along its bands, and a mark on the ground meets it where it stands; one whose capsule keeps every blade from its parts keeps its bands', () => {
+  it('a colossus with a model is struck at its parts, not along its bands, and a mark on the ground meets it where it stands', () => {
     for (const id of shaped) {
       const { g, e } = held(id, null);
       if (!g.ecs.c.body.get(e)!.assembly) continue;
       const [tr, b] = [g.ecs.c.transform.get(e)!, g.ecs.c.body.get(e)!];
-      const out = hurtShape(id)!.inside * (b.height / hurtShape(id)!.height) > ZONES.within; // its legs further inside its capsule than a blade reaches (the bake measures it): struck at its parts, no blade could touch it standing
-      expect(shapeOf(b) === null, `${id}: its parts ${hurtShape(id)!.inside} m from where the investigator may stand`).toBe(out);
-      if (out) { expect(zoneGap(g, e, tr.pos, tr.pos, 0), id).not.toBeNull(); continue; } // (father_dagon and mother_hydra, as their models stood on 2026-12-07: 3.18 and 2.83 m)
+      expect(shapeOf(b), id).not.toBeNull(); // (its bands retired: stance.ts lets the investigator in among its legs)
       const spots = Array.from({ length: 24 }, (_, i) => ({ x: tr.pos.x + Math.sin((i / 24) * Math.PI * 2) * b.radius * 0.9, y: tr.pos.y + 1, z: tr.pos.z + Math.cos((i / 24) * Math.PI * 2) * b.radius * 0.9 }));
       const clear = spots.filter((p) => partsGapXZ(g, e, p, 2)! > 0.5);
       expect(clear.length, `${id}: somewhere inside its legs' band no part of it stands`).toBeGreaterThan(0);

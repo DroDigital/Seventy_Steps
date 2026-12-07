@@ -54,8 +54,8 @@ nothing in its way.
 | 20 | The Dunwich Horror | 13/6/13 | 5 | 2950 | 62 | 742 | 368 | 9 | 0.44 | 0 |
 | 21 | The Whisperer in Akeley's Chair | 14/6/13 | 5 | 3150 | 72 | 586 | 384 | 9 | 0.33 | 0 |
 | 22 | The Horror at Martin's Beach | 14/7/13 | 5 | 3700 | 73 | 753 | 384 | 9 | 0.43 | 0 |
-| 23 | Mother Hydra | 12/6/11 | 5 | 2450 | 55 | 595 | 352 | 10 | 0.34 | 0 |
-| 24 | Father Dagon | 12/6/11 | 5 | 2550 | 54 | 382 | 352 | 10 | 0.22 | 0 |
+| 23 | Father Dagon | 12/6/11 | 5 | 1500 | 57 | 351 | 352 | 10 | 0.20 | 0 |
+| 24 | Mother Hydra | 12/6/11 | 5 | 1550 | 47 | 530 | 352 | 10 | 0.30 | 0 |
 | 25 | Hypnos | 15/7/15 | 5 | 2900 | 62 | 537 | 400 | 10 | 0.27 | 0 |
 | 26 | The Colossus Beneath the Pyramids | 17/8/16 | 5 | 3950 | 72 | 951 | 432 | 10 | 0.44 | 0 |
 | 27 | High Priest Not to Be Described | 18/9/18 | 5 | 5000 | 72 | 354 | 448 | 10 | 0.16 | 0 |
@@ -111,8 +111,8 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 20 | The Dunwich Horror | 30/30/30 | 10 | 2950 | 19 | 151 | 640 | 9 | 0.05 | 0 |
 | 21 | The Whisperer in Akeley's Chair | 30/30/30 | 10 | 3150 | 28 | 256 | 640 | 9 | 0.09 | 0 |
 | 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 30 | 221 | 640 | 9 | 0.08 | 0 |
-| 23 | Mother Hydra | 30/30/30 | 10 | 2450 | 14 | 154 | 640 | 10 | 0.05 | 0 |
-| 24 | Father Dagon | 30/30/30 | 10 | 2550 | 14 | 113 | 640 | 10 | 0.04 | 0 |
+| 23 | Father Dagon | 30/30/30 | 10 | 1500 | 11 | 74 | 640 | 10 | 0.02 | 0 |
+| 24 | Mother Hydra | 30/30/30 | 10 | 1550 | 12 | 142 | 640 | 10 | 0.04 | 0 |
 | 25 | Hypnos | 30/30/30 | 10 | 2900 | 36 | 370 | 640 | 10 | 0.12 | 0 |
 | 26 | The Colossus Beneath the Pyramids | 30/30/30 | 10 | 3950 | 26 | 473 | 640 | 10 | 0.15 | 0 |
 | 27 | High Priest Not to Be Described | 30/30/30 | 10 | 5000 | 35 | 117 | 640 | 10 | 0.04 | 0 |

@@ -7,7 +7,7 @@
  * walking or running shape (each where it mostly is through its loop: the simulation knows how fast a body goes, never where in its stride it
  * is), and a colossus stooped is its stoop's. What the picture alone adds (a flinch, a swinging chain, the blend between two
  * clips, a horror's speech) is not followed. Every part takes the same blow. A body with no shape, or one that keeps its capsule
- * (data/hurt/policy.ts), answers null and is struck as before; so does a colossus its capsule keeps every blade from (`shapeOf`). Movement, pushing, the lock and the camera never read this.
+ * (data/hurt/policy.ts), answers null and is struck as before. Movement, the lock and the camera never read this, but for a colossus with a model (stance.ts): its legs push, and one striking at it turns to its nearest part.
  * Pure: no Three.js; the same in the browser and in a test, whether the sprite or the model is drawn.
  */
 
@@ -15,7 +15,6 @@ import type { Entity } from '../core/ecs';
 import { segSegDist2, type V3 } from '../core/geom';
 import { HURT_DATA } from '../data/hurt';
 import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from '../data/hurt/shape';
-import { ZONES } from '../data/bossTuning';
 import { SIM } from '../data/tuning';
 import { moveDef } from './actions';
 import type { Body, Game } from './components';
@@ -34,15 +33,9 @@ export function hurtShape(asset: string | undefined): HurtShape | null {
   return s;
 }
 
-/**
- * The shape a body is struck by; null for one struck as before. A colossus (a body with zones, hurt.ts) is struck at its model's
- * parts only if its capsule, which still says how near the investigator may stand, lets a blade come within ZONES.within of them
- * all round: one whose legs stand metres inside its capsule could be struck by no blade at all, and keeps its bands until its
- * capsule or its model is remade (the bake measures it, `inside`: baking the new model again is all that is needed).
- */
+/** The shape a body is struck by; null for one struck as before (a colossus with a model too: stance.ts lets the investigator in among its legs). */
 export function shapeOf(body: Body | undefined): HurtShape | null {
-  const s = hurtShape(body?.hurt);
-  return s && body!.assembly && body!.height >= ZONES.height && s.inside * (body!.height / s.height) > ZONES.within ? null : s; // (measured at the model's size: a variant drawn taller stands as much further in)
+  return hurtShape(body?.hurt);
 }
 
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
@@ -153,6 +146,23 @@ export function partsGapXZ(g: Game, e: Entity, at: V3, tall: number): number | n
     gap = Math.min(gap, Math.max(0, Math.hypot(at.x - p.caps[o] - dx * t, at.z - p.caps[o + 2] - dz * t) - r));
   }
   return gap;
+}
+
+/** The point of its parts' lines nearest `at`, and how far `at` is from their skin there (0: inside); null for a body with no shape. */
+export function nearestPart(g: Game, e: Entity, at: V3): { x: number; y: number; z: number; gap: number } | null {
+  const p = partsNow(g, e);
+  if (!p) return null;
+  const best = { x: 0, y: 0, z: 0, gap: Infinity };
+  for (let i = 0; i < p.n; i++) {
+    const o = i * 7;
+    const d = [p.caps[o + 3] - p.caps[o], p.caps[o + 4] - p.caps[o + 1], p.caps[o + 5] - p.caps[o + 2]];
+    const span = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const t = span > 1e-9 ? Math.min(1, Math.max(0, ((at.x - p.caps[o]) * d[0] + (at.y - p.caps[o + 1]) * d[1] + (at.z - p.caps[o + 2]) * d[2]) / span)) : 0;
+    const [x, y, z] = [p.caps[o] + d[0] * t, p.caps[o + 1] + d[1] * t, p.caps[o + 2] + d[2] * t];
+    const gap = Math.max(0, Math.hypot(at.x - x, at.y - y, at.z - z) - p.caps[o + 6]);
+    if (gap < best.gap) Object.assign(best, { x, y, z, gap });
+  }
+  return best;
 }
 
 /** Whether a disc of `radius` on the ground at `at` meets the body: by its parts where it has them, else by the old rule (its place within the disc and half its own breadth, and within `tall` of its height). */

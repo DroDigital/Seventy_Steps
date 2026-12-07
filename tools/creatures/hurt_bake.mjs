@@ -145,7 +145,7 @@ try {
       ...head, reach: Math.ceil(reach * 100) / 100, inside: Math.round(inside * 100) / 100, parts: model.parts.map((p) => p.name), caps: live.map((i) => [caps[i].part, Math.round(caps[i].c[7] * 1000) / 1000]),
       borrows: model.borrows, clips, size: out.length, data,
     });
-    const colossus = model.height >= ZONES.height ? (inside > ZONES.within ? ` (a colossus: its capsule keeps every blade further than ${ZONES.within} m from it, so it keeps its bands, systems/hurtParts.ts shapeOf)` : ' (a colossus: struck at its parts)') : '';
+    const colossus = model.height >= ZONES.height ? ' (a colossus: struck at its parts, and stood among its legs, systems/stance.ts)' : '';
     console.log(`${id}: ${caps.length} capsules, ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);
   }
   const have = readdirSync(outDir).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3)).filter((id) => all.includes(id)).sort();

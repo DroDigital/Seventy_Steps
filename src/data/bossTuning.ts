@@ -190,8 +190,17 @@ export const ZONES = {
   torso: { top: 0.72, reach: 0.95 }, // up to here; its breadth, of the body's
   head: { reach: 0.65, stoop: 4.5 }, // above that; breadth; how low it comes (metres) when it stoops
   linger: 24, // frames it stays stooped after its recovery ends
-  within: 1.5, // metres (2026-12-07): a colossus with a model is struck at the model's parts (systems/hurtParts.ts) only if its capsule lets the investigator stand this near them all round; kept further off than a blade reaches, it keeps its bands (round 24: no body may stand out of every blade's reach)
 };
+
+/**
+ * Among a colossus's legs (systems/stance.ts, 2026-12-07): a colossus with a model keeps another body off its shins and feet only.
+ * A foot that comes down on one (a blow's step, the stoop's crouch, its pose changing between them: up to 1.9 m in one frame)
+ * moves it out no faster than this, a sprint's pace, so it is slid out from under, not thrown.
+ */
+export const STANCE = {
+  give: 0.1, // metres a frame
+  blade: 1.15, // metres above his feet: one who strikes at it turns to the part nearest a blade swung at this height (the cane's slash)
+} as const;
 
 /** A horror's arrival (round 60: bosses are not drawn until roused, and come into view as the fight begins): how long it takes, and how deep the great bodies of earth and sea come up from. */
 export const ARRIVAL = {
