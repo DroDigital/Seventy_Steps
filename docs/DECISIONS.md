@@ -2095,3 +2095,17 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   the floor; the rope a code-made prop on six bones; REAR -24. `martin_coils` is now `martin_sweep`, same numbers: it has no coils.
 - Texel densities raised under the floor (Horror) and lowered on the head, jaw and hands (Ephraim) to keep each page within 0.5–2.0
   of its median.
+
+## 2026-12-07, Phase 10 on paper: Providence
+- Nine to make, in the order met: the winged hybrid (the realm's one standard enemy not yet modelled); the Haunter of the Dark, the
+  Terrible Old Man, Simon Orne, Edward Hutchinson, Lilith, the Shunned House entity, the Thing in Curwen's Pits, Joseph Curwen. The
+  ghoul, the cultist, the Being from Beyond, the reanimated corpse and the moon-bog wraith are met there too and already modelled;
+  Medusa's Gorgon (Dunwich) and the allies are not in this phase.
+- Decided by the rule (docs/CREATURE_REVIEWS.md, "Decided (2026-12-07, Phase 10)"): `haunter_storm` becomes `haunter_foetor` and
+  `oldman_bottle` becomes `oldman_tread`, each at the old blow's weight; `haunter_talon`, `oldman_fog`, `oldman_shipmates`,
+  `orne_fan`, `hutchinson_bat`/`_fangs`, `lilith_hymn`, `shunned_mould`, `shunned_elbow` and `curwen_salts` re-staged (numbers kept,
+  lines rewritten); the winged hybrid gets seven own blows (`festival_*`). Each is marked for the author to overturn.
+- Tripo (HD v3.5 and our decimation) for seven; the Haunter (soft, a form's smoking edge) and the Shunned House entity (form over
+  soft) made in code. Lilith's body is drawn without sex, and nothing of her tale's racial caricature is carried into a body or word.
+- The build in two parts: 10a (winged hybrid, Haunter, Old Man, Orne, Hutchinson), 10b (Lilith, the Shunned House entity, the Pit
+  Thing, Curwen). 559 quotations checked against the tales (hplovecraft.com; Wikisource refused that day).

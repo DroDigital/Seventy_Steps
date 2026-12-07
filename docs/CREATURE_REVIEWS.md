@@ -1419,3 +1419,745 @@ changes to a horror's blow** (a cut, a replace, or a re-staging that rewrites it
     rite (the sea rising under the feet); its summons is the lead charm and the prayers, and takes the mind a little, so that
     `tests/foeMovesets.test.ts` counts it from afar (if the engine cannot carry both, the test names its summons: the author's).
 16. **Tripo** for all five; prompts in the sheets.
+
+# Phase 10 on paper: Providence (2026-12-07)
+
+The realm met after Innsmouth (docs/CREATURE_MODELS.md §15: "9 on. The full game by realm in the order it is met: its standard enemies,
+then its horrors; the allies last."; by `bossStanding.ts` the Haunter of the Dark is the next horror met that has no model). Tables
+only: no model, no clip, no code.
+
+**Who is met in Providence.** Searched: the realm's spawn table (`regions.ts`: ghoul 3, cultist 3, winged hybrid 2, Being from Beyond
+1), its places (`poisWaking.ts`: the Curwen Vault, the Starry Wisdom Chapel, the High House, Curwen's Pawtuxet Farm, Copp's Hill
+Warrens, the Yule Festival Crypt; `monumentsWaking.ts`: the Ladd Observatory, the Old Arcade, the Mill on Kingsport Head), its sites
+(`sites.ts`: the lairs of Simon Orne and Edward Hutchinson, the allies Nodens and the Tritons), its wanderers (`wanderers.ts`: the
+ghouls' "burden" and `the_dead_walk`), its lairs (`lairs.ts`: the Shunned House, the Vaults under Red Hook, the Old Captain's House),
+its dungeons (`dungeonsWaking.ts`: Curwen's Catacombs, the Starry Wisdom Church), every entity whose regions name it, and every
+summons of its horrors.
+
+- **One standard enemy to make**: the winged hybrid (`winged_hybrid`, "The Festival"), in the table, both dungeons, all three lairs, the
+  Chapel, the Farm, the Festival Crypt and the Mill. Its sheet: docs/creature_models/winged_hybrid.md.
+- **Standard enemies already modelled** (`public/creatures/models/*.s7m`), needing nothing: the ghoul, the Cthulhu cultist, the Being
+  from Beyond (the table and the places), the reanimated corpse (the wanderers' `the_dead_walk`; raised by Curwen, Orne and
+  Hutchinson) and the moon-bog wraith (called by the Terrible Old Man). Lilith calls the cultist, already modelled.
+- **Eight horrors to make**, in the order met: the Haunter of the Dark (the Starry Wisdom steeple, standing 21), the Terrible Old Man
+  (the Old Captain's House, 24), Simon Orne (his burying ground, 25), Edward Hutchinson (Castle Ferenczy, 26), Lilith (the shrine under
+  Red Hook, 27), the Shunned House entity (its cellar, 29), the Thing in Curwen's Pits (its pit room in Curwen's Catacombs, met on the
+  way to Curwen; no standing of its own, a stationary horror) and Joseph Curwen (his laboratory at the catacombs' end, 30, the realm's
+  boss). Each is below, sections 15 to 22, and in its sheet.
+- **Not of this realm**: the Gorgon of Medusa's Coil stands between them (22) but is Dunwich's.
+- **The allies last** (§15): Nodens and the Tritons (Providence's sites) and Pickman (met in the Dreamlands' Vaults of Zin) wait for the
+  allies' phase.
+
+**The tales.** Read on hplovecraft.com on 2026-12-07 (Wikisource refused the session's requests that day): "The Haunter of the Dark"
+(Weird Tales, 1936), "The Terrible Old Man" (The Tryout, 1921), "The Case of Charles Dexter Ward" (Weird Tales, 1941; Curwen, Orne,
+Hutchinson and the pits), "The Shunned House" (1937), "The Horror at Red Hook" (Weird Tales, 1927; Lilith) and "The Festival" (Weird
+Tales, 1925; the winged hybrids). Every quotation of a tale below and in the nine sheets is from those texts, checked against them by a
+script. The numbers shown are the data's as it stands; a new or re-staged blow's numbers are left to the fair-play contract
+(`bossPace.ts`, `bossPunish.ts`: these horrors are of the middle band) when it is built. The lore rule is the author's of 2026-12-07:
+the tale's words rule where they describe; where they describe almost nothing, fitting invention is allowed and listed. Three of these
+tales describe almost nothing of their horror's body: Simon Orne and Edward Hutchinson are names in letters, and the Thing in the
+Pits is "too palpably unfinished" to be described; much of their sheets is invention, listed. Nothing of "The Horror at Red Hook"'s
+racial caricature is carried into any body or word here.
+
+## 15. The Haunter of the Dark (`haunter_of_the_dark`, "The Haunter of the Dark", named tier, `boss`, the eleventh horror met)
+
+Where the data stands: `named.ts` (sprite winged, palette rubber, scale 4, three eyes, two wings, a magenta glow: a capsule 2.8 m tall
+and 1 m in radius, hovering 2 m; health 1050, damage 40; first phase `haunter_stoop` 2, `haunter_talon` 1, `haunter_snuff` 1,
+`haunter_storm` 1, with `light_dependency` and the arena's four lamps; from half its health `haunter_stoop` 2, `haunter_talon` 1,
+`haunter_snuff` 2, `haunter_wingbeat` 1, `haunter_eclipse` 1, with `light_dependency`); weak to light; its blows in `bossMovesFirst.ts`;
+no summons; Nyarlathotep's avatar (`signatures/nyarlathotep.ts`). It is fought in the steeple of the Starry Wisdom Church
+(`dungeonsWaking.ts`). Its card: "It cannot bear the light, and cannot leave the dark"; its painted frames: "a black bat-winged flier
+with a glowing magenta heart-shaped eye".
+
+### What the tale gives it
+
+- **It is never seen whole.** The watchers on the hill: "Nothing definite could be seen in the candleless night, though some
+  upward-looking spectators thought they glimpsed a great spreading blur of denser blackness against the inky sky—something like a
+  formless cloud of smoke that shot with meteor-like speed toward the east." Blake, at the last: "I see it—coming here—hell-wind—titan
+  blur—black wings—Yog-Sothoth save me—the three-lobed burning eye".
+- **How it goes**: in the church in the dark, "flopping and bumping around in a viscous, altogether dreadful way"; "It had bumped and
+  slithered up into its tenebrous steeple just in time"; "stirrings and bumpings and scrapings in the dark windowless steeple"; and in
+  the air, "the air trembled with a vibration as of flapping wings".
+- **What it leaves**: "bits of yellow stain and patches of what looked like charring"; "an overpowering foetor"; on the ladder to it, "a
+  hot, searing blast beat down against him"; Blake's "hair was badly scorched".
+- **The light**: "they call up something that can't exist in light. Flees a little light, and banished by strong light."; "It could go
+  wherever the darkness reached, but light would always send it fleeing."; "even the feeble light trickling through the
+  grime-blackened, louver-boarded windows was too much for the thing". It darkens its room: two windows "darkened in a crude and hurried
+  way by the stuffing of satin pew-linings and cushion-horsehair". It waits for the dark: "Something, they said, was constantly
+  watching at a door to see if it were dark enough to venture forth."
+- **How it harms**: the mind first: "He seemed to feel a constant tugging at his will"; "The thing is taking hold of my mind"; "I am it
+  and it is I"; "It knows where I am". Its coming: "an utterly unbearable foetor welled forth from the unseen heights, choking and
+  sickening the trembling watchers, and almost prostrating those in the square"; with it "a sudden east-blowing wind more violent than
+  any previous blast snatched off the hats and wrenched the dripping umbrellas of the crowd", and before that "A rising wind blew out
+  most of the candles". Blake was found dead of "electrical shock, or nervous tension induced by electrical discharge".
+- **The storm is not its weapon.** The storm put the city's lights out, and the lightning stood against the thing: "Everything depends
+  on lightning"; the watchers "blessed each flash of lightning".
+- **What it is**: "Is it not an avatar of Nyarlathotep, who in antique and shadowy Khem even took the form of man?"
+- **Not the tale's**: three eyes (it has one, three-lobed); talons; its calling down of lightning.
+- **Body plan**: `soft` with a `form`'s edge, and two wings on bones: a viscous mass of denser blackness whose edges smoke, that never
+  holds one shape; two great black wings; one eye.
+
+### The body the model will have
+
+A "titan blur" of denser blackness (its sheet, docs/creature_models/haunter_of_the_dark.md): a viscous mass that flops and bumps when
+it moves near the floor and is smoke at its edges, so its outline is never sure; out of it two great black wings, whose shape the
+frames give (bat-like membranes on long fingers), the tale only "black wings"; and one eye, "three-lobed" and "burning", its three
+lobes like a clover leaf, in the game's magenta (the tale gives no colour). Yellow stains and charring where it has been. Size and
+capsule kept: "titan" is more than 2.8 m, and the wings open past the capsule as the Hound's do (`model.over`).
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `haunter_stoop` (`dive`: "It stoops from the dark above") | Gap-closer from the air; 2 in both. | Wind-up 30, lunge 7, radius 1, power 1.6, range 3 to 9. | The whole blur, the wings folded back. | None. | None. | "shot with meteor-like speed"; "coming here—hell-wind—titan blur—black wings". | **Keep.** |
+| `haunter_talon` (`grab`: "Its talons reach down from above") | Close punish no guard holds; 1 in both. | Wind-up 28, reach 1.1, height 0.9, power 1.4. | **Re-stage:** the blackness comes down over the investigator, the wings closing about them. | None. | None. | It has no talons in the tale. What reaches the one who comes near it: "a hot, searing blast beat down against him"; "his hair was badly scorched". | **Re-stage**, numbers kept, line rewritten: question 2. |
+| `haunter_snuff`, `haunter_plunge` (`darkness`, then `dive`: "It puts out the light and drops out of the dark at once") | Takes a lamp, then a short drop; 1, then 2. | Snuff wind-up 30; the plunge wind-up 20, lunge 3.5, radius 0.8, power 0.6. | The wings: one beat whose gust puts out the nearest lamp; then the blur drops. | The wings' gust. | The lamp going out. | "A rising wind blew out most of the candles"; "Lights out—God help me."; "watching at a door to see if it were dark enough to venture forth". | **Keep.** |
+| `haunter_storm` (`thunderfall`: "The storm over the hill strikes one mark after another") | Ranged area, once, then a rest; 1, first phase. | Wind-up 40, five marks in 7 m, power 0.9, rest 300. | | | | The storm is not its doing, and its lightning stands against it: "Everything depends on lightning"; the watchers "blessed each flash of lightning". What it sends out over a crowd is its stench: "an utterly unbearable foetor welled forth from the unseen heights, choking and sickening the trembling watchers". | **Replace** by the foetor (`haunter_foetor`, the kit's `toxic_cloud`, at the storm's weight): question 3. |
+| `haunter_wingbeat` (`wind_push`: "Its wings drive you back into the dark") | A shove a guard holds; 1, second phase. | Wind-up 28, arc 70 to -70, push 4, power 0.5. | Both wings, one great beat. | The wings. | The wind. | "the air trembled with a vibration as of flapping wings, and a sudden east-blowing wind more violent than any previous blast". | **Keep.** |
+| `haunter_eclipse` (`closing_walls`: "The dark runs round the steeple's walls, fast") | Area, once, then a long rest; 1, second phase. | Wind-up 44, the rim of 22 m, power 0.85, rest 420. | The blur, spreading out from itself along the floor to the walls. | Its body. | The dark it spreads. | "a great spreading blur of denser blackness"; "It could go wherever the darkness reached". | **Keep**, staged as its own spreading. |
+| `light_dependency` (hook, both phases) and the lamps | Wounded only in lamplight. | | | | | "Flees a little light, and banished by strong light." | **Keep.** |
+
+Read whole. The wings have three blows (the stoop, the gust that snuffs, the wingbeat), the mass two (the coming down over you, the
+spreading dark), and with the replace its stench one. The eye has none: question 4. The light it cannot bear is the fight's whole
+rule, as it is the tale's. One blow is replaced and one re-staged.
+
+**Its arrival.** Today: "The lamps are going out, one by one.", then two falls to black. The tale: "Lights out", and then "the
+three-lobed burning eye". The clip: the dark, then the eye opening in it, its three lobes lighting one after another, then the wings.
+Shots, beats and words kept.
+
+**Its phase change** (half its health). The tale's coming: "a sound of splintering wood", the louver-boarding crashing down, then the
+foetor and the wings. Proposed: its wings thrown open full for the first time, the foetor welling (no new light, no change of body).
+
+**Its fall.** Today: "Light finds it: white eats in from its edges, its wings fray up as smoke, and the burning eye is the last of it."
+The tale: "banished by strong light"; at the end "the anomalous blaze of light near the top of the hill". **Keep.**
+
+**Invented, fitting (the author's rule of 2026-12-07).** The tale shows a blur, black wings and an eye; so:
+
+1. The wings' shape (the frames' membranes on long fingers) and their span.
+2. The eye's three lobes as a clover leaf, and its colour (the game's magenta; the tale says only "burning").
+3. The mass's look: its smoking edge, its slow change of outline, the yellow stain and charring it leaves where it rests.
+4. The coming down over you with the wings closing (the tale's searing blast is the cause it gives).
+5. Every pose, gait and timing of its clips; its stillness, watching, before it moves.
+
+**Words of the game's that part from the tale**, reported and not changed here: the frames' three eyes and "heart-shaped" eye (one
+eye, "three-lobed"); the storm's line, if the storm is replaced.
+
+## 16. The Terrible Old Man (`terrible_old_man`, "The Terrible Old Man", named tier, `caster`, the thirteenth horror met)
+
+Where the data stands: `named.ts` (sprite humanoid, palette bone, scale 1.8, two eyes, a brim, a beard, a cane: a capsule 1.62 m tall
+and 0.32 m in radius; health 1650, damage 43; first phase `summon` 2, `oldman_bottle` 1, `oldman_cutlass` 1; from half his health
+`summon` 1, `oldman_pendulums` 1, `oldman_fog` 1, `oldman_shipmates` 1; both phases call the moon-bog wraith); his blows in
+`bossMovesFirst.ts`. He is fought in the bottle room of his house in Kingsport (`lairs.ts`, "The Old Captain's House"). His card: "He
+speaks to his bottles, and they answer"; his recorded lines (§1, unchanged): "Mind the bottles, stranger. ... They have opinions about
+THIEVES." and "Tell the bottles... I kept my word."; his painted frames: "an old white-haired man in a beige-grey coat and trousers".
+
+### What the tale gives him
+
+- **His body**: "the tall, lean, Terrible Old Man"; "his long white hair and beard"; "a tottering, almost helpless greybeard, who could
+  not walk without the aid of his knotted cane, and whose thin, weak hands shook pitifully" (so the robbers saw him); and at the gate,
+  "the Terrible Old Man leaning quietly on his knotted cane and smiling hideously". His eyes: "Mr. Czanek had never before noticed the
+  colour of that man's eyes; now he saw that they were yellow."
+- **What he was**: "believed to have been a captain of East India clipper ships in his day; so old that no one can remember when he was
+  young"; he "pays for his few necessities at the village store with Spanish gold and silver minted two centuries ago".
+- **His bottles**: "on a table in a bare room on the ground floor are many peculiar bottles, in each a small piece of lead suspended
+  pendulum-wise from a string. And they say that the Terrible Old Man talks to these bottles, addressing them by such names as Jack,
+  Scar-Face, Long Tom, Spanish Joe, Peters, and Mate Ellis, and that whenever he speaks to a bottle the little lead pendulum within
+  makes certain definite vibrations as if in answer."
+- **How he comes**: "he sensed a soft tread or tapping on the walk inside the gate, heard a gentle fumbling at the rusty latch".
+- **How those who came for him died**: "three unidentifiable bodies, horribly slashed as with many cutlasses, and horribly mangled as by
+  the tread of many cruel boot-heels, which the tide washed in"; heard in the night, "certain especially inhuman cries". The tale gives
+  the blows to many: the crew of his bottles, named for the men of a ship.
+- **What frightens**: "Those who have watched the tall, lean, Terrible Old Man in these peculiar conversations, do not watch him
+  again."; "all the dogs barked singularly".
+- **Not the tale's**: a bottle thrown (they are his crew); fog; anything risen from the Moon-Bog.
+- **Body plan**: jointed, on the biped kit: a tall, lean old man stooped over a knotted cane.
+
+### The body the model will have
+
+His sheet (docs/creature_models/terrible_old_man.md): tall and lean, stooped over the knotted cane; long white hair and a long white
+beard, bareheaded; the yellow eyes; thin hands; an old sea-captain's long dark coat of another century, worn and salt-stained, over
+plain clothes (the tale names no clothes: invented, and the frames' beige-grey kept for the shirt and breeches). Tall in the tale and
+short in the capsule: stooped, he stands about 1.75 m, a little over the 1.62 m capsule, as the Hound stands over its own
+(`model.over`); the capsule is kept, so no reach moves (question 5).
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `summon` (the moon-bog wraith) | Summons; 2, then 1. | The library's: wind-up 40. | He lifts a bottle, names its man, and the lead in it swings. | The bottle. | His word. | "addressing them by such names as Jack, Scar-Face, Long Tom, Spanish Joe, Peters, and Mate Ellis"; "makes certain definite vibrations as if in answer". The wraith is the Moon-Bog's, not his crew. | **Keep, re-staged** out of the bottle; what comes is reported: question 6. |
+| `oldman_bottle` (`projectile`, a lob: "He lobs a bottle at where you stand") | Ranged pressure, first phase; 1. | Wind-up 42, one bottle lobbed at 10 m/s, power 0.9. | | | | He talks to his bottles; he would not throw one. What came at the robbers was "the tread of many cruel boot-heels". | **Replace** by the tread (`oldman_tread`, the kit's `quake` drawn narrow toward the investigator, at the bottle's weight): question 7. |
+| `oldman_cutlass` to `_3` (`combo`, three: "As if by many cutlasses: three wide cuts, the last the heaviest") | Close chain; 1, first phase, and the fog's follow. | Wind-ups 20, 12, 24; arcs 90 to -90, back, then 120 to -120; power 0.8, 0.8, 1.5. | His knotted cane swung, and the glint of many blades along its arc. | None. | None. | "horribly slashed as with many cutlasses". | **Keep**, staged on the cane and the crew's blades. |
+| `oldman_pendulums` (`projectile_fan`: "The pendulums swing out of the bottles, three, slow and heavy") | Ranged pressure, second phase; 1. | Wind-up 48, three leads 36 degrees apart at 8 m/s, power 0.7. | He speaks to the bottles on their table; three leads swing out on their strings. | The bottles. | His word. | "whenever he speaks to a bottle the little lead pendulum within makes certain definite vibrations as if in answer". The leads leaving the bottles are not the tale's. | **Keep**, invented, fitting (listed). |
+| `oldman_fog` (`teleport`, then the cutlasses: "He is out of the fog behind you, and the cutlasses with him") | Repositioning, second phase; 1. | Wind-up 30. | **Re-stage:** no fog: he is simply there behind, leaning on the cane; its tapping is the tell. | | | "a soft tread or tapping on the walk inside the gate"; "leaning quietly on his knotted cane and smiling hideously". | **Re-stage**, numbers kept, line rewritten: question 8. |
+| `oldman_shipmates` (`eruption`: "His shipmates rise where they are marked about you") | Area, second phase; 1. | Wind-up 34, three marks at 1.6 to 2.6 m, delay 50, power 1.3. | **Re-stage:** the crew's boot-heels come down on the marks, unseen; he strikes the floor once with the cane. | The cane on the floor. | The crew's tread. | "horribly mangled as by the tread of many cruel boot-heels". | **Re-stage**, numbers kept, line rewritten. |
+
+Read whole. His cane has two (the cutlasses swung after it, the floor struck for the boot-heels), his voice one (the summons by name),
+his bottles one (the pendulums), his crew three (the cutlasses, the tread, the boot-heels); his tapping is the return. His hands strike
+nothing: the tale shows them shaking. His yellow eyes are his arrival. One blow is replaced, two re-staged.
+
+**His arrival.** Today: chains, a cork, a creak. The tale: "talking childishly to his bottles with pendulums", then at the gate
+"smiling hideously", the eyes yellow. The clip: bent over a bottle at the table, speaking to it; he turns on his cane, smiles, and the
+eyes are yellow. Shots, beats and words kept.
+
+**His phase change** (half his health). Proposed: he straightens from his stoop and the shaking leaves his hands (invented, fitting:
+the feeble old man was what the robbers saw).
+
+**His fall.** Today: he does not die; "he goes back into the Kingsport fog, and the pendulums ring on without him". The tale leaves him
+living ("the Terrible Old Man took no interest at all"). **Keep**; the fog is the game's.
+
+**Invented, fitting (the author's rule of 2026-12-07).**
+
+1. His dress: the old sea-captain's long dark coat, the frames' beige-grey under it; bareheaded.
+2. The bottle he lifts to call his man, and the leads swung out of the bottles as the pendulums' blow.
+3. The crew's blades seen only as glints along the cane's arc; their boot-heels unseen.
+4. The tread running along the floor at the investigator.
+5. His straightening at the phase change; every pose, gait and timing.
+
+**Words of the game's that part from the tale**, reported and not changed here: the death lore's pendulums "named for a captain of his
+old ship" (the tale's names are a crew's: "Jack, Scar-Face, Long Tom, Spanish Joe, Peters, and Mate Ellis"; he was the captain); the
+frames' short man (the tale: "tall, lean"); the fog of his fall.
+
+## 17. Simon Orne (`simon_orne`, "The Case of Charles Dexter Ward", named tier, `caster`, the fourteenth horror met)
+
+Where the data stands: `named.ts` (sprite humanoid, palette charcoal, scale 2.1, two eyes, a brim, a coat: a capsule 1.89 m tall and
+0.38 m in radius; health 1700, damage 48; first phase `orne_salts` 2, `orne_thrust` 1, `summon` 1, `orne_riposte` 1; from 40% of his
+health `orne_fan` 2, `orne_thrust` 1, `orne_vanish` 1, `orne_circle` 1, `orne_flasks` 1; the first phase calls the reanimated corpse);
+his blows in `bossMovesMiddle.ts`. He is fought on his burying ground (`world/places/orne.ts`, a Salem burying ground with his leaden
+jars of "Custodes" and "Materia" before the tomb house). His card: "Who was in Salem, and is in Boston"; his recorded lines: "Orne? Yes.
+Or Jedediah. ... The name hardly matters. The face is borrowed in any case." and "Another name gone. ... I shall find another."; his
+frames: "a pale, white-faced bald man in a black coat and black trousers".
+
+### What the tale gives him
+
+- **Nothing of his body.** He is a name in letters and records: "Simon Orne lived in Salem until 1720, when his failure to grow visibly
+  old began to excite attention. He thereafter disappeared, though thirty years later his precise counterpart and self-styled son
+  turned up to claim his property."; "Simon Orne and his supposed son were one and the same person"; at the last, in Prague, "the evil
+  old man called Josef Nadek, who had dwelt in it alone ever since anyone could remember".
+- **His craft**: his letter to Curwen: "doe not call up Any that you can not put downe"; "Ask of the Lesser, lest the Greater shall not
+  wish to Answer, and shall commande more than you"; "I have not y e Chymicall art to followe Borellus"; the papers Ward kept, "the
+  Hutchinson cipher and Orne formulae and diagrams". The craft they share is the raising: "call up the Shape of any dead Ancestour from
+  the Dust".
+- **His end**: "the total wrecking of a house by night in the oldest quarter of Prague".
+- **Not the tale's**: every blow of his body (the tale shows none), the bolts, the card's Boston (Salem and Prague), the borrowed face of
+  his recorded line.
+- **Body plan**: jointed, on the biped kit: a man.
+
+### The body the model will have
+
+Wholly invented, fitting (his sheet, docs/creature_models/simon_orne.md): a lean man of Salem who does not age, of middle years, pale
+(the frames' "white-faced"), the head shaven under a plain black hat with a low brim (the frames' bald man and the gear's brim); a long
+black coat of the early 1700s, plain as Salem wore it, black waistcoat and breeches, dark stockings, plain shoes; a smallsword at his
+hip (a gentleman of that century) and a satchel of leaden jars at his side. In the capsule as it stands.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `orne_salts` (`projectile`, two: "Two jars of salts, thrown close together") | Ranged pressure, first phase; 2. | Wind-up 40, two jars 6 degrees apart at 12 m/s, r 0.35, power 0.9. | His left hand, two small leaden jars from the satchel. | The palm. | The throw. | The salts are the tale's; their throwing is not. | **Keep**, invented, fitting. |
+| `orne_thrust` (`sweep`, narrow: "A duellist's thrust, straight and far") | Quick close blow at length; 1 in both, and the vanish's follow. | Wind-up 18, reach 1.8, arc 10 to -10, power 1. | The smallsword, his right hand. | | | None. | **Keep**, invented, fitting. |
+| `orne_riposte` to `_3` (`combo`, three) | Close chain, first phase; 1. | Wind-ups 26, 12, 26; power 0.8, 0.8, 1.5. | The smallsword: parry, riposte, cut. | | | None. | **Keep**, invented, fitting. |
+| `summon` (the reanimated corpse) | Summons, first phase; 1. | The library's. | He strews salts from a jar on the ground and speaks over them; the dead man stands up out of them. | The jar. | The words. | "call up the Shape of any dead Ancestour from the Dust"; "doe not call up Any that you can not put downe". | **Keep**, staged on the salts. |
+| `orne_fan` (`projectile_fan`, five: "Five bolts in a narrow fan") | Ranged pressure, second phase; 2. | Wind-up 44, five 36 degrees across at 12 m/s, power 0.7. | **Re-stage:** a handful of salts flung from his palm in a fan, each grain-cloud burning as it flies. | The palm. | The fling. | Nothing he shoots; the salts are the tale's. | **Re-stage**, numbers kept, line rewritten (no bolts): question 10. |
+| `orne_vanish` (`teleport`, then the thrust: "He steps out of Salem's past at your side and thrusts") | Repositioning, second phase; 1. | Wind-up 28. | He is gone, and back beside you. | | | "He thereafter disappeared, though thirty years later his precise counterpart and self-styled son turned up". | **Keep.** |
+| `orne_circle` (`eruption`, a ring: "A conjuring circle is drawn about you, and you are in it") | Area, second phase; 1. | Wind-up 30, six marks on a ring of 3 m, delay 44, power 1.3. | The point of the smallsword drawn through the air, the circle answering on the ground. | The sword's point. | The diagram. | "Orne formulae and diagrams". | **Keep.** |
+| `orne_flasks` (`mortar`: "Flasks thrown high over any cover") | Ranged area, once, then a rest; 1, second phase. | Wind-up 46, three flasks lobbed, pools 1.3 m, rest 360. | Both hands, three flasks thrown high. | The palms. | The throw. | "I have not y e Chymicall art to followe Borellus": a chemist's flasks, invented. | **Keep**, invented, fitting. |
+
+Read whole. His sword hand has three (the thrust, the riposte, the circle drawn), his other hand three (the jars, the salts flung,
+the flasks), his words one (the dead raised from the salts); his vanishing is his tale's one act. All but the summons are invented under
+the author's rule: the tale shows nothing he does with his body. One blow is re-staged.
+
+**His arrival.** Today: a page turned, two vanishings, runes. Kept; the clip: he stands at the altar of jars and is gone and back twice.
+
+**His phase change** (40% of his health). Proposed: he takes the smallsword from its scabbard in the first phase and it stays drawn; at
+the change he opens the satchel and shakes salts into his palm (invented).
+
+**His fall.** Today: "The names he wore come off him a line at a time, like a signature struck through." The tale: his house in Prague
+wrecked by night, he gone. **Keep** (the death lore says so: "from its hints").
+
+**Invented, fitting (the author's rule of 2026-12-07).** Almost all of him:
+
+1. His whole body and dress (a lean, ageless man of Salem in the plain black of the early 1700s; the shaven head and brim the frames').
+2. The smallsword and every blow of it (the thrust, the riposte, the circle drawn with its point).
+3. The satchel of leaden jars (the jars of his burying ground), the jars thrown, the salts flung, the flasks.
+4. Every pose, gait and timing of his clips.
+
+**Words of the game's that part from the tale**, reported: the card's "is in Boston" (Prague); the recorded line's "The face is
+borrowed" (the tale: his own face, unaged).
+
+## 18. Edward Hutchinson (`edward_hutchinson`, "The Case of Charles Dexter Ward", named tier, `caster`, the fifteenth horror met)
+
+Where the data stands: `named.ts` (sprite robed, palette charcoal, scale 2.2, two eyes, a cowl: a capsule 1.98 m tall and 0.44 m in
+radius; health 1750, damage 51; first phase `hutchinson_bolt` 2, `hutchinson_bat` 1, `summon` 1, `hutchinson_castle` 1; from 40% of his
+health `hutchinson_fan` 1, `hutchinson_ray` 1, `hutchinson_bat` 2, `hutchinson_arc` 1; the first phase calls the reanimated corpse); his
+blows in `bossMovesMiddle.ts`. He is fought in the ward of Castle Ferenczy (`world/places/hutchinson.ts`: the donjon on its crag, the
+dig, the sarcophagus, the leaden jars, the laboratory lit violet). His card: "A wizard raised out of his own salts"; his recorded lines:
+"Barons write to me from Transylvania. ... I wonder what they would make of YOU." and "Gather my ashes, if you dare. ... I have risen
+from less."; his frames: "a figure in a long black hooded cloak with the face hidden".
+
+### What the tale gives him
+
+- **Nothing of his body.** In Salem-Village: "Hutchinson had a house well out toward the woods, and it was not altogether liked by
+  sensitive people because of the sounds heard there at night. He was said to entertain strange visitors, and the lights seen from his
+  windows were not always of the same colour. The knowledge he displayed concerning long-dead persons and long-forgotten events was
+  considered distinctly unwholesome". At the trials: "fortie Witches and the Blacke Man were wont to meete in the Woodes behind Mr.
+  Hutchinson's house". In 1928 he is the master of Castle Ferenczy, "whose master was so badly spoken of by peasants and soldiery
+  alike", with "a career already so long as to antedate all common memory".
+- **His work, in his own letter**: "Must digg deeper and have less Hearde"; "M. got me y e Sarcophagus of y e Five Sphinxes from y e
+  Acropolis where He whome I call'd up say'd it wou'd be, and I have hadde 3 Talkes with What was therein inhum'd"; "It will be ripe in
+  a yeare's time to have up y e Legions from Underneath"; and he signs "Nephren-Ka nai Hadoth".
+- **His end**: "a titan explosion in the Transylvanian mountains east of Rakus, and the utter extirpation with all its inmates of the
+  ill-regarded Castle Ferenczy".
+- **Not the tale's**: every blow of his body; a bat and its teeth (the tale's night-feeding is Curwen's: "roved abroad as a vampire by
+  night"); being raised from his own salts (he never died: "O. and I have hadd these 150 yeares more than you").
+- **Body plan**: jointed, on the biped kit: a cloaked man.
+
+### The body the model will have
+
+Wholly invented, fitting (his sheet, docs/creature_models/edward_hutchinson.md): the frames' long black hooded cloak, the hood up, a
+gaunt, ageless face in its shadow, close-cut grey beard; under the cloak the dark clothes of an old-world nobleman of no clear century,
+a heavy ring; his hands long and pale. In the capsule as it stands.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `hutchinson_bolt`, `_bolt_2` (`projectile`, two in a row) | Ranged pressure, first phase; 2. | Wind-ups 34 then 14; 13 m/s; power 0.9, then 0.6. | His right hand thrown out, then the left: a light of one colour, then of another. | The palms. | The cast. | "the lights seen from his windows were not always of the same colour". | **Keep**, invented, staged on the lights. |
+| `hutchinson_bat`, `hutchinson_fangs` (`teleport`, then `bite`: "He comes out of the air beside you, teeth first") | Repositioning and a quick punish; 1, then 2. | Wind-up 26; the bite wind-up 16, reach 1.2, lunge 1, power 1.1. | **Re-stage:** no bat and no teeth: he steps out of the dark beside you, and his hand strikes at the throat. | | | None: the tale gives him no beast's shape and no teeth. | **Re-stage**, numbers kept, line rewritten: question 12. |
+| `summon` (the reanimated corpse) | Summons, first phase; 1. | The library's. | He opens a leaden jar of the "Materia" and speaks; the dead man stands. | The jar. | The words. | "He whome I call'd up"; "3 Talkes with What was therein inhum'd". | **Keep.** |
+| `hutchinson_castle` (`eruption`, a rain of flame: "His castle falls about you in fire and stone") | Ranged area, first phase; 1. | Wind-up 30, six marks in 6 m, delay 44, power 1.3. | Both hands raised; the castle's stone and fire fall. | The castle. | His raising of the hands. | "a titan explosion ... and the utter extirpation"; "Must digg deeper". | **Keep.** |
+| `hutchinson_fan` (`projectile_fan`, four) | Ranged pressure, second phase; 1. | Wind-up 42, four 30 degrees across, power 0.7. | Both hands spread, four lights. | The palms. | The cast. | As the bolts. | **Keep**, invented. |
+| `hutchinson_ray` (`beam`: "He takes long aim") | Ranged punish, second phase; 1. | Wind-up 60, shot 26, power 1.4. | His right arm held out, the light gathering in the hand. | The palm. | The cast. | As the bolts. | **Keep**, invented. |
+| `hutchinson_arc` (`sweep_beam`: "The beam sweeps from his right, far past you") | Ranged area, once, then a rest; 1, second phase. | Wind-up 44, arc 110 to -40, length 18, power 1.2. | The beam swept with his arm. | The palm. | The cast. | As the bolts. | **Keep**, invented. |
+
+Read whole. His hands carry the lights (five blows) and the strike at the throat; his words the dead; his castle its fall. Everything
+of his body is invented under the author's rule, but the lights of changing colour are the tale's, and the raising. One blow pair is
+re-staged.
+
+**His arrival.** Today: ash on the wind, a thunderclap, ash gathering into a man. The card's "raised out of his own salts" is the
+game's; the arrival is kept as it is (the clip: he stands up out of the ash, the hood falling into place).
+
+**His phase change** (40%). Proposed: the light in his hands changes colour (invented; the tale's lights "not always of the same
+colour").
+
+**His fall.** Today: "Rakus comes down on him: he bursts from the heart out in fire and stone". The tale: "a titan explosion".
+**Keep.**
+
+**Invented, fitting (the author's rule of 2026-12-07).**
+
+1. His whole body and dress (the frames' hooded cloak; the face, the beard, the ring, the clothes under it).
+2. Every blow of his hands, and their light changing colour from blow to blow.
+3. The jar he opens to call the dead; every pose, gait and timing.
+
+**Words of the game's that part from the tale**, reported: the card's "raised out of his own salts"; the field note's "known for his
+skill with a pendulum" (the pendulums are the Terrible Old Man's); his recorded line "Barons write to me from Transylvania" (he is the
+Baron); the bat.
+
+## 19. Lilith (`lilith`, "The Horror at Red Hook", named tier, `caster`, the sixteenth horror met)
+
+Where the data stands: `named.ts` (sprite humanoid, palette bone, scale 2.1, two eyes, a magenta glow, horns, "a slender woman": a
+capsule 1.89 m tall and 0.29 m in radius; health 1900, damage 50; first phase `lilith_embrace` 1, `lilith_curse` 2, `summon` 1,
+`lilith_talons` 1; from half her health `lilith_hymn` 2, `lilith_embrace` 1, `summon` 1, `lilith_step` 1, `lilith_rite` 1,
+`lilith_waters` 1; both phases call the cultist); her blows in `bossMovesMiddle.ts`. She is fought in the shrine at the end of the vaults
+under Red Hook (`lairs.ts`), by the canal. Her card: "The bride of Red Hook"; her recorded lines: "Kneel, little sleeper. ... The cellar
+has been waiting for a bride." and "Even darkness has a door. ... I go home."; her frames: "a very thin, pale, bald, nude-looking
+humanoid with red eyes".
+
+### What the tale gives her
+
+- **Her body**, every time "a thing": "the insane titter of a naked phosphorescent thing which swam into sight, scrambled ashore, and
+  climbed up to squat leeringly on a carved golden pedestal in the background"; "the leprous limbs of phosphorescent Lilith";
+  "the abominable naked phosphorescent thing that had squatted on the carved golden throne". Her voice is the titter: "the thing
+  tittered and pawed at the bedding"; "The phosphorescent thing tittered again".
+- **How she moves**: she swims, scrambles, climbs, squats; then "now strode insolently bearing in its arms the glassy-eyed corpse of the
+  corpulent old man"; and at the last "After it raced the naked, tittering, phosphorescent thing".
+- **How she harms**: on the ship, "It was murder—strangulation—but one need not say that the claw-mark on Mrs. Suydam's throat could
+  not have come from her husband's or any other human hand"; then "upon the white wall there flickered for an instant in hateful red a
+  legend"; "The open porthole, just before he turned on the lights, was clouded for a second with a certain phosphorescence".
+- **Her rite**: "the blood of stainless childhood" she is bathed in; "anointed its feet with red"; the procession: "forming at once into
+  a ceremonial procession, the nightmare horde slithered away in quest of the sound"; the hymn sung to her, "Gorgo, Mormo,
+  thousand-faced moon, look favourably on our sacrifices!"; "Lilith, Great Lilith, behold the Bridegroom!" Her place: "Somewhere dark
+  sticky water was lapping at onyx piers"; "the shivery tinkle of raucous little bells".
+- **Her worshippers**: "several dark men bearing a long burden"; "The strange dark men danced in the rear".
+- **Not the tale's**: horns; a woman's shape named as such (the tale says "thing"; the name and the rite are a bride's); red eyes; a
+  thrown curse.
+- **Body plan**: jointed, on the biped kit: a gaunt, naked thing that squats and strides.
+
+### The body the model will have
+
+Her sheet (docs/creature_models/lilith.md): a gaunt, naked thing in a woman's long shape, its body drawn without sex (no breast,
+nothing between the legs: the tale's "thing"), its skin "leprous", scabbed and flaking in patches, and phosphorescent, a cold
+green-white glow from within; bald; the hands long, ending in claws; the face lean and leering, the eyes dark and wet; the feet stained
+red to the ankle ("anointed its feet with red"). No horns (question 14). About 1.85 m in the 1.89 m capsule.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `lilith_embrace` (`grab`: "Her embrace is wide") | Close punish no guard holds; 1 in both, and the step's follow. | Wind-up 26, reach 1.6, arc 60 to -60, power 1.4. | Both arms, closing; the claw at the throat. | None. | None. | "strode insolently bearing in its arms the glassy-eyed corpse"; "strangulation"; "the claw-mark on Mrs. Suydam's throat". | **Keep.** |
+| `lilith_curse` (`projectile`, slow and large) | Ranged pressure, first phase; 2. | Wind-up 34, one at 11 m/s, r 0.5, power 1. | Her right hand flung out; a clot of her own glow. | The palm. | The fling. | Nothing thrown in the tale; her glow is the tale's: "clouded for a second with a certain phosphorescence". | **Keep**, invented, staged as her phosphorescence: question 15. |
+| `lilith_talons` to `lilith_tear` (`combo`, three: "Talons from one side, then the other, then she tears in") | Close chain, first phase; 1. | Wind-ups 20, 14, 30; power 0.9, 0.9, 1.5; the tear's lunge 2.2. | The claws, left and right; then the leap at the throat. | None. | None. | "the claw-mark ... could not have come from her husband's or any other human hand"; "After it raced the naked, tittering, phosphorescent thing". | **Keep.** |
+| `summon` (the cultist) | Summons; 1 in both. | The library's. | She titters, and they come. | | | "several dark men"; "The strange dark men danced in the rear". The cultist is the game's (the Cthulhu cult). | **Keep**; the summoned's name reported. |
+| `lilith_hymn` (`projectile_fan`, seven: "The hymn goes out in a wide fan of seven") | Ranged pressure, second phase; 2. | Wind-up 48, seven 100 degrees across at 10 m/s, power 0.8. | **Re-stage:** her arms raised and the hymn sung to her goes out from her in a fan. | The raised hands. | The hymn. | "Gorgo, Mormo, thousand-faced moon, look favourably on our sacrifices!" | **Re-stage**: the line names the hymn's words. |
+| `lilith_step` (`teleport`, then the embrace: "She is at your back with her arms open") | Repositioning, second phase; 1. | Wind-up 24. | She goes down into the black water and comes up out of it behind you. | | | "a naked phosphorescent thing which swam into sight, scrambled ashore". | **Keep**, staged on the water. |
+| `lilith_rite` (`procession`: "The rite's rows come out three deep, a gap in each") | Area, once, then a rest; 1, second phase. | Wind-up 44, three rows, power 0.95, rest 360. | She strides; the procession goes out from her in rows. | Her. | The procession. | "forming at once into a ceremonial procession, the nightmare horde slithered away". | **Keep.** |
+| `lilith_waters`, `_burst` (`vortex`, then a burst: "The black water under Red Hook draws you in") | Ranged pull and its punish, once, then a long rest; 1, second phase. | Pull 3.2 m/s within 10 m; the burst radius 4, power 1.5; rest 420. | She crouches at the water's edge, her hands in it; the burst, she rises out of it. | The water. | Her. | "Somewhere dark sticky water was lapping at onyx piers"; the pedestal that sank "to undreamable gulfs of lower Tartarus". | **Keep.** |
+
+Read whole. Her arms have the embrace, her claws the chain, her hands the glow and the hymn, her body the stride of the rite and the
+swim of the step, the water the drawing. Her titter is in every wind-up, and her arrival's voice. One blow is re-staged.
+
+**Her arrival.** Today: red, a match, a chant, embers, a bell. The tale: the bells, the titter, the thing swimming into sight,
+scrambling ashore, climbing to squat on the pedestal. The clip: she comes up out of the water, scrambles onto the quay and squats on the
+pedestal, leering; the titter; then she stands. Shots, beats and words kept.
+
+**Her phase change** (half her health). The tale's turn: "there came the daemoniac rattle and wheeze of a blasphemous organ". Proposed:
+she straightens and strides, as the horde formed to the organ (no change of body).
+
+**Her fall.** Today: "She goes over with it into the black water, sinking from the feet, her phosphorescence going out." The tale: the
+pedestal "careened from its onyx base into the thick waters below". **Keep.**
+
+**Invented, fitting (the author's rule of 2026-12-07).**
+
+1. Her body drawn without sex, a woman's long shape (the tale's "naked" and "thing", the game's bride).
+2. The glow's colour (cold green-white), the dark wet eyes, the scabbed patches of the leprous skin.
+3. Her curse as a clot of her glow; her hands raised for the hymn.
+4. Every pose, gait and timing of her clips.
+
+**Words of the game's that part from the tale**, reported: the field note's "whom Suydam brought from the East to marry" (Suydam is the
+bridegroom the horde hails; she is not brought by him); the frames' horns and red eyes.
+
+## 20. The Shunned House entity (`shunned_house_entity`, "The Shunned House", named tier, `stationary_horror`, the eighteenth horror met)
+
+Where the data stands: `named.ts` (sprite blob, palette fungus, scale 3, one eye, a green glow: a capsule 1.69 m tall and 0.84 m in
+radius; health 1950, damage 53; first phase `shunned_mould` 2, `shunned_nitre` 1, `shunned_elbow` 1, `shunned_vapour` 1; from half its
+health `shunned_nitre` 2, `shunned_mould` 2, `shunned_elbow` 1, `shunned_vapour` 1, `shunned_fungus` 1, `shunned_tremor` 1, with
+`darkness`); weak to fire; its blows in `bossMovesMiddle.ts`. It is fought in the cellar of the Shunned House (`lairs.ts`). Its card:
+"Under the cellar, the pale growth feeds"; its arrival's words: "The mould on the cellar floor is the shape of a man." and "It is warm
+in here. Nothing here should be warm."; its frames: "a pale pink, lumpy, cloud-like mass with a single green eye".
+
+### What the tale gives it
+
+- **Two parts.** What is seen above the floor: "Out of the fungus-ridden earth steamed up a vaporous corpse-light, yellow and diseased,
+  which bubbled and lapped to a gigantic height in vague outlines half-human and half-monstrous, through which I could see the chimney
+  and fireplace beyond. It was all eyes—wolfish and mocking—and the rugose insect-like head dissolved at the top to a thin stream of mist
+  which curled putridly about and finally vanished up the chimney." What lies below it: "a kind of semi-putrid congealed jelly with
+  suggestions of translucency"; "like a mammoth soft blue-white stovepipe doubled in two, its largest part some two feet in diameter";
+  "the unthinkable abnormality whose titan elbow I had seen".
+- **On the floor**: "a sort of cloudy whitish pattern on the dirt floor—a vague, shifting deposit of mould or nitre"; "this patch bore an
+  uncanny resemblance to a doubled-up human figure"; "a kind of thin, yellowish, shimmering exhalation rising from the nitrous pattern
+  toward the yawning fireplace". The fungi: "the white fungous growths which occasionally sprang up in rainy summer weather from the
+  hard earth floor"; they "became slightly phosphorescent"; cut, "a viscous yellow ichor to ooze from the white fungi". And the
+  roots: "queer contours assumed by certain of the sinuous tree-roots that thrust their way into the cellar".
+- **How it harms**: it drinks the living: something "sucked his breath" at night; "the four deceased persons all unaccountably
+  lacking in blood"; "the sharp teeth of a glassy-eyed, half-visible presence"; the uncle's "My breath, my breath!" and "a personal
+  sensation of choking, as if some pervasive presence had spread itself through his body and sought to possess itself of his vital
+  processes". Seen at work: "a seething, dimly phosphorescent cloud of fungous loathsomeness, enveloping and dissolving to an abhorrent
+  plasticity the one object to which all my attention was focussed"; the man it took "reached out dripping claws to rend me"; it left "a
+  pool of greenish grease".
+- **Its end**: acid, not fire ("ignoring the flame-thrower"): "The blinding maelstrom of greenish-yellow vapour which surged
+  tempestuously up from that hole"; "the hideous roar which at the same time came from some disordered water-pipe or gas main
+  underground"; and after, "all the strange fungi had withered to a kind of harmless greyish powder".
+- **Not the tale's**: one green eye ("all eyes"); tendrils of mould.
+- **Body plan**: a `form` (the vapour: corpse-light, eyes, mist) over a `soft` part (the elbow of jelly that comes up through the
+  floor), and the nitre's figure on the ground.
+
+### The body the model will have
+
+Its sheet (docs/creature_models/shunned_house_entity.md): on the floor, the whitish nitre in the shape of a doubled-up man, the white
+fungi about it; out of it the yellow corpse-light, a vapour that bubbles and laps up in a vague half-human outline, see-through, set
+with many wolfish eyes, its rugose, insect-like head dissolving at the top into a thread of mist that curls away; under the floor, the
+elbow of blue-white jelly, shown only when it heaves up through the earth. No single green eye. The vapour rises far above the
+capsule, which is kept (its width is the fight's, docs/DECISIONS.md round 56).
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `shunned_mould` (`tentacle_burst`: "The mould's tendrils sweep round and far") | Wide close punish; 2 in both. | Wind-up 34, reach 2.6, arc 120 to -120, power 1.2. | **Re-stage:** the vapour laps out round it low over the floor, enveloping. | None. | None. | No tendrils in the tale. "bubbled and lapped to a gigantic height"; "enveloping and dissolving to an abhorrent plasticity". | **Re-stage**, numbers kept, line rewritten. |
+| `shunned_nitre` (`pool`: "The nitre spreads under you and burns") | Ground denial; 1, then 2. | Wind-up 34, a pool of 2 m for 360 frames. | The nitre's figure spreading out from under the vapour. | The floor. | The nitre. | "a vague, shifting deposit of mould or nitre". That it burns is the game's. | **Keep.** |
+| `shunned_elbow` (`grab`: "The kneeling shape reaches out with a long arm") | Close punish no guard holds; 1 in both. | Wind-up 32, reach 1.5, radius 0.6, power 1.4. | **Re-stage:** the titan elbow heaves up through the earth at the investigator and folds down on them. | The floor. | None. | "like a mammoth soft blue-white stovepipe doubled in two"; "titan elbow". | **Re-stage**, numbers kept, line rewritten. |
+| `shunned_vapour` (`toxic_cloud`, one great cloud) | Area denial, once, then a long rest; 1 in both. | Wind-up 48, one cloud of 3.6 m drifting 0.6 m/s, rest 480. | The exhalation rising from the nitre and drifting after the investigator. | The nitre. | Its breath. | "a kind of thin, yellowish, shimmering exhalation rising from the nitrous pattern"; something "sucked his breath". | **Keep**, staged as the breath-drinking vapour. |
+| `shunned_fungus` (`eruption`, a ring: "The fungus bursts in a ring about you") | Area, second phase; 1. | Wind-up 32, six marks at 2 to 5 m, delay 46, power 1.3. | The white fungi springing up and bursting. | The floor. | The fungi. | "the white fungous growths which occasionally sprang up"; "a viscous yellow ichor to ooze from the white fungi". | **Keep.** |
+| `shunned_tremor` (`quake`: "The cellar floor heaves out from it") | Area wave, second phase; 1. | Wind-up 34, a wave at 6 m/s to 12 m, power 1.1. | The great body under the floor heaving; the ground rolls out from it. | The floor. | Its body. | "the hideous roar which at the same time came from some disordered water-pipe or gas main underground". | **Keep.** |
+| `darkness` (hook, second phase) | The cellar's light fails. | | | | | Its own light is the light the narrator sees by: "a light brighter than the glow of the fungi". | **Keep.** |
+
+Read whole. The vapour has two (the lapping, the drifting breath), the eyes none (question 18), the buried body two (the elbow, the
+heaving floor), the floor two (the nitre, the fungi). Two blows are re-staged; nothing is cut.
+
+**Its arrival.** Today: "The mould on the cellar floor is the shape of a man."; "It is warm in here. Nothing here should be warm."; spores.
+The tale: the doubled-up figure in the nitre, then the exhalation, then the corpse-light steaming up. The clip: the nitre's figure on the
+floor, a thin yellow exhalation rising from it, then the vapour lapping up to its height and its eyes opening. Words kept.
+
+**Its phase change** (half its health). Proposed: the vapour's eyes all open at once and its light goes dim and yellow (the `darkness`
+hook); the floor heaves once.
+
+**Its fall.** Today: acid; "It hisses yellow, shrinks back down into its pit, and the fungus about it goes to grey powder." The tale:
+the same. **Keep.**
+
+**Invented, fitting (the author's rule of 2026-12-07).**
+
+1. The elbow's rising through the floor in the fight (the tale finds it by digging).
+2. The vapour's lapping as its close blow; the floor's heaving as its tremor.
+3. The eyes' count and their placing in the vapour; every pose and timing.
+
+**Words of the game's that part from the tale**, reported: its weakness to fire (the tale's end is acid, the flame-thrower ignored as
+useless; the field note's "Fire and acid were not wasted" stands); the frames' single green eye.
+
+## 21. The Thing in Curwen's Pits (`curwen_pit_thing`, "The Case of Charles Dexter Ward", named tier, `stationary_horror`, met in Curwen's Catacombs before Curwen)
+
+Where the data stands: `named.ts` (`canonLooks: false`; sprite blob, palette flesh, scale 2.4, three eyes, three tentacles: a capsule
+1.68 m tall and 0.86 m in radius; health 900, damage 30; `pit_reach` and `pit_thrash`, no phases); its blows in `bossMovesMiddle.ts`. It
+is fought in the pit room of Curwen's Catacombs (`dungeonsWaking.ts`, room `pits`, "THE PITS"). Its field note: "Down in the pits
+beneath Pawtuxet the failed answers to Curwen's questions are kept in the dark. One of them is not a failure, which is why it is
+chained."; its frames: "a pinkish-tan lumpy mound with a gaping hole on top and tentacles at its base".
+
+### What the tale gives it
+
+- **Where it is**: "the brick-faced top of a cylindrical well perhaps a yard and a half in diameter and devoid of any ladder"; the thing
+  at the bottom "of the narrow shaft, which must have been from twenty to twenty-five feet below the stone floor"; "He knew that what he
+  had seen could never climb up the slippery walls".
+- **What it does**: "something dark was leaping clumsily and frantically up and down at the bottom of the narrow shaft"; "that sound of
+  blind, futile scrambling and slippery thumping"; "Whatever the things were, they could not lie down in their cramped spaces; but must
+  have crouched and whined and waited and feebly leaped"; its voice, "the wailing changed suddenly to a series of horrible yelps"; its
+  teeth, "the sound of crunching teeth" on the dropped torch.
+- **What it is**: "It was like some of the carvings on the hellish altar, but it was alive. Nature had never made it in this form, for it
+  was too palpably unfinished. The deficiencies were of the most surprising sort, and the abnormalities of proportion could not be
+  described."; "entities which Ward called up from imperfect salts"; starving.
+- **Not the tale's**: chains (the field note's); tentacles (the frames'); its pink (the tale: "something dark").
+- **Body plan**: jointed limbs on a `soft` trunk: an unfinished body in its well's mouth.
+
+### The body the model will have
+
+Its sheet (docs/creature_models/curwen_pit_thing.md): `canonLooks` is false and the tale will not describe it, so the frames fill in
+where the tale is silent and give way where it speaks. A dark, lumpy, unfinished trunk, crouched and too big for its well, the colour
+of old flesh gone grey with the salts' bluish dust ("something dark" over the frames' pinkish-tan); the frames' "gaping hole on top"
+its mouth, ringed with teeth; their "tentacles at its base" as limbs never finished: three of unequal length, one with a half-made hand,
+one a stump, one too long and boneless at its end. No eyes where eyes should be (the frames' three, set wrong: two together low on
+one side, one high on the other). It rises from the well's mouth to its chest. In the capsule as it stands.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `pit_reach` (`grab`: "Something in the pit reaches up a long way") | Close punish no guard holds. | Wind-up 36, reach 1.8, power 1.4. | It leaps up in its well and the long limb seizes; the teeth after. | None. | None. | "leaping clumsily and frantically up and down"; "the sound of crunching teeth". | **Keep**, staged on the leap. |
+| `pit_thrash` (`tentacle_burst`: "It thrashes about the pit's mouth") | Wide close punish. | Wind-up 28, reach 2.4, arc 100 to -100, power 1.2. | Its unfinished limbs flailed round the well's mouth. | None. | None. | "blind, futile scrambling and slippery thumping". | **Keep.** |
+
+Read whole. Its long limb and teeth have one, its other limbs one; its voice none (question 20). Nothing changes.
+
+**Its arrival** (it has no scene of its own): the whining from the pit, then the yelps as the light falls on it (the tale's order).
+**Its fall.** Today: "it sinks back into its pit in lumps, crumbling to the salts it was raised from". **Keep.** (The death lore's
+"the formula that raised them put them down" is the game's: Willett never opened the other pits.)
+
+**Invented, fitting (the author's rule of 2026-12-07).** The tale says it cannot be described; so almost all of it:
+
+1. Its whole body: the trunk, the limbs' number and lengths, the mouth on top, the eyes set wrong (on the frames, where they do not part
+   from the tale).
+2. Its colour (dark, dusted with the salts) and its teeth's ring.
+3. Every pose and timing; its leaping in place as its idle.
+
+**Words of the game's that part from the tale**, reported: the field note's chain.
+
+## 22. Joseph Curwen (`joseph_curwen`, "The Case of Charles Dexter Ward", named tier, `boss`, the nineteenth horror met, the realm's lord)
+
+Where the data stands: `named.ts` (sprite humanoid, palette sand, scale 2.1, two eyes, a tricorn, a coat: a capsule 1.89 m tall and
+0.38 m in radius; health 2200, damage 70, kept at 5 to 11 m; first phase `curwen_formula` 1, `curwen_salts` 1, `summon` 1, `curwen_rise`
+1, `curwen_pyre` 3; from half his health `curwen_fan` 2, `curwen_lance` 1, `summon` 1, `curwen_rise` 1, `curwen_vaults` 2,
+`curwen_salts` 1, `curwen_echo` 2; from a fifth `curwen_lance` 2, `curwen_fan` 1, `curwen_invocation` 1, `curwen_scythe` 2, `curwen_pyre`
+2, with `camera_warp`; the first two phases call the reanimated corpse); his blows in `bossMovesMiddle.ts`. He is fought in the
+laboratory at the end of Curwen's Catacombs. His card: "The man who would not stay dead"; his recorded lines: "You should have stayed
+in your bed. ... I do not suffer the curious." and "You cannot unmake what has already died. ... I was dust before you were born."; his
+frames: "a gentleman in an olive colonial coat, knee breeches, stockings and buckled shoes, with a white wig".
+
+### What the tale gives him
+
+- **His body**, in his portrait: "the subject was a spare, well-shaped man with dark-blue coat, embroidered waistcoat, black satin
+  small-clothes, and white silk stockings, seated in a carved chair"; "When the head came out it was observed to bear a neat Albemarle
+  wig, and to possess a thin, calm, undistinguished face"; "that lean, pallid visage"; "a slight scar or pit in the smooth brow above the
+  right eye". Alive in Providence: "the slim, deceptively young-looking figure with its yellow hair and slight stoop"; "the first odd
+  thing about Joseph Curwen was that he did not seem to grow much older than he had been on his arrival". His voice: "his deep, hollow
+  voice".
+- **His craft**: the salts ("call up the Shape of any dead Ancestour from the Dust"); the formulae, the archaic symbol called "Dragon's
+  Head" for raising and the "Dragon's Tail" for putting down; at the farm, "a great shaft of light shooting into the sky from some
+  aperture in the roof of that cryptical stone building"; at the end, "a series of cabbalistic motions with his forefingers as his
+  deep, hollow voice, now unconcealed by feigned hoarseness, bellowed out the opening words of a terrible formula", "PER ADONAI ELOIM,
+  ADONAI JEHOVA, ADONAI SABAOTH, METRATON".
+- **His hands**: Hutchinson to him: "you still have strong Handes and Knife and Pistol, and Graves are not harde to digg, nor Acids loth
+  to burne"; Willett to him: "when you had strangled and hidden him". By night: "roved abroad as a vampire by night", "a lean, lithe,
+  leaping monster with burning eyes which fastened its teeth in the throat or upper arm and feasted ravenously".
+- **What answers him**: in 1771, "vague ground rumblings so marked that the candlesticks tottered on the mantelpiece"; "Then the flaming
+  thing burst into sight"; the voice in the sky, "deep and musical; powerful as a bass organ".
+- **His end**: "Joseph Curwen now lay scattered on the floor as a thin coating of fine bluish-grey dust."
+- **Not the tale's**: the olive coat and the tricorn (the frames'); bolts.
+- **Body plan**: jointed, on the biped kit: a slim man of the 1700s.
+
+### The body the model will have
+
+The portrait's man (his sheet, docs/creature_models/joseph_curwen.md): spare and slim, a slight stoop; a dark-blue coat of the 1740s,
+an embroidered waistcoat, black satin breeches, white silk stockings, buckled shoes; the neat Albemarle wig; a thin, calm, pallid face,
+undistinguished, with the small scar or pit above the right eye. No tricorn. In the capsule as it stands.
+
+| Blow (built on) | Job | Numbers | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `curwen_formula` (`projectile`, two spread: "Two bolts of the Formula") | Ranged pressure, first phase; 1. | Wind-up 44, two 30 degrees apart at 13 m/s, power 0.9. | Both forefingers, the cabbalistic motions; the formula spoken. | The forefingers' tips. | The words. | "cabbalistic motions with his forefingers"; the formula. That it flies is the game's. | **Keep**, staged on the forefingers. |
+| `curwen_salts` (`mortar`, five: "The jars of salts are thrown high") | Ranged area, once, then a rest; 1 in the first two. | Wind-up 46, five lobbed, pools 1.1 m, rest 360. | **Re-stage:** five flasks of acid thrown high. | The palms. | The throw. | He would not throw the salts he raises from; Hutchinson gives him "Acids loth to burne". | **Re-stage** as acid, numbers kept, line rewritten: question 22. |
+| `curwen_pyre` (`conflagration`, four spokes: "Fire runs out of him in a cross") | Area, once, then a long rest; 3, then 2. | Wind-up 40, eight marks on four spokes to 10 m, power 0.9, rest 420. | His forefingers pointed down; the fire runs out from his feet. | The ground at his feet. | The formula. | "Then the flaming thing burst into sight"; the fire is not his in the tale. | **Keep**, invented, fitting. |
+| `curwen_rise`, `curwen_dust` (`teleport`, then a ring: "He rises from the salts beside you, and they blast out") | Repositioning and close punish; 1 in the first two. | Wind-up 28; the ring wind-up 34, radius 3.4, power 0.7. | He falls to his salts and stands up out of them beside you; they blow out round him. | His salts. | His rising. | "call up the Shape of any dead Ancestour from the Dust"; he was raised from his own. | **Keep.** |
+| `summon` (the reanimated corpse) | Summons; 1 in the first two. | The library's. | His forefingers over a heap of salts; a dead man stands. | The salts. | The formula. | "call up the Shape of any dead Ancestour from the Dust". | **Keep.** |
+| `curwen_fan`, `_fan_2` (`projectile_fan`, five then four) | Ranged pressure; 2, then 1. | Wind-up 46 then 16; power 0.7 then 0.35. | The forefingers again, the two columns of the formula. | The fingertips. | The words. | As the formula. | **Keep**, invented. |
+| `curwen_lance` (`beam`: "The lance of the Formula strikes where you stood") | Ranged punish; 1, then 2. | Wind-up 48, shot 22, power 1.4. | His arm raised; the shaft of light comes down where he points. | Above. | The formula. | "a great shaft of light shooting into the sky from some aperture in the roof". | **Keep**, staged on the shaft. |
+| `curwen_vaults` (`cave_in`: "The vaults come down about the pillars nearest you") | Area, once, then a rest; 2, second phase. | Wind-up 46, four marks at the pillars, rest 360. | He stamps; the catacomb's vaults shake. | The pillars. | The rumbling of what answers him. | "vague ground rumblings so marked that the candlesticks tottered on the mantelpiece". | **Keep.** |
+| `curwen_echo` (`rebound`: "Two bolts off the catacomb walls") | Ranged, once, then a rest; 2, second phase. | Wind-up 40, two bolts, two bounces each. | The forefingers. | The fingertips. | The words echoing. | "the black noisome corridor whose vaulting echoed ceaselessly with that dull and hideous whine". | **Keep**, invented. |
+| `curwen_invocation` (`roar`: "\"Y'AI 'NG'NGAH\": the invocation takes the mind") | The mind; 1, last phase. | Wind-up 30, 16 frames, range 14. | His deep, hollow voice; the forefingers. | The mouth. | The words. | The Dragon's Head: "Y'AI 'NG'NGAH"; "his deep, hollow voice". | **Keep.** |
+| `curwen_scythe` (`sweep_beam`, two arms) | Ranged area, once; 2, last phase. | Wind-up 50, two beams back to back over 140 degrees, power 1.2, rest 300. | Both arms swept out from his chest, the shaft of light split in two. | The hands. | The formula. | As the lance. | **Keep**, invented. |
+| `camera_warp` (hook, last phase) | The mind. | | | | | "the awful voice which no hapless hearer will ever be able to forget". | **Keep.** |
+
+Read whole. His forefingers carry the formula (five blows, the tale's one act of his hands at the end), his voice the invocation, his
+salts the rising and the dead, the place what answers him (the vaults, the shaft of light), his hands the acids. He has no close blow
+of the hands, though the tale gives him "strong Handes" and the vampire's leap (question 23). One blow is re-staged.
+
+**His arrival.** Today: a ghost's sound, a violet flash, embers, a wail. The tale: "his deep, hollow voice", the forefingers. The clip:
+he turns from his table, raises his forefingers, and the voice speaks. Words kept.
+
+**His phase changes.** At half: the shaft of light comes down through the vault (the tale's shaft); at a fifth: the voice from above
+and the warp ("powerful as a bass organ"). No change of body.
+
+**His fall.** Today: "He greys, falls in from the head down, and is a little of that dust on the floor." The tale: "a thin coating of
+fine bluish-grey dust". **Keep.**
+
+**Invented, fitting (the author's rule of 2026-12-07).**
+
+1. The formula's bolts, fans, echo and beams flying from his forefingers (the formula and the motions are the tale's; that they fly is
+   the game's).
+2. The fire that runs from his feet.
+3. The flasks of acid thrown.
+4. His coat's cut and colour beyond the portrait's words (the 1740s' cut); every pose, gait and timing.
+
+**Words of the game's that part from the tale**, reported: the frames' olive coat, tricorn and buckled shoes (the portrait's coat is
+dark blue; buckled shoes are kept, the least the century implies); the field note's "the boy he had made himself resemble" (the tale:
+"through some trick of atavism the physical contours of Joseph Curwen had found precise duplication").
+
+---
+
+## For the author to decide (Phase 10)
+
+Where the rule (the tale's words where it describes; fitting invention where it describes almost nothing) gives a clear answer I
+recommend it. As in Phase 9, each open one carries the answer I would give.
+
+**The Haunter of the Dark**
+
+1. **Its body**: a soft blur of denser blackness, smoking at its edges, two great black wings on bones, one three-lobed burning eye; never
+   one sure outline (*recommended*: the tale's "titan blur—black wings ... the three-lobed burning eye"). Or the frames' bat-winged flier
+   seen whole. **Open:** the wings' shape and the eye's colour, which the tale does not give; I would take the frames' membranes and keep
+   the game's magenta.
+2. **`haunter_talon`**: re-staged as the blackness coming down over the investigator, the wings closing (*recommended*), numbers kept,
+   its line rewritten without talons.
+3. **`haunter_storm`**: replaced by its foetor (`haunter_foetor`, the kit's `toxic_cloud` at the storm's weight, first phase;
+   *recommended*: the tale's lightning is against it, and its stench is what it sends over a crowd). Or kept as the place's storm, with
+   no gesture of its own (as `martin_spray`). **Open:** whether lightning should hurt it, as the tale's watchers hoped; a mechanic, so I
+   would leave it.
+4. **The eye has no blow** (*recommended*): it opens on every wind-up as the tell, and its sanity aura is its stare; no new blow.
+
+**The Terrible Old Man**
+
+5. **His body**: tall and lean, stooped over the knotted cane, long white hair and beard, bareheaded, the yellow eyes; an old
+   sea-captain's long coat (invented); standing about 1.75 m over the 1.62 m capsule, which is kept (*recommended*). Or the capsule
+   raised to the tale's "tall": a change to the fight's measures.
+6. **The summons**: kept, re-staged out of his bottles: he names a man of his crew, the lead swings, and what comes is the game's
+   wraith, a thing of mist (*recommended*; that the bestiary calls it a Moon-Bog wraith is reported). Or cut, its weight to the
+   boot-heels; or a creature of his own crew, a new creature and so a later phase.
+7. **`oldman_bottle`**: replaced by the crew's tread (`oldman_tread`, the kit's `quake` drawn narrow at the investigator, at the
+   bottle's weight; *recommended*: he does not throw his bottles, and the tale's harm is "the tread of many cruel boot-heels").
+8. **`oldman_fog`** re-staged without fog, the cane's tapping its tell, and **`oldman_shipmates`** re-staged as the crew's boot-heels
+   (*recommended*; numbers kept, lines rewritten). The cutlasses kept on his cane; the pendulums kept, invented.
+
+**Simon Orne**
+
+9. **His body**: invented, fitting: a lean, ageless man of Salem in the plain black of the early 1700s, the frames' pale face and
+   shaven head under a low-brimmed hat, a smallsword, a satchel of leaden jars (*recommended*). **Open:** his age. The tale has him
+   unaging in Salem and "the evil old man" in Prague; I would make him of middle years.
+10. **His blows**: all kept as invented, fitting (the tale shows nothing he does with his body), the summons on the tale's raising,
+    and **`orne_fan`** re-staged as salts flung from his palm in place of bolts (*recommended*; numbers kept, line rewritten).
+
+**Edward Hutchinson**
+
+11. **His body**: the frames' long black hooded cloak, a gaunt ageless face in its shadow (*recommended*, invented, fitting).
+12. **`hutchinson_bat` and `hutchinson_fangs`**: re-staged without the bat and the teeth: he steps out of the dark beside you and his
+    hand strikes at the throat (*recommended*: the tale gives him no beast's shape; its vampire is Curwen). Or kept as the game has
+    them, invented.
+13. **His lights**: the bolts, the fan, the ray and the arc kept, invented, staged as "the lights ... not always of the same colour"
+    (*recommended*).
+
+**Lilith**
+
+14. **Her body**: a gaunt, naked, leprous, phosphorescent thing in a woman's long shape, drawn without sex, clawed, bald; no horns and no
+    red eyes (*recommended*: the tale's "thing" and its "leprous limbs"; the horns and red eyes are the frames' alone).
+15. **`lilith_curse`** kept as a clot of her own glow (invented), and **`lilith_hymn`** re-staged as the hymn sung to her, "Gorgo,
+    Mormo, thousand-faced moon", going out from her raised arms (*recommended*). Her titter is her voice in every wind-up, no new blow.
+16. **Her summons**: the cultists as her "dark men" (*recommended*; the summoned's name reported).
+
+**The Shunned House entity**
+
+17. **Its body**: the yellow corpse-light, half-human, all eyes, its insect-like head going to mist, rising from the nitre's doubled-up
+    figure; the blue-white elbow heaving up through the floor for its blow; no single green eye (*recommended*). A `form` and a `soft`
+    part.
+18. **`shunned_mould`** re-staged as the vapour lapping round, **`shunned_elbow`** as the titan elbow (*recommended*; numbers kept, lines
+    rewritten). The eyes have no blow; the breath-drinking is the vapour's cloud. Its weakness to fire is reported, not changed.
+
+**The Thing in Curwen's Pits**
+
+19. **Its body**: an unfinished thing from imperfect salts: dark, lumpy, its limbs of the wrong number and length, a ring of teeth, the
+    frames' mouth on top and limbs at the base kept as its deficiencies, their pink given up for the tale's "dark" (*recommended*).
+20. **Its blows**: both kept, staged on the leap and the flailing (*recommended*); its whining and yelps its voice, no cry blow.
+
+**Joseph Curwen**
+
+21. **His body**: the portrait's: the dark-blue coat, the embroidered waistcoat, the black satin small-clothes, the white silk
+    stockings, the Albemarle wig, the thin pallid face with the scar above the right eye, a slight stoop; no tricorn (*recommended*).
+22. **`curwen_salts`**: re-staged as flasks of acid (*recommended*: "nor Acids loth to burne"; he raises from his salts and would not
+    throw them). Or kept, invented.
+23. **No close blow of the hands** (*recommended*: none added; he keeps his distance as the game has him). **Open:** the tale's vampire's
+    leap, "fastened its teeth in the throat", could be his close punish in place of a fan; I would leave it for the author.
+
+**The winged hybrid** (its sheet)
+
+24. **Its body**: a beast big enough to be ridden (the tale's mounts), not the frames' small round body: "not altogether crows, nor
+    moles, nor buzzards, nor ants, nor vampire bats, nor decomposed human beings", on membranous wings and webbed feet (*recommended*).
+    The capsule kept.
+25. **Its six blows**, all invented and fitting (the tale gives it no harm: it is tame), in place of the library's grab and dive; its
+    thrown blow a buzzard's retch (*recommended*).
+
+**All nine**
+
+26. **Tripo**: seven bodies generated with Tripo AI from the tales' words (the hybrid, the Terrible Old Man, Simon Orne, Edward
+    Hutchinson, Lilith, Joseph Curwen on the biped kit, the Thing in the Pits on bones of our own), as in Phase 9; the Haunter and the
+    Shunned House entity built in code (`soft` and `form`), as the Unnamable and the Colour were (*recommended*). The prompts are in the
+    sheets.
+27. **The build in two parts**, in the order met (*recommended*): **10a** the winged hybrid, the Haunter of the Dark, the Terrible Old
+    Man, Simon Orne, Edward Hutchinson; **10b** Lilith, the Shunned House entity, the Thing in Curwen's Pits, Joseph Curwen.
+
+## Decided (2026-12-07, Phase 10)
+
+The author: "continue with the next phase", having left every earlier phase's choices to the rule and to my recommendations. So the
+recommended parts stand and each open one is settled as its question says I would settle it. Nothing is built yet. **Marked ¶ are the
+changes to a horror's blow** (a cut, a replace, or a re-staging that rewrites its line), the author's to overturn (§14).
+
+1. **The Haunter** is a blur of denser blackness, smoking at the edges, two black wings (the frames' membranes), one three-lobed
+   burning eye in the game's magenta.
+2. ¶ **`haunter_talon` is re-staged**: the blackness comes down over you, the wings closing; numbers kept, line rewritten.
+3. ¶ **`haunter_storm` is replaced by `haunter_foetor`** (`toxic_cloud`, at the storm's weight, first phase). Lightning does not hurt it.
+4. **The eye** has no blow: it opens on each wind-up.
+5. **The Terrible Old Man** is tall and lean, stooped on his cane, white-haired and bearded, bareheaded, yellow-eyed, in an old
+   captain's coat; about 1.75 m over the kept capsule (`model.over`).
+6. **His summons** stays, re-staged out of the bottles; the wraith's name reported.
+7. ¶ **`oldman_bottle` is replaced by `oldman_tread`** (`quake`, narrow, at the bottle's weight).
+8. ¶ **`oldman_fog` is re-staged** (no fog; the cane's tapping), ¶ **`oldman_shipmates` is re-staged** (the crew's boot-heels); the
+   cutlasses on the cane and the pendulums kept.
+9. **Simon Orne** is a lean, ageless man of Salem of middle years, in plain black, the shaven head under a low brim, a smallsword and a
+   satchel of jars.
+10. ¶ **`orne_fan` is re-staged** as salts flung in a fan; his other blows kept as invented.
+11. **Edward Hutchinson** wears the frames' hooded cloak over a gaunt, ageless face.
+12. ¶ **`hutchinson_bat` and `hutchinson_fangs` are re-staged**: out of the dark, the hand at the throat; no bat, no teeth.
+13. **His lights** are kept, staged as lights of changing colour.
+14. **Lilith** is a gaunt, naked, leprous, phosphorescent thing in a woman's long shape, drawn without sex, clawed and bald; no horns,
+    no red eyes.
+15. ¶ **`lilith_hymn` is re-staged** as the hymn to her; `lilith_curse` kept as her glow; the titter her voice.
+16. **Her summons** stays; the cultists her dark men.
+17. **The Shunned House entity** is the corpse-light vapour, all eyes, over the nitre's figure, with the elbow of jelly under the floor;
+    no single eye.
+18. ¶ **`shunned_mould` and ¶ `shunned_elbow` are re-staged** (the vapour lapping; the titan elbow). Fire reported.
+19. **The Thing in the Pits** is an unfinished, dark, lumpy body with limbs of the wrong number and length and a ring of teeth.
+20. **Its two blows** are kept.
+21. **Joseph Curwen** is the portrait's man; no tricorn.
+22. ¶ **`curwen_salts` is re-staged as acid**.
+23. **No close blow** is added to Curwen.
+24. ¶ **The winged hybrid** is a mount of six kinds on membranous wings and webbed feet; its library grab and dive replaced by six own
+    blows (its sheet), as §10 asks of every standard enemy.
+25. **Its retch** is kept, invented.
+26. **Tripo** for seven; the Haunter and the Shunned House entity in code.
+27. **The build**: 10a (the hybrid, the Haunter, the Old Man, Orne, Hutchinson), then 10b (Lilith, the Shunned House entity, the Thing
+    in the Pits, Curwen).
