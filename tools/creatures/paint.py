@@ -218,6 +218,21 @@ def to_palette(rgb, glow, colours=128):
     return np.array(palette, np.uint8), idx.astype(np.uint8)
 
 
+def matter(lod, pal, idx):
+    """The colour the body is made of as its page has it (the meta's `matter`: a model that has one is drawn as painted, not toned by
+    its sprite's colour, render/models/modelViews.ts):
+    the page under each triangle's middle, weighed by the triangle's area, the middle half by brightness averaged, as the sprites'
+    REVIEWED_MATTER is measured (data/reviewedLook.ts)."""
+    p, t, uv = lod['pos'], lod['tris'], lod['uv']
+    area = np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1)
+    at = uv[t].mean(1)
+    h, w = idx.shape
+    rgb = pal[idx[np.clip(((1 - at[:, 1]) * h).astype(int), 0, h - 1), np.clip((at[:, 0] * w).astype(int), 0, w - 1)], :3] / 255.0
+    order = np.argsort(rgb @ [0.299, 0.587, 0.114])
+    mid = order[len(order) // 4: len(order) * 3 // 4]
+    return [round(float(v), 3) for v in (rgb[mid] * area[mid, None]).sum(0) / area[mid].sum()]
+
+
 def pages(mod, sk, lods, work, redo=False):
     """The creature's pages: [(skin name, palette, indices)]. Kept in the work folder until asked for again."""
     cache = os.path.join(work, 'pages.npz')

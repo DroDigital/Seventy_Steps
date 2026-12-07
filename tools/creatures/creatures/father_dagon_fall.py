@@ -22,8 +22,13 @@ from father_dagon_clips import FEET, GAME, U, bowed, forth, legs
 ZERO = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
 
 
+WIDE = 0.56  # (his own lengths)
+
+
 def about(sk, mod, keys, wide, high, ahead):
-    """`keys` with both palms set `wide` of his middle, `high` up and `ahead` (his own lengths): the arms as about a great stone."""
+    """`keys` with both palms set `wide` of his middle, `high` up and `ahead` (his own lengths): the arms as about a great stone. Never
+    nearer his middle than WIDE: each clawed hand is as long as a man is tall, and two so near would close through each other."""
+    wide = max(wide, WIDE)
     keys = place(mod, sk, keys, 'L', 'palmL', [wide * U, high * U, ahead * U])
     return place(mod, sk, keys, 'R', 'palmR', [-wide * U, high * U, ahead * U])
 

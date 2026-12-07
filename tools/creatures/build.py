@@ -49,8 +49,11 @@ def build_mesh(mod, work, alt=None):
     import mesh_alt
     t = time.time()
     step = getattr(mod, 'STEP', STEP)  # a small body (a swarm's rat) asks a finer grid of its own
-    field, origin = sdf.field_of(clay, step)
-    points, quads = sdf.surface_nets(field, origin, step)
+    if hasattr(mod, 'body'):  # a body given whole (generated with Tripo AI: tripo.py), not grown from clay
+        points, quads = mod.body()
+    else:
+        field, origin = sdf.field_of(clay, step)
+        points, quads = sdf.surface_nets(field, origin, step)
     log(f'  clay: {len(points)} points, {len(quads)} quads ({time.time() - t:.1f} s)')
     extra_tris = getattr(mod, 'EXTRA_TRIS', 0)
     if 'mesh' in alt:
@@ -248,6 +251,8 @@ def main():
         pages = paint.pages(mod, sk, lods, work, redo='paint' in redo)
         meta['pages'] = [s7m.page_block(blob, name, pal, tex) for name, pal, tex in pages]
         meta['skins'] = {name: [i] for i, (name, _, _) in enumerate(pages)}
+        if getattr(mod, 'OWN_MATTER', False):  # its page's own colour (paint.matter): the game draws it as painted, not toned by its sprite's
+            meta['matter'] = paint.matter(lods[0], *pages[0][1:])
 
     import keykit
     clips = keykit.bake(mod, sk, work, redo='clips' in redo)

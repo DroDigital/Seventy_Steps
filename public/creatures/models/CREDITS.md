@@ -15,3 +15,11 @@ downloads are fetched by `tools/creatures/fetch.py` into a work folder and never
 
 Licence page read: https://docs.ambientcg.com/license/ ("All ambientCG assets are provided under the Creative Commons CC0 1.0
 Universal License"; no credit is required). The author's painted frames (public/creatures/reviewed) are the game's own art.
+
+## Generated with Tripo AI (2026-12-07)
+
+- `father_dagon.s7m`: body generated with Tripo AI on the author's account from the tale's words (text to model, task
+  01a24fc9-8fb2-78fa-9fff-fa416e8de2e0; rigged by Tripo, task 01a24fd3-9d4e-740c-a0a1-c81762063f04). Decimated, re-skeletoned,
+  repainted and animated in this repository (docs/creature_models/father_dagon.md).
+- `mother_hydra.s7m`: the same (text to model, task 01a24fd3-99b1-7496-b74f-098318080b07; rigged, task
+  01a24fd6-7110-72cd-a359-6e9aea1b8f93; docs/creature_models/mother_hydra.md).

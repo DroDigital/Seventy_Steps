@@ -47,8 +47,8 @@ def bowed(sk, mod, b, low=0.0):
     k = dict(held(b), hips=(0.0, -0.2 * U, -0.08 * U), hips_rot=(50 + 4 * low, 0, 0), spine=(12, 0, 0), chest=(12 + 6 * low, 0, 0), neck=(14, 0, 0),
              head=(10, 0, 0), jaw=(8, 0, 0), wristL=(-60, 0, 0), wristR=(-60, 0, 0), curlL=(8,), curlR=(8,), thumbL=(4,), thumbR=(4,),
              elbowL=(0.9, 0.3, -0.3), elbowR=(-0.9, 0.3, -0.3), kneeL=(3.0, 0, 1), kneeR=(-3.0, 0, 1))
-    k = place(mod, sk, k, 'L', 'palmL', [0.2 * U, 0.03 * U, 0.45 * U])
-    return place(mod, sk, k, 'R', 'palmR', [-0.2 * U, 0.03 * U, 0.45 * U])
+    k = place(mod, sk, k, 'L', 'palmL', [0.5 * U, 0.03 * U, 0.5 * U])  # (wide apart: his clawed hands are each as long as a man is tall)
+    return place(mod, sk, k, 'R', 'palmR', [-0.5 * U, 0.03 * U, 0.5 * U])
 
 
 def forth(sk, mod, b):
@@ -56,8 +56,8 @@ def forth(sk, mod, b):
     between them: so they pass before them)."""
     k = dict(held(b), hips=(0.0, -0.09 * U, -0.03 * U), hips_rot=(24, 0, 0), spine=(6, 0, 0), chest=(6, 0, 0), neck=(7, 0, 0), head=(4, 0, 0), jaw=(8, 0, 0),
              wristL=(-30, 0, 0), wristR=(-30, 0, 0), curlL=(8,), curlR=(8,), elbowL=(0.9, 0.3, -0.3), elbowR=(-0.9, 0.3, -0.3), kneeL=(1.4, 0, 1), kneeR=(-1.4, 0, 1))
-    k = place(mod, sk, k, 'L', 'palmL', [0.4 * U, 0.34 * U, 0.56 * U])
-    return place(mod, sk, k, 'R', 'palmR', [-0.4 * U, 0.34 * U, 0.56 * U])
+    k = place(mod, sk, k, 'L', 'palmL', [0.55 * U, 0.45 * U, 0.7 * U])
+    return place(mod, sk, k, 'R', 'palmR', [-0.55 * U, 0.45 * U, 0.7 * U])
 
 
 def idle(sk, mod):
@@ -168,8 +168,8 @@ def speak(sk, mod):
     """His words' loop, laid by his voice's loudness (modelPlayer.ts `voice`): the wide lips parting and the heavy jaw working, the throat
     under it swelling, slow as his recorded voice is."""
     c = Clip('speak', 72, loop=True, base=mod.base(sk))
-    for f, gape, throat in ((0, 0, 0), (10, 15, 3), (22, 5, 1), (34, 18, 4), (48, 7, 1), (60, 13, 3), (72, 0, 0)):
-        c.key(f, ease='smooth', jaw=(gape, 0, 0), neck=(-throat, 0, 0), head=(-0.4 * gape, 0, 0))
+    for f, gape, throat, turn in ((0, 0, 0, 0), (10, 22, 3, 5), (22, 8, 1, 2), (34, 26, 4, -6), (48, 10, 1, -3), (60, 20, 3, 4), (72, 0, 0, 0)):
+        c.key(f, ease='smooth', jaw=(gape, 0, 0), neck=(-throat, 0.5 * turn, 0), head=(-0.4 * gape, turn, 0))  # (the great head swung slowly as he speaks)
     return c
 
 

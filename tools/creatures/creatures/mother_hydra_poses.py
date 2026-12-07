@@ -13,6 +13,7 @@ import numpy as np
 from biped_blow import held, point
 
 FLARE = {'L': -1.0, 'R': 1.0}  # a gill's frill stood out from the neck: its yaw's sign
+SPLAY = np.array([0.08, 0.0, 0.06])  # on all four the feet a little wider and further on: the heels clear of the haunches
 
 
 def rest(b):
@@ -29,13 +30,14 @@ def gills(keys, flare, throat=0.0):
 
 def four(b, low=0.0, head=0.0, wide=0.0):
     """Down on all four as a frog sits: the haunches back and low between the splayed knees, the long arms propped straight before the
-    feet, the palms flat, and the head low before her (where the game opens it: systems/hurt.ts, a stooped colossus's head zone).
+    feet, the palms flat and wide apart (each webbed paw is as long as a man is tall), and the head low before her (where the game opens
+    it: systems/hurt.ts, a stooped colossus's head zone).
     `low`: the haunches lower still by that much; `head`: the head lifted by that many degrees; `wide`: the hands further apart."""
     k = rest(b)
-    k.update(hips=(0.0, -0.42 - low, -0.3), hips_rot=(44.0, 0.0, 0.0), spine=(14.0, 0.0, 0.0), chest=(14.0, 0.0, 0.0),
+    k.update(hips=(0.0, -0.32 - low, -0.24), hips_rot=(32.0, 0.0, 0.0), spine=(10.0, 0.0, 0.0), chest=(10.0, 0.0, 0.0),
              neck=(-26.0 - head * 0.4, 0.0, 0.0), head=(-26.0 - head * 0.6, 0.0, 0.0),
-             kneeL=(1.0, 0.0, 0.45), kneeR=(-1.0, 0.0, 0.45),
-             handL=(0.3 + wide, 0.095, 0.46), handR=(-0.3 - wide, 0.095, 0.46), elbowL=(0.4, 0.0, -1.0), elbowR=(-0.4, 0.0, -1.0),
+             kneeL=(1.0, 0.0, 0.45), kneeR=(-1.0, 0.0, 0.45), footL=k['footL'] + SPLAY, footR=k['footR'] + SPLAY * [-1.0, 1.0, 1.0],
+             handL=(0.5 + wide, 0.095, 0.5), handR=(-0.5 - wide, 0.095, 0.5), elbowL=(0.4, 0.0, -1.0), elbowR=(-0.4, 0.0, -1.0),
              wristL=(-18.0, 0.0, 0.0), wristR=(-18.0, 0.0, 0.0), curlL=(4.0,), curlR=(4.0,), thumbL=(4.0,), thumbR=(4.0,))
     return {n: np.asarray(v, float) for n, v in k.items()}
 
@@ -55,7 +57,7 @@ def yawed(f, ch):
             ch[n] = spun(ch.v(n), a)
 
 
-def way(a, b, t=0.5, hands=(0.5, 0.52, 0.44)):
+def way(a, b, t=0.5, hands=(0.62, 0.52, 0.44)):
     """Between standing and all four (either way): every channel `t` of the way from `a` to `b`, but the paws out before her and
     wide of the knees, so that they come round the legs and not through them."""
     out = {}

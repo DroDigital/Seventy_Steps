@@ -1,158 +1,169 @@
 # Mother Hydra
 
-Phase 8 (docs/CREATURE_MODELS.md §15), by §12's method and her decided table (docs/CREATURE_REVIEWS.md §12, decided 2026-12-06 under
-the author's rule, "everything should be highly lore accurate", and amended by him on 2026-12-07: "If literally nothing-almost nothing
-is described in the tale for either aesthetics or attacks, movements, etc. you may invent things but only if they are fitting"). A
-colossus, 10.5 m; one fight with Father Dagon (`src/systems/seaBosses.ts`). Her files: `tools/creatures/creatures/mother_hydra*.py`
-(the body, its clay, its poses, its clips, its blows, its stagger and fall, its page), her blows' data in `src/data/bossMovesDream.ts`,
-her children's arms in `src/render/strikeArms.ts`, her stoop's hook in `src/render/models/modelPlayer.ts`.
+A colossus, 10.5 m; one fight with Father Dagon (`src/systems/seaBosses.ts`). Remade on 2026-12-07 at the author's word ("The bosses
+look ridiculous and not even scary, it's a lovecraftian horror soulslike experience after all..... Try to use Tripo AI for them."):
+**her body was generated with Tripo AI on the author's account on 2026-12-07** (text to model, task
+`01a24fd3-99b1-7496-b74f-098318080b07`, model `01a24fd4-de9f-7328-a9ed-4b419a94e095`; rigged by Tripo, task
+`01a24fd6-7110-72cd-a359-6e9aea1b8f93`, model `01a24fd6-d22d-7e53-ac47-109d1a4c14e4`), from the tale's words alone, and is no longer
+grown from clay (`mother_hydra_clay.py` is gone). Her files: `tools/creatures/creatures/mother_hydra.py` (the skeleton fitted to that
+body), `_paint.py`, `_poses.py`, `_clips.py`, `_blows.py`, `_fall.py`; shared with Father Dagon: `tools/creatures/tripo.py`,
+`tripo_body.py`, `glb_plain.mjs`, `tripo_paint.py`. Her blows' data: `src/data/bossMovesDream.ts` (unchanged).
 
-## The tale, the sprite and the model
+## The tale's words
 
-**The tale's words** ("The Shadow over Innsmouth", written 1931). Of her, one sentence, Zadok Allen's:
-
-> "...the children shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct..."
-
-Nothing else is said of her: no shape, no size, no deed. She is what the Deep Ones "all come from", so she is given the body the tale
-gives her kind, the narrator's sight of them on the Rowley road:
+Of her, one sentence, Zadok Allen's ("The Shadow over Innsmouth"): "...the children shud never die, but go back to the Mother Hydra an'
+Father Dagon what we all come from onct..." She is what the Deep Ones "all come from", so she has the body the tale gives her kind:
 
 > "I think their predominant colour was a greyish-green, though they had white bellies. They were mostly shiny and slippery, but the
 > ridges of their backs were scaly. Their forms vaguely suggested the anthropoid, while their heads were the heads of fish, with
 > prodigious bulging eyes that never closed. At the sides of their necks were palpitating gills, and their long paws were webbed. They
-> hopped irregularly, sometimes on two legs and sometimes on four. I was somehow glad that they had no more than four limbs. Their
-> croaking, baying voices, clearly used for articulate speech, held all the dark shades of expression which their staring faces lacked."
+> hopped irregularly, sometimes on two legs and sometimes on four. I was somehow glad that they had no more than four limbs."
 
-> "...the bobbing heads and flailing arms were alien and aberrant..."; "...the ground almost shaking with their alien-rhythmed
-> footfalls..."; "...flopping, hopping, croaking, bleating..."; "half ichthyic and half batrachian in suggestion".
+> "...the bobbing heads and flailing arms..."; "...the ground almost shaking with their alien-rhythmed footfalls..."; "croaking, baying
+> voices"; "half ichthyic and half batrachian in suggestion".
 
-Her frames (`canonLooks: false`) were a many-headed sea serpent of the Greek name: heads on necks, tentacles, coils. None of it is in
-the tale, and the decided table drops all of it.
+| | the tale says (of her kind) | the model does |
+|---|---|---|
+| her body | "vaguely suggested the anthropoid"; "no more than four limbs" | a hunched anthropoid at 10.5 m, two arms, two legs, one head; no tail, no tentacle, no second head |
+| her head | "the heads of fish, with prodigious bulging eyes that never closed" | a dead fish's head set low on the shoulders, a wide mouth of needle teeth, two great pale lidless balls |
+| her gills | "At the sides of their necks were palpitating gills" | red frills at the neck's sides, on bones of their own that never rest |
+| her paws | "their long paws were webbed" | long scaled arms to long paws below the knee; webbed broad feet |
+| her hide | "a greyish-green, though they had white bellies ... shiny and slippery, but the ridges of their backs were scaly" | greyish-green, wet, the belly pale; a ridge of spined scales down the back; crusted with sea growth on the shoulders |
+| how she goes | "hopped irregularly, sometimes on two legs and sometimes on four" | crouched on two legs, hopping; down onto all four in her stoop, her phase, her arrival and her going under |
 
-| | the tale says | the sprite said | the model does |
-|---|---|---|---|
-| her body | of her, nothing; of her kind, "vaguely suggested the anthropoid"; "no more than four limbs" | a serpent's trunk, several heads, tentacles | a Deep One's body at 10.5 m: a trunk, two arms, two legs, one head; no tentacle, no second head, no coil |
-| her head | "the heads of fish, with prodigious bulging eyes that never closed" | serpents' heads | a fish's head, deep and blunt, set low between the shoulders with no neck to speak of; a wide mouth round its fore end on a shovel jaw; two great pale eyes standing out at its sides, unlidded (they never blink in any clip) |
-| her gills | "At the sides of their necks were palpitating gills" | | at the sides of the neck, three leaves a side, on bones of their own: they open and close in every clip and stand out when she calls |
-| her paws | "their long paws were webbed" | | long arms to broad webbed paws (the wrists hang below the knees), the fingers long, the web between them; long flat feet, three toes, webbed |
-| her hide | "a greyish-green, though they had white bellies ... mostly shiny and slippery, but the ridges of their backs were scaly" | green and violet scales | greyish-green, mottled, darker down the back; the belly, the throat, the palms and the soles white; a wet sheen painted where she faces the sky; a scaled ridge down the back |
-| how she goes | "hopped irregularly, sometimes on two legs and sometimes on four" | it swam upright | carried crouched on two legs; she goes by hops, both feet off the ground all but together and not quite in time; she comes down onto all four where the fight opens her head, at her phase's change and at her arrival |
-| her voice | "croaking, baying voices" | | at her phase's change, on all four, the jaw wide and the gills shaken; her hop begins on a croak; her recorded lines are unchanged |
-| her children | "the children shud never die, but go back to the Mother Hydra" | three tentacles out of the ground | three marks, no bodies: at each three long webbed arms of a man's size break the water, flail and go under ("bobbing heads and flailing arms") |
+## How she was made
 
-## Invented, fitting (the author's rule of 2026-12-07)
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured, face limit 150,000; idempotency key
+`s7-hydra-d-20261207`), exactly:
 
-The tale describes nothing of her, so everything here is grown out of what it says of her kind and of the sea. Each can be struck out
-without touching the rest.
+> A colossal ancient fish-headed sea-giant, the Mother Hydra of H. P. Lovecraft's "The Shadow over Innsmouth", mother of the Deep Ones, full body, standing upright on two human-like legs with flat feet, in a symmetric A-pose, both arms held well away from the body, legs apart. Her body vaguely suggests the anthropoid: a hunched, heavy, loathsome giant with a bloated sagging white belly, ribs showing, loose wet folds of drowned flesh, gigantic scaly arms far too long that hang below the knees, huge long webbed paws, broad flat webbed feet. Her head is the head of a dead deep-sea fish set low between the shoulders with no neck: gaunt and bony, the wet skin stretched over the skull, sunken cheeks; prodigious bulging lidless dead eyes that never close, filmed over grey-white with no pupils, like a rotting fish's; a horribly wide gaping fish mouth with slack flabby lips and rows of long thin needle teeth; palpitating gill slits grown to ragged dark red frills at the sides of the neck. Skin greyish-green, shiny, wet and slippery, with a white belly; the ridge of her back scaly, coarse fish scales down the spine and over the shoulders and arms; old scars, barnacles and sea growth crusted on the shoulders. Human-like hips and buttocks. Grim realistic dark horror creature, not cartoon, not cute.
 
-**Her look** (what marks her ancient, and the Mother, beside a Deep One):
+Negative prompt: `tail, fin, lizard, reptile, dinosaur, crocodile, digitigrade legs, pupils, cartoon, cute, toy, googly eyes, pond frog, toad, smiling, friendly, muscular bodybuilder, clothing, armor, hair, tentacles, extra heads, extra limbs, wings, horns, base, pedestal`
 
-1. **A heavy, broad build**: the trunk wide and deep, the belly full, the haunches heavy, the head sunk between the shoulders. (A plain
-   Deep One enlarged would be her kind's lean frame.)
-2. **The gills grown to frills**: three leaves a side, the lowest the longest, standing out from the neck. (The tale: gills "at the
-   sides of their necks"; their size is mine.)
-3. **The ridge of the back tall**: a row of seven blunt scaled plates from the nape to the hips. (The tale: "the ridges of their backs
-   were scaly"; plates standing from it are mine.)
-4. **A crust of sea growth**: eight lumps of barnacle and shell on the shoulders and down the back, unlike on her two sides, and a
-   scatter of pale pitted crust between them.
-5. **The throat's pouch** under the jaw, which fills before she spits or calls. (Her kind is "half batrachian in suggestion"; a frog's
-   throat is where that led.)
-6. **The eyes' colour**: pale yellow with a black pupil. (The tale gives their size and that they never close, not their colour.)
+**The candidates** (four generations, each prompt exactly as sent):
 
-**Her blows** (the tale gives her none; each is staged on what her kind's body is said to have and do):
+- `s7-hydra-a-20261207` (task `01a24fc9-a5aa-7542-b410-e497629c73bd`): It grew a tail and lizard's legs.
 
-7. **The clasp**: both webbed paws spread wide and brought together on the ground before her.
-8. **The sweep of the paws**: one long arm swept flat over the ground from her right round to her left, then the other back, the whole
-   trunk turning with it from the planted feet.
-9. **The hop as a blow**: she sits into her haunches, leaps, and lands on all four; the ground about her landing wounds, and a wash
-   of water goes up from it (the tide's burst her blows already had; no pool is left).
-10. **The call**: she draws up, the throat full, the head back, the jaw wide and the gills stood out; her children's arms answer.
-11. **The gout of sea-water**: the throat filled, the head drawn back, then thrust forward and low with the jaw wide; two gouts,
-    each a heavy head of water with foam on its brow, and the pools they leave drawn as water.
-12. **Going under and rising**: she goes down onto all four and sinks until only the back, the ridge and the eyes show, the water
-    drawn down after her (the game's pull, drawn as her tide and not as a funnel); then she rises whole, the arms flung up and out and
-    brought down on the water all round her.
+  > A colossal ancient Deep One, the Mother Hydra of H. P. Lovecraft's "The Shadow over Innsmouth", full body, standing upright in a symmetric A-pose, both long arms held well away from the body, legs apart, mouth gaping slightly open. Her form vaguely suggests the anthropoid, but her head is the head of a deep-sea fish set low between the shoulders with no neck: prodigious bulging lidless dead eyes that never close, a horribly wide gaping fish mouth with rows of thin needle teeth, palpitating gill slits grown to ragged frills at the sides of the neck. Long arms ending in long webbed paws that hang below the knees, broad webbed feet. Ancient, vast and bloated: a swollen sagging white belly, loose wet folds of hide, thin starved limbs, old scars, barnacles and sea growth crusted on the shoulders and down the back. Skin greyish-green, shiny and slippery, with a white belly; the ridge of her back scaly, a row of coarse scaled plates down the spine. No tentacles, no second head, no tail, no hair, no clothing, no breasts. Grim realistic dark horror creature, not cartoon, not cute.
 
-**Her motion** (where the tale is silent):
+  Negative prompt: `cartoon, cute, toy, pond frog, toad, smiling, friendly, muscular bodybuilder, clothing, armor, hair, tentacles, tail, extra heads, extra limbs, wings, base, pedestal`
 
-13. Her breath: three slow breaths in her idle, the trunk rising on each; the head carried slowly from side to side.
-14. Her turn (a shuffle round on the spot), her four flinches, her stagger (the trunk thrown back, the paws flung up).
-15. Her arrival: from all four, low, the head comes up first and she draws herself onto two legs, the gills opening.
-16. Her fall: struck, she sways, goes down onto all four and under, turning as she goes, the head last (her death's own words in
-    `src/data/bossDeathsDeep.ts`: "She sinks into a whirl of the deep she rose from, turning as she goes under").
-17. Her stoop: sitting on all four as a frog sits, the haunches back between the splayed knees, the arms propped straight before the
-    feet, the head low before her.
+- `s7-hydra-b-20261207` (task `01a24fcc-cfaf-7e16-ad1e-2e2688ca289c`): A frog's head with round toy eyes: not frightening.
+
+  > A colossal ancient fish-headed sea-giant, the Mother Hydra of H. P. Lovecraft's "The Shadow over Innsmouth", mother of the Deep Ones, full body, standing upright on two human-like legs with flat feet, in a symmetric A-pose, both arms held well away from the body, legs apart. Her body vaguely suggests the anthropoid: a hunched, heavy, loathsome giant with a bloated sagging white belly, loose wet folds of drowned flesh, gigantic arms far too long that hang below the knees, huge long webbed paws with wide webbing membranes between the fingers, broad flat webbed feet like a frog's. Her head is the head of a deep-sea fish, wide and blunt, set low between the shoulders with no neck: two prodigious bulging round lidless dead eyes at the sides of the head, clouded and pale, a huge downturned gaping fish maw with rows of thin needle teeth, ragged palpitating gill slits at the sides of the neck. Skin greyish-green, shiny, wet and slippery, with a white belly; the ridge of her back scaly, coarse fish scales down the spine and over the shoulders and arms; old scars, barnacles and sea growth crusted on the shoulders. Human-like hips and buttocks. Grim realistic dark horror creature, not cartoon, not cute.
+
+  Negative prompt: `tail, lizard, reptile, dinosaur, digitigrade legs, cartoon, cute, toy, pond frog, toad, smiling, friendly, muscular bodybuilder, clothing, armor, hair, tentacles, extra heads, extra limbs, wings, horns, base, pedestal`
+
+- `s7-hydra-c-20261207` (task `01a24fcf-a753-7d73-aa22-762aa30bb30a`): Better, but still a cartoon's face.
+
+  > A colossal ancient fish-headed sea-giant, the Mother Hydra of H. P. Lovecraft's "The Shadow over Innsmouth", mother of the Deep Ones, full body, standing upright on two human-like legs with flat feet, in a symmetric A-pose, both arms held well away from the body, legs apart. Her body vaguely suggests the anthropoid: a hunched, heavy, loathsome giant with a bloated sagging white belly, loose wet folds of drowned flesh, gigantic arms far too long that hang below the knees, ending in huge long webbed paws like paddles, the fingers joined to their tips by thick skin webbing, and broad flat webbed feet like flippers. Her head is the head of a dead deep-sea fish, an anglerfish or viperfish, wide and blunt, set low between the shoulders with no neck: two prodigious bulging lidless eyes at the sides of the head, blank, milky and clouded with no pupils, like a rotting fish's; a mouth far too wide, a gaping downturned maw crowded with long thin translucent needle fangs; ragged palpitating gill slits and red gill frills at the sides of the neck. Skin greyish-green, shiny, wet and slippery, with a white belly; the ridge of her back scaly, coarse fish scales down the spine and over the shoulders and arms; old scars, barnacles and sea growth crusted on the shoulders. Human-like hips and buttocks. Grim realistic dark horror creature, not cartoon, not cute.
+
+  Negative prompt: `tail, lizard, reptile, dinosaur, crocodile, digitigrade legs, claws, talons, pupils, cartoon, cute, toy, googly eyes, pond frog, toad, smiling, friendly, muscular bodybuilder, clothing, armor, hair, tentacles, extra heads, extra limbs, wings, horns, base, pedestal`
+
+- `s7-hydra-d-20261207` (task `01a24fd3-99b1-7496-b74f-098318080b07`): **chosen**. The fish's head with the bulging dead eyes, the
+  needle teeth, the red frills at the neck, the white belly, the long webbed paws, the scaled ridge: the tale's every word, and the
+  most frightening of the four.
+
+![the four candidates, textured and bare (Tripo's renders, taken from the downloads)](mother_hydra_candidates.png)
+
+**What I changed by hand** (the body itself is Tripo's, decimated to 19,000 / 9,000 / 3,600 triangles):
+
+1. **The skeleton fitted to the body**: the biped kit's bones put where Tripo's rig put its joints (`J`, at a man's measure, grown
+   K = 10.5 / 1.8 times), the skin Tripo's weights carried onto them.
+2. **A jaw, two gills and a throat** Tripo's rig has not: the lower jaw and the frills given bones of their own (`gillL`, `gillR`,
+   `throat`), so the gills palpitate on their chains and the jaw opens to spit and call.
+3. **The page brought to the kin's colours** (`tripo_paint.kin`): Tripo painted her back a slate blue; every hue swung to the one
+   greyish-green and held dull, but for the reds of the gills and the mouth, so she and Father Dagon are one hide.
+4. **The eyes**: Tripo's pale balls kept, with a wet light on each.
+5. **Her colour is her page's**: the build measures it into the model (`meta.matter`, `OWN_MATTER`) and the game draws her as painted.
+   The previous page had to be bent to her old sprite's colour because the game toned every model by its sprite's (`REVIEWED_MATTER`);
+   it no longer is.
+
+![her page](mother_hydra_page.png)
+
+![her head and shoulders, front, left, back (check.py, no game light)](mother_hydra_head.png)
 
 ## Sheet (§12.1)
 
 **Size and capsule** (data/bodies.ts, unchanged): 10.5 m high, 3.15 m in radius.
 
-**How she is made at her size**: the kits (`biped.py`, its gait and its blows) hold a man's metres, so her joints, her clay and every
-clip are written for a body 1.8 m tall and made K = 10.5 / 1.8 times as great: the skeleton, the clay, the anchors, a clip's offsets
-and its stride are multiplied; a pose is turns, which are the same at any size. The skin's sharing between bones (0.035 m for a man) is
-multiplied too. The gates are not: the self-hit gate's depth (1.5 cm), its margin and the seams are the same metres for her as for a
-man, so she is held about six times as strictly for her size.
+**How she is made at her size**: the kits hold a man's metres, so her joints and every clip are written for a body 1.8 m tall and made
+K times as great; the gates are not, so she is held about six times as strictly for her size.
 
-**Bones** (32): a plantigrade biped (`biped.py`) with hands of a thumb and two webbed fingers and feet of webbed toes, a jaw, and
-three bones of her own: `gillL`, `gillR` (the frills, children of the neck) and `throat` (the pouch, a child of the jaw), each on a
-chain that never rests. Parts (16): hips, chest, head (with the gills), jaw (with the throat), each arm, forearm and hand, each thigh,
-shin and foot. Anchors: the eyes, `muzzle`, `mouth` (where the water leaves her), `brow`, the gills, the palms, `clawL`, `clawR` (the
-first fingers' tips: the web's edge, what a sweep strikes with), the heels, balls and feet, the knees, `belly`. Nothing is severed: she
-goes under whole (`SEVER = {}`).
+**Bones** (32): the biped's, a jaw, and `gillL`, `gillR`, `throat` on chains that never rest. Parts (16): hips, chest, head (with the
+gills), jaw (with the throat), each arm, forearm and hand, each thigh, shin and foot. Anchors: the eyes, `muzzle`, `mouth`, `brow`, the
+gills, the palms, `clawL`, `clawR` (the first fingers' tips), heels, balls, feet, knees, `belly`. Nothing is severed. Her hurt shape is
+baked from the model (`node tools/creatures/hurt_bake.mjs mother_hydra`: 29 capsules, 16 clips).
 
-**Hurt zones**: unchanged, and not from her model's parts (the machinery reads a colossus's zones from her assembly's bands,
-`src/systems/hurt.ts`, and their breadths from her old frames, `REVIEWED_BODY`): legs to 0.34 of her height, torso to 0.72, head above;
-stooped, the head's zone is a column before her, 1.1 m ahead and up to 4.5 m. Her `stoop` puts her head there: low before her, on all
-four (see `mother_hydra_acts.png`, its first picture).
-
-**Her page** (1024 px, painted in code, `mother_hydra_paint.py`), brought to her old frames' lightness (`REVIEWED_MATTER`, which the
-game still tones her by). Nothing keeps its own light.
-
-**The budget**: 19,000 / 9,000 / 3,600 triangles (a horror's: check.py has no colossus's kind), one 1024 px page at 63 texels to the metre (58% used), 1,901,992 bytes.
+**The budget**: 19,000 / 9,000 / 3,600 triangles, one 1024 px page (33 texels to the metre, 31% of it used), 2,070,120 bytes, 22 clips,
+1,864 frames.
 
 ## Clips (§8)
 
-Twenty-two clips, 1,864 frames. **Carried**: `idle` (5 s), `walk` (the hop: two seconds a hop at her pace, 5.25 m), `run` (the same hop, longer and quicker: 7 m in a second and a half), `turn`, four hurts. **Her own**:
-`stagger`, `death`, and her eight blows below. **Laid over whatever plays**: `stoop` (a loop: mixed in while the simulation holds her
-head open, `stooped`, and out again when it lets her rise), `speak` (by her voice's loudness), `phase` (she drops to all four and gives
-her kind's voice), `arrive` (her arrival, bidden by her scene). At any speed she hops: the tale gives her kind no other gait.
+`idle`, `walk` and `run` (the hop), `turn`, four hurts, `stagger`, `death`, her eight blows, `stoop`, `speak`, `phase`, `arrive`, every one
+re-authored on the new body: on all four (`four`) the feet set wider and further on so Tripo's long heels stay clear of her haunches; the
+clasp closed in the middle of its volume, far before her head; the sweeps turned part of the way by the trunk and the rest by the arm,
+the feet stepping round under her at the far end, the paw turned flat at the wrist; the spit's lean shallower, so her mouth is where the
+water leaves without lifting her off her feet.
 
-## Her blows (as decided)
+## Her blows (as decided; no number changed)
 
-Each on its move's frames from the game; what strikes is within 0.15 m of the game's hit sphere on every frame the blow is open
-(check.py), and what she looses leaves her mouth where the game looses it.
+| move | frames | strikes on | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `hydra_clasp` | 93 | 41 to 47 | reach 8.29 m, radius 3.87 m, arc 30..-30 | palms | 84 cm inside (the paws close 8.1 to 8.5 m out: the volume's middle) |
+| `hydra_hop` | 100 | 46 to 54, carried 40 to 54 | about her, radius 6.08 m | feet, belly, palms | 3.14 m inside |
+| `hydra_paws` | 60 | 38 to 50 | reach 12.16 m, radius 3.87 m, arc 100..-100 | `clawR`, `palmR` | 2.35 m inside: the claws 10.8 to 11.3 m out (they were 9.3 m: the inner edge) |
+| `hydra_paws_2` | 70 | 18 to 30 | the same, arc -100..100 | `clawL`, `palmL` | 2.35 m inside |
+| `hydra_spawn` | 94 | marks on 40 | three marks | (her call, `mouth`) | the ground strikes |
+| `hydra_spit` | 77 | looses on 36 | two bolts | `mouth` | 0 cm from where the bolt leaves |
+| `hydra_depths` | 83 | none | she goes under | `chest` | none |
+| `hydra_depths_burst` | 73 | 16 to 22 | about her, radius 8.93 m | palms, claws | 1.22 m inside |
 
-| move | was | frames | strikes on | the game's volume | what strikes (`by`), from | deepest inside the volume's edge |
-|---|---|---|---|---|---|---|
-| `hydra_clasp` | the same | 93 | 41 to 47 | reach 8.29 m, radius 3.87 m, arc 30 | both hands (`hands`) | 0.47 m inside at the worst frame |
-| `hydra_hop` | `hydra_brine` (a pool; removed) | 100 | 46 to 54, carried 5.17 m on 40 to 54 | about her, radius 6.08 m, all round | her haunches (`thighs`) | 3.49 m inside |
-| `hydra_paws` | `hydra_heads` | 60 | 38 to 50 | reach 12.16 m, radius 3.87 m, arc 100 to -100 | the right hand's claw (`handR`) | 0.78 m inside |
-| `hydra_paws_2` | `hydra_heads_2` | 70 | 18 to 30 | the same, arc -100 to 100 | the left hand's claw (`handL`) | 0.78 m inside |
-| `hydra_spawn` | the same; marks drawn as arms | 94 | marks on 40 | three marks that seek | `jaw`, from `mouth` (her call) | none: the ground strikes |
-| `hydra_spit` | the same; a gout of sea-water | 77 | looses on 36 | two bolts, spread 24, pools of 3.06 m | `jaw`, from `mouth` | 0 cm from where the bolt leaves |
-| `hydra_depths` | the same | 83 | none | she goes under | `chest` | none |
-| `hydra_depths_burst` | the same | 73 | 16 to 22 | about her, radius 8.93 m | both hands (`hands`) | 0.57 m inside |
+No on-screen line changed: each still says what she does.
 
-No number of a kept blow moved. The hop is the one new blow: a `dive` with a tell of 46 frames, 8 frames open, reach 0, radius 1.1
-(6.08 m at her size), all round, carried 2.2 (5.17 m), power 1.1 (38), in the brine's place at the brine's weights (1, then 2).
-The sweep's volume is centred 12.16 m out and her claws reach about 9.3 m: they are in its inner edge only, as her heads' were not
-either; the volume is the game's and was not mine to shrink.
+## Invented, fitting (the author's rule of 2026-12-07)
+
+The tale describes nothing of her, so everything is grown from what it says of her kind:
+
+1. **What Tripo added to the words**: the needle teeth, the sea growth on the shoulders, the spines down the back's scaled ridge, the
+   thin starved limbs under a heavy trunk, the red of the frills.
+2. **The kin's palette**: Tripo's slate-blue back swung to the greyish-green, held dull; the reds of the gills and mouth kept.
+3. **The eyes' wet light**, which keeps a little light of its own.
+4. **The jaw's, the gills' and the throat's bones** and their motion: the gills palpitate on chains, the throat fills before she spits
+   or calls.
+5. **Her blows' staging** (the tale gives her none): the clasp of both paws on the ground before her; one long arm swept flat round her
+   and then the other back, the feet stepping round under her; the hop that lands on all four; the call with the gills stood out; the
+   gout of sea-water from the wide mouth; going under and rising with the arms flung out.
+6. **Her motion**: the breath, the turn, the flinches, the stagger, the arrival from all four, the fall turning under, the stoop on all
+   four as a frog sits.
 
 ## Proof (§13)
 
-`build.py mother_hydra --redo all`: every seam clean, every clip of the twenty-two clear of itself (the deepest touch 0.0 cm, 1.5
-allowed). `check.py mother_hydra`: clean (two notes: `guardBreak` and `parried` play `stagger`). In the game (`?arena`, by the
-photograph tool at `--gap 16 --dist 30 --h 6 --aim 5`): `mother_hydra_turn_moon.png`, `mother_hydra_turn_lantern.png` (the model left,
-her old sprite right), `mother_hydra_strike.png` (clasp, sweep, the hop in the air and landed, the burst, with the game's volumes;
-the gout leaving), `mother_hydra_acts.png` (stooped; the phase's drop and cry; the fall; her children's arms about the investigator),
-`mother_hydra_page.png` (her page). Tests: `tests/motherHydra.test.ts`.
+`build.py mother_hydra`: seams clean, every clip of the twenty-two clear of itself. `check.py mother_hydra`: clean (two notes:
+`guardBreak` and `parried` play `stagger`). In the game (`?spawn=mother_hydra`, the photograph tool at `--gap 16 --dist 30 --h 6
+--aim 5`; the model on the left, her old sprite on the right, the investigator before them for scale, a man's height):
+
+![in their own temple, Y'ha-nthlei's `temple` room in its sea mist, as the game brings them up when the investigator comes in (a new game, the investigator set down in the room and the scene held once they have risen; the photograph tool cannot do this, so a scratch script did): from the room's end, low by the investigator's lantern, then close on her and on Father Dagon](father_dagon_hall.png)
+
+![by the arena's moon: front, three quarters, left, back, right, three quarters behind](mother_hydra_turn_moon.png)
+
+![by the investigator's lantern, the same six](mother_hydra_turn_lantern.png)
+
+![her eight blows, three frames of each in its hit window, seen from before her with the fight's volumes drawn (red: the blow's hit sphere, and its girdle along the window; amber: her model's parts; green: where she is wounded): clasp, hop, paws, paws_2, spawn, spit, depths, depths_burst, row by row](mother_hydra_strike.png)
+
+![in motion: the hop (walk) from her left, the stoop, the coming (arrive), and the paws' sweep frame by frame from before her](mother_hydra_acts.png)
+
+Four passes of looking: (1) under the arena's moon she read teal-blue: toned by her page's own colour the long way to the arena's
+lavender; she is now drawn as painted. (2) The pair read as kin; her head, the bulging dead eyes and the needle teeth read at 30 m. (3)
+The strikes with the fight's volumes and the clips in motion strips: the claws in the sweep's middle, nothing through the body. (4)
+In her own temple, in the sea mist by the lantern: a hunched black shape with a fish's head thrust forward and one pale lidless eye
+catching the light, the long paws hanging past her knees beside Father Dagon's bulk; at the room's length her teeth and gills are
+lost, the eye and the outline carry her.
 
 ## What I could not judge
 
-- Whether she reads as a Deep One or as a frog. The tale gives the fish's head, the bulging eyes, the gills, the webbed paws and
-  the hop; at 400x225 the squat, the white belly and the wide mouth read frog first. The author's eye is wanted.
-- Her old sprite was an armoured, clawed thing with a lit crest; the model is the tale's body and far plainer. The game still tones
-  her by the old frames' matter (`REVIEWED_MATTER`), so her page was brought to that mean; a review should set her own.
-- The arena's pillars stand between the lens and a body of her size in most pictures; nothing was photographed in her own water.
-- Her children's arms are small and dim under the burst's light: I could see them rise, not judge their web.
-- Her levels of detail and the gates are a horror's in a man's metres; none was fitted to a colossus.
-- Motion was judged from still frames only: no video was made.
+- **Her hall's light.** In Y'ha-nthlei's room she is nearly a silhouette (the room's sea-mist light, a new game's hour); I did not
+  try other hours there.
+- **The webs.** Tripo's paws are long and clawed; the webbing is in the texture more than in the shape.
+- **Her page is little used** (31%): Tripo's own unwrap, kept; a tighter pack would sharpen her.
+- **Motion in play**: frame strips only, no played fight.

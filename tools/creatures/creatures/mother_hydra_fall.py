@@ -44,7 +44,7 @@ def death(sk, mod):
     c.key(29, ease='smooth', **gills(turned(dict(way(r, four(b, head=6.0), 0.5), jaw=(22, 0, 0)), 34.0, sink=0.02), 16.0, 8.0))
     c.key(40, ease='smooth', **gills(turned(dict(four(b, head=6.0), jaw=(24, 0, 0)), 56.0, sink=0.06), 14.0, 8.0))  # down onto all four, turning
     c.key(58, ease='smooth', **gills(turned(dict(four(b, low=0.04), jaw=(14, 0, 0)), 108.0, sink=0.24), 8.0, 4.0))  # and under
-    c.key(f, ease='smooth', **gills(turned(dict(four(b, low=0.06, head=-14.0), jaw=(6, 0, 0)), 150.0, sink=0.4), 2.0, 0.0))  # the head last
+    c.key(f, ease='smooth', **gills(turned(dict(four(b, low=0.02, head=-14.0), jaw=(6, 0, 0)), 150.0, sink=0.4), 2.0, 0.0))  # the head last
     return c.layer(yawed)
 
 

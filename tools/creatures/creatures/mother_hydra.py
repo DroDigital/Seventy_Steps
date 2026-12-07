@@ -6,13 +6,14 @@ and describes nothing of her; so she is the body the tale gives her kind, at her
 though they had white bellies. They were mostly shiny and slippery, but the ridges of their backs were scaly. Their forms vaguely
 suggested the anthropoid, while their heads were the heads of fish, with prodigious bulging eyes that never closed. At the sides of
 their necks were palpitating gills, and their long paws were webbed. They hopped irregularly, sometimes on two legs and sometimes on
-four." Four limbs, two eyes, no tentacle, no second head. What marks her ancient and the Mother is grown out of those words and the
-sea, and listed in the sheet: a heavy, broad build, the gills long frills, the back's ridge tall, the hide crusted with sea growth.
+four." Four limbs, two eyes, no tentacle, no second head.
 
-A colossus, 10.5 m (data/bodies.ts): keyed at a man's measure and made K times as great. The kits (biped.py and its kin) hold a man's
-metres in their footwork and their reaches, so her joints, her clay and every clip are written for a body 1.8 m tall (`Unit`, `USK`),
-and what the tools and the game read (the skeleton, the clay, the anchors, a clip's offsets and strides) is that times K: a pose is
-turns, which are the same at any size. Her left is +x, she faces +z.
+Her body was generated with Tripo AI from those words on the author's account (2026-12-07; the sheet has the prompt and the task ids):
+tripo_body.py brings the rigged download to build/mother_hydra/body.npz, and tripo.py reads it. The skeleton is fitted to the body (the
+author's rule, docs/DECISIONS.md 2026-12-06): `J` is Tripo's joints read into the biped kit's frame (tripo.Body.frame), the skin is
+Tripo's weights, and the jaw, the gills' frills and the throat, which Tripo's rig has not, are added by hand. A colossus, 10.5 m
+(data/bodies.ts): the kits hold a man's metres in their footwork and reaches, so her joints and every clip are written for a body 1.8 m
+tall (`Unit`, `USK`), and what the tools and the game read is that times K. Her left is +x, she faces +z.
 """
 
 from __future__ import annotations
@@ -20,8 +21,7 @@ from __future__ import annotations
 import numpy as np
 
 import biped
-import biped_clay as anatomy
-from rig import Skeleton
+import tripo
 
 ID = 'mother_hydra'
 PLAN = 'jointed'
@@ -30,24 +30,27 @@ K = HEIGHT / 1.8  # how many times a man's measure
 KIND = 'horror'  # (check.py's budget: no colossus's is written there; she is held to a horror's 20,000 triangles and one 1024 px page)
 TRIS = (19000, 9000, 3600)
 PAGE = 1024
+OWN_MATTER = True  # its page's own colour measured into the meta: the game draws it as painted, not toned by its sprite's (build.py)
 SKINS = ['base']
-STEP = 0.012 * K  # the clay's grid, as fine against her as a man's is against him
 VIEW = (2.7 * K, (0.0, 0.9 * K, 0.2 * K))  # (check.py's and build.py's pictures)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
-DENSITY = {'head': 1.6, 'jaw': 1.4, 'handL': 1.2, 'handR': 1.2}
+DENSITY = {'head': 1.7, 'jaw': 1.5, 'handL': 1.2, 'handR': 1.2}
 
-J = anatomy.digits({  # her joints at rest, the left side's, at a man's measure: crouched and broad, the head low between the shoulders
-    'hips': (0.0, 0.84, -0.06), 'spine': (0.0, 0.99, -0.085), 'chest': (0.0, 1.16, -0.07), 'neck': (0.0, 1.38, -0.01),
-    'head': (0.0, 1.5, 0.05), 'crown': (0.0, 1.75, 0.1), 'jaw': (0.0, 1.545, 0.1), 'chin': (0.0, 1.49, 0.38),
-    'clav': (0.05, 1.35, 0.0), 'shoulder': (0.27, 1.32, -0.03), 'elbow': (0.37, 0.96, -0.05), 'wrist': (0.46, 0.6, 0.0),
-    'knuckle': (0.49, 0.46, 0.015), 'palm': (-0.94, -0.336, 0.0),
-    'thigh': (0.15, 0.8, -0.05), 'knee': (0.28, 0.46, 0.12), 'ankle': (0.25, 0.1, -0.08), 'heel': -0.17,
-    'ball': (0.28, 0.03, 0.18), 'toe': (0.31, 0.02, 0.38),
-}, length=0.17, thumb=0.11, breadth=0.07)  # (long webbed paws)
+J = {  # her joints at rest, the left side's, at a man's measure: Tripo's rig read on the body (tripo.Body.frame), divided by K
+    'hips': (0.0, 0.837, -0.25), 'spine': (0.0, 0.995, -0.158), 'chest': (0.0, 1.129, -0.102), 'neck': (0.0, 1.487, 0.046),
+    'head': (0.0, 1.515, 0.236), 'crown': (0.0, 1.793, 0.284), 'clav': (0.077, 1.343, 0.06), 'shoulder': (0.323, 1.462, -0.067),
+    'elbow': (0.643, 1.136, -0.299), 'wrist': (0.772, 0.693, -0.103), 'knuckle': (0.807, 0.368, -0.046),
+    'f1': ((0.791, 0.375, 0.015), (0.645, 0.065, -0.12)), 'f2': ((0.824, 0.362, -0.107), (0.713, 0.145, -0.228)),
+    'th': ((0.714, 0.59, -0.034), (0.585, 0.314, 0.098)), 'palm': (-0.941, -0.133, -0.312),
+    'thigh': (0.169, 0.805, -0.253), 'knee': (0.288, 0.492, -0.109), 'ankle': (0.221, 0.264, -0.432), 'heel': -0.553,
+    'ball': (0.278, 0.077, -0.288), 'toe': (0.278, 0.046, 0.075),
+    # by hand (Tripo's rig has none): the jaw's hinge behind the mouth's corner, its chin under the snout
+    'jaw': (0.0, 1.363, 0.274), 'chin': (0.0, 1.243, 0.497),
+}
 
-GILLS = {'L': ((0.125, 1.47, 0.0), (0.235, 1.38, -0.13)), 'R': ((-0.125, 1.47, 0.0), (-0.235, 1.38, -0.13))}  # each frill's root and its trailing end
-THROAT = ((0.0, 1.47, 0.14), (0.0, 1.4, 0.26))  # the pouch under the jaw
+GILLS = {'L': ((0.189, 1.517, 0.18), (0.226, 1.495, 0.123)), 'R': ((-0.189, 1.517, 0.18), (-0.226, 1.495, 0.123))}  # each frill's root and trailing end
+THROAT = ((0.0, 1.286, 0.189), (0.0, 1.217, 0.309))  # under the jaw, behind the chin
 
 
 def _own(sk):
@@ -57,14 +60,45 @@ def _own(sk):
     sk.bone('throat', 'jaw', *THROAT, kin=('neck', 'head'))
 
 
-class _Great(Skeleton):
-    """Her skeleton at her size: the skin shared between bones over as much of her as a man's is of him."""
+def _ramp(lo, hi, v):
+    return np.clip((v - lo) / (hi - lo), 0.0, 1.0)
 
-    def weights(self, points, clay, sigma=0.035 * K, limit=4):
-        return Skeleton.weights(self, points, clay, sigma, limit)
 
-    def __reduce__(self):  # (kept as the plain skeleton it is: the self-hit pass's workers read it without this module, hitpool.py)
-        return (Skeleton, (), self.__dict__)
+def _shares(body):
+    """What Tripo's rig gave the head and the neck and is the jaw's, the frills' and the throat's (her metres)."""
+    p = body.P
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    jaw = _ramp(1.6, 1.9, z) * _ramp(7.88, 7.72, y) * _ramp(6.85, 7.05, y) * _ramp(1.25, 1.0, np.abs(x - 0.35))
+    out = [('head', 'jaw', jaw), ('neck', 'jaw', jaw)]
+    for s, sign in (('L', 1.0), ('R', -1.0)):
+        root = np.array(GILLS[s][0]) * K
+        near = _ramp(0.55, 0.3, np.linalg.norm(p - root - [0.15 * sign, 0.0, -0.1], axis=1)) * _ramp(0.75, 0.95, x * sign)
+        out += [('head', 'gill' + s, near), ('neck', 'gill' + s, near), ('chest', 'gill' + s, near)]
+    a, b = np.array(THROAT[0]) * K, np.array(THROAT[1]) * K
+    t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0.0, 1.0)
+    throat = _ramp(0.6, 0.35, np.linalg.norm(p - (a + t[:, None] * (b - a)), axis=1)) * (1.0 - jaw)
+    return out + [('neck', 'throat', throat), ('head', 'throat', throat * 0.7)]
+
+
+_BODY = []
+
+
+def made():
+    """The body as Tripo made it, at her height (read once)."""
+    if not _BODY:
+        _BODY.append(tripo.Body(ID, HEIGHT))
+    return _BODY[0]
+
+
+class _Great(tripo.Fitted):
+    """Her skeleton at her size, its skin the body's own (tripo.Fitted), the jaw's, frills' and throat's shares given by hand."""
+
+    @property
+    def body(self):
+        return made()
+
+    def shares(self, body):
+        return _shares(body)
 
 
 def _scaled(sk, k):
@@ -82,35 +116,40 @@ def skeleton():
     return _scaled(USK, K)
 
 
+def body():
+    """The mesh build.py collapses: the download's, its texture seams welded (tripo.py)."""
+    return made().welded()
+
+
 def clay():
-    import mother_hydra_clay
-    return mother_hydra_clay.clay(K)
+    """No clay: a capsule about what each bone holds of the body (build.py reads them as her parts' capsules)."""
+    return tripo.clay(skeleton(), made())
 
 
 def spare(sk, points, owner):
-    """What the collapse keeps more of: the face."""
+    """What the collapse keeps more of: the face, the gills."""
     names = np.array(sk.names)[owner]
-    return 0.03 * (np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.1 * K))
+    return 0.2 * ((np.isin(names, ['head', 'jaw']) & (points[:, 2] > 1.4)) | np.isin(names, ['gillL', 'gillR']))
 
 
 def mx(p):
     return (-p[0], p[1], p[2])
 
 
-_EYE = (0.128, 1.668, 0.215)
-_PALM = np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.6 + np.array(anatomy.frame_of(J, 'L')[2]) * 0.02
+_EYE_L, _EYE_R = (0.178, 1.485, 0.446), (-0.05, 1.505, 0.446)  # "prodigious bulging eyes that never closed": the balls' fronts
+_PALM = np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.55 + np.array(J['palm']) * 0.04
 _TIP = np.array(J['f1'][1])  # the first fingers' tips: the web's edge
 UANCHORS = {  # a named point on a bone, in the rest pose, at a man's measure
-    'eyeL': ('head', _EYE), 'eyeR': ('head', mx(_EYE)),
-    'muzzle': ('head', (0.0, 1.6, 0.4)), 'mouth': ('jaw', (0.0, 1.535, 0.37)), 'brow': ('head', (0.0, 1.7, 0.28)),
-    'gillL': ('gillL', (0.17, 1.43, -0.05)), 'gillR': ('gillR', (-0.17, 1.43, -0.05)),
+    'eyeL': ('head', _EYE_L), 'eyeR': ('head', _EYE_R),
+    'muzzle': ('head', (0.065, 1.406, 0.557)), 'mouth': ('jaw', (0.051, 1.303, 0.48)), 'brow': ('head', (0.065, 1.594, 0.411)),
+    'gillL': ('gillL', (0.207, 1.506, 0.152)), 'gillR': ('gillR', (-0.207, 1.506, 0.152)),
     'palmL': ('handL', tuple(_PALM)), 'palmR': ('handR', mx(_PALM)),
     'clawL': ('f1L', tuple(_TIP)), 'clawR': ('f1R', mx(_TIP)),
     'heelL': ('footL', (J['ankle'][0], 0.0, J['heel'])), 'heelR': ('footR', mx((J['ankle'][0], 0.0, J['heel']))),
     'ballL': ('footL', (J['ball'][0], 0.0, J['ball'][2])), 'ballR': ('footR', mx((J['ball'][0], 0.0, J['ball'][2]))),
     'footL': ('footL', (J['ankle'][0] + 0.01, 0.0, 0.05)), 'footR': ('footR', mx((J['ankle'][0] + 0.01, 0.0, 0.05))),
     'kneeL': ('shinL', tuple(np.array(J['knee']) + [0.0, 0.0, 0.08])), 'kneeR': ('shinR', mx(np.array(J['knee']) + [0.0, 0.0, 0.08])),
-    'belly': ('spine', (0.0, 0.98, 0.2)),
+    'belly': ('spine', (0.0, 0.926, 0.214)),
 }
 ANCHORS = {n: (b, tuple(float(v) * K for v in at)) for n, (b, at) in UANCHORS.items()}  # as the game has them: at her size
 

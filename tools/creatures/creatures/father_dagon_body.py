@@ -53,13 +53,13 @@ def dagon_bellow(sk, mod):
     drawn = dict(rest, hips=(0.0, 0.03 * U, -0.02 * U), spine=(-4, 0, 0), chest=(-8, 0, 0), neck=(-2, 0, 0), head=(-4, 0, 0), jaw=(2, 0, 0), elbowL=(0.9, -0.2, 0.1),
                  elbowR=(-0.9, -0.2, 0.1), curlL=(12,), curlR=(12,))
     c.key(s0 - 16, ease='smooth', **about(sk, mod, drawn, 0.5, 0.74, 0.3))  # the breath drawn, the arms coming up
-    bow = dict(rest, hips=(0.0, -0.05 * U, -0.02 * U), hips_rot=(8, 0, 0), spine=(6, 0, 0), chest=(8, 0, 0), neck=(14, 0, 0), head=(22, 0, 0), elbowL=(0.9, -0.2, 0.2),
+    bow = dict(rest, hips=(0.0, -0.05 * U, -0.02 * U), hips_rot=(8, 0, 0), spine=(6, 0, 0), chest=(8, 0, 0), neck=(6, 0, 0), head=(8, 0, 0), elbowL=(0.9, -0.2, 0.2),
                elbowR=(-0.9, -0.2, 0.2), wristL=(0, 0, -20), wristR=(0, 0, 20), curlL=(10,), curlR=(10,))
-    bow = about(sk, mod, bow, 0.36, 0.84, 0.6)  # the head bowed, the arms half round before him as about the stone
+    bow = about(sk, mod, bow, 0.36, 0.84, 0.6)  # the head bowed (his neck is thrown forward as he was made: a little more), the arms half round before him as about the stone
     beats = np.linspace(s0, s1, 5)  # the measured sounds: the jaw opened on each, and half shut between
     c.key(s0 - 4, ease='smooth', **dict(bow, jaw=(4, 0, 0)))
     for i, t in enumerate(beats):
-        c.key(int(round(t)), ease='smooth', **dict(bow, jaw=(26 if i % 2 == 0 else 9, 0, 0), head=(22 + (2 if i % 2 == 0 else -1), 0, 0)))
+        c.key(int(round(t)), ease='smooth', **dict(bow, jaw=(26 if i % 2 == 0 else 9, 0, 0), head=(8 + (2 if i % 2 == 0 else -1), 0, 0)))
     c.key(s1 + 10, ease='smooth', **dict(bow, jaw=(6, 0, 0)))
     c.key(f, ease='smooth', **rest, **legs(b))
     for a in FEET:
@@ -83,7 +83,7 @@ def dagon_wade(sk, mod):
     c.key(w0 - 2, ease='smooth', **dict(low, hips=np.asarray(low['hips']) + [0.0, -0.02 * U, -0.03 * U], jaw=(12, 0, 0)))
     dart = dict(rest, hips=(0.0, -0.17 * U, 0.2 * U), hips_rot=(40, 0, 0), spine=(12, 0, 0), chest=(12, 0, 0), neck=(-12, 0, 0), head=(-26, 0, 0), jaw=(16, 0, 0),
                 curlL=(0,), curlR=(0,), wristL=(-20, 0, 0), wristR=(-20, 0, 0), elbowL=(0.9, 0.3, -0.2), elbowR=(-0.9, 0.3, -0.2))
-    dart = about(sk, mod, dart, 0.3, 0.62, 1.1)
+    dart = about(sk, mod, dart, 0.62, 0.7, 1.1)
     c.key(h0, ease='in', **dart)  # thrown low and long, the arms out before him
     c.key(h1 - 4, ease='linear', **dict(dart, hips=(0.0, -0.2 * U, 0.22 * U)))
     down = bowed(sk, mod, b, 0.2)

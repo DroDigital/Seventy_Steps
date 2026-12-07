@@ -2002,3 +2002,21 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - Measured, not changed: a blow's wounding sphere reaches 0.5 to 1 m past its striking part for most creatures, and metres for the
   sea pair (Dagon's breach 23.8 m, Hydra's burst 16.9 m). The simulation reads no per-frame wounding volume (§9's per-frame
   capsules were never written).
+
+## 2026-12-07, Father Dagon and Mother Hydra remade with Tripo AI (asked for)
+
+- The author: "The bosses look ridiculous and not even scary, it's a lovecraftian horror soulslike experience after all.....
+  Try to use Tripo AI for them." Seven text-to-model generations from the tales' words (three for him, four for her) and two
+  rigs; Dagon's first and Hydra's fourth taken (prompts and task ids in their sheets). Decimated to the old budgets, a skeleton
+  fitted to each body from Tripo's rig (her jaw, gills and throat added), every clip re-keyed; no blow's number or line changed.
+- They share one palette, from the tale's "predominant colour was a greyish-green": dull, wet, reds kept only in mouth and gills.
+- The colour fault of the first build was the game's: every model was toned toward its old sprite's matter, and turning a green
+  page halfway to the arena's lavender went the long way round the wheel (magenta, teal). A model whose `.s7m` carries
+  `meta.matter` (a module with `OWN_MATTER`) is drawn as painted; for these two the realm's tint is no longer applied, and their
+  blows' chunks still take the sprite's colour.
+- Hydra's sweeps now carry her claws to about 11 m, the middle of the volume (was its inner edge); Dagon's arms move each hand at
+  the hit sphere's pace. His wake's hand is 6 cm outside its sphere (15 allowed).
+- Fell short: Tripo gave long clawed hands; the tale's webs are faint in the texture, not modelled. In their temple's light they
+  read as vast dark shapes, faces and gills lost at the room's length. Pages are 31% and 41% used (Tripo's unwrap kept). Seen in
+  stills and frame strips, not a played fight. The asset rule (docs/ASSETS.md) is widened for Tripo; whether the author's plan
+  grants commercial use is unchecked.

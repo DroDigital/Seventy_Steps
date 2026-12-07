@@ -83,6 +83,10 @@ New work adds its line here, not to CLAUDE.md.
   (`data/hurt/shape.ts` what is stored, `pack.ts` the packing as digits and punctuation, `policy.ts` which bodies keep their
   capsule and why). Movement, pushing, the lock and the camera stay on the capsule. `ui/fxVolumes.ts` draws the baked capsules
   green. Tests: `tests/hurtShapes.test.ts`, `tests/hurtPack.test.ts`.
+- Tripo-made bodies (2026-12-07): `tools/creatures/tripo.py`, `tripo_body.py`, `glb_plain.mjs` (a Tripo GLB made plain, read
+  into `build/<id>/body.npz`, fitted to the biped kit's skeleton and skinned with Tripo's weights); `tripo_paint.py` (a Tripo
+  page brought to a family's shared colours, `kin`, and its eyes repainted, `eyes`); `paint.py` `matter()` measures a page's own
+  colour into `meta.matter` for a module with `OWN_MATTER`, and `render/models/modelViews.ts` draws such a model as painted.
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her
