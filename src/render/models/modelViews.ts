@@ -17,6 +17,7 @@ import { moveDef } from '../../systems/actions';
 import type { Game } from '../../systems/components';
 import { stooped } from '../../systems/hurt';
 import type { Look } from '../creatureLook';
+import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
 import { FAR_READ, MODEL_EYES, UNSEEN } from '../../data/creatureFx';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
@@ -131,6 +132,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       eye = camera.position;
       stats.drawn = stats.triangles = 0;
       sizes.clear();
+      drawnMatter(g).clear(); // (as drawn this frame: a creature drawn as its sprite throws its sprite's colour)
       for (const b of batches.values()) b.begin();
       forms.begin();
     },
@@ -178,7 +180,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1]);
       [body.ghost, body.dissolve] = [HEAD[1], dissolve];
       const key = spriteKey(d.cid, d.variant);
-      const tone = model.pages[0].name === 'grey' || model.meta.matter ? PLAIN : toneForForm(key, REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky); // (a block-out stays grey; a model painted to its own colour, its page measured, meta.matter: tools/creatures/paint.py, is held as painted, as a form drawn in a strong colour is, render/spriteTone.ts: its sprite's matter is not its page's, and its own swung half way to a far realm's hue went the long way round the wheel)
+      const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
+      if (own) drawnMatter(g).set(d.id, own);
+      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky, true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
       HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)

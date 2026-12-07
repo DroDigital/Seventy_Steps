@@ -251,7 +251,7 @@ def main():
         pages = paint.pages(mod, sk, lods, work, redo='paint' in redo)
         meta['pages'] = [s7m.page_block(blob, name, pal, tex) for name, pal, tex in pages]
         meta['skins'] = {name: [i] for i, (name, _, _) in enumerate(pages)}
-        if getattr(mod, 'OWN_MATTER', False):  # its page's own colour (paint.matter): the game draws it as painted, not toned by its sprite's
+        if getattr(mod, 'OWN_MATTER', False):  # its page's own colour (paint.matter): what the game tones it from, not its sprite's, and what its wounds throw
             meta['matter'] = paint.matter(lods[0], *pages[0][1:])
 
     import keykit

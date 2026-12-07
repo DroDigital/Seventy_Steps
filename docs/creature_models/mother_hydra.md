@@ -75,9 +75,11 @@ Negative prompt: `tail, fin, lizard, reptile, dinosaur, crocodile, digitigrade l
 3. **The page brought to the kin's colours** (`tripo_paint.kin`): Tripo painted her back a slate blue; every hue swung to the one
    greyish-green and held dull, but for the reds of the gills and the mouth, so she and Father Dagon are one hide.
 4. **The eyes**: Tripo's pale balls kept, with a wet light on each.
-5. **Her colour is her page's**: the build measures it into the model (`meta.matter`, `OWN_MATTER`) and the game draws her as painted.
-   The previous page had to be bent to her old sprite's colour because the game toned every model by its sprite's (`REVIEWED_MATTER`);
-   it no longer is.
+5. **Her colour is her page's**: the build measures it into the model (`meta.matter`, `OWN_MATTER`); the game tones her to her realm
+   from that, not from her sprite's colour (`REVIEWED_MATTER`), and her wounds throw it. The previous page had to be bent to her old
+   sprite's colour because the game toned every model by its sprite's; it no longer is. A model whose hue is far from its realm's is
+   crossed toward the realm's rather than turned (render/spriteTone.ts, 2026-12-07): in the arena she is grey with its lavender over
+   her, under Innsmouth's sky a blue-grey.
 
 ![her page](mother_hydra_page.png)
 
@@ -154,7 +156,7 @@ The tale describes nothing of her, so everything is grown from what it says of h
 ![in motion: the hop (walk) from her left, the stoop, the coming (arrive), and the paws' sweep frame by frame from before her](mother_hydra_acts.png)
 
 Four passes of looking: (1) under the arena's moon she read teal-blue: toned by her page's own colour the long way to the arena's
-lavender; she is now drawn as painted. (2) The pair read as kin; her head, the bulging dead eyes and the needle teeth read at 30 m. (3)
+lavender; she is now toned from her own colour and crossed, not turned, toward a far realm's. (2) The pair read as kin; her head, the bulging dead eyes and the needle teeth read at 30 m. (3)
 The strikes with the fight's volumes and the clips in motion strips: the claws in the sweep's middle, nothing through the body. (4)
 In her own temple, in the sea mist by the lantern: a hunched black shape with a fish's head thrust forward and one pale lidless eye
 catching the light, the long paws hanging past her knees beside Father Dagon's bulk; at the room's length her teeth and gills are

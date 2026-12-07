@@ -66,9 +66,12 @@ Negative prompt: `cartoon, cute, toy, gorilla, ape, muscular bodybuilder, superh
    occlusion.
 4. **The eyes repainted**: Tripo's yellow balls painted pale glass with a dark pupil and a wet light (`tripo_paint.eyes`), and the eye
    anchors put on them.
-5. **His colour is his page's**: the build measures the page's own colour into the model (`meta.matter`, `OWN_MATTER`), and the game
-   draws a model that has one as painted. Before, it toned every model by its sprite's colour (`REVIEWED_MATTER`), which swung a green
-   page round the wheel: the cause of "grey with reddish blotches", and in the arena of a pink one.
+5. **His colour is his page's**: the build measures the page's own colour into the model (`meta.matter`, `OWN_MATTER`); the game tones
+   him to his realm from that, not from his sprite's colour (`REVIEWED_MATTER`), and his wounds throw it. Toning a model from its
+   sprite's colour, and turning a hue half way round to a realm's far from it, had swung a green page round the wheel: the cause of
+   "grey with reddish blotches", and in the arena of a pink one. A model whose hue is far from its realm's is now crossed toward the
+   realm's rather than turned (render/spriteTone.ts, 2026-12-07): in the arena he is grey with the realm's lavender over him, under
+   Innsmouth's sky a blue-grey.
 
 ![his page](father_dagon_page.png)
 
@@ -143,7 +146,7 @@ the left, his old sprite on the right, the investigator before them for scale, a
 ![in motion: the wade (walk) from his left, the stoop, the coming (arrive), and the arms' sweep frame by frame from before him](father_dagon_acts.png)
 
 Four passes of looking: (1) under the arena's moon he read magenta-pink: the game toned his green page by the arena's lavender the
-long way round the wheel; he is now drawn as painted (above). (2) The two read as kin (one greyish-green hide, one wetness), his face
+long way round the wheel; he is now toned from his own colour and crossed, not turned, toward a far realm's (above). (2) The two read as kin (one greyish-green hide, one wetness), his face
 a drowned man's, wide-mouthed; Tripo's yellow eyes repainted glass. (3) The strikes with the fight's volumes and the clips in motion
 strips: the hands in their spheres, nothing through the body. (4) In his own temple, in the sea mist by the lantern: a bowed
 black bulk three storeys over the investigator, the great hands hanging to his knees, Mother Hydra's pale eye beside him; there his

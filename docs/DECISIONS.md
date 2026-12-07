@@ -2020,3 +2020,14 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   read as vast dark shapes, faces and gills lost at the room's length. Pages are 31% and 41% used (Tripo's unwrap kept). Seen in
   stills and frame strips, not a played fight. The asset rule (docs/ASSETS.md) is widened for Tripo; whether the author's plan
   grants commercial use is unchecked.
+
+## 2026-12-07, a model toned to its realm without swinging hue
+
+- The first build's colour fault had two causes: models were toned from their sprite's colour, not their page's; and where a
+  colour and the realm's are 150 to 180 degrees apart, half the short way round lands on a third hue (Dagon's sprite colour
+  turned magenta in the arena, Hydra's teal; the ghoul swung red-brown). A model is now toned from its own measured colour
+  (`meta.matter`, else its sprite's) and, when the two are more than 90 degrees apart, crossed toward the realm's hue rather than
+  turned (fully from 135: `render/spriteTone.ts` `cross`, `FAR_FROM`, `FAR_TO`). `OWN_MATTER` only sets what a model is toned
+  from; the Tripo pair takes each realm's tint again (lavender in the arena, blue-grey in Innsmouth), their kin green giving way.
+- Sprites keep their turn (tests/spriteTone.test.ts holds it as the approved look): Dagon's sprite still turns pink in the arena.
+- A model's blows throw its measured colour while it is drawn as its model (`render/creatureMatter.ts` `drawnMatter`).
