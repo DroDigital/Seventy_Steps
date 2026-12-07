@@ -66,6 +66,7 @@ export const REST: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.4, yaw: to(-34, -14), dist: to(3, 2.3), up: to(0.6, 0.7), look: to(0.65, 0.75), fov: to(46, 40), body: true, sway: 0.4 }),
     ], [
       { at: 0.1, set: 'gust', gain: 0.6, pitch: 0.7, caption: 'The tide has gone out further than it should.', hold: 2.6 },
+      { at: 0.2, does: 'arrive' }, // its model rises out of the flood, the fore-body and the forelegs, and only then its one eye lights (tools/creatures/creatures/martins_beach_horror_fall.py)
       { at: 1.6, set: 'gurgle', gain: 0.7, pitch: 0.7, sound: 'splash', burst: { kind: 'brine', on: 'target', count: 34 } },
       { at: 2.4, set: 'whale', gain: 0.8, pitch: 0.5, shake: 0.18, hold: 1.2 },
       { at: 3.2, caption: 'Something is coming in with it.', hold: 2.4, burst: { kind: 'brine', on: 'target', count: 26 } },
@@ -79,6 +80,7 @@ export const REST: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.8, yaw: to(18, 6), dist: to(2, 1.5), up: to(0.8, 0.84), look: to(0.86, 0.9), fov: to(40, 32), roll: to(2, -3), body: true, sway: 0.2, ease: 'glide' }),
       shot({ dur: 2.6, yaw: to(-34, -16), dist: to(2.4, 1.9), up: to(0.5, 0.65), look: to(0.7, 0.8), fov: to(52, 46), body: true, sway: 0.4 }),
     ], [
+      { at: 0.2, does: 'arrive' }, // her model stands still, the head down, and then the eyes come up and blaze (tools/creatures/creatures/ephraim_waite_fall.py)
       { at: 1.5, fade: 'violet', over: 0.1, sound: 'worse', gain: 0.6, set: 'whisper', pitch: 0.8 },
       { at: 1.72, fade: 'clear', over: 0.3 },
       { at: 3.3, fade: 'violet', over: 0.1, sound: 'rewired', gain: 0.6 },

@@ -23,3 +23,15 @@ Universal License"; no credit is required). The author's painted frames (public/
   repainted and animated in this repository (docs/creature_models/father_dagon.md).
 - `mother_hydra.s7m`: the same (text to model, task 01a24fd3-99b1-7496-b74f-098318080b07; rigged, task
   01a24fd6-7110-72cd-a359-6e9aea1b8f93; docs/creature_models/mother_hydra.md).
+- `ephraim_waite.s7m`: Asenath's body, the same (text to model, task 01a25125-5273-78a5-9d0b-283c9af9f9ca; rigged, task
+  01a25128-0d8f-7d61-a008-ddc1e5cea296; docs/creature_models/ephraim_waite.md).
+- `martins_beach_horror.s7m`: body generated with Tripo AI on the author's account (text to model, task
+  01a25125-55ef-723c-b264-30c613fdc788; not rigged by Tripo: its skeleton is this repository's). Two eyes pressed back and one set
+  in the brow by hand, decimated, repainted and animated in this repository (docs/creature_models/martins_beach_horror.md).
+- `deep_one.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a25132-5264-78c3-85e5-f97974264f23; rigged by Tripo, task 01a2513b-2d30-70df-a7f1-51c89212f6e5). Decimated, re-skeletoned (the
+  jaw, gills and throat by hand), repainted and animated in this repository (docs/creature_models/deep_one.md).
+- `innsmouth_hybrid.s7m`: the same (text to model, task 01a25129-0f62-7359-86f2-c60b644d7fd1; rigged, task
+  01a25132-863a-77bc-b55a-45e164e95b2d). Its ears drawn in and its lantern made by hand (docs/creature_models/innsmouth_hybrid.md).
+- `dagon_priest.s7m`: the same (text to model, task 01a25126-5c03-775c-a07e-43dd517085f8; rigged, task
+  01a25129-1b8f-7f2c-a209-9efcb7e7738e). Its robe hung on columns and its lead charm made by hand (docs/creature_models/dagon_priest.md).

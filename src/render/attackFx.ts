@@ -95,6 +95,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
     return Math.max(MARKS_LEAST, Math.min(1, MARKS_WHOLE / n));
   };
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => { // (round 70: ground with a look is flame, a star, a bolt or a tentacle, whoever strikes it)
+    if (isQuiet(g, by)) return; // (a creature that is not a horror draws its own: foeCast.ts, 2026-12-07)
     const look = matterLook(attackLook(g, by), kind);
     burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by) && kind !== 'rubble'); // (fallen brick lights nothing)
     ground.scar(at, radius * 1.1, look.line, whoIs(by), 10);
@@ -216,6 +217,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
       for (const mk of c.mark.values()) marks.set(mk.owner, (marks.get(mk.owner) ?? 0) + 1);
       for (const [e, mk] of c.mark) {
         const p = c.transform.get(e)!.pos;
+        if (isQuiet(g, mk.owner)) continue; // (its warning is the telegraph's disc alone: telegraphs.ts)
         const k = 1 - mk.delay / mk.total; // 0 just marked ... 1 about to burst
         const { look, el } = style(mk.owner);
         if (Math.random() > (0.35 + 0.9 * k) * Math.min(1, MARKS_WHOLE / marks.get(mk.owner)!)) continue; // a court's worth of marks each glints thinner (round 107)

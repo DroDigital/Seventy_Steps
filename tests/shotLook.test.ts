@@ -48,13 +48,13 @@ describe('shot looks', () => {
       byForm.set(f, [...(byForm.get(f) ?? []), e.id]);
     }
     const shared = [...byForm.values()].filter((ids) => ids.length > 1);
-    expect(shared).toEqual([['yithian', 'yithian_archivist']]);
+    expect(shared.map((ids) => [...ids].sort())).toEqual([['deep_one', 'mother_hydra'], ['yithian', 'yithian_archivist']]); // (2026-12-07: the Deep One spits its Mother's gout, its kin)
   });
 
   it('throws a glob when a creature with no shot of its own spits, and a shard when it casts; spit is spit', () => {
     expect(shotLook('cthulhu_cultist').form).toBe('shard');
     expect(shotLook('cthulhu_cultist', true).form).toBe('glob');
-    expect(shotLook('deep_one').form).toBe('glob'); // (the sea's and the ichor's bodies are wet)
+    expect(shotLook('deep_one').form).toBe('gout'); // (2026-12-07: its gout of sea-water, as its Mother's)
     expect(shotLook('serpent_man').form).toBe('fang');
     expect(shotLook('serpent_man', true).form).toBe('venom');
     expect(shotLook('dhole', true).form).toBe('grub');

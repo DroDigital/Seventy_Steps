@@ -103,3 +103,111 @@ to the kin's palette where it shows. The prompt (key `s9-priest-a-<date>`):
 
 Negative prompt: `hood, cowl, mask, staff, sceptre, armor, spiked crown, halo, wings, tail, tentacles, cartoon, cute, toy, smiling,
 friendly, base, pedestal`
+
+## How it was made (Phase 9, 2026-12-07)
+
+**Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, the prompt and negative prompt above exactly; then a biped rig): one
+generation and one rig, no second take.
+
+- `s7-dagon_priest-a-20261207` (task `01a25126-5c03-775c-a07e-43dd517085f8`): **chosen.** A humped, stooping robed body to the ground,
+  wide sleeves with the webbed paws out of them, a long dark stole, and the tall tiara chased in relief; the face dim under it.
+- Its rig: `s7-dagon_priest-a-rig-20261207` (task `01a25129-1b8f-7f2c-a209-9efcb7e7738e`). (The keys carry the brief's `s7-` and
+  the creature's id, not the sheet's `s9-priest-a-<date>`.)
+
+![the one candidate as Tripo made it: front, sides, back](dagon_priest_candidate.png)
+
+**Changes by hand**:
+
+1. **The skeleton** read from Tripo's rig into the biped kit (`J`, `tripo.Body.frame`), the skin Tripo's weights; the jaw (the hinge
+   behind the mouth's corner, the chin under the snout) and the **tiara** on a rigid bone of its own on the head (its band and peak:
+   `tiaraTip`), both added by hand.
+2. **The robe**: Tripo bound the skirts to the legs, so a step parted them. They are taken off the legs and hung on the garment's eight
+   columns (`drape.py`, as the Black Man's robe), one closed cloth from the hips to the ground that the game solves as cloth
+   (`DRAPE`); the stole is Tripo's paint on it, not bones of its own (the sheet asked for two: the cloth carries it).
+3. **The legs within the robe** are a man's (thigh 8.5 cm, shin 6.5 cm in radius): what keeps the cloth out (`modelDrape.ts`) and what
+   is struck there. Each **forearm's capsule** is the arm within its loose sleeve (13 cm), ending short of the wrist, so a blade at the
+   wrist takes the paw.
+4. **The lead charm** on its cord from the right paw (`dagon_priest_charm.py`, 86 triangles: the cord and the lump): a rough lump of
+   cast lead, a little out of round, rigid on a bone of its own that swings on a chain and hangs from the paw whichever way it turns.
+5. **The page**: the robes brought to the frames' colours (decided, point 14: the sprite's dull `sea` grey-green over Tripo's
+   grey-brown, its folds and the darker stole kept by their brightness); the skin where it shows (snout, paws) brought to the kin's greyish-green
+   (`tripo_paint.kin`); the face under the tiara darkened ("indeterminate"); the bulging eyes filmed pale with no pupil; the tiara's
+   near-white brought to a pale gold (under the lantern it shone like a lamp).
+6. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
+
+**Numbers**: 4,966 / 2,500 / 1,150 triangles over three levels; 47 bones (the 16 of the robe's columns among them); a 256 px page, 66
+texels to the metre, 44% of it used, no triangle stretched past 1.82 of the median; 413,416 bytes; 17 clips. Its hurt shape is baked
+from the model (`node tools/creatures/hurt_bake.mjs dagon_priest`: 44 capsules, 12 clips).
+
+## Clips
+
+`idle` (300 frames: it breathes, the humped trunk swaying, the charm on its cord), `walk` (short steps that are nearly hops, both feet
+leaving almost together, the trunk bobbing), `run`, `turn`, four hurts, `stagger` (thrown back, the tiara rocking, the paws flung up),
+`death` (it reels, sinks onto its knees in its robes and falls forward on its face, the tiara striking the ground first), and its seven
+blows. `guardBreak` and `parried` play `stagger`, `evade` plays `run` (`BORROWS`). The robe is cloth in the game; the clips keep every
+leg within it (`tests/modelDrapeBuilt.test.ts`), and nothing of the body through itself on any frame (`selfhit.py`).
+
+## Its blows (as built; the moveset's numbers, frames from `export_data.mjs`)
+
+| move | frames | strikes on | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `order_paw` | 45 | 18 to 23 | reach 1.2 m, radius 0.41 m, arc 50..-30 | `clawR`, `palmR` | 2 cm inside |
+| `order_hop` | 69 | 30 to 35, carried 24 to 35 | reach 1.2 m, radius 0.65 m | palms, `hemF`, `belly` | 34 cm inside |
+| `order_sleeves` | 36 | 22 to 28 | reach 1.14 m, radius 0.52 m, arc 40..-40 | palms, claws | 30 cm inside |
+| `order_bow` | 67 | 26 to 31 | reach 1.09 m, radius 0.54 m | `tiaraTip`, `crown` | 8 cm outside (15 allowed): the peak driven down at the sphere's near edge |
+| `order_call` | 83 | the summons and its sanity on 48 | a Deep One summoned, and sanity about it (10.9 m) | (the charm, `palmR`) | the charm lowered to the ground by 48 |
+| `order_chant` | 106 | sanity 46 to 76 | about it, 10.9 m | (`mouth`) | none |
+| `order_rite` | 85 | marks on 44, it rises 50 frames later | one mark of 1.46 m under the prey | (the pointing paw) | none |
+
+The hop's performer (`by`) is the `robe` part: the sheet's "feet" are no part a test can name as a pair (`footL`/`footR` are under
+the cloth, and the plural rule reads `feet` as `feetL`), and it lands on its hem. Its paws rise forward at an even pace over the four
+frames it leaves the ground (a smooth ease turned the forearms 61° in a frame; the charm on its cord, keyed as hanging, followed the
+paw's turn 67° in a frame before): no bone turns more than 51° a frame now (`tests/creatureModels.test.ts` allows 60).
+
+## Invented in the build (to the list above)
+
+7. **The charm's hanging** on a short cord from the right paw, swung out and lowered to the ground by the call (the model cannot let
+   it go: it is lowered on its cord, and rises again with the paw).
+8. **The tiara's gold** held darker than Tripo's near-white, its lustre left in the relief; the robes' grey-green a tint of the
+   frames' palette laid over Tripo's folds.
+9. **The staging of every blow, rite and fall** as listed in the clips above.
+
+## Proof
+
+`build.py dagon_priest`: seams clean, every clip clear of itself. `check.py dagon_priest`: clean (three notes: `guardBreak`, `parried`
+and `evade` borrow). `hurt_bake.mjs --check`: current. In the game (`creature_shots.mjs`, the model on the left, its old sprite on the
+right, the investigator in frame):
+
+![by the arena's moon: front, three quarters, left, back, right, three quarters behind](dagon_priest_turn_moon.png)
+
+![by the investigator's lantern, the same six](dagon_priest_turn_lantern.png)
+
+![its blows at the frames they strike on, the fight's volumes drawn (red: the blow's hit sphere; amber: its parts; green: where it is wounded): paw, hop, sleeves, bow, call, chant, rite, row by row](dagon_priest_strike.png)
+
+(The hop's row was taken before its rise was evened, above: that touched frames 24 to 27 only, not the frames it strikes on.)
+
+![in motion: its walk, frame by frame](dagon_priest_acts.png)
+
+Passes of looking: (1) **Under the moon**: a humped figure in a long robe that falls to the ground, the sleeves loose and the paws
+out of them held forward, the tall tiara on a fish-frog head thrust out from the hump; the hump and the crooked carriage are the
+tale's "humped" priest, the robe hides the legs as the tale's "robed" figure does. The arena's palette (the post pass) carries the sea
+grey-green of the robe to violet and the gold of the tiara to green under its moon, as it carries the frames' green sprite beside it;
+by the lantern both come back. The paint was changed once after the first pass: the tiara was nearly white and read as a light, the
+robe a dead grey; now the robe is in the frames' sea grey-green (point 14) and the tiara a pale, old gold. (2) **By the lantern**: the
+robe a cold grey-green, its folds deep, the paws pale; the tiara gold and the brightest thing about it, as the tale has it catch the
+light. (3) **The blows with the fight's volumes**: the paw and the sleeves reach the sphere's edge from the sleeve, the hop lands in its
+low sphere, the bow brings the tiara down into it, the call raises a Deep One beside it (this phase's model), the chant and the rite
+are the raised paw with no sphere; the robe's cloth stays clear of the legs within it; nothing through its body. (4) **In motion**:
+the walk is a slow, rolling glide, the hem swinging, the paws carried before it: a celebrant, not a fighter. Frightening? The
+silhouette is: the hump, the tiara and the forward head, seen across the dark. Close by, the face is the Deep One's, and that is the
+tale's horror (the narrator's "some unknown loathsomeness").
+
+## What I could not judge
+
+- **The stole.** The frames give the robe a red stole down its front; here it is paint on the cloth, dark and faint, not a part on
+  bones of its own; it barely reads.
+- **The tiara's gold** may be too yellow by the lantern; it was too white before. One more step toward bronze is a paint change only.
+- **The robe as a drape** replaces the sheet's "skinned to the legs": the legs are a man's capsules within the cloth (what keeps the
+  cloth out, `modelDrape.ts`), so the robe never takes the legs' shape.
+- **The charm** is lowered to the ground on its cord for the summons and taken up again; it is never let go.
+- **Motion in play**: frame strips and stills only, no played fight.

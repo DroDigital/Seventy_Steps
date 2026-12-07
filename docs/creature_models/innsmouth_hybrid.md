@@ -110,3 +110,101 @@ not a second generation, so the two stages share one body. Its skin brought towa
 
 Negative prompt: `fish head, gills, fins, tail, scales, webbed hands, tentacles, cartoon, cute, toy, smiling, friendly, muscular
 bodybuilder, armor, modern clothing, hood, robe, coat, base, pedestal`
+
+## How it was made (Phase 9, 2026-12-07)
+
+**Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, the prompt and negative prompt above exactly; then a biped rig): two
+generations of the same words (the brief's one more) and one rig.
+
+- `s7-innsmouth_hybrid-a-20261207` (task `01a25126-5868-7d66-9b8d-e200befd37a3`): a cartoon's man in a T-pose, a round pink face and
+  bright eyes, feet of a common size; not used.
+- `s7-innsmouth_hybrid-b-20261207` (task `01a25129-0f62-7359-86f2-c60b644d7fd1`): **chosen.** Thin and stooped in shapeless blue
+  work clothes and a frayed cap, a narrow head with bulging blue eyes, a flat nose, a receding chin, scabbed greyish cheeks and sparse
+  yellow hairs, large hands, and broken shoes on immense feet. Its ears came large.
+- Its rig: `s7-innsmouth_hybrid-b-rig-20261207` (task `01a25132-863a-77bc-b55a-45e164e95b2d`). (The keys carry the brief's `s7-` and the
+  creature's id, not the sheet's `s9-hybrid-a-<date>`.)
+
+![the two candidates as Tripo made them: a (above), b (below, chosen)](innsmouth_hybrid_candidates.png)
+
+**Changes by hand**:
+
+1. **The skeleton** read from Tripo's rig into the biped kit (`J`), the skin Tripo's weights; the **jaw** added by hand. The cap is
+   Tripo's, skinned to the head (it moves with it as a rigid part would).
+2. **The ears** drawn in to the head (`_ears`): Tripo made them large where the tale's are "singularly undeveloped".
+3. **The lantern** in the left hand (`innsmouth_hybrid_lantern.py`, 160 triangles): a tin hurricane lantern of the time, its wire bail
+   in the hand, a cap, a smoked amber globe and a tank, rigid on a bone of its own that hangs from the hand by the bail whatever way the
+   hand turns, and swings on a chain.
+4. **The page**: Tripo's living pink skin greyed ("coarse-pored, greyish cheeks"), its bright blue clothes dulled and darkened
+   ("shabby blue"), the yellow hairs kept, the bright blue eyes faded to a watery one with a wet light. The **eldritch skin** (the far
+   stage) is the same body repainted: the skin gone to its kind's greyish-green, darker and mottled, the eyes paler and larger.
+5. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
+
+**Numbers**: 4,990 / 2,500 / 1,150 triangles over three levels; 30 bones; a 256 px page, 70 texels to the metre, 48% of it used, no
+triangle stretched past 1.85 of the median; 513,840 bytes (two skins); 17 clips. Its hurt shape is baked from the model
+(`hurt_bake.mjs innsmouth_hybrid`: 27 capsules, 12 clips).
+
+## Clips
+
+`idle` (300 frames: the stoop, the breath, the lantern hanging still), `walk` (a shamble: the trunk rolled over the foot that takes
+it and dropped on each, the head bobbing forward, the free hand swinging loose, the lantern bobbing on its bail: "a certain shambling
+gait"), `run`, `turn`, four hurts, `stagger` (thrown back, the lantern swinging wide), `death` (its knees give and it pitches forward on
+its face, the lantern put down before it), and its seven blows. `guardBreak` and `parried` play `stagger`, `evade` plays `run`
+(`BORROWS`). Nothing of the body through itself on any frame (`selfhit.py`; the lantern is held to the cloth's measure).
+
+## Its blows (as built)
+
+| move | frames | strikes on | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `hybrid_cuff` | 45 | 18 to 23 | reach 1.15 m, radius 0.42 m, arc 60..-35 | `knuckleR`, `palmR` | 22 cm inside |
+| `hybrid_seize` | 82 | 32 to 38 | reach 1 m, radius 0.55 m, arc 35..-35 | palms | 35 cm inside |
+| `hybrid_knock` | 34 | 22 to 28 | reach 1.1 m, radius 0.42 m, arc 10..-10 | `knuckleR` | 22 cm inside |
+| `hybrid_knock_2` | 30 | 16 to 22 | the same | `knuckleR` | 22 cm inside |
+| `hybrid_batter` | 73 | 30 to 35, carried 1.2 m over 24 to 35 | reach 1 m, radius 0.6 m | `shoulderL`, `belly` | 3 cm inside: the left shoulder, dropped, carried into the sphere with the whole weight |
+| `hybrid_lantern` | 89 | looses on 48 | a lobbed lantern | `palmL` | 0 cm from where it leaves |
+| `hybrid_jabber` | 94 | sanity 44 to 64 | about it, 9 m | (`mouth`) | none |
+
+The sheet's table says the lantern leaves `palmR`; the lantern is carried in the left hand (the sheet's own parts table) and the data
+throws it from `palmL` (`data/foeMovesLesser.ts`: `by: 'handL', from: 'palmL'`): built so.
+
+## Invented in the build (to the list above)
+
+5. **The lantern's shape** (a tin hurricane lantern) and its hanging by the bail.
+6. **The shamble** as walked, the knock's cocked fist drawn back wide of the face between the knocks, the battering's dropped shoulder,
+   the underhand swing of the lantern, the fall.
+7. **The far stage as a repaint** of the same body (not a morph): its kind's greyish-green, mottled, the eyes paler and larger.
+
+## Proof
+
+`build.py innsmouth_hybrid`: seams clean, every clip clear of itself. `check.py innsmouth_hybrid`: clean (three notes: `guardBreak`,
+`parried` and `evade` borrow). `hurt_bake.mjs --check`: current. In the game (`creature_shots.mjs`, the model on the left, its old
+sprite on the right, the investigator in frame):
+
+![by the arena's moon: front, three quarters, left, back, right, three quarters behind](innsmouth_hybrid_turn_moon.png)
+
+![by the investigator's lantern, the same six](innsmouth_hybrid_turn_lantern.png)
+
+![its blows at the frames they strike on, the fight's volumes drawn (red: the blow's hit sphere; amber: its parts; green: where it is wounded): cuff, seize, knock, knock_2, batter, lantern, jabber, row by row](innsmouth_hybrid_strike.png)
+
+![in motion: its shamble, frame by frame](innsmouth_hybrid_acts.png)
+
+Passes of looking: (1) **Under the moon**: a thin, stooped man not much under six feet, the shoulders rounded and the head thrust
+forward under the frayed cap, the arms long with the big pale hands curled, the feet immense in broken shoes; Sargent from the tale
+across the road, beside its old sprite in the frames' olive coat. The moon pushes the clothes' blue up: the paint was dulled once
+more after the first pass (the cloth greyed three quarters of the way and darkened), and it still reads as the bluest thing in the
+arena. (2) **By the lantern**: the face goes grey and the hands the tale's greyish-blue; the blue suit falls back to a dull navy, the
+yellow hairs at the nape catch. The tin lantern hangs from its bail in the left hand in every view. (3) **The blows with the fight's
+volumes**: the cuff's and the knocks' fists reach the sphere's edge, the seize's two hands close in its middle, the batter goes in
+shoulder first with the hips low (its heels down, fixed in this build), the lantern swings up underhand and leaves as the shot, the
+jabber is a cry with no sphere; nothing through its body. (4) **In motion**: the shamble is stiff-kneed and short-stepped, the
+shoulders rolling, the hands carried in front: the tale's "shambling", not a monster's lope. Frightening? As a man it is only wrong:
+the stoop, the unwinking eyes and the hands. The fright is in its far stage and in its numbers, which is the tale's.
+
+## What I could not judge
+
+- **The clothes' blue under the moon.** Dulled twice; the arena's moon lifts it. In the town's fog and lamplight it may sit right; a
+  third dulling would lose "blue" by the lantern.
+- **The far stage** is a repaint of the same body (invented item 7), not the gills, webbed fingers and the changed head the sheet
+  allows for. Seen only in stills by the paint, not in a played fight.
+- **The lantern stays in its hand** while the thrown lantern flies as the shot (`shotShapesWork.ts`): the model's lantern is not hidden
+  on release.
+- **Motion in play**: frame strips and stills only, no played fight.

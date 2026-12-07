@@ -173,6 +173,33 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     trog_gibber: mine('exham_troglodyte', 'plume', 'pulse', 'ash', 'swirl'), // the gibbering: its breath of the pits in two beats, a ring at the ear
     trog_skull: mine('exham_troglodyte', 'dash', 'snap', 'ash'), // the skull lobbed from the heaps: bone splinters where it lands, bone ash
   },
+  deep_one: { // (2026-12-07, Phase 9)
+    deep_rake: mine('deep_one', 'rake', 'drag', 'brine'), // one webbed paw raked across: the claws laid along the swing, sea-water shaken off
+    deep_drag: mine('deep_one', 'splat', 'settle', 'brine', 'rake'), // seized and dragged toward the water: a wet blot, the claws at the wound
+    deep_flail: mine('deep_one', 'crescent', 'snap', 'none'), // the flailing arms: the arc of the forearms alone
+    deep_flail_2: mine('deep_one', 'ripple', 'snap', 'brine'), // down on all four onto its prey: a ring of water at once
+    deep_hop: mine('deep_one', 'ripple', 'settle', 'brine', 'crescent'), // the hop on all four: the creature's own ripple and its arc, the water settling
+    deep_gout: mine('deep_one', 'splat', 'bloom', 'brine'), // the gout of sea-water: a blot swelling where it lands
+    deep_bay: mine('deep_one', 'swirl', 'pulse', 'none', 'plume'), // the bay: a ring turning in two beats, its breath at the mouth
+  },
+  innsmouth_hybrid: { // (2026-12-07, Phase 9)
+    hybrid_cuff: mine('innsmouth_hybrid', 'crescent', 'snap', 'none'), // the curled hand across: the swing's arc alone
+    hybrid_seize: mine('innsmouth_hybrid', 'rake', 'drag', 'brine'), // both large hands closing: the creature's own rake, dragged
+    hybrid_knock: mine('innsmouth_hybrid', 'crescent', 'pulse', 'none'), // the first knock of the fist
+    hybrid_knock_2: mine('innsmouth_hybrid', 'crescent', 'pulse', 'dust'), // the second, with growing insistence: the dust of it
+    hybrid_batter: mine('innsmouth_hybrid', 'ripple', 'snap', 'dust', 'crescent'), // the battering at the shoulder: a ring of the shock, the arc of it
+    hybrid_lantern: mine('innsmouth_hybrid', 'plume', 'settle', 'ember'), // the lantern flung: its oil burning where it lands, sparks
+    hybrid_jabber: mine('innsmouth_hybrid', 'swirl', 'pulse', 'none', 'plume'), // the jabbering: a ring in two beats, its breath at the mouth
+  },
+  dagon_priest: { // (2026-12-07, Phase 9)
+    order_paw: mine('dagon_priest', 'rake', 'snap', 'none'), // the paw out of the sleeve: three scratches at once
+    order_hop: mine('dagon_priest', 'ripple', 'settle', 'mote'), // the humped hop: a ring where it lands, motes settling
+    order_sleeves: mine('dagon_priest', 'crescent', 'drag', 'none'), // both robed arms flung down: the arc laid along the swing
+    order_bow: mine('dagon_priest', 'glint', 'snap', 'mote', 'sigil'), // the tiara's peak: a glint of its metal, the Order's sign at the wound
+    order_call: mine('dagon_priest', 'sigil', 'settle', 'brine', 'swirl'), // the charm dropped with prayers: the sign settling into the water
+    order_chant: mine('dagon_priest', 'sigil', 'pulse', 'mote', 'swirl'), // the Order's howling: the creature's own line, as it was drawn
+    order_rite: mine('dagon_priest', 'ripple', 'bloom', 'brine', 'sigil'), // the sea rising under the feet: a ring swelling, sea-water, the sign
+  },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight

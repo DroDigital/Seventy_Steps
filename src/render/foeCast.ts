@@ -31,6 +31,8 @@ export interface Casts {
   summoned(e: { entity: Entity; by: Entity }): void;
   teleported(e: { entity: Entity; from: V3; to: V3 }): void;
   gazed(e: { by: Entity }): void;
+  /** A marked spot bursts: one mark on the ground and a few specks thrown up. */
+  erupted(e: { at: V3; radius: number; by: Entity }): void;
   /** While a caster winds up, builds a gaze or roars: what is due this frame of its move. */
   winding(id: Entity, a: Actor, def: MoveDef, st: Track): void;
   /** Each frame: a faint smear behind every bolt in flight that is due one. */
@@ -101,6 +103,17 @@ export function createCasts(c: FoeCtx): Casts {
       if (got >= 2) kit.mark(s.blow, 'swirl', { at: { x: to.x, y: to.y + lift, z: to.z }, dir, size: s.scale * T.size, parts: 1 });
       const n = c.ask(entity, 'mote', T.motes);
       for (let i = 0; i < n; i++) kit.riser(s.blow, { x: to.x + (kit.pen.rng() - 0.5) * s.radius * 2, y: to.y + 0.2, z: to.z + (kit.pen.rng() - 0.5) * s.radius * 2 }, 0.5 + kit.pen.rng(), 0.7, FOE_FX.gather.size);
+    },
+
+    erupted({ at, radius, by }) {
+      const s = c.style(by);
+      if (!s || !c.near(at)) return;
+      const L = FOE_FX.bolt.land;
+      const floor = g.world.ground(at.x, at.z);
+      const parts = c.ask(by, 'mark', Math.min(L.marks, partsOf(s.blow.mark)));
+      if (parts) kit.mark(s.blow, s.blow.mark, { at: { x: at.x, y: floor, z: at.z }, dir: { x: 0, z: 1 }, size: s.scale * L.size * (1 + radius), parts, who: s.who, floor });
+      const n = c.ask(by, 'speck', L.specks);
+      if (n) kit.specks(s.blow, { x: at.x, y: floor + 0.2, z: at.z }, n, { x: 0, z: 0 });
     },
 
     gazed({ by }) {

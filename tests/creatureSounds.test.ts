@@ -74,7 +74,7 @@ describe('every creature its own sound (round 20: data/creatureSounds.ts)', () =
   });
 
   it('a blow sounds as its creature would have it, else as the library does; its frame is where it lands', () => {
-    expect(attackSound('deep_one', 'lunge')).toMatchObject({ set: 'snap' }); // its own
+    expect(attackSound('deep_one', 'deep_hop')).toMatchObject({ set: 'snap' }); // its own (2026-12-07: its own hop)
     expect(attackSound('ghoul', 'lunge')).toMatchObject({ set: 'rip' }); // the library's
     expect(attackSound('shoggoth', 'tentacle_burst')).toMatchObject({ set: 'slime' });
     expect(attackSound('ghoul', 'sweep')).toBeUndefined(); // the whoosh alone

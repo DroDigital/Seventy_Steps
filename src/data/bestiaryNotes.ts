@@ -73,7 +73,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   voice_in_the_tomb: 'From the open tomb a voice wells up: deep, hollow, gelatinous, remote, unearthly, inhuman, disembodied. It says one thing: "YOU FOOL, WARREN IS DEAD!" It is, I think, the worst voice.',
   high_priest: 'The High Priest Not to Be Described wears a yellow silk mask over a face no one has seen, and sits in a stone monastery on the cold waste of Leng, and plays a flute. One does not look at the hands.',
   colossus_pyramids: 'Under the pyramids, in the shaft below the Sphinx, the many-headed colossus that the mummies serve. Houdini saw its hands and fainted; the Egyptian priests are not surprised.',
-  martins_beach_horror: 'What was washed up on the sand at Martin\'s Beach: vast, dying in the sun, not quite the shape of a whale. The children who touched it dreamed of it. They still do.',
+  martins_beach_horror: 'Its young, killed at sea, was fifty feet long: a gilled fish with rudimentary forelegs, six-toed feet and a single deep-set eye. Of the adult the men on the rope saw only the sea.',
   dr_munoz: 'Dr. Muñoz keeps his rooms at fifty-five degrees, and an ammonia engine to cool his own flesh, and holds that life runs on will alone. It is a very good will.',
   charles_le_sorcier: 'Charles le Sorcier, of the house of C—, who took the elixir of Michel Mauvais and kept alive six hundred years, killing every heir who might have found him out. The last of the line.',
   medusa_gorgon: 'A Gorgon of Medusa\'s Coil: a woman whose hair is a living thing and whose husband painted her. She looks at him as though from a long way back.',

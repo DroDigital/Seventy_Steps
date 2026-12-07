@@ -1,7 +1,7 @@
 /**
  * The own blows of the horrors of the first hours (2026-11-24; data/bossMoveKit.ts): the university and Arkham, the thirteen of
  * data/bossPunish.ts's first band, the Voice in the Tomb, and the one ally whose blow is its own (the Brother of Light). Each is its tale's: Muñoz's cold hands and his rooms' cold, the Alchemist's vials
- * and torch, the Outsider's lurch, Brown Jenkin's gnawing, the knock of three and two at Ephraim's door, the Colour's shaft and its
+ * and torch, the Outsider's lurch, Brown Jenkin's gnawing, the knocking and clawing of Ephraim in Asenath's body, the Colour's shaft and its
  * grey, Keziah's angles, the Hound's pounce and its wings, the Unnamable's shapelessness, the Black Man's book, the Haunter's stoop
  * from the dark, the Terrible Old Man's cutlasses and pendulums, the Gorgon's coils and dance.
  */
@@ -45,18 +45,18 @@ export const FIRST_MOVES = {
     jenkin_hands: own('grab', { windup: 22, reach: 0.6, radius: 0.4, height: 4, power: 1.2, by: 'fore', from: 'mouth' }, 'Its small hands are human, and quick. Roll the moment it reaches; a guard will not hold them.'), // it "ran up the dreamer's clothing ... biting him sharply in the wrist"
     jenkin_scurry: own('lunge', { windup: 20, active: 32, lunge: 5.5, reach: 0.4, radius: 0.3, height: 1, by: 'body', from: 'mouth' }, 'It scurries in along the floor from afar. Roll as it comes off the wall, and be behind it.'), // (2026-12-05: 5.5 m in 38 frames, under 9 m/s; it was 24, past any rat) "pop out of the rat-hole in the corner and patter toward him"
   },
-  ephraim_waite: {
-    ephraim_stare: own('gaze', { windup: 26, active: 30, sanity: 0.6 }, "Asenath's eyes look out of him, and they take hold of the mind. Break their sight, behind anything."),
-    ephraim_bolt: own('projectile', { windup: 38, bolts: { speed: 12, radius: 0.4 } }, 'One slow, heavy bolt. Step off its line and it is nothing.'),
-    ephraim_hold: own('grab', { windup: 26, reach: 1.4, lunge: 1 }, 'The hand on your shoulder is his, and it is not. Roll away the moment he reaches.'),
-    ephraim_knock: own('combo', { windup: 18, power: 0.55, arc: [20, -20], follow: 'ephraim_knock_2' }, 'Three knocks and then two: the signal at the door. Guard the three; roll the two that come after the pause.'),
-    ephraim_knock_2: link('combo_2', { windup: 12, power: 0.55, arc: [-20, 20], follow: 'ephraim_knock_3' }),
-    ephraim_knock_3: link('combo_2', { windup: 12, power: 0.55, arc: [20, -20], recovery: 24, follow: 'ephraim_knock_4' }),
-    ephraim_knock_4: link('combo_2', { windup: 24, power: 0.7, arc: [0, 0], reach: 1.5, follow: 'ephraim_knock_5' }),
-    ephraim_knock_5: link('combo_3', { windup: 14, lunge: 1 }),
-    ephraim_glare: own('projectile_fan', { windup: 44, bolts: { count: 3, spread: 70, speed: 11 } }, 'Three bolts, far apart. Stand in either gap, and do not move until they pass.'),
-    ephraim_drawn: own('vortex', { windup: 28, active: 48, pull: { speed: 2.4, range: 10 }, follow: 'ephraim_drawn_out' }, 'The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.'),
-    ephraim_drawn_out: link('vortex_burst', { windup: 10, radius: 3.4 }),
+  ephraim_waite: { // (2026-12-07, decided: Asenath's body, docs/CREATURE_REVIEWS.md §13: the two bolts, which the tale does not give, are the storm she
+    // professed to raise, at the first's weight in both phases; the knock is knuckles and then nails, the tale's "knocking—clawing", not Edward's signal)
+    ephraim_stare: own('gaze', { windup: 26, active: 30, sanity: 0.6, by: 'head' }, "Asenath's eyes look out of him, and they take hold of the mind. Break their sight, behind anything."),
+    ephraim_storm: own('thunderfall', { windup: 38, marks: { count: 5, ring: [0, 7], stagger: 8 }, by: 'handR' }, 'She raises her right hand, and the storm comes in at the windows. Leave each mark on the floor as it flares.'), // "She professed to be able to raise thunderstorms"
+    ephraim_hold: own('grab', { windup: 26, reach: 1.4, lunge: 1, by: 'handR' }, 'The hand on your shoulder is his, and it is not. Roll away the moment he reaches.'),
+    ephraim_knock: own('combo', { windup: 18, power: 0.55, arc: [20, -20], follow: 'ephraim_knock_2', by: 'handR' }, 'Three knocks of her knuckles, a pause, then her nails twice. Guard the knocks; roll the claws that follow.'),
+    ephraim_knock_2: link('combo_2', { windup: 12, power: 0.55, arc: [-20, 20], follow: 'ephraim_knock_3', by: 'handL' }),
+    ephraim_knock_3: link('combo_2', { windup: 12, power: 0.55, arc: [20, -20], recovery: 24, follow: 'ephraim_knock_4', by: 'handR' }),
+    ephraim_knock_4: link('combo_2', { windup: 24, power: 0.7, arc: [0, 0], reach: 1.5, follow: 'ephraim_knock_5', by: 'handL' }), // the nails: "it's tugging—from beyond—knocking—clawing"
+    ephraim_knock_5: link('combo_3', { windup: 14, lunge: 1, by: 'handR' }),
+    ephraim_drawn: own('vortex', { windup: 28, active: 48, pull: { speed: 2.4, range: 10 }, follow: 'ephraim_drawn_out', by: 'handR' }, 'The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.'), // "certain motions of her right hand"
+    ephraim_drawn_out: link('vortex_burst', { windup: 10, radius: 3.4, by: 'chest' }), // "through the whole body there passed a shivering motion"
   },
   colour_out_of_space: { // (2026-12-06, decided: docs/CREATURE_REVIEWS.md §7: the shaft stands at the well and sweeps from there, and no longer falls on the investigator; the globules are cut, their weight to the column; it draws toward the well. `heart`: done from the fight's heart, the well's mouth)
     colour_shaft: own('sweep_beam', { windup: 48, active: 72, recovery: 12, power: 1.4, poise: 1, range: [5, 22], sweep: { arc: [180, -180], length: 14, heart: true }, follow: 'colour_shaft_2', by: 'column' }, 'The shaft of colour stands up out of the well and sweeps the yard round, then back. Roll through it each time it comes.'), // "shoot up from the black pit like a softened ray from a searchlight"

@@ -32,10 +32,9 @@ export const ES_BLOWS: StoryTable = {
   },
   ephraim_waite: {
     "Asenath's eyes look out of him, and they take hold of the mind. Break their sight, behind anything.": "Los ojos de Asenath miran a través de los suyos, y se apoderan de la mente. Rompe su línea de visión, tras cualquier cosa.",
-    "One slow, heavy bolt. Step off its line and it is nothing.": "Un proyectil lento y pesado. Sal de su línea y no es nada.",
+    "She raises her right hand, and the storm comes in at the windows. Leave each mark on the floor as it flares.": "Alza la mano derecha, y la tormenta entra por las ventanas. Abandona cada marca del suelo cuando destelle.",
     "The hand on your shoulder is his, and it is not. Roll away the moment he reaches.": "La mano en tu hombro es la suya, y no lo es. Rueda lejos en cuanto alargue la mano.",
-    "Three knocks and then two: the signal at the door. Guard the three; roll the two that come after the pause.": "Tres golpes y luego dos: la señal en la puerta. Bloquea los tres; rueda los dos que vienen tras la pausa.",
-    "Three bolts, far apart. Stand in either gap, and do not move until they pass.": "Tres proyectiles, muy separados. Ponte en cualquiera de los huecos, y no te muevas hasta que pasen.",
+    "Three knocks of her knuckles, a pause, then her nails twice. Guard the knocks; roll the claws that follow.": "Tres golpes de sus nudillos, una pausa, luego sus uñas dos veces. Bloquea los golpes; rueda ante los zarpazos que siguen.",
     "The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.": "El alma es arrancada del cuerpo hacia él. Corre fuera de la atracción, y luego rueda cuando estalle.",
   },
   colour_out_of_space: {
@@ -189,7 +188,7 @@ export const ES_BLOWS: StoryTable = {
   martins_beach_horror: {
     "The great eye holds you, long. Break its sight before your mind is its.": "El gran ojo te retiene, largo rato. Rompe su línea de visión antes de que tu mente sea suya.",
     "The rope that would not be let go reaches very far, straight at you. Step aside of its line.": "La cuerda que no se podía soltar alcanza muy lejos, directa hacia ti. Apártate de su línea.",
-    "Its coils sweep round from one side. Go to the side they came from.": "Sus anillos barren desde un lado. Ve hacia el lado del que vienen.",
+    "Its head and fore-body swing round through the shallows from one side. Go to the side it came from.": "Su cabeza y la parte delantera de su cuerpo barren los bajíos desde un lado. Ve hacia el lado del que vino.",
     "The undertow draws you to it. Run against it, and roll as it breaks.": "La resaca te arrastra hacia él. Corre contra ella, y rueda cuando rompa.",
     "Storm spray drives you back. Guard, and wait it out.": "La espuma de la tormenta te empuja hacia atrás. Bloquea, y espera a que pase.",
     "A breaker runs down the lane at you. Roll into it as it comes, or leave the lane.": "Una ola rompiente baja por el carril hacia ti. Rueda hacia ella cuando llegue, o sal del carril.",

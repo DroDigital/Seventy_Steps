@@ -96,12 +96,14 @@ export const MIDDLE_MOVES = {
     whisperer_wires: own('rebound', { windup: 40, bolts: { spread: 20, speed: 10, bounces: 3 } }, 'Three bolts run off the walls like current on a wire. Watch where each glances.'),
   },
   martins_beach_horror: {
-    martin_eye: own('gaze', { windup: 36, active: 36, sanity: 0.45 }, 'The great eye holds you, long. Break its sight before your mind is its.'),
-    martin_rope: own('grab', { windup: 32, reach: 2.6, arc: [15, -15] }, 'The rope that would not be let go reaches very far, straight at you. Step aside of its line.'),
-    martin_coils: own('tentacle_burst', { windup: 32, arc: [160, -40] }, 'Its coils sweep round from one side. Go to the side they came from.'),
-    martin_undertow: own('vortex', { windup: 30, active: 60, pull: { speed: 3.6, range: 14 }, follow: 'martin_undertow_burst' }, 'The undertow draws you to it. Run against it, and roll as it breaks.'),
-    martin_undertow_burst: link('vortex_burst', { windup: 20, radius: 4.8 }),
-    martin_spray: own('wind_push', { windup: 32, arc: [80, -80], reach: 3, push: 3 }, 'Storm spray drives you back. Guard, and wait it out.'),
-    martin_breaker: own('tidal_surge', { wave: { speed: 8, width: 1.8, lane: { half: 5.5, push: 3.5 } } }, 'A breaker runs down the lane at you. Roll into it as it comes, or leave the lane.'),
+    // (2026-12-07, decided: the young's kind grown, a gilled fish seen from its forelegs up, docs/CREATURE_REVIEWS.md §14: it has no coils, so their
+    // sweep is its head and fore-body swung round through the shallows, at the same numbers)
+    martin_eye: own('gaze', { windup: 36, active: 36, sanity: 0.45, by: 'head', from: 'eye' }, 'The great eye holds you, long. Break its sight before your mind is its.'),
+    martin_rope: own('grab', { windup: 32, reach: 2.6, arc: [15, -15], by: 'rope', from: 'mouth' }, 'The rope that would not be let go reaches very far, straight at you. Step aside of its line.'),
+    martin_sweep: own('tentacle_burst', { windup: 32, arc: [160, -40], by: 'head' }, 'Its head and fore-body swing round through the shallows from one side. Go to the side it came from.'),
+    martin_undertow: own('vortex', { windup: 30, active: 60, pull: { speed: 3.6, range: 14 }, follow: 'martin_undertow_burst', by: 'trunk' }, 'The undertow draws you to it. Run against it, and roll as it breaks.'),
+    martin_undertow_burst: link('vortex_burst', { windup: 20, radius: 4.8, by: 'trunk' }),
+    martin_spray: own('wind_push', { windup: 32, arc: [80, -80], reach: 3, push: 3, by: 'head' }, 'Storm spray drives you back. Guard, and wait it out.'), // the squall of "a cloudburst whose drenching violence", driven before it
+    martin_breaker: own('tidal_surge', { wave: { speed: 8, width: 1.8, lane: { half: 5.5, push: 3.5 } }, by: 'head' }, 'A breaker runs down the lane at you. Roll into it as it comes, or leave the lane.'),
   },
 } as const satisfies OwnTable;

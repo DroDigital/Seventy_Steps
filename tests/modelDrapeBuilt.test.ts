@@ -63,8 +63,8 @@ function deepest(m: CreatureModel, clip: string): { deep: number; past: number }
 }
 
 describe('the built robes hung as cloth', () => {
-  it('wear one: Keziah Mason, the Black Man, Charles le Sorcier', () => {
-    expect(robed.map((m) => m.id).sort()).toEqual(['black_man', 'charles_le_sorcier', 'keziah_mason']);
+  it('wear one: Keziah Mason, the Black Man, Charles le Sorcier, the priest of Dagon, Ephraim Waite in the coat of Asenath (2026-12-07)', () => {
+    expect(robed.map((m) => m.id).sort()).toEqual(['black_man', 'charles_le_sorcier', 'dagon_priest', 'ephraim_waite', 'keziah_mason']);
   });
   for (const m of robed) it(`${m.id}: no leg comes through the cloth in any clip (but for where it lies on the hips, or too briefly to see)`, () => {
     for (const clip of m.clips.keys()) {

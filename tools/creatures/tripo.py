@@ -51,8 +51,9 @@ class Body:
         self.k = k = height / float(d['P'][:, 1].max())
         self.P, self.T, self.UV, self.tex = d['P'].astype(float) * k, d['T'], d['UV'], d['tex']
         self.names = [str(n) for n in d['names']]
-        self.head, self.tail = d['head'] * k, d['tail'] * k
-        self.SI, self.SW = d['SI'].astype(int), d['SW'].astype(float)
+        if self.names:  # (an unrigged body, its skeleton the module's own, has none of Tripo's bones: tripo_body.py --ahead)
+            self.head, self.tail = d['head'] * k, d['tail'] * k
+            self.SI, self.SW = d['SI'].astype(int), d['SW'].astype(float)
         self._tree = self._tris = None
 
     def at(self, name):

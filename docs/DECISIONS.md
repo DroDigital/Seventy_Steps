@@ -2077,3 +2077,21 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   lips". Smart low-poly (retopology of an HD model) needs Tripo's part names, which text-to-model HD bodies lack, and its baked
   normal map has no use in the game's shaders. Kept: HD v3.5 and our decimation. Smart Mesh stays a fallback candidate where HD's
   shape fails. Picture: none committed (scratchpad only).
+
+## 2026-12-07, Phase 9 built: Innsmouth's five on Tripo bodies
+- Tripo HD v3.5 and our welded decimation for all five (no Smart Mesh): 7 generations and 4 rigs (keys `s7-<id>-...`; task ids in
+  the sheets). The Deep One and the hybrid each took the second of two candidates.
+- Foes: the priest's legs are a man's capsules inside its robe, so the cloth keeps out (modelDrape); each forearm capsule stops
+  short of the wrist so a cut there takes the paw (priest by 10 cm, radius 0.13; Deep One and hybrid by 3 cm). The hop's `by` is
+  `robe`, since `feet` cannot be named as a pair; its paws rise at an even pace so no bone turns over 60° a frame. The hybrid's far
+  stage is a repaint, not a morph. The robe is the frames' sea grey-green, the tiara an old gold; the arena's moon palette makes
+  them read violet and green, the lantern true.
+- Ephraim: the coat's skirts are taken off her legs and hung on 8 drape columns, her leg capsules slim legs within it (as the
+  priest's). Tripo painted her eyes unlike; the right is repainted from the left. Her hands' hang is widened and her knock hands
+  spread to clear the coat. Her speak clip is her own (head lowered, turning slowly), not a copy of Dr Muñoz's. Her death: sunk on
+  her heels inside the coat, its sides held out. The storm replaces bolt and glare; the knock is knuckles, then nails.
+- The Horror: our skeleton (a fish takes no biped rig), its root bone in the trunk part so each part has one root; Tripo's two side
+  eyes pressed back and painted over, one 22 cm socket pressed into the brow; the trunk cut behind 5.3 m, where it always lies under
+  the floor; the rope a code-made prop on six bones; REAR -24. `martin_coils` is now `martin_sweep`, same numbers: it has no coils.
+- Texel densities raised under the floor (Horror) and lowered on the head, jaw and hands (Ephraim) to keep each page within 0.5–2.0
+  of its median.

@@ -63,6 +63,7 @@ export function createFoeFx(g: Game, fx: Particles, ground: GroundFx, o: FoeFxOp
   g.events.on('Summoned', (e) => casts.summoned(e));
   g.events.on('Teleported', (e) => casts.teleported(e));
   g.events.on('GazeBurst', (e) => casts.gazed(e));
+  g.events.on('Erupted', (e) => casts.erupted(e));
 
   return {
     crowd,

@@ -8,6 +8,8 @@ and the skeleton and weights Tripo's own rigging gave it, as plain arrays in the
 
 The glb is the rigged model's (tripo_rig_model, its native download). The arrays are in the game's axes (its left +x, up +y, ahead
 +z), feet on the ground, in the download's own size (a creature's module grows it: tripo.py). Run with -I: it reads a download.
+A body no biped's rig fits (the Horror at Martin's Beach: a fish) is brought unrigged, its skeleton the module's own: `--ahead x` names
+the download's axis its head points along (Blender's, after the import: x, -x, y or -y), and no bones or weights are kept.
 """
 
 from __future__ import annotations
@@ -26,14 +28,17 @@ def main():
     ap.add_argument('creature')
     ap.add_argument('glb')
     ap.add_argument('--page', type=int, default=2048, help='the texture kept at most this many texels square')
+    ap.add_argument('--ahead', help='an unrigged body: the axis its head points along (x, -x, y, -y)')
     a = ap.parse_args()
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=a.glb)
     arm = next((o for o in bpy.data.objects if o.type == 'ARMATURE'), None)
     meshes = [o for o in bpy.data.objects if o.type == 'MESH' and len(o.vertex_groups)]
-    if arm is None or not meshes:
-        raise SystemExit('no rigged mesh in it: give the download of the rigged model (tripo_rig_model)')
+    if a.ahead:
+        meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    if (arm is None and not a.ahead) or not meshes:
+        raise SystemExit('no rigged mesh in it: give the download of the rigged model (tripo_rig_model), or --ahead for an unrigged body')
     ob = max(meshes, key=lambda o: len(o.data.vertices))
     me = ob.data
     world = np.array(ob.matrix_world)
@@ -42,6 +47,8 @@ def main():
     tris = np.array([t.vertices[:] for t in me.loop_triangles], np.int32)
     loops = np.array([t.loops[:] for t in me.loop_triangles])
     uv = np.array([d.uv[:] for d in me.uv_layers[0].data], np.float32)[loops]
+    if a.ahead:
+        return _unrigged(a, p, tris, uv)
     aw = np.array(arm.matrix_world)
     names = [b.name for b in arm.data.bones]
     parent = [names.index(b.parent.name) if b.parent else -1 for b in arm.data.bones]
@@ -69,17 +76,38 @@ def main():
     turn = lambda q: q @ axes.T - [0.0, floor, 0.0]  # noqa: E731
     p, head, tail = turn(p), turn(head), turn(tail)
 
+    px = _page(a)
+    _save(a, p, tris, uv, px, names=np.array(names), parent=np.array(parent), head=head, tail=tail, SI=si, SW=sw)
+
+
+def _page(a):
+    """The download's texture, row 0 at the top, at most `--page` texels square."""
+    import bpy
     img = max((i for i in bpy.data.images if i.size[0] > 0), key=lambda i: i.size[0])
     w, h = img.size
     px = (np.array(img.pixels[:], np.float32).reshape(h, w, 4)[::-1, :, :3] * 255 + 0.5).astype(np.uint8)  # (row 0 at the top)
     if max(w, h) > a.page:
         from PIL import Image
         px = np.array(Image.fromarray(px).resize((a.page, a.page), Image.LANCZOS))
+    return px
+
+
+def _unrigged(a, p, tris, uv):
+    """A body without Tripo's rig: turned so its head is ahead (+z) and its back up, its lowest point on the ground."""
+    ahead = {'x': (1.0, 0.0, 0.0), '-x': (-1.0, 0.0, 0.0), 'y': (0.0, 1.0, 0.0), '-y': (0.0, -1.0, 0.0)}[a.ahead]
+    up = np.array([0.0, 0.0, 1.0])
+    axes = np.stack([np.cross(up, ahead), up, np.array(ahead)])
+    p = p @ axes.T
+    p[:, 1] -= p[:, 1].min()
+    _save(a, p, tris, uv, _page(a), names=np.array([], str))
+
+
+def _save(a, p, tris, uv, px, **rig):
     work = os.path.join(HERE, 'build', a.creature)
     os.makedirs(work, exist_ok=True)
     out = os.path.join(work, 'body.npz')
-    np.savez_compressed(out, P=p.astype(np.float32), T=tris, UV=uv, tex=px, names=np.array(names), parent=np.array(parent), head=head, tail=tail, SI=si, SW=sw)
-    print(f'{out}: {len(p)} points, {len(tris)} triangles, {len(names)} bones, a {px.shape[1]} px texture; {p[:, 1].max():.3f} high, '
+    np.savez_compressed(out, P=p.astype(np.float32), T=tris, UV=uv, tex=px, **rig)
+    print(f'{out}: {len(p)} points, {len(tris)} triangles, {len(rig.get("names", []))} bones, a {px.shape[1]} px texture; {p[:, 1].max():.3f} high, '
           f'{np.ptp(p[:, 0]):.3f} across, {np.ptp(p[:, 2]):.3f} deep')
 
 

@@ -32,10 +32,9 @@ export const FR_BLOWS: StoryTable = {
   },
   ephraim_waite: {
     "Asenath's eyes look out of him, and they take hold of the mind. Break their sight, behind anything.": "Les yeux d'Asenath regardent par les siens, et ils saisissent l'esprit. Rompez leur vue, derrière n'importe quoi.",
-    "One slow, heavy bolt. Step off its line and it is nothing.": "Un trait lent et lourd. Quittez sa ligne et ce n'est rien.",
+    "She raises her right hand, and the storm comes in at the windows. Leave each mark on the floor as it flares.": "Elle lève la main droite, et l'orage entre par les fenêtres. Quittez chaque marque au sol quand elle flamboie.",
     "The hand on your shoulder is his, and it is not. Roll away the moment he reaches.": "La main sur votre épaule est la sienne, et ne l'est pas. Roulez au loin dès qu'il tend la main.",
-    "Three knocks and then two: the signal at the door. Guard the three; roll the two that come after the pause.": "Trois coups puis deux : le signal à la porte. Parez les trois ; roulez sous les deux qui suivent la pause.",
-    "Three bolts, far apart. Stand in either gap, and do not move until they pass.": "Trois traits, très espacés. Placez-vous dans l'un des espaces, et ne bougez pas avant qu'ils soient passés.",
+    "Three knocks of her knuckles, a pause, then her nails twice. Guard the knocks; roll the claws that follow.": "Trois coups de ses jointures, une pause, puis ses ongles deux fois. Parez les coups ; roulez face aux griffures qui suivent.",
     "The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.": "L'âme est tirée du corps vers lui. Sortez de l'attraction en courant, puis roulez quand elle éclate.",
   },
   colour_out_of_space: {
@@ -189,7 +188,7 @@ export const FR_BLOWS: StoryTable = {
   martins_beach_horror: {
     "The great eye holds you, long. Break its sight before your mind is its.": "Le grand œil vous tient, longtemps. Rompez sa vue avant que votre esprit ne lui appartienne.",
     "The rope that would not be let go reaches very far, straight at you. Step aside of its line.": "La corde qu'on ne pouvait lâcher porte très loin, droit sur vous. Écartez-vous de sa ligne.",
-    "Its coils sweep round from one side. Go to the side they came from.": "Ses anneaux balaient d'un côté. Allez du côté d'où ils viennent.",
+    "Its head and fore-body swing round through the shallows from one side. Go to the side it came from.": "Sa tête et l'avant de son corps balaient les hauts-fonds d'un côté. Allez du côté d'où ils sont venus.",
     "The undertow draws you to it. Run against it, and roll as it breaks.": "Le ressac vous attire vers lui. Courez contre lui, et roulez quand il se brise.",
     "Storm spray drives you back. Guard, and wait it out.": "Les embruns de la tempête vous repoussent. Parez, et attendez que cela passe.",
     "A breaker runs down the lane at you. Roll into it as it comes, or leave the lane.": "Une lame déferle vers vous dans le couloir. Roulez dedans quand elle arrive, ou quittez le couloir.",

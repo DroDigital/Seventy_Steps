@@ -74,10 +74,10 @@ export const NAMED = tier('named', [
   },
   {
     id: 'ephraim_waite', name: 'Ephraim Waite', source: 'The Thing on the Doorstep', regions: ['innsmouth', 'arkham'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2, eyes: 2, gear: ['coat'] },
-    ...scripted('mind_thief', phases(ph(1, { ephraim_stare: 1, ephraim_bolt: 1, ephraim_hold: 1, ephraim_knock: 2 }, { hooks: ['control_swap'] }), ph(0.5, { ephraim_stare: 1, ephraim_hold: 2, ephraim_glare: 1, ephraim_drawn: 1, ephraim_knock: 1 }, { hooks: ['control_swap', 'camera_warp'] }))),
+    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2, eyes: 2, gear: ['coat'] }, model: { asset: 'ephraim_waite' }, // Asenath's body, his eyes in it: her dress and Edward's long overcoat (docs/creature_models/ephraim_waite.md)
+    ...scripted('mind_thief', phases(ph(1, { ephraim_stare: 1, ephraim_storm: 1, ephraim_hold: 1, ephraim_knock: 2 }, { hooks: ['control_swap'] }), ph(0.5, { ephraim_stare: 1, ephraim_hold: 2, ephraim_storm: 1, ephraim_drawn: 1, ephraim_knock: 1 }, { hooks: ['control_swap', 'camera_warp'] }))),
     stats: st(1050, 120, 30, 3.6, 2.5, 9), drops: { echoes: 1800 }, insightOnSight: 1, // (2026-11-29 calibration: health 800 to 1050, damage 31 to 30)
-    eldritchVariant: { sprite: { palette: 'mold' } },
+    eldritchVariant: { sprite: { palette: 'mold' }, model: { skin: 'eldritch' } }, // her body as it truly is: "Asenath's rotting carcass"
   },
   {
     id: 'haunter_of_the_dark', name: 'The Haunter of the Dark', source: 'The Haunter of the Dark', regions: ['providence'], canonLooks: true,
@@ -147,8 +147,8 @@ export const NAMED = tier('named', [
   },
   {
     id: 'martins_beach_horror', name: "The Horror at Martin's Beach", source: "The Horror at Martin's Beach", regions: ['innsmouth'], canonLooks: true,
-    sprite: { silhouette: 'serpent', palette: 'sea', scale: 7, eyes: 2, body: [0.734375, 0.25] }, // the head and neck rise 5.1 m out of the coils, not a serpent's 3.5 m (round 57)
-    ...scripted('mind_thief', phases(ph(1, { martin_eye: 2, martin_rope: 1, martin_coils: 1, martin_undertow: 1 }, { hooks: ['flood'] }), ph(0.5, { martin_eye: 2, martin_rope: 1, martin_spray: 1, martin_breaker: 1, martin_undertow: 1 }, { hooks: ['flood', 'camera_warp'] }))),
+    sprite: { silhouette: 'serpent', palette: 'sea', scale: 7, eyes: 2, body: [0.734375, 0.25] }, model: { asset: 'martins_beach_horror' }, // its fore-part reared out of the flood on its forelegs, the one eye in its brow (docs/creature_models/martins_beach_horror.md); the head and neck rise 5.1 m out of the coils, not a serpent's 3.5 m (round 57)
+    ...scripted('mind_thief', phases(ph(1, { martin_eye: 2, martin_rope: 1, martin_sweep: 1, martin_undertow: 1 }, { hooks: ['flood'] }), ph(0.5, { martin_eye: 2, martin_rope: 1, martin_spray: 1, martin_breaker: 1, martin_undertow: 1 }, { hooks: ['flood', 'camera_warp'] }))),
     stats: st(3700, 400, 71, 2, 3, 10), drops: { echoes: 3000 }, insightOnSight: 2, // (round 83: health 1450 to 1850, for the same reason as the Black Man's) (2026-11-29 calibration: health 3400 to 3700, damage 63 to 71; a fight past its 90 seconds shortened)
   },
   {

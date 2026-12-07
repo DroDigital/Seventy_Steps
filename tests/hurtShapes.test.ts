@@ -158,7 +158,7 @@ describe('the simulation reads the picture\'s clip and frame', () => {
     const p = { x: 40.3, y: 1.1, z: 40.5 };
     expect(capsuleGap2(g, e, p, p)).toEqual(capsuleGap2(g, e, p, p));
     const g2 = createGame();
-    for (const id of ['deep_one', 'colour_out_of_space', 'rat_swarm']) {
+    for (const id of ['ghast', 'colour_out_of_space', 'rat_swarm']) { // (the Deep One has its model since 2026-12-07: the ghast has none)
       const foe = spawnCreature(g2, id, { x: 40, z: 40, yaw: 0 })!;
       const b = g2.ecs.c.body.get(foe)!;
       expect(partsNow(g2, foe), id).toBeNull();

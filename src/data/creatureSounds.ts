@@ -55,9 +55,21 @@ const s = (call: SampleSetId | undefined, alert: SampleSetId | undefined, hurt: 
 
 export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // Innsmouth and the sea
-  deep_one: s('gargle', 'croak', 'frog', 'dieBreath', 0.78, 0.92, { lunge: 'snap' }),
-  innsmouth_hybrid: s('croak', 'gargle', 'yelp', 'dieMid', 0.95, 1.1),
-  dagon_priest: s('chant', 'gargle', 'hurtMan', 'dieBreath', 0.8, 0.92),
+  // (2026-12-07, Phase 9, its own blows: the paw's swipe, the rip of the drag, the smack of the flailing arms and the wet slap of the fall, a
+  // snap as it hops, the spit of the gout and the bay itself; the throat is heard filling before the gout, and the bay begins as a croak)
+  deep_one: s('gargle', 'croak', 'frog', 'dieBreath', 0.78, 0.92,
+    { deep_rake: 'swipe', deep_drag: 'rip', deep_flail: 'smack', deep_flail_2: 'splat', deep_hop: 'snap', deep_gout: 'spit', deep_bay: 'howl' },
+    { deep_gout: 'gurgle', deep_bay: 'croak' }),
+  // (2026-12-07, Phase 9, its own blows: the cuff's smack, the rip of the seize, the knocks' thuds and the crunch of the battering, the grunt
+  // of the throw and its jabbering; the lantern is heard swung back on its bail, and the jabbering begins as a croak)
+  innsmouth_hybrid: s('croak', 'gargle', 'yelp', 'dieMid', 0.95, 1.1,
+    { hybrid_cuff: 'smack', hybrid_seize: 'rip', hybrid_knock: 'thud', hybrid_knock_2: 'thud', hybrid_batter: 'crunch', hybrid_lantern: 'grunt', hybrid_jabber: 'chatter' },
+    { hybrid_lantern: 'creak', hybrid_jabber: 'croak' }),
+  // (2026-12-07, Phase 9, its own blows: the paw's swipe, the hop's thud, the sleeves' gust and the crunch of the bow, the water where the
+  // charm falls, the Order's choir and the sea's slap as it rises; the charm is heard on its chain, the howling as a chant, the rite whispered)
+  dagon_priest: s('chant', 'gargle', 'hurtMan', 'dieBreath', 0.8, 0.92,
+    { order_paw: 'swipe', order_hop: 'thud', order_sleeves: 'gust', order_bow: 'crunch', order_call: 'gurgle', order_chant: 'choral', order_rite: 'splat' },
+    { order_call: 'chains', order_chant: 'chant', order_rite: 'whisper' }),
   gnorri: s('frog', 'croak', 'gargle', 'dieSlime', 0.65, 0.8),
   being_of_ib: s('croak', 'gargle', 'frog', 'dieSlime', 0.6, 0.7),
   moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62, { tentacle_burst: 'slime' }),

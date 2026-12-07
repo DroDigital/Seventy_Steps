@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium',
+  'masonry', 'cranium', 'lantern',
   // shapes of the night
   'crescent', 'note', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -39,7 +39,7 @@ const one = (f: ShotForm): ShotChoice => ({ bolt: f, lob: f });
  */
 export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // the sea (Innsmouth, the Dream-Quest)
-  dagon_priest: one('fish'), // the Order's sacred fish: a silver fish with a forked tail, thrown
+  deep_one: one('gout'), // sea-water from the wide mouth, as its Mother's (2026-12-07, Phase 9: invented, kin to hers)
   tritons: one('conch'), // Nodens' tritons blow conches; here the shell is flung
   gnorri: one('bubbles'), // brine and froth, three bubbles of it that cling
   mother_hydra: one('gout'), // sea-water from her wide mouth: a gout of it, foam at its head and drops strung out behind (2026-12-07: it was a tangle of kelp and tendrils, which the tale has not)
@@ -53,6 +53,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yeb: one('hand'), // the black hands that grope from Yeb
   mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
+  innsmouth_hybrid: one('lantern'), // "lanterns bobbing in the darkness": a ship's lantern, its glass lit, flung (2026-12-07, Phase 9; the throw invented)
   exham_troglodyte: one('cranium'), // the grotto's heaps: a skull "lower than the Piltdown man", jawless, gnawed (2026-12-02)
   reanimated_corpse: one('masonry'), // "removing the stones quietly, one by one, from the centuried wall": a dressed block, mortar on its faces (2026-12-02)
   // eyes, faces, skulls

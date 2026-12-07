@@ -5,22 +5,22 @@ import { st, tier } from './kit';
 export const LESSER = tier('lesser', [
   {
     id: 'deep_one', name: 'Deep One', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
-    sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'lunge'] },
+    sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'deep_one' }, // the tale's body, its kin's hide, no fin (docs/creature_models/deep_one.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['deep_rake', 'deep_drag', 'deep_flail', 'deep_hop', 'deep_gout', 'deep_bay'] }, // its own blows (2026-12-07, Phase 9: data/foeMovesLesser.ts)
     stats: st(260, 44, 28, 3.2, 0.3, 2), weak: ['fire'], drops: { echoes: 150 }, insightOnSight: 0,
     eldritchVariant: { sprite: { eyes: 4, glow: 'green' } },
   },
   {
     id: 'innsmouth_hybrid', name: 'Innsmouth Hybrid', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
-    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'grab', 'combo'] },
+    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.1, eyes: 2 }, model: { asset: 'innsmouth_hybrid' }, // Joe Sargent's look and clothes (docs/creature_models/innsmouth_hybrid.md)
+    behavior: { archetype: 'skirmisher', attacks: ['hybrid_cuff', 'hybrid_seize', 'hybrid_knock', 'hybrid_lantern', 'hybrid_jabber'] }, // its own blows (2026-12-07, Phase 9)
     stats: st(170, 34, 22, 3.6, 0.1, 1), drops: { echoes: 60 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { silhouette: 'hunched' }, stats: { damage: 26 } },
+    eldritchVariant: { sprite: { silhouette: 'hunched' }, stats: { damage: 26 }, model: { skin: 'eldritch' } }, // the far stage: "Can't shet his eyes no more, an' is all aout o' shape"
   },
   {
     id: 'dagon_priest', name: 'Esoteric Order of Dagon Priest', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'sea', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'caster', attacks: ['projectile', 'summon', 'roar'], summons: ['deep_one'] },
+    sprite: { silhouette: 'robed', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'dagon_priest' }, // humped under the robes and the tiara (docs/creature_models/dagon_priest.md)
+    behavior: { archetype: 'caster', attacks: ['order_paw', 'order_hop', 'order_sleeves', 'order_call', 'order_chant', 'order_rite'], summons: ['deep_one'] }, // its own blows (2026-12-07, Phase 9); its bolt replaced by the rite
     stats: st(190, 32, 24, 2.8, 0.4, 3), drops: { echoes: 180 }, insightOnSight: 0,
     eldritchVariant: { sprite: { glow: 'magenta' } },
   },

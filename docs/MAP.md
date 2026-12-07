@@ -104,6 +104,19 @@ New work adds its line here, not to CLAUDE.md.
   `render/models/formViews.ts`. `render/models/modelShows.ts`: a body never seen whole (the model's `unseen`, each part's opacity
   eased by its clips into the row's part table, `skinGhost` in `shaders/skin.ts`; `UNSEEN` in `data/creatureFx.ts`;
   `tests/modelShows.test.ts`). The mark look `rubble` (`data/moves.ts`, `render/matterLook.ts`, `render/matterFx.ts`).
+- Phase 9's three foes (2026-12-07): `tools/creatures/creatures/deep_one*.py` (module; `_poses`; `_paint`; `_clips`; `_blows`;
+  `_cries`: the gout and the bay; `_fall`), `innsmouth_hybrid*.py` (module; `_paint`, with its far stage's repaint; `_lantern`: the
+  tin lantern on its bail; `_clips`; `_blows`; `_fall`) and `dagon_priest*.py` (module: the robe hung as cloth, a man's legs within
+  it; `_paint`; `_charm`: the lead charm on its cord; `_clips`; `_blows`; `_rites`: call, chant, rite; `_fall`): Tripo bodies on
+  the biped kit. Their movesets are in `data/foeMovesLesser.ts`; `render/shotShapesWork.ts` draws the flung lantern;
+  `render/foeCast.ts`/`foeFx.ts` raise the rite's sea (`Erupted`); `tests/foeMovesetBudgets.ts`: the
+  standard enemies' moveset budgets (`WAS`, `WEIGHS`, `DONE_BY`, `HEARD`), apart from `tests/foeMovesets.test.ts`.
+- Phase 9's two horrors (2026-12-07): `tools/creatures/creatures/ephraim_waite*.py`: Ephraim Waite in Asenath's body, her Tripo
+  body fitted to the biped kit (module); her clips, blows and the storm (`_clips`, `_blows`); the knock of knuckles and nails
+  (`_knock`); arrive, phase, stagger and death (`_fall`); the right eye repainted, the greyish cast and the eldritch page
+  (`_paint`). `martins_beach_horror*.py`: the Horror at Martin's Beach, its unrigged Tripo body grown, cut behind 5.3 m, one eye
+  pressed in, our fish skeleton and the rope prop (module, `_body`); heave and clips (`_clips`); rope, sweep, spray and undertow
+  (`_blows`); arrive, phase and death (`_fall`); the single eye painted (`_paint`).
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

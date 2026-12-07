@@ -112,3 +112,92 @@ Mother Hydra's chosen prompt brought to a man's size and a younger, leaner body.
 Negative prompt: `tail, fin, lizard, reptile, dinosaur, crocodile, digitigrade legs, pupils, cartoon, cute, toy, googly eyes, pond
 frog, toad, smiling, friendly, muscular bodybuilder, clothing, armor, hair, tentacles, extra heads, extra limbs, wings, horns,
 barnacles, base, pedestal`
+
+## How it was made (Phase 9, 2026-12-07)
+
+**Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, the prompt and negative prompt above exactly; then a biped rig): two
+generations of the same words (the brief's one more) and one rig.
+
+- `s7-deep_one-a-20261207` (task `01a25126-35d8-75fa-ab3f-aefa9ceed5ce`): a toad with a lizard's tail and spines down the back, the
+  "tail" and "toad" the negative prompt forbade; not used.
+- `s7-deep_one-b-20261207` (task `01a25132-5264-78c3-85e5-f97974264f23`): **chosen.** A lean, hunched swimmer's body on long
+  frog's legs, long webbed and clawed paws to the knees, a white scaled belly, the ridge of the back scaled, a fish-frog's head low on
+  the shoulders with red frills at the neck. Its eyes came as round white balls, and the frill red on its left only.
+- Its rig: `s7-deep_one-b-rig-20261207` (task `01a2513b-2d30-70df-a7f1-51c89212f6e5`). (The keys carry the brief's `s7-` and the
+  creature's id, not the sheet's `s9-deep-one-a-<date>`.)
+
+![the two candidates as Tripo made them: a (above), b (below, chosen)](deep_one_candidates.png)
+
+**Changes by hand**:
+
+1. **The skeleton** read from Tripo's rig into the biped kit (`J`, `tripo.Body.frame`), the skin Tripo's weights, Mother Hydra's
+   module its template; the **jaw** (the hinge behind the mouth's corner, the chin under the snout), the **gills' frills** (`gillL`,
+   `gillR`) and the **throat**, which Tripo's rig has not, added by hand, each taking the skin about it from the head and the jaw.
+2. **The carriage**: crouched, the hips dropped and tipped forward (`CARRY`), the long paws hanging to the knees.
+3. **The page**: brought to the pair's palette (`tripo_paint.kin`: greyish-green, held dull, the white belly kept), but for the reds of
+   the frills and the mouth; the right frill given the left's colours (Tripo painted only the left red); the red crest Tripo painted
+   down the back of the head brought to the hide with the rest (no fin); the eyes Tripo made as white balls filmed over a dead
+   grey-white, no pupil, with a wet light, as the pair's.
+4. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
+
+**Numbers**: 5,000 / 2,500 / 1,150 triangles over three levels; 32 bones; a 256 px page, 63 texels to the metre, 47% of it used, no
+triangle stretched past 1.97 of the median; 436,976 bytes; 17 clips. Its hurt shape is baked from the model (`hurt_bake.mjs deep_one`:
+28 capsules, 12 clips).
+
+## Clips
+
+On Mother Hydra's, at a man's size: `idle` (300 frames: the breath through the frills, the gills palpitating on their chains, the
+throat with them), `walk` and `run` (hops, both feet leaving the ground all but together and not quite in time, the long paws swung: "They
+hopped irregularly"), `turn`, four hurts, `stagger`, `death` (it rears, drops onto all four and goes down flat on its belly), and its
+seven blows. `guardBreak` and `parried` play `stagger` (`BORROWS`). Nothing of the body through itself on any frame (`selfhit.py`); the
+gout is not followed by the gills' layer (`FOLLOW_SKIP`), which stands them out itself.
+
+## Its blows (as built)
+
+| move | frames | strikes on | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `deep_rake` | 45 | 18 to 23 | reach 1.34 m, radius 0.41 m, arc 55..-30 | `clawR`, `palmR` | 2 cm outside (15 allowed): the claws at the sphere's edge as it comes round |
+| `deep_drag` | 82 | 32 to 38, then carried back 38 to 52 | reach 1.03 m, radius 0.51 m, arc 40..-40 | palms | 33 cm inside |
+| `deep_flail` | 36 | 22 to 28 | reach 1.08 m, radius 0.46 m, arc 45..-45 | claws, palms | 11 cm outside (15 allowed): the paws come down wide apart, each 30 degrees off the middle, and sweep the arc between them |
+| `deep_flail_2` | 65 | 24 to 29, carried 18 to 29 | reach 1.03 m, radius 0.57 m, low | palms, feet, `belly` | 9 cm inside |
+| `deep_hop` | 74 | 30 to 40, carried 3.45 m over 24 to 40 | reach 1.03 m, radius 0.51 m, low | palms, claws, `belly` | 9 cm inside |
+| `deep_gout` | 81 | looses on 40 | a lobbed gout | `mouth` | 0 cm from where it leaves |
+| `deep_bay` | 96 | sanity 44 to 66 | about it, 9.3 m | (`mouth`) | none |
+
+## Invented in the build (to the list above)
+
+5. **The right frill's red** (Tripo painted only the left), and the head's red crest taken back into the hide.
+6. **The eyes' film** over Tripo's white balls, and their wet light.
+7. **The crouched carriage**, the hopping walk and run, and the fall onto the belly.
+
+## Proof
+
+`build.py deep_one`: seams clean, every clip clear of itself. `check.py deep_one`: clean (two notes: `guardBreak` and `parried` borrow
+`stagger`). `hurt_bake.mjs --check`: current. In the game (`creature_shots.mjs`, the model on the left, its old sprite on the right, the
+investigator in frame):
+
+![by the arena's moon: front, three quarters, left, back, right, three quarters behind](deep_one_turn_moon.png)
+
+![by the investigator's lantern, the same six](deep_one_turn_lantern.png)
+
+![its blows at the frames they strike on, the fight's volumes drawn (red: the blow's hit sphere; amber: its parts; green: where it is wounded): rake, drag, flail, flail_2, hop, gout, bay, row by row](deep_one_strike.png)
+
+![in motion: its hopping walk, frame by frame](deep_one_acts.png)
+
+Passes of looking: (1) **Under the moon**: a gaunt, hunched swimmer's body on long bent frog's legs, the long clawed paws hanging past
+the knees, the fish-frog head low on the shoulders; greyish-green from behind, its front pale with the white belly. Lean where the
+pair are heavy, but the same hide, the same head and the same pale front: kin at a man's size. (2) **By the lantern**: the front goes
+silver-white, as Mother Hydra's does by the same lantern; the back and the frills keep their colour. (3) **The blows with the fight's
+volumes**: the rake's claws come round at the sphere's edge, the drag's paws close in its middle, the flail's paws come down wide apart
+across it, the flail's second half and the hop land on all four in their low spheres; the gout leaves the mouth; nothing through its
+body. (4) **In motion**: the hopping walk reads as the tale's "hopped irregularly", the paws swinging low. Frightening? At a man's
+height and in the dark, the long paws and the hunched, starved shape carry it; up close the eyes, round as Tripo made them, are the
+least of it (filmed grey, they read dead rather than comic).
+
+## What I could not judge
+
+- **The eyes' shape.** Tripo made them round balls; the paint films them dead grey, but their roundness is a frog's, not a deep-sea
+  fish's. A third generation was not mine to spend.
+- **The webs.** The paws are long and clawed; the webbing is in the texture more than in the shape, as with the pair.
+- **Its page** is 47% used (the build's own unwrap of Tripo's body).
+- **Motion in play**: frame strips and stills only, no played fight; the summons' Deep One (the priest's) is this model.

@@ -18,12 +18,13 @@ import { FOE_MOVES } from '../src/data/foeMoves';
 import { FOE_PACE, fromAfar, leastFoeWindup } from '../src/data/foePace';
 import { ENTITIES, getEntity, paramsOf } from '../src/data/registry';
 import { SAMPLE_SETS } from '../src/data/samples';
-import type { AttackId, LibraryId } from '../src/data/schema';
+import type { AttackId } from '../src/data/schema';
 import { SHOTS } from '../src/data/shotForms';
 import { AI } from '../src/data/tuning';
 import { attacksOf, reachOf, toCombatant } from '../src/systems/creatures';
 import { tipOf } from '../src/systems/deathNotes';
 import { attackSound, tellSound } from '../src/render/audio/foley';
+import { DONE_BY, HEARD, WAS, WEIGHS } from './foeMovesetBudgets';
 
 /** The standard enemies: no boss script, not an ally, and not one of the two vanquished as horrors with none. */
 const standard = ENTITIES.filter((d) => d.tier !== 'ally' && !d.bossScript && !['voice_in_the_tomb', 'curwen_pit_thing'].includes(d.id));
@@ -31,38 +32,11 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 
 /** Still on the shared blows (docs/CREATURE_MODELS.md §10 gives each its own in turn). This list may only shrink: take a creature out as its moveset is written. */
 const SHARED_STILL = [
-  'albino_penguin', 'beast_in_the_cave', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dagon_priest', 'deep_one', 'dhole', 'elder_thing',
-  'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'innsmouth_hybrid', 'kn_yan_dweller', 'man_of_leng',
+  'albino_penguin', 'beast_in_the_cave', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dhole', 'elder_thing',
+  'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'kn_yan_dweller', 'man_of_leng',
   'martense_degenerate', 'mi_go', 'moon_beast', 'nameless_city_reptile', 'night_gaunt', 'serpent_man', 'shantak', 'shoggoth',
   'star_spawn', 'thousand_young', 'venusian_man_lizard', 'wamp', 'winged_hybrid', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
 ];
-
-/** The shared blows each creature struck before its own were written: the jobs its own set does, and the budget it shares. */
-const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
-  ghoul: ['bite', 'sweep', 'lunge', 'combo'],
-  reanimated_corpse: ['grab', 'sweep'], // (2026-12-02, Phase 3)
-  cthulhu_cultist: ['sweep', 'lunge', 'combo'],
-  exham_troglodyte: ['bite', 'grab'],
-  rat_swarm: ['bite'],
-  moon_bog_wraith: ['roar', 'grab'],
-  being_from_beyond: ['grab', 'tentacle_burst'],
-};
-
-/**
- * What each set's blows may weigh in all, their powers summed (2026-12-02, Phase 3, the lead's call: the brief's "its total threat stays" is
- * what a lone one and a pack take in a minute, measured in docs/creature_models/movesets_phase3.md, not the old blows' sum). Where five or six
- * blows now do what two or three did, each is lifted near the blow it replaced, none past the shared blow it is built on; the rest weigh what
- * their old blows did.
- */
-const WEIGHS: Readonly<Record<string, number>> = {
-  ghoul: 6.3, // as its bite, sweep, lunge and chain of three
-  reanimated_corpse: 3.75, // its grab and sweep had 2.4
-  cthulhu_cultist: 6.5, // its sweep, lunge and chain of three had 5.4 (its two blows from afar are cries since 2026-12-03, its tale's)
-  exham_troglodyte: 3.8, // its bite and grab had 2.3
-  rat_swarm: 0.9, // as its bite
-  moon_bog_wraith: 1.4, // as its roar and grab
-  being_from_beyond: 2.6, // as its grab and tentacles
-};
 
 /**
  * Those whose tale forbids the full set (docs/CREATURE_MODELS.md §10: "those that work on the mind alone or are harmless by design, which
@@ -87,12 +61,12 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'exham_troglodyte', 'rat_swarm', 'moon_bog_wraith', 'being_from_beyond']);
+    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'exham_troglodyte', 'rat_swarm', 'moon_bog_wraith', 'being_from_beyond']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WEIGHS).sort()).toEqual(own.map((d) => d.id).sort());
-    expect(SHARED_STILL.length).toBeLessThanOrEqual(37);
+    expect(SHARED_STILL.length).toBeLessThanOrEqual(34);
   });
 
   it('the exceptions are the swarms and those that work on the mind alone, no other, each with its reason', () => {
@@ -107,7 +81,7 @@ describe('which standard enemies fight as themselves (2026-12-02)', () => {
       expect(Object.keys(FOE_MOVES[d.id as keyof typeof FOE_MOVES]).sort()).toEqual([...attacksOf(d)].sort());
       expect(toCombatant(d).brain!.own).toBe(true);
     }
-    expect(toCombatant(getEntity('deep_one')!).brain!.own).toBeUndefined();
+    expect(toCombatant(getEntity('star_spawn')!).brain!.own).toBeUndefined();
     expect(toCombatant(getEntity('keziah_mason')!).brain!.own).toBeUndefined(); // (a horror's blows are its own too, but it fights by its script)
   });
 });
@@ -164,13 +138,13 @@ describe.each(each)("%s's own moveset", (id) => {
       const base = LIBRARY[OWN_SPECS[a].of];
       expect(ATTACKS[a].power, a).toBeLessThanOrEqual(base.power);
       expect(ATTACKS[a].poise, a).toBeLessThanOrEqual(base.poise);
-      expect(ATTACKS[a].sanity ?? 0, a).toBeLessThanOrEqual(base.sanity ?? 0);
+      expect(ATTACKS[a].sanity ?? 0, a).toBeLessThanOrEqual((HEARD.includes(a) ? LIBRARY.roar : base).sanity ?? 0);
       expect(ATTACKS[a].unblockable ?? false, a).toBe(base.unblockable ?? false);
     }
     expect(weight(def.behavior.attacks)).toBeLessThanOrEqual(WEIGHS[id] + 1e-9);
     expect(weight(def.behavior.attacks)).toBeGreaterThan(WEIGHS[id] * 0.9); // (and no lighter than a tenth under it: the same threat, shared out)
     expect(WEIGHS[id], 'never written lighter than its old blows').toBeGreaterThanOrEqual(weight(WAS[id]) - 1e-9);
-    for (const job of WAS[id]) expect(def.behavior.attacks.map(baseOf), `the ${job}'s job is still done`).toContain(job);
+    for (const job of WAS[id]) expect(def.behavior.attacks.map(baseOf), `the ${job}'s job is still done`).toContain(DONE_BY[id]?.[job] ?? job);
     const moves = toCombatant(def).moves;
     for (const a of all) if (moves[a].sanity) expect(moves[a].sanity!.amount, a).toBeLessThanOrEqual(def.stats.sanityDamage);
     for (const a of all) if (moves[a].sanity) expect(moves[a].hit ?? moves[a].volley, `${a} takes the mind, not the body`).toBeUndefined();

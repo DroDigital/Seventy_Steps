@@ -130,7 +130,7 @@ describe('standard foes, by the stories and by the land', () => {
     for (const id of ['ghoul', 'cthulhu_cultist', 'man_of_leng', 'martense_degenerate']) {
       expect(of(id).behavior.attacks.map(baseOf), id).toContain('combo'); // (the library's chain of three, or its own built on it: the ghoul's worrying, 2026-12-02)
     }
-    for (const id of ['zoog', 'albino_penguin', 'dagon_priest', 'rat_swarm', 'child_of_yig', 'deep_one', 'reanimated_corpse', 'exham_troglodyte']) {
+    for (const id of ['zoog', 'albino_penguin', 'rat_swarm', 'child_of_yig', 'reanimated_corpse', 'exham_troglodyte']) { // (the Deep One and the priest strike chains of their own since 2026-12-07, Phase 9)
       expect(of(id).behavior.attacks.map(baseOf), id).not.toContain('combo');
     }
     expect(of('reanimated_corpse').stats.damage).toBeLessThanOrEqual(14);

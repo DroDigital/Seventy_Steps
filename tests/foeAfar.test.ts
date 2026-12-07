@@ -34,9 +34,12 @@ const OLD: Readonly<Record<string, readonly AttackId[]>> = {
   rat_swarm: ['bite'],
   moon_bog_wraith: ['roar', 'grab'],
   being_from_beyond: ['grab', 'tentacle_burst'],
+  deep_one: ['sweep', 'lunge'], // (2026-12-07, Phase 9)
+  innsmouth_hybrid: ['sweep', 'grab', 'combo'],
+  dagon_priest: ['projectile', 'summon', 'roar'],
 };
 /** Those that hunt in packs, measured in packs; the rest alone. */
-const PACKS = ['ghoul', 'cthulhu_cultist', 'exham_troglodyte'];
+const PACKS = ['ghoul', 'cthulhu_cultist', 'exham_troglodyte', 'deep_one'];
 const SIZES = [1, 2, 4, 6];
 const SEEDS = Array.from({ length: Number(process.env.AFAR_SEEDS ?? 8) }, (_, i) => i + Number(process.env.AFAR_SEED0 ?? 1)); // (eight: a pack's minute swings by a tenth from one seed to the next)
 const FRAMES = 60 * 60;

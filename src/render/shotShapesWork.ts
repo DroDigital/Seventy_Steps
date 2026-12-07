@@ -147,3 +147,13 @@ export const masonry = (): THREE.BufferGeometry =>
     rock(0.36, DARK, [0.42, -0.3, 0.7], [1, 0.8, 0.9], 5),
     gem(0.14, HOT, [0.2, 0.43, -0.5], [1, 0.4, 1.4]),
   ]);
+
+/** The Innsmouth hybrid's lantern (2026-12-07): "lanterns bobbing in the darkness": a ship's lantern, its iron frame and cap, the glass lit within, the bail it hung by. */
+export const lantern = (): THREE.BufferGeometry =>
+  solid([
+    rod(0.42, 0.42, 1.0, HOT, [0, 0, 0], [0, 0, 0], 0, 8),
+    ...[[0.32, 0.32], [-0.32, 0.32], [0.32, -0.32], [-0.32, -0.32]].map(([x, y]) => slab(0.08, 0.08, 1.05, DARK, [x, y, 0])),
+    rod(0.5, 0.5, 0.16, BODY, [0, 0, -0.58], [0, 0, 0], 0, 8),
+    rod(0.2, 0.5, 0.36, BODY, [0, 0, 0.72], [0, 0, 0], 0, 8),
+    ring(0.32, 0.05, DARK, [0, 0, 1.08], [0, Math.PI / 2, 0], [1, 1, 1], 8),
+  ]);

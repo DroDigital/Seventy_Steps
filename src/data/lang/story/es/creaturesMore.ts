@@ -207,7 +207,7 @@ export const ES_CREATURESMORE: StoryTable = {
   },
   martins_beach_horror: {
     "The Horror at Martin's Beach": "El horror de Martin's Beach",
-    "What was washed up on the sand at Martin's Beach: vast, dying in the sun, not quite the shape of a whale. The children who touched it dreamed of it. They still do.": "Lo que el mar arrojó a la arena de Martin's Beach: enorme, muriendo al sol, no del todo con forma de ballena. Los niños que lo tocaron soñaron con ello. Todavía sueñan.",
+    "Its young, killed at sea, was fifty feet long: a gilled fish with rudimentary forelegs, six-toed feet and a single deep-set eye. Of the adult the men on the rope saw only the sea.": "Su cría, muerta en el mar, medía cincuenta pies: un pez con agallas, patas delanteras rudimentarias, pies de seis dedos y un solo ojo hundido. Del adulto, los hombres de la cuerda solo vieron el mar.",
     "It came ashore with the tide": "Llegó a la orilla con la marea",
     "The great eye that looked out of the sea is shut.": "El gran ojo que miraba desde el mar está cerrado.",
   },
