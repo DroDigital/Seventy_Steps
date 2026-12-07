@@ -187,8 +187,10 @@ describe('the creatures that have a model', () => {
     expect(at.y).toBeCloseTo(2 * ahead.at[1], 3);
   });
 
-  it('the player goes from clip to clip without a snap, and what never rests stays a number', () => {
-    for (const [id, m] of models) {
+  // (one test a model, 2026-12-07: over every model at once it passed the 30 s limit; an `expect` is called only on a fault)
+  it.each([...models.keys()])('the player goes from clip to clip without a snap, and what never rests stays a number: %s', (id) => {
+    {
+      const m = models.get(id)!;
       const player = createModelPlayer(m);
       const [scratch, chains, out] = [createScratch(m.bones.length), createChains(m, 0.3), new Float32Array(m.bones.length * 12)];
       const last = createPose(m.bones.length);
@@ -204,10 +206,11 @@ describe('the creatures that have a model', () => {
           if (f === 5 && part.travelled) player.hurt('left', time);
           const pose = player.update(input, () => void heard++);
           boneMatrices(m, pose, { x: time, y: 0, z: 0, yaw: 0.3, scale: 1 }, scratch, out, 0, chains, 1 / 60, time);
-          for (let i = 0; i < out.length; i++) expect(Number.isFinite(out[i]), `${id} at ${time.toFixed(2)}`).toBe(true);
+          for (let i = 0; i < out.length; i++) if (!Number.isFinite(out[i])) expect(Number.isFinite(out[i]), `${id} at ${time.toFixed(2)}`).toBe(true);
           if (time > 2 / 60) for (let j = 0; j < m.bones.length; j++) {
             const d = Math.abs(pose.rot[j * 4] * last.rot[j * 4] + pose.rot[j * 4 + 1] * last.rot[j * 4 + 1] + pose.rot[j * 4 + 2] * last.rot[j * 4 + 2] + pose.rot[j * 4 + 3] * last.rot[j * 4 + 3]);
-            expect(2 * Math.acos(Math.min(1, d)), `${id} ${m.bones[j].name} at ${time.toFixed(2)} (${player.state.clip})`).toBeLessThan(60 * Math.PI / 180);
+            const turn = 2 * Math.acos(Math.min(1, d));
+            if (!(turn < 60 * Math.PI / 180)) expect(turn, `${id} ${m.bones[j].name} at ${time.toFixed(2)} (${player.state.clip})`).toBeLessThan(60 * Math.PI / 180);
           }
           last.rot.set(pose.rot);
         }

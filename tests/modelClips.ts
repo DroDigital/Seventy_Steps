@@ -12,8 +12,16 @@ export const SAME_WITHIN = 3 * Math.PI / 180; // a mean difference of each bone'
 
 const other = (name: string): string => (/[LR]$/.test(name) ? name.slice(0, -1) + (name.endsWith('L') ? 'R' : 'L') : name);
 
-/** Each moving bone's rotation at each moment, by name: only bones the clip turns from its own first moment (a body family's shared rest is not a likeness). */
+/** Each clip's motion, read once (2026-12-07: every pair read both afresh, past four minutes once there were thirty models). */
+const READ = [new WeakMap<ModelClip, Map<string, Float32Array>>(), new WeakMap<ModelClip, Map<string, Float32Array>>()];
 function motion(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<string, Float32Array> {
+  const kept = READ[mirror ? 1 : 0];
+  if (!kept.has(clip)) kept.set(clip, motionOf(model, clip, mirror));
+  return kept.get(clip)!;
+}
+
+/** Each moving bone's rotation at each moment, by name: only bones the clip turns from its own first moment (a body family's shared rest is not a likeness). */
+function motionOf(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<string, Float32Array> {
   const pose = createPose(model.bones.length);
   const out = new Map<string, Float32Array>();
   for (const b of model.bones) out.set(mirror ? other(b.name) : b.name, new Float32Array(MOMENTS * 4));
