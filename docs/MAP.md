@@ -76,6 +76,13 @@ New work adds its line here, not to CLAUDE.md.
   blow, its page), `voice_in_the_tomb*.py` (a `form` with no figure: slabs, aperture, wire, gases; `model.rooted`),
   `algol_light_being*.py` (the Brother of Light, a `form` of white strands), `the_unnamable*.py` (soft, never seen whole: `unseen()`
   tells the game what shows and when); their models in `public/creatures/models`, their sheets in `docs/creature_models/<id>.md`.
+- 2026-12-07, struck only where the body is (docs/DECISIONS.md): a creature with a solid model is struck by blade, bolt, bullet,
+  beam, mark, pool and blast only at its model's parts as its move's clip poses them (`systems/hurtParts.ts`: `partsGap`,
+  `partsTop`, `onGround`, `partsNow`, `shapeOf`; used by `combat.ts` `capsuleGap2` and `meleeSystem`, blasts, hazards, strikes,
+  projectiles). The shapes are baked from each `.s7m` by `tools/creatures/hurt_bake.mjs` into `src/data/hurt/shapes/<id>.ts`
+  (`data/hurt/shape.ts` what is stored, `pack.ts` the packing as digits and punctuation, `policy.ts` which bodies keep their
+  capsule and why). Movement, pushing, the lock and the camera stay on the capsule. `ui/fxVolumes.ts` draws the baked capsules
+  green. Tests: `tests/hurtShapes.test.ts`, `tests/hurtPack.test.ts`.
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her

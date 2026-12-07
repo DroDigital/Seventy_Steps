@@ -190,6 +190,7 @@ export const ZONES = {
   torso: { top: 0.72, reach: 0.95 }, // up to here; its breadth, of the body's
   head: { reach: 0.65, stoop: 4.5 }, // above that; breadth; how low it comes (metres) when it stoops
   linger: 24, // frames it stays stooped after its recovery ends
+  within: 1.5, // metres (2026-12-07): a colossus with a model is struck at the model's parts (systems/hurtParts.ts) only if its capsule lets the investigator stand this near them all round; kept further off than a blade reaches, it keeps its bands (round 24: no body may stand out of every blade's reach)
 };
 
 /** A horror's arrival (round 60: bosses are not drawn until roused, and come into view as the fight begins): how long it takes, and how deep the great bodies of earth and sea come up from. */

@@ -1,7 +1,8 @@
 /**
  * The volumes of a fight drawn over a creature in the effects lab (`?debug`, `fxlab.volumes(true)`; docs/CREATURE_MODELS.md §9,
  * "Proof"): where the simulation wounds this tick (the blow's hit sphere, red, and the arc it travels, faint), where the creature is
- * wounded (its hurt capsule, green), and its model's parts as its bones have them (amber). Wire only, drawn over everything; never
+ * wounded (green: its baked hurt capsules as the simulation poses them this tick, systems/hurtParts.ts, its old capsule then grey, for
+ * moving alone; or its one hurt capsule where it has no baked shape), and its model's parts as its bones have them (amber). Wire only, drawn over everything; never
  * in a release's picture (the lab is `?debug`'s).
  */
 
@@ -11,6 +12,7 @@ import { COMBAT } from '../data/tuning';
 import { moveDef } from '../systems/actions';
 import { hitCentre } from '../systems/combat';
 import type { Game } from '../systems/components';
+import { partsNow } from '../systems/hurtParts';
 
 const RING = 16;
 
@@ -62,7 +64,9 @@ export function createFxVolumes(game: Game, scene: THREE.Scene, eye: THREE.Camer
     const [t, body, actor] = id === undefined ? [] : [c.transform.get(id), c.body.get(id), c.actor.get(id)];
     if (id !== undefined && t && body) {
       const foot = Math.min(body.radius, COMBAT.foot); // where the simulation wounds it: combat.ts capsuleGap2
-      capsule([t.pos.x, t.pos.y + foot, t.pos.z], [t.pos.x, t.pos.y + body.height - body.radius, t.pos.z], body.radius, [0.2, 0.9, 0.45]);
+      const hurt = partsNow(game, id);
+      capsule([t.pos.x, t.pos.y + foot, t.pos.z], [t.pos.x, t.pos.y + body.height - body.radius, t.pos.z], body.radius, hurt ? [0.3, 0.3, 0.34] : [0.2, 0.9, 0.45]);
+      for (let i = 0; hurt && i < hurt.n * 7; i += 7) capsule([hurt.caps[i], hurt.caps[i + 1], hurt.caps[i + 2]], [hurt.caps[i + 3], hurt.caps[i + 4], hurt.caps[i + 5]], hurt.caps[i + 6], [0.2, 0.9, 0.45]); // what a blade or a bullet meets
       const caps = parts(id);
       if (caps) for (let i = 0; i < caps.length; i += 7) if (caps[i + 6] >= 0.05) capsule([caps[i], caps[i + 1], caps[i + 2]], [caps[i + 3], caps[i + 4], caps[i + 5]], caps[i + 6], [0.55, 0.4, 0.13], 2); // its parts, faint (not the fingers: the hand's own capsule holds them)
       const def = actor ? moveDef(actor) : undefined;

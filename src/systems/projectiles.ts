@@ -138,7 +138,7 @@ export function boltSystem(g: Game): void {
     tr.prev = { ...from };
     let struck = false;
     for (const t of live(g, hostiles(g, b.faction, b.conjured, false))) {
-      const { gap2, radius } = capsuleGap2(g, t, from, to);
+      const { gap2, radius } = capsuleGap2(g, t, from, to, b.radius);
       if (b.passed.includes(t) || gap2 > (radius + b.radius) ** 2) continue;
       if (t === g.player.id && g.frame - (landed.get(b.owner) ?? -Infinity) < BOSS.boltGrace) {
         b.passed.push(t); // hard on the last from the same hand: it passes by

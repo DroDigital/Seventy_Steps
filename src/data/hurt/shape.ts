@@ -1,0 +1,109 @@
+/**
+ * A creature's baked hurt shape (the author's order of 2026-12-07: "the hitboxes should only be exactly where the body is"): each
+ * part's capsules as its model's clips pose them, in the body's own frame (metres of the model at its own size: +z ahead at yaw 0,
+ * y up from its feet), written by tools/creatures/hurt_bake.mjs from the `.s7m` and read here with no file and no Three.js, so the
+ * simulation strikes the same body in the browser and in a test, whether the sprite or the model is drawn.
+ *
+ * Stored: `size` whole numbers (steps of `q` metres; read into int16), packed as text by data/hurt/pack.ts. A clip's block is, for each
+ * capsule in order, its count of keys, their times (the clip's own frames, 60 Hz, in halves), then six numbers a key: its two ends.
+ * Keys are only where a straight line between them would leave the true pose by more than the bake's bound; between keys the ends are
+ * read along that line.
+ */
+
+import { unpackValues } from './pack';
+
+/** The bake's version: raised when what it writes changes, so every shape must be baked again (tests/hurtShapes.test.ts). */
+export const HURT_BAKE = 2;
+
+export interface HurtData {
+  id: string;
+  v: number; // the bake's own version
+  hash: string; // of the `.s7m` it was made from
+  height: number; // the model's height, metres: the body is scaled to its creature's as the picture scales it
+  q: number; // metres a step
+  sub: number; // a key's time is in this many parts of a frame
+  tol: number; // metres the stored shape may stand from the model's pose at any half frame of a clip (the bake's bound)
+  gait: readonly [walk: number, run: number]; // metres a second over which it is its walking shape, and its running one (the picture's own thresholds)
+  reach: number; // no capsule's skin is ever further than this from the body's axis foot (metres, at the model's size)
+  inside: number; // metres its own capsule keeps a blade from it: standing, the furthest (of the places round it where the investigator may stand against it) to its nearest part within two metres of the ground
+  parts: readonly string[];
+  caps: readonly (readonly [part: number, radius: number])[];
+  borrows: Readonly<Record<string, string>>;
+  clips: Readonly<Record<string, readonly [frames: number, hit0: number, hit1: number, at: number]>>; // hit0/hit1: its strike markers, -1 for none
+  size: number; // how many numbers `data` holds
+  data: string;
+  keep?: string; // it keeps the capsule, and why (data/hurt/policy.ts): nothing else is baked
+}
+
+export interface HurtClip { frames: number; hit0: number; hit1: number; at: Int32Array } // `at`: where each capsule's keys begin
+
+export interface HurtShape {
+  id: string;
+  hash: string;
+  height: number;
+  q: number;
+  sub: number;
+  gait: readonly [number, number];
+  reach: number;
+  inside: number;
+  parts: readonly string[];
+  part: Uint8Array; // each capsule's part
+  radius: Float32Array; // each capsule's radius, metres at the model's size
+  borrows: Readonly<Record<string, string>>;
+  clips: ReadonlyMap<string, HurtClip>;
+  values: Int16Array;
+}
+
+/** Reads a baked shape: its numbers, and where each capsule's keys lie in each clip. */
+export function readShape(d: HurtData): HurtShape {
+  const values = unpackValues(d.data, d.size);
+  const clips = new Map<string, HurtClip>();
+  for (const [name, [frames, hit0, hit1, start]] of Object.entries(d.clips)) {
+    const at = new Int32Array(d.caps.length);
+    let o = start;
+    for (let c = 0; c < d.caps.length; c++) {
+      at[c] = o;
+      o += 1 + values[o] * 7;
+    }
+    clips.set(name, { frames, hit0, hit1, at });
+  }
+  return {
+    id: d.id, hash: d.hash, height: d.height, q: d.q, sub: d.sub, gait: d.gait, reach: d.reach, inside: d.inside, parts: d.parts, borrows: d.borrows, clips, values,
+    part: Uint8Array.from(d.caps, (c) => c[0]), radius: Float32Array.from(d.caps, (c) => c[1]),
+  };
+}
+
+/**
+ * Every capsule of `clip` at `frame` (the clip's own frames, held at its ends), written into `out` seven floats each: its two ends
+ * and its radius, metres at the model's size, in the body's frame.
+ */
+export function capsulesAt(s: HurtShape, clip: HurtClip, frame: number, out: Float32Array): void {
+  const v = s.values;
+  const f = Math.min(Math.max(frame, 0), clip.frames) * s.sub;
+  for (let c = 0; c < clip.at.length; c++) {
+    const o = clip.at[c];
+    const n = v[o];
+    let [lo, hi] = [0, n - 1];
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (v[o + 1 + mid] <= f) lo = mid;
+      else hi = mid;
+    }
+    const span = v[o + 1 + hi] - v[o + 1 + lo];
+    const k = span > 0 ? Math.min(Math.max((f - v[o + 1 + lo]) / span, 0), 1) : 0;
+    const [a, b, w] = [o + 1 + n + lo * 6, o + 1 + n + hi * 6, c * 7];
+    for (let i = 0; i < 6; i++) out[w + i] = (v[a + i] + (v[b + i] - v[a + i]) * k) * s.q;
+    out[w + 6] = s.radius[c];
+  }
+}
+
+/** A move's frame as its clip's: straight through the strike markers where the clip and the move both have them (render/models/modelPlayer.ts `clipFrame`: the picture's own rule). */
+export function hurtFrame(clip: HurtClip, frame: number, frames: number, window?: readonly [number, number]): number {
+  const [h0, h1] = [clip.hit0, clip.hit1];
+  if (window && h0 >= 0 && h1 >= 0 && window[0] > 0 && window[1] > window[0] && frames > window[1]) {
+    if (frame <= window[0]) return (frame / window[0]) * h0;
+    if (frame <= window[1]) return h0 + ((frame - window[0]) / (window[1] - window[0])) * (h1 - h0);
+    return h1 + ((frame - window[1]) / (frames - window[1])) * (clip.frames - h1);
+  }
+  return (frame / Math.max(1, frames)) * clip.frames;
+}

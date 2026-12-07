@@ -40,6 +40,7 @@ export interface Body {
   aimHeight: number;
   fixed: boolean;
   assembly?: AssemblyRecipe; // a colossus's shape: its hurt zones follow it (hurt.ts)
+  hurt?: string; // its model's file: where that model's baked parts are, it is struck (hurtParts.ts), not along its capsule or its zones
 }
 
 /** Desired locomotion, written by the player controller or a brain and read by movement. */

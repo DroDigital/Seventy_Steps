@@ -32,22 +32,22 @@ nothing in its way.
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 680 | 46 | 181 | 176 | 4 | 0.40 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 57 | 238 | 208 | 4 | 0.44 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 265 | 224 | 4 | 0.46 | 0 |
-| 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 76 | 261 | 240 | 4 | 0.42 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 57 | 185 | 176 | 4 | 0.40 | 0 |
+| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 58 | 262 | 208 | 4 | 0.49 | 0 |
+| 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 233 | 224 | 4 | 0.40 | 0 |
+| 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 80 | 384 | 240 | 4 | 0.62 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
-| 7 | The Hound | 7/3/6 | 4 | 1450 | 44 | 354 | 272 | 5 | 0.43 | 0 |
-| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 58 | 346 | 272 | 5 | 0.42 | 0 |
+| 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
+| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 38 | 340 | 272 | 5 | 0.42 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 68 | 419 | 288 | 6 | 0.43 | 0 |
-| 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 231 | 1150 | 304 | 6 | 1.11 | 0 |
+| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 581 | 288 | 6 | 0.59 | 0 |
+| 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 209 | 1012 | 304 | 6 | 0.98 | 0 |
 | 12 | The Gorgon of Medusa's Coil | 9/4/9 | 5 | 1600 | 59 | 521 | 304 | 7 | 0.45 | 0 |
 | 13 | The Terrible Old Man | 10/5/9 | 5 | 1650 | 41 | 490 | 320 | 7 | 0.40 | 0 |
-| 14 | Simon Orne | 10/5/10 | 5 | 1700 | 46 | 365 | 320 | 7 | 0.30 | 0 |
+| 14 | Simon Orne | 10/5/10 | 5 | 1700 | 51 | 442 | 320 | 7 | 0.36 | 0 |
 | 15 | Edward Hutchinson | 11/5/10 | 5 | 1750 | 44 | 432 | 336 | 7 | 0.34 | 0 |
-| 16 | Lilith | 11/5/11 | 5 | 1900 | 56 | 613 | 336 | 8 | 0.43 | 0 |
+| 16 | Lilith | 11/5/11 | 5 | 1900 | 52 | 657 | 336 | 8 | 0.47 | 0 |
 | 17 | The Shunned House Entity | 12/6/11 | 5 | 1950 | 39 | 557 | 352 | 8 | 0.38 | 0 |
 | 18 | Joseph Curwen | 12/6/12 | 5 | 2200 | 50 | 611 | 352 | 8 | 0.41 | 0 |
 | 19 | Wilbur Whateley | 13/6/12 | 5 | 2400 | 50 | 579 | 368 | 8 | 0.37 | 0 |
@@ -68,17 +68,17 @@ nothing in its way.
 | 34 | Rhan-Tegoth | 17/8/16 | 5 | 5100 | 96 | 1089 | 432 | 10 | 0.50 | 0 |
 | 35 | Cthulhu | 17/8/16 | 5 | 6050 | 96 | 1184 | 432 | 10 | 0.55 | 0 |
 | 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 233 | 1426 | 432 | 10 | 0.66 | 0 |
-| 37 | Hastur | 17/8/16 | 5 | 7700 | 178 | 1067 | 432 | 10 | 0.49 | 0 |
+| 37 | Hastur | 17/8/16 | 5 | 7700 | 179 | 1295 | 432 | 10 | 0.60 | 0 |
 | 38 | Zkauba the Wizard | 19/9/19 | 5 | 4150 | 122 | 1158 | 464 | 10 | 0.50 | 0 |
 | 39 | The Thing Beyond Erich Zann's Window | 20/9/19 | 5 | 5500 | 87 | 1192 | 480 | 10 | 0.50 | 0 |
 | 40 | The Other Gods | 19/9/19 | 5 | 3700 | 57 | 713 | 464 | 10 | 0.31 | 0 |
 | 41 | The Daemon Pipers | 19/9/19 | 5 | 3900 | 60 | 833 | 464 | 10 | 0.36 | 0 |
-| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 209 | 1283 | 464 | 10 | 0.55 | 0 |
+| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 214 | 1401 | 464 | 10 | 0.60 | 0 |
 | 43 | The Ancient Ones | 19/9/19 | 5 | 5750 | 83 | 618 | 464 | 10 | 0.27 | 0 |
-| 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 210 | 1312 | 464 | 10 | 0.57 | 0 |
+| 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 211 | 1333 | 464 | 10 | 0.57 | 0 |
 | 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 128 | 1155 | 464 | 10 | 0.50 | 0 |
 | 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 185 | 1146 | 464 | 10 | 0.49 | 0 |
-| 47 | Azathoth | 19/9/19 | 5 | 15075 | 410 | 3247 | 464 | 10 | 1.40 | 0 |
+| 47 | Azathoth | 19/9/19 | 5 | 15075 | 424 | 3607 | 464 | 10 | 1.55 | 0 |
 
 Bounds held by the test: each non-exempt boss finishes within 6 to 450 seconds, and costs at most 1.5 lives (a colossus, 2; a Great Old One or an Outer God, 1.35), and the bot does not die, subject to the named pressure exceptions below.
 Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 0.8 lives; one of the 17 great fights takes 35 to 170 seconds and costs 0.4 to 1 lives. Named exceptions are brown jenkin 14–120 seconds; colossus pyramids 14–110 seconds; daemon pipers 14–145 seconds; zkauba 14–130 seconds; hypnos 14–120 seconds; mother hydra 0.15–1 lives; father dagon 0.15–1 lives; ghatanothoa 35–330 seconds; nyarlathotep 35–430 seconds 0.4–1.1 lives; shub niggurath 35–250 seconds 0.4–1.1 lives; hastur 35–240 seconds; other gods 14–120 seconds; ancient ones 14–120 seconds; yog sothoth 35–400 seconds 0.4–1.1 lives; umr at tawil 0.3–1 lives; colour out of space 14–135 seconds 0.15–1 lives. Yog-Sothoth is additionally capped at 1.1 lives at its expected standing.
@@ -89,22 +89,22 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 30/30/30 | 10 | 680 | 7 | 54 | 640 | 4 | 0.03 | 0 |
-| 2 | Charles le Sorcier | 30/30/30 | 10 | 950 | 10 | 64 | 640 | 4 | 0.04 | 0 |
-| 3 | The Outsider | 30/30/30 | 10 | 1150 | 7 | 16 | 640 | 4 | 0.01 | 0 |
-| 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 5 | 30 | 640 | 4 | 0.02 | 0 |
+| 1 | Dr. Muñoz | 30/30/30 | 10 | 900 | 6 | 43 | 640 | 4 | 0.03 | 0 |
+| 2 | Charles le Sorcier | 30/30/30 | 10 | 950 | 10 | 70 | 640 | 4 | 0.04 | 0 |
+| 3 | The Outsider | 30/30/30 | 10 | 1150 | 6 | 15 | 640 | 4 | 0.01 | 0 |
+| 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 5 | 24 | 640 | 4 | 0.01 | 0 |
 | 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 10 | 38 | 640 | 5 | 0.02 | 0 |
 | 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 9 | 70 | 640 | 5 | 0.04 | 0 |
-| 7 | The Hound | 30/30/30 | 10 | 1450 | 8 | 75 | 640 | 5 | 0.04 | 0 |
-| 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 9 | 92 | 640 | 5 | 0.05 | 0 |
+| 7 | The Hound | 30/30/30 | 10 | 1450 | 8 | 76 | 640 | 5 | 0.04 | 0 |
+| 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 8 | 75 | 640 | 5 | 0.04 | 0 |
 | 9 | The Unnamable | 30/30/30 | 10 | 2000 | 10 | 52 | 640 | 6 | 0.02 | 0 |
-| 10 | The Black Man | 30/30/30 | 10 | 2500 | 19 | 238 | 640 | 6 | 0.11 | 0 |
+| 10 | The Black Man | 30/30/30 | 10 | 2500 | 20 | 149 | 640 | 6 | 0.07 | 0 |
 | 11 | The Haunter of the Dark | 30/30/30 | 10 | 1050 | 90 | 561 | 640 | 6 | 0.26 | 0 |
 | 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 20 | 94 | 640 | 7 | 0.04 | 0 |
 | 13 | The Terrible Old Man | 30/30/30 | 10 | 1650 | 13 | 77 | 640 | 7 | 0.03 | 0 |
-| 14 | Simon Orne | 30/30/30 | 10 | 1700 | 12 | 77 | 640 | 7 | 0.03 | 0 |
+| 14 | Simon Orne | 30/30/30 | 10 | 1700 | 12 | 83 | 640 | 7 | 0.03 | 0 |
 | 15 | Edward Hutchinson | 30/30/30 | 10 | 1750 | 12 | 124 | 640 | 7 | 0.05 | 0 |
-| 16 | Lilith | 30/30/30 | 10 | 1900 | 16 | 137 | 640 | 8 | 0.05 | 0 |
+| 16 | Lilith | 30/30/30 | 10 | 1900 | 16 | 145 | 640 | 8 | 0.05 | 0 |
 | 17 | The Shunned House Entity | 30/30/30 | 10 | 1950 | 10 | 125 | 640 | 8 | 0.05 | 0 |
 | 18 | Joseph Curwen | 30/30/30 | 10 | 2200 | 18 | 259 | 640 | 8 | 0.10 | 0 |
 | 19 | Wilbur Whateley | 30/30/30 | 10 | 2400 | 17 | 236 | 640 | 8 | 0.09 | 0 |
@@ -145,13 +145,13 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 680 | 46 | 181 | 176 | 4 | 0.40 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 57 | 238 | 208 | 4 | 0.44 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 42 | 265 | 224 | 4 | 0.46 | 0 |
-| 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 76 | 261 | 240 | 4 | 0.42 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 57 | 185 | 176 | 4 | 0.40 | 0 |
+| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 58 | 262 | 208 | 4 | 0.49 | 0 |
+| 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 233 | 224 | 4 | 0.40 | 0 |
+| 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 80 | 384 | 240 | 4 | 0.62 | 0 |
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 35 | 170 | 240 | 5 | 0.24 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
-| 7 | The Hound | 7/3/6 | 4 | 1450 | 44 | 354 | 272 | 5 | 0.43 | 0 |
-| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 58 | 346 | 272 | 5 | 0.42 | 0 |
+| 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
+| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 38 | 340 | 272 | 5 | 0.42 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 68 | 419 | 288 | 6 | 0.43 | 0 |
+| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 581 | 288 | 6 | 0.59 | 0 |

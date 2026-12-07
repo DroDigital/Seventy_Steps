@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/**
+ * Bakes a creature model's hurt shape (the author's order of 2026-12-07: a blow meets a foe only where its body is): from
+ * public/creatures/models/<id>.s7m, each part's capsules as every clip poses them, in the body's own frame, into
+ * src/data/hurt/shapes/<id>.ts, which the simulation imports (src/data/hurt/shape.ts says what is stored, data/hurt/pack.ts how it is
+ * packed as text; systems/hurtParts.ts reads it). Posed by the game's own code (render/models/modelPose.ts), loaded with Vite's TypeScript loader, with nothing that
+ * swings: what the clip keys, not what a spring adds. A capsule's keys are kept only where a straight line between two of them
+ * would leave the true pose by more than TOL at any half frame of the clip (the stored, rounded numbers are what is measured), so the
+ * shape is within TOL of the model at every half frame (TOL: 2 cm for a body up to two metres, in proportion for a taller one). Every
+ * capsule of every part is kept, in the model's own order (no finger was found to lie wholly in its hand's). A clip the simulation cannot place a body in (data/hurt/policy.ts) is
+ * left out or kept as one pose, where the body mostly is through the loop. A model whose body is not solid keeps the capsule: only its hash is written.
+ *
+ *   node tools/creatures/hurt_bake.mjs <id> [more ids]     one model, or several
+ *   node tools/creatures/hurt_bake.mjs --all               every .s7m
+ *   node tools/creatures/hurt_bake.mjs --check             writes nothing: says which bakes are stale, and exits 1 if any is
+ */
+import { createServer } from 'vite';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const Q0 = 0.005; // metres a step for a body up to two metres; as much more as a taller one is taller (its bound is too)
+const SUB = 2; // poses read a frame: a fast limb turns far enough in one frame to leave the straight line between two whole ones
+const TOL = 0.02; // metres a stored capsule's end may stand from the true pose at any whole frame, for a body up to two metres; as much more as a taller one is taller
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const models = join(root, 'public', 'creatures', 'models');
+const outDir = join(root, 'src', 'data', 'hurt', 'shapes');
+const args = process.argv.slice(2);
+const all = readdirSync(models).filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4)).sort();
+const ids = args.includes('--all') || args.includes('--check') ? all : args.filter((a) => !a.startsWith('--'));
+if (!ids.length) throw new Error('usage: hurt_bake.mjs <id> [more ids] | --all | --check');
+const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+
+if (args.includes('--check')) {
+  const stale = ids.filter((id) => {
+    const path = join(outDir, `${id}.ts`);
+    return !existsSync(path) || !readFileSync(path, 'utf8').includes(`"hash":"${hashOf(readFileSync(join(models, `${id}.s7m`)))}"`);
+  });
+  console.log(stale.length ? `stale: ${stale.join(' ')}` : `all ${ids.length} bakes are current`);
+  process.exit(stale.length ? 1 : 0);
+}
+
+const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom', define: { __DEMO__: 'false' } });
+try {
+  const { parseModel } = await server.ssrLoadModule('/src/render/models/modelFormat.ts');
+  const { boneMatrices, createPose, createScratch, pointOn, sampleClip } = await server.ssrLoadModule('/src/render/models/modelPose.ts');
+  const { MODEL_PLAY } = await server.ssrLoadModule('/src/render/models/modelPlayer.ts');
+  const { HURT_BAKE } = await server.ssrLoadModule('/src/data/hurt/shape.ts');
+  const { PLAYER } = await server.ssrLoadModule('/src/data/tuning.ts');
+  const { CAPSULE_PLANS, CAPSULE_MODELS, PICTURE_CLIPS, MEAN_CLIPS } = await server.ssrLoadModule('/src/data/hurt/policy.ts');
+  const { packValues, unpackValues } = await server.ssrLoadModule('/src/data/hurt/pack.ts');
+  const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
+  mkdirSync(outDir, { recursive: true });
+  for (const id of ids) {
+    const bytes = readFileSync(join(models, `${id}.s7m`));
+    const model = parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    const keep = CAPSULE_MODELS[id] ?? CAPSULE_PLANS[model.plan];
+    const run = model.meta.run ?? MODEL_PLAY.run; // as the picture goes from its walk to its run (modelPlayer.ts)
+    const head = { id, v: HURT_BAKE, hash: hashOf(bytes), height: model.height, q: Q0 * Math.max(1, model.height / 2), sub: SUB, gait: [MODEL_PLAY.walk[0], (run[0] + run[1]) / 2], tol: Math.round(TOL * Math.max(1, model.height / 2) * 1000) / 1000 };
+    if (keep) {
+      write(id, { ...head, keep, reach: 0, inside: 0, parts: [], caps: [], borrows: {}, clips: {}, size: 0, data: '' });
+      console.log(`${id}: keeps its capsule (${model.plan})`);
+      continue;
+    }
+    const Q = head.q;
+    const caps = model.parts.flatMap((p, i) => p.capsules.map((c) => ({ part: i, c })));
+    const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
+    const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+    const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+    /** Every capsule's two ends at a frame of a clip: six numbers each. */
+    const endsAt = (clip, frame) => {
+      sampleClip(clip, frame, pose);
+      boneMatrices(model, pose, place, scratch, mats, 0);
+      return caps.flatMap(({ c }) => {
+        pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
+        pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
+        return [A.x, A.y, A.z, B.x, B.y, B.z];
+      });
+    };
+    const tol = TOL * Math.max(1, model.height / 2);
+    const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clip.name));
+    const posed = new Map(used.map((clip) => [clip.name, Array.from({ length: MEAN_CLIPS.includes(clip.name) ? clip.frames : clip.frames * SUB + 1 }, (_, f) => endsAt(clip, MEAN_CLIPS.includes(clip.name) ? f : f / SUB))]));
+    const live = caps.map((_, i) => i);
+    const out = [];
+    const clips = {};
+    let [reach, keys, worst] = [0, 0, 0];
+    for (const clip of used) {
+      const mean = MEAN_CLIPS.includes(clip.name);
+      const frames = posed.get(clip.name);
+      const n = frames.length;
+      clips[clip.name] = mean ? [0, -1, -1, out.length] : [clip.frames, clip.markers.hit0?.[0] ?? -1, clip.markers.hit1?.[0] ?? -1, out.length];
+      for (const ci of live) {
+        const c = caps[ci].c;
+        const true6 = (f) => frames[f].slice(ci * 6, ci * 6 + 6);
+        const round = (v) => v.map((x) => Math.round(x / Q));
+        let kept; // [frame, six rounded numbers]
+        if (mean) kept = [[0, round([0, 1, 2, 3, 4, 5].map((k) => frames.map((f) => f[ci * 6 + k]).sort((x, y) => x - y)[n >> 1]))]]; // where it mostly is: the middle value of each number over the loop, so a gesture made now and then does not pull it
+        else {
+          kept = [[0, round(true6(0))]];
+          let i = 0;
+          while (i < n - 1) {
+            let j = i + 1;
+            for (let t = i + 2; t < n; t++) { // the furthest frame a straight line from the last key still holds to
+              const [a, b] = [kept[kept.length - 1][1], round(true6(t))];
+              let ok = true;
+              for (let f = i + 1; f < t && ok; f++) {
+                const [k, x] = [(f - i) / (t - i), true6(f)];
+                const e = [0, 1, 2, 3, 4, 5].map((m) => (a[m] + (b[m] - a[m]) * k) * Q - x[m]);
+                ok = Math.hypot(e[0], e[1], e[2]) <= tol && Math.hypot(e[3], e[4], e[5]) <= tol;
+              }
+              if (!ok) break;
+              j = t;
+            }
+            kept.push([j, round(true6(j))]);
+            i = j;
+          }
+        }
+        for (const f of frames) for (const o of [0, 3]) reach = Math.max(reach, Math.hypot(f[ci * 6 + o], f[ci * 6 + o + 1], f[ci * 6 + o + 2]) + c[7]);
+        if (kept.some(([, v]) => v.some((x) => Math.abs(x) > 32767))) throw new Error(`${id} ${clip.name}: a capsule stands past what sixteen bits hold`);
+        out.push(kept.length, ...kept.map(([f]) => f), ...kept.flatMap(([, v]) => v));
+        keys += kept.length;
+        if (!mean) worst = Math.max(worst, kept.length);
+      }
+    }
+    // how far its own capsule keeps a blade from it: standing, from each of sixteen places round it where the investigator may stand
+    // against it, across the ground to its nearest part that comes within two metres of the ground; the worst of them
+    const stand = posed.get('idle').reduce((s, f) => s.map((x, k) => x + f[k] / posed.get('idle').length), new Array(caps.length * 6).fill(0));
+    let inside = 0;
+    for (let d = 0; d < 16; d++) {
+      const [px, pz] = [Math.sin((d / 16) * Math.PI * 2) * (model.radius + PLAYER.radius), Math.cos((d / 16) * Math.PI * 2) * (model.radius + PLAYER.radius)];
+      let near = Infinity;
+      caps.forEach(({ c }, i) => {
+        for (let t = 0; t <= 1; t += 0.05) {
+          const [x, y, z] = [0, 1, 2].map((k) => stand[i * 6 + k] + (stand[i * 6 + 3 + k] - stand[i * 6 + k]) * t);
+          if (y - c[7] <= 2) near = Math.min(near, Math.hypot(x - px, z - pz) - c[7]);
+        }
+      });
+      inside = Math.max(inside, near);
+    }
+    const data = packValues(out);
+    if (unpackValues(data, out.length).some((v, i) => v !== out[i])) throw new Error(`${id}: its numbers do not read back as they were written`);
+    write(id, {
+      ...head, reach: Math.ceil(reach * 100) / 100, inside: Math.round(inside * 100) / 100, parts: model.parts.map((p) => p.name), caps: live.map((i) => [caps[i].part, Math.round(caps[i].c[7] * 1000) / 1000]),
+      borrows: model.borrows, clips, size: out.length, data,
+    });
+    const colossus = model.height >= ZONES.height ? (inside > ZONES.within ? ` (a colossus: its capsule keeps every blade further than ${ZONES.within} m from it, so it keeps its bands, systems/hurtParts.ts shapeOf)` : ' (a colossus: struck at its parts)') : '';
+    console.log(`${id}: ${caps.length} capsules, ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);
+  }
+  const have = readdirSync(outDir).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3)).filter((id) => all.includes(id)).sort();
+  const name = (id) => id.replace(/[^a-zA-Z0-9]/g, '_');
+  writeFileSync(join(root, 'src', 'data', 'hurt', 'index.ts'), [
+    '/** Every creature model\'s baked hurt shape, by its file\'s name. Written by tools/creatures/hurt_bake.mjs: do not edit. */',
+    "import type { HurtData } from './shape';",
+    ...have.map((id) => `import s_${name(id)} from './shapes/${id}';`),
+    '',
+    `export const HURT_DATA: Readonly<Record<string, HurtData>> = { ${have.map((id) => `${name(id)}: s_${name(id)}`).join(', ')} };`,
+    '',
+  ].join('\n'));
+} finally {
+  await server.close();
+}
+
+function write(id, shape) {
+  writeFileSync(join(outDir, `${id}.ts`), [
+    `/** ${id}'s hurt shape, baked from public/creatures/models/${id}.s7m by tools/creatures/hurt_bake.mjs: do not edit, bake it again. */`,
+    "import type { HurtData } from '../shape';",
+    '',
+    `const shape: HurtData = ${JSON.stringify(shape)};`,
+    'export default shape;',
+    '',
+  ].join('\n'));
+}

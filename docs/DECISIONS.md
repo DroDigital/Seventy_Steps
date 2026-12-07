@@ -1978,3 +1978,27 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - Neither is in `RECALIBRATED`: for the pair to join together, if at all.
 - Fell short: under the arena's moon he reads grey with reddish blotches and ape-like at 30 m (the cause of the colour not found);
   she reads frog-first. Seen in the arena only, in stills, never in their own flood.
+
+## 2026-12-07, struck only where the body is (asked for)
+
+- The author: "the Hitboxes should only be exactly where the body is (should count for every enemy)". Every creature with a solid
+  model is struck at its baked parts (within 2 cm, scaled for big bodies), posed by its move's clip at the actor's frame; out of a
+  move, the median pose of its idle, walk, run or stoop (the simulation knows that a body walks, never where in its stride). What
+  the picture alone adds (blends, flinches, a swinging chain) is not followed. Every part takes the same blow; no weak points.
+- Kept on their capsule, as their sheets decided: the forms (the Colour, the Voice in the Tomb, the Brother of Light, the Moon-Bog
+  Wraith: "struck as any sprite", a blade parts them), the Unnamable (never seen whole) and the rat swarm (members placed by the
+  picture). Creatures with no model are unchanged.
+- Father Dagon and Mother Hydra keep their bands for now: their capsule holds the investigator up to 3.2 m from their nearest
+  parts behind them, past the longest blade (2.2 m), and round 24 needs every arm to reach every body. Their remakes and a
+  separate, smaller push radius for a colossus (a plan is written) will settle it; re-baking re-decides (`ZONES.within`, 1.5 m).
+- A body struck at its parts is met by the whole blade, from the investigator out, not the tip's sphere alone (else Brown Jenkin
+  could not be cut close in). This made Dr Muñoz fall in 40 s for 0.30 lives (floor 0.35) and Keziah Mason in 38 s for 0.32
+  (floor 0.38): Muñoz's health 680 to 900 (0.40 lives again); Keziah's damage 44 to 58 (0.42), since tests/reinforce.test.ts holds
+  her health to 75 bare-cane blows. Other rows of docs/BALANCE.md moved and stayed in their bands (Brown Jenkin 0.42 to 0.62, the
+  Black Man 0.43 to 0.59, Hastur 0.49 to 0.60, Azathoth 1.40 to 1.55, the Haunter 1.11 to 0.98; bosses without a model through
+  servants that now have part hitboxes).
+- The shapes are packed as digits and punctuation (412 KB, 202 KB gzipped, for 14 models; about 25 to 30 KB a model more), after
+  base64 spelt a forbidden id in the demo's build. A fetch at boot would keep them out of the bundle; not done.
+- Measured, not changed: a blow's wounding sphere reaches 0.5 to 1 m past its striking part for most creatures, and metres for the
+  sea pair (Dagon's breach 23.8 m, Hydra's burst 16.9 m). The simulation reads no per-frame wounding volume (§9's per-frame
+  capsules were never written).

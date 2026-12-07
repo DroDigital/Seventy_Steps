@@ -1,0 +1,253 @@
+/**
+ * The baked hurt shapes (the author's order of 2026-12-07: a foe is struck only where its body is; data/hurt, systems/hurtParts.ts,
+ * tools/creatures/hurt_bake.mjs): every model's bake is current, the baked capsules are where the model's clips pose them, the
+ * simulation reads a move's clip and frame by the picture's own rule, and a blade meets a body where a part is and nowhere else.
+ */
+
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import type { Entity } from '../src/core/ecs';
+import { segSegDist2, type V3 } from '../src/core/geom';
+import { HURT_DATA } from '../src/data/hurt';
+import { CAPSULE_MODELS, CAPSULE_PLANS, MEAN_CLIPS, PICTURE_CLIPS } from '../src/data/hurt/policy';
+import { capsulesAt, HURT_BAKE, hurtFrame } from '../src/data/hurt/shape';
+import { ZONES } from '../src/data/bossTuning';
+import { COMBAT } from '../src/data/tuning';
+import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { clipFrame } from '../src/render/models/modelPlayer';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
+import { startMove } from '../src/systems/actions';
+import { capsuleGap2 } from '../src/systems/combat';
+import type { Game } from '../src/systems/components';
+import { spawnCreature } from '../src/systems/creatures';
+import { createGame } from '../src/systems/game';
+import { zoneGap } from '../src/systems/hurt';
+import { hurtPose, hurtShape, partsGapXZ, partsNow, shapeOf } from '../src/systems/hurtParts';
+
+const MODELS = fileURLToPath(new URL('../public/creatures/models/', import.meta.url));
+const files = readdirSync(MODELS).filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4)).sort();
+const bytesOf = (id: string): Uint8Array => readFileSync(join(MODELS, `${id}.s7m`));
+const modelOf = (id: string): CreatureModel => {
+  const b = bytesOf(id);
+  return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+};
+const shaped = files.filter((id) => !HURT_DATA[id]?.keep);
+
+/** A creature alone, its brain taken, held at `frame` of `move` (null: standing). */
+function held(id: string, move: string | null, frame = 0): { g: Game; e: Entity } {
+  const g = createGame();
+  const e = spawnCreature(g, id, { x: 40, z: 40, yaw: 0.7 })!;
+  g.ecs.c.brain.delete(e);
+  const a = g.ecs.c.actor.get(e)!;
+  if (move) { startMove(a, move); a.frame = frame; }
+  return { g, e };
+}
+
+/** How far a short blade at `p` is from the old upright capsule's skin (combat.ts before 2026-12-07). */
+function oldGap(g: Game, e: Entity, p: V3): number {
+  const [at, b] = [g.ecs.c.transform.get(e)!.pos, g.ecs.c.body.get(e)!];
+  const [bottom, top] = [{ x: at.x, y: at.y + Math.min(b.radius, COMBAT.foot), z: at.z }, { x: at.x, y: at.y + b.height - b.radius, z: at.z }];
+  return Math.sqrt(segSegDist2(p, p, bottom, top)) - b.radius;
+}
+const gapAt = (g: Game, e: Entity, p: V3, reach = 0): number => { const r = capsuleGap2(g, e, p, p, reach); return Math.sqrt(r.gap2) - r.radius; };
+
+describe('every model has a current bake', () => {
+  it('each .s7m is baked from the file that lies there, by the bake as it is now', () => {
+    for (const id of files) {
+      const d = HURT_DATA[id];
+      expect(d, `${id}: no bake (node tools/creatures/hurt_bake.mjs ${id})`).toBeDefined();
+      expect(d.hash, `${id}: its model was rebuilt and its bake is stale (node tools/creatures/hurt_bake.mjs ${id})`).toBe(createHash('sha256').update(bytesOf(id)).digest('hex').slice(0, 16));
+      expect(d.v, `${id}: baked by an older bake (node tools/creatures/hurt_bake.mjs --all)`).toBe(HURT_BAKE);
+    }
+    expect(Object.keys(HURT_DATA).sort()).toEqual(files);
+  });
+
+  it('a body that is not solid keeps its capsule, and only such a body', () => {
+    for (const id of files) {
+      const keeps = CAPSULE_MODELS[id] ?? CAPSULE_PLANS[modelOf(id).plan];
+      expect(HURT_DATA[id].keep, id).toBe(keeps);
+      expect(hurtShape(id) === null, id).toBe(!!keeps);
+    }
+    expect(files.filter((id) => HURT_DATA[id].keep)).toEqual(['algol_light_being', 'colour_out_of_space', 'moon_bog_wraith', 'rat_swarm', 'the_unnamable', 'voice_in_the_tomb']);
+  });
+});
+
+describe('the baked shape is the model, posed', () => {
+  it('every capsule of every clip stands within the bake\'s bound of where the model\'s bones have it, at whole frames and between them', () => {
+    for (const id of shaped) {
+      const [model, d, s] = [modelOf(id), HURT_DATA[id], hurtShape(id)!];
+      const caps = model.parts.flatMap((p) => p.capsules);
+      expect(s.radius.length, id).toBe(caps.length);
+      const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
+      const [A, B, out] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, new Float32Array(caps.length * 7)];
+      let worst = 0;
+      for (const clip of model.clips.values()) {
+        if (PICTURE_CLIPS.includes(clip.name)) { expect(s.clips.has(clip.name), `${id} ${clip.name}`).toBe(false); continue; }
+        const baked = s.clips.get(clip.name)!;
+        expect(baked, `${id} ${clip.name}`).toBeDefined();
+        if (MEAN_CLIPS.includes(clip.name)) continue;
+        for (let f = 0; f <= clip.frames; f += clip.frames > 40 ? 3.25 : 1.25) {
+          sampleClip(clip, f, pose);
+          boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0);
+          capsulesAt(s, baked, f, out);
+          caps.forEach((c, i) => {
+            pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
+            pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
+            worst = Math.max(worst, Math.hypot(out[i * 7] - A.x, out[i * 7 + 1] - A.y, out[i * 7 + 2] - A.z), Math.hypot(out[i * 7 + 3] - B.x, out[i * 7 + 4] - B.y, out[i * 7 + 5] - B.z));
+            expect(Math.abs(out[i * 7 + 6] - c[7])).toBeLessThan(0.001);
+          });
+        }
+      }
+      expect(d.tol, id).toBeCloseTo(0.02 * Math.max(1, model.height / 2), 3); // 2 cm for a body up to two metres, in proportion for a taller one
+      expect(worst, `${id}: ${worst.toFixed(3)} m off its model`).toBeLessThanOrEqual(d.tol * 1.5); // (the bake holds every half frame; between two the bones turn and the stored ends go straight: 3 cm in all for a body up to two metres)
+    }
+  });
+
+  it('a standing body is where its idle mostly has it: three quarters of the idle lies within a tenth of a metre of it (in proportion for a tall body)', () => {
+    for (const id of shaped) {
+      const [model, s] = [modelOf(id), hurtShape(id)!];
+      const caps = model.parts.flatMap((p) => p.capsules);
+      const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
+      const [A, out] = [{ x: 0, y: 0, z: 0 }, new Float32Array(caps.length * 7)];
+      capsulesAt(s, s.clips.get('idle')!, 0, out);
+      const idle = model.clips.get('idle')!;
+      let [near, all] = [0, 0];
+      for (let f = 0; f < idle.frames; f += 5) {
+        sampleClip(idle, f, pose);
+        boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0);
+        caps.forEach((c, i) => {
+          pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
+          all++;
+          if (Math.hypot(out[i * 7] - A.x, out[i * 7 + 1] - A.y, out[i * 7 + 2] - A.z) <= 0.1 * Math.max(1, model.height / 2)) near++;
+        });
+      }
+      expect(near / all, `${id}: ${Math.round((near / all) * 100)}% of its idle is at its standing shape`).toBeGreaterThan(0.75);
+    }
+  });
+});
+
+describe('the simulation reads the picture\'s clip and frame', () => {
+  it('a blow\'s frame runs through its clip\'s strike markers as the model player\'s does, and a reaction with no clip plays the stagger', () => {
+    for (const id of shaped) {
+      const [model, s] = [modelOf(id), hurtShape(id)!];
+      const { g, e } = held(id, null);
+      const a = g.ecs.c.actor.get(e)!;
+      expect(hurtPose(g, e, s).name, id).toBe('idle');
+      for (const [name, def] of Object.entries(a.moves)) {
+        const clip = model.clips.get(name) ?? model.clips.get(model.borrows[name] ?? '');
+        for (const f of [0, Math.floor(def.frames / 3), def.hit?.window[0] ?? 1, def.hit?.window[1] ?? 2, def.frames - 1]) {
+          startMove(a, name);
+          a.frame = f;
+          const p = hurtPose(g, e, s);
+          if (name === 'evade') { expect(['run', 'walk', 'idle'], id).toContain(p.name); continue; }
+          if (s.clips.has('stoop') && (name === 'stagger' || name === 'parried')) { expect(p.name, `${id} ${name}`).toBe('stoop'); continue; } // a colossus reeling is stooped (systems/hurt.ts), as its picture is
+          if (!clip) { expect(p.name, `${id} ${name}`).toBe(['stagger', 'guardBreak', 'parried'].includes(name) ? 'stagger' : 'idle'); continue; }
+          expect(p.name, `${id} ${name}`).toBe(clip.name);
+          const attack = !['death', 'stagger', 'guardBreak', 'parried'].includes(name);
+          expect(p.frame, `${id} ${name} at ${f}`).toBeCloseTo(attack ? clipFrame(clip, f, def.frames, def.hit?.window) : (f / def.frames) * clip.frames, 6);
+          expect(hurtFrame(p.clip, f, def.frames, def.hit?.window), `${id} ${name}`).toBeCloseTo(clipFrame(clip, f, def.frames, def.hit?.window), 6);
+        }
+      }
+    }
+  });
+
+  it('the same body, struck twice, answers the same, and the capsule of a body with no shape is as it was', () => {
+    const { g, e } = held('ghoul', 'ghoul_rake', 22);
+    const p = { x: 40.3, y: 1.1, z: 40.5 };
+    expect(capsuleGap2(g, e, p, p)).toEqual(capsuleGap2(g, e, p, p));
+    const g2 = createGame();
+    for (const id of ['deep_one', 'colour_out_of_space', 'rat_swarm']) {
+      const foe = spawnCreature(g2, id, { x: 40, z: 40, yaw: 0 })!;
+      const b = g2.ecs.c.body.get(foe)!;
+      expect(partsNow(g2, foe), id).toBeNull();
+      expect(capsuleGap2(g2, foe, p, p).radius, id).toBe(b.radius);
+      g2.ecs.despawn(foe);
+    }
+  });
+});
+
+describe('a blade meets a foe only where its body is', () => {
+  /** The end of a part's capsule that stands furthest out from the body's axis, and how far past the old capsule's skin it is. */
+  const furthest = (g: Game, e: Entity): { p: V3; past: number } => {
+    const [parts, at] = [partsNow(g, e)!, g.ecs.c.transform.get(e)!.pos];
+    let best = { p: { x: 0, y: 0, z: 0 }, past: -Infinity };
+    for (let i = 0; i < parts.n * 7; i += 7) for (const k of [i, i + 3]) {
+      const p = { x: parts.caps[k], y: parts.caps[k + 1], z: parts.caps[k + 2] };
+      const past = Math.hypot(p.x - at.x, p.z - at.z);
+      if (past > best.past) best = { p, past };
+    }
+    return { p: best.p, past: oldGap(g, e, best.p) };
+  };
+
+  it('a limb held out is struck where the old capsule had only air: Dr Muñoz\'s hand in his lunge, the ghoul\'s rake, the cultist\'s jostle', () => {
+    for (const [id, move, frame, least] of [['dr_munoz', 'munoz_chest', 28, 0.5], ['ghoul', 'ghoul_rake', 22, 0.8], ['cthulhu_cultist', 'cultist_jostle', 40, 0.5]] as const) {
+      const { g, e } = held(id, move, frame);
+      const { p, past } = furthest(g, e);
+      expect(past, `${id} ${move}: its limb stands ${past.toFixed(2)} m past the old capsule`).toBeGreaterThan(least);
+      expect(gapAt(g, e, p), `${id} ${move}`).toBeLessThanOrEqual(0); // the blade's point is in the limb: struck, by a blade of no breadth at all
+      expect(past, id).toBeGreaterThan(0.4); // and the old capsule would have let a blade 0.4 m round pass
+    }
+  });
+
+  it('a lunge carries the body off its axis: Dr Muñoz\'s hips go 0.28 m ahead, and a blade through the air behind his feet, in the old capsule, misses', () => {
+    const { g, e } = held('dr_munoz', 'munoz_chest', 28);
+    const [tr, b] = [g.ecs.c.transform.get(e)!, g.ecs.c.body.get(e)!];
+    const behind = { x: tr.pos.x - Math.sin(tr.yaw) * (b.radius - 0.05), y: tr.pos.y + 1.2, z: tr.pos.z - Math.cos(tr.yaw) * (b.radius - 0.05) };
+    expect(oldGap(g, e, behind)).toBeLessThan(0); // inside the old capsule, at his back
+    expect(gapAt(g, e, behind), 'the air he has left').toBeGreaterThan(0.15);
+  });
+
+  it('a blade through the old capsule\'s empty air misses: over the cultist bent in his jostle, over the troglodyte on all fours, behind the ghoul\'s stooped head, beside the Hound', () => {
+    for (const [id, move, frame, x, y, z, air] of [['cthulhu_cultist', 'cultist_jostle', 40, 0, 1.6, 0, 0.1], ['exham_troglodyte', null, 0, 0.16, 1.45, -0.08, 0.4], ['ghoul', null, 0, -0.08, 1.8, -0.16, 0.3], ['the_hound', null, 0, -0.64, 0.25, 0, 0.4]] as const) {
+      const { g, e } = held(id, move, frame);
+      const tr = g.ecs.c.transform.get(e)!;
+      const [sin, cos] = [Math.sin(tr.yaw), Math.cos(tr.yaw)];
+      const p = { x: tr.pos.x + x * cos + z * sin, y: tr.pos.y + y, z: tr.pos.z - x * sin + z * cos }; // (a place in its own frame: +z ahead of it)
+      expect(oldGap(g, e, p), `${id}: inside the old capsule`).toBeLessThan(0);
+      expect(gapAt(g, e, p), `${id}: nothing of it is there`).toBeGreaterThan(air);
+    }
+  });
+
+  it('a bullet\'s line meets it at a part and passes where none is', () => {
+    const { g, e } = held('exham_troglodyte', null);
+    const tr = g.ecs.c.transform.get(e)!;
+    const line = (y: number): number => {
+      const r = capsuleGap2(g, e, { x: tr.pos.x - 6, y: tr.pos.y + y, z: tr.pos.z }, { x: tr.pos.x + 6, y: tr.pos.y + y, z: tr.pos.z }, COMBAT.shotRadius);
+      return Math.sqrt(r.gap2) - r.radius - COMBAT.shotRadius;
+    };
+    expect(line(0.6)).toBeLessThanOrEqual(0); // through its body
+    expect(line(1.4)).toBeGreaterThan(0); // over its back: 1.53 m of capsule, 1.05 m of troglodyte
+  });
+
+  it('a colossus with a model is struck at its parts, not along its bands, and a mark on the ground meets it where it stands; one whose capsule keeps every blade from its parts keeps its bands', () => {
+    for (const id of shaped) {
+      const { g, e } = held(id, null);
+      if (!g.ecs.c.body.get(e)!.assembly) continue;
+      const [tr, b] = [g.ecs.c.transform.get(e)!, g.ecs.c.body.get(e)!];
+      const out = hurtShape(id)!.inside * (b.height / hurtShape(id)!.height) > ZONES.within; // its legs further inside its capsule than a blade reaches (the bake measures it): struck at its parts, no blade could touch it standing
+      expect(shapeOf(b) === null, `${id}: its parts ${hurtShape(id)!.inside} m from where the investigator may stand`).toBe(out);
+      if (out) { expect(zoneGap(g, e, tr.pos, tr.pos, 0), id).not.toBeNull(); continue; } // (father_dagon and mother_hydra, as their models stood on 2026-12-07: 3.18 and 2.83 m)
+      const spots = Array.from({ length: 24 }, (_, i) => ({ x: tr.pos.x + Math.sin((i / 24) * Math.PI * 2) * b.radius * 0.9, y: tr.pos.y + 1, z: tr.pos.z + Math.cos((i / 24) * Math.PI * 2) * b.radius * 0.9 }));
+      const clear = spots.filter((p) => partsGapXZ(g, e, p, 2)! > 0.5);
+      expect(clear.length, `${id}: somewhere inside its legs' band no part of it stands`).toBeGreaterThan(0);
+      for (const p of clear) {
+        expect(Math.sqrt(zoneGap(g, e, p, p, 0)!.gap2), id).toBe(0); // the band would have been struck there
+        expect(gapAt(g, e, p), id).toBeGreaterThan(0.4);
+      }
+      const parts = partsNow(g, e)!;
+      const foot = { x: parts.caps[parts.n * 7 - 7], y: tr.pos.y, z: parts.caps[parts.n * 7 - 5] };
+      expect(partsGapXZ(g, e, foot, 2), id).toBe(0);
+    }
+  });
+
+  it('a taller variant\'s parts are as much larger as the picture draws them', () => {
+    const [base, tall] = [held('ghoul', null), held('ghoul', null)];
+    const b = tall.g.ecs.c.body.get(tall.e)!;
+    const top = partsNow(base.g, base.e)!.top - base.g.ecs.c.transform.get(base.e)!.pos.y;
+    b.height *= 1.5;
+    expect(partsNow(tall.g, tall.e)!.top - tall.g.ecs.c.transform.get(tall.e)!.pos.y).toBeCloseTo(top * 1.5, 4);
+  });
+});

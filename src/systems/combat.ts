@@ -22,6 +22,7 @@ import { relicScale } from './relics';
 import { damageScale } from './sanity';
 import { absorb } from './stamina';
 import { refreshStoops, zoneGap } from './hurt';
+import { partsGap, partsTop } from './hurtParts';
 import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
 import { escaping, ward } from './escape';
@@ -133,10 +134,14 @@ export { hostiles, targetsOf } from './targets';
  * sphere touching the ground at a point, a few metres across at the height of a blade, while its
  * body kept the investigator a whole radius away (round 24: nothing that size could be struck). A colossus
  * has zones instead (hurt.ts), and `reach` (the blow's own radius) says which it touches; `damage` is the share of the blow the place takes.
+ * A creature whose model has a baked hurt shape is struck only where its parts are, in the pose its move gives it (hurtParts.ts, 2026-12-07):
+ * its capsule and its zones are then for moving and for the lock alone.
  */
 export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): { gap2: number; radius: number; edge: number; damage: number } {
   const p = g.ecs.c.transform.get(target)!.pos;
   const { radius, height } = g.ecs.c.body.get(target)!;
+  const parts = partsGap(g, target, a, b, reach);
+  if (parts !== null) return { gap2: parts * parts, radius: 0, edge: radius, damage: 1 };
   const zone = zoneGap(g, target, a, b, reach); // a colossus is struck where its legs, body and head are (hurt.ts; round 24)
   if (zone) return { gap2: zone.gap2, radius: 0, edge: radius, damage: zone.damage };
   const bottom = { x: p.x, y: p.y + Math.min(radius, COMBAT.foot), z: p.z };
@@ -198,7 +203,7 @@ export function shove(g: Game, target: Entity, from: V3, metres: number): void {
  * target's top, never below the attacker's knee.
  */
 export function aimAt(g: Game, target: Entity, feet: number, s: V3): V3 {
-  const top = g.ecs.c.transform.get(target)!.pos.y + g.ecs.c.body.get(target)!.height - 0.1;
+  const top = (partsTop(g, target) ?? g.ecs.c.transform.get(target)!.pos.y + g.ecs.c.body.get(target)!.height) - 0.1; // (the top of its body as it is posed, where its parts are known)
   return s.y > top ? { ...s, y: Math.max(feet + 0.25, top) } : s;
 }
 
@@ -214,9 +219,10 @@ export function meleeSystem(g: Game): void {
     if (k === 0) g.events.emit('Swung', { entity: id, at: { ...tr.pos }, yaw: tr.yaw });
     const s0 = hitCentre(tr.pos, tr.yaw, hit, k / n);
     const s1 = hitCentre(tr.pos, tr.yaw, hit, (k + 1) / n);
-    const root = hit.reach > COMBAT.limb || hit.thrust ? { x: tr.pos.x, y: s1.y, z: tr.pos.z } : null; // a long limb, or a thrust's whole line, swept from the body out
+    const far = hit.reach > COMBAT.limb || hit.thrust ? { x: tr.pos.x, y: s1.y, z: tr.pos.z } : null; // a long limb, or a thrust's whole line, swept from the body out
     for (const t of live(g, targetsOf(g, id))) {
       if (a.hits.has(t)) continue;
+      const root = far ?? (partsTop(g, t) !== null ? { x: tr.pos.x, y: s1.y, z: tr.pos.z } : null); // a body struck only where its parts are (hurtParts.ts) is met by the whole blade, from the hand out: a small one stands inside the arc its tip draws
       const tip = capsuleGap2(g, t, aimAt(g, t, tr.pos.y, s0), aimAt(g, t, tr.pos.y, s1), hit.radius);
       const swept = root ? capsuleGap2(g, t, aimAt(g, t, tr.pos.y, root), aimAt(g, t, tr.pos.y, s1), hit.radius) : tip;
       const best = swept.gap2 < tip.gap2 ? swept : tip;

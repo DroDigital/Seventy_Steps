@@ -21,6 +21,7 @@ export interface CombatantDef {
   immortal?: boolean; // hp never drops below 1 and refills when left alone
   fixed?: boolean; // never moves or gets pushed
   assembly?: AssemblyRecipe; // a colossus's shape: what its hurt zones follow (round 24)
+  hurt?: string; // its model's file: it is struck where that model's baked parts are (systems/hurtParts.ts)
   brain?: BrainDef;
   moves: MoveSet;
 }

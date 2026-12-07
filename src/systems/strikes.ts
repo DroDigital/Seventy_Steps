@@ -19,6 +19,7 @@ import { courtSpots } from './courtPlans';
 import { postsIn } from './courtPosts';
 import { planSpots } from './strikePlans';
 import { live } from './targets';
+import { onGround } from './hurtParts';
 import { isAbsent, type Actor, type Game, type Mark, type Wave } from './components';
 import { loose } from './projectiles';
 import { foeDamage } from './cycles';
@@ -102,8 +103,7 @@ function burst(g: Game, e: Entity, mk: Mark): void {
   const alive = c.transform.has(mk.owner) && !c.dead.has(mk.owner) && (c.health.get(mk.owner)?.hp ?? 0) > 0;
   if (alive) {
     for (const t of live(g, hostiles(g, mk.faction, false, false))) {
-      const p = c.transform.get(t)!.pos;
-      if (distXZ(p, at) > mk.radius + (c.body.get(t)?.radius ?? 0.4) * 0.5 || Math.abs(p.y - at.y) > 2) continue;
+      if (!onGround(g, t, at, mk.radius, 2)) continue; // (where its parts stand over the mark, for a body that has them: hurtParts.ts)
       strike(g, mk.owner, t, blow(mk.damage, mk.poise, false), at);
     }
     g.events.emit('Erupted', { at: { ...at }, radius: mk.radius, by: mk.owner, ...(mk.look && { look: mk.look }) });
@@ -185,7 +185,7 @@ function sweep(g: Game, id: Entity, a: Actor, sw: SweepDef): void {
     const { from, to } = beamLine(g, id, sw, a.frame, arm);
     for (const t of live(g, targetsOf(g, id))) {
       if (a.hits.has(t)) continue;
-      const { gap2, radius } = capsuleGap2(g, t, from, to);
+      const { gap2, radius } = capsuleGap2(g, t, from, to, sw.width);
       if (gap2 > (sw.width + radius) ** 2) continue;
       a.hits.add(t);
       strike(g, id, t, blow(sw.damage, sw.poise, false), from);
