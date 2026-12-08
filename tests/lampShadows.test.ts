@@ -32,7 +32,7 @@ describe('the lamps cast shadows (round 35)', () => {
     expect(worldUniforms.uLampSlot.value.filter((slot) => slot >= 0)).toHaveLength(LAMP_SHADOWS.count);
   });
 
-  it('keeps a window map aimed outward and down as the investigator moves, while ordinary maps follow them', () => {
+  it('keeps a window map aimed outward and down as the investigator moves, while ordinary maps follow them, each drawn every other frame (2026-12-08)', () => {
     const shadows = createLampShadows();
     shadows.enabled = true;
     const window: Caster = { ...lamp(0, 0), aim: { x: 0, y: -0.6, z: 1 } };
@@ -45,12 +45,14 @@ describe('the lamps cast shadows (round 35)', () => {
       render: (_scene: THREE.Scene, camera: THREE.PerspectiveCamera) => directions.push(camera.getWorldDirection(new THREE.Vector3())),
     } as unknown as THREE.WebGLRenderer;
     const scene = new THREE.Scene();
-    shadows.render(renderer, scene, { x: 5, y: 0, z: 2 });
-    shadows.render(renderer, scene, { x: -5, y: 0, z: -2 });
+    for (let i = 0; i < 6; i++) shadows.render(renderer, scene, i < 3 ? { x: 5, y: 0, z: 2 } : { x: -5, y: 0, z: -2 });
     const expected = new THREE.Vector3(0, -0.6, 1).normalize();
-    expect(directions[0].distanceTo(expected)).toBeLessThan(1e-6);
-    expect(directions[2].distanceTo(expected)).toBeLessThan(1e-6);
-    expect(directions[1].distanceTo(directions[3])).toBeGreaterThan(0.5);
+    const windowDraws = directions.filter((d) => d.distanceTo(expected) < 1e-6);
+    const ordinaryDraws = directions.filter((d) => d.distanceTo(expected) >= 1e-6);
+    expect(windowDraws.length).toBeGreaterThanOrEqual(2); // its aim never changes
+    expect(ordinaryDraws.length).toBeGreaterThanOrEqual(2);
+    expect(ordinaryDraws[0]!.distanceTo(ordinaryDraws[ordinaryDraws.length - 1]!)).toBeGreaterThan(0.5); // it follows the investigator, who moved
+    expect(directions.length).toBeLessThan(12); // not both maps every frame: half of them are, each on its own frame
     expect(scene.overrideMaterial).toBeNull();
   });
 

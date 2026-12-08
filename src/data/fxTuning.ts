@@ -76,6 +76,7 @@ export const LAMP_SHADOWS = {
   bias: 0.08, // metres a surface is held from its own shadow
   offset: 0.05, // metres a point is pushed off its surface before it is looked up
   fade: 0.35, // seconds a lamp's shadow takes to come in
+  every: 2, // frames between one lamp's maps: each is drawn on its own frame, half of them each frame (the moon's far map does the like)
 };
 
 /** The moon's shadows (round 34, render/moonShadow.ts): one depth map drawn from the moon over the investigator. Lengths in metres. */

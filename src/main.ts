@@ -328,6 +328,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   game.seaTime = () => simTime; // a body that falls into the sea meets the wave that is drawn (round 55: waterFall.ts)
   let frames = 0;
   let probes = 0; // frames drawn, for the reflection's look about the camera: the panel's `frames` only counts while a panel is shown
+  let lampAt = -1; // the render clock when the lamps' shadows were last eased
   let statsAt = performance.now();
 
   building = false;
@@ -411,7 +412,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 ? (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z)) : waterNow); // mirrored only where the sea is about (round 35)
         pipeline.lamps.enabled = !!world;
         worldUniforms.uRelight.value = 1; // the horrors' bodies lit over their folds (shaders/sprite.ts)
-        pipeline.lamps.update(lights.casters, 1 / 60); // which lamps cast this frame, before they are drawn (round 35)
+        const lampsDt = lampAt < 0 ? 1 / SIM.hz : Math.min(0.1, Math.max(0, time - lampAt)); // eased on the render clock, as the moon's shafts are (moonShafts.ts), not at a fixed 1/60
+        lampAt = time;
+        pipeline.lamps.update(lights.casters, lampsDt); // which lamps cast this frame, before they are drawn (round 35)
         GORE_SETTING.on = settings.gore > 0.5; // round 113: the cut and the blood (Settings › Accessibility)
         creatures.update(alpha, time, camera);
         blood.update(time);

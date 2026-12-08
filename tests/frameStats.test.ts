@@ -50,12 +50,13 @@ describe('the quality ladder', () => {
     expect(rungOf({ resolution: 2.4 })).toBe(0); // a sharper choice is not below the default
   });
 
-  it('steps down one rung when slow, two when poor, none when smooth or unmeasured, and stops at the last', () => {
-    const at = (fps: number, frames = 300) => ({ frames, fps, low: fps, p95: 0, worst: 0 });
+  it('steps down one rung when slow, two when poor or unmeasured, none when smooth, and stops at the last (2026-12-08)', () => {
+    const at = (fps: number, frames = 300, low = fps) => ({ frames, fps, low, p95: 0, worst: 0 });
     expect(nextRung(0, at(QUALITY.smooth + 5))).toBe(0);
     expect(nextRung(0, at(40))).toBe(1);
     expect(nextRung(0, at(20))).toBe(2);
-    expect(nextRung(0, at(10, 2))).toBe(0);
+    expect(nextRung(0, at(10, 2))).toBe(2); // too few frames to judge: it steps down, where it used to stay
+    expect(nextRung(0, at(60, 300, 12))).toBe(1); // a good average that stutters: the slowest hundredth says so
     expect(nextRung(LADDER.length - 1, at(5))).toBe(LADDER.length - 1);
   });
 });
