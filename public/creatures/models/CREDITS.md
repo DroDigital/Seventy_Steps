@@ -49,3 +49,14 @@ Universal License"; no credit is required). The author's painted frames (public/
 - `winged_hybrid.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
   01a2526e-2069-7e58-96cc-f8cfbdee9a33; not rigged by Tripo: its skeleton is this repository's). Squared to face ahead by hand,
   decimated, its eyes repainted, animated in this repository (docs/creature_models/winged_hybrid.md).
+- `curwen_pit_thing.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a25439-b417-786b-9e88-3df27083b6bf; not rigged by Tripo: its skeleton is this repository's). Its eyes pressed back, one shoulder
+  raised and one sunk, its arms drawn out to the long limb and shrunk to the half-made hand, tipped back by hand; its stump and its
+  well's brick lip made by hand, decimated, repainted and animated in this repository (docs/creature_models/curwen_pit_thing.md).
+- `lilith.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt, reworded once after Tripo's moderation
+  refused it (text to model, task 01a25438-f421-7531-bc5a-ab420885de1e; rigged by Tripo, task 01a2543c-f3fd-7dd4-af30-201af6cdfc8e).
+  Its chest pressed flat by hand and what the paint drew of a sex blurred out, decimated, its phosphorescence lit, animated in this
+  repository (docs/creature_models/lilith.md).
+- `joseph_curwen.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a25438-bae0-7989-8a37-14322fff656c; rigged by Tripo, task 01a2543c-f6f1-7792-9c44-682fab2250e1). Its coat's skirts hung on
+  columns, the pit moved to the right brow, decimated, repainted and animated in this repository (docs/creature_models/joseph_curwen.md).

@@ -3,7 +3,8 @@
  * the world's material with its skinning block (shaders/skin.ts), and a float texture with a row for each creature: its state and
  * its bones' places in the world. The same geometry is drawn again, depth only and by its far faces, into the moon's, the
  * lantern's and the lamps' shadow maps (render/silhouetteCasters.ts), so a body casts its own shape and takes its own shadow. A form
- * (the bodiless plan) is drawn the same way from its ribbons laid out as one level (formRibbons.ts), both faces, and casts nothing.
+ * (the bodiless plan) is drawn the same way from its ribbons laid out as one level (formRibbons.ts), both faces, and casts nothing;
+ * a body's veils over it (the same ribbons beside a mesh) are drawn so too, from its row, on their own page, at every level.
  */
 
 import * as THREE from 'three';
@@ -16,7 +17,7 @@ import { SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
 import { SKIN_CAST_FRAG, SKIN_CAST_VERT } from '../shaders/skinCast';
 import { UV_PER_TEXTURE } from '../textures';
 import { createWorldMaterial } from '../worldMaterial';
-import { formOf, isForm } from './formRibbons';
+import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
 import { morphOffsets } from './modelMorphs';
 import { partJoints } from './modelParts';
@@ -78,26 +79,31 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   bones.generateMipmaps = false;
   const page = pageTexture(model, (model.skins[skin] ?? model.skins.base)[0], filter);
   const form = isForm(model) ? formOf(model) : null;
-  const material = createWorldMaterial({ texture: 'flesh', vertexColors: true, character: 'creature', skinned: true, form: !!form, coat: !form, uvScale: [UV_PER_TEXTURE, UV_PER_TEXTURE], eldritch: wrong, bodyScale: model.height });
-  material.uniforms.uMap.value = page;
-  material.uniforms.uBones.value = bones;
-  material.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
-  material.uniforms.uSmoke.value = SMOKE_EDGE[model.id] ?? 0; // an edge of smoke (data/creatureFx.ts)
-  const own = deathKey(model.id);
-  material.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
-  const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)
-  if (far) {
-    (material.uniforms.uFarRead.value as THREE.Vector4).set(far.from, far.to, far.sheen, 0);
-    material.uniforms.uFarMarks.value = far.marks;
-    (material.uniforms.uFarGlow.value as THREE.Vector3).set(...(far.halos?.rgb ?? [0, 0, 0])).multiplyScalar(far.glow);
-  }
-  const spilt = goreOf(model.id)[1];
-  if (spilt !== 'none') (material.uniforms.uGore.value as THREE.Color).setRGB(...BLOOD[spilt]); // what its wounds and stumps show (data/gore.ts)
+  const veils = hasVeils(model) ? formOf(model) : null; // a form's veils over a body (formRibbons.ts hasVeils), drawn from the same rows
   const joints = Array.from({ length: SKIN_PARTS.most }, (_, i) => { // each part's joint: what is cut away is drawn there (shaders/skin.ts)
     const j = partJoints(model)[i];
     return j ? new THREE.Vector4(j.at[0], j.at[1], j.at[2], j.bone) : new THREE.Vector4();
   });
-  material.uniforms.uJoint.value = joints;
+  const dress = (ribbons: boolean, map: THREE.DataTexture): THREE.ShaderMaterial => {
+    const m = createWorldMaterial({ texture: 'flesh', vertexColors: true, character: 'creature', skinned: true, form: ribbons, coat: !ribbons, uvScale: [UV_PER_TEXTURE, UV_PER_TEXTURE], eldritch: wrong, bodyScale: model.height });
+    m.uniforms.uMap.value = map;
+    m.uniforms.uBones.value = bones;
+    m.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
+    m.uniforms.uSmoke.value = SMOKE_EDGE[model.id] ?? 0; // an edge of smoke (data/creatureFx.ts)
+    const own = deathKey(model.id);
+    m.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
+    const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)
+    if (far) {
+      (m.uniforms.uFarRead.value as THREE.Vector4).set(far.from, far.to, far.sheen, 0);
+      m.uniforms.uFarMarks.value = far.marks;
+      (m.uniforms.uFarGlow.value as THREE.Vector3).set(...(far.halos?.rgb ?? [0, 0, 0])).multiplyScalar(far.glow);
+    }
+    const spilt = goreOf(model.id)[1];
+    if (spilt !== 'none') (m.uniforms.uGore.value as THREE.Color).setRGB(...BLOOD[spilt]); // what its wounds and stumps show (data/gore.ts)
+    m.uniforms.uJoint.value = joints;
+    return m;
+  };
+  const material = dress(!!form, page);
   const soft = model.lods.map((_, i) => morphOffsets(model, i));
   if ((soft[0]?.length ?? 0) > 0) material.defines = { ...material.defines, SKIN_MORPHS: '' };
   const cast = new THREE.ShaderMaterial({
@@ -105,16 +111,19 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
     defines: (soft[0]?.length ?? 0) > 0 ? { SKIN_MORPHS: '' } : {},
   });
-  const levels = (form ? [form.lod] : model.lods).map((lod, i) => {
-    const { geo, row } = geometryOf(lod, capacity, form ? [] : soft[i]);
-    if (form) geo.setAttribute('aForm', new THREE.BufferAttribute(form.form, 3));
-    const mesh = new THREE.Mesh(geo, material);
+  const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
+    const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i]);
+    if (ribbons) geo.setAttribute('aForm', new THREE.BufferAttribute(ribbons.form, 3));
+    const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
     scene.add(mesh);
-    if (!form) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
+    if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
     return { geo, row, mesh, tris: lod.tris };
-  });
+  };
+  const levels = (form ? [form.lod] : model.lods).map((lod, i) => level(lod, i, form, material));
+  const veil = veils ? level(veils.lod, 0, veils, dress(true, pageTexture(model, veilPage(model), filter))) : null; // (every level of detail wears them)
+  const all = veil ? [...levels, veil] : levels;
   let used = 0;
   let triangles = 0;
   return {
@@ -123,22 +132,24 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     begin() {
       used = 0;
       triangles = 0;
-      for (const l of levels) l.geo.instanceCount = 0;
+      for (const l of all) l.geo.instanceCount = 0;
     },
     put(lod) {
       if (used >= capacity) return -1;
       const l = levels[Math.min(lod, levels.length - 1)];
       l.row.setX(l.geo.instanceCount++, used);
       triangles += l.tris;
+      if (veil) (veil.row.setX(veil.geo.instanceCount++, used), (triangles += veil.tris));
       return used++;
     },
     finish() {
-      for (const l of levels) {
+      for (const l of all) {
         l.mesh.visible = l.geo.instanceCount > 0;
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
       }
       if (used > 0) bones.needsUpdate = true;
       material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
+      if (veil) (veil.mesh.material as THREE.ShaderMaterial).uniforms.uSkinDual.value = MODELS.dual;
     },
   };
 }

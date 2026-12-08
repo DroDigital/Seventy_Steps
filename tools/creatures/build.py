@@ -233,6 +233,10 @@ def main():
     if hasattr(mod, 'unseen'):  # a body never seen whole: the parts not drawn but when a clip shows them, and each clip's showings (render/models/modelShows.ts)
         meta['unseen'] = mod.unseen()
     caps = capsules(mod, sk, clay)
+    import formveil  # veils over the body (a form's ribbons beside its mesh): their capsules, their page, their meta (formveil.py)
+    veiled = formveil.has(mod)
+    if veiled:
+        caps = formveil.capsules(mod, sk, caps)
     meta['sever'] = dict(getattr(mod, 'SEVER', {}))
     assert len(mod.PARTS) <= 20 and set(meta['sever']) <= set(mod.PARTS), 'at most twenty parts, and only a part is severed'
     meta['parts'] = [{'name': n, 'bones': [sk.index(b) for b in bones], 'capsules': [[sk.index(b), *caps[b]] for b in bones if b in caps]} for n, bones in mod.PARTS.items()]
@@ -254,6 +258,8 @@ def main():
         if getattr(mod, 'OWN_MATTER', False):  # its page's own colour (paint.matter): what the game tones it from, not its sprite's, and what its wounds throw
             meta['matter'] = paint.matter(lods[0], *pages[0][1:])
 
+    if veiled:
+        ribs, _ = formveil.block(mod, sk, blob, meta, a.grey, work, log)
     import keykit
     clips = keykit.bake(mod, sk, work, redo='clips' in redo)
     meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
@@ -269,6 +275,7 @@ def main():
     hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips], cloth=cloth)
     import hitsay  # (what it found judged: a touch too brief to see is a note)
     meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth)
+    crossed = formveil.hit(mod, sk, ribs, clips, meta, work) if veiled else {}
 
     data = s7m.pack(meta, blob)
     os.makedirs(a.out, exist_ok=True)
@@ -285,6 +292,7 @@ def main():
                 print('\n'.join('  FAIL ' + line for line in lines), flush=True)
         raise SystemExit(f'{mod.ID}: parts pass into each other (above; check.py --clip <name> --frames <f> draws them red): the file is written to be '
                          'looked at, and tests/modelSelfHit.test.ts refuses it')
+    formveil.refuse(mod, crossed)
 
 
 if __name__ == '__main__':

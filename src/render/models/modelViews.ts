@@ -32,7 +32,7 @@ import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleC
 import { MODELS, showsModel } from './modelSwitch';
 import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
-import { isForm } from './formRibbons';
+import { hasVeils, isForm } from './formRibbons';
 import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
 import { layContacts, MODEL_STEPS } from './modelSteps';
@@ -247,6 +247,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
         gore.fill(struck, rows, o);
         if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / unseen.body), rows, o);
+        if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
       stats.drawn++;

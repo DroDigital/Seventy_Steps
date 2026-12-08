@@ -18,7 +18,7 @@ import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/mode
 import { swarmOf } from '../src/render/models/modelSwarm';
 import { OWN_SPECS } from '../src/data/bossMoves';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
-import { formOf, isForm } from '../src/render/models/formRibbons';
+import { formOf, hasVeils, isForm, veilPage } from '../src/render/models/formRibbons';
 import { toCombatant } from '../src/systems/creatures';
 import { clipDistance, sameClip } from './modelClips';
 
@@ -29,7 +29,7 @@ const read = (asset: string): CreatureModel => {
 };
 const withModel = ENTITIES.filter((d) => d.model);
 const models = new Map(withModel.map((d) => [d.id, read(d.model!.asset)]));
-const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly;
+const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly || d.tier === 'named';
 const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own
   const look = withModel.find((d) => d.id === id)?.sprite;
   return !swarmOf(models.get(id)!) && !!look && FEET[look.silhouette] === null;
@@ -64,6 +64,8 @@ describe('the creatures that have a model', () => {
     if (d.model?.over) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite!.scale);
     const [tris, bones, page] = horror(d) ? [[8000, 30000], 128, 1024] as const : [[2500, 6000], 64, 256] as const; // (a horror's page 1024 from 2026-12-05)
     const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
+    const veils = hasVeils(m) ? formOf(m) : null; // a body's veils over it (tools/creatures/formveil.py): held as a form's ribbons are
+    if (veils) expect([veils.ribbons <= 32, veils.lod.tris <= 800, m.pages.length > veilPage(m), (m.meta.formHit as { faults: unknown[] }).faults], `${id}'s veils`).toEqual([true, true, true, []]);
     if (form) {
       expect(m.lods).toHaveLength(0);
       expect(form.ribbons).toBeLessThanOrEqual(32);

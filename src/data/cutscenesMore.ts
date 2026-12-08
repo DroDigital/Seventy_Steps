@@ -119,6 +119,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
     ], [
       { at: 0.1, fade: 'red', over: 0.3, set: 'match', gain: 0.8, pitch: 0.9 },
       { at: 0.4, fade: 'clear', over: 1.8, set: 'chant', gain: 0.5, pitch: 0.8 },
+      { at: 0.4, does: 'arrive' }, // her model squatted low as she climbed up, leering; the titter, and she rises into her crouch (tools/creatures/creatures/lilith_fall.py)
       { at: 3, burst: { kind: 'embers', on: 'target', count: 24 } },
       { at: 3.4, set: 'bell', gain: 0.5, pitch: 0.7 },
       named(5.2, name, epithet),

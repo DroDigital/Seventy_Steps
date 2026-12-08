@@ -158,6 +158,9 @@ def main():
     say(not torn, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in torn))
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)
+    elif hasattr(mod, 'ribbons'):  # a body's veils over it (formveil.py): held as a form's are
+        import formcheck as veilcheck
+        veilcheck.crossings(work, mod, sk, mod.ribbons(sk), say)
     for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=tuple(getattr(mod, 'CLOTH', ()))).items()):  # nothing passes through its own body (§12)
         lines = hitsay.say(name, pairs, tuple(getattr(mod, 'CLOTH', ())))
         say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))

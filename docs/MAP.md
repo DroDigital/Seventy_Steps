@@ -133,6 +133,19 @@ New work adds its line here, not to CLAUDE.md.
   plays its `flinch` when a lamp's light first finds it; `tests/haunterFoetor.test.ts` (the foetor that replaced the storm).
   `data/shotForms.ts`: a creature's shot may differ by move (`moves`) and its light by move (`hues`), read by `render/shotLook.ts`,
   `render/boltViews.ts` reading the move off the caster; Orne's `salts` in `render/shotShapesCast.ts`.
+- Phase 10b (2026-12-08), Providence's last four: `tools/creatures/creatures/lilith*.py` (Tripo body and rig, the chest pressed
+  flat, module; `_paint` the chest blurred and the green glow at joints and scabs; `_clips`; `_blows` embrace, talons, tear, the
+  trunk following the claw; `_arts` curse, hymn, summon, step; `_fall` arrive, phase, speak, death); `joseph_curwen*.py` (Tripo
+  body and rig, a jaw added, the coat's columns, the pit moved to the right brow; `_paint`; `_clips`; `_arts` his forefingers'
+  workings; `_rites` salts, pyre, invocation, summon, rise, dust, the coat laid over the knees in the crouch, `LAID`; `_fall`);
+  `curwen_pit_thing*.py` (an unrigged Tripo body on our own 14-bone skeleton, module; `_body` the long limb, the half-made hand, the
+  eyes pressed back, the trunk's weights; `_well` the brick lip and black shaft made by hand, the limbs kept over the lip;
+  `_clips`, `_fall`, `_blows`, `_paint`); `shunned_house_entity*.py` (made in code: a soft body wearing veils; `_vapour` the veils,
+  `_clay` head and elbow, the elbow carried under the floor, `SUNK`; `_bits` eyes and the nitre's figure; `_kit`, `_clips`,
+  `_blows`, `_paint` both pages). `tools/creatures/formveil.py`: veils, a form's ribbons worn over a soft or rig mesh on their own
+  page, their capsules and `formHit`, called by `build.py`; `render/models/formRibbons.ts` `hasVeils`/`veilPage`, drawn by
+  `modelBatch.ts` from the body's rows with a form's light and mist (`formViews.ts`, `gaps?: false`; `data/formTuning.ts` mist
+  `reek`).
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

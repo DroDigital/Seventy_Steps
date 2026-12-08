@@ -127,6 +127,7 @@ export const REST: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.4, yaw: to(-30, -12), dist: to(2.8, 2.2), up: to(0.6, 0.7), look: to(0.7, 0.8), fov: to(46, 40), body: true, sway: 0.3 }),
     ], [
       { at: 0.1, fade: 'green', over: 0.35, set: 'gurgle', gain: 0.6, pitch: 0.6, caption: 'The mould on the cellar floor is the shape of a man.', hold: 2.8 },
+      { at: 0.2, does: 'arrive' }, // its model steams up off the nitre's figure, thin, then laps up to its height and its eyes open (tools/creatures/creatures/shunned_house_entity_clips.py)
       { at: 0.4, fade: 'clear', over: 1.8, burst: { kind: 'spores', on: 'target', count: 32 } },
       { at: 1.8, set: 'slime', gain: 0.6, pitch: 0.7 },
       { at: 3.2, caption: 'It is warm in here. Nothing here should be warm.', hold: 2.6, set: 'creak', gain: 0.5, pitch: 0.6, burst: { kind: 'spores', on: 'target', count: 20 } },

@@ -46,7 +46,7 @@ export const NAMED = tier('named', [
   },
   {
     id: 'joseph_curwen', name: 'Joseph Curwen', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.1, eyes: 2, gear: ['tricorn', 'coat'] },
+    sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.1, eyes: 2, gear: ['tricorn', 'coat'] }, model: { asset: 'joseph_curwen' }, // the portrait's man: the dark-blue coat, the Albemarle wig, the pit above the right eye; no tricorn (2026-12-08, docs/creature_models/joseph_curwen.md)
     ...scripted('boss', phases(
       ph(1, { curwen_formula: 1, curwen_salts: 1, summon: 1, curwen_rise: 1, curwen_pyre: 3 }, { summons: ['reanimated_corpse'] }),
       ph(0.5, { curwen_fan: 2, curwen_lance: 1, summon: 1, curwen_rise: 1, curwen_vaults: 2, curwen_salts: 1, curwen_echo: 2 }, { summons: ['reanimated_corpse'] }),
@@ -68,7 +68,7 @@ export const NAMED = tier('named', [
   },
   {
     id: 'curwen_pit_thing', name: "Thing in Curwen's Pits", source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: false,
-    sprite: { silhouette: 'blob', palette: 'flesh', scale: 2.4, eyes: 3, tentacles: 3 },
+    sprite: { silhouette: 'blob', palette: 'flesh', scale: 2.4, eyes: 3, tentacles: 3 }, model: { asset: 'curwen_pit_thing', over: 0.53 }, // crouched in its well's brick lip, three limbs never finished, its mouth gaping up (docs/creature_models/curwen_pit_thing.md)
     behavior: { archetype: 'stationary_horror', attacks: ['pit_reach', 'pit_thrash'] },
     stats: st(900, 120, 30, 0, 2.5, 8), drops: { echoes: 900 }, insightOnSight: 1,
   },
@@ -106,13 +106,13 @@ export const NAMED = tier('named', [
   },
   {
     id: 'shunned_house_entity', name: 'The Shunned House Entity', source: 'The Shunned House', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'blob', palette: 'fungus', scale: 3, eyes: 1, glow: 'green', body: [0.5625, 0.28] }, // 1.6875 m at its tallest idle breath; keep the established 0.84 m radius (round 56)
+    sprite: { silhouette: 'blob', palette: 'fungus', scale: 3, eyes: 1, glow: 'green', body: [0.5625, 0.28] }, model: { asset: 'shunned_house_entity', over: 1.3 }, // its vapour over the elbow of jelly, the head going to mist (docs/creature_models/shunned_house_entity.md); 1.6875 m at its tallest idle breath; keep the established 0.84 m radius (round 56)
     ...scripted('stationary_horror', phases(ph(1, { shunned_mould: 2, shunned_nitre: 1, shunned_elbow: 1, shunned_vapour: 1 }), ph(0.5, { shunned_nitre: 2, shunned_mould: 2, shunned_elbow: 1, shunned_vapour: 1, shunned_fungus: 1, shunned_tremor: 1 }, { hooks: ['darkness'] }))),
     stats: st(1950, 300, 53, 0, 3, 8), weak: ['fire'], drops: { echoes: 1600 }, insightOnSight: 1, // (2026-11-29 calibration: damage 50 to 53)
   },
   {
     id: 'lilith', name: 'Lilith', source: 'The Horror at Red Hook', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['horns'], body: [0.9, 0.14] }, // 0.29, a slender woman (round 56)
+    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['horns'], body: [0.9, 0.14] }, model: { asset: 'lilith' }, // 0.29, a slender woman (round 56); the model: a gaunt leprous thing drawn without sex, phosphorescent, the feet red; no horns (2026-12-08, docs/creature_models/lilith.md)
     ...scripted('caster', phases(ph(1, { lilith_embrace: 1, lilith_curse: 2, summon: 1, lilith_talons: 1 }, { summons: ['cthulhu_cultist'] }), ph(0.5, { lilith_hymn: 2, lilith_embrace: 1, summon: 1, lilith_step: 1, lilith_rite: 1, lilith_waters: 1 }, { summons: ['cthulhu_cultist'] }))),
     stats: st(1900, 160, 50, 3.8, 3, 9), drops: { echoes: 2200 }, insightOnSight: 2, // (2026-11-29 calibration: damage 42 to 50)
   },

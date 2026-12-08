@@ -240,6 +240,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       behind(2.6, to(165, 180), to(2, 3.2), to(1.7, 2.3), to(0.6, 0.7), to(48, 58)),
     ], [
       { at: 0.2, set: 'ghost', gain: 0.6, pitch: 0.7 },
+      { at: 1.2, does: 'arrive' }, // his model bowed over his table, who turns from it and raises both forefingers as the face comes close (tools/creatures/creatures/joseph_curwen_fall.py)
       { at: 2.9, fade: 'violet', over: 0.15, sound: 'summon', gain: 0.7 },
       { at: 3.05, fade: 'clear', over: 0.9, burst: { kind: 'embers', on: 'target', count: 22 } },
       { at: 5, set: 'wail', gain: 0.5, pitch: 0.6 },

@@ -24,6 +24,7 @@ const PARTED: Readonly<Record<BlowKind, number>> = { cut: 1, stab: 0.6, crush: 0
 export interface FormDraw {
   id: Entity; model: CreatureModel; mats: Float32Array; scale: number; rows: Float32Array; o: number;
   time: number; dt: number; eye: { x: number; y: number; z: number }; look: Look; out: number; dissolve: number;
+  gaps?: boolean; // false: a body's veils (formRibbons.ts hasVeils), whose row keeps the body's own wounds, not a form's gaps
 }
 export interface FormViews {
   begin(): void;
@@ -92,7 +93,7 @@ export function createFormViews(g: Game, halo: Halo, fx?: Particles): FormViews 
         restWay(d.mats, hit.bone, blow.dx, blow.dy, blow.dz, Q);
         b.gaps[b.next++ % SKIN_WOUNDS.most] = { at: d.time, width: FORM_FX.part.width * blow.width, px: P.x, py: P.y, pz: P.z, dx: Q.x, dy: Q.y, dz: Q.z };
       }
-      for (let i = 0; i < SKIN_WOUNDS.most; i++) { // each gap as open as it is now: at once, then closing
+      for (let i = 0; i < (d.gaps === false ? 0 : SKIN_WOUNDS.most); i++) { // each gap as open as it is now: at once, then closing
         const gap = b.gaps[i];
         const o = d.o + (SKIN_WOUNDS.at + i * 2) * 4;
         const age = gap ? d.time - gap.at : Infinity;

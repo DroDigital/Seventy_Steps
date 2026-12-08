@@ -3,7 +3,8 @@
  * points that ride their bones (tools/creatures/formkit.py), and here each row pair is joined by two triangles into a strip the
  * world's material skins as it skins a body (shaders/skin.ts, `CREATURE_FORM`). What a strip is drawn with beside a body's
  * attributes is `form`: how much of it is there (its veil), how far along its strip, and a seed of its own, so two layers are not
- * dithered by one pattern. Its normal is the strip's own at rest; the shader turns it to the eye (a veil has two faces). Pure.
+ * dithered by one pattern. Its normal is the strip's own at rest; the shader turns it to the eye (a veil has two faces). A body may
+ * have a form's veils over its mesh (`hasVeils`), laid out the same way. Pure.
  */
 
 import type { CreatureModel, ModelLod } from './modelFormat';
@@ -78,3 +79,7 @@ export function formOf(model: CreatureModel): FormLaid {
 
 /** Whether a model is a form (its layers in place of a mesh). */
 export const isForm = (model: CreatureModel): boolean => model.plan === 'form' && !!model.meta.form;
+/** Whether a body has a form's veils over it (tools/creatures/formveil.py: the Shunned House entity's vapour over its jelly): its ribbons drawn from its own rows on their own page (`page`). */
+export const hasVeils = (model: CreatureModel): boolean => model.plan !== 'form' && !!model.meta.form;
+/** The page a body's veils are painted on. */
+export const veilPage = (model: CreatureModel): number => (model.meta.form as { page?: number }).page ?? 0;

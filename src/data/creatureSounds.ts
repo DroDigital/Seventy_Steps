@@ -156,7 +156,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   whisperer: s('whisper', 'chant', 'hurtMan', 'dieMan', 0.65, 0.75),
   the_hound: s('howl', 'beast', 'yelp', 'dieBig', 0.7, 0.8),
   the_unnamable: s('wail', 'slime', 'shriek', 'dieSlime', 0.6, 0.7, { unnamable_lash: 'rip' }), // a hoof and claws, no lash: no whip (2026-12-06)
-  shunned_house_entity: s('slime', 'rumble', 'gargle', 'dieBreath', 0.65, 0.75),
+  shunned_house_entity: s('slime', 'rumble', 'gargle', 'dieBreath', 0.65, 0.75, { shunned_mould: 'gust', shunned_elbow: 'splat' }), // (2026-12-08: its vapour laps out, no tendril's whip; the elbow of jelly comes down wet)
   lilith: s('shriek', 'cackle', 'yelp', 'dieBreath', 1.05, 1.15),
   zann_window_thing: s(undefined, 'gust', 'bat', 'dieBig', 0.55, 0.65),
   voice_in_the_tomb: s('whisper', 'wail', 'shriek', 'dieBreath', 0.55, 0.65),

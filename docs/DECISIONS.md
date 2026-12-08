@@ -2159,3 +2159,26 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - The winged hybrid's shriek takes 0.15 of the mind, not 0.4 (2026-12-08, by the audit): at 0.4 a pack of four took 8% more of the
   mind in a minute than its old shared blows did (`tests/foeAfar.test.ts` allows 3%), at 0.15 2%. A pack's mind loss is mostly its
   being seen; the shriek's length (24 frames, as built) is kept. Marked for the author to overturn.
+
+## 2026-12-08, Phase 10b built (Lilith, the Shunned House entity, the Thing in Curwen's Pits, Joseph Curwen)
+- **A named creature is modelled as a horror** (`tests/creatureModels.test.ts` `horror()`: a boss script, an assembly, or the
+  named tier). The Thing in Curwen's Pits, a named boss with no script, had been held to a standard enemy's 6,000 triangles and
+  256 px page; it is built at 14,000/6,800/3,000 on a 1,024 page. No other model changes under the rule.
+- Lilith's Tripo prompt as written was refused by Tripo's moderation; it was sent reworded ("without any anatomical detail" for the
+  sheet's words, the first four negative words dropped), and her chest pressed flat and its paint blurred by hand. Her body is
+  drawn without sex. Her glow is Void Green, drawn mostly white; a model's glow is fixed in its paint, so her wind-ups are read from
+  her poses. Her evade borrows her run. Her rakes and embrace keep the trunk following the claw (turned against it, a bone passed
+  60° in a frame).
+- Curwen's pit moved to the right brow (Tripo painted it over the left eye); his coat's front tails laid over his knees in the
+  salts' crouch (`LAID`), the hands wide outside the knees and the rise slowed, or his legs passed through the coat; his walk's
+  hips lowered 3.4 cm so his feet reach the ground. His Tripo key uses the id's underscore.
+- Arrive cues: Lilith at 0.4 s, Curwen at 1.2 s at his table, the Shunned House entity at 0.2 s. The hymn's and the salts' lines
+  rewritten in four languages to the blows as staged (numbers kept); the mould's and the elbow's re-staged (the mould plays `gust`,
+  the elbow `splat`).
+- The Shunned House entity is one soft model wearing veils (`tools/creatures/formveil.py`: a form's ribbons over its mesh), not two
+  models. Its elbow is built standing and carried 1.95 m under the floor in every clip (`SUNK`) until it heaves up; its head and
+  vapour are parts every clip shows (the head seen a little through, 0.84). Its veils rise to 3.6 m and its mist to 4.1 m, past
+  the 3 m its sprite's frames allow `model.over` (the mesh is held to 3.0 m); the cellar is 6 m high. No `MODEL_EYES` entry: the
+  tale gives its eyes no colour.
+- The Thing in Curwen's Pits keeps a man's default run speeds (it never moves). Its well's brick lip is part of its model, so the
+  death's sink takes the lip down with it.

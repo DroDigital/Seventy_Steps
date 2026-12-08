@@ -79,3 +79,129 @@ asked of Tripo may come back sexed: the result is to be checked before rigging, 
 
 Negative prompt: `breasts, nipples, genitals, sexualised, glamour, beautiful, makeup, lingerie, hair, horns, red eyes, wings, tail,
 clothing, jewellery, crown, demon, succubus, cartoon, anime, base, pedestal`
+
+## How she was made
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000). The sheet's prompt as
+written (key `s10-lilith-a-20261208`) was refused by Tripo's content check (`moderation_rejected`, not run; no model). It was sent again
+reworded (key `s10-lilith-a2-20261208`, task `01a25438-f421-7531-bc5a-ab420885de1e`): "naked" and "sexless", "no breasts and no
+genitals" and "not sexualised" taken out, and the body asked "without any anatomical detail"; the negative prompt without its first
+four words. Sent exactly:
+
+> Lilith from H. P. Lovecraft's "The Horror at Red Hook", a phosphorescent thing, not a woman: a gaunt, emaciated humanoid creature
+> with a smooth featureless body like a mannequin, without any anatomical detail, full body, standing in a symmetric A-pose, arms held
+> away from the body, legs apart. Long thin limbs, long fingers ending in hooked claws; bald; a lean leering face with a wide mouth and
+> dark wet eyes. Leprous dead-pale skin, scabbed and flaking in patches, glowing faintly greenish-white from within. Her feet stained
+> red to the ankle. Grim realistic horror creature, not glamour, not cartoon.
+
+Negative prompt: `glamour, beautiful, makeup, hair, horns, red eyes, wings, tail, clothing, jewellery, crown, demon, succubus, cartoon,
+anime, base, pedestal`
+
+**The candidate**: one generation, kept. A gaunt, bald, long-limbed thing with a leering open mouth and dark sunken eyes; dead-pale,
+scabbed skin; long hooked fingers; the feet red to the ankle. The groin came back smooth; the chest with a small swell and two faint
+painted discs (handled below). Nothing cute in it. **Rigged** by Tripo as a biped (key `s10-lilith-a-rig-20261208`, task
+`01a2543c-f3fd-7dd4-af30-201af6cdfc8e`). Two Tripo tasks run in all, and the one refused.
+
+![the candidate as downloaded: front, left, back, the face (no game light)](lilith_candidate.png)
+
+**What I changed by hand** (the body itself is Tripo's, decimated by our own welded decimation to 14,000 / 6,800 / 3,000 triangles):
+
+1. **The skeleton fitted to the body**: the biped kit's bones where Tripo's rig put its joints (`J` in `lilith.py`), the skin Tripo's
+   weights, and **a jaw** by hand (the wide mouth opens for the titter and her recorded lines).
+2. **The chest pressed flat** (`_flat` in `lilith.py`): the swell Tripo gave the chest is pressed back to a flat, ribbed breast before
+   anything else reads the body (the sheet: drawn without sex).
+3. **The paint unsexed** (`lilith_paint.py` `_unsexed`): the two painted discs on the chest and the shading at the groin blurred out
+   into the skin about them.
+4. **Her phosphorescence** (`lilith_paint.py`): a cold green-white lit from within over all her skin (0.16 of the page's glow), most at
+   the joints and the scabs (up to 0.6), in the Void Green the palette allows an anomaly; not on the red feet, the eyes or the mouth.
+   Where it glows the skin is drawn toward that cold white by a third of its glow.
+5. **The wrists turned out** (`base`): carried, the claws turn out from the thighs, so the long hands never lie in them.
+6. **Her colour is her page's** (`OWN_MATTER`).
+
+## Clips (§8)
+
+Twenty-four, 1,835 frames. **Carried**: `idle` (6 s; crouched, the long arms hung forward, the head craned and tilting as she leers,
+the claws working), `walk` (the insolent stride: more upright, the hips rolled and the shoulders thrown back against them, the face up
+and tilted), `run` (low, as she scrambled ashore, the arms forward), `turn`, four hurts (a flinch, the claws thrown out). **Her own**:
+`stagger` (knocked up out of her crouch, the jaw open; `guardBreak` and `parried` borrow it, `evade` the run), `death` (a shriek, flung
+back, the claws clawing up at the air, and down into a deep crouch with the arms still raised and the face up: the treatment takes her
+into the black water from there), `arrive` (her scene bids it at 0.4 s: squatted low as she climbed up on the pedestal, leering, she
+titters, and rises into her crouch), `phase` (drawn up tall, the arms flung wide and the head back, a long titter), `speak` (the
+titter: the jaw jerked open in short beats, the head bobbing), and her blows below.
+
+## Her blows (as built)
+
+Each on its move's frames from the game (`build/game.json`); what strikes is within 0.15 m of the game's hit sphere on every frame the
+blow is open, and what she looses leaves her palm where the simulation looses it, on that frame (check.py). No number changed;
+`lilith_hymn`'s line rewritten (the hymn's words: "Gorgo, Mormo, thousand-faced moon"), and each blow's `by`/`from` named
+(`data/bossMovesMiddle.ts`).
+
+| move | frames | when | the game's volume | what strikes or leaves her (`STRIKES`, `LOOSES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `lilith_embrace` | 85 | 33 to 39 | reach 1.6 m, radius 0.5 m, arc 60..-60, unblockable | `clawL`, `clawR` | 12 cm outside (15 allowed) |
+| `lilith_talons` | 43 | 31 to 37 (a step of 0.8 m, 25 to 37) | reach 1.3 m, radius 0.5 m, arc -80..60 | `clawL` | 4 cm outside |
+| `lilith_talons_2` | 32 | 18 to 24 (0.6 m, 12 to 24) | reach 1.3 m, radius 0.5 m, arc 80..-60, at 1.04 m | `clawR` | 7 cm outside |
+| `lilith_tear` | 81 | 30 to 35 (the leap of 2.2 m, 24 to 35) | reach 1.3 m, radius 0.8 m, at 0.76 m | `clawL`, `clawR` | 11 cm outside |
+| `lilith_curse` | 79 | looses on 34 | one clot, 0.5 m, 11 m/s | `palmR` | 0 cm from where the simulation looses it |
+| `lilith_hymn` | 95 | looses on 48 | seven in a 100° fan, 10 m/s | `palmR` | 0 cm |
+| `summon` | 81 | calls on 40 | her cultist | (none) | none |
+| `lilith_step` | 45 | gone on 24, then the embrace | up to 30 m | (none) | none |
+| `lilith_rite` | 102 | marks on 44, they burn 56 later | three rows of eight, 1.5 to 9.5 m | (the stride) | none |
+| `lilith_waters` | 85 | draws you in, 30 to 84 | 3.2 m/s from 10 m | (the hands in the water) | none |
+| `lilith_waters_burst` | 67 | 10 to 16 | 4 m about her, at 0.57 m | `palmL`, `palmR`, the feet | inside |
+
+The rakes carry the off hand out at her side and turn the trunk after the claw (the hips, the spine and the chest each a share of the
+arc) rather than carrying the claw across the body, so the claw comes through the sphere, the arm never crosses her breast, and no
+bone turns more than 60 degrees between two frames, as the game's player allows (`tests/creatureModels.test.ts`); the rakes are keyed
+three times over their windows, the embrace's right claw each frame, its elbow kept bent (`lilith_blows.py` `_rake`). The embrace's
+left claw waits wide on her other side while the right sweeps in, and both close at the throat after the window. Her squats keep the
+palms outside the knees.
+
+## Invented in the build (to the list above)
+
+5. **The rewording of the prompt** Tripo's content check asked for (above), and the flat chest and blurred paint by hand.
+6. **The glow's Void Green** (#2BFFA0 the palette's anomaly hue, drawn mostly white), strongest at the joints and the scabs. It does not
+   brighten on her wind-ups as the sheet asked: a model's page glow is fixed in its paint and the game has no per-blow glow for models;
+   the wind-ups are read in her poses.
+7. **Her coming at 0.4 s of her scene**, and the staging of every blow, rite and fall as listed in the clips above.
+
+## Proof (§13)
+
+**The build** (`SELFHIT_JOBS=1 python3 -I tools/creatures/build.py lilith`): 14,000 / 6,800 / 3,000 triangles (23,800 over the three
+levels), 29 bones, 24 clips, the page 1024 px at 364 texels to the metre, a triangle's density 0.62 to 1.79 of the median, no clip
+warning; the model `public/creatures/models/lilith.s7m`, 1,791,980 bytes. **check.py**: clean (89 checks): nothing inside on any clip
+(the deepest touch 2.1 cm on one frame, `lilith_tear`, a claw by the jaw at the leap; 1.6 and 1.7 cm on a frame or two as the hands go
+to the floor in `summon` and `lilith_step`: all too brief to see); the curse and the hymn leave the right palm 0 cm from where the
+simulation looses them; 1.85 m tall in her 1.89 m capsule. **hurt_bake**: 27 capsules, 18 clips, 4,590 keys, 44,541 bytes
+(`src/data/hurt/shapes/lilith.ts`).
+
+Four sides and the quarters beside the sprite, idle, by the moon (`creature_shots.mjs lilith turn`; the model at the left of each
+frame, the sprite at the right): the crouch, the long hung arms and hooked claws, the bald craned head, the red feet:
+
+![four sides under the moon](lilith_turn_moon.png)
+
+By the lantern (`--light lantern`), the investigator in frame:
+
+![four sides by the lantern](lilith_turn_lantern.png)
+
+Nearer (the front, idle, by the moon; and by the lantern): the leer, the open mouth and the dark eyes; the flat ribbed breast and the
+smooth groin; the scabs as darker flecks:
+
+![nearer, moon and lantern](lilith_close.png)
+
+Her blows at a frame they strike or loose on, the game's volumes drawn (`strike <move> --volumes`): the embrace, the talons left and
+right, the tear's leap, the curse and the hymn. The claws are within each sphere; the clot and the hymn leave the right palm:
+
+![her blows](lilith_strike.png)
+
+Her motions (`clip`, from the quarter): the walk, `arrive`, `phase`, `death`, the hymn, the curse, the waters, the rite and the summons:
+
+![her motions](lilith_acts.png)
+
+**Looked at twice** (the turns and the nearer crop; then the blows and the motions): she reads as the tale's thing, not a woman: gaunt,
+bald, long-clawed, leering, the dead-pale skin lit from within; frightening in the crouch and the leap, never cute. Under the moon the
+glow reads nearly white and strong: the green is faint, most seen by the lantern. The red feet read at every distance.
+
+**What I could not judge**: whether the glow is too strong for the author under the moon (0.16 over all her skin; lowering it is a
+number in `lilith_paint.py`); how the titter's jaw reads with her recorded voice; whether the strike pictures' effects, which crowd the
+quarter view, hide the claws more than the game does.
