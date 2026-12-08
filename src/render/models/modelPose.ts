@@ -151,7 +151,8 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
     let qz = pw * lz + px * ly - py * lx + pz * lw;
     let qw = pw * lw - px * lx - py * ly - pz * lz;
     if (chains && isChain(model, i)) {
-      [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0);
+      const own = pose.pos[t] !== 0 || pose.pos[t + 1] !== 0 || pose.pos[t + 2] !== 0; // carried by its clip (a charm let go): the clip's
+      [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own);
       chainAt++;
     }
     wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
@@ -178,8 +179,8 @@ function chainsOf(model: CreatureModel): ChainSet {
 const isChain = (model: CreatureModel, bone: number): boolean => chainsOf(model).bone[bone] === 1;
 
 const swung: [number, number, number, number] = [0, 0, 0, 1];
-/** A chain bone's world rotation: the clip's, turned so the bone points at its swinging tip. */
-function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, hx: number, hy: number, hz: number, dt: number, time: number, scale: number): [number, number, number, number] {
+/** A chain bone's world rotation: the clip's, turned so the bone points at its swinging tip; `held` (the clip carries it by an offset of its own, a thing let go): the clip's, its tip kept there. */
+function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, hx: number, hy: number, hz: number, dt: number, time: number, scale: number, held = false): [number, number, number, number] {
   const set = chainsOf(model);
   const [spec, depth, child] = [model.chains[set.spec[bone]], set.depth[bone], set.child[bone]];
   const b = model.bones[bone];
@@ -196,14 +197,14 @@ function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx
   const beat = (time * spec.sway[1] + st.phase + set.spec[bone] * 0.37 + depth * DOWN_PHASE) * 2 * Math.PI;
   const [sx, sz] = Math.abs(ty) > 0.9 ? [1, 0] : [-tz / (Math.hypot(tx, tz) || 1), tx / (Math.hypot(tx, tz) || 1)]; // across it, level
   const [nx0, ny0, nz0] = [-ty * sz, tz * sx - tx * sz, ty * sx]; // and the way it nods: across both
-  const [nod, lean] = [amount * Math.sin(beat), 0.4 * amount * Math.sin(beat * 0.61 + 1.3)];
+  const [nod, lean] = held ? [0, 0] : [amount * Math.sin(beat), 0.4 * amount * Math.sin(beat * 0.61 + 1.3)];
   tx += nx0 * nod + sx * lean;
   ty += ny0 * nod;
   tz += nz0 * nod + sz * lean;
   const len = CHAIN_LENGTH * scale;
   const o = k * 3;
   const [gx, gy, gz] = [hx + tx * len, hy + ty * len, hz + tz * len];
-  if (!st.live || dt <= 0 || dt > 0.2 || Math.hypot(st.tip[o] - gx, st.tip[o + 1] - gy, st.tip[o + 2] - gz) > 1.5 * scale) {
+  if (held || !st.live || dt <= 0 || dt > 0.2 || Math.hypot(st.tip[o] - gx, st.tip[o + 1] - gy, st.tip[o + 2] - gz) > 1.5 * scale) {
     st.tip[o] = gx; st.tip[o + 1] = gy; st.tip[o + 2] = gz;
     st.vel[o] = st.vel[o + 1] = st.vel[o + 2] = 0;
   } else {

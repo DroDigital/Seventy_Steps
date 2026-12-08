@@ -1,10 +1,10 @@
 """
 The Innsmouth man's page (docs/creature_models/innsmouth_hybrid.md): the texture Tripo AI painted on the body it made from the sheet's
 words, found again on the baked mesh and brought to the tale's: Joe Sargent's "coarse-pored, greyish cheeks" (Tripo painted the skin a
-living pink: it is greyed), his "shabby blue civilian clothes" (Tripo's blue dulled and darkened), "some sparse yellow hairs" (kept), and
-"bulging, watery-blue eyes that seemed never to wink" (Tripo's bright blue faded to a watery one, wet). The lantern takes its own colours
-(innsmouth_hybrid_lantern.py). Its eldritch skin is the far stage the tale names, "all aout o' shape" (invented, fitting: the sheet): the
-skin gone to its kind's greyish-green, darker and mottled, the eyes paler and starting.
+living pink: it is greyed), his "shabby blue civilian clothes" (Tripo's blue dulled to a worn grey-blue and darkened), "some sparse
+yellow hairs" (kept), and "bulging, watery-blue eyes that seemed never to wink" (Tripo's bright blue faded to a watery one, wet). The
+lantern takes its own colours (innsmouth_hybrid_lantern.py). Its eldritch skin is the far stage the tale names, "all aout o' shape"
+(invented, fitting: the sheet): the skin gone to its kind's greyish-green, darker and mottled, the eyes paler and starting.
 """
 
 from __future__ import annotations
@@ -33,9 +33,9 @@ def paint(surf, kit, skin_name, mod, sk):
     skin = _skin(col)
     grey = tp.luma(col)[..., None] * np.array([0.98, 1.0, 0.96])
     col = col * (1.0 - 0.75 * skin[..., None]) + grey * (0.75 * skin[..., None])  # "greyish cheeks"
-    blue = tp.ramp(0.04, 0.12, col[..., 2] - np.maximum(col[..., 0], col[..., 1]) * 0.9)
-    cloth = tp.luma(col)[..., None] * np.array([0.9, 0.96, 1.08])
-    col = (col * (1.0 - 0.75 * blue[..., None]) + cloth * (0.75 * blue[..., None])) * (1.0 - 0.22 * blue[..., None])  # the blue gone shabby
+    blue = tp.ramp(0.02, 0.08, col[..., 2] - np.maximum(col[..., 0], col[..., 1]) * 0.9)
+    cloth = tp.luma(col)[..., None] * np.array([0.98, 0.99, 1.03])  # a worn grey-blue: the tale's blue, washed and faded nearly out (the
+    col = (col * (1.0 - 0.95 * blue[..., None]) + cloth * (0.95 * blue[..., None])) * (1.0 - 0.22 * blue[..., None])  # arena's moon lifts any)
     glass, r, pupil = WATERY, EYE_R, PUPIL
     if skin_name == 'eldritch':  # its kind's hide coming through the man's: grey-green, darker, mottled; the eyes starting and paler
         hide = tp.kin(col, 1.0, 0.06) * (0.72 + 0.18 * np.sin(surf.pos[..., 0] * 90.0) * np.sin(surf.pos[..., 1] * 70.0))[..., None]

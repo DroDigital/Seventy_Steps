@@ -1,10 +1,10 @@
 """
 The priest's rites from afar (docs/creature_models/dagon_priest.md; data/foeMovesLesser.ts). The call (`order_call`): "drop it daown with
-the right kind o' prayers an' sech": the lead charm swung out on its cord from the right paw and lowered to the ground, the jaw working
-at the prayers, while a Deep One comes up where it falls. The chant (`order_chant`): "the haowlin' night arter night": the head thrown
-back, the tiara catching the light, the jaw wide and shaken by the howl, the paws raised. The rite (`order_rite`, invented, fitting:
-the Order's rite at the water): the right paw lifted and pointed at the prey, and the sea rises under its feet a moment later. The
-staging of each is invented to fit the tale (the sheet).
+the right kind o' prayers an' sech": the lead charm swung out on its cord from the right paw, then let go: it falls to the ground and
+lies there through the prayers, the jaw working, while a Deep One comes up where it fell; then the priest stoops and takes it up by its
+cord. The chant (`order_chant`): "the haowlin' night arter night": the head thrown back, the tiara catching the light, the jaw wide and
+shaken by the howl, the paws raised. The rite (`order_rite`, invented, fitting: the Order's rite at the water): the right paw lifted and
+pointed at the prey, and the sea rises under its feet a moment later. The staging of each is invented to fit the tale (the sheet).
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ MOVES = GAME['moves']
 def order_call(sk, mod):
     m = MOVES['order_call']
     f, at = m['frames'], m['effect']['window'][0]
+    drop, take = at - 12, at + 12  # let go so that it lies by the summons; taken up after the prayer
     b = mod.base(sk, hang=False)
     c = Clip('order_call', f, base=b)
     r = rest(b)
@@ -31,14 +32,22 @@ def order_call(sk, mod):
     out = dict(r, hips_rot=(4, 0, 0), chest=(4, -6, 0), head=(-4, 4, 0), jaw=(8, 0, 0), handR=np.array([-0.5, 1.28, 0.42]), elbowR=(-0.9, 0.0, -0.4),
                wristR=(-10, 0, 0), curlR=(30.0,), charm=(0, 0, 40))
     c.key(14, ease='smooth', **out)  # the charm swung out on its cord: the tell
-    for i, fr in enumerate(range(18, at - 12, 6)):  # swung to and fro as it prays
+    for i, fr in enumerate(range(18, drop - 12, 6)):  # swung to and fro as it prays
         c.key(fr, ease='smooth', **dict(out, charm=(0, 0, 40 * (-1) ** (i + 1)), jaw=(14 + 6 * (-1) ** i, 0, 0), head=(-4 + 3 * (-1) ** i, 4, 0)))
-    low = dict(r, hips=(0.0, -0.12, 0.04), hips_rot=(24, 0, 0), spine=(10, 0, 0), chest=(14, 0, 0), neck=(-14, 0, 0), head=(-14, 0, 0), jaw=(18, 0, 0),
-               handR=np.array([-0.4, 0.66, 0.62]), elbowR=(-0.9, 0.0, -0.3), wristR=(-30, 0, 0), curlR=(10.0,), thumbR=(4.0,), charm=(20, 0, 0),
-               handL=np.array([0.48, 1.1, 0.42]), elbowL=(0.9, 0.0, -0.3))
-    c.key(at, ease='smooth', **low)  # lowered to the ground and let go with the prayer
-    c.key(at + 14, ease='smooth', **dict(low, jaw=(10, 0, 0), charm=(10, 0, 0)))
+    low = dict(r, hips=(0.0, -0.2, 0.04), hips_rot=(30, 0, 0), spine=(12, 0, 0), chest=(16, 0, 0), neck=(-16, 0, 0), head=(-14, 0, 0), jaw=(18, 0, 0),
+               handR=np.array([-0.4, 0.5, 0.56]), elbowR=(-0.9, 0.0, -0.3), wristR=(-30, 0, 0), curlR=(10.0,), thumbR=(4.0,), charm=(0, 0, 0),
+               handL=np.array([0.46, 0.92, 0.42]), elbowL=(0.9, 0.0, -0.3))
+    c.key(drop - 1, ease='smooth', **low)  # bowed, the charm hanging low and still
+    c.key(drop + 4, ease='out', **dict(low, curlR=(0.0,), thumbR=(0.0,), jaw=(22, 0, 0)))  # the paw opens: it drops, with the prayer
+    c.key(at, ease='smooth', **dict(low, curlR=(0.0,), thumbR=(0.0,), jaw=(12, 0, 0)))
+    c.key(at + 6, ease='smooth', **dict(low, curlR=(0.0,), thumbR=(0.0,), jaw=(20, 0, 0)))
+    deep = dict(low, hips=(0.0, -0.33, 0.02), hips_rot=(40, 0, 0), spine=(18, 0, 0), chest=(22, 0, 0), neck=(-20, 0, 0), head=(-16, 0, 0), jaw=(10, 0, 0),
+                handR=np.array([-0.4, 0.36, 0.56]), curlR=(0.0,), thumbR=(0.0,), handL=np.array([0.42, 0.74, 0.44]))
+    c.key(take, ease='smooth', **deep)  # stooped to it, the paw over the lump
+    c.key(take + 8, ease='smooth', **dict(deep, curlR=(30.0,), thumbR=(10.0,)))  # the cord's end taken
     c.key(f, ease='smooth', **r)
+    import dagon_priest_charm as charm
+    c.layer(charm.let_go(mod, sk, c, drop, take, take + 16))
     c.mark(cry=at - 20, summon=at)
     return c
 

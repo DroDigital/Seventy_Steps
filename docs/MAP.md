@@ -106,8 +106,8 @@ New work adds its line here, not to CLAUDE.md.
   `tests/modelShows.test.ts`). The mark look `rubble` (`data/moves.ts`, `render/matterLook.ts`, `render/matterFx.ts`).
 - Phase 9's three foes (2026-12-07): `tools/creatures/creatures/deep_one*.py` (module; `_poses`; `_paint`; `_clips`; `_blows`;
   `_cries`: the gout and the bay; `_fall`), `innsmouth_hybrid*.py` (module; `_paint`, with its far stage's repaint; `_lantern`: the
-  tin lantern on its bail; `_clips`; `_blows`; `_fall`) and `dagon_priest*.py` (module: the robe hung as cloth, a man's legs within
-  it; `_paint`; `_charm`: the lead charm on its cord; `_clips`; `_blows`; `_rites`: call, chant, rite; `_fall`): Tripo bodies on
+  tin lantern on its bail, and its `stowed` morph, put away once thrown; `_clips`; `_blows`; `_fall`) and `dagon_priest*.py` (module: the robe hung as cloth, a man's legs within
+  it; `_paint`; `_charm`: the lead charm on its cord, let go by the call (`let_go`, `free`); `_clips`; `_blows`; `_rites`: call, chant, rite; `_fall`): Tripo bodies on
   the biped kit. Their movesets are in `data/foeMovesLesser.ts`; `render/shotShapesWork.ts` draws the flung lantern;
   `render/foeCast.ts`/`foeFx.ts` raise the rite's sea (`Erupted`); `tests/foeMovesetBudgets.ts`: the
   standard enemies' moveset budgets (`WAS`, `WEIGHS`, `DONE_BY`, `HEARD`), apart from `tests/foeMovesets.test.ts`.

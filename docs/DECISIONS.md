@@ -2109,3 +2109,23 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   soft) made in code. Lilith's body is drawn without sex, and nothing of her tale's racial caricature is carried into a body or word.
 - The build in two parts: 10a (winged hybrid, Haunter, Old Man, Orne, Hutchinson), 10b (Lilith, the Shunned House entity, the Pit
   Thing, Curwen). 559 quotations checked against the tales (hplovecraft.com; Wikisource refused that day).
+
+## 2026-12-07, Phase 9's quick fixes (asked for: "Fix all the things that fell short and can be fixed quickly")
+- The priest's lead charm is let go by `order_call` (the tale's "drop it daown"): it falls freely from the paw, lies through the
+  prayer and is taken up by its cord after it. The charm bone is carried from the hand by a position offset of its own
+  (`dagon_priest_charm.py` `let_go`/`free`); while the clip carries a chain bone so, the game's chain spring leaves it to the clip
+  (`render/models/modelPose.ts` `swing(..., held)`).
+- The hybrid's carried lantern is hidden from the frame it is thrown to the throw's end by a morph (`stowed`: its points drawn into
+  the hand), the format's way to hide a part mid-clip. Its clothes are dulled a third time to a worn grey-blue; the blue left under
+  the arena's moon is the moon's light, which blues its face and cap too, so there is no fourth dulling.
+- Ephraim's death sag scaled the coat's spread by its pitch (zero); it now scales the whole roll, the tails keyed level at frames 0
+  and 8 so the clip still begins as carried. Her eyes are lit in the sprite's pale eye glint (`PALE_EYE`), 0.35–0.75 over
+  8.5×5.5 mm, on both pages; no far halo: an invented light is kept faint. Her hold and first rake lean further (0.28, 0.34), the
+  hold turning with its sphere: worst frames −2 cm and +2 cm from their spheres, numbers kept. Her eldritch coat is soaked at the
+  hem and cuffs with a dull grey-green sheen (invented, fitting).
+- The Horror at Martin's Beach is not reared higher: it rears about a pivot under its shoulders and its top lies behind it, so a
+  steeper REAR lowers it (4.41 m to 4.25 m at −34°); 4.4 m is kept against the sprite's 5.1 m. Its iris is now painted on the
+  socket's floor: it had been asked of a face the floor never turns, so the page had none and the eye read as a black hole.
+- Not fixed, not quick: the arena's moon palette turning the priest's robe violet; the hybrid's far stage (a repaint, not a morph);
+  the priest's stole (paint, not on bones); the Horror's soft page. Ephraim's strike picture still shows her old keys (the browser
+  crashed under load while retaking it).

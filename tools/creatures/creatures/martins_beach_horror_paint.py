@@ -16,6 +16,7 @@ BALL = np.array([0.04, 0.05, 0.05])  # wet and black
 IRIS = np.array([0.62, 0.7, 0.42])  # a dull sea-green, alight
 PUPIL = np.array([0.02, 0.02, 0.02])
 BALL_R = 0.17  # the eye's size (m)
+IRIS_R = 0.1  # the iris's, about the socket's axis (m): it lies on the socket's floor, behind the eye's middle (BROW_N * 0.22 deep)
 
 
 def paint(surf, kit, skin_name, mod, sk):
@@ -40,13 +41,14 @@ def paint(surf, kit, skin_name, mod, sk):
     d = np.linalg.norm(pos - eye, axis=-1)
     ball = m & (d < BALL_R * 1.35) & ((pos - eye) @ n > -0.1)
     to = (pos - eye) / np.maximum(d[..., None], 1e-9)
-    facing = to @ n
+    along = (pos - eye) @ n
+    across = np.linalg.norm((pos - eye) - along[..., None] * n, axis=-1)  # how far off the socket's axis
     col = np.where(ball[..., None], BALL, col)
-    iris = ball & (facing > 0.72)
-    col = np.where(iris[..., None], IRIS * (0.6 + 0.4 * tp.ramp(0.72, 0.95, facing))[..., None], col)
+    iris = ball & (across < IRIS_R)  # (the socket's floor: the way the eye looks out of its brow)
+    col = np.where(iris[..., None], IRIS * (0.6 + 0.4 * tp.ramp(IRIS_R, IRIS_R * 0.3, across))[..., None], col)
     slit = iris & (np.abs(((pos - eye) @ np.array([1.0, 0.0, 0.0]))) < 0.022)
     col = np.where(slit[..., None], PUPIL, col)
-    glow = np.where(iris & ~slit, 0.5 * tp.ramp(0.72, 0.9, facing), glow)  # alight, dimly, from within
+    glow = np.where(iris & ~slit, 0.5 * tp.ramp(IRIS_R, IRIS_R * 0.5, across), glow)  # alight, dimly, from within
     wet = ball & (to @ (n + [0.0, 0.5, 0.0]) / np.linalg.norm(n + [0.0, 0.5, 0.0]) > 0.96)
     col = np.where(wet[..., None], np.full(3, 0.8), col)
     rim = m & (d >= BALL_R * 1.35) & (d < BALL_R * 2.1)

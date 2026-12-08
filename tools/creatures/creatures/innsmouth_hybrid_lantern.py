@@ -54,6 +54,15 @@ def made():
             {'points': body_p, 'tris': body_t, 'bones': ['lantern'] * len(body_p)}]
 
 
+def stowed(p, n, bones, w):
+    """The morph (morphs.py) that puts the lantern away once it is thrown (`hybrid_lantern`: the thrown lantern flies as the game's shot):
+    every point of it, bail and all, drawn into the bail's top in the hand, so that nothing of it is drawn."""
+    on = ((bones == 'lantern') * w).sum(1) > 0.99
+    d = np.zeros_like(p)
+    d[on] = GRIP - p[on]
+    return d
+
+
 def colour(pos):
     """The lantern's colours at its rest points: dull tin, and the globe's smoked glass with the flame's warmth behind it."""
     t = (GRIP[1] - TOP - pos[..., 1]) / LONG

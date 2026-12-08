@@ -48,7 +48,7 @@ def ready(mod, sk, b, s, anchor, how, yaw, recoil=True):
     return place(mod, sk, keys, s, anchor, (COCK if how is FIST else RAISE)[s])
 
 
-def link(sk, mod, name, s, anchor, how, start, end, lead, back=0.45, drop=0.0, pitch=8.0, pause=0):
+def link(sk, mod, name, s, anchor, how, start, end, lead, back=0.45, drop=0.0, pitch=8.0, pause=0, lean=0.22):
     """One link: from `start`, the `s` hand drawn back, struck through the sphere at its near side (`back`) as the sphere goes round,
     `drop` metres from above it to below it over the window (a rake), carried through, held `pause` frames, and on to `end`."""
     m = GAME['moves'][name]
@@ -74,7 +74,7 @@ def link(sk, mod, name, s, anchor, how, start, end, lead, back=0.45, drop=0.0, p
             keys[ch + o] = a + (z - a) * go
         aim = towards(hit, max(fr, h0), back) + [0.0, drop * (0.5 - min(1.0, max(0.0, (fr - h0) / max(1, h1 - h0)))), 0.0]
         target = first + (aim - first) * ease((fr - h0 + 8) / 8) if fr < h0 else aim
-        prev = settled(place(mod, sk, keys, s, anchor, target, lean=0.22, within=0.05))
+        prev = settled(place(mod, sk, keys, s, anchor, target, lean=lean, within=0.05))
         prev['hand' + o] = np.asarray(keys['hand' + o], float) + np.asarray(prev['hips'], float) - np.asarray(keys['hips'], float)  # (carried with the lean)
         c.key(fr, ease='linear', **prev)
     through = place(mod, sk, prev, s, anchor, np.asarray(prev_point(mod, sk, prev, anchor)) + [0.0, -0.1 - drop * 0.3, -0.04])
@@ -118,7 +118,7 @@ def ephraim_knock_3(sk, mod):
 
 def ephraim_knock_4(sk, mod):
     e = _ends(sk, mod)
-    return link(sk, mod, 'ephraim_knock_4', 'L', 'nailsL', CLAW, e[2], e[3], 'R', back=0.4, drop=0.24, pitch=14.0)
+    return link(sk, mod, 'ephraim_knock_4', 'L', 'nailsL', CLAW, e[2], e[3], 'R', back=0.4, drop=0.24, pitch=14.0, lean=0.34)
 
 
 def ephraim_knock_5(sk, mod):

@@ -112,7 +112,9 @@ Father Dagon's budget; `martins_beach_horror_body.py`):
 2. **One eye, not two**: Tripo's two side eyes pressed back level with the cheek and painted over with the hide beside them; **one
    socket pressed 22 cm deep into the middle of the brow**, 36 cm across, and **the single eye painted in it**: a black ball, a
    sea-green iris with a vertical slit, a wet light, the rim darkened (`martins_beach_horror_paint.py`). Its iris keeps half the page's
-   glow, the eye's dim light (the sheet's invention).
+   glow, the eye's dim light (the sheet's invention). (2026-12-07, Phase 9's fixes: the iris is painted on the socket's floor, within
+   10 cm of its axis; it had been asked of the ball's face toward the brow's normal, which the floor, 6 cm behind the eye's middle,
+   never turns, so the page carried no iris and the socket read as a black hole from every side.)
 3. **The skeleton is ours**, fitted to the body by hand: a fish's spine of six bones from the shoulders back (`spine1` the fore-body
    to the head, `spine2` to `spine6` down the trunk under the floor), the head, a jaw (everything below the gape line, so the vast
    mouth opens), two gill flaps over the gill folds, and two forelegs of three bones each (foreleg, shin, foot). Each point of the
@@ -154,13 +156,18 @@ blow is open (check.py). No number changed: `martin_coils` is `martin_sweep` (it
 Its sides and quarters beside the sprite, idle, under the moon (`creature_shots.mjs martins_beach_horror turn --gap 8 --dist 18 --h 3.5
 --aim 2.5`, the lens stood back for its size): the model at the left of each frame, the painted frames at the right. The fore-part
 reared on its two short forelegs, the trunk going down under the floor behind, the vast mouth and the gill folds, the rope hanging
-from the mouth to the sand. The arena's pillars stand before it from the front, so its one eye is best seen in the quarter views:
+from the mouth to the sand. The arena's pillars stand before it from the front in these (the frontal is below, on a clear heading):
 
 ![its sides under the moon](martins_beach_horror_turn_moon.png)
 
 The same by the lantern (`--light lantern`), the investigator in frame for its size:
 
 ![its sides by the lantern](martins_beach_horror_turn_lantern.png)
+
+Its one eye from the front (`clip idle --view front --gap 6 --yaw -0.524`, the lens at 10 m and 3.2 m up, then at 6.5 m and 3.6 m
+up; 2026-12-07): the sea-green iris and its slit deep in the socket in the middle of the brow, over the vast mouth and the rope:
+
+![its eye from the front](martins_beach_horror_eye.png)
 
 Its four blows that strike, at three frames each, the game's volumes drawn (`strike <move> --volumes`): the rope drawn taut along the
 sand at the investigator; the sweep of the head and fore-body through the shallows from its right to its left; the burst up out of the
@@ -181,7 +188,7 @@ Strips of the sweep and the rope against the sprite (`video <move>`, four frames
 swings the head and fore-body round through the shallows and on past; the rope lifts off the sand and is drawn out along it at the
 investigator. At four frames a second the snap itself falls between frames, and the sprite's serpent stands behind a pillar.
 
-**Size**: `public/creatures/models/martins_beach_horror.s7m` is 2,163,424 bytes (934,675 gzipped): 19,960 / 9,000 / 3,999 triangles
+**Size**: `public/creatures/models/martins_beach_horror.s7m` is 2,163,456 bytes (933,422 gzipped): 19,960 / 9,000 / 3,999 triangles
 and the rope's 240, 23 bones, 20 clips (1,940 frames), one 1024 px page (49 texels to the metre, density 0.55 to 1.78 of the median,
 28% of the page used). `check.py martins_beach_horror` is clean, and so is the self-hit gate: nothing of it goes through its own body
 in any clip (0.0 cm). Its parts are the head, the jaw, the fore-body, the trunk (the root with it, so each part has one root:
@@ -192,8 +199,10 @@ in any clip (0.0 cm). Its parts are the head, the jaw, the fore-body, the trunk 
 
 - **Its page** is in some 2,300 small charts (Tripo's own seams, kept), 28% of the page used: 49 texels to the metre on so large a
   body; the hide reads as hide at the game's distance, but nearer it is soft.
-- **Its height**: reared, the top of its head stands 4.4 m, under the sprite's 5.1 m reared neck; the capsule is the game's, the body
-  the tale's proportion. I left it lower rather than stretch the neck the tale does not give it.
-- **The eye from the front**: the arena's pillars stand before it in the front views; the quarter views show the socket and the
-  sea-green iris, but I have no clean frontal picture of it in the game.
+- **Its height**: reared, the top of it stands 4.4 m (the fore-body's hump behind the head; the head's crown 4.2 m), under the
+  sprite's 5.1 m reared neck. Rearing it further does not lift it (2026-12-07): it rears about a point under its shoulders by its feet
+  (`PIVOT`), and its highest parts lie behind that point, so a steeper `REAR` lowers them (4.25 m at -34 degrees, 4.03 m at -44);
+  only lifting the whole body off its feet or a longer foreleg would, and the tale gives it short ones. I left it lower.
+- **The eye from the front**: a clean frontal is above (2026-12-07). From the investigator's own height, below the brow, the socket's
+  lower rim hides part of the iris; it shows the more as the lens rises.
 - **Motion** only in strips and still frames: the heave of its walk and the breaker's weight on the flood I could not see at speed.

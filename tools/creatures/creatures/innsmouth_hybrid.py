@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 
 import biped
+import innsmouth_hybrid_lantern as lantern
 import tripo
 
 ID = 'innsmouth_hybrid'
@@ -164,6 +165,7 @@ STRIKES = {  # what delivers each blow (check.py)
     'hybrid_batter': ('shoulderL', 'belly'),
 }
 LOOSES = {'hybrid_lantern': 'palmL'}  # the lantern leaves the left hand where the simulation looses its bolt, on that frame
+MORPHS = {'stowed': lantern.stowed}  # the lantern put away once thrown: from the frame it leaves, to the end of the throw's clip
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}
 
 PARTS = {

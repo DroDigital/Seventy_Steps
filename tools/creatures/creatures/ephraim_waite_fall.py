@@ -52,13 +52,14 @@ def death(sk, mod):
     b = mod.base(sk, hang=False)
     c = Clip('death', f, base=b)
     rest = dict(held(b))
-    c.key(0, **rest, **legs(b))
-    c.key(8, ease='out', **dict(rest, hips=(0.0, 0.0, -0.03), chest=(-8, 0, 0), neck=(-4, 0, 0), head=(-14, 4, 0), jaw=(14, 0, 0), curlL=(70,), curlR=(70,)))
+    hung = {k: (0.0, 0.0, 0.0) for k in SPREAD}  # (the coat hangs as carried until she sags)
+    c.key(0, **rest, **legs(b), **hung)
+    c.key(8, ease='out', **dict(rest, hips=(0.0, 0.0, -0.03), chest=(-8, 0, 0), neck=(-4, 0, 0), head=(-14, 4, 0), jaw=(14, 0, 0), curlL=(70,), curlR=(70,)), **hung)
     sag = dict(rest, hips=(0.0, -0.2, 0.02), hips_rot=(12, 4, 3), spine=(8, 0, 0), chest=(14, 3, 4), neck=(10, 0, 0), head=(16, 6, 8), jaw=(10, 0, 0),
                curlL=(20,), curlR=(20,), elbowL=(0.6, 0.0, -0.8), elbowR=(-0.6, 0.0, -0.8))
     sag = place(mod, sk, sag, 'L', 'palmL', [0.31, 0.56, 0.24])
     sag = place(mod, sk, sag, 'R', 'palmR', [-0.3, 0.53, 0.26])
-    c.key(28, ease='smooth', **sag, footL=b['footL'], footR=b['footR'], kneeL=(0.25, 0, 1), kneeR=(-0.25, 0, 1), **{k: (v[0] * 0.6, 0.0, 0.0) for k, v in SPREAD.items()})  # the knees go inside the coat
+    c.key(28, ease='smooth', **sag, footL=b['footL'], footR=b['footR'], kneeL=(0.25, 0, 1), kneeR=(-0.25, 0, 1), **{k: tuple(0.6 * a for a in v) for k, v in SPREAD.items()})  # the knees go inside the coat, its sides going out from them
     knelt = dict(rest, hips=(0.0, -0.42, 0.06), hips_rot=(24, 6, 4), spine=(14, 0, 0), chest=(20, 4, 6), neck=(14, 0, 0), head=(24, 10, 14), jaw=(16, 0, 0),
                  curlL=(12,), curlR=(12,), wristL=(-50, 0, 0), wristR=(-50, 0, 0), elbowL=(0.7, 0.2, -0.4), elbowR=(-0.7, 0.2, -0.4))
     knelt = place(mod, sk, knelt, 'L', 'palmL', [0.27, 0.03, 0.62])

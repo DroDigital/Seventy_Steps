@@ -271,7 +271,10 @@ def base(sk, mod=None, hang=True):
 
 
 def solve(sk, ch):
-    return rig(sk).solve(sk, ch, CARRY)
+    import dagon_priest_charm as charm
+    rot, pos, said = rig(sk).solve(sk, ch, CARRY)
+    charm.free(sk, rot, pos, ch)  # (the charm let go by the call)
+    return rot, pos, said
 
 
 def poses(sk):

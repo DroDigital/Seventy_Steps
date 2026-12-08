@@ -160,6 +160,9 @@ def hybrid_lantern(sk, mod):
     c.key(at, ease='linear', **out)
     c.key(at + 8, ease='out', **dict(out, handL=np.asarray(out['handL']) + [0.04, 0.08, 0.02], lantern=(30, 0, 0)))
     c.key(f, ease='smooth', **r)
+    c.key(at - 1, morph_stowed=(0.0,))
+    c.key(at, ease='linear', morph_stowed=(1.0,))  # it has left the hand: the one in the hand put away (the shot is the lantern now)
+    c.key(f, ease='linear', morph_stowed=(1.0,))
     c.mark(loose=at)
     return c
 

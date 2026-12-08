@@ -66,7 +66,7 @@ describe('a soft body', () => {
   });
 
   it('a body without morphs reads none and its poses weigh none', () => {
-    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m'].includes(f))) { // (the two soft bodies)
+    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'innsmouth_hybrid.s7m'].includes(f))) { // (the two soft bodies, and the hybrid's lantern put away once thrown)
       const m = read(f.slice(0, -4));
       expect(morphNames(m)).toEqual([]);
       expect(morphOffsets(m, 0)).toEqual([]);
@@ -75,6 +75,24 @@ describe('a soft body', () => {
         sampleClip(clip, clip.frames / 2, pose);
         expect([...pose.morph]).toEqual([0, 0, 0, 0]);
       }
+    }
+  });
+
+  it("puts the hybrid's lantern away from the frame it is thrown to the throw's end, and in no other clip", () => {
+    const m = read('innsmouth_hybrid');
+    expect(morphNames(m)).toEqual(['stowed']);
+    const pose = createPose(m.bones.length);
+    const thrown = m.clips.get('hybrid_lantern')!;
+    const at = thrown.markers.loose[0];
+    sampleClip(thrown, at - 1, pose);
+    expect(pose.morph[0]).toBe(0);
+    for (const f of [at, (at + thrown.frames) / 2, thrown.frames]) {
+      sampleClip(thrown, f, pose);
+      expect(pose.morph[0]).toBeCloseTo(1, 3);
+    }
+    for (const clip of m.clips.values()) if (clip !== thrown) for (const f of [0, clip.frames / 2, clip.frames]) {
+      sampleClip(clip, f, pose);
+      expect(pose.morph[0]).toBe(0);
     }
   });
 });

@@ -61,7 +61,7 @@ fitted to the generated body by hand.
 | name | kind | where | used by |
 |---|---|---|---|
 | `handL`, `handR` | parts | the large hands | the cuff (right), the seize (both), the knock (right) |
-| `palmL`, `palmR` | anchors | the palms | the seize; `palmR` where the lantern leaves |
+| `palmL`, `palmR` | anchors | the palms | the seize; `palmL` where the lantern leaves |
 | `knuckleR` | anchor | the curled fist | the cuff, the knock |
 | `shoulderL` | anchor | the left shoulder | the battering |
 | `lantern` | prop part | in the left hand | carried; flung by `hybrid_lantern` |
@@ -133,14 +133,14 @@ generations of the same words (the brief's one more) and one rig.
 2. **The ears** drawn in to the head (`_ears`): Tripo made them large where the tale's are "singularly undeveloped".
 3. **The lantern** in the left hand (`innsmouth_hybrid_lantern.py`, 160 triangles): a tin hurricane lantern of the time, its wire bail
    in the hand, a cap, a smoked amber globe and a tank, rigid on a bone of its own that hangs from the hand by the bail whatever way the
-   hand turns, and swings on a chain.
-4. **The page**: Tripo's living pink skin greyed ("coarse-pored, greyish cheeks"), its bright blue clothes dulled and darkened
-   ("shabby blue"), the yellow hairs kept, the bright blue eyes faded to a watery one with a wet light. The **eldritch skin** (the far
+   hand turns, and swings on a chain; put away by a morph of its own (`stowed`) once it is thrown.
+4. **The page**: Tripo's living pink skin greyed ("coarse-pored, greyish cheeks"), its bright blue clothes dulled to a worn
+   grey-blue and darkened ("shabby blue"), the yellow hairs kept, the bright blue eyes faded to a watery one with a wet light. The **eldritch skin** (the far
    stage) is the same body repainted: the skin gone to its kind's greyish-green, darker and mottled, the eyes paler and larger.
 5. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
 
 **Numbers**: 4,990 / 2,500 / 1,150 triangles over three levels; 30 bones; a 256 px page, 70 texels to the metre, 48% of it used, no
-triangle stretched past 1.85 of the median; 513,840 bytes (two skins); 17 clips. Its hurt shape is baked from the model
+triangle stretched past 1.85 of the median; 517,220 bytes (two skins, one morph); 17 clips. Its hurt shape is baked from the model
 (`hurt_bake.mjs innsmouth_hybrid`: 27 capsules, 12 clips).
 
 ## Clips
@@ -163,8 +163,9 @@ its face, the lantern put down before it), and its seven blows. `guardBreak` and
 | `hybrid_lantern` | 89 | looses on 48 | a lobbed lantern | `palmL` | 0 cm from where it leaves |
 | `hybrid_jabber` | 94 | sanity 44 to 64 | about it, 9 m | (`mouth`) | none |
 
-The sheet's table says the lantern leaves `palmR`; the lantern is carried in the left hand (the sheet's own parts table) and the data
-throws it from `palmL` (`data/foeMovesLesser.ts`: `by: 'handL', from: 'palmL'`): built so.
+The lantern is carried in the left hand and thrown from `palmL` (`data/foeMovesLesser.ts`: `by: 'handL', from: 'palmL'`), as the parts
+table says (it said `palmR` until the quick fixes of 2026-12-07). From the frame it leaves (48) to the throw's end the lantern in the
+hand is put away (the morph `stowed`, every point of it drawn into the bail's top in the hand): the shot is the lantern then.
 
 ## Invented in the build (to the list above)
 
@@ -190,21 +191,24 @@ sprite on the right, the investigator in frame):
 Passes of looking: (1) **Under the moon**: a thin, stooped man not much under six feet, the shoulders rounded and the head thrust
 forward under the frayed cap, the arms long with the big pale hands curled, the feet immense in broken shoes; Sargent from the tale
 across the road, beside its old sprite in the frames' olive coat. The moon pushes the clothes' blue up: the paint was dulled once
-more after the first pass (the cloth greyed three quarters of the way and darkened), and it still reads as the bluest thing in the
-arena. (2) **By the lantern**: the face goes grey and the hands the tale's greyish-blue; the blue suit falls back to a dull navy, the
-yellow hairs at the nape catch. The tin lantern hangs from its bail in the left hand in every view. (3) **The blows with the fight's
+more after the first pass (the cloth greyed three quarters of the way and darkened), and a third time in the quick fixes of 2026-12-07
+(greyed nine tenths of the way to a worn grey-blue, the paint's cloth now about 0.23, 0.24, 0.26); under the arena's moon the figure
+still goes blue, but the face and the cap with it: the moon's light, not the cloth's. (2) **By the lantern**: the face goes grey and
+the hands the tale's greyish-blue; the suit is a faded workman's grey-blue, plainly cloth, its folds kept; the yellow hairs at the
+nape catch. The tin lantern hangs from its bail in the left hand in every view. (3) **The blows with the fight's
 volumes**: the cuff's and the knocks' fists reach the sphere's edge, the seize's two hands close in its middle, the batter goes in
-shoulder first with the hips low (its heels down, fixed in this build), the lantern swings up underhand and leaves as the shot, the
-jabber is a cry with no sphere; nothing through its body. (4) **In motion**: the shamble is stiff-kneed and short-stepped, the
+shoulder first with the hips low (its heels down, fixed in this build), the lantern swings up underhand and leaves as the shot (the one
+in the hand gone from that frame: the row is its frames 44, 48 and 52), the jabber is a cry with no sphere; nothing through its body. (4) **In motion**: the shamble is stiff-kneed and short-stepped, the
 shoulders rolling, the hands carried in front: the tale's "shambling", not a monster's lope. Frightening? As a man it is only wrong:
 the stoop, the unwinking eyes and the hands. The fright is in its far stage and in its numbers, which is the tale's.
 
 ## What I could not judge
 
-- **The clothes' blue under the moon.** Dulled twice; the arena's moon lifts it. In the town's fog and lamplight it may sit right; a
-  third dulling would lose "blue" by the lantern.
+- **The clothes' blue under the moon.** Dulled three times, now a worn grey-blue on the page and by the lantern; the arena's moon
+  still blues the whole figure (face and cap too). A fourth dulling would lose "blue" by the lantern; in the town's fog and lamplight
+  it may sit right.
 - **The far stage** is a repaint of the same body (invented item 7), not the gills, webbed fingers and the changed head the sheet
   allows for. Seen only in stills by the paint, not in a played fight.
-- **The lantern stays in its hand** while the thrown lantern flies as the shot (`shotShapesWork.ts`): the model's lantern is not hidden
-  on release.
+- **The lantern put away** at the frame it is thrown and back in the hand as the next clip begins (over the blend into it, it grows
+  from the hand): seen in stills, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.

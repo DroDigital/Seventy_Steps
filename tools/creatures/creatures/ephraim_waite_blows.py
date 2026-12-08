@@ -110,14 +110,14 @@ def ephraim_hold(sk, mod):
     prev = start
     for fr in range(h0 - 6, h1 + 1):
         go = ease((fr - h0 + 6) / (h1 - h0 + 6))
-        turn = -10 + 16 * go
+        turn = -10 + 34 * go
         keys = dict(rest, hips=(0.0, -0.02 * go, 0.04 * go), hips_rot=(6 * go, turn * 0.4, 0), spine=(4 * go, turn * 0.3, 0), chest=(-2 + 8 * go, turn * 0.6, 0),
                     neck=(0, -turn * 0.4, 0), head=(2 + 2 * go, -turn * 0.5, 0), curlR=(8 + 50 * max(0.0, (fr - h1 + 3) / 3),), thumbR=(4,),
                     wristR=(-10, 0, 10 - 10 * go), elbowR=(-0.5, -0.7, 0.2))
         target = towards(hit, h0, 0.48) if fr < h0 else towards(hit, fr, 0.48)
         if fr < h0:
             target = np.array([-0.3, 1.22, 0.34]) + (target - [-0.3, 1.22, 0.34]) * ease((fr - h0 + 6) / 6)
-        prev = settled(place(mod, sk, keys, 'R', 'palmR', target, lean=0.18, within=0.05))
+        prev = settled(place(mod, sk, keys, 'R', 'palmR', target, lean=0.28, within=0.05))
         prev['handL'] = np.asarray(keys['handL'], float) + np.asarray(prev['hips'], float) - np.asarray(keys['hips'], float)  # (carried with the lean)
         c.key(fr, ease='linear', **prev)
     grip = dict(prev, curlR=(70,), thumbR=(50,))

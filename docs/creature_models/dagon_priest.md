@@ -66,7 +66,7 @@ and light: it keeps its distance as a caster (5 to 10 m) and strikes close only 
 | `order_paw` | `sweep` | quick blow | a webbed paw swept out of the sleeve | about 0.5 | invented |
 | `order_hop` | `slam` | heavy blow | a humped hop onto the prey, the robes flung out | about 0.9 | "almost hopping" |
 | `order_sleeves`, then `order_bow` | `combo`, then `combo_3` | chain of two | both robed arms flung down over the prey, then a deep bow that drives the tiara's peak into it | about 0.45, then 0.65 | invented, on "the tall tiara he wore" |
-| `order_call` | `summon`, with sanity | from afar; brings the Deep One | it drops the lead charm on its cord to the ground and prays; a Deep One comes up where it falls | sanity about 0.3; the summons | "drop it daown with the right kind o' prayers an' sech" |
+| `order_call` | `summon`, with sanity | from afar; brings the Deep One | it lets the lead charm fall from its paw to the ground and prays over it; a Deep One comes up where it falls | sanity about 0.3; the summons | "drop it daown with the right kind o' prayers an' sech" |
 | `order_chant` | `roar` | on the mind, from afar | the Order's howling, its head thrown back, the tiara catching the light | sanity about 0.6 | "the haowlin' night arter night" |
 | `order_rite` | `great_mark` (light) | from afar | the sea rises under the prey's feet where it points: one mark, late | about 0.6 | invented (the Order's rite at the water); replaces the old bolt |
 
@@ -128,7 +128,8 @@ generation and one rig, no second take.
    is struck there. Each **forearm's capsule** is the arm within its loose sleeve (13 cm), ending short of the wrist, so a blade at the
    wrist takes the paw.
 4. **The lead charm** on its cord from the right paw (`dagon_priest_charm.py`, 86 triangles: the cord and the lump): a rough lump of
-   cast lead, a little out of round, rigid on a bone of its own that swings on a chain and hangs from the paw whichever way it turns.
+   cast lead, a little out of round, rigid on a bone of its own that swings on a chain and hangs from the paw whichever way it turns;
+   the call lets it go (`let_go`, `free`: the bone carried from the paw by an offset of its own while it is down).
 5. **The page**: the robes brought to the frames' colours (decided, point 14: the sprite's dull `sea` grey-green over Tripo's
    grey-brown, its folds and the darker stole kept by their brightness); the skin where it shows (snout, paws) brought to the kin's greyish-green
    (`tripo_paint.kin`); the face under the tiara darkened ("indeterminate"); the bulging eyes filmed pale with no pupil; the tiara's
@@ -136,7 +137,7 @@ generation and one rig, no second take.
 6. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
 
 **Numbers**: 4,966 / 2,500 / 1,150 triangles over three levels; 47 bones (the 16 of the robe's columns among them); a 256 px page, 66
-texels to the metre, 44% of it used, no triangle stretched past 1.82 of the median; 413,416 bytes; 17 clips. Its hurt shape is baked
+texels to the metre, 44% of it used, no triangle stretched past 1.82 of the median; 416,092 bytes; 17 clips. Its hurt shape is baked
 from the model (`node tools/creatures/hurt_bake.mjs dagon_priest`: 44 capsules, 12 clips).
 
 ## Clips
@@ -155,7 +156,7 @@ leg within it (`tests/modelDrapeBuilt.test.ts`), and nothing of the body through
 | `order_hop` | 69 | 30 to 35, carried 24 to 35 | reach 1.2 m, radius 0.65 m | palms, `hemF`, `belly` | 34 cm inside |
 | `order_sleeves` | 36 | 22 to 28 | reach 1.14 m, radius 0.52 m, arc 40..-40 | palms, claws | 30 cm inside |
 | `order_bow` | 67 | 26 to 31 | reach 1.09 m, radius 0.54 m | `tiaraTip`, `crown` | 8 cm outside (15 allowed): the peak driven down at the sphere's near edge |
-| `order_call` | 83 | the summons and its sanity on 48 | a Deep One summoned, and sanity about it (10.9 m) | (the charm, `palmR`) | the charm lowered to the ground by 48 |
+| `order_call` | 83 | the summons and its sanity on 48 | a Deep One summoned, and sanity about it (10.9 m) | (the charm, `palmR`) | the charm let go on 36, on the ground by 48, taken up 60 to 76 |
 | `order_chant` | 106 | sanity 46 to 76 | about it, 10.9 m | (`mouth`) | none |
 | `order_rite` | 85 | marks on 44, it rises 50 frames later | one mark of 1.46 m under the prey | (the pointing paw) | none |
 
@@ -166,8 +167,10 @@ paw's turn 67° in a frame before): no bone turns more than 51° a frame now (`t
 
 ## Invented in the build (to the list above)
 
-7. **The charm's hanging** on a short cord from the right paw, swung out and lowered to the ground by the call (the model cannot let
-   it go: it is lowered on its cord, and rises again with the paw).
+7. **The charm's hanging** on a short cord from the right paw, swung out by the call and let go: it falls as a weight falls (from rest,
+   12 frames from the bowed paw to the ground), topples on its side away from the body and lies there through the prayer; then the
+   priest stoops to it and takes it up by its cord (drawn upright over the lump, then lifted with the paw). (Quick fixes, 2026-12-07:
+   before, it was lowered on its cord and rose again with the paw, never let go.)
 8. **The tiara's gold** held darker than Tripo's near-white, its lustre left in the relief; the robes' grey-green a tint of the
    frames' palette laid over Tripo's folds.
 9. **The staging of every blow, rite and fall** as listed in the clips above.
@@ -184,7 +187,8 @@ right, the investigator in frame):
 
 ![its blows at the frames they strike on, the fight's volumes drawn (red: the blow's hit sphere; amber: its parts; green: where it is wounded): paw, hop, sleeves, bow, call, chant, rite, row by row](dagon_priest_strike.png)
 
-(The hop's row was taken before its rise was evened, above: that touched frames 24 to 27 only, not the frames it strikes on.)
+(The hop's row and the call's were taken again after the quick fixes of 2026-12-07; the call's row is its frames 42, 48 and 64: the
+charm falling, on the ground as the Deep One comes, and taken up.)
 
 ![in motion: its walk, frame by frame](dagon_priest_acts.png)
 
@@ -209,5 +213,7 @@ tale's horror (the narrator's "some unknown loathsomeness").
 - **The tiara's gold** may be too yellow by the lantern; it was too white before. One more step toward bronze is a paint change only.
 - **The robe as a drape** replaces the sheet's "skinned to the legs": the legs are a man's capsules within the cloth (what keeps the
   cloth out, `modelDrape.ts`), so the robe never takes the legs' shape.
-- **The charm** is lowered to the ground on its cord for the summons and taken up again; it is never let go.
+- **The charm let go** is small at the game's distance: a dark lump on the ground before the hem. In the game its swinging chain stands
+  aside while the clip carries it (`render/models/modelPose.ts`: a chain bone with an offset of its own is the clip's); a call cut short
+  by a blow brings it back to the paw over the blend. Seen in stills and frame strips, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.
