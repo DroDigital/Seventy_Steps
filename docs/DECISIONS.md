@@ -2182,3 +2182,30 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   tale gives its eyes no colour.
 - The Thing in Curwen's Pits keeps a man's default run speeds (it never moves). Its well's brick lip is part of its model, so the
   death's sink takes the lip down with it.
+
+## 2026-12-08, Phase 11 on paper: Dunwich
+- Six to make, in the order met (§15, standard enemies first, then horrors in `bossStanding.ts` order): the Martense Degenerate, the
+  Thousand Young of Shub-Niggurath and the Mi-Go; then the Gorgon of Medusa's Coil (standing 22, deferred from Phase 10), Wilbur
+  Whateley (standing 31) and the Dunwich Horror (standing 32, a colossus). The rat swarm is already modelled; Shub-Niggurath now dwells
+  in the Black Wood (Outer Dark, standing 47); Dunwich has no allies (`sites.ts`).
+- Decided by the author's standing rules (docs/CREATURE_REVIEWS.md §§23–28, "Decided (2026-12-08, Phase 11)"): the three standard
+  enemies leave `SHARED_STILL` with own movesets (`martense_*` using silent `gaze` instead of any howl or roar; `young_*` all invented
+  and fitting under `canonLooks: false`; `migo_*` replacing the un-taled hitscan `beam` with `migo_buzz` on `roar`); `gorgon_portrait`
+  is re-staged as her great uncoiled main braid sweeping the short arc (`beamStyles.ts` `'braid'`), `wilbur_bleat` is re-staged as an
+  inhuman resonant bass roar without "goat's cry", and `dunwich_thunder` is replaced by `dunwich_foetor` (`toxic_cloud`, at the
+  thunder's weight) because lightning destroyed the Dunwich Horror in the tale. Every blow change is marked ¶ for the author to overturn.
+- Lore over sprite: `martense_degenerate` gets filthy whitish matted fur and dissimilar eyes (one blue, one brown), not black fur and
+  amber eyes; `mi_go` gets **six bones per wing** (meeting the ≥5-bones-per-wing rule), no eyes (eldritch violet glow on the
+  colour-changing head rings instead), grounded on Earth and flying on Yuggoth with hitboxes tracking `hoverOf`; `medusa_gorgon` gets
+  large dark eyes (no white glow), ten hand-built oily jet-black hair-ropes whose knotted tips only suggest serpent heads, and zero
+  racial caricature from her tale; `wilbur_whateley` gets a chinless yellowish bearded human-like face (never a goat's head), his coat
+  buttoned tight in phase 1 and burst open in phase 2; `dunwich_horror` gets its translucent grey wriggling-rope hen's-egg ovoid with
+  blue/purple rings, fourteen half-shutting hogshead legs, twelve stovepipe flank mouths, sixteen+ bulging eyes and the giant
+  half-formed chinless Whateley face on top (no purple-black spiky crest).
+- Tripo (HD v3.5, our decimation) for five (`martense_degenerate`, `thousand_young`, `mi_go`, `medusa_gorgon` body, `wilbur_whateley`
+  clothed body, with custom skeletons, hair-ropes and phase-2 anatomy built by hand); `dunwich_horror` built in code (`colossus` +
+  `soft`, 24,000 / 10,000 / 4,500 triangles, 98 bones). Build split: **11a** (`martense_degenerate`, `thousand_young`, `mi_go`), **11b**
+  (`medusa_gorgon`, `wilbur_whateley`, `dunwich_horror`). Reported without code changes: `wanderers.ts` `hill_rite` `sound: 'howl'`,
+  `gore.ts` (`mi_go` `'pale'` vs green sticky juice; `dunwich_horror` `'yellow'` vs tarry stench), `bestiaryNotes.ts` (`medusa_gorgon`
+  "whose husband painted her"; `wilbur_whateley` growth ages and voice), `epitaphs.ts` (`dunwich_horror` "father's face"), porch stone
+  people (`world/places/gorgon.ts`), and muted unseen Dunwich Horror footsteps.
