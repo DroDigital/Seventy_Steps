@@ -31,7 +31,7 @@ export const FR_QUESTS: StoryTable = {
   kadath: {
     "The Gate": "La Porte",
     "Kadath's door is sealed by the great horrors of the waking world. Kuranes says four must fall before it opens; Keziah Mason was one.": "La porte de Kadath est scellée par les grandes horreurs du monde de l'éveil. Kuranes dit que quatre doivent tomber avant qu'elle s'ouvre ; Keziah Mason en était une.",
-    "Kadath's door stands open. The Great Ones and the Crawling Chaos hold the hall beyond it, and the Ultimate Gate will not open while a horror holds you. Put them down, and pass through to the Threshold of the Silver Key.": "La porte de Kadath est ouverte. Les Grands et le Chaos rampant tiennent la salle qui se trouve au-delà, et la Porte Ultime ne s'ouvrira pas tant qu'une horreur vous retient. Abattez-les, et passez jusqu'au Seuil de la Clé d'argent.",
+    "Kadath's door stands open. The Great Ones hold the hall beyond it, and the Ultimate Gate will not open while they hold you. Put them down, and pass through to the Threshold of the Silver Key.": "La porte de Kadath est ouverte. Les Grands tiennent la salle qui se trouve au-delà, et la Porte Ultime ne s'ouvrira pas tant qu'ils vous retiennent. Abattez-les, et passez jusqu'au Seuil de la Clé d'argent.",
     "I have reached the Threshold. What happens now is my choice.": "J'ai atteint le Seuil. Ce qui arrive maintenant est mon choix.",
   },
   zadok: {

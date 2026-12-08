@@ -31,7 +31,7 @@ export const DE_QUESTS: StoryTable = {
   kadath: {
     "The Gate": "Das Tor",
     "Kadath's door is sealed by the great horrors of the waking world. Kuranes says four must fall before it opens; Keziah Mason was one.": "Kadaths Tür ist von den großen Schrecken der wachen Welt versiegelt. Kuranes sagt, vier müssen fallen, bevor sie sich öffnet; Keziah Mason war einer davon.",
-    "Kadath's door stands open. The Great Ones and the Crawling Chaos hold the hall beyond it, and the Ultimate Gate will not open while a horror holds you. Put them down, and pass through to the Threshold of the Silver Key.": "Kadaths Tür steht offen. Die Großen und das Kriechende Chaos halten die Halle dahinter, und das Letzte Tor öffnet sich nicht, solange ein Schrecken euch festhält. Streckt sie nieder und geht hindurch zur Schwelle des Silbernen Schlüssels.",
+    "Kadath's door stands open. The Great Ones hold the hall beyond it, and the Ultimate Gate will not open while they hold you. Put them down, and pass through to the Threshold of the Silver Key.": "Kadaths Tür steht offen. Die Großen halten die Halle dahinter, und das Letzte Tor öffnet sich nicht, solange sie euch festhalten. Streckt sie nieder und geht hindurch zur Schwelle des Silbernen Schlüssels.",
     "I have reached the Threshold. What happens now is my choice.": "Ich habe die Schwelle erreicht. Was nun geschieht, ist meine Wahl.",
   },
   zadok: {

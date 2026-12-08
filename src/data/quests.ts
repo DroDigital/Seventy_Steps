@@ -83,7 +83,7 @@ const HAND: Readonly<Record<string, QuestDef>> = {
     main: true,
     stages: [
       { goal: { kind: 'seals', count: SEALS.kadath }, note: "Kadath's door is sealed by the great horrors of the waking world. Kuranes says four must fall before it opens; Keziah Mason was one." },
-      { goal: { kind: 'reach', sign: 'beyond_threshold' }, note: "Kadath's door stands open. The Great Ones and the Crawling Chaos hold the hall beyond it, and the Ultimate Gate will not open while a horror holds you. Put them down, and pass through to the Threshold of the Silver Key." },
+      { goal: { kind: 'reach', sign: 'beyond_threshold' }, note: "Kadath's door stands open. The Great Ones hold the hall beyond it, and the Ultimate Gate will not open while they hold you. Put them down, and pass through to the Threshold of the Silver Key." },
     ],
     done: 'I have reached the Threshold. What happens now is my choice.',
     reward: { insight: 2 },

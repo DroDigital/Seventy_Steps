@@ -155,10 +155,10 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
 | Mountains of Madness | Elder Thing city | Elder Shoggoth (boss variant of Shoggoth) |
 | Pnakotus | Archives of the Great Race | Polyp Swarm (boss variant of Flying Polyp) |
 | K'n-yan & N'kai | Tsath | Yig; Tsathoggua; Nug & Yeb (optional) |
-| Dreamlands | Ulthar → Leng → Vaults of Zin → Kadath | High Priest Not to Be Described; Bokrug; the Great Ones & Nyarlathotep |
+| Dreamlands | Ulthar → Leng → Vaults of Zin → Kadath | High Priest Not to Be Described; Bokrug; the Great Ones |
 | Mu & R'lyeh | Risen R'lyeh | Ghatanothoa; Cthulhu |
 | Yuggoth | Mi-Go cities | Rhan-Tegoth; Hastur |
-| Beyond the Gate | The Ultimate Void | 'Umr at-Tawil → Yog-Sothoth → Azathoth's Court |
+| Beyond the Gate | The Ultimate Void | 'Umr at-Tawil → Yog-Sothoth → Azathoth's Court; Nyarlathotep (optional, in his own hall in the Court) |
 
 Place every other entity in the spawn tables of its best-fitting region.
 

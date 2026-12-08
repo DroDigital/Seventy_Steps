@@ -96,7 +96,7 @@ export const BOSS_MUSIC = {
   fadeQuick: 0.8, // ... where the entry is already driving (within `quickLead` seconds of the entry)
   quickLead: 3,
   fadeOut: 3.5, // ... to go when the fight ends
-  handover: 3, // seconds one theme takes to give way to another while a fight goes on (Kadath: the Great Ones, then Nyarlathotep)
+  handover: 3, // seconds one theme takes to give way to another while a fight goes on
   takeover: 2.5, // ... a theme takes to replace the procedural score that began a fight before its file had loaded
   hotBars: 1, // bars the move to the hot stretch (the last phase) takes, begun at a bar line
   hotRise: 3, // dB the hot stretch may sound over the loop: more is trimmed (tools/boss_music.py), so the climax is not a shout
