@@ -2161,3 +2161,710 @@ changes to a horror's blow** (a cut, a replace, or a re-staging that rewrites it
 26. **Tripo** for seven; the Haunter and the Shunned House entity in code.
 27. **The build**: 10a (the hybrid, the Haunter, the Old Man, Orne, Hutchinson), then 10b (Lilith, the Shunned House entity, the Thing
     in the Pits, Curwen).
+
+# Phase 11 on paper: Dunwich (2026-12-08)
+
+The realm met after Providence (docs/CREATURE_MODELS.md §15: "9 on. The full game by realm in the order it is met: its standard enemies,
+then its horrors; the allies last."). By `src/data/bossStanding.ts`, every horror through standing 30 (`joseph_curwen`) is already
+modelled in `public/creatures/models/*.s7m` except the Gorgon of Medusa's Coil (standing 22, explicitly deferred from Phase 10 as
+Dunwich's), and the next two unmodelled horrors in standing order are Wilbur Whateley (standing 31) and the Dunwich Horror (standing
+32)—all three in Dunwich. Tables only: no model, no clip, no code.
+
+**Who is met in Dunwich.** Searched: the realm's spawn table (`src/data/regions.ts`, `dunwich`, "Dunwich & the Round Hills":
+`thousand_young` 2, `martense_degenerate` 3, `rat_swarm` 2, `mi_go` 1; boss `dunwich_horror`), its places (`src/data/poisWaking.ts`:
+the Altar on Sentinel Hill [`martense_degenerate`, `thousand_young`], the Devil's Hop Yard [none], the Old Bishop Farm
+[`martense_degenerate`, `rat_swarm`], Old Whateley's Plot [`martense_degenerate`], the Whippoorwills' Ridge [none], the Round Mountain
+Stones [`thousand_young`, `martense_degenerate`]; `src/data/monumentsWaking.ts`: the Tunnel of the Bridge [`martense_degenerate`,
+`rat_swarm`], the Whateley Cattle Barn [`thousand_young`, `martense_degenerate`], the Mill at the Falls [`martense_degenerate`,
+`mi_go`]), its sites (`src/data/sites.ts`: arena `lair('medusa_gorgon', 408, 280)`, `allies: []`, gate `dunwich_mound` to K'n-yan,
+tome *Unaussprechlichen Kulten*, dungeons `sentinel_hill` and `whateley_farm`), its wanderers (`src/data/wanderers.ts`: `hill_rite`,
+`martense_degenerate` 3–4), its lair (`src/data/lairs.ts`: the Whateley Farmhouse [`thousand_young`, `martense_degenerate`, boss
+`wilbur_whateley`]), its dungeon (`src/data/dungeonsWaking.ts`: Sentinel Hill [`martense_degenerate`, `rat_swarm`, `thousand_young`,
+`mi_go`, boss `dunwich_horror`]), every entity in `src/data/entities/*` whose `regions` names `'dunwich'`, and every summons of its
+horrors (`wilbur_whateley` calls `thousand_young` in phase 1; `medusa_gorgon` and `dunwich_horror` have no summons).
+
+- **Standard enemy already modelled** (`public/creatures/models/*.s7m`), needing nothing: the rat swarm (`rat_swarm`, Phase 3), met in
+  the spawn table, the Old Bishop Farm, the Tunnel of the Bridge and Sentinel Hill.
+- **Three standard enemies to make**:
+  1. the Martense Degenerate (`martense_degenerate`, "The Lurking Fear"), met in the table, four places, all three monuments, the
+     Whateley Farmhouse, Sentinel Hill and the `hill_rite` wanderers (§23, docs/creature_models/martense_degenerate.md);
+  2. the Thousand Young of Shub-Niggurath (`thousand_young`, "The Whisperer in Darkness", `canonLooks: false`), met in the table, the
+     Altar on Sentinel Hill, the Round Mountain Stones, the Whateley Cattle Barn, the Whateley Farmhouse, Sentinel Hill, and summoned
+     by Wilbur Whateley (§24, docs/creature_models/thousand_young.md);
+  3. the Mi-Go (`mi_go`, "The Whisperer in Darkness"), met in the table, the Mill at the Falls and Sentinel Hill (§25,
+     docs/creature_models/mi_go.md).
+- **Three horrors to make**, in standing order:
+  4. the Gorgon of Medusa's Coil (`medusa_gorgon`, her burned plantation house, standing 22, first band; §26,
+     docs/creature_models/medusa_gorgon.md);
+  5. Wilbur Whateley (`wilbur_whateley`, the Whateley Farmhouse upstairs, standing 31, middle band; §27,
+     docs/creature_models/wilbur_whateley.md);
+  6. the Dunwich Horror (`dunwich_horror`, Sentinel Hill summit, standing 32, middle band, a colossus; §28,
+     docs/creature_models/dunwich_horror.md).
+- **Not of this realm**: Shub-Niggurath now dwells in the Black Wood in the Outer Dark (`sites.ts:114`, standing 47).
+- **The allies last** (§15): Dunwich has no allies (`sites.ts:115`, `allies: []`); all allies wait for the allies' phase.
+
+**The tales.** Read on 2026-12-08 across hplovecraft.com, Wikisource, Cthulhu Wiki, Shopizen, Wikipedia, terror.us and
+yankeeclassic.com (every exact URL is listed in "Quotations and sources (Phase 11)" at the end of this section): "The Lurking Fear"
+(*Home Brew*, 1923; the Martense Degenerate), "The Whisperer in Darkness" (*Weird Tales*, 1931; the Thousand Young and the Mi-Go),
+"Medusa's Coil" (*Weird Tales*, Jan. 1939, H. P. Lovecraft for Zealia Bishop; the Gorgon), and "The Dunwich Horror" (*Weird Tales*,
+Apr. 1929; Wilbur Whateley and the Dunwich Horror). The author's rules govern every sheet: lore accurate above all, inventing only where
+a tale gives almost nothing and listing each invention; frightening, never cute or ridiculous; hitboxes exactly where the body is; every
+named creature a horror (14,000 triangles, a 1024 px page; colossus 20,000–30,000 triangles, 128 bones); and **wings get at least five
+bones each**. Nothing of "Medusa's Coil"'s racial caricature or twist is carried into any body or word here.
+
+## 23. The Martense Degenerate (`martense_degenerate`, "The Lurking Fear", lesser tier, `pack_hunter`)
+
+Where the data stands: `src/data/entities/lesser.ts` (sprite `hunched`, palette `charcoal`, scale 1.7, two eyes: capsule **1.445 m tall,
+0.374 m radius**; health 150, poise 34, damage 22, speed 4.4, sanityAura 0.3, sanityDamage 2, 70 echoes; gore `S('red')`; still on the
+shared library blows `bite`, `sweep` and `combo`—5.0 of power, in `SHARED_STILL`). Its painted frames: "a hulking, shaggy black ape-like
+creature with dim amber eyes and long arms"; its field note: "The Martense line went under the mountain when the house fell and took on
+the habits of the place. They hunt on all fours in the dark, and thunder wakes them."
+
+### What the tale gives it
+
+- **Its body and fur**: "The object was nauseous; a filthy whitish gorilla thing with sharp yellow fangs and matted fur"; "dwarfed,
+  deformed hairy devils or apes—monstrous and diabolic caricatures of the monkey tribe"; "a burst of multitudinous and leprous life".
+- **Its eyes**: "One eye was blue, the other brown. They were the dissimilar Martense eyes of the old legends"; "those eyes still stared
+  with vacuous viciousness".
+- **Its claws and limbs**: "The eyes approached, yet of the thing that bore them I could distinguish only a claw. But what a claw!";
+  "It had rested a heavy arm or fore leg on my chest."
+- **Its hideous silence**: "They were so hideously silent; there was hardly a squeal when one of the last stragglers turned with the
+  skill of long practice to make a meal in accustomed fashion on a weaker companion"; "But it was so silent"; in the tunnels, only "a
+  daemon, rat-like scurrying from pits remote and unimaginable, a hellish panting and stifled grunting".
+- **How it kills and hunts**: "seized lone wayfarers after dark, either carrying them off or leaving them in a frightful state of gnawed
+  dismemberment"; "the ravages of daemon teeth and talons"; "corpses were horribly mangled, chewed, and clawed"; "on what remained of
+  his chewed and gouged head there was no longer a face"; "a nameless thing had dropped from an overhanging tree into a weak-roofed
+  cabin"; tunnelling "Molehills . . . the damned place must be honeycombed" and "the narrow burrow".
+- **Not the tale's**: black fur, hulking size, amber eyes, howling.
+
+### The body the model will have
+
+A dwarfed, deformed, hunched subterranean ape-thing about 1.38 m crouched inside its 1.445 m capsule (docs/creature_models/martense_degenerate.md):
+filthy earth-stained **whitish matted fur** thin in patches over pale scabby skin (not black), **one pale blue eye and one dark brown
+eye** (not amber), sharp yellow fangs in crooked jaws, and long heavy forelimbs ending in oversized earth-caked digging talons. Jointed
+on the `biped` kit with the `four` gait (as the Exham troglodyte and the Deep One), standard enemy budget (5,000 / 2,500 / 1,150
+triangles, 256 px page).
+
+| Blow (built on) | Job | Numbers (proposed) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `martense_fang` (`bite`) | Quick close blow (replaces shared `bite`). | Power ~0.65, short windup, narrow arc. | `jaw` / fangs. | None. | None. | "sharp yellow fangs"; "chewed and gouged head". | **New own blow ¶.** |
+| `martense_claw` (`sweep`) | Heavy close blow (replaces shared `sweep`). | Power ~1.0, wider radius and longer windup than fang. | Heavy arm and `clawR`. | None. | None. | "only a claw. But what a claw!"; "rested a heavy arm or fore leg on my chest". | **New own blow ¶.** |
+| `martense_tear` → `_2` → `_3` (`combo` → `_2` → `_3`) | Chain of three at close quarters (replaces shared `combo`). | Powers ~0.6, ~0.6, ~1.1. | `clawL`, `clawR`, then `jaw`. | None. | None. | "the ravages of daemon teeth and talons"; "horribly mangled, chewed, and clawed"; "gnawed dismemberment". | **New own blow ¶.** |
+| `martense_drop` (`lunge`) | Gap-closer on all fours. | Power ~1.0, low four-legged pounce. | Both clawed forepaws and body. | None. | None. | "rat-like scurrying"; "dropped from an overhanging tree". | **New own blow ¶.** |
+| `martense_clod` (`projectile`, lob) | From afar, on the body. | Power ~0.45, lobbed clod of burrow-loam. | `handR` / `palmR`. | `palmR`. | Thrown loam clod. | Invented, fitting: burrowers of "Molehills" and "the narrow burrow". | **New own blow ¶ (invented).** |
+| `martense_stare` (`gaze`) | From afar, on the mind (silent—no roar!). | Sanity ~0.4, windup ≥40, stifled panting tell before silence. | `eyeL` (blue), `eyeR` (brown). | `eyeL`/`eyeR`. | Silent vacuous gaze. | "those eyes still stared with vacuous viciousness"; "One eye was blue, the other brown"; "They were so hideously silent". | **New own blow ¶.** |
+
+Read whole. Six opening blows (about 5.4 total power vs 5.0 shared), covering every `WAS` base directly (`bite`, `sweep`, `combo`),
+leaving `SHARED_STILL`, and honouring its hideous silence by using a silent stare (`gaze`) instead of a roar.
+
+**Invented, fitting (the author's rule of 2026-12-07).** The lobbed clod of burrow-loam (`martense_clod`), the exact patches of scabby
+skin and earth-caked claws, and the staging of each blow and gait.
+
+**Words of the game that part from the tale** (reported, not changed): `src/data/wanderers.ts` gives `hill_rite` (`martense_degenerate`
+3–4) `sound: 'howl'`, where the tale stresses "They were so hideously silent; there was hardly a squeal" and "But it was so silent";
+and `docs/SPRITE_PROMPTS.md` paints black fur and amber eyes where the tale gives filthy whitish fur and one blue, one brown eye.
+
+## 24. The Thousand Young of Shub-Niggurath (`thousand_young`, "The Whisperer in Darkness", greater tier, `pack_hunter`)
+
+Where the data stands: `src/data/entities/greater.ts` (sprite `quadruped`, palette `rubber`, scale 3.2, six eyes, eight limbs, four
+tentacles: capsule **1.76 m tall, 0.96 m radius**; health 600, poise 90, damage 28, speed 4.4, sanityAura 1.5, sanityDamage 5, weak to
+fire, 550 echoes; `canonLooks: false`; gore `P('black')`; still on the shared library blows `charge`, `bite` and `tentacle_burst`—3.6
+of power, in `SHARED_STILL`). Summoned by Wilbur Whateley in phase 1. Its painted frames: "a low black creature on thick, trunk-like
+legs, with tentacles rising from its back and a row of pale dots on its front"; its field note: "The Thousand Young of the Black Goat:
+black, rubbery, cloven-footed, ropy with tentacles. They are the Goat's brood, and the woods' answer to the farmer who cuts a tree."
+
+### What the tale gives it
+
+- **Only the name in the chant**: "Ever Their praises, and abundance to the Black Goat of the Woods. Iä! Shub-Niggurath! The Goat with
+  a Thousand Young!" and "Iä! Shub-Niggurath! The Black Goat of the Woods with a Thousand Young!"
+- **Nothing else**: no height, no shape, no voice, no gait and no blow. Under `docs/SPEC.md`, the game uses its own original low
+  quadruped design rather than the tabletop RPG's tall bipedal "Dark Young".
+
+### The body the model will have
+
+Everything invented, fitting the game's original design (docs/creature_models/thousand_young.md): a low, broad, black rubbery quadruped
+standing about 1.45 m at the shoulders (1.72 m to its arched dorsal tentacles) inside the 1.76 m × 0.96 m capsule, on four thick
+trunk-like legs ending in heavy split cloven hooves, four ropy muscular black tentacles rising from the ridge of its back, and a blunt,
+eyeless-looking black front bearing a curved horizontal row of six small lidless pale eye-spots above a wide tooth-lined horizontal maw
+hidden low underneath. Jointed quadruped + 4 tentacle chains on bones of our own (~38 bones), standard enemy budget (5,000 / 2,500 /
+1,150 triangles, 256 px page).
+
+| Blow (built on) | Job | Numbers (proposed) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `young_snap` (`bite`) | Quick close blow (replaces shared `bite`). | Power ~0.65, short windup, narrow arc. | `jaw` / low hidden maw. | None. | None. | Invented, fitting (`canonLooks: false`). | **New own blow ¶ (invented).** |
+| `young_lash` (`tentacle_burst`) | Heavy close blow (replaces shared `tentacle_burst`). | Power ~1.1, wide sweep. | `tent0`..`tent3` dorsal tentacles. | None. | None. | Invented, fitting: "tentacles rising from its back". | **New own blow ¶ (invented).** |
+| `young_trample` → `_2` (`combo` → `combo_3`) | Chain of two at close quarters. | Powers ~0.55, ~0.85. | Left forefoot, then both cloven fore-hooves reared and slammed. | None. | None. | Invented, fitting: "thick, trunk-like legs", "cloven-footed". | **New own blow ¶ (invented).** |
+| `young_charge` (`charge`) | Gap-closer (replaces shared `charge`). | Power ~1.1, heavy cloven charge. | `brow` and fore-hooves. | None. | None. | Invented, fitting. | **New own blow ¶ (invented).** |
+| `young_ichor` (`spit`, lob + brief pool) | From afar, on the body. | Power ~0.45, black ichor pool (`gore.ts`: `P('black')`). | `mouth`. | `mouth`. | Retched black ichor. | Invented, fitting. | **New own blow ¶ (invented).** |
+| `young_bleat` (`roar`) | From afar, on the mind. | Sanity ~0.35, windup ≥40. | `mouth` / throat. | `mouth`. | Wet goat-like bray. | Invented, fitting: "the Black Goat of the Woods". | **New own blow ¶ (invented).** |
+
+Read whole. Six opening blows (about 4.7 total power vs 3.6 shared), covering all three `WAS` bases directly (`charge`, `bite`,
+`tentacle_burst`), leaving `SHARED_STILL`, and giving Wilbur's summons a fierce woodland body distinct from the RPG's bipedal "Dark
+Young".
+
+**Invented, fitting (the author's rule of 2026-12-07).** The entire body, voice, gait and all six blows, grounded strictly in the game's
+original quadruped sprite and field note because the tale gives only the chant's epithet.
+
+## 25. The Mi-Go (`mi_go`, "The Whisperer in Darkness", greater tier, `hover_ranged`)
+
+Where the data stands: `src/data/entities/greater.ts` (sprite `crustacean`, palette `fungus`, scale 2.6, zero eyes, two wings, six
+limbs: capsule **1.82 m tall, 0.728 m radius**; `voice: 'buzz'`, `fliesIn: ['yuggoth']`, `resist: ['shot']`; eldritch variant
+`glow: 'purple'`; health 420, poise 60, damage 24, speed 4, sanityAura 1, sanityDamage 5, 450 echoes; gore `S('pale')`; shot form `'pod'`
+["a puffball of pink spores"]; still on the shared library blows `projectile`, `grab` and `beam`—3.7 of power, in `SHARED_STILL`). Its
+painted frames: "a pink-mauve winged crustacean-fungus creature with an egg-like ridged head, bat-like wings, a segmented body and many
+clawed limbs" (eldritch prompt: "with glowing violet eyes"); its field note: "The Fungi from Yuggoth: pinkish, crustaceous, winged, with
+a cluster of waving feelers where a head should be. Careful, quiet and unhurried. They take brains out and never quite finish."
+
+### What the tale gives it
+
+- **Its body and size**: "pinkish things about five feet long; with crustaceous bodies bearing vast pairs of dorsal fins or membraneous
+  wings and several sets of articulated limbs, and with a sort of convoluted ellipsoid, covered with multitudes of very short antennae,
+  where a head would ordinarily be"; "a sort of huge, light-red crab with many pairs of legs and with two great bat-like wings in the
+  middle of the back"; "It was a great crab with a lot of pyramided fleshy rings or knots of thick, ropy stuff covered with feelers
+  where a man's head would be"; "more vegetable than animal ... a somewhat fungoid structure".
+- **Its limbs and claws**: "From a central pad, pairs of saw-toothed nippers projected in opposite directions"; "sometimes walked on all
+  their legs, and sometimes on the hindmost pair only, using the others to convey large objects of indeterminate nature"; "the sound of
+  their footfalls having something about it like a loose, hard-surfaced clattering—as of the contact of ill-coordinated surfaces of horn
+  or hard rubber".
+- **Its wings (Earth vs ether)**: "clumsy, powerful wings which have a way of resisting the ether but which are too poor at steering to
+  be of much use in helping them about on earth"; "their wings are not much use for short flights on earth"; "launching itself from the
+  top of a bald, lonely hill at night and vanishing in the sky after its great flapping wings had been silhouetted an instant against the
+  full moon"; "learning to steer better with their space wings".
+- **No eyes, colour-changing head and buzzing voice**: "They have other subtler senses, and put no windows in their great houses and
+  temples. Light even hurts and hampers and confuses them"; "They talked with their heads, which changed colour in different ways to
+  mean different things"; "buzzing voices in imitation of human speech"; "voices like a bee's that tried to be like the voices of men";
+  "the drone of some loathsome, gigantic insect ponderously shaped into the articulate speech of an alien species"; "a frightful buzzing
+  which I'll never forget".
+- **Its blood and purpose**: "pools of a green sticky stuff that had the worst odour I have ever smelled"; "That green sticky stuff is
+  its blood or juice"; "it all evaporated in a few hours. Nothing left"; "they want to take me off alive, or what theoretically and
+  mentally amounts to alive"; "prodigious surgical, biological, chemical, and mechanical skill".
+- **Not the tale's**: eyes of any kind (even on the eldritch variant); pale blood; a hitscan energy beam.
+
+### The body the model will have
+
+A five-foot-long (~1.55 m) pinkish-mauve segmented crustacean-fungoid body (docs/creature_models/mi_go.md): an **eyeless** convoluted
+pyramided ellipsoid head covered in short waving feelers whose fleshy rings change colour (the eldritch page lights those rings and
+feelers in violet, never eyes); **two great ribbed bat-like dorsal wings with six bones per wing** (12 wing bones total—`wingArmL/R`,
+`wingForeL/R`, `wingF1L/R`..`wingF4L/R`—honouring the author's rule that **wings get at least five bones each**); and four pairs of
+articulated crab-like limbs, the front pair ending in central pads with opposing saw-toothed nippers (46 bones total, standard enemy
+budget 5,000 / 2,500 / 1,150 triangles, 256 px page + eldritch page). On Earth (`fliesIn: ['yuggoth']`), `Brain.hover = 0` so it walks
+and clumsily hops with its hurt capsules grounded; on Yuggoth, `hoverOf` raises its baked parts with the flying body so hitboxes stay
+exact.
+
+| Blow (built on) | Job | Numbers (proposed) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `migo_nipper` (`sweep`) | Quick close blow. | Power ~0.65, short windup, narrow arc. | Front saw-toothed `nipperR`. | None. | None. | "pairs of saw-toothed nippers projected in opposite directions". | **New own blow ¶.** |
+| `migo_seize` (`grab`) | Heavy close blow, unblockable (replaces shared `grab`). | Power ~1.25, rears on hindmost legs. | Both front pairs of nippers (`nipperL`/`nipperR`). | None. | None. | "they want to take me off alive"; "sometimes on the hindmost pair only, using the others to convey large objects". | **New own blow ¶.** |
+| `migo_clatter` → `_2` (`combo` → `combo_3`) | Chain of two at close quarters. | Powers ~0.55, ~0.85. | Upper articulated legs, then both fore-nippers clapping shut. | None. | None. | "a loose, hard-surfaced clattering—as of the contact of ill-coordinated surfaces of horn or hard rubber". | **New own blow ¶.** |
+| `migo_spore` (`projectile`, `'pod'`) | From afar, on the body (replaces shared `projectile`). | Power ~0.7, straight pink spore puffball. | Dorsal fungoid pores (`sporeSac`). | `sporeSac`. | Spore pod (`shotForms.ts`). | Invented, fitting: "somewhat fungoid structure". | **New own blow ¶ (invented).** |
+| `migo_buzz` (`roar`, replaces shared `beam`) | From afar, on the mind (`DONE_BY: { beam: 'roar' }`). | Sanity ~0.35, windup ≥40, head rings flash shifting hues. | `head` / `vocal` and half-spread wings. | `vocal`. | Insect-like buzzing drone. | "They talked with their heads, which changed colour"; "a frightful buzzing"; no energy beam in the tale. | **Replaces `beam` ¶**: question 7. |
+
+Read whole. Five opening blows (about 4.0 physical power vs 3.7 shared), removing the un-taled hitscan `beam` in favour of the tale's
+frightful buzzing voice and colour-changing head, keeping its fungoid spore pod and upright live-seize grab, and leaving `SHARED_STILL`.
+
+**Invented, fitting (the author's rule of 2026-12-07).** The pink fungoid spore pod (`migo_spore`, keeping `shotForms.ts` `'pod'`), the
+staging of the close nipper and clatter blows, the eldritch violet light placed on the head ellipsoid's rings rather than eyes, and its
+Earth/Yuggoth gaits and fall.
+
+**Words of the game that part from the tale** (reported, not changed): `src/data/gore.ts` gives `mi_go` `S('pale')` where the tale
+explicitly describes "pools of a green sticky stuff" ("That green sticky stuff is its blood or juice"); and `docs/SPRITE_PROMPTS.md`
+asks for "glowing violet eyes" on the eldritch variant where `greater.ts` has `eyes: 0` and the tale gives them no eyes at all.
+
+## 26. The Gorgon of Medusa's Coil (`medusa_gorgon`, "Medusa's Coil", named tier, `mind_thief`, standing 22, first band)
+
+Where the data stands: `src/data/entities/named.ts` (sprite `humanoid`, palette `charcoal`, scale 2.1, two eyes, ten tentacles: capsule
+**1.89 m tall, 0.378 m radius**; health 1600, poise 160, damage 50, speed 4, sanityAura 3, sanityDamage 10, 2400 echoes, insightOnSight
+2; gore `S('dark')`; `beamStyles.ts`: `'braid'`, "her snakes, twined"; first phase `gorgon_coil` 1, `gorgon_glance` 1, `gorgon_strike`
+2, `gorgon_dance` 1; below 50% `gorgon_glance` 1, `gorgon_coil` 2, `gorgon_tresses` 1, `gorgon_portrait` 1, `gorgon_dance` 1; no
+summons). Fought at her burned plantation house (`world/places/gorgon.ts`, `sites.ts`). Her card: "Whose hair is alive"; her painted
+frames: "a figure in dark clothes and boots with snake-like tentacle hair and white glowing eyes"; her field note: "A Gorgon of Medusa's
+Coil: a woman whose hair is a living thing and whose husband painted her. She looks at him as though from a long way back." Nothing of
+the tale's racial caricature or ending twist is carried into any body or word here.
+
+### What the tale gives her
+
+- **Her living form and eyes**: "not much over twenty; of medium size, fairly slim, and as graceful as a tigress in posture and
+  motions. Her complexion was a deep olive—like old ivory—and her eyes were large and very dark. She had small, classically regular
+  features—though not quite clean-cut enough to suit my taste—and the most singular head of jet black hair that I ever saw"; "her eyes
+  struck me sometimes as the eyes of some unholy forest creature or animal-goddess too immeasurably ancient to be fully human"; called
+  herself "'Tanit-Isis'" / "Marceline Bedard".
+- **Her living hair**: "Hanging down her back, it came well below her knees and shone in the light as if it had possessed some separate,
+  unholy vitality of its own"; "tended to arrange itself in distinct ropes or strands"; "oily inkiness—made one shiver as a great black
+  python might have done"; "her coiled hair visibly tightened about her head"; "Tough—like iron wires"; "that blasphemous braid of
+  coarse black hair began to twist and squirm of itself"; "Surpassing all in horror was the streaming black hair ... this ropy, sinuous,
+  half-oily, half-crinkly flood of serpent darkness. Vile, independent life proclaimed itself at every unnatural twist and convolution,
+  and the suggestion of numberless reptilian heads at the out-turned ends was far too marked to be illusory or accidental."
+- **How she and the hair strike**: "For a minute I couldn't move, and she came within an ace of completely hypnotizing me"; "She sprang
+  for me with claws out like a leopard's"; "the Roodmas dance around the stone pillars at Auteuil"; "the braid had turned on me and
+  began to strike venomously with one of its ends which had knotted itself up like a sort of grotesque head"; "striking at poor dazed
+  Marsh like a maddened rattler as it had struck at me, finally coiling around him as a python would"; "So I saw those monstrous coils
+  tighten—saw poor Frank crushed to death before my eyes"; "the monstrous thing was crawling along the floor by itself like a great
+  black snake"; "That damnable hair had a life of its own, that couldn't be ended by killing the creature herself".
+- **Not the tale's**: white glowing eyes; literal scaly green snakes in place of coarse black ropy hair; a portrait shooting a sweeping
+  beam of light; turning people to stone (she hypnotizes, never petrifies).
+
+### The body the model will have
+
+A slim, olive-ivory young woman of eerie tigress-like grace standing about 1.76 m (1.82 m to her coiled crown of hair) inside the
+1.89 m capsule (docs/creature_models/medusa_gorgon.md): **large, very dark eyes** with only a faint wet glint (no white glow), dark
+nailed slim hands, dressed in a slim, austere high-collared long dark charcoal-black 1916 gown and dark laced boots (invented, fitting
+the period and the frames, never sexualised), and **ten heavy, oily jet-black ropy hair-strands hanging below her knees** built and
+rigged by hand from the scalp (two thick 6-bone main braids and eight 4-bone ropes, roughly 80 bones total), their knotted out-turned
+tips only *suggesting* serpent heads—never scaly reptiles. Horror budget (named tier): 14,000 / 6,800 / 3,000 triangles, 1024 px page.
+
+| Blow (built on) | Job | Numbers (`bossMovesFirst.ts`) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `gorgon_coil` (`grab`: "Her hair coils out far to take hold") | Close punish no guard holds; 1, then 2. | Wind-up 30, active 6, reach 2, radius 0.5, arc 30 to -30, power 1.4. | `braidL`, `braidR` (`knotL`, `knotR`). | None. | None. | "finally coiling around him as a python would"; "saw those monstrous coils tighten". | **Keep.** |
+| `gorgon_glance` (`gaze`: "A glance, quick, and the mind stiffens") | Mind pressure at range; 1 in both. | Wind-up 22, active 16, range 0 to 20, sanity 0.5. | `eyeL`, `eyeR` (coils tightening on brow). | `eyeL`/`eyeR`. | Hypnotic stare. | "For a minute I couldn't move, and she came within an ace of completely hypnotizing me." | **Keep.** |
+| `gorgon_strike`, `_2` (`lunge` → `lunge`: "The serpents strike twice, the second further") | Gap-closing double strike; 2, first phase. | Wind-up 22/14, active 10/8, lunge 4.8/2.4, power 1.3/1.3. | `braidL`/`braidR` knotted ends, then clawed hands (`clawL`/`clawR`). | None. | None. | "strike venomously with one of its ends which had knotted itself up"; "like a maddened rattler"; "sprang for me with claws out like a leopard's". | **Keep.** |
+| `gorgon_dance`, `_2` (`combo` → `combo_3`: "She dances round once and lunges out of it") | Close 360° turn into lunge; 1 in both. | Wind-up 24/22, active 6/5, arc 180 to -180, power 1.0/1.5, lunge 0.8/2. | All ten hair-ropes whipping round, then feline leap. | None. | None. | "the Roodmas dance around the stone pillars at Auteuil"; "graceful as a tigress". | **Keep.** |
+| `gorgon_tresses` (`tentacle_burst`: "The tresses sweep all about her, and far") | Wide close sweep; 1, second phase. | Wind-up 30, active 12, arc 150 to -150, reach 2.6, radius 0.7, power 1.2. | `tress0`..`tress7` and both main braids. | None. | None. | "flood of serpent darkness"; "Tough—like iron wires". | **Keep.** |
+| `gorgon_portrait` (`sweep_beam`: "The portrait's gaze sweeps a short arc") | Ranged sweeping arc, once, rest 300; 1, second phase. | Wind-up 40, active 44, arc 50 to -50, length 12, width 0.8, power 1.2 (`beamStyles.ts`: `'braid'`). | **Re-stage:** her great uncoiled main braid (`braidR`) lashing out far across the arc. | `braidR`. | The twined black braid (`'braid'`). | Marsh's portrait never fires a beam or gaze; `beamStyles.ts` already draws it as `'braid'` ("her snakes, twined"). | **Re-stage ¶**, numbers kept, line rewritten: question 9. |
+
+Read whole. Her hair owns four blows (the python coil, the double rattler strike, the full-circle tresses and—re-staged—the long
+sweeping braid), her eyes the hypnotic glance, and her feline body the Roodmas dance and clawing lunge. One blow is re-staged.
+
+**Arrival, phase and fall.** `arrive` (`cutscenesMore.ts:100`): hiss, gold flash and sight sound—she stands composed, hair coiling
+tight about her head as she turns to deliver *"Look at me, darling. Everyone does, in the end."* `phase` (50%): her coiled crown
+loosens and the full knee-length mass of ten iron-wire ropes unfurls around her. `death` (`bossDeathsWaking.ts:149`: *"A blade may take
+her as the machete did; the braid goes on alone, crawling off into the dark"*): she collapses while `braidR` detaches on its free root
+and crawls away across the floor like a great black snake as she whispers *"My hair... is still."*
+
+**Invented, fitting (the author's rule of 2026-12-07).** Her dark 1916 dress and boots, the exact ten-strand hair layout, and the
+staging of her dance, tresses, re-staged braid sweep and crawling-off death.
+
+**Words of the game that part from the tale** (reported, not changed): `src/data/bestiaryNotes.ts:79` writes "whose husband painted
+her"—in the tale her husband Denis de Russy did **not** paint her; his artist friend Frank Marsh painted the portrait. Also reported:
+the stone people on the porch (`world/places/gorgon.ts`) are the game's own classical Medusa addition (in the tale she hypnotizes, never
+petrifies), and `docs/SPRITE_PROMPTS.md` gives her "white glowing eyes" against the tale's "large and very dark".
+
+## 27. Wilbur Whateley (`wilbur_whateley`, "The Dunwich Horror", named tier, `caster`, standing 31, middle band)
+
+Where the data stands: `src/data/entities/named.ts` (sprite `giant`, palette `rust`, scale 3.2, two eyes, eight tentacles, two limbs:
+capsule **3.04 m tall, 0.64 m radius**; health 2400, poise 150, damage 61, speed 3.4, sanityAura 2, sanityDamage 6, 1800 echoes,
+insightOnSight 1; gore `S('yellow')`; `shotForms.ts`: `'page'`; first phase `wilbur_words` 2, `wilbur_hands` 1, `summon` 1 calling
+`thousand_young`, `wilbur_sabbat` 1; below 40% `wilbur_hands` 2, `wilbur_feelers` 2, `wilbur_bleat` 1, `wilbur_draw` 1). Fought in the
+boarded upstairs of the Whateley Farmhouse (`src/data/lairs.ts`). His card: "Born in Dunwich, and not quite a man"; his painted frames:
+"a tall figure in a long red-brown coat with a goat-like head, thin legs and writhing tentacles on his torso"; his field note: "Wilbur
+Whateley came to his growth in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his
+grandfather's voice. He is not entirely his mother's son."
+
+### What the tale gives him
+
+- **His living dress and height**: "Wilbur was never subsequently seen alive and conscious without complete and tightly buttoned attire,
+  the disarrangement or threatened disarrangement of which always seemed to fill him with anger and alarm"; "Almost eight feet tall" and
+  at his death "almost nine feet tall"; "The bent, goatish giant"; "stooping at each doorway"; "Whateley's gorilla-like lope"; "shabby,
+  dirty, bearded, and uncouth of dialect".
+- **His face and hands (NOT a goat's head)**: "very man-like hands and head, and the goatish, chinless face had the stamp of the
+  Whateleys upon it"; "his firm and precociously shaped nose united with the expression of his large, dark, almost Latin eyes"; "thick
+  lips, large-pored, yellowish skin, coarse crinkly hair, and oddly elongated ears".
+- **His voice (NOT a goat's bleat)**: "speaking in that strange, resonant fashion which hinted at sound-producing organs unlike the run
+  of mankind's"; "he muttered in his heavy bass voice"; at death `"N'gai, n'gha'ghaa, bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth. . . ."`
+- **What lies beneath the buttoned clothes**: chest with "the leathery, reticulated hide of a crocodile or alligator"; back "piebald
+  with yellow and black, and dimly suggested the squamous covering of certain snakes"; below the waist "thickly covered with coarse
+  black fur, and from the abdomen a score of long greenish-grey tentacles with red sucking mouths protruded limply"; "On each of the
+  hips, deep set in a kind of pinkish, ciliated orbit, was what seemed to be a rudimentary eye"; "in lieu of a tail there depended a kind
+  of trunk or feeler with purple annular markings, and with many evidences of being an undeveloped mouth or throat"; legs like "the hind
+  legs of prehistoric earth's giant saurians; and terminated in ridgy-veined pads that were neither hooves nor claws".
+- **His blood, book, revolver, diary and end**: "foetid greenish-yellow ichor"; Dr. Dee's defective *Necronomicon*; "obliged to carry a
+  pistol" / "a dented but undischarged cartridge"; "the Dho-Hna formula"; "the Aklo for the Sabaoth"; "They from the air told me at
+  Sabbat"; "When the medical examiner came, there was only a sticky whitish mass on the painted boards ... Apparently Whateley had had no
+  skull or bony skeleton".
+- **Not the tale's**: a literal goat's head; a goat's bleating cry; walking about in phase 1 with tentacles openly writhing outside
+  buttoned clothes; summoning the Thousand Young (he tended his twin upstairs).
+
+### The body the model will have
+
+An almost nine-foot-tall (~2.75 m stooped inside the 3.04 m capsule) gaunt, bent New England giant (docs/creature_models/wilbur_whateley.md):
+a chinless, yellowish, bearded **human-like** face with large dark eyes, thick lips, coarse crinkly hair and long ears (never a goat's
+head), long bony man-like hands, carrying Dr. Dee's defective *Necronomicon* in his left hand. In **phase 1**, his shabby dirty
+rust-brown overcoat is **buttoned tight** over his bulk (honouring "complete and tightly buttoned attire"); at the **phase 2** break
+(40% health), the coat splits open down the front, freeing ten greenish-grey red-mouthed abdominal tentacles (out of `stowed` morphs)
+and revealing the crocodilian chest, piebald torn-back glimpses, coarse black fur, pinkish-orbited hip-eyes and purple-ringed tail-trunk
+behind (~86 bones total). Horror budget (named tier): 14,000 / 6,800 / 3,000 triangles, 1024 px page.
+
+| Blow (built on) | Job | Numbers (`bossMovesMiddle.ts`) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `wilbur_words` (`projectile`: "Two words of the book, spread apart") | Ranged spread; 2, first phase. | Wind-up 42, 2 bolts, spread 20°, speed 11, power 0.9 (`'page'`). | Left hand holding `book`, right hand making the Voorish sign. | `book`. | Torn Necronomicon pages (`'page'`). | Invented, fitting: "the Dho-Hna formula"; "make the Voorish sign". | **Keep** (invented, fitting). |
+| `wilbur_hands` (`grab`: "His long hands reach from under the coat") | Close unblockable punish; 1, then 2. | Wind-up 28, active 6, reach 1.3, radius 0.5, arc 45 to -75, power 1.4. | `handL`, `handR` (`palmL`, `palmR`). | None. | None. | "very man-like hands"; "gorilla-like lope". | **Keep.** |
+| `summon` (`thousand_young`) | Calls woodland brood; 1, first phase. | Wind-up 40. | Raised `book` and `mouth`. | `book`. | Hill-chant. | Not in the tale (he kept his twin upstairs); kept for the encounter. | **Keep** (reported). |
+| `wilbur_sabbat` (`thunderfall`: "Thunder falls on Sentinel Hill, slow and heavy") | Ranged area, once, rest 300; 1, first phase. | Wind-up 40, 4 marks in 6 m, delay 34, stagger 12, radius 1.25, power 0.9. | `book` raised skyward, chanting. | `book`. | Sabbat answer on the hill. | "the Aklo for the Sabaoth"; "They from the air told me at Sabbat". | **Keep.** |
+| `wilbur_feelers`, `_2` (`tentacle_burst` chain: "The feelers under his clothes lash out, and back") | Close double sweep; 2, second phase. | Wind-up 22/12, active 12/12, arc 90 to -90 then -90 to 90, reach 2, power 0.8/0.8. | `feeler0`..`feeler9` through the split coat. | None. | None. | "from the abdomen a score of long greenish-grey tentacles with red sucking mouths". | **Keep.** |
+| `wilbur_bleat` (`roar`: "A goat's cry out of a man's throat takes the mind") | Mind roar; 1, second phase. | Wind-up 20, active 14, range 0 to 12, sanity 1. | **Re-stage:** `jaw` wide and `tail` (undeveloped throat-trunk) swelling behind. | `mouth`. | Inhuman resonant bass roar. | He never bleats like a goat: "heavy bass voice", "sound-producing organs unlike the run of mankind's", `"N'gai, n'gha'ghaa, bugg-shoggog, y'hah"`. | **Re-stage ¶**, numbers kept, line rewritten: question 11. |
+| `wilbur_draw`, `_burst` (`vortex` → `vortex_burst`: "He draws you in toward the feelers") | Pull into burst, once, rest 420; 1, second phase. | Wind-up 24/8, active 50/6, pull 3.2 over 11 m, burst radius 3.8, power 1.5. | Split coat flung wide; `feeler0`..`feeler9` and `tail` drawing in, then lashing out. | `feeler0`..`feeler9`. | Sucking-mouth tentacles' pull. | Invented, fitting: "long greenish-grey tentacles with red sucking mouths". | **Keep** (invented, fitting). |
+
+Read whole. Phase 1 is the tightly buttoned scholar-giant with his book, Sabbat chant and long grabbing hands; phase 2 bursts the coat
+open to unleash the abdominal feelers, sucking-mouth pull and alien resonant roar. One blow is re-staged.
+
+**Arrival, phase and fall.** `arrive` (`cutscenesBoss.ts:223`): whippoorwills and turning page—Wilbur stoops under the rafters turning a
+page of Dr. Dee's book, coat buttoned tight, speaking *"I came for the book... and I'll HAVE it."* `phase` (40%): the buttoned front
+splits apart as the ten greenish-grey red-mouthed tentacles burst free and the purple-ringed tail-trunk uncoils behind. `death`
+(`cutscenesFall.ts:202`, `bossDeathsWaking.ts:27`): collapses half-bent onto his side in greenish-yellow ichor (`S('yellow')`), sagging
+as if boneless toward the sticky whitish mass while gasping *"Yog-Sothoth... Father... I was not DONE."*
+
+**Invented, fitting (the author's rule of 2026-12-07).** The worn rust-brown colour of his buttoned coat, its phase-2 bursting open,
+`wilbur_words` and `wilbur_draw`, and the staging of every blow and gait.
+
+**Words of the game that part from the tale** (reported, not changed): `docs/SPRITE_PROMPTS.md` calls for "a goat-like head" against
+the tale's "very man-like hands and head, and the goatish, chinless face"; `src/data/bestiaryNotes.ts:56` says he "came to his growth
+in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice" (in the tale
+he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half, and read in his own heavy bass).
+
+## 28. The Dunwich Horror (`dunwich_horror`, "The Dunwich Horror", named tier, `boss`, colossus, standing 32, middle band)
+
+Where the data stands: `src/data/entities/named.ts` (assembly `lathe`, palette `rubber`, scale 9, ten tentacles, twelve eyes: capsule
+**9.0 m tall, 2.7 m radius**—a colossus; `unseen: true`, `resist: ['shot']`; health 2950, poise 500, damage 54, speed 3, sanityAura 4,
+sanityDamage 10, 6000 echoes, insightOnSight 2; gore `P('yellow')`; first phase `dunwich_ropes` 2, `dunwich_tread` 2, `dunwich_crash`
+1, `dunwich_furrow` 1; below 55% `dunwich_tread` 2, `dunwich_crash` 2, `dunwich_cry` 1, `dunwich_rush` 1, `dunwich_furrow` 1,
+`dunwich_thunder` 1, `dunwich_tendrils` 1; below 12% `dunwich_tread` 1, `dunwich_ropes` 1, `dunwich_cry` 2, `dunwich_furrow` 1, hook
+`camera_warp`; no summons). Fought on the open summit of Sentinel Hill (`src/data/dungeonsWaking.ts:85`), unseen until Armitage's
+sprayer dusts it with Powder of Ibn Ghazi (`src/systems/signatures/dunwichHorror.ts`). Its card: "It is heard before it is ever seen";
+its painted frames: "a vast, ridged purple-black bulk of ropy trunks with rows of round mouths, a crest of pale spikes on top and
+stubby legs along the bottom edge"; its epitaph: "It had its father's face. The hills keep that face now."
+
+### What the tale gives it
+
+- **Its revealed body**: "Bigger'n a barn... all made o' squirmin' ropes... hull thing sort o' shaped like a hen's egg bigger'n
+  anything with dozens o' legs like hogs-heads that haff shut up when they step... nothin' solid abaout it - all like jelly, an' made o'
+  sep'rit wrigglin' ropes pushed clost together... great bulgin' eyes all over it... ten or twenty maouths or trunks a-stickin' aout all
+  along the sides, big as stove-pipes an all a-tossin' an openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd
+  it Heaven - that haff face on top..."
+- **The half-face on top**: "that haff face on top of it... that face with the red eyes an' crinkly albino hair, an' no chin, like the
+  Whateleys... It was a octopus, centipede, spider kind o' thing, but they was a haff-shaped man's face on top of it, an' it looked like
+  Wizard Whateley's, only it was yards an' yards acrost...."
+- **Its tracks, sounds, stench and unseen blows**: "great raound prints as big as barrel-heads ... covered with lines spreadin' aout from
+  one place, like as if big palm-leaf fans"; "a kind o' tar-like stuff that smells awful"; "a great swath wider'n a barn is matted
+  daown, an' all the stun walls tumbled every whichway"; "a thirty-foot swath of crushed shrubbery saplings"; "a sort of muffled
+  swishing or lapping sound"; "a kind o' mushy saound, like a elephant puffin' an' treadin'"; "suthin' heavy again' the front, that kep'
+  a-launchin' itself agin' an' agin"; "It had caved in like an egg-shell"; "It's a-goin' up—slow-like—creepin'—up ter the top this
+  minute".
+- **Its voice and its end (lightning is NOT its weapon)**: "deep, cracked, raucous vocal sounds ... loud as the rumblings and the
+  thunder above which they echoed"; `"'Eh-y-ya-ya-yahaah - e'yayayaaaa... ngh'aaaaa... ngh'aaa... h'yuh... h'yuh... HELP! HELP! ...ff -
+  ff - ff - FATHER! FATHER! YOG-SOTHOTH!...'"`; "A single lightning bolt shot from the purple zenith to the altar-stone, and a great
+  tidal wave of viewless force and indescribable stench swept down from the hill to all the countryside"; "Only the least fraction was
+  really matter in any sense we know"; "It was his twin brother, but it looked more like the father than he did."
+- **Not the tale's**: a purple-black body with a crest of pale spikes; yellow blood (that was Wilbur's); calling down lightning as its
+  own attack (the single bolt of lightning destroyed it).
+
+### The body the model will have
+
+A 9 m `colossus` + `soft` body built in code (docs/creature_models/dunwich_horror.md; 24,000 / 10,000 / 4,500 triangles, 98 bones of
+the 128-bone colossus cap, two 1024 px pages or one if texel density holds): a translucent grey gelatinous hen's-egg ovoid of packed
+wriggling ropes banded with pale blue and purple rings (driven by morphs and world shader `writhe`), studded with sixteen+ wet bulging
+eyes, walking on a ring of **fourteen** thick hogshead legs with palm-fan soles that half-shut when they lift, lined on both flanks
+with **twelve** tossing stovepipe-thick sucking trunks/mouths, and crowned on its upper slope by the horrifying **half-formed chinless
+Whateley face ~3 m across** with burning red eyes and crinkly albino hair, dissolving on its far side back into wriggling grey ropes.
+Its `stoop` loop lowers the upper trunks and giant half-face into blade reach while open.
+
+| Blow (built on) | Job | Numbers (`bossMovesMiddle.ts`) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `dunwich_ropes` (`tentacle_burst`: "Ropy tentacles sweep from one side, far round") | Wide flank sweep; 2 in phase 1, 1 in phase 3. | Wind-up 28, active 12, arc 120 to -90, reach 2.4 (scaled), radius 0.7, power 1.2. | Six flank stovepipe trunks (`trunk0`..`5` or `6`..`11`). | None. | None. | "ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stove-pipes". | **Keep.** |
+| `dunwich_tread`, `_2` (`slam` → `slam`: "It treads twice where you stand, prints as big as barrels") | Close heavy double tread; 2, 2, 1. | Wind-up 34/24, active 5/5, reach 1.4/1.8, radius 1/0.8, power 0.6/1.2. | Foremost hogshead legs (`leg0`..`leg3`, half-shutting on lift). | None. | None. | "great raound prints as big as barrel-heads"; "dozens o' legs like hogs-heads that haff shut up when they step". | **Keep.** |
+| `dunwich_crash` (`charge`: "It crashes through the trees at you") | Heavy colossus charge; 1, then 2. | Wind-up 36, active 18, lunge 7, radius 1, power 1.5. | The whole 9 m ovoid launching itself forward. | None. | None. | "suthin' heavy again' the front, that kep' a-launchin' itself agin' an' agin"; "caved in like an egg-shell". | **Keep.** |
+| `dunwich_furrow` (`quake`: "The ground ploughs up in a ring from it") | Ground ring; 1 in all three phases. | Wind-up 32, wave speed 7, width 1, reach 13, power 1.1. | All fourteen hogshead legs slamming down together. | `sole0`..`sole13`. | Ploughed earth and tumbled stone. | "a thirty-foot swath of crushed shrubbery"; "all the stun walls tumbled every whichway". | **Keep.** |
+| `dunwich_cry` (`roar`: '"Father! Father! Yog-Sothoth!": the cry takes the mind') | Mind roar; 1 in phase 2, 2 in phase 3. | Wind-up 26, active 14, range 0 to 14, sanity 1. | Giant top half-face (`jawTop`) and gaping stovepipe mouths. | `mouthTop`. | Thunder-loud cracked voice. | "deep, cracked, raucous vocal sounds"; `"HELP! HELP! ... FATHER! FATHER! YOG-SOTHOTH!"` | **Keep.** |
+| `dunwich_rush` (`wind_push`: "A rush of air from something unseen shoves you back") | Guardable air shove; 1, second phase. | Wind-up 30, active 8, arc 40 to -40, push 4, power 0.4. | The heaving ovoid driving viewless air off its flanks. | `ovoid`. | Tidal wave of viewless force. | "a great tidal wave of viewless force and indescribable stench". | **Keep.** |
+| `dunwich_thunder` (`thunderfall`: "The thunder that broke over Sentinel Hill") | Ranged area, once, rest 300; 1, second phase. | Wind-up 40, 6 marks in 10 m, delay 34, stagger 6, radius 1.25, power 0.9. | | | | Lightning is **not** its weapon—the single bolt from the purple zenith *destroyed* it ("A single lightning bolt shot from the purple zenith to the altar-stone... 'It has been split up'"). What rolls off the hill from it is its sickening stench ("indescribable stench"; "a kind o' tar-like stuff that smells awful"). | **Replace ¶** by `dunwich_foetor` (`toxic_cloud`, at the thunder's weight, second phase): question 13. |
+| `dunwich_tendrils` (`tentacle_rise`: "Two tendrils follow your feet, and stop sooner than most") | Seeking ground reach; 1, second phase. | Wind-up 40, 2 seeking marks, speed 4.6, lock 20, delay 68, radius 1.45, power 0.7. | Two lower stovepipe trunks snaking low through flattened grass. | `maw0`/`maw6`. | Reaching stovepipe mouths. | "ten or twenty maouths or trunks a-stickin' aout all along the sides" (low grass-reach invented, fitting). | **Keep.** |
+
+Read whole. Every aspect of Curtis Whateley's account and the village's terror is in its blows—the barrel-head treads, the house-crushing
+charge, the ploughed swath, the sweeping stovepipe trunks, the viewless rush, the terrifying cry from the half-face on top, and now its
+indescribable stench in place of the lightning that killed it. One blow is replaced.
+
+**Unseen state, arrival, phase and fall.** `cinemaDirector.ts:76` skips arrivals for `unseen` bosses: the summit begins empty to the
+eye until the investigator sprays the Powder of Ibn Ghazi (`signatures/dunwichHorror.ts`), which reveals the whole 9 m grey gelatinous
+ovoid dusted pale white for the reveal window while keeping its baked hurt capsules in exact alignment whether seen or unseen. Phase 3
+(<12%) adds `camera_warp` and opens Armitage's incantation (`E`); on death (`FALL['giant']`, `bossDeathsWaking.ts:33`), `unseen` drops
+so the whole colossus is seen as the single zenith lightning bolt blasts and splits it into nothing over the burned altar-stone.
+
+**Invented, fitting (the author's rule of 2026-12-07).** The exact counts (14 hogshead legs, 12 stovepipe trunks, 16+ bulging eyes) to
+fit the 128-bone colossus cap, the asymmetrical boundary where the giant half-face melts back into packed grey ropes, the grass-level
+snaking of `dunwich_tendrils`, and its creeping gait, `writhe` motion, `stoop` and death collapse.
+
+**Words of the game that part from the tale** (reported, not changed): `src/data/gore.ts` gives `dunwich_horror` `P('yellow')` where
+yellow ichor was Wilbur's and the Horror leaves "a kind o' tar-like stuff that smells awful" (and "Only the least fraction was really
+matter"); `src/data/epitaphs.ts:10` reads "It had its father's face. The hills keep that face now." where Curtis Whateley says the
+half-face on top "looked like Wizard Whateley's" (its grandfather/mother's kin) while the *rest* of its body "looked more like the
+father than he did"; `docs/SPRITE_PROMPTS.md` draws a purple-black spiky crest with no half-face; and `docs/DECISIONS.md` notes its
+footsteps are currently muted while unseen, hiding the tale's "mushy saound, like a elephant puffin' an' treadin'".
+
+## For the author to decide (Phase 11)
+
+**The Martense Degenerate** (docs/creature_models/martense_degenerate.md)
+
+1. **Its body**: filthy whitish matted fur, dwarfed deformed ape-like stature, sharp yellow fangs, oversized digging claws, and **one
+   blue eye, one brown eye** (*recommended*: the tale's exact words over the sprite's black fur and amber eyes).
+2. **Its six own blows**: `martense_fang`, `martense_claw`, `martense_tear` (chain of three), `martense_drop`, `martense_clod`
+   (invented lobbed loam clod), and **`martense_stare`** (silent `gaze` of the dissimilar eyes—no howl or roar, honouring "They were so
+   hideously silent"; *recommended*). **Open:** `wanderers.ts` `hill_rite`'s `sound: 'howl'` is reported rather than altered here.
+
+**The Thousand Young of Shub-Niggurath** (docs/creature_models/thousand_young.md)
+
+3. **Its body**: the game's original low black rubbery quadruped on four thick trunk-like cloven legs, four ropy dorsal tentacles, and
+   a blunt front with a row of six pale eye-spots over a low hidden maw (*recommended*, all invented/fitting under `canonLooks: false`
+   and `docs/SPEC.md`—strictly apart from the tabletop RPG's tall bipedal "Dark Young").
+4. **Its six own blows**: `young_snap`, `young_lash`, `young_trample` (chain of two), `young_charge`, `young_ichor` (`spit` with brief
+   black pool) and `young_bleat` (`roar`; *recommended*, all invented/fitting).
+
+**The Mi-Go** (docs/creature_models/mi_go.md)
+
+5. **Its body and wings**: a five-foot pinkish-mauve segmented crustacean-fungoid body, **eyeless** colour-changing pyramided ellipsoid
+   head covered in short feelers, four pairs of articulated legs with front opposing saw-toothed nippers, and **two great bat-like dorsal
+   wings with six bones each** (honouring the author's rule of at least five bones per wing; *recommended*). Walks and clumsily hops on
+   Earth (`Brain.hover = 0`), flies in Yuggoth (`hoverOf` moves hitboxes with the body).
+6. **Its eldritch variant**: violet glow on the **head ellipsoid's colour-changing rings and feelers**, never eyes (*recommended*; the
+   sprite prompt's "glowing violet eyes" is dropped, and `gore.ts`'s `S('pale')` against the tale's green sticky juice is reported).
+7. **Its five own blows**: `migo_nipper`, `migo_seize`, `migo_clatter` (chain of two), `migo_spore` (`'pod'`, invented/fitting), and
+   **`migo_buzz` (`roar`) replacing the shared hitscan `beam`** (*recommended*: the tale gives them no energy beam weapon, while their
+   colour-flashing head and frightful buzzing voice are their signature). Or keep `beam` as an invented Yuggothian surgical/mechanical
+   device ray.
+
+**The Gorgon of Medusa's Coil** (docs/creature_models/medusa_gorgon.md)
+
+8. **Her body**: a slim, olive-ivory young woman of tigress-like carriage with **large, very dark eyes** (no white glow), dressed in a
+   slim austere dark 1916 gown and laced boots (invented, fitting), and **ten heavy oily jet-black knee-length ropy hair-strands** built
+   by hand from the scalp whose knotted out-turned tips only *suggest* reptilian heads—never scaly reptiles (*recommended*). Zero racial
+   caricature carried over; `bestiaryNotes.ts`'s "whose husband painted her" and the porch's stone people are reported.
+9. **`gorgon_portrait`**: re-staged as **her great uncoiled main braid sweeping the short arc** (`beamStyles.ts` already draws it as
+   `'braid'`; *recommended*, numbers kept, line rewritten without "portrait's gaze"). Or keep the line as a supernatural emanation of
+   Marsh's painting.
+
+**Wilbur Whateley** (docs/creature_models/wilbur_whateley.md)
+
+10. **His body and phase-2 reveal**: an almost nine-foot stooped giant with a **chinless, yellowish, bearded human-like face** (never a
+    literal goat's head), long man-like hands and Dr. Dee's *Necronomicon*; his shabby dirty rust-brown overcoat **buttoned tight in
+    phase 1**, then **burst open down the front in phase 2** revealing the crocodilian chest, piebald torn-back glimpses, coarse black
+    fur, hip-eyes, ten greenish-grey red-mouthed abdominal tentacles and purple-ringed tail-trunk (*recommended*). Or wear the coat open
+    from the start of the fight.
+11. **`wilbur_bleat`**: re-staged as **an inhuman resonant bass roar** from sound-producing organs unlike mankind's, the purple-ringed
+    tail-trunk swelling behind (*recommended*, numbers kept, line rewritten without "goat's cry"). **Open:** whether `wilbur_words` stays
+    as torn *Necronomicon* pages (recommended) or is replaced by his tale's revolver (whose cartridge dented in the library).
+
+**The Dunwich Horror** (docs/creature_models/dunwich_horror.md)
+
+12. **Its body**: a 9 m translucent grey gelatinous hen's-egg ovoid of packed wriggling ropes banded with blue and purple rings,
+    sixteen+ bulging eyes, fourteen half-shutting hogshead legs, twelve tossing stovepipe flank mouths, and the **giant half-formed
+    chinless Whateley face ~3 m across** on top with red eyes and crinkly albino hair—no purple-black spiky crest (*recommended*). Built
+    in code as a `colossus` + `soft` body (24,000 / 10,000 / 4,500 triangles, 98 bones). `gore.ts` (`P('yellow')`), `epitaphs.ts`
+    ("father's face") and muted unseen footsteps are reported.
+13. **`dunwich_thunder`**: **replaced by `dunwich_foetor`** (`toxic_cloud`, at the thunder's weight, second phase; *recommended*: in the
+    tale the single lightning bolt *destroyed* the Horror, while its indescribable tarry stench rolled off Sentinel Hill over the
+    countryside—the same call as `haunter_storm` → `haunter_foetor` in Phase 10). Or re-stage `dunwich_thunder` as underground hill
+    rumblings breaking up around the altar-stone.
+
+**All six**
+
+14. **Tripo**: five bodies generated with Tripo AI (HD v3.5, our own decimation)—`martense_degenerate` (biped rig), `thousand_young`
+    (unrigged, our quadruped+tentacles skeleton), `mi_go` (unrigged, our 46-bone crustacean skeleton with **6 bones per wing**),
+    `medusa_gorgon` (biped body in dark 1916 dress; all ten living hair-ropes built and rigged by hand) and `wilbur_whateley` (biped
+    buttoned giant; phase-2 crocodilian chest, fur, hip-eyes, ten tentacles, tail-trunk and book built by hand); **`dunwich_horror` built
+    in code** (`colossus` + `soft`, no Tripo; *recommended*).
+15. **The build in two parts** (*recommended*, standard enemies first per §15, then horrors in standing order): **11a**
+    `martense_degenerate`, `thousand_young`, `mi_go`; **11b** `medusa_gorgon`, `wilbur_whateley`, `dunwich_horror`.
+
+## Decided (2026-12-08, Phase 11)
+
+Settled by the author's standing rules and recommendations; nothing is built yet. **Marked ¶ are every blow change** (every standard
+enemy's shared-blow replacement and every horror's blow re-staging or replacement), the author's to overturn (§14).
+
+1. **The Martense Degenerate** has filthy whitish matted fur, dwarfed deformed ape-like stature, sharp yellow fangs, oversized digging
+   claws and dissimilar eyes (one blue, one brown).
+2. ¶ **The Martense Degenerate's shared blows** (`bite`, `sweep`, `combo`) are replaced by six own blows (`martense_fang`,
+   `martense_claw`, `martense_tear`→`_2`→`_3`, `martense_drop`, `martense_clod`, and the silent `martense_stare`, no howl or roar).
+3. **The Thousand Young of Shub-Niggurath** keeps the game's original low black rubbery quadruped on four thick cloven trunk-legs, four
+   dorsal tentacles and a blunt front with six pale eye-spots over a hidden low maw (not the RPG's bipedal "Dark Young").
+4. ¶ **The Thousand Young's shared blows** (`charge`, `bite`, `tentacle_burst`) are replaced by six invented, fitting own blows
+   (`young_snap`, `young_lash`, `young_trample`→`_2`, `young_charge`, `young_ichor`, `young_bleat`).
+5. **The Mi-Go** is a five-foot pinkish-mauve crustacean-fungoid body with an eyeless colour-changing feeler-covered ellipsoid head,
+   four pairs of articulated legs with front opposing saw-toothed nippers, and **two great bat-like dorsal wings on six bones each**
+   (12 wing bones total; meets the ≥5-bones-per-wing rule). Grounded on Earth, flying on Yuggoth, hitboxes tracking `hoverOf`.
+6. **The Mi-Go's eldritch glow** lights the head ellipsoid's rings and feelers in violet, never eyes; `gore.ts` (`S('pale')`) reported.
+7. ¶ **The Mi-Go's shared blows** (`projectile`, `grab`, `beam`) are replaced by five own blows (`migo_nipper`, `migo_seize`,
+   `migo_clatter`→`_2`, `migo_spore`, and **`migo_buzz` replacing the hitscan `beam`** via `DONE_BY: { beam: 'roar' }`).
+8. **The Gorgon of Medusa's Coil** is a slim olive-ivory woman in a dark 1916 gown and boots with large very dark eyes (no white glow)
+   and ten hand-built oily jet-black knee-length hair-ropes whose knotted ends only suggest serpent heads; zero racial caricature.
+   Field-note error ("whose husband painted her") and porch stone people reported.
+9. ¶ **`gorgon_portrait` is re-staged** as her great uncoiled main braid sweeping the short arc (`beamStyles.ts` `'braid'`); numbers
+   kept, on-screen line rewritten without "portrait's gaze".
+10. **Wilbur Whateley** is an almost nine-foot stooped giant with a chinless yellowish bearded human-like face (never a goat's head),
+    his shabby rust-brown coat buttoned tight in phase 1 and burst open down the front in phase 2 to expose the crocodilian chest,
+    piebald back glimpses, black fur, hip-eyes, ten greenish-grey red-mouthed abdominal tentacles and purple-ringed tail-trunk.
+11. ¶ **`wilbur_bleat` is re-staged** as an inhuman resonant bass roar from non-human sound-organs (tail-trunk swelling behind); numbers
+    kept, on-screen line rewritten without "goat's cry". `wilbur_words` stays as torn *Necronomicon* pages.
+12. **The Dunwich Horror** is a 9 m translucent grey gelatinous hen's-egg colossus of packed wriggling ropes with blue/purple rings,
+    sixteen+ bulging eyes, fourteen half-shutting hogshead legs, twelve tossing stovepipe flank mouths, and the giant half-formed
+    chinless Whateley face on top with red eyes and crinkly albino hair—built in code (`colossus` + `soft`, 24,000 / 10,000 / 4,500
+    triangles, 98 bones). `gore.ts` (`P('yellow')`), `epitaphs.ts` ("father's face") and muted unseen footsteps reported.
+13. ¶ **`dunwich_thunder` is replaced by `dunwich_foetor`** (`toxic_cloud`, at the thunder's weight, second phase), because lightning
+    destroyed the Dunwich Horror in the tale while its indescribable stench rolled down Sentinel Hill.
+14. **Tripo** for five (`martense_degenerate`, `thousand_young`, `mi_go`, `medusa_gorgon` body, `wilbur_whateley` clothed body, with
+    custom skeletons, hair-ropes and phase-2 anatomy built by hand); `dunwich_horror` built in code.
+15. **The build**: **11a** (`martense_degenerate`, `thousand_young`, `mi_go`), then **11b** (`medusa_gorgon`, `wilbur_whateley`,
+    `dunwich_horror`).
+
+## Quotations and sources (Phase 11)
+
+Every tale quotation used in §§23–28 and in the six Phase 11 sheets, with the exact web address of the page it was taken from:
+
+### "The Lurking Fear" (*Home Brew*, 1923) — `martense_degenerate`
+
+Source: `https://www.hplovecraft.com/writings/texts/fiction/lf.aspx`
+
+- "The object was nauseous; a filthy whitish gorilla thing with sharp yellow fangs and matted fur."
+- "It was the ultimate product of mammalian degeneration; the frightful outcome of isolated spawning, multiplication, and cannibal nutrition above and below the ground; the embodiment of all the snarling chaos and grinning fear that lurk behind life."
+- "One eye was blue, the other brown. They were the dissimilar Martense eyes of the old legends"
+- "When they had thinned out enough to be glimpsed as separate organisms, I saw that they were dwarfed, deformed hairy devils or apes—monstrous and diabolic caricatures of the monkey tribe."
+- "They were so hideously silent; there was hardly a squeal when one of the last stragglers turned with the skill of long practice to make a meal in accustomed fashion on a weaker companion. Others snapped up what it left and ate with slavering relish."
+- "a daemon, rat-like scurrying from pits remote and unimaginable, a hellish panting and stifled grunting"
+- "a burst of multitudinous and leprous life"
+- "The eyes approached, yet of the thing that bore them I could distinguish only a claw. But what a claw!"
+- "those eyes still stared with vacuous viciousness"
+- "It had rested a heavy arm or fore leg on my chest."
+- "But it was so silent."
+- "seized lone wayfarers after dark, either carrying them off or leaving them in a frightful state of gnawed dismemberment"
+- "the ravages of daemon teeth and talons"
+- "corpses were horribly mangled, chewed, and clawed"
+- "on what remained of his chewed and gouged head there was no longer a face"
+- "a nameless thing had dropped from an overhanging tree into a weak-roofed cabin"
+- "Molehills . . . the damned place must be honeycombed"
+- "the narrow burrow"
+
+### "The Whisperer in Darkness" (*Weird Tales*, 1931) — `thousand_young`, `mi_go`
+
+Source: `https://www.hplovecraft.com/writings/texts/fiction/wid.aspx`
+
+- "Ever Their praises, and abundance to the Black Goat of the Woods. Iä! Shub-Niggurath! The Goat with a Thousand Young!"
+- "Iä! Shub-Niggurath! The Black Goat of the Woods with a Thousand Young!"
+- "They were pinkish things about five feet long; with crustaceous bodies bearing vast pairs of dorsal fins or membraneous wings and several sets of articulated limbs, and with a sort of convoluted ellipsoid, covered with multitudes of very short antennae, where a head would ordinarily be."
+- "averring that the creatures were a sort of huge, light-red crab with many pairs of legs and with two great bat-like wings in the middle of the back."
+- "They sometimes walked on all their legs, and sometimes on the hindmost pair only, using the others to convey large objects of indeterminate nature."
+- "Once a specimen was seen flying—launching itself from the top of a bald, lonely hill at night and vanishing in the sky after its great flapping wings had been silhouetted an instant against the full moon."
+- "The things come from another planet, being able to live in interstellar space and fly through it on clumsy, powerful wings which have a way of resisting the ether but which are too poor at steering to be of much use in helping them about on earth."
+- "they are clumsy in getting about. As I have said, their wings are not much use for short flights on earth."
+- "They talked with their heads, which changed colour in different ways to mean different things."
+- "buzzing voices in imitation of human speech"
+- "voices like a bee's that tried to be like the voices of men"
+- "It was like the drone of some loathsome, gigantic insect ponderously shaped into the articulate speech of an alien species"
+- "From a central pad, pairs of saw-toothed nippers projected in opposite directions—quite baffling as to function, if indeed the whole object were exclusively an organ of locomotion."
+- "If they think I suspect too much they will either kill me or take me off the earth to where they come from."
+
+Source: `https://en.wikisource.org/wiki/The_Whisperer_in_Darkness/Chapter_4`
+
+- "It was a great crab with a lot of pyramided fleshy rings or knots of thick, ropy stuff covered with feelers where a man's head would be."
+- "pools of a green sticky stuff that had the worst odour I have ever smelled"
+- "That green sticky stuff is its blood or juice."
+- "it all evaporated in a few hours. Nothing left."
+- "There was a terrible fight up there, and I heard a frightful buzzing which I'll never forget. And then there was a shocking smell."
+- "I'm afraid the creatures are learning to steer better with their space wings."
+- "they want to take me off alive, or what theoretically and mentally amounts to alive"
+
+Source: `https://en.wikisource.org/wiki/The_Whisperer_in_Darkness/Chapter_5`
+
+- "They are more vegetable than animal, if these terms can be applied to the sort of matter composing them, and have a somewhat fungoid structure; though the presence of a chlorophyll-like substance and a very singular nutritive system differentiate them altogether from true cormophytic fungi."
+
+Source: `https://cthulhu.fandom.com/wiki/The_Whisperer_in_Darkness/Chapter_7`
+
+- "They have other subtler senses, and put no windows in their great houses and temples. Light even hurts and hampers and confuses them, for it does not exist at all in the black cosmos outside time and space where they came from originally."
+- "prodigious surgical, biological, chemical, and mechanical skill"
+
+Source: `https://en.wikisource.org/wiki/The_Whisperer_in_Darkness/Chapter_8`
+
+- "the sound of their footfalls having something about it like a loose, hard-surfaced clattering—as of the contact of ill-coordinated surfaces of horn or hard rubber"
+
+### "Medusa's Coil" (*Weird Tales*, Jan. 1939; H. P. Lovecraft for Zealia Bishop) — `medusa_gorgon`
+
+Source: `https://www.hplovecraft.com/writings/texts/fiction/mc.aspx`
+
+- "She was apparently not much over twenty; of medium size, fairly slim, and as graceful as a tigress in posture and motions. Her complexion was a deep olive—like old ivory—and her eyes were large and very dark. She had small, classically regular features—though not quite clean-cut enough to suit my taste—and the most singular head of jet black hair that I ever saw."
+- "Coiled up, it made her look like some Oriental princess in a drawing of Aubrey Beardsley's. Hanging down her back, it came well below her knees and shone in the light as if it had possessed some separate, unholy vitality of its own."
+- "Sometimes I thought it moved slightly of itself, and tended to arrange itself in distinct ropes or strands"
+- "her hair—that dense, exotic, overnourished growth of oily inkiness—made one shiver as a great black python might have done."
+- "her eyes struck me sometimes as the eyes of some unholy forest creature or animal-goddess too immeasurably ancient to be fully human"
+- "It seemed as if her coiled hair visibly tightened about her head."
+- "a young woman who called herself 'Tanit-Isis'—letting it be known that her real name—her name in this latest incarnation, as she put it—was Marceline Bedard."
+- "the Roodmas dance around the stone pillars at Auteuil"
+- "No more Atlantean magic or hair-snake rites for Madame de Russy!"
+- "All of you had better watch out if ever I chant the old rites or try to call up what lies hidden in Yuggoth, Zimbabwe, and R'lyeh."
+
+Source: `https://shopizen.in/chapter-preview?id=MTI5MTUw&ln=ZW4=&bs=NjI1ODQ=&name=Medusa-s-Coil-Zealia-B-Bishop-H-P-Lovecraft&category=Novel`
+
+- "that woman—that leopardess, or gorgon, or lamia, or whatever she was"
+- "For a minute I couldn't move, and she came within an ace of completely hypnotizing me."
+- "She sprang for me with claws out like a leopard's"
+- "that blasphemous braid of coarse black hair began to twist and squirm of itself."
+- "That damnable hair had a life of its own, that couldn't be ended by killing the creature herself."
+- "Tough—like iron wires"
+- "in another second the braid had turned on me and began to strike venomously with one of its ends which had knotted itself up like a sort of grotesque head."
+- "the monstrous thing was crawling along the floor by itself like a great black snake."
+- "striking at poor dazed Marsh like a maddened rattler as it had struck at me, finally coiling around him as a python would."
+- "So I saw those monstrous coils tighten—saw poor Frank crushed to death before my eyes"
+- "She was nude except for that hideous web of hair spun around her"
+- "the shapes of nightmare that float around in that perpetual demon twilight! The blasphemies that lurk and leer and hold a witches' sabbat with that woman as a high priestess!"
+
+Source: `https://en.wikipedia.org/wiki/Medusa%27s_Coil`
+
+- "Surpassing all in horror was the streaming black hair—which covered the rotting body, but which was itself not even slightly decayed. All I had heard of it was amply verified. It was nothing human, this ropy, sinuous, half-oily, half-crinkly flood of serpent darkness. Vile, independent life proclaimed itself at every unnatural twist and convolution, and the suggestion of numberless reptilian heads at the out-turned ends was far too marked to be illusory or accidental."
+- "She and that hair will come up out of their graves, for God knows what purpose!"
+
+### "The Dunwich Horror" (*Weird Tales*, Apr. 1929) — `wilbur_whateley`, `dunwich_horror`
+
+Source: `https://www.hplovecraft.com/writings/texts/fiction/dh.aspx`
+
+- "Wilbur was never subsequently seen alive and conscious without complete and tightly buttoned attire, the disarrangement or threatened disarrangement of which always seemed to fill him with anger and alarm."
+- "though he shared his mother's and grandfather's chinlessness, his firm and precociously shaped nose united with the expression of his large, dark, almost Latin eyes to give him an air of quasi-adulthood and well-nigh preternatural intelligence. He was, however, exceedingly ugly despite his appearance of brilliancy; there being something almost goatish or animalistic about his thick lips, large-pored, yellowish skin, coarse crinkly hair, and oddly elongated ears."
+- "shabby, dirty, bearded, and uncouth of dialect"
+- "Almost eight feet tall, and carrying a cheap new valise from Osborn's general store, this dark and goatish gargoyle"
+- "The bent, goatish giant before him seemed like the spawn of another planet or dimension"
+- "speaking in that strange, resonant fashion which hinted at sound-producing organs unlike the run of mankind's"
+- "he muttered in his heavy bass voice"
+- "he rose and strode out of the building, stooping at each doorway."
+- "studied Whateley's gorilla-like lope"
+- "he was obliged to carry a pistol in order to traverse the countryside in safety."
+- "Near the central desk a revolver had fallen, a dented but undischarged cartridge later explaining why it had not been fired."
+- "The thing that lay half-bent on its side in a foetid pool of greenish-yellow ichor and tarry stickiness was almost nine feet tall, and the dog had torn off all the clothing and some of the skin."
+- "It was partly human, beyond a doubt, with very man-like hands and head, and the goatish, chinless face had the stamp of the Whateleys upon it. But the torso and lower parts of the body were teratologically fabulous, so that only generous clothing could ever have enabled it to walk on earth unchallenged or uneradicated."
+- "Above the waist it was semi-anthropomorphic; though its chest, where the dog's rending paws still rested watchfully, had the leathery, reticulated hide of a crocodile or alligator. The back was piebald with yellow and black, and dimly suggested the squamous covering of certain snakes. Below the waist, though, it was the worst; for here all human resemblance left off and sheer phantasy began. The skin was thickly covered with coarse black fur, and from the abdomen a score of long greenish-grey tentacles with red sucking mouths protruded limply."
+- "On each of the hips, deep set in a kind of pinkish, ciliated orbit, was what seemed to be a rudimentary eye; whilst in lieu of a tail there depended a kind of trunk or feeler with purple annular markings, and with many evidences of being an undeveloped mouth or throat. The limbs, save for their black fur, roughly resembled the hind legs of prehistoric earth's giant saurians; and terminated in ridgy-veined pads that were neither hooves nor claws."
+- "Of genuine blood there was none; only the foetid greenish-yellow ichor"
+- "N'gai, n'gha'ghaa, bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth. . . ."
+
+Source: `https://www.terror.us/2010/07/chapter-vi-dunwich-horror-hp-lovecraft.html?m=1`
+
+- "When the medical examiner came, there was only a sticky whitish mass on the painted boards, and the monstrous odour had nearly disappeared. Apparently Whateley had had no skull or bony skeleton; at least, in any true or stable sense. He had taken somewhat after his unknown father."
+
+Source: `https://www.terror.us/2010/07/chapter-vii-dunwich-horror-hp-lovecraft.html`
+
+- "great raound prints as big as barrel-heads, all sunk daown deep like a elephant had ben along, only they's a sight more nor four feet could make! I looked at one or two afore I run, an' I see every one was covered with lines spreadin' aout from one place, like as if big palm-leaf fans—twict or three times as big as any they is—hed of ben paounded daown into the rud."
+- "great raound marks bigger raound than a hogshead, an' all sticky with stuff like is on the browed-up haouse."
+- "a kind o' tar-like stuff that smells awful"
+- "a great swath wider'n a barn is matted daown, an' all the stun walls tumbled every whichway wherever it goes."
+- "Haff on 'em's clean gone, an' nigh haff o' them that's left is sucked most dry o' blood, with sores on 'em"
+- "a sort of muffled swishing or lapping sound"
+- "a thirty-foot swath of crushed shrubbery saplings led steeply upwards"
+- "It had caved in like an egg-shell"
+
+Source: `http://www.yankeeclassic.com/miskatonic/library/stacks/literature/lovecraft/novellas/dunwich08.htm`
+
+- "Grandfather kept me saying the Dho formula last night"
+- "the Dho-Hna formula"
+- "the Aklo for the Sabaoth"
+- "Shot Elam Hutchins's collie Jack when he went to bite me"
+- "They from the air told me at Sabbat"
+- "I can see it a little when I make the Voorish sign or blow the powder of Ibn Ghazi at it"
+
+Source: `https://www.terror.us/2010/07/chapter-ix-dunwich-horror-hp-lovecraft.html`
+
+- "a kind o' mushy saound, like a elephant puffin' an' treadin'"
+- "suthin' heavy hed struck the haouse—not lightnin' nor nothin', but suthin' heavy again' the front, that kep' a-launchin' itself agin' an' agin"
+- "something as big as a house that one could not see"
+- "It's a-goin' up—slow-like—creepin'—up ter the top this minute"
+
+Source: `http://www.yankeeclassic.com/miskatonic/library/stacks/literature/lovecraft/novellas/dunwich10.htm`
+
+- "Bigger'n a barn... all made o' squirmin' ropes... hull thing sort o' shaped like a hen's egg bigger'n anything with dozens o' legs like hogs-heads that haff shut up when they step... nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes pushed clost together... great bulgin' eyes all over it... ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stove-pipes an all a-tossin' an openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd it Heaven - that haff face on top..."
+- "Oh, oh, my Gawd, that haff face - that haff face on top of it... that face with the red eyes an' crinkly albino hair, an' no chin, like the Whateleys... It was a octopus, centipede, spider kind o' thing, but they was a haff-shaped man's face on top of it, an' it looked like Wizard Whateley's, only it was yards an' yards acrost...."
+- "deep, cracked, raucous vocal sounds ... loud as the rumblings and the thunder above which they echoed"
+- "'Eh-y-ya-ya-yahaah - e'yayayaaaa... ngh'aaaaa... ngh'aaa... h'yuh... h'yuh... HELP! HELP! ...ff - ff - ff - FATHER! FATHER! YOG-SOTHOTH!...'"
+- "A single lightning bolt shot from the purple zenith to the altar-stone, and a great tidal wave of viewless force and indescribable stench swept down from the hill to all the countryside."
+- "It has been split up into what it was originally made of, and can never exist again. It was an impossibility in a normal world. Only the least fraction was really matter in any sense we know."
+- "It was his twin brother, but it looked more like the father than he did."
