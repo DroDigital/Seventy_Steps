@@ -164,12 +164,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const canvas = pipeline.renderer.domElement;
   canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), graphicsLost(), saveNow(), showCrash('lost', lostWhen()))); // (three.js draws nothing once lost, and throws not: the loop goes on behind the screen)
   const store = opts.arena ? null : shell.store;
-  if (store && opts.fresh) clearSave(store);
+  const uncleared = !!store && !!opts.fresh && !clearSave(store); // the store kept some of the old run: a new game never loads it, and says so
   const carry = store && opts.fresh ? takeCarry(store) : null; // a new journey, begun from an ending (NG+)
-  const saved = store ? loadSave(store) : null;
+  const saved = store && !opts.fresh ? loadSave(store) : null;
   const game = !__DEMO__ && opts.arena ? createGame({ creature, variant }) : createWorldGame({ save: saved ?? undefined, carry: carry ?? undefined, difficulty: opts.difficulty, demo: EDITION === 'demo' });
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
+  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared') }), 6000);
   if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered') }), 6000); // (systems/save.ts)
   if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance') }), 6500);
   if (opts.intro && !opts.arena) wakeKneeling(game); // the wake (render/cinema.ts) begins on one knee

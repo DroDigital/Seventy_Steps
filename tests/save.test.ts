@@ -75,6 +75,8 @@ describe('save and load', () => {
     expect(parseSave(broken({ drop: { x: 1, y: 2, z: 3 } }))!.drop).toBeNull();
     expect(parseSave(broken({ quests: { sleepers: 1, torn: 'x' } }))!.quests).toEqual({ sleepers: 1 }); // the good entries stay
     expect(parseSave(broken({ markers: [{ x: 1, z: 2 }, { x: 'a' }] }))!.markers).toEqual([{ x: 1, z: 2 }]);
+    expect(parseSave(broken({ explored: { hub: 'AAAA', torn: 7 } }))!.explored).toEqual({ hub: 'AAAA' }); // a torn region costs that region alone
+    expect(parseSave(broken({ explored: ['AAAA'] }))!.explored).toBeUndefined();
     const dropped = parseSave(broken({ ending: 'nonsense', mount: 'horse', sign: 7, named: 'many' }))!;
     expect([dropped.ending, dropped.mount, dropped.sign, dropped.named]).toEqual([undefined, undefined, undefined, undefined]);
     const mended = parseSave(broken({ discovered: [1, 2], quests: { torn: 'x' }, marker: { x: 'a' } }))!;
