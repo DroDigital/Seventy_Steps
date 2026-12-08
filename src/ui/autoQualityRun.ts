@@ -49,6 +49,7 @@ export function createAutoQuality(shell: Shell, stats: FrameStats, tell: (text: 
   return {
     tick(now) {
       if (done) return;
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return void ((from = 0), stats.clear()); // the page was not showing: nothing was measured, so measure again from the start
       if (!from) return void ((from = now), stats.clear());
       const t = (now - from) / 1000;
       if (t < warm) return stats.clear(); // the world is made, and shaders compile, in these seconds

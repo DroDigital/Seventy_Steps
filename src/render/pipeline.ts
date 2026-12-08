@@ -173,6 +173,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       target.setSize(w, h);
       softDepth.setSize(w, h);
       picture.setSize(w, h);
+      reflection.setSize(w, h); // the sea's mirror and a hall's are sized from the picture, as the picture is
+      mirror.setSize(w, h);
       size.set(w, h);
       present.set(size, canvasSize, spread);
     },

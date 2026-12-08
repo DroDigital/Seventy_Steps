@@ -8,12 +8,12 @@ import { story, t } from '../core/i18n';
 import type { Key } from '../data/lang';
 import { DEFAULT_DIFFICULTY, isDifficulty } from '../data/tuning';
 import { levelsOf } from '../systems/levels';
-import { loadSave, slotKey, SLOTS, type SaveStore } from '../systems/save';
+import { peekSave, slotKey, SLOTS, type SaveStore } from '../systems/save';
 import { newerSave } from '../systems/saveVersion';
 import { playTime } from '../systems/tally';
 import { regionAt } from '../world/worldMap';
 
-/** What a slot holds: its line, and whether this build can load it (a newer build's save is kept, not read: round 47). */
+/** What a slot holds: its line, and whether this build can load it (a newer build's save is kept, not read: round 47; one that is damaged with no backup to mend it from is shown, not shown as empty: 2026-12-08). */
 export interface SlotLine {
   readonly line: string;
   readonly loads: boolean;
@@ -21,8 +21,12 @@ export interface SlotLine {
 
 /** What slot `slot` holds, in a line; null when it is empty. */
 export function slotLine(store: SaveStore | null, slot: number): SlotLine | null {
-  const s = store && loadSave(store, slot);
-  if (!s) return store && newerSave(store.getItem(slotKey(slot))) ? { line: t('slot.newer'), loads: false } : null;
+  const s = store && peekSave(store, slot);
+  if (!s) {
+    const raw = store?.getItem(slotKey(slot)) ?? null;
+    if (raw === null) return null; // empty
+    return { line: newerSave(raw) ? t('slot.newer') : t('slot.unreadable'), loads: false };
+  }
   const realm = regionAt(s.at.x, s.at.z)?.name;
   const where = realm ? story(realm) : t('slot.dream');
   const journey = s.cycle ? `  ·  ${t('slot.journey', { n: s.cycle + 1 })}` : '';

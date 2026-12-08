@@ -45,6 +45,7 @@ if (SMOKE) {
   if (process.env.SMOKE_SOFTWARE_GL) for (const [k, v] of [['use-gl', 'angle'], ['use-angle', 'swiftshader'], ['enable-unsafe-swiftshader', ''], ['ignore-gpu-blocklist', '']]) app.commandLine.appendSwitch(k, v || undefined); // a machine with no GPU (CI on Linux)
 }
 const leaving = steamEarly(app.isPackaged) || (!SMOKE && !DEV && !app.requestSingleInstanceLock()); // a release build started outside Steam is started again through it (round 47: steam.js); a second start (Steam launching again) only brings the first forward
+/** @type {{ settle(): Promise<boolean> } | null} */
 let graphics = null;
 if (leaving) app.exit(0);
 else graphics = startGraphics({ app, ipcMain, file: join(app.getPath('userData'), 'graphics.json'), write: (file, text) => writeWhole(file, text) }); // the renderer chosen after a lost picture, set before the app is ready (2026-11-30: graphics.js); not by a start that leaves, which would spend its trial
@@ -113,7 +114,7 @@ function open() {
     width: 1280,
     height: 720,
     ...last.bounds,
-    icon: nativeImage.createFromBuffer(iconPng(256)),
+    icon: nativeImage.createFromBuffer(/** @type {Buffer} */ (iconPng(256))),
     minWidth: 640,
     minHeight: 360,
     title: 'Seventy Steps',
@@ -204,8 +205,12 @@ ipcMain.on('desktop:store-set', (e, key, value) => {
   }
 });
 ipcMain.on('desktop:store-remove', (e, key) => {
-  rmSync(keyFile(key), { force: true });
-  e.returnValue = true;
+  try {
+    rmSync(keyFile(key), { force: true });
+    e.returnValue = true;
+  } catch {
+    e.returnValue = false; // it is still there (locked, or a folder that may not be written): the game is told, and goes on
+  }
 });
 ipcMain.handle('desktop:fullscreen', (e, on) => BrowserWindow.fromWebContents(e.sender)?.setFullScreen(!!on));
 ipcMain.handle('desktop:is-fullscreen', (e) => !!BrowserWindow.fromWebContents(e.sender)?.isFullScreen());
@@ -216,14 +221,16 @@ let padState = 'starting'; // the SDL worker: 'ready', or why it is not
 let padStarts = 0;
 let quitting = false;
 let reloads = 0;
+/** @type {import('electron').UtilityProcess | null} */
 let worker = null; // the SDL worker's utility process, now
+/** @type {NodeJS.Timeout | null} */
 let rescanTimer = null;
 let rescanMs; // the last wait before a look (padRescan.js)
 app.on('before-quit', () => void (quitting = true));
 /** No controller heard: ask the living worker to list SDL again after a wait (round 54, padRescan.js).
  * The worker is not killed. Closing and opening that helper makes the macOS dock take the app, and the game pauses. */
 function scheduleRescan() {
-  clearTimeout(rescanTimer);
+  clearTimeout(rescanTimer ?? undefined);
   if (quitting || padState.startsWith('unavailable')) return; // (without SDL a start over finds nothing)
   rescanMs = rescanWait(rescanMs);
   rescanTimer = setTimeout(restartPads, rescanMs);
@@ -247,13 +254,13 @@ function startPads() {
     if (m?.type !== 'pads') return;
     pads = m.pads;
     if (pads.length) {
-      clearTimeout(rescanTimer); // a pad heard: no look is needed, and the next one starts from the first wait
+      clearTimeout(rescanTimer ?? undefined); // a pad heard: no look is needed, and the next one starts from the first wait
       rescanMs = undefined;
     } else scheduleRescan(); // none now (one let go): look again after a wait
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send('desktop:pads', pads);
   });
   w.on('exit', (code) => {
-    clearTimeout(rescanTimer);
+    clearTimeout(rescanTimer ?? undefined);
     pads = [];
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send('desktop:pads', pads);
     if (quitting) return;
@@ -273,6 +280,7 @@ function smoke(win) {
   const began = Date.now();
   let calibrationKept = false;
   const timer = setInterval(async () => {
+    /** @type {{ title?: boolean; bridge?: boolean; dlcImport?: boolean; calibrationKept?: boolean } | null} */
     let page = null;
     try {
       page = await win.webContents.executeJavaScript(`(() => {

@@ -18,6 +18,7 @@ const draws = (root: THREE.Object3D): number => {
 };
 
 describe('draw calls (at most 150 a frame)', () => {
+  // (a frame's whole count takes a renderer: F3 or `?perf`, and tools/boss_shots.mjs --info, measure it; what can be counted without one is here)
   it('every colossus draws in at most three calls, however many segments it has', () => {
     const looks = ENTITIES.flatMap((d) => [d, ...[d.eldritchVariant, d.bossVariant].filter((o) => o !== undefined).map((o) => applyOverride(d, o))]);
     const colossi = looks.filter((d) => d.assembly);

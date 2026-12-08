@@ -91,6 +91,8 @@ export const SETTINGS = {
   devRevealed: [0, 1, 1, 0], // 1: the developer options are shown in Settings › Play (revealed and hidden again by Ctrl+Alt+Shift+D: ui/devReveal.ts); never drawn as a slider
   devConsole: [0, 1, 1, 0], // 1: < (or D-pad Right twice) opens the developer console (ui/developerConsole.ts); only while devRevealed
   padSwap: [0, 1, 1, 0], // 1: the pad's A and B are read the other way round (round 45: a pad that reports them swapped; Settings › Controls)
+  reducedMotion: [0, 1, 1, 0], // 1: the one switch for a calmer picture: no camera jolt, lightning at its softest, the dream's effects at their gentlest (2026-12-08: the system's own "reduce motion" reached the menus only); a settings entry that never had it takes the system's
+  runLatch: [0, 1, 1, 0], // 0: hold the dodge button to run; 1: a hold sets the run off and it goes on without holding (2026-12-08: a hand that cannot hold a button could not run)
   // The sound's levels (round 61, asked with a picture of Settings › Sound: all five at 100%; round 60 had 0.5, 0.5, 1, 0.45 and 0.55, the best mix a
   // player had found, and before it the volume was 0.7 and the others 1)
   volume: [0, 1, 0.05, 1], // everything

@@ -62,6 +62,9 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: The Steam build carries the app id Steamworks gave it (tools/check_release.mjs)
+        if: ${{ !inputs.itch && github.event_name != 'pull_request' }}
+        run: node tools/check_release.mjs --channel steam
       - name: The build carries the version itch.io shows (its crash reports, its saves, the exe's own)
         if: ${{ inputs.itch_version != '' }}
         shell: bash
@@ -120,6 +123,9 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: The Steam build carries the app id Steamworks gave it (tools/check_release.mjs)
+        if: ${{ !inputs.itch && github.event_name != 'pull_request' }}
+        run: node tools/check_release.mjs --channel steam
       - name: The build carries the version itch.io shows (its crash reports, its saves, the app's own)
         if: ${{ inputs.itch_version != '' }}
         env:
@@ -216,6 +222,9 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: The Steam build carries the app id Steamworks gave it (tools/check_release.mjs)
+        if: ${{ !inputs.itch && github.event_name != 'pull_request' }}
+        run: node tools/check_release.mjs --channel steam
       - name: The build carries the version itch.io shows (its crash reports, its saves, the binary's own)
         if: ${{ inputs.itch_version != '' }}
         env:

@@ -30,6 +30,16 @@ describe('the desktop shell serves the built game (playtest round 11)', () => {
     expect((await serve(get('/music/subterranean-pulse.mp3', `bytes=${file.length}-`))).status).toBe(416);
   });
 
+  it('says in its header that the page may load nothing but its own files (2026-12-08)', async () => {
+    const index = await serveFrom('.')(get('/'));
+    const csp = index.headers.get('content-security-policy') ?? '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("connect-src 'self'");
+    expect(csp).not.toContain('http://');
+    expect(csp).not.toContain('https://');
+  });
+
   it('opens on the index, and serves nothing outside the game', async () => {
     const index = await serveFrom('.')(get('/')); // the page itself (dist/ holds its built twin)
     expect(index.status).toBe(200);

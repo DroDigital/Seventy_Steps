@@ -4,7 +4,8 @@ import { createWorldGame } from '../src/systems/game';
 import { QUESTS } from '../src/data/quests';
 import { isDone } from '../src/systems/quests';
 import { backupKey, loadSave, parseSave, SAVE_KEY, snapshot } from '../src/systems/save';
-import { carryForward, newerSave, SAVE_VERSION } from '../src/systems/saveVersion';
+import { t } from '../src/core/i18n';
+import { carryForward, newerSave, OLDEST_SAVE, SAVE_VERSION, STEPS } from '../src/systems/saveVersion';
 import { slotLine } from '../src/ui/titleSlots';
 import { run } from './worldHelpers';
 
@@ -48,6 +49,16 @@ describe('save versions', () => {
     expect(data.get(SAVE_KEY)).toBe(newer); // the backup did not overwrite it
     expect(slotLine(store, 1)).toMatchObject({ loads: false });
     expect(slotLine(store, 2)).toBeNull();
+  });
+
+  it('has a step from every format it can read to the one it writes: a bump without one would make those saves read as empty slots (2026-12-08)', () => {
+    for (let v = OLDEST_SAVE; v < SAVE_VERSION; v++) expect(STEPS[v], `a step from format ${v}`).toBeTypeOf('function');
+  });
+
+  it('shows a slot it cannot read as damaged, not as empty (2026-12-08)', () => {
+    const { store } = memory({ [SAVE_KEY]: '{"torn' });
+    expect(slotLine(store, 1)).toEqual({ line: t('slot.unreadable'), loads: false });
+    expect(slotLine(store, 2)).toBeNull(); // an empty slot is still empty
   });
 
   it('goes on from a save written before the Witch House had five stages, without paying its reward again', () => {

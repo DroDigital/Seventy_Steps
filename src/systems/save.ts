@@ -94,8 +94,8 @@ export interface SaveData {
 /** The part of the Web Storage API a save needs (localStorage, or a stand-in in tests). */
 export interface SaveStore {
   getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-  removeItem(key: string): void;
+  setItem(key: string, value: string): boolean | void; // false: the store says the write failed (the shell's files); void: written, or it threw
+  removeItem(key: string): boolean | void; // false: the store says the removal failed (the shell's files); void: removed, or it threw
 }
 
 const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
@@ -156,11 +156,23 @@ export function snapshot(g: Game): SaveData {
 }
 
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
-const isStrings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string');
 const has = (x: unknown, ...keys: string[]): x is Record<string, unknown> => typeof x === 'object' && x !== null && keys.every((k) => isNum((x as Record<string, unknown>)[k]));
-const isCounts = (x: unknown): boolean => typeof x === 'object' && x !== null && Object.values(x).every(isNum);
+const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+/** The strings of a list (none where it is not a list, or where none of it is a string). */
+const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
+/** The numbered entries of a map, or undefined where it is not a map. */
+const counts = (x: unknown): Record<string, number> | undefined => {
+  if (!isPlain(x)) return undefined;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(x)) if (isNum(v)) out[k] = v;
+  return out;
+};
 
-/** A save from JSON, or null when it is missing, damaged or of another version. */
+/**
+ * A save from JSON, or null when it is missing, of another version, or has lost what a body cannot be rebuilt without: where it
+ * stands and the five numbers it lives by. Every other field is mended where it does not read: a torn list or map keeps its good
+ * entries, a torn field is left out. One bad field costs what that field held, and not the whole run (2026-12-08; it was all or nothing).
+ */
 export function parseSave(json: string | null): SaveData | null {
   if (!json) return null;
   let o: unknown;
@@ -170,26 +182,32 @@ export function parseSave(json: string | null): SaveData | null {
     return null;
   }
   if (!has(o, 'version', 'echoes', 'hp', 'sanity', 'insight', 'laudanum') || o.version !== VERSION) return null;
-  if (o.balance !== undefined && (!isNum(o.balance) || o.balance < 0 || !Number.isInteger(o.balance))) return null;
-  if (!has(o.at, 'x', 'z', 'yaw') || typeof o.sign !== 'string' || !isCounts(o.upgrades) || (o.levels !== undefined && !isCounts(o.levels))) return null;
-  if (![o.discovered, o.slain, o.read, o.seen].every(isStrings)) return null;
-  if (o.drop !== null && !has(o.drop, 'x', 'y', 'z', 'amount')) return null;
-  if ((o.named !== undefined && !isNum(o.named)) || (o.called !== undefined && !isStrings(o.called)) || (o.watched !== undefined && !isStrings(o.watched)) || (o.candles !== undefined && !isStrings(o.candles))) return null;
-  if (o.ending !== undefined && !(ENDING_IDS as readonly unknown[]).includes(o.ending)) return null;
-  if (o.explored !== undefined && (typeof o.explored !== 'object' || o.explored === null)) return null;
-  if (o.quests !== undefined && (typeof o.quests !== 'object' || o.quests === null || !Object.values(o.quests).every(isNum))) return null;
-  if (o.met !== undefined && !isStrings(o.met)) return null;
-  if (o.tracked !== undefined && typeof o.tracked !== 'string') return null;
-  if (o.marker !== undefined && !has(o.marker, 'x', 'z')) return null;
-  if (o.markers !== undefined && (!Array.isArray(o.markers) || !o.markers.every((m) => has(m, 'x', 'z')))) return null;
-  if ((o.places !== undefined && !isStrings(o.places)) || (o.told !== undefined && !isStrings(o.told))) return null;
-  if ((o.sold !== undefined && !isCounts(o.sold)) || (o.tally !== undefined && !isCounts(o.tally))) return null;
-  if ((o.arms !== undefined && !isStrings(o.arms)) || (o.weapon !== undefined && typeof o.weapon !== 'string')) return null;
-  if ([o.ammo, o.rounds, o.gun].some((n) => n !== undefined && !isNum(n))) return null;
-  if ((o.cycle !== undefined && !isNum(o.cycle)) || (o.oil !== undefined && !isNum(o.oil)) || (o.stones !== undefined && !isNum(o.stones)) || (o.shards !== undefined && !isNum(o.shards)) || (o.reinforced !== undefined && !isCounts(o.reinforced))) return null;
-  if (o.mount !== undefined && !isMount(o.mount)) return null;
-  if (o.wounds !== undefined && (typeof o.wounds !== 'object' || o.wounds === null || !Object.values(o.wounds).every(isNum))) return null;
-  return o as unknown as SaveData;
+  if (!has(o.at, 'x', 'z', 'yaw')) return null;
+  const m: Record<string, unknown> = { ...o };
+  const leave = (k: string): void => void delete m[k];
+  // what a body is rebuilt from: a list that is not a list of strings reads as the strings it has, and none at all as none
+  for (const k of ['discovered', 'slain', 'read', 'seen']) m[k] = strings(m[k]);
+  m.upgrades = counts(m.upgrades) ?? {};
+  for (const k of ['called', 'watched', 'candles', 'met', 'places', 'told', 'arms']) if (m[k] !== undefined) m[k] = strings(m[k]);
+  for (const k of ['levels', 'quests', 'sold', 'tally', 'reinforced', 'wounds']) {
+    if (m[k] === undefined) continue;
+    const kept = counts(m[k]);
+    if (kept) m[k] = kept;
+    else leave(k);
+  }
+  for (const k of ['named', 'ammo', 'rounds', 'gun', 'cycle', 'oil', 'stones', 'shards', 'reagent', 'reagentMax']) if (m[k] !== undefined && !isNum(m[k])) leave(k);
+  for (const k of ['sign', 'tracked', 'weapon', 'difficulty', 'made']) if (m[k] !== undefined && typeof m[k] !== 'string') leave(k);
+  if (m.balance !== undefined && (!isNum(m.balance) || m.balance < 0 || !Number.isInteger(m.balance))) leave('balance');
+  if (m.ending !== undefined && !(ENDING_IDS as readonly unknown[]).includes(m.ending)) leave('ending');
+  if (m.explored !== undefined && !(isPlain(m.explored) && Object.values(m.explored).every((v) => typeof v === 'string'))) leave('explored');
+  if (m.drop !== undefined && m.drop !== null && !has(m.drop, 'x', 'y', 'z', 'amount')) m.drop = null;
+  if (m.marker !== undefined && !has(m.marker, 'x', 'z')) leave('marker');
+  if (m.markers !== undefined) {
+    if (Array.isArray(m.markers)) m.markers = m.markers.filter((p) => has(p, 'x', 'z'));
+    else leave('markers');
+  }
+  if (m.mount !== undefined && !isMount(m.mount)) leave('mount');
+  return m as unknown as SaveData;
 }
 
 const clampInt = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, Math.round(x)));
@@ -207,13 +225,29 @@ function insightExitOpen(insight: number, at: Place): boolean {
   }
 }
 
+/** The known sign nearest where a save stands, for a save whose own sign is gone from the game (a content change renamed or removed it): the respawn point stays near where they were, not back at the start (2026-12-08). */
+function nearestKnownSign(s: SaveData): string | null {
+  let best: string | null = null;
+  let bestAt = Infinity;
+  for (const id of s.discovered) {
+    const place = signPlace(id);
+    if (!place) continue;
+    const d = distXZ(s.at, place.rest);
+    if (d < bestAt) {
+      bestAt = d;
+      best = id;
+    }
+  }
+  return best;
+}
+
 /** Puts a freshly built world game into the saved state. */
 export function applySave(g: Game, s: SaveData): void {
   const ow = g.overworld!;
   const c = g.ecs.c;
   const m = g.mind;
   g.player.mount.selected = isMount(s.mount) ? s.mount : FREE_MOUNT;
-  ow.sign = signPlace(s.sign) ? s.sign : START_SIGN;
+  ow.sign = typeof s.sign === 'string' && signPlace(s.sign) ? s.sign : nearestKnownSign(s) ?? START_SIGN; // a sign the game no longer has, or none at all: the nearest one known
   ow.discovered = new Set([...s.discovered.filter((id) => signPlace(id)), ow.sign]);
   g.player.checkpoint = { ...signPlace(ow.sign)!.rest };
   ow.slain = new Set(s.slain);
@@ -302,26 +336,26 @@ export function recallSlot(store: SaveStore | null): number {
  */
 const BACKUP_EVERY = 5 * 60 * 1000;
 export const backupKey = (key: string): string => `${key}-backup`;
-let backedAt = -Infinity;
-let recovered = false;
+const backedAt = new Map<string, number>(); // by slot key: each slot keeps its own clock, so a slot first saved late in a session still takes its backup
+const recovered = new Set<number>(); // the slots mended from their backup since last asked
 
-export function saveGame(g: Game, store: SaveStore, slot = active, now = Date.now()): void {
+export function saveGame(g: Game, store: SaveStore, slot = active, now = Date.now()): boolean {
   const key = slotKey(slot);
   const json = JSON.stringify(snapshot(g));
   const previous = store.getItem(key);
   keepBalanceBackup(store, key, previous, parseSave(previous));
-  if (now - backedAt >= BACKUP_EVERY) {
+  if (now - (backedAt.get(key) ?? -Infinity) >= BACKUP_EVERY) {
     const prev = store.getItem(key);
     if (prev && parseSave(prev)) {
       try {
         store.setItem(backupKey(key), prev);
-        backedAt = now;
+        backedAt.set(key, now);
       } catch {
         // Storage refused the copy: the save itself is still tried.
       }
     }
   }
-  store.setItem(key, json);
+  return store.setItem(key, json) !== false; // false: the store refused the write, and the caller says so
 }
 
 export function loadSave(store: SaveStore, slot = active): SaveData | null {
@@ -332,7 +366,7 @@ export function loadSave(store: SaveStore, slot = active): SaveData | null {
   const backup = store.getItem(backupKey(key)); // it exists and does not read: the one before it stands in, and is made the save
   const spare = parseSave(backup);
   if (spare && backup) {
-    recovered = true;
+    recovered.add(slot);
     try {
       store.setItem(key, backup);
     } catch {
@@ -342,16 +376,34 @@ export function loadSave(store: SaveStore, slot = active): SaveData | null {
   return spare;
 }
 
-/** Whether a save was damaged and its backup used instead, since last asked (the title says so, once). */
-export function takeRecovery(): boolean {
-  const was = recovered;
-  recovered = false;
-  return was;
+/** Whether this slot's save was damaged and its backup used instead, since last asked (the title says so, once): asking about one slot does not spend another's. */
+export function takeRecovery(slot = active): boolean {
+  return recovered.delete(slot);
 }
 
-export const clearSave = (store: SaveStore, slot = active): void => {
-  store.removeItem(slotKey(slot));
-  store.removeItem(backupKey(slotKey(slot)));
-  for (let version = 1; version <= JOURNEY_BALANCE_VERSION; version++) store.removeItem(balanceBackupKey(slotKey(slot), version));
-  backedAt = -Infinity;
-};
+/** Empties a slot: its save, its backup and its balance backups. False when the store refused a removal (the slot may still hold some of them); it never throws. */
+export function clearSave(store: SaveStore, slot = active): boolean {
+  const key = slotKey(slot);
+  let cleared = true;
+  const remove = (k: string): void => {
+    try {
+      if (store.removeItem(k) === false) cleared = false; // the store says it is still there
+    } catch {
+      cleared = false; // storage refused: what it would not remove is still there
+    }
+  };
+  remove(key);
+  remove(backupKey(key));
+  for (let version = 1; version <= JOURNEY_BALANCE_VERSION; version++) remove(balanceBackupKey(key, version));
+  backedAt.delete(key);
+  recovered.delete(slot);
+  return cleared;
+}
+
+/** What a slot holds, for the title's list: read, never written. `loadSave` mends a damaged save from its backup and writes it back; listing the slots must not, and must not spend the notice either. */
+export function peekSave(store: SaveStore, slot = active): SaveData | null {
+  const key = slotKey(slot);
+  const raw = store.getItem(key);
+  if (raw === null || newerSave(raw)) return parseSave(raw); // empty, or a newer build's: kept, not read, as `loadSave` leaves it
+  return parseSave(raw) ?? parseSave(store.getItem(backupKey(key)));
+}

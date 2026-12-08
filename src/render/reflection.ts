@@ -16,6 +16,8 @@ export interface Reflection {
   enabled: boolean;
   /** Draws the mirrored scene (before the frame is drawn), if it should be. */
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void;
+  /** Sizes the mirror to the picture it is drawn for (half of it), so a lower resolution setting costs less and a higher one is not stretched. */
+  setSize(width: number, height: number): void;
 }
 
 /** Whether any of a ring of points about (x, z) lies under the sea: the ground is `ground`'s. */
@@ -38,6 +40,9 @@ export function createReflection(): Reflection {
   let sea: THREE.Object3D | null | undefined;
   const self: Reflection = {
     enabled: false,
+    setSize(width, height) {
+      target.setSize(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)));
+    },
     render(renderer, scene, camera) {
       const level = WORLD.seaLevel;
       if (!self.enabled || camera.position.y < level + 0.4) {

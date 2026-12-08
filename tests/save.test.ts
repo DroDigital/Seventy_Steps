@@ -6,7 +6,7 @@ import { createWorldGame } from '../src/systems/game';
 import { buyUpgrade, changeInsight } from '../src/systems/insight';
 import { buyLevel, levelCost } from '../src/systems/levels';
 import { setSanity } from '../src/systems/sanity';
-import { backupKey, clearSave, loadSave, parseSave, SAVE_KEY, saveGame, snapshot, takeRecovery, type SaveData } from '../src/systems/save';
+import { backupKey, clearSave, loadSave, parseSave, peekSave, SAVE_KEY, saveGame, slotKey, snapshot, takeRecovery, type SaveData } from '../src/systems/save';
 import { spawnDrop } from '../src/systems/spawn';
 import { worldLayout } from '../src/world/placements';
 import { run } from './worldHelpers';
@@ -58,19 +58,28 @@ describe('save and load', () => {
     expect(loaded.ecs.c.layer.get(door)!.shown).toBe(true); // insight 3 ≥ 1
   });
 
-  it('rejects damaged or foreign saves', () => {
+  it('rejects what a body cannot be rebuilt from, and mends a torn field without losing the run (2026-12-08)', () => {
     const good = JSON.stringify(snapshot(createWorldGame()));
     expect(parseSave(good)).not.toBeNull();
     expect(parseSave(null)).toBeNull();
     expect(parseSave('{not json')).toBeNull();
     const broken = (patch: Record<string, unknown>): string => JSON.stringify({ ...JSON.parse(good), ...patch });
+    // the format, where it stands and the numbers it lives by: without these there is no run to mend
     expect(parseSave(broken({ version: 99 }))).toBeNull();
     expect(parseSave(broken({ echoes: 'lots' }))).toBeNull();
     expect(parseSave(broken({ at: { x: 1 } }))).toBeNull();
-    expect(parseSave(broken({ discovered: [1, 2] }))).toBeNull();
-    expect(parseSave(broken({ upgrades: { resolve: 'high' } }))).toBeNull();
-    expect(parseSave(broken({ levels: { vigour: 'x' } }))).toBeNull();
-    expect(parseSave(broken({ drop: { x: 1, y: 2, z: 3 } }))).toBeNull();
+    // anything else: the field costs what it held, and the rest of the run stands
+    expect(parseSave(broken({ discovered: [1, 2] }))!.discovered).toEqual([]);
+    expect(parseSave(broken({ upgrades: { resolve: 'high' } }))!.upgrades).toEqual({});
+    expect(parseSave(broken({ levels: { vigour: 'x' } }))!.levels).toEqual({}); // a torn map keeps its numbered entries, and there are none here
+    expect(parseSave(broken({ drop: { x: 1, y: 2, z: 3 } }))!.drop).toBeNull();
+    expect(parseSave(broken({ quests: { sleepers: 1, torn: 'x' } }))!.quests).toEqual({ sleepers: 1 }); // the good entries stay
+    expect(parseSave(broken({ markers: [{ x: 1, z: 2 }, { x: 'a' }] }))!.markers).toEqual([{ x: 1, z: 2 }]);
+    const dropped = parseSave(broken({ ending: 'nonsense', mount: 'horse', sign: 7, named: 'many' }))!;
+    expect([dropped.ending, dropped.mount, dropped.sign, dropped.named]).toEqual([undefined, undefined, undefined, undefined]);
+    const mended = parseSave(broken({ discovered: [1, 2], quests: { torn: 'x' }, marker: { x: 'a' } }))!;
+    expect(mended.echoes).toBe(JSON.parse(good).echoes);
+    expect(createWorldGame({ save: mended }).player.echoes).toBe(JSON.parse(good).echoes); // and the run loads
   });
 
   it("an older save's insight upgrades become the nearest levels", () => {
@@ -95,15 +104,34 @@ describe('save and load', () => {
     run(loaded, 1);
     const back = loaded.ecs.c.health.get(loaded.overworld!.alive.get(id)!)!;
     expect(back.hp / back.max).toBeCloseTo(0.3);
-    expect(parseSave(JSON.stringify({ ...saved, wounds: { [id]: 'half' } }))).toBeNull();
+    expect(parseSave(JSON.stringify({ ...saved, wounds: { [id]: 'half' } }))!.wounds).toEqual({}); // a torn wound is dropped, and the save still reads (2026-12-08)
   });
 
-  it('unknown Elder Signs and places off the land fall back to the start', () => {
+  it('an Elder Sign the game no longer has falls back to the nearest one known, not to the start (2026-12-08)', () => {
     const s: SaveData = { ...snapshot(createWorldGame()), sign: 'nowhere', discovered: ['nowhere', 'arkham_heath'], at: { x: 9999, z: 9999, yaw: 0 } };
     const g = createWorldGame({ save: s });
+    expect(g.overworld!.sign).toBe('arkham_heath');
+    expect([...g.overworld!.discovered].sort()).toEqual(['arkham_heath']);
+    expect(g.ecs.c.transform.get(g.player.id)!.pos).toMatchObject({ x: signPlace('arkham_heath')!.rest.x, z: signPlace('arkham_heath')!.rest.z });
+  });
+
+  it('a place off the land falls back to the sign the save was resting at', () => {
+    const s: SaveData = { ...snapshot(createWorldGame()), at: { x: 9999, z: 9999, yaw: 0 } };
+    const g = createWorldGame({ save: s });
     expect(g.overworld!.sign).toBe(START_SIGN);
-    expect([...g.overworld!.discovered].sort()).toEqual(['arkham_heath', START_SIGN]);
     expect(g.ecs.c.transform.get(g.player.id)!.pos).toMatchObject({ x: signPlace(START_SIGN)!.rest.x, z: signPlace(START_SIGN)!.rest.z });
+  });
+
+  it('clearing a slot never throws, and says when the store would not', () => {
+    const data = new Map<string, string>([[SAVE_KEY, '{}']]);
+    const refusing = { getItem: (k: string) => data.get(k) ?? null, setItem: () => undefined, removeItem: () => { throw new Error('denied'); } };
+    expect(clearSave(refusing, 1)).toBe(false);
+    expect(data.has(SAVE_KEY)).toBe(true); // still there, and nothing was thrown
+    const silent = { getItem: (k: string) => data.get(k) ?? null, setItem: () => undefined, removeItem: () => false };
+    expect(clearSave(silent, 1)).toBe(false); // the shell says the file is still there (a locked one)
+    const store = { getItem: (k: string) => data.get(k) ?? null, setItem: () => undefined, removeItem: (k: string) => void data.delete(k) };
+    expect(clearSave(store, 1)).toBe(true);
+    expect(data.has(SAVE_KEY)).toBe(false);
   });
 
   it('keeps the save in a store as JSON', () => {
@@ -158,6 +186,60 @@ describe('save and load', () => {
       expect(parseSave(data.get(SAVE_KEY)!)?.echoes).toBe(1234); // the save itself is whole again
       clearSave(store, 1);
       expect(data.has(backupKey(SAVE_KEY))).toBe(false);
+    });
+
+    it("keeps each slot's backup on its own clock: a slot first saved late still takes its own (2026-12-08)", () => {
+      const { data, store } = memory();
+      const g = played();
+      const t = 4e12;
+      saveGame(g, store, 1, t);
+      saveGame(g, store, 1, t + 20_000); // slot 1 takes its backup
+      expect(data.has(backupKey(SAVE_KEY))).toBe(true);
+      saveGame(g, store, 2, t + 30_000); // slot 2's first save: nothing before it
+      expect(data.has(backupKey(slotKey(2)))).toBe(false);
+      g.player.echoes = 77;
+      saveGame(g, store, 2, t + 40_000); // a moment later, though slot 1's clock is warm: slot 2 takes its own
+      expect(JSON.parse(data.get(backupKey(slotKey(2)))!).echoes).toBe(1234);
+    });
+
+    it('says which slot was mended: another slot does not spend the notice (2026-12-08)', () => {
+      const { data, store } = memory();
+      const g = played();
+      saveGame(g, store, 1, 5e12);
+      saveGame(g, store, 2, 5e12);
+      g.player.echoes = 9;
+      saveGame(g, store, 2, 5e12 + 1000);
+      data.set(slotKey(2), '{"version":'); // slot 2 torn mid-write
+      takeRecovery();
+      expect(loadSave(store, 2)?.echoes).toBe(1234);
+      expect(takeRecovery(2)).toBe(true);
+      expect(takeRecovery(2)).toBe(false);
+      expect(takeRecovery(1)).toBe(false); // slot 1 was never mended
+    });
+
+    it('is only read when the title lists it: a damaged save is left as it is until it is loaded (2026-12-08)', () => {
+      const { data, store } = memory();
+      const g = played();
+      saveGame(g, store, 1, 6e12);
+      g.player.echoes = 9;
+      saveGame(g, store, 1, 6e12 + 1000);
+      data.set(SAVE_KEY, '{"version":');
+      expect(peekSave(store, 1)?.echoes).toBe(1234); // what the backup holds, for the title's line
+      expect(data.get(SAVE_KEY)).toBe('{"version":'); // and nothing written
+      expect(takeRecovery(1)).toBe(false); // nor the notice spent
+      expect(loadSave(store, 1)?.echoes).toBe(1234);
+      expect(takeRecovery(1)).toBe(true); // mended when it is loaded
+    });
+
+    it('reads a slot whose save is gone as empty, though a backup lies beside it (2026-12-08)', () => {
+      const { data, store } = memory();
+      const g = played();
+      saveGame(g, store, 1, 7e12);
+      g.player.echoes = 9;
+      saveGame(g, store, 1, 7e12 + 1000); // the backup is taken
+      expect(peekSave(store, 1)?.echoes).toBe(9);
+      data.delete(SAVE_KEY);
+      expect(peekSave(store, 1)).toBeNull();
     });
   });
 });

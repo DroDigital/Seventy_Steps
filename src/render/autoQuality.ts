@@ -21,8 +21,9 @@ export const LADDER: readonly Rung[] = [
 export const QUALITY = {
   warm: 4, // seconds after the first frame before measuring (the world is still being made, shaders compiled)
   measure: 5, // seconds measured at each rung
-  smooth: 50, // frames a second below which a rung is too much
-  poor: 28, // and below which two are
+  smooth: 55, // frames a second below which a rung is too much (docs/PERFORMANCE.md: smooth at 55)
+  low: 40, // and the slowest hundredth of the frames below which it stutters too much to call smooth (2026-12-08: the average alone hid it)
+  poor: 28, // and below which two rungs are taken at once
 };
 
 /** The rung the settings stand on now: the highest whose numbers the settings do not exceed. */
@@ -33,6 +34,7 @@ export function rungOf(s: Rung): number {
 
 /** The rung to try next after measuring `at`: the same when it was smooth, or the last when there is no lower. */
 export function nextRung(at: number, got: FrameSummary): number {
-  if (got.frames < 3 || got.fps >= QUALITY.smooth) return at;
-  return Math.min(LADDER.length - 1, at + (got.fps < QUALITY.poor ? 2 : 1));
+  // too few frames to judge (a machine under about half a frame a second has every frame left out as a pause): not smooth, so it steps down
+  if (got.frames >= 3 && got.fps >= QUALITY.smooth && got.low >= QUALITY.low) return at;
+  return Math.min(LADDER.length - 1, at + (got.frames < 3 || got.fps < QUALITY.poor ? 2 : 1));
 }

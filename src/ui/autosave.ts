@@ -4,6 +4,7 @@
  * hidden. Where the browser refuses storage (a private window, a full quota) the game plays on unsaved.
  */
 
+import { t } from '../core/i18n';
 import { desktop } from './desktop';
 import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
@@ -40,13 +41,18 @@ export function browserStore(): SaveStore | null {
       }
       return old;
     },
-    setItem: (key, value) => void files.set(key, value),
-    removeItem: (key) => void (files.remove(key), local?.removeItem(key)),
+    setItem: (key, value) => files.set(key, value), // false when the shell could not write the file
+    removeItem: (key) => {
+      const removed = files.remove(key); // false when the shell could not remove the file
+      local?.removeItem(key);
+      return removed;
+    },
   };
 }
 
 let flush: (() => void) | null = null;
 let halted = false;
+let refused = false; // a save was refused and the player told; told again only after one that was written
 
 /** Stops saving for good: a frame threw (main.ts), and what it left behind may not be sound. */
 export function haltAutosave(): void {
@@ -62,10 +68,16 @@ export function startAutosave(g: Game, store: SaveStore): void {
   const save = (): void => {
     if (halted || g.ecs.c.dead.has(g.player.id) || g.ecs.c.actor.get(g.player.id)?.move === 'death' || g.player.falling) return; // broken, or mid-death (a fall's included, which does not mark the investigator dead): the respawn saves
     try {
-      saveGame(g, store);
+      if (saveGame(g, store) !== false) {
+        refused = false;
+        return;
+      }
     } catch {
       // Storage refused: play on unsaved.
     }
+    if (refused) return; // said once, until a save is written again
+    refused = true;
+    g.events.emit('Notice', { text: t('n.saveFailed') });
   };
   flush = save;
   g.events.on('Rested', save);

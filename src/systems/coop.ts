@@ -67,6 +67,7 @@ export function joinCompanion(g: Game): boolean {
     buffer: createBuffer(),
     dodgeHeld: -1,
     sprinting: false,
+    runLatched: false,
     blockHeld: false,
     blockRaised: false,
     echoes: 0,

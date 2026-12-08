@@ -16,6 +16,7 @@ import { possessed } from './realityTricks';
 import { switchLock, toggleLock } from './lockOn';
 import { canAfford } from './stamina';
 import { controlMount, dismissMount, toggleMount } from './mounts';
+import { RUN } from './runSetting';
 
 const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw'] as const;
 
@@ -28,12 +29,14 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   if (g.cutscene || a.move === 'death' || p.falling) {
     Object.assign(m, { vx: 0, vz: 0, face: null });
     p.sprinting = false;
+    p.runLatched = false;
     return;
   }
   const input = own && g.reality.stolen > 0 ? possessed(g, real) : real;
 
   if (own && input.pressed.mount) toggleMount(g);
   if (p.mount.active) {
+    p.runLatched = false; // a rig has its own gait (mounts.ts)
     if (BUFFERED.some((b) => input.pressed[b]) || input.held.block || input.pressed.lock || input.pressed.interact) dismissMount(g);
     else {
       controlMount(g, input);
@@ -61,7 +64,11 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   const wz = fz * input.moveY + fx * input.moveX;
   const len = Math.hypot(wx, wz);
   const mag = Math.min(1, len);
-  p.sprinting = a.move === null && !p.blockHeld && mag > 0.1 && p.dodgeHeld > PLAYER.dodgeTapFrames && canAfford(stamina.get(p.id), STAMINA.sprintDrain / SIM.hz);
+  const holding = p.dodgeHeld > PLAYER.dodgeTapFrames;
+  const moving = mag > 0.1 && !p.blockHeld; // the stick is pushed and the guard is down
+  p.sprinting = a.move === null && moving && (RUN.latch ? holding || p.runLatched : holding) && canAfford(stamina.get(p.id), STAMINA.sprintDrain / SIM.hz);
+  // latched: the run a hold set off goes on while they move and guard down, through a roll or a blow (it resumes after), and is let go when they stop, guard or run dry
+  p.runLatched = RUN.latch && moving && (p.runLatched || holding) && (p.sprinting || a.move !== null);
   const speed = (p.blockHeld ? PLAYER.guardSpeed : p.sprinting ? PLAYER.sprintSpeed : PLAYER.walkSpeed) * mag;
   m.vx = len > 1e-6 ? (wx / len) * speed : 0;
   m.vz = len > 1e-6 ? (wz / len) * speed : 0;
