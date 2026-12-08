@@ -45,6 +45,7 @@ export const FR_MAP: Readonly<Record<MapKey, string>> = {
   'keyname.click': 'Clic',
   'keyname.rightClick': 'Clic droit',
   'keyname.del': 'Suppr',
+  'keyname.backspace': 'Retour arr.',
   'mark.tale': 'Un lieu tiré d’un récit',
   'mark.hoard': 'Un trésor',
   'mark.rite': 'Un rite',

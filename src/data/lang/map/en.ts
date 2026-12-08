@@ -46,6 +46,7 @@ export const EN_MAP = {
   'keyname.click': 'Click',
   'keyname.rightClick': 'Right-click',
   'keyname.del': 'Del',
+  'keyname.backspace': 'Backspace',
   'mark.tale': 'A place from a tale',
   'mark.hoard': 'A hoard',
   'mark.rite': 'A rite',

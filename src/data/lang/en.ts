@@ -64,6 +64,7 @@ export const EN = {
   'pause.journal': 'Journal',
   'pause.arms': 'Arms',
   'pause.achievements': 'Achievements',
+  'pause.new': 'NEW',
   'pause.quitTitle': 'Quit to title',
   'pause.quitDesktop': 'Quit to desktop',
   // settings
@@ -127,7 +128,7 @@ export const EN = {
   'set.hint.captionBack': 'A dark band behind those words, to read them against a bright picture.',
   'set.hint.flashes': 'How bright lightning strikes. Lowered, its quick flicker softens into one slow swell.',
   'set.hint.gore': 'A blade’s killing cut parts a creature as its body is made, and what bleeds bleeds and pools. Off: they fall and fade as before.',
-  'set.hint.language': 'The language of menus, hints and notices. The story’s words and the voices are English for now.',
+  'set.hint.language': 'The language of menus, hints and notices. The voices are English for now.',
   // controls
   'ctl.forward': 'Move forward',
   'ctl.back': 'Move back',
@@ -293,6 +294,9 @@ export const EN = {
   'n.pictureFail': 'THE PICTURE WOULD NOT KEEP',
   'n.journeyBalance': 'LATER JOURNEYS ARE REBALANCED · BOSSES GAIN HEALTH · YOUR STRENGTH AND DIFFICULTY ARE KEPT',
   'n.recovered': 'A DAMAGED SAVE WAS MENDED FROM ITS BACKUP',
+  'n.saveFailed': 'THE SAVE COULD NOT BE WRITTEN · CHECK YOUR DISK',
+  'n.markersClear': 'PRESS AGAIN TO CLEAR {n} MARKERS',
+  'n.markersCleared': '{n} MARKERS CLEARED',
   'n.autoQuality': 'PICTURE SET FOR THIS COMPUTER · SETTINGS › DISPLAY',
   'n.gateHeld': 'THE GATE WILL NOT OPEN WHILE A HORROR HOLDS YOU',
   'n.cache': 'A CACHE OF ECHOES · +{n}',

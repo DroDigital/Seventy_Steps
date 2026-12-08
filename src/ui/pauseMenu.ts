@@ -74,7 +74,7 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
       if (o.journal) button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg))));
       if (o.arms) {
         const b = button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg))));
-        if (o.news?.()) price(b, `${o.news()} NEW`); // a find not yet looked at
+        if (o.news?.()) price(b, `${o.news()} ${t('pause.new')}`); // a find not yet looked at
       }
       if (o.achievements) button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main))));
       if (o.coop) button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main))));

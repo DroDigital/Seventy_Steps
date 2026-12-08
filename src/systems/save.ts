@@ -94,7 +94,7 @@ export interface SaveData {
 /** The part of the Web Storage API a save needs (localStorage, or a stand-in in tests). */
 export interface SaveStore {
   getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
+  setItem(key: string, value: string): boolean | void; // false: the store says the write failed (the shell's files); void: written, or it threw
   removeItem(key: string): void;
 }
 
@@ -305,7 +305,7 @@ export const backupKey = (key: string): string => `${key}-backup`;
 let backedAt = -Infinity;
 let recovered = false;
 
-export function saveGame(g: Game, store: SaveStore, slot = active, now = Date.now()): void {
+export function saveGame(g: Game, store: SaveStore, slot = active, now = Date.now()): boolean {
   const key = slotKey(slot);
   const json = JSON.stringify(snapshot(g));
   const previous = store.getItem(key);
@@ -321,7 +321,7 @@ export function saveGame(g: Game, store: SaveStore, slot = active, now = Date.no
       }
     }
   }
-  store.setItem(key, json);
+  return store.setItem(key, json) !== false; // false: the store refused the write, and the caller says so
 }
 
 export function loadSave(store: SaveStore, slot = active): SaveData | null {

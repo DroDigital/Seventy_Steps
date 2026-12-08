@@ -34,8 +34,8 @@ export function verdict(rows: readonly BenchRow[]): string {
   const fps = Math.min(...rows.map((r) => r.fps));
   const low = Math.min(...rows.map((r) => r.low));
   if (fps >= 55 && low >= 40) return 'Smooth everywhere: 60 fps held, no stutter.';
-  if (fps >= 40 && low >= 25) return 'Playable: dips in the busiest places. Lower Shadows or Volumetric fog in Settings › Display.';
-  return 'Too slow here. Lower Resolution, and turn Shadows and Volumetric fog off, in Settings › Display.';
+  if (fps >= 40 && low >= 25) return 'Playable: dips in the busiest places. Lower Resolution in Settings › Display.';
+  return 'Too slow here. Lower Resolution in Settings › Display.';
 }
 
 export interface Bench {

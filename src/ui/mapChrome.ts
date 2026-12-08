@@ -130,7 +130,7 @@ export function hintsFor(pad: boolean, mapKey: string, realms = false): readonly
   const turn: readonly (readonly [readonly string[], string])[] = realms ? [[pad ? ['L3'] : ['Q', 'E'], t('maphint.realm')]] : [];
   return pad
     ? [[['LT', 'RT'], t('maphint.zoom')], [[t('keyname.leftStick')], t('maphint.aim')], [[t('keyname.rightStick')], t('maphint.pan')], [['R3'], t('maphint.lock')], [[t('keyname.dpad')], t('maphint.pick')], [['A'], t('maphint.travel')], [['LB', 'RB'], t('maphint.next')], ...turn, [['Y'], t('maphint.marker')], [['X'], t('maphint.key')], [['B'], t('maphint.close')]]
-    : [[[t('keyname.wheel'), '+', '−'], t('maphint.zoom')], [[t('keyname.drag'), 'WASD'], t('maphint.pan')], [['C'], t('maphint.findMe')], [[t('keyname.click'), 'Tab'], t('maphint.pick')], ...turn, [[t('keyname.rightClick'), 'F'], t('maphint.marker')], [[t('keyname.del')], t('maphint.clear')], [['L'], t('maphint.key')], [[mapKey], t('maphint.close')]];
+    : [[[t('keyname.wheel'), '+', '−'], t('maphint.zoom')], [[t('keyname.drag'), 'WASD'], t('maphint.pan')], [['C'], t('maphint.findMe')], [[t('keyname.click'), 'Tab'], t('maphint.pick')], ...turn, [[t('keyname.rightClick'), 'F'], t('maphint.marker')], [[t('keyname.del'), t('keyname.backspace')], t('maphint.clear')], [['L'], t('maphint.key')], [[mapKey], t('maphint.close')]];
 }
 
 /** The row of keys along the bottom edge. */
