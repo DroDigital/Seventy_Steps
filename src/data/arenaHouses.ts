@@ -2,7 +2,7 @@
  * The house of each open horror (round 63, asked: "a distinct, lore-accurate discovery experience for each encounter", and "expansive,
  * visually striking, immersive structures that house the boss arenas"; round 62's trails were roads a body could leave by any angle): a
  * horror's ground is walled about, in the stuff of its own story, from the foot of its fog to a wall that is closed all the way round
- * but for one gate, and the gate is shut until the horror has been found (data/discoveries*.ts: what is read, waited out, offered).
+ * but for one gate, and the gate opens to whoever comes (round 69: it no longer waits on the horror being found, and the acts of data/discoveries*.ts that told what was read, waited out and offered are not played).
  * A house has no other way in, so there is no angle to take it from. Its shape here; where it stands, `world/arenaHouse.ts`; how it is
  * drawn, `render/setShapesHouse.ts` and `setShapesTower.ts`. Data only.
  */

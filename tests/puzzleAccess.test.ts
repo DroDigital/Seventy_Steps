@@ -50,7 +50,7 @@ it('lets a body approach every discovery page, vigil and offering within its int
     for (const a of w.arenas.filter((a) => a.region === region.id && a.house)) {
       const boss = a.bosses[0]!;
       const way = plan.ways.find((p) => p.boss === boss)!;
-      for (const mark of discoveryProps(a)) {
+      for (const mark of discoveryProps(a)) { // (none since 2026-12-08: the marks and altars are not stood while no act is played)
         if (!props.some((p) => p.x === mark.x && p.z === mark.z && p.kind === mark.kind && p.set?.id === mark.set?.id)) failures.push(`${boss}: missing discovery mark`);
       }
       const targets = [
