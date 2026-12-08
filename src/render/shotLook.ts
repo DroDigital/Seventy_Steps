@@ -16,21 +16,26 @@ export interface ShotLook {
   color: Rgb;
 }
 
-function formOf(id: string, lob: boolean): ShotForm {
+function formOf(id: string, lob: boolean, move: string | null): ShotForm {
   const choice = SHOTS[id];
+  const blow = move ? choice?.moves?.[move] : undefined;
+  if (blow) return blow;
   const own = choice && (lob ? choice.lob ?? choice.bolt : choice.bolt ?? choice.lob);
   if (own) return own;
   const palette = paletteOf(id);
   return lob || palette === 'sea' || palette === 'ichor' ? 'glob' : 'shard';
 }
 
-function colorOf(id: string): Rgb {
+function colorOf(id: string, move: string | null): Rgb {
   if (!__DEMO__ && id === 'yog_sothoth') return ANOMALY.green;
+  const hue = move ? SHOTS[id]?.hues?.[move] : undefined;
+  if (hue) return [hue[0], hue[1], hue[2]];
   return lookOf(id).line; // (lifted to a light's brightness)
 }
 
-/** The picture of a shot from roster id `id`. A creature with no shot of its own throws a glob if it spits, else a shard. */
-export function shotLook(id: string | undefined, lob = false): ShotLook {
+/** The picture of a shot from roster id `id`, loosed in its blow `move` (if known). A creature with no shot of its own throws a glob if it
+ * spits, else a shard. */
+export function shotLook(id: string | undefined, lob = false, move: string | null = null): ShotLook {
   if (!id) return { form: lob ? 'glob' : 'shard', color: lookOf(undefined).line };
-  return { form: formOf(id, lob), color: colorOf(id) };
+  return { form: formOf(id, lob, move), color: colorOf(id, move) };
 }

@@ -86,7 +86,9 @@ New work adds its line here, not to CLAUDE.md.
   projectiles). The shapes are baked from each `.s7m` by `tools/creatures/hurt_bake.mjs` into `src/data/hurt/shapes/<id>.ts`
   (`data/hurt/shape.ts` what is stored, `pack.ts` the packing as digits and punctuation, `policy.ts` which bodies keep their
   capsule and why). Movement, pushing, the lock and the camera stay on the capsule. `ui/fxVolumes.ts` draws the baked capsules
-  green. Tests: `tests/hurtShapes.test.ts`, `tests/hurtPack.test.ts`.
+  green. Tests: `tests/hurtShapes.test.ts`, `tests/hurtPack.test.ts`. Since 2026-12-08 a hovering body's parts stand `hoverOf(brain)`
+  up, where it is drawn (`partsNow`, `partsGap`; `tests/hurtHover.test.ts`), and a model too fast for half frames is baked at
+  quarter frames (its shape's `sub`).
 - Tripo-made bodies (2026-12-07): `tools/creatures/tripo.py`, `tripo_body.py`, `glb_plain.mjs` (a Tripo GLB made plain, read
   into `build/<id>/body.npz`, fitted to the biped kit's skeleton and skinned with Tripo's weights); `tripo_paint.py` (a Tripo
   page brought to a family's shared colours, `kin`, and its eyes repainted, `eyes`); `paint.py` `matter()` measures a page's own
@@ -117,6 +119,20 @@ New work adds its line here, not to CLAUDE.md.
   (`_paint`). `martins_beach_horror*.py`: the Horror at Martin's Beach, its unrigged Tripo body grown, cut behind 5.3 m, one eye
   pressed in, our fish skeleton and the rope prop (module, `_body`); heave and clips (`_clips`); rope, sweep, spray and undertow
   (`_blows`); arrive, phase and death (`_fall`); the single eye painted (`_paint`).
+- Phase 10a (2026-12-08), Providence's first five: `tools/creatures/creatures/winged_hybrid*.py` (its unrigged Tripo body squared
+  by hand on its own bird-and-bat skeleton, module and `_body`; `_clips`, `_blows`, `_fall`, `_paint`; its seven `festival_*` blows
+  in `data/foeMovesLesser.ts`, the retch's `carrion` shot in `render/shotShapesLife.ts`); `terrible_old_man*.py` (Tripo body and
+  rig, the coat's skirts as cloth, the cane bone aimed at its tip; `_body`, `_clips`, `_blows`, `_fall`, `_paint`);
+  `simon_orne*.py` (Tripo body, the coat as cloth, satchel, the sword sheathed; `_sword` the smallsword made by hand, `_paint`,
+  `_clips`, `_blows`, `_arts`: salts, fan, flasks, vanish, circle, summon; `_fall`); `edward_hutchinson*.py` (Tripo body, the cloak
+  as cloth, sleeves hung and gathered, the hem flared, the hood; `_paint`, `_clips`, `_blows`, `_arts`, `_fall`); and
+  `haunter_of_the_dark*.py`, made in code (module: skeleton, parts, anchors, the unseen eye, morphs; `_clay` the mass, `_wings` the
+  wings and eye, `_kit` the wing's pose, beats and the eye's openings, `_clips`, `_blows`, `_paint`). The Haunter's torn smoking
+  edge: `data/creatureFx.ts` `SMOKE_EDGE` (empty in the demo), `render/shaders/skin.ts` `uSmoke` (`worldMaterial.ts`,
+  `models/modelBatch.ts`); while unseen only its eye is drawn (`modelShows.ts`/`modelViews.ts` `Unseen.body`); `systems/reality.ts`
+  plays its `flinch` when a lamp's light first finds it; `tests/haunterFoetor.test.ts` (the foetor that replaced the storm).
+  `data/shotForms.ts`: a creature's shot may differ by move (`moves`) and its light by move (`hues`), read by `render/shotLook.ts`,
+  `render/boltViews.ts` reading the move off the caster; Orne's `salts` in `render/shotShapesCast.ts`.
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

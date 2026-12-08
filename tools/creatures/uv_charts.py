@@ -156,4 +156,7 @@ def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.
             nxt += 1
         chart = _absorb(_pieces(chart, edge_tris, len(tris)), edge_tris, least)
     assert np.isfinite(cuv).all(), 'a chart Blender could not lay flat was never mended'
-    return cuv
+    # each chart set apart on the unpacked page: Blender lays each in the unit square, and where two charts share a point at the same
+    # place there (a freed triangle's corner at (0, 0)) the packer (mesh_ops.islands_of) would read them as one island and size them
+    # together, the small one at many times its texels (2026-12-07)
+    return cuv + np.stack([2.0 * chart, np.zeros(len(chart))], 1)[:, None, :]

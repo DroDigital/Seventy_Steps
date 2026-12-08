@@ -30,9 +30,9 @@ function risen(id: 'tomb_gases' | 'toxic_cloud') {
 }
 
 describe("the Voice in the Tomb's gases", () => {
-  it('are the one bank that rises over its maker and is drawn grey: every other cloud is as it was', () => {
+  it('are a bank that rises over its maker and is drawn grey (with the Haunter\'s foetor, 2026-12-07): every other cloud is as it was', () => {
     const marked = ATTACK_IDS.filter((id) => ATTACKS[id].cloud?.over || ATTACKS[id].cloud?.look);
-    expect(marked).toEqual(['tomb_gases']);
+    expect([...marked].sort()).toEqual(['haunter_foetor', 'tomb_gases']);
     expect(CLOUDS.toxic).toEqual({ billow: [[0.66, 0.8, 0.2], [0.28, 0.4, 0.1]], mote: [0.9, 1, 0.45] });
     expect(CLOUDS.dream).toEqual({ billow: [[0.56, 0.38, 0.88], [0.18, 0.12, 0.38]], mote: [0.92, 0.84, 1] });
     for (const rgb of [...CLOUDS.miasma.billow, CLOUDS.miasma.mote]) expect(Math.max(...rgb) - Math.min(...rgb), 'grey: nothing added').toBeLessThan(0.04);

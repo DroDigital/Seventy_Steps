@@ -48,6 +48,19 @@ export const gout = (): THREE.BufferGeometry =>
     ball(0.1, PALE, [0.05, 0.1, -1.7]),
   ]);
 
+/** The winged hybrid's retch (2026-12-07, Phase 10; invented, fitting: the buzzard's defence, "foetid darkness"): carrion thrown up, a dark
+ * wet clot with a splinter of bone in it and a black feather stuck to it, and its slime strung out behind in drops. */
+export const carrion = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.7, DARK, [0, 0, 0.2], [1.1, 0.85, 1.2], BREATHE),
+    ball(0.4, BODY, [0.32, 0.18, 0.5], [1, 0.8, 1], BREATHE),
+    gem(0.24, PALE, [-0.28, 0.32, 0.45], [0.5, 0.5, 1.6], [0.4, 0.9, 0]),
+    slab(0.05, 0.55, 0.2, DARK, [-0.42, 0.22, -0.05], [0.3, 0, 0.7], FLAP),
+    ball(0.26, BODY, [0, -0.06, -0.72], [0.9, 0.8, 1.3], BREATHE),
+    ball(0.13, BODY, [0.08, 0.04, -1.18]),
+    ball(0.12, HOT, [0.18, 0.12, 0.72]),
+  ]);
+
 /** Three bubbles of brine that cling, each with its glint. */
 export const bubbles = (): THREE.BufferGeometry =>
   solid([

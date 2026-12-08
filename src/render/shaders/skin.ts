@@ -186,6 +186,7 @@ uniform vec3 uGore; // what it bleeds (data/gore.ts)
 #define uEmissive vBody.x
 #define uGhost vBody.y
 uniform float uModelRim; // an eldritch form's cold rim
+uniform float uSmoke; // how far its edge goes to smoke (data/creatureFx.ts SMOKE_EDGE; 0: none)
 uniform vec4 uFarRead; // how it still reads far off: from, to (metres), the sheen on its back and edges (data/creatureFx.ts FAR_READ)
 uniform float uFarMarks; // metres out to which its lit texels keep their light (0: LIGHT.eyes')
 uniform vec3 uFarGlow; // its lights' colour, by how far they glow (FAR_READ: glow and halos.rgb)
@@ -239,6 +240,12 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       float drift = vnoise(vWorld.xy * 3.1 + vec2(sin(uTime * 0.3), -uTime * 0.45));
       float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);
       col = col * vec3(0.90, 0.89, 0.94) + mix(vec3(0.22, 0.10, 0.32), vec3(0.10, 0.26, 0.22), smoothstep(0.25, 0.85, drift)) * rim * (0.72 + 0.28 * sin(uTime * 1.9)) * 0.46 * uModelRim;
+    }
+    if (uSmoke > 0.0 && tex4.a < 0.1) { // an edge of smoke (SMOKE_EDGE): torn away where it turns from the eye and where it is painted as smoke, streaming up, the more in the lantern's light
+      float graze = 1.0 - abs(dot(n, toEye));
+      float smoke = smoothstep(0.06, 0.1, dot(tex4.rgb, vec3(0.333)));
+      float wisp = 0.6 * vnoise(vWorld.xz * 2.3 + vec2(0.0, vWorld.y * 1.7 - uTime * 0.6)) + 0.4 * vnoise(vWorld.xy * 6.1 + vec2(uTime * 0.2, -uTime * 1.1));
+      if (wisp < (smoothstep(0.15, 0.95, graze) + 0.7 * smoke) * uSmoke * (1.0 + 0.6 * clamp(lanternLuma, 0.0, 1.0))) discard;
     }
     float seen = distance(cameraPosition, vWorld);
     float far = smoothstep(uFarRead.x, uFarRead.y, seen); // far off, a body the night would swallow keeps what the eye takes of it there (FAR_READ)

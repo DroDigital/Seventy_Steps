@@ -18,9 +18,9 @@ export const SHOT_FORMS = [
   // the cast and the conjured
   'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
-  'page', 'flask', 'phial', 'urn', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
+  'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern',
+  'masonry', 'cranium', 'lantern', 'carrion',
   // shapes of the night
   'crescent', 'note', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -29,6 +29,8 @@ export type ShotForm = (typeof SHOT_FORMS)[number];
 export interface ShotChoice {
   bolt?: ShotForm; // a bolt, a fan or a barrage
   lob?: ShotForm; // spit, which falls in an arc and spreads where it lands
+  moves?: Readonly<Record<string, ShotForm>>; // a blow that throws something else: by the move it was loosed in (2026-12-07)
+  hues?: Readonly<Record<string, readonly [number, number, number]>>; // a blow whose light is its own colour, by move (display sRGB, 0..1; 2026-12-07)
 }
 
 const one = (f: ShotForm): ShotChoice => ({ bolt: f, lob: f });
@@ -53,6 +55,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yeb: one('hand'), // the black hands that grope from Yeb
   mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
+  winged_hybrid: one('carrion'), // the buzzard's retch: carrion thrown up, a black feather stuck in it (2026-12-07, Phase 10; the retch invented, fitting)
   innsmouth_hybrid: one('lantern'), // "lanterns bobbing in the darkness": a ship's lantern, its glass lit, flung (2026-12-07, Phase 9; the throw invented)
   exham_troglodyte: one('cranium'), // the grotto's heaps: a skull "lower than the Piltdown man", jawless, gnawed (2026-12-02)
   reanimated_corpse: one('masonry'), // "removing the stones quietly, one by one, from the centuried wall": a dressed block, mortar on its faces (2026-12-02)
@@ -72,8 +75,8 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   wilbur_whateley: one('page'), // a leaf torn from the Necronomicon
   joseph_curwen: one('flask'), // an alembic of the Essential Saltes
   charles_le_sorcier: one('phial'), // "a phial of colourless liquid", drawn from his tunic (2026-12-04: it was a skull aflame, which the tale never gives him)
-  simon_orne: one('urn'), // the urn his dust was raised from
-  edward_hutchinson: one('chainlink'), // linked iron, rimed
+  simon_orne: { ...one('urn'), moves: { orne_fan: 'salts' } }, // the urn his dust was raised from; his fan a handful of his salts, burning as they fly (2026-12-07, Phase 10: re-staged, docs/CREATURE_REVIEWS.md §17)
+  edward_hutchinson: { ...one('chainlink'), hues: { hutchinson_bolt: [0.98, 0.7, 0.32], hutchinson_bolt_2: [0.5, 0.72, 1], hutchinson_fan: [0.95, 0.34, 0.26] } }, // linked iron, rimed; "the lights seen from his windows were not always of the same colour": each blow's light its own (2026-12-07, Phase 10)
   whisperer: one('cylinder'), // Akeley's wax cylinder, the record that spoke in a voice that was not his
   terrible_old_man: one('coin'), // the old Spanish gold he sold for the things that he feared
   zkauba: one('key'), // the Silver Key, in the hand of Yaddith's wizard

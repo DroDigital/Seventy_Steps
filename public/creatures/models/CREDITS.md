@@ -35,3 +35,17 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a25132-863a-77bc-b55a-45e164e95b2d). Its ears drawn in and its lantern made by hand (docs/creature_models/innsmouth_hybrid.md).
 - `dagon_priest.s7m`: the same (text to model, task 01a25126-5c03-775c-a07e-43dd517085f8; rigged, task
   01a25129-1b8f-7f2c-a209-9efcb7e7738e). Its robe hung on columns and its lead charm made by hand (docs/creature_models/dagon_priest.md).
+- `simon_orne.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a25269-d511-7ca3-98c8-99bfed840d84; rigged by Tripo, task 01a2526b-6109-72a0-a301-e75225c71dbc). Its coat's skirts hung on columns,
+  the hilt at its hip sheathed, its smallsword made by hand, decimated, repainted and animated in this repository
+  (docs/creature_models/simon_orne.md).
+- `edward_hutchinson.s7m`: the same (text to model, task 01a25269-ef42-7825-bbd8-3d26f45b8330; rigged, task
+  01a2526b-bf95-7cc4-9421-10f0050b27c8). Its cloak's skirts hung on columns, its sleeves and hood on bones of their own
+  (docs/creature_models/edward_hutchinson.md).
+- `terrible_old_man.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a25269-a1dc-7a99-8eb1-11a0dd97b339; rigged by Tripo, task 01a2526d-0718-7f0d-b2c4-9a0068410c2f). His coat's skirts hung on
+  columns, his cane on a bone of its own, his jaw by hand and his right eye painted from his left, decimated, repainted and animated in
+  this repository (docs/creature_models/terrible_old_man.md).
+- `winged_hybrid.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a2526e-2069-7e58-96cc-f8cfbdee9a33; not rigged by Tripo: its skeleton is this repository's). Squared to face ahead by hand,
+  decimated, its eyes repainted, animated in this repository (docs/creature_models/winged_hybrid.md).

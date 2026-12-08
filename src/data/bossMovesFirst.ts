@@ -112,22 +112,25 @@ export const FIRST_MOVES = {
     blackman_stride: own('charge', { windup: 30, active: 36, lunge: 6, power: 1.2, range: [4, 9], by: 'hands' }, 'He comes on in long strides, the clicks quickening. Roll aside as he arrives.'), // "there was a clicking whenever he changed position"
   },
   haunter_of_the_dark: {
-    haunter_stoop: own('dive', { lunge: 7 }, 'It stoops from the dark above. Watch its shadow, and roll as it falls.'),
-    haunter_talon: own('grab', { reach: 1.1, height: 0.9 }, 'Its talons reach down from above. A guard will not hold them: roll.'),
-    haunter_snuff: own('darkness', { windup: 30, follow: 'haunter_plunge' }, 'It puts out the light and drops out of the dark at once. Roll the moment the light dies.'),
-    haunter_plunge: link('dive', { windup: 20, lunge: 3.5, radius: 0.8, power: 0.6 }),
-    haunter_storm: own('thunderfall', { marks: { count: 5, ring: [0, 7], stagger: 10 } }, 'The storm over the hill strikes one mark after another. Leave each as it flares.'),
-    haunter_wingbeat: own('wind_push', { windup: 28, arc: [70, -70], push: 4, power: 0.5 }, 'Its wings drive you back into the dark. Guard, and keep to the light.'),
-    haunter_eclipse: own('closing_walls', { marks: { radius: 1.6, stagger: 2 } }, "The dark runs round the steeple's walls, fast. Come in toward it until the fuse has passed."),
+    // (2026-12-07, decided: docs/CREATURE_REVIEWS.md §15: a blur of denser blackness, two black wings, one three-lobed eye; no talons, and
+    // the storm is not its weapon: "Everything depends on lightning". The talons' blow is its blackness coming down over you, the storm's
+    // its foetor, at the storm's weight)
+    haunter_stoop: own('dive', { lunge: 7, by: 'mass' }, 'It stoops from the dark above. Watch its shadow, and roll as it falls.'), // "shot with meteor-like speed"
+    haunter_talon: own('grab', { reach: 1.1, height: 0.9, by: 'mass' }, 'Its blackness comes down over you, its wings closing about you, hot. A guard will not hold it: roll.'), // "a hot, searing blast beat down against him"
+    haunter_snuff: own('darkness', { windup: 30, follow: 'haunter_plunge', by: 'wingL' }, 'It puts out the light and drops out of the dark at once. Roll the moment the light dies.'), // "A rising wind blew out most of the candles"
+    haunter_plunge: link('dive', { windup: 20, lunge: 3.5, radius: 0.8, power: 0.6, by: 'mass' }),
+    haunter_foetor: own('toxic_cloud', { windup: 40, rest: 300, cloud: { count: 1, radius: 2.2, life: 240, drift: 0.5, power: 0.125, over: true, look: 'miasma' }, by: 'mass', from: 'mouth' }, 'Its foetor wells out of it and sinks over the floor. Walk out of it, and keep out until it thins.'), // "an utterly unbearable foetor welled forth from the unseen heights, choking and sickening the trembling watchers"
+    haunter_wingbeat: own('wind_push', { windup: 28, arc: [70, -70], push: 4, power: 0.5, by: 'wings' }, 'Its wings drive you back into the dark. Guard, and keep to the light.'), // "the air trembled with a vibration as of flapping wings"
+    haunter_eclipse: own('closing_walls', { marks: { radius: 1.6, stagger: 2 }, by: 'mass', from: 'core' }, "The dark runs round the steeple's walls, fast. Come in toward it until the fuse has passed."), // "a great spreading blur of denser blackness"
   },
   terrible_old_man: {
-    oldman_bottle: own('projectile', { windup: 42, bolts: { speed: 10, lob: true } }, 'He lobs a bottle at where you stand. Move as it leaves his hand.'),
-    oldman_cutlass: own('combo', { arc: [90, -90], follow: 'oldman_cutlass_2' }, 'As if by many cutlasses: three wide cuts, the last the heaviest. Guard two; roll the third.'),
-    oldman_cutlass_2: link('combo_2', { windup: 12, arc: [-90, 90], follow: 'oldman_cutlass_3' }),
-    oldman_cutlass_3: link('combo_3', { windup: 24, arc: [120, -120], reach: 1.4, radius: 0.6, lunge: 0.8 }),
-    oldman_pendulums: own('projectile_fan', { windup: 48, bolts: { count: 3, spread: 36, speed: 8, radius: 0.36 } }, 'The pendulums swing out of the bottles, three, slow and heavy. Step between them.'),
-    oldman_fog: own('teleport', { windup: 30, follow: 'oldman_cutlass' }, 'He is out of the fog behind you, and the cutlasses with him. Turn, and guard.'),
-    oldman_shipmates: own('eruption', { windup: 34, marks: { count: 3, ring: [1.6, 2.6], delay: 50, radius: 1.6 } }, 'His shipmates rise where they are marked about you. Leave the marks before they stand.'),
+    oldman_tread: own('quake', { windup: 42, power: 0.9, range: [3, 11], wave: { speed: 6.5, width: 0.7, reach: 11 }, by: 'cane' }, 'The tread of many boot-heels runs along the floor at you, unseen. Roll through it as it reaches you.'), // (2026-12-07, Phase 10: the bottle he lobbed, at its weight; "the tread of many cruel boot-heels", a thin ring)
+    oldman_cutlass: own('combo', { arc: [90, -90], follow: 'oldman_cutlass_2', by: 'cane' }, 'As if by many cutlasses: three wide cuts, the last the heaviest. Guard two; roll the third.'),
+    oldman_cutlass_2: link('combo_2', { windup: 12, arc: [-90, 90], follow: 'oldman_cutlass_3', by: 'cane' }),
+    oldman_cutlass_3: link('combo_3', { windup: 24, arc: [120, -120], reach: 1.4, radius: 0.6, lunge: 0.8, by: 'cane' }),
+    oldman_pendulums: own('projectile_fan', { windup: 48, bolts: { count: 3, spread: 36, speed: 8, radius: 0.36 }, by: 'handL' }, 'The pendulums swing out of the bottles, three, slow and heavy. Step between them.'),
+    oldman_fog: own('teleport', { windup: 30, follow: 'oldman_cutlass', by: 'cane' }, 'A soft tapping of the cane behind you, and he is there, and the cutlasses with him. Turn, and guard.'),
+    oldman_shipmates: own('eruption', { windup: 34, marks: { count: 3, ring: [1.6, 2.6], delay: 50, radius: 1.6 }, by: 'cane' }, 'He strikes the floor with his cane, and boot-heels come down on the marks about you. Leave them before they fall.'),
   },
   medusa_gorgon: {
     gorgon_coil: own('grab', { windup: 30, reach: 2, arc: [30, -30] }, 'Her hair coils out far to take hold. Roll back out of its reach, not aside.'),

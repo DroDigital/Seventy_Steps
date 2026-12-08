@@ -95,6 +95,7 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
   const size = new THREE.Vector3();
   const tint = new THREE.Color();
   const nOf = new Map<ShotForm, number>();
+  const loosedIn = new Map<number, string | null>(); // each bolt's blow, read off its caster when first drawn (2026-12-07: Orne's salts, Hutchinson's lights)
 
   return {
     update(alpha, time) {
@@ -102,7 +103,8 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
       for (const [id, b] of g.ecs.c.bolt) {
         if (b.pool?.fire && b.faction === 'player') continue;
         const tr = g.ecs.c.transform.get(id);
-        const look = shotLook(creatureOf(g, b.owner)?.id, b.lob);
+        if (!loosedIn.has(id)) loosedIn.set(id, g.ecs.c.actor.get(b.owner)?.move ?? null);
+        const look = shotLook(creatureOf(g, b.owner)?.id, b.lob, loosedIn.get(id));
         const n = nOf.get(look.form)!;
         if (!tr || n >= CAPACITY) continue;
         const [mesh, flight] = [meshOf(look.form), FLIGHT[look.form]];
@@ -125,6 +127,7 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
         seeds.get(look.form)!.setX(n, seed);
         nOf.set(look.form, n + 1);
       }
+      for (const id of loosedIn.keys()) if (!g.ecs.c.bolt.has(id)) loosedIn.delete(id);
       for (const [form, mesh] of meshes) {
         const n = nOf.get(form)!;
         mesh.count = n;

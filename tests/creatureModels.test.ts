@@ -111,7 +111,7 @@ describe('the creatures that have a model', () => {
       expect(m.clips.has(k), `${id}'s ${k} has a clip of its own`).toBe(true);
       if (move.volley) expect(m.clips.get(k)?.markers.loose, `${id}'s ${k} marks the frame its bolt leaves`).toEqual([move.volley.frame]);
       const spec = OWN_SPECS[k]; // who on the body performs it and where what it looses leaves (§9): the model has that part (or, by its plural, that pair) and that anchor
-      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || ['L', 'R'].every((side) => m.parts.some((p) => p.name === spec.by!.replace(/s$/, '') + side)), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
+      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || ['L', 'R'].every((side) => m.parts.some((p) => p.name === (spec.by === 'feet' ? 'foot' : spec.by!.replace(/s$/, '')) + side)), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
       if (spec?.from) expect(m.anchors.some((n) => n.name === spec.from), `${id}'s ${k} leaves from its ${spec.from}`).toBe(true);
     }
     for (const k of attacks) {

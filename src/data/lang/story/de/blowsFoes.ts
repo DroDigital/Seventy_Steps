@@ -75,4 +75,13 @@ export const DE_BLOWSFOES: StoryTable = {
     "The Order's howling takes the mind. Put a wall between you, or strike the singer quiet.": "Das Heulen des Ordens nimmt den Geist. Bringt eine Mauer zwischen euch, oder schlagt den Sänger stumm.",
     "It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.": "Er zeigt, und das Meer steigt einen Augenblick später unter euren Füßen. Wenn der Boden dunkel wird, verlasst ihn.",
   },
+  winged_hybrid: {
+    "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "Der lange nackte Hals schnellt vor, und der Hakenschnabel reißt einmal. Blockt ihn; er ist schnell, nicht schwer.",
+    "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Er stemmt sich auf beiden Schwingen hoch und lässt sein ganzes Gewicht auf euch plumpsen. Rollt unter ihm hervor, wenn die Schwingen steigen.",
+    "It hops and the webbed feet rake at you, then a wing comes round, the claw at its wrist. Guard the feet; roll the wing.": "Er hüpft, und die Schwimmfüße harken nach euch, dann kommt ein Flügel herum, die Kralle am Gelenk. Blockt die Füße; rollt beim Flügel.",
+    "The wing comes round after the feet, the hooked claw at its wrist, a breath late. Roll it, then strike.": "Der Flügel kommt nach den Füßen herum, die Hakenkralle am Gelenk, einen Atemzug später. Rollt, dann schlagt zu.",
+    "It beats up heavily and comes down on you feet first. A shot brings it down; else roll as it drops.": "Er schlägt sich schwer empor und kommt mit den Füßen voran auf euch herab. Ein Schuss holt ihn herunter; sonst rollt, wenn er fällt.",
+    "Its neck pumps and it throws up a foul mess at you, which lies a while where it falls. Keep moving, and keep out of it.": "Sein Hals pumpt, und er würgt euch einen fauligen Brei entgegen, der eine Weile liegt, wo er fällt. Bleibt in Bewegung, und meidet ihn.",
+    "It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, or strike it quiet.": "Er breitet die Schwingen und kreischt, ein Laut, den kein gesunder Verstand behält. Bringt Stein zwischen euch, oder schlagt ihn stumm.",
+  },
 };

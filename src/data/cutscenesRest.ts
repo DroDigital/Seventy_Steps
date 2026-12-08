@@ -96,6 +96,7 @@ export const REST: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.6, yaw: to(32, 14), dist: to(1.8, 1.4), up: to(0.8, 0.84), look: to(0.86, 0.9), fov: to(40, 32), roll: to(2, -2), body: true, sway: 0.2 }),
     ], [
       { at: 0.2, set: 'page', gain: 0.6, pitch: 0.7 },
+      { at: 0.2, does: 'arrive' }, // his model reads over his open left hand, the head bowed, and looks up at you before he is gone (tools/creatures/creatures/simon_orne_fall.py)
       { at: 2.7, fade: 'black', over: 0.08, sound: 'vanish', gain: 0.6 },
       { at: 2.9, fade: 'clear', over: 0.3, burst: { kind: 'runes', on: 'target', count: 10 } },
       { at: 5.4, fade: 'black', over: 0.08, sound: 'vanish', gain: 0.6 },
@@ -111,6 +112,7 @@ export const REST: Readonly<Record<string, Maker>> = {
       behind(2.8, to(168, 172), to(2.8, 3.4), to(2.1, 2.3), to(0.5, 0.7), to(52, 60)),
     ], [
       { at: 0.1, burst: { kind: 'ash', on: 'target', count: 44 }, set: 'gust', gain: 0.4, pitch: 0.8 },
+      { at: 0.1, does: 'arrive' }, // his model bowed in the ash and wrapped in the cloak, rising to his height as it clears; he looks up on the thunder (tools/creatures/creatures/edward_hutchinson_fall.py)
       { at: 1.2, set: 'thunder', gain: 0.8, pitch: 0.9, fade: 'white', over: 0.08 },
       { at: 1.3, fade: 'clear', over: 0.9, set: 'strike', gain: 0.7, shake: 0.2, hold: 1, burst: { kind: 'ash', on: 'target', count: 28 } },
       { at: 3.4, burst: { kind: 'embers', on: 'target', count: 16 } },

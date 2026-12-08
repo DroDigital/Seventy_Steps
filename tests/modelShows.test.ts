@@ -4,7 +4,7 @@ import { fillShown, showBody, showingAt, type Unseen } from '../src/render/model
 import { SKIN_PARTS } from '../src/render/shaders/skin';
 
 // A body never seen whole (2026-12-06, the Unnamable): parts 0 (its bulk) and 1 (a horn); the horn is hidden but when a clip shows it.
-const body: Unseen = { hidden: [false, true], shows: new Map([['gore', [[1, 4, 10, 20, 30, 1]]], ['fall', [[0, 0, 10, 99, 99, 0.5]]]]) };
+const body: Unseen = { hidden: [false, true], shows: new Map([['gore', [[1, 4, 10, 20, 30, 1]]], ['fall', [[0, 0, 10, 99, 99, 0.5]]]]), body: UNSEEN.shimmer };
 const AT = SKIN_PARTS.at * 4;
 
 describe('a body never seen whole', () => {
@@ -45,5 +45,19 @@ describe('a body never seen whole', () => {
     rows[AT + 1] = 3; // cut at joint 3 (modelGore.ts)
     fillShown(body, new Float32Array([0, 1]), 1, rows, 0);
     expect(rows[AT + 1]).toBe(3);
+  });
+
+  it('draws a body whole that says so (the Haunter: only its eye hidden), and still hides what is hidden', () => {
+    const blur: Unseen = { hidden: [false, true], shows: new Map([['stoop', [[1, 8, 16, 50, 70, 1]]]]), body: 1 };
+    const shown = new Float32Array(2);
+    expect(showBody(blur, shown, [{ clip: 'idle', frame: 3 }], Infinity, 0)).toBe(0);
+    expect(showBody(blur, shown, [{ clip: 'idle', frame: 3 }], Infinity, 0.4)).toBeCloseTo(0.4); // its look's own fade stands
+    const rows = new Float32Array(AT + 8);
+    fillShown(blur, shown, 1, rows, 0);
+    expect(rows[AT]).toBe(0); // the blur: as its row has it
+    expect(rows[AT + 1]).toBe(-1); // the eye: shut
+    showBody(blur, shown, [{ clip: 'stoop', frame: 30 }], Infinity, 0);
+    fillShown(blur, shown, 1, rows, 0);
+    expect(rows[AT + 1]).toBe(-2); // open on the wind-up
   });
 });

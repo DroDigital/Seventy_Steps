@@ -16,6 +16,7 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   deep_one: ['sweep', 'lunge'], // (2026-12-07, Phase 9)
   innsmouth_hybrid: ['sweep', 'grab', 'combo'],
   dagon_priest: ['projectile', 'summon', 'roar'],
+  winged_hybrid: ['grab', 'dive'], // (2026-12-07, Phase 10)
 };
 
 /**
@@ -35,13 +36,17 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   deep_one: 4, // its sweep and lunge had 2.3 (2026-12-07, Phase 9: its sheet, as the troglodyte's went from 2.3 to 3.8)
   innsmouth_hybrid: 5.5, // as its sweep, grab and chain of three
   dagon_priest: 3.1, // its bolt had 0.9 and a summons: its close blows are new, and light (decided 2026-12-07, §15)
+  winged_hybrid: 4.55, // its grab and dive had 3 (2026-12-07, Phase 10: its sheet, as the Deep One's went from 2.3 to 4)
 };
 
 /**
  * A job of the old blows done now by a blow built on another (decided 2026-12-07, Phase 9, docs/CREATURE_REVIEWS.md §15): the priest's bolt,
  * which its tale does not give, is replaced by its rite, the sea rising under the feet (`great_mark`): the blow from afar on the body.
  */
-export const DONE_BY: Readonly<Record<string, Readonly<Partial<Record<LibraryId, LibraryId>>>>> = { dagon_priest: { projectile: 'great_mark' } };
+export const DONE_BY: Readonly<Record<string, Readonly<Partial<Record<LibraryId, LibraryId>>>>> = {
+  dagon_priest: { projectile: 'great_mark' },
+  winged_hybrid: { grab: 'lunge' }, // (decided 2026-12-07, Phase 10, ¶24: nothing in its tale seizes; the flop, its whole weight let down on the prey, is its heavy blow)
+};
 
 /**
  * A summons that is also heard (decided 2026-12-07, Phase 9, §15): the priest's lead charm is dropped "with the right kind o' prayers", and

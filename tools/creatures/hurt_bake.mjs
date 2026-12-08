@@ -81,11 +81,14 @@ try {
     };
     const tol = TOL * Math.max(1, model.height / 2);
     const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clip.name));
-    const posed = new Map(used.map((clip) => [clip.name, Array.from({ length: MEAN_CLIPS.includes(clip.name) ? clip.frames : clip.frames * SUB + 1 }, (_, f) => endsAt(clip, MEAN_CLIPS.includes(clip.name) ? f : f / SUB))]));
     const live = caps.map((_, i) => i);
+    /** The clips fitted with poses read `sub` times a frame; `off`, the furthest a stored end stands from the pose halfway between two
+     * poses read (where a fast blade's end runs off the chord between two keys: the Old Man's cane, 2026-12-08). */
+    const fit = (sub) => {
+    const posed = new Map(used.map((clip) => [clip.name, Array.from({ length: MEAN_CLIPS.includes(clip.name) ? clip.frames : clip.frames * sub + 1 }, (_, f) => endsAt(clip, MEAN_CLIPS.includes(clip.name) ? f : f / sub))]));
     const out = [];
     const clips = {};
-    let [reach, keys, worst] = [0, 0, 0];
+    let [reach, keys, worst, off] = [0, 0, 0, 0];
     for (const clip of used) {
       const mean = MEAN_CLIPS.includes(clip.name);
       const frames = posed.get(clip.name);
@@ -116,6 +119,11 @@ try {
             kept.push([j, round(true6(j))]);
             i = j;
           }
+          for (let k = 1; k < kept.length; k++) for (let h = kept[k - 1][0]; h < kept[k][0]; h++) { // halfway between two poses read
+            const [x, u] = [endsAt(clip, (h + 0.5) / sub).slice(ci * 6, ci * 6 + 6), (h + 0.5 - kept[k - 1][0]) / (kept[k][0] - kept[k - 1][0])];
+            const e = [0, 1, 2, 3, 4, 5].map((m) => (kept[k - 1][1][m] + (kept[k][1][m] - kept[k - 1][1][m]) * u) * Q - x[m]);
+            off = Math.max(off, Math.hypot(e[0], e[1], e[2]), Math.hypot(e[3], e[4], e[5]));
+          }
         }
         for (const f of frames) for (const o of [0, 3]) reach = Math.max(reach, Math.hypot(f[ci * 6 + o], f[ci * 6 + o + 1], f[ci * 6 + o + 2]) + c[7]);
         if (kept.some(([, v]) => v.some((x) => Math.abs(x) > 32767))) throw new Error(`${id} ${clip.name}: a capsule stands past what sixteen bits hold`);
@@ -124,6 +132,11 @@ try {
         if (!mean) worst = Math.max(worst, kept.length);
       }
     }
+    return { posed, out, clips, reach, keys, worst, off };
+    };
+    let fitted = fit(SUB);
+    if (fitted.off > tol * 1.5) [fitted, head.sub] = [fit(SUB * 2), SUB * 2]; // a body faster than half a frame holds: read twice as often
+    const { posed, out, clips, reach, keys, worst } = fitted;
     // how far its own capsule keeps a blade from it: standing, from each of sixteen places round it where the investigator may stand
     // against it, across the ground to its nearest part that comes within two metres of the ground; the worst of them
     const stand = posed.get('idle').reduce((s, f) => s.map((x, k) => x + f[k] / posed.get('idle').length), new Array(caps.length * 6).fill(0));

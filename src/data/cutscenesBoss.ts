@@ -44,6 +44,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       { at: 0.4, caption: 'The lamps are going out, one by one.', hold: 2.2 },
       { at: 0.9, fade: 'black', over: 0.12, sound: 'darkness', gain: 0.6 },
       { at: 1.15, fade: 'clear', over: 0.3 },
+      { at: 1.35, does: 'arrive' }, // its model wrapped in its wings in the dark; the three lobes of its eye open one after another, and its wings are thrown open as the light comes back (tools/creatures/creatures/haunter_of_the_dark_clips.py)
       { at: 2.7, fade: 'black', over: 0.1 },
       { at: 2.95, fade: 'clear', over: 0.25, shake: 0.14, hold: 1 },
       named(4.6, name, epithet),

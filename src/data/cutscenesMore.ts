@@ -51,6 +51,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
       behind(2.4, to(168, 172), to(2.6, 3.2), to(2.1, 2.3), to(0.6, 0.7), to(54, 60)),
     ], [
       { at: 0.1, set: 'chains', gain: 0.5, pitch: 1.3 },
+      { at: 0.2, does: 'arrive' }, // his model bent over a bottle at his table, who turns and only then smiles (tools/creatures/creatures/terrible_old_man_fall.py)
       { at: 1.4, set: 'cork', gain: 0.7, pitch: 1 },
       { at: 3.4, set: 'creak', gain: 0.6, pitch: 0.8 },
       named(5, name, epithet),

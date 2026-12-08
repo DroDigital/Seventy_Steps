@@ -9,6 +9,8 @@ import { createPose, sampleClip } from '../src/render/models/modelPose';
 
 const MOMENTS = 24;
 export const SAME_WITHIN = 3 * Math.PI / 180; // a mean difference of each bone's rotation under this is the same motion
+/** The fewest moving bones two clips must share by name to be one motion (2026-12-08): two bodies of unlike kits that share a name or two, the Haunter's `root` and `hood` and a man's, are not one clip because those barely stir in both. */
+const SHARED_LEAST = 3;
 
 const other = (name: string): string => (/[LR]$/.test(name) ? name.slice(0, -1) + (name.endsWith('L') ? 'R' : 'L') : name);
 
@@ -38,10 +40,10 @@ function motionOf(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<s
 
 const angle = (a: Float32Array, b: Float32Array, at: number): number => 2 * Math.acos(Math.min(1, Math.abs(a[at] * b[at] + a[at + 1] * b[at + 1] + a[at + 2] * b[at + 2] + a[at + 3] * b[at + 3])));
 
-/** The mean difference, in radians, between two clips over the bones both have that either moves; Infinity if they share no moving bone. */
+/** The mean difference, in radians, between two clips over the bones both have that either moves; Infinity if they share fewer than `SHARED_LEAST` moving bones. */
 export function clipDistance(am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip, mirror = false): number {
   const [ma, mb] = [motion(am, a, false), motion(bm, b, mirror)];
-  let [sum, count] = [0, 0];
+  let [sum, count, bones] = [0, 0, 0];
   for (const [name, qa] of ma) {
     const qb = mb.get(name);
     if (!qb) continue;
@@ -50,9 +52,29 @@ export function clipDistance(am: CreatureModel, a: ModelClip, bm: CreatureModel,
     if (moves < 0.02) continue;
     for (let m = 0; m < MOMENTS; m++) sum += angle(qa, qb, m * 4);
     count += MOMENTS;
+    bones++;
   }
-  return count ? sum / count : Infinity;
+  return count && bones >= SHARED_LEAST ? sum / count : Infinity;
 }
 
-/** The same tracks, a mirror of them, or either at another pace. */
-export const sameClip = (am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip): boolean => Math.min(clipDistance(am, a, bm, b), clipDistance(am, a, bm, b, true)) < SAME_WITHIN;
+/** How far a clip moves, on the mean, over the bones it shares with another: each from its first moment (radians). */
+function motionSize(am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip): number {
+  const [ma, mb] = [motion(am, a, false), motion(bm, b, false)];
+  let [sum, count] = [0, 0];
+  for (const [name, qa] of ma) {
+    if (!mb.has(name)) continue;
+    for (let m = 1; m < MOMENTS; m++) sum += angle(qa.subarray(m * 4, m * 4 + 4), qa, 0); // (from its first moment)
+    count += MOMENTS - 1;
+  }
+  return count ? sum / count : 0;
+}
+
+/**
+ * The same tracks, a mirror of them, or either at another pace: nearer than `SAME_WITHIN`, and nearer than half of what the clips
+ * themselves move (2026-12-08: two bodies that barely stir, the Haunter's heaving and the Unnamable's, are under 3° apart only
+ * because neither moves 3°; a copy is far nearer to its original than its own motion).
+ */
+export const sameClip = (am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip): boolean => {
+  const near = Math.min(clipDistance(am, a, bm, b), clipDistance(am, a, bm, b, true));
+  return near < SAME_WITHIN && near < 0.5 * Math.max(motionSize(am, a, bm, b), motionSize(bm, b, am, a));
+};

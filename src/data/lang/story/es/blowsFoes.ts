@@ -75,4 +75,13 @@ export const ES_BLOWSFOES: StoryTable = {
     "The Order's howling takes the mind. Put a wall between you, or strike the singer quiet.": "El aullido de la Orden toma la mente. Pon un muro entre los dos, o haz callar al cantor.",
     "It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.": "Señala, y el mar sube bajo tus pies un instante después. Cuando el suelo se oscurezca, sal de él.",
   },
+  winged_hybrid: {
+    "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "El largo cuello pelado se dispara y el pico ganchudo desgarra una vez. Bloquéalo; es rápido, no pesado.",
+    "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Se alza sobre ambas alas y deja caer todo su peso sobre ti. Rueda para salir de debajo cuando suban las alas.",
+    "It hops and the webbed feet rake at you, then a wing comes round, the claw at its wrist. Guard the feet; roll the wing.": "Salta y las patas palmeadas te rastrillan, luego un ala da la vuelta, con la garra en la muñeca. Bloquea las patas; rueda el ala.",
+    "The wing comes round after the feet, the hooked claw at its wrist, a breath late. Roll it, then strike.": "El ala da la vuelta tras las patas, la garra ganchuda en la muñeca, un respiro tarde. Ruédala, y luego golpea.",
+    "It beats up heavily and comes down on you feet first. A shot brings it down; else roll as it drops.": "Se eleva con pesados aletazos y cae sobre ti con las patas por delante. Un disparo lo derriba; si no, rueda cuando baje.",
+    "Its neck pumps and it throws up a foul mess at you, which lies a while where it falls. Keep moving, and keep out of it.": "Su cuello bombea y te vomita una masa inmunda, que queda un rato donde cae. Sigue moviéndote, y no la pises.",
+    "It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, or strike it quiet.": "Abre las alas y chilla, un sonido que ningún cerebro sano recordará. Pon piedra entre vosotros, o hazlo callar a golpes.",
+  },
 };

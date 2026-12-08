@@ -3,7 +3,8 @@
  * 2026-12-06: the Unnamable "is never seen whole ... a part shows only as it strikes"). Its model's meta says so (`unseen`, written by
  * its maker: tools/creatures/build.py): the parts that are not drawn at all but when a clip shows them, and each clip's showings, a
  * part coming in and going out over frames of the clip. The rest of the body is never more opaque than the stalker's shimmer
- * (data/creatureFx.ts `UNSEEN`), whatever it does. Each part's opacity rides the row's part table, below zero (shaders/skin.ts
+ * (data/creatureFx.ts `UNSEEN`), whatever it does, or than its meta's own `body` (2026-12-07: the Haunter, a blur drawn whole, only
+ * its eye hidden but when a clip opens it). Each part's opacity rides the row's part table, below zero (shaders/skin.ts
  * `skinGhost`), so the skin between a part shown and the body unseen thins from one to the other. Pure: no Three.js.
  */
 
@@ -13,7 +14,7 @@ import type { CreatureModel } from './modelFormat';
 
 /** One showing: the part, the frames it comes in over, the frames it goes out over, and how opaque it is between. */
 export type Showing = readonly [part: number, in0: number, in1: number, out0: number, out1: number, most: number];
-export interface Unseen { hidden: readonly boolean[]; shows: ReadonlyMap<string, readonly Showing[]> }
+export interface Unseen { hidden: readonly boolean[]; shows: ReadonlyMap<string, readonly Showing[]>; /** how opaque the rest of the body is */ body: number }
 export interface Playing { clip: string; frame: number }
 
 const cache = new WeakMap<CreatureModel, Unseen | null>();
@@ -22,11 +23,12 @@ const cache = new WeakMap<CreatureModel, Unseen | null>();
 export function unseenOf(model: CreatureModel): Unseen | null {
   let u = cache.get(model);
   if (u !== undefined) return u;
-  const meta = model.meta.unseen as { hidden: string[]; shows: Record<string, [string, number, number, number, number, number][]> } | undefined;
+  const meta = model.meta.unseen as { hidden: string[]; body?: number; shows: Record<string, [string, number, number, number, number, number][]> } | undefined;
   const part = (name: string): number => model.parts.findIndex((p) => p.name === name);
   u = meta ? {
     hidden: model.parts.map((p) => meta.hidden.includes(p.name)),
     shows: new Map(Object.entries(meta.shows).map(([clip, list]) => [clip, list.map(([name, ...at]): Showing => [part(name), ...at])])),
+    body: meta.body ?? UNSEEN.shimmer,
   } : null;
   cache.set(model, u);
   return u;
@@ -42,7 +44,7 @@ export function showingAt([, in0, in1, out0, out1, most]: Showing, frame: number
 /**
  * Brings `shown` (each part's opacity of its own, kept by the body) toward what the clips `playing` show, by no more than UNSEEN.ease
  * a second (`dt` seconds; Infinity: at once, for a held frame), and answers how far the body itself is dithered away: `ghost` as its
- * look has it, but never less than the shimmer leaves.
+ * look has it, but never less than its shimmer (`body`) leaves.
  */
 export function showBody(u: Unseen, shown: Float32Array, playing: readonly (Playing | null | undefined)[], dt: number, ghost: number): number {
   const step = UNSEEN.ease * dt;
@@ -51,7 +53,7 @@ export function showBody(u: Unseen, shown: Float32Array, playing: readonly (Play
     for (const now of playing) for (const s of (now && u.shows.get(now.clip)) || []) if (s[0] === p) want = Math.max(want, showingAt(s, now!.frame));
     shown[p] += Math.min(step, Math.max(-step, want - shown[p]));
   }
-  return Math.max(ghost, 1 - UNSEEN.shimmer);
+  return Math.max(ghost, 1 - u.body);
 }
 
 /** Writes each part's own opacity into a row's part table (after what is cut away is written: a cut part keeps its entry): `seen`, 0..1, is how far the body is there to be seen at all. */
@@ -59,6 +61,6 @@ export function fillShown(u: Unseen, shown: Float32Array, seen: number, rows: Fl
   const at = o + SKIN_PARTS.at * 4;
   for (let p = 0; p < shown.length && p < SKIN_PARTS.most; p++) {
     if (rows[at + p] > 0.5 || !(u.hidden[p] || shown[p] > 0)) continue;
-    rows[at + p] = -1 - Math.max(shown[p], u.hidden[p] ? 0 : UNSEEN.shimmer) * seen;
+    rows[at + p] = -1 - Math.max(shown[p], u.hidden[p] ? 0 : u.body) * seen;
   }
 }

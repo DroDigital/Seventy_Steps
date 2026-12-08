@@ -118,6 +118,21 @@ export const LESSER_FOE_MOVES = {
     order_chant: own('roar', { windup: 46, active: 30, recovery: 30, range: [3, 10], sanity: 0.6, by: 'head', from: 'mouth' }, 'The Order\'s howling takes the mind. Put a wall between you, or strike the singer quiet.'),
     order_rite: own('great_mark', { windup: 44, recovery: 40, power: 0.6, poise: 0.6, range: [3, 10], marks: { delay: 50, radius: 1.4 }, by: 'handR' }, 'It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.'),
   },
+  // The winged hybrid ("The Festival"; docs/creature_models/winged_hybrid.md, decided 2026-12-07, Phase 10): "hybrid winged things ... not
+  // altogether crows, nor moles, nor buzzards, nor ants, nor vampire bats, nor decomposed human beings"; "They flopped limply along, half with
+  // their webbed feet and half with their membraneous wings"; "noxious muffled flutterings in the foetid darkness". They are tame mounts: the
+  // tale gives them no harm, and every blow is invented, fitting. The buzzard's beak tears once; it heaves up on its wings and flops its weight
+  // down (the old grab's job: nothing in the tale seizes); the webbed feet rake in a hop and a wing's wrist-claw hooks; it beats up and comes
+  // down feet first (the old dive); from afar the buzzard's retch, and a shriek no sound brain will remember.
+  winged_hybrid: {
+    festival_beak: own('bite', { windup: 18, active: 5, recovery: 22, power: 0.6, poise: 0.4, range: [0, 2], reach: 1.2, radius: 0.4, height: 0.95, arc: [10, -10], lunge: 0.5, by: 'beak' }, 'The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.'),
+    festival_flop: own('lunge', { windup: 34, active: 6, recovery: 40, power: 1.2, poise: 1.1, range: [0, 3], reach: 1.1, radius: 0.75, height: 0.45, arc: [0, 0], lunge: 1, by: 'wings' }, 'It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.'),
+    festival_claw: own('combo', { windup: 20, recovery: 6, power: 0.45, poise: 0.4, range: [0, 3], reach: 1.1, radius: 0.45, height: 0.35, arc: [20, -20], lunge: 0.8, follow: 'festival_claw_2', by: 'feet' }, 'It hops and the webbed feet rake at you, then a wing comes round, the claw at its wrist. Guard the feet; roll the wing.'),
+    festival_claw_2: link('combo_3', { windup: 22, recovery: 34, power: 0.65, poise: 0.6, reach: 1.2, radius: 0.5, height: 0.55, arc: [60, 10], lunge: 0.4, by: 'wings' }, 'The wing comes round after the feet, the hooked claw at its wrist, a breath late. Roll it, then strike.'),
+    festival_swoop: own('dive', { windup: 46, active: 10, recovery: 40, power: 1.3, poise: 1.6, range: [3, 7], reach: 1, radius: 0.9, height: 0.4, arc: [0, 0], lunge: 5.5, aloft: [8, 44], by: 'feet' }, 'It beats up heavily and comes down on you feet first. A shot brings it down; else roll as it drops.'),
+    festival_retch: own('spit', { windup: 44, recovery: 38, power: 0.35, poise: 0.3, range: [3, 9], bolts: { speed: 8, radius: 0.32 }, pool: { radius: 1.1, life: 180, power: 0.15 }, by: 'beak', from: 'mouth' }, 'Its neck pumps and it throws up a foul mess at you, which lies a while where it falls. Keep moving, and keep out of it.'),
+    festival_shriek: own('roar', { windup: 46, active: 24, recovery: 30, range: [3, 9], sanity: 0.4, by: 'beak', from: 'mouth' }, 'It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, or strike it quiet.'),
+  },
   // The rat swarm ("The Rats in the Walls"): "the lean, filthy, ravenous army which had swept all before it and devoured fowl, cats, dogs,
   // hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic rats",
   // "scampering and milling", "stampeding". A swarm: its jaws are one blow (the old bite), struck again and again as it floods over

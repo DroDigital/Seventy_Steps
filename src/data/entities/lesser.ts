@@ -137,8 +137,8 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'winged_hybrid', name: 'Winged Hybrid', source: 'The Festival', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.4, eyes: 2, wings: 2 },
-    behavior: { archetype: 'flyer_swoop', attacks: ['grab', 'dive'] },
+    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.4, eyes: 2, wings: 2 }, model: { asset: 'winged_hybrid', over: 0.12 }, // a mount of six kinds on membranous wings and webbed feet (docs/creature_models/winged_hybrid.md)
+    behavior: { archetype: 'flyer_swoop', attacks: ['festival_beak', 'festival_flop', 'festival_claw', 'festival_swoop', 'festival_retch', 'festival_shriek'] }, fliesIn: [], // its own blows (2026-12-07, Phase 10: data/foeMovesLesser.ts); on the ground, "they flopped limply along, half with their webbed feet and half with their membraneous wings", aloft only in its swoop
     stats: st(180, 40, 22, 5, 0.5, 3), drops: { echoes: 90 }, insightOnSight: 0,
   },
   {

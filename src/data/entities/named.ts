@@ -56,13 +56,13 @@ export const NAMED = tier('named', [
   },
   {
     id: 'simon_orne', name: 'Simon Orne', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.1, eyes: 2, gear: ['brim', 'coat'] },
+    sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.1, eyes: 2, gear: ['brim', 'coat'] }, model: { asset: 'simon_orne' }, // pale and shaven under the low brim, the long black coat, the drawn smallsword and the satchel of salts (2026-12-07, docs/creature_models/simon_orne.md)
     ...scripted('caster', phases(ph(1, { orne_salts: 2, orne_thrust: 1, summon: 1, orne_riposte: 1 }, { summons: ['reanimated_corpse'] }), ph(0.4, { orne_fan: 2, orne_thrust: 1, orne_vanish: 1, orne_circle: 1, orne_flasks: 1 }))),
     stats: st(1700, 140, 48, 3.4, 1.5, 6), drops: { echoes: 1600 }, insightOnSight: 1, // (2026-11-29 calibration: damage 33 to 48)
   },
   {
     id: 'edward_hutchinson', name: 'Edward Hutchinson', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.2, eyes: 2, gear: ['cowl'] },
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.2, eyes: 2, gear: ['cowl'] }, model: { asset: 'edward_hutchinson' }, // the long black hooded cloak to the ground, the gaunt pale face in its shadow, the long pale hands (2026-12-07, docs/creature_models/edward_hutchinson.md)
     ...scripted('caster', phases(ph(1, { hutchinson_bolt: 2, hutchinson_bat: 1, summon: 1, hutchinson_castle: 1 }, { summons: ['reanimated_corpse'] }), ph(0.4, { hutchinson_fan: 1, hutchinson_ray: 1, hutchinson_bat: 2, hutchinson_arc: 1 }))),
     stats: st(1750, 140, 51, 3.4, 1.5, 6), drops: { echoes: 1600 }, insightOnSight: 1, // (2026-11-29 calibration: health 1700 to 1750, damage 50 to 51)
   },
@@ -81,8 +81,8 @@ export const NAMED = tier('named', [
   },
   {
     id: 'haunter_of_the_dark', name: 'The Haunter of the Dark', source: 'The Haunter of the Dark', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'winged', palette: 'rubber', scale: 4, eyes: 3, wings: 2, glow: 'magenta' },
-    ...scripted('boss', phases(ph(1, { haunter_stoop: 2, haunter_talon: 1, haunter_snuff: 1, haunter_storm: 1 }, { hooks: ['light_dependency'], arena: 'lamps' }), ph(0.5, { haunter_stoop: 2, haunter_talon: 1, haunter_snuff: 2, haunter_wingbeat: 1, haunter_eclipse: 1 }, { hooks: ['light_dependency'] })), { hover: 2 }),
+    sprite: { silhouette: 'winged', palette: 'rubber', scale: 4, eyes: 3, wings: 2, glow: 'magenta' }, model: { asset: 'haunter_of_the_dark', over: 1 }, // a blur of denser blackness smoking at its edges, two black wings, one three-lobed eye shut until it strikes (2026-12-07, docs/creature_models/haunter_of_the_dark.md)
+    ...scripted('boss', phases(ph(1, { haunter_stoop: 2, haunter_talon: 1, haunter_snuff: 1, haunter_foetor: 1 }, { hooks: ['light_dependency'], arena: 'lamps' }), ph(0.5, { haunter_stoop: 2, haunter_talon: 1, haunter_snuff: 2, haunter_wingbeat: 1, haunter_eclipse: 1 }, { hooks: ['light_dependency'] })), { hover: 2 }),
     stats: st(1050, 260, 40, 4.6, 4, 10), weak: ['light'], drops: { echoes: 4000 }, insightOnSight: 2,
   },
   {
@@ -183,8 +183,8 @@ export const NAMED = tier('named', [
   },
   {
     id: 'terrible_old_man', name: 'The Terrible Old Man', source: 'The Terrible Old Man', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 1.8, eyes: 2, gear: ['brim', 'beard', 'cane'] },
-    ...scripted('caster', phases(ph(1, { summon: 2, oldman_bottle: 1, oldman_cutlass: 1 }, { summons: ['moon_bog_wraith'] }), ph(0.5, { summon: 1, oldman_pendulums: 1, oldman_fog: 1, oldman_shipmates: 1 }, { summons: ['moon_bog_wraith'] }))),
+    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 1.8, eyes: 2, gear: ['brim', 'beard', 'cane'] }, model: { asset: 'terrible_old_man', over: 0.18 }, // tall and lean, stooped on his knotted cane (docs/creature_models/terrible_old_man.md)
+    ...scripted('caster', phases(ph(1, { summon: 2, oldman_tread: 1, oldman_cutlass: 1 }, { summons: ['moon_bog_wraith'] }), ph(0.5, { summon: 1, oldman_pendulums: 1, oldman_fog: 1, oldman_shipmates: 1 }, { summons: ['moon_bog_wraith'] }))),
     stats: st(1650, 80, 43, 2.4, 1.5, 6), drops: { echoes: 1500 }, insightOnSight: 1, // (round 97: health 1150 to 1850, a buff: the bot took 0.25 lives of him, the least of any early horror) (2026-11-29 calibration: health 1500 to 1650, damage 45 to 43; kept before Simon Orne in the order a person meets them)
   },
   {

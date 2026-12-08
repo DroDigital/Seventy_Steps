@@ -115,7 +115,12 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // The dream's beasts
   cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25),
   wamp: s('yelp', 'snarl', 'squeal', 'dieBreath', 0.85, 1),
-  winged_hybrid: s('raven', 'shriek', 'yelp', 'dieBreath', 0.8, 0.9),
+  // (2026-12-07, Phase 10, its own blows: the beak's snap, the beat of the wings as it flops down, the swipe of the webbed feet and the
+  // whip of the wing come round, the thud of the swoop, the splat of the retch and the shriek itself; the retch is heard rising in the
+  // gullet, the shriek begins as a crow's caw)
+  winged_hybrid: s('raven', 'shriek', 'yelp', 'dieBreath', 0.8, 0.9,
+    { festival_beak: 'snap', festival_flop: 'wings', festival_claw: 'swipe', festival_claw_2: 'whip', festival_swoop: 'thud', festival_retch: 'splat', festival_shriek: 'shriek' },
+    { festival_retch: 'gurgle', festival_shriek: 'raven' }),
   // (2026-12-02, its own blows: the piping, a breath drawing the body in, the bubbles as one is drawn under; the piping begins as a chorus and
   // the beckoning as a whisper)
   moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95,

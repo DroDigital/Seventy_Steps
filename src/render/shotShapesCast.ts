@@ -1,6 +1,6 @@
 /**
  * The shots of the cast and the conjured, and of what a sorcerer made or kept (round 69; data/shotForms.ts): globes and stars and
- * coils of light, stone and crystal, a torn page, a crooked knife, a pen, a flask, a phial, an urn. Each is in its own frame, flying toward
+ * coils of light, stone and crystal, a torn page, a crooked knife, a pen, a flask, a phial, an urn, a handful of salts. Each is in its own frame, flying toward
  * +z, about two units long. Render only: geometry.
  */
 
@@ -104,3 +104,12 @@ export const urn = (): THREE.BufferGeometry => {
     slab(0.06, 0.4, 0.05, HOT, [-0.2, 0.1, 0.74], [0, 0, -0.5]),
   ]);
 };
+
+/** Orne's salts (2026-12-07: his fan re-staged, "the Saltes"): a loose handful of grey grains strung out along its flight, each burning. */
+export const salts = (): THREE.BufferGeometry =>
+  solid(
+    [
+      [0, 0, 0.9], [0.3, 0.2, 0.5], [-0.35, 0.1, 0.4], [0.1, -0.3, 0.2], [-0.15, 0.35, 0], [0.35, -0.1, -0.2], [-0.3, -0.25, -0.3],
+      [0.15, 0.3, -0.5], [-0.1, 0, -0.75], [0.25, -0.2, -1], [-0.2, 0.15, -1.2],
+    ].map(([x, y, z], i) => gem(0.26 - i * 0.012, i % 3 ? PALE : HOT, [x, y, z], [1, 1, 1], [i, i * 0.7, 0])),
+  );

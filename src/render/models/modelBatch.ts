@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { FAR_READ } from '../../data/creatureFx';
+import { FAR_READ, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
@@ -82,6 +82,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   material.uniforms.uMap.value = page;
   material.uniforms.uBones.value = bones;
   material.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
+  material.uniforms.uSmoke.value = SMOKE_EDGE[model.id] ?? 0; // an edge of smoke (data/creatureFx.ts)
   const own = deathKey(model.id);
   material.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
   const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)

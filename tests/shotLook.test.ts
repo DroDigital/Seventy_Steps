@@ -115,4 +115,12 @@ describe('shot bodies', () => {
       expect(box.max.z, form).toBeGreaterThan(0);
     }
   });
+
+  it("draws a blow's own shot by the move it was loosed in: Orne's fan his salts, Hutchinson's lights each their own colour (2026-12-07)", () => {
+    expect(shotLook('simon_orne').form).toBe('urn');
+    expect(shotLook('simon_orne', false, 'orne_fan').form).toBe('salts');
+    const hues = ['hutchinson_bolt', 'hutchinson_bolt_2', 'hutchinson_fan'].map((m) => shotLook('edward_hutchinson', false, m).color.join());
+    expect(new Set(hues).size).toBe(3);
+    expect(hues).not.toContain(shotLook('edward_hutchinson').color.join());
+  });
 });

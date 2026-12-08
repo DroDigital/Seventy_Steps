@@ -19,7 +19,7 @@ import { stooped } from '../../systems/hurt';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
-import { FAR_READ, MODEL_EYES, UNSEEN } from '../../data/creatureFx';
+import { FAR_READ, MODEL_EYES } from '../../data/creatureFx';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -246,7 +246,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (struck) {
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
         gore.fill(struck, rows, o);
-        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / UNSEEN.shimmer), rows, o);
+        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / unseen.body), rows, o);
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
       stats.drawn++;

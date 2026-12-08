@@ -2129,3 +2129,30 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - Not fixed, not quick: the arena's moon palette turning the priest's robe violet; the hybrid's far stage (a repaint, not a morph);
   the priest's stole (paint, not on bones); the Horror's soft page. Ephraim's strike picture still shows her old keys (the browser
   crashed under load while retaking it).
+
+## 2026-12-08, Phase 10a built (the winged hybrid, the Haunter of the Dark, the Terrible Old Man, Simon Orne, Edward Hutchinson)
+- **Struck where it is drawn, hovering too** (the author's rule of 2026-12-07, "the Hitboxes should only be exactly where the body
+  is"): `systems/hurtParts.ts` raises a body's baked parts by `hoverOf(brain)` (`partsNow`, `partsGap`). Bodies that keep their
+  capsule are unchanged. The Haunter hangs 0.8 m lower in its clips than its 2 m hover, so its lowest part is 3 cm off the ground
+  and a blade still reaches it; `tests/hurtHover.test.ts`.
+- The winged hybrid walks: `fliesIn: []` (the tale has them flop along the ground), aloft only in its swoop (where `combat.ts`
+  already lets a blade pass under it); so its module's `HOVER = 0`. Its grab plays as a lunge; `close()` widened to a leap that
+  closes the ground; `festival_claw_2` height 0.8 → 0.55 and arc [60, −40] → [60, 10] so the feet reach it; the retch's `carrion`
+  shot; squared to face ahead by hand. Each marked for the author to overturn.
+- The Haunter, made in code (no Tripo): the foetor's radius 2.2 (2.67 compiled), so it can be left before a second tick, drawn in
+  the miasma grey (the tale gives it no colour); the jelly kin to every lobe; the eye ×1.6 so it reads at 11 m; its gaits mark the
+  wing beats `down`/`up`; `SMOKE_EDGE` empty in the demo; it arrives with `does: 'arrive'` at 1.35 s.
+- The Old Man's cane bone is aimed by its tip anchor; his arrive cue; his eye hollows shaded. `oldman_pendulums` marks its volley
+  `loose` (the frame the game looses the bolts), not `cast`.
+- Hutchinson's cloak hem is flared in the mesh, not keyed: keyed skirts clear the self-hit bake but push the game's cloth into the
+  legs (`modelDrapeBuilt`). A positive pitch on a drape tail swings it backward. His run is shorter and less crouched, his walk's
+  stride 1.0 m, his lunge sinks less; his and Orne's speak and idle head motions were widened so no clip reads as another's.
+- Two shared fixes: `tools/creatures/uv_charts.py` sets every chart apart on the unpacked page (single-triangle charts that shared a
+  corner were merged and scaled together: the Old Man's density read 3.96); `tools/creatures/paint.py` gives an empty lit palette
+  entry an unlit alpha instead of NaN.
+- Two creatures are one clip only if they share at least three moving bones by name (`SHARED_LEAST`, `tests/modelClips.ts`) and lie
+  nearer than half the larger one's own motion: the Haunter's barely moving `root`/`hood` matched every clip of Hutchinson's, and
+  its idle the Unnamable's, by under a degree. A `by` naming a plural (`feet`) is met by both its sides.
+- The hurt bake reads a model at quarter frames when half frames leave its fastest end more than 1.5 × its bound off the chord
+  between two keys (`hurt_bake.mjs`; the shape's `sub` is 4): the Old Man's cane crosses about a metre a frame in
+  `oldman_cutlass_3`. Every other model is unchanged.

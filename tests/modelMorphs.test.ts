@@ -66,7 +66,7 @@ describe('a soft body', () => {
   });
 
   it('a body without morphs reads none and its poses weigh none', () => {
-    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'innsmouth_hybrid.s7m'].includes(f))) { // (the two soft bodies, and the hybrid's lantern put away once thrown)
+    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'haunter_of_the_dark.s7m', 'innsmouth_hybrid.s7m'].includes(f))) { // (the three soft bodies, and the hybrid's lantern put away once thrown)
       const m = read(f.slice(0, -4));
       expect(morphNames(m)).toEqual([]);
       expect(morphOffsets(m, 0)).toEqual([]);

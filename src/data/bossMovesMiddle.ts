@@ -1,6 +1,6 @@
 /**
  * The own blows of the waking world's middle horrors (2026-11-24; data/bossMoveKit.ts): Providence, Dunwich, Vermont and the shore,
- * of data/bossPunish.ts's middle band, and the Things in Curwen's Pits. Hutchinson's castle and the bat's teeth, Orne's rapier and his
+ * of data/bossPunish.ts's middle band, and the Things in Curwen's Pits. Hutchinson's castle and his step out of the dark, Orne's sword and his
  * conjuring circle, Lilith's embrace and the water under Red Hook, the Shunned House's mould and nitre, Curwen's Formula and salts,
  * Wilbur's feelers, the Dunwich Horror's tread and its cry, the Whisperer's machines, and the eye and rope of Martin's Beach.
  */
@@ -9,25 +9,25 @@ import { link, own, type OwnTable } from './bossMoveKit';
 
 export const MIDDLE_MOVES = {
   edward_hutchinson: {
-    hutchinson_bolt: own('projectile', { windup: 34, recovery: 12, follow: 'hutchinson_bolt_2' }, 'Two bolts, one on the heels of the other. Step off the line, and stay off it.'),
-    hutchinson_bolt_2: link('projectile', { windup: 14, power: 0.6 }),
-    hutchinson_bat: own('teleport', { windup: 26, follow: 'hutchinson_fangs' }, 'He comes out of the air beside you, teeth first. Guard, or roll as he lands.'),
-    hutchinson_fangs: link('bite', { windup: 16, reach: 1.2, lunge: 1, power: 1.1 }),
-    hutchinson_castle: own('eruption', { windup: 30, marks: { pattern: 'rain', look: 'flame', count: 6, ring: [0, 6], delay: 44 } }, 'His castle falls about you in fire and stone. Keep moving between the marks.'),
-    hutchinson_fan: own('projectile_fan', { windup: 42, bolts: { count: 4, spread: 30, speed: 12 } }, 'Four bolts, close together. Step wide of the whole of it.'),
-    hutchinson_ray: own('beam', { windup: 60, shot: 26 }, 'He takes long aim. When the line is drawn, do not be on it.'),
-    hutchinson_arc: own('sweep_beam', { windup: 44, sweep: { arc: [110, -40], length: 18, width: 0.6 } }, 'The beam sweeps from his right, far past you. Roll through it toward where it began.'),
+    hutchinson_bolt: own('projectile', { windup: 34, recovery: 12, follow: 'hutchinson_bolt_2', by: 'handR', from: 'palmR' }, 'Two bolts, one on the heels of the other. Step off the line, and stay off it.'),
+    hutchinson_bolt_2: link('projectile', { windup: 14, power: 0.6, by: 'handL', from: 'palmL' }),
+    hutchinson_bat: own('teleport', { windup: 26, follow: 'hutchinson_fangs', by: 'cloak' }, 'He steps out of the dark beside you, his hand at your throat. Guard, or roll as he comes.'), // re-staged 2026-12-07 (docs/CREATURE_REVIEWS.md §18): no bat, no teeth
+    hutchinson_fangs: link('bite', { windup: 16, reach: 1.2, lunge: 1, power: 1.1, by: 'handR', from: 'nailsR' }),
+    hutchinson_castle: own('eruption', { windup: 30, marks: { pattern: 'rain', look: 'flame', count: 6, ring: [0, 6], delay: 44 }, by: 'handR' }, 'His castle falls about you in fire and stone. Keep moving between the marks.'),
+    hutchinson_fan: own('projectile_fan', { windup: 42, bolts: { count: 4, spread: 30, speed: 12 }, by: 'handR', from: 'palmR' }, 'Four bolts, close together. Step wide of the whole of it.'),
+    hutchinson_ray: own('beam', { windup: 60, shot: 26, by: 'handR', from: 'palmR' }, 'He takes long aim. When the line is drawn, do not be on it.'),
+    hutchinson_arc: own('sweep_beam', { windup: 44, sweep: { arc: [110, -40], length: 18, width: 0.6 }, by: 'handR', from: 'palmR' }, 'The beam sweeps from his right, far past you. Roll through it toward where it began.'),
   },
   simon_orne: {
-    orne_salts: own('projectile', { bolts: { count: 2, spread: 6, speed: 12, radius: 0.35 } }, 'Two jars of salts, thrown close together. Step well off their line.'),
-    orne_thrust: own('sweep', { windup: 18, arc: [10, -10], reach: 1.8, radius: 0.55, lunge: 0.8 }, "A duellist's thrust, straight and far. Step aside, not back."),
-    orne_riposte: own('combo', { windup: 26, arc: [40, -40], follow: 'orne_riposte_2' }, 'He parries the air, ripostes, and cuts. Guard the riposte; roll the cut.'),
-    orne_riposte_2: link('combo_2', { windup: 12, arc: [0, 0], reach: 1.7, lunge: 1, follow: 'orne_riposte_3' }),
-    orne_riposte_3: link('combo_3', { windup: 26, arc: [90, -90], reach: 1.4, radius: 0.6, lunge: 0.6 }),
-    orne_fan: own('projectile_fan', { windup: 44, bolts: { count: 5, spread: 36, speed: 12 } }, 'Five bolts in a narrow fan. Go round it, not through it.'),
+    orne_salts: own('projectile', { bolts: { count: 2, spread: 6, speed: 12, radius: 0.35 }, by: 'handL', from: 'palmL' }, 'Two jars of salts, thrown close together. Step well off their line.'),
+    orne_thrust: own('sweep', { windup: 18, arc: [10, -10], reach: 1.8, radius: 0.55, lunge: 0.8, by: 'sword', from: 'swordTip' }, "A duellist's thrust, straight and far. Step aside, not back."),
+    orne_riposte: own('combo', { windup: 26, arc: [40, -40], follow: 'orne_riposte_2', by: 'sword', from: 'swordTip' }, 'He parries the air, ripostes, and cuts. Guard the riposte; roll the cut.'),
+    orne_riposte_2: link('combo_2', { windup: 12, arc: [0, 0], reach: 1.7, lunge: 1, follow: 'orne_riposte_3', by: 'sword', from: 'swordTip' }),
+    orne_riposte_3: link('combo_3', { windup: 26, arc: [90, -90], reach: 1.4, radius: 0.6, lunge: 0.6, by: 'sword', from: 'swordTip' }),
+    orne_fan: own('projectile_fan', { windup: 44, bolts: { count: 5, spread: 36, speed: 12 }, by: 'handL', from: 'palmL' }, 'A handful of his salts flung in a narrow fan, burning as they fly. Go round it, not through it.'), // re-staged 2026-12-07 (docs/CREATURE_REVIEWS.md §17): salts, not bolts
     orne_vanish: own('teleport', { windup: 28, follow: 'orne_thrust' }, "He steps out of Salem's past at your side and thrusts. Step aside as he lands."),
-    orne_circle: own('eruption', { windup: 30, marks: { count: 6, ring: [2.8, 3.2], delay: 44, radius: 1.2 } }, 'A conjuring circle is drawn about you, and you are in it. Get out before it burns.'),
-    orne_flasks: own('mortar', { bolts: { count: 3, spread: 40 }, pool: { radius: 1.3 } }, 'Flasks thrown high over any cover. Leave where they fall, and the fire after.'),
+    orne_circle: own('eruption', { windup: 30, marks: { count: 6, ring: [2.8, 3.2], delay: 44, radius: 1.2 }, by: 'sword', from: 'swordTip' }, 'A conjuring circle is drawn about you, and you are in it. Get out before it burns.'),
+    orne_flasks: own('mortar', { bolts: { count: 3, spread: 40 }, pool: { radius: 1.3 }, by: 'handL', from: 'palmL' }, 'Flasks thrown high over any cover. Leave where they fall, and the fire after.'),
   },
   lilith: {
     lilith_embrace: own('grab', { windup: 26, reach: 1.6, arc: [60, -60] }, 'Her embrace is wide. Roll back out of it as soon as she opens her arms.'),

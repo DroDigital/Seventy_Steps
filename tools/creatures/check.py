@@ -145,7 +145,7 @@ def main():
                     for f in range(hit['window'][0], hit['window'][1] + 1):
                         wq, wp = sk.world({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
                         arc = np.radians(hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * (f - hit['window'][0]) / span)
-                        centre = np.array([-np.sin(arc) * hit['reach'], hit['height'], np.cos(arc) * hit['reach']])  # (its right is -x: yaw 0 faces +z, right = (-cos, sin))
+                        centre = np.array([-np.sin(arc) * hit['reach'], hit['height'] - getattr(mod, 'HOVER', 0.0), np.cos(arc) * hit['reach']])  # (its right is -x: yaw 0 faces +z, right = (-cos, sin); a body drawn `HOVER` up strikes that much lower in its own frame)
                         near = 9.0
                         for anchor in anchors:
                             bone, at = mod.ANCHORS[anchor]

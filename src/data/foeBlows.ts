@@ -109,7 +109,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   martense_degenerate: blow('rake', 'snap', 'ash', [0xf0e6c5, 0xb2674b, 0x572338]), // mutated cannibals, claws: a quick rake, ash; burnt sienna to wine
   exham_troglodyte: blow('jaws', 'pulse', 'ash', [0xd5e7f0, 0xbdb39f, 0x515734]), // the priory's cannibals, bite and grab: jaws in two beats, ash; bone to dark moss
   rat_swarm: blow('dash', 'flutter', 'down', [0xc5f0ca, 0x62a89f, 0x473a20]), // nips: ticks, fluttering, fur; phosphorescent teal to filth brown
-  winged_hybrid: blow('crescent', 'flutter', 'down', [0xc5cff0, 0x9673c7, 0x57234a]), // the Festival's not-quite-birds, grab and dive: a crescent of wing, down; lilac to dark magenta
+  winged_hybrid: blow('crescent', 'flutter', 'down', [0xc5cff0, 0x9673c7, 0x57234a]), // the Festival's not-quite-birds (its own blows since 2026-12-07, OWN_BLOWS): a crescent of wing, down; lilac to dark magenta
   moon_bog_wraith: blow('plume', 'bloom', 'frost', [0xc5f0e9, 0x88a6d1, 0x382357], 'swirl'), // bog-mist and moonlight, it roars and grabs: a plume blooming, a swirl, frost; moon-blue to violet
   curwen_pit_thing: blow('splat', 'pulse', 'ichor', [0xf0c5c8, 0xb26ba7, 0x572327], 'lash'), // a half-formed horror in the pits, grab and tentacle: a splat in two beats, a lash; orchid to old blood
   voice_in_the_tomb: blow('plume', 'settle', 'ash', [0xd5ebf0, 0xa59cb8, 0x533057], 'swirl'), // a voice from the open tomb, and the gases that rush from it: a plume of ash settling, a swirl; ash-lilac to plum
@@ -199,6 +199,15 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     order_call: mine('dagon_priest', 'sigil', 'settle', 'brine', 'swirl'), // the charm dropped with prayers: the sign settling into the water
     order_chant: mine('dagon_priest', 'sigil', 'pulse', 'mote', 'swirl'), // the Order's howling: the creature's own line, as it was drawn
     order_rite: mine('dagon_priest', 'ripple', 'bloom', 'brine', 'sigil'), // the sea rising under the feet: a ring swelling, sea-water, the sign
+  },
+  winged_hybrid: { // (2026-12-07, Phase 10)
+    festival_beak: mine('winged_hybrid', 'jaws', 'snap', 'none'), // the hooked beak tearing once
+    festival_flop: mine('winged_hybrid', 'ripple', 'settle', 'down', 'crescent'), // its weight flopped down: a ring on the ground, black feathers settling, the wings' arc
+    festival_claw: mine('winged_hybrid', 'rake', 'snap', 'dust'), // the webbed feet raked forward in a hop: grit kicked up
+    festival_claw_2: mine('winged_hybrid', 'crescent', 'drag', 'none'), // the wing come round, the wrist-claw's arc laid along it
+    festival_swoop: mine('winged_hybrid', 'ripple', 'flutter', 'down'), // down from the air feet first: a ring, and the feathers drifting
+    festival_retch: mine('winged_hybrid', 'splat', 'settle', 'ichor'), // the buzzard's retch: a foul blot sinking where it lands
+    festival_shriek: mine('winged_hybrid', 'swirl', 'pulse', 'down', 'plume'), // the shriek: a ring in two beats, a breath at the beak
   },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)

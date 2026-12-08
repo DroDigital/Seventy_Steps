@@ -75,4 +75,13 @@ export const FR_BLOWSFOES: StoryTable = {
     "The Order's howling takes the mind. Put a wall between you, or strike the singer quiet.": "Le hurlement de l'Ordre prend l'esprit. Mettez un mur entre vous, ou faites taire le chanteur.",
     "It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.": "Il pointe, et la mer monte sous vos pieds un instant plus tard. Quand le sol s'assombrit, quittez-le.",
   },
+  winged_hybrid: {
+    "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "Le long cou nu se détend et le bec crochu déchire une fois. Parez-le ; il est rapide, pas lourd.",
+    "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Il se hisse sur ses deux ailes et laisse s'abattre tout son poids sur vous. Roulez hors de dessous quand les ailes montent.",
+    "It hops and the webbed feet rake at you, then a wing comes round, the claw at its wrist. Guard the feet; roll the wing.": "Il sautille et ses pieds palmés vous griffent, puis une aile revient, la griffe à son poignet. Parez les pieds ; roulez sous l'aile.",
+    "The wing comes round after the feet, the hooked claw at its wrist, a breath late. Roll it, then strike.": "L'aile revient après les pieds, la griffe crochue au poignet, un souffle plus tard. Roulez, puis frappez.",
+    "It beats up heavily and comes down on you feet first. A shot brings it down; else roll as it drops.": "Il s'élève à lourds battements et retombe sur vous les pieds en avant. Un tir l'abat ; sinon roulez quand il descend.",
+    "Its neck pumps and it throws up a foul mess at you, which lies a while where it falls. Keep moving, and keep out of it.": "Son cou se contracte et il vous vomit une bouillie immonde, qui reste un moment où elle tombe. Bougez, et n'y marchez pas.",
+    "It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, or strike it quiet.": "Il déploie ses ailes et hurle, un son dont nul cerveau sain ne se souviendra. Mettez de la pierre entre vous, ou faites-le taire.",
+  },
 };

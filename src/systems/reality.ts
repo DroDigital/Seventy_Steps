@@ -113,10 +113,14 @@ const petrify: HookStep = (g, fights) => {
   g.events.emit('Died', { entity: g.player.id, killer: seer[0], at: { ...c.transform.get(g.player.id)!.pos } });
 };
 
+const wasLit = new WeakMap<Fight, boolean>(); // (a cue to its body only, not kept in a save)
+
 const lightBound: HookStep = (g, fights) => {
   for (const [e, f] of fights) {
     const h = g.ecs.c.health.get(e)!;
     const lit = litNear(g, f, e);
+    if (lit && !wasLit.get(f)) g.events.emit('BodyAct', { entity: e, act: 'flinch' }); // the light finds it: its body shrinks from it (a model's `flinch`, render/models/modelPlayer.ts)
+    wasLit.set(f, lit);
     h.ward = (h.ward ?? 1) * (lit ? REALITY.inLight : REALITY.inDark); // on top of any signature's (bossFight.ts clears it each step)
     if (lit) h.hp = Math.max(1, h.hp - REALITY.lightBurn / SIM.hz);
   }

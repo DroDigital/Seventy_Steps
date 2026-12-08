@@ -213,7 +213,7 @@ def to_palette(rgb, glow, colours=128):
         lpal = np.array(lq.getpalette(), np.uint8).reshape(-1, 3)
         lidx = np.array(lq).ravel()
         base = len(palette)
-        palette += [(*lpal[k], int(np.clip(glow[lit][lidx == k].mean() * 255, 0, 255))) for k in range(int(lidx.max()) + 1)]
+        palette += [(*lpal[k], int(np.clip(glow[lit][lidx == k].mean() * 255, 0, 255)) if (lidx == k).any() else 0) for k in range(int(lidx.max()) + 1)]  # (an entry the cut left empty: unlit)
         idx[lit] = base + lidx
     return np.array(palette, np.uint8), idx.astype(np.uint8)
 

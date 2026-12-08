@@ -1,6 +1,6 @@
 # The Terrible Old Man
 
-Phase 10 on paper (2026-12-07; docs/CREATURE_REVIEWS.md §16): his sheet, not built. A horror of Providence, the thirteenth met
+Phase 10 (2026-12-07; docs/CREATURE_REVIEWS.md §16): his sheet, and his model as built (below). A horror of Providence, the thirteenth met
 (`src/data/entities/named.ts`, `caster`, standing 24), fought in the bottle room of the Old Captain's House in Kingsport
 (`src/data/lairs.ts`); he calls the moon-bog wraith (already modelled). His blows' data `src/data/bossMovesFirst.ts`; their review and
 the decisions are §16 and "Decided (2026-12-07, Phase 10)". His recorded lines (§1) are not changed.
@@ -79,3 +79,97 @@ hand into its part. The prompt (to be sent exactly; key `s10-terrible-old-man-a-
 
 Negative prompt: `cartoon, wizard, robe, pointed hat, hat, cap, pirate, eyepatch, parrot, hook hand, peg leg, smiling, friendly,
 Santa, muscular, armor, sword, base, pedestal`
+
+## How he was made (Phase 10, 2026-12-07)
+
+**Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, the prompt and negative prompt above exactly; then a biped rig): one
+generation and one rig.
+
+- `s10-terrible_old_man-a-20261207` (task `01a25269-a1dc-7a99-8eb1-11a0dd97b339`): **chosen.** A tall, lean old man in an A-pose, the
+  long white hair falling from a bald crown to the shoulders, a long white beard, the face lined and thin, yellow-orange eyes; a long
+  dark double-breasted coat to below the knee, worn through in holes, brass buttons, over a beige-grey waistcoat and shirt, a belt,
+  breeches and tall dark boots; a knotted twisting cane in the right hand, its foot on the ground. His right eye came darker than his
+  left, hardly yellow.
+- Its rig: `s10-terrible_old_man-a-rig-20261207` (task `01a2526d-0718-7f0d-b2c4-9a0068410c2f`). (The keys carry the brief's `s10-`
+  and the creature's id, not the sheet's `s10-terrible-old-man-a-<date>`.)
+
+![the candidate as Tripo made it, front and side](terrible_old_man_candidate.png)
+
+**Changes by hand**:
+
+1. **The skeleton** read from Tripo's rig into the biped kit (`J`, `tripo.Body.frame`), the skin Tripo's weights; the fingers read from
+   his left hand alone (the right's close on the cane); the **jaw** (the hinge before the ears, the chin in the beard) added by hand,
+   taking the lower lip, the chin and the beard that hangs from it.
+2. **The cane**, which Tripo's rig bound to the right hand's fingers, made a bone of its own (`cane`) held in that hand, its points
+   given to it by their nearness to its line (`terrible_old_man_body.py`); `solve` turns it in his grip as little as it must to point
+   at a `tip` channel, so its foot is set where he puts it and the hand above it moves (no flip as the hand turns over).
+3. **The coat's skirts** taken off the thighs Tripo bound them to and hung on the garment's eight columns as Ephraim Waite's overcoat
+   (`drape.py`), the breeches left on the legs; the legs' capsules a lean man's legs in breeches and boots within the coat.
+4. **The page**: Tripo's own colours, but for his right eye, painted from his left mirrored, and both irises brought to a dull old
+   yellow about a dark pupil, with a faint light of their own (`terrible_old_man_paint.py`).
+5. **The carriage**: stooped over the cane (`CARRY`), the head brought up to look out from under the brow; the cane's head carried
+   before his right hip, its foot on the ground; the left hand half closed at his side.
+6. **The mesh**: Tripo's HD body welded and collapsed by our own decimation to a horror's budget.
+
+**Numbers**: 14,000 / 6,800 / 3,000 triangles over three levels; 46 bones (the biped kit's, the coat's sixteen,
+the jaw and the cane); a 1024 px page, 271 texels to the metre, 35% of it used, every triangle 0.64 to 1.67 of the median; 1,966,628
+bytes; 21 clips. His hurt shape is baked from the model (`hurt_bake.mjs terrible_old_man`: 43 capsules, 15 clips).
+
+## Clips
+
+`idle` (480 frames: the stoop, a thin breath, the weight on the cane, the left hand shaking at his side, the head turning slowly to
+look and the mouth working a little in the beard),
+`walk` (short steps on the cane, its foot set down with the left foot and left behind as he goes on, the stoop rocking over each
+foot), `run` (bent low and too quick for what he seems, the cane carried off the ground ahead: in the game a step aside, `evade`, plays
+it), `turn`, four hurts, `speak` (the jaw working in the
+beard), `stagger` (rocked back onto the cane, the head coming back at once to what struck him), `death` (he does not die: a step back
+and down onto the cane, both hands on its head, bowed and still, held while the fog takes him), `arrive` (150 frames, bid by his scene,
+`data/cutscenesMore.ts`: bent over a bottle at his left, the mouth working, as one who talks to his bottles; he turns his head, lifts it
+and smiles), `phase` (120 frames: the stoop let go, the tall lean man drawn up over the cane, then the stoop again), and his eight
+blows. `guardBreak` and `parried` play `stagger`; `evade` plays `run` (`BORROWS`).
+
+## His blows (as built)
+
+| move | frames | what he does | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `oldman_cutlass` | 45 | the cane drawn back to his left and swung round to his right, low and level | reach 1.3 m, radius 0.5 m, arc 90..-90, 33 to 39 | `caneTip`, `caneMid` | 28 cm inside |
+| `oldman_cutlass_2` | 32 | back again, right to left | reach 1.3 m, radius 0.5 m, arc -90..90, 18 to 24 | `caneTip`, `caneMid` | 27 cm inside |
+| `oldman_cutlass_3` | 82 | a long sweep low across, and held | reach 1.4 m, radius 0.6 m, arc 120..-120, 26 to 31 | `caneTip`, `caneMid` | 23 cm inside |
+| `oldman_tread` | 96 | he leans on the cane and taps it, the tread runs out from it on 42 | a thin quake ring (`by: 'cane'`) | | none |
+| `oldman_shipmates` | 90 | he strikes the floor with the cane on 34 | the marks about the investigator (`by: 'cane'`) | | none |
+| `oldman_fog` | 51 | three taps of the cane, and he is behind you on 30 | (`by: 'cane'`) | | none |
+| `summon` | 85 | the left hand lifted as with a bottle, and the mouth working, on 40 | the wraith | | none |
+| `oldman_pendulums` | 99 | the left hand held out to the bottles, on 48 | the pendulums (`by: 'handL'`) | | none |
+
+## Invented in the build (to the list above)
+
+6. **The cane on a bone of its own** and set down where he walks; its tapping for the fog and its stroke for the shipmates.
+7. **The arrival** (bent over a bottle, turning, the smile), **the bow onto the cane** where he would die, and the shaking of the hands.
+8. **The eyes' dull yellow and faint light**, the right painted from the left.
+
+## Proof
+
+Photographed in the game (`tools/creature_shots.mjs`, 2026-12-08), the model on the left, his old sprite on the right, the
+investigator in frame by lantern:
+
+![four sides and two quarters by moon](terrible_old_man_turn_moon.png)
+![the same by the investigator's lantern](terrible_old_man_turn_lantern.png)
+![each blow on a frame it strikes, with --volumes: his baked parts (green) and the game's volumes: cutlass, fog, pendulums, shipmates, tread](terrible_old_man_strike.png)
+![motion strips: walk; the cutlasses (0, 20, 33, 45, 60, 75, 90); the shipmates (0, 20, 34, 45, 60); his fall (0, 20, 40, 60, 90)](terrible_old_man_motion.png)
+
+**Look passes**: (1) he reads as himself at a glance, tall and stooped on the knotted cane, the long dark coat, the white hair and
+beard; but by lantern his face, hair and beard ran into one white, no eye in it. (2) A shadowed hollow put about each eye under the
+white brows (`terrible_old_man_paint.py`, `SOCKET`): close to, the yellow eyes sit in dark; at four metres by lantern the face is
+still mostly white, his eyes a pixel (see below). The cutlass strip carries the cane round in its three cuts; the walk is an old
+man's, the cane put down with the right foot.
+
+## What I could not judge
+
+- **His height.** The sheet asks about 1.75 m stooped and about 1.9 m straightened; the body Tripo made stands 1.8 m straight (`GROWN`),
+  about 1.76 m stooped. His straightening in the second phase is only the `phase` act: the model player has no per-phase carriage, so
+  in the second phase he stoops again, and his hands still shake.
+- **The coat** is open in front, as Tripo made it; its skirts hang as cloth, but how they swing in a fight I saw only in strips.
+- **The cutlasses' glint** along the cane's arc is the game's own (`by: 'cane'` on the blows); I did not see it played.
+- **His eyes at a distance**: by lantern, four metres off, the white of his face, hair and beard is lit almost flat; the eyes and
+  their hollows read only close to.
+- **Motion in play**: frame strips and stills only, no played fight.

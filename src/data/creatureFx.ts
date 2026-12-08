@@ -73,6 +73,13 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
 };
 
 /**
+ * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in
+ * streaming tatters, the more in the lantern's light. The Haunter (2026-12-07): "a great spreading blur of denser blackness ...
+ * something like a formless cloud of smoke", and light is what it cannot bear.
+ */
+export const SMOKE_EDGE: Readonly<Record<string, number>> = __DEMO__ ? {} : { haunter_of_the_dark: 0.55 }; // (none in the demo, which has no Haunter)
+
+/**
  * By form: the colour (0..1) of a model's eyes in the dark, where its tale gives them a colour its painted frames do not (2026-12-04, the
  * author: "don't invent anything"), in place of REVIEWED_GLINTS' (measured off the frames); `null`: none. The glint itself is the game's.
  */
