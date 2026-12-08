@@ -49,6 +49,7 @@ export interface Beat {
   rise?: number; // the investigator gets up from the knee, over this many seconds (0: as fast as they would in play)
   kneel?: boolean; // the investigator goes down on one knee before the Elder Sign the scene is at; the scene's end has them up again (round 55: the herald's)
   act?: string; // the scene waits here until E (or the pad's A) does this; the beat itself plays as the word resumes (round 98)
+  does?: string; // the target's body does this act of its own: a model's clip of that name, laid over what it plays (2026-12-04; render/models/modelPlayer.ts `act`)
   hand?: 'close' | 'open'; // the investigator's right hand, on the silver key
   voice?: { by: string; text: string }; // a line said aloud by `boss:<id>` (data/speechLines.ts; the voices): its recording plays
 }

@@ -1,0 +1,51 @@
+/**
+ * The budgets of the standard enemies' own movesets (tests/foeMovesets.test.ts): the shared blows each struck before, what its own may weigh,
+ * and the jobs done now by a blow built on another. Kept apart so the test stays under 300 lines (2026-12-07, Phase 9).
+ */
+import type { AttackId, LibraryId } from '../src/data/schema';
+
+/** The shared blows each creature struck before its own were written: the jobs its own set does, and the budget it shares. */
+export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
+  ghoul: ['bite', 'sweep', 'lunge', 'combo'],
+  reanimated_corpse: ['grab', 'sweep'], // (2026-12-02, Phase 3)
+  cthulhu_cultist: ['sweep', 'lunge', 'combo'],
+  exham_troglodyte: ['bite', 'grab'],
+  rat_swarm: ['bite'],
+  moon_bog_wraith: ['roar', 'grab'],
+  being_from_beyond: ['grab', 'tentacle_burst'],
+  deep_one: ['sweep', 'lunge'], // (2026-12-07, Phase 9)
+  innsmouth_hybrid: ['sweep', 'grab', 'combo'],
+  dagon_priest: ['projectile', 'summon', 'roar'],
+};
+
+/**
+ * What each set's blows may weigh in all, their powers summed (2026-12-02, Phase 3, the lead's call: the brief's "its total threat stays" is
+ * what a lone one and a pack take in a minute, measured in docs/creature_models/movesets_phase3.md, not the old blows' sum). Where five or six
+ * blows now do what two or three did, each is lifted near the blow it replaced, none past the shared blow it is built on; the rest weigh what
+ * their old blows did.
+ */
+export const WEIGHS: Readonly<Record<string, number>> = {
+  ghoul: 6.3, // as its bite, sweep, lunge and chain of three
+  reanimated_corpse: 3.75, // its grab and sweep had 2.4
+  cthulhu_cultist: 6.5, // its sweep, lunge and chain of three had 5.4 (its two blows from afar are cries since 2026-12-03, its tale's)
+  exham_troglodyte: 3.8, // its bite and grab had 2.3
+  rat_swarm: 0.9, // as its bite
+  moon_bog_wraith: 1.4, // as its roar and grab
+  being_from_beyond: 2.6, // as its grab and tentacles
+  deep_one: 4, // its sweep and lunge had 2.3 (2026-12-07, Phase 9: its sheet, as the troglodyte's went from 2.3 to 3.8)
+  innsmouth_hybrid: 5.5, // as its sweep, grab and chain of three
+  dagon_priest: 3.1, // its bolt had 0.9 and a summons: its close blows are new, and light (decided 2026-12-07, §15)
+};
+
+/**
+ * A job of the old blows done now by a blow built on another (decided 2026-12-07, Phase 9, docs/CREATURE_REVIEWS.md §15): the priest's bolt,
+ * which its tale does not give, is replaced by its rite, the sea rising under the feet (`great_mark`): the blow from afar on the body.
+ */
+export const DONE_BY: Readonly<Record<string, Readonly<Partial<Record<LibraryId, LibraryId>>>>> = { dagon_priest: { projectile: 'great_mark' } };
+
+/**
+ * A summons that is also heard (decided 2026-12-07, Phase 9, §15): the priest's lead charm is dropped "with the right kind o' prayers", and
+ * the prayers take a little of the mind, so it is a blow from afar (data/foePace.ts `fromAfar`). The engine carries both on one blow
+ * (data/attacks.ts `compileAttack`: its effect and its sanity); the library's summons takes none, so its toll is held to the roar's instead.
+ */
+export const HEARD: readonly AttackId[] = ['order_call'];

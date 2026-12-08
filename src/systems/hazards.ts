@@ -5,11 +5,12 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, type XZ } from '../core/geom';
+import type { XZ } from '../core/geom';
 import type { PoolDef } from '../data/moves';
 import { drift } from './clouds';
 import { hostiles, strike } from './combat';
 import { live } from './targets';
+import { onGround } from './hurtParts';
 import { foeDamage } from './cycles';
 import type { Combatant, Game } from './components';
 
@@ -23,7 +24,7 @@ export function spawnPool(g: Game, owner: Entity, faction: Combatant['faction'],
 }
 
 export function hazardSystem(g: Game): void {
-  const { hazard, transform, body } = g.ecs.c;
+  const { hazard, transform } = g.ecs.c;
   for (const [id, h] of hazard) {
     if (--h.life <= 0) {
       g.ecs.despawn(id);
@@ -34,8 +35,7 @@ export function hazardSystem(g: Game): void {
     h.next = h.tick;
     const at = transform.get(id)!.pos;
     for (const t of live(g, hostiles(g, h.faction, false, false))) {
-      const p = transform.get(t)!.pos;
-      if (distXZ(p, at) > h.radius + (body.get(t)?.radius ?? 0) * 0.5 || Math.abs(p.y - at.y) > 1.5) continue;
+      if (!onGround(g, t, at, h.radius, 1.5)) continue; // (where its parts stand over the pool, for a body that has them: hurtParts.ts)
       strike(g, h.owner, t, { damage: h.damage, enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true }, at);
     }
   }

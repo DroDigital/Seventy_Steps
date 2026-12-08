@@ -169,7 +169,7 @@ describe('signature mechanics (spec §3E)', () => {
     expect(lamps.every((l) => g.ecs.c.prop.get(l)!.lit)).toBe(true);
     expect(g.reality.hooks.has('light_dependency')).toBe(true);
     const changes = record(g, 'LampChanged');
-    for (let i = 0; i < 1800 && !changes.length; i++) steps(g, 1); // it dives, grabs, and snuffs the light
+    for (let i = 0; i < 60 * 120 && !changes.length; i++) steps(g, 1); // (2026-12-04: two minutes, from 30 s; it breathes after every third blow now, and its snuff is one blow in five: the first came after its fifteenth) it dives, grabs, and snuffs the light
     expect(changes[0]?.lit).toBe(false);
   });
 });

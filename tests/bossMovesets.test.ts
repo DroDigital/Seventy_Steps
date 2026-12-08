@@ -2,7 +2,9 @@
  * Every horror's moveset is its own (2026-11-24; asked: "make sure every boss has a unique attack-moveset because bossfights become repetitive
  * fast"). A horror strikes no blow another creature strikes (but the summons, whose servants are each its own), its blows are its own in what
  * they do (not one renamed: the shape of each, quantized so a frame or a hair does not count, is no other's), each chain runs on into the
- * horror's own next link, and every blow says how it is met.
+ * horror's own next link, and every blow says how it is met. 2026-12-02 (docs/CREATURE_MODELS.md §10: "shared blows end ... extend
+ * tests/bossMovesets.test.ts to every creature"): a standard enemy whose blows have been made its own (data/foeMoves.ts) is held to the
+ * same rules beside the horrors; what more is asked of it, and which are still on the shared blows, is tests/foeMovesets.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 import { ATTACKS, LIBRARY, compileAttack } from '../src/data/attacks';
@@ -18,6 +20,10 @@ const horrors: { id: string; def: EntityDef; script: boolean }[] = ENTITIES.flat
   ...(d.bossVariant?.bossScript ? [{ id: d.id, def: { ...d, bossScript: d.bossVariant.bossScript, behavior: { ...d.behavior, ...d.bossVariant.behavior } } as EntityDef, script: true }] : []),
 ]);
 const isHorror = (id: string): boolean => horrors.some((h) => h.id === id);
+/** The standard enemies whose blows are their own (2026-12-02), and with the horrors, everyone whose moveset is. */
+const converted = ENTITIES.filter((d) => !isHorror(d.id) && d.behavior.attacks.some((a) => a in OWN_SPECS));
+const fighters = [...horrors, ...converted.map((d) => ({ id: d.id, def: d, script: false }))];
+const isFighter = (id: string): boolean => fighters.some((h) => h.id === id);
 
 /** Every blow a creature strikes: its script's (or, with none, its list's), and the chains they run into. */
 function blowsOf(def: EntityDef, script: boolean): Set<AttackId> {
@@ -49,9 +55,14 @@ function shape(id: AttackId, depth = 0): string {
   });
 }
 
-describe("every horror's moveset is its own (2026-11-24)", () => {
-  const blows = new Map(horrors.map((h) => [h.id, blowsOf(h.def, h.script)]));
-  const common = ENTITIES.filter((d) => !isHorror(d.id)).flatMap((d) => [...blowsOf(d, false)]);
+describe("every horror's moveset is its own (2026-11-24), and every standard enemy's that has been given one (2026-12-02)", () => {
+  const blows = new Map(fighters.map((h) => [h.id, blowsOf(h.def, h.script)]));
+  const common = ENTITIES.filter((d) => !isFighter(d.id)).flatMap((d) => [...blowsOf(d, false)]);
+
+  it('a ghoul is among them, beside the horrors', () => {
+    expect(converted.map((d) => d.id)).toContain('ghoul');
+    expect(blows.get('ghoul')!.size).toBe(8); // six attacks, and the two later links of its chain
+  });
 
   it('a horror strikes no blow that another creature strikes, but its summons', () => {
     const struckBy = new Map<string, string[]>();
@@ -82,7 +93,7 @@ describe("every horror's moveset is its own (2026-11-24)", () => {
   });
 
   it('every horror has blows enough of its own, and a chain runs on into its own next link, never the library\'s', () => {
-    for (const [who, ids] of blows) if (horrors.find((h) => h.id === who)!.script) expect([...ids].filter((x) => !SHARED.includes(x)).length, who).toBeGreaterThanOrEqual(4);
+    for (const [who, ids] of blows) if (fighters.find((h) => h.id === who)!.script) expect([...ids].filter((x) => !SHARED.includes(x)).length, who).toBeGreaterThanOrEqual(4);
     for (const [id, s] of Object.entries(OWN_SPECS)) {
       if (LIBRARY[s.of].follow) expect(s.follow, `${id}, built on ${s.of}, names its own next link`).toBeDefined();
       if (s.follow) expect(OWNER[s.follow], `${id} runs on into ${s.follow}`).toBe(OWNER[id]);

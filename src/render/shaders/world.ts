@@ -13,10 +13,16 @@ import { PANE_GLSL } from '../paneLife';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { SHADOW_GLSL } from './shadow';
+import { FORM_FRAG, FORM_VERT } from './formRibbon';
+import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_VERT } from './skin';
+import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
+import { SPRITE_GRADE_GLSL } from './spriteGrade';
+import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
 import { WIND_GLSL } from './wind';
+import { TWITCH_GLSL } from './twitch';
 
 export { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 
@@ -31,7 +37,9 @@ uniform vec3 uGlowColor;
 uniform float uGlowRange;
 uniform float uFogNear;
 uniform float uFogFar;
+#ifndef CREATURE_MODEL
 uniform float uEmissive;
+#endif
 uniform vec2 uUvScale;
 uniform vec2 uUvScroll;
 
@@ -41,6 +49,7 @@ attribute float aEdge; // the share of the region beside's ground, toward the bo
 attribute float aSway; // metres this vertex is blown at the height of a gust: nothing at a trunk's foot, most at the tip of a bough or a blade (round 34)
 uniform float uWind;
 ${WIND_GLSL}
+${TWITCH_GLSL}
 uniform vec4 uBodies[${BODY_PUSH.slots}]; // round 80: x, feet y, z and radius of the bodies the grass parts for (render/bodyPush.ts)
 uniform sampler2D uTrample; // and the lane of stems laid down where one has gone, 64 x 64 texels wrapped (render/trample.ts)
 uniform vec4 uTrampleBox; // its centre cell, 1 / a cell's metres, the half-width in cells (0: none)
@@ -56,6 +65,15 @@ ${ELDRITCH_VERT}
 #ifdef FOLIAGE
 ${FOLIAGE_VERT}
 #endif
+#ifdef CREATURE_MODEL
+${SKIN_VERT}
+#endif
+#ifdef FIGURE_SKIN
+${FIGURE_SKIN_VERT}
+#endif
+#ifdef CREATURE_FORM
+${FORM_VERT}
+#endif
 
 varying vec2 vUv;
 varying vec3 vUvw;
@@ -70,8 +88,22 @@ varying float vEdge;
 
 void main() {
   vLocal = position / max(uBodyScale, 0.001);
+#ifdef CREATURE_MODEL
+  vec4 wp = vec4(0.0, 0.0, 0.0, 1.0); // a creature's model: placed in the world by its bones (shaders/skin.ts; docs/CREATURE_MODELS.md)
+  vec3 wn;
+#ifdef CREATURE_FORM
+  vForm = aForm;
+  skinBody(formParted(position, int(aRow + 0.5)), normal, wp.xyz, wn); // the bodiless: its ribbons parted where a blade passed, then shimmering (shaders/formRibbon.ts)
+  formShimmer(wp.xyz, wn);
+#else
+  skinBody(uEldritch > 0.0 ? writhe(position, normal) : position, normal, wp.xyz, wn);
+#endif
+#elif defined(FIGURE_SKIN)
+${FIGURE_SKIN_PLACE} // 2026-12-06: the investigator and the people, one skin on their joints (shaders/figureSkin.ts): the vertex stage only
+#else
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
+#endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)
   wp = modelMatrix * instanceMatrix * vec4(position, 1.0); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts); a horse's instanced bones apply their own (mountKit.ts)
   wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
@@ -88,6 +120,7 @@ void main() {
   wp.xyz = root + (wp.xyz - root) * (1.0 - smoothstep(NEAR_FIELD * 0.7, NEAR_FIELD, length(root.xz - uBodies[0].xz)));
 #endif
   wp.xyz += windMove(wp.xyz, aSway, aWind, wn, uWind, gusted); // round 125: gust fronts down the realm's wind, the trunk's lean and swing, each bough's own sway, each leaf's shiver (shaders/wind.ts); after vWorld: lit and shadowed where it stands, drawn where the wind has it
+  wp.xyz += twitchMove(wp.xyz, aSway, aWind); // 2026-12-06: the boughs of the Colour's yard, which move with no wind (shaders/twitch.ts)
   if (aSway > 0.002) { // round 80: the grass parts for a body going through it, and lies where one has gone (a trunk's foot and a stone have no sway: they stand)
     float blade = aSway * 6.25; // the height of this vertex above its foot, near enough (a blade's tip is blown 0.16 of its length)
     vec2 away = vec2(0.0);
@@ -135,10 +168,16 @@ ${BLAST_BEND_GLSL}
 
 #ifdef FOLIAGE
   vec3 moon = foliageMoon(wn, wp.xyz); // round 125: wrapped about the crown, and through it against the moon (shaders/foliage.ts)
+#elif defined(CREATURE_MODEL)
+  vec3 moon = uLightColor * (0.42 + 0.58 * max(dot(wn, uLightDir), 0.0)) * 0.85; // a creature is read by the moon from any side, as its picture was (shaders/bodyLight.ts), with the form the moon's side gives it
 #else
   vec3 moon = uLightColor * max(dot(wn, uLightDir), 0.0);
 #endif
+#ifdef CREATURE_MODEL
+  vec3 light = uAmbient * (0.82 + 0.34 * (0.5 + 0.5 * wn.y)) + moon; // a creature's own ambient, as its picture took it: nearly whole below, a little more above (data/bodyLight.ts: sky)
+#else
   vec3 light = uAmbient * mix(uHemi.x, uHemi.y, 0.5 + 0.5 * wn.y) + moon; // a hemisphere's ambient: the sky's on what faces up, the dark ground's on what faces down (round 39)
+#endif
   vec3 toGlow = uGlowPos - wp.xyz;
   float gd = length(toGlow);
   float fall = clamp(1.0 - gd / uGlowRange, 0.0, 1.0);
@@ -182,7 +221,11 @@ uniform float uCharacterLight;
 uniform float uLanternSelf; // the investigator's share of their own lantern
 uniform float uSelfMax; // the brightest anything lights the investigator
 uniform float uLanternFacing;
+#ifdef CREATURE_MODEL
+${SKIN_FRAG_HEAD}
+#else
 uniform float uEmissive;
+#endif
 uniform float uVary; // world-space tone variation (0: none)
 uniform float uBomb; // 1: organic ground never repeats (sampleMap)
 uniform float uMirror; // 1: each repeat of a patterned texture mirrored at random (sampleMap)
@@ -217,6 +260,13 @@ ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
 ${SHADOW_GLSL}
 ${ELDRITCH_FRAG}
+#ifdef CREATURE_MODEL
+${SPRITE_GRADE_GLSL}
+${WADE_GLSL}
+#ifdef CREATURE_FORM
+${FORM_FRAG}
+#endif
+#endif
 #ifdef PANES
 varying float vPane;
 varying vec2 vPaneUv;
@@ -304,6 +354,9 @@ void main() {
   foliageCut(uv, gx, gy); // round 125: a leaf card cut out where the mist shows through (shaders/foliage.ts)
 #endif
   vec3 tex = sampleMap(uMap, uv, gx, gy);
+#ifdef CREATURE_MODEL
+  vec4 tex4 = textureGrad(uMap, uv, gx, gy); // (its alpha: how far a texel is lit of itself)
+#endif
   if (uHasMap4 > 0.5 && vEdge > 0.003) tex = mix(tex, sampleMap(uMap4, uv, gx, gy), vEdge);
   if (uHasMap2 > 0.5 && vSplat > 0.01) {
     float edge = vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5);
@@ -383,11 +436,23 @@ void main() {
   float share = uCharacterLight * mix(1.0, uLanternSelf, self);
   float character = min(uCharacter, 1.0);
   float lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
+#ifdef CREATURE_MODEL
+  float took = uCharacterLight * (0.36 + 0.64 * max(dot(n, toLamp / max(ld, 0.001)), 0.0)); // a body with depth takes the lantern by the way each face turns, where a picture took one share
+  vec3 lamp = uLanternColor * lanternFalloff(ld) * took * lanternVis;
+  float lanternLuma = dot(uLanternColor * lanternFalloff(ld) * lanternVis, vec3(0.2126, 0.7152, 0.0722));
+#else
   vec3 lamp = uLanternColor * lanternFalloff(ld) * mix(facing, share, character) * lanternVis;
+#endif
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
   vec3 streak = vec3(0.0);
   vec3 toEye = normalize(cameraPosition - vWorld);
-  lamp += lampLightGloss(vWorld, n, 0.92 * (1.0 - character), toEye, uSheen.y, streak) * mix(1.0, uCharacterLight, character); // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
+#ifdef CREATURE_MODEL
+  lamp += lampLightGloss(vWorld, n, 0.7, toEye, uSheen.y, streak) * uCharacterLight * 1.2;
+  lamp = mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, uSpriteWarm); // all of a light's brightness and a share of its hue, as the drawn creatures took it (round 87)
+  lamp *= min(1.0, 1.15 / max(max(lamp.r, lamp.g), max(lamp.b, 0.001))); // a limb held against the lantern's glass does not burn white: a body's own colours are kept
+#else
+  lamp += lampLightGloss(vWorld, n, 0.92 * (1.0 - character), toEye, uSheen.y, streak) * mix(1.0, uCharacterLight, character);
+#endif // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
   if (floorish > 0.01) streak += 0.4 * uLanternColor * lanternFalloff(ld) * lanternVis * pow(max(dot(n, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y);
   lamp *= (1.0 - uEmissive) * vTint;
   vec3 lit = vLight - vMoon * (1.0 - moonLit(vWorld, n, max(dot(n, uLightDir), 0.0))) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
@@ -407,6 +472,15 @@ void main() {
   lit *= mix(1.0, min(1.0, uSelfMax / peak), self * max(1.0 - uEmissive, 0.0));
   tex = mix(tex, vec3(1.0), 0.6 * uEmissive); // a lit thing shines through its texture
   vec3 col = eldritch(tex * lit);
+#ifdef CREATURE_FORM
+  formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
+#endif
+#ifdef CREATURE_MODEL
+${SKIN_FRAG_APPLY}
+#endif
+#ifdef CREATURE_FORM
+  col = mix(col, tex4.rgb * 1.2, tex4.a); // its own light keeps at any distance: where a face would be, and its fingertips
+#endif
   if (floorish > 0.01) { // a streak of the lights across damp stone: stronger where the stone is pale and the ground wet, broken up so it glints
     float gloss = uSheen.x * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3 + 4.0)) * (0.4 + 1.2 * dot(tex, vec3(0.33))) + 0.6 * uWet;
     col += streak * gloss * floorish * min(vTint.r + vTint.g + vTint.b, 1.5) * 0.45;

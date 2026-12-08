@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, limb, PALE, part, ring, rod, slab, SNAKE, solid } from './shotKit';
+import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, PALE, part, ring, rod, slab, SNAKE, solid } from './shotKit';
 
 const sphere = (r: number): THREE.SphereGeometry => new THREE.SphereGeometry(r, 7, 5);
 
@@ -37,6 +37,17 @@ export const conch = (): THREE.BufferGeometry =>
     ...[0, 1, 2].map((i) => gem(0.2, PALE, [Math.cos(i * 2.1) * 0.7, Math.sin(i * 2.1) * 0.7, -0.15 + i * 0.1])),
   ]);
 
+/** Mother Hydra's gout of sea-water (2026-12-07): a heavy head of it with foam on its brow, drawn out behind into a tail and three drops. */
+export const gout = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.6, BODY, [0, 0, 0.3], [1, 0.92, 1.25], BREATHE),
+    ball(0.34, PALE, [0, 0.18, 0.78], [1.2, 0.7, 1]),
+    ball(0.4, BODY, [0, -0.04, -0.45], [0.8, 0.75, 1.5], BREATHE),
+    ball(0.2, PALE, [0.12, 0.05, -1.05]),
+    ball(0.14, HOT, [-0.16, -0.08, -1.4]),
+    ball(0.1, PALE, [0.05, 0.1, -1.7]),
+  ]);
+
 /** Three bubbles of brine that cling, each with its glint. */
 export const bubbles = (): THREE.BufferGeometry =>
   solid([
@@ -46,18 +57,6 @@ export const bubbles = (): THREE.BufferGeometry =>
     ball(0.17, HOT, [0.28, 0.42, 0.5]),
     ball(0.12, HOT, [0.95, 0.7, 0.36]),
     ball(0.1, HOT, [-0.45, 0.86, 0.1]),
-  ]);
-
-/** Mother Hydra's tangle: a dark knot with a bright core, six tendrils of kelp streaming back and unravelling. */
-export const tangle = (): THREE.BufferGeometry =>
-  solid([
-    ball(0.62, DARK, [0, 0, 0.15]),
-    ball(0.32, HOT, [0, 0.08, 0.55]),
-    ...around(6, (a, i) => {
-      const bend = i % 2 ? 0.5 : -0.5;
-      const pts: [number, number, number][] = [0, 1, 2, 3].map((k) => [Math.cos(a + bend * k * 0.45) * (0.45 + 0.26 * k), Math.sin(a + bend * k * 0.45) * (0.45 + 0.26 * k), 0.1 - 0.5 * k]);
-      return solid([0, 1, 2].map((k) => limb(pts[k]!, pts[k + 1]!, 0.2 - k * 0.05, 0.15 - k * 0.05, i % 2 ? PALE : BODY, SNAKE)));
-    }),
   ]);
 
 /** The Ib-folk's spawn: a clot of eggs, each with its dark nucleus turned outward. */
@@ -172,17 +171,24 @@ export const mask = (): THREE.BufferGeometry =>
     ...[-0.3, 0, 0.3].map((x) => slab(0.1, 0.55, 0.06, PALE, [x, -1.1, 0], [0, 0, 0], FLAP)),
   ]);
 
-/** A skull aflame: cranium, jaw, sockets with a light in each, and fire streaming up from the crown. */
-export const skull = (): THREE.BufferGeometry =>
+/** The ghoul's thrown bone (2026-12-02): a thigh bone, a knuckle of two knobs at each end, a crack in the shaft and a clod of the grave's dirt on it. */
+export const bone = (): THREE.BufferGeometry =>
   solid([
-    ball(0.75, PALE, [0, 0.1, 0]),
-    slab(0.62, 0.28, 0.55, PALE, [0, -0.62, 0.12]),
-    ...[-1, 1].flatMap((s) => [ball(0.24, DARK, [s * 0.28, 0.1, 0.62], [1, 1.1, 0.6]), ball(0.11, HOT, [s * 0.28, 0.1, 0.78])]),
-    gem(0.12, DARK, [0, -0.2, 0.74]),
-    slab(0.5, 0.08, 0.06, DARK, [0, -0.5, 0.42]),
-    ball(0.3, HOT, [0, 0.55, -0.8], [0.9, 0.9, 2.1], BREATHE),
-    ball(0.22, BODY, [0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
-    ball(0.22, BODY, [-0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
+    rod(0.15, 0.12, 1.5, PALE),
+    ...[-1, 1].flatMap((e) => [-1, 1].map((s) => ball(0.24, PALE, [s * 0.17, 0, e * 0.82], [1, 0.85, 1]))),
+    ring(0.15, 0.04, DARK, [0, 0, 0.2]),
+    gem(0.2, DARK, [0.08, 0.14, -0.4], [1, 0.7, 1.3]),
+    ball(0.09, HOT, [0, 0.05, 0.86]),
+  ]);
+
+/** The troglodyte's skull (2026-12-02): long and low-browed, jawless, a heavy ridge over dark sockets, gnawed along its crown. */
+export const cranium = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.7, PALE, [0, 0.05, -0.15], [0.85, 0.7, 1.25]),
+    slab(0.95, 0.16, 0.3, PALE, [0, 0.2, 0.7]),
+    ...[-1, 1].map((s) => ball(0.2, DARK, [s * 0.24, 0, 0.78], [1, 0.9, 0.5])),
+    slab(0.5, 0.22, 0.4, PALE, [0, -0.32, 0.72]),
+    ...[-0.45, -0.1, 0.25].map((z) => slab(0.06, 0.08, 0.3, DARK, [0.3, 0.42, z], [0, 0, 0.5])),
   ]);
 
 /** The Yekubians' lens: a disc of faceted glass in a rim, a bright point at its middle, four studs. */

@@ -3,7 +3,7 @@
  * acceptable but overly elaborate; in high-density combat scenarios, this detracts from the intended eerie atmosphere ... each creature should
  * instead feature a distinct, high-fidelity, subtle animation with optional graphic accents ... reevaluate overused color palettes and consider
  * blending or animating varied hues"). The horrors keep their own look (`bossAttackTheme`, `attackSignatures`); every other creature
- * (lesser, greater, ally and the plain named) has one entry here and nothing else: a graphic `mark` it leaves where its blow falls, the `tempo` that
+ * (lesser, greater, ally and the plain named) has one entry here (and, once its blows are its own, a line for each: `OWN_BLOWS`): a graphic `mark` it leaves where its blow falls, the `tempo` that
  * mark moves in, the few specks of `matter` it sheds, an optional second `accent` (drawn at the wound and in the tell) and three `hues` the mark
  * drifts through as it fades. Drawn by `render/foeFx.ts` with the vocabulary of `render/blowKit.ts`. Data only: no Three.js.
  */
@@ -70,11 +70,11 @@ const blow = (mark: Mark, tempo: Tempo, matter: Matter, hues: FoeBlow['hues'], a
  * mummy, the light-being), and five are pale on purpose, the bone and ash things (ghast, troglodyte, the cave beast, the penguin, the voice).
  */
 export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
-  // The sea: Innsmouth, R'lyeh and the deeps (sea-foam and teal fade to the dark water; the sigil and the knife are the cult's)
+  // The sea: Innsmouth, R'lyeh and the deeps (sea-foam and teal fade to the dark water; the sigil is the cult's)
   deep_one: blow('crescent', 'drag', 'brine', [0xc5f0da, 0x4faabd, 0x182e61], 'ripple'), // webbed claws sweeping, a lunge from the water: a crescent along the arm, ripples at the wound; sea-foam, teal, the deep
   innsmouth_hybrid: blow('rake', 'snap', 'brine', [0xdef0c5, 0x62a873, 0x4b4c22]), // half-human, it claws and grabs: a quick rake, brine on the hands; the sick jade of the Innsmouth look, going to brackish murk
   dagon_priest: blow('sigil', 'pulse', 'mote', [0xc5e6f0, 0x6b88d6, 0x4b256b], 'swirl'), // a rite spoken over the water, a thing summoned: a pulsing sigil with a swirl at the wound; sea-blue to violet
-  cthulhu_cultist: blow('sigil', 'snap', 'ember', [0xf0d1c5, 0xb85367, 0x491f4c], 'crescent'), // a knife and a rite: the cult's sigil, a blade's arc at the wound, embers of the fire it kneels at; crimson to plum
+  cthulhu_cultist: blow('sigil', 'snap', 'ember', [0xf0d1c5, 0xb85367, 0x491f4c], 'crescent'), // a rite and its blows: the cult's sigil, a swing's arc at the wound, embers of the fire it kneels at; crimson to plum
   gnorri: blow('splat', 'bloom', 'brine', [0xecf0c5, 0x7dad65, 0x235750], 'ripple'), // a labyrinth-builder of the sea floor, it spits and sweeps: a splat, a ring on the water; kelp-olive to the deep green
   tritons: blow('dash', 'snap', 'brine', [0xc5f0e9, 0x88b9db, 0x372e66], 'glint'), // ally; a trident's points stitch the blow, a glint at the tines; pearl blue to dusk indigo
   star_spawn: blow('lash', 'settle', 'ichor', [0xc5f0c5, 0x4ca891, 0x233857], 'eye'), // Cthulhu's kin, tentacles bursting and slamming: a lash, one eye opening at the wound; drowned green to ink
@@ -105,14 +105,14 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   beast_in_the_cave: blow('rake', 'settle', 'dust', [0xedf0d3, 0x9ca8b8, 0x3c5c4c]), // blind, pallid, an ambusher: a rake that settles in dust; cave-slate to dark green
   child_of_yig: blow('dash', 'pulse', 'ichor', [0xeff0c5, 0x769e5c, 0x23574a]), // a snake-child, many small bites of venom: ticks, pulsing; venom green to deep green
   // The waking world: Arkham, Providence, Vermont and Dunwich
-  reanimated_corpse: blow('splat', 'settle', 'ichor', [0xf0eac5, 0x9ebd68, 0x235755]), // West's work, grab and sweep: a splat of ichor settling; the reagent's acid lime to teal
+  reanimated_corpse: blow('splat', 'settle', 'ichor', [0xf0eac5, 0x9ebd68, 0x235755]), // West's work, its claw, seize and batter: a splat of ichor settling; the reagent's acid lime to teal
   martense_degenerate: blow('rake', 'snap', 'ash', [0xf0e6c5, 0xb2674b, 0x572338]), // mutated cannibals, claws: a quick rake, ash; burnt sienna to wine
   exham_troglodyte: blow('jaws', 'pulse', 'ash', [0xd5e7f0, 0xbdb39f, 0x515734]), // the priory's cannibals, bite and grab: jaws in two beats, ash; bone to dark moss
-  rat_swarm: blow('dash', 'flutter', 'down', [0xc5f0ca, 0x62a89f, 0x473a20]), // a hundred nips: ticks, fluttering, fur; phosphorescent teal to filth brown
+  rat_swarm: blow('dash', 'flutter', 'down', [0xc5f0ca, 0x62a89f, 0x473a20]), // nips: ticks, fluttering, fur; phosphorescent teal to filth brown
   winged_hybrid: blow('crescent', 'flutter', 'down', [0xc5cff0, 0x9673c7, 0x57234a]), // the Festival's not-quite-birds, grab and dive: a crescent of wing, down; lilac to dark magenta
   moon_bog_wraith: blow('plume', 'bloom', 'frost', [0xc5f0e9, 0x88a6d1, 0x382357], 'swirl'), // bog-mist and moonlight, it roars and grabs: a plume blooming, a swirl, frost; moon-blue to violet
   curwen_pit_thing: blow('splat', 'pulse', 'ichor', [0xf0c5c8, 0xb26ba7, 0x572327], 'lash'), // a half-formed horror in the pits, grab and tentacle: a splat in two beats, a lash; orchid to old blood
-  voice_in_the_tomb: blow('plume', 'settle', 'ash', [0xd5ebf0, 0xa59cb8, 0x533057], 'swirl'), // a voice from the grave's dark: a plume of ash settling, a swirl; ash-lilac to plum
+  voice_in_the_tomb: blow('plume', 'settle', 'ash', [0xd5ebf0, 0xa59cb8, 0x533057], 'swirl'), // a voice from the open tomb, and the gases that rush from it: a plume of ash settling, a swirl; ash-lilac to plum
   thousand_young: blow('lash', 'snap', 'ichor', [0xf0ecc5, 0x9e473f, 0x451539], 'jaws'), // Shub-Niggurath's black spawn, charge and bite: a lash, snapping, ichor, jaws at the wound; oxblood to dark magenta
   // Pnakotus, Eryx, Greenland, the Mountains and the stars
   nameless_city_reptile: blow('jaws', 'drag', 'dust', [0xf0eec5, 0x8db262, 0x23574a]), // a fanged desert reptile, bite and lunge: jaws dragged, dust; desert olive to deep teal
@@ -123,10 +123,98 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   mi_go: blow('swirl', 'pulse', 'spore', [0xe3c5f0, 0xc280aa, 0x3a2459], 'dash'), // winged fungi of Yuggoth, bolt, grab and a beam: a swirl in two beats, spores, a tick; pale orchid to violet
   yithian: blow('glint', 'drag', 'mote', [0xc5dff0, 0x7b76cc, 0x4a2357], 'swirl'), // the Great Race's cone, bolt, beam and sweep: a glint dragged, a swirl at the wound, motes; periwinkle to violet
   yithian_archivist: blow('eye', 'bloom', 'mote', [0xd3c5f0, 0xbd79b7, 0x57232b], 'glint'), // ally; the archivist's gaze and bolt: an eye blooming, a glint, motes; orchid to wine
-  algol_light_being: blow('glint', 'pulse', 'ember', [0xc5e9f0, 0xe6dc6e, 0x592116]), // ally; a being of light, beam and bolt: a glint pulsing, embers; cold white to star gold to coal
+  algol_light_being: blow('glint', 'pulse', 'ember', [0xffffff, 0xbad0ff, 0x243a66]), // ally; the Brother of Light, its one blow the burning beam (2026-12-06: the bolt cut; "white, plain light": the whitest path the drift rule allows, white to a barely cooler white to dusk, so its beam's line is 0xe7efff and its core whiter): a glint pulsing, embers
   yekubian: blow('eye', 'pulse', 'mote', [0xc5e1f0, 0x7770c2, 0x234e57]), // a mind from Yekub, bolt, gaze and grab: an eye in two beats, motes; periwinkle to deep teal
-  being_from_beyond: blow('lash', 'pulse', 'mote', [0xf0c5cf, 0xaf78c2, 0x232b57], 'eye'), // unseen filaments pulling at the flesh: a lash in two beats, an eye at the wound; the resonator's orchid to blue
+  being_from_beyond: blow('plume', 'pulse', 'ichor', [0xf0c5cf, 0xaf78c2, 0x232b57]), // "semi-fluid" ink: a cloud of it spreading in two beats, dark beads; the resonator's orchid to blue (2026-12-04: its filaments and the eye at the wound are gone, which its tale never gave it)
 };
 
-/** The blow of roster id `id`, or undefined for a horror and anything not drawn this way. */
-export const blowOf = (id: string | undefined): FoeBlow | undefined => (id ? FOE_BLOWS[id] : undefined);
+/** One attack's own mark, tempo, matter and accent, in its creature's three colours. */
+const mine = (who: string, mark: Mark, tempo: Tempo, matter: Matter, accent?: Mark): FoeBlow => blow(mark, tempo, matter, FOE_BLOWS[who].hues, accent);
+
+/**
+ * A line for each attack of a creature whose blows are its own (2026-12-02; data/foeMoves.ts, docs/CREATURE_MODELS.md §10: "each attack has its
+ * own mark and matter"). By roster id, then by the attack: what that blow is struck with, in the creature's own colours, which stay what tells
+ * it from its neighbours. An attack with no line here, and every creature still on the shared blows, draws its creature's one line above.
+ */
+export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>>>> = {
+  ghoul: {
+    ghoul_snap: mine('ghoul', 'jaws', 'snap', 'spore'), // the jaws alone: two crescents closing, mould shaken from the muzzle
+    ghoul_rake: mine('ghoul', 'rake', 'drag', 'spore', 'jaws'), // both hands raked across: the creature's own line, as it was drawn
+    ghoul_worry: mine('ghoul', 'rake', 'snap', 'none'), // one hand, quick: three scratches at once, and nothing shed
+    ghoul_worry_2: mine('ghoul', 'crescent', 'snap', 'none'), // the backhand: the arc of the forearm coming back, the mark alone
+    ghoul_worry_3: mine('ghoul', 'jaws', 'drag', 'dust', 'rake'), // the pounce: the jaws dragged along it, the claws where it lands, grave dirt
+    ghoul_bound: mine('ghoul', 'jaws', 'settle', 'dust'), // the bound on all fours: the jaws, and the dirt it throws up settling
+    ghoul_bone: mine('ghoul', 'dash', 'snap', 'ash'), // the thrown bone: splinters stitched where it strikes, bone ash
+    ghoul_glibber: mine('ghoul', 'swirl', 'pulse', 'none', 'plume'), // the meep and the glibber: a ring turning in two beats, its breath at the muzzle
+  },
+  reanimated_corpse: { // (2026-12-02, Phase 3)
+    corpse_claw: mine('reanimated_corpse', 'rake', 'snap', 'none'), // one hand's nails drawn down: three scratches at once, nothing shed
+    corpse_seize: mine('reanimated_corpse', 'splat', 'settle', 'ichor', 'rake'), // both hands seize and tear: the creature's own splat of ichor, the nails at the wound
+    corpse_batter: mine('reanimated_corpse', 'crescent', 'snap', 'none'), // both fists hammered down as on a door: the arc of the forearms, the mark alone
+    corpse_batter_2: mine('reanimated_corpse', 'splat', 'snap', 'dust'), // the head beaten in: a wet blot, the grave's dust shaken off it
+    corpse_stone: mine('reanimated_corpse', 'dash', 'settle', 'dust'), // a stone of the old wall: grit stitched where it lands, mortar settling
+    corpse_scream: mine('reanimated_corpse', 'plume', 'bloom', 'none', 'swirl'), // the scream of the dead: a cry swelling from the mouth, a ring at the ear
+  },
+  cthulhu_cultist: { // (2026-12-02, Phase 3)
+    cultist_cut: mine('cthulhu_cultist', 'crescent', 'snap', 'none'), // the fist across: the swing's arc alone
+    cultist_offering: mine('cthulhu_cultist', 'sigil', 'settle', 'ember', 'crescent'), // the offering: the cult's sign burning where the fists come down, the swing's arc at the wound
+    cultist_rite: mine('cthulhu_cultist', 'crescent', 'drag', 'none'), // the rite's first blow, from left to right, laid along the swing
+    cultist_rite_2: mine('cthulhu_cultist', 'glint', 'snap', 'none'), // the blow back: a glint as it turns
+    cultist_rite_3: mine('cthulhu_cultist', 'sigil', 'snap', 'ember', 'crescent'), // the leap and the fist driven down: the creature's own line, as it was drawn
+    cultist_jostle: mine('cthulhu_cultist', 'dash', 'settle', 'dust'), // the run and the shoulder: the dust of it, stitched along the way it came
+    cultist_chant: mine('cthulhu_cultist', 'sigil', 'pulse', 'mote', 'swirl'), // the chant: the sign kindling in two beats, motes, a ring at the ear
+    cultist_howl: mine('cthulhu_cultist', 'plume', 'bloom', 'ember', 'swirl'), // the frenzy's howling (2026-12-03): a breath swelling from the mouth, sparks of the fire it writhed about, a ring at the ear
+  },
+  exham_troglodyte: { // (2026-12-02, Phase 3)
+    trog_gnaw: mine('exham_troglodyte', 'jaws', 'snap', 'ash'), // the gnawing teeth, low: jaws at once, ash shaken off
+    trog_drag: mine('exham_troglodyte', 'jaws', 'pulse', 'ash', 'rake'), // seized and dragged down to feed: the creature's own jaws in two beats, the hands' nails at the wound
+    trog_frenzy: mine('exham_troglodyte', 'rake', 'drag', 'none'), // both arms flailing down in the frenzy: the nails laid along the swing
+    trog_frenzy_2: mine('exham_troglodyte', 'jaws', 'settle', 'dust'), // the fall with the teeth: the pens' dirt settling
+    trog_gibber: mine('exham_troglodyte', 'plume', 'pulse', 'ash', 'swirl'), // the gibbering: its breath of the pits in two beats, a ring at the ear
+    trog_skull: mine('exham_troglodyte', 'dash', 'snap', 'ash'), // the skull lobbed from the heaps: bone splinters where it lands, bone ash
+  },
+  deep_one: { // (2026-12-07, Phase 9)
+    deep_rake: mine('deep_one', 'rake', 'drag', 'brine'), // one webbed paw raked across: the claws laid along the swing, sea-water shaken off
+    deep_drag: mine('deep_one', 'splat', 'settle', 'brine', 'rake'), // seized and dragged toward the water: a wet blot, the claws at the wound
+    deep_flail: mine('deep_one', 'crescent', 'snap', 'none'), // the flailing arms: the arc of the forearms alone
+    deep_flail_2: mine('deep_one', 'ripple', 'snap', 'brine'), // down on all four onto its prey: a ring of water at once
+    deep_hop: mine('deep_one', 'ripple', 'settle', 'brine', 'crescent'), // the hop on all four: the creature's own ripple and its arc, the water settling
+    deep_gout: mine('deep_one', 'splat', 'bloom', 'brine'), // the gout of sea-water: a blot swelling where it lands
+    deep_bay: mine('deep_one', 'swirl', 'pulse', 'none', 'plume'), // the bay: a ring turning in two beats, its breath at the mouth
+  },
+  innsmouth_hybrid: { // (2026-12-07, Phase 9)
+    hybrid_cuff: mine('innsmouth_hybrid', 'crescent', 'snap', 'none'), // the curled hand across: the swing's arc alone
+    hybrid_seize: mine('innsmouth_hybrid', 'rake', 'drag', 'brine'), // both large hands closing: the creature's own rake, dragged
+    hybrid_knock: mine('innsmouth_hybrid', 'crescent', 'pulse', 'none'), // the first knock of the fist
+    hybrid_knock_2: mine('innsmouth_hybrid', 'crescent', 'pulse', 'dust'), // the second, with growing insistence: the dust of it
+    hybrid_batter: mine('innsmouth_hybrid', 'ripple', 'snap', 'dust', 'crescent'), // the battering at the shoulder: a ring of the shock, the arc of it
+    hybrid_lantern: mine('innsmouth_hybrid', 'plume', 'settle', 'ember'), // the lantern flung: its oil burning where it lands, sparks
+    hybrid_jabber: mine('innsmouth_hybrid', 'swirl', 'pulse', 'none', 'plume'), // the jabbering: a ring in two beats, its breath at the mouth
+  },
+  dagon_priest: { // (2026-12-07, Phase 9)
+    order_paw: mine('dagon_priest', 'rake', 'snap', 'none'), // the paw out of the sleeve: three scratches at once
+    order_hop: mine('dagon_priest', 'ripple', 'settle', 'mote'), // the humped hop: a ring where it lands, motes settling
+    order_sleeves: mine('dagon_priest', 'crescent', 'drag', 'none'), // both robed arms flung down: the arc laid along the swing
+    order_bow: mine('dagon_priest', 'glint', 'snap', 'mote', 'sigil'), // the tiara's peak: a glint of its metal, the Order's sign at the wound
+    order_call: mine('dagon_priest', 'sigil', 'settle', 'brine', 'swirl'), // the charm dropped with prayers: the sign settling into the water
+    order_chant: mine('dagon_priest', 'sigil', 'pulse', 'mote', 'swirl'), // the Order's howling: the creature's own line, as it was drawn
+    order_rite: mine('dagon_priest', 'ripple', 'bloom', 'brine', 'sigil'), // the sea rising under the feet: a ring swelling, sea-water, the sign
+  },
+  rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
+  moon_bog_wraith: { // (2026-12-02, Phase 3)
+    wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight
+    wraith_beckon: mine('moon_bog_wraith', 'swirl', 'drag', 'mote'), // the beckoning arms: a ring drawn in toward it, motes of the moon
+    wraith_drown: mine('moon_bog_wraith', 'swirl', 'settle', 'brine'), // drawn under: the vortex of bubbles, the bog's water falling back
+  },
+  voice_in_the_tomb: { // (2026-12-06: the hand replaced by the tale's gases, docs/CREATURE_REVIEWS.md §9)
+    tomb_voice: mine('voice_in_the_tomb', 'plume', 'settle', 'ash', 'swirl'), // the voice welling up: the creature's own line, as it was drawn
+    tomb_gases: mine('voice_in_the_tomb', 'plume', 'bloom', 'ash'), // the "effluence of miasmal gases": a wisp swelling out of the aperture, grey flecks (not the pale motes it had: nothing in it is lit)
+  },
+  being_from_beyond: { // (2026-12-02, Phase 3)
+    being_devour: mine('being_from_beyond', 'splat', 'bloom', 'ichor'), // it closes over: a blot of its ink swelling where it falls
+    being_quiver: mine('being_from_beyond', 'ripple', 'pulse', 'ichor'), // it quivers all round: a ring run out twice, as its jelly shakes
+  },
+};
+
+/** The blow of roster id `id` (as it strikes `move`, if that attack has a line of its own), or undefined for a horror and anything not drawn this way. */
+export const blowOf = (id: string | undefined, move?: string | null): FoeBlow | undefined => (id ? (move && OWN_BLOWS[id]?.[move]) || FOE_BLOWS[id] : undefined);

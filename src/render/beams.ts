@@ -128,7 +128,7 @@ export function createBeams(scene: THREE.Scene, g: Game): Beams {
   geo.setAttribute('aAcross', across);
   geo.setAttribute('aStyle', style);
   geo.setIndex(index);
-  const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uTime: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, depthWrite: false });
+  const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uTime: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, depthWrite: true }); // (2026-12-06: a beam writes its depth, so a court's mist is laid over it by how far off the beam is, not by the ground behind it: in the Colour's yard the shaft was lost in the mist)
   const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;
   scene.add(mesh);

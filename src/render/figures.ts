@@ -1,5 +1,6 @@
 /**
- * Procedural low-poly figures (spec §3B: tweened primitives, no skeletal assets): the investigator,
+ * Procedural low-poly figures (spec §3B: tweened primitives; no skeletal asset is loaded: since 2026-12-06 the investigator and the people are
+ * one skin on these same joints, bending at the elbows, knees, ankles and neck, in the game's own shaders: figureSkin.ts): the investigator,
  * the placeholder Deep One, the training dummy, an Echo drop, a tome on its lectern, the world's gates
  * (its Elder Signs are signViews.ts's; a note is burning paper, paperViews.ts's), and the people met in the dream
  * (npcFigures.ts). Each is a small joint hierarchy that poses.ts drives: shoulders, elbows and wrists;
@@ -20,6 +21,7 @@ import { npcFigure } from './npcFigures';
 import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
+import type { FigureSkin } from './figureSkin';
 import { echoFigure } from './echoFigure';
 import { ammoFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure } from './groundPickups';
 
@@ -63,6 +65,7 @@ export interface Figure {
   hunch: number; // resting forward lean (radians)
   character?: 'player' | 'creature'; // rim-lit in the post pass (Echo drops and props are not characters)
   loose?: Loose; // a person's hat, shawl, scarf and eyes, each on a joint of its own (npcFigures.ts), laid by personLife.ts
+  skin?: FigureSkin; // the body drawn as one surface on these joints, its parts kept undrawn where they hang (figureSkin.ts; 2026-12-06)
   materials: THREE.ShaderMaterial[];
 }
 
@@ -137,11 +140,16 @@ export function skeleton(rig: Rig, f: Frame): Figure {
   };
 }
 
-/** Adds a mesh with its own world material, so a hit flash lights only this figure. */
-export function part(fig: Figure, parent: THREE.Object3D, geo: THREE.BufferGeometry, texture: TextureKind, emissive = 0): THREE.Mesh {
-  const material = createWorldMaterial({ texture, uvScale: [0.5, 0.5], emissive, vertexColors: true, character: fig.character, coat: fig.character === 'creature' ? true : undefined }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
+/** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
+export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false): THREE.ShaderMaterial {
+  const material = createWorldMaterial({ texture, uvScale: [0.5, 0.5], emissive, vertexColors: true, character: fig.character, coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
   fig.materials.push(material);
-  const mesh = new THREE.Mesh(geo, material);
+  return material;
+}
+
+/** Adds a mesh with its own world material. */
+export function part(fig: Figure, parent: THREE.Object3D, geo: THREE.BufferGeometry, texture: TextureKind, emissive = 0): THREE.Mesh {
+  const mesh = new THREE.Mesh(geo, partMaterial(fig, texture, emissive));
   parent.add(mesh);
   return mesh;
 }

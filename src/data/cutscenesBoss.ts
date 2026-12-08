@@ -80,6 +80,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3.6, yaw: to(60, 35), dist: to(1.1, 1.35), up: to(0.05, 0.15), look: to(0.1, 0.8), fov: to(64, 56), body: true, sway: 0.25 }),
       behind(2.8, to(180, 176), to(3.6, 4.6), to(0.7, 1.4), to(0.5, 0.6), to(62, 66)),
     ], [
+      { at: 0.2, does: 'arrive' }, // his model slides up gathered and still, the head down, and only then looks up (tools/creatures/creatures/father_dagon_fall.py: "With only a slight churning to mark its rise to the surface")
       { at: 0.3, set: 'boom', gain: 0.8, pitch: 0.6, shake: 0.35, hold: 1.6 },
       { at: 1.1, caption: 'The sea has come up into the temple.', hold: 2.6 },
       { at: 2.2, burst: { kind: 'motes', on: 'target', count: 24 } },
@@ -169,6 +170,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       behind(2.8, to(180, 174), to(3.4, 4.4), to(0.8, 1.5), to(0.5, 0.6), to(62, 66), { roll: to(-2, 2) }),
     ], [
       { at: 0.1, set: 'chant', gain: 0.6, pitch: 0.6 },
+      { at: 0.2, does: 'arrive' }, // her model comes up out of the water from all four, the gills working (tools/creatures/creatures/mother_hydra_clips.py)
       { at: 1.8, set: 'gurgle', gain: 0.6, pitch: 0.7, burst: { kind: 'motes', on: 'target', count: 20 } },
       { at: 4.4, set: 'chant', gain: 0.85, pitch: 0.75, shake: 0.1, hold: 1.4 },
       named(5.8, name, epithet),

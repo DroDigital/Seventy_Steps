@@ -41,7 +41,9 @@ vec3 voidAt(vec2 frag, float t) {
 export const ELDRITCH_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uEldritch;
-uniform float uGhost;
+#ifndef CREATURE_MODEL
+uniform float uGhost; // (a creature's model has its own, a row of its state: shaders/skin.ts)
+#endif
 varying vec3 vLocal;
 ${VOID_GLSL}
 float ghostBayer(vec2 p) {

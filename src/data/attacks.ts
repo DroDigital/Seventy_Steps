@@ -7,9 +7,10 @@
  * systems/specials.ts. The beam stays a hitscan ray.
  */
 
-import { OWN_SPECS } from './bossMoves';
+import { OWN_SPECS, isFoeBlow } from './bossMoves';
 import type { OwnSpec } from './bossMoveKit';
 import { leastWindup, pacedMarks } from './bossPace';
+import { leastFoeWindup } from './foePace';
 import { recoveryFor, type PunishBand } from './bossPunish';
 import type { CloudDef, EffectKind, MarkLook, MarkPattern, MoveDef } from './moves';
 import type { AttackId, LibraryId, Stats } from './schema';
@@ -28,19 +29,23 @@ export interface AttackDef {
   height?: number; // fraction of body height
   arc?: readonly [from: number, to: number];
   lunge?: number; // metres travelled while striking
+  ahead?: boolean; // 2026-12-05: a teleport lands ahead of its target, where it is going (the Black Man, "waiting" there)
+  leap?: number; // 2026-12-04: metres it leaps back once the blow is struck (Charles le Sorcier, who "leapt backward into the black wood")
   shot?: number; // metres: hitscan range (the beam)
   bolts?: { count: number; spread: number; speed: number; radius: number; lob?: boolean; bounces?: number }; // a volley (spread in degrees, speed m/s); round 107: `bounces`, the walls and pillars it glances off before it is spent
   pool?: { radius: number; life: number; tick: number; power: number }; // lingering: frames, frames per tick, damage per tick = power × stats.damage
   push?: number; // metres a blow shoves its victim, guarded or not
   unblockable?: boolean;
+  thrust?: boolean; // 2026-12-04: a point at the end of a blade, the line from the hand to it wounding too (HitDef's `thrust`)
   sanity?: number; // sanity damage = sanity × stats.sanityDamage, over the active frames
   effect?: EffectKind;
   marks?: { count: number; ring: readonly [number, number]; delay: number; stagger: number; radius: number; pattern?: MarkPattern; look?: MarkLook; spokes?: number; rings?: number; turns?: number; seek?: { speed: number; lock: number }; leaves?: { radius: number; life: number; tick: number; power: number } }; // the eruption (see MarksDef)
   wave?: { speed: number; width: number; reach: number; lane?: { half: number; push: number } }; // the quake (see WaveDef)
-  cloud?: Pick<CloudDef, 'count' | 'radius' | 'life' | 'tick' | 'mind' | 'drift' | 'kind' | 'blind'> & { power: number }; // round 70: clouds that rise and drift after the target (see CloudDef)
-  sweep?: { arc: readonly [number, number]; length: number; width: number; arms?: number; blind?: boolean }; // a sweeping beam; a blind sweep does not track its target
+  cloud?: Pick<CloudDef, 'count' | 'radius' | 'life' | 'tick' | 'mind' | 'drift' | 'kind' | 'blind' | 'over' | 'look'> & { power: number }; // round 70: clouds that rise and drift after the target (see CloudDef)
+  sweep?: { arc: readonly [number, number]; length: number; width: number; arms?: number; blind?: boolean; heart?: boolean }; // a sweeping beam; a blind sweep does not track its target; `heart` (2026-12-06): it stands at the heart of the fight, the Colour's well, not at the body
   barrage?: { arms: number; every: number; spin: number; speed: number; radius: number }; // over the active frames
-  pull?: { speed: number; range: number }; // the vortex draws its prey in over the active frames
+  pull?: { speed: number; range: number; heart?: boolean; rim?: number }; // the vortex draws its prey in over the active frames; `heart` (2026-12-06): toward the heart of the fight, the Colour's well
+  aloft?: readonly [from: number, to: number]; // (2026-12-04) the frames of its wind-up it is in the air, above a blade's reach: a blade passes beneath it, a shot finds it (MoveDef's `aloft`)
   follow?: AttackId; // runs straight on into this attack as it ends (a chain)
   once?: boolean; // round 107: never chosen twice running (attackChoice.ts); the spinning barrage, the court-wide patterns and the heaviest of the rest, which two in a row made a wall of
   rest?: number; // round 107: frames after it is struck before a horror strikes it again (unless nothing else would fit)
@@ -49,7 +54,7 @@ export interface AttackDef {
 
 const melee = (d: Omit<AttackDef, 'kind'>): AttackDef => ({ kind: 'melee', ...d });
 
-/** The shared library (spec §3E): the common foes' blows, the bases every horror's own are built on (data/bossMoveKit.ts), and blind Azathoth's. */
+/** The shared library (spec §3E): the common foes' blows, the bases every creature's own are built on (data/bossMoveKit.ts), and blind Azathoth's. */
 export const LIBRARY: Readonly<Record<LibraryId, AttackDef>> = {
   sweep: melee({ windup: 22, active: 6, recovery: 22, power: 1, poise: 0.8, range: [0, 2.2], reach: 1.3, radius: 0.5, height: 0.6, arc: [80, -60] }),
   slam: melee({ windup: 30, active: 5, recovery: 30, power: 1.6, poise: 1.6, range: [0, 2.4], reach: 1.4, radius: 0.8, height: 0.4, arc: [0, 0] }),
@@ -124,9 +129,9 @@ export const LIBRARY: Readonly<Record<LibraryId, AttackDef>> = {
 
 const NESTED = ['bolts', 'pool', 'marks', 'wave', 'cloud', 'sweep', 'barrage', 'pull'] as const;
 
-/** A horror's own blow made whole (2026-11-24): the blow it is built on, with its own numbers laid over it, the nested ones in part; nothing of the base's chain is kept. */
+/** A creature's own blow made whole (2026-11-24): the blow it is built on, with its own numbers laid over it, the nested ones in part; nothing of the base's chain is kept. */
 export function resolveOwn(s: OwnSpec): AttackDef {
-  const { of, tip: _tip, ...over } = s;
+  const { of, tip: _tip, by: _by, from: _from, ...over } = s;
   const base = LIBRARY[of];
   const out: Record<string, unknown> = { ...base, ...over };
   for (const k of NESTED) if (over[k]) out[k] = { ...(base[k] ?? {}), ...over[k] };
@@ -135,19 +140,25 @@ export function resolveOwn(s: OwnSpec): AttackDef {
   return out as unknown as AttackDef;
 }
 
-/** Every attack: the library's, and every horror's own (data/bossMoves.ts). */
+/** Every attack: the library's, and every creature's own (data/bossMoves.ts: the horrors', and the standard enemies' of data/foeMoves.ts). */
 export const ATTACKS = { ...LIBRARY, ...Object.fromEntries(Object.entries(OWN_SPECS).map(([id, s]) => [id, resolveOwn(s)])) } as Readonly<Record<AttackId, AttackDef>>;
 
 /** What leads into each link of a chain (the blow whose `follow` it is). */
 const LEAD: ReadonlyMap<AttackId, AttackDef> = new Map(Object.values(ATTACKS).filter((a) => a.follow).map((a) => [a.follow!, a]));
 
+/** A standard enemy's own blow as it is struck (2026-12-02, data/foePace.ts): wound up no quicker than its floor. */
+function pacedFoe(id: AttackId, a: AttackDef): AttackDef {
+  const windup = Math.max(a.windup, leastFoeWindup(a, LEAD.get(id)));
+  return windup === a.windup ? a : { ...a, windup };
+}
+
 /**
  * A horror's blow as it is struck (2026-11-27, data/bossPace.ts): wound up no quicker than its band, its weight, its body and its lunge
- * allow, and its marks seen long enough to leave. Without a band (a lesser foe), the library's own.
+ * allow, and its marks seen long enough to leave. Without a band (a lesser foe), the library's own, or its own by the foes' floor.
  */
 export function pacedAttack(id: AttackId, height: number, band?: PunishBand): AttackDef {
   const a = ATTACKS[id];
-  if (!band) return a;
+  if (!band) return isFoeBlow(id) ? pacedFoe(id, a) : a;
   const windup = Math.max(a.windup, leastWindup(a, LEAD.get(id), band, Math.sqrt(sizeFactor(height))));
   const marks = a.marks && { ...a.marks, ...pacedMarks(a.marks) };
   if (windup === a.windup && (!marks || (marks.delay === a.marks!.delay && marks.stagger === a.marks!.stagger))) return a;
@@ -177,6 +188,9 @@ export function attackRange(id: AttackId, height: number): readonly [number, num
   return [Math.min(lo * k, Math.max(lo, LEAST_CAP)), hi * k];
 }
 
+
+/** Frames a leap back takes (`leap`). */
+const LEAP_FRAMES = 14;
 /** A MoveDef for this attack on a body `height` metres tall with these stats; a horror's `band` is how long it is held after the blow (data/bossPunish.ts, round 83). */
 export function compileAttack(id: AttackId, stats: Stats, height: number, band?: PunishBand): MoveDef {
   const a = pacedAttack(id, height, band); // a horror's paced (2026-11-27)
@@ -191,16 +205,18 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
     ? { window: [Math.max(0, a.windup - 6), a.windup + a.active] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const }
     : undefined;
   const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - 4)], rate: 3 }, motion };
+  if (a.leap) move.motion = { window: [a.windup + a.active, a.windup + a.active + LEAP_FRAMES], distance: a.leap * Math.sqrt(k), dir: 'back' }; // (its blow struck, it leaps back: the blow has no lunge)
+  if (a.aloft) move.aloft = [a.aloft[0], Math.min(a.aloft[1], a.windup)]; // (never past its wind-up: it strikes on the ground)
   if (a.sweep?.blind) delete move.track;
   if (a.sanity && stats.sanityDamage > 0) {
     const range = far * k;
     move.sanity = { window: [a.windup, a.windup + a.active], amount: a.sanity * stats.sanityDamage, range, sight: a.effect === 'gaze' };
   }
-  if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k };
+  if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k, ...(a.ahead && { ahead: true }) };
   if (a.follow) move.then = a.follow;
   else if (a.kind !== 'special') move.open = a.windup + a.active; // it recovers, stooped, after the blow (hurt.ts)
-  if (a.pull) move.pull = { window: [a.windup, a.windup + a.active], speed: a.pull.speed, range: a.pull.range * k };
-  const cloud: CloudDef | undefined = a.cloud && { frame: a.windup, count: a.cloud.count, radius: a.cloud.radius * Math.min(Math.sqrt(k), CLOUD_MOST), life: a.cloud.life, tick: a.cloud.tick, damage: Math.round(a.cloud.power * stats.damage), mind: a.cloud.mind * stats.sanityDamage, drift: a.cloud.drift, kind: a.cloud.kind, ...(a.cloud.blind && { blind: true }) };
+  if (a.pull) move.pull = { window: [a.windup, a.windup + a.active], speed: a.pull.speed, range: a.pull.range * k, ...(a.pull.heart && { heart: true }), ...(a.pull.rim !== undefined && { rim: a.pull.rim }) };
+  const cloud: CloudDef | undefined = a.cloud && { frame: a.windup, count: a.cloud.count, radius: a.cloud.radius * Math.min(Math.sqrt(k), CLOUD_MOST), life: a.cloud.life, tick: a.cloud.tick, damage: Math.round(a.cloud.power * stats.damage), mind: a.cloud.mind * stats.sanityDamage, drift: a.cloud.drift, kind: a.cloud.kind, ...(a.cloud.blind && { blind: true }), ...(a.cloud.over && { over: true }), ...(a.cloud.look && { look: a.cloud.look }) };
   if (a.kind === 'special' || stats.damage <= 0 || (damage <= 0 && !pool && !cloud)) return move;
   move.interrupt = [Math.round(a.windup * 0.3), a.windup];
   const b = a.bolts;
@@ -215,7 +231,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
     move.wave = { frame: a.windup, speed: a.wave.speed * w, width: a.wave.width * w, reach: a.wave.reach, damage, poise, lane: { half: a.wave.lane.half * w, push: a.wave.lane.push } };
   } else if (a.wave) move.wave = { frame: a.windup, speed: a.wave.speed * s, width: a.wave.width * s, reach: a.wave.reach * s, damage, poise };
   else if (cloud) move.cloud = cloud;
-  else if (a.sweep) move.sweep = { window: active, arc: a.sweep.arc, length: a.sweep.length * s, width: a.sweep.width * s, damage, poise, ...(a.sweep.arms && { arms: a.sweep.arms }) };
+  else if (a.sweep) move.sweep = { window: active, arc: a.sweep.arc, length: a.sweep.length * s, width: a.sweep.width * s, damage, poise, ...(a.sweep.arms && { arms: a.sweep.arms }), ...(a.sweep.heart && { heart: true }) };
   else if (a.barrage) move.barrage = { window: active, ...a.barrage, radius: a.barrage.radius * s, range: far * k * 1.6, damage, poise };
   else if (b) {
     const range = far * k * 1.5 * (1 + (b.bounces ?? 0)); // a bolt that glances off walls flies the farther for each
@@ -235,6 +251,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
       arc: a.arc ?? [0, 0],
       ...(a.push && { push: a.push * Math.sqrt(k) }),
       ...(a.unblockable && { unblockable: true }),
+      ...(a.thrust && { thrust: true }),
     };
   }
   return move;

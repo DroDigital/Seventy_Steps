@@ -95,9 +95,9 @@ export const LIBRARY_IDS = [
   'cave_in',
 ] as const;
 export type LibraryId = (typeof LIBRARY_IDS)[number];
-/** A blow of the library, or a horror's own (2026-11-24: data/bossMoves.ts, every horror's moveset its own). */
+/** A blow of the library, or a creature's own (2026-11-24: data/bossMoves.ts, every horror's moveset its own; 2026-12-02: data/foeMoves.ts, the standard enemies'). */
 export type AttackId = LibraryId | OwnAttackId;
-/** Every attack there is: the library's, then the horrors' own. */
+/** Every attack there is: the library's, then the creatures' own. */
 export const ATTACK_IDS: readonly AttackId[] = [...LIBRARY_IDS, ...OWN_IDS];
 
 /** Boss reality hooks (spec §3E). */
@@ -200,6 +200,15 @@ export interface AssemblyRecipe {
   glow?: Glow;
 }
 
+/** A creature's 3D model (docs/CREATURE_MODELS.md): the baked asset drawn when models are on, beside the `sprite` or `assembly` the game draws until the switch flips. Its size and capsule are still the sprite's or the assembly's (data/bodies.ts). */
+export interface ModelRecipe {
+  asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for
+  skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
+  over?: number; // metres its rest pose stands above its capsule where its frames paint it so (raised wings), within the frames' own height; 0 by default
+  approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
+  still?: boolean; rooted?: boolean; // (2026-12-05) still: its face never moves, its lines play with no `speak` clip (the Black Man); (2026-12-06) rooted: a place, not a body, drawn as it lies, never turned to its prey (the Voice in the Tomb)
+}
+
 export interface Stats {
   hp: number;
   poise: number;
@@ -257,9 +266,11 @@ export interface EntityDef {
   tier: Tier;
   source: string; // the story title
   regions: readonly string[];
+  fliesIn?: readonly string[]; // (2026-12-04) one whose archetype hovers flies only in these regions, and elsewhere goes on the ground with a clumsy hop (render/aloft.ts `hopLift`): the Mi-Go, whose wings are "too poor at steering to be of much use in helping them about on earth"
   canonLooks: boolean; // false where Lovecraft barely describes it
   sprite?: SpriteRecipe;
   assembly?: AssemblyRecipe;
+  model?: ModelRecipe;
   behavior: Behavior;
   stats: Stats;
   resist?: readonly DamageType[];
@@ -278,6 +289,7 @@ export interface EntityOverride {
   name?: string;
   sprite?: Partial<SpriteRecipe>;
   assembly?: Partial<AssemblyRecipe>;
+  model?: Partial<ModelRecipe>;
   behavior?: Partial<Behavior>;
   stats?: Partial<Stats>;
   resist?: readonly DamageType[];

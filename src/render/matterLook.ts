@@ -19,12 +19,16 @@ interface Matter {
 
 const FLAME: Rgb = [1, 0.5, 0.12];
 const GOLD: Rgb = [1, 0.86, 0.5];
+const BRICK: Rgb = [0.5, 0.24, 0.17];
+const PLASTER: Rgb = [0.82, 0.78, 0.7];
 
 export const MATTER: Readonly<Record<MarkLook, Matter>> = {
   tentacle: { motif: 'root', sound: 'slime', gain: 0.55 },
+  arms: { motif: 'tide', sound: 'slime', gain: 0.5 }, // (2026-12-07) Mother Hydra's children: arms out of the water, in the horror's own colours as a tentacle is
   rift: { motif: 'root', colours: { danger: [0.88, 0.55, 0.95], line: [0.83, 0.52, 1], ring: [0.75, 0.4, 0.86], core: [1, 0.85, 1] }, sound: 'slime', gain: 0.65 },
   star: { motif: 'star', colours: { danger: GOLD, line: GOLD, ring: [1, 0.95, 0.75], core: [1, 1, 0.92], ember: [0.5, 0.3, 0.1] }, sound: 'strike', gain: 0.5 },
   flame: { motif: 'flame', colours: { danger: FLAME, line: [1, 0.78, 0.3], ring: [1, 0.62, 0.2], core: [1, 0.96, 0.75], ember: [0.5, 0.1, 0.02] }, sound: 'gust', gain: 0.5 },
+  rubble: { motif: 'ash', colours: { danger: PLASTER, line: PLASTER, ring: BRICK, core: PLASTER, ember: [0.3, 0.27, 0.24] }, sound: 'rattle', gain: 0.6 }, // "loose bricks and plaster" ("The Unnamable", 2026-12-06): no light of its own
   bolt: { motif: 'star', colours: { danger: STORM_LOOK.danger, line: STORM_LOOK.line, ring: STORM_LOOK.ring, core: STORM_LOOK.core, ember: STORM_LOOK.ember }, sound: 'thunder', gain: 0.6 },
 };
 
@@ -38,7 +42,8 @@ export function matterLook(base: AttackLook, k: MarkLook | undefined): AttackLoo
 export const matterElement = (base: AttackLook, k: MarkLook | undefined) => ELEMENTS[matterLook(base, k).motif];
 
 /** Each kind of cloud's colours: its billows at birth and at death, and the motes that drift in it. */
-export const CLOUDS: Readonly<Record<'toxic' | 'dream', { billow: readonly [Rgb, Rgb]; mote: Rgb }>> = {
+export const CLOUDS: Readonly<Record<'toxic' | 'dream' | 'miasma', { billow: readonly [Rgb, Rgb]; mote: Rgb }>> = {
   toxic: { billow: [[0.66, 0.8, 0.2], [0.28, 0.4, 0.1]], mote: [0.9, 1, 0.45] },
   dream: { billow: [[0.56, 0.38, 0.88], [0.18, 0.12, 0.38]], mote: [0.92, 0.84, 1] },
+  miasma: { billow: [[0.47, 0.48, 0.45], [0.2, 0.2, 0.19]], mote: [0.6, 0.61, 0.58] }, // (2026-12-06) a bank that names it its `look`: grey air, nothing added (the Voice in the Tomb's "miasmal gases")
 };

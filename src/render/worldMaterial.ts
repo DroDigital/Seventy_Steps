@@ -85,6 +85,7 @@ export const worldUniforms = {
   uSeaLevel: { value: WORLD.seaLevel }, // where the sea lies: the shore's waterline (the world shader's SHORE)
   uWind: { value: 1 }, // how hard the wind blows the leaves and grass (shaders/world.ts SWAY): 1 on a calm night, more in a gale (weather.ts; round 34)
   uWindDir: { value: new THREE.Vector2(0.89, 0.45) }, // round 125: where it blows to, the realm's own (render/windField.ts)
+  uTwitch: { value: new THREE.Vector4() }, // the boughs that move with no wind: the yard's middle (x, z), its reach, how hard (shaders/twitch.ts, atm/boughs.ts; 0: none)
   uDamp: { value: 0 }, // round 113: a drowned hall's wet floor (render/wetSheen.ts)
   uWet: wetness, // how soaked the ground is: 0 dry, 1 after hard rain (shaders/world.ts; weather.ts eases it; round 34)
   uShadowMap: { value: null as THREE.Texture | null }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)
@@ -143,6 +144,9 @@ export interface WorldMaterialOptions {
   coat?: boolean; // takes the realm's coat (snow, sand, brine, soot: data/coats.ts); by default what is a prop of stone, wood or cloth does (`coatable`), and the ground, the living, the lit and the glass do not
   surface?: 'glass' | 'liquid' | 'wax' | 'mirror'; // what the face is made of when not stone (shaders/surfaces.ts; round 79)
   neutralCloth?: boolean; // this use of the neutral cloth texture represents metal, wax, or other non-fabric
+  form?: boolean; // and of the bodiless plan: its ribbons, both faces, there by their veils (shaders/formRibbon.ts)
+  skinned?: boolean; // a creature's model (docs/CREATURE_MODELS.md): placed by its bones from the `uBones` texture, many drawn at once, each with a row of its own state (shaders/skin.ts)
+  figure?: boolean; // 2026-12-06: a figure's skin (the investigator, the people): its vertices placed by its joints from its own `uBones` (render/figureSkin.ts, shaders/figureSkin.ts); the fragment stage is as any figure's
   nearFade?: boolean; // a freestanding thing: dithered away right before the lens (NEAR_FADE; 2026-11-03). Never the ground, a dungeon's shell, a body or glass
 }
 
@@ -223,14 +227,16 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uEldritch: { value: o.eldritch ?? 0 },
       uBodyScale: { value: o.bodyScale ?? 1 },
       uGhost: { value: 0 },
+      ...(o.skinned && { uBones: { value: null as THREE.Texture | null }, uModelRim: { value: 0 }, uDeath: { value: -1 }, uFarRead: { value: new THREE.Vector4(1e4, 2e4, 0, 0) }, uFarMarks: { value: 0 }, uFarGlow: { value: new THREE.Vector3() }, uSkinDual: { value: 1 }, uJoint: { value: [] as THREE.Vector4[] }, uGore: { value: new THREE.Color(0.42, 0.05, 0.05) } }),
+      ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
       uCoatOn: { value: (o.coat ?? coatable(o)) ? 1 : 0 },
       uNearOn: { value: o.nearFade && !o.character && (o.opacity ?? 1) >= 1 && !o.surface ? 1 : 0 },
     },
     vertexShader: WORLD_VERT,
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
-    side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
+    side: o.foliage || o.form ? THREE.DoubleSide : THREE.FrontSide,
+    defines: { ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(o.skinned && { CREATURE_MODEL: '' }), ...(o.figure && !o.skinned && { FIGURE_SKIN: '' }), ...(o.form && { CREATURE_FORM: '' }) },
   });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {

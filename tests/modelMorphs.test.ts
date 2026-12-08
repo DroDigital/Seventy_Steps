@@ -1,0 +1,98 @@
+/**
+ * A soft body's morphs (docs/CREATURE_MODELS.md, "The formats": `morphs`; render/models/modelMorphs.ts): read for every level of
+ * detail, weighted by its clips' morph tracks, carried through a mix, a laid reaction and a copy, and kept in the last texel of a
+ * row's state, every texel before it where it was.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { morphNames, morphOffsets } from '../src/render/models/modelMorphs';
+import { copyPose, createPose, layPose, mixPose, sampleClip } from '../src/render/models/modelPose';
+import { SKIN_HEADER, SKIN_MORPH, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin';
+
+const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
+const read = (id: string): CreatureModel => {
+  const b = readFileSync(join(DIR, `${id}.s7m`));
+  return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+};
+const being = read('being_from_beyond');
+
+describe('a soft body', () => {
+  it('keeps its morph weights in the last texel of a row\'s state, after the parts and the wounds', () => {
+    expect(SKIN_PARTS.at + Math.ceil(SKIN_PARTS.most / 4)).toBe(SKIN_WOUNDS.at);
+    expect(SKIN_WOUNDS.at + SKIN_WOUNDS.most * 2).toBe(SKIN_MORPH.at);
+    expect(SKIN_MORPH.at + 1).toBe(SKIN_HEADER);
+  });
+
+  it('reads its four morphs at every level of detail, each moving its mass and leaving its threads', () => {
+    expect(morphNames(being)).toEqual(['quiver', 'gather', 'spread', 'sag']);
+    being.lods.forEach((lod, i) => {
+      const offsets = morphOffsets(being, i);
+      expect(offsets.length).toBe(4);
+      for (const o of offsets) {
+        expect(o.length).toBe(lod.verts * 3);
+        expect(o.every(Number.isFinite)).toBe(true);
+        let [moved, most] = [0, 0];
+        for (let v = 0; v < lod.verts; v++) {
+          const d = Math.hypot(o[v * 3], o[v * 3 + 1], o[v * 3 + 2]);
+          if (d > 1e-4) moved++;
+          most = Math.max(most, d);
+        }
+        expect(moved).toBeGreaterThan(lod.verts * 0.3);
+        expect(most).toBeLessThan(0.8); // (metres: a change of its surface, never a part of it thrown off)
+      }
+      const filament = being.parts.findIndex((p) => p.name === 'filaments');
+      const quiver = offsets[0];
+      for (let v = 0; v < lod.verts; v++) if (lod.part[v] === filament && lod.weights[v * 4] === 255) expect(Math.hypot(quiver[v * 3], quiver[v * 3 + 1], quiver[v * 3 + 2])).toBeLessThan(1e-3);
+    });
+  });
+
+  it('is weighted by its clips: it gathers before it launches and is spread over what it takes', () => {
+    const [pose, other, from] = [createPose(being.bones.length), createPose(being.bones.length), createPose(being.bones.length)];
+    const devour = being.clips.get('being_devour')!;
+    sampleClip(devour, 26, pose);
+    expect(pose.morph[1]).toBeGreaterThan(0.8); // gather
+    sampleClip(devour, devour.markers.hit0[0], other);
+    expect(other.morph[2]).toBeGreaterThan(0.8); // spread
+    mixPose(pose, other, 0.5, from);
+    expect(from.morph[1]).toBeCloseTo((pose.morph[1] + other.morph[1]) / 2, 5);
+    copyPose(other, pose);
+    expect([...pose.morph]).toEqual([...other.morph]);
+    sampleClip(being.clips.get('idle')!, 0, from);
+    const before = pose.morph[0];
+    layPose(pose, from, from, 1);
+    expect(pose.morph[0]).toBeCloseTo(before, 6); // (a layer the same as where it began adds nothing)
+  });
+
+  it('a body without morphs reads none and its poses weigh none', () => {
+    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'innsmouth_hybrid.s7m'].includes(f))) { // (the two soft bodies, and the hybrid's lantern put away once thrown)
+      const m = read(f.slice(0, -4));
+      expect(morphNames(m)).toEqual([]);
+      expect(morphOffsets(m, 0)).toEqual([]);
+      const pose = createPose(m.bones.length);
+      for (const clip of m.clips.values()) {
+        sampleClip(clip, clip.frames / 2, pose);
+        expect([...pose.morph]).toEqual([0, 0, 0, 0]);
+      }
+    }
+  });
+
+  it("puts the hybrid's lantern away from the frame it is thrown to the throw's end, and in no other clip", () => {
+    const m = read('innsmouth_hybrid');
+    expect(morphNames(m)).toEqual(['stowed']);
+    const pose = createPose(m.bones.length);
+    const thrown = m.clips.get('hybrid_lantern')!;
+    const at = thrown.markers.loose[0];
+    sampleClip(thrown, at - 1, pose);
+    expect(pose.morph[0]).toBe(0);
+    for (const f of [at, (at + thrown.frames) / 2, thrown.frames]) {
+      sampleClip(thrown, f, pose);
+      expect(pose.morph[0]).toBeCloseTo(1, 3);
+    }
+    for (const clip of m.clips.values()) if (clip !== thrown) for (const f of [0, clip.frames / 2, clip.frames]) {
+      sampleClip(clip, f, pose);
+      expect(pose.morph[0]).toBe(0);
+    }
+  });
+});

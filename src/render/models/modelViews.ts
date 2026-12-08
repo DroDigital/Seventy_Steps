@@ -1,0 +1,274 @@
+/**
+ * The creatures' models in the game (docs/CREATURE_MODELS.md §7): for each creature whose entity has a `model` recipe, while the
+ * switch is on, its clips are played from the simulation's own state (modelPlayer.ts), its bones written to its batch's row
+ * (modelBatch.ts) with the treatments its picture had (its realm tone, a blow's flash, how far it has faded or gone, the slip of
+ * what was never there), and its eyes given their halo. render/creatureViews.ts asks `draw` for each creature and draws the
+ * sprite only where it answers no. A form (the bodiless plan) has no wound and no gore: its light, its mist and the gap a blow parts in
+ * its veils are formViews.ts's. Read-only on the simulation.
+ */
+
+import * as THREE from 'three';
+import type { Entity } from '../../core/ecs';
+import { bodyOf } from '../../data/bodies';
+import type { Variant } from '../../data/registry';
+import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
+import type { EntityDef } from '../../data/schema';
+import { moveDef } from '../../systems/actions';
+import type { Game } from '../../systems/components';
+import { stooped } from '../../systems/hurt';
+import type { Look } from '../creatureLook';
+import { drawnMatter, modelMatter } from '../creatureMatter';
+import { WRONGNESS } from '../eldritch';
+import { FAR_READ, MODEL_EYES, UNSEEN } from '../../data/creatureFx';
+import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
+import { spriteKey } from '../sprites/atlas';
+import { PLAIN, toneForForm } from '../spriteTone';
+import { worldUniforms } from '../worldMaterial';
+import { createModelBatch, type ModelBatch } from './modelBatch';
+import type { CreatureModel } from './modelFormat';
+import { loadedModel, loadedModels } from './modelLoad';
+import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
+import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
+import { MODELS, showsModel } from './modelSwitch';
+import { fillShown, showBody, unseenOf } from './modelShows';
+import { createModelGore } from './modelGore';
+import { isForm } from './formRibbons';
+import { createFormViews } from './formViews';
+import { capsulesNow } from './modelParts';
+import { layContacts, MODEL_STEPS } from './modelSteps';
+import { artTexel, headOf } from './modelWeather';
+import { swarmOf } from './modelSwarm';
+import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
+import type { Blood } from '../blood';
+
+const CAPACITY = 24; // creatures of one model and skin drawn at once
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+export const MODEL_LOD = [14, 30] as const; // metres from the eye at which the lighter levels of detail take over
+const GONE_FROM = 0.5; // the share of its death at which a fallen body begins to go, texel by texel
+
+export interface ModelDraw {
+  id: Entity;
+  cid: string;
+  variant: Variant | undefined;
+  def: EntityDef;
+  look: Look;
+  x: number; y: number; z: number; yaw: number;
+  alpha: number; // how far between the simulation's ticks
+  flash: number;
+  weird: number; // how far it slips: what was never there
+  sky: number; // the share of the open sky it stands under (its realm's tone is kept to it)
+  realm: readonly [number, number, number];
+  out: number; // how far its eyes have come out of the mist
+  wade: number; // the sea's surface it wades in, + 10000; 0 when it does not (render/bodyGround.ts)
+  voice?: number; // 0..1, how loud its voice sounds now (render/bossPresence.ts): its words' clip is laid over by it
+}
+
+export interface ModelViews {
+  begin(time: number, camera: THREE.Camera): void;
+  /** Draws the creature as its model: true if it did (or would, hidden), so its sprite is not drawn. */
+  draw(d: ModelDraw): boolean;
+  end(): void;
+  forget(live: ReadonlySet<Entity>): void;
+  /** How wide, and how tall, the model of creature `id` stands, if it was drawn as one this frame. */
+  size(id: Entity): { across: number; top: number } | undefined;
+  /** A body's parts as capsules in the world (two ends and a radius each), as last drawn: kept only while `MODELS.volumes` is on. */
+  capsules(id: Entity): Float32Array | undefined;
+  /** The top of the head of creature `id` in the world, as last drawn as its model: where the rain breaks on it. */
+  head(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
+  /** For the proof's pictures (tools/creature_shots.mjs): creatures drawn as their sprite though the switch is on, and creatures held at a frame of a clip. */
+  readonly sprites: Set<Entity>;
+  readonly pins: Map<Entity, { clip: string; frame: number }>;
+  /** For the debug read-out and the proof: what was drawn this frame. */
+  readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
+}
+
+interface Body { player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody }
+const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
+
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
+  const batches = new Map<string, ModelBatch>();
+  const scratch = new Map<CreatureModel, PoseScratch>();
+  let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
+  const bodies = new Map<Entity, Body>();
+  const sizes = new Map<Entity, { across: number; top: number }>();
+  const sprites = new Set<Entity>();
+  const pins = new Map<Entity, { clip: string; frame: number }>();
+  const pinned = new Map<CreatureModel, Pose>();
+  const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>() };
+  const batchOf = (model: CreatureModel, skin: string, tier: EntityDef['tier']): ModelBatch => {
+    const key = `${model.id}:${skin}`;
+    let b = batches.get(key);
+    if (!b) batches.set(key, (b = createModelBatch(scene, model, skin, CAPACITY * (swarmOf(model)?.count ?? 1), MODELS.filter, WRONGNESS[tier]))); // (a swarm's members each take a row)
+    return b;
+  };
+  if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
+  let [time, eye, frame] = [0, new THREE.Vector3(), 0];
+  const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
+  const forms = createFormViews(g, halo, blood?.fx); // the bodiless' layers
+  const at = { x: 0, y: 0, z: 0 };
+  const heard: string[] = []; // the markers the body being drawn has just passed
+  const hear = (name: string): void => { stats.markers++; heard.push(name); };
+
+  g.events.on('Hit', (e) => {
+    const body = bodies.get(e.target);
+    const [t, a] = [g.ecs.c.transform.get(e.target), g.ecs.c.transform.get(e.attacker)];
+    if (!body || body.swarm || !t || !a || e.outcome === 'dodged' || e.lingering) return; // (a swarm's members flinch where the blow lands among them: modelSwarm.ts)
+    const [dx, dz] = [a.pos.x - t.pos.x, a.pos.z - t.pos.z];
+    const [ahead, right] = [Math.sin(t.yaw) * dx + Math.cos(t.yaw) * dz, -Math.cos(t.yaw) * dx + Math.sin(t.yaw) * dz];
+    const side: HurtSide = Math.abs(ahead) >= Math.abs(right) ? (ahead >= 0 ? 'front' : 'back') : right >= 0 ? 'right' : 'left';
+    body.player.hurt(side, time);
+  });
+  g.events.on('BossPhase', ({ entity, phase }) => void (phase > 0 && bodies.get(entity)?.player.act('phase', time))); // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8)
+  g.events.on('BodyAct', ({ entity, act }) => bodies.get(entity)?.player.act(act, time)); // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
+
+  return {
+    stats, sprites, pins,
+    size: (id) => sizes.get(id),
+    capsules: (id) => bodies.get(id)?.caps,
+    head: (id) => (sizes.has(id) ? bodies.get(id)?.head : undefined), // (only one drawn as its model this frame)
+    begin(now, camera) {
+      frame = Math.min(0.1, Math.max(0, now - time));
+      time = now;
+      eye = camera.position;
+      stats.drawn = stats.triangles = 0;
+      sizes.clear();
+      drawnMatter(g).clear(); // (as drawn this frame: a creature drawn as its sprite throws its sprite's colour)
+      for (const b of batches.values()) b.begin();
+      forms.begin();
+    },
+    draw(d) {
+      const recipe = d.def.model;
+      const model = showsModel(recipe) ? loadedModel(recipe.asset) : undefined;
+      if (!model || !recipe || sprites.has(d.id)) return false;
+      let body = bodies.get(d.id);
+      const spec = swarmOf(model);
+      if (!body || body.model !== model) bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
+      body.seen = true;
+      const dt = Math.min(0.1, Math.max(0, time - body.at));
+      const a = g.ecs.c.actor.get(d.id);
+      const move = a ? moveDef(a) : undefined;
+      const kind: MoveKind = !a || a.move === null || !move ? 'carried' : a.move === 'death' ? 'death' : a.move === 'evade' ? 'evade' : REACTIONS.has(a.move) ? 'reaction' : 'attack';
+      const stepped = Math.hypot(d.x - body.x, d.z - body.z);
+      const input: PlayInput = {
+        time, dt, kind, move: a?.move ?? null,
+        frame: a && move ? Math.min(move.frames, a.frame + d.alpha) : 0, frames: move?.frames ?? 1, window: move?.hit?.window,
+        travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
+        turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
+        seed: (d.id * 0.6180339887) % 1,
+        voice: d.voice ?? 0,
+        stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
+      };
+      let pose = body.player.update(input, hear);
+      if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
+        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', JSON.stringify(input), JSON.stringify(body.player.state));
+        body.player = createModelPlayer(model);
+        pose = body.player.update(input, hear);
+      }
+      const pin = pins.get(d.id);
+      if (pin && model.clips.has(pin.clip)) { // held at a frame, for a photograph
+        if (!pinned.has(model)) pinned.set(model, createPose(model.bones.length));
+        sampleClip(model.clips.get(pin.clip)!, pin.frame, (pose = pinned.get(model)!));
+      }
+      [body.x, body.z, body.yaw, body.at] = [d.x, d.z, d.yaw, time];
+      stats.playing.set(d.id, body.player.state);
+      const batch = batchOf(model, recipe.skin ?? 'base', d.def.tier);
+      const lodAt = (x: number, y: number, z: number): number => { const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail); return far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2; };
+      const dissolve = d.look.dissolve === undefined ? 0 : Math.min(1, Math.max(0, (d.look.dissolve - GONE_FROM) / (1 - GONE_FROM)));
+      HEAD[0] = d.flash; HEAD[1] = 1 - Math.min(1, Math.max(0, d.look.opacity * (d.look.appear ?? 1))); HEAD[2] = dissolve; HEAD[3] = d.weird;
+      const seen = 1 - HEAD[1]; // how far it is there to be seen at all, as its look has it
+      const unseen = unseenOf(model); // a body never seen whole: a shimmer, and the parts its clips show (modelShows.ts)
+      if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1]);
+      [body.ghost, body.dissolve] = [HEAD[1], dissolve];
+      const key = spriteKey(d.cid, d.variant);
+      const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
+      if (own) drawnMatter(g).set(d.id, own);
+      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky, true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
+      HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
+      const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
+      HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)
+      const across = (model.box[3] - model.box[0]) * 0.62 * scale; // (a horror's own death moves the whole of it, as its picture: data/bossDeaths.ts, render/creatureLook.ts)
+      const rise = (d.look.appear ?? 1) < 1 ? d.look.sink * 0.6 : 0; // a great body of earth or sea comes up out of the ground as it comes into view (render/bossArrival.ts), as far down as its picture began
+      const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + ((d.look.lift ?? 0) - rise) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
+      HEAD[12] = px; HEAD[13] = py; HEAD[14] = pz; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
+      let s = scratch.get(model);
+      if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
+      if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
+      const far = FAR_READ[model.id]?.halos; // a model's own lights that carry far off (data/creatureFx.ts FAR_READ)
+      const glint = key in MODEL_EYES ? MODEL_EYES[key] : REVIEWED_GLINTS[key] ?? far?.rgb; // (its tale's eyes over its frames', data/creatureFx.ts)
+      const prefix = far?.prefix ?? 'eye';
+      /** Its eyes (or its lights) look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
+      const eyes = (cx: number, cz: number, size: number): void => {
+        if (!glint || dissolve >= 0.5) return;
+        const head = prefix === 'eye' ? model.anchors.find((n) => n.name === 'muzzle') : undefined;
+        for (const anchor of model.anchors) {
+          if (!anchor.name.startsWith(prefix)) continue;
+          pointOn(mats, 0, anchor.bone, anchor.at, at);
+          const [ex, ey, ez] = [at.x, at.y, at.z];
+          if (head) { // only the eyes that look toward the lens: a head turned away shows none
+            pointOn(mats, 0, head.bone, head.at, at);
+            if ((at.x - cx) * (eye.x - cx) + (at.z - cz) * (eye.z - cz) < 0) continue;
+          }
+          halo(ex, ey, ez, (far?.size ?? 0.03) * size, glint, 1, d.look, d.out, FAR_READ[model.id]?.marks);
+        }
+      };
+      if (body.swarm && spec) { // its members, each a row (modelSwarmViews.ts)
+        const struck = gore.body(d.id, model);
+        const base = g.world.ground(d.x, d.z);
+        const drawn = drawSwarm(body.swarm, model, spec, {
+          id: d.id, time, dt, batch, head: HEAD, lod: lodAt, scratch: s, mats, scale, volumes: MODELS.volumes,
+          input: { time, dt, x: d.x, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, kind, move: a?.move ?? null, frame: input.frame, frames: input.frames, window: input.window },
+          blows: struck.blows.splice(0), eyes,
+          ground: (x, z) => d.y + Math.min(0.3, Math.max(-0.3, g.world.ground(x, z) - base)),
+        });
+        heard.length = 0;
+        MODEL_STEPS.own.add(d.id);
+        body.caps = drawn.caps;
+        body.head = headOf(model, mats, body.head);
+        gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows: HEAD, o: 0, time, dissolve: d.look.dissolve ?? 0 }); // (it lies in what it spilt)
+        stats.drawn += drawn.rows;
+        sizes.set(d.id, { across: (spec.spread * 2 + 0.1) * 0.62 * scale, top: model.box[4] * scale + 0.1 });
+        return true;
+      }
+      const row = batch.put(lodAt(d.x, d.y, d.z));
+      if (row < 0) return (heard.length = 0), true; // (its markers are let go with it, not laid as the next body's)
+      const o = row * batch.stride;
+      const rows = batch.rows;
+      rows.set(HEAD, o);
+      const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
+      if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
+      const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
+      boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
+      MODEL_STEPS.own.add(d.id);
+      if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
+      heard.length = 0;
+      body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
+      if (struck) {
+        gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
+        gore.fill(struck, rows, o);
+        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / UNSEEN.shimmer), rows, o);
+      } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
+      rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
+      stats.drawn++;
+      sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
+      eyes(d.x, d.z, scale);
+      return true;
+    },
+    end() {
+      gore.pieces(time, frame, (model, skin) => {
+        const batch = batchOf(model, skin, 'lesser');
+        const row = batch.put(0);
+        return row < 0 ? null : { rows: batch.rows, o: row * batch.stride };
+      }, (owner) => bodies.get(owner));
+      for (const b of batches.values()) {
+        b.finish();
+        stats.triangles += b.triangles;
+      }
+    },
+    forget(live) {
+      for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id), MODEL_STEPS.own.delete(id));
+      gore.forget(live);
+      forms.forget(live);
+    },
+  };
+}

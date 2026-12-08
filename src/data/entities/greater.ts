@@ -6,7 +6,7 @@ export const GREATER = tier('greater', [
   {
     id: 'mi_go', name: 'Mi-Go', source: 'The Whisperer in Darkness', regions: ['vermont', 'yuggoth', 'dunwich', 'black_wood'], canonLooks: true, voice: 'buzz',
     sprite: { silhouette: 'crustacean', palette: 'fungus', scale: 2.6, eyes: 0, wings: 2, limbs: 6 },
-    behavior: { archetype: 'hover_ranged', attacks: ['projectile', 'grab', 'beam'] },
+    behavior: { archetype: 'hover_ranged', attacks: ['projectile', 'grab', 'beam'] }, fliesIn: ['yuggoth'], // (2026-12-04) it flies on Yuggoth; on Earth it walks, with a clumsy hop: its wings are "too poor at steering to be of much use in helping them about on earth"
     stats: st(420, 60, 24, 4, 1, 5), resist: ['shot'], drops: { echoes: 450 }, insightOnSight: 0,
     eldritchVariant: { sprite: { glow: 'purple' } },
   },
@@ -83,7 +83,8 @@ export const GREATER = tier('greater', [
   {
     id: 'being_from_beyond', name: 'Being from Beyond', source: 'From Beyond', regions: ['providence', 'hub', 'yuggoth', 'beyond', 'cloud_summit', 'black_wood', 'pale_lattice', 'spheres', 'court_centre'], canonLooks: true,
     sprite: { silhouette: 'orb', palette: 'pallid', scale: 2.8, eyes: 0, tentacles: 6, glow: 'purple' },
-    behavior: { archetype: 'invisible_stalker', attacks: ['grab', 'tentacle_burst'] },
+    model: { asset: 'being_from_beyond' }, // a soft body: its mass's morphs and six threads (2026-12-03, docs/creature_models/being_from_beyond.md)
+    behavior: { archetype: 'invisible_stalker', attacks: ['being_devour', 'being_quiver'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesGreater.ts)
     stats: st(400, 40, 22, 4, 3, 8), resist: ['blunt', 'shot'], drops: { echoes: 400 }, insightOnSight: 0,
     hidden: { maxSanity: 15 },
   },

@@ -56,6 +56,9 @@ import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
 import { createCreatureViews } from './render/creatureViews';
+import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
+import { MODELS, readModelSwitch } from './render/models/modelSwitch';
+import { modelQuality } from './render/autoQuality';
 import { createFightViews } from './render/fightViews';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
 import { allEffectsOn, computeFx, lensAt, type FxState } from './render/fx';
@@ -233,12 +236,12 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
   const views = createActorViews(scene, game);
-  await Promise.all([loadModels(), loadFlora()]); // the arenas' models and (round 125) the flora library, read before the world is built about them
+  await Promise.all([loadModels(), loadFlora(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
   const blood = createBlood(game, particles, marks);
-  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood)); // and a blade's cut
+  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood); // and a blade's cut
   const fights = createFightViews(scene, game);
   const fxController = createFxController(game);
   const audio = createGameAudio(shell.engine, shell.drones, game);
@@ -250,7 +253,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
   const hoofFx = createHoofFx(game, particles); // round 50: the dust, spray and sparks of a ride, on the gait's own footfalls
   const impactFx = createImpactFx(game, particles); // round 20: the weight of the investigator's blows
-  const bodyWeather = createBodyWeather(game, particles, marks, creatures.figure, creatures.painted); // round 113: rain on the creatures, rings where they wade
+  const bodyWeather = createBodyWeather(game, particles, marks, creatures.figure, creatures.painted, (id) => creatures.models.head(id)); // round 113: rain on the creatures, rings where they wade (a model's: on its head, at its contacts)
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
   const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
   const director = createDirector(game, cinema, (id) => ending.show(id));
@@ -306,7 +309,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes });
+  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -316,14 +319,14 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;
-  const resize = (): void => pipeline.resize(lowRes, scale, true); // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
+  const resize = (): void => (Object.assign(MODELS, modelQuality(scale)), pipeline.resize(lowRes, scale, true)); // (and the creatures' models' detail and shadows by the same rung: render/autoQuality.ts) // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
   resize();
   addEventListener('resize', resize);
 
   const extras = createExtras(game, shell, store, opts, () => input.describe()); // the frame meter (with what the input hears), the first launch's picture, the benchmark, the trailer (round 46)
   let simTime = 0;
   const labHold = { on: false }; // the effects lab (?debug, ui/fxLab.ts) holds the world still and steps it by hand
-  installFxLab(game, camera, { hold: labHold, particles, step(n) { for (let i = 0; i < n; i++) { simTime += 1 / SIM.hz; stepGame(game, emptyInput()); } } });
+  installFxLab(game, camera, { hold: labHold, particles, scene, parts: (id) => creatures.models.capsules(id), step(n) { for (let i = 0; i < n; i++) { simTime += 1 / SIM.hz; stepGame(game, emptyInput()); } } });
   game.lit = (p) => lights.lightAt(p.x, p.y, p.z, simTime); // the mind mends faster in lamplight (round 22: sanity.ts)
   game.seaTime = () => simTime; // a body that falls into the sea meets the wave that is drawn (round 55: waterFall.ts)
   let frames = 0;
@@ -475,6 +478,7 @@ const launch = (opts: StartOptions, shell: Shell): void => void startGame(opts, 
 
 const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
+readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: sprites, until `?models` (docs/CREATURE_MODELS.md §7)
 if (params.has('mounts')) void startMountGallery().catch(failedStart);
 else if (params.has('look')) startLookTest();
 else if (params.has('bestiary')) void startBestiary().catch(failedStart);

@@ -59,7 +59,7 @@ export const ES_CREATURESLAST: StoryTable = {
   mother_hydra: {
     "Mother Hydra": "Madre Hidra",
     "The Shadow over Innsmouth": "La sombra sobre Innsmouth",
-    "Mother Hydra, Dagon's consort, who rises beside him out of the same water in a body that has not forgotten what it is to be a mother.": "Madre Hidra, consorte de Dagón, que se alza a su lado de la misma agua en un cuerpo que no ha olvidado lo que es ser madre.",
+    "Mother Hydra. Old Zadok named her once: the children 'shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct.' She is of their kind, and vast.": "Madre Hidra. El viejo Zadok la nombró una sola vez: los hijos ‘no morirían nunca, sino que volverían a la Madre Hidra y al Padre Dagón, de quienes todos vinimos antaño’. Es de su especie, y enorme.",
     "Mother of the Deep Ones": "Madre de los Profundos",
     "Her brood will wait long for her in Y’ha-nthlei.": "Su prole la esperará mucho tiempo en Y'ha-nthlei.",
   },
@@ -207,9 +207,9 @@ export const ES_CREATURESLAST: StoryTable = {
     "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.": "Nasht y Kaman-Thah, sacerdotes del Templo de los Antiguos de Ulthar, que conocen el camino al castillo de ónice y lo dirán si se les pregunta con educación, y en el orden correcto.",
   },
   algol_light_being: {
-    "The Light-Being from Algol": "El Ser de Luz de Algol",
+    "The Brother of Light": "El Hermano de Luz",
     "Beyond the Wall of Sleep": "Más allá del muro del sueño",
-    "The Light-Being from Algol comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.": "El Ser de Luz de Algol acude a los durmientes en sus sueños más profundos, un ser de luz líquida, sin malicia. Si acaso, siente curiosidad por la mente humana.",
+    "The Brother of Light comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.": "El Hermano de Luz acude a los durmientes en sus sueños más profundos, un ser de luz líquida, sin malicia. Si acaso, siente curiosidad por la mente humana.",
   },
   yithian_archivist: {
     "Yithian Archivist": "Archivero yithiano",

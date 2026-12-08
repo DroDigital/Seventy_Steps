@@ -22,7 +22,8 @@ import { surface } from '../world/terrain';
 import type { Top } from './chimneys';
 import type { LightSpot } from './worldLights';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
-import { ensureWind } from './windKit';
+import { BOUGHS } from '../data/boughTuning';
+import { ensureWind, windAttribute, windBytes } from './windKit';
 import { FOLIAGE_CASTER } from './foliageShadow';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
@@ -60,8 +61,22 @@ const BENDS: ReadonlySet<string> = new Set(['tree', 'pine', 'bush']);
 const SWAYS: ReadonlySet<PropMat> = new Set(['leaf', 'foliage', 'wood', 'cloth']);
 const BEND = 0.03; // metres of lean at the top of a prop at a gust's height, per metre it stands
 
+/** A dead tree whose boughs can move with no wind (data/boughTuning.ts): each point's height up it in `aWind.w`, the tree's own time in `aWind.x`; the wind's own terms stay nought. */
+function markBoughs(geo: THREE.BufferGeometry, seed: number): void {
+  const at = geo.getAttribute('position');
+  let [low, high] = [Infinity, -Infinity];
+  for (let i = 0; i < at.count; i++) [low, high] = [Math.min(low, at.getY(i)), Math.max(high, at.getY(i))];
+  const bytes = new Uint8Array(at.count * 4);
+  for (let i = 0; i < at.count; i++) {
+    const up = Math.max(0, ((at.getY(i) - low) / Math.max(high - low, 0.5) - BOUGHS.from) / (1 - BOUGHS.from));
+    bytes.set(windBytes(seed * 0.618034, 0, 0, up), i * 4);
+  }
+  geo.setAttribute('aWind', windAttribute(bytes));
+}
+
 function addSway(geo: THREE.BufferGeometry, p: Prop): void {
   ensureWind(geo);
+  if (p.set && BOUGHS.models.includes(p.set.id)) markBoughs(geo, p.seed);
   if (geo.getAttribute('aSway')) return; // a model's own (a cloth blown from where it hangs), or a library plant's (render/floraKit.ts)
   const at = geo.getAttribute('position');
   const sway = new Float32Array(at.count);

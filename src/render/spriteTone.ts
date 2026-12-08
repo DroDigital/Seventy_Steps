@@ -8,7 +8,10 @@
  * with no hue of its own (a grey) is given the realm's. A form drawn in a strong colour of its own (round 93: the
  * Zoog's rust orange, the Wamp's, Wilbur's, Brown Jenkin's, Hastur's gold, the purples of Azathoth and
  * Ghatanothoa) is not turned at all: its colour is what the author drew it in, and the realm reaches it through the
- * light and the mist instead; only the dull, sepia forms the older art is made of take the realm's hue. The picture
+ * light and the mist instead; only the dull, sepia forms the older art is made of take the realm's hue. A model (2026-12-07,
+ * `cross`) is turned so only where its hue is near the realm's: half way round between two hues far apart is a third hue,
+ * neither (a green page half way to a lavender realm went teal one way and magenta the other, as the short way flipped about the
+ * opposite), so from FAR_FROM it is crossed instead, its own colour faded and the realm's laid over it, wholly from FAR_TO. The picture
  * is changed on the way to the screen only (shaders/spriteGrade.ts); the CPU's part is this one small, pure
  * calculation for each form drawn. No Three.js.
  */
@@ -51,26 +54,33 @@ export const BOOST_MOST = 2.5; // the most a dull form's colour is raised
 export const FILL = 0.5; // the share of the realm's colour a grey takes
 export const OWN_FROM = 0.45; // a form's colour strength (its chroma against its brightness) from which its hue is held as drawn, over to OWN_TO
 export const OWN_TO = 0.54; // (the dull forms of the older art are 0.02 to 0.44 and the strongly drawn ones 0.55 and over: the band is in the gap between them, 0.4423 to 0.5494 when it was cut; tests/spriteTone.test.ts says when a redrawn form falls into it)
+export const FAR_FROM = Math.PI / 2; // a model's hue this far round from its realm's begins to be crossed toward it rather than turned (a quarter of the wheel),
+export const FAR_TO = (3 * Math.PI) / 4; // and from here is crossed wholly: no turn, its colour faded by the share and the realm's laid over it by as much
 
 /**
  * How the form of colour `form` is given to a realm whose mid-tone (its gradient map's middle stop, at brightness 1) is
  * `realm`, `share` (0..1) of the way: 0 leaves it as drawn, 1 puts its hue in the realm's. A form drawn in a strong colour
  * (its strength at OWN_TO or over) is the exception, at any share: it is returned as drawn (no turn, no lift, no cast), and
- * eases from the full recolour to that as its strength rises from OWN_FROM to OWN_TO.
+ * eases from the full recolour to that as its strength rises from OWN_FROM to OWN_TO. `cross` (a model's): where its hue is
+ * FAR_FROM or more round from the realm's it is crossed toward the realm's instead of turned (its colour cut by `boost` under
+ * 1 and the realm's given by `fill`), wholly from FAR_TO, so it lands between the two by the short way and never on a third.
  */
-export function toneOf(form: Rgb, realm: Rgb, share: number): Tone {
+export function toneOf(form: Rgb, realm: Rgb, share: number, cross = false): Tone {
   if (share <= 0) return PLAIN;
   const [f, r] = [chromaOf(form), chromaOf(realm)];
   const relForm = f.length / Math.max(0.05, luma(form)); // the form's colour strength, against its brightness
   const relRealm = r.length / Math.max(0.05, luma(realm));
   const own = smooth(0.02, 0.1, relForm); // 1: it has a hue of its own; 0: a grey
   const held = smooth(OWN_FROM, OWN_TO, relForm); // 1: drawn in a colour of its own that the realm does not take from it
-  const turn = arc(f.angle, r.angle) * share * own * (1 - held);
-  const boost = 1 + (Math.min(BOOST_MOST, Math.max(1, 1 + (relRealm / Math.max(0.02, relForm) - 1) * share)) - 1) * (1 - held);
-  return { cos: Math.cos(turn), sin: Math.sin(turn), boost, fill: relRealm * share * (1 - own) * FILL };
+  const apart = arc(f.angle, r.angle);
+  const far = cross ? smooth(FAR_FROM, FAR_TO, Math.abs(apart)) * own * (1 - held) : 0; // 1: crossed, not turned
+  const turn = apart * share * own * (1 - held) * (1 - far);
+  const lift = 1 + (Math.min(BOOST_MOST, Math.max(1, 1 + (relRealm / Math.max(0.02, relForm) - 1) * share)) - 1) * (1 - held);
+  const fade = share * far; // the share of its own colour given over to the realm's
+  return { cos: Math.cos(turn), sin: Math.sin(turn), boost: (1 + (lift - 1) * (1 - far)) * (1 - fade), fill: relRealm * (share * (1 - own) * FILL + fade) };
 }
 
-/** The newly drawn Azathoth keeps its approved palette in every realm; other forms use the usual measured grading. */
-export function toneForForm(key: string, form: Rgb, realm: Rgb, share: number): Tone {
-  return !__DEMO__ && key === 'azathoth' ? PLAIN : toneOf(form, realm, share);
+/** The newly drawn Azathoth keeps its approved palette in every realm; other forms use the usual measured grading (`cross`: a model's, toneOf). */
+export function toneForForm(key: string, form: Rgb, realm: Rgb, share: number, cross = false): Tone {
+  return !__DEMO__ && key === 'azathoth' ? PLAIN : toneOf(form, realm, share, cross);
 }

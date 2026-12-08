@@ -1,0 +1,168 @@
+/**
+ * A model struck and cut (docs/CREATURE_MODELS.md §11; render/models/modelParts.ts, modelGore.ts): its parts hang from one another
+ * by joints, a blow's path finds the part it meets, a wound is kept where the rest pose has that spot, and a blade's killing cut
+ * takes that part with all that hangs from it, as a piece that is the same mesh with everything else drawn at the joint.
+ */
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { Game } from '../src/systems/components';
+import { GORE_SETTING } from '../src/render/blood';
+import { deathOf } from '../src/data/bossDeaths';
+import { goreOf } from '../src/data/gore';
+import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin';
+import type { Blow } from '../src/render/models/modelBlows';
+import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { createModelGore } from '../src/render/models/modelGore';
+import { isForm } from '../src/render/models/formRibbons';
+import { swarmOf } from '../src/render/models/modelSwarm';
+import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
+
+const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
+const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
+  const b = readFileSync(join(DIR, f));
+  return [f.slice(0, -4), parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)] as const;
+}).filter(([, m]) => !isForm(m))); // (a form is never cut: steel parts its veils, render/models/formViews.ts, tests/formViews.test.ts)
+// a swarm's members are not cut, thrown or wounded as one body is: modelSwarm.ts throws and kills them (tests/modelSwarm.test.ts)
+const bodies = new Map([...models].filter(([, m]) => !swarmOf(m)));
+// a horror that dies its own death is parted by a blade only where its tale lets it (`gore` in data/bossDeaths*.ts): no other has a part a killing cut may take
+const cuttable = new Map([...bodies].filter(([id]) => { const own = deathOf(id); return !own || !!own.gore; }));
+// a body whose gore is none (data/gore.ts: the Black Man, as Nyarlathotep, whom the tale makes him) is neither thrown nor marked by a blow, as every body is with gore off
+const struck = new Map([...bodies].filter(([id]) => goreOf(id)[0] !== 'none'));
+const fakeGame = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground: () => 0 }, player: { id: 0 } } as unknown as Game;
+
+describe('a model as a body that is struck and cut', () => {
+  it('its parts hang from one another by joints, and what may be severed is a part with a joint to be severed at', () => {
+    for (const [id, m] of models) {
+      const joints = partJoints(m);
+      expect(joints.length, id).toBeLessThanOrEqual(SKIN_PARTS.most);
+      expect(joints.filter((j) => j.parent < 0).length, `${id} has one root`).toBe(1);
+      joints.forEach((j, p) => {
+        expect(j.below[0]).toBe(p);
+        for (const q of j.below.slice(1)) { let up = joints[q].parent; while (up >= 0 && up !== p) up = joints[up].parent; expect(up, `${id}: ${joints[q].name} hangs from ${j.name}`).toBe(p); }
+        if (j.sever) expect(j.parent, `${id}: ${j.name} is severed from something`).toBeGreaterThanOrEqual(0);
+      });
+      for (const name of Object.keys(m.sever)) expect(m.parts.some((p) => p.name === name), `${id} severs ${name}`).toBe(true);
+      if (bodies.has(id)) expect(Object.values(m.sever).includes('kill'), `${id} has something a killing cut may take, if its death lets a blade part it`).toBe(cuttable.has(id));
+      for (const lod of m.lods) for (let v = 0; v < lod.verts; v++) expect(lod.part[v]).toBeLessThan(m.parts.length);
+    }
+  });
+
+  it('a point at a part is found at that part, and a spot of the posed body is the same spot of the rest pose', () => {
+    for (const [id, m] of models) {
+      const n = m.bones.length;
+      const [mats, pose, at, back] = [new Float32Array(n * 12), createPose(n), { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+      sampleClip(m.clips.get('death')!, 30, pose);
+      boneMatrices(m, pose, { x: 12, y: 3, z: -40, yaw: 1.1, scale: 1.2 }, createScratch(n), mats, 0);
+      m.parts.forEach((p, i) => {
+        for (const c of p.capsules) {
+          const mid: [number, number, number] = [(c[1] + c[4]) / 2, (c[2] + c[5]) / 2, (c[3] + c[6]) / 2];
+          pointOn(mats, 0, c[0], mid, at);
+          const hit = partNear(m, mats, 1.2, at.x, at.y, at.z, (q) => q === i)!;
+          expect(hit.gap, `${id} ${p.name}`).toBeLessThan(0);
+          restOf(mats, c[0], at.x, at.y, at.z, back);
+          expect(Math.hypot(back.x - mid[0], back.y - mid[1], back.z - mid[2]), `${id} ${p.name}`).toBeLessThan(1e-3);
+        }
+      });
+    }
+  });
+
+  it('a blow that does not kill throws the part it met along the blow, and the part comes back to where its clip has it', () => {
+    for (const [id, m] of struck) {
+      const n = m.bones.length;
+      const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
+      const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
+      const place = { x: 0, y: 0, z: 0, yaw: 0.8, scale: 1 };
+      boneMatrices(m, pose, place, scratch, mats, 0);
+      skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
+      const named = m.parts.findIndex((p) => p.name === 'head');
+      const head = named >= 0 ? named : Math.max(0, m.parts.findIndex((p) => m.sever[p.name] === 'kill')); // (a body without a head, a soft one: what a killing cut takes; one no cut parts, the Unnamable: its first part)
+      const c = m.parts[head].capsules[0];
+      const at = { x: 0, y: 0, z: 0 };
+      pointOn(mats, 0, c[0], [c[4], c[5], c[6]], at);
+      const gore = createModelGore(fakeGame, undefined, () => true);
+      const body = gore.body(3, m);
+      body.blows.push({ kind: 'crush', points: [at.x, at.y, at.z], dx: 0, dy: 0, dz: 1, ax: 0, az: -1, heavy: true, cuts: false, kill: false, weight: 1 });
+      gore.settle(body, { id: 3, model: m, skin: 'base', key: id, mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 });
+      expect(body.kick.bone, `${id}: a part is thrown`).toBeGreaterThanOrEqual(0);
+      let most = 0;
+      for (let f = 0; f < 90; f++) {
+        const out = gore.flinch(body, m, pose, place.yaw, 1 / 60);
+        for (let b = 0; b < n; b++) {
+          const q = out.rot.subarray(b * 4, b * 4 + 4);
+          expect(Math.hypot(q[0], q[1], q[2], q[3]), `${id} ${m.bones[b].name}`).toBeCloseTo(1, 4);
+          if (b === body.kick.bone) most = Math.max(most, 2 * Math.acos(Math.min(1, Math.abs(q[3]))));
+        }
+      }
+      expect(most, `${id}: the flinch shows`).toBeGreaterThan(0.05);
+      expect(Math.abs(body.kick.angle), `${id}: and is spent within a second and a half`).toBeLessThan(0.01);
+      expect(body.wounds[3], `${id}: a crushing blow leaves a mark`).toBeGreaterThan(0);
+      expect(body.wounds[7], 'of its kind').toBe(1);
+    }
+  });
+
+  it("a wound is laid on the side of the part the blow came from, though the blade's path runs through the body", () => {
+    for (const [id, m] of struck) {
+      const n = m.bones.length;
+      const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
+      const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
+      const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+      boneMatrices(m, pose, place, scratch, mats, 0);
+      skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
+      const chest = Math.max(0, m.parts.findIndex((p) => p.name === 'chest')); // (a body without a chest, a soft one: its first part, its mass)
+      const c = m.parts[chest].capsules[0];
+      const mid = { x: (c[1] + c[4]) / 2, y: (c[2] + c[5]) / 2, z: (c[3] + c[6]) / 2 }; // the middle of its axis: deep inside it
+      for (const [ax, az] of [[1, 0], [-1, 0], [0, 1]] as const) {
+        const gore = createModelGore(fakeGame, undefined, () => true);
+        const body = gore.body(4, m);
+        body.blows.push({ kind: 'cut', points: [mid.x, mid.y, mid.z], dx: 0, dy: -1, dz: 0, ax, az, heavy: false, cuts: false, kill: false, weight: 0.5 });
+        gore.settle(body, { id: 4, model: m, skin: 'base', key: id, mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 });
+        const [wx, , wz] = body.wounds; // (its yaw is 0: the rest pose and the world agree, its left +x and ahead +z)
+        expect((wx - mid.x) * ax + (wz - mid.z) * az, `${id}: struck from (${ax}, ${az}), the wound faces it`).toBeGreaterThan(0.05);
+      }
+    }
+  });
+
+  it("a blade's killing cut takes the part it crossed and what hangs from it; the piece is the rest drawn at that joint; gore off, nothing is cut or marked", () => {
+    for (const [id, m] of cuttable) {
+      const n = m.bones.length;
+      const joints = partJoints(m);
+      const part = joints.findIndex((j) => j.sever === 'kill' && j.below.length === 1 && m.parts[j.below[0]].capsules.length > 0);
+      const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
+      const stride = (SKIN_HEADER + n * 2) * 4;
+      const rows = new Float32Array(stride * 2);
+      const place = { x: 5, y: 0, z: 5, yaw: 0, scale: 1 };
+      boneMatrices(m, pose, place, scratch, mats, 0);
+      skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
+      rows.set([place.x, place.y, place.z], 12);
+      const c = m.parts[part].capsules[0];
+      const at = { x: 0, y: 0, z: 0 };
+      pointOn(mats, 0, c[0], [c[1], c[2], c[3]], at);
+      const blow = (kill: boolean): Blow => ({ kind: 'cut', points: [at.x, at.y, at.z], dx: 1, dy: 0, dz: 0, ax: 0, az: 1, heavy: false, cuts: true, kill, weight: 0.5 });
+      const ctx = { id: 7, model: m, skin: 'base', key: id, mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 };
+      for (const on of [false, true]) {
+        GORE_SETTING.on = on;
+        const gore = createModelGore(fakeGame, undefined, () => true);
+        const body = gore.body(7, m);
+        body.blows.push(blow(true));
+        gore.settle(body, ctx);
+        gore.fill(body, rows, 0);
+        const table = rows.subarray(SKIN_PARTS.at * 4, SKIN_PARTS.at * 4 + SKIN_PARTS.most);
+        const wound = rows.subarray(SKIN_WOUNDS.at * 4, SKIN_WOUNDS.at * 4 + 8);
+        if (!on) { expect([...table].every((v) => v === 0) && wound[3] === 0, `${id}: gore off`).toBe(true); continue; }
+        expect(table[part], `${id}: ${joints[part].name} is cut away at its own joint`).toBe(part + 1);
+        expect(wound[3], 'a wound is kept').toBeGreaterThan(0);
+        const piece = new Float32Array(stride);
+        let drawn = 0;
+        gore.pieces(1.016, 1 / 60, () => (drawn++, { rows: piece, o: 0 }), () => ({ ghost: 0, dissolve: 0 }));
+        expect(drawn, `${id}: the piece is drawn`).toBe(1);
+        const theirs = piece.subarray(SKIN_PARTS.at * 4, SKIN_PARTS.at * 4 + SKIN_PARTS.most);
+        joints.forEach((_, p) => expect(theirs[p], `${id}: the piece shows only ${joints[part].name}`).toBe(p === part ? 0 : part + 1));
+        for (let i = SKIN_HEADER * 4; i < stride; i++) expect(Number.isFinite(piece[i])).toBe(true);
+      }
+      GORE_SETTING.on = true;
+    }
+  });
+});

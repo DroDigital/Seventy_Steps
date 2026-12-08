@@ -1,0 +1,174 @@
+/**
+ * A foe struck only where its body is (the author's order of 2026-12-07): a creature whose model has a baked hurt shape
+ * (data/hurt, written by tools/creatures/hurt_bake.mjs) is met by a blade, a bolt, a bullet or a mark on the ground only where
+ * one of its parts' capsules stands in the pose its move's clip gives it at the actor's frame. The picture's own rules choose the
+ * clip and the frame (render/models/modelPlayer.ts): a move's clip is the move's name, or the one its maker says it borrows; a
+ * blow's clip runs through its strike markers; a reaction with no clip plays the stagger. Out of a move the body is its standing,
+ * walking or running shape (each where it mostly is through its loop: the simulation knows how fast a body goes, never where in its stride it
+ * is), and a colossus stooped is its stoop's. What the picture alone adds (a flinch, a swinging chain, the blend between two
+ * clips, a horror's speech) is not followed. Every part takes the same blow. A body with no shape, or one that keeps its capsule
+ * (data/hurt/policy.ts), answers null and is struck as before. Movement, the lock and the camera never read this, but for a colossus with a model (stance.ts): its legs push, and one striking at it turns to its nearest part.
+ * Pure: no Three.js; the same in the browser and in a test, whether the sprite or the model is drawn.
+ */
+
+import type { Entity } from '../core/ecs';
+import { segSegDist2, type V3 } from '../core/geom';
+import { HURT_DATA } from '../data/hurt';
+import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from '../data/hurt/shape';
+import { SIM } from '../data/tuning';
+import { moveDef } from './actions';
+import type { Body, Game } from './components';
+import { stooped } from './hurt';
+
+const shapes = new Map<string, HurtShape | null>();
+
+/** The baked shape of a model, by its file's name; null for none, or for one that keeps its capsule. */
+export function hurtShape(asset: string | undefined): HurtShape | null {
+  if (!asset) return null;
+  let s = shapes.get(asset);
+  if (s === undefined) {
+    const d = HURT_DATA[asset];
+    shapes.set(asset, (s = d && !d.keep ? readShape(d) : null));
+  }
+  return s;
+}
+
+/** The shape a body is struck by; null for one struck as before (a colossus with a model too: stance.ts lets the investigator in among its legs). */
+export function shapeOf(body: Body | undefined): HurtShape | null {
+  return hurtShape(body?.hurt);
+}
+
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+
+/** Which clip of its shape a body is in now, and at which of the clip's frames. */
+export function hurtPose(g: Game, e: Entity, s: HurtShape): { clip: HurtClip; name: string; frame: number } {
+  const c = g.ecs.c;
+  const a = c.actor.get(e);
+  const def = a ? moveDef(a) : undefined;
+  const at = (name: string, frame = 0): { clip: HurtClip; name: string; frame: number } | undefined => {
+    const clip = s.clips.get(name);
+    return clip && { clip, name, frame };
+  };
+  const standing = (): { clip: HurtClip; name: string; frame: number } => {
+    const tr = c.transform.get(e);
+    const speed = tr ? Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz : 0;
+    const gait = a?.move === 'evade' || speed > s.gait[1] ? at('run') ?? at('walk') : speed > s.gait[0] ? at('walk') : undefined;
+    return gait ?? at('idle') ?? { clip: s.clips.values().next().value!, name: '', frame: 0 };
+  };
+  if (a?.move !== 'death' && s.clips.has('stoop') && stooped(g, e)) return at('stoop')!;
+  if (!a || a.move === null || !def || a.move === 'evade') return standing();
+  const name = s.clips.has(a.move) ? a.move : s.borrows[a.move] ?? (REACTIONS.has(a.move) ? 'stagger' : '');
+  const clip = s.clips.get(name);
+  if (!clip) return standing();
+  const attack = a.move !== 'death' && !REACTIONS.has(a.move);
+  return { clip, name, frame: attack ? hurtFrame(clip, a.frame, def.frames, def.hit?.window) : (a.frame / Math.max(1, def.frames)) * clip.frames };
+}
+
+interface Posed { caps: Float32Array; n: number; frame: number; clip: HurtClip | null; at: number; x: number; y: number; z: number; yaw: number; scale: number; top: number }
+const posed = new WeakMap<Body, Posed>();
+
+/**
+ * Its parts' capsules in the world now, seven floats each (two ends and a radius), and how many; null for a body with no shape.
+ * The array is the body's own: read it before the body is asked again.
+ */
+export function partsNow(g: Game, e: Entity): Posed | null {
+  const body = g.ecs.c.body.get(e);
+  const s = shapeOf(body);
+  const tr = g.ecs.c.transform.get(e);
+  if (!body || !s || !tr) return null;
+  const { clip, frame } = hurtPose(g, e, s);
+  const scale = body.height / s.height;
+  let p = posed.get(body);
+  if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
+  if (p.clip === clip && p.at === frame && p.x === tr.pos.x && p.y === tr.pos.y && p.z === tr.pos.z && p.yaw === tr.yaw && p.scale === scale) return p;
+  capsulesAt(s, clip, frame, p.caps);
+  const [sin, cos] = [Math.sin(tr.yaw), Math.cos(tr.yaw)];
+  let top = -Infinity;
+  for (let i = 0; i < p.n; i++) {
+    const o = i * 7;
+    for (const k of [o, o + 3]) {
+      const [x, y, z] = [p.caps[k] * scale, p.caps[k + 1] * scale, p.caps[k + 2] * scale];
+      p.caps[k] = tr.pos.x + x * cos + z * sin;
+      p.caps[k + 1] = tr.pos.y + y;
+      p.caps[k + 2] = tr.pos.z - x * sin + z * cos;
+    }
+    p.caps[o + 6] *= scale;
+    top = Math.max(top, p.caps[o + 1] + p.caps[o + 6], p.caps[o + 4] + p.caps[o + 6]);
+  }
+  Object.assign(p, { clip, at: frame, x: tr.pos.x, y: tr.pos.y, z: tr.pos.z, yaw: tr.yaw, scale, top });
+  return p;
+}
+
+const [P, Q] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+
+/**
+ * How far the line from `a` to `b` passes from the nearest part's skin (0: it touches one); null for a body with no shape. A line
+ * that passes further than `reach` from all the body could ever be is answered by that distance, not measured part by part.
+ */
+export function partsGap(g: Game, e: Entity, a: V3, b: V3, reach = 0): number | null {
+  const body = g.ecs.c.body.get(e);
+  const s = shapeOf(body);
+  const tr = g.ecs.c.transform.get(e);
+  if (!body || !s || !tr) return null;
+  const far = Math.sqrt(segSegDist2(a, b, tr.pos, tr.pos)) - s.reach * (body.height / s.height);
+  if (far > reach + 0.05) return far;
+  const p = partsNow(g, e)!;
+  let gap = Infinity;
+  for (let i = 0; i < p.n && gap > 0; i++) {
+    const o = i * 7;
+    P.x = p.caps[o]; P.y = p.caps[o + 1]; P.z = p.caps[o + 2];
+    Q.x = p.caps[o + 3]; Q.y = p.caps[o + 4]; Q.z = p.caps[o + 5];
+    gap = Math.min(gap, Math.max(0, Math.sqrt(segSegDist2(a, b, P, Q)) - p.caps[o + 6]));
+  }
+  return gap;
+}
+
+/** The top of its body as it is posed now (the world's y); null for a body with no shape. */
+export function partsTop(g: Game, e: Entity): number | null {
+  return partsNow(g, e)?.top ?? null;
+}
+
+/**
+ * What lies on the ground (a pool, a mark, a blast's ring) meets a body where a part of it stands over the place: how far `at` is,
+ * across the ground, from the nearest part within `tall` metres above or below it. Null for a body with no shape.
+ */
+export function partsGapXZ(g: Game, e: Entity, at: V3, tall: number): number | null {
+  const p = partsNow(g, e);
+  if (!p) return null;
+  let gap = Infinity;
+  for (let i = 0; i < p.n && gap > 0; i++) {
+    const o = i * 7;
+    const r = p.caps[o + 6];
+    if (Math.min(p.caps[o + 1], p.caps[o + 4]) - r > at.y + tall || Math.max(p.caps[o + 1], p.caps[o + 4]) + r < at.y - tall) continue;
+    const [dx, dz] = [p.caps[o + 3] - p.caps[o], p.caps[o + 5] - p.caps[o + 2]];
+    const span = dx * dx + dz * dz;
+    const t = span > 1e-9 ? Math.min(1, Math.max(0, ((at.x - p.caps[o]) * dx + (at.z - p.caps[o + 2]) * dz) / span)) : 0;
+    gap = Math.min(gap, Math.max(0, Math.hypot(at.x - p.caps[o] - dx * t, at.z - p.caps[o + 2] - dz * t) - r));
+  }
+  return gap;
+}
+
+/** The point of its parts' lines nearest `at`, and how far `at` is from their skin there (0: inside); null for a body with no shape. */
+export function nearestPart(g: Game, e: Entity, at: V3): { x: number; y: number; z: number; gap: number } | null {
+  const p = partsNow(g, e);
+  if (!p) return null;
+  const best = { x: 0, y: 0, z: 0, gap: Infinity };
+  for (let i = 0; i < p.n; i++) {
+    const o = i * 7;
+    const d = [p.caps[o + 3] - p.caps[o], p.caps[o + 4] - p.caps[o + 1], p.caps[o + 5] - p.caps[o + 2]];
+    const span = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const t = span > 1e-9 ? Math.min(1, Math.max(0, ((at.x - p.caps[o]) * d[0] + (at.y - p.caps[o + 1]) * d[1] + (at.z - p.caps[o + 2]) * d[2]) / span)) : 0;
+    const [x, y, z] = [p.caps[o] + d[0] * t, p.caps[o + 1] + d[1] * t, p.caps[o + 2] + d[2] * t];
+    const gap = Math.max(0, Math.hypot(at.x - x, at.y - y, at.z - z) - p.caps[o + 6]);
+    if (gap < best.gap) Object.assign(best, { x, y, z, gap });
+  }
+  return best;
+}
+
+/** Whether a disc of `radius` on the ground at `at` meets the body: by its parts where it has them, else by the old rule (its place within the disc and half its own breadth, and within `tall` of its height). */
+export function onGround(g: Game, e: Entity, at: V3, radius: number, tall: number): boolean {
+  const gap = partsGapXZ(g, e, at, tall);
+  if (gap !== null) return gap <= radius;
+  const p = g.ecs.c.transform.get(e)!.pos;
+  return Math.hypot(p.x - at.x, p.z - at.z) <= radius + (g.ecs.c.body.get(e)?.radius ?? 0.4) * 0.5 && Math.abs(p.y - at.y) <= tall;
+}

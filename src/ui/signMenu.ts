@@ -12,7 +12,7 @@
 import { getRegion } from '../data/regions';
 import { DESCENT_LINE } from '../data/loreLines';
 import { PLAYER_MOVES } from '../data/moves';
-import { DEFAULT_DIFFICULTY, GUN, LEVELS, MEASURE, REINFORCE, UPGRADES, type UpgradeId } from '../data/tuning';
+import { DEFAULT_DIFFICULTY, GUN, LEVELS, REINFORCE, UPGRADES, type UpgradeId } from '../data/tuning';
 import { WEAPONS } from '../data/weapons';
 import { canReinforce, edgeAt, reinforce, reinforceCost, STONE_LEVELS } from '../systems/arms';
 import { descentOpen, dream, signBeyondDemo, signPlace, travel } from '../systems/checkpoints';
@@ -21,7 +21,6 @@ import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
 import type { Game } from '../systems/components';
 import { buyUpgrade, upgradeName } from '../systems/insight';
 import { closedBy, heldOpen, listed, nextNeed } from '../systems/veil';
-import { MEASURE_LEVELS } from '../systems/measure';
 import { currentLead } from '../systems/lead';
 import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nextLevelCost } from '../systems/levels';
 import { boon } from '../systems/relicLoadout';
@@ -67,8 +66,8 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   let tab = 0; // the tab open: Level up again at each rest
   /** What the foot says on each tab until a line is chosen (round 52: one long line about resting stood on all five). */
   const HINTS = (): string[] => [
-    // one a tab (2026-11-29: the shards' and the measure's hints stood as entries of their own and moved the Relics, Travel and Mounts tabs' one place on)
-    `${t('sign.hint.level')}\n${t('sign.hint.measure', { levels: MEASURE_LEVELS, edge: MEASURE.edge })}`,
+    // one a tab (2026-11-29: the shards' hint stood as an entry of its own and moved the Relics, Travel and Mounts tabs' one place on)
+    t('sign.hint.level'),
     `${t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) })}\n${t('sign.hint.shards', { past: Math.round(REINFORCE.past * 100) })}`,
     t(relicSlots(g) > 2 ? 'sign.hint.relicsThree' : 'sign.hint.relics'),
     found().size ? t('sign.hint.travel') : t('sign.hint.travelNone'),

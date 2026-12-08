@@ -1,12 +1,12 @@
-/** How each horror's own blows are met (data/bossMoves.ts), by the horror in Spanish, mother_hydra to shub_niggurath. */
+/** How each horror's own blows are met (data/bossMoves.ts; the standard enemies' are blowsFoes.ts), by the creature in Spanish, mother_hydra to shub_niggurath. */
 
 import type { StoryTable } from '..';
 
 export const ES_BLOWSMORE: StoryTable = {
   mother_hydra: {
     "Her clasp is wide and slow. Roll away from it early.": "Su abrazo es amplio y lento. Rueda lejos de él pronto.",
-    "Brine spreads under you and stings. Leave it.": "La salmuera se extiende bajo tus pies y escuece. Sal de ella.",
-    "Her heads sweep one way, then back. Roll through the first sweep, and again.": "Sus cabezas barren hacia un lado, y luego vuelven. Rueda a través del primer barrido, y otra vez.",
+    "She leaps, and the ground shakes where she lands. Be clear of her landing, or roll as she comes down.": "Salta, y el suelo tiembla donde cae. Aléjate de su caída, o rueda cuando descienda.",
+    "Her long webbed arms sweep, one across and then the other back. Roll through the first sweep, and again.": "Sus largos brazos palmeados barren, uno hacia un lado y luego el otro de vuelta. Rueda a través del primer barrido, y otra vez.",
     "Three of her spawn creep after your feet, then stop. Roll the moment they stop.": "Tres de sus crías reptan tras tus pies, y luego se detienen. Rueda en cuanto se detengan.",
     "She spits two at once, high. Move once they are in the air, and keep off the pools.": "Escupe dos a la vez, alto. Muévete en cuanto estén en el aire, y evita los charcos.",
     "The depths of Y'ha-nthlei draw you in. Run from the pull, and roll as it breaks.": "Las profundidades de Y'ha-nthlei te arrastran. Huye de la atracción, y rueda cuando estalle.",

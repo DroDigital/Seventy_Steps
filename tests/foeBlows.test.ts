@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { BOSS_ATTACK_THEME } from '../src/data/bossAttackTheme';
+import { baseOf } from '../src/data/bossMoves';
 import { FOE_BLOWS, MARKS, MATTERS, TEMPOS, blowOf, type FoeBlow } from '../src/data/foeBlows';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { LIGHT_FLOOR } from '../src/render/attackLook';
@@ -69,7 +70,7 @@ function audit(table: Table): Record<Rule, string[]> {
   };
   for (const id of ids) {
     const b = table[id];
-    const attacks = getEntity(id)?.behavior.attacks ?? [];
+    const attacks = (getEntity(id)?.behavior.attacks ?? []).map(baseOf); // (a blow of its own is the library blow it is built on: 2026-12-02, data/foeMoves.ts)
     if (!(MARKS as readonly string[]).includes(b.mark) || !(TEMPOS as readonly string[]).includes(b.tempo) || !(MATTERS as readonly string[]).includes(b.matter)) out.form.push(`${id}: a word outside the vocabulary`);
     if (b.accent !== undefined && (!(MARKS as readonly string[]).includes(b.accent) || b.accent === b.mark)) out.form.push(`${id}: its accent ${b.accent} is not another mark`);
     if (b.hues.length !== 3 || b.hues.some((h) => !Number.isInteger(h) || h < 0 || h > 0xffffff)) out.form.push(`${id}: hues are not three 0xrrggbb`);

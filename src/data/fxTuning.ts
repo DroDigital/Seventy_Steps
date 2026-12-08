@@ -297,3 +297,6 @@ export const SWING_TRAIL = {
 /** The quiet blows of every creature that is not one of the horrors (round 90): kept in data/foeTuning.ts, which holds this file past its share of lines. */
 export { FOE_FX } from './foeTuning';
 export type { MatterSpec, SpeckShape } from './foeTuning';
+
+/** (2026-12-04) The hop of one that cannot fly where it is (render/aloft.ts `hopLift`: the Mi-Go on Earth): `height` metres at most, `rate` radians a second, once it moves faster than `moving` m/s. */
+export const HOP = { height: 0.7, rate: 5, moving: 0.6 };

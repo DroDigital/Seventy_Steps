@@ -20,16 +20,16 @@ export interface Punish {
   least: number; // ...but no blow of the band leaves its horror with fewer frames than this (the ninth frame of a light blow, after a roll read late: 38; a god's, read early: 33)...
   heavy: number; // ...and each point of the blow's power past 1 adds this many frames to the least: the heavier the blow, the more it costs
   gap: readonly [number, number]; // frames between this band's blows (`BOSS.gap` for the rest): the early horrors wait longer, the last strike oftener, never under 60 (2026-11-01)
+  breath: readonly [number, number]; // (2026-12-04) after every [0] blows it chooses (a chain is one), it holds back [1] frames after the last: the pause in its pattern in which a person heals (tactics.ts); it replaces the mercy after any blow landed, and outlasts the band's longest gap by a dose of Reagent and a roll
   evade: number; // the share kept of the horror's chance to slip the investigator's blow (bossArena.ts): the first horrors do not step aside from every counter
-  mercy: number; // (2026-11-29) and once a blow lands on the investigator, the horror (and any beside it in its arena) waits the longest gap and this many frames more before its next: a person who erred has the time to rise and take a dose (systems/mercy.ts)
   blow: number; // and its blows lighter than its heaviest weigh this much more: the longer pauses cost it a share of its blows (measured on the timeline of every boss), the heaviest is held where the 30% rule has it (`blowWeight`), so the lighter carry what is made up, and what it deals in a minute is what the balance table was fitted to
 }
 
 export const PUNISH: Readonly<Record<PunishBand, Punish>> = {
-  first: { scale: 1.25, least: 44, heavy: 14, gap: [72, 124], evade: 0.5, mercy: 54, blow: 1.07 },
-  middle: { scale: 1.15, least: 40, heavy: 12, gap: [62, 108], evade: 0.75, mercy: 48, blow: 1.05 },
-  deep: { scale: 1.08, least: 38, heavy: 10, gap: [60, 96], evade: 1, mercy: 42, blow: 1.12 },
-  last: { scale: 1, least: 33, heavy: 8, gap: [60, 86], evade: 1, mercy: 36, blow: 1 }, // the blows of the last weigh as they did: the pauses cost them about 2%, and their guard costs (tests/bossStamina.test.ts) are the very figures of their damage
+  first: { scale: 1.25, least: 44, heavy: 14, gap: [72, 124], breath: [3, 210], evade: 0.5, blow: 1.07 },
+  middle: { scale: 1.15, least: 40, heavy: 12, gap: [62, 108], breath: [3, 190], evade: 0.75, blow: 1.05 },
+  deep: { scale: 1.08, least: 38, heavy: 10, gap: [60, 96], breath: [4, 180], evade: 1, blow: 1.12 },
+  last: { scale: 1, least: 33, heavy: 8, gap: [60, 86], breath: [4, 170], evade: 1, blow: 1 }, // the blows of the last weigh as they did: the pauses cost them about 2%, and their guard costs (tests/bossStamina.test.ts) are the very figures of their damage
 };
 
 /**
@@ -43,6 +43,13 @@ export const BOSS_BAND: Readonly<Record<string, PunishBand>> = {
   yeb: 'deep', yig: 'deep', tsathoggua: 'deep', nug: 'deep', bokrug: 'deep', great_ones: 'deep', rhan_tegoth: 'deep', cthulhu: 'deep', ghatanothoa: 'deep', hastur: 'deep',
   zkauba: 'last', zann_window_thing: 'last', daemon_pipers: 'last', nyarlathotep: 'last', other_gods: 'last', ancient_ones: 'last', umr_at_tawil: 'last', yog_sothoth: 'last', shub_niggurath: 'last', azathoth: 'last',
 };
+
+/**
+ * (2026-12-05) The horrors fought under the soulslike's contract (docs/SPEC.md §3E): no pause in their pattern to heal in (one drinks in
+ * the openings their strings leave), and each costs at least its floor (tests/balance.test.ts). A horror joins as it is modelled and
+ * recalibrated (docs/CREATURE_MODELS.md §15); the rest keep their breath until then.
+ */
+export const RECALIBRATED: ReadonlySet<string> = new Set(['dr_munoz', 'the_hound', 'charles_le_sorcier', 'the_outsider', 'keziah_mason', 'brown_jenkin', 'black_man']);
 
 /** The band of a horror by its roster id, if it fights by a script. */
 export const bandOf = (id: string): PunishBand | undefined => BOSS_BAND[id];

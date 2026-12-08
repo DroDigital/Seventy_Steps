@@ -1,0 +1,290 @@
+/**
+ * A creature model's pose (docs/CREATURE_MODELS.md): a clip sampled at a frame into each bone's rotation and offset, two poses
+ * mixed, a reaction laid over another pose, and the pose turned into each bone's matrix in the world (three rows of four: what the
+ * shader skins by, with the creature's place, facing and size already in it). Pure numbers on typed arrays, no Three.js, and
+ * nothing is allocated a frame. Quaternions are x, y, z, w; a bone rests with the world's own axes at its `at`.
+ */
+
+import type { CreatureModel, ModelClip } from './modelFormat';
+import { writeBone } from './modelBones';
+import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
+
+export interface Pose {
+  rot: Float32Array; // four to a bone
+  pos: Float32Array; // three to a bone: metres added to its rest
+  morph: Float32Array; // a soft body's morph weights (render/models/modelMorphs.ts), four
+}
+
+export const createPose = (bones: number): Pose => {
+  const rot = new Float32Array(bones * 4);
+  for (let i = 3; i < rot.length; i += 4) rot[i] = 1;
+  return { rot, pos: new Float32Array(bones * 3), morph: new Float32Array(4) };
+};
+
+export function copyPose(from: Pose, to: Pose): void {
+  to.rot.set(from.rot);
+  to.pos.set(from.pos);
+  to.morph.set(from.morph);
+}
+
+/** The clip at `frame` (a loop wraps; another holds its ends): bones it has no track for rest. */
+export function sampleClip(clip: ModelClip, frame: number, out: Pose): void {
+  const { rot, pos } = out;
+  rot.fill(0);
+  for (let i = 3; i < rot.length; i += 4) rot[i] = 1;
+  pos.fill(0);
+  out.morph.fill(0);
+  const f = clip.loop ? ((frame % clip.frames) + clip.frames) % clip.frames : Math.min(Math.max(frame, 0), clip.frames);
+  for (const t of clip.tracks) {
+    const times = t.times;
+    let hi = times.length - 1;
+    let lo = 0;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (times[mid] <= f) lo = mid;
+      else hi = mid;
+    }
+    const span = times[hi] - times[lo];
+    const k = span > 0 ? Math.min(Math.max((f - times[lo]) / span, 0), 1) : 0;
+    const v = t.values;
+    if (t.kind === 'rot') {
+      const [a, b, o] = [lo * 4, hi * 4, t.bone * 4];
+      const sign = v[a] * v[b] + v[a + 1] * v[b + 1] + v[a + 2] * v[b + 2] + v[a + 3] * v[b + 3] < 0 ? -1 : 1;
+      let [x, y, z, w] = [v[a] + (sign * v[b] - v[a]) * k, v[a + 1] + (sign * v[b + 1] - v[a + 1]) * k, v[a + 2] + (sign * v[b + 2] - v[a + 2]) * k, v[a + 3] + (sign * v[b + 3] - v[a + 3]) * k];
+      const n = 1 / (Math.hypot(x, y, z, w) || 1);
+      [x, y, z, w] = [x * n, y * n, z * n, w * n];
+      rot[o] = x; rot[o + 1] = y; rot[o + 2] = z; rot[o + 3] = w;
+    } else if (t.kind === 'morph') {
+      if (t.bone < 4) out.morph[t.bone] = (v[lo] + (v[hi] - v[lo]) * k) * (t.scale / 32767);
+    } else if (t.kind === 'pos') { // (a scale's track is its plan's to read)
+      const [a, b, o, s] = [lo * 3, hi * 3, t.bone * 3, t.scale / 32767];
+      for (let c = 0; c < 3; c++) pos[o + c] = (v[a + c] + (v[b + c] - v[a + c]) * k) * s;
+    }
+  }
+}
+
+/** `a` toward `b` by `t`, into `out` (which may be either). */
+export function mixPose(a: Pose, b: Pose, t: number, out: Pose): void {
+  if (t <= 0) return void (out !== a && copyPose(a, out));
+  if (t >= 1) return void (out !== b && copyPose(b, out));
+  const [ra, rb, ro] = [a.rot, b.rot, out.rot];
+  for (let o = 0; o < ro.length; o += 4) {
+    const sign = ra[o] * rb[o] + ra[o + 1] * rb[o + 1] + ra[o + 2] * rb[o + 2] + ra[o + 3] * rb[o + 3] < 0 ? -1 : 1;
+    const [x, y, z, w] = [ra[o] + (sign * rb[o] - ra[o]) * t, ra[o + 1] + (sign * rb[o + 1] - ra[o + 1]) * t, ra[o + 2] + (sign * rb[o + 2] - ra[o + 2]) * t, ra[o + 3] + (sign * rb[o + 3] - ra[o + 3]) * t];
+    const n = 1 / (Math.hypot(x, y, z, w) || 1);
+    ro[o] = x * n; ro[o + 1] = y * n; ro[o + 2] = z * n; ro[o + 3] = w * n;
+  }
+  for (let i = 0; i < out.pos.length; i++) out.pos[i] = a.pos[i] + (b.pos[i] - a.pos[i]) * t;
+  for (let i = 0; i < 4; i++) out.morph[i] = a.morph[i] + (b.morph[i] - a.morph[i]) * t;
+}
+
+/** Lays a reaction over a pose: what `layer` has turned each bone from `from` (the pose the reaction began in), `weight` of it, onto `onto`. */
+export function layPose(onto: Pose, from: Pose, layer: Pose, weight: number): void {
+  if (weight <= 0) return;
+  const [o, f, l] = [onto.rot, from.rot, layer.rot];
+  for (let i = 0; i < o.length; i += 4) {
+    // d = conj(from) * layer, taken `weight` of the way from rest
+    let dx = f[i + 3] * l[i] - f[i] * l[i + 3] - f[i + 1] * l[i + 2] + f[i + 2] * l[i + 1];
+    let dy = f[i + 3] * l[i + 1] + f[i] * l[i + 2] - f[i + 1] * l[i + 3] - f[i + 2] * l[i];
+    let dz = f[i + 3] * l[i + 2] - f[i] * l[i + 1] + f[i + 1] * l[i] - f[i + 2] * l[i + 3];
+    let dw = f[i + 3] * l[i + 3] + f[i] * l[i] + f[i + 1] * l[i + 1] + f[i + 2] * l[i + 2];
+    if (dw < 0) [dx, dy, dz, dw] = [-dx, -dy, -dz, -dw];
+    if (dw > 0.999999) continue;
+    dx *= weight; dy *= weight; dz *= weight; dw = 1 + (dw - 1) * weight;
+    const n = 1 / (Math.hypot(dx, dy, dz, dw) || 1);
+    [dx, dy, dz, dw] = [dx * n, dy * n, dz * n, dw * n];
+    const [x, y, z, w] = [o[i], o[i + 1], o[i + 2], o[i + 3]];
+    o[i] = w * dx + x * dw + y * dz - z * dy;
+    o[i + 1] = w * dy - x * dz + y * dw + z * dx;
+    o[i + 2] = w * dz + x * dy - y * dx + z * dw;
+    o[i + 3] = w * dw - x * dx - y * dy - z * dz;
+  }
+  for (let i = 0; i < onto.pos.length; i++) onto.pos[i] += (layer.pos[i] - from.pos[i]) * weight;
+  for (let i = 0; i < 4; i++) onto.morph[i] += (layer.morph[i] - from.morph[i]) * weight;
+}
+
+export interface Placement { x: number; y: number; z: number; yaw: number; scale: number }
+
+/** Scratch for one model's bones: their world rotations and joints, reused by every instance. */
+export interface PoseScratch { wq: Float32Array; wp: Float32Array }
+export const createScratch = (bones: number): PoseScratch => ({ wq: new Float32Array(bones * 4), wp: new Float32Array(bones * 3) });
+
+/** What a chain's bone carries between frames: where its tip is and how fast it goes (world); and its garments' cloth (modelDrape.ts). */
+export interface ChainState { tip: Float32Array; vel: Float32Array; live: boolean; phase: number; drape: DrapeState }
+export const createChains = (model: CreatureModel, phase: number): ChainState => {
+  const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
+  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), live: false, phase, drape: createDrapes(model) };
+};
+
+const GRAVITY = 9.8;
+const CHAIN_LENGTH = 0.16; // metres from a chain bone's joint to the point that swings
+const DOWN_LOOSE = 0.78; // each bone down a chain springs back at this share of the stiffness of the one above it
+const DOWN_PHASE = 0.11; // and sways this share of a beat after it
+
+/**
+ * Each bone's matrix in the world for `pose` at `place`, written as three rows of four into `out` from `at` (12 floats a bone):
+ * a rest point through it is where the shader draws it. `chains`, if given, lets what never rests swing: each chain bone's tip is a
+ * weight on a spring that follows where the clip would have it, `dt` seconds on; and hangs a long garment as cloth (modelDrape.ts).
+ */
+export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement, s: PoseScratch, out: Float32Array, at: number, chains?: ChainState, dt = 0, time = 0): void {
+  const { wq, wp } = s;
+  const [hy, s0] = [place.yaw / 2, place.scale];
+  const [yx, yy, yz, yw] = [0, Math.sin(hy), 0, Math.cos(hy)];
+  const bones = model.bones;
+  let chainAt = 0;
+  for (let i = 0; i < bones.length; i++) {
+    const b = bones[i];
+    const p = b.parent;
+    const [r, t] = [i * 4, i * 3];
+    let [px, py, pz, pw] = p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]];
+    const [ax, ay, az] = p < 0 ? [0, 0, 0] : bones[p].at;
+    // the joint: the parent's joint and the bone's rest offset (and its keyed one), turned by the parent
+    const [ox, oy, oz] = [(b.at[0] - ax + pose.pos[t]) * s0, (b.at[1] - ay + pose.pos[t + 1]) * s0, (b.at[2] - az + pose.pos[t + 2]) * s0];
+    const [cx, cy, cz] = [py * oz - pz * oy, pz * ox - px * oz, px * oy - py * ox];
+    const [jx, jy, jz] = [ox + 2 * (pw * cx + py * cz - pz * cy), oy + 2 * (pw * cy + pz * cx - px * cz), oz + 2 * (pw * cz + px * cy - py * cx)];
+    wp[t] = (p < 0 ? place.x : wp[p * 3]) + jx;
+    wp[t + 1] = (p < 0 ? place.y : wp[p * 3 + 1]) + jy;
+    wp[t + 2] = (p < 0 ? place.z : wp[p * 3 + 2]) + jz;
+    const [lx, ly, lz, lw] = [pose.rot[r], pose.rot[r + 1], pose.rot[r + 2], pose.rot[r + 3]];
+    let qx = pw * lx + px * lw + py * lz - pz * ly;
+    let qy = pw * ly - px * lz + py * lw + pz * lx;
+    let qz = pw * lz + px * ly - py * lx + pz * lw;
+    let qw = pw * lw - px * lx - py * ly - pz * lz;
+    if (chains && isChain(model, i)) {
+      const own = pose.pos[t] !== 0 || pose.pos[t + 1] !== 0 || pose.pos[t + 2] !== 0; // carried by its clip (a charm let go): the clip's
+      [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own);
+      chainAt++;
+    }
+    wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
+    writeBone(out, at + i * 12, wq, r, wp[t], wp[t + 1], wp[t + 2], b.at, s0);
+  }
+  if (chains && model.drapes.length) drapeBones(model, s, out, at, place, chains.drape, dt, time, chains.phase);
+  if (chains) chains.live = true;
+}
+
+/** Each bone's chain (or -1), how far down it it hangs (0 for the first), and its child (or -1). */
+interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array }
+const chainSets = new WeakMap<CreatureModel, ChainSet>();
+function chainsOf(model: CreatureModel): ChainSet {
+  let set = chainSets.get(model);
+  if (!set) {
+    const n = model.bones.length;
+    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1) };
+    model.chains.forEach((c, k) => c.bones.forEach((b, d) => { s.bone[b] = 1; s.spec[b] = k; s.depth[b] = d; }));
+    for (let i = n - 1; i >= 0; i--) if (model.bones[i].parent >= 0) s.child[model.bones[i].parent] = i;
+    chainSets.set(model, (set = s));
+  }
+  return set;
+}
+const isChain = (model: CreatureModel, bone: number): boolean => chainsOf(model).bone[bone] === 1;
+
+const swung: [number, number, number, number] = [0, 0, 0, 1];
+/** A chain bone's world rotation: the clip's, turned so the bone points at its swinging tip; `held` (the clip carries it by an offset of its own, a thing let go): the clip's, its tip kept there. */
+function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, hx: number, hy: number, hz: number, dt: number, time: number, scale: number, held = false): [number, number, number, number] {
+  const set = chainsOf(model);
+  const [spec, depth, child] = [model.chains[set.spec[bone]], set.depth[bone], set.child[bone]];
+  const b = model.bones[bone];
+  // the bone's rest direction: toward its child's joint, or straight down for a leaf (a rag's end, an ear, a jaw)
+  let [dx, dy, dz] = child >= 0 ? [model.bones[child].at[0] - b.at[0], model.bones[child].at[1] - b.at[1], model.bones[child].at[2] - b.at[2]] : restDir(model, bone);
+  const dn = 1 / (Math.hypot(dx, dy, dz) || 1);
+  [dx, dy, dz] = [dx * dn, dy * dn, dz * dn];
+  // where the clip points it, in the world
+  const [cx, cy, cz] = [qy * dz - qz * dy, qz * dx - qx * dz, qx * dy - qy * dx];
+  let [tx, ty, tz] = [dx + 2 * (qw * cx + qy * cz - qz * cy), dy + 2 * (qw * cy + qz * cx - qx * cz), dz + 2 * (qw * cz + qx * cy - qy * cx)];
+  // its idle sway: the direction nodded, and leaned a little from side to side, each chain at its own pace, each bone down it a little
+  // after the one above, so the sway runs down it
+  const amount = spec.sway[0] * Math.PI / 180;
+  const beat = (time * spec.sway[1] + st.phase + set.spec[bone] * 0.37 + depth * DOWN_PHASE) * 2 * Math.PI;
+  const [sx, sz] = Math.abs(ty) > 0.9 ? [1, 0] : [-tz / (Math.hypot(tx, tz) || 1), tx / (Math.hypot(tx, tz) || 1)]; // across it, level
+  const [nx0, ny0, nz0] = [-ty * sz, tz * sx - tx * sz, ty * sx]; // and the way it nods: across both
+  const [nod, lean] = held ? [0, 0] : [amount * Math.sin(beat), 0.4 * amount * Math.sin(beat * 0.61 + 1.3)];
+  tx += nx0 * nod + sx * lean;
+  ty += ny0 * nod;
+  tz += nz0 * nod + sz * lean;
+  const len = CHAIN_LENGTH * scale;
+  const o = k * 3;
+  const [gx, gy, gz] = [hx + tx * len, hy + ty * len, hz + tz * len];
+  if (held || !st.live || dt <= 0 || dt > 0.2 || Math.hypot(st.tip[o] - gx, st.tip[o + 1] - gy, st.tip[o + 2] - gz) > 1.5 * scale) {
+    st.tip[o] = gx; st.tip[o + 1] = gy; st.tip[o + 2] = gz;
+    st.vel[o] = st.vel[o + 1] = st.vel[o + 2] = 0;
+  } else {
+    const steps = Math.max(1, Math.round(dt * 120));
+    const h = dt / steps;
+    // further down, looser and so later: the spring softer, its damping by the root of that (the same overshoot, slower)
+    const [stiff, damp] = [spec.stiff * DOWN_LOOSE ** depth, spec.damp * DOWN_LOOSE ** (depth / 2)];
+    for (let n = 0; n < steps; n++) {
+      st.vel[o] += (stiff * (gx - st.tip[o]) - damp * st.vel[o]) * h;
+      st.vel[o + 1] += (stiff * (gy - st.tip[o + 1]) - damp * st.vel[o + 1] - GRAVITY * spec.weight * 0.2) * h;
+      st.vel[o + 2] += (stiff * (gz - st.tip[o + 2]) - damp * st.vel[o + 2]) * h;
+      st.tip[o] += st.vel[o] * h; st.tip[o + 1] += st.vel[o + 1] * h; st.tip[o + 2] += st.vel[o + 2] * h;
+    }
+    // the tip keeps its distance from the joint
+    const [ex, ey, ez] = [st.tip[o] - hx, st.tip[o + 1] - hy, st.tip[o + 2] - hz];
+    const en = len / (Math.hypot(ex, ey, ez) || 1);
+    st.tip[o] = hx + ex * en; st.tip[o + 1] = hy + ey * en; st.tip[o + 2] = hz + ez * en;
+  }
+  // the least turn carrying the clip's direction onto the swung one, laid over the clip's rotation
+  let [nx, ny, nz] = [st.tip[o] - hx, st.tip[o + 1] - hy, st.tip[o + 2] - hz];
+  const nn = 1 / (Math.hypot(nx, ny, nz) || 1);
+  [nx, ny, nz] = [nx * nn, ny * nn, nz * nn];
+  const tn = 1 / (Math.hypot(tx, ty, tz) || 1);
+  [tx, ty, tz] = [tx * tn, ty * tn, tz * tn];
+  const dot = tx * nx + ty * ny + tz * nz;
+  if (dot > 0.99999 || dot < -0.99) return (swung[0] = qx, swung[1] = qy, swung[2] = qz, swung[3] = qw, swung);
+  let [rx, ry, rz, rw] = [ty * nz - tz * ny, tz * nx - tx * nz, tx * ny - ty * nx, 1 + dot];
+  const rn = 1 / Math.hypot(rx, ry, rz, rw);
+  [rx, ry, rz, rw] = [rx * rn, ry * rn, rz * rn, rw * rn];
+  swung[0] = rw * qx + rx * qw + ry * qz - rz * qy;
+  swung[1] = rw * qy - rx * qz + ry * qw + rz * qx;
+  swung[2] = rw * qz + rx * qy - ry * qx + rz * qw;
+  swung[3] = rw * qw - rx * qx - ry * qy - rz * qz;
+  return swung;
+}
+
+const DOWN: [number, number, number] = [0, -1, 0];
+const leafDirs = new WeakMap<CreatureModel, Map<number, [number, number, number]>>();
+/** A leaf bone's rest direction: away from its parent's joint (an ear stands up, a jaw runs forward), or down. */
+function restDir(model: CreatureModel, bone: number): [number, number, number] {
+  let dirs = leafDirs.get(model);
+  if (!dirs) leafDirs.set(model, (dirs = new Map()));
+  let d = dirs.get(bone);
+  if (!d) {
+    const b = model.bones[bone];
+    const anchor = model.anchors.find((a) => a.bone === bone);
+    const part = model.parts.flatMap((p) => p.capsules).find((c) => c[0] === bone);
+    if (part) d = [part[4] - b.at[0], part[5] - b.at[1], part[6] - b.at[2]]; // toward its clay's far end
+    else if (anchor) d = [anchor.at[0] - b.at[0], anchor.at[1] - b.at[1], anchor.at[2] - b.at[2]];
+    else d = DOWN;
+    if (Math.hypot(d[0], d[1], d[2]) < 1e-4) d = DOWN;
+    dirs.set(bone, d);
+  }
+  return d;
+}
+
+/** Where a rest point `at` that rides bone `bone` is in the world, from matrices written by `boneMatrices` at `from`. */
+/**
+ * A row's texels for the skin (shaders/skin.ts), read off what `boneMatrices` left in its scratch: for each bone its turn in the
+ * world as a quaternion, then where it carries the model's origin, measured from the body's own place (small numbers: the
+ * shader's dual quaternions lose nothing to a far corner of the world), and the body's size.
+ */
+export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placement, out: Float32Array, at: number): void {
+  const { wq, wp } = s;
+  model.bones.forEach((b, i) => {
+    const [qx, qy, qz, qw] = [wq[i * 4], wq[i * 4 + 1], wq[i * 4 + 2], wq[i * 4 + 3]];
+    const [ax, ay, az] = [b.at[0] * place.scale, b.at[1] * place.scale, b.at[2] * place.scale];
+    const [cx, cy, cz] = [qy * az - qz * ay + qw * ax, qz * ax - qx * az + qw * ay, qx * ay - qy * ax + qw * az]; // q x a + w a
+    const o = at + i * 8;
+    out[o] = qx; out[o + 1] = qy; out[o + 2] = qz; out[o + 3] = qw;
+    out[o + 4] = wp[i * 3] - place.x - (ax + 2 * (qy * cz - qz * cy));
+    out[o + 5] = wp[i * 3 + 1] - place.y - (ay + 2 * (qz * cx - qx * cz));
+    out[o + 6] = wp[i * 3 + 2] - place.z - (az + 2 * (qx * cy - qy * cx));
+    out[o + 7] = place.scale;
+  });
+}
+
+export function pointOn(matrices: Float32Array, from: number, bone: number, at: readonly [number, number, number], out: { x: number; y: number; z: number }): void {
+  const o = from + bone * 12;
+  out.x = matrices[o] * at[0] + matrices[o + 1] * at[1] + matrices[o + 2] * at[2] + matrices[o + 3];
+  out.y = matrices[o + 4] * at[0] + matrices[o + 5] * at[1] + matrices[o + 6] * at[2] + matrices[o + 7];
+  out.z = matrices[o + 8] * at[0] + matrices[o + 9] * at[1] + matrices[o + 10] * at[2] + matrices[o + 11];
+}

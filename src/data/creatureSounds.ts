@@ -5,7 +5,7 @@
  * families (data/samples.ts): the call it gives as it goes about, another as it turns on the
  * investigator, its cry when struck and its cry as it dies, all at its own pitch (lower for the bigger
  * and the older); and its blows may sound their own way (`attacks`) over the attack library's
- * (ATTACK_SOUNDS). Where a call is left out, the voice's synthesised recipe stays (the pipers' pipes,
+ * (ATTACK_SOUNDS), a blow from afar announced as it begins (`tells`). Where a call is left out, the voice's synthesised recipe stays (the pipers' pipes,
  * the viol, the polyps' whistle). Creatures that are silent stay so. No two enemies share all four cries.
  */
 
@@ -19,6 +19,7 @@ export interface CreatureSound {
   die?: SampleSetId; // as it dies (omitted: its call, deeper)
   pitch: readonly [lo: number, hi: number]; // playback rate of them all: lower for the bigger and the older
   attacks?: Partial<Record<AttackId, SampleSetId>>; // its own sound for an attack, over the whoosh
+  tells?: Partial<Record<AttackId, SampleSetId>>; // heard as an attack's wind-up begins (2026-12-02: a standard enemy's blow from afar is announced by its sound, data/foePace.ts)
 }
 
 /** How a blow of the attack library sounds, at its first frame (a spit, at its volley's; a roar, at its window's). */
@@ -50,29 +51,58 @@ export const ATTACK_SOUNDS: Partial<Record<AttackId, AttackSound>> = {
   roar: { set: 'roar', gain: 0.8 },
 };
 
-const s = (call: SampleSetId | undefined, alert: SampleSetId | undefined, hurt: SampleSetId, die: SampleSetId, lo: number, hi: number, attacks?: CreatureSound['attacks']): CreatureSound => ({ call, alert, hurt, die, pitch: [lo, hi], attacks });
+const s = (call: SampleSetId | undefined, alert: SampleSetId | undefined, hurt: SampleSetId, die: SampleSetId, lo: number, hi: number, attacks?: CreatureSound['attacks'], tells?: CreatureSound['tells']): CreatureSound => ({ call, alert, hurt, die, pitch: [lo, hi], attacks, ...(tells && { tells }) });
 
 export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // Innsmouth and the sea
-  deep_one: s('gargle', 'croak', 'frog', 'dieBreath', 0.78, 0.92, { lunge: 'snap' }),
-  innsmouth_hybrid: s('croak', 'gargle', 'yelp', 'dieMid', 0.95, 1.1),
-  dagon_priest: s('chant', 'gargle', 'hurtMan', 'dieBreath', 0.8, 0.92),
+  // (2026-12-07, Phase 9, its own blows: the paw's swipe, the rip of the drag, the smack of the flailing arms and the wet slap of the fall, a
+  // snap as it hops, the spit of the gout and the bay itself; the throat is heard filling before the gout, and the bay begins as a croak)
+  deep_one: s('gargle', 'croak', 'frog', 'dieBreath', 0.78, 0.92,
+    { deep_rake: 'swipe', deep_drag: 'rip', deep_flail: 'smack', deep_flail_2: 'splat', deep_hop: 'snap', deep_gout: 'spit', deep_bay: 'howl' },
+    { deep_gout: 'gurgle', deep_bay: 'croak' }),
+  // (2026-12-07, Phase 9, its own blows: the cuff's smack, the rip of the seize, the knocks' thuds and the crunch of the battering, the grunt
+  // of the throw and its jabbering; the lantern is heard swung back on its bail, and the jabbering begins as a croak)
+  innsmouth_hybrid: s('croak', 'gargle', 'yelp', 'dieMid', 0.95, 1.1,
+    { hybrid_cuff: 'smack', hybrid_seize: 'rip', hybrid_knock: 'thud', hybrid_knock_2: 'thud', hybrid_batter: 'crunch', hybrid_lantern: 'grunt', hybrid_jabber: 'chatter' },
+    { hybrid_lantern: 'creak', hybrid_jabber: 'croak' }),
+  // (2026-12-07, Phase 9, its own blows: the paw's swipe, the hop's thud, the sleeves' gust and the crunch of the bow, the water where the
+  // charm falls, the Order's choir and the sea's slap as it rises; the charm is heard on its chain, the howling as a chant, the rite whispered)
+  dagon_priest: s('chant', 'gargle', 'hurtMan', 'dieBreath', 0.8, 0.92,
+    { order_paw: 'swipe', order_hop: 'thud', order_sleeves: 'gust', order_bow: 'crunch', order_call: 'gurgle', order_chant: 'choral', order_rite: 'splat' },
+    { order_call: 'chains', order_chant: 'chant', order_rite: 'whisper' }),
   gnorri: s('frog', 'croak', 'gargle', 'dieSlime', 0.65, 0.8),
   being_of_ib: s('croak', 'gargle', 'frog', 'dieSlime', 0.6, 0.7),
   moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62, { tentacle_burst: 'slime' }),
   // The cults and the men
-  cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15),
+  // (2026-12-02, its own blows; since 2026-12-04 its fists', the knife gone: the fist's smack and the two fists' crunch, the rite's swipe, whip
+  // and the fist's chop, the thud of the shoulder, the chant itself and, since 2026-12-03, the frenzy's shriek in place of a stone's throw;
+  // the chant begins as a whisper, the howling as a bellow)
+  cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15,
+    { cultist_cut: 'smack', cultist_offering: 'crunch', cultist_rite: 'swipe', cultist_rite_2: 'whip', cultist_rite_3: 'chop', cultist_jostle: 'thud', cultist_chant: 'chant', cultist_howl: 'shriek' },
+    { cultist_chant: 'whisper', cultist_howl: 'bellow' }),
   man_of_leng: s('whisper', 'laugh', 'hurtMan', 'dieMan', 1.15, 1.3),
-  reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1),
+  // (2026-12-02, its own blows: the nails' rip, the seized flesh, the fists' thud and the head's smack, the grunt of the heave and the
+  // scream itself; the stone is heard grinding out of the wall, and the scream begins with a groan of the dead lungs)
+  reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1,
+    { corpse_claw: 'rip', corpse_seize: 'flesh', corpse_batter: 'thud', corpse_batter_2: 'smack', corpse_stone: 'grunt', corpse_scream: 'shriek' },
+    { corpse_stone: 'crunch', corpse_scream: 'groan' }),
   hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75),
   kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9),
   // Things of the dark and the burrow
-  ghoul: s('chatter', 'goblin', 'squeal', 'dieMid', 0.8, 0.95),
+  // (2026-12-02, its own blows: the jaws' snap, the claws' rip, the three of its worrying, a snarl as it bounds, the grunt of the throw and
+  // the glibber itself; the bone is heard dug out of the ground, and the cry begins with a meep, before either is seen)
+  ghoul: s('chatter', 'goblin', 'squeal', 'dieMid', 0.8, 0.95,
+    { ghoul_snap: 'snap', ghoul_rake: 'rip', ghoul_worry: 'whip', ghoul_worry_2: 'smack', ghoul_worry_3: 'crunch', ghoul_bound: 'snarl', ghoul_bone: 'grunt', ghoul_glibber: 'cackle' },
+    { ghoul_bone: 'rattle', ghoul_glibber: 'squeak' }),
   ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9),
   zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55),
   martense_degenerate: s('goblin', 'chatter', 'squeal', 'dieMid', 1.1, 1.25),
-  exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4),
-  rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5),
+  // (2026-12-02, its own blows: the snap of the teeth, the rip as it drags, the frenzy's swipe and the crunch of the fall, its gibbering, the
+  // grunt of the lob; the skull is heard wrenched from the heap, and the gibbering begins as a growl in the throat)
+  exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4,
+    { trog_gnaw: 'snap', trog_drag: 'rip', trog_frenzy: 'swipe', trog_frenzy_2: 'crunch', trog_gibber: 'gargle', trog_skull: 'grunt' },
+    { trog_gibber: 'growl', trog_skull: 'rattle' }),
+  rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5, { rats_devour: 'crunch' }), // (2026-12-02, its own blow: lean jaws)
   beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1),
   gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95),
   ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8),
@@ -86,7 +116,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25),
   wamp: s('yelp', 'snarl', 'squeal', 'dieBreath', 0.85, 1),
   winged_hybrid: s('raven', 'shriek', 'yelp', 'dieBreath', 0.8, 0.9),
-  moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95),
+  // (2026-12-02, its own blows: the piping, a breath drawing the body in, the bubbles as one is drawn under; the piping begins as a chorus and
+  // the beckoning as a whisper)
+  moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95,
+    { wraith_pipes: 'ghost', wraith_beckon: 'gust', wraith_drown: 'gurgle' },
+    { wraith_pipes: 'choral', wraith_beckon: 'whisper' }),
   // The greater
   mi_go: s('buzz', 'click', 'bat', 'dieBreath', 0.85, 0.95, { grab: 'click' }),
   elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7, { tentacle_burst: 'whip' }),
@@ -99,7 +133,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   shantak: s('raven', 'shriek', 'bat', 'dieBig', 0.5, 0.6),
   formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75, { tentacle_burst: 'slime', grab: 'slime' }),
   yekubian: s('chant', 'wail', 'shriek', 'dieMid', 0.6, 0.7),
-  being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3),
+  being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3, { being_devour: 'slime', being_quiver: 'whip' }), // (2026-12-02, its own blows)
   thousand_young: s('beast', 'troll', 'squeal', 'dieSlime', 0.75, 0.85),
   // The named
   colour_out_of_space: s('choral', 'wail', 'bat', 'dieBreath', 1.4, 1.6),
@@ -116,7 +150,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   haunter_of_the_dark: s('bat', 'shriek', 'raven', 'dieBig', 0.6, 0.7, { dive: 'gust' }),
   whisperer: s('whisper', 'chant', 'hurtMan', 'dieMan', 0.65, 0.75),
   the_hound: s('howl', 'beast', 'yelp', 'dieBig', 0.7, 0.8),
-  the_unnamable: s('wail', 'slime', 'shriek', 'dieSlime', 0.6, 0.7),
+  the_unnamable: s('wail', 'slime', 'shriek', 'dieSlime', 0.6, 0.7, { unnamable_lash: 'rip' }), // a hoof and claws, no lash: no whip (2026-12-06)
   shunned_house_entity: s('slime', 'rumble', 'gargle', 'dieBreath', 0.65, 0.75),
   lilith: s('shriek', 'cackle', 'yelp', 'dieBreath', 1.05, 1.15),
   zann_window_thing: s(undefined, 'gust', 'bat', 'dieBig', 0.55, 0.65),
@@ -134,7 +168,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // The great old ones
   cthulhu: s('whale', 'dragon', 'roar', 'dieBig', 0.4, 0.5, { tentacle_burst: 'slime' }),
   father_dagon: s('rumble', 'whale', 'gargle', 'dieBig', 0.62, 0.72),
-  mother_hydra: s('whale', 'roar', 'frog', 'dieBig', 0.75, 0.85, { spit: 'spit' }),
+  mother_hydra: s('whale', 'roar', 'frog', 'dieBig', 0.75, 0.85, { spit: 'spit', dive: 'croak' }), // (2026-12-07) her hop begins on her kind's croak ("croaking, baying"), not a wing's gust
   hastur: s('wail', 'shriek', 'whisper', 'dieBreath', 0.5, 0.6),
   tsathoggua: s('frog', 'rumble', 'squeal', 'dieSlime', 0.4, 0.5, { spit: 'spit' }),
   ghatanothoa: s('rumble', 'choral', 'shriek', 'dieBig', 0.5, 0.6),

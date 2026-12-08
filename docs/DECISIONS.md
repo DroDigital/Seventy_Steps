@@ -1092,6 +1092,19 @@ One line per judgment call, newest last.
 - **Fewer open at once**: `FLOOR.phaseCap` 0.08 / 0.14 / 0.22 / 0.30 of the unstable sections (was 0.1 / 0.2 / 0.35 / 1: the last phase could take every one of them for good).
 - Left: the warning (3 s of tremor and a pink rim), the crossing lanes and the outer ring that never break, and the wear of walking over a crack that already shows.
 
+## 2026-11-29: the adversaries as 3D models, the programme begun (Phase 1: the look)
+- Asked: "PROGRAMME: THE ADVERSARIES AS 3D MODELS ... The creatures should be bodies, not pictures." The standing brief is kept whole in `docs/CREATURE_MODELS.md` (its §1 to §15), with what each phase adds under it; `CLAUDE.md` points to it.
+- **Rules changed, as its §4 allows and no further**: `CLAUDE.md` and `docs/SPEC.md` now say the adversaries (and only they) may be skinned meshes on skeletons with GPU skinning in the game's own shaders, may be built from free sources of the web (CC0 or CC BY) and may ship as baked binary files under `public/creatures/models`; `bpy` stays a tool; no dependency is added to the game. The investigator, the people, the small lives, the mounts and the props are untouched, and `docs/PLAYER.md` says the same of him.
+- **One switch** (§7): the game draws sprites until the author says otherwise; `?models` turns the models on, and `?spawn` and `?bestiary` show them. Nothing about how a creature fights is read from the switch.
+- **Phase 1's technical choices** (mine to make and log, §14; numbers in `docs/CREATURE_MODELS.md`):
+  - *A creature's model is one binary file, not a module.* Measured on the ghoul both ways: the file is 370 KB (217 KB gzipped) and reads in 0.1 ms once fetched; the same bytes as a module are 494 KB (256 KB gzipped), cost 26 ms to decode, and would ride in the bundle of every player while the switch is off. So: `public/creatures/models/<roster id>.s7m`, fetched under the veil when the switch is on.
+  - *Instanced, by a bone texture, not three's SkinnedMesh.* Every creature of a model is one draw a level of detail; each has a row of a float texture (its state, then its bones' matrices in the world). A pack costs one draw, the pose code is plain TypeScript the tests run in Node, and a severed piece (§11) will be the same mesh drawn once more.
+  - *The body is clay, not polygons placed by hand.* A creature is described as round cones, ellipsoids and cuts tied to bones, blended into a distance field and meshed; Blender brings it to budget (collapse), unwraps it and makes the lighter levels. The weights come from the clay each bone owns, shared only with its kin, so an arm beside a thigh takes none of it. Blender's own island packer left three quarters of a page empty: islands are packed by a skyline of our own.
+  - *The painted frames are the texture's ground.* They are thrown on from the four sides they were drawn from (each paints what faces it and is not hidden from it, most of the way as the painter's own blocks), then the hide is brought to the frames' mean colour, so the realm tone measured on the sprite turns the model the same; CC0 scans give only light and dark; what the tale names is painted in code.
+  - *A creature is lit to be read, as its picture was.* The world's material gives a body real faces, but a body lit only by a low moon is black on its far side where its sprite was not: a model takes the moon and the lantern by each face's turn with a floor (0.42 and 0.36) and a creature's ambient.
+  - *The ghoul's eyes are pale, with a bloodshot ring.* The tale says "glaring red eyes" and "bloodshot"; the painted frames have small pale eyes, and red is not an anomaly hue that may glow. The eye keeps the painted colour and its light; the red is painted about it and does not glow.
+  - *Not judged here* (a container with no GPU or speakers): the frame rate on a real card, how the motion feels at speed, any sound. The texel density (53 to the metre) is under the investigator's (115): the body is 7 m² on the brief's one 256 px page, and the unwrap wastes more than half of it.
+
 ## 2026-11-29: what stands on a house's roof fitted to it
 - Asked (a screenshot by the Witch House: three gabled boxes stood up out of a gambrel's ridge): fix it and find the like in other buildings. Round 117's dormers sat on a gambrel's shallow upper slope, which never rises enough to cover their backs, so each ran on through the ridge and out of the far slope (half of all dormered houses). `render/houseShape.ts` now plans a house's roof and what stands on it as pure numbers (every draw in its old order, so no house changes but where it was wrong): a dormer goes down the slope until the roof behind covers its gable before the ridge (a gambrel's steep lower slope), and is left off where none fits or where it would meet a chimney, turret, walk or cupola.
 - The same audit (`tests/houseRoofs.test.ts`, ~10,000 houses over every realm, style and civic dress) found and mended: a widow's walk's base and a cupola's walls stood over the slopes on the air on steep roofs (two in three); a chimney stood in a turret's round (half of turreted houses: it goes to the other gable, a brick house keeps its other one); a gable window stood through a hovel's sagging ridge or half under a wing's roof (it is raised, lowered or left off, its draw kept); a hall's portico pediment ended a quarter metre into the front wall, its back a triangle standing out of the roof (every hall: it runs back until the slope covers its peak, `civicForms.pedimentBack`).
@@ -1146,3 +1159,973 @@ One line per judgment call, newest last.
 - **Vulkan comes second**: the order is Direct3D 11, Vulkan, Direct3D 12, OpenGL. Vulkan shares nothing with Direct3D 11's path. Direct3D 12 shares the most.
 - **No click through crashes**: a renderer that loses the picture (or never gets WebGL 2) before it has ever held on this computer is marked in `graphics.json` (`lost`) and passed over from then on. The next renderer is kept for the next start, so a Quit from the crash screen wakes with it too. The crash screen wakes with it by itself after six seconds, counting down on its button. Any other choice there (Wake again, Copy report, Open logs) stops the count. A renderer that has held (`held`, now written for Chromium's own too) is never left by itself after one loss: the button is only offered, as before. Once every renderer has lost the picture here, nothing wakes by itself.
 - **The trial, mended**: a trial start that quits cleanly before the world has held 20 s (at the title, say) is tried again, where it used to be dropped for Chromium's own. Only a start that never quit cleanly, or whose page died, is left, and its renderer is marked lost. A file kept before this (another renderer than Chromium's own with no trial) is read as held, so the player's Vulkan stays.
+
+## 2026-12-01: the ghoul after the author's first look
+- Asked: "the ghoul run animation starts too late, and the sweep animation does look almost exactly like the bite animation but he should actually sweep his arms like in the sprite animation"; filtering and the light floors: "whatever looks better"; a pack of Blender skills and a live Blender: "use and do whatever you want if it would help the workflow".
+- **The run**: a gait is whole from the frame a body sets off (and gone the frame it stops), taken up by inertialization, not eased in by its share (`MODEL_PLAY` in `render/models/modelPlayer.ts`); the stride starts where a hand has just come down; a draw while the clock stands is no stop. Picture only.
+- **The sweep**: a clip of its own on the move as it stands (50 frames, the claw on the game's arc through 22 to 28; no frame datum, hit volume or damage changed); the blows are in `tools/creatures/creatures/ghoul_blows.py`; `check.py` carries the hit sphere round its arc and takes several striking anchors (`STRIKES`). The lunge and the combo keep the bite's clip until Phase 2, which is not begun.
+- **Chosen**: nearest filtering (bilinear is the same picture at 400×225 and smears the hide at 2×); the floors kept (0.42, 0.36). Simplest for the pack: not installed, four of its rules written into docs/CREATURE_MODELS.md for Phase 2; the live Blender not used (the build is headless and remade from the repository).
+- **No clip borrowed in silence** (asked: "did you make sure the errors from the first version of the 3D ghoul wont occur in all the other generations"): a move with no clip of its own plays only the clip its creature's `BORROWS` names (`tools/creatures/build.py` refuses any other, the `.s7m` carries the table, `modelPlayer.ts` reads it, the tests and `check.py` hold and list it); `STRIKES` is required for every blow's clip. The ghoul's combo's first blow now plays the sweep (the same arc), not the bite. docs/CREATURE_MODELS.md has the table of what is held and what is still judged by eye.
+
+## 2026-12-02: the author's Blender measured on the ghoul
+- **How it was run**: inside the author's Blender 5.2.2, headless (`tools/creatures/in_blender.py`), not pip's `bpy` (no Python 3.13 on that machine; nothing installed). The build is not the same bytes there as in the cloud, even unchanged.
+- **What was tried**: for each weak stage the add-on a script can drive (Zeeks Auto UV Unwrap, MMGpy) beside Blender's own tools (the minimum-stretch unwrap, the packer by outline, the collapse with a vertex group, Quadriflow, bone heat) and numpy; the hand's retopology tools were left, since no script drives them. Folds are posed as far as the ghoul's own clips turn them.
+- **Simplest that fits**: every other way is behind `build.py --alt`, in a work folder of its own (`--work`); nothing is the default and the committed ghoul is untouched. Blender's own tools won, no add-on did; the numbers and what Phase 2 might take are in docs/CREATURE_MODELS.md, "What a full Blender adds". The author decides what becomes the default.
+- **2026-12-02, the local Blender's findings judged in the game** (the author sent its report; the pictures it could not take were owed): the charts' unwrap is plainly finer close and the same picture at the game's distance, so I would make it the default; the spared folds and eased weights make no difference that can be seen; the lost girth is the shader's (Phase 2). Nothing is made the default: the author's to say. `tools/creature_shots.mjs` clears a move in progress as it stages (a blow begun before the brain was taken spoiled the first pictures now and then). docs/CREATURE_MODELS.md, "Judged in the running game".
+- **2026-12-02, the author's three answers** ("1. yes 2. no 3. whatever looks/works better"): the charts' unwrap and Blender's packer are the creature build's default (`WAYS` in `tools/creatures/build.py`) and the ghoul is built again with it; the spared folds and eased weights are not taken; a joint's girth is kept by blending a vertex's bones as dual quaternions in `shaders/skin.ts` (`MODELS.dual` 1; a bone's row is a quaternion and a place, two texels for three). Chosen over helper bones after both blends were photographed in the game: it spends none of the 64 bones, mends every creature's joints at once, costs fewer fetches than the matrices did, and showed no bulge or flip in the ghoul's clips. Picture only; no Phase 2 begun.
+
+## 2026-12-02: the ghoul's own moveset and the standard enemies' machinery (Phase 2)
+- Asked (docs/CREATURE_MODELS.md §10): the simulation and data side of "each fights as itself, near and far" for one creature, the ghoul, and the machinery for the 43 that follow. No model, tool or `src/render/models` file is touched; sprites still draw it (one attack action for every blow).
+- **Where a standard enemy's blows live**: `data/foeMoves.ts`, written with the horrors' kit and gathered into `data/bossMoves.ts` beside theirs, so `ATTACKS`, `AttackId`, `baseOf`, the sounds, the death lines and the story's translation check take them with no second path; `isFoeBlow` tells them apart.
+- **Performer and origin are data only** (`by`, `from` beside `of`, `bossMoveKit.ts`): the simulation still looses a bolt and a cry from the body's axis; moving them to the model's anchors waits for the bake to hand the anchors over as plain data.
+- **The old blows' frames are kept exactly** (43, 50, 32/28/75, 72 frames and their hit windows), so the clips keyed for them need only their new names; each is made the ghoul's own by what its body does: the snap comes straight (no arc), the rake is both arms (a wider volume), the worrying is one arm, a backhand and a pounce that ends in a bite, the bound is straight and low.
+- **The bone flies straight, not lobbed**: a wall stops it as it stops every bolt, and "step off its line" stays true; built on the library's projectile, slower (11 m/s), wound up for 48 frames.
+- **The glibber is a radius, not a cone**: built on the library's roar, so it is muffled through a wall as every roar is; it takes what one of the ghoul's landed blows takes of the mind (its `sanityDamage`, through `SANITY.weigh.blow`).
+- **What "its budget" is** (`tests/foeMovesets.test.ts`): no own blow weighs more than the shared blow it is built on, and the set's whole power is no more than the set it replaced had (6.3 and 6.3: the snap and the rake as the bite and the sweep were, the chain and the bound lighter by what the bone weighs, 0.4). Measured on a standing investigator over a minute, old against new: one ghoul 11% less, two 8% less, four 1% more, six the same; the mind 16 to 19% more in a pack of four or more (the cries), the same in a smaller one.
+- **A floor under every wind-up** (`data/foePace.ts`, applied as a blow is compiled, as `bossPace` is): 18 frames at close quarters, more for weight and for the ground a leap covers, 14 for a chain's later link, 40 for a blow from afar. The ghoul's are written above it already.
+- **The brain** (`systems/foeChoice.ts`, called from `tactics.ts` for a creature with blows of its own, outside an arena): by the brackets; a blow from afar weighs half where one at close quarters fits too; never the same blow twice running, strictly for one that can move (the test holds that two blows fit at every distance), and one that cannot move repeats rather than stand mute.
+- **Those waiting their turn now strike from afar where they wait**: read as what "ranged blows taking turns in a pack" asks. The closing-in places are as they were (two, `AI.tokens`), and one waiting still strikes at close quarters only what comes to it; but this is new pressure, so it is bounded: one blow from afar at the investigator at a time for the whole pack and `RANK.afarGap` (4 s) between them, about one every five and a half seconds however many wait. If the pack's turns are to shelter exactly as before, `RANK.afarGap` is the one number, or `apart` in `tactics.ts` the one line.
+- **A blow from afar needs a clear line** from chest to chest, never begins into an opening, and is announced: `tells` in `data/creatureSounds.ts`, heard at the wind-up's first frame within 34 m (bones rattled out of the ground; a meep before the glibber).
+- **A line for each attack** (`OWN_BLOWS` in `data/foeBlows.ts`): its own mark, tempo and matter, in its creature's three colours, which stay what tells it from its neighbours; the chain's first two links draw the mark alone, which keeps the ghoul's eight moves under the 110 particles tests/foeFx.test.ts allows a creature (a cap written for three to six moves: it will want a look before the next creature).
+- **Death lines**: each attack's line is in its data, as the horrors' are; the German, French and Spanish are added to the existing `blowsMore.ts` tables (no new story file or demo rule until a tier is written).
+- **Tests mended, not loosened**: tests/standardFoes and tests/foeBlows read the library blow an own blow is built on (`baseOf`) where they asked for `combo` and `bite`; tests/foeFx strikes `ghoul_snap`; tests/creatureSounds counts a chain's links as attacks. tests/bossMovesets takes every creature whose blows are its own; tests/foeMovesets lists the 43 still on shared blows, a list that may only shrink.
+- **docs/BALANCE.md is not regenerated**: no horror summons a ghoul, and the table's numbers do not read a standard enemy's blows. tests/creatureModels.test.ts fails for the ghoul's new move names until its model is built again (expected; neither is touched here).
+- **What a ghoul does from afar** (asked at Phase 1's close; the author named Phase 2 without answering): a bone clawed out of the ground and thrown, and its glibbering, both from its tales; the author may correct the sheet (docs/CREATURE_MODELS.md, "Phase 2").
+- **Its clips are keyed on the moves' own frames** (`tools/creatures/creatures/ghoul_blows.py`, `ghoul_chain.py`, `ghoul_far.py`): a chain's link begins as the link before it ends (the test now follows a chain, `tests/creatureModels.test.ts`); every attack has a clip of its own, a blow that looses a bolt marks its frame (`loose`), and its hand is held by `check.py` to the point the simulation looses from (`LOOSES`), so the bolt leaves the hand without the simulation knowing the model. Only the reactions guardBreak and parried still borrow the stagger.
+- **"Agree within 0.15 m" read as the part never more than 0.15 m outside the wounding sphere**: every ghoul blow's part is inside its sphere on every active frame; from the sphere's centre it is 0.21 to 0.33 m at worst. Reported both ways for the author; no sphere is narrowed (that would change the fight).
+- **The body comes apart at its joints**: the ghoul's parts are split at every joint a blade would part (seventeen, twenty at most in the format), `SEVER` names what may be taken; the cut part is drawn collapsed at its joint in the same draw (no second mesh, no new geometry), and the piece is the same mesh again with every other part collapsed. Chosen over closing each part with baked caps: no change to the mesher, and a stump is shaded raw by how near a vertex lies to its joint.
+- **Wounds are three spheres in the rest pose a body**, written into the row each frame; the kind (cut, crush, stab or shot, fire) is read from the simulation's own move as the Hit lands (`render/models/modelBlows.ts`), with no field added to the event.
+- **Only the investigator's blade parts a body**, as render/gore.ts already has it for the sprites; a companion's blade cuts the flesh.
+- **Prints at the clips' contacts**: a body drawn as its model hands its prints to creatureTracks by its clips' foot markers; no footfall sound was added (no creature has one today), and its dust stays by the ground covered.
+- **The volumes' overlay** is the lab's (`?debug`): `fxlab.volumes(true)`, drawn over all, only into the lens's own pass.
+
+
+## 2026-12-02: Phase 2's open questions, answered by the author or left to me
+
+Asked after Phase 2's proof, answered item by item: the moveset, the volumes, the struck and the cut, the checks "good"; the review
+tables "you decide what's better"; what I could not judge "don't know"; what was not done "do it (if not already done in a later
+phase)"; my eight calls "you decide what's the best". Then "continue with phase 3". Decided:
+
+- **The review tables** (docs/CREATURE_REVIEWS.md, "Decided"): Muñoz wears the hip canister, its two lines and a hose (the game's
+  first design and the bestiary's "ammonia engine"), so his bolts and his ammonia leave from it; his bolt is drawn as rime, not a gear;
+  his blade is a longer amputating knife, which reads at 400×225; `munoz_thaw` is the room's blow that he calls, and its line is reworded
+  where it is untrue ("Stand in toward the middle of the room until it has passed", listed for the author in Phase 4); the three reshapes
+  stand as proposed, the audit to show he still punishes. The Hound rakes reared, by its foreclaws; its wings stay inside the painted
+  1.8 m in the stoop; the amulet hangs at its throat; the bats keep no blow. All of it is done in Phase 4.
+- **"Within 0.15 m"** stays read as the striking part never more than 0.15 m outside the volume that wounds (inside it, for every blow
+  so far); `check.py` still prints the gap from the centre beside it. The simpler reading, and the one that changes no fight.
+- **An ear in the fight**: one cut about the head in five may take it, not two (`MODEL_GORE.ear`).
+- **A severed limb flies lower**: its own lift, 1.2 to 2.0 m/s up (7 to 20 cm off where it was cut), the sprite's pieces keeping
+  GORE_FX.lift (`MODEL_GORE.lift`).
+- **How hard a pack presses from afar** (`RANK.afarGap`): set by measure with Phase 3's movesets, so that no pack of four or more
+  takes more of the mind than its old blows did (the ghouls' cries took 16 to 19% more at 4 s).
+- **What was not done** (a failing mind's slips on a model, footfalls heard at the clips' contacts, dust at them): done in Phase 3,
+  since no later phase names them.
+- **A helper's worktree** (`.claude/worktrees`) is kept out of git and out of the Vitest run (it holds a copy of the tests).
+
+## 2026-12-03: the tale outweighs the sprite
+
+Asked (the author): "I want the tale to outweigh the sprite every time, but don't change anything for the ones already done (ghoul)",
+and "I don't want that limit where it needs to read as its sprite creature at 25m". docs/CREATURE_MODELS.md §3 and §12 amended.
+
+- **The tale outweighs the game's own words too** (the author, the same day: "I don't want rule 1. you added", which had kept the
+  field notes binding and choosing which of a tale's beings a creature is). The words themselves are not changed (names, field notes,
+  bestiary facts); the body follows the tale where they part: the cultist is the bayou's worshipper, "void of clothing", though his
+  field note says "a hooded man". Nothing explicit is modelled on a naked body.
+- **The words follow the model** (the author: "Change those lines to match the models of course"): each creature's field note
+  (`data/bestiaryNotes.ts` and `lang/story/*/creatures.ts`) and any other unrecorded text on its look is rewritten to match its model,
+  by its modeller once its look is settled (the cultist's now, by the moveset's writer, since the tale already settles it). Recorded
+  lines do not change (§1); one that no longer matches is reported. While the switch is off the sprites still draw the old look.
+- **Nothing of a tale's racial caricature is carried into a body** (the corpse's Part III, the bayou raid's words on the worshippers).
+- **The sprite stays beside the model** in the block-out and the proof, for the author to compare; a model reads at 400×225 at 25 m as
+  its tale's creature, not as its sprite's.
+- **The ghoul stays as made.** The corpse, begun to its painted frames, is remade to its tale (its kit, capsule and moveset stand).
+
+## 2026-12-03: nothing passes through its own body, measured
+
+The author saw the ghoul's arm pass through its head as it attacked, and asked that it never happen on any model again
+(docs/CREATURE_MODELS.md, "Nothing through its own body, measured"). Phase 1 had measured it once by hand with capsules, on
+Phase 1's clips only; it is now `tools/creatures/selfhit.py`, run by `build.py` and `check.py`, and every shipped model is held
+to it by `tests/modelSelfHit.test.ts`.
+- **What counts**: a point of the skin more than 1.5 cm inside the skin of a part it is not jointed to, on any frame of any clip.
+  1.5 cm is skin pressed on skin (a hand laid on a thigh), and about a pixel at the closest the camera comes.
+- **Jointed**: two joints apart or nearer, or kin. A point is measured as its heaviest bone's, and the skin of that bone's neighbours
+  is left out (a crease at a joint is the skinning's), so a forearm is measured against the chest, the head and the thighs, a jaw
+  against the chest, an ear against the shoulders.
+- **Inside**: the winding number of the skin measured against, its openings closed by a fan from each one's middle. Nearest-point
+  signs were tried first and misread the ghoul's open seams, welded joins and two-sided rags; every point the winding number finds
+  was checked against the whole skin just outside it.
+- **As the game draws it**: dual quaternions, the first level of detail. The far levels, blends of two clips, a flinch laid over a
+  blow and a chain's swing beyond its keyed pose are not measured (the chains have no collision in the game either).
+- **The record**: `build.py` writes what it found into the file's meta with a digest of the blob it measured, and fails; the test
+  reads the gate's version and depth out of `selfhit.py`, so a model measured by an older gate, or edited after it, is refused.
+- **The ghoul is re-keyed** although "the ghoul stays": the author asked for the arm, and the gate holds every model to all of it
+  (eleven of its eighteen clips). Its look, timings, markers, hit spheres and plants stay as they were.
+- **How the ghoul was cleared**: the gate was not loosened (`DEPTH`, `REACH` as they are). Where a claw crosses before the face
+  the head gets out of its way, thrown up and back, rather than the arm going round it: the arc of each blow is the game's and
+  its read from afar (a claw across the face) is kept. The rags are keyed aside only in the backhand, where the arm is drawn
+  across them on its chest; elsewhere the arm is kept in front of them.
+- **The death is the largest change**: it now falls forward of its hooves with the legs beside it, not folded under it, and the
+  head lies out in front; the old fall put its feet into its hips and the rags through its head. The hands still sink into the
+  ground as before (the gate does not measure the ground).
+- **Close to the line**: the walk's deepest touch is 1.5 cm, exactly the gate's depth (it passed before and is untouched); the
+  run and the rake are at 1.4. They pass; a later change to those clips will meet the gate first.
+- **`tests/modelSelfHit.test.ts`**: wraps the file it reads in `Buffer.from`, as this tree's `@types/node` types
+  `readFileSync`'s result as a plain `Uint8Array` (it did not typecheck as delivered).
+
+## 2026-12-02: Phase 3, the six standard enemies' own blows
+
+Asked (docs/CREATURE_MODELS.md §10, §15's third phase): the reanimated corpse, the cultist, the Exham troglodyte, the rat swarm, the Being
+from Beyond and the moon-bog wraith given blows of their own, the data and simulation side only (their models and pictures are other
+work). The sheets: docs/creature_models/movesets_phase3.md.
+
+- **Where they live**: `data/foeMoves.ts` gathers the tiers, as its header foresaw (`foeMovesLesser.ts`, `foeMovesGreater.ts`); the lines
+  under UNMADE are translated in `lang/story/*/blowsFoes.ts` (the ghoul's moved there out of `blowsMore.ts`, which the six would have put
+  past 300 lines), pruned for the demo by its creatures with nothing to remove yet, as `foeMoves`' rule already was.
+- **"Its total threat stays" is the measure, not the sum** (the lead's call; the author left such calls to it): each set lifted near the blows it replaced, none past the library blow it is built on, so a lone one and a pack take within about a fifth of the body their old blows did; tests/foeMovesets.test.ts holds each set to the sum written for it (`WEIGHS`), the sheet the measure.
+- **The corpse**: from its tale, the watchman "clawed to death" (the quick claw, the old sweep's job), "seized on Herbert West ... tore him to
+  pieces" (the seize, the old grab's), "the steady rattling at the back door" and "beat its head against the walls" (the chain: both fists,
+  then the head), "removing the stones ... from the centuried wall" (a stone heaved, lobbed: shot form `masonry`), and the scream of the
+  dead (Parts I and IV; Part II's thing is "voiceless", but the game already gives the corpse a voice). Its chain is built on the slam and
+  the bite, not the library's chain (tests/standardFoes keeps the corpse off it). The seize lurches half a metre ("sprang at him"), which also
+  keeps it from Cthulhu's seize's shape.
+- **A vision strikes no chain's head** (systems/hallucinations.ts): any blow with a `follow`, not only one built on the library's chain.
+- **"Not struck in a blade's reach"** (tests/foeMovesets.test.ts) is the nearer of the reach a creature keeps and a blade's 3 m: the ghoul's
+  1.6 as before; a mind-thief keeps 5 to 10 m off and strikes from 3.
+- **The cultist**, as its tale has him (2026-12-03, the author's rule below): the bayou's worshipper, "Void of clothing", "writhing about a
+  monstrous ring-shaped bonfire", not the painted hooded robe nor the old field note's "hooded man with a stone in his pocket". The tale
+  names no knife; its "human sacrifices" and "oddly marred bodies" and the round-90 design of its blows ("a knife and a rite") give one,
+  held in the hand: the quick cut (the old sweep's job), the offering raised two-handed (the heavy), the rite "from left to right" ending
+  in a leap and a stab ("leaped and twisted": the old chain, on the library's chain as tests/standardFoes wants), a wild rush that bowls
+  the investigator off their feet ("Wild blows were struck": the old lunge's job, with a shove; it was Angell "jostled", in Providence and
+  not at the fire); from afar the frenzy's howling ("howls and squawking ecstasies", where the stone was: the set 6.5, from 7.1, over its
+  old 5.4) and the chant. The stone's shot form, `soapstone`, went with it, and tests/shotLook's example of a creature with no shot of its
+  own is the cultist again. Its field note is rewritten to its model in the four languages; the heath's file of cultists is "A LINE OF
+  CHANTING FIGURES". No line names Cthulhu: the demo's cultist is of "A Tale of the Deep".
+- **The troglodyte**: the drove's gnawing ("All the bones were gnawed ... by others of the half-human drove"), Delapore "crouching ... over
+  the ... half-eaten body" (the drag down to feed, the old grab), the skeletons' "postures of daemoniac frenzy" (the chain, on the sweep and the
+  bite: tests/standardFoes keeps it off the library's chain), a skull from the bone-heaps lobbed (shot form `cranium`), and the gibbering of
+  the speech its kind lost (Delapore's "Ungl . . . nngl . . . rrrlh . . . chchch": what his line went down to is what the drove was).
+- **The tale chooses the body; the words follow the model** (the author, 2026-12-03, through the lead): a creature's tale outweighs its
+  painted frames and the game's own words (its name, field note, bestiary) in choosing its body and staging its blows; nothing of a tale's
+  racial caricature is modelled, and nothing explicit on a bare body. Its field note (`data/bestiaryNotes.ts`, translated in
+  `lang/story/*/creatures.ts`) and any other words not recorded that tell its look are rewritten to its model by whoever models it; no
+  recorded line changes (none speaks of these creatures' looks). So the cultist is the bayou's worshipper (above, his field note rewritten
+  now); the troglodyte goes on all fours, the drove's "quadruped things", and is the herd's "fattened", "fungous, flabby" beast where its
+  frames are gaunt (no number changed); the rats' line under UNMADE no longer says fire turns them, which only their field note said; of
+  the corpse's Part III only the knocking is kept, its thing drawn as a caricature. Each creature's sheet says where its tale chose.
+- **The exceptions** (`EXCEPT` in tests/foeMovesets.test.ts, the reasons in the sheet): the rat swarm (a swarm: one blow, its hundred mouths;
+  the brain lets a swarm repeat it, systems/foeChoice.ts, where "never twice running" would leave it mute after its first bite), the moon-bog
+  wraith and the Being from Beyond (tests/foesStrike's `MIND_ONLY`). Each strikes only blows of its own and keeps the budget; the set's shape
+  (five, two near, two far, a chain, a quick and a heavy) and two blows at every distance are not asked of them.
+- **The wraith's beckoning** is a cry that also draws the body toward it ("followed doglike with blind, brainless, floundering steps"): the roar
+  with the vortex's pull laid over it (2.4 m/s, which a walk outwalks), no chain needed. Its tale's beam of moonlight is the ruin's, not the
+  wraiths', and is left out. Its pipes take all the mind the roar did, each cry no more than a landed blow; measured it takes a quarter less of
+  the mind than before, its cries taking their turn among every blow from afar and winding up for 40 frames where the roar took 24.
+  Its form is the tale's, white, "half-indeterminate" and "translucent", where its frames draw a whole long-haired figure (the author's
+  rule above).
+- **The Being from Beyond** keeps its two jobs as two blows of its own at the old weights (the launch that devours, the filaments all round):
+  its tale's harm is the seeing, which its dread already is, so it is given no cry; its passing through solids is not given it (no standard
+  enemy's blow passes a wall). Its quiver is slower and closer than Yeb's tendrils, whose shape it first had. Its body is the tale's
+  "inky", "jellyish" jelly, not its frames' pale jellyfish with a domed bell (the author's rule above): no bell, no count of filaments.
+- **`RANK.afarGap` is 600 (10 s), the ghoul's glibber 0.35 of the roar's toll** (the lead's call: at 30 s, the measure's gap, a pack's blows from afar came twice a minute, where the brief asks them taken in turn): its packs of four and six take 3% and 2% more of the mind than their old blows (8% at the glibber's whole toll), within the test's 3% (tests/foeAfar.test.ts, the table in the sheet).
+- **The long breath is a clock of its own** (systems/tactics.ts), kept by those that close in to strike (their reach within `AI.wait`): at 10 s
+  on the clock every ranged blow keeps, a ghoul's bone would have held back a caster's shot or a wraith's cry for ten seconds. Every ranged
+  blow still takes its turn on the old clock (`AI.volleyGap`).
+- **The budget, measured** (one minute, eight seeds, against each creature's old shared blows, at 10 s): the body 18% less for a lone
+  corpse, 14 to 17% for the troglodyte, 9 to 13% for the cultist, 11% for the rat swarm, 10% for the Being and 1 to 7% for the ghoul, alone
+  and in packs: within the fifth the lead allowed, the quick blow lighter by its nature. The mind never more than 3% more; a lone corpse,
+  cultist or troglodyte 7 to 13% less, the wraith a quarter less.
+- **The horrors that summon them, rerun** (`BALANCE_WRITE=1`, docs/BALANCE.md rewritten; `data/bossStanding.ts` unchanged): the Terrible Old
+  Man (wraiths) 0.42 to 0.38 lives, Simon Orne (corpses) 0.48 to 0.44, Lilith (cultists) 0.39 to 0.54; Curwen and Hutchinson (corpses) and
+  Keziah (rats) as they were; none leaves its band. Lilith's rise is the bot's chaos more than her cultists: from nine starts, before and
+  after, she cost 622 and 681 health (+9%), Orne 437 and 462, the Old Man 520 and 471. Rows of horrors that summon none of them moved too, by
+  as much (the Haunter, the gods): the fights are chaos, and a failing mind's visions now walk up as the corpse, the cultist and the
+  troglodyte do.
+
+## 2026-12-02: Phase 3, a model's mind slips, footfalls, dust, wading and rain
+
+- **The pictures are heard too**: a creature drawn as its picture steps by the ground it covers (render/stridePhase.ts `createStepGate`, counted by ground alone) at its build's stride, in the same voice as a model's, so the switch changes when a step falls, never whether or how it sounds. No creature was heard to step before: the default game (sprites) gains footfalls with this.
+- **A picture's stride** is its build's (`FEET` in data/creatureSteps.ts, by silhouette, not by roster id: no demo rule): hind and fore feet a cycle and a cycle's length in its heights at a walk and a run; a hunched body goes on its knuckles as the ghoul's clips do, so its picture and its model step four times a cycle over the same ground (78 footfalls each on the same walk and run).
+- **What walks**: no feet for a serpent, a mass, a swarm, an orb, a gliding cone, a thing of tentacles, a spectre or an assembly (a colossus's tread waits for its own body, Phase 8); nothing for what leaves no trace (render/traceless.ts: aloft, a spectre, hidden, unseen, dead), so the unseen Dunwich Horror's tread is not heard either (its own phase may want it).
+- **Only while carried**: no step during a move (a blow's lunge, a roll), as a model lays contacts only then; a turn on the spot is silent (the player passes no turn markers, so prints were not laid there either).
+- **The voice**: the ground's recorded step as the investigator's is taken (footing.ts `footFeel`, `stepGain`, `stepLowpass`, `stepLevel`), one take a footfall (no ball after the heel, no ground recipe; the room's reverb still has it); by heft (height x girth against his): half his level at his heft and never above 0.78 of it, rate heft^-0.3, the top closed to 2,800 x heft^-0.35 Hz (900 to 4,200); a hand 0.7 the level and 1.06 the rate; a hem or a wet flop 0.8 of both.
+- **The budget**: the three nearest walkers within 24 m of the investigator; with 60% of the one-shot voices sounding a step gives way (as a room's returns do).
+- **One feed of contacts** (render/models/modelSteps.ts): kept with serials, each reader (prints, dust, rings, sound) its own place in it, none older than 0.25 s answered (a pause, a held lab); a hand is an anchor named palm, hand or fore.
+- **Dust at contacts**: only running hard over dry ground, as before; each puff 0.6 of a stride's, for a model comes down about three times as often. Pictures unchanged.
+- **Wading**: the sprite's GLSL shared, not copied (`WADE_GLSL`, `WAVER_GLSL` in shaders/bodyMatter.ts; the sprite's picture unchanged); the sea level rides the row's spare texel; the wavering moves whole texels of its drawn art in the vertex stage, so the outline wavers as the picture's did. A model's rings spread where each hand or foot comes down in the sea, not from its middle.
+- **Rain** breaks on its own head: the first head anchor it has (the ghoul's brow), within 12 cm, and the spray as before.
+- **A failing mind's slips**: the sprite's numbers moved into data (`MIND_SLIP` in data/creatureFx.ts) and read by both shaders; a model's bands slide along the lens's right by whole texels of its drawn art, its picture's side over 64 texels (3.4 cm for the ghoul; exact for every standard enemy's 64 x 64 picture, a horror's art has other cells: Phase 4). Not in the shadow maps, as the phantom's slip is not.
+- **Proof**: no creature wades in the world as it is, picture or model: no walkable ground lies under the sea in any realm (every 2 m of every realm read), and every body but the investigator is held inside the walkable chunks (world/worldCollision.ts `contain`), who falls before his feet reach the water. So the ghoul is shown in the sea on the bank south of the start, along its contour, with that hold lifted for the shot alone (nothing in the game changed). The rain is shown in the combat arena, which has no weather: for the shot, the weather's drawing alone (render/weather.ts, bodyWeather.ts, worldLife.ts) read a rainy overworld, the simulation none, and the spray was made sixty times as frequent for the still. Whether foes may wade at all is the lead's to decide.
+
+## 2026-12-02: Phase 3, the reanimated corpse
+
+- **Based on Phase 2**: the corpse's work starts from the ghoul's Phase 2 (`bd5258b`); the helper's checkout had been made from `main`, which has no creature tools.
+- **One skin**: the corpse has no eldritch variant (no `eldritchVariant` in its row, no frames of one), so its model has the base skin alone.
+- **It breathes, wrongly**: the tale's reanimated breathe ("an audible breathing and visible motion of the chest", IV); its idle draws, catches, holds and lets go, never twice alike, with spasms between. (The first body; the remade body does not breathe: the tale's breathing dead is IV's specimen.)
+- **A kit for the upright bipeds** (`tools/creatures/biped.py`, `biped_gait.py`, `biped_clay.py`): a skeleton from a frame of joints, hands carried by the forearms, two finger bones and a thumb, arms that hang from where the shoulders are, cloth the thighs push, heel-to-toe footwork whose planted points never slide, a lying body rested on the ground, the rig drawn at ten extremes; no clip is shared (§8).
+- **Its smock's tails are cloth made by hand** (two-sided, on two bones the thighs push and chains swing), the trunk one sack above them, so the legs pass under the hem; a skirt of clay would be a solid block the thighs pierce.
+- **Its face spared in the collapse** (`spare()` in a creature's module, `mesh_ops.decimate`): Blender's collapse keeps a vertex group's points almost whole whatever its weight, so a first pass to twice the budget sets how much is kept (about twice the face's triangles). Opt-in: the ghoul builds the same bytes. 3,400 triangles: the low end of the brief, with a face.
+- **The painted frames thrown onto the body as it stands in them** (`paint_pose.py`, `Kit.project(texels=)`): its rest pose holds its arms out; thrown onto the rest, the painted arms would land on its flanks. (The first body; the remade one is painted in code, the tool kept.)
+- **Tubes opened before the unwrap** (`uv_seams.py`, `SEAMS` in a creature's module): Blender's minimum-stretch unwrap gives up a tube (a limb, a trunk), and now and then every chart with it, leaving no numbers at all, after which its next operator fails; a creature that names its seams (the back, the inner limbs) has each tube opened from hole to hole along that side and its charts laid one by one. Opt-in: the ghoul builds the same bytes. A chart left without numbers is also cut again now, where it passed unseen before.
+- **`export_data.mjs` keeps the creatures it was not asked for** in `build/game.json` (it wrote only those named, so building the ghoul after exporting the corpse alone failed).
+- **`check.py`** draws a block-out grey, frames a clip anywhere (`--look`) and draws a rig at its extremes (a creature's `poses`).
+- **Its blows keyed by where they land** (`biped.reach`): a hand's target is brought within the arm's length of where its shoulder is in that pose, so a blow keyed at the game's hit sphere never asks an arm for more than it has, and the clip still meets the sphere (`check.py` STRIKES).
+- **A carried lunge's trailing foot rolls and leaves** (`biped_gait.stepped`, `roll` and `leave`): the game carries the body through the blow, so the foot left behind rises onto its ball and, on a long carry, leaves its print early and is drawn up; the defaults step as before.
+- **`guardBreak` and `parried` play its stagger**, declared in `BORROWS`: its moveset gives them no motion of their own, and a stagger is what they show.
+- **The stone torn from the ground before its knees** (between them until the self-hit gate): the tale has it pull stones from a wall; in the open there is none, so it stoops, wrenches one loose at its feet and heaves it from its chest.
+- **Arms hung further from its flanks, elbows out**: the painted arms hang clear of the body; hung closer, the upper arm sank into the flank in every carried clip.
+- **The smock's front tail narrowed and made fuller, and pushed further by the thighs**: in a stride the thighs pierced its side corners.
+- **What crossing is let stand** (`tools/creatures/crossing.py`: each clip's skinned vertices against every other part's clay): the armpit's fold in a blow (the chest under the arm, at most 4.5 cm), the jaw's under the chin (2.7 cm), and at the stone's deepest stoop the belly on the thighs (5 cm) and the smock's corner against the reaching arm (5 cm, two vertices): flesh and cloth pressed, not passed through. (Superseded on 2026-12-03 by the self-hit gate, below.)
+- **The clip-to-clip test plays each model's own blows** (`tests/creatureModels.test.ts`): it played the library's bite and sweep, which no modelled creature has since Phase 2, so an attack drew the idle and told no marker; the corpse's long stride told too few footfalls without them.
+- **No bone of the corpse turns more than 54 degrees in a frame** (the fists coming down): the game's player holds 60 where a clip's own check holds 75; its stagger flung the left forearm 72 degrees in its first frame (eased in over six frames now), the claw's hand jumped from its wind to the sphere's first point (it travels there now), and the fists were raised past the shoulder (raised before the face now). (57 on the remade body: the forearms in the claw and the seize.)
+- **Its head made larger and its shoulders lower, the head carried upright** (the second pass in the game): from behind the head all but sank between round shoulders and from the side it jutted; the crown is 1.4 cm higher, the skull a tenth larger, the deltoids 3 cm lower and smaller, the yoke lower and narrower, the neck bent forward 4 degrees less and the head 3. (The first body.)
+- **The batter's fists come down from where each was raised**: both were drawn from one point over the head, so on the frame after the top the hands crossed (`crossing.py` found the right hand 3.3 cm into the left forearm).
+- **The page brightened, the smock to its lit tones** (the third pass in the game): from the front the model read a fifth darker than its sprite, its highlights a third; the painted frames carry their own shading and the game's light shades the page again, so the smock takes the painted smock's lit tones (its seventieth and ninetieth hundredths), the page is brought to 1.1 of the frames' mean (1.04 before), and the soaking is a blotch from the breastbone to the belly, as painted, not a band to the hem; the tear's ladder of stitches, which read as a zip, is five crude sutures. (The first body; the remade one is brought down, below.)
+- **The body remade from the tale alone** (the author, 2026-12-03): Dr Halsey's (II), and, as the sheet reads Part VI, the Sefton thing that seized West; not I's workman (the first body's build), IV's breathing specimen, V's headless trunk or VI's bluish hulk; nothing of III. The painted frames keep only its size and its clothes.
+- **Carried stooped, modelled upright** (`CARRY`): the hips pitched 12 degrees, the back bent 24 more, the head thrust forward and turned up 38, the left shoulder hitched; modelled upright so its skin has both ways to bend.
+- **A gaunt old scholar's face** (`biped_clay.head`'s `full`, `lip`, `cheek`, whose defaults draw the old head byte for byte): a heavy brow ridge, tried first, made the face an ape's, which "For it had been a man" forbids.
+- **White skin in code, not the frames' mean**; then the whole page brought down by `LEVEL` (0.63) to 1.05 of the frames' mean: at 1.66 it read glowing mint green under the moon and burnt out white under the lantern (passes 5 to 7).
+- **No raw band at the neck**: on this body it reads as a head sewn on, which is V's.
+- **The dressing on the left upper arm**, where the bullet that stopped it went (II), not the forearm.
+- **No rot, and the field note rewritten** to the model in English, German, French and Spanish; no recorded line describes its look. The stone's tip ("It wrenches a stone from the wall") no longer matches its clip, which takes it from the ground: left to the moveset's owner and reported.
+- **It rears to strike** (`REAR`, 0.55 of its carriage taken out by `armed`): stooped, its forearms turned past the game's 60 degrees a frame to reach the spheres. A key made from a reared key is an offset from it, never raw values (they popped and took the carriage out twice); a hand a key does not aim goes up with its shoulder (`biped.shoulder`, the kit's).
+- **It lies out of its stoop** when it falls (`uncarried`): hunched on its face, its back stood off the ground.
+- **The batter's fists come down on an arc about the shoulders** (`arc`): drawn straight, the hands passed in by the shoulders and the forearm turned 75 degrees in a frame.
+- **The tear opened wide, the feet dirtied, the hands' blood darker and patchier** (pass 5): a narrow dark tear read as a necktie, the white bare feet as shoes, the red hands as gloves.
+- **The self-hit gate merged and passed** (2026-12-03): the walk's and the run's arms swung out from the sides (12 to 16 degrees, `biped.swung`, moved into the kit) so a hand passes outside the thigh coming through; the seize's raised hands brought out before the chest and the head; the stone gripped before the knees, not between them, the knees spread and the hands parted at the heave. The death and the stone begin from the carried knees (the clip test found 1.4 degrees at the right thigh). Every clip clear; the deepest touch 1.4 cm, at the stone's squat.
+- **Its jaw is not cut alone** (`SEVER`): on the remade head the jaw sits inside the head's volume, so the gore's part finder read a cut at the jaw as the head's (`tests/modelGore.test.ts`); a blade there takes the head at the neck.
+
+## 2026-12-03: Phase 3, the cultist and the Exham troglodyte
+
+- **The cultist bare, no robe**: the tale's worshippers are "Void of clothing" ("The Call of Cthulhu", II); the frames' charcoal is kept as mud and soot on the skin, not as cloth. Nothing of the tale's racial caricature of the worshippers is modelled or painted: a lean, wiry man, wild-haired.
+- **The cultist's knife**: the tale names none; its "human sacrifices" and the squatters' "oddly marred bodies" give one, plain and broad, made by hand on the finished body (`cthulhu_cultist_knife.py`).
+- **What a hand carries is placed where the game wounds** (`tools/creatures/biped_blow.py` `place`, new beside the kit): the knife's point, a palm or the muzzle moved onto the hit sphere's centre each active frame; check.py's STRIKES holds it (within the sphere and 15 cm).
+- **Every one-shot is laid with `reachable`** (biped_blow): a hand or a foot a key sets is drawn back within the limb's reach of where the trunk carries its root, so no clip asks an arm for more than it has and none snaps straight.
+- **The rite's links begin on the last link's final key** (`_ENDS`): solved apart, the second link's knife arm began half a radian from where the first left it, a snap the player shows when it plays the chain through.
+- **`uncarried` and `rested` moved into biped_blow**: a fall lies out of its carriage and on the ground, not in it; the troglodyte's fall takes them from there (the cultist keeps its own copies, the same code).
+- **The troglodyte on all fours, and fattened**: "the quadruped things", "descended as quadrupeds through the last twenty or more generations", "fungous, flabby beasts" ("The Rats in the Walls"); the painted frames' gaunt standing body does not bind it. Its rest pose is already on all fours, so a blow turns an arm from the way it bears by a right angle, never round the far side.
+- **Its knuckles held by placing them** (`exham_troglodyte_gait.Knuckles.plant`): the wrist set for the hold, then the knuckle placed back on its print each frame it bears; turned by the wrist alone they slid past keykit's 2 cm.
+- **The run's feet thrown wide and back and its knees out**: in the gallop's gather the forearms passed through the thighs; the stride lengthened to 1.1 and the left foot leads.
+- **The rest hand bent forward on the wrist**: hanging straight, the rest mesh's fingers lay 5 cm under the ground (check.py holds -2).
+- **Its death on its right side**, then the frenzy its kind's bones were found in ("invariably in postures of daemoniac frenzy"); a roll of +84 degrees about z puts the right side down.
+- **The loincloth painted, not modelled**: the frames' ragged hide band about the hips is on the page; the clay's hips are soft and shapeless there, and cloth over all fours would cross the thighs in every stride.
+- **The drag's seize split between the hands**: the right hand through the sphere's first half, the left through its second, each sweeping half the arc it covers; one hand tracking the whole 80-degree arc in six frames turned the upper arm 66 degrees in a frame (the player holds 60).
+- **The field notes rewritten to the models** in English, German, French and Spanish (the cultist's and the troglodyte's); no recorded line describes either's look.
+- **No cultist bone turns more than 56 degrees in a frame** (pass 2): the rite's leap keyed its hold and its thrust on one frame and stabbed past the arm's reach (65 degrees), and the jostle left its left hand at full stretch (65); keyed apart, drawn in within reach, the hand flung from its shoulder.
+- **The cultist's blood dried in patches** (pass 2): even on the knife hand, it read as a red glove under the lantern.
+- **The cultist's arms kept out from its sides**: from the front they read a little as hands on hips; brought before it, they crossed the knife arm's sweep in the cut and the rite (2 to 5 cm through), so the crouch keeps them, and the gate is not loosened.
+- **The troglodyte's palest skin held under a knee** (`KNEE`, pass 1): its shoulders and back burnt out to white under the lantern, losing the growth on them; past 1.12 of the page's mean a texel keeps 0.3 of what is over, and the page is brought to 0.92 of its frames' mean (`EXPOSURE`).
+- **The troglodyte lower than its capsule**: on all fours it stands 1.10 m where data/bodies.ts gives 1.53; the capsule stays (the brief), so a blow can land a little over its back.
+
+## 2026-12-03: Phase 3, the bodiless plan (`form`) and the moon-bog wraith
+
+- **A form is ribbons on a skeleton**: rows of two skinned points (tools/creatures/formkit.py), laid out as strips by the game
+  (render/models/formRibbons.ts) and drawn by the world's material with `CREATURE_FORM` beside `CREATURE_MODEL`: one instanced draw for
+  every wraith, as a body's; no levels of detail (298 triangles); both faces, its normal turned to the eye.
+- **Translucent by dither, not blending**: a ribbon is there by its veil against the screen's 4 x 4 pattern, offset by its own seed so two
+  layers do not hide behind one pattern; it frays toward its tip and thins where the lantern falls (data/formTuning.ts). No sort, no
+  depth trouble, the game's own look of what is partly there.
+- **Its light is a halo** at each anchor the file names (face, palms) in the sprite's #2BFFA0; its matter is mist shed from its hems into
+  the blood's particles, within one budget for every form (40 a frame) and 30 m; its distortion is a shimmer of the ribbons along their
+  normal, more toward the tips and in lamplight: no pass of the screen's own.
+- **A blade parts it**: the blow's path is read as a body's (modelBlows.ts) and kept in the wound texels as a gap in the rest pose the
+  shader pushes the points off, opening in 0.06 s and closing over 0.7 s; nothing is severed, no flinch, no blood (`SEVER` empty).
+- **It casts no shadow**: a form is not joined to the shadow casters (modelBatch.ts), as its sprite (a spectre) casts none.
+- **Not through itself**: the self-hit gate measures a skin, and a form has none, so the gate is run and records nothing (unchanged);
+  what holds a form is formhit.py, beside it in the file as `formHit`: every frame of every clip, the chains swung as the game swings
+  them (its spring ported), at two phases of the idle sway, loops twice round, every pair of ribbon triangles tested for crossing.
+  Measured: no ribbon crosses another or itself in any of 13 clips. How it is kept: a gown's points blend the two nearest panels'
+  chains by angle (neighbours' facing edges move as one), hems flare out from the body and never sideways, every panel's chain alike,
+  the head's veil rides the trunk below the neck, a sleeve is sewn to its own arm (`JOINED`: the one pair allowed to meet, along that
+  seam). The build refuses a file with a crossing; tests/creatureModels.test.ts holds `formHit.faults` empty.
+- **check.py** holds a form to formcheck.py's budgets (32 ribbons, 800 triangles) and the swung crossings in place of a mesh's; its
+  clips, markers and strike sphere as any model's (the drowning's palms within the sphere, at worst +5 cm).
+- **The player test** scripted the ghoul's own blows by name; it now plays each model's first two blows (the clips with strike markers).
+
+## 2026-12-03: Phase 3, the swarm and the soft body (the rats, then the Being from Beyond)
+- **The swarm's members are rows of one batch**: each rat is a row of the rat's model with its own player, tail spring and place, so ten rats are one draw a level of detail; the batch holds `members` rows for each swarm it may draw.
+- **Where a member stands is picture only** (render/models/modelSwarm.ts): its slot in the capsule, wandering at rest, strung out at a run, poured forward in a blow; never further from the swarm's centre than its spread and one rat (`spread + length`), held hard.
+- **The bite is the foremost three's** (`SWARM.leads`), each three frames after the one before; the rest pour forward a little and carry on walking.
+- **The killing blow kills the members its path crossed** (within 22 cm; at least the nearest one); the rest flee outward and fall within half a second, playing their death a third faster. A death no blow of ours saw fells the foremost. Nothing is severed: data/gore.ts has the rats' break as 'none'.
+- **A wound throws the members within 32 cm of it** and flinches them from the side it came; no wound is drawn on a rat.
+- **A lit lantern within 1.7 m pushes them aside** (`SWARM.lantern`): the tale has nothing turn them; this is the field note's "a lantern held low parts them", picture only, and `weak: ['fire']` is unchanged.
+- **One swarm lays the footfalls of one body**: at most nine a second (`SWARM.steps`), one member's contact at a time in turn, each print rat-sized.
+- **A rat's gait is capped at six strides a second** (`cadence` in the model's meta) and runs from 0.45 m/s (`run`): a 6 cm leg cannot step a 3.8 m/s swarm's ground stride for stride without turning a joint past any frame's sense; past the cap the members slide, as a swarm's blur reads. The test that a gait takes up its stride measures against the gait's own frame-to-frame change.
+- **The rat's clay is on a 3 mm grid** (`STEP`): the 4.5 mm grid made a mesh the collapse could not lighten; its lightest level is lightened across its seams, its UVs taken from the nearest triangle of the first.
+- **Every rat drawn at 1.3 times its model** (`SWARM.size`): the tale's are "gigantic", and at 1.0 the swarm read at five metres as a dark smear; the slots, their spacing (`apart`), the heap and a print scale with it, and the reach a member may stray stays the spread and one (grown) rat, `reachOf`.
+- **A rat leaping in the bite keeps the way it faces** (no turn from its own velocity): a leap's velocity pointed it at the sky for a frame.
+- **Each rat's eyes are a pair of red halos** at its head, small and from no light of their own; with the sheen on its fur and a glint on its eye, the swarm reads by the lantern at ten metres. Under the moon alone past eight metres it is a low dark mass, less than the sprite's heap; left as it is, since the tale's rats are seen "in the glare of the torches".
+- **`creature_shots.mjs` takes `--h` and `--aim`** (the lens's height and the height it looks at, in metres), so a body half a metre tall is photographed as the player sees it.
+- **The rat's page is 128 px and half used** (49%): left so; a rat's islands are small, and a smaller page would hold fewer texels than a rat needs at 2 m.
+- **The Being is drawn from the tale, not the frames' pale bell** ("inky, jellyish", "semi-fluid", "flabbily quivered"): a lopsided black mass at a man's chest with six threads drawn out under it; the frames' violet glow is kept only as motes held in the jelly. Its capsule, moves and `hidden: { maxSanity: 15 }` are unchanged; its pictures are taken with the mind held at 10 (`creature_shots.mjs --sanity`), its distortion off.
+- **A soft body's morphs are dense in the batch, sparse in the file**: each morph is stored as the vertices it moves and int16 offsets of a scale (`tools/creatures/morphs.py`), made again for every level from one function so a seam's vertices move as one, and read into four vertex attributes (`aMorph0..3`, `render/models/modelMorphs.ts`) only for a model that has them (`SKIN_MORPHS`); the weights are a row's texel 15, the header grown from 15 to 16 at its end, every other texel where it was.
+- **Its quiver never stops of itself**: the shader runs its first morph on by a ripple of its own over the clip's weight (`SOFT_QUIVER` in data/creatureFx.ts, 0.45 of the morph's 4 cm), so it is never still between keys; the cast shadow quivers with it.
+- **Its threads' roots leave from under the mass, not its flanks**, and its blows lift them no more than the gate allows: lifted from the flanks they lay up to 8 cm in the lumps (`selfhit.py`). The quiver straightens them (`curl` +24 at its height, lift 32) and draws their lengths out 12 cm along themselves (`stretch`), so their tips reach the game's hit sphere all round while they hang drawn in at rest.
+- **A one-shot's never-still layer swells in and dies away at its ends** (`alive(..., ends)`), so the devour and the quiver leave and come back to the carried pose.
+- **It marks no footfalls and lays nothing**: `tests/creatureModels.test.ts` asks a body with no feet (`FEET[silhouette]` null, not a swarm) for no contact markers instead of two; a contact is a marker named for an anchor (`modelSteps.ts`), so the wraith's sway markers are not footfalls. A form, which has no levels of a mesh, reads no morphs, and the self-hit skin of its ribbons lays none.
+- **Its threads hang, they do not stand** (pass 2 and 3 in the game): splayed out and down to the ground they read under the moon as legs, a dark thing walking on six; shortened clear of the ground (its drops 17 cm off it at rest), thinner at the root (5.5 cm at most) and drawn back in under the mass along their length, as a jelly's threads hang.
+- **Its ink holds a little light**: black as the tale has it, it read in the game as a hole in the night beside the sprite's glow; the motes are more and larger, the thread drops lit, and the stirred swirls of its ink glow faintly (0.18), its body still black.
+- **Its death sinks 26 cm and slumps by `sag` 0.65**, its threads drawn up and out: sunk 36 cm and slumped harder, the shortened threads lay in its underside past the gate.
+- **Its killing cut tears the crown away**: the model's cut was only for `sever`; a `split` body's piece now slides (`GORE_FX.splitSlide` of the speed, its square of the lift), as the sprite's torn lump does. `tests/modelGore.test.ts` finds a body's head, else what a killing cut takes, and its chest, else its first part.
+- **The rats' tip, on the merge**: ten rats bite, so the bite's tip no longer counts a hundred mouths: "Lean jaws gnaw as the swarm runs over your feet" (en, de, fr, es; not voiced), and the comments that spoke of a hundred mouths say jaws.
+
+## 2026-12-03: Phase 3's proof
+
+- **The game's `?bench` with models on is not read in this container**: in software it ran at 1 to 2 frames a second, where one frame is the whole difference; the crowd measure stands in for it, a creature at a time (`bench_models.mjs crowd`), and `bench` is for the machines that matter.
+- **The crowd measure takes `--sanity n`**: the Being from Beyond is drawn only to a mind at 15 or below (`hidden`), so at a whole mind the measure drew nothing, as model or sprite; held at 10, the phantoms a failing mind sees are drawn too, and are counted in its rows.
+
+## 2026-12-04: the rats and the Being far off (the author: "Weaker than the sprite at a distance … fix these")
+
+- **A far read, by creature** (`FAR_READ` in data/creatureFx.ts, `uFarRead`/`uFarGlow`/`uFarMarks` in shaders/skin.ts, read per batch): from `from` to `to` metres a model takes what the eye takes of a body far off, and nothing within a few metres changes (held by `tests/creatureModels.test.ts`). Its lit texels and its lights' halos keep their light to `marks` metres in place of LIGHT.eyes' 22; its back and edges catch a share of the light on it (`sheen`); and its points of light, too small to see, blur into a glow in their colour (`glow`), most where the eye looks deepest into it. A share of the page's own mean was tried first (`textureLod`): the Being's lit texels average 0.007, which no gain made a glow.
+- **The rats: eighteen, two riding two deep, grey-backed and red-eyed far off**: ten made a flat patch; eighteen at 291 triangles are 5,238, within a standard enemy's 6,000, and the tale's "army"; the three that bite are the same three. Only the file's `members` changed, and a rebuild from scratch makes the same bytes. Their eyes had no halo at all (no `REVIEWED_GLINTS` entry for a swarm); they wear a small dark-red one now, to 30 m. The heap's step is 0.15 m.
+- **The Being: inky close, a violet glow far off**: within 7 m it is as made; by 20 m its motes and drops are seen as a dim violet light over the mass, as far as 44 m, where the frames' bell glows. The tale's "inky" holds where it can be judged; a point of light too small for a pixel is drawn as the glow it makes.
+
+## 2026-12-04: Phase 4, Dr Muñoz and the Hound
+
+- **A horror's budget is a horror's**: each is built at the low end of the brief's 8,000 to 20,000 triangles (Muñoz 8,200, the Hound 8,400; 4,000 and 1,800 for the lighter levels) on a 512 px page; the first builds at a standard enemy's 3,600 on 256 px were thrown away.
+- **Muñoz's bolt is rime** (`shotForms` 'rime', its shape in `render/shotShapesCast.ts`): a burst of rime crystals, as decided; 'cog' is gone from the forms, used by no one else.
+- **His incision wounds along the blade** (`thrust` on an `AttackDef`, passed to the compiled hit as the investigator's thrusts are): reshaped to 1.3 m, the line from his hand to the point wounds too, so the shortened reach still meets what stands close.
+- **The thaw's line, reworded as decided**: "Stand in toward the middle of the room until it has passed", with German, French and Spanish; not voiced (no recording says it).
+- **His step aside plays his gaits** (`BORROWS.evade` = 'run'): he has no `evade` of his own in the tale or the table, and the player already plays a body's steps by the ground covered.
+- **The knife and the nozzle are bones the solver places each frame** (put away, or in the hand that holds them, by the clip's `drawn` and `held`), not two meshes swapped: the hand carries them through every blend.
+- **His idle settles the pince-nez once a loop, and trembles**; no breath ("I could not even perceive that he breathed").
+- **His walk and run are carried 4 and 7 cm lower** than first made, the knees a little given: at full stride the leading heel fell 3 cm short of the ground.
+- **His incision's first four frames are eased from the chamber into the lunge**, not solved a frame at a time: solved, the wrist's grip dropped in one frame and the forearm turned 98 degrees. They are wind-up, before the blow is open. (A low elbow pole was tried first: it took 26 cm off the thrust's reach.)
+- **The Hound's idle forepaw is held up before its own shoulder in a rake**, out a little to its side and low, so the raking arm passes over it (`tucked` in `the_hound_kit.py`), wherever the reared trunk carries the shoulder: held still in the model's space it was flung through 97 degrees as the trunk turned, and folded under the shoulder it lay in the chest. The striking elbow is poled out to its own side as the paw goes up, then down and back as it comes level, so it never flips through the arm's axis.
+- **A rake's follow-through is carried back up over the other paw** (a key three frames after the blow's stop) **and ends with the paw in the middle, well ahead of the chest, its elbow out and forward**: carried on across, the next rake drew it back through the body, and with the reared elbow's pole the forearm lay in the chest. Rearing, the Hound's tail is lifted clear of its hind legs (`reared`), and its paws come up held before the chest (the first rake's key at 14).
+- **The Hound's third maul begins where the second rake ends**, still turned with it, and squares on its hind legs by frame 8, twelve frames before its tell (the rear held at 20): it is the chain's next link (`then`), and began square, a seam of 15 degrees at the hips (`tests/creatureModels.test.ts`). Where a clip that rears begins or ends carried (the first rake's start, the third maul's end) the elbows' own poles are keyed (`ELBOWS` in `the_hound_blows.py`): the rear's, held on to the end or back to the start, left the forelegs 2 degrees off the carried pose.
+- **A model may stand above its capsule where its frames paint it so** (`model.over` in data/schema.ts, `OVER` in its module for check.py): the Hound's raised wings reach 1.62 m over a 1.32 m capsule, as its frames hold them (decided 2026-12-02); the capsule, which collision, reach and the lock-on rest on, is unchanged, and the test holds what stands above it within the frames' own height.
+- **The Hound's turn steps its paws 1.4 times as wide**: its forepaws passed through each other.
+- **Muñoz's knife sits 3 cm higher in its pocket** (`POCKET` in `dr_munoz.py`): as his chest turned for the clasp its point came through the waistcoat's front and into the reaching forearm. **His idle's hand comes up before the beard** to the pince-nez, not under it.
+- **Muñoz's proof is photographed in the arena as the others were, under the hub's grade** (`data/looks.ts`: its darks blue, its middle lavender, its lights gold), which is the realm he is met in: his pale suit and face reach the grade's lavender and gold, and the arena's coloured lights, as his sprite's do (to the same straight edge of a light across both). The open world's university grounds were tried (`--world`) and framed him behind a hedge. The photographs hold the mind at full sanity (`--sanity 100`), as the game's own FX are held off by the tool.
+- **The Hound's rakes are by its parts' names** (`by: 'foreR'`, `'foreL'`): the test asks a part, not an anchor.
+- **Both pages are painted in code** after the frames and the tale (`*_paint.py`), brought to the frames' own mean so their realm tone turns them as it turned the frames. The Hound's sockets are its one light (its frames' glint); Muñoz keeps none.
+- **A clip laid over whatever plays** (`act` in `render/models/modelPlayer.ts`): a horror's `phase` at its phase's change (`BossPhase`), and an arrival's `does` (a scene's beat, `data/cutscenes.ts`; told by `BodyAct` in `systems/gameEvents.ts`, emitted by `render/cinema.ts`), laid as a layer off its first frame and eased in and out (`MODEL_PLAY.act`), let go at its end or a death. The Hound's arrival does `howl` at 2.5 s, its jaw wide at the 3 s howl.
+- **A speaking horror's jaw follows its voice** (`speak`, a loop laid by `presence.voice` × `MODEL_PLAY.speak`); silent, it is gone. The Hound does not speak in the game and has none.
+- **Its halo by phase is carried** (`render/creatureViews.ts`: the colour of its blows about it, deeper by phase, as about its picture). Its glints' gain by voice is not: its lit texels already keep their full light, and a gain would need a texel the row has not got. Its cast shadow is its own body's, not swollen by phase.
+- **A horror's own death on a model** (`render/shaders/deathModel.ts`): the picture's tables (`DEATH_TABLES_GLSL`, shared with `shaders/deathFx.ts`) read by a body. Its motion moves the vertices as the picture's moved texels (Muñoz drips, the Hound rises as it goes to bats), its order chooses which texels go first by where they lie in the rest pose (Muñoz from the crown, the Hound in blocks), with its tint first and its rim at the edge of what is going; the whole body drifts and lifts as the picture's (`look.drift`, `look.lift`). The cast shadow loses the same texels (`render/shaders/skinCast.ts`, out of `skin.ts`). The picture's squash (`sx`, `sy`) is not carried: a body has its own fall.
+- **Neither rises out of the ground at its arrival**: that is for a lathe or a mound (`risesOut`); both are dithered in as the picture was.
+
+## 2026-12-04: what held back the workflow (the author: "some decisions are holding back the game and workflow")
+- **The self-hit gate is kept a clip at a time** (`tools/creatures/clipcache.py`, read by `selfhit.py` and `formhit.py`): under a digest of the body and the measure's numbers, and each clip's own frames. One digest over every clip made a one-clip change measure all again, about an hour a creature (Phase 4 spent three such hours on two seams); one clip now costs its own frames. A kept file of the first form is still read where nothing has changed since.
+- **The seams are measured before the self-hit pass** (`tools/creatures/seams.py`: no bone turns 75 degrees in a frame, a loop closes, a one-shot begins and ends carried or on its chain), in seconds; `build.py` stops on a fault, writing nothing, and `check.py` tells them. Before, `tests/creatureModels.test.ts` found them after an hour's build, and stopped at the first: it now tells every fault at once (`expect.soft`).
+- **CLAUDE.md is its commands, rules and conventions** (780 words, from 17,765 read at the start of every session): the folder map is `docs/MAP.md`, every command and tool `docs/TOOLS.md`, the asset exceptions `docs/ASSETS.md`, each moved whole. New work adds its line to the map, not to CLAUDE.md.
+- **An approved creature is drawn as its model by default** (`model.approved`, `render/models/modelSwitch.ts` `showsModel`): the one switch for all, off, kept every model behind a flag, so none was ever played. `?models` still shows them all, `?models=off` none; no creature is approved yet: the author names them.
+- **`npm run check` keeps each test file in its own modules**: shared (`isolate: false`) the everyday set ran in 3.5 minutes where it takes about 9, but its failures came and went with the order the files ran in (seven files that keep a module's state between tests, a terrain test after another file's edits, a global a test stubbed and left), and the threads pool saved nothing (8.8 minutes). A test that keeps state is a thing to mend where it is met; until every file is mended the check stays isolated.
+
+## 2026-12-04: one contract of fair play, in place of the mercy and the measure (the author: "make sure the attack patterns are not too OP ... I give you free will over the balancing system as long as it's good in terms of a soulslike")
+- **The five rules** (docs/SPEC.md §3E), each held by a test: every blow shown before it lands (`bossPace`, `fairness`); no true combos (`escape`); an opening to punish after every string (`bossPunish`); no blow kills from full health (`oneHit`); a pause in every pattern (`bossBreath`). The layers that answered single complaints over the rounds (slower recoveries, long gaps, the mercy, the one-blow cap, the measure) are now read against these; the two that went against the genre are gone.
+- **No true combos replaces the mercy** (`systems/escape.ts`, `ESCAPE.after` 18): a foe's blow that staggers a hand at the controls lets no foe's blow or pool's tick land on them until the stagger is over and 18 frames more (the time to see what comes and begin a roll, whose i-frames start on its second frame). Every foe's, a lesser one's too: a pack no longer holds a person down. A blow that only hurts, or a guard broken, buys nothing, and the horror's own pattern runs on. The mercy held every horror of a fight its longest gap and 36 to 54 frames more after any blow landed: greed cost one blow and nothing after it.
+- **A horror breathes** (`PUNISH.breath`, `tactics.ts` `breathe`): after every third blow it chooses in the first two bands, every fourth in the last two (a chain is one), it holds back 210, 190, 180 or 170 frames, at least its longest gap and a dose of Reagent and a roll; in it, it stands its ground where it would keep its distance. Without the stand, a horror that keeps afar spent its breath out of reach: 'Umr at-Tawil's fight ran 188 s and cost twice what it had (ten starts); standing, 130 s. The sea pair keep their own breather.
+- **The measure is gone** (`systems/measure.ts`, `MEASURE`, the sign's hint and the notice): every level counts in a horror's fight. Souls games scale neither the bosses nor the player; levelling past the road is a person's own way to make a horror easier, and the horrors' damage still follows the standing, never the person. The balance table's "At the cap" now shows how far the levels carry one.
+- **Retuned to stay in their bands**: Dr Muñoz 750 to 650 health (0.36 to about 0.29 lives: the first horror, frail, his danger the cold); the Black Man 2900 to 2500 (his fight ran 98 s over ten starts, past the 90 s band: a caster's breath is time spent crossing to him); the bot's robustness run gives 'Umr seven minutes. The Hound is left at 1450: about 0.41 lives, more than Muñoz, as a predator should be.
+- **The pack test weighs its own blows against the old as they were approved** (`tests/foeAfar.test.ts`): under no true combos a pack's old shared blows, which fell together, lost a third of their landings and its own a sixth, so the old read 9% lighter in the mind than its own though the own were lighter than when the lead approved them (a ghoul pack of four: body 2119 to 1601, mind 64.7 to 62.6). The old are played before the rule; its own as the game plays them.
+- **Tests that assumed a follow-up lands on one staggered**: the dirge's three rings are weighed on one who is not staggered; the respite test now passes the blow inside the escape and hurts after it; the Haunter's lamp test waits two minutes for its snuff (one blow in five, and it breathes).
+
+## 2026-12-04: a winged creature's blow from the air, and the Mi-Go on the ground (the author: "shouldn't the hound (and every other creature with wings) have at least 1 flying attack or is this not lore accurate?")
+- **The Hound dives** (`hound_dive`, built on the library's `dive`, weight 1 in both phases): "the stealthy whirring and flapping of those accursed web-wings". It rises on its wings over 16 frames, hangs 2.8 m up turned to its prey, drops in the last 10 frames of its 56-frame wind-up and comes in flat 7 m along the ground; 58 of a person's 272 health at its standing (21%, under the 30% a horror's heaviest may take). Shown for 0.93 s, the fall itself for 0.23 s: a roll begun as it starts to fall clears the hit (the roll's invulnerable frames 2 to 24 against the hit's 56 to 66), and it ends with 50 frames it cannot act in.
+- **Up there a blade passes beneath it and a shot finds it** (`aloft` on the move; `resolveHit` answers 'dodged' to a blow that is not `ranged` inside it): the counter the line names, "a shot brings it down", is the revolver, which still interrupts it (its interrupt window runs 17 to 56). It is the only blow that asks for the gun, and the gun is the investigator's from the start.
+- **The other winged creatures already fight from the air, or should not.** The night-gaunts, the shantaks and the winged hybrid are flyers (`flyer_swoop`), every blow of theirs from above; the Haunter of the Dark hovers, and stoops (`haunter_stoop`, `haunter_plunge`). The Elder Things stay on the ground: the tale's wings bore them through space ages before, and those met here are a skirmisher and a brute on the ice; a judgment, left as they were. The Mi-Go's wings do not carry them on Earth (below).
+- **The Mi-Go walk on Earth and fly on Yuggoth** (`fliesIn: ['yuggoth']`): wings "too poor at steering to be of much use in helping them about on earth", and "their wings are not much use for short flights on earth" (The Whisperer in Darkness, Akeley's letter of May 5, 1928; checked against Wikisource 2026-12-04). A fight is short flights; the rumours' Mi-Go "seen flying" over Vermont are its long ones, never fought. Elsewhere `Brain.hover` is set to 0 at its spawn; its archetype's range and blows are as they were, its shots from the ground. Going, it hops on its wings (`hopLift`, 0.7 m at most, every other half-beat, so it walks between); standing, it does not.
+- **The balance stands at 0.42 lives for the Hound**: the bot fights it from 1 to 2 m and never draws the dive (nor the wings: both want 3 m and more), so the table cannot weigh it; met farther off, it takes a third of the long blows' turns, each about as heavy as the pounce and the wings and slower. A bot that keeps its distance would weigh the long blows; not built here.
+- **check.py's seams block was inside the clip loop** (1034c00): it split the loop, so the script did not run, and it took the faults' counter's name. Moved after the loop under its own.
+- **The lift is the picture's, not the simulation's**: the capsule stays on the ground (a shot is weighed against it as ever), its shadow stays under it and shrinks; what the air changes in the fight is only the blade passing beneath.
+
+## 2026-12-04: Phase 5 begins with its two tables (docs/CREATURE_MODELS.md §15 item 5)
+- **Charles le Sorcier and the Outsider first**: the next two horrors met in the demo (docs/BALANCE.md's order), neither fighting beside another; the Witch House's three are one fight and one phase after them.
+- **Their tables are sent before anything of theirs is built** (§9: "Send me each horror's table before keying its clips"). Unlike Muñoz's and the Hound's, theirs were not written in an earlier phase, and Charles's look turns on them: the tale's man (skull-cap, black beard, white claw-like hands) against the painting's cowl, and a staff neither the tale nor the painting gives him, on which five of his ten blows rest. Building his body before that is answered could be wasted.
+- **The tale outweighs the painting** (§3), so I propose the tale's Charles; the staff is proposed as the game's own first design, as Muñoz's canister was, with a reshape to his claws if it is refused.
+- **The Outsider's stumble is reshaped** (18 to about 10 m/s): no body without wings covers 6 m in a third of a second, and its tale gives it a stagger. **Its shriek is a showing**: "I did not shriek, but all the fiendish ghouls that ride the night-wind shrieked for me".
+
+## 2026-12-04: nothing invented (the author: "1.-6.: you decide. everything should be highly lore accurate, don't invent anything (counts for every entity)")
+- **The rule is written into the brief** (docs/CREATURE_MODELS.md §3, amendment of 2026-12-04): a body, its gear, its powers and its blows are what its tale names or its acts plainly need; a blow with no warrant is replaced by one the tale gives at its weight, or cut where another blow does its job; where a body must be drawn, the least its place and time imply. It overrides "the ghoul stays as made" as to inventions. What stays the game's: the numbers, the fair-play contract, the blow's colour as the sign of whose blow it is, the eldritch variants.
+- **Charles le Sorcier's blows are the tale's** (The Alchemist, checked against the text 2026-12-04): the phial thrown (two blows, as before), the phial dashed in the face and the leap "backward into the black wood" (`charles_splash`, a new `leap` on an attack: the motion back after the blow, data/attacks.ts), the poison "forced down his throat" (`charles_poison`, a grab), and the curse spoken (`charles_curse`, a roar from the mouth, his second phase). The vanish, the dagger, the staff chain, the elixir underfoot, the torches and the brand go: the tale gives him no blade, no staff, no magic, and the fire is Antoine's, which burns him at his death.
+- **His shot is a phial**, not a skull aflame (`phial`, render/shotShapesCast.ts); the skull form, no one's now, is cut.
+- **The Outsider's flagstones go** (no flagstones in its tale, and the topple does their work); its stumble is slowed to about 10 m/s; its shriek is the revellers' at the sight of it.
+- **The creatures already built are audited by the same rule** (the next commit): Muñoz's canister, hose and knife; the cultist's knife; the troglodyte's painted cloth; the wraith's face card and green; the Being's threads; the lantern that parts the rats; the ghoul's eyes (red in the tale), rags, spine ridge and knuckle gait.
+
+## 2026-12-04: the creatures already built, audited for what their tales do not give (the rule of the entry above)
+- **What fills a body where the tale is silent**: the author's painted frames (the troglodyte's bald head and large ears, the ghoul's ridge, Muñoz's hair are kept); gear or clothing neither the tale nor the place gives goes (the troglodyte's loincloth, the ghoul's rags, Muñoz's canister, hose and knife, the cultist's knife); a light of its own the tale does not give goes (the wraith's face and arms, the rats' eyes, the Being's motes, the lantern that parted the swarm); marks the build made up go (the rats' torn ear, bite, mange and scar; the ghoul's bitten ear, its notch and the growth on its hump; the cultist's burn scar and the blood of its knife). The place's own marks stay: the cultist's swamp mud and the fire's soot, the troglodyte's dirt.
+- **Where the frames and the tale part, the tale wins**: the ghoul has "glaring red eyes" and "bloodshot eyes", painted red, and its glint in the dark is red (`MODEL_EYES` in data/creatureFx.ts, over REVIEWED_GLINTS' pale one measured off the frames); it is "roughly bipedal, ... a forward slumping": it walks and runs on its hooves, slumped, the long arms hanging with the claws just off the ground, where its frames had it on its knuckles (its blows begin and end so; a fall and a pounce still put its hands down).
+- **A blow with no warrant takes one the tale gives at its weight**: Muñoz's scalpel and incision are his cold hands (`munoz_touch`, the right swept flat across; `munoz_chest`, the left palm driven at the breast, "sounded my chest"), on their numbers; the cultist's knife blows are its fists ("Wild blows were struck"), each reach 0.2 m shorter, the ids kept; the Being's lash of threads is its mass quivering out all round it (reach 0.9, radius 0.85, the rim of each lobe striking).
+- **A blow with no warrant and nothing to take it up is cut**: Muñoz's chill from the nozzle. His ammonia and his cold stay, as his rooms' ("an absorption system of ammonia cooling"): he marks the fumes and steps back from them, and draws his coat about him while the cold runs round the walls. With no bolt of his own he is a `brute`, not a `caster`.
+- **The Being reads less far off**: its lights were what carried (FAR_READ); its wet skin's sheen alone carries now. Accepted under the rule. Its mark is a plume of its ink (the lash and the eye were its threads'; a splat met the pit-thing's in Providence and a swirl the Mi-Go's on Yuggoth).
+- **The sheets keep what they recorded**, each with a dated note at its head standing over what it names that is gone; the ids of the reworked blows are kept, so saves, the balance table and the sounds are not disturbed.
+- **Not yet**: the sprites. A creature whose model is drawn shows its tale's body; the sprites the game draws until then are the author's painted frames, judged separately.
+
+## 2026-12-04: Phase 5, Charles le Sorcier and the Outsider built as models (docs/creature_models/charles_le_sorcier.md, the_outsider.md)
+- **Charles is the tale's man, not his frames' hooded caster**: skull-cap, long dark tunic, black hair and beard "of incredible profusion", marble-white face and hands, black eye caves with no glint (`MODEL_EYES` null). No hood, staff, belt or light of his own; hose and plain shoes under the tunic where the tale is silent (the plainest that fits).
+- **His tunic's skirt is four hand-made panels** (front, back, two sides) on four bones kin to both thighs (a stride pushes cloth, it does not pierce it); **his beard rides a bone of its own** from the chin, kin to the chest it lies on.
+- **His phials come out of his tunic** ("he drew from his tunic a phial"); the single vial is thrown underhand, let go rising as a lob leaves, since its shot arcs high; the volley is flung sidearm. His splash dashes the phial at arm's length, then leaps back as the simulation carries him ("leapt backward into the black wood"). His fall raises the phial, writhes, lets it fall, shrieks and goes down on his face.
+- **The Outsider's jacket comes from its frames** (the tale's "moldy, disintegrating apparel" names no garment): open fronts on the torn shirt and ribs, three ragged skirts on bones kin to the thighs; trousers torn short; bone at the brow, cheeks, teeth, ribs, knuckles and forearms ("bone-revealing outlines").
+- **Its glint is kept** from its frames, pale: the tale's "glassy orbs" catch light. Its death does not fall: struck, it puts its paw out to the glass that is not there and holds ("the rotting outstretched paw"), and its treatment breaks it like the mirror.
+- **Each has a `phase` act, from its tale** (the game changes their phase; a horror's model must show it): Charles's is the chamber's turn, the glare returned, the serpent's hiss and the phial raised; the Outsider's is its mirror's, the narrator's own "backward stumble", the hand raised that "could not fully obey", the stagger forward "to avoid falling" (the Weird Tales text, 1926), laid over whatever plays.
+- **The tests that held the old looks now hold the audited ones**: Muñoz's sprite wears his suit alone (`tests/gear.test.ts`, no canister lines); the ghoul's model walks on its hooves and its walk sets no hand down (`tests/creatureSteps.test.ts`). The cultist's rite tip is cut to the 120 characters a tip may take.
+- **No bone turns more than 55° between two frames**, under the game's 60° (`tests/creatureModels.test.ts`, "without a snap"; the seams gate fails only at 75°): an arm folded or passing straight lets its elbow flip. Muñoz's touch and chest, Charles's death raise (out from his side, then up, over nine frames) and his splash's draw-back (six frames), and the Outsider's maul were eased to it: the poles set square to the hand's path, the arms kept bent, the targets made continuous.
+
+## 2026-12-05: the soulslike's contract of fair play; Charles harder
+- **Asked**: "make him harder - no boss should be so easy, it's a soulslike after all"; then "do it when you model them... also change the fairness rule to your liking in order to make this a great soulslike". The bosses not yet modelled keep their numbers; each is recalibrated in its own phase.
+- **What stays fair**: every blow shown before it lands, no true combos, an opening after every string, never killed from full health (docs/SPEC.md §3E).
+- **What is no longer softened**: a heaviest blow may take 40% of the health a person has where they meet it (was 30%): two leave them standing, three do not, as a boss's heavy blows do in the games this is bred from. A recalibrated horror gives no pause to heal in (the breath of 2026-12-04 is theirs no longer): one drinks in the openings it leaves, or makes room, and a dose is a risk taken.
+- **The floor**: a recalibrated horror costs the bot at least 0.35 lives at its standing when it is the first met, rising to 0.55 for the last (tests/balance.test.ts). The other horrors keep their tier's floor (0.15) until they are recalibrated; measured now, eleven of them are under it (Charles was the lowest, 0.17; the High Priest 0.16, Keziah 0.19, the Ancient Ones 0.27).
+- **Recalibrated now** (`RECALIBRATED`, data/bossPunish.ts): Dr Muñoz (health 650 to 680; 0.40 lives), Charles le Sorcier (health 800 to 950, damage 17 to 32; 0.17 to 0.44), the Outsider (unchanged; 0.38 to 0.46 without the pause), the Hound (damage 42 to 46; 0.43).
+- **Found, left for each horror's phase**: a teleport lands 3.5 to 8 m from its target (`BOSS.teleport`), but most of the blows it runs into reach 1 to 3 m, so they cannot land, though their tips say "beside you" (the High Priest's silk, Hypnos's poppies, the Colour's flare, Hutchinson's fangs, Lilith's embrace, 'Umr's staff, the Great Ones' descent). The bot never sees them, as it fights close and a teleport is chosen only from 6 m. The fix (in systems/specials.ts, where `teleport` is called): land between the follow-up's `hit.reach + hit.radius / 2` (and its lunge) and 0.8 m nearer, never closer than 0.6 m past the body; a teleport with no such blow after it lands as now. It changes those fights, so it goes in with them.
+- **What the bot cannot see**: the mind. The High Priest, Hypnos, the Whisperer and the Ancient Ones spend much of their pattern on gazes and chants, which take sanity and not health. Their recalibration should weigh that, not only health and damage.
+
+## 2026-12-05: Phase 6 on paper: the Witch House's tables
+
+- **Sent before keying** (brief §9: "Send me each horror's table before keying its clips. I decide every replace and cut."): Keziah
+  Mason with Brown Jenkin, reviewed as one fight, and the Black Man (docs/CREATURE_REVIEWS.md, 5 and 6). The tale was read whole
+  (Wikisource) for every act of the three.
+- **What I recommend, by the rule of 2026-12-04**: Keziah's blows become her own acts on the page (the rite's raised knife, the
+  throttle, the arms' angle that draws Gilman, the yank by the shoulders, the croak), in place of hexes, bolts, wind and marks she
+  never has; the Black Man's chains end in the choke, the one violence the tale gives him, with a seize, a strike and a stride his
+  body plainly can; Brown Jenkin at a good-sized rat's size; Keziah undersized and bent, the Black Man tall and lean, their capsules
+  following. Seven questions are put to the author; none is built until answered.
+
+## 2026-12-05: Phase 6: Keziah Mason, Brown Jenkin and the Black Man as bodies
+
+- **Decided**: the author's "go" to all seven of docs/CREATURE_REVIEWS.md (Phase 6), recorded there under "Decided (2026-12-05)".
+- **Keziah holds the knife and the bowl the whole fight**, on rigid bones under her hands, not drawn for the rite alone: the tale shows
+  them in her hands at the rite, which is where she is fought, and a knife that came and went would be the game's invention.
+- **Brown Jenkin's capsule** is a long low body (`sprite.body`: 0.55 of its height high, 0.9 of its scale wide: 0.27 m), a rat's
+  length from nose to tail, so the cane's arc (tests/reach.test.ts) finds it on the floor; the validator's bound on `sprite.body`'s
+  radius rises from 0.5 to 1 of the scale to allow it. Its gait cycles are capped at the rats' 6 a second (`CADENCE`), past which
+  its feet would glide.
+- **Tests changed with the blows**: tests/attackEvents.test.ts's fan is Zkauba's (Keziah's fan was cut: she throws nothing);
+  tests/courtAttacks.test.ts's barrage list loses Keziah (the daggers cut).
+- **The Black Man's strike reaches 1.2 m**, not the table's 1.6: swept across his body, the back of his right hand could not come
+  within 0.15 m of the 1.6 m sphere on its last frames (check.py's rule), and "what a tall man's body plainly can" bounds it.
+- **A still face** (`model.still`, data/schema.ts): his model has no `speak` clip, and tests/modelActs.test.ts asks one only of a
+  speaker whose face moves. His eyes are unlit (`MODEL_EYES.black_man: null`), over his frames' violet.
+- **His click** (`OWN_STEP`, data/creatureSteps.ts): each footfall his clips set down is the recorded `click`, whatever the ground,
+  its top end open (a heel, not a pad) and its pitch its own; the other walkers keep the ground's step.
+- **The teleport's landing** (2026-12-04's finding) goes in with these fights: a recalibrated horror's teleport lands within reach of
+  the blow it runs into (`landing`, systems/specials.ts), Keziah's step out of the air within her knife's reach (the garret's corners are not yet a place the game knows), the Black Man's door ahead of the
+  investigator where they are going (`ahead`); the other horrors land as before until their phases.
+- **Recalibrated** (tests/balance.test.ts, the probe of three fights from three starts): Keziah's damage 38 to 44 (0.37 to 0.42 lives,
+  her floor 0.38; more health did not raise it), Brown Jenkin's 24 to 27 (0.36 to 0.42, floor 0.36), the Black Man's 54 to 58 (0.40
+  to 0.43, floor 0.39).
+- **Fitted to the self-hit and reach rules (check.py)**, each changing what is seen and not what is done: Keziah's right wrist is
+  keyed per blow (the throttle's, the yank's, the arms'), as the knife's bone runs along her hand and a raised hand turned its point
+  back into her; her robe's hem is raised above the ankle (a ragged hem, "a little old woman in rags"), as her stride passed her shins
+  through the floor-length skirts; in her fall the left claw goes to the chain and the right is flung out with the knife, not both at
+  the throat (the blade went into her neck); her arms cross with the right forearm over and out before her, the left under it, the
+  chest not turning while they are held. The Black Man's strike is carried back round before him, the arm well out from his body (it
+  passed through his chest), and his gait sits 2 cm lower (his feet fell short of the long strides). Brown Jenkin's four hands, clinging,
+  are where its trunk carries them, reached 1 cm out (they were keyed on the upright, 5 to 9 cm past its legs' length), and the kick
+  throws its fore hands up off the floor with it.
+- **Keziah's height**: her clay is built straight (1.53 m) and carried bent by every clip (`CARRY`), so as drawn she stands 1.39 to
+  1.41 m, inside her 1.44 m capsule; the straight rest pose, never drawn, is declared as `model.over: 0.09` (the field the Hound's
+  raised wings use), within her frames' 1.6 m. Her run is shorter and quicker in the step at the same speed (44 frames a cycle for
+  1.375 m, from 48 for 1.5) and less crouched (the hips 5 cm down, from 8): lower, the heel kicked up behind into the skirts.
+- **Named for their bodies** (tests/creatureModels.test.ts: a blow's `by` is a part the model has, its `from` an anchor): Jenkin's bites
+  are by its `jaw` from its `mouth` (not "jaws" and "fangs"), its hands' blow by its forelegs (`fore`, the hands at their ends); the
+  gazes leave from the `brow`, between the eyes; the Black Man points from his `palmR`, strides in with his `hands`; the two
+  teleports name no part, as every other horror's does not. The simulation reads none of these.
+- **Keziah's rite** carries the hand on down through the sphere after the strike frame, not the point: chasing the point as the wrist
+  turned down threw her forearm 65 degrees in a frame (the game's player allows 60). **Jenkin's idle** is its own and not the rats':
+  it sits up straighter, rubs its face, then throws the bearded face up and titters, the jaw quick and the shoulders shaking ("a kind
+  of loathsome titter"); the rats' washing was too near it (tests/modelClips.ts).
+- **A bloodless body** (gore `none`: the Black Man since data/gore.ts was made) is neither thrown nor marked by a blow, as every body
+  is with gore off; tests/modelGore.test.ts asks those of the others only. His four hurts show the blow.
+- **Jenkin moves as itself, not as the rats** (tests/modelClips.ts found its walk, run, turn, hurts and stagger within 3 degrees of
+  the swarm's: they were its numbers at Jenkin's size). The tale gives its gait no word, but its paws are "more typical of a
+  diminutive monkey than of a rat": it walks in a monkey's order (each hind foot, then the other side's hand; the rats walk a rat's),
+  and runs that order quickened to an amble, a patter with a foot always down (the rats bound in a gallop); its scurry pattering to
+  the investigator's feet is that amble. Its flat face is carried up, looking ahead, where a rat's snout goes low; its small round
+  ears lie still. Struck, it cowers low and turns its man's face aside (the rats rear and squeal); thrown, it is knocked flat, the
+  four hands splayed (the rats rear on their haunches). Its walk covers 0.14 m: the stride floor of tests/creatureModels.test.ts
+  (0.2 m, which a swarm's member had at its own size) is now any body's under a metre by its height, as no other model is.
+
+## 2026-12-05, Phase 6b: motion and detail for the creature models
+
+The author lifted the rules that made the models stiff and plain (docs/CREATURE_MODELS.md, Triangles, Textures, Motion): the headroom
+used (about 14,000 triangles for a horror, 5,000 for a jointed standard enemy), a horror's page 1024 px, follow-through and overlap,
+cloth that gives. The judgment calls:
+- **Which skirts fold**: only a skirt to the ground (Keziah's robe, the Black Man's, Charles's tunic: 70 cm and more from the hips)
+  is two bones, folding at its middle, about the knee (`biped.FOLD`). Muñoz's coat skirts, the Outsider's rags and the corpse's smock
+  tails hang 19 to 27 cm, above the knee: no fold to make, one bone each as before. The rag panels of the wraith are its own ribbons.
+- **How the fold moves**: the thighs push the upper bone as before; the lower gives back 40% of that push (`biped.FALL`), hanging
+  again toward plumb below the knee, kin to the shins as the upper is to the thighs (they stride inside it). Each row of cloth rides
+  one bone rigidly (the fold row the upper's), cut again at the fold: two spans above it and two below (64 triangles a panel, from 48).
+- **Follow-through** (`motion.py`, `FOLLOW`): the neck comes 3 frames behind the chest's turn by half of it and the head behind the
+  neck; down a keyed tail (the Hound, Jenkin, the rats) each bone 2 frames behind the one before by 0.6. It starts from the chest, not
+  the hips, so the shoulders, and with them every hand's reach and every blow's place, are as keyed. A clip that ends lets the lag go
+  over its last frames, so it ends where it was keyed and its seams hold.
+- **What never rests**: breath and sway that were one sine now wander (`motion.wander`: whole beats a loop, each a little quicker or
+  deeper than the last, so a loop still closes). Kept to one time: the cultist's bob to the drum (a drum keeps time) and Muñoz's
+  tremor (two beats already out of step). In the game each bone down a chain springs back at 0.78 of the one above's stiffness
+  (damped by the root of that, the same overshoot, slower) and sways 0.11 of a beat after it, so a tail's lash runs down it.
+- **Cloth's depth**: a limb may press cloth (a part named in `CLOTH`) 4 cm deep; skin on skin stays 1.5 cm. Only the three long
+  skirts are named: the short ones passed at 1.5 cm and stay held to it.
+- **Scans at the page's size**: a 1024 page reads the CC0 scans at 1024 (their own size); a smaller page at 512, as before. The UV
+  gutter stays 2/256 of the page (8 texels at 1024), which pads more and costs a little of the page.
+
+## 2026-12-05, Phase 6b (second session): the self-hit pass across the cores, and seven models rebuilt
+
+**The pass** (`tools/creatures/selfhit.py`, `hitpool.py`, `clipcache.py`). Profiled first, on the ghoul (5,000 triangles) and the
+Outsider (14,000): the time and the memory were not in the winding number but in the list of pairs (a point, a face it may be near).
+Every face was sought to `MARGIN` plus the reach of the body's largest face (21 cm on the ghoul, whose faces are mostly 4 cm), so a
+frame held 650,000 pairs on the ghoul and several million on a horror, as Python lists, then as two dozen arrays in `_closest`.
+- **The pairs by the faces' own size** (`_near`): a face nearer a point than `MARGIN` has its middle within `MARGIN` plus its own
+  reach of it, so faces are sought in eight groups of like size, each to its group's reach, and a pair is kept only within its own
+  face's. This drops only faces that could not be within `MARGIN`; a point's nearest face within `MARGIN`, and so everything after
+  it, is the same (of two as near, still the first). Pairs come as arrays (`sparse_distance_matrix`), measured 200,000 at a time.
+- **Across the cores** (`hitpool.py`): clips are measured each by itself, so they go to worker processes, the longest first. A worker
+  is a plain `python -I hitpool.py` that never loads Blender (no fork of a process holding `bpy`); it reads the body once and answers
+  a clip at a time. Workers: the cores, no more than fit in `SELFHIT_GB` (10) and the memory free, a worker counted at 0.8 GB (the
+  most measured was 0.24); `SELFHIT_JOBS` says the number outright. A worker that dies gives its clip back to the parent.
+- **Kept as it goes**: `clipcache.kept(..., each=True)` writes the file after every clip, whole or not at all (written beside and
+  renamed), so a build that is stopped measures only the clips it had not finished. `formhit.py` keeps its old call.
+- **Nothing measured differently**: `VERSION`, `DEPTH`, `CLOTH_DEPTH`, `REACH`, `MARGIN`, `OWN` and the cache's digest are as they
+  were, so every committed model's record stands. Proven on the same mesh and clips, the old code against the new, every clip and
+  every pair compared for equality (depth to the last bit, frame, count): the ghoul whole (18 clips, 989 frames, 11 pairs), with
+  workers and with one process; the Outsider's `hurt_front`, `hurt_left`, `outsider_maul_2`, `outsider_clutch` and `phase`
+  (5 clips, 258 frames, 5 pairs); and a pass killed after 9 s (3 clips kept), taken up again (15 measured), equal to the old.
+- **Measured** (4 cores, other builds running beside): the ghoul's pass 161 s and 0.19 GB before, 12 s after (43 s in one process),
+  0.11 GB a worker. The Outsider's: 2.8 to 3.2 s a frame before (130 s for 46 frames, 676 s for 212; about 75 minutes for its 1,486,
+  and the other session saw 1.5 to 3 hours with builds side by side), 2.2 GB on those clips (6 GB seen on others); 113 s for the
+  whole pass after, 0.24 GB a worker.
+
+**The five lighter ones' faults at 5,000 triangles** (the finer skin has points where the coarse one had none; none was
+follow-through, tried first on the ghoul with `FOLLOW_SKIP` and no better, so no clip is named there):
+- **Ghoul**, `ghoul_rake` and `ghoul_worry_2`: with the head thrown back the right ear, laid flat back, lay in the hump behind the
+  neck (7.6 and 6.1 cm). Turning the head less opened the jaw on the chest or on its own forearm, so the head stays as keyed and the
+  ear is splayed out as the head goes back (`earR` 31 degrees out and 27 rolled in the rake, held through its follow-through; 30 and
+  25 in the second worry). The ears are its own; nothing added.
+- **Reanimated corpse**, `corpse_stone`: the heels of its hands touched 1.6 cm as it heaves the stone; the right hand is 1.5 cm wider
+  at the throw.
+- **Exham troglodyte**, `trog_frenzy` and `trog_frenzy_2`: at the flail's far end the right forearm lay in the left upper arm (4.4 cm).
+  As the blow comes round the right hand is carried before the left arm (8 cm nearer its middle, 16 cm forward) and, late, the left a
+  little wider and back. Mid-sweep nothing moves back: both palms are short of the hit sphere there (14 cm past its surface, 15
+  allowed; 13 before).
+- The cultist and the rats passed as their sources stood.
+- **The Outsider and Dr Muñoz** built and passed as their sources stood, side by side with two workers each, in 6 and 9 minutes whole
+  (mesh, paint, clips and the pass): 13,952 and 13,976 triangles, 1,683,524 and 1,674,056 bytes, the deepest touch 1.0 cm (the
+  Outsider's hands in the clutch) and 1.2 cm (Muñoz's jaw on his chest in the phase). Their sheets' budget and size lines say so;
+  Muñoz's sheet still said 36 bones, 18 clips and 380 triangles made by hand, from before the audit of 2026-12-04, and now says what
+  the file has (32, 17, 120).
+
+## 2026-12-06, Phase 7 on paper: four review tables (second session)
+
+- The tables for the Colour out of Space, the Unnamable, the Voice in the Tomb and the Light-Being from Algol are in
+  docs/CREATURE_REVIEWS.md (sections 7 to 10, and "For the author to decide (Phase 7)"). Tables only; nothing is built or changed.
+- Each tale was read whole on Wikisource (the Colour as Amazing Stories printed it, the Unnamable as Weird Tales did); every
+  quotation in the tables was checked against those texts by script.
+- Numbers are the data's as it stands; a re-staged or new blow's numbers are left to the fair-play contract when built.
+- Body plans: `form` for the Colour and the Light-Being, `soft` (mostly unseen) for the Unnamable, and for the Voice no figure at all
+  (a `form` of vapours only, proposed). Where a tale is silent (the Colour's hue, what a blow lands on in the tomb, the count of the
+  Unnamable's eyes, the Light-Being's colour and its name against the tale's Algol) the question is the author's and is marked open.
+- Reported, not changed: the Voice's bestiary note quotes words that are not in the tale; the Light-Being is not "from" Algol in
+  the tale (Algol is its enemy's place).
+
+## 2026-12-06, Phase 6b: the last three horrors rebuilt, the second session's work merged, and the proof
+
+- **The second session's work, checked before it was merged** (`claude/adversaries-3d-models-5p44dj`, nine commits): the self-hit
+  pass across the cores run on Keziah Mason's kept body and clips (a horror at 14,000 triangles, with cloth), every clip and every
+  pair compared with what the old pass had kept: 21 clips, none different, in 245 s where the old took hours. Its clip mends (the
+  ghoul's ear splayed off the hump, the corpse's right hand 1.5 cm wider, the troglodyte's right hand carried before the left arm)
+  move only the creature's own parts; nothing is added.
+- **The Hound**, `hound_maul_2`: at 14,000 triangles the chest met the right forearm 1.9 cm deep on frames 6 and 7, as the paw comes
+  back from across the chest after the first rake (the same with no follow-through, so the finer skin, not the lag). One key on that
+  paw alone, two thirds of the way to the drawn pose, carries it 5 cm before the chest; the deepest touch is now the wings' edges, 0.2 cm.
+- **Not rebuilt**: the Being from Beyond (`soft`, its morphs) and the moon-bog wraith (`form`, its ribbons). The amended budget names
+  a horror and a jointed standard enemy; neither is one, so their budgets stand. The rats were rebuilt by the second session as they
+  were (a rat of the swarm is not a jointed standard enemy's body), their file changing only by its new clips.
+- **The before pictures** are taken from the commit before Phase 6b (73d22c9) served beside the game on another port, so the old
+  models are drawn by the old code (the chains' lag and looseness are new in `modelPose.ts`), not the old files by the new code.
+- **No browser beside a build**: a shot's headless browser, run beside two builds, grew to 6 to 8 GB (alone it holds about 2) and the
+  kernel stopped it twice. The shots and the bench were run after the builds, one browser at a time.
+- **What the proof measures it against**: the bench and the pictures put each model before Phase 6b beside it after, from the same
+  runs one after the other, not against its sprite alone; the sprites' own spread in the same runs is given as the noise.
+- **Pages and sizes in the sheets**: each sheet's page picture is redrawn from its model's file (1024 px for a horror: four times the
+  bytes of the 512 it was); its budget and size lines are the file's own. Its older pictures (turns, strikes, acts, deaths) show the
+  model before and are kept: the before/after sheet (`<id>_6b.png`) shows the change, and a horror's look is the author's to accept.
+- **A small body close**: Brown Jenkin and the rats are a few pixels at the arena's lens, so their before and after are their idle and
+  walk with the lens brought down to them (`--dist 0.9 --h 0.3 --aim 0.1`, as Jenkin's close picture was; the rats from 2.2 m).
+- **The balance is not measured again by hand**: `BALANCE_WRITE=1 npm run audit` rewrote docs/BALANCE.md to the same bytes. A model
+  is drawn; the fight is the data's (`src/systems` reads no model), so no fight changed and none was retuned.
+- **The long skirts give back 80% below the knee, not 40%** (`biped.FALL` 0.8): in the before/after pictures the panel a stride
+  kicks forward still read as a straight board at the game's frame, the fold too slight to see; at 0.8 it folds over the thigh and
+  hangs back toward plumb below the knee. Measured first on the Black Man's walk and run: the feet press the robe 0.4 cm either way
+  (4 allowed). The three long-skirted horrors' clips were baked again.
+
+## 2026-12-06, the robes closed and hung as cloth
+
+- **The author's word**: "I don't like that all the robes are split and you can see through them, they should have a
+  cloth-simulation (like all the other entities that have significant amount of cloth on them)". The three long garments, Keziah
+  Mason's "shapeless brown garments", the Black Man's "shapeless robe of some heavy black fabric" and Charles le Sorcier's "long
+  mediaeval tunic", were each four panels on bones of their own, overlapping a little at rest and parting wherever a thigh pushed
+  one and not its neighbour. A robe and a mediaeval tunic are closed garments: closing them adds nothing the tales do not give.
+- **No cloth was solved anywhere in the game to follow**: what hangs loose on the people (`render/figureSway.ts`) and the creatures'
+  chains (`render/models/modelPose.ts`) are springs on angles, a strip each, and the moon-bog wraith's veils ride those chains. So the
+  robes have the game's first cloth solver (`render/models/modelDrape.ts`), made for them.
+- **One garment closed all round** (`tools/creatures/drape.py`): rings of 24 points from the hips to the hem, two-sided (the lining
+  a hair within, seen only from under the hem), on eight columns of two bones folding at the knee (16 bones where the panels had 8),
+  each point riding its two nearest columns by how near it is to each. As one column swings from the next the cloth between them
+  stretches; it never parts. 384 triangles (the panels were 256), taken from the body's: each still 14,000 / 6,800 / 3,000.
+- **The thighs push the columns in the baked clips as they pushed the panels** (`drape.PUSH`): the front half all as the front
+  panel was, so the cloth over a thigh is never pushed less than it was; the back as the back panel; the sides a third.
+- **The solver, position-based** (each frame, steps of 1/120 s): each column's fold and hem a weight on a spring toward where the
+  clip has it, and falling; then, four passes: round the ring no further apart than a quarter more than the clip has them, nor
+  nearer than a quarter less; no further than 30 cm (the fold) and 45 cm (the hem) from where the clip has it, never lifted above
+  level, each at its length from the one above; out of the legs' and feet's capsules (the cloth down each column and midway between
+  two); above the ground. Its speed what all that left it, at most 4 m/s.
+- **What a leg pushes**: the cloth below the top quarter of the way to the fold (above it the cloth lies on the hips: a lifted thigh
+  passes inside the robe's seam there, and no column could clear it), out along the way away from the garment's own axis and across
+  the leg, so cloth a leg came through in a frame comes out on the outer side of it, not behind it. A push is at most 4 cm a pass, and
+  carried out to the fold at most two and a half times. Each stretch keeps a capsule's radius and 1.5 cm, or as near as it hangs at
+  rest, whichever is less.
+- **A quarter of slack round the ring, not an eighth**: with an eighth, a walking knee the clip left the cloth hanging over drew the
+  ring taut, the back of the robe was dragged forward inside the other leg and flung round it (15 cm in a frame). A robe is
+  "shapeless", its folds "voluminous": a quarter is the cloth's slack, and with it the ring holds.
+- **The tether**: without it, a pose jumping in a frame (a body placed, a clip cut short) could leave the cloth tangled, columns
+  crossed, at rest in a wrong place. Held within 30 and 45 cm of the clip, it comes back to where it would have been (a test).
+- **The hem gives back 60% of the thighs' push below the fold, not 80%, and a shin swung far carries it** (`biped.FALL`, `biped.ROOM`;
+  only the three robes fold so): closed, the Black Man's hem, which reaches the ground, came down over the toe of his planted right
+  foot in the run, 7.2 cm through it for two frames (4 allowed); at 70% 3.3 cm, at 60% 0.4 cm. And Keziah's throttle stretches her
+  left leg out behind her (thigh 60°, shin 68° from plumb, where no other clip carries a shin past 41°): a hem falling back toward
+  plumb below the knee came down on her heel, 5.3 cm through (the four panels had let the foot through the gap between two of them,
+  which is what the author saw). Below the fold a skirt now swings at least as far as a shin swings past the room inside it (30°),
+  as much as it follows the thigh: a walk's heel lifts the back hem some 10° at its push-off; the throttle's leg takes the robe
+  with it, and nothing of her touches anything.
+- **The feet keep the cloth out in the game as the legs do** (`drape.LEGS`: thigh, shin, foot and toes each side): left to its
+  weight the hem sank 3.3 cm into the toes at rest. A capsule lying along the ground at rest (a foot, its toes), or a leg lying
+  across below the folds (knelt on, fallen), pushes the cloth straight off itself and never down, so a hem rides up over a toe; an
+  upright leg's push goes out from the garment's axis and across the leg. Pushed across, a foot under the hem shoved it sideways
+  against the ring and it sat 3 cm in the toe; a fallen leg pushed it into the ground, which lifted it back in.
+- **Each pass holds the softest first and the hardest last**: round the ring (cloth stretches), then near the clip and at its
+  lengths, then out of the legs (a body is not gone through), then above the ground. With the ring last, wherever the legs wanted
+  more cloth round the hem than the ring gave (a stride round both feet, a crouch with the knees apart), the ring won and the cloth
+  was left in a leg; the slack that cured one clip broke another.
+- **Critically damped** (`drape.record`: 2√stiff, where the robes had 6 and 7, about half): Charles's poison kicks his left leg up
+  behind and swings it through; the springy hem swung on 15 cm past where it hangs, through the shin, and was caught in front of
+  it, the back of the tunic dragged between his legs. A heavy hem lags and settles; it does not swing past plumb.
+- **What the game shows** (tests/modelDrapeBuilt.test.ts, every clip played through the solver): the Black Man's cloth keeps 0.4 cm
+  or more from every leg and foot, Keziah's 1.5 cm, Charles's comes 1.7 cm into a thigh as he falls in his death and is clear
+  elsewhere (the test allows 2).
+- **What it costs**: the first solver took about 400 µs a frame for one robed body (`boneMatrices` 16 µs without it); now 35 to 45 µs
+  more than without (the Witch House's two robed horrors about 0.5% of a frame at 60 a second). A pair of a stretch of cloth and a
+  capsule is tested only where their boxes meet; the hot loops hold plain numbers, not arrays (V8 made garbage of them), and take a
+  square root, not `Math.hypot` (which pays for a care for overflow metres never need).
+- **Only the robes**: the author, after: "with 'significant' I only meant things like robes that are hanging and otherwise would
+  look stiff, so 'the outsider' is not affected". Dr Muñoz's coat, the Outsider's jacket and the corpse's smock stay as they were.
+- **A brief self-hit is a note, not a fault** (the author, as this was done: "Please note that minor self-hits, which are virtually
+  imperceptible during gameplay, should not be classified as failed checks, as the resulting analysis would be excessively
+  time-consuming"): a pair of parts past its limit (skin 1.5 cm, cloth 4) on no more than two frames, 1/30 s, and no deeper than
+  twice its limit, is named in the clip's line and does not stop the build (`tools/creatures/hitsay.py`, `BRIEF` and `BRIEF_DEPTH`:
+  what the gate's measure is judged and said as, taken out of `selfhit.py`, which keeps the measure). It reads what is measured, so
+  no model is measured again; the robes' test in the game holds its cloth to the same. The toe and the heel above
+  (7.2 cm on two frames, 5.3 on one) would now be notes; they were mended before it, and stay mended: each was seen in pictures.
+
+## 2026-12-06, a trial of Tripo AI on the ghoul (second session); the author: stop, keep the ghoul
+
+- Asked for by the author, who has a Tripo subscription. Nothing of it is in the repository: no file, no code, no model.
+- What was tried: Tripo from the sprite's three views (unusable: the pixels came back as stair-steps); then from the tale's words
+  alone, four times ("Pickman's Model": dog face, pointed ears, flat nose, red eyes, drooling lips, rubbery mould-caked hide, bony
+  scaly claws, half-hooved feet, slumped, no cloth). The fourth was close in all but the feet: no wording gave half-hooves.
+  Tripo's own rigging gave a skeleton and weights in ten seconds; carried onto the ghoul's skeleton and through build.py (4,999
+  triangles, repainted, its 18 clips, no self-hit fault) it walked and struck in the game, but read spindly: our skeleton's long
+  arms and wide shoulders stretched it (arms x1.6 to x2), it had no jaw or ear bones, and its eyes were unlit.
+- Decided by the author: stop here. The ghoul stays as built. Tripo may be tried from the start for a future solid-bodied horror,
+  from its tale's words only (never from a sprite), with the skeleton fitted to the body rather than the body to a skeleton.
+- Still open before any Tripo model could ship: the plan's commercial terms (unchecked), and docs/ASSETS.md, which today allows only
+  the tool's own models and CC0/CC BY sources; using one is the author's change to make there.
+
+## 2026-12-06, Phase 7 decided on paper; the robes' branch taken in (second session)
+
+- The author: "go with all your recommendations, and decide all the open ones". The twelve answers are in
+  docs/CREATURE_REVIEWS.md, "Decided (2026-12-06)". The open ones were settled by one rule: where the tale is silent show nothing
+  new, keep what the game has if the tale does not contradict it, add an act only where the tale names it.
+- The ones that change a fight: the Colour's shaft only at the well, its globules cut, a pull added; the Voice's hand replaced by
+  the gases; the Light-Being's bolt cut. The ones that change a page: the Voice's bestiary note, and the Light-Being shown as
+  "The Brother of Light" if no recorded line speaks the old name (id unchanged, no save change).
+- Nothing built. `claude/blissful-mendel-o8gi0u` (693c6dd: the cloth solver, the closed robes, hitsay.py) was merged here first, a
+  fast-forward, so PR #345 holds nothing this branch lacks.
+
+## 2026-12-06, Phase 7 built: the Colour, the Unnamable, the Voice in the Tomb, the Brother of Light
+
+Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; each creature's sheet is in docs/creature_models.
+
+- **The Colour** (`colour_out_of_space.s7m`, 278,328 bytes, 25 ribbons, 374 triangles, 20 clips). "The shaft at the well" is done in
+  the simulation: a sweep or pull marked `heart` starts at the middle of its fight's arena, wherever the body is
+  (`systems/strikes.ts` `blowOrigin`). The shaft sweeps a full circle and its follow sweeps back (from the well no bearing is the
+  investigator's); harm and wind-ups kept (31 and 16; 48 and 30). The globules are cut, their weight to the column (2 to 4), and
+  the `orb` shot form with them. `colour_draw` (the kit's `vortex`, no blast, no harm: 36 frames' warning, 60 of pull) follows
+  into the shaft and is in phase 2 only, weight 1, so phase 1 is as it was.
+- **Short of what was decided, the Colour**: the orchard's boughs are not animated at all (they are props of the place, untouched).
+- **The Unnamable** (`the_unnamable.s7m`, 1,746,198 bytes, 12,000 triangles, 19 clips). "Never seen whole" is a per-part opacity in
+  the skin row's part table (`render/models/modelShows.ts`; no format change): the body is held to the stalker's shimmer (0.2), the
+  eyes and the four shapes are undrawn unless a clip shows them. Every number of every blow is kept; only who performs it, three
+  lines and the marks' look (`rubble`) changed. The shapes are grown 1.4 (`GROW`): "gigantic bestial forms" read over "horns four
+  inches long".
+- **Short of what was decided, the Unnamable**: the goring is named the horns' and they thrust, but the harm is still the burst's
+  all-round sphere; narrowing it would change the fight.
+- **The Voice** (`voice_in_the_tomb.s7m`, 155,572 bytes, 228 triangles). The model is the place (three slabs, the aperture, the
+  wire) and the gases at the capsule, drawn unturned (`model.rooted`). `tomb_hand` became `tomb_gases` (`toxic_cloud`: 7 hurts of 5
+  against the grab's 36, the 40 frames' warning kept).
+- **Short of what was decided, the Voice**: the cloud kit raises a bank 2 m from its maker toward its prey, so the bank's edge, not
+  its middle, is over the aperture, and it keeps the game's toxic colour, not grey. Both are the shared kit's.
+- **The Brother of Light** (`algol_light_being.s7m`, 106,668 bytes, 132 triangles). No recorded line speaks the old name, so the
+  shown name changed in four languages; the id and the save are as they were. The bolt is cut; `brother_burning` takes the mean
+  of the beam and the bolt (46, 39, 1.15, 0.75, range 4 to 22).
+- **Short of what was decided, the Brother**: its body is white, but the grade turns its brightest cream, and its beam keeps this
+  ally's marking (cold white to star gold): tests/foeBlows forbids a marking all of one white.
+- Not judged by anyone: the Unnamable's falling bricks (never photographed), the shaft and the drawing beside the real well, any
+  sound, any video.
+
+## 2026-12-06, Phase 6c: the investigator and the people on skeletons (asked for; the small lives, mounts and props not)
+
+- Each is one skinned mesh on the joints it always had (`render/figureSkin.ts`), in the world's material with `FIGURE_SKIN` (the
+  vertex stage only, never `CREATURE_MODEL`, so the look is the same code). Poses, clips, what is held, the save: untouched. The
+  parts stay on their joints, undrawn, so every attachment and test reads them as before.
+- Elbows and knees blend on both sides (55 and 60 mm), the ankle only on the shin (blended, the boot's toe left the ground), the
+  neck only on the head near its line (beards and long hair stay the head's). **Shoulders stay rigid**: an arm overhead is 170 to
+  180 degrees from the chest (chant, the sea), past the 165 at which the blend flips; a test holds every blended joint under it.
+- Each figure has its own small float texture of joints, not a row of a shared one (figures are built and dropped with no dispose).
+- At idle the picture differs from the rigid parts in under 1% of pixels, all at elbows and knees; in the rest pose it is the same.
+  Draw calls fall (four people in a frame: 114 to 31).
+- Known and left: the leather elbow patch stretches a little in a bend; the trouser hem bulges a little over the boot in a deep
+  fold. Seen only on the software renderer; not seen in co-op, a mirror, mounted, or a town.
+
+## 2026-12-06, what fell short in Phase 7 and 6c, mended (asked for)
+
+- **The Colour's boughs** move with no wind as a term of the world shader (`uTwitch`, `shaders/twitch.ts`): its dead trees are
+  merged into the chunk's wood, so they are marked in `aWind.w` with the wind's own terms nought. A little before the fight
+  (0.22), wholly in it, still once it has fallen. No volume, no blow.
+- **The Colour's drawing** lets go 3.75 m from the well (`pull.rim`: the well's collider, the investigator's breadth, a margin),
+  so no one is held against the stones. The shaft's height (1.1 m) clears the well's collider (0.9 m): held by a test in the yard.
+- **Beams write depth** (`render/beams.ts`; every beam): in its misted yard the shaft could not be seen, the court's mist being
+  laid over it as over the ground behind. A beam is drawn as whole dithered pixels, so its depth is its own. Seen only in the
+  Colour's pictures.
+- **The Unnamable's goring** reshaped (§9): a volume before the body carried across by the horns (reach 2.28, radius 1.63,
+  height 1.3, arc 45 to -45), its far edge the burst's (3.91 m); wind-up, window, harm and the pull before it kept. Easier than
+  the all-round burst (circling out of its front during the pull escapes it); no number moved. Its rubble was seen in a fight and
+  its picture mended (more and larger pieces, one unlit burst).
+- **The Voice's gases** rise over the aperture and are grey: a cloud blow may say `over` and `look: 'miasma'`; every other bank is
+  as it was (`tests/tombGases.test.ts`). Weight kept: 40 frames' warning, 7 hurts of 5, walked out of from its middle in 35.
+- **The Brother's beam** takes the whitest marking the drift rule allows (#ffffff, #bad0ff, #243a66), with no exception to the
+  rule. **Left**: its halo and beam still read cream, which is the realm's grade on added light (`shaders/post.ts`); a way round
+  it would mark the ground under its glow as a figure. **Left**: the Voice's slabs and wire thin with the gases at death; to stay
+  they must be the hall's. **Left**: a thin dark line down the Colour's axis from some sides.
+- **The figures' shoulders** bend: the sleeve's top follows the arm's swing by two joints made each frame (the roll alone, then
+  half the bend), never a blend of chest and arm, because the roll winds right round in the chant. The bend is capped at 64
+  degrees of the swing (`swingBend`): bent 156 degrees in its own length a sleeve folds inside out, so past the cap the rim turns
+  rigidly with the rest, and overhead it still leaves the shoulder by about half what the rigid sleeve did.
+- **The elbow patch** rides the fold whole (a separate piece wholly in one joint's zone and off the limb's line takes its middle's
+  weights). **The trouser hem** takes at most 0.4 of the boot's turn.
+- **A skin's points are kept** by a hash of what they were made of (48 at most), so a second figure of a kind costs 2 to 3 ms.
+- The skin was seen as the companion, seated in the carriage and the car, in the sea's mirror, in a town (29 skins) and as the
+  finale's man (built beside the player, not reached through the ending): each matched its parts.
+
+## 2026-12-06, Phase 8 on paper and settled: Father Dagon and Mother Hydra
+
+- The review tables are in docs/CREATURE_REVIEWS.md ("Phase 8 on paper", sections 11 and 12, the one fight, fifteen questions);
+  126 quotations checked by script, the tales' against Wikisource ("Dagon", Weird Tales 1923; "The Shadow over Innsmouth", 1936).
+- The Innsmouth tale names the two once and describes neither; "Dagon" describes one vast thing and never names it. That the thing
+  is Father Dagon is the game's reading, kept. Mother Hydra has no word on her look: she is built as a Deep One's body at her size.
+- Settled by me under the author's rule, as Phase 7's open ones were (the author said "continue with the next phase"): the
+  fifteen answers are under "Decided (2026-12-06, Phase 8)". Two change a horror's blows and are the author's to overturn:
+  `hydra_spit` cut (its weight to the sweep of her paws) and `hydra_brine` replaced by the hop.
+
+## 2026-12-07, the lore rule amended by the author: fitting invention where a tale says nothing
+
+- The author: "If literally nothing-almost nothing is described in the tale for either aesthetics or attacks, movements, etc. you
+  may invent things but only if they are fitting." Where a tale describes, its words still rule.
+- Applied from Phase 8 on. Mother Hydra (no word on her in any tale): stays of the Deep Ones' kind, but may be marked ancient and
+  the Mother by invention from her kind and the sea; her spit is kept after all, as a gout of sea-water (the cut decided on
+  2026-12-06 is undone); her brine still becomes the hop. Each invention is listed in its creature's sheet ("Invented, fitting").
+- Not applied backwards: Phase 7's four stand as built unless the author asks (the Voice's hand, the Colour's globules and the
+  Brother's bolt were cut where their tales do describe the thing and give it no such act).
+
+## 2026-12-07, Phase 6c, the shoulders finished (asked for)
+
+- The sleeve is no longer bent at the shoulder (the 64-degree sleeve bend of 2026-12-06 left the rim open overhead; a chest yoke
+  with a stepped sleeve was tried and made the arm a hose). The sleeve stays the arm's own, and the chest's shell gives: within
+  13 cm of the pivot it turns by a share of the arm's swing set by distance alone (the whole within 7.8 cm, the rim's radius;
+  linear to none), through three joints made each frame (thirds of the swing, no roll). Lapels, strap and collar are other pieces
+  and keep their place (`render/figureSwing.ts`). The rim's gap: 96 mm rigid, 3 to 6 mm now, over every clip; sleeve volume 0.98.
+- Known limit: past about 115 degrees of swing the 5 cm of chest between rim and collar is wound tighter than its 3 cm grid
+  follows; up to 15.6% of the swung cloth's area lies reversed at the chant's top frames (bounded by
+  tests/figureSkinShoulder.test.ts). No hole was seen in nine views; a two-sided material would rule one out and was not done,
+  since it changes how every figure is drawn. The raised shoulder reads as a pulled coat, not a tailored one.
+- Cutting only some of the chest's triangles had left corners inside uncut neighbours' edges (164 on the investigator); `mend`
+  (`render/figureSlice.ts`) splits the neighbours and a test holds the shell closed on him and on every person.
+- The pale strip (a bent sleeve's blended light) and the ring (the sleeve's cap held level) went with the sleeve's bend.
+
+## 2026-12-07, Phase 8 built (Father Dagon and Mother Hydra)
+
+- Both are made in a man's measures and grown (he 6.27 times to 10.94 m, she 10.5/1.8); the tools' man-sized constants are grown
+  in their own modules and no shared tool changed. The budget is a horror's: `check.py` has no colossus row, and one 1024 px page
+  is coarse at this size (63 texels a metre on her).
+- Hurt zones stay the simulation's three bands (each keeps its `assembly` beside `model`); nothing reads the model's parts. A
+  model with a looping `stoop` clip has it mixed in while the head is held open (`modelPlayer.ts`); his stoop is a frog's squat,
+  not the sprite's all fours, since the self-touch gate leaves no room for arms beside the knees. In his wake and dart the body
+  goes metres ahead of the bands: a blade can meet the picture and miss. Not mended.
+- A model rises out of the ground while it appears (`modelViews.ts`), as a great body's assembly did.
+- Father Dagon: no blow's number changed; each has its performer. The wake's and bellow's lines were rewritten beside the decided
+  tide and wade, the old ones being untrue of what is shown; the tide's was then cut to fit the 120 letters a line may have.
+- Mother Hydra: her heads' sweep is her two webbed arms at the same numbers (`hydra_paws`, `hydra_paws_2`); `hydra_brine` (a
+  pool) is replaced by `hydra_hop` (a dive about her landing: windup 46, active 8, radius 1.1, lunge 2.2, power 1.1) at the
+  brine's weights; her spit is kept as a gout of sea-water (shot form `gout` replaces `tangle`); her spawn's marks are her
+  children's webbed arms (mark look `arms`), three to a burst. Her sweep's volume is centred 12.16 m out and her claws reach
+  about 9.3 m: inside it, at its inner edge; the number was kept.
+- Her `run` is the hop quickened (the format asks for one; the tale gives her kind no other gait). Her page is brought to the mean
+  of her old frames' matter because the game tones by it; a review should set her own. The texel test's 10 m bound now scales
+  with a body's height.
+- Neither is in `RECALIBRATED`: for the pair to join together, if at all.
+- Fell short: under the arena's moon he reads grey with reddish blotches and ape-like at 30 m (the cause of the colour not found);
+  she reads frog-first. Seen in the arena only, in stills, never in their own flood.
+
+## 2026-12-07, struck only where the body is (asked for)
+
+- The author: "the Hitboxes should only be exactly where the body is (should count for every enemy)". Every creature with a solid
+  model is struck at its baked parts (within 2 cm, scaled for big bodies), posed by its move's clip at the actor's frame; out of a
+  move, the median pose of its idle, walk, run or stoop (the simulation knows that a body walks, never where in its stride). What
+  the picture alone adds (blends, flinches, a swinging chain) is not followed. Every part takes the same blow; no weak points.
+- Kept on their capsule, as their sheets decided: the forms (the Colour, the Voice in the Tomb, the Brother of Light, the Moon-Bog
+  Wraith: "struck as any sprite", a blade parts them), the Unnamable (never seen whole) and the rat swarm (members placed by the
+  picture). Creatures with no model are unchanged.
+- Father Dagon and Mother Hydra keep their bands for now: their capsule holds the investigator up to 3.2 m from their nearest
+  parts behind them, past the longest blade (2.2 m), and round 24 needs every arm to reach every body. Their remakes and a
+  separate, smaller push radius for a colossus (a plan is written) will settle it; re-baking re-decides (`ZONES.within`, 1.5 m).
+- A body struck at its parts is met by the whole blade, from the investigator out, not the tip's sphere alone (else Brown Jenkin
+  could not be cut close in). This made Dr Muñoz fall in 40 s for 0.30 lives (floor 0.35) and Keziah Mason in 38 s for 0.32
+  (floor 0.38): Muñoz's health 680 to 900 (0.40 lives again); Keziah's damage 44 to 58 (0.42), since tests/reinforce.test.ts holds
+  her health to 75 bare-cane blows. Other rows of docs/BALANCE.md moved and stayed in their bands (Brown Jenkin 0.42 to 0.62, the
+  Black Man 0.43 to 0.59, Hastur 0.49 to 0.60, Azathoth 1.40 to 1.55, the Haunter 1.11 to 0.98; bosses without a model through
+  servants that now have part hitboxes).
+- The shapes are packed as digits and punctuation (412 KB, 202 KB gzipped, for 14 models; about 25 to 30 KB a model more), after
+  base64 spelt a forbidden id in the demo's build. A fetch at boot would keep them out of the bundle; not done.
+- Measured, not changed: a blow's wounding sphere reaches 0.5 to 1 m past its striking part for most creatures, and metres for the
+  sea pair (Dagon's breach 23.8 m, Hydra's burst 16.9 m). The simulation reads no per-frame wounding volume (§9's per-frame
+  capsules were never written).
+
+## 2026-12-07, Father Dagon and Mother Hydra remade with Tripo AI (asked for)
+
+- The author: "The bosses look ridiculous and not even scary, it's a lovecraftian horror soulslike experience after all.....
+  Try to use Tripo AI for them." Seven text-to-model generations from the tales' words (three for him, four for her) and two
+  rigs; Dagon's first and Hydra's fourth taken (prompts and task ids in their sheets). Decimated to the old budgets, a skeleton
+  fitted to each body from Tripo's rig (her jaw, gills and throat added), every clip re-keyed; no blow's number or line changed.
+- They share one palette, from the tale's "predominant colour was a greyish-green": dull, wet, reds kept only in mouth and gills.
+- The colour fault of the first build was the game's: every model was toned toward its old sprite's matter, and turning a green
+  page halfway to the arena's lavender went the long way round the wheel (magenta, teal). A model whose `.s7m` carries
+  `meta.matter` (a module with `OWN_MATTER`) is drawn as painted; for these two the realm's tint is no longer applied, and their
+  blows' chunks still take the sprite's colour.
+- Hydra's sweeps now carry her claws to about 11 m, the middle of the volume (was its inner edge); Dagon's arms move each hand at
+  the hit sphere's pace. His wake's hand is 6 cm outside its sphere (15 allowed).
+- Fell short: Tripo gave long clawed hands; the tale's webs are faint in the texture, not modelled. In their temple's light they
+  read as vast dark shapes, faces and gills lost at the room's length. Pages are 31% and 41% used (Tripo's unwrap kept). Seen in
+  stills and frame strips, not a played fight. The asset rule (docs/ASSETS.md) is widened for Tripo; whether the author's plan
+  grants commercial use is unchecked.
+
+## 2026-12-07, a model toned to its realm without swinging hue
+
+- The first build's colour fault had two causes: models were toned from their sprite's colour, not their page's; and where a
+  colour and the realm's are 150 to 180 degrees apart, half the short way round lands on a third hue (Dagon's sprite colour
+  turned magenta in the arena, Hydra's teal; the ghoul swung red-brown). A model is now toned from its own measured colour
+  (`meta.matter`, else its sprite's) and, when the two are more than 90 degrees apart, crossed toward the realm's hue rather than
+  turned (fully from 135: `render/spriteTone.ts` `cross`, `FAR_FROM`, `FAR_TO`). `OWN_MATTER` only sets what a model is toned
+  from; the Tripo pair takes each realm's tint again (lavender in the arena, blue-grey in Innsmouth), their kin green giving way.
+- Sprites keep their turn (tests/spriteTone.test.ts holds it as the approved look): Dagon's sprite still turns pink in the arena.
+- A model's blows throw its measured colour while it is drawn as its model (`render/creatureMatter.ts` `drawnMatter`).
+
+## 2026-12-07, the sea pair struck only where their bodies are
+
+- Father Dagon and Mother Hydra are struck only at their parts, like every other model; the colossus's bands are retired for any
+  colossus with a model (`ZONES.within` removed). Their legs alone keep the investigator out (`movement.ts` `separate()`,
+  `systems/stance.ts`), so he may stand between and under them; world collision, the arena, presence and the camera keep the
+  radius. Two colossi keep their radii apart.
+- The leg push is capped at 0.1 m a frame (`STANCE.give`): the posed feet jump up to 1.87 m in a frame at a stoop or between
+  blows, which threw him 0.4 to 1 m; capped, he slides out from under a foot.
+- Every one of the pair's blows was measured on an investigator under or between the legs: all land there (the bellow takes the
+  mind there as at 6 m). Under the body is no safe spot.
+- The lock, a move's turn and the assist turn toward the part nearest a blade 1.15 m above his feet (`STANCE.blade`), not the
+  colossus's empty centre; the camera still frames the centre. Other bodies keep facing their centre (their nearest part lies
+  within 0.09 m of their axis).
+- Fought among the legs, the pair ran long enough to unmoor the bot's mind (1.6 to 3.1 lives in 250 to 500 s). Their health is
+  cut: Dagon 2550 to 1500, Hydra 2450 to 1550 (5000 to 3050 together). Solo now 0.20 and 0.30 lives (were 0.22 and 0.34); the
+  pair 0.69 to 0.79 lives in 105 to 150 s (were 0.55 to 0.77). Blows, seaBosses' limits and the band floors unchanged.
+
+## 2026-12-07, Phase 9 on paper and settled: Innsmouth (Deep One, hybrid, priest, Ephraim Waite, Martin's Beach horror)
+
+- The author: "Continue with the next phase" (§15: "9 on. The full game by realm in the order it is met"). Hub and Arkham are
+  wholly modelled; by the horrors' standing the next realm met is Innsmouth (Ephraim Waite, the fifth horror). Met there:
+  deep_one, innsmouth_hybrid, dagon_priest, ephraim_waite, martins_beach_horror (and the done pair); no other creature.
+- Tales: "The Shadow over Innsmouth", "The Thing on the Door-step" (Weird Tales 1937) and "The Invisible Monster" (Weird Tales
+  1923, Greene and Lovecraft); 361 quotations checked verbatim by script.
+- Settled under the author's standing word (go with the recommendations): docs/CREATURE_REVIEWS.md "Decided (2026-12-07,
+  Phase 9)" and the sheets in docs/creature_models/. Ephraim is fought in Asenath's body (about 1.6 m in the 1.8 m capsule);
+  ephraim_bolt replaced by ephraim_storm (thunderfall, the tale's storms), ephraim_glare cut and its weight given to the storm;
+  ephraim_knock re-staged as knocking then clawing, numbers kept. Martin's horror is the young's kind grown (one eye, rudimentary
+  six-toed forelegs, no coils), seen from the forelegs up; martin_coils re-staged as the fore-body's sweep; the rest kept.
+- Standard enemies get their own sets (§10): the Deep One six blows, the hybrid six, the priest six (its bolt replaced by a rite
+  on the ground; its summons takes a little sanity). The Deep One is kin to the Tripo pair, no fin; the hybrid in Sargent's
+  clothes; the priest in the tiara, not a hood. Tripo recommended for all five; prompts in the sheets. Game words that part from
+  the tales are reported in the sheets, not changed.
+
+## 2026-12-07, Tripo's Smart Mesh tried against HD and our decimation (the author asked)
+
+- One Smart Mesh generation (Nexus v2.0-20260801, triangles, face limit 20,000, symmetry, textured; task
+  01a25131-f3d8-7be3-b3b4-187709baee6d) on Father Dagon's exact prompt, set beside the HD v3.5 body decimated to 20,000 by our own
+  collapse (welded first, as tools/creatures/mesh_ops.py does). Both watertight, one island, 2048 px pages. Ours: 3.4% sliver
+  triangles (longest edge over four times the shortest), Smart Mesh's 8.6%; Smart Mesh's more quad-like flow (69% of its
+  triangles pair into quads, ours 46%) is the only gain, and it came back 23,597, over the limit. It takes no negative prompt and
+  drifted from the tale: shoulder spines and tusk-like jaws where the prompt asked for none and for "shockingly wide and flabby
+  lips". Smart low-poly (retopology of an HD model) needs Tripo's part names, which text-to-model HD bodies lack, and its baked
+  normal map has no use in the game's shaders. Kept: HD v3.5 and our decimation. Smart Mesh stays a fallback candidate where HD's
+  shape fails. Picture: none committed (scratchpad only).
+
+## 2026-12-07, Phase 9 built: Innsmouth's five on Tripo bodies
+- Tripo HD v3.5 and our welded decimation for all five (no Smart Mesh): 7 generations and 4 rigs (keys `s7-<id>-...`; task ids in
+  the sheets). The Deep One and the hybrid each took the second of two candidates.
+- Foes: the priest's legs are a man's capsules inside its robe, so the cloth keeps out (modelDrape); each forearm capsule stops
+  short of the wrist so a cut there takes the paw (priest by 10 cm, radius 0.13; Deep One and hybrid by 3 cm). The hop's `by` is
+  `robe`, since `feet` cannot be named as a pair; its paws rise at an even pace so no bone turns over 60° a frame. The hybrid's far
+  stage is a repaint, not a morph. The robe is the frames' sea grey-green, the tiara an old gold; the arena's moon palette makes
+  them read violet and green, the lantern true.
+- Ephraim: the coat's skirts are taken off her legs and hung on 8 drape columns, her leg capsules slim legs within it (as the
+  priest's). Tripo painted her eyes unlike; the right is repainted from the left. Her hands' hang is widened and her knock hands
+  spread to clear the coat. Her speak clip is her own (head lowered, turning slowly), not a copy of Dr Muñoz's. Her death: sunk on
+  her heels inside the coat, its sides held out. The storm replaces bolt and glare; the knock is knuckles, then nails.
+- The Horror: our skeleton (a fish takes no biped rig), its root bone in the trunk part so each part has one root; Tripo's two side
+  eyes pressed back and painted over, one 22 cm socket pressed into the brow; the trunk cut behind 5.3 m, where it always lies under
+  the floor; the rope a code-made prop on six bones; REAR -24. `martin_coils` is now `martin_sweep`, same numbers: it has no coils.
+- Texel densities raised under the floor (Horror) and lowered on the head, jaw and hands (Ephraim) to keep each page within 0.5–2.0
+  of its median.
+
+## 2026-12-07, Phase 10 on paper: Providence
+- Nine to make, in the order met: the winged hybrid (the realm's one standard enemy not yet modelled); the Haunter of the Dark, the
+  Terrible Old Man, Simon Orne, Edward Hutchinson, Lilith, the Shunned House entity, the Thing in Curwen's Pits, Joseph Curwen. The
+  ghoul, the cultist, the Being from Beyond, the reanimated corpse and the moon-bog wraith are met there too and already modelled;
+  Medusa's Gorgon (Dunwich) and the allies are not in this phase.
+- Decided by the rule (docs/CREATURE_REVIEWS.md, "Decided (2026-12-07, Phase 10)"): `haunter_storm` becomes `haunter_foetor` and
+  `oldman_bottle` becomes `oldman_tread`, each at the old blow's weight; `haunter_talon`, `oldman_fog`, `oldman_shipmates`,
+  `orne_fan`, `hutchinson_bat`/`_fangs`, `lilith_hymn`, `shunned_mould`, `shunned_elbow` and `curwen_salts` re-staged (numbers kept,
+  lines rewritten); the winged hybrid gets seven own blows (`festival_*`). Each is marked for the author to overturn.
+- Tripo (HD v3.5 and our decimation) for seven; the Haunter (soft, a form's smoking edge) and the Shunned House entity (form over
+  soft) made in code. Lilith's body is drawn without sex, and nothing of her tale's racial caricature is carried into a body or word.
+- The build in two parts: 10a (winged hybrid, Haunter, Old Man, Orne, Hutchinson), 10b (Lilith, the Shunned House entity, the Pit
+  Thing, Curwen). 559 quotations checked against the tales (hplovecraft.com; Wikisource refused that day).
+
+## 2026-12-07, Phase 9's quick fixes (asked for: "Fix all the things that fell short and can be fixed quickly")
+- The priest's lead charm is let go by `order_call` (the tale's "drop it daown"): it falls freely from the paw, lies through the
+  prayer and is taken up by its cord after it. The charm bone is carried from the hand by a position offset of its own
+  (`dagon_priest_charm.py` `let_go`/`free`); while the clip carries a chain bone so, the game's chain spring leaves it to the clip
+  (`render/models/modelPose.ts` `swing(..., held)`).
+- The hybrid's carried lantern is hidden from the frame it is thrown to the throw's end by a morph (`stowed`: its points drawn into
+  the hand), the format's way to hide a part mid-clip. Its clothes are dulled a third time to a worn grey-blue; the blue left under
+  the arena's moon is the moon's light, which blues its face and cap too, so there is no fourth dulling.
+- Ephraim's death sag scaled the coat's spread by its pitch (zero); it now scales the whole roll, the tails keyed level at frames 0
+  and 8 so the clip still begins as carried. Her eyes are lit in the sprite's pale eye glint (`PALE_EYE`), 0.35–0.75 over
+  8.5×5.5 mm, on both pages; no far halo: an invented light is kept faint. Her hold and first rake lean further (0.28, 0.34), the
+  hold turning with its sphere: worst frames −2 cm and +2 cm from their spheres, numbers kept. Her eldritch coat is soaked at the
+  hem and cuffs with a dull grey-green sheen (invented, fitting).
+- The Horror at Martin's Beach is not reared higher: it rears about a pivot under its shoulders and its top lies behind it, so a
+  steeper REAR lowers it (4.41 m to 4.25 m at −34°); 4.4 m is kept against the sprite's 5.1 m. Its iris is now painted on the
+  socket's floor: it had been asked of a face the floor never turns, so the page had none and the eye read as a black hole.
+- Not fixed, not quick: the arena's moon palette turning the priest's robe violet; the hybrid's far stage (a repaint, not a morph);
+  the priest's stole (paint, not on bones); the Horror's soft page. Ephraim's strike picture still shows her old keys (the browser
+  crashed under load while retaking it).

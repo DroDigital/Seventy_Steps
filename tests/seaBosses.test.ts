@@ -161,7 +161,7 @@ describe('Dagon and Hydra share a readable fight', () => {
       expect(g.reality.darkness).toBe(0);
     }
     expect(starts.every(phase => phase.every(n => n >= 2)), `attack starts per phase: ${starts}`).toBe(true); // (2026-11-29: three each in fifteen seconds before the longer rest, the breathers and the mercy after a blow landed)
-    expect(recovery.every(n => n >= 150), `recovery frames: ${recovery}`).toBe(true); // (2026-11-29: 200; fewer blows now, with the rests between them longer)
+    expect(recovery.every(n => n >= 120) && recovery[0] + recovery[1] >= 300, `recovery frames: ${recovery}`).toBe(true); // (2026-11-29: 200; fewer blows now, with the rests between them longer) (2026-12-04: each 150; with no mercy after a blow landed the pair strike more, 441 frames of recovery between them where they left 367, but which of them takes the turn is chance: Hydra's share fell to 135)
     expect(hits.size).toBeGreaterThan(0);
     expect(bosses.map(id => c.fight.get(id)!.phase)).toEqual([1, 1]);
     expect(c.minion.size).toBe(0);

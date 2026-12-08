@@ -47,7 +47,7 @@ export const ES_CREATURESMORE: StoryTable = {
   being_from_beyond: {
     "Being from Beyond": "Ser del más allá",
     "From Beyond": "Desde el más allá",
-    "What Tillinghast's resonator brought into sight: a jelly in the corner of the eye that is always there and always hungry. It is seen only by a mind that cannot rest.": "Lo que el resonador de Tillinghast hizo visible: una gelatina en el rabillo del ojo que siempre está ahí y siempre tiene hambre. Solo la ve una mente que no encuentra descanso.",
+    "What Tillinghast's resonator brought into sight: an inky jelly afloat at a man's chest, never still, quivering, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.": "Lo que el resonador de Tillinghast hizo visible: una gelatina de tinta que flota a la altura del pecho, nunca quieta, temblorosa, que se lanza con toda su masa sobre lo que devora. Solo la ve una mente que no encuentra descanso.",
   },
   thousand_young: {
     "Thousand Young of Shub-Niggurath": "Mil Retoños de Shub-Niggurath",
@@ -92,9 +92,9 @@ export const ES_CREATURESMORE: StoryTable = {
     "He carries the book to be signed": "Lleva el libro que hay que firmar",
     "The book goes unsigned tonight.": "El libro se queda sin firmar esta noche.",
     ...(__DEMO__
-      ? { "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the dark.": "El Hombre Negro del aquelarre: alto, oscuro, nunca del todo con forma de hombre, escribiendo en un libro con una pluma de hielo. Una de las mil máscaras de la oscuridad." }
+      ? { "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the dark.": "El Hombre Negro del culto de las brujas: un hombre alto y enjuto de un negro muerto, sin un pelo, con una túnica negra informe. En el sueño no habló; señaló el libro que había que firmar. Una de las mil máscaras de la oscuridad." }
       : {
-          "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the crawling chaos.": "El Hombre Negro del aquelarre: alto, oscuro, nunca del todo con forma de hombre, escribiendo en un libro con una pluma de hielo. Una de las mil máscaras del caos reptante.",
+          "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the crawling chaos.": "El Hombre Negro del culto de las brujas: un hombre alto y enjuto de un negro muerto, sin un pelo, con una túnica negra informe. En el sueño no habló; señaló el libro que había que firmar. Una de las mil máscaras del caos reptante.",
         }),
   },
   joseph_curwen: {
@@ -183,7 +183,7 @@ export const ES_CREATURESMORE: StoryTable = {
   },
   voice_in_the_tomb: {
     "The Voice in the Tomb": "La voz de la tumba",
-    "At the foot of the tomb a voice says: \"I am dead, and I am here. I am down here, where it is warm.\" It is, I think, the worst voice.": "Al pie de la tumba, una voz dice: «Estoy muerto, y estoy aquí. Estoy aquí abajo, donde hace calor.» Es, creo, la peor de las voces.",
+    "From the open tomb a voice wells up: deep, hollow, gelatinous, remote, unearthly, inhuman, disembodied. It says one thing: \"YOU FOOL, WARREN IS DEAD!\" It is, I think, the worst voice.": "De la tumba abierta sube una voz: profunda, hueca, gelatinosa, remota, ultraterrena, inhumana, incorpórea. Dice una sola cosa: «¡NECIO, WARREN ESTÁ MUERTO!» Es, creo, la peor de las voces.",
     "The Hyde tomb keeps its own counsel again.": "La tumba de los Hyde vuelve a guardar su propio secreto.",
     ...(__DEMO__
       ? { "A Statement from Arkham": "Una declaración de Arkham" }
@@ -207,7 +207,7 @@ export const ES_CREATURESMORE: StoryTable = {
   },
   martins_beach_horror: {
     "The Horror at Martin's Beach": "El horror de Martin's Beach",
-    "What was washed up on the sand at Martin's Beach: vast, dying in the sun, not quite the shape of a whale. The children who touched it dreamed of it. They still do.": "Lo que el mar arrojó a la arena de Martin's Beach: enorme, muriendo al sol, no del todo con forma de ballena. Los niños que lo tocaron soñaron con ello. Todavía sueñan.",
+    "Its young, killed at sea, was fifty feet long: a gilled fish with rudimentary forelegs, six-toed feet and a single deep-set eye. Of the adult the men on the rope saw only the sea.": "Su cría, muerta en el mar, medía cincuenta pies: un pez con agallas, patas delanteras rudimentarias, pies de seis dedos y un solo ojo hundido. Del adulto, los hombres de la cuerda solo vieron el mar.",
     "It came ashore with the tide": "Llegó a la orilla con la marea",
     "The great eye that looked out of the sea is shut.": "El gran ojo que miraba desde el mar está cerrado.",
   },

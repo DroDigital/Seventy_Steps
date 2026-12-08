@@ -1,12 +1,12 @@
-/** How each horror's own blows are met (data/bossMoves.ts), by the horror in German, mother_hydra to shub_niggurath. */
+/** How each horror's own blows are met (data/bossMoves.ts; the standard enemies' are blowsFoes.ts), by the creature in German, mother_hydra to shub_niggurath. */
 
 import type { StoryTable } from '..';
 
 export const DE_BLOWSMORE: StoryTable = {
   mother_hydra: {
     "Her clasp is wide and slow. Roll away from it early.": "Ihr Griff ist weit und langsam. Rollt früh davon weg.",
-    "Brine spreads under you and stings. Leave it.": "Salzlake breitet sich unter euch aus und brennt. Verlasst sie.",
-    "Her heads sweep one way, then back. Roll through the first sweep, and again.": "Ihre Köpfe fegen in eine Richtung, dann zurück. Rollt durch den ersten Schwung, und noch einmal.",
+    "She leaps, and the ground shakes where she lands. Be clear of her landing, or roll as she comes down.": "Sie springt, und der Boden bebt, wo sie landet. Seid fort von ihrer Landung, oder rollt, wenn sie herabkommt.",
+    "Her long webbed arms sweep, one across and then the other back. Roll through the first sweep, and again.": "Ihre langen Arme mit den Schwimmhäuten fegen, einer hinüber, dann der andere zurück. Rollt durch den ersten Schwung, und noch einmal.",
     "Three of her spawn creep after your feet, then stop. Roll the moment they stop.": "Drei ihrer Brut kriechen euren Füßen nach, dann halten sie an. Rollt, sobald sie anhalten.",
     "She spits two at once, high. Move once they are in the air, and keep off the pools.": "Sie speit zwei auf einmal, hoch. Bewegt euch, sobald sie in der Luft sind, und meidet die Lachen.",
     "The depths of Y'ha-nthlei draw you in. Run from the pull, and roll as it breaks.": "Die Tiefen von Y'ha-nthlei ziehen euch hinein. Lauft aus dem Sog, und rollt, wenn er bricht.",

@@ -9,6 +9,7 @@ import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { roofedAt, inDungeon } from '../world/terrain';
 import { strike } from './combat';
+import { onGround } from './hurtParts';
 import { isAbsent, type Game } from './components';
 
 export interface BlastWeight {
@@ -26,9 +27,8 @@ export function blast(g: Game, at: V3, radius: number, w: BlastWeight): void {
   const victims: Entity[] = [];
   for (const [id] of c.combatant) {
     const pos = c.transform.get(id)?.pos;
-    const body = c.body.get(id);
     if (!pos || !c.health.has(id) || !c.actor.has(id) || c.dead.has(id) || isAbsent(g, id)) continue;
-    if (Math.hypot(pos.x - at.x, pos.z - at.z) > radius + (body?.radius ?? 0.4) * 0.5 || Math.abs(pos.y - at.y) > 4) continue;
+    if (!onGround(g, id, at, radius, 4)) continue; // (where its parts stand in the ring, for a body that has them: hurtParts.ts)
     if (roofedAt(pos.x, pos.z) || inDungeon(pos.x, pos.z)) continue;
     victims.push(id);
   }

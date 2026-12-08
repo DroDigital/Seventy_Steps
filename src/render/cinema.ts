@@ -152,6 +152,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     if (b.sound) audio.stinger(b.sound, { gain: b.gain, pitch: b.pitch });
     if (b.set) audio.sample(b.set, { gain: b.gain, pitch: b.pitch });
     if (b.voice) g.events.emit('Said', { speaker: b.voice.by, text: b.voice.text });
+    if (b.does && r.cast.target !== undefined) g.events.emit('BodyAct', { entity: r.cast.target, act: b.does });
     if (b.shake) r.shakes.push({ at: r.t, amount: b.shake, hold: b.hold ?? 1 });
     if (b.rise !== undefined) {
       g.player.kneeling = null;

@@ -11,6 +11,7 @@ export const AUDITS = [
   'tests/soak.test.ts',
   'tests/bossBot.test.ts',
   'tests/foeBot.test.ts',
+  'tests/foeAfar.test.ts', // (2026-12-02, Phase 3: how hard the standard enemies press with blows of their own, measured)
   'tests/bossStand.test.ts',
   'tests/bossFxAudit.test.ts',
   'tests/dungeonView.test.ts',
@@ -40,7 +41,7 @@ export default defineConfig(({ mode }) => ({
       : mode === 'audit'
         ? { include: AUDITS }
         : mode === 'all'
-          ? { exclude: [...configDefaults.exclude, 'tests/demo/**'] }
-          : { exclude: [...configDefaults.exclude, ...AUDITS, 'tests/demo/**'] }),
+          ? { exclude: [...configDefaults.exclude, 'tests/demo/**', '.claude/**'] }
+          : { exclude: [...configDefaults.exclude, ...AUDITS, 'tests/demo/**', '.claude/**'] }), // (.claude: a helper's worktree holds a copy of the tests)
   },
 }));

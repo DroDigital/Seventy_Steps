@@ -16,7 +16,7 @@ import type { V3 } from '../core/geom';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
-import { beamLine } from '../systems/strikes';
+import { beamLine, blowOrigin } from '../systems/strikes';
 import { attackLook, isQuiet } from './attackLook';
 import { matterLook } from './matterLook';
 
@@ -95,8 +95,9 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
     return Math.max(MARKS_LEAST, Math.min(1, MARKS_WHOLE / n));
   };
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => { // (round 70: ground with a look is flame, a star, a bolt or a tentacle, whoever strikes it)
+    if (isQuiet(g, by)) return; // (a creature that is not a horror draws its own: foeCast.ts, 2026-12-07)
     const look = matterLook(attackLook(g, by), kind);
-    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by));
+    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by) && kind !== 'rubble'); // (fallen brick lights nothing)
     ground.scar(at, radius * 1.1, look.line, whoIs(by), 10);
     ground.shock(at, radius * 0.5, radius * 2.4, look.ring, whoIs(by), 0.5, 0.9 + radius * 0.2);
   });
@@ -216,6 +217,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
       for (const mk of c.mark.values()) marks.set(mk.owner, (marks.get(mk.owner) ?? 0) + 1);
       for (const [e, mk] of c.mark) {
         const p = c.transform.get(e)!.pos;
+        if (isQuiet(g, mk.owner)) continue; // (its warning is the telegraph's disc alone: telegraphs.ts)
         const k = 1 - mk.delay / mk.total; // 0 just marked ... 1 about to burst
         const { look, el } = style(mk.owner);
         if (Math.random() > (0.35 + 0.9 * k) * Math.min(1, MARKS_WHOLE / marks.get(mk.owner)!)) continue; // a court's worth of marks each glints thinner (round 107)
@@ -257,7 +259,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         if (sa && !sa.sight && a.frame >= sa.window[0] && a.frame < sa.window[1] && tick % 2 === 0) pulse(id, sa, a.frame + alpha);
         const pl = def.pull;
         if (pl && a.frame >= pl.window[0] - 20 && a.frame < pl.window[1]) {
-          const p = c.transform.get(id)!.pos;
+          const p = blowOrigin(g, id, pl.heart);
           const { look } = style(id);
           for (let i = 0; i < 2; i++) {
             const ang = rand(0, Math.PI * 2);

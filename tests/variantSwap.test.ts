@@ -30,7 +30,7 @@ describe('VariantSwap', () => {
     const foe = find(g, creatureModel('innsmouth_hybrid'));
     const h = g.ecs.c.health.get(foe)!;
     h.hp = h.max / 2;
-    const sweep = (): number => g.ecs.c.actor.get(foe)!.moves.sweep.hit!.damage;
+    const sweep = (): number => g.ecs.c.actor.get(foe)!.moves.hybrid_cuff.hit!.damage; // (its own blows since 2026-12-07)
     const before = sweep();
     setSanity(g, 30);
     expect(sweep()).toBeGreaterThan(before); // damage 12 → 15

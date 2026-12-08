@@ -37,6 +37,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.4, yaw: to(-20, -8), dist: to(3.2, 2.6), up: to(0.5, 0.55), look: to(0.6, 0.7), fov: to(46, 40), body: true, sway: 0.4 }),
     ], [
       { at: 0.1, set: 'farHowl', gain: 0.8, pitch: 0.8, caption: 'Something is baying on the moor.', hold: 2.4 },
+      { at: 2.5, does: 'howl' }, // its model throws its head back, the jaw widest as the howl is heard (tools/creatures/creatures/the_hound_clips.py: 30 frames in)
       { at: 3, set: 'howl', gain: 0.8, pitch: 0.7, shake: 0.1, hold: 1 },
       { at: 3.4, caption: 'It has followed you the whole way.', hold: 2.2 },
       named(5.4, name, epithet),

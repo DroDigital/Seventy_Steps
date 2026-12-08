@@ -1,0 +1,259 @@
+/**
+ * Which of a creature model's clips play, and how one becomes the next (docs/CREATURE_MODELS.md §8). Carried, it idles, walks and
+ * runs by the ground it covers and shuffles round by the angle it turns; a move of the simulation plays its clip through the
+ * move's own frames, a blow's clip retimed through its strike markers as the investigator's are (render/playerClips.ts), so what
+ * the clip draws at a marker is what the game does then; a wound lays a flinch from its side over whatever plays. A change of clip
+ * is taken up by inertialization (render/inertia.ts: each bone's difference and its speed decayed over at most 0.15 s), the game's
+ * own blending. A horror's acts are laid over whatever plays (2026-12-04): a clip once through as its phase changes or its arrival
+ * bids (`act`), and its `speak` loop by its voice's loudness (`voice`, render/bossPresence.ts). Pure but for its buffers: no Three.js,
+ * and the simulation is read by the caller (modelViews.ts).
+ */
+
+import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
+import type { CreatureModel, ModelClip } from './modelFormat';
+import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
+
+export const MODEL_PLAY = {
+  blend: 0.15, // seconds a change of clip takes at most (render/poseBlend.ts)
+  stale: 0.25, // seconds undrawn after which the last pose is no measure of the next
+  walk: [0.25, 0.12] as const, // metres a second at which it sets off, and under which it has stopped
+  run: [1.6, 3.0] as const, // metres a second over which the walk becomes the run
+  ease: 12, // how fast the walk becomes the run as the speed changes under way, 1/s
+  first: 0.06, // where in its stride it sets off from standing: a hand and the far hoof just planted, pushing
+  turn: 0.6, // radians a second of turning on the spot at which the turn's shuffle is whole
+  flinch: 0.42, // seconds a wound's flinch lasts
+  idleRate: 1, // the idle's pace
+  act: [0.12, 0.3] as const, // seconds an act takes to be laid on, and to be taken off at its end
+  speak: 1.4, // how much of its `speak` loop a voice at its loudest lays (more than whole at a stressed word: it opens as wide as it is keyed)
+  stoop: [0.3, 0.55] as const, // seconds a colossus takes to come down into its `stoop` loop, and to rise out of it (systems/hurt.ts says when)
+};
+
+export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
+export type HurtSide = 'front' | 'back' | 'left' | 'right';
+
+export interface PlayInput {
+  time: number; // seconds
+  dt: number; // seconds since it was last drawn
+  kind: MoveKind;
+  move: string | null; // the simulation's move
+  frame: number; // how far into the move, in its frames (between ticks too)
+  frames: number; // the move's length
+  window?: readonly [number, number]; // a blow's hit window, in the move's frames
+  travelled: number; // metres of ground covered since it was last drawn
+  turned: number; // radians turned since then, signed
+  seed: number; // 0..1, its own place in its cycles
+  voice?: number; // 0..1, how loud its voice is sounding now: its `speak` loop is laid over by it
+  stoop?: boolean; // a colossus stooped, its head within a blade's reach (systems/hurt.ts): a model with a `stoop` loop comes down into it, whatever plays
+}
+
+export interface ModelPlayer {
+  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry). */
+  update(input: PlayInput, marker?: (name: string) => void): Pose;
+  /** A wound from `side`: its flinch begins. */
+  hurt(side: HurtSide, time: number): void;
+  /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. */
+  act(name: string, time: number): void;
+  /** What is playing, for the debug read-out. */
+  readonly state: { clip: string; frame: number; walk: number; run: number; turn: number; act: { clip: string; frame: number } | null };
+}
+
+/** A move's frame as its clip's: straight through the strike markers where the clip and the move both have them. */
+export function clipFrame(clip: ModelClip, frame: number, frames: number, window?: readonly [number, number]): number {
+  const [h0, h1] = [clip.markers.hit0?.[0], clip.markers.hit1?.[0]];
+  if (window && h0 !== undefined && h1 !== undefined && window[0] > 0 && window[1] > window[0] && frames > window[1]) {
+    if (frame <= window[0]) return (frame / window[0]) * h0;
+    if (frame <= window[1]) return h0 + ((frame - window[0]) / (window[1] - window[0])) * (h1 - h0);
+    return h1 + ((frame - window[1]) / (frames - window[1])) * (clip.frames - h1);
+  }
+  return (frame / Math.max(1, frames)) * clip.frames;
+}
+
+export function createModelPlayer(model: CreatureModel): ModelPlayer {
+  const n = model.bones.length;
+  const [target, mixed, layer, from, out, last, before] = Array.from({ length: 7 }, () => createPose(n));
+  const clip = (name: string): ModelClip | undefined => model.clips.get(name);
+  const idle = clip('idle')!;
+  const walk = clip('walk') ?? idle;
+  const run = clip('run') ?? walk;
+  const turn = clip('turn');
+  const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
+  const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
+  const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
+  let key = '';
+  let lastFrame = 0;
+  let drawnAt = -Infinity;
+  let cycle = 0; // the gaits' phase, in cycles of ground covered
+  let turnCycle = 0;
+  let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
+  let flinch: { clip: ModelClip; at: number } | null = null;
+  let acting: { clip: ModelClip; at: number } | null = null;
+  const speak = clip('speak');
+  const stoop = clip('stoop'); // a colossus's: the pose its head zone comes down to (docs/CREATURE_MODELS.md §8); by data, any model that has the loop
+  let bowed = 0; // how far down into it, 0..1
+  let said = 0; // the speak loop's own clock, run only while it is heard
+  // the transition under way: each bone's difference off the new pose, about an axis, decaying
+  const axes = new Float32Array(n * 3);
+  const decays: Decay[] = Array.from({ length: n }, () => NO_DECAY);
+  const slide = new Float32Array(n * 3 + 4); // and its offset's, and its morphs' (a soft body's)
+  let slideDecay: Decay = NO_DECAY;
+  let blendAt = -Infinity;
+  const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
+
+  const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
+    for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name); // (a loop that wrapped passes what lies beyond its end and before its start)
+  };
+
+  /** Starts taking away what `last` is off `target`, with the speed it had over the frame before. */
+  const take = (time: number, dt: number): void => {
+    for (let b = 0; b < n; b++) {
+      const o = b * 4;
+      const [tx, ty, tz, tw] = [target.rot[o], target.rot[o + 1], target.rot[o + 2], target.rot[o + 3]];
+      const off = (p: Pose): [number, number, number, number] => { // p * conj(target)
+        const [x, y, z, w] = [p.rot[o], p.rot[o + 1], p.rot[o + 2], p.rot[o + 3]];
+        const q: [number, number, number, number] = [-w * tx + x * tw - y * tz + z * ty, -w * ty + x * tz + y * tw - z * tx, -w * tz - x * ty + y * tx + z * tw, w * tw + x * tx + y * ty + z * tz];
+        return q[3] < 0 ? [-q[0], -q[1], -q[2], -q[3]] : q;
+      };
+      const d1 = off(last);
+      const sin = Math.hypot(d1[0], d1[1], d1[2]);
+      if (sin < 1e-5) { decays[b] = NO_DECAY; continue; }
+      const [ax, ay, az] = [d1[0] / sin, d1[1] / sin, d1[2] / sin];
+      const x1 = 2 * Math.atan2(sin, d1[3]);
+      const d0 = off(before);
+      const x0 = 2 * Math.atan2(d0[0] * ax + d0[1] * ay + d0[2] * az, d0[3]);
+      axes[b * 3] = ax; axes[b * 3 + 1] = ay; axes[b * 3 + 2] = az;
+      decays[b] = decayOf(x1, dt > 0 ? (x1 - x0) / dt : 0, MODEL_PLAY.blend);
+    }
+    let far = 0;
+    for (let i = 0; i < n * 3; i++) { slide[i] = last.pos[i] - target.pos[i]; far = Math.max(far, Math.abs(slide[i])); }
+    for (let i = 0; i < 4; i++) { slide[n * 3 + i] = last.morph[i] - target.morph[i]; far = Math.max(far, Math.abs(slide[n * 3 + i])); }
+    slideDecay = far > 1e-5 ? decayOf(1, 0, MODEL_PLAY.blend) : NO_DECAY;
+    blendAt = time;
+  };
+
+  return {
+    state,
+    hurt(side, time) {
+      const c = clip(`hurt_${side}`);
+      if (c) flinch = { clip: c, at: time };
+    },
+    act(name, time) {
+      const c = clip(name);
+      if (c) acting = { clip: c, at: time };
+    },
+    update(input, marker) {
+      const { time, dt } = input;
+      if (dt <= 0 && key) return last; // the clock stands (a pause, a held frame): what was drawn stands too, and nothing is read as a stop
+      let now: string;
+      let frame = 0;
+      if (input.kind === 'carried' || input.kind === 'evade') {
+        const speed = dt > 0 ? input.travelled / dt : 0;
+        const moving = speed > MODEL_PLAY.walk[wWalk > 0 ? 1 : 0] || input.kind === 'evade' ? 1 : 0;
+        const fast = input.kind === 'evade' ? 1 : Math.min(1, Math.max(0, (speed - runAt[0]) / (runAt[1] - runAt[0])));
+        now = moving ? 'carried:go' : 'carried';
+        if (moving && !wWalk) [wRun, cycle] = [fast, MODEL_PLAY.first]; // setting off: the gait of its speed from its first frame, at a push
+        else wRun += (fast * moving - wRun) * Math.min(1, MODEL_PLAY.ease * dt);
+        wWalk = moving;
+        const turning = turn && !moving ? Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn) : 0;
+        wTurn += (turning - wTurn) * Math.min(1, 10 * dt);
+        const stride = walk.stride + (run.stride - walk.stride) * wRun || 1;
+        const stepped = input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
+        const was = cycle;
+        cycle += stepped;
+        sampleClip(idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
+        if (wTurn > 0.01 && turn) {
+          turnCycle += input.turned / (turn.stride || 1);
+          sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, mixed);
+          mixPose(target, mixed, wTurn, target);
+        }
+        if (wWalk > 0.01) {
+          const phase = ((cycle % 1) + 1) % 1;
+          sampleClip(walk, phase * walk.frames, mixed);
+          if (wRun > 0.01) {
+            sampleClip(run, phase * run.frames, layer);
+            mixPose(mixed, layer, wRun, mixed);
+          }
+          mixPose(target, mixed, wWalk, target);
+          if (marker && stepped > 0) {
+            const gait = wRun > 0.5 ? run : walk;
+            passed(gait, (((was % 1) + 1) % 1) * gait.frames, phase * gait.frames, marker);
+          }
+        }
+        state.clip = wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
+        frame = cycle;
+      } else {
+        const c = (input.kind === 'death' ? clip('death') : of(input.move) ?? (input.kind === 'reaction' ? clip('stagger') : undefined)) ?? idle;
+        now = `${input.kind}:${input.move}`;
+        frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
+        sampleClip(c, frame, target);
+        if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
+        state.clip = c.name;
+        [wWalk, wRun, wTurn] = [0, 0, 0];
+      }
+      state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
+      const fresh = time - drawnAt > MODEL_PLAY.stale;
+      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt); // a new move, or the same begun again
+      else if (fresh) blendAt = -Infinity;
+      key = now;
+      lastFrame = frame;
+      copyPose(target, out);
+      const t = time - blendAt;
+      if (t < MODEL_PLAY.blend) {
+        for (let b = 0; b < n; b++) {
+          const angle = decayAt(decays[b], t);
+          if (angle <= 1e-6) continue;
+          const [s, c, o] = [Math.sin(angle / 2), Math.cos(angle / 2), b * 4];
+          const [dx, dy, dz] = [axes[b * 3] * s, axes[b * 3 + 1] * s, axes[b * 3 + 2] * s];
+          const [x, y, z, w] = [out.rot[o], out.rot[o + 1], out.rot[o + 2], out.rot[o + 3]];
+          out.rot[o] = c * x + dx * w + dy * z - dz * y;
+          out.rot[o + 1] = c * y - dx * z + dy * w + dz * x;
+          out.rot[o + 2] = c * z + dx * y - dy * x + dz * w;
+          out.rot[o + 3] = c * w - dx * x - dy * y - dz * z;
+        }
+        const left = decayAt(slideDecay, t);
+        if (left > 0) {
+          for (let i = 0; i < n * 3; i++) out.pos[i] += slide[i] * left;
+          for (let i = 0; i < 4; i++) out.morph[i] += slide[n * 3 + i] * left;
+        }
+      }
+      if (stoop) { // stooped: down into its stoop's loop over whatever plays, and up out of it again when the simulation lets it rise
+        bowed = input.kind === 'death' ? 0 : Math.min(1, Math.max(0, bowed + (input.stoop ? dt / MODEL_PLAY.stoop[0] : -dt / MODEL_PLAY.stoop[1])));
+        if (bowed > 0) {
+          sampleClip(stoop, (time * 60) % stoop.frames, layer);
+          mixPose(out, layer, bowed * bowed * (3 - 2 * bowed), out);
+        }
+      }
+      if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays
+        const age = time - flinch.at;
+        if (age >= MODEL_PLAY.flinch) flinch = null;
+        else {
+          sampleClip(flinch.clip, 0, from);
+          sampleClip(flinch.clip, (age / MODEL_PLAY.flinch) * flinch.clip.frames, layer);
+          layPose(out, from, layer, input.kind === 'reaction' ? 0.4 : 1);
+        }
+      }
+      state.act = null;
+      if (acting) { // an act of its own, laid over whatever plays: on and off quickly, its frames at the game's sixty a second
+        const age = time - acting.at;
+        const f = age * 60;
+        if (f >= acting.clip.frames || input.kind === 'death') acting = null;
+        else {
+          state.act = { clip: acting.clip.name, frame: f };
+          sampleClip(acting.clip, 0, from);
+          sampleClip(acting.clip, f, layer);
+          layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));
+        }
+      }
+      const voice = speak && input.kind !== 'death' ? input.voice ?? 0 : 0;
+      if (speak && voice > 0.01) { // its words: the jaw and what goes with them, as loud as the voice is
+        said += dt;
+        sampleClip(speak, 0, from);
+        sampleClip(speak, (said * 60) % speak.frames, layer);
+        layPose(out, from, layer, Math.min(1, voice * MODEL_PLAY.speak));
+      }
+      copyPose(last, before);
+      copyPose(out, last);
+      drawnAt = time;
+      return out;
+    },
+  };
+}

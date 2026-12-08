@@ -54,7 +54,7 @@ export interface VolleyDef {
 }
 
 /** What a burst of marked ground is made of (round 70): the picture and the sound of it, and what it leaves. */
-export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift';
+export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble' | 'arms';
 
 /**
  * Where marked ground lies (round 70): in a ring about the target, as a shower over the whole court, in lines out from the attacker, or creeping after the target until it locks.
@@ -104,6 +104,8 @@ export interface CloudDef {
   mind: number; // sanity a second it takes of one within, before the horror's weight (a toxic cloud's is none)
   drift: number; // m/s toward the target
   kind: 'toxic' | 'dream';
+  over?: boolean; // 2026-12-06: the bank rises over its maker (out of the place it is: the Voice's aperture), not out on its prey's side
+  look?: 'miasma'; // 2026-12-06: drawn as this (render/matterLook.ts CLOUDS) and not by its kind: a grey miasma
   blind?: boolean; // 2026-10-29, a blind horror's: the banks rise about its body at even bearings and spread outward, after no one
 }
 
@@ -116,6 +118,7 @@ export interface SweepDef {
   damage: number;
   poise: number;
   arms?: number; // simultaneous evenly spaced rays; each target can be hit only once per sweep
+  heart?: boolean; // 2026-12-06: it stands at the heart of its horror's fight (the Colour's shaft, out of the well's mouth), not at the body
 }
 
 /** Bolts loosed every few frames in several directions at once, the pattern turning as it goes (the barrage). */
@@ -151,13 +154,14 @@ export interface MoveDef {
   walk?: number; // share of the walking pace kept through it (a swallow, a shot of Reagent): the investigator walks on, slowly
   combo?: { light?: string; heavy?: string }; // chain: the next move for each attack button
   iframes?: Window; // invulnerable
+  aloft?: Window; // (2026-12-04) in the air, above a blade's reach: a melee blow passes beneath, a shot still finds it (combat.ts; drawn lifted, render/aloft.ts)
   parry?: Window; // frontal melee hits are parried
   interrupt?: Window; // wind-up frames in which a revolver hit interrupts this move
   hit?: HitDef;
   shot?: ShotDef;
   volley?: VolleyDef;
   pool?: PoolDef & { frame: number }; // spreads under the target on this frame
-  effect?: { window: Window; kind: EffectKind; range: number }; // range: how far a gaze reaches
+  effect?: { window: Window; kind: EffectKind; range: number; ahead?: boolean }; // range: how far a gaze reaches; ahead: a teleport lands where its target is going (2026-12-05)
   motion?: { window: Window; distance: number; dir: 'facing' | 'input' | 'back' };
   track?: { window: Window; rate: number }; // turn toward the target during these frames (rad/s)
   sanity?: SanityDef;
@@ -170,7 +174,7 @@ export interface MoveDef {
   cloud?: CloudDef;
   sweep?: SweepDef;
   barrage?: BarrageDef;
-  pull?: { window: Window; speed: number; range: number }; // draws hostiles in range toward the attacker (m/s)
+  pull?: { window: Window; speed: number; range: number; heart?: boolean; rim?: number }; // draws hostiles in range toward the attacker (m/s), or (`heart`, 2026-12-06) toward the heart of its fight (the Colour's well); `rim`: metres from there within which it lets go (the well's own stones stand there)
   then?: string; // a creature's chain: the move it runs straight into as this one ends
   open?: number; // from this frame a colossus recovers, stooped, its head down within a blade's reach (hurt.ts; round 24)
 }

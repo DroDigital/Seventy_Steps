@@ -13,6 +13,7 @@ import { callsForLaudanum } from '../src/ui/mindHud';
 import { applyLevels } from '../src/systems/levels';
 import { stepGame } from '../src/systems/game';
 import { setLock } from '../src/systems/lockOn';
+import { strikeAt } from '../src/systems/stance';
 import { minionsOf } from '../src/systems/specials';
 import { setSanity } from '../src/systems/sanity';
 import { equip } from '../src/systems/arms';
@@ -189,7 +190,8 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
     }
     const at = c.transform.get(focus) ?? c.transform.get(boss);
     if (!at || (style.resources && ending) || c.dead.has(boss) || (stopAtHit && dealt > 0) || (style.floor && hp && hp.hp <= 1.01) || (style.resources && me.hp <= 0)) break;
-    const reach = Math.hypot(at.pos.x - from.pos.x, at.pos.z - from.pos.z) - (c.body.get(focus)?.radius ?? 0.5) + 0.5; // to the edge of the body
+    const edge = (c.body.has(focus) ? strikeAt(g, focus, from.pos)?.gap : undefined) ?? Math.hypot(at.pos.x - from.pos.x, at.pos.z - from.pos.z) - (c.body.get(focus)?.radius ?? 0.5); // to the edge of the body (a colossus with a model: of its nearest part, which the investigator turns to, stance.ts)
+    const reach = edge + 0.5;
     nearest = Math.min(nearest, reach);
     g.camera.yaw = g.camera.prevYaw = Math.atan2(at.pos.x - from.pos.x, at.pos.z - from.pos.z);
     if (style.waive?.includes('petrify')) g.reality.petrify = 0;

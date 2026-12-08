@@ -2,19 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { ATTACK_SOUNDS, CREATURE_SOUNDS, soundOf } from '../src/data/creatureSounds';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { SAMPLE_SETS, VOICE_SAMPLES, type SampleSetId } from '../src/data/samples';
-import { ATTACK_IDS } from '../src/data/schema';
+import { ATTACK_IDS, type AttackId } from '../src/data/schema';
 import { voiceIdOf } from '../src/data/voices';
 import { attackSound, strikeFrame } from '../src/render/audio/foley';
-import { compileAttack } from '../src/data/attacks';
+import { ATTACKS, compileAttack } from '../src/data/attacks';
 import { baseOf } from '../src/data/bossMoves';
 
 const voiced = ENTITIES.filter((d) => voiceIdOf(d) !== null);
 const enemies = voiced.filter((d) => d.tier !== 'ally');
 
-/** Every attack a creature may use: its own, and each phase of its script. */
+/** Every attack a creature may use: its own, each phase of its script, and the links their chains run on into. */
 const attacksOf = (id: string): Set<string> => {
   const d = getEntity(id)!;
-  return new Set([...d.behavior.attacks, ...(d.bossScript?.phases.flatMap((p) => p.attacks.map((a) => a.id)) ?? []), ...(d.bossVariant?.behavior?.attacks ?? [])]);
+  const ids = new Set<string>([...d.behavior.attacks, ...(d.bossScript?.phases.flatMap((p) => p.attacks.map((a) => a.id)) ?? []), ...(d.bossVariant?.behavior?.attacks ?? [])]);
+  for (const a of [...ids]) for (let f = ATTACKS[a as AttackId]?.follow; f && !ids.has(f); f = ATTACKS[f].follow) ids.add(f);
+  return ids;
 };
 
 describe('every creature its own sound (round 20: data/creatureSounds.ts)', () => {
@@ -65,14 +67,14 @@ describe('every creature its own sound (round 20: data/creatureSounds.ts)', () =
 
   it('a creature’s own sound for a blow is for an attack it has', () => {
     for (const [id, c] of Object.entries(CREATURE_SOUNDS)) {
-      for (const attack of Object.keys(c.attacks ?? {})) expect([...attacksOf(id)].some((x) => x === attack || baseOf(x) === attack), `${id} has no ${attack}`).toBe(true); // or a blow of its own built on it (2026-11-24)
+      for (const attack of Object.keys({ ...c.attacks, ...c.tells })) expect([...attacksOf(id)].some((x) => x === attack || baseOf(x) === attack), `${id} has no ${attack}`).toBe(true); // or a blow of its own built on it (2026-11-24)
     }
     for (const id of Object.keys(ATTACK_SOUNDS)) expect(ATTACK_IDS, id).toContain(id);
     for (const a of Object.values(ATTACK_SOUNDS)) expect(SAMPLE_SETS[a!.set]).toBeDefined();
   });
 
   it('a blow sounds as its creature would have it, else as the library does; its frame is where it lands', () => {
-    expect(attackSound('deep_one', 'lunge')).toMatchObject({ set: 'snap' }); // its own
+    expect(attackSound('deep_one', 'deep_hop')).toMatchObject({ set: 'snap' }); // its own (2026-12-07: its own hop)
     expect(attackSound('ghoul', 'lunge')).toMatchObject({ set: 'rip' }); // the library's
     expect(attackSound('shoggoth', 'tentacle_burst')).toMatchObject({ set: 'slime' });
     expect(attackSound('ghoul', 'sweep')).toBeUndefined(); // the whoosh alone

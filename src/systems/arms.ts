@@ -15,7 +15,6 @@ import { getEntity } from '../data/registry';
 import { armedMoves, isWeapon, WEAPON_IDS, WEAPONS, type WeaponId } from '../data/weapons';
 import type { Game } from './components';
 import { markNew } from './finds';
-import { heldReinforcement } from './measure';
 
 /** Puts weapon `id` in the investigator's hand; false when it is not theirs. */
 export function equip(g: Game, id: string): boolean {
@@ -49,8 +48,7 @@ export const edgeAt = (level: number): number => edgeOf(Math.min(level, STONE_LE
 /** What reinforcement adds to a melee blow from `attacker` (1 for anyone but the investigator). */
 export const edge = (g: Game, attacker: Entity): number => {
   if (attacker !== g.player.id) return 1;
-  const held = heldReinforcement(g); // (in a horror's fight its star-stones to its measure, its shards in full where the road's own weapon has its five: measure.ts, 2026-11-29)
-  return edgeOf(held.stones, held.shards);
+  return edgeAt(g.player.reinforced[g.player.weapon]); // (every level counts, a horror's fight too: 2026-12-04, the measure gone)
 };
 
 /** What the next level of a weapon takes: star-stones to the fifth, a shard of the Shining Trapezohedron each after (2026-11-29). */

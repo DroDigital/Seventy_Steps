@@ -5,37 +5,37 @@ import { st, tier } from './kit';
 export const LESSER = tier('lesser', [
   {
     id: 'deep_one', name: 'Deep One', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
-    sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'lunge'] },
+    sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'deep_one' }, // the tale's body, its kin's hide, no fin (docs/creature_models/deep_one.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['deep_rake', 'deep_drag', 'deep_flail', 'deep_hop', 'deep_gout', 'deep_bay'] }, // its own blows (2026-12-07, Phase 9: data/foeMovesLesser.ts)
     stats: st(260, 44, 28, 3.2, 0.3, 2), weak: ['fire'], drops: { echoes: 150 }, insightOnSight: 0,
     eldritchVariant: { sprite: { eyes: 4, glow: 'green' } },
   },
   {
     id: 'innsmouth_hybrid', name: 'Innsmouth Hybrid', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
-    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'grab', 'combo'] },
+    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.1, eyes: 2 }, model: { asset: 'innsmouth_hybrid' }, // Joe Sargent's look and clothes (docs/creature_models/innsmouth_hybrid.md)
+    behavior: { archetype: 'skirmisher', attacks: ['hybrid_cuff', 'hybrid_seize', 'hybrid_knock', 'hybrid_lantern', 'hybrid_jabber'] }, // its own blows (2026-12-07, Phase 9)
     stats: st(170, 34, 22, 3.6, 0.1, 1), drops: { echoes: 60 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { silhouette: 'hunched' }, stats: { damage: 26 } },
+    eldritchVariant: { sprite: { silhouette: 'hunched' }, stats: { damage: 26 }, model: { skin: 'eldritch' } }, // the far stage: "Can't shet his eyes no more, an' is all aout o' shape"
   },
   {
     id: 'dagon_priest', name: 'Esoteric Order of Dagon Priest', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'sea', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'caster', attacks: ['projectile', 'summon', 'roar'], summons: ['deep_one'] },
+    sprite: { silhouette: 'robed', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'dagon_priest' }, // humped under the robes and the tiara (docs/creature_models/dagon_priest.md)
+    behavior: { archetype: 'caster', attacks: ['order_paw', 'order_hop', 'order_sleeves', 'order_call', 'order_chant', 'order_rite'], summons: ['deep_one'] }, // its own blows (2026-12-07, Phase 9); its bolt replaced by the rite
     stats: st(190, 32, 24, 2.8, 0.4, 3), drops: { echoes: 180 }, insightOnSight: 0,
     eldritchVariant: { sprite: { glow: 'magenta' } },
   },
   {
     id: 'cthulhu_cultist', name: __DEMO__ ? 'Cultist' : 'Cthulhu Cultist', source: __DEMO__ ? 'A Tale of the Deep' : 'The Call of Cthulhu', regions: ['rlyeh', 'providence'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'lunge', 'combo'] },
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2 }, model: { asset: 'cthulhu_cultist' },
+    behavior: { archetype: 'pack_hunter', attacks: ['cultist_cut', 'cultist_offering', 'cultist_rite', 'cultist_jostle', 'cultist_chant', 'cultist_howl'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts; its tale's howling in place of the stone, 2026-12-03)
     stats: st(150, 34, 20, 3.4, 0.1, 1), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
     id: 'ghoul', name: 'Ghoul', source: __DEMO__ ? 'An Arkham Tale' : "Pickman's Model", regions: ['providence', 'dreamlands', 'slumber_stairs', 'arkham'], canonLooks: true, voice: 'meep',
-    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'sweep', 'lunge', 'combo'] },
+    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 }, model: { asset: 'ghoul' },
+    behavior: { archetype: 'pack_hunter', attacks: ['ghoul_snap', 'ghoul_rake', 'ghoul_worry', 'ghoul_bound', 'ghoul_bone', 'ghoul_glibber'] }, // its own blows (2026-12-02: data/foeMoves.ts)
     stats: st(220, 42, 26, 3.8, 0.3, 2), drops: { echoes: 120 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { eyes: 3 } }, // its eyes stand plain, no glow (round 46: it looked silly)
+    eldritchVariant: { sprite: { eyes: 3 }, model: { skin: 'eldritch' } }, // its eyes stand plain, no glow (round 46: it looked silly)
   },
   {
     id: 'ghast', name: 'Ghast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'cough',
@@ -112,8 +112,8 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'reanimated_corpse', name: 'Reanimated Corpse', source: 'Herbert West—Reanimator', regions: ['arkham', 'hub'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'flesh', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['grab', 'sweep'] },
+    sprite: { silhouette: 'humanoid', palette: 'flesh', scale: 2.1, eyes: 2 }, model: { asset: 'reanimated_corpse' },
+    behavior: { archetype: 'brute', attacks: ['corpse_claw', 'corpse_seize', 'corpse_batter', 'corpse_stone', 'corpse_scream'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(180, 46, 14, 3, 0.3, 2), weak: ['fire'], drops: { echoes: 70 }, insightOnSight: 0,
   },
   {
@@ -124,14 +124,15 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'exham_troglodyte', name: 'Exham Priory Troglodyte', source: 'The Rats in the Walls', regions: ['hub'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'pallid', scale: 1.8, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'grab'] },
+    sprite: { silhouette: 'hunched', palette: 'pallid', scale: 1.8, eyes: 2 }, model: { asset: 'exham_troglodyte' },
+    behavior: { archetype: 'pack_hunter', attacks: ['trog_gnaw', 'trog_drag', 'trog_frenzy', 'trog_gibber', 'trog_skull'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(130, 34, 14, 3.8, 0.3, 2), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
     id: 'rat_swarm', name: 'Rat Swarm', source: 'The Rats in the Walls', regions: ['hub', 'arkham', 'dunwich', 'vermont', 'black_wood'], canonLooks: true, voice: 'scurry',
     sprite: { silhouette: 'swarm', palette: 'charcoal', scale: 1.4, eyes: 2 },
-    behavior: { archetype: 'swarm', attacks: ['bite'] },
+    model: { asset: 'rat_swarm' }, // ten rats of one small model, filling the swarm's capsule (2026-12-03, docs/creature_models/rat_swarm.md)
+    behavior: { archetype: 'swarm', attacks: ['rats_devour'] }, // its own blow (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(75, 10, 11, 4.5, 0.4, 1), weak: ['fire'], drops: { echoes: 30 }, insightOnSight: 0,
   },
   {
@@ -142,8 +143,8 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'moon_bog_wraith', name: 'Moon-Bog Wraith', source: 'The Moon-Bog', regions: ['arkham', 'vermont'], canonLooks: true,
-    sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' },
-    behavior: { archetype: 'mind_thief', attacks: ['roar', 'grab'] },
+    sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' }, model: { asset: 'moon_bog_wraith' }, // the bodiless plan: ribbons, light and mist (docs/creature_models/moon_bog_wraith.md)
+    behavior: { archetype: 'mind_thief', attacks: ['wraith_pipes', 'wraith_beckon', 'wraith_drown'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(120, 30, 14, 3.2, 0.8, 5), resist: ['slash', 'blunt'], weak: ['light'], drops: { echoes: 80 }, insightOnSight: 0,
   },
   {

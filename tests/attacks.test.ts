@@ -132,7 +132,7 @@ describe('the attack library (spec §3E)', () => {
     g.ecs.c.brain.delete(priest);
     const calls = record(g, 'Summoned');
     for (let i = 0; i < BOSS.minions + 2; i++) {
-      attack(g, priest, 'summon');
+      attack(g, priest, 'order_call'); // (its own: the lead charm and the prayers, 2026-12-07)
       steps(g, 95);
     }
     expect(calls).toHaveLength(BOSS.minions);

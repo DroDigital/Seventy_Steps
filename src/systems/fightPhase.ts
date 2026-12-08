@@ -1,11 +1,12 @@
 /**
  * A boss's brain for one phase of its script (spec §3E): the archetype's temperament with that
  * phase's weighted attacks, each used inside its distance bracket for the boss's size. Creatures
- * without a script choose evenly among their own attacks. Pure: no Three.js.
+ * without a script choose evenly among their own attacks (one with blows of its own, data/foeMoves.ts, by systems/foeChoice.ts). Pure: no Three.js.
  */
 
 import { brainOf, type AttackChoice, type BrainDef } from '../data/archetypes';
 import { attackRange } from '../data/attacks';
+import { isFoeBlow } from '../data/bossMoves';
 import { bandOf, PUNISH } from '../data/bossPunish';
 import type { AttackId, BossScript, EntityDef } from '../data/schema';
 
@@ -18,7 +19,8 @@ export function phaseAttacks(def: EntityDef, phase = 0, script = def.bossScript)
 
 export function phaseBrain(def: EntityDef, phase: number, height: number, extra: readonly AttackChoice[] = [], script = def.bossScript): BrainDef {
   const choices: AttackChoice[] = phaseAttacks(def, phase, script).map((a) => ({ move: a.id, weight: a.weight, range: attackRange(a.id, height) }));
-  const brain = brainOf(def.behavior.archetype, def.behavior.params, [...choices, ...extra]);
+  const own = !(script ?? def.bossScript) && def.behavior.attacks.some(isFoeBlow); // a standard enemy with blows of its own (2026-12-02): foeChoice.ts
+  const brain = brainOf(def.behavior.archetype, def.behavior.params, [...choices, ...extra], own);
   const band = (script ?? def.bossScript) && bandOf(def.id); // the first horrors step aside from fewer of the investigator's blows (round 83)
   return band && brain.params.evade ? { ...brain, params: { ...brain.params, evade: brain.params.evade * PUNISH[band].evade } } : brain;
 }

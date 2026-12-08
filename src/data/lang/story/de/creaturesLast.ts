@@ -59,7 +59,7 @@ export const DE_CREATURESLAST: StoryTable = {
   mother_hydra: {
     "Mother Hydra": "Mutter Hydra",
     "The Shadow over Innsmouth": "Schatten über Innsmouth",
-    "Mother Hydra, Dagon's consort, who rises beside him out of the same water in a body that has not forgotten what it is to be a mother.": "Mutter Hydra, Dagons Gefährtin, die neben ihm aus demselben Wasser aufsteigt, in einem Körper, der nicht vergessen hat, was es heißt, Mutter zu sein.",
+    "Mother Hydra. Old Zadok named her once: the children 'shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct.' She is of their kind, and vast.": "Mutter Hydra. Der alte Zadok nannte sie ein einziges Mal: Die Kinder ‚sollten niemals sterben, sondern zurückkehren zu Mutter Hydra und Vater Dagon, von denen wir alle einst kamen‘. Sie ist von ihrer Art, und gewaltig.",
     "Mother of the Deep Ones": "Mutter der Tiefen Wesen",
     "Her brood will wait long for her in Y’ha-nthlei.": "Ihre Brut wird in Y'ha-nthlei lange auf sie warten.",
   },
@@ -207,9 +207,9 @@ export const DE_CREATURESLAST: StoryTable = {
     "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.": "Nasht und Kaman-Thah, Priester von Ulthars Tempel der Älteren, die den Weg zur Onyxburg kennen und ihn verraten, wenn man höflich fragt, und in der richtigen Reihenfolge.",
   },
   algol_light_being: {
-    "The Light-Being from Algol": "Das Lichtwesen von Algol",
+    "The Brother of Light": "Der Bruder des Lichts",
     "Beyond the Wall of Sleep": "Jenseits der Mauer des Schlafes",
-    "The Light-Being from Algol comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.": "Das Lichtwesen von Algol kommt in ihren tiefsten Träumen zu den Schläfern, ein Wesen aus flüssigem Licht, ohne Arg. Wenn überhaupt, ist es neugierig auf den menschlichen Geist.",
+    "The Brother of Light comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.": "Der Bruder des Lichts kommt in ihren tiefsten Träumen zu den Schläfern, ein Wesen aus flüssigem Licht, ohne Arg. Wenn überhaupt, ist es neugierig auf den menschlichen Geist.",
   },
   yithian_archivist: {
     "Yithian Archivist": "Yithianischer Archivar",

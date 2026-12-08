@@ -9,23 +9,23 @@ import { link, own, type OwnTable } from './bossMoveKit';
 
 export const DREAM_MOVES = {
   father_dagon: {
-    dagon_monolith: own('slam', { windup: 36, radius: 1 }, 'He brings his whole weight down. The blow lands late: roll aside as it falls.'),
-    dagon_arms: own('sweep', { windup: 26, arc: [110, -110], reach: 1.5 }, 'He flings both scaled arms wide about him. Roll in toward him, through them.'),
-    dagon_wake: own('wind_push', { windup: 32, arc: [40, -40], reach: 3, push: 4 }, 'The water he wades through is thrown at you. Guard it, and come back in.'),
-    dagon_tide: own('tidal_surge', { windup: 56, wave: { speed: 6.5, width: 2.4, lane: { half: 7.5, push: 3.5 } } }, 'A tide comes down the lane he draws. Roll into it as it reaches you, or leave the lane.'),
-    dagon_bellow: own('roar', { windup: 34, active: 16, range: [0, 14] }, 'His bellow from the deep takes the mind. Steady yourself.'),
-    dagon_wade: own('charge', { windup: 40, lunge: 6, radius: 1.2 }, 'He wades at you, slow to start and hard to stop. Step aside at the last.'),
-    dagon_breach: own('aoe_ring', { windup: 48, radius: 3.4 }, 'He heaves up out of the water in a ring of spray. Be beyond it, or roll as it breaks.'),
+    dagon_monolith: own('slam', { windup: 36, radius: 1, by: 'arms', from: 'palmR' }, 'He brings his whole weight down. The blow lands late: roll aside as it falls.'),
+    dagon_arms: own('sweep', { windup: 26, arc: [110, -110], reach: 1.5, by: 'arms', from: 'palmR' }, 'He flings both scaled arms wide about him. Roll in toward him, through them.'), // "it flung its gigantic scaly arms" ("Dagon")
+    dagon_wake: own('wind_push', { windup: 32, arc: [40, -40], reach: 3, push: 4, by: 'handR', from: 'webR' }, 'His webbed hand sweeps the flood at you, far out. Guard it, and come back in.'), // the hand's sweep is its cause: one webbed hand through the flood, far out
+    dagon_tide: own('tidal_surge', { windup: 56, wave: { speed: 6.5, width: 2.4, lane: { half: 7.5, push: 3.5 } }, by: 'chest', from: 'chest' }, 'He rears up and falls into the flood. Roll into the wave it throws as it reaches you, or leave the lane.'), // the fall of his bulk is its cause
+    dagon_bellow: own('roar', { windup: 34, active: 16, range: [0, 14], by: 'jaw', from: 'mouth' }, 'He bows his head and gives out measured sounds that take the mind. Steady yourself.'), // "it bowed its hideous head and gave vent to certain measured sounds"
+    dagon_wade: own('charge', { windup: 40, lunge: 6, radius: 1.2, by: 'arms', from: 'chest' }, 'He gathers low in the water, then darts at you, hard to stop. Step aside at the last.'), // "darted like a stupendous monster of nightmares to the monolith"
+    dagon_breach: own('aoe_ring', { windup: 48, radius: 3.4, by: 'chest', from: 'chest' }, 'He heaves up out of the water in a ring of spray. Be beyond it, or roll as it breaks.'),
   },
-  mother_hydra: {
-    hydra_clasp: own('grab', { windup: 34, reach: 1.5, radius: 0.7 }, 'Her clasp is wide and slow. Roll away from it early.'),
-    hydra_brine: own('pool', { windup: 32, pool: { radius: 1.6, life: 360 } }, 'Brine spreads under you and stings. Leave it.'),
-    hydra_heads: own('tentacle_burst', { recovery: 10, arc: [100, -100], power: 0.6, follow: 'hydra_heads_2' }, 'Her heads sweep one way, then back. Roll through the first sweep, and again.'),
-    hydra_heads_2: link('tentacle_burst', { windup: 16, arc: [-100, 100], power: 0.6 }),
-    hydra_spawn: own('tentacle_rise', { marks: { seek: { speed: 4, lock: 28 } } }, 'Three of her spawn creep after your feet, then stop. Roll the moment they stop.'),
-    hydra_spit: own('spit', { windup: 36, bolts: { count: 2, spread: 24 } }, 'She spits two at once, high. Move once they are in the air, and keep off the pools.'),
-    hydra_depths: own('vortex', { windup: 28, pull: { speed: 3, range: 11 }, follow: 'hydra_depths_burst' }, "The depths of Y'ha-nthlei draw you in. Run from the pull, and roll as it breaks."),
-    hydra_depths_burst: link('vortex_burst', { windup: 16, radius: 3.8 }),
+  mother_hydra: { // (2026-12-07: a Deep One's body at her size, docs/CREATURE_REVIEWS.md §12; what the tale leaves unsaid may be invented where it fits, the author)
+    hydra_clasp: own('grab', { windup: 34, reach: 1.5, radius: 0.7, by: 'hands' }, 'Her clasp is wide and slow. Roll away from it early.'), // "their long paws were webbed"
+    hydra_hop: own('dive', { windup: 46, active: 8, reach: 0, radius: 1.1, arc: [180, -180], lunge: 2.2, power: 1.1, by: 'thighs' }, 'She leaps, and the ground shakes where she lands. Be clear of her landing, or roll as she comes down.'), // "They hopped irregularly"; "the ground almost shaking with their alien-rhythmed footfalls" (in the brine's place, no pool)
+    hydra_paws: own('tentacle_burst', { recovery: 10, arc: [100, -100], power: 0.6, follow: 'hydra_paws_2', by: 'handR' }, 'Her long webbed arms sweep, one across and then the other back. Roll through the first sweep, and again.'), // "flailing arms" (they were her heads)
+    hydra_paws_2: link('tentacle_burst', { windup: 16, arc: [-100, 100], power: 0.6, by: 'handL' }),
+    hydra_spawn: own('tentacle_rise', { marks: { look: 'arms', seek: { speed: 4, lock: 28 } }, by: 'jaw', from: 'mouth' }, 'Three of her spawn creep after your feet, then stop. Roll the moment they stop.'), // her call brings them: "bobbing heads and flailing arms" in the water, no bodies
+    hydra_spit: own('spit', { windup: 36, bolts: { count: 2, spread: 24 }, by: 'jaw', from: 'mouth' }, 'She spits two at once, high. Move once they are in the air, and keep off the pools.'), // sea-water from her wide mouth (invented, fitting: the tale gives her nothing)
+    hydra_depths: own('vortex', { windup: 28, pull: { speed: 3, range: 11 }, follow: 'hydra_depths_burst', by: 'chest' }, "The depths of Y'ha-nthlei draw you in. Run from the pull, and roll as it breaks."), // she goes under and the water goes down after her
+    hydra_depths_burst: link('vortex_burst', { windup: 16, radius: 3.8, by: 'hands' }), // her rising, the arms flung up and out
   },
   hypnos: {
     hypnos_eyes: own('gaze', { windup: 28, active: 22 }, 'The eyes of the sleeper hold yours. Break their sight.'),

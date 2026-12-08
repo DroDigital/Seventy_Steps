@@ -32,3 +32,59 @@ export const CREATURE_FX = {
   stains: 5, // the most dark patches a body shows of its wounds, all at no health: they come as it is hurt
   stainFrom: 0.12, // the share of health lost before the first shows
 } as const;
+
+/**
+ * A failing mind's small slips of a real creature (round 83: shaders/sprite.ts `mindSlip`; 2026-12-02, a body drawn as its model too:
+ * shaders/skin.ts), by the mind's hold on what it sees (render/fx.ts `mind`): bands of its height slide aside a texel or two of the art it
+ * was drawn in now and then, whole texels, never more, each body to its own beat. What was never there slips otherwise (the phantom's).
+ */
+export const MIND_SLIP = {
+  bands: 8, // across its height
+  beat: [1.2, 2.4] as readonly [number, number], // beats a second: this, and this much more at the mind's last
+  chance: 0.14, // the share of its bands that slip on a beat, at the mind's last
+  spread: [2, 3] as readonly [number, number], // texels a slip is drawn over, either way: this, and this much more at the mind's last...
+  most: 2, // ...and never more than this
+  cell: 64, // texels across a drawn creature's square picture (public/creatures/reviewed: a standard enemy's 64 x 64), whose texel a model's slip steps by
+} as const;
+
+/** A soft body's own quiver (shaders/skin.ts `skinMorph`): its first morph run on by a ripple that never stops, so it is never still ("flabbily quivered"), over whatever its clip weighs. */
+export const SOFT_QUIVER = {
+  size: 0.45, // of the quiver morph at its crest (its 4 cm), laid over the clip's weight
+  rate: 4.4, // radians a second: about two-thirds of a quiver a second
+  wave: 6.0, // radians a metre across it: the ripple runs over its skin, not all of it at once
+} as const;
+
+/**
+ * How a model the night would swallow far off still reads (2026-12-04, the author on Phase 3's proof: the rats "a low dark patch past
+ * about 8 m" under the moon, the Being "can't be seen at 25 m, where the sprite's glow still shows"), by its asset (the roster id): from
+ * `from` to `to` metres the eye takes what a body gives at a distance rather than close. Close, nothing changes. Picture only
+ * (shaders/skin.ts `uFarRead`, render/models/modelViews.ts `eyes`).
+ */
+export interface FarRead {
+  from: number; to: number; // metres over which it takes hold
+  sheen: number; // the light on it caught along its back and its edges, as a coat's pale tips catch the moon: a share of that light laid over
+  glow: number; // its lit points' light blurred over the body they lie in, as the eye blurs points of light far off: a share of `halos.rgb`
+  marks: number; // metres out to which its lit texels and the halos at its lights keep their light (in place of LIGHT.eyes' 22; 0: those)
+  halos?: { prefix: string; rgb: readonly [number, number, number]; size: number }; // the anchors that wear a halo (`eye` for eyes), its colour, metres across
+}
+export const FAR_READ: Readonly<Record<string, FarRead>> = {
+  rat_swarm: { from: 4, to: 12, sheen: 1.15, glow: 0, marks: 0 }, // the grey-tipped backs (2026-12-04: the frames' red eyes are gone, lit of nothing in the tale)
+  being_from_beyond: { from: 7, to: 20, sheen: 0.6, glow: 0, marks: 0 }, // its wet skin catching the light (2026-12-04: its lit motes and the drops at its threads' ends are gone: the tale gives it no light)
+};
+
+/**
+ * By form: the colour (0..1) of a model's eyes in the dark, where its tale gives them a colour its painted frames do not (2026-12-04, the
+ * author: "don't invent anything"), in place of REVIEWED_GLINTS' (measured off the frames); `null`: none. The glint itself is the game's.
+ */
+export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number, b: number] | null>> = {
+  ghoul: [0.72, 0.15, 0.09], // "glaring red eyes", "bloodshot eyes" ("Pickman's Model"), where its frames have small pale ones
+  charles_le_sorcier: null, // "twin caves of abysmal blackness" ("The Alchemist"): no light in them, where his frames have magenta ones in a hood
+  black_man: null, // "no trace of expression on his small, regular features" ("The Dreams in the Witch House"): nothing lit in them, where his frames have violet eyes in a hood (2026-12-05)
+};
+
+/**
+ * A body never seen whole (2026-12-06, the Unnamable: docs/CREATURE_REVIEWS.md "Decided (2026-12-06)" 7; render/models/modelShows.ts):
+ * all of it that no clip shows is never more opaque than `shimmer` (the invisible stalker's shimmer in the air, as its picture has
+ * it: render/creatureLook.ts), and a part comes and goes by no more than `ease` of the whole way a second.
+ */
+export const UNSEEN = { shimmer: 0.2, ease: 9 } as const;

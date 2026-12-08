@@ -1,0 +1,139 @@
+/**
+ * The lesser tier's own blows (data/foeMoves.ts says what a standard enemy's own blows are and gathers this table). By roster id, each
+ * creature's tale quoted above its blows; every blow's source, numbers and what performs it are in docs/creature_models/ (the ghoul's in
+ * docs/CREATURE_MODELS.md, "Phase 2"; the rest in movesets_phase3.md). Pure data: no Three.js.
+ */
+
+import { link, own, type OwnTable } from './bossMoveKit';
+
+export const LESSER_FOE_MOVES = {
+  // The ghoul ("Pickman's Model"; the ghouls of "The Dream-Quest of Unknown Kadath"): "a forward slumping, and a vaguely canine cast", "the
+  // dog face with its pointed ears ... and drooling lips", "scaly claws", "half-hooved feet"; it gnaws what it finds in graveyards, and the
+  // ghouls of the dream "meep" and "glibber". Its jaws snap (the old bite), both arms rake from its right round to its left (the old sweep),
+  // it worries its prey with a rake, a backhand and a pounce that ends in the teeth (the old chain of three), it bounds in on all fours (the
+  // old lunge's job); from afar it claws a bone or a shard of headstone out of the ground and hurls it, and it rears and glibbers, which
+  // takes the mind and not the body.
+  ghoul: {
+    ghoul_snap: own('bite', { arc: [0, 0], by: 'jaw' }, 'The jaws come straight and quick, with no swing to warn of them. Guard, or keep a pace further off than it likes.'),
+    ghoul_rake: own('sweep', { radius: 0.65, range: [0, 2.3], by: 'hands' }, 'Both arms rake from its right round to its left. Roll into them as they come, not away, and you are through.'),
+    ghoul_worry: own('combo', { arc: [60, -45], reach: 1.2, radius: 0.45, lunge: 0.6, power: 0.75, follow: 'ghoul_worry_2', by: 'hands' }, 'It worries its prey: a rake, a backhand, then a pounce with the teeth. Guard the two claws, and roll the pounce.'),
+    ghoul_worry_2: link('combo_2', { arc: [-60, 60], reach: 1.2, radius: 0.45, lunge: 0.4, power: 0.75, follow: 'ghoul_worry_3', by: 'hands' }),
+    ghoul_worry_3: link('combo_3', { reach: 1.1, radius: 0.5, height: 0.5, lunge: 1.8, power: 1.35, poise: 1.4, by: 'jaw' }, 'The pounce that ends its worrying is the heavy one, a breath late. Roll it, then strike while it gathers itself.'),
+    ghoul_bound: own('lunge', { arc: [0, 0], radius: 0.5, height: 0.45, lunge: 3.8, range: [2.3, 5.5], power: 1.15, poise: 1.1, by: 'jaw' }, 'It drops to all fours and bounds, the teeth last. Roll aside as its hands leave the ground, and it lands past you.'),
+    ghoul_bone: own('projectile', { windup: 48, range: [4.5, 11], power: 0.4, poise: 0.4, bolts: { speed: 11, radius: 0.26 }, by: 'hands', from: 'palmR' }, 'It claws a bone from the ground and hurls it. You hear it dig: turn, and step off the line of the throw.'),
+    // (its toll of the mind 0.35 of the roar's, 2026-12-02, Phase 3, the lead's call: at `RANK.afarGap`'s 10 s its packs of four and six take no
+    // more than 3% more of the mind than their old blows did, tests/foeAfar.test.ts; at the roar's whole toll, 8% more)
+    ghoul_glibber: own('roar', { windup: 40, active: 24, range: [2.4, 11], sanity: 0.35, by: 'head', from: 'mouth' }, 'Its meeping and glibbering take the mind, not the body. Put stone between you, or strike it while it cries.'),
+  },
+  // The reanimated corpse ("Herbert West—Reanimator"): "white and like a malformed ape or anthropomorphic fiend", "a watchman having been
+  // clawed to death", "it beat its head against the walls of a padded cell", "the steady rattling at the back door", "seized on Herbert West
+  // ... and tore him to pieces", "removing the stones quietly, one by one, from the centuried wall", "the most appalling and daemoniac
+  // succession of cries". One hand claws (the old sweep's job), both seize and tear past any guard (the old grab), both fists hammer as on a
+  // door and the head is beaten in after them; from afar it heaves a stone torn from a wall, and the scream of the dead takes the mind.
+  reanimated_corpse: {
+    corpse_claw: own('sweep', { windup: 20, active: 5, recovery: 22, power: 0.7, poise: 0.4, range: [0, 2.2], reach: 1.1, radius: 0.4, height: 0.65, arc: [55, -25], lunge: 0.3, by: 'handR' }, 'One hand claws down across you, quick and light: so it clawed the watchman. Guard it, or step back a pace.'),
+    corpse_seize: own('grab', { windup: 34, recovery: 44, power: 1.4, range: [0, 1.8], reach: 1.05, radius: 0.55, arc: [40, -40], lunge: 0.5, by: 'hands' }, 'Both arms reach to seize and tear, and no guard holds them. Roll away as its hands open.'),
+    corpse_batter: own('slam', { windup: 26, recovery: 8, power: 0.55, poise: 0.5, range: [0, 2.2], reach: 1, radius: 0.45, height: 0.55, lunge: 0.4, follow: 'corpse_batter_2', by: 'hands' }, 'It hammers both fists down as on a door, then beats its head into you. Guard the fists; roll the head.'),
+    corpse_batter_2: link('bite', { windup: 16, recovery: 40, power: 0.65, poise: 0.45, reach: 0.95, radius: 0.42, height: 0.8, arc: [0, 0], lunge: 0.5, by: 'head' }),
+    corpse_stone: own('projectile', { windup: 54, recovery: 40, power: 0.45, poise: 0.3, range: [2.2, 10], bolts: { speed: 8.5, radius: 0.34, lob: true }, by: 'hands', from: 'palmR' }, 'It wrenches a stone from the ground and heaves it high; it falls where you stood. Keep moving when you hear it.'),
+    corpse_scream: own('roar', { windup: 44, active: 30, range: [2, 10], sanity: 0.6, by: 'head', from: 'mouth' }, 'The scream of the dead takes the mind, not the body. Put a wall between you, or strike it while it screams.'),
+  },
+  // The cultist ("The Call of Cthulhu"; in the demo, of "A Tale of the Deep"), the swamp's worshipper as the tale has him (2026-12-03, the
+  // author's rule: the tale's words, not the painted robe or the field note's hooded man): "Void of clothing", "braying, bellowing and writhing
+  // about a monstrous ring-shaped bonfire"; they "leaped and twisted", "the ring of worshipers jumped and roared", their motion "from left to
+  // right in endless bacchanals"; "Animal fury and orgiastic license here whipped themselves to demoniac heights by howls and squawking
+  // ecstasies", then "a well-drilled chorus of hoarse voices would rise in singsong chant" the chant "Ph'nglui mglw'nafh Cthulhu R'lyeh
+  // wgah'nagl fhtagn"; at the raid "Wild blows were struck"; "Besides nameless rites and human sacrifices", "the oddly marred bodies of the
+  // helpless squatters". It holds nothing (2026-12-04, the author: "don't invent anything": the knife its sacrifices were thought to give it
+  // is gone, and the reaches with it): its "Wild blows" are its fists. The right fist swung across (the old sweep's job), both raised and
+  // clubbed down as at an altar, the rite's blows from left to right and back end in a leap and a fist driven down (the old chain), a wild
+  // rush bowls the investigator off their feet (the old lunge's job); from afar its frenzy's howling, and the chant. (The blows keep their
+  // names: a cut, a rite; the rush and the chant begin where its shorter blows leave off, 2.1 m.)
+  cthulhu_cultist: {
+    cultist_cut: own('sweep', { windup: 18, active: 5, recovery: 20, power: 0.9, poise: 0.5, range: [0, 2.1], reach: 0.95, radius: 0.38, height: 0.62, arc: [65, -35], lunge: 0.4, by: 'handR' }, 'Its fist comes across, wild and short. Guard it; there is little weight behind it.'),
+    cultist_offering: own('slam', { windup: 36, recovery: 36, power: 1.5, poise: 1, range: [0, 1.75], reach: 0.85, radius: 0.5, height: 0.7, by: 'handR' }, 'It raises both fists over its head and clubs them down, late and straight. Step aside, then strike.'),
+    cultist_rite: own('combo', { windup: 22, power: 0.8, poise: 0.6, range: [0, 2.2], reach: 1.05, radius: 0.45, arc: [-70, 50], lunge: 0.7, follow: 'cultist_rite_2', by: 'handR' }, 'Its rite turns left to right: a blow, a blow back, then a leap and a fist driven down. Guard the blows, roll the leap.'),
+    cultist_rite_2: link('combo_2', { windup: 16, power: 0.8, poise: 0.6, reach: 1.05, radius: 0.45, arc: [60, -70], lunge: 0.5, follow: 'cultist_rite_3', by: 'handR' }),
+    cultist_rite_3: link('combo_3', { windup: 30, recovery: 38, power: 1.5, poise: 1.3, reach: 1.1, radius: 0.6, height: 0.45, lunge: 1.6, by: 'handR' }, 'The rite ends in a leap and a fist driven down, a breath late. Roll as it leaves the ground, then strike as it lands.'),
+    cultist_jostle: own('lunge', { windup: 30, power: 1, poise: 1, range: [2.1, 5.5], reach: 1, radius: 0.5, height: 0.6, arc: [0, 0], lunge: 3.4, push: 1.6, by: 'chest' }, 'It runs at you shoulder first, to jostle you off your feet. Roll aside as it starts its run.'),
+    cultist_chant: own('roar', { windup: 46, active: 36, range: [2.1, 12], sanity: 0.75, by: 'head', from: 'mouth' }, 'The chant it cannot pronounce takes the mind. Put a wall between you, or cut it short.'),
+    cultist_howl: own('roar', { windup: 42, active: 20, recovery: 30, range: [4, 12], sanity: 0.4, by: 'head', from: 'mouth' }, 'It howls in its frenzy, and the mind reels. You hear it bellow first: put stone between you, or strike it as it howls.'),
+  },
+  // The Exham troglodyte ("The Rats in the Walls"): "mostly lower than the Piltdown man in the scale of evolution, but in every case
+  // definitely human", "primitive semi-apedom", "The quadruped things—with their occasional recruits from the biped class—had been kept in
+  // stone pens", "All the bones were gnawed, mostly by rats, but somewhat by others of the half-human drove", the skeletons "in postures of
+  // daemoniac frenzy"; and Delapore, gone down to what his line was, found "crouching in the blackness over the plump, half-eaten body of
+  // Captain Norrys", babbling "Ungl . . . nngl . . . rrrlh . . . chchch". It gnaws from all fours (the old bite), seizes and drags its prey
+  // down to feed (the old grab), flails in a frenzy and falls on its prey with its teeth (its chain); from afar it lobs a skull from the
+  // bone-heaps, and gibbers in the speech its kind has lost.
+  exham_troglodyte: {
+    trog_gnaw: own('bite', { recovery: 24, power: 0.85, poise: 0.4, range: [0, 2], reach: 1, radius: 0.38, height: 0.35, arc: [25, -25], lunge: 0.5, by: 'jaw' }, 'It gnaws low and quick from all fours, as the drove gnawed the bones of its pens. Guard low, or step back a pace.'),
+    trog_drag: own('grab', { windup: 32, recovery: 44, power: 1.4, poise: 0.55, range: [0, 1.8], reach: 1, radius: 0.5, height: 0.45, arc: [60, -20], lunge: 0.6, by: 'hands' }, 'It seizes and drags you down to feed, and no guard holds it. Roll away as its arms open.'),
+    trog_frenzy: own('sweep', { recovery: 8, power: 0.55, poise: 0.4, range: [0, 2], reach: 1.1, radius: 0.45, height: 0.55, arc: [45, -70], follow: 'trog_frenzy_2', by: 'hands' }, 'In its frenzy it flails both arms down, then falls on you with its teeth. Guard the arms, and roll the fall.'),
+    trog_frenzy_2: link('bite', { recovery: 36, power: 0.6, poise: 0.45, reach: 1, radius: 0.42, height: 0.4, arc: [0, 0], lunge: 0.9, by: 'jaw' }),
+    trog_gibber: own('roar', { windup: 48, active: 18, recovery: 32, range: [2, 9], sanity: 0.5, by: 'head', from: 'mouth' }, 'It gibbers in the speech its kind has lost, and the mind goes with it. Put stone between you, or strike it quiet.'),
+    trog_skull: own('projectile', { windup: 44, recovery: 42, power: 0.4, poise: 0.3, range: [2, 9], bolts: { speed: 8, radius: 0.3, lob: true }, by: 'handR', from: 'palmR' }, 'It lobs a gnawed skull from the heaps; it comes down where you stood. Keep moving and it falls behind you.'),
+  },
+  // The Deep One ("The Shadow over Innsmouth"; docs/creature_models/deep_one.md, decided 2026-12-07, Phase 9): "their long paws were webbed",
+  // "They hopped irregularly, sometimes on two legs and sometimes on four", "the bobbing heads and flailing arms", "Them things liked human
+  // sacrifices", "croaking, baying voices". One long paw rakes across (the old sweep's job), both seize and it hops back toward the water
+  // with what they hold, both arms flail down and it comes down on all four onto its prey, it hops in on all four to close (the old lunge's
+  // job); from afar a gout of sea-water from the wide mouth (invented, kin to Mother Hydra's), and it bays.
+  deep_one: {
+    deep_rake: own('sweep', { windup: 18, active: 5, recovery: 22, power: 0.6, poise: 0.4, range: [0, 2.3], reach: 1.3, radius: 0.4, height: 0.55, arc: [55, -30], lunge: 0.3, by: 'handR' }, 'One long webbed paw rakes across from its crouch, the claws first. Guard it, or step back a pace.'),
+    deep_drag: own('grab', { windup: 32, active: 6, recovery: 44, power: 1.2, poise: 0.55, range: [0, 1.8], reach: 1, radius: 0.5, height: 0.5, arc: [40, -40], leap: 0.9, by: 'hands' }, 'Both paws seize, and it hops back toward the water with what they hold. No guard holds it: roll as the paws go wide.'),
+    deep_flail: own('combo', { windup: 22, recovery: 8, power: 0.4, poise: 0.4, range: [0, 2.2], reach: 1.05, radius: 0.45, height: 0.6, arc: [45, -45], lunge: 0.4, follow: 'deep_flail_2', by: 'hands' }, 'Both arms flail down at you, then it hops in and comes down on all four. Guard the arms, and roll the fall.'),
+    deep_flail_2: link('combo_3', { windup: 24, recovery: 36, power: 0.6, poise: 0.6, reach: 1, radius: 0.55, height: 0.35, arc: [0, 0], lunge: 1.3, by: 'hands' }),
+    deep_hop: own('lunge', { windup: 30, active: 10, recovery: 34, power: 0.9, poise: 0.9, range: [2.1, 5.2], reach: 1, radius: 0.5, height: 0.45, arc: [0, 0], lunge: 3.4, by: 'hands' }, 'It drops to all four and hops at you, the paws first. Roll aside as it gathers itself.'),
+    deep_gout: own('projectile', { windup: 40, recovery: 40, power: 0.3, poise: 0.3, range: [2, 9], bolts: { speed: 9, radius: 0.28, lob: true }, by: 'jaw', from: 'mouth' }, 'Its throat swells and the gills stand out: a gout of sea-water follows. Keep moving and it falls behind you.'),
+    deep_bay: own('roar', { windup: 44, active: 22, recovery: 30, range: [2, 9], sanity: 0.45, by: 'head', from: 'mouth' }, 'It throws its head back and bays, and the mind reels. Put stone between you, or strike it as it bays.'),
+  },
+  // The Innsmouth hybrid ("The Shadow over Innsmouth": Joe Sargent, and the town's hunt; docs/creature_models/innsmouth_hybrid.md): hands
+  // "large and heavily veined", the fingers "curl closely into the huge palm"; "lanterns bobbing in the darkness"; at the door "a firm knock",
+  // "with growing insistence", then "a violent battering"; "croaking and jabbering in some hateful guttural patois". The curled hand swung
+  // across (the old sweep's job), both large hands close on the prey (the old grab), two knocks of the fist and its weight thrown in at the
+  // shoulder (the old chain); from afar a lantern flung (the throw invented), and its jabbering.
+  innsmouth_hybrid: {
+    hybrid_cuff: own('sweep', { windup: 18, active: 5, recovery: 22, power: 0.9, poise: 0.6, range: [0, 3], reach: 1.15, radius: 0.42, height: 0.62, arc: [60, -35], lunge: 0.8, by: 'handR' }, 'The huge hand swings across, the short fingers curled into the palm. Guard it; it is quick, not heavy.'),
+    hybrid_seize: own('grab', { windup: 32, active: 6, recovery: 44, power: 1.4, poise: 0.6, range: [0, 1.8], reach: 1, radius: 0.55, height: 0.6, arc: [35, -35], lunge: 0.4, by: 'hands' }, 'Both large hands close on you, and no guard holds them. Roll away as they rise.'),
+    hybrid_knock: own('combo', { windup: 22, recovery: 6, power: 0.7, poise: 0.6, range: [0, 3], reach: 1.1, radius: 0.42, height: 0.65, arc: [10, -10], lunge: 1, follow: 'hybrid_knock_2', by: 'handR' }, 'Two firm knocks of the fist, then its whole weight at the shoulder. Guard the knocks, and roll the battering.'),
+    hybrid_knock_2: link('combo_2', { windup: 16, recovery: 8, power: 0.7, poise: 0.6, reach: 1.1, radius: 0.42, height: 0.65, arc: [10, -10], lunge: 0.4, follow: 'hybrid_batter', by: 'handR' }),
+    hybrid_batter: link('combo_3', { windup: 30, recovery: 38, power: 1.4, poise: 1.4, reach: 1, radius: 0.6, height: 0.6, arc: [0, 0], lunge: 1.2, push: 1.2, by: 'chest' }, 'The knocking turns to a battering: its whole weight comes in at the shoulder, a breath late. Roll it, then strike.'),
+    hybrid_lantern: own('projectile', { windup: 48, recovery: 40, power: 0.4, poise: 0.3, range: [3, 9], bolts: { speed: 8.5, radius: 0.28, lob: true }, by: 'handL', from: 'palmL' }, 'It swings a lantern back and flings it underhand; it comes down where you stood. Keep moving and it falls behind you.'),
+    hybrid_jabber: own('roar', { windup: 44, active: 20, recovery: 30, range: [3, 9], sanity: 0.4, by: 'head', from: 'mouth' }, 'It croaks and jabbers in its guttural patois, and the mind goes with it. Put stone between you, or strike it quiet.'),
+  },
+  // The priest of the Esoteric Order of Dagon ("The Shadow over Innsmouth"; docs/creature_models/dagon_priest.md): "robed, shambling form",
+  // "humped, tiaraed", "almost hopping"; "the haowlin' night arter night from the churches an' Order o' Dagon Hall"; Obed's "thingumajig made
+  // aout o' lead" that "ud bring up the fish things", dropped "with the right kind o' prayers an' sech". The tale gives it no blow of the
+  // body: its close blows are invented and light (a paw out of the sleeve, a humped hop, the sleeves and a bow of the tiara's peak). From
+  // afar the lead charm dropped with prayers brings up a Deep One and takes a little of the mind (decided 2026-12-07, Phase 9, §15), the
+  // Order's howling, and the rite, the sea rising under the feet, in place of the old bolt the tale does not give. (`order_*`: `priest_*` is
+  // the Leng high priest's.)
+  dagon_priest: {
+    order_paw: own('sweep', { windup: 18, active: 5, recovery: 22, power: 0.5, poise: 0.4, range: [0, 2.2], reach: 1.1, radius: 0.38, height: 0.6, arc: [50, -30], lunge: 0.3, by: 'handR' }, 'A webbed paw sweeps out of the wide sleeve. It is light: guard it, or step back.'),
+    order_hop: own('slam', { windup: 30, active: 5, recovery: 34, power: 0.9, poise: 0.9, range: [0, 3], reach: 1.1, radius: 0.6, height: 0.4, arc: [0, 0], lunge: 1, by: 'robe' }, 'It crouches and hops onto you, the robes flung out. Step aside as it crouches, then strike.'),
+    order_sleeves: own('combo', { windup: 22, recovery: 8, power: 0.45, poise: 0.4, range: [0, 3], reach: 1.05, radius: 0.48, height: 0.6, arc: [40, -40], lunge: 0.9, follow: 'order_bow', by: 'hands' }, 'Both robed arms come down over you, then it bows and drives the tiara\'s peak in. Guard the arms, and roll the bow.'),
+    order_bow: link('combo_3', { windup: 26, recovery: 36, power: 0.65, poise: 0.6, reach: 1, radius: 0.5, height: 0.55, arc: [0, 0], lunge: 0.6, by: 'tiara' }, 'Its bow ends its blows: the tiara\'s peak driven down, a breath late. Roll it, then strike its back.'),
+    order_call: own('summon', { windup: 48, active: 1, recovery: 34, range: [3, 10], sanity: 0.3, by: 'handR', from: 'palmR' }, 'It drops its lead charm and prays; a Deep One comes up where it falls. Strike while it prays, or make ready for two.'),
+    order_chant: own('roar', { windup: 46, active: 30, recovery: 30, range: [3, 10], sanity: 0.6, by: 'head', from: 'mouth' }, 'The Order\'s howling takes the mind. Put a wall between you, or strike the singer quiet.'),
+    order_rite: own('great_mark', { windup: 44, recovery: 40, power: 0.6, poise: 0.6, range: [3, 10], marks: { delay: 50, radius: 1.4 }, by: 'handR' }, 'It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.'),
+  },
+  // The rat swarm ("The Rats in the Walls"): "the lean, filthy, ravenous army which had swept all before it and devoured fowl, cats, dogs,
+  // hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic rats",
+  // "scampering and milling", "stampeding". A swarm: its jaws are one blow (the old bite), struck again and again as it floods over
+  // its prey; nothing more is forced on it (tests/foeMovesets.test.ts, its exception).
+  rat_swarm: {
+    rats_devour: own('bite', { active: 8, recovery: 18, power: 0.85, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.6, arc: [40, -40], lunge: 0.8, by: 'jaw' }, 'Lean jaws gnaw as the swarm runs over your feet. Roll out of it, and strike while it mills.'),
+  },
+  // The moon-bog wraith ("The Moon-Bog"): "strange airy beings in white, half-indeterminate in nature", "Half gliding, half floating in the air,
+  // the white-clad bog-wraiths were slowly retreating toward the still waters", "Their waving translucent arms, guided by the detestable
+  // piping of those unseen flutes, beckoned in uncanny rhythm", and "a throng of lurching laborers who followed doglike with blind, brainless,
+  // floundering steps"; "The flutes piped horribly"; the laborers "vanished amidst a tiny vortex of unwholesome bubbles" and "sank heavily out
+  // of sight in that sullen pool". It works on the mind from where it is: its flutes pipe (the old roar), its arms beckon and the body follows
+  // them, and it draws under only one who comes into its arms (the old grab); nothing more is forced on it (its exception).
+  moon_bog_wraith: {
+    wraith_pipes: own('roar', { windup: 40, active: 14, range: [3, 12], sanity: 1, by: 'veil', from: 'face' }, 'Its flutes pipe and the mind follows them. Put stone between you, or strike it while it pipes.'),
+    wraith_beckon: own('roar', { windup: 44, active: 40, range: [3, 11], sanity: 0.9, pull: { speed: 2.4, range: 11 }, by: 'arms', from: 'face' }, 'Its arms beckon, and the body follows them to the water. Walk away against it: it cannot hold one who keeps walking.'),
+    wraith_drown: own('grab', { windup: 38, active: 10, recovery: 44, power: 1.35, poise: 0.55, range: [0, 2], reach: 1, radius: 0.6, height: 0.45, arc: [60, -60], by: 'arms' }, 'Come into its arms and they close and draw you under; no guard holds them. Roll back out as they rise.'),
+  },
+} as const satisfies OwnTable;

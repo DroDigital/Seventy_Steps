@@ -19,7 +19,7 @@ export const DE_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Die Priester des Ordens tragen die Tiara aus der Kirche am New Church Green und singen hinter einer Wand aus anderen. Tötet den Sänger, und das Lied geht weiter.",
   },
   cthulhu_cultist: {
-    "A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Mann mit Kapuze, einem Stein in der Tasche und einem Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, bare-fisted, with a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Anbeter aus dem Ring, der um das Sumpffeuer springt: nackt, grau verkrustet vom Schlamm des Morasts und geschwärzt vom Ruß des Feuers, mit bloßen Fäusten und einem Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
     ...(__DEMO__
       ? { "Cultist": "Kultist", "A Tale of the Deep": "Eine Geschichte aus der Tiefe" }
       : {
@@ -99,7 +99,7 @@ export const DE_CREATURES: StoryTable = {
   reanimated_corpse: {
     "Reanimated Corpse": "Wiederbelebte Leiche",
     "Herbert West—Reanimator": "Herbert West – der Wiedererwecker",
-    "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without minding. Fire ends it.": "Wests Werk: ein Körper, durch ein Serum zum Gehen gebracht, das frischere Ware vorzog. Er schlägt ohne Gefühl zu und verwest, ohne sich daran zu stören. Feuer macht ihm ein Ende.",
+    "West's work: a dead man brought back when not quite fresh enough. White and stooped like a malformed ape, it is voiceless, savage, and sometimes hungry. Fire ends it.": "Wests Werk: ein Toter, zurückgeholt, als er nicht mehr ganz frisch genug war. Weiß und gebückt wie ein missgestalteter Affe, stumm, wild und manchmal hungrig. Feuer macht ihm ein Ende.",
   },
   martense_degenerate: {
     "Martense Degenerate": "Entarteter Martense",
@@ -109,12 +109,12 @@ export const DE_CREATURES: StoryTable = {
   exham_troglodyte: {
     "Exham Priory Troglodyte": "Troglodyt von Exham Priory",
     "The Rats in the Walls": "Die Ratten im Gemäuer",
-    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: pale, grey-eyed, and long since unable to say what they descend from.": "Unter Exham Priory sind die Keller und die Ratten eine einzige Geschichte. Diese hier sind es, was die Ratten bewachten: bleich, grauäugig und längst nicht mehr fähig zu sagen, wovon sie abstammen.",
+    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: men gone on all fours, fattened in the pens, pale and fungous, grey-eyed, and long since unable to say what they descend from.": "Unter Exham Priory sind Keller und Ratten eine Geschichte. Dies bewachten die Ratten: Menschen auf allen vieren, in den Pferchen gemästet, bleich und pilzig, grauäugig und längst nicht mehr fähig zu sagen, wovon sie abstammen.",
   },
   rat_swarm: {
     "Rat Swarm": "Rattenschwarm",
     "The Rats in the Walls": "Die Ratten im Gemäuer",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Hundert kleine Füße, die in einer Woge auf euch zulaufen, und hundert kleine Stimmen, die gar nichts sagen. Feuer treibt sie zurück; eine tief gehaltene Laterne teilt sie.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their army devoured fowl, cats, dogs, hogs and sheep, and men besides.": "Riesige Ratten, mager, schmutzig und ausgehungert, die übereinander wimmeln und sich auf alles ergießen, was noch steht. Ihr Heer verschlang Geflügel, Katzen, Hunde, Schweine und Schafe, und Menschen dazu.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Geflügelter Mischling",
@@ -124,7 +124,7 @@ export const DE_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Mondmoor-Gespenst",
     "The Moon-Bog": "Das Mondmoor",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Die Gespenster des Mondmoors: die Gestalten, die das Mondlicht über einem ertrunkenen Dorf annimmt. Stahl geht durch sie hindurch; Licht nicht. Sie nehmen den Geist vor dem Körper.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, their translucent arms beckoning to the piping of unseen flutes; those who follow go down into the bog. They take the mind before the body.": "Die Gespenster des Mondmoors: luftige Gestalten in Weiß, halb unbestimmt, deren durchscheinende Arme zum Pfeifen ungesehener Flöten winken; wer ihnen folgt, versinkt im Moor. Sie nehmen den Geist vor dem Körper.",
   },
   being_of_ib: {
     "Being of Ib": "Wesen aus Ib",

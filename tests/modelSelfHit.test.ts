@@ -1,0 +1,55 @@
+/**
+ * Nothing passes through its own body (docs/CREATURE_MODELS.md §12). tools/creatures/build.py measures every frame of every clip of a
+ * creature's model with the gate of tools/creatures/selfhit.py and writes what it found in the file's meta (`selfHit`), beside the
+ * digest of the bytes it measured: here every shipped model was measured by the gate as it now stands, on the very bytes it ships,
+ * and no two of its parts pass into each other past the gate's depth on any frame, but for a touch too brief and shallow to be seen in
+ * play (`BRIEF`, `BRIEF_DEPTH`: a note, 2026-12-06).
+ */
+
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const DIR = join(ROOT, 'public', 'creatures', 'models');
+const GATE = ['selfhit.py', 'hitsay.py'].map((f) => readFileSync(join(ROOT, 'tools', 'creatures', f), 'utf8')).join('\n'); // (the measure; what it is judged as)
+const constant = (name: string): number => Number(new RegExp(`^${name} = ([0-9.]+)`, 'm').exec(GATE)?.[1]);
+
+interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: { parts: string[]; depth: number; worst: number } }
+
+/** The container's meta and the blob after it (tools/creatures/s7m.py `pack`: magic, version, the meta's length, the meta, the blob). */
+function open(bytes: Buffer): { meta: { selfHit?: SelfHit }; blob: Buffer } {
+  expect(bytes.subarray(0, 4).toString('latin1')).toBe('S7CM');
+  const length = bytes.readUInt32LE(8);
+  return { meta: JSON.parse(bytes.subarray(12, 12 + length).toString('utf8')), blob: bytes.subarray(12 + length) };
+}
+
+const files = readdirSync(DIR).filter((f) => f.endsWith('.s7m')).sort();
+
+describe('no creature passes through its own body', () => {
+  it('the gate names its version and its depth, and there are models to hold to it', () => {
+    expect(constant('VERSION')).toBeGreaterThan(0);
+    expect(constant('DEPTH')).toBeGreaterThan(0);
+    expect(constant('DEPTH')).toBeLessThanOrEqual(0.02);
+    expect(constant('CLOTH_DEPTH'), 'cloth gives, but no further than a fold of it (docs/CREATURE_MODELS.md, Brief: motion)').toBeLessThanOrEqual(0.05);
+    expect(files.length).toBeGreaterThan(0);
+  });
+
+  it.each(files)('%s was measured on its own bytes by the gate as it stands, and is clear', (file) => {
+    const { meta, blob } = open(Buffer.from(readFileSync(join(DIR, file))));
+    const hit = meta.selfHit;
+    expect(hit, 'built by build.py, which measures it').toBeDefined();
+    expect(hit!.version, 'measured by the gate as it stands (build.py again)').toBe(constant('VERSION'));
+    expect(hit!.depth).toBe(constant('DEPTH'));
+    expect(hit!.digest, 'the bytes it ships are the bytes that were measured').toBe(createHash('sha256').update(blob).digest('hex').slice(0, 16));
+    expect(hit!.faults, 'check.py names each clip, frame and pair of parts').toEqual([]);
+    const brief = constant('BRIEF_DEPTH'); // (past its limit only for a frame or two, too short and shallow to be seen in play: a note)
+    expect(hit!.worst).toBeLessThanOrEqual(hit!.depth * brief);
+    if (hit!.cloth) { // what it names as cloth, a limb may press as far as the gate lets cloth give, and no further
+      expect(hit!.cloth.depth).toBe(constant('CLOTH_DEPTH'));
+      expect(hit!.cloth.worst).toBeLessThanOrEqual(hit!.cloth.depth * brief);
+    }
+  });
+});

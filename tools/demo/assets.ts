@@ -5,7 +5,9 @@
  *   - every recorded sound (public/audio): the sample sets name them whole, and none of them is the story's;
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
- *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py).
+ *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
+ *   - the baked 3D model of each creature the demo keeps that has one (public/creatures/models/<roster id>.s7m: docs/CREATURE_MODELS.md),
+ *     and of no other: a model's file is named for the creature it is.
  * Left out: every CREDITS.md (their texts name what the full game holds), the source indexes, the full atlases.
  * Paths are relative to the build's root, with forward slashes.
  */
@@ -32,6 +34,9 @@ const TITLE = 'music/subterranean-pulse.mp3';
 
 /** The creature art the demo's own atlases hold, under tools/demo/art (tools/demo/pack_art.py). */
 export const ART_ROOT = 'tools/demo/art';
+
+/** Where the creatures' baked models are, under public/ and under a build's root. */
+const MODELS = 'creatures/models';
 
 /** What the demo ships: its files (paths under the build's root, as they are written), and the voice index it writes. */
 export interface DemoShip {
@@ -69,11 +74,12 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     'voice/index.json',
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
+    ...KEEP.entities.filter((id) => existsSync(join(pub, MODELS, `${id}.s7m`))).map((id) => `${MODELS}/${id}.s7m`),
   ];
   return { files, voiceIndex };
 }
 
 /** Where a shipped file is copied from (under the build's root). `voice/index.json` is written from the voice index, not copied. */
 export function sourceOf(root: string, file: string): string {
-  return file.startsWith('creatures/') ? join(root, ART_ROOT, file) : join(root, 'public', file);
+  return file.startsWith('creatures/') && !file.startsWith(`${MODELS}/`) ? join(root, ART_ROOT, file) : join(root, 'public', file);
 }

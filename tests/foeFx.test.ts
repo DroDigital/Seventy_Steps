@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { emptyInput } from '../src/core/input';
 import { BOSS_ATTACK_THEME } from '../src/data/bossAttackTheme';
-import { MARKS, type FoeBlow, type Mark } from '../src/data/foeBlows';
+import { FOE_BLOWS, MARKS, type FoeBlow, type Mark } from '../src/data/foeBlows';
 import { FLASH_LIGHTS, FOE_FX } from '../src/data/fxTuning';
 import { ENTITIES } from '../src/data/registry';
 import { isQuiet, isThemed } from '../src/render/attackLook';
@@ -145,8 +145,8 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
   });
 
   it('a rake creature\'s bite is three strokes laid one after another, and a creature with a seed blow is drawn in it', () => {
-    const bite = rig('ghoul');
-    bite.swing(bite.foe, 'bite');
+    const bite = rig('ghoul', FOE_BLOWS.ghoul); // (its creature's line: since 2026-12-02 each of the ghoul's own attacks has a line of its own, data/foeBlows.ts OWN_BLOWS)
+    bite.swing(bite.foe, 'ghoul_snap');
     bite.update();
     const first = bite.spawned.filter((p) => p.shape === 'crescent').length;
     bite.settle();
@@ -155,7 +155,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
     expect(bite.spawned.filter((p) => p.shape !== 'crescent' && p.shape !== 'trace').every((p) => p.shape === 'wisp'), 'spores rise').toBe(true);
     expect(bite.spawned.filter((p) => p.shape === 'trace').length, 'and a faint wake behind its lunge').toBeLessThanOrEqual(FOE_FX.wake.pieces);
     expect(bite.spawned.length).toBeLessThanOrEqual(FOE_FX.strike.marks + FOE_FX.strike.thrustSpecks + FOE_FX.wake.pieces + 1); // (the stamp, its specks and the wake)
-    const sweep = rig('deep_one');
+    const sweep = rig('man_of_leng', { mark: 'crescent', tempo: 'drag', matter: 'brine', hues: HUES }); // (2026-12-07: the deep one's blows are its own now)
     sweep.swing(sweep.foe, 'sweep');
     sweep.update();
     expect(sweep.spawned, 'a sweep is laid along its tip as it goes, a stroke at a time').toHaveLength(1);
@@ -232,7 +232,7 @@ describe('the faults the review found (round 90)', () => {
   });
 
   it('a sweep that is not a stroke stamps its mark once even if the picture never saw the middle of the blow', () => {
-    const { g, c, foe, spawned, swing, update, settle } = rig('deep_one', blowOf('swirl'));
+    const { g, c, foe, spawned, swing, update, settle } = rig('man_of_leng', blowOf('swirl'));
     swing(foe, 'sweep');
     update();
     const a = c.actor.get(foe)!;
@@ -316,7 +316,7 @@ describe('a slow heavy blow glints once before it falls (round 59, now the mark 
 
 describe('a caster draws a few motes and a mark, not a storm (round 90)', () => {
     it('a projectile, whole, is a third of what it was or less, with no scar and no flash, only small short lights, and a bolt\'s trail leaves a smear every third frame at most', () => {
-    const g = createGame({ creature: 'dagon_priest' });
+    const g = createGame({ creature: 'venusian_man_lizard' }); // (2026-12-07: the priest's bolt became its rite)
     const c = g.ecs.c;
     const foe = [...c.actor.keys()].find((k) => k !== g.player.id && c.dread.has(k))!;
     c.brain.delete(foe);
@@ -351,19 +351,20 @@ describe('a caster draws a few motes and a mark, not a storm (round 90)', () => 
   });
 
   it('a summoning is a few rising motes, with no sigil on the ground; a teleport two swirls; a roar a few motes', () => {
-    for (const [creature, move] of [['dagon_priest', 'summon'], ['kn_yan_dweller', 'teleport'], ['dagon_priest', 'roar']] as const) {
+    for (const [creature, move] of [['dagon_priest', 'order_call'], ['kn_yan_dweller', 'teleport'], ['dagon_priest', 'order_chant']] as const) {
       const { g, c, foe, spawned, decals, update } = rig(creature);
       place(g, g.player.id, c.transform.get(foe)!.pos.x, c.transform.get(foe)!.pos.z + 5, Math.PI);
       const a = c.actor.get(foe)!;
       startMove(a, move);
       const length = moveDef(a)!.frames + 30;
       for (let f = 0; f < length; f++) {
+        for (const k of [...c.brain.keys()]) c.brain.delete(k); // (2026-12-07: what it summons stands still while it is counted)
         stepGame(g, emptyInput());
         update(1);
       }
       expect(spawned.length, move).toBeGreaterThan(0);
       expect(spawned.length, move).toBeLessThanOrEqual(FOE_FX.gather.motes + FOE_FX.summon.motes + FOE_FX.pulse.motes + 6);
-      if (move === 'summon') expect(decals).not.toContain('sigil');
+      if (move === 'order_call') expect(decals).not.toContain('sigil');
       if (move === 'teleport') expect(spawned.filter((p) => p.shape === 'arc').length).toBe(2);
       expect(decals.filter((d) => d === 'scar' || d === 'slash'), move).toEqual([]);
       lightsAreSmall();
@@ -405,7 +406,7 @@ describe('a crowd is thinned (round 90)', () => {
     fx.update(0);
     for (const f of foes) {
       const a = c.actor.get(f)!;
-      startMove(a, 'bite');
+      startMove(a, 'ghoul_snap');
       a.frame = moveDef(a)!.hit!.window[0];
       g.events.emit('Swung', { entity: f, at: { ...c.transform.get(f)!.pos }, yaw: c.transform.get(f)!.yaw });
       g.events.emit('Hit', { attacker: f, target: g.player.id, outcome: 'hit', damage: 12 });

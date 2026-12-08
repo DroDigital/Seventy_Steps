@@ -1,0 +1,58 @@
+"""
+A soft body's morphs (docs/CREATURE_MODELS.md, "The formats": `morphs`): offsets of its skin from the rest pose, weighted by a clip's
+`morph_<name>` channels (keykit.py: tracks of kind `morph`, their `bone` the morph's index) and added before the skinning in the game
+(shaders/skin.ts). A creature's module gives `MORPHS`, a name to a function of the rest pose's points, their normals, the names of
+the four bones on each and their weights (N, 4), in its order (four at most: the shader takes four at once). The offsets are made again for each level of detail
+from the same function, so a seam's two vertices (one point, one normal) move as one.
+
+In the file each morph is, for each level, the vertices it moves and their offsets as 16-bit numbers of a scale: sparse, a vertex the
+morph leaves where it is not stored. The game's reader is src/render/models/modelMorphs.ts; keep the two in step.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+import motion
+
+MOST = 4  # morphs at once in the shader (one texel of weights a row)
+LEAST = 1e-4  # metres: an offset under this is no offset
+
+
+def dense(mod, sk, lod):
+    """Each morph's offset of every vertex of a level, (N, 3), in `MORPHS`' order."""
+    table = getattr(mod, 'MORPHS', {})
+    assert len(table) <= MOST, f'at most {MOST} morphs'
+    if not table:
+        return []
+    bones, w = np.array(sk.names)[np.asarray(lod['bi'], int)], np.asarray(lod['bw'], float)
+    p, n = np.asarray(lod['pos'], float), np.asarray(lod['nrm'], float)
+    return [np.asarray(fn(p, n, bones, w), float).reshape(len(p), 3) for fn in table.values()]
+
+
+def block(blob, mod, sk, lods):
+    """The meta's `morphs`: [{name, lods: [{n, idx, d, scale}]}], the arrays into the blob."""
+    import s7m
+    out = []
+    per_lod = [dense(mod, sk, l) for l in lods]
+    for i, name in enumerate(getattr(mod, 'MORPHS', {})):
+        levels = []
+        for offsets in per_lod:
+            d = offsets[i]
+            idx = np.nonzero(np.abs(d).max(1) > LEAST)[0]
+            scale = float(max(np.abs(d[idx]).max() if len(idx) else 0.0, 1e-6))
+            levels.append({'n': int(len(idx)), 'scale': scale, 'idx': blob.add(idx.astype('<u2')),
+                           'd': blob.add(np.round(d[idx] / scale * 32767.0).astype('<i2'))})
+        out.append({'name': name, 'lods': levels})
+    return out
+
+
+def weights(mod, clip, frames):
+    """A clip's morph weights on each frame, (F, M): its `morph_<name>` channels (0 where it keys none)."""
+    names = list(getattr(mod, 'MORPHS', {}))
+    w = np.zeros((frames, len(names)))
+    for f in range(frames):
+        ch = motion.channels(mod, clip, f)
+        for i, name in enumerate(names):
+            w[f, i] = float(np.asarray(ch.get('morph_' + name, 0.0)).ravel()[0])
+    return w
