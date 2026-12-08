@@ -388,6 +388,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'slot.level': "niveau {n}",
   'slot.journey': "voyage {n}",
   'slot.newer': "créée par une version plus récente du jeu : mettez-le à jour pour continuer",
+  'slot.unreadable': 'endommagée, et sans copie de secours pour la réparer',
   'hint.move': "Déplacez-vous avec {move} et regardez avec {look}. {dodge} esquive ; maintenu, vous courez.",
   'hint.lead': "La clé de laiton sur la mini-carte marque où mène l’histoire. Le journal ({journal}) dit quoi y faire, et garde chaque conseil reçu dans son Guide de terrain.",
   'hint.fight': "{light} frappe ({heavy} : un coup lourd). {block} pare et annule un coup qui n’a pas encore porté ; {parry} pare au bon moment. {lock} verrouille la cible.",

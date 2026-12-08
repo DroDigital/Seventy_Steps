@@ -42,7 +42,11 @@ export function browserStore(): SaveStore | null {
       return old;
     },
     setItem: (key, value) => files.set(key, value), // false when the shell could not write the file
-    removeItem: (key) => void (files.remove(key), local?.removeItem(key)),
+    removeItem: (key) => {
+      const removed = files.remove(key); // false when the shell could not remove the file
+      local?.removeItem(key);
+      return removed;
+    },
   };
 }
 

@@ -407,6 +407,7 @@ export const EN = {
   'slot.level': "level {n}",
   'slot.journey': "journey {n}",
   'slot.newer': "made by a newer version of the game: update to go on",
+  'slot.unreadable': 'damaged, and no backup to mend it from',
   // hints for a new investigator
   'hint.move': 'Move with {move} and look with {look}. {dodge} dodges; hold it to run.',
   'hint.lead': 'The brass key on the minimap marks where the story leads. The Journal ({journal}) says what to do there, and keeps every hint you are given in its Field Guide.',

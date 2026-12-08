@@ -328,7 +328,7 @@ describe('the borrowed reins', () => {
     delete s.mount;
     expect(parseSave(JSON.stringify(s))).not.toBe(null);
     expect(createWorldGame({ save: s }).player.mount.selected).toBe('grey');
-    expect(parseSave(JSON.stringify({ ...s, mount: 'forged' }))).toBe(null);
+    expect(parseSave(JSON.stringify({ ...s, mount: 'forged' }))!.mount).toBeUndefined(); // a mount the game does not have is not kept (2026-12-08: it no longer voids the run)
   });
 
   it('offers only the included Chariot and optional Brassbound Motor Car with no prices or Spectral Chariot copy in any language', () => {

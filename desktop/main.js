@@ -204,8 +204,12 @@ ipcMain.on('desktop:store-set', (e, key, value) => {
   }
 });
 ipcMain.on('desktop:store-remove', (e, key) => {
-  rmSync(keyFile(key), { force: true });
-  e.returnValue = true;
+  try {
+    rmSync(keyFile(key), { force: true });
+    e.returnValue = true;
+  } catch {
+    e.returnValue = false; // it is still there (locked, or a folder that may not be written): the game is told, and goes on
+  }
 });
 ipcMain.handle('desktop:fullscreen', (e, on) => BrowserWindow.fromWebContents(e.sender)?.setFullScreen(!!on));
 ipcMain.handle('desktop:is-fullscreen', (e) => !!BrowserWindow.fromWebContents(e.sender)?.isFullScreen());
