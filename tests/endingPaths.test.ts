@@ -89,6 +89,7 @@ function lead(g: Game, at: string) {
   expect(briefLine(l!.goal, sealsBroken(g)), at).not.toMatch(/[{}]|undefined/);
   if (l!.goal.kind !== 'seals') expect(goalPlace(l!.goal), `${at}: the lead has no place`).not.toBeNull();
   if (l!.goal.kind === 'slay') expect(bossAwake(g, l!.goal.boss), `${at}: leads to ${l!.goal.boss}, which still sleeps`).toBe(true);
+  if (l!.goal.kind === 'slay') expect(g.overworld!.slain.has(`boss:${l!.goal.boss}`), `${at}: leads to ${l!.goal.boss}, already slain`).toBe(false);
   return l!;
 }
 
@@ -147,6 +148,26 @@ describe('the story walked in several orders: the next step is always told, and 
     const l = lead(g, 'at the Court');
     expect(l.goal).toEqual({ kind: 'ending' });
     expect(l.at).toEqual(goalPlace({ kind: 'ending' })); // (in the Court at the Centre itself, so the lead is the sign itself)
+  });
+
+  it('with the Crawling Chaos put down before Azathoth: the lead stays on Azathoth, and his own stage closes as it falls', () => {
+    const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 4), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    expect(stageOf(g, 'silver_key')).toBe(2); // (an optional stage never closes the stages before it: the Court offers no ending while Azathoth lives)
+    expect(lead(g, 'after the Crawling Chaos').goal).toEqual({ kind: 'slay', boss: 'azathoth' });
+    fell(g, 'azathoth');
+    run(g, 31);
+    expect(stageOf(g, 'silver_key')).toBe(4); // his stage was met already: it closes on the next half second
+    expect(lead(g, 'after Azathoth').goal).toEqual({ kind: 'ending' });
+  });
+
+  it('with the Crawling Chaos put down before the Guide: the line still asks for the Guide, then Yog-Sothoth and Azathoth', () => {
+    const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 2), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    expect(stageOf(g, 'silver_key')).toBe(0);
+    expect(lead(g, 'after the Crawling Chaos').goal).toEqual({ kind: 'slay', boss: 'umr_at_tawil' });
+    for (const b of ['umr_at_tawil', 'yog_sothoth', 'azathoth']) fell(g, b);
+    run(g, 31);
+    expect(stageOf(g, 'silver_key')).toBe(4);
+    expect(lead(g, 'after them all').goal).toEqual({ kind: 'ending' });
   });
 
   it('with Keziah put down before anyone asked: Gilman is glad of it, the quests close as they begin, and the stair is open', () => {

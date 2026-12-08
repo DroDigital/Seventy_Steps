@@ -19,6 +19,7 @@ export interface QuestStage {
   goal: Goal;
   note: string; // the journal's line while it is open
   gift?: { insight?: number; echoes?: number }; // what closing this stage by its own goal gives (a stage the world passed over gives nothing)
+  optional?: boolean; // may be gone past: its goal closes this stage alone, and never the stages before it (2026-12-08: the Crawling Chaos's)
 }
 
 export interface QuestDef {
@@ -158,7 +159,7 @@ const HAND: Readonly<Record<string, QuestDef>> = {
       { goal: { kind: 'slay', boss: 'umr_at_tawil' }, note: "'Umr at-Tawil, the Guide, keeps the last gate in the Ultimate Void, across the span north of the First Gate. When his strength fails he may offer to go through the Gate with you: that is an ending. Strike him down instead, and the way goes on to Yog-Sothoth and the Court." },
       { goal: { kind: 'slay', boss: 'yog_sothoth' }, note: "Randolph Carter says Yog-Sothoth is the gate and the key and the guardian, and while it holds, the tall man's way stays open. It waits in the Gate of Spheres, past 'Umr at-Tawil and four dimensions of the Outer Dark: take the storm gate on the Last Shore." },
       { goal: { kind: 'slay', boss: 'azathoth' }, note: 'Azathoth waits in its Court at the centre of all, past the Gate of Spheres, blind, and answers every shot and every sprint. Its blows are aimed at no one but fall over the whole court, in rings, beats and boils: read each by where it will fall and when, and strike it at the flank between them until the piping fades.' },
-      { goal: { kind: 'slay', boss: 'nyarlathotep' }, note: "The piping has faded, and the silver key hangs before the Elder Sign in Azathoth's Court. The Crawling Chaos keeps a hall of his own east of Azathoth's arena, and its doors open to whoever comes. Put him down, or go on to the key: the dream may be ended without him." }, // (2026-12-08: the hall the Kadath line pointed at; an ending closes this stage, so he is led to, not required)
+      { goal: { kind: 'slay', boss: 'nyarlathotep' }, optional: true, note: "The piping has faded, and the silver key hangs before the Elder Sign in Azathoth's Court. The Crawling Chaos keeps a hall of his own east of Azathoth's arena, and its doors open to whoever comes. Put him down, or go on to the key: the dream may be ended without him." }, // (2026-12-08: the hall the Kadath line pointed at; an ending closes this stage, so he is led to, not required, and his own fall closes no stage before his)
       { goal: { kind: 'ending' }, note: "The piping has faded. The silver key hangs before the Elder Sign in Azathoth's Court: close your hand on it to wake and seal the Gate. The tall man waits aside: attend him, and the knee bends." },
     ],
     done: 'The dream is ended, and the choice was my own.',
