@@ -199,7 +199,11 @@ export function parseSave(json: string | null): SaveData | null {
   for (const k of ['sign', 'tracked', 'weapon', 'difficulty', 'made']) if (m[k] !== undefined && typeof m[k] !== 'string') leave(k);
   if (m.balance !== undefined && (!isNum(m.balance) || m.balance < 0 || !Number.isInteger(m.balance))) leave('balance');
   if (m.ending !== undefined && !(ENDING_IDS as readonly unknown[]).includes(m.ending)) leave('ending');
-  if (m.explored !== undefined && !(isPlain(m.explored) && Object.values(m.explored).every((v) => typeof v === 'string'))) leave('explored');
+  if (m.explored !== undefined) {
+    // a torn region costs that region alone: the rest of the map seen is kept
+    if (isPlain(m.explored)) m.explored = Object.fromEntries(Object.entries(m.explored).filter(([, v]) => typeof v === 'string'));
+    else leave('explored');
+  }
   if (m.drop !== undefined && m.drop !== null && !has(m.drop, 'x', 'y', 'z', 'amount')) m.drop = null;
   if (m.marker !== undefined && !has(m.marker, 'x', 'z')) leave('marker');
   if (m.markers !== undefined) {
