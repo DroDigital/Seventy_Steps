@@ -31,7 +31,7 @@ export function tower(h: House, y: number, x: number, z: number, yaw: number, he
 }
 
 /**
- * The gate: a hidden piece (data/arena.ts) whose seal stands until the horror has been found, and then opens (round 76: its leaves are its
+ * The gate: a hidden piece (data/arena.ts) whose seal stands until the investigator comes near, and then opens (round 69: it no longer waits on the horror being found; round 76: its leaves are its
  * horror's, data/gateStyles.ts). `front`: the way out of the gate, which says which way the wall runs (along x at a gate that faces north or
  * south) and which side of it the investigator comes from.
  */
