@@ -5,8 +5,18 @@ the 27 boss halls, the original `?arena` ground and the library's and the Stairs
 (`px_*` shapes made in code, `pd_*` PSX dungeon pieces and the rest) and the hall rules (`world/hallSet.ts`: a heart may stand in the fight circle, one solid heart at most; nothing else in it, off the doors, off the walls).
 They were told which categories of web part the game lacked (`docs/WEB_PARTS.md`, G1 to G11).
 
-**Read this as a shortlist, not a plan.** They read code and the catalogue, not renders; none of their positions was checked against the halls' walls, doors and the closure audits. The halls' sets are on #174, which is not merged: nothing here is built, and
-the web parts baked for the arenas (`wk_*`, `src/data/models/webIndex.ts`) are not yet stood in any hall. After #174 lands, the useful first step is the weak-piece column: a procedural `px_*` shape standing where a real model would read better.
+**Read this as a shortlist, not a plan.** They read code and the catalogue, not renders; none of their positions was checked against the halls' walls, doors and the closure audits.
+
+**Where it stands (2026-12-08).** #174 has long been merged and round 79 rebuilt the halls' sets with baked models of their own; the catalogue holds 331 models, not 307. The weak-piece column has been started: in four halls a generic or procedural piece now stands aside for a baked one, and the first web part stands in a hall (see below). The rest of the mixes are still a shortlist. The halls are full: a mix's positions must be found against each hall's walls, doors and pillars, `world/hallSet.ts` refuses a candidate that does not fit, and `tests/hallSets.test.ts` fails a model a set names that no dungeon stands.
+
+## What was taken from it (2026-12-08)
+
+- `dunwich_horror`: the grey rocks about the table-stone are the hill's own standing stones (`nt_menhir_a`).
+- `shunned_house_entity`: the tall mushroom on the cellar floor is pale shelf fungus hung on the brick (`mu_bracket`) and at its foot (`mu_oyster`).
+- `voice_in_the_tomb`: half the sewer rubble is the tomb's own fallen stone (`tp_rubble_1`, `tp_rubble_2`).
+- `dr_munoz`: the cold plant's tank (`wk_tank`), the first web part of `docs/WEB_PARTS.md` to stand in a hall.
+
+Not taken, and why: the ossuary's bone heaps (`the_hound`), the drowned temple's columns (`father_dagon`), the engine's dynamo and pipework (`dr_munoz`) and the throne (`great_ones`) found no room. The free band between a hall's fight circle and its walls is a few metres, and a piece's own breadth plus the 2.5 m way kept between solids leaves no candidate the machinery accepts; each wants a smaller piece or a hall with room, which is per-hall work.
 
 | hall | the horror, the place | richness (1 to 5) | best mix (as reported) |
 | --- | --- | --- | --- |

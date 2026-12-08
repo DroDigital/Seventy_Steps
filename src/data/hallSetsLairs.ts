@@ -17,6 +17,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('barrel', scatter(4, [0.84, 0.97], { arc: [80, 280] }), { size: 1.2 }),
       put('bench', at(0.93, 270, { face: 90 }), { size: 1.2 }),
       put('urn', scatter(5, [0.8, 0.96], { face: 'free' }), { size: 1.2, tint: [0.62, 0.7, 0.74] }),
+      put('wk_tank', scatter(6, [0.85, 0.89], { arc: [20, 160], face: 'free' }), { size: 0.5, tint: [0.55, 0.64, 0.7], keep: 0.3 }), // the cold plant's own tank (web part, docs/WEB_PARTS.md; 2026-12-08: the first hall a web part stands in)
     ],
   },
   // Charles Le Sorcier's laboratory: alchemist's vessels everywhere, a chalice and a bowl, a coffin and a skeleton.
@@ -84,7 +85,9 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
   voice_in_the_tomb: {
     puts: [
       put('ph_roots', scatter(5, [0.8, 0.97], { face: 'free' }), { walk: true, size: 1.8 }), // roots through the vault
-      put('sw_rubble', scatter(4, [0.82, 0.97], { face: 'free' }), { walk: true, size: 1.4 }),
+      put('sw_rubble', scatter(2, [0.82, 0.97], { face: 'free' }), { walk: true, size: 1.4 }),
+      put('tp_rubble_1', scatter(2, [0.82, 0.97], { face: 'free' }), { walk: true, size: 1.4 }), // the tomb's own fallen stone (docs/HALL_MIXES.md's best mix; 2026-12-08: all of it was a sewer's concrete)
+      put('tp_rubble_2', scatter(2, [0.82, 0.97], { face: 'free' }), { walk: true, size: 1.4 }),
       put('sw_pipe_huge', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.4, tint: [0.32, 0.3, 0.28] }), // the culvert the wire runs down (round 79: RotoPoly's, CC0)
       put('crypt_small', ring(0.93, 4, { arc: [80, 280], face: 'in' }), { size: 0.85 }),
       put('coffin', scatter(3, [0.84, 0.97], { arc: [70, 290], face: 'free' }), { size: 1.2 }),
@@ -103,7 +106,8 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('lb_microscope', at(0.9, 140, { face: 'free' }), { size: 2.2, keep: 0.5 }), // the vigil's instruments
       put('barrel', ring(0.93, 6, { arc: [60, 300], jitter: 10 }), { size: 1.3 }),
       put('crate', scatter(4, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.3] }),
-      put('mushroom_tall', scatter(6, [0.82, 0.98], { face: 'free' }), { size: [0.5, 0.8], tint: [0.72, 0.74, 0.62] }),
+      put('mu_bracket', wall(0.93, 22, { walls: [90, 180, 270], face: 'wall' }), { hung: true, size: 2, tint: [0.78, 0.8, 0.7] }), // pale shelf fungus on the brick, and at the wall's foot (docs/HALL_MIXES.md's best mix; 2026-12-08: a tall mushroom stood on the floor)
+      put('mu_oyster', scatter(4, [0.85, 0.95], { face: 'free' }), { size: 1.6, tint: [0.78, 0.8, 0.7] }),
       put('shovel_dirt', at(0.9, 130, { face: 'free' }), { size: 1.3 }),
       put('wall_ruin', at(0.95, 240, { face: 'in' }), { size: 0.9 }),
       put('log', at(0.9, 90, { face: 'free' }), { size: 0.9 }),

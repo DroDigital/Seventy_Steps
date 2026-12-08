@@ -63,14 +63,14 @@ export const KEEP = {
     'fh_wall_door', 'fh_wall_thin', 'fh_wall_win', 'gt_dead_3', 'gt_dead_4', 'gt_dead_5', 'gt_dead_6', 'gt_dead_8', 'gt_dead_9', 'lb_florence', 'lb_retort', 'lb_round', 'lb_stand', 'nt_canoe', 'nt_lily',
     'nt_log', 'nt_menhir_a', 'nt_menhir_b', 'nt_menhir_c', 'nt_menhir_d', 'nt_reed', 'nt_stone_flat', 'nt_stump', 'pd_chandelier', 'pd_debris', 'pd_pillar_broken', 'pd_pillar_fallen', 'pd_spikes',
     'ph_compressor', 'ph_mirror', 'ph_pipes', 'ph_roots', 'px_brazier', 'px_chimney', 'px_well', 'rh_boarded_window', 'rh_door', 'rh_plank', 'rh_shutter', 'rn_barrel', 'rn_bricks', 'rn_cart', 'rn_wall_broken',
-    'sw_pipe_huge', 'sw_rubble',
+    'sw_pipe_huge', 'sw_rubble', 'tp_rubble_1', 'tp_rubble_2', // (2026-12-08: the tomb's own fallen stone, where the Voice is met)
     // Kenney's
     'altar_stone', 'barrel', 'bedroll', 'bench', 'bowl', 'candles', 'chalice', 'chest', 'coffin', 'crate', 'cross', 'crypt_small', 'grave_broken', 'grave_cross', 'grave_wide', 'hay_bale', 'iron_gate',
     'lantern', 'signpost', 'skeleton', 'tent', 'urn', 'wall_ruin',
     // the gates'
     'gate_boulder', 'gate_timber_l', 'gate_timber_r',
     // the web's
-    'wk_crater', 'wk_keeper', 'wk_meteor',
+    'wk_crater', 'wk_keeper', 'wk_meteor', 'wk_tank', // (2026-12-08: the cold plant's tank, where Muñoz is met)
     // what the Gardner place and the island stand since they were laid again (2026-11-28)
     'px_brazier', 'wf_barn', 'ms_platform', 'ms_rail', 'bn_ribcage', 'gy_wall', 'ms_shack', 'ms_leanto', 'nt_bush', 'rowboat',
   ],
