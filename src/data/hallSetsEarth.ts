@@ -28,7 +28,7 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
     puts: [
       put('sh_altar', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.25, tint: [0.62, 0.6, 0.56], keep: 0.3 }), // the table-stone, rough and old (round 79: Theo Clarke's, CC BY)
       put('trilith', ring(0.93, 7, { jitter: 5, face: 'in' }), { size: 0.9 }),
-      put('rock_tall', scatter(6, [0.84, 0.98], { face: 'free' }), { size: [0.8, 1.2] }),
+      put('nt_menhir_a', ring(0.88, 6, { arc: [40, 320], jitter: 8 }), { size: 0.8 }), // the hill's own standing stones about the table-stone (docs/HALL_MIXES.md's best mix; 2026-12-08: grey rocks stood here)
       put('skull_pole', ring(0.88, 9, { arc: [40, 320], jitter: 8 }), { size: 1.1 }),
       put('rocks_tall', scatter(3, [0.9, 1.2], { arc: [70, 290] }), { size: 0.7 }),
     ],

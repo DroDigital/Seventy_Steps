@@ -52,7 +52,7 @@ Baked into `src/data/models/webIndex.ts` + `webPack.ts` (a set of its own, so it
 - Quaternius's `Wizard`: a rigged character whose FBX is scaled oddly, 5,400 faces; Kenney's `character-keeper` does the robed figure.
 - The medieval Innansorra statue: 26,000 faces of one marble figure; the knight and the horse are lighter.
 - `demon-statue`: its Blender file holds a 740 m copy of the statue beside the real one; not cleaned.
-- Nothing from the pending #176 arenas (Martin's Beach, Cthulhu, Bokrug, Yig, Nug, Zkauba, Other Gods, Pipers, Yog-Sothoth, Azathoth, Ancient Ones): the giant bones, ships and lighthouses sourced for them wait for #176.
+- Nothing from the arenas #176 rebuilt (Martin's Beach, Cthulhu, Bokrug, Yig, Nug, Zkauba, Other Gods, Pipers, Yog-Sothoth, Azathoth, Ancient Ones): #176 landed in round 75, and the giant bones, ships and lighthouses sourced for them still wait for a bake. A bake needs Blender (`bpy`) and the packs unpacked on disk, and the Sketchfab ones a download by hand. The parts that are baked stand in the arenas, and `wk_tank` now stands in Dr Muñoz's hall as well (2026-12-08).
 
 ## What the sourcers found
 
