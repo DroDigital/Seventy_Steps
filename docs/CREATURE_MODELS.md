@@ -121,6 +121,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   `docs/creature_models/father_dagon.md` and `mother_hydra.md`. His blows keep every number; hers lose the brine pool for a hop,
   her heads' sweep is her two arms, her spit a gout of sea-water. Seen only in the arena and in stills; he reads grey and
   ape-like under the moon, she frog-first: both for the author's eye (docs/DECISIONS.md, "Phase 8 built").
+- **The cultist remade with Tripo** (2026-12-08, the list's first): a gaunt, long-haired, mud-caked Tripo body on Tripo's biped
+  rig fitted to our kit, at a standard enemy's budget; its clips, strike frames, parts and data kept (four clips mended for the new
+  body), its far level closed before its collapse (`mesh_close.py`). Its sheet, "Remade with Tripo", has the prompt, the tasks and the
+  pictures.
 
 ## Brief (holds for every phase)
 

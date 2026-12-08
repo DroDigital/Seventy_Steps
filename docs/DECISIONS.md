@@ -2182,3 +2182,13 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   tale gives its eyes no colour.
 - The Thing in Curwen's Pits keeps a man's default run speeds (it never moves). Its well's brick lip is part of its model, so the
   death's sink takes the lip down with it.
+
+## The cultist remade with Tripo (2026-12-08)
+
+- The cultist's body is a Tripo HD body on Tripo's biped rig fitted to our kit (as Simon Orne's), grown to the clay body's 1.75 m so
+  its clips' places hold; its clips and strike frames are kept, three mended for the thicker, mud-caked thighs (the left hand's `HANG`,
+  the offering's fists 10 cm further apart, the death's hands back and trunk leaning back). Its page is brought to the painted frames'
+  mean as before (no `OWN_MATTER`), so its realm tone is unchanged. Its far level would not collapse below 2,382 triangles (its hair
+  and mud make ~200 loops): a level that stalls is now voxel-closed before it is collapsed (`tools/creatures/mesh_close.py`), to hold
+  a standard enemy's 1,150. Its forearms' capsules, which took in the sleeves, stop 2.5 cm short of
+  the wrists so a blade there takes the hand. The prompt names no ethnicity. docs/creature_models/cthulhu_cultist.md, "Remade with Tripo".

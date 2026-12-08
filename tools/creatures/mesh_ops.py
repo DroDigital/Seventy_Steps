@@ -187,7 +187,8 @@ def lighter(points, tris, corner_uv, target_tris: int, seams=True):
     """A lighter level of detail of an unwrapped mesh, its UVs carried through the collapse (across the charts' seams too when `seams` is
     False: a body so small its far levels are a few pixels, where a smear along a seam is never seen, but the seams leave nothing to collapse)."""
     if not seams:  # collapsed as a bare mesh, each corner then given the page's uv where it lies on the finer one (Blender's collapse keeps every seam)
-        p2, t2 = _collapse(points, tris, target_tris)
+        import mesh_close
+        p2, t2 = mesh_close.collapse(points, tris, target_tris)  # (closed by voxels first if its loops stall the collapse)
         return p2, t2, _uvs_from(points, tris, corner_uv, p2, t2)
     bpy = _bpy()
     obj = _object(points, tris)
@@ -201,17 +202,6 @@ def lighter(points, tris, corner_uv, target_tris: int, seams=True):
     dec.delimit = {'UV'} if seams else set()
     _apply(obj, dec)
     out = _read(obj, uv=True)
-    _drop(obj)
-    return out
-
-
-def _collapse(points, tris, target_tris):
-    obj = _object(points, tris)
-    dec = obj.modifiers.new('dec', 'DECIMATE')
-    dec.decimate_type = 'COLLAPSE'
-    dec.ratio = min(1.0, target_tris / max(len(tris), 1))
-    _apply(obj, dec)
-    out = _read(obj)
     _drop(obj)
     return out
 

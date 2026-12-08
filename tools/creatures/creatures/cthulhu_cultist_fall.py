@@ -75,12 +75,12 @@ def death(sk, mod):
                                 handL=np.array([0.1, 1.18, 0.26]), handR=np.array([-0.58, 1.3, 0.08]), curlL=(66,), elbowR=(-0.4, -0.8, -0.4), wristR=(-30, 0, 0)), 0.6)
     c.key(7, ease='out', **rigid)
     # its knees buckle: it drops back onto its haunches, the arms falling
-    haunch = dict(rest, hips=(0.0, -0.62, -0.34), hips_rot=(-4, 4, 2), spine=(6, 2, 0), chest=(10, 4, 2), neck=(4, 0, 0), head=(8, 8, 6), jaw=(22, 0, 0),
-                  handL=np.array([0.48, 0.2, -0.24]), handR=np.array([-0.52, 0.22, -0.2]), curlL=(30,), elbowL=(0.6, -0.4, -0.6), elbowR=(-0.6, -0.4, -0.6),
+    haunch = dict(rest, hips=(0.0, -0.62, -0.34), hips_rot=(-12, 2, 2), spine=(-4, 2, 0), chest=(-6, 2, 2), neck=(4, 0, 0), head=(8, 8, 6), jaw=(22, 0, 0),
+                  handL=np.array([0.44, 0.2, -0.52]), handR=np.array([-0.46, 0.22, -0.5]), curlL=(30,), elbowL=(0.6, -0.4, -0.6), elbowR=(-0.6, -0.4, -0.6),
                   kneeL=(0.4, 0.6, 1.0), kneeR=(-0.4, 0.6, 1.0), footL_rot=(-6, b['footL_rot'][1], 0), footR_rot=(-6, b['footR_rot'][1], 0))
     haunch = rested(mod, sk, b, haunch)
-    c.key(16, ease='in', **dict(rest, hips=(0.0, -0.3, -0.16), hips_rot=(2, 2, 1), spine=(4, 0, 0), chest=(6, 4, 2), neck=(2, 0, 0), head=(2, 8, 4), jaw=(26, 0, 0),
-                                handL=np.array([0.5, 0.56, 0.02]), handR=np.array([-0.6, 0.6, 0.0]), curlL=(44,), kneeL=(0.4, 0.3, 1.0), kneeR=(-0.4, 0.3, 1.0)))
+    c.key(16, ease='in', **dict(rest, hips=(0.0, -0.3, -0.16), hips_rot=(-4, 2, 1), spine=(0, 0, 0), chest=(0, 2, 2), neck=(2, 0, 0), head=(2, 8, 4), jaw=(26, 0, 0),
+                                handL=np.array([0.52, 0.56, -0.22]), handR=np.array([-0.56, 0.6, -0.24]), curlL=(44,), kneeL=(0.4, 0.3, 1.0), kneeR=(-0.4, 0.3, 1.0)))
     c.key(26, ease='out', **haunch)
     # it topples onto its back, the arms thrown wide on the ground, the knees still up
     lying = dict(rest, hips=(0.0, -0.8, -0.62), hips_rot=(-82, 2, 2), spine=(-2, 0, 0), chest=(-4, 0, 0), neck=(4, 0, 0), head=(6, -12, -4), jaw=(26, 0, 0),

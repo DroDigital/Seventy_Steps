@@ -60,3 +60,7 @@ Universal License"; no credit is required). The author's painted frames (public/
 - `joseph_curwen.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
   01a25438-bae0-7989-8a37-14322fff656c; rigged by Tripo, task 01a2543c-f6f1-7792-9c44-682fab2250e1). Its coat's skirts hung on
   columns, the pit moved to the right brow, decimated, repainted and animated in this repository (docs/creature_models/joseph_curwen.md).
+- `cthulhu_cultist.s7m` (remade 2026-12-08; it was made in code before): body generated with Tripo AI on the author's account from its
+  sheet's tale words (text to model, task 01a257d6-db1a-7bd7-9f4e-41d535bc48f2; rigged by Tripo, task
+  01a257d8-8781-7de8-940a-1faf689fabd0). Decimated (its far level voxel-closed first), its skin greyed toward the morass's mud, a jaw
+  added, animated in this repository (docs/creature_models/cthulhu_cultist.md, "Remade with Tripo").

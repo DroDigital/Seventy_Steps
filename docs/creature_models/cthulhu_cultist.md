@@ -175,3 +175,84 @@ clips, one 256 px page); parsed in 10.3 ms the first time and 2.9 to 8.3 ms afte
 **What could not be judged**: its hair is short and close to the skull in the game's frame, where the tale's "wild" hair would need
 another clay; the piece the killing cut parts could not be told apart at this size; the chant and the howl were judged without their
 sound; it has no eldritch variant.
+
+## Remade with Tripo (2026-12-08)
+
+Asked for: the creatures remade with Tripo AI, one at a time, as Father Dagon and Mother Hydra were (docs/CREATURE_MODELS.md, "Where it
+stands"). Only the model and its animations are new: a Tripo body, its texture, its skeleton fitted to it and its clips re-keyed where
+the body needed it. Its data (moves, numbers, lines, sounds, capsule), its clip names, the frames its blows strike on, its part and
+anchor names, its tale words and its look above stand as they were. Everything above this section describes the clay body, replaced.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000; idempotency key
+`s12-cthulhu_cultist-a-20261208`, task `01a257d6-db1a-7bd7-9f4e-41d535bc48f2`), from the sheet's tale words:
+
+> A worshipper of Cthulhu from H. P. Lovecraft's "The Call of Cthulhu": one of the frenzied swamp cultists who leap and howl about a
+> ring-shaped bonfire in the black Louisiana morass. Full body, standing in a symmetric A-pose, arms held away from the body, legs
+> apart, hands open. A lean, wiry, gaunt man, void of clothing, sinewy long limbs, ribs showing, long wild matted hair, a
+> hollow-cheeked face with staring mad eyes and a mouth open in a hoarse chant. His whole body is coated in the swamp's grey mud, dried
+> pale and cracked where it is thin, caked thick and dark on the shins, the hips and the groin, and blackened with soot down one side
+> from the fire; the groin hidden under a thick crust of caked mud, nothing explicit. Grim realistic horror, frightening, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, clothing, robe, hood, cloth loincloth, knife, weapon, staff, mask, feathers,
+jewelry, tattoos, body paint, genitals, bodybuilder, smiling, horns, tail, wings, base, pedestal`. No ethnicity is named, so nothing
+of the tale's caricature reaches the body.
+
+**The candidate**: one generation, kept. A gaunt, sinewy man with the ribs standing, long wild matted hair falling past the shoulders,
+the mouth wide open in a scream, clawed open hands; the mud caked in dark flakes on the shins, thighs and arms and in a thick crust over
+the hips and groin, pale and grey on the chest. Nothing cute or comic in it. **Rigged** by Tripo as a biped (key
+`s12-cthulhu_cultist-a-rig-20261208`, task `01a257d8-8781-7de8-940a-1faf689fabd0`). Two Tripo tasks in all.
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 5,000 / 2,500 / 1,150
+triangles, a standard enemy's budget; never Tripo's Smart Mesh):
+
+1. **The skeleton fitted to the body**: the biped kit's bones where Tripo's rig put its joints (`J`, read by `tripo.Body.frame`), the
+   skin Tripo's weights (`tripo.Fitted`), and a jaw Tripo's rig has not (the lower lip and chin under the open mouth). Grown to 1.75 m
+   at the hair's top, the clay body's height, so its clips' hand and foot places still fit.
+2. **The farthest level closed before it is collapsed** (`tools/creatures/mesh_close.py`, new): the hair's strands and the mud's flakes
+   make about 200 loops in the surface, and a collapse can take no triangle off a loop, so it stalled at 2,382 triangles. That level is
+   voxel-remeshed (2.2 cm) first, then collapsed to 1,150; its corners take the page's uv where they lie on the finer level. Only a
+   level that stalls is closed (`ACROSS_SEAMS = (2,)`); the rats' far level collapses as before.
+3. **The page** (`cthulhu_cultist_paint.py`): Tripo's texture found again on the baked mesh; what it left a living pink of bare skin is
+   taken most of the way to the morass's grey; the whole page brought to the painted frames' mean, as the clay body's was, so its realm
+   tone is unchanged.
+4. **The clips** are the clay body's (the same files, names and strike frames), with three mends for a body whose thighs are thicker with
+   mud and whose forearms are shorter: the left hand hangs further out and before it (`HANG`), the offering's two fists are held 10 cm
+   further apart, and in the death it falls back onto its hands behind it as it drops to its haunches, the trunk leaning back (its knees
+   splayed wide was tried first and read frog-legged).
+5. **The forearms' capsules stop 2.5 cm short of the wrists** (`clay`): fitted to what each bone holds, a forearm's took in the
+   sleeve (4.5 cm about) and the hand's is leaner (3.6 cm), so a blade at the wrist took the forearm, not the hand
+   (`tests/modelGore.test.ts`). The wrist is the hand's again.
+
+**Proof**: `build.py` writes 564,400 bytes (8,650 triangles over three levels, 29 bones, 18 clips, one 256 px page, 84 texels to the
+metre, 50% of the page used). `check.py`: clean; nothing passes through its own body on any clip (the deepest touch 0.4 cm, but one frame
+of the rite's stab, 2.1 cm, brief and unseen in play); every fist and the jostle's shoulder within its hit sphere on every active frame.
+`hurt_bake`: 27 capsules, 13 clips, 3,375 keys.
+
+By the moon, four sides and the two quarters (the model at the left, its sprite at the right):
+
+![turn by the moon](cthulhu_cultist_tripo_turn_moon.png)
+
+Nearer (the front and the quarter): the long wild hair about the gaunt face, the clawed hands, the crouch.
+
+![nearer, by the moon](cthulhu_cultist_tripo_close.png)
+
+By the lantern: the caked legs read warm brown, the chest pale grey, the hair black.
+
+![turn by the lantern](cthulhu_cultist_tripo_turn_lantern.png)
+
+Its blows at a frame they strike on, the fight's volumes drawn (`strike <move> --volumes`): the cut, the offering, the rite's three and
+the jostle; the fist (the shoulder) in each red sphere, the green capsules on the new body.
+
+![its blows](cthulhu_cultist_tripo_strike.png)
+
+Its acts: the walk, the chant, the howl and the death.
+
+![walk, chant, howl, death](cthulhu_cultist_tripo_acts.png)
+
+**Beside the clay body** (`cthulhu_cultist_6b.png`): that one was a dark crouched silhouette with close-cropped hair; this one is a gaunt,
+long-haired, mud-caked man whose wild hair and clawed hands read at the game's frame. It is paler under the moon than the clay body was:
+the mud's grey is light where it is thin.
+
+**What fell short**: its hair is bound to the head, the neck and the shoulders as Tripo rigged it, so it does not swing; under the moon
+the model reads lighter than the sprite's dark robe; its eyes are Tripo's painted ones and do not read at play distance; the farthest
+level is a closed, smoothed body whose hair is one mass.

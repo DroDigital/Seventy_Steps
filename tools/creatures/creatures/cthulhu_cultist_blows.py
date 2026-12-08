@@ -82,7 +82,7 @@ def cultist_cut(sk, mod):
 def _both(mod, sk, keys, tip, toward, after=None):
     """The right fist's knuckles at `tip`, the left fist raised with it close at its side."""
     out = fist(mod, sk, keys, tip, toward=toward, after=after)
-    out['handL'] = np.asarray(out['handR'], float) + [0.2, -0.03, -0.02]
+    out['handL'] = np.asarray(out['handR'], float) + [0.3, -0.03, -0.02]
     return out
 
 

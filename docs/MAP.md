@@ -95,6 +95,8 @@ New work adds its line here, not to CLAUDE.md.
   colour into `meta.matter` for a module with `OWN_MATTER`; `render/models/modelViews.ts` tones a model from it, crossing toward
   the realm's hue where the two are far apart (`render/spriteTone.ts` `cross`); `render/creatureMatter.ts` `modelMatter`,
   `drawnMatter`: a measured model's own colour for its chunks while it is drawn. `tests/modelTone.test.ts`.
+- `tools/creatures/mesh_close.py` (2026-12-08): a far level of detail whose collapse stalls on the body's loops (a Tripo body's hair
+  and mud) closed by a voxel remesh first, then collapsed (`mesh_ops.lighter`, a module's `ACROSS_SEAMS`; the cultist's).
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her
