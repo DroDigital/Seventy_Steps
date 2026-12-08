@@ -131,7 +131,7 @@ export const LESSER_FOE_MOVES = {
     festival_claw_2: link('combo_3', { windup: 22, recovery: 34, power: 0.65, poise: 0.6, reach: 1.2, radius: 0.5, height: 0.55, arc: [60, 10], lunge: 0.4, by: 'wings' }, 'The wing comes round after the feet, the hooked claw at its wrist, a breath late. Roll it, then strike.'),
     festival_swoop: own('dive', { windup: 46, active: 10, recovery: 40, power: 1.3, poise: 1.6, range: [3, 7], reach: 1, radius: 0.9, height: 0.4, arc: [0, 0], lunge: 5.5, aloft: [8, 44], by: 'feet' }, 'It beats up heavily and comes down on you feet first. A shot brings it down; else roll as it drops.'),
     festival_retch: own('spit', { windup: 44, recovery: 38, power: 0.35, poise: 0.3, range: [3, 9], bolts: { speed: 8, radius: 0.32 }, pool: { radius: 1.1, life: 180, power: 0.15 }, by: 'beak', from: 'mouth' }, 'Its neck pumps and it throws up a foul mess at you, which lies a while where it falls. Keep moving, and keep out of it.'),
-    festival_shriek: own('roar', { windup: 46, active: 24, recovery: 30, range: [3, 9], sanity: 0.4, by: 'beak', from: 'mouth' }, 'It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, or strike it quiet.'),
+    festival_shriek: own('roar', { windup: 46, active: 24, recovery: 30, range: [3, 9], sanity: 0.15, by: 'beak', from: 'mouth' }, 'It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, or strike it quiet.'),
   },
   // The rat swarm ("The Rats in the Walls"): "the lean, filthy, ravenous army which had swept all before it and devoured fowl, cats, dogs,
   // hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic rats",

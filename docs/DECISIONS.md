@@ -2156,3 +2156,6 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - The hurt bake reads a model at quarter frames when half frames leave its fastest end more than 1.5 × its bound off the chord
   between two keys (`hurt_bake.mjs`; the shape's `sub` is 4): the Old Man's cane crosses about a metre a frame in
   `oldman_cutlass_3`. Every other model is unchanged.
+- The winged hybrid's shriek takes 0.15 of the mind, not 0.4 (2026-12-08, by the audit): at 0.4 a pack of four took 8% more of the
+  mind in a minute than its old shared blows did (`tests/foeAfar.test.ts` allows 3%), at 0.15 2%. A pack's mind loss is mostly its
+  being seen; the shriek's length (24 frames, as built) is kept. Marked for the author to overturn.

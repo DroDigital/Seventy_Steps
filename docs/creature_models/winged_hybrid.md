@@ -64,7 +64,7 @@ of two, two from afar; it closes with a swoop). Powers are proposals, to be meas
 | `festival_claw`, then `festival_claw_2` | `combo`, then `combo_3` | chain of two | the webbed feet rake forward in a hop, then a wing comes round and the wrist's claw hooks | about 0.45, then 0.65 | "half with their webbed feet and half with their membraneous wings" |
 | `festival_swoop` | `dive` (the hound's `aloft` frames) | closes the gap, from the air | it beats up heavily and comes down on the prey from a low height, feet first | about 1.3 | invented, fitting: they are winged, ridden "along the reaches of that unlighted river" |
 | `festival_retch` | `spit` (a lob with a pool) | from afar | the neck pumps, and it throws up a foul mess at the prey, which lies a moment | about 0.35 | invented, fitting: the buzzard's defence; "foetid darkness" |
-| `festival_shriek` | `roar` | on the mind, from afar | it spreads its wings and shrieks, a sound no sound brain will remember | sanity about 0.4 | "that no sound eye could ever wholly grasp, or sound brain ever wholly remember" |
+| `festival_shriek` | `roar` | on the mind, from afar | it spreads its wings and shrieks, a sound no sound brain will remember | sanity 0.15 (was about 0.4: a pack of four took more of the mind than its old blows, `tests/foeAfar.test.ts`, 2026-12-08) | "that no sound eye could ever wholly grasp, or sound brain ever wholly remember" |
 
 - **How it chooses** (`flyer_swoop`): the swoop to close; the beak, the flop and the claws close; the retch and the shriek from afar,
   each in its turn; never twice running.
