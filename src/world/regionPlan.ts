@@ -212,7 +212,7 @@ function planWays(region: RegionDef, props: Prop[], offSites: (x: number, z: num
     for (let i = marks.length - 1; i >= 0; i--) if (clearsRite(plan, marks[i]!)) marks.splice(i, 1); // off the way too: each rite's light, and the walk from the court to it
     for (const other of out) for (let i = marks.length - 1; i >= 0; i--) if (clearsFor(other, marks[i]!)) marks.splice(i, 1); // not across a court already laid
     for (let i = marks.length - 1; i >= 0; i--) if (!offSites(marks[i]!.x, marks[i]!.z)) marks.splice(i, 1); // nor on a sign's, a tome's or a door's ground, nor on a foe's post
-    const things = discoveryProps(a); // the marks of its vigils and its altars (round 63), with the ground about them cleared
+    const things = discoveryProps(a); // the marks of its vigils and its altars (round 63; none since they were taken out on 2026-12-08), with the ground about them cleared
     for (const q of things) {
       for (let i = props.length - 1; i >= 0; i--) if (props[i]!.kind !== 'house' && Math.hypot(props[i]!.x - q.x, props[i]!.z - q.z) < reach(q) + reach(props[i]!) + 1.4) props.splice(i, 1);
       for (let i = marks.length - 1; i >= 0; i--) if (Math.hypot(marks[i]!.x - q.x, marks[i]!.z - q.z) < reach(q) + reach(marks[i]!) + 1.4) marks.splice(i, 1);

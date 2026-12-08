@@ -158,7 +158,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
 | Dreamlands | Ulthar → Leng → Vaults of Zin → Kadath | High Priest Not to Be Described; Bokrug; the Great Ones |
 | Mu & R'lyeh | Risen R'lyeh | Ghatanothoa; Cthulhu |
 | Yuggoth | Mi-Go cities | Rhan-Tegoth; Hastur |
-| Beyond the Gate | The Ultimate Void | 'Umr at-Tawil → Yog-Sothoth → Azathoth's Court; Nyarlathotep (optional, in his own hall in the Court) |
+| Beyond the Gate | The Ultimate Void | 'Umr at-Tawil → Yog-Sothoth → Azathoth's Court; Nyarlathotep (in his own hall in the Court: the main line leads to him, an ending passes over him) |
 
 Place every other entity in the spawn tables of its best-fitting region.
 
