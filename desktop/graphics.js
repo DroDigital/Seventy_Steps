@@ -46,6 +46,7 @@ export function cardRenderer(gpu, platform) {
 /** The kept file's text, read into what it says (any of it broken or not the platform's is left out). */
 export function readKept(text, platform) {
   const list = renderersOf(platform);
+  /** @type {any} */
   let kept = null;
   try {
     kept = JSON.parse(text ?? '');
@@ -61,7 +62,10 @@ export function readKept(text, platform) {
 }
 
 /** The file's form: only what is so. */
-const shape = ({ renderer, held, trial, lost, why }) => ({ renderer, ...(held && { held: true }), ...(trial && { trial }), ...(lost?.length && { lost }), ...(why && { why }) });
+const shape = (data) => {
+  const { renderer, held, trial, lost, why } = data;
+  return { renderer, ...(held && { held: true }), ...(trial && { trial }), ...(lost?.length && { lost }), ...(why && { why }) };
+};
 
 /**
  * What a start draws with, from the kept file's text: `renderer` (the platform's first where none is kept), `kept` (what the

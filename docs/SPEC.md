@@ -54,7 +54,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   2. Palette quantization (64 colors or fewer) with 4×4 Bayer dithering.
   3. Sanity warp: UV ripple and chromatic split, scaled by (1 − sanity/100).
 - **Non-Euclidean distortion:** sanity-driven vertex displacement is injected into all world materials, plus camera FOV "breathing" and a slight projection skew. Clamp it so combat stays readable, and expose an intensity cap in settings for accessibility.
-- **Budgets:** 60 fps on integrated GPUs, at most 150 draw calls, at most 60 active AI, and roughly 80 m view distance.
+- **Budgets:** 60 fps on integrated GPUs, at most 150 draw calls, at most 60 active AI, and roughly 80 m view distance. The draw-call budget is measured in the running game (F3 or `?perf`, and `node tools/boss_shots.mjs --info`): no test in the Node suite has a renderer to count a frame's draws with, so it is not guarded there (2026-12-08).
 
 ## 3. Core systems
 

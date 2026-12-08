@@ -8,6 +8,14 @@
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 
+/**
+ * The page is served from the shell's own scheme and loads nothing but its own files: saying so is cheap defence in depth for
+ * a page that can write files through the bridge (2026-12-08). Nothing in the game needs another origin, eval or a worker;
+ * styles are set from script, which a policy would otherwise refuse, and the two downloads (the world editor's, a keepsake's
+ * picture) are blobs.
+ */
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -42,7 +50,7 @@ export function serveFrom(root) {
     } catch {
       return new Response(null, { status: 404 });
     }
-    const headers = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' };
+    const headers = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'accept-ranges': 'bytes', 'content-security-policy': CSP };
     const range = byteRange(request.headers.get('range'), data.length);
     if (!range) return new Response(data, { headers: { ...headers, 'content-length': String(data.length) } });
     if (range.start >= data.length || range.start > range.end) {

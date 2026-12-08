@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')); // (the tests run from the project's root)
@@ -52,6 +53,19 @@ describe('the scripts', () => {
       expect(pkg.scripts[name], name).toMatch(/npm run build:demo/);
       expect(pkg.scripts[name], name).toMatch(/edition[= ]demo/);
     }
+  });
+
+  it('refuses a Steam build that carries no app id, and lets an itch build through (2026-12-08)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'seventy-release-'));
+    const [withId, without] = [join(dir, 'with-id.json'), join(dir, 'without.json')];
+    writeFileSync(withId, JSON.stringify({ ...pkg, steam: { appId: 123456 } }));
+    writeFileSync(without, JSON.stringify({ ...pkg, steam: { appId: 0 } }));
+    const run = (...a: string[]) => spawnSync(process.execPath, ['tools/check_release.mjs', ...a], { env: { PATH: process.env.PATH ?? '' }, encoding: 'utf8' });
+    const refused = run('--channel', 'steam', '--pkg', without);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toMatch(/No Steam app id/);
+    expect(run('--channel', 'steam', '--pkg', withId).status).toBe(0);
+    expect(run('--channel', 'itch', '--pkg', without).status).toBe(0);
   });
 
   it('the Steam app id is a number, 0 until Steamworks gives one', () => {

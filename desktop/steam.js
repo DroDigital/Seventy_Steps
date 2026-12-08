@@ -69,7 +69,9 @@ export function bundleEdition(file = new URL('../dist/edition.json', import.meta
   }
 }
 
+/** @type {any} */
 let lib = null;
+/** @type {any} */
 let client = null;
 
 function load() {
