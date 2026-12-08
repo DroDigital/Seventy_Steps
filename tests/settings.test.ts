@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { brightnessGamma, HIGH_RESOLUTIONS, RENDER, SETTINGS } from '../src/data/tuning';
 import { clampSetting, defaultSettings, loadSettings, parseSettings, SETTINGS_KEY, storeSettings } from '../src/ui/settings';
 
@@ -11,10 +11,22 @@ function memoryStore() {
   };
 }
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe('settings', () => {
+  it('takes the system\'s own "reduce motion" for an entry that never had the switch, and keeps a choice (2026-12-08)', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('prefers-reduced-motion') }));
+    expect(parseSettings(null).reducedMotion).toBe(1); // a first launch
+    expect(parseSettings('{"fxCap":0.4}').reducedMotion).toBe(1); // a settings entry from before the switch
+    expect(parseSettings('{"reducedMotion":0}').reducedMotion).toBe(0); // a choice is kept
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    expect(parseSettings(null).reducedMotion).toBe(0);
+    expect(defaultSettings().reducedMotion).toBe(0);
+  });
+
   it('defaults to full FX, sensitivity 1, 640 × 360 and every sound level full (round 61, asked: all five sliders at 100%)', () => {
     expect(defaultSettings()).toEqual({
-      fxCap: 1, sensitivity: 1, invertY: 0, resolution: 1.6, brightness: 1, font: 0, uiScale: 1, shake: 1, rumble: 1, captions: 1, captionBack: 0, flashes: 1, gore: 1, minimap: 0, controlTips: 1, camera: 0, padSwap: 0, devRevealed: 0, devConsole: 0,
+      fxCap: 1, sensitivity: 1, invertY: 0, resolution: 1.6, brightness: 1, font: 0, uiScale: 1, shake: 1, rumble: 1, captions: 1, captionBack: 0, flashes: 1, gore: 1, minimap: 0, controlTips: 1, camera: 0, padSwap: 0, reducedMotion: 0, runLatch: 0, devRevealed: 0, devConsole: 0,
       volume: 1, music: 1, sfx: 1, ambience: 1, speech: 1, language: 0,
     });
     expect([RENDER.width, RENDER.height].map((v) => Math.round(v * defaultSettings().resolution))).toEqual([640, 360]);

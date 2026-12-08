@@ -45,6 +45,12 @@ export function rebind(layout: KeyLayout, action: Action, code: string): boolean
   return true;
 }
 
+/** The action that holds `code` now, and would take `action`'s old key when it is given away; null when the key is free or fixed. */
+export function swapOf(layout: KeyLayout, action: Action, code: string): Action | null {
+  if (FIXED_KEYS.has(code)) return null;
+  return ACTIONS.find((a) => a !== action && layout[a] === code) ?? null;
+}
+
 /** A stored layout: every action its stored key if it is one a key could be, else its default. */
 export function parseKeys(json: string | null): KeyLayout {
   const out: KeyLayout = { ...DEFAULT_KEYS };

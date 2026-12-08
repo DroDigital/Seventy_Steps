@@ -80,7 +80,7 @@ export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open
   const body = el(root, 'div', '', `display:none;grid-auto-flow:column;grid-template-rows:repeat(${KEY_ROWS.length / 2},auto);gap:0 16px;margin-bottom:4px;padding:5px 10px;background:linear-gradient(160deg,#0d0c11ee,#050506e0);border:1px solid #d9d0b83a;border-top-color:#d9d0b866;box-shadow:0 3px 14px #000b`);
   const dpr = Math.min(3, Math.max(1, globalThis.devicePixelRatio || 1));
   for (const row of KEY_ROWS) {
-    const line = el(body, 'div', '', `display:flex;align-items:center;gap:6px;height:calc(26px * ${ui});padding:0 4px;border-radius:2px`);
+    const line = el(body, 'div', '', `display:flex;align-items:center;gap:6px;${pad ? 'min-height' : 'height'}:calc(26px * ${ui});padding:0 4px;border-radius:2px`);
     const c = document.createElement('canvas');
     [c.width, c.height] = [ICON * 2 * dpr, ICON * 2 * dpr];
     c.style.cssText = `width:calc(${ICON}px * ${ui});height:calc(${ICON}px * ${ui});flex:none`;
@@ -91,7 +91,9 @@ export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open
       drawMark(ctx, row.kind, ICON / 2, pin ? ICON / 2 - 2.5 : ICON / 2, pin ? 6 : row.kind === 'person' ? 8.5 : row.kind === 'place' || row.kind === 'secret' ? 9 : 7.5, row.state);
     }
     line.append(c);
-    el(line, 'div', row.words, `color:${BONE};white-space:nowrap`);
+    const words = el(line, 'div', '', 'display:flex;flex-direction:column;gap:1px;min-width:0');
+    el(words, 'div', row.words, `color:${BONE};white-space:nowrap`);
+    if (pad && row.hint) el(words, 'div', row.hint, `color:${DIM};font-style:italic;font-size:calc(9px * ${ui});line-height:1.15;white-space:normal;max-width:calc(170px * ${ui})`); // a pad has no pointer to hover with: the hint stands under the name (2026-12-08)
     line.addEventListener('mouseenter', () => {
       line.style.background = '#d9d0b814';
       tip.textContent = row.hint ?? '';

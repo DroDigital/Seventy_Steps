@@ -93,7 +93,7 @@ function respawn(g: Game, candle: Place | null): void {
   const at = candle ?? p.checkpoint;
   restore(g, p.id, at);
   resetFoes(g);
-  Object.assign(p, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, blockRaised: false });
+  Object.assign(p, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockRaised: false });
   setLock(g, null);
   const sign = g.overworld ? signPlace(g.overworld.sign) : undefined;
   p.kneeling = !candle && sign && distXZ(sign, p.checkpoint) < 8 ? { x: sign.x, z: sign.z } : null; // up from the stone on one knee, as after fast travel (round 31)

@@ -74,6 +74,7 @@ import { applyReality, lightReality } from './render/realityFx';
 import { updateWorldUniforms, worldUniforms } from './render/worldMaterial';
 import { FEEL, HEART } from './render/feel';
 import { createGame, createWorldGame, stepGame } from './systems/game';
+import { RUN } from './systems/runSetting';
 import { clearSave, loadSave, takeRecovery } from './systems/save';
 import { JOURNEY_BALANCE_VERSION } from './data/ngPlusTuning';
 import { haltAutosave, saveNow, startAutosave } from './ui/autosave';
@@ -369,9 +370,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         extras.tick();
         input.sensitivity = settings.sensitivity;
         input.invertY = settings.invertY > 0.5;
-        [FEEL.shake, FEEL.flashes] = [settings.shake, settings.flashes];
+        const calm = settings.reducedMotion > 0.5; // the one switch (Settings › Accessibility): no camera jolt, lightning at its softest, the dream's effects at their gentlest
+        [FEEL.shake, FEEL.flashes] = [calm ? 0 : settings.shake, calm ? Math.min(settings.flashes, 0.25) : settings.flashes];
+        RUN.latch = settings.runLatch > 0.5;
         pipeline.post.uniforms.uGamma.value = brightnessGamma(settings.brightness);
-        state.cap = settings.fxCap;
+        state.cap = calm ? Math.min(settings.fxCap, 0.25) : settings.fxCap;
         if (lowRes !== state.enabled.pixelate || scale !== settings.resolution || pipeline.dpr !== (devicePixelRatio || 1)) {
           [lowRes, scale] = [state.enabled.pixelate, settings.resolution];
           resize(); // (and when the window has moved to a screen of another pixel ratio, which need not fire a resize)
