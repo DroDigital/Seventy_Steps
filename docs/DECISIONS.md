@@ -2220,3 +2220,12 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   lock keeps the body's weights, above 1.48 it is its chain's (`REST`). The game's chains follow the clip's pose and only lag it, so
   hair cannot be left to fall back onto the chest by the spring. A video's first frames carry the move the creature was in when the
   stage took it (the chant's raised hands, lit pale): those are left off its pictures.
+
+- The reanimated corpse remade with Tripo (2026-12-09, the list's second): one generation kept, rigged as a biped and fitted to the kit as
+  the cultist was, grown to the clay body's 1.76 m so the clips' places hold. The smock Tripo split between the thighs is given to the
+  front and back tails between the legs (`_tails`), not hung as columns (Orne's long skirts): it falls to mid-thigh and the tails were
+  its two cloth bones. Its light skin is taken to the sheet's `#b0aca4` and the page's pale end eased (0.42 kept) after the moon's first
+  turn glowed, haloed; the lantern's pinkish cast that stays is the light's, not the page's. The clips' mends (hands hung before the
+  baggy trousers, the stone's hands apart and turned out, a wider fling in the death) are poses, never the blows' numbers or frames.
+  The clay body's build, pass and proof sections of its sheet are cut down to what they found, to keep it under 300 lines; the CC0
+  scans it used are credited now to the ghoul alone.

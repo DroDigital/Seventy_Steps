@@ -31,7 +31,7 @@ def stagger(sk, mod):
     c.key(12, ease='smooth', hips=(0.0, -0.035, -0.09), hips_rot=(-7, 4, 3), spine=(-7, 0, 0), chest=(-13, 7, -4), neck=(-6, 2, 0), head=(-15, 12, -8), jaw=(20, 0, 0),
           hangL=hl + [-0.04, 0.56, 0.22], hangR=hr + [-0.22, 0.28, -0.1], curlL=(36,), curlR=(40,), wristL=(-24, 0, 0), wristR=(-10, 0, 0))
     c.key(20, ease='smooth', hips=(0.0, -0.06, 0.02), hips_rot=(4, 1, 0), spine=(8, 0, 0), chest=(12, 2, 1), neck=(6, 0, 0), head=(10, 3, 6), jaw=(16, 0, 0),
-          hangL=hl + [0.0, 0.03, 0.12], hangR=hr + [0.0, 0.02, 0.12], curlL=(20,), curlR=(24,), wristL=(8, 0, 0), wristR=(10, 0, 0))
+          hangL=hl + [0.0, 0.03, 0.08], hangR=hr + [0.0, 0.02, 0.07], curlL=(20,), curlR=(24,), wristL=(8, 0, 0), wristR=(10, 0, 0))
     c.key(27, ease='smooth', hips=(0.0, -0.022, 0.012), hips_rot=(1, 0, 0), spine=(2, 0, 0), chest=(3, 1, 0), neck=(1, 0, 0), head=(2, 1, 2), jaw=(9, 0, 0),
           hangL=hl + [0.0, 0.0, 0.03], hangR=hr + [0.0, 0.0, 0.03], curlL=b['curlL'], curlR=b['curlR'], wristL=(2, 0, 0), wristR=(6, 0, 0))
     c.key(f, ease='smooth', **rest)
@@ -83,7 +83,7 @@ def death(sk, mod):
                  kneeL=(0.2, -1.0, 0.1), kneeR=(-0.2, -1.0, 0.1))
     prone = _rested(mod, sk, b, uncarried(mod, prone, hips=False))
     c.key(40, ease='in', **uncarried(mod, dict(kneel, hips=np.asarray(kneel['hips']) + [0.0, -0.08, 0.24], hips_rot=(42, -3, 5), spine=(8, 0, 0), chest=(14, 0, 4), neck=(0, 0, 0),
-                                head=(-4, -10, 8), handL=hl + [0.0, -0.3, 0.62], handR=hr + [-0.04, -0.2, 0.74], kneeL=(0.2, -1.0, 0.4), kneeR=(-0.2, -1.0, 0.4)), 0.5, hips=False))
+                                head=(-4, -10, 8), handL=hl + [0.0, -0.3, 0.62], handR=hr + [-0.2, -0.16, 0.7], kneeL=(0.2, -1.0, 0.4), kneeR=(-0.2, -1.0, 0.4)), 0.5, hips=False))
     c.key(48, ease='in', **prone)
     c.key(53, ease='out', **dict(prone, hips=np.asarray(prone['hips']) + [0.0, 0.008, -0.008], hips_rot=np.asarray(prone['hips_rot']) - [1, 0, 0], head=np.asarray(prone['head']) + [4, 2, 0]))  # it settles
     c.key(58, ease='smooth', **prone)

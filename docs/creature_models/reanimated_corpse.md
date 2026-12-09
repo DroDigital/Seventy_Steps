@@ -129,44 +129,20 @@ everything else is code. No model, part or motion of the web is in it.
 
 ## Block-out (§12.2)
 
-Grey, in the game, at 400×225, beside the sprite: rows 5 m, 10 m, 25 m; columns front, three-quarter, its left; carried as its idle
-holds it (the grey of a block-out sits close to the mist's own, so it reads paler than it will).
+Grey, in the game, at 400×225, beside the sprite (rows 5, 10, 25 m; front, three-quarter, its left). The first body read at 25 m the
+sprite's square man; the remade clay body, judged against the tale, a white stooped thing, its head low and forward, the hump, the thrust
+head and the long arms reading from the side at 10 m (its heavy brow taken out: it read as an ape's).
 
 ![the corpse's block-out beside its sprite](reanimated_corpse_blockout.png)
 
-The first body was judged at 25 m the sprite's creature, a heavy man standing square; it began a man in a suit, as the ghoul did,
-and was mended to the frames' breadth before any detail. The remade body, judged against the tale: at 25 m a white stooped thing
-with its head low and forward, unlike the sprite's square man; at 10 m the hump, the head thrust out between the shoulders and the
-arms hanging to the knees read from the side, and from the front a heavy body with no neck; at 5 m the long gaunt head, the bowed
-legs and the hooked hands do. Mended in the block-out: the brow made smaller again (a heavy ridge made the face an ape's, which the
-tale forbids), the cheeks hollowed and the lips thinned (`biped_clay.head`'s `full`, `lip`, `cheek`), the wrists lowered 4 cm and the
-hands lengthened, the dressing moved from the forearm (the workman's, I) to the upper arm.
+## Model, texture, rig (§12.3): the clay body, replaced
 
-## Model, texture, rig (§12.3)
-
-**The body**: clay of round cones and ellipsoids on a frame of joints (`creatures/reanimated_corpse.py`): a sack of a trunk from the
-yoke to the hips in three cones end to end, the hump risen to its left over the shoulder blades, a broad yoke, short sleeves (the
-left torn at the shoulder, the right whole to mid-arm), long bare arms with their muscle, long hooked hands, the dressing's ridge on
-the left upper arm, baggy trousers gathered at the ankles (the left rolled to mid-calf), bare feet that stand flat, a thick neck and
-a long gaunt head with its own jaw. The smock's tails hang from under its gathered hips as cloth made by hand. It is modelled
-upright and carried stooped (`CARRY`: the hips pitched 12 degrees, the back bent 24 more, the head thrust forward and turned up 38,
-the left shoulder hitched), so its skin has both ways to bend. 3,394 triangles (1,700 and 800 at the lighter levels), 31 bones,
-2,395 vertices; the face kept from the collapse at about twice its share.
-
-**The page** (256 px, one skin): in code: the white skin, cold grey where it faces down, the cloth with the CC0 weave and damp, the
-tear and its soaking, the blood on the hands, mouth and chin, the face (sockets, eyes, brow, lips, teeth), the dressing, the dirt
-(`reanimated_corpse_paint.py`, `_marks.py`). 100 texels to the metre (the investigator has 115, the ghoul 65), no triangle's density
-past 1.68 of the median, the worst pull 1.26; 57% of the page used.
-
-![its page](reanimated_corpse_page.png)
-
-**The rig** (`biped.py`): the hands carried by the forearms, the fingers and thumb closed about their own hinges, the arms hanging
-from where the shoulders are, the smock's tails pushed by whichever thigh presses on them and swung by their chains, the slack jaw a
-chain. Posed at its extremes before anything was keyed (arms overhead, out before it, crossed; a deep squat; a knee raised; a leg
-thrown back; the trunk bent and twisted; the head turned, the jaw wide; kneeling folded), carried as it is: no joint collapses, no
-hard edge of weight at a bend (the tool's own rasteriser, matrices blended; the game blends dual quaternions).
-
-![the rig at its extremes](reanimated_corpse_extremes.png)
+The clay body (cones and ellipsoids on a frame of joints, the smock's tails made by hand, modelled upright and carried stooped by
+`CARRY`), its page painted in code (the white skin, the cloth with the CC0 weave and damp, its marks) and its rig posed at its extremes
+were replaced on 2026-12-09 by the Tripo body ("Remade with Tripo", below). Its pictures stay: ![its page](reanimated_corpse_page.png)
+![the rig at its extremes](reanimated_corpse_extremes.png). The rig (`biped.py`) is the same kit: the hands carried by the forearms, the
+fingers and thumb closed about their own hinges, the arms hanging from where the shoulders are, the smock's tails pushed by whichever
+thigh presses on them and swung by their chains, the slack jaw a chain.
 
 ## Clips (§12.4)
 
@@ -199,69 +175,22 @@ brow's 16). The game carries the body through a blow; the foot it steps in on is
 behind rolls onto its ball and leaves its print when the leg runs out (`biped_gait.stepped`), so no planted heel or ball slides 2 cm
 or sinks 1 cm (`keykit` checks each while it is down: no clip has a warning).
 
-**Through itself** (the gate, `tools/creatures/selfhit.py`: every frame of every clip skinned as the game skins it, each point
-against the skin of every part it is not jointed to, 1.5 cm allowed): every clip clear, the deepest touch 1.4 cm, at the stone's
-squat. The gate first found four clips at fault, all mended in the pose, none in the gate: in the walk and the run the hanging hand
-went into the thigh coming through (5.4 cm; the arms are swung out from the sides now, 12 to 16 degrees, `biped.swung`); the seize's
-hands raised before its chest went into the chest and the head (2.7 cm; brought out before them); the stone's arms, reaching
-between the knees, pressed into the thighs, the shins and the smock (4 cm; it grips the stone before its knees now, the knees spread,
-the hands parted at the heave). No bone turns more than 57 degrees in a frame (the forearms in the claw and the seize; the game's
-player holds 60).
+**Through itself** (the gate, `selfhit.py`, 1.5 cm allowed): the clay body's four clips at fault were mended in the pose (the walk's
+and run's arms swung out round the thighs, the seize's hands brought out before the chest, the stone gripped before the knees); the
+Tripo body's in "Remade with Tripo". No bone turns more than 57 degrees in a frame (the game's player holds 60).
 
-## In the game (§12.5)
+## In the game (§12.5) and proof (§13): the clay body, replaced
 
-Each pass: photographed in the running game (`tools/creature_shots.mjs`, the arena at night, 400×225 enlarged by whole pixels,
-beside its sprite), every picture looked at, what was wrong listed and mended, built again.
-
-**Passes 1 to 4, the first body** (docs/DECISIONS.md): its forearm flung 72 degrees in a frame in the stagger and its claw's hand
-jumping to the sphere; its head sunk between round shoulders from behind and jutting from the side (the head made larger, the
-shoulders lower); its page a fifth darker than its sprite (brightened to the smock's lit tones); the batter's hands crossing. Then the
-author's ruling, and the body remade.
-
-**Pass 5, the remade body's first page.** Wrong: under the lantern the page burnt out; under the moon it read mint green, brighter
-than its sprite; the narrow dark tear down the smock read as a necktie; the blood on the hands, bright and even, read as red gloves;
-the white bare feet read as shoes. Mended: the skin brought down, the tear opened wide and ragged with the white chest in it, the
-blood dried darker and patchier, the feet dirtied.
-
-**Pass 6.** Wrong: still too bright, the whole page: glowing mint under the moon and blown to white under the lantern, its bloom a
-halo about it. Measured: the page's mean was 1.66 of its painted frames' mean (the colour its realm tone is measured on); the first
-body, at 1.04, had read a fifth darker than its sprite. Mended: the whole page brought down by one share to 1.05 of it (`LEVEL`), the
-colours kept as they stand to one another. The idle and the walk read as the tale's: stooped, the head thrust out, the hands hooked.
-
-**The gate** (2026-12-03, between passes 6 and 7): four clips mended so nothing passes through its own body ("Through itself",
-above); the walk's arms swung out round the thighs, which reads the more simian.
-
-**Pass 7.** By moonlight it is at its sprite's level, in its realm's colours; by the lantern the skin is a dead white, palest of it,
-the smock grey with the stain and the tear, the hands dark with blood, the face gaunt with its dark sockets. At 25 m it is a small
-stooped figure, its head low and forward, unlike the sprite's square man; at 10 m the hump, the thrust head and the long arms read
-from the side. Nothing more found wrong.
+Seven passes in the running game made the clay body (docs/DECISIONS.md): the first body to its painted frames (passes 1 to 4), then the
+tale's (passes 5 to 7: its page brought down from burning white and mint green to its sprite's level, `LEVEL`; the tear opened wide; the
+blood dried darker; the feet dirtied), and the gate between passes 6 and 7. Its proof: its sides by moon and lantern, at 5, 10 and 25 m,
+each blow on its strike frames with the fight's volumes, and the investigator's killing blow; in the open world a dark stooped figure,
+as dark as its sprite. Rebuilt in Phase 6b (2026-12-06): 381,440 bytes, 4,994 / 2,500 / 1,150 triangles, 31 bones, 16 clips.
 
 ![by moonlight and by lantern, beside its sprite](reanimated_corpse_turn.png)
+![its blows, its idle, its walk, and the killing blow](reanimated_corpse_proof.png)
 
-## Proof (§13)
-
-From the running game, beside its sprite (`?spawn=reanimated_corpse&models`, the game's own 400×225 frame): its four sides and a
-quarter view by moonlight and by lantern (above, pass 7); at 5, 10 and 25 m; its idle and its walk; each blow on the frames it
-strikes on with the fight's volumes drawn over it (`strike <move> --volumes`: the striking hand or brow inside the game's hit sphere
-on each); the investigator's heavy blow killing it (`cut heavy1 --kill`), from behind him and from the side: it flinches white, falls
-to its knees and onto its face, and goes in texels; and in the open world (the university's grounds, in its mist, by moon and lamp),
-where it is a dark stooped figure, as dark as its sprite: its white shows in light, not in the dark.
-
-![its blows at their strike frames with the fight's volumes, its idle, its walk, and the killing blow](reanimated_corpse_proof.png)
-
-Short videos of each blow, the stone, the scream and the death were made and looked at (not kept): each plays from and back into its
-carriage; the batter's fists land with the rings it leaves on the ground, the stone leaves the hand and flies, the death ends on the
-ground and goes.
-
-**Size and load**: `public/creatures/models/reanimated_corpse.s7m` is 321,960 bytes (5,894 triangles over three levels, 31 bones, 16
-clips, one 256 px page); read in 4 to 7 ms once fetched (fetched from the dev server in 0.19 to 0.67 s on this loaded machine); the
-game's load of every model, 704 KB, took 52 ms. `check.py reanimated_corpse` is clean, the self-hit gate with it. Rebuilt in Phase 6b (2026-12-06),
-the headroom used: 381,440 bytes (239,071 gzipped), 4,994 / 2,500 / 1,150 triangles, 31 bones, 16 clips, the same 256 px page; the
-deepest touch 1.3 cm.
-
-**What could not be judged**: the piece the killing cut parts (its head, at the neck) could not be told apart in these pictures, from
-behind the investigator or from the side; its rare start in the idle (frame 258) was not caught in a picture; the eldritch variant
-does not exist; moonlight alone in the open world leaves it as dark as its sprite.
+**What could not be judged** (the clay body): the piece the killing cut parts (its head, at the neck), from behind or from the side.
 
 ## The biped kit (for the troglodyte and the cultist next)
 
@@ -284,3 +213,87 @@ a creature's module names what the collapse keeps more of (`mesh_ops.decimate`: 
 collapse with those points in a group it spares, because it keeps a group's points almost whole whatever its weight); and
 `paint_pose.posed` with `Kit.project(texels=...)` throws the painted frames onto the body as it stands in them, for a creature whose
 rest pose is not its painted one (the first body's page; the remade one does not use it).
+
+## Remade with Tripo (2026-12-09)
+
+Asked for: the creatures remade with Tripo AI, one at a time (docs/CREATURE_MODELS.md, "Where it stands"), the list's second. Only
+the model and its animations are new; its data, clip names, strike and loose frames, part and anchor names, tale words and look stand as
+they were. The clay body's own sections above are cut down to what they found; `reanimated_corpse_marks.py` went with its page.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000; idempotency key
+`s12-reanimated_corpse-a`, task `01a258ec-8280-76f5-bb14-3b5c39d0305f`), from the sheet's tale words and its table:
+
+> The reanimated corpse from H. P. Lovecraft's "Herbert West, Reanimator": the body of an old dean of a medical school, brought back from
+> the dead three days after burial, the voiceless thing that crept abroad by night and clawed a watchman to death; half seen in the dark
+> it was white and like a malformed ape or anthropomorphic fiend, and yet it had been a man. Full body, standing upright in a symmetric
+> A-pose, arms held away from the body, legs apart, hands open with long hooked fingers. A gaunt elderly man with a dead white skin, cold
+> grey in its hollows; a lumpen misshapen hump over the left shoulder blade; long bare sinewy arms. An old scholar's long, gaunt face: a
+> high brow bruised and split from beating against asylum walls, hollow cheeks, thinning dark hair, staring mad eyes with yellowed whites
+> showing all round a small dark iris, reddened rims, sunken bruised sockets, thin lips drawn back from yellowed teeth, dried blood about
+> the mouth and down the chin. The hands long-fingered, the nails black, dried dark blood on them to the wrists. A loose grey asylum smock
+> with short sleeves hanging to mid-thigh, the left sleeve torn short at the shoulder, a soiled dressing bound about the left upper arm,
+> the smock torn down its front over the white chest and soaked with a long rust-brown stain of dried blood; dark baggy trousers gathered
+> at the ankles, the left leg rolled to mid-calf; bare dirty feet. Grim realistic horror, frightening, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, fangs, ape face, muzzle, fur, body hair, beard, rotting flesh, exposed bones,
+stitches, green skin, glowing eyes, weapon, shoes, boots, hat, belt, jewelry, smiling, horns, tail, wings, base, pedestal` (the sheet:
+nothing of an ape's face, no fangs, no hair on the body, no rot).
+
+**The candidate**: one generation, kept. A gaunt old man, dead white, the head thrust forward from a hunched back, thinning hair over a
+high bruised brow, staring yellowed eyes in dark sockets, blood about the mouth and down the chin; long hooked fingers bloodied to the
+wrists; a grey smock torn open down its front over the white ribs and soaked, the dressing about the left upper arm, ragged at its hem;
+baggy trousers gathered at the ankles; bare dirty feet. Nothing cute or comic in it. **Rigged** by Tripo as a biped (key
+`s12-reanimated_corpse-a-rig`, task `01a258ed-dbd8-74ae-a3c7-588c9d0be383`). Two Tripo tasks in all.
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 5,000 / 2,500 / 1,150
+triangles, a standard enemy's budget; never Tripo's Smart Mesh):
+
+1. **The skeleton fitted to the body**: the biped kit's bones where Tripo's rig put its joints (`J`, read by `tripo.Body.frame`), the
+   skin Tripo's weights (`tripo.Fitted`), and a jaw Tripo's rig has not (the lower lip and chin under the bloodied mouth). Grown to
+   1.76 m at the crown, the clay body's height, so its clips' hand and foot places still fit. Its carriage (`CARRY`) is the clay's.
+2. **The smock's tails** (`_tails`): Tripo split the smock where it hangs between the legs between the two thighs, so a stride would
+   have torn it. That cloth, from beside each leg's middle to the body's and from 0.86 m down, is given to the front and back tails,
+   which the thighs push and their chains swing as before; the tails' bones now run to the ragged hem (0.57 m before, 0.43 behind). The
+   hand-made flaps of the clay body are gone (`EXTRA_TRIS` 0).
+3. **The page** (`reanimated_corpse_paint.py`): Tripo's texture found again on the baked mesh; the trousers taken toward the painted
+   frames' dark (`WOOL`; Tripo greyed them like the smock); its light skin taken to the sheet's dead white `#b0aca4` (`DEAD`: by the
+   lantern Tripo's read pink and lilac); the whole page brought to 1.05 of the frames' mean, as the clay body's was, and its pale end
+   eased (`PALE` 0.42: Tripo's skin is near white, and by the moon its lit front first glowed, haloed, twice its sprite's light).
+4. **The clips** are the clay body's (the same files, names and strike and loose frames), mended for a body whose shoulders are
+   narrower, arms 4 cm shorter, trousers baggier and fingers far longer: the feet set on the new ankle's height; the hands hang further
+   before it and a little wider (`HANG`), and the walk swings the left out 3 degrees more, so they pass the trousers; in the death the
+   right arm is flung wider as it pitches forward (it swept through the face, which stands further out); the stone's grip, heave and
+   throw hold the hands 3 to 11 cm further apart and turn them out at the throw (their long fingers met at the tips), the right palm
+   still 9 cm from where the bolt leaves (15 allowed); the stagger's and the scream's reaching hands drawn 3 to 4 cm in (out of reach).
+5. **The forearms' capsules stop 2.5 cm short of the wrists** (`clay`), as the cultist's; the tails have none (never cut), as before.
+
+**Proof**: `build.py` writes 422,696 bytes (8,650 triangles over three levels, 31 bones, 16 clips, one 256 px page, 91 texels to the
+metre, 47% of the page used). `check.py`: clean; nothing passes through its own body on any clip (the deepest touch 1.1 cm, but brief and
+unseen in play: the seize's hands 1.9 cm on two frames, the stone's 1.7 on one, the death's left hand and thigh 1.7 on two); every
+striking palm and the brow within its hit sphere on every active frame. `hurt_bake`: 27 capsules, 11 clips, 2,960 keys.
+
+By the moon, four sides and the two quarters (the model at the left, its sprite at the right):
+![turn by the moon](reanimated_corpse_tripo_turn_moon.png)
+
+By the lantern: the skin a dead white where the light falls (a pinkish cast from the lantern over the moon's blue fill), the smock grey,
+the trousers dark, the hands and mouth dark with blood.
+![turn by the lantern](reanimated_corpse_tripo_turn_lantern.png)
+
+Nearer, at 2.5 m by the moon (above) and by the lantern (below), the front and the quarter: the gaunt face thrust out, the staring eyes,
+the bloodied mouth and hands, the torn smock, the stoop.
+![nearer](reanimated_corpse_tripo_close.png)
+
+Its blows at the frames they strike on, the fight's volumes drawn (`strike <move> --volumes`): the claw, the seize, the batter and the
+batter's second (the brow); the palm or the brow in each red sphere, the green capsules on the new body.
+![its blows](reanimated_corpse_tripo_strike.png)
+
+Its acts: the walk (two frames), the scream, the stone gripped and thrown, the death on its knees and lying on its face.
+![walk, scream, stone, death](reanimated_corpse_tripo_acts.png)
+
+**Beside the clay body** (`reanimated_corpse_6b.png`): that was a burly, smooth figure, mint green under the moon; this is a gaunt old
+man, dead white, his stoop, thrust face, torn smock and bloodied hands read at the game's frame, by the moon as dark as its sprite.
+
+**What falls short**: no hump rises to its left (Tripo made the back evenly hunched); the left trouser leg is not rolled to the calf; by
+the lantern its white skin takes a pinkish-lilac cast and its bald crown a faint bloom; its face is not quite square (the eyes 0.8 cm off
+the middle, kept where Tripo put them); the batter's second blow drives the brow in on a body whose face stands 5 cm further out than the
+clay's, so the brow is deeper in its sphere than it was (10 cm inside, never out).

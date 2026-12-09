@@ -118,7 +118,7 @@ def _walk_carriage(u, ch, swing):
     ch.add('neck', (0.0, -3.0 * cos(a), 2.5 * sin(a - 0.5)))
     ch.add('head', (1.5 * cos(2 * (a - 0.2 * tau)), -4.0 * cos(a), 4.0 * sin(a - 0.5)))  # (its stare held ahead as the body rolls)
     ch.add('jaw', (2.0, 0, 0))
-    ch.add('hangL', swung('L', -17.0 * cos(a), 13.0 + 3.0 * sin(a)))  # the long arms swung from the shoulders, low, out round the thighs
+    ch.add('hangL', swung('L', -17.0 * cos(a), 16.0 + 3.0 * sin(a)))  # the long arms swung from the shoulders, low, out round the thighs
     ch.add('hangR', swung('R', 17.0 * cos(a), 12.0 - 3.0 * sin(a)))
     ch.add('wristL', (10.0 * sin(a + 0.6), 0, 0))
     ch.add('wristR', (10.0 * sin(a + 3.7), 0, 0))

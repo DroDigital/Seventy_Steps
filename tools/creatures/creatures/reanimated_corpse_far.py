@@ -33,7 +33,7 @@ def corpse_stone(sk, mod):
     stoop = dict(rest, **grip, hips=(0.0, -0.32, -0.14), hips_rot=(40, -4, 0), spine=(22, -3, 0), chest=(20, -4, 0), neck=(-14, 0, 0), head=(-10, 4, 0), jaw=(14, 0, 0),
                  tailF=(-30, 0, 0), tailB=(-22, 0, 0), kneeL=(1.0, 0.1, 0.8), kneeR=(-1.05, 0.1, 0.75),
                  wristL=(30, 0, 0), wristR=(30, 0, 0), elbowL=(0.6, 0.0, -0.8), elbowR=(-0.6, 0.0, -0.8))
-    stoop = armed(mod, sk, stoop, L=[0.07, 0.2, 0.7], R=[-0.09, 0.2, 0.7])  # (before its knees, the arms over them)
+    stoop = armed(mod, sk, stoop, L=[0.12, 0.2, 0.7], R=[-0.14, 0.2, 0.7])  # (before its knees, the arms over them; 5 cm apart more for the Tripo body's long fingers)
     c.key(18 * k, ease='smooth', **stoop)
     for i, fr in enumerate(np.arange(21, 33, 3) * k):  # it wrenches the stone loose, back and forth
         s = 1 if i % 2 else -1
@@ -41,14 +41,15 @@ def corpse_stone(sk, mod):
                                         handR=stoop['handR'] + [0.03 * s, 0.02, -0.01]))
     chest = dict(rest, **grip, hips=(0.0, -0.02, -0.03), hips_rot=(-2, 0, 0), spine=(-4, 0, 0), chest=(-9, 0, 0), neck=(-2, 0, 0), head=(-6, 0, 0), jaw=(16, 0, 0),
                  wristL=(-20, 0, 0), wristR=(-20, 0, 0), elbowL=(0.9, -0.4, -0.3), elbowR=(-0.9, -0.4, -0.3))
-    c.key(40 * k, ease='smooth', **armed(mod, sk, chest, L=[0.11, 1.2, 0.3], R=[-0.11, 1.19, 0.3]))  # heaved up to its chest
+    c.key(40 * k, ease='smooth', **armed(mod, sk, chest, L=[0.18, 1.2, 0.3], R=[-0.18, 1.19, 0.3]))  # heaved up to its chest
     low = dict(chest, hips=(0.0, -0.07, -0.06), spine=(-6, 0, 0), chest=(-12, 0, 0), head=(-8, 0, 0), jaw=(22, 0, 0))
-    c.key(loose - 6, ease='smooth', **armed(mod, sk, low, L=[0.11, 1.04, 0.28], R=[-0.11, 1.03, 0.28]))  # gathered low for the heave
+    c.key(loose - 6, ease='smooth', **armed(mod, sk, low, L=[0.22, 1.04, 0.28], R=[-0.22, 1.03, 0.28]))  # gathered low for the heave
     thrown = dict(chest, hips=(0.0, -0.02, 0.1), spine=(4, 0, 0), chest=(10, 0, 0), head=(-4, 0, 0), curlL=(10,), curlR=(10,), thumbL=(10,), thumbR=(10,),
-                  wristL=(-30, 0, 0), wristR=(-30, 0, 0), jaw=(26, 0, 0))
-    c.key(loose, ease='in', **armed(mod, sk, thrown, L=out + [0.11, 0.03, -0.02], R=out + [-0.085, 0.03, -0.02]))  # (the right 1.5 cm wider: the heels of the hands touched, 2026-12-05)
+                  wristL=(-30, 25, 0), wristR=(-30, -25, 0), jaw=(26, 0, 0))  # (the long hands turned out, 2026-12-09: their tips met)
+    c.key(loose, ease='in', **armed(mod, sk, thrown, L=out + [0.22, 0.03, -0.02], R=out + [-0.155, 0.03, -0.02]))  # (the right 1.5 cm wider: the heels of the hands touched, 2026-12-05;
+    # both 7 cm wider for the Tripo body's long fingers, the left 11, 2026-12-09)
     c.key(loose + 6, ease='out', **armed(mod, sk, dict(thrown, hips=(0.0, -0.02, 0.1), spine=(2, 0, 0), chest=(4, 0, 0), curlL=(6,), curlR=(6,), thumbL=(6,), thumbR=(6,),
-                                                        wristL=(-36, 0, 0), wristR=(-36, 0, 0), jaw=(16, 0, 0)), L=out + [0.1, 0.26, 0.0], R=out + [-0.1, 0.26, 0.0]))
+                                                        wristL=(-36, 0, 0), wristR=(-36, 0, 0), jaw=(16, 0, 0)), L=out + [0.23, 0.26, 0.0], R=out + [-0.23, 0.26, 0.0]))
     c.key(loose + 20, ease='smooth', **dict(rest, hips=(0.0, -0.01, 0.03), chest=(4, 0, 0), handL=b['handL'] + [0.0, 0.1, 0.14], handR=b['handR'] + [0.0, 0.1, 0.14], jaw=(10, 0, 0)))
     c.key(f, ease='smooth', **rest)
     c.mark(loose=loose, cry=[int(14 * k), loose - 6])
@@ -65,7 +66,7 @@ def corpse_scream(sk, mod):
     rest = held(b)
     c.key(0, **rest)
     full = dict(rest, hips=(0.0, 0.01, -0.02), spine=(-4, 0, 0), chest=(-10, 0, 0), neck=(-4, 0, 0), head=(-8, 0, 0), jaw=(8, 0, 0),
-                handL=b['handL'] + [0.04, 0.04, -0.02], handR=b['handR'] + [-0.04, 0.04, -0.02], curlL=(40,), curlR=(44,))
+                handL=b['handL'] + [0.04, 0.06, -0.06], handR=b['handR'] + [-0.04, 0.06, -0.06], curlL=(40,), curlR=(44,))  # (drawn in: the Tripo body's arms are 4 cm shorter)
     c.key(s0 * 0.75, ease='smooth', **full)  # it fills its dead lungs
     thrown = armed(mod, sk, dict(full, spine=(-6, 0, 0), chest=(-12, 0, 0), neck=(-12, 0, 0), head=(-26, 4, 6), jaw=(38, 0, 0), curlL=(-6,), curlR=(-4,),
                                  thumbL=(-10,), thumbR=(-10,), wristL=(-24, 0, 0), wristR=(-24, 0, 0), elbowL=(0.6, -0.8, -0.2), elbowR=(-0.6, -0.8, -0.2)),

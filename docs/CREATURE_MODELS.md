@@ -127,6 +127,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   pictures. Mended 2026-12-09: its hair swings on three chains (`cthulhu_cultist_hair.py`), its page darker by the moon, its eyes
   sooted sockets and pale whites, a back laid under its curtain, and both lighter levels closed at the finest voxel that reaches their
   count (its sheet, "Mended").
+- **The reanimated corpse remade with Tripo** (2026-12-09, the list's second): a gaunt, dead-white old man in a torn, blood-soaked
+  asylum smock, on Tripo's biped rig fitted to our kit, at a standard enemy's budget; its clips, strike and loose frames, parts and data
+  kept (the hands hung before its baggy trousers, the stone's hands held apart, the death's fling widened), the smock between its legs
+  given to its two tails. Its sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what falls short.
 
 ## Brief (holds for every phase)
 

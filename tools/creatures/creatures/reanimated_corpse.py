@@ -1,11 +1,14 @@
 """
-The reanimated corpse ("Herbert West—Reanimator"): its skeleton, its clay and what the game reads of its body. The sheet is
+The reanimated corpse ("Herbert West—Reanimator"): its skeleton and what the game reads of its body. The sheet is
 docs/creature_models/reanimated_corpse.md. Its body is the tale's: Dr Allan Halsey's, brought back when "it wasn't quite fresh
 enough" (II), "white and like a malformed ape or anthropomorphic fiend", and yet "it had been a man" (II); the "mad-eyed
-monstrosity" that "seized on Herbert West" (VI). Its size and what it wears are read off its painted frames (64 px to 2.1 m: the
-crown 1.74 m up as it would stand, 0.59 m across the shoulders, the smock to 0.62 m, the baggy trousers gathered at bare ankles);
-its shape, its face and its carriage are the tale's. A plantigrade biped (biped.py) carried stooped (CARRY); its left is +x, it
-faces +z; metres. The rest pose stands it upright, its arms out from its sides and its feet apart, so the skin has both ways to bend.
+monstrosity" that "seized on Herbert West" (VI). What it wears is its painted frames': an asylum's grey smock with short sleeves,
+torn down its front, dark baggy trousers gathered at bare ankles.
+
+Remade 2026-12-09: its body was generated with Tripo AI from the sheet's words (the sheet, "Remade with Tripo", has the prompt and task
+ids), rigged there as a biped and read by tripo.py; `J` is the kit's frame read where Tripo's rig put its joints, the jaw by hand, the
+smock's two tails given the cloth that hangs between its legs. Its clips are the clay body's (reanimated_corpse_clips.py and the rest).
+A plantigrade biped (biped.py) carried stooped (CARRY); its left is +x, it faces +z; metres.
 """
 
 from __future__ import annotations
@@ -13,118 +16,140 @@ from __future__ import annotations
 import numpy as np
 
 import biped
-import biped_clay as anatomy
-from sdf import Clay
+import tripo
 
 ID = 'reanimated_corpse'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.89, 0.378  # data/bodies.ts: humanoid, scale 2.1
+GROWN = 1.76  # the crown, standing as made: the clay body's 1.76 m, so its clips' hand and foot places still fit
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
-EXTRA_TRIS = 70  # of the first level's: the smock's two tails, made by hand (extras)
 PAGE = 256
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}  # its tubes opened down the back and the inner limbs (uv_seams.py)
 DENSITY = {'head': 1.55, 'jaw': 1.45, 'handL': 1.25, 'handR': 1.25, 'f1L': 1.2, 'f1R': 1.2, 'f2L': 1.2, 'f2R': 1.2, 'thL': 1.2, 'thR': 1.2}
 
-J = anatomy.digits({  # its joints at rest, the left side's
-    'hips': (0.0, 0.96, -0.01), 'spine': (0.0, 1.1, -0.025), 'chest': (0.0, 1.262, -0.02), 'neck': (0.0, 1.465, -0.012),
-    'head': (0.0, 1.575, 0.012), 'crown': (0.0, 1.762, 0.0), 'jaw': (0.0, 1.586, 0.046), 'chin': (0.0, 1.503, 0.11),
-    'clav': (0.025, 1.445, 0.04), 'shoulder': (0.212, 1.425, -0.02), 'elbow': (0.33, 1.16, -0.04), 'wrist': (0.453, 0.898, -0.018),
-    'knuckle': (0.495, 0.808, -0.01), 'palm': (-0.906, -0.423, 0.0),
-    'thigh': (0.1, 0.9, 0.0), 'knee': (0.13, 0.49, 0.03), 'ankle': (0.15, 0.085, -0.03), 'heel': -0.088,
-    'ball': (0.158, 0.028, 0.112), 'toe': (0.163, 0.016, 0.18),
-}, length=0.102, breadth=0.046)
-TAILS = [  # the smock's two tails, hung from the hips: the thighs push them (biped.Rig), their chains swing them
-    ('tailF', 'hips', (0.0, 0.925, 0.13), (0.0, 0.655, 0.19)),
-    ('tailB', 'hips', (0.0, 0.925, -0.15), (0.0, 0.655, -0.21)),
+J = {  # the kit's joints (the left side's and the middle's), read from Tripo's rig on the body (tripo.Body.frame), metres
+    'hips': (0.0, 0.953, -0.053), 'spine': (0.0, 1.055, -0.038), 'chest': (0.0, 1.172, -0.024), 'neck': (0.0, 1.447, -0.031),
+    'head': (0.0, 1.55, 0.024), 'crown': (0.0, 1.76, 0.027), 'clav': (0.045, 1.399, -0.01), 'shoulder': (0.158, 1.392, -0.072),
+    'elbow': (0.309, 1.124, -0.096), 'wrist': (0.419, 0.924, -0.004), 'knuckle': (0.481, 0.756, 0.044),
+    'f1': ((0.482, 0.758, 0.071), (0.467, 0.626, 0.091)), 'f2': ((0.481, 0.755, 0.018), (0.447, 0.649, 0.013)),
+    'th': ((0.418, 0.865, 0.045), (0.395, 0.716, 0.104)), 'palm': (-0.944, -0.323, 0.072),
+    'thigh': (0.089, 0.897, -0.058), 'knee': (0.127, 0.492, -0.038), 'ankle': (0.162, 0.1, -0.086), 'heel': -0.141,
+    'ball': (0.203, 0.031, 0.031), 'toe': (0.203, 0.019, 0.117),
+    # by hand (Tripo's rig has no jaw): the hinge before the ears, the chin under the bloodied mouth
+    'jaw': (0.0, 1.57, 0.06), 'chin': (0.0, 1.47, 0.152),
+}
+TAILS = [  # the smock's two tails, hung from the hips to its ragged hem (before, 0.57 m up; behind, 0.43): the thighs push them
+    # (biped.Rig), their chains swing them
+    ('tailF', 'hips', (0.0, 0.88, 0.07), (0.0, 0.57, 0.1)),
+    ('tailB', 'hips', (0.0, 0.88, -0.175), (0.0, 0.43, -0.17)),
 ]
 PUSHES = {'tailF': ('front', 1.05, 2.0), 'tailB': ('back', 0.85, 2.0)}
+TOP, DOWN = 0.86, 0.78  # the tails take the smock from nothing at TOP to all of it at DOWN, between the legs
+
+
+def _smooth(lo, hi, v):
+    t = np.clip((np.asarray(v, float) - lo) / (hi - lo), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _shares(body):
+    """The lower lip and the chin under the bloodied mouth (y 1.518 down to 1.465, before the throat) go to the jaw, eased at its edges."""
+    p = body.P
+    s = _smooth
+    jaw = s(0.1, 0.125, p[:, 2]) * s(1.521, 1.513, p[:, 1]) * s(1.458, 1.47, p[:, 1]) * s(0.055, 0.04, np.abs(p[:, 0] - 0.005))
+    return [('head', 'jaw', jaw), ('neck', 'jaw', jaw)]
+
+
+def _tails(names, p, w):
+    """The smock where it hangs between the legs (Tripo split it between the thighs, so a stride would tear it) given to its tails: the
+    front to `tailF`, the back to `tailB`; from nothing beside each leg's middle to all of it at the body's, and in from TOP to DOWN."""
+    leg_x = np.interp(p[:, 1], [J['knee'][1], J['thigh'][1]], [J['knee'][0], J['thigh'][0]])
+    between = _smooth(0.85, 0.45, np.abs(p[:, 0]) / leg_x) * _smooth(TOP, DOWN, p[:, 1]) * (p[:, 1] > 0.38)
+    legs = w[:, [names.index(n) for n in ('hips', 'thighL', 'thighR')]].sum(1)
+    out = w.copy()
+    for tail, way in (('tailF', _smooth(-0.04, 0.0, p[:, 2])), ('tailB', _smooth(-0.07, -0.11, p[:, 2]))):
+        share = between * way * np.clip(legs, 0.0, 1.0)
+        out *= (1.0 - share)[:, None]
+        out[:, names.index(tail)] += share
+    return out / out.sum(1, keepdims=True)
+
+
+_BODY = []
+
+
+def made():
+    """The body as Tripo made it, grown to its crown (read once)."""
+    if not _BODY:
+        _BODY.append(tripo.Body(ID, GROWN))
+    return _BODY[0]
+
+
+class Halsey(tripo.Fitted):
+    """Its skeleton, its skin the body's own (tripo.Fitted), the jaw's share given by hand and the smock between its legs to its tails."""
+
+    @property
+    def body(self):
+        return made()
+
+    def shares(self, body):
+        return _shares(body)
+
+    def dense(self):
+        if getattr(self, '_w', None) is None:
+            super().dense()
+            self._w = _tails(self.names, self.body.P, self._w)
+        return self._w
 
 
 def skeleton():
-    return biped.skeleton(J, cloth=TAILS)
+    sk = biped.skeleton(J, cloth=TAILS)
+    sk.__class__ = Halsey
+    return sk
 
 
-def _arm(c, s, sleeve, bandage):
-    """A shoulder in the smock's short sleeve and the long bare arm below it: `sleeve` how far down the upper arm the cloth comes;
-    `bandage` the dressing on its wound ("They dressed its wound", II)."""
-    f = lambda p: np.array(p, float) * biped.SIDES[s]  # noqa: E731
-    sh, el, wr = f(J['shoulder']), f(J['elbow']), f(J['wrist'])
-    c.cone('clav' + s, f((0.06, 1.44, -0.032)), f((0.2, 1.41, -0.026)), 0.056, 0.066, k=0.04)  # the slope from the neck to the shoulder
-    c.ball('arm' + s, sh + f((0.008, -0.03, 0.0)), 0.075, k=0.04)  # the deltoid in its sleeve
-    c.cone('arm' + s, sh + f((0.0, -0.02, 0.0)), sh + (el - sh) * sleeve, 0.074, 0.07, k=0.018)  # the sleeve, its hem standing off the arm
-    anatomy.limb(c, 'arm' + s, sh, el, 0.069, 0.052, bulge=(0.46, 1.14, f((0.0, 0.0, 0.012))), k=0.025)
-    c.ball('fore' + s, el + f((0.004, 0.0, -0.016)), 0.05, k=0.016)  # the elbow's point
-    anatomy.limb(c, 'fore' + s, el, wr, 0.058, 0.039, bulge=(0.28, 1.16, f((0.007, 0.0, 0.007))), k=0.024)
-    if bandage:  # the dressing about the bullet's wound, standing off the arm
-        c.cone('arm' + s, sh + (el - sh) * 0.3, sh + (el - sh) * 0.55, 0.075, 0.066, k=0.006)
-    anatomy.hand(c, J, s, breadth=0.05, thick=0.025, finger=0.0135)
+def body():
+    """The mesh build.py collapses: the download's, its texture seams welded (tripo.py)."""
+    return made().welded()
 
 
-def _leg(c, s, cuff):
-    """A leg in baggy trousers gathered at `cuff` metres up, a bare ankle and a bare foot below."""
-    f = lambda p: np.array(p, float) * biped.SIDES[s]  # noqa: E731
-    hip, kn, an = f(J['thigh']), f(J['knee']), f(J['ankle'])
-    c.ball('thigh' + s, f((0.1, 0.85, -0.062)), (0.118, 0.105, 0.106), k=0.04)  # the seat
-    anatomy.limb(c, 'thigh' + s, hip, kn, 0.12, 0.098, bulge=(0.38, 1.04, f((0.008, 0.0, 0.006))), k=0.035)
-    c.ball('shin' + s, kn + f((0.0, 0.0, 0.006)), 0.096, k=0.03)  # the knee, cloth bagging over it
-    hem = an + (kn - an) * ((cuff - an[1]) / (kn[1] - an[1]))
-    c.cone('shin' + s, kn, hem, 0.094, 0.085, k=0.03)
-    c.ball('shin' + s, hem + f((0.0, 0.006, 0.004)), (0.08, 0.03, 0.082), k=0.016)  # the trousers gathered and rolled
-    c.cone('shin' + s, hem, an + f((0.0, 0.03, 0.0)), 0.05, 0.042, k=0.02)  # the bare shin below them
-    anatomy.foot(c, J, s, breadth=0.05, high=0.04, toes=0.045)
-
-
-def clay() -> Clay:
-    c = Clay()
-    # the trunk under a loose smock: a sack from the yoke to the hips, broad and deep
-    c.cone('hips', (0.0, 0.925, -0.022), (0.0, 1.02, -0.014), 0.2, 0.206, k=0.05, squash=(1.0, 0.72), across=(1, 0, 0))
-    c.cone('spine', (0.0, 1.02, -0.014), (0.0, 1.18, -0.006), 0.206, 0.214, k=0.05, squash=(1.0, 0.76), across=(1, 0, 0))
-    c.ball('spine', (0.0, 1.07, 0.04), (0.14, 0.1, 0.075), k=0.05)  # the belly
-    c.cone('chest', (0.0, 1.18, -0.006), (0.0, 1.365, -0.03), 0.214, 0.2, k=0.05, squash=(1.0, 0.74), across=(1, 0, 0))
-    c.ball('chest', (0.0, 1.28, 0.07), (0.17, 0.1, 0.075), k=0.05)  # the breast, the cloth hanging off it
-    c.ball('chest', (0.0, 1.385, -0.045), (0.19, 0.068, 0.11), k=0.05)  # the yoke of the shoulders
-    c.ball('chest', (0.03, 1.3, -0.1), (0.15, 0.105, 0.072), k=0.05)  # the hump, risen to its left
-    c.ball('hips', (0.0, 0.89, -0.04), (0.17, 0.084, 0.124), k=0.04)  # the trousers' seat
-    c.cone('neck', (0.0, 1.42, -0.014), (0.0, 1.59, 0.004), 0.07, 0.062, k=0.035)  # a thick neck
-    # an old scholar's long, gaunt face ("a learned and self-sacrificing martyr", II): a high brow, hollow cheeks, thin lips
-    anatomy.head(c, J, width=0.092, high=0.122, deep=0.112, brow=1.1, nose=1.12, jaw=1.0, ears=1.25, full=0.78, lip=0.75, cheek=1.15)
-    # its sides, unlike (§3): the left sleeve torn short and the dressing on that upper arm; the left trouser leg rolled to the calf
-    _arm(c, 'L', 0.2, True)
-    _arm(c, 'R', 0.5, False)
-    _leg(c, 'L', 0.24)
-    _leg(c, 'R', 0.115)
+def clay():
+    """No clay: a capsule about what each bone holds of the body (build.py reads them as its parts' capsules); the smock's tails have
+    none (its cloth is never struck apart), and the forearms stop short of the wrists, which are the hands' (what a blade there takes)."""
+    c = tripo.clay(skeleton(), made(), skip=('tailF', 'tailB'))
+    for p in c.prims:
+        if p.bone in ('foreL', 'foreR'):
+            p.b = p.b - (p.b - p.a) / np.linalg.norm(p.b - p.a) * 0.025
     return c
 
 
 def spare(sk, points, owner):
-    """What the collapse keeps more of (mesh_ops.decimate): the face, before the skull. Any weight at all spares a point hard
-    (Blender's collapse is not proportional to it), so only the face is named: measured, it about doubles its triangles, taken from
-    the trunk and the trousers, whose broad cloth needs fewest."""
+    """What the collapse keeps more of (mesh_ops.decimate): the gaunt face and its staring eyes, and the long hooked fingers."""
     names = np.array(sk.names)[owner]
-    return 0.03 * (np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.035))
+    face = np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.1) & (points[:, 1] > 1.46) & (points[:, 1] < 1.67) & (np.abs(points[:, 0]) < 0.07)
+    return 0.2 * (face | np.isin(names, ['f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR']))
 
 
 def mx(p):
     return (-p[0], p[1], p[2])
 
 
-_EYE = (0.033, 1.632, 0.089)
-ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', _EYE),
-    'eyeR': ('head', mx(_EYE)),
-    'muzzle': ('head', (0.0, 1.605, 0.134)),  # the face's foremost point, the nose (the name the game's halo and turn read)
-    'mouth': ('jaw', (0.0, 1.548, 0.108)),
-    'brow': ('head', (0.0, 1.681, 0.107)),
-    'palmL': ('handL', (0.465, 0.848, -0.014)),
-    'palmR': ('handR', mx((0.465, 0.848, -0.014))),
-    'heelL': ('footL', (0.15, 0.0, -0.088)),
-    'heelR': ('footR', mx((0.15, 0.0, -0.088))),
-    'ballL': ('footL', (0.158, 0.0, 0.112)),
-    'ballR': ('footR', mx((0.158, 0.0, 0.112))),
-    'footL': ('footL', (0.154, 0.0, 0.03)),
-    'footR': ('footR', mx((0.154, 0.0, 0.03))),
+_PALMPT = tuple((np.array(J['wrist']) + np.array(J['knuckle'])) / 2 + np.array(J['palm']) * 0.03)  # the palm's middle (left)
+ANCHORS = {  # a named point on a bone, in the rest pose (its face is not quite square: the eyes are each where Tripo put them)
+    'eyeL': ('head', (0.045, 1.603, 0.13)),
+    'eyeR': ('head', (-0.035, 1.603, 0.134)),
+    'muzzle': ('head', (0.005, 1.553, 0.191)),  # the face's foremost point, the nose (the name the game's halo and turn read)
+    'mouth': ('jaw', (0.005, 1.52, 0.17)),
+    'brow': ('head', (0.005, 1.645, 0.165)),  # the brow it beat against the walls: what the batter's second blow drives in
+    'palmL': ('handL', _PALMPT),
+    'palmR': ('handR', mx(_PALMPT)),
+    'heelL': ('footL', (J['ankle'][0], 0.0, J['heel'])),
+    'heelR': ('footR', mx((J['ankle'][0], 0.0, J['heel']))),
+    'ballL': ('footL', (J['ball'][0], 0.0, J['ball'][2])),
+    'ballR': ('footR', mx((J['ball'][0], 0.0, J['ball'][2]))),
+    'footL': ('footL', (J['ankle'][0], 0.0, -0.02)),
+    'footR': ('footR', mx((J['ankle'][0], 0.0, -0.02))),
 }
 
 STRIKES = {'corpse_claw': ('palmR',), 'corpse_seize': ('palmR', 'palmL'), 'corpse_batter': ('palmL', 'palmR'), 'corpse_batter_2': ('brow',)}  # what delivers each
@@ -176,7 +201,8 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.07, -0.515, 0.08), 'R': (-0.085, -0.525, 0.1)}  # each wrist from its shoulder as the long arms hang before it: the right lower and further forward
+HANG = {'L': (0.115, -0.49, 0.15), 'R': (-0.125, -0.5, 0.17)}  # each wrist from its shoulder as the long arms hang before it: the right lower and further
+# forward; held out past the baggy trousers (the Tripo body's shoulders are narrower and its trousers broader than the clay's)
 
 
 def base(sk, mod=None, hang=True):
@@ -188,7 +214,7 @@ def base(sk, mod=None, hang=True):
     b['elbowL'], b['elbowR'] = (0.7, 0.0, -0.8), (-0.7, 0.0, -0.8)
     b['wristL'], b['wristR'] = (0.0, 0.0, 0.0), (6.0, 0.0, 0.0)
     b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (30.0,), (36.0,), (14.0,), (18.0,)
-    b['footL'], b['footR'] = np.array([0.15, 0.085, -0.02]), np.array([-0.14, 0.085, -0.045])
+    b['footL'], b['footR'] = np.array([0.15, J['ankle'][1], -0.02]), np.array([-0.14, J['ankle'][1], -0.045])
     b['kneeL'], b['kneeR'] = (0.35, 0.0, 1.0), (-0.3, 0.0, 1.0)
     b['footL_rot'], b['footR_rot'] = (0.0, 6.0, 0.0), (0.0, 12.0, 0.0)
     carried = Channels(b)
@@ -203,35 +229,6 @@ def base(sk, mod=None, hang=True):
 
 def solve(sk, ch):
     return rig(sk).solve(sk, ch, CARRY)
-
-
-def _flap(rows, around, bones, back=False):
-    """A tail of the smock: rows of points round the hips (each a height, its half breadths across and along, and the bone it rides),
-    `around` the angles across it (0 is straight ahead), two-sided, each side on points of its own."""
-    pts, names = [], []
-    for (y, ax, az), bone in zip(rows, bones):
-        for a in around:
-            t = np.radians(a + (180.0 if back else 0.0))
-            pts.append((ax * np.sin(t), y, az * np.cos(t)))
-            names.append(bone)
-    pts = np.array(pts)
-    n = len(around)
-    tris = []
-    for r in range(len(rows) - 1):
-        for i in range(n - 1):
-            a, b, c, d = r * n + i, r * n + i + 1, (r + 1) * n + i, (r + 1) * n + i + 1
-            tris += [(a, c, b), (b, c, d)]  # (facing out: round the back the angles run the other way, and so does the cross)
-    tris = np.array(tris)
-    inward = pts * [0.97, 1.0, 0.97]  # its inner face a little within the outer
-    return {'points': np.concatenate([pts, inward]), 'tris': np.concatenate([tris, tris[:, ::-1] + len(pts)]), 'bones': names + names}
-
-
-def extras(sk, body_p, body_t):
-    """What is added by hand to the finished body: the smock's two tails, hanging free of the thighs from under its gathered hips."""
-    around = (-66.0, -33.0, 0.0, 33.0, 66.0)  # (the front one narrower and fuller, its edges before the thighs and not about their sides)
-    front = _flap([(0.925, 0.182, 0.13), (0.795, 0.27, 0.2), (0.65, 0.285, 0.215)], (-52.0, -26.0, 0.0, 26.0, 52.0), ['hips', 'tailF', 'tailF'])
-    back = _flap([(0.925, 0.186, 0.152), (0.795, 0.254, 0.2), (0.65, 0.266, 0.212)], around, ['hips', 'tailB', 'tailB'], back=True)
-    return [front, back]
 
 
 def poses(sk):
