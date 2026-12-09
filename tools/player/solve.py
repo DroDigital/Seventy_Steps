@@ -7,6 +7,7 @@ The ground is where a standing foot's sole is: GROUND metres above the figure's 
 import numpy as np
 import frame as F
 import grip as G
+import wrist
 from frame import euler_yxz, look_frame, mat_to_quat, quat_mul, quat_to_mat
 
 DEG = np.pi / 180
@@ -215,6 +216,8 @@ class Rig:
                 Fh = look_frame(aim, edge_of(aim, spec.get('toward'), float(spec.get('roll', 0.0))))
             elif 'aim' in spec and spec.get('edge') is not None:
                 Fh = look_frame(unit(spec['aim']), unit(spec['edge']))
+            if Fh is not None and side == 'R':  # the right hand holds the weapon across its palm (grip.py): the key is the weapon's; the hand turns, sits and swings its elbow to hold it so
+                Fh, W, pole, self.hold = wrist.hold(S, W, Fh @ G.ROT.T, pole, UPPER, FORE, spec.get('swivel'), spec.get('roll'))
             E, W2, over = two_bone(S, W, UPPER, FORE, pole)
             self.over['arm' + side] = over
             e, f = unit(E - S), unit(W2 - E)
@@ -225,10 +228,8 @@ class Rig:
             ang = np.arccos(np.clip(np.dot(e, f), -1, 1))
             Re = rx(-ang)
             if Fh is None and 'aim' in spec:
-                Fh = look_frame(unit(spec['aim']), Fs[:, 2])
+                Fh = look_frame(unit(spec['aim']), Fs[:, 2]) @ (G.ROT.T if side == 'R' else np.eye(3))
             if Fh is not None:
-                if side == 'R':  # the right hand holds the weapon across its palm (grip.py): the key is the weapon's, the hand turns to hold it so
-                    Fh = Fh @ G.ROT.T
                 Rh = (self.T[:3, :3] @ Rs @ Re).T @ Fh
             else:
                 Rh = euler(spec.get('hand', (0, 0, 0)))

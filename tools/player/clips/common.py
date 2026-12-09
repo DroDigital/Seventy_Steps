@@ -58,7 +58,7 @@ def carried(weapon=None):
     rig = S.solve(dict(pelvis=(0.0, 0.912, 0.0), torso=(1, 0, 0), armR={'arm': a['arm'], 'elbow': a['elbow'][0], 'hand': hand}))[1]
     s, e, h = (rig.world[k][:3, 3] for k in ('armR', 'elbowR', 'handR'))
     W = rig.world['weaponR']
-    d = h - s
+    d = W[:3, 3] - s  # a key's point is the weapon's (wrist.py seats the wrist behind it)
     dist = float(np.linalg.norm(d))
     blade = -W[:3, 1]
     edge = W[:3, 2]

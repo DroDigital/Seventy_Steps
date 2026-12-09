@@ -3,14 +3,13 @@
 Until now the weapon in his right hand ran on straight from the forearm (the hand's own -y) and he held it at its very end, so an axe was an arm a metre longer
 and a stick's knob sat inside his cuff. Now the fist closes on a channel across the palm's crease, a little below the knuckles of the back of the hand: from the
 heel of the hand (the little finger's side, nearer the wrist) to between the thumb and the index finger, tilted `TILT` degrees below square to the forearm, as a
-hand's oblique grip is. The weapon leaves the fist on the thumb's side; what lies behind the little finger (a pommel, an axe's knob) shows there. The weapon is
-the old one tipped about the palm's normal and nothing more: its edge keeps the side it had (the thumb's), so every edge and wrist roll the clips were keyed
-with holds, and only the angle between the hand and what it holds is new.
+hand's oblique grip is. The weapon leaves the fist on the thumb's side; what lies behind the little finger (a pommel, an axe's knob) shows there. Its edge faces the
+knuckles' side, as a punch leads with them: a cut leads with the fist's knuckles and a knuckle-bow or a shell covers them.
 
 A weapon is still modelled as before (model_arms.py: in its own frame, the grip on the line (0, y, 0.02), the business end down -y, its edge +z), with the middle
 of the fist on it at `SEAT`; `GRIP` places that frame in the hand's. A clip keys the weapon, not the hand (Swing's `blade` and `toward`, Grip's `aim` and `edge`):
-solve.py turns the hand so the weapon points where the key says. The wrist stays where the key puts it, so the arm moves as it did and a blow passes a few
-centimetres from where it passed (the fist is below the wrist now): what lands is the game's data, not the picture.
+solve.py turns the hand so the weapon points where the key says, and wrist.py seats the wrist behind the key's point (the weapon is where the
+key put it, as it was when its frame was the hand's), swings the elbow and rolls the weapon about its own line so the forearm turns no further than a man's.
 """
 import numpy as np
 
@@ -22,7 +21,7 @@ SEAT = np.array([0.0, -0.06, 0.02])  # the same point in a weapon's own frame
 def _rot():
     t = np.radians(TILT)
     along = np.array([0.0, -np.sin(t), np.cos(t)])  # the weapon's way out of the fist, by the thumb
-    edge = np.array([0.0, np.cos(t), np.sin(t)])  # square to it, on the thumb's side
+    edge = np.array([0.0, -np.cos(t), -np.sin(t)])  # square to it, on the knuckles' side: a cut leads with the fist's knuckles, as a punch does
     return np.column_stack([np.cross(-along, edge), -along, edge])  # the weapon's axes (x, y, z) in the hand's frame: a turn about x
 
 

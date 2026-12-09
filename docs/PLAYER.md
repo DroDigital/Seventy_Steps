@@ -78,9 +78,11 @@ frame (a flask once thrown, a match once the lamp is lit).
 * A weapon in the right hand (`handR`) is the model's `arm:<weapon>` group; the revolver and every prop is in the **left** hand (`handL`). `LENGTH` in `clipkit.py` is each weapon's
   reach from the wrist. 2026-12-09, the hold (`tools/player/grip.py`): the fist (`model_fist.py`) closes on a channel across the palm, 40° below square to the forearm, so a weapon
   leaves it by the thumb and what is behind the little finger (a knob, a pommel, an axe's foot) shows there; a weapon is modelled in its own frame (`model_arms.py`: the grip on
-  (0, y, 0.02), the business end down −y, the edge +z on the thumb's side, the fingers round its −z side, so a knuckle-bow or shell is there) and `grip.GRIP` places that
-  frame in the hand's. The solver keys the weapon (`weaponR` in a solved rig), not the hand: Swing's `blade`/`toward` and Grip's `aim`/`edge` name where the weapon points, and
-  the hand is turned to hold it so. `kit_forms.py` has the forms the weapons need: outlines extruded, tubes and bands swept, blade sections.
+  (0, y, 0.02), the business end down −y, the edge +z on the knuckles' side, so a knuckle-bow or shell is on +z, over them) and `grip.GRIP` places that frame in the hand's.
+  The solver keys the weapon (`weaponR` in a solved rig), not the hand: Swing's `blade`/`toward` and Grip's `aim`/`edge` name where the weapon points and a key's point is the
+  weapon's origin; `wrist.py` seats the wrist behind it, and `clipkit.Clip.plan_hold` chooses for every frame at once the elbow's swing about the shoulder-wrist line and the
+  weapon's roll about its own line (free for the two-edged cane and rapier, dear for a single edge, which must lead a fast cut) so the forearm turns no further than about 55°
+  from a handshake and nothing turns about on a frame; a clip's first and last frames, his carried pose, are as keyed. `kit_forms.py` has the forms the weapons need: outlines extruded, tubes and bands swept, blade sections.
 * `death` holds its last frame (`m.hold`): end lying still. `chant` and `helm` are `iframes` for their whole length: they are long, slow and must be able to loop their middle (no
   pop at the ends; the game plays frames `0 … frames`).
 

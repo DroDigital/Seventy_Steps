@@ -22,6 +22,7 @@ through the keys (the default: it carries speed through them), 'smooth', 'linear
 import json, os
 import numpy as np
 import solve as S
+import wrist
 import lantern
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -228,11 +229,26 @@ class Clip:
             out.setdefault(name, {})[entry] = txt
         return out
 
+    def plan_hold(self):
+        """The weapon arm's elbow swung for every frame at once (wrist.py `plan`), from a first solve of each frame as keyed. -> a swing in degrees, or None, per frame."""
+        if ('armR', 'toward') not in self.series:
+            return None
+        arms = []
+        for f in range(self.frames if self.loop else self.frames + 1):
+            ch = self.channels(f)
+            if self.auto_pelvis:
+                ch = S.cap_pelvis(ch, self.root(f))[0]
+            arms.append(getattr(S.solve(ch, self.root(f))[1], 'hold', None))
+        return wrist.plan(arms, S.UPPER, S.FORE, wrist.EDGES.get(self.id.split('.')[0], 1))
+
     def solve(self):
+        swing = self.plan_hold()
         n = self.frames if self.loop else self.frames + 1
         self.poses, self.rigs = [], []
         for f in range(n):
             ch = self.channels(f)
+            if swing and swing[f] is not None:
+                ch['armR']['swivel'], ch['armR']['roll'] = swing[f]
             drop = 0.0
             if self.auto_pelvis:
                 ch, drop = S.cap_pelvis(ch, self.root(f))

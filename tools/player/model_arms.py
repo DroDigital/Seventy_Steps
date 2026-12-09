@@ -101,13 +101,13 @@ def razor():
 
 def rapier():
     """Zamacona's espada: an egg pommel, a grip bound with wire between two ferrules, S-curved quillons with finials, a knuckle-bow swept round the fingers to the
-    pommel, a side ring on the outside of the hand, a squared ricasso and a long blade of four faces."""
+    pommel on the side of the edge, as the fist holds it (grip.py), a side ring on the outside of the hand, a squared ricasso and a long blade of four faces."""
     brass = BRASS
     wire = shade(mix(charcoal, bone, 0.35), 1.4)
     s = np.linspace(-1, 1, 9)
     quillon = np.column_stack([np.zeros(9), -0.113 - 0.016 * s * np.abs(s) - 0.008 * s * s, G + 0.098 * s])  # one end curls toward the blade, the other back
-    bow = np.array([[0, -0.118, G - 0.04], [0, -0.114, G - 0.062], [0, -0.096, G - 0.077], [0, -0.068, G - 0.083], [0, -0.04, G - 0.076],
-                    [0, -0.018, G - 0.055], [0, -0.008, G - 0.03], [0, -0.006, G - 0.012]])
+    bow = np.array([[0, -0.118, G + 0.04], [0, -0.114, G + 0.062], [0, -0.096, G + 0.077], [0, -0.068, G + 0.083], [0, -0.04, G + 0.076],
+                    [0, -0.018, G + 0.055], [0, -0.008, G + 0.03], [0, -0.006, G + 0.012]])
     blade_secs = [diamond(-0.118, 0.0062, 0.0105, G, rib=0.0075), diamond(-0.155, 0.0062, 0.0105, G, rib=0.0075), diamond(-0.17, 0.0058, 0.0128, G, rib=0.0016),
                   diamond(-0.6, 0.0046, 0.0096, G, rib=0.0012), diamond(-1.04, 0.0026, 0.0046, G, rib=0.0006)]
     return [lathe([(-0.017, 0.0095), (-0.01, 0.016), (0.006, 0.0195), (0.022, 0.017), (0.033, 0.0105), (0.039, 0.004), (0.042, 0.0)], brass, n=10, cz=G),  # the pommel
@@ -117,17 +117,17 @@ def rapier():
             tube(quillon, 0.0048, brass, n=6),
             sphere(0.0085, brass, at=tuple(quillon[0]), detail=1), sphere(0.0085, brass, at=tuple(quillon[-1]), detail=1),
             tube(bow, 0.0042, brass, n=6),
-            torus(0.024, 0.0036, -0.028, -0.118, G, brass, axis='y', n=10, m=4),  # the side ring
+            torus(0.024, 0.0036, 0.028, -0.118, G, brass, axis='y', n=10, m=4),  # the side ring, on the back of the hand
             blade(blade_secs, STEEL, tip=(0, -1.09, G))]
 
 
 def cutlass():
     """Obed Marsh's cutlass: a short black grip with a brass cap, a ship's sheet-brass guard (a dished plate at the blade and a broad band swept from it round the
-    fingers to the cap), and a heavy single-edged blade curving back from its edge, widening toward a clipped point."""
+    fingers to the cap, both on the edge's side, over the knuckles), and a heavy single-edged blade curving back from its edge, widening toward a clipped point."""
     brass = shade(mix(rust, bone, 0.55), 1.3)
     grip = shade(mix(charcoal, LEATHER, 0.35), 1.2)
-    path = np.array([[0, -0.117, G - 0.088], [0, -0.104, G - 0.104], [0, -0.078, G - 0.106], [0, -0.052, G - 0.096], [0, -0.03, G - 0.073],
-                     [0, -0.016, G - 0.045], [0, -0.012, G - 0.018]])
+    path = np.array([[0, -0.117, G + 0.088], [0, -0.104, G + 0.104], [0, -0.078, G + 0.106], [0, -0.052, G + 0.096], [0, -0.03, G + 0.073],
+                     [0, -0.016, G + 0.045], [0, -0.012, G + 0.018]])
     widths = [0.034, 0.033, 0.03, 0.026, 0.021, 0.016, 0.013]
     band = sweep(path, lambda i: [(-0.0022, -widths[i]), (0.0022, -widths[i]), (0.0022, widths[i]), (-0.0022, widths[i])], brass)
     secs = []
@@ -136,8 +136,8 @@ def cutlass():
         secs.append(wedge_section(-0.122 - 0.6 * t, -0.008, 0.026 + 0.014 * np.sin(np.pi * min(1.0, t * 1.1) * 0.85), 0.0046 - 0.0022 * t, cz))
     return [lathe([(-0.022, 0.0168), (-0.015, 0.0188), (-0.004, 0.0178), (0.006, 0.0125), (0.011, 0.0)], brass, n=10, cz=G),  # the cap
             ridged(-0.11, -0.02, 0.0158, 0.0172, 4, grip),
-            outward(loft([ring(-0.111, 0.04, 0.066, 0, G - 0.036, ch=0.5), ring(-0.116, 0.044, 0.07, 0, G - 0.038, ch=0.5),
-                          ring(-0.122, 0.04, 0.066, 0, G - 0.036, ch=0.5)], brass)),  # the plate, dished
+            outward(loft([ring(-0.111, 0.04, 0.066, 0, G + 0.036, ch=0.5), ring(-0.116, 0.044, 0.07, 0, G + 0.038, ch=0.5),
+                          ring(-0.122, 0.04, 0.066, 0, G + 0.036, ch=0.5)], brass)),  # the plate, dished
             band,
             blade(secs, mix(STEEL, rust, 0.1), tip=(0, -0.77, G - 0.075 - 0.002))]
 
