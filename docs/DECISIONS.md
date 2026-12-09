@@ -2208,3 +2208,7 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   is drawn from 14 m, where the man is some 24 pixels tall and a smear along a seam is unseen. The closing takes the finest of 6 mm to
   2.2 cm that lets the collapse reach its count. The middle level's vertices nearly double (its uv found again across seams).
 
+- The cultist's back under its hair (2026-12-09): Tripo fused the curtain to the upper back, so a swing moved the back's outline. Rather
+  than carve the hair off the body, a sheet is laid 2.5 cm inside the first surface behind the spine as a build extra (128 triangles),
+  bound to the trunk only and painted as the back below it, darkened; the curtain's chain is moved from the head to the neck so a nod
+  no longer pushes it in. The sheet also shows, as shaded back, through Tripo's gaps between the lowest strands at rest: accepted.

@@ -275,23 +275,25 @@ dark robe; its eyes did not read at play distance; its farthest level was a clos
    its 2,500 triangles, its limbs slabs and its fingers gone: now it keeps limbs, hands and the hair's strands; the far level keeps the
    curtain and the locks.
 
-**Proof**: `build.py` writes 644,920 bytes (8,650 triangles over three levels, 35 bones, 18 clips; the middle level's vertices doubled
-by its uv found again across the seams). `check.py`: clean (the rite's stab 2.1 cm on two frames, as before). `hurt_bake`: 27 capsules,
-13 clips, 3,367 keys.
+5. **A back under its curtain** (`back` in the hair's file; `EXTRA_TRIS` 128): the curtain was the upper back's surface too, so a swing
+   moved the back's outline. A sheet of 81 points now lies 2.5 cm inside the first surface behind the spine (±38°, 1.24 to 1.56 m),
+   bound to the trunk only and painted as the back below it at 0.7 of its light; the curtain hangs from the nape, so a nod no longer
+   drives it into the back. At rest the sheet shows only as shaded back through gaps between the lowest strands.
 
-The hair in the howl, from its left, every 9th frame of a video (`video cultist_howl --view left`):
+**Proof**: `build.py` writes 635,088 bytes (8,650 triangles over three levels, 35 bones, 18 clips). `check.py`: clean (the rite's stab
+2.0 cm, the jostle 1.3, brief). `hurt_bake`: 27 capsules, 13 clips, 3,369 keys. The turns, blows and acts above are taken again on it.
 
+The hair in the howl, from its left, every 9th frame of a video (`video cultist_howl --view left`; before the back was laid):
 ![the hair in the howl](cthulhu_cultist_tripo_hair.png)
 
 The face by moon and by lantern at 1.2, 2.5 and 4 m (`clip idle --view front --dist <m>`, enlarged):
-
 ![its eyes](cthulhu_cultist_tripo_eyes.png)
 
 The middle and far levels, before and now:
-
 ![its levels](cthulhu_cultist_tripo_levels.png)
 
-The turn by the moon, the turn by the lantern, its blows and its acts above are taken again on the mended model.
+Its back at rest and with the curtain lifted 25° (a point render of the build, not the game):
+![the back under the curtain](cthulhu_cultist_tripo_back.png)
 
-**What still falls short**: the curtain is the surface of its upper back too (there is no skin under it), so where it swings the back's
-outline moves with it; its swing was judged in one video at the game's frame, never closer; the eyes do not read beyond about 3 m.
+**What still falls short**: the curtain's swing was judged in one video at the game's frame and in point renders, never closer in
+the game; the eyes do not read beyond about 3 m.

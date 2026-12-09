@@ -125,7 +125,8 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   rig fitted to our kit, at a standard enemy's budget; its clips, strike frames, parts and data kept (four clips mended for the new
   body), its far level closed before its collapse (`mesh_close.py`). Its sheet, "Remade with Tripo", has the prompt, the tasks and the
   pictures. Mended 2026-12-09: its hair swings on three chains (`cthulhu_cultist_hair.py`), its page darker by the moon, its eyes
-  sooted sockets and pale whites, and both lighter levels closed at the finest voxel that reaches their count (its sheet, "Mended").
+  sooted sockets and pale whites, a back laid under its curtain, and both lighter levels closed at the finest voxel that reaches their
+  count (its sheet, "Mended").
 
 ## Brief (holds for every phase)
 

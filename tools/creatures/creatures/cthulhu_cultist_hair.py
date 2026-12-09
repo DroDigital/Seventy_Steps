@@ -6,6 +6,11 @@ the face, falling before the shoulders, and the curtain down its back. The body 
 back, to one another: a strand is told from the skin by being thin (its far side within 2.5 cm, the skull's and the trunk's are not),
 and that is eased over 1.5 cm so nothing tears where they meet. Each hair point is given to the chains by its height (nothing at the
 scalp, all of it 12 cm below) and by where it hangs about the head (the locks before the ears, the curtain behind them).
+
+Behind, the hair is the back's own surface: there is no skin under it, and where the curtain swung the back's outline went with it. A
+back is laid under it (`back`, 2026-12-09): a sheet 2.5 cm within the curtain from the shoulder blades to the nape, on the trunk's
+weights as Tripo gave them, so the curtain lifts off a back that stays. The curtain hangs from the nape (the neck), not the head: hair
+lying on a back goes where the back goes, and hung from the head it was carried into the back whenever the head went back.
 """
 from __future__ import annotations
 
@@ -16,10 +21,13 @@ from scipy.spatial import cKDTree
 BONES = {
     'hairL1': ('head', (0.09, 1.62, 0.02), (0.1, 1.44, 0.05)), 'hairL2': ('hairL1', (0.1, 1.44, 0.05), (0.1, 1.24, 0.09)),
     'hairR1': ('head', (-0.09, 1.62, 0.02), (-0.1, 1.44, 0.05)), 'hairR2': ('hairR1', (-0.1, 1.44, 0.05), (-0.1, 1.24, 0.09)),
-    'hairB1': ('head', (0.0, 1.64, -0.09), (0.0, 1.45, -0.15)), 'hairB2': ('hairB1', (0.0, 1.45, -0.15), (0.0, 1.24, -0.17)),
+    'hairB1': ('neck', (0.0, 1.53, -0.09), (0.0, 1.39, -0.14)), 'hairB2': ('hairB1', (0.0, 1.39, -0.14), (0.0, 1.24, -0.17)),
 }
 KIN = ('head', 'neck', 'jaw', 'chest', 'spine', 'clavL', 'clavR', 'armL', 'armR')  # what it lies on (selfhit.py counts no touch of these)
 THIN, EASE = 0.025, 0.015  # a strand's depth at most, metres; the share eased over this
+ROWS, AROUND, DEPTH = 9, 9, 0.025  # the back under the curtain: its rows from 1.24 m up to the nape, its columns, how far within the hair
+SPAN, HIGH = 38.0, (1.24, 1.56)  # degrees either side of straight behind; its lowest and highest rows, metres
+BACK_TRIS = 2 * (ROWS - 1) * (AROUND - 1)  # (the last triangles of the body's nearest level: cthulhu_cultist_paint.py finds them so)
 CHAINS = [  # the locks a little quicker than the heavy curtain; each at its own pace
     {'bones': ['hairL1', 'hairL2'], 'stiff': 46.0, 'damp': 5.0, 'weight': 0.35, 'sway': [2.5, 0.43]},
     {'bones': ['hairR1', 'hairR2'], 'stiff': 46.0, 'damp': 5.0, 'weight': 0.35, 'sway': [2.5, 0.37]},
@@ -74,3 +82,38 @@ def shared(names, P, T, w):
     for name, share in to.items():
         w[:, names.index(name)] += soft * share
     return w / w.sum(1, keepdims=True)
+
+
+def back(names, weights, P):
+    """The back under the curtain (build.py `extras`): a sheet DEPTH within the body's surface behind, each point on the two bones that
+    weigh most where that surface is (`weights`: the body's weights without the hair's chains, over `names`)."""
+    from scipy.spatial import cKDTree
+    tree, pts, blend = cKDTree(P), [], []
+    trunk = np.isin(names, ['spine', 'chest', 'clavL', 'clavR', 'neck', 'head'])  # (not the arms Tripo gave the hair over the shoulders)
+    near = np.abs(P[:, 0]) < 0.2
+    for y in np.linspace(*HIGH, ROWS):
+        band = P[near & (np.abs(P[:, 1] - y) < 0.012)]
+        mid = band[np.abs(band[:, 0]) < 0.02, 2]
+        c = np.array([0.0, y, (mid.max() + mid.min()) / 2])  # the trunk's (the neck's) middle at this height
+        rel = band - c
+        turn = np.degrees(np.arctan2(rel[:, 0], rel[:, 2])) % 360
+        for t in np.linspace(180 - SPAN, 180 + SPAN, AROUND):
+            d = np.array([np.sin(np.radians(t)), 0.0, np.cos(np.radians(t))])
+            ray = np.abs((turn - t + 180) % 360 - 180) < 4
+            along = rel[ray] @ d
+            out = along[along > 0.02].min()  # the first surface out along it: the skin under strands, or the curtain where it is all there is
+            pts.append(c + d * (out - DEPTH))
+            w = weights[tree.query(c + d * out)[1]] * trunk
+            two = np.argsort(-w)[:2]
+            blend.append(tuple((names[k], float(w[k] / w[two].sum())) for k in two))
+    tris = []
+    for r in range(ROWS - 1):
+        for a in range(AROUND - 1):
+            q = r * AROUND + a
+            tris += [(q, q + AROUND, q + 1), (q + 1, q + AROUND, q + AROUND + 1)]
+    p, t = np.array(pts), np.array(tris)
+    n = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
+    if (n[:, 2] > 0).mean() > 0.5:  # (facing out of the back: -z)
+        t = t[:, [0, 2, 1]]
+    return {'points': p, 'tris': t, 'bones': [b[0][0] for b in blend], 'blend': blend}
+

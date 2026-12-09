@@ -99,7 +99,8 @@ New work adds its line here, not to CLAUDE.md.
   and mud) closed by a voxel remesh first, then collapsed (`mesh_ops.lighter`, a module's `ACROSS_SEAMS`; the cultist's); from
   2026-12-09 at the finest voxel that reaches the count, and always for a module's `CLOSED` levels.
 - `tools/creatures/creatures/cthulhu_cultist_hair.py` (2026-12-09): the cultist's hair on three chains of two bones (its locks and its
-  curtain), the thin strands of a fused Tripo body found and given to them (`shared`, read by `Worshipper.dense`).
+  curtain), the thin strands of a fused Tripo body found and given to them (`shared`, read by `Worshipper.dense`), and the back laid under its curtain
+  (`back`, an extra of the build).
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her

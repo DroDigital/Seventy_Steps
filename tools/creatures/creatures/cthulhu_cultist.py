@@ -26,7 +26,7 @@ PLAN = 'jointed'
 HEIGHT, RADIUS = 1.89, 0.42  # data/bodies.ts: robed, scale 2.1
 GROWN = 1.75  # the matted hair's top, standing as made: a lean man of 1.75 m, as the clay body was
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
-EXTRA_TRIS = 0  # (nothing is made by hand: its knife is gone, 2026-12-04)
+EXTRA_TRIS = hair.BACK_TRIS  # the back under its hair's curtain (cthulhu_cultist_hair.py `back`; its knife is gone, 2026-12-04)
 PAGE = 256
 ACROSS_SEAMS = CLOSED = (1, 2)  # the lighter levels collapsed as bare meshes, the hair's and the mud's loops closed first (mesh_close.py):
 #   their loops held most of the middle level's triangles, its limbs slabs; 14 m away and more (a smear along a seam unseen)
@@ -229,8 +229,8 @@ def solve(sk, ch):
 
 
 def extras(sk, body_p, body_t):
-    """Nothing is added by hand (its knife is gone, 2026-12-04)."""
-    return []
+    """The back under its hair's curtain, on the trunk's weights as Tripo gave them (cthulhu_cultist_hair.py)."""
+    return [hair.back(sk.names, skeleton(hairs=False).dense(), made().P)]
 
 
 def poses(sk):
