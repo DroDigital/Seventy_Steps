@@ -8,10 +8,10 @@ downloads are fetched by `tools/creatures/fetch.py` into a work folder and never
 
 | source | author | licence | fetched | used in | what is taken, and what was changed |
 |---|---|---|---|---|---|
-| [Bark008](https://ambientcg.com/a/Bark008) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul | The colour map's light and dark only (its colour is not used), laid over the body by its own axes at 0.85 repeats to the metre: the cracks of a dry hide. Resized to 512 px, reduced to brightness, normalised, multiplied into the hide. |
-| [Rock036](https://ambientcg.com/a/Rock036) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul | Where its colour map is green, as a mask of where mould lies on what faces up; the mould itself is painted in the ghoul's own colour. Resized to 512 px, thresholded. |
-| [Concrete032](https://ambientcg.com/a/Concrete032) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul (and the reanimated corpse until its remake, 2026-12-09) | The colour map's stains, as a damp mottle of light and dark. Resized to 512 px, reduced to brightness. |
-| [Fabric030](https://ambientcg.com/a/Fabric030) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul (and the reanimated corpse until its remake, 2026-12-09) | The colour map's weave, as the thread of the rags; their colour is the painted frames' rust. Resized to 512 px, reduced to brightness. |
+| [Bark008](https://ambientcg.com/a/Bark008) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul (until its remake, 2026-12-09) | The colour map's light and dark only (its colour is not used), laid over the body by its own axes at 0.85 repeats to the metre: the cracks of a dry hide. Resized to 512 px, reduced to brightness, normalised, multiplied into the hide. |
+| [Rock036](https://ambientcg.com/a/Rock036) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul (until its remake, 2026-12-09) | Where its colour map is green, as a mask of where mould lies on what faces up; the mould itself is painted in the ghoul's own colour. Resized to 512 px, thresholded. |
+| [Concrete032](https://ambientcg.com/a/Concrete032) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul and the reanimated corpse, each until its remake (2026-12-09) | The colour map's stains, as a damp mottle of light and dark. Resized to 512 px, reduced to brightness. |
+| [Fabric030](https://ambientcg.com/a/Fabric030) | Lennart Demes (ambientCG) | CC0 1.0 | 2026-11-29 | ghoul and the reanimated corpse, each until its remake (2026-12-09) | The colour map's weave, as the thread of the rags; their colour is the painted frames' rust. Resized to 512 px, reduced to brightness. |
 
 Licence page read: https://docs.ambientcg.com/license/ ("All ambientCG assets are provided under the Creative Commons CC0 1.0
 Universal License"; no credit is required). The author's painted frames (public/creatures/reviewed) are the game's own art.
@@ -68,3 +68,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   its sheet's tale words (text to model, task 01a258ec-8280-76f5-bb14-3b5c39d0305f; rigged by Tripo, task
   01a258ed-dbd8-74ae-a3c7-588c9d0be383). Decimated, the smock between its legs given to its tails, a jaw added, its trousers darkened
   and its skin taken to a dead white, animated in this repository (docs/creature_models/reanimated_corpse.md, "Remade with Tripo").
+- `ghoul.s7m` (remade 2026-12-09; it was made in code before): body generated with Tripo AI on the author's account from its sheet's
+  tale words (text to model, task 01a2592e-0962-73e4-96b1-48d60dd66170; not rigged by Tripo). Its head turned square, a skeleton of
+  our own fitted to it, decimated, its baked highlights drawn in and its hide taken toward its frames' olive, animated in this
+  repository (docs/CREATURE_MODELS.md, "The ghoul remade with Tripo").

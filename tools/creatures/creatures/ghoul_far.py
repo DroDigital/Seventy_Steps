@@ -43,7 +43,7 @@ def ghoul_bone(sk, mod):
     c.key(loose - 2, ease='linear', hips=(0, -0.03, -0.08), hips_rot=(-12, 0, 0), spine=(-6, 0, 0), chest=(-6, 0, 0), neck=(-8, 9, 0), head=(-7, 18, 1), jaw=(24, 0, 0),
           handR=np.array([-0.32, 1.78, 0.5]), handR_rot=(-70, -8, 0), curlR=(50,), elbowR=(-0.8, -0.3, -0.45))
     c.key(loose, ease='linear', hips=(0, -0.03, -0.04), hips_rot=(-8, 2, 0), spine=(-3, 2, 0), chest=(-2, 4, 1), neck=(-9, 11, 0), head=(-5, 25, 0), jaw=(26, 0, 0),
-          handR=out + [0.01, 0.08, -0.26], handR_rot=(-55, 0, 0), curlR=(0,), spreadR=(14,), elbowR=(-0.8, -0.4, -0.4), handL=np.array([0.5, 0.6, 0.6]), handL_rot=(-10, 0, 0))
+          handR=out + [-0.04, -0.06, -0.29], handR_rot=(-55, 0, 0), curlR=(0,), spreadR=(14,), elbowR=(-0.8, -0.4, -0.4), handL=np.array([0.5, 0.6, 0.6]), handL_rot=(-10, 0, 0))
     c.key(loose + 7, ease='out', hips=(0.02, -0.08, 0.1), hips_rot=(4, 8, 0), spine=(5, 8, 0), chest=(12, 18, 3), neck=(-2, -8, 0), head=(-2, -10, 0), jaw=(10, 0, 0),
           handR=np.array([-0.05, 0.55, 0.85]), handR_rot=(30, 20, 0), curlR=(10,), spreadR=(6,), elbowR=(-0.7, -0.5, -0.3), handL=hl + [0, 0, 0.05], handL_rot=HANG_ROT, spreadL=(0,), earL=(8, 0, 0), earR=(8, 0, 0))
     left = f - loose - 7

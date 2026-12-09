@@ -131,6 +131,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   asylum smock, on Tripo's biped rig fitted to our kit, at a standard enemy's budget; its clips, strike and loose frames, parts and data
   kept (the hands hung before its baggy trousers, the stone's hands held apart, the death's fling widened), the smock between its legs
   given to its two tails. Its sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what falls short.
+- **The ghoul remade with Tripo** (2026-12-09, the list's third): a gaunt, slumped, dog-faced Tripo body with a spined hump, long
+  clawed arms and digitigrade legs, on a skeleton of our own fitted to it (not Tripo's biped rig: it is no plantigrade biped), at a
+  standard enemy's budget; its clips, strike and loose frames, parts and data kept (its hands' rest turned under the clips' keys,
+  hands drawn within the shorter arm's reach, the feet set side by side, the bone's fist lowered), its page darkened where Tripo baked
+  its highlights. "The ghoul remade with Tripo" has the prompt, the task, the pictures and what falls short.
 
 ## Brief (holds for every phase)
 
@@ -582,6 +587,9 @@ a phase's number says when it is due, because nothing made yet needs it.
 > the dark is red (data/creatureFx.ts `MODEL_EYES`), with no light of their own. The rags (no tale gives it cloth), the bitten and
 > notched ear and the growth on the hump (the build's) are gone. What follows is the sheet and the passes as they were; where they
 > name those, this note stands over them.
+
+> **Remade 2026-12-09** with Tripo AI: the body, its page, its skeleton and its clips are new ("The ghoul remade with Tripo",
+> below the Phase 6b proof); the clay body's sections stand as its history.
 
 ### Sheet (§12.1)
 
@@ -1304,6 +1312,93 @@ breath, the lag down a chain, the skirts' fold); stills and strips show a frame,
 **For the author**: whether the horrors' doubled files (the page's four times the texels, about 112 MB for all 112 at this rate) are
 worth what the larger page shows at the game's frame; whether the follow-through's amounts (half a turn, 3 frames behind; 0.6 down a
 tail, 2 frames) read right in motion; whether the Being from Beyond and the moon-bog wraith should be given more of their own.
+
+## The ghoul remade with Tripo (2026-12-09)
+
+Asked for: the creatures remade with Tripo AI, one at a time ("Where it stands"), the list's third. Only the model and its animations
+are new (a Tripo body, its page, a skeleton fitted to it, its clips mended); its data in `src/data`, its clip names, the frames its
+blows strike and loose on, its part and anchor names (`hoofL`, `palmR`, the gore's parts) and the tale's words and look above stand as
+they were. The clay body's crest (`EXTRA_TRIS`) is gone: Tripo's spines run down its back instead.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000; idempotency key
+`s12-ghoul-a`, task `01a2592e-0962-73e4-96b1-48d60dd66170`), from the sheet's tale words:
+
+> A ghoul from H. P. Lovecraft's "Pickman's Model": a colossal and nameless blasphemy that haunts graveyards and gnaws the dead, seldom
+> completely human yet approaching humanity. Full body, symmetric, standing roughly bipedal on two bent legs with a forward slumping
+> posture: the back hunched into a heavy hump of shoulder, a great ribcage over a lean belly, the head carried low and thrust forward
+> before the hump, as if at any moment it might drop its prey and seek a juicier morsel. A vaguely canine cast: a dog face with tall
+> pointed ears, a long drooping muzzle, a flat nose, glaring bloodshot red eyes, drooling lips over a slack jaw and long yellowed teeth.
+> Very long, heavy, sinewy arms hanging down and held a little out from the sides, well clear of the body and the legs, the hands nearly
+> reaching the ground, each with long bony scaly claws hooked downward. Half-hooved feet: the legs bent like a dog's hind legs with
+> raised hocks, each foot ending in a split dark hoof. The skin a hairless hide of an unpleasant rubberiness, a mottle of olive, ochre
+> and sickly grey-green, mould-caked and dark-pocked, a ragged ridge down the spine. Naked, no clothing. Grim realistic horror,
+> frightening, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, chibi, toy, clothing, rags, loincloth, armor, weapon, fur, mane, hair, tail, wings,
+horns, glowing eyes, smiling, extra limbs, four legs on the ground, base, pedestal`.
+
+**The candidate**: one generation, kept. A gaunt, slumped thing with a spined hump, a dog's face with tall pointed ears, red eyes and a
+wide toothed maw hanging open, very long arms with clawed hands hanging at its knees, digitigrade legs on raised hocks. Nothing cute or
+comic in it. **Not rigged by Tripo**: its biped rig is a man's, and this is no plantigrade biped (its hocks, its hanging hands, its
+jaw), so it has a skeleton of our own, as the jointed creatures have. One Tripo task in all.
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 5,000 / 2,500 / 1,150
+triangles, a standard enemy's budget, the face and claws spared; never Tripo's Smart Mesh):
+
+1. **The head squared** (`ghoul_body.py`): Tripo turned the head 11 degrees to its right; it is turned back about the neck, eased
+   along it so the hump does not tear. Grown to 1.87 m, the clay body's height.
+2. **The skeleton fitted to the body** (`ghoul.py` `J`, 33 bones, the clay's names): every joint put where this body bends (the
+   hocks, the fetlocks, the knuckles, each claw, the ears, a jaw hinged under the gape), and each point skinned by region (the hands,
+   the arms, the legs, the ears, the head, the trunk; `_regions`), a bone's share falling off with its distance; the jaw's under a
+   line drawn through the open maw (`_jaw`).
+3. **The hands**: this body's hand hangs palm in, claws down, where the clay's lay flat; the limb solver (`jointed.Limbed`) now takes
+   a turn laid under each hand's keyed turn (`hand_turn`, from the clay's flat hand to this one) and the axes its claws close and
+   spread about (`digit_axes`), so the clips' hand turns and curls mean what they did. Other creatures are untouched (both empty).
+4. **The reach** (`ghoul._within`): this arm is 0.94 m to the wrist where the clay's was 1.04; a keyed hand beyond the reared
+   shoulder's reach is drawn back onto it, so no arm is pulled straight off its elbow (the clips' death, rake, worry, bound and bone
+   asked for more than this arm reaches).
+5. **The stance** (`ghoul_clips.py`): Tripo stood it mid-stride; both feet are set side by side under the hips (`HOOF`, `FETLOCK_UP`),
+   the hands hang where this body's do (`HANG`), and a hand put to the ground lies before it (`GROUND`, no longer the rest pose). The
+   bone's throw lowers its fist 14 cm so the palm is where the bolt leaves (1 cm off; 15 allowed).
+6. **The page** (`ghoul_paint.py`): Tripo's texture found again on the baked mesh, its hue taken most of the way to the frames' olive
+   (`HUE` 0.85), its baked highlights drawn in above a knee (`KNEE`, `SOFT`), and the page brought to 0.85 of the frames' mean: Tripo
+   laid its pale hide on the faces seen and its dark in the folds, so at the clay's 1.18 it read white-grey by the moon though its page
+   was as dark as the clay's. The red eyes laid again at their anchors; the eldritch third eye and seep as before. It uses no scans now.
+7. **Anchors** moved onto this body (the eyes, the mouth, the palms, the hooves, the brow); their names are the game's.
+8. **The jaw's capsule** begins a quarter of the way from its hinge to the chin (`JAW_FROM`): the hinge lies inside the skull, and a
+   cut there met the head's capsule first, so a killing blow to the jaw took the head.
+
+**Proof**: `build.py` writes 541,344 bytes (8,650 triangles over three levels, 33 bones, 18 clips, one 256 px page, 54 texels to the
+metre, 47% of the page used). `check.py`: clean; nothing passes through its own body on any clip (the deepest touch 1.0 cm, the run;
+1.5 allowed); every striking point within its hit sphere on every active frame (the muzzle at worst 11 cm inside, the palms 9 to 44).
+`hurt_bake`: 32 capsules, 13 clips, 4,334 keys. `tests/hurtShapes.test.ts`: the air over its hump, inside the old capsule, is
+0.2 m from its volumes, not the 0.3 the clay body left (its spines rise there); the test asks 0.2 of the ghoul now.
+
+By the moon, four sides and the two quarters (the model at the left, its sprite at the right):
+![turn by the moon](creature_models/ghoul_tripo_turn_moon.png)
+
+By the lantern: the hide olive and grey-green, mottled, the red eyes, the pale claws.
+![turn by the lantern](creature_models/ghoul_tripo_turn_lantern.png)
+
+Its blows at a frame they strike on, the fight's volumes drawn: the snap, the rake, the worry, the bound, the worry's second and third.
+![its blows](creature_models/ghoul_tripo_strike.png)
+
+Its acts: the walk (two frames), the snap (rearing, then the maw driven down), the bone (reared, then loosed before the muzzle), the
+glibber, the death (on its knees, and lying on its face).
+![walk, snap, bone, glibber, death](creature_models/ghoul_tripo_acts.png)
+
+The eldritch form: the third eye in the brow, the seep along the hump.
+![eldritch](creature_models/ghoul_tripo_eldritch.png)
+
+**Beside the clay body** (`ghoul_6b.png`; here the clay above, the Tripo body below, front and side by the moon): that was a burly,
+mottled, hunched brute; this is gaunt and long-limbed, the hump spined, the face a dog's thrust before it, as dark as its sprite.
+![the clay body and the Tripo body](creature_models/ghoul_tripo_beside_6b.png)
+
+**What falls short**: the feet are clawed paws, not the tale's half hooves (Tripo did not make the split hoof it was asked for); the
+maw stands open about 22 degrees at rest, so the snap's jaws never quite close; the ears sit a little askew (the right 3 cm further forward than the
+left, kept as Tripo made them); the clavicles carry more of the hump on the right than the left (the weights follow
+Tripo's slightly uneven hump); drawing the highlights in flattened some of the hide's mottle by the moon; the eyes stand 1 cm off the middle
+and 1.3 cm apart in height, kept where Tripo put them.
 
 ## The message that began it, outside the Brief (2026-11-29)
 

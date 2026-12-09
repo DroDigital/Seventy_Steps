@@ -2237,3 +2237,16 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   baggy trousers, the stone's hands apart and turned out, a wider fling in the death) are poses, never the blows' numbers or frames.
   The clay body's build, pass and proof sections of its sheet are cut down to what they found, to keep it under 300 lines; the CC0
   scans it used are credited now to the ghoul alone.
+
+- The ghoul remade with Tripo (2026-12-09, the list's third): one generation kept, not rigged by Tripo. Its biped rig is a man's, and
+  the ghoul has hocks, hanging palm-in hands and a jaw, so it has a skeleton of our own fitted to the body (2026-12-06: the skeleton to
+  the body, never the body to a skeleton), skinned by region in `ghoul_body.py`. The clips, keyed for the clay body's flat hands and
+  1.04 m arms, are kept: a turn under each hand's keyed turn (`jointed.Limbed` `hand_turn`, `digit_axes`, empty for every other
+  creature) and a reach clamp in its solve (`_within`) carry them onto this body, rather than re-keying eighteen clips. The stance,
+  the hanging hands and the bone's fist were moved as poses, never a blow's number or frame. Its page was levelled to the clay's mean
+  first and read white-grey by the moon (Tripo's pale hide on the faces seen, its dark in the folds), so its highlights are drawn in
+  above a knee and the page set to 0.85 of the frames' mean, judged against the clay body's own picture in the same light.
+  Two tests met the new body: the killing cut at the jaw's capsule took the head (the hinge is inside the skull), mended in the model
+  by starting the jaw's capsule a quarter of the way to the chin; and the empty air the hurt shapes test probes over its back is
+  0.295 m from its volumes, not 0.3 (Tripo's spines rise to 1.73 m there, 0.14 m under the probe): the test keeps its probe and asks
+  0.2 m of the ghoul, a miss still, rather than the body being shorn of its spines.

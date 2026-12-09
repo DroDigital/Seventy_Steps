@@ -28,10 +28,14 @@ def aim(parent_q, rest_dir, new_dir):
 
 
 class Limbed:
-    def __init__(self, sk, trunk, arms, legs, digits=None, free=()):
+    def __init__(self, sk, trunk, arms, legs, digits=None, free=(), hand_turn=None, digit_axes=None):
         """trunk: bones keyed by name, root to tip. arms: {side: (clav, upper, lower, hand)}. legs: {side: (thigh, shin, [meta,] foot)}.
-        digits: {side: [bone, ...]} on the hand. free: other bones keyed by name (ears, a jaw)."""
+        digits: {side: [bone, ...]} on the hand. free: other bones keyed by name (ears, a jaw). hand_turn: {side: quaternion} laid under a
+        hand's keyed turn, for a body fitted anew whose hand lies otherwise at rest than the one its clips were keyed for (the ghoul's).
+        digit_axes: {side: (hinge, fan)}, the axes the digits close and spread about at rest, where the rest's own would mislead (a
+        hanging hand's)."""
         self.sk, self.trunk, self.arms, self.legs, self.digits, self.free = sk, trunk, arms, legs, digits or {}, free
+        self.hand_turn, self.digit_axes = hand_turn or {}, digit_axes or {}
         self.rest_dir = {}
         for i, name in enumerate(sk.names):
             kids = sk.children(i)
@@ -100,15 +104,18 @@ class Limbed:
             elbow, wrist = two_bone(shoulder, self.length[upper], self.length[lower], target, pole)
             world(upper, aim(wq[clav], self.rest_dir[upper], elbow - shoulder))
             world(lower, aim(wq[upper], self.rest_dir[lower], wrist - elbow))
-            world(hand, euler(*ch.v(f'hand{side}_rot')))
+            world(hand, qmul(euler(*ch.v(f'hand{side}_rot')), self.hand_turn[side]) if side in self.hand_turn else euler(*ch.v(f'hand{side}_rot')))
             curl, spread = float(ch.v('curl' + side, (0.0,))[0]), float(ch.v('spread' + side, (0.0,))[0])
             for k, digit in enumerate(self.digits.get(side, [])):
                 d = self.rest_dir[digit]
                 flat = np.array([d[0], 0.0, d[2]])
                 hinge = np.cross([0.0, 1.0, 0.0], flat / (np.linalg.norm(flat) or 1.0))
+                about = (0, 1, 0)
+                if side in self.digit_axes:
+                    hinge, about = (np.asarray(a, float) for a in self.digit_axes[side])
                 own = ch.v(digit, (0.0, 0.0, 0.0))
                 fan = (k - (len(self.digits[side]) - 1) / 2) * spread * sign
-                place(digit, qmul(quat((0, 1, 0), fan + own[1]), quat(hinge, curl + own[0])))
+                place(digit, qmul(quat(about, fan + own[1]), quat(hinge, curl + own[0])))
 
         for side, chain in self.legs.items():
             thigh, shin = chain[0], chain[1]

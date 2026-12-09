@@ -23,13 +23,15 @@ from motion import wander
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['ghoul']
 
-# where each hand hangs (its wrist: the long arm a little bent, the hand hanging from it, the claws just off the ground), how it hangs,
-# and how its claws are drawn in; where each hoof meets the ground at rest, and its fetlock above that
-HANG = np.array([0.62, 0.36, 0.22])
+# where each hand hangs (its wrist: the long arm a little bent, the hand hanging from it, the claws just off the ground), how it hangs
+# (its turn from the hand laid flat, ghoul.FLAT), and how its claws are drawn in; where each foot meets the ground as it stands, and its
+# fetlock above that (the Tripo body, 2026-12-09: its feet under its hips and hump, side by side, where Tripo stood it mid-stride)
+HANG = np.array([0.74, 0.58, 0.14])
 HANG_ROT = (45.0, 0.0, 0.0)
 HANG_CURL = (22.0,)
-HOOF = np.array([0.28, 0.0, -0.01])
-FETLOCK_UP = np.array([0.0, 0.09, -0.12])
+HOOF = np.array([0.24, 0.0, 0.02])
+FETLOCK_UP = np.array([0.0, 0.08, -0.1])
+GROUND = np.array([0.7, 0.3, 0.34])  # a wrist where the hand lies flat on the ground before it (a fall, a pounce)
 SIDE = {'L': np.array([1.0, 1, 1]), 'R': np.array([-1.0, 1, 1])}
 
 
@@ -52,12 +54,13 @@ def base(sk, mod):
     b = mod.limbs(sk).rest()
     for side in 'LR':
         b['hand' + side], b['hand' + side + '_rot'], b['curl' + side] = HANG * SIDE[side], HANG_ROT, HANG_CURL
+        b['foot' + side], b['meta' + side] = (HOOF + FETLOCK_UP) * SIDE[side], b['metaL']  # (both feet stand alike: Tripo made it mid-stride)
     return b
 
 
 def ground(sk, mod):
-    """Where its hands lay as it was modelled, flat on the ground before it: where a fall or a claw at the earth puts them."""
-    return mod.limbs(sk).rest()
+    """Where its hands lie flat on the ground before it: where a fall or a claw at the earth puts them."""
+    return {'hand' + side: GROUND * SIDE[side] for side in 'LR'}
 
 
 def hang(x=0.0, y=0.0, z=0.0):

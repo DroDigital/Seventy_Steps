@@ -199,8 +199,9 @@ describe('a blade meets a foe only where its body is', () => {
     expect(gapAt(g, e, behind), 'the air he has left').toBeGreaterThan(0.15);
   });
 
-  it('a blade through the old capsule\'s empty air misses: over the cultist bent in his jostle, over the troglodyte on all fours, behind the ghoul\'s stooped head, beside the Hound', () => {
-    for (const [id, move, frame, x, y, z, air] of [['cthulhu_cultist', 'cultist_jostle', 40, 0, 1.6, 0, 0.1], ['exham_troglodyte', null, 0, 0.16, 1.45, -0.08, 0.4], ['ghoul', null, 0, -0.08, 1.8, -0.16, 0.3], ['the_hound', null, 0, -0.64, 0.25, 0, 0.4]] as const) {
+  it('a blade through the old capsule\'s empty air misses: over the cultist bent in his jostle, over the troglodyte on all fours, over the ghoul\'s spined hump, beside the Hound', () => {
+    // (the ghoul's Tripo body, 2026-12-09: its spined hump rises within 0.14 m of that place, its capsules 0.2 m and more below it)
+    for (const [id, move, frame, x, y, z, air] of [['cthulhu_cultist', 'cultist_jostle', 40, 0, 1.6, 0, 0.1], ['exham_troglodyte', null, 0, 0.16, 1.45, -0.08, 0.4], ['ghoul', null, 0, -0.08, 1.8, -0.16, 0.2], ['the_hound', null, 0, -0.64, 0.25, 0, 0.4]] as const) {
       const { g, e } = held(id, move, frame);
       const tr = g.ecs.c.transform.get(e)!;
       const [sin, cos] = [Math.sin(tr.yaw), Math.cos(tr.yaw)];
