@@ -119,7 +119,9 @@ def cultist_rite_3(sk, mod):
     gather = dict(rest, hips=(0.0, -0.14, -0.06), hips_rot=(8, 4, 0), spine=(3, 4, 0), chest=(2, 8, 0), neck=(-6, -2, 0), head=(-14, -4, 0), jaw=(26, 0, 0),
                   elbowR=(-1.0, 0.1, -0.2), handL=b['handL'] + [0.08, 0.02, -0.12], curlL=(56,), wristR=(-40, 0, 0), **GRIP)
     up = lambda keys, at, wrist: dict(keys, wristR=wrist, handR=biped.shoulder(mod, sk, keys, 'R') + at)  # noqa: E731  the fist set from its shoulder
-    c.key(8, ease='smooth', **up(dict(gather, hips=(0.0, -0.06, -0.03), hips_rot=(4, 0, 0)), [-0.3, -0.12, 0.12], (0, 0, 0)))  # (out round its side)
+    wide = up(dict(gather, hips=(0.0, -0.06, -0.03), hips_rot=(4, 0, 0)), [-0.3, -0.12, 0.12], (0, 0, 0))  # (out round its side)
+    c.key(4, ease='smooth', handR=(np.asarray(prev['handR'], float) + wide['handR']) / 2 + [-0.1, 0.0, 0.1])  # (wide of its chest and its locks)
+    c.key(8, ease='smooth', **wide)
     c.key(w0 - 6, ease='smooth', **up(gather, [-0.22, -0.28, -0.16], (10, 0, 0)))  # the fist drawn back low at its hip
     crouch = dict(gather, hips=(0.0, -0.17, -0.07), hips_rot=(10, 6, 0))
     c.key(w0, ease='in', **up(crouch, [-0.22, -0.28, -0.2], (12, 0, 0)))

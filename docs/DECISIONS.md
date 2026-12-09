@@ -2192,3 +2192,19 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   and mud make ~200 loops): a level that stalls is now voxel-closed before it is collapsed (`tools/creatures/mesh_close.py`), to hold
   a standard enemy's 1,150. Its forearms' capsules, which took in the sleeves, stop 2.5 cm short of
   the wrists so a blade there takes the hand. The prompt names no ethnicity. docs/creature_models/cthulhu_cultist.md, "Remade with Tripo".
+
+## The cultist mended (2026-12-09)
+
+- Its hair hangs on three chains of two bones from the head (35 bones, a standard enemy's 64 allowed). The strands are found by being
+  thin, not by colour (the hair and the mud are one grey); the curtain is also its upper back's surface, so it is given to its chain
+  only partly where it lies on the shoulders. Its capsules are fitted to a skeleton without the hair (`Shorn`), so the fight's volumes
+  are unchanged. One key added to `cultist_rite_3` (frame 4, the fist wide of the chest): with the locks in the head's part the fist
+  passed 3.6 cm into them on the way back; its strike frames and the blow's numbers are as they were.
+- By the moon its page is brought to 0.85 of the frames' mean, not 1.1, and its light end eased to 0.55: judged by the moonlit front
+  view's torso against the robe's (0.050 to 0.066). Its realm tone still reads from `REVIEWED_MATTER` (no `OWN_MATTER`).
+- Its eyes are given no glint: its tale and its frames colour them nothing (`MODEL_EYES` would invent one). They are made to read by
+  paint alone: the sockets sooted, the whites pale.
+- Both lighter levels are collapsed across the page's seams after a voxel closing (`ACROSS_SEAMS = CLOSED = (1, 2)`): the middle level
+  is drawn from 14 m, where the man is some 24 pixels tall and a smear along a seam is unseen. The closing takes the finest of 6 mm to
+  2.2 cm that lets the collapse reach its count. The middle level's vertices nearly double (its uv found again across seams).
+

@@ -232,11 +232,12 @@ By the moon, four sides and the two quarters (the model at the left, its sprite 
 
 ![turn by the moon](cthulhu_cultist_tripo_turn_moon.png)
 
-Nearer (the front and the quarter): the long wild hair about the gaunt face, the clawed hands, the crouch.
+Nearer, at 2.5 m by the moon (the front and the quarter): the long wild hair about the gaunt face, the staring eyes, the clawed
+hands, the crouch.
 
 ![nearer, by the moon](cthulhu_cultist_tripo_close.png)
 
-By the lantern: the caked legs read warm brown, the chest pale grey, the hair black.
+By the lantern: a dark, mud-caked body, warm where the light falls, the hair black.
 
 ![turn by the lantern](cthulhu_cultist_tripo_turn_lantern.png)
 
@@ -250,9 +251,47 @@ Its acts: the walk, the chant, the howl and the death.
 ![walk, chant, howl, death](cthulhu_cultist_tripo_acts.png)
 
 **Beside the clay body** (`cthulhu_cultist_6b.png`): that one was a dark crouched silhouette with close-cropped hair; this one is a gaunt,
-long-haired, mud-caked man whose wild hair and clawed hands read at the game's frame. It is paler under the moon than the clay body was:
-the mud's grey is light where it is thin.
+long-haired, mud-caked man whose wild hair and clawed hands read at the game's frame. It was paler under the moon than the clay body
+(the mud's grey light where it is thin): mended below.
 
-**What fell short**: its hair is bound to the head, the neck and the shoulders as Tripo rigged it, so it does not swing; under the moon
-the model reads lighter than the sprite's dark robe; its eyes are Tripo's painted ones and do not read at play distance; the farthest
-level is a closed, smoothed body whose hair is one mass.
+**What fell short** (on 2026-12-08, all four mended below): its hair did not swing; under the moon it read lighter than the sprite's
+dark robe; its eyes did not read at play distance; its farthest level was a closed, smoothed body whose hair was one mass.
+
+### Mended (2026-12-09)
+
+1. **Its hair swings** (`cthulhu_cultist_hair.py`, new): three chains of two bones from the head, a lock either side of the face and
+   the curtain down its back (35 bones). The body is one surface, the strands fused to the scalp and, behind, to one another; a strand
+   is told by being thin (its far side within 2.5 cm), eased over 1.5 cm so nothing tears, and given to its chain from nothing at the
+   scalp to all of it 12 cm below. Its parts' capsules are fitted as before, to the hair where Tripo bound it (27, unchanged). The
+   rite's last blow had its fist swing wide of its chest and locks on the way back (a key at frame 4; the strike frames are as they were).
+2. **Darker by the moon** (`cthulhu_cultist_paint.py`): the page brought to 0.85 of the frames' mean (1.1 before) and its pale end
+   eased down (`PALE`: 0.55 of its lightness above the mean kept). In the moonlit front view the torso's median is 0.050 to the robe's
+   0.066 (0.086 before), its lightest tenth no longer standing out.
+3. **Its eyes** sooted dark in their sockets and their whites painted over Tripo's, pale and a little yellowed, 2.1 cm across (no light
+   of their own; the tale gives them none). They stare out at 1.2 m, read as two pale points in dark sockets at 2.5 m by the moon (fainter by the
+   lantern), and are a pixel or two at 4 m, about all the game's 400×225 frame holds.
+4. **Its lighter levels closed** (`mesh_close.py`): both are collapsed as bare meshes after closing their loops at the finest voxel at
+   which the collapse reaches its count (6 mm here; it was 2.2 cm for the far level alone). The middle level's loops had held most of
+   its 2,500 triangles, its limbs slabs and its fingers gone: now it keeps limbs, hands and the hair's strands; the far level keeps the
+   curtain and the locks.
+
+**Proof**: `build.py` writes 644,920 bytes (8,650 triangles over three levels, 35 bones, 18 clips; the middle level's vertices doubled
+by its uv found again across the seams). `check.py`: clean (the rite's stab 2.1 cm on two frames, as before). `hurt_bake`: 27 capsules,
+13 clips, 3,367 keys.
+
+The hair in the howl, from its left, every 9th frame of a video (`video cultist_howl --view left`):
+
+![the hair in the howl](cthulhu_cultist_tripo_hair.png)
+
+The face by moon and by lantern at 1.2, 2.5 and 4 m (`clip idle --view front --dist <m>`, enlarged):
+
+![its eyes](cthulhu_cultist_tripo_eyes.png)
+
+The middle and far levels, before and now:
+
+![its levels](cthulhu_cultist_tripo_levels.png)
+
+The turn by the moon, the turn by the lantern, its blows and its acts above are taken again on the mended model.
+
+**What still falls short**: the curtain is the surface of its upper back too (there is no skin under it), so where it swings the back's
+outline moves with it; its swing was judged in one video at the game's frame, never closer; the eyes do not read beyond about 3 m.

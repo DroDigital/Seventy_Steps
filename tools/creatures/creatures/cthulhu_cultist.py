@@ -18,6 +18,7 @@ import numpy as np
 
 import biped
 import biped_clay as anatomy
+import cthulhu_cultist_hair as hair
 import tripo
 
 ID = 'cthulhu_cultist'
@@ -27,7 +28,8 @@ GROWN = 1.75  # the matted hair's top, standing as made: a lean man of 1.75 m, a
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 EXTRA_TRIS = 0  # (nothing is made by hand: its knife is gone, 2026-12-04)
 PAGE = 256
-ACROSS_SEAMS = (2,)  # the farthest level collapsed as a bare mesh, its hair's and mud's loops closed first (mesh_close.py): a few pixels at its distance
+ACROSS_SEAMS = CLOSED = (1, 2)  # the lighter levels collapsed as bare meshes, the hair's and the mud's loops closed first (mesh_close.py):
+#   their loops held most of the middle level's triangles, its limbs slabs; 14 m away and more (a smear along a seam unseen)
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}  # its tubes opened down the back and the inner limbs (uv_seams.py)
@@ -83,10 +85,23 @@ class Worshipper(tripo.Fitted):
     def shares(self, body):
         return _shares(body)
 
+    def dense(self):
+        """Tripo's weights, the jaw's share, and the hair's given to its chains (cthulhu_cultist_hair.py)."""
+        if getattr(self, '_w', None) is None:
+            super().dense()
+            self._w = hair.shared(self.names, self.body.P, self.body.T, self._w)
+        return self._w
 
-def skeleton():
-    sk = biped.skeleton(J)
-    sk.__class__ = Worshipper
+
+class Shorn(Worshipper):
+    """The same with its hair where Tripo bound it: what its parts' capsules are fitted to (`clay`), so they are as they were."""
+
+    dense = tripo.Fitted.dense
+
+
+def skeleton(hairs=True):
+    sk = biped.skeleton(J, extra=hair.add)
+    sk.__class__ = Worshipper if hairs else Shorn
     return sk
 
 
@@ -98,7 +113,7 @@ def body():
 def clay():
     """No clay: a capsule about what each bone holds of the body (build.py reads them as its parts' capsules); but the forearms,
     whose capsules took in the sleeves, stop short of the wrists, which are the hands' (what a blade there takes: modelParts.ts)."""
-    c = tripo.clay(skeleton(), made())
+    c = tripo.clay(skeleton(hairs=False), made(), skip=tuple(hair.BONES))
     for p in c.prims:
         if p.bone in ('foreL', 'foreR'):
             p.b = p.b - (p.b - p.a) / np.linalg.norm(p.b - p.a) * 0.025
@@ -146,7 +161,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}  # (a guard broken or 
 PARTS = {  # a part hangs from its parent by the joint at its first bone's head: where it is severed
     'hips': ['hips'],
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
-    'head': ['neck', 'head'],
+    'head': ['neck', 'head', *hair.BONES],
     'jaw': ['jaw'],
     'armL': ['armL'], 'armR': ['armR'],
     'foreL': ['foreL'], 'foreR': ['foreR'],
@@ -162,6 +177,7 @@ SEVER = {'chest': 'kill', 'head': 'kill', 'armL': 'kill', 'armR': 'kill', 'foreL
 
 CHAINS = [  # what never rests
     {'bones': ['jaw'], 'stiff': 80.0, 'damp': 6.0, 'weight': 0.3, 'sway': [2.2, 0.8]},  # the mouth working on the chant it cannot pronounce
+    *hair.CHAINS,  # its long wild hair (cthulhu_cultist_hair.py)
 ]
 FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's turn, the head behind the neck
     (('chest', 'neck', 'head'), 3, 0.5),
@@ -176,7 +192,7 @@ _RIGS = {}
 
 def rig(sk) -> biped.Rig:
     if id(sk) not in _RIGS:
-        _RIGS[id(sk)] = biped.Rig(sk, J)
+        _RIGS[id(sk)] = biped.Rig(sk, J, free=tuple(hair.BONES))
     return _RIGS[id(sk)]
 
 

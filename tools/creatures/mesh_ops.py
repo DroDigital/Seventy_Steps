@@ -183,12 +183,13 @@ def pack(points, tris, cuv, gutter, boost=None, columns=512):
     return cuv
 
 
-def lighter(points, tris, corner_uv, target_tris: int, seams=True):
+def lighter(points, tris, corner_uv, target_tris: int, seams=True, close=False):
     """A lighter level of detail of an unwrapped mesh, its UVs carried through the collapse (across the charts' seams too when `seams` is
-    False: a body so small its far levels are a few pixels, where a smear along a seam is never seen, but the seams leave nothing to collapse)."""
+    False: a body so small its far levels are a few pixels, where a smear along a seam is never seen, but the seams leave nothing to collapse;
+    `close`: its loops closed first, mesh_close.py)."""
     if not seams:  # collapsed as a bare mesh, each corner then given the page's uv where it lies on the finer one (Blender's collapse keeps every seam)
         import mesh_close
-        p2, t2 = mesh_close.collapse(points, tris, target_tris)  # (closed by voxels first if its loops stall the collapse)
+        p2, t2 = mesh_close.collapse(points, tris, target_tris, close)  # (closed by voxels first if `close`, or if its loops stall the collapse)
         return p2, t2, _uvs_from(points, tris, corner_uv, p2, t2)
     bpy = _bpy()
     obj = _object(points, tris)

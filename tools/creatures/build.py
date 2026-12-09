@@ -87,15 +87,15 @@ def build_mesh(mod, work, alt=None):
     nb = len(body_t)
     part_of_bone = np.zeros(len(sk.names), np.uint8)
     for i, (name, bones) in enumerate(mod.PARTS.items()):
-        for b in bones:
-            part_of_bone[sk.index(b)] = i
+        part_of_bone[[sk.index(b) for b in bones]] = i
     lods = []
     for level, target in enumerate(mod.TRIS):
         if level == 0:
             p, tris, cuv = P, T, corner_uv
             fix, two = fixed, np.concatenate(blend_of)
         else:
-            bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris, seams=level not in getattr(mod, 'ACROSS_SEAMS', ()))
+            bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris,
+                                           level not in getattr(mod, 'ACROSS_SEAMS', ()), level in getattr(mod, 'CLOSED', ()))
             p = np.concatenate([bp] + all_p[1:])
             shift = len(bp) - len(body_p)
             tris = np.concatenate([bt] + [t + shift for t in all_t[1:]])
