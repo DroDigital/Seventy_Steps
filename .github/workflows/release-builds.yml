@@ -94,7 +94,7 @@ jobs:
       - name: Zip the depot
         shell: pwsh
         run: Compress-Archive -Path release/win-unpacked -DestinationPath seventy-steps-windows.zip -CompressionLevel Fastest
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: seventy-steps${{ inputs.demo && '-demo' || '' }}-windows
           path: seventy-steps-windows.zip
@@ -196,7 +196,7 @@ jobs:
             [ -d "release/$d/Seventy Steps.app" ] && ditto -c -k --sequesterRsrc --keepParent "release/$d/Seventy Steps.app" "seventy-steps-$d.zip" || true
           done
           ls -la *.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: seventy-steps${{ inputs.demo && '-demo' || '' }}-mac
           path: seventy-steps-*.zip
@@ -240,7 +240,7 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1280x720x24" node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }}
       - name: Pack the depot (tar keeps the executable bit)
         run: tar -czf seventy-steps-linux.tar.gz -C release linux-unpacked
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: seventy-steps${{ inputs.demo && '-demo' || '' }}-linux
           path: seventy-steps-linux.tar.gz
