@@ -136,6 +136,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   standard enemy's budget; its clips, strike and loose frames, parts and data kept (its hands' rest turned under the clips' keys,
   hands drawn within the shorter arm's reach, the feet set side by side, the bone's fist lowered), its page darkened where Tripo baked
   its highlights. "The ghoul remade with Tripo" has the prompt, the task, the pictures and what falls short.
+- **The Exham troglodyte remade with Tripo** (2026-12-09, the list's fourth): a heavy, bald, pale man in a bear crawl,
+  fungus grown over his back, a slack idiot's face, on the biped kit's skeleton fitted to it (not Tripo's rig: it rests on all fours),
+  at a standard enemy's budget; its clips, strike and loose frames, parts and data kept (the bites carry the low-hung head level,
+  hands kept out round its heavy chest and off its long head, the feet tipped flat), its page darkened so the moon does not read it
+  white. Four generations, at the author's word. Its sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what
+  falls short.
 
 ## Brief (holds for every phase)
 

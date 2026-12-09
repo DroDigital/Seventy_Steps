@@ -57,17 +57,18 @@ def death(sk, mod):
     reared = dict(rest, hips=(0.0, -0.12, -0.12), hips_rot=(-56, 2, -2), spine=(-10, 0, 0), chest=(-8, 4, 0), neck=(20, 0, 0), head=(4, 6, -4), jaw=(36, 0, 0),
                   handL=np.array([0.3, 1.18, 0.3]), handR=np.array([-0.2, 1.08, 0.42]), curlL=(40,), curlR=(70,), wristL=(-20, 0, 0), wristR=(10, 0, 0),
                   elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, 0.2, -0.4), kneeL=(0.6, 0.0, 1.0), kneeR=(-0.6, 0.0, 1.0), footL_rot=(30, 6, 0), footR_rot=(30, -4, 0))
+    c.key(4, ease='smooth', handL=np.array([0.56, 0.55, 0.52]), handR=np.array([-0.56, 0.55, 0.52]))  # (out round its belly as they rise)
     c.key(9, ease='out', **reared)
     c.key(18, ease='smooth', **dict(reared, hips_rot=(-50, -4, 6), chest=(-6, -6, 4), head=(10, -10, 8), jaw=(30, 0, 0),
                                    handL=np.array([0.42, 0.96, 0.24]), handR=np.array([-0.32, 0.9, 0.36]), curlL=(64,), curlR=(80,)))  # it sways
     # it topples onto its right side
     side = dict(rest, hips=(-0.25, -0.5, -0.06), hips_rot=(0, 6, 84), spine=(-8, 0, -4), chest=(-10, 4, -6), neck=(-14, 0, 16), head=(-26, 8, 18), jaw=(40, 0, 0),
-                handL=np.array([0.1, 0.64, 0.46]), handR=np.array([-0.62, 0.08, 0.3]), footL=np.array([-0.12, 0.52, -0.72]), footR=np.array([-0.42, 0.06, -0.78]),
+                handL=np.array([0.1, 0.64, 0.46]), handR=np.array([-0.85, 0.08, 0.7]), footL=np.array([-0.12, 0.52, -0.72]), footR=np.array([-0.42, 0.06, -0.78]),
                 curlL=(80,), curlR=(70,), wristL=(-50, 0, 0), wristR=(-30, 0, 0), elbowL=(0.1, 0.6, -0.8), elbowR=(-0.1, -0.5, -0.8),
                 kneeL=(0.1, 1.0, 0.6), kneeR=(-0.1, -1.0, 0.6), footL_rot=(-30, 0, 70), footR_rot=(-20, 0, 80))  # (the poles and the feet rolled with it)
     side = rested(mod, sk, b, side)
     c.key(27, ease='in', **dict(reared, hips=(-0.14, -0.3, -0.06), hips_rot=(-30, 2, 40), chest=(-10, 0, -6), head=(-6, 0, 10), handL=np.array([0.36, 0.7, 0.36]),
-                                handR=np.array([-0.5, 0.36, 0.32])))
+                                handR=np.array([-0.85, 0.4, 0.55])))  # (the right arm flung out from under its heavy chest)
     c.key(40, ease='in', **side)
     # the frenzy: the back arching, the limbs clawing and drawn up, the jaw wide; it twitches, and lies so
     arch = dict(side, spine=(-14, 0, -6), chest=(-16, 6, -8), neck=(-20, 0, 18), head=(-34, 10, 20), handL=np.array([0.16, 0.74, 0.56]),

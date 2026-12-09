@@ -99,7 +99,7 @@ def _turn(u, ch, swing):
 walk = fours.gait('walk', 64, 0.6, {'R': fours.Hand(0.1, 0.7), 'L': fours.Hand(0.6, 0.7)},  # (a diagonal sequence, a man's on all fours:
                   {'L': gaitkit.Foot(0.0, 0.7, lift=0.07, strike=8.0, push=24.0), 'R': gaitkit.Foot(0.5, 0.7, lift=0.07, strike=8.0, push=24.0)}, _walk)
 # each hand is lifted before the foot behind it comes through)
-run = fours.gait('run', 36, 1.1, {'L': fours.Hand(0.0, 0.34, lift=0.12, open=60.0), 'R': fours.Hand(0.1, 0.34, lift=0.12, open=60.0)},
+run = fours.gait('run', 36, 1.1, {'L': fours.Hand(0.0, 0.34, lift=0.09, open=60.0), 'R': fours.Hand(0.1, 0.34, lift=0.09, open=60.0)},
                  {'L': gaitkit.Foot(0.5, 0.34, lift=0.1, strike=6.0, push=36.0), 'R': gaitkit.Foot(0.6, 0.34, lift=0.1, strike=6.0, push=36.0)}, _run)
 turn = fours.turn('turn', 48, 0.62, {'handL': 0.0, 'footR': 0.12, 'handR': 0.5, 'footL': 0.62}, _turn)
 

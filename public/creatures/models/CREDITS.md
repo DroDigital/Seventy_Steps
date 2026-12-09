@@ -72,3 +72,8 @@ Universal License"; no credit is required). The author's painted frames (public/
   tale words (text to model, task 01a2592e-0962-73e4-96b1-48d60dd66170; not rigged by Tripo). Its head turned square, a skeleton of
   our own fitted to it, decimated, its baked highlights drawn in and its hide taken toward its frames' olive, animated in this
   repository (docs/CREATURE_MODELS.md, "The ghoul remade with Tripo").
+- `exham_troglodyte.s7m` (remade 2026-12-09; it was made in code before): body generated with Tripo AI on the author's account from
+  its sheet's tale words, reworded once after Tripo's moderation refused it (text to model, task
+  01a25988-adf8-78ce-930f-2bdc98425872; not rigged by Tripo). Its right shin squared, a skeleton of our own fitted to it, decimated,
+  its page taken toward its frames' hue and darkened, its feet tipped flat, animated in this repository
+  (docs/creature_models/exham_troglodyte.md, "Remade with Tripo").

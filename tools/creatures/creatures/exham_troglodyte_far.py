@@ -60,20 +60,22 @@ def trog_skull(sk, mod):
     home = np.asarray(b['handR'], float)
     rest = dict(ZERO, handR=home, wristR=b['wristR'], curlR=b['curlR'], elbowR=b['elbowR'])
     c.key(0, **rest)
-    grope = dict(hips=(-0.04, -0.08, -0.02), hips_rot=(4, -10, 2), spine=(2, -6, 0), chest=(4, -10, 2), neck=(6, -10, 0), head=(14, -18, -4), jaw=(8, 0, 0),
+    grope = dict(hips=(-0.04, -0.08, -0.02), hips_rot=(4, -4, 2), spine=(2, -2, 0), chest=(4, -4, 2), neck=(-4, -4, 0), head=(0, -10, -4), jaw=(8, 0, 0),
                  wristR=(10, 0, 0), elbowR=(-0.6, 0.2, -0.8))
-    c.key(8, ease='smooth', **grope, handR=np.array([-0.36, 0.16, 0.34]), curlR=(30,))
+    c.key(8, ease='smooth', **grope, handR=np.array([-0.52, 0.16, 0.48]), curlR=(30,))  # (out beside its long head, 2026-12-09)
     for i, fr in enumerate(range(14, 27, 3)):  # it wrenches the skull loose
-        c.key(fr, ease='smooth', **dict(grope, hips_rot=(4, -10 + 2 * (-1) ** i, 2)), handR=np.array([-0.37 + 0.02 * (-1) ** i, 0.12 + 0.02 * (i % 2), 0.33]),
+        c.key(fr, ease='smooth', **dict(grope, hips_rot=(4, -4 + 2 * (-1) ** i, 2)), handR=np.array([-0.53 + 0.02 * (-1) ** i, 0.12 + 0.02 * (i % 2), 0.47]),
               curlR=(62,))
     drawn = dict(hips=(0.0, -0.11, -0.06), hips_rot=(2, -14, 0), spine=(0, -8, 0), chest=(0, -16, 0), neck=(4, 10, 0), head=(4, 16, 0), jaw=(10, 0, 0),
                  wristR=(30, 0, 0), elbowR=(-0.8, 0.0, -0.5), curlR=(62,))
-    c.key(36, ease='smooth', **drawn, handR=np.array([-0.32, 0.3, -0.12]))  # drawn back low beside its hip
+    c.key(36, ease='smooth', **drawn, handR=np.array([-0.76, 0.55, -0.16]))  # drawn back out beside its hip (clear of its flank)
     flung = dict(hips=(0.0, -0.09, 0.06), hips_rot=(-7, 6, 0), spine=(-4, 4, 0), chest=(-6, 10, 0), neck=(6, -4, 0), head=(-4, -6, 0), jaw=(30, 0, 0),
                  wristR=(-10, 0, 0), elbowR=(-0.8, -0.3, -0.4), handR=np.array([-0.2, 0.6, 0.4]))
-    c.key(loose - 4, ease='in', **place(mod, sk, dict(flung, hips_rot=(-8, 0, 0), chest=(-2, 2, 0), curlR=(62,)), 'R', 'palmR', [-0.14, 0.52, 0.46], rounds=4))
+    c.key(loose - 6, ease='smooth', handR=np.array([-0.78, 0.56, 0.24]), elbowR=(-0.8, -0.1, -0.5))  # (swung round wide of its shoulder)
+    c.key(loose - 4, ease='in', **place(mod, sk, dict(flung, hips_rot=(-8, 0, 0), chest=(-2, 2, 0), curlR=(62,)), 'R', 'palmR', [-0.3, 0.5, 0.66], rounds=4))
     c.key(loose, ease='linear', **place(mod, sk, dict(flung, curlR=(40,)), 'R', 'palmR', [0.0, GAME['aim'], GAME['radius'] + 0.3], rounds=6))  # let go
-    c.key(loose + 5, ease='out', **place(mod, sk, dict(flung, hips_rot=(-9, 8, 0), curlR=(14,)), 'R', 'palmR', [0.04, 1.08, 0.64], rounds=4))
+    c.key(loose + 5, ease='out', **place(mod, sk, dict(flung, hips_rot=(-9, 8, 0), curlR=(14,)), 'R', 'palmR', [-0.1, 1.05, 0.7], rounds=4))
+    c.key(loose + 12, ease='smooth', **dict(flung, hips_rot=(-6, 4, 0), curlR=(30,), handR=np.array([-0.56, 0.6, 0.56])))  # (down its own side, before its face)
     c.key(loose + 20, ease='smooth', **dict(ZERO, hips=(0.0, -0.03, 0.02), chest=(4, 4, 0), jaw=(12, 0, 0), handR=home + [0.0, 0.1, 0.04], wristR=(20, 0, 0),
                                             curlR=(70,), elbowR=b['elbowR']))
     c.key(loose + 28, ease='smooth', **rest)

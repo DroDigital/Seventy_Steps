@@ -68,7 +68,7 @@ nothing in its way.
 | 34 | Rhan-Tegoth | 17/8/16 | 5 | 5100 | 96 | 1089 | 432 | 10 | 0.50 | 0 |
 | 35 | Cthulhu | 17/8/16 | 5 | 6050 | 97 | 1223 | 432 | 10 | 0.57 | 0 |
 | 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 241 | 1526 | 432 | 10 | 0.71 | 0 |
-| 37 | Hastur | 17/8/16 | 5 | 7700 | 184 | 1179 | 432 | 10 | 0.55 | 0 |
+| 37 | Hastur | 17/8/16 | 5 | 7700 | 179 | 1122 | 432 | 10 | 0.52 | 0 |
 | 38 | Zkauba the Wizard | 19/9/19 | 5 | 4150 | 122 | 1158 | 464 | 10 | 0.50 | 0 |
 | 39 | The Thing Beyond Erich Zann's Window | 20/9/19 | 5 | 5500 | 87 | 1192 | 480 | 10 | 0.50 | 0 |
 | 40 | The Other Gods | 19/9/19 | 5 | 3700 | 57 | 713 | 464 | 10 | 0.31 | 0 |
@@ -78,7 +78,7 @@ nothing in its way.
 | 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 203 | 1212 | 464 | 10 | 0.52 | 0 |
 | 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 128 | 1155 | 464 | 10 | 0.50 | 0 |
 | 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 181 | 1101 | 464 | 10 | 0.47 | 0 |
-| 47 | Azathoth | 19/9/19 | 5 | 15075 | 408 | 3281 | 464 | 10 | 1.41 | 0 |
+| 47 | Azathoth | 19/9/19 | 5 | 15075 | 412 | 3318 | 464 | 10 | 1.43 | 0 |
 
 Bounds held by the test: each non-exempt boss finishes within 6 to 450 seconds, and costs at most 1.5 lives (a colossus, 2; a Great Old One or an Outer God, 1.35), and the bot does not die, subject to the named pressure exceptions below.
 Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 0.8 lives; one of the 17 great fights takes 35 to 170 seconds and costs 0.4 to 1 lives. Named exceptions are brown jenkin 14–120 seconds; colossus pyramids 14–110 seconds; daemon pipers 14–145 seconds; zkauba 14–130 seconds; hypnos 14–120 seconds; mother hydra 0.15–1 lives; father dagon 0.15–1 lives; ghatanothoa 35–330 seconds; nyarlathotep 35–430 seconds 0.4–1.1 lives; shub niggurath 35–250 seconds 0.4–1.1 lives; hastur 35–240 seconds; other gods 14–120 seconds; ancient ones 14–120 seconds; yog sothoth 35–400 seconds 0.4–1.1 lives; umr at tawil 0.3–1 lives; colour out of space 14–135 seconds 0.15–1 lives. Yog-Sothoth is additionally capped at 1.1 lives at its expected standing.

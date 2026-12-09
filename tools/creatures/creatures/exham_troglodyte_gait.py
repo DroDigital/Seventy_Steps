@@ -85,7 +85,7 @@ def gait(name, frames, stride, hands, feet, carriage):
     heels and balls are held planted while they are down; each limb's print is marked where it comes down."""
     def make(sk, mod):
         c = Clip(name, frames, loop=True, stride=stride, base=mod.base(sk, mod))
-        steps = {s: gaitkit.Footwork(mod.J, s, c.base['foot' + s]) for s in feet}
+        steps = {s: gaitkit.Footwork(getattr(mod, 'PRINTS', mod.J), s, c.base['foot' + s]) for s in feet}
         knuckles = {s: Knuckles(mod, sk, c.base, s) for s in hands}
 
         def layer(f, ch):

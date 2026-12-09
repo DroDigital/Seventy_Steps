@@ -105,6 +105,10 @@ New work adds its line here, not to CLAUDE.md.
   and its points skinned by region to the skeleton of our own fitted to it (`_regions`; the jaw under the open maw's gape, `_jaw`);
   `ghoul.py` keeps the joints, anchors and the reach clamp (`_within`). `jointed.Limbed` takes `hand_turn` (a turn laid under each
   hand's keyed one, for a body whose hand rests otherwise than its clips were keyed for) and `digit_axes` (the claws' hinge and fan).
+- `tools/creatures/creatures/exham_troglodyte_body.py` (2026-12-09): the troglodyte's Tripo body (a man in a bear crawl), grown, its
+  right shin and foot drawn forward onto the left's mirror, and its points skinned by region to the biped kit's skeleton fitted to it
+  (`_regions`; the jaw under the open mouth, `_jaw`); `exham_troglodyte.py` keeps the joints, anchors, the carriage that tips its
+  feet flat (`FLAT`) and where their prints lie for the gait (`PRINTS`).
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her

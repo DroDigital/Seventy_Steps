@@ -66,6 +66,9 @@ lower than its sprite: the capsule is 1.53 m tall, and a body on all fours stand
 
 ## Model, texture, rig (§12.3)
 
+> The clay body, its page and its skeleton below were replaced on 2026-12-09 by the Tripo body ("Remade with Tripo", at the end);
+> what follows is the clay's, kept for what it found.
+
 **The body**: clay on a frame of joints (`exham_troglodyte.py`).
 
 - A heavy, soft trunk with a hanging belly, long thick arms, legs bent under the rump, and flat feet.
@@ -196,3 +199,99 @@ on.
 **What could not be judged**: it stands 1.10 m in a capsule of 1.53 m, so the game's hit volume rises above its back (kept: the
 capsule stays); the piece the killing cut parts could not be told apart at this size; the gibber was judged without its sound; it
 has no eldritch variant.
+
+## Remade with Tripo (2026-12-09)
+
+Asked for: the creatures remade with Tripo AI, one at a time (docs/CREATURE_MODELS.md, "Where it stands"), the list's fourth. Only the
+model and its animations are new; its data, clip names, strike and loose frames, part and anchor names, tale words and look stand as
+they were. The clay body's sections above stay as they were, under a note.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000), from the sheet's tale
+words and its table. The first wording named what the body has not got between its legs, to keep it sexless; Tripo's moderation refused
+it (nothing was made or charged), and it was reworded under the same key. The prompt kept:
+
+> A heavyset, deathly pale human man moving on his hands and feet in a bear crawl, one of the degenerate humans bred in the stone pens
+> under Exham Priory in H. P. Lovecraft's "The Rats in the Walls", whose line has gone on all fours for twenty generations. Normal human
+> anatomy and proportions: long human arms and legs, human hands, human feet, a human head. The pose: the torso horizontal, the back
+> flat and level from the hips to the shoulders, both arms straight down and vertical under the shoulders with the palms flat on the
+> ground, both legs bent with the knees lifted off the ground and the soles of the feet flat on the ground far behind the hands, the hips
+> as high as the shoulders, the head lifted on a thick neck so the face looks straight ahead. Soft, flabby and overfed: a heavy sagging
+> pale belly hanging under the torso, fat soft upper arms and thighs, rolls of fat on the back of the neck. The face of a real inbred
+> human, aged and mindless: completely bald, heavy low brow, small sunken watery grey eyes, an ordinary human nose, sagging fat cheeks
+> and double chin, a slack mouth hanging open with a few rotten yellow teeth, a blank empty idiot stare. The skin grey-white and clammy
+> like something that has never seen daylight, blotched with grey-green and ochre fungus and mould across the back and shoulders, caked
+> with dried black filth on the legs, forearms and belly, the palms and soles black. Wretched, diseased and frightening, grim
+> photorealistic horror.
+
+Negative prompt: `pig, boar, hog, pig nose, pig ears, snout, upturned nose, pointed ears, animal, beast head, standing upright,
+squatting, sitting, kneeling, ape, gorilla, monkey, goblin, troll, ogre, orc, gnome, fantasy creature, cartoon, cute, comic, chibi,
+toy, snarling, fangs, claws, talons, clothing, rags, loincloth, armor, weapon, fur, hair, tail, wings, horns, glowing eyes, extra limbs,
+base, pedestal` (the sheet: a man, no beast's face, nothing worn; the words were sharpened between the candidates as each went wrong).
+
+**The candidates** (four generations, at the author's word: "retry until you get a good one"):
+
+- `s12-exham_troglodyte-a`, task `01a2597c-8cc1-733e-bcb6-8662ad9481a9`: a goblin standing upright. Refused.
+- `s12-exham_troglodyte-b`, task `01a25980-5150-760f-832d-b19c70f79956`: an ape's squat with a porcine nose. Refused by the author.
+- `s12-exham_troglodyte-c`, task `01a25985-7880-7065-80f7-2b98c75fdf37`: a pig-man (the negative's hog words leaked in). Refused.
+- `s12-exham_troglodyte-d`, task `01a25988-adf8-78ce-930f-2bdc98425872` (model `01a2598a-3525-7470-8c8b-724d877560e7`): **kept**. A
+  heavy, bald, pale man in a bear crawl, his hands flat on the ground under the shoulders, a deep squat behind, a hanging belly, grey-green
+  and ochre growth over the back and shoulders, a slack-mouthed, small-eyed idiot's face; nothing cute or comic in it.
+
+**Not rigged by Tripo**: it rests on all fours, and its clips are keyed against that rest, so it has a skeleton of our own fitted to the
+body (the ghoul's way, 2026-12-06: the skeleton to the body, never the body to a skeleton): the biped kit's frame, `J` read on the body as
+made, skinned by region (`exham_troglodyte_body.py`).
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 5,000 / 2,500 / 1,150
+triangles, a standard enemy's budget; never Tripo's Smart Mesh):
+
+1. **Grown and squared** (`exham_troglodyte_body.py`): grown to 0.95 m at the top of the back, so its arms are a man's 0.63 m to the
+   wrist (the clay body's 0.64) and the clips' reach holds. Tripo set the right foot 5 to 10 cm behind the left: its shin and foot are
+   drawn 7 cm forward, eased in along the shin, onto the left's mirror.
+2. **Its skeleton and skin**: the kit's bones where the body's joints lie (`J`); each point weighted to the bones of its region (a hand,
+   an arm, a leg, the head, the trunk) by how near it lies, and the jaw given what lies below the open mouth. The forearms' capsules stop
+   short of the wrists by as much as the heavy forearm's is wider than the hand's (a cut at the wrist took the forearm, `modelGore`).
+3. **Its carriage** (`CARRY`): the rump lifted (8 degrees) and the head raised on its neck (20 and 12), as Tripo's back sloped up to the
+   shoulders and its face looked at the ground; each foot tipped 18.4 degrees heel-down and its ankle lowered 5.8 cm (`FLAT`, `FOOT`), so
+   heel and ball both lie on the ground (Tripo made the heels raised); the gait reads where the tipped foot's heel and ball meet the
+   ground (`PRINTS`).
+4. **The page** (`exham_troglodyte_paint.py`): Tripo's texture found again on the baked mesh, its colour taken 0.6 of the way toward the
+   painted frames' balance, its baked highlights drawn in above a knee (`KNEE` 0.38, 0.3 kept), the soles and knuckles it walks on
+   horned dark, and the page set to 0.78 of the frames' mean (`EXPOSURE`). At 0.92 (the clay page's) and then 0.85 (the ghoul's) the
+   moon read its back and face white, haloed. No scan is used.
+5. **The clips** are the clay body's (the same files, names and strike and loose frames), mended for a body whose jaws hang 46 cm lower, a
+   head thrust out before the shoulders, and a far heavier chest: the gnaw's and the frenzy's bite carry the head level, not down (pitched
+   as the clay's was, the jaws struck the floor, 21 and 17 cm out of their spheres); the drag seizes over the head, ducked, each hand on
+   its own side, the trunk little turned (turned with it, the long head met the left arm); the frenzy's hands rise out round the belly,
+   wider, and each flails before its own side, the spent right hand falling away (across, it lay in the chest); the skull is groped for
+   out beside the head, drawn back clear of the flank and swung round wide of the shoulder (a straight path folded the arm shut, a 115
+   degree snap); the death's rising hands go out round the belly and its right arm is flung from under the chest; the run's hands lifted
+   9 cm, not 12. Never a blow's number or frame.
+
+**Proof**: `build.py` writes 383,528 bytes (8,650 triangles over three levels, 29 bones, 16 clips, one 256 px page, 81 texels to the
+metre, 48% of the page used). `check.py`: clean; nothing passes through its own body on any clip (the deepest touch 2.0 cm, brief and
+unseen in play: the drag's hands 1.7 to 1.8 cm on two frames, the throw's right hand 1.9 and 2.0 on one); every striking palm and the
+muzzle within its hit sphere on every active frame (at the worst 11 cm out, 15 allowed); the skull leaves the right palm where the bolt
+does. `hurt_bake`: 28 capsules, 11 clips, 2,620 keys.
+
+By the moon and by the lantern, four sides and the two quarters (the model at the left, its sprite at the right):
+![turn by the moon](exham_troglodyte_tripo_turn_moon.png)
+![turn by the lantern](exham_troglodyte_tripo_turn_lantern.png)
+
+Its blows at the frames they strike on, with the fight's volumes (the gnaw, the drag, the frenzy and its bite), and its acts (the walk,
+the gibbering, the skull's throw, the death):
+![its blows](exham_troglodyte_tripo_strike.png)
+![its acts](exham_troglodyte_tripo_acts.png)
+
+Beside the clay body (`exham_troglodyte_6b.png`, left), by the moon:
+![beside the clay body](exham_troglodyte_tripo_beside_6b.png)
+
+**What falls short**:
+
+- It is burlier than flabby: Tripo gave it a heavy, hard chest and thick arms more than the soft, sagging fat the tale and prompt ask.
+- Its back slopes up from a low rump to the shoulders, and its body is 1.5 m long (the clay's about 1 m): the carriage lifts the rump
+  and the head only so far.
+- Its hands were made flat on their palms; the clips fold the fingers and set it on their backs, as the clay's were.
+- Pale, it reads lighter and less green than the clay body did by the moon, a little darker than its sprite; a faint shimmer stays at
+  its hump's edge. It is lower than its sprite, which crouches upright.
+- Its head hangs low between its arms, so every blow that brings a hand near the face was mended; some of the clay body's sweep is lost
+  (the drag's and the frenzy's trunk turn less).

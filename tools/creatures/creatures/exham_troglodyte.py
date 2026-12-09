@@ -1,16 +1,19 @@
 """
-The Exham troglodyte ("The Rats in the Walls"): its skeleton, its clay and what the game reads of its body. The sheet is
+The Exham troglodyte ("The Rats in the Walls"): its skeleton and what the game reads of its body. The sheet is
 docs/creature_models/exham_troglodyte.md. Its body is the tale's: one of "the quadruped things" of the priory's pens, "in every case
 definitely human", of a line that had "descended as quadrupeds through the last twenty or more generations": a man's body carried as a
-beast's, on its knuckles and its flat feet. And the herd's beast, "evidently fattened on the coarse vegetables", one of the "fungous,
-flabby beasts" Delapore dreamed of: heavy and soft, its belly hanging, its flesh pale and mottled with what grows in the dark, its
-"flabby features" slack. The painted frames' pallor, bald head and large ears fill in what the tale leaves unsaid; their gaunt
-standing body does not bind it, nor their hide loincloth, which a beast of the pens is not given (2026-12-04). Nothing explicit is modelled on the bare body.
+beast's. And the herd's beast, "evidently fattened on the coarse vegetables", one of the "fungous, flabby beasts" Delapore dreamed of:
+heavy, its belly hanging, its flesh pale and grown over with what lives in the dark, its "flabby features" slack. The painted frames'
+pallor, bald head and large ears fill in what the tale leaves unsaid; their gaunt standing body does not bind it, nor their hide
+loincloth, which a beast of the pens is not given (2026-12-04). Nothing explicit is on the bare body.
 
-A plantigrade biped (biped.py) whose rest pose is already on all fours: the trunk carried level, the long arms hanging straight down to
-the ground before it, the head held up on a short neck, the legs bent under the rump with the feet flat behind. So its arms' rest is
-the way they bear, and a blow that lifts them turns them from it by a right angle, never round the far side (jointed.py). Its left is
-+x, it faces +z; metres.
+Remade 2026-12-09: its body was generated with Tripo AI from the sheet's words (the sheet, "Remade with Tripo", has the prompt and task
+ids), unrigged; `J` is the biped kit's frame read on that body as made and squared by hand (exham_troglodyte_body.py, which also weights
+its skin). It is a man in a bear crawl: the trunk rising from a sunk rump to the heavy shoulders, the arms straight down to the hands flat
+on the ground under them, the knees forward under the belly, the shins near level, the heels raised behind (tipped flat as it is
+carried, `FLAT`); the head thrust out at the shoulders' height. Its clips are the clay body's (exham_troglodyte_clips.py and the rest),
+carried on all fours as before, mended where this lower, longer, heavier body met them (the sheet says where): the hands go on the backs
+of their folded fingers. Its left is +x, it faces +z; metres.
 """
 
 from __future__ import annotations
@@ -19,7 +22,9 @@ import numpy as np
 
 import biped
 import biped_clay as anatomy
-from sdf import Clay
+import tripo
+
+import exham_troglodyte_body as made_by
 
 ID = 'exham_troglodyte'
 PLAN = 'jointed'
@@ -31,105 +36,90 @@ SEAMS = {'chest': (0, -1, 0), 'hips': (0, -1, 0), 'armL': (-1, 0, 0), 'armR': (1
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}  # its tubes opened underneath and on the inner limbs
 DENSITY = {'head': 1.6, 'jaw': 1.5, 'handL': 1.2, 'handR': 1.2, 'f1L': 1.15, 'f1R': 1.15, 'f2L': 1.15, 'f2R': 1.15, 'thL': 1.15, 'thR': 1.15}
 
-J = anatomy.digits({  # its joints at rest, the left side's: a squat, heavy man of about 1.6 m, on all fours
-    'hips': (0.0, 0.76, -0.3), 'spine': (0.0, 0.79, -0.14), 'chest': (0.0, 0.8, 0.01), 'neck': (0.0, 0.82, 0.17),
-    'head': (0.0, 0.92, 0.27), 'crown': (0.0, 1.1, 0.265), 'jaw': (0.0, 0.933, 0.302), 'chin': (0.0, 0.852, 0.362),
-    'clav': (0.03, 0.8, 0.15), 'shoulder': (0.2, 0.77, 0.13), 'elbow': (0.235, 0.46, 0.1), 'wrist': (0.245, 0.135, 0.15),
-    'knuckle': (0.25, 0.075, 0.225), 'palm': (-0.4, -0.72, -0.57),  # (the hand bent forward at rest: its fingers clear of the ground)
-    'thigh': (0.11, 0.74, -0.36), 'knee': (0.2, 0.4, -0.28), 'ankle': (0.17, 0.085, -0.5), 'heel': -0.585,
-    'ball': (0.178, 0.028, -0.362), 'toe': (0.183, 0.015, -0.294),
-}, length=0.088, breadth=0.05)
+J = {  # its joints at rest, the left side's and the middle's, read on the body as made and squared (exham_troglodyte_body), metres
+    'hips': (0.0, 0.52, -0.27), 'spine': (0.0, 0.6, -0.07), 'chest': (0.0, 0.66, 0.14), 'neck': (0.0, 0.68, 0.43),
+    'head': (0.0, 0.64, 0.53), 'crown': (0.0, 0.82, 0.6), 'jaw': (0.0, 0.55, 0.59), 'chin': (0.0, 0.44, 0.645),
+    'gape': 0.505,  # the height of its open mouth's line: below it is the jaw's
+    'clav': (0.06, 0.72, 0.3), 'shoulder': (0.35, 0.68, 0.26), 'elbow': (0.47, 0.4, 0.23), 'wrist': (0.455, 0.085, 0.295),
+    'knuckle': (0.48, 0.035, 0.39), 'palm': (0.0, -1.0, 0.0),  # (the hand flat on the ground, its fingers forward, its thumb turned in)
+    'f1': ((0.445, 0.032, 0.395), (0.445, 0.012, 0.515)), 'f2': ((0.535, 0.03, 0.38), (0.54, 0.012, 0.47)),
+    'th': ((0.4, 0.05, 0.33), (0.31, 0.022, 0.385)),
+    'thigh': (0.15, 0.42, -0.3), 'knee': (0.18, 0.26, -0.17), 'ankle': (0.16, 0.15, -0.62), 'heel': -0.71,
+    'ball': (0.18, 0.02, -0.46), 'toe': (0.19, 0.01, -0.39),  # (the knee forward under the belly, the shin back to the raised heel)
+}
 
 _ALONG, _ACROSS, _PALM = anatomy.frame_of(J, 'L')
 
 
+class Troglodyte(tripo.Fitted):
+    """The kit's skeleton, its skin the body's as weighted here (exham_troglodyte_body.weights)."""
+
+    def dense(self):
+        if getattr(self, '_w', None) is None:
+            from scipy.spatial import cKDTree
+            self._w = made_by.weights(self.names, self, J)
+            self._near = cKDTree(made_by.made().P)
+        return self._w
+
+    @property
+    def body(self):
+        return made_by.made()
+
+
 def skeleton():
-    return biped.skeleton(J)
+    sk = biped.skeleton(J)
+    sk.__class__ = Troglodyte
+    return sk
 
 
 def f_(s):
     return lambda p: np.array(p, float) * biped.SIDES[s]  # noqa: E731
 
 
-def _arm(c, s, heavy=1.0):
-    """A thick, soft arm that bears its weight: the upper arm hanging in folds, the forearm hard, the hand broad and its knuckles horned."""
-    f = f_(s)
-    sh, el, wr = f(J['shoulder']), f(J['elbow']), f(J['wrist'])
-    c.ball('clav' + s, f((0.11, 0.82, 0.13)), (0.1, 0.07, 0.09), k=0.04)  # the fat of the shoulder's slope
-    c.ball('arm' + s, sh + f((0.01, 0.0, 0.0)), (0.085, 0.085, 0.085), k=0.035)  # the deltoid
-    anatomy.limb(c, 'arm' + s, sh, el, 0.07 * heavy, 0.052, bulge=(0.45, 1.15, f((0.018, 0.0, -0.012))), k=0.025)  # the flab hangs to the outside and back
-    c.ball('fore' + s, el + f((0.004, 0.0, -0.018)), 0.048, k=0.016)  # the elbow
-    anatomy.limb(c, 'fore' + s, el, wr, 0.056 * heavy, 0.04, bulge=(0.3, 1.12, f((0.008, 0.0, 0.01))), k=0.022)
-    anatomy.hand(c, J, s, breadth=0.05, thick=0.024, finger=0.0135, knuckles=1.3)
+def body():
+    """The mesh build.py collapses: the body as made and squared, its texture seams welded (tripo.py)."""
+    return made_by.made().welded()
 
 
-def _leg(c, s):
-    """A short, fat leg folded under the rump, the knee forward, the foot flat and broad behind."""
-    f = f_(s)
-    hip, kn, an = f(J['thigh']), f(J['knee']), f(J['ankle'])
-    c.ball('thigh' + s, f((0.1, 0.73, -0.44)), (0.13, 0.13, 0.12), k=0.04)  # the buttock, heavy
-    anatomy.limb(c, 'thigh' + s, hip, kn, 0.115, 0.07, bulge=(0.38, 1.12, f((0.012, 0.0, 0.0))), k=0.03)
-    c.ball('shin' + s, kn + f((0.0, 0.0, 0.014)), 0.064, k=0.024)  # the knee, horned from kneeling
-    anatomy.limb(c, 'shin' + s, kn, an + f((0.0, 0.03, 0.0)), 0.062, 0.04, bulge=(0.32, 1.12, f((0.006, 0.01, -0.02))), k=0.024)
-    anatomy.foot(c, J, s, breadth=0.054, high=0.04, toes=0.048)
-
-
-def clay() -> Clay:
-    c = Clay()
-    # the trunk, carried level: a broad soft back over a hanging belly, the rump high
-    c.ball('hips', (0.0, 0.77, -0.35), (0.2, 0.16, 0.17), k=0.06)  # the rump
-    c.cone('spine', (0.0, 0.79, -0.3), (0.0, 0.8, -0.02), 0.18, 0.2, k=0.06, squash=(1.0, 0.82), across=(1, 0, 0))
-    c.ball('chest', (0.0, 0.79, 0.05), (0.215, 0.165, 0.17), k=0.06)
-    c.ball('chest', (0.0, 0.87, 0.04), (0.19, 0.075, 0.13), k=0.05)  # the yoke of the shoulders, fat over muscle
-    c.ball('spine', (0.0, 0.56, -0.12), (0.165, 0.16, 0.2), k=0.07)  # the belly, fattened, hanging toward the ground between the limbs
-    c.ball('chest', (0.0, 0.65, 0.09), (0.15, 0.08, 0.09), k=0.05)  # the chest's soft fat, hanging: smooth, nothing explicit
-    c.ball('hips', (0.0, 0.7, -0.2), (0.12, 0.09, 0.08), k=0.05)  # the lower belly into the groin, under its hide: nothing explicit
-    c.cone('neck', (0.0, 0.81, 0.15), (0.0, 0.93, 0.27), 0.08, 0.068, k=0.035)  # a short thick neck
-    c.ball('neck', (0.0, 0.9, 0.15), (0.11, 0.065, 0.08), k=0.04)  # the fat of the nape, rolled
-    # the head held up to look: flabby features, a low brow, small eyes in fat, a slack wide mouth, large ears
-    anatomy.head(c, J, width=0.08, high=0.092, deep=0.098, brow=1.45, nose=0.9, jaw=1.12, ears=1.35, full=1.3, lip=1.25, cheek=1.25)
-    for sx in (1, -1):
-        c.ball('head', (0.055 * sx, 0.9, 0.31), (0.034, 0.034, 0.036), k=0.018)  # the jowls, hanging
-    c.ball('jaw', (0.0, 0.858, 0.33), (0.05, 0.03, 0.042), k=0.016)  # the double chin
-    _arm(c, 'L')
-    _arm(c, 'R', heavy=1.08)
-    _leg(c, 'L')
-    _leg(c, 'R')
-    # its sides, unlike (§3): growths of what lives in the pens on its back and left shoulder; the belly sags to its right; the right
-    # ear torn short; the right forearm heavier (the arm it fights with)
-    c.ball('chest', (0.09, 0.93, 0.0), (0.05, 0.032, 0.045), k=0.02)
-    c.ball('spine', (-0.06, 0.94, -0.18), (0.04, 0.026, 0.04), k=0.018)
-    c.ball('spine', (0.03, 0.93, -0.27), (0.026, 0.018, 0.026), k=0.014)
-    c.ball('armL', np.array(J['shoulder']) + (0.04, 0.04, -0.02), (0.035, 0.03, 0.035), k=0.016)
-    c.ball('spine', (-0.04, 0.47, -0.1), (0.1, 0.07, 0.12), k=0.05)
-    c.ball('head', (-0.105, 0.985, 0.255), 0.03, k=0.004, cut=True)
+def clay():
+    """No clay: a capsule about what each bone holds of the body (build.py reads them as its parts' capsules); the forearms stop short of
+    the wrists, which are the hands': by as much as the heavy forearm's capsule is wider than the hand's, and a centimetre, so a cut at
+    the wrist lies deeper in the hand's (the gore's part, modelParts.partNear)."""
+    c = tripo.clay(skeleton(), made_by.made())
+    r = {p.bone: p.ra for p in c.prims}
+    for p in c.prims:
+        if p.bone in ('foreL', 'foreR'):
+            short = 0.025 + max(0.0, p.ra - r['hand' + p.bone[-1]]) + 0.01
+            p.b = p.b - (p.b - p.a) / np.linalg.norm(p.b - p.a) * short
     return c
 
 
 def spare(sk, points, owner):
-    """What the collapse keeps more of (mesh_ops.decimate): the face."""
+    """What the collapse keeps more of (mesh_ops.decimate): the face, and the fingers it walks on."""
     names = np.array(sk.names)[owner]
-    return 0.03 * (np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.29))
+    face = np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.6)
+    return 0.2 * (face | np.isin(names, ['f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR']))
 
 
 def mx(p):
     return (-p[0], p[1], p[2])
 
 
-_EYE = (0.033, 0.987, 0.332)
-_KNUCK = tuple(np.array(J['f1'][0]) + (np.array(J['f1'][1]) - np.array(J['f1'][0])) * 0.45 - _PALM * 0.0135)  # the back of the first finger's middle: what it walks on, folded
-_PALM_AT = tuple(np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.6 + _PALM * 0.026)
-ANCHORS = {  # a named point on a bone, in the rest pose
+_EYE = (0.045, 0.605, 0.7)
+_KNUCK = tuple(np.array(J['f1'][0]) + (np.array(J['f1'][1]) - np.array(J['f1'][0])) * 0.45 - _PALM * 0.012)  # the back of the first finger's middle: what it walks on, folded
+_PALM_AT = tuple(np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.6 + _PALM * 0.022)
+_HEEL = (0.17, 0.08, -0.7)  # the raised heel's underside
+ANCHORS = {  # a named point on a bone, in the rest pose (its eyes where Tripo put them)
     'eyeL': ('head', _EYE),
     'eyeR': ('head', mx(_EYE)),
-    'muzzle': ('head', (0.0, 0.93, 0.372)),  # the front of the jaws: what the gnaw drives in
-    'mouth': ('jaw', (0.0, 0.905, 0.335)),  # where the gibbering leaves
-    'brow': ('head', (0.0, 1.03, 0.335)),
+    'muzzle': ('head', (0.0, 0.53, 0.725)),  # the front of the jaws, between the lips: what the gnaw drives in
+    'mouth': ('jaw', (0.0, 0.5, 0.69)),  # where the gibbering leaves
+    'brow': ('head', (0.0, 0.66, 0.73)),
     'palmL': ('handL', _PALM_AT), 'palmR': ('handR', mx(_PALM_AT)),
     'knuckL': ('f1L', _KNUCK), 'knuckR': ('f1R', mx(_KNUCK)),
-    'heelL': ('footL', (0.17, 0.0, -0.585)), 'heelR': ('footR', mx((0.17, 0.0, -0.585))),
-    'ballL': ('footL', (0.178, 0.0, -0.362)), 'ballR': ('footR', mx((0.178, 0.0, -0.362))),
-    'footL': ('footL', (0.174, 0.0, -0.47)), 'footR': ('footR', mx((0.174, 0.0, -0.47))),
+    'heelL': ('footL', _HEEL), 'heelR': ('footR', mx(_HEEL)),
+    'ballL': ('footL', (0.18, 0.0, -0.46)), 'ballR': ('footR', mx((0.18, 0.0, -0.46))),
+    'footL': ('footL', (0.175, 0.04, -0.58)), 'footR': ('footR', mx((0.175, 0.04, -0.58))),
 }
 
 STRIKES = {'trog_gnaw': ('muzzle',), 'trog_frenzy_2': ('muzzle',), 'trog_drag': ('palmR', 'palmL'), 'trog_frenzy': ('palmR', 'palmL')}  # what
@@ -160,8 +150,12 @@ FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's t
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
-CARRY = {'hips': (0.0, -0.06, 0.0), 'hips_rot': (-4.0, 0.0, 0.0), 'spine': (3.0, 0.0, 0.0), 'chest': (5.0, 0.0, 0.0), 'neck': (-6.0, 0.0, 0.0),
-         'head': (4.0, 0.0, 0.0)}  # how it is carried: the rump a little high, the back sagging under the belly, the head thrust up
+CARRY = {'hips': (0.0, -0.02, 0.0), 'hips_rot': (8.0, 0.0, 0.0), 'spine': (2.0, 0.0, 0.0), 'chest': (2.0, 0.0, 0.0), 'neck': (-20.0, 0.0, 0.0),
+         'head': (-12.0, 0.0, 0.0)}  # how it is carried: the back brought nearer level than Tripo made it (it rose to the shoulders), the head lifted to look
+FLAT = 18.4  # degrees each foot is tipped heel-down from how Tripo made it (on its balls, the heel 8 cm up): flat, the heel and the ball on the ground
+for _s in 'LR':  # (in the carriage, so every clip's feet are flat as its sheet's are; the ankle lowered with it in FOOT)
+    CARRY['foot' + _s + '_rot'] = (-FLAT, 0.0, 0.0)
+PRINTS = dict(J, heel=-0.675, ball=(0.201, 0.0, -0.424))  # where the tipped foot's heel and ball meet the ground about its ankle (the gait's)
 
 _RIGS = {}
 
@@ -176,17 +170,22 @@ def limbs(sk):
     return rig(sk).limbs
 
 
+HAND = (0.45, 0.138, 0.27)  # the carried wrist (left): over its knuckles, the hand bent down onto the folded fingers' backs
+FOOT = (0.17, 0.092, -0.62)  # the carried ankle (left): 5.8 cm under where Tripo set it, so the foot tipped flat keeps its ball down
+
+
 def base(sk, mod=None, hang=False):
-    """The carried pose: on all fours, the weight on the folded fingers' backs (the knuckles), the feet flat behind, the knees out."""
+    """The carried pose: on all fours, the weight on the folded fingers' backs (the knuckles), the elbows out, the feet under the rump on
+    their balls, the knees forward under the belly."""
     b = rig(sk).rest()
     for s in 'LR':
         f = f_(s)
-        b['hand' + s] = f((0.22, 0.109, 0.17))  # the wrist over its knuckles, the fingers folded under it, within the feet
-        b['wrist' + s] = (40.0, 0.0, 0.0)  # (bent down over the folded fingers, from the hand's rest bent forward)
+        b['hand' + s] = f(HAND)
+        b['wrist' + s] = (40.0, 0.0, 0.0)  # (bent down over the folded fingers, from the hand's rest flat on the ground)
         b['curl' + s], b['thumb' + s] = (92.0,), (40.0,)
-        b['elbow' + s] = f((0.4, 0.0, -1.0))
-        b['foot' + s] = f((0.25, J['ankle'][1], J['ankle'][2]))  # set wide, the knees out about the belly
-        b['knee' + s] = f((1.0, 0.0, 0.6))
+        b['elbow' + s] = f((0.8, 0.0, -0.6))
+        b['foot' + s] = f(FOOT)
+        b['knee' + s] = f((0.3, 0.0, 1.0))
         b['foot' + s + '_rot'] = (0.0, 6.0 if s == 'L' else -4.0, 0.0)
         b['toe' + s] = (0.0,)
     return b

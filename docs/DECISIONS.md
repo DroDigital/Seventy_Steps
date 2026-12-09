@@ -2250,3 +2250,15 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   by starting the jaw's capsule a quarter of the way to the chin; and the empty air the hurt shapes test probes over its back is
   0.295 m from its volumes, not 0.3 (Tripo's spines rise to 1.73 m there, 0.14 m under the probe): the test keeps its probe and asks
   0.2 m of the ghoul, a miss still, rather than the body being shorn of its spines.
+
+- The Exham troglodyte remade with Tripo (2026-12-09, the list's fourth): four generations, at the author's word ("retry until you
+  get a good one", after the second, an ape's squat with a pig's nose); the first wording was refused by Tripo's moderation for naming
+  what the body has not got, and reworded under the same key. Not rigged by Tripo: it rests on all fours and its clips are keyed
+  against that rest, so the biped kit's skeleton is fitted to the body (as the ghoul's) and skinned by region
+  (`exham_troglodyte_body.py`). Its feet, made on their balls, are tipped flat in its carriage, and the gait is told where the tipped
+  foot meets the ground (`PRINTS`) rather than the skeleton's joints being moved. Its head hangs 46 cm lower than the clay body's,
+  thrust out between its arms, and its chest is far heavier, so the clips were mended as poses (the bites carried level, the hands
+  kept round the belly and off the head), never a blow's number or frame. The forearms' capsules stop short of the wrists by the
+  difference of the forearm's and the hand's radii, so a cut at the wrist takes the hand (tests/modelGore.test.ts). Its page is set to
+  0.78 of the frames' mean, below the ghoul's 0.85: at that the moon still read its pale back white, haloed. Its sheet, "Remade
+  with Tripo".
