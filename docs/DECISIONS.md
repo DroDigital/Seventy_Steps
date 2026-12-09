@@ -2212,3 +2212,11 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   than carve the hair off the body, a sheet is laid 2.5 cm inside the first surface behind the spine as a build extra (128 triangles),
   bound to the trunk only and painted as the back below it, darkened; the curtain's chain is moved from the head to the neck so a nod
   no longer pushes it in. The sheet also shows, as shaded back, through Tripo's gaps between the lowest strands at rest: accepted.
+- The back under the cultist's hair is shaded only in its middle (2026-12-09): its shade fades to the back's own light over its last
+  10 cm at the bottom and its outer 40 % at the sides, so a lifted curtain leaves no darker edge. Its swing is judged in the game at
+  2.3 m by lantern, from behind and the left (the sheet's hair picture), brightened for the page only.
+- The cultist's front locks swing only where they hang free (2026-12-09): Tripo fused them to the chest where they lie on it, and given
+  whole to chains from the head they lifted off it when the head bowed (the howl), tearing the chest into a pale sheet. Below 1.36 m a
+  lock keeps the body's weights, above 1.48 it is its chain's (`REST`). The game's chains follow the clip's pose and only lag it, so
+  hair cannot be left to fall back onto the chest by the spring. A video's first frames carry the move the creature was in when the
+  stage took it (the chant's raised hands, lit pale): those are left off its pictures.

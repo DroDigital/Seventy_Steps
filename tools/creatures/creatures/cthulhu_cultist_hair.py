@@ -25,6 +25,7 @@ BONES = {
 }
 KIN = ('head', 'neck', 'jaw', 'chest', 'spine', 'clavL', 'clavR', 'armL', 'armR')  # what it lies on (selfhit.py counts no touch of these)
 THIN, EASE = 0.025, 0.015  # a strand's depth at most, metres; the share eased over this
+REST = (1.36, 1.48)  # a lock lies on the chest below the first, hangs free above the second: where it lies it is the chest's
 ROWS, AROUND, DEPTH = 9, 9, 0.025  # the back under the curtain: its rows from 1.24 m up to the nape, its columns, how far within the hair
 SPAN, HIGH = 38.0, (1.24, 1.56)  # degrees either side of straight behind; its lowest and highest rows, metres
 BACK_TRIS = 2 * (ROWS - 1) * (AROUND - 1)  # (the last triangles of the body's nearest level: cthulhu_cultist_paint.py finds them so)
@@ -74,6 +75,7 @@ def shared(names, P, T, w):
     soft = np.clip(soft * 1.6, 0.0, 1.0)  # (a strand's middle wholly the hair's)
     turn = np.degrees(np.abs(np.arctan2(x, z + 0.02)))  # 0 before the face, 180 behind
     back = _s(95.0, 135.0, turn)
+    soft *= back + (1 - back) * _s(*REST, y)  # (a lock carried off the chest by the head would tear what Tripo fused there)
     low = _s(1.47, 1.40, y)
     to = {'hairB1': back * (1 - low), 'hairB2': back * low}
     for s, side in (('L', _s(-0.01, 0.01, x)), ('R', _s(0.01, -0.01, x))):

@@ -37,7 +37,13 @@ def paint(surf, kit, skin_name, mod, sk):
     col[m] = body.colour(surf.pos[m])
     under = m & (surf.tri >= len(surf.lod['tris']) - hair.BACK_TRIS)  # the back laid under the hair's curtain: the last triangles
     low = surf.pos[under] * [1.0, 0.0, 1.0] + [0.0, 1.0, 0.0] * (1.12 + (surf.pos[under][:, 1:2] - 1.24) * 0.3)
-    col[under] = body.colour(low) * UNDER  # the mud of its back below the hair, drawn up under it, in the hair's shade
+    p = surf.pos[under]
+    band = np.round((p[:, 1] - hair.HIGH[0]) * 100).astype(int)  # its centimetre rows, each as wide as its widest texel
+    o = np.argsort(band, kind='stable')
+    rows, first = np.unique(band[o], return_index=True)
+    side = np.abs(p[:, 0]) / np.maximum.reduceat(np.abs(p[o, 0]), first)[np.searchsorted(rows, band)]
+    shade = tp.ramp(hair.HIGH[0], hair.HIGH[0] + 0.1, p[:, 1]) * tp.ramp(1.0, 0.6, side)  # none at its edges, where the back meets it
+    col[under] = body.colour(low) * (1.0 - (1.0 - UNDER) * shade)[:, None]  # the mud of its back below, in the hair's shade
     lum = tp.luma(col)
     pink = tp.reds(col) * tp.ramp(0.12, 0.25, lum)  # bare skin between the mud
     grey = lum[..., None] * MUD
