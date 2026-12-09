@@ -7,11 +7,12 @@ Every blow begins and ends at the carried pose (`at_rest`, `HANG`, `HANG_EDGE`) 
 import numpy as np
 import solve as S
 from clipkit import Clip, Foot, Swing, Arm, timing
-from clips.common import at_rest, stand_feet, tangent
+from clips.common import carried, at_rest, stand_feet, tangent
 
 W = 'cane'
-HANG = dict(reach=(15, -80, 0.55), blade=(8, -76))  # the weapon arm let hang, the blade down along his leg
-HANG_EDGE = dict(toward=(0, 0, 1), pole=(-0.25, -0.8, -0.3))  # and its edge forward and its elbow bent back, as the carried pose has them: every key that names an edge or an elbow must begin and end here, or the channel is already turned at frame 0
+_C = carried('cane')
+HANG = dict(reach=_C['reach'], blade=_C['blade'])  # the weapon arm as the game carries it (grip.py), the stick forward of his boots
+HANG_EDGE = dict(toward=_C['toward'], pole=_C['pole'])  # and its edge and its elbow's way, as the carried pose has them: every key that names an edge or an elbow must begin and end here, or the channel is already turned at frame 0
 
 
 def steps_on(c, side, start, moves, h=0.07):
@@ -56,6 +57,7 @@ def light1(m=None):
           armR=Swing(reach=(-110, -22, 0.5), blade=(-112, -32), toward=tangent(-112), pole=(0.2, -0.7, -0.2)))
     # the edge turns back to the carried hold by degrees (backward, then forward), not in one frame
     c.key(n - 10, ease='smooth', armR={'toward': (-0.7, 0, -0.7)})
+    c.key(n - 9, ease='smooth', armR={'toward': (-0.9, 0, 0.45)})  # the edge rolls back to the front a frame at a time
     c.key(n - 8, ease='smooth', **at_rest(pelvis=(0.0, 0.9, 0.08), torso=(2, 10, 0), armR=Swing(**HANG, **HANG_EDGE)))
     c.key(n, ease='smooth', still=True, **at_rest(armR=Swing(**HANG, **HANG_EDGE)))
     # the boots: the left steps in under the blow, the right follows and the two come level

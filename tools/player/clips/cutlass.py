@@ -10,12 +10,12 @@ import numpy as np
 import solve as S
 import frame as F
 from clipkit import Clip, Foot, Swing, Arm, timing
-from clips.common import at_rest, tangent
+from clips.common import carried, at_rest, tangent
 
 W = 'cutlass'
 # The carried pose's own arms (locomotion.idle: the wrist 58 cm from the shoulder, the weapon hanging, the edge forward), written as Swings so the first and last key of a clip are the carried
 # pose to a fraction of a degree. The poles are the elbow's way that reproduces the idle's own joint angles.
-HANG = dict(reach=(43.4, -81.3, 0.5782), blade=(99.6, -83.9), toward=(0, 0, 1), pole=(0, 0, -1))
+HANG = carried('cutlass')  # as the game carries it (grip.py CARRY)
 HANG_L = dict(reach=(-38.5, -78.8, 0.5768), pole=(0, 0, -1))  # the left arm's, for the clips that bring it to the grip (every left key of such a clip is then a Swing)
 REST_LOOK = (0.3, 1.62, 4.0)  # where the idle's head is looking at its first frame
 LOOK = (0, 1.4, 4)  # and where it looks through a blow: at the foe, a little below his own eyes

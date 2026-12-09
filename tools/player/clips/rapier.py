@@ -11,7 +11,7 @@ import numpy as np
 import solve as S
 import frame as F
 from clipkit import Clip, Foot, Swing, timing, LENGTH as LENGTHS
-from clips.common import at_rest
+from clips.common import carried, at_rest
 
 W = 'rapier'
 LENGTH = LENGTHS[W]  # the blade, from the wrist to the point
@@ -20,7 +20,7 @@ LENGTH = LENGTHS[W]  # the blade, from the wrist to the point
 # five frames, faster than a blade this long can be turned. The clips begin and end instead in the carried pose with each arm raised a little over a quarter of a radian at the shoulder and
 # the elbow: the sword hand in front of his belt, the point low in front of him and clear of the floor, which is a ready carriage and is where a blade goes when it is lowered. Every joint is
 # within the 37 degrees of the idle's that tests/playerClips.test.ts allows, and the game's 0.12 s crossfade does the rest.
-REST_R = dict(reach=(7.88, -43.28, 0.5516), blade=(12.23, -60.44), toward=(0.0, 0.485, 0.875), pole=(-0.031, -0.722, -0.691))
+REST_R = carried('rapier')  # as the game carries it (grip.py CARRY)
 REST_L = dict(reach=(-16.17, -53.26, 0.5547), pole=(0.049, -0.575, -0.817))
 REST_LOOK = (0.3, 1.62, 4.0)  # where the idle's head is looking at its first frame
 FOE = (0.0, 1.2, 1.75)  # the game's hit sphere for the thrusts (reach 1.75, height 1.2), in the actor's frame: where the point is put

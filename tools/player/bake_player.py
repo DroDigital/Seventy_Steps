@@ -92,6 +92,15 @@ def bake(blend, clips=True):
         "\n/** The joints in the order the baked clips list them (tools/player/frame.py's ORDER). */\nexport const PLAYER_JOINTS: readonly PlayerJoint[] = [" + ', '.join(f"'{j}'" for j in F.ORDER) + "];\n"
         "\nexport interface PlayerPart {\n  id: string;\n  joint: PlayerJoint;\n  group: string; // body (always), arm:<weapon>, gun, holstered, flash, flame, prop:<item>\n  tex: 'cloth' | 'wood' | 'flesh';\n  glow: number;\n  at?: readonly [number, number, number]; // where the part's own origin sits in its joint's frame\n}\n"
         "\nexport const PLAYER_PARTS: readonly PlayerPart[] = [\n" + '\n'.join(index) + '\n];\n')
+    import grip as G
+    num = lambda d: '{ ' + ', '.join(f'{k}: {v:g}' for k, v in d.items()) + ' }'
+    open(os.path.join(OUT, 'playerIndex.ts'), 'a').write(
+        "\n/** How the right hand holds a weapon (tools/player/grip.py): the weapon's way out of the fist, in the hand's frame. */\n"
+        f"export const PLAYER_GRIP_ALONG = {ts_list(G.ALONG)} as const;\n"
+        "/** The hand's further turn about its x when a weapon is carried, radians (+ lowers it toward plumb, - raises it toward level). */\n"
+        f"export const PLAYER_CARRY: Readonly<Record<string, number>> = {num(G.CARRY)};\n"
+        "/** And the more of it at a walk. */\n"
+        f"export const PLAYER_WALK_TIP: Readonly<Record<string, number>> = {num(G.WALK_TIP)};\n")
     open(os.path.join(OUT, 'playerPack.ts'), 'w').write(head + '\nexport const PLAYER_PACK: Readonly<Record<string, string>> = {\n' + '\n'.join(packs) + '\n};\n')
     print(f'baked {len(parts)} parts, {tris} body triangles')
     if clips:

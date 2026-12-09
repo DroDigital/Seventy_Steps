@@ -8,6 +8,8 @@ from kit import Shape, box, merge
 import model_arms as A
 import model_body as B
 import model_gear as G
+import model_fist as H
+import grip
 from palette import PALE
 
 
@@ -32,15 +34,14 @@ def parts():
     for side, arm, elbow, hand in (('R', 'armR', 'elbowR', 'handR'), ('L', 'armL', 'elbowL', 'handL')):
         add(f'sleeve{side}', arm, 'cloth', 'body', merge(B.upper_arm()))
         add(f'forearm{side}', elbow, 'cloth', 'body', merge(B.fore_arm()))
-        h = merge(B.hand())
-        add(f'hand{side}', hand, 'cloth', 'body', h if side == 'R' else h.mirror_x())
+        add(f'hand{side}', hand, 'cloth', 'body', merge(H.fist()) if side == 'R' else merge(B.hand()).mirror_x())  # the right closes on a weapon across its palm (grip.py)
     for side in 'RL':
         add(f'thigh{side}', f'leg{side}', 'cloth', 'body', merge(B.thigh()))
         add(f'shin{side}', f'knee{side}', 'cloth', 'body', merge(B.shin()))
         add(f'foot{side}', f'foot{side}', 'cloth', 'body', merge(B.foot()))
         add(f'skirt{side}', f'skirt{side}', 'cloth', 'body', merge(B.skirt(-1 if side == 'R' else 1)))
     for wid, (tex, build) in A.WEAPONS.items():
-        add(f'arm_{wid}', 'handR', tex, f'arm:{wid}', merge(build()))
+        add(f'arm_{wid}', 'handR', tex, f'arm:{wid}', grip.in_hand(merge(build())))
     add('gun', 'handL', 'cloth', 'gun', merge(G.revolver()))
     add('flash', 'handL', 'flesh', 'flash', box(0.16, 0.16, 0.16, 0, 0, 0, np.array(PALE) * 0 + np.array([0.85, 0.82, 0.72])), emissive=1.0, at=(0, -0.32, 0.03))
     add('holstered', 'torso', 'cloth', 'holstered', merge(G.holstered_grip()))

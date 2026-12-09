@@ -49,3 +49,10 @@ export const PLAYER_PARTS: readonly PlayerPart[] = [
   { id: 'prop_powder', joint: 'handL', group: 'prop:powder', tex: 'cloth', glow: 0 },
   { id: 'prop_syringe', joint: 'handL', group: 'prop:syringe', tex: 'cloth', glow: 0.6 },
 ];
+
+/** How the right hand holds a weapon (tools/player/grip.py): the weapon's way out of the fist, in the hand's frame. */
+export const PLAYER_GRIP_ALONG = [0, -0.6428, 0.766] as const;
+/** The hand's further turn about its x when a weapon is carried, radians (+ lowers it toward plumb, - raises it toward level). */
+export const PLAYER_CARRY: Readonly<Record<string, number>> = { cane: 0.15, axe: -0.1, razor: 0.4, cutlass: 0.2, rapier: -0.4 };
+/** And the more of it at a walk. */
+export const PLAYER_WALK_TIP: Readonly<Record<string, number>> = { cane: -0.3, axe: -0.3, cutlass: -0.25, rapier: -0.3 };

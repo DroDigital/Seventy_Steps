@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import type { ActKind } from '../data/npcActs';
 import { FALL } from '../data/tuning';
+import { PLAYER_GRIP_ALONG } from '../data/player/playerIndex';
 import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
@@ -214,15 +215,15 @@ function toward(j: Figure['legR'], t: number, x: number, y = 0, z = 0): void {
 /** `k` on its own stretch `[a, b]` of the way, eased: 0 at and below `a`, 1 at and above `b`. */
 const stage = (k: number, a: number, b: number): number => ease((k - a) / (b - a));
 
-/** Where a weapon points at the kneel, radians off the hanging line (the forearm lifts onto the knee and the body goes down, so the walk's carry would put a point through the ground; the rapier, long, is turned the other way). */
-const KNEEL_AIM: Readonly<Record<string, number>> = { cane: 1.4, axe: 1.5, cutlass: 1.2, rapier: 1.6 };
+/** Where a weapon points at the kneel, radians off the hanging line (negative: ahead of him; the forearm lifts onto the knee and the body goes down, so the walk's carry would put a point through the ground: the wrist lays it out ahead, the way the fist carries it, never back through the floor). */
+const KNEEL_AIM: Readonly<Record<string, number>> = { cane: -1.4, axe: -1.5, cutlass: -1.3, rapier: -1.6 };
 const [AIM, EULER, FRAME, SAGITTAL] = [new THREE.Quaternion(), new THREE.Euler(), new THREE.Quaternion(), new THREE.Vector3()];
 
 /** Which way the weapon in his right hand points, off the hanging line, radians: its direction in the figure's own frame, from the quaternions of the chain that holds it. */
 function aimOf(f: Figure): number {
   FRAME.identity();
   for (let o: THREE.Object3D | null = f.handR; o && o !== f.root; o = o.parent) FRAME.premultiply(o.quaternion);
-  SAGITTAL.set(0, -1, 0).applyQuaternion(FRAME);
+  SAGITTAL.set(...PLAYER_GRIP_ALONG).applyQuaternion(FRAME); // the weapon's way out of his fist (tools/player/grip.py), not the hand's own line
   return Math.atan2(-SAGITTAL.z, -SAGITTAL.y);
 }
 

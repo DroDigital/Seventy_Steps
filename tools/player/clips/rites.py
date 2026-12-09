@@ -20,8 +20,8 @@ def swing_from(side, arm, elbow, hand=(0, 0, 0)):
     """The `Swing` that puts the arm where these joint angles do with him standing at ease: the first and last key of a clip that keys the arm by Swing."""
     ch = dict(pelvis=(0.0, 0.912, 0.0), torso=(1, 0, 0), **{'arm' + side: {'arm': arm, 'elbow': elbow, 'hand': hand}})
     rig = S.solve(ch)[1]
+    H = rig.world['weaponR' if side == 'R' else 'hand' + side]  # the right hand's weapon is keyed, not the hand (grip.py)
     s, e, w = (rig.world[k + side][:3, 3] for k in ('arm', 'elbow', 'hand'))
-    H = rig.world['hand' + side]
     d = w - s
     dist = float(np.linalg.norm(d))
     az, el = float(np.degrees(np.arctan2(-d[0], d[2]))), float(np.degrees(np.arcsin(d[1] / dist)))
@@ -86,8 +86,8 @@ def grip_from(side, arm, elbow, hand=(0, 0, 0), edge=False):
     clip whose other keys name one)."""
     ch = dict(pelvis=(0.0, 0.912, 0.0), torso=(1, 0, 0), **{'arm' + side: {'arm': arm, 'elbow': elbow, 'hand': hand}})
     rig = S.solve(ch)[1]
+    H = rig.world['weaponR' if side == 'R' else 'hand' + side]  # the right hand's weapon is keyed, not the hand (grip.py)
     s_, e, w = (rig.world[k + side][:3, 3] for k in ('arm', 'elbow', 'hand'))
-    H = rig.world['hand' + side]
     return Grip(tuple(w), aim=tuple(-H[:3, 1]), pole=tuple(e - (s_ + w) / 2), edge=tuple(H[:3, 2]) if edge else None)  # (no edge: the hand's roll follows the arm, as it does at ease)
 
 
