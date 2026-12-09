@@ -1,8 +1,9 @@
 """
 How the Exham troglodyte goes on all fours (docs/CREATURE_MODELS.md §8, §12): its flat feet are the biped kit's (biped_gait.Footwork:
-a heel struck, rolled flat, carried back by the ground, rolled off the ball), and its hands go on the backs of its folded fingers, the
-knuckles planted in the world while they bear, lifted and swung forward open and set down folded again. While a hand bears, its wrist
-bends back against the forearm's swing over it, so the knuckles stay where they were set (keykit.qa: under 2 cm). Its own; nothing
+a heel struck, rolled flat, carried back by the ground, rolled off the ball), and its hands go flat on their palms, the pad under the
+knuckles planted in the world while they bear, lifted and swung forward with the fingers closing and set down flat again (2026-12-09:
+they went on the backs of folded fingers, which on Tripo's hands read as claws). While a hand bears, its wrist bends back against the
+forearm's swing over it, so the knuckles stay where they were set (keykit.qa: under 2 cm). Its own; nothing
 here is the ghoul's (its hooves and claws) or the corpse's (upright).
 """
 
@@ -23,7 +24,7 @@ class Hand:
     phase: float  # when in the cycle its knuckles come down
     duty: float  # the share of the cycle it bears
     lift: float = 0.08  # how high its wrist swings, metres
-    open: float = 50.0  # how far its fingers open in the swing, degrees (from the fist they walk on)
+    close: float = 30.0  # how far its fingers close in the swing, degrees (from the flat hand it walks on), as a lifted hand's do
 
 
 def _pitch(v):
@@ -75,7 +76,7 @@ class Knuckles:
         ch[s] = self.home + [0.0, h.lift * sin(pi * w) ** 1.1, z]
         bend = sin(pi * w)
         ch['wrist' + self.s] = self.wrist + [24.0 * bend, 0.0, 0.0]  # the hand hangs from the wrist as it is carried forward
-        ch['curl' + self.s] = (self.curl - h.open * bend,)
+        ch['curl' + self.s] = (self.curl + h.close * bend,)
         return w
 
 
@@ -145,7 +146,7 @@ def turn(name, frames, angle, steps, carriage, lift=0.05, duty=0.64):
             for s in 'LR':
                 sw = swing['hand' + s]
                 ch['wrist' + s] = knuckles[s].hold(ch) + [18.0 * sin(pi * max(sw, 0.0)), 0.0, 0.0]
-                ch['curl' + s] = (knuckles[s].curl - 30.0 * sin(pi * max(sw, 0.0)),)
+                ch['curl' + s] = (knuckles[s].curl + 20.0 * sin(pi * max(sw, 0.0)),)
         c.layer(layer)
         c.mark(**{('knuck' + k[-1] if k.startswith('hand') else k): int(round(p * frames)) % frames for k, p in steps.items()})
         return c

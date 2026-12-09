@@ -1,6 +1,6 @@
 """
 What the Exham troglodyte does from afar (docs/CREATURE_MODELS.md §8; data/foeMovesLesser.ts), both from its tale. The gibber: it sits
-back on its haunches, its knuckles still on the ground, growls low in its throat with its head sunk, then lifts its face and gibbers,
+back on its haunches, its hands still on the ground, growls low in its throat with its head sunk, then lifts its face and gibbers,
 the jaw working and the head jerking, the speech its kind has lost (Delapore's "Ungl . . . nngl . . . rrrlh . . . chchch"), and sinks
 onto all fours again. The skull: crouched, its right hand gropes on the ground at its right for a gnawed skull of the bone-heaps ("All
 the bones were gnawed") and wrenches it loose, draws it back low beside its hip, and flings it underhand up and out, the left hand on
@@ -45,7 +45,7 @@ def trog_gibber(sk, mod):
         if 10 <= fr <= s0 - 6:  # the growl: a tremor in the throat
             ch.add('neck', (0.0, 0.0, 1.2 * sin(tau * fr / 5)))
     c.layer(gibber)
-    carried(c, mod, sk, (0, 1), 0.0, {'handL': (0, 0), 'handR': (0, 0)}, lift=0.0)  # (its knuckles kept on the ground)
+    carried(c, mod, sk, (0, 1), 0.0, {'handL': (0, 0), 'handR': (0, 0)}, lift=0.0)  # (its hands kept on the ground)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
         c.plant(a, 0, f)
     c.mark(cry=[12, s0 - 2])
@@ -69,10 +69,11 @@ def trog_skull(sk, mod):
     drawn = dict(hips=(0.0, -0.11, -0.06), hips_rot=(2, -14, 0), spine=(0, -8, 0), chest=(0, -16, 0), neck=(4, 10, 0), head=(4, 16, 0), jaw=(10, 0, 0),
                  wristR=(30, 0, 0), elbowR=(-0.8, 0.0, -0.5), curlR=(62,))
     c.key(36, ease='smooth', **drawn, handR=np.array([-0.76, 0.55, -0.16]))  # drawn back out beside its hip (clear of its flank)
-    flung = dict(hips=(0.0, -0.09, 0.06), hips_rot=(-7, 6, 0), spine=(-4, 4, 0), chest=(-6, 10, 0), neck=(6, -4, 0), head=(-4, -6, 0), jaw=(30, 0, 0),
-                 wristR=(-10, 0, 0), elbowR=(-0.8, -0.3, -0.4), handR=np.array([-0.2, 0.6, 0.4]))
+    flung = dict(hips=(0.0, -0.09, 0.06), hips_rot=(-7, 6, 0), spine=(-4, 4, 0), chest=(-6, 10, 0), neck=(18, 6, 0), head=(-4, 6, 0), jaw=(30, 0, 0),
+                 wristR=(-10, 0, 0), elbowR=(-0.8, -0.3, -0.4), handR=np.array([-0.2, 0.6, 0.4]))  # (the head ducked and turned from the arm)
     c.key(loose - 6, ease='smooth', handR=np.array([-0.78, 0.56, 0.24]), elbowR=(-0.8, -0.1, -0.5))  # (swung round wide of its shoulder)
-    c.key(loose - 4, ease='in', **place(mod, sk, dict(flung, hips_rot=(-8, 0, 0), chest=(-2, 2, 0), curlR=(62,)), 'R', 'palmR', [-0.3, 0.5, 0.66], rounds=4))
+    wound = place(mod, sk, dict(flung, hips_rot=(-8, 0, 0), chest=(-2, 2, 0), curlR=(62,)), 'R', 'palmR', [-0.32, 0.46, 0.84], rounds=4)
+    c.key(loose - 4, ease='in', **wound)  # (before its face, not across it: 2026-12-09, the head carried higher)
     c.key(loose, ease='linear', **place(mod, sk, dict(flung, curlR=(40,)), 'R', 'palmR', [0.0, GAME['aim'], GAME['radius'] + 0.3], rounds=6))  # let go
     c.key(loose + 5, ease='out', **place(mod, sk, dict(flung, hips_rot=(-9, 8, 0), curlR=(14,)), 'R', 'palmR', [-0.1, 1.05, 0.7], rounds=4))
     c.key(loose + 12, ease='smooth', **dict(flung, hips_rot=(-6, 4, 0), curlR=(30,), handR=np.array([-0.56, 0.6, 0.56])))  # (down its own side, before its face)

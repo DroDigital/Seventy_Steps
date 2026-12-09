@@ -140,8 +140,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   fungus grown over his back, a slack idiot's face, on the biped kit's skeleton fitted to it (not Tripo's rig: it rests on all fours),
   at a standard enemy's budget; its clips, strike and loose frames, parts and data kept (the bites carry the low-hung head level,
   hands kept out round its heavy chest and off its long head, the feet tipped flat), its page darkened so the moon does not read it
-  white. Four generations, at the author's word. Its sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what
-  falls short.
+  white. Four generations, at the author's word. Its shortfalls then mended by hand (the same day, at the author's word): the
+  body softened and its hump pressed down, its back carried level on a raised rump, its hands flat on their palms, its page grey-green,
+  the frenzy's trunk turning as the clay body's. Its sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what
+  still falls short.
 
 ## Brief (holds for every phase)
 

@@ -42,7 +42,7 @@ def trog_gnaw(sk, mod):
     c.key(0, **rest)
     c.key(9, ease='smooth', hips=(0.0, -0.07, -0.08), hips_rot=(4, 0, 0), spine=(2, 0, 0), chest=(4, -4, 0), neck=(8, -6, 0), head=(-8, -18, -4), jaw=(6, 0, 0))
     # (its head hangs at the bite's height as it is carried, so the thrust carries it level, not down: 2026-12-09, the Tripo body)
-    out = dict(hips=(0.0, -0.03, 0.24), hips_rot=(4, 0, 0), spine=(4, 0, 0), chest=(6, 0, 0), neck=(-32, 0, 0), head=(4, 0, 0))
+    out = dict(hips=(0.0, -0.09, 0.2), hips_rot=(4, 0, 0), spine=(4, 0, 0), chest=(6, 0, 0), neck=(-32, 0, 0), head=(4, 0, 0))  # (low: the legs stay bent)
     c.key(h0 - 3, ease='in', **dict(out, neck=(-24, -10, 0), head=(-4, -22, -6), jaw=(34, 0, 0)))  # thrust out, the jaws wide, turned to its right
     c.key(h0 + 2, ease='linear', **dict(out, neck=(-28, -2, 0), head=(0, -4, -2), jaw=(30, 0, 0)))
     c.key(h1, ease='out', **dict(out, neck=(-26, 10, 0), head=(-2, 18, 6), jaw=(2, 0, 0)))  # snapped shut as it sweeps across to its left
@@ -66,15 +66,19 @@ def trog_drag(sk, mod):
     sunk = dict(rest, hips=(0.0, -0.1, -0.16), hips_rot=(-8, 4, 0), spine=(-2, 0, 0), chest=(2, 6, 0), neck=(4, -4, 0), head=(-6, -10, 0), jaw=(10, 0, 0))
     c.key(14, ease='smooth', **sunk)  # back on its haunches, gathering
     c.key(20, ease='smooth', **dict(sunk, hips=(0.0, -0.1, -0.17)))
-    up = dict(sunk, hips=(0.0, -0.06, -0.06), hips_rot=(-26, 0, 0), spine=(-6, 0, 0), chest=(-6, 2, 0), neck=(14, -6, 0), head=(4, -8, 0), jaw=(30, 0, 0),
+    up = dict(sunk, hips=(0.0, -0.06, -0.06), hips_rot=(-26, 2, 0), spine=(-6, 0, 0), chest=(-6, 4, 0), neck=(14, -6, 0), head=(4, -8, 0), jaw=(30, 0, 0),
               handL=np.array([0.5, 1.0, 0.4]), handR=np.array([-0.55, 1.0, 0.35]), curlL=(30,), curlR=(30,), wristL=(0, 0, 0), wristR=(0, 0, 0),
               elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, -0.2, -0.4))
+    up = mod.upright(up)
     c.key(h0 - 4, ease='in', **up)  # it springs, both hands up and open
     lunge = dict(up, hips=(0.0, -0.04, 0.12), hips_rot=(-10, 0, 0), spine=(2, 0, 0), chest=(4, 0, 0), neck=(8, 0, 0), head=(12, 0, 0), jaw=(34, 0, 0))
     for fr in range(h0, h1 + 1):  # both hands seize through the sphere from its right round before it
         p = (fr - h0) / (h1 - h0)
-        # (the trunk little turned: its head is long before it, and swung with the trunk it met the left arm, 2026-12-09)
-        keys = dict(lunge, hips_rot=(-10, 4 - 8 * p, 0), chest=(4, 2 - 6 * p, 0), head=(12, -14 + 16 * p, 0), curlL=(30 + 40 * p,), curlR=(30 + 40 * p,))
+        # (the trunk swung round after them, the neck turned against it so the long head stays between the arms: turned as far as the
+        # clay body's, the head swung into the left hand)
+        keys = dict(lunge, hips_rot=(-10, 6 - 14 * p, 0), chest=(4, 4 - 10 * p, 0), neck=(8, -6 + 16 * p, 0), head=(12, -10 + 16 * p, 0),
+                    curlL=(30 + 40 * p,), curlR=(30 + 40 * p,))
+        keys = mod.upright(keys, 0.25)  # (a little reared as it lunges)
         a = hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * p
         # the right hand seizes through the sphere's first half and the left through its second, each sweeping half the arc it covers
         # (so neither arm turns faster than a frame of the body can follow) and neither crossing the body
@@ -112,12 +116,12 @@ def trog_frenzy(sk, mod):
                   handL=np.array([0.4, 1.3, 0.3]), handR=np.array([-0.45, 1.34, 0.26]), curlL=(40,), curlR=(40,), wristL=(-30, 0, 0), wristR=(-30, 0, 0),
                   elbowL=(0.9, 0.2, -0.3), elbowR=(-0.9, 0.2, -0.3))
     c.key(4, ease='smooth', handL=np.array([0.56, 0.55, 0.52]), handR=np.array([-0.56, 0.55, 0.52]))  # (out round its belly as they rise)
-    c.key(10, ease='out', **dict(reared, hips_rot=(-36, 2, 0), handL=np.array([0.48, 1.0, 0.42]), handR=np.array([-0.5, 1.04, 0.4])))
-    c.key(h0 - 3, ease='smooth', **reared)  # up on its knees, both arms high
+    c.key(10, ease='out', **mod.upright(dict(reared, hips_rot=(-36, 2, 0), handL=np.array([0.48, 1.0, 0.42]), handR=np.array([-0.5, 1.04, 0.4]))))
+    c.key(h0 - 3, ease='smooth', **mod.upright(reared))  # up on its knees, both arms high
     for fr in range(h0, h1 + 1):  # flailed down across itself, from its right round to its left
         p = ease((fr - h0) / (h1 - h0))
-        keys = dict(reared, hips_rot=(-48 + 14 * p, 4 - 4 * p, 0), chest=(-8 + 14 * p, 6 - 10 * p, 0), neck=(26 - 10 * p, -4 + 6 * p, 0), jaw=(30 + 8 * p, 0, 0),
-                    curlL=(40 + 40 * p,), curlR=(40 + 40 * p,))
+        keys = mod.upright(dict(reared, hips_rot=(-48 + 14 * p, 4 - 10 * p, 0), chest=(-8 + 14 * p, 6 - 22 * p, 0), neck=(26 - 10 * p, -4 + 14 * p, 0),
+                                jaw=(30 + 8 * p, 0, 0), curlL=(40 + 40 * p,), curlR=(40 + 40 * p,)))
         at = centre(hit, fr) * [0.7, 1.0, 1.0] + [0.0, 0.04, -0.2]  # (drawn in toward its middle: the sphere is wide)
         late = p ** 3  # as the blow comes round to its left the right hand is carried before the left arm, not into it (selfhit.py, 2026-12-05)
         right = at + [-0.08 * p - 0.35 * late, -0.35 * late, 0.46 * p]  # (spent, it falls away down its right side)
@@ -127,7 +131,8 @@ def trog_frenzy(sk, mod):
         left[0] = max(left[0], 0.15)  # (and the left before its own: its long head is between them)
         keys = place(mod, sk, keys, 'L', 'palmL', left, rounds=4)
         c.key(fr, ease='linear', **keys)
-    _ENDS['trog_frenzy'] = dict(keys, hips_rot=(-30, -4, 0), chest=(8, -6, 0), handL=np.asarray(keys['handL']) + [0.16, -0.12, -0.04],
+    _ENDS['trog_frenzy'] = dict(keys, hips=np.asarray(keys['hips']) + [0.0, 0.025, 0.0], hips_rot=np.array([-30, -8, 0]) + mod.UPRIGHT['hips_rot'],
+                                chest=(8, -18, 0), handL=np.asarray(keys['handL']) + [0.16, -0.12, -0.04],  # (off its folded legs a little: FOOT)
                                 handR=np.asarray(keys['handR']) + [0.0, -0.14, 0.04])
     c.key(f, ease='out', **_ENDS['trog_frenzy'])
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):

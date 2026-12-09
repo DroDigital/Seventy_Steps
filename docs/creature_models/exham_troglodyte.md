@@ -21,11 +21,11 @@ the bare body.
 
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
-| how it goes | "The quadruped things", "descended as quadrupeds" | a gaunt man crouched on his knuckles | on all fours, on the backs of its folded fingers and its flat feet, the trunk carried level and the head held up; it rears onto its knees only to flail |
+| how it goes | "The quadruped things", "descended as quadrupeds" | a gaunt man crouched on his knuckles | on all fours, on its flat palms and its flat feet (the clay body's went on the backs of its folded fingers), the trunk carried level and the head held up; it rears onto its knees only to flail |
 | its build | "fungous, flabby beasts", "evidently fattened", "the plump ... body" of what it feeds on | gaunt, the ribs showing | heavy and soft, the belly hanging, the limbs thick |
 | a man | "in every case definitely human" | a man | a man's limbs, hands, feet and face: no muzzle, no claws, no hair on the body |
 | its skin | "fungous" | bone-pale, bald | a man's skin gone pale in the dark, soft and blotched with grey-green and ochre growth over the back, shoulders and flanks; bald |
-| its filth | "wallowing in filth", "stone pens" | | the pens' dirt up its legs and forearms and on its belly; the knuckles and soles black and horned |
+| its filth | "wallowing in filth", "stone pens" | | the pens' dirt up its legs and forearms and on its belly; the palms (the clay body's knuckles) and soles black and horned |
 | its face | "the flabby features of one of them" | large ears, a heavy jaw | slack, fat about small grey eyes, the mouth hanging on worn yellow teeth |
 | what it wears | nothing said | a ragged hide loincloth | the loincloth painted about its hips, its lower edge ragged (no cloth is modelled) |
 | how it moves | "drove about", "wallowing" | crouches | a slow rolling walk over its hanging belly, a heavy bounding gallop, never still at rest: it rocks, gnaws at nothing, lifts its face to the dark's smell |
@@ -244,34 +244,47 @@ made, skinned by region (`exham_troglodyte_body.py`).
 **What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 5,000 / 2,500 / 1,150
 triangles, a standard enemy's budget; never Tripo's Smart Mesh):
 
-1. **Grown and squared** (`exham_troglodyte_body.py`): grown to 0.95 m at the top of the back, so its arms are a man's 0.63 m to the
-   wrist (the clay body's 0.64) and the clips' reach holds. Tripo set the right foot 5 to 10 cm behind the left: its shin and foot are
-   drawn 7 cm forward, eased in along the shin, onto the left's mirror.
+1. **Grown, squared and softened** (`exham_troglodyte_body.py`): grown to 0.95 m at the top of the back, so its arms are a man's 0.63 m
+   to the wrist (the clay body's 0.64) and the clips' reach holds. Tripo set the right foot 5 to 10 cm behind the left: its shin and foot
+   are drawn 7 cm forward, eased in along the shin, onto the left's mirror. Tripo made it burly, a hard chest and cut arms, its back
+   humped high over the shoulders: the hump is pressed down (the back above 0.62 m by 0.3, most over the shoulders, `HUMP`), the belly
+   let hang 7 cm lower (`SAG`), and the trunk and limbs smoothed (30 rounds of Taubin's smoothing over the welded mesh, so it keeps its
+   size; not the face, the hands nor the feet, `SOFT`) into a soft, fat skin.
 2. **Its skeleton and skin**: the kit's bones where the body's joints lie (`J`); each point weighted to the bones of its region (a hand,
-   an arm, a leg, the head, the trunk) by how near it lies, and the jaw given what lies below the open mouth. The forearms' capsules stop
+   an arm, a leg, the head, the trunk) by how near it lies, and the jaw given what lies below the open mouth; the hanging belly is the
+   trunk's, the arms and thighs held off it (theirs reached under the chest and up the belly, and a folding gallop drove one into the
+   other). The forearms' capsules stop
    short of the wrists by as much as the heavy forearm's is wider than the hand's (a cut at the wrist took the forearm, `modelGore`).
-3. **Its carriage** (`CARRY`): the rump lifted (8 degrees) and the head raised on its neck (20 and 12), as Tripo's back sloped up to the
-   shoulders and its face looked at the ground; each foot tipped 18.4 degrees heel-down and its ankle lowered 5.8 cm (`FLAT`, `FOOT`), so
-   heel and ball both lie on the ground (Tripo made the heels raised); the gait reads where the tipped foot's heel and ball meet the
-   ground (`PRINTS`).
-4. **The page** (`exham_troglodyte_paint.py`): Tripo's texture found again on the baked mesh, its colour taken 0.6 of the way toward the
-   painted frames' balance, its baked highlights drawn in above a knee (`KNEE` 0.38, 0.3 kept), the soles and knuckles it walks on
-   horned dark, and the page set to 0.78 of the frames' mean (`EXPOSURE`). At 0.92 (the clay page's) and then 0.85 (the ghoul's) the
-   moon read its back and face white, haloed. No scan is used.
-5. **The clips** are the clay body's (the same files, names and strike and loose frames), mended for a body whose jaws hang 46 cm lower, a
+3. **Its carriage** (`CARRY`): Tripo made it in a squat, the rump low and the back rising to the shoulders. The rump is raised 12 cm
+   and the trunk tipped 22 degrees forward over it, so the back is level, and the head raised on its neck (55 and 12 degrees) to look
+   ahead; the feet are set 14 cm further forward, under the rump (`FOOT`), so it is 1.3 m long, not 1.5. Each foot is tipped 18.4
+   degrees heel-down and its ankle lowered 5.8 cm (`FLAT`, `FOOT`), so heel and ball both lie on the ground (Tripo made the heels
+   raised); the gait reads where the tipped foot's heel and ball meet the ground (`PRINTS`). Reared onto its knees it gives back the
+   rump's raise and tip and the neck's lift (`UPRIGHT`: upright, it needn't lift its head to look ahead).
+4. **Its hands go flat on their palms**, as Tripo made them (`WRIST` 20 degrees and rolled 15 against the forearm's lean, the fingers
+   closed 8): folded onto their backs, as the clay body's were, Tripo's long single-jointed fingers read as claws. The gait plants the
+   pad under the knuckles (`knuckL`, `knuckR`, their names kept) and closes the fingers a little as a hand swings.
+5. **The page** (`exham_troglodyte_paint.py`): Tripo's texture found again on the baked mesh, its colour taken 0.6 of the way toward the
+   painted frames' balance, its baked highlights drawn in above a knee (`KNEE` 0.38, 0.3 kept), the trunk and the upper limbs taken
+   toward the clay page's grey-green mould (`GROWTH`: 0.35 of the way everywhere, 0.75 in its blotches, most on what faces up: Tripo's
+   pale skin read pink under the moon), the soles and palms it walks on horned dark, and the page set to 0.72 of the frames' mean
+   (`EXPOSURE`). At 0.92 (the clay page's), 0.85 (the ghoul's) and 0.78 the moon read its back and face white. No scan is used.
+6. **The clips** are the clay body's (the same files, names and strike and loose frames), mended for a body whose jaws hang 46 cm lower, a
    head thrust out before the shoulders, and a far heavier chest: the gnaw's and the frenzy's bite carry the head level, not down (pitched
    as the clay's was, the jaws struck the floor, 21 and 17 cm out of their spheres); the drag seizes over the head, ducked, each hand on
-   its own side, the trunk little turned (turned with it, the long head met the left arm); the frenzy's hands rise out round the belly,
-   wider, and each flails before its own side, the spent right hand falling away (across, it lay in the chest); the skull is groped for
-   out beside the head, drawn back clear of the flank and swung round wide of the shoulder (a straight path folded the arm shut, a 115
-   degree snap); the death's rising hands go out round the belly and its right arm is flung from under the chest; the run's hands lifted
-   9 cm, not 12. Never a blow's number or frame.
+   its own side, the trunk turned after the hands with the neck turned against it (as far as the clay body's, the long head swung into
+   the left hand); the frenzy's hands rise out round the belly, wider, and each flails before its own side, the spent right hand falling
+   away (across, it lay in the chest), the trunk turned as the clay body's was, and it ends a little off its folded legs; the skull is
+   groped for out beside the head, drawn back clear of the flank, swung round wide of the shoulder (a straight path folded the arm shut,
+   a 115 degree snap) and wound before the face, the head ducked from it; the death's rising hands go out round the belly and its right
+   arm is flung from under the chest; the run's hands lifted 9 cm, not 12; the gnaw's thrust carried 6 cm lower and 4 cm shorter, so its legs stay bent over the feet set
+   under it. Never a blow's number or frame.
 
-**Proof**: `build.py` writes 383,528 bytes (8,650 triangles over three levels, 29 bones, 16 clips, one 256 px page, 81 texels to the
-metre, 48% of the page used). `check.py`: clean; nothing passes through its own body on any clip (the deepest touch 2.0 cm, brief and
-unseen in play: the drag's hands 1.7 to 1.8 cm on two frames, the throw's right hand 1.9 and 2.0 on one); every striking palm and the
-muzzle within its hit sphere on every active frame (at the worst 11 cm out, 15 allowed); the skull leaves the right palm where the bolt
-does. `hurt_bake`: 28 capsules, 11 clips, 2,620 keys.
+**Proof**: `build.py` writes 376,472 bytes (8,650 triangles over three levels, 29 bones, 16 clips, one 256 px page, 81 texels to the
+metre, 47% of the page used). `check.py`: clean; nothing passes through its own body on any clip (the deepest touch 2.5 cm, brief and
+unseen in play: the drag's left hand and head 2.5 cm on one frame, its right hand and head 1.9 cm on two); every striking palm and the
+muzzle within its hit sphere on every active frame (at the worst 8 cm out, 15 allowed); the skull leaves the right palm where the bolt
+does. `hurt_bake`: 28 capsules, 11 clips, 2,670 keys.
 
 By the moon and by the lantern, four sides and the two quarters (the model at the left, its sprite at the right):
 ![turn by the moon](exham_troglodyte_tripo_turn_moon.png)
@@ -287,11 +300,14 @@ Beside the clay body (`exham_troglodyte_6b.png`, left), by the moon:
 
 **What falls short**:
 
-- It is burlier than flabby: Tripo gave it a heavy, hard chest and thick arms more than the soft, sagging fat the tale and prompt ask.
-- Its back slopes up from a low rump to the shoulders, and its body is 1.5 m long (the clay's about 1 m): the carriage lifts the rump
-  and the head only so far.
-- Its hands were made flat on their palms; the clips fold the fingers and set it on their backs, as the clay's were.
-- Pale, it reads lighter and less green than the clay body did by the moon, a little darker than its sprite; a faint shimmer stays at
-  its hump's edge. It is lower than its sprite, which crouches upright.
-- Its head hangs low between its arms, so every blow that brings a hand near the face was mended; some of the clay body's sweep is lost
-  (the drag's and the frenzy's trunk turn less).
+- By the moon it reads pale lavender, not the clay body's green: the game toned the clay body before 2026-12-07, and since then a model
+  whose painted frames' hue lies far round from its realm's is crossed to the realm's colour (render/spriteTone.ts), so its page's
+  grey-green shows by the lantern but not under the moon. It is lower than its sprite, which crouches upright.
+- Its fingers are single-jointed, so its hands cannot close into a fist: it goes on its palms, not its knuckles as the sprite does.
+- Some of the clay body's sweep is still lost: the drag's trunk turns about two thirds as far (as far, the long head swung into the left
+  hand).
+
+Mended (2026-12-09, at the author's word, "fix what fell short"): burlier than flabby (now smoothed, its belly hanging, its hump
+pressed down); its back sloping up from a low rump and its body 1.5 m long (now level, 1.3 m); its hands folded onto their fingers'
+backs, reading as claws (now flat on their palms); its page pale and pink by the lantern (now grey-green); the frenzy's trunk turning less
+than the clay body's (now as far).

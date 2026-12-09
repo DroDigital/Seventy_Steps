@@ -1,7 +1,7 @@
 """
 The Exham troglodyte's carried clips (docs/CREATURE_MODELS.md §8): its own, keyed for the tale's herd-beast ("The Rats in the Walls"):
 one of "the quadruped things", "fattened", "fungous, flabby", that the swineherd "drove about" and that lay "wallowing in filth". It
-goes slowly on its knuckles and its flat feet, its weight rolling from side to side over the hanging belly, its head held up and
+goes slowly on its flat hands and feet, its weight rolling from side to side over the hanging belly, its head held up and
 working; it runs in a heavy bounding gallop, the back folding and opening; at rest it is never still: it rocks, gnaws at nothing,
 lifts its face to the smell of the dark, sets a hand down again. Made for the game's frame data (tools/creatures/export_data.mjs ->
 build/game.json). Its limbs are exham_troglodyte_gait.py's; its trunk and head are keyed here. Its blows are in _blows.py, what it
@@ -99,7 +99,7 @@ def _turn(u, ch, swing):
 walk = fours.gait('walk', 64, 0.6, {'R': fours.Hand(0.1, 0.7), 'L': fours.Hand(0.6, 0.7)},  # (a diagonal sequence, a man's on all fours:
                   {'L': gaitkit.Foot(0.0, 0.7, lift=0.07, strike=8.0, push=24.0), 'R': gaitkit.Foot(0.5, 0.7, lift=0.07, strike=8.0, push=24.0)}, _walk)
 # each hand is lifted before the foot behind it comes through)
-run = fours.gait('run', 36, 1.1, {'L': fours.Hand(0.0, 0.34, lift=0.09, open=60.0), 'R': fours.Hand(0.1, 0.34, lift=0.09, open=60.0)},
+run = fours.gait('run', 36, 1.1, {'L': fours.Hand(0.0, 0.34, lift=0.09, close=40.0), 'R': fours.Hand(0.1, 0.34, lift=0.09, close=40.0)},
                  {'L': gaitkit.Foot(0.5, 0.34, lift=0.1, strike=6.0, push=36.0), 'R': gaitkit.Foot(0.6, 0.34, lift=0.1, strike=6.0, push=36.0)}, _run)
 turn = fours.turn('turn', 48, 0.62, {'handL': 0.0, 'footR': 0.12, 'handR': 0.5, 'footL': 0.62}, _turn)
 

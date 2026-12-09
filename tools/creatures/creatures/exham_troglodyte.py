@@ -12,8 +12,8 @@ ids), unrigged; `J` is the biped kit's frame read on that body as made and squar
 its skin). It is a man in a bear crawl: the trunk rising from a sunk rump to the heavy shoulders, the arms straight down to the hands flat
 on the ground under them, the knees forward under the belly, the shins near level, the heels raised behind (tipped flat as it is
 carried, `FLAT`); the head thrust out at the shoulders' height. Its clips are the clay body's (exham_troglodyte_clips.py and the rest),
-carried on all fours as before, mended where this lower, longer, heavier body met them (the sheet says where): the hands go on the backs
-of their folded fingers. Its left is +x, it faces +z; metres.
+carried on all fours as before, mended where this lower, longer, heavier body met them (the sheet says where): the hands go flat on their
+palms, as Tripo made them. Its left is +x, it faces +z; metres.
 """
 
 from __future__ import annotations
@@ -106,7 +106,7 @@ def mx(p):
 
 
 _EYE = (0.045, 0.605, 0.7)
-_KNUCK = tuple(np.array(J['f1'][0]) + (np.array(J['f1'][1]) - np.array(J['f1'][0])) * 0.45 - _PALM * 0.012)  # the back of the first finger's middle: what it walks on, folded
+_KNUCK = tuple(np.array(J['f1'][0]) + _PALM * 0.014)  # the pad under the first fingers' roots: where the flat hand bears
 _PALM_AT = tuple(np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.6 + _PALM * 0.022)
 _HEEL = (0.17, 0.08, -0.7)  # the raised heel's underside
 ANCHORS = {  # a named point on a bone, in the rest pose (its eyes where Tripo put them)
@@ -150,8 +150,21 @@ FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's t
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
-CARRY = {'hips': (0.0, -0.02, 0.0), 'hips_rot': (8.0, 0.0, 0.0), 'spine': (2.0, 0.0, 0.0), 'chest': (2.0, 0.0, 0.0), 'neck': (-20.0, 0.0, 0.0),
-         'head': (-12.0, 0.0, 0.0)}  # how it is carried: the back brought nearer level than Tripo made it (it rose to the shoulders), the head lifted to look
+CARRY = {'hips': (0.0, 0.12, 0.0), 'hips_rot': (22.0, 0.0, 0.0), 'spine': (4.0, 0.0, 0.0), 'chest': (2.0, 0.0, 0.0), 'neck': (-55.0, 0.0, 0.0),
+         'head': (-12.0, 0.0, 0.0)}  # how it is carried: the rump raised and the trunk tipped forward over it, so the back is level (Tripo made it rising
+# from a squat to the shoulders), the neck and head lifted back to look ahead
+UPRIGHT = {'hips': (0.0, -0.14, 0.0), 'hips_rot': (-14.0, 0.0, 0.0), 'spine': (-2.0, 0.0, 0.0), 'neck': (35.0, 0.0, 0.0)}  # what of the carriage a
+# body reared onto its knees gives back: the rump's raise and tip, and the neck's lift (upright, it needn't lift its head to look ahead)
+
+
+def upright(keys, share=1.0):
+    """A reared pose's keys with `share` of the carriage it needn't (UPRIGHT) taken back out."""
+    out = dict(keys)
+    for name, v in UPRIGHT.items():
+        out[name] = np.asarray(out.get(name, (0.0, 0.0, 0.0)), float) + np.asarray(v, float) * share
+    return out
+
+
 FLAT = 18.4  # degrees each foot is tipped heel-down from how Tripo made it (on its balls, the heel 8 cm up): flat, the heel and the ball on the ground
 for _s in 'LR':  # (in the carriage, so every clip's feet are flat as its sheet's are; the ankle lowered with it in FOOT)
     CARRY['foot' + _s + '_rot'] = (-FLAT, 0.0, 0.0)
@@ -170,19 +183,23 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HAND = (0.45, 0.138, 0.27)  # the carried wrist (left): over its knuckles, the hand bent down onto the folded fingers' backs
-FOOT = (0.17, 0.092, -0.62)  # the carried ankle (left): 5.8 cm under where Tripo set it, so the foot tipped flat keeps its ball down
+HAND = (0.45, 0.08, 0.27)  # the carried wrist (left): over its palm, flat on the ground as Tripo made it
+WRIST = (20.0, 0.0, 15.0)  # its bend from the forearm, so the palm lies flat as the forearm leans
+CURL = 8.0  # its fingers a little closed, as a man's lie
+FOOT = (0.17, 0.092, -0.48)  # the carried ankle (left): 5.8 cm under where Tripo set it, so the foot tipped flat keeps its ball down, and 14 cm
+# ahead, under the raised rump
 
 
 def base(sk, mod=None, hang=False):
-    """The carried pose: on all fours, the weight on the folded fingers' backs (the knuckles), the elbows out, the feet under the rump on
-    their balls, the knees forward under the belly."""
+    """The carried pose: on all fours, the weight on the flat palms, the elbows out, the feet flat under the raised rump, the knees
+    forward under the belly."""
     b = rig(sk).rest()
     for s in 'LR':
         f = f_(s)
         b['hand' + s] = f(HAND)
-        b['wrist' + s] = (40.0, 0.0, 0.0)  # (bent down over the folded fingers, from the hand's rest flat on the ground)
-        b['curl' + s], b['thumb' + s] = (92.0,), (40.0,)
+        m = 1.0 if s == 'L' else -1.0
+        b['wrist' + s] = (WRIST[0], WRIST[1] * m, WRIST[2] * m)
+        b['curl' + s], b['thumb' + s] = (CURL,), (12.0,)
         b['elbow' + s] = f((0.8, 0.0, -0.6))
         b['foot' + s] = f(FOOT)
         b['knee' + s] = f((0.3, 0.0, 1.0))

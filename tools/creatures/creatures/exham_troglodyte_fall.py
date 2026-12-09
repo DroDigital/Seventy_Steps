@@ -1,7 +1,7 @@
 """
 The Exham troglodyte's stagger and its fall (docs/CREATURE_MODELS.md §8), on the game's frames for them. Reeling, it is knocked back
 off its hands onto its haunches, its hands pawing up before its face and its head snapped back, the jaw hanging; it drops forward onto
-its knuckles again, shakes its head and is on all fours. Its death: struck, it rears up onto its knees, its arms clawing at the air and
+its hands again, shakes its head and is on all fours. Its death: struck, it rears up onto its knees, its arms clawing at the air and
 its head thrown back; it sways, and topples onto its side; and there it is taken by the frenzy its kind's bones were all found in
 ("invariably in postures of daemoniac frenzy", "The Rats in the Walls"): the back arched, the limbs clawing and drawn up, the jaw wide;
 it twitches, and lies so. Lying, it rests on the ground and not in it (biped.lowest).
@@ -37,12 +37,12 @@ def stagger(sk, mod):
     c.key(12, ease='smooth', **dict(back, hips=(0.0, -0.11, -0.1), hips_rot=(-22, -6, 4), head=(-4, -12, 8)), handL=L['handL'] + [0.0, 0.26, 0.05],
           handR=L['handR'] + [0.02, 0.22, 0.08], curlL=(56,), curlR=(46,), wristL=(-24, 0, 0), wristR=(-16, 0, 0))
     c.key(19, ease='in', hips=(0.0, -0.03, 0.02), hips_rot=(2, 2, 0), spine=(2, 0, 0), chest=(4, 2, 0), neck=(-2, 4, 0), head=(6, 8, -2), jaw=(14, 0, 0),
-          **{k: v for k, v in rest.items() if k.startswith(('hand', 'curl', 'wrist'))})  # down on its knuckles again
+          **{k: v for k, v in rest.items() if k.startswith(('hand', 'curl', 'wrist'))})  # down on its hands again
     c.key(25, ease='smooth', hips=(0.0, -0.01, 0.0), neck=(0, -6, 0), head=(2, -14, 4), jaw=(8, 0, 0))  # it shakes its head
     c.key(f, ease='smooth', **rest)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
         c.plant(a, 0, f)
-    return carried(c, mod, sk, (0, 1), 0.0, {'handL': (0, 20), 'handR': (0, 20)}, lift=0.0)  # (down again, its knuckles stay where they are set)
+    return carried(c, mod, sk, (0, 1), 0.0, {'handL': (0, 20), 'handR': (0, 20)}, lift=0.0)  # (down again, its hands stay where they are set)
 
 
 def death(sk, mod):
@@ -58,9 +58,9 @@ def death(sk, mod):
                   handL=np.array([0.3, 1.18, 0.3]), handR=np.array([-0.2, 1.08, 0.42]), curlL=(40,), curlR=(70,), wristL=(-20, 0, 0), wristR=(10, 0, 0),
                   elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, 0.2, -0.4), kneeL=(0.6, 0.0, 1.0), kneeR=(-0.6, 0.0, 1.0), footL_rot=(30, 6, 0), footR_rot=(30, -4, 0))
     c.key(4, ease='smooth', handL=np.array([0.56, 0.55, 0.52]), handR=np.array([-0.56, 0.55, 0.52]))  # (out round its belly as they rise)
-    c.key(9, ease='out', **reared)
-    c.key(18, ease='smooth', **dict(reared, hips_rot=(-50, -4, 6), chest=(-6, -6, 4), head=(10, -10, 8), jaw=(30, 0, 0),
-                                   handL=np.array([0.42, 0.96, 0.24]), handR=np.array([-0.32, 0.9, 0.36]), curlL=(64,), curlR=(80,)))  # it sways
+    c.key(9, ease='out', **mod.upright(reared))
+    c.key(18, ease='smooth', **mod.upright(dict(reared, hips_rot=(-50, -4, 6), chest=(-6, -6, 4), head=(10, -10, 8), jaw=(30, 0, 0),
+                                   handL=np.array([0.42, 0.96, 0.24]), handR=np.array([-0.32, 0.9, 0.36]), curlL=(64,), curlR=(80,))))  # it sways
     # it topples onto its right side
     side = dict(rest, hips=(-0.25, -0.5, -0.06), hips_rot=(0, 6, 84), spine=(-8, 0, -4), chest=(-10, 4, -6), neck=(-14, 0, 16), head=(-26, 8, 18), jaw=(40, 0, 0),
                 handL=np.array([0.1, 0.64, 0.46]), handR=np.array([-0.85, 0.08, 0.7]), footL=np.array([-0.12, 0.52, -0.72]), footR=np.array([-0.42, 0.06, -0.78]),

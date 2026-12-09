@@ -2262,3 +2262,13 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   difference of the forearm's and the hand's radii, so a cut at the wrist takes the hand (tests/modelGore.test.ts). Its page is set to
   0.78 of the frames' mean, below the ghoul's 0.85: at that the moon still read its pale back white, haloed. Its sheet, "Remade
   with Tripo".
+
+- The Exham troglodyte's shortfalls mended (2026-12-09, at the author's word, "fix what fell short"): Tripo's body is kept, and
+  changed by hand in `exham_troglodyte_body.py` (its shoulders' hump pressed down, its belly let hang 7 cm lower, its trunk and limbs
+  smoothed by Taubin's way so it keeps its size), not generated again. It goes on its flat palms, as Tripo made the hands and as the
+  prompt asked, not on the backs of folded fingers as the clay body and the sheet's table had it: folded, Tripo's single-jointed
+  fingers read as claws, and the sheet says "no claws"; the anchors keep their names (`knuckL`, `knuckR`) and the table now says
+  palms. Its back is levelled in the carriage (the rump raised 12 cm, tipped 22 degrees, the feet set under it), not in the mesh;
+  reared on its knees, a pose gives that back (`UPRIGHT`), so the frenzy's and the death's rears stand as they stood. The belly's
+  weights are the trunk's alone, so the gallop's fold does not drive the arm into it. Its page is taken toward the clay page's
+  grey-green mould and set to 0.72 of the frames' mean.
