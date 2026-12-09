@@ -9,6 +9,7 @@ import numpy as np
 from scipy.optimize import minimize
 import solve as S
 import frame as F
+import grip as G
 from clipkit import Arm, LENGTH
 
 NAMES = ('fwd', 'out', 'bend', 'wrist', 'tilt', 'rot')
@@ -41,7 +42,7 @@ def _fk(T, p):
     fwd, out, bend, wrist, tilt, rot = p
     Ws = T @ S.move(F.JOINTS['armR'][1]) @ S.rot(S.euler((-fwd, rot, -out)))
     We = Ws @ S.move(F.JOINTS['elbowR'][1]) @ S.rot(S.rx(-bend * DEG))
-    Wh = We @ S.move(F.JOINTS['handR'][1]) @ S.rot(S.euler((-wrist, 0, -tilt)))
+    Wh = We @ S.move(F.JOINTS['handR'][1]) @ S.rot(S.euler((-wrist, 0, -tilt))) @ G.GRIP  # the weapon's frame (grip.py)
     return -Wh[:3, 1], Wh[:3, 3] + Wh[:3, 2] * 0.02
 
 

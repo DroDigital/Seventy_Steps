@@ -75,8 +75,12 @@ frame (a flask once thrown, a match once the lamp is lit).
 * `reload`, `drink`, `inject` (data: `walk` > 0): the figure keeps **walking**: the clip's **torso, head and arms only** are laid over the carried gait (`playerMove`); its pelvis and
   legs are not used. So key their arms and torso so they read over a walking body, with the legs at ease.
 * `guard`: a 120-frame loop of the upper body only, laid over idle/walk/run for each weapon (raised weapon, held steady).
-* A weapon in the right hand (`handR`) is the model's `arm:<weapon>` group, its grip on (0, y, 0.02) of the hand, its business end down −y; the revolver and every prop is in the **left**
-  hand (`handL`). `LENGTH` in `clipkit.py` is each weapon's reach from the wrist.
+* A weapon in the right hand (`handR`) is the model's `arm:<weapon>` group; the revolver and every prop is in the **left** hand (`handL`). `LENGTH` in `clipkit.py` is each weapon's
+  reach from the wrist. 2026-12-09, the hold (`tools/player/grip.py`): the fist (`model_fist.py`) closes on a channel across the palm, 40° below square to the forearm, so a weapon
+  leaves it by the thumb and what is behind the little finger (a knob, a pommel, an axe's foot) shows there; a weapon is modelled in its own frame (`model_arms.py`: the grip on
+  (0, y, 0.02), the business end down −y, the edge +z on the thumb's side, the fingers round its −z side, so a knuckle-bow or shell is there) and `grip.GRIP` places that
+  frame in the hand's. The solver keys the weapon (`weaponR` in a solved rig), not the hand: Swing's `blade`/`toward` and Grip's `aim`/`edge` name where the weapon points, and
+  the hand is turned to hold it so. `kit_forms.py` has the forms the weapons need: outlines extruded, tubes and bands swept, blade sections.
 * `death` holds its last frame (`m.hold`): end lying still. `chant` and `helm` are `iframes` for their whole length: they are long, slow and must be able to loop their middle (no
   pop at the ends; the game plays frames `0 … frames`).
 
@@ -123,9 +127,12 @@ spin and a death's fall are exempt as the code says). Then look at the picture: 
 * **`Clip.steps` keys frame 0 and has no `out`**: a boot that does more than one run of footwork needs `cane.steps_on` (copy it), and a flight where a boot must keep up with a long `motion`
   is keyed per frame from `Clip.root(f)`. `Foot(space=…)` is one string for a clip: a boot cannot change between the actor's frame and the world's within it.
 * **`look` clamps** the head at 40° pitch and 63° yaw, and flips sign through 180°; in a deep lean or a full spin key `head` itself.
-* **Rapier and the others' carried tilt.** The game tips a carried rapier (0.8 rad), cutlass (0.2) and axe (0.15) forward in the carried gait only (`playerPose.ts CARRY`), not in a clip and not over a guard clip (a guard's weapon is held as the clip made it):
-  a clip begins and ends in the idle's hold and the easing between moves takes up the difference. The rapier's clips begin and end with the arm raised a little so the long point clears the floor.
-  Through the walk's speeds the cane and the axe are tipped a further `WALK_TIP` (the walk clip lets the hand hang lower than the idle's, and a stick half tilted walks there), and at the kneel `poses.ts KNEEL_AIM` turns the weapon in his hand to where it clears the floor, on the side of the vertical it is carried on, so getting up never passes the straight-down hang; `tests/playerPose.test.ts` measures the lowest point of every weapon over every speed, stride phase and kneel.
+* **The carried weapon.** The game turns the hand about its x by `grip.CARRY[weapon]` in the carried gait only (`PLAYER_CARRY` in `data/player/playerIndex.ts`, baked from
+  grip.py; + lowers the weapon toward plumb, − raises it toward level), not in a clip and not over a guard clip, and by `WALK_TIP` more through the walk's speeds (the walk clip lets
+  the hand hang lower than the idle's). Every weapon clip's first and last key is that carried pose (`clips/common.py carried(weapon)`), so a blow begins where he stood. At the kneel
+  `poses.ts KNEEL_AIM` lays the weapon out ahead of him (negative: forward of the hanging line), the way the fist carries it, so getting up never passes the straight-down hang;
+  `tests/playerPose.test.ts` measures the lowest point of every weapon over every speed, stride phase and kneel. A Swing whose blade passes through its own `toward` flips the edge
+  in a frame: key the edge round by the side between (`axe.heavy1`'s frames 2 and 3).
 * **Never add to or lerp a clipped joint's Euler angles.** A clip sets a joint's quaternion and three.js reads its Euler (YXZ) back: past a right angle that is x = π − bend with y = z = π, so `rotation.x += d` turns the other way. Pose code that works on a clipped figure uses quaternions (`slerp`, `rotateX`) or `render/hinge.ts` (`bendOf`, `bendTo`: a joint's bend about x, its swing kept); `tests/playerKneel.test.ts` gets up from a rest at a run to keep it so.
 * **Parts are wound outward.** `kit.loft` turns a shape whose volume comes out negative inside out again (a loft given from the top down, a skirt on the left) so the faces the game draws are the outer ones; `tests/playerWinding.test.ts` checks every baked piece.
 * **Previews crop.** `preview.py sheet` frames a 2.15 m portrait tile, which crops a lunge or a raised blade: widen `preview.aim`'s `height` in a throwaway wrapper.

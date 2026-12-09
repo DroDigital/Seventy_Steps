@@ -4,12 +4,12 @@ import numpy as np
 import solve as S
 import frame as F
 from clipkit import Clip, Foot, Swing, Arm, timing
-from clips.common import at_rest, tangent
+from clips.common import carried, at_rest, tangent
 
 W = 'axe'
 # The carried pose's own arms (locomotion.idle: the wrist 58 cm from the shoulder, the haft hanging, the edge forward), written as Swings so the first and last key of a clip are the
 # carried pose to a fraction of a degree. The poles are the elbow's way that reproduces the idle's own joint angles.
-HANG = dict(reach=(43.4, -81.3, 0.5782), blade=(99.6, -83.9), toward=(0, 0, 1), pole=(0, 0, -1))
+HANG = carried('axe')  # as the game carries it (grip.py CARRY)
 HANG_L = dict(reach=(-38.5, -78.8, 0.5768), pole=(0, 0, -1))  # for the clips that hold the haft with the left (every left key of such a clip is a Swing)
 REST_LOOK = (0.3, 1.62, 4.0)  # where the idle's head is looking at its first frame
 
@@ -137,6 +137,8 @@ def heavy1(m=None):
         c.key(t, **ch)
 
     key(0, **rest(left=True))
+    c.key(2, ease='smooth', armR={'toward': (-1.0, 0.3, 0.3)})  # the haft swings up through level: the wrist rolls the edge over by his right, not through the haft's own line
+    c.key(3, ease='smooth', armR={'toward': (-0.7, -0.5, 0.2)})
     # the heave: down into the knees with the free arm reaching forward for balance, then up on the toes with the axe overhead
     key(5, ease='smooth', pelvis=(0.0, 0.86, 0.0), pelvis_rot=(0, 0, 0), torso=(12, -8, 0), armR=Swing(reach=(12, -38, 0.46), blade=(18, 52), toward=(0, 0, 1), pole=(-0.3, -0.8, 0.2)), armL=free(-22, -22, 0.46))
     key(11, ease='smooth', pelvis=(0.0, 0.9, -0.03), pelvis_rot=(0, -6, 0), torso=(-2, -16, 0), armR=Swing(reach=(10, 28, 0.5), blade=(40, 62), toward=(0, 0, 1), pole=(-0.4, -0.6, -0.1)), armL=free(-30, 20, 0.5))

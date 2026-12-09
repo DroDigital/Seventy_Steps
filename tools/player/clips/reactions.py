@@ -14,12 +14,12 @@ import solve as S
 import frame as F
 import lantern
 from clipkit import Clip, Foot, Swing, Arm, Leg, timing
-from clips.common import at_rest
+from clips.common import carried, at_rest
 
 W = 'rapier'
 # The carried pose for the first and last key of a clip, as the rapier's clips have it (tests/playerClips.test.ts allows 37 degrees of any joint from the idle's): the sword hand a little raised in
 # front of his belt with the point low and clear of the floor, written as a Swing so no channel of the arm is half Arm and half Swing.
-REST_R = dict(reach=(7.88, -43.28, 0.5516), blade=(12.23, -60.44), toward=(0.0, 0.485, 0.875), pole=(-0.031, -0.722, -0.691))
+REST_R = carried()  # the idle's own hold (grip.py)
 OUT = (0.0, 1.0, 0.0)  # the edge of a weapon thrown wide: up
 DEG = np.pi / 180
 

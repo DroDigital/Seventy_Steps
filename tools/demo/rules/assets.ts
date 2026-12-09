@@ -14,6 +14,8 @@ export const rules: readonly PruneRule[] = [
   // the investigator's clips and parts: the weapons the demo keeps (a move of another weapon is `axe.guard`)
   { file: 'src/data/player/playerClips.ts', decl: 'PLAYER_CLIPS', shape: 'properties', keep: weaponsOrOther() },
   { file: 'src/data/player/playerIndex.ts', decl: 'PLAYER_PARTS', shape: 'elements', by: 'id', keep: weaponPartsOrOther() },
+  { file: 'src/data/player/playerIndex.ts', decl: 'PLAYER_CARRY', shape: 'properties', keep: kept('weapons') },
+  { file: 'src/data/player/playerIndex.ts', decl: 'PLAYER_WALK_TIP', shape: 'properties', keep: kept('weapons') },
   // the set pieces that burn (data/burns.ts, 2026-11-27): those the demo stands, a model or a built piece
   { file: 'src/data/burns.ts', decl: 'BURNING_MODEL_IDS', shape: 'elements', by: 'self', keep: (id) => models(id) || setKits(id) },
 ];

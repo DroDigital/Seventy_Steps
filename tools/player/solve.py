@@ -6,6 +6,7 @@ The ground is where a standing foot's sole is: GROUND metres above the figure's 
 """
 import numpy as np
 import frame as F
+import grip as G
 from frame import euler_yxz, look_frame, mat_to_quat, quat_mul, quat_to_mat
 
 DEG = np.pi / 180
@@ -208,6 +209,12 @@ class Rig:
             else:
                 W = np.asarray(spec['grip'], float)
             pole = spec_vec(spec, 'pole', (s * 0.25, -0.8, -0.3))
+            Fh = None
+            if 'blade' in spec:  # the weapon pointing `az`, `el`, its edge toward `toward` or rolled
+                aim = aimv(*spec['blade'])
+                Fh = look_frame(aim, edge_of(aim, spec.get('toward'), float(spec.get('roll', 0.0))))
+            elif 'aim' in spec and spec.get('edge') is not None:
+                Fh = look_frame(unit(spec['aim']), unit(spec['edge']))
             E, W2, over = two_bone(S, W, UPPER, FORE, pole)
             self.over['arm' + side] = over
             e, f = unit(E - S), unit(W2 - E)
@@ -217,13 +224,11 @@ class Rig:
             Rs = self.T[:3, :3].T @ Fs
             ang = np.arccos(np.clip(np.dot(e, f), -1, 1))
             Re = rx(-ang)
-            if 'blade' in spec:  # the weapon pointing `az`, `el`, its edge toward `toward` or rolled
-                aim = aimv(*spec['blade'])
-                Fh = look_frame(aim, edge_of(aim, spec.get('toward'), float(spec.get('roll', 0.0))))
-                Rh = (self.T[:3, :3] @ Rs @ Re).T @ Fh
-            elif 'aim' in spec:
-                edge = spec.get('edge')
-                Fh = look_frame(unit(spec['aim']), unit(edge) if edge is not None else Fs[:, 2])
+            if Fh is None and 'aim' in spec:
+                Fh = look_frame(unit(spec['aim']), Fs[:, 2])
+            if Fh is not None:
+                if side == 'R':  # the right hand holds the weapon across its palm (grip.py): the key is the weapon's, the hand turns to hold it so
+                    Fh = Fh @ G.ROT.T
                 Rh = (self.T[:3, :3] @ Rs @ Re).T @ Fh
             else:
                 Rh = euler(spec.get('hand', (0, 0, 0)))
@@ -232,6 +237,8 @@ class Rig:
         We = Ws @ move(F.JOINTS[names[1]][1]) @ rot(Re)
         self.world[names[0]], self.world[names[1]] = Ws, We
         self.world[names[2]] = We @ move(F.JOINTS[names[2]][1]) @ rot(Rh)
+        if side == 'R':
+            self.world['weaponR'] = self.world[names[2]] @ G.GRIP  # the weapon's own frame, where it was the hand's before grip.py
 
     # ---- legs -----------------------------------------------------------------------------------------------------------------------------------------
     def leg(self, side):
@@ -285,5 +292,5 @@ def solve(ch, root=(0.0, 0.0, 0.0)):
 
 def tip_of(rig, side, length):
     """Where a weapon of `length` held in the `side` hand points to, and its grip: (grip, tip, edge direction) in the frame the pose is in."""
-    W = rig.world['hand' + side]
+    W = rig.world['weaponR' if side == 'R' else 'hand' + side]
     return W[:3, 3] + W[:3, 2] * 0.02, W[:3, 3] + W[:3, 2] * 0.02 - W[:3, 1] * length, W[:3, 2]

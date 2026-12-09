@@ -6,11 +6,11 @@ import numpy as np
 import solve as S
 import frame as F
 from clipkit import Clip, Foot, Swing, Arm, Series, timing
-from clips.common import at_rest, stand_feet, tangent
+from clips.common import carried, at_rest, stand_feet, tangent
 
 W = 'razor'
 BLADE = 0.275  # the weapon's length from the wrist (clipkit.LENGTH)
-HANG = dict(reach=(43, -81, 0.575), blade=(100, -84), toward=(0, 0, 1), pole=(-0.25, -0.8, -0.3))  # the carried pose's own arm, as a Swing, so a first and last key can match it
+HANG = carried('razor')  # the carried pose's own arm, as a Swing, so a first and last key can match it
 
 
 def P(az, r, y):
@@ -107,7 +107,7 @@ def light2(m=None):
     look = (0, 1.42, 4)
     c.key(0, **at_rest(armR=Swing(**HANG)), look=look)
     # the coil: the hand crosses his chest to the far shoulder, the blade out behind it, the weight sinking on the left leg; the off hand throws out the other way
-    c.key(3, ease='out', pelvis=(-0.01, 0.81, -0.07), pelvis_rot=(3, 16, 0), torso=(15, 38, 0),
+    c.key(3, ease='linear', pelvis=(-0.01, 0.81, -0.07), pelvis_rot=(3, 16, 0), torso=(15, 38, 0),
           armR=Swing(reach=(-60, 2, 0.47), blade=(-112, 20), toward=tangent(-105, -1), pole=(-0.1, -0.5, -0.6)), armL=Arm(arm=(-10, 0, 62), elbow=-35))
     c.key(5, ease='in', pelvis=(-0.01, 0.8, -0.02), pelvis_rot=(4, 24, 0), torso=(16, 46, 0),
           armR=Swing(reach=(-70, 6, 0.5), blade=(-84, 8), toward=tangent(-84, -1), pole=(-0.2, -0.6, -0.5)), armL=Arm(arm=(-5, 0, 66), elbow=-30))
@@ -341,8 +341,8 @@ def parry(m=None):
     c.mark(parry0=p0, parry1=p1)
     look = (0, 1.5, 4)
     c.key(0, **at_rest(armR=Swing(**HANG)), look=look)
-    # the hand turns over through his left (the blade swinging from down, out level to the left and up, the edge staying forward), a frame at a time, so the wrist never has to flip
-    c.key(1, ease='linear', armR=Swing(reach=(8, -48, 0.5), blade=(-80, -35), toward=(0, 0, 1), pole=(-0.25, -0.8, -0.4)))
+    # the hand turns over through his left (the blade swinging from where it rode, out level to the left and up, the edge staying forward), a frame at a time, so the wrist never has to flip
+    c.key(1, ease='linear', armR=Swing(reach=(8, -48, 0.5), blade=(-38, -36), toward=(0, 0, 1), pole=(-0.25, -0.8, -0.4)))
     c.key(2, ease='linear', armR=Swing(reach=(-28, -20, 0.47), blade=(-60, 15), toward=(0, 0, 1), pole=(-0.2, -0.7, -0.5)))
     # the catch: snapped across in three frames, in place by the time the window opens: hips back and down, the torso turned a little away, the hand at his left shoulder
     c.key(p0, ease='linear', pelvis=(-0.05, 0.86, -0.09), pelvis_rot=(-2, 10, 0), torso=(-3, 20, 0),

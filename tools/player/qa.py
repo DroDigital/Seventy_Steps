@@ -112,7 +112,7 @@ def edge_lines(clip):
         vp = v - a * np.dot(v, a)
         if np.linalg.norm(v) < 0.03 or np.linalg.norm(vp) < 0.5 * np.linalg.norm(v):
             continue  # not moving, or a thrust
-        leads.append(float(np.dot(ra.world['handR'][:3, 2], vp / np.linalg.norm(vp))))
+        leads.append(float(np.dot(ra.world['weaponR'][:3, 2], vp / np.linalg.norm(vp))))
     if leads and np.mean(leads) < 0.2:
         return [f'WARN edge: the {clip.weapon}\'s edge does not lead the cut (it faces {np.mean(leads):+.2f} of the way the blade goes: roll the wrist, `edge=` of the Grip, so it is toward +1)']
     return []

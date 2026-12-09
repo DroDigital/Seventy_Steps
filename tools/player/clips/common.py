@@ -49,6 +49,25 @@ def at_rest(**over):
     return ch
 
 
+def carried(weapon=None):
+    """The weapon arm of the carried pose as a Swing's channels (reach, blade, toward, pole): the idle's arm with the hand turned as the game carries `weapon` (grip.py CARRY;
+    none: the idle's own), so a clip that begins and ends here begins and ends where he stood. Every Swing key of the arm in such a clip must name an edge (`toward`)."""
+    import grip
+    a = IDLE_R
+    hand = (a['hand'][0] + float(np.degrees(grip.CARRY.get(weapon, 0.0))), a['hand'][1], a['hand'][2])
+    rig = S.solve(dict(pelvis=(0.0, 0.912, 0.0), torso=(1, 0, 0), armR={'arm': a['arm'], 'elbow': a['elbow'][0], 'hand': hand}))[1]
+    s, e, h = (rig.world[k][:3, 3] for k in ('armR', 'elbowR', 'handR'))
+    W = rig.world['weaponR']
+    d = h - s
+    dist = float(np.linalg.norm(d))
+    blade = -W[:3, 1]
+    edge = W[:3, 2]
+    toward = (0.0, 0.0, 1.0) if np.dot(S.edge_of(blade, (0.0, 0.0, 1.0)), edge) > 0.999 else tuple(float(x) for x in edge)  # forward, as the clips' own keys name it, when that is the edge
+    deg = lambda v: float(np.degrees(v))
+    return dict(reach=(deg(np.arctan2(-d[0], d[2])), deg(np.arcsin(d[1] / dist)), dist), blade=(deg(np.arctan2(-blade[0], blade[2])), deg(np.arcsin(blade[1]))),
+                toward=toward, pole=tuple(float(x) for x in S.unit(e - (s + h) / 2)))
+
+
 def stand_feet(clip, t, dz=0.0, right_dz=None, left_dz=None, yaw=7.0, width=0.115):
     """Both boots flat on the floor at frame `t`, as at ease, in the clip's world: the actor's root is where its motion has taken it by then, so the boots are put there (`dz`
     ahead of it; `right_dz` and `left_dz` set each apart)."""
