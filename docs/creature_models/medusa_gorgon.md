@@ -8,7 +8,7 @@ Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §26): her sheet, not bu
 ## The tale's words
 
 "Medusa's Coil" (*Weird Tales*, Jan. 1939; H. P. Lovecraft for Zealia Bishop), read on hplovecraft.com, Shopizen and Wikipedia. Her
-living body and her hair, as Denis and Antoine first saw her:
+living body and her hair, as Denis and Antoine first saw her [NOT IN THE TALE]:
 
 > "She was apparently not much over twenty; of medium size, fairly slim, and as graceful as a tigress in posture and motions. Her
 > complexion was a deep olive—like old ivory—and her eyes were large and very dark. She had small, classically regular
@@ -22,7 +22,7 @@ strands"; "her hair—that dense, exotic, overnourished growth of oily inkiness�
 "her eyes struck me sometimes as the eyes of some unholy forest creature or animal-goddess too immeasurably ancient to be fully human";
 "It seemed as if her coiled hair visibly tightened about her head"; "a young woman who called herself 'Tanit-Isis'—letting it be known
 that her real name—her name in this latest incarnation, as she put it—was Marceline Bedard"; "the Roodmas dance around the stone
-pillars at Auteuil"; "No more Atlantean magic or hair-snake rites for Madame de Russy!"; "All of you had better watch out if ever I
+pillars at Auteuil"; "No more Atlantean magic or hair-snake rites for Madame de Russy!"; "All of you had better look out if ever I
 chant the old rites or try to call up what lies hidden in Yuggoth, Zimbabwe, and R'lyeh."
 
 How she and the hair strike, and how the braid survives her death: "that woman—that leopardess, or gorgon, or lamia, or whatever she
@@ -109,7 +109,7 @@ Five are kept as they stand; one is re-staged (marked `¶` for the author to ove
 
 ## Invented, fitting (the author's rule of 2026-12-07)
 
-The tale describes her face, complexion, eyes, slim tigress-like carriage, living knee-length ropy hair, knotted serpent-head ends,
+The tale describes her face, complexion, eyes, slim tigress-like carriage, living knee-length ropy hair [NOT IN THE TALE], knotted serpent-head ends,
 hypnotic stare, feline leap, and crawling severed braid, and leaves her living dress undescribed; so:
 
 1. **Her dress**: a slim, high-collared long dark charcoal-black dress of 1916 and dark laced boots (keeping the frames' dark clothes

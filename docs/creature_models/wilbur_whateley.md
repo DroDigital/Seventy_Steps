@@ -29,7 +29,7 @@ a revolver had fallen, a dented but undischarged cartridge later explaining why 
 What lies beneath the buttoned clothes, seen at his death in Miskatonic Library:
 
 > "The thing that lay half-bent on its side in a foetid pool of greenish-yellow ichor and tarry stickiness was almost nine feet tall,
-> and the dog had torn off all the clothing and some of the skin. It was partly human, beyond a doubt, with very man-like hands and
+> and the dog had torn off all the clothing and some of the skin. . . . It was partly human, beyond a doubt, with very man-like hands and
 > head, and the goatish, chinless face had the stamp of the Whateleys upon it. But the torso and lower parts of the body were
 > teratologically fabulous, so that only generous clothing could ever have enabled it to walk on earth unchallenged or uneradicated."
 
@@ -37,7 +37,7 @@ What lies beneath the buttoned clothes, seen at his death in Miskatonic Library:
 > reticulated hide of a crocodile or alligator. The back was piebald with yellow and black, and dimly suggested the squamous covering of
 > certain snakes. Below the waist, though, it was the worst; for here all human resemblance left off and sheer phantasy began. The skin
 > was thickly covered with coarse black fur, and from the abdomen a score of long greenish-grey tentacles with red sucking mouths
-> protruded limply. On each of the hips, deep set in a kind of pinkish, ciliated orbit, was what seemed to be a rudimentary eye; whilst
+> protruded limply. . . . On each of the hips, deep set in a kind of pinkish, ciliated orbit, was what seemed to be a rudimentary eye; whilst
 > in lieu of a tail there depended a kind of trunk or feeler with purple annular markings, and with many evidences of being an
 > undeveloped mouth or throat. The limbs, save for their black fur, roughly resembled the hind legs of prehistoric earth's giant
 > saurians; and terminated in ridgy-veined pads that were neither hooves nor claws."
@@ -55,10 +55,10 @@ the air told me at Sabbat"; "I can see it a little when I make the Voorish sign 
 | his head and face | "very man-like hands and head, and the goatish, chinless face"; "firm ... nose", "large, dark, almost Latin eyes", "thick lips, large-pored, yellowish skin, coarse crinkly hair, and oddly elongated ears", "bearded" | "a goat-like head" | **a gaunt, chinless, yellowish, bearded human-like face** with dark eyes, thick lips, coarse dark crinkly hair and long ears—ugly and animalistic, **never** a literal goat's head |
 | his hands | "very man-like hands" | `limbs: 2` | long, bony, yellowish man-like hands reaching out from shabby sleeves |
 | his clothes | "complete and tightly buttoned attire"; "shabby, dirty" | "a long red-brown coat ... thin legs and writhing tentacles on his torso" (`palette: 'rust'`) | shabby, dirty, loose rust-brown New England farm overcoat, waistcoat and dark trousers: **buttoned tight in phase 1**, **burst open down the front in phase 2** when the feelers lash out |
-| beneath the clothes (phase 2) | reticulated crocodilian chest; yellow-and-black piebald snake-like back; coarse black fur below the waist; a score of greenish-grey abdominal tentacles with red sucking mouths; two hip-eyes in pinkish ciliated orbits; purple-ringed tail-trunk (undeveloped throat); saurian black-furred legs with ridgy-veined pads | "writhing tentacles on his torso" (`tentacles: 8`) | exposed when the coat bursts open in phase 2: crocodilian chest, piebald torn-back glimpses, coarse black fur, **ten** greenish-grey red-mouthed abdominal tentacles (standing in for a score within 128 bones), both pink-rimmed hip-eyes, purple-ringed tail-trunk behind, thick saurian lower legs |
+| beneath the clothes (phase 2) | reticulated crocodilian chest; yellow-and-black piebald snake-like back; coarse black fur below the waist; a score of greenish-grey abdominal tentacles with red sucking mouths; two hip-eyes in pinkish ciliated orbits; purple-ringed tail-trunk (undeveloped throat [NOT IN THE TALE]); saurian black-furred legs with ridgy-veined pads | "writhing tentacles on his torso" (`tentacles: 8`) | exposed when the coat bursts open in phase 2: crocodilian chest, piebald torn-back glimpses, coarse black fur, **ten** greenish-grey red-mouthed abdominal tentacles (standing in for a score within 128 bones), both pink-rimmed hip-eyes, purple-ringed tail-trunk behind, thick saurian lower legs |
 | his blood | "foetid greenish-yellow ichor" | `gore.ts`: `S('yellow')` | kept; fits the tale |
 | his book | Dr. Dee's defective *Necronomicon* | `shotForms.ts`: `'page'` | a worn leather-bound folio carried in his left hand |
-| his field note | (the game's words) "Wilbur Whateley came to his growth in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice. He is not entirely his mother's son." | | **reported**: in the tale he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half; and he read in his own heavy bass, not his grandfather's voice |
+| his field note | (the game's words) "Wilbur Whateley came to his growth in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice. He is not entirely his mother's son." | | **reported**: in the tale he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half; and he read in his own heavy bass [NOT IN THE TALE], not his grandfather's voice |
 
 ## Sheet
 
@@ -111,7 +111,7 @@ are kept as they stand; one is re-staged (marked `¶` for the author to overturn
 - `wilbur_bleat` (`roar`, windup 20, active 14, range [0, 12], sanity 1; currently *"A goat's cry out of a man's throat takes the mind.
   Steady yourself."*): **re-staged ¶.** Wilbur never bleats like a goat in the tale: he speaks in "his heavy bass voice" and "that
   strange, resonant fashion which hinted at sound-producing organs unlike the run of mankind's", crying `"N'gai, n'gha'ghaa,
-  bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth"` at the end, while his purple-ringed tail-trunk is an undeveloped throat. Re-stage as
+  bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth"` at the end, while his purple-ringed tail-trunk is an undeveloped throat [NOT IN THE TALE]. Re-stage as
   **an inhuman resonant bass shriek out of alien sound-organs** (head thrown back, mouth wide, purple-ringed throat-trunk swelling
   behind)—numbers unchanged, on-screen line rewritten without "goat's cry" (e.g., *"A resonant inhuman roar from organs not wholly
   human takes the mind. Steady yourself."*).

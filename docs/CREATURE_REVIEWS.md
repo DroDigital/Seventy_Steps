@@ -2330,7 +2330,7 @@ a cluster of waving feelers where a head should be. Careful, quiet and unhurried
   be of much use in helping them about on earth"; "their wings are not much use for short flights on earth"; "launching itself from the
   top of a bald, lonely hill at night and vanishing in the sky after its great flapping wings had been silhouetted an instant against the
   full moon"; "learning to steer better with their space wings".
-- **No eyes, colour-changing head and buzzing voice**: "They have other subtler senses, and put no windows in their great houses and
+- **No eyes [NOT IN THE TALE], colour-changing head and buzzing voice**: "They have other subtler senses, and put no windows in their great houses and
   temples. Light even hurts and hampers and confuses them"; "They talked with their heads, which changed colour in different ways to
   mean different things"; "buzzing voices in imitation of human speech"; "voices like a bee's that tried to be like the voices of men";
   "the drone of some loathsome, gigantic insect ponderously shaped into the articulate speech of an alien species"; "a frightful buzzing
@@ -2368,7 +2368,7 @@ Earth/Yuggoth gaits and fall.
 
 **Words of the game that part from the tale** (reported, not changed): `src/data/gore.ts` gives `mi_go` `S('pale')` where the tale
 explicitly describes "pools of a green sticky stuff" ("That green sticky stuff is its blood or juice"); and `docs/SPRITE_PROMPTS.md`
-asks for "glowing violet eyes" on the eldritch variant where `greater.ts` has `eyes: 0` and the tale gives them no eyes at all.
+asks for "glowing violet eyes" on the eldritch variant where `greater.ts` has `eyes: 0` and the tale gives them no eyes at all [NOT IN THE TALE].
 
 ## 26. The Gorgon of Medusa's Coil (`medusa_gorgon`, "Medusa's Coil", named tier, `mind_thief`, standing 22, first band)
 
@@ -2508,7 +2508,7 @@ as if boneless toward the sticky whitish mass while gasping *"Yog-Sothoth... Fat
 **Words of the game that part from the tale** (reported, not changed): `docs/SPRITE_PROMPTS.md` calls for "a goat-like head" against
 the tale's "very man-like hands and head, and the goatish, chinless face"; `src/data/bestiaryNotes.ts:56` says he "came to his growth
 in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice" (in the tale
-he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half, and read in his own heavy bass).
+he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half, and read in his own heavy bass [NOT IN THE TALE]).
 
 ## 28. The Dunwich Horror (`dunwich_horror`, "The Dunwich Horror", named tier, `boss`, colossus, standing 32, middle band)
 
@@ -2525,17 +2525,17 @@ stubby legs along the bottom edge"; its epitaph: "It had its father's face. The 
 ### What the tale gives it
 
 - **Its revealed body**: "Bigger'n a barn... all made o' squirmin' ropes... hull thing sort o' shaped like a hen's egg bigger'n
-  anything with dozens o' legs like hogs-heads that haff shut up when they step... nothin' solid abaout it - all like jelly, an' made o'
+  anything, with dozens o' legs like hogsheads that haff shut up when they step... nothin' solid abaout it - all like jelly, an' made o'
   sep'rit wrigglin' ropes pushed clost together... great bulgin' eyes all over it... ten or twenty maouths or trunks a-stickin' aout all
-  along the sides, big as stove-pipes an all a-tossin' an openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd
-  it Heaven - that haff face on top..."
+  along the sides, big as stovepipes, an' all a-tossin' an openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd
+  in heaven—that haff face on top! . . ."
 - **The half-face on top**: "that haff face on top of it... that face with the red eyes an' crinkly albino hair, an' no chin, like the
   Whateleys... It was a octopus, centipede, spider kind o' thing, but they was a haff-shaped man's face on top of it, an' it looked like
   Wizard Whateley's, only it was yards an' yards acrost...."
 - **Its tracks, sounds, stench and unseen blows**: "great raound prints as big as barrel-heads ... covered with lines spreadin' aout from
   one place, like as if big palm-leaf fans"; "a kind o' tar-like stuff that smells awful"; "a great swath wider'n a barn is matted
   daown, an' all the stun walls tumbled every whichway"; "a thirty-foot swath of crushed shrubbery saplings"; "a sort of muffled
-  swishing or lapping sound"; "a kind o' mushy saound, like a elephant puffin' an' treadin'"; "suthin' heavy again' the front, that kep'
+  swishing or lapping sound"; "a kind o' mushy saound, like a elephant puffin' an' treadin'"; "suthin' heavy agin' the front, that kep'
   a-launchin' itself agin' an' agin"; "It had caved in like an egg-shell"; "It's a-goin' up—slow-like—creepin'—up ter the top this
   minute".
 - **Its voice and its end (lightning is NOT its weapon)**: "deep, cracked, raucous vocal sounds ... loud as the rumblings and the
@@ -2544,7 +2544,7 @@ stubby legs along the bottom edge"; its epitaph: "It had its father's face. The 
   tidal wave of viewless force and indescribable stench swept down from the hill to all the countryside"; "Only the least fraction was
   really matter in any sense we know"; "It was his twin brother, but it looked more like the father than he did."
 - **Not the tale's**: a purple-black body with a crest of pale spikes; yellow blood (that was Wilbur's); calling down lightning as its
-  own attack (the single bolt of lightning destroyed it).
+  own attack (the single bolt of lightning destroyed it [NOT IN THE TALE]).
 
 ### The body the model will have
 
@@ -2560,16 +2560,16 @@ Its `stoop` loop lowers the upper trunks and giant half-face into blade reach wh
 |---|---|---|---|---|---|---|---|
 | `dunwich_ropes` (`tentacle_burst`: "Ropy tentacles sweep from one side, far round") | Wide flank sweep; 2 in phase 1, 1 in phase 3. | Wind-up 28, active 12, arc 120 to -90, reach 2.4 (scaled), radius 0.7, power 1.2. | Six flank stovepipe trunks (`trunk0`..`5` or `6`..`11`). | None. | None. | "ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stove-pipes". | **Keep.** |
 | `dunwich_tread`, `_2` (`slam` → `slam`: "It treads twice where you stand, prints as big as barrels") | Close heavy double tread; 2, 2, 1. | Wind-up 34/24, active 5/5, reach 1.4/1.8, radius 1/0.8, power 0.6/1.2. | Foremost hogshead legs (`leg0`..`leg3`, half-shutting on lift). | None. | None. | "great raound prints as big as barrel-heads"; "dozens o' legs like hogs-heads that haff shut up when they step". | **Keep.** |
-| `dunwich_crash` (`charge`: "It crashes through the trees at you") | Heavy colossus charge; 1, then 2. | Wind-up 36, active 18, lunge 7, radius 1, power 1.5. | The whole 9 m ovoid launching itself forward. | None. | None. | "suthin' heavy again' the front, that kep' a-launchin' itself agin' an' agin"; "caved in like an egg-shell". | **Keep.** |
+| `dunwich_crash` (`charge`: "It crashes through the trees at you") | Heavy colossus charge; 1, then 2. | Wind-up 36, active 18, lunge 7, radius 1, power 1.5. | The whole 9 m ovoid launching itself forward. | None. | None. | "suthin' heavy agin' the front, that kep' a-launchin' itself agin' an' agin"; "caved in like an egg-shell". | **Keep.** |
 | `dunwich_furrow` (`quake`: "The ground ploughs up in a ring from it") | Ground ring; 1 in all three phases. | Wind-up 32, wave speed 7, width 1, reach 13, power 1.1. | All fourteen hogshead legs slamming down together. | `sole0`..`sole13`. | Ploughed earth and tumbled stone. | "a thirty-foot swath of crushed shrubbery"; "all the stun walls tumbled every whichway". | **Keep.** |
 | `dunwich_cry` (`roar`: '"Father! Father! Yog-Sothoth!": the cry takes the mind') | Mind roar; 1 in phase 2, 2 in phase 3. | Wind-up 26, active 14, range 0 to 14, sanity 1. | Giant top half-face (`jawTop`) and gaping stovepipe mouths. | `mouthTop`. | Thunder-loud cracked voice. | "deep, cracked, raucous vocal sounds"; `"HELP! HELP! ... FATHER! FATHER! YOG-SOTHOTH!"` | **Keep.** |
 | `dunwich_rush` (`wind_push`: "A rush of air from something unseen shoves you back") | Guardable air shove; 1, second phase. | Wind-up 30, active 8, arc 40 to -40, push 4, power 0.4. | The heaving ovoid driving viewless air off its flanks. | `ovoid`. | Tidal wave of viewless force. | "a great tidal wave of viewless force and indescribable stench". | **Keep.** |
-| `dunwich_thunder` (`thunderfall`: "The thunder that broke over Sentinel Hill") | Ranged area, once, rest 300; 1, second phase. | Wind-up 40, 6 marks in 10 m, delay 34, stagger 6, radius 1.25, power 0.9. | | | | Lightning is **not** its weapon—the single bolt from the purple zenith *destroyed* it ("A single lightning bolt shot from the purple zenith to the altar-stone... 'It has been split up'"). What rolls off the hill from it is its sickening stench ("indescribable stench"; "a kind o' tar-like stuff that smells awful"). | **Replace ¶** by `dunwich_foetor` (`toxic_cloud`, at the thunder's weight, second phase): question 13. |
+| `dunwich_thunder` (`thunderfall`: "The thunder that broke over Sentinel Hill") | Ranged area, once, rest 300; 1, second phase. | Wind-up 40, 6 marks in 10 m, delay 34, stagger 6, radius 1.25, power 0.9. | | | | Lightning is **not** its weapon—the single bolt from the purple zenith *destroyed* it [NOT IN THE TALE] ("A single lightning bolt shot from the purple zenith to the altar-stone... 'It has been split up'"). What rolls off the hill from it is its sickening stench ("indescribable stench"; "a kind o' tar-like stuff that smells awful"). | **Replace ¶** by `dunwich_foetor` (`toxic_cloud`, at the thunder's weight, second phase): question 13. |
 | `dunwich_tendrils` (`tentacle_rise`: "Two tendrils follow your feet, and stop sooner than most") | Seeking ground reach; 1, second phase. | Wind-up 40, 2 seeking marks, speed 4.6, lock 20, delay 68, radius 1.45, power 0.7. | Two lower stovepipe trunks snaking low through flattened grass. | `maw0`/`maw6`. | Reaching stovepipe mouths. | "ten or twenty maouths or trunks a-stickin' aout all along the sides" (low grass-reach invented, fitting). | **Keep.** |
 
 Read whole. Every aspect of Curtis Whateley's account and the village's terror is in its blows—the barrel-head treads, the house-crushing
-charge, the ploughed swath, the sweeping stovepipe trunks, the viewless rush, the terrifying cry from the half-face on top, and now its
-indescribable stench in place of the lightning that killed it. One blow is replaced.
+charge, the ploughed swath, the sweeping stovepipe trunks, the viewless rush, the terrifying cry from the half-face on top [NOT IN THE TALE], and now its
+indescribable stench in place of the lightning that killed it [NOT IN THE TALE]. One blow is replaced.
 
 **Unseen state, arrival, phase and fall.** `cinemaDirector.ts:76` skips arrivals for `unseen` bosses: the summit begins empty to the
 eye until the investigator sprays the Powder of Ibn Ghazi (`signatures/dunwichHorror.ts`), which reveals the whole 9 m grey gelatinous
@@ -2585,7 +2585,7 @@ snaking of `dunwich_tendrils`, and its creeping gait, `writhe` motion, `stoop` a
 yellow ichor was Wilbur's and the Horror leaves "a kind o' tar-like stuff that smells awful" (and "Only the least fraction was really
 matter"); `src/data/epitaphs.ts:10` reads "It had its father's face. The hills keep that face now." where Curtis Whateley says the
 half-face on top "looked like Wizard Whateley's" (its grandfather/mother's kin) while the *rest* of its body "looked more like the
-father than he did"; `docs/SPRITE_PROMPTS.md` draws a purple-black spiky crest with no half-face; and `docs/DECISIONS.md` notes its
+father than he did" [NOT IN THE TALE]; `docs/SPRITE_PROMPTS.md` draws a purple-black spiky crest with no half-face; and `docs/DECISIONS.md` notes its
 footsteps are currently muted while unseen, hiding the tale's "mushy saound, like a elephant puffin' an' treadin'".
 
 ## For the author to decide (Phase 11)
@@ -2648,7 +2648,7 @@ footsteps are currently muted while unseen, hiding the tale's "mushy saound, lik
     in code as a `colossus` + `soft` body (24,000 / 10,000 / 4,500 triangles, 98 bones). `gore.ts` (`P('yellow')`), `epitaphs.ts`
     ("father's face") and muted unseen footsteps are reported.
 13. **`dunwich_thunder`**: **replaced by `dunwich_foetor`** (`toxic_cloud`, at the thunder's weight, second phase; *recommended*: in the
-    tale the single lightning bolt *destroyed* the Horror, while its indescribable tarry stench rolled off Sentinel Hill over the
+    tale the single lightning bolt *destroyed* the Horror [NOT IN THE TALE], while its indescribable tarry stench rolled off Sentinel Hill over the
     countryside—the same call as `haunter_storm` → `haunter_foetor` in Phase 10). Or re-stage `dunwich_thunder` as underground hill
     rumblings breaking up around the altar-stone.
 
@@ -2696,7 +2696,7 @@ enemy's shared-blow replacement and every horror's blow re-staging or replacemen
     chinless Whateley face on top with red eyes and crinkly albino hair—built in code (`colossus` + `soft`, 24,000 / 10,000 / 4,500
     triangles, 98 bones). `gore.ts` (`P('yellow')`), `epitaphs.ts` ("father's face") and muted unseen footsteps reported.
 13. ¶ **`dunwich_thunder` is replaced by `dunwich_foetor`** (`toxic_cloud`, at the thunder's weight, second phase), because lightning
-    destroyed the Dunwich Horror in the tale while its indescribable stench rolled down Sentinel Hill.
+    destroyed the Dunwich Horror in the tale [NOT IN THE TALE] while its indescribable stench rolled down Sentinel Hill.
 14. **Tripo** for five (`martense_degenerate`, `thousand_young`, `mi_go`, `medusa_gorgon` body, `wilbur_whateley` clothed body, with
     custom skeletons, hair-ropes and phase-2 anatomy built by hand); `dunwich_horror` built in code.
 15. **The build**: **11a** (`martense_degenerate`, `thousand_young`, `mi_go`), then **11b** (`medusa_gorgon`, `wilbur_whateley`,
@@ -2784,7 +2784,7 @@ Source: `https://www.hplovecraft.com/writings/texts/fiction/mc.aspx`
 - "a young woman who called herself 'Tanit-Isis'—letting it be known that her real name—her name in this latest incarnation, as she put it—was Marceline Bedard."
 - "the Roodmas dance around the stone pillars at Auteuil"
 - "No more Atlantean magic or hair-snake rites for Madame de Russy!"
-- "All of you had better watch out if ever I chant the old rites or try to call up what lies hidden in Yuggoth, Zimbabwe, and R'lyeh."
+- "All of you had better look out if ever I chant the old rites or try to call up what lies hidden in Yuggoth, Zimbabwe, and R'lyeh."
 
 Source: `https://shopizen.in/chapter-preview?id=MTI5MTUw&ln=ZW4=&bs=NjI1ODQ=&name=Medusa-s-Coil-Zealia-B-Bishop-H-P-Lovecraft&category=Novel`
 
@@ -2835,7 +2835,7 @@ Source: `https://www.terror.us/2010/07/chapter-vi-dunwich-horror-hp-lovecraft.ht
 Source: `https://www.terror.us/2010/07/chapter-vii-dunwich-horror-hp-lovecraft.html`
 
 - "great raound prints as big as barrel-heads, all sunk daown deep like a elephant had ben along, only they's a sight more nor four feet could make! I looked at one or two afore I run, an' I see every one was covered with lines spreadin' aout from one place, like as if big palm-leaf fans—twict or three times as big as any they is—hed of ben paounded daown into the rud."
-- "great raound marks bigger raound than a hogshead, an' all sticky with stuff like is on the browed-up haouse."
+- "great raound marks bigger raound than a hogshead, an' all sticky with stuff like is on the blowed-up haouse."
 - "a kind o' tar-like stuff that smells awful"
 - "a great swath wider'n a barn is matted daown, an' all the stun walls tumbled every whichway wherever it goes."
 - "Haff on 'em's clean gone, an' nigh haff o' them that's left is sucked most dry o' blood, with sores on 'em"
@@ -2855,13 +2855,13 @@ Source: `http://www.yankeeclassic.com/miskatonic/library/stacks/literature/lovec
 Source: `https://www.terror.us/2010/07/chapter-ix-dunwich-horror-hp-lovecraft.html`
 
 - "a kind o' mushy saound, like a elephant puffin' an' treadin'"
-- "suthin' heavy hed struck the haouse—not lightnin' nor nothin', but suthin' heavy again' the front, that kep' a-launchin' itself agin' an' agin"
+- "suthin' heavy hed struck the haouse—not lightnin' nor nothin', but suthin' heavy agin' the front, that kep' a-launchin' itself agin' an' agin"
 - "something as big as a house that one could not see"
 - "It's a-goin' up—slow-like—creepin'—up ter the top this minute"
 
 Source: `http://www.yankeeclassic.com/miskatonic/library/stacks/literature/lovecraft/novellas/dunwich10.htm`
 
-- "Bigger'n a barn... all made o' squirmin' ropes... hull thing sort o' shaped like a hen's egg bigger'n anything with dozens o' legs like hogs-heads that haff shut up when they step... nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes pushed clost together... great bulgin' eyes all over it... ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stove-pipes an all a-tossin' an openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd it Heaven - that haff face on top..."
+- "Bigger'n a barn... all made o' squirmin' ropes... hull thing sort o' shaped like a hen's egg bigger'n anything, with dozens o' legs like hogsheads that haff shut up when they step... nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes pushed clost together... great bulgin' eyes all over it... ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stovepipes, an' all a-tossin' an openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd in heaven—that haff face on top! . . ."
 - "Oh, oh, my Gawd, that haff face - that haff face on top of it... that face with the red eyes an' crinkly albino hair, an' no chin, like the Whateleys... It was a octopus, centipede, spider kind o' thing, but they was a haff-shaped man's face on top of it, an' it looked like Wizard Whateley's, only it was yards an' yards acrost...."
 - "deep, cracked, raucous vocal sounds ... loud as the rumblings and the thunder above which they echoed"
 - "'Eh-y-ya-ya-yahaah - e'yayayaaaa... ngh'aaaaa... ngh'aaa... h'yuh... h'yuh... HELP! HELP! ...ff - ff - ff - FATHER! FATHER! YOG-SOTHOTH!...'"

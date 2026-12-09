@@ -9,11 +9,11 @@ game; the moveset below is the one it will be built with (`src/data/foeMovesLess
 
 ## The tale's words
 
-"The Lurking Fear" (*Home Brew*, 1923), read on hplovecraft.com. What the narrator sees at last by lightning over Tempest Mountain:
+"The Lurking Fear" (*Home Brew*, 1923), read on hplovecraft.com. What the narrator sees at last by lightning over Tempest Mountain [NOT IN THE TALE]:
 
 > "The object was nauseous; a filthy whitish gorilla thing with sharp yellow fangs and matted fur. It was the ultimate product of
 > mammalian degeneration; the frightful outcome of isolated spawning, multiplication, and cannibal nutrition above and below the ground;
-> the embodiment of all the snarling chaos and grinning fear that lurk behind life. One eye was blue, the other brown. They were the
+> the embodiment of all the snarling chaos and grinning fear that lurk behind life. . . . One eye was blue, the other brown. They were the
 > dissimilar Martense eyes of the old legends"
 
 Of the burrowing horde pouring out of the ground:

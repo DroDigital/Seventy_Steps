@@ -45,10 +45,10 @@ biological, chemical, and mechanical skill".
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
 | its body | "pinkish things about five feet long; with crustaceous bodies"; "a sort of huge, light-red crab"; "somewhat fungoid structure" | "a pink-mauve winged crustacean-fungus creature ... a segmented body" (`palette: 'fungus'`) | a segmented pinkish-mauve crustacean-fungoid body about 1.55 m long, dull chitinous plates mottled with soft fungoid ridges |
-| its head | "a sort of convoluted ellipsoid, covered with multitudes of very short antennae, where a head would ordinarily be"; "pyramided fleshy rings or knots of thick, ropy stuff covered with feelers"; **no eyes** | "an egg-like ridged head" (`eyes: 0`); eldritch sprite prompt wrongly says "glowing violet eyes" | a convoluted, pyramided fleshy ellipsoid bristling with short feelers; **no eyes anywhere**. The head's rings shift colour (`head` lit region); the eldritch page lights those rings and feelers in violet, **never** eyes |
+| its head | "a sort of convoluted ellipsoid, covered with multitudes of very short antennae, where a head would ordinarily be"; "pyramided fleshy rings or knots of thick, ropy stuff covered with feelers"; **no eyes** [NOT IN THE TALE] | "an egg-like ridged head" (`eyes: 0`); eldritch sprite prompt wrongly says "glowing violet eyes" | a convoluted, pyramided fleshy ellipsoid bristling with short feelers; **no eyes anywhere**. The head's rings shift colour (`head` lit region); the eldritch page lights those rings and feelers in violet, **never** eyes |
 | its wings | "vast pairs of dorsal fins or membraneous wings"; "two great bat-like wings in the middle of the back"; "clumsy, powerful wings" | "bat-like wings" (`wings: 2`) | two great ribbed, bat-like membranous wings rising from the middle of the back, **six bones per wing** (meeting the author's rule of at least five bones each), folded clumsy on Earth and beating wide in Yuggoth |
 | its limbs | "several sets of articulated limbs"; "many pairs of legs"; "From a central pad, pairs of saw-toothed nippers projected in opposite directions" | "many clawed limbs" (`limbs: 6`) | four pairs of articulated crustacean legs (hindmost pair stout for standing upright; two middle pairs for walking and carrying; front pair ending in central pads with opposing saw-toothed nippers) |
-| how it goes | walks on all legs or hindmost pair only ("loose, hard-surfaced clattering"); wings poor for short flights on Earth, flies in ether/Yuggoth | `hover_ranged`, `fliesIn: ['yuggoth']` | walks and clumsily hops on Earth (`Brain.hover = 0`, hitboxes on the ground); flies and hovers in Yuggoth (`hoverOf` raises its baked hurt parts to match the drawn body) |
+| how it goes | walks on all legs or hindmost pair only ("loose, hard-surfaced clattering"); wings poor for short flights on Earth, flies in ether/Yuggoth [NOT IN THE TALE] | `hover_ranged`, `fliesIn: ['yuggoth']` | walks and clumsily hops on Earth (`Brain.hover = 0`, hitboxes on the ground); flies and hovers in Yuggoth (`hoverOf` raises its baked hurt parts to match the drawn body) |
 | its blood | "pools of a green sticky stuff"; "That green sticky stuff is its blood or juice" | `gore.ts`: `S('pale')` | reported: `gore.ts` has pale splatters where the tale explicitly gives green sticky juice |
 | its field note | (the game's words) "The Fungi from Yuggoth: pinkish, crustaceous, winged, with a cluster of waving feelers where a head should be. Careful, quiet and unhurried. They take brains out and never quite finish." | | fits the tale closely |
 
@@ -126,7 +126,7 @@ Powers are proposals to be verified by `tests/foeAfar.test.ts` and held by `WEIG
 
 ## Invented, fitting (the author's rule of 2026-12-07)
 
-The tale describes its crustacean-fungoid body, eyeless feeler-covered ellipsoid head, vast bat-like wings, opposing saw-toothed
+The tale describes its crustacean-fungoid body, eyeless [NOT IN THE TALE] feeler-covered ellipsoid head, vast bat-like wings, opposing saw-toothed
 nippers, clattering gait and buzzing voice in rich detail, and leaves its combat blows largely off-stage; so:
 
 1. **`migo_spore`**: loosing a pink fungoid spore pod from dorsal pores (matching `shotForms.ts` `'pod'` and their fungoid matter).
