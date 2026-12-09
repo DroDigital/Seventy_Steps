@@ -59,7 +59,7 @@ def idle(sk, mod):
     c.key(360, ease='smooth', head=(0, 0, 0), neck=(0, 0, 0))
     # the right hand up to the pince-nez, settles it, and down again
     hr = np.array(c.base['hangR'])
-    up = np.array([0.12, 0.13, 0.22])
+    up = np.array([0.12, 0.17, 0.3])  # (the Tripo body's face stands forward of and higher over its shoulders than the clay's)
     c.key(0, hangR=hr, wristR=(0, 0, 0), curlR=(24,), thumbR=(10,))
     c.key(150, ease='smooth', hangR=hr, wristR=(0, 0, 0), curlR=(24,), thumbR=(10,))
     c.key(166, ease='smooth', hangR=up + [-0.02, -0.09, 0.08], wristR=(-30, 0, -22), curlR=(42,), thumbR=(24,))  # (up before the beard, not under it)
@@ -77,7 +77,8 @@ def idle(sk, mod):
 
 def _walk_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.012 * sin(a - 0.5), -0.046 + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))  # measured, upright (the knees a little given: the leading heel reaches the ground)
+    ch.add('hips', (0.012 * sin(a - 0.5), -0.062 + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))  # measured, upright (the knees a little given: the leading heel
+    # reaches the ground; 1.6 cm lower for the Tripo body's shorter legs)
     ch.add('hips_rot', (0.0, -5.0 * cos(a), 2.0 * sin(a - 0.5)))
     ch.add('spine', (0.0, 2.5 * cos(a), -1.0 * sin(a - 0.5)))
     ch.add('chest', (0.5 * cos(2 * a), 3.5 * cos(a), -1.0 * sin(a - 0.5)))
@@ -94,7 +95,7 @@ walk = gaitkit.gait('walk', 64, 1.24, {'L': gaitkit.Foot(0.0, 0.63, lift=0.06, s
 
 def _run_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.01 * sin(a - 0.4), -0.068 + 0.028 * cos(2 * (a - 0.27 * tau)), 0.02))
+    ch.add('hips', (0.01 * sin(a - 0.4), -0.098 + 0.028 * cos(2 * (a - 0.27 * tau)), 0.02))  # (3 cm lower for the Tripo body's shorter legs)
     ch.add('hips_rot', (5.0, -6.0 * cos(a), 2.0 * sin(a - 0.4)))
     ch.add('spine', (3.0, 3.0 * cos(a), -1.0 * sin(a - 0.4)))
     ch.add('chest', (4.0 + 1.5 * cos(2 * a), 5.0 * cos(a), -1.5 * sin(a - 0.4)))  # a hurry, not a sprint: the trunk kept nearly upright
@@ -141,12 +142,12 @@ def phase(sk, mod):
                 wristL=(0, 0, 0), wristR=(0, 0, 0), thumbL=(10,), thumbR=(10,))
     c.key(0, **rest)
     c.key(6, ease='snap', **dict(rest, chest=(-5, 0, 2), head=(-10, 4, 3), jaw=(10, 0, 0), curlL=(60,), curlR=(60,)))  # the spasm
-    eyes = dict(rest, spine=(3, 0, 0), chest=(6, 0, 0), neck=(2, 0, 0), head=(6, 0, 0), jaw=(4, 0, 0), hangL=np.array([-0.1, 0.13, 0.24]), hangR=np.array([0.1, 0.13, 0.24]),
-                wristL=(-50, 0, 20), wristR=(-50, 0, -20), curlL=(16,), curlR=(16,), thumbL=(20,), thumbR=(20,))
-    c.key(12, ease='smooth', **dict(eyes, hangL=hl + [-0.02, 0.34, 0.24], hangR=hr + [0.02, 0.34, 0.24], head=(-4, 2, 2), jaw=(8, 0, 0)))
+    eyes = dict(rest, spine=(3, 0, 0), chest=(6, 0, 0), neck=(2, 0, 0), head=(6, 0, 0), jaw=(4, 0, 0), hangL=np.array([-0.045, 0.19, 0.32]), hangR=np.array([0.045, 0.19, 0.32]),
+                wristL=(-50, 0, 6), wristR=(-50, 0, -6), curlL=(16,), curlR=(16,), thumbL=(20,), thumbR=(20,))
+    c.key(12, ease='smooth', **dict(eyes, hangL=hl + [-0.02, 0.38, 0.3], hangR=hr + [0.02, 0.38, 0.3], head=(-4, 2, 2), jaw=(8, 0, 0)))
     c.key(18, ease='snap', **eyes)  # both hands clapped to his eyes
     c.key(58, ease='smooth', **dict(eyes, head=(9, -3, 0), chest=(7, 0, 0)))
-    c.key(68, ease='smooth', **dict(eyes, hangL=np.array([-0.04, 0.0, 0.34]), hangR=np.array([0.04, 0.0, 0.34]), wristL=(-20, 0, 10), wristR=(-20, 0, -10),
+    c.key(68, ease='smooth', **dict(eyes, hangL=np.array([-0.04, 0.04, 0.4]), hangR=np.array([0.04, 0.04, 0.4]), wristL=(-20, 0, 10), wristR=(-20, 0, -10),
                                    head=(6, -2, 0), chest=(5, 0, 0), curlL=(26,), curlR=(26,)))  # away from the face
     c.key(84, ease='smooth', **dict(rest, head=(6, 0, 0), chest=(3, 0, 0)))
     c.key(96, ease='smooth', **rest)

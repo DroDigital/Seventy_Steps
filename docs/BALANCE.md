@@ -32,7 +32,7 @@ nothing in its way.
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 57 | 185 | 176 | 4 | 0.40 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 58 | 186 | 176 | 4 | 0.41 | 0 |
 | 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 58 | 262 | 208 | 4 | 0.49 | 0 |
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 233 | 224 | 4 | 0.40 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 80 | 384 | 240 | 4 | 0.62 | 0 |
@@ -145,7 +145,7 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 
 | # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 57 | 185 | 176 | 4 | 0.40 | 0 |
+| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 58 | 186 | 176 | 4 | 0.41 | 0 |
 | 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 58 | 262 | 208 | 4 | 0.49 | 0 |
 | 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 233 | 224 | 4 | 0.40 | 0 |
 | 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 80 | 384 | 240 | 4 | 0.62 | 0 |

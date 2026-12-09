@@ -2272,3 +2272,8 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   reared on its knees, a pose gives that back (`UPRIGHT`), so the frenzy's and the death's rears stand as they stood. The belly's
   weights are the trunk's alone, so the gallop's fold does not drive the arm into it. Its page is taken toward the clay page's
   grey-green mould and set to 0.72 of the frames' mean.
+- 2026-12-09, Dr Muñoz remade with Tripo (the list's fifth; docs/creature_models/dr_munoz.md, "Remade with Tripo"): one generation
+  kept; Tripo's skirts, bound to the thighs, put on Simon Orne's drape columns and hung by the game's cloth solver at stiffness 70 (48
+  let the back swing into a shin as he died), the back columns turned back twice the lunge's bow in the hand at the chest (the solver's
+  lag swung the plumb back in between his thighs as he straightened); his hands moved off a face 10 cm further forward and the walk's
+  and run's hips lowered for legs 8 cm shorter, never a blow's number or frame; the spectacles left as Tripo made them, not a pince-nez.

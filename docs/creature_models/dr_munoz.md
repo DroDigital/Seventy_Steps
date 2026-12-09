@@ -7,7 +7,7 @@
 > (`munoz_chest`, the left palm driven flat at the breast, "sounded my chest": the incision's place and numbers), and the clasp. The
 > ammonia and the cold running round the walls are his rooms' ("an absorption system of ammonia cooling"): he steps back from the
 > fumes, his forearm before his face, and draws his coat about him while the cold runs. He is a `brute` now, not a `caster`. His
-> coat's skirts are in `dr_munoz_coat.py`. What follows is the sheet as built on 2026-12-03; where it names the gear or the cut blows,
+> coat's skirts were in `dr_munoz_coat.py` (gone since 2026-12-09: the coat hangs as cloth, "Remade with Tripo" below). What follows is the sheet as built on 2026-12-03; where it names the gear or the cut blows,
 > this note stands over it.
 
 Phase 4 (docs/CREATURE_MODELS.md §15), by §12's method and §9's table (docs/CREATURE_REVIEWS.md §1, decided 2026-12-02): the first
@@ -185,3 +185,77 @@ His blows against the contract of fair play (docs/SPEC.md §3E), as the game com
 Whether his harder fight is wanted: by the reshapes as decided he is now as hard as Charles, the second horror met, where he was
 the gentlest. Whether he reads far enough off: in the block-out he is slimmer and darker than his sprite at every distance (the tale's "short but exquisitely proportioned" man against the sprite's broad outline), and the knife, put away, is not seen at all; at 25 m both are a few pixels. Whether the hub's
 gold on his pale suit, which his sprite shares, is how he should be seen. The motion in the hand, and his lines by ear.
+
+## Remade with Tripo (2026-12-09)
+
+Asked for: the creatures remade with Tripo AI, one at a time (docs/CREATURE_MODELS.md, "Where it stands"), the list's fifth. Only the
+model and its animations are new; his data (blows, numbers, lines, sounds, capsule), clip names, strike and loose frames, part and anchor
+names, tale words and look stand as they were. The clay body's sections above stay as they were, under the note at the top.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000), from the tale's words and
+the sheet's look:
+
+> Dr Muñoz from H. P. Lovecraft's "Cool Air": a Spanish physician of birth and cultivation who died eighteen years ago and keeps his
+> dead body from decay only by the cold of his rooms. Full body, standing upright in a symmetric A-pose, arms held away from the body,
+> legs a little apart, hands open. A short man, slight, upright and exquisitely proportioned, about fifty. Clad in formal dress of
+> perfect cut and fit: a mid-grey worsted three-piece suit, the coat open and falling to the upper thigh over a darker grey waistcoat,
+> a stiff white collar and white shirt cuffs, a narrow black tie, pressed grey trousers, polished black shoes. A short iron-grey full
+> beard trimmed close; wild, unkempt grey hair standing up from the head; an old-fashioned pince-nez clipped on the nose before full,
+> dark, glassy eyes that do not blink. A high-bred, composed face, but the skin is a corpse's: a dead grey pallor, livid blue-grey in
+> the hollows of the eyes and the cheeks, bloodless lips; the hands thin and bloodless, livid at the fingertips, the nails dark. He does
+> not breathe. Grim realistic horror, frightening, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, chibi, smiling, glowing eyes, frost, ice, snow, blood, gore, wounds, rotting flesh,
+exposed bones, stitches, zombie, green skin, weapon, knife, scalpel, canister, tank, hose, backpack, satchel, bag, hat, cane, gloves,
+cape, long coat, tailcoat, monocle, glasses with arms, base, pedestal` (nothing the tale does not give him, §3: no apparatus, no knife,
+no rime).
+
+**The candidate** (one generation, `s12-dr_munoz-a`, task `01a25c5c-5d57-7d95-9a25-10e91516ab06`, model
+`01a25c5d-d75e-74a1-b455-8c5dcb8fe443`): **kept**. A slight, upright man in a grey three-piece suit, the coat cut away before and
+hanging to mid-thigh behind, a close grey beard, wild grey hair, dark glasses before the eyes, a grey dead face and livid hands; grim,
+nothing comic. **Rigged by Tripo** (biped, `s12-dr_munoz-a-rig`, task `01a25c5f-4228-7d13-8f1a-a64f43cfdefe`, model
+`01a25c5f-d204-78f2-a223-5873b5317aa8`), exported as glb (`s12-dr_munoz-a-rig-glb`, task `01a25c61-2e5b-7589-9fbe-97553417c7d6`):
+its skin is the body's weights, its joints read for the kit's frame (`J`), Simon Orne's way (`tripo.Fitted`).
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 14,000 / 6,800 / 3,000
+triangles, a horror's budget; never Tripo's Smart Mesh):
+
+1. **Grown to 1.74 m** at the top of his hair (the clay body's top). Tripo gave him a larger head and shorter legs than the clay body
+   (0.70 m from hip to sole, not 0.78), so the walk and the run carry the hips 1.6 and 3 cm lower, or the feet would be out of reach.
+2. **A jaw** (Tripo's rig has none): what lies below the mouth and before the neck, within the beard's breadth, goes on `jaw`, so he
+   speaks as the clay body did.
+3. **His coat hangs as cloth** (`dr_munoz.py` `ROWS`, `TAILS`, `DRAPE`): Tripo bound its skirts to the thighs, and a stride drove them
+   through the shins. What lies beyond the trousers below the waist (found by sector round each leg, `_coat`) is put on the drape
+   columns Simon Orne's coat hangs on (eight round him, each folding above the knee), its legs pressing it no more than 4 cm
+   (`CLOTH`), and the game's cloth solver hangs it (`DRAPE`, stiffer than Orne's long one, 70 not 48: at 48 its back swung into a shin
+   as his knees gave in his death). In the hand at the chest the coat's back is turned back twice the lunge's bow past the chamber
+   (`plumb`, `dr_munoz_blows.py`): hung plumb, the cloth lagged as he came upright and swung in between his thighs, 6.6 cm into the
+   right. The coat's file of its own (`dr_munoz_coat.py`) is gone.
+4. **His hands kept off his head and chest.** Tripo's face stands some 10 cm further forward of the shoulders and 3 cm higher than the
+   clay's, so the hands are carried out and forward where they rose near it: the idle's, the phase's (eyes, approach, away), the
+   thaw's, the stagger's and the death's, the clasp's right hand; in the hand at the chest the right hand is brought round before him at
+   frame 9, not through his belly. Never a blow's number or frame.
+5. **The page** (`dr_munoz_paint.py`): Tripo's colour found again on the baked mesh, its mauve casts (the hands and face came lilac)
+   taken toward a livid grey (`CAST` 0.9, lightness kept), shaded by its occlusion and set to the clay page's grey at 0.98 (`MATTER`,
+   `EXPOSURE`), the pale above the mean lifted (`PALE` 0.6). No scan is used.
+
+**Proof**: `build.py` writes 1,891,844 bytes (23,800 triangles over three levels, 45 bones, 17 clips, one 1024 px page, 297 texels to
+the metre). `check.py`: clean; nothing passes through his own body on any clip (the deepest touch 1.7 cm, brief and unseen in play:
+the stagger's left hand and thigh on one frame, the phase's two hands on two); every striking palm within its hit sphere on every
+active frame (at the worst 6, 7 and 11 cm out, 15 allowed). `tests/modelDrapeBuilt.test.ts`: no leg comes through the coat on any
+clip. `hurt_bake`: 27 capsules, 11 clips, 2,317 keys.
+
+By the moon and by the lantern, four sides and the two quarters (the model at the left, its sprite at the right):
+![turn by the moon](dr_munoz_tripo_turn_moon.png)
+![turn by the lantern](dr_munoz_tripo_turn_lantern.png)
+
+His blows at the frames they strike on, with the fight's volumes (the touch twice, the hand at the chest, the clasp, the ammonia, the
+thaw), and his acts (the phase, the idle, the walk):
+![his blows](dr_munoz_tripo_strike.png)
+![his acts](dr_munoz_tripo_acts.png)
+
+**What falls short**: Tripo gave him round dark spectacles, not a pince-nez, and no prompt word made them one; his head and hair are
+large for the body and his legs short, so he reads less "exquisitely proportioned" than the clay body; he is slimmer and darker than
+his sprite; the hub's grade lays pink and gold on the grey suit by the lantern, as it did on the clay body; the page uses 32% of its
+area (Tripo's charts are many and small: 660 of them).
+

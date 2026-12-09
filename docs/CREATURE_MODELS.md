@@ -144,6 +144,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   body softened and its hump pressed down, its back carried level on a raised rump, its hands flat on their palms, its page grey-green,
   the frenzy's trunk turning as the clay body's. Its sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what
   still falls short.
+- **Dr Muñoz remade with Tripo** (2026-12-09, the list's fifth): a slight, upright dead man in a grey three-piece suit, a close grey
+  beard, wild grey hair, a grey face and livid hands, on Tripo's biped rig fitted to the kit, at a horror's budget; his clips, strike
+  and loose frames, parts, anchors and data kept. One generation. Grown to 1.74 m, a jaw added, his coat hung as cloth on the drape
+  columns (its own file gone; turned back in the hand at the chest so it does not swing in between his thighs), his hands kept off a
+  face set further forward, the hips lowered in the walk and run for his shorter legs, his lilac casts taken to a livid grey. Dark
+  round spectacles, not a pince-nez. His sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what falls short.
 
 ## Brief (holds for every phase)
 

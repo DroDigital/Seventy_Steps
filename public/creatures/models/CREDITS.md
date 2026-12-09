@@ -77,3 +77,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a25988-adf8-78ce-930f-2bdc98425872; not rigged by Tripo). Its right shin squared, a skeleton of our own fitted to it, decimated,
   its page taken toward its frames' hue and darkened, its feet tipped flat, animated in this repository
   (docs/creature_models/exham_troglodyte.md, "Remade with Tripo").
+- `dr_munoz.s7m` (remade 2026-12-09; it was made in code before): body generated with Tripo AI on the author's account from his
+  sheet's tale words (text to model, task 01a25c5c-5d57-7d95-9a25-10e91516ab06; rigged by Tripo, task
+  01a25c5f-4228-7d13-8f1a-a64f43cfdefe). Decimated, his coat's skirts hung on columns, a jaw added, his lilac skin taken to a livid
+  grey-mauve, animated in this repository (docs/creature_models/dr_munoz.md, "Remade with Tripo").

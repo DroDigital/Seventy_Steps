@@ -58,8 +58,8 @@ def munoz_thaw(sk, mod):
     rest = carried(b)
     c.key(0, **rest)
     drawn = dict(rest, hips=(0.0, -0.01, -0.02), spine=(2, 0, 0), chest=(4, 0, 0), neck=(4, 0, 0), head=(10, 0, 0),
-                 handL=np.array([0.12, 1.22, 0.2]), wristL=(-20, 0, -20), curlL=(70,), thumbL=(40,), elbowL=(0.8, -0.5, -0.1),
-                 handR=np.array([-0.12, 1.22, 0.2]), wristR=(-20, 0, 20), curlR=(70,), thumbR=(40,), elbowR=(-0.8, -0.5, -0.1))
+                 handL=np.array([0.12, 1.22, 0.26]), wristL=(-20, 0, -20), curlL=(58,), thumbL=(40,), elbowL=(0.8, -0.5, -0.1),
+                 handR=np.array([-0.12, 1.22, 0.26]), wristR=(-20, 0, 20), curlR=(58,), thumbR=(40,), elbowR=(-0.8, -0.5, -0.1))
     c.key(at - 18, ease='smooth', **drawn)  # his coat drawn about him, a hand at each lapel, his head bowed
     c.key(at + 24, ease='smooth', **dict(drawn, head=(12, -2, 0), chest=(5, 0, 0)))  # and held while the cold runs
     c.key(f - 14, ease='smooth', **dict(rest, handL=b['handL'] + [0.0, 0.06, 0.06], handR=b['handR'] + [0.0, 0.06, 0.06]))

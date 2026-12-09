@@ -30,7 +30,7 @@ def stagger(sk, mod):
           hangL=hl + [0.1, 0.3, 0.16], hangR=hr + [-0.12, 0.34, 0.14], curlL=(50,), curlR=(50,), wristL=(-30, 0, 0), wristR=(-30, 0, 0))
     c.key(12, ease='smooth', hips=(0.0, 0.0, -0.08), hips_rot=(-5, 4, 2), spine=(-4, 0, 0), chest=(-8, 6, -3), neck=(-4, 2, 0), head=(-12, 8, -6), jaw=(10, 0, 0),
           hangL=hl + [0.06, 0.24, 0.12], hangR=hr + [-0.1, 0.26, 0.12], curlL=(44,), curlR=(44,), wristL=(-24, 0, 0), wristR=(-24, 0, 0))
-    hand = np.array([0.07, 1.28, 0.16]) - mod.base(sk, hang=False)['handL'] + hl  # the left hand flat to his breast
+    hand = np.array([0.09, 1.26, 0.2]) - mod.base(sk, hang=False)['handL'] + hl  # the left hand flat to his breast
     c.key(20, ease='smooth', hips=(0.0, -0.02, 0.0), hips_rot=(3, -2, 0), spine=(2, 0, 0), chest=(5, -6, 0), neck=(2, -4, 0), head=(8, -10, 2), jaw=(4, 0, 0),
           hangL=hand, hangR=hr + [-0.02, 0.06, 0.04], curlL=(30,), curlR=b['curlR'], wristL=(0, 0, 10), wristR=(0, 0, 0))
     c.key(27, ease='smooth', hips=(0.0, -0.01, 0.0), hips_rot=(1, 0, 0), chest=(2, -2, 0), head=(2, -3, 0), jaw=(0, 0, 0), hangL=hand, curlL=(30,))
@@ -51,8 +51,8 @@ def death(sk, mod):
                 kneeL=b['kneeL'], kneeR=b['kneeR'], toeL=(0,), toeR=(0,))
     c.key(0, **rest)
     # struck: rigid, the hands drawn up to his chest, the head back
-    rigid = dict(rest, hips=(0.0, 0.01, -0.03), chest=(-6, 0, 0), neck=(-4, 0, 0), head=(-14, 4, 0), jaw=(10, 0, 0), handL=np.array([0.1, 1.28, 0.24]),
-                 handR=np.array([-0.1, 1.26, 0.24]), curlL=(70,), curlR=(70,), wristL=(-40, 0, 0), wristR=(-40, 0, 0))
+    rigid = dict(rest, hips=(0.0, 0.01, -0.03), chest=(-6, 0, 0), neck=(-4, 0, 0), head=(-14, 4, 0), jaw=(10, 0, 0), handL=np.array([0.13, 1.28, 0.26]),
+                 handR=np.array([-0.13, 1.26, 0.26]), curlL=(70,), curlR=(70,), wristL=(-40, 0, 0), wristR=(-40, 0, 0))
     c.key(7, ease='out', **rigid)
     # the knees give: he sags onto them, the head dropping, the hands falling to his thighs
     knees = dict(rest, hips=(0.0, -0.5, -0.1), hips_rot=(10, 0, 0), spine=(8, 0, 0), chest=(10, 0, 0), neck=(0, 0, 0), head=(6, 4, 2), jaw=(3, 0, 0),
