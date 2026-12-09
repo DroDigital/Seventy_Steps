@@ -29,7 +29,8 @@ The adversaries are becoming 3D models (2026-11-29): the brief, the formats, the
 - Do only the requested phase; never scaffold later ones. Plan in ≤15 lines, then execute without asking.
 - Ambiguity: pick the simplest option that fits the spec, log one line in `docs/DECISIONS.md`, keep going.
 - No file dumps or large diffs in chat. End each phase with a ≤10-line summary and a git commit.
-- Surgical edits. Files under 300 lines with one responsibility each.
+- Surgical edits. One responsibility per file: split a file when it does two jobs, not at a line count (past about 500
+  lines, look). Data tables and generated files have no limit. Never pack several statements onto a line to save lines.
 - Verify with `npm run check` and read only the failing output. Never open `node_modules/` or `dist/`.
 - No asset files: textures, sprites, meshes and audio are generated in code, but for the exceptions asked for in `docs/ASSETS.md`
   (the baked CC0/CC BY models of the arenas, gates, investigator and flora, the music, recorded sounds and voices, the typefaces,

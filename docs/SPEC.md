@@ -7,7 +7,7 @@ Built with Claude Code, one phase per session. At the start of each session, rea
 - Write a plan of 15 lines or fewer, then execute without asking for confirmation. Stop only if blocked.
 - If something is ambiguous, pick the simplest option that fits this spec, log it as one line in `docs/DECISIONS.md`, and keep going.
 - Never echo file contents or large diffs in chat. End each phase with a summary of 10 lines or fewer, plus a git commit.
-- Make surgical edits. Never rewrite a whole file for a small change. Keep files under 300 lines with one responsibility each.
+- Make surgical edits. Never rewrite a whole file for a small change. Keep one responsibility per file: split a file when it does two jobs, not at a line count (past about 500 lines, look). Data tables and generated files have no limit. Never pack several statements onto a line to save lines (2026-12-09, the author).
 - Verify with `npm run check` (typecheck + tests). Read only the failing output. Never open `node_modules/` or `dist/`.
 - No asset files. Textures, sprites, meshes, and audio are all generated in code. (The exceptions asked for since are listed in `CLAUDE.md`; 2026-11-29: the adversaries' models, `docs/CREATURE_MODELS.md`.)
 - Creatures are data, not classes. A typical entity is 15–30 lines of data. Bosses get phase scripts, and those are data too.

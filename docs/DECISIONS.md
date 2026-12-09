@@ -2220,3 +2220,11 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   lock keeps the body's weights, above 1.48 it is its chain's (`REST`). The game's chains follow the clip's pose and only lag it, so
   hair cannot be left to fall back onto the chest by the spring. A video's first frames carry the move the creature was in when the
   stage took it (the chant's raised hands, lit pale): those are left off its pictures.
+
+## 2026-12-09, the 300-line rule dropped (asked for by the author)
+
+- The cap of 300 lines a file is gone from CLAUDE.md and docs/SPEC.md §0. It split files by length rather than by job
+  (`tests/foeMovesetBudgets.ts` was kept apart only to stay under it) and packed lines to save lines (about 1,900 lines over 160
+  characters in `src/systems` and `src/render`). One responsibility per file stays: a file is split when it does two jobs, one
+  past about 500 lines is looked at, and data tables and generated files have no limit. Files already split are not merged back
+  for its sake; a session working in the pieces may join them.
