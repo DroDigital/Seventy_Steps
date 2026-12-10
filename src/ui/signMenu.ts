@@ -12,7 +12,7 @@
 import { getRegion } from '../data/regions';
 import { DESCENT_LINE } from '../data/loreLines';
 import { PLAYER_MOVES } from '../data/moves';
-import { DEFAULT_DIFFICULTY, GUN, LEVELS, MEASURE, REINFORCE, UPGRADES, type UpgradeId } from '../data/tuning';
+import { DEFAULT_DIFFICULTY, GUN, LEVELS, UPGRADES, type UpgradeId } from '../data/tuning';
 import { WEAPONS } from '../data/weapons';
 import { canReinforce, edgeAt, reinforce, reinforceCost, STONE_LEVELS } from '../systems/arms';
 import { descentOpen, dream, signBeyondDemo, signPlace, travel } from '../systems/checkpoints';
@@ -21,7 +21,6 @@ import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
 import type { Game } from '../systems/components';
 import { buyUpgrade, upgradeName } from '../systems/insight';
 import { closedBy, heldOpen, listed, nextNeed } from '../systems/veil';
-import { MEASURE_LEVELS } from '../systems/measure';
 import { currentLead } from '../systems/lead';
 import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nextLevelCost } from '../systems/levels';
 import { boon } from '../systems/relicLoadout';
@@ -36,10 +35,8 @@ import { loreSection } from './signLore';
 import { moveSection, movePage } from './signMove';
 import { relicsTab, slotPage } from './signRelics';
 import { playRestRitual } from './signRitual';
-import { relicSlots } from '../systems/keepsakes';
 import { mountsTab, refreshMountEntitlement } from './mounts';
 import { story, t } from '../core/i18n';
-import { MOUNT_TRAVERSAL } from '../data/mounts';
 
 /** What one more level of each of the mind's gives, in words (the body's are in levelGains.ts). */
 const GAINS = (): Record<UpgradeId, string> => ({
@@ -69,14 +66,6 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   const TABS = (): string[] => [t('sign.tab.level'), t('sign.tab.weapons'), t('sign.tab.relics'), t('sign.tab.travel'), t('sign.tab.mounts')];
   let tab = 0; // the tab open: Level up again at each rest
   let pulseKey = ''; // row key to ignite after a purchase redraw
-  /** What the foot says on each tab until a line is chosen (round 52: one long line about resting stood on all five). */
-  const HINTS = (): string[] => [
-    `${t('sign.hint.level')}\n${t('sign.hint.measure', { levels: MEASURE_LEVELS, edge: MEASURE.edge })}`,
-    `${t('sign.hint.weapons', { blade: Math.round(REINFORCE.damage * 100), gun: Math.round(GUN.level.damage * 100) })}\n${t('sign.hint.shards', { past: Math.round(REINFORCE.past * 100) })}`,
-    t(relicSlots(g) > 2 ? 'sign.hint.relicsThree' : 'sign.hint.relics'),
-    found().size ? t('sign.hint.travel') : t('sign.hint.travelNone'),
-    `${t('mounts.same')}\n${t('mounts.speeds', { cruise: MOUNT_TRAVERSAL.cruise, gallop: MOUNT_TRAVERSAL.gallop })}`,
-  ];
 
   const afterPurchase = (key: string): void => {
     pulseKey = key;
@@ -216,7 +205,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       kicker: TABS()[tab] ?? t('sign.elderSign'),
       title: here ? story(here.name) : t('sign.elderSign'),
       subtitle: here ? regionName(here.region) : undefined,
-      note: HINTS()[tab]?.split('\n')[0] ?? '',
+      note: '',
     };
     createInspector(split, listCol, fallback);
     if (pulseKey) {
@@ -224,7 +213,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       igniteRow(hit, pulseKey.startsWith('arm:') ? 'gold' : 'violet');
       pulseKey = '';
     }
-    footer(panel, HINTS()[tab], close);
+    footer(panel, '', close);
   }
 
   // E and Esc leave without reaching the game (E would rest again at once).

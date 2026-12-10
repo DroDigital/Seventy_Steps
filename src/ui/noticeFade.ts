@@ -29,6 +29,25 @@ export function noticeOpacity(age: number, hold: number): number {
 /** Whether it has gone from the screen altogether. */
 export const noticeGone = (age: number, hold: number): boolean => age >= hold + NOTICE.fadeOut;
 
+/** Visual motion state for a world/combat notice: subtle opacity, ink-blur dissolve, and vertical drift. */
+export interface NoticeMotion {
+  opacity: number;
+  blur: number; // px
+  y: number; // px offset
+}
+
+/** Smooth ink-dissolve motion `age` ms after appearance over `hold` ms. */
+export function noticeMotion(age: number, hold: number): NoticeMotion {
+  if (!(age >= 0) || age >= hold + NOTICE.fadeOut) return { opacity: 0, blur: 4, y: -4 };
+  if (age < NOTICE.fadeIn) {
+    const p = smooth(age / NOTICE.fadeIn);
+    return { opacity: p, blur: (1 - p) * 4.5, y: (1 - p) * 5 };
+  }
+  if (age < hold) return { opacity: 1, blur: 0, y: 0 };
+  const out = smooth((age - hold) / NOTICE.fadeOut);
+  return { opacity: 1 - out, blur: out * 5, y: -out * 4.5 };
+}
+
 /** The line in the middle of the screen as a clock: what is up, what waits, and when each is to go. `put` writes the words on the screen (a button named in them filled in) and says what it wrote. */
 export interface NoticeBoard {
   /** A notice said at `now` ms: shown at once if nothing stands in full, else kept waiting; said again while it is up, it stands afresh and is not shown twice. */
@@ -37,6 +56,8 @@ export interface NoticeBoard {
   step(now: number): void;
   /** 0..1 at `now`. */
   opacity(now: number): number;
+  /** Smooth fade-in/out opacity, blur, and vertical drift at `now`. */
+  motion(now: number): NoticeMotion;
   /** What is up goes at once, and what waits is dropped (a death, a fall: round 58: a long notice outlasts the fall and came back after the waking). */
   clear(): void;
 }
@@ -63,6 +84,7 @@ export function createNoticeBoard(put: (text: string) => string): NoticeBoard {
       if (waiting.length && now - at >= holds) show(waiting.shift()!, now);
     },
     opacity: (now) => noticeOpacity(now - at, holds),
+    motion: (now) => noticeMotion(now - at, holds),
     clear() {
       waiting.length = 0;
       [up, at, holds] = ['', -Infinity, 0];

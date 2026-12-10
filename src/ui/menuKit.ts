@@ -29,6 +29,7 @@ export interface Page {
   tab?: (by: 1 | -1) => void; // PageUp / PageDown, or the pad's bumpers: the neighbouring tab
   focus?: number; // the choice the focus begins on when it is first opened (else the first)
   wide?: number; // optional panel max-width in px (defaults to 594 for standard menus)
+  full?: boolean; // spans the full viewport (asymmetric editorial pause layout) with zero centered box
   redraw?: () => void; // set by the screen that shows it: draws it again, keeping the focus
 }
 
@@ -264,7 +265,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
   panelCss ??= `left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(594px,92vw);max-height:${skin ? (skin.maxVh ?? 95) : 90}vh;overflow:auto;${skin ? `padding:${skin.pad}` : frame()}`;
   startOnce();
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:14px/1.45 ${SERIF};color:${INK}`;
+  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:400 14.5px/1.5 ${SERIF};font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${INK}`;
   const layer = document.createElement('div'); // the panel's world, scaled with the UI (its vw and vh become shares of it)
   layer.style.cssText = scaled ? SCALED_LAYER : 'position:absolute;inset:0';
   const panel = document.createElement('div');
@@ -324,9 +325,27 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
       const tabbed = tabJustChanged();
       const change = entry !== null && !same && !tabbed;
       const ghost = change ? leave(layer, panel) : null; // the page being left, to drift away over the new one
-      if (!custom) panel.style.width = page.wide ? `min(${page.wide}px,${scaled ? '94%' : '94vw'})` : defaultWidth;
+      if (!custom) {
+        if (page.full) {
+          panel.dataset.full = '';
+          Object.assign(panel.style, { left: '0', top: '0', transform: 'none', width: '100%', height: '100%', maxHeight: 'none', padding: '0', overflow: 'hidden' });
+        } else {
+          delete panel.dataset.full;
+          Object.assign(panel.style, {
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%,-50%)',
+            width: page.wide ? `min(${page.wide}px,${scaled ? '94%' : '94vw'})` : defaultWidth,
+            height: '',
+            maxHeight: `${skin ? (skin.maxVh ?? 95) : 90}${scaled ? '%' : 'vh'}`,
+            padding: skin ? skin.pad : '',
+            overflow: 'auto',
+          });
+        }
+      }
       panel.replaceChildren();
       page.build(panel);
+      if (skinned) skinned.fit();
       if (entry && (!same || tabbed)) bring(panel, ghost, tabbed); // another page, or another tab: it comes in (round 38)
       if (change) skinned?.stir(); // (the mist drifts a little; it does not brighten)
       root.style.display = 'block';

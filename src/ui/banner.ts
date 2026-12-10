@@ -1,66 +1,89 @@
 /**
- * The great words (playtest round 14: a death, a horror's fall and a region's name were small
- * monospace lines, and a death's were gone under the veil within a second): drawn in the period face
- * across a dark band that fades in while the words slowly widen, as soulslikes mark their moments.
- * A death's words stand above the veil (z 9), so they stay while the dark falls; the others sit
- * under the menus. Round 80: a realm's name, a place's and the night's hours are inked in a letter at
- * a time (ui/inkTitle.ts); a realm met for the first time is tinted toward its own colour, with a
- * hairline drawn out beneath it and an epigraph a beat after; a card of lower rank waits for one
- * of higher (a place found does not cut a realm's name short, an hour's turn cuts nothing). 2026-11-28: a part of the journey
- * begun is a card of its own (`part`: its name in old gold, its number beneath, what it asks a beat after).
+ * The great words (playtest round 14, refined in Obsidian Veil): realm arrivals, journey parts,
+ * places discovered, night hours, boss falls, and death. Drawn in the period serif over a whisper-soft
+ * feathered veil with a delicate diamond hairline. Entrance and exit are strictly choreographed so the
+ * title always arrives before its subtitle/line and never vanishes ahead of them on fade-out; hold time
+ * adapts to total text length; active cards dim gracefully behind open menus.
  */
 
 import { captionSize } from './captions';
 import { CARD, HOUR, INK, readSeconds } from '../data/uiMood';
-import { BONE, SERIF } from './hudKit';
+import { BONE, GOLD, SERIF } from './hudKit';
 import { inkLetters, inkSeed, playIn, playOut } from './inkTitle';
 
 export type Tone = 'death' | 'victory' | 'place' | 'realm' | 'part' | 'hour';
 
 export interface Banner {
-  show(text: string, tone: Tone, sub?: string, line?: string, tint?: string): void; // `line`: a sentence read under it (a horror's epitaph, a realm's epigraph); `tint`: the colour of a realm's name
+  show(text: string, tone: Tone, sub?: string, line?: string, tint?: string): void;
   hide(): void;
+  /** Fades an active card quietly away while a menu covers the screen. */
+  suppress(on: boolean): void;
 }
 
 interface Look {
   color: string;
-  size: number; // px at UI scale 1
-  top: number; // % of the screen's height
-  hold: number; // seconds shown before it fades (Infinity: until hidden)
-  band: number; // the dark band's strength
-  rise: number; // ms to fade in
+  size: number;
+  top: number;
+  hold: number;
+  band: number;
+  rise: number;
   z: number;
-  ink?: boolean; // the words are inked in a letter at a time
-  space?: readonly [from: number, to: number]; // em of space between the letters, at the card's rise and at its end (the words slowly widen)
-  rank: number; // a card waits for one of higher rank
+  ink?: boolean;
+  space?: readonly [from: number, to: number];
+  rank: number;
 }
 
 const LOOK: Record<Tone, Look> = {
-  death: { color: '#9b2a20', size: 56, top: 44, hold: Infinity, band: 0.85, rise: 1500, z: 9, rank: 4 },
-  victory: { color: '#c9a45c', size: 42, top: 40, hold: 5, band: 0.75, rise: 900, z: 2, rank: 3 },
-  realm: { color: BONE, size: 38, top: 22, hold: CARD.realmHold, band: 0.55, rise: 900, z: 2, ink: true, space: [0.12, 0.2], rank: 2 },
-  part: { color: '#c9a45c', size: 32, top: 22, hold: CARD.realmHold, band: 0.55, rise: 900, z: 2, ink: true, space: [0.12, 0.2], rank: 1.5 }, // a part of the journey begun (2026-11-28; ui/partCards.ts): it waits for a realm's card, and a place's waits for it
-  place: { color: BONE, size: 30, top: 20, hold: 2.6, band: 0.45, rise: 700, z: 2, ink: true, rank: 1 },
-  hour: { color: BONE, size: 22, top: 14, hold: HOUR.hold, band: 0, rise: 1400, z: 2, ink: true, rank: 0 },
+  death: { color: '#9b2a20', size: 54, top: 44, hold: Infinity, band: 0.72, rise: 1400, z: 9, rank: 4 },
+  victory: { color: '#c9a45c', size: 40, top: 40, hold: 4.8, band: 0.56, rise: 850, z: 2, rank: 3 },
+  realm: { color: BONE, size: 34, top: 20, hold: CARD.realmHold, band: 0.34, rise: 780, z: 2, ink: true, space: [0.14, 0.21], rank: 2 },
+  part: { color: '#d4b472', size: 30, top: 20, hold: 3.8, band: 0.36, rise: 780, z: 2, ink: true, space: [0.14, 0.21], rank: 1.5 },
+  place: { color: BONE, size: 26, top: 19, hold: 2.4, band: 0.28, rise: 650, z: 2, ink: true, space: [0.14, 0.2], rank: 1 },
+  hour: { color: BONE, size: 20, top: 14, hold: HOUR.hold, band: 0, rise: 1100, z: 2, ink: true, space: [0.18, 0.24], rank: 0 },
 };
-const FADE_MS = 1200; // a card's fade at its end
-const FIT = 22; // a name of more letters than this is set a little smaller, so the longest of the realms' fits between the minimap and the vitals
+
+const FADE_MS = 920; // synchronized dissolve duration
+const FIT = 22;
+
+/** Fits visible hold duration (seconds) to total readable text length without lingering. */
+export function bannerHold(tone: Tone, text: string, sub = '', line = ''): number {
+  const L = LOOK[tone];
+  if (!Number.isFinite(L.hold)) return Infinity;
+  const body = `${text} ${sub} ${line}`.trim();
+  const carded = tone === 'realm' || tone === 'part';
+  if (carded) {
+    if (!line) return Math.max(2.8, Math.min(4.4, 1.5 + text.length * 0.06));
+    return Math.min(7.8, Math.max(3.6, 1.45 + readSeconds(body)));
+  }
+  return Math.min(5.2, Math.max(L.hold, 1.15 + body.length * 0.036));
+}
 
 type Args = Parameters<Banner['show']>;
 
 export function createBanner(): Banner {
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;left:0;right:0;pointer-events:none;text-align:center;opacity:0;font-family:${SERIF};padding:calc(14px * var(--ui, 1)) 0`;
+  root.style.cssText = `position:fixed;left:0;right:0;pointer-events:none;text-align:center;opacity:0;font-family:${SERIF};-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
+  const veil = document.createElement('div');
+  veil.style.cssText = 'position:relative;display:inline-block;max-width:min(780px,90vw);padding:calc(10px * var(--ui,1)) calc(52px * var(--ui,1))';
   const words = document.createElement('div');
-  words.style.cssText = 'text-shadow:0 0 14px #000,0 0 4px #000;white-space:nowrap';
-  const rule = document.createElement('div'); // a realm's hairline (round 80), drawn out from the middle
-  rule.style.cssText = `height:1px;margin:calc(11px * var(--ui, 1)) auto 0;width:min(calc(${INK.rule.width}px * var(--ui, 1)), 70vw);display:none`;
+  words.style.cssText = 'font-weight:600;text-shadow:0 0 18px #000,0 1px 4px #000;white-space:nowrap;min-height:1.15em';
+  const ruleWrap = document.createElement('div');
+  ruleWrap.style.cssText = `display:none;align-items:center;justify-content:center;gap:8px;margin:calc(9px * var(--ui, 1)) auto 0;width:min(calc(${INK.rule.width}px * var(--ui, 1)), 66vw)`;
+  const ruleL = document.createElement('span');
+  const ruleMid = document.createElement('span');
+  const ruleR = document.createElement('span');
+  ruleL.style.cssText = 'flex:1;height:1px';
+  ruleMid.style.cssText = `width:4px;height:4px;transform:rotate(45deg);border:1px solid ${GOLD}aa;flex:none`;
+  ruleR.style.cssText = 'flex:1;height:1px';
+  ruleWrap.append(ruleL, ruleMid, ruleR);
   const sub = document.createElement('div');
-  sub.style.cssText = `font-size:calc(13px * var(--ui, 1));letter-spacing:.32em;color:${BONE};opacity:.7;margin-top:calc(6px * var(--ui, 1))`;
+  sub.style.cssText = `font-size:calc(12.5px * var(--ui, 1));font-weight:600;letter-spacing:.3em;color:${BONE};opacity:.86;margin-top:calc(7px * var(--ui, 1));text-shadow:0 0 8px #000,0 1px 2px #000`;
   const said = document.createElement('div');
-  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.8;max-width:min(720px,86vw);margin:calc(10px * var(--ui, 1)) auto 0;line-height:1.5;text-shadow:0 0 8px #000,0 0 3px #000`;
-  root.append(words, rule, sub, said);
+  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.88;max-width:min(660px,84vw);margin:calc(9px * var(--ui, 1)) auto 0;line-height:1.6;text-shadow:0 0 10px #000,0 1px 3px #000`;
+  veil.append(words, ruleWrap, sub, said);
+  root.append(veil);
   document.body.append(root);
+
   let anims: Animation[] = [];
   let ink: Animation[] = [];
   let letters: HTMLSpanElement[] = [];
@@ -68,16 +91,23 @@ export function createBanner(): Banner {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
   let current: Tone | null = null;
-  let liveUntil = 0; // when the card up now begins to fade (performance.now() ms)
-  let waiting: Args | null = null; // a card of lower rank kept back until the one up has gone
+  let liveUntil = 0;
+  let waiting: Args | null = null;
+  let suppressed = false;
 
   const hide = (): void => {
     clearTimeout(timer);
     liveUntil = 0;
     const from = Number(getComputedStyle(root).opacity) || 0;
     if (from <= 0) return;
-    anims.push(root.animate([{ opacity: from }, { opacity: 0 }], { duration: FADE_MS, easing: 'ease-in', fill: 'forwards' }));
-    if (letters.length) ink.push(...playOut(letters, seed));
+    // Dissolve subtitle/line/rule first-or-together so the title is never missing above a lingering hairline
+    for (const part of [said, sub, ruleWrap]) {
+      if (part.style.display !== 'none') {
+        anims.push(part.animate([{ opacity: Number(getComputedStyle(part).opacity) || 0.8 }, { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-3px)' }], { duration: 540, easing: 'ease-out', fill: 'forwards' }));
+      }
+    }
+    if (letters.length) ink.push(...playOut(letters, seed, 0.45));
+    anims.push(root.animate([{ opacity: from, transform: 'translateY(-50%)' }, { opacity: 0, transform: 'translateY(calc(-50% - 5px))' }], { duration: FADE_MS, easing: 'ease-out', fill: 'forwards' }));
   };
 
   const flush = (): void => {
@@ -87,10 +117,15 @@ export function createBanner(): Banner {
   };
 
   const self: Banner = {
+    suppress(on) {
+      if (suppressed === on) return;
+      suppressed = on;
+      root.style.visibility = on && current !== 'death' ? 'hidden' : 'visible';
+    },
     show(text, tone, under = '', line = '', tint) {
       const L = LOOK[tone];
       const now = performance.now();
-      if (current && now < liveUntil && L.rank < LOOK[current].rank) { // a card of higher rank is up: this one waits for it, as the latest of those waiting
+      if (current && now < liveUntil && L.rank < LOOK[current].rank) {
         if (!waiting || L.rank >= LOOK[waiting[1]].rank) waiting = [text, tone, under, line, tint];
         clearTimeout(flushTimer);
         flushTimer = setTimeout(flush, liveUntil - now + FADE_MS + 100);
@@ -98,42 +133,53 @@ export function createBanner(): Banner {
       }
       clearTimeout(timer);
       clearTimeout(flushTimer);
-      if (L.rank >= 3) waiting = null; // (a death or a fall leaves nothing waiting)
+      if (L.rank >= 3) waiting = null;
       for (const a of [...anims, ...ink]) a.cancel();
       ink = [];
-      const carded = tone === 'realm' || tone === 'part'; // a name over a hairline, with a sentence a beat after
-      const hold = tone === 'realm' && !line ? CARD.realmHold - 1.2 : carded ? Math.max(L.hold, INK.epigraph.delay + INK.epigraph.rise + readSeconds(line)) : L.hold; // (a realm's epigraph is kept up as long as it takes to read)
+      const carded = tone === 'realm' || tone === 'part';
+      const hold = bannerHold(tone, text, under, line);
       current = tone;
       liveUntil = Number.isFinite(hold) ? now + hold * 1000 : Infinity;
-      if (waiting && Number.isFinite(hold)) flushTimer = setTimeout(flush, hold * 1000 + FADE_MS + 100); // a card kept back for the one this replaces is still owed its turn
+      if (waiting && Number.isFinite(hold)) flushTimer = setTimeout(flush, hold * 1000 + FADE_MS + 100);
+
+      // Ink title letters FIRST (snappier 0.68s span so the title leads every banner cleanly)
       if (L.ink) {
         seed = inkSeed(text);
         letters = inkLetters(words, text);
-        ink = playIn(letters, seed);
+        ink = playIn(letters, seed, 0.68);
       } else {
         letters = [];
         words.textContent = text;
       }
+
       sub.textContent = under;
       sub.style.display = under ? 'block' : 'none';
       said.textContent = line;
       said.style.display = line ? 'block' : 'none';
-      const colour = tint && L.rank < 3 ? tint : L.color; // (a death's and a fall's words keep their own)
-      rule.style.display = carded ? 'block' : 'none';
-      rule.style.background = `linear-gradient(90deg,#0000,${colour},#0000)`;
-      Object.assign(root.style, { top: `${L.top}%`, zIndex: String(L.z), transform: 'translateY(-50%)' });
-      root.style.background = L.band > 0 ? `linear-gradient(90deg,#0000,#000${Math.round(L.band * 15).toString(16)} 22%,#000${Math.round(L.band * 15).toString(16)} 78%,#0000)` : 'none';
+
+      const colour = tint && L.rank < 3 ? tint : L.color;
+      ruleWrap.style.display = carded ? 'flex' : 'none';
+      ruleL.style.background = `linear-gradient(90deg,transparent,${colour}aa)`;
+      ruleR.style.background = `linear-gradient(270deg,transparent,${colour}aa)`;
+      ruleMid.style.borderColor = `${colour}bb`;
+
+      Object.assign(root.style, { top: `${L.top}%`, zIndex: String(L.z), transform: 'translateY(-50%)', visibility: suppressed && tone !== 'death' ? 'hidden' : 'visible' });
+      veil.style.background = L.band > 0
+        ? `radial-gradient(ellipse 72% 76% at 50% 50%, rgba(6,5,10,${L.band.toFixed(2)}) 0%, rgba(6,5,10,${(L.band * 0.45).toFixed(2)}) 58%, rgba(6,5,10,0) 100%)`
+        : 'none';
       const fit = L.ink ? Math.min(1, FIT / Math.max(1, text.length)) : 1;
       Object.assign(words.style, { color: colour, fontSize: `calc(${(L.size * fit).toFixed(1)}px * var(--ui, 1))` });
-      const life = (Number.isFinite(L.hold) ? hold + 2 : 8) * 1000;
+
+      const life = (Number.isFinite(hold) ? hold + 1.5 : 8) * 1000;
       anims = [
         root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: L.rise, easing: 'ease-out', fill: 'forwards' }),
-        words.animate([{ transform: 'scale(0.97)', letterSpacing: `${L.space?.[0] ?? 0.26}em` }, { transform: 'scale(1.03)', letterSpacing: `${L.space?.[1] ?? 0.4}em` }], { duration: life, easing: 'linear', fill: 'forwards' }),
+        words.animate([{ transform: 'scale(0.985)', letterSpacing: `${L.space?.[0] ?? 0.24}em` }, { transform: 'scale(1.02)', letterSpacing: `${L.space?.[1] ?? 0.34}em` }], { duration: life, easing: 'linear', fill: 'forwards' }),
       ];
       if (carded) {
-        anims.push(rule.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 0.85 }], { duration: INK.rule.draw * 1000, delay: INK.rule.delay * 1000, easing: 'ease-out', fill: 'both' }));
-        if (line) anims.push(said.animate([{ opacity: 0 }, { opacity: 0.8 }], { duration: INK.epigraph.rise * 1000, delay: INK.epigraph.delay * 1000, fill: 'both' }));
+        anims.push(ruleWrap.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 0.85 }], { duration: 760, delay: 220, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'both' }));
       }
+      if (under) anims.push(sub.animate([{ opacity: 0, filter: 'blur(3px)', transform: 'translateY(3px)' }, { opacity: 0.78, filter: 'blur(0)', transform: 'none' }], { duration: 520, delay: carded ? 380 : 240, easing: 'ease-out', fill: 'both' }));
+      if (line) anims.push(said.animate([{ opacity: 0, filter: 'blur(3px)', transform: 'translateY(4px)' }, { opacity: 0.82, filter: 'blur(0)', transform: 'none' }], { duration: 640, delay: carded ? 620 : 380, easing: 'ease-out', fill: 'both' }));
       if (Number.isFinite(hold)) timer = setTimeout(hide, hold * 1000);
     },
     hide,

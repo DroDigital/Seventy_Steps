@@ -72,7 +72,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
   [canvas.width, canvas.height] = [SIZE, SIZE];
   canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}aa;box-shadow:0 0 0 2px #000d,0 4px 16px #000c,0 0 12px ${GOLD}1f;opacity:.95`;
   frame.append(canvas);
-  const north = el(`position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font-size:10px;color:${GOLD};text-shadow:0 0 4px #000,0 0 6px #000`, 'N', frame);
+  const north = el(`position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font-size:10.5px;font-weight:600;color:${GOLD};text-shadow:0 0 4px #000,0 0 6px #000`, 'N', frame);
   // The night's clock integrated as a delicate lunar arc hugging the lower compass rim (Obsidian Veil)
   const arcPad = 14;
   const arcSize = SIZE + arcPad * 2;
@@ -82,7 +82,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
   const [c0, sx, sy, ex, ey] = [arcSize / 2, arcSize / 2 + Math.cos(a0) * arcR, arcSize / 2 + Math.sin(a0) * arcR, arcSize / 2 + Math.cos(a1) * arcR, arcSize / 2 + Math.sin(a1) * arcR];
   arcWrap.innerHTML = `<svg width="${arcSize}" height="${arcSize}" viewBox="0 0 ${arcSize} ${arcSize}" fill="none"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${arcR},${arcR} 0 0,0 ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="${BONE}4a" stroke-width="1" stroke-linecap="round"/></svg>`;
   const moon = el('position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#efe8d4;box-shadow:inset -3px -1px 0 0 #0b0a0e,0 0 7px #efe8d488;opacity:.9', '', arcWrap);
-  const hour = el(`position:absolute;left:0;right:0;top:${SIZE + 16}px;text-align:center;font-size:10px;letter-spacing:2.4px;opacity:.68`, '', frame);
+  const hour = el(`position:absolute;left:0;right:0;top:${SIZE + 16}px;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:2.2px;opacity:.82`, '', frame);
   const ctx = canvas.getContext('2d')!;
   let tick = 0;
   if (!g.overworld) frame.style.display = 'none';

@@ -133,25 +133,25 @@ export function createInspector(parent: HTMLElement, list: HTMLElement, fallback
     if (spec === current) return;
     current = spec;
     pane.replaceChildren();
-    el(pane, 'div', spec.kicker, `font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:${ACCENT}`);
-    el(pane, 'div', spec.title, `font-size:17px;letter-spacing:1px;color:${BRIGHT};margin-top:4px`);
-    if (spec.subtitle) el(pane, 'div', spec.subtitle, `font-size:12px;color:${GOLD};opacity:.85;margin-top:2px`);
+    el(pane, 'div', spec.kicker, `font-size:11px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:${ACCENT}`);
+    el(pane, 'div', spec.title, `font-size:18px;font-weight:600;letter-spacing:.6px;color:${BRIGHT};margin-top:4px`);
+    if (spec.subtitle) el(pane, 'div', spec.subtitle, `font-size:12.5px;font-weight:600;color:${GOLD};opacity:.9;margin-top:2px`);
 
     if (spec.bars?.length) {
       const barsBox = el(pane, 'div', '', 'margin-top:14px;display:flex;flex-direction:column;gap:11px');
       for (const b of spec.bars) {
         const row = el(barsBox, 'div');
-        const head = el(row, 'div', '', 'display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:1px;font-variant-numeric:lining-nums tabular-nums');
-        el(head, 'span', b.label, `color:${INK}aa;text-transform:uppercase;letter-spacing:1.6px;font-size:10px`);
+        const head = el(row, 'div', '', 'display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;letter-spacing:.6px;font-variant-numeric:lining-nums tabular-nums');
+        el(head, 'span', b.label, `color:${INK}c2;text-transform:uppercase;font-weight:600;letter-spacing:1.4px;font-size:10.5px`);
         const nums = el(head, 'span');
         const suf = b.suffix ?? '';
         const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(1));
         const delta = Math.round((b.after - b.before) * 10) / 10;
-        el(nums, 'span', `${fmt(b.before)}${suf}`, `color:${INK}bb`);
+        el(nums, 'span', `${fmt(b.before)}${suf}`, `color:${INK}cc;font-weight:600`);
         if (delta !== 0) {
-          el(nums, 'span', ' → ', 'opacity:.45');
-          el(nums, 'span', `${fmt(b.after)}${suf}`, `color:${BRIGHT}`);
-          el(nums, 'span', ` (${delta > 0 ? '+' : ''}${fmt(delta)}${suf})`, `color:${delta > 0 ? GOOD : BAD}`);
+          el(nums, 'span', ' → ', 'opacity:.55');
+          el(nums, 'span', `${fmt(b.after)}${suf}`, `color:${BRIGHT};font-weight:600`);
+          el(nums, 'span', ` (${delta > 0 ? '+' : ''}${fmt(delta)}${suf})`, `color:${delta > 0 ? GOOD : BAD};font-weight:600`);
         }
         const track = el(row, 'div');
         track.className = 'stat-bar';
@@ -167,8 +167,8 @@ export function createInspector(parent: HTMLElement, list: HTMLElement, fallback
     }
 
     if (spec.chips?.length) chips(pane, spec.chips, 'margin-top:12px;gap:4px 12px');
-    if (spec.note) el(pane, 'div', spec.note, `margin-top:14px;font-size:12px;font-style:italic;line-height:1.5;color:${INK}aa`);
-    if (spec.warning) el(pane, 'div', spec.warning, `margin-top:10px;padding-top:8px;border-top:1px solid ${BAD}44;font-size:12px;line-height:1.45;color:${BAD}`);
+    if (spec.note) el(pane, 'div', spec.note, `margin-top:14px;font-size:13px;font-style:italic;line-height:1.55;color:${INK}c8`);
+    if (spec.warning) el(pane, 'div', spec.warning, `margin-top:10px;padding-top:8px;border-top:1px solid ${BAD}44;font-size:12.5px;font-weight:600;line-height:1.48;color:${BAD}`);
 
     if (!reducedMotion() && typeof pane.animate === 'function') {
       pane.animate([{ opacity: 0.45, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out' });

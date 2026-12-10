@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LEVELS } from '../src/data/tuning';
 import { createWorldGame } from '../src/systems/game';
+import { bannerHold } from '../src/ui/banner';
 import { elderAstrolabeSvg } from '../src/ui/menuFx';
 import { attachSkin, type Skin } from '../src/ui/menuSkin';
+import { NOTICE, noticeMotion } from '../src/ui/noticeFade';
 import { readPauseLedger } from '../src/ui/pauseLedger';
 import { bodyInspect, gunInspect, mindInspect, weaponInspect } from '../src/ui/signInspector';
+import { mist } from '../src/ui/skins/mist';
 
 const ctx = new Proxy({}, { get: (_t, k) => (k === 'canvas' ? {} : () => ({ data: [] })), set: () => true });
 const style = (): Record<string, string> => ({ cssText: '', clipPath: '', opacity: '', transform: '', filter: '' });
@@ -25,7 +28,7 @@ describe('Obsidian Veil UI enhancements', () => {
     const pulses: number[] = [];
     const skin: Skin = { id: 't', name: 't', bleed: 0, pad: '0', openMs: 300, build: () => ({ draw: (_g, _ms, _open, _stir, p = 0) => void pulses.push(p), words: () => undefined }) };
     const layer = { insertBefore: () => undefined, offsetWidth: 600, offsetHeight: 800, offsetParent: {}, getBoundingClientRect: () => ({ width: 600 }) } as unknown as HTMLElement;
-    const panel = { offsetWidth: 594, offsetHeight: 300, isConnected: true, style: style() } as unknown as HTMLElement;
+    const panel = { offsetWidth: 594, offsetHeight: 300, isConnected: true, style: style(), dataset: {} } as unknown as HTMLElement;
     const api = attachSkin(layer, panel, skin);
     api.open();
     api.pulse();
@@ -38,7 +41,11 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('readPauseLedger snapshots investigator progression, sanity band, and equipped arms', () => {
+  it('mist skin renders across the full viewport without rectangular canvas edges', () => {
+    expect(mist.fullViewport).toBe(true);
+  });
+
+  it('readPauseLedger snapshots investigator survival condition, progression, sanity band, and equipped arms', () => {
     const g = createWorldGame();
     g.player.echoes = 9999;
     g.mind.insight = 7;
@@ -48,8 +55,40 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(snap.canLevel).toBe(true);
     expect(snap.insight).toBe(7);
     expect(snap.band).toBe('lucid');
+    expect(snap.hp).toBeGreaterThan(0);
+    expect(snap.hpMax).toBeGreaterThanOrEqual(snap.hp);
+    expect(snap.reagentMax).toBeGreaterThan(0);
     expect(snap.weapon.length).toBeGreaterThan(0);
     expect(snap.revolver.length).toBeGreaterThan(0);
+  });
+
+  it('bannerHold scales duration to text length and stays bounded', () => {
+    const shortPart = bannerHold('part', 'THE SLEEPERS', 'PART I', 'Short.');
+    const longPart = bannerHold('part', 'THE SLEEPERS', 'PART I', 'Miskatonic University and the road west. Rest at the Elder Signs, spend your first Echoes there, and find Walter Gilman in Arkham.');
+    expect(longPart).toBeGreaterThan(shortPart);
+    expect(longPart).toBeLessThanOrEqual(7.8);
+    expect(bannerHold('death', 'UNMADE')).toBe(Infinity);
+  });
+
+  it('noticeMotion blurs and rises in, holds crisp at zero blur, then dissolves out', () => {
+    const hold = 1500;
+    const enter = noticeMotion(NOTICE.fadeIn * 0.4, hold);
+    expect(enter.opacity).toBeGreaterThan(0);
+    expect(enter.opacity).toBeLessThan(1);
+    expect(enter.blur).toBeGreaterThan(0);
+    expect(enter.y).toBeGreaterThan(0);
+
+    const steady = noticeMotion(hold * 0.5, hold);
+    expect(steady).toEqual({ opacity: 1, blur: 0, y: 0 });
+
+    const exit = noticeMotion(hold + NOTICE.fadeOut * 0.5, hold);
+    expect(exit.opacity).toBeGreaterThan(0);
+    expect(exit.opacity).toBeLessThan(1);
+    expect(exit.blur).toBeGreaterThan(0);
+    expect(exit.y).toBeLessThan(0);
+
+    const gone = noticeMotion(hold + NOTICE.fadeOut + 10, hold);
+    expect(gone.opacity).toBe(0);
   });
 
   it('signInspector computes before → after delta bars for Body, Mind, Revolver, and Melee Arms', () => {

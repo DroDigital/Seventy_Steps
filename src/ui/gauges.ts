@@ -22,11 +22,11 @@ export interface Pips {
 
 /** A row of `shape` pips after a small `label`; `after` is a text that follows them. */
 export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'round', fill: string): Pips & { label: HTMLDivElement; after: HTMLSpanElement } {
-  const row = el('display:flex;align-items:center;gap:6px;height:13px;margin-top:4px;font-size:10px;letter-spacing:2.2px', '', parent);
-  const name = el('opacity:.76;width:78px;flex:none', label, row); // IM Fell English's REVOLVER is 73 px at this size and spacing
+  const row = el('display:flex;align-items:center;gap:6px;height:14px;margin-top:4px;font-size:10.5px;font-weight:600;letter-spacing:1.8px', '', parent);
+  const name = el('opacity:.88;width:82px;flex:none', label, row); // IM Fell English's REVOLVER fits cleanly with 600 weight
   const holder = el('display:flex;gap:4px;align-items:center', '', row);
   const after = document.createElement('span');
-  after.style.cssText = 'opacity:.88;font-size:10px;letter-spacing:1.2px';
+  after.style.cssText = 'opacity:.92;font-size:10.5px;font-weight:600;letter-spacing:1px';
   row.append(after);
   let made = -1;
   let marks: HTMLElement[] = [];

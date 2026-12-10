@@ -35,10 +35,10 @@ export function pointerAngle(from: XZ, to: XZ, yaw: number): number {
 /** `yaw`: how far the minimap's picture is turned (ui/minimap.ts `minimapYaw`), so the pointer agrees with it. */
 export function createQuestTracker(g: Game, root: HTMLElement, shown: () => boolean, yaw: () => number = () => g.camera.yaw): QuestTracker {
   const box = el('position:absolute;right:16px;top:190px;width:228px;box-sizing:border-box;padding:6px 8px 6px 28px;text-align:right;opacity:0;transition:opacity .7s;background:linear-gradient(90deg,transparent,#07060bcc 38%,#07060bdd)', '', root);
-  const title = el(`font-size:11px;letter-spacing:3px;color:${GOLD};text-transform:uppercase;transition:color 1.2s`, '', box);
+  const title = el(`font-size:11.5px;font-weight:600;letter-spacing:2.6px;color:${GOLD};text-transform:uppercase;transition:color 1.2s`, '', box);
   const rule = el(`height:1px;margin:4px 0 5px;transform-origin:right;transition:transform 1.2s;background:linear-gradient(270deg,${GOLD}cc,${GOLD}00)`, '', box);
-  const line = el('font-size:13px;line-height:1.35;letter-spacing:.3px', '', box);
-  const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:3px;font-size:10px;letter-spacing:2px;color:${BONE};opacity:.78`, '', box);
+  const line = el(`font-size:13.5px;line-height:1.4;letter-spacing:.25px;color:${PAPER}`, '', box);
+  const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:3px;font-size:11px;font-weight:600;letter-spacing:1.6px;color:${BONE};opacity:.86`, '', box);
   const arrow = el(`width:8px;height:9px;background:${GOLD};clip-path:polygon(100% 50%,0 0,22% 50%,0 100%)`, '', where);
   const away = el('', '', where);
   let [key, since, readAt, at]: [string, number, number, XZ | null] = ['', 0, -Infinity, null];
