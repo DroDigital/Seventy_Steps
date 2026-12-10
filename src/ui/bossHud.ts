@@ -11,7 +11,8 @@ import { engagedFights } from '../systems/bossFight';
 import type { Game } from '../systems/components';
 import { hooksOf } from '../systems/reality';
 import { SIGNATURES } from '../systems/signatures';
-import { bar, BLOOD, BONE, el, percent, setStyle, setText } from './hudKit';
+import { bar, BLOOD, BONE, el, GOLD, percent, setStyle, setText } from './hudKit';
+import { gauge } from './gauges';
 import { createTally } from './damageTally';
 import { fill as buttons } from './glyphs';
 
@@ -24,17 +25,17 @@ export interface BossHud {
 }
 
 export function createBossHud(g: Game, root: HTMLElement, say: (text: string) => void, show: (title: string) => void): BossHud {
-  const box = el('position:absolute;left:50%;bottom:38px;width:38%;margin-left:-19%;opacity:.88;display:flex;flex-direction:column-reverse', '', root); // bottom centre, low, thin and quiet (round 52: it cluttered the picture)
+  const box = el('position:absolute;left:50%;bottom:38px;width:40%;margin-left:-20%;opacity:.92;display:flex;flex-direction:column-reverse', '', root);
   const slots = Array.from({ length: BARS }, () => {
-    const slot = el('margin-bottom:4px', '', box);
+    const slot = el('margin-bottom:6px', '', box);
     const head = el('display:flex;justify-content:space-between;align-items:baseline', '', slot);
-    const name = el('letter-spacing:3px;font-size:11px;opacity:.85', '', head);
-    const sum = el('font-size:11px;letter-spacing:1px', '', head); // the run of blows, as soulslikes show it (round 14)
-    const fill = bar(slot, BLOOD, 7);
-    const chip = el(`position:absolute;left:0;top:0;height:100%;background:${BONE}99`, '', fill.parentElement!);
+    const name = el('letter-spacing:3.2px;font-size:11px;opacity:.9', '', head);
+    const sum = el(`font-size:11px;letter-spacing:1.2px;color:${GOLD}`, '', head); // the run of blows, as soulslikes show it (round 14)
+    const fill = gauge(slot, BLOOD, 8, true);
+    const chip = el(`position:absolute;left:0;top:0;height:100%;background:${BONE}aa`, '', fill.parentElement!);
     fill.parentElement!.insertBefore(chip, fill);
     fill.style.position = 'relative';
-    const status = el('letter-spacing:2px;font-size:10px;opacity:.7', '', slot);
+    const status = el('letter-spacing:2px;font-size:10px;opacity:.75;margin-top:2px', '', slot);
     return { slot, name, sum, chip, fill, status, ticks: [] as HTMLDivElement[] };
   });
   const gaze = el('position:absolute;left:16px;top:136px;width:290px;display:none;font-size:10px;letter-spacing:2px', '', root);

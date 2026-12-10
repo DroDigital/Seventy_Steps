@@ -70,15 +70,19 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
   const frame = el(`position:absolute;right:16px;top:16px;width:${SIZE}px;height:${SIZE}px`, '', root);
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [SIZE, SIZE];
-  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}99;box-shadow:0 0 0 2px #000d,0 2px 10px #000a;opacity:.94`;
+  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}aa;box-shadow:0 0 0 2px #000d,0 4px 16px #000c,0 0 12px ${GOLD}1f;opacity:.95`;
   frame.append(canvas);
-  const north = el(`position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font-size:10px;color:${GOLD};text-shadow:0 0 3px #000,0 0 4px #000`, 'N', frame);
-  // The night's clock (round 35), small and under the map: a hair line the night runs along, a moon on it where the night is, and the hour's name.
-  const clock = el(`position:absolute;left:14px;right:14px;bottom:-34px;height:12px`, '', frame);
-  el(`position:absolute;left:0;right:0;top:5px;height:1px;background:linear-gradient(90deg,${BONE}55,${BONE}33 70%,#9a9aa866)`, '', clock);
-  const moon = el(`position:absolute;top:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#e9e3cf;box-shadow:inset -3px -1px 0 0 #0b0a0e,0 0 5px #e9e3cf55;opacity:.85`, '', clock);
-  const hour = el(`position:absolute;left:0;right:0;top:12px;text-align:center;font-size:10px;letter-spacing:2px;opacity:.6`, '', frame);
-  hour.style.top = `${SIZE + 37}px`;
+  const north = el(`position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font-size:10px;color:${GOLD};text-shadow:0 0 4px #000,0 0 6px #000`, 'N', frame);
+  // The night's clock integrated as a delicate lunar arc hugging the lower compass rim (Obsidian Veil)
+  const arcPad = 14;
+  const arcSize = SIZE + arcPad * 2;
+  const arcR = SIZE / 2 + 8;
+  const [a0, a1] = [Math.PI * 0.78, Math.PI * 0.22]; // left-lower to right-lower rim
+  const arcWrap = el(`position:absolute;left:${-arcPad}px;top:${-arcPad}px;width:${arcSize}px;height:${arcSize}px;pointer-events:none`, '', frame);
+  const [c0, sx, sy, ex, ey] = [arcSize / 2, arcSize / 2 + Math.cos(a0) * arcR, arcSize / 2 + Math.sin(a0) * arcR, arcSize / 2 + Math.cos(a1) * arcR, arcSize / 2 + Math.sin(a1) * arcR];
+  arcWrap.innerHTML = `<svg width="${arcSize}" height="${arcSize}" viewBox="0 0 ${arcSize} ${arcSize}" fill="none"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${arcR},${arcR} 0 0,0 ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="${BONE}4a" stroke-width="1" stroke-linecap="round"/></svg>`;
+  const moon = el('position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#efe8d4;box-shadow:inset -3px -1px 0 0 #0b0a0e,0 0 7px #efe8d488;opacity:.9', '', arcWrap);
+  const hour = el(`position:absolute;left:0;right:0;top:${SIZE + 16}px;text-align:center;font-size:10px;letter-spacing:2.4px;opacity:.68`, '', frame);
   const ctx = canvas.getContext('2d')!;
   let tick = 0;
   if (!g.overworld) frame.style.display = 'none';
@@ -86,7 +90,9 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
     update() {
       if (!g.overworld) return;
       const phase = phaseOf(g.frame / SIM.hz);
-      moon.style.left = `${(phase * 100).toFixed(1)}%`;
+      const ang = a0 + (a1 - a0) * phase;
+      moon.style.left = `${(c0 + Math.cos(ang) * arcR).toFixed(1)}px`;
+      moon.style.top = `${(c0 + Math.sin(ang) * arcR).toFixed(1)}px`;
       setText(hour, t(HOUR_LABEL[hourOf(phase)])); // (round 80: in the language chosen)
       workArt(ART_MS);
       if (tick++ % 2) return; // thirty times a second is plenty

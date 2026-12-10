@@ -10,10 +10,12 @@ import { keyLayout } from '../core/bindings';
 import { lockJustAsked } from '../core/mouseLock';
 import { creditsPage } from './credits';
 import { price } from './menuChips';
+import { staggerReveal } from './menuFx';
 import { button, createScreen, el, footer, menuOpen, onPadStart, title, type Page } from './menuKit';
 import { saveNow } from './autosave';
 import { desktop } from './desktop';
 import { settingsPage } from './menuPages';
+import { renderPauseLedger, type PauseLedger } from './pauseLedger';
 import type { SettingId, Settings } from './settings';
 
 export interface PauseOptions {
@@ -27,6 +29,7 @@ export interface PauseOptions {
   news?: () => number; // how many weapons and relics found have not been looked at: a mark on Arms (round 60)
   achievements?: (back: () => void) => Page; // the achievements, earned or not (round 12)
   coop?: (back: () => void) => Page; // local co-op: call a companion, or send one home (2026-11-30, ui/coopPage.ts)
+  ledger?: () => PauseLedger | null; // investigator status shown beside the asymmetric Obsidian Veil rail
   quit(): void;
   held?: () => boolean; // something has the screen (a cutscene, round 20): the pause menu keeps out of it
 }
@@ -41,7 +44,7 @@ const RESUME_MS = 1000; // how soon after the mouse was asked for (by any menu c
 const FOCUS_MS = 150; // a brief window-focus change is not leaving the game
 
 export function createPauseMenu(o: PauseOptions): PauseMenu {
-  const screen = createScreen(6, '#050506b3'); // the world shows through a little more than behind the others' dim (70% dark, not 87%): its vitals and minimap stay crisp, which a blur of it would take
+  const screen = createScreen(6, '#050506b8'); // translucent obsidian veil with gentle depth blur (menuKit.ts)
   let retriedAt = -1e9;
   let locked = document.pointerLockElement !== null;
   let focusTimer: ReturnType<typeof setTimeout> | undefined;
@@ -63,27 +66,43 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
   const settingsHere = (): Page => settingsPage(o.settings, o.change, () => screen.show(main), o.saveKeys, 0);
   const main: Page = {
     back: resume,
+    get wide() {
+      return o.ledger?.() ? 740 : undefined;
+    },
     build(p) {
+      const snap = o.ledger?.() ?? null;
       title(p, t('pause.title'));
-      const list = el(p, 'div');
-      list.className = 'pause'; // centred lines, each on a plaque of its own (ui/menuParts.ts)
-      button(list, t('pause.resume'), resume);
-      const gap = (): void => void el(list, 'div', '', 'height:14px'); // the groups are told apart by space, not by faint rules
+      const host = snap ? el(p, 'div') : p;
+      if (snap) host.className = 'pause-veil';
+      const list = el(host, 'div');
+      list.className = snap ? 'pause-rail' : 'pause'; // asymmetric left rail when the ledger is present; centred fallback otherwise
+      const rows: HTMLElement[] = [];
+      const add = (b: HTMLElement): HTMLElement => (rows.push(b), b);
+      add(button(list, t('pause.resume'), resume));
+      const gap = (): void => void el(list, 'div', '', 'height:12px'); // the groups are told apart by space, not by faint rules
       gap();
-      if (o.map) button(list, t('pause.map'), () => [screen.close(true), o.map!()]);
-      if (o.journal) button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg))));
+      if (o.map) add(button(list, t('pause.map'), () => [screen.close(true), o.map!()]));
+      if (o.journal) add(button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg)))));
       if (o.arms) {
-        const b = button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg))));
+        const b = add(button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg)))));
         if (o.news?.()) price(b, `${o.news()} ${t('pause.new')}`); // a find not yet looked at
       }
-      if (o.achievements) button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main))));
-      if (o.coop) button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main))));
+      if (o.achievements) add(button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main)))));
+      if (o.coop) add(button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main)))));
       gap();
-      button(list, t('menu.settings'), () => screen.show(settingsHere()));
-      button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main))));
+      add(button(list, t('menu.settings'), () => screen.show(settingsHere())));
+      add(button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main)))));
       gap();
-      button(list, t('pause.quitTitle'), o.quit).classList.add('exit'); // the ways out are dimmer, and light ash-red when chosen
-      if (desktop) button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())).classList.add('exit'); // the shell only: a browser tab is closed by its own hand
+      const qTitle = add(button(list, t('pause.quitTitle'), o.quit));
+      qTitle.classList.add('exit'); // the ways out are dimmer, and light ash-red when chosen
+      if (desktop) {
+        const qDesk = add(button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())));
+        qDesk.classList.add('exit'); // the shell only: a browser tab is closed by its own hand
+      }
+      if (snap) {
+        const ledgerEl = renderPauseLedger(host, snap);
+        staggerReveal([...rows, ledgerEl], 40, 28, 340);
+      } else staggerReveal(rows, 40, 28, 340);
       footer(p, ''); // (no foot: the lines are what they say, and a menu is used by the keys and the mouse without a word of how; round 49)
     },
   };

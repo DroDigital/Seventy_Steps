@@ -91,25 +91,28 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const minimap = createMinimap(g, dim, painter, northUp);
   const steps = createSteps(g); // before the hints: what a save loaded had been told already
   const hints = createHints(g);
-  const vitals = el('position:absolute;left:18px;top:14px;width:196px', '', dim); // (the vitals at the upper left)
+  const vitals = el('position:absolute;left:18px;top:14px;width:216px', '', dim); // tapered obsidian-veil vitals at the upper left
   const hp = gauge(vitals, BLOOD, 9, true);
-  const chip = el(`position:absolute;left:0;top:0;height:100%;width:100%;background:${BONE}aa`, '', hp.parentElement!);
+  const chip = el(`position:absolute;left:0;top:0;height:100%;width:100%;background:${BONE}b8`, '', hp.parentElement!);
   hp.parentElement!.insertBefore(chip, hp);
   hp.style.position = 'relative';
   let chipPct = 100;
   let chipHold = 0;
-  const stamina = gauge(vitals, LEAF, 6);
+  const stamina = gauge(vitals, LEAF, 6, false, '90%');
   const mind = createMindHud(g, vitals, (text: string) => say(text));
-  const reagent = pipRow(vitals, tr('hud.reagent'), 'diamond', '#8a8678'); // doses as diamonds, cartridges as rounds, each full or hollow (round 33)
-  const gun = pipRow(vitals, tr('hud.revolver'), 'round', '#8a8678'); // the cylinder's six and the spare rounds (round 22)
-  const counters = el('position:absolute;right:18px;bottom:14px;font-size:11px;letter-spacing:3px;text-align:right;opacity:.85', '', dim);
+  const reagent = pipRow(vitals, tr('hud.reagent'), 'diamond', '#9e8f6c'); // doses as diamonds, cartridges as rounds, each full or hollow (round 33)
+  const gun = pipRow(vitals, tr('hud.revolver'), 'round', '#a69e8c'); // the cylinder's six and the spare rounds (round 22)
+  const counters = el('position:absolute;right:18px;bottom:14px;font-size:11px;letter-spacing:3px;text-align:right;opacity:.88', '', dim);
   const insight = el('', '', counters);
-  const echoes = el('margin-top:1px', '', counters);
+  const echoes = el('margin-top:2px', '', counters);
   const reticle = el('position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;display:none', '', root);
   el(`position:absolute;inset:1px;border:1.5px solid ${BONE};transform:rotate(45deg);box-shadow:0 0 0 1px #000e,inset 0 0 0 1px #000b,0 0 7px #000d`, '', reticle);
   el(`position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:${PAPER};box-shadow:0 0 0 1px #000e`, '', reticle);
   const notice = el('position:absolute;left:0;right:0;top:64%;text-align:center;font-size:16px;letter-spacing:4px', '', root);
-  const prompt = el('position:absolute;left:50%;transform:translateX(-50%);bottom:60px;padding:4px 30px;white-space:nowrap;text-align:center;letter-spacing:2px;opacity:.92;display:none;background:linear-gradient(90deg,#07060900,#070609cc 18%,#070609cc 82%,#07060900)', '', root);
+  const prompt = el('position:absolute;left:50%;bottom:58px;display:flex;align-items:center;gap:8px;padding:6px 34px;white-space:nowrap;text-align:center;letter-spacing:2.2px;opacity:0;transform:translate(-50%,5px);transition:opacity .2s ease,transform .22s cubic-bezier(.16,.84,.3,1);background:linear-gradient(90deg,#07060b00,#07060bd8 18%,#07060bd8 82%,#07060b00)', '', root);
+  const promptKey = el('padding:1px 6px;font-size:11px;letter-spacing:1px;border:1px solid #9078bdcc;color:#ece9e2;background:#09070fcc;box-shadow:0 0 8px #9078bd44;display:none', '', prompt);
+  const promptMain = el('', '', prompt);
+  const promptCall = el('color:#8fcf9d;font-size:12px;letter-spacing:1.6px', '', prompt);
   const heard = el('position:absolute;left:0;right:0;bottom:96px;padding:0 14%;text-align:center;font-style:italic;line-height:1.5;font-size:calc(var(--caption, 1) * 1em);letter-spacing:1px;opacity:0;text-shadow:0 0 6px #000,0 0 2px #000', '', root); // what someone near says to themselves (round 34)
   let heardAt = -Infinity;
   document.body.append(root);
@@ -257,9 +260,22 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const mountShown = mountKey !== '' && now < mountTipUntil;
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
-      const promptText = gate ? `${tr('hud.gateLeads', { name: story(gate.leads) })}${threatWords(gateGrade(g, gate.id))}` : mountShown && (mounted || (!act && !near)) ? mountLine : act ? `${e} · ${act.label}` : near ? `${e} · ${verb} ${story(near.name)}${near.kind === 'sign' ? restWhy(near.id) : near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}` : '';
-      setText(prompt, promptText);
-      setStyle(prompt, 'display', promptText ? 'block' : 'none');
+      const [keyText, mainText, callText] = gate
+        ? ['', `${tr('hud.gateLeads', { name: story(gate.leads) })}${threatWords(gateGrade(g, gate.id))}`, '']
+        : mountShown && (mounted || (!act && !near))
+          ? ['', mountLine, '']
+          : act
+            ? [e, act.label, '']
+            : near
+              ? [e, `${verb} ${story(near.name)}${near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}`, near.kind === 'sign' ? restWhy(near.id) : '']
+              : ['', '', ''];
+      setText(promptKey, keyText);
+      setStyle(promptKey, 'display', keyText ? 'inline-block' : 'none');
+      setText(promptMain, mainText);
+      setText(promptCall, callText);
+      const showPrompt = mainText !== '';
+      setStyle(prompt, 'opacity', showPrompt ? '0.96' : '0');
+      prompt.style.transform = showPrompt ? 'translate(-50%,0)' : 'translate(-50%,5px)';
       bosses.update();
       foes.update(camera, canvas);
       questSigns.update(camera, canvas);

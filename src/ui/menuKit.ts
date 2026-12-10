@@ -28,6 +28,7 @@ export interface Page {
   pad?: (pad: PadReading) => void; // reads the pad each frame while it is open
   tab?: (by: 1 | -1) => void; // PageUp / PageDown, or the pad's bumpers: the neighbouring tab
   focus?: number; // the choice the focus begins on when it is first opened (else the first)
+  wide?: number; // optional panel max-width in px (defaults to 594 for standard menus)
   redraw?: () => void; // set by the screen that shows it: draws it again, keeping the focus
 }
 
@@ -37,6 +38,8 @@ export interface Screen {
   show(page: Page): void;
   /** The skin's mist stirs and settles, as when a page changes (the intro stirs it between its cards). */
   stir(holdMs?: number): void;
+  /** Sends a subtle luminous mist & mote shimmer outward (on level-up, reinforcement, or rest). */
+  pulse(): void;
   /** Closes it: the mist rolls off and the words dissolve (unless `instant`, or the player asked for no motion). */
   close(instant?: boolean): void;
   /** Called once the screen has closed (round 29: the Elder Sign's menu lets the investigator rise). */
@@ -113,17 +116,17 @@ export const LIFT_ROOM = `padding:${LIFT + 2}px 0`;
  */
 function bring(panel: HTMLElement, ghost: HTMLElement | null, tab: boolean): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void ghost?.remove();
-  const ease = 'cubic-bezier(.2,.7,.25,1)';
+  const ease = 'cubic-bezier(.16,.84,.3,1)';
   if (ghost) { // the words being left dissolve where they stand, into the mist: a blur and a thinning, a little lifted (round 45: they slid sideways)
     const base = ghost.style.transform === 'none' ? '' : ghost.style.transform;
-    ghost.animate([{ opacity: 1, filter: 'blur(0)', transform: `${base} translateY(0)` }, { opacity: 0, filter: 'blur(9px)', transform: `${base} translateY(-5px)` }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(() => ghost.remove(), 340); // (not by the animation's end: a page changed again in between must not leave a copy behind)
+    ghost.animate([{ opacity: 1, filter: 'blur(0)', transform: `${base} translateY(0)` }, { opacity: 0, filter: 'blur(8px)', transform: `${base} translateY(-5px)` }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => ghost.remove(), 290); // (not by the animation's end: a page changed again in between must not leave a copy behind)
   }
   const parts = tab ? [...panel.querySelectorAll<HTMLElement>(':scope > .scroll')] : [...panel.children].filter((c): c is HTMLElement => c instanceof HTMLElement);
   parts.forEach((part, i) =>
     part.animate(
-      [{ opacity: 0, filter: 'blur(9px)', transform: `translateY(${tab ? LIFT : LIFT - 2}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
-      { duration: tab ? 170 : 420, delay: tab ? 0 : 130 + Math.min(i, 6) * 45, easing: ease, fill: 'backwards' }, // each part gathers a moment after the one above, as the old words are going
+      [{ opacity: 0, filter: 'blur(7px)', transform: `translateY(${tab ? LIFT : LIFT - 2}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+      { duration: tab ? 180 : 360, delay: tab ? 0 : 95 + Math.min(i, 6) * 38, easing: ease, fill: 'backwards' }, // each part gathers a moment after the one above, as the old words are going
     ),
   );
 }
@@ -254,11 +257,14 @@ function startOnce(): void {
 
 /** A screen at stacking level `z`; `panelCss` places and styles its panel. `keepLock`: the mouse stays captured while it is open (a talk, which is read and answered by key: round 31, so leaving one needs no click to look about again). `look`: another skin for a standard panel (a note's burnt paper). */
 export function createScreen(z: number, backdrop = '#050506dd', panelCss?: string, scaled = true, keepLock = false, look?: Skin): Screen {
-  const skin = look ?? (panelCss === undefined && scaled ? SKIN : null); // the standard panel takes the menus' skin (menuSkin.ts); one with its own look does not
+  const custom = panelCss !== undefined;
+  const skin = look ?? (!custom && scaled ? SKIN : null); // the standard panel takes the menus' skin (menuSkin.ts); one with its own look does not
+  const defaultWidth = scaled ? 'min(594px,92%)' : 'min(594px,92vw)';
+  const blur = backdrop !== 'transparent' && backdrop !== '#000' ? 'blur(2.5px)' : 'none';
   panelCss ??= `left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(594px,92vw);max-height:${skin ? (skin.maxVh ?? 95) : 90}vh;overflow:auto;${skin ? `padding:${skin.pad}` : frame()}`;
   startOnce();
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};font:14px/1.45 ${SERIF};color:${INK}`;
+  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:14px/1.45 ${SERIF};color:${INK}`;
   const layer = document.createElement('div'); // the panel's world, scaled with the UI (its vw and vh become shares of it)
   layer.style.cssText = scaled ? SCALED_LAYER : 'position:absolute;inset:0';
   const panel = document.createElement('div');
@@ -295,6 +301,8 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
     root.style.pointerEvents = '';
     root.style.transition = '';
     root.style.backgroundColor = backdrop;
+    root.style.backdropFilter = blur;
+    root.style.setProperty('-webkit-backdrop-filter', blur);
     if (hide) {
       root.style.display = 'none';
       skinned?.close();
@@ -306,6 +314,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
     },
     root,
     stir: (holdMs) => skinned?.stir(holdMs),
+    pulse: () => skinned?.pulse(),
     show(page) {
       const same = entry?.page === page;
       const fresh = !same && !memory.has(page); // a page first opened is read from its top
@@ -315,6 +324,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
       const tabbed = tabJustChanged();
       const change = entry !== null && !same && !tabbed;
       const ghost = change ? leave(layer, panel) : null; // the page being left, to drift away over the new one
+      if (!custom) panel.style.width = page.wide ? `min(${page.wide}px,${scaled ? '94%' : '94vw'})` : defaultWidth;
       panel.replaceChildren();
       page.build(panel);
       if (entry && (!same || tabbed)) bring(panel, ghost, tabbed); // another page, or another tab: it comes in (round 38)
@@ -342,8 +352,10 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
       if (skinned && !instant && !matchMedia('(prefers-reduced-motion: reduce)').matches) { // it goes the way it came (round 45), over the game that is already let back in
         root.inert = true;
         root.style.pointerEvents = 'none';
-        root.style.transition = 'background-color 800ms ease';
+        root.style.transition = 'background-color 560ms ease, backdrop-filter 560ms ease';
         root.style.backgroundColor = 'transparent';
+        root.style.backdropFilter = 'blur(0px)';
+        root.style.setProperty('-webkit-backdrop-filter', 'blur(0px)');
         skinned.fade(() => unfade(true));
       } else unfade(true);
       if (!stack.length) {

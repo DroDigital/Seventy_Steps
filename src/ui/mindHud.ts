@@ -36,13 +36,13 @@ export function mendingInLight(g: Game): boolean {
 
 /** Builds the sanity bar and the band line into `vitals`; `say` shows a short notice. */
 export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) => void): MindHud {
-  const fill = gauge(vitals, BAND_COLOURS.lucid, 6);
+  const fill = gauge(vitals, BAND_COLOURS.lucid, 6, false, '82%');
   const frame = fill.parentElement!;
   const chip = el(`position:absolute;left:0;top:0;height:100%;width:100%;background:${MAGENTA}cc`, '', frame);
   frame.insertBefore(chip, fill);
   fill.style.position = 'relative';
   for (const floor of SANITY.bands) el(`position:absolute;left:${floor}%;top:-2px;bottom:-2px;width:1px;background:${BONE}99`, '', frame);
-  const line = el('display:flex;justify-content:space-between;letter-spacing:2px;font-size:10px;margin-top:1px', '', vitals);
+  const line = el('display:flex;justify-content:space-between;width:82%;letter-spacing:2px;font-size:10px;margin-top:2px', '', vitals);
   const band = el('', '', line);
   const laudanum = el('opacity:.85', '', line);
   let chipPct = 100;
@@ -80,18 +80,19 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
       setStyle(chip, 'width', `${chipPct.toFixed(1)}%`);
       setStyle(chip, 'background', m.band === 'unmoored' ? `${BONE}cc` : `${MAGENTA}cc`);
       const jolt = Math.max(0, 1 - (now - joltAt) / (MIND_HUD.joltSeconds * 1000));
-      if (jolt > 0 || jolted) {
+      const strained = m.band === 'fractured' || m.band === 'unmoored';
+      if (jolt > 0 || jolted || strained) {
         frame.style.transform = jolt > 0 ? `translateX(${Math.round(Math.sin(now / 11) * 3 * jolt)}px)` : '';
-        frame.style.borderColor = jolt > 0 ? MAGENTA : `${BONE}55`;
-        frame.style.boxShadow = jolt > 0 ? `0 0 ${Math.round(8 * jolt)}px ${MAGENTA}` : '';
-        jolted = jolt > 0;
+        frame.style.borderColor = jolt > 0 ? MAGENTA : strained ? `${BAND_COLOURS[m.band]}cc` : `${BONE}55`;
+        frame.style.boxShadow = jolt > 0 ? `0 0 ${Math.round(9 * jolt)}px ${MAGENTA}` : strained ? `0 0 7px ${BAND_COLOURS[m.band]}55` : '';
+        jolted = jolt > 0 || strained;
       }
       setText(band, `${t(`mind.${m.band}` as Key)} ${Math.ceil(m.sanity)}${mendingInLight(g) ? ' ▲' : ''}`);
       setStyle(band, 'color', BAND_COLOURS[m.band]);
       const call = callsForLaudanum(g);
       setText(laudanum, `${call ? `${glyph('item').toUpperCase()} · ` : ''}${t('mind.laudanum', { n: g.player.laudanum })}`);
-      setStyle(laudanum, 'color', call ? '#d26a9d' : BONE);
-      setStyle(laudanum, 'opacity', call ? (0.85 + 0.15 * Math.sin(now / 260)).toFixed(2) : '0.85');
+      setStyle(laudanum, 'color', call ? '#e078ad' : BONE);
+      setStyle(laudanum, 'opacity', call ? (0.82 + 0.18 * Math.sin(now / 260)).toFixed(2) : '0.85');
     },
   };
 }

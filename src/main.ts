@@ -99,6 +99,7 @@ import { createMapScreen } from './ui/mapScreen';
 import { noteLockAsked, noteLockRefused } from './core/mouseLock';
 import { menuOpen, onMenusClear } from './ui/menuKit';
 import { createPauseMenu } from './ui/pauseMenu';
+import { readPauseLedger } from './ui/pauseLedger';
 import { createDialogue } from './ui/dialogue';
 import { showIntro, type Intro } from './ui/intro';
 import { journalPage } from './ui/journal';
@@ -229,6 +230,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     news: () => newFinds(game),
     achievements: opts.arena ? undefined : (back) => achievementsPage(store, back),
     coop: (back) => coopPage(game, coop, back), // local co-op (2026-11-30): a companion on a second controller
+    ledger: () => readPauseLedger(game),
     quit: () => void veil.cover('', 0.8).then(() => (location.href = location.pathname)),
     held: () => building || cinema.active || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause
   });

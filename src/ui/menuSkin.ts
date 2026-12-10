@@ -9,8 +9,8 @@
 import { mist } from './skins/mist';
 
 export interface SkinArt {
-  /** Draws the art for `ms` since the screen opened; (0,0) is the panel's top left, and the art may reach `bleed` past it. `open` is 0 to 1 over the opening; `stir` (0 to 1) is a page changing: it swells and settles smoothly, never in a step. */
-  draw(ctx: CanvasRenderingContext2D, ms: number, open: number, stir: number): void;
+  /** Draws the art for `ms` since the screen opened; (0,0) is the panel's top left, and the art may reach `bleed` past it. `open` is 0 to 1 over the opening; `stir` (0 to 1) is a page changing: it swells and settles smoothly, never in a step; `pulse` (0 to 1) is a ritual shimmer on upgrade or rest. */
+  draw(ctx: CanvasRenderingContext2D, ms: number, open: number, stir: number, pulse?: number): void;
   /** Sets how the words come in at `open` (0 to 1): styles on the panel, whose resting transform is `base`. */
   words(panel: HTMLElement, open: number, base: string): void;
 }
@@ -30,11 +30,12 @@ export interface Skin {
 export const SKIN: Skin = mist;
 
 export const BASE = 'translate(-50%,-50%)'; // the panel's resting transform (menuKit's panelCss)
-const FPS = 30;
-const CLOSE_MS = 800; // how long the mist takes to roll away and the words to dissolve when a screen closes (its opening, played backwards)
-const STIR_MS = 350; // how long a surge is held at its height when it is not told to hold longer
-const STIR_RISE = 0.18; // seconds (time constant) it takes to swell
-const STIR_FALL = 0.35; // and to settle
+const FPS = 60;
+const CLOSE_MS = 560; // how long the mist takes to roll away and the words to dissolve when a screen closes (its opening, played backwards)
+const STIR_MS = 320; // how long a surge is held at its height when it is not told to hold longer
+const STIR_RISE = 0.14; // seconds (time constant) it takes to swell
+const STIR_FALL = 0.3; // and to settle
+const PULSE_MS = 720; // duration of a ritual shimmer wave on level-up, reinforcement, or attunement
 
 export interface Attached {
   /** The screen opens: the skin plays its opening. */
@@ -45,6 +46,8 @@ export interface Attached {
   fade(done: () => void): void;
   /** A page changes: the art swells and settles (held at its height for `holdMs` first, for a change that takes longer: the intro's cards). */
   stir(holdMs?: number): void;
+  /** Sends a luminous mist & mote shimmer outward (level-up, reinforcement, relic attunement, rest). */
+  pulse(): void;
   /** The panel's size or contents changed. */
   fit(): void;
   /** For a script: the art as it is `ms` after opening (and still). */
@@ -63,13 +66,20 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
   canvas.style.cssText = 'position:absolute;pointer-events:none';
   layer.insertBefore(canvas, panel);
   const ctx = canvas.getContext('2d')!;
+  const useRaf = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
   let art: SkinArt | null = null;
   let size = '';
-  let [t0, timer, still, stirUntil] = [0, 0, -1, -1e9];
+  let [t0, timer, rafId, still, stirUntil, pulseAt] = [0, 0, 0, -1, -1e9, -1e9];
   let [stirLevel, stirAt] = [0, 0]; // how far it has swelled, eased toward its goal each frame: a surge that began in a step moved every bank of mist at once
   let ratio = 1;
   let [closeAt, closed] = [-1, null as (() => void) | null]; // when the closing fade began, and what is done at its end
 
+  const stopLoop = (): void => {
+    clearTimeout(timer);
+    timer = 0;
+    if (rafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(rafId);
+    rafId = 0;
+  };
   const elapsed = (): number => (still >= 0 ? still : performance.now() - t0);
   const frame = (): void => {
     if (!art) return;
@@ -83,17 +93,20 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
     const goal = now < stirUntil ? 1 : 0;
     stirLevel = stirStep(stirLevel, goal, dt);
     const stir = stirLevel * stirLevel * (3 - 2 * stirLevel); // smoothstep: no kink at either end
-    art.draw(ctx, ms, open, stir);
+    const pulseAge = now - pulseAt;
+    const pulse = pulseAge >= 0 && pulseAge < PULSE_MS ? 1 - pulseAge / PULSE_MS : 0;
+    art.draw(ctx, ms, open, stir, pulse);
     art.words(panel, open, BASE);
     if (closeAt >= 0 && open <= 0) {
       const end = closed;
       [closeAt, closed] = [-1, null];
-      clearTimeout(timer);
+      stopLoop();
       end?.();
     }
   };
   const loop = (): void => {
-    timer = window.setTimeout(loop, 1000 / FPS); // (set first: a fade that ends inside the frame clears it, where it had been set again after the clear and ran on, hidden, for good)
+    if (useRaf) rafId = window.requestAnimationFrame(loop);
+    else timer = window.setTimeout(loop, 1000 / FPS); // (set first: a fade that ends inside the frame clears it, where it had been set again after the clear and ran on, hidden, for good)
     frame();
   };
   const fit = (): void => {
@@ -115,7 +128,7 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
       [closeAt, closed] = [-1, null];
       [t0, still] = [performance.now(), -1];
       fit();
-      clearTimeout(timer);
+      stopLoop();
       loop();
     },
     fade(done) {
@@ -123,16 +136,20 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
     },
     close() {
       [closeAt, closed] = [-1, null];
-      clearTimeout(timer);
+      stopLoop();
       panel.style.cssText = panel.style.cssText.replace(/(?:opacity|clip-path|filter):[^;]*;?/g, '');
       panel.style.transform = BASE;
     },
     stir(holdMs = STIR_MS) {
       stirUntil = Math.max(stirUntil, performance.now() + holdMs); // (another while one is on goes on from where it is: no restart)
     },
+    pulse() {
+      pulseAt = performance.now();
+      stirUntil = Math.max(stirUntil, pulseAt + 260);
+    },
     fit,
     seek(ms) {
-      clearTimeout(timer);
+      stopLoop();
       still = ms;
       fit();
     },
