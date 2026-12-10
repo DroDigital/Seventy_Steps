@@ -19,7 +19,7 @@ import { briefLine, distanceWords } from './questBrief';
 const READ_MS = 250; // how often the lead is asked for again
 const NEW_MS = 9000; // how long a quest or a stage that is new stands out
 const HERE = 9; // metres from the place within which the pointer gives way to a word
-const RESTING = 0.72; // the opacity of a tracker at rest
+const RESTING = 0.78; // the opacity of a tracker at rest
 
 export interface QuestTracker {
   update(): void;
@@ -34,11 +34,13 @@ export function pointerAngle(from: XZ, to: XZ, yaw: number): number {
 /** `shown`: whether the HUD has the screen for it (no menu, not dying, the setting on). */
 /** `yaw`: how far the minimap's picture is turned (ui/minimap.ts `minimapYaw`), so the pointer agrees with it. */
 export function createQuestTracker(g: Game, root: HTMLElement, shown: () => boolean, yaw: () => number = () => g.camera.yaw): QuestTracker {
-  const box = el('position:absolute;right:16px;top:190px;width:228px;box-sizing:border-box;padding:6px 8px 6px 28px;text-align:right;opacity:0;transition:opacity .7s;background:linear-gradient(90deg,transparent,#07060bcc 38%,#07060bdd)', '', root);
-  const title = el(`font-size:11.5px;font-weight:600;letter-spacing:2.6px;color:${GOLD};text-transform:uppercase;transition:color 1.2s`, '', box);
-  const rule = el(`height:1px;margin:4px 0 5px;transform-origin:right;transition:transform 1.2s;background:linear-gradient(270deg,${GOLD}cc,${GOLD}00)`, '', box);
+  const box = el('position:absolute;right:12px;top:194px;width:248px;box-sizing:border-box;padding:8px 10px 8px 34px;text-align:right;opacity:0;transition:opacity .7s;background:radial-gradient(ellipse 88% 92% at 86% 50%,rgba(6,5,10,.62) 0%,rgba(6,5,10,.26) 56%,rgba(6,5,10,0) 100%)', '', root);
+  const title = el(`font-size:11px;letter-spacing:2.2px;color:${GOLD};text-transform:uppercase;transition:color 1.2s;-webkit-text-stroke:.18px currentColor`, '', box);
+  const ruleWrap = el('display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:4px 0 5px', '', box);
+  const rule = el(`flex:1;height:1px;transform-origin:right;transition:transform 1.2s;background:linear-gradient(270deg,${GOLD}ee,${GOLD}00)`, '', ruleWrap);
+  el(`width:4px;height:4px;flex:none;transform:rotate(45deg);background:${GOLD}38;border:1px solid ${GOLD}cc`, '', ruleWrap);
   const line = el(`font-size:13.5px;line-height:1.4;letter-spacing:.25px;color:${PAPER}`, '', box);
-  const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:3px;font-size:11px;font-weight:600;letter-spacing:1.6px;color:${BONE};opacity:.86`, '', box);
+  const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;letter-spacing:.5px;color:${BONE};opacity:.86`, '', box);
   const arrow = el(`width:8px;height:9px;background:${GOLD};clip-path:polygon(100% 50%,0 0,22% 50%,0 100%)`, '', where);
   const away = el('', '', where);
   let [key, since, readAt, at]: [string, number, number, XZ | null] = ['', 0, -Infinity, null];

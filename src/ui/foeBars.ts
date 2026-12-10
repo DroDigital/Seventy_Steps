@@ -34,12 +34,12 @@ interface Slot {
 
 export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
   const slots: Slot[] = Array.from({ length: FOE_BARS.max }, () => {
-    const root = el('position:absolute;min-width:74px;transform:translateX(-50%);text-align:center;display:none;font-size:10px;letter-spacing:1px;text-shadow:0 0 2px #000', '', parent); // as wide as its name, about its middle (round 32: a long name ran off to the right of its bar)
-    const name = el('white-space:nowrap;overflow:visible;opacity:.85', '', root);
-    const frame = el(`position:relative;height:5px;margin-top:1px;border:1px solid ${BONE}66;background:#000c`, '', root); // five pixels, in the player's own red (round 32: three, in rust)
-    const chip = el(`position:absolute;left:0;top:0;height:100%;background:${BONE}99`, '', frame);
-    const fill = el(`position:relative;height:100%;background:${BLOOD}`, '', frame);
-    const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:5px;font-size:12px;color:${BONE};white-space:nowrap`, '', root);
+    const root = el('position:absolute;min-width:78px;transform:translateX(-50%);text-align:center;display:none;font-size:10.5px;letter-spacing:.7px;text-shadow:0 1px 2px #000,0 0 4px #000', '', parent); // as wide as its name, about its middle (round 32: a long name ran off to the right of its bar)
+    const name = el('white-space:nowrap;overflow:visible;color:#ebe3d0;opacity:.9', '', root);
+    const frame = el('position:relative;height:5px;margin-top:2px;border:1px solid rgba(168,147,95,.55);background:#07060be6;box-shadow:0 1px 4px #000c', '', root); // five pixels, brass-trimmed to match player vials
+    const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.48)', '', frame);
+    const fill = el(`position:relative;height:100%;background:linear-gradient(180deg,#d15748,${BLOOD})`, '', frame);
+    const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:5px;font-size:12px;letter-spacing:.3px;color:${BONE};white-space:nowrap`, '', root);
     return { root, name, sum, chip, fill };
   });
   const v = new Vector3();

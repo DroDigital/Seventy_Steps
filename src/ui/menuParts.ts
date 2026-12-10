@@ -64,7 +64,7 @@ export const CSS = `
 [data-menu] .pause-stage{position:relative;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;width:100%;height:100%;padding:clamp(28px,5vh,56px) clamp(40px,6.5vw,96px)}
 [data-menu] .pause-left{width:min(320px,36vw);display:flex;flex-direction:column}
 [data-menu] .pause-rail button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0;padding:8px 28px 8px 34px;text-align:left;font-size:16px;letter-spacing:.7px;color:${INK}dc}
-[data-menu] .pause-rail button.primary{font-size:19.5px;font-weight:600;letter-spacing:1.4px;color:${BRIGHT}f2;padding-top:10px;padding-bottom:10px}
+[data-menu] .pause-rail button.primary{font-size:19.5px;letter-spacing:1.4px;color:${BRIGHT}f2;-webkit-text-stroke:.26px currentColor;padding-top:10px;padding-bottom:10px}
 [data-menu] .pause-rail button.secondary{font-size:14px;letter-spacing:.55px;color:${INK}b0;padding-top:6px;padding-bottom:6px}
 [data-menu] .pause-rail button::before{left:14px}
 [data-menu] .pause-rail button::after{display:none}
@@ -132,13 +132,13 @@ export function el<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, t
 }
 
 /** A page's section: small capitals in old brass over a hair rule (an empty one is the rule alone, before a closing button). */
-export const heading = (parent: HTMLElement, text: string): HTMLDivElement => el(parent, 'div', text, `margin:16px 0 6px;padding-bottom:3px;font-weight:600;letter-spacing:2.6px;font-size:11.5px;color:${ACCENT};text-transform:uppercase;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1`);
+export const heading = (parent: HTMLElement, text: string): HTMLDivElement => el(parent, 'div', text, `margin:16px 0 6px;padding-bottom:3px;letter-spacing:2.4px;font-size:11.5px;color:${ACCENT};text-transform:uppercase;-webkit-text-stroke:.18px currentColor;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1`);
 
 /** A page's title: its name in pale capitals and a hair rule with a small lozenge, no more. */
 export function title(parent: HTMLElement, text: string): HTMLDivElement {
   const box = el(parent, 'div', '', 'margin:0 0 14px;text-align:center');
   box.dataset.pin = ''; // stays put above a scrolling body (footer)
-  el(box, 'div', text, `padding-left:6px;font-size:19px;font-weight:600;letter-spacing:6px;color:${BRIGHT};text-shadow:0 1px 4px #000c,0 0 18px ${ACCENT}33`); // (the padding is the letter-spacing, which trails the last letter: without it the words stand half of it left of the middle, the rule under them)
+  el(box, 'div', text, `padding-left:6px;font-size:19px;letter-spacing:6px;color:${BRIGHT};-webkit-text-stroke:.26px currentColor;text-shadow:0 1px 4px #000c,0 0 18px ${ACCENT}33`); // (the padding is the letter-spacing, which trails the last letter: without it the words stand half of it left of the middle, the rule under them)
   const rule = el(box, 'div', '', 'display:flex;align-items:center;gap:8px;margin:8px 18px 0');
   el(rule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,transparent,${ACCENT}77)`);
   el(rule, 'span', '', `width:5px;height:5px;transform:rotate(45deg);border:1px solid ${ACCENT}`);

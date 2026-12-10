@@ -35,24 +35,24 @@ import { createRealmCards } from './realmCards';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
 import { DYING_MS } from './journeys';
-import { blend, BLOOD, BONE, el, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
+import { BONE, el, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
 import { bleeding } from '../systems/sanity';
 import { HEART } from '../render/feel';
 import type { MapPainter } from './mapPainter';
 import { menuOpen } from './menuKit';
 import { createHints } from './hints';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
-import { createTipCard } from './tipCard';
+import { createTipCard, HUD_KEYCAP_CSS } from './tipCard';
 import { createNoticeBoard } from './noticeFade';
-import { createMindHud, MAGENTA } from './mindHud';
+import { createMindHud, MAGENTA, mendingInLight } from './mindHud';
 import { createMinimap, minimapYaw } from './minimap';
 import { PICTURE_LAYER, uiScale } from './uiScale';
 import { mountUnlocked } from '../systems/mounts';
 import { signCalls, type SignCall } from '../systems/signCalls';
-import { createVitalsCluster } from './vitals';
+import { createVitalsCluster, HP_CALM, HP_HOT } from './vitals';
 
-const HOT = '#d2674f'; // the health bar at a stroke of the heart
 const MOUNT_TIP_MS = 5000; // the summon and ride lines leave; they are not a permanent prompt
+const cap = (s: string): string => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /** Notices for outcomes involving the player: [when the player dealt it, when the player took it]. */
 const NOTICES: Partial<Record<HitOutcome, readonly [dealt: Key | '', taken: Key | '']>> = {
@@ -84,7 +84,7 @@ export interface HudOptions {
 /** `held`: Echoes earned but still on their way to the investigator (render/echoFx.ts): the count rises as they land. */
 /** `tracker`: whether the quest tracker is asked for (Settings › Play). */
 export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainter, held: () => number = () => 0, tracker: () => boolean = () => true, opts: HudOptions = {}): Hud {
-  const root = el(`${PICTURE_LAYER};pointer-events:none;font:400 13.5px/1.45 ${SERIF};font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${BONE};text-shadow:0 0 3px #000,0 1px 2px #000c;z-index:1`); // drawn at the UI scale, in the period face (round 14); a dark halo on all of its words (round 38: INSIGHT and ECHOES vanished into a pale floor)
+  const root = el(`${PICTURE_LAYER};pointer-events:none;font:400 13.5px/1.45 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${BONE};text-shadow:0 1px 2px rgba(0,0,0,.92),0 0 6px rgba(0,0,0,.6);z-index:1`); // drawn at the UI scale, in the period face (round 14); a dark halo on all of its words (round 38: INSIGHT and ECHOES vanished into a pale floor)
   const dim = el('position:absolute;inset:0;transition:opacity .22s', '', root); // the quiet walk's layer: the bars, counters and map sink together (and fade behind open menus)
   const questLayer = el('position:absolute;inset:0', '', root); // the objective stays readable when the other HUD recedes
   const northUp = opts.northUp ?? (() => false);
@@ -92,7 +92,8 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const steps = createSteps(g); // before the hints: what a save loaded had been told already
   const hints = createHints(g);
   const vitals = createVitalsCluster(dim, tr('hud.reagent'), tr('hud.revolver'));
-  let chipPct = 100;
+  const initH = g.ecs.c.health.get(g.player.id);
+  let chipPct = initH ? (100 * initH.hp) / (initH.max || 1) : 100;
   let chipHold = 0;
   const mind = createMindHud(g, vitals.barsHost, (text: string) => say(text), {
     fill: vitals.sanity,
@@ -100,25 +101,42 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     chip: vitals.sanityChip,
     line: vitals.mindLine,
   });
-  const counters = el('position:absolute;right:18px;bottom:14px;font-size:11.5px;font-weight:600;letter-spacing:2.4px;text-align:right;opacity:.94', '', dim);
-  const insight = el('', '', counters);
-  const echoes = el('margin-top:3px', '', counters);
+  const counters = el('position:absolute;right:14px;bottom:10px;padding:10px 8px 6px 34px;text-align:right;background:radial-gradient(ellipse 90% 90% at 84% 72%,rgba(5,4,9,.56) 0%,rgba(5,4,9,.2) 58%,rgba(5,4,9,0) 100%)', '', dim);
+  const makeCounter = (glyphChar: string, glyphCol: string, valCol: string): { label: HTMLSpanElement; value: HTMLSpanElement; extra: HTMLSpanElement } => {
+    const row = el('display:flex;justify-content:flex-end;align-items:baseline;gap:7px;margin-top:2px', '', counters);
+    el(`font-size:9px;color:${glyphCol};opacity:.85`, glyphChar, row);
+    const label = document.createElement('span');
+    label.style.cssText = 'font-size:10.5px;letter-spacing:1.8px;color:#cfc6b0cc';
+    const value = document.createElement('span');
+    value.style.cssText = `font-size:15px;letter-spacing:.4px;color:${valCol};-webkit-text-stroke:.24px currentColor`;
+    const extra = document.createElement('span');
+    extra.style.cssText = 'font-size:10px;color:#9cd8a9;margin-left:-2px;display:none';
+    row.append(label, value, extra);
+    return { label, value, extra };
+  };
+  const insightRow = makeCounter('◈', '#a98fd6', '#d8cbf0');
+  const echoesRow = makeCounter('✦', GOLD, '#f2ead9');
   const reticle = el('position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;display:none', '', root);
   el(`position:absolute;inset:1px;border:1.5px solid ${BONE};transform:rotate(45deg);box-shadow:0 0 0 1px #000e,inset 0 0 0 1px #000b,0 0 7px #000d`, '', reticle);
   el(`position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:${PAPER};box-shadow:0 0 0 1px #000e`, '', reticle);
-  const notice = el('position:absolute;left:50%;top:66%;padding:7px 64px;max-width:min(680px,86vw);text-align:center;font-size:14.5px;letter-spacing:2px;color:#e6decb;background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.62) 22%,rgba(6,5,10,.62) 78%,rgba(6,5,10,0));text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.85);opacity:0;transform:translate(-50%,0)', '', root);
-  const prompt = el('position:absolute;left:50%;bottom:54px;display:flex;align-items:center;justify-content:center;gap:10px;min-width:340px;padding:8px 88px;white-space:nowrap;text-align:center;font-size:13.5px;letter-spacing:1.5px;color:#ded6c2;opacity:0;transform:translate(-50%,4px);transition:opacity .26s ease,transform .28s cubic-bezier(.16,.84,.3,1);background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.68) 24%,rgba(6,5,10,.68) 76%,rgba(6,5,10,0))', '', root);
-  const promptKey = el('padding:1px 7px;font-size:11px;font-weight:600;letter-spacing:1px;border:1px solid rgba(217,208,184,.36);color:#ede7d8;background:rgba(8,7,13,.56);display:none', '', prompt);
-  const promptMain = el('opacity:.92', '', prompt);
-  const promptCall = el('color:#b8a3dc;font-size:10px;letter-spacing:1px;opacity:.78', '', prompt);
-  const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.6px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
+  const notice = el('position:absolute;left:50%;top:65%;padding:8px 72px;max-width:min(680px,86vw);text-align:center;font-size:14.5px;letter-spacing:1.6px;color:#eae2cf;background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.64) 22%,rgba(6,5,10,.64) 78%,rgba(6,5,10,0));text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.85);opacity:0;transform:translate(-50%,0)', '', root);
+  el(`position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}4d 50%,transparent)`, '', notice);
+  el(`position:absolute;left:18%;right:18%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}36 50%,transparent)`, '', notice);
+  const noticeText = el('', '', notice);
+  const prompt = el('position:absolute;left:50%;bottom:48px;display:flex;align-items:center;justify-content:center;gap:10px;min-width:340px;padding:9px 92px;white-space:nowrap;text-align:center;font-size:13.5px;letter-spacing:1.1px;color:#e5ddc9;opacity:0;transform:translate(-50%,4px);transition:opacity .26s ease,transform .28s cubic-bezier(.16,.84,.3,1);background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.66) 24%,rgba(6,5,10,.66) 76%,rgba(6,5,10,0))', '', root);
+  el(`position:absolute;left:18%;right:18%;top:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}3a 50%,transparent)`, '', prompt);
+  el(`position:absolute;left:22%;right:22%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}26 50%,transparent)`, '', prompt);
+  const promptKey = el(`${HUD_KEYCAP_CSS};display:none`, '', prompt);
+  const promptMain = el('opacity:.94', '', prompt);
+  const promptCall = el('color:#c2ade6;font-size:10px;text-shadow:0 0 8px rgba(176,144,232,.75);opacity:.88', '', prompt);
+  const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.5px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
   let heardAt = -Infinity;
   document.body.append(root);
 
   let mountTip = '';
   let mountTipUntil = 0;
   let dying = false; // from UNMADE until the next waking: nothing else is written on the screen (round 54)
-  const board = createNoticeBoard((text) => (notice.textContent = fill(text, true))); // a notice may name a button: {pause}
+  const board = createNoticeBoard((text) => (noticeText.textContent = fill(text, true))); // a notice may name a button: {pause}
   const say = (text: string): void => {
     if (!dying) board.say(text, performance.now());
   };
@@ -223,9 +241,11 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const hpRatio = h.hp / (h.max || 1);
       const stRatio = s.value / (s.max || 1);
       const isBleeding = bleeding(g);
-      vitals.setStates(hpRatio, stRatio, g.mind.band, isBleeding);
+      vitals.setStates(hpRatio, stRatio, g.mind.band, isBleeding, mendingInLight(g));
       setStyle(vitals.hp, 'width', percent(h.hp, h.max));
-      setStyle(vitals.hp, 'background', HEART.swell > 0.02 ? blend(BLOOD, HOT, Math.min(1, HEART.swell * (0.4 + 0.6 * HEART.need))) : BLOOD); // near death the bar throbs with the heart (round 23)
+      const swell = HEART.swell > 0.02 ? Math.min(1, HEART.swell * (0.4 + 0.6 * HEART.need)) : 0;
+      setStyle(vitals.hp, 'background', swell > 0.45 ? HP_HOT : HP_CALM);
+      vitals.hp.style.filter = swell > 0 ? `brightness(${(1 + swell * 0.24).toFixed(2)})` : '';
       const now0 = performance.now();
       const pct = (100 * h.hp) / h.max;
       if (pct >= chipPct) chipPct = pct;
@@ -243,13 +263,17 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       vitals.gun.set(g.player.ammo, GUN.chamber);
       setText(vitals.gun.after, `· ${g.player.rounds}`);
       setStyle(vitals.gun.after, 'color', g.player.ammo === 0 ? '#d86e5c' : BONE); // dry: it reddens
-      setText(insight, tr('hud.insight', { n: g.mind.insight }));
+      setText(insightRow.label, tr('hud.insight', { n: '' }).trim());
+      setText(insightRow.value, String(g.mind.insight));
       const ready = LEVEL_IDS.some((id) => canLevel(g, id)); // a level within reach: rest at an Elder Sign
-      setText(echoes, `${tr('hud.echoes', { n: Math.max(0, g.player.echoes - held()) })}${ready ? '  ▲' : ''}`);
+      setText(echoesRow.label, tr('hud.echoes', { n: '' }).trim());
+      setText(echoesRow.value, String(Math.max(0, g.player.echoes - held())));
+      setText(echoesRow.extra, ready ? '▲' : '');
+      setStyle(echoesRow.extra, 'display', ready ? 'inline' : 'none');
       const now = performance.now();
       board.step(now);
       const mot = board.motion(now);
-      setStyle(notice, 'opacity', (mot.opacity * 0.88).toFixed(2));
+      setStyle(notice, 'opacity', (mot.opacity * 0.9).toFixed(2));
       if (mot.opacity > 0.005) {
         const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         notice.style.filter = reduced || mot.blur < 0.1 ? 'none' : `blur(${mot.blur.toFixed(1)}px)`;
@@ -259,7 +283,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setStyle(heard, 'opacity', String(Math.min(1, Math.max(0, Math.min(age / 500, left / 1500))).toFixed(2)));
       const act = fightAction(g);
       const near = interactable(g);
-      const verb = tr(near?.kind === 'npc' ? 'hud.talkTo' : near?.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough');
+      const verb = cap(tr(near?.kind === 'npc' ? 'hud.talkTo' : near?.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough'));
       const e = glyph('interact');
       const mounted = g.player.mount.active;
       const mountKey = mounted ? mounted : mountUnlocked(g) && !(tipsOn() && tipWaiting(steps, 'mount')) ? `summon:${g.player.mount.selected}` : ''; // the first steps' card teaches the summons first
@@ -273,17 +297,18 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
         : mountShown && (mounted || (!act && !near))
           ? ['', mountLine, '']
           : act
-            ? [e, act.label, '']
+            ? [e, cap(act.label), '']
             : near
               ? [e, `${verb} ${story(near.name)}${near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}`, near.kind === 'sign' ? restMark(near.id) : '']
               : ['', '', ''];
       setText(promptKey, keyText);
-      setStyle(promptKey, 'display', keyText ? 'inline-block' : 'none');
+      setStyle(promptKey, 'display', keyText ? 'inline-flex' : 'none');
       setText(promptMain, mainText);
       setText(promptCall, callText);
       setStyle(promptCall, 'display', callText ? 'inline-block' : 'none');
+      if (callText) setStyle(promptCall, 'opacity', (0.68 + 0.28 * Math.sin(now / 520)).toFixed(2));
       const showPrompt = mainText !== '';
-      setStyle(prompt, 'opacity', showPrompt ? '0.88' : '0');
+      setStyle(prompt, 'opacity', showPrompt ? '0.92' : '0');
       prompt.style.transform = showPrompt ? 'translate(-50%,0)' : 'translate(-50%,4px)';
       bosses.update();
       foes.update(camera, canvas);

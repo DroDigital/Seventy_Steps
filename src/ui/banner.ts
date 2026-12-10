@@ -62,11 +62,11 @@ type Args = Parameters<Banner['show']>;
 
 export function createBanner(): Banner {
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;left:0;right:0;pointer-events:none;text-align:center;opacity:0;font-family:${SERIF};-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
+  root.style.cssText = `position:fixed;left:0;right:0;pointer-events:none;text-align:center;opacity:0;font-family:${SERIF};font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
   const veil = document.createElement('div');
   veil.style.cssText = 'position:relative;display:inline-block;max-width:min(780px,90vw);padding:calc(10px * var(--ui,1)) calc(52px * var(--ui,1))';
   const words = document.createElement('div');
-  words.style.cssText = 'font-weight:600;text-shadow:0 0 18px #000,0 1px 4px #000;white-space:nowrap;min-height:1.15em';
+  words.style.cssText = 'text-shadow:0 0 18px #000,0 1px 4px #000;-webkit-text-stroke:.28px currentColor;white-space:nowrap;min-height:1.15em';
   const ruleWrap = document.createElement('div');
   ruleWrap.style.cssText = `display:none;align-items:center;justify-content:center;gap:8px;margin:calc(9px * var(--ui, 1)) auto 0;width:min(calc(${INK.rule.width}px * var(--ui, 1)), 66vw)`;
   const ruleL = document.createElement('span');
@@ -77,9 +77,9 @@ export function createBanner(): Banner {
   ruleR.style.cssText = 'flex:1;height:1px';
   ruleWrap.append(ruleL, ruleMid, ruleR);
   const sub = document.createElement('div');
-  sub.style.cssText = `font-size:calc(12.5px * var(--ui, 1));font-weight:600;letter-spacing:.3em;color:${BONE};opacity:.86;margin-top:calc(7px * var(--ui, 1));text-shadow:0 0 8px #000,0 1px 2px #000`;
+  sub.style.cssText = `font-size:calc(12px * var(--ui, 1));letter-spacing:.28em;color:${BONE};opacity:.86;margin-top:calc(7px * var(--ui, 1));text-shadow:0 0 8px #000,0 1px 2px #000;-webkit-text-stroke:.18px currentColor`;
   const said = document.createElement('div');
-  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.88;max-width:min(660px,84vw);margin:calc(9px * var(--ui, 1)) auto 0;line-height:1.6;text-shadow:0 0 10px #000,0 1px 3px #000`;
+  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.88;max-width:min(660px,84vw);margin:calc(9px * var(--ui, 1)) auto 0;line-height:1.6;text-wrap:balance;text-shadow:0 0 10px #000,0 1px 3px #000`;
   veil.append(words, ruleWrap, sub, said);
   root.append(veil);
   document.body.append(root);

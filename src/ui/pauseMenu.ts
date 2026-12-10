@@ -106,7 +106,7 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
 
       // Left-anchored title directly crowning the navigation rail
       const head = el(left, 'div', '', 'margin:0 0 22px 14px');
-      el(head, 'div', t('pause.title'), `font-size:26px;font-weight:600;letter-spacing:8px;color:${BRIGHT};text-shadow:0 1px 4px #000c,0 0 22px ${ACCENT}44`);
+      el(head, 'div', t('pause.title'), `font-size:26px;letter-spacing:8px;color:${BRIGHT};-webkit-text-stroke:.32px currentColor;text-shadow:0 1px 4px #000c,0 0 22px ${ACCENT}44`);
       const rule = el(head, 'div', '', 'display:flex;align-items:center;gap:8px;margin-top:9px;width:214px');
       el(rule, 'span', '', `width:5px;height:5px;transform:rotate(45deg);border:1px solid ${ACCENT}`);
       el(rule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,${ACCENT}88,transparent)`);

@@ -22,11 +22,11 @@ export interface Pips {
 
 /** A row of `shape` pips after a small `label`; `after` is a text that follows them. */
 export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'round', fill: string): Pips & { label: HTMLDivElement; after: HTMLSpanElement } {
-  const row = el('display:flex;align-items:center;gap:6px;height:14px;margin-top:4px;font-size:10.5px;font-weight:600;letter-spacing:1.8px', '', parent);
-  const name = el('opacity:.88;width:82px;flex:none', label, row); // IM Fell English's REVOLVER fits cleanly with 600 weight
-  const holder = el('display:flex;gap:4px;align-items:center', '', row);
+  const row = el('display:flex;align-items:center;gap:7px;height:15px;margin-top:4px;font-size:10.5px;letter-spacing:1.4px', '', parent);
+  const name = el('opacity:.86;width:78px;flex:none;color:#d6cdb6', label, row);
+  const holder = el('display:flex;gap:5px;align-items:center', '', row);
   const after = document.createElement('span');
-  after.style.cssText = 'opacity:.92;font-size:10.5px;font-weight:600;letter-spacing:1px';
+  after.style.cssText = 'opacity:.92;font-size:11.5px;letter-spacing:.35px;margin-left:2px;-webkit-text-stroke:.18px currentColor';
   row.append(after);
   let made = -1;
   let marks: HTMLElement[] = [];
@@ -37,14 +37,13 @@ export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'r
       if (max !== made) {
         made = max;
         holder.replaceChildren();
-        marks = Array.from({ length: max }, () => el(`width:6px;height:6px;transition:background .18s,border-color .18s,box-shadow .18s;${shape === 'diamond' ? 'transform:rotate(45deg);' : 'border-radius:50%;'}box-shadow:0 0 0 1px #000`, '', holder));
+        marks = Array.from({ length: max }, () => el(`width:6.5px;height:6.5px;transition:background .18s,border-color .18s,box-shadow .18s;${shape === 'diamond' ? 'transform:rotate(45deg);' : 'border-radius:50%;'}box-sizing:border-box`, '', holder));
       }
       marks.forEach((m, i) => {
         const full = i < on;
-        m.style.background = full ? fill : 'transparent';
-        m.style.border = `1px solid ${full ? '#d8cca8' : `${BONE}66`}`;
-        m.style.boxShadow = full ? `0 0 0 1px #000,0 0 5px ${GOLD}44` : '0 0 0 1px #000';
-        m.style.boxSizing = 'border-box';
+        m.style.background = full ? `radial-gradient(circle at 35% 32%,#f3e7c8,${fill} 68%,#5c4c2e)` : 'rgba(6,5,10,.65)';
+        m.style.border = `1px solid ${full ? '#dfd2ad' : `${BONE}55`}`;
+        m.style.boxShadow = full ? `0 0 0 1px #000c,0 0 6px ${GOLD}48` : '0 0 0 1px #000b';
       });
     },
   };

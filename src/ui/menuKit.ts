@@ -265,7 +265,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
   panelCss ??= `left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(594px,92vw);max-height:${skin ? (skin.maxVh ?? 95) : 90}vh;overflow:auto;${skin ? `padding:${skin.pad}` : frame()}`;
   startOnce();
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:400 14.5px/1.5 ${SERIF};font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${INK}`;
+  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:400 14.5px/1.5 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${INK}`;
   const layer = document.createElement('div'); // the panel's world, scaled with the UI (its vw and vh become shares of it)
   layer.style.cssText = scaled ? SCALED_LAYER : 'position:absolute;inset:0';
   const panel = document.createElement('div');

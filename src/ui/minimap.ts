@@ -36,9 +36,9 @@ function drawDial(ctx: CanvasRenderingContext2D, yaw: number): void {
   const half = SIZE / 2;
   ctx.save();
   // Soft inner vignette so the circular frame seats cleanly over dark or snowy scenes
-  const vig = ctx.createRadialGradient(half, half, half * 0.62, half, half, half);
+  const vig = ctx.createRadialGradient(half, half, half * 0.58, half, half, half);
   vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(4,4,6,0.52)');
+  vig.addColorStop(1, 'rgba(4,4,8,0.58)');
   ctx.fillStyle = vig;
   ctx.beginPath();
   ctx.arc(half, half, half, 0, Math.PI * 2);
@@ -46,7 +46,7 @@ function drawDial(ctx: CanvasRenderingContext2D, yaw: number): void {
   // Inner brass hairline + 12 engraved compass ticks turning with the map
   ctx.translate(half, half);
   ctx.rotate(yaw);
-  ctx.strokeStyle = 'rgba(168,147,95,0.28)';
+  ctx.strokeStyle = 'rgba(168,147,95,0.32)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.arc(0, 0, half - 3.5, 0, Math.PI * 2);
@@ -54,9 +54,9 @@ function drawDial(ctx: CanvasRenderingContext2D, yaw: number): void {
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6;
     const major = i % 3 === 0;
-    const r0 = half - (major ? 8 : 5.5);
+    const r0 = half - (major ? 7.5 : 5);
     const r1 = half - 2;
-    ctx.strokeStyle = major ? 'rgba(217,208,184,0.48)' : 'rgba(168,147,95,0.28)';
+    ctx.strokeStyle = i === 0 ? 'rgba(218,196,136,0.75)' : major ? 'rgba(217,208,184,0.44)' : 'rgba(168,147,95,0.26)';
     ctx.beginPath();
     ctx.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0);
     ctx.lineTo(Math.sin(a) * r1, -Math.cos(a) * r1);
@@ -67,22 +67,27 @@ function drawDial(ctx: CanvasRenderingContext2D, yaw: number): void {
 
 /** `northUp`: whether Settings › Play › Minimap keeps north at the top. */
 export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, northUp: () => boolean = () => false): Minimap {
-  const frame = el(`position:absolute;right:16px;top:16px;width:${SIZE}px;height:${SIZE}px`, '', root);
+  const frame = el(`position:absolute;right:18px;top:16px;width:${SIZE}px;height:${SIZE}px`, '', root);
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [SIZE, SIZE];
-  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}aa;box-shadow:0 0 0 2px #000d,0 4px 16px #000c,0 0 12px ${GOLD}1f;opacity:.95`;
+  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}b5;box-shadow:0 0 0 2px #050408e6,0 0 0 3px ${GOLD}36,0 6px 20px #000d;opacity:.96`;
   frame.append(canvas);
-  const north = el(`position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font-size:10.5px;font-weight:600;color:${GOLD};text-shadow:0 0 4px #000,0 0 6px #000`, 'N', frame);
-  // The night's clock integrated as a delicate lunar arc hugging the lower compass rim (Obsidian Veil)
-  const arcPad = 14;
+  // N sits cleanly on the inner compass ring so it NEVER collides with the outer lunar watch arc below
+  const north = el(`position:absolute;left:50%;top:11px;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:rgba(7,6,11,.78);transform:translate(-50%,-50%);font-size:10px;color:#e5cf94;text-shadow:0 0 4px #000,0 1px 2px #000;-webkit-text-stroke:.2px currentColor;pointer-events:none`, 'N', frame);
+  // The night's clock integrated as a delicate lunar arc clearly separated below the outer brass bezel
+  const arcPad = 18;
   const arcSize = SIZE + arcPad * 2;
-  const arcR = SIZE / 2 + 8;
-  const [a0, a1] = [Math.PI * 0.78, Math.PI * 0.22]; // left-lower to right-lower rim
+  const arcR = SIZE / 2 + 10.5;
+  const [a0, a1] = [Math.PI * 0.78, Math.PI * 0.22];
   const arcWrap = el(`position:absolute;left:${-arcPad}px;top:${-arcPad}px;width:${arcSize}px;height:${arcSize}px;pointer-events:none`, '', frame);
   const [c0, sx, sy, ex, ey] = [arcSize / 2, arcSize / 2 + Math.cos(a0) * arcR, arcSize / 2 + Math.sin(a0) * arcR, arcSize / 2 + Math.cos(a1) * arcR, arcSize / 2 + Math.sin(a1) * arcR];
-  arcWrap.innerHTML = `<svg width="${arcSize}" height="${arcSize}" viewBox="0 0 ${arcSize} ${arcSize}" fill="none"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${arcR},${arcR} 0 0,0 ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="${BONE}4a" stroke-width="1" stroke-linecap="round"/></svg>`;
-  const moon = el('position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#efe8d4;box-shadow:inset -3px -1px 0 0 #0b0a0e,0 0 7px #efe8d488;opacity:.9', '', arcWrap);
-  const hour = el(`position:absolute;left:0;right:0;top:${SIZE + 16}px;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:2.2px;opacity:.82`, '', frame);
+  arcWrap.innerHTML = `<svg width="${arcSize}" height="${arcSize}" viewBox="0 0 ${arcSize} ${arcSize}" fill="none">
+    <path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${arcR},${arcR} 0 0,0 ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="${GOLD}" stroke-opacity=".46" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.5" fill="${GOLD}" fill-opacity=".6"/>
+    <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="1.5" fill="${GOLD}" fill-opacity=".6"/>
+  </svg>`;
+  const moon = el('position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f2ebda;box-shadow:inset -3px -1px 0 0 #0a0910,0 0 8px rgba(242,235,218,.7);opacity:.94', '', arcWrap);
+  const hour = el(`position:absolute;left:-14px;right:-14px;top:${SIZE + 18}px;padding:2px 0;text-align:center;font-size:10.5px;letter-spacing:2px;color:${BONE};opacity:.88;background:radial-gradient(ellipse 68% 90% at 50% 50%,rgba(6,5,10,.55),transparent);-webkit-text-stroke:.16px currentColor`, '', frame);
   const ctx = canvas.getContext('2d')!;
   let tick = 0;
   if (!g.overworld) frame.style.display = 'none';
@@ -112,7 +117,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
       drawBeacon(ctx, view, currentLead(g)?.at ?? null, realmOf(region), 'round', UNIT.mini, 'lead', yaw); // upright, set where the turned picture puts them (round 60)
       for (const m of markersHere(g)) drawBeacon(ctx, view, m, realmOf(region), 'round', UNIT.mini, 'marker', yaw); // the investigator's own markers, each with its arrow
       drawMate(ctx, g, view, yaw);
-      const r = SIZE / 2 - 1;
+      const r = SIZE / 2 - 11;
       north.style.left = `${SIZE / 2 + Math.sin(yaw) * r}px`;
       north.style.top = `${SIZE / 2 - Math.cos(yaw) * r}px`;
     },

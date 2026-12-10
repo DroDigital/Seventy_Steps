@@ -18,7 +18,13 @@ import { BONE, el, setStyle, setText } from './hudKit';
 
 export const MAGENTA = '#b04a82'; // (the HUD's health bar glows in it while the Unmoored mind wears the body away)
 /** The bar and the band's name, from clear water to magenta (round 32: they were bone, bone, purple and magenta, and the bar was one of three of a colour). */
-const BAND_COLOURS: Record<Band, string> = { lucid: '#5f94b8', uneasy: '#8690c8', fractured: '#9c66c2', unmoored: MAGENTA };
+const BAND_COLOURS: Record<Band, string> = { lucid: '#7db2d4', uneasy: '#9ba6dc', fractured: '#b47be0', unmoored: '#de5ea4' };
+const BAND_FILLS: Record<Band, string> = {
+  lucid: 'linear-gradient(180deg,#7db2d4 0%,#4f82a6 56%,#2d4e68 100%)',
+  uneasy: 'linear-gradient(180deg,#a2ade0 0%,#6f7ab4 56%,#404870 100%)',
+  fractured: 'linear-gradient(180deg,#bf88ea 0%,#8c53b8 56%,#502c6e 100%)',
+  unmoored: 'linear-gradient(180deg,#e46cad 0%,#b0427b 56%,#682147 100%)',
+};
 
 export interface MindHud {
   update(now: number): void;
@@ -46,16 +52,29 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
   const fill = slot?.fill ?? gauge(vitals, BAND_COLOURS.lucid, 6, false, '82%');
   const frame = slot?.frame ?? fill.parentElement!;
   const ticksHost = slot ? fill.parentElement! : frame;
-  const chip = slot?.chip ?? el(`position:absolute;left:0;top:0;height:100%;width:100%;background:${MAGENTA}cc`, '', frame);
+  const chip = slot?.chip ?? el('position:absolute;left:0;top:0;height:100%;width:100%;background:rgba(196,86,146,.5)', '', frame);
   if (!slot) {
     frame.insertBefore(chip, fill);
     fill.style.position = 'relative';
   }
-  for (const floor of SANITY.bands) el(`position:absolute;left:${floor}%;top:0;bottom:0;width:1px;background:${BONE}88;z-index:1;pointer-events:none`, '', ticksHost);
-  const line = slot?.line ?? el('display:flex;justify-content:space-between;width:82%;letter-spacing:2px;font-size:10px;margin-top:2px', '', vitals);
-  const band = el('', '', line);
-  const laudanum = el('opacity:.85', '', line);
-  let chipPct = 100;
+  for (const floor of SANITY.bands) el(`position:absolute;left:${floor}%;top:0;bottom:0;width:1px;background:${BONE}7a;z-index:2;pointer-events:none`, '', ticksHost);
+  const line = slot?.line ?? el('display:flex;justify-content:space-between;width:82%;letter-spacing:1.2px;font-size:11px;margin-top:3px', '', vitals);
+  const bandWrap = el('display:inline-flex;align-items:baseline', '', line);
+  const bandName = document.createElement('span');
+  const bandNum = document.createElement('span');
+  bandNum.className = 'v-num';
+  bandWrap.append(bandName, bandNum);
+
+  const laudWrap = el('display:inline-flex;align-items:baseline;opacity:.88', '', line);
+  const laudKey = document.createElement('span');
+  laudKey.className = 'v-key';
+  laudKey.style.display = 'none';
+  const laudName = document.createElement('span');
+  const laudNum = document.createElement('span');
+  laudNum.className = 'v-num';
+  laudWrap.append(laudKey, laudName, laudNum);
+
+  let chipPct = (100 * g.mind.sanity) / SANITY.max;
   let chipHold = 0;
   let joltAt = -Infinity;
   let jolted = false; // the frame shows a jolt that has not been cleared yet
@@ -86,9 +105,9 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
       else if (now > chipHold) chipPct = Math.max(pct, chipPct - MIND_HUD.chipRate / 60);
       if (chipPct <= pct) chipHold = 0;
       setStyle(fill, 'width', `${pct.toFixed(1)}%`);
-      setStyle(fill, 'background', BAND_COLOURS[m.band]);
+      setStyle(fill, 'background', BAND_FILLS[m.band]);
       setStyle(chip, 'width', `${chipPct.toFixed(1)}%`);
-      setStyle(chip, 'background', m.band === 'unmoored' ? `${BONE}cc` : `${MAGENTA}cc`);
+      setStyle(chip, 'background', m.band === 'unmoored' ? 'rgba(226,216,196,.44)' : 'rgba(196,86,146,.5)');
       const jolt = Math.max(0, 1 - (now - joltAt) / (MIND_HUD.joltSeconds * 1000));
       const strained = m.band === 'fractured' || m.band === 'unmoored';
       if (slot) {
@@ -107,12 +126,18 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
         frame.style.boxShadow = jolt > 0 ? `0 0 ${Math.round(9 * jolt)}px ${MAGENTA}` : strained ? `0 0 7px ${BAND_COLOURS[m.band]}55` : '';
         jolted = jolt > 0 || strained;
       }
-      setText(band, `${t(`mind.${m.band}` as Key)} ${Math.ceil(m.sanity)}${mendingInLight(g) ? ' ▲' : ''}`);
-      setStyle(band, 'color', BAND_COLOURS[m.band]);
+      setText(bandName, t(`mind.${m.band}` as Key));
+      setText(bandNum, `${Math.ceil(m.sanity)}${mendingInLight(g) ? ' ▲' : ''}`);
+      setStyle(bandWrap, 'color', BAND_COLOURS[m.band]);
       const call = callsForLaudanum(g);
-      setText(laudanum, `${call ? `${glyph('item').toUpperCase()} · ` : ''}${t('mind.laudanum', { n: g.player.laudanum })}`);
-      setStyle(laudanum, 'color', call ? '#e078ad' : BONE);
-      setStyle(laudanum, 'opacity', call ? (0.82 + 0.18 * Math.sin(now / 260)).toFixed(2) : '0.85');
+      setText(laudKey, call ? glyph('item').toUpperCase() : '');
+      setStyle(laudKey, 'display', call ? 'inline-block' : 'none');
+      const fullLaud = t('mind.laudanum', { n: g.player.laudanum });
+      const idx = fullLaud.indexOf('×');
+      setText(laudName, idx > 0 ? fullLaud.slice(0, idx).trim() : fullLaud);
+      setText(laudNum, idx > 0 ? fullLaud.slice(idx) : '');
+      setStyle(laudWrap, 'color', call ? '#e688b8' : BONE);
+      setStyle(laudWrap, 'opacity', call ? (0.86 + 0.14 * Math.sin(now / 260)).toFixed(2) : '0.86');
     },
   };
 }
