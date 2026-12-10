@@ -80,7 +80,7 @@ export const gorgon: PlaceFn = (c: Court, h: House) => {
 
   // the drive: its trees dead on either hand from the gate to the lawn, and two more by the garden wall
   for (const side of [-1, 1]) {
-    for (const [a, cc, id, s] of [[G - 3.6, 8.2, 'gt_dead_9', 1.15], [G - 10.4, 8.8, 'gt_dead_8', 1.2], [G - 9, 22, 'gt_dead_9', 1.05], [2, 31.4, 'gt_dead_8', 1.1]] as const) c.add(id, a, side * cc, { ...BURNT, face: 'front', turn: a * 31 * side, s });
+    for (const [a, cc, form, hgt] of [[G - 3.6, 8.2, 'blasted', 10.2], [G - 10.4, 8.8, 'dead', 10.8], [G - 9, 22, 'blasted', 9.4], [2, 31.4, 'dead', 10.0]] as const) c.flora('tree', a, side * cc, { form, h: hgt, tint: BURNT.tint, face: 'front', turn: a * 31 * side });
   }
 
   // the kitchen that stood by the house: its front wall with the doorway, a corner, its chimney, and the well before it

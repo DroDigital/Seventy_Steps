@@ -5,22 +5,15 @@
  */
 
 import { floorAt, kitOfRoom, roomAt, type DungeonLayout, type RoomLayout } from './dungeonKit';
-import { landHeight, smoothstep } from './land';
-import { worldLayout, type Pad } from './placements';
-import { padDistance } from './sitePads';
+import { landHeight } from './land';
+import { worldLayout } from './placements';
+import { flattenPad } from './sitePads';
 import { chunkOf } from './worldMap';
-
-/** Pulls a height toward a pad's level: wholly inside it, fading out over its blend. */
-function flatten(p: Pad, h: number, x: number, z: number): number {
-  const d = padDistance(p, x, z);
-  if (d >= p.blend) return h;
-  return h + (p.level - h) * (1 - smoothstep(p.kind === 'rect' ? (p.hold ?? 0) : 0, p.blend, d));
-}
 
 /** The terrain mesh's height: land flattened under sites (dungeon footprints included). */
 export function surface(x: number, z: number): number {
   let h = landHeight(x, z);
-  for (const p of worldLayout().chunk(chunkOf(x), chunkOf(z)).pads) h = flatten(p, h, x, z);
+  for (const p of worldLayout().chunk(chunkOf(x), chunkOf(z)).pads) h = flattenPad(p, h, x, z);
   return h;
 }
 

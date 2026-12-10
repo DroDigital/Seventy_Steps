@@ -106,7 +106,12 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
   const banks = [[G - 5, -24, 0, 1.3], [G - 5.5, 16.5, 0, 0.9], [22, -58.5, 22, 1.2], [-28, -58, -8, 1.3], [-57, -31, -65, 1.1], [-56, 33, 58, 1.1], [-2, 62, 0, 1.3], [G + 9, -17, 12, 1.4], [G + 10, 18, -10, 1.5], [G + 17, -33, 30, 1.2], [G + 16, 35, -26, 1.2]] as const;
   for (const [i, [a, cc, turn, s]] of banks.entries()) {
     c.add('px_dune', a, cc, { ...MUD, face: 'front', turn, s, stretch: [1, 0.42, 1] });
-    for (const k of [-1, 0, 1]) c.add(k ? 'nt_reed' : 'nt_bush', a + (k * 3.4 + (i % 2)) * Math.cos(turn * 0.0175), cc + k * 3.1 * (i % 2 ? 1 : -1), { ...WEED, s: 1.5 + ((i + k + 1) % 3) * 0.3, y: 0.3, turn: i * 50 + k * 70 });
+    for (const k of [-1, 0, 1]) {
+      const [wa, wc] = [a + (k * 3.4 + (i % 2)) * Math.cos(turn * 0.0175), cc + k * 3.1 * (i % 2 ? 1 : -1)];
+      const sz = 1.5 + ((i + k + 1) % 3) * 0.3;
+      if (k === 0) c.flora('bush', wa, wc, { form: i % 2 ? 'tendril' : 'scrub', h: 1.2 * sz, r: 1.0 * sz, y: -0.05, tint: WEED.tint, turn: i * 50 + k * 70 });
+      else c.add('nt_reed', wa, wc, { ...WEED, s: sz, y: -0.05, ground: true, turn: i * 50 + k * 70 });
+    }
   }
 
   // what stirs: a green light in the door's seams and a darkness out from under it, bubbles and a mist on the lagoon, spores crossing the court, the miasma welling in the angle and about the monolith

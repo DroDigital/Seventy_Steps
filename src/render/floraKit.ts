@@ -153,7 +153,7 @@ export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop,
   if (!m) return null;
   const rng = createRng(p.seed * 131 + 17);
   const widen = 1 + FLORA.widen * (rng() * 2 - 1);
-  const pal = paletteOf(look, form, Math.floor(rng() * 4));
+  const pal = paletteOf(look, form, Math.floor(rng() * 4), p.tint);
   const fit: Fit = kind === 'bush'
     ? { sy: p.h / m.info.h, sx: p.w / Math.max(m.info.crown[3], m.info.crown[5], 0.2), trunk: 1, fork: 0, turn: 0, height: p.h }
     : { sy: p.h / m.info.h, sx: (p.h / m.info.h) * widen, trunk: 1, fork: m.info.fork, turn: 0, height: p.h };

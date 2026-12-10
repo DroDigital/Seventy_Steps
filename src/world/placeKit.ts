@@ -38,6 +38,20 @@ export interface Put {
   walk?: boolean; // walked over: no collider
   round?: boolean;
   jitter?: number; // metres it is moved at random, and a few degrees turned
+  ground?: boolean; // snap y to the final terrain surface under it (with `y` as offset) once the arena's pads are laid
+}
+
+/** How a high-fidelity library plant (`tree`, `pine`, `bush`) is set in a court. */
+export interface FloraPut {
+  form?: string; // library form ('spruce', 'hemlock', 'fir', 'windswept', 'snag', 'dead', 'blasted', 'sinew', 'swamp', 'round', 'scrub', 'thorn', 'bracken', 'juniper', 'tendril')
+  h?: number; // height in metres
+  r?: number; // trunk radius (trees/pines) or crown radius (bushes), in metres
+  y?: number; // metres off the final terrain surface (default 0; negative sinks roots deeper on slopes)
+  face?: Face;
+  turn?: number;
+  yaw?: number;
+  jitter?: number;
+  tint?: readonly [number, number, number];
 }
 
 /** A run of a model along a line. */
@@ -62,6 +76,8 @@ export interface Court {
   put(a: number, c: number): XZ;
   /** A model standing at (a, c). */
   add(id: string, a: number, c: number, o?: Put): Prop;
+  /** A high-fidelity library plant (`tree`, `pine`, `bush`) standing at (a, c), snapped to the terrain surface. */
+  flora(kind: 'tree' | 'pine' | 'bush', a: number, c: number, o?: FloraPut): Prop;
   /** A model repeated along the line from (a0, c0) to (a1, c1), cut to fit it. */
   run(id: string, from: readonly [number, number], to: readonly [number, number], o?: Run): Prop[];
   /** `n` of a model about (a, c) at `radius`, between `arc` degrees (a full ring when absent), turned in toward the middle (or out). */
@@ -113,7 +129,24 @@ export function makeCourt(s: EnclosureSite): Court {
       ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }),
       ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),
     };
-    const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + (o.y ?? 0) + over.drop, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, set: look };
+    const off = (o.y ?? 0) + over.drop;
+    const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + off, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look };
+    props.push(prop);
+    return prop;
+  };
+
+  const flora = (kind: 'tree' | 'pine' | 'bush', a: number, c: number, o: FloraPut = {}): Prop => {
+    const at = put(a, c);
+    const j = o.jitter ?? 0;
+    const [dx, dz] = j ? [(rng() - 0.5) * 2 * j, (rng() - 0.5) * 2 * j] : [0, 0];
+    const h = o.h ?? (kind === 'pine' ? 10 : kind === 'tree' ? 8 : 1.2);
+    const r = o.r ?? (kind === 'bush' ? h * 0.85 : Math.max(0.24, Math.min(0.45, h * 0.032)));
+    const yaw = (o.yaw ?? (o.face ? yawAt(at, o.face) : rng() * Math.PI * 2)) + (o.turn ?? 0) * RAD + (j ? (rng() - 0.5) * 0.3 : 0);
+    const off = o.y ?? 0;
+    const prop: Prop = {
+      kind, x: at.x + dx, y: s.y + off, z: at.z + dz, w: r, d: 0, h, yaw, seed: seed++, ground: off,
+      ...(o.form && { form: o.form }), ...(o.tint && { tint: o.tint }),
+    };
     props.push(prop);
     return prop;
   };
@@ -168,5 +201,5 @@ export function makeCourt(s: EnclosureSite): Court {
     emits.push({ kind: 'emit', ...rest, x: p.x, z: p.z, ...(q && { to: q }) });
   };
 
-  return { s, f, l, R: s.radius, props, emits, rng, put, add, run, ring, emit, yawAt };
+  return { s, f, l, R: s.radius, props, emits, rng, put, add, flora, run, ring, emit, yawAt };
 }

@@ -59,8 +59,8 @@ export const nug: PlaceFn = (c: Court, h: House) => {
     c.add('tp_doorway', -6, side * 27.1, { ...BASALT, face: 'in', s: 0.78, height: 4.6 });
     for (const a of [-10.4, -1.6]) c.add('px_obelisk_s', a, side * 26.9, { ...BASALT, s: 0.8 });
     c.add(side > 0 ? 'tp_flag_stars' : 'tp_flag_eclipse', -6, side * 27.4, { y: 4.7, face: 'in', s: 1.6, walk: true });
-    c.add('bn_skull_pyramid', -3.6, side * 26.4, { s: 1.4, jitter: 0.2, tint: [0.6, 0.58, 0.5], keep: 0.7 });
-    c.add('bn_pile_skull', -8.6, side * 26.4, { s: 1.5, jitter: 0.3, tint: [0.6, 0.58, 0.5], keep: 0.7 });
+    c.add('bn_skull_pyramid', -3.6, side * 26.4, { s: 1.4, jitter: 0.2, tint: [0.6, 0.58, 0.5], keep: 0.7, ground: true });
+    c.add('bn_pile_skull', -8.6, side * 26.4, { s: 1.5, jitter: 0.3, tint: [0.6, 0.58, 0.5], keep: 0.7, ground: true });
   }
 
   // the gallery across the back that joins them: nine arches and a beam over them, a flag on each third pier
@@ -69,7 +69,7 @@ export const nug: PlaceFn = (c: Court, h: House) => {
   for (const cc of [-18, 0, 18]) c.add('tp_flag_stars', -30.2, cc, { y: 2.6, face: 'front', turn: 180, s: 1.5, walk: true });
 
   // the crags of columnar basalt behind the back wall, over the gallery
-  for (const [i, [a, cc, k]] of ([[-B - 11, -31, 3.2], [-B - 13, -13, 2.6], [-B - 10, 5, 3.4], [-B - 13, 23, 2.8], [-B - 9, 39, 2.4], [-B - 9, -44, 2.2], [-B - 5, 15, 1.8]] as const).entries()) c.add((['bs_a', 'bs_b', 'bs_c'] as const)[i % 3]!, a, cc, { ...BASALT, keep: 0.15, s: k, face: 'front', turn: i * 67 });
+  for (const [i, [a, cc, k]] of ([[-B - 11, -31, 3.2], [-B - 13, -13, 2.6], [-B - 10, 5, 3.4], [-B - 13, 23, 2.8], [-B - 9, 39, 2.4], [-B - 9, -44, 2.2], [-B - 5, 15, 1.8]] as const).entries()) c.add((['bs_a', 'bs_b', 'bs_c'] as const)[i % 3]!, a, cc, { ...BASALT, keep: 0.15, s: k, face: 'front', turn: i * 67, ground: true });
 
   // the channels of slime: from each door along the court's edge toward the gate, then drawing in to run either side of the way, ending at the wall
   for (const side of [-1, 1]) c.add('px_trough', -6, side * 28.4, { ...SLIME, walk: true, s: 1.1, face: 'front' }); // (the door's own trough, the channel running on from it)

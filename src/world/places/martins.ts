@@ -98,9 +98,9 @@ export const martins: PlaceFn = (c: Court, h: House) => {
   const rope: Run = { tint: [0.56, 0.5, 0.38], keep: 0.2, y: 0.05, stretch: [1, 0.8, 0.9], walk: true, lap: 0.02 };
   c.run('ms_rail', [-15.6, 7.4], [-23, 8.5], rope);
   c.run('ms_rail', [-23, 8.5], [-29.9, 9], rope);
-  c.add('px_bollard', -25.6, 10.3, { ...SALTED, s: 0.9 });
-  c.add('signpost', -27.2, -5.2, { ...BOARD, face: 'front', s: 1.2 });
-  for (const side of [-1, 1]) c.add('px_bollard', -28.1, side * 3.4, { ...SALTED });
+  c.add('px_bollard', -25.6, 10.3, { ...SALTED, s: 0.9, ground: true });
+  c.add('signpost', -27.2, -5.2, { ...BOARD, face: 'front', s: 1.2, ground: true });
+  for (const side of [-1, 1]) c.add('px_bollard', -28.1, side * 3.4, { ...SALTED, ground: true });
   for (const [a, cc] of [[-26.6, -9.5], [-27.2, -1.2], [-26.4, 4.6], [-27, 13.4], [-25.8, 17]] as const) c.add('fish', a, cc, { yaw: c.yawAt(c.put(a, cc), 'back') + 0.3, s: 1.1, walk: true });
   c.add('px_anchor', -B + 1.6, 22.6, { face: 'front', s: 1.5, y: 0 });
   c.add('px_anchor', G - 2.6, S - 12, { face: 'front', s: 1.1, turn: 40 });
