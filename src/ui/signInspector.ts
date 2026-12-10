@@ -167,7 +167,7 @@ export function createInspector(parent: HTMLElement, list: HTMLElement, fallback
     }
 
     if (spec.chips?.length) chips(pane, spec.chips, 'margin-top:12px;gap:4px 12px');
-    if (spec.note) el(pane, 'div', spec.note, `margin-top:14px;font-size:13px;font-style:italic;line-height:1.55;color:${INK}c8`);
+    if (spec.note) el(pane, 'div', spec.note, `margin-top:14px;font-size:13px;font-style:italic;line-height:1.55;white-space:pre-line;color:${INK}c8`);
     if (spec.warning) el(pane, 'div', spec.warning, `margin-top:10px;padding-top:8px;border-top:1px solid ${BAD}44;font-size:12.5px;font-weight:600;line-height:1.48;color:${BAD}`);
 
     if (!reducedMotion() && typeof pane.animate === 'function') {

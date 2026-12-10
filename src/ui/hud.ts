@@ -84,7 +84,7 @@ export interface HudOptions {
 /** `held`: Echoes earned but still on their way to the investigator (render/echoFx.ts): the count rises as they land. */
 /** `tracker`: whether the quest tracker is asked for (Settings › Play). */
 export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainter, held: () => number = () => 0, tracker: () => boolean = () => true, opts: HudOptions = {}): Hud {
-  const root = el(`${PICTURE_LAYER};pointer-events:none;font:400 13.5px/1.45 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${BONE};text-shadow:0 1px 2px rgba(0,0,0,.92),0 0 6px rgba(0,0,0,.6);z-index:1`); // drawn at the UI scale, in the period face (round 14); a dark halo on all of its words (round 38: INSIGHT and ECHOES vanished into a pale floor)
+  const root = el(`${PICTURE_LAYER};pointer-events:none;font:400 13.5px/1.45 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${BONE};text-shadow:0 1px 2px #000,0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.78);z-index:1`); // drawn at the UI scale, in the period face (round 14); a dark halo on all of its words (round 38: INSIGHT and ECHOES vanished into a pale floor)
   const dim = el('position:absolute;inset:0;transition:opacity .22s', '', root); // the quiet walk's layer: the bars, counters and map sink together (and fade behind open menus)
   const questLayer = el('position:absolute;inset:0', '', root); // the objective stays readable when the other HUD recedes
   const northUp = opts.northUp ?? (() => false);
