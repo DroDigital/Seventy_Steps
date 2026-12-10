@@ -17,7 +17,7 @@ export const FR_QUESTS: StoryTable = {
   witch_house: {
     "The Witch House": "La Maison de la Sorcière",
     "Gilman says the police went into the Witch House on the third of October. Officer Riley's report is lying somewhere in Arkham. Read what he found before going in.": "Gilman dit que la police est entrée dans la Maison de la Sorcière le trois octobre. Le rapport de l'agent Riley traîne quelque part dans Arkham. Lisez ce qu'il a trouvé avant d'y entrer.",
-    "Riley found a hole in the attic wall and small footprints with fingers. Take it to Gilman: he knows what it means.": "Riley a trouvé un trou dans le mur du grenier et de petites empreintes avec des doigts. Apportez-le à Gilman : il sait ce que cela signifie.",
+    "Riley found a hole in the attic wall and small footprints with fingers. Tell Gilman what Riley saw. He knows what it means.": "Riley a trouvé un trou dans le mur du grenier et de petites empreintes avec des doigts. Racontez à Gilman ce que Riley a vu. Il sait ce que cela signifie.",
     "Gilman has shown you how to look at a corner until it gives. Climb the Witch House to the stair landing, where an Elder Sign stands, and rest there before the attic.": "Gilman vous a montré comment regarder un coin jusqu'à ce qu'il cède. Montez dans la Maison de la Sorcière jusqu'au palier, où se dresse un Signe des Anciens, et reposez-vous là avant le grenier.",
     "Her formulae are in a closet off the landing that only a mind that has learned to look can see (it wants 1 insight). Read them: Gilman says they tell what she is doing, and when. If the insight is spent, go on: the garret does not wait for them.": "Ses formules sont dans un cabinet donnant sur le palier, que seul un esprit qui a appris à regarder peut voir (il lui faut 1 point de discernement). Lisez-les : Gilman dit qu'elles révèlent ce qu'elle fait, et quand. Si le discernement est dépensé, continuez : la mansarde ne les attend pas.",
     "Keziah Mason is in the garret above the landing, with the rat thing with the little hands. Gilman cannot think straight while she is there.": "Keziah Mason est dans la mansarde au-dessus du palier, avec la chose-rat aux petites mains. Gilman ne peut pas penser clairement tant qu'elle y est.",
@@ -72,8 +72,8 @@ export const FR_QUESTS: StoryTable = {
   },
   alert: {
     "Where Johansen Stood": "Là où se tenait Johansen",
-    "Johansen says the Alert still lies at R'lyeh's edge. When the thing comes out of the great door, take her helm and put her bows into it.": "Johansen dit que l'Alert est toujours au bord de R'lyeh. Quand la chose sortira de la grande porte, prenez la barre et enfoncez-lui la proue dedans.",
-    "The Alert struck it, as she did once before, and R'lyeh went down again. Johansen gave me the stones that came up with the island.": "L'Alert l'a frappée, comme une fois déjà, et R'lyeh a de nouveau sombré. Johansen m'a donné les pierres remontées avec l'île.",
+    "Johansen says the Alert still lies at R'lyeh's edge. Wound Cthulhu until the ship comes. Take her helm and put her bows into it, or finish it with your weapons.": "Johansen dit que l'Alert est toujours au bord de R'lyeh. Blessez Cthulhu jusqu'à l'arrivée du navire. Prenez la barre et éperonnez Cthulhu, ou achevez-le avec vos armes.",
+    "The Alert rammed Cthulhu in Johansen's time. R'lyeh has gone down again, and Cthulhu with it. Johansen gave me the stones that came up with the island.": "L'Alert a éperonné Cthulhu du temps de Johansen. R'lyeh a de nouveau sombré, emportant Cthulhu dans les profondeurs. Johansen m'a donné les pierres remontées avec l'île.",
   },
   cylinders: {
     "The Cylinders": "Les Cylindres",

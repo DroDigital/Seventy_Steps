@@ -17,7 +17,7 @@ export const DE_QUESTS: StoryTable = {
   witch_house: {
     "The Witch House": "Das Hexenhaus",
     "Gilman says the police went into the Witch House on the third of October. Officer Riley's report is lying somewhere in Arkham. Read what he found before going in.": "Gilman sagt, die Polizei sei am dritten Oktober ins Hexenhaus gegangen. Officer Rileys Bericht liegt irgendwo in Arkham. Lest, was er fand, bevor ihr hineingeht.",
-    "Riley found a hole in the attic wall and small footprints with fingers. Take it to Gilman: he knows what it means.": "Riley fand ein Loch in der Wand des Dachbodens und kleine Fußspuren mit Fingern. Bringt es zu Gilman: Er weiß, was es bedeutet.",
+    "Riley found a hole in the attic wall and small footprints with fingers. Tell Gilman what Riley saw. He knows what it means.": "Riley fand ein Loch in der Wand des Dachbodens und kleine Fußspuren mit Fingern. Erzählt Gilman, was Riley gesehen hat. Er weiß, was es bedeutet.",
     "Gilman has shown you how to look at a corner until it gives. Climb the Witch House to the stair landing, where an Elder Sign stands, and rest there before the attic.": "Gilman hat euch gezeigt, wie man eine Ecke ansieht, bis sie nachgibt. Steigt im Hexenhaus bis zum Treppenabsatz hinauf, wo ein Ältestes Zeichen steht, und ruht dort vor dem Dachboden.",
     "Her formulae are in a closet off the landing that only a mind that has learned to look can see (it wants 1 insight). Read them: Gilman says they tell what she is doing, and when. If the insight is spent, go on: the garret does not wait for them.": "Ihre Formeln liegen in einer Kammer am Treppenabsatz, die nur ein Geist sehen kann, der zu schauen gelernt hat (sie verlangt 1 Einsicht). Lest sie: Gilman sagt, sie verraten, was sie tut und wann. Ist die Einsicht ausgegeben, geht weiter: Die Dachkammer wartet nicht auf sie.",
     "Keziah Mason is in the garret above the landing, with the rat thing with the little hands. Gilman cannot think straight while she is there.": "Keziah Mason ist in der Dachkammer über dem Absatz, mit dem Rattending mit den kleinen Händen. Gilman kann nicht klar denken, solange sie dort ist.",
@@ -72,8 +72,8 @@ export const DE_QUESTS: StoryTable = {
   },
   alert: {
     "Where Johansen Stood": "Wo Johansen stand",
-    "Johansen says the Alert still lies at R'lyeh's edge. When the thing comes out of the great door, take her helm and put her bows into it.": "Johansen sagt, die Alert liege noch am Rand von R'lyeh. Wenn das Ding aus der großen Tür kommt, übernehmt ihr Ruder und rammt ihm ihren Bug hinein.",
-    "The Alert struck it, as she did once before, and R'lyeh went down again. Johansen gave me the stones that came up with the island.": "Die Alert hat es getroffen, wie schon einmal, und R'lyeh ist wieder versunken. Johansen gab mir die Steine, die mit der Insel heraufkamen.",
+    "Johansen says the Alert still lies at R'lyeh's edge. Wound Cthulhu until the ship comes. Take her helm and put her bows into it, or finish it with your weapons.": "Johansen sagt, die Alert liege noch am Rand von R'lyeh. Verwundet Cthulhu, bis das Schiff kommt. Übernehmt das Ruder und rammt Cthulhu mit dem Bug oder bezwingt es mit euren Waffen.",
+    "The Alert rammed Cthulhu in Johansen's time. R'lyeh has gone down again, and Cthulhu with it. Johansen gave me the stones that came up with the island.": "Die Alert rammte Cthulhu zu Johansens Zeit. R'lyeh ist wieder versunken und hat Cthulhu mit sich genommen. Johansen gab mir die Steine, die mit der Insel heraufkamen.",
   },
   cylinders: {
     "The Cylinders": "Die Zylinder",

@@ -17,7 +17,7 @@ export const ES_QUESTS: StoryTable = {
   witch_house: {
     "The Witch House": "La Casa de la Bruja",
     "Gilman says the police went into the Witch House on the third of October. Officer Riley's report is lying somewhere in Arkham. Read what he found before going in.": "Gilman dice que la policía entró en la Casa de la Bruja el tres de octubre. El informe del agente Riley está tirado en algún lugar de Arkham. Lee lo que encontró antes de entrar.",
-    "Riley found a hole in the attic wall and small footprints with fingers. Take it to Gilman: he knows what it means.": "Riley encontró un agujero en la pared del desván y unas huellas pequeñas con dedos. Llévaselo a Gilman: él sabe lo que significa.",
+    "Riley found a hole in the attic wall and small footprints with fingers. Tell Gilman what Riley saw. He knows what it means.": "Riley encontró un agujero en la pared del desván y unas huellas pequeñas con dedos. Cuéntale a Gilman lo que vio Riley. Él sabe lo que significa.",
     "Gilman has shown you how to look at a corner until it gives. Climb the Witch House to the stair landing, where an Elder Sign stands, and rest there before the attic.": "Gilman te ha enseñado a mirar una esquina hasta que cede. Sube por la Casa de la Bruja hasta el rellano de la escalera, donde hay un Signo Arcano, y descansa allí antes del desván.",
     "Her formulae are in a closet off the landing that only a mind that has learned to look can see (it wants 1 insight). Read them: Gilman says they tell what she is doing, and when. If the insight is spent, go on: the garret does not wait for them.": "Sus fórmulas están en un cuartito junto al rellano que solo puede ver una mente que haya aprendido a mirar (pide 1 de discernimiento). Léelas: Gilman dice que revelan lo que está haciendo, y cuándo. Si el discernimiento se ha gastado, sigue adelante: la buhardilla no las espera.",
     "Keziah Mason is in the garret above the landing, with the rat thing with the little hands. Gilman cannot think straight while she is there.": "Keziah Mason está en la buhardilla sobre el rellano, con esa cosa de rata con las manitas. Gilman no puede pensar con claridad mientras ella esté allí.",
@@ -72,8 +72,8 @@ export const ES_QUESTS: StoryTable = {
   },
   alert: {
     "Where Johansen Stood": "Donde estuvo Johansen",
-    "Johansen says the Alert still lies at R'lyeh's edge. When the thing comes out of the great door, take her helm and put her bows into it.": "Johansen dice que el Alert sigue en la orilla de R'lyeh. Cuando la cosa salga por la gran puerta, toma su timón y clávale la proa.",
-    "The Alert struck it, as she did once before, and R'lyeh went down again. Johansen gave me the stones that came up with the island.": "El Alert la golpeó, como ya lo hizo una vez, y R'lyeh volvió a hundirse. Johansen me dio las piedras que subieron con la isla.",
+    "Johansen says the Alert still lies at R'lyeh's edge. Wound Cthulhu until the ship comes. Take her helm and put her bows into it, or finish it with your weapons.": "Johansen dice que el Alert sigue en la orilla de R'lyeh. Hiere a Cthulhu hasta que llegue el barco. Toma el timón y embiste a Cthulhu con la proa, o derrótalo con tus armas.",
+    "The Alert rammed Cthulhu in Johansen's time. R'lyeh has gone down again, and Cthulhu with it. Johansen gave me the stones that came up with the island.": "El Alert embistió a Cthulhu en tiempos de Johansen. R'lyeh volvió a hundirse y se llevó a Cthulhu consigo. Johansen me dio las piedras que subieron con la isla.",
   },
   cylinders: {
     "The Cylinders": "Los Cilindros",

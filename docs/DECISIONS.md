@@ -1204,3 +1204,5 @@ Tests: `tests/runLatch.test.ts`, `tests/bindings.test.ts`, `tests/settings.test.
 - **High-fidelity flora in boss arenas and ways**: replaced legacy low-poly vegetation (`pine_crooked`, `gy_tree_1`/`gy_tree_2`, `st_maple_3`, `nt_bush`, `horn_tree`, and dead trees in Hutchinson, Orne, Colour, Gorgon, Black Man, and approaches) with the round-125 Blender flora library via `court.flora()` (`world/placeKit.ts`) and `Prop.form`/`Prop.tint` (`render/propShapes.ts`, `render/floraKit.ts`), pruning the five now-unused legacy models from `data/models/`.
 - **Terrain grounding**: added `ground` snap in `arenaPlace.ts` (using `flattenPad` in `sitePads.ts`) and slope seating in `arenaWay.ts`, eliminating floating conifers in Hutchinson (`y = 0.5..5`), floating shore reeds/bushes in Bokrug, Cthulhu (`y = 0.3`), and Black Man, floating bollards/signpost in Martin's Beach, skull pyramids/crags in Nug, landed craft in Zkauba, and slope-hovering waymarks; guarded by `tests/bossFloraGrounding.test.ts`.
 
+
+- The Unslop pass checked English player-facing copy against the game rules. Matching menu, respawn, quest and bestiary text also appears in German, Spanish and French.

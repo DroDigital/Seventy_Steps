@@ -62,7 +62,7 @@ const HAND: Readonly<Record<string, QuestDef>> = {
     lenient: true, // Keziah may be met without the clues; the quest is done when she falls
     stages: [
       { goal: { kind: 'read', doc: "Officer Riley's Report" }, note: "Gilman says the police went into the Witch House on the third of October. Officer Riley's report is lying somewhere in Arkham. Read what he found before going in." },
-      { goal: { kind: 'talk', npc: 'gilman' }, note: 'Riley found a hole in the attic wall and small footprints with fingers. Take it to Gilman: he knows what it means.', gift: { insight: 1 } },
+      { goal: { kind: 'talk', npc: 'gilman' }, note: 'Riley found a hole in the attic wall and small footprints with fingers. Tell Gilman what Riley saw. He knows what it means.', gift: { insight: 1 } },
       { goal: { kind: 'reach', sign: 'arkham_witch' }, note: 'Gilman has shown you how to look at a corner until it gives. Climb the Witch House to the stair landing, where an Elder Sign stands, and rest there before the attic.' },
       { goal: { kind: 'read', doc: "Keziah's Formulae" }, note: 'Her formulae are in a closet off the landing that only a mind that has learned to look can see (it wants 1 insight). Read them: Gilman says they tell what she is doing, and when. If the insight is spent, go on: the garret does not wait for them.' },
       { goal: { kind: 'slay', boss: 'keziah_mason' }, note: 'Keziah Mason is in the garret above the landing, with the rat thing with the little hands. Gilman cannot think straight while she is there.' },
@@ -137,8 +137,8 @@ const HAND: Readonly<Record<string, QuestDef>> = {
   },
   alert: {
     title: 'Where Johansen Stood',
-    stages: [{ goal: { kind: 'slay', boss: 'cthulhu' }, note: "Johansen says the Alert still lies at R'lyeh's edge. When the thing comes out of the great door, take her helm and put her bows into it." }],
-    done: "The Alert struck it, as she did once before, and R'lyeh went down again. Johansen gave me the stones that came up with the island.",
+    stages: [{ goal: { kind: 'slay', boss: 'cthulhu' }, note: "Johansen says the Alert still lies at R'lyeh's edge. Wound Cthulhu until the ship comes. Take her helm and put her bows into it, or finish it with your weapons." }],
+    done: "The Alert rammed Cthulhu in Johansen's time. R'lyeh has gone down again, and Cthulhu with it. Johansen gave me the stones that came up with the island.",
     reward: { stones: 2, insight: 1 },
   },
   cylinders: {
