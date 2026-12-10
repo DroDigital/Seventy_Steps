@@ -2286,3 +2286,14 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   from behind's left hand drawn in), and her knees kept behind the gown's front (the throttle's hold with the hips drawn back over the
   feet, the death's pelvis turned past level as she lies), never a blow's number or frame; the hair left as Tripo made it, thick, not
   thin.
+- 2026-12-10, the Black Man remade with Tripo (the list's seventh; docs/creature_models/black_man.md, "Remade with Tripo"): one
+  generation kept; Tripo's robe below the waist, bound to the legs, put on the garment's columns (`_skirts`, Keziah Mason's way) and
+  hung by the game's cloth solver as his hand-made robe was (stiffness 46, the part still `robe`), so his module adds nothing by hand
+  but the jaw; Tripo's greys taken to his flat, dead black (their hue dropped, half their mottling kept, the skin a shade darker than
+  the robe as before), the face flatter and its hollows half as deep and the ears pressed to the skull by hand (by the moon a tall
+  crown over the eyes' band and the ears read as a hat and its brim); his arms hung straight and wider, the hands open (bent at the
+  elbow they bowed out and hooked in at his hips, and the robe Tripo made full at the hips took the hands 6 cm); the walk's and run's
+  hips lowered and the choke's and seize's held low for legs 2 cm shorter, never a blow's number or frame; his trunk's capsules
+  fitted to the robe's breadth (0.16 / 0.145 / 0.14 m, the hips' carried down over the thighs) and his feet's to plain shoes, for
+  fitted to what each bone held they gave a flat trunk 0.12 m (the audit's bot then took 92 s, past his tier's 90; now 85, the clay
+  body's 82) and a 12 cm shoe that held the robe's hem (the game's cloth was pushed out by it).

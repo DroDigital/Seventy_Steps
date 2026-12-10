@@ -41,7 +41,7 @@ nothing in its way.
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 44 | 362 | 272 | 5 | 0.44 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 585 | 288 | 6 | 0.60 | 0 |
+| 10 | The Black Man | 8/4/7 | 5 | 2500 | 85 | 611 | 288 | 6 | 0.62 | 0 |
 | 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 210 | 1376 | 304 | 6 | 1.33 | 0 |
 | 12 | The Gorgon of Medusa's Coil | 9/4/9 | 5 | 1600 | 59 | 521 | 304 | 7 | 0.45 | 0 |
 | 13 | The Terrible Old Man | 10/5/9 | 5 | 1650 | 34 | 364 | 320 | 7 | 0.30 | 0 |
@@ -98,7 +98,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 7 | The Hound | 30/30/30 | 10 | 1450 | 8 | 76 | 640 | 5 | 0.04 | 0 |
 | 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 8 | 75 | 640 | 5 | 0.04 | 0 |
 | 9 | The Unnamable | 30/30/30 | 10 | 2000 | 10 | 52 | 640 | 6 | 0.02 | 0 |
-| 10 | The Black Man | 30/30/30 | 10 | 2500 | 20 | 149 | 640 | 6 | 0.07 | 0 |
+| 10 | The Black Man | 30/30/30 | 10 | 2500 | 17 | 122 | 640 | 6 | 0.06 | 0 |
 | 11 | The Haunter of the Dark | 30/30/30 | 10 | 1050 | 92 | 547 | 640 | 6 | 0.25 | 0 |
 | 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 20 | 94 | 640 | 7 | 0.04 | 0 |
 | 13 | The Terrible Old Man | 30/30/30 | 10 | 1650 | 11 | 38 | 640 | 7 | 0.02 | 0 |
@@ -154,4 +154,4 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 44 | 362 | 272 | 5 | 0.44 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 585 | 288 | 6 | 0.60 | 0 |
+| 10 | The Black Man | 8/4/7 | 5 | 2500 | 85 | 611 | 288 | 6 | 0.62 | 0 |

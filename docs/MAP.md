@@ -51,7 +51,7 @@ New work adds its line here, not to CLAUDE.md.
   coming; `_blows.py` the knife, the rite, the throttle, the yank; `_arts.py` the crossed arms, the stare, the croak, the step out of
   the corner; `_fall.py` the stagger and the choked fall); Brown Jenkin's in `brown_jenkin*.py` (the rat's quadruped frame with a face,
   a beard and four tiny hands; `_tail.py`; `_clips.py` its gaits, its titter, its roll onto its back; `_blows.py` the nip, the run up
-  the clothing to the wrist, the gnaws, the heart, the scurry); the Black Man's in `black_man*.py` (`_clips.py` his stillness, the regard, the door, the point of his phase; `_blows.py` the draw, the choke, the seize, the strike, the
+  the clothing to the wrist, the gnaws, the heart, the scurry); the Black Man's in `black_man*.py` (since 2026-12-10 a Tripo body, his robe hung on the garment's columns; `_clips.py` his stillness, the regard, the door, the point of his phase; `_blows.py` the draw, the choke, the seize, the strike, the
   stride). His click at each footfall, whatever the ground: `OWN_STEP` in `data/creatureSteps.ts`; a face that never moves to its
   words: `model.still` (`data/schema.ts`).
 - 2026-12-05, Phase 6b, motion and detail for the creature models (docs/CREATURE_MODELS.md, Motion; docs/DECISIONS.md):

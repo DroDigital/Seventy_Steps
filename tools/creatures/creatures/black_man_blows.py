@@ -68,7 +68,8 @@ def throttle(name, lead):
         for fr in range(h0 - 6, h1 + 2):
             go = ease((fr - h0 + 6) / (h1 - h0 + 7))
             close = max(0.0, (fr - h0) / max(1, h1 - h0))
-            keys = dict(rest, hips=(0.0, -0.03 + 0.03 * go, 0.12 * go), hips_rot=(2 * go, 0, 0), chest=(3 + 3 * go, 0, 0), head=(-2, 0, 0),
+            keys = dict(rest, hips=(0.0, -0.03 - 0.01 * go, 0.12 * go),  # (kept low: the Tripo body's legs are 2 cm shorter)
+                        hips_rot=(2 * go, 0, 0), chest=(3 + 3 * go, 0, 0), head=(-2, 0, 0),
                         curlL=(8 + 50 * close,), curlR=(8 + 50 * close,), thumbL=(4 + 30 * close,), thumbR=(4 + 30 * close,),
                         elbowL=(0.9, -0.3, -0.2), elbowR=(-0.9, -0.3, -0.2))
             near = ease((fr - h0 + 6) / 6)
@@ -77,7 +78,7 @@ def throttle(name, lead):
             prev = place(mod, sk, keys, 'R', 'palmR', at + [-spread, 0.0, 0.0], lean=0.2, within=0.3)
             prev = place(mod, sk, prev, 'L', 'palmL', at + [spread, 0.0, 0.0])
             c.key(fr, ease='linear', **prev)
-        lift = dict(prev, hips=np.asarray(prev['hips'], float) + [0.0, 0.02, 0.0], chest=(0, 0, 0))
+        lift = dict(prev, chest=(0, 0, 0))  # (the hips not raised: the shorter legs lifted the heels off the ground)
         lift = place(mod, sk, lift, 'R', 'palmR', throat + [-0.1, 0.14, 0.0])
         lift = place(mod, sk, lift, 'L', 'palmL', throat + [0.1, 0.14, 0.0])
         c.key(h1 + 12, ease='smooth', **lift)  # lifting by the throat

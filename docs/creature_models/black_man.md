@@ -5,6 +5,10 @@ author's "go" to all seven): the cult's "deputy or messenger of hidden and terri
 hooded figure with violet eyes. His files: `tools/creatures/creatures/black_man*.py` (the body, its robe, its clips, its blows, its
 page), his blows' data in `src/data/bossMovesFirst.ts`, his death's in `src/data/bossDeathsWaking.ts`.
 
+> **Remade with Tripo (2026-12-10).** His body, skeleton, page and clips are new ("Remade with Tripo" below); the robe below the
+> waist is Tripo's, hung on the same columns, not made by hand. What follows is the sheet as built on 2026-12-06; where it names
+> the clay body, its robe or its sizes, that section stands over it.
+
 ## The tale, the sprite and the model
 
 **The tale's words** ("The Dreams in the Witch House", written 1932, Weird Tales, July 1933):
@@ -132,3 +136,91 @@ go in at the throat in the choke and the seize).
 
 Whether a flat, dead black reads as a body and not a hole under the moon: his silhouette and the robe's shade against his skin carry
 him, and the arena's fires light his edges. The click by ear: it is the recorded click the creatures' blows already use.
+
+## Remade with Tripo (2026-12-10)
+
+Asked for: the creatures remade with Tripo AI, one at a time (docs/CREATURE_MODELS.md, "Where it stands"), the list's seventh. Only the
+model and its animations are new; his data (blows, numbers, lines, sounds, capsule), clip names, strike frames, part and anchor names
+(the robe is still `robe`, the back of the hand `backR`), tale words and look stand as they were. The clay body's sections above stay as
+they were, under the note at the top.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000), from the tale's words and
+the sheet's look:
+
+> The Black Man of H. P. Lovecraft's "The Dreams in the Witch House": the silent messenger of hidden and terrible powers, a
+> supernatural figure, not a living man. Full body, standing upright and utterly still in a symmetric A-pose, arms held away from the
+> body, long hands open and empty with the long fingers apart, feet a little apart under the hem. A tall, lean, gaunt man, very long
+> limbs, narrow shoulders. His skin an inhuman, flat, dead matte black like soot or charred stone, as no living skin is: no sheen, no
+> warmth, no mottling. Wholly devoid of hair or beard: a bare, smooth, hairless black skull, no eyebrows. Small, regular, mask-like
+> features with no trace of expression, the mouth closed, the eyes small, dark and unlit, the face perfectly still and dreadful in
+> its blankness. His only garment a shapeless robe of some heavy black fabric: one long, plain, heavy black robe hanging straight
+> from the shoulders to the ground, closed all round, no belt, no hood, no collar, no buttons, long heavy sleeves ending at the
+> wrists, deep vertical folds, its hem brushing the ground and hiding the feet. Plain black shoes barely seen under the hem. Grim
+> realistic horror, uncanny and frightening, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, chibi, hood, cowl, cloak, cape, glowing eyes, violet glow, light, hair, beard,
+eyebrows, smile, grin, open mouth, teeth, jewellery, necklace, belt, sash, rope, buttons, collar, book, staff, wand, weapon, anything
+held in the hands, monk, priest, wizard, ninja, armour, shiny skin, glossy, muscular, fat, short, base, pedestal` (the hood and the
+violet are his frames', not the tale's). The tale's racial framing is not carried (as above): the prompt asks for a black as no living
+skin is, soot or charred stone.
+
+**The candidate** (one generation, `s12-black_man-a`, task `01a25dce-aadf-7e4b-b9c5-f249a946c1c4`, model
+`01a25dcf-8d27-7214-b2bd-b81151455f30`): **kept**. A tall, lean, hairless man in one heavy robe falling straight to the ground, the
+sleeves close to the wrists, long bony hands, a bare skull and a still, closed-mouthed face; grim and uncanny, nothing comic. Judged by
+Tripo's preview and a turn of the raw mesh. **Rigged by Tripo** (biped, `s12-black_man-a-rig`, task
+`01a25dd1-ad72-7d0f-847e-0a85c9e77a56`, model `01a25dd2-04e1-72a7-beb9-8813cebfafc9`), exported as glb (`s12-black_man-a-rig-glb`,
+task `01a25dd2-7c8a-76bb-a5eb-1dd47397cefe`): its skin is the body's weights, its joints read for the kit's frame (`J`), Simon Orne's
+way (`tripo.Fitted`).
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 14,000 / 6,800 / 3,000
+triangles, a horror's budget; never Tripo's Smart Mesh):
+
+1. **Grown to 1.93 m** at his crown (the clay body's height) and moved 1.2 cm to his centre (`DX`): Tripo's mesh and rig both stood
+   off it.
+2. **A jaw** (Tripo's rig has none): the lower lip and the small chin, within the chin's breadth, go on `jaw`, as the clay body had
+   one (it never opens: `model.still`).
+3. **His robe hangs as cloth** (`black_man.py` `ROWS`, `TAILS`, `DRAPE`, measured on the body): Tripo bound the robe below the hips to
+   the thighs and shins; what of it the legs held is put on the garment's columns (`_skirts`, Keziah Mason's way: eight round him, two
+   bones each), the legs pressing it no more than 4 cm (`CLOTH`). Nothing of the robe is made by hand now (the clay body's 384
+   triangles of robe are gone; `EXTRA_TRIS` with them). His capsules (`clay()`) are Tripo's, but for thin cones for the legs inside the
+   robe and plain shoes for the feet (Tripo bound the hem to the feet too, and a capsule about all they held was 12 cm about: the game's
+   cloth was pushed out by it). `tests/modelDrapeBuilt.test.ts`: no leg comes through the robe on any clip.
+   The trunk's capsules (`TRUNK`) are fitted to the robe's breadth as it is seen and struck (0.16 m at the hips, carried down over
+   the robe at the thighs as the clay body's were; 0.145 at the waist; 0.14 at the chest): fitted to what each bone held, a flat
+   trunk's gave 0.12, and the investigator's blows passed by a body they plainly met (the audit's bot took 92 s to fell him, past his
+   tier's 90).
+4. **His ears pressed to the skull** (`EARS`): by the moon a tall crown over ears standing out at the eyes' band read as a bowler hat
+   and its brim; what stood past the skull's breadth above them keeps 30% of itself.
+5. **His arms hung straight and wider** (`HANG`, the hands open, `curl` 8°): bent at the elbow, as the clay body's were, they bowed out
+   and the hands hooked in at his hips, and the robe Tripo made full at the hips took the hands 6 cm. **The hips lowered** in the walk
+   (1.5 cm) and the run (4 cm), and **held low** in the choke and the seize (not lifted as he holds the throat): Tripo's legs are 2 cm
+   shorter, and the feet could not reach the ground. Never a blow's number or frame.
+6. **The page** (`black_man_paint.py`): Tripo's colour found again on the baked mesh, its lightness kept but its hue dropped for the
+   sheet's cold, dead black (`SKIN` for the head, neck and hands, a shade darker than `ROBE`), half its mottling kept (`FLAT`; the
+   face's still less, its painted sockets read as a band), shaded by its occlusion (the face's hollows half as deep), and its mean
+   brought to the painted frames' (`MATTER`). No scan is used.
+
+**Proof**: `build.py` writes 1,721,912 bytes (594,774 gzipped; 23,800 triangles over three levels, 45 bones, 18 clips, one 1024 px
+page, 336 texels to the metre), no warnings. `check.py`: clean; nothing passes through his own body on any clip (the deepest touch
+0.7 cm, his hands meeting at the throat in the choke and the seize; the robe pressed 4.5 cm by the left foot on one frame of the run,
+brief and unseen in play); every striking point within its hit sphere on every active frame (at the worst 9 cm from the sphere's
+surface, the strike's back of the hand, 15 allowed); no bone turns more than 44° between two frames (the left forearm, as his hands
+go in at the throat). `hurt_bake`: 27 capsules, 13 clips, 1,821 keys. **His balance** (`BALANCE_WRITE=1 npm run audit`,
+docs/BALANCE.md): the bot at his standing fells him in 85 s, taking 611 (0.62 of its lives), where the clay body took 82 s and 585;
+at the cap 17 s. His numbers are as they were.
+
+By the moon and by the lantern, four sides and the two quarters (the model at the left, its sprite at the right):
+![turn by the moon](black_man_tripo_turn_moon.png)
+![turn by the lantern](black_man_tripo_turn_lantern.png)
+
+His blows at the frames they strike on, with the fight's volumes (the choke, the seize, the strike, the stride, one row each), and his
+acts (the draw's point at frame 50, the regard at 52, his phase's point at 30; the walk at frames 0, 18 and 36):
+![his blows](black_man_tripo_strike.png)
+![his acts](black_man_tripo_acts.png)
+
+**What falls short**: Tripo's face is gaunter than "small, regular features": sunken cheeks and deep sockets, a corpse's more than a
+mask's, though still and closed-mouthed; the robe clings at the breast and the sleeves, where the tale's is shapeless; his arms now hang
+a hand's breadth wide of the robe, a stiffer stance than the clay body's; as the clay body, he is a near-black silhouette under the moon,
+his features lost at play distance; the page uses 31% of its area (Tripo's charts are many and small); the file is 3% larger than the
+clay body's (but 27% smaller gzipped); the bot's fight with him is 3 s longer than with the clay body, the leaner body struck as
+it is drawn.

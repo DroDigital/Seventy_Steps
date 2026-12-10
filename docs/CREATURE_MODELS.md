@@ -157,6 +157,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   closed before its collapse, her hands kept off a head set further forward, its thick hair and the skirts at her hips. The hair is
   thick, not thin, and her knees bent deep. Her sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what falls
   short.
+- **The Black Man remade with Tripo** (2026-12-10, the list's seventh): a tall, lean, hairless man in one heavy black robe to the
+  ground, a small, still, gaunt face and long hands, on Tripo's biped rig fitted to the kit, at a horror's budget; his clips, strike
+  frames, parts, anchors and data kept. One generation. Grown to his 1.93 m and centred, a jaw added, Tripo's robe hung as cloth on the
+  garment's columns (nothing of it made by hand now), his greys taken to a flat dead black, his arms hung straight and wider of a robe
+  full at the hips, the hips lowered in the walk, run, choke and seize for shorter legs. His sheet, "Remade with Tripo", has the
+  prompt, the tasks, the pictures and what falls short.
 
 ## Brief (holds for every phase)
 
