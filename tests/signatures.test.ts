@@ -141,8 +141,8 @@ describe('signature mechanics (spec §3E)', () => {
     c.g.ecs.c.prop.set(ship, { kind: 'ship', owner: c.boss, lit: false, colliders: [] });
     c.fight.props.push(ship);
     const helm = SIGNATURES.cthulhu.status?.(c.g, c.boss, c.fight) ?? '';
-    expect(helm).toBe('THE ALERT HAS COME · {interact} AT HER HELM');
-    expect(fill(helm, true)).toBe('THE ALERT HAS COME · E AT HER HELM');
+    expect(helm).toBe('THE ALERT HAS COME · {interact} TO TAKE THE HELM');
+    expect(fill(helm, true)).toBe('THE ALERT HAS COME · E TO TAKE THE HELM');
     expect(SIGNATURES.cthulhu.note?.(c.g, c.boss, c.fight, 2)).toBe('THE ALERT HAS COME · TAKE HER HELM');
     c.fight.sig.burst = 5;
     expect(SIGNATURES.cthulhu.status?.(c.g, c.boss, c.fight)).toBe("IT REFORMS · R'LYEH SINKS");

@@ -37,7 +37,7 @@ describe('what the map marks (round 60)', () => {
     const lit = marks.find((m) => m.place?.id === first.id)!;
     expect(lit.state.lit).toBe(true);
     expect(lit.name).toBe(first.name);
-    expect(lit.note).toMatch(/journey/i);
+    expect(lit.note).toMatch(/fast travel/i);
     expect(labels.some((l) => l.text === first.name)).toBe(true);
   });
 

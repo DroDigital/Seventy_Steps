@@ -25,7 +25,7 @@ describe('a weapon found (round 60)', () => {
     expect(g.player.arms).toContain('razor');
     expect(isNew(g, 'weapon', 'razor')).toBe(true);
     expect(found).toEqual([{ kind: 'weapon', id: 'razor', from: undefined }]);
-    expect(said.at(-1)!.text).toMatch(/STRAIGHT RAZOR · A NEW WEAPON/);
+    expect(said.at(-1)!.text).toMatch(/STRAIGHT RAZOR · WEAPON FOUND/);
     takeUp(g, 'razor');
     expect(found).toHaveLength(1); // not again
     expect(g.player.weapon).toBe('cane'); // and found is not taken up: that is the card's asking, or the Arms page's

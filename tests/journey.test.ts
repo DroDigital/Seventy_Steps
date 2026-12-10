@@ -119,7 +119,7 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
         g.events.emit('Respawned', { entity: g.player.id });
         soon(g);
       };
-      const said = (): number => notices.filter((n) => n.text.startsWith('Keziah Mason is beyond your strength yet.')).length;
+      const said = (): number => notices.filter((n) => n.text.startsWith('Keziah Mason is beyond your current strength.')).length;
       fall();
       expect(said()).toBe(1);
       for (let i = 1; i < THREAT.again; i++) fall();
@@ -146,7 +146,7 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
     g.events.emit('Respawned', { entity: g.player.id });
     expect(shown).toHaveLength(0);
     soon(g);
-    expect(shown.some((x) => x.startsWith('Keziah Mason is beyond your strength yet.'))).toBe(true);
+    expect(shown.some((x) => x.startsWith('Keziah Mason is beyond your current strength.'))).toBe(true);
   });
 
   describe('the parts', () => {
