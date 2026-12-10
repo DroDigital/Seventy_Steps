@@ -28,18 +28,20 @@ export const shub: PlaceFn = (c: Court, h: House) => {
 
   wallAbout(c, 'px_hedge', pts, gate, { ...BARK, height: 10, stretch: [1.22, 1, 1], lap: 1 }); // (each trunk a little broader than it grew, lapping the next by a metre: a fifth fewer of them)
 
-  // the wood beyond, standing over the wall: dead trees and living, the biggest of them either side of the way in
-  const wood = ['gt_dead_4', 'st_maple_3', 'gt_dead_6', 'gt_dead_3'] as const;
+  // the wood beyond, standing over the wall: dead trunks and the Black Wood's living trees, the biggest either side of the way in
+  const wood = ['gt_dead_4', 'sinew', 'gt_dead_6', 'gt_dead_3'] as const;
   for (let i = 0; i < 26; i++) {
     const th = ((i + 0.5) * 2 * Math.PI) / 26;
     if (bearing(th) < 0.3) continue;
     const [a, cc] = at(th, 4.6 + (i % 3) * 1.6);
-    c.add(wood[i % 4]!, a, cc, { ...WOOD, face: 'front', turn: i * 37, s: (wood[i % 4]!.startsWith('gt') ? 1.0 : 2.0) + (i % 3) * 0.12, jitter: 1.2 });
+    const pick = wood[i % 4]!;
+    if (pick === 'sinew') c.flora('tree', a, cc, { form: i % 8 === 1 ? 'sinew' : 'swamp', h: 12.5 + (i % 3) * 1.1, face: 'front', turn: i * 37, jitter: 1.2 });
+    else c.add(pick, a, cc, { ...WOOD, face: 'front', turn: i * 37, s: 1.0 + (i % 3) * 0.12, jitter: 1.2, ground: true });
   }
   for (const side of [-1, 1]) {
-    c.add('st_maple_3', G + 4, side * 14.5, { ...WOOD, face: 'front', turn: side * 20, s: 2.5, jitter: 0.4 });
-    c.add('gt_dead_5', G + 14, side * 21, { ...WOOD, face: 'front', turn: -side * 35, s: 1.15, jitter: 0.6 });
-    c.add('gt_dead_4', G + 17.4, side * 12, { ...WOOD, face: 'front', turn: side * 60, s: 0.95, jitter: 0.6 });
+    c.flora('tree', G + 4, side * 14.5, { form: 'sinew', h: 14.5, face: 'front', turn: side * 20, jitter: 0.4 });
+    c.add('gt_dead_5', G + 14, side * 21, { ...WOOD, face: 'front', turn: -side * 35, s: 1.15, jitter: 0.6, ground: true });
+    c.add('gt_dead_4', G + 17.4, side * 12, { ...WOOD, face: 'front', turn: side * 60, s: 0.95, jitter: 0.6, ground: true });
   }
 
   // the way in: three arches of root over the approach, each wider than the last, and a pod hung on every other post of them

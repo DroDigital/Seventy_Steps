@@ -18,7 +18,6 @@ export const KENNEY_INFO: Readonly<Record<string, ModelInfo>> = {
   iron_fence_broken: { kit: 'graveyard', x0: -1.1, x1: 1.1, y0: 0.0, y1: 1.937, z0: -0.357, z1: 0.357, round: false, tris: 336 },
   iron_gate: { kit: 'graveyard', x0: -1.2, x1: 1.2, y0: 0.0, y1: 1.824, z0: -0.266, z1: 0.266, round: false, tris: 256 },
   lightpost: { kit: 'graveyard', x0: -0.313, x1: 0.313, y0: 0.0, y1: 3.8, z0: -0.697, z1: 0.697, round: true, tris: 352 },
-  pine_crooked: { kit: 'graveyard', x0: -1.956, x1: 1.956, y0: 0.0, y1: 7.0, z0: -2.216, z1: 2.216, round: true, tris: 336 },
   rocks_tall: { kit: 'graveyard', x0: -2.11, x1: 2.11, y0: 0.0, y1: 2.4, z0: -2.083, z1: 2.083, round: true, tris: 364 },
   candles: { kit: 'graveyard', x0: -0.287, x1: 0.287, y0: 0.0, y1: 0.45, z0: -0.3, z1: 0.3, round: true, tris: 162 },
   bench: { kit: 'graveyard', x0: -1.0, x1: 1.0, y0: 0.0, y1: 1.141, z0: -0.501, z1: 0.501, round: false, tris: 240 },

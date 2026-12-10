@@ -12,7 +12,7 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
   // The Gardners' lane through the blasted heath: grey grass that does not move, trees dead standing in pairs.
   colour_out_of_space: {
     marks: [
-      mark(piece('gt_dead_5', { size: 0.8 }), 24, 130, 18, 8.5, { mirror: true }), // the grey orchard's trees, standing dead on either hand
+      mark(piece('prop:tree', { form: 'dead', size: 1.0, tint: [0.54, 0.53, 0.55] }), 24, 130, 18, 8.5, { mirror: true }), // the grey orchard's trees, standing dead on either hand
       mark(piece('signpost', { size: 1 }), 100, 100, 1, 2.9, { face: 'front' }),
     ],
     omens: [
@@ -38,7 +38,7 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
   // The black grove's road: trees that fork like horns, skulls on stakes.
   shub_niggurath: {
     marks: [
-      mark(piece('horn_tree', { size: 1.15 }), 22, 150, 13, 8, { mirror: true }),
+      mark(piece('prop:tree', { form: 'sinew', size: 1.25 }), 22, 150, 13, 8, { mirror: true }),
       mark(piece('skull_pole', { size: 1.15 }), 16, 120, 26, 5, { mirror: true }),
       mark(piece('signpost', { size: 1 }), 100, 100, 1, 2.9, { face: 'front' }),
     ],
@@ -78,7 +78,7 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
   simon_orne: {
     marks: [
       mark(piece('gy_stone_4', { size: 1.4 }), 25, 150, 14, 7.5, { mirror: true, face: 'in' }), // the stones of the burying ground, in their rows along the lane
-      mark(piece('gy_tree_1'), 30, 170, 40, 13, { mirror: true, face: 'free' }),
+      mark(piece('prop:tree', { form: 'dead', size: 1.0 }), 30, 170, 40, 13, { mirror: true, face: 'free' }),
     ],
     omens: [
       { at: 104, words: 'THE LAMPS ARE LIT. NO ONE LIT THEM', sound: 'whisper', pitch: 0.7 },
@@ -152,7 +152,7 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
   other_gods: {
     marks: [
       mark(piece('trilith', { size: 0.7 }), 30, 150, 34, 7.5, { mirror: true, face: 'in' }),
-      mark(piece('pine_crooked', { size: 1.2 }), 8, 150, 24, 12, { mirror: true }),
+      mark(piece('prop:pine', { form: 'windswept', size: 1.05 }), 8, 150, 24, 12, { mirror: true }),
       mark(piece('tent', { size: 1 }), 104, 104, 1, 10, { face: 'in' }),
       mark(piece('bedroll', { size: 1 }), 106, 106, 1, 7.5, { face: 'free' }),
     ],

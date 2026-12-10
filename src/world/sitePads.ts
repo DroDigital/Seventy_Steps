@@ -5,6 +5,7 @@
  */
 
 import type { XZ } from '../core/geom';
+import { smoothstep } from './land';
 import { rectDistance, type Rect } from './worldMap';
 
 /** A keep-clear / level-ground shape of any outline: the box that holds it, and the signed distance to its edge (< 0 within, 0 on it, > 0 outside). */
@@ -53,6 +54,13 @@ export function padDistance(p: Pad, x: number, z: number): number {
     case 'shape':
       return p.shape.dist(x, z);
   }
+}
+
+/** Pulls a height toward a pad's level: wholly inside it, fading out over its blend. */
+export function flattenPad(p: Pad, h: number, x: number, z: number): number {
+  const d = padDistance(p, x, z);
+  if (d >= p.blend) return h;
+  return h + (p.level - h) * (1 - smoothstep(p.kind === 'rect' ? (p.hold ?? 0) : 0, p.blend, d));
 }
 
 /** The box a pad reaches, its blend included: the chunks it is bucketed into. */

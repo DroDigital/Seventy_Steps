@@ -112,9 +112,9 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   }
 
   // trees over the wall, and two bare ones taller than they beyond its back corners
-  for (const side of [-1, 1]) c.add('gt_dead_5', -B - 6, side * (S + 4), { height: 10, round: true, yaw: side * 2.1 });
-  for (const [a, cc, id, hgt] of [[G - 6, S - 5, 'gy_tree_2', 8], [G - 4, -S + 6, 'gy_tree_1', 6.5], [-B + 6, S - 5, 'gy_tree_1', 7.5], [-B + 5, -S + 6, 'gy_tree_2', 8.5], [0, S - 3, 'gy_tree_2', 7], [6, -S + 3, 'gy_tree_1', 6]] as const) {
-    c.add(id, a, cc, { height: hgt, round: true, yaw: a * 3 });
+  for (const side of [-1, 1]) c.flora('tree', -B - 6, side * (S + 4), { form: 'dead', h: 10.5, yaw: side * 2.1 });
+  for (const [a, cc, form, hgt] of [[G - 6, S - 5, 'dead', 8], [G - 4, -S + 6, 'blasted', 6.5], [-B + 6, S - 5, 'dead', 7.5], [-B + 5, -S + 6, 'dead', 8.5], [0, S - 3, 'blasted', 7], [6, -S + 3, 'dead', 6]] as const) {
+    c.flora('tree', a, cc, { form, h: hgt, yaw: a * 3 });
   }
   // what rises from it: a low mist lying along the lots, and over the open grave a thin violet wisp, as of something let go
   c.emit({ at: [altar + 1.4, 0], r: 1.1, y: [0.2, 1.2], rate: 2.6, life: [3, 5], size: [0.7, 1.3], grow: 2, colour: [0.15, 0.2, 0.16], end: [0.1, 0.12, 0.1], alpha: 0.4, rise: 0.7, drift: 0.2, shape: 'wisp', reach: 70 }); // the greenish-black vapour of a raising

@@ -120,11 +120,11 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
   const form = <F extends string>(w: Weights<F>, fallback: F): F => formOf(w, createRng(p.seed * 31 + 7)(), fallback); // its own draw, so the form's builder draws as it would
   switch (p.kind) {
     case 'tree': { // round 125: the library's, modelled in Blender (render/floraKit.ts); the old forms while it is not read
-      const f = form(look.trees, 'dead');
+      const f = (p.form ?? form(look.trees, 'dead')) as Parameters<typeof treeOf>[0];
       return floraProp('tree', f, p, look, region) ?? treeOf(f, p, rng, look);
     }
     case 'pine': {
-      const f = form(look.pines, 'fir');
+      const f = (p.form ?? form(look.pines, 'fir')) as Parameters<typeof pineOf>[0];
       return floraProp('pine', f, p, look, region) ?? pineOf(f, p, rng, look);
     }
     case 'rock':
@@ -152,7 +152,7 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
     case 'firepit':
       return firepit(p, rng, c);
     case 'bush': {
-      const f = form(look.bushes, 'round');
+      const f = (p.form ?? form(look.bushes, 'round')) as Parameters<typeof bushOf>[0];
       return floraProp('bush', f, p, look, region) ?? bushOf(f, p, rng, c, look); // (crystal, tube and fungus are built here still)
     }
     case 'stump':

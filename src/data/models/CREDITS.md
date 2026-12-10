@@ -11,7 +11,7 @@ They were made again for the game by `tools/models/bake_models.py`: each model w
 ## Graveyard Kit 5.0
 https://kenney.nl/assets/graveyard-kit
 
-`crypt_small`, `grave_cross`, `grave_round`, `grave_wide`, `grave_broken`, `cross`, `cross_wood`, `coffin`, `altar_stone`, `column`, `urn`, `iron_fence`, `iron_fence_broken`, `iron_gate`, `lightpost`, `pine_crooked`, `rocks_tall`, `candles`, `bench`, `lantern`, `skeleton`, `hay_bale`, `shovel_dirt`, `chalice`, `bowl`
+`crypt_small`, `grave_cross`, `grave_round`, `grave_wide`, `grave_broken`, `cross`, `cross_wood`, `coffin`, `altar_stone`, `column`, `urn`, `iron_fence`, `iron_fence_broken`, `iron_gate`, `lightpost`, `rocks_tall`, `candles`, `bench`, `lantern`, `skeleton`, `hay_bale`, `shovel_dirt`, `chalice`, `bowl`
 
 ## Nature Kit
 https://kenney.nl/assets/nature-kit
@@ -57,12 +57,12 @@ By chilly_durango, https://chilly-durango.itch.io/medieval-building-parts, licen
 ## Pack 02 — Nature Kit
 By Kenney, https://kenney.nl/assets/nature-kit, licensed CC0 1.0.
 
-`nt_menhir_a`, `nt_menhir_b`, `nt_menhir_c`, `nt_menhir_d`, `nt_stone_flat`, `nt_canoe`, `nt_log`, `nt_stump`, `nt_reed`, `nt_lily`, `nt_bush`
+`nt_menhir_a`, `nt_menhir_b`, `nt_menhir_c`, `nt_menhir_d`, `nt_stone_flat`, `nt_canoe`, `nt_log`, `nt_stump`, `nt_reed`, `nt_lily`
 
 ## Pack 03 — Ultimate Stylized Nature
 By Quaternius, https://quaternius.com/packs/ultimatestylizednature.html, licensed CC0 1.0.
 
-`st_maple_3`, `st_rock_1`, `st_rock_3`, `st_rock_4`, `st_rock_5`
+`st_rock_1`, `st_rock_3`, `st_rock_4`, `st_rock_5`
 
 ## Pack 04 — 3D Retro Shacks Shanties Sheds & Gantries
 By chilly_durango, https://chilly-durango.itch.io/3dretroshacks, licensed CC0 1.0.
@@ -72,7 +72,7 @@ By chilly_durango, https://chilly-durango.itch.io/3dretroshacks, licensed CC0 1.
 ## Pack 05 — PSX Style Modular Low Poly Graveyard — Free Edition
 By BlenderVoyage, https://blendervoyage.itch.io/psx-style-low-poly-modular-graveyard, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified as above.
 
-`gy_wall`, `gy_pillar`, `gy_rail`, `gy_stone_1`, `gy_stone_4`, `gy_stone_7`, `gy_coffin`, `gy_coffin_lid`, `gy_grave`, `gy_tree_1`, `gy_tree_2`, `gy_flag`
+`gy_wall`, `gy_pillar`, `gy_rail`, `gy_stone_1`, `gy_stone_4`, `gy_stone_7`, `gy_coffin`, `gy_coffin_lid`, `gy_grave`, `gy_flag`
 
 ## Pack 06 — PSX Style Low Poly Modular Castle
 By BlenderVoyage, https://blendervoyage.itch.io/psx-style-modular-castle, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified as above.

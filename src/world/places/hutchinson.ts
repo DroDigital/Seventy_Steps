@@ -19,7 +19,6 @@ const TOWER = 1.9; // the gate towers' scale: the opening between them is the ga
 const CRAG = 11; // metres the donjon stands over the ward, on its rock
 const KEEP = { top: 18, base: 12.26, deep: 18.8, tower: 3.6 }; // the castle's height (the pack's body is 12.26 m high and 18.8 m deep, sized to the keep's width), and the watch tower's middle from the corner
 const ROCK: Put = { tint: [0.34, 0.34, 0.36], keep: 0.1, dye: { wood: [0.3, 0.3, 0.32] } }; // (the nature kit's crag is drawn as bark: dyed to rock)
-const PINE: Put = { keep: 0.12, walk: true };
 const IRON: Put = { tint: [0.2, 0.2, 0.22], keep: 0.25 };
 
 // the crags against the curtain, outside it: [a, c, model, scale] (a + G for those before the front wall)
@@ -28,11 +27,11 @@ const CRAGS: readonly (readonly [number, number, 'rocks_tall' | 'rock_tall', num
   [22, -47, 'rock_tall', 2.8], [2, -49, 'rocks_tall', 2.6], [-18, -48, 'rock_tall', 3.2], [-37, -49, 'rocks_tall', 3], [10, -56, 'rock_tall', 3.6], [-25, -57, 'rocks_tall', 3],
   [-47, 21, 'rock_tall', 3.6], [-47, -21, 'rock_tall', 3.8], [-60, 10, 'rocks_tall', 3.2], [-61, -9, 'rocks_tall', 3.4], [-52, 30, 'rocks_tall', 3], [-52, -31, 'rocks_tall', 3],
 ];
-// the pines that grow out of them: [a, c, scale, metres up the rock]
-const PINES: readonly (readonly [number, number, number, number])[] = [
-  [30, 46, 2, 0.5], [12, 50, 2.4, 0.5], [-8, 47, 1.8, 1.5], [-28, 50, 2.5, 0.5], [-44, 52, 2.1, 1], [-10, 53, 2.2, 0.5],
-  [28, -47, 2.2, 1], [12, -52, 1.9, 0.5], [-6, -50, 2.5, 1.5], [-10, -57, 2, 0.5], [-28, -52, 2.2, 1], [-30, -58, 2.6, 0.5], [-46, -54, 2, 1], [4, -58, 2.3, 1.5],
-  [-58, 20, 2.2, 3], [-57, -22, 2.4, 3], [-64, 3, 1.8, 5], [-63, -15, 2, 4],
+// the mountain conifers about the crags: [a, c, height, form] — grounded to the terrain (no floating y offsets)
+const PINES: readonly (readonly [number, number, number, string])[] = [
+  [30, 46, 12.5, 'spruce'], [12, 50, 14.5, 'hemlock'], [-8, 47, 11.5, 'fir'], [-28, 50, 15, 'spruce'], [-44, 52, 13, 'windswept'], [-10, 53, 13.5, 'hemlock'],
+  [28, -47, 13.5, 'spruce'], [12, -52, 12, 'fir'], [-6, -50, 15, 'hemlock'], [-10, -57, 12.5, 'spruce'], [-28, -52, 13.5, 'fir'], [-30, -58, 15.5, 'spruce'], [-46, -54, 12.5, 'windswept'], [4, -58, 14, 'hemlock'],
+  [-58, 20, 13.5, 'spruce'], [-57, -22, 14.5, 'hemlock'], [-64, 3, 12, 'snag'], [-63, -15, 13, 'windswept'],
 ];
 
 export const hutchinson: PlaceFn = (c: Court, h: House) => {
@@ -136,19 +135,19 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
   // the furnace's stores at the gate's left: logs, casks; and the one tree of the ward, dead
   for (const [a, cc, y] of [[27, 33.4, 0], [27, 31.2, 0], [27, 32.3, 1.25]] as const) c.add('nt_log', a, cc, { s: 0.9, face: 'front', y });
   for (const [a, cc] of [[22.6, 34.6], [21.2, 33.2], [22.4, 32.2]] as const) c.add('rn_barrel', a, cc, { jitter: 0.2, s: 1.3 });
-  c.add('gt_dead_8', 34, 33.5, { s: 0.9, turn: 30 });
+  c.flora('tree', 34, 33.5, { form: 'dead', h: 8.5, turn: 30 });
 
   // the way from the gate is lit; the Baron's colours on the gatehouse
   for (const a of [G - 4, G - 12]) for (const side of [-1, 1]) c.add('rn_torch', a, side * 7, { s: 2.2, lit: 'fire', jitter: 0.2 });
   for (const side of [-1, 1]) c.add('rn_flag', G + 0.6, side * (gx + 2.4), { y: 5.5, s: 2.4, face: 'front', dye: { cloth: [0.34, 0.1, 0.1] }, walk: true });
 
-  // the mountain: crags against the curtain and before the front wall either side of the road, pines grown out of them, and two peaks behind the donjon
+  // the mountain: crags against the curtain and before the front wall either side of the road, pines among them, and two peaks behind the donjon
   for (const [a, cc, id, s] of CRAGS) c.add(id, a, cc, { ...ROCK, s, turn: (a * 31 + cc * 17) % 360 });
   for (const side of [-1, 1]) {
     for (const [a, cc, id, s] of [[G + 6, 20, 'rocks_tall', 2.6], [G + 9, 31, 'rock_tall', 2.8], [G + 3, 45, 'rock_tall', 3.2]] as const) c.add(id, a, side * cc, { ...ROCK, s, turn: side * (a + cc) * 23 });
-    for (const [a, cc, s, y] of [[G + 5, 25, 1.9, 0.5], [G + 11, 36, 2.3, 0.5], [G + 4, 39, 1.7, 2], [G + 12, 23, 1.6, 0.5]] as const) c.add('pine_crooked', a, side * cc, { ...PINE, s: s + (side > 0 ? 0.2 : 0), y, turn: a * 53 });
+    for (const [a, cc, ht, form] of [[G + 5, 25, 12.2, 'spruce'], [G + 11, 36, 14.2, 'hemlock'], [G + 4, 39, 11.4, 'fir'], [G + 12, 23, 10.8, 'windswept']] as const) c.flora('pine', a, side * cc, { form, h: ht + (side > 0 ? 1.1 : 0), y: -0.15, turn: a * 53 });
   }
-  for (const [a, cc, s, y] of PINES) c.add('pine_crooked', a, cc, { ...PINE, s, y, turn: (a * 41 + cc * 7) % 360 });
+  for (const [a, cc, ht, form] of PINES) c.flora('pine', a, cc, { form, h: ht, y: -0.15, turn: (a * 41 + cc * 7) % 360 });
   // (a peak is the hexagon kit's mountain drawn out: the tile it stands on, 1.6 m of its 8.7, is sunk out of sight; its box stays behind the curtain)
   // (2026-11-29: to either hand of the donjon, none straight behind it: the realm ends twenty metres past them, and a peak there stood over the sea)
   for (const [a, cc, [w, hh, d], turn] of [[-57, -34, [3.4, 9, 3], 0], [-57, 34, [3.3, 6.4, 2.6], 180], [-58, -15, [2.1, 5.6, 2.2], 0], [-58, 15, [2.1, 4.8, 2.2], 180]] as const) c.add('hx_mountain', a, cc, { ...ROCK, tint: [0.27, 0.28, 0.31], stretch: [w, hh, d], y: -1.6 * hh - 1, face: 'front', turn });

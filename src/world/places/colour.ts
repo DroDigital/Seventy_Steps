@@ -16,8 +16,9 @@ import type { Court, Put } from '../placeKit';
 const ASH: Put = { tint: [0.6, 0.6, 0.63], keep: 0.22 };
 const WOOD: Put = { tint: [0.52, 0.5, 0.5], keep: 0.3 };
 const BRITTLE: Put = { tint: [0.56, 0.55, 0.57], keep: 0.25 };
+const ASH_FLORA = [0.54, 0.53, 0.55] as const;
 const COLOUR = { colour: [0.9, 0.35, 0.8], alpha: 0.7, shape: 'spark', glow: true } as const;
-const TREES = ['gt_dead_9', 'gt_dead_3', 'gt_dead_8', 'gt_dead_4', 'gt_dead_9', 'gt_dead_5', 'gt_dead_8'] as const;
+const TREES = ['dead', 'blasted', 'dead', 'dead', 'blasted', 'dead', 'blasted'] as const;
 
 /** The farmhouse, its back wall at `rear`: two low storeys, the left end and its gable standing, the right end down, rafters over the part that stands. Returns its eaves' height. */
 function farmhouse(c: Court, rear: number, front: number, half: number): number {
@@ -100,7 +101,7 @@ export const colour: ExtraFn = (c, h, base) => {
   for (let a = -3.6; a < 4; a += 2.4) c.add('fh_crate', a, west - 1.1, { tint: [0.66, 0.66, 0.68], keep: 0.15, face: 'right', stretch: [1.3, 2, 1.3] });
 
   // the kitchen garden by the house, in rows gone to grey stalks, and the woodpile at its other end
-  for (const [i, a] of [rear + 1.4, rear + 3.6, rear + 5.8].entries()) for (let cc = half + 2.4; cc < half + 9.4 - i * 0.6; cc += 1.5) if (within(a, cc, 1.2)) c.add('nt_bush', a, cc, { ...BRITTLE, s: 0.55, walk: true, face: 'front', turn: (cc * 61) % 90 });
+  for (const [i, a] of [rear + 1.4, rear + 3.6, rear + 5.8].entries()) for (let cc = half + 2.4; cc < half + 9.4 - i * 0.6; cc += 1.5) if (within(a, cc, 1.2)) c.flora('bush', a, cc, { form: i % 2 ? 'thorn' : 'scrub', h: 0.85, r: 0.65, tint: ASH_FLORA, face: 'front', turn: (cc * 61) % 90 });
   c.add('nt_log', rear + 3.2, -half - 4.6, { ...WOOD, yaw: 0.4, s: 1.05 });
   c.add('nt_log', rear + 5.6, -half - 4.2, { ...WOOD, yaw: 0.2, s: 0.9 });
   c.add('nt_stump', rear + 5.4, -half - 8.2, { ...WOOD, s: 1.1 });
@@ -109,7 +110,7 @@ export const colour: ExtraFn = (c, h, base) => {
   for (const side of [-1, 1]) {
     for (const y of [0.6, 1.1]) c.run('ms_rail', [38.6, side * 7.2], [27.4, side * 7.2], { ...BRITTLE, y, stretch: [1, 2, 2], walk: true, ...(side < 0 && y > 1 && { to: 0.75 }) });
     for (let a = 38.6; a > 27; a -= 2.8) c.add('fh_post', a, side * 7.2, { ...WOOD, height: 1.4, stretch: [1.6, 1, 1.6] });
-    c.add(side > 0 ? 'gt_dead_6' : 'gt_dead_3', 35.4, side * 12.4, { ...WOOD, face: 'front', s: 1.3, turn: side * 40 });
+    c.flora('tree', 35.4, side * 12.4, { form: 'dead', h: 11.5, tint: ASH_FLORA, face: 'front', turn: side * 40 });
   }
 
   // the orchard: grey brittle trees in their rows down the other side and across the front corner, a stump where one is down
@@ -118,7 +119,7 @@ export const colour: ExtraFn = (c, h, base) => {
     if (Math.hypot(a, cc) < R + 4 || !within(a, cc, 2.6) || (cc > -20 && a > 31)) continue; // (the corner by the gate is the great tree's)
     n++;
     if (n === 9) { c.add('nt_stump', a, cc, { ...WOOD, s: 1.2 }); c.add('nt_log', a + 2.6, cc + 0.6, { ...WOOD, yaw: 0.4, s: 1 }); continue; }
-    c.add(TREES[n % TREES.length]!, a, cc, { ...BRITTLE, jitter: 0.35, face: 'front', turn: n * 77, s: 0.5 + (n % 3) * 0.045 });
+    c.flora('tree', a, cc, { form: TREES[n % TREES.length]!, h: 5.2 + (n % 3) * 0.55, tint: ASH_FLORA, jitter: 0.35, face: 'front', turn: n * 77 });
   }
 
   // the rim: dead trunks standing beyond the bank, tall against the sky all the way round the back
@@ -127,7 +128,7 @@ export const colour: ExtraFn = (c, h, base) => {
     const [a, cc] = [h.basin!.ahead + R - (R * 2 + h.basin!.ahead + h.basin!.behind) * Math.sin(t), (R + h.basin!.side) * Math.cos(t)];
     const [na, nc] = [-Math.sin(t) / (R * 2 + h.basin!.ahead + h.basin!.behind), Math.cos(t) / (R + h.basin!.side)]; // (the ellipse's outward normal, not yet of unit length)
     const len = Math.hypot(na, nc);
-    c.add(TREES[(i * 3 + 1) % TREES.length]!, a + (na / len) * 5.2, cc + (nc / len) * 5.2, { ...WOOD, face: 'front', turn: i * 53, s: 1.05 + (i % 3) * 0.1 });
+    c.flora('tree', a + (na / len) * 5.2, cc + (nc / len) * 5.2, { form: TREES[(i * 3 + 1) % TREES.length]!, h: 10 + (i % 3) * 1.1, tint: ASH_FLORA, face: 'front', turn: i * 53 });
   }
 
   // what breathes: the shaft of the Colour out of the well, its fire along the ridgepoles and the orchard's boughs, the pit's last sparks, dust off the chimney and the barn

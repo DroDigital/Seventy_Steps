@@ -21,7 +21,7 @@ import type { Collider } from './colliders';
 import { landHeight } from './land';
 import type { SpawnPoint, WorldLayout } from './placements';
 import { propColliders, type Prop } from './props';
-import type { Pad } from './sitePads';
+import { flattenPad, type Pad } from './sitePads';
 
 /** A dressing prop's collider into the world (fires have none). */
 export function propCollide(p: Prop, collide: (c: Collider) => void): void {
@@ -30,6 +30,29 @@ export function propCollide(p: Prop, collide: (c: Collider) => void): void {
 
 /** The level ground an arena without a house asks of the land: beyond its ring, fading out over `blend`. */
 const PLAIN = { beyond: 8, blend: 14 } as const;
+
+/** Exact ground height at (x, z) after the arena's pads flatten the land. */
+function groundWith(pads: readonly Pad[], x: number, z: number): number {
+  let h = landHeight(x, z);
+  for (const pd of pads) h = flattenPad(pd, h, x, z);
+  return h;
+}
+
+/** Snaps grounded props to the lowest terrain under their footprint (clamped so slopes never bury small pieces). */
+function snapGrounded(props: readonly Prop[], pads: readonly Pad[]): void {
+  for (const p of props) {
+    if (p.ground === undefined) continue;
+    const mid = groundWith(pads, p.x, p.z);
+    const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+    const [w, d] = [p.w, p.d || p.w];
+    let low = mid;
+    for (const [lx, lz] of [[w, d], [-w, d], [w, -d], [-w, -d]] as const) {
+      low = Math.min(low, groundWith(pads, p.x + lx * c + lz * s, p.z - lx * s + lz * c));
+    }
+    const drop = Math.min(mid - low, Math.min(p.h * 0.35, 1.8));
+    p.y = mid - drop + p.ground;
+  }
+}
 
 /** An arena: its ring of standing stones, the well at its heart, its house, and its bosses. `pad` lays the level ground it asks of the land (before anything else is stood on it). */
 export function placeArena(w: WorldLayout, region: RegionDef, p: XZ, a: ArenaSite, collide: (c: Collider) => void, spawn: (s: SpawnPoint) => void, pad: (p: Pad) => void): void {
@@ -42,8 +65,9 @@ export function placeArena(w: WorldLayout, region: RegionDef, p: XZ, a: ArenaSit
   const ring = a.radius + 1.5;
   const n = !set && style.ring === 'stones' ? Math.max(6, Math.round((2 * Math.PI * ring) / 5.5)) : 0; // other rings are props (arenaDecor.ts)
   const house = spec ? planEnclosure(spec, a.bosses[0]!, { ...site, front }) : undefined;
-  pad(house ? house.pad(y, PLAIN.blend) : { kind: 'circle', x: p.x, z: p.z, radius: PLAIN.beyond + a.radius, blend: PLAIN.blend, level: y });
-  for (const under of house?.under?.(y) ?? []) pad(under); // (a river's bed, sunk below the level it is laid in)
+  const pads: Pad[] = [house ? house.pad(y, PLAIN.blend) : { kind: 'circle', x: p.x, z: p.z, radius: PLAIN.beyond + a.radius, blend: PLAIN.blend, level: y }, ...(house?.under?.(y) ?? [])];
+  for (const pd of pads) pad(pd); // (a river's bed, sunk below the level it is laid in)
+  if (house) snapGrounded(house.props, pads);
   const decor = set ? arenaSet(set, { x: p.x, z: p.z, y, radius: a.radius, front, well: !!a.well }, house && ((d) => !within(house, d, reach(d)))) : arenaProps(style, p.x, p.z, y, a.radius, !!a.well);
   if (house) {
     decor.push(...house.props);
