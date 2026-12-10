@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LEVELS } from '../src/data/tuning';
+import { GUN, LEVELS } from '../src/data/tuning';
 import { createWorldGame } from '../src/systems/game';
+import { grantOf } from '../src/systems/trade';
 import { bannerHold } from '../src/ui/banner';
 import { elderAstrolabeSvg } from '../src/ui/menuFx';
+import { CSS, footer, option } from '../src/ui/menuParts';
 import { attachSkin, type Skin } from '../src/ui/menuSkin';
 import { NOTICE, noticeMotion } from '../src/ui/noticeFade';
 import { readPauseLedger } from '../src/ui/pauseLedger';
@@ -120,5 +122,87 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(svg).toContain('<svg');
     expect(svg).toContain('width="140"');
     expect(svg).toContain('<path');
+  });
+
+  it('keeps .sanctuary-inspector stacked and visible at narrow viewports instead of hiding it', () => {
+    const narrow = CSS.match(/^@media \(max-width:740px\)\{.*$/m)?.[0] ?? '';
+    expect(narrow).toContain('.sanctuary-inspector');
+    expect(narrow).not.toMatch(/\.sanctuary-inspector\{[^}]*display:\s*none/);
+  });
+
+  it('retains a .hint output for refused option() choices even when no row sets data-hint', () => {
+    type StubEl = {
+      tag: string;
+      textContent: string;
+      className: string;
+      style: Record<string, string>;
+      dataset: Record<string, string>;
+      children: StubEl[];
+      parent: StubEl | null;
+      disabled?: boolean;
+      onclick?: (() => void) | null;
+      listeners: Record<string, (() => void)[]>;
+      append(...nodes: StubEl[]): void;
+      hasAttribute(name: string): boolean;
+      addEventListener(type: string, fn: () => void): void;
+      querySelector(sel: string): StubEl | null;
+      closest(sel: string): StubEl | null;
+      replaceChildren(text: string): void;
+    };
+    const make = (tag: string): StubEl => {
+      const node: StubEl = {
+        tag,
+        textContent: '',
+        className: '',
+        style: style(),
+        dataset: {},
+        children: [],
+        parent: null,
+        listeners: {},
+        append(...nodes) {
+          for (const n of nodes) {
+            if (n.parent) n.parent.children = n.parent.children.filter((c) => c !== n);
+            n.parent = node;
+            node.children.push(n);
+          }
+        },
+        hasAttribute: (name) => name === 'data-pin' && 'pin' in node.dataset,
+        addEventListener(type, fn) {
+          (node.listeners[type] ??= []).push(fn);
+        },
+        querySelector(sel) {
+          for (const c of node.children) {
+            if (sel === '.hint' && c.className.split(' ').includes('hint')) return c;
+            if (sel === '[data-hint]' && 'hint' in c.dataset) return c;
+            if (sel === '[data-why]' && 'why' in c.dataset) return c;
+            const nested = c.querySelector(sel);
+            if (nested) return nested;
+          }
+          return null;
+        },
+        closest: (sel) => (sel === '[data-menu]' ? ('menu' in node.dataset ? node : node.parent?.closest(sel) ?? null) : null),
+        replaceChildren(text) {
+          node.textContent = text;
+        },
+      };
+      return node;
+    };
+    vi.stubGlobal('document', { createElement: make });
+    vi.stubGlobal('ResizeObserver', class { observe(): void {} });
+    const panel = make('div');
+    panel.dataset.menu = '';
+    const btn = option(panel as unknown as HTMLElement, 'Box of cartridges', () => undefined, false, 'Not enough Echoes.');
+    footer(panel as unknown as HTMLElement, '', () => undefined);
+    const hint = panel.querySelector('.hint');
+    expect(hint).not.toBeNull();
+    (btn as unknown as StubEl).listeners.click?.[0]?.();
+    expect(hint?.textContent).toBe('Not enough Echoes.');
+  });
+
+  it('grantOf returns GUN.box for cartridges and 1 for single-unit wares', () => {
+    expect(grantOf('rounds')).toBe(GUN.box);
+    expect(grantOf('oil')).toBe(1);
+    expect(grantOf('vial')).toBe(1);
+    expect(grantOf('star_stone')).toBe(1);
   });
 });

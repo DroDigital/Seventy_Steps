@@ -6,7 +6,7 @@
 import { story, t } from '../core/i18n';
 import { SHOPS, WARES, type WareId } from '../data/wares';
 import type { Game } from '../systems/components';
-import { buy, canBuy, carried, hasRoom, priceOf, stockLeft } from '../systems/trade';
+import { buy, canBuy, carried, grantOf, hasRoom, priceOf, stockLeft } from '../systems/trade';
 import { fill } from './glyphs';
 import { chips, price, resources } from './menuChips';
 import { elderAstrolabeSvg } from './menuFx';
@@ -25,12 +25,15 @@ export function createShopMenu(g: Game): ShopMenu {
       const w = WARES[id];
       const left = stockLeft(g, id);
       const c = carried(g, id);
+      const ok = canBuy(g, id);
+      const why = left === 0 ? t('shop.soldOut') : !hasRoom(g, id) ? t('shop.noRoom') : t('shop.noEchoes');
       return {
         kicker: story(name),
         title: story(w.name),
         subtitle: left === 0 ? t('shop.soldOutChip') : left !== undefined ? t('shop.left', { n: left }) : t('sign.echoes', { n: priceOf(g, id) }),
-        bars: c ? [{ label: story(w.name), before: c.have, after: Math.min(c.most, c.have + (canBuy(g, id) ? 1 : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
+        bars: c ? [{ label: story(w.name), before: c.have, after: Math.min(c.most, c.have + (ok ? grantOf(id) : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
         note: fill(story(w.note)),
+        warning: ok ? undefined : why,
       };
     };
     const page: Page = {

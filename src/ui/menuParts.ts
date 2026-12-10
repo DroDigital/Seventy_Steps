@@ -86,7 +86,7 @@ export const CSS = `
 [data-menu] .sub-row-flex{display:flex;align-items:center;gap:8px}
 [data-menu] .ach-row{padding:8px 12px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}26 16%,${ACCENT}26 84%,transparent) 1}
 @keyframes menu-astro-spin{from{transform:translateX(-50%) rotate(0deg)}to{transform:translateX(-50%) rotate(360deg)}}
-@media (max-width:740px){[data-menu] .pause-stage{justify-content:center}[data-menu] .pause-left{width:min(340px,88vw)}[data-menu] .pause-ledger{display:none}[data-menu] .sanctuary-split{grid-template-columns:1fr}[data-menu] .sanctuary-inspector{display:none}}
+@media (max-width:740px){[data-menu] .pause-stage{justify-content:center}[data-menu] .pause-left{width:min(340px,88vw)}[data-menu] .pause-ledger{display:none}[data-menu] .sanctuary-split{grid-template-columns:1fr;gap:14px}[data-menu] .sanctuary-inspector{position:static;padding:12px 4px 2px;border-left:none;border-top:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1}}
 @media (prefers-reduced-motion:reduce){[data-menu] .sanctuary-astrolabe{animation:none}[data-menu] button{transition:none}}
 [data-menu] label{display:flex;gap:12px;align-items:center;margin:0;padding:7px 14px 7px 30px;border-top:1px solid transparent;border-bottom:1px solid transparent;transition:background .15s,border-color .15s}
 [data-menu] label>span:first-child{min-width:14ch;text-align:left}
@@ -111,6 +111,8 @@ export const CSS = `
 [data-menu] .scroll[data-more=above]{-webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
 [data-menu] .scroll[data-more=both]{-webkit-mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 [data-menu] .hint{min-height:2.9em;padding-bottom:4px;white-space:pre-line;font-size:13px;line-height:1.5;color:${INK}bb}
+[data-menu] .hint.why-only{min-height:1.5em;color:${BAD}e6;text-align:center}
+[data-menu] .hint.why-only:empty{min-height:0;padding-bottom:0}
 [data-menu]{scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
 [data-menu]::-webkit-scrollbar{width:6px}
 [data-menu]::-webkit-scrollbar-thumb{background:${ACCENT}48}
@@ -203,6 +205,7 @@ export function toggle(parent: HTMLElement, label: string, on: boolean, set: (v:
  */
 export function option(parent: HTMLElement, text: string, run: () => void, ok: boolean, why: string, hint = '', sub = ''): HTMLButtonElement {
   const b = button(parent, text, () => (ok ? run() : void (b.closest('[data-menu]')?.querySelector('.hint') as HTMLElement | null)?.replaceChildren(why)), true, hint, sub);
+  if (why) b.dataset.why = why;
   if (!ok) b.style.opacity = '.65';
   return b;
 }
@@ -264,11 +267,13 @@ export function footer(parent: HTMLElement, hint: string, back?: () => void): vo
   body.addEventListener('scroll', more, { passive: true });
   new ResizeObserver(more).observe(body);
   if (parent.dataset.body) [body.style.flex, parent.dataset.body] = [`1 1 ${parent.dataset.body}px`, '']; // a page with tabs keeps one height, whichever tab is open (it is a size to start from, not a least: a small window still shrinks it)
-  if (!hint && !back && !body.querySelector('[data-hint]')) return; // nothing to say, and nowhere to go back to (the pause menu)
+  const hasHint = Boolean(hint || body.querySelector('[data-hint]'));
+  const hasWhy = Boolean(body.querySelector('[data-why]'));
+  if (!hasHint && !hasWhy && !back) return; // nothing to say, and nowhere to go back to (the pause menu)
   const line = el(parent, 'div', hint, `margin-top:12px;padding-top:8px;border-top:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1`);
-  line.className = 'hint';
+  line.className = hasHint ? 'hint' : hasWhy ? 'hint why-only' : '';
   line.dataset.def = hint; // what it says when the chosen line has nothing of its own to say
-  if (!hint && !body.querySelector('[data-hint]')) [line.className, line.style.minHeight] = ['', '0']; // nothing to say (a list of tomes): no room kept for it
+  if (!hasHint && !hasWhy) line.style.minHeight = '0'; // nothing to say (a list of tomes): no room kept for it
   if (!back) return;
   const row = el(parent, 'div', '', `display:flex;justify-content:center;gap:20px;white-space:nowrap;margin-top:8px;font-size:11.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:${INK}aa`);
   const s = el(row, 'span', t('keys.back'));
