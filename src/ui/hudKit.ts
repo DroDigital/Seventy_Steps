@@ -66,14 +66,14 @@ export interface CounterRow {
   extra: HTMLSpanElement;
 }
 
-/** Bottom-right Insight & Echoes currency counters over a soft radial shadow. */
+/** Bottom-right Insight & Echoes currency counters floating cleanly with crisp text shadow. */
 export function createHudCounters(parent: HTMLElement): { insight: CounterRow; echoes: CounterRow } {
-  const box = el('position:absolute;right:14px;bottom:10px;padding:10px 8px 6px 34px;text-align:right;background:radial-gradient(ellipse 90% 90% at 84% 72%,rgba(5,4,9,.56) 0%,rgba(5,4,9,.2) 58%,rgba(5,4,9,0) 100%)', '', parent);
+  const box = el('position:absolute;right:18px;bottom:14px;text-align:right', '', parent);
   const row = (glyph: string, glyphCol: string, valCol: string): CounterRow => {
     const r = el('display:flex;justify-content:flex-end;align-items:baseline;gap:7px;margin-top:2px', '', box);
-    el(`font-size:9px;color:${glyphCol};opacity:.85`, glyph, r);
+    el(`font-size:9px;color:${glyphCol};opacity:.88`, glyph, r);
     const label = document.createElement('span');
-    label.style.cssText = 'font-size:10.5px;letter-spacing:1.8px;color:#cfc6b0cc';
+    label.style.cssText = 'font-size:10.5px;letter-spacing:1.8px;color:#d6cdb6dd';
     const value = document.createElement('span');
     value.style.cssText = `font-size:15px;letter-spacing:.4px;color:${valCol};-webkit-text-stroke:.24px currentColor`;
     const extra = document.createElement('span');
@@ -84,17 +84,15 @@ export function createHudCounters(parent: HTMLElement): { insight: CounterRow; e
   return { insight: row('◈', '#a98fd6', '#d8cbf0'), echoes: row('✦', GOLD, '#f2ead9') };
 }
 
-/** Centered world notice ribbon and subtle broad interact prompt ribbon. */
+/** Centered world notice ribbon and subtle broad interact prompt floating cleanly with zero rectangular boxes. */
 export function createHudRibbons(parent: HTMLElement, keycapCss: string) {
-  const notice = el('position:absolute;left:50%;top:65%;padding:8px 72px;max-width:min(680px,86vw);text-align:center;font-size:14.5px;letter-spacing:1.6px;color:#eae2cf;background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.64) 22%,rgba(6,5,10,.64) 78%,rgba(6,5,10,0));text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.85);opacity:0;transform:translate(-50%,0)', '', parent);
-  el(`position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}4d 50%,transparent)`, '', notice);
-  el(`position:absolute;left:18%;right:18%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}36 50%,transparent)`, '', notice);
+  const notice = el('position:absolute;left:50%;top:65%;padding:6px 48px;max-width:min(680px,86vw);text-align:center;font-size:14.5px;letter-spacing:1.6px;color:#efe8d6;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.92),0 0 26px rgba(0,0,0,.72);opacity:0;transform:translate(-50%,0)', '', parent);
+  el(`position:absolute;left:22%;right:22%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}55 50%,transparent)`, '', notice);
   const noticeText = el('', '', notice);
-  const prompt = el('position:absolute;left:50%;bottom:48px;display:flex;align-items:center;justify-content:center;gap:10px;min-width:340px;padding:9px 92px;white-space:nowrap;text-align:center;font-size:13.5px;letter-spacing:1.1px;color:#e5ddc9;opacity:0;transform:translate(-50%,4px);transition:opacity .26s ease,transform .28s cubic-bezier(.16,.84,.3,1);background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.66) 24%,rgba(6,5,10,.66) 76%,rgba(6,5,10,0))', '', parent);
-  el(`position:absolute;left:18%;right:18%;top:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}3a 50%,transparent)`, '', prompt);
-  el(`position:absolute;left:22%;right:22%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}26 50%,transparent)`, '', prompt);
+  const prompt = el('position:absolute;left:50%;bottom:50px;display:flex;align-items:center;justify-content:center;gap:10px;min-width:300px;padding:7px 48px;white-space:nowrap;text-align:center;font-size:13.5px;letter-spacing:1.1px;color:#ece4d2;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.92),0 0 24px rgba(0,0,0,.7);opacity:0;transform:translate(-50%,4px);transition:opacity .26s ease,transform .28s cubic-bezier(.16,.84,.3,1)', '', parent);
+  el(`position:absolute;left:24%;right:24%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}44 50%,transparent)`, '', prompt);
   const promptKey = el(`${keycapCss};display:none`, '', prompt);
-  const promptMain = el('opacity:.94', '', prompt);
-  const promptCall = el('color:#c2ade6;font-size:10px;text-shadow:0 0 8px rgba(176,144,232,.75);opacity:.88', '', prompt);
+  const promptMain = el('opacity:.96', '', prompt);
+  const promptCall = el('color:#c2ade6;font-size:10px;text-shadow:0 0 8px rgba(176,144,232,.8);opacity:.9', '', prompt);
   return { notice, noticeText, prompt, promptKey, promptMain, promptCall };
 }

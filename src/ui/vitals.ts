@@ -16,7 +16,7 @@ const ST_FILL = 'linear-gradient(180deg,#b4c77e 0%,#7e934f 56%,#4a572c 100%)';
 const SAN_DEFAULT = 'linear-gradient(180deg,#7db2d4 0%,#4f82a6 56%,#2d4e68 100%)';
 
 const CSS = `
-.v-cluster{position:absolute;left:14px;top:10px;width:288px;padding:6px 14px 10px 4px;background:radial-gradient(ellipse 92% 88% at 24% 34%,rgba(5,4,9,.56) 0%,rgba(5,4,9,.22) 58%,rgba(5,4,9,0) 100%)}
+.v-cluster{position:absolute;left:16px;top:14px;width:280px}
 .v-wrap{display:flex;align-items:flex-start;position:relative}
 .v-clasp{width:42px;height:50px;flex:none;margin-top:-1px;margin-right:-2px;z-index:2;filter:drop-shadow(0 2px 5px #000d);transition:filter .35s}
 .v-clasp-cracks{opacity:0;transition:opacity .45s ease}

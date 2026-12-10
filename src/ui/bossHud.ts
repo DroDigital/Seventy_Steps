@@ -25,7 +25,7 @@ export interface BossHud {
 }
 
 export function createBossHud(g: Game, root: HTMLElement, say: (text: string) => void, show: (title: string) => void): BossHud {
-  const box = el('position:absolute;left:50%;bottom:24px;width:44%;margin-left:-22%;padding:8px 24px 6px;background:radial-gradient(ellipse 88% 92% at 50% 60%,rgba(5,4,9,.64) 0%,rgba(5,4,9,.22) 60%,rgba(5,4,9,0) 100%);opacity:.95;display:flex;flex-direction:column-reverse', '', root);
+  const box = el('position:absolute;left:50%;bottom:30px;width:44%;margin-left:-22%;opacity:.96;display:flex;flex-direction:column-reverse', '', root);
   const slots = Array.from({ length: BARS }, () => {
     const slot = el('margin-bottom:6px', '', box);
     const head = el('display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px', '', slot);
