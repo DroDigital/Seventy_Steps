@@ -35,7 +35,7 @@ nutritive system differentiate them altogether from true cormophytic fungi"; "Th
 different ways to mean different things"; "buzzing voices in imitation of human speech"; "voices like a bee's that tried to be like the
 voices of men"; "It was like the drone of some loathsome, gigantic insect ponderously shaped into the articulate speech of an alien
 species"; "There was a terrible fight up there, and I heard a frightful buzzing which I'll never forget. And then there was a shocking
-smell"; "They have other subtler senses, and put no windows in their great houses and temples. Light even hurts and hampers and
+smell"; "They have other, subtler senses, and put no windows in their great houses and temples. Light even hurts and hampers and
 confuses them, for it does not exist at all in the black cosmos outside time and space where they came from originally"; "pools of a
 green sticky stuff that had the worst odour I have ever smelled"; "That green sticky stuff is its blood or juice"; "it all evaporated
 in a few hours. Nothing left." What they do to men: "If they think I suspect too much they will either kill me or take me off the earth
@@ -45,10 +45,10 @@ biological, chemical, and mechanical skill".
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
 | its body | "pinkish things about five feet long; with crustaceous bodies"; "a sort of huge, light-red crab"; "somewhat fungoid structure" | "a pink-mauve winged crustacean-fungus creature ... a segmented body" (`palette: 'fungus'`) | a segmented pinkish-mauve crustacean-fungoid body about 1.55 m long, dull chitinous plates mottled with soft fungoid ridges |
-| its head | "a sort of convoluted ellipsoid, covered with multitudes of very short antennae, where a head would ordinarily be"; "pyramided fleshy rings or knots of thick, ropy stuff covered with feelers"; **no eyes** [NOT IN THE TALE] | "an egg-like ridged head" (`eyes: 0`); eldritch sprite prompt wrongly says "glowing violet eyes" | a convoluted, pyramided fleshy ellipsoid bristling with short feelers; **no eyes anywhere**. The head's rings shift colour (`head` lit region); the eldritch page lights those rings and feelers in violet, **never** eyes |
+| its head | "a sort of convoluted ellipsoid, covered with multitudes of very short antennae, where a head would ordinarily be"; "pyramided fleshy rings or knots of thick, ropy stuff covered with feelers"; **no eyes** (the tale gives them none: "They have other, subtler senses") | "an egg-like ridged head" (`eyes: 0`); eldritch sprite prompt wrongly says "glowing violet eyes" | a convoluted, pyramided fleshy ellipsoid bristling with short feelers; **no eyes anywhere**. The head's rings shift colour (`head` lit region); the eldritch page lights those rings and feelers in violet, **never** eyes |
 | its wings | "vast pairs of dorsal fins or membraneous wings"; "two great bat-like wings in the middle of the back"; "clumsy, powerful wings" | "bat-like wings" (`wings: 2`) | two great ribbed, bat-like membranous wings rising from the middle of the back, **six bones per wing** (meeting the author's rule of at least five bones each), folded clumsy on Earth and beating wide in Yuggoth |
 | its limbs | "several sets of articulated limbs"; "many pairs of legs"; "From a central pad, pairs of saw-toothed nippers projected in opposite directions" | "many clawed limbs" (`limbs: 6`) | four pairs of articulated crustacean legs (hindmost pair stout for standing upright; two middle pairs for walking and carrying; front pair ending in central pads with opposing saw-toothed nippers) |
-| how it goes | walks on all legs or hindmost pair only ("loose, hard-surfaced clattering"); wings poor for short flights on Earth, flies in ether/Yuggoth [NOT IN THE TALE] | `hover_ranged`, `fliesIn: ['yuggoth']` | walks and clumsily hops on Earth (`Brain.hover = 0`, hitboxes on the ground); flies and hovers in Yuggoth (`hoverOf` raises its baked hurt parts to match the drawn body) |
+| how it goes | walks on all legs or hindmost pair only ("loose, hard-surfaced clattering"); wings "too poor at steering to be of much use in helping them about on earth", made to fly "through" interstellar space ("ether-resisting wings") | `hover_ranged`, `fliesIn: ['yuggoth']` | walks and clumsily hops on Earth (`Brain.hover = 0`, hitboxes on the ground); flies and hovers in Yuggoth (`hoverOf` raises its baked hurt parts to match the drawn body) |
 | its blood | "pools of a green sticky stuff"; "That green sticky stuff is its blood or juice" | `gore.ts`: `S('pale')` | reported: `gore.ts` has pale splatters where the tale explicitly gives green sticky juice |
 | its field note | (the game's words) "The Fungi from Yuggoth: pinkish, crustaceous, winged, with a cluster of waving feelers where a head should be. Careful, quiet and unhurried. They take brains out and never quite finish." | | fits the tale closely |
 
@@ -66,8 +66,8 @@ by `hoverOf(brain)` so a blade or shot meets the flying body where it is drawn.
 **Budget**: standard enemy — 5,000 / 2,500 / 1,150 triangles, one 256 px page (plus one eldritch page lighting the head's colour-changing
 rings in violet), at most 64 bones.
 
-**Body plan**: jointed crustacean with two great dorsal wings, on bones of our own (`limbed` + winged skeleton fitted to the unrigged
-Tripo body by hand, **46 bones** in all):
+**Body plan**: jointed crustacean with two great dorsal wings, on bones of our own (`limbed` + winged skeleton laid on the unrigged
+Tripo body, brought with `tripo_body.py --ahead`, **46 bones** in all):
 
 - **Trunk & head** (10 bones): `root`, `abdomen`, `thorax`, `head` (the convoluted ellipsoid), plus six short feeler-tuft bones
   (`feeler0`..`feeler5`) around its pyramided rings.
@@ -124,9 +124,12 @@ Powers are proposals to be verified by `tests/foeAfar.test.ts` and held by `WEIG
   antennae (rising bee-like drone as its sound tell).
 - When built, it leaves `SHARED_STILL`.
 
+**Severed** (`SEVER`): a killing cut may take a wing, a leg, a nipper-limb at its pad, or the ellipsoid head (a standard enemy
+needs a part a killing cut can take).
+
 ## Invented, fitting (the author's rule of 2026-12-07)
 
-The tale describes its crustacean-fungoid body, eyeless [NOT IN THE TALE] feeler-covered ellipsoid head, vast bat-like wings, opposing saw-toothed
+The tale describes its crustacean-fungoid body, eyeless (none given) feeler-covered ellipsoid head, vast bat-like wings, opposing saw-toothed
 nippers, clattering gait and buzzing voice in rich detail, and leaves its combat blows largely off-stage; so:
 
 1. **`migo_spore`**: loosing a pink fungoid spore pod from dorsal pores (matching `shotForms.ts` `'pod'` and their fungoid matter).
@@ -138,7 +141,7 @@ nippers, clattering gait and buzzing voice in rich detail, and leaves its combat
 ## Tripo
 
 **Recommended: yes.** Generated from the tale's words with Tripo AI, text to model, family `hd`, `v3.5-20261108`, textured,
-**unrigged** (our own 46-bone crustacean-and-wing skeleton — with six bones per wing — fitted by hand), our own decimation to
+**unrigged** (our own 46-bone crustacean-and-wing skeleton — with six bones per wing — laid on the body brought with `tripo_body.py --ahead`), our own decimation to
 5,000 / 2,500 / 1,150 triangles. The prompt (to be sent exactly; key `s11-mi_go-a-<date>`):
 
 > A Mi-Go (Fungus from Yuggoth) from H. P. Lovecraft's "The Whisperer in Darkness", full body, neutral symmetric stance facing straight

@@ -14,7 +14,7 @@ telescope on Sentinel Hill the moment Armitage's powder reveals it:
 > "Bigger'n a barn... all made o' squirmin' ropes... hull thing sort o' shaped like a hen's egg bigger'n anything, with dozens o' legs
 > like hogsheads that haff shut up when they step... nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes
 > pushed clost together... great bulgin' eyes all over it... ten or twenty maouths or trunks a-stickin' aout all along the sides, big
-> as stovepipes, an' all a-tossin' an openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd in heaven—that
+> as stovepipes, an' all a-tossin' an' openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd in heaven—that
 > haff face on top! . . ."
 
 > "Oh, oh, my Gawd, that haff face - that haff face on top of it... that face with the red eyes an' crinkly albino hair, an' no chin,
@@ -26,15 +26,15 @@ elephant had ben along, only they's a sight more nor four feet could make! I loo
 covered with lines spreadin' aout from one place, like as if big palm-leaf fans—twict or three times as big as any they is—hed of ben
 paounded daown into the rud"; "great raound marks bigger raound than a hogshead, an' all sticky with stuff like is on the blowed-up
 haouse"; "a kind o' tar-like stuff that smells awful"; "a great swath wider'n a barn is matted daown, an' all the stun walls tumbled
-every whichway wherever it goes"; "a thirty-foot swath of crushed shrubbery saplings led steeply upwards"; "Haff on 'em's clean gone,
+every whichway wherever it goes"; "a thirty-foot swath of crushed shrubbery saplings led steeply upward"; "Haff on 'em's clean gone,
 an' nigh haff o' them that's left is sucked most dry o' blood, with sores on 'em"; "a sort of muffled swishing or lapping sound"; "a
 kind o' mushy saound, like a elephant puffin' an' treadin'"; "suthin' heavy hed struck the haouse—not lightnin' nor nothin', but
-suthin' heavy agin' the front, that kep' a-launchin' itself agin' an' agin"; "It had caved in like an egg-shell"; "something as big as
+suthin' heavy agin the front, that kep' a-launchin' itself agin an' agin"; "It had caved in like an egg-shell"; "something as big as
 a house that one could not see"; "It's a-goin' up—slow-like—creepin'—up ter the top this minute".
 
 Its voice and its destruction on Sentinel Hill: "deep, cracked, raucous vocal sounds ... loud as the rumblings and the thunder above
 which they echoed"; `"'Eh-y-ya-ya-yahaah - e'yayayaaaa... ngh'aaaaa... ngh'aaa... h'yuh... h'yuh... HELP! HELP! ...ff - ff - ff -
-FATHER! FATHER! YOG-SOTHOTH!...'"`; "A single lightning bolt shot from the purple zenith to the altar-stone, and a great tidal wave of
+FATHER! FATHER! YOG-SOTHOTH!...'"`; "A single lightning-bolt shot from the purple zenith to the altar-stone, and a great tidal wave of
 viewless force and indescribable stench swept down from the hill to all the countryside"; "It has been split up into what it was
 originally made of, and can never exist again. It was an impossibility in a normal world. Only the least fraction was really matter in
 any sense we know"; "It was his twin brother, but it looked more like the father than he did."
@@ -43,11 +43,11 @@ any sense we know"; "It was his twin brother, but it looked more like the father
 |---|---|---|---|
 | its body | "shaped like a hen's egg bigger'n anything"; "nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes pushed clost together"; "all grey, with kinder blue or purple rings" | "a vast, ridged purple-black bulk of ropy trunks with rows of round mouths, a crest of pale spikes on top and stubby legs along the bottom edge" (`assembly: { body: 'lathe', palette: 'rubber', scale: 9 }`) | a 9 m translucent grey gelatinous hen's-egg ovoid built of packed wriggling ropes banded with pale blue and purple rings; **no purple-black bulk and no crest of pale spikes** (tale outweighs sprite) |
 | its top | "a haff-shaped man's face on top of it, an' it looked like Wizard Whateley's, only it was yards an' yards acrost"; "red eyes an' crinkly albino hair, an' no chin, like the Whateleys" | "a crest of pale spikes on top" (no face) | **a monstrous half-formed chinless human face ~3 m across crowning the upper front slope**, with two red eyes and sparse crinkly albino hair, one side dissolving back into wriggling grey ropes |
-| its legs | "dozens o' legs like hogs-heads that haff shut up when they step"; prints "covered with lines spreadin' aout from one place, like as if big palm-leaf fans" | "stubby legs along the bottom edge" | a ring of **fourteen** thick hogshead-like legs beneath the ovoid, each with a fan-ribbed sole that half-shuts on lift and stamps wide on contact |
-| its flanks | "ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stovepipes, an' all a-tossin' an openin' an' shuttin'" | `tentacles: 10` | **twelve** stovepipe-thick grey-ringed trunks protruding along its flanks, each ending in an opening and shutting round sucking mouth |
+| its legs | "dozens o' legs like hogsheads that haff shut up when they step"; prints "covered with lines spreadin' aout from one place, like as if big palm-leaf fans" | "stubby legs along the bottom edge" | a ring of **fourteen** thick hogshead-like legs beneath the ovoid, each with a fan-ribbed sole that half-shuts on lift and stamps wide on contact |
+| its flanks | "ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stovepipes, an' all a-tossin' an' openin' an' shuttin'" | `tentacles: 10` | **twelve** stovepipe-thick grey-ringed trunks protruding along its flanks, each ending in an opening and shutting round sucking mouth |
 | its eyes | "great bulgin' eyes all over it" | `eyes: 12` | sixteen+ wet bulging eyes studded across the grey ropy ovoid, apart from the two red eyes of the top half-face |
 | its unseen state | invisible until dusted with the Powder of Ibn Ghazi (`signatures/dunwichHorror.ts`) | `unseen: true` | hidden while `unseen` (`revealed <= 0`); when dusted, appears whole as pale grey-white dusted translucent jelly; seen whole at death before splitting apart |
-| its blood and epitaph | "a kind o' tar-like stuff that smells awful"; "Only the least fraction was really matter"; face "looked like Wizard Whateley's" | `gore.ts`: `P('yellow')`; `epitaphs.ts`: "It had its father's face. The hills keep that face now." | **both reported**: yellow ichor was Wilbur's (the Horror leaves awful-smelling tarry stuff); the half-face was Old Whateley's, while the *rest* of it looked more like its father Yog-Sothoth [NOT IN THE TALE]. Also reported: muting its footsteps while unseen (`DECISIONS.md`) hides the tale's "mushy saound, like a elephant puffin' an' treadin'" |
+| its blood and epitaph | "a kind o' tar-like stuff that smells awful"; "Only the least fraction was really matter"; face "looked like Wizard Whateley's" | `gore.ts`: `P('yellow')`; `epitaphs.ts`: "It had its father's face. The hills keep that face now." | **both reported**: yellow ichor was Wilbur's (the Horror leaves awful-smelling tarry stuff); the half-face was Old Whateley's, while Armitage says of the whole thing, beside Wilbur, "it looked more like the father than he did". Also reported: muting its footsteps while unseen (`DECISIONS.md`) hides the tale's "mushy saound, like a elephant puffin' an' treadin'" |
 
 ## Sheet
 
@@ -58,11 +58,10 @@ where drawn, and the twelve stovepipe trunks reaching out around it (`model.over
 **The stoop**: as a colossus (`systems/hurt.ts`), its `stoop` loop lowers the upper flanks and dips the giant top half-face down toward
 blade reach while open/staggered.
 
-**Budget**: colossus horror — **24,000 / 10,000 / 4,500 triangles**, **two 1024 px pages** (one for the gelatinous grey ropy ovoid,
-blue/purple rings, hogshead legs, stovepipe trunks and bulging flank eyes; one for the giant half-formed Whateley face and crinkly
-albino hair—or one 1024 px page if texel density holds within 0.5–2.0×), at most 128 bones.
+**Budget**: horror (named tier; the author's rule) — **14,000 / 6,800 / 3,000 triangles**, **one 1024 px page**, at most 128 bones.
 
-**Body plan**: `colossus` + `soft`, **built in code** (**98 bones**, well inside 128):
+**Body plan**: `colossus` + `soft`, a Tripo body on **98 bones of our own** (well inside 128; Tripo rigs only bipeds, so the body is
+brought unrigged with `tripo_body.py --ahead` and skinned by region, as the Hound):
 
 - **Core ovoid** (4 spine/mass bones + morphs & world shader `writhe`): bundled, closely packed undulating grey gelatinous rope-tubes
   forming the hen's-egg mass, translucent/wet-rimmed, with pale blue and purple annular bands and sixteen+ bulging flank eyes.
@@ -99,10 +98,10 @@ All blows come from `src/data/bossMovesMiddle.ts` (middle band; phase 1: `dunwic
   hogshead legs hoist, half-shutting, and pound down twice into Sentinel Hill.
 - `dunwich_crash` (`charge`, windup 36, active 18, lunge 7, radius 1, power 1.5; *"It crashes through the trees at you. Step aside at
   the last."*): **kept.** The whole barn-sized ovoid rears slightly and launches itself forward, crushing everything in its path
-  ("suthin' heavy agin' the front, that kep' a-launchin' itself agin' an' agin").
+  ("suthin' heavy agin the front, that kep' a-launchin' itself agin an' agin").
 - `dunwich_furrow` (`quake`, windup 32, active 1, wave speed 7, width 1, reach 13, power 1.1; *"The ground ploughs up in a ring from it.
   Roll through it as it reaches you."*): **kept.** All fourteen hogshead legs slam down together, ploughing up earth and tumbled stone
-  in a widening ring ("a thirty-foot swath ... all the stun walls tumbled every whichway" [NOT FOUND]).
+  in a widening ring ("a great swath wider'n a barn is matted daown, an' all the stun walls tumbled every whichway").
 - `dunwich_cry` (`roar`, windup 26, active 14, range [0, 14], sanity 1; *'"Father! Father! Yog-Sothoth!": the cry takes the mind.
   Steady yourself.'*): **kept.** The giant chinless half-face on top gapes wide while the stovepipe trunks flare open, loosing deep,
   cracked, thunder-loud cries.
@@ -112,7 +111,7 @@ All blows come from `src/data/bossMovesMiddle.ts` (middle band; phase 1: `dunwic
 - `dunwich_thunder` (`thunderfall`, windup 40, once, rest 300, 6 marks in ring [0, 10], delay 34, stagger 6, radius 1.25, power 0.9;
   currently *"The thunder that broke over Sentinel Hill. Leave each mark as it flares."*): **replaced ¶ by `dunwich_foetor`** (the
   kit's `toxic_cloud`, at `dunwich_thunder`'s weight, second phase). In the tale, lightning is **not** the Horror's weapon—the single
-  bolt from the purple zenith *destroyed* it at the climax of Armitage's incantation [NOT IN THE TALE] ("A single lightning bolt shot from the purple
+  bolt from the purple zenith fell as Armitage's incantation unmade it ("A single lightning-bolt shot from the purple
   zenith to the altar-stone... 'It has been split up into what it was originally made of'"), just as the Haunter's storm stood against
   it (Phase 10, §15). What the Horror truly sends rolling across Sentinel Hill is its overwhelming, sickening stench ("a kind o'
   tar-like stuff that smells awful"; "a great tidal wave of viewless force and indescribable stench swept down from the hill to all
@@ -139,20 +138,17 @@ house-crushing charges and cries; what is left to invent is only their exact lay
 
 ## Tripo
 
-**Recommended: no — build in code.** Like the Haunter of the Dark, the Shunned House entity, the Colour and the Unnamable, the Dunwich
-Horror is a translucent, non-solid colossus ("nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes pushed
-clost together") with fourteen half-shutting hogshead legs, twelve independently tossing stovepipe mouths, and a giant half-formed
-human face yards across melting into its crown. A single static Tripo mesh fuses the ropes, legs and trunks into a generic tentacled
-ball or cartoon octopus and cannot rig 98 independent bones cleanly for self-hit checks. Build the entire colossus in code (`colossus`
-+ `soft` + `writhe` shader + morphs).
+**Recommended: yes** (the author's rule of Phase 11: every creature from Tripo). Text to model, family `hd`, `v3.5-20261108`, textured,
+**unrigged** (our own 98-bone skeleton, the body brought with `tripo_body.py --ahead`), our own decimation to 14,000 / 6,800 / 3,000
+triangles on a 1024 px page. Tripo may fuse the ropes, legs and trunks; the legs and trunks are then cut free and skinned by region,
+and the `writhe` shader and morphs keep the ropes squirming. The prompt (to be sent exactly; key `s11-dunwich_horror-a-<date>`):
 
-Only if the author overturns code-only for the top half-face relief alone (as a high-detail mesh grafted onto the procedural grey ovoid,
-key `s11-dunwich_horror_face-a-<date>`):
+> A colossal invisible monster from H. P. Lovecraft's "The Dunwich Horror", full body, seen from the side, symmetric. Shaped like a
+> giant hen's egg bigger than a barn, with nothing solid about it: all like translucent grey jelly, made of separate wriggling ropes
+> pushed close together, banded with faint blue and purple rings, with great bulging eyes all over it. Dozens of thick legs like
+> hogsheads along its underside that half shut up when they step. Ten or twenty round mouths or trunks as big as stovepipes sticking
+> out all along its sides. On top of it, half a man's face yards across, aged, completely chinless, with red eyes and crinkly
+> albino hair, the other half unfinished and melting into the grey ropes. Grim realistic cosmic horror, terrifying, not cartoon.
 
-> A monstrous, unfinished half-formed giant human face relief emerging out of translucent grey wriggling rope-like jelly, from H. P.
-> Lovecraft's "The Dunwich Horror". An aged, gaunt, completely chinless New England man's face yards wide—deep-set burning red eyes,
-> sparse crinkly white albino hair, a sharp nose, gaping mouth—with its left half melting away incomplete into packed grey gelatinous
-> tentacles and ropes banded with faint blue-purple rings. Grim realistic Lovecraftian cosmic horror, terrifying, not cartoon.
-
-Negative prompt: `full human body, neck, shoulders, symmetrical bust, statue, marble, smiling, cartoon, cute, zombie gore, bright
-neon, base, pedestal`
+Negative prompt: `cartoon, cute, toy, solid stone, statue, purple-black, spikes, crest, horns, wings, full human body,
+neck, shoulders, bright neon, base, pedestal`

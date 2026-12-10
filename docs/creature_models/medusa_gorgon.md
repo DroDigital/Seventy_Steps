@@ -8,7 +8,7 @@ Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §26): her sheet, not bu
 ## The tale's words
 
 "Medusa's Coil" (*Weird Tales*, Jan. 1939; H. P. Lovecraft for Zealia Bishop), read on hplovecraft.com, Shopizen and Wikipedia. Her
-living body and her hair, as Denis and Antoine first saw her [NOT IN THE TALE]:
+living body and her hair, as Antoine de Russy saw her when Denis brought her home to Riverside:
 
 > "She was apparently not much over twenty; of medium size, fairly slim, and as graceful as a tigress in posture and motions. Her
 > complexion was a deep olive—like old ivory—and her eyes were large and very dark. She had small, classically regular
@@ -26,9 +26,9 @@ pillars at Auteuil"; "No more Atlantean magic or hair-snake rites for Madame de 
 chant the old rites or try to call up what lies hidden in Yuggoth, Zimbabwe, and R'lyeh."
 
 How she and the hair strike, and how the braid survives her death: "that woman—that leopardess, or gorgon, or lamia, or whatever she
-was"; "For a minute I couldn't move, and she came within an ace of completely hypnotizing me"; "She sprang for me with claws out like a
-leopard's"; "that blasphemous braid of coarse black hair began to twist and squirm of itself"; "That damnable hair had a life of its
-own, that couldn't be ended by killing the creature herself"; "Tough—like iron wires"; "in another second the braid had turned on me
+was"; "For a minute I couldn't move, and she came within an ace of completely hypnotising me"; "She sprang for me with claws out like a
+leopard's"; "that blasphemous braid of coarse black hair begin to twist and squirm of itself"; "That damnable hair had a life of its
+own, that couldn't be ended by killing the creature itself"; "Tough—like iron wires"; "in another second the braid had turned on me
 and began to strike venomously with one of its ends which had knotted itself up like a sort of grotesque head"; "the monstrous thing
 was crawling along the floor by itself like a great black snake"; "striking at poor dazed Marsh like a maddened rattler as it had
 struck at me, finally coiling around him as a python would"; "So I saw those monstrous coils tighten—saw poor Frank crushed to death
@@ -40,7 +40,7 @@ before my eyes". Seen years later in the cellar grave:
 > reptilian heads at the out-turned ends was far too marked to be illusory or accidental."
 
 And her end's dread: "She and that hair will come up out of their graves, for God knows what purpose!" (Of Marsh's painting: "She was
-nude except for that hideous web of hair spun around her"; "the shapes of nightmare that float around in that perpetual demon twilight!
+nude except for that hideous web of hair spun around her"; "the shapes of nightmare that float around in that perpetual daemon twilight!
 The blasphemies that lurk and leer and hold a witches' sabbat with that woman as a high priestess!")
 
 | | the tale says | the sprite says | the model does |
@@ -60,10 +60,10 @@ parts match her body and her streaming ropes of hair where they lie.
 
 **Budget**: horror (named tier) — 14,000 / 6,800 / 3,000 triangles, one 1024 px page, at most 128 bones.
 
-**Body plan**: jointed, on the `biped` kit (32 bones including jaw and skirt cloth columns `skirt`) plus **ten multi-bone living
+**Body plan**: jointed, on the `biped` kit (about 26 bones including the jaw; the dress's hem flared in the mesh, no cloth columns: Phase 10's lesson) plus **ten multi-bone living
 hair-rope chains** built and rigged by hand from the scalp (two thick main braids `braidL`/`braidR` of 6 bones each, with a free-offset
 root on `braidR` so it detaches and crawls off alone in `death`; and eight long knotted hair-ropes `tress0`..`tress7` of 4 bones each —
-44 hair bones, roughly **80 bones** in all, comfortably inside 128). Every hair-rope hangs below the knee at rest and coils, whips and
+44 hair bones, roughly **70 bones** in all, comfortably inside 128). Every hair-rope hangs below the knee at rest and coils, whips and
 strikes out along its own hit volume.
 
 **Her model must have**:
@@ -76,7 +76,7 @@ strikes out along its own hit volume.
 | `handL`, `handR`, `clawL`, `clawR` | parts, anchors | slim clawed hands | `gorgon_strike_2`, `gorgon_dance_2` (leopard-like spring) |
 | `eyeL`, `eyeR` | anchors | large, very dark eyes | `gorgon_glance` (the hypnotic stare) |
 | `jaw`, `mouth` | part, anchor | her mouth | her recorded lines (`speak`, `arrive`, `death`) |
-| `skirt` | cloth | the long dark 1916 dress skirts | `gorgon_dance`'s turn, her feline walk and run |
+| (the hem) | mesh | the long dark 1916 dress, its hem flared in the mesh and skinned to the thighs and shins | `gorgon_dance`'s turn, her feline walk and run; robed, so listed in `tests/modelDrapeBuilt.test.ts` |
 
 ## Her blows (as in `src/data`, and as decided, §26)
 
@@ -89,7 +89,7 @@ Five are kept as they stand; one is re-staged (marked `¶` for the author to ove
   coiling tight like a python ("coiling around him as a python would").
 - `gorgon_glance` (`gaze`, windup 22, active 16, range [0, 20], sanity 0.5, effect `gaze`; *"A glance, quick, and the mind stiffens.
   Break her sight at once."*): **kept.** She draws her chin level, coils tightening visibly about her brow, and fixes her large dark
-  eyes on the investigator ("For a minute I couldn't move, and she came within an ace of completely hypnotizing me").
+  eyes on the investigator ("For a minute I couldn't move, and she came within an ace of completely hypnotising me").
 - `gorgon_strike` → `gorgon_strike_2` (`lunge` → `lunge`, windup 22/14, active 10/8, lunge 4.8/2.4, power 1.3/1.3; *"The serpents
   strike twice, the second further. Roll the first, and keep rolling."*): **kept.** The main braids strike forward venomously like a
   maddened rattler on the first lunge, then she springs further in after them, claws out like a leopard's, the second braid snapping
@@ -109,7 +109,7 @@ Five are kept as they stand; one is re-staged (marked `¶` for the author to ove
 
 ## Invented, fitting (the author's rule of 2026-12-07)
 
-The tale describes her face, complexion, eyes, slim tigress-like carriage, living knee-length ropy hair [NOT IN THE TALE], knotted serpent-head ends,
+The tale describes her face, complexion, eyes, slim tigress-like carriage, living ropy hair hanging "well below her knees", knotted serpent-head ends,
 hypnotic stare, feline leap, and crawling severed braid, and leaves her living dress undescribed; so:
 
 1. **Her dress**: a slim, high-collared long dark charcoal-black dress of 1916 and dark laced boots (keeping the frames' dark clothes
@@ -122,7 +122,7 @@ hypnotic stare, feline leap, and crawling severed braid, and leaves her living d
 ## Tripo
 
 **Recommended: yes (body only; hair built by hand).** Text to model, family `hd`, `v3.5-20261108`, textured, biped rig fitted to our
-kit with a jaw bone and skirt cloth added, our own decimation to 14,000 / 6,800 / 3,000 triangles on a 1024 px page. **Tripo generates
+kit with a jaw bone added (the dress's hem flared in the mesh, no cloth columns), our own decimation to 14,000 / 6,800 / 3,000 triangles on a 1024 px page. **Tripo generates
 her body in the dark 1916 dress with her hair pulled close to the scalp**, and all ten living ropy hair-strands and knotted main braids
 are modelled and rigged by hand from the scalp so they never fuse to the back, whip cleanly to 2.6 m, and detach to crawl away in
 `death`. The prompt (to be sent exactly; key `s11-medusa_gorgon-a-<date>`):

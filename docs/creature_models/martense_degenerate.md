@@ -9,7 +9,7 @@ game; the moveset below is the one it will be built with (`src/data/foeMovesLess
 
 ## The tale's words
 
-"The Lurking Fear" (*Home Brew*, 1923), read on hplovecraft.com. What the narrator sees at last by lightning over Tempest Mountain [NOT IN THE TALE]:
+"The Lurking Fear" (*Home Brew*, 1923), read on hplovecraft.com. What the narrator sees in the glow of his flashlight, after he shoots a straggler of the horde in the burrow:
 
 > "The object was nauseous; a filthy whitish gorilla thing with sharp yellow fangs and matted fur. It was the ultimate product of
 > mammalian degeneration; the frightful outcome of isolated spawning, multiplication, and cannibal nutrition above and below the ground;
@@ -50,7 +50,7 @@ cleanly inside the capsule so baked hurt parts lie exactly where the body is dra
 **Budget**: standard enemy — 5,000 / 2,500 / 1,150 triangles, one 256 px page, at most 64 bones.
 
 **Body plan**: jointed, on the `biped` kit with the `four` gait (as the Exham troglodyte and the Deep One: hunched on two legs, down on
-all four to run and pounce). The skeleton fitted to the Tripo body by hand, with a jaw of its own for the snapping fangs and heavy
+all four to run and pounce). Tripo's biped rig (the author's rule for bipeds) fitted to our kit, with a jaw of its own for the snapping fangs and heavy
 forelimb bones carrying the long clawed arms.
 
 **Its model must have**:
@@ -96,6 +96,9 @@ frames and hit spheres are set on the clips so every strike lies within 15 cm of
   shoulders; the drop's flat four-legged crouch; the clod's right paw raking earth (a dry scrape of loam as its sound tell); the stare's
   sudden stillness preceded by a stifled, wet panting sound tell before complete silence.
 - When built, it leaves `SHARED_STILL`.
+
+**Severed** (`SEVER`): a killing cut may take the head (and the jaw with it), a forearm with its clawed hand, or a shin with its
+foot (a standard enemy needs a part a killing cut can take).
 
 ## Invented, fitting (the author's rule of 2026-12-07)
 

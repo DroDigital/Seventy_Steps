@@ -2349,3 +2349,16 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   `gore.ts` (`mi_go` `'pale'` vs green sticky juice; `dunwich_horror` `'yellow'` vs tarry stench), `bestiaryNotes.ts` (`medusa_gorgon`
   "whose husband painted her"; `wilbur_whateley` growth ages and voice), `epitaphs.ts` (`dunwich_horror` "father's face"), porch stone
   people (`world/places/gorgon.ts`), and muted unseen Dunwich Horror footsteps.
+
+## 2026-12-10, Phase 11's paper checked before the build
+- Every [NOT FOUND] / [NOT IN THE TALE] mark checked against hplovecraft.com's texts of "The Lurking Fear", "The Whisperer in
+  Darkness", "Medusa's Coil" and "The Dunwich Horror"; all were in the tales but for three readings, now put as the tale has them:
+  the Martense description is seen by flashlight after the narrator shoots a straggler (not by lightning on Tempest Mountain); the
+  Horror's "it looked more like the father than he did" is Armitage's of the whole thing beside Wilbur (not of "the rest" of it); the
+  lightning-bolt falls as Armitage's incantation unmakes it ("split up into what it was originally made of"), not as its killer. The
+  Mi-Go's eyelessness is the tale's silence ("other, subtler senses"), so put that way. Spelling set to the tale's: "hypnotising",
+  "begin to twist", "the creature itself", "daemon twilight", "Hutchins'", "lightning-bolt", "hogsheads", "agin", "upward".
+- Against the author's rules: the Dunwich Horror (a named horror) held to 14,000 / 6,800 / 3,000 on one 1024 page and made from Tripo
+  on a skeleton of our own (it was to be built in code at 24,000 on two pages); Medusa's skirt and Wilbur's coat lose their cloth
+  columns for hems flared in the mesh (Wilbur's burst front: one hinge bone a panel); the three standard enemies each name a `SEVER`
+  part; the Martense takes Tripo's biped rig; the two unrigged standard enemies are brought with `tripo_body.py --ahead`.

@@ -39,8 +39,8 @@ radius**. The low quadruped bulk stands about 1.45 m at the arched shoulders (ab
 
 **Budget**: standard enemy — 5,000 / 2,500 / 1,150 triangles, one 256 px page, at most 64 bones.
 
-**Body plan**: jointed quadruped with four dorsal tentacle chains, on bones of our own (`limbed` skeleton fitted to the unrigged Tripo
-body by hand: spine/pelvis/chest/head/jaw, four three-bone trunk-legs ending in cloven hooves, and four four-bone dorsal tentacle
+**Body plan**: jointed quadruped with four dorsal tentacle chains, on bones of our own (`limbed` skeleton laid on the unrigged Tripo
+body, brought with `tripo_body.py --ahead`: spine/pelvis/chest/head/jaw, four three-bone trunk-legs ending in cloven hooves, and four four-bone dorsal tentacle
 chains — roughly 38 bones in all).
 
 **Its model must have**:
@@ -88,6 +88,9 @@ fitting (`canonLooks: false`). Powers are proposals to be verified by `tests/foe
   the bleat's gaping maw and throat swell (low choked inhale as its sound tell).
 - When built, it leaves `SHARED_STILL`.
 
+**Severed** (`SEVER`): a killing cut may take a dorsal tentacle, a trunk-leg below its knee with its hoof, or the head and jaw
+(a standard enemy needs a part a killing cut can take).
+
 ## Invented, fitting (the author's rule of 2026-12-07)
 
 The tale gives only the epithet "the Black Goat of the Woods with a Thousand Young" and nothing of their look, voice or harm. Everything
@@ -106,7 +109,7 @@ Young"):
 ## Tripo
 
 **Recommended: yes.** Generated with Tripo AI, text to model, family `hd`, `v3.5-20261108`, textured, **unrigged** (Tripo's rig is a
-biped; our own quadruped-and-tentacle skeleton is fitted by hand), our own decimation to 5,000 / 2,500 / 1,150 triangles; the row of six
+biped; our own quadruped-and-tentacle skeleton, the body brought with `tripo_body.py --ahead`), our own decimation to 5,000 / 2,500 / 1,150 triangles; the row of six
 pale dots on the blunt front verified or painted by hand on the 256 px page. The prompt (to be sent exactly; key
 `s11-thousand_young-a-<date>`):
 

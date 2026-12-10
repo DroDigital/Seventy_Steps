@@ -46,7 +46,7 @@ His ichor, last words, diary and end: "Of genuine blood there was none; only the
 bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth. . . ."`; "When the medical examiner came, there was only a sticky whitish mass on the
 painted boards, and the monstrous odour had nearly disappeared. Apparently Whateley had had no skull or bony skeleton; at least, in any
 true or stable sense. He had taken somewhat after his unknown father." From his diary: "Grandfather kept me saying the Dho formula
-last night"; "the Dho-Hna formula"; "the Aklo for the Sabaoth"; "Shot Elam Hutchins's collie Jack when he went to bite me"; "They from
+last night"; "the Dho-Hna formula"; "the Aklo for the Sabaoth"; "Shot Elam Hutchins' collie Jack when he went to bite me"; "They from
 the air told me at Sabbat"; "I can see it a little when I make the Voorish sign or blow the powder of Ibn Ghazi at it".
 
 | | the tale says | the sprite says | the model does |
@@ -55,10 +55,10 @@ the air told me at Sabbat"; "I can see it a little when I make the Voorish sign 
 | his head and face | "very man-like hands and head, and the goatish, chinless face"; "firm ... nose", "large, dark, almost Latin eyes", "thick lips, large-pored, yellowish skin, coarse crinkly hair, and oddly elongated ears", "bearded" | "a goat-like head" | **a gaunt, chinless, yellowish, bearded human-like face** with dark eyes, thick lips, coarse dark crinkly hair and long ears—ugly and animalistic, **never** a literal goat's head |
 | his hands | "very man-like hands" | `limbs: 2` | long, bony, yellowish man-like hands reaching out from shabby sleeves |
 | his clothes | "complete and tightly buttoned attire"; "shabby, dirty" | "a long red-brown coat ... thin legs and writhing tentacles on his torso" (`palette: 'rust'`) | shabby, dirty, loose rust-brown New England farm overcoat, waistcoat and dark trousers: **buttoned tight in phase 1**, **burst open down the front in phase 2** when the feelers lash out |
-| beneath the clothes (phase 2) | reticulated crocodilian chest; yellow-and-black piebald snake-like back; coarse black fur below the waist; a score of greenish-grey abdominal tentacles with red sucking mouths; two hip-eyes in pinkish ciliated orbits; purple-ringed tail-trunk (undeveloped throat [NOT IN THE TALE]); saurian black-furred legs with ridgy-veined pads | "writhing tentacles on his torso" (`tentacles: 8`) | exposed when the coat bursts open in phase 2: crocodilian chest, piebald torn-back glimpses, coarse black fur, **ten** greenish-grey red-mouthed abdominal tentacles (standing in for a score within 128 bones), both pink-rimmed hip-eyes, purple-ringed tail-trunk behind, thick saurian lower legs |
+| beneath the clothes (phase 2) | reticulated crocodilian chest; yellow-and-black piebald snake-like back; coarse black fur below the waist; a score of greenish-grey abdominal tentacles with red sucking mouths; two hip-eyes in pinkish ciliated orbits; purple-ringed tail-trunk ("many evidences of being an undeveloped mouth or throat"); saurian black-furred legs with ridgy-veined pads | "writhing tentacles on his torso" (`tentacles: 8`) | exposed when the coat bursts open in phase 2: crocodilian chest, piebald torn-back glimpses, coarse black fur, **ten** greenish-grey red-mouthed abdominal tentacles (standing in for a score within 128 bones), both pink-rimmed hip-eyes, purple-ringed tail-trunk behind, thick saurian lower legs |
 | his blood | "foetid greenish-yellow ichor" | `gore.ts`: `S('yellow')` | kept; fits the tale |
 | his book | Dr. Dee's defective *Necronomicon* | `shotForms.ts`: `'page'` | a worn leather-bound folio carried in his left hand |
-| his field note | (the game's words) "Wilbur Whateley came to his growth in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice. He is not entirely his mother's son." | | **reported**: in the tale he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half; and he read in his own heavy bass [NOT IN THE TALE], not his grandfather's voice |
+| his field note | (the game's words) "Wilbur Whateley came to his growth in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice. He is not entirely his mother's son." | | **reported**: in the tale he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half; and his voice was his own "heavy bass voice", not his grandfather's |
 
 ## Sheet
 
@@ -69,10 +69,11 @@ radius**. Stooped forward in his gorilla-like lope, he stands about 2.75 m tall 
 **Budget**: horror (named tier) — 14,000 / 6,800 / 3,000 triangles, one 1024 px page, at most 128 bones.
 
 **Body plan**: jointed, on the `biped` kit with heavy, slightly crouched saurian leg proportions and a jaw bone (32 bones), coat skirts
-and split front panels on cloth columns (`coat`, 8 bones), a rigid book part (`book`, 1 bone in the left hand), **ten** greenish-grey
+flared at the hem in the mesh (no cloth columns: Phase 10's lesson) and the two split front panels on one hinge bone each (`coatL`,
+`coatR`, swung open by the `phase` clip), a rigid book part (`book`, 1 bone in the left hand), **ten** greenish-grey
 red-mouthed abdominal tentacles on 4-bone chains (`feeler0`..`feeler9`, 40 bones; hidden via a `stowed` morph inside the buttoned coat
 in phase 1, uncoiling through the split coat in `phase` and phase 2), and the **purple-ringed tail-trunk** behind (`tail`, 5 bones,
-likewise hidden under the long coat tails in phase 1 and emerging in phase 2) — roughly **86 bones** in all, comfortably inside 128.
+likewise hidden under the long coat tails in phase 1 and emerging in phase 2) — roughly **80 bones** in all, comfortably inside 128.
 
 **His model must have**:
 
@@ -85,7 +86,7 @@ likewise hidden under the long coat tails in phase 1 and emerging in phase 2) �
 | `hipEyeL`, `hipEyeR` | anchors | rudimentary eyes in pinkish ciliated hip orbits | exposed in phase 2 beneath the torn coat |
 | `jaw`, `mouth` | part, anchor | the chinless thick-lipped mouth | `wilbur_bleat` (re-staged), `wilbur_words`, `summon`, his recorded lines |
 | `eyeL`, `eyeR` | anchors | large dark Latin-like eyes | flinches, idle gaze |
-| `coat` | cloth | the shabby rust-brown overcoat skirts and split front | buttoned in phase 1, flung wide in phase 2 |
+| `coatL`, `coatR` | parts (one hinge bone each; the hem flared in the mesh) | the shabby rust-brown overcoat's split front panels | buttoned in phase 1, flung wide in phase 2; robed, so listed in `tests/modelDrapeBuilt.test.ts` |
 
 ## His blows (as in `src/data`, and as decided, §27)
 
@@ -111,7 +112,7 @@ are kept as they stand; one is re-staged (marked `¶` for the author to overturn
 - `wilbur_bleat` (`roar`, windup 20, active 14, range [0, 12], sanity 1; currently *"A goat's cry out of a man's throat takes the mind.
   Steady yourself."*): **re-staged ¶.** Wilbur never bleats like a goat in the tale: he speaks in "his heavy bass voice" and "that
   strange, resonant fashion which hinted at sound-producing organs unlike the run of mankind's", crying `"N'gai, n'gha'ghaa,
-  bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth"` at the end, while his purple-ringed tail-trunk is an undeveloped throat [NOT IN THE TALE]. Re-stage as
+  bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth"` at the end, while his purple-ringed tail-trunk shows "many evidences of being an undeveloped mouth or throat". Re-stage as
   **an inhuman resonant bass shriek out of alien sound-organs** (head thrown back, mouth wide, purple-ringed throat-trunk swelling
   behind)—numbers unchanged, on-screen line rewritten without "goat's cry" (e.g., *"A resonant inhuman roar from organs not wholly
   human takes the mind. Steady yourself."*).
@@ -137,7 +138,7 @@ are torn away, while never showing him fight a human enemy (only dogs); so:
 ## Tripo
 
 **Recommended: yes (clothed giant body; monstrous phase-2 interior and tentacles built by hand).** Text to model, family `hd`,
-`v3.5-20261108`, textured, biped rig fitted to our kit with a jaw bone and coat cloth columns added, our own decimation to
+`v3.5-20261108`, textured, biped rig fitted to our kit with a jaw bone and two coat-panel hinge bones added (the hem flared in the mesh), our own decimation to
 14,000 / 6,800 / 3,000 triangles on a 1024 px page. **Tripo generates the nine-foot bent shabby giant in his buttoned rust-brown
 overcoat and his gaunt, chinless, yellowish bearded human face**, and the split front opening, crocodilian reticulated chest,
 piebald back patch, black-furred abdomen, hip-eyes, ten greenish-grey red-mouthed tentacles, purple-ringed tail-trunk and *Necronomicon*
