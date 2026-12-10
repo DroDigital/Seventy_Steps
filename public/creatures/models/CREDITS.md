@@ -97,3 +97,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   sheet's tale words (text to model, task 01a26146-b759-7db0-ac86-1d441b8fe306; not rigged by Tripo: its skeleton is this
   repository's). Centred, decimated, skinned to its own 42 bones, a jaw added, its hues toned to old bone and its sockets lit green,
   animated in this repository (docs/creature_models/the_hound.md, "Remade with Tripo").
+- `martense_degenerate.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a2618d-9ef4-772a-b08c-9131b47e333a; rigged by Tripo, task 01a26190-50c6-7da6-ae13-206a6947c2a3). Decimated, re-skeletoned (the
+  jaw by hand), its two dissimilar eyes and the burrow's earth repainted, animated in this repository
+  (docs/creature_models/martense_degenerate.md).

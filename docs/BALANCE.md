@@ -67,18 +67,18 @@ nothing in its way.
 | 33 | The Great Ones | 17/8/16 | 5 | 4650 | 85 | 1330 | 432 | 10 | 0.62 | 0 |
 | 34 | Rhan-Tegoth | 17/8/16 | 5 | 5100 | 96 | 1089 | 432 | 10 | 0.50 | 0 |
 | 35 | Cthulhu | 17/8/16 | 5 | 6050 | 97 | 1223 | 432 | 10 | 0.57 | 0 |
-| 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 241 | 1526 | 432 | 10 | 0.71 | 0 |
+| 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 241 | 1504 | 432 | 10 | 0.70 | 0 |
 | 37 | Hastur | 17/8/16 | 5 | 7700 | 179 | 1122 | 432 | 10 | 0.52 | 0 |
 | 38 | Zkauba the Wizard | 19/9/19 | 5 | 4150 | 122 | 1158 | 464 | 10 | 0.50 | 0 |
 | 39 | The Thing Beyond Erich Zann's Window | 20/9/19 | 5 | 5500 | 87 | 1192 | 480 | 10 | 0.50 | 0 |
 | 40 | The Other Gods | 19/9/19 | 5 | 3700 | 57 | 713 | 464 | 10 | 0.31 | 0 |
 | 41 | The Daemon Pipers | 19/9/19 | 5 | 3900 | 60 | 833 | 464 | 10 | 0.36 | 0 |
-| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 230 | 1558 | 464 | 10 | 0.67 | 0 |
+| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 213 | 1448 | 464 | 10 | 0.62 | 0 |
 | 43 | The Ancient Ones | 19/9/19 | 5 | 5750 | 83 | 618 | 464 | 10 | 0.27 | 0 |
-| 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 203 | 1212 | 464 | 10 | 0.52 | 0 |
+| 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 203 | 1293 | 464 | 10 | 0.56 | 0 |
 | 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 128 | 1155 | 464 | 10 | 0.50 | 0 |
-| 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 181 | 1101 | 464 | 10 | 0.47 | 0 |
-| 47 | Azathoth | 19/9/19 | 5 | 15075 | 412 | 3318 | 464 | 10 | 1.43 | 0 |
+| 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 184 | 1181 | 464 | 10 | 0.51 | 0 |
+| 47 | Azathoth | 19/9/19 | 5 | 15075 | 419 | 3327 | 464 | 10 | 1.43 | 0 |
 
 Bounds held by the test: each non-exempt boss finishes within 6 to 450 seconds, and costs at most 1.5 lives (a colossus, 2; a Great Old One or an Outer God, 1.35), and the bot does not die, subject to the named pressure exceptions below.
 Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 0.8 lives; one of the 17 great fights takes 35 to 170 seconds and costs 0.4 to 1 lives. Named exceptions are brown jenkin 14–120 seconds; colossus pyramids 14–110 seconds; daemon pipers 14–145 seconds; zkauba 14–130 seconds; hypnos 14–120 seconds; mother hydra 0.15–1 lives; father dagon 0.15–1 lives; ghatanothoa 35–330 seconds; nyarlathotep 35–430 seconds 0.4–1.1 lives; shub niggurath 35–250 seconds 0.4–1.1 lives; hastur 35–240 seconds; other gods 14–120 seconds; ancient ones 14–120 seconds; yog sothoth 35–400 seconds 0.4–1.1 lives; umr at tawil 0.3–1 lives; colour out of space 14–135 seconds 0.15–1 lives. Yog-Sothoth is additionally capped at 1.1 lives at its expected standing.
@@ -132,10 +132,10 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 41 | The Daemon Pipers | 30/30/30 | 10 | 3900 | 28 | 376 | 640 | 10 | 0.12 | 0 |
 | 42 | Nyarlathotep | 30/30/30 | 10 | 5150 | 59 | 351 | 640 | 10 | 0.11 | 0 |
 | 43 | The Ancient Ones | 30/30/30 | 10 | 5750 | 44 | 508 | 640 | 10 | 0.16 | 0 |
-| 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 72 | 415 | 640 | 10 | 0.13 | 0 |
+| 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 73 | 423 | 640 | 10 | 0.13 | 0 |
 | 45 | 'Umr at-Tawil | 30/30/30 | 10 | 6350 | 59 | 478 | 640 | 10 | 0.15 | 0 |
 | 46 | Shub-Niggurath | 30/30/30 | 10 | 7650 | 104 | 646 | 640 | 10 | 0.20 | 0 |
-| 47 | Azathoth | 30/30/30 | 10 | 15075 | 171 | 1324 | 640 | 10 | 0.41 | 0 |
+| 47 | Azathoth | 30/30/30 | 10 | 15075 | 171 | 1316 | 640 | 10 | 0.41 | 0 |
 
 ## The opening
 

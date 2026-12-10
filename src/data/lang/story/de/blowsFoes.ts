@@ -75,6 +75,15 @@ export const DE_BLOWSFOES: StoryTable = {
     "The Order's howling takes the mind. Put a wall between you, or strike the singer quiet.": "Das Heulen des Ordens nimmt den Geist. Bringt eine Mauer zwischen euch, oder schlagt den Sänger stumm.",
     "It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.": "Er zeigt, und das Meer steigt einen Augenblick später unter euren Füßen. Wenn der Boden dunkel wird, verlasst ihn.",
   },
+  martense_degenerate: { // (2026-12-08, Phase 11)
+    "Its snout drops forward and the yellow fangs snap at your face. Guard it; it is quick, not heavy.": "Seine Schnauze fällt vor, und die gelben Fänge schnappen nach eurem Gesicht. Blockt sie; sie sind schnell, nicht schwer.",
+    "It rears and rakes one heavy clawed arm wide across you. Roll in under the arm as it comes.": "Er richtet sich auf und harkt einen schweren Klauenarm weit über euch. Rollt unter den Arm hinein, wenn er kommt.",
+    "Its talons tear from the left, then the right, then it comes in with the teeth. Guard the claws; roll the teeth.": "Seine Krallen reißen von links, dann von rechts, dann kommt er mit den Zähnen. Blockt die Klauen; rollt bei den Zähnen.",
+    "It ends its tearing teeth first, to worry and chew, a breath late. Roll it, then strike while it chews.": "Er beendet sein Reißen mit den Zähnen voran, um zu zerren und zu kauen, einen Atemzug später. Rollt, dann schlagt zu, während er kaut.",
+    "It drops flat on all fours and springs in low, talons first. Roll aside as it flattens, and it lands past you.": "Er wirft sich flach auf alle viere und springt tief heran, die Krallen voran. Rollt zur Seite, wenn er sich duckt, und er landet hinter euch.",
+    "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Er scharrt einen Klumpen aus seinem Bau und schleudert ihn hoch; er fällt, wo ihr standet. Ihr hört ihn graben: bleibt in Bewegung.",
+    "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Er erstarrt und starrt, ein Auge blau, eines braun, und gibt keinen Laut. Brecht seinen Blick, oder schlagt ihn, wo er kauert.",
+  },
   winged_hybrid: {
     "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "Der lange nackte Hals schnellt vor, und der Hakenschnabel reißt einmal. Blockt ihn; er ist schnell, nicht schwer.",
     "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Er stemmt sich auf beiden Schwingen hoch und lässt sein ganzes Gewicht auf euch plumpsen. Rollt unter ihm hervor, wenn die Schwingen steigen.",

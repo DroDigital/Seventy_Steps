@@ -133,6 +133,22 @@ export const LESSER_FOE_MOVES = {
     festival_retch: own('spit', { windup: 44, recovery: 38, power: 0.35, poise: 0.3, range: [3, 9], bolts: { speed: 8, radius: 0.32 }, pool: { radius: 1.1, life: 180, power: 0.15 }, by: 'beak', from: 'mouth' }, 'Its neck pumps and it throws up a foul mess at you, which lies a while where it falls. Keep moving, and keep out of it.'),
     festival_shriek: own('roar', { windup: 46, active: 24, recovery: 30, range: [3, 9], sanity: 0.15, by: 'beak', from: 'mouth' }, 'It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, or strike it quiet.'),
   },
+  // The Martense degenerate ("The Lurking Fear"; docs/creature_models/martense_degenerate.md, decided 2026-12-08, Phase 11): "a filthy
+  // whitish gorilla thing with sharp yellow fangs and matted fur", "only a claw. But what a claw!", "a heavy arm or fore leg", "the ravages
+  // of daemon teeth and talons", "horribly mangled, chewed, and clawed", "rat-like scurrying", "dropped from an overhanging tree", "those
+  // eyes still stared with vacuous viciousness", and "They were so hideously silent". The fangs snap (the old bite), one heavy forelimb rakes
+  // across (the old sweep), the talons tear left and right and the teeth worry after (the old chain), it springs in on all fours; from afar
+  // it heaves a clod of its burrow's loam (invented, fitting), and it stares, silent (the gaze, never a howl).
+  martense_degenerate: {
+    martense_fang: own('bite', { active: 5, recovery: 20, power: 0.65, poise: 0.5, range: [0, 1.8], reach: 1.05, radius: 0.4, height: 0.9, arc: [0, 0], lunge: 0.6, by: 'jaw' }, 'Its snout drops forward and the yellow fangs snap at your face. Guard it; it is quick, not heavy.'),
+    martense_claw: own('sweep', { windup: 24, active: 6, recovery: 24, power: 1, poise: 0.8, range: [0, 2.2], reach: 1.2, radius: 0.5, height: 0.6, arc: [70, -50], lunge: 0.4, by: 'handR' }, 'It rears and rakes one heavy clawed arm wide across you. Roll in under the arm as it comes.'),
+    martense_tear: own('combo', { windup: 20, power: 0.6, poise: 0.5, range: [0, 2.2], reach: 1.1, radius: 0.45, height: 0.55, arc: [-60, 40], lunge: 0.6, follow: 'martense_tear_2', by: 'handL' }, 'Its talons tear from the left, then the right, then it comes in with the teeth. Guard the claws; roll the teeth.'),
+    martense_tear_2: link('combo_2', { power: 0.6, poise: 0.5, reach: 1.1, radius: 0.45, height: 0.55, arc: [60, -40], lunge: 0.5, follow: 'martense_tear_3', by: 'handR' }),
+    martense_tear_3: link('combo_3', { windup: 36, power: 1.1, poise: 1.2, reach: 1.05, radius: 0.5, height: 0.45, lunge: 1.4, by: 'jaw' }, 'It ends its tearing teeth first, to worry and chew, a breath late. Roll it, then strike while it chews.'),
+    martense_drop: own('lunge', { windup: 28, power: 1, poise: 1, range: [2.2, 5.5], reach: 1, radius: 0.5, height: 0.3, arc: [0, 0], lunge: 3.6, by: 'hands' }, 'It drops flat on all fours and springs in low, talons first. Roll aside as it flattens, and it lands past you.'),
+    martense_clod: own('projectile', { windup: 50, recovery: 40, power: 0.45, poise: 0.3, range: [2.2, 12], bolts: { speed: 7.5, radius: 0.3, lob: true }, by: 'handR', from: 'palmR' }, 'It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.'),
+    martense_stare: own('gaze', { windup: 40, active: 24, recovery: 30, range: [2.2, 12], sanity: 0.4, by: 'head', from: 'eyeL' }, 'It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.'),
+  },
   // The rat swarm ("The Rats in the Walls"): "the lean, filthy, ravenous army which had swept all before it and devoured fowl, cats, dogs,
   // hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic rats",
   // "scampering and milling", "stampeding". A swarm: its jaws are one blow (the old bite), struck again and again as it floods over

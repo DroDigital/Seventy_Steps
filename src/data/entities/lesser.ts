@@ -118,8 +118,8 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'martense_degenerate', name: 'Martense Degenerate', source: 'The Lurking Fear', regions: ['vermont', 'dunwich'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 1.7, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'sweep', 'combo'] },
+    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 1.7, eyes: 2 }, model: { asset: 'martense_degenerate' }, // the tale's filthy whitish gorilla thing, one eye blue, one brown (docs/creature_models/martense_degenerate.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['martense_fang', 'martense_claw', 'martense_tear', 'martense_drop', 'martense_clod', 'martense_stare'] }, // its own blows (2026-12-08, Phase 11: data/foeMovesLesser.ts)
     stats: st(150, 34, 22, 4.4, 0.3, 2), drops: { echoes: 70 }, insightOnSight: 0,
   },
   {

@@ -45,7 +45,7 @@ def log(*a):
 def build_mesh(mod, work, alt=None):
     """The three levels of detail, each with positions, normals, uvs, occlusion, bones, weights and parts."""
     sk, clay = mod.skeleton(), mod.clay()
-    alt = {**WAYS, **(alt or {})}  # the build's own ways, and another asked for by name to compare (mesh_alt.py)
+    alt = {**WAYS, **getattr(mod, 'WAYS', {}), **(alt or {})}  # the build's own ways (or the creature's: its `WAYS`), and another asked for by name to compare (mesh_alt.py)
     import mesh_alt
     t = time.time()
     step = getattr(mod, 'STEP', STEP)  # a small body (a swarm's rat) asks a finer grid of its own

@@ -96,7 +96,13 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { ghoul_bone: 'rattle', ghoul_glibber: 'squeak' }),
   ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9),
   zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55),
-  martense_degenerate: s('goblin', 'chatter', 'squeal', 'dieMid', 1.1, 1.25),
+  // (2026-12-08, Phase 11, its own blows; "They were so hideously silent; there was hardly a squeal", "a hellish panting and stifled
+  // grunting": no call, a stifled grunt as it sees you, its hurt the squeal; the fangs' snap, the claw's swipe, the talons' rip and slash,
+  // the teeth's crunch, the thud of the spring, the clod's chop of earth and a breath before the stare; the clod is heard dug, the stare
+  // begins in a wet panting)
+  martense_degenerate: s(undefined, 'grunt', 'squeal', 'dieMid', 1.1, 1.25,
+    { martense_fang: 'snap', martense_claw: 'swipe', martense_tear: 'rip', martense_tear_2: 'slash', martense_tear_3: 'crunch', martense_drop: 'thud', martense_clod: 'chop', martense_stare: 'hiss' },
+    { martense_clod: 'stepDirt', martense_stare: 'gurgle' }),
   // (2026-12-02, its own blows: the snap of the teeth, the rip as it drags, the frenzy's swipe and the crunch of the fall, its gibbering, the
   // grunt of the lob; the skull is heard wrenched from the heap, and the gibbering begins as a growl in the throat)
   exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4,

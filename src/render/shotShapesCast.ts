@@ -60,6 +60,11 @@ export const crystal = (): THREE.BufferGeometry =>
 /** A gods' stone: a rough boulder with a second and a third knocked against it. */
 export const crag = (): THREE.BufferGeometry => solid([rock(0.85, BODY, [0, 0, 0], [1.1, 0.85, 1], 3), rock(0.5, PALE, [0.55, 0.35, 0.2], [1, 1, 1], 7), rock(0.4, DARK, [-0.5, -0.3, 0.3], [1, 1, 1], 11)]);
 
+/** A Martense's clod (Phase 11): a lump of burrow-loam, two stones bedded in it and crumbs breaking off. */
+export const loam = (): THREE.BufferGeometry =>
+  solid([rock(0.8, DARK, [0, 0, 0], [1.15, 0.8, 1], 5), rock(0.32, PALE, [0.5, 0.25, 0.3], [1, 0.8, 1], 13), rock(0.26, BODY, [-0.45, -0.2, -0.35], [1, 1, 1], 17),
+    ball(0.16, DARK, [0.2, -0.55, 0.6]), ball(0.12, DARK, [-0.6, 0.4, 0.2])]);
+
 /** A leaf torn from the Necronomicon: curled, ruled with lines of black writing, a sigil burning on it. */
 export const page = (): THREE.BufferGeometry => {
   const sheet = new THREE.PlaneGeometry(1.7, 2.1, 4, 4);

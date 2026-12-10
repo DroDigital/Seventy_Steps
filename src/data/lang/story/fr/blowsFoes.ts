@@ -75,6 +75,15 @@ export const FR_BLOWSFOES: StoryTable = {
     "The Order's howling takes the mind. Put a wall between you, or strike the singer quiet.": "Le hurlement de l'Ordre prend l'esprit. Mettez un mur entre vous, ou faites taire le chanteur.",
     "It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.": "Il pointe, et la mer monte sous vos pieds un instant plus tard. Quand le sol s'assombrit, quittez-le.",
   },
+  martense_degenerate: { // (2026-12-08, Phase 11)
+    "Its snout drops forward and the yellow fangs snap at your face. Guard it; it is quick, not heavy.": "Son museau plonge en avant et les crocs jaunes claquent vers votre visage. Parez ; c'est rapide, pas lourd.",
+    "It rears and rakes one heavy clawed arm wide across you. Roll in under the arm as it comes.": "Il se dresse et ratisse largement un lourd bras griffu en travers de vous. Roulez sous le bras quand il vient.",
+    "Its talons tear from the left, then the right, then it comes in with the teeth. Guard the claws; roll the teeth.": "Ses serres déchirent par la gauche, puis par la droite, puis il vient avec les dents. Parez les griffes ; roulez devant les dents.",
+    "It ends its tearing teeth first, to worry and chew, a breath late. Roll it, then strike while it chews.": "Il achève son déchirement les dents en avant, pour mordre et mâcher, un souffle plus tard. Roulez, puis frappez pendant qu'il mâche.",
+    "It drops flat on all fours and springs in low, talons first. Roll aside as it flattens, and it lands past you.": "Il se jette à plat sur ses quatre membres et bondit bas, serres en avant. Roulez de côté quand il s'aplatit, et il retombe derrière vous.",
+    "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Il arrache une motte de son terrier et la lance haut ; elle tombe là où vous étiez. Vous l'entendez creuser : continuez de bouger.",
+    "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Il se fige et fixe, un œil bleu, un brun, sans un bruit. Brisez son regard, ou frappez-le là où il est tapi.",
+  },
   winged_hybrid: {
     "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "Le long cou nu se détend et le bec crochu déchire une fois. Parez-le ; il est rapide, pas lourd.",
     "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Il se hisse sur ses deux ailes et laisse s'abattre tout son poids sur vous. Roulez hors de dessous quand les ailes montent.",

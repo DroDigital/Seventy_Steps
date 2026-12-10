@@ -2362,3 +2362,23 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   on a skeleton of our own (it was to be built in code at 24,000 on two pages); Medusa's skirt and Wilbur's coat lose their cloth
   columns for hems flared in the mesh (Wilbur's burst front: one hinge bone a panel); the three standard enemies each name a `SEVER`
   part; the Martense takes Tripo's biped rig; the two unrigged standard enemies are brought with `tripo_body.py --ahead`.
+
+## 2026-12-10, Phase 11's first creature built: the Martense degenerate
+
+- Its eyes: the tale gives no sides ("One eye was blue, the other brown"); Tripo painted the blue in its right eye and the brown in its
+  left, and the page keeps them so (the sheet's row said left blue).
+- Its sound: no call (`s(undefined, 'grunt', ...)`): "They were so hideously silent"; a stifled grunt as it sees you, the squeal its
+  hurt. Synthesized sets only, no recorded voice.
+- Its throw is a clod of loam, a new shot form `loam` (the paper's invention, fitting).
+- Blow shapes moved so no two horrors' blows are of one shape and two blows reach every distance to 10 m (each marked on its sheet
+  as a blow change): the fang at 0.9 m (it was the ghoul's snap, then the corpse's second batter); the tear's last windup 36 (the
+  cultist's rite); the drop at 0.3 m (the Deep One's hop, the ghoul's bound); the clod's bolt at 7.5 m/s (the hybrid's lantern) and
+  its range to 12 m. The fang's windup is the bite's 18 (16 was under a standard enemy's floor). The two tears rake forehand.
+- The claw and the tears are placed by the palm with the wrist held as drawn, toward a point 0.3 m short of the hit sphere's middle
+  (`_short`): turned toward the stroke and sent to the middle, the forearm snapped straight past 60 degrees a frame.
+- Its forearms' hit capsules end 12 cm short of the wrist (a blade at the wrist took the forearm, `tests/modelGore.test.ts`); the
+  weights do not read the clay, so the skin is unchanged.
+- `build.py` reads a creature's own `WAYS` over the build's: the Martense's charts unwrap left its texel density 0.07 to 3.54 of the
+  median, a smart projection at 66 degrees with `DENSITY` on the head, jaw and hands 0.79 to 1.90. Its two lighter levels collapse
+  across seams (`ACROSS_SEAMS`), which they could not reach otherwise (stalled at 4,048 triangles).
+- The own-list order in `tests/foeMovesets.test.ts` follows the data: the Martense after the reanimated corpse.

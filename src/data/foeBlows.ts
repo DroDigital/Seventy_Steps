@@ -209,6 +209,16 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     festival_retch: mine('winged_hybrid', 'splat', 'settle', 'ichor'), // the buzzard's retch: a foul blot sinking where it lands
     festival_shriek: mine('winged_hybrid', 'swirl', 'pulse', 'down', 'plume'), // the shriek: a ring in two beats, a breath at the beak
   },
+  martense_degenerate: { // (2026-12-08, Phase 11)
+    martense_fang: mine('martense_degenerate', 'jaws', 'snap', 'none'), // the yellow fangs snapping once
+    martense_claw: mine('martense_degenerate', 'rake', 'drag', 'dust'), // the heavy forelimb raked wide, burrow-grit off its talons
+    martense_tear: mine('martense_degenerate', 'rake', 'snap', 'dust'), // the left talons, short and quick
+    martense_tear_2: mine('martense_degenerate', 'crescent', 'drag', 'dust'), // the right crossing back
+    martense_tear_3: mine('martense_degenerate', 'jaws', 'pulse', 'none'), // the teeth worrying in two beats
+    martense_drop: mine('martense_degenerate', 'dash', 'snap', 'dust'), // the low spring on all fours, earth kicked up
+    martense_clod: mine('martense_degenerate', 'splat', 'settle', 'dust'), // the clod bursting where it falls, loam settling
+    martense_stare: mine('martense_degenerate', 'eye', 'bloom', 'none'), // the stare: an eye swelling, silent
+  },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight

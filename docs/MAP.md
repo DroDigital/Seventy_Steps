@@ -164,6 +164,11 @@ New work adds its line here, not to CLAUDE.md.
   page, their capsules and `formHit`, called by `build.py`; `render/models/formRibbons.ts` `hasVeils`/`veilPage`, drawn by
   `modelBatch.ts` from the body's rows with a form's light and mist (`formViews.ts`, `gaps?: false`; `data/formTuning.ts` mist
   `reek`).
+- Phase 11 (2026-12-10), Dunwich's creatures: `tools/creatures/creatures/martense_degenerate*.py` (Tripo body and biped rig, a jaw
+  by hand, module; `_poses` its all-four crouch and bared fangs; `_paint` the two dissimilar eyes and the burrow's earth; `_clips`
+  the panting idle, the bow-legged walk, the four-legged scurry; `_blows` fang, claw, tear (three), drop; `_cries` the clod and the
+  silent stare; `_fall`); its moveset `martense_*` in `data/foeMovesLesser.ts`, its thrown clod the `loam` shot
+  (`render/shotShapesCast.ts`).
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

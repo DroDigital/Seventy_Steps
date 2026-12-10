@@ -18,7 +18,7 @@ export const SHAPES: Readonly<Record<ShotForm, () => THREE.BufferGeometry>> = {
   page: cast.page, flask: cast.flask, phial: cast.phial, urn: cast.urn, salts: cast.salts,
   chainlink: work.chainlink, cylinder: work.cylinder, coin: work.coin, key: work.key, brand: work.brand,
   crescent: work.crescent, note: work.note, panpipe: work.panpipe, ankh: work.ankh, poppy: work.poppy, sign: work.sign, tablet: work.tablet,
-  masonry: work.masonry, cranium: life.cranium, lantern: work.lantern, carrion: life.carrion,
+  masonry: work.masonry, cranium: life.cranium, lantern: work.lantern, carrion: life.carrion, loam: cast.loam,
 };
 
 /**
@@ -43,5 +43,5 @@ export const FLIGHT: Readonly<Record<ShotForm, Flight>> = {
   page: f('tumble', 5.5, 1.5), flask: f('flip', 6, 1.4), phial: f('tumble', 6, 1.35), urn: f('tumble', 3.2, 1.35), salts: f('float', 2.2, 1.5),
   chainlink: f('point', 5, 1.4), cylinder: f('flip', 6.5, 1.5), coin: f('flip', 11, 1.5), key: f('point', 4.5, 1.35), brand: f('point', 0, 1.4),
   crescent: f('point', 9, 1.45), note: f('turn', 5, 1.5), panpipe: f('point', 1.2, 1.35), ankh: f('turn', 6, 1.5), poppy: f('point', 2.4, 1.5), sign: f('point', 7, 1.45), tablet: f('tumble', 2.6, 1.4),
-  masonry: f('tumble', 3.6, 1.4), cranium: f('tumble', 4.2, 1.4), lantern: f('tumble', 3, 1.4), carrion: f('tumble', 1.4, 1.45),
+  masonry: f('tumble', 3.6, 1.4), cranium: f('tumble', 4.2, 1.4), lantern: f('tumble', 3, 1.4), carrion: f('tumble', 1.4, 1.45), loam: f('tumble', 2.6, 1.4),
 };

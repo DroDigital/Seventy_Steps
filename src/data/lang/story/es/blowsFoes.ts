@@ -75,6 +75,15 @@ export const ES_BLOWSFOES: StoryTable = {
     "The Order's howling takes the mind. Put a wall between you, or strike the singer quiet.": "El aullido de la Orden toma la mente. Pon un muro entre los dos, o haz callar al cantor.",
     "It points, and the sea rises under your feet a moment later. When the ground darkens, leave it.": "Señala, y el mar sube bajo tus pies un instante después. Cuando el suelo se oscurezca, sal de él.",
   },
+  martense_degenerate: { // (2026-12-08, Phase 11)
+    "Its snout drops forward and the yellow fangs snap at your face. Guard it; it is quick, not heavy.": "Su hocico cae hacia delante y los colmillos amarillos chasquean contra vuestra cara. Bloquead; es rápido, no pesado.",
+    "It rears and rakes one heavy clawed arm wide across you. Roll in under the arm as it comes.": "Se alza y rastrilla un pesado brazo con garras de lado a lado. Rodad bajo el brazo cuando llegue.",
+    "Its talons tear from the left, then the right, then it comes in with the teeth. Guard the claws; roll the teeth.": "Sus garras desgarran por la izquierda, luego por la derecha, y luego entra con los dientes. Bloquead las garras; rodad ante los dientes.",
+    "It ends its tearing teeth first, to worry and chew, a breath late. Roll it, then strike while it chews.": "Acaba su desgarro con los dientes por delante, para morder y masticar, un aliento más tarde. Rodad, y golpead mientras mastica.",
+    "It drops flat on all fours and springs in low, talons first. Roll aside as it flattens, and it lands past you.": "Se tira a cuatro patas y salta bajo, con las garras por delante. Rodad a un lado cuando se aplaste, y caerá más allá de vosotros.",
+    "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Arranca un terrón de su madriguera y lo lanza alto; cae donde estabais. Lo oís escarbar: seguid moviéndoos.",
+    "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Se queda inmóvil y mira, un ojo azul y otro castaño, sin hacer ruido. Romped su mirada, o golpeadlo donde se agazapa.",
+  },
   winged_hybrid: {
     "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "El largo cuello pelado se dispara y el pico ganchudo desgarra una vez. Bloquéalo; es rápido, no pesado.",
     "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Se alza sobre ambas alas y deja caer todo su peso sobre ti. Rueda para salir de debajo cuando suban las alas.",
