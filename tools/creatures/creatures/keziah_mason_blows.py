@@ -34,6 +34,9 @@ def cut(mod, sk, keys, target, toward, lean=0.0, within_=0.0):
     return place(mod, sk, keys, 'R', 'knife', target, toward=toward, bone='knife', lean=lean, within=within_)
 
 
+OUT = np.array([-0.14, 0.0, 0.06])  # the knife hand carried out from her hip, which the Tripo body's skirts fill
+
+
 def keziah_knife(sk, mod):
     m = GAME['moves']['keziah_knife']
     f, hit = m['frames'], m['hit']
@@ -44,8 +47,11 @@ def keziah_knife(sk, mod):
     c.key(0, **rest)
     drawn = dict(rest, hips=(0.0, -0.03, -0.02), hips_rot=(0, -12, 0), spine=(0, -10, 0), chest=(-2, -20, 4), neck=(0, 8, 0), head=(-6, 16, -2),
                  elbowR=(-0.8, 0.2, -0.4), handL=b['handL'] + [0.04, 0.06, 0.06])
-    start = polar(110, 0.62, 0.98)
-    c.key(h0 - 12, ease='smooth', **cut(mod, sk, drawn, start, polar(120, 1.0, 0.9) - [0.0, 0.9, 0.0]))  # drawn back low at her right, the point behind
+    start = polar(100, 0.52, 0.92)  # (within the arm's reach of the bent Tripo body's lower, forward shoulder: at 110, 0.62, 0.98 the elbow flipped)
+    back = cut(mod, sk, drawn, start, polar(95, 1.0, 1.0) - [0.0, 0.9, 0.0])  # (the point out at her right: aimed behind, it lay along her arm)
+    back['handR'] = np.asarray(back['handR'], float) + OUT  # (the hand carried out from her hip, which the Tripo body's skirts fill)
+    c.key(8, ease='smooth', **dict(rest, hips_rot=(0, -5, 0), chest=(-1, -8, 2), handR=np.asarray(b['handR'], float) + [-0.16, 0.12, 0.0]))  # (swung wide)
+    c.key(h0 - 12, ease='smooth', **back)  # drawn back low at her right, the point behind
 
     def body(go):
         turn = -12 + 70 * go  # round after the knife, to her left
@@ -61,8 +67,10 @@ def keziah_knife(sk, mod):
         else:
             target = within(hit, fr, 0.3)
         prev = place(mod, sk, body(go), 'R', 'knife', target, lean=0.25, within=0.3)
+        if fr < h0:  # (the hand kept out from her skirts, let in as the cut comes round)
+            prev['handR'] = np.asarray(prev['handR'], float) + OUT * (1 - ease((fr - h0 + lead + 1) / (lead + 1)))
         c.key(fr, ease='linear', **prev)
-    c.key(h1 + 8, ease='out', **dict(prev, curlR=(72,), handL=b['handL'] + [0.04, 0.04, -0.1]))  # carried on round, held a moment
+    c.key(h1 + 8, ease='out', **dict(prev, curlR=(72,), handL=b['handL'] + [0.08, 0.06, -0.04]))  # carried on round, held a moment
     c.key(f - 18, ease='smooth', **dict(rest, hips_rot=(0, 8, 0), chest=(2, 10, 0), handR=b['handR'] + [0.06, 0.06, 0.12]))
     c.key(f, ease='smooth', **rest)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
@@ -81,7 +89,8 @@ def keziah_rite(sk, mod):
     c.key(0, **rest)
     high = dict(rest, hips=(0.0, 0.02, -0.04), hips_rot=(-4, 0, 0), spine=(-6, 0, 0), chest=(-14, -4, 0), neck=(-2, 0, 0), head=(-12, 4, 0), jaw=(6, 0, 0),
                 elbowR=(-0.8, 0.0, -0.6), wristR=(-20.0, 0.0, 0.0), handL=b['handL'] + [0.02, 0.18, 0.14])
-    top = place(mod, sk, high, 'R', 'palmR', [-0.12, 1.62, 0.2])  # as high as her right hand can reach, the point up
+    top = place(mod, sk, high, 'R', 'palmR', [-0.36, 1.5, 0.18])  # as high as her right hand can reach, the point up (out at her right: the Tripo
+    # body's head stands forward over her shoulders, its hair hung to them, and an arm raised straight up passed through it)
     c.key(16, ease='smooth', **place(mod, sk, dict(high, chest=(-6, -2, 0), head=(-6, 2, 0), wristR=(30.0, -70.0, 0.0)), 'R', 'palmR', [-0.34, 1.2, 0.34]))  # (up out before her side, the point up)
     c.key(26, ease='out', **top)
     c.key(h0 - 7, ease='smooth', **dict(top, head=(-14, 4, 0), jaw=(10, 0, 0)))  # held there, her face lifted to it
@@ -118,6 +127,9 @@ def clawed(keys, k):
     return dict(keys, curlL=(40.0 + 30.0 * k,), curlR=(60.0 + 14.0 * k,), thumbL=(28.0 + 16.0 * k,), thumbR=(40.0,))
 
 
+HOLD = np.array([0.0, 0.02, -0.06])  # the hips' rise once the claws are locked
+
+
 def keziah_throttle(sk, mod):
     m = GAME['moves']['keziah_throttle']
     f, hit = m['frames'], m['hit']
@@ -127,7 +139,7 @@ def keziah_throttle(sk, mod):
     c = Clip('keziah_throttle', f, base=b)
     rest = carried(b)
     c.key(0, **rest)
-    wide = clawed(dict(rest, hips=(0.0, -0.06, -0.04), hips_rot=(4, 0, 0), spine=(2, 0, 0), chest=(6, 0, 0), head=(-12, 0, 0), jaw=(4, 0, 0),
+    wide = clawed(dict(rest, hips=(0.0, -0.06, -0.04), hips_rot=(4, 0, 0), spine=(2, 0, 0), chest=(6, 0, 0), head=(-4, 0, 0), jaw=(4, 0, 0),
                        wristL=(10, 0, -10), wristR=THROTTLE_GRIP, elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.2, -0.3)), 0.0)
     prev = place(mod, sk, wide, 'R', 'palmR', [-0.32, 1.08, 0.3])
     prev = place(mod, sk, prev, 'L', 'palmL', [0.32, 1.08, 0.3])  # both claws up and open before her, crouched to spring
@@ -135,17 +147,19 @@ def keziah_throttle(sk, mod):
     throat = within(hit, h1, 0.0) * [0.0, 1.0, 1.0] + [0.0, 0.0, -0.12]  # (the throat above her, before her)
     for fr in range(h0 - 6, h1 + 2):  # she lurches in and up, out of her stoop, and both claws close at the throat as the sphere crosses
         go = ease((fr - h0 + 6) / (h1 - h0 + 7))
-        keys = clawed(dict(rest, hips=(0.0, -0.06 + 0.08 * go, -0.04 + 0.18 * go), hips_rot=(4 - 12 * go, 0, 0), spine=(2 - 10 * go, 0, 0),
-                           chest=(6 - 22 * go, 0, 0), neck=(0, 0, 0), head=(-12 + 4 * go, 0, 0), jaw=(4 + 6 * go, 0, 0),
-                           wristL=(10, 0, -10), wristR=THROTTLE_GRIP, elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.2, -0.3)), max(0.0, (fr - h0) / max(1, h1 - h0)))
+        keys = clawed(dict(rest, hips=(0.0, -0.06 + 0.08 * go, -0.04 + 0.18 * go), hips_rot=(4 - 4 * go, 0, 0), spine=(2 - 18 * go, 0, 0),
+                           chest=(6 - 22 * go, 0, 0), neck=(10 * go, 0, 0), head=(-4 - 4 * go, 0, 0), jaw=(4 + 6 * go, 0, 0),
+                           wristL=(10, 0, -10), wristR=THROTTLE_GRIP, elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.5, 0.0)), max(0.0, (fr - h0) / max(1, h1 - h0)))
         near = ease((fr - h0 + 6) / 6)
         at = throat * near + np.array([0.0, 1.08, 0.3]) * (1 - near)
-        spread = 0.32 - 0.21 * near  # (in from wide apart, closed a throat's breadth apart)
-        prev = place(mod, sk, keys, 'R', 'palmR', at + [-spread, 0.0, 0.0], lean=0.2, within=0.3)
+        spread = 0.32 - 0.13 * near  # (in from wide apart, closed about a neck's breadth apart: her arms pass outside her hanging hair)
+        prev = place(mod, sk, keys, 'R', 'palmR', at + [-spread - 0.08 * near, 0.0, 0.0], lean=0.2, within=0.3)  # (her hair hangs wider at her right)
         prev = place(mod, sk, prev, 'L', 'palmL', at + [spread, 0.0, 0.0])
         c.key(fr, ease='linear', **prev)
-    c.key(h1 + 12, ease='smooth', **dict(prev, jaw=(12, 0, 0), head=(-10, 0, 0)))  # locked there: her strength is not an old woman's
-    c.key(h1 + 22, ease='smooth', **dict(prev, jaw=(8, 0, 0), head=(-8, 4, 0)))
+    held_ = np.asarray(prev['hips'], float) + HOLD  # (risen over her feet as she holds on: crouched, her knees came through the gown's front)
+    c.key(h1 + 12, ease='smooth', **dict(prev, hips=held_, jaw=(12, 0, 0), head=(0, 0, 0)))  # locked there: her strength is not an old woman's
+    c.key(h1 + 22, ease='smooth', **dict(prev, hips=held_, jaw=(8, 0, 0), head=(0, 4, 0)))  # (the head lifted less than the clay body's: the
+    # Tripo body's face looks out as made, and its hair, thrown back, lay on her upper arms)
     c.key(f - 16, ease='smooth', **dict(rest, hips=(0.0, -0.03, 0.04), handL=b['handL'] + [0.04, 0.1, 0.1], handR=b['handR'] + [-0.04, 0.1, 0.1]))
     c.key(f, ease='smooth', **rest)
     gaitkit.stepped(c, mod, (w0, w1), m['motion']['distance'], 'R', lift=0.06, after=14, roll=14)
@@ -168,18 +182,19 @@ def keziah_yank(sk, mod):
     reach = clawed(dict(rest, hips=(0.0, -0.04, 0.02), hips_rot=(2, -8, 0), spine=(0, -6, 0), chest=(-4, -10, 0), head=(-14, 8, 0), jaw=(4, 0, 0),
                         elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, -0.2, -0.4)), 0.0)
     start = within(hit, h0, 0.35)
-    prev = place(mod, sk, reach, 'R', 'palmR', start + [-0.2, -0.16, 0.0], lean=0.2, within=0.3)
-    prev = place(mod, sk, prev, 'L', 'palmL', start + [0.2, -0.16, 0.0])
+    prev = place(mod, sk, reach, 'R', 'palmR', start + [-0.22, -0.3, 0.0], lean=0.2, within=0.3)
+    prev = place(mod, sk, prev, 'L', 'palmL', start + [0.3, -0.3, 0.08])  # (lower than the clay body's: the Tripo body's chin hangs at
+    # the height her forearms crossed it, reaching to her right)
     c.key(h0 - 12, ease='smooth', **prev)  # the claws out at the shoulders, a little to her right
     for fr in range(h0 - 5, h1 + 1):  # they take the shoulders, and fling them round to her left
         go = ease((fr - h0 + 5) / (h1 - h0 + 5))
         turn = -8 + 36 * go
         keys = clawed(dict(rest, hips=(0.0, -0.04 - 0.03 * go, 0.02), hips_rot=(2 + 2 * go, turn * 0.35, 0), spine=(2 * go, turn * 0.3, 0), chest=(-6 + 4 * go, turn * 0.4, -4 * go),
-                           neck=(-12 * go, 0, 0), head=(-18 + 2 * go, 8 + 8 * go, 0), jaw=(4 + 4 * go, 0, 0), elbowL=(0.8, -0.2, -0.4), elbowR=(-0.8, -0.2, -0.4),
+                           neck=(-20 * go, 0, 0), head=(-18 + 2 * go, 8 + 16 * go, 0), jaw=(4 + 4 * go, 0, 0), elbowL=(1.0, -0.6, 0.0), elbowR=(-0.8, -0.2, -0.4),
                            wristR=tuple(np.asarray(YANK_GRIP) * go)), min(1.0, go * 2))
         at = within(hit, fr, 0.35) if fr >= h0 else start
-        prev = place(mod, sk, keys, 'R', 'palmR', at + [-0.2, -0.16 - 0.1 * go, 0.0], lean=0.2, within=0.3)
-        prev = place(mod, sk, prev, 'L', 'palmL', at + [0.2, -0.16 - 0.1 * go, 0.0])
+        prev = place(mod, sk, keys, 'R', 'palmR', at + [-0.22, -0.3 - 0.06 * go, 0.0], lean=0.2, within=0.3)
+        prev = place(mod, sk, prev, 'L', 'palmL', at + [0.3, -0.3 - 0.06 * go, 0.08])
         c.key(fr, ease='linear', **prev)
     gone = clawed(dict(prev, hips_rot=(4, 18, 0), spine=(2, 12, 0), chest=(2, 16, -4), neck=(-12, 0, 0), head=(-16, 10, 0), wristR=YANK_GRIP), 0.0)
     gone = place(mod, sk, gone, 'R', 'palmR', polar(*YANK_GONE[0]))

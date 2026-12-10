@@ -2,9 +2,13 @@
 
 Phase 6 (docs/CREATURE_MODELS.md §15), by §12's method and her decided table (docs/CREATURE_REVIEWS.md §5, decided 2026-12-05: the
 author's "go" to all seven): the witch of the garret, the tale's crone and not her painted frames' charcoal-robed caster. Her files:
-`tools/creatures/creatures/keziah_mason*.py` (the body, its robe, knife and bowl, its clips, blows, arts and fall, its page), her
+`tools/creatures/creatures/keziah_mason*.py` (the body, its knife and bowl, its clips, blows, arts and fall, its page), her
 blows' data in `src/data/bossMovesFirst.ts`, her death's in `src/data/bossDeathsWaking.ts`. Brown Jenkin, fought with her, has his
 own sheet (`brown_jenkin.md`).
+
+> **Remade with Tripo (2026-12-10).** Her body, skeleton, page and clips are new ("Remade with Tripo" below); her robe's file
+> (`keziah_mason_robe.py`) is gone, the knife and bowl in `keziah_mason_held.py`. What follows is the sheet as built on
+> 2026-12-06; where it names the clay body, its robe or its sizes, that section stands over it.
 
 ## The tale, the sprite and the model
 
@@ -135,3 +139,82 @@ forearm, as the knife is drawn across). Carried bent, she stands 1.39 to 1.41 m 
 
 Whether a small bent crone in brown reads at 25 m as the fight's centre beside her frames' taller charcoal figure: she is half a
 metre shorter, and the knife's gleam and the pale bowl are what catch the light. The motion in the claws, and her croak by ear.
+
+## Remade with Tripo (2026-12-10)
+
+Asked for: the creatures remade with Tripo AI, one at a time (docs/CREATURE_MODELS.md, "Where it stands"), the list's sixth. Only the
+model and its animations are new; her data (blows, numbers, lines, sounds, capsule), clip names, strike and loose frames, part and anchor
+names (the gown is still `robe`), tale words and look stand as they were. The clay body's sections above stay as they were, under the
+note at the top.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000), from the tale's words and
+the sheet's look:
+
+> Keziah Mason, the witch of H. P. Lovecraft's "The Dreams in the Witch House": a little, undersized, bent female of very advanced
+> years, a crone escaped from Salem in 1692. Full body, standing in a symmetric A-pose, arms held away from the body, hands open and
+> empty with the fingers apart, feet a little apart. Her back bent and bowed with age, a hump of age between the shoulders, the head
+> thrust forward on a scrawny neck. A long hooked nose, a shrivelled chin jutting up toward it, sunken cheeks, a deeply creased,
+> sallow, spotted face, thin lips drawn back in an evil, sardonic grin, small dark deep-set eyes with no light in them. Thin, lank grey
+> hair straggling past the ears, the scalp showing through. Shapeless brown garments gone to rags: a loose, coarse, rotten brown wool
+> gown closed all round, falling from the shoulders to the ankles, stained and darker in its folds, its hem torn into ragged strips,
+> loose ragged sleeves ending above the wrists. Bony withered forearms; hands like claws, long knotted crooked fingers, long dirty
+> nails. Plain dark worn shoes under the hem. Grim realistic horror, frightening, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, chibi, Halloween witch, pointed hat, hat, hood, cloak, cape, shawl, broom, cauldron,
+wand, staff, knife, dagger, bowl, cup, weapon, anything held in the hands, glowing eyes, green skin, warts, jewellery, necklace, belt,
+pouch, black robe, grey robe, young, beautiful, base, pedestal` (the knife and the bowl are ours, held in her hands as before; nothing
+the tale does not give her).
+
+**The candidate** (one generation, `s12-keziah_mason-a`, task `01a25d49-1065-77e3-893e-339a988e1e5c`, model
+`01a25d4a-8b3e-7af8-b01e-b7e4b85dc8b8`): **kept**. A small, bent crone in brown rags to the ankles, long straggling grey hair, a hooked
+nose and a sallow creased face, claw hands, dark shoes, the head thrust well forward of the hips and the knees bent; grim, nothing
+comic. **Rigged by Tripo** (biped, `s12-keziah_mason-a-rig`, task `01a25d4f-f706-7709-86b6-895c346bcc80`, model
+`01a25d50-657c-7eca-aa4f-542ca6f93fb2`), exported as glb (`s12-keziah_mason-a-rig-glb`, task `01a25d51-6c67-7a58-9f66-9ff0c0a8917f`):
+its skin is the body's weights, its joints read for the kit's frame (`J`), Simon Orne's way (`tripo.Fitted`).
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 14,000 / 6,800 / 3,000
+triangles, a horror's budget; never Tripo's Smart Mesh; the far level closed by voxels before its collapse, `mesh_close.py`, where its
+loops stalled it at 4,292):
+
+1. **Grown to 1.40 m** at her crown (the clay body's carried height) and moved 2.8 cm to her centre (`DX`): Tripo's mesh and rig both
+   stood off it.
+2. **A jaw** (Tripo's rig has none): the lower lip and the shrivelled chin, within the chin's breadth, go on `jaw`, so she croaks and
+   speaks as the clay body did.
+3. **Her gown hangs as cloth** (`keziah_mason.py` `ROWS`, `TAILS`, `DRAPE`, unchanged): Tripo bound the gown below the hips to the
+   thighs and shins; what of it the legs held is put on the garment's columns (`_skirts`, the Dagon priest's way: eight round her, two
+   bones each), its legs pressing it no more than 4 cm (`CLOTH`). Her robe's file is gone; the knife and the chased bowl, all that was
+   left in it, are in `keziah_mason_held.py`. Her clay for the self-hit pass (`clay()`) is Tripo's, with thin cones for the legs inside
+   the gown and the forearms 2.5 cm shorter, as the claws close past them.
+4. **Her hands kept off her head, her hair and her skirts.** Tripo's head stands further forward over the shoulders and its hair hangs
+   thick to them, and its skirts fill the hips: in the knife the hand is drawn back nearer and lower and carried out from her hip until
+   the cut comes round (`OUT`), the left hand carried clear after it; in the rite the knife is raised out at her right, not straight up
+   through her hair; in the throttle the claws close wider at her right, outside the hanging hair, and the head is lifted less after;
+   in the yank the grip is lower and wider and her head turned from her own arm; her arms cross lower in her arts, and in the hurt from
+   behind her left hand is drawn in before the skirts. Tripo's thighs lean forward to its bent knees, close behind the gown's front: as
+   she holds the throat her hips are drawn back over her feet (`HOLD`), her trunk straightened by her spine more than her pelvis, and
+   lying dead her pelvis is turned on past level, or her knees came through the gown's front. Never a blow's number or frame.
+5. **The page** (`keziah_mason_paint.py`): Tripo's colour found again on the baked mesh, shaded by its occlusion and its mean brought
+   to the painted frames' (`MATTER`, at 1.0: `EXPOSURE`, as the clay body's), the pale above the mean lifted (`PALE` 0.6); the knife and bowl painted as before. No
+   scan is used.
+
+**Proof**: `build.py` writes 2,191,300 bytes (959,665 gzipped; 23,798 triangles over three levels, 47 bones, 21 clips, one 1024 px
+page, 216 texels to the metre), no warnings. `check.py`: clean; nothing passes through her own body on any clip (the deepest touch
+1.4 cm, the throttle's right arm brushing her hanging hair; the cloth pressed 4.1 cm by the left forearm on two frames of the hurt from
+the left, brief and unseen in play); every striking point within its hit sphere on every active frame (at the worst 0 cm from the
+sphere's surface, the yank, 15 allowed); no bone turns more than 57° between two frames (the knife's). `tests/modelDrapeBuilt.test.ts`: no leg comes through the gown on any clip.
+`hurt_bake`: 27 capsules, 15 clips, 2,811 keys.
+
+By the moon and by the lantern, four sides and the two quarters (the model at the left, its sprite at the right):
+![turn by the moon](keziah_mason_tripo_turn_moon.png)
+![turn by the lantern](keziah_mason_tripo_turn_lantern.png)
+
+Her blows at the frames they strike on, with the fight's volumes (the knife, the rite, the throttle, the yank, one row each), and her
+acts (the idle, the walk, the arms):
+![her blows](keziah_mason_tripo_strike.png)
+![her acts](keziah_mason_tripo_acts.png)
+
+**What falls short**: Tripo gave her thick, long grey hair, not thin and lank with the scalp showing; her knees are bent deep, so she
+reads crouched more than bowed; her claws came reddish from Tripo's colour; she is dark at a distance, the knife and bowl what catch the
+light; her blows' clips are reshaped round the new body (the rite's knife raised out at her side, the throttle's claws wider), each
+still within its hit sphere; the page uses 26% of its area (Tripo's charts are many and small: 2,025 of them); the file is 18% larger
+than the clay body's.

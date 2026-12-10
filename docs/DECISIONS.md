@@ -2277,3 +2277,12 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   let the back swing into a shin as he died), the back columns turned back twice the lunge's bow in the hand at the chest (the solver's
   lag swung the plumb back in between his thighs as he straightened); his hands moved off a face 10 cm further forward and the walk's
   and run's hips lowered for legs 8 cm shorter, never a blow's number or frame; the spectacles left as Tripo made them, not a pince-nez.
+- 2026-12-10, Keziah Mason remade with Tripo (the list's sixth; docs/creature_models/keziah_mason.md, "Remade with Tripo"): one
+  generation kept; Tripo's gown, bound to the legs, put on the garment's columns (`_skirts`, the Dagon priest's way) and hung by the
+  game's cloth solver as her robe was (stiffness 40, the part still `robe`); `keziah_mason_robe.py` renamed `keziah_mason_held.py`, the
+  knife and bowl all it holds now; the far level closed by voxels (`CLOSED`) where its loops stalled the collapse at 4,292; her hands
+  moved off a head thrust further forward, its thick hair and the skirts (the knife drawn back nearer and carried out from her hip, the
+  rite's knife raised out at her right, the throttle's claws wider at her right, the yank's grip lower, the arms crossed lower, the hurt
+  from behind's left hand drawn in), and her knees kept behind the gown's front (the throttle's hold with the hips drawn back over the
+  feet, the death's pelvis turned past level as she lies), never a blow's number or frame; the hair left as Tripo made it, thick, not
+  thin.

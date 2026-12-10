@@ -1,9 +1,8 @@
 """
-What Keziah Mason has that is made by hand on the finished body (keziah_mason.extras). Her "shapeless brown garments" below the waist,
-"a little old woman in rags" ("The Dreams in the Witch House"): one garment from her hips nearly to the ground, closed all round and hung
-as cloth (drape.py), its hem gone to rags (each point of it at a height of its own). In her right fist "a gleaming,
-grotesque-hafted knife", the haft knobbed, the blade long for her ("the huge, grotesque knife"); by a handle in her left fingers "a
-queerly proportioned pale metal bowl ... having delicate lateral handles", shallow and wide, a little out of round.
+What Keziah Mason holds, made by hand on the finished body (keziah_mason.extras; "The Dreams in the Witch House"). In her right fist "a
+gleaming, grotesque-hafted knife", the haft knobbed, the blade long for her ("the huge, grotesque knife"); by a handle in her left fingers
+"a queerly proportioned pale metal bowl ... having delicate lateral handles", shallow and wide, a little out of round. (Her ragged gown is
+Tripo's body since 2026-12-10, hung on the garment's columns: keziah_mason.py.)
 """
 
 from __future__ import annotations
@@ -13,18 +12,7 @@ from math import cos, pi, sin
 import numpy as np
 
 import biped_clay as anatomy
-import drape
 import keziah_mason as body
-
-S = body.S
-
-# her hem rotted to rags: how far each of its points round her is raised (drape.AROUND of them, from straight ahead on to her left)
-RAGS = (0.05, 0.01, 0.04, 0.0, 0.05, 0.02, 0.0, 0.04, 0.01, 0.06, 0.0, 0.03, 0.0, 0.04, 0.01, 0.06, 0.02, 0.0, 0.03, 0.05, 0.0, 0.04, 0.0, 0.03)
-
-
-def skirts():
-    """Her garments below the waist, closed all round (drape.py), the hem ragged."""
-    return [drape.made(body.ROWS, body.ROBE_Z, body.TAILS, ragged=RAGS)]
 
 
 def _lathe(axis, u, v, origin, profile, sides, bone, cap=True):
@@ -103,4 +91,4 @@ def bowl():
 
 
 def made():
-    return skirts() + knife() + bowl()
+    return knife() + bowl()

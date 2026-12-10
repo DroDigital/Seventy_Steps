@@ -107,7 +107,7 @@ turn = gaitkit.turn('turn', 54, 0.8, {'L': 0.0, 'R': 0.5}, _turn_carriage, lift=
 hurt_front = gaitkit.flinch('hurt_front', 22, 4, hips=(0.0, 0.004, -0.04), spine=(-4, 0, 0), chest=(-9, 0, 2), neck=(-5, 0, 0), head=(-12, 3, -4),
                             hangL=(0.02, 0.06, 0.0), hangR=(-0.02, 0.06, -0.04))
 hurt_back = gaitkit.flinch('hurt_back', 24, 5, hips=(0.0, -0.01, 0.045), spine=(5, 0, 0), chest=(9, 0, -2), neck=(4, 0, 0), head=(10, -3, 3),
-                           hangL=(0.0, 0.03, 0.05), hangR=(0.0, 0.03, 0.05))
+                           hangL=(-0.06, 0.05, 0.02), hangR=(0.0, 0.03, 0.05))  # (the left hand drawn in before the Tripo body's skirts as she bows)
 hurt_left = gaitkit.flinch('hurt_left', 22, 4, hips=(-0.025, -0.008, 0.0), hips_rot=(0, -3, 3), chest=(2, -8, 7), neck=(0, -5, 4), head=(3, -10, 8),
                            hangL=(0.04, 0.05, 0.0), hangR=(-0.01, 0.02, 0.0))
 hurt_right = gaitkit.flinch('hurt_right', 22, 5, hips=(0.025, -0.01, 0.0), hips_rot=(0, 3, -3), chest=(3, 8, -8), neck=(0, 5, -4), head=(-2, 12, -10),

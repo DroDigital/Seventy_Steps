@@ -150,6 +150,13 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   columns (its own file gone; turned back in the hand at the chest so it does not swing in between his thighs), his hands kept off a
   face set further forward, the hips lowered in the walk and run for his shorter legs, his lilac casts taken to a livid grey. Dark
   round spectacles, not a pince-nez. His sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what falls short.
+- **Keziah Mason remade with Tripo** (2026-12-10, the list's sixth): a small bent crone in brown rags, long straggling grey hair, a
+  hooked sallow face and claw hands, on Tripo's biped rig fitted to the kit, at a horror's budget; her clips, strike and loose frames,
+  parts, anchors and data kept, the knife and bowl hers as before. One generation. Grown to her 1.40 m and centred, a jaw added, her
+  gown hung as cloth on the garment's columns (her robe's file gone, the knife and bowl in `keziah_mason_held.py`), her far level
+  closed before its collapse, her hands kept off a head set further forward, its thick hair and the skirts at her hips. The hair is
+  thick, not thin, and her knees bent deep. Her sheet, "Remade with Tripo", has the prompt, the tasks, the pictures and what falls
+  short.
 
 ## Brief (holds for every phase)
 

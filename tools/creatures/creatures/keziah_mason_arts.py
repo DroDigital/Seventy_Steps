@@ -25,7 +25,8 @@ def carried(b):
 
 
 ARMS_GRIP = (-60.0, -90.0, 0.0)  # the right wrist while her arms are up: the knife's point kept off her face and her other arm
-CROSSED = ([0.16, 1.26, 0.56], [-0.14, 0.9, 0.34])  # the right hand's palm, high and in front; the left's, low and under it
+CROSSED = ([0.14, 1.0, 0.46], [-0.12, 0.8, 0.32])  # the right hand's palm, high and in front; the left's, low and under it (before her breast:
+# the Tripo body's chin hangs some 34 cm before her shoulders, and arms crossed higher crossed under it)
 CROSSED_ELBOWS = ((0.6, -1.0, 0.6), (-0.8, -0.2, 0.5))  # (the left elbow down and out before her, under the right forearm)
 
 
@@ -39,8 +40,8 @@ def keziah_arms(sk, mod):
     c.key(0, **rest)
     up = dict(rest, hips=(0.0, 0.03, -0.02), hips_rot=(-6, 0, 0), spine=(-6, 0, 0), chest=(-10, 0, 0), neck=(0, 0, 0), head=(-10, 0, 0), jaw=(4, 0, 0),
               elbowL=(0.6, -0.6, 0.3), elbowR=(-0.6, -0.6, 0.3), wristL=(0, 0, 20), wristR=ARMS_GRIP)
-    half = place(mod, sk, up, 'R', 'palmR', [-0.14, 1.18, 0.5])
-    half = place(mod, sk, half, 'L', 'palmL', [0.16, 0.96, 0.26])  # (the right already high and out in front, the left low against her)
+    half = place(mod, sk, up, 'R', 'palmR', [-0.14, 1.0, 0.46])
+    half = place(mod, sk, half, 'L', 'palmL', [0.2, 0.84, 0.24])  # (the right already high and out in front, the left low against her)
     c.key(p0 - 16, ease='smooth', **half)  # strained up, the arms coming before her
     crossed = place(mod, sk, dict(up, elbowL=CROSSED_ELBOWS[0], elbowR=CROSSED_ELBOWS[1]), 'R', 'palmR', CROSSED[0])
     crossed = place(mod, sk, crossed, 'L', 'palmL', CROSSED[1])  # crossed in the singular fashion: the right over, high, the left under

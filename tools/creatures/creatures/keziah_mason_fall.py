@@ -64,7 +64,7 @@ def death(sk, mod):
                  kneeL=(0.15, -0.3, 1.0), kneeR=(-0.15, -0.3, 1.0))
     knees = rested(mod, sk, b, knees)
     c.key(48, ease='in', **knees)  # the knees give, she sinks
-    lying = dict(rest, hips=(0.0, -0.74, 0.56), hips_rot=(84, 4, 0), spine=(4, 0, 0), chest=(6, 0, 0), neck=(-12, 0, 0), head=(-8, -46, 6), jaw=(16, 0, 0),
+    lying = dict(rest, hips=(0.0, -0.74, 0.56), hips_rot=(92, 4, 0), spine=(-4, 0, 0), chest=(6, 0, 0), neck=(-12, 0, 0), head=(-8, -46, 6), jaw=(16, 0, 0),
                  handL=np.array([0.34, 0.07, 1.04]), handR=np.array([-0.34, 0.07, 1.08]), curlL=(70,), curlR=(74,), wristL=(0, 0, 0), wristR=(0, 0, 0),
                  elbowL=(1.0, -0.4, -0.3), elbowR=(-1.0, -0.4, -0.3),
                  footL=fl + [0.02, 0.02, -0.72], footR=fr + [-0.04, 0.02, -0.7], footL_rot=(80, b['footL_rot'][1], 0), footR_rot=(80, b['footR_rot'][1] + 10, 0),

@@ -39,7 +39,7 @@ nothing in its way.
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 38 | 221 | 240 | 5 | 0.31 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
-| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 38 | 340 | 272 | 5 | 0.42 | 0 |
+| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 44 | 362 | 272 | 5 | 0.44 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
 | 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 585 | 288 | 6 | 0.60 | 0 |
 | 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 210 | 1376 | 304 | 6 | 1.33 | 0 |
@@ -152,6 +152,6 @@ given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is cap
 | 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 38 | 221 | 240 | 5 | 0.31 | 0 |
 | 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 112 | 574 | 256 | 5 | 0.75 | 0 |
 | 7 | The Hound | 7/3/6 | 4 | 1450 | 50 | 410 | 272 | 5 | 0.50 | 0 |
-| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 38 | 340 | 272 | 5 | 0.42 | 0 |
+| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 44 | 362 | 272 | 5 | 0.44 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
 | 10 | The Black Man | 8/4/7 | 5 | 2500 | 82 | 585 | 288 | 6 | 0.60 | 0 |

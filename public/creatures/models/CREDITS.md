@@ -81,3 +81,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   sheet's tale words (text to model, task 01a25c5c-5d57-7d95-9a25-10e91516ab06; rigged by Tripo, task
   01a25c5f-4228-7d13-8f1a-a64f43cfdefe). Decimated, his coat's skirts hung on columns, a jaw added, his lilac skin taken to a livid
   grey-mauve, animated in this repository (docs/creature_models/dr_munoz.md, "Remade with Tripo").
+- `keziah_mason.s7m` (remade 2026-12-10; it was made in code before): body generated with Tripo AI on the author's account from her
+  sheet's tale words (text to model, task 01a25d49-1065-77e3-893e-339a988e1e5c; rigged by Tripo, task
+  01a25d4f-f706-7709-86b6-895c346bcc80). Centred, decimated, her gown's skirts hung on columns, a jaw added, the knife and the bowl
+  made by hand, animated in this repository (docs/creature_models/keziah_mason.md, "Remade with Tripo").
