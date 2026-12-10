@@ -87,7 +87,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   for (const [a, cc, id, s] of SUNK) c.add(id, a, cc, { ...GREY, dye: glyph, y: bedY - (id === 'px_monolith' ? 0.35 : 0.2), s, turn: (a * 37 + cc * 11) % 360 });
   for (let i = 0; i < 22; i++) c.add('nt_lily', -34 - ((i * 7) % 41), -26 + ((i * 17) % 53), { y: surfY + 0.05, keep: 0.5, tint: [0.2, 0.34, 0.3], jitter: 0.5, s: 1.2 + (i % 3) * 0.3, walk: true, face: 'front', turn: i * 53 });
 
-  // the rushes: reeds all round the lake's bank, thicker toward the sea-wall
+  // the rushes: reeds and bushes all round the lake's bank, thicker toward the sea-wall, grounded to the sloping shore
   const mid = [-55, 0] as const;
   LAKE.pts.forEach(([a, cc], i) => {
     const [na, nc] = LAKE.pts[(i + 1) % LAKE.pts.length]!;
@@ -95,7 +95,10 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
       const [pa, pc] = [a + (na - a) * t, cc + (nc - cc) * t];
       const len = Math.hypot(pa - mid[0], pc - mid[1]);
       const out = 1.7 + ((i * 3 + Math.round(t * 3)) % 3) * 0.8;
-      c.add((i + Math.round(t * 3)) % 4 === 3 ? 'nt_bush' : 'nt_reed', pa + ((pa - mid[0]) / len) * out, pc + ((pc - mid[1]) / len) * out, { keep: 0.5, tint: [0.28, 0.36, 0.3], jitter: 0.5, s: 1.3 + ((i + Math.round(t * 3)) % 3) * 0.3, walk: true, face: 'front' });
+      const [ra, rc] = [pa + ((pa - mid[0]) / len) * out, pc + ((pc - mid[1]) / len) * out];
+      const s = 1.3 + ((i + Math.round(t * 3)) % 3) * 0.3;
+      if ((i + Math.round(t * 3)) % 4 === 3) c.flora('bush', ra, rc, { form: i % 2 ? 'round' : 'juniper', h: 1.3 * s, r: 1.1 * s, y: -0.1, tint: [0.28, 0.36, 0.3], jitter: 0.5, face: 'front' });
+      else c.add('nt_reed', ra, rc, { keep: 0.5, tint: [0.28, 0.36, 0.3], jitter: 0.5, s, y: -0.1, walk: true, ground: true, face: 'front' });
     }
   });
   for (const [a, cc, id] of [[J - 2, 40, 'tp_vase_3'], [J - 2, -40, 'tp_vase_2'], [G - 6, 6.6, 'tp_vase_1'], [G - 6, -6.6, 'tp_vase_3']] as const) c.add(id, a, cc, { ...MOSS, s: 1.4, jitter: 0.2 });
@@ -119,7 +122,9 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   for (let i = 0; i < 16; i++) {
     const a = G + 3 + (i % 8) * 2.1;
     const side = i < 8 ? -1 : 1;
-    c.add(i % 3 === 2 ? 'nt_bush' : 'nt_reed', a, side * (6.5 + (i % 4) * 2.1), { keep: 0.5, tint: [0.28, 0.36, 0.3], jitter: 0.9, s: 1.4, walk: true, face: 'front' });
+    const cc = side * (6.5 + (i % 4) * 2.1);
+    if (i % 3 === 2) c.flora('bush', a, cc, { form: i % 2 ? 'bracken' : 'round', h: 1.6, r: 1.3, tint: [0.28, 0.36, 0.3], jitter: 0.9, face: 'front' });
+    else c.add('nt_reed', a, cc, { keep: 0.5, tint: [0.28, 0.36, 0.3], jitter: 0.9, s: 1.4, walk: true, ground: true, face: 'front' });
   }
 
   // what the water does: the green mist on it and climbing the sea-wall to the city, the weird lights over it, a green fire's embers at the towers, the light in the high temple's chamber

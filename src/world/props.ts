@@ -31,6 +31,9 @@ export interface Prop {
   style?: HouseStyle; // houses: how they are built
   noWing?: boolean; // a house whose wing would shut a yard in: it has none (round 110: sealWings.ts)
   civic?: Civic; // a town's named building (2026-11-28, world/civics.ts): what a house carries besides, or how a steeple stands
+  form?: string; // flora: a specific form of the library (render/floraKit.ts), instead of the realm's weighted draw
+  tint?: readonly [number, number, number]; // flora: optional bark/foliage colour lean (burned, blasted, wet)
+  ground?: number; // metres off the final terrain surface under it: arenaPlace snaps y to the levelled/sloped ground after pads are laid
   set?: SetLook; // a piece of an arena's set: which, and how it is dressed (round 61)
 }
 

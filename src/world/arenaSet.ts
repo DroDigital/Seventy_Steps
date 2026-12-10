@@ -114,7 +114,7 @@ function prop(piece: Piece, spot: Spot, y: number, yaw: number, rng: Rng): Prop 
   const [ground, lift] = [y, piece.lift ?? 0];
   if (piece.of.startsWith('prop:')) {
     const p = propAt(piece.of.slice(5) as PropKind, spot.x, ground + lift, spot.z, rng, yaw);
-    return { ...p, w: p.w * k, d: p.d * k, h: p.h * k };
+    return { ...p, w: p.w * k, d: p.d * k, h: p.h * k, ...(piece.form && { form: piece.form }), ...(piece.tint && { tint: piece.tint }) };
   }
   const info = MODEL_INFO[piece.of];
   const kit = SET_KITS[piece.of];

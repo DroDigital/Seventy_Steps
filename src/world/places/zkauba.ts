@@ -70,7 +70,7 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
   c.add('ay_portal', -B - 2.4, 0, { ...METAL, face: 'in', s: 1.7 }); // (no collider of its own: a frame; and not laid to be walked over, so it stands)
   c.add('ay_tower', -B - 22, 0, { ...METAL, face: 'in', s: 1.0 });
   c.add('ay_tower', -B - 24, -34, { ...DARK, face: 'in', s: 0.8 });
-  c.add('ay_craft', -B - 24, 33, { ...METAL, face: 'in', s: 0.8 });
+  c.add('ay_craft', -B - 24, 33, { ...METAL, face: 'in', s: 0.8, ground: true });
   for (const [a, cc, id, s, tint] of [
     [-B - 13, -15, 'ay_dome', 1.2, METAL], [-B - 13, 15, 'ay_gantry', 1.1, DARK],
     [-6, S + 17, 'ay_hangar', 0.9, METAL], [14, -(S + 18), 'ay_depot', 0.8, DARK], [-26, S + 16, 'ay_generator', 1.0, DARK], [-27, -(S + 14), 'ay_keep', 1.0, METAL], [22, S + 15, 'ay_generator', 0.8, DARK],
