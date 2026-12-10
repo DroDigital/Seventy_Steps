@@ -34,7 +34,7 @@ export function pointerAngle(from: XZ, to: XZ, yaw: number): number {
 /** `shown`: whether the HUD has the screen for it (no menu, not dying, the setting on). */
 /** `yaw`: how far the minimap's picture is turned (ui/minimap.ts `minimapYaw`), so the pointer agrees with it. */
 export function createQuestTracker(g: Game, root: HTMLElement, shown: () => boolean, yaw: () => number = () => g.camera.yaw): QuestTracker {
-  const box = el('position:absolute;right:12px;top:194px;width:248px;box-sizing:border-box;padding:8px 10px 8px 34px;text-align:right;opacity:0;transition:opacity .7s;background:radial-gradient(ellipse 88% 92% at 86% 50%,rgba(6,5,10,.62) 0%,rgba(6,5,10,.26) 56%,rgba(6,5,10,0) 100%)', '', root);
+  const box = el('position:absolute;right:18px;top:198px;width:236px;box-sizing:border-box;text-align:right;opacity:0;transition:opacity .7s', '', root);
   const title = el(`font-size:11px;letter-spacing:2.2px;color:${GOLD};text-transform:uppercase;transition:color 1.2s;-webkit-text-stroke:.18px currentColor`, '', box);
   const ruleWrap = el('display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:4px 0 5px', '', box);
   const rule = el(`flex:1;height:1px;transform-origin:right;transition:transform 1.2s;background:linear-gradient(270deg,${GOLD}ee,${GOLD}00)`, '', ruleWrap);

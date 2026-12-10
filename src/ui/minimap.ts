@@ -87,7 +87,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
     <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="1.5" fill="${GOLD}" fill-opacity=".6"/>
   </svg>`;
   const moon = el('position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f2ebda;box-shadow:inset -3px -1px 0 0 #0a0910,0 0 8px rgba(242,235,218,.7);opacity:.94', '', arcWrap);
-  const hour = el(`position:absolute;left:-14px;right:-14px;top:${SIZE + 18}px;padding:2px 0;text-align:center;font-size:10.5px;letter-spacing:2px;color:${BONE};opacity:.88;background:radial-gradient(ellipse 68% 90% at 50% 50%,rgba(6,5,10,.55),transparent);-webkit-text-stroke:.16px currentColor`, '', frame);
+  const hour = el(`position:absolute;left:-14px;right:-14px;top:${SIZE + 18}px;padding:2px 0;text-align:center;font-size:10.5px;letter-spacing:2px;color:${BONE};opacity:.9;-webkit-text-stroke:.16px currentColor`, '', frame);
   const ctx = canvas.getContext('2d')!;
   let tick = 0;
   if (!g.overworld) frame.style.display = 'none';

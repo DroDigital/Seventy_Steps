@@ -47,15 +47,18 @@ export const CSS = `
 [data-menu] button.tab::before{display:none}
 [data-menu] button.tab.on{color:${BRIGHT};border-bottom-color:${ACCENT};text-shadow:0 0 12px ${ACCENT}80;box-shadow:0 2px 10px -4px ${ACCENT}88}
 [data-menu] button.tab:focus,[data-menu] button.tab:hover:not(:disabled){color:${BRIGHT};background:linear-gradient(180deg,transparent,${ACCENT}16);transform:none}
-[data-menu] button.tag{display:inline-block;width:auto;margin:1px 0;padding:4px 12px;font-size:13.5px;font-weight:600;border:1px solid ${ACCENT}55;text-align:center;background:#121017aa}
-[data-menu] button.tag.primary{border-color:${ACCENT}cc;color:${BRIGHT};background:linear-gradient(180deg,${ACCENT}38,${ACCENT}1a);box-shadow:0 0 14px ${ACCENT}33}
+[data-menu] button.tag{display:inline-block;width:auto;margin:1px 0;padding:4px 12px;font-size:13px;letter-spacing:.6px;border:none;border-bottom:1px solid ${ACCENT}66;text-align:center;color:${INK}dc;background:linear-gradient(180deg,transparent,${ACCENT}14);transition:color .18s,border-color .18s,background .18s,text-shadow .18s}
+[data-menu] button.tag:focus,[data-menu] button.tag:hover:not(:disabled){border-bottom-color:${ACCENT};color:${BRIGHT};background:linear-gradient(180deg,transparent,${ACCENT}2c);text-shadow:0 0 12px ${ACCENT}88}
+[data-menu] button.tag.primary{border-bottom-color:${ACCENT};color:${BRIGHT};background:linear-gradient(180deg,${ACCENT}24,${ACCENT}12);text-shadow:0 0 12px ${ACCENT}66}
 [data-menu] button.tag::before{display:none}
 [data-menu] button.action{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 14px 7px 30px;margin:2px 0;border:none;border-bottom:1px solid ${ACCENT}26;background:linear-gradient(90deg,transparent,${ACCENT}0c 18%,transparent)}
-[data-menu] button.action .act-right{font-size:12.5px;font-weight:600;letter-spacing:1px;color:${ACCENT};opacity:.95;white-space:nowrap}
-[data-menu] button.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 14px 6px 30px}
-[data-menu] button.toggle .seg{display:inline-flex;border:1px solid ${ACCENT}44;background:#09080ccc;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;overflow:hidden}
-[data-menu] button.toggle .seg i{font-style:normal;padding:2px 10px;color:${INK}88;transition:background .15s,color .15s}
-[data-menu] button.toggle .seg i.on{background:${ACCENT}48;color:${BRIGHT};box-shadow:inset 0 0 0 1px ${ACCENT}88}
+[data-menu] button.action .act-right{font-size:12.5px;letter-spacing:1px;color:${ACCENT};opacity:.95;white-space:nowrap;-webkit-text-stroke:.16px currentColor}
+[data-menu] button.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 14px 7px 30px}
+[data-menu] button.toggle .seg{display:inline-flex;gap:14px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+[data-menu] button.toggle .seg i{font-style:normal;padding:2px 2px 3px;color:${INK}72;border-bottom:1.5px solid transparent;transition:border-color .18s,color .18s,text-shadow .18s}
+[data-menu] button.toggle .seg i.on{color:${BRIGHT};border-bottom-color:${ACCENT};text-shadow:0 0 10px ${ACCENT}80;-webkit-text-stroke:.16px currentColor}
+[data-menu] button .new-dot{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:${ACCENT};text-shadow:0 0 10px ${ACCENT}88;-webkit-text-stroke:.16px currentColor}
+[data-menu] button .new-dot::before{content:'';width:5px;height:5px;border-radius:50%;background:${ACCENT};box-shadow:0 0 8px ${ACCENT}}
 [data-menu] .pause button{display:block;width:fit-content;min-width:300px;margin:0 auto;padding:8px 48px;text-align:center}
 [data-menu] .pause button::before{left:22px}
 [data-menu] .pause button::after{content:'';position:absolute;right:22px;top:50%;width:5px;height:5px;margin-top:-3px;border:1px solid ${ACCENT};transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .18s,transform .22s cubic-bezier(.16,.84,.3,1),box-shadow .2s}
@@ -70,8 +73,6 @@ export const CSS = `
 [data-menu] .pause-rail button::before{left:14px}
 [data-menu] .pause-rail button::after{display:none}
 [data-menu] .pause-rail button:focus,[data-menu] .pause-rail button:hover:not(:disabled){transform:translateX(6px);letter-spacing:1.6px;color:${BRIGHT};text-shadow:0 0 0.35px currentColor,0 0 16px ${ACCENT}c8,0 1px 2px #000;background:linear-gradient(90deg,transparent,${ACCENT}24 14%,${ACCENT}0f 62%,transparent)}
-[data-menu] .pause-rail button .new-dot{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:10.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:${ACCENT};text-shadow:0 0 10px ${ACCENT}88}
-[data-menu] .pause-rail button .new-dot::before{content:'';width:5px;height:5px;border-radius:50%;background:${ACCENT};box-shadow:0 0 8px ${ACCENT}}
 [data-menu] .pause-rail button.exit,[data-menu] .pause button.exit{font-size:13.5px;letter-spacing:.55px;color:${INK}90}
 [data-menu] .pause-rail button.exit:focus,[data-menu] .pause-rail button.exit:hover:not(:disabled),[data-menu] .pause button.exit:focus,[data-menu] .pause button.exit:hover:not(:disabled){color:#f2c7be;text-shadow:0 0 0.35px currentColor,0 0 14px #c0614fc0;background:linear-gradient(90deg,transparent,#b0554822 18%,#b0554814 68%,transparent)}
 [data-menu] .pause-rail button.exit::before,[data-menu] .pause button.exit::after,[data-menu] .pause button.exit::before{border-color:#c0614f}
@@ -82,10 +83,12 @@ export const CSS = `
 [data-menu] .stat-bar{position:relative;height:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}
 [data-menu] .stat-bar i{position:absolute;top:0;bottom:0;left:0;display:block;transition:width .24s cubic-bezier(.16,.84,.3,1)}
 [data-menu] .sanctuary-astrolabe{position:absolute;left:50%;top:18px;transform:translateX(-50%);pointer-events:none;opacity:.16;animation:menu-astro-spin 72s linear infinite}
+[data-menu] .sub-row-flex{display:flex;align-items:center;gap:8px}
+[data-menu] .ach-row{padding:8px 12px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}26 16%,${ACCENT}26 84%,transparent) 1}
 @keyframes menu-astro-spin{from{transform:translateX(-50%) rotate(0deg)}to{transform:translateX(-50%) rotate(360deg)}}
-@media (max-width:740px){[data-menu] .pause-stage{justify-content:center}[data-menu] .pause-left{width:min(340px,88vw)}[data-menu] .pause-ledger{display:none}[data-menu] .sanctuary-split{grid-template-columns:1fr}[data-menu] .sanctuary-inspector{display:none}}
+@media (max-width:740px){[data-menu] .pause-stage{justify-content:center}[data-menu] .pause-left{width:min(340px,88vw)}[data-menu] .pause-ledger{display:none}[data-menu] .sanctuary-split{grid-template-columns:1fr;gap:14px}[data-menu] .sanctuary-inspector{position:static;padding:12px 4px 2px;border-left:none;border-top:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1}}
 @media (prefers-reduced-motion:reduce){[data-menu] .sanctuary-astrolabe{animation:none}[data-menu] button{transition:none}}
-[data-menu] label{display:flex;gap:12px;align-items:center;margin:0;padding:6px 14px;border-top:1px solid transparent;border-bottom:1px solid transparent;transition:background .15s,border-color .15s}
+[data-menu] label{display:flex;gap:12px;align-items:center;margin:0;padding:7px 14px 7px 30px;border-top:1px solid transparent;border-bottom:1px solid transparent;transition:background .15s,border-color .15s}
 [data-menu] label>span:first-child{min-width:14ch;text-align:left}
 [data-menu] label>span:last-child{min-width:7ch;text-align:right;font-weight:600;opacity:.92}
 [data-menu] .track-wrap{position:relative;flex:1;display:flex;align-items:center}
@@ -108,6 +111,8 @@ export const CSS = `
 [data-menu] .scroll[data-more=above]{-webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
 [data-menu] .scroll[data-more=both]{-webkit-mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 [data-menu] .hint{min-height:2.9em;padding-bottom:4px;white-space:pre-line;font-size:13px;line-height:1.5;color:${INK}bb}
+[data-menu] .hint.why-only{min-height:1.5em;color:${BAD}e6;text-align:center}
+[data-menu] .hint.why-only:empty{min-height:0;padding-bottom:0}
 [data-menu]{scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
 [data-menu]::-webkit-scrollbar{width:6px}
 [data-menu]::-webkit-scrollbar-thumb{background:${ACCENT}48}
@@ -200,6 +205,7 @@ export function toggle(parent: HTMLElement, label: string, on: boolean, set: (v:
  */
 export function option(parent: HTMLElement, text: string, run: () => void, ok: boolean, why: string, hint = '', sub = ''): HTMLButtonElement {
   const b = button(parent, text, () => (ok ? run() : void (b.closest('[data-menu]')?.querySelector('.hint') as HTMLElement | null)?.replaceChildren(why)), true, hint, sub);
+  if (why) b.dataset.why = why;
   if (!ok) b.style.opacity = '.65';
   return b;
 }
@@ -261,11 +267,13 @@ export function footer(parent: HTMLElement, hint: string, back?: () => void): vo
   body.addEventListener('scroll', more, { passive: true });
   new ResizeObserver(more).observe(body);
   if (parent.dataset.body) [body.style.flex, parent.dataset.body] = [`1 1 ${parent.dataset.body}px`, '']; // a page with tabs keeps one height, whichever tab is open (it is a size to start from, not a least: a small window still shrinks it)
-  if (!hint && !back && !body.querySelector('[data-hint]')) return; // nothing to say, and nowhere to go back to (the pause menu)
+  const hasHint = Boolean(hint || body.querySelector('[data-hint]'));
+  const hasWhy = Boolean(body.querySelector('[data-why]'));
+  if (!hasHint && !hasWhy && !back) return; // nothing to say, and nowhere to go back to (the pause menu)
   const line = el(parent, 'div', hint, `margin-top:12px;padding-top:8px;border-top:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1`);
-  line.className = 'hint';
+  line.className = hasHint ? 'hint' : hasWhy ? 'hint why-only' : '';
   line.dataset.def = hint; // what it says when the chosen line has nothing of its own to say
-  if (!hint && !body.querySelector('[data-hint]')) [line.className, line.style.minHeight] = ['', '0']; // nothing to say (a list of tomes): no room kept for it
+  if (!hasHint && !hasWhy) line.style.minHeight = '0'; // nothing to say (a list of tomes): no room kept for it
   if (!back) return;
   const row = el(parent, 'div', '', `display:flex;justify-content:center;gap:20px;white-space:nowrap;margin-top:8px;font-size:11.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:${INK}aa`);
   const s = el(row, 'span', t('keys.back'));

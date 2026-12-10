@@ -1,27 +1,34 @@
 /**
- * The credits (playtest round 12; data/credits.ts): a page whose names roll slowly up by
- * themselves, from the title, the pause menu, and after an ending.
+ * The credits (playtest round 12; data/credits.ts, Obsidian Veil): a page whose names roll slowly up
+ * through the mist from the title, the pause menu, and after an ending.
  */
 
 import { story, t } from '../core/i18n';
 import { CREDITS } from '../data/credits';
 import { GAME_NAME } from '../data/intro';
-import { glyph } from './glyphs';
-import { button, el, type Page } from './menuKit';
+import { GOLD } from './hudKit';
+import { elderAstrolabeSvg } from './menuFx';
+import { el, footer, title, type Page } from './menuKit';
+import { ACCENT, BRIGHT, INK } from './menuParts';
 
 const SPEED = 22; // px a second
 
-export function creditsPage(back: () => void, label = t('keys.back')): Page {
+export function creditsPage(back: () => void, _label = t('keys.back')): Page {
   return {
     back,
+    wide: 680,
     build(panel) {
-      el(panel, 'div', GAME_NAME.toUpperCase(), 'font-size:20px;letter-spacing:8px;text-align:center;margin:6px 0 12px');
-      const roll = el(panel, 'div', '', 'height:330px;overflow:hidden;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)'); // the names rise out of the dark and go into it: no line is cut by the roll's edge, or set against the Back row
+      const astro = el(panel, 'div');
+      astro.className = 'sanctuary-astrolabe';
+      astro.dataset.pin = '';
+      astro.innerHTML = elderAstrolabeSvg(124);
+      title(panel, GAME_NAME.toUpperCase());
+      const roll = el(panel, 'div', '', 'height:350px;overflow:hidden;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)');
       const names = el(roll, 'div', '', 'padding:300px 0 40px');
       for (const b of CREDITS) {
-        const dim = b.quiet ? 'opacity:.55;font-size:10px;' : '';
-        if (b.heading) el(names, 'div', story(b.heading), `opacity:${b.quiet ? '.5' : '.55'};font-size:${b.quiet ? '9' : '11'}px;letter-spacing:4px;margin-top:${b.quiet ? '34' : '26'}px`);
-        b.lines.forEach((line, i) => el(names, 'div', story(line), b.title && i === 0 ? 'font-size:22px;letter-spacing:6px;margin:10px 12px 22px;line-height:1.5' : `${dim}margin:${b.quiet ? '3' : '5'}px 12px;line-height:1.5`));
+        const dim = b.quiet ? `color:${INK}96;font-size:11.5px;` : `color:${INK}e6;font-size:15px;`;
+        if (b.heading) el(names, 'div', story(b.heading), `color:${b.quiet ? `${ACCENT}bb` : GOLD};font-size:${b.quiet ? '10' : '11.5'}px;letter-spacing:3.4px;text-transform:uppercase;margin-top:${b.quiet ? '34' : '28'}px`);
+        b.lines.forEach((line, i) => el(names, 'div', story(line), b.title && i === 0 ? `font-size:24px;letter-spacing:6px;color:${BRIGHT};-webkit-text-stroke:.24px currentColor;margin:10px 12px 22px;line-height:1.5` : `${dim}margin:${b.quiet ? '4' : '6'}px 12px;line-height:1.55`));
       }
       const start = performance.now();
       const tick = (): void => {
@@ -30,7 +37,7 @@ export function creditsPage(back: () => void, label = t('keys.back')): Page {
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-      button(panel, `${label}  (${glyph('back')})`, back);
+      footer(panel, '', back);
     },
   };
 }

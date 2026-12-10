@@ -56,8 +56,8 @@ export interface TipCard {
 }
 
 export function createTipCard(parent: HTMLElement): TipCard {
-  const card = el('position:absolute;left:16px;bottom:48px;min-width:200px;max-width:320px;padding:10px 26px 10px 14px;background:radial-gradient(ellipse 90% 94% at 16% 50%,rgba(6,5,10,.64) 0%,rgba(6,5,10,.26) 58%,rgba(6,5,10,0) 100%);opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s', '', parent);
-  el(`position:absolute;left:0;top:10%;bottom:10%;width:1px;background:linear-gradient(180deg,transparent,${GOLD}99 24%,${GOLD}99 76%,transparent)`, '', card);
+  const card = el('position:absolute;left:18px;bottom:50px;min-width:190px;max-width:320px;padding:4px 0 4px 12px;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s', '', parent);
+  el(`position:absolute;left:0;top:6%;bottom:6%;width:1px;background:linear-gradient(180deg,transparent,${GOLD}99 24%,${GOLD}99 76%,transparent)`, '', card);
   card.setAttribute('role', 'status');
   card.setAttribute('aria-live', 'polite');
   const head = el(`font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:${GOLD};margin-bottom:6px;-webkit-text-stroke:.18px currentColor`, '', card);

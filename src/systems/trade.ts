@@ -38,6 +38,9 @@ export function carried(g: Game, id: WareId): { have: number; most: number; unit
   return undefined;
 }
 
+/** How many carried units one purchase of `id` adds (a box of cartridges grants `GUN.box` spare rounds). */
+export const grantOf = (id: WareId): number => (id === 'rounds' ? GUN.box : 1);
+
 /** What a merchant asks for a ware: its price, less what a keepsake takes off it (data/keepsakes.ts `prices`). */
 export const priceOf = (g: Pick<Game, 'overworld'>, id: WareId): number => Math.round(WARES[id].price * keepScale(g, 'prices'));
 
