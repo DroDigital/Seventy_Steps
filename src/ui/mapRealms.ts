@@ -12,6 +12,7 @@ import type { XZ } from '../core/geom';
 import type { RegionDef } from '../data/regions';
 import { signBeyondDemo, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
+import { DEMO } from '../systems/demo';
 import { exploredShare } from '../systems/exploration';
 import { nextGift, secretsFound } from '../systems/poiGifts';
 import { poiTotals } from '../systems/pois';
@@ -29,14 +30,17 @@ export function realmHere(g: Game): RegionDef[] {
 }
 
 /**
- * The realms the map can show, in the world's order: `here` (the one stood in, if any) and every one with an Elder Sign lit (in the
- * demo, none beyond its realms). The arrays are `allRealms()`'s own, so `realmOf`'s answer is found among them by identity.
+ * The realms the map can show, in the world's order: `here` (the one stood in, if any) and every one with an Elder Sign lit or ground
+ * charted (in the demo, none beyond its realms). The arrays are `allRealms()`'s own, so `realmOf`'s answer is found among them by identity.
  */
 export function knownRealms(g: Game, here: readonly RegionDef[]): RegionDef[][] {
   const ow = g.overworld;
-  const lit = new Set<string>();
-  if (ow) for (const s of worldLayout().signs) if (ow.discovered.has(s.id) && !signBeyondDemo(g, s.id)) lit.add(s.region);
-  return allRealms().filter((rs) => rs === here || rs.some((r) => lit.has(r.id)));
+  const seen = new Set<string>();
+  if (ow) {
+    for (const s of worldLayout().signs) if (ow.discovered.has(s.id) && !signBeyondDemo(g, s.id)) seen.add(s.region);
+    for (const [id, cells] of ow.explored) if ((!g.demo || DEMO.regions.has(id)) && cells.some((v) => v > 0)) seen.add(id);
+  }
+  return allRealms().filter((rs) => rs === here || rs.some((r) => seen.has(r.id)));
 }
 
 /** A realm's name: its one region's, or, for the realm of many (the waking world, in the full game and the demo), what it is. */

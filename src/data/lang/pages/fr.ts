@@ -94,7 +94,7 @@ export const FR_PAGES: Readonly<Record<PageKey, string>> = {
   'end.plusBegin': 'Commencez le voyage {n}.',
   'end.plusCarry': 'Recommencez l’histoire avec vos niveaux, armes et améliorations, revolver, pierres, améliorations de l’esprit, capacité de Réactif, Échos et difficulté.',
   'end.plusScale': 'Les ennemis ordinaires se renforcent selon la région. La santé et les dégâts des boss augmentent aux voyages suivants ; la santé des boss ne suit pas votre niveau. La progression et les récompenses de NG+ cessent d’augmenter à NG+7.',
-  'end.plusReset': 'Le monde, les quêtes et les boss sont réinitialisés. Les entrées de boss déjà ouvertes, les indices, les fins et les succès restent. L’emplacement de sauvegarde actuel et ses copies sont effacés pour commencer le nouveau voyage.',
+  'end.plusReset': 'Le monde, les quêtes et les boss sont réinitialisés. Les cartes déjà explorées, les Signes des Anciens allumés, les entrées de boss déjà ouvertes, les indices, les fins et les succès restent. L’emplacement de sauvegarde actuel et ses copies sont effacés pour commencer le nouveau voyage.',
   'end.plusButton': 'Commencer Nouvelle Partie+',
   'end.freshTitle': 'COMMENCER UNE NOUVELLE PARTIE ?',
   'end.freshLine': 'Commencez un tout premier voyage sans les niveaux, l’équipement ni la progression de votre personnage actuel. Vos fins et vos succès restent enregistrés.',
