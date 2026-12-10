@@ -2307,3 +2307,10 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   carriage again and the shoulders let down 2°; where a blow's hips sink or turn, or a flinch or the stagger throws the trunk, the hands
   are carried a little further out between the first key and the last (the blows begin and end as he is carried, seams.py), never a
   blow's number or frame; the trunk's capsules follow the robe (0.15 m at the waist and the chest).
+- 2026-12-10, the Outsider remade with Tripo (the list's eighth; docs/creature_models/the_outsider.md, "Remade with Tripo"): the
+  first generation was a stock skeleton in a jacket, so the second asked for a dead man in rotten flesh, "not a skeleton", with the
+  bare bones in its negative prompt, and was kept though its ribs are still bare. Its jacket's skirts, which Tripo bound to the
+  thighs, are given to the clay body's three tails by their distance from each thigh's line (the corpse's way), and the hand-made
+  rags removed (`the_outsider_rags.py`). Its hands hang 3.5 to 4.5 cm wider than the clay body's (the trousers are baggier), and the
+  phase, rake, backhand, lurch and stumble have hand keys mended where a hand met the new body; no blow's number or frame changed.
+  One-frame touches under 2.5 cm (the lurch, backhand, phase and a flinch) are left, judged unseen in play.

@@ -120,11 +120,15 @@ def phase(sk, mod):
     hl, hr = np.array(b['hangL']), np.array(b['hangR'])
     rest = dict(hangL=hl, hangR=hr, spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), curlL=b['curlL'], curlR=b['curlR'],
                 wristR=b['wristR'])
-    back = dict(rest, spine=(-6, 0, 0), chest=(-12, 0, 2), neck=(-4, 0, 0), head=(-10, -4, 2), jaw=(8, 0, 0), hangL=hl + [0.02, 0.04, -0.06], hangR=hr + [-0.02, 0.04, -0.06])
+    back = dict(rest, spine=(-6, 0, 0), chest=(-12, 0, 2), neck=(-4, 0, 0), head=(-10, -4, 2), jaw=(8, 0, 0), hangL=hl + [0.03, 0.04, -0.02], hangR=hr + [-0.03, 0.04, -0.02])  # (the
+    # hands flung out from the baggy trousers, not back into them)
     c.key(0, **rest)
     c.key(7, ease='out', **back)  # the backward stumble
-    short = dict(back, spine=(-4, 0, 0), chest=(-8, 0, 1), hangR=np.array([0.08, 0.0, 0.22]), wristR=(-60.0, 0.0, -10.0), curlR=(14,))
-    c.key(20, ease='smooth', **short)  # the paw raised to shut out the sight, and stopped short of the face
+    short = dict(back, spine=(-4, 0, 0), chest=(-8, 0, 1), hangR=np.array([0.07, -0.01, 0.32]), wristR=(-60.0, 0.0, -10.0), curlR=(14,))
+    c.key(13, ease='smooth', **dict(back, hangR=np.array([-0.06, -0.2, 0.3]), wristR=(-30.0, 0.0, -10.0)))  # (brought up round before the chest, not
+    # through it)
+    c.key(20, ease='smooth', **short)  # the paw raised to shut out the sight, and stopped short of the face (the Tripo body's stands further
+    # forward than the clay's)
     for i, at in enumerate((25, 30, 35)):  # the arm that will not fully obey
         c.key(at, ease='smooth', **dict(short, hangR=short['hangR'] + [0.01 * (-1) ** i, 0.025 * (i % 2) - 0.015, 0.0]))
     pitched = dict(rest, spine=(6, 0, 0), chest=(14, 2, 0), neck=(4, 0, 0), head=(2, 2, 0), jaw=(10, 0, 0),

@@ -163,6 +163,13 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   garment's columns (nothing of it made by hand now), his greys taken to a flat dead black, the robe let out from the armpits to the hips
   and in the sleeves, the arms hung straight and close, the clay body's carriage, the hips lowered in the walk, run, choke and seize for shorter legs. His sheet, "Remade with Tripo", has the
   prompt, the tasks, the pictures and what falls short.
+- **The Outsider remade with Tripo** (2026-12-10, the list's eighth): a shrivelled dead man in rotting grey-green flesh, a leering
+  sunken face and bared teeth, the ribs bare under a torn shirt, an open mouldering jacket to mid-thigh, long clawed hands, on Tripo's
+  biped rig fitted to the kit, at a horror's budget; its clips, strike frames, parts, anchors and data kept. Two generations (the
+  first a skeleton in a jacket). Grown to its 1.78 m and centred, a jaw added, the jacket's skirts given to its three tails (its rags
+  no longer made by hand), its hues swung to the sheet's grey-green, the arms hung wider of baggier trousers, and five clips mended
+  where a hand met the new body (the phase, rake, backhand, lurch, stumble). Its sheet, "Remade with Tripo", has the prompt, the
+  tasks, the pictures and what falls short.
 
 ## Brief (holds for every phase)
 

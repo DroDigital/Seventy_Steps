@@ -43,6 +43,14 @@ def swipe(c, mod, sk, hit, s, keys_at, start, lead, lean, within=0.25, settle=0.
     return prev
 
 
+def turned(p, deg):
+    """`p` turned `deg` degrees about the upright as the trunk turns (a turn to its left carries its left side back): where a hand at its
+    side goes as the hips and spine turn."""
+    a = np.radians(deg)
+    p = np.asarray(p, float)
+    return np.array([p[0] * np.cos(a) + p[2] * np.sin(a), p[1], -p[0] * np.sin(a) + p[2] * np.cos(a)])
+
+
 def outsider_rake(sk, mod):
     m = GAME['moves']['outsider_rake']
     f, hit = m['frames'], m['hit']
@@ -60,13 +68,19 @@ def outsider_rake(sk, mod):
         turn = -14 + 110 * go  # round after the paw, far round to its left
         return dict(rest, hips=(0.0, -0.04, 0.02 * go), hips_rot=(4 * go, turn * 0.35, 0), spine=(3 * go, turn * 0.3, 0), chest=(-4 + 10 * go, turn * 0.35, 4 - 6 * go),
                     neck=(0, 8 - 10 * go, 0), head=(-6, 14 - 20 * go, -2), wristR=(-20.0 + 30.0 * go, 0.0, 20.0 - 40.0 * go),
-                    elbowR=(-0.8 + 0.6 * go, 0.2 - 0.6 * go, -0.4 + 0.6 * go), handL=b['handL'] + [0.04 + 0.04 * go, 0.08, 0.1 - 0.12 * go])
+                    elbowR=(-0.8 + 0.6 * go, 0.2 - 0.6 * go, -0.4 + 0.6 * go), handL=turned(b['handL'] + [0.15 + 0.03 * go, 0.06, 0.02 - 0.04 * go],
+                                                                                                     0.95 * max(0.0, turn)))  # (the left
+    # carried round with the chest as it turns from it, out at its side: held where it was, the Tripo body's turning hip and
+    # chest took it in)
     last = swipe(c, mod, sk, hit, 'R', body, start, 7, lean=0.3)
-    held_ = dict(last, curlR=(50,), handL=b['handL'] + [0.04, 0.04, -0.18])
+    held_ = dict(last, curlR=(50,), handL=turned(b['handL'] + [0.1, 0.06, 0.0], 0.95 * 96))
     c.key(h1 + 8, ease='out', **held_)  # carried on round, and held there a moment, the other arm drawn back out of its way
     c.key(h1 + 13, ease='smooth', **paw(mod, sk, held_, 'R', np.asarray(last['handR']) + [-0.04, 0.04, 0.22]))  # (the paw out before it first)
-    back = dict(rest, hips_rot=(2, 20, 0), spine=(2, 16, 0), chest=(2, 20, 0), head=(-6, -4, 0), handL=b['handL'] + [0.04, 0.04, -0.14], curlR=(40,))
-    c.key(h1 + 20, ease='smooth', **paw(mod, sk, back, 'R', np.array([0.06, 1.18, 0.6])))  # (then drawn back before it, clear of the other arm)
+    c.key(h1 + 16, ease='smooth', handL=turned(b['handL'] + [0.22, -0.04, -0.02], 80))  # (the left kept out wide and low as the trunk turns back,
+    # clear of the right brought before it)
+    c.key(h1 + 18, ease='smooth', handL=turned(b['handL'] + [0.2, -0.02, 0.0], 40))  # (and round the outside of its thigh, not through it)
+    back = dict(rest, hips_rot=(2, 20, 0), spine=(2, 16, 0), chest=(2, 20, 0), head=(-6, -4, 0), handL=b['handL'] + [0.12, 0.04, 0.02], curlR=(40,))
+    c.key(h1 + 20, ease='smooth', **paw(mod, sk, back, 'R', np.array([-0.14, 1.16, 0.56])))  # (then drawn back before it, clear of the other arm)
     c.key(f - 16, ease='smooth', **dict(rest, hips_rot=(0, 10, 0), chest=(2, 10, 0), handR=b['handR'] + [0.06, 0.08, 0.1]))
     c.key(f, ease='smooth', **rest)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
@@ -164,7 +178,8 @@ def outsider_maul_2(sk, mod):
     def body(go):
         return dict(first, **{k: tuple(np.array(MAUL_END[k], float) + (np.array(MAUL2_END[k], float) - np.array(MAUL_END[k], float)) * go) for k in MAUL_END},
                     wristL=(-10.0 + 10.0 * go, 0.0, -10.0 + 30.0 * go), elbowL=(0.3, -0.9 + 0.1 * go, -0.2 + 0.7 * go),
-                    handR=np.asarray(first['handR']) + (np.asarray(end['handR']) - np.asarray(first['handR'])) * go, wristR=end['wristR'], elbowR=end['elbowR'])
+                    handR=np.asarray(first['handR']) + (np.asarray(end['handR']) - np.asarray(first['handR'])) * go + np.array([-0.12, 0.0, 0.12]) * np.sin(np.pi * go),
+                    wristR=end['wristR'], elbowR=end['elbowR'])  # (the right arced out before the chest as it turns to that side, not through it)
     swipe(c, mod, sk, hit, 'L', body, start, 10, lean=0.2)
     c.key(f, ease='smooth', **end)
     gaitkit.stepped(c, mod, m['motion']['window'], m['motion']['distance'], 'R', after=min(5, f - m['motion']['window'][1] - 1), roll=10)
@@ -191,13 +206,16 @@ def outsider_lurch(sk, mod):
     c.key(w0 - 6, ease='smooth', **prev)  # gathered, both paws before it
     for fr in range(w0, h1 + 1):  # it pitches in after them, paws first
         go = ease((fr - w0) / (h1 - w0))
-        keys = dict(gather, hips=(0.0, -0.1 - 0.08 * go, -0.04 + 0.2 * go), hips_rot=(8 + 16 * go, 0, 0), spine=(4 + 6 * go, 0, 0), chest=(6 + 10 * go, 0, 0),
-                    head=(-12 - 14 * go, 0, 0))
-        at = np.array([0.0, 1.2, 0.3]) + (centre(hit, max(fr, h0)) + [0.0, 0.04, -0.3] - [0.0, 1.2, 0.3]) * ease((fr - w0) / max(1, h0 - w0))
+        keys = dict(gather, hips=(0.0, -0.1 - 0.08 * go, -0.04 + 0.2 * go), hips_rot=(8 + 10 * go, 0, 0), spine=(4 + 4 * go, 0, 0), chest=(6 + 4 * go, 0, 0),
+                    head=(-12 - 30 * go, 0, 0))  # (pitched less, the head lifted more: the Tripo body's face stands forward, onto its arms)
+        at = np.array([0.0, 1.2, 0.3]) + (centre(hit, max(fr, h0)) + [0.0, -0.03, -0.24] - [0.0, 1.2, 0.3]) * ease((fr - w0) / max(1, h0 - w0))
         prev = place(mod, sk, keys, 'R', 'palmR', at + [-0.12, 0.0, 0.0], lean=0.25, within=0.3)
         prev = place(mod, sk, prev, 'L', 'palmL', at + [0.12, 0.0, 0.0])
         c.key(fr, ease='linear', **prev)
-    c.key(h1 + 8, ease='out', **dict(prev, curlL=(60,), curlR=(60,)))
+    c.key(h1 + 8, ease='out', **dict(prev, curlL=(60,), curlR=(60,), head=(-40, 0, 0), handL=np.asarray(prev['handL']) + [0.06, -0.12, 0.04],
+                                     handR=np.asarray(prev['handR']) + [-0.06, -0.12, 0.04]))  # (the paws let fall and the face lifted off them)
+    c.key(h1 + 16, ease='smooth', **dict(prev, curlL=(60,), curlR=(60,), handL=b['handL'] + [0.08, 0.1, 0.26], handR=b['handR'] + [-0.08, 0.1, 0.26]))  # (the
+    # paws let down out before it while it is still pitched, not drawn back past the rising face)
     c.key(f - 16, ease='smooth', **dict(rest, hips=(0.0, -0.05, 0.04), chest=(6, 0, 0), handL=b['handL'] + [0.04, 0.1, 0.12], handR=b['handR'] + [-0.04, 0.1, 0.12]))
     c.key(f, ease='smooth', **rest)
     gaitkit.stepped(c, mod, (w0, w1), m['motion']['distance'], 'R', lift=0.08, after=18, roll=20, leave=0.5)

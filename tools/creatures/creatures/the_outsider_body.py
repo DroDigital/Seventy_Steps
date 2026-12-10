@@ -136,7 +136,9 @@ def outsider_stumble(sk, mod):
         ch.add('hips', (0.0, 0.03 * sin(tau * u * 2), 0.0))
         ch.add('hips_rot', (0.0, 0.0, 4.0 * sin(tau * u)))
     c.layer(run)
-    caught = dict(lean, hips=(0.0, -0.14, 0.06), hips_rot=(24, 0, 0), chest=(14, 0, 0), head=(-20, 0, 0), curlL=(40,), curlR=(40,))
+    caught = dict(lean, hips=(0.0, -0.14, 0.06), hips_rot=(24, 0, 0), chest=(14, 0, 0), head=(-20, 0, 0), curlL=(40,), curlR=(40,),
+                  handL=np.asarray(lean['handL']) + [0.04, -0.04, 0.08], handR=np.asarray(lean['handR']) + [-0.04, -0.04, 0.08])  # (the paws out before
+    # the chest as it is caught, not under it)
     c.key(w1 + 6, ease='out', **caught)  # caught at the end of it, all but down
     c.key(w1 + 26, ease='smooth', **dict(caught, hips=(0.0, -0.1, 0.04), hips_rot=(14, 0, 0), chest=(8, 0, 0)))
     c.key(f - 14, ease='smooth', **dict(rest, hips=(0.0, -0.04, 0.02), handL=b['handL'] + [0.04, 0.08, 0.1], handR=b['handR'] + [-0.04, 0.08, 0.1]))

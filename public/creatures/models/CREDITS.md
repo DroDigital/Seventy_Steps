@@ -89,3 +89,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   sheet's tale words (text to model, task 01a25dce-aadf-7e4b-b9c5-f249a946c1c4; rigged by Tripo, task
   01a25dd1-ad72-7d0f-847e-0a85c9e77a56). Centred, decimated, his robe's skirts hung on columns, a jaw added, his greys taken to a flat
   dead black, animated in this repository (docs/creature_models/black_man.md, "Remade with Tripo").
+- `the_outsider.s7m` (remade 2026-12-10; it was made in code before): body generated with Tripo AI on the author's account from its
+  sheet's tale words (text to model, task 01a2604f-1792-7743-a0d2-69b70cc379bf; rigged by Tripo, task
+  01a26050-d518-7657-a3cf-5cbd49ea6c0b). Centred, decimated, its jacket's skirts given to their three tails, a jaw added, its hues swung to
+  the sheet's grey-green, animated in this repository (docs/creature_models/the_outsider.md, "Remade with Tripo").

@@ -6,6 +6,10 @@ the author's rule: "everything should be highly lore accurate, don't invent anyt
 page), its blows' data in `src/data/bossMovesFirst.ts`, its death's in `src/data/bossDeathsWaking.ts`, read on its body by
 `src/render/shaders/deathModel.ts`.
 
+> **Remade with Tripo (2026-12-10).** Its body, skeleton, page and clips are new ("Remade with Tripo" below); the jacket's skirts
+> are Tripo's, on the same three tails, not made by hand (`the_outsider_rags.py` is gone). What follows is the sheet as built on
+> 2026-12-05; where it names the clay body, its rags or its sizes, that section stands over it.
+
 ## The tale, the sprite and the model
 
 **The tale's words** ("The Outsider", written 1921, Weird Tales, April 1926):
@@ -128,3 +132,96 @@ the openings after its blows. At the last journey's reference (30/30/30, +10) 0.
 
 How far its exposed bone should go: the tale's "bone-revealing outlines" and its frames' open chest are kept to the ribs, the face,
 the knuckles and the forearms. The motion in the hand.
+
+## Remade with Tripo (2026-12-10)
+
+Asked for: the creatures remade with Tripo AI, one at a time (docs/CREATURE_MODELS.md, "Where it stands"), the list's eighth. Only the
+model and its animations are new; its data (blows, numbers, lines, sounds, capsule), clip names, strike frames, part and anchor names
+(the skirts are still `jacket`, the claws `clawL` and `clawR`, the knees `kneeL` and `kneeR`), tale words and look stand as they were.
+The clay body's sections above stay as they were, under the note at the top.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000), from the tale's words and
+the sheet's look. The first try's:
+
+> The Outsider of H. P. Lovecraft's tale "The Outsider": the putrid, dripping eidolon that the merciful earth should always hide, a
+> leering, abhorrent travesty on the human shape, a dead man long buried and risen, distorted, shriveled and decaying like an ancient
+> castle. Full body, standing upright in a symmetric A-pose, arms held away from the body, the hands open with long hooked fingers
+> apart, feet a little apart. A man's frame shrivelled thin, 1.78 m tall: eaten-away and bone-revealing outlines, a sunken waist, the
+> ribs standing through torn rotten flesh, the forearms and shins eaten down to the bone. Bald head, the skull close under the skin,
+> the cheeks fallen in, the nose rotted away short, the lips rotted from the bared teeth in a leer; glassy, pale, staring eyes deep in
+> dark sunken sockets. Long bony clawed hands, the knuckles standing, bare bone at the knuckles. Its moldy, disintegrating apparel: an
+> old dark wool jacket hanging open, its skirts rotted ragged at the hem; what was a shirt torn open on the ribs; dark trousers ragged
+> off above the ankles; old dark shoes. Cloth blotched with grey-green mould and rotted through to the flesh in holes. Flesh grey-green
+> going brown and black where it is eaten, wet and dripping, yellow-white bone showing at the brow, the cheekbones, the teeth, the ribs
+> and the forearms. Grim, realistic horror, putrid and frightening, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, chibi, funny, zombie costume, hat, hood, cloak, cape, hair, beard, glowing eyes,
+light, weapon, anything held in the hands, armour, jewellery, crown, muscular, fat, healthy skin, clean clothes, base, pedestal, wings,
+tail`.
+
+**The candidates** (two generations):
+
+1. `s12-the_outsider-a` (task `01a2604b-c341-7481-b93f-0b338d80b7c8`, model `01a2604c-fb38-7207-bfd0-e2617a7d9e24`): **not kept**. A bare
+   skull and a whole bare ribcage in a jacket: a stock skeleton, not the sheet's shrivelled man in rotting grey-green flesh.
+2. `s12-the_outsider-b` (task `01a2604f-1792-7743-a0d2-69b70cc379bf`, model `01a2604f-dc0e-7418-bcd8-9b101c8aa218`): **kept**. The prompt
+   asked for "a rotting dead man, not a skeleton: its whole body still covered in rotten grey-green flesh and leathery skin, shrunk
+   tight onto the bones", "grey-green dead skin stretched tight over the skull ... a rotten human face, not a bare skull", the chest's
+   skin "pulled tight over the standing ribs, seen through a torn, filthy shirt; only a few small places eaten through to yellow bone",
+   the negative adding `skeleton, bare skull, exposed skull, bare ribcage, exposed spine, bones without flesh`. A gaunt rotted man in
+   a long open coat torn to mid-thigh, the ribs bared under the open shirt, a fleshed face with sunken sockets and bared teeth, long
+   clawed hands; grim, nothing comic. Judged by Tripo's preview and a turn of the raw mesh.
+   **Rigged by Tripo** (biped, `s12-the_outsider-b-rig`, task `01a26050-d518-7657-a3cf-5cbd49ea6c0b`, model
+   `01a26055-ead4-74a4-a181-49291260427f`), exported as glb (`s12-the_outsider-b-rig-glb`, task `01a26056-1633-7758-a00c-5acba88e0f7c`):
+   its skin is the body's weights, its joints read for the kit's frame (`J`), Simon Orne's way (`tripo.Fitted`).
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 14,000 / 6,800 / 3,000
+triangles, a horror's budget; never Tripo's Smart Mesh):
+
+1. **Grown to 1.78 m** at its crown (its frames' height, the clay body's) and moved 0.35 cm to its centre (`DX`).
+2. **A jaw** (Tripo's rig has none): the lower lip, the bared lower teeth and the chin, within the chin's breadth, go on `jaw`, slack
+   on its chain as the clay body's was.
+3. **The jacket's skirts on their three tails** (`_tails`, the corpse's way): Tripo bound the coat below the hips to the thighs, so a
+   stride would have torn its back between them. What stands out from each thigh's line past the trouser (10.5 to 13.5 cm), below
+   the hips (0.9 to 0.8 m), is given to `tailB` behind and to `tailL` and `tailR` before, each kin to both thighs and swung by its
+   chain as before; the part is still `jacket`, and a limb may press it 4 cm (`CLOTH`). Nothing of it is made by hand now (the clay
+   body's 144 triangles of rags are gone, `EXTRA_TRIS` and `the_outsider_rags.py` with them). Its capsules are Tripo's (`tripo.clay`),
+   the skirts' none, the forearms stopped short of the wrists.
+4. **Its arms hung wider** (`HANG`: 3.5 cm further out, the right 4.5, 1 cm further ahead): Tripo's trousers are baggier than the clay
+   body's, and the hanging hands sank 3 to 4 cm into the thighs in nearly every clip. Its **carriage** is the clay body's (stooped a
+   little, the head canted, one shoulder higher).
+5. **Clips mended for the body**, never a blow's number or frame: the phase's paw stopped short of a face that stands 5 to 6 cm further
+   forward, and brought up round before the chest, not through it; its recoil flings the hands out from the trousers, not back into
+   them; the rake's left hand carried round with the turning chest, out wide and low, and round the outside of its thigh on the way
+   back (held where it was, the turning hip and chest took it in), the paw drawn back before it to its right; the backhand's right
+   arcs out before the turning chest; the lurch pitched less with its head lifted more, its paws 7 cm lower and 6 cm further out at
+   the strike and let fall before it rises (its face came down onto its forearms); the stumble's paws caught out before its chest.
+6. **The page** (`the_outsider_paint.py`): Tripo's colour found again on the baked mesh; each hue swung toward the sheet's grey-green
+   (`tripo_paint.kin`, the flesh three-quarters of the way, the cloth half), the bone Tripo laid bare (the ribs, the brow, the teeth,
+   the knuckles) kept a yellow-white, the pale skull's light held to three-quarters about its mean (by the moon it would read as a
+   lamp), the glassy eyes painted pale in dark sunken sockets, shaded by its occlusion, its mean brought to the painted frames'
+   (`MATTER`). No scan is used. Nothing keeps its own light.
+
+**Proof**: `build.py` writes 1,919,696 bytes (876,146 gzipped; 23,800 triangles over three levels, 32 bones, 19 clips, one 1024 px page,
+299 texels to the metre), no warnings. `check.py`: clean; nothing passes through its own body on any clip (the deepest touches, each on
+one frame and judged unseen in play: 2.4 cm, the right forearm at the jaw as the lurch strikes; 2.2 cm, the right forearm at the chest
+in the backhand; 1.7 cm in the phase and a flinch); every striking point within its hit sphere on every active frame (at the worst
+8 cm outside the sphere's surface, the topple's knees, as before; 15 allowed). `hurt_bake`: 27 capsules, 14 clips, 3,689 keys.
+**Its balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): unchanged; the bot at its standing fells it in 40 s,
+taking 233 (0.40 of its lives), and the table is as it was (its blows are struck from its data, not from the model). Its numbers are as
+they were.
+
+By the moon and by the lantern, four sides and the two quarters (the model at the left, its sprite at the right):
+![turn by the moon](the_outsider_tripo_turn_moon.png)
+![turn by the lantern](the_outsider_tripo_turn_lantern.png)
+
+Its eight blows at the frames they strike on, with the fight's volumes, one row each: the rake, the clutch, the maul, the backhand,
+the lurch, the topple, the stumble and the shriek (no sphere). Its acts: the phase (the recoil at frame 7, the paw stopped short of its
+face at 20, pitched forward with its arms out at 44) and the walk at frames 0, 18 and 36:
+![its blows](the_outsider_tripo_strike.png)
+![its acts](the_outsider_tripo_acts.png)
+
+**What falls short**: Tripo bared the whole ribcage under the open shirt, where the sheet asked for ribs standing under skin with only
+a few places eaten through (it is the tale's "bone-revealing outlines", but more bone than the clay body showed); its trousers end at
+the knee behind and mid-shin before, not above the ankles; its shoes are open at the toes; as the clay body, it reads dark under the
+moon beside its bright sprite, and its face only close up; the page uses 34% of its area (Tripo's charts are many and small); the file
+is 14% larger than the clay body's (18% gzipped).
