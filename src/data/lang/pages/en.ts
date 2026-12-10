@@ -99,7 +99,7 @@ export const EN_PAGES = {
   'end.plusTitle': 'START NEW GAME+?',
   'end.plusMax': 'The next journey is at the maximum New Game+ difficulty.',
   'end.plusBegin': 'Begin journey {n}.',
-  'end.plusCarry': 'Restart the story with your levels, weapons and upgrades, gun, stones, mind upgrades, Reagent capacity, Echoes and difficulty.',
+  'end.plusCarry': 'Restart the story with your levels, weapons and upgrades, gun, stones, relics, keepsakes, mind upgrades, Reagent capacity, Echoes and difficulty.',
   'end.plusScale': 'Ordinary foes grow stronger by region. Boss health and damage grow on later journeys; boss health does not scale with your level. NG+ scaling and rewards stop increasing at NG+7.',
   'end.plusReset': 'The world, quests and bosses reset. Previously explored maps, lit Elder Signs, opened boss entrances, hints, endings and achievements remain. The current save slot and its backups are cleared to begin the new journey.',
   'end.plusButton': 'Start New Game+',
