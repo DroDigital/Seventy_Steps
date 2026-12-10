@@ -110,7 +110,7 @@ export const SETTINGS = {
 export const DIFFICULTIES = {
   light: { name: 'Light Slumber', foe: 0.6, note: 'For the story and the dream\u2019s places. Its creatures strike gently; everything else is as it is.' },
   deep: { name: 'Deep Slumber', foe: 1, note: 'The dream as it was made.' },
-  nightmare: { name: 'Nightmare', foe: 1.5, note: 'Every blow lands half as hard again. For those who have died here before.' },
+  nightmare: { name: 'Nightmare', foe: 1.5, note: 'The dream’s creatures deal 50% more damage. For those who have died here before.' },
 } as const;
 export type DifficultyId = keyof typeof DIFFICULTIES;
 export const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as DifficultyId[];

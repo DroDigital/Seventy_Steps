@@ -1200,3 +1200,5 @@ Tests: `tests/runLatch.test.ts`, `tests/bindings.test.ts`, `tests/settings.test.
 - **Carried angles** are grip.py's `CARRY`/`WALK_TIP`, baked into `playerIndex.ts` (the demo prunes them there); the kneel lays the weapon ahead of him (`KNEEL_AIM` negative) since the fist carries every weapon forward of plumb.
 - **The models** keep each weapon's length and reach; the sword-cane has a collar where a guard was (a sword-cane has none), the axe a fawn's-foot knob and a bearded head lofted poll to edge with a bright bit, the razor its scales swung back past the heel of the hand, the rapier S-quillons, a knuckle-bow and a side ring, the cutlass a dished plate and a swept band.
 
+
+- The Unslop pass checked English player-facing copy against the game rules. Matching menu, respawn, quest and bestiary text also appears in German, Spanish and French.
