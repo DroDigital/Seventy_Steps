@@ -64,11 +64,11 @@ describe('the languages (round 46)', () => {
       setLocale(0);
       useDevice('keys');
       rebind(keyLayout, 'interact', 'KeyG');
-      expect(fill(t('sig.alertHelm'), true)).toContain('G AT HER HELM');
+      expect(fill(t('sig.alertHelm'), true)).toContain('G TO TAKE THE HELM');
       expect(fill(t('map.press'), true)).toBe('PRESS G');
       useDevice('pad');
       expect(fill(t('map.press'), true)).toBe('PRESS A');
-      expect(fill(t('sig.alertHelm'), true)).toContain('A AT HER HELM');
+      expect(fill(t('sig.alertHelm'), true)).toContain('A TO TAKE THE HELM');
       expect([padName('interact', 'xbox'), padName('interact', 'playstation'), padName('interact', 'nintendo')]).toEqual(['A', '✕', 'B']);
     } finally {
       Object.assign(keyLayout, was);

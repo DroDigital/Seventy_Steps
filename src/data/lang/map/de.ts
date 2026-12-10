@@ -5,7 +5,7 @@ import type { MapKey } from './en';
 export const DE_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.you': 'Ihr',
   'mapkey.sign': 'Ältestes Zeichen',
-  'mapkey.signHint': 'hier rasten; klickt es an, um zu reisen, aus jedem Reich, das die Karte zeigt',
+  'mapkey.signHint': 'rastet hier oder wählt das Zeichen, um aus jedem auf der Karte gezeigten Reich hierherzureisen',
   'mapkey.unlit': 'Erloschenes Zeichen',
   'mapkey.unlitHint': 'geht hin, um es zu entzünden',
   'mapkey.gate': 'Tor',
@@ -23,7 +23,7 @@ export const DE_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.lead': 'Hierhin führt es',
   'mapkey.leadHint': 'ein Pfeil am Rand zeigt darauf',
   'mapkey.marker': 'Eure Markierungen',
-  'mapkey.markerHint': 'Rechtsklick, F oder Y setzt eine oder entfernt die, auf der er steht; die Minikarte zeigt auf jede',
+  'mapkey.markerHint': 'Rechtsklick, F oder Y setzt oder entfernt eine Markierung. Die Minikarte weist auf jede Markierung.',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Zielen / wechseln',
   'maphint.pan': 'Verschieben',
@@ -53,7 +53,7 @@ export const DE_MAP: Readonly<Record<MapKey, string>> = {
   'mark.den': 'Ein Bau',
   'mark.sign': 'Ältestes Zeichen',
   'mark.unlit': 'Ein Ältestes Zeichen, erloschen',
-  'mark.signNote': 'Ein Ort zum Rasten. Klickt, um ihn für eine Reise zu wählen',
+  'mark.signNote': 'Rastet hier oder wählt das Zeichen für die Schnellreise',
   'mark.unlitNote': 'Geht hin, um es zu entzünden',
   'mark.gate': 'Tor',
   'mark.gateNote': 'Geht hinein, um hindurchzugehen',
@@ -76,5 +76,5 @@ export const DE_MAP: Readonly<Record<MapKey, string>> = {
   'mark.echo': 'Eure verlorenen Echos',
   'mark.echoNote': 'Geht darüber, um sie zurückzunehmen',
   'mark.marker': 'Eure Markierung',
-  'mark.markerNote': 'Rechtsklick darauf oder F, um sie zu entfernen',
+  'mark.markerNote': 'Rechtsklickt auf die Markierung oder zielt auf sie und drückt F oder Y, um sie zu entfernen',
 };
