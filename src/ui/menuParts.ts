@@ -61,8 +61,9 @@ export const CSS = `
 [data-menu] .pause button::after{content:'';position:absolute;right:22px;top:50%;width:5px;height:5px;margin-top:-3px;border:1px solid ${ACCENT};transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .18s,transform .22s cubic-bezier(.16,.84,.3,1),box-shadow .2s}
 [data-menu] .pause button:focus,[data-menu] .pause button:hover:not(:disabled){transform:none;letter-spacing:1.8px;text-shadow:0 0 0.35px currentColor,0 0 14px ${ACCENT}c0;background:linear-gradient(90deg,transparent,${ACCENT}24 22%,${ACCENT}24 78%,transparent)}
 [data-menu] .pause button:focus::before,[data-menu] .pause button:hover:not(:disabled)::before,[data-menu] .pause button:focus::after,[data-menu] .pause button:hover:not(:disabled)::after{opacity:1;transform:rotate(45deg) scale(1);background:${ACCENT};box-shadow:0 0 10px ${ACCENT}}
-[data-menu] .pause-stage{position:relative;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;width:100%;height:100%;padding:clamp(28px,5vh,56px) clamp(40px,6.5vw,96px)}
-[data-menu] .pause-left{width:min(320px,36vw);display:flex;flex-direction:column}
+[data-menu] .pause-stage{position:relative;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;width:100%;height:100%;padding:clamp(16px,4vh,52px) clamp(36px,6.5vw,96px);overflow:hidden}
+[data-menu] .pause-left{width:min(320px,36vw);max-height:100%;display:flex;flex-direction:column;min-height:0}
+[data-menu] .pause-rail{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px;scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
 [data-menu] .pause-rail button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0;padding:8px 28px 8px 34px;text-align:left;font-size:16px;letter-spacing:.7px;color:${INK}dc}
 [data-menu] .pause-rail button.primary{font-size:19.5px;letter-spacing:1.4px;color:${BRIGHT}f2;-webkit-text-stroke:.26px currentColor;padding-top:10px;padding-bottom:10px}
 [data-menu] .pause-rail button.secondary{font-size:14px;letter-spacing:.55px;color:${INK}b0;padding-top:6px;padding-bottom:6px}
@@ -75,7 +76,7 @@ export const CSS = `
 [data-menu] .pause-rail button.exit:focus,[data-menu] .pause-rail button.exit:hover:not(:disabled),[data-menu] .pause button.exit:focus,[data-menu] .pause button.exit:hover:not(:disabled){color:#f2c7be;text-shadow:0 0 0.35px currentColor,0 0 14px #c0614fc0;background:linear-gradient(90deg,transparent,#b0554822 18%,#b0554814 68%,transparent)}
 [data-menu] .pause-rail button.exit::before,[data-menu] .pause button.exit::after,[data-menu] .pause button.exit::before{border-color:#c0614f}
 [data-menu] .pause-rail button.exit:focus::before,[data-menu] .pause-rail button.exit:hover:not(:disabled)::before,[data-menu] .pause button.exit:focus::before,[data-menu] .pause button.exit:hover:not(:disabled)::before,[data-menu] .pause button.exit:focus::after,[data-menu] .pause button.exit:hover:not(:disabled)::after{background:#c0614f;box-shadow:0 0 9px #c0614f}
-[data-menu] .pause-ledger{width:min(310px,34vw);text-align:right}
+[data-menu] .pause-ledger{width:min(310px,34vw);max-height:100%;overflow-y:auto;overflow-x:hidden;text-align:right;scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
 [data-menu] .sanctuary-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.88fr);gap:24px;align-items:start}
 [data-menu] .sanctuary-inspector{position:sticky;top:2px;padding:6px 4px 6px 22px;border-left:1px solid;border-image:linear-gradient(180deg,transparent,${ACCENT}33 18%,${ACCENT}33 82%,transparent) 1}
 [data-menu] .stat-bar{position:relative;height:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}

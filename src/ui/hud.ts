@@ -35,7 +35,7 @@ import { createRealmCards } from './realmCards';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
 import { DYING_MS } from './journeys';
-import { BONE, el, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
+import { BONE, createHudCounters, createHudRibbons, el, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
 import { bleeding } from '../systems/sanity';
 import { HEART } from '../render/feel';
 import type { MapPainter } from './mapPainter';
@@ -95,40 +95,12 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const initH = g.ecs.c.health.get(g.player.id);
   let chipPct = initH ? (100 * initH.hp) / (initH.max || 1) : 100;
   let chipHold = 0;
-  const mind = createMindHud(g, vitals.barsHost, (text: string) => say(text), {
-    fill: vitals.sanity,
-    frame: vitals.sanityFrame,
-    chip: vitals.sanityChip,
-    line: vitals.mindLine,
-  });
-  const counters = el('position:absolute;right:14px;bottom:10px;padding:10px 8px 6px 34px;text-align:right;background:radial-gradient(ellipse 90% 90% at 84% 72%,rgba(5,4,9,.56) 0%,rgba(5,4,9,.2) 58%,rgba(5,4,9,0) 100%)', '', dim);
-  const makeCounter = (glyphChar: string, glyphCol: string, valCol: string): { label: HTMLSpanElement; value: HTMLSpanElement; extra: HTMLSpanElement } => {
-    const row = el('display:flex;justify-content:flex-end;align-items:baseline;gap:7px;margin-top:2px', '', counters);
-    el(`font-size:9px;color:${glyphCol};opacity:.85`, glyphChar, row);
-    const label = document.createElement('span');
-    label.style.cssText = 'font-size:10.5px;letter-spacing:1.8px;color:#cfc6b0cc';
-    const value = document.createElement('span');
-    value.style.cssText = `font-size:15px;letter-spacing:.4px;color:${valCol};-webkit-text-stroke:.24px currentColor`;
-    const extra = document.createElement('span');
-    extra.style.cssText = 'font-size:10px;color:#9cd8a9;margin-left:-2px;display:none';
-    row.append(label, value, extra);
-    return { label, value, extra };
-  };
-  const insightRow = makeCounter('◈', '#a98fd6', '#d8cbf0');
-  const echoesRow = makeCounter('✦', GOLD, '#f2ead9');
+  const mind = createMindHud(g, vitals.barsHost, (text: string) => say(text), { fill: vitals.sanity, frame: vitals.sanityFrame, chip: vitals.sanityChip, line: vitals.mindLine });
+  const { insight: insightRow, echoes: echoesRow } = createHudCounters(dim);
   const reticle = el('position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;display:none', '', root);
   el(`position:absolute;inset:1px;border:1.5px solid ${BONE};transform:rotate(45deg);box-shadow:0 0 0 1px #000e,inset 0 0 0 1px #000b,0 0 7px #000d`, '', reticle);
   el(`position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:${PAPER};box-shadow:0 0 0 1px #000e`, '', reticle);
-  const notice = el('position:absolute;left:50%;top:65%;padding:8px 72px;max-width:min(680px,86vw);text-align:center;font-size:14.5px;letter-spacing:1.6px;color:#eae2cf;background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.64) 22%,rgba(6,5,10,.64) 78%,rgba(6,5,10,0));text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.85);opacity:0;transform:translate(-50%,0)', '', root);
-  el(`position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}4d 50%,transparent)`, '', notice);
-  el(`position:absolute;left:18%;right:18%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}36 50%,transparent)`, '', notice);
-  const noticeText = el('', '', notice);
-  const prompt = el('position:absolute;left:50%;bottom:48px;display:flex;align-items:center;justify-content:center;gap:10px;min-width:340px;padding:9px 92px;white-space:nowrap;text-align:center;font-size:13.5px;letter-spacing:1.1px;color:#e5ddc9;opacity:0;transform:translate(-50%,4px);transition:opacity .26s ease,transform .28s cubic-bezier(.16,.84,.3,1);background:linear-gradient(90deg,rgba(6,5,10,0),rgba(6,5,10,.66) 24%,rgba(6,5,10,.66) 76%,rgba(6,5,10,0))', '', root);
-  el(`position:absolute;left:18%;right:18%;top:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}3a 50%,transparent)`, '', prompt);
-  el(`position:absolute;left:22%;right:22%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}26 50%,transparent)`, '', prompt);
-  const promptKey = el(`${HUD_KEYCAP_CSS};display:none`, '', prompt);
-  const promptMain = el('opacity:.94', '', prompt);
-  const promptCall = el('color:#c2ade6;font-size:10px;text-shadow:0 0 8px rgba(176,144,232,.75);opacity:.88', '', prompt);
+  const { notice, noticeText, prompt, promptKey, promptMain, promptCall } = createHudRibbons(root, HUD_KEYCAP_CSS);
   const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.5px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
   let heardAt = -Infinity;
   document.body.append(root);
@@ -137,9 +109,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   let mountTipUntil = 0;
   let dying = false; // from UNMADE until the next waking: nothing else is written on the screen (round 54)
   const board = createNoticeBoard((text) => (noticeText.textContent = fill(text, true))); // a notice may name a button: {pause}
-  const say = (text: string): void => {
-    if (!dying) board.say(text, performance.now());
-  };
+  const say = (text: string): void => void (dying || board.say(text, performance.now()));
   const banner = createBanner(); // a death, a horror's fall, a place: the great words (banner.ts)
   const great = { ...banner, show: ((...a: Parameters<typeof banner.show>) => void (dying || banner.show(...a))) as typeof banner.show };
   const show = (text: string): void => great.show(text, 'place');
@@ -275,9 +245,9 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const mot = board.motion(now);
       setStyle(notice, 'opacity', (mot.opacity * 0.9).toFixed(2));
       if (mot.opacity > 0.005) {
-        const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        notice.style.filter = reduced || mot.blur < 0.1 ? 'none' : `blur(${mot.blur.toFixed(1)}px)`;
-        notice.style.transform = reduced ? 'translate(-50%,0)' : `translate(-50%,${mot.y.toFixed(1)}px)`;
+        const red = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        notice.style.filter = red || mot.blur < 0.1 ? 'none' : `blur(${mot.blur.toFixed(1)}px)`;
+        notice.style.transform = red ? 'translate(-50%,0)' : `translate(-50%,${mot.y.toFixed(1)}px)`;
       }
       const [age, left] = [now - heardAt, HEARD.shown * 1000 - (now - heardAt)]; // in over half a second, out over the last second and a half
       setStyle(heard, 'opacity', String(Math.min(1, Math.max(0, Math.min(age / 500, left / 1500))).toFixed(2)));

@@ -69,7 +69,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
 
   const afterPurchase = (key: string): void => {
     pulseKey = key;
-    screen.pulse();
+    screen.pulse?.();
     main.redraw?.();
   };
 
@@ -248,7 +248,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     const here = g.overworld ? signPlace(g.overworld.sign) : undefined;
     playRestRitual(here ? story(here.name) : t('sign.elderSign'), here ? regionName(here.region) : '');
     screen.show(main);
-    screen.pulse();
+    screen.pulse?.();
     void refreshMountEntitlement(g).then(() => { if (screen.open) main.redraw?.(); });
   });
   return {

@@ -76,7 +76,7 @@ export const onPadSelect = (fn: () => void): void => void padSelect.push(fn);
 export { muteMenus, setMenuSound } from './menuSounds';
 
 /** What scrolls: the body between a page's pinned title and foot, else the whole panel. */
-const scroller = (panel: HTMLElement): HTMLElement => panel.querySelector<HTMLElement>(':scope > .scroll') ?? panel;
+const scroller = (panel: HTMLElement): HTMLElement => panel.querySelector<HTMLElement>(':scope > .scroll, .pause-rail') ?? panel;
 
 /** What the arrows step through: the tab row is one stop (the open tab), the others reached by left and right, or by the mouse. */
 const items = (panel: HTMLElement): HTMLElement[] => [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), input')].filter((e) => !e.hidden && (!e.classList.contains('tab') || e.classList.contains('on')));
