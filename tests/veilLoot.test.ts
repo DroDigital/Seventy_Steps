@@ -66,7 +66,7 @@ describe('what the hidden passages hold (2026-11-29)', () => {
     goTo(g, piece.def.x + VEIL.sense - 1, piece.def.z);
     changeInsight(g, 1 - g.mind.insight, 'debug', 'test');
     expect(sealedHere(g)).toMatch(/3 INSIGHT/);
-    expect(sealedHere(g)).toMatch(/HOLD 1/);
+    expect(sealedHere(g)).toMatch(/HAVE 1/);
     goTo(g, piece.def.x + VEIL.sense + 4, piece.def.z);
     expect(sealedHere(g) ?? '').not.toMatch(/INSIGHT/);
     goTo(g, piece.def.x + VEIL.sense - 1, piece.def.z);

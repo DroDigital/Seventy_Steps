@@ -78,7 +78,7 @@ describe('ending choices', () => {
     s.game.player.levels.might = 8;
     expect(ui.buttons.map(b => b.textContent)).toEqual(['New Game+ · Journey 2', 'Continue this journey', 'New Game · Fresh start', 'Save the ending card']);
     click('New Game+ · Journey 2');
-    expect(textOf(ui.panel)).toContain('levels, weapons and upgrades');
+    expect(textOf(ui.panel)).toContain('levels, weapons, reinforcement, revolver upgrades and Mind upgrades');
     expect(textOf(ui.panel)).toContain('current save slot and its backups are cleared');
     expect(textOf(ui.panel)).toContain('Boss health and damage grow on later journeys');
     expect(s.store.getItem(CARRY_KEY)).toBeNull();
