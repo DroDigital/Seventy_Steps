@@ -2297,3 +2297,13 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   fitted to the robe's breadth (0.16 / 0.145 / 0.14 m, the hips' carried down over the thighs) and his feet's to plain shoes, for
   fitted to what each bone held they gave a flat trunk 0.12 m (the audit's bot then took 92 s, past his tier's 90; now 85, the clay
   body's 82) and a 12 cm shoe that held the robe's hem (the game's cloth was pushed out by it).
+- 2026-12-10, the Black Man's robe let out and his arms brought in (amending the entry above; docs/creature_models/black_man.md,
+  "Remade with Tripo", 5 and 7): Tripo's robe clung, an hourglass at the waist and tight sleeves, and his arms hung a hand's breadth
+  wide of it. The mesh is let out by hand rather than generated again (one good generation kept, the rest of the remake stands on it):
+  each side of the trunk from the armpits to the hips to the straight line between, 1.4 cm more off the breast and back, eased by the
+  trunk's share of each point (a hard cut by owning bone left a ledge and a torn band); the sleeves 1.3 to 3 cm off the arm to a cuff at
+  the wrist, the arm's two lines eased across the elbow (the nearest line folded it). The hands hang 3 cm closer (`HANG` x 0.08; at
+  0.05 and 0.07 the hands sank 4 to 7 cm into the robe's skirts, past the self-hit pass's 4 cm), the fingers curled 10°, the clay body's
+  carriage again and the shoulders let down 2°; where a blow's hips sink or turn, or a flinch or the stagger throws the trunk, the hands
+  are carried a little further out between the first key and the last (the blows begin and end as he is carried, seams.py), never a
+  blow's number or frame; the trunk's capsules follow the robe (0.15 m at the waist and the chest).

@@ -10,7 +10,8 @@ the sleeve, the feet under it unseen; no hood, no light in his eyes, nothing in 
 Remade 2026-12-10: his body was generated with Tripo AI from the sheet's words (the sheet, "Remade with Tripo", has the prompt and the
 task ids), rigged there as a biped and read by tripo.py, centred (Tripo's rig and body stood DX to his left) and grown to his crown;
 `J` is the kit's frame read where Tripo's rig put its joints, the jaw by hand, and the robe's skirts (Tripo bound them to the legs) hung
-as cloth on the garment's columns (`_skirts`), as Keziah Mason's gown. Tripo made him upright, so he is carried as made. A plantigrade
+as cloth on the garment's columns (`_skirts`), as Keziah Mason's gown; the robe Tripo made clinging let out at the trunk and the
+sleeves (`_hang`, `_sleeves`). Tripo made him upright; he is carried as the clay body was. A plantigrade
 biped (biped.py); his left is +x, he faces +z; metres.
 """
 
@@ -110,8 +111,80 @@ def made():
         p = b.P
         ear = (np.abs(p[:, 0]) > EARS[0]) & (p[:, 1] > 1.755) & (p[:, 1] < 1.845) & (p[:, 2] > -0.05) & (p[:, 2] < 0.07)
         p[ear, 0] = np.sign(p[ear, 0]) * (EARS[0] + (np.abs(p[ear, 0]) - EARS[0]) * EARS[1])
+        _hang(b)
+        _sleeves(b)
         _BODY.append(b)
     return _BODY[0]
+
+
+HUNG = 1.42, 1.0, 0.014  # the robe hung from under the arms to the hips, and how far it stands off the breast and the back between
+
+
+def _hang(b):
+    """The robe's body hung loose (Tripo made it cling, an hourglass at the waist): between the armpits and the hips each side of the
+    trunk (by the share of it the arms and the head do not hold: Tripo gave some of the robe's sides there to the thighs) is let out to the straight line from the one to the other, and a little more off the breast and the back, eased at both ends."""
+    p = b.P
+    limbs = [n for n in b.names if n[2:].startswith(('Upperarm', 'Forearm', 'Elbow', 'Hand', 'Pinky', 'Ring', 'Mid', 'Index', 'Thumb'))]
+    idx = np.array([b.names.index(n) for n in limbs + ['Head', 'FacialBone', 'NeckTwist01', 'NeckTwist02']])
+    trunk = (p[:, 1] > HUNG[1] - 0.04) & (p[:, 1] < HUNG[0] + 0.12)
+    held = 1.0 - (b.SW * np.isin(b.SI, idx)).sum(1)[trunk] / b.SW[trunk].sum(1)  # the share of each point the trunk holds
+    q = p[trunk]
+    mine = held > 0.5  # (the envelope read of what the trunk holds)
+    a = np.arctan2(q[:, 0], q[:, 2] - ROBE_Z)
+    r = np.hypot(q[:, 0], q[:, 2] - ROBE_Z)
+    ys, ts = np.arange(HUNG[1], HUNG[0] + 0.001, 0.02), np.radians(np.arange(-180, 180, 15))
+    yi = np.round((q[:, 1] - ys[0]) / 0.02).astype(int)  # (above and below the band, none: its rows read their own heights)
+    ti = np.round((a - ts[0]) / np.radians(15)).astype(int) % len(ts)
+    env = np.zeros((len(ys), len(ts)))
+    for i in range(len(ys)):
+        for j in range(len(ts)):
+            s = mine & (yi == i) & (np.abs(((a - ts[j] + np.pi) % (2 * np.pi)) - np.pi) < np.radians(15))
+            env[i, j] = np.percentile(r[s], 97) if s.sum() > 4 else np.nan
+    env = np.where(np.isnan(env), np.nanmean(env, 1, keepdims=True), env)
+    env = (np.roll(env, 1, 1) + 2 * env + np.roll(env, -1, 1)) / 4  # (smoothed round)
+    line = env[0] + (env[-1] - env[0]) * ((ys - ys[0]) / (ys[-1] - ys[0]))[:, None]
+    ease = _smooth(HUNG[1], HUNG[1] + 0.12, ys) * _smooth(HUNG[0] + 0.1, HUNG[0] - 0.08, ys)
+    want = np.maximum(env, line) + HUNG[2] * ease[:, None]
+    # each point out by its height's and angle's share, read between the rows and the columns, eased off above and below the band
+    fy = np.clip((q[:, 1] - ys[0]) / 0.02, 0, len(ys) - 1.001)
+    ft = ((a - ts[0]) / np.radians(15)) % len(ts)
+    i0, j0 = fy.astype(int), ft.astype(int) % len(ts)
+    u, v = fy - i0, ft - ft.astype(int)
+    grow = want / env
+    g = ((1 - u) * (1 - v) * grow[i0, j0] + (1 - u) * v * grow[i0, (j0 + 1) % len(ts)] + u * (1 - v) * grow[i0 + 1, j0]
+         + u * v * grow[i0 + 1, (j0 + 1) % len(ts)])
+    g = 1.0 + (g - 1.0) * _smooth(HUNG[1] - 0.04, HUNG[1], q[:, 1]) * _smooth(HUNG[0] + 0.12, HUNG[0] - 0.02, q[:, 1]) * held
+    q[:, 0] *= g
+    q[:, 2] = ROBE_Z + (q[:, 2] - ROBE_Z) * g
+    p[trunk] = q
+
+
+SLEEVE = 0.022, 0.03  # how far the sleeves stand off the arm at the elbow, and at the cuff
+
+
+def _sleeves(b):
+    """The sleeves let out (Tripo made them cling to a thin arm): each point of the arm out from the bones' line by more from the
+    shoulder to the cuff, which stops at the wrist."""
+    p = b.P
+    for s, m in (('L', 1.0), ('R', -1.0)):
+        sh, el, wr, kn = (np.array([m * J[k][0], J[k][1], J[k][2]]) for k in ('shoulder', 'elbow', 'wrist', 'knuckle'))
+        arm = b.owned(*(f'{s}_{n}' for n in ('Upperarm', 'UpperarmTwist01', 'UpperarmTwist02', 'Forearm', 'ForearmTwist01',
+                                             'ForearmTwist02', 'ElbowShareBone', 'Hand')))
+        q = p[arm]
+        hand = (kn - wr) / np.linalg.norm(kn - wr)
+        cuff = _smooth(0.0, -0.025, (q - wr) @ hand)
+        feet, ramps = [], []
+        for a, c, d0, d1 in ((sh, el, SLEEVE[0] * 0.6, SLEEVE[0]), (el, wr, SLEEVE[0], SLEEVE[1])):
+            d = c - a
+            t = np.clip((q - a) @ d / (d @ d), 0.0, 1.0)
+            feet.append(a + np.outer(t, d))
+            ramps.append((d0 + (d1 - d0) * t) * (_smooth(0.0, 0.3, t) if a is sh else 1.0))
+        bend = (el - sh) / np.linalg.norm(el - sh) + (wr - el) / np.linalg.norm(wr - el)
+        w = _smooth(-0.04, 0.04, (q - el) @ (bend / np.linalg.norm(bend)))  # the forearm's share, eased across the elbow
+        axis = feet[0] * (1 - w)[:, None] + feet[1] * w[:, None]
+        out = ramps[0] * (1 - w) + ramps[1] * w
+        away = (q - axis) / np.maximum(np.linalg.norm(q - axis, axis=1), 1e-6)[:, None]
+        p[arm] = q + away * (out * cuff)[:, None]
 
 
 class Messenger(tripo.Fitted):
@@ -168,8 +241,8 @@ def clay():
     return c
 
 
-TRUNK = {'hips': (0.86, 0.16), 'spine': (None, 0.145), 'chest': (None, 0.14)}  # each trunk bone's capsule: from how low, how broad (the
-# robe's half breadth measured on the body: 0.165 m at the hips, 0.145 at the waist, 0.13 to 0.145 at the chest); the hips' carried
+TRUNK = {'hips': (0.86, 0.16), 'spine': (None, 0.15), 'chest': (None, 0.15)}  # each trunk bone's capsule: from how low, how broad (the
+# robe's half breadth measured on the body, hung loose: 0.165 m at the hips, 0.15 to 0.16 at the waist and the chest); the hips' carried
 # down over the robe at the thighs, as the clay body's was
 
 
@@ -232,8 +305,9 @@ FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's t
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
-CARRY = {'hips': (0.0, 0.0, 0.0), 'hips_rot': (0.0, 0.0, 0.0), 'spine': (0.0, 0.0, 0.0), 'chest': (0.0, 0.0, 0.0), 'neck': (0.0, 0.0, 0.0),
-         'head': (0.0, 0.0, 0.0), 'jaw': (0.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 0.0), 'clavR': (0.0, 0.0, 0.0)}  # upright and still, as made
+CARRY = {'hips': (0.0, 0.0, 0.0), 'hips_rot': (0.0, 0.0, 0.0), 'spine': (0.0, 0.0, 0.0), 'chest': (1.0, 0.0, 0.0), 'neck': (2.0, 0.0, 0.0),
+         'head': (-3.0, 0.0, 0.0), 'jaw': (0.0, 0.0, 0.0), 'clavL': (0.0, 0.0, -2.0), 'clavR': (0.0, 0.0, 2.0)}  # upright and still: the
+# clay body's carriage (the chest a degree forward, the neck on, the regard level), the shoulders let down a little
 
 _RIGS = {}
 
@@ -248,8 +322,8 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.11, -0.575, 0.04), 'R': (-0.11, -0.575, 0.04)}  # each wrist from its shoulder: the arms hanging straight at his sides, the
-# hands clear of the robe, which Tripo made full at the hips (bent at the elbow, they bowed out and the hands hooked in at his hips)
+HANG = {'L': (0.08, -0.575, 0.05), 'R': (-0.08, -0.575, 0.05)}  # each wrist from its shoulder: the arms hanging straight at his sides, the
+# loose sleeves at rest on the robe's sides, the hands a little before the hips (bent at the elbow, they bowed out and the hands hooked in)
 
 
 def base(sk, mod=None, hang=True):
@@ -258,7 +332,7 @@ def base(sk, mod=None, hang=True):
     b = rig(sk).rest()
     b['elbowL'], b['elbowR'] = (0.8, 0.0, -0.6), (-0.8, 0.0, -0.6)
     b['wristL'], b['wristR'] = (4.0, 0.0, 0.0), (4.0, 0.0, 0.0)
-    b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (8.0,), (8.0,), (6.0,), (6.0,)
+    b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (10.0,), (10.0,), (6.0,), (6.0,)
     b['footL'], b['footR'] = np.array([0.11, J['ankle'][1], J['ankle'][2]]), np.array([-0.11, J['ankle'][1], J['ankle'][2]])
     b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
     b['footL_rot'], b['footR_rot'] = (0.0, -5.0, 0.0), (0.0, 5.0, 0.0)

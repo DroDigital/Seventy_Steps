@@ -90,10 +90,10 @@ def _turn_carriage(u, ch, swing):
 turn = gaitkit.turn('turn', 50, 0.8, {'L': 0.0, 'R': 0.5}, _turn_carriage, lift=0.05)
 
 # struck, he gives a little and no more: no flinch of the face
-hurt_front = gaitkit.flinch('hurt_front', 22, 4, hips=(0.0, 0.0, -0.03), spine=(-2, 0, 0), chest=(-5, 0, 0), head=(-4, 0, 0), hangL=(0.0, 0.03, -0.02), hangR=(0.0, 0.03, -0.02))
-hurt_back = gaitkit.flinch('hurt_back', 22, 4, hips=(0.0, 0.0, 0.03), spine=(3, 0, 0), chest=(5, 0, 0), head=(3, 0, 0), hangL=(0.0, 0.02, 0.03), hangR=(0.0, 0.02, 0.03))
-hurt_left = gaitkit.flinch('hurt_left', 22, 4, hips=(-0.02, 0.0, 0.0), hips_rot=(0, -2, 2), chest=(0, -5, 4), head=(0, -5, 3), hangL=(0.03, 0.03, 0.0))
-hurt_right = gaitkit.flinch('hurt_right', 22, 4, hips=(0.02, 0.0, 0.0), hips_rot=(0, 2, -2), chest=(0, 5, -4), head=(0, 5, -3), hangR=(-0.03, 0.03, 0.0))
+hurt_front = gaitkit.flinch('hurt_front', 22, 4, hips=(0.0, 0.0, -0.03), spine=(-2, 0, 0), chest=(-5, 0, 0), head=(-4, 0, 0), hangL=(0.03, 0.03, -0.02), hangR=(-0.03, 0.03, -0.02))
+hurt_back = gaitkit.flinch('hurt_back', 22, 4, hips=(0.0, 0.0, 0.03), spine=(3, 0, 0), chest=(5, 0, 0), head=(3, 0, 0), hangL=(0.03, 0.02, 0.03), hangR=(-0.03, 0.02, 0.03))
+hurt_left = gaitkit.flinch('hurt_left', 22, 4, hips=(-0.02, 0.0, 0.0), hips_rot=(0, -2, 2), chest=(0, -5, 4), head=(0, -5, 3), hangL=(0.05, 0.03, 0.0), hangR=(-0.03, 0.02, 0.0))
+hurt_right = gaitkit.flinch('hurt_right', 22, 4, hips=(0.02, 0.0, 0.0), hips_rot=(0, 2, -2), chest=(0, 5, -4), head=(0, 5, -3), hangL=(0.03, 0.02, 0.0), hangR=(-0.05, 0.03, 0.0))
 
 
 def pointing(mod, sk, b, rest, at):
@@ -159,9 +159,9 @@ def stagger(sk, mod):
     rest = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), hangL=hl, hangR=hr)
     c.key(0, **rest)
     c.key(6, ease='out', hips=(0.0, 0.0, -0.08), hips_rot=(-5, 2, 1), spine=(-4, 0, 0), chest=(-8, 3, -2), neck=(-3, 0, 0), head=(-6, 3, -2),
-          hangL=hl + [0.06, 0.16, 0.06], hangR=hr + [-0.06, 0.18, 0.06])
+          hangL=hl + [0.09, 0.16, 0.06], hangR=hr + [-0.09, 0.18, 0.06])
     c.key(14, ease='smooth', hips=(0.0, 0.0, -0.08), hips_rot=(-4, 3, 1), spine=(-3, 0, 0), chest=(-6, 4, -2), neck=(-2, 1, 0), head=(-4, 4, -2),
-          hangL=hl + [0.04, 0.12, 0.05], hangR=hr + [-0.04, 0.12, 0.05])
+          hangL=hl + [0.08, 0.12, 0.05], hangR=hr + [-0.08, 0.12, 0.05])
     c.key(f, ease='smooth', **rest)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
         c.plant(a, 0, f)

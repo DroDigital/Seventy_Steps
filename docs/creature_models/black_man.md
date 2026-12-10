@@ -191,23 +191,34 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
    tier's 90).
 4. **His ears pressed to the skull** (`EARS`): by the moon a tall crown over ears standing out at the eyes' band read as a bowler hat
    and its brim; what stood past the skull's breadth above them keeps 30% of itself.
-5. **His arms hung straight and wider** (`HANG`, the hands open, `curl` 8°): bent at the elbow, as the clay body's were, they bowed out
-   and the hands hooked in at his hips, and the robe Tripo made full at the hips took the hands 6 cm. **The hips lowered** in the walk
-   (1.5 cm) and the run (4 cm), and **held low** in the choke and the seize (not lifted as he holds the throat): Tripo's legs are 2 cm
-   shorter, and the feet could not reach the ground. Never a blow's number or frame.
+5. **His arms hung straight and close** (`HANG`, the hands open, `curl` 10°): bent at the elbow, as the clay body's were, they
+   bowed out and the hands hooked in at his hips; hung straight, the loose sleeves come down by the robe's sides and the hands a little
+   before the hips, touching the skirts (amended 2026-12-10: at first they hung a hand's breadth wide of a robe Tripo made full at the
+   hips, a stiff stance; 3 cm closer still and the hands sank into the skirts). Where a blow's hips sink or turn, or a flinch or the
+   stagger throws the trunk, the hands are carried a little further out between the blow's first key and its last.
+   His **carriage** is the clay body's again (the chest a degree forward, the neck on, the regard level) and the shoulders let down 2°.
+   **The hips lowered** in the walk (1.5 cm) and the run (4 cm), and **held low** in the choke and the seize (not lifted as he holds
+   the throat): Tripo's legs are 2 cm shorter, and the feet could not reach the ground. Never a blow's number or frame.
 6. **The page** (`black_man_paint.py`): Tripo's colour found again on the baked mesh, its lightness kept but its hue dropped for the
    sheet's cold, dead black (`SKIN` for the head, neck and hands, a shade darker than `ROBE`), half its mottling kept (`FLAT`; the
    face's still less, its painted sockets read as a band), shaded by its occlusion (the face's hollows half as deep), and its mean
    brought to the painted frames' (`MATTER`). No scan is used.
 
-**Proof**: `build.py` writes 1,721,912 bytes (594,774 gzipped; 23,800 triangles over three levels, 45 bones, 18 clips, one 1024 px
-page, 336 texels to the metre), no warnings. `check.py`: clean; nothing passes through his own body on any clip (the deepest touch
-0.7 cm, his hands meeting at the throat in the choke and the seize; the robe pressed 4.5 cm by the left foot on one frame of the run,
-brief and unseen in play); every striking point within its hit sphere on every active frame (at the worst 9 cm from the sphere's
-surface, the strike's back of the hand, 15 allowed); no bone turns more than 44° between two frames (the left forearm, as his hands
-go in at the throat). `hurt_bake`: 27 capsules, 13 clips, 1,821 keys. **His balance** (`BALANCE_WRITE=1 npm run audit`,
-docs/BALANCE.md): the bot at his standing fells him in 85 s, taking 611 (0.62 of its lives), where the clay body took 82 s and 585;
-at the cap 17 s. His numbers are as they were.
+7. **The robe let out** (amended 2026-12-10; `_hang`, `_sleeves`): Tripo made it cling, an hourglass at the waist and sleeves tight on
+   a thin arm. Between the armpits (1.42 m) and the hips each side of the trunk is let out to the straight line from the one to the
+   other and 1.4 cm more off the breast and the back, eased at both ends and by the share of each point the trunk holds (Tripo gave
+   some of the robe's sides to the thighs, and the arms' points under the armpits); the sleeves stand off the arm by 1.3 cm at the
+   shoulder, 2.2 at the elbow and 3 at the cuff, which stops at the wrist (the arm's two lines eased into each other across the elbow,
+   so nothing folds there). The trunk's capsules follow it (`TRUNK`: 0.15 m at the waist and the chest).
+
+**Proof** (rebuilt 2026-12-10 with the robe let out and the arms brought in): `build.py` writes 1,738,628 bytes (614,496 gzipped;
+23,800 triangles over three levels, 45 bones, 18 clips, one 1024 px page, 333 texels to the metre), no warnings. `check.py`: clean;
+nothing passes through his own body on any clip (the deepest touch 0.8 cm, his hands meeting at the throat in the choke and the
+seize, and a hand at the hip in the stagger; the hands rest on the robe's skirts 2.8 cm in at his standing, and the robe is pressed
+4 cm by the left foot on one frame of the run, brief and unseen in play); every striking point within its hit sphere on every
+active frame (at the worst 9 cm from the sphere's surface, the strike's back of the hand, 15 allowed). `hurt_bake`: 27 capsules,
+13 clips, 1,816 keys. **His balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): the bot at his standing fells him in
+85 s, taking 611 (0.62 of its lives), where the clay body took 82 s and 585; at the cap 17 s. His numbers are as they were.
 
 By the moon and by the lantern, four sides and the two quarters (the model at the left, its sprite at the right):
 ![turn by the moon](black_man_tripo_turn_moon.png)
@@ -219,8 +230,8 @@ acts (the draw's point at frame 50, the regard at 52, his phase's point at 30; t
 ![his acts](black_man_tripo_acts.png)
 
 **What falls short**: Tripo's face is gaunter than "small, regular features": sunken cheeks and deep sockets, a corpse's more than a
-mask's, though still and closed-mouthed; the robe clings at the breast and the sleeves, where the tale's is shapeless; his arms now hang
-a hand's breadth wide of the robe, a stiffer stance than the clay body's; as the clay body, he is a near-black silhouette under the moon,
-his features lost at play distance; the page uses 31% of its area (Tripo's charts are many and small); the file is 3% larger than the
-clay body's (but 27% smaller gzipped); the bot's fight with him is 3 s longer than with the clay body, the leaner body struck as
+mask's, though still and closed-mouthed; the robe, let out by hand, still shows Tripo's folds and the breast's shape under it at the
+lantern; at his standing his hands rest 2.8 cm into the robe's skirts (cloth may be pressed 4), seen only up close; as the clay body,
+he is a near-black silhouette under the moon, his features lost at play distance; the page uses 33% of its area (Tripo's charts are many and small); the file is 4% larger than the
+clay body's (but 25% smaller gzipped); the bot's fight with him is 3 s longer than with the clay body, the leaner body struck as
 it is drawn.

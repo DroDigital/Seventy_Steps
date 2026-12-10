@@ -100,13 +100,13 @@ def blackman_strike(sk, mod):
     rest = carried(b)
     c.key(0, **rest)
     start = polar(110, 0.7, 1.32)
-    drawn = dict(rest, hips=(0.0, -0.06, 0.0), hips_rot=(0, -3, 0), spine=(0, -8, 0), chest=(-2, -16, 2), head=(0, 10, 0), elbowR=(-0.8, 0.3, -0.4), handL=b['handL'] + [0.02, 0.04, 0.04])
+    drawn = dict(rest, hips=(0.0, -0.06, 0.0), hips_rot=(0, -3, 0), spine=(0, -8, 0), chest=(-2, -16, 2), head=(0, 10, 0), elbowR=(-0.8, 0.3, -0.4), handL=b['handL'] + [0.06, 0.04, 0.04])
     c.key(h0 - 12, ease='smooth', **place(mod, sk, drawn, 'R', 'backR', start))  # the long arm drawn back out at his right
 
     def body(go):
         turn = -10 + 60 * go
         return dict(rest, hips=(0.0, -0.06, 0.03 * go), hips_rot=(2 * go, turn * 0.3, 0), spine=(2 * go, turn * 0.3, 0), chest=(-2 + 5 * go, turn * 0.4, 2 - 4 * go),
-                    head=(0, 10 - 16 * go, 0), elbowR=(-0.8 + 0.6 * go, 0.3 - 0.6 * go, -0.4 + 0.6 * go), handL=b['handL'] + [0.02 + 0.02 * go, 0.04, 0.04 - 0.1 * go])
+                    head=(0, 10 - 16 * go, 0), elbowR=(-0.8 + 0.6 * go, 0.3 - 0.6 * go, -0.4 + 0.6 * go), handL=b['handL'] + [0.06 + 0.02 * go, 0.04, 0.04 - 0.1 * go])
     lead = 7
     prev = None
     for fr in range(h0 - lead, h1 + 1):
@@ -114,10 +114,12 @@ def blackman_strike(sk, mod):
         target = start + (within(hit, h0, 0.25) - start) * ease((fr - h0 + lead + 1) / (lead + 1)) if fr < h0 else within(hit, fr, 0.25)
         prev = place(mod, sk, body(go), 'R', 'backR', target, lean=0.3, within=0.3)
         c.key(fr, ease='linear', **prev)
-    c.key(h1 + 8, ease='out', **dict(prev, handL=b['handL'] + [0.04, 0.04, -0.08]))  # carried on across, held
+    c.key(h1 + 8, ease='out', **dict(prev, handL=b['handL'] + [0.08, 0.04, -0.08]))  # carried on across, held (the left hand
+    # out from the robe as the hips sink and turn, 2026-12-10)
     back = place(mod, sk, dict(rest, hips=(0.0, -0.04, 0.0), hips_rot=(0, 10, 0), chest=(1, 14, 0), elbowR=(-0.8, -0.2, 0.4)), 'R', 'palmR', [0.0, 1.12, 0.56])
     c.key(h1 + 18, ease='smooth', **back)  # brought back round before him, the arm well out from his body
-    c.key(f - 14, ease='smooth', **dict(rest, hips=(0.0, -0.03, 0.0), hips_rot=(0, 4, 0), chest=(1, 6, 0), handR=b['handR'] + [0.02, 0.08, 0.22]))
+    c.key(f - 14, ease='smooth', **dict(rest, hips=(0.0, -0.03, 0.0), hips_rot=(0, 4, 0), chest=(1, 6, 0), handR=b['handR'] + [0.02, 0.08, 0.22],
+                                       handL=b['handL'] + [0.04, 0.02, 0.0]))
     c.key(f, ease='smooth', **rest)
     for a in ('heelL', 'ballL', 'heelR', 'ballR'):
         c.plant(a, 0, f)
@@ -139,7 +141,8 @@ def blackman_stride(sk, mod):
                 elbowL=(0.9, -0.3, -0.2), elbowR=(-0.9, -0.3, -0.2))
     reach = place(mod, sk, lean, 'R', 'palmR', [-0.2, 1.18, 0.6])
     reach = place(mod, sk, reach, 'L', 'palmL', [0.2, 1.18, 0.6])
-    c.key(w0 - 4, ease='smooth', **dict(rest, hips=(0.0, -0.04, 0.0), chest=(3, 0, 0)))
+    c.key(w0 - 4, ease='smooth', **dict(rest, hips=(0.0, -0.04, 0.0), chest=(3, 0, 0), handL=b['handL'] + [0.04, 0.02, 0.03],
+                                          handR=b['handR'] + [-0.04, 0.02, 0.03]))  # (the hands out from the robe as the hips sink)
     c.key(h0 - 2, ease='smooth', **reach)  # the long hands up before him as he comes
     c.key(h1, ease='linear', **reach)
     c.key(h1 + 14, ease='smooth', **dict(rest, hips=(0.0, -0.02, 0.0), handL=b['handL'] + [0.02, 0.08, 0.08], handR=b['handR'] + [-0.02, 0.08, 0.08]))
