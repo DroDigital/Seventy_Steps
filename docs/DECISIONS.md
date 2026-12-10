@@ -2314,3 +2314,11 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   rags removed (`the_outsider_rags.py`). Its hands hang 3.5 to 4.5 cm wider than the clay body's (the trousers are baggier), and the
   phase, rake, backhand, lurch and stumble have hand keys mended where a hand met the new body; no blow's number or frame changed.
   One-frame touches under 2.5 cm (the lurch, backhand, phase and a flinch) are left, judged unseen in play.
+- 2026-12-10, the Hound remade with Tripo (the list's ninth and last; docs/creature_models/the_hound.md, "Remade with Tripo"): the
+  first generation was kept, though it is more bare skeleton than the sheet's hide sunk between the ribs. Tripo rigs no four-legged,
+  winged body, so it keeps the clay body's 42 bones by their names, their joints laid on the new body, and is skinned by region
+  (`the_hound_body.py`); the web along its flanks goes to the spine and chest, not the wing's root, or the ribs tore with the wing.
+  The hand-made wings (`the_hound_wings.py`) are removed; the fingers fold in the web's plane, not by yaw (the hindmost swung into the
+  back). The reared paws stand 10 cm further ahead (`FORE`), the walk's forefeet step a little earlier and the gallop's hind feet 8 cm
+  wider, so no paw meets another or the chest; no blow's number or frame changed. One-frame touches of the rakes' paws at the jaw
+  (2.2 cm) are left, judged unseen in play.

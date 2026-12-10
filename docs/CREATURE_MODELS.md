@@ -170,6 +170,13 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   no longer made by hand), its hues swung to the sheet's grey-green, the arms hung wider of baggier trousers, and five clips mended
   where a hand met the new body (the phase, rake, backhand, lurch, stumble). Its sheet, "Remade with Tripo", has the prompt, the
   tasks, the pictures and what falls short.
+- **The Hound remade with Tripo** (2026-12-10, the list's ninth and last): a skeletal winged hound, a long skull with tall ears and
+  open reddened jaws, the jade on a dark band at its throat, two bat wings raised high, a long whip of a tail, on a 42-bone skeleton
+  of our own fitted to it (each wing on five bones), at a horror's budget; its clips, strike frames, parts, anchors, bones' names and
+  data kept. One generation. Grown to its 1.60 m and centred, skinned by region, the web along its flanks given to the trunk, a jaw
+  under the gape, the hand-made wings removed (its web is Tripo's), its fingers folded in the web's plane, its reared paws held 10 cm
+  further ahead, the walk retimed and the gallop's hind feet wider. Its sheet, "Remade with Tripo", has the prompt, the tasks, the
+  pictures and what falls short.
 
 ## Brief (holds for every phase)
 

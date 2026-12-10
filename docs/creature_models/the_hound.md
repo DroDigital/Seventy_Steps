@@ -5,6 +5,10 @@ horror drawn as a body, a winged dog on four legs and two bat's arms. Its files:
 body and its wings, its clips, blows, fall and page), its blows' data in `src/data/bossMovesFirst.ts` (`by` and `from`), its death's
 in `src/data/bossDeathsWaking.ts`, read on its body by `src/render/shaders/deathModel.ts`.
 
+> **Remade with Tripo (2026-12-10).** Its body, page and clips are new, on a skeleton of our own fitted to Tripo's body ("Remade with
+> Tripo" below); its wings are Tripo's, not made by hand (`the_hound_wings.py` is gone). What follows is the sheet as built on
+> 2026-12-02 to 12-04; where it names the clay body, its hand-made wings or its sizes, that section stands over it.
+
 ## The tale, the sprite and the model
 
 **The tale's words** ("The Hound", written 1922, Weird Tales, February 1924):
@@ -189,3 +193,83 @@ Whether its wings read as the frames' do: by moonlight the model's web is dark a
 sprite's raised wings are the larger mark (the block-out). The tale's "web-wings" are dark, and I kept them so. Whether the rakes'
 rearing reads at play distance from behind it: from the side and the three-quarter view it does. The motion in the hand, and its
 bay and footfalls by ear.
+
+## Remade with Tripo (2026-12-10)
+
+Asked for: the creatures remade with Tripo AI, one at a time (docs/CREATURE_MODELS.md, "Where it stands"), the list's ninth and last.
+Only the model and its animations are new; its data (blows, numbers, lines, sounds, capsule), clip names, strike frames, part and
+anchor names (`mouth`, `clawL` and `clawR`, `wristL` and `wristR`, the amulet's, the wings' and the tail's) and its 42 bones' names,
+tale words and look stand as they were. The clay body's sections above stay as they were, under the note at the top.
+
+**The prompt** (Tripo text to model, family `hd`, `v3.5-20261108`, textured (standard), face limit 150,000), from the tale's words and
+the sheet's look:
+
+> The Hound of H. P. Lovecraft's tale "The Hound": a dead, fleshless monstrosity risen from a churchyard, a winged hound, a sphinx
+> with a semi-canine face, with phosphorescent sockets and sharp ensanguined fangs, its claws and teeth sharpened on centuries of
+> corpses, flying on accursed bat-like web-wings. Full body, symmetric, standing square on all four long thin legs, the legs a little
+> apart, the head carried forward and a little low on a long neck, the long jaws a little open. A great gaunt starved dog stripped
+> near to the bone: dry, tight, leathery hide sunk deep between every rib of a deep barrelled ribcage, the spine's knuckles standing
+> in a row along the back, the belly drawn up to nothing, the hip bones and shoulder blades jutting, the legs bare bone and sinew, the
+> forepaws and hind paws on their toes with long dark hooked claws. A long narrow skull of a head, the skin drawn onto the bone, tall
+> pointed ears, deep black empty eye sockets, a long muzzle with lips rotted back from long ivory fangs reddened with blood at the
+> gums. Two great bat wings growing from the shoulders, spread wide open to both sides and raised high, each a long bony arm with a
+> hooked claw at the wrist and three long fingers spreading a thin torn leathery web, scalloped between the fingertips, the wings' web
+> dull mauve-brown, darker at the trailing edge. A long thin whip of a tail held out straight behind. A dark band round the throat
+> with a small carved green jade amulet hanging from it. The hide the dry tan-grey of old bone, paler on top, dark and faintly red in
+> the hollows between the ribs. Grim, realistic horror, a frightening dead thing, not cartoon.
+
+Negative prompt: `cartoon, cute, comic, caricature, chibi, toy, puppy, fluffy, fur, mane, feathers, feathered wings, healthy dog, fat,
+muscular, saddle, armour, collar spikes, horns, rider, glowing body, smiling, extra legs, extra heads, extra wings, wings folded, base,
+pedestal, ground plane`.
+
+**The candidate** (one generation): `s12-the_hound-a` (task `01a26146-b759-7db0-ac86-1d441b8fe306`, model
+`01a26147-e487-7b74-bc66-421b79c63985`): **kept**. A skeletal winged hound: a long skull with tall ears, the jaws open on reddened
+fangs, the jade on a dark band at the throat, two bat wings raised high, each with a wrist claw and three fingers, a long whip of a
+tail; grim, nothing comic. Judged by Tripo's preview and a turn of the raw mesh. Exported as glb (`s12-the_hound-a-glb`, task
+`01a26148-395b-72a0-85c9-e411811d687c`), not rigged by Tripo: a four-legged, two-winged body is not one of its rigs.
+
+**What I changed by hand** (the body is Tripo's, decimated by our own welded decimation, `mesh_ops.py`, to 14,000 / 6,800 / 3,000
+triangles, a horror's budget; never Tripo's Smart Mesh):
+
+1. **Grown to 1.60 m** at its wing tips (2.0 m nose to tail, the muzzle at 1.2 m) and moved 0.8 cm to its centre (`DX`).
+2. **Its own skeleton** (`the_hound.py`, `J`): the clay body's 42 bones by their names, their joints laid on Tripo's body (the
+   wrist at the carpus), each wing on five bones (the root from the shoulder, the arm, three fingers), the amulet kin to jaw and
+   chest. Its points skinned by region (`the_hound_body.py`, `_regions`): the amulet, the ears, each wing, the forelegs short of the
+   ribs, the hind legs, the tail, the head and neck, the trunk; the paws widened near the ground so the toes' claws are the paws'.
+3. **The web along its flanks** given half to the spine and half to the chest, so that the wing's root does not drag the ribs; the
+   **jaw** under the gape line (`_jaw`).
+4. **The hand-made wings removed** (`the_hound_wings.py`, `EXTRA_TRIS`): the web is Tripo's. Its fingers fold in the web's own plane
+   (`the_hound_kit.py`, `_folds`), each by its share of the angle between it and the arm; folded by yaw, the hindmost swung into the
+   back.
+5. **Clips mended for the body**, never a blow's number or frame: the reared paws held 10 cm further ahead (`FORE`, the rakes, the
+   rear, its end), clear of a chest that stands further forward; the walk's forefeet a little earlier in the stride (0.18 and 0.68
+   of it), the gallop's hind feet 8 cm wider and its wings lifted higher, so a hind paw no longer meets a fore and the web no back.
+6. **The page** (`the_hound_paint.py`): Tripo's colour found again on the baked mesh, toned toward the sheet's tan-grey of old bone
+   (`MATTER`), the jade kept its green, the sockets darkened and a green glint laid in each (the phosphorescent sockets). No scan is
+   used.
+
+**Proof**: `build.py` writes 2,012,468 bytes (912,683 gzipped; 23,800 triangles over three levels, 42 bones, 22 clips, one 1024 px
+page, 30% of it used), no warnings. `check.py`: clean; nothing passes through its own body on any clip (the deepest touches, each on
+one frame and judged unseen in play: 2.2 cm, the right fore at the jaw in the first rake; 2.1 cm, the left in the second; the walk
+0.7 cm, the gallop 1.0); every striking point within its hit sphere on every active frame. `hurt_bake`: 41 capsules, 17 clips, 5,584
+keys. **Its balance** (`BALANCE_WRITE=1 npm run audit`, docs/BALANCE.md): the bot at its standing fells it in 44 s, not 50,
+taking 388, not 410 (0.48 of its lives, not 0.50): its blows are struck from its data, but its hurt capsules are the new body's, and
+the bot's blows find them a little sooner. Its numbers are as they were.
+
+By the moon and by the lantern, the front, its left, behind, its right and the two quarters (the model at the left, its sprite at
+the right):
+![turn by the moon](the_hound_tripo_turn_moon.png)
+![turn by the lantern](the_hound_tripo_turn_lantern.png)
+
+Its eight blows with a sphere at the frames they strike on, with the fight's volumes, one row each: the snap, the second snap, the
+worry, the two rakes, the third maul, the pounce and the wings:
+![its blows](the_hound_tripo_strike.png)
+
+Its acts: the arrival's howl (frames 10, 30, 60) and the phase's bay (8, 24, 50), the head thrown up, the walk (0, 12, 24) and the
+gallop (0, 6, 12) from its left; the last row the dive at the frames it strikes on (56, 61, 66), with its volumes:
+![its acts](the_hound_tripo_acts.png)
+
+**What falls short**: Tripo made it more bare skeleton than hide (the sheet asked for hide sunk between the ribs: the ribs, legs and
+skull are bone); its two wings are not each other's mirror (each side has its own joints); its legs are longer than the clay body's
+and its muzzle carried at 1.2 m, not 1.05; by the moon it reads as pale bone beside its green sprite; the page uses 30% of its area
+(Tripo's charts are many and small); the file is 12% larger than the clay body's (11% gzipped).

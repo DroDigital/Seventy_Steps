@@ -13,11 +13,13 @@ import os
 import numpy as np
 
 from biped_blow import point
-from rig import qrot
+from rig import qmat, qrot, quat
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['the_hound']
 
+FORE = 0.1  # how much further ahead the Tripo body's chest stands than the clay body's (its front at 0.5 m, the clay's at 0.41): a paw
+# held before it, reared, is held this much further ahead (2026-12-10)
 TRUNK = ('hips', 'hips_rot', 'spine', 'chest', 'neck', 'head', 'jaw')
 TAILS = tuple(f'tail{i}' for i in range(1, 7))
 
@@ -45,10 +47,40 @@ def wings(lift=0.0, sweep=0.0, reach=0.0, fan=0.0, twist=0.0, right=None):
     along the arm (- spreads them), `twist` turns the web's face."""
     def one(lift, sweep, reach, fan, twist, s):
         m = 1.0 if s == 'L' else -1.0
-        return {f'wing{s}1': (reach * 0.5, m * sweep, m * lift), f'wing{s}2': (reach * 0.5, m * sweep * 0.3, m * twist),
-                f'wing{s}3': (0.0, m * fan * 0.6, 0.0), f'wing{s}4': (0.0, m * fan * 0.9, 0.0), f'wing{s}5': (0.0, m * fan * 1.1, 0.0)}
+        out = {f'wing{s}1': (reach * 0.5, m * sweep, m * lift), f'wing{s}2': (reach * 0.5, m * sweep * 0.3, m * twist)}
+        axis, shares = _folds()[s]
+        for k, share in enumerate(shares):
+            out[f'wing{s}{3 + k}'] = yxz(quat(axis, fan * share))
+        return out
     r = right or (lift, sweep, reach, fan, twist)
     return {**one(lift, sweep, reach, fan, twist, 'L'), **one(*r, 'R')}
+
+
+_FOLDS = {}
+
+
+def _folds():
+    """Each wing's fold (2026-12-10, the Tripo body): the fingers close in the plane of their own web, about its normal, toward the
+    forearm, each by its share of `fan` (100 lays it along the forearm); the web's rear finger hangs down, so a yaw swung it into the back."""
+    if not _FOLDS:
+        import the_hound as body
+        for s in 'LR':
+            f, w = body.side(s), body.J[s]
+            wrist, elbow = np.asarray(f(w['wrist'])), np.asarray(f(w['elbow']))
+            tips = [np.asarray(f(t)) - wrist for t in w['tips']]
+            n = np.cross(tips[0], tips[2])
+            n /= np.linalg.norm(n)
+            back = (elbow - wrist) / np.linalg.norm(elbow - wrist)
+            shares = [np.degrees(np.arccos(np.clip(t @ back / np.linalg.norm(t), -1, 1))) / 100.0 for t in tips]
+            _FOLDS[s] = (n, shares)
+    return _FOLDS
+
+
+def yxz(q):
+    """The game's 'YXZ' angles (rig.euler) of the turn `q`, in degrees."""
+    m = qmat(q)
+    x = np.degrees(np.arcsin(np.clip(-m[1, 2], -1.0, 1.0)))
+    return (x, float(np.degrees(np.arctan2(m[0, 2], m[2, 2]))), float(np.degrees(np.arctan2(m[1, 0], m[1, 1]))))
 
 
 def bite(mod, sk, keys, target, head=0.4):
@@ -91,7 +123,7 @@ def claw(mod, sk, keys, s, target, anchor=None):
     return out
 
 
-def tucked(mod, sk, keys, s, drop=0.12, ahead=0.22, out=0.07):
+def tucked(mod, sk, keys, s, drop=0.12, ahead=0.22 + FORE, out=0.07):
     """`keys` with the `s` forepaw folded and held up before its own shoulder, out a little to its side, wherever the trunk has carried
     the shoulder (a paw held off the ground, clear of the chest a reared body stands it against)."""
     from keykit import Channels

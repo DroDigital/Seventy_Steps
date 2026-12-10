@@ -93,3 +93,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   sheet's tale words (text to model, task 01a2604f-1792-7743-a0d2-69b70cc379bf; rigged by Tripo, task
   01a26050-d518-7657-a3cf-5cbd49ea6c0b). Centred, decimated, its jacket's skirts given to their three tails, a jaw added, its hues swung to
   the sheet's grey-green, animated in this repository (docs/creature_models/the_outsider.md, "Remade with Tripo").
+- `the_hound.s7m` (remade 2026-12-10; it was made in code before): body generated with Tripo AI on the author's account from its
+  sheet's tale words (text to model, task 01a26146-b759-7db0-ac86-1d441b8fe306; not rigged by Tripo: its skeleton is this
+  repository's). Centred, decimated, skinned to its own 42 bones, a jaw added, its hues toned to old bone and its sockets lit green,
+  animated in this repository (docs/creature_models/the_hound.md, "Remade with Tripo").

@@ -14,7 +14,7 @@ import numpy as np
 from biped_blow import centre, ease
 from keykit import Clip
 
-from the_hound_kit import GAME, base, bite, carried, reachable, wings
+from the_hound_kit import FORE, GAME, base, bite, carried, reachable, wings
 
 REAR = dict(hips=(0.0, 0.02, 0.16), hips_rot=(-30, 0, 0), spine=(4, 0, 0), chest=(4, 0, 0), neck=(26, 0, 0), head=(8, 0, 0), jaw=(10, 0, 0))  # up on its hind legs
 
@@ -25,8 +25,8 @@ ELBOWS = dict(elbowL=np.array([0.6, 0.1, -0.8]), elbowR=np.array([-0.6, 0.1, -0.
 def reared(b, **more):
     """Up on its hind legs, the forepaws drawn up before its chest, the wings thrown wide for its balance (the painted attack frame)."""
     out = dict(carried(b), **REAR, **wings(lift=-22, sweep=-6, fan=-10))
-    out['handL'] = np.array([0.15, 0.82, 0.62])
-    out['handR'] = np.array([-0.15, 0.82, 0.62])
+    out['handL'] = np.array([0.15, 0.82, 0.62 + FORE])
+    out['handR'] = np.array([-0.15, 0.82, 0.62 + FORE])
     out['handL_rot'] = out['handR_rot'] = (60.0, 0.0, 0.0)
     out['elbowL'], out['elbowR'] = np.array([0.3, -0.8, -0.5]), np.array([-0.3, -0.8, -0.5])  # (reared, the elbows down: no flip as a paw crosses)
     out['tail1'], out['tail2'] = (-24.0, 0.0, 0.0), (-8.0, 0.0, 0.0)  # (raised clear of the hind legs as the trunk turns)

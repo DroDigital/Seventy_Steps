@@ -109,6 +109,10 @@ New work adds its line here, not to CLAUDE.md.
   right shin and foot drawn forward onto the left's mirror, and its points skinned by region to the biped kit's skeleton fitted to it
   (`_regions`; the jaw under the open mouth, `_jaw`); `exham_troglodyte.py` keeps the joints, anchors, the carriage that tips its
   feet flat (`FLAT`) and where their prints lie for the gait (`PRINTS`).
+- `tools/creatures/creatures/the_hound_body.py` (2026-12-10): the Hound's Tripo body (a winged skeletal hound), grown and centred,
+  its points skinned by region to its own 42-bone skeleton (`_regions`: the amulet, the ears, each wing on its five bones, the legs,
+  the tail, the head, the trunk), the web along its flanks given to the spine and chest, the jaw under the gape (`_jaw`);
+  `the_hound.py` keeps the joints, anchors and skeleton (`the_hound_wings.py`, the hand-made wings, is gone).
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her

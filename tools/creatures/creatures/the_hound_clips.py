@@ -70,7 +70,7 @@ def idle(sk, mod):
     return c
 
 
-def gait(name, frames, stride, duty, phases, lifts, life, fold=(60, 50)):
+def gait(name, frames, stride, duty, phases, lifts, life, fold=(60, 50), wide=0.0):
     """Four feet through a cycle: `phases` when each lands, `lifts` how high the fore and hind swing."""
     def make(sk, mod):
         b = base(sk, mod)
@@ -85,7 +85,7 @@ def gait(name, frames, stride, duty, phases, lifts, life, fold=(60, 50)):
                 ch['hand' + side + '_rot'] = (fold[0] * sin(pi * s), 0.0, 0.0)  # the paw folds under as it is carried
                 ch['clav' + side] = (-22.0 * dz / max(half, 1e-6), 0.0, 0.0)  # the shoulder blade swings with its paw: a dog's reach is its scapula's
                 dz, dy, s = step(u - phases['foot' + side], duty, half, lifts[1])
-                ch['foot' + side] = np.asarray(b['foot' + side], float) + [0.0, dy, dz]
+                ch['foot' + side] = np.asarray(b['foot' + side], float) + [wide * (1.0 if side == 'L' else -1.0), dy, dz]
                 ch['foot' + side + '_rot'] = (fold[1] * sin(pi * s), 0.0, 0.0)
             life(u, ch)
         c.layer(limbs)
@@ -126,13 +126,15 @@ def _run_life(u, ch):
     ch.add('jaw', (12.0, 0.0, 0.0))
     ch.add('earL', (24.0, 0.0, 0.0))
     ch.add('earR', (22.0, 0.0, 0.0))  # the ears laid back
-    for k, v in wings(lift=10.0 + 6.0 * sin(a), sweep=30.0, fan=40.0, reach=-6.0).items():  # swept back and half shut, beating a little
+    for k, v in wings(lift=18.0 + 6.0 * sin(a), sweep=30.0, fan=40.0, reach=-6.0).items():  # swept back and half shut, beating a little (lift 18, not 10: the rear finger's tip clears the thigh)
         ch.add(k, v)
     tail_wave(ch, a, 5.0, lift=10.0)
 
 
-walk = gait('walk', 48, 0.95, 0.64, {'footL': 0.0, 'handL': 0.24, 'footR': 0.5, 'handR': 0.74}, (0.11, 0.1), _walk_life)
-run = gait('run', 18, 1.7, 0.32, {'footL': 0.0, 'footR': 0.1, 'handL': 0.42, 'handR': 0.52}, (0.16, 0.18), _run_life, fold=(70, 60))
+# (2026-12-10, the Tripo body on a shorter base: in the walk the forepaws lift a little sooner, 0.18 after the hind where they were 0.24, so a
+# hind paw coming up does not meet the one still down; in the gallop the hind feet come up 8 cm wider, beside the fore)
+walk = gait('walk', 48, 0.95, 0.64, {'footL': 0.0, 'handL': 0.18, 'footR': 0.5, 'handR': 0.68}, (0.11, 0.1), _walk_life)
+run = gait('run', 18, 1.7, 0.32, {'footL': 0.0, 'footR': 0.1, 'handL': 0.42, 'handR': 0.52}, (0.16, 0.18), _run_life, fold=(70, 60), wide=0.08)
 
 
 def turn(sk, mod):

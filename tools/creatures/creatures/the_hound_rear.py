@@ -16,7 +16,7 @@ from biped_blow import centre, ease
 from keykit import Clip
 
 from the_hound_blows import ELBOWS, reared
-from the_hound_kit import GAME, base, carried, claw, reachable, tucked, wings
+from the_hound_kit import FORE, GAME, base, carried, claw, reachable, tucked, wings
 
 
 def _rake(name, s, start):
@@ -55,7 +55,7 @@ def _rake(name, s, start):
             target = centre(hit, fr) + [0.0, 0.04, 0.0] if fr >= h0 else np.array([0.55 * m_, 1.22, 0.4]) * (1 - (fr - h0 + 5) / 5) + (centre(hit, h0) * (fr - h0 + 5) / 5)
             prev = claw(mod, sk, keys, s, target)
             c.key(fr, ease='linear', **prev)
-        over = dict(prev, **{f'hand{s}': np.array([-0.5 * m_, 1.12, 0.72]), f'elbow{s}': np.array([0.6 * m_, -0.5, 0.4])})
+        over = dict(prev, **{f'hand{s}': np.array([-0.5 * m_, 1.12, 0.72 + FORE]), f'elbow{s}': np.array([0.6 * m_, -0.5, 0.4])})
         c.key(h1 + 3, ease='smooth', **over)  # carried back up over the other paw, not through it
         c.key(f, ease='smooth', **_after(b, s, mod, sk))
         for a in ('footL', 'footR'):
@@ -69,7 +69,7 @@ def _after(b, s, mod=None, sk=None):
     """Where a rake of the `s` paw ends: still reared, the paw carried through across its body."""
     m_ = 1.0 if s == 'L' else -1.0
     out = reared(b, hips_rot=(-26, -14 * m_, 0), spine=(4, -6 * m_, 0), chest=(4, -12 * m_, 0), neck=(24, 8 * m_, 0), jaw=(18, 0, 0))
-    out[f'hand{s}'] = np.array([-0.12 * m_, 0.86, 0.74])  # (to the middle and well ahead of the chest: carried further across, the next rake drew it back through the body)
+    out[f'hand{s}'] = np.array([-0.12 * m_, 0.86, 0.74 + FORE])  # (to the middle and well ahead of the chest: carried further across, the next rake drew it back through the body)
     out[f'elbow{s}'] = np.array([0.6 * m_, -0.5, 0.4])  # (the elbow out to its own side and forward: the forearm runs before the chest, not into it)
     return out if mod is None else tucked(mod, sk, out, 'L' if s == 'R' else 'R')
 
