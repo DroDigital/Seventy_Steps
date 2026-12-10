@@ -113,3 +113,18 @@ export function unpackExplored(o: Record<string, string> | undefined): Explored 
   }
   return ex;
 }
+
+/** Adds every cell seen in `from` into `into`, preserving what `into` already holds. */
+export function mergeExplored(into: Explored, from: Explored): void {
+  for (const r of REGIONS) {
+    const src = from.get(r.id);
+    if (!src) continue;
+    const dst = cellsFor(into, r);
+    for (let i = 0; i < dst.length && i < src.length; i++) if (src[i]) dst[i] = 1;
+  }
+}
+
+/** Marks every cell of region `r` as seen. */
+export function revealRegion(ex: Explored, r: RegionDef): void {
+  cellsFor(ex, r).fill(1);
+}

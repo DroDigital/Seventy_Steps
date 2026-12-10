@@ -37,6 +37,7 @@ import { spawnDrop } from './spawn';
 import { carryForward, GAME_VERSION, newerSave, SAVE_VERSION } from './saveVersion';
 import { JOURNEY_BALANCE_VERSION } from '../data/ngPlusTuning';
 import { balanceBackupKey, keepBalanceBackup } from './balanceMigration';
+import { NG_ATLAS_KEPT, restoreLegacyNgAtlas } from './cycles';
 
 export const SAVE_KEY = 'lovecraft-souls-like/save';
 const VERSION = SAVE_VERSION; // 2: the world doubled in size (playtest round 1), so a version 1 position means nothing now; 3: the Witch House's stages; older and newer: saveVersion.ts
@@ -277,6 +278,7 @@ export function applySave(g: Game, s: SaveData): void {
   const was = s.levels ?? { vigour: ((s.upgrades.vigour ?? 0) * 20) / LEVELS.vigour.hp!, endurance: ((s.upgrades.endurance ?? 0) * 15) / LEVELS.endurance.stamina!, might: 0 }; // an older save's insight upgrades (20 health, 15 stamina a level) as the levels nearest them
   for (const k of LEVEL_IDS) g.player.levels[k] = clampInt(was[k] ?? 0, 0, LEVELS[k].max);
   g.player.cycle = clampInt(s.cycle ?? 0, 0, NEW_GAME_PLUS.most); // before the world fills
+  if (g.player.cycle > 0 && !ow.told.has(NG_ATLAS_KEPT)) restoreLegacyNgAtlas(g); // a NG+ run begun before maps and signs carried over
   applyLevels(g);
   g.player.arms = ['cane', ...new Set((s.arms ?? []).filter((id): id is WeaponId => isWeapon(id) && id !== 'cane'))];
   if (!equip(g, s.weapon ?? 'cane')) equip(g, 'cane');

@@ -101,7 +101,7 @@ export const EN_PAGES = {
   'end.plusBegin': 'Begin journey {n}.',
   'end.plusCarry': 'Restart the story with your levels, weapons and upgrades, gun, stones, mind upgrades, Reagent capacity, Echoes and difficulty.',
   'end.plusScale': 'Ordinary foes grow stronger by region. Boss health and damage grow on later journeys; boss health does not scale with your level. NG+ scaling and rewards stop increasing at NG+7.',
-  'end.plusReset': 'The world, quests and bosses reset. Previously opened boss entrances, hints, endings and achievements remain. The current save slot and its backups are cleared to begin the new journey.',
+  'end.plusReset': 'The world, quests and bosses reset. Previously explored maps, lit Elder Signs, opened boss entrances, hints, endings and achievements remain. The current save slot and its backups are cleared to begin the new journey.',
   'end.plusButton': 'Start New Game+',
   'end.freshTitle': 'START A NEW GAME?',
   'end.freshLine': 'Begin a fresh first journey without your current character’s levels, equipment or progress. Your ending and achievement records remain.',

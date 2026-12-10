@@ -94,7 +94,7 @@ export const ES_PAGES: Readonly<Record<PageKey, string>> = {
   'end.plusBegin': 'Empieza el viaje {n}.',
   'end.plusCarry': 'Reinicia la historia con tus niveles, armas y mejoras, revólver, piedras, mejoras de la mente, capacidad de Reactivo, Ecos y dificultad.',
   'end.plusScale': 'Los enemigos comunes se hacen más fuertes según la región. La salud y el daño de los jefes crecen en los viajes siguientes; la salud de los jefes no depende de tu nivel. El aumento y las recompensas de NG+ dejan de crecer en NG+7.',
-  'end.plusReset': 'El mundo, las misiones y los jefes se reinician. Las entradas de jefe ya abiertas, las pistas, los finales y los logros se conservan. La ranura de guardado actual y sus copias se borran para empezar el nuevo viaje.',
+  'end.plusReset': 'El mundo, las misiones y los jefes se reinician. Los mapas ya explorados, los Signos Arcanos encendidos, las entradas de jefe ya abiertas, las pistas, los finales y los logros se conservan. La ranura de guardado actual y sus copias se borran para empezar el nuevo viaje.',
   'end.plusButton': 'Empezar Nueva Partida+',
   'end.freshTitle': '¿EMPEZAR UNA PARTIDA NUEVA?',
   'end.freshLine': 'Empieza un primer viaje desde cero sin los niveles, el equipo ni el progreso de tu personaje actual. Tus registros de finales y logros se conservan.',

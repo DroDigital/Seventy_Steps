@@ -94,7 +94,7 @@ export const DE_PAGES: Readonly<Record<PageKey, string>> = {
   'end.plusBegin': 'Beginnt Reise {n}.',
   'end.plusCarry': 'Beginnt die Geschichte neu mit euren Stufen, Waffen und Verbesserungen, Revolver, Steinen, Verbesserungen des Geistes, Reagenzvorrat, Echos und Schwierigkeit.',
   'end.plusScale': 'Gewöhnliche Gegner werden nach Gegend stärker. Leben und Schaden der Bosse wachsen auf späteren Reisen; das Leben der Bosse richtet sich nicht nach eurer Stufe. Steigerung und Belohnungen von NG+ wachsen ab NG+7 nicht mehr.',
-  'end.plusReset': 'Welt, Aufgaben und Bosse beginnen von vorn. Bereits geöffnete Bosseingänge, Hinweise, Enden und Errungenschaften bleiben. Der jetzige Speicherplatz und seine Sicherungen werden für die neue Reise geleert.',
+  'end.plusReset': 'Welt, Aufgaben und Bosse beginnen von vorn. Bereits erkundete Karten, entzündete Älteste Zeichen, geöffnete Bosseingänge, Hinweise, Enden und Errungenschaften bleiben. Der jetzige Speicherplatz und seine Sicherungen werden für die neue Reise geleert.',
   'end.plusButton': 'Neues Spiel+ beginnen',
   'end.freshTitle': 'EIN NEUES SPIEL BEGINNEN?',
   'end.freshLine': 'Beginnt eine frische erste Reise ohne die Stufen, Ausrüstung und den Fortschritt eurer jetzigen Figur. Eure Aufzeichnungen der Enden und Errungenschaften bleiben.',
