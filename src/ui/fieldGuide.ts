@@ -22,7 +22,7 @@ export const hintText = (id: HintId): string => fill(t(`hint.${id}` as Key));
 /** The tab's body: a line to open for each hint given, filed by what it is about. */
 export function fieldGuideBody(body: HTMLElement, g: Game, show: (p: Page) => void, back: Page): void {
   const have = given(g);
-  el(body, 'div', `${have.length} of ${HINT_IDS.length} given`, `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;padding:0 14px 8px`);
+  el(body, 'div', t('guide.progress', { n: have.length, of: HINT_IDS.length }), `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;padding:0 14px 8px`);
   if (!have.length) el(body, 'div', t('guide.note'), `color:${INK}9e;font-style:italic;padding:4px 14px`);
   for (const group of GUIDE_GROUPS) {
     const some = have.filter((id) => GUIDE[id].group === group);

@@ -5,7 +5,7 @@ import type { MapKey } from './en';
 export const ES_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.you': 'Tú',
   'mapkey.sign': 'Signo Arcano',
-  'mapkey.signHint': 'descansa aquí; haz clic para viajar, desde cualquier reino que muestre el mapa',
+  'mapkey.signHint': 'descansa aquí o selecciónalo para viajar desde cualquier reino que aparezca en el mapa',
   'mapkey.unlit': 'Signo apagado',
   'mapkey.unlitHint': 'acércate para encenderlo',
   'mapkey.gate': 'Puerta',
@@ -23,7 +23,7 @@ export const ES_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.lead': 'La historia lleva aquí',
   'mapkey.leadHint': 'una flecha en el borde lo señala',
   'mapkey.marker': 'Tus marcadores',
-  'mapkey.markerHint': 'clic derecho, F o Y pone uno, o quita el que señala; el minimapa apunta a cada uno',
+  'mapkey.markerHint': 'haz clic derecho o pulsa F o Y para colocar o quitar un marcador. El minimapa señala cada uno.',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Apuntar / cambiar',
   'maphint.pan': 'Desplazar',
@@ -53,7 +53,7 @@ export const ES_MAP: Readonly<Record<MapKey, string>> = {
   'mark.den': 'Una guarida',
   'mark.sign': 'Signo Arcano',
   'mark.unlit': 'Un Signo Arcano, apagado',
-  'mark.signNote': 'Un lugar para descansar. Haz clic para elegirlo como destino',
+  'mark.signNote': 'Descansa aquí o selecciona este signo para viajar rápido',
   'mark.unlitNote': 'Acércate para encenderlo',
   'mark.gate': 'Puerta',
   'mark.gateNote': 'Entra en ella para cruzarla',
@@ -76,5 +76,5 @@ export const ES_MAP: Readonly<Record<MapKey, string>> = {
   'mark.echo': 'Tus Ecos perdidos',
   'mark.echoNote': 'Camina sobre ellos para recuperarlos',
   'mark.marker': 'Tu marcador',
-  'mark.markerNote': 'Haz clic derecho, o pulsa F, para quitarlo',
+  'mark.markerNote': 'Haz clic derecho en el marcador o apunta a él y pulsa F o Y para quitarlo',
 };

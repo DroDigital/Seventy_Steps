@@ -6,7 +6,7 @@
 export const EN_MAP = {
   'mapkey.you': 'You',
   'mapkey.sign': 'Elder Sign',
-  'mapkey.signHint': 'rest here; click it to travel, from any realm the map shows',
+  'mapkey.signHint': 'rest here or select it to travel from any realm shown on the map',
   'mapkey.unlit': 'Unlit sign',
   'mapkey.unlitHint': 'walk up to it to light it',
   'mapkey.gate': 'Gate',
@@ -24,7 +24,7 @@ export const EN_MAP = {
   'mapkey.lead': 'Story leads here',
   'mapkey.leadHint': 'an arrow at the edge points to it',
   'mapkey.marker': 'Your markers',
-  'mapkey.markerHint': 'right-click, F or Y sets one, or removes the one it is on; the minimap points to each',
+  'mapkey.markerHint': 'right-click or press F or Y to place or remove a marker. The minimap points to each one.',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Aim / switch',
   'maphint.pan': 'Pan',
@@ -54,7 +54,7 @@ export const EN_MAP = {
   'mark.den': 'A den',
   'mark.sign': 'Elder Sign',
   'mark.unlit': 'An Elder Sign, unlit',
-  'mark.signNote': 'A place to rest. Click to choose it for a journey',
+  'mark.signNote': 'Rest here or select this sign for fast travel',
   'mark.unlitNote': 'Walk up to it to light it',
   'mark.gate': 'Gate',
   'mark.gateNote': 'Walk into it to pass through',
@@ -77,7 +77,7 @@ export const EN_MAP = {
   'mark.echo': 'Your lost Echoes',
   'mark.echoNote': 'Walk over them to take them back',
   'mark.marker': 'Your marker',
-  'mark.markerNote': 'Right-click it, or press F, to remove it',
+  'mark.markerNote': 'Right-click the marker, or aim at it and press F or Y, to remove it',
 } as const satisfies Record<string, string>;
 
 export type MapKey = keyof typeof EN_MAP;

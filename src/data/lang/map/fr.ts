@@ -5,7 +5,7 @@ import type { MapKey } from './en';
 export const FR_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.you': 'Vous',
   'mapkey.sign': 'Signe des Anciens',
-  'mapkey.signHint': 'reposez-vous ici ; cliquez-le pour voyager, depuis tout royaume que montre la carte',
+  'mapkey.signHint': 'reposez-vous ici ou sélectionnez ce signe pour voyager depuis tout royaume affiché sur la carte',
   'mapkey.unlit': 'Signe éteint',
   'mapkey.unlitHint': 'approchez-vous pour l’allumer',
   'mapkey.gate': 'Porte',
@@ -23,7 +23,7 @@ export const FR_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.lead': 'L’histoire mène ici',
   'mapkey.leadHint': 'une flèche au bord la désigne',
   'mapkey.marker': 'Vos repères',
-  'mapkey.markerHint': 'clic droit, F ou Y en pose un, ou retire celui qu’il vise ; la mini-carte désigne chacun',
+  'mapkey.markerHint': 'clic droit, F ou Y pour poser ou retirer un repère. La minicarte les indique tous.',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Viser / changer',
   'maphint.pan': 'Déplacer',
@@ -53,7 +53,7 @@ export const FR_MAP: Readonly<Record<MapKey, string>> = {
   'mark.den': 'Un repaire',
   'mark.sign': 'Signe des Anciens',
   'mark.unlit': 'Un Signe des Anciens, éteint',
-  'mark.signNote': 'Un lieu de repos. Cliquez pour le choisir comme destination',
+  'mark.signNote': 'Reposez-vous ici ou sélectionnez ce signe pour voyager rapidement',
   'mark.unlitNote': 'Approchez-vous pour l’allumer',
   'mark.gate': 'Porte',
   'mark.gateNote': 'Entrez-y pour la franchir',
@@ -76,5 +76,5 @@ export const FR_MAP: Readonly<Record<MapKey, string>> = {
   'mark.echo': 'Vos Échos perdus',
   'mark.echoNote': 'Marchez dessus pour les reprendre',
   'mark.marker': 'Votre repère',
-  'mark.markerNote': 'Clic droit dessus, ou F, pour le retirer',
+  'mark.markerNote': 'Faites un clic droit sur le repère ou visez-le et appuyez sur F ou Y pour le retirer',
 };

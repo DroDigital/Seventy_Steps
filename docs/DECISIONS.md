@@ -1206,3 +1206,5 @@ Tests: `tests/runLatch.test.ts`, `tests/bindings.test.ts`, `tests/settings.test.
 
 
 - The Unslop pass checked English player-facing copy against the game rules. Matching menu, respawn, quest and bestiary text also appears in German, Spanish and French.
+
+- The interface copy pass uses the current checkpoint, travel, reinforcement and co-op rules in the guidance. The pause ledger labels loaded and spare rounds, and the Field Guide’s progress count follows the selected language.

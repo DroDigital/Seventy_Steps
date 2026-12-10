@@ -107,7 +107,9 @@ export function renderPauseLedger(parent: HTMLElement, d: PauseLedger): HTMLElem
   };
   miniBar(t('sign.body'), `${d.hp} / ${d.hpMax}`, (100 * d.hp) / d.hpMax, d.hp / d.hpMax < 0.35 ? '#e06955' : BLOOD);
   miniBar(t('sign.mind'), `${t(`mind.${d.band}` as Key)} ${d.sanity}`, (100 * d.sanity) / SANITY.max, BAND_COLOURS[d.band]);
-  el(box, 'div', `${t('hud.reagent')} ${d.reagent}/${d.reagentMax}  ·  ${t('mind.laudanum', { n: d.laudanum })}  ·  ${d.ammo}/${GUN.chamber} (${d.rounds})`, `font-size:11px;font-weight:600;letter-spacing:1.2px;color:${INK}b0;margin-top:8px;font-variant-numeric:lining-nums tabular-nums`);
+  const supplies = `font-size:11px;font-weight:600;letter-spacing:1.2px;color:${INK}b0;font-variant-numeric:lining-nums tabular-nums`;
+  el(box, 'div', `${t('hud.reagent')} ${d.reagent}/${d.reagentMax}  ·  ${t('mind.laudanum', { n: d.laudanum })}`, `${supplies};margin-top:8px`);
+  el(box, 'div', t('arms.gun', { level: '', ammo: d.ammo, chamber: GUN.chamber, spare: d.rounds }), `${supplies};margin-top:3px`);
 
   el(box, 'div', '', `height:1px;margin:14px 0 11px 64px;background:linear-gradient(270deg,${ACCENT}48,transparent)`);
 
