@@ -12,6 +12,7 @@ import { owned, relicEffects, slotsOf, wear } from '../systems/relics';
 import { chips } from './menuChips';
 import { button, el, footer, heading, title, type Page } from './menuKit';
 import { relicGlyph } from './relicGlyphs';
+import { tagInspect } from './signInspector';
 
 const NUMERALS = ['I', 'II', 'III'];
 
@@ -29,6 +30,18 @@ export function relicsTab(panel: HTMLElement, g: Game, pick: (slot: number) => v
     if (id) {
       effectChips(b, id);
       b.prepend(relicGlyph(id));
+      tagInspect(b, {
+        kicker: t('relic.title', { n: NUMERALS[slot]! }),
+        title: story(RELICS[id].name),
+        chips: relicEffects(id).map((e) => ({ text: e.text, tone: e.good ? 'good' : 'bad' })),
+        note: story(RELICS[id].note),
+      });
+    } else {
+      tagInspect(b, {
+        kicker: t('relic.title', { n: NUMERALS[slot]! }),
+        title: t('relic.empty'),
+        note: t('relic.nothingHere'),
+      });
     }
   });
   const kept = found.filter((id) => !slots.includes(id));

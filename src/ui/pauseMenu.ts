@@ -10,10 +10,13 @@ import { keyLayout } from '../core/bindings';
 import { lockJustAsked } from '../core/mouseLock';
 import { creditsPage } from './credits';
 import { price } from './menuChips';
+import { staggerReveal } from './menuFx';
 import { button, createScreen, el, footer, menuOpen, onPadStart, title, type Page } from './menuKit';
+import { ACCENT, BRIGHT } from './menuParts';
 import { saveNow } from './autosave';
 import { desktop } from './desktop';
 import { settingsPage } from './menuPages';
+import { renderPauseLedger, type PauseLedger } from './pauseLedger';
 import type { SettingId, Settings } from './settings';
 
 export interface PauseOptions {
@@ -27,6 +30,7 @@ export interface PauseOptions {
   news?: () => number; // how many weapons and relics found have not been looked at: a mark on Arms (round 60)
   achievements?: (back: () => void) => Page; // the achievements, earned or not (round 12)
   coop?: (back: () => void) => Page; // local co-op: call a companion, or send one home (2026-11-30, ui/coopPage.ts)
+  ledger?: () => PauseLedger | null; // investigator status shown on the right edge of the full-viewport pause split
   quit(): void;
   held?: () => boolean; // something has the screen (a cutscene, round 20): the pause menu keeps out of it
 }
@@ -41,7 +45,7 @@ const RESUME_MS = 1000; // how soon after the mouse was asked for (by any menu c
 const FOCUS_MS = 150; // a brief window-focus change is not leaving the game
 
 export function createPauseMenu(o: PauseOptions): PauseMenu {
-  const screen = createScreen(6, '#050506b3'); // the world shows through a little more than behind the others' dim (70% dark, not 87%): its vitals and minimap stay crisp, which a blur of it would take
+  const screen = createScreen(6, '#05050699'); // airy obsidian veil letting the center 3D scene breathe gently
   let retriedAt = -1e9;
   let locked = document.pointerLockElement !== null;
   let focusTimer: ReturnType<typeof setTimeout> | undefined;
@@ -63,28 +67,80 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
   const settingsHere = (): Page => settingsPage(o.settings, o.change, () => screen.show(main), o.saveKeys, 0);
   const main: Page = {
     back: resume,
+    get full() {
+      return !!o.ledger?.();
+    },
     build(p) {
-      title(p, t('pause.title'));
-      const list = el(p, 'div');
-      list.className = 'pause'; // centred lines, each on a plaque of its own (ui/menuParts.ts)
-      button(list, t('pause.resume'), resume);
-      const gap = (): void => void el(list, 'div', '', 'height:14px'); // the groups are told apart by space, not by faint rules
-      gap();
-      if (o.map) button(list, t('pause.map'), () => [screen.close(true), o.map!()]);
-      if (o.journal) button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg))));
-      if (o.arms) {
-        const b = button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg))));
-        if (o.news?.()) price(b, `${o.news()} ${t('pause.new')}`); // a find not yet looked at
+      const snap = o.ledger?.() ?? null;
+      if (!snap) {
+        // Centered fallback (arena or unit tests without ledger)
+        title(p, t('pause.title'));
+        const list = el(p, 'div');
+        list.className = 'pause';
+        button(list, t('pause.resume'), resume);
+        const gap = (): void => void el(list, 'div', '', 'height:12px');
+        gap();
+        if (o.map) button(list, t('pause.map'), () => [screen.close(true), o.map!()]);
+        if (o.journal) button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg))));
+        if (o.arms) {
+          const b = button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg))));
+          if (o.news?.()) price(b, `${o.news()} ${t('pause.new')}`);
+        }
+        if (o.achievements) button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main))));
+        if (o.coop) button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main))));
+        gap();
+        button(list, t('menu.settings'), () => screen.show(settingsHere()));
+        button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main))));
+        gap();
+        button(list, t('pause.quitTitle'), o.quit).classList.add('exit');
+        if (desktop) button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())).classList.add('exit');
+        footer(p, '');
+        return;
       }
-      if (o.achievements) button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main))));
-      if (o.coop) button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main))));
-      gap();
-      button(list, t('menu.settings'), () => screen.show(settingsHere()));
-      button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main))));
-      gap();
-      button(list, t('pause.quitTitle'), o.quit).classList.add('exit'); // the ways out are dimmer, and light ash-red when chosen
-      if (desktop) button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())).classList.add('exit'); // the shell only: a browser tab is closed by its own hand
-      footer(p, ''); // (no foot: the lines are what they say, and a menu is used by the keys and the mouse without a word of how; round 49)
+
+      // Full-viewport editorial split: left navigation column, open center 3D scene, right Investigator Dossier
+      const stage = el(p, 'div');
+      stage.className = 'pause-stage';
+      const left = el(stage, 'div');
+      left.className = 'pause-left';
+
+      // Left-anchored title directly crowning the navigation rail
+      const head = el(left, 'div', '', 'margin:0 0 22px 14px');
+      el(head, 'div', t('pause.title'), `font-size:26px;letter-spacing:8px;color:${BRIGHT};-webkit-text-stroke:.32px currentColor;text-shadow:0 1px 4px #000c,0 0 22px ${ACCENT}44`);
+      const rule = el(head, 'div', '', 'display:flex;align-items:center;gap:8px;margin-top:9px;width:214px');
+      el(rule, 'span', '', `width:5px;height:5px;transform:rotate(45deg);border:1px solid ${ACCENT}`);
+      el(rule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,${ACCENT}88,transparent)`);
+
+      const list = el(left, 'div');
+      list.className = 'pause-rail';
+      const rows: HTMLElement[] = [head];
+      const add = (b: HTMLButtonElement, cls = ''): HTMLButtonElement => {
+        if (cls) b.classList.add(cls);
+        rows.push(b);
+        return b;
+      };
+
+      add(button(list, t('pause.resume'), resume), 'primary');
+      const gap = (h = 16): void => void el(list, 'div', '', `height:${h}px`);
+      gap(18);
+      if (o.map) add(button(list, t('pause.map'), () => [screen.close(true), o.map!()]));
+      if (o.journal) add(button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg)))));
+      if (o.arms) {
+        const b = add(button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg)))));
+        const n = o.news?.() ?? 0;
+        if (n > 0) el(b, 'span', `${n} ${t('pause.new')}`).className = 'new-dot';
+      }
+      if (o.achievements) add(button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main)))));
+      if (o.coop) add(button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main)))));
+      gap(20);
+      add(button(list, t('menu.settings'), () => screen.show(settingsHere())), 'secondary');
+      add(button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main)))), 'secondary');
+      gap(22);
+      add(button(list, t('pause.quitTitle'), o.quit), 'exit');
+      if (desktop) add(button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())), 'exit');
+
+      const ledgerEl = renderPauseLedger(stage, snap);
+      staggerReveal([...rows, ledgerEl], 30, 26, 320);
     },
   };
   const pause = (): void => {

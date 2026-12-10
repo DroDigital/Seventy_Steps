@@ -6,6 +6,7 @@
  */
 
 import { ACCENT, BRIGHT, INK, el } from './menuParts';
+import { animateCount } from './menuFx';
 
 export interface Chip {
   text: string;
@@ -33,15 +34,24 @@ export interface Resource {
   hot?: boolean;
 }
 
+const lastValues = new WeakMap<HTMLElement, Map<string, number>>();
+
 /** The strip of what is carried, pinned over the page: a small name and a figure, the one spent here bright and underlined. */
 export function resources(panel: HTMLElement, list: readonly Resource[], lead = ''): HTMLElement {
-  const row = el(panel, 'div', '', 'display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 20px;margin:-6px 0 12px');
+  const prev = lastValues.get(panel) ?? new Map<string, number>();
+  lastValues.set(panel, prev);
+  const row = el(panel, 'div', '', 'display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 22px;margin:-6px 0 12px');
   row.dataset.pin = '';
-  if (lead) el(row, 'span', lead, `font-size:10px;letter-spacing:2px;color:${ACCENT}`);
+  if (lead) el(row, 'span', lead, `font-size:10.5px;font-weight:600;letter-spacing:2.2px;color:${ACCENT}`);
   for (const r of list) {
-    const one = el(row, 'span', '', `white-space:nowrap;${r.hot ? '' : 'opacity:.78'}`);
-    el(one, 'span', r.label, `margin-right:7px;font-size:10px;letter-spacing:2px;color:${r.hot ? ACCENT : INK}`);
-    el(one, 'span', String(r.value), `font-size:${r.hot ? 17 : 15}px;letter-spacing:.5px;color:${r.hot ? BRIGHT : INK};font-variant-numeric:lining-nums tabular-nums;${r.hot ? `border-bottom:1px solid ${ACCENT}` : ''}`);
+    const one = el(row, 'span', '', `white-space:nowrap;${r.hot ? '' : 'opacity:.84'}`);
+    el(one, 'span', r.label, `margin-right:7px;font-size:10.5px;font-weight:600;letter-spacing:1.8px;color:${r.hot ? ACCENT : INK}`);
+    const val = el(one, 'span', String(r.value), `font-size:${r.hot ? 17.5 : 15.5}px;font-weight:600;letter-spacing:.4px;color:${r.hot ? BRIGHT : INK};font-variant-numeric:lining-nums tabular-nums;${r.hot ? `border-bottom:1px solid ${ACCENT};text-shadow:0 0 10px ${ACCENT}66` : ''}`);
+    if (typeof r.value === 'number') {
+      const prior = prev.get(r.label);
+      if (prior !== undefined && prior !== r.value) animateCount(val, prior, r.value);
+      prev.set(r.label, r.value);
+    }
   }
   return row;
 }
