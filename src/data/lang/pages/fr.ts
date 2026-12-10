@@ -92,7 +92,7 @@ export const FR_PAGES: Readonly<Record<PageKey, string>> = {
   'end.plusTitle': 'COMMENCER UNE NOUVELLE PARTIE+ ?',
   'end.plusMax': 'Le prochain voyage est à la difficulté maximale de Nouvelle Partie+.',
   'end.plusBegin': 'Commencez le voyage {n}.',
-  'end.plusCarry': 'L’histoire recommence. Vous gardez vos niveaux, armes, renforcements et améliorations du revolver et de l’esprit. Vous conservez aussi vos pierres-étoiles, éclats, capacité de Réactif, Échos et difficulté.',
+  'end.plusCarry': 'L’histoire recommence. Vous gardez vos niveaux, armes, renforcements et améliorations du revolver et de l’esprit. Vous conservez aussi vos pierres-étoiles, éclats, reliques, souvenirs, capacité de Réactif, Échos et difficulté.',
   'end.plusScale': 'Les ennemis ordinaires se renforcent selon la région. La santé et les dégâts des boss augmentent aux voyages suivants ; la santé des boss ne suit pas votre niveau. La progression et les récompenses de NG+ cessent d’augmenter à NG+7.',
   'end.plusReset': 'Le monde, les quêtes et les boss sont réinitialisés. Les cartes déjà explorées, les Signes des Anciens allumés, les entrées de boss déjà ouvertes, les indices, les fins et les succès restent. L’emplacement de sauvegarde actuel et ses copies sont effacés pour commencer le nouveau voyage.',
   'end.plusButton': 'Commencer Nouvelle Partie+',

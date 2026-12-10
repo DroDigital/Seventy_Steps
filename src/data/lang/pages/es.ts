@@ -92,7 +92,7 @@ export const ES_PAGES: Readonly<Record<PageKey, string>> = {
   'end.plusTitle': '¿EMPEZAR NUEVA PARTIDA+?',
   'end.plusMax': 'El próximo viaje tiene la dificultad máxima de Nueva Partida+.',
   'end.plusBegin': 'Empieza el viaje {n}.',
-  'end.plusCarry': 'La historia empieza de nuevo. Conservas tus niveles, armas, refuerzos, mejoras del revólver y mejoras de la mente. También conservas las piedras estelares, los fragmentos, la capacidad de reactivo, los Ecos y la dificultad.',
+  'end.plusCarry': 'La historia empieza de nuevo. Conservas tus niveles, armas, refuerzos, mejoras del revólver y mejoras de la mente. También conservas las piedras estelares, los fragmentos, las reliquias, los recuerdos, la capacidad de reactivo, los Ecos y la dificultad.',
   'end.plusScale': 'Los enemigos comunes se hacen más fuertes según la región. La salud y el daño de los jefes crecen en los viajes siguientes; la salud de los jefes no depende de tu nivel. El aumento y las recompensas de NG+ dejan de crecer en NG+7.',
   'end.plusReset': 'El mundo, las misiones y los jefes se reinician. Los mapas ya explorados, los Signos Arcanos encendidos, las entradas de jefe ya abiertas, las pistas, los finales y los logros se conservan. La ranura de guardado actual y sus copias se borran para empezar el nuevo viaje.',
   'end.plusButton': 'Empezar Nueva Partida+',
