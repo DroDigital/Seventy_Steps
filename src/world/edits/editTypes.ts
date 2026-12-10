@@ -40,6 +40,8 @@ export interface PropPatch {
   h?: number;
   seed?: number;
   style?: HouseStyle;
+  form?: string;
+  tint?: readonly [number, number, number];
   look?: LookPatch;
 }
 
@@ -55,6 +57,8 @@ export interface PropSpec {
   yaw: number;
   seed: number;
   style?: HouseStyle;
+  form?: string;
+  tint?: readonly [number, number, number];
   piece?: string; // a set piece's id (data/models, data/setKits)
   look?: LookPatch;
 }
