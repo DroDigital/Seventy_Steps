@@ -101,3 +101,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2618d-9ef4-772a-b08c-9131b47e333a; rigged by Tripo, task 01a26190-50c6-7da6-ae13-206a6947c2a3). Decimated, re-skeletoned (the
   jaw by hand), its two dissimilar eyes and the burrow's earth repainted, animated in this repository
   (docs/creature_models/martense_degenerate.md).
+- `thousand_young.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a26210-1310-7086-ac39-8906ea45f9df; not rigged by Tripo: its skeleton is this repository's). Decimated, skinned to its own 38
+  bones, a jaw added under its slit maw, its hide taken to a wet black and its six pale spots laid again on the brow, animated in this
+  repository (docs/creature_models/thousand_young.md).

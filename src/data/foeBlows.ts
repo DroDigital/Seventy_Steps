@@ -229,6 +229,15 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     tomb_voice: mine('voice_in_the_tomb', 'plume', 'settle', 'ash', 'swirl'), // the voice welling up: the creature's own line, as it was drawn
     tomb_gases: mine('voice_in_the_tomb', 'plume', 'bloom', 'ash'), // the "effluence of miasmal gases": a wisp swelling out of the aperture, grey flecks (not the pale motes it had: nothing in it is lit)
   },
+  thousand_young: { // (2026-12-08, Phase 11)
+    young_snap: mine('thousand_young', 'jaws', 'snap', 'ichor'), // the hidden maw snapping shut, black spittle
+    young_lash: mine('thousand_young', 'lash', 'drag', 'ichor'), // the tentacles whipped wide, one stroke behind another
+    young_trample: mine('thousand_young', 'ripple', 'snap', 'dust'), // one cloven hoof slammed down: a ring in the earth
+    young_trample_2: mine('thousand_young', 'ripple', 'settle', 'dust'), // both hooves crashing down off the rear, the ground settling
+    young_charge: mine('thousand_young', 'dash', 'drag', 'dust'), // the low charge on its hooves, earth thrown up
+    young_ichor: mine('thousand_young', 'splat', 'settle', 'ichor'), // the black gout bursting where it falls and sinking
+    young_bleat: mine('thousand_young', 'swirl', 'bloom', 'none'), // the Goat's bray: a ring swelling out of the woods' dark
+  },
   being_from_beyond: { // (2026-12-02, Phase 3)
     being_devour: mine('being_from_beyond', 'splat', 'bloom', 'ichor'), // it closes over: a blot of its ink swelling where it falls
     being_quiver: mine('being_from_beyond', 'ripple', 'pulse', 'ichor'), // it quivers all round: a ring run out twice, as its jelly shakes

@@ -84,6 +84,15 @@ export const DE_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Er scharrt einen Klumpen aus seinem Bau und schleudert ihn hoch; er fällt, wo ihr standet. Ihr hört ihn graben: bleibt in Bewegung.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Er erstarrt und starrt, ein Auge blau, eines braun, und gibt keinen Laut. Brecht seinen Blick, oder schlagt ihn, wo er kauert.",
   },
+  thousand_young: { // (2026-12-08, Phase 11)
+    "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Seine stumpfe Front schnellt vor, und das verborgene Maul schnappt zu. Blockt es; es ist schnell, nicht schwer.",
+    "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Es stemmt sich auf alle vier Beine, und die Tentakel seines Rückens peitschen weit über seine Front. Tretet zurück, oder rollt darunter durch.",
+    "A cloven forefoot slams down, then it rears and crashes down on both. Guard the first; roll the second.": "Ein gespaltener Vorderhuf kracht nieder, dann bäumt es sich auf und stürzt auf beide herab. Blockt den ersten; rollt beim zweiten.",
+    "It rears after the first hoof and comes down on both, a breath late. Roll it, then strike its flank.": "Nach dem ersten Huf bäumt es sich auf und kommt auf beide herab, einen Atemzug später. Rollt, dann schlagt in seine Flanke.",
+    "Its brow drops, the tentacles lie back, and it charges on its hooves. Roll aside late, and it thunders past.": "Seine Stirn senkt sich, die Tentakel legen sich zurück, und es stürmt auf seinen Hufen heran. Rollt spät zur Seite, und es donnert vorbei.",
+    "It hunkers low and retches black ichor at you, which lies a while where it falls. Keep moving, and keep out of it.": "Es duckt sich tief und würgt euch einen schwarzen Schwall Ichor entgegen, der eine Weile liegt, wo er fällt. Bleibt in Bewegung, und meidet ihn.",
+    "It lifts its front, gapes and brays, the call of the Black Goat of the Woods. Get behind stone, or strike it quiet.": "Es hebt seine Front, reißt das Maul auf und blökt, der Ruf der Schwarzen Ziege der Wälder. Bringt Stein zwischen euch, oder schlagt es stumm.",
+  },
   winged_hybrid: {
     "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "Der lange nackte Hals schnellt vor, und der Hakenschnabel reißt einmal. Blockt ihn; er ist schnell, nicht schwer.",
     "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Er stemmt sich auf beiden Schwingen hoch und lässt sein ganzes Gewicht auf euch plumpsen. Rollt unter ihm hervor, wenn die Schwingen steigen.",

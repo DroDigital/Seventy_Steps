@@ -61,6 +61,18 @@ export const carrion = (): THREE.BufferGeometry =>
     ball(0.12, HOT, [0.18, 0.12, 0.72]),
   ]);
 
+/** The Thousand Young's retch (2026-12-08, Phase 11; invented, fitting): a black rubbery gout of ichor, a fold of it lapped over its head,
+ * one wet glint, strung out behind in thick drops. */
+export const ichor = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.75, DARK, [0, 0, 0.2], [1.05, 0.8, 1.25], BREATHE),
+    ball(0.38, BODY, [-0.25, 0.3, 0.45], [1.2, 0.6, 1], BREATHE),
+    ball(0.12, HOT, [0.22, 0.28, 0.72]),
+    ball(0.36, DARK, [0.05, -0.05, -0.6], [0.8, 0.75, 1.4], BREATHE),
+    ball(0.2, BODY, [-0.05, 0.02, -1.1]),
+    ball(0.12, DARK, [0.06, -0.04, -1.45]),
+  ]);
+
 /** Three bubbles of brine that cling, each with its glint. */
 export const bubbles = (): THREE.BufferGeometry =>
   solid([

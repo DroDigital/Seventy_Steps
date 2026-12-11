@@ -18,6 +18,7 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   dagon_priest: ['projectile', 'summon', 'roar'],
   winged_hybrid: ['grab', 'dive'], // (2026-12-07, Phase 10)
   martense_degenerate: ['bite', 'sweep', 'combo'], // (2026-12-08, Phase 11)
+  thousand_young: ['charge', 'bite', 'tentacle_burst'], // (2026-12-08, Phase 11)
 };
 
 /**
@@ -39,6 +40,7 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   dagon_priest: 3.1, // its bolt had 0.9 and a summons: its close blows are new, and light (decided 2026-12-07, §15)
   winged_hybrid: 4.55, // its grab and dive had 3 (2026-12-07, Phase 10: its sheet, as the Deep One's went from 2.3 to 4)
   martense_degenerate: 5.4, // its bite, sweep and chain of three had 5 (2026-12-08, Phase 11: its sheet; the drop and the clod are new jobs)
+  thousand_young: 4.7, // its charge, bite and burst had 3.6 (2026-12-08, Phase 11: its sheet, as the Deep One's 2.3 went to 4; the trample and the retch are new jobs)
 };
 
 /**

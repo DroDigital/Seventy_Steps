@@ -123,3 +123,123 @@ pale dots on the blunt front verified or painted by hand on the 256 px page. The
 
 Negative prompt: `bipedal, standing on two legs, tall tree monster, goat head, horns, fur, wool, antlers, deer, dog, bull, rhino,
 spider, crab, bright glowing neon eyes, colourful, green leaves, moss, cartoon, cute, toy, base, pedestal`
+
+## How it was made (Phase 11, 2026-12-10)
+
+**Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, the prompt and negative prompt above): both generations of the two
+allowed.
+
+- `s11-thousand_young-a-2026-12-10` (task `01a26191-be14-736f-99fc-165839557484`): a squat black beast with a bulldog's muzzle and
+  buck teeth; it read near-comic beside the sheet's "never cute or ridiculous", so it was set aside.
+- `s11-thousand_young-b-2026-12-10` (task `01a26210-1310-7086-ac39-8906ea45f9df`), **chosen**: a low, broad, wet black rubbery
+  quadruped on four thick legs, a blunt lipped front with the maw's slit low under it, pale spots on the brow and four ropy tentacles
+  on its back (two arching out over the flanks, two hooked forward over the brow). Not rigged by Tripo (its rig is a biped); exported
+  as glb and brought by `tripo_body.py thousand_young <glb> --ahead x` (0.82 m high, 1.0 m deep as made).
+
+**Changes by hand** (`tools/creatures/creatures/thousand_young*.py`):
+
+1. **The size**: grown so the inner tentacles' arch stands at 1.72 m (`GROWN`), the sheet's height; the shoulders then stand about
+   1.45 m, the body about 2.1 m from brow to rump.
+2. **The skeleton**: its own, 38 bones laid on the body (`thousand_young.py`): hips, spine, chest, head and a **jaw**; four legs of
+   four bones (shoulder blade, upper arm, forearm, hoof; thigh, shin, cannon, foot); four tentacles of four bones each.
+3. **The weights** by region (`thousand_young_body.py`): each tentacle, each leg, the blunt front and the trunk; a point is weighted
+   to the bones of its own region by how near it lies to each. The flanks are the trunk's alone (a swung leg does not drag them); the
+   shanks' inner faces below 0.36 m are their own legs' (the belly sags to 0.29 m between them but is never wider than 0.2 m); the
+   maw's lower lip and chin under the slit are the jaw's.
+4. **The page** (`thousand_young_paint.py`): Tripo's colours taken down to a wet black hide (no glow, a little shading in the folds),
+   the slit of the maw darkened, and six small pale spots laid in a curved row across the brow with a dark rim each, so the row reads
+   at the 256 px page.
+5. **The mesh**: Tripo's HD body collapsed by our own decimation (`mesh_ops.py`) to a standard enemy's budget, more texels to the head
+   and jaw (`DENSITY`).
+
+**Numbers**: 5,000 / 2,500 / 1,150 triangles over three levels; 38 bones; a 256 px page, 53 texels to the metre, every triangle 0.63
+to 1.78 of the median; 462,288 bytes; 17 clips; 1.72 m tall in its 1.76 m capsule. Its hurt shape is baked from the model
+(`hurt_bake.mjs thousand_young`: 35 capsules, 12 clips).
+
+**As built, the names differ from the table above**: the tentacles are the parts `tentacleL`, `tentacleR` (the two out over the
+flanks) and `curlL`, `curlR` (the two hooked over the brow), not `tent0`..`tent3`; their tips are the anchors `tipL`, `tipR`,
+`curlTipL`, `curlTipR` (and `tipMidL`, `tipMidR`, `curlTipMidL`, `curlTipMidR` a bone short of them); the hooves are the anchors
+`hoofFL`, `hoofFR`, `hoofBL`, `hoofBR` on the parts `foreL`, `foreR`, `hindL`, `hindR`; the eyes are `eye0`..`eye5`.
+
+## Clips
+
+`idle` (270 frames: the bulk heaving wetly, the front lowered to a scent on its left, the tentacles lifted as if tasting the air, all four writhing slowly), `walk` (56: a heavy four-beat
+walk, the bulk rolling over the legs), `run` (22: a lumbering gallop, the back folding as the hind come up behind the fore), `turn`
+(40), four hurts (20 each), `stagger` (34: rocked back, the tentacles thrashing), `death` (80: struck half up with the maw wide and the
+tentacles flung high, then the legs splay and it sinks onto its belly, a last twitch, held), and its seven blows. `guardBreak` and
+`parried` play `stagger` (`BORROWS`). Every clip keeps its hooves where they are set: the legs stand all but straight as made, so
+the bulk sinks on them as far as a hoof needs (`reachable`, at most 12 cm).
+
+## Its blows (as built)
+
+| move | frames | what it does | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `young_snap` | 43 | the shoulders bunched back (the tell), the maw gapes, then the blunt front darts in low and the maw snaps shut | reach 1.3 m, radius 0.42 m, at 0.74 m, 18 to 23 | `mouth`, `muzzle` | 17 cm inside |
+| `young_lash` | 76 | braced, the four tentacles coil high (the tell), then the bulk heaves forward and the right tentacle whips across its front from its right, the left on out to its left | reach 1.5 m, radius 0.8 m, at 1.3 m, arc 100..-100, 32 to 44 | the four tentacles' tips and the outer two's middles | 10 cm outside |
+| `young_trample` | 38 | the right forehoof lifted and held (the tell), then slammed down ahead, the bulk lunging after it | reach 1 m, radius 0.5 m, at 0.35 m, 24 to 30 | `hoofFR` | 4 cm outside |
+| `young_trample_2` | 73 | it rears on its hind legs, both forehooves high, and crashes down on both a breath late | reach 1.25 m, radius 0.75 m, at 0.35 m, 30 to 35 | `hoofFL`, `hoofFR` | 14 cm inside |
+| `young_charge` | 90 | the brow drops and the tentacles lie back, a forehoof scrapes the ground twice (the tell), then it gallops in with its brow low and is pulled up heavily | reach 1.2 m, radius 0.75 m, at 1.14 m, 34 to 52, carried 7 m | `brow`, `muzzle` | 29 cm inside |
+| `young_ichor` | 83 | it hunkers low and heaves (the tell), then lurches a step forward, the front up and the maw wide, and retches the gout | a lobbed gout of black ichor (`ichor`), loosed from `mouth` on 44, a pool of 1.3 m for 3 s | (`mouth`) | at the mouth |
+| `young_bleat` | 104 | the front lifted and the throat swelling (the tell), then the maw wide, the tentacles flung up and the head shaking as it brays | a call to the mind, 52 to 74 | (`mouth`) | none |
+
+**Blow changes** (from the library base each is built on, or from the paper's proposal; the author may overturn any):
+
+1. **(blow change)** `young_snap`: reach **1.3** (the bite's 1.1; at 1.15 with an arc straight ahead it was the ghoul's snap in shape,
+   `tests/bossMovesets.test.ts`), radius 0.42 (0.45), at 0.42 of its height (0.74 m, where the maw is), power 0.65 (0.9).
+2. **(blow change)** `young_lash`: windup and recovery 32 (the burst's 30), reach **1.5** and arc 100..-100 (2.2 and 120..-120: as far
+   as its tentacles reach), radius 0.8 (0.7), at 0.8 of its height (1.3 m), power 1.1 (1.2).
+3. **(blow change)** `young_trample`: reach **1.0**, its arc straight ahead ([0, 0]) and at 0.2 of its height (the combo's 1.3,
+   80..-60 and 0.6): the hoof slams where it lands; windup 24, recovery 8, power 0.55.
+4. **(blow change)** `young_trample_2`: windup 30 and recovery 38 (the combo's last 34 and 36), reach 1.25, radius 0.75 (1.5, 0.8),
+   lunge 0.9 (1.4), power 0.85 (1.5).
+5. **(blow change)** `young_charge`: windup 34 (30), recovery 38 (36), at **0.65** of its height (the charge's 0.5: where its lowered
+   brow is; at 0.5 it was the Rhan-Tegoth's throne charge in shape), radius 0.75 (0.8), carried 7 m (8), power 1.1 (1.5).
+6. **(blow change)** `young_ichor`: windup 44 (the spit's 32), its gout at **7 m/s** (9; at 8 it was the festival's retch in shape),
+   radius 0.32 (0.35), its pool **1.3 m** for 3 s (the paper's 1.1; the spit's 1.3 for 4 s), power 0.45 (0.7).
+7. **(blow change)** `young_bleat`: windup **52** (the roar's 24; at 46 it was the festival's shriek in shape), active 22 (12),
+   range 2.4 to 9 (0 to 12), sanity 0.35 (1).
+8. **(blow change)** the tips of the lash, the ichor and the bleat were shortened to stay under 120 characters
+   (`tests/deathNotes.test.ts`), their German, Spanish and French with them.
+
+Its total physical power is 4.7 (`WEIGHS`; its shared blows had 3.6).
+
+**Where it is struck**: its baked parts (35 capsules) lie on its drawn body on every frame of every clip. **Severed** (`SEVER`): a
+killing cut may take the head (the jaw with it), any of the four tentacles, or a leg.
+
+**Its sounds** (`creatureSounds.ts`, synthesized, no recorded voice): the beast's set it had, and now a sound for each blow: the maw's
+snap, the tentacles' whip, the hoof's thud and the rearing crash's boom, the charge, the retch (a wet heave in the throat as its tell)
+and the bray (a growl drawn in first).
+
+## Invented in the build (to the list above)
+
+5. **The staging of its idle**: the wet heave of the bulk, the front lowered to a scent, the tentacles lifted tasting the air.
+6. **Its death**: struck half up, the tentacles flung high, then sinking between its splayed legs onto its belly, a last twitch.
+7. **The lash's order**: the right tentacle whips across first, then the left, the bulk heaved forward into the stroke; the two curls
+   hooked over the brow are drawn back out of the outer tentacles' way.
+8. **The ichor's lurch**: a step forward with the front thrown up as the gout leaves the maw.
+9. **The charge's two scrapes** of the right forehoof, and the trample's held hoof, as tells.
+
+## Proof
+
+Photographed in the game (`tools/creature_shots.mjs`, 2026-12-11, from a scratch copy that does not press `h`), the model on the
+left, its old sprite on the right:
+
+![four sides and two quarters by moon](thousand_young_turn_moon.png)
+![the same by the investigator's lantern](thousand_young_turn_lantern.png)
+![each blow on a frame it strikes, with --volumes: its baked parts (green) and the game's hit sphere (red): snap 21, lash 38, trample 27, trample_2 33, charge 43, ichor 46, bleat 63](thousand_young_strike.png)
+![motion strips from its left: walk (0 to 49); the lash (0, 22, 30, 34, 38, 41, 44, 56); the trample's second blow (0, 12, 24, 30, 33, 36, 48, 66); its death (0, 10, 20, 32, 42, 50, 60, 80)](thousand_young_motion.png)
+
+**Look pass**: by moon and lantern it reads as a low, heavy black thing on four thick legs, broader and darker than its sprite,
+the tentacles on its back hooked against the sky. The walk rolls the bulk over the legs, the lash coils and whips, the trample rears
+and crashes, it dies sinking onto its belly.
+
+## What I could not judge
+
+- **Its feet are toed, not cloven**: both generations gave clawed, toed feet; the sheet's cloven hooves were not made, and are not
+  painted (the hooves are named for the blows only).
+- **Its maw** is the lipped slit Tripo made, narrower than the sheet's wide tooth-lined maw; no teeth show at the page's size.
+- **The tentacles read small** beside the bulk at a distance: they are Tripo's, a little thicker than ropes, about 0.5 m each.
+- **The six eye-spots** are two texels across: by moon at five metres they read as a faint pale row, or not at all.
+- **Three creases are allowed** to the self-hit pass (`kin`): the upper arm to the spine and the forearm to the chest (the legs rise
+  out of the barrel's underside and the elbow tucks under its overhang) and the shin to the hips (the hock under the haunch).
+- **Motion in play**: frame strips and stills only, no played fight and no video.

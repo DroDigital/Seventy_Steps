@@ -90,8 +90,8 @@ export const GREATER = tier('greater', [
   },
   {
     id: 'thousand_young', name: 'Thousand Young of Shub-Niggurath', source: 'The Whisperer in Darkness', regions: ['dunwich', 'black_wood'], canonLooks: false,
-    sprite: { silhouette: 'quadruped', palette: 'rubber', scale: 3.2, eyes: 6, limbs: 8, tentacles: 4 },
-    behavior: { archetype: 'pack_hunter', attacks: ['charge', 'bite', 'tentacle_burst'] },
+    sprite: { silhouette: 'quadruped', palette: 'rubber', scale: 3.2, eyes: 6, limbs: 8, tentacles: 4 }, model: { asset: 'thousand_young' }, // the game's own low black brood, the tale giving nothing (docs/creature_models/thousand_young.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['young_snap', 'young_lash', 'young_trample', 'young_charge', 'young_ichor', 'young_bleat'] }, // its own blows (2026-12-08, Phase 11: data/foeMovesGreater.ts)
     stats: st(600, 90, 28, 4.4, 1.5, 5), weak: ['fire'], drops: { echoes: 550 }, insightOnSight: 0,
   },
 ]);

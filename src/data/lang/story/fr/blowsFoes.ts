@@ -84,6 +84,15 @@ export const FR_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Il arrache une motte de son terrier et la lance haut ; elle tombe là où vous étiez. Vous l'entendez creuser : continuez de bouger.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Il se fige et fixe, un œil bleu, un brun, sans un bruit. Brisez son regard, ou frappez-le là où il est tapi.",
   },
+  thousand_young: { // (2026-12-08, Phase 11)
+    "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Son front massif fonce sur vous et la gueule cachée claque. Parez ; c'est rapide, pas lourd.",
+    "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Il s'arc-boute sur ses quatre pattes et les tentacules de son dos fouettent largement devant lui. Reculez, ou roulez dessous.",
+    "A cloven forefoot slams down, then it rears and crashes down on both. Guard the first; roll the second.": "Un sabot fendu de devant s'abat, puis il se cabre et retombe sur les deux. Parez le premier ; roulez devant le second.",
+    "It rears after the first hoof and comes down on both, a breath late. Roll it, then strike its flank.": "Après le premier sabot il se cabre et retombe sur les deux, un souffle plus tard. Roulez, puis frappez son flanc.",
+    "Its brow drops, the tentacles lie back, and it charges on its hooves. Roll aside late, and it thunders past.": "Son front s'abaisse, les tentacules se couchent, et il charge sur ses sabots. Écartez-vous au dernier moment, et il passe dans un grondement.",
+    "It hunkers low and retches black ichor at you, which lies a while where it falls. Keep moving, and keep out of it.": "Il se tapit et vous crache une gerbe noire d'ichor, qui reste un moment où elle tombe. Bougez, et n'y marchez pas.",
+    "It lifts its front, gapes and brays, the call of the Black Goat of the Woods. Get behind stone, or strike it quiet.": "Il lève son front, ouvre la gueule et bêle, l'appel de la Chèvre Noire des Bois. Mettez de la pierre entre vous, ou frappez-le jusqu'au silence.",
+  },
   winged_hybrid: {
     "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "Le long cou nu se détend et le bec crochu déchire une fois. Parez-le ; il est rapide, pas lourd.",
     "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Il se hisse sur ses deux ailes et laisse s'abattre tout son poids sur vous. Roulez hors de dessous quand les ailes montent.",

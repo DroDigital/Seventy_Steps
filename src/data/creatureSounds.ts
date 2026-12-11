@@ -145,7 +145,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75, { tentacle_burst: 'slime', grab: 'slime' }),
   yekubian: s('chant', 'wail', 'shriek', 'dieMid', 0.6, 0.7),
   being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3, { being_devour: 'slime', being_quiver: 'whip' }), // (2026-12-02, its own blows)
-  thousand_young: s('beast', 'troll', 'squeal', 'dieSlime', 0.75, 0.85),
+  // (2026-12-08, Phase 11, its own blows, all invented: the maw's snap, the tentacles' whip, the hoof's thud and the rearing crash's boom,
+  // the charge, the retch's spit and the Goat's bray; the retch is heard as a wet heave in the throat, the bray as a growl drawn in first)
+  thousand_young: s('beast', 'troll', 'squeal', 'dieSlime', 0.75, 0.85,
+    { young_snap: 'snap', young_lash: 'whip', young_trample: 'thud', young_trample_2: 'boom', young_charge: 'charge', young_ichor: 'spit', young_bleat: 'bellow' },
+    { young_ichor: 'gurgle', young_bleat: 'growl' }),
   // The named
   colour_out_of_space: s('choral', 'wail', 'bat', 'dieBreath', 1.4, 1.6),
   wilbur_whateley: s('troll', 'laugh', 'hurtMan', 'dieMan', 0.85, 0.95),

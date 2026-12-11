@@ -84,6 +84,15 @@ export const ES_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Arranca un terrón de su madriguera y lo lanza alto; cae donde estabais. Lo oís escarbar: seguid moviéndoos.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Se queda inmóvil y mira, un ojo azul y otro castaño, sin hacer ruido. Romped su mirada, o golpeadlo donde se agazapa.",
   },
+  thousand_young: { // (2026-12-08, Phase 11)
+    "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Su frente roma se lanza contra vosotros y la boca oculta se cierra de golpe. Bloquead; es rápido, no pesado.",
+    "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Se afianza sobre sus cuatro patas y los tentáculos de su lomo azotan de lado a lado ante él. Retroceded, o rodad por debajo.",
+    "A cloven forefoot slams down, then it rears and crashes down on both. Guard the first; roll the second.": "Una pezuña hendida delantera golpea el suelo, luego se encabrita y cae sobre ambas. Bloquead la primera; rodad ante la segunda.",
+    "It rears after the first hoof and comes down on both, a breath late. Roll it, then strike its flank.": "Tras la primera pezuña se encabrita y cae sobre ambas, un instante después. Rodad, luego golpead su flanco.",
+    "Its brow drops, the tentacles lie back, and it charges on its hooves. Roll aside late, and it thunders past.": "Baja la frente, los tentáculos se tienden hacia atrás y carga sobre sus pezuñas. Rodad a un lado en el último momento, y pasará de largo atronando.",
+    "It hunkers low and retches black ichor at you, which lies a while where it falls. Keep moving, and keep out of it.": "Se agazapa y os vomita un chorro negro de icor, que queda un rato donde cae. Seguid moviéndoos, y no lo piséis.",
+    "It lifts its front, gapes and brays, the call of the Black Goat of the Woods. Get behind stone, or strike it quiet.": "Alza la frente, abre la boca y bala, la llamada de la Cabra Negra de los Bosques. Poned piedra entre vosotros, o golpeadlo hasta silenciarlo.",
+  },
   winged_hybrid: {
     "The long bare neck darts and the hooked beak tears once. Guard it; it is quick, not heavy.": "El largo cuello pelado se dispara y el pico ganchudo desgarra una vez. Bloquéalo; es rápido, no pesado.",
     "It heaves up on both wings and flops its whole weight down on you. Roll out from under as the wings go up.": "Se alza sobre ambas alas y deja caer todo su peso sobre ti. Rueda para salir de debajo cuando suban las alas.",

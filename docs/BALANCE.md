@@ -107,7 +107,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 16 | Lilith | 30/30/30 | 10 | 1900 | 13 | 130 | 640 | 8 | 0.05 | 0 |
 | 17 | The Shunned House Entity | 30/30/30 | 10 | 1950 | 10 | 125 | 640 | 8 | 0.05 | 0 |
 | 18 | Joseph Curwen | 30/30/30 | 10 | 2200 | 19 | 275 | 640 | 8 | 0.10 | 0 |
-| 19 | Wilbur Whateley | 30/30/30 | 10 | 2400 | 17 | 236 | 640 | 8 | 0.09 | 0 |
+| 19 | Wilbur Whateley | 30/30/30 | 10 | 2400 | 17 | 234 | 640 | 8 | 0.09 | 0 |
 | 20 | The Dunwich Horror | 30/30/30 | 10 | 2950 | 19 | 151 | 640 | 9 | 0.05 | 0 |
 | 21 | The Whisperer in Akeley's Chair | 30/30/30 | 10 | 3150 | 28 | 256 | 640 | 9 | 0.09 | 0 |
 | 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 28 | 207 | 640 | 9 | 0.07 | 0 |

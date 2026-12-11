@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor',
   // shapes of the night
   'crescent', 'note', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -55,6 +55,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yeb: one('hand'), // the black hands that grope from Yeb
   mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
+  thousand_young: one('ichor'), // the Goat's brood retches a black gout of its ichor, strung out behind (2026-12-08, Phase 11; the retch invented, fitting)
   martense_degenerate: one('loam'), // "the narrow burrow", "Molehills": a clod of its burrow's loam, stones bedded in it (2026-12-08, Phase 11; the throw invented, fitting)
   winged_hybrid: one('carrion'), // the buzzard's retch: carrion thrown up, a black feather stuck in it (2026-12-07, Phase 10; the retch invented, fitting)
   innsmouth_hybrid: one('lantern'), // "lanterns bobbing in the darkness": a ship's lantern, its glass lit, flung (2026-12-07, Phase 9; the throw invented)

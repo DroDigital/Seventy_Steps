@@ -2382,3 +2382,22 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   median, a smart projection at 66 degrees with `DENSITY` on the head, jaw and hands 0.79 to 1.90. Its two lighter levels collapse
   across seams (`ACROSS_SEAMS`), which they could not reach otherwise (stalled at 4,048 triangles).
 - The own-list order in `tests/foeMovesets.test.ts` follows the data: the Martense after the reanimated corpse.
+
+## 2026-12-11, Phase 11's second creature built: the Thousand Young
+
+- Two Tripo generations, the most allowed: the first read near-comic (a bulldog's muzzle, buck teeth), the second is kept. Both gave
+  toed, clawed feet, not the sheet's cloven hooves; the hooves are named for the blows and not painted on.
+- Its skeleton is its own (38 bones), the body brought unrigged with `tripo_body.py --ahead x`; the tentacles are named by where they
+  lie as made (`tentacleL/R` out over the flanks, `curlL/R` hooked over the brow), not `tent0`..`tent3`.
+- Its legs stand all but straight as made (the hind at 0.995 of their reach), so every clip's `reachable` layer sinks the bulk on
+  its legs as far as a hoof needs to stay where it is set (at most 12 cm), rather than drag the hoof: the planted hooves no longer
+  slide.
+- Three creases allowed to the self-hit pass (`kin`): the upper arm to the spine, the forearm to the chest, the shin to the hips; the
+  legs rise from the barrel's underside, the elbow and the hock tuck under its overhangs.
+- The lash's tentacles are searched toward the sweeping sphere a frame at a time, at most 24 degrees a frame (40 on the first), so the
+  game's 60 degrees a frame holds; the bulk heaves 14 cm forward as the stroke crosses its front, where the tentacles fell short.
+- Blow shapes moved so no two blows are of one shape (each marked on its sheet as a blow change): the snap's reach 1.3 (the ghoul's
+  snap), the charge at 0.65 (the Rhan-Tegoth throne's charge), the ichor's gout at 7 m/s (the festival's retch), the bleat's windup 52
+  (the festival's shriek); the trample's reach 1.0 straight ahead, where the hoof lands; the ichor's pool 1.3 m. The lash's, the
+  ichor's and the bleat's tips shortened under 120 characters, their translations with them.
+- The own-list order in `tests/foeMovesets.test.ts` follows the data; it joins `PACKS` in `tests/foeAfar.test.ts`.
