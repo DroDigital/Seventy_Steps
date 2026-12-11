@@ -97,7 +97,7 @@ export interface VitalsCluster {
   readonly reagent: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
   readonly gun: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
   setStates(hpRatio: number, staminaRatio: number, band: Band, bleed: boolean, mending?: boolean): void;
-  /** Synchronizes subtle arterial pulse intensity (0..1) with the heartbeat without fighting CSS state filters. */
+  /** Brightens the Health fill with the heartbeat's swell (0..1). */
   setHeart(swell: number): void;
   /** Brief tactile meniscus flash on health impact. */
   pulseHit(): void;
@@ -245,7 +245,6 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
       const val = clamped > 0.02 ? clamped.toFixed(2) : '0';
       if (val === lastPulse) return;
       lastPulse = val;
-      root.style.setProperty('--hp-pulse', val);
       hpV.fill.style.filter = clamped > 0.02 ? `brightness(${(1 + clamped * 0.22).toFixed(2)})` : '';
     },
     pulseHit() {

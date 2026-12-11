@@ -135,7 +135,7 @@ export function sanityCracksSvg(): string {
     'M35 0 L37.8 2.6 L34.2 5.2 L38.5 7.1 L36.1 9 M34.2 5.2 L28.4 4.1 L24 5.9 M37.8 2.6 L43.6 1.9 L47.2 3.3 ' +
     'M14 0 L16.2 3.4 L12.8 6.1 L15.4 9 M16.2 3.4 L21.4 2.8 M87 9 L85.2 6.1 L89.5 4.2 L86.8 1.6';
 
-  return `<svg class="v-cracks" viewBox="0 0 184 9" fill="none" aria-hidden="true">
+  return `<svg class="v-cracks" viewBox="0 0 184 9" preserveAspectRatio="none" fill="none" aria-hidden="true">
     <g class="v-ck-a">
       <path d="${stageA}" stroke="rgba(6,3,12,.82)" stroke-width="1.35" transform="translate(.45 .45)" stroke-linejoin="round"/>
       <path d="${stageA}" stroke="rgba(226,220,250,.72)" stroke-width=".62" stroke-linejoin="round"/>

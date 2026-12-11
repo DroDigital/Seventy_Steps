@@ -30,7 +30,7 @@ export function buildVitalsCss(): string {
   const patinaBg = urlVar(tex.patina, 'none');
 
   return `
-.v-cluster{position:absolute;left:15px;top:12px;width:292px;--hp-pulse:0}
+.v-cluster{position:absolute;left:15px;top:12px;width:292px}
 .v-wrap{display:flex;align-items:flex-start;position:relative}
 .v-clasp{width:46px;height:54px;flex:none;margin-right:-3px;z-index:3;filter:drop-shadow(0 1px 1px #000e) drop-shadow(0 3px 6px rgba(0,0,0,.84));transition:filter .4s ease}
 .v-clasp-cracks{opacity:0;transition:opacity .55s ease}
@@ -88,6 +88,7 @@ export function buildVitalsCss(): string {
 .v-bezel-hp[data-bleed='1'] .v-hp-bleed{opacity:.9;animation:v-bleed-pulse 1.9s ease-in-out infinite}
 .v-bezel-hp[data-bleed='1'] .v-trough-corr{opacity:.62}
 .v-bezel-hp[data-bleed='1']:not([data-hp=critical]){filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 6px rgba(176,74,130,.58))}
+.v-bezel-hp[data-hp=critical][data-bleed='1']{animation-name:v-beat-bleed}
 .v-bezel-hp[data-hit='1'] .v-fill::after{opacity:1;filter:brightness(1.35)}
 
 /* Progressive Stamina states + smoky exhaustion */
@@ -119,6 +120,7 @@ export function buildVitalsCss(): string {
 .v-bezel-san[data-mind=unmoored] .v-ck-a,.v-bezel-san[data-mind=unmoored] .v-ck-b,.v-bezel-san[data-mind=unmoored] .v-ck-c{opacity:.96}
 .v-bezel-san[data-mind=unmoored] .v-trough-corr{opacity:.86;animation:v-seep 11s linear infinite reverse}
 .v-bezel-san[data-mind=unmoored] .v-fill::before{animation-duration:3.2s;opacity:.95}
+.v-bezel.v-bezel-san[data-jolt='1']{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 9px rgba(222,94,164,.9))}
 .v-bezel-san[data-jolt='1'] .v-cracks g{filter:drop-shadow(0 0 2px rgba(244,154,210,.95)) brightness(1.35)}
 
 .v-bezel-san[data-mending='1']{background-image:${patinaBg},linear-gradient(180deg,#ead498 0%,${GOLD} 48%,#6b572d 100%);filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 6px rgba(226,196,120,.38))}
@@ -146,7 +148,8 @@ export function buildVitalsCss(): string {
 @keyframes v-beat{0%,100%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 4px rgba(206,68,52,.42))}13%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 9px rgba(236,88,68,.84))}27%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 5px rgba(206,68,52,.48))}41%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 7px rgba(232,82,64,.68))}}
 @keyframes v-bleed-pulse{0%,100%{opacity:.52}50%{opacity:.98}}
 @keyframes v-breath{0%,100%{opacity:1}50%{opacity:.66}}
-@keyframes v-tremor{0%,68%,100%{transform:translate(0,0)}72%{transform:translate(.7px,-.2px)}76%{transform:translate(-.7px,.2px)}80%{transform:translate(.45px,0)}84%{transform:translate(-.35px,-.15px)}88%{transform:translate(0,0)}}
+@keyframes v-beat-bleed{0%,100%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 5px rgba(206,68,52,.42)) drop-shadow(0 0 6px rgba(206,82,150,.5))}13%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 9px rgba(236,88,68,.84)) drop-shadow(0 0 8px rgba(222,94,164,.72))}27%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 5px rgba(206,68,52,.48)) drop-shadow(0 0 6px rgba(206,82,150,.54))}41%{filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 7px rgba(232,82,64,.68)) drop-shadow(0 0 7px rgba(222,94,164,.64))}}
+@keyframes v-tremor{0%,68%,100%{translate:0 0}72%{translate:.7px -.2px}76%{translate:-.7px .2px}80%{translate:.45px 0}84%{translate:-.35px -.15px}88%{translate:0 0}}
 @keyframes v-astrolabe{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes v-gaze{0%,100%{transform:translate(0,0)}22%{transform:translate(.45px,-.25px)}50%{transform:translate(-.5px,.2px)}76%{transform:translate(.25px,.3px)}}
 @keyframes v-eye-pulse{0%,100%{filter:brightness(1)}16%{filter:brightness(1.18)}32%{filter:brightness(1.03)}46%{filter:brightness(1.12)}}
