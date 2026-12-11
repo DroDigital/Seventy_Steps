@@ -9,12 +9,12 @@
 
 import type { InputFrame } from '../core/input';
 import { yawOf } from '../core/geom';
-import { PLAYER, SIM, STAMINA } from '../data/tuning';
+import { PLAYER } from '../data/tuning';
 import type { Game } from './components';
 import { bufferPress } from './inputBuffer';
 import { possessed } from './realityTricks';
 import { switchLock, toggleLock } from './lockOn';
-import { canAfford } from './stamina';
+import { mayRun } from './stamina';
 import { controlMount, dismissMount, toggleMount } from './mounts';
 import { RUN } from './runSetting';
 
@@ -66,7 +66,7 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   const mag = Math.min(1, len);
   const holding = p.dodgeHeld > PLAYER.dodgeTapFrames;
   const moving = mag > 0.1 && !p.blockHeld; // the stick is pushed and the guard is down
-  p.sprinting = a.move === null && moving && (RUN.latch ? holding || p.runLatched : holding) && canAfford(stamina.get(p.id), STAMINA.sprintDrain / SIM.hz);
+  p.sprinting = a.move === null && moving && (RUN.latch ? holding || p.runLatched : holding) && mayRun(p, stamina.get(p.id));
   // latched: the run a hold set off goes on while they move and guard down, through a roll or a blow (it resumes after), and is let go when they stop, guard or run dry
   p.runLatched = RUN.latch && moving && (p.runLatched || holding) && (p.sprinting || a.move !== null);
   const speed = (p.blockHeld ? PLAYER.guardSpeed : p.sprinting ? PLAYER.sprintSpeed : PLAYER.walkSpeed) * mag;

@@ -282,6 +282,7 @@ export interface Pilot {
   buffer: InputBuffer;
   dodgeHeld: number; // frames the dodge button has been down, -1 while up
   sprinting: boolean;
+  winded?: boolean; // a run emptied the bar: none again until it recovers (stamina.ts mayRun)
   runLatched: boolean; // the run a hold set off goes on without holding (Settings › Play: "Run: hold / latch"; 2026-12-08)
   blockHeld: boolean;
   blockRaised: boolean; // block pressed since the last move began, and still held: it calls off an attack

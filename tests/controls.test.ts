@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyInput, type InputFrame } from '../src/core/input';
-import { PLAYER, SIM } from '../src/data/tuning';
+import { PLAYER, SIM, STAMINA } from '../src/data/tuning';
 import { stepGame } from '../src/systems/game';
 import { place, press, scriptedGame, steps } from './helpers';
 
@@ -39,6 +39,20 @@ describe('dodge button', () => {
     stepGame(g, forward({ released: { ...emptyInput().released, dodge: true } }));
     expect(g.player.sprinting).toBe(false);
     expect(a.move).toBeNull();
+  });
+
+  it('a run held through an empty bar stops, and the bar recovers while it is still held', () => {
+    const { g } = scriptedGame();
+    const s = g.ecs.c.stamina.get(g.player.id)!;
+    const held = { ...emptyInput().held, dodge: true };
+    stepGame(g, forward({ pressed: { ...emptyInput().pressed, dodge: true }, held }));
+    s.value = 1; // nearly spent
+    steps(g, PLAYER.dodgeTapFrames + SIM.hz, forward({ held }));
+    expect(g.player.sprinting).toBe(false);
+    let frames = 0;
+    while (!g.player.sprinting && frames++ < SIM.hz * 3) stepGame(g, forward({ held }));
+    expect(g.player.sprinting).toBe(true); // the held run goes on once recovered...
+    expect(s.value).toBeGreaterThan(STAMINA.sprintResume - 1); // ...with the bar filled, not spent a sliver at a time
   });
 });
 
