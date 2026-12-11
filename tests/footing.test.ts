@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { COLD } from '../src/data/bodyTuning';
 import type { Echo } from '../src/data/acoustics';
 import { BODY, BREATH, FOOT_GAIN, GEAR, STEP_LAYERS, STEP_VOICE, BOARD_CREAK, FEEL } from '../src/data/footSounds';
@@ -393,6 +393,9 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
   });
 
   it('a minute\'s walk over one ground eases its steps toward the floor; a stop of a few seconds and the next walk is heard whole', () => {
+    let seed = 12345; // (seeded: the steps' jitter and mood are drawn by chance, and an unseeded run fell short of the bar about one time in a hundred)
+    const random = vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
+    onTestFinished(() => random.mockRestore());
     const r = rig('mountains', 'snow', undefined, 110);
     for (let leg = 0; leg < 6; leg++) r.tick(10, 30, leg % 2 ? Math.PI : 0); // (back and forth along a run of snow, without a stop: a minute at 3 m/s)
     const snow = (ps: Played[]): number[] => ps.filter((p) => p.o.pitch === FEEL.snow!.pitch).map((p) => p.o.gain! / FEEL.snow!.gain / stepLevel(3));
