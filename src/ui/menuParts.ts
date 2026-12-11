@@ -21,7 +21,6 @@ export const BAD = '#e27f70';
 import type { Page } from './menuKit';
 
 export const CSS = `
-[data-menu]{transition:width .28s cubic-bezier(.16,.84,.3,1)}
 [data-menu] button{position:relative;display:block;width:100%;margin:0;padding:8px 14px 8px 30px;text-align:left;font:400 15.5px/1.38 ${SERIF};letter-spacing:.55px;color:${INK}e0;background:none;border:none;border-top:1px solid transparent;border-bottom:1px solid transparent;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.7);transition:color .18s ease,background .2s ease,border-color .2s ease,transform .2s cubic-bezier(.16,.84,.3,1),letter-spacing .22s cubic-bezier(.16,.84,.3,1),text-shadow .2s ease}
 [data-menu] button::before{content:'';position:absolute;left:12px;top:50%;width:5px;height:5px;margin-top:-3px;border:1px solid ${ACCENT};transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .18s ease,transform .22s cubic-bezier(.16,.84,.3,1),box-shadow .2s ease,background .18s ease}
 [data-menu] button[hidden]{display:none}
@@ -66,7 +65,7 @@ export const CSS = `
 [data-menu] .pause button:focus::before,[data-menu] .pause button:hover:not(:disabled)::before,[data-menu] .pause button:focus::after,[data-menu] .pause button:hover:not(:disabled)::after{opacity:1;transform:rotate(45deg) scale(1);background:${ACCENT};box-shadow:0 0 10px ${ACCENT}}
 [data-menu] .pause-stage{position:relative;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;width:100%;height:100%;padding:clamp(16px,4vh,52px) clamp(36px,6.5vw,96px);overflow:hidden}
 [data-menu] .pause-left{width:min(320px,36vw);max-height:100%;display:flex;flex-direction:column;min-height:0}
-[data-menu] .pause-rail{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px;scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
+[data-menu] .pause-rail{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 4px 14px 0;scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
 [data-menu] .pause-rail button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0;padding:8px 28px 8px 34px;text-align:left;font-size:16px;letter-spacing:.7px;color:${INK}dc}
 [data-menu] .pause-rail button.primary{font-size:19.5px;letter-spacing:1.4px;color:${BRIGHT}f2;-webkit-text-stroke:.26px currentColor;padding-top:10px;padding-bottom:10px}
 [data-menu] .pause-rail button.secondary{font-size:14px;letter-spacing:.55px;color:${INK}b0;padding-top:6px;padding-bottom:6px}
@@ -77,17 +76,18 @@ export const CSS = `
 [data-menu] .pause-rail button.exit:focus,[data-menu] .pause-rail button.exit:hover:not(:disabled),[data-menu] .pause button.exit:focus,[data-menu] .pause button.exit:hover:not(:disabled){color:#f2c7be;text-shadow:0 0 0.35px currentColor,0 0 14px #c0614fc0;background:linear-gradient(90deg,transparent,#b0554822 18%,#b0554814 68%,transparent)}
 [data-menu] .pause-rail button.exit::before,[data-menu] .pause button.exit::after,[data-menu] .pause button.exit::before{border-color:#c0614f}
 [data-menu] .pause-rail button.exit:focus::before,[data-menu] .pause-rail button.exit:hover:not(:disabled)::before,[data-menu] .pause button.exit:focus::before,[data-menu] .pause button.exit:hover:not(:disabled)::before,[data-menu] .pause button.exit:focus::after,[data-menu] .pause button.exit:hover:not(:disabled)::after{background:#c0614f;box-shadow:0 0 9px #c0614f}
-[data-menu] .pause-ledger{width:min(310px,34vw);max-height:100%;overflow-y:auto;overflow-x:hidden;text-align:right;scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
+[data-menu] .pause-ledger{width:min(310px,34vw);max-height:100%;overflow-y:auto;overflow-x:hidden;padding:2px 0 14px;text-align:right;scrollbar-width:thin;scrollbar-color:${ACCENT}55 transparent}
 [data-menu] .sanctuary-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.88fr);gap:24px;align-items:start}
 [data-menu] .sanctuary-inspector{position:sticky;top:2px;padding:6px 4px 6px 22px;border-left:1px solid;border-image:linear-gradient(180deg,transparent,${ACCENT}33 18%,${ACCENT}33 82%,transparent) 1}
 [data-menu] .stat-bar{position:relative;height:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}
 [data-menu] .stat-bar i{position:absolute;top:0;bottom:0;left:0;display:block;transition:width .24s cubic-bezier(.16,.84,.3,1)}
-[data-menu] .sanctuary-astrolabe{position:absolute;left:50%;top:18px;transform:translateX(-50%);pointer-events:none;opacity:.16;animation:menu-astro-spin 72s linear infinite}
+[data-menu] .sanctuary-astrolabe{position:absolute;left:0;right:0;top:18px;display:flex;justify-content:center;pointer-events:none;opacity:.16}
+[data-menu] .sanctuary-astrolabe svg{display:block;animation:menu-astro-spin 72s linear infinite}
 [data-menu] .sub-row-flex{display:flex;align-items:center;gap:8px}
 [data-menu] .ach-row{padding:8px 12px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}26 16%,${ACCENT}26 84%,transparent) 1}
-@keyframes menu-astro-spin{from{transform:translateX(-50%) rotate(0deg)}to{transform:translateX(-50%) rotate(360deg)}}
+@keyframes menu-astro-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media (max-width:740px){[data-menu] .pause-stage{justify-content:center}[data-menu] .pause-left{width:min(340px,88vw)}[data-menu] .pause-ledger{display:none}[data-menu] .sanctuary-split{grid-template-columns:1fr;gap:14px}[data-menu] .sanctuary-inspector{position:static;padding:12px 4px 2px;border-left:none;border-top:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1}}
-@media (prefers-reduced-motion:reduce){[data-menu] .sanctuary-astrolabe{animation:none}[data-menu] button{transition:none}}
+@media (prefers-reduced-motion:reduce){[data-menu] .sanctuary-astrolabe svg{animation:none}[data-menu] button{transition:none}}
 [data-menu] label{display:flex;gap:12px;align-items:center;margin:0;padding:7px 14px 7px 30px;border-top:1px solid transparent;border-bottom:1px solid transparent;transition:background .15s,border-color .15s}
 [data-menu] label>span:first-child{min-width:14ch;text-align:left}
 [data-menu] label>span:last-child{min-width:7ch;text-align:right;font-weight:600;opacity:.92}

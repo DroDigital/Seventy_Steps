@@ -13,6 +13,7 @@ export interface PanelRect {
   y: number;
   w: number;
   h: number;
+  full?: boolean;
 }
 
 export interface SkinArt {
@@ -128,17 +129,24 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
     const lh = Math.max(ph, Math.round((layer.offsetHeight || ph) / 4) * 4);
     const k = layer.getBoundingClientRect().width / (layer.offsetWidth || 1);
     ratio = Math.min(skin.maxRatio ?? 2, Math.max(1, k * (window.devicePixelRatio || 1)));
+    const isFull = panel.dataset?.full !== undefined;
     if (skin.fullViewport) {
-      rect = { x: (lw - pw) / 2, y: (lh - ph) / 2, w: pw, h: ph };
-      Object.assign(canvas.style, { left: '0px', top: '0px', width: `${lw}px`, height: `${lh}px` });
-      canvas.width = Math.ceil(lw * ratio);
-      canvas.height = Math.ceil(lh * ratio);
-      if (size !== `${lw}x${lh}`) [size, art] = [`${lw}x${lh}`, skin.build(lw, lh)];
+      rect = { x: (lw - pw) / 2, y: (lh - ph) / 2, w: pw, h: ph, full: isFull };
+      const cw = Math.ceil(lw * ratio);
+      const ch = Math.ceil(lh * ratio);
+      if (size !== `${lw}x${lh}` || canvas.width !== cw || canvas.height !== ch) {
+        Object.assign(canvas.style, { left: '0px', top: '0px', width: `${lw}px`, height: `${lh}px` });
+        canvas.width = cw;
+        canvas.height = ch;
+        if (size !== `${lw}x${lh}`) [size, art] = [`${lw}x${lh}`, skin.build(lw, lh)];
+      }
     } else {
-      rect = { x: 0, y: 0, w: pw, h: ph };
+      rect = { x: 0, y: 0, w: pw, h: ph, full: isFull };
+      const cw = Math.ceil((pw + skin.bleed * 2) * ratio);
+      const ch = Math.ceil((ph + skin.bleed * 2) * ratio);
       Object.assign(canvas.style, { left: `${(layer.offsetWidth - panel.offsetWidth) / 2 - skin.bleed}px`, top: `${(layer.offsetHeight - panel.offsetHeight) / 2 - skin.bleed}px`, width: `${pw + skin.bleed * 2}px`, height: `${ph + skin.bleed * 2}px` });
-      canvas.width = Math.ceil((pw + skin.bleed * 2) * ratio);
-      canvas.height = Math.ceil((ph + skin.bleed * 2) * ratio);
+      if (canvas.width !== cw) canvas.width = cw;
+      if (canvas.height !== ch) canvas.height = ch;
       if (size !== `${pw}x${ph}`) [size, art] = [`${pw}x${ph}`, skin.build(pw, ph)];
     }
     frame();
