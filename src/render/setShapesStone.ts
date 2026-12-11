@@ -1,52 +1,41 @@
 /**
- * The built pieces of cut stone (round 61; render/setShapes.ts): the pylon of a gate with a fire on its top, the sphinx, the trilithon
- * of a stone circle, the stepped mound, the leaning cyclopean slab of R'lyeh, the hexagonal pedestal. In the piece's own frame, feet
- * at the origin, facing +z. Render only: geometry.
+ * The built pieces of carved stone (round 61; render/setShapes.ts): the trilithon of a stone circle, the leaning cyclopean
+ * slab of R'lyeh, the hexagonal pedestal, and shared cut-stone helpers used by setShapesMonument.ts. In the piece's own
+ * frame, feet at the origin, facing +z. Render only: geometry.
  */
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createRng } from '../core/rng';
 import type { Prop } from '../world/props';
-import { fireSpot } from './fireSpot';
 import { box, tileUv, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
-import { roughen, topCoat } from './propKit';
+import { capTint, roughen, topCoat } from './propKit';
 import type { Piece } from './propShapes';
 
-const merged = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(parts.some((g) => !g.index) ? parts.map((g) => (g.index ? g.toNonIndexed() : g)) : parts); // (a lump's icosahedron has no index)
-const stone = (p: Prop): Rgb => p.set?.tint ? mixRgb(scaleRgb(BASE.seaGrey, 1.7), p.set.tint, 0.6) : scaleRgb(BASE.seaGrey, 1.7);
+/** Merges stone geometries, converting to non-indexed when mixed with icosahedra. */
+export const mergedStone = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry =>
+  mergeGeometries(parts.some((g) => !g.index) ? parts.map((g) => (g.index ? g.toNonIndexed() : g)) : parts);
 
-/** A tapered tower of stepped blocks, `w` from the middle at its foot and `h` high, a brazier burning on its top. */
-export function pylon(p: Prop): Piece[] {
-  const c = stone(p);
-  const parts: THREE.BufferGeometry[] = [];
-  const steps = 4;
-  for (let i = 0; i < steps; i++) {
-    const k = 1 - i * 0.14;
-    const sh = (p.h * 0.9) / steps;
-    parts.push(tileUv(box(p.w * 2 * k, sh, p.d * 2 * k, 0, sh * (i + 0.5), 0, scaleRgb(c, 0.85 + 0.08 * i), 1), p.w * 2, sh));
+/** Base stone colour for a stone set piece, tinted by its prop override when present. */
+export const stoneTone = (p: Prop): Rgb => (p.set?.tint ? mixRgb(scaleRgb(BASE.seaGrey, 1.7), p.set.tint, 0.6) : scaleRgb(BASE.seaGrey, 1.7));
+
+/** A tapered four-sided battered frustum standing from `y0` to `y0 + h`, bottom half-extents `(w0, d0)`, top `(w1, d1)`. */
+export function frustum4(w0: number, d0: number, w1: number, d1: number, h: number, y0: number, c: Rgb): THREE.BufferGeometry {
+  const g = new THREE.CylinderGeometry(Math.SQRT2, Math.SQRT2, h, 4, Math.max(1, Math.ceil(h / 2))).rotateY(Math.PI / 4);
+  const pos = g.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    const t = (pos.getY(i) + h / 2) / Math.max(h, 1e-4);
+    pos.setXYZ(i, pos.getX(i) * (w0 + (w1 - w0) * t), pos.getY(i) + y0 + h / 2, pos.getZ(i) * (d0 + (d1 - d0) * t));
   }
-  const top = (p.h * 0.9);
-  parts.push(box(p.w * 2.3 * 0.62, p.h * 0.05, p.d * 2.3 * 0.62, 0, top + p.h * 0.025, 0, scaleRgb(c, 1.1)));
-  for (const s of [-1, 1]) for (const t of [-1, 1]) parts.push(box(0.3, p.h * 0.06, 0.3, s * p.w * 0.55, top + p.h * 0.08, t * p.d * 0.55, c)); // the brazier's horns
-  return [{ mat: 'stone', geo: merged(parts) }, { mat: 'glow', ...fireSpot(p.set?.lit ?? 'fire', [0, top + p.h * 0.05, 0], Math.min(2, Math.max(0.6, p.w / 1.2)), top + p.h * 0.1 + p.w * 0.5) }]; // (its fire burns on the cap, between the horns: the pixel flame, no cone of it is built; its light stays where the cone's stood, above the pylon's collider, that the eye may see it)
+  g.computeVertexNormals();
+  return tint(tileUv(g, (w0 + d0) * 2, h), c);
 }
 
-/** A sphinx lying along its z, `w` half its width and `h` its height: a lion's body, forepaws out, a head in a headdress. */
-export function sphinx(p: Prop): Piece[] {
-  const c = stone(p);
-  const [w, L] = [p.w, p.d];
-  const part = (bw: number, bh: number, bd: number, x: number, y: number, z: number, k = 1): THREE.BufferGeometry => tileUv(box(bw, bh, bd, x, y, z, scaleRgb(c, k), 1), bw, bh);
-  const parts = [
-    part(w * 1.6, p.h * 0.42, L * 1.3, 0, p.h * 0.21, -L * 0.2, 0.9), // the body
-    part(w * 1.5, p.h * 0.3, L * 0.5, 0, p.h * 0.44, -L * 0.52, 0.95), // the haunch
-    part(w * 0.5, p.h * 0.2, L * 0.55, -w * 0.5, p.h * 0.1, L * 0.62), // the forepaws
-    part(w * 0.5, p.h * 0.2, L * 0.55, w * 0.5, p.h * 0.1, L * 0.62),
-    part(w * 0.9, p.h * 0.42, w * 0.9, 0, p.h * 0.64, L * 0.32, 1.1), // the head,
-    part(w * 1.6, p.h * 0.46, w * 0.45, 0, p.h * 0.62, L * 0.2, 1.0), // the headdress behind it
-    part(w * 0.5, p.h * 0.2, w * 0.4, 0, p.h * 0.58, L * 0.32 + w * 0.5, 1.2), // and the nose
-  ];
-  return [{ mat: 'stone', geo: merged(parts) }];
+/** A tapered hexagonal drum from `y0` to `y0 + h`, bottom radius `r0`, top `r1`, optionally rotated by `turn`. */
+function hexDrum(r0: number, r1: number, h: number, y0: number, c: Rgb, turn = 0): THREE.BufferGeometry {
+  const g = new THREE.CylinderGeometry(r1, r0, h, 6, Math.max(1, Math.ceil(h / 1.4))).rotateY(turn).translate(0, y0 + h / 2, 0);
+  return tint(tileUv(g, (r0 + r1) * 3, h), c);
 }
 
 /**
@@ -55,7 +44,7 @@ export function sphinx(p: Prop): Piece[] {
  * four the lintel has fallen and lies broken at the posts' feet (its collider stands as it was: the posts still bar the way between).
  */
 export function trilith(p: Prop): Piece[] {
-  const c = stone(p);
+  const c = stoneTone(p);
   const hewn = (g: THREE.BufferGeometry, salt: number): THREE.BufferGeometry => roughen(g.index ? g.toNonIndexed() : g, 0.06, salt, [0, 0, 0], true); // (each face its own points: flat, as cut stone is)
   const post = (x: number, k: number): THREE.BufferGeometry => {
     const g = new THREE.CylinderGeometry(Math.SQRT1_2 * 0.88, Math.SQRT1_2, 1, 4, 3).rotateY(Math.PI / 4).scale(p.w * 0.5, p.h, p.d * 1.6).translate(0, p.h / 2, 0);
@@ -67,25 +56,11 @@ export function trilith(p: Prop): Piece[] {
   if (fallen) { // broken in two, its halves lying across one another between the posts
     for (const k of [0, 1]) parts.push(lintel.clone().scale(0.4, 1, 0.8).rotateY(k ? -0.45 : 0.4).rotateZ(k ? 0.06 : -0.05).translate(k ? p.w * 0.12 : -p.w * 0.14, p.h * 0.08 * (k ? 1.6 : 1), 0));
   } else parts.push(topCoat(lintel.translate(0, p.h * 1.0, 0), mixRgb(c, [0.5, 0.56, 0.4], 0.5), 0.3)); // lichen on its back
-  return [{ mat: 'stone', geo: merged(parts) }];
-}
-
-/** A mound of steps: boxes narrowing as they climb, a dark mouth in its face. */
-export function ziggurat(p: Prop): Piece[] {
-  const c = stone(p);
-  const n = 4;
-  const parts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < n; i++) {
-    const k = 1 - i * 0.2;
-    const sh = p.h / n;
-    parts.push(tileUv(box(p.w * 2 * k, sh, p.d * 2 * k, 0, sh * (i + 0.5), 0, scaleRgb(c, 0.8 + 0.07 * i), 1), p.w * 2, sh));
-  }
-  const mouth = box(p.w * 0.5, p.h * 0.3, 0.3, 0, p.h * 0.17, p.d + 0.02, scaleRgb(BASE.charcoal, 0.4)); // a doorway into it, black
-  return [{ mat: 'stone', geo: merged(parts) }, { mat: 'trim', geo: mouth }];
+  return [{ mat: 'stone', geo: mergedStone(parts) }];
 }
 
 /** Pushes the colours of a geometry's points below `y` toward `c`, by how far below it they are, over `fade` metres. */
-function stainBelow(g: THREE.BufferGeometry, y: number, fade: number, c: Rgb): THREE.BufferGeometry {
+export function stainBelow(g: THREE.BufferGeometry, y: number, fade: number, c: Rgb): THREE.BufferGeometry {
   const [pos, col] = [g.getAttribute('position'), g.getAttribute('color')];
   for (let i = 0; i < pos.count; i++) {
     const k = Math.min(1, Math.max(0, (y - pos.getY(i)) / fade));
@@ -142,27 +117,152 @@ export function slab(p: Prop): Piece[] {
     lumps.push(tint(new THREE.IcosahedronGeometry(0.16 + 0.05 * (k % 3), 0).scale(1.2, 0.8, 0.7).translate(x, 0.1 + 0.12 * (k % 4), side * (p.d + 0.04)), scaleRgb(c, 0.62)));
   }
   const glyph = carving((p.seed >> 2) % 3, p.d + 0.035, p.h * 0.62, Math.min(p.w, p.h * 0.3), ANOMALY[p.set?.glow ?? 'green']);
-  return [{ mat: 'stone', geo: merged([body, ...lumps]).rotateZ(tilt) }, { mat: 'glow', geo: merged(glyph).rotateZ(tilt) }];
+  return [{ mat: 'stone', geo: mergedStone([body, ...lumps]).rotateZ(tilt) }, { mat: 'glow', geo: mergedStone(glyph).rotateZ(tilt) }];
+}
+
+/** A recessed glowing geometric sigil carved inside a pedestal's sunken basin, at height `y`, radius `r`, varied by `variant`. */
+function hexSigil(variant: number, r: number, y: number, glow: Rgb, seed: number): THREE.BufferGeometry[] {
+  // Normalize high-luma hues (like void green) slightly so every colour reads as recessed luminous stone, not flat neon
+  const gain = glow[1] > 0.75 ? 0.74 : 0.92;
+  const dim = scaleRgb(mixRgb(glow, BASE.charcoal, 0.36), 0.72 * gain);
+  const bright = scaleRgb(mixRgb(glow, BASE.bone, 0.1), 0.9 * gain);
+  const thick = Math.max(0.032, r * 0.075);
+  const bar = (x0: number, z0: number, x1: number, z1: number, c: Rgb, w = thick, h = 0.042): THREE.BufferGeometry => {
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    return box(len + w * 0.35, h, w, 0, 0, 0, c)
+      .rotateY(-Math.atan2(z1 - z0, x1 - x0))
+      .translate((x0 + x1) / 2, y, (z0 + z1) / 2);
+  };
+  const pt = (a: number, rad: number): [number, number] => [Math.sin(a) * rad, Math.cos(a) * rad];
+  const out: THREE.BufferGeometry[] = [];
+  if (variant === 0) { // carved hex ring + three alternating spokes + central faceted eye-stone
+    for (let k = 0; k < 6; k++) {
+      const [x0, z0] = pt((k / 6) * Math.PI * 2, r * 0.86);
+      const [x1, z1] = pt(((k + 1) / 6) * Math.PI * 2, r * 0.86);
+      out.push(bar(x0, z0, x1, z1, dim));
+      if (k % 2 === (seed & 1)) {
+        const [ix, iz] = pt((k / 6) * Math.PI * 2, r * 0.24);
+        out.push(bar(ix, iz, x0, z0, dim, thick * 0.85));
+      }
+    }
+    out.push(tint(new THREE.OctahedronGeometry(r * 0.15, 0).scale(1, 0.42, 1).translate(0, y + 0.018, 0), bright));
+  } else if (variant === 1) { // interlaced elder hexagram: two opposed triangles carved into the basin
+    for (let tri = 0; tri < 2; tri++) {
+      for (let k = 0; k < 3; k++) {
+        const a0 = ((k * 2 + tri) / 6) * Math.PI * 2;
+        const a1 = (((k * 2 + 2 + tri) % 6) / 6) * Math.PI * 2;
+        const [x0, z0] = pt(a0, r * 0.88);
+        const [x1, z1] = pt(a1, r * 0.88);
+        out.push(bar(x0, z0, x1, z1, tri ? dim : bright, thick * 0.78));
+      }
+    }
+    out.push(tint(new THREE.CylinderGeometry(r * 0.14, r * 0.18, 0.045, 6).translate(0, y + 0.01, 0), bright));
+  } else if (variant === 2) { // watcher seal: outer broken arcs + carved almond eye + vertical slit
+    for (let k = 0; k < 6; k++) {
+      const a0 = (k / 6) * Math.PI * 2 + 0.14;
+      const a1 = ((k + 1) / 6) * Math.PI * 2 - 0.14;
+      const [x0, z0] = pt(a0, r * 0.88);
+      const [x1, z1] = pt(a1, r * 0.88);
+      out.push(bar(x0, z0, x1, z1, dim, thick * 0.88));
+    }
+    for (const lid of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const [t0, t1] = [-1 + k / 2, -1 + (k + 1) / 2];
+        out.push(bar(t0 * r * 0.62, lid * r * 0.28 * (1 - t0 * t0), t1 * r * 0.62, lid * r * 0.28 * (1 - t1 * t1), bright, thick * 0.82));
+      }
+    }
+    out.push(box(thick * 1.05, 0.045, r * 0.4, 0, y + 0.01, 0, bright));
+  } else { // carved triskelion spiral & fractured outer glyph ring
+    for (let k = 0; k < 6; k++) {
+      if (k % 2 === (seed & 1)) continue;
+      const [x0, z0] = pt((k / 6) * Math.PI * 2 + 0.08, r * 0.88);
+      const [x1, z1] = pt(((k + 1) / 6) * Math.PI * 2 - 0.08, r * 0.88);
+      out.push(bar(x0, z0, x1, z1, dim, thick * 0.85));
+    }
+    for (let arm = 0; arm < 3; arm++) {
+      const baseA = (arm / 3) * Math.PI * 2 + (seed % 5) * 0.2;
+      let [px, pz] = pt(baseA, r * 0.14);
+      for (let step = 1; step <= 4; step++) {
+        const [nx, nz] = pt(baseA + step * 0.36, r * (0.14 + step * 0.16));
+        out.push(bar(px, pz, nx, nz, step <= 2 ? bright : dim, thick * (0.95 - step * 0.1)));
+        [px, pz] = [nx, nz];
+      }
+    }
+    out.push(tint(new THREE.OctahedronGeometry(r * 0.12, 0).scale(1, 0.6, 1).translate(0, y + 0.02, 0), bright));
+  }
+  return out;
 }
 
 /**
- * A hexagonal pedestal, its top inlaid with a glowing hexagon. Round 117: on a broader step, its body girt by a moulding near its head, a
- * dark panel inlaid in each face (relief, drawn nearer than the face), and its inlay ringed by six points of the glow.
+ * A carved hexagonal stone altar pedestal: stepped plinth, six corner buttress ribs framing carved stone relief shafts, corbelled cornice,
+ * raised segmented stone coping rim around a sunken dark basalt basin, and a seed-varied carved glowing sigil set within the basin (never
+ * a flat solid neon pancake). Subtle seed-driven weathering, chipped coping stones, basal rubble, and slight settling break road repetition.
  */
 export function hexped(p: Prop): Piece[] {
-  const c = stone(p);
-  const step = tint(tileUv(new THREE.CylinderGeometry(p.w * 1.32, p.w * 1.4, p.h * 0.14, 6).translate(0, p.h * 0.07, 0), p.w * 2, 1), scaleRgb(c, 0.72));
-  const body = tint(tileUv(new THREE.CylinderGeometry(p.w, p.w * 1.15, p.h, 6).translate(0, p.h / 2, 0), p.w * 2, p.h), scaleRgb(c, 0.8));
-  const band = tint(new THREE.CylinderGeometry(p.w * 1.03, p.w * 1.03, p.h * 0.08, 6).translate(0, p.h * 0.82, 0), scaleRgb(c, 0.8)); // its moulding, in its own stone
-  const cap = tint(tileUv(new THREE.CylinderGeometry(p.w * 1.1, p.w, p.h * 0.12, 6).translate(0, p.h + p.h * 0.06, 0), p.w * 2, 1), scaleRgb(c, 1.0));
-  const panels: THREE.BufferGeometry[] = [];
-  for (let k = 0; k < 6; k++) { // a dark panel sunk in each face
-    const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
-    const r = p.w * (1.15 - 0.15 * 0.42) * Math.cos(Math.PI / 6) + 0.015; // the face's own distance at the panel's middle, and a little more
-    panels.push(box(p.w * 0.6, p.h * 0.42, 0.04, 0, 0, 0, scaleRgb(c, 0.5)).rotateX(-Math.atan((0.15 * p.w * Math.cos(Math.PI / 6)) / p.h)).rotateY(a).translate(Math.sin(a) * r, p.h * 0.42, Math.cos(a) * r)); // leaning in as the face does
+  const rng = createRng(p.seed * 65537 + 19);
+  const c = stoneTone(p);
+  const [w, h] = [p.w, p.h * (0.94 + 0.12 * rng())]; // subtle per-instance height variation along a road
+  const lean = (rng() - 0.5) * 0.045;
+  const leanAxis = rng() * Math.PI * 2;
+  const sink = Math.abs(lean) * w * 1.4 + 0.1;
+
+  const stoneParts: THREE.BufferGeometry[] = [
+    // Broad weathered base plinth (extended below y = 0 so slight lean never leaves air under an edge)
+    hexDrum(w * 1.38, w * 1.3, h * 0.14 + sink, -sink, scaleRgb(c, 0.66)),
+    // Chamfered intermediate socle stacked cleanly above the plinth
+    hexDrum(w * 1.22, w * 1.12, h * 0.09, h * 0.14, scaleRgb(c, 0.76)),
+    // Deeply shaded recessed hexagonal core shaft stacked cleanly between socle and necking collar
+    hexDrum(w * 1.02, w * 0.92, h * 0.59, h * 0.23, scaleRgb(c, 0.62)),
+    // Projecting necking collar stacked cleanly below the capital
+    hexDrum(w * 1.04, w * 1.06, h * 0.06, h * 0.82, scaleRgb(c, 0.94)),
+    // Flared corbelled capital whose top face (at h * 0.99) serves directly as the dark sunken basalt basin floor (zero overlapping drum)
+    capTint(hexDrum(w * 0.98, w * 1.14, h * 0.11, h * 0.88, scaleRgb(c, 0.98)), scaleRgb(c, 0.28)),
+  ];
+
+  // Six vertical corner buttress ribs framing the recessed dark stone faces + six raised bevelled coping stones around the sunken basin (all pure carved stone!)
+  const chippedEdge = rng() < 0.55 ? Math.floor(rng() * 6) : -1;
+  const rimY = h * 0.99;
+  const rimH = h * 0.135;
+  for (let k = 0; k < 6; k++) {
+    const cornerA = (k / 6) * Math.PI * 2;
+    const faceA = cornerA + Math.PI / 6;
+    // Corner buttress pilaster rib along each vertical arris (fitted strictly between socle and collar)
+    const ribR = w * 1.02;
+    stoneParts.push(
+      tileUv(box(w * 0.22, h * 0.58, w * 0.22, 0, 0, 0, scaleRgb(c, 0.94)).rotateY(cornerA).translate(Math.sin(cornerA) * ribR, h * 0.525, Math.cos(cornerA) * ribR), 0.4, h),
+    );
+    // Raised stone coping block along this side of the hexagonal rim (forms a true sunken stone basin)
+    const edgeMidR = w * 0.93 * Math.cos(Math.PI / 6);
+    const edgeLen = w * 1.04;
+    const isChipped = k === chippedEdge;
+    const blockH = rimH * (isChipped ? 0.68 : 1);
+    const coping = tileUv(box(edgeLen, blockH, w * 0.26, 0, 0, 0, scaleRgb(c, isChipped ? 0.88 : 1.04)), edgeLen, 0.3);
+    stoneParts.push(coping.rotateZ(isChipped ? 0.08 * (k % 2 ? 1 : -1) : 0).rotateY(faceA).translate(Math.sin(faceA) * edgeMidR, rimY + blockH / 2, Math.cos(faceA) * edgeMidR));
+    // Carved dark stone corner boss/finial at each of the six rim corners (replaces cheap glowing LED dots)
+    const finR = w * 1.03;
+    const finH = rimH * (isChipped ? 0.8 : 1.22);
+    stoneParts.push(
+      tint(new THREE.CylinderGeometry(w * 0.06, w * 0.13, finH, 4).rotateY(cornerA + Math.PI / 4).translate(Math.sin(cornerA) * finR, rimY + finH / 2, Math.cos(cornerA) * finR), scaleRgb(c, 0.84)),
+    );
   }
+
+  // Subtle fallen stone chips / rubble around the plinth on most seeds to break ground repetition
+  const rubbleN = 1 + (p.seed % 3);
+  for (let k = 0; k < rubbleN; k++) {
+    const a = rng() * Math.PI * 2;
+    const r = w * (1.36 + rng() * 0.16);
+    const s = 0.09 + rng() * 0.09;
+    stoneParts.push(tint(new THREE.IcosahedronGeometry(s, 0).scale(1.3, 0.55, 0.9).rotateY(rng() * 3).translate(Math.sin(a) * r, s * 0.25, Math.cos(a) * r), scaleRgb(c, 0.6 + 0.2 * rng())));
+  }
+
   const glow = ANOMALY[p.set?.glow ?? 'purple'];
-  const inlay = [tint(new THREE.CylinderGeometry(p.w * 0.62, p.w * 0.62, 0.06, 6).translate(0, p.h * 1.12 + 0.03, 0), glow)];
-  for (let k = 0; k < 6; k++) inlay.push(box(0.1, 0.06, 0.1, Math.sin((k / 6) * Math.PI * 2) * p.w * 0.86, p.h * 1.12 + 0.03, Math.cos((k / 6) * Math.PI * 2) * p.w * 0.86, glow));
-  return [{ mat: 'stone', geo: merged([step, body, band, cap]) }, { mat: 'trim', geo: merged(panels) }, { mat: 'glow', geo: merged(inlay), light: p.set?.lit, at: [0, p.h * 1.5, 0] }];
+  const sigil = hexSigil(Math.abs(p.seed) % 4, w * 0.68, rimY + 0.075, glow, p.seed);
+  const tilt = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
+    g.rotateY(-leanAxis).rotateZ(lean).rotateY(leanAxis);
+  const weatheredStone = topCoat(stainBelow(mergedStone(stoneParts), h * 0.28, h * 0.26, scaleRgb(c, 0.48)), scaleRgb(c, 1.12), 0.25);
+
+  return [
+    { mat: 'stone', geo: tilt(weatheredStone) },
+    { mat: 'glow', geo: tilt(mergedStone(sigil)), light: p.set?.lit, at: [0, p.h * 1.5, 0] },
+  ];
 }
