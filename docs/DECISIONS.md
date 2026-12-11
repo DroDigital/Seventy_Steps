@@ -2450,3 +2450,26 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   clatter's middle limb) are eased in their keys (cocked nearer the stroke's start, the spore's knee held down and back, the clatter's
   limb drawn back after the stroke), not in the solver: a leg rolled with its bend plane (tried) turned the legs 20 to 45 degrees off
   their rest roll within a stride and pressed them into each other.
+
+## 2026-12-11, Phase 11b's first creature built: the Gorgon of Medusa's Coil
+
+- One Tripo generation of the sheet's prompt (four allowed), kept: a slim woman in a high-collared charcoal gown, the hair drawn
+  tight into a small knot (no loose hair, as asked). Rigged by Tripo as a biped; a jaw added by hand.
+- **The hair is made in code** (`medusa_gorgon_hair.py`): ten tubes on ten chains hung from the head (`braidL`, `braidR` of six
+  bones, knotted ends; `tress0`..`tress7` of four), 1,084 triangles added to every level. Each rope is posed every frame along a line
+  (its hang, or a curve sent to a point, `reach_<rope>`), solved to equal links (FABRIK), swung from the one to the other about its
+  root, each bone's twist taken from that swing so a rope never flips; a rope reaches twice its length by drawing out its bones
+  (offsets of the children), and sent nearer than its length it rears in a loop or an S, never crushed.
+- The ropes' hang is turned with her face's way but not its nod, and swung back off her as far as her chest leans forward (`LEAN`):
+  hung straight from a bowed head they passed through her back and skirt on every lunge.
+- `braidR`'s free root: a channel `free` moves its first bone off the scalp in `death` only, worked out from where her head lies on
+  each frame; it sinks to the ground and crawls off knot first, 1.5 m by her last frame.
+- The eight tresses are one part (`tresses`): a model holds twenty parts at most; the braids are their own.
+- A killing blade takes an arm (`SEVER`: arms, forearms, hands), never the head the hair hangs from; each forearm's capsule ends 6 cm
+  short of the wrist so a cut there takes the hand (`tests/modelGore.test.ts`).
+- `gorgon_dance` throws no rope ahead of her face (sent ahead from the back of her head, a rope swings through her face) and turns at
+  18° a frame so the gap ahead of her is never where the game's sphere is on a frame it wounds (a staging change, marked on her sheet).
+- Blow changes marked on her sheet: `gorgon_portrait` re-staged as her great braid's sweep (`by`/`from`, the tip in all four tongues;
+  no number changed); every blow names what strikes and where from.
+- Her walk's stride 0.94 m, her run's 1.84 m (a gliding, narrow-gowned stride; the run long and low as a cat's).
+- The page's default unwrap (charts) kept: the smart unwrap gave 228 texels to the metre and 26% of the page used, against 259 and 34%.

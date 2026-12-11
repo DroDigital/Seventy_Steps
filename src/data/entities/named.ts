@@ -165,7 +165,7 @@ export const NAMED = tier('named', [
   },
   {
     id: 'medusa_gorgon', name: "The Gorgon of Medusa's Coil", source: "Medusa's Coil", regions: ['dunwich'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.1, eyes: 2, tentacles: 10 },
+    sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.1, eyes: 2, tentacles: 10 }, model: { asset: 'medusa_gorgon' }, // the model: a slim, pale, dark-eyed woman in a dark 1916 gown, ten living ropes of black hair to below her knees, the braids knotted like heads (docs/creature_models/medusa_gorgon.md)
     ...scripted('mind_thief', phases(ph(1, { gorgon_coil: 1, gorgon_glance: 1, gorgon_strike: 2, gorgon_dance: 1 }), ph(0.5, { gorgon_glance: 1, gorgon_coil: 2, gorgon_tresses: 1, gorgon_portrait: 1, gorgon_dance: 1 }))),
     stats: st(1600, 160, 50, 4, 3, 10), drops: { echoes: 2400 }, insightOnSight: 2, // (round 97: health 1200 to 1600, a buff: the bot took 0.38 lives of her, under the early horrors' 0.4) (2026-11-29 calibration: damage 53 to 50)
   },

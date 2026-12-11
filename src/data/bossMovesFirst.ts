@@ -133,14 +133,14 @@ export const FIRST_MOVES = {
     oldman_shipmates: own('eruption', { windup: 34, marks: { count: 3, ring: [1.6, 2.6], delay: 50, radius: 1.6 }, by: 'cane' }, 'He strikes the floor with his cane, and boot-heels come down on the marks about you. Leave them before they fall.'),
   },
   medusa_gorgon: {
-    gorgon_coil: own('grab', { windup: 30, reach: 2, arc: [30, -30] }, 'Her hair coils out far to take hold. Roll back out of its reach, not aside.'),
-    gorgon_glance: own('gaze', { windup: 22, active: 16 }, 'A glance, quick, and the mind stiffens. Break her sight at once.'),
-    gorgon_strike: own('lunge', { windup: 22, lunge: 4.8, follow: 'gorgon_strike_2' }, 'The serpents strike twice, the second further. Roll the first, and keep rolling.'),
-    gorgon_strike_2: link('lunge', { windup: 14, active: 8, lunge: 2.4, power: 1.3 }),
-    gorgon_dance: own('combo', { windup: 24, power: 1, arc: [180, -180], follow: 'gorgon_dance_2' }, 'She dances round once and lunges out of it. Guard the turn; roll the lunge.'),
-    gorgon_dance_2: link('combo_3', { windup: 22, lunge: 2 }),
-    gorgon_tresses: own('tentacle_burst', { windup: 30, arc: [150, -150], reach: 2.6 }, 'The tresses sweep all about her, and far. Be beyond them, or roll through.'),
-    gorgon_portrait: own('sweep_beam', { windup: 40, sweep: { arc: [50, -50], length: 12, width: 0.8 } }, "The portrait's gaze sweeps a short arc. Get behind where it began, or roll through."),
+    gorgon_coil: own('grab', { windup: 30, reach: 2, arc: [30, -30], by: 'braids', from: 'knotR' }, 'Her hair coils out far to take hold. Roll back out of its reach, not aside.'),
+    gorgon_glance: own('gaze', { windup: 22, active: 16, by: 'head', from: 'eyeR' }, 'A glance, quick, and the mind stiffens. Break her sight at once.'),
+    gorgon_strike: own('lunge', { windup: 22, lunge: 4.8, follow: 'gorgon_strike_2', by: 'braids', from: 'knotR' }, 'The serpents strike twice, the second further. Roll the first, and keep rolling.'),
+    gorgon_strike_2: link('lunge', { windup: 14, active: 8, lunge: 2.4, power: 1.3, by: 'hands', from: 'clawR' }),
+    gorgon_dance: own('combo', { windup: 24, power: 1, arc: [180, -180], follow: 'gorgon_dance_2', by: 'tresses' }, 'She dances round once and lunges out of it. Guard the turn; roll the lunge.'),
+    gorgon_dance_2: link('combo_3', { windup: 22, lunge: 2, by: 'hands', from: 'clawR' }),
+    gorgon_tresses: own('tentacle_burst', { windup: 30, arc: [150, -150], reach: 2.6, by: 'tresses' }, 'The tresses sweep all about her, and far. Be beyond them, or roll through.'),
+    gorgon_portrait: own('sweep_beam', { windup: 40, sweep: { arc: [50, -50], length: 12, width: 0.8 }, by: 'braidR', from: 'knotR' }, "Her great braid uncoils and sweeps a short arc. Get behind where it began, or roll through."), // re-staged 2026-12-11 (¶, docs/creature_models/medusa_gorgon.md): her great braid, not the portrait's gaze; numbers kept
   },
   voice_in_the_tomb: {
     tomb_voice: own('roar', { windup: 30, active: 20, range: [0, 10], sanity: 0.9, by: 'tomb', from: 'aperture' }, 'The voice from the tomb takes the mind. Steady yourself, and do not linger near it.'),

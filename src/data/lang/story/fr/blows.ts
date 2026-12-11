@@ -101,7 +101,7 @@ export const FR_BLOWS: StoryTable = {
     "The serpents strike twice, the second further. Roll the first, and keep rolling.": "Les serpents frappent deux fois, la seconde plus loin. Roulez sous la première, et continuez de rouler.",
     "She dances round once and lunges out of it. Guard the turn; roll the lunge.": "Elle danse un tour et se fend au sortir. Parez le tour ; roulez sous la fente.",
     "The tresses sweep all about her, and far. Be beyond them, or roll through.": "Les tresses balaient tout autour d'elle, et loin. Soyez au-delà, ou roulez au travers.",
-    "The portrait's gaze sweeps a short arc. Get behind where it began, or roll through.": "Le regard du portrait balaie un arc court. Passez derrière son point de départ, ou roulez au travers.",
+    "Her great braid uncoils and sweeps a short arc. Get behind where it began, or roll through.": "Sa grande tresse se déroule et balaie un arc court. Passez derrière son point de départ, ou roulez au travers.",
   },
   voice_in_the_tomb: {
     "The voice from the tomb takes the mind. Steady yourself, and do not linger near it.": "La voix venue du tombeau prend l'esprit. Reprenez-vous, et ne vous attardez pas près d'elle.",

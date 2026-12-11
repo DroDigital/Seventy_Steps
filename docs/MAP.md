@@ -180,6 +180,13 @@ New work adds its line here, not to CLAUDE.md.
   and the flinches; `_blows` nipper, seize, clatter (two), spore, buzz; `_fall`; `_paint` the one pinkish-mauve hide, the horn
   nippers, and the violet rings of its eldritch page); its moveset `migo_*` in `data/foeMovesGreater.ts`, its spore pod the `pod`
   shot. Its body's wings come from `build/mi_go_wings/body.npz` (`tripo_body.py mi_go_wings <glb> --ahead x`).
+  `tools/creatures/creatures/medusa_gorgon*.py` (a Tripo HD body on Tripo's biped rig, a jaw by hand, module; `_hair` her ten ropes
+  of living hair made by hand, each on a chain of its own hung from the head, posed each frame along a line (hung, sent to a point,
+  writhing) and drawn out to 2.6 m, the right braid's root free to leave her in `death`; `_poses` the carried pose, a rope sent, a
+  body turned; `_paint` the pale olive-ivory face and hands, the large dark eyes, the oily black ropes; `_clips` the still idle with
+  the ropes stirring, the gliding walk, the feline run, `speak`; `_blows` coil, glance, strike (two), dance (two), tresses, the
+  braid's sweep (`gorgon_portrait`); `_fall` stagger, the death with the braid crawling off, arrive, phase); her blows
+  `gorgon_*` in `data/bossMovesFirst.ts`.
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

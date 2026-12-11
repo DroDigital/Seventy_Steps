@@ -111,3 +111,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a26303-2214-7771-bb00-350252cb4ff5); neither rigged by Tripo: its skeleton is this repository's. The wings grafted onto the body,
   decimated, skinned to its own 40 bones, its fore-claws given toothed nipper blades made by hand, the two hides drawn to one pinkish
   mauve and its head's rings lit violet on its eldritch page, animated in this repository (docs/creature_models/mi_go.md).
+- `medusa_gorgon.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a265b6-c82a-7421-af50-ba56890e5bc5; rigged by Tripo as a biped, task 01a265b9-5400-7d87-8d95-930abd67409a), its skeleton fitted
+  to the game's biped kit with a jaw added, decimated and repainted (the face and hands pale olive-ivory, the eyes large and dark),
+  her ten ropes of living hair made by hand on chains of their own, animated in this repository (docs/creature_models/medusa_gorgon.md).
