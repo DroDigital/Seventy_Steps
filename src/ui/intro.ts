@@ -13,7 +13,6 @@ import { INTRO, NARRATOR, introText } from '../data/intro';
 import { createSpeech } from '../render/audio/speech';
 import type { AudioEngine } from '../render/audio/engine';
 import { createAshCard, type AshCard } from './ashCard';
-import { elderAstrolabeSvg } from './menuFx';
 import { ACCENT, createScreen, el, muteMenus, type Page } from './menuKit';
 import { BRIGHT, INK } from './menuParts';
 import { introMist } from './skins/mist';
@@ -48,7 +47,7 @@ function cornerPrompt(parent: HTMLElement, key: string, label: string, onClick: 
 
 export function showIntro(done: () => void, engine?: AudioEngine): Intro {
   muteMenus(true); // the opening has its theme and its narrator: the menus' sounds are not heard through it
-  const screen = createScreen(9, '#050408', undefined, true, false, introMist); // Obsidian Veil narration mist
+  const screen = createScreen(9, '#000', undefined, true, false, introMist);
   let i = 0;
   let over = false;
   let turning = false;
@@ -56,6 +55,7 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
   let stage: HTMLElement | null = null;
   let hint: HTMLElement | null = null;
   let row: HTMLElement | null = null;
+  let cadence: HTMLElement | null = null;
   let pips: HTMLElement[] = [];
   let ash: AshCard | null = null; // the card on the stage, drawn on a canvas (ui/ashCard.ts)
   let padWas = false;
@@ -78,15 +78,13 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
     });
   };
 
-  /** Syncs the subtle 5-diamond chapter cadence below the stage. */
+  /** Marks the current card and the cards already read. */
   const syncPips = (): void => {
     pips.forEach((pip, k) => {
       const active = k === i;
       const donePip = k < i;
-      pip.style.background = active ? ACCENT : donePip ? `${ACCENT}66` : 'transparent';
-      pip.style.borderColor = active ? BRIGHT : donePip ? `${ACCENT}99` : `${ACCENT}44`;
-      pip.style.boxShadow = active ? `0 0 8px ${ACCENT}aa` : 'none';
-      pip.style.transform = `rotate(45deg) scale(${active ? 1.15 : 0.9})`;
+      pip.style.background = active ? `${ACCENT}80` : donePip ? `${ACCENT}38` : 'transparent';
+      pip.style.borderColor = active ? `${ACCENT}99` : donePip ? `${ACCENT}55` : `${ACCENT}33`;
     });
   };
 
@@ -107,7 +105,6 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
     if (!stage) return;
     const c = INTRO[i];
     show(true, keep);
-    if (i > 0) screen.pulse?.();
     turning = false;
     rest = (seconds) => {
       clearTimeout(timer);
@@ -126,9 +123,11 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
     turning = true;
     clearTimeout(timer);
     voice?.stop();
-    screen.stir(OUT);
     const last = i === INTRO.length - 1;
-    const fading = last && row ? [row.animate([{ opacity: getComputedStyle(row).opacity }, { opacity: 0 }], { duration: OUT, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => undefined)] : [];
+    const fading = last && row && cadence ? [row, cadence].map((part) => part.animate(
+      [{ opacity: getComputedStyle(part).opacity }, { opacity: 0 }],
+      { duration: OUT, easing: 'ease-in', fill: 'forwards' },
+    ).finished.catch(() => undefined)) : [];
     const old = ash;
     void Promise.all([old.dissolve(OUT), ...fading]).then(() => {
       if (over) return;
@@ -139,7 +138,6 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
   }
 
   const page: Page = {
-    wide: 640,
     back: () => finish(true),
     keys: (e) => void (e.type === 'keydown' && !e.repeat && (e.code === keyLayout.interact || e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && turn()),
     pad: (p) => {
@@ -151,19 +149,12 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
       const again = stage !== null; // drawn again (the player took up the other device: its buttons are named): the card stays where it is in its reading
       // A stage of one height for every card, so nothing moves as they change: the heading always where it was.
       p.style.overflow = 'visible'; // the panel's box must not cut the ash off: its edge was seen in the drift
-      const astro = el(p, 'div', '', 'top:50%;margin-top:-108px;opacity:.13');
-      astro.className = 'sanctuary-astrolabe';
-      astro.innerHTML = elderAstrolabeSvg(216);
-      const topRule = el(p, 'div', '', 'display:flex;align-items:center;gap:10px;margin:0 12px 22px;opacity:.68');
-      el(topRule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,transparent,${ACCENT}66)`);
-      el(topRule, 'span', '', `width:5px;height:5px;transform:rotate(45deg);border:1px solid ${ACCENT}aa`);
-      el(topRule, 'span', '', `flex:1;height:1px;background:linear-gradient(270deg,transparent,${ACCENT}66)`);
-      stage = el(p, 'div', '', 'height:10.5em;display:flex;flex-direction:column;justify-content:flex-start');
-      const footRule = el(p, 'div', '', 'display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 12px 0;opacity:.75');
-      el(footRule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,transparent,${ACCENT}44)`);
-      const pipRow = el(footRule, 'div', '', 'display:inline-flex;align-items:center;gap:10px');
-      pips = INTRO.map(() => el(pipRow, 'span', '', `width:4.5px;height:4.5px;border:1px solid ${ACCENT}44;transform:rotate(45deg);transition:background .45s ease,border-color .45s ease,box-shadow .45s ease,transform .45s ease`));
-      el(footRule, 'span', '', `flex:1;height:1px;background:linear-gradient(270deg,transparent,${ACCENT}44)`);
+      stage = el(p, 'div', '', 'height:13.5em;display:flex;flex-direction:column;justify-content:flex-start');
+      // The cadence sits below the stage and keeps the card at its original position.
+      const pipRow = el(p, 'div', '', 'position:absolute;left:0;right:0;margin-top:4px;display:flex;justify-content:center;gap:9px;pointer-events:none');
+      pipRow.setAttribute('aria-hidden', 'true');
+      cadence = pipRow;
+      pips = INTRO.map(() => el(pipRow, 'span', '', 'box-sizing:border-box;width:5px;height:5px;border:1px solid;transform:rotate(45deg);transition:background .45s ease,border-color .45s ease'));
       // the keys, in the screen's two lower corners (on the root, not the panel: the panel is the words' own)
       screen.root.querySelector('[data-keys]')?.remove();
       row = document.createElement('div');
