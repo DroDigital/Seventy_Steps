@@ -157,9 +157,9 @@ hurt_front = _flinch('hurt_front', 20, 4, hips=(0.0, 0.0, -0.05), hips_rot=(-5, 
 hurt_back = _flinch('hurt_back', 20, 4, hips=(0.0, 0.01, 0.04), hips_rot=(-4, 0, 0), spine=(5, 0, 0), chest=(4, 0, 0), head=(8, 0, 0), jaw=(10, 0, 0),
                     **all_tents(lift=10, swing=14, curl=10))
 hurt_left = _flinch('hurt_left', 20, 4, hips=(-0.03, 0.0, 0.0), hips_rot=(0, -5, -4), chest=(0, -7, -5), head=(-5, -14, -6), jaw=(16, 0, 0),
-                    **tents(tentL=(-12, 0, 14), tentR=(16, 0, -8), curlL=(-8, 10, 10), curlR=(10, -6, -6)))
+                    **tents(tentL=(-12, 0, 14), tentR=(16, 0, -8), curlL=(-2, 6, 6), curlR=(10, -6, -6)))
 hurt_right = _flinch('hurt_right', 20, 4, hips=(0.03, 0.0, 0.0), hips_rot=(0, 5, 4), chest=(0, 7, 5), head=(-5, 14, 6), jaw=(16, 0, 0),
-                     **tents(tentL=(16, 0, -8), tentR=(-12, 0, 14), curlL=(10, -6, -6), curlR=(-8, 10, 10)))
+                     **tents(tentL=(16, 0, -8), tentR=(-12, 0, 14), curlL=(10, -6, -6), curlR=(-2, 6, 6)))
 
 
 def clips(sk, mod):

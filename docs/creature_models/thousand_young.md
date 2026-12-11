@@ -146,14 +146,23 @@ allowed.
    to the bones of its own region by how near it lies to each. The flanks are the trunk's alone (a swung leg does not drag them); the
    shanks' inner faces below 0.36 m are their own legs' (the belly sags to 0.29 m between them but is never wider than 0.2 m); the
    maw's lower lip and chin under the slit are the jaw's.
-4. **The page** (`thousand_young_paint.py`): Tripo's colours taken down to a wet black hide (no glow, a little shading in the folds),
-   the slit of the maw darkened, and six small pale spots laid in a curved row across the brow with a dark rim each, so the row reads
-   at the 256 px page.
+4. **The page** (`thousand_young_paint.py`): Tripo's colours taken down to a wet black hide (a little shading in the folds); the
+   maw's slit darkened from corner to corner round the blunt front (0.6 m across); six pale spots, 7 cm across, laid in a curved row
+   across the brow with a dark rim each and faintly aglow, so the row reads from a distance.
 5. **The mesh**: Tripo's HD body collapsed by our own decimation (`mesh_ops.py`) to a standard enemy's budget, more texels to the head
    and jaw (`DENSITY`).
+6. **The tentacles grown** (2026-12-11, `thousand_young_grow.py`; the author: "the tentacles read small"): Tripo made them about 6 to 8
+   cm thick and 0.6 to 0.77 m long, ropes beside the bulk. Each is thickened about its own line (the outer pair 1.3 times, the inner
+   1.45) and the outer pair, hanging free over the flanks, drawn out 1.3 times (so 1.7 times as thick), growing in from where each has
+   left the back; the growth fades to nothing along the skin where a tentacle meets skin not its own and is relaxed over it, so nothing
+   tears. Its joints are moved with it. The inner pair's arch, the body's height, rises 4 cm (1.76 m).
+7. **The teeth** (2026-12-11, `thousand_young_maw.py`; the author: "the maw is narrower than the sheet's and no teeth show"; the
+   sheet's "wide horizontal tooth-lined slit mouth"): a jagged row of 13 pale fangs along the upper lip on the head, hanging over the
+   lower lip, and 12 along the lower lip on the jaw, rising between them, from corner to corner round the front: 4.5 cm at the corners,
+   up to 8 cm ahead, each a little unlike the next; 100 triangles of every level's. They bare when it gapes.
 
-**Numbers**: 5,000 / 2,500 / 1,150 triangles over three levels; 38 bones; a 256 px page, 53 texels to the metre, every triangle 0.63
-to 1.78 of the median; 462,288 bytes; 17 clips; 1.72 m tall in its 1.76 m capsule. Its hurt shape is baked from the model
+**Numbers**: 5,000 / 2,500 / 1,150 triangles over three levels (the fangs' 100 in each); 38 bones; a 256 px page, 49 texels to the
+metre, every triangle 0.67 to 1.79 of the median; 486,992 bytes; 17 clips; 1.76 m tall in its 1.76 m capsule. Its hurt shape is baked from the model
 (`hurt_bake.mjs thousand_young`: 35 capsules, 12 clips).
 
 **As built, the names differ from the table above**: the tentacles are the parts `tentacleL`, `tentacleR` (the two out over the
@@ -218,6 +227,8 @@ and the bray (a growl drawn in first).
    hooked over the brow are drawn back out of the outer tentacles' way.
 8. **The ichor's lurch**: a step forward with the front thrown up as the gout leaves the maw.
 9. **The charge's two scrapes** of the right forehoof, and the trample's held hoof, as tells.
+10. **The fangs' number, lengths and jagged row** (the sheet gives "tooth-lined" alone), and the eye-spots' faint glow.
+11. **The tentacles' girth and the outer pair's length**, beyond what Tripo made.
 
 ## Proof
 
@@ -230,16 +241,19 @@ left, its old sprite on the right:
 ![motion strips from its left: walk (0 to 49); the lash (0, 22, 30, 34, 38, 41, 44, 56); the trample's second blow (0, 12, 24, 30, 33, 36, 48, 66); its death (0, 10, 20, 32, 42, 50, 60, 80)](thousand_young_motion.png)
 
 **Look pass**: by moon and lantern it reads as a low, heavy black thing on four thick legs, broader and darker than its sprite,
-the tentacles on its back hooked against the sky. The walk rolls the bulk over the legs, the lash coils and whips, the trample rears
+the four thick tentacles on its back hooked like horns against the sky, the row of pale spots and the fanged maw plain across its
+front even by moon. The walk rolls the bulk over the legs, the lash coils and whips, the trample rears
 and crashes, it dies sinking onto its belly.
 
 ## What I could not judge
 
 - **Its feet are toed, not cloven**: both generations gave clawed, toed feet; the sheet's cloven hooves were not made, and are not
   painted (the hooves are named for the blows only).
-- **Its maw** is the lipped slit Tripo made, narrower than the sheet's wide tooth-lined maw; no teeth show at the page's size.
-- **The tentacles read small** beside the bulk at a distance: they are Tripo's, a little thicker than ropes, about 0.5 m each.
-- **The six eye-spots** are two texels across: by moon at five metres they read as a faint pale row, or not at all.
+- **The maw's lips** are Tripo's, closed: the slit is painted and fanged, not cut open, so it reads wide and toothed but shows no
+  hollow until the jaw gapes.
+- **The right curl's hooked end** hangs nearly on the brow and is left as made there (the growing fades out above it), so it thins
+  at its very end.
+- **The eye-spots' glow** is the sheet's "if ever added": faint, and the author's to take away (`SHEEN` in the paint).
 - **Three creases are allowed** to the self-hit pass (`kin`): the upper arm to the spine and the forearm to the chest (the legs rise
   out of the barrel's underside and the elbow tucks under its overhang) and the shin to the hips (the hock under the haunch).
 - **Motion in play**: frame strips and stills only, no played fight and no video.

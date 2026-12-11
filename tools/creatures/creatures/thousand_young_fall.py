@@ -22,12 +22,12 @@ def stagger(sk, mod):
     hl, hr = np.asarray(b['handL'], float), np.asarray(b['handR'], float)
     c.key(0, **rest)
     back = dict(rest, hips=(0.0, -0.02, -0.08), hips_rot=(-12, 3, -3), spine=(-2, 0, 0), chest=(-4, 4, 2), head=(-12, 8, 6), jaw=(30, 0, 0),
-                **tents(tentL=(30, -10, -16), tentR=(26, -14, -10), curlL=(24, -6, -20), curlR=(18, 8, -14)))
+                **tents(tentL=(20, -10, -8), tentR=(26, -14, -10), curlL=(24, 4, -12), curlR=(18, 8, -14)))
     back['handL'], back['handR'] = hl + [0.0, 0.14, -0.04], hr + [0.0, 0.18, -0.02]
     back['handL_rot'] = back['handR_rot'] = (30.0, 0.0, 0.0)
     c.key(5, ease='out', **back)
     c.key(12, ease='smooth', **dict(back, hips_rot=(-10, 6, -4), head=(-8, 12, 6), jaw=(22, 0, 0)))
-    down = dict(rest, hips=(0.0, -0.06, -0.02), hips_rot=(4, 0, 0), chest=(2, 0, 0), head=(6, -8, -4), jaw=(10, 0, 0), **all_tents(lift=-8, curl=6))
+    down = dict(rest, hips=(0.0, -0.06, -0.02), hips_rot=(4, 0, 0), chest=(2, 0, 0), head=(6, -8, -4), jaw=(10, 0, 0), **tents(tentL=(-8, 0, 6), tentR=(-8, 0, 6)))  # (the curls held clear of the brow)
     c.key(19, ease='in', **down)
     c.key(26, ease='smooth', **dict(down, head=(6, 8, 4)))  # its front sways
     c.key(f, ease='smooth', **rest)
@@ -53,7 +53,7 @@ def death(sk, mod):
     c.key(10, ease='out', **struck)  # half up, the maw wide, every tentacle flung high
     c.key(18, ease='smooth', **dict(struck, head=(-12, 6, 4), jaw=(36, 0, 0)))
     sunk = dict(rest, hips=(0.0, -0.2, -0.02), hips_rot=(2, 0, 4), spine=(2, 0, 2), chest=(4, 0, 0), head=(12, 6, 6), jaw=(18, 0, 0),
-                **tents(tentL=(-16, 6, 20), tentR=(-14, -4, 16), curlL=(14, 36, 8), curlR=(12, 40, 10)))
+                **tents(tentL=(-10, 6, 14), tentR=(-14, -4, 16), curlL=(14, 36, 8), curlR=(12, 40, 10)))
     sunk['handL'], sunk['handR'] = hl + [0.2, 0.0, 0.06], hr + [-0.28, 0.0, 0.04]  # the trunk-legs splay out as the bulk sinks between them
     sunk['footL'], sunk['footR'] = fl + [0.2, 0.0, -0.04], fr_ + [-0.2, 0.0, -0.02]
     sunk['metaL'] = sunk['metaR'] = np.array([50.0])

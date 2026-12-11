@@ -3,7 +3,7 @@ The Thousand Young's body as generated, and its skin's weights (the sheet: docs/
 Tripo AI made it from the sheet's words (2026-12-10; the sheet has the prompt and the task ids): tripo_body.py brought the download to
 build/thousand_young/body.npz unrigged, turned to face +z (`--ahead x`). Here it is grown so that its inner tentacles' arch stands at
 1.72 m (the sheet's: the arched shoulders then 1.45 m, the body 2.1 m from brow to the stub of its rump), and it stands where Tripo stood
-it, its four hooves about its middle. Its skeleton is its own (thousand_young.py), fitted to this body; each point is weighted to the bones
+it, its four hooves about its middle; its tentacles are then grown thicker, the outer pair longer (thousand_young_grow). Its skeleton is its own (thousand_young.py), fitted to this body; each point is weighted to the bones
 of the region it lies in (a tentacle, a leg, the blunt front, the trunk), by how near it lies to each, and the maw's lower lip is given
 to the jaw under the slit.
 """
@@ -13,6 +13,8 @@ from __future__ import annotations
 import numpy as np
 
 import tripo
+import thousand_young_grow as grow
+from thousand_young_grow import TENTACLES, chain  # noqa: F401 (the module's joints: thousand_young.J)
 
 GROWN = 1.72  # the inner tentacles' arch: the sheet's "about 1.72 m to the raised dorsal tentacles' arch"
 SLIT = 0.845  # the maw's slit, as made (its lips meet here, 0.79 to 1.05 m ahead)
@@ -25,9 +27,13 @@ def _smooth(lo, hi, v):
 
 
 def made():
-    """The body as made, grown (built once)."""
+    """The body as made, grown, its tentacles thickened and the outer pair drawn out (thousand_young_grow; built once). `tent`: which
+    tentacle each point is of (its index in TENTACLES, -1 none), told on the body as made."""
     if not _BODY:
-        _BODY.append(tripo.Body('thousand_young', GROWN))
+        body = tripo.Body('thousand_young', GROWN)
+        body.tent = grow.tentacle_of(body.P)
+        body.P = grow.grow(body)
+        _BODY.append(body)
     return _BODY[0]
 
 
@@ -43,12 +49,9 @@ def _regions(p, seg):
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     near = lambda *bones: np.min([seg[b] for b in bones], axis=0)  # noqa: E731
     out = []
-    for s, sx in (('L', 1.0), ('R', -1.0)):
-        ax = x * sx
-        tent = [f'tent{s}{k}' for k in range(1, 5)]
-        out.append(((ax > 0.4) & (y > 1.1) & (z > -0.12) & (z < 0.4) & (near(*tent) < 0.16), tent + ['spine'], 0.05))  # out over the flank
-        curl = [f'curl{s}{k}' for k in range(1, 5)]
-        out.append(((ax > -0.02) & (y > 1.44) & (near(*curl) < 0.17), curl + ['spine'], 0.05))  # up and hooked over the brow
+    tent = made().tent
+    for k, t in enumerate(TENTACLES):  # each tentacle's own points, as told on the body as made (made): the outer pair over the flanks,
+        out.append((tent == k, [f'{t}{j}' for j in range(1, 5)] + ['spine'], 0.05))  # the inner pair hooked over the brow
     for s, sx in (('L', 1.0), ('R', -1.0)):
         ax = x * sx
         fore = ['arm' + s, 'fore' + s, 'hoof' + s]

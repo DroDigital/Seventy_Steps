@@ -2401,3 +2401,21 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   (the festival's shriek); the trample's reach 1.0 straight ahead, where the hoof lands; the ichor's pool 1.3 m. The lash's, the
   ichor's and the bleat's tips shortened under 120 characters, their translations with them.
 - The own-list order in `tests/foeMovesets.test.ts` follows the data; it joins `PACKS` in `tests/foeAfar.test.ts`.
+
+## 2026-12-11, the Thousand Young's maw, tentacles and eye-spots (asked for)
+
+- The author: "The maw is narrower than the sheet's and no teeth show. The tentacles read small and the six eye-spots faint at a
+  distance." No third Tripo generation is allowed, so the body as made is changed in our own build.
+- The teeth are added pieces (`extras`, 100 triangles of every level's): 13 fangs on the head hanging over the lower lip and 12 on the
+  jaw rising over the upper, set by casting about the front at the slit, from 52 degrees either side of ahead. They are coloured on
+  the page by their triangles (they come after the body's). The slit is painted across the same width.
+- The tentacles are grown by moving the body's points (`thousand_young_grow.py`): thickened about a smooth curve through their joints,
+  the outer pair drawn out 1.3 times. The growth fades to nothing within 5 cm along the welded skin of skin not a tentacle's and is
+  relaxed over the skin 120 rounds: with hard masks the skin tore by up to 6 cm where a tentacle met the back, and on the inner side of
+  its bends. Measured on the welded skin, a texture seam's two points move as one. The right curl's hooked end, nearly on the brow,
+  is left as made: taken into its tentacle, the brow under it was weighted to the curl and passed through the body on every clip.
+- Their thicker motion was eased where they now met: the stagger's flung left tentacle and left curl, its fall with the curls held
+  clear of the brow, the right flinch's right curl (and the left's left), the death's slumped left tentacle, and the bray's tentacles
+  (the outer pair raised less than the curls, its shake 6 degrees, not 9).
+- The eye-spots are 7 cm across (were 5), paler, and faintly aglow (`SHEEN` 0.45 at their middles): the sheet's "eldritch glow if ever
+  added", marked invented on the sheet.

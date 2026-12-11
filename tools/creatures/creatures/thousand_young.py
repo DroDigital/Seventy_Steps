@@ -21,6 +21,7 @@ import tripo
 from rig import Skeleton
 
 import thousand_young_body as made_by
+import thousand_young_maw as maw
 
 ID = 'thousand_young'
 PLAN = 'jointed'
@@ -36,14 +37,11 @@ J = {  # its joints at rest, read on the body as grown (thousand_young_body), me
     'jaw': (0.0, 0.845, 0.74), 'chin': (0.0, 0.8, 1.02),
     'scap': (0.22, 1.0, 0.3), 'shoulder': (0.38, 0.72, 0.26), 'elbow': (0.42, 0.42, 0.26), 'wrist': (0.44, 0.15, 0.42), 'ftoe': (0.46, 0.0, 0.62),
     'thigh': (0.32, 0.8, -0.45), 'knee': (0.44, 0.5, -0.56), 'hock': (0.47, 0.25, -0.68), 'fetlock': (0.48, 0.08, -0.62), 'htoe': (0.49, 0.0, -0.44),
-    # the tentacles, each from its root in the back to its tip, as Tripo made them (no two alike): the outer pair arched out over the
-    # flanks and hanging, the inner pair rising and hooked forward over the brow
-    'tentL': [(0.3, 1.28, 0.16), (0.45, 1.43, 0.16), (0.59, 1.46, 0.16), (0.7, 1.37, 0.14), (0.735, 1.15, 0.09)],
-    'tentR': [(-0.3, 1.28, 0.17), (-0.46, 1.43, 0.17), (-0.6, 1.46, 0.17), (-0.71, 1.4, 0.17), (-0.75, 1.29, 0.16)],
-    'curlL': [(0.1, 1.3, 0.08), (0.15, 1.5, 0.15), (0.23, 1.63, 0.28), (0.33, 1.61, 0.39), (0.42, 1.52, 0.46)],
-    'curlR': [(-0.12, 1.3, 0.03), (-0.14, 1.5, 0.1), (-0.15, 1.63, 0.24), (-0.18, 1.57, 0.39), (-0.2, 1.4, 0.5)],
+    # the tentacles, each from its root in the back to its tip, as grown (thousand_young_body: made thin by Tripo, thickened, the outer
+    # pair drawn out)
+    **{t: made_by.chain(t) for t in made_by.TENTACLES},
 }
-TENTACLES = ('tentL', 'tentR', 'curlL', 'curlR')
+TENTACLES = made_by.TENTACLES
 
 
 def mx(p):
@@ -103,6 +101,13 @@ def body():
 def clay():
     """No clay: a capsule about what each bone holds of the body (build.py reads them as its parts' capsules)."""
     return tripo.clay(skeleton(), made_by.made())
+
+
+EXTRA_TRIS = maw.TRIS  # of every level's: the two rows of fangs along the maw's lips (thousand_young_maw)
+
+
+def extras(sk, body_p, body_t):
+    return maw.teeth()
 
 
 def spare(sk, points, owner):

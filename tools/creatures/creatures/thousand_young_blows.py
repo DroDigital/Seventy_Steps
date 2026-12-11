@@ -125,14 +125,14 @@ def young_bleat(sk, mod):
     swell = dict(planted, hips=(0.0, -0.02, -0.06), hips_rot=(-5, 0, 0), spine=(-3, 0, 0), chest=(-10, 0, 0), head=(-12, 0, 0), jaw=(10, 0, 0),
                  **all_tents(lift=10, curl=10))
     c.key(s0 - 6, ease='smooth', **swell)  # the front lifted and the throat swelling: its tell
-    cry = dict(swell, hips_rot=(-7, 0, 0), chest=(-14, 0, 0), head=(-18, 0, 0), jaw=(44, 0, 0), **all_tents(lift=30, swing=-6, curl=-20))
+    cry = dict(swell, hips_rot=(-7, 0, 0), chest=(-14, 0, 0), head=(-18, 0, 0), jaw=(44, 0, 0), **tents(tentL=(18, -6, -20), tentR=(18, -6, -20), curlL=(30, -6, -20), curlR=(30, -6, -20)))
     c.key(s0, ease='out', **cry)  # it brays, the maw wide, the tentacles flung up
 
     def shake(fr, ch):
         if s0 <= fr <= s1:
             k = np.sin(np.pi * (fr - s0) / (s1 - s0))
             ch.add('head', (0.0, 3.0 * k * np.sin(fr * 1.3), 2.0 * k * np.sin(fr * 1.7)))
-            writhe(ch, fr / 12.0, 9.0 * k, seed=1.3, cycles=1)
+            writhe(ch, fr / 12.0, 6.0 * k, seed=1.3, cycles=1)
     c.key((s0 + s1) // 2, ease='smooth', **dict(cry, jaw=(40, 0, 0)))
     c.key(s1, ease='smooth', **dict(cry, head=(-16, 0, 0), jaw=(42, 0, 0)))
     c.key(s1 + 14, ease='smooth', **dict(swell, jaw=(14, 0, 0)))

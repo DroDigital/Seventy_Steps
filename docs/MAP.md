@@ -170,7 +170,8 @@ New work adds its line here, not to CLAUDE.md.
   silent stare; `_fall`); its moveset `martense_*` in `data/foeMovesLesser.ts`, its thrown clod the `loam` shot
   (`render/shotShapesCast.ts`).
   `tools/creatures/creatures/thousand_young*.py` (an unrigged Tripo body on its own 38 bones, module; `_body` the grown body and
-  its weights by region; `_kit` the tentacles' poses, the maw and lash searches; `_clips` the writhing idle and the four-legged gaits;
+  its weights by region; `_grow` the tentacles thickened and the outer pair drawn out, without tearing the skin; `_maw` the two rows of
+  fangs, added pieces on the head and jaw; `_kit` the tentacles' poses, the maw and lash searches; `_clips` the writhing idle and the four-legged gaits;
   `_blows` snap, lash, ichor, bleat; `_hooves` the trample (two) and the charge; `_fall`; `_paint` the wet black hide and six pale
   spots); its moveset `young_*` in `data/foeMovesGreater.ts`, its retched gout the `ichor` shot (`render/shotShapesLife.ts`).
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
