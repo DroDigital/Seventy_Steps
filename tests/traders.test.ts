@@ -5,7 +5,7 @@ import { distXZ, wrapAngle } from '../src/core/geom';
 import { ACTS } from '../src/data/npcActs';
 import { NPCS, TRADERS, TRADER_SITES, npcDef } from '../src/data/npcs';
 import { performed } from '../src/data/speechLines';
-import { TRADER_EVERY, TRADER_LAMP_BACK } from '../src/data/traders';
+import { TRADER_EVERY, TRADER_LAMP, lampBeside } from '../src/data/traders';
 import { REGIONS } from '../src/data/regions';
 import { SITES } from '../src/data/sites';
 import { SHOPS, WARES } from '../src/data/wares';
@@ -141,43 +141,46 @@ describe('the trader as a person', () => {
     }
   });
 
-  it('never has his lamp post passing through his head, hat or body while leaning against it', () => {
+  it('rests a shoulder on his lamp post, his head, hat and coat clear of it', () => {
     const hub = REGIONS.find((r) => r.id === 'hub')!;
     const mp = ACTS.morgan.post!;
     const morganLamp = [...regionPlan(hub).props.values()].flat().filter((q) => q.kind === 'lamp').sort((u, v) => distXZ(u, mp) - distXZ(v, mp))[0]!;
+    expect(distXZ(lampBeside(mp, mp.yaw), morganLamp), 'Morgan in the Quad stands where a trader would to his lamp').toBeLessThan(0.02);
+    const post = { x: TRADER_LAMP.left, z: -TRADER_LAMP.back }; // in his own frame: +x his left, +z his front
     const f = npcFigure('morgan');
-    const [a, b, c, ab, bc, ca] = Array.from({ length: 6 }, () => new THREE.Vector3());
-    let worst = 0;
+    const hat = f.loose?.hat?.group;
+    const head = f.head;
+    const under = (o: THREE.Object3D, j: THREE.Object3D | undefined): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === j) return true; return false; };
+    const v = new THREE.Vector3();
+    let deepest = -Infinity; // how far the post goes into him (negative: a gap)
+    let at = 0;
+    let headClear = Infinity;
+    let restClear = Infinity; // all but the shoulder and arm on the post's side
     for (let t = 0; t < 30; t += 0.25) {
-      pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: t, act: { kind: 'lounge', k: 1 } });
-      if (f.loose?.hat) f.loose.hat.group.rotation.x = -0.13; // worst-case gale tilt back
-      f.root.updateMatrixWorld(true);
-      f.root.traverse((o) => {
-        if (!(o instanceof THREE.Mesh) || !o.visible) return;
-        const pos = o.geometry.getAttribute('position');
-        if (!pos) return;
-        const idx = o.geometry.index;
-        const tris = idx ? idx.count / 3 : pos.count / 3;
-        for (let i = 0; i < tris; i++) {
-          a.fromBufferAttribute(pos, idx ? idx.getX(i * 3) : i * 3).applyMatrix4(o.matrixWorld);
-          b.fromBufferAttribute(pos, idx ? idx.getX(i * 3 + 1) : i * 3 + 1).applyMatrix4(o.matrixWorld);
-          c.fromBufferAttribute(pos, idx ? idx.getX(i * 3 + 2) : i * 3 + 2).applyMatrix4(o.matrixWorld);
-          ab.copy(a).add(b).multiplyScalar(0.5);
-          bc.copy(b).add(c).multiplyScalar(0.5);
-          ca.copy(c).add(a).multiplyScalar(0.5);
-          for (const pt of [a, b, c, ab, bc, ca]) {
-            const r = lampPostRadius(Math.max(0, pt.y), morganLamp.h);
-            if (Math.abs(pt.x) >= r) continue;
-            const req = -pt.z + Math.sqrt(r * r - pt.x * pt.x);
-            if (req > worst) worst = req;
+      for (const tilt of [-0.13, 0.13]) { // a gale's tilt of the hat, back and forward
+        pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: t, act: { kind: 'lounge', k: 1 } });
+        if (hat) hat.rotation.x = tilt;
+        f.root.updateMatrixWorld(true);
+        f.root.traverse((o) => {
+          if (!(o instanceof THREE.Mesh) || !o.visible) return;
+          const pos = o.geometry.getAttribute('position');
+          const top = under(o, head);
+          const arm = under(o, f.armL);
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+            const into = lampPostRadius(Math.max(0, v.y), morganLamp.h) - Math.hypot(v.x - post.x, v.z - post.z);
+            if (into > deepest) [deepest, at] = [into, v.y];
+            if (top) headClear = Math.min(headClear, -into);
+            else if (!arm && !(v.y > 1.1 && v.x > 0.15)) restClear = Math.min(restClear, -into);
           }
-        }
-      });
+        });
+      }
     }
-    expect(worst).toBeLessThan(TRADER_LAMP_BACK);
-    expect(TRADER_LAMP_BACK - worst).toBeGreaterThan(0.02); // with a finger's width to spare
-    expect(TRADER_LAMP_BACK - worst).toBeLessThan(0.12); // while still leaning beside the post
-    // And Morgan's own lamp in the Quad (~0.563 m behind ACTS.morgan.post) stays clear too:
-    expect(worst).toBeLessThan(distXZ(morganLamp, mp));
+    expect(deepest, 'leaning on it, not on the air beside it').toBeGreaterThan(-0.015);
+    expect(deepest, 'no deeper than his coat would give').toBeLessThan(0.025);
+    expect(at, 'with his shoulder').toBeGreaterThan(1.15);
+    expect(at).toBeLessThan(1.6);
+    expect(headClear, 'his head and hat').toBeGreaterThan(0.08);
+    expect(restClear, 'his coat and legs').toBeGreaterThan(0);
   });
 });

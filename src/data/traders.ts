@@ -19,8 +19,8 @@ import { SITES } from './sites';
 /** Every how-manyth sign on the land has one, counting from the first. */
 export const TRADER_EVERY = 2;
 
-/** How far behind him the lamp stands (clear of his back, head and hat as he leans; see tests/traders.test.ts), and how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
-export const TRADER_LAMP_BACK = 0.6;
+/** Where the lamp stands from his feet, in metres: to his left and a little behind, so his left shoulder rests on its post as he leans (render/npcActs.ts `lounge`; his head and hat well clear of it, tests/traders.test.ts). And how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
+export const TRADER_LAMP = { left: 0.53, back: 0.06 } as const;
 const FROM_PERSON = 2.6;
 const FROM_STONE = 4.6;
 
@@ -35,7 +35,7 @@ export interface TraderSpot {
   x: number; // where he leans
   z: number;
   yaw: number; // facing the place the investigator rises
-  lamp: XZ; // the street lamp at his back
+  lamp: XZ; // the street lamp at his left shoulder
 }
 
 export interface TraderSite {
@@ -44,6 +44,12 @@ export interface TraderSite {
   region: string;
   tries: readonly TraderSpot[]; // where he may stand
 }
+
+/** The lamp's place for one standing at `p` facing `yaw` (his left is (cos, -sin) of it, his front (sin, cos)). */
+export const lampBeside = (p: XZ, yaw: number): XZ => ({
+  x: p.x + Math.cos(yaw) * TRADER_LAMP.left - Math.sin(yaw) * TRADER_LAMP.back,
+  z: p.z - Math.sin(yaw) * TRADER_LAMP.left - Math.cos(yaw) * TRADER_LAMP.back,
+});
 
 export const traderId = (sign: string): string => `trader_${sign}`;
 
@@ -69,7 +75,7 @@ export function planTraders(people: readonly NpcDef[]): TraderSite[] {
         const p = at(ahead, abreast * side);
         if (Math.hypot(p.x - s.x, p.z - s.z) < FROM_STONE || kept.some((k) => Math.hypot(p.x - k.x, p.z - k.z) < FROM_PERSON)) continue;
         const yaw = yawOf(rest.x - p.x, rest.z - p.z);
-        tries.push({ id: traderId(s.id), sign: s.id, region: s.region, side, ...p, yaw, lamp: { x: p.x - Math.sin(yaw) * TRADER_LAMP_BACK, z: p.z - Math.cos(yaw) * TRADER_LAMP_BACK } });
+        tries.push({ id: traderId(s.id), sign: s.id, region: s.region, side, ...p, yaw, lamp: lampBeside(p, yaw) });
       }
     }
     out.push({ id: traderId(s.id), sign: s.id, region: s.region, tries });

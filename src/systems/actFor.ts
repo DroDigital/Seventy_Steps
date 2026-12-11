@@ -1,6 +1,6 @@
 /**
  * What a person does while they wait, and where (data/npcActs.ts has it for the people met): and for the trader at the lamps, who has no entry,
- * Morgan's — leaning on the street lamp raised at his back (world/traderPlan.ts), at the place his region gave him. Pure: no Three.js.
+ * Morgan's — a shoulder against the street lamp raised at his left (world/traderPlan.ts), at the place his region gave him. Pure: no Three.js.
  */
 
 import { ACTS, type Act } from '../data/npcActs';
