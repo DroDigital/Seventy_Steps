@@ -1,13 +1,17 @@
 // The trader at the lamps (2026-11-06): Morgan met again at every second Elder Sign on the land, against a street lamp of his own.
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { distXZ, wrapAngle } from '../src/core/geom';
 import { ACTS } from '../src/data/npcActs';
 import { NPCS, TRADERS, TRADER_SITES, npcDef } from '../src/data/npcs';
 import { performed } from '../src/data/speechLines';
-import { TRADER_EVERY } from '../src/data/traders';
+import { TRADER_EVERY, TRADER_LAMP_BACK } from '../src/data/traders';
 import { REGIONS } from '../src/data/regions';
 import { SITES } from '../src/data/sites';
 import { SHOPS, WARES } from '../src/data/wares';
+import { lampPostRadius } from '../src/render/propShapes';
+import { npcFigure } from '../src/render/npcFigures';
+import { pose } from '../src/render/poses';
 import { actFor } from '../src/systems/actFor';
 import { createWorldGame } from '../src/systems/game';
 import { npcEntity, npcPlace, talk } from '../src/systems/npcs';
@@ -135,5 +139,45 @@ describe('the trader as a person', () => {
       expect(npcPlace(t)).toMatchObject({ x: act.post!.x, z: act.post!.z });
       expect(distXZ(g.ecs.c.transform.get(e!)!.pos, act.post!)).toBeLessThan(0.01);
     }
+  });
+
+  it('never has his lamp post passing through his head, hat or body while leaning against it', () => {
+    const hub = REGIONS.find((r) => r.id === 'hub')!;
+    const mp = ACTS.morgan.post!;
+    const morganLamp = [...regionPlan(hub).props.values()].flat().filter((q) => q.kind === 'lamp').sort((u, v) => distXZ(u, mp) - distXZ(v, mp))[0]!;
+    const f = npcFigure('morgan');
+    const [a, b, c, ab, bc, ca] = Array.from({ length: 6 }, () => new THREE.Vector3());
+    let worst = 0;
+    for (let t = 0; t < 30; t += 0.25) {
+      pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: t, act: { kind: 'lounge', k: 1 } });
+      if (f.loose?.hat) f.loose.hat.group.rotation.x = -0.13; // worst-case gale tilt back
+      f.root.updateMatrixWorld(true);
+      f.root.traverse((o) => {
+        if (!(o instanceof THREE.Mesh) || !o.visible) return;
+        const pos = o.geometry.getAttribute('position');
+        if (!pos) return;
+        const idx = o.geometry.index;
+        const tris = idx ? idx.count / 3 : pos.count / 3;
+        for (let i = 0; i < tris; i++) {
+          a.fromBufferAttribute(pos, idx ? idx.getX(i * 3) : i * 3).applyMatrix4(o.matrixWorld);
+          b.fromBufferAttribute(pos, idx ? idx.getX(i * 3 + 1) : i * 3 + 1).applyMatrix4(o.matrixWorld);
+          c.fromBufferAttribute(pos, idx ? idx.getX(i * 3 + 2) : i * 3 + 2).applyMatrix4(o.matrixWorld);
+          ab.copy(a).add(b).multiplyScalar(0.5);
+          bc.copy(b).add(c).multiplyScalar(0.5);
+          ca.copy(c).add(a).multiplyScalar(0.5);
+          for (const pt of [a, b, c, ab, bc, ca]) {
+            const r = lampPostRadius(Math.max(0, pt.y), morganLamp.h);
+            if (Math.abs(pt.x) >= r) continue;
+            const req = -pt.z + Math.sqrt(r * r - pt.x * pt.x);
+            if (req > worst) worst = req;
+          }
+        }
+      });
+    }
+    expect(worst).toBeLessThan(TRADER_LAMP_BACK);
+    expect(TRADER_LAMP_BACK - worst).toBeGreaterThan(0.02); // with a finger's width to spare
+    expect(TRADER_LAMP_BACK - worst).toBeLessThan(0.12); // while still leaning beside the post
+    // And Morgan's own lamp in the Quad (~0.563 m behind ACTS.morgan.post) stays clear too:
+    expect(worst).toBeLessThan(distXZ(morganLamp, mp));
   });
 });

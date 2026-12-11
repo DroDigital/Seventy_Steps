@@ -19,8 +19,8 @@ import { SITES } from './sites';
 /** Every how-manyth sign on the land has one, counting from the first. */
 export const TRADER_EVERY = 2;
 
-/** How far behind his shoulders the lamp stands, and how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
-export const TRADER_LAMP_BACK = 0.42;
+/** How far behind him the lamp stands (clear of his back, head and hat as he leans; see tests/traders.test.ts), and how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
+export const TRADER_LAMP_BACK = 0.6;
 const FROM_PERSON = 2.6;
 const FROM_STONE = 4.6;
 

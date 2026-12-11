@@ -77,15 +77,15 @@ const ACTS: Readonly<Record<ActKind, Act>> = {
   lounge(f, k, t) {
     const { draw, out } = pipeBeat(t);
     const idle = pulse(t, 19, 4, 3.5, 1);
-    f.body.rotation.x -= 0.2 * k;
-    f.body.position.z -= 0.17 * k;
+    f.body.rotation.x -= 0.16 * k;
+    f.body.position.z -= 0.16 * k;
     f.body.rotation.z += 0.025 * k;
     to(f.legR, k, -0.06, 0.06, -0.22);
     to(f.legL, k, 0.1, 0, 0.04);
     to(f.footR, k, 0.12 * pulse(t, 14, 9, 1.2, 0.3) * Math.sin(t * 9), 0.3);
     arms(f, k, [-0.4 - 0.25 * draw, -1.2 - 1.3 * draw, 0.2], [-0.35, -1.65, 0.55]);
     to(f.torso, k, -0.02 - 0.03 * draw);
-    to(f.head, k, -0.1 - 0.12 * out + 0.06 * draw, 0.45 * idle * Math.sin(t * 0.8) + 0.05 * Math.sin(t * 0.3));
+    to(f.head, k, 0.24 - 0.05 * out + 0.06 * draw, 0.45 * idle * Math.sin(t * 0.8) + 0.05 * Math.sin(t * 0.3));
     breathe(f, k, t);
   },
   // Seated, a notebook on the knee, a pen: scribbling, then a pause to look up and think.
