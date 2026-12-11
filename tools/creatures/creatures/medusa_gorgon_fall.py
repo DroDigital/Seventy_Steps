@@ -6,7 +6,7 @@ runs down in black strands". Every pose and timing beyond those words is invente
 
 Reeling (`stagger`), she is jarred out of her stillness, the head thrown back and the lips parted, the ropes flung up after it, and she
 composes herself. Her fall (`death`): the cut takes her, the head snapped back, a word on the dark lips, she sinks to her knees and goes
-over onto her right side, the ropes falling with her and laid out over the ground beyond her head; and as she lies still the great right
+over onto her right side, the ropes afloat no longer, falling with her and laid out over the ground beyond her head; and as she lies still the great right
 braid leaves her: its root comes away from her head, and it crawls off over the ground alone, knot first, writhing as a serpent goes,
 while she lies with the jaw still moving. Her coming (`arrive`, bid by her scene): upright and composed, her eyes on you, the coils
 tightening about her head as she speaks. Her phase's change (`phase`): the ten ropes rise from her back and spread wide about her head
@@ -88,6 +88,8 @@ def _strewn(mod, sk, keys, w=1.0):
     across = np.array([along[2], 0.0, -along[0]])
     roots = {name: root(mod, sk, keys, name) for name in hair.NAMES}
     order = sorted(hair.NAMES, key=lambda n: -float((roots[n] - hp) @ across))
+    order.remove(hair.FREE)  # (the braid that will leave her, from under her head, laid beyond the crown's rope: never under it)
+    order.insert(order.index('tress7') + 1, hair.FREE)
     out = {}
     for k, name in enumerate(order):
         a = radians(FAN * k / (len(order) - 1))
@@ -104,10 +106,19 @@ def _spilled(mod, sk, keys, w=1.0):
     for name in hair.NAMES:
         at = root(mod, sk, keys, name)
         end = hair.joints(name)[-1]
-        way = np.array([end[0] * 2.2 + {'tress6': 0.14, 'tress7': -0.14}.get(name, 0.0), 0.0, -1.0])  # (the two middle ropes parted)
-        to = np.array([at[0], 0.03, at[2]]) + way / np.linalg.norm(way) * 0.8 * hair.length(name)
-        out.update(sent(name, to, (end[0] * 0.3, 0.3, 0.0), w))
+        a = np.radians(0.25 * (180.0 - hair.FLOAT[name][0] % 360.0))  # (fanned in the order they float, so none falls across another)
+        way = np.array([np.sin(a), 0.0, -np.cos(a)])
+        to = np.array([at[0], 0.03, at[2]]) + way / np.linalg.norm(way) * (0.8 + 0.0025 * max(0.0, hair.FLOAT[name][1])) * hair.length(name)  # (as far as each floated high: their knots apart)
+        out.update(sent(name, to, (end[0] * 0.3, 0.22 + 0.006 * hair.FLOAT[name][1], 0.0), w))  # (arched as high as each floated: layered, as they float)
     return out
+
+
+SKIRTS = {'tailB': (45.0, 0.0, 0.0), 'tailBL': (40.0, 0.0, 14.0), 'tailBR': (40.0, 0.0, -14.0), 'tailF': (-20.0, 0.0, 0.0),
+          'tailFL': (-16.0, 0.0, 10.0), 'tailFR': (-16.0, 0.0, -10.0), 'tailL': (0.0, 0.0, 20.0), 'tailR': (0.0, 0.0, -20.0)}
+# the gown's skirts laid out behind her knelt heels and over her knees as she sinks (as Joseph Curwen's): hung straight down from hips
+# so low they would go into the ground, and the game's cloth, kept above it, folded forward through her thighs
+OVER = {'tailR': (-35.0, 0.0, -25.0), 'tailFR': (-35.0, 0.0, -10.0), 'tailF': (-30.0, 0.0, 0.0)}  # (as she goes over: off her right thigh)
+LAID = {'tailF': (-25.0, 0.0, 0.0), 'tailFL': (-20.0, 0.0, 8.0), 'tailFR': (-20.0, 0.0, -8.0)}  # (as she lies: over her bent knees)
 
 
 def death(sk, mod):
@@ -115,29 +126,31 @@ def death(sk, mod):
     b = mod.base(sk, hang=False)
     c = Clip('death', f, base=b)
     r = rest(b)
-    c.key(0, **r)
+    hung = {k: (0.0, 0.0, 0.0) for k in SKIRTS}
+    c.key(0, **r, **hung)
     cut = dict(r, hips=(0.0, 0.02, -0.06), hips_rot=(-10, -6, 0), spine=(-8, 0, 0), chest=(-14, -6, 0), neck=(-8, 0, 0), head=(-20, -8, 4), jaw=(14, 0, 0),
                elbowL=(0.7, 0.3, -0.5), elbowR=(-0.7, 0.3, -0.5), curlL=(40.0,), curlR=(40.0,), hair=(-0.04, 0.1, 0.24),
                **{'rope_' + n: (0.0, 0.1, 0.08) for n in hair.NAMES})
     cut = place(mod, sk, cut, 'L', 'clawL', [0.3, 1.24, 0.22])
     cut = place(mod, sk, cut, 'R', 'clawR', [-0.26, 1.3, 0.24])  # the cut takes her: the head snapped back, the claws up
-    c.key(7, ease='out', **cut)
-    knelt = dict(r, hips=(0.0, -0.46, -0.1), hips_rot=(10, 0, 4), spine=(6, 0, 0), chest=(10, 0, 4), neck=(8, 0, 0), head=(14, 6, 8), jaw=(8, 0, 0),
+    c.key(7, ease='out', **cut, **hung)
+    knelt = dict(r, **SKIRTS, hips=(0.0, -0.46, -0.1), hips_rot=(10, 0, 4), spine=(6, 0, 0), chest=(10, 0, 4), neck=(8, 0, 0), head=(14, 6, 8), jaw=(8, 0, 0),
                  kneeL=(0.2, -0.2, 1.0), kneeR=(-0.2, -0.2, 1.0), footL=np.asarray(r['footL']) + [0.02, 0.0, -0.38], footR=np.asarray(r['footR']) + [-0.02, 0.0, -0.4],
                  footL_rot=(60, -6, 0), footR_rot=(60, 6, 0), elbowL=(0.7, 0.0, -0.4), elbowR=(-0.7, 0.0, -0.4), curlL=(50.0,), curlR=(50.0,),
-                 hair=(-0.1, 0.06, 0.0))
+                 hair=(-0.1, 0.06, 0.0), float=(0.0, 0.0, 0.0))  # (the ropes afloat no longer: they fall with her)
     knelt = place(mod, sk, knelt, 'L', 'palmL', [0.26, 0.62, 0.24])
     knelt = place(mod, sk, knelt, 'R', 'palmR', [-0.24, 0.6, 0.26])  # sunk to her knees, the head bowed
     c.key(22, ease='smooth', **dict(knelt, **_spilled(mod, sk, knelt)))  # (the ropes spilled out over the ground behind her)
-    side = uncarried(mod, dict(r, hips=(0.3, -0.62, 0.05), hips_rot=(-10, 10, 84), spine=(6, 0, 0), chest=(8, 0, 4), neck=(6, 0, 6), head=(-4, -10, 10),
-                               kneeL=(0.2, 0.3, 1.0), kneeR=(0.0, 0.0, 1.0), footL=np.array([0.72, 0.2, 0.3]), footR=np.array([0.76, 0.08, 0.16]),
+    side = uncarried(mod, dict(r, **dict(hung, **LAID), hips=(0.3, -0.62, 0.05), hips_rot=(-10, 10, 84), spine=(6, 0, 0), chest=(8, 0, 4), neck=(6, 0, 6), head=(-4, -10, 10),
+                               kneeL=(0.2, 0.3, 1.0), kneeR=(0.0, 0.0, 1.0), footL=np.array([0.9, 0.18, 0.16]), footR=np.array([0.93, 0.07, 0.06]),
                                footL_rot=(10, -40, 80), footR_rot=(10, -40, 84), elbowL=(0.2, 1.0, 0.4), elbowR=(-0.4, -0.6, 0.6),
                                handL=np.array([0.06, 0.12, 0.38]), handR=np.array([-0.16, 0.09, 0.6]),
-                               curlL=(60.0,), curlR=(70.0,), thumbL=(30.0,), thumbR=(30.0,), jaw=(10, 0, 0)), 0.6)  # (the legs drawn up)
+                               curlL=(60.0,), curlR=(70.0,), thumbL=(30.0,), thumbR=(30.0,), jaw=(10, 0, 0), float=(0.0, 0.0, 0.0)), 0.6)  # (the legs a little bent, within her narrow gown)
     side = _rested(mod, sk, b, side)
     laid, along, across = _strewn(mod, sk, side)
-    going = dict(knelt, hips=(0.14, -0.56, -0.02), hips_rot=(0, 6, 40), chest=(8, 0, 10), head=(4, -4, 14), jaw=(10, 0, 0))
+    going = dict(knelt, **OVER, hips=(0.14, -0.56, -0.02), hips_rot=(0, 6, 40), chest=(8, 0, 10), head=(4, -4, 14), jaw=(10, 0, 0))
     c.key(28, ease='smooth', **dict(going, **_spilled(mod, sk, going)))
+    c.key(37, ease='smooth', footL=np.array([0.8, 0.22, 0.14]), tailF=(-60.0, 0.0, 0.0), tailFL=(-50.0, 0.0, 10.0))  # (the left foot carried over the right leg as she goes over, the gown's front over its thigh)
     c.key(44, ease='smooth', **dict(side, **laid))  # gone over onto her right side, the ropes thrown out over the ground beyond her head
     lying = dict(side, curlL=(72.0,), curlR=(78.0,), **laid)
     c.key(46, ease='smooth', **lying)
@@ -183,23 +196,6 @@ def arrive(sk, mod):
 
 
 # the hood: each rope raised and spread about her head (degrees to her left of straight behind, how high its end over her root, how far out)
-HOOD = {'braidL': (80.0, 0.25, 0.85), 'braidR': (-80.0, 0.25, 0.85), 'tress0': (58.0, 0.5, 0.8), 'tress1': (-58.0, 0.5, 0.8),
-        'tress2': (30.0, 0.7, 0.75), 'tress3': (-30.0, 0.7, 0.75), 'tress4': (14.0, 0.45, 0.85), 'tress5': (-14.0, 0.45, 0.85),
-        'tress6': (0.0, 0.8, 0.7), 'tress7': (0.0, 0.3, 0.9)}
-
-
-def _hood(mod, sk, keys, w=1.0, wave=0.0):
-    from math import cos, radians, sin
-    out = {}
-    for k, (name, (way, up, far)) in enumerate(HOOD.items()):
-        at = root(mod, sk, keys, name)
-        a = radians(way)
-        to = at + np.array([sin(a) * far, up, -cos(a) * far * 0.7])
-        out.update(sent(name, to, (sin(a) * 0.1, 0.2, -0.1), w))
-        out['wave_' + name] = (wave * (1 if k % 2 else -1), 0.8 * k, 1.5)
-    return out
-
-
 def phase(sk, mod):
     """Laid over what she plays as a phase begins (`act`)."""
     b = mod.base(sk, hang=False)
@@ -208,12 +204,14 @@ def phase(sk, mod):
     r = rest(b)
     c.key(0, **r)
     tall = dict(r, hips=(0.0, 0.02, -0.01), spine=(-3, 0, 0), chest=(-6, 0, 0), neck=(-4, 0, 0), head=(-8, 0, 0), jaw=(8, 0, 0), hair=(0.0, 0.0, 0.1))
-    c.key(10, ease='smooth', **dict(tall, **_hood(mod, sk, tall, 0.4)))
-    c.key(30, ease='smooth', **dict(tall, **_hood(mod, sk, tall, 1.0, 0.04)))  # the ropes rise and spread about her head like a hood
+    # the ropes, afloat, rise and spread about her head like a hood (`hair`: lifted at their ends and parted), the water's drift moving
+    # along them (`float`): all of them together, as they float, so none crosses another
+    c.key(10, ease='smooth', **dict(tall, hair=(0.0, 0.05, 0.12), float=(1.0, -0.1, 0.0)))
+    c.key(30, ease='smooth', **dict(tall, hair=(0.0, 0.14, 0.34), float=(1.0, -0.3, 0.0)))
     risen = dict(tall, head=(-10, 4, 3), jaw=(10, 0, 0))
-    c.key(60, ease='smooth', **dict(risen, **_hood(mod, sk, risen, 1.0, 0.07)))
-    c.key(84, ease='smooth', **dict(tall, **_hood(mod, sk, tall, 0.95, 0.05)))
-    c.key(104, ease='smooth', **dict(r, hair=(0.03, 0.06, 0.05), rope_tress6=(0.04, 0.0, 0.0), rope_tress7=(-0.04, 0.0, 0.0), **_hood(mod, sk, r, 0.15)))  # (sinking, still parted)
+    c.key(60, ease='smooth', **dict(risen, hair=(0.0, 0.16, 0.4), float=(1.0, 0.25, 0.0)))
+    c.key(84, ease='smooth', **dict(tall, hair=(0.0, 0.14, 0.34), float=(1.0, -0.2, 0.0)))
+    c.key(104, ease='smooth', **dict(r, hair=(0.0, 0.04, 0.08), float=(1.0, 0.1, 0.0)))  # (sinking)
     c.key(n, ease='smooth', **r)
     c.layer(_jaw(24, 90, size=6.0, beats=6.0))
     for a in FEET:

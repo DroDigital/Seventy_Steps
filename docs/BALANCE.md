@@ -43,7 +43,7 @@ nothing in its way.
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
 | 10 | The Black Man | 8/4/7 | 5 | 2500 | 85 | 611 | 288 | 6 | 0.62 | 0 |
 | 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 210 | 1376 | 304 | 6 | 1.33 | 0 |
-| 12 | The Gorgon of Medusa's Coil | 9/4/9 | 5 | 1600 | 82 | 612 | 304 | 7 | 0.53 | 0 |
+| 12 | The Gorgon of Medusa's Coil | 9/4/9 | 5 | 1600 | 43 | 354 | 304 | 7 | 0.31 | 0 |
 | 13 | The Terrible Old Man | 10/5/9 | 5 | 1650 | 34 | 364 | 320 | 7 | 0.30 | 0 |
 | 14 | Simon Orne | 10/5/10 | 5 | 1700 | 50 | 328 | 320 | 7 | 0.27 | 0 |
 | 15 | Edward Hutchinson | 11/5/10 | 5 | 1750 | 41 | 468 | 336 | 7 | 0.37 | 0 |
@@ -100,7 +100,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 9 | The Unnamable | 30/30/30 | 10 | 2000 | 10 | 52 | 640 | 6 | 0.02 | 0 |
 | 10 | The Black Man | 30/30/30 | 10 | 2500 | 17 | 122 | 640 | 6 | 0.06 | 0 |
 | 11 | The Haunter of the Dark | 30/30/30 | 10 | 1050 | 92 | 547 | 640 | 6 | 0.25 | 0 |
-| 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 20 | 154 | 640 | 7 | 0.06 | 0 |
+| 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 18 | 143 | 640 | 7 | 0.06 | 0 |
 | 13 | The Terrible Old Man | 30/30/30 | 10 | 1650 | 11 | 38 | 640 | 7 | 0.02 | 0 |
 | 14 | Simon Orne | 30/30/30 | 10 | 1700 | 12 | 88 | 640 | 7 | 0.04 | 0 |
 | 15 | Edward Hutchinson | 30/30/30 | 10 | 1750 | 13 | 157 | 640 | 7 | 0.06 | 0 |

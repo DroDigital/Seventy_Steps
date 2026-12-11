@@ -3,7 +3,8 @@ The Gorgon's carried clips (docs/CREATURE_MODELS.md §8), made for the game's fr
 build/game.json). The tale gives how she moves and how her hair lives: "as graceful as a tigress in posture and motions"; "Sometimes I
 thought it moved slightly of itself, and tended to arrange itself in distinct ropes or strands"; "It seemed as if her coiled hair visibly
 tightened about her head"; "Vile, independent life proclaimed itself at every unnatural twist and convolution". So she waits upright and
-still, her eyes on what she watches, while the ten ropes behind her stir each of itself (`writhe`); she walks a slow, gliding, feline
+still, her eyes on what she watches, while the ten ropes float about her head as if in water (the author's, 2026-12-11, as her sprite
+has them), each stirring of itself (`writhe`) and the water's drift moving along them; she walks a slow, gliding, feline
 stride inside the narrow gown, the hips rolling, the head level; she runs long and low as a cat, the ropes streaming behind her. Two
 clips the game lays over whatever plays (render/models/modelPlayer.ts): `speak`, her lips moving to her recorded lines, and `phase`, in
 medusa_gorgon_fall.py. Her blows are medusa_gorgon_blows.py; her stagger, her fall (the braid that crawls off alone) and her coming
@@ -26,6 +27,8 @@ import medusa_gorgon_hair as hair
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['medusa_gorgon']
 FEET = ('heelL', 'ballL', 'heelR', 'ballR')
+DRIFT = 0.22  # how far the idle's drift moves each rope's S along it, either way (radians of its wave): little, so a blow begun from any
+# frame of it begins where it is (the game's own drift is its sway, medusa_gorgon.CHAINS, which no change of clip breaks)
 
 
 def swung(s, forward, out=0.0):
@@ -71,6 +74,7 @@ def idle(sk, mod):
         ch.add('curlR', (10.0 * max(0.0, sin(tau * u * 3.0 + 2.0)) ** 2,))
         tight = max(0.0, sin(tau * u * 2.0 - 1.0)) ** 3  # the coils tightening, twice a loop
         ch.add('hair', (0.03 * tight, 0.0, 0.05 * tight))
+        ch.add('float', (0.0, DRIFT * sin(tau * u) + 0.4 * DRIFT * sin(2 * tau * u + 1.0), 0.0))  # the water's slow drift along each rope
     c.key(0, head=(0, 0, 0), neck=(0, 0, 0))
     c.key(80, ease='smooth', head=(-2, 9, 2), neck=(0, 4, 0))
     c.key(170, ease='smooth', head=(-2, 9, 2), neck=(0, 4, 0))

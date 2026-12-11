@@ -15,15 +15,18 @@ from rig import qrot
 
 import medusa_gorgon_hair as hair
 
-ROPE_ZERO = {**{'rope_' + n: (0.0, 0.0, 0.0) for n in hair.NAMES}, **{'reach_' + n: (*hair.joints(n)[-1], 0.0, 0.0, 0.0, 0.0) for n in hair.NAMES},
+ROPE_ZERO = {**{'rope_' + n: (0.0, 0.0, 0.0) for n in hair.NAMES}, **{'reach_' + n: (*(hair.joints(n)[0] + hair.afloat(n)[-1]), 0.0, 0.0, 0.0, 0.0) for n in hair.NAMES},
              **{'wave_' + n: (0.0, 0.0, 0.0) for n in hair.NAMES}}
 
 
+FLOAT = (1.0, 0.0, 0.0)  # (the `float` channel as she is carried: wholly afloat, the drift at its start)
+
+
 def rest(b):
-    """Every channel her clips key, as she is carried: a clip's first key and its last (a rope's reach at rest is its own end, where
-    it hangs: sent from there it swings out, not up from the ground)."""
+    """Every channel her clips key, as she is carried: a clip's first key and its last, the ropes afloat about her head (a rope's reach
+    at rest is its own end where it floats: sent from there it swings out from where it is, not from the ground)."""
     out = dict(held(b, 'footL', 'footR', 'footL_rot', 'footR_rot', 'kneeL', 'kneeR'), root_rot=(0, 0, 0), toeL=(0.0,), toeR=(0.0,),
-               hair=(0.0, 0.0, 0.0), free=(0.0, 0.0, 0.0, 0.0), **ROPE_ZERO)
+               hair=(0.0, 0.0, 0.0), free=(0.0, 0.0, 0.0, 0.0), float=FLOAT, **ROPE_ZERO)
     return {k: np.asarray(v, float) for k, v in out.items()}
 
 
@@ -75,3 +78,30 @@ def knot(mod, sk, keys, name):
     from biped_blow import point
     anchor = {'braidL': 'knotL', 'braidR': 'knotR'}.get(name, 'tip' + name[-1])
     return point(mod, sk, keys, anchor)
+
+
+def _slerp(a, b, t):
+    c = float(np.clip(a @ b, -1.0, 1.0))
+    ang = np.arccos(c)
+    if ang < 1e-5:
+        return a
+    return (np.sin((1 - t) * ang) * a + np.sin(t * ang) * b) / np.sin(ang)
+
+
+def swept(c, f0, f1, at, start, end, ease=None):
+    """Keys every frame from `f0` to `f1` sending each rope in `end` (`sent`'s channels) from where `start` sends it: its point swept
+    round its root (`at`: name -> where its root is), its way turned and its reach drawn out between the two, never straight across
+    (where a straight line from the one to the other passes near its root, the rope would have to fold into itself to reach it)."""
+    from math import cos, pi
+    ease = ease or (lambda t: 0.5 - 0.5 * cos(pi * t))
+    for fr in range(f0 + 1, f1 + 1):
+        t = ease((fr - f0) / (f1 - f0))
+        keys = {}
+        for k, v in end.items():
+            name = k[len('reach_'):]
+            a, b = np.asarray(start[k], float), np.asarray(v, float)
+            ra, rb = a[:3] - at[name], b[:3] - at[name]
+            na, nb = np.linalg.norm(ra), np.linalg.norm(rb)
+            to = at[name] + _slerp(ra / na, rb / nb, t) * (na + (nb - na) * t)
+            keys[k] = np.array([*to, *(a[3:] + (b[3:] - a[3:]) * t)])
+        c.key(fr, ease='linear', **keys)

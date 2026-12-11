@@ -152,54 +152,73 @@ of the four allowed, kept.
 
 1. **The skeleton**: Tripo's biped joints read into the kit's (`tripo.Fitted`, its own weights), a jaw added by hand (the lower lip
    and the small chin below the line of the mouth, y 1.553, eased onto it); then **ten chains of her own hung from the head**
-   (`_hair.add`): `braidL`, `braidR` of six bones, `tress0`..`tress7` of four: **73 bones** in all.
+   (`_hair.add`): `braidL`, `braidR` and `tress0`..`tress7`, of eight bones each (six and four at first; eight since the ropes float,
+   so their curves bend smoothly), and the gown's sixteen (below): **125 bones** in all.
 2. **The hair** (`medusa_gorgon_hair.py`): ten tubes made in code, each ring on the bone it lies along (or shared by the two meeting
    there), tapering from the scalp, each end swollen into a blunt, flattened knot (the braids' 5.4 cm round, the tresses' 3.3 cm):
-   1,084 triangles in every level. At rest they fall from the back of her head, clear of her back, her seat and her skirt and of each
+   1,820 triangles in every level. At rest (the bind pose, and as they lie when she is dead) they fall from the back of her head, clear of her back, her seat and her skirt and of each
    other (2.4 cm at the nearest), the braids to 0.27 m from the ground, the tresses to 0.34 to 0.42 m: **below her knees** (0.54 m).
-   Each rope is posed every frame along a line, never keyed bone by bone: its hang (carried by the head, turned only with the way her
-   face looks, swung back off her trunk as far as she leans forward), or a curve sent to a point in her frame (`reach_<rope>`), bowed,
+   **As she is carried they float** (2026-12-11, the author: "the braids to appear suspended in mid-air, as if floating in water,
+   during idle animations or pauses between attacks ... mirror the 2D sprite"): each rope leaves her head on its own bearing, the braids
+   at her sides, the tresses behind them round to her back (none before her face: the way ahead is the blows'), and lies out through
+   the air in one slow S (its way swung to one side and back across the other, never more than about 45 degrees a bone: bent more
+   sharply, a rope of eight bones read in the game as a broken branch, not a snake), its plane turning a little as it goes, its knotted
+   end turned up like a raised head (`FLOAT`, `floated`); seen from before her they wave out from her head as the sprite's do. They reach
+   about 1.1 m from her head (their length is the tale's, well below her knees as they hang, so the crown of ropes is wider than the
+   sprite's) and rise to 2.2 m from the ground. The channel `float` (how far afloat, and where the drift has moved the S along it) is
+   whole in every clip's first and last frame, so every blow, flinch and gait begins and ends with them afloat; only her death lets
+   them fall (and in `gorgon_coil` the tresses sink part way toward their hang while the braids rise past them, and float again). The water's drift in play is the game's: a slow sway that runs down each rope bone after bone (`CHAINS`, weightless, at
+   0.16 to 0.31 a second), which no change of clip breaks; in `idle` the S drifts along each rope too, so the knots rise and sink.
+   Each rope is posed every frame along a line, never keyed bone by bone: afloat, or its hang (carried by the head, turned only with
+   the way her face looks, swung back off her trunk as far as she leans forward), or a curve sent to a point in her frame (`reach_<rope>`), bowed,
    writhing (`wave_<rope>`), swung from the one to the other a bone at a time about its root, each bone drawn out by its own offset
    so a rope reaches **2.6 m** (twice its length) and never crushed into itself (sent nearer than its length, it rears in a loop or an
    S). `braidR`'s root hangs from the head like the others, so in every clip but `death` it goes where her head goes; in `death` the
    channel `free` moves it off the scalp, by an offset of its first bone's own worked out from where her head is on that frame, and it
-   crawls off.
+   crawls off. Each bone after a rope's first is carried by the one above it and bent the little way to its own line, so no twist is
+   guessed down a rope.
 3. **The page** (`medusa_gorgon_paint.py`): Tripo's colours, its baked light drawn in; the face and hands pulled to a pale olive-ivory
    (the tale's "deep olive—like old ivory"), the gown kept a dark charcoal, the scalp ink-black; the **eyes large and near-black**,
    shadowed lids and a small wet glint, the **lips dark**, the nails dark; the ropes oily ink-black, crinkled, with an oily sheen by
    their normal. No glow anywhere.
 4. **The mesh**: Tripo's HD body collapsed by our own decimation (`mesh_ops.py`), more texels to the face, the jaw and the hands
-   (`DENSITY`, `spare`); the hem as Tripo made it, skinned to the thighs and shins (no cloth columns, and so no drape: she is not in
-   `tests/modelDrapeBuilt.test.ts`, which takes only bodies hung with cloth).
+   (`DENSITY`, `spare`). **The gown's skirts hung as cloth** (2026-12-11, the author asked that her hem drape and swing): Tripo bound
+   them to her legs; from the hips (0.92 m) to the hem (0.32 m, mid-calf, its flare kept) they ride the garment's eight columns of two
+   bones folding halfway (`_skirts`, drape.py), as Keziah Mason's gown, kin to both thighs in the clips (pushed, never pierced) and hung
+   by the game's cloth solver (`DRAPE`: render/models/modelDrape.ts), so the hem drapes, lags and swings; her legs within it are a slim
+   woman's capsules (what keeps the cloth out). She is in `tests/modelDrapeBuilt.test.ts`.
 
-**Numbers**: 14,000 / 6,800 / 3,000 triangles over three levels (the hair's 1,084 in each); 73 bones (the ropes' 44 among them, the
-jaw one); one 1024 px page, 259 texels to the metre, 34% of it used, every triangle 0.63
-to 1.79 of the median and none pulled past 1.34; 2,098,144 bytes; 21 clips; 1.76 m tall in her 1.89 m capsule. Her hurt shape is
-baked from the model (`hurt_bake.mjs medusa_gorgon`: 71 capsules, 15 clips), the ropes' capsules with it where they lie and where they
+**Numbers**: 14,000 / 6,800 / 3,000 triangles over three levels (the hair's 1,820 in each); 125 bones (the ropes' 80 among them, the
+gown's 16, the jaw one); one 1024 px page, 240 texels to the metre, 30% of it used, every triangle 0.64
+to 1.81 of the median and none pulled past 1.32; 2,333,440 bytes; 21 clips; 1.76 m tall in her 1.89 m capsule. Her hurt shape is
+baked from the model (`hurt_bake.mjs medusa_gorgon`: 107 capsules, 15 clips), the ropes' capsules with it where they lie and where they
 strike; each forearm's capsule stops 6 cm short of the wrist, so a cut there takes the hand, as the gore test asks.
 
 **As built, against the table above**: the parts are the body's sixteen (`hips`, `chest`, `head`, `jaw`, the arms, forearms, hands,
-thighs, shins and feet), `braidL`, `braidR` and **`tresses`** (the eight ropes as one part: a model holds twenty at most). The anchors
+thighs, shins and feet), **`robe`** (the gown's skirts, cloth: `CLOTH`), `braidL`, `braidR` and **`tresses`** (the eight ropes as one
+part: a model holds twenty at most, and she has twenty). The anchors
 `knotL`, `knotR` (each braid's knot), `tip0`..`tip7` (each rope's knot), `clawL`, `clawR` (the nails), `palmL`, `palmR`, `eyeL`, `eyeR`,
-`mouth`, `muzzle`, `crown`, `chest`, `heelL/R`, `ballL/R`, `footL/R`. Her hem is the mesh's, not cloth: she is not in
-`tests/modelDrapeBuilt.test.ts` (the table above said she would be; that test takes only bodies hung with cloth).
+`mouth`, `muzzle`, `crown`, `chest`, `heelL/R`, `ballL/R`, `footL/R`.
 
 ## Clips
 
 `idle` (360 frames: upright and still as a portrait, a slow breath, the weight eased from foot to foot, the head turned a little and
-held, the long fingers closing; the ropes stir each of itself on its own uneven beat, and twice a loop the coils tighten about her
-head), `walk` (64: a slow, gliding, feline stride inside the narrow gown, the hips rolling over each foot, the head level and still, the
-ropes swinging after the hips each a little late), `run` (36: long and low as a cat, the trunk leant in, the ropes streaming out behind),
+held, the long fingers closing; the ropes afloat about her head as if in water, each stirring of itself on its own uneven beat, the
+drift moving along them, and twice a loop the coils tighten about her head), `walk` (64: a slow, gliding, feline stride inside the narrow gown, the hips rolling over each foot, the head level and still, the
+ropes afloat, swinging after the hips each a little late), `run` (36: long and low as a cat, the trunk leant in, the ropes streaming out
+behind her, still afloat),
 `turn` (44: the eyes go round first and the body after), four hurts (24 each: jarred from her stillness, the head snapped, the ropes
 whipped after it), `stagger` (34: the head thrown back and the lips parted, the ropes flung up, and she composes herself), `death` (80,
-below), `arrive` (160: composed, her eyes on you, the coils tightening as she speaks), `phase` (120: the ten ropes rise from her back and
-spread about her head like a hood, writhing, and sink), `speak` (60, a loop the game lays over what plays while she speaks: the jaw
+below), `arrive` (160: composed, her eyes on you, the coils tightening as she speaks), `phase` (120: the ten ropes, afloat, rise higher and
+part about her head like a hood, the drift moving along them, and sink again), `speak` (60, a loop the game lays over what plays while she speaks: the jaw
 small and slow), and her eight blows. `guardBreak` and `parried` play `stagger`, `evade` plays `run` (`BORROWS`). Her jaw moves in
 `speak`, `arrive`, `phase` and `death` (`tests/cinemaMore.test.ts`: she speaks).
 
 **Her death** (as `data/bossDeathsWaking.ts` has it: "A blade may take her as the machete did; the braid goes on alone, crawling off
-into the dark"): the cut takes her (7: the head snapped back, the claws up, a word on her dark lips), she sinks to her knees with the
-ropes spilled over the ground behind her (22), goes over onto her right side (28 to 44), the ropes laid out over the ground in a fan
+into the dark"): the cut takes her (7: the head snapped back, the claws up, a word on her dark lips), she sinks to her knees, the ropes afloat no longer, with the
+ropes spilled over the ground behind her (22: fanned and arched in the order they floated), goes over onto her right side (28 to 44,
+her left foot carried over her right leg, her gown's skirts laid back behind her knelt heels and then over her thighs, as Joseph
+Curwen's), her legs a little bent within the narrow gown, the ropes laid out over the ground in a fan
 about her head, none across another; and as she lies still (48) **the great right braid leaves her**: its root comes away from her head
 where it lies, sinks to the ground, and it crawls off alone, knot first, writhing as a serpent goes, 1.5 m by her last frame, while her
 jaw still moves. A killing blade may take an arm (`SEVER`: the arms, forearms and hands, `kill`), never the head the hair hangs from.
@@ -208,13 +227,13 @@ jaw still moves. A killing blade may take an arm (`SEVER`: the arms, forearms an
 
 | move | frames | what it does | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
 |---|---|---|---|---|---|
-| `gorgon_coil` | 91 | both braids thrown out to her sides, then drawn up high behind her head and coiled (the tell), then darted out far, the right knot across her right, the left's across her left, hooked in and coiled as a python's, and drawn back | reach 2 m, radius 0.5 m, at 1.13 m, arc 30..-30, 35 to 41, unblockable | `knotL`, `knotR` | 8 cm inside |
+| `gorgon_coil` | 91 | both braids thrown out to her sides, then drawn up high behind her head and coiled (the tell), then darted out far, the right knot across her right, the left's across her left, hooked in and coiled as a python's, and drawn back | reach 2 m, radius 0.5 m, at 1.13 m, arc 30..-30, 35 to 41, unblockable | `knotL`, `knotR` | 9 cm inside |
 | `gorgon_glance` | 82 | the chin drawn level, the coils tightening about her head, the large dark eyes fixed while the gaze lasts | the gaze, range 20 m, 22 to 38 | (`eyeR`) | none |
 | `gorgon_strike` | 83 | low, the braids reared up beside her head like rattlers, the knots poised over her shoulders (the tell); she springs a long way in and they strike side by side where the game wounds, the ropes streaming back | reach 1.1 m, radius 0.55 m, at 1.04 m, arc 15..-15, 39 to 49, lunge 4.8 m | `knotL`, `knotR` | 37 cm inside |
 | `gorgon_strike_2` | 79 | (its chain) low, the hands drawn back by her hips, the left braid reared (the tell), then the leopard's spring, claws out, the left braid snapping through beside them | reach 1.1 m, radius 0.55 m, at 1.04 m, arc 15..-15, 23 to 31, lunge 2.4 m | `clawR`, `clawL`, `knotL` | 34 cm inside |
-| `gorgon_dance` | 45 | the arms lifted out from her sides, the ropes thrown out and up to her sides, and she turns once round to her left at 18° a frame, the ten ropes flown out flat about her, none ahead of her face | reach 1.3 m, radius 0.5 m, at 1.13 m, arc 180..-180, 33 to 39 | `tip0`..`tip7`, `knotL`, `knotR` | 24 cm inside |
-| `gorgon_dance_2` | 82 | (its chain, from where the turn ends) down low, the claws by her knees (the tell), and a long low spring, claws first | reach 1.5 m, radius 0.8 m, at 0.76 m, straight ahead, 26 to 31, lunge 2 m | `clawL`, `clawR` | 15 cm inside |
-| `gorgon_tresses` | 93 | the ropes drawn up behind her, the arms out (the tell), then flung out flat behind her as she whirls with the sweep, so the fan of ropes lashes all about her, out to 2.35 m | reach 2.6 m, radius 0.7 m, at 0.95 m, arc 150..-150, 34 to 46 | `tip0`..`tip7`, `knotL`, `knotR` | 23 cm inside |
+| `gorgon_dance` | 45 | the arms lifted out from her sides, the ropes swung from afloat out flat about her, and she turns once round to her left at 18° a frame, off the ground from the turn's first frame to its last (the game carries her 0.8 m through it), the ten ropes flown out flat about her, none ahead of her face | reach 1.3 m, radius 0.5 m, at 1.13 m, arc 180..-180, 33 to 39 | `tip0`..`tip7`, `knotL`, `knotR` | 24 cm inside |
+| `gorgon_dance_2` | 82 | (its chain, from where the turn ends, landed) the ropes swung back afloat as she goes down low, the claws by her knees (the tell), and a long low spring, claws first | reach 1.5 m, radius 0.8 m, at 0.76 m, straight ahead, 26 to 31, lunge 2 m | `clawL`, `clawR` | 15 cm inside |
+| `gorgon_tresses` | 93 | the ropes drawn up behind her, the arms out (the tell), then flung out flat behind her as she whirls with the sweep, so the fan of ropes lashes all about her, out to 2.35 m | reach 2.6 m, radius 0.7 m, at 0.95 m, arc 150..-150, 34 to 46 | `tip0`..`tip7`, `knotL`, `knotR` | 35 cm inside |
 | `gorgon_portrait` ¶ | 131 | her great right braid coiled high over her right shoulder, her chin raised (the tell), then it uncoils and lashes far out ahead of her, 2.25 m, and sweeps the short arc as she turns after it | the long sweep, arc 50..-50, 12 m long, 0.8 m wide, 40 to 84 (`beamStyles.ts`: `'braid'`) | (`knotR`) | none (a sweep) |
 
 **Blow changes** (the author may overturn any; no number of any blow changed):
@@ -229,6 +248,13 @@ jaw still moves. A killing blade may take an arm (`SEVER`: the arms, forearms an
 3. **(staging, not data)** `gorgon_dance` throws no rope ahead of her face: from the back of her head a rope sent ahead swings through
    her face or chest. She turns at 18° a frame so the gap ahead of her is never where the game's sphere (going round six times as fast)
    is on a frame it wounds; a rope's tip is within the sphere on every one of them.
+4. **(staging, not data; 2026-12-11)** `gorgon_dance`'s turn is danced off the ground: she leaves it on the turn's first frame (25),
+   her feet rising 16 cm and her hips 8 cm at its top, and comes down on its last (45), where her lunge springs from; the game carries
+   her its 0.8 m from frame 27 to 39, so no foot is on the ground while she is carried (it slid the whole 0.8 m). Its numbers unchanged.
+5. **(staging, not data; 2026-12-11)** every blow now begins and ends with the ropes afloat about her head (they hung), and the ropes of
+   `gorgon_dance` and `gorgon_dance_2` are swept round their roots from afloat to flat about her and back (`swept`), no longer thrown up
+   to her sides first. In `gorgon_coil` the tresses sink part way toward their hang while the braids rise up and back past them to
+   coil (`SUNK`), and float again as the braids are drawn back. What strikes and where are unchanged.
 
 ## Invented in the build (to the list above; the author's rule of 2026-12-07)
 
@@ -244,13 +270,22 @@ tigress's grace, her leopard's spring, her hypnotic look and the Roodmas dance. 
 6. **How the braid leaves her**: its root comes away from her head only when she lies still in `death`, sinks to the ground and goes
    knot first, writhing, 1.5 m in the half second left; in every other clip it hangs from her head as the others do.
 7. **How the ropes hang**: from her head, turned with her face's way but never its nod, swung back off her as far as she leans forward,
-   stirring each of itself a few centimetres; in the run and the lunges streaming back.
+   stirring each of itself a few centimetres; in the run and the lunges streaming back. (Since 2026-12-11 they hang only as she dies.)
 8. **The staging of every clip**: her stillness, her gliding walk and cat's run, the hurts, the stagger, her fall onto her right side,
-   her ropes spilled and fanned over the ground about her head, the hood of ropes of her phase, and each blow's tell and stroke
+   her ropes spilled and fanned over the ground about her head (fanned and arched in the order and as high as they float), the hood
+   of ropes of her phase (the float lifted and parted), and each blow's tell and stroke
    (Her blows (as built), above).
 9. **Her colouring**: the pale olive-ivory of the face and hands, the near-black eyes with a small wet glint, the dark lips and nails,
    the charcoal gown kept from Tripo, the ropes' oily sheen.
 10. **Her jaw's speech**: small and slow, the head held (her lines are recorded; only the jaw moves).
+11. **How the ropes float** (the author asked for it, 2026-12-11; the tale has the hair move of itself, "tended to arrange itself in
+    distinct ropes", "tightened about her head", and Marsh's portrait "that hideous web of hair spun around her", but never floating):
+    each rope's bearing out of her head (the braids at her sides, the tresses behind them, none before her face), its one slow S and
+    the slow turn of its plane, its knot turned up, the water's slow drift along and down each rope; how far they reach (about 1.1 m
+    from her head) is their length's, kept "well below her knees" where they hang.
+12. **The dance's leap**: her turn danced off the ground, the feet 16 cm up at its top (so the game's 0.8 m carry never slides a foot).
+13. **The gown's swing**: how stiffly it hangs and sways as cloth (`DRAPE`: Keziah Mason's, a long gown's, stiffer and giving more
+    round her stride for so narrow a gown), and how its skirts lie as she sinks, goes over and lies dead.
 
 ## Proof
 
@@ -262,23 +297,32 @@ left, her old sprite on the right:
 ![each blow on a frame it strikes, with --volumes: its baked parts (green) and the game's hit sphere (red): coil 38, glance 30, strike 44, strike_2 27, dance 36, dance_2 28, tresses 40, portrait 62 (the braid's sweep)](medusa_gorgon_strike.png)
 ![motion strips from her left: walk (0 to 56); the coil (0, 12, 20, 28, 33, 36, 40, 56); the dance (0, 12, 20, 26, 30, 34, 38, 44); her death (0, 7, 16, 22, 30, 44, 62, 79)](medusa_gorgon_motion.png)
 
-**Look pass**: by moon she reads as a slim, upright woman in a dark gown, a pale face with dark eyes, and the ten black ropes falling
-behind her to below her knees, darker and plainer than her magenta sprite; by the lantern her face shows pale ivory and the ropes an
-oily black. The walk glides, the ropes swinging late; in the coil the braids rise behind her head and dart out as far as she is tall;
-in the dance the ten ropes fly out flat about her as she turns; she dies on her side with the ropes fanned about her head, and the
-right braid crawls off alone.
+**Look pass** (2026-12-11, afloat): by moon she reads as a slim, upright woman in a dark gown, a pale face with dark eyes, and the
+ten black ropes standing out from her head in slow S-curves, their knotted ends turned up like heads, the braids at her sides and the
+tresses fanned behind: a dark crown much wider than her magenta sprite's snakes, and plainer; by the lantern her face shows pale ivory
+and the ropes an oily black. The walk glides, the gown swinging round her stride and the ropes drifting; in the coil the braids rise
+from the float and dart out as far as she is tall while the tresses sink and come back; in the dance her feet leave the ground and the
+ten ropes fly out flat about her as she turns; she sinks, the gown folding over her knees, dies on her side with the ropes spilled out
+behind her head, and the right braid crawls off alone.
 
 ## What I could not judge
 
-- **Her hem** is the mesh's as Tripo made it, skinned to the thighs and shins: it bends with the legs, it does not drape or swing.
 - **The eight tresses are one part** (`tresses`): a cut or a hurt there is one part, not eight; the braids are each their own.
 - **The ropes touch each other only as the gate allows**: there is no rope-on-rope collision in the solver; the staging keeps them
-  apart, and the touches allowed as brief (two frames at most, 3 cm at most) are: in `death` the left braid on a tress and two
-  tresses as they are laid out, a foot on a thigh as she goes over (1.5 to 1.9 cm); in `phase` two tresses as the hood sinks
-  (1.8 cm); in `gorgon_portrait` the right braid on the right shin as it lashes out (2.0 cm).
+  apart, and the touches allowed as brief (two frames at most, 3 cm at most) are: in `death`, as she goes over, a braid on a tress
+  and two tresses (1.7 to 1.8 cm, a frame each); in `gorgon_dance` the left braid on a tress as the ropes are swept out (2.2 cm), in
+  `gorgon_dance_2` the right braid on a tress as they are swept back (3.0 cm on two frames). Her legs press the gown's cloth past
+  4 cm only in `run` (6.1 cm on two frames, the stride's reach) and `gorgon_dance_2` (4.8 cm on one); her death lays it clear (2.5 cm).
+- **The game's sway on the floating ropes** is not measured by the self-hit gate (it measures the clips): weightless and a few
+  degrees, it could bring two ropes that float near each other a little nearer in play.
+- **The float's size**: her ropes are the tale's length, so afloat they reach about 1.1 m from her head, wider than the sprite's
+  crown of snakes; whether they read as a living crown or as too much hair at the game's distance is the author's to judge.
+- **The tale itself**: I could not read it again for this pass (fetching it was refused); the float, the gown's swing and the dance's
+  leap are judged against the quotations on this sheet.
 - **The braid's crawl** is 1.5 m in the half second her death clip leaves it; the game does not carry it further (it ends with the
   clip), and its free root is only in `death`.
-- **The dance's feet** slide while the game moves her its 0.8 m: the turn is keyed in place.
+- **The strikes' steps**: as she springs in `gorgon_strike` and `gorgon_strike_2` a foot lifting off or setting down moves with the
+  game's carry while still within 3 cm of the ground (the kit's step); the dance's turn no longer slides (it is off the ground).
 - **A faint bluish halo** shows near her head in some shots by moon; I could not tell whether it is the scene's mist or the page's edge.
 - **Her eyes**: large and dark as the tale has them, but at the game's distance only two dark marks; the "hypnotic" look is the
   blow's, not the paint's.

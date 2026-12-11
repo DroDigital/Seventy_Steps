@@ -37,11 +37,11 @@ from rig import between, euler, qinv, qmul, qrot
 # shoulder blades out to z -0.12, her seat and the skirt behind it to z -0.15 (measured on the body: the ropes laid clear of them and
 # of each other).
 ROPES = {  # name: (bones, radius at the root, at the end, the knot's, the line through its points)
-    'braidL': (6, 0.034, 0.028, 0.054, ((0.075, 1.625, -0.06), (0.15, 1.55, -0.12), (0.185, 1.4, -0.19), (0.185, 1.0, -0.23), (0.185, 0.6, -0.23), (0.18, 0.27, -0.22))),
-    'tress0': (4, 0.023, 0.019, 0.033, ((0.05, 1.675, -0.08), (0.11, 1.47, -0.23), (0.12, 1.0, -0.31), (0.12, 0.36, -0.31))),
-    'tress2': (4, 0.023, 0.019, 0.033, ((0.02, 1.705, -0.08), (0.05, 1.47, -0.26), (0.05, 1.0, -0.35), (0.05, 0.38, -0.35))),
-    'tress4': (4, 0.023, 0.019, 0.033, ((0.035, 1.6, -0.085), (0.06, 1.45, -0.165), (0.09, 1.0, -0.205), (0.09, 0.4, -0.205))),
-    'tress6': (4, 0.023, 0.019, 0.033, ((0.0, 1.64, -0.1), (0.0, 1.45, -0.19), (0.0, 1.0, -0.225), (0.0, 0.34, -0.225))),
+    'braidL': (8, 0.034, 0.028, 0.054, ((0.075, 1.625, -0.06), (0.15, 1.55, -0.12), (0.185, 1.4, -0.19), (0.185, 1.0, -0.23), (0.185, 0.6, -0.23), (0.18, 0.27, -0.22))),
+    'tress0': (8, 0.023, 0.019, 0.033, ((0.05, 1.675, -0.08), (0.11, 1.47, -0.23), (0.12, 1.0, -0.31), (0.12, 0.36, -0.31))),
+    'tress2': (8, 0.023, 0.019, 0.033, ((0.02, 1.705, -0.08), (0.05, 1.47, -0.26), (0.05, 1.0, -0.35), (0.05, 0.38, -0.35))),
+    'tress4': (8, 0.023, 0.019, 0.033, ((0.035, 1.6, -0.085), (0.06, 1.45, -0.165), (0.09, 1.0, -0.205), (0.09, 0.4, -0.205))),
+    'tress6': (8, 0.023, 0.019, 0.033, ((0.0, 1.64, -0.1), (0.0, 1.45, -0.19), (0.0, 1.0, -0.225), (0.0, 0.34, -0.225))),
 }
 _LEFT = dict(ROPES)
 for _n, (_k, _r0, _r1, _kn, _line) in _LEFT.items():  # each rope's mirror on her right: braidR, and tress1, 3, 5, 7
@@ -56,6 +56,26 @@ BRAIDS, TRESSES = NAMES[:2], NAMES[2:]
 SIDES = 6  # a rope's ring of points: the braids' (the tresses' one fewer)
 FREE = 'braidR'
 LEAN = 1.4  # how far back a rope's end is carried for each unit her chest leans forward (its up's share ahead)
+
+# The ropes afloat (2026-12-11, the author: "the braids to appear suspended in mid-air, as if floating in water ... to mirror the 2D
+# sprite"): each rope leaves her head on its own bearing and lies out from it through the air in one slow S (its way swinging to one
+# side and back across the other, never more than about 45 degrees a bone: a rope of eight bones bent more sharply reads as a broken
+# branch, not a snake), its plane turning a little as it goes (it writhes in the round) and its knotted end turned up like a raised
+# head, as the sprite's ropes lie in S's out from her head. name: (degrees to her left of straight ahead, degrees up, its mean bend up
+# (radians a metre; under nought it sinks), the S's bend (radians a metre at its sharpest), where along it the S begins (radians), the
+# turn of its plane (radians a metre))
+FLOAT = {  # (the braids at her sides, the tresses behind them round to her back, none before her face: the way ahead is the blows')
+    'braidL': (90.0, 15.0, 0.0, -4.5, 0.2, 0.3),
+    'tress0': (115.0, 42.0, 0.0, -4.5, 0.2, 0.0),
+    'tress2': (135.0, 22.0, 0.0, -4.5, 0.2, 0.4),
+    'tress4': (158.0, 0.0, 0.0, -4.5, 0.2, 0.4),
+}
+for _n, _m in (('braidL', 'braidR'), ('tress0', 'tress1'), ('tress2', 'tress3'), ('tress4', 'tress5')):
+    _az, _el, _up, _s, _ph, _tw = FLOAT[_n]
+    FLOAT[_m] = (-_az, _el, _up, -_s, _ph + 0.25, -_tw)  # (her right's mirrored, its S a little out of step)
+FLOAT['tress6'] = (180.0, -5.0, 0.3, 4.5, 0.0, 0.6)  # (from the nape: straight back, sinking a little, then rising)
+FLOAT['tress7'] = (190.0, 55.0, -0.8, 1.5, 0.5, 0.0)  # (from the crown: up and back in one long arch, nearly unbent: the crown is crowded)
+HOOK = (0.14, 3.2)  # the knotted end turned up: over how much of the rope's end (share), how sharply (radians a metre)
 
 
 def _resample(points, n):
@@ -101,11 +121,63 @@ def _bezier(a, c, b, n):
     return (1 - t) ** 2 * a + 2 * (1 - t) * t * c + t * t * b
 
 
-def hang(name, root, turn, ch, lean=0.0):
+def _rot(axis, ang):
+    a = axis / max(np.linalg.norm(axis), 1e-12)
+    k = np.array([[0.0, -a[2], a[1]], [a[2], 0.0, -a[0]], [-a[1], a[0], 0.0]])
+    return np.eye(3) + np.sin(ang) * k + (1 - np.cos(ang)) * (k @ k)
+
+
+_FLOATED = {}
+
+
+def afloat(name, phase=0.0):
+    """`floated`, kept (it is asked for on every frame of every clip)."""
+    key = (name, round(float(phase), 4))
+    if key not in _FLOATED:
+        _FLOATED[key] = floated(name, phase)
+    return _FLOATED[key]
+
+
+def floated(name, phase=0.0):
+    """The rope afloat: its joints from its root (at nought) in her frame, each bone its own length, along a line that leaves the head on
+    its bearing (`FLOAT`), bends up (or sinks) as it goes, swings in one slow S, its plane turning as it goes (`phase` moves
+    the S along it: the water's drift), and turns its knotted end up."""
+    az, el, up, bend, ph, twist = FLOAT[name]
+    a, e = np.radians(az), np.radians(el)
+    t0 = np.array([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)])
+    across = np.cross(t0, [0.0, 0.0, 1.0])  # (the S swings square to the rope and to the eye before her)
+    if np.linalg.norm(across) < 0.25:
+        across = np.cross(t0, [1.0, 0.0, 0.0])
+    across /= np.linalg.norm(across)
+    lift = np.array([0.0, 1.0, 0.0]) - t0 * t0[1]
+    lift = lift / np.linalg.norm(lift) if np.linalg.norm(lift) > 0.2 else np.array([0.0, 0.0, -1.0])
+    frame = np.stack([t0, across, np.cross(t0, across)], 1)  # (the rope's own frame, carried along it)
+    lift_local = frame.T @ lift
+    s_axis = np.array([0.0, 0.0, 1.0])  # (about the frame's third: its way turned toward `across`)
+    u_axis = np.cross([1.0, 0.0, 0.0], lift_local)
+    n = ROPES[name][0]
+    whole = length(name)
+    steps = n * 24
+    ds = whole / steps
+    p = np.zeros(3)
+    out = [p.copy()]
+    for k in range(steps):
+        s = (k + 0.5) * ds
+        hook = HOOK[1] * float(np.clip((s / whole - (1.0 - HOOK[0])) / HOOK[0], 0.0, 1.0))
+        frame = frame @ _rot(s_axis, bend * np.cos(2 * pi * s / whole + ph + phase) * ds) @ _rot(u_axis, (up + hook) * ds) @ _rot(np.array([1.0, 0.0, 0.0]), twist * ds)
+        p = p + frame[:, 0] * ds
+        if (k + 1) % 24 == 0:
+            out.append(p.copy())
+    return np.array(out)
+
+
+def hang(name, root, turn, ch, lean=0.0, line=None):
     """The rope's joints hanging from `root` (where its root is now), the rest line turned `turn` (the face's way across the ground),
-    carried back off her body as far as she leans forward (`lean`: metres at the end)."""
+    carried back off her body as far as she leans forward (`lean`: metres at the end); or, given `line` (its joints from its root in her
+    frame: afloat), that line, carried and bent the same."""
     j = joints(name)
     n = len(j) - 1
+    src = (j - j[0]) if line is None else line
     t = np.linspace(0.0, 1.0, n + 1)[:, None]
     back, spread, lift = ch.v('hair')
     back = back + lean
@@ -115,7 +187,7 @@ def hang(name, root, turn, ch, lean=0.0):
     off += t * np.array([spread * side, 0.0, -back])
     off += t * t * np.array([0.0, lift, -0.5 * lift])
     off += t ** 1.5 * own
-    bent = np.array([qrot(turn, p) for p in (j - j[0] + off)])
+    bent = np.array([qrot(turn, p) for p in (src + off)])
     out = [root]
     for k in range(n):  # (bent, never drawn in: each bone keeps its length)
         d = bent[k + 1] - bent[k]
@@ -150,16 +222,16 @@ def _fabrik(guess, lengths, rounds=12):
 
 def _across(name, chord):
     """The way across a rope sent along `chord` that it writhes and coils in: out to its own side of her (behind her, the middle
-    ropes), square to the chord, so it holds steady however the rope swings (up and across the chord only where the two meet)."""
+    ropes), square to the chord, so it holds steady however the rope swings (level and square to the chord only where the two meet)."""
     side = np.sign(joints(name)[-1][0])
     out = np.array([side, 0.0, 0.0]) if side else np.array([0.0, 0.0, -1.0])
     c = chord / max(np.linalg.norm(chord), 1e-9)
     v = out - c * (out @ c)
     m = np.linalg.norm(v)
-    if m < 0.3:
+    if m < 0.3:  # (sent out along its own side: it writhes level across the way, which side of it taken from her side, never a guess)
         up = np.cross(c, [0.0, 1.0, 0.0])
         if np.linalg.norm(up) > 1e-6:
-            up = up / np.linalg.norm(up) * (1.0 if up @ out >= 0.0 else -1.0)
+            up = up / np.linalg.norm(up) * (1.0 if up @ np.cross(out, [0.0, 1.0, 0.0]) >= 0.0 else -1.0)
         v = v + up * (0.3 - m) / 0.3
     return v / max(np.linalg.norm(v), 1e-9)
 
@@ -238,6 +310,7 @@ def pose(sk, ch, rot, pos):
     h = sk.index('head')
     hq, hp = wq[h], wp[h]
     turn = _yaw(hq)
+    trunk = _yaw(wq[sk.index('chest')])  # (afloat, the ropes keep the way her trunk faces: the head's little turns do not swing them)
     up = qrot(qinv(turn), qrot(wq[sk.index('chest')], np.array([0.0, 1.0, 0.0])))
     lean = LEAN * max(0.0, float(up[2]))  # (her trunk leant forward: the ropes hang back off it, never through it)
     free = ch.v('free', (0.0, 0.0, 0.0, 0.0))
@@ -249,28 +322,36 @@ def pose(sk, ch, rot, pos):
             pos[name + '1'] = qrot(qinv(hq), moved - hp) - sk.offset(sk.index(name + '1'))
             root = moved
         at = hang(name, root, turn, ch, lean)
+        drift = ch.v('float', (0.0, 0.0, 0.0))  # (afloat: how far, and where the water's drift has moved its S)
+        if drift[0] > 0.0:
+            up = hang(name, root, trunk, ch, lean, afloat(name, drift[1]))
+            at = up if drift[0] >= 1.0 else blended(at, up, float(drift[0]))[0]
         hung = at
         swing = np.array([0.0, 0.0, 0.0, 1.0])
         line, w = reach(name, root, ch)
         if line is not None:
             at, swing = blended(at, line, min(w, 1.0))
-        # each bone's turn: as it hangs, swung with the whole rope, then turned the rest of the way to its own line (so the turn is
-        # never a half-turn's guess, which would twist the rope over from one frame to the next)
+        # each bone's turn. The first: as it hangs (or floats), swung with the whole rope, then turned the rest of the way to its own
+        # line (so its turn is never a half-turn's guess, which would twist the rope over from one frame to the next). Each after it:
+        # carried by the one above it and bent the little way to its own line (the bend between two bones of a rope is never near a
+        # half-turn, so no twist is guessed down it)
         parent_q = hq
         names = bones(name)
         for k, b in enumerate(names):
             rest_dir = rest[k + 1] - rest[k]
             length = float(np.linalg.norm(rest_dir))
-            h_dir = hung[k + 1] - hung[k]
-            hq_k = qmul(between(qrot(parent_q if k == 0 else hang_q, rest_dir / length), h_dir / np.linalg.norm(h_dir)), parent_q if k == 0 else hang_q)
-            hang_q = hq_k
             d = at[k + 1] - at[k]
             now = float(np.linalg.norm(d))
-            g = qmul(swing, hq_k)
+            if k == 0:
+                h_dir = hung[1] - hung[0]
+                g = qmul(swing, qmul(between(qrot(hq, rest_dir / length), h_dir / np.linalg.norm(h_dir)), hq))
+            else:
+                g = parent_q
             q = qmul(between(qrot(g, rest_dir / length), d / max(now, 1e-9)), g)
             rot[b] = qmul(qinv(parent_q), q)
-            if k + 1 < len(names):
-                pos[names[k + 1]] = (rest[k + 1] - rest[k]) * (now / length - 1.0)
+            if k + 1 < len(names):  # (drawn out by its own offset; none where it keeps its length, so the game's sway still moves it)
+                drawn = now / length - 1.0
+                pos[names[k + 1]] = (rest[k + 1] - rest[k]) * (drawn if abs(drawn) > 1e-4 else 0.0)
             parent_q = q
     return rot, pos
 

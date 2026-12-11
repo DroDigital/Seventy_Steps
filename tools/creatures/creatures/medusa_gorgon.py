@@ -8,8 +8,8 @@ separate, unholy vitality of its own". Nothing of the tale's racial caricature o
 Her body was generated with Tripo AI from the sheet's prompt (the sheet has it and the task ids), the hair drawn tight to the skull, and
 rigged by Tripo on its biped rig (the author's rule for bipeds): tripo_body.py brings the rigged download to
 build/medusa_gorgon/body.npz, and tripo.py reads it. `J` is Tripo's joints read into the biped kit's frame (tripo.Body.frame), the skin
-Tripo's weights; the jaw, which Tripo's rig has not, is added by hand. Her long gown's hem flares in the mesh as Tripo made it, skinned to
-her thighs and shins (no cloth columns). Her ten ropes of living hair are made by hand and hung on chains of their own
+Tripo's weights; the jaw, which Tripo's rig has not, is added by hand. Her long gown's skirts (Tripo bound them to her legs) are hung as
+cloth on the garment's columns (`_skirts`, drape.py), as Keziah Mason's gown: they swing and drape (2026-12-11, the author). Her ten ropes of living hair are made by hand and hung on chains of their own
 (medusa_gorgon_hair). Her left is +x, she faces +z; metres.
 """
 
@@ -18,6 +18,7 @@ from __future__ import annotations
 import numpy as np
 
 import biped
+import drape
 import tripo
 
 import medusa_gorgon_hair as hair
@@ -48,6 +49,16 @@ J = {  # the kit's joints (the left side's and the middle's), read from Tripo's 
 }
 
 
+# the gown's skirts, measured on the body: each row a height and its half breadths across and along, from the hips to the hem at
+# mid-calf (its flare a little wider); hung on the drape's eight columns folding halfway (biped.long_skirts)
+ROWS = [(0.94, 0.17, 0.106), (0.75, 0.163, 0.097), (0.5, 0.143, 0.1), (0.32, 0.156, 0.112)]
+ROBE_Z = -0.02  # the middle of the skirts, from before to behind
+TOP, HEM = 0.92, 0.32  # where the skirts leave the hips, and the hem
+TAILS = drape.tails(ROWS, ROBE_Z, TOP, HEM)
+PUSHES = drape.pushes()
+_LEGS = ('hips', 'thighL', 'thighR', 'shinL', 'shinR')
+
+
 def _smooth(lo, hi, v):
     t = np.clip((np.asarray(v, float) - lo) / (hi - lo), 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -61,6 +72,31 @@ def _jaw_share(body):
     return [('head', 'jaw', share), ('neck', 'jaw', share)]
 
 
+def _skirts(names, body, w):
+    """The gown's skirts off the legs Tripo bound them to and onto the garment's columns (drape.made's rule: each point the two columns
+    either side of it by its angle, the upper bones above the fold and the lower below it), eased in from the hips; the boots stay."""
+    p = body.P
+    a = np.degrees(np.arctan2(p[:, 0], p[:, 2] - ROBE_Z)) % 360.0
+    r = np.hypot(p[:, 0], p[:, 2] - ROBE_Z)
+    t = np.radians(a)
+    ys = [q[0] for q in ROWS][::-1]
+    ax = np.interp(np.clip(p[:, 1], ROWS[-1][0], ROWS[0][0]), ys, [q[1] for q in ROWS][::-1])
+    az = np.interp(np.clip(p[:, 1], ROWS[-1][0], ROWS[0][0]), ys, [q[2] for q in ROWS][::-1])
+    rr = np.hypot(ax * np.sin(t), az * np.cos(t))
+    legs = w[:, [names.index(n) for n in _LEGS]].sum(1)
+    cloth = (r > 0.45 * rr) & (r < 1.5 * rr) & (p[:, 1] < TOP) & (p[:, 1] > HEM - 0.04) & (legs > 0.6)
+    share = cloth * _smooth(TOP, TOP - 0.07, p[:, 1])
+    fold = TAILS[0][1][1] + (TAILS[0][2][1] - TAILS[0][1][1]) * biped.FOLD
+    low = _smooth(fold + 0.05, fold - 0.05, p[:, 1])
+    j, k = (a // 45.0).astype(int) % 8, (a % 45.0) / 45.0
+    out = w * (1.0 - share)[:, None]
+    for col, by in ((j, 1.0 - k), ((j + 1) % 8, k)):
+        for tail, part in (('', 1.0 - low), ('2', low)):
+            idx = np.array([names.index(f'tail{drape.NAMES[c]}{tail}') for c in range(8)])[col]
+            np.add.at(out, (np.arange(len(p)), idx), share * by * part)
+    return out / out.sum(1, keepdims=True)
+
+
 _BODY = []
 
 
@@ -72,7 +108,8 @@ def made():
 
 
 class Gorgon(tripo.Fitted):
-    """Her skeleton, its skin the body's own (tripo.Fitted), the jaw's share given by hand (the ropes are pieces on bones of their own)."""
+    """Her skeleton, its skin the body's own (tripo.Fitted), the jaw's share given by hand, the gown's skirts to its columns (the ropes
+    are pieces on bones of their own)."""
 
     @property
     def body(self):
@@ -81,9 +118,22 @@ class Gorgon(tripo.Fitted):
     def shares(self, body):
         return _jaw_share(body)
 
+    def dense(self):
+        if getattr(self, '_w', None) is None:
+            super().dense()
+            self._w = _skirts(self.names, self.body, self._w)
+        return self._w
+
+
+def _own(sk):
+    """The skirts, each column kin to both thighs (where the legs stride inside it, the gown is pushed, not pierced), two bones folding
+    at the knee (docs/CREATURE_MODELS.md, Motion); and the ten ropes."""
+    biped.long_skirts(sk, TAILS)
+    hair.add(sk)
+
 
 def skeleton():
-    sk = biped.skeleton(J, extra=hair.add)
+    sk = biped.skeleton(J, extra=_own)
     sk.__class__ = Gorgon
     return sk
 
@@ -96,8 +146,13 @@ def body():
 def clay():
     """No clay: a capsule about what each bone holds of the body (build.py reads them as her parts' capsules), each forearm's ending
     6 cm short of the wrist (its round end still reaches it), so that a blade at the wrist takes the hand, not the arm (modelGore.ts);
-    and about each rope's bones, its girth there, so the ropes are struck where they lie and where they strike."""
-    c = tripo.clay(skeleton(), made())
+    and about each rope's bones, its girth there, so the ropes are struck where they lie and where they strike. The legs, whose body went
+    to the gown's skirts, are a slim woman's legs within it (what keeps the cloth out, modelDrape.ts)."""
+    c = tripo.clay(skeleton(), made(), skip=drape.BONES + ('thighL', 'thighR', 'shinL', 'shinR'))
+    for s, x in (('L', 1.0), ('R', -1.0)):
+        hip, knee, ankle = (np.array([x * J[k][0], J[k][1], J[k][2]]) for k in ('thigh', 'knee', 'ankle'))
+        c.cone('thigh' + s, hip, knee, 0.075, 0.055)
+        c.cone('shin' + s, knee, ankle, 0.05, 0.038)
     for p in c.prims:
         if p.bone in ('foreL', 'foreR'):
             d = p.b - p.a
@@ -152,8 +207,8 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'heelL': ('footL', _HEEL), 'heelR': ('footR', mx(_HEEL)),
     'ballL': ('footL', _BALL), 'ballR': ('footR', mx(_BALL)),
     'footL': ('footL', (J['ankle'][0], 0.0, 0.0)), 'footR': ('footR', mx((J['ankle'][0], 0.0, 0.0))),
-    'knotL': ('braidL6', _end('braidL')), 'knotR': ('braidR6', _end('braidR')),  # the braids' knotted ends: "like a sort of grotesque head"
-    **{f'tip{k}': (f'tress{k}4', _end(f'tress{k}')) for k in range(8)},  # the ropes' out-turned knotted ends
+    'knotL': (hair.bones('braidL')[-1], _end('braidL')), 'knotR': (hair.bones('braidR')[-1], _end('braidR')),  # the braids' knotted ends: "like a sort of grotesque head"
+    **{f'tip{k}': (hair.bones(f'tress{k}')[-1], _end(f'tress{k}')) for k in range(8)},  # the ropes' out-turned knotted ends
 }
 
 KIND = 'horror'
@@ -178,17 +233,21 @@ PARTS = {
     'thighL': ['thighL'], 'thighR': ['thighR'],
     'shinL': ['shinL'], 'shinR': ['shinR'],
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
+    'robe': list(drape.BONES),
     'braidL': hair.bones('braidL'), 'braidR': hair.bones('braidR'),
     'tresses': [b for r in hair.TRESSES for b in hair.bones(r)],
 }
+CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the gown's skirts, pushed by the striding legs
 SEVER = {'armL': 'kill', 'armR': 'kill', 'foreL': 'kill', 'foreR': 'kill', 'handL': 'kill', 'handR': 'kill'}
 # (the machete's cut, data/bossDeathsWaking.ts: a blade's killing cut may take an arm; never the head, which the hair hangs from and goes
 # on without: its death keeps the braid that crawls off alone)
 
-CHAINS = [  # the living hair never rests: each rope its own, the braids heavier and slower; damped where the ropes lie near her back
-    *[{'bones': hair.bones(r), 'stiff': 60.0, 'damp': 6.5, 'weight': 0.45, 'sway': [2.0, 0.27 + 0.04 * k]} for k, r in enumerate(hair.BRAIDS)],
-    *[{'bones': hair.bones(r), 'stiff': 70.0 + 4.0 * k, 'damp': 6.0, 'weight': 0.3, 'sway': [2.6, 0.33 + 0.05 * k]} for k, r in enumerate(hair.TRESSES)],
+CHAINS = [  # the living hair never rests: each rope its own, the braids heavier and slower. Afloat as if in water: weightless (it does
+    # not sag), and a slow sway that runs down each rope, bone after bone, as the water's drift; the game's, so no change of clip breaks it
+    *[{'bones': hair.bones(r), 'stiff': 60.0, 'damp': 9.0, 'weight': 0.0, 'sway': [4.0, 0.16 + 0.02 * k]} for k, r in enumerate(hair.BRAIDS)],
+    *[{'bones': hair.bones(r), 'stiff': 66.0 + 3.0 * k, 'damp': 9.0, 'weight': 0.0, 'sway': [4.5, 0.19 + 0.017 * k]} for k, r in enumerate(hair.TRESSES)],
 ]
+DRAPE = drape.record(ROWS, ROBE_Z, stiff=60.0, weight=1.0, sway=(1.0, 0.2), stretch=0.4)  # the long dark gown, hung as cloth in the game (narrower than Keziah's: stiffer, and it gives more round her stride)
 FOLLOW = [(('chest', 'neck', 'head'), 3, 0.4)]
 
 CARRY = {'chest': (-2.0, 0.0, 0.0), 'neck': (2.0, 0.0, 0.0), 'head': (-3.0, 0.0, 0.0)}  # upright and still, the chin a little raised
@@ -198,7 +257,7 @@ _RIGS = {}
 
 def rig(sk) -> biped.Rig:
     if id(sk) not in _RIGS:
-        _RIGS[id(sk)] = biped.Rig(sk, J, {})
+        _RIGS[id(sk)] = biped.Rig(sk, J, PUSHES)
     return _RIGS[id(sk)]
 
 
@@ -218,6 +277,7 @@ def base(sk, mod=None, hang=True):
     b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
     b['footL_rot'], b['footR_rot'] = (0.0, -6.0, 0.0), (0.0, 6.0, 0.0)
     b['hair'] = np.zeros(3)
+    b['float'] = np.array([1.0, 0.0, 0.0])  # the ropes afloat about her head (medusa_gorgon_hair.floated): as she is carried, wholly
     carried = Channels(b)
     for name, v in CARRY.items():
         carried.add(name, v)

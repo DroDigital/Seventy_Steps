@@ -11,7 +11,8 @@ out like a leopard's"; "For a minute I couldn't move, and she came within an ace
 - `gorgon_glance`: the chin drawn level, the coils tightening about her head, the large dark eyes fixed.
 - `gorgon_strike`: the braids reared up beside her head like rattlers, and she springs a long way in as they strike; `gorgon_strike_2`:
   low, the hands drawn back, then the leopard's spring, claws out, the left braid snapping through with them.
-- `gorgon_dance`: she turns once round on the spot, and the ten ropes fly out flat about her; `gorgon_dance_2`: down low out of the turn,
+- `gorgon_dance`: she turns once round, leaving the ground as the game carries her on, and the ten ropes fly out flat about her;
+  `gorgon_dance_2`: down low out of the turn,
   and a long low spring, claws first.
 - `gorgon_tresses`: the ropes drawn up behind her, then flung out flat behind her as she whirls, lashing all about her and far.
 - `gorgon_portrait` (re-staged ¶): her great right braid coils high over her right shoulder, then uncoils and lashes far out, sweeping
@@ -29,7 +30,7 @@ from keykit import Clip
 
 import medusa_gorgon_hair as hair
 from medusa_gorgon_clips import FEET, GAME, writhe
-from medusa_gorgon_poses import bearing, rest, sent, spun, turned
+from medusa_gorgon_poses import bearing, rest, root, sent, spun, swept, turned
 
 MOVES = GAME['moves']
 
@@ -54,6 +55,9 @@ def _planted(c, f0, f1):
         c.plant(a, f0, f1)
 
 
+SUNK = (0.35, 0.0, 0.0)  # the tresses let sink toward their hang as the braids rise over her head and back past them (staging)
+
+
 def gorgon_coil(sk, mod):
     m, hit = MOVES['gorgon_coil'], MOVES['gorgon_coil']['hit']
     f, (h0, h1) = m['frames'], hit['window']
@@ -61,7 +65,7 @@ def gorgon_coil(sk, mod):
     c = Clip('gorgon_coil', f, base=b)
     r = rest(b)
     c.key(0, **r)
-    body = dict(r, chest=(-5, 0, 0), neck=(4, 0, 0), head=(6, 0, 0), hair=(0.0, 0.0, 0.08), **hooked('L', 'R', curl=30.0))
+    body = dict(r, chest=(-5, 0, 0), neck=(4, 0, 0), head=(6, 0, 0), hair=(0.0, 0.0, 0.08), **hooked('L', 'R', curl=30.0), float=SUNK)
     coiled = dict(body, **sent('braidL', (0.24, 2.0, 0.08), (0.12, 0.25, -0.25)), **sent('braidR', (-0.24, 2.0, 0.08), (-0.12, 0.25, -0.25)))
     c.key(9, ease='smooth', **dict(body, **sent('braidL', (0.6, 1.25, -0.3), (0.05, 0.2, -0.1), 0.6), **sent('braidR', (-0.6, 1.25, -0.3), (-0.05, 0.2, -0.1), 0.6)))
     c.key(20, ease='smooth', **coiled)  # both braids drawn up and back over her shoulders, coiled (the tell)
@@ -146,7 +150,7 @@ def gorgon_strike_2(sk, mod):
     c.key(0, **r)
     drawn = dict(r, hips=(0.0, -0.1, -0.04), hips_rot=(10, 0, 0), spine=(6, 0, 0), chest=(6, 0, 0), neck=(-8, 0, 0), head=(-10, 0, 0), jaw=(6, 0, 0),
                  kneeL=(0.3, 0, 1), kneeR=(-0.3, 0, 1), elbowL=(0.7, 0.2, -0.6), elbowR=(-0.7, 0.2, -0.6), **hooked('L', 'R'),
-                 **sent('braidL', (0.42, 1.62, 0.36), (0.15, 0.4, -0.15)))
+                 **sent('braidL', (0.42, 1.62, 0.36), (0.15, 0.46, -0.08)))
     drawn = place(mod, sk, drawn, 'L', 'clawL', [0.36, 1.0, -0.08])
     drawn = place(mod, sk, drawn, 'R', 'clawR', [-0.36, 1.0, -0.08])  # low, the hands drawn back by her hips (the tell)
     c.key(w0 - 4, ease='smooth', **drawn)
@@ -173,6 +177,8 @@ DISC = {'tress2': (40.0, 1.25, 1.2), 'tress3': (-40.0, 1.25, 1.2), 'braidL': (75
         'tress0': (110.0, 1.3, 1.1), 'tress1': (-110.0, 1.3, 1.1), 'tress4': (145.0, 1.25, 1.05), 'tress5': (-145.0, 1.25, 1.05),
         'tress6': (170.0, 1.3, 1.02), 'tress7': (-170.0, 1.25, 1.2)}
 SPIN = (25, 45)  # her turn, once round to her left, at 18 degrees a frame: the gap ahead of her is never where the sphere is
+LEAP = (25, 0.16, 0.08)  # the turn danced off the ground (the game carries her 0.8 m through it: her feet never slide): the frame she
+# leaves it, how high her feet rise at the top and her hips; she comes down as the turn ends, where her lunge springs from
 
 
 def _disc(yaw, w=1.0, out=1.0):
@@ -180,19 +186,6 @@ def _disc(yaw, w=1.0, out=1.0):
     for name, (way, far, high) in DISC.items():
         keys.update(sent(name, spun((0.0, high, far * out), way + yaw), (0.0, 0.06, 0.0), w))
     return keys
-
-
-def _flung(yaw, w=1.0):
-    """The ropes thrown out and up to their sides as the turn begins (those to go ahead of her out to her side first, over her
-    shoulders, never through her)."""
-    keys = {}
-    for name, (way, far, high) in DISC.items():
-        side = way if abs(way) >= 80.0 else 90.0 * np.sign(way)
-        keys.update(sent(name, spun((0.0, FLUNG[name[:-1] if name[-1] in 'LR' else name], 0.95), side + yaw), (0.0, 0.1, 0.0), w))
-    return keys
-
-
-FLUNG = {'braid': 1.4, 'tress2': 2.0, 'tress3': 2.0, 'tress0': 1.75, 'tress1': 1.75, 'tress4': 1.6, 'tress5': 1.6, 'tress6': 1.9, 'tress7': 1.8}  # (how high each is thrown: apart)
 
 
 def _poised(mod, sk, r):
@@ -216,14 +209,17 @@ def gorgon_dance(sk, mod):
     c.key(0, **r)
     poised = _poised(mod, sk, r)
     c.key(12, ease='smooth', **poised)
-    c.key(20, ease='smooth', **dict(poised, **_flung(0.0, 0.8)))  # the ropes thrown out to her sides
     s0, s1 = SPIN
-    c.key(s0, ease='smooth', **dict(poised, **_flung(0.0, 1.0)))
+    c.key(s0, ease='smooth', **{k: v for k, v in poised.items() if not k.startswith('reach_')})
+    flat = _disc(0.0)
+    swept(c, 12, s0, {n: root(mod, sk, poised, n) for n in hair.NAMES}, {k: r[k] for k in flat}, flat)  # the ropes swung out flat about her
     for fr in range(s0 + 1, s1 + 1):
         yaw = 360.0 * (fr - s0) / (s1 - s0)
-        k = min(1.0, (fr - s0) / 6.0)  # (from thrown out and up to flat about her over six frames)
-        up, flat = _flung(yaw), _disc(yaw)
-        c.key(fr, ease='linear', **dict(turned(poised, yaw), **{n: up[n] + (flat[n] - up[n]) * k for n in flat}))
+        keys = dict(turned(poised, yaw), **_disc(yaw))
+        off = np.sin(np.pi * min(1.0, max(0.0, (fr - LEAP[0]) / (s1 - LEAP[0]))))  # (aloft from LEAP's frame to the turn's end)
+        for name, high in (('footL', LEAP[1]), ('footR', LEAP[1]), ('hips', LEAP[2]), ('handL', LEAP[2]), ('handR', LEAP[2])):
+            keys[name] = np.asarray(keys[name], float) + [0.0, high * off, 0.0]
+        c.key(fr, ease='linear', **keys)
     c.mark(hit0=h0, hit1=h1, cry=12)
     return c
 
@@ -236,7 +232,8 @@ def gorgon_dance_2(sk, mod):
     r = rest(b)
     begun = _danced(mod, sk, b)
     c.key(0, **begun)  # (where the turn ended: the chain's seam)
-    c.key(6, ease='smooth', **dict(begun, **{k: v for k, v in _flung(0.0, 0.7).items() if k[-1] in '23'}))  # (those beside her face out to her sides first)
+    flat = _disc(0.0)
+    swept(c, 0, w0 - 3, {n: root(mod, sk, begun, n) for n in hair.NAMES}, flat, {k: r[k] for k in flat})  # (the ropes back afloat as she drops)
     low = dict(r, hips=(0.0, -0.22, -0.08), hips_rot=(18, 0, 0), spine=(8, 0, 0), chest=(8, 0, 0), neck=(-14, 0, 0), head=(-16, 0, 0), jaw=(6, 0, 0),
                kneeL=(0.4, 0, 1), kneeR=(-0.4, 0, 1), elbowL=(0.7, 0.2, -0.5), elbowR=(-0.7, 0.2, -0.5), hair=(0.12, 0.04, 0.0), **hooked('L', 'R'))
     low = place(mod, sk, low, 'L', 'clawL', [0.3, 0.75, 0.12])

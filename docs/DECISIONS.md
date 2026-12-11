@@ -2473,3 +2473,44 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   no number changed); every blow names what strikes and where from.
 - Her walk's stride 0.94 m, her run's 1.84 m (a gliding, narrow-gowned stride; the run long and low as a cat's).
 - The page's default unwrap (charts) kept: the smart unwrap gave 228 texels to the metre and 26% of the page used, against 259 and 34%.
+
+## 2026-12-11, the Gorgon afloat and robed (asked for)
+
+- Her ropes float about her head as if in water whenever she is carried (the author: "the braids to appear suspended in mid-air, as
+  if floating in water, during idle animations or pauses between attacks ... mirror the 2D sprite"). Taken as all ten ropes, as the
+  sprite has them. A channel `float` (how far afloat, the drift's place) is whole in every clip's first and last key, so every blow,
+  flinch and gait leaves from and returns to it and the game's 0.15 s inertialization has only the idle's small drift to take up; only
+  her death lets them fall. The drift in play is the chains' sway (weightless, slow, running down each rope), which no clip change
+  breaks.
+- The floating line is laid by arc length (each rope's own length exactly): a bearing out of her head, a mean bend, one S over its
+  whole length (its way swung each side of the bearing, at most about 45 degrees a bone), its plane turned a little along it, the knot
+  turned up. A rising radial crown first stood 2.85 m tall; a fountain that arched down read as a spider's legs; a tight writhing S
+  (two waves a rope, 56 degrees a bone) read in the game as bare branches, an antlered crown, nothing like the sprite's snakes. The
+  kept one: the braids at her sides, the tresses behind them round to her back (the way ahead is the blows': none crosses a rope
+  there), seen from before her waving out from her head as the sprite's do; about 1.1 m from her head, as the tale's length makes it.
+- Afloat, the ropes keep the way her trunk faces (they hang with her face's): the idle's head turns swung their far ends 25 cm, and
+  the idle must lie mostly at her baked standing shape (tests/hurtShapes). The idle's drift along each rope is kept small (`DRIFT`).
+- Where a blow's braids pass through the tresses (`gorgon_coil`'s rise over her head), the tresses sink part way toward their hang and
+  float again (`SUNK`): there is no rope-on-rope collision, and parting them by offsets did not clear the braids' way.
+- `phase`'s hood is now the float raised and parted (`hair`), not ten ropes sent to points about her head: sent there, their loops
+  crossed through most of the clip. Her death's spill fans and arches the ropes in the order and as high as they float, the braids no
+  wider than 22 degrees (wider, the left braid flipped as she went over); the braid that will crawl off is laid beyond the crown's
+  rope, not under it; her left foot is carried over her right leg as she goes over (it went through the right thigh).
+- Her gown springs stiffer than Keziah Mason's (60 to 40) and gives more round her (0.4 to 0.25): it is narrower, and in her cat's
+  run and the leopard's spring her legs came through the cloth. In her death the skirts are keyed as Joseph Curwen's: laid back behind
+  her knelt heels (hung plumb from hips so low, the game's cloth, kept off the ground, folded forward through her thighs), carried off
+  her right thigh as she goes over and over her knees as she lies; she lies with her legs a little bent, not drawn up (drawn up, her
+  thighs stood through the front of so narrow a gown).
+- Every rope eight bones (braids six, tresses four, before): with four an S of a metre's wave was a zig-zag. 125 bones of 128.
+- Each rope bone after the first now takes its twist from the bone above it (it was guessed from the hanging line: afloat, that guess
+  could face nearly opposite the bone and flip its twist in a frame). The `_across` fallback's sign is taken against her side crossed
+  with up (it was a dot product that is nought there, so noise chose it).
+- A blow's ropes sent from afloat through a point near their roots fold into themselves; the dance's are swept round their roots
+  (`medusa_gorgon_poses.swept`), keyed each frame. Drawing a rope's own line after a near point (tried) made both strikes jump.
+- The dance's turn is danced off the ground from its first frame to its last, so the game's 0.8 m carry slides no foot (it slid all of
+  it). The strikes' `stepped` feet are left as the kit makes them: a lead foot leaving or landing within 3 cm of the ground moves with
+  the carry for a frame.
+- Her gown's skirts hang as cloth on the drape's eight columns, as Keziah Mason's (the paper of 2026-12-10 had replaced Medusa's cloth
+  columns by a hem flared in the mesh; the author asked that it drape and swing). `robe` is her twentieth part.
+- The tale could not be read again this session: fetching it was refused twice by the session's automatic check. The sheet's
+  quotations, read from hplovecraft.com, Shopizen and Wikipedia when it was written (2026-12-08 to 12-10), stand.
