@@ -7,22 +7,24 @@
 export const reducedMotion = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Triggers a luminous violet-silver (or warm gold) ignition pulse on a menu row after purchase or equip. */
+const EASE = 'cubic-bezier(0.22,1,0.36,1)';
+
+/** Triggers a restrained hairline highlight on a menu row after purchase or equip. */
 export function igniteRow(el: HTMLElement | null | undefined, tone: 'violet' | 'gold' = 'violet'): void {
   if (!el || reducedMotion() || typeof el.animate !== 'function') return;
-  const glow = tone === 'gold' ? 'rgba(208,182,122,.72)' : 'rgba(176,150,224,.78)';
-  const wash = tone === 'gold' ? 'rgba(208,182,122,.28)' : 'rgba(154,126,208,.30)';
+  const edge = tone === 'gold' ? 'rgba(168,147,95,.55)' : 'rgba(144,120,189,.55)';
+  const wash = tone === 'gold' ? 'rgba(168,147,95,.16)' : 'rgba(144,120,189,.16)';
   el.animate(
     [
-      { boxShadow: `inset 0 0 0 1px ${glow}, 0 0 24px ${glow}`, background: wash },
-      { boxShadow: 'inset 0 0 0 0 transparent, 0 0 0 transparent', background: 'transparent' },
+      { boxShadow: `inset 0 0 0 1px ${edge}`, backgroundColor: wash },
+      { boxShadow: 'inset 0 0 0 0 transparent', backgroundColor: 'transparent' },
     ],
-    { duration: 640, easing: 'cubic-bezier(.16,.84,.3,1)' },
+    { duration: 380, easing: EASE },
   );
 }
 
 /** Smoothly rolls an integer display from `from` to `to` over `ms` using cubic ease-out. */
-export function animateCount(el: HTMLElement, from: number, to: number, ms = 360): void {
+export function animateCount(el: HTMLElement, from: number, to: number, ms = 320): void {
   if (from === to || reducedMotion() || typeof requestAnimationFrame !== 'function') {
     el.textContent = String(to);
     return;
@@ -38,17 +40,17 @@ export function animateCount(el: HTMLElement, from: number, to: number, ms = 360
   requestAnimationFrame(step);
 }
 
-/** Staggers elements in out of a gentle blur and vertical lift. */
-export function staggerReveal(nodes: readonly HTMLElement[], startDelay = 50, stepMs = 34, duration = 380): void {
+/** Staggers elements in with a short rise and fade. */
+export function staggerReveal(nodes: readonly HTMLElement[], startDelay = 40, stepMs = 40, duration = 320): void {
   if (reducedMotion()) return;
   nodes.forEach((node, i) => {
     if (typeof node.animate !== 'function') return;
     node.animate(
       [
-        { opacity: 0, filter: 'blur(7px)', transform: 'translateY(6px)' },
-        { opacity: 1, filter: 'blur(0)', transform: 'none' },
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'none' },
       ],
-      { duration, delay: startDelay + Math.min(i, 9) * stepMs, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' },
+      { duration, delay: startDelay + Math.min(i, 6) * stepMs, easing: EASE, fill: 'backwards' },
     );
   });
 }

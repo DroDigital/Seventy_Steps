@@ -12,8 +12,8 @@ import { cameraModeOf } from '../data/cameraModes';
 import { LANGS, type Key } from '../data/lang';
 import { RENDER, SETTINGS } from '../data/tuning';
 import { desktop } from './desktop';
-import { elderAstrolabeSvg } from './menuFx';
 import { actionButton, button, el, footer, slider, tabs, title, toggle, type Page } from './menuKit';
+import { HAIRLINE, INK, MUTED } from './menuParts';
 import { createResolutionSetting } from './resolutionSetting';
 import type { SettingId, Settings } from './settings';
 
@@ -116,14 +116,10 @@ export function settingsPage(s: Settings, change: (id: SettingId, v: number) => 
       page.redraw?.();
     },
     build(panel) {
-      const astro = el(panel, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(120);
       title(panel, t('set.title'));
       tabs(panel, [...TABS.map(([n]) => t(n)), t('set.tab.controls')], open, (i) => ((open = i), (waiting = null), (refused = false), (took = null), page.redraw?.()), page);
       if (open === TABS.length) return controlsTab(panel, page, () => waiting, (a) => (waiting = a), () => refused, saveKeys, s.padSwap > 0.5, (on) => change('padSwap', on ? 1 : 0), triggerCalibration, () => (triggerCalibration = calibratePadTriggers()), remember, undo, () => previous !== null, () => took);
-      const body = el(panel, 'div', '', 'min-height:248px');
+      const body = el(panel, 'div', '', 'min-height:288px');
       if (open === 0) actionButton(body, t('set.language'), `${LANGS[s.language].name}  ›`, () => (change('language', (s.language + 1) % LANGS.length), page.redraw?.()), t('set.hint.language')); // a button, not a slider: the page is drawn anew in the language chosen
       for (const id of linesOf(open, s)) {
         if (id === 'resolution') resolution(body, s, change, () => page.redraw?.());
@@ -158,31 +154,36 @@ export const fixedControls = (): readonly (readonly [string, string, string])[] 
   [t('ctl.fixed.pause'), 'Esc', 'Menu'],
 ];
 
-/** The controls tab: the actions with their keys (choose one, then press its new key) beside the pad's, and what is fixed. */
+const capWord = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+/** The controls tab: left-aligned two-column bindings grid, keycaps, fixed summary, and pad tools. */
 function controlsTab(panel: HTMLElement, page: Page, waiting: () => Action | null, wait: (a: Action) => void, refused: () => boolean, save: () => void, swapped: boolean, swap: (on: boolean) => void, calibration: boolean | null, calibrate: () => void, remember: () => void, undo: () => void, canUndo: () => boolean, note: () => string | null): void {
-  const grid = el(panel, 'div', '', 'display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr) auto auto;gap:3px 14px;align-items:center;padding:0 8px');
-  for (const cell of ['', t('ctl.key'), t('ctl.pad'), '', t('ctl.key'), t('ctl.pad')]) el(grid, 'div', cell, 'color:#9078bd;letter-spacing:2.4px;font-size:10.5px;text-transform:uppercase;padding-bottom:4px');
+  const wrap = el(panel, 'div', '', 'text-align:left');
+  const grid = el(wrap, 'div', '', 'display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;padding:0 8px');
+  for (const cell of ['', capWord(t('ctl.key')), capWord(t('ctl.pad')), '', capWord(t('ctl.key')), capWord(t('ctl.pad'))]) {
+    el(grid, 'div', cell, `color:${MUTED};font-size:12px;letter-spacing:.02em;padding-bottom:4px;text-align:${cell ? 'center' : 'left'}`);
+  }
   const half = Math.ceil(ACTIONS.length / 2);
   const cells = (a: Action | undefined): void => {
     if (!a) return void [0, 1, 2].forEach(() => el(grid, 'div'));
-    el(grid, 'div', KEYED(a), 'font-size:13px;line-height:1.3;color:#e0dad0');
+    el(grid, 'div', KEYED(a), `font-size:13.5px;line-height:1.35;color:${INK};text-align:left`);
     const b = button(grid, waiting() === a ? '…' : keyName(keyLayout[a]), () => (wait(a), page.redraw?.()));
     b.classList.add('tag');
-    b.style.cssText = 'margin:1px 0;padding:2px 8px;min-width:6.5ch;font-size:12px';
-    el(grid, 'div', PAD_OF(a), 'opacity:.72;font-size:11.5px;white-space:nowrap');
+    b.style.cssText = 'min-width:60px;min-height:28px;padding:2px 8px;font-size:12px';
+    el(grid, 'div', PAD_OF(a), `color:${MUTED};font-size:12px;white-space:nowrap;text-align:center`);
   };
   for (let i = 0; i < half; i++) [ACTIONS[i], ACTIONS[i + half]].forEach(cells);
-  el(panel, 'div', '', 'height:1px;margin:12px 8px 8px;background:linear-gradient(90deg,transparent,#9078bd38 18%,#9078bd38 82%,transparent)');
-  el(panel, 'div', fixedControls().map(([what, keys]) => `${what}: ${keys}`).join('   ·   '), 'opacity:.72;font-size:11.5px;line-height:1.55;margin:0 8px');
-  const row = el(panel, 'div', '', 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:0 8px;margin-top:10px');
+  el(wrap, 'div', '', `height:1px;margin:12px 8px 8px;background:${HAIRLINE}`);
+  el(wrap, 'div', fixedControls().map(([what, keys]) => `${what}: ${keys}`).join('   ·   '), `color:${MUTED};font-size:12px;line-height:1.5;margin:0 8px`);
+  const row = el(wrap, 'div', '', 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 8px;margin-top:12px');
   button(row, t('ctl.reset'), () => (remember(), Object.assign(keyLayout, DEFAULT_KEYS), save(), page.redraw?.())).classList.add('tag');
-  button(row, t('ctl.undo'), () => (undo(), page.redraw?.()), canUndo(), t('ctl.undoHint')).classList.add('tag'); // (2026-12-08: the only way back from one wrong key was to reset all fifteen)
+  button(row, t('ctl.undo'), () => (undo(), page.redraw?.()), canUndo(), t('ctl.undoHint')).classList.add('tag');
   button(row, t('ctl.swap', { state: t(swapped ? 'val.onLc' : 'val.offLc') }), () => (swap(!swapped), page.redraw?.()), true, t('ctl.swapHint')).classList.add('tag');
-  el(row, 'div', t('ctl.padReport', { report: padReport() || t('ctl.padNone') }), 'opacity:.68;font-size:11.5px;margin-left:auto');
-  const triggers = el(panel, 'div', '', 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 8px;margin-top:8px');
+  el(row, 'div', t('ctl.padReport', { report: padReport() || t('ctl.padNone') }), `color:${MUTED};font-size:12px;margin-left:auto`);
+  const triggers = el(wrap, 'div', '', 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 8px;margin-top:8px');
   button(triggers, t('ctl.calibrateTriggers'), () => (calibrate(), page.redraw?.())).classList.add('tag');
-  el(triggers, 'div', t('ctl.calibrateTriggersHint'), 'opacity:.74;font-size:11.5px;line-height:1.45');
-  if (calibration !== null) el(panel, 'div', t(calibration ? 'ctl.calibrateTriggersDone' : 'ctl.calibrateTriggersNone'), 'opacity:.8;font-size:11.5px;line-height:1.45;padding:4px 8px 0');
+  el(triggers, 'div', t('ctl.calibrateTriggersHint'), `color:${MUTED};font-size:12px;line-height:1.45`);
+  if (calibration !== null) el(wrap, 'div', t(calibration ? 'ctl.calibrateTriggersDone' : 'ctl.calibrateTriggersNone'), `color:${INK};font-size:12px;line-height:1.45;padding:4px 8px 0`);
   const on = waiting();
   footer(panel, refused() ? t('ctl.refused') : on ? t('ctl.waiting', { action: KEYED(on) }) : note() ?? t('ctl.choose'), page.back);
 }

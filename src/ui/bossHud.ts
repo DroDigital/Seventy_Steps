@@ -25,25 +25,25 @@ export interface BossHud {
 }
 
 export function createBossHud(g: Game, root: HTMLElement, say: (text: string) => void, show: (title: string) => void): BossHud {
-  const box = el('position:absolute;left:50%;bottom:30px;width:44%;margin-left:-22%;opacity:.96;display:flex;flex-direction:column-reverse', '', root);
+  const box = el('position:absolute;left:50%;bottom:32px;width:44%;margin-left:-22%;opacity:.96;display:flex;flex-direction:column-reverse', '', root);
   const slots = Array.from({ length: BARS }, () => {
-    const slot = el('margin-bottom:6px', '', box);
-    const head = el('display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px', '', slot);
-    const name = el('letter-spacing:2.6px;font-size:12px;color:#eee6d4;-webkit-text-stroke:.2px currentColor', '', head);
-    const sum = el(`font-size:12px;letter-spacing:.5px;color:${GOLD};-webkit-text-stroke:.18px currentColor`, '', head); // the run of blows, as soulslikes show it (round 14)
-    const fill = gauge(slot, 'linear-gradient(180deg,#d15748 0%,#9b2d28 54%,#5c1614 100%)', 9, true);
+    const slot = el('margin-bottom:8px', '', box);
+    const head = el('display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px', '', slot);
+    const name = el('letter-spacing:.12em;font-size:13px;color:#ece9e2', '', head);
+    const sum = el(`font-size:13px;letter-spacing:0;color:${GOLD};font-variant-numeric:lining-nums tabular-nums`, '', head); // the run of blows, as soulslikes show it (round 14)
+    const fill = gauge(slot, 'linear-gradient(180deg,#d15748 0%,#9b2d28 54%,#5c1614 100%)', 8, true);
     const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.46)', '', fill.parentElement!);
     fill.parentElement!.insertBefore(chip, fill);
     fill.style.position = 'relative';
-    const status = el('letter-spacing:1.6px;font-size:10.5px;opacity:.82;margin-top:3px', '', slot);
+    const status = el('letter-spacing:.04em;font-size:12px;color:#cbc7bd;margin-top:4px', '', slot);
     return { slot, name, sum, chip, fill, status, ticks: [] as HTMLDivElement[] };
   });
-  const gaze = el('position:absolute;left:59px;top:146px;width:214px;display:none;font-size:10.5px;letter-spacing:1.8px;color:#d8c4f0', '', root);
+  const gaze = el('position:absolute;left:60px;top:148px;width:216px;display:none;font-size:12px;letter-spacing:.04em;color:#d8c4f0', '', root);
   const gazeLabel = el('', '', gaze); // its words set as it shows, so a language chosen mid-game is followed
-  const gazeFill = gauge(gaze, 'linear-gradient(180deg,#c18ee6 0%,#8450ab 56%,#472662 100%)', 7);
-  const stone = el('position:absolute;left:59px;top:180px;width:214px;display:none;font-size:10.5px;letter-spacing:1.8px;color:#cfd4cc', '', root);
+  const gazeFill = gauge(gaze, 'linear-gradient(180deg,#c18ee6 0%,#8450ab 56%,#472662 100%)', 8);
+  const stone = el('position:absolute;left:60px;top:184px;width:216px;display:none;font-size:12px;letter-spacing:.04em;color:#cfd4cc', '', root);
   const stoneLabel = el('', '', stone);
-  const stoneFill = gauge(stone, 'linear-gradient(180deg,#c4cac2 0%,#8d948b 56%,#4f544d 100%)', 7);
+  const stoneFill = gauge(stone, 'linear-gradient(180deg,#c4cac2 0%,#8d948b 56%,#4f544d 100%)', 8);
   const flash = el('position:absolute;inset:0;background:#e8e0cc;opacity:0', '', root);
   const name = el(`position:absolute;left:0;right:0;top:36%;text-align:center;font-size:72px;letter-spacing:28px;color:${BONE};opacity:0`, '', root);
   const tally = createTally(g);

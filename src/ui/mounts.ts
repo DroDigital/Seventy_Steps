@@ -41,7 +41,7 @@ export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void
   const unlocked = mountUnlocked(g);
   const importDlc = desktop?.importAutomobileDlc;
   heading(panel, t('mounts.title')).style.marginTop = '0';
-  el(panel, 'div', unlocked ? fill(t('mounts.intro')) : t('mounts.locked'), 'opacity:.6;font-size:12px;line-height:1.5;padding:0 14px 8px');
+  el(panel, 'div', unlocked ? fill(t('mounts.intro')) : t('mounts.locked'), 'color:#9e988c;font-size:13px;line-height:1.5;padding:0 16px 8px');
   for (const id of OFFERED_MOUNT_IDS) {
     const selected = g.player.mount.selected === id;
     const has = owned(g, id);
@@ -70,7 +70,7 @@ export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void
       }
       importButton.disabled = false;
     }, true, t('mounts.whyItchDlc'));
-    const status = el(panel, 'div', g.player.mount.automobileOwned ? t('mounts.dlcInstalled') : '', 'font-size:12px;line-height:1.5;padding:0 14px');
+    const status = el(panel, 'div', g.player.mount.automobileOwned ? t('mounts.dlcInstalled') : '', 'color:#9e988c;font-size:13px;line-height:1.5;padding:0 16px');
     status.setAttribute('role', 'status');
   } else if (desktop?.ownsAutomobileDlc) {
     const refresh = button(panel, t('mounts.refresh'), () => {
@@ -80,7 +80,7 @@ export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void
       void refreshMountEntitlement(g).then(() => { refreshed.add(g); if (refresh.isConnected) redraw(); });
     }, true, t('mounts.refreshHint'));
     const said = g.player.mount.automobileOwned ? t('mounts.dlcInstalled') : refreshed.has(g) ? t('mounts.dlcNotFound') : '';
-    el(panel, 'div', said, 'font-size:12px;line-height:1.5;padding:0 14px').setAttribute('role', 'status');
+    el(panel, 'div', said, 'color:#9e988c;font-size:13px;line-height:1.5;padding:0 16px').setAttribute('role', 'status');
   }
-  else el(panel, 'div', t('mounts.steamOnly'), 'font-size:12px;opacity:.5;line-height:1.5;padding:12px 14px 0');
+  else el(panel, 'div', t('mounts.steamOnly'), 'color:#9e988c;font-size:13px;line-height:1.5;padding:12px 16px 0');
 }

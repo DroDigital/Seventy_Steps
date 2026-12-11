@@ -74,13 +74,13 @@ export interface KeyPanel {
  */
 export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open: boolean) => void, pad: boolean): KeyPanel {
   const ui = 'var(--ui, 1)';
-  const root = el(panel, 'div', '', `position:absolute;left:16px;bottom:calc(52px * ${ui});font-size:calc(11px * ${ui});line-height:1.2;user-select:none`);
+  const root = el(panel, 'div', '', `position:absolute;left:16px;bottom:calc(52px * ${ui});font-size:calc(12px * ${ui});line-height:1.25;user-select:none`);
   root.addEventListener('contextmenu', (e) => e.preventDefault());
-  const tip = el(root, 'div', '', `display:none;position:absolute;left:calc(100% + 8px);width:max-content;max-width:calc(280px * ${ui});padding:6px 10px;background:#050506f2;border:1px solid #d9d0b833;color:${DIM};font-style:italic;font-size:calc(10.5px * ${ui});line-height:1.35;pointer-events:none;z-index:1`);
-  const body = el(root, 'div', '', `display:none;grid-auto-flow:column;grid-template-rows:repeat(${KEY_ROWS.length / 2},auto);gap:0 16px;margin-bottom:4px;padding:5px 10px;background:linear-gradient(160deg,#0d0c11ee,#050506e0);border:1px solid #d9d0b83a;border-top-color:#d9d0b866;box-shadow:0 3px 14px #000b`);
+  const tip = el(root, 'div', '', `display:none;position:absolute;left:calc(100% + 8px);width:max-content;max-width:calc(280px * ${ui});padding:8px 12px;background:rgba(12,11,15,.94);border:1px solid rgba(236,233,226,.16);border-radius:4px;color:${DIM};font-size:calc(12px * ${ui});line-height:1.4;pointer-events:none;z-index:1`);
+  const body = el(root, 'div', '', `display:none;grid-auto-flow:column;grid-template-rows:repeat(${KEY_ROWS.length / 2},auto);gap:0 16px;margin-bottom:4px;padding:8px 12px;background:rgba(12,11,15,.92);border:1px solid rgba(236,233,226,.14);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.7)`);
   const dpr = Math.min(3, Math.max(1, globalThis.devicePixelRatio || 1));
   for (const row of KEY_ROWS) {
-    const line = el(body, 'div', '', `display:flex;align-items:center;gap:6px;${pad ? 'min-height' : 'height'}:calc(26px * ${ui});padding:0 4px;border-radius:2px`);
+    const line = el(body, 'div', '', `display:flex;align-items:center;gap:8px;${pad ? 'min-height' : 'height'}:calc(28px * ${ui});padding:0 4px;border-radius:4px`);
     const c = document.createElement('canvas');
     [c.width, c.height] = [ICON * 2 * dpr, ICON * 2 * dpr];
     c.style.cssText = `width:calc(${ICON}px * ${ui});height:calc(${ICON}px * ${ui});flex:none`;
@@ -91,11 +91,11 @@ export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open
       drawMark(ctx, row.kind, ICON / 2, pin ? ICON / 2 - 2.5 : ICON / 2, pin ? 6 : row.kind === 'person' ? 8.5 : row.kind === 'place' || row.kind === 'secret' ? 9 : 7.5, row.state);
     }
     line.append(c);
-    const words = el(line, 'div', '', 'display:flex;flex-direction:column;gap:1px;min-width:0');
+    const words = el(line, 'div', '', 'display:flex;flex-direction:column;gap:2px;min-width:0');
     el(words, 'div', row.words, `color:${BONE};white-space:nowrap`);
-    if (pad && row.hint) el(words, 'div', row.hint, `color:${DIM};font-style:italic;font-size:calc(9px * ${ui});line-height:1.15;white-space:normal;max-width:calc(170px * ${ui})`); // a pad has no pointer to hover with: the hint stands under the name (2026-12-08)
+    if (pad && row.hint) el(words, 'div', row.hint, `color:${DIM};font-size:calc(11px * ${ui});line-height:1.25;white-space:normal;max-width:calc(180px * ${ui})`); // a pad has no pointer to hover with: the hint stands under the name (2026-12-08)
     line.addEventListener('mouseenter', () => {
-      line.style.background = '#d9d0b814';
+      line.style.background = 'rgba(236,233,226,.08)';
       tip.textContent = row.hint ?? '';
       tip.style.top = `${body.offsetTop + line.offsetTop}px`; // beside its row, so it is never above the screen's edge
       tip.style.display = row.hint ? 'block' : 'none';
@@ -105,11 +105,11 @@ export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open
       tip.style.display = 'none';
     });
   }
-  const tab = el(root, 'div', '', `display:inline-flex;align-items:center;gap:7px;height:calc(24px * ${ui});padding:0 9px;background:#050506d0;border:1px solid #d9d0b833;cursor:pointer`);
+  const tab = el(root, 'div', '', `display:inline-flex;align-items:center;gap:8px;height:calc(28px * ${ui});padding:0 12px;background:rgba(12,11,15,.88);border:1px solid rgba(236,233,226,.18);border-radius:4px;cursor:pointer`);
   tab.setAttribute('role', 'button');
-  el(tab, 'span', 'KEY', `pointer-events:none;letter-spacing:3px;font-size:calc(9px * ${ui});color:${DIM}`);
-  el(tab, 'span', pad ? 'X' : 'L', `pointer-events:none;border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * ${ui});color:${BONE};background:#d9d0b81a`);
-  const caret = el(tab, 'span', '', `pointer-events:none;font-family:${SERIF};font-size:calc(7px * ${ui});color:${DIM}`);
+  el(tab, 'span', 'Key', `pointer-events:none;letter-spacing:.03em;font-size:calc(12px * ${ui});color:${DIM}`);
+  el(tab, 'span', pad ? 'X' : 'L', `pointer-events:none;border:1px solid rgba(236,233,226,.28);border-radius:4px;padding:0 6px;font-size:calc(11px * ${ui});color:${BONE};background:rgba(14,13,18,.86)`);
+  const caret = el(tab, 'span', '', `pointer-events:none;font-family:${SERIF};font-size:calc(9px * ${ui});color:${DIM}`);
   let open = false;
   const set = (value: boolean): void => {
     open = value;
@@ -137,11 +137,11 @@ export function hintsFor(pad: boolean, mapKey: string, realms = false): readonly
 
 /** The row of keys along the bottom edge. */
 export function buildHints(panel: HTMLElement, pad: boolean, mapKey: string, realms = false): void {
-  const bar = el(panel, 'div', '', 'position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;padding:12px 16px 12px;background:linear-gradient(transparent,#050506e6);pointer-events:none');
+  const bar = el(panel, 'div', '', 'position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;padding:12px 16px;background:linear-gradient(transparent,rgba(6,5,9,.92));pointer-events:none');
   for (const [keys, words] of hintsFor(pad, mapKey, realms)) {
-    const item = el(bar, 'div', '', 'display:flex;align-items:center;gap:4px;font-size:calc(11px * var(--ui, 1))');
-    for (const k of keys) el(item, 'span', k, `border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * var(--ui, 1));color:${BONE};background:#d9d0b81a;letter-spacing:.5px`);
-    el(item, 'span', words, `color:${DIM};margin-left:3px`);
+    const item = el(bar, 'div', '', 'display:flex;align-items:center;gap:4px;font-size:calc(12px * var(--ui, 1))');
+    for (const k of keys) el(item, 'span', k, `border:1px solid rgba(236,233,226,.28);border-radius:4px;padding:1px 6px;font-size:calc(11px * var(--ui, 1));color:${BONE};background:rgba(14,13,18,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);letter-spacing:.02em`);
+    el(item, 'span', words, `color:${DIM};margin-left:4px`);
   }
 }
 
@@ -196,34 +196,32 @@ export function drawCrosshair(ctx: CanvasRenderingContext2D, x: number, y: numbe
 
 /** The card a hovered mark opens: what it is, what it is called, what can be done with it. At the mark, kept on the screen. */
 export function drawTip(ctx: CanvasRenderingContext2D, m: Mark, w: number, h: number, k: number): void {
-  const lines: [string, string, string][] = [[m.title.toUpperCase(), `${9.5 * k}px`, DIM]];
+  const lines: [string, string, string][] = [[m.title, `${11 * k}px`, DIM]];
   if (m.name) lines.push([m.name, `${14 * k}px`, BONE]);
-  if (m.note) lines.push([m.note, `italic ${11 * k}px`, DIM]);
-  const pad = 9 * k;
+  if (m.note) lines.push([m.note, `${12 * k}px`, DIM]);
+  const pad = 10 * k;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   const sized = lines.map(([text, size, colour]) => {
     ctx.font = `${size} ${canvasSerif()}`;
-    return { text, size, colour, width: ctx.measureText(text).width + (text === lines[0][0] ? text.length * 1.6 * k : 0) };
+    return { text, size, colour, width: ctx.measureText(text).width };
   });
-  const lineH = (s: string): number => parseFloat(s.replace('italic ', '')) * 1.35;
+  const lineH = (s: string): number => parseFloat(s) * 1.4;
   const boxW = Math.max(...sized.map((l) => l.width)) + pad * 2;
   const boxH = sized.reduce((a, l) => a + lineH(l.size), 0) + pad * 2 - 2;
   let x = m.x + m.r * 1.2 + 10;
   if (x + boxW > w - 8) x = m.x - m.r * 1.2 - 10 - boxW;
   const y = Math.min(h - boxH - 8, Math.max(8, m.y - boxH / 2));
-  ctx.fillStyle = 'rgba(8,8,10,0.94)';
-  ctx.strokeStyle = 'rgba(217,208,184,0.3)';
+  ctx.fillStyle = 'rgba(12,11,15,0.95)';
+  ctx.strokeStyle = 'rgba(236,233,226,0.18)';
   ctx.lineWidth = 1;
   ctx.fillRect(x, y, boxW, boxH);
   ctx.strokeRect(x + 0.5, y + 0.5, boxW - 1, boxH - 1);
   let cy = y + pad;
   for (const l of sized) {
     ctx.font = `${l.size} ${canvasSerif()}`;
-    if (l === sized[0]) ctx.letterSpacing = `${1.6 * k}px`;
     ctx.fillStyle = l.colour;
     ctx.fillText(l.text, x + pad, cy);
-    ctx.letterSpacing = '0px';
     cy += lineH(l.size);
   }
   ctx.textBaseline = 'alphabetic';

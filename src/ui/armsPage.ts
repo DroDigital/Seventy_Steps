@@ -19,8 +19,8 @@ import { might } from '../systems/levels';
 import { owned, relicEffects, slotsOf } from '../systems/relics';
 import { keepsakeGlyph } from './keepsakeGlyphs';
 import { chips } from './menuChips';
-import { elderAstrolabeSvg } from './menuFx';
 import { button, el, footer, heading, title, type Page } from './menuKit';
+import { MUTED } from './menuParts';
 import { relicGlyph } from './relicGlyphs';
 import { BAR_COLOR, createInspector, tagInspect, type InspectSpec } from './signInspector';
 import { effectChips } from './signRelics';
@@ -36,7 +36,7 @@ export function weaponStats(w: WeaponDef, k = 1): string {
 
 function addNewDot(b: HTMLButtonElement): void {
   b.classList.add('sub-row-flex');
-  el(b, 'span', t('arms.new')).className = 'new-dot';
+  el(b, 'span', t('arms.new').toLowerCase()).className = 'new-dot';
 }
 
 export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Page {
@@ -44,10 +44,6 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
     back,
     wide: 820,
     build(p) {
-      const astro = el(p, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(124);
       title(p, t('arms.title'));
 
       const split = el(p, 'div');
@@ -74,7 +70,7 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
         };
       };
 
-      heading(list, t('arms.melee', { n: g.player.arms.length, of: WEAPON_IDS.length })).style.margin = '0 0 4px';
+      heading(list, t('arms.melee', { n: g.player.arms.length, of: WEAPON_IDS.length })).style.margin = '0 0 8px';
       for (const id of WEAPON_IDS) {
         if (!g.player.arms.includes(id)) {
           const where = id === 'cane' ? '' : story(WEAPON_WHERE[id]);
@@ -95,7 +91,7 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
         tagInspect(b, specForWeapon(id));
       }
 
-      heading(list, t('arms.sidearm')).style.margin = '14px 0 4px';
+      heading(list, t('arms.sidearm')).style.margin = '16px 0 8px';
       const shot = Math.round(PLAYER_MOVES.shoot.shot.damage * m * gunEdge(g.player.gun));
       const shotMax = Math.round(PLAYER_MOVES.shoot.shot.damage * m * gunEdge(GUN.level.max));
       const left = (d: number): number => Math.round(100 * falloff(d, g.player.gun));
@@ -111,7 +107,7 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
       });
 
       const [found, slots] = [owned(g), slotsOf(g)];
-      heading(list, t('arms.relics', { n: found.length, of: RELIC_IDS.length, worn: slots.filter(Boolean).length, slots: slots.length })).style.margin = '14px 0 4px';
+      heading(list, t('arms.relics', { n: found.length, of: RELIC_IDS.length, worn: slots.filter(Boolean).length, slots: slots.length })).style.margin = '16px 0 8px';
       for (const id of found) {
         const at = slots.indexOf(id);
         const b = button(list, `${story(RELICS[id].name)}${at >= 0 ? t('arms.worn') : t('arms.kept')}`, () => undefined);
@@ -127,11 +123,11 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
         });
       }
       const unfound = RELIC_IDS.length - found.length;
-      if (unfound > 0) el(list, 'div', unfound === 1 ? t('arms.oneMore') : t('arms.more', { n: unfound }), 'padding:4px 14px 0;opacity:.62;font-style:italic;font-size:13px');
+      if (unfound > 0) el(list, 'div', unfound === 1 ? t('arms.oneMore') : t('arms.more', { n: unfound }), `padding:4px 16px 0;color:${MUTED};font-size:13px`);
 
       const placed = placedKeepsakes();
       if (placed.length) {
-        heading(list, t('arms.keepsakes', { n: keepsakes(g).length, of: placed.length })).style.margin = '14px 0 4px';
+        heading(list, t('arms.keepsakes', { n: keepsakes(g).length, of: placed.length })).style.margin = '16px 0 8px';
         for (const { id, region } of placed) {
           const k = keepsakeText(id);
           const held = hasKeepsake(g, id);

@@ -79,7 +79,7 @@ export { muteMenus, setMenuSound } from './menuSounds';
 const scroller = (panel: HTMLElement): HTMLElement => panel.querySelector<HTMLElement>(':scope > .scroll, .pause-rail') ?? panel;
 
 /** What the arrows step through: the tab row is one stop (the open tab), the others reached by left and right, or by the mouse. */
-const items = (panel: HTMLElement): HTMLElement[] => [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), input')].filter((e) => !e.hidden && (!e.classList.contains('tab') || e.classList.contains('on')));
+const items = (panel: HTMLElement): HTMLElement[] => [...panel.querySelectorAll<HTMLElement>('button:not(:disabled):not(.back-btn), input')].filter((e) => !e.hidden && (!e.classList.contains('tab') || e.classList.contains('on')));
 
 function focusAt(panel: HTMLElement, i: number, preventScroll = false): void {
   const list = items(panel);
@@ -117,10 +117,10 @@ export const LIFT_ROOM = `padding:${LIFT + 2}px 0`;
  */
 function bring(panel: HTMLElement, ghost: HTMLElement | null, tab: boolean): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void ghost?.remove();
-  const ease = 'cubic-bezier(.16,.84,.3,1)';
+  const ease = 'cubic-bezier(0.22,1,0.36,1)';
   if (ghost) { // the words being left dissolve where they stand, into the mist: a blur and a thinning, a little lifted (round 45: they slid sideways)
     const base = ghost.style.transform === 'none' ? '' : ghost.style.transform;
-    ghost.animate([{ opacity: 1, filter: 'blur(0)', transform: `${base} translateY(0)` }, { opacity: 0, filter: 'blur(8px)', transform: `${base} translateY(-5px)` }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+    ghost.animate([{ opacity: 1, filter: 'blur(0)', transform: `${base} translateY(0)` }, { opacity: 0, filter: 'blur(8px)', transform: `${base} translateY(-5px)` }], { duration: 220, easing: ease, fill: 'forwards' });
     setTimeout(() => ghost.remove(), 290); // (not by the animation's end: a page changed again in between must not leave a copy behind)
   }
   const parts = tab ? [...panel.querySelectorAll<HTMLElement>(':scope > .scroll')] : [...panel.children].filter((c): c is HTMLElement => c instanceof HTMLElement);
@@ -130,14 +130,14 @@ function bring(panel: HTMLElement, ghost: HTMLElement | null, tab: boolean): voi
     const toOpacity = Number.isFinite(endOpacity) ? endOpacity : 1;
     if (part.classList.contains('sanctuary-astrolabe')) {
       part.animate(
-        [{ opacity: 0, filter: 'blur(5px)' }, { opacity: toOpacity, filter: 'blur(0)' }],
-        { duration: 420, delay: 95, easing: ease, fill: 'backwards' },
+        [{ opacity: 0 }, { opacity: toOpacity }],
+        { duration: 360, delay: 80, easing: ease, fill: 'backwards' },
       );
       return;
     }
     part.animate(
-      [{ opacity: 0, filter: 'blur(7px)', transform: `translateY(${tab ? LIFT : LIFT - 2}px)` }, { opacity: toOpacity, filter: 'blur(0)', transform: 'none' }],
-      { duration: tab ? 180 : 360, delay: tab ? 0 : 95 + Math.min(i, 6) * 38, easing: ease, fill: 'backwards' }, // each part gathers a moment after the one above, as the old words are going
+      [{ opacity: 0, filter: 'blur(6px)', transform: `translateY(${tab ? LIFT : LIFT - 2}px)` }, { opacity: toOpacity, filter: 'blur(0)', transform: 'none' }],
+      { duration: tab ? 180 : 340, delay: tab ? 0 : 80 + Math.min(i, 6) * 40, easing: ease, fill: 'backwards' },
     );
   });
 }
@@ -295,7 +295,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
   const focused = (): number => items(panel).indexOf(document.activeElement as HTMLElement);
   // Keep mouse hover and keyboard focus unified on non-tab buttons so two items never light up at once.
   panel.addEventListener('pointerover', (e) => {
-    const hit = (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled), input[type=range]');
+    const hit = (e.target as HTMLElement).closest?.<HTMLElement>('button:not(:disabled):not(.back-btn), input[type=range]');
     if (!hit || hit.classList.contains('tab') || document.activeElement === hit) return;
     if (panel.contains(hit)) hit.focus({ preventScroll: true });
   });

@@ -18,7 +18,7 @@ import { slotsOf } from '../systems/relics';
 import { regionAt } from '../world/worldMap';
 import { HOUR_LABEL } from './hourCards';
 import { BLOOD, GOLD } from './hudKit';
-import { ACCENT, BRIGHT, GOOD, INK, el } from './menuParts';
+import { ACCENT, BRIGHT, GOOD, HAIRLINE, INK, MUTED, el } from './menuParts';
 
 const BAND_COLOURS: Record<Band, string> = { lucid: '#5f94b8', uneasy: '#8690c8', fractured: '#9c66c2', unmoored: '#b04a82' };
 
@@ -50,8 +50,8 @@ export function readPauseLedger(g: Game): PauseLedger {
   const pos = g.ecs.c.transform.get(g.player.id)?.pos;
   const h = g.ecs.c.health.get(g.player.id);
   const regId = g.overworld?.region ?? (pos ? regionAt(pos.x, pos.z)?.id : undefined);
-  const place = regId ? story(getRegion(regId)?.name ?? regId).toUpperCase() : '';
-  const watch = g.overworld ? t(HOUR_LABEL[hourOf(phaseOf(g.frame / SIM.hz))]).toUpperCase() : '';
+  const place = regId ? story(getRegion(regId)?.name ?? regId) : '';
+  const watch = g.overworld ? t(HOUR_LABEL[hourOf(phaseOf(g.frame / SIM.hz))]) : '';
   const wId = g.player.weapon;
   const wLvl = g.player.reinforced[wId] ?? 0;
   const weapon = `${story(WEAPONS[wId].name)}${wLvl ? ` +${wLvl}` : ''}`;
@@ -86,48 +86,47 @@ export function renderPauseLedger(parent: HTMLElement, d: PauseLedger): HTMLElem
   const box = el(parent, 'div');
   box.className = 'pause-ledger';
 
-  // Deliberately stacked Realm + Watch so long place names never orphan a word
-  if (d.place) el(box, 'div', d.place, `font-size:13px;font-weight:600;letter-spacing:2.8px;color:${GOLD};text-shadow:0 1px 3px #000c`);
-  if (d.watch) el(box, 'div', d.watch, `font-size:11px;font-weight:600;letter-spacing:2.8px;color:${INK}a8;margin-top:3px`);
-  el(box, 'div', '', `height:1px;margin:10px 0 12px 48px;background:linear-gradient(270deg,${GOLD}77,transparent)`);
+  if (d.place) el(box, 'div', d.place, `font-size:15px;letter-spacing:.04em;color:${GOLD};text-shadow:0 1px 2px rgba(0,0,0,.7)`);
+  if (d.watch) el(box, 'div', d.watch, `font-size:12px;letter-spacing:.03em;color:${MUTED};margin-top:4px`);
+  el(box, 'div', '', `height:1px;margin:12px 0 12px 48px;background:linear-gradient(270deg,${HAIRLINE},transparent)`);
 
   if (d.lead) {
-    const lead = el(box, 'div', d.lead, `font-size:14px;font-style:italic;line-height:1.5;color:${BRIGHT}f2;margin-bottom:16px;text-shadow:0 1px 3px #000b`);
+    const lead = el(box, 'div', d.lead, `font-size:14px;line-height:1.5;color:${BRIGHT};margin-bottom:16px;text-shadow:0 1px 2px rgba(0,0,0,.65)`);
     lead.title = d.lead;
   }
 
   // Live Survival Condition (Health + Sanity mini bars & consumables)
   const miniBar = (label: string, text: string, pct: number, colour: string): void => {
     const wrap = el(box, 'div', '', 'margin:8px 0');
-    const row = el(wrap, 'div', '', 'display:flex;justify-content:flex-end;align-items:baseline;gap:10px;font-variant-numeric:lining-nums tabular-nums');
-    el(row, 'span', label, `font-size:11px;font-weight:600;letter-spacing:1.8px;color:${INK}a6`);
-    el(row, 'span', text, `font-size:12.5px;font-weight:600;letter-spacing:.8px;color:${colour}`);
-    const track = el(wrap, 'div', '', 'margin-left:auto;width:168px;height:4px;margin-top:3px;background:rgba(255,255,255,.09);clip-path:polygon(4px 0,100% 0,100% 100%,0 100%)');
-    el(track, 'div', '', `margin-left:auto;height:100%;width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;background:${colour}`);
+    const row = el(wrap, 'div', '', 'display:flex;justify-content:flex-end;align-items:baseline;gap:8px;font-variant-numeric:lining-nums tabular-nums');
+    el(row, 'span', label, `font-size:12px;letter-spacing:.02em;color:${MUTED}`);
+    el(row, 'span', text, `font-size:13px;color:${colour}`);
+    const track = el(wrap, 'div', '', 'margin-left:auto;width:168px;height:4px;margin-top:4px;border-radius:2px;background:rgba(236,233,226,.1);overflow:hidden');
+    el(track, 'div', '', `margin-left:auto;height:100%;border-radius:2px;width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;background:${colour}`);
   };
   miniBar(t('sign.body'), `${d.hp} / ${d.hpMax}`, (100 * d.hp) / d.hpMax, d.hp / d.hpMax < 0.35 ? '#e06955' : BLOOD);
   miniBar(t('sign.mind'), `${t(`mind.${d.band}` as Key)} ${d.sanity}`, (100 * d.sanity) / SANITY.max, BAND_COLOURS[d.band]);
-  const supplies = `font-size:11px;font-weight:600;letter-spacing:1.2px;color:${INK}b0;font-variant-numeric:lining-nums tabular-nums`;
+  const supplies = `font-size:12px;letter-spacing:.01em;color:${MUTED};font-variant-numeric:lining-nums tabular-nums`;
   el(box, 'div', `${t('hud.reagent')} ${d.reagent}/${d.reagentMax}  ·  ${t('mind.laudanum', { n: d.laudanum })}`, `${supplies};margin-top:8px`);
-  el(box, 'div', t('arms.gun', { level: '', ammo: d.ammo, chamber: GUN.chamber, spare: d.rounds }), `${supplies};margin-top:3px`);
+  el(box, 'div', t('arms.gun', { level: '', ammo: d.ammo, chamber: GUN.chamber, spare: d.rounds }), `${supplies};margin-top:4px`);
 
-  el(box, 'div', '', `height:1px;margin:14px 0 11px 64px;background:linear-gradient(270deg,${ACCENT}48,transparent)`);
+  el(box, 'div', '', `height:1px;margin:16px 0 12px 64px;background:linear-gradient(270deg,${HAIRLINE},transparent)`);
 
   // Progression & currencies
   const stat = (label: string, val: string, colour: string = BRIGHT, extra = ''): void => {
-    const row = el(box, 'div', '', 'display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin:4px 0;font-variant-numeric:lining-nums tabular-nums');
-    el(row, 'span', label, `font-size:11px;font-weight:600;letter-spacing:1.8px;color:${INK}a8`);
-    el(row, 'span', val, `font-size:14.5px;font-weight:600;letter-spacing:.5px;color:${colour}`);
-    if (extra) el(row, 'span', extra, `font-size:11px;font-weight:600;color:${GOOD}`);
+    const row = el(box, 'div', '', 'display:flex;justify-content:flex-end;align-items:baseline;gap:8px;margin:4px 0;font-variant-numeric:lining-nums tabular-nums');
+    el(row, 'span', label, `font-size:12px;letter-spacing:.02em;color:${MUTED}`);
+    el(row, 'span', val, `font-size:15px;color:${colour}`);
+    if (extra) el(row, 'span', extra, `font-size:12px;color:${GOOD}`);
   };
   stat(t('sign.level'), String(d.level));
   stat(t('sign.echoesLabel'), String(d.echoes), BRIGHT, d.canLevel ? '▲' : '');
   stat(t('sign.insightLabel'), String(d.insight), ACCENT);
   if (d.stones > 0) stat(t('sign.stonesLabel'), String(d.stones), GOLD);
 
-  el(box, 'div', '', `height:1px;margin:14px 0 10px 72px;background:linear-gradient(270deg,${ACCENT}38,transparent)`);
-  el(box, 'div', t('arms.title'), `font-size:11px;font-weight:600;letter-spacing:2.2px;color:${INK}9c;margin-bottom:3px`);
-  el(box, 'div', `${d.weapon}  ·  ${d.revolver}`, `font-size:13.5px;color:${BRIGHT}f0`);
-  if (d.relics.length) el(box, 'div', d.relics.join('  ·  '), `font-size:12.5px;font-style:italic;color:${INK}b0;margin-top:4px;line-height:1.45`);
+  el(box, 'div', '', `height:1px;margin:16px 0 12px 72px;background:linear-gradient(270deg,${HAIRLINE},transparent)`);
+  el(box, 'div', t('arms.title'), `font-size:12px;letter-spacing:.03em;color:${MUTED};margin-bottom:4px`);
+  el(box, 'div', `${d.weapon}  ·  ${d.revolver}`, `font-size:14px;color:${BRIGHT}`);
+  if (d.relics.length) el(box, 'div', d.relics.join('  ·  '), `font-size:13px;color:${INK};margin-top:4px;line-height:1.45`);
   return box;
 }

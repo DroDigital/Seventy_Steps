@@ -11,7 +11,7 @@ import type { Game } from '../systems/components';
 import { fill } from './glyphs';
 import { GOLD } from './hudKit';
 import { button, el, footer, heading, title, type Page } from './menuKit';
-import { ACCENT, INK } from './menuParts';
+import { BRIGHT, MUTED } from './menuParts';
 
 /** The hints this save has been given. */
 export const given = (g: Game): HintId[] => HINT_IDS.filter((id) => !!g.overworld && hintGiven(g.overworld.told, id));
@@ -22,12 +22,12 @@ export const hintText = (id: HintId): string => fill(t(`hint.${id}` as Key));
 /** The tab's body: a line to open for each hint given, filed by what it is about. */
 export function fieldGuideBody(body: HTMLElement, g: Game, show: (p: Page) => void, back: Page): void {
   const have = given(g);
-  el(body, 'div', t('guide.progress', { n: have.length, of: HINT_IDS.length }), `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;padding:0 14px 8px`);
-  if (!have.length) el(body, 'div', t('guide.note'), `color:${INK}9e;font-style:italic;padding:4px 14px`);
+  el(body, 'div', t('guide.progress', { n: have.length, of: HINT_IDS.length }), `color:${MUTED};font-size:12.5px;letter-spacing:.02em;padding:0 16px 8px`);
+  if (!have.length) el(body, 'div', t('guide.note'), `color:${MUTED};padding:4px 16px`);
   for (const group of GUIDE_GROUPS) {
     const some = have.filter((id) => GUIDE[id].group === group);
     if (!some.length) continue;
-    heading(body, `${group.toUpperCase()} · ${some.length}`).style.margin = '12px 14px 4px';
+    heading(body, `${group} · ${some.length}`).style.margin = '16px 16px 8px';
     for (const id of some) button(body, GUIDE[id].title, () => show(guidePage(id, () => show(back))));
   }
 }
@@ -39,8 +39,8 @@ export function guidePage(id: HintId, back: () => void): Page {
     wide: 660,
     build(p) {
       title(p, GUIDE[id].title.toUpperCase());
-      el(p, 'div', GUIDE[id].group.toUpperCase(), `color:${GOLD};font-size:11px;letter-spacing:2.4px;text-align:center;margin:-4px 0 16px`);
-      el(p, 'p', hintText(id), `font-size:15.5px;line-height:1.68;color:${INK}ec;margin:0 16px 12px`);
+      el(p, 'div', GUIDE[id].group, `color:${GOLD};font-size:13px;letter-spacing:.03em;text-align:center;margin:-4px 0 16px`);
+      el(p, 'p', hintText(id), `font-size:15px;line-height:1.65;color:${BRIGHT};margin:0 16px 12px`);
       footer(p, '', back);
     },
   };

@@ -34,13 +34,13 @@ export function pointerAngle(from: XZ, to: XZ, yaw: number): number {
 /** `shown`: whether the HUD has the screen for it (no menu, not dying, the setting on). */
 /** `yaw`: how far the minimap's picture is turned (ui/minimap.ts `minimapYaw`), so the pointer agrees with it. */
 export function createQuestTracker(g: Game, root: HTMLElement, shown: () => boolean, yaw: () => number = () => g.camera.yaw): QuestTracker {
-  const box = el('position:absolute;right:18px;top:198px;width:236px;box-sizing:border-box;text-align:right;opacity:0;transition:opacity .7s', '', root);
-  const title = el(`font-size:11px;letter-spacing:2.2px;color:${GOLD};text-transform:uppercase;transition:color 1.2s;-webkit-text-stroke:.18px currentColor`, '', box);
-  const ruleWrap = el('display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:4px 0 5px', '', box);
-  const rule = el(`flex:1;height:1px;transform-origin:right;transition:transform 1.2s;background:linear-gradient(270deg,${GOLD}ee,${GOLD}00)`, '', ruleWrap);
-  el(`width:4px;height:4px;flex:none;transform:rotate(45deg);background:${GOLD}38;border:1px solid ${GOLD}cc`, '', ruleWrap);
-  const line = el(`font-size:13.5px;line-height:1.4;letter-spacing:.25px;color:${PAPER}`, '', box);
-  const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;letter-spacing:.5px;color:${BONE};opacity:.86`, '', box);
+  const box = el('position:absolute;right:16px;top:196px;width:240px;box-sizing:border-box;text-align:right;opacity:0;transition:opacity 320ms cubic-bezier(0.22,1,0.36,1)', '', root);
+  const title = el(`font-size:12px;letter-spacing:.04em;color:${GOLD};transition:color 320ms cubic-bezier(0.22,1,0.36,1)`, '', box);
+  const ruleWrap = el('display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:4px 0 6px', '', box);
+  const rule = el(`flex:1;height:1px;transform-origin:right;transition:transform 320ms cubic-bezier(0.22,1,0.36,1);background:linear-gradient(270deg,${GOLD}cc,${GOLD}00)`, '', ruleWrap);
+  el(`width:4px;height:4px;flex:none;transform:rotate(45deg);background:${GOLD}30;border:1px solid ${GOLD}aa`, '', ruleWrap);
+  const line = el(`font-size:14px;line-height:1.4;letter-spacing:.01em;color:${PAPER}`, '', box);
+  const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:4px;font-size:12px;letter-spacing:.02em;color:${BONE};font-variant-numeric:lining-nums tabular-nums`, '', box);
   const arrow = el(`width:8px;height:9px;background:${GOLD};clip-path:polygon(100% 50%,0 0,22% 50%,0 100%)`, '', where);
   const away = el('', '', where);
   let [key, since, readAt, at]: [string, number, number, XZ | null] = ['', 0, -Infinity, null];

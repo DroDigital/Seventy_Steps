@@ -49,11 +49,11 @@ export function showTitle(o: TitleOptions): void {
   const logo = wordmark(); // the name cut in stone (round 20), made once
   // The name: a layer of its own over the upper half, standing midway between the top of the screen and the menu under it (`settle`), so each page of the menu below can stand where it likes.
   const head = document.createElement('div');
-  head.style.cssText = `position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .9s ease-out;font:14px/1.45 ${SERIF};color:${BONE}`;
+  head.style.cssText = `position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity 180ms cubic-bezier(0.22,1,0.36,1);font:14px/1.45 ${SERIF};color:${BONE}`;
   const headLayer = el(head, 'div', '', SCALED_LAYER);
   const headBox = el(headLayer, 'div', '', 'position:absolute;left:0;right:0;top:29%;transform:translateY(-50%);text-align:center');
   headBox.append(logo.canvas);
-  if (EDITION === 'demo') el(headBox, 'div', t('demo.tag'), `margin-top:6px;padding-left:9px;font-size:13px;letter-spacing:9px;color:${BONE}99`); // under the name, the demo says it is one (round 56)
+  if (EDITION === 'demo') el(headBox, 'div', t('demo.tag'), `margin-top:8px;padding-left:8px;font-size:13px;letter-spacing:8px;color:${BONE}99`); // under the name, the demo says it is one (round 56)
   document.body.append(head);
   /** The name stands midway between the top of the screen and the top of the menu, whatever lines the menu has (a saved game adds Continue and Load): clear of it, and centred in the room above it; in a window too small for both at their size it is drawn smaller to fit (round 49). */
   let settled = false;
@@ -65,18 +65,24 @@ export function showTitle(o: TitleOptions): void {
     logo.canvas.style.maxWidth = `min(94%, ${(room * logo.canvas.width) / logo.canvas.height}px)`; // (its height follows its width)
     const half = headBox.offsetHeight / 2;
     headBox.style.top = `${Math.max(half + 8, menuTop / 2)}px`;
-    if (!settled) [settled, headBox.style.transition] = [true, 'top .45s ease']; // (it glides as the page changes, but not as it first stands)
+    if (!settled) [settled, headBox.style.transition] = [true, 'top 280ms cubic-bezier(0.22,1,0.36,1)']; // (it glides as the page changes, but not as it first stands)
   };
   const seen = new ResizeObserver(settle); // (the menu's own size changes with each page, and from nothing as the screen is first shown)
   seen.observe(headLayer);
   for (const panel of screen.root.querySelectorAll('[data-menu]')) seen.observe(panel);
-  const showHead = (on: boolean): void => void (head.style.opacity = on ? '1' : '0');
+  const showHead = (on: boolean): void => {
+    head.style.transition = on ? 'opacity 360ms cubic-bezier(0.22,1,0.36,1)' : 'opacity 100ms cubic-bezier(0.22,1,0.36,1)';
+    head.style.opacity = on ? '1' : '0';
+  };
   screen.onClose = () => head.remove();
   /** Where a page stands, and whether the name shows above it: set as the page is built. */
   const placed = (page: Page, top: string, name: boolean): Page => {
     const build = page.build.bind(page);
     page.build = (p) => {
       p.style.top = top;
+      p.style.maxHeight = name ? '60%' : '88%';
+      p.style.width = page.wide ? `min(${page.wide}px,94%)` : 'min(560px,94%)';
+      p.style.textAlign = name ? 'center' : 'left';
       showHead(name);
       build(p);
     };
@@ -105,20 +111,20 @@ export function showTitle(o: TitleOptions): void {
     if (!entering || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     entering = false;
     [...menu.children].forEach((line, i) => (line as HTMLElement).animate(
-      [{ opacity: 0, filter: 'blur(7px)', transform: 'translateY(7px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
-      { duration: LINES.rise, delay: LINES.first + i * LINES.each, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' },
+      [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 420, delay: LINES.first + Math.min(i, 6) * 50, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'backwards' },
     ));
   };
   const main: Page = placed({
     build(p) {
       const menu = el(p, 'div');
       menu.className = 'pause'; // centred lines, each on a plaque of its own, as the pause menu's (ui/menuParts.ts)
-      const gap = (): void => void el(menu, 'div', '', 'height:14px'); // the groups are told apart by space
+      const gap = (): void => void el(menu, 'div', '', 'height:16px'); // the groups are told apart by space
       const lines = o.slots();
       const here = lines[o.active - 1];
       if (here?.loads) {
         button(menu, t('title.continue'), () => begin(false));
-        el(menu, 'div', here.line, 'margin:-2px auto 8px;max-width:420px;font-size:12px;line-height:1.35;opacity:.5;letter-spacing:.5px;text-align:center'); // where that dream was left (round 38)
+        el(menu, 'div', here.line, 'margin:0 auto 8px;max-width:420px;font-size:13px;line-height:1.4;color:#9e988c;text-align:center'); // where that dream was left (round 38)
       }
       button(menu, t('title.new'), () => screen.show(slotPage('new'))).dataset.titleNewGame = '';
       if (lines.some((l) => l?.loads)) button(menu, t('title.load'), () => screen.show(slotPage('load')));
@@ -144,8 +150,8 @@ export function showTitle(o: TitleOptions): void {
       for (const id of DIFFICULTY_IDS) {
         button(menu, t(`diff.${id}.name` as Key), () => into(slot, true, id), true, t(`diff.${id}.note` as Key));
       }
-      el(p, 'div', t('title.deepNote'), 'opacity:.5;font-size:12px;line-height:1.5;margin:14px auto 0;max-width:420px');
-      const note = el(p, 'div', t('diff.deep.note'), 'opacity:.75;font-size:13px;line-height:1.5;margin:10px auto 0;max-width:420px;min-height:3em');
+      el(p, 'div', t('title.deepNote'), 'color:#9e988c;font-size:13px;line-height:1.5;margin:16px auto 0;max-width:420px');
+      const note = el(p, 'div', t('diff.deep.note'), 'color:#cbc7bd;font-size:13px;line-height:1.5;margin:8px auto 0;max-width:420px;min-height:2.8em');
       note.className = 'hint';
       note.dataset.def = t('diff.deep.note');
       const back = button(menu, t('title.back'), () => screen.show(slotPage('new')));
@@ -171,7 +177,7 @@ export function showTitle(o: TitleOptions): void {
     back: () => screen.show(slotPage('new')),
     build(p) {
       heading(p, t('title.anew'));
-      el(p, 'div', t('title.anewNote', { slot }), 'opacity:.6;margin-bottom:14px');
+      el(p, 'div', t('title.anewNote', { slot }), 'color:#9e988c;font-size:14px;margin-bottom:16px');
       const menu = el(p, 'div', '', 'width:260px;margin:0 auto;text-align:left');
       button(menu, t('title.no'), () => screen.show(slotPage('new')));
       button(menu, t('title.yes'), () => screen.show(difficultyPage(slot)));
