@@ -8,13 +8,17 @@
 
 import type { V3 } from '../core/geom';
 import { SIM, TRAP } from '../data/tuning';
+import { raycast, type Collider } from '../world/colliders';
 import { trapPlan, type TrapLayout, type TrapPiece } from '../world/trapPlan';
 import { worldLayout } from '../world/placements';
 import { dungeonRoomAt } from '../world/terrain';
+import { shove } from './combat';
 import { isSheltered, type Game } from './components';
 import { loseSanity } from './sanity';
 import { spend } from './stamina';
-import { nearSegment, trapStrike } from './trapHits';
+import { bladeAt, bodiesIn, boulderAt, clearTrapColliders, crusherY, lerpV3, makeTrapCollider, nearSegment, pushBodiesOut, SPIKE_SOLID, syncTrapCollider, trapStrike, unitXZ } from './trapHits';
+
+export { bladeAt, boulderAt, crusherY };
 
 const NEAR = 34; // metres: a piece further than this from the investigator waits
 
@@ -25,6 +29,7 @@ export interface LiveTrap {
   t: number; // frames into its state (a volley's, a roll's, a slab's fall)
   mark: V3 | null; // a watcher's: where it will strike
   darts: { pos: V3; left: number }[]; // a volley in flight
+  collider?: Collider; // physical hardware collider in g.world.colliders
 }
 
 export interface TrapRun {
@@ -40,30 +45,20 @@ export function trapRun(g: Game): TrapRun | null {
   return runs.get(g) ?? null;
 }
 
+const onTile = (q: V3, c: V3, half: number, body: number): boolean => Math.abs(q.x - c.x) < half + body * 0.5 && Math.abs(q.z - c.z) < half + body * 0.5;
+const steppedOn = (g: Game, at: V3, inside: (p: V3, radius: number) => boolean): boolean => bodiesIn(g, at, inside, 1).length > 0;
+const onPlate = (p: TrapPiece) => (q: V3, body: number): boolean => Math.hypot(q.x - p.at.x, q.z - p.at.z) <= TRAP.plate + Math.max(0, body - 0.4) * 0.5;
+
 function build(g: Game, plan: TrapLayout): TrapRun {
   const live = plan.pieces.map((p): LiveTrap => {
     const rhythm = p.kind === 'flames' ? TRAP.flames.rest : p.kind === 'crusher' ? TRAP.crusher.rest : p.kind === 'gas' ? TRAP.gas.rest : p.kind === 'watcher' ? TRAP.watcher.every : TRAP.tide.every;
     const pressedBy = p.kind === 'spikes' || p.kind === 'darts' || p.kind === 'boulder'; // a plate waits for a foot; the rest keep their rhythm
-    return { p, state: pressedBy ? 'idle' : 'rest', left: pressedBy ? 0 : Math.round(range(g, rhythm) * (0.3 + p.phase)), t: 0, mark: null, darts: [] };
+    const l: LiveTrap = { p, state: pressedBy ? 'idle' : 'rest', left: pressedBy ? 0 : Math.round(range(g, rhythm) * (0.3 + p.phase)), t: 0, mark: null, darts: [], collider: makeTrapCollider(g, p) };
+    syncTrapCollider(g, l);
+    return l;
   });
   return { plan, live };
 }
-
-const pressed = (me: V3, p: TrapPiece, r: number): boolean => Math.hypot(me.x - p.at.x, me.z - p.at.z) <= r && Math.abs(me.y - p.at.y) < 1;
-const onTile = (q: V3, c: V3, half: number, body: number): boolean => Math.abs(q.x - c.x) < half + body * 0.5 && Math.abs(q.z - c.z) < half + body * 0.5;
-const lerp = (a: V3, b: V3, t: number): V3 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
-
-/** Where a blade's edge is now, along its swing (from `from` to `to`), and how far through its swing (−1..1). */
-export function bladeAt(g: Game, p: TrapPiece): { pos: V3; swing: number } {
-  const swing = Math.sin(((g.frame / SIM.hz) / TRAP.blades.period + p.phase) * Math.PI * 2);
-  return { pos: lerp(p.from!, p.to!, (swing + 1) / 2), swing };
-}
-
-/** Where a boulder is on its roll (a share of its run). */
-export const boulderAt = (l: LiveTrap): V3 => {
-  const run = Math.hypot(l.p.to!.x - l.p.from!.x, l.p.to!.z - l.p.from!.z);
-  return lerp(l.p.from!, l.p.to!, Math.min(1, (l.t * TRAP.boulder.speed) / SIM.hz / Math.max(run, 0.1)));
-};
 
 function warn(g: Game, l: LiveTrap, frames: number, at: V3 = l.p.at, to?: V3): void {
   l.state = 'warn';
@@ -82,16 +77,24 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     const now = bladeAt(g, p);
     const before = Math.sin((((g.frame - 1) / SIM.hz) / TRAP.blades.period + p.phase) * Math.PI * 2);
     if (Math.sign(before) !== Math.sign(now.swing)) sprung(g, l, now.pos); // its pass through the bottom of its swing: a whoosh
-    trapStrike(g, now.pos, (q, body) => Math.hypot(q.x - now.pos.x, q.z - now.pos.z) < TRAP.blades.width + body, TRAP.blades.damage);
+    const hit = trapStrike(g, now.pos, (q, body) => Math.hypot(q.x - now.pos.x, q.z - now.pos.z) < TRAP.blades.width + body, TRAP.blades.damage);
+    syncTrapCollider(g, l);
+    if (l.collider) pushBodiesOut(g, l.collider);
+    for (const id of hit) shove(g, id, now.pos, 1.3);
     return;
   }
   for (const d of l.darts) {
-    const dir = { x: p.to!.x - p.from!.x, z: p.to!.z - p.from!.z };
-    const len = Math.hypot(dir.x, dir.z) || 1;
+    const u = unitXZ(p.from!, p.to!);
     const v = TRAP.darts.speed / SIM.hz;
-    d.pos = { x: d.pos.x + (dir.x / len) * v, y: d.pos.y, z: d.pos.z + (dir.z / len) * v };
+    const prev = d.pos;
+    const next = { x: prev.x + u.x * v, y: prev.y, z: prev.z + u.z * v };
+    if (raycast(g.world, prev, next, (col) => col !== l.collider && !col.fall) < 1) {
+      d.left = 0;
+      continue;
+    }
+    d.pos = next;
     d.left--;
-    if (trapStrike(g, d.pos, (q, body) => Math.hypot(q.x - d.pos.x, q.z - d.pos.z) < TRAP.darts.reach + body * 0.5, TRAP.darts.damage).length) d.left = 0;
+    if (trapStrike(g, d.pos, (q, body) => nearSegment(q, prev, next, TRAP.darts.reach + body * 0.5), TRAP.darts.damage).length) d.left = 0;
   }
   l.darts = l.darts.filter((d) => d.left > 0);
   if (l.state === 'rest' || l.state === 'idle') {
@@ -99,9 +102,9 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     if (l.left > 0) return;
     l.state = 'idle';
     switch (p.kind) {
-      case 'spikes': if (onTile(me, p.at, TRAP.spikes.half, 0.4) && Math.abs(me.y - p.at.y) < 1) warn(g, l, TRAP.spikes.warn); return;
-      case 'darts': if (pressed(me, p, TRAP.plate)) warn(g, l, TRAP.darts.warn, p.from!, p.to!); return;
-      case 'boulder': if (pressed(me, p, TRAP.plate)) warn(g, l, TRAP.boulder.warn, p.from!, p.to!); return;
+      case 'spikes': if (steppedOn(g, p.at, (q, body) => onTile(q, p.at, TRAP.spikes.half, body))) warn(g, l, TRAP.spikes.warn); return;
+      case 'darts': if (steppedOn(g, p.at, onPlate(p))) warn(g, l, TRAP.darts.warn, p.from!, p.to!); return;
+      case 'boulder': if (steppedOn(g, p.at, onPlate(p))) warn(g, l, TRAP.boulder.warn, p.from!, p.to!); return;
       case 'flames': return warn(g, l, TRAP.flames.warn, p.from!, p.to!);
       case 'crusher': return warn(g, l, TRAP.crusher.warn);
       case 'gas': return warn(g, l, TRAP.gas.warn);
@@ -130,12 +133,29 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
   }
   if (l.state !== 'on') return;
   switch (p.kind) {
-    case 'spikes': trapStrike(g, p.at, (q, body) => onTile(q, p.at, TRAP.spikes.half, body), TRAP.spikes.damage); break;
-    case 'flames': trapStrike(g, p.from!, (q, body) => nearSegment(q, p.from!, p.to!, TRAP.flames.width / 2 + body * 0.5), TRAP.flames.damage); break;
+    case 'spikes': {
+      const hit = trapStrike(g, p.at, (q, body) => onTile(q, p.at, TRAP.spikes.half, body) || (Math.abs(q.x - p.at.x) < SPIKE_SOLID + body + 0.06 && Math.abs(q.z - p.at.z) < SPIKE_SOLID + body + 0.06), TRAP.spikes.damage);
+      syncTrapCollider(g, l);
+      if (l.collider) pushBodiesOut(g, l.collider);
+      for (const id of hit) shove(g, id, p.at, 0.7);
+      break;
+    }
+    case 'flames': {
+      const stop = raycast(g.world, p.from!, p.to!, (col) => col !== l.collider && !col.fall);
+      const end = stop < 1 ? lerpV3(p.from!, p.to!, stop) : p.to!;
+      trapStrike(g, p.from!, (q, body) => nearSegment(q, p.from!, end, TRAP.flames.width / 2 + body * 0.5), TRAP.flames.damage);
+      break;
+    }
     case 'crusher':
       if (l.t === TRAP.crusher.fall) {
-        trapStrike(g, p.at, (q, body) => onTile(q, p.at, TRAP.crusher.half, body), TRAP.crusher.damage);
+        const hit = trapStrike(g, p.at, (q, body) => onTile(q, p.at, TRAP.crusher.half, body), TRAP.crusher.damage);
         sprung(g, l, p.at);
+        syncTrapCollider(g, l);
+        if (l.collider) pushBodiesOut(g, l.collider);
+        for (const id of hit) shove(g, id, p.at, 1.4);
+      } else {
+        syncTrapCollider(g, l);
+        if (l.t > TRAP.crusher.fall && l.t <= TRAP.crusher.fall + TRAP.crusher.down && l.collider) pushBodiesOut(g, l.collider);
       }
       break;
     case 'gas':
@@ -146,6 +166,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
           if (s) spend(s, (TRAP.gas.stamina / SIM.hz) * 10);
         }
       }
+      trapStrike(g, p.at, (q, body) => Math.hypot(q.x - p.at.x, q.z - p.at.z) < TRAP.gas.r + body * 0.5, TRAP.gas.damage, { foesOnly: true, lingering: true, poise: 15 });
       break;
     case 'darts':
       if ((l.t - 1) % TRAP.darts.gap === 0 && l.t <= TRAP.darts.volley * TRAP.darts.gap) {
@@ -155,8 +176,13 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
       }
       break;
     case 'boulder': {
+      const prev = boulderAt(l, Math.max(0, l.t - 1));
       const b = boulderAt(l);
-      trapStrike(g, b, (q, body) => Math.hypot(q.x - b.x, q.z - b.z) < TRAP.boulder.radius + body, TRAP.boulder.damage);
+      const u = unitXZ(p.from!, p.to!);
+      const hit = trapStrike(g, b, (q, body) => nearSegment(q, prev, b, TRAP.boulder.radius + body + 0.08), TRAP.boulder.damage);
+      syncTrapCollider(g, l);
+      if (l.collider) pushBodiesOut(g, l.collider, { x: u.z, z: -u.x });
+      for (const id of hit) shove(g, id, b, 2);
       if (Math.hypot(b.x - p.to!.x, b.z - p.to!.z) < 0.05) {
         sprung(g, l, b);
         g.events.emit('WardLanded', { at: { ...b, y: p.at.y }, radius: 1.6, look: p.look });
@@ -179,6 +205,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
   l.t = 0;
   l.left = p.kind === 'spikes' ? TRAP.spikes.rest : p.kind === 'darts' ? TRAP.darts.rest : p.kind === 'boulder' ? TRAP.boulder.rest
     : range(g, p.kind === 'flames' ? TRAP.flames.rest : p.kind === 'crusher' ? TRAP.crusher.rest : p.kind === 'gas' ? TRAP.gas.rest : p.kind === 'watcher' ? TRAP.watcher.every : TRAP.tide.every);
+  syncTrapCollider(g, l);
 }
 
 export function dungeonTrapSystem(g: Game): void {
@@ -188,10 +215,14 @@ export function dungeonTrapSystem(g: Game): void {
   const here = dungeonRoomAt(me.x, me.z);
   let run = runs.get(g) ?? null;
   if (here && run?.plan.dungeon !== here.layout.def.id) {
+    if (run) clearTrapColliders(g, run.live);
     const d = worldLayout().dungeons.find((x) => x.layout === here.layout);
     const plan = d ? trapPlan(d) : null;
     runs.set(g, (run = plan ? build(g, plan) : null));
-  } else if (!here && run && !run.live.some((l) => Math.hypot(l.p.at.x - me.x, l.p.at.z - me.z) < NEAR)) runs.set(g, (run = null));
+  } else if (!here && run && !run.live.some((l) => Math.hypot(l.p.at.x - me.x, l.p.at.z - me.z) < NEAR)) {
+    clearTrapColliders(g, run.live);
+    runs.set(g, (run = null));
+  }
   if (!run) return;
   const room = here?.room.index ?? -1;
   for (const r of run.plan.rooms) {
@@ -201,6 +232,9 @@ export function dungeonTrapSystem(g: Game): void {
       g.events.emit('WayOmen', { words: run.plan.defs[r.trap]!.words, shake: 0, pitch: 1 });
     }
   }
-  if (isSheltered(g)) return; // (the peace of an arrival, a talk: the mechanisms wait)
+  if (isSheltered(g)) {
+    for (const l of run.live) if (l.p.kind === 'blades') syncTrapCollider(g, l);
+    return; // (the peace of an arrival, a talk: the mechanisms wait)
+  }
   for (const l of run.live) if (Math.hypot(l.p.at.x - me.x, l.p.at.z - me.z) < NEAR || l.darts.length || l.state === 'on') step(g, l, me, l.p.room === room);
 }
