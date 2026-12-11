@@ -76,17 +76,19 @@ export function segSegDist2(p1: V3, q1: V3, p2: V3, q2: V3): number {
   return dx * dx + dy * dy + dz * dz;
 }
 
-/** First contact of the segment o → o + d with an axis-aligned box, as a fraction in [0, 1]; Infinity if none. */
-export function segmentBox(o: V3, d: V3, min: V3, max: V3): number {
+/** First contact with an axis-aligned box expanded by `padding`, as a fraction of o → o + d. Returns Infinity for a miss. */
+export function segmentBox(o: V3, d: V3, min: V3, max: V3, padding = 0): number {
   let t0 = 0;
   let t1 = 1;
   for (const k of ['x', 'y', 'z'] as const) {
+    const lo = min[k] - padding;
+    const hi = max[k] + padding;
     if (Math.abs(d[k]) < EPS) {
-      if (o[k] < min[k] || o[k] > max[k]) return Infinity;
+      if (o[k] < lo || o[k] > hi) return Infinity;
       continue;
     }
-    let ta = (min[k] - o[k]) / d[k];
-    let tb = (max[k] - o[k]) / d[k];
+    let ta = (lo - o[k]) / d[k];
+    let tb = (hi - o[k]) / d[k];
     if (ta > tb) [ta, tb] = [tb, ta];
     t0 = Math.max(t0, ta);
     t1 = Math.min(t1, tb);

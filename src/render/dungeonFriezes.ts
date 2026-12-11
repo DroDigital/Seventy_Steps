@@ -142,7 +142,8 @@ export function frieze(kind: Frieze, d: DungeonLayout, r: RoomLayout, c: Rgb, ou
     const w = wallOf(r, side, inner);
     for (const [a, b] of stretches(d, r, side, inner)) {
       if (kind === 'boards') { // a wainscot: a rail and a skirting, boards between
-        out.beam.push(slab(w, r.level, (a + b) / 2, 0.05, b - a, 0.1, 0.1, 1.1, scaleRgb(WOOD, 1.1)), slab(w, r.level, (a + b) / 2, 0.04, b - a, 0.08, 0.2, 0, scaleRgb(WOOD, 0.8)));
+        // Bring the wainscot's skirting in front of the wall's 8 cm plinth.
+        out.beam.push(slab(w, r.level, (a + b) / 2, 0.05, b - a, 0.1, 0.1, 1.1, scaleRgb(WOOD, 1.1)), slab(w, r.level, (a + b) / 2, 0.06, b - a, 0.12, 0.2, 0, scaleRgb(WOOD, 0.8)));
         for (let s = a + 0.35; s < b - 0.2; s += 0.7) out.beam.push(slab(w, r.level, s, 0.03, 0.62, 0.06, 0.9, 0.2, scaleRgb(WOOD, 0.9 + rng() * 0.2)));
         continue;
       }

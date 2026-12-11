@@ -30,7 +30,6 @@ export function planBasin(h: House, boss: string, s: EnclosureSite): Enclosure {
   const lateral = h.gate.width / 2 + towerHalf(h) - HOUSE.lap; // the gate's flanking towers' middles: they lap a little over its opening
   const runs = runner(h, s.y);
   const props = runs.props;
-  const dam = (a0: number, c0: number, a1: number, c1: number): void => runs.run(put(a0, c0), put(a1, c1), inwardOf(put(a0, c0), put(a1, c1), centre));
 
   const long = ahead + behind; // the half ellipse: `long` back from the dam, `side` either way along it
   const bank: XZ[] = Array.from({ length: ARC + 1 }, (_, i) => {
@@ -41,22 +40,27 @@ export function planBasin(h: House, boss: string, s: EnclosureSite): Enclosure {
     const lean = (hash2(i, 5, WORLD.seed) - 0.5) * 2 * b.wobble; // off the curve, along its normal
     return put(a + (((a - ahead) / long ** 2) / out) * lean, c + ((c / side ** 2) / out) * lean);
   });
+  const bankNormals = bank.slice(0, -1).map((p, i) => inwardOf(p, bank[i + 1], centre));
+  const damIn = { x: -f.x, z: -f.z };
+  const dam = (c0: number, c1: number, to: XZ, from?: XZ): void => runs.run(put(ahead, c0), put(ahead, c1), damIn, { from, to });
   const spill = b.spill;
   const living: Living[] = [];
   if (spill) {
     const [c0, c1] = [spill.at - spill.width / 2, spill.at + spill.width / 2];
-    dam(ahead, lateral, ahead, c0); // the dam, to the left of the gate, with the spillway cut in it
-    dam(ahead, c1, ahead, side);
+    dam(lateral, c0, damIn);
+    dam(c1, side, bankNormals[0], damIn);
     const mid = put(ahead, spill.at);
-    const look: SetLook = { id: 'house_spill', scale: 1, tint: h.tint, glow: h.glow, round: false };
+    const look: SetLook = { id: 'house_spill', scale: 1, tint: h.tint, glow: h.glow, round: false, wallSpan: { min: -spill.width / 2, max: spill.width / 2 } };
     props.push({ kind: 'set', x: mid.x, y: s.y, z: mid.z, w: spill.width / 2 + 0.6, d: h.thick / 2, h: h.height, yaw: facing({ x: -f.x, z: -f.z }), seed: 3600, set: look });
     const lip = put(ahead + h.thick / 2 + 0.3, spill.at);
     living.push({ kind: 'spill', x: lip.x, y: s.y, z: lip.z, top: h.height - 0.6, width: spill.width - 1.2, face: f });
   } else {
-    dam(ahead, lateral, ahead, side);
+    dam(lateral, side, bankNormals[0]);
   }
-  dam(ahead, -lateral, ahead, -side);
-  for (let i = 0; i < ARC; i++) runs.run(bank[i]!, bank[i + 1]!, inwardOf(bank[i]!, bank[i + 1]!, centre)); // the bank, from the dam's left end round the back to its right
+  dam(-lateral, -side, bankNormals[ARC - 1]);
+  for (let i = 0; i < ARC; i++) {
+    runs.run(bank[i], bank[i + 1], bankNormals[i], { from: bankNormals[i - 1] ?? damIn, to: bankNormals[i + 1] ?? damIn });
+  }
   const yaw = facing({ x: -f.x, z: -f.z });
   for (const c of [side, -side]) {
     const at = put(ahead, c);

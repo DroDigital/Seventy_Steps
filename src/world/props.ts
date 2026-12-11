@@ -58,6 +58,7 @@ export interface SetLook {
   lit?: LightKind; // a flame in its lantern housing, or at the top of other pieces
   rod?: number; // a lightning rod's mast on its top, this many metres (a keep, a gatehouse: round 67)
   drop?: number; // metres it reaches below its foot (a river's kerb, down to the bed: round 68)
+  wallSpan?: WallSpan; // render bounds for neighbouring enclosure sections that share an overlapping collider
   stretch?: readonly [number, number, number]; // times its scale along x, y, z in its own frame (a column made taller, a wall made longer): the boss places, round 71
   flame?: number; // the size of the flame it carries when `lit` (metres across, 0.3 the default; round 87: read as a multiple of the pixel flame's own size, between half and twice, `flameSize` in render/fireSpot.ts)
   dye?: Dye; // the colour of its cloth, metal, bone and glow, where it is not the region's
@@ -67,6 +68,14 @@ export interface SetLook {
 
 /** What a monument's piece may be built of (a prop material of render/propShapes.ts). */
 export type Stuff = 'stone' | 'brick' | 'clapboard' | 'shingle' | 'wood' | 'rock' | 'slab' | 'cobble' | 'metal' | 'bone';
+
+/** Bounds along the section's local x. Each end can follow an angled join as local z changes. */
+export interface WallSpan {
+  min: number;
+  max: number;
+  minSlope?: number;
+  maxSlope?: number;
+}
 
 /** What a model's cloth, metal, bone and glowing faces are laid over, where the place has its own (`tint` is the stone's). */
 export type Dye = Partial<Record<'cloth' | 'metal' | 'bone' | 'glow' | 'wood', readonly [number, number, number]>>;

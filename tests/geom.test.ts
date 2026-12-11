@@ -58,9 +58,10 @@ describe('third-person camera', () => {
     const rig = createCameraRig(0); // looks +z, so the boom reaches back toward -z
     const tune = CAMERA_MODES[rig.mode];
     stepCamera(rig, { ...still, pivot: v3(-8, 1.55, 3.5) }, w, 1 / 60); // pillar at (-8, 1), radius 0.8
-    const face = 1 + Math.sqrt(0.8 ** 2 - tune.shoulder ** 2); // where the boom, off to the right, meets it
-    const pulled = (3.5 - face) / Math.cos(tune.pitch) - CAMERA.margin;
-    expect(rig.dist).toBeCloseTo(pulled, 2);
+    const clearance = Math.hypot(rig.pos.x + 8, rig.pos.z - 1) - 0.8;
+    expect(clearance).toBeGreaterThanOrEqual(CAMERA.margin);
+    expect(clearance).toBeCloseTo(CAMERA.margin, 2);
+    const pulled = rig.dist;
     stepCamera(rig, { ...still, pivot: v3(0, 1.55, 10) }, w, 1 / 60);
     expect(rig.dist).toBeCloseTo(pulled + tune.easeOut / 60, 5);
   });

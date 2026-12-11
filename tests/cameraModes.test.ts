@@ -74,6 +74,39 @@ describe('camera clearance beneath a ceiling', () => {
   });
 });
 
+it('keeps the near plane inside the room when orbiting almost parallel to a wall', () => {
+  const { g, player } = scriptedGame();
+  (g as { world: CollisionWorld }).world = {
+    ...open,
+    colliders: [{ kind: 'box', min: v3(-1, 0, -20), max: v3(0, 5, 20) }],
+  };
+  const tr = g.ecs.c.transform.get(player)!;
+  tr.pos = tr.prev = v3(0.9, 0, 0);
+  const camera = new PerspectiveCamera(80, 16 / 9, RENDER.near, RENDER.far);
+  Object.assign(g.camera, { mode: 'classic', prevYaw: 0.06, yaw: 0.15, pitch: 0, prevPitch: 0, prevDist: 5.6, dist: 5.6 });
+  for (const alpha of [0, 0.25, 0.5, 0.75, 1]) {
+    placeCamera(camera, g, alpha);
+    camera.updateMatrixWorld();
+    for (const x of [-1, 1]) for (const y of [-1, 1]) {
+      expect(new Vector3(x, y, -1).unproject(camera).x, `near plane corner at alpha ${alpha}`).toBeGreaterThan(0);
+    }
+  }
+});
+
+it('keeps the interpolated lock-on anchor from carrying the lens through a wall', () => {
+  const { g, player } = scriptedGame();
+  (g as { world: CollisionWorld }).world = {
+    ...open,
+    colliders: [{ kind: 'box', min: v3(-0.2, 0, 1.8), max: v3(0.2, 4, 2.2) }],
+  };
+  const tr = g.ecs.c.transform.get(player)!;
+  tr.pos = tr.prev = v3(0, 0, 0);
+  Object.assign(g.camera, { mode: 'classic', prevYaw: -0.9, yaw: 0.9, prevLead: 2, lead: 2, prevDist: 0.2, dist: 0.2 });
+  const camera = new PerspectiveCamera(80, 16 / 9, RENDER.near, RENDER.far);
+  placeCamera(camera, g, 0.5);
+  expect(camera.position.z).toBeLessThan(1.7);
+});
+
 /** How far up the picture `p` is: 0 at its centre, 1 at the top edge, -1 at the bottom (the vertical field, as the lens holds it). */
 function up(rig: CameraRig, pivot: V3, p: V3): number {
   const { base } = hangPoint(open, anchorPoint(pivot, rig.yaw, rig.lead, rig.rise), rig.yaw, undefined, CAMERA_MODES[rig.mode].shoulder);

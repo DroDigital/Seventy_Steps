@@ -12,8 +12,8 @@ import type { Prop } from './props';
 
 export interface Runner {
   readonly props: Prop[];
-  /** A run of wall from `from` to `to`, its inward face toward `inward` (a unit vector). */
-  run(from: XZ, to: XZ, inward: XZ): void;
+  /** A run of wall with optional inward normals of the adjoining runs at either end. */
+  run(from: XZ, to: XZ, inward: XZ, neighbours?: { from?: XZ; to?: XZ }): void;
 }
 
 /** The unit vector perpendicular to the run from `from` to `to` that points toward `centre`. */
@@ -31,16 +31,29 @@ export function runner(h: House, y: number): Runner {
   let [seed, count] = [1000, 0];
   return {
     props,
-    run(from, to, inward) {
-      const length = Math.hypot(to.x - from.x, to.z - from.z);
+    run(from, to, inward, neighbours) {
+      const [dx, dz] = [to.x - from.x, to.z - from.z];
+      const length = Math.hypot(dx, dz);
       const pieces = Math.max(1, Math.ceil(length / HOUSE.segment));
-      const step = length / pieces;
-      const len = step + h.thick * 0.5 + 0.5; // the step, and enough over to the next that no corner leaves a crack
+      const half = length / pieces / 2;
+      const overlap = h.thick * 0.25 + 0.25;
+      const localX = (v: XZ): number => v.x * inward.z - v.z * inward.x;
+      const forward = localX({ x: dx, z: dz }) >= 0;
+      const [low, high] = forward ? [neighbours?.from, neighbours?.to] : [neighbours?.to, neighbours?.from];
+      const slope = (n: XZ | undefined): number => n ? localX(n) / (1 + n.x * inward.x + n.z * inward.z) : 0;
       for (let k = 0; k < pieces; k++) {
         const t = (k + 0.5) / pieces;
-        const at = { x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t };
-        props.push(wall(h, y, at.x, at.z, facing(inward), len, seed++));
-        if (count++ % h.tower.every === h.tower.every - 1) props.push(tower(h, y, at.x, at.z, facing(inward), h.tower.height, 2000 + count, h.tower.lit));
+        const [x, z] = [from.x + dx * t, from.z + dz * t];
+        const endLow = k === (forward ? 0 : pieces - 1);
+        const endHigh = k === (forward ? pieces - 1 : 0);
+        const span = {
+          min: -half - (endLow && !low ? overlap : 0),
+          max: half + (endHigh && !high ? overlap : 0),
+          minSlope: endLow ? slope(low) : 0,
+          maxSlope: endHigh ? slope(high) : 0,
+        };
+        props.push(wall(h, y, x, z, facing(inward), 2 * (half + overlap), seed++, span));
+        if (count++ % h.tower.every === h.tower.every - 1) props.push(tower(h, y, x, z, facing(inward), h.tower.height, 2000 + count, h.tower.lit));
       }
     },
   };

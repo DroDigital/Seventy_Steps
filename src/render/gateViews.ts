@@ -50,7 +50,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
   const seconds = secondsOf(def);
   const phase = (def.x * 0.37 + def.z * 0.61) % 6.28;
   const away = -(door.out ?? 1); // which way a leaf swings: from the investigator
-  const glowMat = createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true });
+  const glowMat = createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true, vertexSnap: false });
   const gate = def.minFound;
   let [k, grit, tried] = [layer().open, 0, false];
   let rig: GateRig | null = null;
@@ -67,7 +67,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
       node.position.set(...p.pivot);
       for (const piece of p.pieces) {
         if (piece.mat === 'leaf' || piece.mat === 'wood' || piece.mat === 'cloth') piece.geo.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(piece.geo.getAttribute('position').count), 1));
-        node.add(new THREE.Mesh(piece.geo, propMaterial(piece.mat)));
+        node.add(new THREE.Mesh(piece.geo, propMaterial(piece.mat, true)));
       }
       if (p.glow) node.add(new THREE.Mesh(p.glow, glowMat));
       group.add(node);

@@ -94,13 +94,27 @@ export function anchorPoint(pivot: V3, yaw: number, lead: number, rise: number):
   return { x: pivot.x + Math.sin(yaw) * lead, y: pivot.y + rise, z: pivot.z + Math.cos(yaw) * lead };
 }
 
+/** Leave room for the corners of the lens's near plane, including when its path grazes a wall. */
+function clearOffset(w: CollisionWorld, from: V3, direction: V3, distance: number): number {
+  const gap = 0.001; // keep the next leg of the camera rig clear of the expanded collider
+  const reach = distance + gap;
+  const end = { x: from.x + direction.x * reach, y: from.y + direction.y * reach, z: from.z + direction.z * reach };
+  return Math.max(0, raycast(w, from, end, undefined, CAMERA.margin) * reach - gap);
+}
+
+/** How much lock-on lead and rise will fit between the pivot and a wall or ceiling. */
+export function anchorClearance(w: CollisionWorld, pivot: V3, yaw: number, lead: number, rise: number): number {
+  const length = Math.hypot(lead, rise);
+  if (length <= 1e-4) return 1;
+  const direction = { x: Math.sin(yaw) * lead / length, y: rise / length, z: Math.cos(yaw) * lead / length };
+  return clearOffset(w, pivot, direction, length) / length;
+}
+
 /** The point the boom hangs from: the pivot moved over the player's right shoulder, short of any wall. */
 export function shoulderPoint(w: CollisionWorld, pivot: V3, yaw: number, shoulder = CAMERA.shoulder): V3 {
   const rx = -Math.cos(yaw);
   const rz = Math.sin(yaw);
-  const reach = shoulder + CAMERA.margin;
-  const end = { x: pivot.x + rx * reach, y: pivot.y, z: pivot.z + rz * reach };
-  const k = clamp(raycast(w, pivot, end) * reach - CAMERA.margin, 0, shoulder);
+  const k = clearOffset(w, pivot, { x: rx, y: 0, z: rz }, shoulder);
   return { x: pivot.x + rx * k, y: pivot.y, z: pivot.z + rz * k };
 }
 
@@ -133,10 +147,7 @@ export function lensPosition(w: CollisionWorld, base: V3, yaw: number, pitch: nu
 
 /** The furthest a boom can reach without putting its lens against an obstacle. */
 export function clearBoom(w: CollisionWorld, read: V3, yaw: number, pitch: number, distance: number): number {
-  const d = boomDir(yaw, pitch);
-  const reach = distance + CAMERA.margin;
-  const end = { x: read.x + d.x * reach, y: read.y + d.y * reach, z: read.z + d.z * reach };
-  return clamp(raycast(w, read, end) * reach - CAMERA.margin, 0, distance);
+  return clearOffset(w, read, boomDir(yaw, pitch), distance);
 }
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
@@ -212,13 +223,9 @@ export function stepCamera(rig: CameraRig, inp: CameraInput, w: CollisionWorld, 
     rig.yaw = wrapAngle(rig.yaw - inp.lookX);
     rig.pitch = clamp(rig.pitch + inp.lookY, tune.pitchMin, tune.pitchMax);
   }
-  const length = Math.hypot(rig.lead, rig.rise);
-  if (length > 1e-4) { // the anchor stops short of a wall, as the boom does
-    const asks = length + CAMERA.margin;
-    const free = clamp(raycast(w, inp.pivot, anchorPoint(inp.pivot, rig.yaw, (rig.lead * asks) / length, (rig.rise * asks) / length)) * asks - CAMERA.margin, 0, length) / length;
-    rig.lead *= free;
-    rig.rise *= free;
-  }
+  const free = anchorClearance(w, inp.pivot, rig.yaw, rig.lead, rig.rise);
+  rig.lead *= free;
+  rig.rise *= free;
   const { read, base } = hangPoint(w, anchorPoint(inp.pivot, rig.yaw, rig.lead, rig.rise), rig.yaw, inp.probe, tune.shoulder);
   const allowed = clearBoom(w, read, rig.yaw, rig.pitch, rig.reach);
   rig.dist = allowed < rig.dist ? allowed : Math.min(allowed, rig.dist + tune.easeOut * dt);

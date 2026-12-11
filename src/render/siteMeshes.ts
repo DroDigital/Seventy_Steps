@@ -30,6 +30,7 @@ import { grateGeometry } from './grateShape';
 import type { ArenaPlace, Dungeon } from '../world/placements';
 import { box, tileUv, tint, worldUv } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
+import { ruinWall } from './ruinWall';
 import type { LightSpot } from './worldLights';
 import { hangTorches, wallContext, type WallContext } from './wallTorches';
 import { crowdedTorch } from './torchSpacing';
@@ -65,8 +66,8 @@ const material = (group: Group): THREE.ShaderMaterial => {
         texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
         ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }),
       };
-    m = createWorldMaterial({ seed: 8, vertexColors: true, ...o });
-    if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); // nearer by a pixel's slope, however slanted the view: the PS1's snapping moves a face's depth by up to that, and the wall behind showed through it
+    m = createWorldMaterial({ seed: 8, vertexColors: true, vertexSnap: false, ...o });
+    if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
     materials.set(group, m);
   }
   return m;
@@ -190,28 +191,6 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
   return [rim, lip, ...walls, water];
 }
 
-/**
- * A ruin's wall (round 13: the roofless dungeons stood whole to the brim): in lengths of two to four
- * metres, each broken off at its own height, the lowest a little over a man's head.
- */
-function ruin(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[]): Built[] {
-  const [w, h, d] = [max.x - min.x, max.y - min.y, max.z - min.z];
-  const alongX = w >= d;
-  const len = alongX ? w : d;
-  const seed = Math.abs(Math.round(min.x * 13 + min.z * 7));
-  const pieces: THREE.BufferGeometry[] = [];
-  let t = 0;
-  for (let k = 0; t < len - 0.01; k++) {
-    const l = Math.min(len - t, 2 + ((seed * (k + 5) * 31) % 100) / 50);
-    const drop = (((seed + k * 7919) % 100) / 100) * Math.min(h - 2.6, 3.2);
-    const hh = h - drop;
-    const [cx, cz] = alongX ? [min.x + t + l / 2, (min.z + max.z) / 2] : [(min.x + max.x) / 2, min.z + t + l / 2];
-    pieces.push(worldUv(box(alongX ? l : w, hh, alongX ? d : l, cx, min.y + hh / 2, cz, c, 1), at));
-    t += l;
-  }
-  return [{ kind: 'wall', geo: mergeGeometries(pieces) }, ...wallDetail(min, { ...max, y: min.y + Math.min(h, 3.4) }, c, { ...kit, trim: 'none' }, at, ctx, placed, walls)];
-}
-
 function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, motif?: WallMotif): Built[] {
   if (p.look === 'inlay') return [floorInlay(p, c, kit, at)];
   if (p.shape === 'cyl') {
@@ -235,7 +214,10 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallCon
     case 'ceiling':
       return [{ kind: kit.roof === 'beams' ? 'wood' : 'wall', geo: worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.6), 2), at, kit.roof === 'beams' ? 4 : 2) }];
     case 'wall':
-      if (kit.roof === 'open' && h > 3) return ruin(p.min, p.max, c, kit, at, ctx, placed, walls);
+      if (kit.roof === 'open' && h > 3) return [
+        { kind: 'wall', geo: ruinWall(p.min, p.max, c, at) },
+        ...wallDetail(p.min, { ...p.max, y: p.min.y + Math.min(h, 3.4) }, c, { ...kit, trim: 'none' }, at, ctx, placed, walls),
+      ];
       return [{ kind: 'wall', geo: worldUv(box(w, h, d, x, y, z, c, 1), at) }, ...wallDetail(p.min, p.max, c, kit, at, ctx, placed, walls, motif)];
     default:
       return [{ kind: 'wall', geo: worldUv(box(w, h, d, x, y, z, c, 1), at) }];
@@ -255,7 +237,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const groups = new Map<Group, THREE.BufferGeometry[]>();
   const add = (t: Group, geo: THREE.BufferGeometry): void => void (groups.get(t)?.push(geo) ?? groups.set(t, [geo]));
   const at: Origin = { x: Math.round(d.layout.origin.x / 2) * 2, z: Math.round(d.layout.origin.z / 2) * 2 }; // on the texture's grid, so the bricks keep their places
-  const seen = drawn(d.layout, d.parts); // walls cut back where two kits meet (round 21: world/wallJoins.ts)
+  const seen = drawn(d.parts); // the walls' overlapping ends are cut back for rendering
   const solids = d.parts.filter((q) => q.solid && q.look !== 'ceiling'); // what a torch must not hang inside
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms

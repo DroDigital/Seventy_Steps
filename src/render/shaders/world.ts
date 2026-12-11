@@ -126,7 +126,10 @@ ${BLAST_BEND_GLSL}
   wp.xyz = displace(wp.xyz);
 
   vec4 vp = viewMatrix * wp;
-  vec4 clip = snap(projectionMatrix * vp);
+  vec4 clip = projectionMatrix * vp;
+#ifndef NO_VERTEX_SNAP
+  clip = snap(clip);
+#endif
   gl_Position = clip;
 
   vec2 uv0 = uv * uUvScale + uUvScroll * uTime;
