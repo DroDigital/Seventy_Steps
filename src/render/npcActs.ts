@@ -59,8 +59,8 @@ export function pipeBeat(t: number): { draw: number; out: number } {
   return { draw: pulse(t, ...T.pipe.draw), out: pulse(t, ...T.pipe.out) };
 }
 
-/** The leans against a post (radians): the back's, the body leaning back over the feet, drawn `shift` metres back from where he stands (so the post is clear of his place's body: tests/quests.test.ts) the chest bent forward over it by `chest` and the head bowed by `nod` (as against a post the shoulders come off it), and the hat pushed `hatFwd` forward, `hatDown` down and tipped `hatTip` (metres, radians); the shoulder's, to his left toward it and a little back. */
-export const LEANS = { lounge: { back: 0.14, chest: 0.06, shift: 0.27, nod: 0.16, hatFwd: 0.035, hatDown: 0.015, hatTip: 0.2 }, shoulder: { side: 0.16, back: 0.04 } } as const;
+/** The leans against a post (radians): the back's, the body leaning back over the feet, drawn `shift` metres back from where he stands (so the post is clear of his place's body: tests/quests.test.ts), the head's pitch; the shoulder's, to his left toward it and a little back. */
+export const LEANS = { lounge: { back: 0.2, shift: 0.18, head: -0.14 }, shoulder: { side: 0.16, back: 0.04 } } as const;
 
 /** What a lean against the lamp post shares, whichever way he leans: the pipe hand and the arm across the chest, the head (level and turning a little). */
 function pipeHands(f: Figure, k: number, t: number, pitch: number, roll: number): void {
@@ -85,23 +85,18 @@ const ACTS: Readonly<Record<ActKind, Act>> = {
     to(f.head, k * glance, -0.05, 0.45 * Math.sin(t * 0.9));
     breathe(f, k, t);
   },
-  // His back against the lamp post (data/traders.ts TRADER_LAMP: square behind his spine), leaning back from his feet, the shoulders a little forward and the head a little bowed, the bowler pushed forward and down over the brow as a post pushes its brim (`hatFwd`, `hatDown`, `hatTip`: the brim stands 4 cm behind his back), one foot crossed over the other and its toe tapping; an arm across the chest, the other hand with the pipe: held at the chest, now and then up to the mouth for a long draw, and a breath let out (tests/traders.test.ts).
+  // His back against the lamp post (data/traders.ts TRADER_LAMP: square behind his spine), leaning back from his feet, the right foot crossed over and its toe tapping, the head tipped a little back against it, as he has stood since the first (the brim may touch the post: asked, 2026-12-11); an arm across the chest, the other hand with the pipe: held at the chest, now and then up to the mouth for a long draw, and a breath let out (tests/traders.test.ts).
   lounge(f, k, t) {
     const { draw } = pipeBeat(t);
     const L = LEANS.lounge;
     f.body.rotation.x -= L.back * k;
     f.body.position.z -= L.shift * k;
     f.body.rotation.z += 0.025 * k;
-    to(f.legR, k, -0.14, 0, 0.17); // the right leg crossed at the ankle in front of the left...
-    to(f.legL, k, 0.04, 0, -0.03); // ...which takes the weight
+    to(f.legR, k, -0.06, 0.06, -0.12);
+    to(f.legL, k, 0.1, 0, 0.04);
     to(f.footR, k, 0.12 * pulse(t, 14, 9, 1.2, 0.3) * Math.sin(t * 9), 0.3);
-    to(f.torso, k, L.chest - 0.03 * draw);
-    pipeHands(f, k, t, L.back - L.chest + L.nod, 0);
-    const hat = f.loose?.hat;
-    if (hat) {
-      hat.group.position.set(hat.seat.x, hat.seat.y - L.hatDown * k, hat.seat.z + L.hatFwd * k);
-      hat.tip = L.hatTip * k;
-    }
+    to(f.torso, k, -0.02 - 0.03 * draw);
+    pipeHands(f, k, t, L.head, 0);
   },
   // A shoulder against the lamp post (TRADER_LAMP: the post at his left, a little behind), leaning on it from his feet up like a plank, the near foot crossed over the other and its toe tapping; the pipe and the arm as in the lounge, the head held near upright.
   shoulder(f, k, t) {

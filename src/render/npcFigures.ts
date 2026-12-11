@@ -210,7 +210,7 @@ export function npcFigure(id: string): Figure {
     crown.position.set(0, 0.2, 0);
     f.head.add(crown);
     part(f, crown, h.translate(0, -0.2, 0), 'cloth', look.hat === 'band' ? 0.6 : 0);
-    if (look.hat) loose.hat = { group: crown, k: HAT_FREE[look.hat] ?? 0, seat: crown.position.clone(), tip: 0 };
+    if (look.hat) loose.hat = { group: crown, k: HAT_FREE[look.hat] ?? 0 };
   }
   if (has('morion')) part(f, f.head, mergeGeometries([tint(new THREE.SphereGeometry(0.135, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.24, 0), steel), cylinder(0.22, 0.2, 0.025, 0.245, steel), box(0.03, 0.09, 0.26, 0, 0.375, 0, shade(steel, 0.9))]), 'cloth');
   if (has('knit')) part(f, f.head, mergeGeometries([cylinder(0.125, 0.135, 0.12, 0.27, shade(mixRgb(BASE.seaGrey, BASE.charcoal, 0.5), 1.8)), cylinder(0.14, 0.14, 0.04, 0.22, shade(mixRgb(BASE.seaGrey, BASE.charcoal, 0.3), 1.6)), box(0.05, 0.05, 0.05, 0, 0.36, 0, shade(BASE.bone, 1.2))]), 'cloth');

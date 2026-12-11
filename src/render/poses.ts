@@ -51,11 +51,6 @@ function rest(f: Figure): void {
   for (const j of [f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt]) j.rotation.set(0, 0, 0, 'YXZ');
   f.head.rotation.x = -f.hunch * 0.8; // keep a hunched head looking ahead
   f.lantern?.rotation.set(0, 0, 0);
-  const hat = f.loose?.hat;
-  if (hat) {
-    hat.tip = 0;
-    hat.group.position.copy(hat.seat);
-  }
   f.held = undefined;
   if (f.flash) f.flash.visible = false;
 }
