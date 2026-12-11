@@ -10,7 +10,7 @@
 import type { XZ } from '../core/geom';
 import { HOUSE, type House } from '../data/arenaHouses';
 import { STAKE, type EnclosureSite, type RingEnclosure } from './enclosure';
-import { gatePiece, tower, towerHalf, wall } from './houseParts';
+import { gatePiece, ringWallSpan, tower, towerHalf, wall } from './houseParts';
 import type { Prop } from './props';
 import { chunkOf, regionAt, walkableChunk } from './worldMap';
 
@@ -25,11 +25,12 @@ export function planHouse(h: House, boss: string, s: EnclosureSite): RingEnclosu
   const n = Math.max(HOUSE.least, Math.ceil((arc * P) / HOUSE.segment));
   const step = arc / n;
   const len = 2 * P * Math.sin(step / 2) + h.thick * 0.5 + 0.5; // the chord, and enough over to the next that no corner leaves a crack
+  const span = ringWallSpan(P, step);
   const props: Prop[] = [];
   const at = (th: number): [number, number, number] => [s.x + Math.cos(th) * P, s.z + Math.sin(th) * P, Math.atan2(-Math.cos(th), -Math.sin(th))]; // the ring's place at angle `th`, and the yaw that turns a piece's inward face to the centre
   for (let k = 0; k < n; k++) {
     const th = gateAt + edge + (k + 0.5) * step;
-    props.push(wall(h, s.y, ...at(th), len, 1000 + k));
+    props.push(wall(h, s.y, ...at(th), len, 1000 + k, span));
     if (k % h.tower.every === h.tower.every - 1) props.push(tower(h, s.y, ...at(th), h.tower.height, 2000 + k, h.tower.lit));
   }
   for (const side of [-1, 1]) props.push(tower(h, s.y, ...at(gateAt + side * edge), h.gate.flank, 3000 + side, true)); // the gate's two towers, each with its fire

@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { isWallModel } from '../data/models/index';
 import type { RegionDef } from '../data/regions';
 import type { Prop } from '../world/props';
 import { housePieces } from './houseMesh';
@@ -54,6 +55,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   mirror: { texture: 'cloth', seed: 3, vertexColors: true, surface: 'mirror' },
 };
 const materials = new Map<PropMat, THREE.ShaderMaterial>();
+const wallMaterials = new Map<PropMat, THREE.ShaderMaterial>();
 /** What bends in the wind (round 34): the trees and bushes, from nothing at their feet to the most at the tops; the rest of a swaying material's vertices stand still. */
 const BENDS: ReadonlySet<string> = new Set(['tree', 'pine', 'bush']);
 /** What the wind moves (round 125: each given its own wind, render/windKit.ts). */
@@ -76,13 +78,15 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 const CASTS: ReadonlySet<PropMat> = new Set(['stone', 'wood', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'metal', 'bone', 'wax']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
 const UNSHADED: ReadonlySet<PropMat> = new Set(['glow', 'pane', 'mirror', 'glassware', 'liquid']);
-/** What stands 4 to 10 cm off a wall (frames, glass, doors) is drawn nearer than it is by a pixel's slope of depth: the PS1's snapping moves a face's depth by up to that on a wall seen aslant, and the wall showed through it (round 21). */
+/** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
 const RELIEF: ReadonlySet<PropMat> = new Set(['trim', 'pane']);
-export const propMaterial = (m: PropMat): THREE.ShaderMaterial => {
-  let mat = materials.get(m);
+export const propMaterial = (m: PropMat, wall = false): THREE.ShaderMaterial => {
+  const cache = wall ? wallMaterials : materials;
+  let mat = cache.get(m);
   if (!mat) {
-    materials.set(m, (mat = createWorldMaterial({ ...OPTIONS[m], nearFade: true }))); // (glass, liquid, mirrors and lights are left whole by createWorldMaterial)
-    if (RELIEF.has(m)) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall, vertexSnap: !wall });
+    cache.set(m, mat);
+    if (RELIEF.has(m)) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: wall ? 0 : -1, polygonOffsetUnits: -4 });
   }
   return mat;
 };
@@ -97,6 +101,7 @@ function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferG
 export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshes: THREE.Mesh[], lights: LightSpot[], chimneys: Top[]) => void, cover?: Partial<Record<PropMat, THREE.BufferGeometry>>): Generator<void, void> {
   const c = regionStone(region);
   const groups = new Map<PropMat, THREE.BufferGeometry[]>();
+  const walls = new Map<PropMat, THREE.BufferGeometry[]>();
   for (const [m, geo] of Object.entries(cover ?? {}) as [PropMat, THREE.BufferGeometry][]) {
     if (SWAYS.has(m)) ensureWind(geo);
     groups.set(m, [geo]);
@@ -108,6 +113,9 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   let spent = 0;
   for (const p of props) {
     const [s, cs] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+    const id = p.set?.id;
+    const wall = p.kind === 'house' || p.kind === 'wall' || p.kind === 'ruin' || !!id && (id.startsWith('house_') || isWallModel(id));
+    const batch = wall ? walls : groups;
     const pieces = p.kind === 'house' ? housePieces(p, c, region.id) : propPieces(p, c, region.id); // in the realm's own forms (round 111)
     const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
     settleOnLand(put, p, surface); // on a slope, its foot carried down to the land (round 116)
@@ -119,7 +127,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
           const spot = planeOf(geo);
           if (spot) mirrors.push(spot);
         }
-        groups.get(piece.mat)?.push(geo) ?? groups.set(piece.mat, [geo]);
+        batch.get(piece.mat)?.push(geo) ?? batch.set(piece.mat, [geo]);
         if (CASTS.has(piece.mat)) casters.push(geo);
       }
       for (const [x, y, z] of piece.smoke ?? []) chimneys.push({ x: p.x + x * cs + z * s, y: p.y - 0.15 + y, z: p.z - x * s + z * cs }); // turned as the piece was, then placed
@@ -140,14 +148,16 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     }
   }
   const meshes: THREE.Mesh[] = [];
-  for (const [m, geos] of groups) {
-    for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
-    const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m));
-    if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
-    if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;
-    if (m === 'liquid' || m === 'glassware') mesh.renderOrder = m === 'liquid' ? 1 : 2; // the glass over what it holds
-    meshes.push(mesh);
-    yield;
+  for (const batch of [groups, walls]) {
+    for (const [m, geos] of batch) {
+      for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
+      const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls));
+      if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
+      if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;
+      if (m === 'liquid' || m === 'glassware') mesh.renderOrder = m === 'liquid' ? 1 : 2; // the glass over what it holds
+      meshes.push(mesh);
+      yield;
+    }
   }
   const shadow = shadowMesh(casters);
   if (shadow) meshes.push(shadow);

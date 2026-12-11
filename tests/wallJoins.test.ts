@@ -37,7 +37,7 @@ describe('where walls of two kits meet (round 21: a timber parlour and a brick c
   it('what is drawn of a dungeon is its parts, walls only shortened, and never longer', () => {
     let cut = 0;
     for (const d of worldLayout().dungeons) {
-      const seen = drawn(d.layout, d.parts);
+      const seen = drawn(d.parts);
       expect(seen.length).toBe(d.parts.length);
       seen.forEach(({ part, index }) => {
         const was = d.parts[index];

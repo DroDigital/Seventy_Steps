@@ -129,9 +129,11 @@ function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, heig
       for (let i = 0; i < CORNER_STEPS; i++) band(cx, cz, turn(i), cx, cz, turn(i + 1));
       continue;
     }
-    const low = base - 0.4; // closed: the bank's end, down to the ground
     for (let k = 0; k < profile.length - 1; k++) {
       const [[o0, y0], [o1, y1]] = [profile[k], profile[k + 1]];
+      // The half-wall-wide brim sits on top of the stone. Its end used to extend
+      // down through the doorway's jamb, in the same plane as the jamb itself.
+      const low = k === 0 ? Math.min(p.max.y, height + RIM) : base - 0.4;
       quad(into(k), [bankPoint(cx, cz, out, o0, y0, seed), bankPoint(cx, cz, out, o1, y1, seed), [cx + n.x * o1, low, cz + n.z * o1], [cx + n.x * o0, low, cz + n.z * o0]]);
     }
   }

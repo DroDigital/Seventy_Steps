@@ -9,7 +9,7 @@
 import { walkOver } from './walkOver';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
-import { MODEL_INFO } from '../data/models/index';
+import { isWallModel, MODEL_INFO } from '../data/models/index';
 import { WORLD } from '../data/tuning';
 import type { EnclosureSite } from './enclosure';
 import type { Emit } from './placeEmit';
@@ -174,6 +174,12 @@ export function makeCourt(s: EnclosureSite): Court {
       const [a, c] = [(at.x - s.x) * f.x + (at.z - s.z) * f.z, (at.x - s.x) * l.x + (at.z - s.z) * l.z];
       const yaw = o.yaw ?? Math.atan2(toward.x * sign(o.face), toward.z * sign(o.face));
       const piece = add(id, a, c, { ...o, yaw, length: step + (o.lap ?? 0.15), height: o.height });
+      // The collision boxes overlap. Straight wall panels share a render seam at the midpoint.
+      const along = Math.cos(piece.yaw) * dx - Math.sin(piece.yaw) * dz;
+      if (n > 1 && piece.w > step / 2 && isWallModel(id) && !o.jitter && Math.abs(along) > 1 - 1e-6) {
+        const index = along > 0 ? i : n - 1 - i;
+        piece.set!.wallSpan = { min: index === 0 ? -piece.w : -step / 2, max: index === n - 1 ? piece.w : step / 2 };
+      }
       out.push(piece);
     }
     return out;

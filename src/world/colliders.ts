@@ -152,28 +152,39 @@ export function resolveCapsule(w: CollisionWorld, pos: V3, r: number, h: number,
   if (!openEdge) w.contain(pos, r);
 }
 
-function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept?: (c: Collider) => boolean): number {
+function boxHit(from: V3, d: V3, min: V3, max: V3, padding: number): number {
+  const hit = segmentBox(from, d, min, max, padding);
+  if (padding <= 0 || hit !== 0) return hit;
+  const x = from.x - clamp(from.x, min.x, max.x);
+  const y = from.y - clamp(from.y, min.y, max.y);
+  const z = from.z - clamp(from.z, min.z, max.z);
+  if (x === 0 && y === 0 && z === 0) return hit;
+  // From within the padding, allow a cast that cannot move closer to the solid box.
+  return x * d.x + y * d.y + z * d.z >= 0 ? Infinity : hit;
+}
+
+function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept: ((c: Collider) => boolean) | undefined, padding: number): number {
   for (const c of list) {
     if (w.off.has(c) || (accept && !accept(c))) continue;
     let hit: number;
-    if (c.kind === 'box') hit = segmentBox(from, d, c.min, c.max);
-    else if (c.kind === 'cylinder') hit = segmentCylinder(from, d, c.x, c.z, c.radius, c.y0, c.y1);
+    if (c.kind === 'box') hit = boxHit(from, d, c.min, c.max, padding);
+    else if (c.kind === 'cylinder') hit = segmentCylinder(from, d, c.x, c.z, c.radius + padding, c.y0 - padding, c.y1 + padding);
     else {
       const o = toBoxFrame(c, from.x, from.z);
       const e = toBoxFrame(c, from.x + d.x, from.z + d.z);
-      hit = segmentBox({ x: o.x, y: from.y, z: o.z }, { x: e.x - o.x, y: d.y, z: e.z - o.z }, { x: -c.hx, y: c.y0, z: -c.hz }, { x: c.hx, y: c.y1, z: c.hz });
+      hit = boxHit({ x: o.x, y: from.y, z: o.z }, { x: e.x - o.x, y: d.y, z: e.z - o.z }, { x: -c.hx, y: c.y0, z: -c.hz }, { x: c.hx, y: c.y1, z: c.hz }, padding);
     }
     if (hit < t) t = hit;
   }
   return t;
 }
 
-/** Fraction along from → to where the first obstacle starts; 1 when clear. An optional filter is for light rays only. */
-export function raycast(w: CollisionWorld, from: V3, to: V3, accept?: (c: Collider) => boolean): number {
+/** Fraction along from → to where the first obstacle starts, or 1 when clear. Padding expands solid colliders for the camera. */
+export function raycast(w: CollisionWorld, from: V3, to: V3, accept?: (c: Collider) => boolean, padding = 0): number {
   const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
-  let t = firstHit(w, w.colliders, from, d, 1, accept);
-  const near = w.near?.(Math.min(from.x, to.x), Math.min(from.z, to.z), Math.max(from.x, to.x), Math.max(from.z, to.z));
-  if (near) t = firstHit(w, near, from, d, t, accept);
+  let t = firstHit(w, w.colliders, from, d, 1, accept, padding);
+  const near = w.near?.(Math.min(from.x, to.x) - padding, Math.min(from.z, to.z) - padding, Math.max(from.x, to.x) + padding, Math.max(from.z, to.z) + padding);
+  if (near) t = firstHit(w, near, from, d, t, accept, padding);
   for (let i = 1; i <= GROUND_STEPS; i++) {
     const s = (i / GROUND_STEPS) * t;
     if (from.y + d.y * s < w.ground(from.x + d.x * s, from.z + d.z * s)) return ((i - 1) / GROUND_STEPS) * t;

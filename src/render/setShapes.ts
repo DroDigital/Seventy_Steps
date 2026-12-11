@@ -6,7 +6,7 @@
 
 import { MODEL_INFO } from '../data/models/index';
 import type { LightKind } from '../data/tuning';
-import { scaleOf, type Prop } from '../world/props';
+import { scaleOf, type Prop, type WallSpan } from '../world/props';
 import { fireSpot, flameSize } from './fireSpot';
 import { modelPieces } from './modelKit';
 import { modelLantern } from './modelLantern';
@@ -47,6 +47,27 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   work_colossus: workColossus, work_ring: workRing, work_frame: workFrame, work_horn: workHorn, work_gnomon: workGnomon, work_sails: workSails, work_gallows: workGallows, work_bell: workBell, work_clock: workClock, work_gem: workGem, work_wheel: workWheel,
 };
 
+/** Fit a wall's render geometry to the planes shared with its neighbours. */
+function joinWall(pieces: Piece[], half: number, span: WallSpan): void {
+  const { min, max, minSlope = 0, maxSlope = 0 } = span;
+  for (const { geo } of pieces) {
+    if (!geo) continue;
+    const position = geo.getAttribute('position');
+    const normal = geo.getAttribute('normal');
+    for (let i = 0; i < position.count; i++) {
+      const z = position.getZ(i);
+      const across = (position.getX(i) + half) / (2 * half);
+      const low = min + z * minSlope;
+      const high = max + z * maxSlope;
+      position.setX(i, low + (high - low) * across);
+      // Transform normals with the local scale and shear of the wall section.
+      const nx = normal.getX(i) * (2 * half) / (high - low);
+      const shear = minSlope + (maxSlope - minSlope) * across;
+      normal.setXYZ(i, nx, normal.getY(i), normal.getZ(i) - nx * shear);
+    }
+  }
+}
+
 /** A set piece's pieces in its own frame. */
 export function setPieces(p: Prop, c: Rgb): Piece[] {
   const look = p.set;
@@ -60,7 +81,10 @@ export function setPieces(p: Prop, c: Rgb): Piece[] {
       if (info.anchors?.length) for (const [x, y, z] of info.anchors) out.push(flame(look.lit, [x * sx, y * sy, z * sz], look.flame)); // a fixture's own flame, in its bowl (the baker's anchors)
       else out.push(flame(look.lit, [0, info.y1 * sy * 0.98, 0], look.flame));
     }
+    if (look.wallSpan) joinWall(out, p.w, look.wallSpan);
     return out;
   }
-  return KITS[look.id]?.(p, c) ?? [];
+  const pieces = KITS[look.id]?.(p, c) ?? [];
+  if (look.wallSpan) joinWall(pieces, p.w, look.wallSpan);
+  return pieces;
 }

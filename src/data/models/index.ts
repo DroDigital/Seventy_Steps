@@ -28,3 +28,8 @@ export interface ModelInfo {
 }
 
 export const MODEL_INFO: Readonly<Record<string, ModelInfo>> = { ...KENNEY_INFO, ...BOSS_INFO, ...GATE_INFO, ...WEB_INFO };
+
+const ENCLOSURE_MODELS: ReadonlySet<string> = new Set(['ms_barricade', 'px_hedge', 'px_prism', 'px_serpent', 'px_slab']);
+
+/** Baked walls and the models that serve as walls in arena enclosures. */
+export const isWallModel = (id: string): boolean => /(?:^|_)wall(?:_|$)/.test(id) || ENCLOSURE_MODELS.has(id);
