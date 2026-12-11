@@ -130,6 +130,7 @@ export const STAMINA = {
   guardRegen: 0.35, // recover at the pre-round-48 share while guarding; lower the guard to recover fully
   sprintDelay: 18, // frames of no regen once a sprint ends (round 48: the run's own drain is its cost, and the action's 48 left one who ran to the foe with an empty bar waiting nearly a second)
   sprintDrain: 14, // per second: repositioning leaves more of the bar for the fight
+  sprintResume: 25, // a run that empties the bar leaves them winded: no run again, the button held or not, until the bar is back to this (2026-12-11: held on, it ran a frame each time the bar stirred and the bar never filled)
 };
 
 export const COMBAT = {
