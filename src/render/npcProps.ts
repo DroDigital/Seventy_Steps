@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { ActKind, Post } from '../data/npcActs';
+import { isPostLean, type ActKind, type Post } from '../data/npcActs';
 import { cylinder, part, type Figure } from './figures';
 import { box } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb as shade, type Rgb } from './palette'; // (shade, here: figures.ts reaches this file as it is made, and its own is not yet there)
@@ -24,6 +24,12 @@ const BOTTLE = shade(mixRgb(ANOMALY.green, BASE.charcoal, 0.6), 1.5);
 
 /** A box in a hand's own frame, as it is held: `side` across the palm, `fwd` the way the forearm points, `up` out of the back of the hand. */
 const held = (sw: number, sl: number, st: number, cx: number, cf: number, cu: number, c: Rgb): THREE.BufferGeometry => box(sw, sl, st, cx, -cf, cu, c);
+
+/** The pipe of a lean on a lamp post, in the right hand: its bowl and stem, and the ember (the smoke is drawn apart: pipeSmoke.ts). */
+const PIPE: readonly { hand: 'R' | 'L'; geo: () => THREE.BufferGeometry; glow?: number }[] = [
+  { hand: 'R', geo: () => mergeGeometries([held(0.016, 0.016, 0.12, 0, 0, 0.07, WOOD), held(0.05, 0.05, 0.06, 0, 0, 0.145, shade(WOOD, 0.65)), held(0.05, 0.05, 0.012, 0, 0, 0.178, shade(WOOD, 0.45))]) },
+  { hand: 'R', glow: 1, geo: () => held(0.032, 0.032, 0.01, 0, 0, 0.182, EMBER) },
+];
 
 /** What each act holds, and in which hand. */
 const HELD: Readonly<Record<ActKind, readonly { hand: 'R' | 'L'; geo: () => THREE.BufferGeometry; glow?: number }[]>> = {
@@ -50,10 +56,8 @@ const HELD: Readonly<Record<ActKind, readonly { hand: 'R' | 'L'; geo: () => THRE
   vial: [{ hand: 'R', glow: 0.5, geo: () => mergeGeometries([held(0.032, 0.032, 0.12, 0, 0.03, 0.07, GLASS), held(0.022, 0.022, 0.07, 0, 0.03, 0.06, shade(ANOMALY.green, 0.8)), held(0.026, 0.026, 0.02, 0, 0.03, 0.14, WOOD)]) }],
   watch: [{ hand: 'R', geo: () => mergeGeometries([held(0.07, 0.07, 0.014, 0, 0.04, 0.04, BRASS), held(0.056, 0.056, 0.004, 0, 0.04, 0.049, PAPER), held(0.008, 0.008, 0.12, 0, 0.0, -0.04, BRASS)]) }],
   lean: [],
-  lounge: [ // the pipe, in the right hand: its bowl and stem, and the ember (the smoke is drawn apart: pipeSmoke.ts)
-    { hand: 'R', geo: () => mergeGeometries([held(0.016, 0.016, 0.12, 0, 0, 0.07, WOOD), held(0.05, 0.05, 0.06, 0, 0, 0.145, shade(WOOD, 0.65)), held(0.05, 0.05, 0.012, 0, 0, 0.178, shade(WOOD, 0.45))]) },
-    { hand: 'R', glow: 1, geo: () => held(0.032, 0.032, 0.01, 0, 0, 0.182, EMBER) },
-  ],
+  lounge: PIPE,
+  shoulder: PIPE,
 };
 
 /** What stands under those who sit, and across their knees. */
@@ -107,7 +111,7 @@ export function addProps(f: Figure, kind: ActKind, seated: boolean, post?: Post)
     f.fixture = chairSet(f);
     seated = false; // the chair is the world's, not the figure's
   }
-  if (kind === 'lounge') {
+  if (isPostLean(kind)) {
     f.pipe = new THREE.Object3D(); // the bowl's top, in the right hand's own frame
     f.pipe.position.set(0, 0, 0.19);
     f.handR.add(f.pipe);

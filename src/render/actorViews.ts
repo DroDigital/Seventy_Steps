@@ -18,7 +18,7 @@ import { MODEL_PREFIX } from '../systems/creatures';
 import { buildFigure, type Figure } from './figures';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
 import { edgeOf } from './swingTrails';
-import type { ActKind } from '../data/npcActs';
+import { isPostLean, type ActKind } from '../data/npcActs';
 import { actFor } from '../systems/actFor';
 import { pipeBeat } from './npcActs';
 import type { Smoker } from './pipeSmoke';
@@ -203,7 +203,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const pilot = pilotOf(g, id); // the investigator's hand, or a companion's (local co-op: systems/seats.ts)
     pose(f, { move, def, frame, speed, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
     if (id === g.player.id) (applyGrasp(f.handR), setFinaleHand(f.handR));
-    if (f.pipe && f.mouth && v.act === 'lounge' && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
+    if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
       const beat = pipeBeat(time + id * 1.7);
       smokers.push({ bowl: f.pipe.getWorldPosition(new THREE.Vector3()), mouth: f.mouth.getWorldPosition(new THREE.Vector3()), out: beat.out * v.actK, draw: beat.draw * v.actK });

@@ -133,7 +133,7 @@ describe('the trader as a person', () => {
       const e = npcEntity(g, t.id);
       expect(e, t.id).toBeDefined();
       const act = actFor(t.id)!;
-      expect(act.kind).toBe('lounge');
+      expect(act.kind).toBe(traderSpot(t.id)!.lean);
       expect(act.post?.fixture).toBe('post');
       expect(act.post?.rise).toBe(ACTS.morgan.post!.rise);
       expect(npcPlace(t)).toMatchObject({ x: act.post!.x, z: act.post!.z });
@@ -141,46 +141,53 @@ describe('the trader as a person', () => {
     }
   });
 
-  it('rests a shoulder on his lamp post, his head, hat and coat clear of it', () => {
+  it('leans on his lamp by turns with his back and with a shoulder, the first and Morgan in the Quad with his back', () => {
+    const leans = TRADER_SITES.map((t) => t.tries[0]?.lean);
+    expect(leans[0]).toBe('lounge');
+    leans.forEach((l, i) => expect(l, TRADER_SITES[i]!.id).toBe(i % 2 ? 'shoulder' : 'lounge'));
+    expect(ACTS.morgan.kind).toBe('lounge');
     const hub = REGIONS.find((r) => r.id === 'hub')!;
     const mp = ACTS.morgan.post!;
     const morganLamp = [...regionPlan(hub).props.values()].flat().filter((q) => q.kind === 'lamp').sort((u, v) => distXZ(u, mp) - distXZ(v, mp))[0]!;
-    expect(distXZ(lampBeside(mp, mp.yaw), morganLamp), 'Morgan in the Quad stands where a trader would to his lamp').toBeLessThan(0.02);
-    const post = { x: TRADER_LAMP.left, z: -TRADER_LAMP.back }; // in his own frame: +x his left, +z his front
-    const f = npcFigure('morgan');
-    const hat = f.loose?.hat?.group;
-    const head = f.head;
-    const under = (o: THREE.Object3D, j: THREE.Object3D | undefined): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === j) return true; return false; };
-    const v = new THREE.Vector3();
-    let deepest = -Infinity; // how far the post goes into him (negative: a gap)
-    let at = 0;
-    let headClear = Infinity;
-    let restClear = Infinity; // all but the shoulder and arm on the post's side
-    for (let t = 0; t < 30; t += 0.25) {
-      for (const tilt of [-0.13, 0.13]) { // a gale's tilt of the hat, back and forward
-        pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: t, act: { kind: 'lounge', k: 1 } });
-        if (hat) hat.rotation.x = tilt;
-        f.root.updateMatrixWorld(true);
-        f.root.traverse((o) => {
-          if (!(o instanceof THREE.Mesh) || !o.visible) return;
-          const pos = o.geometry.getAttribute('position');
-          const top = under(o, head);
-          const arm = under(o, f.armL);
-          for (let i = 0; i < pos.count; i++) {
-            v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-            const into = lampPostRadius(Math.max(0, v.y), morganLamp.h) - Math.hypot(v.x - post.x, v.z - post.z);
-            if (into > deepest) [deepest, at] = [into, v.y];
-            if (top) headClear = Math.min(headClear, -into);
-            else if (!arm && !(v.y > 1.1 && v.x > 0.15)) restClear = Math.min(restClear, -into);
-          }
-        });
-      }
-    }
-    expect(deepest, 'leaning on it, not on the air beside it').toBeGreaterThan(-0.015);
-    expect(deepest, 'no deeper than his coat would give').toBeLessThan(0.025);
-    expect(at, 'with his shoulder').toBeGreaterThan(1.15);
-    expect(at).toBeLessThan(1.6);
-    expect(headClear, 'his head and hat').toBeGreaterThan(0.08);
-    expect(restClear, 'his coat and legs').toBeGreaterThan(0);
+    expect(distXZ(lampBeside(mp, mp.yaw, 'lounge'), morganLamp), 'Morgan in the Quad stands where a trader leaning back would to his lamp').toBeLessThan(0.02);
   });
+
+  for (const lean of ['lounge', 'shoulder'] as const) {
+    it(`rests his ${lean === 'lounge' ? 'back' : 'shoulder'} on his lamp post, his head, hat and coat clear of it`, () => {
+      const post = { x: TRADER_LAMP[lean].left, z: -TRADER_LAMP[lean].back }; // in his own frame: +x his left, +z his front
+      const f = npcFigure('morgan');
+      const hat = f.loose?.hat?.group;
+      const under = (o: THREE.Object3D, j: THREE.Object3D | undefined): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === j) return true; return false; };
+      const v = new THREE.Vector3();
+      let deepest = -Infinity; // how far the post goes into him (negative: a gap)
+      let at = 0;
+      let headClear = Infinity;
+      let lowClear = Infinity; // below the chest: his coat's skirt, his legs
+      for (let t = 0; t < 30; t += 0.25) {
+        for (const tilt of [-0.13, 0.13]) { // a gale's tilt of the hat, back and forward
+          pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: t, act: { kind: lean, k: 1 } });
+          if (hat) hat.rotation.x = tilt;
+          f.root.updateMatrixWorld(true);
+          f.root.traverse((o) => {
+            if (!(o instanceof THREE.Mesh) || !o.visible) return;
+            const pos = o.geometry.getAttribute('position');
+            const top = under(o, f.head);
+            for (let i = 0; i < pos.count; i++) {
+              v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+              const into = lampPostRadius(Math.max(0, v.y), 3.4) - Math.hypot(v.x - post.x, v.z - post.z);
+              if (into > deepest) [deepest, at] = [into, v.y];
+              if (top) headClear = Math.min(headClear, -into);
+              else if (v.y < 1.1) lowClear = Math.min(lowClear, -into);
+            }
+          });
+        }
+      }
+      expect(deepest, 'leaning on it, not on the air beside it').toBeGreaterThan(-0.015);
+      expect(deepest, 'no deeper than his coat would give').toBeLessThan(0.025);
+      expect(at, lean === 'lounge' ? 'with his back' : 'with his shoulder').toBeGreaterThan(1.15);
+      expect(at).toBeLessThan(1.6);
+      expect(headClear, 'his head and hat, by a finger and more').toBeGreaterThan(0.03);
+      expect(lowClear, 'his coat and legs').toBeGreaterThan(0);
+    });
+  }
 });

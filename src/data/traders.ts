@@ -12,6 +12,7 @@ import { yawOf, type XZ } from '../core/geom';
 import { restPoint } from '../world/shrine';
 import { DIRS, toWorld } from '../world/worldMap';
 import type { Dir } from './dungeons';
+import type { PostLean } from './npcActs';
 import type { NpcDef } from './npcs';
 import { REGIONS } from './regions';
 import { SITES } from './sites';
@@ -19,8 +20,8 @@ import { SITES } from './sites';
 /** Every how-manyth sign on the land has one, counting from the first. */
 export const TRADER_EVERY = 2;
 
-/** Where the lamp stands from his feet, in metres: to his left and a little behind, so his left shoulder rests on its post as he leans (render/npcActs.ts `lounge`; his head and hat well clear of it, tests/traders.test.ts). And how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
-export const TRADER_LAMP = { left: 0.53, back: 0.06 } as const;
+/** Where the lamp stands from his feet, in metres, for each way he leans on it (render/npcActs.ts): his back against it, the post behind his left shoulder blade, where the bowler's round brim does not reach; or a shoulder, the post at his left and a little behind. Either way his head and hat are clear of it (tests/traders.test.ts). And how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
+export const TRADER_LAMP: Readonly<Record<PostLean, { left: number; back: number }>> = { lounge: { left: 0.22, back: 0.505 }, shoulder: { left: 0.53, back: 0.06 } };
 const FROM_PERSON = 2.6;
 const FROM_STONE = 4.6;
 
@@ -35,7 +36,8 @@ export interface TraderSpot {
   x: number; // where he leans
   z: number;
   yaw: number; // facing the place the investigator rises
-  lamp: XZ; // the street lamp at his left shoulder
+  lean: PostLean; // his back against the lamp, or a shoulder: by turns, from the first trader (whose back is to it, as Morgan's is in the Quad)
+  lamp: XZ; // the street lamp he leans on
 }
 
 export interface TraderSite {
@@ -45,11 +47,11 @@ export interface TraderSite {
   tries: readonly TraderSpot[]; // where he may stand
 }
 
-/** The lamp's place for one standing at `p` facing `yaw` (his left is (cos, -sin) of it, his front (sin, cos)). */
-export const lampBeside = (p: XZ, yaw: number): XZ => ({
-  x: p.x + Math.cos(yaw) * TRADER_LAMP.left - Math.sin(yaw) * TRADER_LAMP.back,
-  z: p.z - Math.sin(yaw) * TRADER_LAMP.left - Math.cos(yaw) * TRADER_LAMP.back,
-});
+/** The lamp's place for one standing at `p` facing `yaw` who leans on it so (his left is (cos, -sin) of it, his front (sin, cos)). */
+export function lampBeside(p: XZ, yaw: number, lean: PostLean): XZ {
+  const { left, back } = TRADER_LAMP[lean];
+  return { x: p.x + Math.cos(yaw) * left - Math.sin(yaw) * back, z: p.z - Math.sin(yaw) * left - Math.cos(yaw) * back };
+}
 
 export const traderId = (sign: string): string => `trader_${sign}`;
 
@@ -69,13 +71,14 @@ export function planTraders(people: readonly NpcDef[]): TraderSite[] {
     const at = (ahead: number, abreast: number): XZ => ({ x: s.x + f.x * ahead + sv.x * abreast, z: s.z + f.z * ahead + sv.z * abreast });
     const kept = here.map((n) => ({ x: rest.x + sv.x * 3.8 * n.side - f.x, z: rest.z + sv.z * 3.8 * n.side - f.z })); // where they stand (systems/npcs.ts)
     const first: 1 | -1 = here.length && here[0].side === 1 ? -1 : 1;
+    const lean: PostLean = out.length % 2 ? 'shoulder' : 'lounge';
     const tries: TraderSpot[] = [];
     for (const side of first === 1 ? ([1, -1] as const) : ([-1, 1] as const)) {
       for (const [ahead, abreast] of TRIES) {
         const p = at(ahead, abreast * side);
         if (Math.hypot(p.x - s.x, p.z - s.z) < FROM_STONE || kept.some((k) => Math.hypot(p.x - k.x, p.z - k.z) < FROM_PERSON)) continue;
         const yaw = yawOf(rest.x - p.x, rest.z - p.z);
-        tries.push({ id: traderId(s.id), sign: s.id, region: s.region, side, ...p, yaw, lamp: lampBeside(p, yaw) });
+        tries.push({ id: traderId(s.id), sign: s.id, region: s.region, side, ...p, yaw, lean, lamp: lampBeside(p, yaw, lean) });
       }
     }
     out.push({ id: traderId(s.id), sign: s.id, region: s.region, tries });

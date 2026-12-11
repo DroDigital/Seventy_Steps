@@ -40,6 +40,12 @@ export interface ActCue {
 const [pipeD, pipeO] = [TIMING.pipe.draw, TIMING.pipe.out];
 const stroke = (rate: number, quarter = 0.25): { every: number; at: number } => ({ every: (2 * Math.PI) / rate, at: ((2 * Math.PI) / rate) * quarter });
 
+/** A lean on a lamp post's pipe: the draw and the breath let out. */
+const PIPE_CUES: readonly ActCue[] = [
+  { sound: 'inhale', period: pipeD[0], at: pipeD[1] + pipeD[3] + 0.1 },
+  { sound: 'exhale', period: pipeO[0], at: pipeO[1] + 0.1 },
+];
+
 /** What each act sounds, and when. An act not named here makes no sound (the gazing, the brooding, the waiting). */
 export const ACT_CUES: Readonly<Partial<Record<ActKind, readonly ActCue[]>>> = {
   read: [{ sound: 'page', period: 11, at: TIMING.read.turn[1] + TIMING.read.turn[2] * 0.5 }],
@@ -47,10 +53,8 @@ export const ACT_CUES: Readonly<Partial<Record<ActKind, readonly ActCue[]>>> = {
     { sound: 'inhale', period: pipeD[0], at: pipeD[1] + pipeD[3] + 0.1 },
     { sound: 'exhale', period: pipeO[0], at: pipeO[1] + 0.1 },
   ],
-  lounge: [
-    { sound: 'inhale', period: pipeD[0], at: pipeD[1] + pipeD[3] + 0.1 },
-    { sound: 'exhale', period: pipeO[0], at: pipeO[1] + 0.1 },
-  ],
+  lounge: PIPE_CUES,
+  shoulder: PIPE_CUES,
   write: [{ sound: 'scratch', period: 14, ...stroke(TIMING.write.stroke, 0), until: 14, not: TIMING.write.think, chance: 0.4, pan: 0.2 }],
   drink: [
     { sound: 'gulp', period: 17, at: TIMING.drink.sup[1] + TIMING.drink.sup[3] + 1 },
