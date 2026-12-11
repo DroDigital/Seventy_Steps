@@ -69,11 +69,15 @@ export function layAlong(geo: THREE.BufferGeometry, y: number): THREE.BufferGeom
   furthest(p, q);
   geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(q.sub(p).normalize(), new THREE.Vector3(1, 0, 0)));
   let [roll, least] = [0, Infinity];
-  for (let k = 0; k < 12; k++) { // the roll about its length that leaves it lowest: its flat down
-    const turned = geo.clone().rotateX((k * Math.PI) / 12);
-    turned.computeBoundingBox();
-    const h = turned.boundingBox!.max.y - turned.boundingBox!.min.y;
-    if (h < least) [roll, least] = [(k * Math.PI) / 12, h];
+  for (let k = 0; k < 12; k++) { // the roll about its length that leaves it lowest: its flat down (its height read off the points turned, no copy made)
+    const [c, s] = [Math.cos((k * Math.PI) / 12), Math.sin((k * Math.PI) / 12)];
+    let [lo, hi] = [Infinity, -Infinity];
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) * c - pos.getZ(i) * s; // rotateX's y
+      if (y < lo) lo = y;
+      if (y > hi) hi = y;
+    }
+    if (hi - lo < least) [roll, least] = [(k * Math.PI) / 12, hi - lo];
   }
   geo.rotateX(roll);
   geo.computeBoundingBox();
