@@ -120,9 +120,12 @@ function unstick(g: Game, br: Brain, tr: Transform, m: Mover): void {
 }
 
 /** One step of the hunt for `target` (the creature is free: no move under way). */
-/** When the last ranged blow at the investigator by a foe not in an arena is over (the next may begin a breath after): they shoot in turn, never two at once (round 45). */
+/** When the last ranged blow at the investigator by a foe not in an arena is over (the next may begin a breath after): they shoot in turn, never two at once (round 45; a gaze too, 2026-12-11: a pack's gazes overlapped and staggered again and again). */
 const volleyFree = new WeakMap<Game, number>();
-const isRanged = (attack: string): boolean => ATTACKS[attack as keyof typeof ATTACKS]?.kind === 'ranged';
+const isRanged = (attack: string): boolean => {
+  const a = ATTACKS[attack as keyof typeof ATTACKS];
+  return a?.kind === 'ranged' || (a !== undefined && 'effect' in a && a.effect === 'gaze');
+};
 function volleyBusy(g: Game, id: Entity): boolean {
   for (const [o, a] of g.ecs.c.actor) if (o !== id && a.move !== null && isRanged(a.move) && isPilot(g, g.ecs.c.brain.get(o)?.target) && !g.ecs.c.fight.has(o)) return true;
   return g.frame < (volleyFree.get(g) ?? 0);
