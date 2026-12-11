@@ -44,7 +44,7 @@ import { createHints } from './hints';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
 import { createTipCard, HUD_KEYCAP_CSS } from './tipCard';
 import { createNoticeBoard } from './noticeFade';
-import { createMindHud, MAGENTA, mendingInLight } from './mindHud';
+import { createMindHud, mendingInLight } from './mindHud';
 import { createMinimap, minimapYaw } from './minimap';
 import { PICTURE_LAYER, uiScale } from './uiScale';
 import { mountUnlocked } from '../systems/mounts';
@@ -95,6 +95,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const initH = g.ecs.c.health.get(g.player.id);
   let chipPct = initH ? (100 * initH.hp) / (initH.max || 1) : 100;
   let chipHold = 0;
+  g.events.on('Hit', (e) => e.target === g.player.id && e.damage > 0 && !e.lingering && vitals.pulseHit()); // a blow, each one; never a bleed's or a pool's tick
   const mind = createMindHud(g, vitals.barsHost, (text: string) => say(text), { fill: vitals.sanity, frame: vitals.sanityFrame, chip: vitals.sanityChip, line: vitals.mindLine });
   const { insight: insightRow, echoes: echoesRow } = createHudCounters(dim);
   const reticle = el('position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;display:none', '', root);
@@ -215,7 +216,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setStyle(vitals.hp, 'width', percent(h.hp, h.max));
       const swell = HEART.swell > 0.02 ? Math.min(1, HEART.swell * (0.4 + 0.6 * HEART.need)) : 0;
       setStyle(vitals.hp, 'background', swell > 0.45 ? HP_HOT : HP_CALM);
-      vitals.hp.style.filter = swell > 0 ? `brightness(${(1 + swell * 0.24).toFixed(2)})` : '';
+      vitals.setHeart(swell);
       const now0 = performance.now();
       const pct = (100 * h.hp) / h.max;
       if (pct >= chipPct) chipPct = pct;
@@ -223,7 +224,6 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       else if (now0 > chipHold) chipPct = Math.max(pct, chipPct - HURT.chipRate / 60);
       if (chipPct <= pct) chipHold = 0;
       setStyle(vitals.hpChip, 'width', `${chipPct.toFixed(1)}%`);
-      vitals.hpFrame.style.filter = isBleeding ? `drop-shadow(0 0 ${(4 + 3 * Math.sin(now0 / 320)).toFixed(0)}px ${MAGENTA})` : ''; // the Unmoored mind wearing the body away, shown where it is felt
       setStyle(vitals.stamina, 'width', percent(s.value, s.max));
       mind.update(now0);
       setText(vitals.reagent.label, tr('hud.reagent'));

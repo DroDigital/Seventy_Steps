@@ -57,13 +57,21 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
     frame.insertBefore(chip, fill);
     fill.style.position = 'relative';
   }
-  for (const floor of SANITY.bands) el(`position:absolute;left:${floor}%;top:0;bottom:0;width:1px;background:${BONE}7a;z-index:2;pointer-events:none`, '', ticksHost);
+  for (const floor of SANITY.bands) {
+    const mark = el(`left:${floor}%`, '', ticksHost);
+    if (slot) mark.className = 'v-san-mark';
+    else mark.style.cssText = `position:absolute;left:${floor}%;top:0;bottom:0;width:1px;background:${BONE}7a;z-index:2;pointer-events:none`;
+  }
   const line = slot?.line ?? el('display:flex;justify-content:space-between;width:82%;letter-spacing:1.2px;font-size:11px;margin-top:3px', '', vitals);
   const bandWrap = el('display:inline-flex;align-items:baseline', '', line);
   const bandName = document.createElement('span');
   const bandNum = document.createElement('span');
   bandNum.className = 'v-num';
-  bandWrap.append(bandName, bandNum);
+  const mendMark = document.createElement('span');
+  mendMark.className = 'v-mend-mark';
+  mendMark.textContent = '▲';
+  mendMark.style.display = 'none';
+  bandWrap.append(bandName, bandNum, mendMark);
 
   const laudWrap = el('display:inline-flex;align-items:baseline;opacity:.88', '', line);
   const laudKey = document.createElement('span');
@@ -107,17 +115,17 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
       setStyle(fill, 'width', `${pct.toFixed(1)}%`);
       setStyle(fill, 'background', BAND_FILLS[m.band]);
       setStyle(chip, 'width', `${chipPct.toFixed(1)}%`);
-      setStyle(chip, 'background', m.band === 'unmoored' ? 'rgba(226,216,196,.44)' : 'rgba(196,86,146,.5)');
+      setStyle(chip, 'background', m.band === 'unmoored' ? 'linear-gradient(180deg,rgba(232,220,196,.52),rgba(182,166,144,.4))' : 'linear-gradient(180deg,rgba(218,112,172,.58),rgba(154,58,112,.48))');
       const jolt = Math.max(0, 1 - (now - joltAt) / (MIND_HUD.joltSeconds * 1000));
       const strained = m.band === 'fractured' || m.band === 'unmoored';
       if (slot) {
         if (jolt > 0) {
-          frame.style.transform = `translateX(${Math.round(Math.sin(now / 11) * 3 * jolt)}px)`;
-          frame.style.filter = `drop-shadow(0 0 ${Math.round(10 * jolt)}px ${MAGENTA})`;
+          frame.style.transform = `translateX(${(Math.sin(now / 11) * 2.6 * jolt).toFixed(1)}px)`;
+          frame.dataset.jolt = '1';
           jolted = true;
         } else if (jolted) {
           frame.style.transform = '';
-          frame.style.filter = '';
+          frame.dataset.jolt = '0';
           jolted = false;
         }
       } else if (jolt > 0 || jolted || strained) {
@@ -127,17 +135,18 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
         jolted = jolt > 0 || strained;
       }
       setText(bandName, t(`mind.${m.band}` as Key));
-      setText(bandNum, `${Math.ceil(m.sanity)}${mendingInLight(g) ? ' ▲' : ''}`);
+      setText(bandNum, String(Math.ceil(m.sanity)));
+      setStyle(mendMark, 'display', mendingInLight(g) ? 'inline' : 'none');
       setStyle(bandWrap, 'color', BAND_COLOURS[m.band]);
       const call = callsForLaudanum(g);
       setText(laudKey, call ? glyph('item').toUpperCase() : '');
-      setStyle(laudKey, 'display', call ? 'inline-block' : 'none');
+      setStyle(laudKey, 'display', call ? 'inline-flex' : 'none');
       const fullLaud = t('mind.laudanum', { n: g.player.laudanum });
       const idx = fullLaud.indexOf('×');
       setText(laudName, idx > 0 ? fullLaud.slice(0, idx).trim() : fullLaud);
       setText(laudNum, idx > 0 ? fullLaud.slice(idx) : '');
-      setStyle(laudWrap, 'color', call ? '#e688b8' : BONE);
-      setStyle(laudWrap, 'opacity', call ? (0.86 + 0.14 * Math.sin(now / 260)).toFixed(2) : '0.86');
+      setStyle(laudWrap, 'color', call ? '#eb92c0' : BONE);
+      setStyle(laudWrap, 'opacity', call ? (0.86 + 0.14 * Math.sin(now / 280)).toFixed(2) : '0.86');
     },
   };
 }
