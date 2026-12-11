@@ -92,7 +92,7 @@ export const DE_PAGES: Readonly<Record<PageKey, string>> = {
   'end.plusTitle': 'NEUES SPIEL+ BEGINNEN?',
   'end.plusMax': 'Die nächste Reise hat die höchste Schwierigkeit von Neues Spiel+.',
   'end.plusBegin': 'Beginnt Reise {n}.',
-  'end.plusCarry': 'Die Geschichte beginnt von vorn. Ihr behaltet Stufen, Waffen, Verstärkungen, Revolververbesserungen und Geistverbesserungen. Sternsteine, Splitter, Reagenz-Kapazität, Echos und Schwierigkeitsgrad bleiben euch ebenfalls erhalten.',
+  'end.plusCarry': 'Die Geschichte beginnt von vorn. Ihr behaltet Stufen, Waffen, Verstärkungen, Revolververbesserungen und Geistverbesserungen. Sternsteine, Splitter, Reliquien, Andenken, Reagenz-Kapazität, Echos und Schwierigkeitsgrad bleiben euch ebenfalls erhalten.',
   'end.plusScale': 'Gewöhnliche Gegner werden nach Gegend stärker. Leben und Schaden der Bosse wachsen auf späteren Reisen; das Leben der Bosse richtet sich nicht nach eurer Stufe. Steigerung und Belohnungen von NG+ wachsen ab NG+7 nicht mehr.',
   'end.plusReset': 'Welt, Aufgaben und Bosse beginnen von vorn. Bereits erkundete Karten, entzündete Älteste Zeichen, geöffnete Bosseingänge, Hinweise, Enden und Errungenschaften bleiben. Der jetzige Speicherplatz und seine Sicherungen werden für die neue Reise geleert.',
   'end.plusButton': 'Neues Spiel+ beginnen',

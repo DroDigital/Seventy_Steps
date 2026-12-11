@@ -28,6 +28,7 @@ import { createDirector, wakeKneeling } from './render/cinemaDirector';
 import { createCombatFx } from './render/combatFx';
 import { createHoofFx } from './render/hoofFx';
 import { createEchoFx } from './render/echoFx';
+import { createLootTake } from './render/lootTake';
 import { createImpactFx } from './render/impactFx';
 import { createShadows } from './render/shadows';
 import { createFinaleLook } from './render/finaleLook';
@@ -256,6 +257,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const impactFx = createImpactFx(game, particles); // round 20: the weight of the investigator's blows
   const bodyWeather = createBodyWeather(game, particles, marks, creatures.figure, creatures.painted); // round 113: rain on the creatures, rings where they wade
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
+  const lootTake = createLootTake(scene, game, { particles, audio }); // 2026-12-10: a find taken up lifts, turns and is drawn in
   const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
   const director = createDirector(game, cinema, (id) => ending.show(id));
   const demoEnd = game.demo ? createDemoEnd(game, () => cinema.active || journeys.busy) : null; // round 56: the demo's end, once Keziah Mason has fallen
@@ -431,6 +433,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         combatFx.update();
         hoofFx.update(time);
         echoFx.update(time);
+        lootTake.update(time);
         signs.update(time, camera.position);
         signCallMarks.update(time, camera.position);
         portals.update(time, camera.position, veil.active);

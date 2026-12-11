@@ -9,7 +9,7 @@ import { attachSkin, type Skin } from '../src/ui/menuSkin';
 import { NOTICE, noticeMotion } from '../src/ui/noticeFade';
 import { readPauseLedger } from '../src/ui/pauseLedger';
 import { bodyInspect, gunInspect, mindInspect, weaponInspect } from '../src/ui/signInspector';
-import { mist } from '../src/ui/skins/mist';
+import { introMist, mist } from '../src/ui/skins/mist';
 
 const ctx = new Proxy({}, { get: (_t, k) => (k === 'canvas' ? {} : () => ({ data: [] })), set: () => true });
 const style = (): Record<string, string> => ({ cssText: '', clipPath: '', opacity: '', transform: '', filter: '' });
@@ -43,8 +43,10 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('mist skin renders across the full viewport without rectangular canvas edges', () => {
+  it('mist and introMist skins render across the full viewport without rectangular canvas edges', () => {
     expect(mist.fullViewport).toBe(true);
+    expect(introMist.fullViewport).toBe(true);
+    expect(introMist.id).toBe('intro-mist');
   });
 
   it('readPauseLedger snapshots investigator survival condition, progression, sanity band, and equipped arms', () => {

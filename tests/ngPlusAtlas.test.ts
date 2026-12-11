@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { POIS } from '../src/data/pois';
 import { REGIONS } from '../src/data/regions';
 import { START_SIGN } from '../src/data/sites';
+import { PLAYER } from '../src/data/tuning';
 import { discover, signPlace, travel } from '../src/systems/checkpoints';
 import { carryOf, NG_ATLAS_KEPT, parseCarry } from '../src/systems/cycles';
 import { DEMO } from '../src/systems/demo';
 import { explore, exploredShare, isExplored } from '../src/systems/exploration';
 import { createWorldGame } from '../src/systems/game';
+import { grantKeepsake, hasKeepsake, keepsakes, relicSlots } from '../src/systems/keepsakes';
+import { poiSite } from '../src/systems/pois';
 import { storeCarry, takeCarry } from '../src/systems/records';
+import { boon, grant, owned as ownedRelics, slotsOf as relicSlotsOf, wear } from '../src/systems/relics';
 import { parseSave, snapshot } from '../src/systems/save';
 import { gatherMarks } from '../src/ui/mapMarks';
 import { knownRealms, realmAnchor, realmHere } from '../src/ui/mapRealms';
@@ -14,6 +19,7 @@ import { litSigns } from '../src/ui/mapTravel';
 import { realmOf } from '../src/world/mapData';
 import { worldLayout } from '../src/world/placements';
 import { regionRect } from '../src/world/worldMap';
+import { goTo, run } from './worldHelpers';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -149,5 +155,56 @@ describe('NG+ Elder Signs, explored maps and fast travel', () => {
     for (const r of REGIONS) {
       expect(exploredShare(loadedDemo.overworld!.explored, r), r.id).toBe(DEMO.regions.has(r.id) ? 1 : 0);
     }
+  });
+
+  it('carries found keepsakes, relics and the worn relic loadout into NG+ without respawning owned keepsakes', () => {
+    const g = createWorldGame();
+    grantKeepsake(g, 'silverChain'); // adds a 3rd relic slot
+    grantKeepsake(g, 'sextonBelt');
+    grant(g, 'starHook');
+    grant(g, 'heartwood');
+    grant(g, 'drownedLung');
+    grant(g, 'blackCoin');
+    // Wear two relics and deliberately leave the middle slot empty, using the 3rd slot from silverChain.
+    expect(wear(g, 0, 'heartwood')).toBe(true);
+    expect(wear(g, 1, null)).toBe(true);
+    expect(wear(g, 2, 'starHook')).toBe(true);
+
+    const store = memory();
+    expect(storeCarry(store, carryOf(g))).toBe(true);
+    const next = createWorldGame({ carry: takeCarry(store)! });
+
+    expect(keepsakes(next)).toEqual(['sextonBelt', 'silverChain']);
+    expect(hasKeepsake(next, 'sextonBelt')).toBe(true);
+    expect(hasKeepsake(next, 'silverChain')).toBe(true);
+    expect(relicSlots(next)).toBe(3);
+    expect(ownedRelics(next).sort()).toEqual(['blackCoin', 'drownedLung', 'heartwood', 'starHook']);
+    expect(relicSlotsOf(next)).toEqual(['heartwood', null, 'starHook']);
+
+    // Relic health/stamina boons are applied immediately and the investigator starts full.
+    const h = next.ecs.c.health.get(next.player.id)!;
+    const st = next.ecs.c.stamina.get(next.player.id)!;
+    expect(boon(next, 'health')).toBeCloseTo(1.15, 5);
+    expect(boon(next, 'dealt')).toBeCloseTo(1.1, 5);
+    expect(h.hp).toBe(h.max);
+    expect(st.value).toBe(st.max);
+    expect(h.max).toBe(Math.round(PLAYER.hp * 1.15));
+
+    // A keepsake already carried is not spawned again at its POI in NG+.
+    const site = poiSite(POIS.find((p) => p.keep === 'sextonBelt')!.id)!;
+    goTo(next, site.keep!.x + 15, site.keep!.z);
+    run(next, 20);
+    expect([...next.ecs.c.tome.values()].filter((x) => x.keep === 'sextonBelt')).toEqual([]);
+
+    // Sanitizes damaged keepsakes/relics/wornRelics in a stored carry.
+    const parsed = parseCarry({
+      ...carryOf(next),
+      keepsakes: ['silverChain', 'silverChain', 'no_such', 5],
+      relics: ['starHook', 'starHook', 'fake_relic'],
+      wornRelics: ['starHook', 'starHook', 'blackCoin', 'fake_relic', null],
+    })!;
+    expect(parsed.keepsakes).toEqual(['silverChain']);
+    expect(parsed.relics).toEqual(['starHook']);
+    expect(parsed.wornRelics).toEqual(['starHook', null, null, null, null]);
   });
 });
