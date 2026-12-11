@@ -1,0 +1,123 @@
+/**
+ * A find taken up (2026-12-10; render only): as the investigator touches it the simulation takes it at once (systems/insight.ts says so
+ * with `Taken`), and its picture is left to go: it lifts off the ground and swells a little on a flare of its own light and a burst of
+ * motes, then turns faster and faster as it is drawn into the investigator's chest, shrinking, shedding motes, dithered away; a soft
+ * breath as it is taken in. A casket's Echoes are not its own: they leave it as wisps (echoFx.ts) and the counter waits for them.
+ */
+import * as THREE from 'three';
+import { LOOT_TAKE as T, TAKE_HUES } from '../data/lootTuning';
+import { ECHO_FX } from '../data/tuning';
+import type { Game } from '../systems/components';
+import type { GameAudio } from './audio/gameAudio';
+import { buildFigure, type Figure } from './figures';
+import { poseGroundPickup } from './groundPickups';
+import type { Particles } from './particles';
+
+export interface LootTake {
+  update(time: number): void;
+  /** Takings still being drawn in. */
+  readonly count: number;
+}
+
+interface Taking { figure: Figure; from: THREE.Vector3; yaw: number; hue: readonly [number, number, number]; start: number | null; echoes: boolean }
+
+const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+/** The taking at share `u` of its time: how far it has risen, how large it is, how far it has turned, how far drawn in, how dithered and how bright. */
+export function takeAt(u: number): { lift: number; scale: number; spin: number; drawn: number; ghost: number; glow: number } {
+  const c = Math.min(1, Math.max(0, u));
+  const up = smooth(c / T.rise);
+  const k = Math.max(0, (c - T.rise) / (1 - T.rise));
+  const drawn = k * k * (3 - 2 * k) * k; // slow to leave, quick to arrive
+  const [a, b] = T.fade;
+  return {
+    lift: T.lift * up,
+    scale: (1 + T.swell * up) * (1 - drawn * 0.92),
+    spin: T.spin * k * k,
+    drawn,
+    ghost: smooth((c - a) / (b - a)),
+    glow: T.glow * Math.sin(Math.PI * Math.min(1, c / (T.rise * 2))),
+  };
+}
+
+export const hueOf = (model: string): readonly [number, number, number] => TAKE_HUES[model] ?? TAKE_HUES[model.split(':')[0]] ?? TAKE_HUES.keepsake;
+
+export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Particles; audio: Pick<GameAudio, 'stinger'> }): LootTake {
+  const takings: Taking[] = [];
+  const chest = new THREE.Vector3();
+
+  function remove(t: Taking): void {
+    scene.remove(t.figure.root);
+    t.figure.root.traverse((m) => m instanceof THREE.Mesh && m.geometry.dispose());
+    for (const m of t.figure.materials) m.dispose();
+  }
+
+  g.events.on('Taken', ({ model, at, yaw, echoes }) => {
+    if (!model) return;
+    const figure = buildFigure(model);
+    figure.root.position.set(at.x, at.y, at.z);
+    figure.root.rotation.y = yaw;
+    scene.add(figure.root);
+    takings.push({ figure, from: new THREE.Vector3(at.x, at.y, at.z), yaw, hue: hueOf(model), start: null, echoes: !!echoes });
+    while (takings.length > T.most) remove(takings.shift()!);
+  });
+  g.events.on('Respawned', () => {
+    for (const t of takings) remove(t);
+    takings.length = 0;
+  });
+
+  function burst(t: Taking): void {
+    for (let i = 0; i < T.burst; i++) {
+      const a = (i / T.burst) * Math.PI * 2 + Math.random() * 0.4;
+      const r = 0.15 + Math.random() * 0.25;
+      o.particles.spawn({
+        x: t.from.x + Math.cos(a) * r, y: t.from.y + 0.1 + Math.random() * 0.2, z: t.from.z + Math.sin(a) * r,
+        vx: Math.cos(a) * 0.4, vy: 0.9 + Math.random() * 0.9, vz: Math.sin(a) * 0.4, drag: 2.2,
+        life: 0.7 + Math.random() * 0.5, size: 0.05 + Math.random() * 0.04, grow: 0.3, color: t.hue, colorEnd: [1, 0.95, 0.85],
+        alpha: 0.9, glow: true, shape: i % 3 === 0 ? 'spark' : 'wisp', drift: 1,
+      });
+    }
+    o.particles.spawn({ x: t.from.x, y: t.from.y + 0.05, z: t.from.z, life: 0.5, size: 0.5, grow: 2.2, color: t.hue, alpha: 0.45, glow: true, shape: 'ring', thick: 0.12 });
+  }
+
+  return {
+    get count() {
+      return takings.length;
+    },
+    update(time) {
+      const me = g.ecs.c.transform.get(g.player.id)?.pos;
+      if (!me) return;
+      chest.set(me.x, me.y + ECHO_FX.chest, me.z);
+      for (let i = takings.length - 1; i >= 0; i--) {
+        const t = takings[i];
+        if (t.start === null) {
+          t.start = time;
+          burst(t);
+        }
+        const u = (time - t.start) / T.seconds;
+        if (u >= 1) {
+          if (!t.echoes) o.audio.stinger('absorb', { pitch: 0.8 + 0.25 * Math.random(), gain: 0.55 }); // (a casket's breath is its wisps')
+          o.particles.spawn({ x: chest.x, y: chest.y, z: chest.z, life: 0.35, size: 0.25, grow: 1.8, color: t.hue, alpha: 0.5, glow: true, shape: 'ring', thick: 0.15 });
+          remove(t);
+          takings.splice(i, 1);
+          continue;
+        }
+        const s = takeAt(u);
+        const f = t.figure;
+        poseGroundPickup(f, time); // its light keeps its own life as it goes
+        f.root.position.lerpVectors(t.from, chest, s.drawn);
+        f.root.position.y += s.lift * (1 - s.drawn);
+        f.root.rotation.y = t.yaw + s.spin;
+        f.root.scale.setScalar(Math.max(1e-3, s.scale));
+        for (const m of f.materials) {
+          m.uniforms.uGhost.value = s.ghost;
+          m.uniforms.uEmissive.value = (m.userData.emissive as number) + s.glow;
+        }
+        if (s.drawn > 0) for (let k = 0; k < T.trail; k++) {
+          const p = f.root.position;
+          o.particles.spawn({ x: p.x + (Math.random() - 0.5) * 0.15, y: p.y + 0.1 + (Math.random() - 0.5) * 0.15, z: p.z + (Math.random() - 0.5) * 0.15, life: 0.45, size: 0.035, grow: 0.2, color: t.hue, alpha: 0.8, glow: true, shape: 'spark', drag: 3 });
+        }
+      }
+    },
+  };
+}

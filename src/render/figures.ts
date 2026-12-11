@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, tint } from './meshKit';
-import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { TextureKind } from './textures';
 import type { WareId } from '../data/wares';
 import { ARMS } from './armsMeshes';
@@ -21,7 +21,7 @@ import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
 import { echoFigure } from './echoFigure';
-import { ammoFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure } from './groundPickups';
+import { ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
 
 export type Rig = 'humanoid' | 'dummy' | 'echo' | 'prop';
 
@@ -192,16 +192,6 @@ function tome(): Figure {
   return f;
 }
 
-/** A Silver Vial on a stone plinth: a flask of West's Reagent glowing Void Green, so it reads in the dark. */
-function vial(): Figure {
-  const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
-  const stone = shade(BASE.seaGrey, 1.5);
-  part(f, f.body, mergeGeometries([box(0.4, 0.8, 0.4, 0, 0.4, 0, stone), box(0.52, 0.08, 0.52, 0, 0.84, 0, stone)]), 'stone');
-  const glass = ANOMALY.green;
-  part(f, f.body, mergeGeometries([cylinder(0.07, 0.09, 0.2, 1.0, glass), cylinder(0.025, 0.03, 0.1, 1.15, shade(BASE.bone, 1.2))]), 'cloth', 0.95);
-  return f;
-}
-
 /** A gate to another realm: a frame in the look of where it leads (round 104: gateFrames.ts; the veil between its jambs is portalViews.ts's: round 60). */
 function gate(theme: string): Figure {
   const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
@@ -209,18 +199,9 @@ function gate(theme: string): Figure {
   return f;
 }
 
-/** A found weapon on a low trestle, its steel catching the light so it reads in the dark. */
-function armRack(geo: () => THREE.BufferGeometry): Figure {
-  const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
-  const wood = shade(mixRgb(BASE.rust, BASE.charcoal, 0.45), 1.5);
-  part(f, f.body, mergeGeometries([box(0.9, 0.06, 0.36, 0, 0.5, 0, wood), box(0.06, 0.5, 0.3, -0.36, 0.25, 0, wood), box(0.06, 0.5, 0.3, 0.36, 0.25, 0, wood)]), 'wood');
-  part(f, f.body, geo().rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(0.38, 0.58, -0.05), 'cloth', 0.45);
-  return f;
-}
-
 const BUILDERS: Record<string, () => Figure> = {
-  player: investigator, companion: companionFigure, deepOne, dummy, echo: echoFigure, tome, vial, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: ammoFigure, flask: oilFigure, keepsake: keepsakeFigure,
-  ...Object.fromEntries(Object.entries(ARMS).map(([id, [geo]]) => [`arm:${id}`, () => armRack(geo)])),
+  player: investigator, companion: companionFigure, deepOne, dummy, echo: echoFigure, tome, vial: vialFigure, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: ammoFigure, flask: oilFigure, keepsake: keepsakeFigure,
+  ...Object.fromEntries(Object.entries(ARMS).map(([id, [geo, texture]]) => [`arm:${id}`, () => armRackFigure(geo, texture)])),
 };
 
 export function buildFigure(model: string): Figure {
