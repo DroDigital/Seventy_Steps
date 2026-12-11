@@ -66,9 +66,9 @@ export interface Figure {
   materials: THREE.ShaderMaterial[];
 }
 
-/** What a person has on a joint of its own (round 83): hung from `group`'s pivot; `k` is how freely a hat sits; `wares`, what a merchant shows while any is left. */
+/** What a person has on a joint of its own (round 83): hung from `group`'s pivot; `k` is how freely a hat sits, `seat` where it sits and `tip` how far an act has it tipped forward (a post pushing its brim, npcActs.ts); `wares`, what a merchant shows while any is left. */
 export interface Loose {
-  hat?: { group: THREE.Group; k: number };
+  hat?: { group: THREE.Group; k: number; seat: THREE.Vector3; tip: number };
   shawl?: THREE.Group;
   scarf?: THREE.Group;
   eyes?: THREE.Group;

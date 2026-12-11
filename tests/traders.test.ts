@@ -161,22 +161,24 @@ describe('the trader as a person', () => {
       const v = new THREE.Vector3();
       let deepest = -Infinity; // how far the post goes into him (negative: a gap)
       let at = 0;
-      let headClear = Infinity;
+      let headClear = Infinity; // his head, but for the hat
+      let hatClear = Infinity;
       let lowClear = Infinity; // below the chest: his coat's skirt, his legs
       for (let t = 0; t < 30; t += 0.25) {
         for (const tilt of [-0.13, 0.13]) { // a gale's tilt of the hat, back and forward
           pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: t, act: { kind: lean, k: 1 } });
-          if (hat) hat.rotation.x = tilt;
+          if (hat) hat.rotation.x = tilt + (f.loose?.hat?.tip ?? 0); // as personLife.ts lays it
           f.root.updateMatrixWorld(true);
           f.root.traverse((o) => {
             if (!(o instanceof THREE.Mesh) || !o.visible) return;
             const pos = o.geometry.getAttribute('position');
-            const top = under(o, f.head);
+            const [top, worn] = [under(o, f.head), under(o, hat)];
             for (let i = 0; i < pos.count; i++) {
               v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
               const into = lampPostRadius(Math.max(0, v.y), 3.4) - Math.hypot(v.x - post.x, v.z - post.z);
               if (into > deepest) [deepest, at] = [into, v.y];
-              if (top) headClear = Math.min(headClear, -into);
+              if (worn) hatClear = Math.min(hatClear, -into);
+              else if (top) headClear = Math.min(headClear, -into);
               else if (v.y < 1.1) lowClear = Math.min(lowClear, -into);
             }
           });
@@ -186,7 +188,8 @@ describe('the trader as a person', () => {
       expect(deepest, 'no deeper than his coat would give').toBeLessThan(0.025);
       expect(at, lean === 'lounge' ? 'with his back' : 'with his shoulder').toBeGreaterThan(1.15);
       expect(at).toBeLessThan(1.6);
-      expect(headClear, 'his head and hat, by a finger and more').toBeGreaterThan(0.03);
+      expect(headClear, 'his head, by a centimetre and more').toBeGreaterThan(0.01);
+      expect(hatClear, 'his hat, by a finger and more').toBeGreaterThan(0.03);
       expect(lowClear, 'his coat and legs').toBeGreaterThan(0);
     });
   }

@@ -33,7 +33,7 @@ export const ACTS: Readonly<Record<string, Act>> = {
   peaslee: { kind: 'read', post: { x: 267.75, z: 225.2, yaw: -1.62, fixture: 'chair', rise: 0.7 } },
   gilman: { kind: 'write' }, // counting the corners of the street, and setting the sums down
   // anatomy and medicine, and the smoker's one vice: his back against the southern lamp's post (at 252.41, 237.83: where data/traders.ts TRADER_LAMP puts it), his pipe in hand, behind the one who wakes
-  morgan: { kind: 'lounge', post: { x: 252.79, z: 237.43, yaw: 2.79, fixture: 'post', rise: 0.45 } },
+  morgan: { kind: 'lounge', post: { x: 252.6, z: 237.3, yaw: 2.79, fixture: 'post', rise: 0.45 } },
   kuranes: { kind: 'gaze' }, // a dreamer who stayed, looking up into the dream
   zadok: { kind: 'drink' }, // ninety-six, of Innsmouth, and has told the tale a hundred times to a bottle
   wilmarth: { kind: 'smoke' }, // folklore and a long night of letters: his pipe

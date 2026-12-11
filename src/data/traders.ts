@@ -20,8 +20,8 @@ import { SITES } from './sites';
 /** Every how-manyth sign on the land has one, counting from the first. */
 export const TRADER_EVERY = 2;
 
-/** Where the lamp stands from his feet, in metres, for each way he leans on it (render/npcActs.ts): his back against it, the post behind his left shoulder blade, where the bowler's round brim does not reach; or a shoulder, the post at his left and a little behind. Either way his head and hat are clear of it (tests/traders.test.ts). And how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
-export const TRADER_LAMP: Readonly<Record<PostLean, { left: number; back: number }>> = { lounge: { left: 0.22, back: 0.505 }, shoulder: { left: 0.53, back: 0.06 } };
+/** Where the lamp stands from his feet, in metres, for each way he leans on it (render/npcActs.ts): his back against it, the post square behind his spine (his bowler pushed forward by it, render/npcActs.ts); or a shoulder, the post at his left and a little behind. Either way his head and hat are clear of it (tests/traders.test.ts). And how far from a sign's own person (3.8 m from the rising point) and from the stone he must be. */
+export const TRADER_LAMP: Readonly<Record<PostLean, { left: number; back: number }>> = { lounge: { left: 0, back: 0.565 }, shoulder: { left: 0.53, back: 0.06 } };
 const FROM_PERSON = 2.6;
 const FROM_STONE = 4.6;
 

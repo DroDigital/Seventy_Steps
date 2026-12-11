@@ -86,7 +86,7 @@ export function livePerson(f: Figure, life: Life, s: Standing): void {
   };
   if (L?.hat) {
     const h = sway('hat', 0, -1, L.hat.k);
-    L.hat.group.rotation.set(h.pitch, 0, h.roll);
+    L.hat.group.rotation.set(h.pitch + L.hat.tip, 0, h.roll);
   }
   if (L?.shawl) {
     const h = sway('shawl', 1, 1);
