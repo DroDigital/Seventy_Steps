@@ -32,7 +32,7 @@ import { box, tileUv, tint, worldUv } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { ruinWall } from './ruinWall';
 import type { LightSpot } from './worldLights';
-import { hangTorches, wallContext, type WallContext } from './wallTorches';
+import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorches';
 import { crowdedTorch } from './torchSpacing';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -91,9 +91,10 @@ function torches(glow: Built[], stone: THREE.BufferGeometry[], stops: number[], 
 /**
  * A wall's trim: a plinth and a cornice along it and pilasters every few metres (masonry), or a
  * skirting, a beam and posts of dark wood (timber), or none; on some of them an iron sconce with its
- * flame (the kit's share); and rubble at its foot.
+ * flame (the kit's share); and rubble at its foot. Drawn between `min` and `max`; the sconces hang along
+ * `hang`, the wall cut back only where two kits meet (wallJoins.ts `drawn`), so they keep their places.
  */
-function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], motif?: WallMotif): Built[] {
+function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], motif?: WallMotif, hang: { min: V3; max: V3 } = { min, max }): Built[] {
   const [w, h, d] = [max.x - min.x, max.y - min.y, max.z - min.z];
   if (h < 2 || Math.max(w, d) < 2) return [];
   const alongX = w >= d;
@@ -121,7 +122,8 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     return worldUv((alongX ? g.rotateZ(angle) : g.rotateX(angle)).translate(x, y, z), at);
   };
   (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt })); // (the motif's shades drawn out: in the gloom a tenth was not seen)
-  torches(glow, stone, torchStops(len, kit.flames), { along, thick, alongX, base: min.y + 0.3, len }, ctx, placed, walls);
+  const run = wallRun(hang.min, hang.max, min.y + 0.3);
+  torches(glow, stone, torchStops(run.len, kit.flames), run, ctx, placed, walls);
   for (let k = 0; k < Math.floor(len / 3); k++) { // rubble fallen from it
     const r = 0.12 + ((seed * (k + 3)) % 7) * 0.03;
     const t = -len / 2 + ((seed * (k + 1) * 37) % 100) / 100 * len;
@@ -191,7 +193,7 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
   return [rim, lip, ...walls, water];
 }
 
-function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, motif?: WallMotif): Built[] {
+function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
   if (p.look === 'inlay') return [floorInlay(p, c, kit, at)];
   if (p.shape === 'cyl') {
     if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
@@ -216,9 +218,9 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallCon
     case 'wall':
       if (kit.roof === 'open' && h > 3) return [
         { kind: 'wall', geo: ruinWall(p.min, p.max, c, at) },
-        ...wallDetail(p.min, { ...p.max, y: p.min.y + Math.min(h, 3.4) }, c, { ...kit, trim: 'none' }, at, ctx, placed, walls),
+        ...wallDetail(p.min, { ...p.max, y: p.min.y + Math.min(h, 3.4) }, c, { ...kit, trim: 'none' }, at, ctx, placed, walls, undefined, hang as BoxPart),
       ];
-      return [{ kind: 'wall', geo: worldUv(box(w, h, d, x, y, z, c, 1), at) }, ...wallDetail(p.min, p.max, c, kit, at, ctx, placed, walls, motif)];
+      return [{ kind: 'wall', geo: worldUv(box(w, h, d, x, y, z, c, 1), at) }, ...wallDetail(p.min, p.max, c, kit, at, ctx, placed, walls, motif, hang as BoxPart)];
     default:
       return [{ kind: 'wall', geo: worldUv(box(w, h, d, x, y, z, c, 1), at) }];
   }
@@ -238,6 +240,8 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const add = (t: Group, geo: THREE.BufferGeometry): void => void (groups.get(t)?.push(geo) ?? groups.set(t, [geo]));
   const at: Origin = { x: Math.round(d.layout.origin.x / 2) * 2, z: Math.round(d.layout.origin.z / 2) * 2 }; // on the texture's grid, so the bricks keep their places
   const seen = drawn(d.parts); // the walls' overlapping ends are cut back for rendering
+  const kits = d.layout.rooms.map((r) => kitOfRoom(d.layout, r));
+  const hung = drawn(d.parts, (i, j) => kits[d.parts[i].room] !== kits[d.parts[j].room]); // what the torches hang along: their places as they were
   const solids = d.parts.filter((q) => q.solid && q.look !== 'ceiling'); // what a torch must not hang inside
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms
@@ -246,9 +250,9 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
     const { part, index } = seen[k];
     const room = d.layout.rooms[part.room];
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
-    const ctx = wallContext(d.layout, part, solids, kindles);
+    const ctx = wallContext(d.layout, hung[k].part, solids, kindles);
     const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
-    for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', wallMotifOf(d.layout.def.id, part.room, kit.trim))) {
+    for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', wallMotifOf(d.layout.def.id, part.room, kit.trim), hung[k].part)) {
       if (geo) {
         geo.userData.part = index; // which of the dungeon's parts it is (the depth audit names its finds by it)
         add(textureOf(kind, kit), geo);

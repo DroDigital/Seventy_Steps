@@ -59,6 +59,18 @@ export function pipeBeat(t: number): { draw: number; out: number } {
   return { draw: pulse(t, ...T.pipe.draw), out: pulse(t, ...T.pipe.out) };
 }
 
+/** The leans against a post (radians): the back's, the body leaning back over the feet, drawn `shift` metres back from where he stands (so the post is clear of his place's body: tests/quests.test.ts) the chest bent forward over it by `chest` and the head bowed by `nod` (as against a post the shoulders come off it), and the hat pushed `hatFwd` forward, `hatDown` down and tipped `hatTip` (metres, radians); the shoulder's, to his left toward it and a little back. */
+export const LEANS = { lounge: { back: 0.14, chest: 0.06, shift: 0.27, nod: 0.16, hatFwd: 0.035, hatDown: 0.015, hatTip: 0.2 }, shoulder: { side: 0.16, back: 0.04 } } as const;
+
+/** What a lean against the lamp post shares, whichever way he leans: the pipe hand and the arm across the chest, the head (level and turning a little). */
+function pipeHands(f: Figure, k: number, t: number, pitch: number, roll: number): void {
+  const { draw, out } = pipeBeat(t);
+  const idle = pulse(t, 19, 4, 3.5, 1);
+  arms(f, k, [-0.4 - 0.25 * draw, -1.2 - 1.3 * draw, 0.2], [-0.35, -1.65, 0.55]);
+  to(f.head, k, pitch + 0.04 - 0.08 * out + 0.06 * draw, 0.45 * idle * Math.sin(t * 0.8) + 0.05 * Math.sin(t * 0.3), roll);
+  breathe(f, k, t);
+}
+
 const ACTS: Readonly<Record<ActKind, Act>> = {
   // Seated well back in a chair, a book held open in both hands before the chest; a page turned every while, a glance up from it, and now and then the shifting of a leg.
   read(f, k, t) {
@@ -73,20 +85,35 @@ const ACTS: Readonly<Record<ActKind, Act>> = {
     to(f.head, k * glance, -0.05, 0.45 * Math.sin(t * 0.9));
     breathe(f, k, t);
   },
-  // Leaning back against a post, one foot crossed over the other, an arm across the chest; the other hand with the pipe: held at the chest, now and then up to the mouth for a long draw, and a breath let out.
+  // His back against the lamp post (data/traders.ts TRADER_LAMP: square behind his spine), leaning back from his feet, the shoulders a little forward and the head a little bowed, the bowler pushed forward and down over the brow as a post pushes its brim (`hatFwd`, `hatDown`, `hatTip`: the brim stands 4 cm behind his back), one foot crossed over the other and its toe tapping; an arm across the chest, the other hand with the pipe: held at the chest, now and then up to the mouth for a long draw, and a breath let out (tests/traders.test.ts).
   lounge(f, k, t) {
-    const { draw, out } = pipeBeat(t);
-    const idle = pulse(t, 19, 4, 3.5, 1);
-    f.body.rotation.x -= 0.16 * k;
-    f.body.position.z -= 0.16 * k;
+    const { draw } = pipeBeat(t);
+    const L = LEANS.lounge;
+    f.body.rotation.x -= L.back * k;
+    f.body.position.z -= L.shift * k;
     f.body.rotation.z += 0.025 * k;
-    to(f.legR, k, -0.06, 0.06, -0.22);
-    to(f.legL, k, 0.1, 0, 0.04);
+    to(f.legR, k, -0.14, 0, 0.17); // the right leg crossed at the ankle in front of the left...
+    to(f.legL, k, 0.04, 0, -0.03); // ...which takes the weight
     to(f.footR, k, 0.12 * pulse(t, 14, 9, 1.2, 0.3) * Math.sin(t * 9), 0.3);
-    arms(f, k, [-0.4 - 0.25 * draw, -1.2 - 1.3 * draw, 0.2], [-0.35, -1.65, 0.55]);
+    to(f.torso, k, L.chest - 0.03 * draw);
+    pipeHands(f, k, t, L.back - L.chest + L.nod, 0);
+    const hat = f.loose?.hat;
+    if (hat) {
+      hat.group.position.set(hat.seat.x, hat.seat.y - L.hatDown * k, hat.seat.z + L.hatFwd * k);
+      hat.tip = L.hatTip * k;
+    }
+  },
+  // A shoulder against the lamp post (TRADER_LAMP: the post at his left, a little behind), leaning on it from his feet up like a plank, the near foot crossed over the other and its toe tapping; the pipe and the arm as in the lounge, the head held near upright.
+  shoulder(f, k, t) {
+    const { draw } = pipeBeat(t);
+    const S = LEANS.shoulder;
+    f.body.rotation.z -= S.side * k;
+    f.body.rotation.x -= S.back * k;
+    to(f.legL, k, -0.14, 0, -0.17); // the near leg crossed in front of the other...
+    to(f.legR, k, 0.04, 0, 0.03); // ...which takes the weight
+    to(f.footL, k, 0.12 * pulse(t, 14, 9, 1.2, 0.3) * Math.sin(t * 9), -0.3);
     to(f.torso, k, -0.02 - 0.03 * draw);
-    to(f.head, k, 0.24 - 0.05 * out + 0.06 * draw, 0.45 * idle * Math.sin(t * 0.8) + 0.05 * Math.sin(t * 0.3));
-    breathe(f, k, t);
+    pipeHands(f, k, t, S.back, S.side * 0.6);
   },
   // Seated, a notebook on the knee, a pen: scribbling, then a pause to look up and think.
   write(f, k, t) {

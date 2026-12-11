@@ -8,14 +8,18 @@
 
 export type ActKind =
   | 'read' | 'write' | 'smoke' | 'gaze' | 'drink' | 'whittle' | 'map'
-  | 'polish' | 'mend' | 'brood' | 'key' | 'vial' | 'watch' | 'lean' | 'lounge';
+  | 'polish' | 'mend' | 'brood' | 'key' | 'vial' | 'watch' | 'lean' | 'lounge' | 'shoulder';
+
+/** The leans against a street lamp, with a pipe in hand: the back against its post, or a shoulder (data/traders.ts `TRADER_LAMP`, render/npcActs.ts). */
+export type PostLean = 'lounge' | 'shoulder';
+export const isPostLean = (kind: ActKind | null | undefined): kind is PostLean => kind === 'lounge' || kind === 'shoulder';
 
 /** A place of their own, in the world's own coordinates, with something there to sit on or lean against (round 39). */
 export interface Post {
   x: number;
   z: number;
   yaw: number; // the way they face
-  fixture: 'chair' | 'post'; // a chair set with a table and a book, or a street lamp's post at their back
+  fixture: 'chair' | 'post'; // a chair set with a table and a book, or a street lamp's post to lean on
   rise: number; // metres they step forward as they stand up from it, so the chair or the post is not in them
 }
 
@@ -28,7 +32,7 @@ export const ACTS: Readonly<Record<string, Act>> = {
   // "I was reading when it happened. I remember turning a page": in a chair by the quad's eastern lamp, out of sight of where the investigator wakes
   peaslee: { kind: 'read', post: { x: 267.75, z: 225.2, yaw: -1.62, fixture: 'chair', rise: 0.7 } },
   gilman: { kind: 'write' }, // counting the corners of the street, and setting the sums down
-  // anatomy and medicine, and the smoker's one vice: against the southern lamp's post, his pipe in hand, behind the one who wakes
+  // anatomy and medicine, and the smoker's one vice: his back against the southern lamp's post (at 252.41, 237.83: where data/traders.ts TRADER_LAMP puts it), his pipe in hand, behind the one who wakes
   morgan: { kind: 'lounge', post: { x: 252.6, z: 237.3, yaw: 2.79, fixture: 'post', rise: 0.45 } },
   kuranes: { kind: 'gaze' }, // a dreamer who stayed, looking up into the dream
   zadok: { kind: 'drink' }, // ninety-six, of Innsmouth, and has told the tale a hundred times to a bottle

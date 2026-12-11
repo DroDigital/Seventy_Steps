@@ -36,13 +36,14 @@ export function cutBack(q: BoxPart, p: BoxPart): BoxPart {
   return out;
 }
 
-/** A dungeon's parts as they are drawn, with their original indices and overlapping wall ends trimmed. */
-export function drawn(parts: readonly Part[]): { part: Part; index: number }[] {
+/** A dungeon's parts as they are drawn, with their original indices and overlapping wall ends trimmed: every pair, or only those `apart` says (the walls the torches are hung along are cut only where two kits meet, as before the trim was drawn at every join: render/siteMeshes.ts). */
+export function drawn(parts: readonly Part[], apart: (i: number, j: number) => boolean = () => true): { part: Part; index: number }[] {
   const shape: Part[] = [...parts];
   const walls = parts.flatMap((p, i) => (p.shape === 'box' && p.look === 'wall' ? [i] : []));
   for (let a = 1; a < walls.length; a++) {
     for (let b = 0; b < a; b++) {
       const [i, j] = [walls[a], walls[b]];
+      if (!apart(i, j)) continue;
       const [q, p] = [shape[i] as BoxPart, shape[j] as BoxPart];
       const cut = cutBack(q, p);
       if (cut !== q) shape[i] = cut;
