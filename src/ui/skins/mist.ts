@@ -131,7 +131,9 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
           const roll = easeOut(open);
           const target = panel && panel.w > 0 ? panel : { x: vw * 0.2, y: vh * 0.15, w: vw * 0.6, h: vh * 0.7 };
           const targetFull = !isIntro && (panel?.full ?? (target.w >= vw * 0.92 && target.h >= vh * 0.92));
-          if (ms < 40 || !smoothRect.w) Object.assign(smoothRect, target, { at: -1 });
+          const goalFull = targetFull ? 1 : 0;
+          const reset = smoothRect.at < 0 || ms < smoothRect.at || ms < 40 || !smoothRect.w;
+          if (reset) Object.assign(smoothRect, target, { at: -1 });
           else if (!targetFull && fullBlend > 0.98) Object.assign(smoothRect, { x: target.x, y: target.y, w: target.w, h: target.h });
           const dtMs = smoothRect.at < 0 ? 0 : Math.max(0, ms - smoothRect.at);
           const k = smoothRect.at < 0 ? 1 : 1 - Math.exp(-dtMs / 100);
@@ -142,8 +144,7 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
             smoothRect.w = lerp(smoothRect.w, target.w, k);
             smoothRect.h = lerp(smoothRect.h, target.h, k);
           }
-          const goalFull = targetFull ? 1 : 0;
-          fullBlend = fullBlend < 0 || ms < 40 ? goalFull : lerp(fullBlend, goalFull, 1 - Math.exp(-dtMs / 140));
+          fullBlend = reset || fullBlend < 0 ? goalFull : lerp(fullBlend, goalFull, 1 - Math.exp(-dtMs / 140));
           if (Math.abs(fullBlend - goalFull) < 0.003) fullBlend = goalFull;
 
           const cx = isIntro ? vw * 0.5 : smoothRect.x + smoothRect.w / 2;

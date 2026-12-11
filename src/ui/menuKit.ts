@@ -360,7 +360,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
       }
       panel.replaceChildren();
       page.build(panel);
-      if (skinned) skinned.fit();
+      if (entry) skinned?.fit();
       if (entry && (!same || tabbed)) bring(panel, ghost, tabbed); // another page, or another tab: it comes in (round 38)
       if (change) skinned?.stir(); // (the mist drifts a little; it does not brighten)
       root.style.display = 'block';
