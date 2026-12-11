@@ -55,6 +55,14 @@ describe('how well lit the ground is, for the mind to mend by (round 22)', () =>
     expect(lights.lightAt(0.5, 0, 0, 0)).toBe(0); // a chunk's lights go with it
   });
 
+  it('uses decorative lights in the renderer without adding sanity recovery', () => {
+    const lights = createWorldLights();
+    lights.add(1, [{ x: 2, y: 3.6, z: 0, kind: 'fire', mendsSanity: false }]);
+    lights.update(eye, 0, null);
+    expect(glow(0)).toBeGreaterThan(0);
+    expect(lights.lightAt(2, 0, 0, 0)).toBe(0);
+  });
+
   it('follows a window as it is put out', () => {
     const lights = createWorldLights();
     lights.add(1, [{ x: 0, y: 1.5, z: 0, kind: 'window', pane: 0.13 }]);

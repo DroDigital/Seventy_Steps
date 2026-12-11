@@ -13,7 +13,7 @@ import type { V3 } from '../core/geom';
 import type { DungeonKit, KitTexture } from '../data/kits';
 import { getRegion } from '../data/regions';
 import { DUNGEON, DUNGEON_LIGHT } from '../data/tuning';
-import { kitOfRoom } from '../world/dungeonKit';
+import { kitOfRoom, type RoomLayout } from '../world/dungeonKit';
 import { torchStops } from './sconces';
 import { markStairLights } from './stairLights';
 import { propJob } from './propMeshes';
@@ -24,7 +24,7 @@ import { dungeonShell } from './dungeonShell';
 import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
-import { floorInlay } from './floorInlay';
+import { floorInlay, parquetUv, type FloorArt, type InlayKind } from './floorInlay';
 import { BARE_REACH, motifPieces, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
 import { grateGeometry } from './grateShape';
 import type { ArenaPlace, Dungeon } from '../world/placements';
@@ -41,14 +41,15 @@ const WOOD: Rgb = [0.75, 0.7, 0.62];
 const PER_STEP = 12;
 const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
-type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'inlay' | 'beam' | 'cloth' | 'shine' | 'faint'; // a kit gives the first two their textures; trim and beams are relief on a wall (round 21), cloth relief on a floor (round 31); round 108: shine is glow as relief (a light set on a surface); 2026-11-25: faint is lit as the rest is, with a little light of its own
+type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'shine' | 'faint' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
-/** What a piece is drawn with: a kit's texture, or (marked `+`) the same drawn a little nearer than it is, for relief that stands 6 to 15 cm off a wall's face. */
-export type Group = KitTexture | 'glow' | 'glow+' | 'cloth+' | 'faint' | `${KitTexture}+`;
+type SiteTexture = KitTexture | FloorArt | 'cloth';
+/** A material group. The `+` suffix brings attached detail forward at depth ties. */
+export type Group = KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow'}+`;
 type Origin = { x: number; z: number };
 /** Organic surfaces blend rotated copies. A fixed pattern can blend shifted copies where its joints stay aligned. */
 const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
-const PATTERN_OFFSETS: Partial<Record<KitTexture | 'cloth', readonly [number, number]>> = {
+const PATTERN_OFFSETS: Partial<Record<SiteTexture, readonly [number, number]>> = {
   plaster: [3 / 8, 3 / 16], // three laths up
   brick: [3 / 8, 6 / 16], // whole bricks and an even number of courses to keep the running bond
   tile: [3 / 8, 3 / 8], // whole tiles with matching checker colours
@@ -59,7 +60,7 @@ const material = (group: Group): THREE.ShaderMaterial => {
   let m = materials.get(group);
   if (!m) {
     const relief = group.endsWith('+');
-    const texture = (relief ? group.slice(0, -1) : group) as KitTexture | 'glow' | 'cloth' | 'faint';
+    const texture = (relief ? group.slice(0, -1) : group) as SiteTexture | 'glow' | 'faint';
     const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
       : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
       : {
@@ -73,7 +74,20 @@ const material = (group: Group): THREE.ShaderMaterial => {
   return m;
 };
 /** The group of each kind in this kit. */
-const textureOf = (k: Kind, kit: DungeonKit): Group => (k === 'wall' ? kit.wall : k === 'floor' ? kit.floor : k === 'trim' ? `${kit.wall}+` : k === 'inlay' ? `${kit.floor}+` : k === 'beam' ? 'wood+' : k === 'cloth' ? 'cloth+' : k === 'shine' ? 'glow+' : k);
+function textureOf(k: Kind, kit: DungeonKit): Group {
+  switch (k) {
+    case 'wall': return kit.wall;
+    case 'floor': return kit.floor;
+    case 'trim': return `${kit.wall}+`;
+    case 'inlay': return `${kit.floor}+`;
+    case 'beam': return 'wood+';
+    case 'shine': return 'glow+';
+    case 'cloth':
+    case 'libraryCrest':
+    case 'libraryRunner': return `${k}+`;
+    default: return k;
+  }
+}
 
 /** Hangs torches at clear, well-spaced stops along a wall (wallTorches.ts). */
 function torches(glow: Built[], stone: THREE.BufferGeometry[], stops: number[], w: Parameters<typeof hangTorches>[1], ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[]): void {
@@ -193,8 +207,8 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
   return [rim, lip, ...walls, water];
 }
 
-function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
-  if (p.look === 'inlay') return [floorInlay(p, c, kit, at)];
+function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
+  if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room)];
   if (p.shape === 'cyl') {
     if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
     return pillarPieces(form, p, c); // (round 108: each dungeon's, or its boss hall's, own form)
@@ -205,8 +219,11 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallCon
     case 'chasm':
       return [{ kind: 'wall', geo: pit(p.min, p.max, c) }];
     case 'floor':
-    case 'step':
-      return [{ kind: 'floor', geo: worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.9), 1), at) }];
+    case 'step': {
+      const geo = worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.9), 1), at);
+      if (kit.floor === 'parquet') parquetUv(geo);
+      return [{ kind: 'floor', geo }];
+    }
     case 'deck':
       return [{ kind: 'beam', geo: worldUv(box(w, h, d, x, y, z, WOOD, 1), at, 4) }]; // laid on the stone: relief, drawn nearer than what it rests on
     case 'none':
@@ -252,7 +269,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
     const ctx = wallContext(d.layout, hung[k].part, solids, kindles);
     const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
-    for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', wallMotifOf(d.layout.def.id, part.room, kit.trim), hung[k].part)) {
+    for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, wallMotifOf(d.layout.def.id, part.room, kit.trim), hung[k].part)) {
       if (geo) {
         geo.userData.part = index; // which of the dungeon's parts it is (the depth audit names its finds by it)
         add(textureOf(kind, kit), geo);

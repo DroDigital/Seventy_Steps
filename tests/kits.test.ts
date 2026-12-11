@@ -27,14 +27,15 @@ describe("the dungeons' kits (round 12)", () => {
 });
 
 describe('rooms and their kits (round 13)', () => {
-  it('no dungeon floors a sunk room in boards, and no roofed room is floored in boards unless it is a house', () => {
+  it('uses the dungeon skin for the main rooms and the kit below for sunken rooms', () => {
     for (const d of DUNGEONS) {
       for (const r of d.rooms) {
         if (r.kit) expect(Object.keys(KITS), `${d.id}/${r.id}`).toContain(r.kit);
       }
     }
     expect(roomKit('witch_house', { sunk: true }).floor).not.toBe('wood');
-    expect(roomKit('library', { sunk: false }).floor).not.toBe('wood');
+    expect(roomKit('library', { sunk: false }).floor).toBe('parquet');
+    expect(roomKit('library', { sunk: true }).floor).toBe(KITS.crypt.floor);
     expect(roomKit('starry_wisdom', { sunk: false }).floor).not.toBe('wood');
   });
 

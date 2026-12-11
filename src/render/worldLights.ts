@@ -33,6 +33,7 @@ export interface LightSpot {
   y: number;
   z: number;
   kind: LightKind;
+  mendsSanity?: boolean; // defaults to the light kind's recovery rule
   halo?: number;
   haloGain?: number;
   /** A lit window's pane (playtest round 13: its glow hung half a metre before the window, where the light is cast from): the glow sits on the glass, and fades as the window is seen edge on. */
@@ -139,6 +140,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       let sum = 0;
       for (const list of spots.values()) {
         for (const s of list) {
+          if (s.mendsSanity === false) continue;
           const share = SANITY.mend.light[s.kind];
           if (share <= 0) continue;
           const reach = LIGHTS.kinds[s.kind].range * SANITY.mend.reach;
