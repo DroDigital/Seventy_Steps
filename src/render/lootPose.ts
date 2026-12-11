@@ -42,10 +42,13 @@ export function riseAt(i: number, n: number, time: number): { y: number; size: n
   return { y: u * 0.62, size: Math.sin(Math.PI * u) ** 0.7, turn: time * 0.8 + i * 2.1 };
 }
 
+/** A find's own phase from where it lies (seconds, 0..17): two finds side by side never keep step, and a find and its taken copy always do. */
+export const phaseAt = (p: { x: number; z: number }): number => (((Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453) % 1 + 1) % 1) * 17;
+
 /** Poses a find on the ground at `time` (seconds). */
 export function poseGroundPickup(f: Figure, time: number): void {
   const p: Parts = (f.root.userData.loot ??= parts(f));
-  const t = time + ((f.root.id * 0.618) % 1) * 17; // its own phase
+  const t = time + (f.root.userData.lootPhase ??= phaseAt(f.root.position)); // its own phase, by where it first lies, so the copy drawn in as it is taken keeps step
   const surge = heave(t, 0.55);
   const lid = p['casket-lid'];
   if (lid) lid.o.rotation.x = lid.rx + 0.035 * Math.sin(t * 1.3) - 0.16 * surge; // breathes on its hinge, and is thrown back as the light surges
