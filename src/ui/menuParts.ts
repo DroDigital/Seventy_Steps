@@ -81,13 +81,15 @@ export const CSS = `
 [data-menu] .sanctuary-inspector{position:sticky;top:2px;padding:6px 4px 6px 22px;border-left:1px solid;border-image:linear-gradient(180deg,transparent,${ACCENT}33 18%,${ACCENT}33 82%,transparent) 1}
 [data-menu] .stat-bar{position:relative;height:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}
 [data-menu] .stat-bar i{position:absolute;top:0;bottom:0;left:0;display:block;transition:width .24s cubic-bezier(.16,.84,.3,1)}
-[data-menu] .sanctuary-astrolabe{position:absolute;left:0;right:0;top:18px;display:flex;justify-content:center;pointer-events:none;opacity:.16}
-[data-menu] .sanctuary-astrolabe svg{display:block;animation:menu-astro-spin 72s linear infinite}
+[data-menu] .sanctuary-astrolabe{position:absolute;left:0;right:0;top:18px;display:flex;justify-content:center;pointer-events:none;opacity:.19}
+[data-menu] .sanctuary-astrolabe svg{display:block}
+[data-menu] .sanctuary-astrolabe .astro-spin{transform-origin:0 0;animation:menu-astro-spin 72s linear infinite}
+[data-menu] .sanctuary-astrolabe .astro-spin-rev{transform-origin:0 0;animation:menu-astro-spin 108s linear infinite reverse}
 [data-menu] .sub-row-flex{display:flex;align-items:center;gap:8px}
 [data-menu] .ach-row{padding:8px 12px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}26 16%,${ACCENT}26 84%,transparent) 1}
 @keyframes menu-astro-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media (max-width:740px){[data-menu] .pause-stage{justify-content:center}[data-menu] .pause-left{width:min(340px,88vw)}[data-menu] .pause-ledger{display:none}[data-menu] .sanctuary-split{grid-template-columns:1fr;gap:14px}[data-menu] .sanctuary-inspector{position:static;padding:12px 4px 2px;border-left:none;border-top:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}33 16%,${ACCENT}33 84%,transparent) 1}}
-@media (prefers-reduced-motion:reduce){[data-menu] .sanctuary-astrolabe svg{animation:none}[data-menu] button{transition:none}}
+@media (prefers-reduced-motion:reduce){[data-menu] .sanctuary-astrolabe .astro-spin,[data-menu] .sanctuary-astrolabe .astro-spin-rev{animation:none}[data-menu] button{transition:none}}
 [data-menu] label{display:flex;gap:12px;align-items:center;margin:0;padding:7px 14px 7px 30px;border-top:1px solid transparent;border-bottom:1px solid transparent;transition:background .15s,border-color .15s}
 [data-menu] label>span:first-child{min-width:14ch;text-align:left}
 [data-menu] label>span:last-child{min-width:7ch;text-align:right;font-weight:600;opacity:.92}

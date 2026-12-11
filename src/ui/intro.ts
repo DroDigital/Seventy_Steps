@@ -151,7 +151,7 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
       const again = stage !== null; // drawn again (the player took up the other device: its buttons are named): the card stays where it is in its reading
       // A stage of one height for every card, so nothing moves as they change: the heading always where it was.
       p.style.overflow = 'visible'; // the panel's box must not cut the ash off: its edge was seen in the drift
-      const astro = el(p, 'div', '', 'top:50%;margin-top:-108px;opacity:.095');
+      const astro = el(p, 'div', '', 'top:50%;margin-top:-108px;opacity:.13');
       astro.className = 'sanctuary-astrolabe';
       astro.innerHTML = elderAstrolabeSvg(216);
       const topRule = el(p, 'div', '', 'display:flex;align-items:center;gap:10px;margin:0 12px 22px;opacity:.68');

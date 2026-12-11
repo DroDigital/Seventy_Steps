@@ -160,9 +160,10 @@ function leave(layer: HTMLElement, panel: HTMLElement): HTMLElement {
     copy.scrollLeft = original[i].scrollLeft;
     copy.scrollTop = original[i].scrollTop;
   });
-  // Freeze spinning astrolabe watermark at its current rotation so the fading ghost does not snap back to 0deg.
-  const srcAstro = panel.querySelectorAll<SVGElement>('.sanctuary-astrolabe svg');
-  ghost.querySelectorAll<SVGElement>('.sanctuary-astrolabe svg').forEach((copy, i) => {
+  // Freeze spinning astrolabe rings at their current rotation so the fading ghost does not snap back to 0deg.
+  const astroSel = '.sanctuary-astrolabe .astro-spin, .sanctuary-astrolabe .astro-spin-rev';
+  const srcAstro = panel.querySelectorAll<SVGElement>(astroSel);
+  ghost.querySelectorAll<SVGElement>(astroSel).forEach((copy, i) => {
     if (srcAstro[i]) [copy.style.animation, copy.style.transform] = ['none', getComputedStyle(srcAstro[i]).transform];
   });
   return ghost;
