@@ -1,7 +1,7 @@
 /**
  * The shortcuts' barred doors, drawn and moved (round 127: systems/shortcuts.ts, data/shortcutLooks.ts): each stands shut in its doorway
  * with its bar across it on the side it is opened from (a beam in iron brackets, a bolt in its keepers, or a lever on the wall beside a
- * slab), and does not open as a body nears, as the other doors do. Worked from beyond, the bar goes first (the beam lifted out and leant
+ * slab; a bolt is fixed to its leaf and goes with it), and does not open as a body nears, as the other doors do. Worked from beyond, the bar goes first (the beam lifted out and leant
  * against the wall, the bolt drawn back, the lever thrown down), then the leaves swing away from whoever opened it, or the slab sinks, and
  * there it stays. Tried from the wrong side, it shudders on its bar. A door is made only while the camera is near it. Render only.
  */
@@ -122,7 +122,7 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
     if (slab) v.leaves[1].visible = false;
     if (parts.frame) group.add(new THREE.Mesh(parts.frame, parts.solid));
     v.bar = barOf(look, s.width);
-    group.add(v.bar);
+    (look.bar === 'bolt' ? v.leaves[0] : group).add(v.bar); // a bolt is mounted on its leaf and swings away with it
     scene.add(group);
     v.group = group;
   };
@@ -164,9 +164,10 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
           audio.recipe(`door:${materialOf(v.look.door)}:open`, made.sound, { at: { x: v.s.x, y: v.s.y + 1.7, z: v.s.z }, range: RANGE, gain: DOOR_GAIN[materialOf(v.look.door)], vary: 0.5, fit: SHORTCUT.swingSeconds });
         }
         barPose(v.look, v.bar!, v.s.width, barK);
+        const [l, r] = v.leaves!;
+        if (v.look.bar === 'bolt') v.bar!.position.x -= l.position.x; // in its leaf's frame, not the doorway's
         const p = pose(v.look.door, ease(swingK), -1, v.s.height, v.s.width, time); // away from the side it was opened from
         const shudder = time - v.tried < SHAKE ? Math.sin((time - v.tried) * 70) * 0.025 * (1 - (time - v.tried) / SHAKE) : 0;
-        const [l, r] = v.leaves!;
         l.rotation.copy(p.left);
         r.rotation.copy(p.right);
         l.rotation.y += shudder;
