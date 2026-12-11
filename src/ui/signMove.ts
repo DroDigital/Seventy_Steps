@@ -12,8 +12,8 @@ import { WEAPONS, type WeaponId } from '../data/weapons';
 import { affordableMoves, movable, moveCost, moveLevels, moveShards } from '../systems/arms';
 import type { Game } from '../systems/components';
 import { price, resources } from './menuChips';
-import { elderAstrolabeSvg } from './menuFx';
 import { button, el, footer, heading, option, title, type Page } from './menuKit';
+import { MUTED } from './menuParts';
 
 const named = (g: Game, id: WeaponId): string => `${story(WEAPONS[id].name)} +${g.player.reinforced[id]}`;
 
@@ -24,10 +24,10 @@ const givers = (g: Game): WeaponId[] => g.player.arms.filter((from) => g.player.
 export function moveSection(panel: HTMLElement, g: Game, pick: (from: WeaponId) => void): void {
   const from = givers(g);
   if (!from.length) {
-    if (g.player.arms.length > 1) el(panel, 'div', t('move.none'), 'opacity:.56;font-style:italic;margin:10px 14px 0;font-size:13px');
+    if (g.player.arms.length > 1) el(panel, 'div', t('move.none'), `color:${MUTED};margin:12px 16px 0;font-size:13px`);
     return;
   }
-  heading(panel, t('move.heading')).style.margin = '12px 14px 4px';
+  heading(panel, t('move.heading')).style.margin = '16px 16px 8px';
   for (const id of from) button(panel, `${named(g, id)}  ›`, () => pick(id), true, t('move.giver'));
 }
 
@@ -37,10 +37,6 @@ export function movePage(g: Game, from: WeaponId, back: () => void): Page {
     back,
     wide: 700,
     build(p) {
-      const astro = el(p, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(120);
       title(p, t('move.title', { name: `${story(WEAPONS[from].name).toUpperCase()} +${g.player.reinforced[from]}` }));
       resources(p, [{ label: t('sign.echoesLabel'), value: g.player.echoes, hot: true }, { label: t('sign.stonesLabel'), value: g.player.stones }]);
       const left = (): void => (g.player.reinforced[from] > 0 && givers(g).includes(from) ? redraw() : back());
@@ -50,7 +46,7 @@ export function movePage(g: Game, from: WeaponId, back: () => void): Page {
         if (to === from) continue;
         const [now, full] = [g.player.reinforced[to], g.player.reinforced[to] >= REINFORCE.max];
         const label = `${story(WEAPONS[to].name)} +${now}${full ? t('move.full') : ''}`;
-        heading(p, label).style.margin = '14px 14px 4px';
+        heading(p, label).style.margin = '16px 16px 8px';
         for (const n of room > 1 ? [1, room] : room > 0 ? [1] : []) {
           const [cost, shards] = [moveCost(g, to, n), moveShards(g, from, to, n)]; // (2026-11-29: a level made past a fifth asks its shard)
           const ok = affordableMoves(g, from, to, n) === n;

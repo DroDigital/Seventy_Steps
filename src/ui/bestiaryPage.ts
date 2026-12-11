@@ -10,9 +10,8 @@ import { TIERS, type EntityDef } from '../data/schema';
 import { story, t } from '../core/i18n';
 import type { Game } from '../systems/components';
 import { GOLD } from './hudKit';
-import { elderAstrolabeSvg } from './menuFx';
 import { button, el, footer, heading, title, type Page } from './menuKit';
-import { ACCENT, INK } from './menuParts';
+import { BRIGHT, HAIRLINE, INK, MUTED } from './menuParts';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 
 /** The creatures beheld, in the order of the roster. */
@@ -35,13 +34,13 @@ function entryPage(e: EntityDef, back: () => void): Page {
     wide: 680,
     build(p) {
       title(p, story(e.name).toUpperCase());
-      el(p, 'div', t('beast.from', { kind: tierKind(e.tier), source: story(e.source) }), `color:${GOLD};font-size:11px;letter-spacing:2.4px;text-transform:uppercase;text-align:center;margin:-4px 0 16px`);
-      el(p, 'p', story(FIELD_NOTES[e.id] ?? ''), `font-size:15.5px;line-height:1.65;color:${INK}f0;margin:0 12px 12px`);
-      el(p, 'p', t(HABITS[e.behavior.archetype]), `font-size:14px;line-height:1.55;margin:0 12px 8px;color:${INK}c8`);
+      el(p, 'div', t('beast.from', { kind: tierKind(e.tier), source: story(e.source) }), `color:${GOLD};font-size:13px;letter-spacing:.03em;text-align:center;margin:-4px 0 16px`);
+      el(p, 'p', story(FIELD_NOTES[e.id] ?? ''), `font-size:15px;line-height:1.65;color:${BRIGHT};margin:0 16px 12px`);
+      el(p, 'p', t(HABITS[e.behavior.archetype]), `font-size:14px;line-height:1.55;margin:0 16px 8px;color:${INK}`);
       const weak = weaknessLine(e);
-      if (weak) el(p, 'p', weak, `font-size:14px;line-height:1.55;margin:0 12px 8px;color:${GOLD}`);
-      el(p, 'div', '', `height:1px;margin:12px 12px 10px;background:linear-gradient(90deg,transparent,${ACCENT}38 20%,${ACCENT}38 80%,transparent)`);
-      el(p, 'p', t('beast.metIn', { places: wherever(e) }), `font-size:12.5px;line-height:1.5;margin:0 12px 4px;color:${INK}96;font-style:italic`);
+      if (weak) el(p, 'p', weak, `font-size:14px;line-height:1.55;margin:0 16px 8px;color:${GOLD}`);
+      el(p, 'div', '', `height:1px;margin:12px 16px 12px;background:${HAIRLINE}`);
+      el(p, 'p', t('beast.metIn', { places: wherever(e) }), `font-size:13px;line-height:1.5;margin:0 16px 4px;color:${MUTED}`);
       footer(p, '', back);
     },
   };
@@ -53,14 +52,10 @@ export function bestiaryPage(g: Game, back: () => void, show: (p: Page) => void)
     wide: 780,
     build(p) {
       const seen = beheld(g);
-      const astro = el(p, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(120);
       title(p, t('beast.title'));
-      el(p, 'div', t('journal.beheld', { n: seen.length, of: ENTITIES.length }), `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;text-align:center;margin:-6px 0 10px`).dataset.pin = '';
+      el(p, 'div', t('journal.beheld', { n: seen.length, of: ENTITIES.length }), `color:${MUTED};font-size:12.5px;letter-spacing:.02em;text-align:center;margin:-4px 0 12px`).dataset.pin = '';
       if (!seen.length) {
-        el(p, 'div', t('beast.nothing'), `color:${INK}9e;font-style:italic;line-height:1.55;text-align:center;padding:24px 14px`);
+        el(p, 'div', t('beast.nothing'), `color:${MUTED};line-height:1.55;text-align:center;padding:24px 16px`);
         footer(p, '', back);
         return;
       }
@@ -70,7 +65,7 @@ export function bestiaryPage(g: Game, back: () => void, show: (p: Page) => void)
       for (const tier of TIERS) {
         const listForTier = seen.filter((e) => e.tier === tier);
         if (!listForTier.length) continue;
-        heading(list, `${t(TIER_NAMES[tier])} · ${listForTier.length}`).style.margin = '12px 0 4px';
+        heading(list, `${t(TIER_NAMES[tier])} · ${listForTier.length}`).style.margin = '16px 0 8px';
         for (const e of listForTier) {
           const b = button(list, story(e.name), () => show(entryPage(e, () => show(page))));
           tagInspect(b, creatureSpec(e));

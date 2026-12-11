@@ -34,12 +34,12 @@ interface Slot {
 
 export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
   const slots: Slot[] = Array.from({ length: FOE_BARS.max }, () => {
-    const root = el('position:absolute;min-width:78px;transform:translateX(-50%);text-align:center;display:none;font-size:10.5px;letter-spacing:.7px;text-shadow:0 1px 2px #000,0 0 4px #000', '', parent); // as wide as its name, about its middle (round 32: a long name ran off to the right of its bar)
-    const name = el('white-space:nowrap;overflow:visible;color:#ebe3d0;opacity:.9', '', root);
-    const frame = el('position:relative;height:5px;margin-top:2px;border:1px solid rgba(168,147,95,.55);background:#07060be6;box-shadow:0 1px 4px #000c', '', root); // five pixels, brass-trimmed to match player vials
+    const root = el('position:absolute;min-width:80px;transform:translateX(-50%);text-align:center;display:none;font-size:12px;letter-spacing:.02em;text-shadow:0 1px 2px #000,0 0 4px #000', '', parent); // as wide as its name, about its middle
+    const name = el('white-space:nowrap;overflow:visible;color:#ece9e2', '', root);
+    const frame = el('position:relative;height:4px;margin-top:4px;border:1px solid rgba(168,147,95,.55);background:#07060be6;box-shadow:0 1px 3px rgba(0,0,0,.78)', '', root);
     const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.48)', '', frame);
     const fill = el(`position:relative;height:100%;background:linear-gradient(180deg,#d15748,${BLOOD})`, '', frame);
-    const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:5px;font-size:12px;letter-spacing:.3px;color:${BONE};white-space:nowrap`, '', root);
+    const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:6px;font-size:12px;letter-spacing:0;color:${BONE};white-space:nowrap;font-variant-numeric:lining-nums tabular-nums`, '', root);
     return { root, name, sum, chip, fill };
   });
   const v = new Vector3();

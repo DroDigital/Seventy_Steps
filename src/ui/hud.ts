@@ -276,9 +276,8 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(promptMain, mainText);
       setText(promptCall, callText);
       setStyle(promptCall, 'display', callText ? 'inline-block' : 'none');
-      if (callText) setStyle(promptCall, 'opacity', (0.68 + 0.28 * Math.sin(now / 520)).toFixed(2));
       const showPrompt = mainText !== '';
-      setStyle(prompt, 'opacity', showPrompt ? '0.92' : '0');
+      setStyle(prompt, 'opacity', showPrompt ? '0.94' : '0');
       prompt.style.transform = showPrompt ? 'translate(-50%,0)' : 'translate(-50%,4px)';
       bosses.update();
       foes.update(camera, canvas);

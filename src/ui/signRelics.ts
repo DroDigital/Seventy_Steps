@@ -10,8 +10,8 @@ import type { Game } from '../systems/components';
 import { clearNew } from '../systems/finds';
 import { owned, relicEffects, slotsOf, wear } from '../systems/relics';
 import { chips } from './menuChips';
-import { elderAstrolabeSvg } from './menuFx';
 import { button, el, footer, heading, title, type Page } from './menuKit';
+import { MUTED } from './menuParts';
 import { relicGlyph } from './relicGlyphs';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 
@@ -48,8 +48,8 @@ export function relicsTab(panel: HTMLElement, g: Game, pick: (slot: number) => v
     }
   });
   const kept = found.filter((id) => !slots.includes(id));
-  if (kept.length) el(panel, 'div', t('relic.kept', { list: kept.map((id) => story(RELICS[id].name)).join(', ') }), 'opacity:.66;font-size:12.5px;line-height:1.5;padding:8px 14px 0');
-  if (!found.length) el(panel, 'div', t('relic.none'), 'opacity:.66;font-style:italic;padding:8px 14px 0;font-size:13px');
+  if (kept.length) el(panel, 'div', t('relic.kept', { list: kept.map((id) => story(RELICS[id].name)).join(', ') }), `color:${MUTED};font-size:13px;line-height:1.5;padding:8px 16px 0`);
+  if (!found.length) el(panel, 'div', t('relic.none'), `color:${MUTED};padding:8px 16px 0;font-size:13px`);
 }
 
 /** The page for one slot: nothing, or any relic found, paired with a live Relic Inspector. */
@@ -58,10 +58,6 @@ export function slotPage(g: Game, slot: number, back: () => void): Page {
     back,
     wide: 760,
     build(p) {
-      const astro = el(p, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(120);
       const kicker = t('relic.title', { n: NUMERALS[slot]! });
       title(p, kicker);
       const split = el(p, 'div');

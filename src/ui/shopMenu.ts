@@ -9,7 +9,6 @@ import type { Game } from '../systems/components';
 import { buy, canBuy, carried, grantOf, hasRoom, priceOf, stockLeft } from '../systems/trade';
 import { fill } from './glyphs';
 import { chips, price, resources } from './menuChips';
-import { elderAstrolabeSvg } from './menuFx';
 import { createScreen, el, footer, option, title, type Page } from './menuKit';
 import { BAR_COLOR, createInspector, tagInspect, type InspectSpec } from './signInspector';
 
@@ -40,10 +39,6 @@ export function createShopMenu(g: Game): ShopMenu {
       wide: 780,
       back: () => screen.close(),
       build(panel) {
-        const astro = el(panel, 'div');
-        astro.className = 'sanctuary-astrolabe';
-        astro.dataset.pin = '';
-        astro.innerHTML = elderAstrolabeSvg(120);
         title(panel, story(name).toUpperCase());
         resources(panel, [{ label: t('sign.echoesLabel'), value: g.player.echoes, hot: true }]);
         const split = el(panel, 'div');

@@ -16,8 +16,8 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** Strips a leading article for compact mouse keycap labels ('the mouse' → 'Mouse'). */
 const shortMouse = (s: string): string => cap(s.replace(/^(the|die|la|el)\s+/i, ''));
 
-/** Shared architectural 1928 brass-rimmed obsidian keycap styling across tip card and interact prompt. */
-export const HUD_KEYCAP_CSS = `display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:20px;padding:1px 7px;border:1px solid rgba(217,208,184,.42);border-radius:2px;background:rgba(8,7,13,.74);box-shadow:inset 0 1px 0 rgba(255,250,235,.16),0 1px 3px rgba(0,0,0,.78);color:#efe8d8;font-size:11px;letter-spacing:.55px;text-align:center;line-height:1.42`;
+/** Shared architectural 1928 brass-rimmed obsidian keycap styling across tip card, interact prompt, and map hints. */
+export const HUD_KEYCAP_CSS = `display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:24px;padding:2px 8px;border:1px solid rgba(236,233,226,.28);border-radius:4px;background:rgba(14,13,18,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.7);color:#ece9e2;font-size:12px;letter-spacing:.02em;text-align:center;line-height:1.35`;
 
 function mouseIcon(): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
@@ -56,11 +56,11 @@ export interface TipCard {
 }
 
 export function createTipCard(parent: HTMLElement): TipCard {
-  const card = el('position:absolute;left:18px;bottom:50px;min-width:190px;max-width:320px;padding:4px 0 4px 12px;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s', '', parent);
-  el(`position:absolute;left:0;top:6%;bottom:6%;width:1px;background:linear-gradient(180deg,transparent,${GOLD}99 24%,${GOLD}99 76%,transparent)`, '', card);
+  const card = el('position:absolute;left:16px;bottom:48px;min-width:192px;max-width:320px;padding:4px 0 4px 12px;opacity:0;transform:translateY(6px);transition:opacity 240ms cubic-bezier(0.22,1,0.36,1),transform 240ms cubic-bezier(0.22,1,0.36,1)', '', parent);
+  el(`position:absolute;left:0;top:4px;bottom:4px;width:1px;background:linear-gradient(180deg,transparent,${GOLD}88 24%,${GOLD}88 76%,transparent)`, '', card);
   card.setAttribute('role', 'status');
   card.setAttribute('aria-live', 'polite');
-  const head = el(`font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:${GOLD};margin-bottom:6px;-webkit-text-stroke:.18px currentColor`, '', card);
+  const head = el(`font-size:12px;letter-spacing:.04em;color:${GOLD};margin-bottom:8px`, '', card);
   const list = el('', '', card);
   let drawn = '';
   return {
@@ -74,7 +74,7 @@ export function createTipCard(parent: HTMLElement): TipCard {
       list.textContent = '';
       TIP_ROWS[view.id].forEach((row, i) => {
         const done = view.rows[i];
-        const line = el(`display:flex;align-items:center;gap:9px;margin-top:4px;opacity:${done ? '.5' : '1'};transition:opacity .3s`, '', list);
+        const line = el(`display:flex;align-items:center;gap:8px;margin-top:4px;opacity:${done ? '.5' : '1'};transition:opacity 180ms cubic-bezier(0.22,1,0.36,1)`, '', list);
         const capEl = el(`flex:none;${HUD_KEYCAP_CSS}`, '', line);
         if (row.act === 'look' && deviceInUse() !== 'pad') {
           capEl.append(mouseIcon(), document.createTextNode(shortMouse(glyph(row.act))));

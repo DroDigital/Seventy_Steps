@@ -131,7 +131,6 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
       } else if (jolt > 0 || jolted || strained) {
         frame.style.transform = jolt > 0 ? `translateX(${Math.round(Math.sin(now / 11) * 3 * jolt)}px)` : '';
         frame.style.borderColor = jolt > 0 ? MAGENTA : strained ? `${BAND_COLOURS[m.band]}cc` : `${BONE}55`;
-        frame.style.boxShadow = jolt > 0 ? `0 0 ${Math.round(9 * jolt)}px ${MAGENTA}` : strained ? `0 0 7px ${BAND_COLOURS[m.band]}55` : '';
         jolted = jolt > 0 || strained;
       }
       setText(bandName, t(`mind.${m.band}` as Key));
@@ -146,7 +145,7 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
       setText(laudName, idx > 0 ? fullLaud.slice(0, idx).trim() : fullLaud);
       setText(laudNum, idx > 0 ? fullLaud.slice(idx) : '');
       setStyle(laudWrap, 'color', call ? '#eb92c0' : BONE);
-      setStyle(laudWrap, 'opacity', call ? (0.86 + 0.14 * Math.sin(now / 280)).toFixed(2) : '0.86');
+      setStyle(laudWrap, 'opacity', call ? '1' : '0.88');
     },
   };
 }

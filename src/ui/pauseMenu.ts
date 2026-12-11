@@ -12,7 +12,7 @@ import { creditsPage } from './credits';
 import { price } from './menuChips';
 import { staggerReveal } from './menuFx';
 import { button, createScreen, el, footer, menuOpen, onPadStart, title, type Page } from './menuKit';
-import { ACCENT, BRIGHT } from './menuParts';
+import { BRIGHT } from './menuParts';
 import { saveNow } from './autosave';
 import { desktop } from './desktop';
 import { settingsPage } from './menuPages';
@@ -110,11 +110,11 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
       left.className = 'pause-left';
 
       // Left-anchored title directly crowning the navigation rail
-      const head = el(left, 'div', '', 'margin:0 0 22px 14px');
-      el(head, 'div', t('pause.title'), `font-size:26px;letter-spacing:8px;color:${BRIGHT};-webkit-text-stroke:.32px currentColor;text-shadow:0 1px 4px #000c,0 0 22px ${ACCENT}44`);
-      const rule = el(head, 'div', '', 'display:flex;align-items:center;gap:8px;margin-top:9px;width:214px');
-      el(rule, 'span', '', `width:5px;height:5px;transform:rotate(45deg);border:1px solid ${ACCENT}`);
-      el(rule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,${ACCENT}88,transparent)`);
+      const head = el(left, 'div', '', 'margin:0 0 24px 16px');
+      el(head, 'div', t('pause.title'), `font-size:24px;letter-spacing:.22em;color:${BRIGHT};text-shadow:0 1px 3px rgba(0,0,0,.75)`);
+      const rule = el(head, 'div', '', 'display:flex;align-items:center;gap:8px;margin-top:8px;width:216px');
+      el(rule, 'span', '', `width:5px;height:5px;transform:rotate(45deg);border:1px solid rgba(144,120,189,.65)`);
+      el(rule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,rgba(236,233,226,.22),transparent)`);
 
       const list = el(left, 'div');
       list.className = 'pause-rail';
@@ -127,27 +127,27 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
 
       add(button(list, t('pause.resume'), resume), 'primary');
       const gap = (h = 16): void => void el(list, 'div', '', `height:${h}px`);
-      gap(18);
+      gap(16);
       if (o.map) add(button(list, t('pause.map'), () => [screen.close(true), o.map!()]));
       if (o.journal) add(button(list, t('pause.journal'), () => openSub(o.journal!(() => screen.show(main), openSub))));
       if (o.arms) {
         const b = add(button(list, t('pause.arms'), () => openSub(o.arms!(() => screen.show(main), openSub))));
         const n = o.news?.() ?? 0;
-        if (n > 0) el(b, 'span', `${n} ${t('pause.new')}`).className = 'new-dot';
+        if (n > 0) el(b, 'span', `${n} ${t('pause.new').toLowerCase()}`).className = 'new-dot';
       }
       if (o.achievements) add(button(list, t('pause.achievements'), () => openSub(o.achievements!(() => screen.show(main)))));
       if (o.coop) add(button(list, t('pause.coop'), () => openSub(o.coop!(() => screen.show(main)))));
       gap(20);
       add(button(list, t('menu.settings'), () => openSub(settingsHere())), 'secondary');
       add(button(list, t('menu.credits'), () => openSub(creditsPage(() => screen.show(main)))), 'secondary');
-      gap(22);
+      gap(20);
       add(button(list, t('pause.quitTitle'), o.quit), 'exit');
       if (desktop) add(button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())), 'exit');
 
       const ledgerEl = renderPauseLedger(stage, snap);
       const animate = !screen.open || !onMain;
       onMain = true;
-      if (animate) staggerReveal([...rows, ledgerEl], screen.open ? 85 : 30, 26, 320);
+      if (animate) staggerReveal([...rows, ledgerEl], screen.open ? 60 : 24, 32, 300);
     },
   };
   const pause = (): void => {

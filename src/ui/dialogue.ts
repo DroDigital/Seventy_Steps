@@ -116,9 +116,9 @@ export function createDialogue(g: Game): Dialogue {
       back: leave,
       keys: (e) => void (advances(e.code) && !e.repeat && next()),
       build(p) {
-        el(p, 'div', story(name).toUpperCase(), `letter-spacing:3px;color:${BONE};${SHADOW}`);
-        el(p, 'div', story(title), `opacity:.55;font-size:11px;margin-bottom:8px;${SHADOW}`);
-        const para = el(p, 'div', '', `font-size:${captionSize(16)};line-height:1.55;min-height:3.1em;background:var(--caption-bg, transparent);padding:2px 6px;margin:0 -6px;border-radius:2px;${SHADOW}`);
+        el(p, 'div', story(name).toUpperCase(), `letter-spacing:.12em;color:${BONE};${SHADOW}`);
+        el(p, 'div', story(title), `color:#9e988c;font-size:12px;margin-bottom:8px;${SHADOW}`);
+        const para = el(p, 'div', '', `font-size:${captionSize(16)};line-height:1.55;min-height:3.1em;background:var(--caption-bg, transparent);padding:4px 8px;margin:0 -8px;border-radius:4px;${SHADOW}`);
         const shown = said;
         spans = words(story(lines[i])).map((w, k) => {
           if (k) para.append(' ');
@@ -127,8 +127,8 @@ export function createDialogue(g: Game): Dialogue {
           return s;
         });
         const last = i >= lines.length - 1;
-        const row = el(p, 'div', '', 'display:flex;justify-content:space-between;align-items:center;margin-top:6px');
-        el(row, 'div', `${i + 1} / ${lines.length}`, `opacity:.35;font-size:10px;${SHADOW}`);
+        const row = el(p, 'div', '', 'display:flex;justify-content:space-between;align-items:center;margin-top:8px');
+        el(row, 'div', `${i + 1} / ${lines.length}`, `color:#9e988c;font-size:12px;font-variant-numeric:lining-nums tabular-nums;${SHADOW}`);
         button(row, `${glyph('interact')} · ${last ? (shop ? t('talk.trade') : t('talk.leave')) : t('talk.goOn')}`, next).className = 'quiet';
       },
     };
@@ -149,9 +149,9 @@ export function createDialogue(g: Game): Dialogue {
         back: finish,
         keys: (e) => void (advances(e.code) && !e.repeat && finish()),
         build(p) {
-          el(p, 'div', t('talk.rumour'), 'letter-spacing:3px;margin-bottom:6px');
-          el(p, 'div', t('talk.from', { name: story(name) }), 'opacity:.55;font-size:11px;margin-bottom:14px');
-          el(p, 'p', story(rumor.text), `font-size:${captionSize(16)};line-height:1.6;margin:0 0 14px`);
+          el(p, 'div', t('talk.rumour'), 'letter-spacing:.12em;margin-bottom:4px');
+          el(p, 'div', t('talk.from', { name: story(name) }), 'color:#9e988c;font-size:12px;margin-bottom:16px');
+          el(p, 'p', story(rumor.text), `font-size:${captionSize(16)};line-height:1.6;margin:0 0 16px`);
           button(p, `${glyph('interact')} · ${t('talk.putAway')}`, finish);
         },
       });
@@ -204,9 +204,9 @@ export function documentPage(name: string, back: () => void, label = t('keys.bac
       if (!e.repeat) back(); // a repeat is a key still held (one down from before the page opened repeats too): it closes nothing
     },
     build(p) {
-      el(p, 'div', story(name).toUpperCase(), `letter-spacing:3px;color:${BONE};margin-bottom:4px`);
-      el(p, 'div', doc?.kind === 'tome' ? t('read.tome') : t('read.note'), 'opacity:.45;font-size:11px;margin-bottom:14px');
-      for (const para of doc?.text ?? []) el(p, 'p', story(para), `font-size:${captionSize(15)};line-height:1.6;margin:0 0 10px`); // (2026-12-08: a tome or a note ignored the caption size)
+      el(p, 'div', story(name).toUpperCase(), `letter-spacing:.12em;color:${BONE};margin-bottom:4px`);
+      el(p, 'div', doc?.kind === 'tome' ? t('read.tome') : t('read.note'), 'color:#9e988c;font-size:12px;margin-bottom:16px');
+      for (const para of doc?.text ?? []) el(p, 'p', story(para), `font-size:${captionSize(15)};line-height:1.6;margin:0 0 12px`); // (2026-12-08: a tome or a note ignored the caption size)
       button(p, label, back);
     },
   };

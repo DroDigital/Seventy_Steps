@@ -67,27 +67,27 @@ function drawDial(ctx: CanvasRenderingContext2D, yaw: number): void {
 
 /** `northUp`: whether Settings › Play › Minimap keeps north at the top. */
 export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, northUp: () => boolean = () => false): Minimap {
-  const frame = el(`position:absolute;right:18px;top:16px;width:${SIZE}px;height:${SIZE}px`, '', root);
+  const frame = el(`position:absolute;right:16px;top:16px;width:${SIZE}px;height:${SIZE}px`, '', root);
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [SIZE, SIZE];
-  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}b5;box-shadow:0 0 0 2px #050408e6,0 0 0 3px ${GOLD}36,0 6px 20px #000d;opacity:.96`;
+  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}a8;box-shadow:0 0 0 2px rgba(6,5,9,.9),0 6px 18px rgba(0,0,0,.78);opacity:.96`;
   frame.append(canvas);
   // N sits cleanly on the inner compass ring so it NEVER collides with the outer lunar watch arc below
-  const north = el(`position:absolute;left:50%;top:11px;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:rgba(7,6,11,.78);transform:translate(-50%,-50%);font-size:10px;color:#e5cf94;text-shadow:0 0 4px #000,0 1px 2px #000;-webkit-text-stroke:.2px currentColor;pointer-events:none`, 'N', frame);
+  const north = el(`position:absolute;left:50%;top:11px;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:rgba(7,6,11,.82);transform:translate(-50%,-50%);font-size:11px;color:#e5cf94;text-shadow:0 1px 2px #000;pointer-events:none`, 'N', frame);
   // The night's clock integrated as a delicate lunar arc clearly separated below the outer brass bezel
-  const arcPad = 18;
+  const arcPad = 16;
   const arcSize = SIZE + arcPad * 2;
-  const arcR = SIZE / 2 + 10.5;
+  const arcR = SIZE / 2 + 10;
   const [a0, a1] = [Math.PI * 0.78, Math.PI * 0.22];
   const arcWrap = el(`position:absolute;left:${-arcPad}px;top:${-arcPad}px;width:${arcSize}px;height:${arcSize}px;pointer-events:none`, '', frame);
   const [c0, sx, sy, ex, ey] = [arcSize / 2, arcSize / 2 + Math.cos(a0) * arcR, arcSize / 2 + Math.sin(a0) * arcR, arcSize / 2 + Math.cos(a1) * arcR, arcSize / 2 + Math.sin(a1) * arcR];
   arcWrap.innerHTML = `<svg width="${arcSize}" height="${arcSize}" viewBox="0 0 ${arcSize} ${arcSize}" fill="none">
-    <path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${arcR},${arcR} 0 0,0 ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="${GOLD}" stroke-opacity=".46" stroke-width="1" stroke-linecap="round"/>
-    <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.5" fill="${GOLD}" fill-opacity=".6"/>
-    <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="1.5" fill="${GOLD}" fill-opacity=".6"/>
+    <path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${arcR},${arcR} 0 0,0 ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="${GOLD}" stroke-opacity=".44" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.5" fill="${GOLD}" fill-opacity=".55"/>
+    <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="1.5" fill="${GOLD}" fill-opacity=".55"/>
   </svg>`;
-  const moon = el('position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f2ebda;box-shadow:inset -3px -1px 0 0 #0a0910,0 0 8px rgba(242,235,218,.7);opacity:.94', '', arcWrap);
-  const hour = el(`position:absolute;left:-14px;right:-14px;top:${SIZE + 18}px;padding:2px 0;text-align:center;font-size:10.5px;letter-spacing:2px;color:${BONE};opacity:.9;-webkit-text-stroke:.16px currentColor`, '', frame);
+  const moon = el('position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f2ebda;box-shadow:inset -3px -1px 0 0 #0a0910;opacity:.94', '', arcWrap);
+  const hour = el(`position:absolute;left:-16px;right:-16px;top:${SIZE + 16}px;padding:2px 0;text-align:center;font-size:12px;letter-spacing:.04em;color:${BONE}`, '', frame);
   const ctx = canvas.getContext('2d')!;
   let tick = 0;
   if (!g.overworld) frame.style.display = 'none';

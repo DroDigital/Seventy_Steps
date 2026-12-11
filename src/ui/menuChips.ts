@@ -5,7 +5,7 @@
  * lit. The Elder Sign's tabs, the relics, the arms and the merchant's wares all say their numbers this way.
  */
 
-import { ACCENT, BRIGHT, INK, el } from './menuParts';
+import { ACCENT, BRIGHT, INK, MUTED, el } from './menuParts';
 import { animateCount } from './menuFx';
 
 export interface Chip {
@@ -16,7 +16,7 @@ export interface Chip {
 /** A row of figures under a choice's name (or, with `style`, on a line of its own). */
 export function chips(parent: HTMLElement, list: readonly Chip[], style = ''): void {
   if (!list.length) return;
-  const row = el(parent, 'span', '', parent.tagName === 'BUTTON' ? '' : `display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;${style}`); // (a choice's own row is the style sheet's)
+  const row = el(parent, 'span', '', parent.tagName === 'BUTTON' ? '' : `display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px;${style}`); // (a choice's own row is the style sheet's)
   row.className = 'chips';
   for (const c of list) el(row, 'span', c.text).className = c.tone ?? '';
 }
@@ -40,13 +40,13 @@ const lastValues = new WeakMap<HTMLElement, Map<string, number>>();
 export function resources(panel: HTMLElement, list: readonly Resource[], lead = ''): HTMLElement {
   const prev = lastValues.get(panel) ?? new Map<string, number>();
   lastValues.set(panel, prev);
-  const row = el(panel, 'div', '', 'display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:2px 22px;margin:-6px 0 12px');
+  const row = el(panel, 'div', '', 'display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 24px;margin:-4px 0 12px');
   row.dataset.pin = '';
-  if (lead) el(row, 'span', lead, `font-size:10.5px;font-weight:600;letter-spacing:2.2px;color:${ACCENT}`);
+  if (lead) el(row, 'span', lead, `font-size:12px;letter-spacing:.04em;color:${MUTED}`);
   for (const r of list) {
-    const one = el(row, 'span', '', `white-space:nowrap;${r.hot ? '' : 'opacity:.84'}`);
-    el(one, 'span', r.label, `margin-right:7px;font-size:10.5px;font-weight:600;letter-spacing:1.8px;color:${r.hot ? ACCENT : INK}`);
-    const val = el(one, 'span', String(r.value), `font-size:${r.hot ? 17.5 : 15.5}px;font-weight:600;letter-spacing:.4px;color:${r.hot ? BRIGHT : INK};font-variant-numeric:lining-nums tabular-nums;${r.hot ? `border-bottom:1px solid ${ACCENT};text-shadow:0 0 10px ${ACCENT}66` : ''}`);
+    const one = el(row, 'span', '', 'white-space:nowrap');
+    el(one, 'span', r.label, `margin-right:8px;font-size:12px;letter-spacing:.02em;color:${r.hot ? ACCENT : MUTED}`);
+    const val = el(one, 'span', String(r.value), `font-size:${r.hot ? 18 : 15}px;color:${r.hot ? BRIGHT : INK};font-variant-numeric:lining-nums tabular-nums;${r.hot ? `border-bottom:1px solid ${ACCENT};padding-bottom:1px` : ''}`);
     if (typeof r.value === 'number') {
       const prior = prev.get(r.label);
       if (prior !== undefined && prior !== r.value) animateCount(val, prior, r.value);

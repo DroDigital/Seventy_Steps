@@ -28,6 +28,8 @@ interface IrisPalette {
   shadow: string;
 }
 
+const CLASP_SHADOW = 'drop-shadow(0 1px 2px rgba(0,0,0,.85))';
+
 const IRIS: Record<'calm' | 'wounded' | 'fractured' | 'crit' | 'eldritch', IrisPalette> = {
   calm: {
     hi: '#f4e3b8',
@@ -35,7 +37,7 @@ const IRIS: Record<'calm' | 'wounded' | 'fractured' | 'crit' | 'eldritch', IrisP
     lo: '#4e3e1f',
     ring: GOLD,
     crack: 'rgba(232,174,218,.78)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 3px 6px rgba(0,0,0,.84))',
+    shadow: CLASP_SHADOW,
   },
   wounded: {
     hi: '#f4c89a',
@@ -43,7 +45,7 @@ const IRIS: Record<'calm' | 'wounded' | 'fractured' | 'crit' | 'eldritch', IrisP
     lo: '#5b2e18',
     ring: '#c88352',
     crack: 'rgba(224,148,118,.76)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 2px 6px rgba(130,52,32,.46))',
+    shadow: CLASP_SHADOW,
   },
   fractured: {
     hi: '#e4c4ff',
@@ -51,7 +53,7 @@ const IRIS: Record<'calm' | 'wounded' | 'fractured' | 'crit' | 'eldritch', IrisP
     lo: '#4b256e',
     ring: '#b47ce4',
     crack: 'rgba(218,176,250,.82)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 0 7px rgba(164,106,214,.52))',
+    shadow: CLASP_SHADOW,
   },
   crit: {
     hi: '#ffbaa6',
@@ -59,7 +61,7 @@ const IRIS: Record<'calm' | 'wounded' | 'fractured' | 'crit' | 'eldritch', IrisP
     lo: '#631812',
     ring: '#e65f4c',
     crack: 'rgba(244,142,124,.84)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 0 8px rgba(226,82,64,.66))',
+    shadow: CLASP_SHADOW,
   },
   eldritch: {
     hi: '#ffc2e4',
@@ -67,7 +69,7 @@ const IRIS: Record<'calm' | 'wounded' | 'fractured' | 'crit' | 'eldritch', IrisP
     lo: '#601b42',
     ring: '#e268aa',
     crack: 'rgba(248,162,216,.92)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 0 8px rgba(214,84,154,.68))',
+    shadow: CLASP_SHADOW,
   },
 };
 

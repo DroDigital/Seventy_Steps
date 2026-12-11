@@ -19,7 +19,7 @@ import { levelGain } from './levelGains';
 import { BLOOD, GOLD, LEAF } from './hudKit';
 import { chips, type Chip } from './menuChips';
 import { reducedMotion } from './menuFx';
-import { ACCENT, BAD, BRIGHT, GOOD, INK, el } from './menuParts';
+import { ACCENT, BAD, BRIGHT, GOOD, INK, MUTED, el } from './menuParts';
 
 export interface InspectBar {
   label: string;
@@ -133,25 +133,25 @@ export function createInspector(parent: HTMLElement, list: HTMLElement, fallback
     if (spec === current) return;
     current = spec;
     pane.replaceChildren();
-    el(pane, 'div', spec.kicker, `font-size:11px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:${ACCENT}`);
-    el(pane, 'div', spec.title, `font-size:18px;font-weight:600;letter-spacing:.6px;color:${BRIGHT};margin-top:4px`);
-    if (spec.subtitle) el(pane, 'div', spec.subtitle, `font-size:12.5px;font-weight:600;color:${GOLD};opacity:.9;margin-top:2px`);
+    el(pane, 'div', spec.kicker, `font-size:12px;letter-spacing:.03em;color:${MUTED}`);
+    el(pane, 'div', spec.title, `font-size:18px;letter-spacing:.01em;color:${BRIGHT};margin-top:4px`);
+    if (spec.subtitle) el(pane, 'div', spec.subtitle, `font-size:13px;color:${GOLD};margin-top:4px`);
 
     if (spec.bars?.length) {
-      const barsBox = el(pane, 'div', '', 'margin-top:14px;display:flex;flex-direction:column;gap:11px');
+      const barsBox = el(pane, 'div', '', 'margin-top:16px;display:flex;flex-direction:column;gap:12px');
       for (const b of spec.bars) {
         const row = el(barsBox, 'div');
-        const head = el(row, 'div', '', 'display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;letter-spacing:.6px;font-variant-numeric:lining-nums tabular-nums');
-        el(head, 'span', b.label, `color:${INK}c2;text-transform:uppercase;font-weight:600;letter-spacing:1.4px;font-size:10.5px`);
+        const head = el(row, 'div', '', 'display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-variant-numeric:lining-nums tabular-nums');
+        el(head, 'span', b.label, `color:${MUTED};letter-spacing:.02em`);
         const nums = el(head, 'span');
         const suf = b.suffix ?? '';
         const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(1));
         const delta = Math.round((b.after - b.before) * 10) / 10;
-        el(nums, 'span', `${fmt(b.before)}${suf}`, `color:${INK}cc;font-weight:600`);
+        el(nums, 'span', `${fmt(b.before)}${suf}`, `color:${INK}`);
         if (delta !== 0) {
-          el(nums, 'span', ' → ', 'opacity:.55');
-          el(nums, 'span', `${fmt(b.after)}${suf}`, `color:${BRIGHT};font-weight:600`);
-          el(nums, 'span', ` (${delta > 0 ? '+' : ''}${fmt(delta)}${suf})`, `color:${delta > 0 ? GOOD : BAD};font-weight:600`);
+          el(nums, 'span', ' → ', `color:${MUTED}`);
+          el(nums, 'span', `${fmt(b.after)}${suf}`, `color:${BRIGHT}`);
+          el(nums, 'span', ` (${delta > 0 ? '+' : ''}${fmt(delta)}${suf})`, `color:${delta > 0 ? GOOD : BAD}`);
         }
         const track = el(row, 'div');
         track.className = 'stat-bar';
@@ -167,11 +167,11 @@ export function createInspector(parent: HTMLElement, list: HTMLElement, fallback
     }
 
     if (spec.chips?.length) chips(pane, spec.chips, 'margin-top:12px;gap:4px 12px');
-    if (spec.note) el(pane, 'div', spec.note, `margin-top:14px;font-size:13px;font-style:italic;line-height:1.55;white-space:pre-line;color:${INK}c8`);
-    if (spec.warning) el(pane, 'div', spec.warning, `margin-top:10px;padding-top:8px;border-top:1px solid ${BAD}44;font-size:12.5px;font-weight:600;line-height:1.48;color:${BAD}`);
+    if (spec.note) el(pane, 'div', spec.note, `margin-top:16px;font-size:13.5px;line-height:1.55;white-space:pre-line;color:${INK}`);
+    if (spec.warning) el(pane, 'div', spec.warning, `margin-top:12px;padding-top:8px;border-top:1px solid rgba(226,127,112,.35);font-size:13px;line-height:1.48;color:${BAD}`);
 
     if (!reducedMotion() && typeof pane.animate === 'function') {
-      pane.animate([{ opacity: 0.45, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out' });
+      pane.animate([{ opacity: 0.45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.22,1,0.36,1)' });
     }
   };
 

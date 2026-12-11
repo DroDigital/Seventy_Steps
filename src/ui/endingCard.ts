@@ -27,10 +27,10 @@ import { bossesSlain, playTime } from '../systems/tally';
 import { placesOf } from '../world/namedPlaces';
 import type { Music } from '../render/audio/music';
 import { creditsPage } from './credits';
-import { BONE, el, SERIF } from './hudKit';
+import { el, SERIF } from './hudKit';
 import { button, createScreen, heading, type Page } from './menuKit';
 
-const BUTTON = `display:inline-block;width:auto;text-align:center;margin:28px 10px 0;padding:6px 16px;font:14px ${SERIF};letter-spacing:2px;color:${BONE};background:#141416;border:1px solid ${BONE}55;cursor:pointer`;
+const BUTTON = `display:inline-block;width:auto;text-align:center;margin:24px 8px 0;padding:8px 16px;font:14px ${SERIF};letter-spacing:.04em;color:#ece9e2;background:#161519;border:1px solid rgba(236,233,226,.22);border-radius:4px;cursor:pointer`;
 
 /** One of the card's boxed choices: the lozenge that marks the one chosen stands out in the padding (it stood on the first letter). */
 const boxed = (b: HTMLButtonElement): HTMLButtonElement => ((b.style.cssText = BUTTON), (b.dataset.chip = ''), b);
@@ -132,8 +132,8 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     const capped = g.player.cycle >= NEW_GAME_PLUS.most;
     const choice = (parent: HTMLElement, label: string, detail: string, next: Page, prominent = false): void => {
       const b = boxed(button(parent, label, () => screen.show(next)));
-      b.style.cssText = `display:block;box-sizing:border-box;width:min(100%,500px);margin:8px auto 0;padding:8px 18px;text-align:left;white-space:normal;font:15px/1.3 ${SERIF};letter-spacing:1px;color:${BONE};background:${prominent ? '#29221c' : '#141416'};border:1px solid ${prominent ? BONE + 'aa' : BONE + '55'};cursor:pointer`;
-      el('display:block;margin-top:3px;font-size:12px;letter-spacing:0;line-height:1.35;opacity:.72', detail, b);
+      b.style.cssText = `display:block;box-sizing:border-box;width:min(100%,500px);margin:8px auto 0;padding:8px 16px;text-align:left;white-space:normal;font:15px/1.35 ${SERIF};letter-spacing:.02em;color:#ece9e2;background:${prominent ? '#1f1c24' : '#141317'};border:1px solid ${prominent ? 'rgba(144,120,189,.65)' : 'rgba(236,233,226,.18)'};border-radius:4px;cursor:pointer`;
+      el('display:block;margin-top:4px;font-size:13px;letter-spacing:0;line-height:1.4;color:#9e988c', detail, b);
     };
     /** Every outcome is confirmed on its own page; returning or cancelling does not take the action. */
     const confirmation = (title: string, details: readonly string[], label: string, act: () => string | void): Page => {
@@ -142,8 +142,8 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
         back: () => screen.show(end),
         build(panel) {
           heading(panel, title);
-          for (const line of details) el('opacity:.8;margin:12px auto;max-width:520px;font-size:14px;line-height:1.55', line, panel);
-          if (error) el('color:#e6bdb3;margin:12px auto;max-width:520px;font-size:14px;line-height:1.5', error, panel);
+          for (const line of details) el('color:#cbc7bd;margin:12px auto;max-width:520px;font-size:14px;line-height:1.55', line, panel);
+          if (error) el('color:#e27f70;margin:12px auto;max-width:520px;font-size:14px;line-height:1.5', error, panel);
           const buttons = el('', '', panel);
           boxed(button(buttons, tr('end.cancel'), () => screen.show(end)));
           boxed(button(buttons, label, () => {
@@ -175,9 +175,9 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     });
     const end: Page = {
       build(page) {
-        el('font-size:18px;letter-spacing:8px;margin-bottom:14px', story(e.title), page);
-        const table = el('display:grid;grid-template-columns:1fr auto;gap:0 24px;max-width:340px;margin:0 auto;text-align:left;font-size:13px;line-height:1.45', '', page);
-        for (const [k, v] of numbers(g, records)) (el('opacity:.6', k, table), el('', v, table));
+        el('font-size:20px;letter-spacing:.2em;margin-bottom:16px', story(e.title), page);
+        const table = el('display:grid;grid-template-columns:1fr auto;gap:4px 24px;max-width:340px;margin:0 auto;text-align:left;font-size:13.5px;line-height:1.45;font-variant-numeric:lining-nums tabular-nums', '', page);
+        for (const [k, v] of numbers(g, records)) (el('color:#9e988c', k, table), el('text-align:right;color:#ece9e2', v, table));
         heading(page, tr('end.whatNext'));
         const buttons = el('', '', page);
         choice(buttons, tr('end.plusChoice', { n: nextJourney }), tr('end.plusChoiceNote'), newGamePlus, true);
