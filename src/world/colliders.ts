@@ -152,16 +152,27 @@ export function resolveCapsule(w: CollisionWorld, pos: V3, r: number, h: number,
   if (!openEdge) w.contain(pos, r);
 }
 
+function boxHit(from: V3, d: V3, min: V3, max: V3, padding: number): number {
+  const hit = segmentBox(from, d, min, max, padding);
+  if (padding <= 0 || hit !== 0) return hit;
+  const x = from.x - clamp(from.x, min.x, max.x);
+  const y = from.y - clamp(from.y, min.y, max.y);
+  const z = from.z - clamp(from.z, min.z, max.z);
+  if (x === 0 && y === 0 && z === 0) return hit;
+  // From within the padding, allow a cast that cannot move closer to the solid box.
+  return x * d.x + y * d.y + z * d.z >= 0 ? Infinity : hit;
+}
+
 function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept: ((c: Collider) => boolean) | undefined, padding: number): number {
   for (const c of list) {
     if (w.off.has(c) || (accept && !accept(c))) continue;
     let hit: number;
-    if (c.kind === 'box') hit = segmentBox(from, d, c.min, c.max, padding);
+    if (c.kind === 'box') hit = boxHit(from, d, c.min, c.max, padding);
     else if (c.kind === 'cylinder') hit = segmentCylinder(from, d, c.x, c.z, c.radius + padding, c.y0 - padding, c.y1 + padding);
     else {
       const o = toBoxFrame(c, from.x, from.z);
       const e = toBoxFrame(c, from.x + d.x, from.z + d.z);
-      hit = segmentBox({ x: o.x, y: from.y, z: o.z }, { x: e.x - o.x, y: d.y, z: e.z - o.z }, { x: -c.hx, y: c.y0, z: -c.hz }, { x: c.hx, y: c.y1, z: c.hz }, padding);
+      hit = boxHit({ x: o.x, y: from.y, z: o.z }, { x: e.x - o.x, y: d.y, z: e.z - o.z }, { x: -c.hx, y: c.y0, z: -c.hz }, { x: c.hx, y: c.y1, z: c.hz }, padding);
     }
     if (hit < t) t = hit;
   }
