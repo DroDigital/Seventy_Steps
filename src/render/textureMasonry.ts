@@ -75,10 +75,12 @@ export const brick: TexelFn = (u, v, seed) => {
   return c;
 };
 
-/** Distances to the nearest and second-nearest seed point of an n × n tiling cell grid. */
-function voronoi(u: number, v: number, n: number, seed: number): readonly [number, number] {
+/** Distances to the nearest two seed points and the tone of the nearest stone, from a tiling cell grid. */
+function voronoi(u: number, v: number, n: number, seed: number): readonly [number, number, number] {
   const [gx, gy] = [Math.floor(u * n), Math.floor(v * n)];
   let [d1, d2] = [9, 9];
+  let col = 0;
+  let row = 0;
   for (let j = -1; j <= 1; j++) {
     for (let i = -1; i <= 1; i++) {
       const [cx, cy] = [gx + i, gy + j];
@@ -86,19 +88,20 @@ function voronoi(u: number, v: number, n: number, seed: number): readonly [numbe
       const px = (cx + 0.2 + 0.6 * hash2(wx, wy, seed)) / n;
       const py = (cy + 0.2 + 0.6 * hash2(wx, wy, seed + 1)) / n;
       const d = Math.hypot(u - px, v - py) * n;
-      if (d < d1) [d1, d2] = [d, d1];
-      else if (d < d2) d2 = d;
+      if (d < d1) {
+        [d1, d2] = [d, d1];
+        col = wx;
+        row = wy;
+      } else if (d < d2) d2 = d;
     }
   }
-  return [d1, d2];
+  return [d1, d2, hash2(col, row, seed + 3)];
 }
 
 /** Cobbles: rounded setts from a tiling Voronoi pattern, dark gaps, worn tops. */
 export const cobble: TexelFn = (u, v, seed) => {
-  const [d1, d2] = voronoi(u, v, 8, seed);
+  const [d1, d2, tone] = voronoi(u, v, 8, seed);
   const gap = d2 - d1;
-  const [gx, gy] = [Math.floor(u * 8), Math.floor(v * 8)];
-  const tone = hash2(gx, gy, seed + 3);
   const dome = Math.max(0, 1 - d1 * 1.4);
   let c = mixRgb(BASE.charcoal, BASE.seaGrey, 0.35 + 0.35 * tone);
   c = mixRgb(c, BASE.bone, 0.25 * dome + 0.1 * fbm(u * 32, v * 32, seed, 2, 32));

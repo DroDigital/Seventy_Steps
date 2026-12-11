@@ -125,7 +125,7 @@ export interface WorldMaterialOptions {
   character?: 'player' | 'creature'; // takes a fixed share of the lantern without N·L, so its values hold as it turns
   vary?: number; // world-space tone variation, 0..1 (ground and walls), so repeats do not show
   bomb?: boolean; // organic textures never repeat: eight shifted, turned copies blended by the world's noise (shaders/world.ts sampleMap)
-  mirror?: boolean; // 2026-11-29: a patterned texture (flagstones, cobbles, tiles, boards) mirrored at random, a whole repeat at a time: seamless, its joints kept, its grid hidden
+  patternOffset?: readonly [number, number]; // blend a second sample shifted along a material's pattern, in units of one texture repeat
   texture2?: TextureKind; // a second texture blended in by the geometry's aSplat attribute (roads)
   texture3?: TextureKind; // a third laid over the ground in patches of world-space noise (shaders/world.ts; round 32)
   texture4?: TextureKind; // the ground of the region beside, blended in by the geometry's aEdge toward their border (terrainMesh.ts; round 55)
@@ -214,7 +214,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uPatch: { value: new THREE.Vector2(...(o.patch ?? [0.54, 0.08])) },
       uVary: { value: o.vary ?? 0 },
       uBomb: { value: o.bomb ? 1 : 0 },
-      uMirror: { value: o.mirror ? 1 : 0 },
+      uPatternOffset: { value: new THREE.Vector2(...(o.patternOffset ?? [0, 0])) },
       uUvScale: { value: new THREE.Vector2(su, sv) },
       uUvScroll: { value: new THREE.Vector2(du, dv) },
       uEmissive: { value: o.emissive ?? 0 },
