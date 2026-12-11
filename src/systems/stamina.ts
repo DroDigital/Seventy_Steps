@@ -16,11 +16,16 @@ export const canAfford = (s: Stamina | undefined, cost: number): boolean => !s |
 /** Whether an action may start: a costing one needs a bar above empty (it may overdraw it), a free one needs no debt. */
 export const canStart = (s: Stamina | undefined, cost: number): boolean => (cost > 0 ? !s || s.value > 0 : canAfford(s, 0));
 
-/** Whether a run may go on this step. A bar too low for a step's drain leaves them winded until it is back to `STAMINA.sprintResume`, so a run held through an empty bar lets it recover instead of spending each sliver as it comes. */
-export function mayRun(p: { winded?: boolean }, s: Stamina | undefined): boolean {
-  if (!s) return true;
+/** Keeps the winded mark: a bar too low for a step's drain leaves them winded until it is back to `STAMINA.sprintResume`. Called each step as the bar recovers (vitals.ts), whether or not a run is asked for, so a recovery is not missed by a run asked for later. */
+export function windedAfter(p: { winded?: boolean }, s: Stamina | undefined): void {
+  if (!s) return;
   if (s.value < STAMINA.sprintDrain / SIM.hz) p.winded = true;
   else if (s.value >= Math.min(s.max, STAMINA.sprintResume)) p.winded = false;
+}
+
+/** Whether a run may go on this step: not while winded, so a run held through an empty bar lets it recover instead of spending each sliver as it comes. */
+export function mayRun(p: { winded?: boolean }, s: Stamina | undefined): boolean {
+  windedAfter(p, s);
   return !p.winded;
 }
 

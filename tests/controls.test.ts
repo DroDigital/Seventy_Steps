@@ -54,6 +54,22 @@ describe('dodge button', () => {
     expect(g.player.sprinting).toBe(true); // the held run goes on once recovered...
     expect(s.value).toBeGreaterThan(STAMINA.sprintResume - 1); // ...with the bar filled, not spent a sliver at a time
   });
+
+  it('a bar recovered while the run is let go clears the winded mark, though it is spent again before the next run', () => {
+    const { g } = scriptedGame();
+    const s = g.ecs.c.stamina.get(g.player.id)!;
+    const held = { ...emptyInput().held, dodge: true };
+    [s.value, s.delay] = [0, STAMINA.regenDelay]; // spent, as after a run
+    stepGame(g, forward({ pressed: { ...emptyInput().pressed, dodge: true }, held }));
+    steps(g, PLAYER.dodgeTapFrames + 2, forward({ held }));
+    expect(g.player.winded).toBe(true);
+    stepGame(g, forward({ released: { ...emptyInput().released, dodge: true } }));
+    while (s.value < STAMINA.sprintResume + 5) stepGame(g, forward()); // recovered, walking
+    s.value = STAMINA.sprintResume / 2; // then spent (a roll, a blow) before running again
+    stepGame(g, forward({ pressed: { ...emptyInput().pressed, dodge: true }, held }));
+    steps(g, PLAYER.dodgeTapFrames + 1, forward({ held }));
+    expect(g.player.sprinting).toBe(true);
+  });
 });
 
 describe('locomotion', () => {
