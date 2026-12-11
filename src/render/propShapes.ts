@@ -24,7 +24,7 @@ import { ruinOf } from './ruinForms';
 import { setPieces } from './setShapes';
 import { steeplePieces } from './steepleShape';
 import { box, tileUv, tint } from './meshKit';
-import { cyl, join, lump, stem } from './propKit';
+import { cyl, join, lump, stem, topCoat } from './propKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
 export type PropMat = 'stone' | 'wood' | 'leaf' | 'foliage' | 'clapboard' | 'brick' | 'shingle' | 'glow' | 'pane' | 'trim' | 'glass' | 'rock' | 'slab' | 'cobble' | 'cloth' | 'metal' | 'bone' | 'glassware' | 'liquid' | 'mirror' | 'wax'; // 'trim': wood that stands off a wall (a house's frames, panes and door), drawn nearer than it is (round 21)
@@ -57,11 +57,50 @@ function cross(p: Prop, rng: Rng, c: Rgb): Piece[] {
   return [{ mat: stone ? 'stone' : 'wood', geo: tileUv(geo, 1, 1) }];
 }
 
-function obelisk(p: Prop, c: Rgb): Piece[] {
-  const shaft = new THREE.CylinderGeometry(p.w * 0.6, p.w, p.h, 4, 3).rotateY(Math.PI / 4).translate(0, p.h / 2 + 0.4, 0);
-  const tip = new THREE.ConeGeometry(p.w * 0.6, p.w * 1.2, 4).rotateY(Math.PI / 4).translate(0, p.h + 0.4 + p.w * 0.6, 0);
-  const base = new THREE.BoxGeometry(p.w * 3, 0.4, p.w * 3).translate(0, 0.2, 0);
-  return [{ mat: 'stone', geo: tint(tileUv(mergeGeometries([shaft, tip, base]), 1, 2), scaleRgb(c, 0.95)) }];
+function obelisk(p: Prop, rng: Rng, c: Rgb): Piece[] {
+  const tone = scaleRgb(c, 0.92 + 0.12 * rng());
+  const broken = rng() < 0.28;
+  const lean = (rng() - 0.5) * 0.045;
+  const plinthH = 0.28;
+  const socleH = 0.26;
+  const collarH = 0.14;
+  const y0 = plinthH + socleH;
+  const shaftH = broken ? p.h * (0.62 + 0.18 * rng()) : p.h - collarH;
+  const topR = broken ? p.w * (0.64 + 0.14 * (1 - shaftH / p.h)) : p.w * 0.56;
+  // Level stepped plinth and chamfered socle stacked cleanly at y = 0
+  const baseParts: THREE.BufferGeometry[] = [
+    tileUv(box(p.w * 3.1, plinthH, p.w * 3.1, 0, plinthH / 2, 0, scaleRgb(tone, 0.74)), p.w * 3, 0.5),
+    tint(tileUv(new THREE.CylinderGeometry(p.w * 1.16, p.w * 1.48, socleH, 4).rotateY(Math.PI / 4).translate(0, plinthH + socleH / 2, 0), p.w * 3, 0.5), scaleRgb(tone, 0.84)),
+  ];
+  // Leaning shaft stacked cleanly end-to-end: collar -> lower shaft -> mid band -> upper shaft -> cap/pyramidion (zero overlapping faces)
+  const bandH = 0.1;
+  const loH = shaftH * 0.46;
+  const hiH = Math.max(0.2, shaftH - loH - bandH);
+  const midR = p.w + (topR - p.w) * (loH / Math.max(shaftH, 0.5));
+  const shaftParts: THREE.BufferGeometry[] = [
+    tint(tileUv(new THREE.CylinderGeometry(p.w * 1.02, p.w * 1.16, collarH, 4).rotateY(Math.PI / 4).translate(0, collarH / 2, 0), p.w * 3, 0.4), scaleRgb(tone, 1.04)),
+    tint(tileUv(new THREE.CylinderGeometry(midR, p.w, loH, 4, Math.max(1, Math.ceil(loH / 1.4))).rotateY(Math.PI / 4).translate(0, collarH + loH / 2, 0), p.w * 3, loH), tone),
+    tint(tileUv(new THREE.CylinderGeometry(midR * 1.08, midR * 1.08, bandH, 4).rotateY(Math.PI / 4).translate(0, collarH + loH + bandH / 2, 0), p.w * 3, 0.3), scaleRgb(tone, 1.1)),
+    tint(tileUv(new THREE.CylinderGeometry(topR, midR, hiH, 4, Math.max(1, Math.ceil(hiH / 1.4))).rotateY(Math.PI / 4).translate(0, collarH + loH + bandH + hiH / 2, 0), p.w * 3, hiH), scaleRgb(tone, 1.02)),
+  ];
+  const yTop = collarH + loH + bandH + hiH;
+  if (broken) {
+    // Sheared fracture stump stacked cleanly on top + fallen pyramidion resting clear beside the plinth
+    shaftParts.push(tint(new THREE.CylinderGeometry(topR * 0.42, topR, 0.24, 4).rotateY(Math.PI / 4 + 0.16).translate(0, yTop + 0.12, 0), scaleRgb(tone, 0.88)));
+    const fallenA = rng() * Math.PI * 2;
+    baseParts.push(
+      tint(new THREE.ConeGeometry(p.w * 0.52, p.w * 1.12, 4).rotateZ(Math.PI * 0.46).rotateY(fallenA).translate(Math.cos(fallenA) * p.w * 2.3, p.w * 0.34, Math.sin(fallenA) * p.w * 2.3), scaleRgb(tone, 0.96)),
+    );
+  } else {
+    const capCollarH = 0.12;
+    shaftParts.push(
+      tint(tileUv(new THREE.CylinderGeometry(topR * 1.12, topR, capCollarH, 4).rotateY(Math.PI / 4).translate(0, yTop + capCollarH / 2, 0), p.w * 2, 0.3), scaleRgb(tone, 1.08)),
+      tint(new THREE.ConeGeometry(topR * 1.12, p.w * 1.28, 4).rotateY(Math.PI / 4).translate(0, yTop + capCollarH + p.w * 0.64, 0), scaleRgb(tone, 1.14)),
+    );
+  }
+  const leanGeo = join(shaftParts).rotateZ(lean).translate(0, y0, 0);
+  const stoneGeo = topCoat(join([...baseParts, leanGeo]), mixRgb(tone, [0.46, 0.52, 0.4], 0.42), 0.24);
+  return [{ mat: 'stone', geo: stoneGeo }];
 }
 
 /** A Victorian street lamp: a fluted base, a tapering post with a collar, a ladder bar, and a four-sided lantern under a pyramid cap and finial. */
@@ -103,10 +142,58 @@ function firepit(p: Prop, rng: Rng, c: Rgb): Piece[] {
 }
 
 function altar(p: Prop, rng: Rng, c: Rgb): Piece[] {
-  const slab = box(p.w * 2, 0.3, p.d * 2, 0, p.h - 0.15, 0, scaleRgb(c, 0.8));
-  const legs = [-1, 1].map((s) => box(0.5, p.h - 0.3, p.d * 1.6, s * p.w * 0.6, (p.h - 0.3) / 2, 0, scaleRgb(c, 0.7)));
-  const stain = box(p.w * 1.2, 0.07, p.d * 1.2, (rng() - 0.5) * 0.3, p.h + 0.035, 0, scaleRgb(BASE.rust, 0.5)); // a stained cloth laid on it: 7 cm, not the 2 that fought the slab's top
-  return [{ mat: 'stone', geo: tileUv(mergeGeometries([slab, ...legs, stain]), 1, 1) }];
+  const [w, d, h] = [p.w, p.d, p.h];
+  const tone = scaleRgb(c, 0.82 + 0.1 * rng());
+  const stepH = 0.14;
+  const topH = 0.22;
+  const legH = Math.max(0.25, h - stepH - topH);
+  // Broad stepped dais cleanly resting at y = 0 (propSettle lowers foot vertices cleanly on slopes)
+  const parts: THREE.BufferGeometry[] = [
+    tileUv(box(w * 2.38, stepH, d * 2.42, 0, stepH / 2, 0, scaleRgb(tone, 0.7)), w * 2.4, 0.4),
+    tileUv(box(w * 2.02, 0.08, d * 1.98, 0, stepH + 0.04, 0, scaleRgb(tone, 0.8)), w * 2, 0.3),
+    // Stepped underside cornice + overhanging sacrificial mensa slab
+    tileUv(box(w * 1.92, 0.08, d * 1.88, 0, h - topH + 0.04, 0, scaleRgb(tone, 0.84)), w * 2, 0.3),
+    tileUv(box(w * 2.16, topH - 0.06, d * 2.16, 0, h - (topH - 0.06) / 2, 0, scaleRgb(tone, 0.98)), w * 2.2, 0.5),
+  ];
+  // Moulded twin stone pedestal supports with bases and flared capitals
+  for (const s of [-1, 1]) {
+    const lx = s * w * 0.66;
+    parts.push(
+      tileUv(box(0.56, 0.1, d * 1.68, lx, stepH + 0.09, 0, scaleRgb(tone, 0.78)), 0.6, 0.2),
+      tileUv(box(0.42, legH, d * 1.42, lx, stepH + 0.04 + legH / 2, 0, scaleRgb(tone, 0.86)), 0.5, legH),
+      tileUv(box(0.58, 0.1, d * 1.66, lx, h - topH - 0.03, 0, scaleRgb(tone, 0.94)), 0.6, 0.2),
+    );
+  }
+  // Recessed central stone panel between the supports on half of altars
+  const trim: THREE.BufferGeometry[] = [];
+  if (rng() < 0.6) {
+    parts.push(tileUv(box(w * 0.92, legH * 0.88, d * 0.9, 0, stepH + 0.04 + legH * 0.48, 0, scaleRgb(tone, 0.72)), w, legH));
+    for (const s of [-1, 1]) trim.push(box(w * 0.64, legH * 0.54, 0.04, 0, stepH + 0.04 + legH * 0.48, s * (d * 0.45 + 0.02), scaleRgb(tone, 0.46)));
+  }
+  // Raised carved kerb strips along the back/sides of the mensa + weathered offering cloth draped over the front edge
+  parts.push(tileUv(box(w * 2.1, 0.05, 0.12, 0, h + 0.025, -d * 0.98, scaleRgb(tone, 1.06)), w * 2, 0.2));
+  const stainC = scaleRgb(mixRgb(BASE.rust, BASE.charcoal, 0.32), 0.78);
+  const cx = (rng() - 0.5) * 0.25;
+  trim.push(
+    box(w * 1.06, 0.06, d * 1.52, cx, h + 0.03, d * 0.18, stainC), // draped altar cloth on top
+    box(w * 1.06, Math.min(0.46, legH * 0.6), 0.05, cx, h - Math.min(0.24, legH * 0.3), d * 1.09, scaleRgb(stainC, 0.88)), // hanging front drape
+  );
+  // Seed-varied ritual offerings on the mensa: offering bowl or stubby wax candles
+  if (rng() < 0.55) {
+    parts.push(tint(new THREE.CylinderGeometry(0.22, 0.14, 0.14, 8).translate(cx + w * 0.42, h + 0.07, -d * 0.12), scaleRgb(BASE.charcoal, 1.3)));
+  }
+  const wax: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 2 + (p.seed % 3); k++) {
+    const ch = 0.09 + 0.12 * rng();
+    const sx = (k % 2 ? 1 : -1) * (w * 0.64 + (rng() - 0.5) * 0.22);
+    const sz = (rng() - 0.5) * d * 0.9;
+    wax.push(tint(new THREE.CylinderGeometry(0.032, 0.04, ch, 6).translate(sx, h + ch / 2, sz), scaleRgb(BASE.bone, 0.95)));
+  }
+  return [
+    { mat: 'stone', geo: topCoat(join(parts), mixRgb(tone, [0.46, 0.5, 0.42], 0.35), 0.22) },
+    { mat: 'trim', geo: join(trim) },
+    { mat: 'wax', geo: join(wax) },
+  ];
 }
 
 /**
@@ -138,7 +225,7 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
     case 'cross':
       return cross(p, rng, c);
     case 'obelisk':
-      return obelisk(p, c);
+      return obelisk(p, rng, c);
     case 'ruin':
       return ruinOf(form(look.ruins, 'wall'), p, rng, c, look);
     case 'wall':

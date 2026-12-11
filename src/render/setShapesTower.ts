@@ -45,13 +45,24 @@ export function towerRound(p: Prop): Piece[] {
   return [{ mat: 'stone', geo: merged([drum, ring, roof]) }, ...brazier(p, H * 0.9, H * 1.03)]; // (its fire on the apex of the roof: the flame's foot clear of the stone)
 }
 
-/** The spire: a tall four-sided obelisk, a band of light a third of the way up, a point on its top. */
+/** The spire: a tall four-sided obelisk on a stepped plinth, girt by carved stone collars with recessed glyph slits of light, crowned by a faceted pyramidion. */
 export function towerSpire(p: Prop): Piece[] {
   const [r, H] = [p.w, p.h];
-  const shaft = tint(tileUv(new THREE.CylinderGeometry(r * 0.3, r, H * 0.9, 4).rotateY(Math.PI / 4).translate(0, H * 0.45, 0), r * 4, H), stone(p));
-  const point = tint(new THREE.ConeGeometry(r * 0.32, H * 0.1, 4).rotateY(Math.PI / 4).translate(0, H * 0.95, 0), stone(p, 1.2));
-  const band = box(r * 1.35, 0.1, r * 1.35, 0, H * 0.33, 0, ANOMALY[p.set?.glow ?? 'purple']).rotateY(Math.PI / 4);
-  return [{ mat: 'stone', geo: merged([shaft, point]) }, { mat: 'glow', geo: band }, ...brazier(p, H)];
+  const plinth = block(r * 1.72, H * 0.07, r * 1.72, 0, H * 0.035, 0, stone(p, 0.72));
+  const socle = tint(tileUv(new THREE.CylinderGeometry(r * 0.96, r * 1.12, H * 0.07, 4).rotateY(Math.PI / 4).translate(0, H * 0.1, 0), r * 4, 1), stone(p, 0.84));
+  const shaft = tint(tileUv(new THREE.CylinderGeometry(r * 0.34, r * 0.94, H * 0.78, 4).rotateY(Math.PI / 4).translate(0, H * 0.51, 0), r * 4, H), stone(p));
+  const collarLo = tint(tileUv(new THREE.CylinderGeometry(r * 0.86, r * 0.9, H * 0.04, 4).rotateY(Math.PI / 4).translate(0, H * 0.3, 0), r * 4, 0.5), stone(p, 1.1));
+  const collarHi = tint(tileUv(new THREE.CylinderGeometry(r * 0.76, r * 0.8, H * 0.04, 4).rotateY(Math.PI / 4).translate(0, H * 0.42, 0), r * 4, 0.5), stone(p, 1.1));
+  const cornice = tint(tileUv(new THREE.CylinderGeometry(r * 0.42, r * 0.36, H * 0.035, 4).rotateY(Math.PI / 4).translate(0, H * 0.895, 0), r * 2, 0.4), stone(p, 1.14));
+  const point = tint(new THREE.ConeGeometry(r * 0.38, H * 0.11, 4).rotateY(Math.PI / 4).translate(0, H * 0.955, 0), stone(p, 1.18));
+  const glow = scaleRgb(mixRgb(ANOMALY[p.set?.glow ?? 'purple'], BASE.charcoal, 0.22), 0.88);
+  const faceR = r * 0.76 * Math.SQRT1_2 + 0.05;
+  const slits: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2;
+    slits.push(box(0.08, H * 0.085, 0.07, 0, 0, 0, glow).rotateY(a).translate(Math.sin(a) * faceR, H * 0.36, Math.cos(a) * faceR));
+  }
+  return [{ mat: 'stone', geo: merged([plinth, socle, shaft, collarLo, collarHi, cornice, point]) }, { mat: 'glow', geo: merged(slits) }, ...brazier(p, H)];
 }
 
 /** The horned tree: the grove's, grown to the size of a tower. */
