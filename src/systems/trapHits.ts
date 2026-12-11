@@ -132,19 +132,19 @@ export function makeTrapCollider(g: Game, p: TrapPiece): Collider | undefined {
       off = true;
       break;
     case 'spikes':
-      col = { kind: 'box', min: { x: p.at.x - SPIKE_SOLID, y: p.at.y, z: p.at.z - SPIKE_SOLID }, max: { x: p.at.x + SPIKE_SOLID, y: p.at.y + 0.72, z: p.at.z + SPIKE_SOLID } };
+      col = { kind: 'box', min: { x: p.at.x - SPIKE_SOLID, y: p.at.y, z: p.at.z - SPIKE_SOLID }, max: { x: p.at.x + SPIKE_SOLID, y: p.at.y + 0.72, z: p.at.z + SPIKE_SOLID }, lightPass: true };
       off = true;
       break;
     case 'blades': {
       const d = unitXZ(p.from!, p.to!);
-      col = { kind: 'obox', x: p.at.x, z: p.at.z, hx: BLADE_HALF_THICK, hz: BLADE_HALF_WIDE, yaw: Math.atan2(d.x, d.z), y0: p.at.y + 0.35, y1: p.top };
+      col = { kind: 'obox', x: p.at.x, z: p.at.z, hx: BLADE_HALF_THICK, hz: BLADE_HALF_WIDE, yaw: Math.atan2(d.x, d.z), y0: p.at.y + 0.35, y1: p.at.y + 1.25, lightPass: true };
       break;
     }
     case 'darts':
     case 'flames': {
       const d = unitXZ(p.from!, p.to!);
       const back = p.kind === 'darts' ? 0.32 : 0.3;
-      col = { kind: 'cylinder', x: p.from!.x - d.x * back, z: p.from!.z - d.z * back, radius: 0.24, y0: p.from!.y - 0.35, y1: p.from!.y + 0.35 };
+      col = { kind: 'cylinder', x: p.from!.x - d.x * back, z: p.from!.z - d.z * back, radius: 0.24, y0: p.from!.y - 0.35, y1: p.from!.y + 0.35, lightPass: true };
       break;
     }
   }
@@ -183,6 +183,7 @@ export function syncTrapCollider(g: Game, l: TrapState): void {
     ob.x = now.pos.x;
     ob.z = now.pos.z;
     ob.y0 = p.at.y + 0.35 + len * (1 - Math.sqrt(1 - s * s));
+    ob.y1 = ob.y0 + 0.9;
   }
 }
 
@@ -202,7 +203,7 @@ export function pushBodiesOut(g: Game, col: Collider, lateral?: { x: number; z: 
   for (const [id, b] of body) {
     if (b.fixed || dead.has(id) || phantom.has(id) || isAbsent(g, id) || isConcealed(g, id) || awaitsIntroduction(g, id)) continue;
     if (health.has(id) && health.get(id)!.hp <= 0) continue;
-    if (id === g.player.id && (g.cutscene || g.player.falling)) continue;
+    if ((isPilot(g, id) && g.cutscene) || (id === g.player.id && (g.player.falling || g.player.fogPass || g.player.gatePass))) continue;
     if (actor.get(id)?.frozen) continue;
     const tr = transform.get(id);
     if (!tr) continue;
@@ -227,15 +228,27 @@ export function pushBodiesOut(g: Game, col: Collider, lateral?: { x: number; z: 
       const d = Math.hypot(dx, dz);
       const min = b.radius + col.radius;
       if (d >= min) continue;
-      let [nx, nz] = d > 1e-6 ? [dx / d, dz / d] : [lateral?.x ?? 1, lateral?.z ?? 0];
-      if (lateral && d > 1e-6) {
-        const side = nx * lateral.x + nz * lateral.z;
-        if (Math.abs(side) < 0.25) {
-          const sign = side < 0 ? -1 : 1;
-          const [bx, bz] = [nx + sign * lateral.x * 0.6, nz + sign * lateral.z * 0.6];
-          const bl = Math.hypot(bx, bz) || 1;
-          [nx, nz] = [bx / bl, bz / bl];
+      let [nx, nz] = [1, 0];
+      if (d > 1e-6) {
+        [nx, nz] = [dx / d, dz / d];
+        if (lateral) {
+          const side = nx * lateral.x + nz * lateral.z;
+          if (Math.abs(side) < 0.25) {
+            const sign = side < 0 ? -1 : 1;
+            const [bx, bz] = [nx + sign * lateral.x * 0.6, nz + sign * lateral.z * 0.6];
+            const bl = Math.hypot(bx, bz) || 1;
+            [nx, nz] = [bx / bl, bz / bl];
+          }
         }
+      } else if (lateral) {
+        const openEdge = id === g.player.id && !!g.overworld;
+        const reach = (sign: number): number => {
+          const probe = { x: col.x + lateral.x * sign * min, y: pos.y, z: col.z + lateral.z * sign * min };
+          resolveCapsule(g.world, probe, b.radius, b.height, openEdge);
+          return Math.hypot(probe.x - col.x, probe.z - col.z);
+        };
+        const sign = reach(1) >= reach(-1) ? 1 : -1;
+        [nx, nz] = [lateral.x * sign, lateral.z * sign];
       }
       pos.x = col.x + nx * min;
       pos.z = col.z + nz * min;

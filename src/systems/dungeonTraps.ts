@@ -88,13 +88,11 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     const v = TRAP.darts.speed / SIM.hz;
     const prev = d.pos;
     const next = { x: prev.x + u.x * v, y: prev.y, z: prev.z + u.z * v };
-    if (raycast(g.world, prev, next, (col) => col !== l.collider && !col.fall) < 1) {
-      d.left = 0;
-      continue;
-    }
-    d.pos = next;
+    const wall = raycast(g.world, prev, next, (col) => col !== l.collider && !col.fall);
+    const end = wall < 1 ? lerpV3(prev, next, wall) : next;
+    d.pos = end;
     d.left--;
-    if (trapStrike(g, d.pos, (q, body) => nearSegment(q, prev, next, TRAP.darts.reach + body * 0.5), TRAP.darts.damage).length) d.left = 0;
+    if (trapStrike(g, end, (q, body) => nearSegment(q, prev, end, TRAP.darts.reach + body * 0.5), TRAP.darts.damage).length || wall < 1) d.left = 0;
   }
   l.darts = l.darts.filter((d) => d.left > 0);
   if (l.state === 'rest' || l.state === 'idle') {
