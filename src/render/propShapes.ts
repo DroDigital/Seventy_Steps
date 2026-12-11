@@ -103,14 +103,28 @@ function obelisk(p: Prop, rng: Rng, c: Rgb): Piece[] {
   return [{ mat: 'stone', geo: stoneGeo }];
 }
 
+const LAMP_POST = {
+  baseBot: 0.16, baseTop: 0.11, baseH: 0.5,
+  shaftBot: 0.07, shaftTop: 0.05,
+  collarR: 0.09, collarH: 0.08, collarAt: 0.6,
+} as const;
+
+/** The street lamp post's half-width at height y above its foot (base, taper and collar of `lamp` below), for fitting figures beside it (tests/traders.test.ts). */
+export function lampPostRadius(y: number, h: number): number {
+  const { baseBot, baseTop, baseH, shaftBot, shaftTop, collarR, collarH, collarAt } = LAMP_POST;
+  if (y <= baseH) return baseBot + (baseTop - baseBot) * (Math.max(0, y) / baseH);
+  if (y >= h * collarAt && y <= h * collarAt + collarH) return collarR;
+  return shaftBot + (shaftTop - shaftBot) * Math.min(1, y / h);
+}
+
 /** A Victorian street lamp: a fluted base, a tapering post with a collar, a ladder bar, and a four-sided lantern under a pyramid cap and finial. */
 function lamp(p: Prop): Piece[] {
   const quad = (top: number, bottom: number, h: number, y: number, c: Rgb): THREE.BufferGeometry =>
     tint(new THREE.CylinderGeometry(top, bottom, h, 4).rotateY(Math.PI / 4).translate(0, y, 0), c);
   const post = mergeGeometries([
-    cyl(0.16, 0.11, 0.5, 8, IRON), // the base
-    cyl(0.07, 0.05, p.h, 6, IRON),
-    cyl(0.09, 0.09, 0.08, 6, IRON).translate(0, p.h * 0.6, 0), // a collar
+    cyl(LAMP_POST.baseBot, LAMP_POST.baseTop, LAMP_POST.baseH, 8, IRON), // the base
+    cyl(LAMP_POST.shaftBot, LAMP_POST.shaftTop, p.h, 6, IRON),
+    cyl(LAMP_POST.collarR, LAMP_POST.collarR, LAMP_POST.collarH, 6, IRON).translate(0, p.h * LAMP_POST.collarAt, 0), // a collar
     box(0.6, 0.04, 0.04, 0, p.h - 0.35, 0, IRON), // the lamplighter's ladder bar
     quad(0.2, 0.13, 0.05, p.h + 0.02, IRON), // the lantern's seat...
     quad(0.33, 0.2, 0.16, p.h + 0.55, IRON), // ...its cap...
