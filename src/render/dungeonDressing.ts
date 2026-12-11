@@ -31,6 +31,7 @@ import { roomLook } from './dungeonLook';
 import { roofDress } from './dungeonRoofs';
 import { frieze } from './dungeonFriezes';
 import { hallLore, loreOf, type Spot } from './hallLore';
+import { libraryLamps } from './libraryLamps';
 import { wallOf } from './roomWalls';
 import type { LightSpot } from './worldLights';
 
@@ -95,8 +96,11 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
   const lit: Dressed[] = [];
   const braziers: Fire[] = [];
   const standsHere = (x: number, z: number): boolean => free(x, z, -1.2) && gapToSet(x, z, false) >= FIRE.brazier + FIRE.clear && gapToSet(x, z, true) >= FIRE.brazier + FIRE.burns;
+  const foyer = kitId === 'library' && r.def.id === 'foyer';
   for (const su of kit.flames >= 0.3 ? [-1, 1] : []) { // braziers in the far corners: stood first, so that what burns is set along the walls clear of them
-    const p = INSETS.map((k) => roomPoint(r, su * (inner - k), inner - k)).find((q) => standsHere(q.x, q.z)); // (a corner a set's cases fill: a step or two out of it, toward the middle)
+    const candidates = INSETS.map((k) => roomPoint(r, su * (inner - k), inner - k));
+    if (foyer) candidates.unshift(roomPoint(r, su * 4.2, inner - 2.2)); // flank the doorway in front of the bays
+    const p = candidates.find((q) => standsHere(q.x, q.z));
     if (!p) continue;
     const b = brazier(p.x, p.z, r.level);
     out.wall.push(...b.iron);
@@ -178,6 +182,7 @@ export function dressing(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at:
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, out, rng);
     const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, log) : isAbyss(r) ? stairNewels(d, r, kit, c, at) : []; // (round 104: a flight over the void, its newels and their fires)
     result.push(...grouped(kit, out, at), ...lit, ...(lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor)) : []));
+    if (kitId === 'library') result.push(...libraryLamps(r, kit));
   }
   return result;
 }

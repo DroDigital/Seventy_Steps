@@ -8,9 +8,15 @@
 
 import * as THREE from 'three';
 import { KITS, type DungeonKit } from '../data/kits';
+import type { RoomLayout } from '../world/dungeonKit';
 import type { Part } from '../world/dungeonParts';
+import { DIRS } from '../world/worldMap';
 import { tint, worldUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
+import { UV_PER_TEXTURE } from './textures';
+
+export type FloorArt = 'libraryCrest' | 'libraryRunner';
+export type InlayKind = 'inlay' | 'cloth' | FloorArt;
 
 const RUG: Rgb = [0.5, 0.13, 0.15];
 const GILT: Rgb = [0.72, 0.56, 0.24];
@@ -25,13 +31,43 @@ const CARPET: Partial<Record<string, Rgb>> = {
  */
 const STONE_TONE = { dark: 0.62, pale: 1.12 } as const;
 
-/** The inlay `p` in the colours of its kit (`c`: the kit's stone), UVs counted from `at`; `kind` says which group draws it. */
-export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z: number }): { kind: 'inlay' | 'cloth'; geo: THREE.BufferGeometry } {
+/** Turns the herringbone onto the diagonal while keeping the walls of each floor slab square. */
+export function parquetUv(g: THREE.BufferGeometry): void {
+  const [uv, normal] = [g.getAttribute('uv'), g.getAttribute('normal')];
+  for (let i = 0; i < uv.count; i++) {
+    if (normal.getY(i) === 0) continue;
+    const [u, v] = [uv.getX(i), uv.getY(i)];
+    uv.setXY(i, (u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2);
+  }
+}
+
+/** Fit a whole motif to its piece, facing the doorway even in east- or west-facing rooms. */
+function artworkUv(g: THREE.BufferGeometry, r: RoomLayout, x: number, z: number, width: number, depth: number): void {
+  const axis = DIRS[r.axis];
+  const [uv, pos] = [g.getAttribute('uv'), g.getAttribute('position')];
+  for (let i = 0; i < uv.count; i++) {
+    const [dx, dz] = [pos.getX(i) - x, pos.getZ(i) - z];
+    const [u, v] = [dx * axis.z - dz * axis.x, dx * axis.x + dz * axis.z];
+    uv.setXY(i, (0.5 + u / width) * UV_PER_TEXTURE, (0.5 + v / depth) * UV_PER_TEXTURE);
+  }
+}
+
+/** The inlay `p` in the colours of its kit, or in the Library's own patterned materials. */
+export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z: number }, room: RoomLayout): { kind: InlayKind; geo: THREE.BufferGeometry } {
   const tone = p.tone ?? 'dark';
+  const art = tone === 'libraryCrest' || tone === 'libraryRunner';
+  const [x, z] = p.shape === 'cyl' ? [p.x, p.z] : [(p.min.x + p.max.x) / 2, (p.min.z + p.max.z) / 2];
+  const [w, d] = p.shape === 'cyl' ? [2 * p.radius, 2 * p.radius] : [p.max.x - p.min.x, p.max.z - p.min.z];
+  const inner = p.shape === 'cyl' ? p.inner ?? (art ? 0 : 0.05) : 0;
+  const flat = (p.shape === 'cyl'
+    ? new THREE.RingGeometry(inner, p.radius, Math.max(16, Math.round(p.radius * (art ? 12 : 6))), Math.max(1, Math.ceil(p.radius - inner))).translate(x, -z, p.y1)
+    : new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(d))).translate(x, -z, p.max.y)).rotateX(-Math.PI / 2);
+  if (art) {
+    const alongX = DIRS[room.axis].x !== 0;
+    artworkUv(flat, room, x, z, alongX ? d : w, alongX ? w : d);
+    return { kind: tone, geo: tint(flat, [1, 1, 1]) };
+  }
   const carpet = CARPET[Object.entries(KITS).find(([, k]) => k === kit)?.[0] ?? ''] ?? RUG;
   const colour = tone === 'rug' ? carpet : tone === 'gilt' ? GILT : scaleRgb(c, tone === 'pale' ? STONE_TONE.pale : STONE_TONE.dark);
-  const flat = p.shape === 'cyl'
-    ? new THREE.RingGeometry(p.inner ?? 0.05, p.radius, Math.max(16, Math.round(p.radius * 6)), Math.max(1, Math.ceil(p.radius - (p.inner ?? 0.05)))).translate(p.x, -p.z, p.y1) // laid flat by the turn below, which takes (x, y, z) to (x, z, -y)
-    : new THREE.PlaneGeometry(p.max.x - p.min.x, p.max.z - p.min.z, Math.max(1, Math.ceil(p.max.x - p.min.x)), Math.max(1, Math.ceil(p.max.z - p.min.z))).translate((p.min.x + p.max.x) / 2, -(p.min.z + p.max.z) / 2, p.max.y);
-  return { kind: tone === 'rug' || tone === 'gilt' ? 'cloth' : 'inlay', geo: tint(worldUv(flat.rotateX(-Math.PI / 2), at), colour) };
+  return { kind: tone === 'rug' || tone === 'gilt' ? 'cloth' : 'inlay', geo: tint(worldUv(flat, at), colour) };
 }

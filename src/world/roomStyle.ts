@@ -16,7 +16,7 @@ import { kitOfRoom, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { DIRS } from './worldMap';
 
 export type Pillars = 'none' | 'four' | 'pairs' | 'colonnade' | 'ring' | 'five' | 'six' | 'seven';
-export type Floor = 'plain' | 'runner' | 'frame' | 'cross' | 'chequer' | 'nested' | 'rings' | 'squares' | 'quincunx' | 'bands';
+export type Floor = 'plain' | 'runner' | 'frame' | 'cross' | 'chequer' | 'nested' | 'rings' | 'squares' | 'quincunx' | 'bands' | 'libraryCrest' | 'libraryRunner';
 
 export interface RoomStyle {
   pillars: Pillars;
@@ -25,8 +25,8 @@ export interface RoomStyle {
   bays: boolean; // buttresses along the walls, between the doorways: the room is bays, not a plain box
 }
 
-/** What an inlay is laid of: the wall's own stone paler or darker, a carpet, a gilt border. */
-export type Tone = 'pale' | 'dark' | 'rug' | 'gilt';
+/** The surface of an inlay: worked stone, a carpet, a gilt border, or the library's patterned pieces. */
+export type Tone = 'pale' | 'dark' | 'rug' | 'gilt' | 'libraryCrest' | 'libraryRunner';
 
 export interface Inlay {
   tone: Tone;
@@ -59,6 +59,11 @@ const BOSS: readonly Pillars[] = ['ring', 'colonnade', 'four']; // the middle of
 const EMBLEMS: readonly Floor[] = ['rings', 'squares', 'quincunx']; // and its emblem is rings, squares, or a disc with four about it
 const CORRIDOR: readonly Floor[] = ['plain', 'runner', 'bands'];
 const ORGANIC = new Set(['mud', 'rot', 'flesh', 'rock']); // floors of earth and flesh: no stone inlay, but a boss's ritual markings
+const LIBRARY_FLOORS: Readonly<Partial<Record<string, Floor>>> = {
+  foyer: 'libraryCrest',
+  reading: 'libraryRunner',
+  restricted: 'libraryRunner',
+};
 
 /** A string's hash, 0..1: the same dungeon always begins its plans at the same place. */
 const unit = (s: string): number => hash2([...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), s.length, 28);
@@ -68,7 +73,7 @@ export function roomStyle(d: DungeonLayout, r: RoomLayout): RoomStyle {
   const kind = r.def.kind;
   const same = d.rooms.filter((x) => x.index < r.index && x.def.kind === kind && x.size === r.size && !x.def.boss).length; // earlier of its kind
   const start = unit(d.def.id);
-  const organic = ORGANIC.has(kitOfRoom(d, r).floor);
+  const floor = kitOfRoom(d, r).floor;
   let s: RoomStyle;
   if (kind === 'hall' && r.def.boss) {
     const k = unit(`${d.def.id}:${r.def.id}`);
@@ -79,7 +84,8 @@ export function roomStyle(d: DungeonLayout, r: RoomLayout): RoomStyle {
     s = r.size === 3 ? WIDE : SMALL[(Math.floor(start * SMALL.length) + same * 3) % SMALL.length];
   } else if (kind === 'corridor') s = style('none', CORRIDOR[(Math.floor(start * 3) + same) % 3]);
   else s = style('none', 'plain'); // (a well's curb stands bare on the floor: round 55 took away the rings once laid about it)
-  return organic && !r.def.boss ? { ...s, floor: 'plain' } : s; // earth keeps its own floor
+  if (d.def.id === 'library' && floor === 'parquet') return { ...s, floor: LIBRARY_FLOORS[r.def.id] ?? 'plain' };
+  return ORGANIC.has(floor) && !r.def.boss ? { ...s, floor: 'plain' } : s; // earth keeps its own floor
 }
 
 /** The unit vectors, in a room's own frame (u across, v along), of the ways in and out: a doorway on that side. */
@@ -188,6 +194,14 @@ export function inlaysOf(s: RoomStyle, r: RoomLayout, boards: boolean): Inlay[] 
   const dark: Tone = boards ? 'rug' : 'dark';
   const pale: Tone = boards ? 'gilt' : 'pale';
   switch (s.floor) {
+    case 'libraryCrest':
+      out.push({ tone: 'libraryCrest', disc: [3.7, 0] });
+      break;
+    case 'libraryRunner': {
+      const w = r.def.id === 'reading' ? 1.85 : 1.15;
+      out.push({ tone: 'libraryRunner', box: [-w, w, -m, m] });
+      break;
+    }
     case 'plain':
       break;
     case 'runner': {

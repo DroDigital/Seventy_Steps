@@ -12,7 +12,7 @@ import type { Vec3 } from './tuning';
 /** Textures a kit may use (a subset of render/textures.ts's kinds). */
 export type KitTexture = 'stone' | 'slab' | 'wood' | 'rot' | 'flesh' | 'brick' | 'rock' | 'cobble' | 'mud' | 'shingle'
   | 'clapboard' | 'grass' | 'sand' | 'snow' | 'dirt' | 'gravel' | 'leaves' // (2026-11-29: these seven only outside, on a house's facing and a barrow's turf: render/dungeonShell.ts)
-  | 'plaster' | 'panel' | 'tile'; // (2026-11-29: indoors, a dungeon's own skin: data/dungeonSkins.ts)
+  | 'plaster' | 'panel' | 'tile' | 'parquet'; // indoors, a dungeon's own skin (data/dungeonSkins.ts)
 
 /** What a dungeon sounds like inside (render/audio/gameAudio.ts): open ruins keep the region's own ambience. */
 export type KitSound = 'cave' | 'house' | 'drowned' | 'open';
@@ -34,7 +34,7 @@ export interface DungeonKit {
 
 export const KITS = {
   masonry: { wall: 'stone', floor: 'slab', mix: 0.35, trim: 'masonry', flames: 0.33, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.88 },
-  library: { wall: 'brick', floor: 'slab', tone: [0.86, 0.76, 0.66], mix: 0.35, trim: 'masonry', flames: 0.5, roof: 'beams', sound: 'house', shell: 'building', below: 'crypt', gloom: 0.72 },
+  library: { wall: 'brick', floor: 'slab', tone: [0.86, 0.76, 0.66], mix: 0.35, trim: 'masonry', flames: 0.5, roof: 'beams', sound: 'house', shell: 'building', below: 'crypt', gloom: 0.52 },
   timber: { wall: 'wood', floor: 'wood', tone: [0.72, 0.64, 0.54], mix: 0.5, trim: 'timber', flames: 0.2, roof: 'beams', sound: 'house', shell: 'building', below: 'cellar', gloom: 0.76 },
   townhouse: { wall: 'brick', floor: 'wood', tone: [0.78, 0.68, 0.6], mix: 0.35, trim: 'timber', flames: 0.25, roof: 'beams', sound: 'house', shell: 'building', below: 'cellar', gloom: 0.76 },
   cellar: { wall: 'brick', floor: 'mud', tone: [0.62, 0.56, 0.5], mix: 0.5, trim: 'none', flames: 0.15, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.9 },

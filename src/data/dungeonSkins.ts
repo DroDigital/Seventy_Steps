@@ -14,7 +14,7 @@ export type DungeonSkin = Partial<Pick<DungeonKit, 'wall' | 'floor' | 'tone' | '
 
 export const DUNGEON_SKINS: Readonly<Record<string, DungeonSkin>> = {
   // the waking world's houses
-  library: { wall: 'panel', floor: 'tile', tone: [0.84, 0.72, 0.58], mix: 0.4 }, // oak-panelled reading rooms over a tiled floor (never boards: tests/kits.test.ts)
+  library: { wall: 'panel', floor: 'parquet', tone: [0.84, 0.72, 0.58], mix: 0.4 }, // oak panelling and walnut herringbone
   witch_house: { wall: 'plaster', floor: 'wood', tone: [0.7, 0.64, 0.56], mix: 0.45 }, // Gilman's garret: grimed plaster on lath, the bare boards
   deserted_house: { wall: 'wood', floor: 'wood', tone: [0.56, 0.52, 0.48], mix: 0.6 }, // silvered, rotten boards
   whateley_farm: { wall: 'wood', floor: 'mud', tone: [0.64, 0.54, 0.42], mix: 0.6 }, // raw boards over trodden earth, the upper storey gutted
