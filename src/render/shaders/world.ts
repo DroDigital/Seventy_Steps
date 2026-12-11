@@ -421,10 +421,7 @@ void main() {
     float ring = step(0.4, hash12(cell * 1.7 + beat * 5.1)) * smoothstep(0.1, 0.0, abs(length(vWorld.xz - drop) * 1.6 - age * 0.5)) * (1.0 - age);
     col = mix(col, uFogColor * vec3(0.8, 0.9, 1.0) + uLightColor * glint * 1.5, mirror * pud);
     col += (lamp * 1.1 + vec3(0.2, 0.22, 0.25) * ring) * pud;
-    col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in
-  } else if (uWet > 0.5 && uEmissive < 0.5 && uCharacter < 0.5 && n.y > 0.86) { // and the soaked ground about a boot gives back a fainter ring of the same light
-    float ringed = footRings(vWorld.xz);
-    if (ringed > 0.01) col += (vec3(0.06, 0.07, 0.09) + lamp * 0.8) * ringed * (uWet - 0.3);
+    col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in (only in a puddle: soaked ground does not ring, 2026-12-11)
   }
 #ifdef PANES
   col *= paneLit(vPane, uTime) * paneFigure(vPane, uTime, vPaneUv) * paneFrame(vPaneUv); // lived behind: mullions, dimming, passing silhouettes
