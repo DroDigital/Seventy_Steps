@@ -140,7 +140,7 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
       if (desktop) add(button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())), 'exit');
 
       const ledgerEl = renderPauseLedger(stage, snap);
-      staggerReveal([...rows, ledgerEl], 30, 26, 320);
+      staggerReveal([...rows, ledgerEl], screen.open ? 85 : 30, 26, 320);
     },
   };
   const pause = (): void => {

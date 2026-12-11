@@ -125,6 +125,7 @@ function bring(panel: HTMLElement, ghost: HTMLElement | null, tab: boolean): voi
   }
   const parts = tab ? [...panel.querySelectorAll<HTMLElement>(':scope > .scroll')] : [...panel.children].filter((c): c is HTMLElement => c instanceof HTMLElement);
   parts.forEach((part, i) => {
+    if (part.classList.contains('pause-stage')) return; // pauseMenu.ts reveals its own rail & ledger via staggerReveal without full-viewport blur hitch
     const endOpacity = parseFloat(getComputedStyle(part).opacity);
     const toOpacity = Number.isFinite(endOpacity) ? endOpacity : 1;
     if (part.classList.contains('sanctuary-astrolabe')) {

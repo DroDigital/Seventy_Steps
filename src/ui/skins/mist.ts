@@ -125,74 +125,56 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
     build(vw, vh) {
       const sprites = plumes();
       const smoothRect = { x: 0, y: 0, w: 0, h: 0, at: -1 };
+      let fullBlend = -1;
       return {
         draw(g, ms, open, stir, pulse = 0, panel?: PanelRect) {
           const roll = easeOut(open);
           const target = panel && panel.w > 0 ? panel : { x: vw * 0.2, y: vh * 0.15, w: vw * 0.6, h: vh * 0.7 };
-          const full = !isIntro && target.w >= vw * 0.92 && target.h >= vh * 0.92;
+          const targetFull = !isIntro && (panel?.full ?? (target.w >= vw * 0.92 && target.h >= vh * 0.92));
           if (ms < 40 || !smoothRect.w) Object.assign(smoothRect, target, { at: -1 });
-          const k = smoothRect.at < 0 ? 1 : 1 - Math.exp(-Math.max(0, ms - smoothRect.at) / 100);
+          else if (!targetFull && fullBlend > 0.98) Object.assign(smoothRect, { x: target.x, y: target.y, w: target.w, h: target.h });
+          const dtMs = smoothRect.at < 0 ? 0 : Math.max(0, ms - smoothRect.at);
+          const k = smoothRect.at < 0 ? 1 : 1 - Math.exp(-dtMs / 100);
           smoothRect.at = ms;
-          smoothRect.x = lerp(smoothRect.x, target.x, k);
-          smoothRect.y = lerp(smoothRect.y, target.y, k);
-          smoothRect.w = lerp(smoothRect.w, target.w, k);
-          smoothRect.h = lerp(smoothRect.h, target.h, k);
+          if (!targetFull || fullBlend < 0) {
+            smoothRect.x = lerp(smoothRect.x, target.x, k);
+            smoothRect.y = lerp(smoothRect.y, target.y, k);
+            smoothRect.w = lerp(smoothRect.w, target.w, k);
+            smoothRect.h = lerp(smoothRect.h, target.h, k);
+          }
+          const goalFull = targetFull ? 1 : 0;
+          fullBlend = fullBlend < 0 || ms < 40 ? goalFull : lerp(fullBlend, goalFull, 1 - Math.exp(-dtMs / 140));
+          if (Math.abs(fullBlend - goalFull) < 0.003) fullBlend = goalFull;
 
           const cx = isIntro ? vw * 0.5 : smoothRect.x + smoothRect.w / 2;
           const cy = isIntro ? vh * 0.5 : smoothRect.y + smoothRect.h / 2;
           const veilAlpha = smooth(0, 0.55, open);
 
-          // 1. Organic atmospheric ground & elliptical obsidian veils (zero straight lines)
-          g.globalAlpha = veilAlpha;
+          // 1. Organic atmospheric ground & elliptical obsidian veils (smoothly crossfaded between full & centered)
           if (isIntro) {
+            g.globalAlpha = veilAlpha;
             const breath = 0.5 + 0.5 * Math.sin(ms * 0.00048);
-            // Deep obsidian-indigo midnight depth so the mist lives in atmosphere rather than flat #000
-            ellipseGlow(g, cx, cy, vw * 0.78, vh * 0.84, [
-              [0, `rgba(18,14,31,${0.86 + breath * 0.08})`],
-              [0.48, 'rgba(10,8,18,0.88)'],
-              [1, 'rgba(4,4,8,0.96)'],
-            ]);
-            // Subtle asymmetrical cosmic indigo & warm gaslight atmospheric undertones
-            ellipseGlow(g, vw * 0.22 + Math.sin(ms * 0.00024) * 34, vh * 0.34, vw * 0.46, vh * 0.52, [
-              [0, `rgba(92,76,144,${0.14 + stir * 0.06})`],
-              [0.6, 'rgba(54,44,88,0.06)'],
-              [1, 'rgba(0,0,0,0)'],
-            ]);
-            ellipseGlow(g, vw * 0.8 + Math.cos(ms * 0.0002) * 28, vh * 0.72, vw * 0.44, vh * 0.48, [
-              [0, `rgba(128,108,88,${0.09 + pulse * 0.05})`],
-              [0.58, 'rgba(72,58,104,0.045)'],
-              [1, 'rgba(0,0,0,0)'],
-            ]);
-          } else if (full) {
-            // Asymmetric full-viewport Pause menu: feathered obsidian veils on left and right, open window in the middle
-            ellipseGlow(g, vw * 0.14, vh * 0.5, vw * 0.42, vh * 0.82, [
-              [0, 'rgba(5,4,9,0.92)'],
-              [0.52, 'rgba(6,5,11,0.68)'],
-              [1, 'rgba(6,5,11,0)'],
-            ]);
-            ellipseGlow(g, vw * 0.88, vh * 0.5, vw * 0.36, vh * 0.76, [
-              [0, 'rgba(5,4,9,0.86)'],
-              [0.55, 'rgba(6,5,11,0.52)'],
-              [1, 'rgba(6,5,11,0)'],
-            ]);
+            ellipseGlow(g, cx, cy, vw * 0.78, vh * 0.84, [[0, `rgba(18,14,31,${0.86 + breath * 0.08})`], [0.48, 'rgba(10,8,18,0.88)'], [1, 'rgba(4,4,8,0.96)']]);
+            ellipseGlow(g, vw * 0.22 + Math.sin(ms * 0.00024) * 34, vh * 0.34, vw * 0.46, vh * 0.52, [[0, `rgba(92,76,144,${0.14 + stir * 0.06})`], [0.6, 'rgba(54,44,88,0.06)'], [1, 'rgba(0,0,0,0)']]);
+            ellipseGlow(g, vw * 0.8 + Math.cos(ms * 0.0002) * 28, vh * 0.72, vw * 0.44, vh * 0.48, [[0, `rgba(128,108,88,${0.09 + pulse * 0.05})`], [0.58, 'rgba(72,58,104,0.045)'], [1, 'rgba(0,0,0,0)']]);
           } else {
-            // Centered Sanctuary / Sub-menu: lush soft elliptical shadow with zero straight sides
-            ellipseGlow(g, cx, cy, smoothRect.w * 0.76 + 90, smoothRect.h * 0.72 + 85, [
-              [0, 'rgba(6,5,10,0.86)'],
-              [0.52, 'rgba(6,5,11,0.72)'],
-              [0.78, 'rgba(7,6,12,0.34)'],
-              [1, 'rgba(7,6,12,0)'],
-            ]);
-            // Subtle luminous violet-silver crown glow behind the page title
-            ellipseGlow(g, cx, smoothRect.y + 44, smoothRect.w * 0.56, 170, [
-              [0, `rgba(154,132,208,${0.14 + pulse * 0.16})`],
-              [0.55, `rgba(110,94,158,${0.05 + pulse * 0.06})`],
-              [1, 'rgba(0,0,0,0)'],
-            ]);
+            if (fullBlend > 0.004) {
+              // Asymmetric full-viewport Pause menu: feathered obsidian veils on left and right, open window in the middle
+              g.globalAlpha = veilAlpha * fullBlend;
+              ellipseGlow(g, vw * 0.14, vh * 0.5, vw * 0.42, vh * 0.82, [[0, 'rgba(5,4,9,0.92)'], [0.52, 'rgba(6,5,11,0.68)'], [1, 'rgba(6,5,11,0)']]);
+              ellipseGlow(g, vw * 0.88, vh * 0.5, vw * 0.36, vh * 0.76, [[0, 'rgba(5,4,9,0.86)'], [0.55, 'rgba(6,5,11,0.52)'], [1, 'rgba(6,5,11,0)']]);
+            }
+            if (1 - fullBlend > 0.004) {
+              // Centered Sanctuary / Sub-menu: lush soft elliptical shadow + crown glow
+              g.globalAlpha = veilAlpha * (1 - fullBlend);
+              ellipseGlow(g, cx, cy, smoothRect.w * 0.76 + 90, smoothRect.h * 0.72 + 85, [[0, 'rgba(6,5,10,0.86)'], [0.52, 'rgba(6,5,11,0.72)'], [0.78, 'rgba(7,6,12,0.34)'], [1, 'rgba(7,6,12,0)']]);
+              ellipseGlow(g, cx, smoothRect.y + 44, smoothRect.w * 0.56, 170, [[0, `rgba(154,132,208,${0.14 + pulse * 0.16})`], [0.55, `rgba(110,94,158,${0.05 + pulse * 0.06})`], [1, 'rgba(0,0,0,0)']]);
+            }
           }
 
           // 2. Layered volumetric fBm smoke plumes drifting and curling across the full viewport
           const span = Math.max(vw, vh);
+          const ringWeight = !isIntro ? 0.45 * (1 - fullBlend) : 0;
           for (const w of wisps) {
             const sp = sprites[w.sprite];
             const driftX = w.vx * (isIntro ? 1.15 * w.depth : 1);
@@ -200,10 +182,10 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
             const py = ((w.v + ms * w.vy * w.depth) % 1.3 + 1.3) % 1.3 - 0.15;
             let x = px * vw + Math.sin(ms * 0.00042 + w.sway) * 28 + (isIntro ? stir * 22 * w.depth : 0);
             let y = py * vh + Math.cos(ms * 0.00035 + w.sway) * 18;
-            if (w.ring && !full && !isIntro) {
-              // Pull inner plumes softly toward the sanctuary perimeter so they cradle the menu text
-              x = lerp(x, cx + (px - 0.5) * (smoothRect.w * 1.15), 0.45);
-              y = lerp(y, cy + (py - 0.5) * (smoothRect.h * 1.1), 0.45);
+            if (w.ring && ringWeight > 0.002) {
+              // Pull inner plumes smoothly toward the sanctuary perimeter (gliding seamlessly on Pause <-> Submenu)
+              x = lerp(x, cx + (px - 0.5) * (smoothRect.w * 1.15), ringWeight);
+              y = lerp(y, cy + (py - 0.5) * (smoothRect.h * 1.1), ringWeight);
             }
             const baseScale = isIntro ? w.scale * lerp(1.12, 0.92, w.depth - 0.5) : w.scale;
             const drawW = span * baseScale * lerp(1.22, 1.0 - stir * 0.06, roll);
