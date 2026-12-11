@@ -29,6 +29,12 @@ const TURN = 2.2; // rad/s, standing
 const STROLL_TURN = 1.7; // rad/s, walking: a path bends, it does not corner
 const HOLD = 4.5; // metres from the investigator within which they stand and face them
 const ARRIVE = 0.25;
+/** One at a place of their own comes onto it exactly, over a moment (their lean and their chair are made for that very spot). */
+function settle(g: Game, tr: { pos: { x: number; y: number; z: number } }, spot: { x: number; z: number }, dt: number): void {
+  const k = Math.min(1, dt * 3);
+  const [x, z] = [tr.pos.x + (spot.x - tr.pos.x) * k, tr.pos.z + (spot.z - tr.pos.z) * k];
+  tr.pos = { x, y: g.world.ground(x, z), z };
+}
 const BREATHER = 2.8; // metres a breather strolls from the place
 const SPELL = [45, 100] as const; // seconds at it between breathers
 
@@ -148,6 +154,7 @@ export function npcLife(g: Game, dt: number): void {
       else {
         w.goal = null;
         w.pace = 0;
+        if (posted) settle(g, tr, w.spot, dt); // (2026-12-11: one with a post or a chair stopped short of it, within ARRIVE, and leant on the air)
         tr.yaw = turnToward(tr.yaw, w.spot.yaw, TURN * dt);
         w.doing = Math.abs(wrapAngle(w.spot.yaw - tr.yaw)) < 0.25;
         if (w.doing && !posted && !(g.player.listening === e) && (w.left -= dt) <= 0) [w.breather, w.left, w.wait] = [true, between(g, SPELL), 0];
