@@ -92,8 +92,8 @@ const ACTS: Readonly<Record<ActKind, Act>> = {
     f.body.rotation.x -= L.back * k;
     f.body.position.z -= L.shift * k;
     f.body.rotation.z += 0.025 * k;
-    to(f.legR, k, -0.06, 0.06, -0.22);
-    to(f.legL, k, 0.1, 0, 0.04);
+    to(f.legR, k, -0.14, 0, 0.17); // the right leg crossed at the ankle in front of the left...
+    to(f.legL, k, 0.04, 0, -0.03); // ...which takes the weight
     to(f.footR, k, 0.12 * pulse(t, 14, 9, 1.2, 0.3) * Math.sin(t * 9), 0.3);
     to(f.torso, k, L.chest - 0.03 * draw);
     pipeHands(f, k, t, L.back - L.chest, 0);
