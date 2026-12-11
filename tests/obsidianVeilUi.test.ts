@@ -132,6 +132,15 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(narrow).not.toMatch(/\.sanctuary-inspector\{[^}]*display:\s*none/);
   });
 
+  it('centers .sanctuary-astrolabe via flex and spins the inner SVG so transitions never displace it', () => {
+    const astroRule = CSS.match(/^\[data-menu\] \.sanctuary-astrolabe\{.*$/m)?.[0] ?? '';
+    const svgRule = CSS.match(/^\[data-menu\] \.sanctuary-astrolabe svg\{.*$/m)?.[0] ?? '';
+    expect(astroRule).toContain('display:flex');
+    expect(astroRule).toContain('justify-content:center');
+    expect(astroRule).not.toContain('translateX');
+    expect(svgRule).toContain('animation:menu-astro-spin');
+  });
+
   it('retains a .hint output for refused option() choices even when no row sets data-hint', () => {
     type StubEl = {
       tag: string;

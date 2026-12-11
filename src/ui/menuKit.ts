@@ -124,12 +124,21 @@ function bring(panel: HTMLElement, ghost: HTMLElement | null, tab: boolean): voi
     setTimeout(() => ghost.remove(), 290); // (not by the animation's end: a page changed again in between must not leave a copy behind)
   }
   const parts = tab ? [...panel.querySelectorAll<HTMLElement>(':scope > .scroll')] : [...panel.children].filter((c): c is HTMLElement => c instanceof HTMLElement);
-  parts.forEach((part, i) =>
+  parts.forEach((part, i) => {
+    const endOpacity = parseFloat(getComputedStyle(part).opacity);
+    const toOpacity = Number.isFinite(endOpacity) ? endOpacity : 1;
+    if (part.classList.contains('sanctuary-astrolabe')) {
+      part.animate(
+        [{ opacity: 0, filter: 'blur(5px)' }, { opacity: toOpacity, filter: 'blur(0)' }],
+        { duration: 420, delay: 95, easing: ease, fill: 'backwards' },
+      );
+      return;
+    }
     part.animate(
-      [{ opacity: 0, filter: 'blur(7px)', transform: `translateY(${tab ? LIFT : LIFT - 2}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+      [{ opacity: 0, filter: 'blur(7px)', transform: `translateY(${tab ? LIFT : LIFT - 2}px)` }, { opacity: toOpacity, filter: 'blur(0)', transform: 'none' }],
       { duration: tab ? 180 : 360, delay: tab ? 0 : 95 + Math.min(i, 6) * 38, easing: ease, fill: 'backwards' }, // each part gathers a moment after the one above, as the old words are going
-    ),
-  );
+    );
+  });
 }
 
 /** A still copy of the panel as it stands, laid over it (it cannot be pressed): the page that is being left. */
@@ -149,6 +158,11 @@ function leave(layer: HTMLElement, panel: HTMLElement): HTMLElement {
   [ghost, ...ghost.querySelectorAll<HTMLElement>('*')].forEach((copy, i) => {
     copy.scrollLeft = original[i].scrollLeft;
     copy.scrollTop = original[i].scrollTop;
+  });
+  // Freeze spinning astrolabe watermark at its current rotation so the fading ghost does not snap back to 0deg.
+  const srcAstro = panel.querySelectorAll<SVGElement>('.sanctuary-astrolabe svg');
+  ghost.querySelectorAll<SVGElement>('.sanctuary-astrolabe svg').forEach((copy, i) => {
+    if (srcAstro[i]) [copy.style.animation, copy.style.transform] = ['none', getComputedStyle(srcAstro[i]).transform];
   });
   return ghost;
 }

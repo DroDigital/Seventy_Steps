@@ -34,7 +34,6 @@ import { bodyInspect, createInspector, gunInspect, mindInspect, tagInspect, weap
 import { loreSection } from './signLore';
 import { moveSection, movePage } from './signMove';
 import { relicsTab, slotPage } from './signRelics';
-import { playRestRitual } from './signRitual';
 import { mountsTab, refreshMountEntitlement } from './mounts';
 import { story, t } from '../core/i18n';
 
@@ -245,8 +244,6 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   g.events.on('Rested', () => {
     g.sheltered = true; // at once: this menu opens within the step that rests here, so the rest of that step holds the investigator safe too
     tab = 0;
-    const here = g.overworld ? signPlace(g.overworld.sign) : undefined;
-    playRestRitual(here ? story(here.name) : t('sign.elderSign'), here ? regionName(here.region) : '');
     screen.show(main);
     screen.pulse?.();
     void refreshMountEntitlement(g).then(() => { if (screen.open) main.redraw?.(); });
