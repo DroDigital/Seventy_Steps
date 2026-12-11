@@ -95,24 +95,35 @@ function summonOne(g: Game, id: Entity): void {
   if (summon(g, id, list[Math.floor(g.rng() * list.length)]) && sig) sig.calledAt = g.frame;
 }
 
-/** One frame of a gaze: the buildup grows while the investigator is in range and sight; full, the mind reels. */
-function gaze(g: Game, id: Entity, range: number): boolean {
+/** Whether a gaze reaches the investigator this frame: in range and in sight. */
+function gazes(g: Game, id: Entity, range: number): boolean {
   if (g.cutscene || g.player.steady > 0) return false;
   const c = g.ecs.c;
   const me = c.transform.get(id)!.pos;
   const pp = c.transform.get(g.player.id)!.pos;
   if (distXZ(me, pp) > range || c.actor.get(g.player.id)!.move === 'death') return false;
   const eye = { x: me.x, y: me.y + (c.body.get(id)?.aimHeight ?? 1.5), z: me.z };
-  if (!hasLineOfSight(g.world, eye, playerEye(g))) return false;
+  return hasLineOfSight(g.world, eye, playerEye(g));
+}
+
+/**
+ * One frame of gazing: the buildup grows by one gaze's rate however many gaze at once (2026-12-11: a
+ * pack of Yekubians each added its own and filled it in a breath); full, the mind reels and the
+ * investigator staggers, but not within a stagger's respite, which a gaze's stagger gives like a blow's.
+ */
+function gazeBuild(g: Game, by: Entity): void {
   const r = g.reality;
   r.gaze = Math.min(1, r.gaze + BOSS.gazeRate);
-  if (r.gaze < 1) return true;
+  if (r.gaze < 1) return;
   r.gaze = 0;
   loseSanity(g, BOSS.gazeSanity);
-  const a = c.actor.get(g.player.id)!;
-  if (a.move !== 'death') startMove(a, 'stagger');
-  g.events.emit('GazeBurst', { sanity: BOSS.gazeSanity, by: id });
-  return true;
+  const a = g.ecs.c.actor.get(g.player.id)!;
+  const po = g.ecs.c.poise.get(g.player.id);
+  if (a.move !== 'death' && !((po?.grace ?? 0) > 0)) {
+    startMove(a, 'stagger');
+    if (po) po.grace = po.respite;
+  }
+  g.events.emit('GazeBurst', { sanity: BOSS.gazeSanity, by });
 }
 
 function poolUnder(g: Game, id: Entity, def: MoveDef): void {
@@ -125,7 +136,7 @@ function poolUnder(g: Game, id: Entity, def: MoveDef): void {
 }
 
 export function specialSystem(g: Game): void {
-  let gazed = false;
+  let gazer: Entity | null = null;
   for (const [id, a] of g.ecs.c.actor) {
     const def = moveDef(a);
     if (!def || a.frozen || isAbsent(g, id)) continue;
@@ -138,9 +149,10 @@ export function specialSystem(g: Game): void {
         g.events.emit('Darkened', { by: id });
       }
     }
-    if (ef?.kind === 'gaze' && inWindow(ef.window, a.frame) && id !== g.player.id) gazed = gaze(g, id, ef.range) || gazed;
+    if (ef?.kind === 'gaze' && gazer === null && inWindow(ef.window, a.frame) && id !== g.player.id && gazes(g, id, ef.range)) gazer = id;
     if (def.pool && a.frame === def.pool.frame) poolUnder(g, id, def);
   }
-  if (!gazed) g.reality.gaze = Math.max(0, g.reality.gaze - BOSS.gazeDecay);
+  if (gazer !== null) gazeBuild(g, gazer);
+  else g.reality.gaze = Math.max(0, g.reality.gaze - BOSS.gazeDecay);
   if (g.reality.dark > 0) g.reality.dark--;
 }
