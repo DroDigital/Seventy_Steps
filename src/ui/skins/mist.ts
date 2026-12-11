@@ -46,17 +46,23 @@ function makePlume(seed: number, rgb: readonly [number, number, number]): HTMLCa
   return c;
 }
 
-let cachedPlumes: HTMLCanvasElement[] | null = null;
+const PLUMES: readonly (readonly [number, readonly [number, number, number]])[] = [
+  [3, [126, 110, 174]], // cool eldritch lavender smoke
+  [11, [82, 74, 118]], // deep slate-indigo mist
+  [23, [154, 134, 198]], // silver-violet wisp
+  [37, [148, 132, 108]], // faint warm gaslight haze
+];
+const baked: HTMLCanvasElement[] = [];
+const bakeOne = (i: number): HTMLCanvasElement => (baked[i] ??= makePlume(PLUMES[i][0], PLUMES[i][1]));
+
 function plumes(): HTMLCanvasElement[] {
-  if (!cachedPlumes) {
-    cachedPlumes = [
-      makePlume(3, [126, 110, 174]),  // cool eldritch lavender smoke
-      makePlume(11, [82, 74, 118]),   // deep slate-indigo mist
-      makePlume(23, [154, 134, 198]), // silver-violet wisp
-      makePlume(37, [148, 132, 108]), // faint warm gaslight haze
-    ];
-  }
-  return cachedPlumes;
+  return PLUMES.map((_, i) => bakeOne(i));
+}
+
+// The plumes take about a fifth of a second to bake (measured): one in each idle moment after the page loads, so the first menu finds them made.
+if (typeof document !== 'undefined' && typeof requestIdleCallback === 'function') {
+  const next = (i: number): void => void requestIdleCallback(() => (bakeOne(i), i + 1 < PLUMES.length && next(i + 1)));
+  next(0);
 }
 
 /** Draws a pure organic elliptical radial gradient (zero straight lines or rectangular corners). */
@@ -254,7 +260,7 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
             const y = yFrac * vh;
             const edge = Math.sin(yFrac * Math.PI);
             const twinkle = 0.4 + 0.6 * Math.sin(ms * 0.002 + m.phase);
-            const alpha = edge * twinkle * (isIntro ? 0.44 : 0.38 + pulse * 0.38) * roll;
+            const alpha = edge * twinkle * ((isIntro ? 0.44 : 0.38) + pulse * 0.38) * roll;
             if (alpha < 0.02) continue;
             const r = m.size * (1 + pulse * 0.3);
             g.fillStyle = m.gold ? '#dec68c' : '#bca6eb';

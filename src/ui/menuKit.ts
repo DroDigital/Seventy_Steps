@@ -261,7 +261,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
   const custom = panelCss !== undefined;
   const skin = look ?? (!custom && scaled ? SKIN : null); // the standard panel takes the menus' skin (menuSkin.ts); one with its own look does not
   const defaultWidth = scaled ? 'min(594px,92%)' : 'min(594px,92vw)';
-  const blur = backdrop !== 'transparent' && backdrop !== '#000' ? 'blur(2.5px)' : 'none';
+  const blur = backdrop !== 'transparent' && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(backdrop) ? 'blur(2.5px)' : 'none'; // an opaque backdrop hides what a blur would soften: none
   panelCss ??= `left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(594px,92vw);max-height:${skin ? (skin.maxVh ?? 95) : 90}vh;overflow:auto;${skin ? `padding:${skin.pad}` : frame()}`;
   startOnce();
   const root = document.createElement('div');
