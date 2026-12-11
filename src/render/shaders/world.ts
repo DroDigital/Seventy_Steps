@@ -185,7 +185,7 @@ uniform float uLanternFacing;
 uniform float uEmissive;
 uniform float uVary; // world-space tone variation (0: none)
 uniform float uBomb; // 1: organic ground never repeats (sampleMap)
-uniform float uMirror; // 1: each repeat of a patterned texture mirrored at random (sampleMap)
+uniform vec2 uPatternOffset; // shift in texture repeats that keeps the pattern's joints aligned
 uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
 uniform float uSeaLevel;
 uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
@@ -234,15 +234,13 @@ vec3 tileCopy(sampler2D map, vec2 uv, vec2 gx, vec2 gy, float i) {
 
 vec3 sampleMap(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
   if (uBomb < 0.5) {
-    if (uMirror < 0.5) return textureGrad(map, uv, gx, gy).rgb;
-    // a pattern mirrored at random a whole repeat at a time: where a mirrored repeat meets a plain one the same row of texels meets itself,
-    // so there is no seam, and a flagstone's or a board's joints stay on their lines, but the one tile is no longer seen over and over
-    vec2 cell = floor(uv);
-    vec2 flip = step(0.5, fract(sin(vec2(dot(cell, vec2(12.9898, 78.233)), dot(cell, vec2(39.346, 11.135)))) * 43758.5453));
-    vec2 f = fract(uv);
-    vec2 m = mix(f, 1.0 - f, flip);
-    vec2 s = 1.0 - 2.0 * flip;
-    return textureGrad(map, cell + m, gx * s, gy * s).rgb;
+    vec3 base = textureGrad(map, uv, gx, gy).rgb;
+    if (uPatternOffset == vec2(0.0)) return base;
+    // Both samples keep the pattern's orientation. Blend by position, including height for walls,
+    // to carry weathering smoothly across UV repeats.
+    vec2 p = vWorld.xz * 0.27 + vWorld.y * vec2(0.17, 0.21);
+    float blend = smoothstep(0.25, 0.75, vnoise(p + 13.0));
+    return mix(base, textureGrad(map, uv + uPatternOffset, gx, gy).rgb, blend);
   }
   // organic ground never repeats: slow noise of the world picks which copy lies where, and the two copies either side of it are blended
   // softly, weighted by how unlike they are, so no seam and no grid shows (after Inigo Quilez's "texture repetition")

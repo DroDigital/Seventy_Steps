@@ -25,7 +25,7 @@ export const plaster: TexelFn = (u, v, seed) => {
   if (crack > 0.985) c = scaleRgb(c, 0.78); // hairlines, not veins
   if (fall > 0.7) {
     const slat = (v * 16) % 1;
-    c = slat < 0.7 ? scaleRgb(LATH, 0.8 + 0.4 * fbm(u * 32, v * 4, seed + 3, 2, 32)) : scaleRgb(BASE.charcoal, 0.5);
+    c = slat < 0.7 ? scaleRgb(LATH, 0.8 + 0.4 * fbm(u * 32, v * 4, seed + 3, 2, 32, 4)) : scaleRgb(BASE.charcoal, 0.5);
   } else if (fall > 0.685) c = scaleRgb(c, 0.86); // the broken edge
   return c;
 };

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { rgbToHsv } from '../src/render/palette';
+import { plaster } from '../src/render/textureInterior';
+import { cobble } from '../src/render/textureMasonry';
 import { generateTexture, TEXTURE_KINDS, TEXTURE_SIZE } from '../src/render/textures';
 
 const S = TEXTURE_SIZE;
@@ -47,6 +49,30 @@ describe.each(TEXTURE_KINDS)('%s texture', (kind) => {
   it('stays muted: the world is coloured by its realm and its light, and only anomalies are saturated (round 32: natural grounds carry their own colours now)', () => {
     for (let i = 0; i < px.length; i += 4) {
       expect(rgbToHsv([px[i] / 255, px[i + 1] / 255, px[i + 2] / 255])[1]).toBeLessThan(0.72);
+    }
+  });
+});
+
+describe('dungeon texture joins', () => {
+  it('repeats the grain of exposed lath vertically with the plaster', () => {
+    for (let y = 0; y < 32; y++) {
+      for (let x = 0; x < 32; x++) {
+        const [u, v] = [(x + 0.5) / 32, (y + 0.5) / 32];
+        expect(plaster(u, v + 1, 8)).toEqual(plaster(u, v, 8));
+      }
+    }
+  });
+
+  it('keeps a cobble the same tone where it crosses a seed cell or the texture edge', () => {
+    const epsilon = 1e-6;
+    for (let i = 1; i <= 8; i++) {
+      const before = i / 8 - epsilon;
+      const after = (i / 8 + epsilon) % 1;
+      for (let j = 0; j < 32; j++) {
+        const across = (j + 0.5) / 32;
+        expect(cobble(before, across, 8)[0]).toBeCloseTo(cobble(after, across, 8)[0], 3);
+        expect(cobble(across, before, 8)[0]).toBeCloseTo(cobble(across, after, 8)[0], 3);
+      }
     }
   });
 });
