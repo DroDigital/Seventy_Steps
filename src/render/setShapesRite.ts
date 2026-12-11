@@ -71,7 +71,7 @@ export function totem(p: Prop): Piece[] {
     }
     if (maskKind === 0) { // Serpent visage: flared cobra hood cheeks + wide fanged maw
       for (const e of [-1, 1]) {
-        wood.push(put(box(r * 0.42, tierH * 0.62, r * 0.24, e * r * 1.02, -tierH * 0.02, r * 0.62, scaleRgb(tone, 0.92)).rotateY(-e * 0.35)));
+        wood.push(put(box(r * 0.42, tierH * 0.62, r * 0.24, 0, 0, 0, scaleRgb(tone, 0.92)).rotateY(-e * 0.35).translate(e * r * 1.02, -tierH * 0.02, r * 0.62)));
         boneParts.push(put(tint(new THREE.ConeGeometry(r * 0.08, tierH * 0.2, 4).rotateX(Math.PI).translate(e * r * 0.34, -tierH * 0.16, r * 1.04), BONE)));
       }
       trim.push(put(box(r * 0.96, tierH * 0.18, 0.06, 0, -tierH * 0.18, r * 0.98, dark)));
@@ -80,7 +80,7 @@ export function totem(p: Prop): Piece[] {
       for (const e of [-1, 1]) boneParts.push(put(stem([e * r * 0.78, tierH * 0.22, r * 0.5], [e * r * 1.55, tierH * 0.48, r * 0.76], r * 0.14, r * 0.04, 5, BONE)));
     } else if (maskKind === 2) { // Night-owl / crow: hooked downward beak + tufted brow horns
       wood.push(put(tint(new THREE.ConeGeometry(r * 0.28, tierH * 0.42, 4).rotateX(Math.PI * 0.68).translate(0, -tierH * 0.06, r * 1.12), scaleRgb(tone, 1.2))));
-      for (const e of [-1, 1]) wood.push(put(box(r * 0.22, tierH * 0.28, r * 0.2, e * r * 0.74, tierH * 0.34, r * 0.78, scaleRgb(tone, 1.08)).rotateZ(-e * 0.35)));
+      for (const e of [-1, 1]) wood.push(put(box(r * 0.22, tierH * 0.28, r * 0.2, 0, 0, 0, scaleRgb(tone, 1.08)).rotateZ(-e * 0.35).translate(e * r * 0.74, tierH * 0.34, r * 0.78)));
     } else { // Hollow watcher: gaunt grooved cheeks + gaping oval mouth
       trim.push(put(box(r * 0.48, tierH * 0.3, 0.06, 0, -tierH * 0.16, r * 0.98, dark)));
       for (const e of [-1, 1]) trim.push(put(box(r * 0.1, tierH * 0.44, 0.05, e * r * 0.66, -tierH * 0.06, r * 0.97, dark)));
@@ -90,12 +90,14 @@ export function totem(p: Prop): Piece[] {
   // Crown ornament: serrated swept wooden pinions OR branched bone antlers (varied by seed)
   const topY = startY + tiers * tierH + 0.08;
   wood.push(tint(new THREE.CylinderGeometry(rBase * 0.46, rBase * 0.78, tierH * 0.35, 8).translate(0, topY + tierH * 0.12, 0), scaleRgb(BARK, 0.95)));
-  if (p.seed % 3 !== 0) { // Swept notched ritual wings (3 stepped feathers per side)
+  if (p.seed % 3 !== 0) { // Swept notched ritual wings (3 stepped feathers per side, rotated at origin before translating)
     for (const e of [-1, 1]) {
       for (let f = 0; f < 3; f++) {
         const len = rBase * (2.6 - f * 0.45);
-        const feather = tileUv(box(len, tierH * 0.22, rBase * 0.22, e * (rBase * 0.5 + len * 0.45), topY + tierH * (0.36 - f * 0.18), 0, scaleRgb(BARK, 1.16 - f * 0.1)), len, 0.3);
-        wood.push(feather.rotateZ(e * (0.28 - f * 0.08)));
+        const feather = tileUv(box(len, tierH * 0.22, rBase * 0.22, 0, 0, 0, scaleRgb(BARK, 1.16 - f * 0.1)), len, 0.3)
+          .rotateZ(e * (0.28 - f * 0.08))
+          .translate(e * (rBase * 0.5 + len * 0.45), topY + tierH * (0.36 - f * 0.18), 0);
+        wood.push(feather);
       }
     }
   } else { // Branching bone antler crown

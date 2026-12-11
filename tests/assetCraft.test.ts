@@ -122,6 +122,28 @@ describe('upgraded procedural assets craft & variation', () => {
     }
   });
 
+  it('winged totem crowns sweep outward symmetrically on both sides of the trunk', () => {
+    for (const seed of [1, 2, 4, 5]) {
+      const p = setProp('totem', seed);
+      const wood = solids(setPieces(p, C)).find((q) => q.mat === 'wood')!;
+      const pos = wood.geo.getAttribute('position');
+      const crownCut = p.h * 0.78;
+      let minX = Infinity;
+      let maxX = -Infinity;
+      for (let i = 0; i < pos.count; i++) {
+        if (pos.getY(i) >= crownCut) {
+          const x = pos.getX(i);
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+        }
+      }
+      // Outward-swept wings extend well past the trunk on both sides and stay roughly symmetric
+      expect(maxX, `totem seed ${seed} +x wing`).toBeGreaterThan(p.w * 1.2);
+      expect(-minX, `totem seed ${seed} -x wing`).toBeGreaterThan(p.w * 1.2);
+      expect(Math.abs(maxX + minX), `totem seed ${seed} wing symmetry`).toBeLessThan(p.w * 0.6);
+    }
+  });
+
   it('upgraded way markers (plateShape, tabletShape, lightShape) build sound geometry with valid attributes', () => {
     for (let k = 0; k < 4; k++) {
       const plate = plateShape(k);
