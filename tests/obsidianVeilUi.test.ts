@@ -119,11 +119,14 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(cane.bars![1].after).toBeGreaterThan(cane.bars![1].before);
   });
 
-  it('elderAstrolabeSvg generates the procedural Elder Sign astrolabe markup', () => {
+  it('elderAstrolabeSvg renders the 1928 celestial astrolabe framing Lovecraft\'s branch-like Elder Sign (no pentagram)', () => {
     const svg = elderAstrolabeSvg(140);
     expect(svg).toContain('<svg');
     expect(svg).toContain('width="140"');
-    expect(svg).toContain('<path');
+    expect(svg).toContain('class="astro-spin"');
+    expect(svg).toContain('class="astro-spin-rev"');
+    expect(svg).toContain('class="astro-sign"');
+    expect(svg).not.toContain('L23.5,32.4'); // no five-pointed pentagram
   });
 
   it('keeps .sanctuary-inspector stacked and visible at narrow viewports instead of hiding it', () => {
@@ -132,13 +135,15 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(narrow).not.toMatch(/\.sanctuary-inspector\{[^}]*display:\s*none/);
   });
 
-  it('centers .sanctuary-astrolabe via flex and spins the inner SVG so transitions never displace it', () => {
+  it('centers .sanctuary-astrolabe via flex and counter-rotates its inner rings so transitions never displace it', () => {
     const astroRule = CSS.match(/^\[data-menu\] \.sanctuary-astrolabe\{.*$/m)?.[0] ?? '';
-    const svgRule = CSS.match(/^\[data-menu\] \.sanctuary-astrolabe svg\{.*$/m)?.[0] ?? '';
+    const spinRule = CSS.match(/^\[data-menu\] \.sanctuary-astrolabe \.astro-spin\{.*$/m)?.[0] ?? '';
+    const revRule = CSS.match(/^\[data-menu\] \.sanctuary-astrolabe \.astro-spin-rev\{.*$/m)?.[0] ?? '';
     expect(astroRule).toContain('display:flex');
     expect(astroRule).toContain('justify-content:center');
     expect(astroRule).not.toContain('translateX');
-    expect(svgRule).toContain('animation:menu-astro-spin');
+    expect(spinRule).toContain('animation:menu-astro-spin');
+    expect(revRule).toContain('reverse');
   });
 
   it('retains a .hint output for refused option() choices even when no row sets data-hint', () => {

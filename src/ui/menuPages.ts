@@ -12,7 +12,6 @@ import { cameraModeOf } from '../data/cameraModes';
 import { LANGS, type Key } from '../data/lang';
 import { RENDER, SETTINGS } from '../data/tuning';
 import { desktop } from './desktop';
-import { elderAstrolabeSvg } from './menuFx';
 import { actionButton, button, el, footer, slider, tabs, title, toggle, type Page } from './menuKit';
 import { createResolutionSetting } from './resolutionSetting';
 import type { SettingId, Settings } from './settings';
@@ -116,10 +115,6 @@ export function settingsPage(s: Settings, change: (id: SettingId, v: number) => 
       page.redraw?.();
     },
     build(panel) {
-      const astro = el(panel, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(120);
       title(panel, t('set.title'));
       tabs(panel, [...TABS.map(([n]) => t(n)), t('set.tab.controls')], open, (i) => ((open = i), (waiting = null), (refused = false), (took = null), page.redraw?.()), page);
       if (open === TABS.length) return controlsTab(panel, page, () => waiting, (a) => (waiting = a), () => refused, saveKeys, s.padSwap > 0.5, (on) => change('padSwap', on ? 1 : 0), triggerCalibration, () => (triggerCalibration = calibratePadTriggers()), remember, undo, () => previous !== null, () => took);
