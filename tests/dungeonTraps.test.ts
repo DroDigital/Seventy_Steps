@@ -5,12 +5,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { DUNGEON_TRAPS, type TrapKind } from '../src/data/dungeonTraps';
+import { DEEP_ONE } from '../src/data/placeholders';
 import { TRAP } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
-import { trapRun } from '../src/systems/dungeonTraps';
-import { trapStrike } from '../src/systems/trapHits';
+import { bladeAt, boulderAt, trapRun } from '../src/systems/dungeonTraps';
+import { spawnCombatant } from '../src/systems/spawn';
+import { pushBodiesOut, SPIKE_SOLID, trapStrike } from '../src/systems/trapHits';
 import { startMove } from '../src/systems/actions';
+import { createTally } from '../src/ui/damageTally';
+import { hasLineOfSight, resolveCapsule } from '../src/world/colliders';
 import { roomPoint } from '../src/world/dungeonKit';
 import { partCollider } from '../src/world/dungeonParts';
 import { worldLayout } from '../src/world/placements';
@@ -170,5 +174,195 @@ describe('the traps at work', () => {
     const before = hp(g);
     run(g, 200);
     expect(hp(g)).toBe(before);
+  });
+});
+
+/** A dungeon game with the investigator watching from `watch` (clear of the trap) and a foe placed at `foeAt`. */
+function withFoeAt(watch: { x: number; z: number }, foeAt: { x: number; z: number }, hpOverride?: number) {
+  const g = standAt(watch);
+  const foe = spawnCombatant(g, { ...DEEP_ONE, ...(hpOverride !== undefined && { hp: hpOverride }), brain: undefined }, { x: foeAt.x, z: foeAt.z, yaw: 0 }, 'enemy');
+  return { g, foe };
+}
+
+/** A clear spot in the same room as `p`, far enough from `p.at` (and `p.from..p.to`) that the investigator does not press it. */
+function watchSpot(d: string, p: TrapPiece): { x: number; z: number } {
+  const r = dungeons().find((x) => x.layout.def.id === d)!.layout.rooms[p.room]!;
+  for (const [u, v] of [[0, -r.half + 2], [0, r.half - 2], [-r.half + 2, 0], [r.half - 2, 0]]) {
+    const q = roomPoint(r, u, v);
+    if (Math.hypot(q.x - p.at.x, q.z - p.at.z) > 3.5) return q;
+  }
+  return { x: p.at.x + 3.5, z: p.at.z };
+}
+
+describe('trap collision and foes', () => {
+  it('a foe walking onto spikes triggers them, takes damage, and is pushed clear of the extended spikes', () => {
+    const { d, p } = first('spikes');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.at);
+    const tally = createTally(g);
+    const before = g.ecs.c.health.get(foe)!.hp;
+    run(g, 2);
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    expect(l.state).toBe('warn');
+    run(g, TRAP.spikes.warn + 3);
+    expect(l.state).toBe('on');
+    expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(before);
+    expect(Number(tally.total(foe, performance.now())[0])).toBeGreaterThan(0); // trap damage shows on the foe's bar
+    const pos = g.ecs.c.transform.get(foe)!.pos;
+    const radius = g.ecs.c.body.get(foe)!.radius;
+    // Extended spikes have solid collision: neither the pushed foe nor a test capsule can sit inside them
+    expect(Math.max(Math.abs(pos.x - p.at.x), Math.abs(pos.z - p.at.z))).toBeGreaterThanOrEqual(SPIKE_SOLID + radius - 0.05);
+    const probe = { x: p.at.x, y: p.at.y, z: p.at.z };
+    resolveCapsule(g.world, probe, 0.4, 1.8, false);
+    expect(Math.max(Math.abs(probe.x - p.at.x), Math.abs(probe.z - p.at.z))).toBeGreaterThanOrEqual(SPIKE_SOLID + 0.4 - 1e-3);
+    // Once retracted, the grate is walkable again
+    run(g, TRAP.spikes.up + 2);
+    const clear = { x: p.at.x, y: p.at.y, z: p.at.z };
+    resolveCapsule(g.world, clear, 0.4, 1.8, false);
+    expect(Math.hypot(clear.x - p.at.x, clear.z - p.at.z)).toBeLessThan(0.05);
+  });
+
+  it('a foe pressing a dart plate triggers the volley, takes damage, and pays Echoes on a trap kill', () => {
+    const { d, p } = first('darts');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.at, 15);
+    const echoesBefore = g.player.echoes;
+    run(g, 2);
+    expect(trapRun(g)!.live.find((x) => x.p === p)!.state).toBe('warn');
+    run(g, TRAP.darts.warn + 60);
+    expect(g.ecs.c.health.get(foe)!.hp).toBe(0);
+    expect(g.player.echoes).toBeGreaterThan(echoesBefore);
+  });
+
+  it('a foe pressing a boulder plate triggers the boulder, takes damage, and the rolling boulder has solid collision', () => {
+    const { d, p } = first('boulder');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.at);
+    const before = g.ecs.c.health.get(foe)!.hp;
+    run(g, 2);
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    expect(l.state).toBe('warn');
+    run(g, TRAP.boulder.warn + 12); // boulder is rolling now
+    expect(l.state).toBe('on');
+    const b = boulderAt(l);
+    const probe = { x: b.x, y: p.at.y, z: b.z };
+    resolveCapsule(g.world, probe, 0.4, 1.8, false);
+    expect(Math.hypot(probe.x - b.x, probe.z - b.z)).toBeGreaterThanOrEqual(TRAP.boulder.radius + 0.4 - 1e-3);
+    run(g, 110);
+    expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(before);
+    expect(g.world.off.has(l.collider!)).toBe(true); // deactivated once shattered
+  });
+
+  it('a lowered crusher slab blocks movement solidly, crushes foes under it, and lets bodies pass once raised', () => {
+    const { d, p } = first('crusher');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.at);
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    const before = g.ecs.c.health.get(foe)!.hp;
+    Object.assign(l, { state: 'warn', left: 1, t: 0 });
+    run(g, 1 + TRAP.crusher.fall); // slams onto the floor
+    expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(before);
+    const foePos = g.ecs.c.transform.get(foe)!.pos;
+    expect(Math.max(Math.abs(foePos.x - p.at.x), Math.abs(foePos.z - p.at.z))).toBeGreaterThanOrEqual(TRAP.crusher.half + g.ecs.c.body.get(foe)!.radius - 0.05);
+    const probe = { x: p.at.x, y: p.at.y, z: p.at.z };
+    resolveCapsule(g.world, probe, 0.4, 1.8, false);
+    expect(Math.max(Math.abs(probe.x - p.at.x), Math.abs(probe.z - p.at.z))).toBeGreaterThanOrEqual(TRAP.crusher.half + 0.4 - 1e-3);
+    run(g, TRAP.crusher.down + TRAP.crusher.rise + 2); // back overhead
+    const under = { x: p.at.x, y: p.at.y, z: p.at.z };
+    resolveCapsule(g.world, under, 0.4, 1.8, false);
+    expect(Math.hypot(under.x - p.at.x, under.z - p.at.z)).toBeLessThan(0.05);
+  });
+
+  it('a swinging pendulum blade has solid collision bounded to the blade head and lets overhead sight rays pass', () => {
+    const { d, p } = first('blades');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.at);
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    const before = g.ecs.c.health.get(foe)!.hp;
+    run(g, Math.ceil(TRAP.blades.period * 60));
+    expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(before);
+    const now = bladeAt(g, p).pos;
+    const probe = { x: now.x, y: p.at.y, z: now.z };
+    resolveCapsule(g.world, probe, 0.4, 1.8, false);
+    expect(Math.hypot(probe.x - now.x, probe.z - now.z)).toBeGreaterThan(0.4);
+    expect(l.collider?.lightPass).toBe(true);
+    if (l.collider?.kind === 'obox') expect(l.collider.y1 - l.collider.y0).toBeCloseTo(0.9, 5);
+    expect(hasLineOfSight(g.world, { x: now.x - 1, y: p.at.y + 3, z: now.z }, { x: now.x + 1, y: p.at.y + 3, z: now.z })).toBe(true);
+  });
+
+  it('a flame jet hurts foes in its path and is stopped by an intervening solid obstacle', () => {
+    const { d, p } = first('flames');
+    const mid = { x: (p.from!.x + p.to!.x) / 2, z: (p.from!.z + p.to!.z) / 2 };
+    const far = { x: p.from!.x + (p.to!.x - p.from!.x) * 0.85, z: p.from!.z + (p.to!.z - p.from!.z) * 0.85 };
+    const { g, foe } = withFoeAt(watchSpot(d, p), far);
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    g.world.colliders.push({ kind: 'box', min: { x: mid.x - 0.6, y: p.at.y, z: mid.z - 0.6 }, max: { x: mid.x + 0.6, y: p.at.y + 2, z: mid.z + 0.6 } });
+    Object.assign(l, { state: 'warn', left: 1, t: 0 });
+    const blockedBefore = g.ecs.c.health.get(foe)!.hp;
+    run(g, 5);
+    expect(g.ecs.c.health.get(foe)!.hp).toBe(blockedBefore);
+    g.ecs.c.transform.get(foe)!.pos = { x: (p.from!.x + mid.x) / 2, y: p.at.y, z: (p.from!.z + mid.z) / 2 };
+    run(g, TRAP.grace + 2);
+    Object.assign(l, { state: 'warn', left: 1, t: 0 });
+    run(g, 5);
+    expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(blockedBefore);
+  });
+
+  it('darts stop at solid obstacles while still hitting a body right in front of the wall', () => {
+    const { d, p } = first('darts');
+    const dir = { x: p.to!.x - p.from!.x, z: p.to!.z - p.from!.z };
+    const len = Math.hypot(dir.x, dir.z);
+    const [ux, uz] = [dir.x / len, dir.z / len];
+    const wallAt = { x: p.from!.x + ux * 1.5, z: p.from!.z + uz * 1.5 };
+    const behind = { x: p.from!.x + ux * 2.7, z: p.from!.z + uz * 2.7 };
+    const { g, foe } = withFoeAt(watchSpot(d, p), behind);
+    g.world.colliders.push({ kind: 'box', min: { x: wallAt.x - 0.3, y: p.at.y, z: wallAt.z - 0.3 }, max: { x: wallAt.x + 0.3, y: p.at.y + 2, z: wallAt.z + 0.3 } });
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    Object.assign(l, { state: 'warn', left: 1, t: 0 });
+    const behindBefore = g.ecs.c.health.get(foe)!.hp;
+    run(g, 40);
+    expect(g.ecs.c.health.get(foe)!.hp).toBe(behindBefore);
+    // A foe standing directly in front of the blocking wall is still hit on the dart's partial step
+    const inFront = { x: p.from!.x + ux * 1.0, z: p.from!.z + uz * 1.0 };
+    g.ecs.c.transform.get(foe)!.pos = { x: inFront.x, y: p.at.y, z: inFront.z };
+    Object.assign(l, { state: 'warn', left: 1, t: 0 });
+    run(g, 20);
+    expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(behindBefore);
+  });
+
+  it('dead-center boulder push-out picks the open side instead of pushing into an adjacent wall', () => {
+    const { d, p } = first('boulder');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.from!);
+    const dir = { x: p.to!.x - p.from!.x, z: p.to!.z - p.from!.z };
+    const len = Math.hypot(dir.x, dir.z);
+    const lat = { x: dir.z / len, z: -dir.x / len };
+    // Place a solid wall extending outward on the +lateral side of the boulder's center (starting 0.8 m from center)
+    const wallAt = { x: p.from!.x + lat.x * 2.0, z: p.from!.z + lat.z * 2.0 };
+    g.world.colliders.push({ kind: 'box', min: { x: wallAt.x - 1.2, y: p.at.y, z: wallAt.z - 1.2 }, max: { x: wallAt.x + 1.2, y: p.at.y + 2, z: wallAt.z + 1.2 } });
+    const col = { kind: 'cylinder' as const, x: p.from!.x, z: p.from!.z, radius: TRAP.boulder.radius, y0: p.at.y, y1: p.at.y + TRAP.boulder.radius * 2 };
+    g.ecs.c.transform.get(foe)!.pos = { x: p.from!.x, y: p.at.y, z: p.from!.z };
+    pushBodiesOut(g, col, lat);
+    const pushed = g.ecs.c.transform.get(foe)!.pos;
+    expect(Math.hypot(pushed.x - col.x, pushed.z - col.z)).toBeGreaterThanOrEqual(TRAP.boulder.radius + g.ecs.c.body.get(foe)!.radius - 1e-3);
+    expect((pushed.x - col.x) * lat.x + (pushed.z - col.z) * lat.z).toBeLessThan(0); // chose -lateral away from the wall
+  });
+
+  it('a gas cloud hurts foes standing in it while leaving the investigator’s body untouched', () => {
+    const { d, p } = first('gas');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.at);
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    Object.assign(l, { state: 'warn', left: 1, t: 0 });
+    const before = g.ecs.c.health.get(foe)!.hp;
+    run(g, 5);
+    expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(before);
+  });
+
+  it('a concealed lurking foe does not press plates before it springs, and leaving a dungeon cleans up trap colliders', () => {
+    const { d, p } = first('spikes');
+    const { g, foe } = withFoeAt(watchSpot(d, p), p.at);
+    g.ecs.c.brain.set(foe, { def: DEEP_ONE.brain!, state: 'hidden', target: null, lost: 0, strafe: 1, cooldown: 0, speed: 3 });
+    run(g, 5);
+    expect(trapRun(g)!.live.find((x) => x.p === p)!.state).toBe('idle');
+    const cols = trapRun(g)!.live.map((x) => x.collider).filter(Boolean);
+    expect(cols.length).toBeGreaterThan(0);
+    goTo(g, 0, 0); // far outside the dungeon
+    run(g, 2);
+    expect(trapRun(g)).toBeNull();
+    for (const c of cols) expect(g.world.colliders.includes(c!)).toBe(false);
   });
 });

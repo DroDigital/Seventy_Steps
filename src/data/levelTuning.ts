@@ -49,7 +49,7 @@ export const TRAP = {
   flames: { warn: 48, burn: 60, rest: [140, 200] as const, length: 4.4, width: 1.3, damage: 16 },
   crusher: { half: 1.15, warn: 54, fall: 8, down: 36, rise: 90, rest: [120, 180] as const, damage: 22 },
   boulder: { warn: 70, radius: 0.75, speed: 7, damage: 22, rest: 420 },
-  gas: { r: 2.6, puff: 220, rest: [200, 320] as const, warn: 40, sanity: 1.6, stamina: 2.4 }, // a cloud's frames; per second: sanity points, tenths of stamina
+  gas: { r: 2.6, puff: 220, rest: [200, 320] as const, warn: 40, sanity: 1.6, stamina: 2.4, damage: 12 }, // a cloud's frames; per second: sanity points, tenths of stamina; foes choked in it take damage
   watcher: { warn: 54, every: [300, 420] as const, burst: 1.7, damage: 16 },
   tide: { warn: 60, step: 9, row: 2.6, across: 2.1, burst: 1.5, damage: 16, every: [480, 660] as const },
   clear: { door: 3.2, wall: 1.1 }, // metres a piece keeps from a doorway and from a wall, a pillar or a brink

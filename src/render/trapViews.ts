@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { TRAP } from '../data/tuning';
 import type { Game } from '../systems/components';
-import { bladeAt, boulderAt, trapRun, type LiveTrap, type TrapRun } from '../systems/dungeonTraps';
+import { bladeAt, boulderAt, crusherY, trapRun, type LiveTrap, type TrapRun } from '../systems/dungeonTraps';
 import { createHalos } from './halos';
 import { tint } from './meshKit';
 import type { Particles } from './particles';
@@ -215,17 +215,14 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
         } else if (l.state === 'warn' && near && Math.random() < 0.4) particles.spawn({ x: p.from!.x, y: p.from!.y, z: p.from!.z, vy: 0.4, life: 0.4, size: 0.12, color: m.line, colorEnd: m.ember, glow: true, shape: 'spark' });
         break;
       case 'crusher': {
-        const hang = p.top - p.at.y - 0.65;
-        const T = TRAP.crusher;
-        const low = 0.3; // its points on the floor
-        const y = l.state === 'on' ? (l.t <= T.fall ? hang - (hang - low) * (l.t / T.fall) : l.t <= T.fall + T.down ? low : low + (hang - low) * Math.min(1, (l.t - T.fall - T.down) / T.rise)) : hang;
+        const y = crusherY(l);
         v.moving!.position.set(l.state === 'warn' ? 0.025 * Math.sin(time * 50) : 0, y, 0);
         for (const c of v.chains ?? []) {
           c.position.y = y + 0.55;
           c.scale.y = Math.max(0.05, p.top - p.at.y - y - 0.55);
         }
         if (l.state === 'warn' && near && Math.random() < 0.5) particles.spawn({ x: p.at.x + (Math.random() - 0.5) * 2, y: p.at.y + y, z: p.at.z + (Math.random() - 0.5) * 2, vy: -2, life: 0.8, size: 0.06, color: m.ring, colorEnd: m.ink, shape: 'disc', gravity: 6, alpha: 0.7 });
-        if (l.state === 'on' && l.t === T.fall && near) puff(p.at, p.look, 14, TRAP.crusher.half * 1.2, 1.2);
+        if (l.state === 'on' && l.t === TRAP.crusher.fall && near) puff(p.at, p.look, 14, TRAP.crusher.half * 1.2, 1.2);
         break;
       }
       case 'gas':
