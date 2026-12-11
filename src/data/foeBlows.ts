@@ -209,6 +209,14 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     festival_retch: mine('winged_hybrid', 'splat', 'settle', 'ichor'), // the buzzard's retch: a foul blot sinking where it lands
     festival_shriek: mine('winged_hybrid', 'swirl', 'pulse', 'down', 'plume'), // the shriek: a ring in two beats, a breath at the beak
   },
+  mi_go: { // (2026-12-11, Phase 11)
+    migo_nipper: mine('mi_go', 'crescent', 'snap', 'none'), // one saw-toothed nipper sheared across
+    migo_seize: mine('mi_go', 'jaws', 'settle', 'spore'), // both nippers locked on the prey, borne off
+    migo_clatter: mine('mi_go', 'rake', 'drag', 'dust'), // the upper limbs' loose clatter of horn, stroke after stroke
+    migo_clatter_2: mine('mi_go', 'jaws', 'snap', 'none'), // both nippers clapped in
+    migo_spore: mine('mi_go', 'splat', 'bloom', 'spore'), // the pod of pink spores bursting where it lands
+    migo_buzz: mine('mi_go', 'swirl', 'pulse', 'none'), // the head's colours flashing out with the buzz, beat on beat
+  },
   martense_degenerate: { // (2026-12-08, Phase 11)
     martense_fang: mine('martense_degenerate', 'jaws', 'snap', 'none'), // the yellow fangs snapping once
     martense_claw: mine('martense_degenerate', 'rake', 'drag', 'dust'), // the heavy forelimb raked wide, burrow-grit off its talons

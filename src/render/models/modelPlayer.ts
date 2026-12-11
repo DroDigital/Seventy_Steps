@@ -43,6 +43,7 @@ export interface PlayInput {
   turned: number; // radians turned since then, signed
   seed: number; // 0..1, its own place in its cycles
   voice?: number; // 0..1, how loud its voice is sounding now: its `speak` loop is laid over by it
+  aloft?: boolean; // (2026-12-11) a body that flies where it is (systems/components.ts `hoverOf`, the Mi-Go on Yuggoth): a model with a `fly` loop plays it in place of standing, walking and running
   stoop?: boolean; // a colossus stooped, its head within a blade's reach (systems/hurt.ts): a model with a `stoop` loop comes down into it, whatever plays
 }
 
@@ -76,6 +77,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const walk = clip('walk') ?? idle;
   const run = clip('run') ?? walk;
   const turn = clip('turn');
+  const fly = clip('fly');
   const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
   const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
@@ -159,8 +161,10 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         const stepped = input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
         const was = cycle;
         cycle += stepped;
-        sampleClip(idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
-        if (wTurn > 0.01 && turn) {
+        const flying = input.aloft && fly;
+        sampleClip(flying || idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
+        if (flying) [wWalk, wRun, wTurn] = [0, 0, 0]; // (its wings carry it: no gait is laid over the beat)
+        if (wTurn > 0.01 && turn && !flying) {
           turnCycle += input.turned / (turn.stride || 1);
           sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, mixed);
           mixPose(target, mixed, wTurn, target);
@@ -178,7 +182,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
             passed(gait, (((was % 1) + 1) % 1) * gait.frames, phase * gait.frames, marker);
           }
         }
-        state.clip = wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
+        state.clip = flying ? 'fly' : wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
         frame = cycle;
       } else {
         const c = (input.kind === 'death' ? clip('death') : of(input.move) ?? (input.kind === 'reaction' ? clip('stagger') : undefined)) ?? idle;

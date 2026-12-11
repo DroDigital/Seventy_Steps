@@ -67,7 +67,7 @@ by `hoverOf(brain)` so a blade or shot meets the flying body where it is drawn.
 rings in violet), at most 64 bones.
 
 **Body plan**: jointed crustacean with two great dorsal wings, on bones of our own (`limbed` + winged skeleton laid on the unrigged
-Tripo body, brought with `tripo_body.py --ahead`, **46 bones** in all):
+Tripo body, brought with `tripo_body.py --ahead`, **46 bones** in all; as built, 40 bones and three pairs of legs: "How it was made" below):
 
 - **Trunk & head** (10 bones): `root`, `abdomen`, `thorax`, `head` (the convoluted ellipsoid), plus six short feeler-tuft bones
   (`feeler0`..`feeler5`) around its pyramided rings.
@@ -104,7 +104,7 @@ Total shared power: **3.7**.
 chain link: a quick close blow, a heavy unblockable grab, a close chain of two, and two from afar—its fungoid spore pod and its
 colour-flashing buzzing cry, **replacing the un-taled hitscan `beam`** via `DONE_BY: { beam: 'roar' }`). Nothing in "The Whisperer in
 Darkness" gives the Mi-Go an energy beam weapon; their terrifying vocal organs and colour-changing heads are their signature at range.
-Powers are proposals to be verified by `tests/foeAfar.test.ts` and held by `WEIGHS` in `tests/foeMovesetBudgets.ts` at build.
+Powers are proposals to be verified by `tests/foeAfar.test.ts` and held by `4.0` in `tests/foeMovesetBudgets.ts` at build.
 
 | attack | built on | its job | what does it | power | the tale |
 |---|---|---|---|---|---|
@@ -154,3 +154,151 @@ nippers, clattering gait and buzzing voice in rich detail, and leaves its combat
 
 Negative prompt: `eyes, glowing eyes, human face, mouth, insect compound eyes, cartoon, cute, toy, lobster red bright, butterfly wings,
 feathered wings, dragon, demon, tentacles instead of legs, clothing, weapon, gun, laser, base, pedestal`
+
+## How it was made (Phase 11, 2026-12-11)
+
+**Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, the prompt and negative prompt above): three generations of the
+four allowed.
+
+- `s11-mi_go-a-2026-12-11` (task `01a26303-2214-7771-bb00-350252cb4ff5`): a pinkish crab-like body on six jointed legs with two great
+  ribbed bat-like wings spread from its shoulders, the best of the three; but under a domed brow it grew a face, a beard of feelers
+  hanging from a muzzle, which the tale never gives it ("a sort of convoluted ellipsoid ... where a head would ordinarily be"). Its
+  **wings are used** (below), its head and body set aside.
+- `s11-mi_go-b-2026-12-11` (task `01a26305-b967-74ff-a5ab-d3670d24a274`): a squid's face with pitted eye-holes and a mass of tentacles
+  hanging off it, near the Great Old One's own head: set aside.
+- `s11-mi_go-c-2026-12-11` (task `01a26308-c609-7a7b-8a9b-52a1ca3508f9`), **its body**: an eyeless egg-shaped ellipsoid of ropy,
+  netted knots with short feelers curling off it, on a segmented under-body with a spiked hind end and six jointed legs ending in
+  hooked, toothed claws; its wings stood stiff and upright beside the ellipsoid.
+
+At first the third was built whole; the author: "I actually liked the wings of the 1st gen better". So both were exported as glb and
+brought by `tripo_body.py` (`mi_go <glb c> --ahead x` and `mi_go_wings <glb a> --ahead x`), neither rigged by Tripo (its rig is a
+biped).
+
+**Changes by hand** (`tools/creatures/creatures/mi_go*.py`):
+
+1. **The graft** (`mi_go_body.made`): the third body's own wings are cut away where they leave its shoulders (every connected piece
+   wholly out past 0.26 m of the middle and above 0.7 m); the first body's wings are cut the same way (past 0.3 m, above 0.8 m, its
+   feelers ahead kept out), each drawn 12 cm in toward the middle and 5 cm forward to sit on the third's shoulders, behind the
+   ellipsoid, and the two textures laid side by side on one atlas, so each keeps its own colours.
+2. **The size**: grown so the wings' upper edge stands at the capsule's 1.82 m (`GROWN`); the ellipsoid's crown then stands at
+   1.42 m, the under-body 0.4 to 0.8 m from the ground, the body about 1.5 m from the nipper-limbs' claws to the spiked hind end.
+3. **The skeleton**: its own, **40 bones** laid on the body (`mi_go.py`): root, thorax (the under-body), abdomen (the spiked hind
+   end), head (the ellipsoid) and six feeler tufts on it; two wings of **six bones each** (arm, forearm and four ribs: `wingArmL/R`,
+   `wingForeL/R`, `wingF1L/R`..`wingF4L/R`); **three pairs of legs**, three bones each: the nipper-limbs ahead (`legNL/R1..3`), the
+   middle pair (`legML/R1..3`) and the hindmost (`legHL/R1..3`).
+4. **The weights** by region (`mi_go_body.py`): each wing (its root blended into the ellipsoid it rises beside), the feeler tufts,
+   the spiked hind end, each leg (the leg it lies nearest, and the under-body where it roots), the ellipsoid, the under-body.
+5. **The nippers** (`mi_go_nippers.py`): Tripo made the front claws hooked, not the tale's "pairs of saw-toothed nippers projected in
+   opposite directions" from "a central pad". So two flat blades, 17 cm long and toothed along their edges (seven teeth), are made on
+   each foreclaw's pad, one pointing in and forward, one out and back; 216 triangles in every level.
+6. **The page** (`mi_go_paint.py`): Tripo's colours, its baked light drawn in; the first's wings, a little redder, drawn halfway toward
+   the body's own pinkish mauve; the hollows shaded, the ellipsoid's knots deeper than the rest so its rings read from afar; the
+   nippers a dull pinkish horn, darker in the teeth's gaps. The **eldritch page** lights bands round the ellipsoid's knots and the
+   feeler tufts violet (glowing), the hollows between left dark: never an eye.
+7. **The mesh**: Tripo's two HD bodies collapsed by our own decimation (`mesh_ops.py`) to a standard enemy's budget, more texels to
+   the ellipsoid and the nipper-limbs (`DENSITY`).
+
+**Numbers**: 5,000 / 2,499 / 1,679 triangles over three levels (the nippers' 216 in each; the far level stops at 1,679, not 1,150:
+Blender's collapse keeps the page's seams, and the two grafted hides' many charts leave it no more; collapsed across them it grew to
+3,500); 40 bones; a 256 px page and its eldritch page, 48 texels to the metre, every triangle 0.80 to 1.78 of the median; 632,508
+bytes; 17 clips; 1.81 m tall in its 1.82 m capsule and the 0.25 m its spread wings paint above it (`model.over`). Its hurt shape is
+baked from the model (`hurt_bake.mjs mi_go`: 37 capsules, 12 clips). The head's capsule is laid along the ellipsoid (0.97 to
+1.21 m, 0.22 m round), not from the neck to the crown, which overreached the crown and lost a cut at the neck to the under-body's.
+
+**As built, the names differ from the table above**: three pairs of legs, not four, so the nipper-limbs are the parts `nipperL`,
+`nipperR` (bones `legNL1..3`, `legNR1..3`), the middle pair `limbL`, `limbR` (`legML1..3`, `legMR1..3`) and the hindmost `hindL`,
+`hindR` (`legHL1..3`, `legHR1..3`); the wings are the parts `wingL`, `wingR`; the head `head` (with the feelers), the under-body
+`thorax`, the hind end `abdomen`. Anchors: `nipperL/R` (each blade's toothed edge), `padL/R` (the pads), `foreL/R`, `footL/R`,
+`hindL/R` (the three pairs' claws), `shankL/R` (the middle pair's shins), `sporeSac` (behind the right wing's root), `vocal`
+(ahead on the ellipsoid), `crownTop`, `wristL/R`, `tipL/R`.
+
+## Clips
+
+`idle` (240 frames: on its six legs, never still; the feeler tufts twitch each to itself, the ellipsoid turns slowly as if it heard,
+the wings shiver and settle, a claw shifts), `walk` (48: a tripod walk, three claws down while three swing, the under-body rocking
+over them), `run` (26: a lurching scuttle, the wings flapping half open for balance), `turn` (40: a clattering shuffle round),
+**`fly`** (36: Yuggoth's flight, the wings beating wide and clumsy, the legs drawn up under it; `modelPlayer.ts` loops it while the
+game holds it aloft), four hurts (20 each), `stagger` (34: knocked back off its nipper-limbs, the wings thrown open), `death` (80:
+it rears, wings flung wide, then the legs fold in under it as a crab's, the under-body sinks, the wings slump and the ellipsoid
+droops, the feelers twitch and are still), and its six blows. `guardBreak` and `parried` play `stagger` (`BORROWS`). Its blows play
+as on the ground while it hovers in Yuggoth, raised with it. Every clip keeps its planted claws where they are set, the under-body
+sinking on them as far as a claw needs (`mi_go_kit.reachable`, at most 12 cm).
+
+## Its blows (as built)
+
+| move | frames | what it does | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |
+|---|---|---|---|---|---|
+| `migo_nipper` | 47 | the right nipper-limb cocked out to its side ahead of the middle leg (the tell), then sheared across its front from its right to its left, the under-body turning with it | reach 1.25 m, radius 0.42 m, at 0.5 of its height (0.91 m), arc 70..-40, 20 to 25 | `nipperR`, `padR` | 3 cm inside |
+| `migo_seize` | 82 | it rears on its hindmost legs, the middle pair lifted and the nipper-limbs spread wide (the tell), then they close together on the prey ahead and hoist it a little | reach 1.05 m, radius 0.55 m, at 0.6 (1.09 m), arc 30..-30, 32 to 38, carried 0.8 m, unblockable | `nipperL`, `nipperR`, `padL`, `padR` | 13 cm inside |
+| `migo_clatter` | 34 | the middle pair lifted high out to its sides (the tell), then raked out one after the other, its right then its left, across its front | reach 1.2 m, radius 0.45 m, at 0.5 (0.91 m), arc 60..-60, 22 to 28 | `footL`, `footR`, `shankL`, `shankR` | 15 cm inside |
+| `migo_clatter_2` | 73 | (its chain) both nipper-limbs spread wide, a breath late, then clapped in together ahead | reach 1.15 m, radius 0.6 m, at 0.55 (1.0 m), straight ahead, 30 to 35 | `nipperL`, `nipperR`, `padL`, `padR` | 26 cm inside |
+| `migo_spore` | 85 | it hunches and its back heaves (the tell, a wet hiss), the right nipper reaches up to the fungoid ridges by its wing's root and plucks a pod, cocks it back at its side and flings it overhand from before it | a bolt (the `pod`), 9 m/s, radius 0.3 m, loosed on 44 | (`nipperR`) | at the bolt's point |
+| `migo_buzz` | 102 | it rears a little, half spreads its wings and its ellipsoid trembles, the feelers shaking, while the drone lasts | a call to the mind, sanity 0.35 | (`vocal`) | none |
+
+**Blow changes** (from the proposal on this sheet; the author may overturn any):
+
+1. **(blow change)** the close blows' heights: `migo_nipper` **0.5** of its height (proposed 0.7), `migo_seize` **0.6** (0.9),
+   `migo_clatter` **0.5** (0.7), `migo_clatter_2` **0.55** (0.8). Its nipper-limbs root on the under-body at 0.6 m and reach no
+   higher than about 1.1 m; at the proposed heights (1.27 m to 1.3 m, the game's cap) no limb could reach the hit sphere.
+2. **(blow change)** `migo_spore`: plucked from its back by the right nipper and flung (`by` and `from` `nipperR`; proposed: loosed
+   from the back's ridges, `from` `sporeSac`). The game looses a bolt from a fixed point before the body at its aim height, never from
+   an anchor, so a pod rising from its back would leave from empty air ahead of it. Its tip reworded ("Its fungoid back heaves with a
+   wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside."), its German, Spanish and French with it.
+3. **(blow change)** `migo_clatter` strikes with the **middle pair's** claws and shins (`by: 'limbs'`): the sheet's "upper articulated
+   limbs", read as the middle legs lifted, the nipper-limbs being the chain's.
+4. **(blow change)** `migo_seize`: its lunge **0.8 m** (proposed 0.5): with its height lowered it was the Innsmouth hybrid's seize in
+   shape (`tests/bossMovesets.test.ts`); now it heaves itself onto the prey as it rears.
+5. As proposed: the beam replaced by the buzz (`DONE_BY: { beam: 'roar' }`), the shared blows replaced by its own six; it has left
+   `SHARED_STILL`. Its total physical power is 4.0 (`tests/foeMovesetBudgets.ts`; its shared blows had 3.7).
+
+**Where it is struck**: its baked parts (37 capsules) lie on its drawn body on every frame of every clip, raised with it where it flies
+(`hoverOf`). **Severed** (`SEVER`): a killing cut may take a wing, a nipper-limb, a middle or hind leg, or the ellipsoid (the
+feelers with it).
+
+**Its sounds** (`creatureSounds.ts`, synthesized, no recorded voice): the buzz's set it had, and a sound for each blow: the nipper's
+snap, the seize's click of horn locking, the clatter's rattle, the clap's chop, the pod's puff (a wet hiss of the ridges first, its
+tell) and the buzz (its drone rising as its tell).
+
+## Invented in the build (to the list above)
+
+5. **The graft**: the third generation's body with the first's wings, at the author's word.
+6. **The nippers' shape**: two flat blades on each foreclaw's pad, seven teeth each, their length (17 cm) and their horn colour (the
+   tale gives "pairs of saw-toothed nippers projected in opposite directions" from "a central pad", and "horn or hard rubber" for its
+   footfalls).
+7. **The spore's pluck**: a nipper takes the pod from its back by the wing's root and flings it (the bolt leaves before it).
+8. **The flight's beat**: wide and clumsy, the legs drawn up and trailing (the tale gives "clumsy, powerful wings" and no more).
+9. **The eldritch light's bands** round the ellipsoid's knots (the tale's heads "changed colour in different ways"; the violet is the
+   game's eldritch hue).
+10. **Its idle and death**: the feelers twitching each to itself, the ellipsoid turning as if it heard; the legs folding in as a
+    crab's as it dies.
+
+## Proof
+
+Photographed in the game (`tools/creature_shots.mjs`, 2026-12-11, from a scratch copy that does not press `h`), the model on the
+left, its old sprite on the right:
+
+![four sides and two quarters by moon](mi_go_turn_moon.png)
+![the same by the investigator's lantern](mi_go_turn_lantern.png)
+![each blow on a frame it strikes, with --volumes: its baked parts (green) and the game's hit sphere (red): nipper 22, seize 35, clatter 24, clatter_2 33, spore 44 (the pod leaving), buzz 60](mi_go_strike.png)
+![motion strips from its left: walk (0 to 42); the clatter (0, 8, 14, 18, 22, 25, 28, 33); the spore (0, 12, 20, 26, 36, 40, 44, 60); its death (0, 10, 20, 32, 42, 50, 60, 79)](mi_go_motion.png)
+
+**Look pass**: by moon it reads as a pale, low crab-thing under two great ribbed wings, smaller and paler than its magenta sprite, the
+netted ellipsoid plain where a head would be and no face; by the lantern its hide shows pinkish-mauve. The walk clatters three claws
+by three, the clatter lifts the middle pair high and rakes, the spore's nipper reaches up to its back and flings, it dies with its
+legs folding in under it and its wings slumped.
+
+## What I could not judge
+
+- **Three pairs of legs, not four**: every generation gave six legs. The tale's "several sets of articulated limbs" allows it; the
+  sheet's fourth pair (a second middle pair) was not added.
+- **Its walk on the hindmost pair only** ("sometimes on the hindmost pair only, using the others to convey large objects") is the
+  seize's rear alone; it never walks upright.
+- **The ellipsoid's rings**: they are Tripo's netted knots, deepened by the paint, not "pyramided" rings as such; the eldritch light
+  lays bands round them by height.
+- **The graft's seam**: the first's wings sit on the third's shoulders, their roots blended into the ellipsoid's flank; close by,
+  the join of two hides shows where the paint could not draw them wholly together.
+- **The touches the self-hit gate allows as brief** (two frames at most, 3 cm at most): the right nipper-limb on the middle leg as
+  it is lifted to pluck the spore pod and in the seize, the ellipsoid on the left wing's root once in the flight's beat, the hind and
+  middle legs passing in the run, a hind leg on its slumped wing in the death.
+- **Its far level** is 1,679 triangles, over the budget's 1,150 (Numbers, above).
+- **Motion in play**: frame strips and stills only, no played fight and no video; the flight only as the game shows it in Yuggoth.

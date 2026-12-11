@@ -53,6 +53,7 @@ export function hurtPose(g: Game, e: Entity, s: HurtShape): { clip: HurtClip; na
     const tr = c.transform.get(e);
     const speed = tr ? Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz : 0;
     const gait = a?.move === 'evade' || speed > s.gait[1] ? at('run') ?? at('walk') : speed > s.gait[0] ? at('walk') : undefined;
+    if (hoverOf(c.brain.get(e)) > 0 && s.clips.has('fly')) return at('fly')!; // (2026-12-11) a body that flies where it is (the Mi-Go on Yuggoth) is drawn in its `fly` loop, whatever its speed
     return gait ?? at('idle') ?? { clip: s.clips.values().next().value!, name: '', frame: 0 };
   };
   if (a?.move !== 'death' && s.clips.has('stoop') && stooped(g, e)) return at('stoop')!;

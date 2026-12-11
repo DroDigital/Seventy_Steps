@@ -33,4 +33,25 @@ export const GREATER_FOE_MOVES = {
     young_ichor: own('spit', { windup: 44, recovery: 38, power: 0.45, poise: 0.3, range: [2.4, 9], bolts: { speed: 7, radius: 0.32 }, pool: { radius: 1.3, life: 180, power: 0.15 }, by: 'jaw', from: 'mouth' }, 'It hunkers low and retches black ichor at you, which lies a while where it falls. Keep moving, and keep out of it.'),
     young_bleat: own('roar', { windup: 52, active: 22, recovery: 30, range: [2.4, 9], sanity: 0.35, by: 'head', from: 'mouth' }, 'It lifts its front, gapes and brays, the call of the Black Goat of the Woods. Get behind stone, or strike it quiet.'),
   },
+  // The Mi-Go ("The Whisperer in Darkness"; docs/creature_models/mi_go.md, decided 2026-12-08, Phase 11; built 2026-12-11): "pinkish things
+  // about five feet long; with crustaceous bodies bearing vast pairs of dorsal fins or membraneous wings and several sets of articulated
+  // limbs"; "From a central pad, pairs of saw-toothed nippers projected in opposite directions"; "They sometimes walked on all their legs,
+  // and sometimes on the hindmost pair only, using the others to convey large objects"; "the sound of their footfalls having something about
+  // it like a loose, hard-surfaced clattering"; "they want to take me off alive"; "They talked with their heads, which changed colour"; "a
+  // frightful buzzing which I'll never forget". The tale stages no fight, so each blow is its body's: one saw-toothed nipper shears across (the
+  // old sweep's job, on a new blow), it rears on its hindmost legs and locks both nippers on the prey to bear it off alive (the old grab), its
+  // upper limbs clatter out and then both nippers clap in (a chain of two); from afar a nipper flings a pod of pink spores from its back (the old
+  // bolt, its `'pod'`; invented, fitting its "somewhat fungoid structure") and its head flashes and buzzes (the roar, in place of the beam the
+  // tale never gives it). No flying dive on Earth: "their wings are not much use for short flights on earth". Its close blows strike at
+  // 0.5 to 0.6 of its height, where its nipper-limbs reach from the under-body, and its spore pod is plucked from its back and flung by a
+  // nipper, where the game looses a bolt; its seize heaves it 0.8 m onto the prey as it rears (0.5 was the Innsmouth hybrid's seize in shape) (the
+  // model: 2026-12-11; blow changes for the author).
+  mi_go: {
+    migo_nipper: own('sweep', { windup: 20, active: 5, recovery: 22, power: 0.65, poise: 0.5, range: [0, 3], reach: 1.25, radius: 0.42, height: 0.5, arc: [70, -40], lunge: 0.7, by: 'nipperR' }, 'It cocks one forelimb aside and its saw-toothed nipper shears across. Guard it; it is quick, not heavy.'),
+    migo_seize: own('grab', { windup: 32, active: 6, recovery: 44, power: 1.25, poise: 0.6, range: [0, 1.8], reach: 1.05, radius: 0.55, height: 0.6, arc: [30, -30], lunge: 0.8, by: 'nippers' }, 'It rears on its hindmost legs and spreads both nippers wide to bear you off alive. No guard holds it; roll.'),
+    migo_clatter: own('combo', { windup: 22, power: 0.55, poise: 0.5, range: [0, 3], reach: 1.2, radius: 0.45, height: 0.5, arc: [60, -60], lunge: 0.6, follow: 'migo_clatter_2', by: 'limbs' }, 'Its upper limbs clatter out like horn, then both nippers clap in. Guard the clatter; roll the clap.'),
+    migo_clatter_2: link('combo_3', { windup: 30, recovery: 38, power: 0.85, poise: 0.9, reach: 1.15, radius: 0.6, height: 0.55, arc: [0, 0], lunge: 0.6, by: 'nippers' }, 'After the clatter both nippers clap in on you, a breath late. Roll it, then strike its soft back.'),
+    migo_spore: own('projectile', { windup: 44, recovery: 40, power: 0.7, poise: 0.4, range: [3, 12], bolts: { speed: 9, radius: 0.3 }, by: 'nipperR', from: 'nipperR' }, 'Its fungoid back heaves with a wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside.'),
+    migo_buzz: own('roar', { windup: 48, active: 24, recovery: 30, range: [3, 12], sanity: 0.35, by: 'head', from: 'vocal' }, 'Its head flashes colour on colour and it buzzes like some vast insect. Break its line, or strike it quiet.'),
+  },
 } as const satisfies OwnTable;

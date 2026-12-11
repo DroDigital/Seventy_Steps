@@ -53,7 +53,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yig: one('viper'), // father of serpents: a diamond-backed snake, loosed head first
   serpent_man: { bolt: 'fang', lob: 'venom' }, // Valusia's serpent-men: a curved fang with its bead of venom, and the venom spat
   yeb: one('hand'), // the black hands that grope from Yeb
-  mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores
+  mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores (2026-12-11, Phase 11: plucked from its back's fungoid ridges by a nipper and flung, its own blow; invented, fitting)
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
   thousand_young: one('ichor'), // the Goat's brood retches a black gout of its ichor, strung out behind (2026-12-08, Phase 11; the retch invented, fitting)
   martense_degenerate: one('loam'), // "the narrow burrow", "Molehills": a clod of its burrow's loam, stones bedded in it (2026-12-08, Phase 11; the throw invented, fitting)

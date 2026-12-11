@@ -174,6 +174,12 @@ New work adds its line here, not to CLAUDE.md.
   fangs, added pieces on the head and jaw; `_kit` the tentacles' poses, the maw and lash searches; `_clips` the writhing idle and the four-legged gaits;
   `_blows` snap, lash, ichor, bleat; `_hooves` the trample (two) and the charge; `_fall`; `_paint` the wet black hide and six pale
   spots); its moveset `young_*` in `data/foeMovesGreater.ts`, its retched gout the `ichor` shot (`render/shotShapesLife.ts`).
+  `tools/creatures/creatures/mi_go*.py` (an unrigged Tripo body on its own 40 bones, module; `_body` the third generation's body
+  with the first's wings grafted on, and its weights by region; `_nippers` the toothed blades on its fore-claws, added pieces; `_kit`
+  the six legs' contacts, the wings' and feelers' poses, the reach searches; `_clips` the idle, the tripod gaits, the Yuggoth flight
+  and the flinches; `_blows` nipper, seize, clatter (two), spore, buzz; `_fall`; `_paint` the one pinkish-mauve hide, the horn
+  nippers, and the violet rings of its eldritch page); its moveset `migo_*` in `data/foeMovesGreater.ts`, its spore pod the `pod`
+  shot. Its body's wings come from `build/mi_go_wings/body.npz` (`tripo_body.py mi_go_wings <glb> --ahead x`).
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

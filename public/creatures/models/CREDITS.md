@@ -106,3 +106,8 @@ Universal License"; no credit is required). The author's painted frames (public/
   pair drawn out, decimated, skinned to its own 38 bones, a jaw added under its slit maw and two rows of fangs made along its lips, its
   hide taken to a wet black and its six pale spots laid again on the brow, animated in this repository
   (docs/creature_models/thousand_young.md).
+- `mi_go.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a26308-c609-7a7b-8a9b-52a1ca3508f9), its two wings taken from an earlier generation of the same prompt at the author's word (task
+  01a26303-2214-7771-bb00-350252cb4ff5); neither rigged by Tripo: its skeleton is this repository's. The wings grafted onto the body,
+  decimated, skinned to its own 40 bones, its fore-claws given toothed nipper blades made by hand, the two hides drawn to one pinkish
+  mauve and its head's rings lit violet on its eldritch page, animated in this repository (docs/creature_models/mi_go.md).

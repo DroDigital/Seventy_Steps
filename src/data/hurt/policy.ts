@@ -20,4 +20,4 @@ export const CAPSULE_MODELS: Readonly<Record<string, string>> = {
 export const PICTURE_CLIPS: readonly string[] = ['turn', 'hurt_front', 'hurt_back', 'hurt_left', 'hurt_right', 'speak'];
 
 /** Clips kept as one pose, where the body mostly is through the loop (each number's middle value): the simulation knows that a body stands, walks, runs or stoops, never where in the cycle it is. */
-export const MEAN_CLIPS: readonly string[] = ['idle', 'walk', 'run', 'stoop'];
+export const MEAN_CLIPS: readonly string[] = ['idle', 'walk', 'run', 'stoop', 'fly']; // (`fly`, 2026-12-11: a body flying where it is, render/models/modelPlayer.ts)

@@ -84,6 +84,14 @@ export const FR_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Il arrache une motte de son terrier et la lance haut ; elle tombe là où vous étiez. Vous l'entendez creuser : continuez de bouger.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Il se fige et fixe, un œil bleu, un brun, sans un bruit. Brisez son regard, ou frappez-le là où il est tapi.",
   },
+  mi_go: { // (2026-12-11, Phase 11)
+    "It cocks one forelimb aside and its saw-toothed nipper shears across. Guard it; it is quick, not heavy.": "Il plie un membre avant de côté et sa pince en dents de scie tranche en travers. Parez ; c'est rapide, pas lourd.",
+    "It rears on its hindmost legs and spreads both nippers wide to bear you off alive. No guard holds it; roll.": "Il se dresse sur ses pattes arrière et ouvre grand ses deux pinces pour vous emporter vivant. Aucune parade ne tient ; roulez.",
+    "Its upper limbs clatter out like horn, then both nippers clap in. Guard the clatter; roll the clap.": "Ses membres supérieurs claquent comme de la corne, puis ses deux pinces se referment. Parez le claquement ; roulez sous les pinces.",
+    "After the clatter both nippers clap in on you, a breath late. Roll it, then strike its soft back.": "Après le claquement, ses deux pinces se referment sur vous, un souffle plus tard. Roulez, puis frappez son dos mou.",
+    "Its fungoid back heaves with a wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside.": "Son dos fongique se gonfle dans un sifflement humide ; une pince y cueille une cosse de spores roses et la lance. Écartez-vous.",
+    "Its head flashes colour on colour and it buzzes like some vast insect. Break its line, or strike it quiet.": "Sa tête flamboie couleur après couleur et il bourdonne comme un insecte immense. Rompez sa ligne, ou frappez-le pour le faire taire.",
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Son front massif fonce sur vous et la gueule cachée claque. Parez ; c'est rapide, pas lourd.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Il s'arc-boute sur ses quatre pattes et les tentacules de son dos fouettent largement devant lui. Reculez, ou roulez dessous.",

@@ -84,6 +84,14 @@ export const ES_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Arranca un terrón de su madriguera y lo lanza alto; cae donde estabais. Lo oís escarbar: seguid moviéndoos.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Se queda inmóvil y mira, un ojo azul y otro castaño, sin hacer ruido. Romped su mirada, o golpeadlo donde se agazapa.",
   },
+  mi_go: { // (2026-12-11, Phase 11)
+    "It cocks one forelimb aside and its saw-toothed nipper shears across. Guard it; it is quick, not heavy.": "Dobla un miembro delantero a un lado y su pinza de dientes de sierra corta de través. Bloquead; es rápida, no pesada.",
+    "It rears on its hindmost legs and spreads both nippers wide to bear you off alive. No guard holds it; roll.": "Se alza sobre sus patas traseras y abre ambas pinzas para llevaros vivos. Ningún bloqueo lo para; rodad.",
+    "Its upper limbs clatter out like horn, then both nippers clap in. Guard the clatter; roll the clap.": "Sus miembros superiores repiquetean como cuerno y luego ambas pinzas se cierran. Bloquead el repiqueteo; rodad ante las pinzas.",
+    "After the clatter both nippers clap in on you, a breath late. Roll it, then strike its soft back.": "Tras el repiqueteo ambas pinzas se cierran sobre vosotros, un instante después. Rodad, luego golpead su blanda espalda.",
+    "Its fungoid back heaves with a wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside.": "Su espalda fungosa se hincha con un siseo húmedo; una pinza arranca de ella una vaina de esporas rosadas y la arroja. Apartaos.",
+    "Its head flashes colour on colour and it buzzes like some vast insect. Break its line, or strike it quiet.": "Su cabeza destella color tras color y zumba como un insecto enorme. Romped su línea, o golpeadlo hasta acallarlo.",
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Su frente roma se lanza contra vosotros y la boca oculta se cierra de golpe. Bloquead; es rápido, no pesado.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Se afianza sobre sus cuatro patas y los tentáculos de su lomo azotan de lado a lado ante él. Retroceded, o rodad por debajo.",

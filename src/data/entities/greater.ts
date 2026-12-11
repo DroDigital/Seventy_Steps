@@ -5,10 +5,10 @@ import { ph, phases, scripted, st, tier } from './kit';
 export const GREATER = tier('greater', [
   {
     id: 'mi_go', name: 'Mi-Go', source: 'The Whisperer in Darkness', regions: ['vermont', 'yuggoth', 'dunwich', 'black_wood'], canonLooks: true, voice: 'buzz',
-    sprite: { silhouette: 'crustacean', palette: 'fungus', scale: 2.6, eyes: 0, wings: 2, limbs: 6 },
-    behavior: { archetype: 'hover_ranged', attacks: ['projectile', 'grab', 'beam'] }, fliesIn: ['yuggoth'], // (2026-12-04) it flies on Yuggoth; on Earth it walks, with a clumsy hop: its wings are "too poor at steering to be of much use in helping them about on earth"
+    sprite: { silhouette: 'crustacean', palette: 'fungus', scale: 2.6, eyes: 0, wings: 2, limbs: 6 }, model: { asset: 'mi_go', over: 0.25 }, // the tale's pinkish winged crab-fungus, its head an eyeless ellipsoid of feelered rings (docs/creature_models/mi_go.md)
+    behavior: { archetype: 'hover_ranged', attacks: ['migo_nipper', 'migo_seize', 'migo_clatter', 'migo_spore', 'migo_buzz'] }, fliesIn: ['yuggoth'], // (2026-12-04) it flies on Yuggoth; on Earth it walks, with a clumsy hop: its wings are "too poor at steering to be of much use in helping them about on earth"; its own blows (2026-12-11, Phase 11: data/foeMovesGreater.ts)
     stats: st(420, 60, 24, 4, 1, 5), resist: ['shot'], drops: { echoes: 450 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { glow: 'purple' } },
+    eldritchVariant: { sprite: { glow: 'purple' }, model: { skin: 'eldritch' } }, // its head's rings lit violet, never eyes: it has none (its sheet)
   },
   {
     id: 'elder_thing', name: 'Elder Thing', source: 'At the Mountains of Madness', regions: ['mountains'], canonLooks: true, voice: 'piping',

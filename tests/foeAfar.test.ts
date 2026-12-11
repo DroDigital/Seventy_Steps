@@ -40,6 +40,7 @@ const OLD: Readonly<Record<string, readonly AttackId[]>> = {
   winged_hybrid: ['grab', 'dive'], // (2026-12-07, Phase 10)
   martense_degenerate: ['bite', 'sweep', 'combo'], // (2026-12-08, Phase 11)
   thousand_young: ['charge', 'bite', 'tentacle_burst'], // (2026-12-08, Phase 11)
+  mi_go: ['projectile', 'grab', 'beam'], // (2026-12-11, Phase 11)
 };
 /** Those that hunt in packs, measured in packs; the rest alone. */
 const PACKS = ['ghoul', 'cthulhu_cultist', 'exham_troglodyte', 'deep_one', 'winged_hybrid', 'martense_degenerate', 'thousand_young']; // (the hybrid two to a pack in Providence's table)

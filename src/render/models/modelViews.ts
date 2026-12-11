@@ -14,7 +14,7 @@ import type { Variant } from '../../data/registry';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
 import type { EntityDef } from '../../data/schema';
 import { moveDef } from '../../systems/actions';
-import type { Game } from '../../systems/components';
+import { hoverOf, type Game } from '../../systems/components';
 import { stooped } from '../../systems/hurt';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
@@ -156,6 +156,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
         seed: (d.id * 0.6180339887) % 1,
         voice: d.voice ?? 0,
+        aloft: hoverOf(g.ecs.c.brain.get(d.id)) > 0, // it flies where it is: a model with a `fly` loop beats its wings (the Mi-Go on Yuggoth)
         stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
       };
       let pose = body.player.update(input, hear);

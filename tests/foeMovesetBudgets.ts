@@ -19,6 +19,7 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   winged_hybrid: ['grab', 'dive'], // (2026-12-07, Phase 10)
   martense_degenerate: ['bite', 'sweep', 'combo'], // (2026-12-08, Phase 11)
   thousand_young: ['charge', 'bite', 'tentacle_burst'], // (2026-12-08, Phase 11)
+  mi_go: ['projectile', 'grab', 'beam'], // (2026-12-11, Phase 11)
 };
 
 /**
@@ -41,6 +42,7 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   winged_hybrid: 4.55, // its grab and dive had 3 (2026-12-07, Phase 10: its sheet, as the Deep One's went from 2.3 to 4)
   martense_degenerate: 5.4, // its bite, sweep and chain of three had 5 (2026-12-08, Phase 11: its sheet; the drop and the clod are new jobs)
   thousand_young: 4.7, // its charge, bite and burst had 3.6 (2026-12-08, Phase 11: its sheet, as the Deep One's 2.3 went to 4; the trample and the retch are new jobs)
+  mi_go: 4, // its bolt, grab and beam had 3.7 (2026-12-11, Phase 11: its sheet; the nipper and the clatter are new jobs, the beam's buzz takes the mind alone)
 };
 
 /**
@@ -50,6 +52,7 @@ export const WEIGHS: Readonly<Record<string, number>> = {
 export const DONE_BY: Readonly<Record<string, Readonly<Partial<Record<LibraryId, LibraryId>>>>> = {
   dagon_priest: { projectile: 'great_mark' },
   winged_hybrid: { grab: 'lunge' }, // (decided 2026-12-07, Phase 10, ¶24: nothing in its tale seizes; the flop, its whole weight let down on the prey, is its heavy blow)
+  mi_go: { beam: 'roar' }, // (decided 2026-12-08, Phase 11, its sheet: nothing in its tale gives it a beam; its head's colours and its buzz are what it does from afar)
 };
 
 /**

@@ -84,6 +84,14 @@ export const DE_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Er scharrt einen Klumpen aus seinem Bau und schleudert ihn hoch; er fällt, wo ihr standet. Ihr hört ihn graben: bleibt in Bewegung.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Er erstarrt und starrt, ein Auge blau, eines braun, und gibt keinen Laut. Brecht seinen Blick, oder schlagt ihn, wo er kauert.",
   },
+  mi_go: { // (2026-12-11, Phase 11)
+    "It cocks one forelimb aside and its saw-toothed nipper shears across. Guard it; it is quick, not heavy.": "Er winkelt eine Vordergliedmaße seitlich an, und seine sägezahnige Zange schert quer herüber. Blockt sie; sie ist schnell, nicht schwer.",
+    "It rears on its hindmost legs and spreads both nippers wide to bear you off alive. No guard holds it; roll.": "Er bäumt sich auf seine hintersten Beine und spreizt beide Zangen weit, um euch lebend fortzutragen. Kein Block hält das; rollt.",
+    "Its upper limbs clatter out like horn, then both nippers clap in. Guard the clatter; roll the clap.": "Seine oberen Gliedmaßen klappern hervor wie Horn, dann schlagen beide Zangen zusammen. Blockt das Klappern; rollt vor dem Zuschlagen.",
+    "After the clatter both nippers clap in on you, a breath late. Roll it, then strike its soft back.": "Nach dem Klappern schlagen beide Zangen auf euch zusammen, einen Atemzug später. Rollt, dann schlagt auf seinen weichen Rücken.",
+    "Its fungoid back heaves with a wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside.": "Sein pilziger Rücken hebt sich mit nassem Zischen; eine Schere pflückt eine Kapsel rosa Sporen daraus und schleudert sie. Weicht aus.",
+    "Its head flashes colour on colour and it buzzes like some vast insect. Break its line, or strike it quiet.": "Sein Kopf blitzt in Farbe um Farbe, und er summt wie ein riesiges Insekt. Brecht seine Sicht, oder schlagt ihn stumm.",
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Seine stumpfe Front schnellt vor, und das verborgene Maul schnappt zu. Blockt es; es ist schnell, nicht schwer.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Es stemmt sich auf alle vier Beine, und die Tentakel seines Rückens peitschen weit über seine Front. Tretet zurück, oder rollt darunter durch.",

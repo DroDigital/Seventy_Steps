@@ -133,7 +133,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { wraith_pipes: 'ghost', wraith_beckon: 'gust', wraith_drown: 'gurgle' },
     { wraith_pipes: 'choral', wraith_beckon: 'whisper' }),
   // The greater
-  mi_go: s('buzz', 'click', 'bat', 'dieBreath', 0.85, 0.95, { grab: 'click' }),
+  // (2026-12-11, Phase 11, its own blows: the nipper's snap, the seize's click of horn locking, the clatter's rattle and the clap's chop, the
+  // spore pod's puff and the buzz; the pod is heard as a wet hiss of the ridges first, the buzz as its drone rising)
+  mi_go: s('buzz', 'click', 'bat', 'dieBreath', 0.85, 0.95,
+    { migo_nipper: 'snap', migo_seize: 'click', migo_clatter: 'rattle', migo_clatter_2: 'chop', migo_spore: 'gust', migo_buzz: 'buzz' },
+    { migo_spore: 'hiss', migo_buzz: 'buzz' }),
   elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7, { tentacle_burst: 'whip' }),
   shoggoth: s('penguin', 'slime', 'gargle', 'dieSlime', 0.95, 1.1, { tentacle_burst: 'slime', grab: 'slime', slam: 'slime' }),
   star_spawn: s('bellow', 'dragon', 'roar', 'dieBig', 0.6, 0.75),

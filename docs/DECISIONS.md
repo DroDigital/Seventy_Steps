@@ -2419,3 +2419,34 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   (the outer pair raised less than the curls, its shake 6 degrees, not 9).
 - The eye-spots are 7 cm across (were 5), paler, and faintly aglow (`SHEEN` 0.45 at their middles): the sheet's "eldritch glow if ever
   added", marked invented on the sheet.
+
+## 2026-12-11, Phase 11's third creature built: the Mi-Go
+
+- Three Tripo generations of the sheet's prompt (four allowed). The first gave the best wings but a face of feelers hanging like a
+  beard under a domed brow (a face the tale never gives); the second a squid's face and eye-pits; the third the tale's head (an
+  eyeless convoluted ellipsoid of ropy knots), but stiffer, upright wings. The body is the third's; **its wings are the first's**, at
+  the author's word ("I actually liked the wings of the 1st gen better"). `mi_go_body.made()` takes each wing as every connected piece
+  wholly out past the shoulder and above the legs that reaches the wing's height, from each body, shifts the first's 12 cm out and 5 cm
+  back to sit on the third's shoulders, and lays the two textures side by side on one atlas. The first body is brought as its own
+  `build/mi_go_wings/body.npz`.
+- Three pairs of legs, not the sheet's four: both chosen bodies have six legs. The front pair is the nipper-limbs; Tripo made them
+  hooked claws, so a pair of flat toothed blades (`mi_go_nippers.py`, 216 triangles, added to every level) rides each foreclaw.
+- The legs' chains are named `legN?`, `legM?`, `legH?` with sides `NL` .. `HR`; `jointed.Limbed` now reads a leg's side by its last
+  letter (`side.endswith('L')`), so a side may name its limb too.
+- Its close blows' heights lowered to where its nipper-limbs reach (0.5 to 0.6 of its height; they were 0.7 to 0.9); the spore pod
+  is plucked from its back by the right nipper and flung, for the game looses a bolt from a fixed point before the body, not from an
+  anchor (`by`/`from` `nipperR`, the tip reworded in all four tongues). Each marked a blow change on its sheet.
+- A `fly` clip for Yuggoth (`MEAN_CLIPS`; `modelPlayer` loops it where the brain hovers); its blows play as on the ground while it
+  hovers, raised with it.
+- Knee poles for a limb lifted out to its side lie up and back, never along the limb (a pole near the hip-to-pad line flipped the knee
+  through a frame); the spore's fling swings wide round its side so the limb never folds to its singular bend.
+- Its seize's lunge is 0.8 m (0.5 proposed): its height lowered, it was the Innsmouth hybrid's seize in shape; a blow change marked.
+- Its far level keeps 1,679 triangles, not 1,150: Blender's collapse keeps the page's seams, and the two grafted hides' many charts
+  and the nippers leave it no more to give; collapsed across the seams (`ACROSS_SEAMS`) the closing grew it to 3,500. Within check.py's
+  bounds (each level lighter); the author's to weigh.
+- The head's part capsule is laid along the ellipsoid (`mi_go.clay`): from the neck to the crown it reached 22 cm over the crown,
+  and a blade at the neck was given to the under-body's larger capsule (`tests/modelGore.test.ts`).
+- The blows whose nipper-limb shin spun past 60 degrees in a frame (`tests/creatureModels.test.ts`: the nipper, the spore; the
+  clatter's middle limb) are eased in their keys (cocked nearer the stroke's start, the spore's knee held down and back, the clatter's
+  limb drawn back after the stroke), not in the solver: a leg rolled with its bend plane (tried) turned the legs 20 to 45 degrees off
+  their rest roll within a stride and pressed them into each other.

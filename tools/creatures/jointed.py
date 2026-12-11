@@ -96,7 +96,7 @@ class Limbed:
             i_up = sk.index(upper)
             shoulder = wp[clav] + qrot(wq[clav], sk.offset(i_up))
             target = ch.v('hand' + side, sk.head[sk.index(hand)])
-            sign = 1.0 if side == 'L' else -1.0
+            sign = 1.0 if side.endswith('L') else -1.0  # (a side may name its limb too: the Mi-Go's HL, NR)
             pole = ch.v('elbow' + side, (0.6 * sign, 0.1, -0.8))
             reach = float(np.linalg.norm(target - shoulder))
             if reach > self.length[upper] + self.length[lower] + 0.004:
@@ -122,7 +122,7 @@ class Limbed:
             foot = chain[-1]
             hip = wp[first] + qrot(wq[first], sk.offset(sk.index(thigh)))
             target = ch.v('foot' + side, sk.head[sk.index(foot)])
-            sign = 1.0 if side == 'L' else -1.0
+            sign = 1.0 if side.endswith('L') else -1.0  # (a side may name its limb too: the Mi-Go's HL, NR)
             if len(chain) == 4:
                 meta = chain[2]
                 lean = np.radians(float(ch.v('meta' + side, (40.0,))[0]))

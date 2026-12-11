@@ -34,7 +34,7 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 const SHARED_STILL = [
   'albino_penguin', 'beast_in_the_cave', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dhole', 'elder_thing',
   'flying_polyp', 'formless_spawn', 'ghast', 'gnoph_keh', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'kn_yan_dweller', 'man_of_leng',
-  'mi_go', 'moon_beast', 'nameless_city_reptile', 'night_gaunt', 'serpent_man', 'shantak', 'shoggoth',
+  'moon_beast', 'nameless_city_reptile', 'night_gaunt', 'serpent_man', 'shantak', 'shoggoth',
   'star_spawn', 'venusian_man_lizard', 'wamp', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
 ];
 
@@ -63,7 +63,7 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'being_from_beyond', 'thousand_young']);
+    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'mi_go', 'being_from_beyond', 'thousand_young']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
