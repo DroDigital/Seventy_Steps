@@ -23,7 +23,7 @@ export function createTally(g: Game): Tally {
   const runs = new Map<Entity, { sum: number; at: number }>();
   const chips = new Map<Entity, { from: number; since: number; seen: number }>(); // the share it drains from, since when
   g.events.on('Hit', ({ attacker, target, damage }) => {
-    if (attacker !== g.player.id || target === g.player.id || damage <= 0) return;
+    if (target === g.player.id || damage <= 0 || (attacker !== g.player.id && g.ecs.c.combatant.has(attacker))) return; // player blows and non-combatant hazards (traps, blasts) tally on foe bars
     const now = performance.now();
     const r = runs.get(target);
     runs.set(target, { sum: (r && now - r.at < HOLD_MS + FADE_MS ? r.sum : 0) + damage, at: now });

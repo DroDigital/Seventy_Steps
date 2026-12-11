@@ -58,7 +58,11 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
     clearTimeout(retryTimer);
     retryTimer = undefined;
   };
+  let onMain = false;
+  screen.onClose = () => void (onMain = false);
+  const openSub = (pg: Page): void => ((onMain = false), screen.show(pg));
   const resume = (): void => {
+    onMain = false;
     cancelFocusCheck();
     cancelRetry();
     screen.close();
@@ -73,6 +77,7 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
     build(p) {
       const snap = o.ledger?.() ?? null;
       if (!snap) {
+        onMain = true;
         // Centered fallback (arena or unit tests without ledger)
         title(p, t('pause.title'));
         const list = el(p, 'div');
@@ -81,16 +86,16 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
         const gap = (): void => void el(list, 'div', '', 'height:12px');
         gap();
         if (o.map) button(list, t('pause.map'), () => [screen.close(true), o.map!()]);
-        if (o.journal) button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg))));
+        if (o.journal) button(list, t('pause.journal'), () => openSub(o.journal!(() => screen.show(main), openSub)));
         if (o.arms) {
-          const b = button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg))));
+          const b = button(list, t('pause.arms'), () => openSub(o.arms!(() => screen.show(main), openSub)));
           if (o.news?.()) price(b, `${o.news()} ${t('pause.new')}`);
         }
-        if (o.achievements) button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main))));
-        if (o.coop) button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main))));
+        if (o.achievements) button(list, t('pause.achievements'), () => openSub(o.achievements!(() => screen.show(main))));
+        if (o.coop) button(list, t('pause.coop'), () => openSub(o.coop!(() => screen.show(main))));
         gap();
-        button(list, t('menu.settings'), () => screen.show(settingsHere()));
-        button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main))));
+        button(list, t('menu.settings'), () => openSub(settingsHere()));
+        button(list, t('menu.credits'), () => openSub(creditsPage(() => screen.show(main))));
         gap();
         button(list, t('pause.quitTitle'), o.quit).classList.add('exit');
         if (desktop) button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())).classList.add('exit');
@@ -124,34 +129,39 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
       const gap = (h = 16): void => void el(list, 'div', '', `height:${h}px`);
       gap(18);
       if (o.map) add(button(list, t('pause.map'), () => [screen.close(true), o.map!()]));
-      if (o.journal) add(button(list, t('pause.journal'), () => screen.show(o.journal!(() => screen.show(main), (pg) => screen.show(pg)))));
+      if (o.journal) add(button(list, t('pause.journal'), () => openSub(o.journal!(() => screen.show(main), openSub))));
       if (o.arms) {
-        const b = add(button(list, t('pause.arms'), () => screen.show(o.arms!(() => screen.show(main), (pg) => screen.show(pg)))));
+        const b = add(button(list, t('pause.arms'), () => openSub(o.arms!(() => screen.show(main), openSub))));
         const n = o.news?.() ?? 0;
         if (n > 0) el(b, 'span', `${n} ${t('pause.new')}`).className = 'new-dot';
       }
-      if (o.achievements) add(button(list, t('pause.achievements'), () => screen.show(o.achievements!(() => screen.show(main)))));
-      if (o.coop) add(button(list, t('pause.coop'), () => screen.show(o.coop!(() => screen.show(main)))));
+      if (o.achievements) add(button(list, t('pause.achievements'), () => openSub(o.achievements!(() => screen.show(main)))));
+      if (o.coop) add(button(list, t('pause.coop'), () => openSub(o.coop!(() => screen.show(main)))));
       gap(20);
-      add(button(list, t('menu.settings'), () => screen.show(settingsHere())), 'secondary');
-      add(button(list, t('menu.credits'), () => screen.show(creditsPage(() => screen.show(main)))), 'secondary');
+      add(button(list, t('menu.settings'), () => openSub(settingsHere())), 'secondary');
+      add(button(list, t('menu.credits'), () => openSub(creditsPage(() => screen.show(main)))), 'secondary');
       gap(22);
       add(button(list, t('pause.quitTitle'), o.quit), 'exit');
       if (desktop) add(button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())), 'exit');
 
       const ledgerEl = renderPauseLedger(stage, snap);
-      staggerReveal([...rows, ledgerEl], 30, 26, 320);
+      const animate = !screen.open || !onMain;
+      onMain = true;
+      if (animate) staggerReveal([...rows, ledgerEl], screen.open ? 85 : 30, 26, 320);
     },
   };
   const pause = (): void => {
     cancelFocusCheck();
     cancelRetry();
-    if (!menuOpen() && !o.held?.()) screen.show(main);
+    if (!menuOpen() && !o.held?.()) {
+      onMain = false;
+      screen.show(main);
+    }
   };
   const openJournal = (): void => {
     if (menuOpen() || o.held?.() || !o.journal) return;
     document.exitPointerLock?.();
-    screen.show(o.journal(resume, (pg) => screen.show(pg)));
+    openSub(o.journal(resume, openSub));
   };
   addEventListener('keydown', (e) => e.code === keyLayout.journal && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && openJournal());
   addEventListener('keydown', (e) => e.code === 'Escape' && !e.repeat && pause());

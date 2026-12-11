@@ -159,6 +159,36 @@ describe('the attack library (spec §3E)', () => {
     expect(g.mind.sanity).toBeLessThan(100 - BOSS.gazeSanity);
   });
 
+  it('a pack gazing at once builds no faster than one (2026-12-11: Yekubians held the investigator staggered)', () => {
+    const { g, player, foe } = armed();
+    const dummy = [...g.ecs.c.combatant.keys()][1];
+    place(g, dummy, 1.5, 5, 0);
+    const da = g.ecs.c.actor.get(dummy)!;
+    da.moves = { ...da.moves, gaze: g.ecs.c.actor.get(foe)!.moves.gaze };
+    attack(g, foe, 'gaze');
+    startMove(da, 'gaze');
+    steps(g, 80);
+    expect(g.ecs.c.actor.get(player)!.move).not.toBe('stagger');
+    expect(g.reality.gaze).toBeLessThan(1);
+  });
+
+  it("a full gaze does not stagger within a stagger's respite, and gives one", () => {
+    const { g, player, foe } = armed();
+    const bursts = record(g, 'GazeBurst');
+    const po = g.ecs.c.poise.get(player)!;
+    po.grace = 60;
+    g.reality.gaze = 0.99;
+    attack(g, foe, 'gaze');
+    expect(until(g, () => bursts.length > 0, 80)).toBe(true);
+    expect(g.ecs.c.actor.get(player)!.move).not.toBe('stagger');
+    po.grace = 0;
+    g.reality.gaze = 0.99;
+    attack(g, foe, 'gaze');
+    expect(until(g, () => bursts.length > 1, 80)).toBe(true);
+    expect(g.ecs.c.actor.get(player)!.move).toBe('stagger');
+    expect(po.grace).toBeGreaterThan(0);
+  });
+
   it('darkness darkens the arena for a while', () => {
     const { g, foe } = armed();
     attack(g, foe, 'darkness');
