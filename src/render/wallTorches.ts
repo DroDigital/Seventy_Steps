@@ -35,6 +35,13 @@ export function wallContext(L: DungeonLayout, p: Part, solids: readonly Part[], 
 
 const SHIFTS = [0, 2, -2, 1, -1]; // metres along a wall that a torch may move to stand clear of what is built against it: the middle of the bay beside a pilaster, nearer one's edge
 
+/** A wall's run as its torches see it, from its box at the base height `base`: along its longer side (a square block cut back a little for drawing would otherwise turn its torches to its other faces). */
+export function wallRun(min: { x: number; z: number }, max: { x: number; z: number }, base: number): Parameters<typeof hangTorches>[1] {
+  const [w, d, x, z] = [max.x - min.x, max.z - min.z, (min.x + max.x) / 2, (min.z + max.z) / 2];
+  const alongX = w >= d;
+  return { along: (t, a) => (alongX ? [x + t, z + a] : [x + a, z + t]), thick: alongX ? d : w, alongX, base, len: alongX ? w : d };
+}
+
 /** The torches (bracket, flame and light) of a wall `len` metres long, hung at its `stops` (metres from its middle). */
 export function hangTorches(stops: readonly number[], w: { along: (t: number, across: number) => [number, number]; thick: number; alongX: boolean; base: number; len: number }, ctx: WallContext): ReturnType<typeof sconce>[] {
   const edge = Math.max(0, w.len / 2 - EDGE);

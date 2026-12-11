@@ -35,7 +35,6 @@ const OVER_LIMIT: readonly string[] = [
   'src/render/poses.ts',
   'src/render/shaders/sprite.ts',
   'src/render/shaders/world.ts',
-  'src/render/siteMeshes.ts',
   'src/systems/components.ts', // the components' types and their helpers
   'src/systems/save.ts',
   'src/systems/ways.ts',
