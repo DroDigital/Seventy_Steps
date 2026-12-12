@@ -7,7 +7,7 @@ table, each creature's sheet, the proof. The pipeline is `tools/creatures/`; the
 Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
 [Measures](#measures-the-world-and-the-investigator) · [Machinery](#the-machinery-phase-1) ·
 [Treatments](#treatments-7) · [The ghoul](#the-ghoul) · [Proof](#proof-phase-1) ·
-[What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
+[Foreseen by capsules](#foreseen-by-capsules-a-few-clips-at-a-time-and-chains-kept-apart-2026-12-11) · [What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
 [Phase 2](#phase-2-the-ghouls-fight-2026-12-02) · [The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
 
 ## Where it stands (2026-12-04)
@@ -922,6 +922,70 @@ arm's line, the jaw a little shut, the ears laid forward), **and the claw passes
 
 Every clip is now clear: the deepest touch is 1.5 cm in the walk (unchanged), 1.4 in the run and the rake, 1.3 in the death,
 1.1 in the glibber, 1.0 in the worry, 0.9 in its backhand, none in the rest.
+
+## Foreseen by capsules, a few clips at a time, and chains kept apart (2026-12-11)
+
+The self-hit pass above is exact and slow: every point of the skin, every frame, minutes a creature (the Gorgon's 21 clips, 125
+bones, eleven and a half minutes on four cores). Three things make iterating on a creature's blows quicker. None changes the pass,
+its numbers, its record or `tests/modelSelfHit.test.ts`: the pass alone decides.
+
+- **capcheck.py** foretells it on capsules. `python3 -I tools/creatures/capcheck.py <id> [--clip a b] [--frames 0,9,18|10-40]`
+  solves the clips itself (`keykit.solve_clip`, across the cores: `solvepool.py`), makes no mesh, page or model, and says each
+  clip's likely faults: the two parts, the bones at the deepest, how deep and on which frames. `build.py` runs it after the seams,
+  before the pass; `--stop` ends the build there on a deep fault (more than two frames, three times the pass's limit). Each bone is
+  a capsule (`capfit.py`): its part's hurt capsule (`capsules(mod, sk, clay)`, the build's own), else its module's `CHAIN_RADIUS`,
+  else fitted to the skin it carries (70th percentile, as the parts' are); a bone that carries no skin has none. The pairs are the
+  pass's: nothing within two joints or kin, cloth at its own limit. What a pair already overlaps at rest is not counted, and a
+  capsule is measured only along the stretch of it whose skin the pass would measure (the points not carried by the other bone's
+  neighbours). It is advisory and writes nothing.
+- **`build.py <id> --only a,b`** solves the clips named afresh, holds them to the seams, foresees them and measures them by the pass
+  itself against the built mesh, keeping every other clip's kept result (`clipcache.py`, `others`): a clip can be re-keyed and
+  re-measured alone in seconds. Nothing else is written; the full build after it measures only clips whose frames changed since.
+- **Chains kept apart** (`chainapart.py`): a creature opts in with `CHAIN_APART = True` (its `CHAINS` of two bones or more) or
+  `CHAIN_APART = [['tail1', 'tail2', ...], ...]`. After its solver has posed a frame, each chain's bones (capsules: `CHAIN_RADIUS`,
+  then the clay's, then 15% of the bone's length) are pushed off the other chains and the body's capsules, by turning each bone
+  about its joint, root to tip, at most 12 degrees a pass and eight passes; lengths are kept (the module's drawn-out ones
+  included), nothing but chain bones turns, and no chain bone turns more than 60 degrees between two frames (the seams allow 75).
+  It pushes only past what a pair overlaps at rest. It is deterministic. A creature that does not opt in is posed as before, bone
+  for bone; **no shipped creature opts in**, so no shipped clip moves. **A new creature with chains (tentacles, braids, tails,
+  ropes) should opt in from its first clips**; an approved creature that opts in changes its clips, and its model goes back to
+  the author. `tools/creatures/test_chainapart.py` holds it: two four-bone ropes swung across each other cross without it (capcheck
+  flags them 6 cm deep, frames 6-34) and stay 6.5 cm apart with it, lengths kept, no turn past 60 degrees, the body untouched.
+- Tried on a shipped body in the scratch folder only (its module untouched): the Thousand Young with its four tentacles opted in.
+  Its solve took 66 s against 37; the seams held; the pass still found no fault (deepest 2.8 cm against 1.7, a brief touch); but its
+  bulky body's capsules stand outside its skin, so the push moved its tentacles on 1034 of its 1106 frames, by up to 66 degrees
+  from their keys. Pushed off each other only (the body left out), they were moved on 190 frames and driven into the body: the pass
+  failed the run and the lash. So the body stays in the push, and a creature is best opted in before its clips are keyed, so the
+  keys are judged with it.
+
+How well capcheck foretells the pass, measured on the shipped models' clips decoded from their files, and on the same clips
+perturbed (chain roots and arms and thighs turned ±35 degrees) to make faults (a scratch folder; no model was built or written).
+A fault is what the pass fails (past its limit, not brief); a flag is what capcheck calls likely.
+
+| creature | clips | real faults (clips) | pair faults caught | clips with a fault not flagged | clips flagged, really clear | `--stop` clips, really clear | capsules measured | the pass (4 cores) |
+|---|---|---|---|---|---|---|---|---|
+| cultist, shipped | 18 | 0 | – | – | 4 | 2 | 0.2 s | 13 s |
+| cultist, perturbed | 18 | 53 (9) | 47 | 0 | 1 | 0 | 0.2 s | 29 s |
+| ghoul, shipped | 18 | 0 | – | – | 3 | 2 | 0.2 s | 6 s |
+| ghoul, perturbed | 18 | 57 (9) | 57 | 0 | 3 | 1 | 0.2 s | 35 s |
+| Mi-Go, shipped | 17 | 0 | – | – | 15 | 9 | 0.3 s | 13 s |
+| Mi-Go, perturbed | 17 | 3 (3) | 3 | 0 | 14 | 14 | 0.3 s | 12 s |
+| Thousand Young, shipped | 17 | 0 | – | – | 17 | 6 | 0.3 s | 6 s |
+| Thousand Young, perturbed | 17 | 28 (17) | 28 | 0 | 0 | 0 | 0.3 s | 19 s |
+| Gorgon, shipped | 21 | 1 (1) | 1 | 0 | 18 | 0 | 5.1 s | 697 s |
+
+- Every clip the pass fails, capcheck flagged, and every one was deep enough for `--stop`: by clip it foresees a superset.
+- By pair it misses a few on the cultist (six of 53): his fingers against his thigh, hips and chest, where a hand's capsule is
+  thinner than the hand.
+- Its false alarms are few on bodies made of limbs (the cultist, the ghoul: three or four clips of eighteen) and many on bulky or
+  flat ones (the Mi-Go's wings and shell, the Thousand Young's barrel, the Gorgon's robe and tresses), which capsules fit badly;
+  no threshold separated them from the real faults on those bodies, so the flags are the pass's to settle, `--only` the way.
+- Time: capcheck on a whole creature is its solve plus under a second of capsules (5 s on the Gorgon's 125 bones): 1.3 s in all
+  on the ghoul, 5.7 s on Charles Le Sorcier, 28 s on the Mi-Go, whose solver is slow. Two clips re-measured with `--only` took 12 s on Charles Le
+  Sorcier, his walk alone 19 s; each of the Gorgon's clips is 4–9 minutes of one worker, against 697 s for all 21 on four.
+- The Gorgon's one fault (the tresses through each other for three frames of her death) is a chain crossing a chain, what
+  `CHAIN_APART` is for; her opting in is her own work's, not this.
+- Brown Jenkin was left out: the pass on him, 16 cm tall with a dense skin, ran past six minutes a clip.
 
 ## What a full Blender adds (2026-12-02)
 

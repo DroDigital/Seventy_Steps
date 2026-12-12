@@ -98,6 +98,20 @@ def unpack(data: bytes):
     return json.loads(data[12:12 + length].decode('utf-8')), memoryview(data)[12 + length:]
 
 
+def lod(meta: dict, blob, level=0):
+    """A level of detail read back from the file, as build.py keeps it (the positions, bones, weights, parts and triangles; within
+    the quantising: a 65,536th of the box, a 255th of a weight): what a tool measures a shipped model by when its build is not here."""
+    b, at = bytes(blob), meta['lods'][level]
+    n, t = at['verts'], at['tris']
+    lo, hi = np.asarray(meta['box'][:3]), np.asarray(meta['box'][3:])
+    q = np.frombuffer(b, '<i2', n * 3, at['pos']).reshape(n, 3).astype(float)
+    return {'pos': (q + 32768.0) / 65535.0 * (hi - lo) + lo,
+            'bi': np.frombuffer(b, np.uint8, n * 4, at['bi']).reshape(n, 4).astype(int),
+            'bw': np.frombuffer(b, np.uint8, n * 4, at['bw']).reshape(n, 4).astype(float) / 255.0,
+            'part': np.frombuffer(b, np.uint8, n, at['part']).astype(int),
+            'tris': np.frombuffer(b, '<u2', t * 3, at['idx']).reshape(t, 3).astype(int)}
+
+
 def as_module(data: bytes, name: str) -> str:
     """The same bytes as a module of the game (the other way to ship it: measured against the file in docs/CREATURE_MODELS.md)."""
     b64 = base64.b64encode(data).decode('ascii')

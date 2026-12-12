@@ -11,12 +11,14 @@ import json
 import os
 
 
-def kept(path, base, clips, name_of, bytes_of, run, each=False):
+def kept(path, base, clips, name_of, bytes_of, run, each=False, others=False):
     """`run(clips)` -> {name: {(a, b): row}} for the clips whose digest (`base`, a hashlib object over what all share, then the clip's
     `bytes_of(clip)`) is not kept in `path`; the rest read from it. Returns every clip's result in the clips' order. With `each`,
     `run(clips, keep)` calls `keep(name, pairs)` as each clip is done and the file is written then (2026-12-05), so a run that is
-    stopped has lost only the clips it was in the middle of."""
+    stopped has lost only the clips it was in the middle of. With `others` (2026-12-11: build.py --only), the clips kept that are not
+    among `clips` stay in the file as they were, so a later build finds them, and measures again only those whose frames have changed."""
     old = json.load(open(path)) if os.path.exists(path) else {}
+    rest = dict(old.get('clips', {})) if others and old.get('version') == 2 else {}
     if 'key' in old:  # the first form, one digest over every clip in order: still good if nothing has changed since, and read as such
         whole = base.copy()
         for c in clips:
@@ -36,7 +38,8 @@ def kept(path, base, clips, name_of, bytes_of, run, each=False):
         else:
             todo.append(c)
     def write():
-        json.dump({'version': 2, 'clips': {n: {'key': keys[n], 'pairs': {'|'.join(k): r for k, r in out[n].items()}} for n in keys if n in out}}, open(path + '.part', 'w'))
+        mine = {n: {'key': keys[n], 'pairs': {'|'.join(k): r for k, r in out[n].items()}} for n in keys if n in out}
+        json.dump({'version': 2, 'clips': {**{n: v for n, v in rest.items() if n not in keys}, **mine}}, open(path + '.part', 'w'))
         os.replace(path + '.part', path)  # whole or not at all: a run killed while writing leaves the file it had
 
     def keep(name, pairs):

@@ -254,17 +254,18 @@ def measure(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None):
     return hitpool.run(sk, lod, parts, clips, log, cloth, keep, jobs)
 
 
-def measure_kept(work, sk, lod, parts, clips, log=None, cloth=()):
+def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False):
     """measure(), kept in the creature's work folder per clip (clipcache.py): under a digest of the body and the measure's numbers, and
     each clip's own frames, so a build that changes only the paint measures nothing again and one that changes one clip measures that one;
-    each clip is kept as soon as it is measured, so a build that is stopped takes up where it was."""
+    each clip is kept as soon as it is measured, so a build that is stopped takes up where it was. With `others` the clips kept that are
+    not among `clips` stay kept (build.py --only: a few clips measured, the rest left for the build)."""
     import clipcache
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))
                             + (((tuple(sorted(cloth)), CLOTH_DEPTH),) if cloth else ())).encode())  # (a body with no cloth keeps the digest it had)
     for a in [np.asarray(sk.head, float)] + [np.ascontiguousarray(lod[k]) for k in ('pos', 'bi', 'bw', 'tris', 'part')] + [np.ascontiguousarray(m) for m in lod.get('morphs', [])]:
         h.update(a.tobytes())
     own = lambda c: c[0].encode() + np.ascontiguousarray(c[1]).tobytes() + np.ascontiguousarray(c[2]).tobytes() + b''.join(np.ascontiguousarray(m).tobytes() for m in c[3:])
-    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo, keep: measure(sk, lod, parts, todo, log, cloth, keep), each=True)
+    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo, keep: measure(sk, lod, parts, todo, log, cloth, keep), each=True, others=others)
 
 
 def inside(sk, lod, parts, rot, pos, morph=None):

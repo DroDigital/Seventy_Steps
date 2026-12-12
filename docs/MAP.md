@@ -200,3 +200,11 @@ New work adds its line here, not to CLAUDE.md.
 - The Colour's yard, its boughs moving with no wind: `data/boughTuning.ts` (which yards, which trees, how far), `render/shaders/twitch.ts`
   (the world shader's term), `render/atm/boughs.ts` (where and how hard: a little as it waits, wholly in its fight, still when it
   has fallen). `tests/tombGases.test.ts`: the Voice's bank rises over its maker and is grey; every other cloud unchanged.
+- 2026-12-11, the self-hit pass foreseen and the chains kept apart (docs/CREATURE_MODELS.md "Foreseen by capsules"; docs/DECISIONS.md):
+  `tools/creatures/capgeo.py` (capsules posed and measured: every frame's bones at once, segment to segment), `capfit.py` (where a
+  creature's capsules come from: the parts' capsules, `capsules` out of `build.py`, and each other bone fitted to its skin or its
+  module's `CHAIN_RADIUS`; `s7m.lod` reads a shipped model's level of detail back), `capcheck.py` (the self-hit pass foreseen by
+  capsules, advisory, run by `build.py` after the seams), `solvepool.py` (clips solved across the cores), `hitonly.py` (`build.py
+  --only`: a few clips measured by the self-hit pass, the others' results kept, `clipcache.kept(..., others=True)`), `chainapart.py`
+  (opt-in, a module's `CHAIN_APART`: after the solver, each frame's chains pushed out of each other and the body, called by
+  `keykit.solve_clip`) and its check `test_chainapart.py`.
