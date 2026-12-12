@@ -16,6 +16,10 @@ The horse's calls and breaths and its harness (`sfx/horse_*`, round 59) were cut
 without a login (a 128 kbps MP3 of the original), then high-passed, faded at both ends, levelled to a peak of −1.4 dBFS like the rest, and
 encoded again as above. Only the nine recordings named in their rows were used.
 
+The steps of leaves, snow, sand, gravel, mud and boards (`sfx/step_leaves*`, `step_snow*`, `step_sand*`, `step_gravel*`, `step_mud*`, `step_boards*`, 2026-12-12) were cut by
+`tools/step_sounds.py` from six recordings by Nox_Sound, one pair of boots on each ground, from the HQ preview each Freesound page serves without a login, as the
+horse's were: one heel strike alone in each, high-passed under the boot, low-passed to sit with the darker steps beside them, faded out, levelled to a peak of −1.4 dBFS and encoded as above.
+
 Round 68 (the casters' own bolts, and the storm's charge, snap and thunder: `sfx/atk_eyecast*`, `atk_eyehit*`, `atk_frostcast*`, `atk_starcast*`, `atk_starhit*`, `storm_*`)
 took its recordings from [OpenGameArt](https://opengameart.org), each page marked CC0, because Freesound was not to be reached that day; they were cut, high-passed
 at 40 Hz, faded, levelled to the rest and encoded as above, from the files named in their rows.
@@ -336,14 +340,38 @@ The title's theme (`../music/subterranean-pulse.mp3`) came with the project.
 | `sfx/stab2.mp3` | [G57-05-Creature Getting Stabbed.wav](https://freesound.org/people/craigsmith/sounds/438891/) | craigsmith | CC0 | 4.59–5.06 s |
 | `sfx/stab3.mp3` | [G57-05-Creature Getting Stabbed.wav](https://freesound.org/people/craigsmith/sounds/438891/) | craigsmith | CC0 | 11.82–12.29 s |
 | `sfx/stab4.mp3` | [G57-05-Creature Getting Stabbed.wav](https://freesound.org/people/craigsmith/sounds/438891/) | craigsmith | CC0 | 13.27–13.74 s |
+| `sfx/step_boards1.mp3` | [Footsteps_Wood_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/543685/) | Nox_Sound | CC0 | 1.878–2.178 s of the HQ preview; high-pass 60 Hz; low-pass 3600 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_boards2.mp3` | [Footsteps_Wood_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/543685/) | Nox_Sound | CC0 | 6.835–7.135 s of the HQ preview; high-pass 60 Hz; low-pass 3600 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_boards3.mp3` | [Footsteps_Wood_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/543685/) | Nox_Sound | CC0 | 10.365–10.665 s of the HQ preview; high-pass 60 Hz; low-pass 3600 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_boards4.mp3` | [Footsteps_Wood_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/543685/) | Nox_Sound | CC0 | 21.145–21.445 s of the HQ preview; high-pass 60 Hz; low-pass 3600 Hz; faded out over 0.1 s (2026-12-12) |
 | `sfx/step_dirt1.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 4.51–4.76 s; tape speed ×0.92; low-pass 1800 Hz |
 | `sfx/step_dirt2.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 5.35–5.6 s; tape speed ×0.92; low-pass 1800 Hz |
 | `sfx/step_dirt3.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 6.39–6.64 s; tape speed ×0.92; low-pass 1800 Hz |
 | `sfx/step_dirt4.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 7.33–7.58 s; tape speed ×0.92; low-pass 1800 Hz |
+| `sfx/step_gravel1.mp3` | [Footsteps_Mountain_Boots_Gravel_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/556002/) | Nox_Sound | CC0 | 5.893–6.193 s of the HQ preview; high-pass 80 Hz; low-pass 5000 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_gravel2.mp3` | [Footsteps_Mountain_Boots_Gravel_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/556002/) | Nox_Sound | CC0 | 11.551–11.851 s of the HQ preview; high-pass 80 Hz; low-pass 5000 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_gravel3.mp3` | [Footsteps_Mountain_Boots_Gravel_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/556002/) | Nox_Sound | CC0 | 13.662–13.962 s of the HQ preview; high-pass 80 Hz; low-pass 5000 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_gravel4.mp3` | [Footsteps_Mountain_Boots_Gravel_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/556002/) | Nox_Sound | CC0 | 30.059–30.359 s of the HQ preview; high-pass 80 Hz; low-pass 5000 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_leaves1.mp3` | [Footsteps_Leaves_Stereo.wav](https://freesound.org/people/Nox_Sound/sounds/496420/) | Nox_Sound | CC0 | 8.027–8.327 s of the HQ preview; high-pass 90 Hz; low-pass 5200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_leaves2.mp3` | [Footsteps_Leaves_Stereo.wav](https://freesound.org/people/Nox_Sound/sounds/496420/) | Nox_Sound | CC0 | 9.009–9.309 s of the HQ preview; high-pass 90 Hz; low-pass 5200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_leaves3.mp3` | [Footsteps_Leaves_Stereo.wav](https://freesound.org/people/Nox_Sound/sounds/496420/) | Nox_Sound | CC0 | 10–10.3 s of the HQ preview; high-pass 90 Hz; low-pass 5200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_leaves4.mp3` | [Footsteps_Leaves_Stereo.wav](https://freesound.org/people/Nox_Sound/sounds/496420/) | Nox_Sound | CC0 | 10.939–11.239 s of the HQ preview; high-pass 90 Hz; low-pass 5200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_mud1.mp3` | [Footsteps_Mountain_Boots_Mud_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/548384/) | Nox_Sound | CC0 | 2.105–2.445 s of the HQ preview; high-pass 60 Hz; low-pass 3000 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_mud2.mp3` | [Footsteps_Mountain_Boots_Mud_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/548384/) | Nox_Sound | CC0 | 9.496–9.836 s of the HQ preview; high-pass 60 Hz; low-pass 3000 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_mud3.mp3` | [Footsteps_Mountain_Boots_Mud_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/548384/) | Nox_Sound | CC0 | 10.869–11.209 s of the HQ preview; high-pass 60 Hz; low-pass 3000 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_mud4.mp3` | [Footsteps_Mountain_Boots_Mud_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/548384/) | Nox_Sound | CC0 | 12.104–12.444 s of the HQ preview; high-pass 60 Hz; low-pass 3000 Hz; faded out over 0.1 s (2026-12-12) |
 | `sfx/step_road1.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 4.51–4.74 s |
 | `sfx/step_road2.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 5.35–5.58 s |
 | `sfx/step_road3.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 6.39–6.62 s |
 | `sfx/step_road4.mp3` | [R11-34-Slow Deliberate Steps.wav](https://freesound.org/people/craigsmith/sounds/480460/) | craigsmith | CC0 | 7.33–7.56 s |
+| `sfx/step_sand1.mp3` | [Footsteps_Mountain_Boots_Wet_Sand_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/564893/) | Nox_Sound | CC0 | 51.366–51.666 s of the HQ preview; high-pass 80 Hz; low-pass 4200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_sand2.mp3` | [Footsteps_Mountain_Boots_Wet_Sand_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/564893/) | Nox_Sound | CC0 | 54.362–54.662 s of the HQ preview; high-pass 80 Hz; low-pass 4200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_sand3.mp3` | [Footsteps_Mountain_Boots_Wet_Sand_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/564893/) | Nox_Sound | CC0 | 59.391–59.691 s of the HQ preview; high-pass 80 Hz; low-pass 4200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_sand4.mp3` | [Footsteps_Mountain_Boots_Wet_Sand_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/564893/) | Nox_Sound | CC0 | 61.47–61.77 s of the HQ preview; high-pass 80 Hz; low-pass 4200 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_snow1.mp3` | [Footsteps_Mountain_Boots_Snow_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/613849/) | Nox_Sound | CC0 | 3.674–4.014 s of the HQ preview; high-pass 80 Hz; low-pass 4600 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_snow2.mp3` | [Footsteps_Mountain_Boots_Snow_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/613849/) | Nox_Sound | CC0 | 7.432–7.772 s of the HQ preview; high-pass 80 Hz; low-pass 4600 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_snow3.mp3` | [Footsteps_Mountain_Boots_Snow_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/613849/) | Nox_Sound | CC0 | 8.375–8.715 s of the HQ preview; high-pass 80 Hz; low-pass 4600 Hz; faded out over 0.1 s (2026-12-12) |
+| `sfx/step_snow4.mp3` | [Footsteps_Mountain_Boots_Snow_Walk_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/613849/) | Nox_Sound | CC0 | 9.368–9.708 s of the HQ preview; high-pass 80 Hz; low-pass 4600 Hz; faded out over 0.1 s (2026-12-12) |
 | `sfx/step_stone1.mp3` | [R30-17-Slow Hard Footsteps in Small Room.wav](https://freesound.org/people/craigsmith/sounds/480678/) | craigsmith | CC0 | 1.65–1.96 s |
 | `sfx/step_stone2.mp3` | [R30-17-Slow Hard Footsteps in Small Room.wav](https://freesound.org/people/craigsmith/sounds/480678/) | craigsmith | CC0 | 4.4–4.71 s |
 | `sfx/step_stone3.mp3` | [R30-17-Slow Hard Footsteps in Small Room.wav](https://freesound.org/people/craigsmith/sounds/480678/) | craigsmith | CC0 | 6.5–6.81 s |

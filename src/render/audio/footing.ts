@@ -1,7 +1,7 @@
 /**
- * What the foot is heard on (round 80): the recorded step is taken a little differently on each ground (data/footSounds.ts FEEL: snow and sand
- * softer and duller, mud lower, boards a hollow knock, a slab or a cobble the stone's recording rather than dirt's), which of the four
- * recordings a phantom step is made from, and how cold the air is for a breath. Pure; render/audio/foley.ts and render/audio/bodyFoley.ts use it.
+ * What the foot is heard on (round 80): the recorded step is taken a little differently on each ground (data/footSounds.ts FEEL; 2026-12-12: leaves,
+ * snow, sand, gravel, mud and boards have recordings of their own, OWN_STEPS; a slab or a cobble the stone's recording rather than dirt's),
+ * which recording a phantom step is made from, and how cold the air is for a breath. Pure; render/audio/foley.ts and render/audio/bodyFoley.ts use it.
  * Round 83: and how loud a step is for the pace it is taken at (understated, and the road's bright recording dulled), and the faint returns
  * a room gives it. Round 124: the level back at round 80's, each foot to its own side, and the ear settling into a long walk (`settleStep`,
  * `settleGain`), which foley.ts and bodyFoley.ts each keep for their own clock. 2026-11-28: no two footfalls alike (`stepLife`: a heel
@@ -10,7 +10,7 @@
 
 import { ECHO_MOST, ECHO_PACE, type Echo } from '../../data/acoustics';
 import { COLD, COLD_RAIN } from '../../data/bodyTuning';
-import { FEEL, STEP_VOICE } from '../../data/footSounds';
+import { FEEL, OWN_STEPS, STEP_VOICE } from '../../data/footSounds';
 import type { SampleSetId } from '../../data/samples';
 import { PLAYER } from '../../data/tuning';
 import type { GroundKind } from '../../world/groundKind';
@@ -25,18 +25,20 @@ export interface Feel {
 }
 
 const NEUTRAL: Feel = { gain: 1, pitch: 1 };
-const HARD: ReadonlySet<GroundKind> = new Set(['slab', 'stone', 'cobble', 'boards']);
+const HARD: ReadonlySet<GroundKind> = new Set(['slab', 'stone', 'cobble']); // (boards have their own recording since 2026-12-12: OWN_STEPS)
 
 /** How the recorded step of `surface` (render/audio/foley.ts surfaceAt) is taken on `ground` (world/groundKind.ts). The sea's and the road's recordings are right as they are. */
 export function footFeel(surface: Surface, ground: GroundKind): Feel {
   if (surface === 'water' || surface === 'road') return NEUTRAL;
+  const own = OWN_STEPS[ground];
+  if (own) return { set: own, gain: 1, pitch: 1 }; // (2026-12-12: the ground's own recording, as it was cut)
   const f = FEEL[ground];
   const set: SampleSetId | undefined = HARD.has(ground) ? 'stepStone' : surface === 'stone' && f ? 'stepDirt' : undefined; // (a slab floor under the open sky rings, a cellar's mud does not)
   return set || f ? { set, gain: f?.gain ?? 1, pitch: f?.pitch ?? 1, lowpass: f?.lowpass } : NEUTRAL;
 }
 
 /** The recording a phantom step is made of. */
-export const stepSetOf = (ground: GroundKind): SampleSetId => (ground === 'water' ? 'stepWater' : ground === 'road' ? 'stepRoad' : HARD.has(ground) ? 'stepStone' : 'stepDirt');
+export const stepSetOf = (ground: GroundKind): SampleSetId => OWN_STEPS[ground] ?? (ground === 'water' ? 'stepWater' : ground === 'road' ? 'stepRoad' : HARD.has(ground) ? 'stepStone' : 'stepDirt');
 
 /** How cold the air is, 0..1: the realm's cold times how dark the hour is, a little more in rain, none under a roof. */
 export function coldAt(region: string | null, dark: number, raining: boolean, roofed: boolean): number {

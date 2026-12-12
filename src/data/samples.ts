@@ -93,6 +93,13 @@ export const SAMPLE_SETS = {
   stepRoad: set(takes('step_road', 4), 0.38, [0.92, 1.08]),
   stepStone: set(takes('step_stone', 4), 0.19, [0.92, 1.08]),
   stepWater: set(takes('step_water', 3), 0.15, [0.9, 1.1]),
+  // 2026-12-12: the grounds that had the dirt's (or the stone's) recording under a recipe made in code, each its own (tools/step_sounds.py; the gains put each at the dirt's A-weighted loudness, snow and sand 3 dB under, leaves 1.5, mud 2, gravel 1; boards 1 dB under the stone's)
+  stepLeaves: set(takes('step_leaves', 4), 0.24, [0.92, 1.08]),
+  stepSnow: set(takes('step_snow', 4), 0.084, [0.92, 1.08]),
+  stepSand: set(takes('step_sand', 4), 0.081, [0.92, 1.08]),
+  stepGravel: set(takes('step_gravel', 4), 0.18, [0.92, 1.08]),
+  stepMud: set(takes('step_mud', 4), 0.15, [0.92, 1.08]),
+  stepBoards: set(takes('step_boards', 4), 0.24, [0.92, 1.08]),
   // creatures
   growl: set(takes('growl', 3), 0.32, [0.85, 1.1]),
   snarl: set(takes('snarl', 3), 0.53),
