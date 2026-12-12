@@ -86,6 +86,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     return { idle, walk, run: clip('run') ?? walk, turn: clip('turn'), fly: clip('fly'), speak: clip('speak'), stoop: clip('stoop') };
   };
   let { idle, walk, run, turn, fly, speak, stoop } = loops();
+  const steps = Array.isArray(model.meta.steps) ? Uint8Array.from(model.bones, (_, b) => ((model.meta.steps as number[]).includes(b) ? 1 : 0)) : null; // (2026-12-13) the bones that shuffle round as its turn loop's while a blow turns it (its maker's `TURN_STEPS`)
   const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
   const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
@@ -94,6 +95,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let drawnAt = -Infinity;
   let cycle = 0; // the gaits' phase, in cycles of ground covered
   let turnCycle = 0;
+  let wStep = 0; // how much of the turn's shuffle a blow's legs take as the move's track turns it
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
   let flinch: { clip: ModelClip; at: number } | null = null;
   let acting: { clip: ModelClip; at: number; swapped: boolean } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker)
@@ -206,6 +208,17 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         now = `${input.kind}:${input.move}@${shown}`;
         frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
         sampleClip(c, frame, target);
+        if (steps && turn && input.kind === 'attack') { // (2026-12-13) a blow's track turns it as its feet stand planted (systems/movement.ts): its legs shuffle round as the
+          // turn loop's, matched to the turn as a carried turn is, laid over the blow from its standing pose (so a crouch keeps its height)
+          const turning = Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn);
+          wStep += (turning - wStep) * Math.min(1, 10 * dt);
+          if (wStep > 0.01) {
+            turnCycle += input.turned / (turn.stride || 1);
+            sampleClip(idle, 0, from);
+            sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, layer);
+            layPose(target, from, layer, wStep, steps);
+          }
+        } else wStep = 0;
         if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
         state.clip = c.name;
         [wWalk, wRun, wTurn] = [0, 0, 0];

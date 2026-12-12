@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
-import { FAR_READ } from '../src/data/creatureFx';
+import { BREATH, FAR_READ } from '../src/data/creatureFx';
 import { FEET } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
@@ -54,6 +54,16 @@ describe('the creatures that have a model', () => {
       expect(far.to).toBeGreaterThan(far.from);
       if (far.glow > 0 || far.halos) expect(far.marks, 'its lights carry further than LIGHT.eyes, or it would not be needed').toBeGreaterThan(22);
       if (far.halos) expect(m!.anchors.some((a) => a.name.startsWith(far.halos!.prefix)), `${id} has ${far.halos.prefix} anchors`).toBe(true);
+    }
+  });
+
+  it("a breath's colour (BREATH) changes parts its model has, at a breathing pace", () => {
+    for (const [id, breath] of Object.entries(BREATH)) {
+      const m = models.get(id);
+      expect(m, `${id} has a model`).toBeDefined();
+      for (const name of [...breath.tinge, ...breath.rings]) expect(m!.parts.map((p) => p.name), `${id} has the part ${name}`).toContain(name);
+      expect(breath.hertz).toBeGreaterThan(0.1);
+      expect(breath.hertz).toBeLessThan(2);
     }
   });
 

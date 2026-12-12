@@ -77,7 +77,8 @@ float skinGhost(int row, float part, float ghost) {
 }
 
 /** A soft body's surface before its bones carry it: its row's morph weights, and its first morph (its quiver) run on by a ripple of
- * its own that never stops, so it is never still (SOFT_QUIVER, data/creatureFx.ts). Nothing for a body without morphs. */
+ * its own that never stops, so it is never still (SOFT_QUIVER, data/creatureFx.ts; SKIN_QUIVER, only where that first morph is a
+ * quiver: 2026-12-13, a morph that puts a part away was rippled with it out through what hid it). Nothing for a body without morphs. */
 #ifdef SKIN_MORPHS
 attribute vec3 aMorph0;
 attribute vec3 aMorph1;
@@ -85,7 +86,11 @@ attribute vec3 aMorph2;
 attribute vec3 aMorph3;
 vec3 skinMorph(vec3 p, int row, float seed, float time) {
   vec4 w = texelFetch(uBones, ivec2(${SKIN_MORPH.at}, row), 0);
+#ifdef SKIN_QUIVER
   float ripple = sin(time * ${glf(SOFT_QUIVER.rate)} + dot(p, vec3(0.6, 0.64, 0.48)) * ${glf(SOFT_QUIVER.wave)} + seed) * ${glf(SOFT_QUIVER.size)};
+#else
+  float ripple = 0.0;
+#endif
   return p + (w.x + ripple) * aMorph0 + w.y * aMorph1 + w.z * aMorph2 + w.w * aMorph3;
 }
 #else
@@ -114,6 +119,7 @@ uniform highp sampler2D uBones;
 uniform float uSkinDual;
 uniform vec4 uJoint[${SKIN_PARTS.most}]; // each part's joint in the rest pose, and the bone that carries it
 uniform float uMind; // 0..1: a failing mind's hold on what it sees of the creatures (render/fx.ts: mind)
+uniform vec3 uBreath; // the parts whose colour changes as it breathes, as bits by part: the tinged, the ringed; and its breaths a second (data/creatureFx.ts BREATH)
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 attribute float aPart;
@@ -124,6 +130,7 @@ varying vec3 vRest; // where it is in the rest pose: a wound stays there
 varying float vCut; // 1 at a joint something was cut away at, 0 on the skin about it
 varying float vSea; // the sea's surface it wades in, world y (far below: none)
 flat varying float vRow;
+varying vec2 vBreath; // how far this is of a part tinged, of a part ringed, as it breathes (BREATH)
 float bodyLit; // the instance's own light, where a material has uEmissive
 #define uEmissive bodyLit
 
@@ -148,6 +155,8 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   bodyLit = vBody.x;
   skinBlend(skinMorph(p, row, own.z, uTime), n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
   vRest = p; vRow = aRow; vCut = 0.0;
+  float partBit = exp2(floor(aPart + 0.5));
+  vBreath = vec2(mod(floor(uBreath.x / partBit), 2.0), mod(floor(uBreath.y / partBit), 2.0));
   vec3 stump;
   if (skinCut(row, aPart, stump)) { wp = stump; vCut = 1.0; }
   if (vBody.z > 0.0) wp = deathMoved(wp, p, vBody.z, own.x, uBodyScale, normalize(vec3(uCamPos.z - place.z, 0.0, place.x - uCamPos.x) + vec3(1e-4, 0.0, 0.0)), own.z, uTime); // a horror's own death moves it (shaders/deathModel.ts)
@@ -181,7 +190,9 @@ varying vec3 vRest;
 varying float vCut;
 varying float vSea; // the sea's surface it wades in (far below: none)
 flat varying float vRow;
+varying vec2 vBreath; // how far this is of a part whose colour changes as it breathes: tinged, ringed (data/creatureFx.ts BREATH)
 uniform highp sampler2D uBones;
+uniform vec3 uBreath; // (its .z: breaths a second)
 uniform vec3 uGore; // what it bleeds (data/gore.ts)
 #define uEmissive vBody.x
 #define uGhost vBody.y
@@ -202,10 +213,17 @@ ${DEATH_MODEL_FRAG}
 export const SKIN_FRAG_APPLY = /* glsl */ `
   {
     float lightOn = clamp(dot(col, vec3(0.333)) / max(dot(tex4.rgb, vec3(0.333)), 0.04), 0.1, 1.0); // how lit this texel is, for what is laid over it after its realm's tone (blood keeps its own colour: never an anomaly hue)
+    int woundRow = int(vRow + 0.5);
+    if (vBreath.x + vBreath.y > 0.01) { // as it breathes its feelers' greenish tinge deepens, and its trunk's spaces between the purple rings go yellowish, then a sickly greyish-white (BREATH)
+      float breath = 0.5 + 0.5 * sin(uTime * 6.2832 * uBreath.z + texelFetch(uBones, ivec2(2, woundRow), 0).z);
+      float luma = dot(col, vec3(0.333));
+      col = mix(col, col * vec3(0.62, 1.0, 0.66), vBreath.x * breath * 0.75);
+      float between = 1.0 - smoothstep(0.015, 0.06, min(tex4.r, tex4.b) - tex4.g); // (not the purple of a ring)
+      col = mix(col, mix(vec3(luma * 1.2) * vec3(0.96, 0.98, 1.0), luma * vec3(1.45, 1.25, 0.5), breath), vBreath.y * between * 0.8);
+    }
     float shown = smoothstep(uSpriteReveal.x, uSpriteReveal.y, lanternLuma);
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
     float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);
-    int woundRow = int(vRow + 0.5);
 #ifndef CREATURE_FORM
     for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // what has struck it stays where it struck (render/models/modelGore.ts); a form's texels hold the gap a blade parted instead (shaders/formRibbon.ts)
       vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, woundRow), 0);

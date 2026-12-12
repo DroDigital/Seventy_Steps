@@ -42,6 +42,10 @@ What lies beneath the buttoned clothes, seen at his death in Miskatonic Library:
 > undeveloped mouth or throat. The limbs, save for their black fur, roughly resembled the hind legs of prehistoric earth's giant
 > saurians; and terminated in ridgy-veined pads that were neither hooves nor claws."
 
+> "When the thing breathed, its tail and tentacles rhythmically changed color, as if from some circulatory cause normal to the
+> non-human side of its ancestry. In the tentacles this was observable as a deepening of the greenish tinge, whilst in the tail it was
+> manifest as a yellowish appearance which alternated with a sickly greyish-white in the spaces between the purple rings."
+
 His ichor, last words, diary and end: "Of genuine blood there was none; only the foetid greenish-yellow ichor"; `"N'gai, n'gha'ghaa,
 bugg-shoggog, y'hah; Yog-Sothoth, Yog-Sothoth. . . ."`; "When the medical examiner came, there was only a sticky whitish mass on the
 painted boards, and the monstrous odour had nearly disappeared. Apparently Whateley had had no skull or bony skeleton; at least, in any
@@ -213,12 +217,23 @@ generations of the four allowed.
    scutes), the yellow-and-black piebald over his back, the coarse black fur from the belly down, and on each hip a small dark eye in a
    pink, ciliated orbit; the feelers grey-green, paler beneath, a red mouth at each end and small red suckers down the inner side; the
    trunk grey between purple rings, its end a dark lipped throat; the book old dark leather, worn paler at the edges. No glow anywhere.
-6. **The mesh**: Tripo's HD body (after 2) collapsed by our own decimation, more texels to the face, the jaw and the hands (`DENSITY`:
-   the head 1.7, the jaw 1.6; the Gorgon's 1.8 put nine of his head's triangles past double the median), the coat's cut and the feelers, trunk, under-skin and book added in every level.
+   (2026-12-13, to read at the game's distance: the feelers a greener grey, the trunk a sickly greyish-white between deeper purple
+   rings, the scutes 8.5 cm with darker grooves, the piebald patches 20 cm, brighter and blacker, and the hip eyes half again larger,
+   set in a dark rim.) **As he breathes** the feelers' green deepens and the trunk between its rings goes yellowish and back to
+   greyish-white, as the tale has it: in the skin shader (`BREATH`, `data/creatureFx.ts`), 0.6 breaths a second, his idle's pace.
+6. **His face made goatish** (`_goatish`, 2026-12-13, on Tripo's body before it is made whole): each ear drawn out to its side, a
+   little down and back, as a goat's (to about 0.38 m from the middle of his face, the hair above left alone), and the chin drawn back
+   up to 8 cm under the lips: "the goatish, chinless face", "oddly elongated ears". **His carriage** lifted out of the crouch he was
+   made in (`CARRY`: carried 11 cm higher, the legs straighter, the chest lifted 6°; `HANG`: the hands by his thighs, not before his
+   knees): still bent and stooped, his crown at 2.93 m; the lope stays long and low.
+7. **The mesh**: Tripo's HD body (after 2) collapsed by our own decimation, more texels to the face, the jaw and the hands (`DENSITY`:
+   the head and the jaw 1.5; the Gorgon's 1.8 put nine of his head's triangles past double the median, and with the drawn-out ears
+   1.6 put the nose's base there), the coat's cut and the feelers, trunk, under-skin and book added in every level.
 
-**What it came to**: 14,000 / 6,799 / 3,000 triangles; one 1024 px page at 117 texels to the metre, 33% of it used, a triangle's
-density 0.67 to 1.96 of the median; 115 bones; 34 clips (2,476 frames); 2,324,776 bytes; 2.74 m tall in his 3.04 m capsule. Its baked hurt shapes: 95 capsules over 23
-clips (`src/data/hurt/shapes/wilbur_whateley.ts`, 177,925 bytes), its nearest part 0.39 m inside where its capsule lets one stand.
+**What it came to**: 13,998 / 6,800 / 2,999 triangles; one 1024 px page at 120 texels to the metre, 34% of it used, a triangle's
+density 0.68 to 1.91 of the median; 115 bones; 34 clips (2,476 frames); 2,307,748 bytes; 2.93 m tall as he is carried, in his 3.04 m
+capsule. Its baked hurt shapes: 95 capsules over 23
+clips (`src/data/hurt/shapes/wilbur_whateley.ts`, 176,422 bytes), its nearest part 0.53 m from where its capsule lets one stand.
 
 ## Clips
 
@@ -282,6 +297,19 @@ left hand with the book.
 6. **(staging, not data)** `wilbur_hands` re-staged so that the left hand leads low before him and the right comes from his right
    (both were drawn back to his right; the left then passed through his chest), and his walk swings the hanging arms out past his knees
    (they brushed the thighs).
+7. **(staging, not data)** (2026-12-13) in his second phase's `wilbur_hands` the right hand is brought round wide before him on frame
+   28 and both hands are left out where they closed (carried higher, they went 3.5 and 4.7 cm into his chest).
+8. **(picture, not data)** (2026-12-13) as the game turns him through a blow's wind-up (each blow's `track`), his legs shuffle round
+   as his turn loop's do (`TURN_STEPS`), so a planted foot no longer turns with him on the ground; and the sim strikes him as his
+   phase-1 body until the `phase` act's swap (frame 64), when the picture lets the feelers out.
+9. **(staging, not data)** (2026-12-13) `wilbur_words`' book thrust out where the words fly: his palm at (0.08, 2.03, 0.74), was
+   (−0.05, 1.86, 0.93); the book now hangs below his claw (Blow changes 10). 8 cm off. It is lifted higher to be read (his palm at
+   1.83 m, was 1.58), and so in `arrive` (1.80, was 1.55), so it stands before his face and his right hand at its page.
+10. **(picture, not data)** (2026-12-13, the author: the book did not sit in his hand and went through it) the book held in his
+   claw, not through his palm (fitted to his posed hand: no point of the hand inside it), his left fingers and thumb held to that
+   grip while he holds it, and his left hand 3 cm wider of his shin in his first phase (`HANG`). It is 10 cm thick, was 7: the gap
+   his claw closes on. Tucked, it is where it was; his palm lifts it up under his arm to tuck it (and takes it again there) at
+   (0.62, 2.05, 0.0), was (0.56, 1.76, −0.04): held lower, the hanging book lay in his thigh (`wilbur_hands`, `phase`).
 
 ## Invented in the build (to the list above; the author's rule of 2026-12-07)
 
@@ -302,7 +330,11 @@ formulas, and everything under the clothes as the library saw it. It gives no mo
 8. **How the feelers live** between his blows: hanging limp and stirring each of itself on its own uneven beat ("protruded limply").
 9. **The staging of every clip**: his bent wait, his heavy rolling walk, his long low lope, the flinches, the stagger, his death (below), his
    coming (bent over the book, turning a page), his phase, and each blow's tell and stroke (Blows as built).
-10. **The book** as a worn leather folio, 40 × 30 × 7 cm, in his left hand; tucked under his left arm when both hands are needed.
+10. **The book** as a worn leather folio, 40 × 30 × 10 cm (7 until 2026-12-13), in his left hand; tucked under his left arm when both
+    hands are needed. How it is held (2026-12-13): clasped in his three-fingered claw, its top edge under the knuckles that hook over
+    it, its front cover on his fingers and its back under his thumb (his left fingers and thumb held to that grip while it is in his
+    hand, whatever a clip bends them to); tucked under his arm where it was. Painted as a book: the
+    yellowed edges of its pages between the boards on three sides, a banded spine, a tooled frame on each board.
 11. **His colouring** beyond the tale's words: Tripo's rust-brown coat kept, dirt on the cloth, the sallow skin pulled toward the tale's
     yellowish, the dark crinkly hair, the dark eyes, the lip line; the feelers' greenish grey paler on their inner side; the trunk grey
     between its purple rings.
@@ -310,6 +342,12 @@ formulas, and everything under the clothes as the library saw it. It gives no mo
 13. **How he dies**: his left hand clutched to his chest as he sinks and goes over (the tale finds him already fallen), and the feelers
     thrown out over the floor before and below him, the two rows laid apart, as he lies (the tale: "half-bent on its side").
 14. **His walk's arms**: the long arms hanging and swinging out past his knees as he walks (the tale gives his lope, not his arms).
+15. **The size of what is under the coat** (2026-12-13): the scutes, the piebald patches and the hip eyes drawn larger than a body
+    would have them, so they can be seen at the game's distance; the tale gives none of their sizes.
+16. **How far the ears are drawn out**, and that they stand out sideways and droop a little as a goat's (the tale: "oddly elongated").
+17. **The breath's pace and depth**: 0.6 breaths a second (his idle's), each body on its own beat; how deep the green and how
+    yellow the trunk go are mine.
+18. **His feet shuffling round** as he turns in a blow's wind-up: the game turns him; the steps are his turn loop's.
 
 
 ## Proof
@@ -341,15 +379,17 @@ the floor before him. No limb goes visibly through his body in any strip, his de
 - **His legs in his second phase**: his trousers and boots stay on (the tale tore his clothes off only at his death, and "bits of
   shoe-leather" were left), so the saurian, black-furred legs and the ridgy-veined pads are never shown; the fur shows only on his belly
   under the flung coat.
-- **The colour of breath**: the library's "the skin ... seemed to vary with the breathing" is not shown; the page is one page.
+- **The colour of breath** (shown since 2026-12-13): it runs on its own clock, 0.6 breaths a second, not with his idle's chest, which
+  the shader cannot see; in his first phase the feelers and the trunk are put away, so it shows only in his second.
 - **His death in his first phase**: his death is made in his second (where he dies in play: the first ends at 40% of his health). If a
   blow ever took him from above 40% to nothing, the feelers would be out from its first frame.
-- **The game carries him while he turns** (`movement.ts`: a move's `track` turns his yaw while his feet are planted): in the wind-ups of
-  `wilbur_hands` and `wilbur_draw` a planted foot turns with him on the ground. This is the game's, for every creature; no clip can
-  match a turn it does not know. The lope is matched by its gait, the evade is off the ground over the carry (his own clip), and his
-  blows have no carry.
-- **The sim's hurt shape in `phase`**: the game takes his second phase's hurt shape as `phase` begins, so for its first 64 frames a cut
-  where the feelers will be (still drawn in) can land on them; after frame 64 the feelers are out where the baked shape has them.
+- **The game turns him in a blow's wind-up** (`movement.ts`, each blow's `track`, 3 radians a second): his legs now shuffle round as
+  his turn loop's do (2026-12-13), and a planted heel slides about a fifth of what it did (0.22 to 0.37 m over a whole wind-up's turn,
+  against 0.85 to 1.89 m), the rest in the first frames as the shuffle is taken up. At that speed his feet step four times a second.
+  The shuffle is laid over the blow's own legs, so a blow that crouches him steps from its crouch.
+- **The sim's hurt shape in `phase`** (2026-12-13): he is struck as his first phase's body until the act's swap (frame 64), then as his
+  second's, as the picture lays the change on. The act's own motion laid over what he plays (his strain as the coat bursts) is not in
+  the hurt shape, before the swap or after.
 - **The Voorish sign**: the tale names it and never shows it; his right hand's sign (raised before his chest, the long fingers spread and bent)
   is mine.
 - **His death's touches** (the self-hit pass is advisory there, 2026-12-12): the feelers press his right shin 3.6 cm on frame 12, as he
@@ -361,6 +401,13 @@ the floor before him. No limb goes visibly through his body in any strip, his de
   changes 5); the game's arcs and spheres are unchanged, so a feeler's end lies inside each sphere (check.py) but not to its edge.
 - **The feelers' colour**: at the game's distance they read pale grey with red ends, not the tale's greenish grey; the hip eyes, the
   crocodile hide and the piebald back are on the page but too small to be seen there.
+- **The book**: still a box (no boards or pages made in the mesh; they are painted on it), so near it reads as a box painted as a book.
+  Tucked, it is where it was, fixed to his chest under his arm, and his arm and chest pass into it as the arm swings (to its middle;
+  the self-hit pass does not measure them, the book's neighbours). Places that kept it out were tried (riding his upper arm; lower and
+  further back on his side): the one met his thigh and hips as he crouched, the other took 0.9 m to cross from hand to arm; the
+  author asked to leave it. As it passes from his hand to under his arm and back (in `wilbur_hands` and `phase`) it is turned between
+  the two over about ten frames and can pass through his thumb on the way; its corner, turning, presses his thigh about 4 cm for
+  a few frames (a brief touch).
 - **The revolver** the paper gave him at his hip is not made (the tale has him carry one against the dogs; it is never drawn here).
 - **"Voorish" or "Yoorish"**: the *Weird Tales* text read for this build has "Yoorish"; the sheet keeps "Voorish", as it was written.
 - **Motion in play**: frame strips and stills only, no played fight and no video.

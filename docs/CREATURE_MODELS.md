@@ -301,7 +301,7 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   the spine to the head and down a tail each bone comes a few frames behind its parent (`FOLLOW`, tools/creatures/motion.py, laid
   on by the solver). What never rests does not keep one sine's time: breath and sway wander over the loop (`motion.wander`). Cloth
   gives: a part named as cloth (`CLOTH`) may be pressed by a limb up to 4 cm (selfhit.py, `CLOTH_DEPTH`); skin on skin stays at
-  1.5 cm. A touch past either for no more than six frames (1/10 s; two until 2026-12-12) and no more than twice as deep is a note, not a fault (hitsay.py,
+  2.5 cm (1.5 until 2026-12-13: the author, under a pixel in play; a model measured at 1.5 holds, its faults can only fall). A touch past either for no more than six frames (1/10 s; two until 2026-12-12) and no more than twice as deep is a note, not a fault (hitsay.py,
   `BRIEF`, `BRIEF_DEPTH`; the author, 2026-12-06: "minor self-hits, which are virtually imperceptible during gameplay, should not
   be classified as failed checks"). The chains of one soft part (`SOFT_PARTS`: feelers, tentacles) may press each other up to 4 cm
   (`SOFT_DEPTH`), and a `death` is measured and said but never fails (`ADVISORY`; the author, 2026-12-12). A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like

@@ -168,10 +168,12 @@ try {
       inside = Math.max(inside, near);
     }
     const data = packValues(out);
+    const swap = model.meta.stages ? model.clips.get('phase')?.markers.swap?.[0] : undefined;
     if (unpackValues(data, out.length).some((v, i) => v !== out[i])) throw new Error(`${id}: its numbers do not read back as they were written`);
     write(id, {
       ...head, reach: Math.ceil(reach * 100) / 100, inside: Math.round(inside * 100) / 100, parts: model.parts.map((p) => p.name), caps: live.map((i) => [caps[i].part, Math.round(caps[i].c[7] * 1000) / 1000]),
       borrows: model.borrows, clips, size: out.length, data,
+      ...(swap === undefined ? {} : { swap }), // (2026-12-13) where its `phase` act lays the later phase's clips on: struck in the phase before till then
     });
     const colossus = model.height >= ZONES.height ? ' (a colossus: struck at its parts, and stood among its legs, systems/stance.ts)' : '';
     console.log(`${id}: ${caps.length} capsules, ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);

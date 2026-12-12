@@ -37,6 +37,7 @@ export interface Fight {
   id: string; // roster id; a signature mechanic is keyed by it
   script: BossScript;
   phase: number; // index into script.phases
+  phasedAt?: number; // (2026-12-13) `frames` when it entered that phase
   engaged: boolean;
   veiled?: boolean; // the fog has closed about the ring behind the investigator (round 12): no leaving until one of them falls
   arena: ArenaCircle;

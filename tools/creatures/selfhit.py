@@ -28,7 +28,7 @@ from scipy.spatial import cKDTree
 from rig import qmul, qrot
 
 VERSION = 1
-DEPTH = 0.015  # metres: skin may press into skin this deep (a hand laid on a thigh), no deeper
+DEPTH = 0.025  # metres: skin may press into skin this deep (a hand laid on a thigh), no deeper; 1.5 cm until 2026-12-13 (the author: under a pixel at the default 640 x 360, 8 m off)
 CLOTH_DEPTH = 0.04  # metres: a part may press cloth this deep (a thigh striding inside a robe's skirt pushes it out), 2026-12-05
 SOFT_DEPTH = 0.04  # metres: the chains of one soft part (a creature's SOFT_PARTS: Wilbur Whateley's feelers) may press each other this deep, 2026-12-12
 REACH = 2  # bones this many joints apart or nearer are neighbours at a joint

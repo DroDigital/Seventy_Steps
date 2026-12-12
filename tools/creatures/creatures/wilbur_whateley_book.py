@@ -2,7 +2,7 @@
 The book Wilbur Whateley carries: his grandfather's defective Dr. Dee *Necronomicon*, which in the tale he brought to Miskatonic to
 collate with the library's Latin copy (the sheet's "worn leather-bound folio"). A box on a bone of its own (`book`, on his chest), made
 here: tucked under his left arm where it rests, or held in his left hand, as the channel `book` (w: 0 tucked, 1 in the hand) says; the
-solver (`place`) sets its bone each frame between the two. Metres, his left +x, ahead +z.
+solver (`place`) sets its bone each frame between the two (and `gripped` closes his left hand on it). Metres, his left +x, ahead +z.
 """
 
 from __future__ import annotations
@@ -11,10 +11,19 @@ import numpy as np
 
 from rig import qinv, qmul, qrot, slerp
 
-SIZE = (0.07, 0.40, 0.30)  # thick (across him), tall, deep: a folio in a giant's hand
-TUCKED = np.array([0.445, 1.82, -0.14])  # its middle, tucked under his left arm against the side of his coat
-HELD_OFF = 0.055  # how far off his palm its middle lies when held (half its thickness, and the hand's)
-HELD_ALONG = 0.10  # and how far along his hand from the wrist
+SIZE = (0.10, 0.40, 0.30)  # thick (across him), tall, deep: a fat folio in a giant's hand (thick as the gap his claw closes on)
+TUCKED = np.array([0.445, 1.82, -0.14])  # its middle as it is made (and painted): under his left arm, as it lies at rest
+# held (2026-12-13; it lay through his palm, its top in his sleeve): clasped in his three-fingered claw, its top edge under the knuckles
+# that hook over it, its front cover on his gnarled fingers, its back cover under his thumb. Fitted to the mesh of his posed hand (no
+# point of it inside the book, both covers touched), in the frame his finger and thumb bones give (`_grip`)
+GRIP = {'curlL': 6.0, 'thumbL': 10.0}  # his left fingers' and thumb's bend (degrees) while they hold it: the fingers near straight down its cover
+HELD_TILT = -9.0  # degrees its face leans from the line of his fingers, its foot toward them
+HELD_ROLL = -18.0  # and turns about that line, so it lies on both his fingers
+HELD_OFF = 0.013  # its front cover this far off his fingers' line, toward his thumb
+HELD_TOP = 0.08  # its top edge this far down his fingers from where they start
+HELD_ACROSS = -0.10  # its middle this far across his fingers
+TURNED = np.diag([-1.0, -1.0, 1.0])  # held, turned end for end about its depth: the same box (its covers alike, its ends alike, its spine
+# where it was), 48 degrees from how it lies tucked where he tucks it, not 179 (which way to turn it between the two flipped)
 
 
 def head():
@@ -44,38 +53,59 @@ def _mat_quat(m):
     return q / np.linalg.norm(q)
 
 
-def held(J):
-    """Where its middle lies in his left hand at rest, and the turn from how it rests tucked to how it lies there: its broad face on his
-    palm, its spine along his hand."""
-    wrist, knuckle = np.asarray(J['wrist'], float), np.asarray(J['knuckle'], float)
-    palm = np.asarray(J['palm'], float)
-    palm /= np.linalg.norm(palm)
-    along = knuckle - wrist
-    along /= np.linalg.norm(along)
-    up = along - palm * (along @ palm)
-    up /= np.linalg.norm(up)
-    x = palm
-    z = np.cross(x, up)
-    m = np.stack([x, up, z], 1)  # (its thickness along the palm's way, its height along the hand)
-    at = wrist + along * HELD_ALONG + palm * HELD_OFF
-    return at, _mat_quat(m)
-
-
-def place(sk, ch, rot, pos, J):
-    """The book's bone set between tucked and held (`book`, w), from where his chest and left hand are this frame."""
+def gripped(ch):
+    """The frame's channels with his left fingers and thumb closed on the book as far as it is in his hand (`book`, w), whatever the
+    clip bends them to: the grip `place` was fitted to (GRIP)."""
     w = float(np.clip(np.asarray(ch.v('book', (0.0,))).ravel()[0], 0.0, 1.0))
+    if w <= 0.0:
+        return ch
+    out = type(ch)(ch)
+    for name, held in GRIP.items():
+        out[name] = np.asarray(ch.v(name, (held,)), float) * (1.0 - w) + held * w
+    return out
+
+
+def _grip(sk, wq, wp):
+    """His left hand's grip as it is posed this frame: where his two fingers start, and the axes (off his fingers toward his thumb,
+    down his fingers, across them), from the lines of his finger and thumb bones."""
+    def line(name):
+        i = sk.index(name)
+        return wp[i], wp[i] + qrot(wq[i], sk.tail[name] - sk.head[i])
+    (r1, t1), (r2, t2), (rt, tt) = line('f1L'), line('f2L'), line('thL')
+    root, tip = (r1 + r2) / 2, (t1 + t2) / 2
+    down = (tip - root) / np.linalg.norm(tip - root)
+    off = (rt + tt) / 2 - root
+    off = off - down * (down @ off)
+    off /= np.linalg.norm(off)
+    return root, np.stack([off, down, np.cross(off, down)], 1)
+
+
+def _lean():
+    """The turn from the grip's axes to the book's: tilted, then rolled (HELD_TILT, HELD_ROLL)."""
+    t, r = np.radians(HELD_TILT), np.radians(HELD_ROLL)
+    tilt = np.array([[np.cos(t), -np.sin(t), 0.0], [np.sin(t), np.cos(t), 0.0], [0.0, 0.0, 1.0]])
+    roll = np.array([[np.cos(r), 0.0, np.sin(r)], [0.0, 1.0, 0.0], [-np.sin(r), 0.0, np.cos(r)]])
+    return roll @ tilt
+
+
+def place(sk, ch, rot, pos):
+    """The book's bone set between tucked and held (`book`, w), from where his chest and left fingers are this frame: tucked, under his
+    arm where it is made (TUCKED); held, one cover on his fingers, the other under his thumb, its top edge in the crook of his
+    fingers."""
+    w = float(np.clip(np.asarray(ch.v('book', (0.0,))).ravel()[0], 0.0, 1.0))
+    c, b = sk.index('chest'), sk.index('book')
     if w <= 0.0:
         rot['book'] = np.array([0.0, 0.0, 0.0, 1.0])
         return
     wq, wp = sk.world(rot, pos)
-    c, h, b = sk.index('chest'), sk.index('handL'), sk.index('book')
-    at, turn = held(J)
     hb = sk.head[b]
     tucked_q, tucked_p = wq[c], wp[c] + qrot(wq[c], hb - sk.head[c])
-    held_q = qmul(wq[h], turn)
-    held_p = wp[h] + qrot(wq[h], qrot(turn, hb - TUCKED) + at - sk.head[h])
-    q = slerp(tucked_q, held_q, w)
-    p = tucked_p + (held_p - tucked_p) * w
+    root, m = _grip(sk, wq, wp)
+    m = m @ _lean()
+    at = root + m @ np.array([HELD_OFF + SIZE[0] / 2, HELD_TOP + SIZE[1] / 2, HELD_ACROSS])
+    m = m @ TURNED
+    q = slerp(tucked_q, _mat_quat(m), w)
+    p = tucked_p + (at + m @ (hb - TUCKED) - tucked_p) * w
     rot['book'] = qmul(qinv(wq[c]), q)
     pos['book'] = qrot(qinv(wq[c]), p - wp[c]) - sk.offset(b)
 

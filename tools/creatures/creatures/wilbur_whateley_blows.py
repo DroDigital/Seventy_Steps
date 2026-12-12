@@ -57,13 +57,13 @@ def wilbur_words(sk, mod):
     r = rest(b)
     c.key(0, **r)
     reading = dict(r, neck=(8, 0, 0), head=(10, 0, 0), elbowL=(0.6, -0.2, -0.6))
-    reading = place(mod, sk, reading, 'L', 'palmL', [0.3, 1.58, 0.84])  # the book lifted before him
+    reading = place(mod, sk, reading, 'L', 'palmL', [0.3, 1.83, 0.84])  # the book lifted before him
     c.key(14, ease='smooth', **reading)
     signed = _sign(dict(reading, chest=(-2, 0, 0)), mod, sk)
     c.key(24, ease='smooth', **signed)
     c.key(at - 8, ease='smooth', **dict(signed, neck=(2, 0, 0), head=(0, 0, 0)))
     thrust = dict(signed, hips=(0.0, -0.02, 0.06), hips_rot=(4, 0, 0), chest=(6, 0, 0), neck=(-6, 0, 0), head=(-8, 0, 0), elbowL=(0.6, -0.4, -0.4))
-    thrust = place(mod, sk, thrust, 'L', 'palmL', [-0.05, 1.86, 0.93])  # the open book thrust out before him as the words fly (where the
+    thrust = place(mod, sk, thrust, 'L', 'palmL', [0.08, 2.03, 0.74])  # the open book thrust out before him as the words fly (where the
     # game looses them: check.py, LOOSES)
     c.key(at - 2, ease='out', **thrust)
     c.key(at + 6, ease='smooth', **thrust)
@@ -97,6 +97,8 @@ def wilbur_hands(sk, mod):
     drawn = place(mod, sk, drawn, 'L', 'clawL', [0.32, 1.15, 1.0])  # crouched, the right long hand drawn back to his right, the left low before him (the tell)
     c.key(h0 - 16, ease='smooth', **place(mod, sk, dict(r_, elbowL=(0.8, 0.1, -0.5)), 'L', 'clawL', [0.55, 1.35, 0.9]))  # (the left hand brought out before him first)
     c.key(h0 - 10, ease='smooth', **drawn)
+    if not holds:  # (2026-12-13, his second phase, carried higher: the right hand brought round before him, wide, not across his chest)
+        c.key(h0 - 7, ease='smooth', **place(mod, sk, drawn, 'R', 'clawR', [-0.75, 1.3, 0.85]))
     reach = dict(r_, hips=(0.0, -0.12, 0.12), hips_rot=(8, 0, 0), spine=(4, 0, 0), chest=(8, 0, 0), neck=(-12, 0, 0), head=(-14, 0, 0), jaw=(14, 0, 0),
                  elbowL=(0.7, -0.2, -0.5), elbowR=(-0.7, -0.2, -0.5), curlL=(8.0,), curlR=(8.0,), feel=(0.1, 0.06, 0.06))
     last = None
@@ -112,7 +114,13 @@ def wilbur_hands(sk, mod):
         keys = place(mod, sk, keys, 'L', 'clawL', to + side * 0.26 + [0.0, 0.04, 0.0], lean=0.2, within=0.05)
         c.key(fr, ease='smooth' if fr < h0 else 'linear', **keys)
         last = keys
-    c.key(h1 + 12, ease='out', **dict(last, hips=(0.0, -0.08, 0.06), jaw=(6, 0, 0), curlL=(40.0,), curlR=(40.0,)))  # closed on nothing
+        reached = (to, side, way)
+    closed = dict(last, hips=(0.0, -0.08, 0.06), jaw=(6, 0, 0), curlL=(40.0,), curlR=(40.0,))  # closed on nothing
+    if not holds:  # (2026-12-13, his second phase: the hands left out where they closed, not drawn back into his chest as his hips sink)
+        to, side, way = reached
+        closed = place(mod, sk, closed, 'R', 'clawR', to - side * 0.3 + way * 0.1, lean=0.35, within=0.05)
+        closed = place(mod, sk, closed, 'L', 'clawL', to + side * 0.3 + way * 0.15, lean=0.2, within=0.05)
+    c.key(h1 + 12, ease='out', **closed)
     if holds:
         back = place(mod, sk, dict(r_, elbowL=(0.9, 0.1, -0.3)), 'L', 'palmL', TUCK)
         c.key(f - 24, ease='smooth', **back)

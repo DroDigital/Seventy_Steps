@@ -195,6 +195,13 @@ New work adds its line here, not to CLAUDE.md.
   the hip eyes, the feelers' red mouths, the trunk's purple rings; `_clips` idle, the walk, the lope, flinches, `speak`; `_blows` words,
   hands (for each phase), summon, sabbat, feelers (two), the roar, draw (two); `_fall` stagger, death, arrive, phase); his blows
   `wilbur_*` in `data/bossMovesMiddle.ts`. A clip for one phase only: `data/modelStages.ts` (`<clip>@k`, its `stages` meta).
+  2026-12-13: the colour a body's parts change as it breathes, `BREATH` in `data/creatureFx.ts` (`uBreath` in `shaders/skin.ts`, set
+  in `modelBatch.ts`); a blow's turn stepped by the legs a module names (`TURN_STEPS`, the meta's `steps`: `modelPlayer.ts` lays its
+  `turn` loop on them, `layPose`'s mask; `tests/modelTurnSteps.test.ts`); a `phase` act's `swap` in a hurt shape (`hurt_bake.mjs`,
+  `data/hurt/shape.ts`), read with `Fight.phasedAt` by `systems/hurtParts.ts` `hurtPose`; his face made goatish on Tripo's body
+  (`_goatish` in `wilbur_whateley.py`); a soft body's quiver only where its first morph is `quiver` (`SKIN_QUIVER`), and a part a
+  morph puts away held still on its chains (`modelPose.ts` `hiddenBy`); his book held in his claw from his posed finger bones
+  (`wilbur_whateley_book.py`: `_grip`, `gripped`), painted as a book (`_book` in his paint).
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

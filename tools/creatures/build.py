@@ -224,6 +224,8 @@ def main():
         meta['cadence'] = mod.CADENCE
     if hasattr(mod, 'RUN'):  # the speeds over which its walk becomes its run, if not a man's (MODEL_PLAY.run)
         meta['run'] = list(mod.RUN)
+    if hasattr(mod, 'TURN_STEPS'):  # the bones that shuffle round as its turn loop's while a blow turns it on the spot (render/models/modelPlayer.ts)
+        meta['steps'] = [sk.index(b) for b in mod.TURN_STEPS]
     if hasattr(mod, 'unseen'):  # a body never seen whole: the parts not drawn but when a clip shows them, and each clip's showings (render/models/modelShows.ts)
         meta['unseen'] = mod.unseen()
     caps = capsules(mod, sk, clay)

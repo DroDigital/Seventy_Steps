@@ -15,7 +15,8 @@ tale asks and must read at the game's distance:
   ciliated orbit ... a rudimentary eye";
 - the feelers "greenish-grey ... with red sucking mouths": each grey-green, paler beneath, a red mouth at its end and a row of small red
   suckers down its inner side; the trunk "with purple annular markings", its end a dark lipped throat;
-- the book: old dark leather, worn paler at its edges.
+- the book: old dark leather boards, worn paler at their edges, a tooled frame on each, the spine banded, the pages' yellowed edges
+  showing between the boards on its other three sides.
 """
 
 from __future__ import annotations
@@ -33,18 +34,19 @@ EYE = np.array([0.03, 0.025, 0.025])
 LIP = np.array([0.30, 0.17, 0.13])
 HAIR = np.array([0.07, 0.06, 0.05])  # coarse, dark
 EYE_R = (0.019, 0.012)
-HIDE = np.array([0.30, 0.31, 0.22])  # the crocodile hide: a dull olive grey
-GROOVE = np.array([0.10, 0.10, 0.07])
-YELLOW = np.array([0.66, 0.56, 0.20])  # the piebald back's yellow
-BLACK = np.array([0.06, 0.055, 0.05])
+HIDE = np.array([0.40, 0.42, 0.27])  # the crocodile hide: a dull olive grey (2026-12-13: lighter, its grooves darker, to read at the game's distance)
+GROOVE = np.array([0.045, 0.045, 0.03])
+YELLOW = np.array([0.80, 0.66, 0.16])  # the piebald back's yellow
+BLACK = np.array([0.035, 0.032, 0.03])
 FUR = np.array([0.045, 0.04, 0.038])
-PINK = np.array([0.74, 0.44, 0.46])  # the hip eyes' ciliated orbits
-GREEN = np.array([0.38, 0.43, 0.36])  # the feelers: greenish-grey
-BELLY = np.array([0.52, 0.55, 0.47])
+PINK = np.array([0.86, 0.50, 0.52])  # the hip eyes' ciliated orbits
+GREEN = np.array([0.25, 0.37, 0.21])  # the feelers: greenish-grey (2026-12-13: greener; at the game's distance the first read pale grey)
+BELLY = np.array([0.42, 0.50, 0.34])
 RED = np.array([0.62, 0.10, 0.10])
-GREY = np.array([0.42, 0.40, 0.38])  # the trunk's
-PURPLE = np.array([0.33, 0.14, 0.34])
+GREY = np.array([0.56, 0.54, 0.44])  # the trunk's, between its rings: a sickly greyish-white, yellowish as he breathes (shaders/skin.ts uBreath)
+PURPLE = np.array([0.36, 0.10, 0.40])
 LEATHER = np.array([0.20, 0.12, 0.08])
+LEAVES = np.array([0.62, 0.55, 0.40])  # the old pages' edges
 
 
 def _ranges(n):
@@ -148,11 +150,11 @@ def paint(surf, kit, skin, mod, sk):
     if u.any():
         a = coat.angle(p)
         y = p[..., 1]
-        ridge, cv = _cells(p, 0.05, seed=1.0)  # the chest's scutes
-        scutes = HIDE * (0.8 + 0.4 * cv)[..., None]
-        hide = np.where((ridge < 0.12)[..., None], GROOVE, scutes)
-        pr, pv = _cells(p * [1.0, 0.6, 1.0], 0.11, seed=4.0)  # the back's patches, yellow and black, scaled finely within
-        scale, _ = _cells(p, 0.022, seed=7.0)
+        ridge, cv = _cells(p, 0.085, seed=1.0)  # the chest's scutes (2026-12-13: from 5 cm, too small to see at the game's distance)
+        scutes = HIDE * (0.7 + 0.6 * cv)[..., None]
+        hide = np.where((ridge < 0.16)[..., None], GROOVE, scutes)
+        pr, pv = _cells(p * [1.0, 0.6, 1.0], 0.2, seed=4.0)  # the back's patches, yellow and black, scaled within (2026-12-13: from 11 cm)
+        scale, _ = _cells(p, 0.04, seed=7.0)
         pie = np.where((pv > 0.5)[..., None], YELLOW, BLACK) * (0.75 + 0.25 * tp.ramp(0.0, 0.2, scale))[..., None]
         fur = FUR * (0.7 + 0.6 * kit.noise(300.0, seed=13))[..., None]
         back = tp.ramp(85.0, 115.0, np.abs(a))
@@ -163,11 +165,12 @@ def paint(surf, kit, skin, mod, sk):
         for s in 'LR':  # the hip eyes in their pinkish ciliated orbits
             c = np.array(mod.ANCHORS['hipEye' + s][1])
             d = np.linalg.norm(p - c, axis=-1)
-            lash = 0.5 + 0.5 * np.sin(np.arctan2(p[..., 1] - c[1], p[..., 0] - c[0]) * 28.0)
-            orbit = u & (d < 0.07)
-            col = np.where(orbit[..., None], PINK * (0.75 + 0.25 * lash)[..., None], col)
-            col = np.where((u & (d < 0.04))[..., None], np.array([0.42, 0.38, 0.2]), col)  # (a dull, yellowish rudimentary eye)
-            col = np.where((u & (d < 0.018))[..., None], EYE, col)
+            lash = 0.5 + 0.5 * np.sin(np.arctan2(p[..., 1] - c[1], p[..., 0] - c[0]) * 16.0)
+            col = np.where((u & (d < 0.135))[..., None], GROOVE, col)  # (2026-12-13: all half again larger, and set in a dark rim, to read at the game's distance)
+            orbit = u & (d < 0.115)
+            col = np.where(orbit[..., None], PINK * (0.6 + 0.4 * lash)[..., None], col)
+            col = np.where((u & (d < 0.07))[..., None], np.array([0.62, 0.55, 0.22]), col)  # (a dull, yellowish rudimentary eye)
+            col = np.where((u & (d < 0.032))[..., None], EYE, col)
     for name in feelers.NAMES:
         f = within(name)
         if not f.any():
@@ -187,8 +190,26 @@ def paint(surf, kit, skin, mod, sk):
         col = np.where(f[..., None], c, col)
     bk = within('book')
     if bk.any():
-        edge = np.max(np.abs((p - book.TUCKED) / (np.array(book.SIZE) / 2)), axis=-1)
-        c = LEATHER * (0.8 + 0.3 * kit.noise(50.0, seed=29))[..., None] * (1.0 + 0.5 * tp.ramp(0.9, 1.0, edge))[..., None]
-        col = np.where(bk[..., None], c, col)
+        col = np.where(bk[..., None], _book(p, kit), col)
     glow = np.zeros(m.shape)
     return np.clip(col, 0, 1) * m[..., None], glow * m
+
+
+
+def _book(p, kit):
+    """The book's colour where its box is (p at rest; kit, the painter's): leather boards with a tooled frame, the spine (its -z side) banded, and the
+    pages' edges between the boards on its top, foot and fore-edge (2026-12-13: a plain brown box read as a slab, not a book)."""
+    u = (p - book.TUCKED) / (np.array(book.SIZE) / 2)
+    a = np.abs(u)
+    worn = 1.0 + 0.5 * tp.ramp(0.9, 1.0, np.maximum(a[..., 1], a[..., 2]))
+    c = LEATHER * (0.8 + 0.3 * kit.noise(50.0, seed=29))[..., None] * worn[..., None]
+    cover = a[..., 0] >= np.maximum(a[..., 1], a[..., 2])
+    frame = cover & (np.abs(np.maximum(a[..., 1], a[..., 2]) - 0.82) < 0.03)
+    c = np.where(frame[..., None], c * 0.55, c)
+    spine = (u[..., 2] < -0.97) & ~cover
+    band = spine & (np.abs(np.sin(u[..., 1] * np.pi * 2.5)) > 0.93)
+    c = np.where(band[..., None], c * 1.6, c)
+    leaves = ~cover & ~spine & (a[..., 0] < 0.8) & (u[..., 2] > -0.9)
+    lines = 0.85 + 0.15 * np.sin(u[..., 0] * 90.0)
+    page = LEAVES * (lines * (0.85 + 0.25 * kit.noise(40.0, seed=31)))[..., None]
+    return np.where(leaves[..., None], page, c)

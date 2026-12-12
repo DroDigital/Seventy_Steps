@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { FAR_READ, SMOKE_EDGE } from '../../data/creatureFx';
+import { BREATH, FAR_READ, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
@@ -19,7 +19,7 @@ import { UV_PER_TEXTURE } from '../textures';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
-import { morphOffsets } from './modelMorphs';
+import { morphNames, morphOffsets } from './modelMorphs';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
 
@@ -70,6 +70,11 @@ export function pageTexture(model: CreatureModel, page: number, filter: ModelFil
   return tex;
 }
 
+/** The parts of `model` named, as bits by part index (shaders/skin.ts `uBreath`). */
+function partBits(model: CreatureModel, names: readonly string[]): number {
+  return model.parts.reduce((bits, p, i) => (names.includes(p.name) ? bits + 2 ** i : bits), 0);
+}
+
 /** A batch of `model` in the skin `skin` (its variant's pages), for at most `capacity` creatures at once. `wrong`: how far its tier refuses to hold its shape (render/eldritch.ts). */
 export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin: string, capacity: number, filter: ModelFilter, wrong = 0): ModelBatch {
   const stride = (SKIN_HEADER + model.bones.length * 2) * 4;
@@ -90,6 +95,8 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     m.uniforms.uBones.value = bones;
     m.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
     m.uniforms.uSmoke.value = SMOKE_EDGE[model.id] ?? 0; // an edge of smoke (data/creatureFx.ts)
+    const breath = BREATH[model.id]; // the colour its parts change as it breathes (data/creatureFx.ts)
+    if (breath) (m.uniforms.uBreath.value as THREE.Vector3).set(partBits(model, breath.tinge), partBits(model, breath.rings), breath.hertz);
     const own = deathKey(model.id);
     m.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
     const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)
@@ -105,11 +112,12 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   };
   const material = dress(!!form, page);
   const soft = model.lods.map((_, i) => morphOffsets(model, i));
-  if ((soft[0]?.length ?? 0) > 0) material.defines = { ...material.defines, SKIN_MORPHS: '' };
+  const morphed: Record<string, string> = (soft[0]?.length ?? 0) === 0 ? {} : morphNames(model)[0] === 'quiver' ? { SKIN_MORPHS: '', SKIN_QUIVER: '' } : { SKIN_MORPHS: '' }; // (a soft body's first morph its quiver: shaders/skin.ts)
+  material.defines = { ...material.defines, ...morphed };
   const cast = new THREE.ShaderMaterial({
     uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
-    defines: (soft[0]?.length ?? 0) > 0 ? { SKIN_MORPHS: '' } : {},
+    defines: { ...morphed },
   });
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
     const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i]);

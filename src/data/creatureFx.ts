@@ -95,3 +95,16 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
  * it: render/creatureLook.ts), and a part comes and goes by no more than `ease` of the whole way a second.
  */
 export const UNSEEN = { shimmer: 0.2, ease: 9 } as const;
+
+/**
+ * By model: the colour its parts change as it breathes (shaders/skin.ts `uBreath`). Wilbur Whateley (2026-12-13), from the tale:
+ * "When the thing breathed, its tail and tentacles rhythmically changed color, as if from some circulatory cause normal to the
+ * non-human side of its ancestry. In the tentacles this was observable as a deepening of the greenish tinge, whilst in the tail it
+ * was manifest as a yellowish appearance which alternated with a sickly greyish-white in the spaces between the purple rings."
+ */
+export interface Breath {
+  tinge: readonly string[]; // the parts whose greenish tinge deepens with each breath
+  rings: readonly string[]; // the parts whose spaces between purple rings go yellowish, then greyish-white
+  hertz: number; // breaths a second: his idle's (three in its 300 frames)
+}
+export const BREATH: Readonly<Record<string, Breath>> = __DEMO__ ? {} : { wilbur_whateley: { tinge: ['feelers'], rings: ['trunk'], hertz: 0.6 } }; // (none in the demo, which has no Wilbur)

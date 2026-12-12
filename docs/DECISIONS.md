@@ -2640,3 +2640,87 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
 - `hitonly.py` (`build.py --only`) now holds a later phase's clip to its own phase's carried pose (`stagger@k`, as the full build's
   seams do) and collapses the stowed parts' capsules (`hides`) before it measures, so measuring a few clips alone agrees with the
   full build.
+
+## 2026-12-13: Wilbur Whateley, what fell short (Phase 11b)
+
+- **A blow's turn is stepped.** The game turns a tracking blow's body at its `track` rate while the clip keeps its feet planted, so
+  they swept round over the ground with it (`wilbur_hands`, `wilbur_draw`). A module may name the bones that step (`TURN_STEPS`, the
+  meta's `steps`); while the game turns such a body in a blow, `modelPlayer.ts` lays its `turn` loop (the kit's ground-matched
+  shuffle) over those bones only, by how fast it turns against `MODEL_PLAY.turn`, advanced by the angle as the carried turn is
+  (`layPose` takes a mask). Wilbur names his legs. Opt-in, so no shipped model's picture changes; no blow's numbers change.
+- **The phase hurt shape waits for the act.** A hurt shape whose model has a `phase` act carries its `swap` frame (`hurt_bake.mjs`,
+  `HurtShape.swap`; no bake version change, an older bake simply has none), and the fight notes the frame it entered a phase
+  (`Fight.phasedAt`, set in `enterPhase`; no fight is saved, so the save's form is unchanged). Until `swap` frames have passed, the
+  body is struck in the phase before, as its picture still shows it (feelers stowed), and in the new one after. The act's own motion
+  laid over the clip is not in the hurt shape, before or after the swap, as before.
+- **Breath's colour** ("When the thing breathed, its tail and tentacles rhythmically changed color ... a deepening of the greenish
+  tinge ... a yellowish appearance which alternated with a sickly greyish-white in the spaces between the purple rings"): in the
+  skin shader, by part (`BREATH` in `data/creatureFx.ts`, the parts as bits in `uBreath`), at his idle's breath, 0.6 a second, each
+  body on its own beat (its row's seed). The feelers go a deeper green with each breath; on the trunk what is not a ring's purple
+  goes from greyish-white to yellowish and back. Not tied to his idle clip's chest, which the shader cannot see.
+- **His paint made to read at the game's distance**: the feelers a greener grey (0.25, 0.37, 0.21; their pale side 0.42, 0.50,
+  0.34), the trunk's ground a greyish-white and its rings a deeper purple, the crocodile scutes 8.5 cm (were 5) with darker grooves,
+  the piebald patches 20 cm (were 11) in a brighter yellow and a deeper black, the hip eyes half again larger (radii: the orbit
+  11.5 cm, the eye 7, the pupil 3.2), lashes fewer and bolder, set in a dark rim. Larger than any body would have them: invented
+  to be seen.
+- **Goatish, not an ape.** His face as Tripo made it was a gaunt man's with a firm chin; the tale calls him goatish again and again,
+  and chinless. `_goatish` (on Tripo's body, before the remesh): each ear drawn out to its side, a little down and back, as a
+  goat's, the further the further out (from 20 cm out of the face's middle; the hair above is left alone), and the chin drawn back
+  up to 8 cm under the lips. A first try drawing the ears upward drew the hair into horns: a satyr, not a goat; not kept.
+  His carriage: made in a deep crouch, carried in it, he read as a gorilla. He is carried 11 cm higher (`CARRY` hips 0.03 → 0.11:
+  his legs straighter), his chest lifted 6 degrees, his neck 2 (was 4: the head still looks ahead), his hands hanging by his thighs
+  rather than before his knees (`HANG` 0.34 → 0.22 before the shoulder; in his second phase 0.30 → 0.20). Still bent and stooped; his
+  crown stands at 2.93 m (was 2.77), inside the 3.04 m capsule. The lope stays low ("gorilla-like lope" is the tale's).
+- **What the new carriage asked of the build** (no blow's numbers changed; the sheet's Blow changes):
+  - `wilbur_hands@1`: carried higher, in his second phase his right hand swept from behind his right to the sweep's start across his
+    chest (3.5 cm into it on frame 28), and his left, closed on nothing as his hips sank, lay 4.7 cm in it for ten frames. A key at
+    frame 28 brings the right hand round before him, wide (0.75 m to his right, 0.85 ahead), and the closing key leaves both hands
+    out where they closed, a little further along the sweep. His first phase's is unchanged (it passed).
+  - The head's and the jaw's texel boost 1.5, not 1.7: the drawn-out ears' rims made slivers at 2.4 times the page's median (they
+    are no longer kept dense by the collapse, `spare`), and the nose's base reached 2.02 at 1.6. check.py allows under 2; he has 1.91.
+- tests/modelTurnSteps.test.ts: a heel is on the ground under 1.5 cm (the turn loop lifts a stepping foot only 5 cm). Stepped, his
+  heels slide 0.22 to 0.37 m over a tracking blow's turn, against 0.85 to 1.89 m planted; what is left is the first frames, as the
+  shuffle is taken up (its weight is eased in over about six frames, as the carried turn's is).
+- **What hid the stowed feelers badly** (seen once they were green): the skin shader laid the soft bodies' quiver on every model's
+  first morph, and Wilbur's first is `stowed` (the Innsmouth hybrid's is its `stowed` lantern): the ripple ran each put-away point a
+  few hundredths of its whole offset (up to 2 m: from the hang to the root) back out, so strands of the feelers hung through his
+  coat in his first phase, pale grey and unseen until now. The quiver is now only for a model whose first morph is named `quiver`
+  (`SKIN_QUIVER`, set by `modelBatch.ts`; the Being from Beyond, the Haunter, the Shunned House's, the Unnamable). And a part a
+  morph has put away (the meta's `hides`) no longer swings on its chains while it is put away (`modelPose.ts` `hiddenBy`): its
+  points ride every bone of its chain, and a swing far down it would carry them out the same way.
+- `wilbur_words`: carried higher, the book stood 14 cm above where the game looses the words on frame 42 (15 cm off in all; check.py
+  allows under 15). Then, held in his claw, it hangs 30 cm lower: its thrust's palm target is (0.08, 2.03, 0.74), was (−0.05, 1.86,
+  0.93): 8 cm off. Its reading palm 1.83 m (was 1.58) and `arrive`'s 1.80 (was 1.55), so the hanging book is before his face.
+- **The book in his hand** (the author: "the book doesn't even sit properly in his hand and clips through"). It was set by a guess at
+  his palm from the rig's joints, its face along the line from wrist to knuckle; but his hand is Tripo's three-fingered claw, the
+  fingers bent 47 degrees off that line toward the palm, the thumb 21 cm from them, and the mesh's fingers 12 cm across from their
+  bone lines: the box lay through his palm and its top in his sleeve. `wilbur_whateley_book.py` now sets it from his posed finger and
+  thumb bones each frame (`_grip`), at a place fitted to the posed mesh of his hand (`HELD_*`: tilted 9 degrees and rolled 18 to lie on
+  both bowed fingers, its top edge 8 cm down them under the knuckles, which hook over it): no point of the hand inside it, the first
+  finger and the thumb touching. The fit holds for one bend of the fingers, so his left fingers and thumb are held to it while the
+  book is in his hand (`gripped`; clips bent them from 8 to 60 degrees). Thickness 10 cm (was 7): the gap the claw closes on (it fitted
+  9 to 12). Its foot then hung 1.7 cm into his left shin: his left hand hangs 3 cm wider in his first phase.
+- **The book tucked**: fixed to his chest under his arm, it lies to its middle in his arm and chest in the second-phase clips (his arm
+  swings through any place fixed to the chest). Tried: riding his upper arm (1 to 2 cm into his sleeve, but in the tuck his arm is
+  raised, so the book had 0.9 m to cross between hand and arm in ten frames), and lower and further back on his side (at most 3.9 cm
+  into him, but the self-hit pass found it in his thigh and hips as he crouched in `wilbur_hands` and `phase`: the arm and chest are
+  the book's neighbours and not measured; the thigh and hips are). The author asked to leave it: it stays where it was.
+- **The book painted as one** (`_book`, on the same box): the pages' yellowed edges between the boards on its top, foot and fore-edge,
+  a banded spine, a darker tooled frame on each board. No new geometry: the box keeps its 12 triangles.
+- **The self-hit gate loosened** (the author, 2026-12-13: "the max we could loosen the selfhit rule while being almost unnoticeable";
+  then "do it if the build fails"). Skin on skin may press 2.5 cm (`selfhit.DEPTH`, was 1.5), so a brief touch (`BRIEF`, 6 frames)
+  2.5 × `BRIEF_DEPTH` = 5 cm. Measured: at the default 640 × 360 (66 degrees of view) a pixel is 2.9 cm at 8 m, his distance in a
+  fight with the camera 5.6 m back (2.3 cm at 800 × 450, 1.8 cm with the camera pulled in to 5 m); 1.5 cm was half a pixel. Kept:
+  cloth's 4 cm (a thin part showing through is worse than a sink), the 6 frames, the death only said. In close views (his coming,
+  the sheets' pictures, `?models`) 2.5 cm is 2 or 3 pixels. The other 38 models were measured at 1.5 cm and are not built again: what
+  is clear under a stricter limit is clear under a looser (a pair's frames past the limit and its depth can only fall), so the test
+  holds a model's measured depth at or under the gate's (`tests/modelSelfHit.test.ts`); each is measured at 2.5 when next built.
+- **Where he tucks the book** (`wilbur_whateley_fall.TUCK`, the palm's target in `wilbur_hands` and `phase`): (0.62, 2.05, 0.0), was
+  (0.56, 1.76, −0.04). Held in his claw the book hangs 30 cm below his palm, so at the old target it lay 3.5 cm in his left thigh and
+  4.5 to 6.4 in his hips and thigh through the handoff. Lifted up under his arm it is 12 cm clear held and 0.6 cm in tucked; as it
+  turns between the two its lower corner presses his thigh about 4 cm for a few frames, a brief touch under the 2.5 cm gate.
+- **The held book turned end for end** (`TURNED` in `wilbur_whateley_book.py`): as fitted, it was 179 degrees from how it lies tucked
+  at the handoff, so the slerp between the two took one way and then the other as his hand moved, and the book's bone turned 69
+  degrees in one step of `wilbur_hands` (tests/creatureModels.test.ts allows 60). Turned 180 degrees about its depth it fills the
+  same box and looks the same (its two covers and its two ends are painted alike, its spine stays on its side), 48 degrees from tucked.
+

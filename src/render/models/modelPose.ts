@@ -8,6 +8,7 @@
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { writeBone } from './modelBones';
 import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
+import { morphNames } from './modelMorphs';
 
 export interface Pose {
   rot: Float32Array; // four to a bone
@@ -78,11 +79,13 @@ export function mixPose(a: Pose, b: Pose, t: number, out: Pose): void {
   for (let i = 0; i < 4; i++) out.morph[i] = a.morph[i] + (b.morph[i] - a.morph[i]) * t;
 }
 
-/** Lays a reaction over a pose: what `layer` has turned each bone from `from` (the pose the reaction began in), `weight` of it, onto `onto`. */
-export function layPose(onto: Pose, from: Pose, layer: Pose, weight: number): void {
+/** Lays a reaction over a pose: what `layer` has turned each bone from `from` (the pose the reaction began in), `weight` of it, onto `onto`;
+ * with `only`, on those bones alone (1 for each laid on), their morphs left. */
+export function layPose(onto: Pose, from: Pose, layer: Pose, weight: number, only?: Uint8Array): void {
   if (weight <= 0) return;
   const [o, f, l] = [onto.rot, from.rot, layer.rot];
   for (let i = 0; i < o.length; i += 4) {
+    if (only && !only[i / 4]) continue;
     // d = conj(from) * layer, taken `weight` of the way from rest
     let dx = f[i + 3] * l[i] - f[i] * l[i + 3] - f[i + 1] * l[i + 2] + f[i + 2] * l[i + 1];
     let dy = f[i + 3] * l[i + 1] + f[i] * l[i + 2] - f[i + 1] * l[i + 3] - f[i + 2] * l[i];
@@ -99,7 +102,8 @@ export function layPose(onto: Pose, from: Pose, layer: Pose, weight: number): vo
     o[i + 2] = w * dz + x * dy - y * dx + z * dw;
     o[i + 3] = w * dw - x * dx - y * dy - z * dz;
   }
-  for (let i = 0; i < onto.pos.length; i++) onto.pos[i] += (layer.pos[i] - from.pos[i]) * weight;
+  for (let i = 0; i < onto.pos.length; i++) if (!only || only[Math.floor(i / 3)]) onto.pos[i] += (layer.pos[i] - from.pos[i]) * weight;
+  if (only) return;
   for (let i = 0; i < 4; i++) onto.morph[i] += (layer.morph[i] - from.morph[i]) * weight;
 }
 
@@ -152,7 +156,9 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
     let qw = pw * lw - px * lx - py * ly - pz * lz;
     if (chains && isChain(model, i)) {
       const own = pose.pos[t] !== 0 || pose.pos[t + 1] !== 0 || pose.pos[t + 2] !== 0; // carried by its clip (a charm let go): the clip's
-      [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own);
+      const put = hiddenBy(model)[i]; // (2026-12-13) a part its morph has put away (the meta's `hides`) swings not at all: its points, drawn
+      // to one inside the body, ride every bone of its chain, and a swing far down it carried them out through what hides them
+      [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own || (put > 0 && pose.morph[put - 1] >= 0.5));
       chainAt++;
     }
     wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
@@ -160,6 +166,22 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   }
   if (chains && model.drapes.length) drapeBones(model, s, out, at, place, chains.drape, dt, time, chains.phase);
   if (chains) chains.live = true;
+}
+
+/** By bone, the morph that puts its part away (the meta's `hides`: Wilbur Whateley's `stowed` feelers), its index and one; 0: none. */
+const hidden = new WeakMap<CreatureModel, Uint8Array>();
+function hiddenBy(model: CreatureModel): Uint8Array {
+  let by = hidden.get(model);
+  if (!by) {
+    by = new Uint8Array(model.bones.length);
+    const hides = (model.meta.hides ?? {}) as Record<string, { parts: string[] }>;
+    for (const [morph, { parts }] of Object.entries(hides)) {
+      const k = morphNames(model).indexOf(morph);
+      if (k >= 0) for (const p of model.parts) if (parts.includes(p.name)) for (const b of p.bones) by[b] = k + 1;
+    }
+    hidden.set(model, by);
+  }
+  return by;
 }
 
 /** Each bone's chain (or -1), how far down it it hangs (0 for the first), and its child (or -1). */

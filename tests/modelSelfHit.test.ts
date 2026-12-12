@@ -35,7 +35,7 @@ describe('no creature passes through its own body', () => {
   it('the gate names its version and its depth, and there are models to hold to it', () => {
     expect(constant('VERSION')).toBeGreaterThan(0);
     expect(constant('DEPTH')).toBeGreaterThan(0);
-    expect(constant('DEPTH')).toBeLessThanOrEqual(0.02);
+    expect(constant('DEPTH'), 'under a pixel in play: 2.9 cm at the default 640 x 360, 8 m off (the author, 2026-12-13)').toBeLessThanOrEqual(0.025);
     expect(constant('CLOTH_DEPTH'), 'cloth gives, but no further than a fold of it (docs/CREATURE_MODELS.md, Brief: motion)').toBeLessThanOrEqual(0.05);
     expect(constant('SOFT_DEPTH'), 'a soft part\'s chains give each other no more than cloth gives').toBeLessThanOrEqual(constant('CLOTH_DEPTH'));
     expect(/^ADVISORY = \('death',\)/m.test(GATE), 'only a death is said and not held (2026-12-12)').toBe(true);
@@ -47,7 +47,7 @@ describe('no creature passes through its own body', () => {
     const hit = meta.selfHit;
     expect(hit, 'built by build.py, which measures it').toBeDefined();
     expect(hit!.version, 'measured by the gate as it stands (build.py again)').toBe(constant('VERSION'));
-    expect(hit!.depth).toBe(constant('DEPTH'));
+    expect(hit!.depth, 'measured at the gate\'s depth, or a stricter one: what is clear under a stricter limit is clear under a looser').toBeLessThanOrEqual(constant('DEPTH'));
     expect(hit!.digest, 'the bytes it ships are the bytes that were measured').toBe(createHash('sha256').update(blob).digest('hex').slice(0, 16));
     expect(hit!.faults, 'check.py names each clip, frame and pair of parts').toEqual([]);
     const brief = constant('BRIEF_DEPTH'); // (past its limit only for a few frames, too short and shallow to be seen in play: a note)

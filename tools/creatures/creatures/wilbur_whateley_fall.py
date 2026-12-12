@@ -174,7 +174,7 @@ def arrive(sk, mod):
     r = rest(b)
     c.key(0, **r)
     reading = dict(r, neck=(6, 0, 0), head=(8, 0, 0), elbowL=(0.6, -0.2, -0.6), elbowR=(-0.6, -0.2, -0.6))
-    reading = place(mod, sk, reading, 'L', 'palmL', [0.3, 1.55, 0.84])
+    reading = place(mod, sk, reading, 'L', 'palmL', [0.3, 1.80, 0.84])
     reading = place(mod, sk, reading, 'R', 'clawR', [0.06, 1.68, 0.94])  # the book raised before him, the right hand at its page
     c.key(26, ease='smooth', **reading)
     turned = place(mod, sk, reading, 'R', 'clawR', [0.34, 1.72, 0.92])
@@ -191,7 +191,7 @@ def arrive(sk, mod):
     return c
 
 
-TUCK = [0.56, 1.76, -0.04]  # where his left palm puts the book under his arm (and takes it again)
+TUCK = [0.62, 2.05, 0.0]  # where his left palm puts the book under his arm (and takes it again): lifted up under it (2026-12-13, was (0.56, 1.76, -0.04): the book now hangs below his claw, and there it lay in his thigh)
 SWAP = 64  # the frame of `phase` from which the game plays his second phase's clips under it (modelPlayer.ts: its `swap` marker)
 BURST = (34, 40)  # the coat bursts over these frames
 OUT = (40, 46)  # the feelers spill out over these (the `stowed` morph let go: the coat already open)

@@ -175,6 +175,25 @@ describe('the simulation reads the picture\'s clip and frame', () => {
     }
   });
 
+  it("a change of phase is struck as its picture lays it on: the phase before until its `phase` act's swap, the new one after (2026-12-13)", () => {
+    const swapped = shaped.filter((id) => hurtShape(id)!.swap !== undefined);
+    expect(swapped, 'Wilbur Whateley changes at his act').toContain('wilbur_whateley');
+    for (const id of swapped) {
+      const [model, s] = [modelOf(id), hurtShape(id)!];
+      expect(s.swap, id).toBe(model.clips.get('phase')!.markers.swap![0]);
+      const { g, e } = held(id, null);
+      const f = g.ecs.c.fight.get(e);
+      expect(f, `${id} fights in phases`).toBeDefined();
+      Object.assign(f!, { phase: 1, frames: 500, phasedAt: 500 });
+      const later = s.clips.get('idle@1')!;
+      expect(later, `${id} has an idle of its second phase`).toBeDefined();
+      for (const [after, clip] of [[0, s.clips.get('idle')], [s.swap! - 1, s.clips.get('idle')], [s.swap!, later], [s.swap! + 200, later]] as const) {
+        f!.frames = 500 + after;
+        expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into its second phase`).toBe(true);
+      }
+    }
+  });
+
   it('the same body, struck twice, answers the same, and the capsule of a body with no shape is as it was', () => {
     const { g, e } = held('ghoul', 'ghoul_rake', 22);
     const p = { x: 40.3, y: 1.1, z: 40.5 };

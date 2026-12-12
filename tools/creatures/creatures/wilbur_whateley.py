@@ -39,7 +39,7 @@ SKINS = ['base']  # (no eldritch variant in his row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0),
          'head': (0, 0.3, -1)}  # (the head opened at the back: the jaw's hole and the neck's make it a tube)
-DENSITY = {'head': 1.7, 'jaw': 1.6, 'handL': 1.2, 'handR': 1.2, 'f1L': 1.15, 'f1R': 1.15, 'f2L': 1.15, 'f2R': 1.15, 'thL': 1.1, 'thR': 1.1}
+DENSITY = {'head': 1.5, 'jaw': 1.5, 'handL': 1.2, 'handR': 1.2, 'f1L': 1.15, 'f1R': 1.15, 'f2L': 1.15, 'f2R': 1.15, 'thL': 1.1, 'thR': 1.1}
 VIEW = (4.0, (0.0, 1.4, 0.0))
 
 J = {  # the kit's joints (the left side's and the middle's), read from Tripo's rig on the body (tripo.Body.frame), metres
@@ -85,10 +85,38 @@ _BODY = []
 
 
 def made():
-    """The body as Tripo made it, grown to his crown (read once)."""
+    """The body as Tripo made it, grown to his crown, his face made goatish (`_goatish`) (read once)."""
     if not _BODY:
-        _BODY.append(tripo.Body(ID, GROWN))
+        body = tripo.Body(ID, GROWN)
+        _goatish(body)
+        _BODY.append(body)
     return _BODY[0]
+
+
+EARS = (0.2, (2.30, 2.34, 2.56, 2.60), (0.36, 0.40, 0.53, 0.57))  # (2026-12-13) how far out from his face's middle an ear begins, and its
+# height and depth (rising whole from the first to the second, falling from the third to the fourth): the ear itself, not the hair above it
+CHIN = (2.25, 2.15, 0.5, 0.62, 0.08)  # the chin drawn in: from the mouth's line down, its front, and how far back at most
+
+
+def _box(v, edges):
+    a, b, c, d = edges
+    return np.clip((v - a) / (b - a), 0.0, 1.0) * np.clip((d - v) / (d - c), 0.0, 1.0)
+
+
+def _goatish(body):
+    """His face made goatish, as the tale has it again and again ("the goatish, chinless face", "his goatish features"; "oddly
+    elongated ears"): Tripo made a gaunt man's head. Each ear drawn out to its side, drooping a little and laid back as a goat's (the
+    further out, the further), and the chin drawn back under the thick lips (2026-12-13: at the game's distance he read as an ape)."""
+    p = body.P
+    dom = np.array(body.names)[body.SI[np.arange(len(p)), np.argmax(body.SW, 1)]]
+    dx = p[:, 0] - J['head'][0]
+    out = (dom == 'Head') * np.clip(np.abs(dx) - EARS[0], 0.0, None) * _box(p[:, 1], EARS[1]) * _box(p[:, 2], EARS[2])
+    p[:, 0] += np.sign(dx) * 1.3 * out
+    p[:, 1] -= 0.45 * out
+    p[:, 2] -= 0.4 * out
+    lo, hi = CHIN[0], CHIN[1]
+    chin = (dom == 'Head') * np.clip((lo - p[:, 1]) / (lo - hi), 0.0, 1.0) * np.clip((p[:, 2] - CHIN[2]) / (CHIN[3] - CHIN[2]), 0.0, 1.0)
+    p[:, 2] -= CHIN[4] * chin
 
 
 def _coat_points(body):
@@ -210,9 +238,10 @@ def extras(sk, body_p, body_t):
 
 
 def spare(sk, points, owner):
-    """What the collapse keeps more of: his face (the large dark eyes, the thick lips, the long ears), and his long fingers."""
+    """What the collapse keeps more of: his face (the large dark eyes, the thick lips), and his long fingers."""
     names = np.array(sk.names)[owner]
-    face = np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.3) & (points[:, 1] > 2.15)
+    face = np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.3) & (points[:, 1] > 2.15) & (np.abs(points[:, 0] - J['head'][0]) < EARS[0])  # (not the
+    # drawn-out ears, 2026-12-13: kept dense, their rims were slivers the page drew at 2.4 times its median density)
     return 0.22 * (face | np.isin(names, ['f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR']))
 
 
@@ -295,6 +324,8 @@ PARTS = {
 CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the coat's skirts, pushed by the striding legs
 SOFT_PARTS = ('feelers',)  # whose chains may press each other up to SOFT_DEPTH (selfhit.py): the feelers, laid and coiled together
 SELF_PUSH = True  # the hands and the feelers pushed out of his body after the solver, smoothed over each clip (selfpush.py)
+TURN_STEPS = ('thighL', 'shinL', 'footL', 'toeL', 'thighR', 'shinR', 'footR', 'toeR')  # (2026-12-13) as a blow turns him on the spot, his legs shuffle round as
+# his turn loop's (render/models/modelPlayer.ts): the game turns him in each blow's wind-up with his feet planted
 SEVER = {'armL': 'kill', 'armR': 'kill', 'foreL': 'kill', 'foreR': 'kill', 'handR': 'kill'}
 # (the machete's cut, data/bossDeathsWaking.ts: a blade's killing cut may take an arm; his left hand holds the book, which stays with him)
 MORPHS = {'stowed': feelers.stowed, 'burst': coat.burst}  # the feelers and the trunk put away under the buttoned coat; the coat burst open
@@ -310,9 +341,10 @@ CHAINS = [  # the feelers hang limp and stir, the trunk heavier and slower; the 
 DRAPE = drape.record(ROWS, ROBE_Z, stiff=55.0, weight=1.0, sway=(0.9, 0.2), stretch=0.4)  # the long shabby coat's skirts, hung as cloth in the game
 FOLLOW = [(('chest', 'neck', 'head'), 3, 0.35)]
 
-CARRY = {'hips': (0.0, 0.03, 0.0), 'neck': (-4.0, 0.0, 0.0), 'head': (-5.0, 0.0, 0.0)}  # bent and crouched as made, the head lifted to look ahead
-HANG = {'L': (0.27, -1.0, 0.34), 'R': (-0.27, -1.0, 0.34)}  # each wrist from its shoulder: the long arms hanging before him, the hands before his knees (turned out: `base`), clear of his wide legs
-HANG_WIDE = {'L': (0.3, -0.98, 0.3), 'R': (-0.3, -0.98, 0.3)}  # (in his second phase: wider, outside the flung coat)
+CARRY = {'hips': (0.0, 0.11, 0.0), 'chest': (-6.0, 0.0, 0.0), 'neck': (-2.0, 0.0, 0.0), 'head': (-5.0, 0.0, 0.0)}  # bent as made, the head lifted to look ahead
+# (2026-12-13: "the bent, goatish giant": his legs straighter and his back lifted out of the crouch he was made in, which read as an ape's)
+HANG = {'L': (0.30, -1.0, 0.22), 'R': (-0.27, -1.0, 0.22)}  # each wrist from its shoulder: the long arms hanging down his sides, the hands by his thighs (turned out: `base`), clear of his wide legs (the left 3 cm wider in his first phase, 2026-12-13: the book it holds hung against his shin)
+HANG_WIDE = {'L': (0.3, -0.98, 0.2), 'R': (-0.3, -0.98, 0.2)}  # (in his second phase: wider, outside the flung coat)
 _RIGS = {}
 STAGE = [0]  # the phase whose carried pose `base` makes: 1 while his second phase's clips are made (wilbur_whateley_clips.staged)
 
@@ -376,9 +408,10 @@ def _coat(sk, ch, rot):
 
 
 def solve(sk, ch):
+    ch = book.gripped(ch)
     rot, pos, said = rig(sk).solve(sk, ch, CARRY)
     _coat(sk, ch, rot)
-    book.place(sk, ch, rot, pos, J)
+    book.place(sk, ch, rot, pos)
     feelers.pose(sk, ch, rot, pos)
     return rot, pos, said
 
