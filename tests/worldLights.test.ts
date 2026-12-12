@@ -228,5 +228,5 @@ describe('what reports a light', () => {
       expect(dressed.length - spots.length, d.layout.def.id).toBe(d.decor.reduce((n, p) => n + lightsOf(p), 0)); // and the boss room's braziers (round 13) and the lit pieces of its set (round 62: a hall's candles and lamps; round 122: the Cavern of Flame's rift, a fire and its three tongues)
     }
     expect(total).toBeGreaterThan(10);
-  }, 20_000); // every legacy dungeon built whole: seconds, more when the suite runs in parallel
+  }, 60_000); // every legacy dungeon built whole, twice: 15 s alone, more when the suite runs in parallel (2026-12-12: CI took 21 s of the 20 it had; the build itself measured the same before and after the day's work, 7.7 s a pass)
 });
