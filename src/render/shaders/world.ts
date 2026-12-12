@@ -18,6 +18,7 @@ import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
 import { WIND_GLSL } from './wind';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
+import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 
 export { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 
@@ -49,6 +50,9 @@ uniform sampler2D uTrample; // and the lane of stems laid down where one has gon
 uniform vec4 uTrampleBox; // its centre cell, 1 / a cell's metres, the half-width in cells (0: none)
 ${BLAST_GLSL}
 #endif
+#ifdef MOVE
+${MOVE_GLSL}
+#endif
 #ifdef PANES
 attribute float aPane; // a lit window's seed (paneLife.ts; round 18)
 attribute vec2 aPaneUv; // and where on its glass a point is, 0..1 (round 35)
@@ -73,8 +77,16 @@ varying float vEdge;
 
 void main() {
   vLocal = position / max(uBodyScale, 0.001);
-  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
+#ifdef MOVE
+  vec3 pos = position;
+  vec3 nrm = normal;
+${MOVE_APPLY_GLSL}
+  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(pos, nrm) : pos, 1.0);
+  vec3 wn = normalize(mat3(modelMatrix) * nrm);
+#else
+  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0); // (render/mountKit.ts patches this text and the next line's)
   vec3 wn = normalize(mat3(modelMatrix) * normal);
+#endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)
   wp = modelMatrix * instanceMatrix * vec4(position, 1.0); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts); a horse's instanced bones apply their own (mountKit.ts)
   wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
