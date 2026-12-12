@@ -19,10 +19,10 @@ const read = (id: string): CreatureModel => {
 const being = read('being_from_beyond');
 
 describe('a soft body', () => {
-  it('keeps its morph weights in the last texel of a row\'s state, after the parts and the wounds', () => {
+  it('keeps its morph weights in the last texels of a row\'s state, after the parts and the wounds', () => {
     expect(SKIN_PARTS.at + Math.ceil(SKIN_PARTS.most / 4)).toBe(SKIN_WOUNDS.at);
     expect(SKIN_WOUNDS.at + SKIN_WOUNDS.most * 2).toBe(SKIN_MORPH.at);
-    expect(SKIN_MORPH.at + 1).toBe(SKIN_HEADER);
+    expect(SKIN_MORPH.at + SKIN_MORPH.most / 4).toBeLessThanOrEqual(SKIN_HEADER); // (sixteen, four a texel, from 2026-12-12)
   });
 
   it('reads its four morphs at every level of detail, each moving its mass and leaving its threads', () => {
@@ -73,7 +73,7 @@ describe('a soft body', () => {
       const pose = createPose(m.bones.length);
       for (const clip of m.clips.values()) {
         sampleClip(clip, clip.frames / 2, pose);
-        expect([...pose.morph]).toEqual([0, 0, 0, 0]);
+        expect([...pose.morph].every((w) => w === 0)).toBe(true);
       }
     }
   });

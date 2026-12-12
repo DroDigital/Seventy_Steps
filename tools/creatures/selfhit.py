@@ -72,6 +72,7 @@ class Body:
         _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
         inv = inv.reshape(-1)
         self.rest = np.asarray(lod['pos'], float)[first]
+        self.head = np.asarray(sk.head, float)  # (each bone's joint: what its swell is about, scales.py)
         self.bi = np.asarray(lod['bi'])[first].astype(int)
         self.bw = np.asarray(lod['bw'], float)[first]
         self.part = np.asarray(lod['part'])[first].astype(int)
@@ -123,8 +124,17 @@ def dual_quats(sk, rot, pos):
     return q, d
 
 
-def skin(body, q, d, morph=None):
-    """The points as the shader poses them: their morphs added, then their bones' dual quaternions blended, each turned to the first's side."""
+def more_of(c):
+    """What a baked clip carries past its turns and offsets, as the measure's tuples take it: its morph weights, and its bones' swells
+    (scales.py) after them, (F, 0) weights for a body with none; nothing for a clip with neither (its digest as it was)."""
+    if c.get('scale') is None:
+        return [c['morph']] if 'morph' in c else []
+    return [c['morph'] if 'morph' in c else np.zeros((len(c['rot']), 0)), c['scale']]
+
+
+def skin(body, q, d, morph=None, scale=None):
+    """The points as the shader poses them: their morphs added, their bones' swells laid on (scales.py), then their bones' dual
+    quaternions blended, each turned to the first's side."""
     qi, di = q[body.bi], d[body.bi]
     sign = np.where(np.einsum('nki,ni->nk', qi, qi[:, 0]) < 0, -1.0, 1.0)
     w = body.bw * sign
@@ -136,6 +146,9 @@ def skin(body, q, d, morph=None):
     x = body.rest
     for m, w in zip(getattr(body, 'morphs', ()), () if morph is None else morph):  # (a soft body's surface; a form's ribbons have none)
         x = x + w * m
+    if scale is not None:
+        import scales
+        x = scales.pre(x, body.bi, body.bw, body.head, scale)
     turned = x + 2 * np.cross(u, np.cross(u, x) + s * x)
     return turned + 2 * (s * dd[:, :3] - dd[:, 3:] * u + np.cross(u, dd[:, :3]))
 
@@ -266,7 +279,7 @@ def clip_pairs(body, sk, clip, cloth=(), soft=()):
     pairs = {}
     for f in range(len(rot)):
         body.gone = hidden(body, more[0][f] if more else None)
-        for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None)).items():
+        for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None, more[1][f] if len(more) > 1 else None)).items():
             r = pairs.setdefault(key, [0.0, 0, 0])
             r[2] += deep > limit(key, cloth, soft)
             if deep > r[0]:
@@ -298,9 +311,9 @@ def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False, 
     return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo, keep: measure(sk, lod, parts, todo, log, cloth, keep, soft=soft), each=True, others=others)
 
 
-def inside(sk, lod, parts, rot, pos, morph=None):
+def inside(sk, lod, parts, rot, pos, morph=None, scale=None):
     """For a picture of one frame: the points (welded, posed) that lie inside another part past DEPTH."""
     body = Body(sk, lod, parts)
     body.gone = hidden(body, morph)
-    p = skin(body, *dual_quats(sk, rot, pos), morph)
+    p = skin(body, *dual_quats(sk, rot, pos), morph, scale)
     return p[depths(body, p)[0] > DEPTH]

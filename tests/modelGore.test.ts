@@ -18,7 +18,7 @@ import { createModelGore } from '../src/render/models/modelGore';
 import { isForm } from '../src/render/models/formRibbons';
 import { swarmOf } from '../src/render/models/modelSwarm';
 import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
-import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels, swells } from '../src/render/models/modelPose';
 
 const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
 const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
@@ -73,7 +73,7 @@ describe('a model as a body that is struck and cut', () => {
     for (const [id, m] of struck) {
       const n = m.bones.length;
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
-      const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
+      const rows = new Float32Array((SKIN_HEADER + n * (swells(m) ? 4 : 2)) * 4);
       const place = { x: 0, y: 0, z: 0, yaw: 0.8, scale: 1 };
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
@@ -107,7 +107,7 @@ describe('a model as a body that is struck and cut', () => {
     for (const [id, m] of struck) {
       const n = m.bones.length;
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
-      const rows = new Float32Array((SKIN_HEADER + n * 2) * 4);
+      const rows = new Float32Array((SKIN_HEADER + n * (swells(m) ? 4 : 2)) * 4);
       const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
@@ -131,7 +131,7 @@ describe('a model as a body that is struck and cut', () => {
       const joints = partJoints(m);
       const part = joints.findIndex((j) => j.sever === 'kill' && j.below.length === 1 && m.parts[j.below[0]].capsules.length > 0);
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
-      const stride = (SKIN_HEADER + n * 2) * 4;
+      const stride = (SKIN_HEADER + n * (swells(m) ? 4 : 2)) * 4;
       const rows = new Float32Array(stride * 2);
       const place = { x: 5, y: 0, z: 5, yaw: 0, scale: 1 };
       boneMatrices(m, pose, place, scratch, mats, 0);

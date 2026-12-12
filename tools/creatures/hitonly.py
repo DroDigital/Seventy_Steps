@@ -41,6 +41,9 @@ def run(mod, sk, lods, work, names, stop, log):
         if getattr(mod, 'MORPHS', None):
             import morphs
             clips[-1]['morph'] = morphs.weights(mod, c, c.frames + 1)
+        if getattr(mod, 'SCALES', None):
+            import scales
+            clips[-1]['scale'] = scales.of(mod, sk, c, c.frames + 1)
     for line in said:
         log('  WARN ' + line)
     bad = [line for line in seams.faults(clips, moves, sk.names, getattr(mod, 'STAGES', None)) if line.split(' ')[0].rstrip(':') in names]
@@ -49,7 +52,7 @@ def run(mod, sk, lods, work, names, stop, log):
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above): nothing measured')
     clips = [c for c in clips if c['name'] in names]
     cloth = tuple(getattr(mod, 'CLOTH', ()))
-    tuples = [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips]
+    tuples = [(c['name'], c['rot'], c['pos'], *selfhit.more_of(c)) for c in clips]
     _, deep = capcheck.check(mod, sk, capfit.capsules(mod, sk, mod.clay()), lods[0], [t[:3] for t in tuples], cloth, log=log)
     if stop and deep:
         raise SystemExit(f'{mod.ID}: the capsules find deep faults in {", ".join(deep)} (above): the self-hit pass is not run (--stop)')

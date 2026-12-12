@@ -15,13 +15,19 @@
  *   state 2: its height in metres, its feet's height in the world, a seed of its own, a texel of the art it was drawn in (metres:
  *     what its slips and its wavering step by, render/models/modelWeather.ts)
  *   state 3: its place in the world, and the sea's surface it wades in + 10000 (0: it does not; render/bodyGround.ts)
- *   texels 4..8: for each of its parts (twenty at most), 0, or 1 + the part whose joint it is cut away at: a part cut away is
- *     drawn at that joint, so what joined it closes over the stump (render/models/modelSever.ts); a severed piece is the same
- *     mesh with every other part drawn at the joint it was cut from; or, below zero, -1 - how opaque that part alone is drawn
- *     (`skinGhost`: a body never seen whole, render/models/modelShows.ts)
- *   texels 9..14: three wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it
- *   texel 15: a soft body's four morph weights (render/models/modelMorphs.ts; 0 for a body with none), added before its bones
- *     carry the vertex, with the jelly's own quiver laid over its first (`SOFT_QUIVER`, data/creatureFx.ts), under `SKIN_MORPHS`
+ *   texels 4..19: for each of its parts (sixty-four at most; twenty until 2026-12-12), 0, or 1 + the part whose joint it is cut
+ *     away at: a part cut away is drawn at that joint, so what joined it closes over the stump (render/models/modelSever.ts); a
+ *     severed piece is the same mesh with every other part drawn at the joint it was cut from; or, below zero, -1 - how opaque that
+ *     part alone is drawn (`skinGhost`: a body never seen whole, render/models/modelShows.ts)
+ *   texels 20..25: three wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it
+ *   texels 26..29: a soft body's morph weights, four a texel (sixteen at most; four until 2026-12-12: render/models/modelMorphs.ts;
+ *     0 for a body with none), added before its bones carry the vertex, with the jelly's own quiver laid over its first
+ *     (`SOFT_QUIVER`, data/creatureFx.ts), under `SKIN_MORPHS`: the first four from the vertex's own attributes, the rest from a
+ *     texture of their offsets (`uMorphs`, under `SKIN_MORPHS_MORE`, the vertex's place in it `aMorphAt`)
+ *   (texels 30, 31: kept)
+ * A bone whose clip swells it (a track of kind `scale`: tools/creatures/scales.py; under `SKIN_SCALES`) has two texels more: its swell
+ * along the rest axes, and where that swell leaves its joint ((1 - swell) x its joint), so the point it carries is swollen about its
+ * joint before it is turned (2026-12-12; a bone was a turn and a place, its size the body's).
  */
 
 import { MIND_SLIP, SOFT_QUIVER } from '../../data/creatureFx';
@@ -30,24 +36,40 @@ import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 
 const glf = (n: number): string => n.toFixed(4);
 
-/** Texels of state before the bones in a row. */
-export const SKIN_HEADER = 16;
-/** Where a row's part table and its wounds begin, and how many of each. */
-export const SKIN_PARTS = { at: 4, most: 20 };
-export const SKIN_WOUNDS = { at: 9, most: 3 };
-/** The texel of a row's morph weights, and how many it holds. */
-export const SKIN_MORPH = { at: 15, most: 4 };
+/** Texels of state before the bones in a row (16 until 2026-12-12). */
+export const SKIN_HEADER = 32;
+/** Where a row's part table and its wounds begin, and how many of each (parts 20 until 2026-12-12). */
+export const SKIN_PARTS = { at: 4, most: 64 };
+export const SKIN_WOUNDS = { at: 20, most: 3 };
+/** The first texel of a row's morph weights, and how many it holds, four a texel (4 until 2026-12-12); the first four are the vertex's own. */
+export const SKIN_MORPH = { at: 26, most: 16, own: 4 };
+/** Texels a bone: its turn, its place and size; and with a swell (`SKIN_SCALES`), the swell and where it leaves the joint. */
+export const SKIN_BONE = { plain: 2, swollen: 4 };
+/** The width of a morph texture's rows (`uMorphs`): a vertex's offset of one morph a texel. */
+export const MORPH_ROW = 1024;
 
 /** A vertex blended from its bones, shared by the picture's and the shadow maps' vertex stages. */
 export const SKIN_BLEND = /* glsl */ `
 vec3 skinTurn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 
 /** One bone's share of a vertex: as a matrix would carry it (lp, ln), and into the dual quaternion (b0 its turn, be its place). */
-void skinBone(float bone, int row, float w, vec3 p, vec3 n, inout vec4 b0, inout vec4 be, inout vec3 lp, inout vec3 ln, inout float size) {
-  int x = ${SKIN_HEADER} + int(bone + 0.5) * 2;
+#ifdef SKIN_SCALES
+#define SKIN_STEP ${SKIN_BONE.swollen}
+#else
+#define SKIN_STEP ${SKIN_BONE.plain}
+#endif
+void skinBone(float bone, int row, float w, vec3 p, vec3 n, inout vec4 b0, inout vec4 be, inout vec3 lp, inout vec3 ln, inout float size, inout vec4 sp, inout vec3 sn) {
+  int x = ${SKIN_HEADER} + int(bone + 0.5) * SKIN_STEP;
   vec4 q = texelFetch(uBones, ivec2(x, row), 0);
   vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
   size = t.w;
+#ifdef SKIN_SCALES
+  vec3 sw = texelFetch(uBones, ivec2(x + 2, row), 0).xyz; // its swell about its joint, along the rest axes
+  p = sw * p + texelFetch(uBones, ivec2(x + 3, row), 0).xyz;
+  n = n / max(abs(sw), vec3(1e-3)); // (a normal goes by the swell's inverse)
+  sp += vec4(w * p, w);
+  sn += w * n;
+#endif
   lp += w * (t.w * skinTurn(q, p) + t.xyz);
   ln += w * skinTurn(q, n);
   if (dot(q, b0) < 0.0) q = -q; // the same turn by its nearer sign
@@ -62,7 +84,7 @@ bool skinCut(int row, float part, out vec3 at) {
   float cut = texelFetch(uBones, ivec2(${SKIN_PARTS.at} + k / 4, row), 0)[k % 4];
   if (cut < 0.5) return false;
   vec4 joint = uJoint[int(cut - 0.5)];
-  int x = ${SKIN_HEADER} + int(joint.w + 0.5) * 2;
+  int x = ${SKIN_HEADER} + int(joint.w + 0.5) * SKIN_STEP;
   vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
   at = t.w * skinTurn(texelFetch(uBones, ivec2(x, row), 0), joint.xyz) + t.xyz;
   return true;
@@ -84,6 +106,11 @@ attribute vec3 aMorph0;
 attribute vec3 aMorph1;
 attribute vec3 aMorph2;
 attribute vec3 aMorph3;
+#ifdef SKIN_MORPHS_MORE
+uniform highp sampler2D uMorphs; // the offsets of its morphs past the fourth: a vertex's of one morph a texel, rows of MORPH_ROW
+uniform float uMorphVerts; // texels of one morph: every level's vertices
+attribute float aMorphAt; // this vertex's texel in each morph's run
+#endif
 vec3 skinMorph(vec3 p, int row, float seed, float time) {
   vec4 w = texelFetch(uBones, ivec2(${SKIN_MORPH.at}, row), 0);
 #ifdef SKIN_QUIVER
@@ -91,7 +118,16 @@ vec3 skinMorph(vec3 p, int row, float seed, float time) {
 #else
   float ripple = 0.0;
 #endif
-  return p + (w.x + ripple) * aMorph0 + w.y * aMorph1 + w.z * aMorph2 + w.w * aMorph3;
+  vec3 out3 = p + (w.x + ripple) * aMorph0 + w.y * aMorph1 + w.z * aMorph2 + w.w * aMorph3;
+#ifdef SKIN_MORPHS_MORE
+  for (int k = 0; k < SKIN_MORPHS_MORE; k++) { // (each its own weight: a texel of four from the second on)
+    float wk = texelFetch(uBones, ivec2(${SKIN_MORPH.at + 1} + k / 4, row), 0)[k % 4];
+    if (wk == 0.0) continue;
+    int at = int(aMorphAt + 0.5) + k * int(uMorphVerts + 0.5);
+    out3 += wk * texelFetch(uMorphs, ivec2(at % ${MORPH_ROW}, at / ${MORPH_ROW}), 0).xyz;
+  }
+#endif
+  return out3;
 }
 #else
 vec3 skinMorph(vec3 p, int row, float seed, float time) { return p; }
@@ -102,12 +138,18 @@ void skinBlend(vec3 p, vec3 n, int row, vec4 index, vec4 weight, float dual, out
   vec4 b0 = vec4(0.0), be = vec4(0.0);
   vec3 lp = vec3(0.0), ln = vec3(0.0);
   float size = 1.0;
-  skinBone(index.x, row, weight.x, p, n, b0, be, lp, ln, size);
-  if (weight.y > 0.0) skinBone(index.y, row, weight.y, p, n, b0, be, lp, ln, size);
-  if (weight.z > 0.0) skinBone(index.z, row, weight.z, p, n, b0, be, lp, ln, size);
-  if (weight.w > 0.0) skinBone(index.w, row, weight.w, p, n, b0, be, lp, ln, size);
+  vec4 sp = vec4(0.0);
+  vec3 sn = vec3(0.0);
+  skinBone(index.x, row, weight.x, p, n, b0, be, lp, ln, size, sp, sn);
+  if (weight.y > 0.0) skinBone(index.y, row, weight.y, p, n, b0, be, lp, ln, size, sp, sn);
+  if (weight.z > 0.0) skinBone(index.z, row, weight.z, p, n, b0, be, lp, ln, size, sp, sn);
+  if (weight.w > 0.0) skinBone(index.w, row, weight.w, p, n, b0, be, lp, ln, size, sp, sn);
   float len = max(length(b0), 1e-5);
   b0 /= len; be /= len;
+#ifdef SKIN_SCALES
+  p = sp.xyz / max(sp.w, 1e-5); // (the dual quaternions turn the point swollen as its bones swell it, blended: tools/creatures/scales.py pre)
+  n = sn;
+#endif
   vec3 dp = size * (skinTurn(b0, p) + 2.0 * (b0.w * be.xyz - be.w * b0.xyz + cross(b0.xyz, be.xyz)));
   at = mix(lp, dp, dual);
   nrm = normalize(mix(ln, skinTurn(b0, n), dual));

@@ -234,7 +234,7 @@ def main():
     if veiled:
         caps = formveil.capsules(mod, sk, caps)
     meta['sever'] = dict(getattr(mod, 'SEVER', {}))
-    assert len(mod.PARTS) <= 20 and set(meta['sever']) <= set(mod.PARTS), 'at most twenty parts, and only a part is severed'
+    assert len(mod.PARTS) <= 64 and set(meta['sever']) <= set(mod.PARTS), 'at most 64 parts (SKIN_PARTS.most; twenty until 2026-12-12), and only a part is severed'
     meta['parts'] = [{'name': n, 'bones': [sk.index(b) for b in bones], 'capsules': [[sk.index(b), *caps[b]] for b in bones if b in caps]} for n, bones in mod.PARTS.items()]
     meta['lods'] = [s7m.mesh_block(blob, l, box) for l in lods]
     if getattr(mod, 'MORPHS', None):  # a soft body's surface (morphs.py): sparse offsets for each level, weighted by its clips
@@ -279,7 +279,7 @@ def main():
         raise SystemExit(f'{mod.ID}: the capsules find deep faults in {", ".join(deep)} (above; capcheck.py): the self-hit pass is not run and nothing is written (--stop)')
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
     soft = tuple(getattr(mod, 'SOFT_PARTS', ()))  # (the chains of one soft part give each other as cloth gives)
-    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips], cloth=cloth, soft=soft)
+    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *selfhit.more_of(c)) for c in clips], cloth=cloth, soft=soft)
     import hitsay  # (what it found judged: a touch too brief to see is a note; a death only said)
     meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth, soft)
     crossed = formveil.hit(mod, sk, ribs, clips, meta, work) if veiled else {}

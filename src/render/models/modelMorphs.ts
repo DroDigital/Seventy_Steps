@@ -1,14 +1,18 @@
 /**
  * A soft body's morphs as the game reads them (docs/CREATURE_MODELS.md, "The formats": `morphs`; tools/creatures/morphs.py writes
  * them, keep the two in step): for each morph and level of detail the vertices it moves and their offsets, 16-bit numbers of a
- * scale, made dense here as one attribute a morph (render/models/modelBatch.ts `aMorph0..3`). The skin adds them, weighted by a
+ * scale, made dense here as one attribute a morph (render/models/modelBatch.ts `aMorph0..3`), and past the fourth laid into one float
+ * texture of every level's vertices (`morphTexels`). The skin adds them, weighted by a
  * row's morph texel (a clip's `morph` tracks, modelPose.ts), before its bones carry the vertex (shaders/skin.ts). Pure: no Three.js.
  */
 
 import type { CreatureModel } from './modelFormat';
 
-/** Morphs at once: one texel of weights a row. */
-export const MORPHS_MOST = 4;
+/** Morphs at once: four texels of weights a row (one, four morphs, until 2026-12-12); the first four ride the vertex, the rest a texture
+ * (`morphTexels`, shaders/skin.ts SKIN_MORPHS_MORE). */
+export const MORPHS_MOST = 16;
+/** Morphs that ride the vertex's own attributes (aMorph0..3). */
+export const MORPHS_OWN = 4;
 
 interface RawMorphLod { n: number; scale: number; idx: number; d: number }
 interface RawMorph { name: string; lods: RawMorphLod[] }
@@ -33,4 +37,29 @@ export function morphOffsets(model: CreatureModel, lod: number): Float32Array[] 
     for (let i = 0; i < l.n; i++) for (let c = 0; c < 3; c++) out[idx[i] * 3 + c] = d[i * 3 + c] * s;
     return out;
   });
+}
+
+/** Each morph's offsets past the fourth, every level's vertices one after another, a texel each (four floats, the fourth unused), in
+ * rows of `row`: for shaders/skin.ts `uMorphs`; and where each level's vertices begin. Null for a body of four morphs or fewer. */
+export function morphTexels(model: CreatureModel, row: number): { data: Float32Array; width: number; height: number; verts: number; start: number[] } | null {
+  const names = morphNames(model);
+  if (names.length <= MORPHS_OWN) return null;
+  const start: number[] = [];
+  let verts = 0;
+  for (const l of model.lods) {
+    start.push(verts);
+    verts += l.verts;
+  }
+  const more = names.length - MORPHS_OWN;
+  const height = Math.ceil((verts * more) / row);
+  const data = new Float32Array(row * height * 4);
+  model.lods.forEach((_, lod) => {
+    morphOffsets(model, lod).slice(MORPHS_OWN).forEach((off, k) => {
+      for (let v = 0; v < off.length / 3; v++) {
+        const t = (k * verts + start[lod] + v) * 4;
+        for (let c = 0; c < 3; c++) data[t + c] = off[v * 3 + c];
+      }
+    });
+  });
+  return { data, width: row, height, verts, start };
 }

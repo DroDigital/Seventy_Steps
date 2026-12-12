@@ -259,6 +259,9 @@ def bake(mod, sk, work, redo=False):
         if getattr(mod, 'MORPHS', None):  # a soft body's surface: its morphs' weights on every frame (morphs.py)
             import morphs
             out[-1]['morph'] = morphs.weights(mod, c, c.frames + 1)
+        if getattr(mod, 'SCALES', None):  # a bone's own swell (scales.py): (F, B, 3) on every frame
+            import scales
+            out[-1]['scale'] = scales.of(mod, sk, c, c.frames + 1)
     for line in said:
         print('  WARN', line, flush=True)
     print(f'  clips: {len(out)}, {sum(c["frames"] for c in out)} frames, {len(said)} warnings', flush=True)
@@ -280,6 +283,10 @@ def clip_block(blob, sk, c):
         if np.abs(p).max() > 1e-5:
             keep = reduce(times, p, _pos_error, POS_TOL)
             tracks.append(s7m.track_block(blob, b, 'pos', keep, p[keep]))
+        sc = None if c.get('scale') is None else c['scale'][:, b]
+        if sc is not None and np.abs(sc - 1.0).max() > 1e-4:  # a bone's own swell (scales.py): kind `scale`, three values a key
+            keep = reduce(times, sc, _pos_error, POS_TOL)
+            tracks.append(s7m.track_block(blob, b, 'scale', keep, sc[keep]))
     w = c.get('morph')
     for m in range(0 if w is None else w.shape[1]):  # a morph's weight: kind `morph`, its `bone` the morph's index
         if np.abs(w[:, m]).max() > 1e-3:

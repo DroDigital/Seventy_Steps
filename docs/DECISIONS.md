@@ -2724,3 +2724,39 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   degrees in one step of `wilbur_hands` (tests/creatureModels.test.ts allows 60). Turned 180 degrees about its depth it fills the
   same box and looks the same (its two covers and its two ends are painted alike, its spine stays on its side), 48 degrees from tucked.
 
+
+## 2026-12-12, the rules raised for every creature (asked for, before the Dunwich Horror)
+
+The author raised these for every creature before Phase 11b's third (the message that asked for the Dunwich Horror). Every model
+already built keeps its file; the game draws each as before (photographed before and after: Wilbur, the Thousand Young, the hound, the
+Brother of Light, the Being), and `npm run check` holds all of them.
+
+- **Bones**: a horror's and a colossus's 128 → 256, a standard enemy's 64 → 128 (`check.py` `LIMITS`, tests/creatureModels.test.ts,
+  the brief's §6 and format table). 256 is what a vertex's byte of a bone index names; nothing in the row's texture stops there (a
+  row of 256 swollen bones is 32 + 1024 texels, inside the 4096 a texture row may be). Cost: posing a body of 256 bones on the CPU
+  about 76 µs a frame against 38 µs at 128 (`boneMatrices` and `skinTexels`, measured in Node).
+- **A bone's own swell played** (the clip's `scale` tracks, read since Phase 1 and played by nothing): the shapes a bone's turn cannot
+  make (a mouth drawn round and opened, a fan shut and spread). Defined as each bone's own swell about its joint along its rest axes
+  (bones rest with the world's axes, so those are the model's), not handed down to its children: a child is placed by its parent's
+  turn alone. Simplest of the three ways weighed (the others: inherited down the chain as Blender's; or a morph a shape) and the only
+  one a dual-quaternion blend can take: the swell is applied to the rest point before the bones carry it (`p' = s·p + (1−s)·joint`,
+  blended by the weights), so the joint stays where it was. The row is four texels a bone for a model any of whose clips swells a bone
+  (`swells`, `SKIN_SCALES`), two for every other: no cost to the 39 built. Tools: `scales.py`; `keykit` writes a `scale_<bone>`
+  channel as a track; `selfhit.py` and `check.py` skin with it (`more_of` leaves a clip that swells nothing measured as before, so
+  no digest changes). Cost: 8 µs more a frame for 256 swelling bones; two texel reads a bone weight in the vertex stage.
+- **Sixteen morphs** (four until then): the first four ride the vertex as before (`aMorph0..3`); the rest are one float texture of
+  every level's vertices, a row of 1024 texels (`morphTexels`, `uMorphs`, `aMorphAt`), read under `SKIN_MORPHS_MORE` only by a model
+  that has more than four. The weights sit in the row's header (texels 26–29), which grew from 16 texels to 32.
+- **Parts**: 64 a body (`SKIN_PARTS`, was 20), so a body of two dozen legs and twelve trunks can be struck and cut part by part; the
+  header holds their states (texels 4–19) and the wounds after them (20–25).
+- **Limits raised rather than the body bent**, from now on, for every creature, each logged here.
+- **Tripo**: up to five generations a creature from the same prompt, the best kept; past five, ask the author.
+- **An invisible body leaves its traces** (`c.unseen`: one there and not seen; not one hidden, absent or not yet roused). Overturns
+  this file's "muted unseen footsteps" of 2026-12-08 and round 80's leaving the unseen out of the crushed grass. Bodies are now posed
+  while unseen (so a model's soles set down, `modelSteps`), drawn at an opacity that eases to nothing (`unseenFade.ts`: 0.4 s in as the
+  powder takes, 1.5 s out as it wears off, by the model's dither, never a pop; the same carries it in as it dies and is seen whole).
+  `traceless.ts`, `bodyPush.ts`, the prints and the footfalls take `isUnroused` where they took `isUnseen`. A tale may give a body its
+  own prints (`PRINTS.own`: a size, the lines of a fan, tar, kept long, pressed into any ground), its own lane (`SWATH`: its width,
+  kept longer) and its own tread (`OWN_STEP`'s `feet` and `gap`). The demo has none of them (`__DEMO__`).
+- **What could not be done here**: the 39 built models cannot be built again in this machine (their Tripo bodies are on the author's
+  account, not in the repository), so `check.py` was not run on them; their files are unchanged and their tests pass.

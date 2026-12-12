@@ -117,14 +117,16 @@ class Skeleton:
                 wq[i], wp[i] = qmul(wq[p], q), wp[p] + qrot(wq[p], t)
         return wq, wp
 
-    def skin_matrices(self, rot, pos=None):
-        """A 3x4 matrix for each bone that carries a rest point to where the pose has it."""
+    def skin_matrices(self, rot, pos=None, scale=None):
+        """A 3x4 matrix for each bone that carries a rest point to where the pose has it; `scale` (B, 3), each bone's own swell about
+        its joint along the rest axes (scales.py)."""
         wq, wp = self.world(rot, pos)
         out = np.zeros((len(self.names), 3, 4))
         for i in range(len(self.names)):
             r = qmat(wq[i])
-            out[i, :, :3] = r
-            out[i, :, 3] = wp[i] - r @ self.head[i]
+            s = np.ones(3) if scale is None else np.asarray(scale[i], float)
+            out[i, :, :3] = r * s[None, :]
+            out[i, :, 3] = wp[i] - r @ (s * self.head[i])
         return out
 
     def weights(self, points: np.ndarray, clay, sigma=0.035, limit=4):

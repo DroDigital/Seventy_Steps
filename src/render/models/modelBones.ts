@@ -25,14 +25,16 @@ export function turnOnto(q: Float32Array, o: number, a: readonly number[], b: re
   q[o + 2] = rw * qz + rx * qy - ry * qx + rz * qw; q[o + 3] = rw * qw - rx * qx - ry * qy - rz * qz;
 }
 
-/** A bone's matrix (three rows of four, scaled) from its world turn and joint: a rest point through it is where the shader draws it. */
-export function writeBone(out: Float32Array, o: number, q: Float32Array, r: number, jx: number, jy: number, jz: number, at: readonly number[], s0: number): void {
+/** A bone's matrix (three rows of four, scaled) from its world turn and joint: a rest point through it is where the shader draws it;
+ * with `sw` (three a bone from `k`), the bone's own swell about its joint along the rest axes (shaders/skin.ts SKIN_SCALES). */
+export function writeBone(out: Float32Array, o: number, q: Float32Array, r: number, jx: number, jy: number, jz: number, at: readonly number[], s0: number, sw?: Float32Array, k = 0): void {
   const [qx, qy, qz, qw] = [q[r], q[r + 1], q[r + 2], q[r + 3]];
   const [xx, xy, xz, xw, yy, yz, yw, zz, zw] = [qx * qx, qx * qy, qx * qz, qx * qw, qy * qy, qy * qz, qy * qw, qz * qz, qz * qw];
   const m = [1 - 2 * (yy + zz), 2 * (xy - zw), 2 * (xz + yw), 2 * (xy + zw), 1 - 2 * (xx + zz), 2 * (yz - xw), 2 * (xz - yw), 2 * (yz + xw), 1 - 2 * (xx + yy)];
   const j = [jx, jy, jz];
+  const [sx, sy, sz] = sw ? [sw[k], sw[k + 1], sw[k + 2]] : [1, 1, 1];
   for (let row = 0; row < 3; row++) {
-    const [m0, m1, m2] = [m[row * 3] * s0, m[row * 3 + 1] * s0, m[row * 3 + 2] * s0];
+    const [m0, m1, m2] = [m[row * 3] * s0 * sx, m[row * 3 + 1] * s0 * sy, m[row * 3 + 2] * s0 * sz];
     out[o + row * 4] = m0; out[o + row * 4 + 1] = m1; out[o + row * 4 + 2] = m2;
     out[o + row * 4 + 3] = j[row] - (m0 * at[0] + m1 * at[1] + m2 * at[2]);
   }

@@ -1,6 +1,6 @@
 /**
  * The ground answers the body (round 80, render/bodyPush.ts, render/trample.ts, the world shader's SWAY block and footRings): the
- * investigator and the nearest three bodies awake part the grass; the unseen, the hidden, the dead, the hovering and the fx do not; a lane
+ * investigator and the nearest three bodies awake part the grass, the unseen too (2026-12-12); the hidden, the unroused, the dead, the hovering and the fx do not; a lane
  * stays laid down and rises again; a boot rings a puddle only in soaked weather. Nothing here writes the simulation.
  */
 import { describe, expect, it } from 'vitest';
@@ -47,11 +47,11 @@ describe('the bodies that part the grass', () => {
     expect(far).toBeGreaterThan(0);
   });
 
-  it('leave out the unseen, the hidden, the dead, the hovering and the fx, and the body drawn between steps is where it is drawn', () => {
+  it('take the unseen but leave out the hidden, the dead, the hovering and the fx, and the body drawn between steps is where it is drawn', () => {
     const g = createWorldGame();
     atPlayer(g, 0, 0);
     const [unseen, hidden, dead, fx, flying, ok] = [1, 2, 3, 4, 5, 6].map((i) => body(g, i, 0));
-    g.ecs.c.unseen.set(unseen, { revealed: 0 });
+    g.ecs.c.unseen.set(unseen, { revealed: 0 }); // an invisible body still crushes the grass (the raised rule of 2026-12-12)
     g.ecs.c.brain.set(hidden, { state: 'hidden', def: { params: {} } } as never);
     g.ecs.c.dead.set(dead, { at: 0 } as never);
     g.ecs.c.model.set(fx, 'fx:flask');
@@ -61,8 +61,9 @@ describe('the bodies that part the grass', () => {
     tr.pos = { x: 8, y: 2, z: 0 };
     const out = slots();
     const n = chooseBodies(g, { x: 0, z: 0 }, 0.5, out);
-    expect(n).toBe(2);
-    expect(out[1].x).toBeCloseTo(7, 6);
+    expect(n).toBe(3);
+    expect(out[1].x).toBe(1); // the unseen, nearest
+    expect(out[2].x).toBeCloseTo(7, 6);
   });
 
   it('give a rig the width of its horses, and no body more than the most or less than the least', () => {

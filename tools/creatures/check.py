@@ -30,7 +30,7 @@ import mesh_ops  # noqa: E402
 import preview  # noqa: E402
 import selfhit  # noqa: E402
 
-LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 64, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 128, 'page': 1024}}  # (a horror's page 1024 px from 2026-12-05)
+LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 128, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 256, 'page': 1024}}  # (a horror's page 1024 px from 2026-12-05; bones 128 and 256, the most a vertex's 8-bit index names, from 2026-12-12, were 64 and 128)
 
 
 def main():
@@ -76,13 +76,15 @@ def main():
         views = a.views.split(',')
         sheet = Image.new('RGB', (a.size * len(frames), a.size * len(views)))
         w = weigh(clip)
+        import scales
+        sc = scales.of(mod, sk, clip, clip.frames + 1)  # (its bones' own swells: None for a creature that names none)
         for i, f in enumerate(frames):
-            mats = sk.skin_matrices({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
+            mats = sk.skin_matrices({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)}, None if sc is None else sc[f])
             rest = lod['pos'] + sum(w[f, m] * o for m, o in enumerate(lod['morphs'])) if soft else lod['pos']
             posed = sk.skin(rest, lod['bi'], lod['bw'], mats)
             nrm = mesh_ops.normals(posed, lod['tris'])
             shade = preview.lambert(nrm) * lod['ao'][:, None]
-            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f])
+            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f], None if sc is None else sc[f])
             for j, v in enumerate(views):
                 if a.look:
                     x, y, z, span = (float(n) for n in a.look.split(','))

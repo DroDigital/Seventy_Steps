@@ -4,7 +4,7 @@
  * by render/models/modelSteps.ts), a body drawn as its picture by the ground it covers (render/stridePhase.ts `createStepGate`, counted
  * by ground alone, at its build's stride: creatureTread.ts), each in the same voice, placed and walled as every placed sound is
  * (gameAudio's `place`). Only while it is carried (a blow's lunge, a roll, a fall is no stride), never what does not walk (a body aloft,
- * a spectre, the hidden and the unseen: render/traceless.ts; a build with no feet), and never over the blows and cries: with the
+ * a spectre, the hidden: render/traceless.ts; a build with no feet; the unseen are heard from 2026-12-12), and never over the blows and cries: with the
  * one-shot voices most in use, a step gives way. Read-only on the simulation; writes only the sound.
  */
 
@@ -41,13 +41,15 @@ export function createCreatureSteps(g: Game, sampler: { play(set: SampleSet, o?:
   const feetBy = new Map<string, Feet | null>(); // by the model a body is drawn as (`creature:<id>[#variant]`)
   const near: { id: Entity; d: number; feet: Feet }[] = [];
   const heard = new Map<Entity, Feet>(); // the nearest walkers, heard this frame
+  const lastHeard = new Map<Entity, number>(); // when a body with many soles (OWN_STEP `gap`) was last heard
+  let seconds = 0;
 
   const feetFor = (model: string): Feet | null => {
     let f = feetBy.get(model);
     if (f === undefined) {
       const [id, variant] = model.slice(MODEL_PREFIX.length).split('#') as [string, Variant | undefined];
       const def = resolveCreature(id, variant);
-      feetBy.set(model, (f = def ? feetOf(def) : null));
+      feetBy.set(model, (f = def ? feetOf(def) ?? OWN_STEP[id]?.feet ?? null : null)); // (a body with its own tread and no silhouette: its own feet)
     }
     return f;
   };
@@ -62,6 +64,10 @@ export function createCreatureSteps(g: Game, sampler: { play(set: SampleSet, o?:
     const heardAs = place(at, CREATURE_STEPS.range);
     if (heardAs.gain <= 0) return;
     const own = OWN_STEP[(c.model.get(id) ?? '').slice(MODEL_PREFIX.length).split('#')[0]];
+    if (own?.gap) { // (one of its many soles heard at a time)
+      if (seconds - (lastHeard.get(id) ?? -Infinity) < own.gap) return;
+      lastHeard.set(id, seconds);
+    }
     const t = treadOf(heftOf(body.height, body.radius), { fore, soft: feet.soft, speed, surface: surfaceAt(g, at.x, at.y, at.z), ground: groundAt(g, at.x, at.y, at.z), indoors: indoorsAt(g, at.x, at.y, at.z), own });
     sampler.play(SAMPLE_SETS[t.set], { gain: t.gain * heardAs.gain, pan: heardAs.pan, pitch: t.pitch, lowpass: Math.min(t.lowpass, heardAs.lowpass ?? Infinity) });
   };
@@ -83,7 +89,8 @@ export function createCreatureSteps(g: Game, sampler: { play(set: SampleSet, o?:
   };
 
   return {
-    update(seconds, place) {
+    update(now, place) {
+      seconds = now;
       const stepped = contacts(seconds);
       const me = c.transform.get(g.player.id)?.pos;
       if (!me) return;
@@ -107,6 +114,7 @@ export function createCreatureSteps(g: Game, sampler: { play(set: SampleSet, o?:
         else stride(id, feet, place);
       }
       for (const id of walkers.keys()) if (!c.model.has(id)) walkers.delete(id);
+      for (const id of lastHeard.keys()) if (!c.model.has(id)) lastHeard.delete(id);
     },
   };
 }

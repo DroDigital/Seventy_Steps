@@ -65,8 +65,12 @@ export const FEET: Readonly<Record<Silhouette, Feet | null>> = {
 /**
  * A body heard by its own sound at each footfall rather than the ground's (2026-12-05, docs/CREATURE_REVIEWS.md §6): the Black Man, "His
  * feet were indistinguishable ... but he must have been shod, since there was a clicking whenever he changed position." A hard, high
- * sound: no pad closes its top, and its pitch is its own, not his heft's. `gain` against its set's own level, as a step's is.
+ * sound: no pad closes its top, and its pitch is its own, not his heft's. `gain` against its set's own level, as a step's is. And
+ * (2026-12-12) the Dunwich Horror, unseen or seen: "a kind o' mushy saound, like a elephant puffin' an' treadin'", "a sort of muffled
+ * swishing or lapping sound": a wet, deep, slow slap, its feet (a body drawn as no sprite has none of a silhouette's), and at most one
+ * heard in `gap` seconds of its two dozen soles.
  */
-export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number; pitch: number }>> = {
+export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number; pitch: number; feet?: Feet; gap?: number }>> = {
   black_man: { set: 'click', gain: 1.6, pitch: 0.9 },
+  ...(__DEMO__ ? {} : { dunwich_horror: { set: 'slime', gain: 2.6, pitch: 0.42, feet: { hind: 4, fore: 0, walk: 0.4, run: 0.8, soft: true }, gap: 0.42 } }), // (none in the demo, which has no Horror)
 };

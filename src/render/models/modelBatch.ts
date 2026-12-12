@@ -13,19 +13,20 @@ import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
 import { DEATH_KEYS, deathKey } from '../../data/bossDeaths';
-import { SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
+import { MORPH_ROW, SKIN_BONE, SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
 import { SKIN_CAST_FRAG, SKIN_CAST_VERT } from '../shaders/skinCast';
 import { UV_PER_TEXTURE } from '../textures';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
-import { morphNames, morphOffsets } from './modelMorphs';
+import { MORPHS_OWN, morphNames, morphOffsets, morphTexels } from './modelMorphs';
+import { swells } from './modelPose';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
 
 export interface ModelBatch {
   readonly model: CreatureModel;
-  /** A row's floats: `SKIN_HEADER` texels of state, then eight floats a bone (modelPose.ts `skinTexels`). */
+  /** A row's floats: `SKIN_HEADER` texels of state, then eight floats a bone, sixteen for a body whose bones swell (modelPose.ts `skinTexels`). */
   readonly rows: Float32Array;
   /** Floats to a row. */
   readonly stride: number;
@@ -38,7 +39,7 @@ export interface ModelBatch {
   readonly triangles: number;
 }
 
-function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[]): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
+function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[], morphAt = -1): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
   const geo = new THREE.InstancedBufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(lod.pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(lod.nrm, 4, true));
@@ -49,8 +50,9 @@ function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Arr
   geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(lod.bones, 4, false));
   geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(lod.weights, 4, true));
   geo.setAttribute('aPart', new THREE.BufferAttribute(lod.part, 1, false));
-  morphs.forEach((m, i) => geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(m, 3))); // a soft body's (shaders/skin.ts SKIN_MORPHS: four, the absent ones none)
-  for (let i = morphs.length; morphs.length > 0 && i < 4; i++) geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(new Float32Array(lod.verts * 3), 3));
+  morphs.slice(0, MORPHS_OWN).forEach((m, i) => geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(m, 3))); // a soft body's (shaders/skin.ts SKIN_MORPHS: four, the absent ones none)
+  for (let i = morphs.length; morphs.length > 0 && i < MORPHS_OWN; i++) geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(new Float32Array(lod.verts * 3), 3));
+  if (morphAt >= 0) geo.setAttribute('aMorphAt', new THREE.BufferAttribute(Float32Array.from({ length: lod.verts }, (_, v) => morphAt + v), 1)); // its texels in the morphs past the fourth (SKIN_MORPHS_MORE)
   const row = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aRow', row);
   geo.setIndex(new THREE.BufferAttribute(lod.index, 1));
@@ -77,7 +79,7 @@ function partBits(model: CreatureModel, names: readonly string[]): number {
 
 /** A batch of `model` in the skin `skin` (its variant's pages), for at most `capacity` creatures at once. `wrong`: how far its tier refuses to hold its shape (render/eldritch.ts). */
 export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin: string, capacity: number, filter: ModelFilter, wrong = 0): ModelBatch {
-  const stride = (SKIN_HEADER + model.bones.length * 2) * 4;
+  const stride = (SKIN_HEADER + model.bones.length * (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain)) * 4;
   const rows = new Float32Array(stride * capacity);
   const bones = new THREE.DataTexture(rows, stride / 4, capacity, THREE.RGBAFormat, THREE.FloatType);
   bones.magFilter = bones.minFilter = THREE.NearestFilter;
@@ -108,19 +110,33 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     const spilt = goreOf(model.id)[1];
     if (spilt !== 'none') (m.uniforms.uGore.value as THREE.Color).setRGB(...BLOOD[spilt]); // what its wounds and stumps show (data/gore.ts)
     m.uniforms.uJoint.value = joints;
+    if (swells(model)) m.defines = { ...m.defines, SKIN_SCALES: '' }; // (its rows' bones are four texels: a veil reads them as the body does)
     return m;
   };
   const material = dress(!!form, page);
   const soft = model.lods.map((_, i) => morphOffsets(model, i));
   const morphed: Record<string, string> = (soft[0]?.length ?? 0) === 0 ? {} : morphNames(model)[0] === 'quiver' ? { SKIN_MORPHS: '', SKIN_QUIVER: '' } : { SKIN_MORPHS: '' }; // (a soft body's first morph its quiver: shaders/skin.ts)
+  const more = morphTexels(model, MORPH_ROW); // its morphs past the fourth, from a texture (2026-12-12)
+  const extra: Record<string, THREE.IUniform> = {};
+  if (more) {
+    morphed.SKIN_MORPHS_MORE = String(morphNames(model).length - MORPHS_OWN);
+    const tex = new THREE.DataTexture(more.data, more.width, more.height, THREE.RGBAFormat, THREE.FloatType);
+    tex.magFilter = tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    extra.uMorphs = { value: tex };
+    extra.uMorphVerts = { value: more.verts };
+    Object.assign(material.uniforms, extra);
+  }
+  if (swells(model)) morphed.SKIN_SCALES = ''; // its bones swell (a clip's `scale` tracks: shaders/skin.ts)
   material.defines = { ...material.defines, ...morphed };
   const cast = new THREE.ShaderMaterial({
-    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least } },
+    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least }, ...extra },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
     defines: { ...morphed },
   });
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
-    const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i]);
+    const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i], !ribbons && more ? more.start[i] : -1);
     if (ribbons) geo.setAttribute('aForm', new THREE.BufferAttribute(ribbons.form, 3));
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)

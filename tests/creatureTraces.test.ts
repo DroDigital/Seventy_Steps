@@ -128,6 +128,23 @@ describe('a body walking in soft ground', () => {
     }
   });
 
+  it('lays the prints of an invisible body as of one seen: the unseen leave their marks (the raised rule of 2026-12-12)', () => {
+    const { g, prints, mesh, walk } = setup('mud');
+    const me = g.ecs.c.transform.get(g.player.id)!.pos;
+    const unseen = spawnCreature(g, 'ghoul', { x: me.x - 4, z: me.z, yaw: 0 })!;
+    g.ecs.c.unseen.set(unseen, { revealed: 0 });
+    for (let step = 0; step <= 10; step++) {
+      walk(unseen, me.x - 4, me.z + step * 0.5, 2);
+      prints.update({ x: me.x, z: me.z }, step * 0.2, 1, false);
+    }
+    expect(mesh.count).toBeGreaterThan(0);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m);
+      expect(m.elements[12]).toBeLessThan(me.x); // the unseen one's
+    }
+  });
+
   it('takes over the oldest print once the ring is full', () => {
     const { g, prints, mesh, walk, walker } = setup('snow');
     const me = walker();

@@ -14,6 +14,7 @@
 import { clipBase, staged } from '../../data/modelStages';
 import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
 import type { CreatureModel, ModelClip } from './modelFormat';
+import { MORPHS_MOST } from './modelMorphs';
 import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
 
 export const MODEL_PLAY = {
@@ -105,7 +106,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
   const axes = new Float32Array(n * 3);
   const decays: Decay[] = Array.from({ length: n }, () => NO_DECAY);
-  const slide = new Float32Array(n * 3 + 4); // and its offset's, and its morphs' (a soft body's)
+  const slide = new Float32Array(n * 6 + MORPHS_MOST); // and its offset's, its swell's and its morphs' (a soft body's)
   let slideDecay: Decay = NO_DECAY;
   let blendAt = -Infinity;
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
@@ -136,7 +137,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     }
     let far = 0;
     for (let i = 0; i < n * 3; i++) { slide[i] = last.pos[i] - target.pos[i]; far = Math.max(far, Math.abs(slide[i])); }
-    for (let i = 0; i < 4; i++) { slide[n * 3 + i] = last.morph[i] - target.morph[i]; far = Math.max(far, Math.abs(slide[n * 3 + i])); }
+    for (let i = 0; i < n * 3; i++) { slide[n * 3 + i] = last.scl[i] - target.scl[i]; far = Math.max(far, Math.abs(slide[n * 3 + i])); }
+    for (let i = 0; i < MORPHS_MOST; i++) { slide[n * 6 + i] = last.morph[i] - target.morph[i]; far = Math.max(far, Math.abs(slide[n * 6 + i])); }
     slideDecay = far > 1e-5 ? decayOf(1, 0, MODEL_PLAY.blend) : NO_DECAY;
     blendAt = time;
   };
@@ -247,7 +249,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         const left = decayAt(slideDecay, t);
         if (left > 0) {
           for (let i = 0; i < n * 3; i++) out.pos[i] += slide[i] * left;
-          for (let i = 0; i < 4; i++) out.morph[i] += slide[n * 3 + i] * left;
+          for (let i = 0; i < n * 3; i++) out.scl[i] += slide[n * 3 + i] * left;
+          for (let i = 0; i < MORPHS_MOST; i++) out.morph[i] += slide[n * 6 + i] * left;
         }
       }
       if (stoop) { // stooped: down into its stoop's loop over whatever plays, and up out of it again when the simulation lets it rise

@@ -195,7 +195,19 @@ export const PRINTS = {
     grass: { strength: 0.16, seconds: 9, tint: [0.06, 0.1, 0.07] },
   } as Readonly<Record<string, { strength: number; seconds: number; tint: readonly [number, number, number] }>>,
   fade: 0.45, // the share of a print's life it fades over at the end
+  /** A body whose tale gives its prints (2026-12-12): round, fan-lined, sunk deep and tarry, kept long, pressed into any ground it treads
+   * (the Dunwich Horror: "great raound prints as big as barrel-heads, all sunk daown deep ... covered with lines spreadin' aout from one
+   * place, like as if big palm-leaf fans ... hed of ben paounded daown into the rud"; "all sticky with stuff like is on the blowed-up
+   * haouse"). `size`: a print's radius in metres; `fan`: the lines in it; `tar`: its colour; `feet`: prints a stride of a body drawn as
+   * its picture (a model's are where its clips set each sole down). */
+  own: (__DEMO__ ? {} : { // (none in the demo, which has no Horror)
+    dunwich_horror: { size: 0.42, fan: 9, strength: 0.95, seconds: 240, tar: [0.035, 0.03, 0.028], feet: 3 },
+  }) as Readonly<Record<string, { size: number; fan: number; strength: number; seconds: number; tar: readonly [number, number, number]; feet: number }>>,
 } as const;
+
+/** How an unseen body (the Dunwich Horror: `c.unseen`) comes into sight as it is dusted and goes again as the dose wears off, by the
+ * dither (2026-12-12: it was there or not, a pop): seconds to show whole, and to go. */
+export const UNSEEN_FADE = { in: 0.4, out: 1.5 } as const;
 
 /** The cold breath and the dust of a hard run (render/creatureAir.ts). */
 export const BODY_AIR = {

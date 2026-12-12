@@ -225,3 +225,11 @@ New work adds its line here, not to CLAUDE.md.
   `keykit.solve_clip`) and its check `test_chainapart.py`, `selfpush.py` (opt-in, a module's `SELF_PUSH`: after the solver, the hands
   and chains pushed out of the other parts by the capsules, smoothed over the clip, faded at its ends and off its strike windows and
   plants, called by `keykit.solve_clip`) and its check `test_selfpush.py`.
+- 2026-12-12, the format's limits raised for every creature (docs/CREATURE_MODELS.md §6, §13, "The formats"; docs/DECISIONS.md):
+  `tools/creatures/scales.py` (a clip's `scale_<bone>` channels as each bone's own swell a frame, and points swollen about their
+  joints by their weights, for `keykit.py`'s `scale` tracks, `selfhit.py` and `check.py`); in the game `render/shaders/skin.ts`
+  (`SKIN_SCALES`: four texels a bone; `SKIN_MORPHS_MORE`: morphs past the fourth from `uMorphs`), `modelMorphs.morphTexels`,
+  `modelPose.swells` and the pose's `scl`; tests/modelRaised.test.ts. The unseen leave their traces: `render/unseenFade.ts` (an
+  unseen body's opacity eased in as it is dusted and out as the dose wears off, read by `creatureLook.ts`), `SWATH`
+  (data/groundSkin.ts, a body's own lane), `PRINTS.own` (data/fxTuning.ts, a body's own prints, laid by `creatureTracks.ts` on any
+  ground), `OWN_STEP`'s `feet` and `gap` (data/creatureSteps.ts).

@@ -192,6 +192,13 @@ describe('a body drawn as its picture', () => {
     expect(plays).toEqual([]);
   });
 
+  it('an invisible body is heard as one seen: the unseen tread aloud (the raised rule of 2026-12-12)', () => {
+    const { g, bodies, plays, tick } = stage([['ghoul', 3]]);
+    g.ecs.c.unseen.set(bodies[0], { revealed: 0 });
+    for (let f = 0; f < 120; f++) tick(1.1);
+    expect(plays.length).toBeGreaterThan(0);
+  });
+
   it('only the nearest few are heard', () => {
     const { plays, tick } = stage([['ghoul', 2], ['ghoul', 4], ['ghoul', 6], ['ghoul', 8], ['ghoul', 10]]);
     for (let f = 0; f < 180; f++) tick(1.1);

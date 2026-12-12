@@ -7,24 +7,27 @@
 
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { writeBone } from './modelBones';
+import { SKIN_BONE } from '../shaders/skin';
 import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
-import { morphNames } from './modelMorphs';
+import { MORPHS_MOST, morphNames } from './modelMorphs';
 
 export interface Pose {
   rot: Float32Array; // four to a bone
   pos: Float32Array; // three to a bone: metres added to its rest
-  morph: Float32Array; // a soft body's morph weights (render/models/modelMorphs.ts), four
+  scl: Float32Array; // three to a bone: its own swell about its joint along the rest axes (1: none; tools/creatures/scales.py)
+  morph: Float32Array; // a soft body's morph weights (render/models/modelMorphs.ts), MORPHS_MOST
 }
 
 export const createPose = (bones: number): Pose => {
   const rot = new Float32Array(bones * 4);
   for (let i = 3; i < rot.length; i += 4) rot[i] = 1;
-  return { rot, pos: new Float32Array(bones * 3), morph: new Float32Array(4) };
+  return { rot, pos: new Float32Array(bones * 3), scl: new Float32Array(bones * 3).fill(1), morph: new Float32Array(MORPHS_MOST) };
 };
 
 export function copyPose(from: Pose, to: Pose): void {
   to.rot.set(from.rot);
   to.pos.set(from.pos);
+  to.scl.set(from.scl);
   to.morph.set(from.morph);
 }
 
@@ -34,6 +37,7 @@ export function sampleClip(clip: ModelClip, frame: number, out: Pose): void {
   rot.fill(0);
   for (let i = 3; i < rot.length; i += 4) rot[i] = 1;
   pos.fill(0);
+  out.scl.fill(1);
   out.morph.fill(0);
   const f = clip.loop ? ((frame % clip.frames) + clip.frames) % clip.frames : Math.min(Math.max(frame, 0), clip.frames);
   for (const t of clip.tracks) {
@@ -56,10 +60,11 @@ export function sampleClip(clip: ModelClip, frame: number, out: Pose): void {
       [x, y, z, w] = [x * n, y * n, z * n, w * n];
       rot[o] = x; rot[o + 1] = y; rot[o + 2] = z; rot[o + 3] = w;
     } else if (t.kind === 'morph') {
-      if (t.bone < 4) out.morph[t.bone] = (v[lo] + (v[hi] - v[lo]) * k) * (t.scale / 32767);
-    } else if (t.kind === 'pos') { // (a scale's track is its plan's to read)
+      if (t.bone < MORPHS_MOST) out.morph[t.bone] = (v[lo] + (v[hi] - v[lo]) * k) * (t.scale / 32767);
+    } else { // an offset, or a bone's own swell (2026-12-12: read before, played by nothing)
       const [a, b, o, s] = [lo * 3, hi * 3, t.bone * 3, t.scale / 32767];
-      for (let c = 0; c < 3; c++) pos[o + c] = (v[a + c] + (v[b + c] - v[a + c]) * k) * s;
+      const into = t.kind === 'pos' ? pos : out.scl;
+      for (let c = 0; c < 3; c++) into[o + c] = (v[a + c] + (v[b + c] - v[a + c]) * k) * s;
     }
   }
 }
@@ -76,7 +81,8 @@ export function mixPose(a: Pose, b: Pose, t: number, out: Pose): void {
     ro[o] = x * n; ro[o + 1] = y * n; ro[o + 2] = z * n; ro[o + 3] = w * n;
   }
   for (let i = 0; i < out.pos.length; i++) out.pos[i] = a.pos[i] + (b.pos[i] - a.pos[i]) * t;
-  for (let i = 0; i < 4; i++) out.morph[i] = a.morph[i] + (b.morph[i] - a.morph[i]) * t;
+  for (let i = 0; i < out.scl.length; i++) out.scl[i] = a.scl[i] + (b.scl[i] - a.scl[i]) * t;
+  for (let i = 0; i < MORPHS_MOST; i++) out.morph[i] = a.morph[i] + (b.morph[i] - a.morph[i]) * t;
 }
 
 /** Lays a reaction over a pose: what `layer` has turned each bone from `from` (the pose the reaction began in), `weight` of it, onto `onto`;
@@ -102,16 +108,28 @@ export function layPose(onto: Pose, from: Pose, layer: Pose, weight: number, onl
     o[i + 2] = w * dz + x * dy - y * dx + z * dw;
     o[i + 3] = w * dw - x * dx - y * dy - z * dz;
   }
-  for (let i = 0; i < onto.pos.length; i++) if (!only || only[Math.floor(i / 3)]) onto.pos[i] += (layer.pos[i] - from.pos[i]) * weight;
+  for (let i = 0; i < onto.pos.length; i++) {
+    if (only && !only[Math.floor(i / 3)]) continue;
+    onto.pos[i] += (layer.pos[i] - from.pos[i]) * weight;
+    onto.scl[i] += (layer.scl[i] - from.scl[i]) * weight;
+  }
   if (only) return;
-  for (let i = 0; i < 4; i++) onto.morph[i] += (layer.morph[i] - from.morph[i]) * weight;
+  for (let i = 0; i < MORPHS_MOST; i++) onto.morph[i] += (layer.morph[i] - from.morph[i]) * weight;
 }
 
 export interface Placement { x: number; y: number; z: number; yaw: number; scale: number }
 
-/** Scratch for one model's bones: their world rotations and joints, reused by every instance. */
-export interface PoseScratch { wq: Float32Array; wp: Float32Array }
-export const createScratch = (bones: number): PoseScratch => ({ wq: new Float32Array(bones * 4), wp: new Float32Array(bones * 3) });
+/** Scratch for one model's bones: their world rotations, joints and own swells, reused by every instance. */
+export interface PoseScratch { wq: Float32Array; wp: Float32Array; ws: Float32Array }
+export const createScratch = (bones: number): PoseScratch => ({ wq: new Float32Array(bones * 4), wp: new Float32Array(bones * 3), ws: new Float32Array(bones * 3).fill(1) });
+
+/** Whether any clip of `model` swells a bone (a track of kind `scale`): its rows then carry SKIN_BONE.swollen texels a bone. */
+const swollen = new WeakMap<CreatureModel, boolean>();
+export function swells(model: CreatureModel): boolean {
+  let v = swollen.get(model);
+  if (v === undefined) swollen.set(model, (v = [...model.clips.values()].some((c) => c.tracks.some((t) => t.kind === 'scale'))));
+  return v;
+}
 
 /** What a chain's bone carries between frames: where its tip is and how fast it goes (world); and its garments' cloth (modelDrape.ts). */
 export interface ChainState { tip: Float32Array; vel: Float32Array; live: boolean; phase: number; drape: DrapeState }
@@ -162,7 +180,8 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
       chainAt++;
     }
     wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
-    writeBone(out, at + i * 12, wq, r, wp[t], wp[t + 1], wp[t + 2], b.at, s0);
+    s.ws[t] = pose.scl[t]; s.ws[t + 1] = pose.scl[t + 1]; s.ws[t + 2] = pose.scl[t + 2];
+    writeBone(out, at + i * 12, wq, r, wp[t], wp[t + 1], wp[t + 2], b.at, s0, s.ws, t);
   }
   if (chains && model.drapes.length) drapeBones(model, s, out, at, place, chains.drape, dt, time, chains.phase);
   if (chains) chains.live = true;
@@ -290,12 +309,20 @@ function restDir(model: CreatureModel, bone: number): [number, number, number] {
  * shader's dual quaternions lose nothing to a far corner of the world), and the body's size.
  */
 export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placement, out: Float32Array, at: number): void {
-  const { wq, wp } = s;
+  const { wq, wp, ws } = s;
+  const step = (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain) * 4;
   model.bones.forEach((b, i) => {
     const [qx, qy, qz, qw] = [wq[i * 4], wq[i * 4 + 1], wq[i * 4 + 2], wq[i * 4 + 3]];
     const [ax, ay, az] = [b.at[0] * place.scale, b.at[1] * place.scale, b.at[2] * place.scale];
     const [cx, cy, cz] = [qy * az - qz * ay + qw * ax, qz * ax - qx * az + qw * ay, qx * ay - qy * ax + qw * az]; // q x a + w a
-    const o = at + i * 8;
+    const o = at + i * step;
+    if (step > 8) { // its own swell, and where that swell leaves its joint (shaders/skin.ts SKIN_SCALES)
+      for (let c = 0; c < 3; c++) {
+        out[o + 8 + c] = ws[i * 3 + c];
+        out[o + 12 + c] = (1 - ws[i * 3 + c]) * b.at[c];
+      }
+      out[o + 11] = out[o + 15] = 0;
+    }
     out[o] = qx; out[o + 1] = qy; out[o + 2] = qz; out[o + 3] = qw;
     out[o + 4] = wp[i * 3] - place.x - (ax + 2 * (qy * cz - qz * cy));
     out[o + 5] = wp[i * 3 + 1] - place.y - (ay + 2 * (qz * cx - qx * cz));

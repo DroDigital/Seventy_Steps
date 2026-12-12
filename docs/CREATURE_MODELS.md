@@ -291,7 +291,12 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
 - Triangles: 2,500–6,000 for a standard enemy, 8,000–20,000 for a horror, up to 30,000 for a colossus. Two lighter
   levels of detail each. (Amended 2026-12-05, the author: the headroom is used, not left: about 14,000 for a horror and
   5,000 for a jointed standard enemy, the more where the light catches.)
-- Skeletons: up to 64 bones for a standard enemy and 128 for a horror, four weights a vertex.
+- Skeletons: up to 128 bones for a standard enemy and 256 for a horror or a colossus (64 and 128 until 2026-12-12, raised by the
+  author for every creature: 256 is the most a vertex's byte of a bone index names), four weights a vertex.
+- Raised for every creature (2026-12-12, the author): where a limit of the format, the shader or a tool stands between a tale and its
+  body, it is raised for every creature rather than the body bent, and logged in docs/DECISIONS.md. Raised that day: the bones above;
+  a bone's own swell (a clip's `scale` track) played by the game, for the shapes a bone's turn cannot make; sixteen morphs at once
+  (four until then), the first four on the vertex and the rest from a texture; 64 parts a body (`SKIN_PARTS`, 20 until then).
 - Textures: 256 px for a standard enemy, 1024 px for a horror (512 until 2026-12-05, the author), two pages for a
   colossus. Build them from CC0 scans, the
   painted frames projected on, and detail painted in code (veins, gills, sores, barnacles, stitching, wet and dry).
@@ -465,6 +470,10 @@ clip by `tools/creatures/selfhit.py`, at the build and in `check.py`, and every 
   frame with volumes drawn, a dismemberment, in moonlight and in lantern light; and a short video of each attack and of
   the death.
 - `npm run check` passes; `npm run audit` passes for what changed.
+- The cost a frame of what the format carries, measured when a limit is raised (2026-12-12): posing a body of 256 bones on the CPU
+  (its clip sampled, its bones and its row written) about 76 µs a frame, 84 µs with every bone swelling and sixteen morphs, against
+  38 µs at 128 bones; a swelling body reads two more texels a bone weight in the vertex stage and each morph past the fourth one more.
+- Tripo (2026-12-12, the author): up to five generations a creature from the same prompt, the best kept; past five, ask the author.
 
 ### §14 WHO DECIDES, AND CANDOUR
 - You decide and log: the technical means, the sources, how a kept blow is staged.
@@ -503,16 +512,16 @@ rest pose.
 |---|---|---|
 | `plan` | jointed, winged, limbed, serpent, soft, swarm, colossus or form | jointed (the ghoul, the reanimated corpse, the cultist, the troglodyte) |
 | `height`, `radius` | the capsule it was built to (data/bodies.ts; a test compares them) | yes |
-| `bones[]` | name, parent, rest translation, rotation, scale; at most 64 (128 for a horror) | yes |
+| `bones[]` | name, parent, rest translation, rotation, scale; at most 128 (256 for a horror or a colossus; 64 and 128 until 2026-12-12) | yes |
 | `anchors[]` | a named point on a bone: eyes, muzzle, palms, hooves; later a bolt's origin (§9) | yes |
 | `parts[]` | a named set of bones with capsules: what performs a blow, what is struck, where it severs (§9, §11) | names and capsules written, unread |
 | `lods[]` | three meshes: position int16 in the box, normal int8, uv uint16, occlusion uint8, four bone indices and four weights uint8, part uint8; indices uint16 | yes |
 | `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page |
 | `skins{}` | which pages a variant wears (`base`, `eldritch`): same mesh, same clips | yes |
 | `clips[]` | name, frames at 60 Hz, loop, `stride` (metres a cycle, or radians for a turn), markers, and tracks | yes |
-| a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation; a morph's weight (2026-12-03, the Being: kind `morph`, its `bone` the morph's index) |
+| a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation; a morph's weight (2026-12-03, the Being: kind `morph`, its `bone` the morph's index); a bone's own swell (2026-12-12, kind `scale`: about its joint along its rest axes, not handed to its children; a body that has one carries four texels a bone, `SKIN_SCALES`; `tools/creatures/scales.py`) |
 | `chains[]` | bones that never rest: a tail, a tentacle, a rag, a slack jaw; stiffness, damping, weight and an idle sway, solved in the game each frame over the clip | yes (the ghoul's rags) |
-| `morphs[]` | soft bodies: sparse vertex offsets, weighted by a clip's `morph:<name>` tracks; four at once in the shader | yes (the Being from Beyond, 2026-12-03: for each morph and level the vertices it moves and their offsets, int16 of a scale, `tools/creatures/morphs.py` and `render/models/modelMorphs.ts`; a row's weights in its state's texel 15, added before the skinning under `SKIN_MORPHS`, the first run on by the shader's own quiver, `SOFT_QUIVER`) |
+| `morphs[]` | soft bodies: sparse vertex offsets, weighted by a clip's `morph:<name>` tracks; sixteen at once in the shader (four until 2026-12-12: the first four on the vertex, the rest from the batch's `uMorphs` texture, `SKIN_MORPHS_MORE`) | yes (the Being from Beyond, 2026-12-03: for each morph and level the vertices it moves and their offsets, int16 of a scale, `tools/creatures/morphs.py` and `render/models/modelMorphs.ts`; a row's weights in its state's texel 15 (texels 26–29 since 2026-12-12), added before the skinning under `SKIN_MORPHS`, the first run on by the shader's own quiver, `SOFT_QUIVER`) |
 | `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
 | `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | yes (the rats, 2026-12-03: `count`, `spread`, `length`, `lead`, `slots` of place, heap and phase; `render/models/modelSwarm.ts`) |
 | `form` | the bodiless: no mesh (`lods` empty), a list of layers with the same skeleton, clips and markers, so its blows keep their timing: `ribbons` (strips of rows of two skinned points, each with its veil and how far along; one draw for every creature of the model), `light` (cards and halos at bones, lit of themselves), `matter` (motes shed at the ribbons' tips, a budget), `distortion` (the veil's shimmer, in its own vertex stage: no full-screen pass); `formHit` beside `selfHit`, what `tools/creatures/formhit.py` found (2026-12-03) | yes (the moon-bog wraith, docs/creature_models/moon_bog_wraith.md) |
@@ -532,7 +541,7 @@ How each plan uses it:
   surface's change and the world shader's own displacement (`writhe`, already there) for what never rests.
 - **Swarm** (rats, Yig's snakes): `members`. One draw for all of them; the swarm's capsule is the simulation's, the
   members only fill it.
-- **Colossus** (Dagon, Hydra, Cthulhu): 128 bones, two pages, parts whose capsules become the hurt zones (§9), the
+- **Colossus** (Dagon, Hydra, Cthulhu): 256 bones (128 until 2026-12-12), two pages, parts whose capsules become the hurt zones (§9), the
   stoop a clip; its shadow is drawn from its lightest level of detail.
 - **Bodiless** (the wraith, the Colour, the Haunter): `form`. Made in Phase 3 with the moon-bog wraith (2026-12-03): its
   ribbons are skinned as a mesh is, by the same row of bones, through `CREATURE_FORM` in the model's shader
@@ -542,7 +551,7 @@ How each plan uses it:
 
 Drawing, for all of them: every creature of a model is one instance of one batch (an instanced mesh for each level of
 detail). Each instance has a row of a float texture: four texels of its own state (how lit, how far gone, how wrong,
-its realm tone, its place) and two texels a bone (its turn as a quaternion and where it carries the model's origin, so the
+its realm tone, its place; since 2026-12-12 a header of 32: its parts' states, its wounds, its morphs' weights) and two texels a bone (four for a body that swells a bone: its swell and where that leaves its joint) (its turn as a quaternion and where it carries the model's origin, so the
 shader places it with no other transform; since 2026-12-02 blended as dual quaternions, below). A severed piece (§11) will be the same mesh once more, with the bones it does not own collapsed.
 
 ## Measures: the world and the investigator
