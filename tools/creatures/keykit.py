@@ -117,8 +117,11 @@ def _between(keys, i, j, t, ease, period):
     return (2 * t3 - 3 * t2 + 1) * a + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * b + (t3 - t2) * m1
 
 
-def solve_clip(mod, sk, clip):
-    """Every frame's local rotations (F+1, B, 4) and offsets (F+1, B, 3), with what the solver had to say."""
+def solve_clip(mod, sk, clip, apart=False):
+    """Every frame's local rotations (F+1, B, 4) and offsets (F+1, B, 3), with what the solver had to say. A creature that opts in
+    (`CHAIN_APART`) has its chains pushed apart after its solver on every frame (chainapart.py); `apart` may hand in the pusher made."""
+    import chainapart
+    push = chainapart.of(mod, sk) if apart is False else apart
     n = clip.frames + 1
     rot = np.tile(IDENT, (n, len(sk.names), 1))
     pos = np.zeros((n, len(sk.names), 3))
@@ -126,6 +129,8 @@ def solve_clip(mod, sk, clip):
     worst = {}  # what the solver could not reach, by limb: the furthest it fell short, and when
     for f in range(n):
         r, p, said = mod.solve(sk, motion.channels(mod, clip, f))  # (with its follow-through, motion.py)
+        if push:
+            r = push.push(r, p)
         for text in said:
             limb, _, rest = text.partition(' is ')
             short = float(rest.split(' ')[0])
@@ -139,6 +144,8 @@ def solve_clip(mod, sk, clip):
         for f in range(1, n):
             if rot[f, b] @ rot[f - 1, b] < 0:
                 rot[f, b] = -rot[f, b]
+    if push:
+        push.settle(rot)
     notes |= {f'{clip.name}: {limb} is {short * 100:.1f} cm out of reach at its worst (frame {f})' for limb, (short, f) in worst.items()}
     if clip.loop:
         gap = np.abs(rot[-1] - rot[0]).max()
@@ -213,8 +220,10 @@ def bake(mod, sk, work, redo=False):
     else:
         clips = mod.clips(sk)
     out, said = [], []
+    import chainapart
+    push = chainapart.of(mod, sk)  # (made once for every clip: None unless the creature opts in)
     for c in clips:
-        rot, pos, notes = solve_clip(mod, sk, c)
+        rot, pos, notes = solve_clip(mod, sk, c, push)
         said += sorted(notes) + qa(mod, sk, c, rot, pos)
         out.append({'name': c.name, 'frames': c.frames, 'loop': c.loop, 'stride': c.stride, 'markers': c.markers, 'rot': rot, 'pos': pos})
         if getattr(mod, 'MORPHS', None):  # a soft body's surface: its morphs' weights on every frame (morphs.py)

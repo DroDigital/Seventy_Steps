@@ -2514,3 +2514,35 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   columns by a hem flared in the mesh; the author asked that it drape and swing). `robe` is her twentieth part.
 - The tale could not be read again this session: fetching it was refused twice by the session's automatic check. The sheet's
   quotations, read from hplovecraft.com, Shopizen and Wikipedia when it was written (2026-12-08 to 12-10), stand.
+
+## 2026-12-11, the self-hit pass foreseen, a few clips at a time, and chains kept apart (asked for)
+- The creature tooling lives only on the open pull request of the adversaries' models; this work branches from that branch's head and
+  its pull request is opened against it, so it carries none of that work twice.
+- Calibration was measured on the shipped models' first level of detail and clips decoded from their `.s7m` files, not on fresh
+  builds: most bodies are Tripo's and their `body.npz` is not in the repository. The decoded clips lie within half a degree and 1.4 mm
+  of a fresh solve (the Mi-Go), and the pass on them gives each record's worst within 1 mm. Faults were made by turning chain roots,
+  arms and thighs ±35 degrees in alternate clips; nothing was built, and no shipped file written.
+- Brown Jenkin was dropped from the calibration: the pass on his 16 cm, dense skin ran past six minutes a clip.
+- capcheck's capsules: the parts' hurt capsules as the build makes them; a bone with none is given its module's `CHAIN_RADIUS`, else
+  one fitted to the skin it carries (the 70th percentile, the parts' own fit); a bone that carries no skin, or a pair either of whose
+  bones carries under eight points, is left out (the Mi-Go's feelers alarmed on every clip without that). Only with no skin at hand
+  does a chain's bone take 15% of its length.
+- What a pair overlaps at rest is not counted (a capsule laid over a joint it is not two bones from), and a capsule is measured only
+  along the stretch whose skin the pass measures: between them they spared two of the Mi-Go's clear clips (17 flagged to 15) and missed nothing.
+- capcheck's trigger is half the pass's limit; its `--stop` is three times the limit for more than two frames. On five creatures every
+  clip the pass failed was flagged and deep; by pair it misses six of the cultist's 53 (fingers on his thigh). On bulky bodies (the
+  Mi-Go, the Thousand Young, the Gorgon) it flags most clear clips too, and no threshold separated those from the real ones: it stays
+  advisory, `--stop` is asked for, never the default, and the pass decides.
+- Clips are solved across the cores by forking (`solvepool.py`): a clip holds lambdas, so the workers take indices into the module's
+  own clips. `SOLVE_JOBS` caps them, like `SELFHIT_JOBS`.
+- `build.py --only` solves the named clips, and the clips they follow from or lead to (and the stagger) for the seams, measures only
+  the named, keeps the other clips' kept results, and writes nothing but the cache (no page, clips or model): a model is made whole
+  or not at all.
+- Chains kept apart turn bones only, about their joints, so lengths hold whatever the module drew them out to; 12 degrees a pass,
+  eight passes, and 60 degrees between frames (the seams' pop is 75: left room for the keys' own turn). A chain pushes off the body
+  wholly, off another chain half each. A pair overlapping at rest pushes only past that overlap: without it the Thousand Young's
+  tentacles, laid in its back, were pushed on every frame, even its rest.
+- `CHAIN_APART` is opt-in and no shipped creature opts in, so no shipped clip moves; an approved creature that opts in later changes
+  its clips and goes back to the author. The Gorgon's files are untouched: her opting in is her own pull request's.
+- No switch to push chains off each other alone: tried on the Thousand Young (scratch), it drove two tentacles into the body and the
+  pass failed two clips that were clear; with the body in the push they stayed clear.

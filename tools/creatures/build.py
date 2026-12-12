@@ -1,12 +1,14 @@
 """
 Builds a creature's model and bakes it for the game (docs/CREATURE_MODELS.md):
 
-    python3 -I tools/creatures/build.py ghoul [--grey] [--redo mesh,paint,clips] [--sheet out.png] [--module]
+    python3 -I tools/creatures/build.py ghoul [--grey] [--redo mesh,paint,clips] [--sheet out.png] [--module] [--only a,b] [--stop]
 
 clay (creatures/<id>.py) -> a dense mesh -> Blender: the triangle budget, the UVs, two lighter levels of detail -> weights and
 occlusion -> the texture pages (paint.py) -> the clips (keykit.py) -> public/creatures/models/<id>.s7m. Each stage is kept in
 tools/creatures/build/<id>/ (gitignored) and made again only when asked (`--redo`) or missing. `--grey` bakes the block-out: the
 mesh in one flat grey, for judging the silhouette in the game before any detail. Needs `pip install bpy numpy pillow scipy`.
+After the seams, capcheck.py foretells the self-hit pass on capsules (advisory; `--stop` ends the build on a deep fault). `--only
+a,b` solves and measures those clips alone, against the built mesh, keeping the others' kept results, and writes no model.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
 import numpy as np  # noqa: E402
 
 import mesh_ops  # noqa: E402
+from capfit import capsules  # noqa: E402,F401  (the parts' capsules: capfit.py, which capcheck.py and chainapart.py read too)
 import preview  # noqa: E402
 import s7m  # noqa: E402
 import sdf  # noqa: E402
@@ -143,22 +146,6 @@ def grey_page(size=16):
     return np.array([[150, 150, 146, 0]], np.uint8), np.zeros((size, size), np.uint8)
 
 
-def capsules(mod, sk, clay):
-    """A capsule about each bone's clay (Phase 2 reads them: what is struck, what strikes): bone, two ends, a radius."""
-    out = {}
-    for p in clay.prims:
-        if p.cut:
-            continue
-        a = p.a
-        b = p.b if p.b is not None else p.a
-        r = max(p.ra, p.rb) if p.kind == 'cone' else float(np.sort(p.r)[1])
-        cur = out.get(p.bone)
-        length = float(np.linalg.norm(b - a))
-        if cur is None or length + r > cur[0]:
-            out[p.bone] = (length + r, [round(float(v), 4) for v in (*a, *b, r)])
-    return {bone: v[1] for bone, v in out.items()}
-
-
 def borrows(mod, clips):
     """The moves that play another move's clip, as the creature declares them: every move of the game is keyed or named, and none is both."""
     table = dict(getattr(mod, 'BORROWS', {}))
@@ -183,6 +170,8 @@ def main():
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--alt', default='', help='another way to do a stage, to compare: mesh=..,unwrap=..,pack=..,weights=.. (mesh_alt.py); unnamed stages are done as WAYS says')
     ap.add_argument('--work', help='the folder under build/ its stages are kept in (the creature\'s id): a comparison keeps its own')
+    ap.add_argument('--only', default='', help='these clips alone (a,b): solved afresh and measured by the self-hit pass, the others\' results kept; nothing written (hitonly.py)')
+    ap.add_argument('--stop', action='store_true', help='stop before the self-hit pass if the capsules (capcheck.py) find a deep fault')
     a = ap.parse_args()
     mod = importlib.import_module(a.creature)
     work = os.path.join(HERE, 'build', a.work or a.creature)
@@ -205,6 +194,9 @@ def main():
         redo.add('paint')
     else:
         lods = load_mesh(work)
+    if a.only:  # a few clips measured, nothing made (hitonly.py)
+        import hitonly
+        return hitonly.run(mod, sk, lods, work, [n for n in a.only.split(',') if n], a.stop, log)
 
     if a.sheet:
         l0 = lods[0]
@@ -270,8 +262,12 @@ def main():
     if bad:
         print('\n'.join('  FAIL ' + line for line in bad), flush=True)
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above; tests/creatureModels.test.ts would refuse them): nothing written')
+    import capcheck  # the self-hit pass foreseen by the capsules, in seconds: advisory (it never writes the record), but `--stop` heeds it
+    cloth = tuple(getattr(mod, 'CLOTH', ()))
+    _, deep = capcheck.check(mod, sk, capsules(mod, sk, clay), lods[0], [(c['name'], c['rot'], c['pos']) for c in clips], cloth, log=log)
+    if a.stop and deep:
+        raise SystemExit(f'{mod.ID}: the capsules find deep faults in {", ".join(deep)} (above; capcheck.py): the self-hit pass is not run and nothing is written (--stop)')
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
-    cloth = tuple(getattr(mod, 'CLOTH', ()))  # the parts a limb may press (selfhit.CLOTH_DEPTH)
     hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips], cloth=cloth)
     import hitsay  # (what it found judged: a touch too brief to see is a note)
     meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth)
