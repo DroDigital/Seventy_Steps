@@ -1,46 +1,15 @@
 /**
  * The project's own rules, kept by a test and not by discipline (2026-12-08: nothing failed when a simulation file imported
- * Three.js or a file passed 300 lines, and nothing said which of the systems no test had ever loaded).
+ * Three.js, and nothing said which of the systems no test had ever loaded). 2026-12-12: the limit of 300 lines to a file was taken
+ * out at the author's word (docs/DECISIONS.md): a file is as long as its one responsibility needs.
  *
  * - Simulation code (combat, stamina, sanity, AI, registry, streaming math) must not import Three.js (CLAUDE.md, spec §0).
  *   `src/world/testScene.ts` and `src/world/arenaScene.ts` build scenes and are render code living under world/: not asked here.
- * - Files under 300 lines with one responsibility each (CLAUDE.md): the list of those already over it may only shrink.
  * - Every file of `src/systems` is loaded by some test: the list of those that are not may only shrink.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-
-/** Baked data, not code: the arenas' models, the investigator's clips and the flora, written by the tools as numbers and text. */
-const BAKED = ['src/data/models/', 'src/data/player/', 'src/data/flora/'];
-const LIMIT = 300;
-
-/** The files over the limit on 2026-12-08, each for a reason; a name may leave this list, and none may be added. */
-const OVER_LIMIT: readonly string[] = [
-  'src/core/input.ts', // the keyboard, the mouse and the pads in one frame
-  'src/data/fxTuning.ts', // the picture's numbers, one table
-  'src/data/lang/de.ts', // a language's whole table
-  'src/data/lang/en.ts',
-  'src/data/lang/es.ts',
-  'src/data/lang/fr.ts',
-  'src/data/playTuning.ts', // the settings and the journey's numbers, one table
-  'src/data/sampleLevels.ts', // every recording's measured level
-  'src/data/tuning.ts', // the game's numbers, one table
-  'src/editor/worldEditor.ts',
-  'src/main.ts', // the boot and the frame
-  'src/render/audio/gameAudio.ts',
-  'src/render/cinema.ts',
-  'src/render/creatureViews.ts',
-  'src/render/mountAutomobile.ts',
-  'src/render/poses.ts',
-  'src/render/shaders/sprite.ts',
-  'src/render/shaders/world.ts',
-  'src/systems/components.ts', // the components' types and their helpers
-  'src/systems/save.ts',
-  'src/systems/ways.ts',
-  'src/ui/mapScreen.ts',
-  'src/ui/menuKit.ts',
-];
 
 /** The files of the systems no test loaded on 2026-12-08; a name may leave this list, and none may be added. */
 const UNTESTED: readonly string[] = [
@@ -66,7 +35,6 @@ const textOf = (file: string): string => {
   if (text === undefined) read.set(file, (text = readFileSync(file, 'utf8')));
   return text;
 };
-const lines = (file: string): number => textOf(file).split('\n').length;
 
 /** The src file a relative import names, or null. */
 function resolveSpec(from: string, spec: string): string | null {
@@ -90,12 +58,6 @@ describe('the rules the code is written by (2026-12-08)', () => {
   it('no simulation or data file imports Three.js', () => {
     const guilty = src.filter((f) => /^src\/(systems|core|data)\//.test(rel(f)) && /from\s+['"]three['"]/.test(textOf(f))).map(rel);
     expect(guilty).toEqual([]);
-  });
-
-  it('no source file is over 300 lines but those already listed, and the list only shrinks', () => {
-    const over = src.map(rel).filter((f) => !BAKED.some((b) => f.startsWith(b)) && lines(f) > LIMIT).sort();
-    expect(over.filter((f) => !OVER_LIMIT.includes(f)), 'files over 300 lines that are not on the list').toEqual([]);
-    expect(OVER_LIMIT.filter((f) => !over.includes(f)), 'files on the list that are no longer over it: take them off').toEqual([]);
   });
 
   it('the fixed order of the systems in stepGame is pinned: a change to it is a change to the simulation, and must be made on purpose', () => {

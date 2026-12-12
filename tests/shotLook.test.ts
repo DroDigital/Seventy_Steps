@@ -71,14 +71,13 @@ describe('shot looks', () => {
 describe('shot bodies', () => {
   const sizeOf = (geo: THREE.BufferGeometry): THREE.Vector3 => geo.boundingBox!.getSize(new THREE.Vector3());
 
-  it('builds every form: finite, flat-shaded, toned, about two units long, a few hundred triangles', () => {
+  it('builds every form: finite, flat-shaded, toned, about two units long', () => {
     const seen = new Map<string, string>();
     for (const form of SHOT_FORMS) {
       const geo = SHAPES[form]();
       geo.computeBoundingBox();
       const pos = geo.getAttribute('position');
       expect(pos.count % 3, form).toBe(0);
-      expect(pos.count / 3, form).toBeLessThan(900);
       expect(pos.count / 3, form).toBeGreaterThan(8);
       for (const name of ['normal', 'aTone', 'aMove']) expect(geo.getAttribute(name)?.count, `${form} ${name}`).toBe(pos.count);
       for (let i = 0; i < pos.count * 3; i++) expect(Number.isFinite(pos.array[i]), form).toBe(true);

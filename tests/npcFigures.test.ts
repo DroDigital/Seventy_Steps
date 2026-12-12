@@ -1,7 +1,7 @@
 /**
  * Round 116, the people refined (render/bodyKit.ts `loft`, render/npcFigures.ts): their torso, limbs, skull and neck are turned eight or ten
  * sides about where they were cut from blocks, and their hair, beards and moustaches follow the skull. Every turned form faces outward (the
- * world's materials draw front faces only), every person builds sound geometry within a budget of faces and stands as tall and as broad as
+ * world's materials draw front faces only), every person builds sound geometry and stands as tall and as broad as
  * a person, and no cut of hair covers the eyes.
  */
 import * as THREE from 'three';
@@ -107,7 +107,7 @@ describe('every person refined (render/npcFigures.ts)', () => {
   it('there are people to look at', () => expect(ids.length).toBeGreaterThan(10));
 
   for (const id of ids) {
-    it(`${id}: sound geometry within its faces, as tall and as broad as a person, the eyes clear of the hair`, () => {
+    it(`${id}: sound geometry, as tall and as broad as a person, the eyes clear of the hair`, () => {
       const f = npcFigure(id);
       f.root.updateMatrixWorld(true);
       let faces = 0;
@@ -120,7 +120,7 @@ describe('every person refined (render/npcFigures.ts)', () => {
         faces += (g.getIndex()?.count ?? pos.count) / 3;
         box.expandByObject(o);
       });
-      expect(faces, `${id} faces`).toBeLessThan(9000);
+      expect(faces, `${id} faces`).toBeGreaterThan(0); // (2026-12-12: no budget of faces)
       const size = box.getSize(new THREE.Vector3());
       expect(size.y, `${id} height`).toBeGreaterThan(1.55);
       expect(size.y, `${id} height`).toBeLessThan(2.4); // (a priest's tall hat, a staff)

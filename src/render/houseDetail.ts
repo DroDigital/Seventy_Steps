@@ -18,7 +18,7 @@ export type HouseStyle = 'clapboard' | 'brick' | 'stone' | 'hovel';
 export const REVEAL = 0.21;
 const BRASS: Rgb = [0.62, 0.5, 0.26];
 const VOID: Rgb = [0.05, 0.05, 0.055];
-const PATCH = 0.07; // metres a patch of masonry stands proud
+const PATCH = 0.05; // metres a patch of masonry stands proud
 
 type At = (w: number, h: number, d: number, dx: number, dy: number, dz: number, c: Rgb) => THREE.BufferGeometry;
 
@@ -63,7 +63,7 @@ export function doorCase(wd: number, style: HouseStyle, leaf: Rgb, trim: Rgb, st
   return { trim: out, stone: [tileUv(box(1.45, 0.1, 0.44, 0, y0 + 0.01, wd + 0.2, scaleRgb(stone, 0.92)), 1, 1)] };
 }
 
-/** Dressed quoins up the corners of a brick or stone house, long and short by turns, but on the side a wing or a turret joins (`skip`). */
+/** Dressed quoins up the corners of a brick or stone house, long and short by turns, but on the side a wing or a turret joins (`skip`). For the material 'dressing': they stand 4.5 cm proud. */
 export function quoins(wx: number, wd: number, h: number, skip: number, stone: Rgb): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const rows = Math.max(2, Math.floor((h - 0.5) / 0.92));
@@ -80,12 +80,12 @@ export function quoins(wx: number, wd: number, h: number, skip: number, stone: R
 }
 
 /** The bands about a house: a string course between its storeys on brick and stone (where the windows leave room for one), and a frieze board under a clapboard's eaves. `floors`: its window rows' shares of its height. */
-export function courses(wx: number, wd: number, h: number, floors: readonly number[], style: HouseStyle, pitched: boolean, trim: Rgb, stone: Rgb): { trim: THREE.BufferGeometry[]; stone: THREE.BufferGeometry[] } {
-  const out = { trim: [] as THREE.BufferGeometry[], stone: [] as THREE.BufferGeometry[] };
+export function courses(wx: number, wd: number, h: number, floors: readonly number[], style: HouseStyle, pitched: boolean, trim: Rgb, stone: Rgb): { trim: THREE.BufferGeometry[]; dressing: THREE.BufferGeometry[] } {
+  const out = { trim: [] as THREE.BufferGeometry[], dressing: [] as THREE.BufferGeometry[] };
   if (style === 'brick' || style === 'stone') {
     for (let i = 0; i + 1 < floors.length; i++) {
       const [low, high] = [0.4 + h * floors[i] + 0.8, 0.4 + h * floors[i + 1] - 0.76]; // the head of the row below, the sill of the row above
-      if (high - low >= 0.2) out.stone.push(tileUv(box(wx * 2 + 0.14, 0.16, wd * 2 + 0.14, 0, (low + high) / 2, 0, stone), wx, 0.16));
+      if (high - low >= 0.2) out.dressing.push(tileUv(box(wx * 2 + 0.14, 0.16, wd * 2 + 0.14, 0, (low + high) / 2, 0, stone), wx, 0.16));
     }
   } else if (style === 'clapboard' && pitched) {
     out.trim.push(box(wx * 2 + 0.1, 0.26, wd * 2 + 0.1, 0, 0.4 + h - 0.4, 0, trim));
@@ -100,11 +100,13 @@ export const chimneyPots = (x: number, top: number, z: number, c: Rgb): THREE.Bu
 /**
  * The wear on a house's walls, by how far its town has decayed (`decay`, 0..1: the share of its dark windows boarded) and its age: on
  * clapboard, boards gone (the dark behind them) and now and then one hanging by a nail; on brick, facing fallen in ragged patches and
- * the darker brick behind; on stone, a block or two reset in another stone. Each lies on a pier between the windows of the front and
- * back, or on a side wall clear of its one window. `wall` pieces take the wall's material, `trim` the trim's.
+ * the dark mortar of its mending; on stone, a block or two reset in another stone. Each lies on a pier between the windows of the front and
+ * back, or on a side wall clear of its one window. `dressing` pieces are masonry drawn nearer than the wall they lie on (a patch stands a
+ * few centimetres proud, and nearer than 12 cm two faces of a wall's own material fight as the view turns: tests/objectView.test.ts),
+ * `trim` the trim's.
  */
-export function wear(rng: Rng, wx: number, wd: number, h: number, style: HouseStyle, decay: number, wallTint: Rgb, skip: number): { wall: THREE.BufferGeometry[]; trim: THREE.BufferGeometry[] } {
-  const out = { wall: [] as THREE.BufferGeometry[], trim: [] as THREE.BufferGeometry[] };
+export function wear(rng: Rng, wx: number, wd: number, h: number, style: HouseStyle, decay: number, wallTint: Rgb, skip: number): { dressing: THREE.BufferGeometry[]; trim: THREE.BufferGeometry[] } {
+  const out = { dressing: [] as THREE.BufferGeometry[], trim: [] as THREE.BufferGeometry[] };
   const n = Math.floor(1 + (2 + 9 * decay) * rng());
   const piers: number[] = []; // the middles of the piers between the front's window columns
   for (let x = -wx + 1.3 + 1.15; x <= wx - 1.2 - 1.0; x += 2.3) piers.push(x);
@@ -129,8 +131,12 @@ export function wear(rng: Rng, wx: number, wd: number, h: number, style: HouseSt
     } else {
       const dark = style === 'brick' ? scaleRgb(mixRgb(wallTint, [0.42, 0.3, 0.26], 0.5), 0.62) : scaleRgb(mixRgb(wallTint, [0.6, 0.62, 0.58], 0.5), rng() < 0.5 ? 0.7 : 1.18);
       const w = 0.45 + rng() * 0.4;
-      out.wall.push(tileUv(put(w, 0.5 + rng() * 0.5, 0, 0, 0, dark, 0, PATCH * 2), w, 0.6)); // (a hand proud of the wall, as the glass is: nearer, the two fight as the view turns, round 19)
-      if (rng() < 0.6) out.wall.push(tileUv(put(w * 0.6, 0.3 + rng() * 0.3, 0, -0.42, (rng() - 0.5) * 0.3, dark, 0, PATCH * 2 - 0.03), w * 0.6, 0.4)); // ragged: a second patch under the first
+      const tall = 0.5 + rng() * 0.5;
+      out.dressing.push(tileUv(put(w, tall, 0, 0, 0, dark, 0, PATCH * 2), w, 0.6));
+      if (rng() < 0.6) { // ragged: a second patch under the first, its head at the first's foot (not under it: two faces of one patch would fight)
+        const low = 0.3 + rng() * 0.3;
+        out.dressing.push(tileUv(put(w * 0.6, low, 0, -(tall + low) / 2, (rng() - 0.5) * 0.3, dark, 0, PATCH * 2), w * 0.6, 0.4));
+      }
     }
   }
   return out;

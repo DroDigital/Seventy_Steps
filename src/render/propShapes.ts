@@ -27,7 +27,7 @@ import { box, tileUv, tint } from './meshKit';
 import { cyl, join, lump, stem, topCoat } from './propKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
-export type PropMat = 'stone' | 'wood' | 'leaf' | 'foliage' | 'clapboard' | 'brick' | 'shingle' | 'glow' | 'pane' | 'trim' | 'glass' | 'rock' | 'slab' | 'cobble' | 'cloth' | 'metal' | 'bone' | 'glassware' | 'liquid' | 'mirror' | 'wax'; // 'trim': wood that stands off a wall (a house's frames, panes and door), drawn nearer than it is (round 21)
+export type PropMat = 'stone' | 'wood' | 'leaf' | 'foliage' | 'clapboard' | 'brick' | 'shingle' | 'glow' | 'pane' | 'trim' | 'dressing' | 'glass' | 'rock' | 'slab' | 'cobble' | 'cloth' | 'metal' | 'bone' | 'glassware' | 'liquid' | 'mirror' | 'wax'; // 'trim': wood that stands off a wall (a house's frames, panes and door), drawn nearer than it is (round 21); 'dressing': stone that does (2026-12-12: quoins, string courses, a mended patch)
 /** A piece that has its geometry: all but the light of a fire, which has none (round 87). */
 export type SolidPiece = Piece & { geo: THREE.BufferGeometry };
 /** The pieces of `pieces` that have geometry. */

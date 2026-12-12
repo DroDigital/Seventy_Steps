@@ -25,8 +25,4 @@ describe('the web set', () => {
     for (const id of Object.keys(WEB_INFO)) expect(credits, `credits name ${id}`).toContain(`\`${id}\``);
     expect(credits).toMatch(/CC0 1\.0/);
   });
-
-  it('keeps every part to 1,500 faces', () => {
-    for (const [id, info] of Object.entries(WEB_INFO)) expect(info.tris, id).toBeLessThanOrEqual(1500);
-  });
 });

@@ -12,6 +12,7 @@ import { REALM_LENS, applyRealmLens } from '../src/render/realmLens';
 import { allEffectsOn, computeFx } from '../src/render/fx';
 import { glossOf, grimeOf } from '../src/render/worldMaterial';
 import { box as slab } from '../src/render/meshKit';
+import { propMaterial } from '../src/render/propMeshes';
 import { darkShare, moonShare } from '../src/world/gloom';
 
 const hsv = ([r, g, b]: readonly number[]): [number, number, number] => {
@@ -133,20 +134,21 @@ describe('2026-12-12: the night shows what the world is made of', () => {
     }
     expect(quoins(8, 6, 5, 0, [1, 1, 1]).length).toBeGreaterThan(8);
     const c = courses(8, 6, 5.4, [0, 2.7], 'brick', true, [1, 1, 1], [1, 1, 1]);
-    expect(c.stone.length + c.trim.length).toBeGreaterThan(0);
+    expect(c.dressing.length + c.trim.length).toBeGreaterThan(0);
     let worn = 0;
     for (let seed = 1; seed <= 12; seed++) {
       const w = wear(createRng(seed), 8, 6, 5, 'stone', 0.8, [1, 1, 1], 0);
-      worn += w.wall.length + w.trim.length;
-      for (const g of w.wall) {
+      worn += w.dressing.length + w.trim.length;
+      for (const g of w.dressing) {
         g.computeBoundingBox();
         const b = g.boundingBox!;
         const proud = Math.max(b.max.x - 8, -b.min.x - 8, b.max.z - 6, -b.min.z - 6); // past the wall it lies on
-        expect(proud, `seed ${seed}`).toBeGreaterThanOrEqual(0.05); // nearer, a patch and its wall fight as the view turns (round 19)
+        expect(proud, `seed ${seed}`).toBeGreaterThanOrEqual(0.03); // it stands out of the wall (and is drawn nearer than it: the material 'dressing', tests/objectView.test.ts)
         expect(proud, `seed ${seed}`).toBeLessThan(0.1);
       }
     }
     expect(worn).toBeGreaterThan(0);
+    for (const wall of [false, true]) expect(propMaterial('dressing', wall).polygonOffset, 'dressed stone is drawn nearer than the wall it stands on').toBe(true);
     const count = (decay: number): number => {
       let n = 0;
       for (let seed = 1; seed <= 40; seed++) n += wear(createRng(seed), 8, 6, 5, 'clapboard', decay, [1, 1, 1], 0).trim.length;

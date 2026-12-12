@@ -7,10 +7,10 @@ Built with Claude Code, one phase per session. At the start of each session, rea
 - Write a plan of 15 lines or fewer, then execute without asking for confirmation. Stop only if blocked.
 - If something is ambiguous, pick the simplest option that fits this spec, log it as one line in `docs/DECISIONS.md`, and keep going.
 - Never echo file contents or large diffs in chat. End each phase with a summary of 10 lines or fewer, plus a git commit.
-- Make surgical edits. Never rewrite a whole file for a small change. Keep files under 300 lines with one responsibility each.
+- Make surgical edits. Never rewrite a whole file for a small change. Keep one responsibility to a file (2026-12-12: the 300-line limit was taken out).
 - Verify with `npm run check` (typecheck + tests). Read only the failing output. Never open `node_modules/` or `dist/`.
 - No asset files. Textures, sprites, meshes, and audio are all generated in code.
-- Creatures are data, not classes. A typical entity is 15–30 lines of data. Bosses get phase scripts, and those are data too.
+- Creatures are data, not classes (2026-12-12: of whatever length they need). Bosses get phase scripts, and those are data too.
 - Dependencies are limited to `three`, `typescript`, `vite`, and `vitest`. Ask before adding anything else.
 - Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile.
 
@@ -54,7 +54,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   2. Palette quantization (64 colors or fewer) with 4×4 Bayer dithering.
   3. Sanity warp: UV ripple and chromatic split, scaled by (1 − sanity/100).
 - **Non-Euclidean distortion:** sanity-driven vertex displacement is injected into all world materials, plus camera FOV "breathing" and a slight projection skew. Clamp it so combat stays readable, and expose an intensity cap in settings for accessibility.
-- **Budgets:** 60 fps on integrated GPUs, at most 150 draw calls, at most 60 active AI, and roughly 80 m view distance. The draw-call budget is measured in the running game (F3 or `?perf`, and `node tools/boss_shots.mjs --info`): no test in the Node suite has a renderer to count a frame's draws with, so it is not guarded there (2026-12-08).
+- **No budgets (2026-12-12, the author: "remove the face budgets and all other budgets and rules that hold back the game's true potential").** Nothing caps what may be authored: no limit of faces, triangles, particles, draw calls or file size on a model, a place, a figure, an effect or a recording, and no test holds one. How the game runs is measured, not presumed: the frame meter (F3 or `?perf`), the benchmark (`?bench`, docs/PERFORMANCE.md), `node tools/boss_shots.mjs --info`, and the first launch's quality ladder, which fits the picture to the computer. What the engine itself keeps stays, as tunable numbers and not as rules: the creatures awake at once (`WORLD.maxActive`), the particle pools, the crowd's thinning, the time slicer.
 
 ## 3. Core systems
 
@@ -236,4 +236,4 @@ Each phase is one session, and each ends with `npm run check` passing and a comm
 - **Phase 6: Audio & polish**
   - Procedural WebAudio: drones, stingers, and per-entity cues such as the polyps' whistling and the shoggoth's "Tekeli-li" piping.
   - Main menu and settings: FX intensity cap, sensitivity, resolution scale.
-  - Performance pass to meet the §2 budgets.
+  - Performance pass (the budgets it met were taken out of §2 on 2026-12-12).

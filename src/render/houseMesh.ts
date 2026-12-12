@@ -175,12 +175,12 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
     for (const side of [-1, 1]) body.push(tileUv(box((wx + over) * 2, 0.04, over + 0.2, 0, top - 0.22, side * (wd + (over - 0.2) / 2), wallTint), 2, 1));
   }
   const worn = wear(createRng(p.seed * 29 + 11), wx, wd, h, style, look.boarded, wallTint, addons.wing?.side ?? turretSide); // 2026-12-12: houseDetail.ts, from a stream of its own
-  body.push(...worn.wall);
+  const dress = [...worn.dressing]; // masonry a few centimetres proud of the wall: drawn nearer than it, as the trim is
   door.push(...worn.trim);
   const bands = courses(wx, wd, h, floorsOf(h), style, !flat, TRIM, dressed);
   door.push(...bands.trim);
-  stones.push(...bands.stone);
-  if (style === 'brick' || style === 'stone') stones.push(...quoins(wx, wd, h, addons.wing?.side ?? 0, dressed));
+  dress.push(...bands.dressing);
+  if (style === 'brick' || style === 'stone') dress.push(...quoins(wx, wd, h, addons.wing?.side ?? 0, dressed));
   const roofs = [roofGeo, ...add.roof.map((g) => (g.deleteAttribute('color'), g))]; // tinted with the roof below
   const gabs = [tint(tileUv(gables, 1, 1), wallTint)];
   const extras: THREE.BufferGeometry[] = [...frames, ...panes, ...door, ...add.trim];
@@ -221,6 +221,7 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
     { mat: flat ? 'stone' : 'shingle', geo: tint(mergeGeometries(roofs), roofTint) },
     { mat: 'trim', geo: tileUv(mergeGeometries(extras), 1, 1) }, // relief on the walls, drawn nearer than they are (round 21)
   ];
+  if (dress.length) pieces.push({ mat: 'dressing', geo: mergeGeometries(dress) });
   if (chimneys.length) pieces.push({ mat: 'brick', geo: mergeGeometries(chimneys), smoke });
   for (const g of glowing) pieces.push({ mat: 'pane', geo: g.geo, light: 'window', at: g.at, glass: g.glass, pane: g.pane });
   return pieces;

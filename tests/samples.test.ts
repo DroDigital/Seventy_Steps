@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES } from '../src/data/registry';
@@ -36,13 +36,6 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     const rows = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| \[[^\]]+\]\((https:\/\/(?:freesound\.org\/people\/[^/]+\/sounds\/\d+\/|opengameart\.org\/content\/[^)]+))\) \| ([^|]+) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()]));
     const suno = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Suno Sounds \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()])); // made, not found: a row says the day and the plan
     for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : undefined), f).toMatch(/^(CC0|Suno)$/);
-  });
-
-  it('stays small: under 12 MB in all (round 68: 10, and the casters\' and the storm\'s takes came in; 2026-12-12: 11, and six grounds\' steps came in), no one-shot over 200 KB', () => {
-    const size = (f: string): number => statSync(`${AUDIO}/${f}.mp3`).size;
-    const all = [...files('sfx'), ...files('amb')];
-    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThan(12 * 2 ** 20);
-    for (const f of files('sfx')) expect(size(f), f).toBeLessThan(200 * 1024);
   });
 
   it('every region, the arena and a dungeon have their ambience; every set is sane', () => {

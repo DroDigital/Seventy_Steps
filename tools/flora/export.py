@@ -1,5 +1,5 @@
 """Round 125, a baked plant into the game's data (render/floraKit.ts decodes it): `src/data/flora/floraIndex.ts` (each model's height, trunk,
-first fork and crown) and `floraPack.ts` (each model's bytes, base64). A model's blob, little endian:
+first fork and crown) and `floraPack.ts` (each model's bytes, base64 with its two marks spelt in letters: `text`). A model's blob, little endian:
 
   uint16 version (1), uint16 wood points, uint16 wood faces, uint16 leaf points, uint16 leaf faces, uint16 cards;
   float32 box (lo xyz, hi xyz), float32 a card's longest half-axis;
@@ -59,6 +59,13 @@ def blob(wood, leaf, cards):
     return bytes(out)
 
 
+def text(blob):
+    """A blob as one unbroken word: base64 with '/' written `_s` and '+' written `_p` (render/floraData.ts reads them back). Base64's own
+    two marks cut the text into chance words, and in a megabyte of them one now and then spells a creature's id, which the demo's leak
+    check (tools/demo/leak.ts) rightly reads as that creature shipped (2026-12-12: a rebake spelt one)."""
+    return base64.b64encode(blob).decode().replace('/', '_s').replace('+', '_p')
+
+
 def write(models, index):
     """models: {id: bytes}; index: {id: dict of numbers}. Writes the two modules."""
     os.makedirs(OUT, exist_ok=True)
@@ -66,7 +73,7 @@ def write(models, index):
     with open(os.path.join(OUT, 'floraPack.ts'), 'w') as f:
         f.write(head + 'export const FLORA_PACK: Readonly<Record<string, string>> = {\n')
         for k in sorted(models):
-            f.write(f"  '{k}': '{base64.b64encode(models[k]).decode()}',\n")
+            f.write(f"  '{k}': '{text(models[k])}',\n")
         f.write('};\n')
     with open(os.path.join(OUT, 'floraIndex.ts'), 'w') as f:
         f.write(head + '/** A model: its height, its trunk\'s radius a metre up, the height of its first fork, its crown (centre xyz, half-extents xyz), its faces. */\n')

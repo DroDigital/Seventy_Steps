@@ -3,17 +3,19 @@ conifers and bushes, and the saplings and young firs of the undergrowth, each in
 forms of round 111, drawn again from the living tree). Heights are nominal (the game fits each to its prop's height and trunk); a
 level's `length` is a share of its parent's, `absLength` of the plant's height; `down` is degrees from its parent; `count` children
 along a parent (in whorls of `whorl` for a conifer); `keep` the share of boughs that carry leaves (October has thinned them).
-`variants` of each are baked, each from its own seed.
+`variants` of each are baked, each from its own seed. 2026-12-12: `wild` (0..1) is how uneven a crown grows, a trunk's `fork` how often it
+parts into stems, where along it, into how many and how far they lean apart (grow.py); `sprigs` the finest level of twig drawn for
+holding leaves (tubes.py: a conifer's side twigs are its spray cards themselves).
 """
 
-HARD = dict(sides=[7, 5, 3, 3], minTube=0.055, tubeLevels=2, knots=0.08, flex=[0.0, 0.05, 0.13, 0.22])
-CONE = dict(sides=[7, 3, 3, 3], minTube=0.05, tubeLevels=1, knots=0.04, flex=[0.0, 0.08, 0.16, 0.22])
-BUSH = dict(sides=[5, 3, 3, 3], minTube=0.012, tubeLevels=1, knots=0.05, flex=[0.0, 0.12, 0.22, 0.3])
+HARD = dict(sides=[7, 5, 3, 3], minTube=0.055, tubeLevels=2, knots=0.08, flex=[0.0, 0.05, 0.13, 0.22], wild=0.65)
+CONE = dict(sides=[7, 3, 3, 3], minTube=0.05, tubeLevels=1, knots=0.04, flex=[0.0, 0.08, 0.16, 0.22], wild=0.25, sprigs=1)
+BUSH = dict(sides=[5, 3, 3, 3], minTube=0.012, tubeLevels=1, knots=0.05, flex=[0.0, 0.12, 0.22, 0.3], wild=0.5)
 
 SPECIES = {
     # The hardwoods (data/propLooks.ts TreeForm).
     'tree.oak': dict(HARD, variants=4, height=7.0, crown=0.62,
-        trunk=dict(length=0.55, radius=0.46, tip=0.4, segs=6, gnarl=0.09, tropism=0.05, lean=0.06, flare=0.75, lobes=5, roots=4),
+        trunk=dict(length=0.55, radius=0.46, tip=0.4, segs=6, gnarl=0.09, tropism=0.05, lean=0.06, flare=0.75, lobes=5, roots=4, fork=dict(chance=0.6, at=(0.5, 0.75), stems=(2, 3), spread=(22, 40))),
         levels=[dict(count=6, start=0.5, down=64, downVar=12, length=0.95, shape='hemispherical', ratio=0.58, tip=0.3, gnarl=0.22, tropism=0.05, step=0.9),
                 dict(count=4, start=0.25, down=44, length=0.55, shape='spherical', ratio=0.6, tip=0.25, gnarl=0.25, tropism=0.08, step=1.1),
                 dict(count=4, start=0.3, down=40, length=0.5, ratio=0.6, tip=0.3, gnarl=0.3, tropism=0.12, step=0.6)],
@@ -21,27 +23,27 @@ SPECIES = {
                 dict(cell='broad', on=(2,), per=1.0, from_=0.5, size=(0.95, 1.3), spread=0.3, keep=0.7),
                 dict(cell='bare', on=(2,), per=0.6, size=(1.0, 1.4), keep=0.3, slots='twig', along=0.9, lift=0.05)]),
     'tree.maple': dict(HARD, variants=4, height=7.5, crown=0.66,
-        trunk=dict(length=0.62, radius=0.42, tip=0.35, segs=6, gnarl=0.06, tropism=0.08, flare=0.5, lobes=5, roots=3),
+        trunk=dict(length=0.62, radius=0.42, tip=0.35, segs=6, gnarl=0.06, tropism=0.08, flare=0.5, lobes=5, roots=3, fork=dict(chance=0.55, at=(0.45, 0.7), stems=(2, 3), spread=(18, 32))),
         levels=[dict(count=6, start=0.42, down=42, downVar=10, length=0.8, shape='spherical', ratio=0.55, tip=0.3, gnarl=0.15, tropism=0.08, step=1.0),
                 dict(count=4, start=0.3, down=42, length=0.55, ratio=0.6, tip=0.25, gnarl=0.2, tropism=0.1, step=1.2),
                 dict(count=4, start=0.3, down=38, length=0.5, ratio=0.6, tip=0.3, gnarl=0.25, tropism=0.1, step=0.6)],
         leaves=[dict(cell='maple', on=(3,), per=2.0, size=(1.0, 1.35), spread=0.25, keep=0.92),
                 dict(cell='maple', on=(2,), per=0.9, from_=0.6, size=(0.95, 1.25), spread=0.3, keep=0.8)]),
     'tree.elm': dict(HARD, variants=4, height=8.0, crown=0.68,
-        trunk=dict(length=0.42, radius=0.56, tip=0.5, segs=5, gnarl=0.05, tropism=0.1, flare=0.6, lobes=4, roots=3),
+        trunk=dict(length=0.42, radius=0.56, tip=0.5, segs=5, gnarl=0.05, tropism=0.1, flare=0.6, lobes=4, roots=3, fork=dict(chance=0.4, at=(0.7, 0.88), stems=(2, 3), spread=(14, 24))),
         levels=[dict(count=5, start=0.85, down=26, downVar=8, length=1.45, shape='cylindrical', ratio=0.62, tip=0.25, gnarl=0.12, tropism=0.06, droopTip=-0.35, step=1.5),
                 dict(count=4, start=0.45, down=48, length=0.42, ratio=0.6, tip=0.25, gnarl=0.2, tropism=-0.05, droopTip=-0.2, step=1.2),
                 dict(count=3, start=0.3, down=45, length=0.6, ratio=0.6, tip=0.3, gnarl=0.25, tropism=-0.15, step=0.6)],
         leaves=[dict(cell='small', on=(3,), per=2.4, size=(1.05, 1.45), spread=0.3, keep=0.88, lift=-0.25),
                 dict(cell='broad', on=(2,), per=1.1, from_=0.4, size=(1.0, 1.35), spread=0.3, keep=0.75, lift=-0.1)]),
     'tree.birch': dict(HARD, variants=4, height=7.5, crown=0.7, bark='birch', minTube=0.03,
-        trunk=dict(length=0.88, radius=0.34, tip=0.2, segs=8, gnarl=0.05, tropism=0.06, flare=0.3, lobes=4, roots=2),
+        trunk=dict(length=0.88, radius=0.34, tip=0.2, segs=8, gnarl=0.05, tropism=0.06, flare=0.3, lobes=4, roots=2, fork=dict(chance=0.45, at=(0.36, 0.55), stems=(2, 2), spread=(10, 18))),
         levels=[dict(count=16, start=0.32, down=48, downVar=10, length=0.36, shape='tapered', ratio=0.5, tip=0.3, gnarl=0.14, tropism=0.06, droopTip=-0.2, step=1.2),
                 dict(count=4, start=0.3, down=50, length=0.55, ratio=0.6, tip=0.3, gnarl=0.2, tropism=-0.12, droopTip=-0.4, step=0.6)],
         leaves=[dict(cell='small', on=(2,), per=2.8, size=(0.85, 1.15), spread=0.2, keep=0.88, lift=-0.25),
                 dict(cell='small', on=(1,), per=1.2, from_=0.45, size=(0.8, 1.05), spread=0.25, keep=0.8, lift=-0.2)]),
-    'tree.dead': dict(HARD, variants=4, height=7.0, crown=0.6, tubeLevels=3, minTube=0.022,
-        trunk=dict(length=0.72, radius=0.44, tip=0.3, segs=7, gnarl=0.12, tropism=0.04, lean=0.08, flare=0.7, lobes=5, roots=4),
+    'tree.dead': dict(HARD, wild=0.9, variants=4, height=7.0, crown=0.6, tubeLevels=3, minTube=0.022,
+        trunk=dict(length=0.72, radius=0.44, tip=0.3, segs=7, gnarl=0.12, tropism=0.04, lean=0.08, flare=0.7, lobes=5, roots=4, fork=dict(chance=0.6, at=(0.45, 0.75), stems=(2, 2), spread=(20, 38))),
         levels=[dict(count=5, start=0.38, down=52, downVar=14, length=0.62, shape='spherical', ratio=0.55, tip=0.25, gnarl=0.3, tropism=0.05, step=0.8),
                 dict(count=3, start=0.3, down=42, length=0.55, ratio=0.6, tip=0.25, gnarl=0.35, tropism=0.04, step=0.7),
                 dict(count=3, start=0.3, down=40, length=0.5, ratio=0.55, tip=0.3, gnarl=0.35, tropism=0.06, step=0.5)],
@@ -55,24 +57,24 @@ SPECIES = {
                 dict(cell='small', on=(1,), per=1.0, from_=0.5, size=(1.0, 1.3), spread=0.3, keep=0.8, lift=0.25),
                 dict(mode='hang', cell='strand', on=(2,), per=2.6, from_=0.35, length=(2.0, 3.8), size=(0.6, 0.95), keep=0.95, opacity=0.35),
                 dict(mode='hang', cell='strand', on=(1,), per=1.2, from_=0.6, length=(2.4, 4.2), size=(0.6, 0.9), keep=0.9, opacity=0.35)]),
-    'tree.swamp': dict(HARD, variants=4, height=7.0, crown=0.6, knots=0.12,
-        trunk=dict(length=0.7, radius=0.42, tip=0.4, segs=7, gnarl=0.15, tropism=0.02, lean=0.16, flare=1.3, lobes=4, roots=6),
+    'tree.swamp': dict(HARD, wild=0.85, variants=4, height=7.0, crown=0.6, knots=0.12,
+        trunk=dict(length=0.7, radius=0.42, tip=0.4, segs=7, gnarl=0.15, tropism=0.02, lean=0.16, flare=1.3, lobes=4, roots=6, fork=dict(chance=0.45, at=(0.5, 0.75), stems=(2, 2), spread=(18, 34))),
         levels=[dict(count=7, start=0.4, down=66, downVar=15, length=0.6, maxLength=0.45, shape='spherical', ratio=0.5, tip=0.25, gnarl=0.3, tropism=0.0, step=1.0),
                 dict(count=3, start=0.3, down=50, length=0.55, ratio=0.55, tip=0.3, gnarl=0.35, tropism=-0.05, step=0.6)],
         leaves=[dict(mode='hang', cell='moss', on=(1, 2), per=3.4, from_=0.2, length=(1.0, 2.6), size=(0.55, 0.85), keep=0.95, slots='moss', opacity=0.3),
                 dict(cell='broad', on=(2,), per=1.4, size=(0.85, 1.2), spread=0.25, keep=0.5, slots='dry')]),
-    'tree.blasted': dict(HARD, variants=3, height=5.0, crown=0.7, bark='grey', tubeLevels=2, minTube=0.02,
+    'tree.blasted': dict(HARD, wild=0, variants=3, height=5.0, crown=0.7, bark='grey', tubeLevels=2, minTube=0.02,
         trunk=dict(length=0.85, radius=0.36, tip=0.62, segs=5, gnarl=0.07, tropism=0.05, lean=0.08, flare=0.7, lobes=5, roots=4),
         levels=[dict(count=7, start=0.97, whorl=7, down=14, downVar=8, length=0.12, shape='cylindrical', ratio=0.32, tip=0.05, gnarl=0.1, step=0.3),  # the splinters where it snapped
                 dict(count=0, start=0.5, down=30, length=0.3)],
         extra=dict(stubs=3),
         leaves=[]),
-    'tree.fungal': dict(HARD, variants=3, height=6.0, bark='stalk', tubeLevels=0, knots=0.05, tipLen=0.0,
+    'tree.fungal': dict(HARD, wild=0, variants=3, height=6.0, bark='stalk', tubeLevels=0, knots=0.05, tipLen=0.0,
         trunk=dict(length=0.78, radius=0.3, tip=0.75, segs=6, gnarl=0.07, tropism=0.02, lean=0.12, flare=0.6, lobes=7, roots=0),
         levels=[], caps=dict(tiers=(2, 3), radius=(0.32, 0.42), drop=0.5),
         leaves=[]),
     'tree.sinew': dict(HARD, variants=4, height=6.5, crown=0.6, knots=0.16,
-        trunk=dict(length=0.78, radius=0.34, tip=0.35, segs=9, gnarl=0.14, tropism=0.04, twist=0.9, flare=1.0, lobes=4, roots=5),
+        trunk=dict(length=0.78, radius=0.34, tip=0.35, segs=9, gnarl=0.14, tropism=0.04, twist=0.9, flare=1.0, lobes=4, roots=5, fork=dict(chance=0.4, at=(0.5, 0.75), stems=(2, 2), spread=(14, 26))),
         levels=[dict(count=6, start=0.5, down=74, downVar=12, length=0.5, shape='spherical', ratio=0.5, tip=0.2, gnarl=0.25, tropism=0.05, droopTip=-0.9, step=0.6),
                 dict(count=2, start=0.5, down=60, length=0.45, ratio=0.5, tip=0.2, gnarl=0.3, droopTip=-0.6, step=0.5)],
         leaves=[dict(mode='hang', cell='growth', on=(1, 2), per=2.0, from_=0.5, length=(0.8, 1.7), size=(0.5, 0.75), keep=0.85, slots='growth', opacity=0.4),
@@ -97,7 +99,7 @@ SPECIES = {
         leaves=[dict(mode='spray', cell='fir', on=(1,), per=3.4, from_=0.08, size=(1.3, 1.85), slots='needle', droop=-0.42, roll=(0.35, 1.2), aspect=0.8),
                 dict(mode='spray', cell='fir', on=(2,), per=1.4, from_=0.2, size=(0.9, 1.25), slots='needle', droop=-0.35, roll=(0.4, 1.25))]),
     'pine.windswept': dict(CONE, variants=3, height=8.0, tubeLevels=2, minTube=0.03,
-        trunk=dict(length=0.88, radius=0.3, tip=0.12, segs=7, gnarl=0.1, tropism=0.02, lean=0.32, leeward=True, flare=0.6, lobes=4, roots=4),
+        trunk=dict(length=0.88, radius=0.3, tip=0.12, segs=7, gnarl=0.1, tropism=0.02, lean=0.32, leeward=True, flare=0.6, lobes=4, roots=4, fork=dict(chance=0.35, at=(0.4, 0.6), stems=(2, 2), spread=(12, 22))),
         levels=[dict(count=11, start=0.4, down=82, downVar=10, length=0.42, shape='inverse', ratio=0.45, tip=0.2, gnarl=0.2, tropism=0.04, lee=1.1, step=0.7),
                 dict(count=3, start=0.3, down=45, length=0.4, ratio=0.5, tip=0.3, gnarl=0.25, tropism=0.1, step=0.6)],
         leaves=[dict(cell='pine', on=(2,), per=1.6, size=(0.8, 1.15), spread=0.15, slots='needle', lift=0.6, along=0.4),
@@ -141,7 +143,7 @@ SPECIES = {
         trunk=dict(length=0.05, radius=0.05, tip=0.8, segs=1, flare=0.0, roots=0),
         levels=[dict(count=5, start=0.0, down=22, downVar=10, absLength=1.3, shape='cylindrical', ratio=0.85, tip=0.15, gnarl=0.25, tropism=0.05, droopTip=-0.9, step=0.2)],
         leaves=[dict(mode='hang', cell='growth', on=(1,), per=2.0, from_=0.4, length=(0.3, 0.55), size=(0.25, 0.4), slots='growth', opacity=0.4)]),
-    'bush.fungus': dict(BUSH, variants=3, height=0.9, bark='stalk', tubeLevels=1, minTube=0.01, sides=[5, 5, 3, 3], knots=0.06, tipLen=0.0,  # a crowd of pale toadstools under no sun
+    'bush.fungus': dict(BUSH, wild=0, variants=3, height=0.9, bark='stalk', tubeLevels=1, minTube=0.01, sides=[5, 5, 3, 3], knots=0.06, tipLen=0.0,  # a crowd of pale toadstools under no sun
         trunk=dict(length=0.03, radius=0.06, tip=0.9, segs=1, flare=0.0, roots=0),
         levels=[dict(count=5, start=0.0, down=26, downVar=12, absLength=0.85, shape='cylindrical', ratio=0.85, tip=0.75, gnarl=0.14, tropism=0.06, step=0.35)],
         caps=dict(on=1, radius=(0.2, 0.34)), leaves=[]),
