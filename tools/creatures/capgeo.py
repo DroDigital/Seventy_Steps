@@ -67,6 +67,7 @@ def closest(p1, q1, p2, q2):
         t = np.clip(t, 0.0, 1.0)
         s = np.where(a <= EPS, 0.0, s)
         t = np.where(a <= EPS, np.where(e > EPS, np.clip(f / np.where(e > EPS, e, 1.0), 0.0, 1.0), 0.0), t)
+        s = np.where((e <= EPS) & (a > EPS), np.clip(-c / np.where(a > EPS, a, 1.0), 0.0, 1.0), s)  # the second a point (a clay ball)
     c1 = p1 + d1 * s[..., None]
     c2 = p2 + d2 * t[..., None]
     return s, t, c1, c2, np.linalg.norm(c1 - c2, axis=-1)

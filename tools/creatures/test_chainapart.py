@@ -138,5 +138,18 @@ class TwoRopes(unittest.TestCase):
                 self.assertTrue(np.allclose(rot[f, sk.index(name)], q))
 
 
+
+class Nearest(unittest.TestCase):
+    def test_a_segment_against_a_point_is_measured_to_its_nearest_point(self):
+        p, q = np.array([0.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])
+        ball = np.array([0.0, 0.5, 0.0])
+        s, t, c1, c2, d = capgeo.closest(p, q, ball, ball)
+        self.assertAlmostEqual(float(d), 0.0)
+        self.assertAlmostEqual(float(s), 0.5)
+        s, t, c1, c2, d = capgeo.closest(ball, ball, p, q)
+        self.assertAlmostEqual(float(d), 0.0)
+        self.assertAlmostEqual(float(t), 0.5)
+
+
 if __name__ == '__main__':
     unittest.main()

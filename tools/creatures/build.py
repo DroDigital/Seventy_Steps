@@ -179,6 +179,8 @@ def main():
     redo = set(a.redo.split(',')) if a.redo else set()
     if 'all' in redo:
         redo = {'mesh', 'paint', 'clips'}
+    if mod.PLAN == 'form' and (a.only or a.stop):  # formhit.py measures a form, whole; a full form build writes its model
+        raise SystemExit(f'{a.creature} is a form: --only and --stop are for skinned bodies (formbuild.py measures and writes a form whole)')
     if mod.PLAN == 'form':  # the bodiless: no mesh, its layers (formbuild.py)
         import formbuild
         a.redo_set = redo
