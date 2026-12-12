@@ -207,7 +207,9 @@ describe('what reports a light', () => {
     windows.forEach((s, i) => {
       const g = glass[i];
       expect(s.kind).toBe('window');
-      expect(Math.hypot(s.x - g.x, s.y - g.y, s.z - g.z)).toBeCloseTo(0.52, 4); // turned with the house, as its glass was
+      const off = Math.hypot(s.x - g.x, s.y - g.y, s.z - g.z); // turned with the house, as its glass was: 0.52 m out from the wall's face, and the glass is set back in the wall by its reveal now (2026-12-12: render/houseDetail.ts `glassDepth`)
+      expect(off).toBeGreaterThan(0.52 - 1e-4);
+      expect(off).toBeLessThan(0.52 + 0.3);
       expect(Math.hypot(s.x - home.x, s.z - home.z)).toBeGreaterThan(Math.hypot(g.x - home.x, g.z - home.z)); // outside, not in the wall
     });
   });
@@ -226,5 +228,5 @@ describe('what reports a light', () => {
       expect(dressed.length - spots.length, d.layout.def.id).toBe(d.decor.reduce((n, p) => n + lightsOf(p), 0)); // and the boss room's braziers (round 13) and the lit pieces of its set (round 62: a hall's candles and lamps; round 122: the Cavern of Flame's rift, a fire and its three tongues)
     }
     expect(total).toBeGreaterThan(10);
-  }, 20_000); // every legacy dungeon built whole: seconds, more when the suite runs in parallel
+  }, 60_000); // every legacy dungeon built whole, twice: 15 s alone, more when the suite runs in parallel (2026-12-12: CI took 21 s of the 20 it had; the build itself measured the same before and after the day's work, 7.7 s a pass)
 });

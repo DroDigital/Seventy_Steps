@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH, FOOT_RINGS } from '../data/groundSkin';
-import { FX, LANTERN, LIGHT, LIGHTING, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
+import { FX, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
 import { BODY_LIGHT } from '../data/bodyLight';
 import { NIGHT } from '../systems/clock';
 import type { FxParams } from './fx';
@@ -35,6 +35,9 @@ export const worldUniforms = {
   uAmbient: { value: v3(LIGHT.ambient) },
   uHemi: { value: new THREE.Vector2(LIGHTING.ground, LIGHTING.sky) }, // the ambient on a surface facing down and facing up (round 39: it was one flat share for all)
   uSheen: { value: new THREE.Vector2(LIGHTING.sheen.stone, LIGHTING.sheen.power) }, // damp stone catches the lights in a streak: strength, tightness
+  uFill: { value: new THREE.Vector3(...MATERIAL.fill) }, // 2026-12-12: the moon's fill on every face (shaders/material.ts; render/nightFx.ts takes it away under a roof)
+  uLeafGlow: { value: new THREE.Vector3() }, // the light a realm's leaves and grass give of themselves (data/looks.ts `leaf`; render/realmLook.ts)
+  uSoak: { value: 0 }, // the realm's standing damp (render/realmLook.ts eases it; data MATERIAL.soak)
   uGlowPos: { value: new THREE.Vector3() },
   uGlowColor: { value: v3(ANOMALY.magenta).multiplyScalar(LIGHT.glowIntensity) },
   uGlowRange: { value: LIGHT.glowRange },
@@ -143,6 +146,9 @@ export interface WorldMaterialOptions {
   coat?: boolean; // takes the realm's coat (snow, sand, brine, soot: data/coats.ts); by default what is a prop of stone, wood or cloth does (`coatable`), and the ground, the living, the lit and the glass do not
   surface?: 'glass' | 'liquid' | 'wax' | 'mirror'; // what the face is made of when not stone (shaders/surfaces.ts; round 79)
   neutralCloth?: boolean; // this use of the neutral cloth texture represents metal, wax, or other non-fabric
+  gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
+  grime?: readonly [streaks: number, moss: number]; // its weathering; by default its texture's, MATERIAL.grime, on what the realm's coat may lie on
+  roadWear?: readonly [number, number, number, number]; // a road's wear, where `texture2` is one (MATERIAL.roads)
   nearFade?: boolean; // a freestanding thing: dithered away right before the lens (NEAR_FADE; 2026-11-03). Never the ground, a dungeon's shell, a body or glass
   vertexSnap?: boolean; // Snap by default. Connected surfaces and thin architectural trim need consistent projected depth.
 }
@@ -151,6 +157,20 @@ export interface WorldMaterialOptions {
 export function coatable(o: WorldMaterialOptions): boolean {
   const vary = o.vary ?? 0;
   return !!o.vertexColors && vary > 0 && vary < 0.9 && !o.emissive && !o.character && !o.shore && !o.panes && !o.surface && (o.opacity ?? 1) >= 1 && o.texture !== 'grass' && o.texture !== 'flesh' && o.texture !== 'water';
+}
+
+/** A material's highlight: its own, or its texture's; a body takes only leather's, and what is lit of itself, clear or alive none. */
+export function glossOf(o: WorldMaterialOptions): readonly [number, number, number] {
+  if (o.gloss) return o.gloss;
+  if (o.emissive || o.surface || o.foliage || (o.opacity ?? 1) < 1 || o.panes) return [0, 1, 0];
+  if (o.texture === 'cloth' && o.neutralCloth && !o.character) return MATERIAL.gloss.metal;
+  if (o.character && o.texture !== 'hide') return [0, 1, 0];
+  return MATERIAL.gloss[o.texture] ?? [0, 1, 0];
+}
+
+/** A material's weathering: its own, or its texture's where it is a thing that stands out in the weather (what the realm's coat may lie on, and a dungeon's shell not). */
+export function grimeOf(o: WorldMaterialOptions): readonly [number, number] {
+  return o.grime ?? (coatable(o) ? (MATERIAL.grime[o.texture] ?? [0, 0]) : [0, 0]);
 }
 
 const textures = new Map<string, THREE.DataTexture>();
@@ -225,6 +245,9 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uBodyScale: { value: o.bodyScale ?? 1 },
       uGhost: { value: 0 },
       uCoatOn: { value: (o.coat ?? coatable(o)) ? 1 : 0 },
+      uGloss: { value: new THREE.Vector3(...glossOf(o)) },
+      uGrime: { value: new THREE.Vector2(...grimeOf(o)) },
+      uRoad: { value: new THREE.Vector4(...(o.roadWear ?? [0, 0, 0, 0])) },
       uNearOn: { value: o.nearFade && !o.character && (o.opacity ?? 1) >= 1 && !o.surface ? 1 : 0 },
     },
     vertexShader: WORLD_VERT,

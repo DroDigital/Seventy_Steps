@@ -10,10 +10,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
-import type { DungeonKit, KitTexture } from '../data/kits';
+import type { DungeonKit } from '../data/kits';
 import { getRegion } from '../data/regions';
-import { DUNGEON, DUNGEON_LIGHT } from '../data/tuning';
-import { kitOfRoom, type RoomLayout } from '../world/dungeonKit';
+import { DUNGEON } from '../data/tuning';
+import { floorRange, kitOfRoom, roomAt, type RoomLayout } from '../world/dungeonKit';
 import { torchStops } from './sconces';
 import { markStairLights } from './stairLights';
 import { propJob } from './propMeshes';
@@ -24,8 +24,13 @@ import { dungeonShell } from './dungeonShell';
 import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
-import { floorInlay, parquetUv, type FloorArt, type InlayKind } from './floorInlay';
-import { BARE_REACH, motifPieces, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
+import { floorInlay, parquetUv, type InlayKind } from './floorInlay';
+import { BARE_REACH, motifPieces, NICHE, nicheStops, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
+import { piercedBox, type Opening } from './wallOpenings';
+import { nicheThing } from './nicheThings';
+import { nichedByTale, nicheStock, nicheThingOf, type NicheStock } from '../data/nicheThings';
+import { createRng } from '../core/rng';
+import { roomKitId } from '../data/kits';
 import { grateGeometry } from './grateShape';
 import type { ArenaPlace, Dungeon } from '../world/placements';
 import { box, tileUv, tint, worldUv } from './meshKit';
@@ -34,7 +39,8 @@ import { ruinWall } from './ruinWall';
 import type { LightSpot } from './worldLights';
 import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorches';
 import { crowdedTorch } from './torchSpacing';
-import { createWorldMaterial } from './worldMaterial';
+import { material, type Group } from './siteMaterials';
+export type { Group } from './siteMaterials';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
 const WOOD: Rgb = [0.75, 0.7, 0.62];
@@ -43,36 +49,8 @@ const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
 type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'shine' | 'faint' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
-type SiteTexture = KitTexture | FloorArt | 'cloth';
-/** A material group. The `+` suffix brings attached detail forward at depth ties. */
-export type Group = KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow'}+`;
 type Origin = { x: number; z: number };
-/** Organic surfaces blend rotated copies. A fixed pattern can blend shifted copies where its joints stay aligned. */
-const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
-const PATTERN_OFFSETS: Partial<Record<SiteTexture, readonly [number, number]>> = {
-  plaster: [3 / 8, 3 / 16], // three laths up
-  brick: [3 / 8, 6 / 16], // whole bricks and an even number of courses to keep the running bond
-  tile: [3 / 8, 3 / 8], // whole tiles with matching checker colours
-};
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
-const materials = new Map<string, THREE.ShaderMaterial>();
-const material = (group: Group): THREE.ShaderMaterial => {
-  let m = materials.get(group);
-  if (!m) {
-    const relief = group.endsWith('+');
-    const texture = (relief ? group.slice(0, -1) : group) as SiteTexture | 'glow' | 'faint';
-    const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
-      : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
-      : {
-        texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
-        ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }),
-      };
-    m = createWorldMaterial({ seed: 8, vertexColors: true, vertexSnap: false, ...o });
-    if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
-    materials.set(group, m);
-  }
-  return m;
-};
 /** The group of each kind in this kit. */
 function textureOf(k: Kind, kit: DungeonKit): Group {
   switch (k) {
@@ -108,7 +86,71 @@ function torches(glow: Built[], stone: THREE.BufferGeometry[], stops: number[], 
  * flame (the kit's share); and rubble at its foot. Drawn between `min` and `max`; the sconces hang along
  * `hang`, the wall cut back only where two kits meet (wallJoins.ts `drawn`), so they keep their places.
  */
-function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], motif?: WallMotif, hang: { min: V3; max: V3 } = { min, max }): Built[] {
+/**
+ * A wall of niches, truly cut (2026-12-12, asked for: "authentic wall recesses"; render/wallOpenings.ts): where a room's motif is
+ * niches, each niche is a recess cut into a face of the wall, a hand and more deep, its back the wall's own stone in shadow, framed
+ * by `wallDetail`. Null for any other wall (one too thin to cut keeps its niches as dark panels); its `geo` is null where no niche
+ * found a place. The wall's outline, its collider, is unchanged.
+ */
+function nichedWall(min: V3, max: V3, c: Rgb, kit: DungeonKit, ctx: Ctx, motif?: WallMotif): Cut | null {
+  const [w, h, d] = [max.x - min.x, max.y - min.y, max.z - min.z];
+  if (motif !== 'niches' || kit.trim !== 'masonry' || h < 2 || Math.max(w, d) < 2 || Math.min(w, d) / 2 - 0.1 < NICHE.least) return null;
+  const spots = nicheSpots(min, max, ctx);
+  const [cx, cz] = [(min.x + max.x) / 2, (min.z + max.z) / 2];
+  const cuts: Opening[] = spots.map(({ x, z, nx, nz, lo, hi, deep }) => ({ face: nz > 0 ? '+z' : nz < 0 ? '-z' : nx > 0 ? '+x' : '-x', at: nz !== 0 ? x - cx : z - cz, y: (lo + hi) / 2 + 0.02, w: NICHE.half * 2, h: hi - lo + 0.16, deep })); // (its head and foot within the frame's head and sill)
+  const geo = cuts.length ? piercedBox(w / 2, d / 2, min.y, h, cx, cz, cuts, c, { cell: 1, behind: 0, back: 0.42, reveals: false }) : null;
+  if (geo) geo.userData.niches = spots; // (the audit reads them)
+  return { geo, spots };
+}
+
+/** A niche of a cut wall: the middle of its sill on the wall's face, the way it looks, its sill and its head, and how deep it is cut. */
+export type Niche = { x: number; z: number; nx: number; nz: number; lo: number; hi: number; deep: number };
+type Cut = { geo: THREE.BufferGeometry | null; spots: Niche[] };
+
+/**
+ * Where a wall's niches are cut (2026-12-12): along each of its faces that looks into a room and is long enough (the inward long face
+ * of an outer wall; both long faces of a wall between rooms; any face of a block that fills a cross-shaped room's corner), at
+ * `nicheStops`, each standing on the floor before its own face: a wall's foot may lie metres under a raised room's floor, and a
+ * stair's flank runs behind its steps, so a niche measured from the wall's foot was buried in the floor or half behind a flight. None
+ * where no room is before the face or it is a room of another motif, where the floor is not level across the niche (a stair), over a
+ * void, where the wall is not tall enough over that floor, or where something built stands against the face.
+ */
+export function nicheSpots(min: V3, max: V3, ctx: Ctx): Niche[] {
+  const [w, d] = [max.x - min.x, max.z - min.z];
+  const [cx, cz] = [(min.x + max.x) / 2, (min.z + max.z) / 2];
+  const longX = w >= d;
+  const inner = ctx.inner(longX);
+  const faces: [number, number][] = inner !== 0 ? [longX ? [0, Math.sign(inner)] : [Math.sign(inner), 0]] : [[0, 1], [0, -1], [1, 0], [-1, 0]];
+  const out: Niche[] = [];
+  for (const [nx, nz] of faces) {
+    const [len, thick] = nz !== 0 ? [w, d] : [d, w];
+    const deep = Math.min(NICHE.most, thick / 2 - 0.1);
+    if (deep < NICHE.least) continue;
+    const at = (t: number, off: number): [number, number] => (nz !== 0 ? [cx + t, cz + nz * (thick / 2 + off)] : [cx + nx * (thick / 2 + off), cz + t]);
+    for (const t of nicheStops(len)) {
+      const before = [-NICHE.half, 0, NICHE.half].map((dt) => at(t + dt, 0.45));
+      if (before.some(([x, z]) => ctx.void?.(x, z) || ctx.niched?.(x, z) === false)) continue;
+      const floors = before.map(([x, z]) => ctx.floor(x, z, NaN));
+      const floor = Math.max(...floors);
+      if (!(floor - Math.min(...floors) < 0.1)) continue; // no room there, or a flight of steps
+      const [lo, hi] = [floor + NICHE.sill, Math.min(max.y - 0.4, floor + NICHE.head)];
+      if (lo < min.y + 0.3 || hi - lo < NICHE.tall) continue;
+      const clear = (y: number, dt: number): boolean => {
+        const [x, z] = at(t + dt, 0.2);
+        return !ctx.buried(x, y, z);
+      };
+      if (![lo + 0.2, hi - 0.2].every((y) => [-0.5, 0, 0.5].every((dt) => clear(y, dt)))) continue;
+      const [x, z] = at(t, 0);
+      out.push({ x, z, nx, nz, lo, hi, deep });
+    }
+  }
+  return out;
+}
+
+/** What a wall's builder knows of its place: the torches' context, and what its room's niches hold (data/nicheThings.ts). */
+type Ctx = WallContext & { stock?: NicheStock; niched?: (x: number, z: number) => boolean }; // (`niched`: whether the room at a point is one of niches: a wall between two rooms is cut only on that room's side)
+
+function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], motif?: WallMotif, hang: { min: V3; max: V3 } = { min, max }, cut?: Cut): Built[] {
   const [w, h, d] = [max.x - min.x, max.y - min.y, max.z - min.z];
   if (h < 2 || Math.max(w, d) < 2) return [];
   const alongX = w >= d;
@@ -135,9 +177,27 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const g = box(alongX ? l : t, hh, alongX ? t : l, 0, 0, 0, scaleRgb(mc, tone));
     return worldUv((alongX ? g.rotateZ(angle) : g.rotateX(angle)).translate(x, y, z), at);
   };
-  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt })); // (the motif's shades drawn out: in the gloom a tenth was not seen)
+  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, cut: !!cut }));
+  if (cut) { // 2026-12-12: each niche framed in its own face, its jambs, head and sill the recess's reveals, and what stands in it, wholly within the recess (render/nicheThings.ts)
+    const rng = createRng(seed * 17 + 3);
+    for (const { x, z, nx, nz, lo, hi, deep } of cut.spots) {
+      const piece = (l: number, proud: number, hh: number, y: number, dt: number, tone: number): THREE.BufferGeometry => { // a stone `l` along the face, from 2 cm behind the recess's back to `proud` of the face
+        const [t, a] = [deep + proud + 0.02, (proud - deep - 0.02) / 2];
+        const [px, pz] = [x + nx * a + (nz !== 0 ? dt : 0), z + nz * a + (nz !== 0 ? 0 : dt)];
+        return tint(worldUv(box(nz !== 0 ? l : t, hh, nz !== 0 ? t : l, px, y, pz, c), at), scaleRgb(c, 1 - (1 - tone) * 1.8));
+      };
+      stone.push(piece(0.18, 0.13, hi - lo + 0.2, (lo + hi) / 2, -0.62, 0.9), piece(0.18, 0.13, hi - lo + 0.2, (lo + hi) / 2, 0.62, 0.9), piece(1.44, 0.15, 0.2, hi + 0.1, 0, 0.86), piece(1.3, 0.15, 0.12, lo - 0.06, 0, 0.86));
+      if (!ctx.stock) continue;
+      const turn = nz !== 0 ? (nz > 0 ? 0 : Math.PI) : (nx * Math.PI) / 2;
+      for (const g of nicheThing(nicheThingOf(ctx.stock, rng()), rng, c, deep)) stone.push(g.rotateY(turn).translate(x, lo, z));
+    }
+  } // (the motif's shades drawn out: in the gloom a tenth was not seen)
   const run = wallRun(hang.min, hang.max, min.y + 0.3);
-  torches(glow, stone, torchStops(run.len, kit.flames), run, ctx, placed, walls);
+  const byNiche = (x: number, z: number): boolean => !!cut?.spots.some((n) => { // no torch hangs across a niche: it moves aside
+    const [out, side] = [(x - n.x) * n.nx + (z - n.z) * n.nz, (x - n.x) * n.nz + (z - n.z) * n.nx];
+    return out > -0.2 && out < 1.5 && Math.abs(side) < 1.3;
+  });
+  torches(glow, stone, torchStops(run.len, kit.flames), run, cut?.spots.length ? { ...ctx, kindles: (x, y, z) => !!ctx.kindles?.(x, y, z) || byNiche(x, z) } : ctx, placed, walls);
   for (let k = 0; k < Math.floor(len / 3); k++) { // rubble fallen from it
     const r = 0.12 + ((seed * (k + 3)) % 7) * 0.03;
     const t = -len / 2 + ((seed * (k + 1) * 37) % 100) / 100 * len;
@@ -207,7 +267,7 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
   return [rim, lip, ...walls, water];
 }
 
-function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
+function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
   if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room)];
   if (p.shape === 'cyl') {
     if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
@@ -237,7 +297,10 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: WallCon
         { kind: 'wall', geo: ruinWall(p.min, p.max, c, at) },
         ...wallDetail(p.min, { ...p.max, y: p.min.y + Math.min(h, 3.4) }, c, { ...kit, trim: 'none' }, at, ctx, placed, walls, undefined, hang as BoxPart),
       ];
-      return [{ kind: 'wall', geo: worldUv(box(w, h, d, x, y, z, c, 1), at) }, ...wallDetail(p.min, p.max, c, kit, at, ctx, placed, walls, motif, hang as BoxPart)];
+      {
+        const niched = nichedWall(p.min, p.max, c, kit, ctx, motif);
+        return [{ kind: 'wall', geo: worldUv(niched?.geo ?? box(w, h, d, x, y, z, c, 1), at) }, ...wallDetail(p.min, p.max, c, kit, at, ctx, placed, walls, motif, hang as BoxPart, niched ?? undefined)];
+      }
     default:
       return [{ kind: 'wall', geo: worldUv(box(w, h, d, x, y, z, c, 1), at) }];
   }
@@ -259,6 +322,11 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const seen = drawn(d.parts); // the walls' overlapping ends are cut back for rendering
   const kits = d.layout.rooms.map((r) => kitOfRoom(d.layout, r));
   const hung = drawn(d.parts, (i, j) => kits[d.parts[i].room] !== kits[d.parts[j].room]); // what the torches hang along: their places as they were
+  const motifs = d.layout.rooms.map((r, i): WallMotif => (nichedByTale(d.layout.def.id, r.def.id) && kits[i].trim === 'masonry' ? 'niches' : wallMotifOf(d.layout.def.id, i, kits[i].trim))); // (2026-11-27: each room its own; 2026-12-12: some niched by their tale, data/nicheThings.ts)
+  const niched = (x: number, z: number): boolean => {
+    const r = roomAt(d.layout, x, z);
+    return !!r && motifs[r.index] === 'niches' && kits[r.index].trim === 'masonry';
+  };
   const solids = d.parts.filter((q) => q.solid && q.look !== 'ceiling'); // what a torch must not hang inside
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms
@@ -267,9 +335,9 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
     const { part, index } = seen[k];
     const room = d.layout.rooms[part.room];
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
-    const ctx = wallContext(d.layout, hung[k].part, solids, kindles);
+    const ctx: Ctx = { ...wallContext(d.layout, hung[k].part, solids, kindles), stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched };
     const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
-    for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, wallMotifOf(d.layout.def.id, part.room, kit.trim), hung[k].part)) {
+    for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[k].part)) {
       if (geo) {
         geo.userData.part = index; // which of the dungeon's parts it is (the depth audit names its finds by it)
         add(textureOf(kind, kit), geo);

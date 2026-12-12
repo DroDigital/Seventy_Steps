@@ -16,13 +16,13 @@ import type * as THREE from 'three';
  * dungeons': no back of a face first (a hole: the underside of a roof's eaves was open sky, a rock's
  * seam was torn along its length), and no face of another look within 12 cm before or behind
  * another's. What stands off a wall (a house's frames, glass and door) is drawn nearer than it is
- * (the materials 'trim' and 'pane'), so it is set apart. The smallest props (headstones, fire pits,
+ * (the materials 'trim', 'pane' and 'dressing'), so it is set apart. The smallest props (headstones, fire pits,
  * bushes, rails) hold details finer than that, and the roofs of stone houses a hollow lid, and stand
  * outside this.
  */
 const SMALL: ReadonlySet<string> = new Set(['grave', 'firepit', 'bush', 'fence', 'altar']);
 const STYLES: readonly HouseStyle[] = ['clapboard', 'brick', 'hovel'];
-const RELIEF: ReadonlySet<string> = new Set(['trim', 'pane']);
+const RELIEF: ReadonlySet<string> = new Set(['trim', 'pane', 'dressing']); // (2026-12-12: 'dressing', the dressed stone that stands off a wall, drawn nearer as they are; tests/materialLook.test.ts holds that it is)
 /**
  * Round 125: what grows is leaf cards cut out of the atlas, drawn from both sides and crossing one another and the boughs that hold them,
  * as a crown's clumps always did: it is not a surface this audit can hold. And a library tree's bark is one mesh whose boughs leave their

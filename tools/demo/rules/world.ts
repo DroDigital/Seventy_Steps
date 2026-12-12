@@ -41,6 +41,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/weatherSkins.ts', decl: 'SKINS', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'STREAKS', shape: 'properties', keep: regions },
   { file: 'src/data/coats.ts', decl: 'COATS', shape: 'properties', keep: regions },
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['roads'], shape: 'properties', keep: regions }, // (2026-12-12: each realm's road wear and standing damp)
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['soak'], shape: 'properties', keep: regions },
   { file: 'src/data/coldBreath.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
@@ -77,6 +79,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/kits.ts', decl: 'KITS', shape: 'properties', keep: kept('kits') },
   { file: 'src/data/acoustics.ts', decl: 'KIT_SPACE', shape: 'properties', keep: kept('kits') },
   { file: 'src/data/dungeonAmbience.ts', decl: 'KIT_AMBIENCE', shape: 'properties', keep: kept('kits') }, // (round 124: each roofed kit's own sound)
+  { file: 'src/data/nicheThings.ts', decl: 'NICHE_STOCK', shape: 'properties', keep: kept('kits') }, // (2026-12-12: what each kit's cut niches hold)
+  { file: 'src/data/nicheThings.ts', decl: 'NICHED_ROOMS', shape: 'properties', keep: dungeons }, // (and the rooms niched by their tale)
   { file: 'src/data/dungeonAmbience.ts', decl: 'DUNGEON_ACCENTS', shape: 'properties', keep: dungeons }, // (and what a dungeon's tale adds to it)
   { file: 'src/data/doors.ts', decl: 'DOOR_LOOKS', shape: 'properties', keep: kept('kits') },
   // the realms' lists and tables the demo does not keep: a realm's own entry, or a realm named in a list

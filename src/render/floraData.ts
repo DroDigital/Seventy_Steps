@@ -127,7 +127,7 @@ export function floraModel(id: string): FloraModel | null {
   const text = pack?.[id];
   const info = FLORA_INDEX[id];
   if (!text || !info) return null;
-  const bytes = Uint8Array.from(atob(text), (ch) => ch.charCodeAt(0));
+  const bytes = Uint8Array.from(atob(text.replace(/_p/g, '+').replace(/_s/g, '/')), (ch) => ch.charCodeAt(0)); // (the pack spells base64's two marks in letters, so no stretch of it reads as a word: tools/flora/export.py)
   const view = new DataView(bytes.buffer);
   const [, nw, nwt, nl, nlt, nc] = Array.from({ length: 6 }, (_, i) => view.getUint16(i * 2, true));
   const f = Array.from({ length: 7 }, (_, i) => view.getFloat32(12 + i * 4, true));

@@ -85,12 +85,12 @@ def tube(m, b, sides, slot, flex, spec, salt):
         for s in range(sides):
             m.tris.append((a[s], c[s + 1], c[s]))  # wound counter-clockwise seen from outside
             m.tris.append((a[s], a[s + 1], c[s + 1]))
-    if b.level > 0:  # a bough's foot closed, inside its parent: a parent of few sides is narrow across its flats, and an open foot showed through
+    if b.parent is not None or b.level > 0:  # a bough's foot closed, inside its parent (a parted trunk's stems and the roots too): a parent of few sides is narrow across its flats, and an open foot showed through
         foot = m.add(b.pts[0] - fr[0][0] * b.radii[0] * 0.5, (0.0, 0.0), slot(b.pts[0], 0.0, 0.0) if callable(slot) else slot, reach_at(b, 0.0, flex), b.phase)
         first = rings[0]
         for s in range(sides):
             m.tris.append((first[s], foot, first[s + 1]))
-    point = spec.get('tipLen', 2.5)  # how far past its end a branch's tip is drawn to a point (a capped stalk ends flush under its cap)
+    point = b.tip_len if b.tip_len is not None else spec.get('tipLen', 2.5)  # how far past its end a branch's tip is drawn to a point (a capped stalk ends flush under its cap)
     tip = b.pts[-1] + fr[-1][0] * b.radii[-1] * point
     end = m.add(tip, (0.0, along + b.radii[-1] * point), slot(tip, 0.0, along) if callable(slot) else slot, reach_at(b, 1.0, flex), b.phase)
     last = rings[-1]
@@ -118,21 +118,76 @@ def roots(trunk, spec, rng):
     return out
 
 
-def bark(trunk, spec, rng):
-    """The bark of a skeleton: one Mesh of every branch thick enough for a tube, and the roots."""
-    m = Mesh()
+BEND = 0.06  # metres: a sprig whose middle lies farther than this off its chord has a ring there, so its leaves stay on it
+
+
+def sprig(m, b, slot, flex, least):
+    """A twig too fine for a tube, drawn all the same because leaves hang on it (2026-12-12: no leaf in the air): three sides from its foot
+    through its middle to a point at its tip, no thinner than `least`, which a low-resolution picture can still show."""
+    pr = b.parent.point(b.at)[2] if b.parent is not None else b.radii[0]
+    r0 = min(max(b.radii[0], least), max(pr * 0.9, b.radii[0]))
+    sag = (b.point(0.5)[0] - (b.pts[0] + b.pts[-1]) * 0.5).length  # how far its middle lies off the straight line from foot to tip
+    ts = (0.0, 0.5) if sag > BEND else (0.0,)  # (a twig is one spike, three faces, unless it bends enough to carry its leaves off a straight one)
+    first = None
+    prev = None
+    side = None
+    for t in ts:
+        p, d, _ = b.point(t)
+        side = perpendicular(d) if side is None else (side - d * side.dot(d)).normalized()
+        bi = d.cross(side).normalized()
+        r = r0 * (1 - 0.45 * t)
+        ring = []
+        for k in range(3):
+            th = k / 3 * math.tau
+            q = p + (side * math.cos(th) + bi * math.sin(th)) * r
+            ring.append(m.add(q, (k / 3 * math.tau * r, b.length * t), slot(q, th, b.length * t) if callable(slot) else slot, reach_at(b, t, flex), b.phase))
+        if prev is not None:
+            for k in range(3):
+                j = (k + 1) % 3
+                m.tris.append((prev[k], ring[j], ring[k]))
+                m.tris.append((prev[k], prev[j], ring[j]))
+        first = first or ring
+        prev = ring
+    tip = b.pts[-1]
+    end = m.add(tip, (0.0, b.length), slot(tip, 0.0, b.length) if callable(slot) else slot, reach_at(b, 1.0, flex), b.phase)
+    for k in range(3):
+        m.tris.append((prev[k], prev[(k + 1) % 3], end))
+
+
+def prepare(trunk, spec):
+    """Before the leaves are laid: each branch's reach at its foot, and which are thick enough for a tube (the rest are drawn only if leaves hang on them)."""
     flex = spec.get('flex', [0.0, 0.05, 0.12, 0.22])
-    sides = spec.get('sides', [8, 6, 4, 3])
     least = spec.get('minTube', 0.012)
     tubes = spec.get('tubeLevels', 3)
-    slot = S.bark_slot(spec)
     for b in trunk.walk():
         if b.parent is not None:
             b.reach0 = reach_at(b.parent, b.at, flex)
+        b.drawn = not (b.level > tubes or b.radii[0] < least)
+
+
+def sprigged(b, spec):
+    """Whether b, too fine for a tube, will be drawn as a sprig if leaves hang on it (its species' `sprigs`: the finest level so drawn)."""
+    return b.level <= spec.get('sprigs', 3)
+
+
+def bark(trunk, spec, rng):
+    """The bark of a skeleton: one Mesh of every branch thick enough for a tube, a sprig for each finer one that holds leaves (or holds one that does), and the roots."""
+    m = Mesh()
+    flex = spec.get('flex', [0.0, 0.05, 0.12, 0.22])
+    sides = spec.get('sides', [8, 6, 4, 3])
+    slot = S.bark_slot(spec)
+    carries = set()
+    for b in trunk.walk():
+        if b.leafed:
+            while b is not None and id(b) not in carries:
+                carries.add(id(b))
+                b = b.parent
+    least = max(0.006, spec.get('sprigMin', 0.0032) * max(p.y for b in trunk.walk() for p in b.pts))
     for i, b in enumerate(trunk.walk()):
-        if b.level > tubes or b.radii[0] < least:
-            continue
-        tube(m, b, sides[min(b.level, len(sides) - 1)], slot, flex, spec, i * 1.7 + 0.3)
+        if b.drawn:
+            tube(m, b, sides[min(b.level, len(sides) - 1)], slot, flex, spec, i * 1.7 + 0.3)
+        elif id(b) in carries and sprigged(b, spec):
+            sprig(m, b, slot, flex, least)
     for b in roots(trunk, spec, rng):
         tube(m, b, 4, S.FOOT, [0.0], spec, rng.uniform(0, 9))
     return m

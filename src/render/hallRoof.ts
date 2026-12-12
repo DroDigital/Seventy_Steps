@@ -28,7 +28,7 @@ const drop = (r: RoomLayout, u: number, v: number, top: number, len: number, w: 
   return tint(new THREE.BoxGeometry(w, len, w).translate(p.x, top - len / 2, p.z), c);
 };
 /** A flat disc facing down at height `y`. */
-const ceilingDisc = (r: RoomLayout, u: number, v: number, y: number, rad: number, c: Rgb, sides = 16): THREE.BufferGeometry => {
+const ceilingDisc = (r: RoomLayout, u: number, v: number, y: number, rad: number, c: Rgb, sides = 32): THREE.BufferGeometry => {
   const p = roomPoint(r, u, v);
   return tint(new THREE.CircleGeometry(rad, sides).rotateX(Math.PI / 2).translate(p.x, y, p.z), c);
 };
@@ -51,11 +51,11 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       out.trim.push(rib(r, Math.sin(a) * rr, Math.cos(a) * rr, Math.sin(b) * rr, Math.cos(b) * rr, top - 0.02, 0.24, 0.32, scaleRgb(c, 0.84)));
     }
     const p = roomPoint(r, 0, 0);
-    if (!all.includes('oculus')) out.trim.push(tint(new THREE.CylinderGeometry(1.7, 1.2, 0.6, 16).translate(p.x, top - 0.3, p.z), scaleRgb(c, 0.8))); // its boss, where no eye is open
+    if (!all.includes('oculus')) out.trim.push(tint(new THREE.CylinderGeometry(1.7, 1.2, 0.6, 32).translate(p.x, top - 0.3, p.z), scaleRgb(c, 0.8))); // its boss, where no eye is open
   },
   oculus({ r, top, c, glow, out }) { // the night through an eye in the roof, in a ring of stone
     const p = roomPoint(r, 0, 0);
-    out.trim.push(tint(new THREE.TorusGeometry(1.5, 0.22, 6, 16).rotateX(Math.PI / 2).translate(p.x, top - 0.24, p.z), scaleRgb(c, 0.8)));
+    out.trim.push(tint(new THREE.TorusGeometry(1.5, 0.22, 8, 32).rotateX(Math.PI / 2).translate(p.x, top - 0.24, p.z), scaleRgb(c, 0.8)));
     out.shine.push(ceilingDisc(r, 0, 0, top - 0.04, 1.4, scaleRgb(glow, 0.55)));
   },
   stars({ r, top, glow, out, rng }) {
@@ -69,7 +69,7 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
     for (const v of [-9, 9]) {
       const y = Math.max(floor + LOWEST + 0.2, top - 2.2);
       const p = roomPoint(r, 0, v);
-      out.wall.push(tint(new THREE.TorusGeometry(1.4, 0.06, 4, 16).rotateX(Math.PI / 2).translate(p.x, y, p.z), IRON));
+      out.wall.push(tint(new THREE.TorusGeometry(1.4, 0.06, 8, 32).rotateX(Math.PI / 2).translate(p.x, y, p.z), IRON));
       for (let k = 0; k < 3; k++) { // its chains up to the roof
         const a = (k / 3) * Math.PI * 2;
         out.trim.push(drop(r, Math.sin(a) * 1.3, v + Math.cos(a) * 1.3, top, top - y, 0.04, IRON));
@@ -77,7 +77,7 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       for (let k = 0; k < 10; k++) {
         const a = (k / 10) * Math.PI * 2;
         const q = roomPoint(r, Math.sin(a) * 1.4, v + Math.cos(a) * 1.4);
-        out.wall.push(tint(new THREE.CylinderGeometry(0.05, 0.05, 0.26, 5).translate(q.x, y + 0.19, q.z), WAX));
+        out.wall.push(tint(new THREE.CylinderGeometry(0.05, 0.05, 0.26, 8).translate(q.x, y + 0.19, q.z), WAX));
         out.glow.push(tint(new THREE.IcosahedronGeometry(0.05, 0).scale(1, 1.6, 1).translate(q.x, y + 0.4, q.z), scaleRgb(glow, 1.05)));
       }
     }
@@ -96,8 +96,8 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       const len = Math.min(1.8, top - floor - LOWEST - 0.4);
       out.trim.push(drop(r, u, v, top, len, 0.04, IRON));
       const p = roomPoint(r, u, v);
-      out.wall.push(tint(new THREE.CylinderGeometry(0.16, 0.24, 0.22, 8).translate(p.x, top - len - 0.11, p.z), [0.56, 0.44, 0.24]));
-      out.glow.push(tint(new THREE.IcosahedronGeometry(0.15, 1).translate(p.x, top - len - 0.32, p.z), glow));
+      out.wall.push(tint(new THREE.CylinderGeometry(0.16, 0.24, 0.22, 16).translate(p.x, top - len - 0.11, p.z), [0.56, 0.44, 0.24]));
+      out.glow.push(tint(new THREE.IcosahedronGeometry(0.15, 2).translate(p.x, top - len - 0.32, p.z), glow));
     }
   },
   pendulums({ r, top, floor, out, rng }) { // bottles on their strings, a lead pendulum in each
@@ -109,8 +109,8 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       out.trim.push(drop(r, u, v, top, len, 0.02, ROPE));
       const p = roomPoint(r, u, v);
       const y = top - len;
-      out.wall.push(tint(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 6).translate(p.x, y - 0.06, p.z), [0.2, 0.3, 0.24]), tint(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 8).translate(p.x, y - 0.27, p.z), [0.16, 0.26, 0.2]));
-      out.wall.push(tint(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 8).translate(p.x, y - 0.36, p.z), [0.42, 0.42, 0.44]));
+      out.wall.push(tint(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8).translate(p.x, y - 0.06, p.z), [0.2, 0.3, 0.24]), tint(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 16).translate(p.x, y - 0.27, p.z), [0.16, 0.26, 0.2]));
+      out.wall.push(tint(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).translate(p.x, y - 0.36, p.z), [0.42, 0.42, 0.44]));
     }
   },
   icicles({ r, top, floor, out, rng }) {
@@ -119,7 +119,7 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       const [pu, pv] = rng() > 0.5 ? [u, v] : [v, u];
       const len = Math.min(0.3 + rng() * 1.1, top - floor - LOWEST);
       const p = roomPoint(r, pu, pv);
-      out.wall.push(tint(new THREE.CylinderGeometry(0.06 + rng() * 0.05, 0.01, len, 5).translate(p.x, top - 0.65 - len / 2, p.z), [0.82, 0.88, 0.94]));
+      out.wall.push(tint(new THREE.CylinderGeometry(0.06 + rng() * 0.05, 0.01, len, 8).translate(p.x, top - 0.65 - len / 2, p.z), [0.82, 0.88, 0.94]));
     }
   },
   ropes({ r, top, floor, out, rng }) {

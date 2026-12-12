@@ -33,12 +33,12 @@ const cyl = (bottom: number, top: number, h: number, sides: number, x: number, y
   tint(tileUv(new THREE.CylinderGeometry(top, bottom, h, sides, Math.max(1, Math.ceil(h / 1.5))).translate(x, y0 + h / 2, z), Math.PI * (top + bottom), h), c);
 const cube = (w: number, h: number, d: number, x: number, y0: number, z: number, c: Rgb, yaw = 0): THREE.BufferGeometry =>
   tint(tileUv(new THREE.BoxGeometry(w, h, d, 1, Math.max(1, Math.ceil(h / 1.5)), 1).rotateY(yaw).translate(x, y0 + h / 2, z), Math.max(w, d), h), c);
-const lump = (r: number, x: number, y: number, z: number, c: Rgb, squash = 0.8): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, 0).scale(1, squash, 1).translate(x, y, z), c);
+const lump = (r: number, x: number, y: number, z: number, c: Rgb, squash = 0.8): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, 1).scale(1, squash, 1).translate(x, y, z), c);
 
 /** Each form, drawn into `o` about (x, z) from `y0` to `y1`, its collider's radius `r`, its stone `c`; `k` a number of its own, 0..1. */
 const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: number, r: number, c: Rgb, k: number) => void> = {
   round(o, x, z, y0, y1, r, c) {
-    o.wall.push(cyl(r, r * 0.88, y1 - y0 - 0.75, 7, x, y0 + 0.4, z, c), cyl(r * 1.4, r * 1.3, 0.4, 8, x, y0, z, scaleRgb(c, 0.85)), cyl(r * 1.05, r * 1.35, 0.35, 8, x, y1 - 0.35, z, scaleRgb(c, 0.9)));
+    o.wall.push(cyl(r, r * 0.88, y1 - y0 - 0.75, 16, x, y0 + 0.4, z, c), cyl(r * 1.4, r * 1.3, 0.4, 16, x, y0, z, scaleRgb(c, 0.85)), cyl(r * 1.05, r * 1.35, 0.35, 16, x, y1 - 0.35, z, scaleRgb(c, 0.9)));
   },
   square(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
@@ -47,13 +47,13 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
   },
   cluster(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
-    o.wall.push(cyl(r * 0.72, r * 0.72, h - 0.95, 8, x, y0 + 0.45, z, c));
+    o.wall.push(cyl(r * 0.72, r * 0.72, h - 0.95, 16, x, y0 + 0.45, z, c));
     for (let i = 0; i < 4; i++) {
       const a = (i + 0.5) * (Math.PI / 2);
-      o.wall.push(cyl(r * 0.36, r * 0.36, h - 0.95, 6, x + Math.cos(a) * r * 0.62, y0 + 0.45, z + Math.sin(a) * r * 0.62, c)); // (one stone with the core: faces of two tones this near would fight)
+      o.wall.push(cyl(r * 0.36, r * 0.36, h - 0.95, 12, x + Math.cos(a) * r * 0.62, y0 + 0.45, z + Math.sin(a) * r * 0.62, c)); // (one stone with the core: faces of two tones this near would fight)
     }
-    o.wall.push(cyl(r * 1.4, r * 1.25, 0.45, 8, x, y0, z, scaleRgb(c, 0.82)), cyl(r * 1.0, r * 1.38, 0.5, 8, x, y1 - 0.5, z, scaleRgb(c, 0.9)));
-    o.trim.push(cyl(r * 1.03, r * 1.03, 0.14, 8, x, y0 + h * 0.55, z, scaleRgb(c, 0.8))); // the shafts' ring
+    o.wall.push(cyl(r * 1.4, r * 1.25, 0.45, 16, x, y0, z, scaleRgb(c, 0.82)), cyl(r * 1.0, r * 1.38, 0.5, 16, x, y1 - 0.5, z, scaleRgb(c, 0.9)));
+    o.trim.push(cyl(r * 1.03, r * 1.03, 0.14, 16, x, y0 + h * 0.55, z, scaleRgb(c, 0.8))); // the shafts' ring
   },
   fluted(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
@@ -63,18 +63,18 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
       const a = (i / 12) * Math.PI * 2;
       o.trim.push(cube(0.07, h - 1.1, 0.07, x + Math.cos(a) * r * 0.86, y0 + 0.6, z + Math.sin(a) * r * 0.86, scaleRgb(c, 1.14), -a));
     }
-    o.wall.push(cyl(r * 1.4, r * 1.4, 0.18, 12, x, y0, z, scaleRgb(c, 0.9)), cyl(r * 1.15, r * 1.2, 0.3, 12, x, y0 + 0.18, z, scaleRgb(c, 0.95)));
-    o.wall.push(cube(r * 2.3, 0.22, r * 2.3, x, y1 - 0.22, z, scaleRgb(c, 0.96)), cyl(r * 0.9, r * 1.1, 0.3, 12, x, y1 - 0.52, z, pale)); // the abacus and the echinus
-    for (const s of [-1, 1]) o.trim.push(tint(new THREE.CylinderGeometry(0.2 * r + 0.1, 0.2 * r + 0.1, r * 2.1, 8).rotateZ(Math.PI / 2).translate(x, y1 - 0.42, z + s * r * 0.9), pale)); // the volutes
+    o.wall.push(cyl(r * 1.4, r * 1.4, 0.18, 24, x, y0, z, scaleRgb(c, 0.9)), cyl(r * 1.15, r * 1.2, 0.3, 24, x, y0 + 0.18, z, scaleRgb(c, 0.95)));
+    o.wall.push(cube(r * 2.3, 0.22, r * 2.3, x, y1 - 0.22, z, scaleRgb(c, 0.96)), cyl(r * 0.9, r * 1.1, 0.3, 24, x, y1 - 0.52, z, pale)); // the abacus and the echinus
+    for (const s of [-1, 1]) o.trim.push(tint(new THREE.CylinderGeometry(0.2 * r + 0.1, 0.2 * r + 0.1, r * 2.1, 16).rotateZ(Math.PI / 2).translate(x, y1 - 0.42, z + s * r * 0.9), pale)); // the volutes
   },
   fivefold(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
     const [b, m] = [y0 + 0.4, (h - 0.85) / 2]; // (the shaft between its base and its capital, not on into them: round 108's audit)
-    o.wall.push(cyl(r * 0.55, r * 0.55, h - 0.85, 10, x, b, z, c));
+    o.wall.push(cyl(r * 0.55, r * 0.55, h - 0.85, 20, x, b, z, c));
     for (let i = 0; i < 5; i++) { // five lobes, swelling at the middle like the Old Ones' barrels
       const a = (i / 5) * Math.PI * 2;
       const [lx, lz] = [x + Math.cos(a) * r * 0.5, z + Math.sin(a) * r * 0.5];
-      o.wall.push(cyl(r * 0.3, r * 0.45, m, 6, lx, b, lz, scaleRgb(c, 0.96)), cyl(r * 0.45, r * 0.3, m, 6, lx, b + m, lz, scaleRgb(c, 0.96)));
+      o.wall.push(cyl(r * 0.3, r * 0.45, m, 12, lx, b, lz, scaleRgb(c, 0.96)), cyl(r * 0.45, r * 0.3, m, 12, lx, b + m, lz, scaleRgb(c, 0.96)));
     }
     for (const t of [0.22, 0.5, 0.78]) o.trim.push(cyl(r * 0.92, r * 0.92, 0.12, 5, x, y0 + h * t, z, scaleRgb(c, 0.8)));
     o.wall.push(cyl(r * 1.3, r * 1.05, 0.4, 5, x, y0, z, scaleRgb(c, 0.85)), cyl(r * 0.9, r * 1.3, 0.45, 5, x, y1 - 0.45, z, scaleRgb(c, 0.9)));
@@ -101,19 +101,19 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
   },
   mast(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
-    o.wall.push(cyl(r * 1.25, r * 1.15, 0.3, 8, x, y0, z, scaleRgb(c, 0.8)));
-    o.wood.push(cyl(r * 0.78, r * 0.68, h - 0.3, 10, x, y0 + 0.3, z, WOOD));
+    o.wall.push(cyl(r * 1.25, r * 1.15, 0.3, 16, x, y0, z, scaleRgb(c, 0.8)));
+    o.wood.push(cyl(r * 0.78, r * 0.68, h - 0.3, 16, x, y0 + 0.3, z, WOOD));
     for (let y = y0 + 0.9; y < y1 - 0.4; y += 1.3) {
       const t = (y - y0) / h;
-      o.trim.push(cyl(r * (0.82 - 0.1 * t), r * (0.82 - 0.1 * t), 0.1, 10, x, y, z, IRON)); // its iron hoops
+      o.trim.push(cyl(r * (0.82 - 0.1 * t), r * (0.82 - 0.1 * t), 0.1, 16, x, y, z, IRON)); // its iron hoops
     }
     o.wood.push(cube(r * 2.4, 0.22, 0.28, x, y1 - 0.9, z, scaleRgb(WOOD, 0.85))); // a spar across it
   },
   pipe(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
-    o.wall.push(cube(r * 1.8, 0.2, r * 1.8, x, y0, z, scaleRgb(c, 0.75)), cyl(r * 0.55, r * 0.55, h - 0.45, 10, x, y0 + 0.2, z, IRON));
-    for (let y = y0 + 1.2; y < y1 - 0.3; y += 1.5) o.trim.push(cyl(r * 0.78, r * 0.78, 0.12, 10, x, y, z, scaleRgb(IRON, 1.2))); // flanges
-    o.trim.push(tint(new THREE.TorusGeometry(r * 0.7, 0.04, 4, 10).rotateX(Math.PI / 2).translate(x, y0 + 1.5, z), scaleRgb(IRON, 1.4))); // a valve's wheel
+    o.wall.push(cube(r * 1.8, 0.2, r * 1.8, x, y0, z, scaleRgb(c, 0.75)), cyl(r * 0.55, r * 0.55, h - 0.45, 16, x, y0 + 0.2, z, IRON));
+    for (let y = y0 + 1.2; y < y1 - 0.3; y += 1.5) o.trim.push(cyl(r * 0.78, r * 0.78, 0.12, 16, x, y, z, scaleRgb(IRON, 1.2))); // flanges
+    o.trim.push(tint(new THREE.TorusGeometry(r * 0.7, 0.04, 4, 20).rotateX(Math.PI / 2).translate(x, y0 + 1.5, z), scaleRgb(IRON, 1.4))); // a valve's wheel
     o.wall.push(cube(r * 1.7, 0.25, r * 1.7, x, y1 - 0.25, z, scaleRgb(IRON, 1.1)));
   },
   brick(o, x, z, y0, y1, r, c) {
@@ -131,15 +131,15 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
   stalagmite(o, x, z, y0, y1, r, c, k) {
     const top = y1 + 0.6; // the ceiling, or as high again under the sky
     const mid = y0 + (top - y0) * (0.45 + 0.15 * k);
-    o.wall.push(cyl(r * 1.12, r * 0.42, mid - y0, 7, x, y0, z, scaleRgb(c, 0.86)), cyl(r * 0.42, r * 1.1, top - mid, 7, x, mid, z, scaleRgb(c, 0.94)));
+    o.wall.push(cyl(r * 1.12, r * 0.42, mid - y0, 14, x, y0, z, scaleRgb(c, 0.86)), cyl(r * 0.42, r * 1.1, top - mid, 14, x, mid, z, scaleRgb(c, 0.94)));
     for (let i = 0; i < 4; i++) {
       const a = i * 1.6 + k * 5;
-      o.wall.push(cyl(r * 0.26, 0.03, 0.5 + 0.3 * ((i * 7 + k * 10) % 3), 5, x + Math.cos(a) * r * 1.3, y0, z + Math.sin(a) * r * 1.3, scaleRgb(c, 0.8)));
+      o.wall.push(cyl(r * 0.26, 0.03, 0.5 + 0.3 * ((i * 7 + k * 10) % 3), 10, x + Math.cos(a) * r * 1.3, y0, z + Math.sin(a) * r * 1.3, scaleRgb(c, 0.8)));
     }
   },
   coral(o, x, z, y0, y1, r, c, k) {
     const h = y1 - y0;
-    o.wall.push(cyl(r * 1.05, r * 0.8, h, 7, x, y0, z, scaleRgb(c, 0.9)));
+    o.wall.push(cyl(r * 1.05, r * 0.8, h, 14, x, y0, z, scaleRgb(c, 0.9)));
     for (let i = 0; i < 9; i++) { // barnacled lumps and the polyps that glow among them
       const a = i * 2.39 + k * 6;
       const y = y0 + 0.3 + ((i * 0.37 + k) % 1) * (h - 0.6);
@@ -149,15 +149,15 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
   },
   bones(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
-    o.wall.push(cyl(r * 0.78, r * 0.78, h - 0.7, 8, x, y0 + 0.35, z, scaleRgb(c, 0.7)));
+    o.wall.push(cyl(r * 0.78, r * 0.78, h - 0.7, 16, x, y0 + 0.35, z, scaleRgb(c, 0.7)));
     for (let y = y0 + 0.35, row = 0; y < y1 - 0.3; y += 0.62, row++) { // a drum of skulls, row on row, their long bones between
       for (let i = 0; i < 8; i++) {
         const a = ((i + (row % 2) * 0.5) / 8) * Math.PI * 2;
         o.wall.push(lump(r * 0.21, x + Math.cos(a) * r * 0.8, y, z + Math.sin(a) * r * 0.8, BONE, 0.95));
       }
-      o.trim.push(cyl(r * 0.84, r * 0.84, 0.07, 8, x, y + 0.24, z, scaleRgb(BONE, 0.85)));
+      o.trim.push(cyl(r * 0.84, r * 0.84, 0.07, 16, x, y + 0.24, z, scaleRgb(BONE, 0.85)));
     }
-    o.wall.push(cyl(r * 1.3, r * 1.2, 0.35, 8, x, y0, z, scaleRgb(c, 0.75)), cyl(r * 1.0, r * 1.3, 0.35, 8, x, y1 - 0.35, z, scaleRgb(c, 0.8)));
+    o.wall.push(cyl(r * 1.3, r * 1.2, 0.35, 16, x, y0, z, scaleRgb(c, 0.75)), cyl(r * 1.0, r * 1.3, 0.35, 16, x, y1 - 0.35, z, scaleRgb(c, 0.8)));
   },
   basalt(o, x, z, y0, y1, r, c, k) {
     const h = y1 - y0;
@@ -172,23 +172,23 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
   onyx(o, x, z, y0, y1, r, c) {
     const h = y1 - y0;
     const black = mixDark(c);
-    o.wall.push(cyl(r * 0.9, r * 0.84, h - 0.8, 8, x, y0 + 0.4, z, black), cyl(r * 1.35, r * 1.3, 0.4, 8, x, y0, z, scaleRgb(black, 1.2)), cyl(r * 1.05, r * 1.4, 0.4, 8, x, y1 - 0.4, z, scaleRgb(black, 1.2)));
-    for (const t of [0.12, 0.5, 0.86]) o.trim.push(cyl(r * 0.96, r * 0.96, 0.13, 8, x, y0 + h * t, z, GILT)); // bands of gold
+    o.wall.push(cyl(r * 0.9, r * 0.84, h - 0.8, 16, x, y0 + 0.4, z, black), cyl(r * 1.35, r * 1.3, 0.4, 16, x, y0, z, scaleRgb(black, 1.2)), cyl(r * 1.05, r * 1.4, 0.4, 16, x, y1 - 0.4, z, scaleRgb(black, 1.2)));
+    for (const t of [0.12, 0.5, 0.86]) o.trim.push(cyl(r * 0.96, r * 0.96, 0.13, 16, x, y0 + h * t, z, GILT)); // bands of gold
   },
   fungal(o, x, z, y0, y1, r, c, k) {
     const h = y1 - y0;
     const flesh: Rgb = [0.58 * c[0] + 0.1, 0.5 * c[1] + 0.06, 0.55 * c[2] + 0.08];
     for (let i = 0; i < 4; i++) { // a stalk that leans as it grows
       const lean = Math.sin(i * 1.3 + k * 5) * r * 0.2;
-      o.wall.push(cyl(r * (0.72 - i * 0.05), r * (0.68 - i * 0.05), (h - 0.5) / 4, 8, x + lean, y0 + (i * (h - 0.5)) / 4, z, scaleRgb(flesh, 0.9 + 0.04 * i)));
+      o.wall.push(cyl(r * (0.72 - i * 0.05), r * (0.68 - i * 0.05), (h - 0.5) / 4, 16, x + lean, y0 + (i * (h - 0.5)) / 4, z, scaleRgb(flesh, 0.9 + 0.04 * i)));
     }
     for (let i = 0; i < 3; i++) { // shelves of fungus on it, and a cap spread under the roof
       const a = i * 2.1 + k * 4;
       const y = y0 + h * (0.3 + 0.2 * i);
-      o.trim.push(tint(new THREE.CylinderGeometry(r * 0.6, r * 0.45, 0.16, 8).scale(1, 1, 0.6).translate(x + Math.cos(a) * r * 0.55, y, z + Math.sin(a) * r * 0.55), scaleRgb(flesh, 1.15)));
+      o.trim.push(tint(new THREE.CylinderGeometry(r * 0.6, r * 0.45, 0.16, 16).scale(1, 1, 0.6).translate(x + Math.cos(a) * r * 0.55, y, z + Math.sin(a) * r * 0.55), scaleRgb(flesh, 1.15)));
       o.glow.push(lump(0.06, x + Math.cos(a) * r * 0.98, y + 0.12, z + Math.sin(a) * r * 0.98, [0.78, 0.56, 0.4], 1));
     }
-    o.wall.push(cyl(r * 0.7, r * 1.5, 0.5, 9, x, y1 - 0.5, z, scaleRgb(flesh, 1.08)));
+    o.wall.push(cyl(r * 0.7, r * 1.5, 0.5, 18, x, y1 - 0.5, z, scaleRgb(flesh, 1.08)));
   },
   shard(o, x, z, y0, y1, r, c, k) {
     const h = y1 - y0;
@@ -205,22 +205,25 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
     const h = y1 - y0;
     const bell = Math.min(1.1, h * 0.2);
     const shaft = h - 0.3 - bell - 0.3;
-    o.wall.push(cyl(r * 1.35, r * 1.3, 0.3, 10, x, y0, z, scaleRgb(c, 0.85)), cyl(r * 0.7, r * 0.62, shaft, 8, x, y0 + 0.3, z, c)); // the disk and the core
+    o.wall.push(cyl(r * 1.35, r * 1.3, 0.3, 20, x, y0, z, scaleRgb(c, 0.85)), cyl(r * 0.7, r * 0.62, shaft, 16, x, y0 + 0.3, z, c)); // the disk and the core
     for (let i = 0; i < 6; i++) { // the stalks, one stone with the core
       const a = (i / 6) * Math.PI * 2;
-      o.wall.push(cyl(r * 0.32, r * 0.25, shaft, 5, x + Math.cos(a) * r * 0.6, y0 + 0.3, z + Math.sin(a) * r * 0.6, c));
+      o.wall.push(cyl(r * 0.32, r * 0.25, shaft, 10, x + Math.cos(a) * r * 0.6, y0 + 0.3, z + Math.sin(a) * r * 0.6, c));
     }
-    for (let i = 0; i < 3; i++) o.trim.push(cyl(r * 0.96, r * 0.96, 0.1, 10, x, y0 + 0.3 + shaft - 0.5 + i * 0.16, z, GILT)); // the bands that tie them, gilt
-    o.wall.push(cyl(r * 0.85, r * 1.5, bell, 10, x, y1 - 0.3 - bell, z, scaleRgb(c, 1.05)), cube(r * 1.7, 0.3, r * 1.7, x, y1 - 0.3, z, scaleRgb(c, 0.9))); // the open bell, and the abacus on it
+    for (let i = 0; i < 3; i++) o.trim.push(cyl(r * 0.96, r * 0.96, 0.1, 20, x, y0 + 0.3 + shaft - 0.5 + i * 0.16, z, GILT)); // the bands that tie them, gilt
+    o.wall.push(cyl(r * 0.85, r * 1.5, bell, 20, x, y1 - 0.3 - bell, z, scaleRgb(c, 1.05)), cube(r * 1.7, 0.3, r * 1.7, x, y1 - 0.3, z, scaleRgb(c, 0.9))); // the open bell, and the abacus on it
   },
   toad(o, x, z, y0, y1, r, c) {
-    const h = y1 - y0;
     const dark = scaleRgb(c, 0.72);
-    o.wall.push(cyl(r * 1.0, r * 1.1, h - 1.5, 8, x, y0 + 0.4, z, dark), cyl(r * 1.45, r * 1.35, 0.4, 8, x, y0, z, scaleRgb(dark, 0.9)));
-    o.wall.push(tint(new THREE.IcosahedronGeometry(r * 1.25, 1).scale(1.1, 0.62, 1.1).translate(x, y1 - 0.65, z), scaleRgb(dark, 1.08))); // the head, broad and low
+    // 2026-12-12: the head was 0.62 of its breadth high about a point 65 cm under the roof, so on a slim pillar it stood clear of the shaft
+    // under it and of the roof over it. Its half height is at least 0.68 m, its crown in the roof and the shaft run up into its middle.
+    const hh = Math.max(r * 0.775, 0.68);
+    const mid = y1 - hh + 0.05;
+    o.wall.push(cyl(r * 1.0, r * 1.1, mid - (y0 + 0.4), 16, x, y0 + 0.4, z, dark), cyl(r * 1.45, r * 1.35, 0.4, 16, x, y0, z, scaleRgb(dark, 0.9)));
+    o.wall.push(tint(new THREE.IcosahedronGeometry(r * 1.25, 2).scale(1.1, hh / (r * 1.25), 1.1).translate(x, mid, z), scaleRgb(dark, 1.08))); // the head, broad and low
     for (let i = 0; i < 4; i++) { // its eyes, heavy-lidded, at the four sides
       const a = (i / 4) * Math.PI * 2;
-      o.wall.push(lump(r * 0.3, x + Math.cos(a) * r * 1.0, y1 - 0.3, z + Math.sin(a) * r * 1.0, scaleRgb(dark, 1.2), 0.7));
+      o.wall.push(lump(r * 0.3, x + Math.cos(a) * r * 1.0, mid + hh * 0.45, z + Math.sin(a) * r * 1.0, scaleRgb(dark, 1.2), 0.7));
     }
   },
 };

@@ -25,6 +25,25 @@ const piecesOf = (kind: 'tree' | 'pine' | 'bush', key: 'trees' | 'pines' | 'bush
   return { p: found, parts: found ? solids(propPieces(found.p, C, found.region)) : [] };
 };
 
+/** The radius of the circle that best fits points seen from above (Kasa's fit: x2 + z2 + Dx + Ez + F = 0, least squares). */
+function circleRadius(pts: THREE.Vector3[]): number {
+  const m = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  const r = [0, 0, 0];
+  for (const { x, z } of pts) {
+    const row = [x, z, 1];
+    const q = -(x * x + z * z);
+    for (let i = 0; i < 3; i++) {
+      r[i] += row[i] * q;
+      for (let j = 0; j < 3; j++) m[i][j] += row[i] * row[j];
+    }
+  }
+  const det = (a: number[][]): number => a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]);
+  const d0 = det(m);
+  if (Math.abs(d0) < 1e-9) return NaN;
+  const [D, E, F] = [0, 1, 2].map((k) => det(m.map((row, i) => row.map((v, j) => (j === k ? r[i] : v)))) / d0);
+  return Math.sqrt(Math.max(0, (D * D + E * E) / 4 - F));
+}
+
 describe('the flora library (round 125)', () => {
   it('models every tree and conifer the realms draw, and every bush that grows, each in three variants or more', () => {
     for (const form of formsOf('trees')) expect(FLORA_VARIANTS.get(`tree.${form}`) ?? 0, form).toBeGreaterThanOrEqual(3);
@@ -64,11 +83,13 @@ describe('the flora library (round 125)', () => {
           const trunk = parts.find((q) => q.mat === 'wood')!;
           const m = floraFor(kind, form, p.p.seed)!;
           const fork = (m.info.fork * p.p.h) / m.info.h; // (the limbs leave the trunk from its axis there: below it is the trunk alone)
-          const band = points(trunk.geo).filter((v) => v.y > 0.9 && v.y < Math.min(1.6, fork * 0.9) && Math.hypot(v.x, v.z) < p.p.w * 1.8); // above the flare, where a body meets it (and not a low bough drooping past it)
-          if (band.length < 3) continue; // (a limb leaves it as low as a body: a blasted tree's broken stubs)
-          const mid = band.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / band.length);
-          const reach = band.map((v) => Math.hypot(v.x - mid.x, v.z - mid.z)).sort((a, b) => a - b);
-          const girth = reach[Math.floor(reach.length / 2)];
+          // A trunk's points are still in the wind (a bough's or a twig's drooping past it are not). A leaning trunk's rings are neither about the
+          // prop's own axis nor level, so the band may hold part of one: its girth is the radius of the circle that fits the points it holds.
+          const reach = trunk.geo.getAttribute('aWind').array as Uint8Array;
+          const band = points(trunk.geo).filter((v, i) => reach[i * 4 + 1] === 0 && v.y > 0.9 && v.y < Math.min(1.6, fork * 0.9)); // above the flare, where a body meets it
+          if (band.length < 4) continue; // (a limb leaves it as low as a body: a blasted tree's broken stubs)
+          const girth = circleRadius(band);
+          if (!Number.isFinite(girth)) continue; // (its points lie in a line: too little of a ring to measure)
           expect(girth / p.p.w, `${form} ${nth} girth`).toBeGreaterThan(0.75);
           expect(girth / p.p.w, `${form} ${nth} girth`).toBeLessThan(1.35);
         }
@@ -76,21 +97,62 @@ describe('the flora library (round 125)', () => {
     }
   });
 
-  it('hangs no leaf in the air: every card lies near the wood that holds it', () => {
-    for (const form of formsOf('trees').filter((f) => f !== 'fungal' && f !== 'blasted')) {
-      for (const nth of [0, 1]) {
-        const { p, parts } = piecesOf('tree', 'trees', form, nth);
-        const leaves = parts.find((q) => q.mat === 'foliage');
-        if (!p || !leaves) continue;
-        const wood = points(parts.find((q) => q.mat === 'wood')!.geo);
-        const corners = points(leaves.geo);
-        let far = 0;
-        for (let k = 0; k + 3 < corners.length; k += 4) { // a card is held at its foot (a strand at its head): its nearest corner is near the wood
-          if (Math.min(...[0, 1, 2, 3].flatMap((j) => wood.map((w) => w.distanceTo(corners[k + j])))) > 1.6) far++;
+  it('hangs no leaf in the air: every card is held on drawn wood, at its foot or, a strand, at its head (2026-12-12: it was 1.6 m of any corner)', () => {
+    const along = (g: THREE.BufferGeometry): THREE.Vector3[] => { // the wood's points and points along its faces' edges: a twig is one long spike
+      const pts = points(g);
+      const index = g.getIndex()!.array;
+      const out = [...pts];
+      for (let k = 0; k < index.length; k += 3) {
+        for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) {
+          const [a, b] = [pts[index[k + i]], pts[index[k + j]]];
+          const steps = Math.min(8, Math.floor(a.distanceTo(b) / 0.15));
+          for (let q = 1; q < steps; q++) out.push(a.clone().lerp(b, q / steps));
         }
-        expect(far / (corners.length / 4), `${form} ${nth}`).toBeLessThan(0.03);
+      }
+      return out;
+    };
+    const sets: [kind: 'tree' | 'pine', key: 'trees' | 'pines', forms: string[]][] = [
+      ['tree', 'trees', formsOf('trees').filter((f) => f !== 'fungal' && f !== 'blasted')],
+      ['pine', 'pines', formsOf('pines').filter((f) => f !== 'cypress')], // (a cypress is a flame of cards all over, with no bough to hold one)
+    ];
+    for (const [kind, key, forms] of sets) {
+      for (const form of forms) {
+        for (const nth of [0, 1]) {
+          const { p, parts } = piecesOf(kind, key, form, nth);
+          const leaves = parts.find((q) => q.mat === 'foliage');
+          if (!p || !leaves) continue;
+          const wood = along(parts.find((q) => q.mat === 'wood')!.geo);
+          const corners = points(leaves.geo);
+          let far = 0;
+          for (let k = 0; k + 3 < corners.length; k += 4) {
+            const ends = [corners[k].clone().lerp(corners[k + 1], 0.5), corners[k + 2].clone().lerp(corners[k + 3], 0.5)]; // the middle of its foot, of its head
+            if (Math.min(...ends.flatMap((e) => wood.map((w) => w.distanceTo(e)))) > 0.3) far++;
+          }
+          expect(far / (corners.length / 4), `${form} ${nth}`).toBeLessThan(0.02);
+        }
       }
     }
+  });
+
+  it('parts some trunks into stems and grows no crown even all round (2026-12-12)', () => {
+    let parted = 0;
+    let uneven = 0;
+    let all = 0;
+    for (const [id, info] of Object.entries(FLORA_INDEX)) {
+      if (!/^tree\.(oak|maple|elm|birch|dead|swamp|sinew)\./.test(id)) continue;
+      all++;
+      const m = floraModel(id)!;
+      const w = m.wood!;
+      // a stem is bark still in the wind (reach 0) well above the first fork and well off the trunk's line
+      let off = 0;
+      for (let i = 0; i < w.light.length; i++) if (w.reach[i] === 0 && w.pos[i * 3 + 1] > info.fork + 1 && Math.hypot(w.pos[i * 3], w.pos[i * 3 + 2]) > 0.9) off++;
+      if (off > 12) parted++;
+      const [cx, , cz, rx, , rz] = info.crown;
+      if (Math.hypot(cx, cz) > 0.12 * Math.max(rx, rz)) uneven++; // its crown's middle is not over its foot
+    }
+    expect(parted / all).toBeGreaterThan(0.25);
+    expect(parted / all).toBeLessThan(0.8); // (and not every one: a wood of forks is as even as a wood of poles)
+    expect(uneven / all).toBeGreaterThan(0.6);
   });
 
   it('gives every point its wind: a trunk\'s foot still, the boughs reaching, the leaves\' free corners fluttering', () => {

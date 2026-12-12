@@ -53,8 +53,8 @@ export const dart = (): THREE.BufferGeometry => merged([box(0.035, 0.035, 0.5, 0
 /** A pendulum: a rod `length` long hung from the origin and a crescent blade at its foot, swinging in the x–y plane. */
 export function pendulum(length: number): THREE.BufferGeometry {
   const rod = box(0.07, length, 0.07, 0, -length / 2, 0, IRON);
-  const blade = tint(new THREE.CylinderGeometry(0.75, 0.75, 0.05, 10, 1, false, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(0, -length + 0.12, 0), scaleRgb(IRON, 1.45)); // the half disc, its edge down
-  const hub = tint(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 6).rotateX(Math.PI / 2), RUST);
+  const blade = tint(new THREE.CylinderGeometry(0.75, 0.75, 0.05, 14, 1, false, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(0, -length + 0.12, 0), scaleRgb(IRON, 1.45)); // the half disc, its edge down
+  const hub = tint(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12).rotateX(Math.PI / 2), RUST);
   return merged([rod, blade, hub]);
 }
 
@@ -63,8 +63,8 @@ export const beam = (length: number): THREE.BufferGeometry => box(length, 0.22, 
 
 /** A bronze nozzle in the wall, its mouth at the origin looking along +z, and its glowing throat. */
 export function nozzle(): { body: THREE.BufferGeometry; throat: THREE.BufferGeometry } {
-  const body = merged([tint(new THREE.CylinderGeometry(0.16, 0.24, 0.45, 8).rotateX(Math.PI / 2).translate(0, 0, -0.2), BRONZE), box(0.62, 0.62, 0.08, 0, 0, -0.42, scaleRgb(BRONZE, 0.7))]);
-  return { body, throat: tint(new THREE.CircleGeometry(0.12, 8).translate(0, 0, 0.03), [1, 1, 1]) };
+  const body = merged([tint(new THREE.CylinderGeometry(0.16, 0.24, 0.45, 16).rotateX(Math.PI / 2).translate(0, 0, -0.2), BRONZE), box(0.62, 0.62, 0.08, 0, 0, -0.42, scaleRgb(BRONZE, 0.7))]);
+  return { body, throat: tint(new THREE.CircleGeometry(0.12, 16).translate(0, 0, 0.03), [1, 1, 1]) };
 }
 
 /** A slab `2 * half` across and its points under it, its underside at the origin; and a chain a metre long (stretched to the ceiling). */
@@ -76,7 +76,7 @@ export function slab(half: number): { stone: THREE.BufferGeometry; chain: THREE.
 
 /** A stone ball `r` across, a little rough. */
 export function ball(r: number): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(r, 1);
+  const g = new THREE.IcosahedronGeometry(r, 3);
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
     const k = 1 + 0.07 * Math.sin(p.getX(i) * 9.1 + p.getY(i) * 5.3) * Math.cos(p.getZ(i) * 7.7);
@@ -88,7 +88,7 @@ export function ball(r: number): THREE.BufferGeometry {
 
 /** A vent: a round grille of iron in the floor, and the dark under it. */
 export function vent(): THREE.BufferGeometry {
-  const parts = [tint(new THREE.CylinderGeometry(0.6, 0.62, 0.04, 10).translate(0, 0.02, 0), [0.04, 0.04, 0.04]), tint(new THREE.TorusGeometry(0.58, 0.05, 4, 10).rotateX(Math.PI / 2).translate(0, 0.04, 0), RUST)];
+  const parts = [tint(new THREE.CylinderGeometry(0.6, 0.62, 0.04, 20).translate(0, 0.02, 0), [0.04, 0.04, 0.04]), tint(new THREE.TorusGeometry(0.58, 0.05, 8, 20).rotateX(Math.PI / 2).translate(0, 0.04, 0), RUST)];
   for (let k = -2; k <= 2; k++) parts.push(box(1.08 * Math.cos(Math.asin(Math.min(0.95, Math.abs(k) * 0.2))), 0.04, 0.05, 0, 0.05, k * 0.2, IRON));
   return merged(parts);
 }
@@ -96,7 +96,7 @@ export function vent(): THREE.BufferGeometry {
 /** An eye: the white, and the iris and pupil looking along +z. */
 export function eye(): { white: THREE.BufferGeometry; iris: THREE.BufferGeometry } {
   return {
-    white: tint(new THREE.SphereGeometry(0.42, 10, 8), [0.82, 0.78, 0.7]),
-    iris: merged([tint(new THREE.CircleGeometry(0.2, 10).translate(0, 0, 0.415), [1, 1, 1]), tint(new THREE.CircleGeometry(0.08, 8).translate(0, 0, 0.42), [0.02, 0.02, 0.02])]),
+    white: tint(new THREE.SphereGeometry(0.42, 18, 12), [0.82, 0.78, 0.7]),
+    iris: merged([tint(new THREE.CircleGeometry(0.2, 20).translate(0, 0, 0.415), [1, 1, 1]), tint(new THREE.CircleGeometry(0.08, 16).translate(0, 0, 0.42), [0.02, 0.02, 0.02])]),
   };
 }

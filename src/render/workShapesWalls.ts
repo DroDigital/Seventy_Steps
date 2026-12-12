@@ -92,7 +92,7 @@ export function workGable(p: Prop): Piece[] {
   const extra: Piece[] = [];
   if (p.set?.v === 1) {
     const r = Math.min(p.w * 0.22, p.h * 0.24);
-    g.glow = [new THREE.CylinderGeometry(r, r, p.d * 2 + 0.12, 8).rotateX(Math.PI / 2).translate(0, p.h * 0.36, 0)].map((x) => tintAll(x, p.set?.glow ? glowOf(p) : WARM));
+    g.glow = [new THREE.CylinderGeometry(r, r, p.d * 2 + 0.12, 16).rotateX(Math.PI / 2).translate(0, p.h * 0.36, 0)].map((x) => tintAll(x, p.set?.glow ? glowOf(p) : WARM));
     extra.push({ mat: 'glow', light: p.set?.glow ? 'sigil' : 'window', at: [0, p.h * 0.36, p.d + 0.5], glass: [0, p.h * 0.36, p.d + 0.07] });
   }
   return gather(g, extra);
@@ -112,7 +112,7 @@ export function workArchSpan(p: Prop): Piece[] {
   const r = W * 0.72;
   const ring = Math.max(0.45, W * 0.12);
   const parts: THREE.BufferGeometry[] = [];
-  const n = 9;
+  const n = 13;
   for (let i = 0; i < n; i++) { // the voussoirs
     const phi = ((i + 0.5) / n) * Math.PI;
     parts.push(box(((Math.PI * (r + ring / 2)) / n) * 1.1, ring, T, 0, 0, 0, body(p, i === (n - 1) / 2 ? 1.14 : 0.94 + 0.08 * (i % 2))).rotateZ(phi - Math.PI / 2).translate(Math.cos(phi) * (r + ring / 2), Math.sin(phi) * (r + ring / 2), 0));
@@ -124,7 +124,8 @@ export function workArchSpan(p: Prop): Piece[] {
     if (W - cut > 0.1) for (const s of [-1, 1]) parts.push(block(W - cut, y1 - y0, T * 0.9, (s * (W + cut)) / 2, (y0 + y1) / 2, 0, body(p, 0.9)));
   }
   const top = r + ring * 0.7;
-  if (H > top) parts.push(block(W * 2, H - top - 0.3, T * 0.9, 0, top + (H - top - 0.3) / 2, 0, body(p, 0.92)), block(W * 2.06, 0.3, T * 1.1, 0, H - 0.15, 0, body(p, 1.1)));
+  if (H > top + 0.34) parts.push(block(W * 2, H - top - 0.3, T * 0.9, 0, top + (H - top - 0.3) / 2, 0, body(p, 0.92))); // (2026-12-12: with less than its coping's height over the ring, this was a block of negative height)
+  if (H > top) parts.push(block(W * 2.06, Math.min(0.3, H - top), T * 1.1, 0, H - Math.min(0.3, H - top) / 2, 0, body(p, 1.1)));
   const g: Groups = { [stuffOf(p)]: parts };
   if (p.set?.glow) g.glow = [box(ring * 0.5, ring * 0.5, T + 0.08, 0, r + ring / 2, 0, glowOf(p))]; // its keystone's sign
   return gather(g);
@@ -133,15 +134,17 @@ export function workArchSpan(p: Prop): Piece[] {
 /** Steps up a mound's slope: `2 p.w` wide, `2 p.d` the run (the land's own slope), `p.h` the rise, its foot toward +z; cheeks at its sides. */
 export function workStair(p: Prop): Piece[] {
   const [W, D, H] = [p.w * 2, p.d * 2, p.h];
-  const n = Math.max(3, Math.ceil(H / 0.19));
+  const n = Math.max(3, Math.ceil(Math.abs(H) / 0.19)); // (2026-12-12: by the rise either way; a stair that goes down had three steps, each over a metre high)
   const parts: THREE.BufferGeometry[] = [];
   for (let k = 0; k < n; k++) {
     const h = H * (1 - ss((k + 0.5) / n)) + 0.07; // the land's own height there, and a little proud of it
-    parts.push(block(W, h + 0.5, D / n + 0.02, 0, (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / n, stone(p, 1.5 + 0.1 * (k % 2))));
+    const foot = Math.min(-0.5, h - 0.5); // half a metre under the ground, or under the step where the stair goes down (2026-12-12: a step below -0.5 m was a box of negative height, drawn inside out)
+    parts.push(block(W, h - foot, D / n + 0.02, 0, (h + foot) / 2, -D / 2 + ((k + 0.5) * D) / n, stone(p, 1.5 + 0.1 * (k % 2))));
   }
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { // the cheeks, stepped
     const h = H * (1 - ss((k + 0.5) / 3)) + 0.55;
-    parts.push(block(0.5, h + 0.5, D / 3, s * (W / 2 + 0.25), (h - 0.5) / 2, -D / 2 + ((k + 0.5) * D) / 3, stone(p, 1.25)));
+    const foot = Math.min(-0.5, h - 1.1);
+    parts.push(block(0.5, h - foot, D / 3, s * (W / 2 + 0.25), (h + foot) / 2, -D / 2 + ((k + 0.5) * D) / 3, stone(p, 1.25)));
   }
   return gather({ stone: parts });
 }

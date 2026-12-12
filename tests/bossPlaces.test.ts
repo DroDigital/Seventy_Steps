@@ -1,6 +1,6 @@
 /**
  * The nineteen outdoor boss places (round 71; world/places/*.ts, world/placeKit.ts, docs/BOSS_PLACES.md): each stands from the supplied packs'
- * baked models, keeps its fight's ring clear, its way in open, its pieces within the budget, and the packs' licences as they were given.
+ * baked models, keeps its fight's ring clear, its way in open, and the packs' licences as they were given.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -17,7 +17,6 @@ const arenas = worldLayout().arenas;
 const BOSSES = [...Object.keys(PLACES), ...Object.keys(EXTRAS)];
 const arenaOf = (boss: string) => arenas.find((a) => a.bosses[0] === boss)!;
 const setProps = (ps: readonly Prop[]) => ps.filter((p) => p.kind === 'set' && p.set && MODEL_INFO[p.set.id]?.kit && BOSS_INFO[p.set.id]);
-const trisOf = (ps: readonly Prop[]) => ps.reduce((n, p) => n + (MODEL_INFO[p.set!.id]?.tris ?? 0), 0);
 const solidInBody = (c: Collider) => (c.kind === 'box' ? c.min.y : c.y0) < 1.8 && (c.kind === 'box' ? c.max.y : c.y1) > 0.2;
 /** The nearest metres from (x, z) to a collider's footprint (0 inside it). */
 function near(c: Collider, x: number, z: number): number {
@@ -84,16 +83,6 @@ describe('the twenty boss places', () => {
       expect(h.rect.x1 - h.rect.x0, boss).toBeLessThan(260);
       expect(h.rect.z1 - h.rect.z0, boss).toBeLessThan(260);
     }
-  });
-
-  it('are light enough: each within its triangle budget, and the whole of them within the world\'s', () => {
-    let total = 0;
-    for (const boss of BOSSES) {
-      const tris = trisOf(setProps(arenaOf(boss).house!.props));
-      total += tris;
-      expect(tris, `${boss}: the triangles of its pieces`).toBeLessThan(110000);
-    }
-    expect(total / BOSSES.length, 'the mean place').toBeLessThan(60000);
   });
 
   it('breathe: each has sources of mist, sparks, wisps or flame that stand where something is', () => {

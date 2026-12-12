@@ -61,7 +61,7 @@ export function antarctic(f: Frame): void {
 export function pnakotic(f: Frame): void {
   for (const s of [-1, 1]) {
     for (let k = 0; k < 3; k++) f.add('rock', rough(block(1.25 - k * 0.12, 1.35, 1.0 - k * 0.06, s * (2.27 - k * 0.04), 0.67 + k * 1.33, 0, DARK), 0.06, 20 + k * 3 + s));
-    f.add('rock', column(0.75, 0.06, s * 3.55, 0, 2.6, 0.2, shade(DARK, 1.1), 6)); // a cone of the Great Race
+    f.add('rock', column(0.75, 0.06, s * 3.55, 0, 2.6, 0.2, shade(DARK, 1.1), 12)); // a cone of the Great Race
     f.add('sand', rough(blob(0.9, 1.2, 0.35, 0.9, s * 2.6, 0, 0.45, SAND, 1), 0.1, 4 + s));
   }
   f.add('rock', rough(post(6.6, 1.25, 0, 4.0, 5.1, 0, DARK), 0.07, 33));
@@ -79,7 +79,7 @@ export function pnakotic(f: Frame): void {
 export function serpent(f: Frame): void {
   const SCALE: Rgb = shade(mixRgb(BASE.seaGrey, BASE.bone, 0.3), 1.15);
   for (const s of [-1, 1]) {
-    f.add('stone', column(0.42, 0.36, s * 2.05, 0, 3.9, 0, GREY, 10));
+    f.add('stone', column(0.42, 0.36, s * 2.05, 0, 3.9, 0, GREY, 20));
     f.add('stone', post(1.1, 1.0, s * 2.05, 0, 0.35, 0, GREY));
     for (let k = 0; k < 34; k++) { // the coils, up and about
       const t = k / 33;
@@ -91,9 +91,9 @@ export function serpent(f: Frame): void {
     f.add('hide', spike([s * 1.32, 4.45, 0.3], [s * 0.95, 4.4, 0.35], 0.05, ANOMALY.magenta, 3));
   }
   f.add('stone', post(4.6, 0.75, 0, 3.8, 4.05, 0, GREY));
-  f.add('stone', ring(1.95, 0.28, 0, 4.05, 0, GREY, Math.PI, 0, 14));
+  f.add('stone', ring(1.95, 0.28, 0, 4.05, 0, GREY, Math.PI, 0, 24));
   f.add('stone', fan(1.95, 0, 4.05, 0, shade(GREY, 0.7)));
-  f.glow(ring(0.9, 0.05, 0, 4.05, 0.05, ANOMALY.purple, Math.PI, 0, 10));
+  f.glow(ring(0.9, 0.05, 0, 4.05, 0.05, ANOMALY.purple, Math.PI, 0, 20));
 }
 
 /** The Round Hills: a dolmen, two rough standing stones under a capstone, a spiral cut in it, lesser stones about its feet. */
@@ -116,12 +116,12 @@ export function dolmen(f: Frame): void {
 export function fungoid(f: Frame): void {
   const METAL: Rgb = shade(BASE.seaGrey, 1.25);
   for (const s of [-1, 1]) {
-    for (let k = 0; k < 9; k++) f.add('flesh', rough(ball(0.38 - k * 0.012, s * (2.0 + Math.sin(k * 1.3) * 0.08), 0.25 + k * 0.45, 0, FLESH, 1), 0.06, 60 + k + s * 9));
-    f.add('flesh', column(0.08, 0.75, s * 2.0, 4.15, 4.5, 0, FLESH, 9)); // the cap
-    f.add('flesh', column(0.75, 0.5, s * 2.0, 4.5, 4.62, 0, shade(FLESH, 0.85), 9));
+    for (let k = 0; k < 9; k++) f.add('flesh', rough(ball(0.38 - k * 0.012, s * (2.0 + Math.sin(k * 1.3) * 0.08), 0.25 + k * 0.45, 0, FLESH, 2), 0.06, 60 + k + s * 9));
+    f.add('flesh', column(0.08, 0.75, s * 2.0, 4.15, 4.5, 0, FLESH, 18)); // the cap
+    f.add('flesh', column(0.75, 0.5, s * 2.0, 4.5, 4.62, 0, shade(FLESH, 0.85), 18));
     for (let k = 0; k < 5; k++) f.glow(ball(0.05, s * 2.0 + Math.cos(k * 1.26) * 0.55, 4.42, Math.sin(k * 1.26) * 0.55, ANOMALY.green));
-    f.add('slab', column(0.24, 0.24, s * 3.05, 0, 0.95, 0.3, METAL, 8)); // a cylinder
-    f.add('slab', column(0.27, 0.27, s * 3.05, 0.95, 1.05, 0.3, shade(METAL, 1.2), 8));
+    f.add('slab', column(0.24, 0.24, s * 3.05, 0, 0.95, 0.3, METAL, 16)); // a cylinder
+    f.add('slab', column(0.27, 0.27, s * 3.05, 0.95, 1.05, 0.3, shade(METAL, 1.2), 16));
     f.glow(block(0.12, 0.12, 0.05, s * 3.05, 0.6, 0.55, ANOMALY.green));
   }
   for (let k = 0; k < 7; k++) f.add('flesh', ring(2.2, 0.17, 0, 3.85, 0, shade(FLESH, 0.8), Math.PI / 8.5, (k * Math.PI) / 7 + 0.03, 4)); // the ribs, a gap between each
@@ -142,6 +142,7 @@ export function farmstead(f: Frame): void {
   f.glow(ring(0.3, 0.035, 0, 4.72, 0.06, ANOMALY.purple));
   for (let k = 0; k < 4; k++) f.glow(strut(-Math.cos((k * Math.PI) / 4) * 0.28, 4.72 - Math.sin((k * Math.PI) / 4) * 0.28, Math.cos((k * Math.PI) / 4) * 0.28, 4.72 + Math.sin((k * Math.PI) / 4) * 0.28, 0.04, 0.03, 0.07, ANOMALY.purple));
   f.add('stone', block(0.18, 0.26, 0.18, 2.3, 3.55, 0.35, DARK)); // the lantern on its hook
+  f.add('stone', [strut(2.0, 3.92, 2.34, 3.92, 0.05, 0.05, 0.35, DARK), block(0.03, 0.26, 0.03, 2.3, 3.79, 0.35, DARK), block(0.05, 0.05, 0.3, 2.0, 3.92, 0.2, DARK)]); // 2026-12-12: and the hook: an arm out from the post, a link down to the lantern (it hung on nothing)
   f.glow(block(0.1, 0.14, 0.1, 2.3, 3.55, 0.35, ANOMALY.green));
 }
 
@@ -153,7 +154,7 @@ export function cyclopean(f: Frame): void {
   f.add('slab', lean(rough(post(1.8, 0.9, -2.4, 4.7, 5.6, -0.1, SLIME), 0.1, 83), -24, -2.4, 5.1)); // the slab that juts at an angle no geometry allows
   f.add('rot', rough(post(0.5, 1.15, -2.0, 0, 2.8, 0.05, shade(SLIME, 0.7)), 0.12, 84));
   for (const s of [-1, 1]) for (const z of [0.62, -0.62]) {
-    for (let k = 0; k < 4; k++) f.glow(ring(0.35 + k * 0.08, 0.035, s * 2.25, 1.2 + k * 0.75, z, ANOMALY.green, Math.PI * 0.9, s > 0 ? k : k + 1.6, 7));
+    for (let k = 0; k < 4; k++) f.glow(ring(0.35 + k * 0.08, 0.035, s * 2.25, 1.2 + k * 0.75, z, ANOMALY.green, Math.PI * 0.9, s > 0 ? k : k + 1.6, 14));
   }
 }
 
@@ -162,9 +163,9 @@ export function reef(f: Frame): void {
   const ROT: Rgb = shade(mixRgb(BASE.seaGrey, BASE.charcoal, 0.3), 1.6);
   const SHELL: Rgb = shade(BASE.bone, 0.85);
   for (const s of [-1, 1]) {
-    f.add('rot', rough(column(0.33, 0.28, s * 1.95, 0, 4.3, 0, ROT, 7), 0.07, 90 + s));
-    f.add('rot', rough(column(0.24, 0.2, s * 2.6, 0, 3.2, -0.25, ROT, 7), 0.07, 92 + s));
-    f.add('rot', rough(column(0.2, 0.16, s * 3.05, 0, 2.2, 0.2, ROT, 6), 0.07, 94 + s));
+    f.add('rot', rough(column(0.33, 0.28, s * 1.95, 0, 4.3, 0, ROT, 14), 0.07, 90 + s));
+    f.add('rot', rough(column(0.24, 0.2, s * 2.6, 0, 3.2, -0.25, ROT, 14), 0.07, 92 + s));
+    f.add('rot', rough(column(0.2, 0.16, s * 3.05, 0, 2.2, 0.2, ROT, 12), 0.07, 94 + s));
     for (let k = 0; k < 16; k++) f.add('rock', ball(0.07 + (k % 3) * 0.025, s * (1.95 + Math.cos(k * 2.4) * 0.33), 0.15 + (k % 6) * 0.22, Math.sin(k * 2.4) * 0.33, SHELL));
     for (let k = 0; k < 3; k++) f.add('rock', spike([s * (2.2 + k * 0.35), 4.3, 0], [s * (2.3 + k * 0.55), 5.0 + k * 0.15, 0.1 * k], 0.08, SHELL, 4)); // coral
     f.add('cloth', strut(s * 1.95, 3.6, s * 2.6, 2.9, 0.05, 0.05, 0.3, shade(BONE, 0.7))); // a rope

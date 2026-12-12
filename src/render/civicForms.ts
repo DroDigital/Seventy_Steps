@@ -34,7 +34,7 @@ export function portico(p: Prop, wd: number, top: number, profile: Profile, trim
   const hc = top - 0.55 - 0.2;
   out.floor.push(tileUv(box(span + 0.6, 0.2, PORTICO.out + 0.7, 0, 0.1, wd + (PORTICO.out + 0.7) / 2 - 0.05, scaleRgb(stone, 0.78)), span, 2));
   for (const [x] of cols) {
-    out.trim.push(tint(new THREE.CylinderGeometry(PORTICO.r * 0.86, PORTICO.r, hc - 0.5, 8).translate(x, 0.2 + 0.3 + (hc - 0.5) / 2, z), trim));
+    out.trim.push(tint(new THREE.CylinderGeometry(PORTICO.r * 0.86, PORTICO.r, hc - 0.5, 16).translate(x, 0.2 + 0.3 + (hc - 0.5) / 2, z), trim));
     out.trim.push(box(0.84, 0.3, 0.84, x, 0.2 + 0.15, z, scaleRgb(trim, 0.85)), box(0.8, 0.22, 0.8, x, 0.2 + hc - 0.09, z, trim));
   }
   out.trim.push(box(span + 0.5, 0.5, 0.7, 0, top - 0.3, z, trim)); // the entablature over the columns

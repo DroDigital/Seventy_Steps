@@ -10,8 +10,8 @@ it, and rustles as the gusts come through it. The theme is kept: low-poly, verte
 | Part | Where |
 | --- | --- |
 | Species as rules (the realms' hardwoods, conifers, bushes, undergrowth) | `tools/flora/species.py` |
-| Growth: trunk, limbs, branches, twigs (Weber and Penn's way: down angles, phyllotaxis, whorls, gnarl, tropism, droop) | `tools/flora/grow.py` |
-| Bark: rings carried without twist, buttressed flare, knots, roots, closed boughs | `tools/flora/tubes.py` |
+| Growth: trunk, limbs, branches, twigs (Weber and Penn's way: down angles, phyllotaxis, whorls, gnarl, tropism, droop); 2026-12-12: a trunk parted into stems (`fork`), a crown grown uneven (`wild`) | `tools/flora/grow.py` |
+| Bark: rings carried without twist, buttressed flare, knots, roots, closed boughs; 2026-12-12: a sprig for every twig too fine for a tube that holds leaves | `tools/flora/tubes.py` |
 | Leaves: clusters, flat sprays, hanging strands and moss, a cypress's flame, fronds | `tools/flora/cards.py` |
 | Fungal caps, a blasted tree's stubs | `tools/flora/shapes.py` |
 | The light baked: rays from Blender's BVH, through leaves by their cover, stopped by bark | `tools/flora/bake.py` |
@@ -58,14 +58,28 @@ In the game, with `npm run dev` running and Playwright's Chromium:
 node tools/flora_shots.mjs shots --hour deep --wind 3 --frames 3 vermont_road dunwich_hills
 ```
 
+## No leaf in the air (2026-12-12)
+
+The leaves are laid before the bark (`build.py`: `prepare`, `place`, `bark`). A branch thick enough is a tube (`minTube`, `tubeLevels`);
+a finer one is drawn as a sprig, a three-sided spike (ringed at its middle where it bends more than `BEND`, 6 cm, off a straight one),
+if a card hangs on it or on a twig of its own, down to the level its species'
+`sprigs` names (3 by default; 1 for a conifer, whose side twigs are its spray cards, held where the twig leaves its
+bough). `tests/flora.test.ts` holds the middle of every card's held end within 30 cm of drawn wood. A trunk's `fork` (`chance`, `at` as
+shares of its length, `stems`, `spread` in degrees) parts it into stems of level 0, never lower than 2.35 m; a species' `wild` (0..1)
+makes its crown uneven: longer to one side, a leader, a sector lost.
+
+The pack's text is base64 with `/` written `_s` and `+` written `_p` (`export.text`; `render/floraData.ts` reads them back): a model
+is one unbroken word, so no stretch of it spells a creature's id to the demo's leak check.
+
 ## How a model is stood
 
 - **Its variant** is the prop's seed modulo its form's variants (`floraFor`); its colour slots are turned by the seed too, so two oaks of
   one variant turn differently in October.
 - **Its height** is the prop's (`sy`); its spread follows its height, wider or narrower by `FLORA.widen`, but never farther from its
   trunk than half its height and `FLORA.reach` (the model's measured reach clamps it).
-- **Its trunk's foot** is as thick as its collider: below 80% of its first fork the bark is scaled about its axis to the prop's `w`,
-  easing to the model's own girth by the fork.
+- **Its trunk's foot** is as thick as its collider: below 90% of its first fork the bark is scaled about its axis to the prop's `w`,
+  easing to the model's own girth by the fork. The fit is the trunk's alone (2026-12-12): it holds within three of the trunk's radii
+  of the axis and is gone by six, so a bough that droops below the fork, and a willow's strands, hang where they were grown.
 - **A wind-bent pine** is turned to its realm's wind, whatever its prop's yaw, so the pines of a shore all lean one way.
 - **Its colours** are its realm's look (`data/propLooks.ts`): leaves, needles, bark, with a birch's own white and gold, moss, dry
   leaves, a fungus's pale stalk; snow laid on what faces up where the realm is cold; each point times its baked light.

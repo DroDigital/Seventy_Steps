@@ -39,7 +39,7 @@ export function keep(p: Prop): Piece[] {
   const [L, T, H] = [p.w * 2, p.d * 2, p.h];
   const crown = H - 0.7; // the middle of the crown: its top is the keep's height
   const parts = [
-    block(L * 1.1, 2.4, T * 1.1, 0, 1.2, 0, stone(p, 0.72)), // the plinth, in two steps
+    block(L * 1.06, 2.4, T * 1.06, 0, 1.2, 0, stone(p, 0.72)), // the plinth, in two steps (2026-12-12: within reach of its collider; its corner stood half a metre outside it)
     block(L * 1.04, 1.4, T * 1.04, 0, 3.1, 0, stone(p, 0.82)),
     block(L, crown - 0.7 - 3.8, T, 0, 3.8 + (crown - 0.7 - 3.8) / 2, 0, stone(p)), // the body
     block(L * 1.05, 0.5, T * 1.05, 0, H * 0.36, 0, stone(p, 1.12)), // the string courses

@@ -30,7 +30,7 @@ function beam(r: RoomLayout, u0: number, v0: number, u1: number, v1: number, y: 
 }
 
 /** A cone hung point down from `top` at room-local (u, v): a stalactite, a root's tip. */
-const hang = (r: RoomLayout, u: number, v: number, top: number, len: number, rad: number, c: Rgb, sides = 5): THREE.BufferGeometry => {
+const hang = (r: RoomLayout, u: number, v: number, top: number, len: number, rad: number, c: Rgb, sides = 8): THREE.BufferGeometry => {
   const p = roomPoint(r, u, v);
   return tint(new THREE.CylinderGeometry(rad, 0.02, len, sides).translate(p.x, top - len / 2 + 0.05, p.z), c);
 };
@@ -116,7 +116,7 @@ export function roofDress(dress: RoofDress, r: RoomLayout, kit: DungeonKit, c: R
         const [a, b] = [roomPoint(r, u, -h), roomPoint(r, u, h)];
         const alongX = Math.abs(b.x - a.x) > Math.abs(b.z - a.z);
         const len = Math.hypot(b.x - a.x, b.z - a.z);
-        const g = new THREE.CylinderGeometry(0.14, 0.14, len, 8).rotateZ(Math.PI / 2);
+        const g = new THREE.CylinderGeometry(0.14, 0.14, len, 16).rotateZ(Math.PI / 2);
         if (!alongX) g.rotateY(Math.PI / 2);
         out.wall.push(tint(g.translate((a.x + b.x) / 2, top - 0.7, (a.z + b.z) / 2), IRON));
         for (let v = -h + 2; v < h; v += 3) {

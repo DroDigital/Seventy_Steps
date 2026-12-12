@@ -19,14 +19,14 @@ const GLOWS: readonly Rgb[] = [ANOMALY.purple, ANOMALY.green, ANOMALY.magenta];
 /** The Enchanted Wood: two gnarled trunks whose boughs arch over and grow into one another, roots spread, fungus glowing on the bark. */
 export function wood(f: Frame): void {
   for (const s of [-1, 1]) {
-    f.add('wood', rough(column(0.6, 0.38, s * 2.1, -0.1, 3.9, 0, BARK, 7), 0.12, 100 + s));
+    f.add('wood', rough(column(0.6, 0.38, s * 2.1, -0.1, 3.9, 0, BARK, 14), 0.12, 100 + s));
     for (let k = 0; k < 3; k++) f.add('wood', rough(strut(s * 2.1, 0.7, s * (2.7 + k * 0.35), -0.15, 0.22 - k * 0.04, 0.24, (k - 1) * 0.45, BARK), 0.05, 103 + k + s)); // the roots
     f.add('wood', rough(strut(s * 2.3, 3.4, s * 3.3, 5.0, 0.16, 0.18, 0.1, BARK), 0.05, 107 + s)); // a bough reaching out
     f.add('leaves', rough(ball(0.6, s * 3.35, 5.15, 0.1, shade(BARK, 1.2), 1), 0.25, 109 + s));
     for (let k = 0; k < 4; k++) f.glow(blob(0.11, 1.4, 0.4, 1, s * (2.1 + (k % 2 ? 0.38 : -0.42)), 0.9 + k * 0.75, 0.38 - (k % 2) * 0.7, ANOMALY.green));
   }
-  f.add('wood', rough(ring(2.1, 0.3, 0, 3.85, 0, BARK, Math.PI, 0, 12), 0.1, 111));
-  f.add('wood', rough(ring(1.75, 0.15, 0.1, 3.9, 0.2, shade(BARK, 0.9), Math.PI * 0.8, 0.3, 9), 0.06, 112));
+  f.add('wood', rough(ring(2.1, 0.3, 0, 3.85, 0, BARK, Math.PI, 0, 24), 0.1, 111));
+  f.add('wood', rough(ring(1.75, 0.15, 0.1, 3.9, 0.2, shade(BARK, 0.9), Math.PI * 0.8, 0.3, 18), 0.06, 112));
   f.add('wood', fan(1.85, 0, 3.85, 0, shade(BARK, 0.55)));
   f.add('leaves', rough(ball(0.85, 0, 6.0, 0, shade(BARK, 1.2), 1), 0.3, 113));
 }
@@ -39,10 +39,10 @@ export function ivory(f: Frame): void {
   for (let k = 0; k < 2; k++) f.add('stone', post(5.0 - k * 0.6, 1.6 - k * 0.4, 0, k * 0.17, (k + 1) * 0.17, 0.3 + k * 0.15, PALE)); // the steps
   for (const s of [-1, 1]) f.add('stone', post(0.85, 0.85, s * 2.0, 3.85, 4.05, 0, PALE));
   f.add('stone', post(4.8, 0.7, 0, 3.8, 4.05, 0, PALE));
-  f.add('stone', ring(2.0, 0.3, 0, 4.05, 0, PALE, Math.PI, 0, 14));
+  f.add('stone', ring(2.0, 0.3, 0, 4.05, 0, PALE, Math.PI, 0, 24));
   f.add('stone', fan(1.9, 0, 4.05, 0, shade(PALE, 0.7)));
-  f.glow(ring(1.2, 0.05, 0, 4.05, 0.03, ANOMALY.purple, Math.PI, 0, 12));
-  f.glow(ball(0.16, 0, 6.15, 0, ANOMALY.purple, 1)); // the keystone's moon
+  f.glow(ring(1.2, 0.05, 0, 4.05, 0.03, ANOMALY.purple, Math.PI, 0, 24));
+  f.glow(ball(0.16, 0, 6.15, 0, ANOMALY.purple, 2)); // the keystone's moon
 }
 
 /** Kadath: a slender lancet of black onyx, pinnacles over its jambs, stars about its point. */
@@ -67,8 +67,8 @@ export function voidFrame(f: Frame): void {
     f.add('slab', column(0.22, 0.22, s * 3.4, 3.4, 3.75, -0.2, HEX, 6));
   }
   f.add('slab', post(4.9, 0.7, 0, 4.4, 4.85, 0, HEX)); // the lintel, apart from what should bear it
-  f.glow(ring(2.85, 0.05, 0, 2.2, -0.5, ANOMALY.purple, Math.PI * 2, 0, 24));
-  f.glow(ring(3.05, 0.03, 0, 2.2, -0.55, ANOMALY.green, Math.PI * 1.3, 0.4, 18));
+  f.glow(ring(2.85, 0.05, 0, 2.2, -0.5, ANOMALY.purple, Math.PI * 2, 0, 48));
+  f.glow(ring(3.05, 0.03, 0, 2.2, -0.55, ANOMALY.green, Math.PI * 1.3, 0.4, 36));
   for (const s of [-1, 1]) for (let k = 0; k < 4; k++) f.glow(block(0.06, 0.6, 0.06, s * (2.05 + Math.sin(k * 1.7) * 0.12), 0.52 + k * 1.05, 0.43, ANOMALY.purple));
 }
 
@@ -90,10 +90,10 @@ export function goat(f: Frame): void {
   const BLACK: Rgb = shade(BASE.charcoal, 1.9);
   for (const s of [-1, 1]) {
     f.add('wood', twisted(0.55, s * 2.05, 0, 4.0, 0, BLACK, s * 22, 0.3));
-    f.add('hide', ring(0.75, 0.16, s * 1.6, 4.95, 0, BLACK, Math.PI * 1.35, s > 0 ? -0.6 : Math.PI - 0.75, 10)); // a horn, curling
+    f.add('hide', ring(0.75, 0.16, s * 1.6, 4.95, 0, BLACK, Math.PI * 1.35, s > 0 ? -0.6 : Math.PI - 0.75, 20)); // a horn, curling
     f.add('hide', spike([s * 2.3, 4.6, 0], [s * 2.7, 4.2, 0.1], 0.12, BLACK, 4));
     f.add('hide', blob(0.2, 1.2, 0.6, 1, s * 2.15, 0.1, 0.35, shade(BLACK, 0.8)));
-    for (let k = 0; k < 3; k++) f.add('flesh', strut(s * (2.4 + k * 0.2), 4.0, s * (2.5 + k * 0.25), 2.6 - k * 0.5, 0.05, 0.05, 0.2 - k * 0.15, BLACK)); // tendrils hanging
+    for (let k = 0; k < 3; k++) f.add('flesh', strut(s * (2.25 - k * 0.22), 4.0, s * (2.5 + k * 0.25), 2.6 - k * 0.5, 0.05, 0.05, 0.2 - k * 0.15, BLACK)); // tendrils hanging from the beam's end (2026-12-12: two of the three began past it, in the air)
   }
   f.add('wood', rough(post(4.6, 0.7, 0, 3.8, 4.3, 0, BLACK), 0.08, 150));
   f.add('flesh', rough(ball(0.55, 0, 4.6, 0, BLACK, 1), 0.15, 151));
@@ -128,13 +128,13 @@ export function pipes(f: Frame): void {
   for (const s of [-1, 1]) {
     for (let k = 0; k < 5; k++) {
       const [x, r, top] = [s * (1.85 + k * 0.33), 0.17 - k * 0.015, 5.6 - k * 0.65];
-      f.add('slab', column(r, r, x, 0.4, top, k % 2 ? 0.08 : -0.08, METAL, 8));
-      f.add('slab', column(r, r * 1.5, x, top, top + 0.25, k % 2 ? 0.08 : -0.08, shade(METAL, 1.15), 8)); // its flared bell
+      f.add('slab', column(r, r, x, 0.4, top, k % 2 ? 0.08 : -0.08, METAL, 16));
+      f.add('slab', column(r, r * 1.5, x, top, top + 0.25, k % 2 ? 0.08 : -0.08, shade(METAL, 1.15), 16)); // its flared bell
       f.glow(block(r * 1.1, 0.22, 0.03, x, 1.0 + k * 0.1, r + (k % 2 ? 0.1 : -0.06), ANOMALY.purple)); // its mouth
     }
     f.add('slab', post(1.9, 0.75, s * 2.55, 0, 0.4, 0, shade(METAL, 0.9)));
   }
-  for (let k = 0; k < 3; k++) f.add('slab', column(0.12, 0.12, 0, -2.5, 2.5, (k - 1) * 0.12, METAL, 8).rotateZ(Math.PI / 2).translate(0, 3.98 + k * 0.26, 0)); // the head: pipes laid across
+  for (let k = 0; k < 3; k++) f.add('slab', column(0.12, 0.12, 0, -2.5, 2.5, (k - 1) * 0.12, METAL, 16).rotateZ(Math.PI / 2).translate(0, 3.98 + k * 0.26, 0)); // the head: pipes laid across
 }
 
 /** The Gate of Spheres: iridescent globes, great and small, clustered round the opening, some dull, some lit with all three wrong colours. */
@@ -150,8 +150,8 @@ export function spheres(f: Frame): void {
     const [x, y] = path(k / 27);
     const r = 0.22 + ((k * 7) % 5) * 0.07;
     const z = ((k * 3) % 5) * 0.08 - 0.16;
-    if (k % 3 === 0) f.glow(ball(r * 0.8, x, y + 0.2, z, GLOWS[k % GLOWS.length], 1));
-    else f.add('stone', ball(r, x + (k % 2 ? 0.12 : -0.12), y + 0.2, z, DULL, 1));
+    if (k % 3 === 0) f.glow(ball(r * 0.8, x, y + 0.2, z, GLOWS[k % GLOWS.length], 2));
+    else f.add('stone', ball(r, x + (k % 2 ? 0.12 : -0.12), y + 0.2, z, DULL, 2));
   }
 }
 

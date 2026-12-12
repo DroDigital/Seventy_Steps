@@ -58,15 +58,15 @@ export const block = (w: number, h: number, d: number, x: number, y: number, z: 
 export const post = (w: number, d: number, x: number, y0: number, y1: number, z: number, c: Rgb): THREE.BufferGeometry => block(w, y1 - y0, d, x, (y0 + y1) / 2, z, c);
 
 /** An upright cylinder (or a cone, `r1` 0) from `y0` to `y1`. */
-export const column = (r0: number, r1: number, x: number, y0: number, y1: number, z: number, c: Rgb, sides = 8): THREE.BufferGeometry =>
+export const column = (r0: number, r1: number, x: number, y0: number, y1: number, z: number, c: Rgb, sides = 12): THREE.BufferGeometry =>
   tileUv(tint(new THREE.CylinderGeometry(r1, r0, y1 - y0, sides).translate(x, (y0 + y1) / 2, z), c), Math.PI * (r0 + r1), y1 - y0);
 
 /** A low-poly ball. */
-export const ball = (r: number, x: number, y: number, z: number, c: Rgb, detail = 0): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, detail).translate(x, y, z), c);
+export const ball = (r: number, x: number, y: number, z: number, c: Rgb, detail = 1): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, detail).translate(x, y, z), c);
 
 /** A ring (or an arc of one, `arc` radians from +x anticlockwise) in the plane of the opening, centred at (x, y, z). */
-export const ring = (radius: number, tube: number, x: number, y: number, z: number, c: Rgb, arc = Math.PI * 2, start = 0, segments = 16): THREE.BufferGeometry =>
-  tileUv(tint(new THREE.TorusGeometry(radius, tube, 5, segments, arc).rotateZ(start).translate(x, y, z), c), radius * arc, tube * 4);
+export const ring = (radius: number, tube: number, x: number, y: number, z: number, c: Rgb, arc = Math.PI * 2, start = 0, segments = 24): THREE.BufferGeometry =>
+  tileUv(tint(new THREE.TorusGeometry(radius, tube, 8, segments, arc).rotateZ(start).translate(x, y, z), c), radius * arc, tube * 4);
 
 /** A shape from (x0, y0) to (x1, y1) in the opening's plane, `w` thick and `d` deep: a strut, a branch, a bolt's stroke. */
 export function strut(x0: number, y0: number, x1: number, y1: number, w: number, d: number, z: number, c: Rgb): THREE.BufferGeometry {
@@ -106,8 +106,8 @@ export const shade = scaleRgb;
 
 /** A flat fan (a disc, or a sector of one from `start`, `arc` radians) in the opening's plane, seen from both faces: an arch's tympanum. */
 export function fan(r: number, x: number, y: number, z: number, c: Rgb, start = 0, arc = Math.PI): THREE.BufferGeometry {
-  const front = new THREE.CircleGeometry(r, 12, start, arc).translate(x, y, z + 0.01);
-  const back = new THREE.CircleGeometry(r, 12, start, arc).rotateY(Math.PI).translate(x, y, z - 0.01);
+  const front = new THREE.CircleGeometry(r, 24, start, arc).translate(x, y, z + 0.01);
+  const back = new THREE.CircleGeometry(r, 24, start, arc).rotateY(Math.PI).translate(x, y, z - 0.01);
   return tileUv(tint(mergeGeometries([front, back]), c), r * 2, r);
 }
 

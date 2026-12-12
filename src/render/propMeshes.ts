@@ -35,6 +35,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   stone: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6 },
   wood: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.4, sway: true },
   trim: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.4 },
+  dressing: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6 }, // 2026-12-12: dressed stone a few centimetres proud of a wall, drawn nearer than it is as the trim is
   leaf: { texture: 'grass', seed: 9, vertexColors: true, vary: 0.4, sway: true },
   foliage: { texture: 'grass', foliage: true, vertexColors: true, vary: 0.3, sway: true }, // round 125: what grows, cut out of the leaf atlas (render/textureFoliage.ts)
   clapboard: { texture: 'clapboard', seed: 3, vertexColors: true, vary: 0.5 },
@@ -78,8 +79,11 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 const CASTS: ReadonlySet<PropMat> = new Set(['stone', 'wood', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'metal', 'bone', 'wax']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
 const UNSHADED: ReadonlySet<PropMat> = new Set(['glow', 'pane', 'mirror', 'glassware', 'liquid']);
+/** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
+const MOSSY: ReadonlySet<PropMat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'rock', 'slab', 'cobble']);
+const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
 /** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
-const RELIEF: ReadonlySet<PropMat> = new Set(['trim', 'pane']);
+const RELIEF: ReadonlySet<PropMat> = new Set(['trim', 'pane', 'dressing']);
 export const propMaterial = (m: PropMat, wall = false): THREE.ShaderMaterial => {
   const cache = wall ? wallMaterials : materials;
   let mat = cache.get(m);
@@ -93,7 +97,7 @@ export const propMaterial = (m: PropMat, wall = false): THREE.ShaderMaterial => 
 
 /** A piece's geometry darkened toward the ground, turned as its prop is and set down where it stands. */
 function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferGeometry {
-  if (!UNSHADED.has(piece.mat)) groundShade(geo, p.kind === 'house' ? 0.62 : 0.55, p.kind === 'house' ? 2.2 : 1.6); // darker toward the ground
+  if (!UNSHADED.has(piece.mat)) groundShade(geo, p.kind === 'house' ? 0.62 : 0.55, p.kind === 'house' ? 2.2 : 1.6, MOSSY.has(piece.mat) ? FOOT_DAMP : undefined); // darker toward the ground, and green with damp where stone and timber stand in it (2026-12-12)
   return geo.rotateY(p.yaw).translate(p.x, p.y - 0.15, p.z);
 }
 

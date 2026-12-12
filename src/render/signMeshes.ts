@@ -140,7 +140,7 @@ function shrineParts(): ShrineParts {
     glyph: mergeGeometries([carved(1, PLINTH + GLYPH_FOOT, face), carved(-1, PLINTH + GLYPH_FOOT, face)]),
     glow: glowRibbons(PLINTH + GLYPH_FOOT, depth / 2 + 0.07), // just before the strokes
     runes: runeRing(),
-    wax: mergeGeometries(CANDLES.map(([x, z, h]) => tint(new THREE.CylinderGeometry(0.03, 0.036, h, 6).translate(x, PLINTH + h / 2, z), WAX))),
+    wax: mergeGeometries(CANDLES.map(([x, z, h]) => tint(new THREE.CylinderGeometry(0.03, 0.036, h, 8).translate(x, PLINTH + h / 2, z), WAX))),
     flames: mergeGeometries(CANDLES.map(([x, z, h]) => tint(new THREE.OctahedronGeometry(0.035, 0).scale(0.8, 1.6, 0.8).translate(x, PLINTH + h + 0.05, z), FLAME))),
   });
 }

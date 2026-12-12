@@ -16,7 +16,7 @@ import type { Piece } from './propShapes';
 
 /** A half disc standing on the tablet's top, `r` across, centred at x. */
 const arch = (r: number, depth: number, x: number, y: number, c: Rgb): THREE.BufferGeometry =>
-  tint(new THREE.CylinderGeometry(r, r, depth, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(x, y, 0), c);
+  tint(new THREE.CylinderGeometry(r, r, depth, 16, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(x, y, 0), c);
 
 /**
  * A headstone of `form`. Round 117: the stone leans and the plot before it stays level on the ground (both were tipped together, the
@@ -69,9 +69,9 @@ export function pillarOf(form: PillarForm, p: Prop, rng: Rng, c: Rgb): Piece[] {
   const whole = broken === p.h;
   const parts: THREE.BufferGeometry[] = [];
   if (form === 'round') { // round 117: fluted, on a moulded base, under an echinus and its abacus (it was a plain cylinder between two slabs)
-    parts.push(box(p.w * 2.6, 0.4, p.w * 2.6, 0, 0.2, 0, scaleRgb(c, 0.85)), cyl(p.w * 1.12, p.w * 1.02, 0.22, 12, scaleRgb(c, 0.92)).translate(0, 0.36, 0));
+    parts.push(box(p.w * 2.6, 0.4, p.w * 2.6, 0, 0.2, 0, scaleRgb(c, 0.85)), cyl(p.w * 1.12, p.w * 1.02, 0.22, 20, scaleRgb(c, 0.92)).translate(0, 0.36, 0));
     parts.push(fluted(p.w * 0.95, p.w * 0.85, broken - 0.3, 10, c, !whole, rng() * 100).translate(0, 0.3, 0));
-    if (whole) parts.push(cyl(p.w * 0.85, p.w * 1.08, 0.26, 12, scaleRgb(c, 0.92)).translate(0, p.h - 0.26, 0), box(p.w * 2.3, 0.35, p.w * 2.3, 0, p.h + 0.17, 0, scaleRgb(c, 0.9)));
+    if (whole) parts.push(cyl(p.w * 0.85, p.w * 1.08, 0.26, 20, scaleRgb(c, 0.92)).translate(0, p.h - 0.26, 0), box(p.w * 2.3, 0.35, p.w * 2.3, 0, p.h + 0.17, 0, scaleRgb(c, 0.9)));
   } else if (form === 'square') { // squared and stepped, the Great Race's
     parts.push(box(p.w * 2.8, 0.3, p.w * 2.8, 0, 0.15, 0, scaleRgb(c, 0.8)), box(p.w * 2.3, 0.3, p.w * 2.3, 0, 0.45, 0, scaleRgb(c, 0.88)));
     parts.push(tint(tileUv(new THREE.CylinderGeometry(p.w * 0.85, p.w, broken - 0.6, 4, Math.ceil(broken / 2)).rotateY(Math.PI / 4).translate(0, 0.6 + (broken - 0.6) / 2, 0), 2, broken), c));
@@ -80,7 +80,7 @@ export function pillarOf(form: PillarForm, p: Prop, rng: Rng, c: Rgb): Piece[] {
     const n = Math.max(2, Math.round(broken / 1.1));
     const h = (broken - 0.35) / n; // each on the one below (round 117: they stood 4 cm apart, a slit of sky between each two, and over the column's height)
     parts.push(box(p.w * 2.5, 0.35, p.w * 2.5, 0, 0.17, 0, scaleRgb(c, 0.85)));
-    for (let k = 0; k < n; k++) parts.push(cyl(p.w * 0.9, p.w * (0.86 + 0.04 * rng()), h, 9, scaleRgb(c, 0.85 + 0.2 * rng())).rotateY(rng()).translate((rng() - 0.5) * 0.12, 0.35 + k * h, (rng() - 0.5) * 0.12));
+    for (let k = 0; k < n; k++) parts.push(cyl(p.w * 0.9, p.w * (0.86 + 0.04 * rng()), h, 18, scaleRgb(c, 0.85 + 0.2 * rng())).rotateY(rng()).translate((rng() - 0.5) * 0.12, 0.35 + k * h, (rng() - 0.5) * 0.12));
   } else { // twisted: six-sided courses each turned on the last, narrowing
     const n = Math.max(3, Math.round(broken / 0.9));
     const h = broken / n;

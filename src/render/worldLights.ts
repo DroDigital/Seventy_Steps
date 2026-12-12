@@ -20,6 +20,7 @@ import { createFlames } from './flames';
 import { createHalos } from './halos';
 import { layFlashes } from './flashLights';
 import { createLightSight } from './lightSight';
+import { lampTint } from './lampTint';
 import { paneLit } from './paneLife';
 import { stairDim, stairFlame, stairWaver } from './stairLights';
 import { LAMP_SLOTS } from './shaders/world';
@@ -201,7 +202,8 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           const offset = Math.hypot(dx, dz);
           if (offset > 1e-4) casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, aim: { x: dx / offset, y: -0.6, z: dz / offset } });
         }
-        colors[i].set(...k.color).multiplyScalar(k.strength * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time));
+        const hue = lampTint(n.s.kind); // 2026-12-12: the realm's own lamplight (render/lampTint.ts)
+        colors[i].set(k.color[0] * hue[0], k.color[1] * hue[1], k.color[2] * hue[2]).multiplyScalar(k.strength * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time));
       }
       const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
@@ -211,12 +213,14 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       for (const { s, v } of visible) {
         if (v <= 0.02) continue;
         const k: LightDef = LIGHTS.kinds[s.kind];
+        const hue = lampTint(s.kind);
+        const glow = k.haloColor ?? (hue[0] === 1 && hue[1] === 1 && hue[2] === 1 ? k.color : ([k.color[0] * hue[0], k.color[1] * hue[1], k.color[2] * hue[2]] as const));
         if (s.glass) {
           const face = glassFacing(s, eye) * v * (s.pane === undefined ? 1 : paneLit(s.pane, time));
-          if (face > 0 && !batch.put(s.glass.x, s.glass.y, s.glass.z, LIGHTS.paneHalo, k.haloColor ?? k.color, k.haloGain * face)) break;
+          if (face > 0 && !batch.put(s.glass.x, s.glass.y, s.glass.z, LIGHTS.paneHalo, glow, k.haloGain * face)) break;
           continue;
         }
-        if (!batch.put(s.x, s.y, s.z, s.halo ?? k.halo, k.haloColor ?? k.color, (s.haloGain ?? k.haloGain) * v * waver(s, k.flicker, time) * stairDim(s) * guttered(s, time))) break;
+        if (!batch.put(s.x, s.y, s.z, s.halo ?? k.halo, glow, (s.haloGain ?? k.haloGain) * v * waver(s, k.flicker, time) * stairDim(s) * guttered(s, time))) break;
       }
       batch.end();
       flameBatch.begin();

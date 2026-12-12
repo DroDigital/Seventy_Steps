@@ -60,13 +60,13 @@ export const DEPTH = 1.1;
  */
 export function brazier(x: number, z: number, y: number): { iron: THREE.BufferGeometry[]; at: { x: number; y: number; z: number } } {
   const dark = scaleRgb(IRON, 1.15);
-  const bowl = lathe([[0, 0.9], [0.2, 0.9], [0.36, 1.02], [0.44, 1.16], [0.47, 1.2], [0.43, 1.21], [0.38, 1.12], [0, 1.08]], 10, dark).translate(x, y, z);
-  const iron: THREE.BufferGeometry[] = [bowl, tint(new THREE.TorusGeometry(0.215, 0.025, 4, 12).rotateX(Math.PI / 2).translate(x, y + 0.55, z), IRON)]; // (the ring that binds its legs)
+  const bowl = lathe([[0, 0.9], [0.2, 0.9], [0.36, 1.02], [0.44, 1.16], [0.47, 1.2], [0.43, 1.21], [0.38, 1.12], [0, 1.08]], 20, dark).translate(x, y, z);
+  const iron: THREE.BufferGeometry[] = [bowl, tint(new THREE.TorusGeometry(0.215, 0.025, 8, 24).rotateX(Math.PI / 2).translate(x, y + 0.55, z), IRON)]; // (the ring that binds its legs)
   for (let k = 0; k < 3; k++) { // its legs, splayed, each on a foot
     const a = (k / 3) * Math.PI * 2;
     const [fx, fz] = [x + Math.sin(a) * 0.4, z + Math.cos(a) * 0.4];
-    const leg = new THREE.CylinderGeometry(0.03, 0.04, 1.0, 5).translate(0, 0.5, 0).rotateX(-0.33).rotateY(a); // leaning in, to meet under the bowl
-    iron.push(tint(leg.translate(fx, y + 0.015, fz), IRON), tint(new THREE.CylinderGeometry(0.07, 0.08, 0.05, 6).translate(fx, y + 0.025, fz), IRON));
+    const leg = new THREE.CylinderGeometry(0.03, 0.04, 1.0, 8).translate(0, 0.5, 0).rotateX(-0.33).rotateY(a); // leaning in, to meet under the bowl
+    iron.push(tint(leg.translate(fx, y + 0.015, fz), IRON), tint(new THREE.CylinderGeometry(0.07, 0.08, 0.05, 12).translate(fx, y + 0.025, fz), IRON));
   }
   for (let k = 0; k < 6; k++) { // the coals heaped in it
     const a = k * 2.4;

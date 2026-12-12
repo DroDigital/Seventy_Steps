@@ -288,5 +288,9 @@ export function treeOf(form: TreeForm, p: Prop, rng: Rng, look: PropLook): Piece
       return fungal(p, rng, look, scaleRgb(look.bark, 1.5));
     case 'sinew':
       return sinew(p, rng, look, bark);
+    case 'apple': // (2026-12-12: these two grow in the library, render/floraKit.ts; here is what stands while it is not read)
+      return crowned(p, rng, look, scaleRgb(bark, 0.85), { trunk: 0.3, flare: 1.8, limbs: 6, pitch: [1.0, 1.4], len: [0.6, 0.85], clump: [0.9, 1.4], flat: 0.6, keep: 0.5, top: true });
+    case 'greatoak':
+      return crowned({ ...p, w: p.w * 1.3 }, rng, look, scaleRgb(bark, 0.85), { trunk: 0.36, flare: 2.4, limbs: 8, pitch: [1.1, 1.45], len: [0.6, 0.9], clump: [1.2, 1.9], flat: 0.6, keep: 0.9, top: true });
   }
 }

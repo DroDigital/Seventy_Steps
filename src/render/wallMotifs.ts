@@ -52,6 +52,28 @@ export interface MotifKit {
   seed: number;
   slab: (l: number, t: number, hh: number, y: number, tt: number, tone: number) => THREE.BufferGeometry;
   tilt?: (l: number, t: number, hh: number, y: number, tt: number, tone: number, angle: number) => THREE.BufferGeometry; // a brace, leaned
+  cut?: boolean; // the wall is truly cut for its niches (2026-12-12: render/wallOpenings.ts), which its builder frames itself
+}
+
+/**
+ * Where a wall `len` long, dressed `h` high from `y0`, has its niches: each one's middle along the wall, and the foot and head of one
+ * that is only a dark panel (a wall too thin to cut). A cut niche stands on the floor before its own face, its sill `NICHE.sill` over
+ * it and its head `NICHE.head` (siteMeshes.ts `nicheSpots`: a wall's foot may lie metres under a raised room's floor); its opening is
+ * `NICHE.half` to either side of its middle, wider than its frame's inner faces, so the cut's edges lie within the frame's stone and
+ * the frame is the niche's reveal.
+ */
+export const NICHE = { gap: 4.2, half: 0.6, least: 0.15, most: 0.3, sill: 0.9, head: 2.35, tall: 1.2, short: 3.2 } as const;
+/** Where along a cut wall's face `len` long its niches stand, from the face's middle: one in a short face, else one every `NICHE.gap` or so. */
+export function nicheStops(len: number): number[] {
+  if (len < NICHE.short) return [];
+  const n = Math.max(2, Math.round(len / NICHE.gap));
+  return Array.from({ length: n - 1 }, (_, i) => -len / 2 + ((i + 1) * len) / n);
+}
+export function nicheCuts(len: number, h: number, y0: number): { t: number; lo: number; hi: number }[] {
+  const n = Math.max(1, Math.round(len / NICHE.gap));
+  const out: { t: number; lo: number; hi: number }[] = [];
+  for (let i = 1; i < n; i++) out.push({ t: -len / 2 + (i * len) / n, lo: y0 + 0.9, hi: y0 + Math.min(h - 0.4, 2.8) });
+  return out;
 }
 
 /** The pieces of a motif along one wall (its plinth and cornice are the kit's, laid apart). */
@@ -90,10 +112,11 @@ export function motifPieces(m: WallMotif, k: MotifKit): THREE.BufferGeometry[] {
       every(6, (t) => out.push(slab(0.9, T + 0.7, h * 0.45, y0 + h * 0.225, t, 0.88), slab(0.75, T + 0.42, h * 0.4, y0 + h * 0.65, t, 0.9)));
       break;
     case 'niches': // a framed niche, its back dark
-      every(4.2, (t) => {
-        const [lo, hi] = [y0 + 0.9, y0 + Math.min(h - 0.4, 2.8)];
-        out.push(slab(1.1, T + 0.06, hi - lo, (lo + hi) / 2, t, 0.35), slab(0.18, T + 0.26, hi - lo + 0.2, (lo + hi) / 2, t - 0.62, 0.9), slab(0.18, T + 0.26, hi - lo + 0.2, (lo + hi) / 2, t + 0.62, 0.9), slab(1.44, T + 0.3, 0.2, hi + 0.1, t, 0.86), slab(1.3, T + 0.3, 0.12, lo - 0.06, t, 0.86));
-      });
+      if (k.cut) break; // (2026-12-12: a cut wall's niches are framed face by face where they stand, siteMeshes.ts)
+      for (const { t, lo, hi } of nicheCuts(len, h, y0)) {
+        out.push(slab(1.1, T + 0.06, hi - lo, (lo + hi) / 2, t, 0.35)); // (a wall too thin to cut: its niche's back is a dark panel, as all were)
+        out.push(slab(0.18, T + 0.26, hi - lo + 0.2, (lo + hi) / 2, t - 0.62, 0.9), slab(0.18, T + 0.26, hi - lo + 0.2, (lo + hi) / 2, t + 0.62, 0.9), slab(1.44, T + 0.3, 0.2, hi + 0.1, t, 0.86), slab(1.3, T + 0.3, 0.12, lo - 0.06, t, 0.86));
+      }
       break;
     case 'ribs':
       every(1.6, (t) => out.push(slab(0.16, T + 0.18, h - 0.3, y0 + (h - 0.3) / 2, t, 0.94)));

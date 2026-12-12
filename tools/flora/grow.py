@@ -1,6 +1,10 @@
 """Round 125, a plant's skeleton grown by its species' rules (species.py): a trunk, its limbs, their branches and twigs, each a polyline
 with a radius at each point, a level, the share of its parent it leaves from, and the phase its bough sways on in the wind. Game axes
 (y up), metres, feet at the origin. Pure (mathutils only, from Blender's own Python): tubes.py makes the bark of it, cards.py the leaves.
+
+2026-12-12: a trunk may part into two or three stems above a head's height (`fork` in its species' trunk: the stems are of level 0, as
+thick as a trunk's and still in the wind as it is, and carry the limbs between them), and a crown is no longer even all round (`wild`,
+0..1: its limbs longer to one side and shorter to the other, one of them a leader, a sector of it lost, their lengths freer).
 """
 import math
 import random
@@ -19,6 +23,9 @@ class Branch:
         self.children = []
         self.phase = 0.0  # its bough's phase in the wind (0..1)
         self.reach0 = 0.0  # how far its foot is blown already (its parent's reach where it leaves)
+        self.tip_len = None  # how far past its end its tip is drawn to a point, in radii (None: its species'); a parted trunk's is short, hidden in the crotch
+        self.drawn = False  # it has bark (tubes.py): a tube if it is thick enough, a sprig if it holds leaves
+        self.leafed = False  # a leaf card is held on it (cards.py)
 
     @property
     def length(self):
@@ -101,6 +108,32 @@ def grow_branch(b, start, heading, length, r0, r1, segs, rng, gnarl, tropism, dr
         b.radii.append(r0 + (r1 - r0) * t ** 0.85)
 
 
+class Wild:
+    """How uneven one plant's crown is (its species' `wild`, 0..1): the side it has grown toward, the sector it has lost."""
+
+    def __init__(self, rng, w):
+        self.w = w
+        a = rng.uniform(0, math.tau)
+        self.bias = Vector((math.cos(a), 0.0, math.sin(a)))
+        self.side = w * rng.uniform(0.25, 0.5)  # limbs toward `bias` this much longer, those away as much shorter
+        g = rng.uniform(0, math.tau)
+        self.gap = Vector((math.cos(g), 0.0, math.sin(g))) if rng.random() < w else None  # a sector of the crown lost (a bough fallen, a neighbour's shade)
+        self.gap_cos = math.cos(math.radians(rng.uniform(28, 46)))
+        self.band = rng.uniform(0.0, 0.6)  # a whorled conifer loses its sector over a band of its height only
+
+    def lost(self, flat, t, whorled, rng):
+        if self.gap is None or flat.dot(self.gap) < self.gap_cos:
+            return False
+        if whorled and not (self.band <= t <= self.band + 0.4):
+            return False
+        return rng.random() < 0.8
+
+
+def top_of(trunk):
+    """The highest point of a plant's trunk and stems."""
+    return max((b.pts[-1] for b in trunk.walk() if b.level == 0), key=lambda p: p.y)
+
+
 def grow(spec, seed):
     """A species' skeleton (its trunk Branch, the rest hung from it), for variant `seed`."""
     rng = random.Random(seed)
@@ -112,24 +145,67 @@ def grow(spec, seed):
     else:
         lean = Quaternion(perpendicular(UP), rng.gauss(0, tr.get('lean', 0.05))) @ UP
         lean = (Quaternion(UP, rng.uniform(0, math.tau)) @ lean).normalized()
-    grow_branch(trunk, Vector((0.0, -0.25, 0.0)), lean, h * tr['length'] + 0.25, tr['radius'], tr['radius'] * tr.get('tip', 0.25), tr.get('segs', 8), rng, tr.get('gnarl', 0.05), tr.get('tropism', 0.08), tr.get('droopTip', 0.0), twist=tr.get('twist', 0.0))
+    full = h * tr['length'] + 0.25
+    r0, r1 = tr['radius'], tr['radius'] * tr.get('tip', 0.25)
+    segs, gnarl, tropism = tr.get('segs', 8), tr.get('gnarl', 0.05), tr.get('tropism', 0.08)
+    fk = tr.get('fork')
+    share = 1.0
+    if fk and rng.random() < fk.get('chance', 0.5):
+        share = max(rng.uniform(*fk.get('at', (0.45, 0.7))), 2.6 / full)  # never lower than a head: a stem leaves the trunk's collider as it leans out
+        share = share if share <= 0.9 else 1.0  # (too short a trunk to part above one)
+    start = Vector((0.0, -0.25, 0.0))
     trunk.phase = 0.0
     trunk.lee = 0.0 if tr.get('leeward') else rng.uniform(0, math.tau)
+    stems = []
+    if share < 1.0:
+        r_fork = r0 + (r1 - r0) * share ** 0.85
+        grow_branch(trunk, start, lean, full * share, r0, r_fork, max(2, round(segs * share)), rng, gnarl, tropism, twist=tr.get('twist', 0.0))
+        trunk.tip_len = 0.35
+        d = (trunk.pts[-1] - trunk.pts[-2]).normalized()
+        n = rng.randint(*fk.get('stems', (2, 2)))
+        around = rng.uniform(0, math.tau)
+        rest = max(full * (1 - share), 0.35 * full)
+        for i in range(n):
+            out = math.radians(rng.uniform(*fk.get('spread', (18, 34)))) * (0.55 if i == 0 else 1.0)  # one stem leads, nearer the trunk's own line
+            stem = Branch(0, trunk, 1.0)
+            heading = turned(d, out, around + i * math.tau / n + rng.gauss(0, 0.3))
+            thick = r_fork * (0.8 if n == 2 else 0.68) * (1.0 if i == 0 else rng.uniform(0.8, 0.95))
+            grow_branch(stem, trunk.pts[-1] - d * r_fork * 0.3, heading, rest * (1.0 if i == 0 else rng.uniform(0.7, 0.95)) * 1.08, thick, max(r1 * 0.75, 0.02),
+                        max(3, round(segs * (1 - share)) + 1), rng, gnarl * 1.5, max(tropism, 0.07), tr.get('droopTip', 0.0), twist=tr.get('twist', 0.0))
+            stem.lee = trunk.lee
+            trunk.children.append(stem)
+            stems.append(stem)
+    else:
+        grow_branch(trunk, start, lean, full, r0, r1, segs, rng, gnarl, tropism, tr.get('droopTip', 0.0), twist=tr.get('twist', 0.0))
     levels = spec['levels']
-    _children(trunk, levels, 0, rng, h)
+    wild = Wild(rng, spec['wild']) if spec.get('wild') else None
+    if stems:
+        total = sum(b.length for b in stems)
+        for b in stems:
+            _children(b, levels, 0, rng, h, wild, scale=b.length / total * 1.2, start=rng.uniform(0.12, 0.3), plen=full * 0.72)
+        low = max(0.6, 2.3 / trunk.length)
+        if levels and low < 0.95 and rng.random() < 0.35:  # and now and then one bough from the trunk below where it parts
+            _children(trunk, levels, 0, rng, h, None, count=1, start=low, plen=full * 0.6)
+    else:
+        _children(trunk, levels, 0, rng, h, wild)
     return trunk, h
 
 
-def _children(parent, levels, depth, rng, h):
+def _children(parent, levels, depth, rng, h, wild=None, scale=1.0, start=None, plen=None, count=None):
+    """parent's children by `levels[depth]`, and theirs. For a trunk's stems: `scale` the share of the limbs this one carries, `start` where
+    they begin along it, `plen` the length a limb's own is a share of; `count` that many and no other."""
     if depth >= len(levels):
         return
     lv = levels[depth]
+    if start is not None:
+        lv = dict(lv, start=start)
     n = lv['count']
-    n = max(0, int(round(n * rng.uniform(0.85, 1.15)))) if isinstance(n, (int, float)) else n
+    n = count if count is not None else max(0, int(round(n * scale * rng.uniform(0.85, 1.15))))
     whorl = lv.get('whorl', 0)  # children in whorls of this many (a conifer's), else one at a time in a spiral
     angle = rng.uniform(0, math.tau)
     lee = getattr(parent, 'lee', None) if lv.get('lee') else None  # a wind-bent tree's limbs all to its lee side
-    plen = parent.length
+    plen = parent.length if plen is None else plen
+    leader = rng.randrange(n) if wild and n else -1  # one limb outgrows the rest
     for k in range(n):
         if whorl:
             ring = k // whorl
@@ -150,6 +226,12 @@ def _children(parent, levels, depth, rng, h):
         heading = turned(d, down, around)
         base = h * lv['absLength'] if 'absLength' in lv else plen * lv['length']  # a bush's stems are as long as it stands, not as its stub of a trunk
         length = base * shape_of(lv.get('shape', 'spherical'), t) * rng.uniform(0.8, 1.2)
+        if wild:
+            flat = Vector((heading.x, 0.0, heading.z))
+            flat = flat.normalized() if flat.length > 1e-6 else wild.bias
+            if n >= 5 and wild.lost(flat, t, bool(whorl), rng):
+                continue
+            length *= (1 + wild.side * flat.dot(wild.bias)) * rng.uniform(1 - 0.25 * wild.w, 1 + 0.25 * wild.w) * (1 + 0.35 * wild.w if k == leader else 1.0)
         if lv.get('maxLength'):
             length = min(length, lv['maxLength'] * h)
         if length < 0.08:
@@ -160,4 +242,4 @@ def _children(parent, levels, depth, rng, h):
         grow_branch(b, at, heading, length, r0, max(0.006, r0 * lv.get('tip', 0.2)), segs, rng, lv.get('gnarl', 0.15), lv.get('tropism', 0.0), lv.get('droopTip', 0.0))
         b.phase = (parent.phase + rng.uniform(0.15, 0.85)) % 1.0 if depth == 0 else (parent.phase + rng.uniform(-0.08, 0.08)) % 1.0
         parent.children.append(b)
-        _children(b, levels, depth + 1, rng, h)
+        _children(b, levels, depth + 1, rng, h)  # (the crown's unevenness is its limbs': what they carry grows as it did)

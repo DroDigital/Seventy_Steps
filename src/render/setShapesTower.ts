@@ -39,9 +39,9 @@ export function towerSquare(p: Prop): Piece[] {
 /** The round tower: a tapering drum, a ring about its head, a roof of stone. */
 export function towerRound(p: Prop): Piece[] {
   const [r, H] = [p.w, p.h];
-  const drum = tint(tileUv(new THREE.CylinderGeometry(r * 0.78, r, H * 0.86, 10).translate(0, H * 0.43, 0), r * 6, H), stone(p));
-  const ring = tint(tileUv(new THREE.CylinderGeometry(r * 1.02, r * 0.95, H * 0.07, 10).translate(0, H * 0.88, 0), r * 6, 1), stone(p, 1.15));
-  const roof = tint(new THREE.ConeGeometry(r * 0.9, H * 0.14, 10).translate(0, H * 0.96, 0), stone(p, 0.8));
+  const drum = tint(tileUv(new THREE.CylinderGeometry(r * 0.78, r, H * 0.86, 24).translate(0, H * 0.43, 0), r * 6, H), stone(p));
+  const ring = tint(tileUv(new THREE.CylinderGeometry(r * 1.02, r * 0.95, H * 0.07, 24).translate(0, H * 0.88, 0), r * 6, 1), stone(p, 1.15));
+  const roof = tint(new THREE.ConeGeometry(r * 0.9, H * 0.14, 24).translate(0, H * 0.96, 0), stone(p, 0.8));
   return [{ mat: 'stone', geo: merged([drum, ring, roof]) }, ...brazier(p, H * 0.9, H * 1.03)]; // (its fire on the apex of the roof: the flame's foot clear of the stone)
 }
 

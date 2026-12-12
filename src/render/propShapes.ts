@@ -27,7 +27,7 @@ import { box, tileUv, tint } from './meshKit';
 import { cyl, join, lump, stem, topCoat } from './propKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
-export type PropMat = 'stone' | 'wood' | 'leaf' | 'foliage' | 'clapboard' | 'brick' | 'shingle' | 'glow' | 'pane' | 'trim' | 'glass' | 'rock' | 'slab' | 'cobble' | 'cloth' | 'metal' | 'bone' | 'glassware' | 'liquid' | 'mirror' | 'wax'; // 'trim': wood that stands off a wall (a house's frames, panes and door), drawn nearer than it is (round 21)
+export type PropMat = 'stone' | 'wood' | 'leaf' | 'foliage' | 'clapboard' | 'brick' | 'shingle' | 'glow' | 'pane' | 'trim' | 'dressing' | 'glass' | 'rock' | 'slab' | 'cobble' | 'cloth' | 'metal' | 'bone' | 'glassware' | 'liquid' | 'mirror' | 'wax'; // 'trim': wood that stands off a wall (a house's frames, panes and door), drawn nearer than it is (round 21); 'dressing': stone that does (2026-12-12: quoins, string courses, a mended patch)
 /** A piece that has its geometry: all but the light of a fire, which has none (round 87). */
 export type SolidPiece = Piece & { geo: THREE.BufferGeometry };
 /** The pieces of `pieces` that have geometry. */
@@ -122,18 +122,18 @@ function lamp(p: Prop): Piece[] {
   const quad = (top: number, bottom: number, h: number, y: number, c: Rgb): THREE.BufferGeometry =>
     tint(new THREE.CylinderGeometry(top, bottom, h, 4).rotateY(Math.PI / 4).translate(0, y, 0), c);
   const post = mergeGeometries([
-    cyl(LAMP_POST.baseBot, LAMP_POST.baseTop, LAMP_POST.baseH, 8, IRON), // the base
-    cyl(LAMP_POST.shaftBot, LAMP_POST.shaftTop, p.h, 6, IRON),
-    cyl(LAMP_POST.collarR, LAMP_POST.collarR, LAMP_POST.collarH, 6, IRON).translate(0, p.h * LAMP_POST.collarAt, 0), // a collar
+    cyl(LAMP_POST.baseBot, LAMP_POST.baseTop, LAMP_POST.baseH, 16, IRON), // the base
+    cyl(LAMP_POST.shaftBot, LAMP_POST.shaftTop, p.h, 12, IRON),
+    cyl(LAMP_POST.collarR, LAMP_POST.collarR, LAMP_POST.collarH, 12, IRON).translate(0, p.h * LAMP_POST.collarAt, 0), // a collar
     box(0.6, 0.04, 0.04, 0, p.h - 0.35, 0, IRON), // the lamplighter's ladder bar
     quad(0.2, 0.13, 0.05, p.h + 0.02, IRON), // the lantern's seat...
     quad(0.33, 0.2, 0.16, p.h + 0.55, IRON), // ...its cap...
     tint(new THREE.ConeGeometry(0.24, 0.24, 4).rotateY(Math.PI / 4).translate(0, p.h + 0.75, 0), IRON),
-    tint(new THREE.SphereGeometry(0.05, 6, 4).translate(0, p.h + 0.9, 0), IRON), // ...and finial
+    tint(new THREE.SphereGeometry(0.05, 14, 10).translate(0, p.h + 0.9, 0), IRON), // ...and finial
     ...[0, 1, 2, 3].map((i) => box(0.025, 0.46, 0.025, Math.sin(i * 1.57 + 0.78) * 0.2, p.h + 0.26, Math.cos(i * 1.57 + 0.78) * 0.2, IRON)), // its frame
   ]);
   const glass = quad(0.21, 0.15, 0.44, p.h + 0.25, FLAME);
-  return [{ mat: 'wood', geo: tileUv(post, 1, 1) }, { mat: 'glow', geo: tileUv(glass, 1, 1), light: 'lamp' }];
+  return [{ mat: 'metal', geo: tileUv(post, 1, 1) }, { mat: 'glow', geo: tileUv(glass, 1, 1), light: 'lamp' }]; // (2026-12-12: iron, so the post glints under its own flame)
 }
 
 /**
@@ -144,13 +144,13 @@ function firepit(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const stones: THREE.BufferGeometry[] = [];
   for (let k = 0; k < 10; k++) {
     const a = (k / 10) * Math.PI * 2 + rng() * 0.2;
-    const g = lump(0.17 + 0.05 * rng(), 0.18 + 0.08 * rng(), rng, scaleRgb(c, 0.65 + 0.3 * rng()), scaleRgb(c, 0.4), 0.25, { seg: 5, rows: 3, floor: -0.4 });
+    const g = lump(0.17 + 0.05 * rng(), 0.18 + 0.08 * rng(), rng, scaleRgb(c, 0.65 + 0.3 * rng()), scaleRgb(c, 0.4), 0.25, { seg: 8, rows: 5, floor: -0.4 });
     stones.push(g.scale(1.3, 1, 1).rotateY(-a).translate(Math.sin(a) * p.w, 0.04, Math.cos(a) * p.w));
   }
-  stones.push(tint(tileUv(new THREE.CylinderGeometry(p.w * 0.8, p.w * 0.9, 0.08, 10).translate(0, 0.04, 0), 1, 1), scaleRgb(BASE.charcoal, 0.9))); // the ash
+  stones.push(tint(tileUv(new THREE.CylinderGeometry(p.w * 0.8, p.w * 0.9, 0.08, 20).translate(0, 0.04, 0), 1, 1), scaleRgb(BASE.charcoal, 0.9))); // the ash
   const wood = Array.from({ length: 5 }, (_, k) => {
     const a = (k / 5) * Math.PI * 2 + rng() * 0.4;
-    return stem([Math.sin(a) * p.w * 0.6, 0.05, Math.cos(a) * p.w * 0.6], [Math.sin(a + 0.3) * 0.06, 0.55 + 0.1 * rng(), Math.cos(a + 0.3) * 0.06], 0.05, 0.035, 5, scaleRgb(BARK, 0.45 + 0.2 * rng()));
+    return stem([Math.sin(a) * p.w * 0.6, 0.05, Math.cos(a) * p.w * 0.6], [Math.sin(a + 0.3) * 0.06, 0.55 + 0.1 * rng(), Math.cos(a + 0.3) * 0.06], 0.05, 0.035, 8, scaleRgb(BARK, 0.45 + 0.2 * rng()));
   });
   return [{ mat: 'stone', geo: join(stones) }, { mat: 'wood', geo: join(wood) }, { mat: 'glow', light: 'fire', at: [0, 0.6, 0] }];
 }
@@ -194,14 +194,14 @@ function altar(p: Prop, rng: Rng, c: Rgb): Piece[] {
   );
   // Seed-varied ritual offerings on the mensa: offering bowl or stubby wax candles
   if (rng() < 0.55) {
-    parts.push(tint(new THREE.CylinderGeometry(0.22, 0.14, 0.14, 8).translate(cx + w * 0.42, h + 0.07, -d * 0.12), scaleRgb(BASE.charcoal, 1.3)));
+    parts.push(tint(new THREE.CylinderGeometry(0.22, 0.14, 0.14, 16).translate(cx + w * 0.42, h + 0.07, -d * 0.12), scaleRgb(BASE.charcoal, 1.3)));
   }
   const wax: THREE.BufferGeometry[] = [];
   for (let k = 0; k < 2 + (p.seed % 3); k++) {
     const ch = 0.09 + 0.12 * rng();
     const sx = (k % 2 ? 1 : -1) * (w * 0.64 + (rng() - 0.5) * 0.22);
     const sz = (rng() - 0.5) * d * 0.9;
-    wax.push(tint(new THREE.CylinderGeometry(0.032, 0.04, ch, 6).translate(sx, h + ch / 2, sz), scaleRgb(BASE.bone, 0.95)));
+    wax.push(tint(new THREE.CylinderGeometry(0.032, 0.04, ch, 8).translate(sx, h + ch / 2, sz), scaleRgb(BASE.bone, 0.95)));
   }
   return [
     { mat: 'stone', geo: topCoat(join(parts), mixRgb(tone, [0.46, 0.5, 0.42], 0.35), 0.22) },
