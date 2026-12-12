@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LOOKS, lookOf, type Look } from '../src/data/looks';
 import { REGIONS } from '../src/data/regions';
 import { ANOMALY, ANOMALY_HUES, luma, rgbToHsv } from '../src/render/palette';
-import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, gradeTint, gradeTints } from '../src/render/realmPalette';
+import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, gradeTint, gradeTints, RAMP_STEPS } from '../src/render/realmPalette';
 
 const anomalies = Object.values(ANOMALY);
 const hueGap = (a: number, b: number): number => Math.min(Math.abs(a - b), 1 - Math.abs(a - b));
@@ -68,10 +68,10 @@ describe('a realm\'s palette', () => {
     });
 
     it(`${id}: runs its graded ramp from black up to its lights, brightest last`, () => {
-      const ramp = palette.slice(0, 24);
+      const ramp = palette.slice(0, RAMP_STEPS);
       expect(luma(ramp[0])).toBe(0);
       for (let i = 1; i < ramp.length; i++) expect(luma(ramp[i]), `${i}`).toBeGreaterThanOrEqual(luma(ramp[i - 1]) - 0.02);
-      expect(luma(ramp[23])).toBeGreaterThan(0.7);
+      expect(luma(ramp[RAMP_STEPS - 1])).toBeGreaterThan(0.7);
     });
   }
 

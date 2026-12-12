@@ -9,6 +9,9 @@
 
 import * as THREE from 'three';
 import { FLAME_ATLAS, FLAME_CELLS } from '../data/flameAtlas';
+import { HDR } from '../data/fxTuning';
+import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
+import { TONE_GLSL } from './shaders/tone';
 import { worldUniforms } from './worldMaterial';
 
 /** What a flame burns as: the colour of its rim, its body and its core. */
@@ -68,6 +71,8 @@ const FRAG = /* glsl */ `
 uniform sampler2D uAtlas;
 uniform float uTime;
 uniform vec3 uRamp[12]; // four hues of three
+${TONE_GLSL}
+${LIGHT_KEEP_GLSL}
 varying vec2 vUv;
 varying float vFrame;
 varying float vHue;
@@ -88,7 +93,8 @@ void main() {
   vec3 core = uRamp[hue + 2];
   float t = hc.r;
   vec3 c = mix(mix(rim, body, smoothstep(0.18, 0.55, t)), core, smoothstep(0.62, 0.95, t));
-  gl_FragColor = vec4(c * vGain, 1.0);
+  vec3 lit = c * vGain * ${HDR.emit.flame.toFixed(2)}; // 2026-12-12: a flame is brighter than the wall it lights (the picture holds more than white), and keeps its own colour through the realm's grade
+  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), 1.0);
 }
 `;
 
@@ -133,7 +139,7 @@ export function createFlames(capacity: number): Flames {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uTime: worldUniforms.uTime, uRes: worldUniforms.uRes, uSnap: worldUniforms.uSnap,
-      uAtlas: { value: flameAtlasTexture() }, uRamp: { value: ramp },
+      uAtlas: { value: flameAtlasTexture() }, uRamp: { value: ramp }, uSpriteTints: worldUniforms.uSpriteTints, uGradeShare: worldUniforms.uGradeShare,
     },
     vertexShader: VERT,
     fragmentShader: FRAG,

@@ -107,7 +107,7 @@ const guttered = (s: LightSpot, time: number): number => (s.kind === 'fire' || s
 
 export function createWorldLights(world: () => CollisionWorld | null = () => null): WorldLights {
   const spots = new Map<number, readonly LightSpot[]>();
-  const batch = createHalos(MAX_HALOS, LIGHTS.haloFog);
+  const batch = createHalos(MAX_HALOS, LIGHTS.haloFog, true);
   const halos = batch.mesh;
   const flameBatch = createFlames(MAX_FLAMES);
   const sight = createLightSight(world);

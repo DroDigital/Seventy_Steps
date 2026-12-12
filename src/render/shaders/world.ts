@@ -6,7 +6,7 @@
  * (shaders/eldritch.ts).
  */
 
-import { FIGURE_LIFE } from '../../data/fxTuning';
+import { FIGURE_LIFE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { PANE_GLSL } from '../paneLife';
@@ -18,6 +18,8 @@ import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
 import { WIND_GLSL } from './wind';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
+import { TONE_GLSL } from './tone';
+import { LIGHT_KEEP_GLSL } from './lightKeep';
 
 export { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 
@@ -296,6 +298,8 @@ ${FOLIAGE_FRAG}
 ${SURFACE_UNIFORMS}
 ${MATERIAL_UNIFORMS}
 ${MATERIAL_FRAG}
+${TONE_GLSL}
+${LIGHT_KEEP_GLSL}
 void main() {
   if (vWorld.y < uClipY) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35)
   if (uNearOn > 0.5 && vNormal.y < uNearFade.z) { // a prop right before the lens: an ordered dither, thinner the nearer (NEAR_FADE)
@@ -431,9 +435,19 @@ void main() {
     lit += (uFogColor * 0.16 + uLightColor * 0.08) * archRim;
   }
   float peak = max(max(lit.r, lit.g), max(lit.b, 0.001));
-  lit *= mix(1.0, min(1.0, uSelfMax / peak), self * max(1.0 - uEmissive, 0.0));
+  float held = mix(1.0, min(1.0, uSelfMax / peak), self * max(1.0 - uEmissive, 0.0));
+  lit *= held;
   tex = mix(tex, vec3(1.0), 0.6 * uEmissive); // a lit thing shines through its texture
   vec3 col = eldritch(tex * lit);
+  if (uEldritch <= 0.0 && uEmissive < 0.5) { // 2026-12-12: what the lantern and the lamps lit keeps its own colour through the realm's grade (shaders/lightKeep.ts): warm against cold
+    vec3 warm = tex * lamp * held;
+    col = keepWhole(max(col - warm, 0.0), warm, character);
+  }
+#ifdef PANES
+  col *= 1.0 + ${(HDR.emit.pane - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // a lit window is brighter than the wall it shines on (the picture holds more than white: HDR)
+#else
+  col *= 1.0 + ${(HDR.emit.lit - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // and whatever else shines of itself: a lamp's glass, a rune, a flame's wick
+#endif
 #ifdef FOLIAGE
   col += tex * vTint * uLeafGlow * (0.7 + 0.3 * sin(uTime * 0.6 + vWorld.x * 0.21 + vWorld.z * 0.17 + vWorld.y * 0.4)); // 2026-12-12: a realm's leaves lit of themselves, breathing slowly
 #endif

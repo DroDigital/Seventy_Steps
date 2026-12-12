@@ -71,6 +71,7 @@ export const worldUniforms = {
   uEyeRange: { value: new THREE.Vector2(...LIGHT.eyes) },
   uSpriteTints: { value: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)] }, // the realm's grade, four stops (render/realmLook.ts), and the share the drawn creatures take of it (round 83: shaders/spriteGrade.ts)
   uSpriteGrade: { value: FX.spriteGrade },
+  uGradeShare: { value: 0 }, // 2026-12-12: the share of the picture the post pass grades now, so a lamp's light can be written proof against it (shaders/lightKeep.ts; postPass.ts sets it each frame; 0: nothing is graded, a picture drawn straight to the canvas)
   uRelight: { value: 1 }, // horror relighting: the horrors' bodies lit over their folds (shaders/sprite.ts), always enabled
   uSpriteVivid: { value: new THREE.Vector2(...FX.spriteVivid) },
   uSpriteWarm: { value: FX.spriteWarm }, // how much of the lantern's and the lamps' hue a creature takes (shaders/sprite.ts)

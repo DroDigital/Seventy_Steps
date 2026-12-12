@@ -11,6 +11,7 @@ import { FOG_GLSL } from './fog';
 import { CONTACT_GLSL } from './contact';
 import { LIGHTING_GLSL } from './lighting';
 import { WET_REFLECT_GLSL } from './wetReflect';
+import { TONE_GLSL } from './tone';
 
 export const POST_VERT = /* glsl */ `
 void main() {
@@ -49,6 +50,7 @@ uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
 uniform vec3 uPalette[PALETTE_SIZE];
+${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
 ${CONTACT_GLSL}
@@ -223,15 +225,16 @@ void main() {
 
   vec4 centre = texture(tScene, uv);
   if (centre.a < 0.5) {
-    gl_FragColor = vec4(pow(plunge(centre.rgb, uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
+    gl_FragColor = vec4(pow(plunge(toneMap(centre.rgb), uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
     return;
   }
   bool person = centre.a < 0.9; // marked 0.75; the Colour's own mark (0.31) was dealt with above
-  vec3 a = texture(tScene, uv + split).rgb;
-  vec3 b = centre.rgb;
-  vec3 e = texture(tScene, uv - split).rgb;
+  // 2026-12-12: the scene holds more than white (render/pipeline.ts); each sample is brought within it, its hue kept (shaders/tone.ts), before anything else reads it
+  vec3 a = toneMap(texture(tScene, uv + split).rgb);
+  vec3 b = toneMap(centre.rgb);
+  vec3 e = toneMap(texture(tScene, uv - split).rgb);
   if (ghostK > 0.002) {
-    vec3 gh = texture(tScene, uv + ghostAt).rgb; // the second picture
+    vec3 gh = toneMap(texture(tScene, uv + ghostAt).rgb); // the second picture
     a = mix(a, gh, ghostK);
     b = mix(b, gh, ghostK);
     e = mix(e, gh, ghostK);
@@ -239,7 +242,7 @@ void main() {
   float soft = uBlur * edgeOf(uv); // the edges of sight lose their focus
   if (soft > 0.05) {
     vec2 o = vec2(soft) / uRes;
-    vec3 s = 0.25 * (texture(tScene, uv + vec2(o.x, 0.0)).rgb + texture(tScene, uv - vec2(o.x, 0.0)).rgb + texture(tScene, uv + vec2(0.0, o.y)).rgb + texture(tScene, uv - vec2(0.0, o.y)).rgb);
+    vec3 s = 0.25 * (toneMap(texture(tScene, uv + vec2(o.x, 0.0)).rgb) + toneMap(texture(tScene, uv - vec2(o.x, 0.0)).rgb) + toneMap(texture(tScene, uv + vec2(0.0, o.y)).rgb) + toneMap(texture(tScene, uv - vec2(0.0, o.y)).rgb));
     float k = min(1.0, soft);
     b = mix(b, s, k * 0.7);
     a = mix(a, b, k);
