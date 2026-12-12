@@ -125,12 +125,29 @@ export const LIGHTING = {
   ao: { strength: 0.85, radius: 0.75, reach: 55 }, // contact shadow: the share of light a crease, a foot, the base of a wall loses at most; metres it looks about; metres from the lens it fades out by
   sheenMirror: { strength: 0.55, reach: 14, depth: 0.9, ripple: 0.025 }, // round 113, wet ground mirrors what stands over it: the most it shows, metres the mirrored ray is followed, metres deep a thing is taken to be, how much the rain ripples it
   contact: { strength: 0.6, reach: 0.6, depth: 0.3, far: 45 }, // round 113, fine shadows: the share of the moon's or lantern's light a point loses at most to what stands across its way to it; metres the way is followed; metres deep a thing is taken to be; metres from the lens they are gone by
-  bloom: { strength: 0.95, from: 0.58, knee: 0.3, radius: 7 }, // what shines bleeds into what is about it: the strength, the brightness it begins at, how soft the start is, low-res pixels it spreads
+  bloom: { strength: 0.55, from: 0.8, knee: 0.7, wide: 0.62 }, // what shines bleeds into what is about it (2026-12-12: gathered from the scene's true brightness over five scales, render/bloom.ts; it was twelve taps in two rings from 0.58, which took a pale lit wall for a light): the strength, the brightness it begins at, how soft the start is, the share each wider scale keeps of the one within it
   vignette: 0.42, // how much the picture's corners darken, so the eye is kept toward the middle
   sky: 1.05, // the ambient on a surface facing straight up (the sky's), against... (round 54: 1.3 and 0.55, which left shade too bright against what the light reaches)
   ground: 0.38, // ...one facing straight down (what the dark ground gives back)
   sheen: { stone: 0.35, power: 30 }, // stone catches a restrained glint; rain adds its own wet sheen
   flicker: { lantern: 0.045, speed: 7 }, // how much the lantern's light breathes, and how fast
+};
+
+/**
+ * The light given its range (2026-12-12, asked: "dramatically improve the overall lighting and general atmosphere"; docs/DECISIONS.md). The
+ * world is drawn into a picture that holds more than white (a half-float target: render/pipeline.ts), so what shines may be brighter than what
+ * it shines on; the post pass rolls the brightest back to the screen's white without losing its hue (shaders/tone.ts); and a lamp's own light
+ * keeps its own colour through the realm's grade, so a pool of lamplight is warm in a cold land (shaders/lightKeep.ts).
+ */
+export const HDR = {
+  knee: 0.72, // the brightness (a pixel's brightest channel) the picture is as drawn up to: below it nothing authored before is changed
+  rate: 0.62, // how quickly what is brighter rolls off to white past the knee (higher: sooner)
+  white: [1.5, 6] as const, // the brightness from which a light's core loses its hue toward white, and where it is white whole
+  blanch: 0.7, // the most of its hue it loses
+  keep: 0.8, // the share of its own colour a lamp's light keeps through the realm's grade (0: graded as the moonlight is, as before)
+  keepMost: 0.7, // ...the grade's share past which no more is taken back (a failing mind drains the lamplight with the rest)
+  // how much brighter than its drawn colour a thing that shines is (1: as before)
+  emit: { flame: 2.6, pane: 1.7, halo: 1.3, moon: 2.2, lit: 1.6 }, // a flame's pixels, a lit window's glass, a lamp's halo, the moon's disc, and whatever else is lit of itself (a lamp's glass, a rune, the lantern's wick)
 };
 
 /**

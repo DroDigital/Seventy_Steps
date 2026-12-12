@@ -14,6 +14,7 @@
  * are the anomaly colours and streak into them, and the great stars kindle among them (shaders/skyWrong.ts).
  */
 
+import { HDR } from '../../data/fxTuning';
 import { HOURS } from '../../data/hours';
 import { WRONG_STARS } from '../../data/skyAir';
 import { COSMOS_GLSL } from './skyCosmos';
@@ -216,7 +217,7 @@ void main() {
     vec2 mp = vec2(dot(d, t1), dot(d, t2)) / mr;
     float maria = 0.8 + 0.2 * smoothstep(0.35, 0.7, vnoise(mp * 2.2 + 4.0));
     float disc = 1.0 - smoothstep(mr * 0.93, mr, a);
-    vec3 moon = mc * maria * (1.0 - 0.22 * min(dot(mp, mp), 1.0));
+    vec3 moon = mc * maria * (1.0 - 0.22 * min(dot(mp, mp), 1.0)) * ${HDR.emit.moon.toFixed(2)}; // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
     col = mix(col, moon, disc * (1.0 - 0.97 * cloud));
     col += mc * 0.16 * exp(-max(a - mr, 0.0) * 10.0) * (1.0 - disc) * (1.0 - 0.7 * cloud); // the halo
     float ring = (a - 0.38) / 0.03;

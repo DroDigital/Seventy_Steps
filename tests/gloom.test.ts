@@ -4,6 +4,7 @@ import { DUNGEON_LIGHT, NIGHT_DARK } from '../src/data/lifeTuning';
 import { KITS } from '../src/data/kits';
 import { CLOCK, LANTERN } from '../src/data/tuning';
 import { mistTone } from '../src/render/volumetricFog';
+import { toneScale } from '../src/render/shaders/tone';
 import { darkOf } from '../src/systems/clock';
 import { kitOfRoom } from '../src/world/dungeonKit';
 import { adapted, darkShare, gloomAt, moonShare, roomGloom } from '../src/world/gloom';
@@ -114,10 +115,11 @@ describe('round 58: the dark under a roof is the lantern\'s to walk through', ()
     expect(mistTone(1, 9)).toBeCloseTo(NIGHT_DARK.fog, 9);
   });
 
-  it('the lantern lights a pool, not a corridor: a tighter range and a lower flame than before, but a pool all the same', () => {
+  it('the lantern lights a pool, not a corridor: a tight range, and a flame the picture can hold', () => {
     expect(LANTERN.range).toBeLessThanOrEqual(9);
     expect(LANTERN.range).toBeGreaterThanOrEqual(7);
-    expect(LANTERN.intensity).toBeLessThan(1.5);
+    expect(LANTERN.intensity).toBeLessThan(2.4); // (2026-12-12: it was held under 1.5 while the picture clipped at white; the scene is kept above white now and toned, shaders/tone.ts, so the flame may outshine the moon)
     expect(LANTERN.intensity).toBeGreaterThan(0.9);
+    expect(toneScale(LANTERN.intensity) * LANTERN.intensity).toBeLessThan(1); // its brightest ground is still under white once toned
   });
 });

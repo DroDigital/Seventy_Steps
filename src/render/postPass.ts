@@ -84,7 +84,8 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLightDir: w.uLightDir,
     uLightColor: w.uLightColor,
     uAmbient: w.uAmbient,
-    uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.radius) },
+    uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.wide) },
+    tBloom: { value: null as THREE.Texture | null }, // what shines, gathered over several scales (render/bloom.ts; the pipeline sets it)
     uVig: { value: LIGHTING.vignette },
     uQuantize: { value: 0 },
     uDither: { value: 0 },
@@ -131,6 +132,7 @@ export function updatePostUniforms(post: PostPass, fx: FxParams, time: number, r
   u.uShock.value.set(fx.shock, fx.shockAt);
   u.uIsolate.value = fx.isolate ? 1 : 0;
   u.uDesat.value = fx.desaturate;
+  worldUniforms.uGradeShare.value = fx.isolate ? fx.desaturate : 0; // what a lamp's light is written proof against (shaders/lightKeep.ts)
   u.uAnomalyProximity.value = fx.anomalyProximity;
   u.uAnomalyStress.value = fx.anomalyStress;
   u.uQuantize.value = fx.quantize ? 1 : 0;

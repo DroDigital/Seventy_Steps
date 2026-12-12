@@ -35,7 +35,7 @@ vec4 wetReflect(vec2 uv, float shine, float jitter) {
     if (ds < 0.9999 && behind > 0.0 && behind < uWetMirror.z + 0.04 * t) {
       vec2 edge = smoothstep(vec2(0.0), vec2(0.08), s) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - s);
       float fade = edge.x * edge.y * (1.0 - float(i) / 14.0);
-      return vec4(texture(tScene, s).rgb, uWetMirror.x * shine * fres * fade);
+      return vec4(toneMap(texture(tScene, s).rgb), uWetMirror.x * shine * fres * fade);
     }
     t += stride * (1.0 + 0.15 * float(i));
   }

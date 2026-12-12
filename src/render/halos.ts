@@ -8,6 +8,9 @@
  */
 
 import * as THREE from 'three';
+import { HDR } from '../data/fxTuning';
+import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
+import { TONE_GLSL } from './shaders/tone';
 import { worldUniforms } from './worldMaterial';
 
 const HALO_VERT = /* glsl */ `
@@ -36,12 +39,21 @@ void main() {
 const HALO_FRAG = /* glsl */ `
 varying vec2 vQ;
 varying vec3 vCol;
+#ifdef LIGHT
+${TONE_GLSL}
+${LIGHT_KEEP_GLSL}
+#endif
 void main() {
   float r = length(vQ);
   if (r >= 1.0) discard;
   float a = 1.0 - r;
   float glow = pow(a, 2.5) * 0.85 + pow(a, 6.0) * 0.35;
+#ifdef LIGHT
+  vec3 lit = vCol * glow * ${HDR.emit.halo.toFixed(2)}; // 2026-12-12: a lamp's glow is brighter than what it lights, and keeps its own colour through the realm's grade (shaders/lightKeep.ts)
+  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), 1.0);
+#else
   gl_FragColor = vec4(vCol * glow, 1.0);
+#endif
 }
 `;
 
@@ -55,8 +67,8 @@ export interface Halos {
   end(): void;
 }
 
-/** `fog`: the share of the fog the halos fade by (1: as much as the world). */
-export function createHalos(capacity: number, fog: number): Halos {
+/** `fog`: the share of the fog the halos fade by (1: as much as the world); `light`: these are the glow of lamps, fires and windows, brighter than white at their middle and proof against the realm's grade (worldLights.ts). */
+export function createHalos(capacity: number, fog: number, light = false): Halos {
   const geo = new THREE.InstancedBufferGeometry();
   geo.copy(new THREE.PlaneGeometry(1, 1) as unknown as THREE.InstancedBufferGeometry);
   const halo = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
@@ -67,7 +79,8 @@ export function createHalos(capacity: number, fog: number): Halos {
   geo.setAttribute('aHaloColor', tint);
   geo.instanceCount = 0;
   const material = new THREE.ShaderMaterial({
-    uniforms: { uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uHaloFog: { value: fog } },
+    defines: light ? { LIGHT: 1 } : {},
+    uniforms: { uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uHaloFog: { value: fog }, uSpriteTints: worldUniforms.uSpriteTints, uGradeShare: worldUniforms.uGradeShare },
     vertexShader: HALO_VERT,
     fragmentShader: HALO_FRAG,
     blending: THREE.CustomBlending,
