@@ -239,6 +239,12 @@ def main():
         import morphs
         meta['morphs'] = morphs.block(blob, mod, sk, lods)
         lods[0]['morphs'] = morphs.dense(mod, sk, lods[0])
+        lods[0]['hides'] = morphs.hides(mod)
+        if getattr(mod, 'HIDES', None):  # parts a morph puts away: struck nowhere while it does (hurt_bake.mjs)
+            assert all(set(parts) <= set(mod.PARTS) and into in mod.PARTS for parts, into in mod.HIDES.values()), 'HIDES names parts it has not'
+            meta['hides'] = {m: {'parts': list(parts), 'into': into} for m, (parts, into) in mod.HIDES.items()}
+    if getattr(mod, 'STAGES', None):  # the clips played only in a later phase of its fight, or across a change (src/data/modelStages.ts)
+        meta['stages'] = {name: list(ends) for name, ends in mod.STAGES.items()}
 
     if a.grey:
         palette, texels = grey_page()
@@ -260,7 +266,7 @@ def main():
     meta['borrows'] = borrows(mod, [c['name'] for c in clips])
     import seams  # the test's seams first, in seconds: a fault stops the build before the self-hit pass
     path = os.path.join(HERE, 'build', 'game.json')
-    bad = seams.faults(clips, json.load(open(path)).get(mod.ID, {}).get('moves', {}) if os.path.exists(path) else {}, sk.names)
+    bad = seams.faults(clips, json.load(open(path)).get(mod.ID, {}).get('moves', {}) if os.path.exists(path) else {}, sk.names, getattr(mod, 'STAGES', None))
     if bad:
         print('\n'.join('  FAIL ' + line for line in bad), flush=True)
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above; tests/creatureModels.test.ts would refuse them): nothing written')
@@ -270,9 +276,10 @@ def main():
     if a.stop and deep:
         raise SystemExit(f'{mod.ID}: the capsules find deep faults in {", ".join(deep)} (above; capcheck.py): the self-hit pass is not run and nothing is written (--stop)')
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
-    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips], cloth=cloth)
-    import hitsay  # (what it found judged: a touch too brief to see is a note)
-    meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth)
+    soft = tuple(getattr(mod, 'SOFT_PARTS', ()))  # (the chains of one soft part give each other as cloth gives)
+    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *([c['morph']] if 'morph' in c else [])) for c in clips], cloth=cloth, soft=soft)
+    import hitsay  # (what it found judged: a touch too brief to see is a note; a death only said)
+    meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth, soft)
     crossed = formveil.hit(mod, sk, ribs, clips, meta, work) if veiled else {}
 
     data = s7m.pack(meta, blob)
@@ -283,11 +290,14 @@ def main():
     if a.module:
         open(os.path.join(work, 'model.ts'), 'w').write(s7m.as_module(data, 'MODEL'))
     json.dump({k: v for k, v in meta.items() if k not in ('lods', 'pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
+    for name in hitsay.ADVISORY:  # (said, its worst frames with it, but no fault)
+        lines = hitsay.say(name, hit.get(name, {}), cloth, soft) if name in hit else []
+        if len(lines) > 1:
+            print('\n'.join('  NOTE ' + line for line in lines), flush=True)
     if meta['selfHit']['faults']:
         for name, pairs in hit.items():
-            lines = hitsay.say(name, pairs, cloth)
-            if len(lines) > 1:
-                print('\n'.join('  FAIL ' + line for line in lines), flush=True)
+            if hitsay.fails(name, pairs, cloth, soft):
+                print('\n'.join('  FAIL ' + line for line in hitsay.say(name, pairs, cloth, soft)), flush=True)
         raise SystemExit(f'{mod.ID}: parts pass into each other (above; check.py --clip <name> --frames <f> draws them red): the file is written to be '
                          'looked at, and tests/modelSelfHit.test.ts refuses it')
     formveil.refuse(mod, crossed)

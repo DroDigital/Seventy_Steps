@@ -9,6 +9,9 @@
  * shape is within TOL of the model at every half frame (TOL: 2 cm for a body up to two metres, in proportion for a taller one). Every
  * capsule of every part is kept, in the model's own order (no finger was found to lie wholly in its hand's). A clip the simulation cannot place a body in (data/hurt/policy.ts) is
  * left out or kept as one pose, where the body mostly is through the loop. A model whose body is not solid keeps the capsule: only its hash is written.
+ * A part a morph puts away (the meta's `hides`: Wilbur Whateley's feelers, stowed under his buttoned coat) is baked, wherever its morph
+ * hides it, as a ball drawn into the middle of the part named to hold it, so nothing strikes where nothing is drawn. A clip for a later
+ * phase of a fight (`idle@1`, src/data/modelStages.ts) is baked as its own name, and read as its phase's by the simulation.
  *
  *   node tools/creatures/hurt_bake.mjs <id> [more ids]     one model, or several
  *   node tools/creatures/hurt_bake.mjs --all               every .s7m
@@ -51,6 +54,8 @@ try {
   const { PLAYER } = await server.ssrLoadModule('/src/data/tuning.ts');
   const { CAPSULE_PLANS, CAPSULE_MODELS, PICTURE_CLIPS, MEAN_CLIPS } = await server.ssrLoadModule('/src/data/hurt/policy.ts');
   const { packValues, unpackValues } = await server.ssrLoadModule('/src/data/hurt/pack.ts');
+  const { clipBase } = await server.ssrLoadModule('/src/data/modelStages.ts');
+  const { morphNames } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
   const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
   mkdirSync(outDir, { recursive: true });
   for (const id of ids) {
@@ -66,6 +71,9 @@ try {
     }
     const Q = head.q;
     const caps = model.parts.flatMap((p, i) => p.capsules.map((c) => ({ part: i, c })));
+    // a part a morph puts away: [morph's index, the capsules it hides, the part they are drawn into] (the meta's `hides`)
+    const hides = Object.entries(model.meta.hides ?? {}).map(([morph, { parts, into }]) => [morphNames(model).indexOf(morph), caps.flatMap(({ part }, i) => (parts.includes(model.parts[part].name) ? [i] : [])), caps.findIndex(({ part }) => model.parts[part].name === into)]);
+    for (const [m, , into] of hides) if (m < 0 || into < 0) throw new Error(`${id}: its meta's hides name a morph or a part it has not`);
     const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
     const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
     const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
@@ -73,24 +81,31 @@ try {
     const endsAt = (clip, frame) => {
       sampleClip(clip, frame, pose);
       boneMatrices(model, pose, place, scratch, mats, 0);
-      return caps.flatMap(({ c }) => {
+      const ends = caps.flatMap(({ c }) => {
         pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
         pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
         return [A.x, A.y, A.z, B.x, B.y, B.z];
       });
+      for (const [m, hidden, into] of hides) {
+        if (pose.morph[m] < 0.5) continue;
+        const mid = [0, 1, 2].map((k) => (ends[into * 6 + k] + ends[into * 6 + 3 + k]) / 2);
+        for (const i of hidden) for (let k = 0; k < 6; k++) ends[i * 6 + k] = mid[k % 3]; // (put away: a ball in the middle of what holds it)
+      }
+      return ends;
     };
     const tol = TOL * Math.max(1, model.height / 2);
-    const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clip.name));
+    const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clipBase(clip.name)));
+    const meanOf = (clip) => MEAN_CLIPS.includes(clipBase(clip.name));
     const live = caps.map((_, i) => i);
     /** The clips fitted with poses read `sub` times a frame; `off`, the furthest a stored end stands from the pose halfway between two
      * poses read (where a fast blade's end runs off the chord between two keys: the Old Man's cane, 2026-12-08). */
     const fit = (sub) => {
-    const posed = new Map(used.map((clip) => [clip.name, Array.from({ length: MEAN_CLIPS.includes(clip.name) ? clip.frames : clip.frames * sub + 1 }, (_, f) => endsAt(clip, MEAN_CLIPS.includes(clip.name) ? f : f / sub))]));
+    const posed = new Map(used.map((clip) => [clip.name, Array.from({ length: meanOf(clip) ? clip.frames : clip.frames * sub + 1 }, (_, f) => endsAt(clip, meanOf(clip) ? f : f / sub))]));
     const out = [];
     const clips = {};
     let [reach, keys, worst, off] = [0, 0, 0, 0];
     for (const clip of used) {
-      const mean = MEAN_CLIPS.includes(clip.name);
+      const mean = meanOf(clip);
       const frames = posed.get(clip.name);
       const n = frames.length;
       clips[clip.name] = mean ? [0, -1, -1, out.length] : [clip.frames, clip.markers.hit0?.[0] ?? -1, clip.markers.hit1?.[0] ?? -1, out.length];

@@ -115,3 +115,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a265b6-c82a-7421-af50-ba56890e5bc5; rigged by Tripo as a biped, task 01a265b9-5400-7d87-8d95-930abd67409a), its skeleton fitted
   to the game's biped kit with a jaw added, decimated and repainted (the face and hands pale olive-ivory, the eyes large and dark),
   her ten ropes of living hair made by hand on chains of their own, animated in this repository (docs/creature_models/medusa_gorgon.md).
+- `wilbur_whateley.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model; rigged by Tripo
+  as a biped, task 01a2682c-3b63-7723-89be-90a813ca554b), its skeleton fitted to the game's biped kit with a jaw added, decimated and
+  repainted, his coat cut open down the front and its skirts hung as cloth, the thing under it (the under-skin, the ten feelers, the
+  trunk) and the book made by hand, animated in this repository (docs/creature_models/wilbur_whateley.md).

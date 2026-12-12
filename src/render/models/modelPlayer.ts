@@ -5,10 +5,13 @@
  * the clip draws at a marker is what the game does then; a wound lays a flinch from its side over whatever plays. A change of clip
  * is taken up by inertialization (render/inertia.ts: each bone's difference and its speed decayed over at most 0.15 s), the game's
  * own blending. A horror's acts are laid over whatever plays (2026-12-04): a clip once through as its phase changes or its arrival
- * bids (`act`), and its `speak` loop by its voice's loudness (`voice`, render/bossPresence.ts). Pure but for its buffers: no Three.js,
+ * bids (`act`), and its `speak` loop by its voice's loudness (`voice`, render/bossPresence.ts). A model with clips for a later phase of
+ * its fight plays them from that phase on (data/modelStages.ts), the change laid on by the phase's act at its `swap` marker: before it
+ * the act adds what it does from its first frame, after it what it has yet to do to its last. Pure but for its buffers: no Three.js,
  * and the simulation is read by the caller (modelViews.ts).
  */
 
+import { clipBase, staged } from '../../data/modelStages';
 import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
@@ -45,6 +48,7 @@ export interface PlayInput {
   voice?: number; // 0..1, how loud its voice is sounding now: its `speak` loop is laid over by it
   aloft?: boolean; // (2026-12-11) a body that flies where it is (systems/components.ts `hoverOf`, the Mi-Go on Yuggoth): a model with a `fly` loop plays it in place of standing, walking and running
   stoop?: boolean; // a colossus stooped, its head within a blade's reach (systems/hurt.ts): a model with a `stoop` loop comes down into it, whatever plays
+  stage?: number; // (2026-12-12) its fight's phase, from nought (systems/bossFight.ts): a model with clips for a later phase (`idle@1`, data/modelStages.ts) plays them from it on
 }
 
 export interface ModelPlayer {
@@ -72,12 +76,16 @@ export function clipFrame(clip: ModelClip, frame: number, frames: number, window
 export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const n = model.bones.length;
   const [target, mixed, layer, from, out, last, before] = Array.from({ length: 7 }, () => createPose(n));
-  const clip = (name: string): ModelClip | undefined => model.clips.get(name);
-  const idle = clip('idle')!;
-  const walk = clip('walk') ?? idle;
-  const run = clip('run') ?? walk;
-  const turn = clip('turn');
-  const fly = clip('fly');
+  let shown = 0; // the phase whose clips it plays (data/modelStages.ts): its fight's, but held until a phase's act lays the change on (its `swap` marker)
+  const own = (name: string): ModelClip | undefined => model.clips.get(name);
+  const clip = (name: string): ModelClip | undefined => staged(own, name, shown);
+  /** The loops it is carried in, for the phase it plays. */
+  const loops = (): { idle: ModelClip; walk: ModelClip; run: ModelClip; turn?: ModelClip; fly?: ModelClip; speak?: ModelClip; stoop?: ModelClip } => {
+    const idle = clip('idle')!;
+    const walk = clip('walk') ?? idle;
+    return { idle, walk, run: clip('run') ?? walk, turn: clip('turn'), fly: clip('fly'), speak: clip('speak'), stoop: clip('stoop') };
+  };
+  let { idle, walk, run, turn, fly, speak, stoop } = loops();
   const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
   const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
@@ -88,9 +96,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let turnCycle = 0;
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
   let flinch: { clip: ModelClip; at: number } | null = null;
-  let acting: { clip: ModelClip; at: number } | null = null;
-  const speak = clip('speak');
-  const stoop = clip('stoop'); // a colossus's: the pose its head zone comes down to (docs/CREATURE_MODELS.md §8); by data, any model that has the loop
+  let acting: { clip: ModelClip; at: number; swapped: boolean } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker)
+  // (`stoop`, a colossus's: the pose its head zone comes down to, docs/CREATURE_MODELS.md §8; by data, any model that has the loop)
   let bowed = 0; // how far down into it, 0..1
   let said = 0; // the speak loop's own clock, run only while it is heard
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
@@ -140,18 +147,28 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     },
     act(name, time) {
       const c = clip(name);
-      if (c) acting = { clip: c, at: time };
+      if (c) acting = { clip: c, at: time, swapped: false };
     },
     update(input, marker) {
       const { time, dt } = input;
       if (dt <= 0 && key) return last; // the clock stands (a pause, a held frame): what was drawn stands too, and nothing is read as a stop
+      const wanted = input.stage ?? 0;
+      let quiet = false; // a change of phase laid on by the act over it, not taken up by a blend
+      if (wanted !== shown) { // its fight's phase changed: its clips change with it, at once, or where the phase's act says (`swap`), so the act lays the change on
+        const swap = acting && clipBase(acting.clip.name) === 'phase' ? acting.clip.markers.swap?.[0] : undefined;
+        if (swap === undefined || (time - acting!.at) * 60 >= swap) {
+          if (acting && swap !== undefined) [quiet, acting.swapped] = [true, true];
+          shown = wanted;
+          ({ idle, walk, run, turn, fly, speak, stoop } = loops());
+        }
+      }
       let now: string;
       let frame = 0;
-      if (input.kind === 'carried' || input.kind === 'evade') {
+      if (input.kind === 'carried' || (input.kind === 'evade' && !clip('evade'))) { // (a model with an evade of its own plays it through the move, as a blow: 2026-12-12)
         const speed = dt > 0 ? input.travelled / dt : 0;
         const moving = speed > MODEL_PLAY.walk[wWalk > 0 ? 1 : 0] || input.kind === 'evade' ? 1 : 0;
         const fast = input.kind === 'evade' ? 1 : Math.min(1, Math.max(0, (speed - runAt[0]) / (runAt[1] - runAt[0])));
-        now = moving ? 'carried:go' : 'carried';
+        now = `${moving ? 'carried:go' : 'carried'}@${shown}`;
         if (moving && !wWalk) [wRun, cycle] = [fast, MODEL_PLAY.first]; // setting off: the gait of its speed from its first frame, at a push
         else wRun += (fast * moving - wRun) * Math.min(1, MODEL_PLAY.ease * dt);
         wWalk = moving;
@@ -186,7 +203,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         frame = cycle;
       } else {
         const c = (input.kind === 'death' ? clip('death') : of(input.move) ?? (input.kind === 'reaction' ? clip('stagger') : undefined)) ?? idle;
-        now = `${input.kind}:${input.move}`;
+        now = `${input.kind}:${input.move}@${shown}`;
         frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
         sampleClip(c, frame, target);
         if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
@@ -195,6 +212,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       }
       state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
       const fresh = time - drawnAt > MODEL_PLAY.stale;
+      if (quiet) key = now; // (the act carries the pose across: a blend toward the old clips would lay the change on twice)
       if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt); // a new move, or the same begun again
       else if (fresh) blendAt = -Infinity;
       key = now;
@@ -242,7 +260,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         if (f >= acting.clip.frames || input.kind === 'death') acting = null;
         else {
           state.act = { clip: acting.clip.name, frame: f };
-          sampleClip(acting.clip, 0, from);
+          sampleClip(acting.clip, acting.swapped ? acting.clip.frames : 0, from); // (laid over the new phase's clips, what it adds is what it has yet to do)
           sampleClip(acting.clip, f, layer);
           layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));
         }

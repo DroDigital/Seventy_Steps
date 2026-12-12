@@ -119,16 +119,44 @@ def _between(keys, i, j, t, ease, period):
 
 def solve_clip(mod, sk, clip, apart=False):
     """Every frame's local rotations (F+1, B, 4) and offsets (F+1, B, 3), with what the solver had to say. A creature that opts in
-    (`CHAIN_APART`) has its chains pushed apart after its solver on every frame (chainapart.py); `apart` may hand in the pusher made."""
+    (`CHAIN_APART`) has its chains pushed apart after its solver on every frame (chainapart.py); `apart` may hand in the pusher made. One
+    that opts in to `SELF_PUSH` then has its hands and chains pushed out of its body, smoothed over the clip (selfpush.py)."""
     import chainapart
+    import selfpush
     push = chainapart.of(mod, sk) if apart is False else apart
+    rot, pos, notes = _frames(mod, sk, clip, push)
+    fix = selfpush.of(mod, sk)
+    if fix:
+        n = clip.frames + 1
+        w, own = fix.weights(clip, n, mod)
+        hands = {s: np.zeros((n, 3)) for s in fix.sides}
+        tips = {}
+        for _ in range(selfpush.ROUNDS):
+            got_hands, got_tips = fix.pushes(rot, pos)
+            for s, v in got_hands.items():
+                hands[s] += fix.smooth(v, clip.loop) * (w * own[s])[:, None]
+                size = np.linalg.norm(hands[s], axis=1, keepdims=True)
+                hands[s] *= np.minimum(1.0, selfpush.REACH_MOST / np.maximum(size, 1e-9))
+            for i, v in got_tips.items():
+                tips[i] = tips.get(i, np.zeros((n, 3))) + fix.smooth(v, clip.loop) * w[:, None]
+            rot, pos, notes = _frames(mod, sk, clip, push, fix, hands, tips)
+    return rot, pos, notes
+
+
+def _frames(mod, sk, clip, push, fix=None, hands=None, tips=None):
+    """Every frame solved (with the self-push's hand and chain moves, given them)."""
     n = clip.frames + 1
     rot = np.tile(IDENT, (n, len(sk.names), 1))
     pos = np.zeros((n, len(sk.names), 3))
     notes = set()
     worst = {}  # what the solver could not reach, by limb: the furthest it fell short, and when
     for f in range(n):
-        r, p, said = mod.solve(sk, motion.channels(mod, clip, f))  # (with its follow-through, motion.py)
+        ch = motion.channels(mod, clip, f)  # (with its follow-through, motion.py)
+        for s, v in (hands or {}).items():
+            key = 'hang' + s if 'hang' + s in ch else 'hand' + s
+            if key in ch:
+                ch[key] = ch.v(key) + v[f]
+        r, p, said = mod.solve(sk, ch)
         if push:
             r = push.push(r, p)
         for text in said:
@@ -140,6 +168,8 @@ def solve_clip(mod, sk, clip, apart=False):
             rot[f, sk.index(name)] = qnorm(q)
         for name, v in p.items():
             pos[f, sk.index(name)] = v
+        if tips:
+            rot[f] = fix.turn_chains(rot[f], pos[f], {i: t[f] for i, t in tips.items()})
     for b in range(len(sk.names)):  # one sign of each quaternion through the clip
         for f in range(1, n):
             if rot[f, b] @ rot[f - 1, b] < 0:

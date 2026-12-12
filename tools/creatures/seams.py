@@ -3,6 +3,9 @@ The clips' seams, the rules tests/creatureModels.test.ts holds a model to, measu
 (2026-12-04: a seam the test found cost a rebuild of an hour; here it costs seconds and the build stops first). No bone turns more than
 75 degrees between two frames; a loop closes; a one-shot begins in the carried pose (stagger's first frame), or where the link before it in
 its chain (`then` in the game's data) ends; and ends in the carried pose, but for the death and a link that runs on into the next.
+A model whose fight has phases of its own look (src/data/modelStages.ts) has a carried pose a phase, its stagger's for that phase
+(`stagger@1`); a clip for a phase (`idle@1`) leaves from and returns to that phase's, and a clip played only in a later phase or
+across a change of phase names where it begins and ends (the module's `STAGES`, the meta's `stages`: the phase's act from nought to one).
 """
 
 from __future__ import annotations
@@ -17,10 +20,28 @@ def _turn(a, b):
     return 2 * np.arccos(np.minimum(1.0, np.abs(np.sum(np.asarray(a) * np.asarray(b), axis=-1))))
 
 
-def faults(clips, moves, names):
-    """clips: [{name, loop, rot}] as keykit.bake gives them; moves: the game's moves by id (build/game.json); names: the bones'. Lines, one a fault."""
+def base(name):
+    """A clip's own name, without the phase it is for (src/data/modelStages.ts)."""
+    return name.split('@')[0]
+
+
+def stages(name, table=None):
+    """The phases a clip begins and ends in: its own (`idle@1`), else as the module's STAGES says, else nought."""
+    if '@' in name:
+        k = int(name.split('@')[1])
+        return k, k
+    return tuple((table or {}).get(name, (0, 0)))
+
+
+def faults(clips, moves, names, table=None):
+    """clips: [{name, loop, rot}] as keykit.bake gives them; moves: the game's moves by id (build/game.json); names: the bones'; `table`:
+    the module's STAGES. Lines, one a fault."""
     by = {c['name']: c for c in clips}
-    first = by['stagger']['rot'][0] if 'stagger' in by else None
+
+    def carried(k):
+        c = by.get(f'stagger@{k}' if k else 'stagger') or by.get('stagger')
+        return c['rot'][0] if c else None
+    first = carried(0)
     out = []
     for c in clips:
         rot, name = np.asarray(c['rot']), c['name']
@@ -33,11 +54,14 @@ def faults(clips, moves, names):
             continue
         if first is None:
             continue
-        before = next((n for n, m in moves.items() if m.get('then') == name and n in by), None)
-        _seam(out, f'{name} begins as {before + " ends" if before else "it is carried"}', rot[0], by[before]['rot'][-1] if before else first, names)
-        then = moves.get(name, {}).get('then')
-        if name != 'death' and not (then and then in by):
-            _seam(out, f'{name} ends as it is carried', rot[-1], first, names)
+        k0, k1 = stages(name, table)
+        own = base(name)
+        before = next((n for n, m in moves.items() if m.get('then') == own and n in by), None)
+        before = f'{before}@{k0}' if before and k0 and f'{before}@{k0}' in by else before
+        _seam(out, f'{name} begins as {before + " ends" if before else "it is carried"}', rot[0], by[before]['rot'][-1] if before else carried(k0), names)
+        then = moves.get(own, {}).get('then')
+        if own != 'death' and not (then and then in by):
+            _seam(out, f'{name} ends as it is carried', rot[-1], carried(k1), names)
     return out
 
 

@@ -131,9 +131,14 @@ def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.
                 continue
             order = np.argsort(density[of])
             median = density[of][order][np.searchsorted(np.cumsum(a3[of][order]), a3[of].sum() / 2)]
-            more = float(np.mean(boost[of])) if boost is not None else 1.0  # (a chart that is given more texels has less room to stretch)
+            more = float(np.mean(boost[of])) if boost is not None else 1.0
             ratio = density[of] / max(median, 1e-12)
-            bad = (ratio * min(more, 1.0) < low) | (ratio * more > high)
+            if more > 1.0:  # (a chart given more texels has less room to stretch: its bounds drawn in toward its median by its boost, never
+                # to nothing. Until 2026-12-12 the ratio itself was multiplied by the boost, which at 1.8 put half of every such chart
+                # over the bound on every round, so a boosted head ended freed into one-triangle slivers: docs/DECISIONS.md)
+                bad = (ratio < 1.0 - (1.0 - low) / more) | (ratio > 1.0 + (high - 1.0) / more)
+            else:  # (a chart given fewer, as it always was)
+                bad = (ratio * more < low) | (ratio * more > high)
             if bad.any() or np.percentile(aniso[of], 97) > pull:
                 cut.append(c)
                 off[of[bad | (aniso[of] > pull)]] = True

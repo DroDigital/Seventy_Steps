@@ -17,6 +17,7 @@ import { parseModel, type CreatureModel, type ModelClip } from '../src/render/mo
 import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
 import { swarmOf } from '../src/render/models/modelSwarm';
 import { OWN_SPECS } from '../src/data/bossMoves';
+import { clipBase, clipStage } from '../src/data/modelStages';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
 import { formOf, hasVeils, isForm, veilPage } from '../src/render/models/formRibbons';
 import { toCombatant } from '../src/systems/creatures';
@@ -146,7 +147,8 @@ describe('the creatures that have a model', () => {
     const n = m.bones.length;
     const [a, b, first] = [createPose(n), createPose(n), createPose(n)];
     const turn = (p: Float32Array, q: Float32Array, j: number): number => 2 * Math.acos(Math.min(1, Math.abs(p[j * 4] * q[j * 4] + p[j * 4 + 1] * q[j * 4 + 1] + p[j * 4 + 2] * q[j * 4 + 2] + p[j * 4 + 3] * q[j * 4 + 3])));
-    sampleClip(m.clips.get('stagger')!, 0, first); // the carried pose every one-shot leaves from
+    const carried = (k: number, into: ReturnType<typeof createPose>) => sampleClip(m.clips.get(k ? `stagger@${k}` : 'stagger') ?? m.clips.get('stagger')!, 0, into); // the carried pose every one-shot leaves from, in each phase of its own look (src/data/modelStages.ts)
+    const ends = (name: string): readonly [number, number] => (name.includes('@') ? [clipStage(name), clipStage(name)] : m.stages[name] ?? [0, 0]);
     for (const clip of m.clips.values()) {
       for (let f = 0; f < clip.frames; f++) {
         sampleClip(clip, f, a);
@@ -161,10 +163,14 @@ describe('the creatures that have a model', () => {
         sampleClip(clip, clip.frames - 1e-3, b);
         for (let j = 0; j < n; j++) expect.soft(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
       } else {
-        const before = [...m.clips.values()].find((c) => moves[c.name]?.then === clip.name); // a chain's link begins as the link before it ends, and that one runs on into it
-        const from = before ? (sampleClip(before, before.frames, b), b) : first;
+        const [k0, k1] = ends(clip.name);
+        const own = clipBase(clip.name);
+        const link = Object.keys(moves).find((n) => moves[n].then === own);
+        const before = link ? m.clips.get(k0 ? `${link}@${k0}` : link) ?? m.clips.get(link) : undefined; // a chain's link begins as the link before it ends, and that one runs on into it
+        const from = before ? (sampleClip(before, before.frames, b), b) : (carried(k0, first), first);
         for (let j = 0; j < n; j++) expect.soft(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
-        if (clip.name !== 'death' && !(moves[clip.name]?.then && m.clips.has(moves[clip.name].then!))) {
+        if (own !== 'death' && !(moves[own]?.then && m.clips.has(moves[own].then!))) {
+          carried(k1, first);
           sampleClip(clip, clip.frames, b);
           for (let j = 0; j < n; j++) expect.soft(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
         }

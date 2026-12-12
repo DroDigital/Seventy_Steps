@@ -25,7 +25,7 @@ function body(): CreatureModel {
   }
   const leg = (b: number, x: number, y0: number, y1: number, r: number): number[] => [b, x, y0, 0, x, y1, 0, r];
   return {
-    id: 'robed', plan: 'jointed', height: 1.8, radius: 0.3, box: [], bones, anchors: [], chains: [], borrows: {}, sever: {}, lods: [], pages: [],
+    id: 'robed', plan: 'jointed', height: 1.8, radius: 0.3, box: [], bones, anchors: [], chains: [], borrows: {}, stages: {}, sever: {}, lods: [], pages: [],
     skins: { base: [0] }, clips: new Map(), bytes: 0, meta: {}, slice: () => new ArrayBuffer(0),
     parts: [{ name: 'legs', bones: [2, 3, 4, 5], capsules: [leg(2, 0.1, 0.95, 0.5, 0.07), leg(3, 0.1, 0.5, 0.08, 0.05), leg(4, -0.1, 0.95, 0.5, 0.07), leg(5, -0.1, 0.5, 0.08, 0.05)] }],
     drapes: [{ columns, hems: columns.map((_, k) => ring(0.26, 0.05, k)), closed: true, legs: [2, 3, 4, 5], stiff: 40, damp: 6, weight: 1, sway: [0, 0], stretch: 0.25 }],

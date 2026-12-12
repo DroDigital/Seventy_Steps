@@ -30,6 +30,14 @@ def dense(mod, sk, lod):
     return [np.asarray(fn(p, n, bones, w), float).reshape(len(p), 3) for fn in table.values()]
 
 
+def hides(mod):
+    """The indices of the morphs that put points away (a creature's `HIDES`, {morph: (the parts it hides, the part they are drawn into)}):
+    the self-hit pass leaves those points out where the morph weighs half or more (selfhit.py), and the hurt bake draws those parts'
+    capsules into the part named (the meta's `hides`, tools/creatures/hurt_bake.mjs)."""
+    names = list(getattr(mod, 'MORPHS', {}))
+    return [names.index(m) for m in getattr(mod, 'HIDES', {})]
+
+
 def block(blob, mod, sk, lods):
     """The meta's `morphs`: [{name, lods: [{n, idx, d, scale}]}], the arrays into the blob."""
     import s7m

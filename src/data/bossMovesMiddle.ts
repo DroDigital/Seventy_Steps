@@ -68,14 +68,14 @@ export const MIDDLE_MOVES = {
     pit_thrash: own('tentacle_burst', { windup: 28, arc: [100, -100], reach: 2.4, by: 'limbHand' }, "It thrashes about the pit's mouth. Be beyond its reach."),
   },
   wilbur_whateley: {
-    wilbur_words: own('projectile', { windup: 42, bolts: { count: 2, spread: 20, speed: 11 } }, 'Two words of the book, spread apart. Stand between them.'),
-    wilbur_hands: own('grab', { arc: [45, -75], reach: 1.3 }, 'His long hands reach from under the coat. Roll away; no guard holds them.'),
-    wilbur_sabbat: own('thunderfall', { marks: { count: 4, ring: [0, 6], stagger: 12 } }, 'Thunder falls on Sentinel Hill, slow and heavy. Leave each mark as it flares.'),
-    wilbur_feelers: own('tentacle_burst', { windup: 22, recovery: 10, arc: [90, -90], reach: 2, power: 0.8, follow: 'wilbur_feelers_2' }, 'The feelers under his clothes lash out, and back. Roll through the first, and again.'),
-    wilbur_feelers_2: link('tentacle_burst', { windup: 12, arc: [-90, 90], reach: 2, power: 0.8 }),
-    wilbur_bleat: own('roar', { windup: 20, active: 14 }, "A goat's cry out of a man's throat takes the mind. Steady yourself."),
-    wilbur_draw: own('vortex', { active: 50, pull: { speed: 3.2, range: 11 }, follow: 'wilbur_draw_burst' }, 'He draws you in toward the feelers. Run from the pull, then roll as it breaks.'),
-    wilbur_draw_burst: link('vortex_burst', { radius: 3.8 }),
+    wilbur_words: own('projectile', { windup: 42, bolts: { count: 2, spread: 20, speed: 11 }, by: 'handL', from: 'book' }, 'Two words of the book, spread apart. Stand between them.'),
+    wilbur_hands: own('grab', { arc: [45, -75], reach: 1.3, by: 'hands', from: 'clawR' }, 'His long hands reach from under the coat. Roll away; no guard holds them.'),
+    wilbur_sabbat: own('thunderfall', { marks: { count: 4, ring: [0, 6], stagger: 12 }, by: 'hands' }, 'Thunder falls on Sentinel Hill, slow and heavy. Leave each mark as it flares.'),
+    wilbur_feelers: own('tentacle_burst', { windup: 22, recovery: 10, arc: [90, -90], reach: 2, power: 0.8, follow: 'wilbur_feelers_2', by: 'feelers', from: 'tip4' }, 'The feelers under his clothes lash out, and back. Roll through the first, and again.'),
+    wilbur_feelers_2: link('tentacle_burst', { windup: 12, arc: [-90, 90], reach: 2, power: 0.8, by: 'feelers', from: 'tip4' }),
+    wilbur_bleat: own('roar', { windup: 20, active: 14, by: 'head', from: 'mouth' }, 'A resonant roar out of organs not wholly human takes the mind. Steady yourself.'), // re-staged 2026-12-12 (¶, docs/creature_models/wilbur_whateley.md): the tale's inhuman sound organs, not a goat's cry; numbers kept
+    wilbur_draw: own('vortex', { active: 50, pull: { speed: 3.2, range: 11 }, follow: 'wilbur_draw_burst', by: 'feelers', from: 'tip4' }, 'He draws you in toward the feelers. Run from the pull, then roll as it breaks.'),
+    wilbur_draw_burst: link('vortex_burst', { radius: 3.8, by: 'feelers' }),
   },
   dunwich_horror: {
     dunwich_ropes: own('tentacle_burst', { windup: 28, arc: [120, -90], reach: 2.4 }, 'Ropy tentacles sweep from one side, far round. Go to the side they came from.'),

@@ -2546,3 +2546,97 @@ Built by four helpers to "Decided (2026-12-06)" in docs/CREATURE_REVIEWS.md; eac
   its clips and goes back to the author. The Gorgon's files are untouched: her opting in is her own pull request's.
 - No switch to push chains off each other alone: tried on the Thousand Young (scratch), it drove two tentacles into the body and the
   pass failed two clips that were clear; with the body in the push they stayed clear.
+
+## 2026-12-12, Wilbur Whateley built (Phase 11b, second creature)
+- The tale read again for him on Wikisource (the *Weird Tales* text of April 1929): hplovecraft.com answered 503, and the author approved
+  another public-domain host. It bears out the sheet's quotations; it has "Yoorish sign" where later texts have "Voorish" (the sheet keeps
+  "Voorish", the spelling it was written from, and notes both).
+- Tripo: two generations from the sheet's prompt, sent exactly; the first (a bald, big-headed, short-limbed goblin with a cartoon face) set
+  aside, the second kept (a gaunt, bent, bearded giant in a long buttoned coat). Rigged by Tripo as a biped; its head sits 8 cm to his left
+  of the body's middle as made, and the kit's head joint is left where Tripo put it, not forced to the middle.
+- **The coat's skirts hang as cloth** on the drape's columns (`DRAPE`), as the Gorgon's gown and Keziah Mason's: this overturns the paper's
+  "no cloth columns, the hem flared in the mesh" (the author asked that they drape and swing). Tripo bound the skirts to his thighs up to
+  1.7 m; the outermost shell of the coat from 1.55 m down is moved onto the columns, the trousers within left on the legs.
+- The coat is cut open down the front (1.25 to 2.04 m) and the back (1.04 to 2.0 m) in the mesh before the collapse: each point on the
+  line doubled, the two sides drawn 3 mm apart, so the sign of x decides a point's side for its weights and its morphs. The upper front
+  rides two hinge bones (`coatL`, `coatR`), kept buttoned in his first phase and flung wide by `phase`; the `burst` morph opens the front
+  flaps and tears the back. Under the coat a hand-made under-skin (eight rings, 280 triangles) carries the thing beneath, so the burst
+  shows a body, not the coat's inside.
+- **Ten feelers stand in for "a score"** (the bones: 128 at most). Each is six bones, about 2 m (the tale's "long", and long enough to
+  lash where the game's sphere is), hung from his belly nearly to the ground and curling up off it; the trunk seven bones from behind.
+  Put away in his first phase by a morph (`stowed`: every point of a chain drawn to its root inside his belly, the chain's bones held at
+  rest), so nothing shows through the coat, and its hurt capsules collapsed (`HIDES`).
+- **A clip for one phase only** (`<clip>@k`, `src/data/modelStages.ts`): his carried clips, flinches, hands and stagger are made twice,
+  buttoned and burst; the clips only his second phase plays carry `stages` in the meta. The picture changes its clips at the `swap` marker
+  of `phase`; the simulation's hurt shapes and the bake take the stage's clip; the seams hold each clip to its own phase's carried pose
+  (`stagger@k` frame 0), and `phase` from the first to the second.
+- **His `evade` is his own** (a bound, both feet off the ground from its second frame to the end of the game's 3.2 m carry): the clip
+  player now plays a model's own `evade` through the move as a blow, and the gaits only for a model with none (no shipped model has one,
+  so no other body changes).
+- Tripo's mesh had 22 handles (loops fused through the hair, the beard and the ears, 16 in the head), and a chart with a handle never lies
+  flat: the unwrap cut his head into two thousand slivers. The body is made again on 6 mm voxels before the collapse (`_closed`), only its
+  great piece kept; the face's shape is kept far finer than his 14,000 triangles keep it.
+- **The charts' unwrap held a boosted chart to the impossible** (`uv_charts.py`, asked for by the author the same day): its stretch test
+  multiplied each triangle's density ratio by the chart's boost (`ratio × boost` under 1.8), so at a boost of 1.8 half of every chart was
+  over the bound on every round, and after twelve rounds those triangles were freed as charts of one triangle each. His head ended as
+  about 1,900 of them; a scratch unwrap of his head alone gave 1,318 charts at 1.8, 113 at 1.35, 110 with no boost. Now a chart boosted
+  above 1 has its bounds drawn in toward its median by its boost (1 − 0.38/boost to 1 + 0.8/boost: at 1.8, 0.79 to 1.44), never to
+  nothing; his head at 1.8 lays in 127 charts, none freed. A chart boosted below 1 is judged as before. He keeps the Gorgon's boosts
+  (head 1.8, jaw 1.6).
+- Measured on the shipped models (each LOD0's islands: its points are split at the page's seams): triangles in islands of one or two,
+  the boosted head and jaw's among them: Martense degenerate 2,297 (261), the Gorgon 1,618 (1,591 of her head's 2,266), Brown Jenkin
+  1,461 (1,448), Keziah Mason 1,021 (545), the Martin's Beach horror 884, the Innsmouth hybrid 544 (485), the cultist 419 (360), the
+  winged hybrid 412, the Terrible Old Man 397 (240), the Mi-Go 340 (292), Simon Orne 198, the deep one 159, the Thousand Young 145,
+  Dr Muñoz 129, the hound 119, the ghoul 117, the Outsider 105, the reanimated corpse 79, Ephraim Waite 42; ten more under 40 (the
+  Haunter of the Dark's 121 have no boost: another cause, not looked into). Every
+  body built with the charts' unwrap and a boost above 1 would unwrap differently if built again; none is rebuilt or re-shipped here
+  (the author approves each), and those whose sources are not on this machine cannot be (their `body.npz` is not kept).
+- `wilbur_bleat` re-staged as the resonant inhuman roar (¶), its tip rewritten without "goat's cry" in all four languages; every blow names
+  what strikes and where from (`by`, `from`). No blow's number changed.
+- **The self-hit pass judges a death and a soft part's chains more leniently** (the author, 2026-12-12). In every creature's `death`, the
+  pass is advisory: `hitsay.ADVISORY = ('death',)`. build.py and check.py still measure it and print its worst pairs as NOTE lines.
+  The record keeps them apart, under `advisory`, and leaves them out of `worst`. It never fails the build, check.py or
+  tests/modelSelfHit.test.ts. The chains of one part a creature names in `SOFT_PARTS` (Wilbur's `feelers`; any later creature's
+  tentacles) may press into each other up to `selfhit.SOFT_DEPTH` = 4 cm, as deep as cloth gives. Every other pair, in every other
+  clip, is still held to 1.5 cm skin on skin. Neither setting changes a shipped model's measure or record: a model with no soft part
+  keeps its digest, and none had a death fault. None is rebuilt. Wilbur's death is kept as it stood: his left hand stays clutched to
+  his chest through the fall (`_kept`), and the feelers lie laid out from one point behind his belly (`focus`). Feeler 9 is laid
+  short, feeler 8 long, with a half-over key at frame 37. Its remaining contacts are listed on his sheet.
+- **The brief note widened** (the author, 2026-12-12): `hitsay.BRIEF` goes from 2 frames to 6 (1/10 s); `BRIEF_DEPTH` stays 2.0. A touch
+  past its limit that lasts six frames or fewer, and goes no deeper than twice its limit, is now a note, not a fault: under 3 cm skin
+  on skin, under 8 cm against cloth or within a soft part. This only loosens the judgment, so every shipped model's record still
+  passes. capcheck.py's advisory foresight reads the same `BRIEF`.
+- **A capsule correction pass after the solver** (the author, 2026-12-12): `selfpush.py`, run by `keykit.solve_clip` for a creature
+  that opts in with `SELF_PUSH = True`. It is opt-in, like `CHAIN_APART`, so no shipped or approved creature moves differently when it
+  is next rebuilt; Wilbur is the first.
+  - **What it measures.** Every frame is measured with the creature's capsules, against every other part, as the self-hit pass pairs
+    them: each hand's capsules (forearm, hand, fingers; the book is in his left hand's part) and each chain bone's. A cloth part is
+    never pushed against. The chains of one soft part may press each other `SOFT_DEPTH`.
+  - **How the push is shaped.** It is smoothed over the clip with a Gaussian of 3 frames, wrapping round a loop. It is faded to
+    nothing over the first and last 10 frames, and over 6 frames before and after each strike window (`hit0`/`hit1`). It is held
+    off a hand while the clip plants that hand, and off any pair of parts the module names in `CONTACTS`.
+  - **How it is applied.** A hand moves by its IK target (`hand`, or `hang` when the solver hangs it), at most 15 cm, and the frame
+    is solved again. A chain bone turns about its own joint, at most 20 degrees, so its tip goes where the push sends it.
+  - **What checks it.** Two rounds. The self-hit pass stays the check. The pass costs about two extra solves per clip.
+- **His clips mended for the self-hit gate** (2026-12-12, staging only; each change is marked on his sheet for the author to overturn):
+  the feelers' lash carries them to 66° either side of his front, not the game's 90° (past it the ten crossed his arm and side; the
+  arc and the hit sphere are unchanged). In `wilbur_bleat` and the burst's ring each feeler splays to its own side (`_across`, to
+  70°), and in the draw it reaches within 30° of his front on its own side, so none crosses another before him. `wilbur_hands` leads
+  with the left hand low before him, the right from his right (both were drawn back to his right, and the left passed through his
+  chest). His walk swings the hanging arms 7° out (they brushed his thighs).
+  In `wilbur_draw` the feelers are bowed up at least 0.2 m as they first swing out from their hang (`LIFT`): narrowed to 30°, the
+  middle feeler's end bones were turned back through themselves on the way and spun 118° in one frame (the seams' limit is 75°).
+  In `wilbur_feelers_2` his left arm is let down wide of his chest (a key halfway to his rest, the palm out at his side) as the
+  feelers sink: let down straight from its raised pose while his torso untwisted, the hand went 3 cm into his chest.
+  `wilbur_words` marks its `loose` frame (42) and thrusts the book out before his middle, 9 cm from where the game looses the two
+  words (check.py allows 15; it was 30 cm off and unmarked). His head's texel boost is 1.7, not the Gorgon's 1.8: at 1.8 nine of his
+  head's triangles had 2.08 times the page's median (check.py allows under 2).
+  The skirts' hem row is deeper before him (`ROWS`: 0.72 m from the coat's middle, was 0.50; 0.68 m to each side, was 0.64): his
+  thighs reach forward in his bent stance, and at 45 degrees before him the front columns' hems lay 9.4 cm inside the thighs' capsules
+  at rest, so the cloth solver held them there in every clip (tests/modelDrapeBuilt.test.ts). The coat itself flares out over his
+  thighs there (0.80 m from the middle); the hems now hang 2.5 cm clear of them at rest.
+- tests/hurtShapes.test.ts reads the meta's `hides` as the bake does: a part its morph puts away is held to a ball in the middle of
+  the part that holds it, not to the bones that lie at rest under the coat (Wilbur's feelers and trunk in his first phase).
+- `hitonly.py` (`build.py --only`) now holds a later phase's clip to its own phase's carried pose (`stagger@k`, as the full build's
+  seams do) and collapses the stowed parts' capsules (`hides`) before it measures, so measuring a few clips alone agrees with the
+  full build.

@@ -26,6 +26,17 @@ const apart = (a: Float32Array, b: Float32Array): number => Math.max(...a.map((v
 describe("a horror's acts on its model", () => {
   it('there is a horror with a model to hold to it', () => expect(horrors.length).toBeGreaterThan(0));
 
+  it('a model with an evade of its own plays it through the move, not its gaits (2026-12-12: Wilbur Whateley bounds clear of the carry)', () => {
+    const own = horrors.filter((d) => read(d.model!.asset).clips.has('evade'));
+    expect(own.map((d) => d.id)).toContain('wilbur_whateley');
+    for (const d of own) {
+      const p = createModelPlayer(read(d.model!.asset));
+      p.update({ ...idle(1 / 60), kind: 'evade', move: 'evade', frame: 7, frames: 26 });
+      expect(p.state.clip).toBe('evade');
+      expect(p.state.frame).toBeGreaterThan(0);
+    }
+  });
+
   it.each(horrors.map((d) => [d.id, d] as const))('%s has its phase, its words if it speaks, and what its scenes bid it do', (id, d) => {
     const m = read(d.model!.asset);
     if ((d.bossScript?.phases.length ?? 1) > 1) expect(m.clips.has('phase'), `${id} has a clip for its phase's change`).toBe(true);

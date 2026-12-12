@@ -16,7 +16,7 @@ export const NAMED = tier('named', [
   },
   {
     id: 'wilbur_whateley', name: 'Wilbur Whateley', source: 'The Dunwich Horror', regions: ['dunwich'], canonLooks: true,
-    sprite: { silhouette: 'giant', palette: 'rust', scale: 3.2, eyes: 2, tentacles: 8, limbs: 2 },
+    sprite: { silhouette: 'giant', palette: 'rust', scale: 3.2, eyes: 2, tentacles: 8, limbs: 2 }, model: { asset: 'wilbur_whateley' }, // the model: a bent, goatish nine-foot giant in a buttoned rust-brown coat; in his second phase the coat burst and the thing under it, ten red-mouthed feelers and the purple-ringed trunk (docs/creature_models/wilbur_whateley.md)
     ...scripted('caster', phases(ph(1, { wilbur_words: 2, wilbur_hands: 1, summon: 1, wilbur_sabbat: 1 }, { summons: ['thousand_young'] }), ph(0.4, { wilbur_hands: 2, wilbur_feelers: 2, wilbur_bleat: 1, wilbur_draw: 1 }))),
     stats: st(2400, 150, 61, 3.4, 2, 6), drops: { echoes: 1800 }, insightOnSight: 1, // (round 97: damage 54 to 52, so his vortex takes at most 30% of a person's health where he is met: his new place in the first band, after the Terrible Old Man's health moved him earlier, has him met at a standing where the blow was 30.2%) (2026-11-29 calibration: damage 59 to 61)
   },

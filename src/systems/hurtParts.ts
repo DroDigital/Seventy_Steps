@@ -14,6 +14,7 @@
 import type { Entity } from '../core/ecs';
 import { segSegDist2, type V3 } from '../core/geom';
 import { HURT_DATA } from '../data/hurt';
+import { staged } from '../data/modelStages';
 import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from '../data/hurt/shape';
 import { SIM } from '../data/tuning';
 import { moveDef } from './actions';
@@ -45,21 +46,23 @@ export function hurtPose(g: Game, e: Entity, s: HurtShape): { clip: HurtClip; na
   const c = g.ecs.c;
   const a = c.actor.get(e);
   const def = a ? moveDef(a) : undefined;
+  const stage = c.fight.get(e)?.phase ?? 0; // (2026-12-12) its fight's phase: a model with clips for a later one is struck as they pose it (data/modelStages.ts)
+  const find = (name: string): HurtClip | undefined => staged((n) => s.clips.get(n), name, stage);
   const at = (name: string, frame = 0): { clip: HurtClip; name: string; frame: number } | undefined => {
-    const clip = s.clips.get(name);
+    const clip = find(name);
     return clip && { clip, name, frame };
   };
   const standing = (): { clip: HurtClip; name: string; frame: number } => {
     const tr = c.transform.get(e);
     const speed = tr ? Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz : 0;
     const gait = a?.move === 'evade' || speed > s.gait[1] ? at('run') ?? at('walk') : speed > s.gait[0] ? at('walk') : undefined;
-    if (hoverOf(c.brain.get(e)) > 0 && s.clips.has('fly')) return at('fly')!; // (2026-12-11) a body that flies where it is (the Mi-Go on Yuggoth) is drawn in its `fly` loop, whatever its speed
+    if (hoverOf(c.brain.get(e)) > 0 && find('fly')) return at('fly')!; // (2026-12-11) a body that flies where it is (the Mi-Go on Yuggoth) is drawn in its `fly` loop, whatever its speed
     return gait ?? at('idle') ?? { clip: s.clips.values().next().value!, name: '', frame: 0 };
   };
-  if (a?.move !== 'death' && s.clips.has('stoop') && stooped(g, e)) return at('stoop')!;
+  if (a?.move !== 'death' && find('stoop') && stooped(g, e)) return at('stoop')!;
   if (!a || a.move === null || !def || a.move === 'evade') return standing();
-  const name = s.clips.has(a.move) ? a.move : s.borrows[a.move] ?? (REACTIONS.has(a.move) ? 'stagger' : '');
-  const clip = s.clips.get(name);
+  const name = find(a.move) ? a.move : s.borrows[a.move] ?? (REACTIONS.has(a.move) ? 'stagger' : '');
+  const clip = find(name);
   if (!clip) return standing();
   const attack = a.move !== 'death' && !REACTIONS.has(a.move);
   return { clip, name, frame: attack ? hurtFrame(clip, a.frame, def.frames, def.hit?.window) : (a.frame / Math.max(1, def.frames)) * clip.frames };

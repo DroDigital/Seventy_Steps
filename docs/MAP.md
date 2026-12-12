@@ -187,6 +187,14 @@ New work adds its line here, not to CLAUDE.md.
   the ropes stirring, the gliding walk, the feline run, `speak`; `_blows` coil, glance, strike (two), dance (two), tresses, the
   braid's sweep (`gorgon_portrait`; the coil's tresses `SUNK`); `_fall` stagger, the death with the braid crawling off, arrive, phase); her blows
   `gorgon_*` in `data/bossMovesFirst.ts`.
+  `tools/creatures/creatures/wilbur_whateley*.py` (a Tripo HD body on Tripo's biped rig, a jaw by hand, module; `_coat` the coat cut
+  down the front into two flaps hinged on `coatL`/`coatR`, the skirts' cloth columns, the `burst` morph and the under-skin of the thing
+  beneath; `_feelers` the ten feelers and the trunk made by hand on chains of their own hung from the hips, hung, sent to a point, put
+  away by the `stowed` morph; `_book` the book in his left hand or tucked on his chest; `_poses` the carried pose, a feeler sent, the
+  stir, `staged` (a clip for his second phase, `<clip>@1`); `_paint` the sallow face, the crocodile chest, the piebald back, the fur,
+  the hip eyes, the feelers' red mouths, the trunk's purple rings; `_clips` idle, the walk, the lope, flinches, `speak`; `_blows` words,
+  hands (for each phase), summon, sabbat, feelers (two), the roar, draw (two); `_fall` stagger, death, arrive, phase); his blows
+  `wilbur_*` in `data/bossMovesMiddle.ts`. A clip for one phase only: `data/modelStages.ts` (`<clip>@k`, its `stages` meta).
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings
@@ -207,4 +215,6 @@ New work adds its line here, not to CLAUDE.md.
   capsules, advisory, run by `build.py` after the seams), `solvepool.py` (clips solved across the cores), `hitonly.py` (`build.py
   --only`: a few clips measured by the self-hit pass, the others' results kept, `clipcache.kept(..., others=True)`), `chainapart.py`
   (opt-in, a module's `CHAIN_APART`: after the solver, each frame's chains pushed out of each other and the body, called by
-  `keykit.solve_clip`) and its check `test_chainapart.py`.
+  `keykit.solve_clip`) and its check `test_chainapart.py`, `selfpush.py` (opt-in, a module's `SELF_PUSH`: after the solver, the hands
+  and chains pushed out of the other parts by the capsules, smoothed over the clip, faded at its ends and off its strike windows and
+  plants, called by `keykit.solve_clip`) and its check `test_selfpush.py`.

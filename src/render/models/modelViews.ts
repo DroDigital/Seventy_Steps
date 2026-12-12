@@ -158,6 +158,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         voice: d.voice ?? 0,
         aloft: hoverOf(g.ecs.c.brain.get(d.id)) > 0, // it flies where it is: a model with a `fly` loop beats its wings (the Mi-Go on Yuggoth)
         stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
+        stage: g.ecs.c.fight.get(d.id)?.phase ?? 0, // its fight's phase: a model with clips for a later one plays them (data/modelStages.ts)
       };
       let pose = body.player.update(input, hear);
       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest

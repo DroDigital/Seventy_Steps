@@ -30,6 +30,7 @@ def run(mod, sk, lods, work, names, stop, log):
     path = os.path.join(HERE, 'build', 'game.json')
     moves = json.load(open(path)).get(mod.ID, {}).get('moves', {}) if os.path.exists(path) else {}
     near = ({'stagger'} | {n for n, m in moves.items() if m.get('then') in names} | {moves.get(n, {}).get('then') for n in names}) - {None}
+    near |= {f'stagger@{k}' for n in names for k in seams.stages(n, getattr(mod, 'STAGES', None)) if k}  # (a later phase's carried pose: its own stagger's)
     todo = [by[n] for n in names] + [by[n] for n in sorted(near - set(names)) if n in by]  # (what their seams are held to: the carried pose, the links of a chain)
     push = chainapart.of(mod, sk)
     clips, said = [], []
@@ -42,7 +43,7 @@ def run(mod, sk, lods, work, names, stop, log):
             clips[-1]['morph'] = morphs.weights(mod, c, c.frames + 1)
     for line in said:
         log('  WARN ' + line)
-    bad = [line for line in seams.faults(clips, moves, sk.names) if line.split(' ')[0].rstrip(':') in names]
+    bad = [line for line in seams.faults(clips, moves, sk.names, getattr(mod, 'STAGES', None)) if line.split(' ')[0].rstrip(':') in names]
     if bad:
         log('\n'.join('  FAIL ' + line for line in bad))
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above): nothing measured')
@@ -55,12 +56,15 @@ def run(mod, sk, lods, work, names, stop, log):
     if getattr(mod, 'MORPHS', None):
         import morphs
         lods[0]['morphs'] = morphs.dense(mod, sk, lods[0])
-    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), tuples, cloth=cloth, others=True)
+        lods[0]['hides'] = morphs.hides(mod)
+    soft = tuple(getattr(mod, 'SOFT_PARTS', ()))
+    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), tuples, cloth=cloth, others=True, soft=soft)
     failed = False
     for name, pairs in hit.items():
-        lines = hitsay.say(name, pairs, cloth)
-        failed |= len(lines) > 1
-        log('\n'.join(('  FAIL ' if k else '  ') + line for k, line in enumerate(lines)))
+        lines = hitsay.say(name, pairs, cloth, soft)
+        bad = hitsay.fails(name, pairs, cloth, soft)
+        failed |= bad
+        log('\n'.join((('  FAIL ' if bad else '  NOTE ') if k else '  ') + line for k, line in enumerate(lines)))
     log(f'{mod.ID}: {len(hit)} clips measured alone, the others\' results kept; nothing written (a full build measures only what has changed)')
     if failed:
         raise SystemExit(f'{mod.ID}: parts pass into each other (above)')

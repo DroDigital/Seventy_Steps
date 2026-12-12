@@ -3,7 +3,9 @@
  * creature's model with the gate of tools/creatures/selfhit.py and writes what it found in the file's meta (`selfHit`), beside the
  * digest of the bytes it measured: here every shipped model was measured by the gate as it now stands, on the very bytes it ships,
  * and no two of its parts pass into each other past the gate's depth on any frame, but for a touch too brief and shallow to be seen in
- * play (`BRIEF`, `BRIEF_DEPTH`: a note, 2026-12-06).
+ * play (`BRIEF`, `BRIEF_DEPTH`: a note, 2026-12-06). A creature's `death` is measured and its worst frames said, but nothing in it fails
+ * (`ADVISORY`, kept apart as `advisory`); the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives
+ * (`SOFT_DEPTH`): both the author's, 2026-12-12.
  */
 
 import { createHash } from 'node:crypto';
@@ -17,7 +19,8 @@ const DIR = join(ROOT, 'public', 'creatures', 'models');
 const GATE = ['selfhit.py', 'hitsay.py'].map((f) => readFileSync(join(ROOT, 'tools', 'creatures', f), 'utf8')).join('\n'); // (the measure; what it is judged as)
 const constant = (name: string): number => Number(new RegExp(`^${name} = ([0-9.]+)`, 'm').exec(GATE)?.[1]);
 
-interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: { parts: string[]; depth: number; worst: number } }
+interface Give { parts: string[]; depth: number; worst: number }
+interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: Give; soft?: Give; advisory?: unknown[][] }
 
 /** The container's meta and the blob after it (tools/creatures/s7m.py `pack`: magic, version, the meta's length, the meta, the blob). */
 function open(bytes: Buffer): { meta: { selfHit?: SelfHit }; blob: Buffer } {
@@ -34,6 +37,8 @@ describe('no creature passes through its own body', () => {
     expect(constant('DEPTH')).toBeGreaterThan(0);
     expect(constant('DEPTH')).toBeLessThanOrEqual(0.02);
     expect(constant('CLOTH_DEPTH'), 'cloth gives, but no further than a fold of it (docs/CREATURE_MODELS.md, Brief: motion)').toBeLessThanOrEqual(0.05);
+    expect(constant('SOFT_DEPTH'), 'a soft part\'s chains give each other no more than cloth gives').toBeLessThanOrEqual(constant('CLOTH_DEPTH'));
+    expect(/^ADVISORY = \('death',\)/m.test(GATE), 'only a death is said and not held (2026-12-12)').toBe(true);
     expect(files.length).toBeGreaterThan(0);
   });
 
@@ -45,11 +50,16 @@ describe('no creature passes through its own body', () => {
     expect(hit!.depth).toBe(constant('DEPTH'));
     expect(hit!.digest, 'the bytes it ships are the bytes that were measured').toBe(createHash('sha256').update(blob).digest('hex').slice(0, 16));
     expect(hit!.faults, 'check.py names each clip, frame and pair of parts').toEqual([]);
-    const brief = constant('BRIEF_DEPTH'); // (past its limit only for a frame or two, too short and shallow to be seen in play: a note)
+    const brief = constant('BRIEF_DEPTH'); // (past its limit only for a few frames, too short and shallow to be seen in play: a note)
     expect(hit!.worst).toBeLessThanOrEqual(hit!.depth * brief);
     if (hit!.cloth) { // what it names as cloth, a limb may press as far as the gate lets cloth give, and no further
       expect(hit!.cloth.depth).toBe(constant('CLOTH_DEPTH'));
       expect(hit!.cloth.worst).toBeLessThanOrEqual(hit!.cloth.depth * brief);
     }
+    if (hit!.soft) { // the chains of what it names soft press each other as far as the gate lets them, and no further
+      expect(hit!.soft.depth).toBe(constant('SOFT_DEPTH'));
+      expect(hit!.soft.worst).toBeLessThanOrEqual(hit!.soft.depth * brief);
+    }
+    for (const row of hit!.advisory ?? []) expect(row[0], 'only a death is said and not held').toBe('death');
   });
 });

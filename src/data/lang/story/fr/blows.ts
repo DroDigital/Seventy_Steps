@@ -165,7 +165,7 @@ export const FR_BLOWS: StoryTable = {
     "His long hands reach from under the coat. Roll away; no guard holds them.": "Ses longues mains sortent de sous le manteau. Roulez au loin ; aucune garde ne les retient.",
     "Thunder falls on Sentinel Hill, slow and heavy. Leave each mark as it flares.": "Le tonnerre tombe sur Sentinel Hill, lent et lourd. Quittez chaque marque quand elle flamboie.",
     "The feelers under his clothes lash out, and back. Roll through the first, and again.": "Les palpes sous ses vêtements fouettent, et reviennent. Roulez à travers le premier, et encore.",
-    "A goat's cry out of a man's throat takes the mind. Steady yourself.": "Un cri de chèvre sorti d'une gorge d'homme prend l'esprit. Reprenez-vous.",
+    "A resonant roar out of organs not wholly human takes the mind. Steady yourself.": "Un rugissement résonnant, sorti d'organes qui ne sont pas tout à fait humains, prend l'esprit. Reprenez-vous.",
     "He draws you in toward the feelers. Run from the pull, then roll as it breaks.": "Il vous attire vers les palpes. Fuyez l'attraction, puis roulez quand elle éclate.",
   },
   dunwich_horror: {

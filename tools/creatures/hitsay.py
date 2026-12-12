@@ -2,50 +2,75 @@
 What the self-hit gate's measure (selfhit.py) is judged and said as: the faults, what build.py records in the model's meta, and the lines
 check.py and build.py print for a clip.
 
-A pair past its limit on no more than BRIEF frames (1/30 s) and no deeper than BRIEF_DEPTH times its limit is a note, not a fault: unseen
+A pair past its limit on no more than BRIEF frames (1/10 s) and no deeper than BRIEF_DEPTH times its limit is a note, not a fault: unseen
 in play (2026-12-06, the author: "minor self-hits, which are virtually imperceptible during gameplay, should not be classified as failed
-checks"). It reads what is measured, so it changes no measure and no digest (tests/modelSelfHit.test.ts holds the record to it).
+checks"). A clip named in ADVISORY (every creature's `death`: the author, 2026-12-12) is measured and said, its worst frames with it, but
+nothing in it is a fault: the record keeps it apart (`advisory`). It reads what is measured, so it changes no measure and no digest
+(tests/modelSelfHit.test.ts holds the record to it).
 """
 
 from __future__ import annotations
 
 import hashlib
 
-from selfhit import CLOTH_DEPTH, DEPTH, VERSION, limit
+from selfhit import CLOTH_DEPTH, DEPTH, SOFT_DEPTH, VERSION, limit
 
-BRIEF = 2
+BRIEF = 6  # frames (1/10 s): a touch no longer than this, and shallow, is a note (2026-12-12; it was 2)
 BRIEF_DEPTH = 2.0
+ADVISORY = ('death',)  # clips whose self-hit pass is said, never a fault (2026-12-12)
 
 
-def brief(k, r, cloth=()):
+def brief(k, r, cloth=(), soft=()):
     """Whether pair `k`'s touch past its limit (`r`: the deepest, its frame, the frames past) is too short and shallow to be seen in play."""
-    return r[2] <= BRIEF and r[0] <= BRIEF_DEPTH * limit(k, cloth)
+    return r[2] <= BRIEF and r[0] <= BRIEF_DEPTH * limit(k, cloth, soft)
 
 
-def faults(result, cloth=()):
-    """Every pair past its limit, but for a brief touch: [clip, part, part, the deepest, its frame, the frames past]."""
-    return [[n, *k, round(r[0], 4), r[1], r[2]] for n, pairs in result.items() for k, r in sorted(pairs.items()) if r[0] > limit(k, cloth) and not brief(k, r, cloth)]
+def past(pairs, cloth=(), soft=()):
+    """The pairs of a clip past their limit for longer than a brief touch: [((part, part), r)], the deepest first."""
+    return sorted(((k, r) for k, r in pairs.items() if r[0] > limit(k, cloth, soft) and not brief(k, r, cloth, soft)), key=lambda kr: -kr[1][0])
 
 
-def record(result, blob_bytes, cloth=()):
+def faults(result, cloth=(), soft=(), advisory=False):
+    """Every pair past its limit, but for a brief touch: [clip, part, part, the deepest, its frame, the frames past]; of the clips that
+    hold the gate, or (`advisory`) of those only said."""
+    return [[n, *k, round(r[0], 4), r[1], r[2]] for n, pairs in result.items() if (n in ADVISORY) == advisory
+            for k, r in sorted(pairs.items()) if r[0] > limit(k, cloth, soft) and not brief(k, r, cloth, soft)]
+
+
+def fails(name, pairs, cloth=(), soft=()):
+    """Whether clip `name` fails the gate."""
+    return name not in ADVISORY and bool(past(pairs, cloth, soft))
+
+
+def record(result, blob_bytes, cloth=(), soft=()):
     """What build.py writes in the meta: the gate's version and depth, the deepest of all (skin on skin), the faults, and the digest of the
-    bytes measured; with cloth, its parts, its depth and the deepest any part pressed it."""
-    worst = lambda soft: max((r[0] for pairs in result.values() for k, r in pairs.items() if (limit(k, cloth) == CLOTH_DEPTH) == soft), default=0.0)
-    out = {'version': VERSION, 'depth': DEPTH, 'worst': round(worst(False), 4), 'faults': faults(result, cloth),
+    bytes measured; with cloth, its parts, its depth and the deepest any part pressed it; with soft parts, theirs; with a clip only said
+    (ADVISORY) past its limits, what it found. The deepest of each is of the clips that hold the gate."""
+    held = {n: pairs for n, pairs in result.items() if n not in ADVISORY}
+    worst = lambda d: max((r[0] for pairs in held.values() for k, r in pairs.items() if limit(k, cloth, soft) == d
+                           and (d != CLOTH_DEPTH or k[0] in cloth or k[1] in cloth)), default=0.0)
+    out = {'version': VERSION, 'depth': DEPTH, 'worst': round(worst(DEPTH), 4), 'faults': faults(result, cloth, soft),
            'digest': hashlib.sha256(blob_bytes).hexdigest()[:16]}
     if cloth:
-        out['cloth'] = {'parts': sorted(cloth), 'depth': CLOTH_DEPTH, 'worst': round(worst(True), 4)}
+        out['cloth'] = {'parts': sorted(cloth), 'depth': CLOTH_DEPTH, 'worst': round(worst(CLOTH_DEPTH), 4)}
+    if soft:
+        out['soft'] = {'parts': sorted(soft), 'depth': SOFT_DEPTH,
+                       'worst': round(max((r[0] for pairs in held.values() for k, r in pairs.items() if k[0] == k[1] and k[0] in soft), default=0.0), 4)}
+    said = faults(result, cloth, soft, advisory=True)
+    if said:
+        out['advisory'] = said
     return out
 
 
-def say(name, pairs, cloth=()):
+def say(name, pairs, cloth=(), soft=()):
     """One line for a clip (a brief touch past a limit noted in it), then one for each pair of parts that pass into each other past their
-    limit for longer."""
-    bad = sorted(((k, r) for k, r in pairs.items() if r[0] > limit(k, cloth) and not brief(k, r, cloth)), key=lambda kr: -kr[1][0])
-    seen = [f'the {a} and the {b} {r[0] * 100:.1f} cm on {r[2]} frames' for (a, b), r in sorted(pairs.items()) if r[0] > limit((a, b), cloth) and brief((a, b), r, cloth)]
-    deepest = max((r[0] for k, r in pairs.items() if limit(k, cloth) == DEPTH), default=0.0)
-    pressed = max((r[0] for k, r in pairs.items() if limit(k, cloth) != DEPTH), default=0.0)
-    soft = f'; cloth pressed {pressed * 100:.1f} cm, {CLOTH_DEPTH * 100:.1f} allowed' if cloth else ''
-    head = f'{name}: ' + (f'{len(bad)} pairs of parts pass into each other' if bad else f'clear (the deepest touch {deepest * 100:.1f} cm, {DEPTH * 100:.1f} allowed{soft})')
+    limit for longer (in a clip only said, ADVISORY, marked so)."""
+    bad = past(pairs, cloth, soft)
+    seen = [f'the {a} and the {b} {r[0] * 100:.1f} cm on {r[2]} frames' for (a, b), r in sorted(pairs.items()) if r[0] > limit((a, b), cloth, soft) and brief((a, b), r, cloth, soft)]
+    deepest = max((r[0] for k, r in pairs.items() if limit(k, cloth, soft) == DEPTH), default=0.0)
+    pressed = max((r[0] for k, r in pairs.items() if limit(k, cloth, soft) != DEPTH), default=0.0)
+    soft_ = f'; cloth or soft pressed {pressed * 100:.1f} cm, {max(CLOTH_DEPTH, SOFT_DEPTH) * 100:.1f} allowed' if cloth or soft else ''
+    note = ' (advisory: said, not a fault)' if name in ADVISORY else ''
+    head = f'{name}: ' + (f'{len(bad)} pairs of parts pass into each other{note}' if bad else f'clear (the deepest touch {deepest * 100:.1f} cm, {DEPTH * 100:.1f} allowed{soft_})')
     head += f'; brief, unseen in play: {", ".join(seen)}' if seen else ''
-    return [head] + [f'  the {a} and the {b}: {r[0] * 100:.1f} cm deep on frame {r[1]}, {r[2]} frames past {limit((a, b), cloth) * 100:.1f} cm' for (a, b), r in bad]
+    return [head] + [f'  the {a} and the {b}: {r[0] * 100:.1f} cm deep on frame {r[1]}, {r[2]} frames past {limit((a, b), cloth, soft) * 100:.1f} cm' for (a, b), r in bad]

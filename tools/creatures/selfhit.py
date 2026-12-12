@@ -9,6 +9,12 @@ Bones REACH joints apart or nearer (or kin) bend into each other at a joint: a c
 against the skin of its own bone's neighbours. Inside is told by the winding number of the skin it is measured against (the solid angle
 its faces subtend, Jacobson et al. 2013), the openings left where the neighbours were taken away closed by a fan from each one's middle:
 a hole, a seam welded shut or a sheet drawn both ways (the rags) does not mislead it.
+
+A morph a creature names as putting points away (`HIDES`, lod['hides']: Wilbur Whateley's feelers stowed under his buttoned coat) takes
+the points it moves out of the measure on every frame it weighs half or more: what is not drawn passes through nothing.
+
+The chains of one part a creature names soft (`SOFT_PARTS`: Wilbur Whateley's feelers, a beast's tentacles) are measured against each
+other as any two parts are, but may press each other as deep as SOFT_DEPTH, as cloth gives (the author, 2026-12-12).
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ from rig import qmul, qrot
 VERSION = 1
 DEPTH = 0.015  # metres: skin may press into skin this deep (a hand laid on a thigh), no deeper
 CLOTH_DEPTH = 0.04  # metres: a part may press cloth this deep (a thigh striding inside a robe's skirt pushes it out), 2026-12-05
+SOFT_DEPTH = 0.04  # metres: the chains of one soft part (a creature's SOFT_PARTS: Wilbur Whateley's feelers) may press each other this deep, 2026-12-12
 REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
 MARGIN = 0.08  # how far about a point the skin it may be inside is sought: more than DEPTH and the skin's longest edge
 OWN = 0.1  # a bone that weighs this much on a point is one of its own
@@ -69,6 +76,8 @@ class Body:
         self.bw = np.asarray(lod['bw'], float)[first]
         self.part = np.asarray(lod['part'])[first].astype(int)
         self.morphs = [np.asarray(m, float)[first] for m in lod.get('morphs', [])]  # a soft body's (morphs.py), added before the skinning
+        self.hide = [(m, np.linalg.norm(self.morphs[m], axis=1) > 1e-4) for m in lod.get('hides', [])]  # (morph, the points it puts away)
+        self.gone = None  # the points put away on the frame measured (`hidden`)
         tris = inv[np.asarray(lod['tris'], int)]
         self.tris = tris[(tris[:, 0] != tris[:, 1]) & (tris[:, 1] != tris[:, 2]) & (tris[:, 0] != tris[:, 2])]
         self.parts = list(parts)
@@ -131,6 +140,17 @@ def skin(body, q, d, morph=None):
     return turned + 2 * (s * dd[:, :3] - dd[:, 3:] * u + np.cross(u, dd[:, :3]))
 
 
+def hidden(body, weights):
+    """The points put away on a frame (its morphs' `weights`), or None for none."""
+    if not body.hide or weights is None:
+        return None
+    gone = np.zeros(len(body.rest), bool)
+    for m, mask in body.hide:
+        if float(np.asarray(weights).ravel()[m]) >= 0.5:
+            gone |= mask
+    return gone if gone.any() else None
+
+
 def _winding(p, tri):
     """The winding number of a skin about each point: 1 inside it where it is closed, 0 outside (each face's solid angle summed)."""
     out = np.zeros(len(p))
@@ -180,6 +200,8 @@ def _near(body, p, tri):
             m = points.sparse_distance_matrix(cKDTree(cen[group]), MARGIN + float(rad[group].max()) + SLACK, output_type='ndarray')
             vi, fi = m['i'].astype(np.int64), group[m['j']]
             keep = (m['v'] <= MARGIN + rad[fi] + SLACK) & body.far[body.bone[vi], fi]
+            if body.gone is not None:  # (what a morph has put away is neither measured nor measured against)
+                keep &= ~body.gone[vi] & ~body.gone[body.tris[fi]].any(1)
             got.append((vi[keep], fi[keep]))
     vi, fi = (np.concatenate([g[k] for g in got]) for k in (0, 1)) if got else (np.zeros(0, np.int64),) * 2
     order = np.lexsort((fi, vi))
@@ -211,7 +233,8 @@ def depths(body, p):
     for b in np.unique(body.bone[vi]):
         mine = body.bone[vi] == b
         caps = [np.stack([p[e[:, 1]], p[e[:, 0]], np.repeat(p[np.unique(e)].mean(0)[None], len(e), 0)], 1) for e in body.rims[int(b)]]
-        skin_ = np.concatenate([tri[body.far[b]], *caps]) if caps else tri[body.far[b]]
+        against = body.far[b] if body.gone is None else body.far[b] & ~body.gone[body.tris].any(1)
+        skin_ = np.concatenate([tri[against], *caps]) if caps else tri[against]
         deep[mine] = _winding(p[vi[mine]], skin_) > 0.5
     out[vi[deep]] = dist[deep]
     inside[vi[deep]] = body.part[body.tris[fi[deep], 0]]
@@ -229,47 +252,55 @@ def frame_pairs(body, p):
     return out
 
 
-def limit(key, cloth=()):
-    """How deep the two parts of `key` may lie in each other: cloth gives (CLOTH_DEPTH), skin on skin does not (DEPTH)."""
-    return CLOTH_DEPTH if key[0] in cloth or key[1] in cloth else DEPTH
+def limit(key, cloth=(), soft=()):
+    """How deep the two parts of `key` may lie in each other: cloth gives (CLOTH_DEPTH), the chains of one soft part give each other
+    (SOFT_DEPTH), skin on skin does not (DEPTH)."""
+    if key[0] in cloth or key[1] in cloth:
+        return CLOTH_DEPTH
+    return SOFT_DEPTH if key[0] == key[1] and key[0] in soft else DEPTH
 
 
-def clip_pairs(body, sk, clip, cloth=()):
+def clip_pairs(body, sk, clip, cloth=(), soft=()):
     """One clip (name, rot, pos[, morph weights]): {(part, part): [the deepest, its frame, the frames past its limit]}."""
     name, rot, pos, *more = clip
     pairs = {}
     for f in range(len(rot)):
+        body.gone = hidden(body, more[0][f] if more else None)
         for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None)).items():
             r = pairs.setdefault(key, [0.0, 0, 0])
-            r[2] += deep > limit(key, cloth)
+            r[2] += deep > limit(key, cloth, soft)
             if deep > r[0]:
                 r[0], r[1] = deep, f
     return pairs
 
 
-def measure(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None):
+def measure(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None, soft=()):
     """Every frame of every clip: {clip: {(part, part): [the deepest, its frame, the frames past its limit]}}, the clips shared out
     across the cores (hitpool.py; `jobs` 1: here, one after another), `keep(name, pairs)` told of each clip as it is done."""
     import hitpool
-    return hitpool.run(sk, lod, parts, clips, log, cloth, keep, jobs)
+    return hitpool.run(sk, lod, parts, clips, log, cloth, keep, jobs, soft)
 
 
-def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False):
+def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False, soft=()):
     """measure(), kept in the creature's work folder per clip (clipcache.py): under a digest of the body and the measure's numbers, and
     each clip's own frames, so a build that changes only the paint measures nothing again and one that changes one clip measures that one;
     each clip is kept as soon as it is measured, so a build that is stopped takes up where it was. With `others` the clips kept that are
     not among `clips` stay kept (build.py --only: a few clips measured, the rest left for the build)."""
     import clipcache
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))
-                            + (((tuple(sorted(cloth)), CLOTH_DEPTH),) if cloth else ())).encode())  # (a body with no cloth keeps the digest it had)
+                            + (((tuple(sorted(cloth)), CLOTH_DEPTH),) if cloth else ())
+                            + ((('soft', tuple(sorted(soft)), SOFT_DEPTH),) if soft else ())).encode())  # (a body with no cloth, or nothing soft, keeps the digest it had)
     for a in [np.asarray(sk.head, float)] + [np.ascontiguousarray(lod[k]) for k in ('pos', 'bi', 'bw', 'tris', 'part')] + [np.ascontiguousarray(m) for m in lod.get('morphs', [])]:
         h.update(a.tobytes())
+    if lod.get('hides'):  # (a body that hides nothing keeps the digest it had)
+        h.update(repr(list(lod['hides'])).encode())
     own = lambda c: c[0].encode() + np.ascontiguousarray(c[1]).tobytes() + np.ascontiguousarray(c[2]).tobytes() + b''.join(np.ascontiguousarray(m).tobytes() for m in c[3:])
-    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo, keep: measure(sk, lod, parts, todo, log, cloth, keep), each=True, others=others)
+    return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo, keep: measure(sk, lod, parts, todo, log, cloth, keep, soft=soft), each=True, others=others)
 
 
 def inside(sk, lod, parts, rot, pos, morph=None):
     """For a picture of one frame: the points (welded, posed) that lie inside another part past DEPTH."""
     body = Body(sk, lod, parts)
+    body.gone = hidden(body, morph)
     p = skin(body, *dual_quats(sk, rot, pos), morph)
     return p[depths(body, p)[0] > DEPTH]

@@ -35,7 +35,7 @@ def jobs_for(n):
     return max(1, min(n, os.cpu_count() or 1, int(free / WORKER_GB)))
 
 
-def run(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None):
+def run(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None, soft=()):
     """selfhit.measure's work: {clip: pairs} in the clips' order, `keep` and `log` told of each clip as it is done."""
     import selfhit
     jobs = jobs_for(len(clips)) if jobs is None else max(1, min(jobs, len(clips)))
@@ -53,7 +53,7 @@ def run(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None):
     if jobs > 1:
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, 'body.pkl')
-            pickle.dump({'sk': sk, 'lod': lod, 'parts': list(parts), 'clips': clips, 'cloth': tuple(cloth)}, open(path, 'wb'))
+            pickle.dump({'sk': sk, 'lod': lod, 'parts': list(parts), 'clips': clips, 'cloth': tuple(cloth), 'soft': tuple(soft)}, open(path, 'wb'))
             threads = [threading.Thread(target=_feed, args=(path, todo, done)) for _ in range(jobs)]
             for t in threads:
                 t.start()
@@ -63,7 +63,7 @@ def run(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None):
     while not todo.empty():  # one process, or what a failed worker gave back
         i = todo.get()
         body = body or selfhit.Body(sk, lod, parts)
-        done(i, selfhit.clip_pairs(body, sk, clips[i], cloth))
+        done(i, selfhit.clip_pairs(body, sk, clips[i], cloth, soft))
     return {c[0]: out[c[0]] for c in clips}
 
 
@@ -105,7 +105,7 @@ def _work(path):
     d = pickle.load(open(path, 'rb'))
     body = selfhit.Body(d['sk'], d['lod'], d['parts'])
     for line in sys.stdin:
-        pairs = selfhit.clip_pairs(body, d['sk'], d['clips'][int(line)], d['cloth'])
+        pairs = selfhit.clip_pairs(body, d['sk'], d['clips'][int(line)], d['cloth'], d.get('soft', ()))
         print(json.dumps({'|'.join(k): r for k, r in pairs.items()}), flush=True)
 
 

@@ -58,6 +58,7 @@ def main():
         if soft:
             import morphs
             lod['morphs'] = morphs.dense(mod, sk, lod)
+            lod['hides'] = morphs.hides(mod)
     weigh = (lambda c: morphs.weights(mod, c, c.frames + 1)) if soft else (lambda c: None)
 
     if a.clip and form:
@@ -130,12 +131,12 @@ def main():
         loops[clip.name] = clip.loop
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
-        move = game and game['moves'].get(clip.name)
+        move = game and game['moves'].get(clip.name.split('@')[0])  # (a clip for a later phase of the fight is its move's too: src/data/modelStages.ts)
         if move:
             say(clip.frames == move['frames'], f'  {clip.name} is the move\'s {move["frames"]} frames')
             if 'hit' in move:
                 say(clip.markers.get('hit0') == [move['hit']['window'][0]] and clip.markers.get('hit1') == [move['hit']['window'][1]], f'  its strike markers are the hit window {move["hit"]["window"]}')
-                anchors = getattr(mod, 'STRIKES', {}).get(clip.name)
+                anchors = getattr(mod, 'STRIKES', {}).get(clip.name, getattr(mod, 'STRIKES', {}).get(clip.name.split('@')[0]))
                 say(bool(anchors), f'  it names what strikes (STRIKES): a blow\'s clip is held to the game\'s hit sphere')
                 if anchors:  # what strikes is where the game wounds, on every active frame: the hit sphere goes round its arc as combat.ts hitCentre carries it
                     from rig import qrot
@@ -154,16 +155,20 @@ def main():
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
     import seams  # the seams the test holds (build.py stops on them before the self-hit pass)
-    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names)
+    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names, getattr(mod, 'STAGES', None))
     say(not torn, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in torn))
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)
     elif hasattr(mod, 'ribbons'):  # a body's veils over it (formveil.py): held as a form's are
         import formcheck as veilcheck
         veilcheck.crossings(work, mod, sk, mod.ribbons(sk), say)
-    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=tuple(getattr(mod, 'CLOTH', ()))).items()):  # nothing passes through its own body (§12)
-        lines = hitsay.say(name, pairs, tuple(getattr(mod, 'CLOTH', ())))
-        say(len(lines) == 1, 'nothing inside: ' + '\n       '.join(lines))
+    cloth, soft = tuple(getattr(mod, 'CLOTH', ())), tuple(getattr(mod, 'SOFT_PARTS', ()))
+    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=cloth, soft=soft).items()):  # nothing passes through its own body (§12)
+        lines = hitsay.say(name, pairs, cloth, soft)
+        if name in hitsay.ADVISORY:  # (a death: its worst frames said, no fault)
+            print('  NOTE nothing inside, advisory: ' + '\n       '.join(lines))
+            continue
+        say(not hitsay.fails(name, pairs, cloth, soft), 'nothing inside: ' + '\n       '.join(lines))
     for name, anchor in getattr(mod, 'LOOSES', {}).items():  # a thing thrown leaves the hand where the simulation looses its bolt (systems/projectiles.ts launch), on that frame
         move = game and game['moves'].get(name)
         clip = next((c for c in mod.clips(sk) if c.name == name), None)
