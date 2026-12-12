@@ -13,8 +13,10 @@ import type { Glow } from '../data/arenaSets';
 import type { PropKind } from '../data/regions';
 import type { LightKind } from '../data/tuning';
 import { MODEL_INFO } from '../data/models/index';
+import { SET_KITS } from '../data/setKits';
 import { colliderBounds, type Collider } from './colliders';
 import { houseSolids } from './houseAddons';
+import { landmarkSolids } from './landmarkSolids';
 import { LANTERN_MODELS } from './lanternModels';
 import { surface } from './terrain';
 
@@ -144,6 +146,7 @@ export const scaleOf = (look: SetLook): readonly [number, number, number] => {
 
 /** The prop's colliders: one for most, a set of boxes for a model that has them (a doorway, an arch or a colonnade is boxes about its opening: a body is never walled into a whole building's box), none for what is walked through. */
 export function propColliders(p: Prop): Collider[] {
+  if (p.kind === 'cone' || p.kind === 'block') return [...propWalls(p), ...landmarkSolids(p)]; // (2026-12-12: the cone's star fins, the block's fallen slab: landmarkSolids.ts)
   if (p.kind === 'house') return [...propWalls(p), ...houseSolids(p)]; // its walls, and (round 110: houseAddons.ts) the wing, bay and porch posts the renderer draws beyond them
   return propWalls(p);
 }
@@ -171,7 +174,7 @@ export function propWalls(p: Prop): Collider[] {
 
 /** The colliders the world holds for a prop (round 112): a house's walls and its wing, bay and porch posts; any other prop its one collider, as before round 110 (a model's boxes are the planner's: `propColliders`). */
 export function worldColliders(p: Prop): Collider[] {
-  if (p.kind === 'house') return propColliders(p);
+  if (p.kind === 'house' || p.kind === 'cone' || p.kind === 'block') return propColliders(p);
   const c = propCollider(p);
   return c ? [c] : [];
 }
@@ -189,7 +192,10 @@ export function colliderReach(p: Prop): number {
 export function propCollider(p: Prop): Collider | null {
   if (OPEN.has(p.kind) || (p.kind === 'set' && (!p.set || p.set.walk))) return null;
   const light = p.kind === 'set' && p.set && LANTERN_MODELS[p.set.id] ? { lightPass: true } : {};
-  if (p.kind === 'set' && p.set?.round) return { kind: 'cylinder', x: p.x, z: p.z, radius: Math.max(p.w, p.d), y0: p.y - 0.5, y1: p.y + p.h, ...light };
+  if (p.kind === 'set' && p.set?.round) {
+    const foot = SET_KITS[p.set.id]?.foot; // (2026-12-12: a piece that stands on less than it spreads, a banner's pole, is solid where it stands)
+    return { kind: 'cylinder', x: p.x, z: p.z, radius: foot ? foot * (p.set.scale ?? 1) : Math.max(p.w, p.d), y0: p.y - 0.5, y1: p.y + p.h, ...light };
+  }
   if (ROUND.has(p.kind)) {
     const radius = p.kind === 'rock' ? p.w * 0.8 : p.kind === 'lamp' || p.kind === 'cross' ? 0.18 : p.w + 0.05;
     return { kind: 'cylinder', x: p.x, z: p.z, radius, y0: p.y - 0.5, y1: p.y + p.h };

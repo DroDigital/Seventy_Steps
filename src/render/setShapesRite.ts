@@ -77,7 +77,7 @@ export function totem(p: Prop): Piece[] {
       trim.push(put(box(r * 0.96, tierH * 0.18, 0.06, 0, -tierH * 0.18, r * 0.98, dark)));
     } else if (maskKind === 1) { // Horned beast: jutting snout + sweeping side horns
       wood.push(put(box(r * 0.76, tierH * 0.28, r * 0.64, 0, -tierH * 0.12, r * 1.04, scaleRgb(tone, 1.1))));
-      for (const e of [-1, 1]) boneParts.push(put(stem([e * r * 0.78, tierH * 0.22, r * 0.5], [e * r * 1.55, tierH * 0.48, r * 0.76], r * 0.14, r * 0.04, 5, BONE)));
+      for (const e of [-1, 1]) boneParts.push(put(stem([e * r * 0.78, tierH * 0.22, r * 0.5], [e * r * 1.55, tierH * 0.48, r * 0.76], r * 0.14, r * 0.04, 8, BONE)));
     } else if (maskKind === 2) { // Night-owl / crow: hooked downward beak + tufted brow horns
       wood.push(put(tint(new THREE.ConeGeometry(r * 0.28, tierH * 0.42, 4).rotateX(Math.PI * 0.68).translate(0, -tierH * 0.06, r * 1.12), scaleRgb(tone, 1.2))));
       for (const e of [-1, 1]) wood.push(put(box(r * 0.22, tierH * 0.28, r * 0.2, 0, 0, 0, scaleRgb(tone, 1.08)).rotateZ(-e * 0.35).translate(e * r * 0.74, tierH * 0.34, r * 0.78)));
@@ -103,9 +103,9 @@ export function totem(p: Prop): Piece[] {
   } else { // Branching bone antler crown
     for (const e of [-1, 1]) {
       boneParts.push(
-        stem([e * rBase * 0.32, topY + 0.1, 0], [e * rBase * 1.4, topY + tierH * 0.68, 0.06], rBase * 0.16, rBase * 0.08, 5, BONE),
-        stem([e * rBase * 1.4, topY + tierH * 0.68, 0.06], [e * rBase * 1.85, topY + tierH * 1.15, -0.05], rBase * 0.08, rBase * 0.03, 5, BONE),
-        stem([e * rBase * 0.95, topY + tierH * 0.44, 0.03], [e * rBase * 1.05, topY + tierH * 0.96, 0.18], rBase * 0.08, rBase * 0.03, 5, BONE),
+        stem([e * rBase * 0.32, topY + 0.1, 0], [e * rBase * 1.4, topY + tierH * 0.68, 0.06], rBase * 0.16, rBase * 0.08, 8, BONE),
+        stem([e * rBase * 1.4, topY + tierH * 0.68, 0.06], [e * rBase * 1.85, topY + tierH * 1.15, -0.05], rBase * 0.08, rBase * 0.03, 8, BONE),
+        stem([e * rBase * 0.95, topY + tierH * 0.44, 0.03], [e * rBase * 1.05, topY + tierH * 0.96, 0.18], rBase * 0.08, rBase * 0.03, 8, BONE),
       );
     }
   }
@@ -125,11 +125,11 @@ export function totem(p: Prop): Piece[] {
  */
 export function skullPole(p: Prop): Piece[] {
   const h = p.h;
-  const cylGeo = (r0: number, r1: number, len: number, c: Rgb): THREE.BufferGeometry => tint(tileUv(new THREE.CylinderGeometry(r1, r0, len, 5).translate(0, len / 2, 0), 1, len), c);
+  const cylGeo = (r0: number, r1: number, len: number, c: Rgb): THREE.BufferGeometry => tint(tileUv(new THREE.CylinderGeometry(r1, r0, len, 8).translate(0, len / 2, 0), 1, len), c);
   const wood = [cylGeo(0.1, 0.07, h, BARK), box(0.5, 0.05, 0.05, 0, h * 0.62, 0, BARK), box(0.05, 0.05, 0.4, 0, h * 0.5, 0, BARK)];
-  for (const y of [h * 0.6, h * 0.64, h * 0.48]) wood.push(tint(new THREE.CylinderGeometry(0.095, 0.095, 0.03, 5).translate(0, y, 0), scaleRgb(BARK, 0.6))); // the cords that bind it
+  for (const y of [h * 0.6, h * 0.64, h * 0.48]) wood.push(tint(new THREE.CylinderGeometry(0.095, 0.095, 0.03, 8).translate(0, y, 0), scaleRgb(BARK, 0.6))); // the cords that bind it
   const bone: THREE.BufferGeometry[] = [
-    tint(new THREE.SphereGeometry(0.24, 6, 5).scale(1, 0.9, 1.15).translate(0, h + 0.1, 0), BONE),
+    tint(new THREE.SphereGeometry(0.24, 14, 10).scale(1, 0.9, 1.15).translate(0, h + 0.1, 0), BONE),
     box(0.2, 0.12, 0.2, 0, h - 0.06, 0.16, BONE),
     box(0.22, 0.05, 0.16, 0, h - 0.17, 0.12, scaleRgb(BONE, 0.9)), // its jaw
   ];
@@ -154,7 +154,7 @@ export function hornTree(p: Prop): Piece[] {
     let [x, yy, z, a, b] = [0, y, 0, yaw, lean];
     for (let seg = 0; seg < 3; seg++) {
       const l = len / (seg + 1.4);
-      const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.6, r, l, 5).translate(0, l / 2, 0), 1, l), BARK).rotateX(b).rotateY(a).translate(x, yy, z);
+      const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.6, r, l, 8).translate(0, l / 2, 0), 1, l), BARK).rotateX(b).rotateY(a).translate(x, yy, z);
       out.push(g);
       [x, yy, z] = [x + Math.sin(a) * Math.sin(b) * l, yy + Math.cos(b) * l, z + Math.cos(a) * Math.sin(b) * l];
       a += seg % 2 ? 0.5 : -0.5; // forks
@@ -163,7 +163,7 @@ export function hornTree(p: Prop): Piece[] {
     }
     return out;
   };
-  const parts = [tint(tileUv(new THREE.CylinderGeometry(p.w * 0.5, p.w * 1.6, 0.8, 7).translate(0, 0.4, 0), 2, 1), scaleRgb(BARK, 0.8)), tint(tileUv(new THREE.CylinderGeometry(p.w * 0.35, p.w * 0.55, h * 0.75, 7, 4).translate(0, 0.8 + h * 0.375, 0), 2, h), BARK)];
+  const parts = [tint(tileUv(new THREE.CylinderGeometry(p.w * 0.5, p.w * 1.6, 0.8, 14).translate(0, 0.4, 0), 2, 1), scaleRgb(BARK, 0.8)), tint(tileUv(new THREE.CylinderGeometry(p.w * 0.35, p.w * 0.55, h * 0.75, 14, 4).translate(0, 0.8 + h * 0.375, 0), 2, h), BARK)];
   for (let k = 0; k < 7; k++) parts.push(...limb(h * 0.4, p.w * 0.28, k * 2.4 + p.seed * 0.001, 0.5 + 0.25 * (k % 3), h * (0.55 + 0.05 * k)));
   return [{ mat: 'wood', geo: merged(parts) }];
 }

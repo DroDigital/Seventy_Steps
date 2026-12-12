@@ -41,7 +41,7 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
   apparatus(f) {
     f.out.wall.push(wb(f, 0, 0.45, 1.6, 0.8, 1.0, 0, IRON), wb(f, 0, 0.35, 1.2, 0.6, 0.5, 1.0, scaleRgb(IRON, 1.2)));
     for (let k = 0; k < 4; k++) f.out.shine.push(tint(wb(f, -0.55 + k * 0.36, 0.86, 0.14, 0.04, 0.14, 0.6, [0, 0, 0]), k % 2 ? [0.5, 0.7, 0.85] : [0.8, 0.62, 0.3])); // its dials, lit
-    for (const s of [-0.4, 0.4]) f.out.wall.push(round(f, s, 0.35, 0.13, 0.7, 1.5, BRASS, 8)); // the lenses on their tubes
+    for (const s of [-0.4, 0.4]) f.out.wall.push(round(f, s, 0.35, 0.13, 0.7, 1.5, BRASS, 16)); // the lenses on their tubes
     f.out.trim.push(wb(f, 0, 0.86, 1.3, 0.03, 0.04, 0.3, BRASS));
   },
   cases(f) {
@@ -62,8 +62,8 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
     f.out.wood.push(wb(f, 0, 0.1, 2.4, 0.12, 0.1, 2.4, DARK));
   },
   pipes(f) {
-    for (const s of [-0.6, 0, 0.55]) f.out.wall.push(round(f, s, 0.2, 0.12, 5.4, 0, IRON, 8));
-    for (const y of [1.1, 3.4]) f.out.trim.push(round(f, -0.6, 0.2, 0.17, 0.08, y, scaleRgb(IRON, 1.3), 8), round(f, 0, 0.2, 0.17, 0.08, y + 0.3, scaleRgb(IRON, 1.3), 8));
+    for (const s of [-0.6, 0, 0.55]) f.out.wall.push(round(f, s, 0.2, 0.12, 5.4, 0, IRON, 16));
+    for (const y of [1.1, 3.4]) f.out.trim.push(round(f, -0.6, 0.2, 0.17, 0.08, y, scaleRgb(IRON, 1.3), 16), round(f, 0, 0.2, 0.17, 0.08, y + 0.3, scaleRgb(IRON, 1.3), 16));
     f.out.wall.push(wb(f, 0, 0.45, 0.24, 0.3, 0.24, 1.35, scaleRgb(IRON, 1.2))); // a valve, its wheel and the frost on the joint
     f.out.trim.push(wb(f, 0, 0.62, 0.44, 0.04, 0.44, 1.25, scaleRgb(IRON, 1.5)));
     f.out.wall.push(blob(f, 0.55, 0.32, 0.2, 2.2, [0.84, 0.88, 0.92], 1.2));
@@ -73,7 +73,7 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
     f.out.beam.push(wb(f, 0, 0.06, 2.0, 0.1, 2.2, 0, scaleRgb(DARK, 0.8))); // its back, against the wall: relief
     for (const [row, y] of [[0, 0.96], [1, 1.76]]) for (let k = 0; k < 5; k++) { // jars, faintly lit by what floats in them (2026-11-25: wholly self-lit, they stood out of the dark across a hall)
       const s = -0.76 + k * 0.38;
-      f.out.faint.push(round(f, s, 0.26, 0.13, 0.36, y, scaleRgb(FLUID[(k + row) % FLUID.length], 0.8), 8));
+      f.out.faint.push(round(f, s, 0.26, 0.13, 0.36, y, scaleRgb(FLUID[(k + row) % FLUID.length], 0.8), 16));
     }
   },
   slab(f) {
@@ -82,14 +82,14 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
     const g = new THREE.BoxGeometry(1.4, h, 0.5).rotateZ((f.rng() - 0.5) * 0.4); // a block of the wrong city, leaned at an angle no mason gave it
     if (!f.wall.alongX) g.rotateY(Math.PI / 2);
     f.out.wall.push(tint(g.translate(p.x, f.y + h / 2 - 0.1, p.z), scaleRgb(f.c, 0.78)));
-    for (let k = 0; k < 3; k++) f.out.trim.push(wb(f, -0.2 + k * 0.2, 0.84, 0.1, 0.04, 0.5, 0.6 + k * 0.5, scaleRgb(f.c, 0.5)));
+    for (let k = 0; k < 3; k++) f.out.trim.push(wb(f, -0.2 + k * 0.2, 0.765, 0.1, 0.04, 0.5, 0.6 + k * 0.5, scaleRgb(f.c, 0.5))); // cut in its face (2026-12-12: they hung 7 cm before it)
   },
   cylinders(f) {
     f.out.wall.push(wb(f, 0, 0.3, 2.2, 0.6, 0.08, 0.9, IRON), wb(f, 0, 0.3, 2.2, 0.6, 0.08, 1.9, IRON));
     f.out.trim.push(wb(f, 0, 0.04, 2.2, 0.08, 2.4, 0, scaleRgb(IRON, 0.8))); // its back, against the wall: relief
     for (const y of [0.98, 1.98]) for (let k = 0; k < 4; k++) { // the bright metal cans of the brains, each with its three sockets
       const s = -0.75 + k * 0.5;
-      f.out.wall.push(round(f, s, 0.32, 0.16, 0.44, y, [0.66, 0.68, 0.7], 10));
+      f.out.wall.push(round(f, s, 0.32, 0.16, 0.44, y, [0.66, 0.68, 0.7], 16));
       f.out.shine.push(tint(wb(f, s, 0.5, 0.06, 0.03, 0.06, y + 0.28, [0, 0, 0]), [0.55, 0.72, 0.85]));
     }
   },

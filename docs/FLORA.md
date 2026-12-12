@@ -77,8 +77,9 @@ is one unbroken word, so no stretch of it spells a creature's id to the demo's l
   one variant turn differently in October.
 - **Its height** is the prop's (`sy`); its spread follows its height, wider or narrower by `FLORA.widen`, but never farther from its
   trunk than half its height and `FLORA.reach` (the model's measured reach clamps it).
-- **Its trunk's foot** is as thick as its collider: below 80% of its first fork the bark is scaled about its axis to the prop's `w`,
-  easing to the model's own girth by the fork.
+- **Its trunk's foot** is as thick as its collider: below 90% of its first fork the bark is scaled about its axis to the prop's `w`,
+  easing to the model's own girth by the fork. The fit is the trunk's alone (2026-12-12): it holds within three of the trunk's radii
+  of the axis and is gone by six, so a bough that droops below the fork, and a willow's strands, hang where they were grown.
 - **A wind-bent pine** is turned to its realm's wind, whatever its prop's yaw, so the pines of a shore all lean one way.
 - **Its colours** are its realm's look (`data/propLooks.ts`): leaves, needles, bark, with a birch's own white and gold, moss, dry
   leaves, a fungus's pale stalk; snow laid on what faces up where the realm is cold; each point times its baked light.

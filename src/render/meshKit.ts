@@ -38,6 +38,33 @@ export function tint(geo: THREE.BufferGeometry, c: Rgb): THREE.BufferGeometry {
   return geo;
 }
 
+/**
+ * A geometry turned inside out: its faces wound the other way and its normals turned with them, so the side that was hidden is the one
+ * drawn and lit (the inside of a horn, a bowl, a well). Mirroring a geometry by a negative scale turns the faces but leaves the light
+ * falling on it as on its outside.
+ */
+export function insideOut(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  const index = geo.getIndex();
+  if (index) {
+    for (let i = 0; i + 2 < index.count; i += 3) {
+      const [b, c] = [index.getX(i + 1), index.getX(i + 2)];
+      index.setX(i + 1, c);
+      index.setX(i + 2, b);
+    }
+    index.needsUpdate = true;
+  } else {
+    for (const name of Object.keys(geo.attributes)) {
+      const a = geo.getAttribute(name);
+      const n = a.itemSize;
+      const arr = a.array as Float32Array;
+      for (let i = 0; i + 2 < a.count; i += 3) for (let k = 0; k < n; k++) [arr[(i + 1) * n + k], arr[(i + 2) * n + k]] = [arr[(i + 2) * n + k], arr[(i + 1) * n + k]];
+    }
+  }
+  const normal = geo.getAttribute('normal');
+  if (normal) for (let i = 0; i < normal.count; i++) normal.setXYZ(i, -normal.getX(i), -normal.getY(i), -normal.getZ(i));
+  return geo;
+}
+
 /** A tinted box centred at (x, y, z); `cell` > 0 splits its faces into cells at most that many metres wide (for vertex lighting). */
 export function box(w: number, h: number, d: number, x: number, y: number, z: number, c: Rgb, cell = 0): THREE.BufferGeometry {
   const n = (size: number): number => (cell > 0 ? Math.max(1, Math.ceil(size / cell)) : 1);

@@ -17,6 +17,7 @@ export const AUDITS = [
   'tests/roofView.test.ts',
   'tests/outsideView.test.ts',
   'tests/objectView.test.ts',
+  'tests/assetAudit.test.ts', // (2026-12-12: every built thing read as a thing made, and its picture against its colliders: half a minute)
   'tests/roam.test.ts',
   'tests/enclosedAudit.test.ts',
   'tests/houseWalk.test.ts',

@@ -64,7 +64,7 @@ export function tabletShape(kind: number): TabletShape {
     tileUv(box(1.12, 0.14, 0.4, 0, 0.24, 0, scaleRgb(STONE, 0.84)), 1.1, 0.3), // socle
     tileUv(box(0.96, 1.38, 0.26, 0, 0.98, 0, STONE), 1, 1.5), // main slab
     tileUv(box(1.06, 0.1, 0.32, 0, 1.66, 0, scaleRgb(STONE, 1.08)), 1.1, 0.2), // cornice bar
-    tint(new THREE.CylinderGeometry(0.46, 0.46, 0.26, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(0, 1.71, 0), scaleRgb(STONE, 0.96)), // arched tympanum
+    tint(new THREE.CylinderGeometry(0.46, 0.46, 0.26, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(0, 1.71, 0), scaleRgb(STONE, 0.96)), // arched tympanum
   ];
   for (const s of [-1, 1]) parts.push(tileUv(box(0.14, 1.32, 0.3, s * 0.48, 0.98, 0, scaleRgb(STONE, 0.88)), 0.3, 1.4)); // side pilasters
   const flat = runeFlat(kind, 0.72, 0, [0.94, 0.94, 0.94]).rotateX(Math.PI / 2).translate(0, 1.08, 0.17);
@@ -85,22 +85,22 @@ export function lightShape(look: LightLook, height: number): LightShape {
   switch (look) {
     case 'candle': // a taper of tallow on a moulded iron saucer with drip collar
       parts.push(
-        cyl(0.24, 0.18, 0.05, 8, 0, IRON),
-        cyl(0.18, 0.22, 0.04, 8, 0.04, scaleRgb(IRON, 1.15)),
-        cyl(0.065 + height * 0.03, 0.048 + height * 0.022, height, 7, 0.05, WAX),
-        cyl(0.072 + height * 0.025, 0.052 + height * 0.022, 0.06, 7, height - 0.02, scaleRgb(WAX, 1.06)),
+        cyl(0.24, 0.18, 0.05, 16, 0, IRON),
+        cyl(0.18, 0.22, 0.04, 16, 0.04, scaleRgb(IRON, 1.15)),
+        cyl(0.065 + height * 0.03, 0.048 + height * 0.022, height, 14, 0.05, WAX),
+        cyl(0.072 + height * 0.025, 0.052 + height * 0.022, 0.06, 14, height - 0.02, scaleRgb(WAX, 1.06)),
       );
       top = height + 0.04;
       break;
     case 'brazier': // a flared iron bowl on three splayed legs bound by a ring
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2;
-        parts.push(tint(new THREE.CylinderGeometry(0.028, 0.04, height, 5).rotateZ(0.18).rotateY(a).translate(0, height / 2, 0), IRON));
+        parts.push(tint(new THREE.CylinderGeometry(0.028, 0.04, height, 8).rotateZ(0.18).rotateY(a).translate(0, height / 2, 0), IRON));
       }
       parts.push(
-        tint(new THREE.TorusGeometry(0.16, 0.02, 4, 9).rotateX(Math.PI / 2).translate(0, height * 0.45, 0), IRON),
-        cyl(0.2, 0.36, 0.2, 8, height - 0.12, IRON),
-        cyl(0.36, 0.39, 0.04, 8, height + 0.07, scaleRgb(IRON, 1.2)),
+        tint(new THREE.TorusGeometry(0.16, 0.02, 8, 18).rotateX(Math.PI / 2).translate(0, height * 0.45, 0), IRON),
+        cyl(0.2, 0.36, 0.2, 16, height - 0.12, IRON),
+        cyl(0.36, 0.39, 0.04, 16, height + 0.07, scaleRgb(IRON, 1.2)),
       );
       top = height + 0.14;
       break;
@@ -109,22 +109,22 @@ export function lightShape(look: LightLook, height: number): LightShape {
         const a = (i / 7) * Math.PI * 2;
         parts.push(tint(new THREE.IcosahedronGeometry(0.16, 0).scale(1.3, 0.75, 1).rotateY(-a).translate(Math.cos(a) * 0.45, 0.08, Math.sin(a) * 0.45), scaleRgb(STONE, 0.8 + 0.2 * (i % 2))));
       }
-      parts.push(cyl(0.055, 0.038, height, 6, 0, WOOD));
+      parts.push(cyl(0.055, 0.038, height, 8, 0, WOOD));
       top = height;
       break;
     case 'glow': // a carved stone lantern-pillar with stepped base, neck collar, and cupped capital holding a faceted crystal
       parts.push(
-        cyl(0.24, 0.19, 0.14, 6, 0, scaleRgb(STONE, 0.8)),
-        cyl(0.15, 0.09, height - 0.16, 6, 0.12, scaleRgb(STONE, 1.05)),
-        cyl(0.13, 0.14, 0.06, 6, height - 0.12, scaleRgb(STONE, 1.15)),
-        cyl(0.1, 0.2, 0.14, 6, height - 0.06, scaleRgb(STONE, 1.2)),
+        cyl(0.24, 0.19, 0.14, 12, 0, scaleRgb(STONE, 0.8)),
+        cyl(0.15, 0.09, height - 0.16, 12, 0.12, scaleRgb(STONE, 1.05)),
+        cyl(0.13, 0.14, 0.06, 12, height - 0.12, scaleRgb(STONE, 1.15)),
+        cyl(0.1, 0.2, 0.14, 12, height - 0.06, scaleRgb(STONE, 1.2)),
       );
       top = height + 0.12;
       break;
     default: // a framed iron post-lantern with stepped base, cage uprights, and pyramid cap
       parts.push(
-        cyl(0.16, 0.11, 0.24, 6, 0, IRON),
-        cyl(0.08, 0.055, height, 6, 0.2, IRON),
+        cyl(0.16, 0.11, 0.24, 12, 0, IRON),
+        cyl(0.08, 0.055, height, 12, 0.2, IRON),
         box(0.32, 0.05, 0.32, 0, height + 0.02, 0, IRON),
         box(0.36, 0.05, 0.36, 0, height + 0.36, 0, IRON),
         tint(new THREE.ConeGeometry(0.24, 0.18, 4).rotateY(Math.PI / 4).translate(0, height + 0.47, 0), scaleRgb(IRON, 1.15)),
@@ -134,6 +134,6 @@ export function lightShape(look: LightLook, height: number): LightShape {
   }
   const flameGeo = look === 'glow'
     ? tint(new THREE.OctahedronGeometry(0.15, 0).scale(0.95, 1.45, 0.95).translate(0, top + 0.14, 0), FLAME)
-    : tint(new THREE.ConeGeometry(0.15, 0.48, 6).translate(0, top + 0.18, 0), FLAME);
+    : tint(new THREE.ConeGeometry(0.15, 0.48, 12).translate(0, top + 0.18, 0), FLAME);
   return { body: merged(parts), flame: flameGeo, top: top + 0.35 };
 }

@@ -24,7 +24,7 @@ const cube = (w: number, h: number, d: number, x: number, y: number, z: number, 
 export function cleft(p: Prop): Piece[] {
   const c = stone(p);
   const scorched = scaleRgb(mixRgb(c, BASE.charcoal, 0.55), 0.9);
-  const parts: THREE.BufferGeometry[] = [tint(new THREE.CylinderGeometry(p.w * 0.62, p.w * 0.7, 0.06, 9).translate(0, 0.03, 0), scaleRgb(BASE.charcoal, 0.6))]; // the rift's mouth, black
+  const parts: THREE.BufferGeometry[] = [tint(new THREE.CylinderGeometry(p.w * 0.62, p.w * 0.7, 0.06, 18).translate(0, 0.03, 0), scaleRgb(BASE.charcoal, 0.6))]; // the rift's mouth, black
   const n = 9;
   for (let i = 0; i < n; i++) { // the broken lip of the rift: jagged stones leaning outward, no two alike
     const a = (i / n) * Math.PI * 2 + hash2(i, 3, p.seed) * 0.4;
@@ -87,9 +87,9 @@ export function priest(p: Prop): Piece[] {
     cube(0.16 * k, 0.5 * k, 0.12 * k, 0, seat + 1.42 * k, -0.08 * k, dark), // the plaited false beard, long under the chin
   ];
   const crown = seat + 2.1 * k; // the pshent: the red crown's flat-topped cap with its tall back plate, and the white crown rising out of it
-  parts.push(tint(new THREE.CylinderGeometry(0.3 * k, 0.28 * k, 0.26 * k, 8).translate(0, crown + 0.13 * k, -0.38 * k), dark));
+  parts.push(tint(new THREE.CylinderGeometry(0.3 * k, 0.28 * k, 0.26 * k, 16).translate(0, crown + 0.13 * k, -0.38 * k), dark));
   parts.push(cube(0.42 * k, 0.6 * k, 0.1 * k, 0, crown + 0.3 * k, -0.63 * k, dark));
-  parts.push(tint(new THREE.CylinderGeometry(0.06 * k, 0.21 * k, 0.6 * k, 8).translate(0, crown + 0.26 * k + 0.3 * k, -0.38 * k), scaleRgb(c, 1.12)));
-  parts.push(tint(new THREE.IcosahedronGeometry(0.09 * k, 0).translate(0, crown + 0.26 * k + 0.62 * k, -0.38 * k), scaleRgb(c, 1.12)));
+  parts.push(tint(new THREE.CylinderGeometry(0.06 * k, 0.21 * k, 0.6 * k, 16).translate(0, crown + 0.26 * k + 0.3 * k, -0.38 * k), scaleRgb(c, 1.12)));
+  parts.push(tint(new THREE.IcosahedronGeometry(0.09 * k, 1).translate(0, crown + 0.26 * k + 0.62 * k, -0.38 * k), scaleRgb(c, 1.12)));
   return [{ mat: 'stone', geo: merged(parts) }];
 }

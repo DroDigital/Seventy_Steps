@@ -46,12 +46,12 @@ function tumbled(p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
     const r = 0.22 + 0.2 * rng();
     const tall = p.h * (0.35 + 0.45 * rng());
     if (rng() > 0.12) {
-      const g = tint(new THREE.IcosahedronGeometry(1, 0).scale(r, tall * 0.6, p.d * (0.8 + 0.4 * rng())), scaleRgb(c, 0.8 + 0.3 * rng()));
+      const g = tint(new THREE.IcosahedronGeometry(1, 1).scale(r, tall * 0.6, p.d * (0.8 + 0.4 * rng())), scaleRgb(c, 0.8 + 0.3 * rng()));
       parts.push(roughen(g, 0.18, rng() * 100).rotateY((rng() - 0.5) * 0.4).translate(x + r, tall * 0.35, (rng() - 0.5) * p.d * 0.5));
     }
     x += r * 2; // side by side, not within one another
   }
-  for (let k = 0; k < 3; k++) parts.push(roughen(tint(new THREE.IcosahedronGeometry(0.16 + 0.1 * rng(), 0), scaleRgb(c, 0.85)), 0.2, rng() * 100).translate((rng() - 0.5) * p.w * 1.8, 0.05, (rng() < 0.5 ? -1 : 1) * (p.d + 0.25))); // stones rolled off it
+  for (let k = 0; k < 3; k++) parts.push(roughen(tint(new THREE.IcosahedronGeometry(0.16 + 0.1 * rng(), 1), scaleRgb(c, 0.85)), 0.2, rng() * 100).translate((rng() - 0.5) * p.w * 1.8, 0.05, (rng() < 0.5 ? -1 : 1) * (p.d + 0.25))); // stones rolled off it
   return [{ mat: 'stone', geo: shadeBelow(topCoat(join(parts), look.top, look.topShare), 0.3) }];
 }
 
@@ -102,7 +102,7 @@ const PAINT: Rgb = [0.8, 0.78, 0.72];
 function posts(p: Prop, rng: Rng, every: number, h: number, r: number, c: Rgb, lean: number, parts: THREE.BufferGeometry[]): number[] {
   const n = Math.max(2, Math.round((p.w * 2) / every) + 1);
   const xs = Array.from({ length: n }, (_, k) => -p.w + (2 * p.w * k) / (n - 1));
-  for (const x of xs) parts.push(tileUv(cyl(r, r * 0.85, h * (0.95 + 0.1 * rng()) + 0.25, 4, c).translate(0, -0.25, 0).rotateY(Math.PI / 4).rotateZ((rng() - 0.5) * lean).rotateX((rng() - 0.5) * lean).translate(x, 0, 0), 0.3, h));
+  for (const x of xs) parts.push(cyl(r, r * 0.85, h * (0.95 + 0.1 * rng()) + 0.25, 4, c).translate(0, -0.25, 0).rotateY(Math.PI / 4).rotateZ((rng() - 0.5) * lean).rotateX((rng() - 0.5) * lean).translate(x, 0, 0)); // (2026-12-12: the cylinder's own UVs, a tile every two metres; they were scaled again by 0.15 and by half, the grain drawn fifteen times too coarse)
   return xs;
 }
 
@@ -118,10 +118,10 @@ function rails(p: Prop, rng: Rng, bark: Rgb, broken: boolean): Piece[] {
       if (fate < 0.3) continue; // gone
       const [ya, yb] = fate < 0.55 ? [p.h * t, 0.06] : [p.h * t + (rng() - 0.5) * 0.05, p.h * t + (rng() - 0.5) * 0.05]; // one end fallen to the ground
       const len = Math.hypot(b - a, yb - ya);
-      parts.push(box(len + 0.12, 0.09, 0.05, 0, 0, 0, scaleRgb(bark, 1.05 + 0.2 * rng())).rotateZ(Math.atan2(yb - ya, b - a)).translate((a + b) / 2, (ya + yb) / 2, 0.072));
+      parts.push(tileUv(box(len + 0.12, 0.09, 0.05, 0, 0, 0, scaleRgb(bark, 1.05 + 0.2 * rng())), len + 0.12, 0.3).rotateZ(Math.atan2(yb - ya, b - a)).translate((a + b) / 2, (ya + yb) / 2, 0.072));
     }
   }
-  return [{ mat: 'wood', geo: tileUv(join(parts), 1, 1) }];
+  return [{ mat: 'wood', geo: join(parts) }];
 }
 
 /** A picket fence: square posts, two rails behind, and close-set pickets with pointed heads, its paint going grey. */

@@ -9,10 +9,10 @@ Built with Claude Code, one phase per session. At the start of each session, rea
 - Never echo file contents or large diffs in chat. End each phase with a summary of 10 lines or fewer, plus a git commit.
 - Make surgical edits. Never rewrite a whole file for a small change. Keep one responsibility to a file (2026-12-12: the 300-line limit was taken out).
 - Verify with `npm run check` (typecheck + tests). Read only the failing output. Never open `node_modules/` or `dist/`.
-- No asset files. Textures, sprites, meshes, and audio are all generated in code.
+- Assets (2026-12-12: the rule 'no asset files' was taken out): a thing may be made in code or brought in as a file, whichever makes it best; what is brought in is credited with its licence, and nothing ships whose licence forbids it.
 - Creatures are data, not classes (2026-12-12: of whatever length they need). Bosses get phase scripts, and those are data too.
-- Dependencies are limited to `three`, `typescript`, `vite`, and `vitest`. Ask before adding anything else.
-- Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile.
+- Dependencies (2026-12-12: no asking first): add what the work needs and say in `docs/DECISIONS.md` what was added and why.
+- Nothing is out of scope by rule (2026-12-12: the list was taken out): online play, skeletal animation, imported models and textures and mobile are not built yet, and may be (local co-op is in: 2026-11-30, docs/COOP.md).
 
 ## 1. Stack & architecture
 - TypeScript (strict) + Three.js (WebGL2) + Vite, with Vitest for tests. Runs in the browser, with keyboard/mouse and the Gamepad API for input.
@@ -96,7 +96,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - candidates are scored by distance plus angle from the camera's forward direction
   - the player can switch targets left/right
   - lock breaks automatically on range or LOS loss
-- Animation is procedural (tweened primitives and sprite frames). No skeletal assets.
+- Animation is procedural (tweened primitives and sprite frames); no skeleton is built yet (2026-12-12: none is forbidden).
 - Death: the player drops currency ("Echoes") where they fell and respawns at the last Elder Sign (checkpoint). Non-boss enemies reset. Touching the drop recovers it. Every arrival (round 88: a rising, fast travel, a rest, a game continued at its stone) is at peace: nothing notices or reaches the investigator until they have moved or acted and a few seconds more have passed, or at once if they strike, shoot or throw first, or come to a sleeping horror's ring, which they then wake as ever.
 
 ### C. Entity registry

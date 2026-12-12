@@ -63,7 +63,7 @@ export function topCoat(geo: THREE.BufferGeometry, top: Rgb, share: number): THR
  * A lump of stone from a sphere of radius `w`, flattened to `h` tall: each point pushed in or out by `rough` (where it is, so seams
  * hold), cut flat below `floor` of its radius, and the colour `c`, with `top` on what faces up.
  */
-export function lump(w: number, h: number, rng: Rng, c: Rgb, top: Rgb, share: number, { rough = 0.44, floor = -0.25, seg = 8, rows = 6 } = {}): THREE.BufferGeometry {
+export function lump(w: number, h: number, rng: Rng, c: Rgb, top: Rgb, share: number, { rough = 0.44, floor = -0.25, seg = 12, rows = 9 } = {}): THREE.BufferGeometry {
   const geo = new THREE.SphereGeometry(w, seg, rows);
   const pos = geo.getAttribute('position');
   const salt = rng() * 100;

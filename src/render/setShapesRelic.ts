@@ -34,16 +34,16 @@ export function idol(p: Prop): Piece[] {
   }
   const trim: THREE.BufferGeometry[] = [];
   // Hunched crouching torso, heavy belly, broad shoulder hump, and thick coiled tail
-  const body = roughen(new THREE.SphereGeometry(s * 1.15, 9, 6).scale(1.12, 0.92, 1.38).translate(0, plinth + s * 0.95, -s * 0.1), 0.06, p.seed * 0.13);
-  const hump = roughen(new THREE.SphereGeometry(s * 0.82, 8, 5).scale(1.18, 0.85, 1.0).translate(0, plinth + s * 1.56, s * 0.22), 0.05, p.seed * 0.17);
+  const body = roughen(new THREE.SphereGeometry(s * 1.15, 14, 10).scale(1.12, 0.92, 1.38).translate(0, plinth + s * 0.95, -s * 0.1), 0.06, p.seed * 0.13);
+  const hump = roughen(new THREE.SphereGeometry(s * 0.82, 14, 8).scale(1.18, 0.85, 1.0).translate(0, plinth + s * 1.56, s * 0.22), 0.05, p.seed * 0.17);
   parts.push(tint(tileUv(body, 2.5, 2.5), tone), tint(tileUv(hump, 2, 2), scaleRgb(tone, 1.04)));
   // Crouching muscular haunches & splayed bent forelimbs gripping the plinth edge
   for (const e of [-1, 1]) {
     parts.push(
-      tint(tileUv(new THREE.SphereGeometry(s * 0.68, 7, 5).scale(0.85, 1.05, 1.15).translate(e * s * 0.96, plinth + s * 0.64, -s * 0.52), 2, 2), scaleRgb(tone, 0.88)), // haunch
-      stem([e * s * 0.94, plinth + s * 1.38, s * 0.42], [e * s * 1.24, plinth + s * 0.72, s * 0.76], s * 0.34, s * 0.24, 6, scaleRgb(tone, 0.92)), // upper arm
-      stem([e * s * 1.24, plinth + s * 0.72, s * 0.76], [e * s * 0.96, plinth + s * 0.1, s * 1.12], s * 0.24, s * 0.2, 6, scaleRgb(tone, 0.96)), // forearm
-      tint(new THREE.CylinderGeometry(s * 0.28, s * 0.34, s * 0.2, 5).translate(e * s * 0.94, plinth + s * 0.1, s * 1.22), scaleRgb(tone, 1.02)), // splayed hand
+      tint(tileUv(new THREE.SphereGeometry(s * 0.68, 14, 10).scale(0.85, 1.05, 1.15).translate(e * s * 0.96, plinth + s * 0.64, -s * 0.52), 2, 2), scaleRgb(tone, 0.88)), // haunch
+      stem([e * s * 0.94, plinth + s * 1.38, s * 0.42], [e * s * 1.24, plinth + s * 0.72, s * 0.76], s * 0.34, s * 0.24, 12, scaleRgb(tone, 0.92)), // upper arm
+      stem([e * s * 1.24, plinth + s * 0.72, s * 0.76], [e * s * 0.96, plinth + s * 0.1, s * 1.12], s * 0.24, s * 0.2, 12, scaleRgb(tone, 0.96)), // forearm
+      tint(new THREE.CylinderGeometry(s * 0.28, s * 0.34, s * 0.2, 10).translate(e * s * 0.94, plinth + s * 0.1, s * 1.22), scaleRgb(tone, 1.02)), // splayed hand
     );
     // Carved claws gripping over the front rim
     for (let cl = -1; cl <= 1; cl++) {
@@ -53,13 +53,13 @@ export function idol(p: Prop): Piece[] {
   // Thick stone tail curling around the back of the plinth
   const tailDir = p.seed % 2 ? 1 : -1;
   parts.push(
-    stem([0, plinth + s * 0.45, -s * 1.15], [tailDir * s * 0.85, plinth + s * 0.25, -s * 1.48], s * 0.42, s * 0.26, 6, scaleRgb(tone, 0.82)),
-    stem([tailDir * s * 0.85, plinth + s * 0.25, -s * 1.48], [tailDir * s * 1.32, plinth + s * 0.18, -s * 0.9], s * 0.26, s * 0.14, 5, scaleRgb(tone, 0.86)),
+    stem([0, plinth + s * 0.45, -s * 1.15], [tailDir * s * 0.85, plinth + s * 0.25, -s * 1.48], s * 0.42, s * 0.26, 12, scaleRgb(tone, 0.82)),
+    stem([tailDir * s * 0.85, plinth + s * 0.25, -s * 1.48], [tailDir * s * 1.32, plinth + s * 0.18, -s * 0.9], s * 0.26, s * 0.14, 10, scaleRgb(tone, 0.86)),
   );
   // Sculpted broad reptilian/toad head thrust forward: cranium, ridged brow, wide jaw, recessed dark maw
   const [hy, hz] = [plinth + s * 2.02, s * 1.18];
   parts.push(
-    tint(tileUv(roughen(new THREE.SphereGeometry(s * 0.72, 8, 6).scale(1.24, 0.82, 1.12).translate(0, hy, hz), 0.05, p.seed * 0.23), 2, 2), scaleRgb(tone, 1.08)),
+    tint(tileUv(roughen(new THREE.SphereGeometry(s * 0.72, 14, 10).scale(1.24, 0.82, 1.12).translate(0, hy, hz), 0.05, p.seed * 0.23), 2, 2), scaleRgb(tone, 1.08)),
     tileUv(box(s * 1.32, s * 0.22, s * 0.72, 0, hy + s * 0.28, hz + s * 0.36, scaleRgb(tone, 1.16)), 1.4, 0.4), // jutting brow ridge
     tileUv(box(s * 1.18, s * 0.24, s * 0.92, 0, hy - s * 0.08, hz + s * 0.68, scaleRgb(tone, 1.06)), 1.2, 0.4), // upper snout
     tileUv(box(s * 1.04, s * 0.2, s * 0.82, 0, hy - s * 0.36, hz + s * 0.6, scaleRgb(tone, 0.94)), 1.0, 0.4), // lower jaw
@@ -89,14 +89,14 @@ export function idol(p: Prop): Piece[] {
  */
 export function pipes(p: Prop): Piece[] {
   const c = scaleRgb(BASE.charcoal, 1.9);
-  const parts: THREE.BufferGeometry[] = [cylinder(p.w * 1.5, p.w * 1.4, 0.22, 8, 0, scaleRgb(c, 0.75)), cylinder(p.w * 1.25, p.w * 1.18, 0.16, 8, 0.2, scaleRgb(c, 0.82))];
+  const parts: THREE.BufferGeometry[] = [cylinder(p.w * 1.5, p.w * 1.4, 0.22, 16, 0, scaleRgb(c, 0.75)), cylinder(p.w * 1.25, p.w * 1.18, 0.16, 16, 0.2, scaleRgb(c, 0.82))];
   for (let i = 0; i < 7; i++) {
     const [a, r] = [(i / 7) * Math.PI * 2 + p.seed * 0.01, i === 0 ? 0 : p.w * 0.85];
     const h = p.h * (i === 0 ? 1 : 0.45 + 0.4 * (((p.seed >> i) & 7) / 7));
     const tone = scaleRgb(c, 0.9 + 0.2 * (i % 2));
-    const pipe = [cylinder(p.w * 0.28, p.w * 0.22, h, 7, 0.3, tone), cylinder(p.w * 0.22, p.w * 0.3, 0.3, 7, 0.3 + h, tone)]; // its shaft, and its lip flaring out
-    pipe.push(capTint(cylinder(p.w * 0.3, p.w * 0.3, 0.02, 7, 0.6 + h, tone), scaleRgb(c, 0.18))); // the dark mouth inside the lip
-    for (const t of [0.35, 0.7].slice(0, 1 + ((p.seed >> (i + 2)) & 1))) pipe.push(cylinder(p.w * 0.27, p.w * 0.27, 0.12, 7, 0.3 + h * t, tone)); // a band, in its own stone
+    const pipe = [cylinder(p.w * 0.28, p.w * 0.22, h, 14, 0.3, tone), cylinder(p.w * 0.22, p.w * 0.3, 0.3, 14, 0.3 + h, tone)]; // its shaft, and its lip flaring out
+    pipe.push(capTint(cylinder(p.w * 0.3, p.w * 0.3, 0.02, 14, 0.6 + h, tone), scaleRgb(c, 0.18))); // the dark mouth inside the lip
+    for (const t of [0.35, 0.7].slice(0, 1 + ((p.seed >> (i + 2)) & 1))) pipe.push(cylinder(p.w * 0.27, p.w * 0.27, 0.12, 14, 0.3 + h * t, tone)); // a band, in its own stone
     const lean = i && ((p.seed >> (i + 4)) & 3) === 0 ? 0.08 : 0; // one now and then leaning out from the rest
     parts.push(...pipe.map((g) => g.rotateZ(lean).rotateY(-a).translate(Math.cos(a) * r, 0, Math.sin(a) * r)));
   }
@@ -109,8 +109,8 @@ export function pipes(p: Prop): Piece[] {
  */
 export function banner(p: Prop): Piece[] {
   const iron = scaleRgb(BASE.charcoal, 2);
-  const pole = [cylinder(0.12, 0.08, p.h, 5, 0, iron), box(p.w * 2, 0.08, 0.08, 0, p.h * 0.93, 0, iron), tint(new THREE.SphereGeometry(0.1, 6, 4).translate(0, p.h + 0.05, 0), iron)];
-  for (const e of [-1, 1]) pole.push(tint(new THREE.ConeGeometry(0.06, 0.2, 5).translate(e * (p.w + 0.08), p.h * 0.93, 0).rotateZ(0), iron));
+  const pole = [cylinder(0.12, 0.08, p.h, 8, 0, iron), box(p.w * 2, 0.08, 0.08, 0, p.h * 0.93, 0, iron), tint(new THREE.SphereGeometry(0.1, 14, 10).translate(0, p.h + 0.05, 0), iron)];
+  for (const e of [-1, 1]) pole.push(tint(new THREE.ConeGeometry(0.06, 0.2, 8).translate(e * (p.w + 0.08), p.h * 0.93, 0).rotateZ(0), iron));
   const [cw, ch] = [p.w * 1.84, p.h * 0.62];
   const cloth = new THREE.BoxGeometry(cw, ch, 0.03, 8, 10, 1).translate(0, -ch / 2, 0);
   const pos = cloth.getAttribute('position');
@@ -158,7 +158,7 @@ export function meteor(p: Prop): Piece[] {
     rockParts.push(tint(tileUv(lobe.rotateY(rng() * 3).rotateZ((rng() - 0.5) * 0.5).translate(Math.cos(a) * dist, ly, Math.sin(a) * dist), 1.6, 1.6), scaleRgb(slag, 0.82 + 0.24 * (k % 2))));
   }
   // Scorched inner crater collar around the buried foot
-  rockParts.push(tint(new THREE.CylinderGeometry(p.w * 1.15, p.w * 1.28, 0.12, 10).translate(0, 0.04, 0), scorched));
+  rockParts.push(tint(new THREE.CylinderGeometry(p.w * 1.15, p.w * 1.28, 0.12, 20).translate(0, 0.04, 0), scorched));
   // Thrown-up crater rim clods with varied angular silhouettes
   for (let k = 0; k < 14; k++) {
     const a = (k / 14) * Math.PI * 2 + p.seed * 0.1;

@@ -91,8 +91,8 @@ function fungus(p: Prop, rng: Rng, look: PropLook): Piece[] {
     const h = p.h * (0.3 + 0.9 * rng());
     const r = 0.12 + 0.22 * rng();
     const c = look.leaves[Math.floor(rng() * look.leaves.length)];
-    parts.push(tint(new THREE.CylinderGeometry(r * 0.25, r * 0.3, h, 5).translate(x, h / 2, z), scaleRgb(c, 0.85)));
-    parts.push(tint(new THREE.ConeGeometry(r, r * 0.7, 7).translate(x, h + r * 0.3, z), c));
+    parts.push(tint(new THREE.CylinderGeometry(r * 0.25, r * 0.3, h, 8).translate(x, h / 2, z), scaleRgb(c, 0.85)));
+    parts.push(tint(new THREE.ConeGeometry(r, r * 0.7, 14).translate(x, h + r * 0.3, z), c));
   }
   return [{ mat: 'leaf', geo: join(parts) }];
 }
@@ -115,7 +115,7 @@ function tubes(p: Prop, rng: Rng, c: Rgb): Piece[] {
   for (let k = 0; k < 5 + Math.floor(rng() * 4); k++) {
     const [r, h] = [0.07 + 0.08 * rng(), p.h * (0.6 + 1.4 * rng())];
     const [x, z] = [(rng() - 0.5) * p.w, (rng() - 0.5) * p.w];
-    parts.push(capTint(tint(new THREE.CylinderGeometry(r, r * 1.1, h, 6).translate(x, h / 2, z), scaleRgb(c, 0.7 + 0.3 * rng())), scaleRgb(c, 0.25))); // its dark mouth
+    parts.push(capTint(tint(new THREE.CylinderGeometry(r, r * 1.1, h, 12).translate(x, h / 2, z), scaleRgb(c, 0.7 + 0.3 * rng())), scaleRgb(c, 0.25))); // its dark mouth
   }
   return [{ mat: 'bone', geo: join(parts) }];
 }
@@ -129,7 +129,7 @@ function tendril(p: Prop, rng: Rng, look: PropLook): Piece[] {
     let [yaw, pitch, r] = [rng() * Math.PI * 2, 0.15, 0.09 + 0.04 * rng()];
     for (let s = 0; s < 4; s++) {
       const next = tipOf(at, yaw, pitch, p.h * 0.4);
-      parts.push(stem(at, next, r, r * 0.7, 5, scaleRgb(c, 0.8 + 0.1 * s)));
+      parts.push(stem(at, next, r, r * 0.7, 8, scaleRgb(c, 0.8 + 0.1 * s)));
       [at, pitch, r] = [next, pitch + 0.45 + 0.2 * rng(), r * 0.7];
       yaw += (rng() - 0.5) * 0.6;
     }
@@ -171,7 +171,7 @@ const SAWN: Rgb = [0.72, 0.62, 0.46];
 export function stumpOf(form: StumpForm, p: Prop, rng: Rng, look: PropLook): Piece[] {
   const bark = look.bark;
   const foot = roots(p.w * 1.15, 3 + Math.floor(rng() * 2), p.w * 0.7 + 0.1, scaleRgb(bark, 0.9), rng, Math.min(0.22, p.h * 0.35));
-  const base = [cyl(p.w * 1.3, p.w, p.h, 7, bark), ...foot]; // the stump every realm had, on its roots
+  const base = [cyl(p.w * 1.3, p.w, p.h, 14, bark), ...foot]; // the stump every realm had, on its roots
   if (form === 'cut') return [{ mat: 'wood', geo: join([endGrain(base[0], mixRgb(bark, SAWN, 0.6), mixRgb(bark, SAWN, 0.25)), ...foot]) }]; // its sawn face, pale, its heart darker
   if (form === 'broken') {
     const splinters = Array.from({ length: 6 }, (_, k) => {
@@ -183,7 +183,7 @@ export function stumpOf(form: StumpForm, p: Prop, rng: Rng, look: PropLook): Pie
   }
   if (form === 'hollow') {
     const shell: [number, number][] = [[0, 0], [1.3, 0], [1.08, 0.75], [1, 1], [0.7, 0.95], [0.64, 0.3], [0, 0.26]]; // out, up its flank, over its rim, down into the rot
-    const g = tint(tileUv(new THREE.LatheGeometry(shell.map(([r, t]) => new THREE.Vector2(r * p.w, t * p.h)), 9), p.w * 6, p.h), bark);
+    const g = tint(tileUv(new THREE.LatheGeometry(shell.map(([r, t]) => new THREE.Vector2(r * p.w, t * p.h)), 18), p.w * 6, p.h), bark);
     const [pos, col] = [g.getAttribute('position'), g.getAttribute('color')];
     const salt = rng() * 100;
     for (let i = 0; i < pos.count; i++) { // a ragged rim: torn high and low about it
@@ -197,7 +197,7 @@ export function stumpOf(form: StumpForm, p: Prop, rng: Rng, look: PropLook): Pie
   const shelves = Array.from({ length: 2 + Math.floor(rng() * 3) }, () => {
     const a = rng() * Math.PI * 2;
     const r = p.w * (0.35 + 0.25 * rng());
-    return tint(new THREE.CylinderGeometry(r, r * 0.6, 0.08, 7).translate(Math.sin(a) * p.w * 1.05, p.h * (0.25 + 0.45 * rng()), Math.cos(a) * p.w * 1.05), look.leaves[Math.floor(rng() * look.leaves.length)]); // half sunk in the wood
+    return tint(new THREE.CylinderGeometry(r, r * 0.6, 0.08, 14).translate(Math.sin(a) * p.w * 1.05, p.h * (0.25 + 0.45 * rng()), Math.cos(a) * p.w * 1.05), look.leaves[Math.floor(rng() * look.leaves.length)]); // half sunk in the wood
   });
   return [{ mat: 'wood', geo: join(base) }, { mat: 'leaf', geo: join(shelves) }];
 }
@@ -211,7 +211,7 @@ export function logOf(form: LogForm, p: Prop, rng: Rng, look: PropLook): Piece[]
   const [grain, heart] = [mixRgb(c, SAWN, 0.55), mixRgb(c, SAWN, 0.2)];
   const salt = rng() * 100;
   const lying = (len: number, x: number): THREE.BufferGeometry => {
-    const g = endGrain(cyl(p.d, p.d * 0.9, len, 7, c, Math.max(2, Math.round(len / 0.7))), grain, heart);
+    const g = endGrain(cyl(p.d, p.d * 0.9, len, 14, c, Math.max(2, Math.round(len / 0.7))), grain, heart);
     const pos = g.getAttribute('position');
     for (let i = 0; i < pos.count; i++) { // swollen and pinched along its length, the same at a seam's twins
       const k = 0.9 + 0.2 * scatter(0, Math.round(pos.getY(i) * 100), 0, salt);

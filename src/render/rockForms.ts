@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import type { Rng } from '../core/rng';
+import { createRng, type Rng } from '../core/rng';
 import type { PropLook, RockForm } from '../data/propLooks';
 import type { Prop } from '../world/props';
 import { tileUv, tint } from './meshKit';
@@ -24,7 +24,7 @@ const tone = (c: Rgb, rng: Rng, spread = 0.25): Rgb => scaleRgb(c, 1 - spread / 
 function split(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometry {
   const gap = 0.06 + 0.06 * rng();
   const halves = [-1, 1].map((s) => {
-    const g = lump(p.w * 0.92, p.h, rng, tone(c, rng, 0.15), look.top, look.topShare);
+    const g = lump(p.w * 0.92, p.h, rng, tone(c, rng, 0.15), look.top, look.topShare, { seg: 8, rows: 6 }); // (as coarse as it was: finer, more of the far half's faces fold over as they are pressed flat onto the cut, and are lit from behind)
     const pos = g.getAttribute('position');
     for (let i = 0; i < pos.count; i++) pos.setX(i, s * Math.max(gap * p.w, s * pos.getX(i))); // each half cut flat where the frost opened it
     g.computeVertexNormals();
@@ -40,7 +40,7 @@ function cluster(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometr
     const r = p.w * (k === 0 ? 0.6 : 0.25 + 0.2 * rng());
     const a = k * 2.4 + rng();
     const d = k === 0 ? 0 : p.w * (0.5 + 0.3 * rng());
-    parts.push(lump(r, r * (0.6 + 0.4 * rng()), rng, tone(c, rng), look.top, look.topShare, { seg: 7, rows: 5 }).translate(Math.sin(a) * d, 0, Math.cos(a) * d));
+    parts.push(lump(r, r * (0.6 + 0.4 * rng()), rng, tone(c, rng), look.top, look.topShare, { seg: 10, rows: 7 }).translate(Math.sin(a) * d, 0, Math.cos(a) * d));
   }
   return join(parts);
 }
@@ -52,7 +52,7 @@ function strata(p: Prop, rng: Rng, c: Rgb, look: PropLook, courses = 3 + Math.fl
   for (let k = 0; k < courses; k++) {
     const h = (p.h / courses) * (0.8 + 0.4 * rng());
     const r = p.w * (1 - (k / courses) * 0.55) * (0.9 + 0.1 * rng());
-    const course = lump(r, h * 0.62, rng, tone(mixRgb(c, look.top, k % 2 ? 0.15 : 0), rng, 0.2), look.top, look.topShare * 0.6, { rough: 0.22, floor: -0.62, seg: 7, rows: 4 });
+    const course = lump(r, h * 0.62, rng, tone(mixRgb(c, look.top, k % 2 ? 0.15 : 0), rng, 0.2), look.top, look.topShare * 0.6, { rough: 0.22, floor: -0.62, seg: 10, rows: 6 });
     parts.push(course.scale(1, 1, 0.65 + 0.2 * rng()).rotateY(rng() * 0.8).translate((rng() - 0.5) * 0.15 * r, y + h * 0.38, 0));
     y += h * 0.92;
   }
@@ -71,7 +71,25 @@ function shard(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometry 
     const g = prism(r, h, 4 + Math.floor(rng() * 2), tone(c, rng, 0.2), 0.15 + 0.15 * rng()).translate(0, -0.2, 0).rotateZ((rng() - 0.5) * 0.5).rotateX((rng() - 0.5) * 0.5);
     parts.push(topCoat(g.translate(Math.sin(a) * d, 0, Math.cos(a) * d), look.top, look.topShare * 0.7));
   }
+  parts.push(...spalls(p, c, n, (r, h, own) => topCoat(prism(r, h, 4 + Math.floor(own() * 2), tone(c, own, 0.2), 0.3 + 0.2 * own()).translate(0, -0.15, 0).rotateZ((own() - 0.5) * 0.7).rotateX((own() - 0.5) * 0.7), look.top, look.topShare * 0.7)));
   return join(parts);
+}
+
+/**
+ * What lies about a rock of few tall pieces (2026-12-12): a rock's collider is a cylinder 0.8 of its breadth, and a lone shard or
+ * stalagmite stands on half of that, so one walked into nothing a pace from it. Low pieces of the same stone ring its foot out to the
+ * collider's edge, fewer where its own pieces already stand; drawn from a stream of their own, so the rock is as it was.
+ */
+function spalls(p: Prop, c: Rgb, has: number, make: (r: number, h: number, own: Rng) => THREE.BufferGeometry): THREE.BufferGeometry[] {
+  const own = createRng(p.seed * 13 + 5);
+  const n = 7 - has;
+  void c;
+  return Array.from({ length: n }, (_, k) => {
+    const a = (k / n) * Math.PI * 2 + own() * 0.6;
+    const d = p.w * (0.56 + 0.12 * own());
+    const r = p.w * (0.13 + 0.07 * own());
+    return make(r, p.h * (0.25 + 0.3 * own()), own).translate(Math.sin(a) * d, 0, Math.cos(a) * d);
+  });
 }
 
 /** Basalt columns, six-sided, close-packed, their tops cut at angles. */
@@ -110,7 +128,7 @@ function crystal(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
 
 /** A reef stone: a squat boulder pitted all over, darker toward its foot where the tide stands. */
 function porous(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometry {
-  const g = lump(p.w, p.h * 0.8, rng, c, look.top, look.topShare, { rough: 0.5, seg: 12, rows: 8 });
+  const g = lump(p.w, p.h * 0.8, rng, c, look.top, look.topShare, { rough: 0.5, seg: 16, rows: 11 });
   const [pos, col] = [g.getAttribute('position'), g.getAttribute('color')];
   const salt = rng() * 100;
   for (let i = 0; i < pos.count; i++) {
@@ -138,7 +156,7 @@ function stalagmite(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
   for (let k = 0; k < n; k++) {
     const r = p.w * (k ? 0.25 + 0.15 * rng() : 0.55);
     const h = p.h * (k ? 0.6 + 0.6 * rng() : 1.6 + 0.6 * rng());
-    const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.06, r, h, 7, 4).translate(0, h / 2, 0), r * 4, h), c);
+    const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.06, r, h, 14, 4).translate(0, h / 2, 0), r * 4, h), c);
     const [pos, col] = [g.getAttribute('position'), g.getAttribute('color')];
     for (let i = 0; i < pos.count; i++) {
       const band = 0.85 + 0.25 * Math.sin(pos.getY(i) * 5.3);
@@ -148,14 +166,15 @@ function stalagmite(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
     const d = k ? p.w * 0.55 : 0;
     parts.push(g.translate(Math.sin(a) * d, -0.1, Math.cos(a) * d));
   }
+  parts.push(...spalls(p, c, n, (r, h) => tint(tileUv(new THREE.CylinderGeometry(r * 0.1, r, h, 12, 3).translate(0, h / 2 - 0.1, 0), r * 4, h), scaleRgb(c, 0.9))));
   return join(parts);
 }
 
 /** A globe of the Gate of Spheres: near-perfect, half sunk, sometimes with a smaller beside it. */
 function orb(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
   const r = p.w * 0.75;
-  const parts = [tint(tileUv(new THREE.SphereGeometry(r, 12, 8).translate(0, r * 0.55, 0), r * 3, r * 2), mixRgb(c, [0.7, 0.72, 0.78], 0.3))];
-  if (rng() < 0.5) parts.push(tint(tileUv(new THREE.SphereGeometry(r * 0.35, 8, 6).translate(r * 1.1, r * 0.2, 0).rotateY(rng() * 6), r, r), scaleRgb(c, 0.85)));
+  const parts = [tint(tileUv(new THREE.SphereGeometry(r, 24, 16).translate(0, r * 0.55, 0), r * 3, r * 2), mixRgb(c, [0.7, 0.72, 0.78], 0.3))];
+  if (rng() < 0.5) parts.push(tint(tileUv(new THREE.SphereGeometry(r * 0.35, 16, 12).translate(r * 1.1, r * 0.2, 0).rotateY(rng() * 6), r, r), scaleRgb(c, 0.85)));
   return join(parts);
 }
 

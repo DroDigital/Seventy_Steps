@@ -9,6 +9,7 @@ export interface SetKit {
   h: number;
   round?: boolean;
   walk?: boolean; // flat, laid on the ground: no collider
+  foot?: number; // a round one that stands on less than it spreads: its collider's radius (a banner's pole under its cloth)
 }
 
 export const SET_KITS: Readonly<Record<string, SetKit>> = {
@@ -23,7 +24,7 @@ export const SET_KITS: Readonly<Record<string, SetKit>> = {
   hexped: { w: 1.3, d: 1.3, h: 1.4, round: true },
   idol: { w: 2.2, d: 2.2, h: 6, round: true },
   pipes: { w: 1.5, d: 1.5, h: 6, round: true },
-  banner: { w: 1.1, d: 0.3, h: 5.5, round: true },
+  banner: { w: 1.1, d: 0.3, h: 5.5, round: true, foot: 0.25 }, // (2026-12-12: its collider its pole's; it was the cloth's breadth about the pole, a wall of nothing a metre out)
   meteor: { w: 1.6, d: 1.6, h: 2, round: true },
   cleft: { w: 1.4, d: 1.4, h: 0.9, round: true }, // round 122: the Cavern of Flame's rift and its flame (render/setShapesDream.ts): its lip a collider, so none walks into the fire
   priest: { w: 0.95, d: 1.25, h: 4.5 }, // round 122: an effigy of Nasht or Kaman-Thah, seated, bearded, in the pshent

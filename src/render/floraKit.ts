@@ -28,6 +28,7 @@ interface Fit {
   fork: number;
   turn: number;
   height: number; // the plant's height as stood (for its lean)
+  core?: number; // the trunk's own radius as modelled: the girth fit holds within three of it from the axis and is gone by six (2026-12-12)
 }
 
 const smooth = (a: number, b: number, x: number): number => {
@@ -43,7 +44,9 @@ export function floraFor(kind: string, form: string, seed: number): FloraModel |
 
 /** A point of the model stood by `fit`, into `out` at `i`. */
 function stand(x: number, y: number, z: number, fit: Fit, out: Float32Array, i: number): void {
-  const k = y < fit.fork ? fit.trunk + (1 - fit.trunk) * smooth(fit.fork * 0.8, fit.fork, y) : 1; // the collider's girth held as high as a body reaches it
+  // (2026-12-12: the fit is the trunk's alone. It went by height only, so a bough that droops below the fork and every strand hung from it were drawn in toward a thin trunk, or pushed out from a stout one: a willow's curtain stood past the reach its crown is held to.)
+  const near = fit.core ? 1 - smooth(fit.core * 3, fit.core * 6, Math.hypot(x, z)) : 1;
+  const k = y < fit.fork ? 1 + (fit.trunk - 1) * (1 - smooth(fit.fork * 0.9, fit.fork, y)) * near : 1; // (2026-12-12: from 0.9 of the fork's height, not 0.8: a stout swamp tree with a low fork was a third thicker than its collider at chest height) // the collider's girth held as high as a body reaches it
   const [px, pz] = [x * fit.sx * k, z * fit.sx * k];
   const [s, c] = [Math.sin(fit.turn), Math.cos(fit.turn)];
   out[i] = px * c + pz * s;
@@ -160,6 +163,7 @@ export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop,
   if (kind !== 'bush') {
     fit.sx = Math.min(fit.sx, (p.h * 0.5 + FLORA.reach) / Math.max(m.reach, 0.1)); // a crown spreads no farther than half its height and a little (it must not stand in the road or the house beside it)
     fit.trunk = p.w / Math.max(m.info.r * fit.sx, 1e-3);
+    fit.core = m.info.r;
   }
   if (form === 'windswept') { // bent by its realm's wind, whichever way the prop was turned: its lean is the model's +x
     const [dx, dz] = bearingOf(region) ?? [0.89, 0.45];

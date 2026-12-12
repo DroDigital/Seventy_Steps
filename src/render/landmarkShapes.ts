@@ -9,24 +9,30 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Rng } from '../core/rng';
+import { blockSlab, CONE_FIN, coneFoot, conePhase } from '../world/landmarkSolids';
 import type { Prop } from '../world/props';
-import { box, tileUv, tint } from './meshKit';
+import { box, tileUv, tint, worldUv } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { roughen, topCoat } from './propKit';
 import type { Piece } from './propShapes';
 
 const merged = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(parts.some((g) => !g.index) ? parts.map((g) => (g.index ? g.toNonIndexed() : g)) : parts);
 
+/** How broad R'lyeh's spire is drawn against the size its prop gives it, so that its square courses stand within its round collider. */
+const FIT_SPIRE = 0.76;
+
 /** A tapered four-sided battered frustum from `y0` to `y0 + h`, bottom half-extents `(w0, d0)`, top `(w1, d1)`. */
 function frustum4(w0: number, d0: number, w1: number, d1: number, h: number, y0: number, c: Rgb): THREE.BufferGeometry {
-  const g = new THREE.CylinderGeometry(Math.SQRT2, Math.SQRT2, h, 4, Math.max(1, Math.ceil(h / 2))).rotateY(Math.PI / 4);
+  // 2026-12-12: each face its own (its corners were shared, so a cut block was lit as a round one), and its stone drawn by where the
+  // face is (its top and bottom took a cylinder cap's round mapping: the pattern smeared over a pyramid's ledges).
+  const g = new THREE.CylinderGeometry(Math.SQRT2, Math.SQRT2, h, 4, Math.max(1, Math.ceil(h / 2))).rotateY(Math.PI / 4).toNonIndexed();
   const pos = g.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {
     const t = (pos.getY(i) + h / 2) / Math.max(h, 1e-4);
     pos.setXYZ(i, pos.getX(i) * (w0 + (w1 - w0) * t), pos.getY(i) + y0 + h / 2, pos.getZ(i) * (d0 + (d1 - d0) * t));
   }
   g.computeVertexNormals();
-  return tint(tileUv(g, (w0 + d0) * 2, h), c);
+  return tint(worldUv(g, { x: 0, z: 0 }), c);
 }
 
 /** R'lyeh: cyclopean battered slabs rising on wrong angles over a heavy footing, each capped with a projecting cornice ledge and topped by a sheared pinnacle. */
@@ -36,7 +42,7 @@ function spire(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const footH = Math.max(0.55, p.h * 0.1);
   const parts: THREE.BufferGeometry[] = [
     // Heavy basal cyclopean footing slab at y = 0 (cleanly settles on slopes)
-    frustum4(p.w * 1.2, p.w * 1.06, p.w * 1.04, p.w * 0.92, footH, 0, ooze),
+    frustum4(p.w * 1.26, p.w * 1.12, p.w * 1.1, p.w * 0.98, footH, 0, ooze), // (2026-12-12: a little broader against its courses, now that the whole is drawn narrower: FIT_SPIRE)
   ];
   const n = 4 + Math.floor(rng() * 2);
   let [y, w, lean, turn] = [footH, p.w * 0.98, 0, rng() * 0.4];
@@ -58,7 +64,9 @@ function spire(p: Prop, rng: Rng, c: Rgb): Piece[] {
   // Sheared pinnacle crest stacked cleanly on top
   const capH = p.h * 0.14;
   parts.push(frustum4(w * 0.84, w * 0.66, w * 0.16, w * 0.14, capH, 0, scaleRgb(tone, 1.08)).rotateY(turn).rotateZ(lean * 1.1).translate(Math.sin(lean) * y * -0.32, y, 0));
-  return [{ mat: 'stone', geo: topCoat(merged(parts), mixRgb(tone, [0.18, 0.34, 0.26], 0.4), 0.25) }];
+  // 2026-12-12, the picture within what is solid: its footing's corners stood up to 0.6 of its breadth outside its collider (a cylinder of
+  // radius p.w), so its foot was walked through. Drawn 0.76 as broad, the footing's and the first course's corners lie on the collider.
+  return [{ mat: 'stone', geo: topCoat(merged(parts).scale(FIT_SPIRE, 1, FIT_SPIRE), mixRgb(tone, [0.18, 0.34, 0.26], 0.4), 0.25) }];
 }
 
 /** Yuggoth: a windowless hexagonal basalt tower rising in battered terraced stages, ribbed by six corner buttresses and crowned with a jagged multi-spired pinnacle. */
@@ -66,7 +74,7 @@ function tower(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const tone = scaleRgb(mixRgb(c, BASE.charcoal, 0.75), 0.64);
   const parts: THREE.BufferGeometry[] = [
     // Broad battered basal plinth at y = 0
-    tint(tileUv(new THREE.CylinderGeometry(p.w * 1.08, p.w * 1.22, Math.max(0.5, p.h * 0.08), 6).translate(0, Math.max(0.25, p.h * 0.04), 0), p.w * 6, 1), scaleRgb(tone, 0.78)),
+    tint(tileUv(new THREE.CylinderGeometry(p.w * 1.05, p.w * 1.085, Math.max(0.5, p.h * 0.08), 6).translate(0, Math.max(0.25, p.h * 0.04), 0), p.w * 6, 1), scaleRgb(tone, 0.78)),
   ];
   const tiers = 3 + Math.floor(rng() * 2);
   let [y, r] = [Math.max(0.45, p.h * 0.07), p.w];
@@ -104,11 +112,12 @@ function tower(p: Prop, rng: Rng, c: Rgb): Piece[] {
 /** The Elder Things' city: a five-ribbed tapered monolith rising from buttressed star-point plinths, banded by stacked five-sided collars and crowned by a star finial. */
 function cone(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const tone = scaleRgb(mixRgb(c, BASE.bone, 0.3), 0.94);
-  const foot = Math.max(0.6, p.h * 0.18);
-  const phase = rng() * 0.08;
+  const foot = coneFoot(p);
+  void rng(); // (its phase was drawn here; it is the prop's own now, so the world's solid fins stand where the drawn ones do)
+  const phase = conePhase(p);
   const parts: THREE.BufferGeometry[] = [
     // Five-sided basal drum at y = 0
-    tint(tileUv(new THREE.CylinderGeometry(p.w * 1.08, p.w * 1.24, foot, 5).rotateY(phase).translate(0, foot / 2, 0), p.w * 6, foot), scaleRgb(tone, 0.8)),
+    tint(tileUv(new THREE.CylinderGeometry(p.w * 1.0, p.w * 1.05, foot, 5).rotateY(phase).translate(0, foot / 2, 0), p.w * 6, foot), scaleRgb(tone, 0.8)), // (2026-12-12: within its collider, p.w + 5 cm; at 1.24 of it, most of a metre of its foot was walked through)
   ];
   // Three stacked tapered pentagonal shaft stages separated cleanly by projecting five-sided collars (zero overlapping faces)
   const shaftTotal = p.h * 0.8;
@@ -122,7 +131,7 @@ function cone(p: Prop, rng: Rng, c: Rgb): Piece[] {
   let curY = foot;
   for (let s = 0; s < 3; s++) {
     const [r0, r1] = radii[s]!;
-    parts.push(tint(tileUv(new THREE.CylinderGeometry(r1, r0, segH, 10, Math.max(1, Math.ceil(segH / 3))).rotateY(phase).translate(0, curY + segH / 2, 0), p.w * 5, segH), scaleRgb(tone, 0.94 + 0.05 * s)));
+    parts.push(tint(tileUv(new THREE.CylinderGeometry(r1, r0, segH, 20, Math.max(1, Math.ceil(segH / 3))).rotateY(phase).translate(0, curY + segH / 2, 0), p.w * 5, segH), scaleRgb(tone, 0.94 + 0.05 * s)));
     curY += segH;
     if (s < 2) {
       parts.push(tint(tileUv(new THREE.CylinderGeometry(r1 * 1.18, r1 * 1.26, collarH, 5).rotateY(phase).translate(0, curY + collarH / 2, 0), p.w * 5, collarH), scaleRgb(tone, 1.12)));
@@ -132,7 +141,7 @@ function cone(p: Prop, rng: Rng, c: Rgb): Piece[] {
   // Five buttressed star-point foot fins anchored cleanly at y = 0, extending outward beyond the drum
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * Math.PI * 2 + phase;
-    const fin = frustum4(p.w * 0.36, p.w * 0.65, p.w * 0.2, p.w * 0.42, foot, 0, scaleRgb(tone, 0.86)).translate(0, 0, p.w * 1.15).rotateY(a);
+    const fin = frustum4(p.w * CONE_FIN.wide, p.w * CONE_FIN.deep, p.w * 0.2, p.w * 0.42, foot, 0, scaleRgb(tone, 0.86)).translate(0, 0, p.w * CONE_FIN.out).rotateY(a);
     parts.push(fin);
     // Lower buttress spur sitting cleanly on the foot fin, stepping inward cleanly clear of the shaft
     const spurH = segH * 0.78;
@@ -196,7 +205,7 @@ function block(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const plinthH = Math.max(0.45, p.h * 0.16);
   const parts: THREE.BufferGeometry[] = [
     // Level half-buried basal plinth at y = 0 so propSettle drops it cleanly on slopes
-    frustum4(p.w * 1.16, p.d * 1.16, p.w * 1.06, p.d * 1.06, plinthH, 0, scaleRgb(tone, 0.72)),
+    frustum4(p.w * 1.06, p.d * 1.06, p.w * 1.03, p.d * 1.03, plinthH, 0, scaleRgb(tone, 0.72)), // (2026-12-12: a step past its collider and no more; it stood 16% of its breadth outside it)
   ];
   // Main battered monolith stacked cleanly end-to-end above the plinth: shaft -> projecting frieze cornice -> sheared top block
   const shaftH = p.h * 0.58;
@@ -210,10 +219,12 @@ function block(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const blockStack = merged(mainParts).rotateZ(tiltZ).rotateX(tiltX).translate(0, plinthH, 0);
   parts.push(blockStack);
   // Fallen companion cyclopean slab and scattered rubble blocks standing clear on the ground
-  const smallH = Math.max(0.4, p.h * 0.38);
+  const slab = blockSlab(p);
+  const smallH = slab.h;
   parts.push(
-    frustum4(p.w * 0.54, p.d * 0.52, p.w * 0.44, p.d * 0.42, smallH, 0, scaleRgb(tone, 0.9)).rotateY(rng() * 0.9).translate(p.w * 1.65, 0, p.d * 0.8),
+    frustum4(slab.hx, slab.hz, p.w * 0.44, p.d * 0.42, smallH, 0, scaleRgb(tone, 0.9)).rotateY(slab.turn).translate(slab.x, 0, slab.z),
   );
+  void rng(); // (the slab's turn was drawn here; it is the prop's own now: world/landmarkSolids.ts)
   for (let k = 0; k < 2; k++) {
     const a = (k + 0.7) * 2.5 + rng() * 0.4;
     const sz = Math.min(p.w, p.d) * (0.28 + 0.12 * rng());
@@ -237,8 +248,8 @@ function globe(p: Prop, rng: Rng): Piece[] {
   const yaw = rng() * Math.PI;
 
   // Two interlocking tilted armillary stone/metal rings framing the orb (gap > 0.34 * r from core -> zero depth fights)
-  const ring1 = tint(new THREE.TorusGeometry(r * 1.06, Math.max(0.08, r * 0.085), 5, 16).rotateX(t1).rotateY(yaw).translate(0, y, 0), darkMetal);
-  const ring2 = tint(new THREE.TorusGeometry(r * 0.84, Math.max(0.07, r * 0.07), 5, 14).rotateZ(t2).rotateX(-t1 * 0.8).rotateY(yaw + 1.1).translate(0, y, 0), bronze);
+  const ring1 = tint(new THREE.TorusGeometry(r * 1.06, Math.max(0.08, r * 0.085), 8, 32).rotateX(t1).rotateY(yaw).translate(0, y, 0), darkMetal);
+  const ring2 = tint(new THREE.TorusGeometry(r * 0.84, Math.max(0.07, r * 0.07), 8, 28).rotateZ(t2).rotateX(-t1 * 0.8).rotateY(yaw + 1.1).translate(0, y, 0), bronze);
   const cageParts: THREE.BufferGeometry[] = [ring1, ring2];
   // Cardinal carved stone bosses on the outer ring
   for (let k = 0; k < 4; k++) {

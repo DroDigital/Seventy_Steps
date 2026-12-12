@@ -5,7 +5,7 @@ import { MATERIAL } from '../src/data/fxTuning';
 import { DUNGEON_LIGHT, NIGHT_DARK } from '../src/data/lifeTuning';
 import { LOOKS } from '../src/data/looks';
 import { OUTER_DARK } from '../src/data/regions';
-import { REVEAL, casing, courses, doorCase, quoins, wear } from '../src/render/houseDetail';
+import { casing, courses, doorCase, glassDepth, quoins, recessOf, wear } from '../src/render/houseDetail';
 import { createRng } from '../src/core/rng';
 import { LAMP_TINT, lampTint } from '../src/render/lampTint';
 import { REALM_LENS, applyRealmLens } from '../src/render/realmLens';
@@ -121,11 +121,14 @@ describe('2026-12-12: the night shows what the world is made of', () => {
     expect(off).toEqual(calm);
   });
 
-  it('a window\'s casing and a doorway\'s stand a reveal out of the wall, and nothing of a house\'s wear lies nearer the wall than fights it', () => {
+  it('a window is set a reveal deep in its wall, its doorway deeper, and nothing of a house\'s wear lies nearer the wall than fights it', () => {
     const at = (w: number, h: number, d: number, dx: number, dy: number, dz: number, c: readonly [number, number, number]): THREE.BufferGeometry => slab(w, h, d, dx, 2 + dy, 3 + dz, c as [number, number, number]);
     for (const style of ['clapboard', 'brick', 'stone', 'hovel'] as const) {
       const b = box(casing(at, style, [1, 1, 1], [1, 1, 1]));
-      expect(b.max.z - 3, style).toBeGreaterThanOrEqual(REVEAL - 0.02); // as deep as the reveal
+      expect(recessOf(style), style).toBeGreaterThanOrEqual(0.08); // (2026-12-12: the wall is cut for it, render/wallOpenings.ts)
+      expect(3 - b.min.z, style).toBeCloseTo(recessOf(style), 2); // its sash at the back of the opening
+      expect(glassDepth(style), style).toBeLessThan(-0.05); // and its glass within the wall
+      expect(b.max.z - 3, style).toBeGreaterThan(0.04); // its sill and lintel stand out of the face
       expect(b.max.z - 3, style).toBeLessThan(0.45);
       expect(b.max.x - b.min.x, style).toBeGreaterThan(0.9); // wider than its glass
       const d = doorCase(6, style, [1, 1, 1], [1, 1, 1], [1, 1, 1]);

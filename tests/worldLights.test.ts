@@ -207,7 +207,9 @@ describe('what reports a light', () => {
     windows.forEach((s, i) => {
       const g = glass[i];
       expect(s.kind).toBe('window');
-      expect(Math.hypot(s.x - g.x, s.y - g.y, s.z - g.z)).toBeCloseTo(0.52, 4); // turned with the house, as its glass was
+      const off = Math.hypot(s.x - g.x, s.y - g.y, s.z - g.z); // turned with the house, as its glass was: 0.52 m out from the wall's face, and the glass is set back in the wall by its reveal now (2026-12-12: render/houseDetail.ts `glassDepth`)
+      expect(off).toBeGreaterThan(0.52 - 1e-4);
+      expect(off).toBeLessThan(0.52 + 0.3);
       expect(Math.hypot(s.x - home.x, s.z - home.z)).toBeGreaterThan(Math.hypot(g.x - home.x, g.z - home.z)); // outside, not in the wall
     });
   });

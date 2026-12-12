@@ -3,8 +3,8 @@
  * glass set back in a casing a hand deep under a lintel of the town's own (a stone head on brick and stone, a drip cap on clapboard, a
  * rough plank on a hovel) over a sill that stands out; a doorway cased as deep with a panelled or planked leaf, a knob and a threshold;
  * dressed quoins and a string course on brick and stone, a frieze board under a clapboard eave; chimney pots; and the wear of a town in
- * decay: clapboards gone and one hanging, facing fallen from brick, a stone wall patched. All of it stands out from the wall, which
- * stays the one box its collider is. In the house's own frame (front toward +z, feet at y = 0). Draws only from its own stream.
+ * decay: clapboards gone and one hanging, facing fallen from brick, a stone wall patched. Since 2026-12-12 the windows and the doorway
+ * are set into the wall, which is cut for them (render/wallOpenings.ts); its outline is still the one box its collider is. In the house's own frame (front toward +z, feet at y = 0). Draws only from its own stream.
  */
 
 import * as THREE from 'three';
@@ -14,53 +14,85 @@ import { mixRgb, scaleRgb, type Rgb } from './palette';
 
 export type HouseStyle = 'clapboard' | 'brick' | 'stone' | 'hovel';
 
-/** How far a casing stands out from the wall: the glass is 7 cm out, so it lies this much less deep in it. */
-export const REVEAL = 0.21;
+/**
+ * How deep a window is set in its wall, by what the wall is built of (2026-12-12, asked for: "authentic wall recesses"; the wall is
+ * cut there, render/wallOpenings.ts): a hand and a half in brick and stone, whose walls are thick, less in a frame house's clapboard
+ * and a hovel's planks. A doorway is cut `DOOR_DEEPER` deeper than the windows beside it.
+ */
+export const recessOf = (style: HouseStyle): number => (style === 'brick' || style === 'stone' ? 0.2 : style === 'clapboard' ? 0.11 : 0.09);
+export const DOOR_DEEPER = 0.05;
+/** A window's opening in the wall: its sash's outer size. A doorway's: its leaf and the lining about it, from the wall's foot. */
+export const WINDOW_OPENING = { w: 0.95, h: 1.3 } as const;
+export const DOOR_OPENING = { w: 1.2, h: 2.24 } as const;
 const BRASS: Rgb = [0.62, 0.5, 0.26];
 const VOID: Rgb = [0.05, 0.05, 0.055];
 const PATCH = 0.05; // metres a patch of masonry stands proud
 
 type At = (w: number, h: number, d: number, dx: number, dy: number, dz: number, c: Rgb) => THREE.BufferGeometry;
 
-/** A window's casing about its glass: head, foot and jambs `REVEAL` deep, the lintel of its style over them and a sill standing out under; `at` places a box on the wall. */
+/**
+ * A window set in its wall: the sash (its stiles and rails about the glass) at the back of the opening, `recessOf(style)` in from the
+ * wall's face, with its bars; on the face, the lintel of its style over the opening (a stone head on brick and stone, a head board and
+ * drip cap on clapboard, a rough plank on a hovel) and the casing boards of a frame house beside it; and a sill that lines the
+ * opening's floor and stands out of the wall under it. `at` places a box on the wall: dz is outward from its face, so the sash's is
+ * less than zero. The glass itself is the caller's (lit or dark): it stands at `glassDepth(style)`.
+ */
 export function casing(at: At, style: HouseStyle, trim: Rgb, stone: Rgb): THREE.BufferGeometry[] {
-  const mid = REVEAL / 2 + 0.005;
+  const r = recessOf(style);
+  const sash = -r + 0.035; // the sash's middle: 7 cm thick, its back at the opening's depth
+  const rough = style === 'hovel';
+  const wood = rough ? scaleRgb(trim, 0.55) : trim;
   const parts = [
-    at(0.95, 0.125, REVEAL, 0, -0.5875, mid, trim), // the foot
-    ...[-1, 1].map((s) => at(0.125, 1.05, REVEAL, s * 0.4125, 0, mid, trim)), // the jambs
+    at(0.95, 0.125, 0.07, 0, -0.5875, sash, wood), // the bottom rail
+    at(0.95, 0.125, 0.07, 0, 0.5875, sash, wood), // the top rail
+    ...[-1, 1].map((s) => at(0.125, 1.05, 0.07, s * 0.4125, 0, sash, wood)), // the stiles
+    at(0.05, 1.05, 0.05, 0, 0, -r + 0.095, wood), // the bars: one upright, one across above the middle (a sash's meeting rail), 7 cm before the glass
+    at(0.7, 0.05, 0.05, 0, 0.08, -r + 0.095, wood),
   ];
   if (style === 'brick' || style === 'stone') {
-    parts.push(at(1.3, 0.26, REVEAL + 0.05, 0, 0.655, mid + 0.025, stone)); // a stone head, wider than the opening
-    parts.push(at(1.22, 0.1, 0.36, 0, -0.69, 0.18, stone)); // and a stone sill
+    parts.push(at(1.3, 0.26, 0.11, 0, 0.78, 0.015, stone)); // a stone head over the opening, wider than it, 7 cm proud
+    parts.push(at(1.22, 0.1, r + 0.14, 0, -0.69, (0.14 - r) / 2, stone)); // and a stone sill, from the sash out past the wall's face
   } else if (style === 'clapboard') {
-    parts.push(at(0.95, 0.125, REVEAL, 0, 0.5875, mid, trim), at(1.2, 0.06, REVEAL + 0.14, 0, 0.68, mid + 0.07, trim)); // the head, and a drip cap over it
-    parts.push(at(1.16, 0.08, 0.34, 0, -0.68, 0.17, trim));
+    parts.push(at(1.21, 0.14, 0.05, 0, 0.72, 0.015, trim), at(1.3, 0.05, 0.13, 0, 0.815, 0.055, trim)); // the head board, and a drip cap over it
+    for (const sd of [-1, 1]) parts.push(at(0.12, 1.3, 0.05, sd * 0.535, 0, 0.015, trim)); // the casing boards beside the opening
+    parts.push(at(1.21, 0.08, r + 0.12, 0, -0.68, (0.12 - r) / 2, trim));
   } else {
-    parts.push(at(1.15, 0.16, REVEAL, 0, 0.6, mid, scaleRgb(trim, 0.55))); // a hovel's rough plank
-    parts.push(at(1.05, 0.07, 0.26, 0, -0.67, 0.13, scaleRgb(trim, 0.55)));
+    parts.push(at(1.15, 0.16, 0.06, 0, 0.73, 0.02, wood)); // a hovel's rough plank over the hole
+    parts.push(at(1.05, 0.07, r + 0.07, 0, -0.67, (0.07 - r) / 2, wood));
   }
   return parts;
 }
 
-/** A doorway on the front at z = `wd`: the leaf set back between jambs `REVEAL` + 5 cm deep under a head, panelled (planked on a hovel), with a knob and a stone threshold. `trim` pieces and `stone` pieces. */
+/** Where a window's glass stands, out from its wall's face (less than zero: within the wall): 2 cm behind its sash's face, 7 behind its bars'. */
+export const glassDepth = (style: HouseStyle): number => -recessOf(style) + 0.02;
+
+/**
+ * A doorway on the front at z = `wd`, set in the wall: the leaf at the back of an opening cut `recessOf(style)` + `DOOR_DEEPER` deep,
+ * panelled (planked on a hovel) with a knob; a lining on the opening's jambs and head; an architrave about it on the wall's face (stone
+ * on brick and stone); and a stone threshold from the leaf out over the step. `trim` pieces and `stone` pieces.
+ */
 export function doorCase(wd: number, style: HouseStyle, leaf: Rgb, trim: Rgb, stone: Rgb): { trim: THREE.BufferGeometry[]; stone: THREE.BufferGeometry[] } {
-  const deep = REVEAL + 0.05;
+  const deep = recessOf(style) + DOOR_DEEPER;
   const y0 = 0.4;
   const rough = style === 'hovel';
   const frame = rough ? scaleRgb(trim, 0.5) : style === 'clapboard' ? trim : stone;
+  const back = wd - deep; // the opening's back
+  const face = back + 0.1; // the leaf's face: it is 10 cm thick
   const out = [
-    box(1.1, 2.1, 0.1, 0, y0 + 1.05, wd + 0.05, leaf),
-    ...[-1, 1].map((s) => box(0.15, 2.18, deep, s * 0.625, y0 + 1.09, wd + deep / 2, frame)),
-    box(1.4, 0.18, deep + 0.03, 0, y0 + 2.27, wd + (deep + 0.03) / 2, frame),
+    box(1.1, 2.14, 0.1, 0, y0 + 1.07, back + 0.05, leaf),
+    ...[-1, 1].map((s) => box(0.05, 2.14, deep, s * 0.575, y0 + 1.07, wd - deep / 2, frame)), // the lining of the jambs
+    box(1.2, 0.1, deep, 0, y0 + 2.19, wd - deep / 2, frame), // and of the head
+    ...[-1, 1].map((s) => box(0.12, 2.3, 0.05, s * 0.66, y0 + 1.15, wd + 0.015, frame)), // the architrave on the wall's face
+    box(1.5, 0.16, 0.07, 0, y0 + 2.32, wd + 0.025, frame),
   ];
   if (rough) {
-    for (const x of [-0.36, 0, 0.36]) out.push(box(0.3, 2.0, 0.03, x, y0 + 1.03, wd + 0.11, scaleRgb(leaf, x ? 0.9 : 1.12))); // three planks
-    out.push(box(1.0, 0.12, 0.03, 0, y0 + 1.5, wd + 0.135, scaleRgb(leaf, 0.75)), box(1.0, 0.12, 0.03, 0, y0 + 0.5, wd + 0.135, scaleRgb(leaf, 0.75))); // and their ledges
+    for (const x of [-0.36, 0, 0.36]) out.push(box(0.3, 2.04, 0.03, x, y0 + 1.05, face + 0.01, scaleRgb(leaf, x ? 0.9 : 1.12))); // three planks
+    out.push(box(1.0, 0.12, 0.03, 0, y0 + 1.5, face + 0.035, scaleRgb(leaf, 0.75)), box(1.0, 0.12, 0.03, 0, y0 + 0.5, face + 0.035, scaleRgb(leaf, 0.75))); // and their ledges
   } else {
-    for (const sx of [-1, 1]) for (const [y, h] of [[1.52, 0.86], [0.58, 0.7]]) out.push(box(0.38, h, 0.03, sx * 0.25, y0 + y, wd + 0.11, scaleRgb(leaf, 0.78))); // four panels, sunk in shade
-    out.push(box(0.07, 0.07, 0.07, 0.42, y0 + 1.02, wd + 0.14, BRASS));
+    for (const sx of [-1, 1]) for (const [y, h] of [[1.52, 0.86], [0.58, 0.7]]) out.push(box(0.38, h, 0.03, sx * 0.25, y0 + y, face + 0.01, scaleRgb(leaf, 0.78))); // four panels, sunk in shade
+    out.push(box(0.07, 0.07, 0.07, 0.42, y0 + 1.02, face + 0.04, BRASS));
   }
-  return { trim: out, stone: [tileUv(box(1.45, 0.1, 0.44, 0, y0 + 0.01, wd + 0.2, scaleRgb(stone, 0.92)), 1, 1)] };
+  return { trim: out, stone: [tileUv(box(1.45, 0.06, deep + 0.42, 0, y0 + 0.03, wd + (0.42 - deep) / 2, scaleRgb(stone, 0.92)), 1, 1)] }; // (laid on the footing's top, not sunk 4 cm in it: tests/propSettle read its underside inside the footing as a part over the air)
 }
 
 /** Dressed quoins up the corners of a brick or stone house, long and short by turns, but on the side a wing or a turret joins (`skip`). For the material 'dressing': they stand 4.5 cm proud. */
