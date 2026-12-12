@@ -1,8 +1,9 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { COLD } from '../src/data/bodyTuning';
 import type { Echo } from '../src/data/acoustics';
-import { BODY, BREATH, FOOT_GAIN, GEAR, STEP_LAYERS, STEP_VOICE, BOARD_CREAK, FEEL } from '../src/data/footSounds';
+import { BODY, BREATH, FOOT_GAIN, GEAR, OWN_STEPS, STEP_LAYERS, STEP_VOICE, BOARD_CREAK, FEEL } from '../src/data/footSounds';
 import { MIND_EARS } from '../src/data/mindSounds';
+import { SAMPLE_LEVELS } from '../src/data/sampleLevels';
 import { SAMPLE_SETS } from '../src/data/samples';
 import type { Layer, Sound } from '../src/data/sounds';
 import { createBodyFoley } from '../src/render/audio/bodyFoley';
@@ -52,15 +53,33 @@ function centroid(samples: Float32Array): number {
 }
 
 describe('how the ground is heard (round 80)', () => {
-  it('the recorded step is taken softer and duller in snow and sand, lower in mud, hollow on boards; a slab or cobble is the stone, not dirt', () => {
-    expect(footFeel('dirt', 'snow').gain).toBeLessThan(0.7);
-    expect(footFeel('dirt', 'snow').lowpass).toBeLessThan(3000);
-    expect(footFeel('dirt', 'mud').pitch).toBeLessThan(0.9);
-    expect(footFeel('stone', 'boards')).toMatchObject({ set: 'stepStone' });
-    expect(footFeel('stone', 'boards').gain).toBeLessThan(0.7);
+  it('leaves, snow, sand, gravel, mud and boards are their own recordings, played as they were cut; a slab or cobble is the stone, not dirt; grass, flesh and rot take the dirt\'s their way', () => {
+    for (const [ground, set] of Object.entries(OWN_STEPS)) {
+      expect(footFeel('dirt', ground as keyof typeof OWN_STEPS)).toEqual({ set, gain: 1, pitch: 1 });
+      expect(footFeel('stone', ground as keyof typeof OWN_STEPS)).toEqual({ set, gain: 1, pitch: 1 }); // (a cellar's mud floor is mud, a townhouse's boards boards)
+    }
     expect(footFeel('dirt', 'slab')).toMatchObject({ set: 'stepStone', gain: 1, pitch: 1 });
-    expect(footFeel('stone', 'mud')).toMatchObject({ set: 'stepDirt' }); // (a cellar's mud floor is dirt, not stone)
     expect(footFeel('stone', 'slab')).toMatchObject({ set: 'stepStone', gain: 1 });
+    expect(footFeel('dirt', 'flesh').pitch).toBeLessThan(0.9);
+    expect(footFeel('stone', 'rot')).toMatchObject({ set: 'stepDirt' });
+    expect(footFeel('dirt', 'grass').lowpass).toBeLessThan(4000);
+  });
+
+  it('each ground\'s own recording is four measured takes of one heel strike, as long and as loud as the dirt\'s, and its step has no recipe made in code laid over it (2026-12-12: the leaves\' was a cricket\'s chirp)', () => {
+    const dirt = SAMPLE_SETS.stepDirt.files.map((f) => SAMPLE_LEVELS[`sfx/${f}`]);
+    const dirtLevel = Math.max(...dirt.map((l) => l.rms)) + 20 * Math.log10(SAMPLE_SETS.stepDirt.gain);
+    for (const [ground, id] of Object.entries(OWN_STEPS)) {
+      const set = SAMPLE_SETS[id!];
+      expect(set.files, ground).toHaveLength(4);
+      for (const f of set.files) {
+        const l = SAMPLE_LEVELS[`sfx/${f}`];
+        expect(l, f).toBeDefined();
+        expect(l.sec, f).toBeLessThan(0.4);
+        expect(l.rms + 20 * Math.log10(set.gain), f).toBeLessThan(dirtLevel + 3); // (no new ground stands out of the walk)
+      }
+      expect(STEP_LAYERS[ground as keyof typeof STEP_LAYERS], ground).toBeUndefined();
+      expect(FEEL[ground as keyof typeof FEEL], ground).toBeUndefined();
+    }
   });
 
   it('the sea and the road keep the recordings that already sound right, and the plain grounds are left as they were', () => {
@@ -73,8 +92,10 @@ describe('how the ground is heard (round 80)', () => {
   });
 
   it('a phantom step is made of the recording of the ground it follows', () => {
-    expect(stepSetOf('snow')).toBe('stepDirt');
-    expect(stepSetOf('boards')).toBe('stepStone');
+    expect(stepSetOf('snow')).toBe('stepSnow');
+    expect(stepSetOf('boards')).toBe('stepBoards');
+    expect(stepSetOf('slab')).toBe('stepStone');
+    expect(stepSetOf('grass')).toBe('stepDirt');
     expect(stepSetOf('road')).toBe('stepRoad');
     expect(stepSetOf('water')).toBe('stepWater');
   });
@@ -94,21 +115,16 @@ describe('the recipes are in the level of a footfall, and each sounds like what 
     const heard = new Map<string, { centroid: number }>();
     for (const [ground, s] of Object.entries(STEP_LAYERS)) {
       const r = render(scaled(s!, FOOT_GAIN.steps));
-      expect(r.rms, ground).toBeGreaterThan(-48); // (round 83: sand and leaves lie under their recordings by about 3 dB A-weighted, and are not silent)
+      expect(r.rms, ground).toBeGreaterThan(-48); // (not silent)
       expect(r.rms, ground).toBeLessThan(-28);
       expect(r.peak, ground).toBeLessThan(-14);
       expect(r.sec, ground).toBeLessThan(0.35);
       heard.set(ground, { centroid: centroid(r.samples) });
     }
     const c = (g: string): number => heard.get(g)!.centroid;
-    expect(c('snow')).toBeGreaterThan(2000);
-    expect(c('leaves')).toBeGreaterThan(2000);
-    expect(c('sand')).toBeGreaterThan(1500);
-    expect(c('mud')).toBeLessThan(900);
-    expect(c('boards')).toBeLessThan(900);
     expect(c('flesh')).toBeLessThan(800);
-    expect(c('snow')).toBeGreaterThan(c('grass'));
-    expect(c('grass')).toBeGreaterThan(c('mud'));
+    expect(c('rot')).toBeLessThan(900);
+    expect(c('grass')).toBeGreaterThan(c('flesh'));
   });
 
   it('every ground with a recipe or a feel has the other too (a ground with one is not left half done)', () => {
@@ -155,7 +171,7 @@ describe('the recipes are in the level of a footfall, and each sounds like what 
 interface Heard { key: string; gain: number }
 interface Played { set: unknown; o: SampleOptions }
 
-function rig(region = 'mountains', ground: Parameters<typeof findGround>[2] = 'snow', rand: () => number = () => 0.99, run = 80, room?: () => Echo | undefined) {
+function rig(region = 'dunwich', ground: Parameters<typeof findGround>[2] = 'grass', rand: () => number = () => 0.99, run = 80, room?: () => Echo | undefined) {
   const g = createWorldGame();
   const at = findGround(g, region, ground, run, 0)!;
   const tr = g.ecs.c.transform.get(g.player.id)!;
@@ -193,9 +209,9 @@ const recorded = (r: { played: Played[] }): Played[] => r.played.filter((p) => !
 describe('the body, heard', () => {
   it("each recorded footfall has the ground's recipe laid over it on the same stride", () => {
     const r = rig();
-    r.tick(10, 20); // 2 m/s over snow
-    expect(keys(r, 'foot:snow')).toBeGreaterThanOrEqual(10);
-    expect(keys(r, 'foot:snow')).toBe(recorded(r).length); // (the foley's strides and the body's are the same)
+    r.tick(10, 20); // 2 m/s over grass
+    expect(keys(r, 'foot:grass')).toBeGreaterThanOrEqual(10);
+    expect(keys(r, 'foot:grass')).toBe(recorded(r).length); // (the foley's strides and the body's are the same)
   });
 
   it('a ground with no recipe, the sea, and a mounted ride lay nothing over the recording', () => {
@@ -217,7 +233,7 @@ describe('the body, heard', () => {
     expect(keys(r, 'gear:satchel')).toBe(0);
     r.g.player.sprinting = true;
     r.tick(5, 28);
-    const strides = keys(r, 'foot:snow');
+    const strides = keys(r, 'foot:grass');
     expect(keys(r, 'gear:coat')).toBeGreaterThan(3);
     expect(keys(r, 'gear:coat')).toBeLessThan(1 + strides / 2); // (a swing every third stride, not every one)
     expect(keys(r, 'gear:satchel')).toBeGreaterThan(0);
@@ -234,16 +250,18 @@ describe('the body, heard', () => {
     r.tr.pos = { x: house.room.x - 6, y: g0.ecs.c.transform.get(g0.player.id)!.pos.y, z: house.room.z };
     r.tr.prev = { ...r.tr.pos };
     r.tick(12, 12, Math.PI / 2);
-    expect(keys(r, 'foot:boards')).toBeGreaterThan(10);
-    expect(keys(r, 'foot:creak')).toBe(Math.floor(keys(r, 'foot:boards') / BODY.creakEvery));
+    const boards = recorded(r).filter((p) => p.set === SAMPLE_SETS.stepBoards).length; // (2026-12-12: the boards' own recording, with no recipe over it)
+    expect(boards).toBeGreaterThan(10);
+    expect(keys(r, 'foot:boards')).toBe(0);
+    expect(keys(r, 'foot:creak')).toBe(Math.floor(boards / BODY.creakEvery));
   });
 
   it('a lucid mind hears no step but its own; a failing one does now and then, a moment late and to one side, duller', () => {
-    const lucid = rig('mountains', 'snow', () => 0);
+    const lucid = rig('dunwich', 'grass', () => 0);
     lucid.g.mind.band = 'lucid';
     lucid.tick(10, 20);
     expect(lucid.played.filter((p) => p.o.delay)).toEqual([]);
-    const dread = rig('mountains', 'snow', () => 0);
+    const dread = rig('dunwich', 'grass', () => 0);
     dread.g.mind.band = 'unmoored';
     dread.tick(10, 20);
     const phantoms = dread.played.filter((p) => p.o.delay);
@@ -255,7 +273,7 @@ describe('the body, heard', () => {
       expect(p.o.pitch).toBeLessThan(1);
       expect(p.o.gain!).toBeLessThan(0.5);
     }
-    const capped = rig('mountains', 'snow', () => 0);
+    const capped = rig('dunwich', 'grass', () => 0);
     capped.g.mind.band = 'unmoored';
     capped.setStress(0.2); // (the FX setting held the stress down)
     capped.tick(10, 20);
@@ -263,7 +281,7 @@ describe('the body, heard', () => {
   });
 
   it('and when a long walk ends, now and then one more step comes from the dark', () => {
-    const r = rig('mountains', 'snow', () => 0);
+    const r = rig('dunwich', 'grass', () => 0);
     r.g.mind.band = 'fractured';
     r.tick(6, 12);
     const before = r.played.filter((p) => p.o.delay === BODY.phantom.stopDelay).length;
@@ -272,7 +290,7 @@ describe('the body, heard', () => {
   });
 
   it('no phantom in a fight, and nothing is heard in a scene', () => {
-    const r = rig('mountains', 'snow', () => 0);
+    const r = rig('dunwich', 'grass', () => 0);
     r.g.mind.band = 'unmoored';
     r.g.cutscene = true;
     r.tick(10, 20);
@@ -282,12 +300,12 @@ describe('the body, heard', () => {
 });
 
 describe('the footsteps heard again (round 124; round 83 had them understated)', () => {
-  /** The gains of the recorded footfalls of a walk of `seconds` at `speed`, over snow (the ground's feel taken out). */
+  /** The gains of the recorded footfalls of a walk of `seconds` at `speed`, over grass (the ground's feel taken out). */
   function walk(speed: number, seconds = 10, room?: () => Echo | undefined) {
-    const r = rig('mountains', 'snow', undefined, 110, room);
+    const r = rig('dunwich', 'grass', undefined, 110, room);
     r.tick(seconds, speed * seconds);
-    const steps = recorded(r).filter((p) => p.o.pitch === FEEL.snow!.pitch); // (a patch of other ground in the run takes its own feel)
-    return { steps, gains: steps.map((p) => p.o.gain! / FEEL.snow!.gain) };
+    const steps = recorded(r).filter((p) => p.o.pitch === FEEL.grass!.pitch); // (a patch of other ground in the run takes its own feel)
+    return { steps, gains: steps.map((p) => p.o.gain! / FEEL.grass!.gain) };
   }
 
   it('each step is back at round 80\'s level at every pace (round 83\'s was all but unheard), a creep quietest and a sprint the loudest', () => {
@@ -332,13 +350,13 @@ describe('the footsteps heard again (round 124; round 83 had them understated)',
 
   it('a walk on a display faster than the simulation is a walk: the pace is the metres over the time since the body last moved, not since the last frame', () => {
     for (const hz of [60, 144, 240]) {
-      const r = rig('mountains', 'snow', undefined, 110);
+      const r = rig('dunwich', 'grass', undefined, 110);
       for (let i = 0; i < hz * 10; i++) r.frame(1 / hz, Math.floor(((i + 1) * 60) / hz) - Math.floor((i * 60) / hz) > 0 ? 4.2 / 60 : 0); // (the simulation steps 60 times a second)
-      const steps = recorded(r).filter((p) => p.o.pitch === FEEL.snow!.pitch);
+      const steps = recorded(r).filter((p) => p.o.pitch === FEEL.grass!.pitch);
       expect(steps.length, `${hz} Hz`).toBeGreaterThanOrEqual(32); // a step every 1.19 m, as his legs take them (2026-11-28: three and a half a second), not the sprint's 1.61 m
       expect(steps.length, `${hz} Hz`).toBeLessThanOrEqual(38);
-      for (const p of steps) expect(p.o.gain! / FEEL.snow!.gain, `${hz} Hz`).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) * 1.03); // (the pace he keeps, read to a quarter of a decibel whatever the rate)
-      const mean = steps.reduce((n, p) => n + p.o.gain! / FEEL.snow!.gain, 0) / steps.length;
+      for (const p of steps) expect(p.o.gain! / FEEL.grass!.gain, `${hz} Hz`).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) * 1.03); // (the pace he keeps, read to a quarter of a decibel whatever the rate)
+      const mean = steps.reduce((n, p) => n + p.o.gain! / FEEL.grass!.gain, 0) / steps.length;
       expect(mean, `${hz} Hz`).toBeGreaterThan(stepLevel(4.2) * (1 + STEP_VOICE.offFoot) / 2 * 0.94); // (2026-11-28: nor softer on a fast display, where a step used to fall on a frame that read the speed low)
       expect(mean, `${hz} Hz`).toBeLessThan(stepLevel(4.2) * (1 + STEP_VOICE.offFoot) / 2 * 1.06);
     }
@@ -361,7 +379,7 @@ describe('the footsteps heard again (round 124; round 83 had them understated)',
   it('the recipe laid over a step keeps under the recording at every pace, on both feet', () => {
     const r = rig();
     r.tick(10, 42);
-    const recipes = r.heard.filter((h) => h.key.startsWith('foot:snow'));
+    const recipes = r.heard.filter((h) => h.key.startsWith('foot:grass'));
     expect(recipes.length).toBeGreaterThanOrEqual(30);
     for (const h of recipes) expect(h.gain).toBeLessThanOrEqual(FOOT_GAIN.steps * stepLevel(4.2) * (1 + 1e-9));
   });
@@ -396,10 +414,10 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
     let seed = 12345; // (seeded: the steps' jitter and mood are drawn by chance, and an unseeded run fell short of the bar about one time in a hundred)
     const random = vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
     onTestFinished(() => random.mockRestore());
-    const r = rig('mountains', 'snow', undefined, 110);
-    for (let leg = 0; leg < 6; leg++) r.tick(10, 30, leg % 2 ? Math.PI : 0); // (back and forth along a run of snow, without a stop: a minute at 3 m/s)
-    const snow = (ps: Played[]): number[] => ps.filter((p) => p.o.pitch === FEEL.snow!.pitch).map((p) => p.o.gain! / FEEL.snow!.gain / stepLevel(3));
-    const all = snow(recorded(r));
+    const r = rig('dunwich', 'grass', undefined, 110);
+    for (let leg = 0; leg < 6; leg++) r.tick(10, 30, leg % 2 ? Math.PI : 0); // (back and forth along a run of grass, without a stop: a minute at 3 m/s)
+    const grass = (ps: Played[]): number[] => ps.filter((p) => p.o.pitch === FEEL.grass!.pitch).map((p) => p.o.gain! / FEEL.grass!.gain / stepLevel(3));
+    const all = grass(recorded(r));
     const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
     expect(all.length).toBeGreaterThan(100);
     const [first, last] = [mean(all.slice(0, 20)), mean(all.slice(-20))];
@@ -408,7 +426,7 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
     r.tick(S.over / S.recover + 1, 0); // stood still (the walk's end drawn up as it stops: not counted)
     const before = r.played.length;
     r.tick(3, 9, 0);
-    const again = snow(recorded({ played: r.played.slice(before) }));
+    const again = grass(recorded({ played: r.played.slice(before) }));
     expect(again.length).toBeGreaterThan(5);
     expect(mean(again.slice(0, 8)) / first).toBeGreaterThan(0.93); // (whole again)
   });
@@ -418,7 +436,7 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
     expect(footPan(-1)).toBeCloseTo(-STEP_VOICE.spread);
     expect(STEP_VOICE.spread).toBeGreaterThan(0);
     expect(STEP_VOICE.spread).toBeLessThanOrEqual(0.15); // (a step is the body's, not off in the room)
-    const r = rig('mountains', 'snow', undefined, 110);
+    const r = rig('dunwich', 'grass', undefined, 110);
     r.tick(5, 20);
     const pans = recorded(r).map((p) => p.o.pan!);
     expect(pans.length).toBeGreaterThan(10);
@@ -430,7 +448,7 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
 
   it('a walk that stops draws its trailing foot up once, softly and duller; a shuffle, a roll or a ride does not', () => {
     const P = STEP_VOICE.plant;
-    const r = rig('mountains', 'snow', undefined, 110);
+    const r = rig('dunwich', 'grass', undefined, 110);
     r.tick(3, 9);
     const walked = recorded(r);
     r.tick(1.5, 0);
@@ -445,12 +463,12 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
     expect(Math.sign(plant.o.pan!)).toBe(-Math.sign(walked[walked.length - 1]!.o.pan!)); // (the other foot)
     r.tick(2, 0);
     expect(recorded(r).length).toBe(walked.length + 1); // (once)
-    const shuffle = rig('mountains', 'snow', undefined, 110);
+    const shuffle = rig('dunwich', 'grass', undefined, 110);
     shuffle.tick(0.6, 1.5);
     const n = recorded(shuffle).length;
     shuffle.tick(1.5, 0);
     expect(recorded(shuffle).length).toBe(n);
-    const ride = rig('mountains', 'snow', undefined, 110);
+    const ride = rig('dunwich', 'grass', undefined, 110);
     ride.tick(3, 9);
     const m = recorded(ride).length;
     ride.g.player.mount.active = 'grey';
@@ -461,10 +479,10 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
   it('the cloth comes after strides drawn afresh: a brush of the coat now and then at a walk, under the run\'s swing; the coat and the pack at a run', () => {
     let seed = 7;
     const rand = (): number => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
-    const r = rig('mountains', 'snow', rand, 110);
+    const r = rig('dunwich', 'grass', rand, 110);
     r.tick(2, 0);
     r.tick(20, 60);
-    const strides = keys(r, 'foot:snow');
+    const strides = keys(r, 'foot:grass');
     const rustles = r.heard.filter((h) => h.key === 'gear:rustle');
     expect(rustles.length).toBeGreaterThanOrEqual(Math.floor(strides / BODY.rustleEvery[1]) - 1);
     expect(rustles.length).toBeLessThanOrEqual(Math.ceil(strides / BODY.rustleEvery[0]) + 1);
@@ -472,9 +490,9 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
     expect(keys(r, 'gear:coat')).toBe(1); // (the setting off)
     r.g.player.sprinting = true;
     const before = r.heard.length;
-    r.tick(8, 53, Math.PI); // (back along the same snow)
+    r.tick(8, 53, Math.PI); // (back along the same grass)
     const run = r.heard.slice(before);
-    const at = (key: string): number[] => run.flatMap((h, i) => (h.key === key ? [run.slice(0, i).filter((x) => x.key === 'foot:snow').length] : []));
+    const at = (key: string): number[] => run.flatMap((h, i) => (h.key === key ? [run.slice(0, i).filter((x) => x.key === 'foot:grass').length] : []));
     const coats = at('gear:coat');
     const gaps = coats.slice(1).map((c, i) => c - coats[i]!);
     expect(coats.length).toBeGreaterThan(8);
@@ -487,11 +505,11 @@ describe('a room answers the footfall (round 83)', () => {
   const vault: Echo = { delay: 0.16, gain: 0.17, fall: 0.5, taps: 2, dark: 2300 };
 
   it('with no room, or a dry one, a step is the one sound; in a vault each is heard again, fainter, duller and later, to either side by turns', () => {
-    const dry = rig('mountains', 'snow', undefined, 110);
+    const dry = rig('dunwich', 'grass', undefined, 110);
     dry.tick(6, 25);
     expect(recorded(dry).length).toBeGreaterThan(10);
     for (const p of recorded(dry)) expect(p.o.echoes).toBeUndefined();
-    const wet = rig('mountains', 'snow', undefined, 110, () => vault);
+    const wet = rig('dunwich', 'grass', undefined, 110, () => vault);
     wet.tick(6, 25);
     const steps = recorded(wet);
     expect(steps.length).toBeGreaterThan(10);
@@ -517,7 +535,7 @@ describe('a room answers the footfall (round 83)', () => {
 
   it('a room is asked of at every step, so a threshold crossed is heard at the next one', () => {
     let room: Echo | undefined;
-    const r = rig('mountains', 'snow', undefined, 110, () => room);
+    const r = rig('dunwich', 'grass', undefined, 110, () => room);
     r.tick(3, 12);
     const n = recorded(r).length;
     expect(n).toBeGreaterThan(3);
@@ -529,7 +547,7 @@ describe('a room answers the footfall (round 83)', () => {
   });
 
   it('a phantom step has no room\'s answer of its own', () => {
-    const r = rig('mountains', 'snow', () => 0, 110, () => vault);
+    const r = rig('dunwich', 'grass', () => 0, 110, () => vault);
     r.g.mind.band = 'unmoored';
     r.tick(10, 20);
     const phantoms = r.played.filter((p) => p.o.delay);
@@ -543,7 +561,7 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
   function inRoom(floors: readonly string[], rand?: () => number) {
     const room = findRoom(floors)!;
     expect(room, floors.join('/')).not.toBeNull();
-    const r = rig('mountains', 'snow', rand, 80);
+    const r = rig('dunwich', 'grass', rand, 80);
     r.tr.pos = { x: room.x - 6, y: r.tr.pos.y, z: room.z };
     r.tr.prev = { ...r.tr.pos };
     r.tick(12 / 4.2, 12, Math.PI / 2);
@@ -571,7 +589,7 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
     expect(surfaceAt(g, gap!.x + 7, y, gap!.z)).toBe('stone'); // (the recording is the stone's...)
     expect(indoorsAt(g, gap!.x + 7, y, gap!.z)).toBe(false); // (...but the body is out under the sky)
     expect(indoorsAt(g, room.x, y, room.z)).toBe(true);
-    const r = rig('mountains', 'snow', undefined, 80);
+    const r = rig('dunwich', 'grass', undefined, 80);
     r.tr.pos = { x: gap!.x, y: r.tr.pos.y, z: gap!.z };
     r.tr.prev = { ...r.tr.pos };
     r.tick(12 / 4.2, 12, Math.PI / 2);
@@ -602,7 +620,7 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
   it('the room still answers it, the returns a share of the louder step', () => {
     const vault: Echo = { delay: 0.16, gain: 0.1, fall: 0.5, taps: 1, dark: 1500 };
     const room = findRoom(['slab', 'stone', 'rock'])!;
-    const r = rig('mountains', 'snow', undefined, 80, () => vault);
+    const r = rig('dunwich', 'grass', undefined, 80, () => vault);
     r.tr.pos = { x: room.x - 6, y: r.tr.pos.y, z: room.z };
     r.tr.prev = { ...r.tr.pos };
     r.tick(12 / 4.2, 12, Math.PI / 2);
@@ -611,16 +629,15 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
     for (const p of steps) expect(p.o.echoes![0]!.gain).toBeCloseTo(vault.gain, 6); // (a share: the sampler lays it over the step\'s own gain)
   });
 
-  it('the recipe laid over a step on a timber floor rides the lift, and stays under the recording', () => {
+  it('a step on a timber floor is the boards\' own recording, lifted as a step of stone is, with nothing made in code laid over it (2026-12-12)', () => {
     const r = inRoom(['wood']);
-    const recipes = r.heard.filter((h) => h.key === 'foot:boards');
-    expect(recipes.length).toBeGreaterThanOrEqual(9);
-    const [most, bound] = [Math.max(...recipes.map((h) => h.gain)), FOOT_GAIN.steps * stepLevel(4.2) * STEP_VOICE.indoors];
-    expect(most).toBeLessThanOrEqual(bound * (1 + 1e-9));
-    expect(most).toBeGreaterThan(FOOT_GAIN.steps * stepLevel(4.2) * 1.05); // (more than the open air\'s ever gets)
-    const board = recorded(r).filter((p) => p.set === SAMPLE_SETS.stepStone);
-    expect(board.length).toBe(recipes.length); // (one recipe a footfall, as in the open)
-    for (const h of recipes) expect(h.gain).toBeLessThan(0.45 * 1.3);
+    expect(r.heard.filter((h) => h.key === 'foot:boards')).toHaveLength(0);
+    const board = recorded(r).filter((p) => p.set === SAMPLE_SETS.stepBoards);
+    expect(board.length).toBeGreaterThanOrEqual(9);
+    for (const p of board) {
+      expect(p.o.gain!).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) * STEP_VOICE.indoors + 1e-6);
+      expect(p.o.gain!).toBeGreaterThanOrEqual(stepLevel(4.2) * STEP_VOICE.offFoot * (1 - STEP_VOICE.jitter) * STEP_VOICE.indoors - 1e-6);
+    }
   });
 
   it('a failing mind\'s step is lifted with them in a room, and is as it was in the open', () => {
@@ -633,7 +650,7 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
     const phantoms = inside.played.filter((p) => p.o.delay);
     expect(phantoms.length).toBeGreaterThan(3);
     for (const p of phantoms) expect(p.o.gain!).toBeCloseTo(FOOT_GAIN.phantom * STEP_VOICE.indoors, 9);
-    const open = rig('mountains', 'snow', () => 0, 110);
+    const open = rig('dunwich', 'grass', () => 0, 110);
     open.g.mind.band = 'unmoored';
     open.tick(10, 20);
     const outside = open.played.filter((p) => p.o.delay);
