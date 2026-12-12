@@ -27,6 +27,9 @@ import { nicheThing } from '../src/render/nicheThings';
 import { pillarPieces } from '../src/render/pillarForms';
 import { propPieces, solids } from '../src/render/propShapes';
 import { shrineGeometry } from '../src/render/signMeshes';
+import { dungeonPieces, type Niche } from '../src/render/siteMeshes';
+import { floorAt, roomAt } from '../src/world/dungeonKit';
+import { worldLayout } from '../src/world/placements';
 import { worldColliders, type Prop } from '../src/world/props';
 import { regionPlan } from '../src/world/regionPlan';
 import { auditStructure } from './structAudit';
@@ -169,5 +172,38 @@ describe('every built thing, read as a thing made (2026-12-12)', () => {
     }
     expect(worst.size).toBeGreaterThan(30);
     expect(found).toEqual([]);
+  }, 600000);
+});
+
+/**
+ * The dungeons' cut niches (2026-12-12; siteMeshes.ts `nicheSpots`). Every one stands before a room, its sill a table's height over
+ * that room's floor, with nothing built in front of it and no torch hung across it: measured from the wall's own foot, as they first
+ * were, three in four lay under a raised room's floor, behind a flight of steps or inside the wall beside.
+ */
+describe('a dungeon\'s cut niches', () => {
+  it('each stand open before a room, on its floor, clear of what is built and of the torches', () => {
+    const bad: string[] = [];
+    const count = new Map<string, number>();
+    for (const d of worldLayout().dungeons) {
+      const lights: { x: number; y: number; z: number }[] = [];
+      const job = dungeonPieces(d, lights as never);
+      let step = job.next();
+      while (!step.done) step = job.next();
+      const boxes = d.parts.flatMap((q) => (q.shape === 'box' && q.look !== 'ceiling' ? [q] : []));
+      for (const geos of step.value.values()) for (const geo of geos) for (const n of (geo.userData.niches ?? []) as Niche[]) {
+        count.set(d.layout.def.id, (count.get(d.layout.def.id) ?? 0) + 1);
+        const [x, z] = [n.x + n.nx * 0.3, n.z + n.nz * 0.3];
+        const room = roomAt(d.layout, x, z);
+        const at = `${d.layout.def.id} ${room?.def.id ?? 'no room'} (${n.x.toFixed(1)}, ${n.z.toFixed(1)})`;
+        if (!room) bad.push(`${at}: before no room`);
+        else if (Math.abs(floorAt(room, x, z) + 0.9 - n.lo) > 0.11) bad.push(`${at}: its sill ${(n.lo - floorAt(room, x, z)).toFixed(2)} m over the floor`);
+        if (n.hi - n.lo < 1.2) bad.push(`${at}: ${(n.hi - n.lo).toFixed(2)} m tall`);
+        if ([n.lo + 0.2, n.hi - 0.2].some((y) => boxes.some((q) => x > q.min.x && x < q.max.x && z > q.min.z && z < q.max.z && y > q.min.y && y < q.max.y))) bad.push(`${at}: built over`);
+        if (lights.some((l) => Math.hypot(l.x - n.x, l.z - n.z) < 1.1 && l.y > n.lo - 0.3 && l.y < n.hi + 0.6)) bad.push(`${at}: a torch across it`);
+      }
+    }
+    expect(bad).toEqual([]);
+    expect([...count.keys()].sort()).toEqual(['alchemist_cellars', 'archives', 'curwen_catacombs', 'hound_churchyard', 'library', 'outsider_crypt', 'sculptor_studio', 'starry_wisdom', 'swamp_tomb']); // (the rooms niched by their place in the list, and those by their tale: data/nicheThings.ts)
+    expect([...count.values()].reduce((a, b) => a + b, 0)).toBeGreaterThan(100);
   }, 600000);
 });
