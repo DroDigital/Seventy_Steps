@@ -47,7 +47,7 @@ export const AIR_FIELD = {
 /** Every realm's air, a layer at a time. A realm without a row is a bug (tests/ambientAir.test.ts). */
 export const AIR_FIELDS: Readonly<Record<string, readonly AirLayer[]>> = {
   hub: [
-    { kind: 'leaf', tone: 'accent0', rate: 2.2, by: 'wood', dry: true }, // October leaves over the quad, russet
+    { kind: 'leaf', tone: 'accent0', rate: 3.4, by: 'wood', dry: true }, // October leaves over the quad, russet (2026-12-12: 2.2)
     { kind: 'drift', tone: 'mist', rate: 0.08, by: 'mist' },
     { kind: 'mote', tone: 'moon', rate: 0.8, pale: 0.4, by: 'dark' }, // a gnat's glint under the lamps
   ],

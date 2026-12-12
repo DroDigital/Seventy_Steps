@@ -47,16 +47,18 @@ export function box(w: number, h: number, d: number, x: number, y: number, z: nu
 /**
  * Darkens a geometry's vertex colours toward the ground it stands on (y 0 in its own frame): whole
  * from `reach` metres up, `low` of itself at the foot, as light baked into the vertices of the
- * PS1's worlds (playtest round 7).
+ * PS1's worlds (playtest round 7). `damp`: what the foot's colour is multiplied by besides.
  */
-export function groundShade(geo: THREE.BufferGeometry, low = 0.55, reach = 1.6): THREE.BufferGeometry {
+export function groundShade(geo: THREE.BufferGeometry, low = 0.55, reach = 1.6, damp?: readonly [number, number, number]): THREE.BufferGeometry {
   const pos = geo.getAttribute('position');
   const col = geo.getAttribute('color');
   if (!col) return geo;
   for (let i = 0; i < pos.count; i++) {
     const t = Math.min(1, Math.max(0, pos.getY(i) / reach));
-    const k = low + (1 - low) * t * t * (3 - 2 * t);
-    col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * k);
+    const s = t * t * (3 - 2 * t);
+    const k = low + (1 - low) * s;
+    const g = damp ? 1 - s : 0; // 2026-12-12: and turned toward `damp` at the foot (the green of what stands in wet ground), gone by `reach`
+    col.setXYZ(i, col.getX(i) * k * (1 + g * ((damp?.[0] ?? 1) - 1)), col.getY(i) * k * (1 + g * ((damp?.[1] ?? 1) - 1)), col.getZ(i) * k * (1 + g * ((damp?.[2] ?? 1) - 1)));
   }
   col.needsUpdate = true;
   return geo;

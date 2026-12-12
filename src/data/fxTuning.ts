@@ -134,6 +134,44 @@ export const LIGHTING = {
 };
 
 /**
+ * How the night shows what the world is made of (2026-12-12; render/shaders/material.ts, docs/DECISIONS.md): the moon's fill on every face, each
+ * material's own answer to a light, its weathering, and the roads' wear.
+ */
+export const MATERIAL = {
+  fill: [0.7, 0.6, 0.8] as const, // the moon's fill: its share of the moon's light on a face turned to the sky, the share of that a face turned down keeps, how far it is cooled toward blue
+  // a highlight by what a face is made of: strength, tightness, the share of its own colour the highlight keeps (metal's glint is its own colour)
+  gloss: {
+    metal: [0.85, 34, 0.75], // iron and brass: a tight glint, in the metal's colour
+    hide: [0.26, 7, 0.35], // worn leather: broad and soft
+    wood: [0.1, 14, 0.2], // damp grain
+    clapboard: [0.12, 16, 0.1], // old paint
+    panel: [0.14, 18, 0.2],
+    shingle: [0.2, 20, 0], // slate under the moon
+    tile: [0.22, 30, 0],
+    parquet: [0.2, 24, 0.2],
+    water: [0.5, 40, 0],
+  } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble, plaster and cloth: none. Stone is rough and drinks the light)
+  // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
+  grime: {
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], plaster: [0.9, 0],
+  } as Readonly<Record<string, readonly [number, number]>>,
+  // a realm's roads: cobbles gone, dirt drifted in, water standing in the hollows, how ragged the edge is (0..1 each; a realm not named takes `road`)
+  road: [0.35, 0.5, 0.3, 0.3] as const,
+  roads: {
+    hub: [0.15, 0.4, 0.2, 0.2], // the college keeps its walks
+    arkham: [0.5, 0.6, 0.45, 0.35], // a town in decay
+    innsmouth: [0.8, 0.7, 0.9, 0.5], // half its cobbles gone, and the tide in the holes
+    dunwich: [0.6, 0.8, 0.8, 0.6], // ruts
+    providence: [0.2, 0.4, 0.3, 0.2],
+    vermont: [0.5, 0.7, 0.6, 0.5],
+    dreamlands: [0.1, 0.3, 0.1, 0.15], // roads no cart has worn
+    rlyeh: [0.3, 0.2, 1, 0.3],
+  } as Readonly<Record<string, readonly [number, number, number, number]>>,
+  // a realm's standing damp (0..1): its stones wet with no rain
+  soak: { rlyeh: 0.7, innsmouth: 0.22 } as Readonly<Record<string, number>>,
+};
+
+/**
  * Where things meet the ground (round 54; world/groundContact.ts, render/terrainMesh.ts, render/baseCover.ts): a house, a tree or a stone is not set
  * on the land like a model on a table. The terrain about its foot is darkened and turned toward bare earth in its vertices, an irregular
  * edge to it, and a few roots, tufts and pebbles stand where the two meet. Lengths in metres.

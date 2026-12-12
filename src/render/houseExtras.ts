@@ -106,7 +106,7 @@ export function boards(x: number, y: number, z: number, out: number, turn: boole
   return [-0.55, 0.5].map((a, k) => {
     const g = box(1.05, 0.16, 0.04, 0, k ? 0.18 : -0.22, 0, scaleRgb(c, k ? 0.9 : 1)).rotateZ(a);
     if (turn) g.rotateY(Math.PI / 2);
-    return g.translate(turn ? x + out * 0.17 : x, y, turn ? z : z + out * 0.17);
+    return g.translate(turn ? x + out * 0.26 : x, y, turn ? z : z + out * 0.26); // (2026-12-12: nailed across the casing, which is a hand deep now: houseDetail.ts)
   });
 }
 

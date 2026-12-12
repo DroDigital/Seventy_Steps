@@ -9,9 +9,11 @@
 import * as THREE from 'three';
 import { LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
-import type { FxParams } from './fx';
+import type { FxParams, FxState } from './fx';
 import type { PostPass } from './postPass';
 import { createCoatLayer } from './coat';
+import { LAMP_TINT } from './lampTint';
+import { applyRealmLens } from './realmLens';
 import { buildRealmPalette, gradeTints } from './realmPalette';
 import { worldUniforms } from './worldMaterial';
 
@@ -25,7 +27,7 @@ export interface RealmLook {
   /** Lays this frame's: eased toward the realm's, or at once when the camera has leapt (a journey) and `snap` says so. */
   update(time: number, region: string | null, enclosed: boolean, camera?: THREE.Vector3, snap?: boolean, dark?: number): void;
   /** What a failing mind drains from the grade (after computeFx, before the reality hooks). */
-  apply(fx: FxParams): void;
+  apply(fx: FxParams, state?: Pick<FxState, 'cap' | 'enabled'>): void;
   /** Lays the realm's own look at once, whatever it was easing from (the debug panel and the tests). */
   snap(): void;
 }
@@ -51,6 +53,10 @@ export function easeLook(from: Look, to: Look, k: number): Look {
     haze: lerp3(from.haze, to.haze, k),
     far: lerp3(from.far, to.far, k),
     glow: lerp(from.glow, to.glow, k),
+    lamp: lerp3(from.lamp, to.lamp, k),
+    pane: lerp3(from.pane, to.pane, k),
+    lens: lerp(from.lens, to.lens, k),
+    leaf: lerp3(from.leaf, to.leaf, k),
   };
 }
 
@@ -104,6 +110,9 @@ export function createRealmLook(post: PostPass): RealmLook {
     worldUniforms.uFogColor.value.set(...now.haze);
     night.ambient.set(...now.ambient);
     night.moon.set(...now.moon);
+    LAMP_TINT.lamp = [...eased.lamp]; // 2026-12-12: the realm's lamplight (render/lampTint.ts)
+    LAMP_TINT.window = [...eased.pane];
+    worldUniforms.uLeafGlow.value.set(...eased.leaf); // and the light its leaves give of themselves
   };
   publish();
   return {
@@ -132,7 +141,8 @@ export function createRealmLook(post: PostPass): RealmLook {
       publish();
       coat.update(at[0], at[1], 1e9);
     },
-    apply(fx) {
+    apply(fx, state) {
+      if (state) applyRealmLens(fx, at[1] ? 0 : eased.lens, state); // 2026-12-12: the Outer Dark's own wrongness of lens, not under a roof (render/realmLens.ts)
       const share = 1 - eased.native; // the grade's own share, at a lucid mind
       fx.desaturate = share + (1 - share) * fx.desaturate; // FX.desaturate: the further share a failing mind takes
     },

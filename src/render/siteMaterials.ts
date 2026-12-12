@@ -1,0 +1,39 @@
+/**
+ * The materials of a site's meshes (render/siteMeshes.ts), one for each group of a dungeon's kit, made once: a kit's texture, the glow of a
+ * flame's glass, the faint light of a room, and the same again brought forward for what is laid on a wall or a floor.
+ */
+
+import * as THREE from 'three';
+import type { KitTexture } from '../data/kits';
+import { DUNGEON_LIGHT } from '../data/tuning';
+import type { FloorArt } from './floorInlay';
+import { createWorldMaterial } from './worldMaterial';
+
+type SiteTexture = KitTexture | FloorArt | 'cloth';
+/** A material group. The `+` suffix brings attached detail forward at depth ties. */
+export type Group = KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow'}+`;
+/** Organic surfaces blend rotated copies. A fixed pattern can blend shifted copies where its joints stay aligned. */
+const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
+const PATTERN_OFFSETS: Partial<Record<SiteTexture, readonly [number, number]>> = {
+  plaster: [3 / 8, 3 / 16], // three laths up
+  brick: [3 / 8, 6 / 16], // whole bricks and an even number of courses to keep the running bond
+  tile: [3 / 8, 3 / 8], // whole tiles with matching checker colours
+};
+const materials = new Map<string, THREE.ShaderMaterial>();
+export const material = (group: Group): THREE.ShaderMaterial => {
+  let m = materials.get(group);
+  if (!m) {
+    const relief = group.endsWith('+');
+    const texture = (relief ? group.slice(0, -1) : group) as SiteTexture | 'glow' | 'faint';
+    const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
+      : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
+      : {
+        texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
+        ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }),
+      };
+    m = createWorldMaterial({ seed: 8, vertexColors: true, vertexSnap: false, grime: 'vary' in o ? [0.5, 0] : undefined, ...o }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
+    if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
+    materials.set(group, m);
+  }
+  return m;
+};

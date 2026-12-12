@@ -19,6 +19,8 @@ import { boards, cornerBoards, cupola, doorHood, dormers, noExtra, turret, widow
 import { roof } from './houseRoof';
 import { gableWindowY, houseShape, ridgeDrop, stackSpot, turretSpot, wingProfile } from './houseShape';
 import { portico, stack } from './civicForms';
+import { createRng } from '../core/rng';
+import { casing, chimneyPots, courses, doorCase, quoins, wear, type HouseStyle } from './houseDetail';
 
 const TRIM: Rgb = scaleRgb(BASE.bone, 1.1);
 const PANE: Rgb = scaleRgb(BASE.charcoal, 0.5);
@@ -27,6 +29,9 @@ const DOOR: Rgb = scaleRgb(mixRgb(BASE.rust, BASE.charcoal, 0.5), 1.4);
 
 // Round 35 (every house was the same house in a grey): what a town's houses are painted, built of and roofed with, each house taking its own; round 111: by the realm (data/houseLooks.ts).
 const pick = <T,>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
+
+/** The window rows of a wall `top` high, as shares of its height (three storeys of windows on an inn: 2026-11-28; no house stood so tall before). */
+const floorsOf = (top: number): readonly number[] => (top > 9.2 ? [0.2, 0.47, 0.74] : top > 4.6 ? [0.35, 0.72] : [0.42]);
 
 /** A lit window's glass, where its light spills from (half a metre out from the wall), and the glass's middle, where its glow sits. */
 interface Lit {
@@ -56,33 +61,31 @@ function paneBox(w: number, h: number, d: number, x: number, y: number, z: numbe
 // stands about it, its mullions 7 cm before it.
 const GLASS = 0.04; // the glass's middle, out from the wall's face (0.06 thick)
 
-/** A window's frame about its glass, its cross of mullions and its sill, and shutters if it has them; (x, y, z) on the wall's face, `turn` a quarter turn for a side wall. */
-function frame(x: number, y: number, z: number, out: number, turn: boolean, shutters: boolean): THREE.BufferGeometry[] {
+/** A window's casing about its glass (2026-12-12: a hand deep, under its style's lintel, houseDetail.ts), its cross of mullions, and shutters if it has them; (x, y, z) on the wall's face, `turn` a quarter turn for a side wall. */
+function frame(x: number, y: number, z: number, out: number, turn: boolean, shutters: boolean, style: HouseStyle, stone: Rgb): THREE.BufferGeometry[] {
   const at = (w: number, h: number, d: number, dx: number, dy: number, dz: number, c: Rgb): THREE.BufferGeometry =>
     turn ? box(d, h, w, x + dz * out, y + dy, z + dx, c) : box(w, h, d, x + dx, y + dy, z + dz * out, c);
   const parts = [
-    ...[-1, 1].map((s) => at(0.95, 0.125, 0.12, 0, s * 0.5875, 0.065, TRIM)), // head and foot
-    ...[-1, 1].map((s) => at(0.125, 1.05, 0.12, s * 0.4125, 0, 0.065, TRIM)), // the jambs
+    ...casing(at, style, TRIM, stone),
     at(0.05, 1.05, 0.1, 0, 0, 0.09, TRIM),
     at(0.7, 0.05, 0.1, 0, 0.08, 0.09, TRIM),
-    at(1.1, 0.08, 0.18, 0, -0.68, 0.1, TRIM),
   ];
   if (shutters) for (const s of [-1, 1]) parts.push(at(0.42, 1.25, 0.04, s * 0.72, 0, 0.05, DOOR));
   return parts;
 }
 
-function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutters: boolean, door = true, skipSide = 0, boarded = 0): { frames: THREE.BufferGeometry[]; panes: THREE.BufferGeometry[]; glows: Lit[] } {
+function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutters: boolean, style: HouseStyle, stone: Rgb, door = true, skipSide = 0, boarded = 0): { frames: THREE.BufferGeometry[]; panes: THREE.BufferGeometry[]; glows: Lit[] } {
   const frames: THREE.BufferGeometry[] = [];
   const panes: THREE.BufferGeometry[] = [];
   const glows: Lit[] = [];
-  const floors = top > 9.2 ? [0.2, 0.47, 0.74] : top > 4.6 ? [0.35, 0.72] : [0.42]; // (three storeys of windows on an inn: 2026-11-28; no house stood so tall before)
+  const floors = floorsOf(top); // (three storeys of windows on an inn: 2026-11-28; no house stood so tall before)
   for (const f of floors) {
     const y = 0.4 + top * f;
     for (const side of [-1, 1]) {
       for (let x = -w + 1.3; x <= w - 1.2; x += 2.3) {
         if (door && side > 0 && f === floors[0] && Math.abs(x) < 1.1) continue; // the door
         const z = side * (d + GLASS);
-        frames.push(...frame(x, y, side * d, side, false, shutters));
+        frames.push(...frame(x, y, side * d, side, false, shutters, style, stone));
         const on = rng() < lit; // one draw: a lit window glows in the lamplight's colour
         const seed = seedOf(x, y, z, w, d);
         if (on) glows.push({ geo: paneBox(0.7, 1.05, 0.06, x, y, z, seed), at: [x, y, side * (d + GLASS + 0.52)], glass: [x, y, z], pane: seed });
@@ -93,7 +96,7 @@ function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutt
       }
       if (side === skipSide) continue; // the side a wing joins
       const x = side * (w + GLASS);
-      frames.push(...frame(side * w, y, 0, side, true, shutters));
+      frames.push(...frame(side * w, y, 0, side, true, shutters, style, stone));
       const on = rng() < lit;
       const seed = seedOf(x, y, 0, w, d);
       if (on) glows.push({ geo: paneBox(0.06, 1.05, 0.7, x, y, 0, seed), at: [side * (w + GLASS + 0.52), y, 0], glass: [x, y, 0], pane: seed });
@@ -107,7 +110,7 @@ function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutt
 }
 
 /** A lower wing built onto a side of the house (round 35): its walls, its roof and gables, and its windows, all in the house's own frame. Its size is houseAddons' (round 110: the collider's). */
-function wing(part: NonNullable<HouseAddons['wing']>, tone: Rgb, rng: Rng, look: HouseLook, inner: number, stone: Rgb): { walls: THREE.BufferGeometry; footing: THREE.BufferGeometry; roof: THREE.BufferGeometry; gables: THREE.BufferGeometry; win: ReturnType<typeof windows> } {
+function wing(part: NonNullable<HouseAddons['wing']>, tone: Rgb, rng: Rng, look: HouseLook, inner: number, stone: Rgb, style: HouseStyle): { walls: THREE.BufferGeometry; footing: THREE.BufferGeometry; roof: THREE.BufferGeometry; gables: THREE.BufferGeometry; win: ReturnType<typeof windows> } {
   const { side, ww, wwd, hw, at, z0 } = part; // (at: its middle, along x, sunk a little into the wall it joins; z0: flush with the back, so its front stands behind the house's)
   const topw = 0.4 + hw;
   const walls = tileUv(box(ww * 2, hw, wwd * 2, at, 0.4 + hw / 2, z0, tone), ww * 2, hw);
@@ -117,7 +120,7 @@ function wing(part: NonNullable<HouseAddons['wing']>, tone: Rgb, rng: Rng, look:
   r.roof.translate(at, 0, z0);
   r.gables.translate(at, 0, z0);
   tileUv(r.gables, 1, 1);
-  const win = windows(ww, wwd, hw, rng, look.lit, false, false, -side, look.boarded);
+  const win = windows(ww, wwd, hw, rng, look.lit, false, style, stone, false, -side, look.boarded);
   for (const g of [...win.frames, ...win.panes, ...win.glows.map((l) => l.geo)]) g.translate(at, 0, z0);
   return { walls, footing, roof: r.roof, gables: tint(r.gables, tone), win: { ...win, glows: win.glows.map((l) => ({ ...l, at: [l.at[0] + at, l.at[1], l.at[2] + z0], glass: [l.glass[0] + at, l.glass[1], l.glass[2] + z0] })) } };
 }
@@ -136,6 +139,7 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   for (const s of stacks) {
     const { x, z } = stackSpot(s, wx, wd);
     chimneys.push(tileUv(box(0.8, rh + 1.6, 0.8, x, top + (rh + 1.6) / 2 - 0.3, z, stackC), 0.8, rh + 1.6), box(1.08, 0.2, 1.08, x, top + rh + 1.35, z, scaleRgb(stackC, 0.8))); // and its cap, standing a hand and more out of it
+    if (style !== 'hovel') chimneys.push(...chimneyPots(x, top + rh + 1.45, z, [0.62, 0.36, 0.28])); // 2026-12-12: and its pots
   }
 
   const adds: Extra[] = [];
@@ -152,13 +156,15 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   }
   const add = adds.reduce((a, b) => ({ wall: [...a.wall, ...b.wall], roof: [...a.roof, ...b.roof], trim: [...a.trim, ...b.trim] }), noExtra());
 
-  const { frames, panes, glows } = windows(wx, wd, h, rng, look.lit, style === 'clapboard' && rng() < look.shutters, true, turretSide, look.boarded);
+  const dressed: Rgb = scaleRgb(c, 1.12); // the pale dressed stone of its lintels, sills, quoins and courses
+  const { frames, panes, glows } = windows(wx, wd, h, rng, look.lit, style === 'clapboard' && rng() < look.shutters, style, dressed, true, turretSide, look.boarded);
   const doorC = pick(rng, look.doors);
-  const door = [box(1.1, 2.1, 0.1, 0, 0.4 + 1.05, wd + 0.05, doorC), box(1.3, 0.12, 0.12, 0, 0.4 + 2.15, wd + 0.06, TRIM)];
+  const cased = doorCase(wd, style, doorC, TRIM, dressed); // 2026-12-12: the leaf set back in a deep case (houseDetail.ts)
+  const door = [...cased.trim];
   if (style === 'clapboard') door.push(...cornerBoards(wx, wd, h, addons.wing?.side ?? 0, TRIM)); // round 117
   if (!addons.porch && style !== 'hovel' && extra() < look.hood) door.push(...doorHood(wd, extra() < look.pediment, TRIM));
   const step = box(1.8, 0.25, 1.1, 0, 0.125, wd + 0.35, scaleRgb(c, 0.75)); // its back face inside the footing, not within a hand of its front (round 35: the audit); its top 15 cm under the footing's, not 10 (round 110: the ray audit's fight on seeds 1 and 3)
-  const stones = [footing, tileUv(step, 1, 1), ...(front?.floor ?? [])];
+  const stones = [footing, tileUv(step, 1, 1), ...(front?.floor ?? []), ...cased.stone];
   if (addons.porch) { // round 116: each post on a stone pad set in the ground (they stood on the air 25 cm over it)
     door.push(box(2.6, 0.12, 1.6, 0, 0.4 + 2.7, wd + 0.8, DOOR));
     for (const s of [-1, 1]) door.push(box(0.14, 2.85, 0.14, s * 1.15, 0.25 + 1.425, wd + 1.5, TRIM)), stones.push(tileUv(box(0.32, 0.3, 0.32, s * 1.15, 0.1, wd + 1.5, scaleRgb(c, 0.75)), 1, 1));
@@ -168,12 +174,19 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   if (!flat) { // a soffit under each eave, from the wall out to the roof's edge: a roof that rises steeply over its overhang stood well above the wall's top and left a slit between them, open to the sky (found by the view audit on seeds it had not been run on)
     for (const side of [-1, 1]) body.push(tileUv(box((wx + over) * 2, 0.04, over + 0.2, 0, top - 0.22, side * (wd + (over - 0.2) / 2), wallTint), 2, 1));
   }
+  const worn = wear(createRng(p.seed * 29 + 11), wx, wd, h, style, look.boarded, wallTint, addons.wing?.side ?? turretSide); // 2026-12-12: houseDetail.ts, from a stream of its own
+  body.push(...worn.wall);
+  door.push(...worn.trim);
+  const bands = courses(wx, wd, h, floorsOf(h), style, !flat, TRIM, dressed);
+  door.push(...bands.trim);
+  stones.push(...bands.stone);
+  if (style === 'brick' || style === 'stone') stones.push(...quoins(wx, wd, h, addons.wing?.side ?? 0, dressed));
   const roofs = [roofGeo, ...add.roof.map((g) => (g.deleteAttribute('color'), g))]; // tinted with the roof below
   const gabs = [tint(tileUv(gables, 1, 1), wallTint)];
   const extras: THREE.BufferGeometry[] = [...frames, ...panes, ...door, ...add.trim];
   const glowing = [...glows];
   if (addons.wing) { // a wing built on, lower, with its own roof (round 110: the collider's; a turret stands on the other side)
-    const wg = wing(addons.wing, wallTint, addons.rng, look, wx + 0.2, scaleRgb(c, 0.7));
+    const wg = wing(addons.wing, wallTint, addons.rng, look, wx + 0.2, scaleRgb(c, 0.7), style);
     body.push(wg.walls);
     stones.push(wg.footing);
     roofs.push(wg.roof);
