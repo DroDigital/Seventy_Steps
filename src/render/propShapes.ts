@@ -133,7 +133,7 @@ function lamp(p: Prop): Piece[] {
     ...[0, 1, 2, 3].map((i) => box(0.025, 0.46, 0.025, Math.sin(i * 1.57 + 0.78) * 0.2, p.h + 0.26, Math.cos(i * 1.57 + 0.78) * 0.2, IRON)), // its frame
   ]);
   const glass = quad(0.21, 0.15, 0.44, p.h + 0.25, FLAME);
-  return [{ mat: 'wood', geo: tileUv(post, 1, 1) }, { mat: 'glow', geo: tileUv(glass, 1, 1), light: 'lamp' }];
+  return [{ mat: 'metal', geo: tileUv(post, 1, 1) }, { mat: 'glow', geo: tileUv(glass, 1, 1), light: 'lamp' }]; // (2026-12-12: iron, so the post glints under its own flame)
 }
 
 /**

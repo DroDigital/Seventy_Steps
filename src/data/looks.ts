@@ -24,6 +24,10 @@ interface LookDef {
   moon: readonly [Hex, level: number];
   far: Hex; // what stands against the horizon: the far silhouettes
   glow?: number; // the horizon's moonlit glow, × the sky's own
+  lamp?: Hex; // 2026-12-12: what its street lamps' light is multiplied by (white: the lamps as they are made, data/playTuning.ts LIGHTS)...
+  pane?: Hex; // ...and its lit windows'
+  leaf?: readonly [Hex, number]; // the light its leaves and grass give of themselves: its colour and how much (the Dreamlands' luminous growth; shaders/world.ts FOLIAGE)
+  lens?: number; // 0..1: how far the lens itself is wrong here, with no mind failing (the Outer Dark; render/realmLens.ts)
 }
 
 export interface Look {
@@ -39,6 +43,10 @@ export interface Look {
   haze: Vec3; // what the land fades into with distance
   far: Vec3;
   glow: number;
+  lamp: Vec3; // what the realm's street lamps' light and halo are multiplied by, and its lit windows' (render/lampTint.ts)
+  pane: Vec3;
+  lens: number; // how far the lens is wrong here (render/realmLens.ts)
+  leaf: Vec3; // the light its leaves give of themselves, colour × amount (black: none)
 }
 
 export const hex = (s: string): Vec3 => {
@@ -64,6 +72,10 @@ function look(d: LookDef): Look {
     haze: mix(horizon, hex(d.mist), 0.35),
     far: hex(d.far),
     glow: d.glow ?? 1,
+    lamp: hex(d.lamp ?? '#ffffff'),
+    pane: hex(d.pane ?? '#ffffff'),
+    lens: d.lens ?? 0,
+    leaf: d.leaf ? scale(hex(d.leaf[0]), d.leaf[1]) : [0, 0, 0],
   };
 }
 
@@ -71,27 +83,27 @@ export const LOOKS: Record<string, Look> = {
   // Miskatonic: an October night over brick and ivy: indigo shadow, amber lamplight.
   hub: look({
     grade: ['#0a1030', '#2a3668', '#8a86b0', '#ffe2a8'], native: 0.58, accents: ['#9a4a3a', '#5d7a4a'], mist: '#6a78a8',
-    sky: ['#6a7ab0', '#0e1740'], ambient: ['#7080b8', 0.58], moon: ['#a8bcf0', 1.0], far: '#141c3c',
+    sky: ['#6a7ab0', '#0e1740'], ambient: ['#7080b8', 0.58], moon: ['#a8bcf0', 1.0], far: '#141c3c', lamp: '#fff0c8', pane: '#ffe6b0',
   }),
   // Arkham and the Blasted Heath: ash and khaki, a sick yellow in the lamps and the sky over the heath.
   arkham: look({
     grade: ['#0e1008', '#38402c', '#a09c78', '#f4e8a8'], native: 0.58, accents: ['#5a6a50', '#a08850'], mist: '#8a8e70',
-    sky: ['#8e9068', '#161a10'], ambient: ['#8a9a78', 0.58], moon: ['#c8d0a8', 1.0], far: '#1a2014',
+    sky: ['#8e9068', '#161a10'], ambient: ['#8a9a78', 0.58], moon: ['#c8d0a8', 1.0], far: '#1a2014', lamp: '#d8ffa0', pane: '#f4f6c0',
   }),
-  // Dunwich: harvest russet and plum hills under a rose dusk.
+  // Dunwich: harvest russet and plum hills under a rust-red sky (2026-12-12: it was a rose dusk).
   dunwich: look({
-    grade: ['#1a0c14', '#4e2a44', '#b08868', '#ffd89a'], native: 0.58, accents: ['#a85a30', '#b89a50'], mist: '#a87a82',
-    sky: ['#b27a70', '#2a2634'], ambient: ['#b08090', 0.56], moon: ['#f0c0b0', 1.0], far: '#382e34',
+    grade: ['#1a0c14', '#4e2a44', '#b08868', '#ffd89a'], native: 0.58, accents: ['#a85a30', '#b89a50'], mist: '#a8705e',
+    sky: ['#b8553a', '#34201a'], ambient: ['#b08090', 0.56], moon: ['#f0c0b0', 1.0], far: '#3a2420', lamp: '#ffc890', pane: '#ffc080',
   }),
   // Innsmouth: sea fog the colour of a drowned thing, algae-gold light.
   innsmouth: look({
     grade: ['#041418', '#14505a', '#68a09c', '#e0f4a0'], native: 0.58, accents: ['#6a8c38', '#7a9aa0'], mist: '#5aa4a4',
-    sky: ['#78a498', '#202c2c'], ambient: ['#78a49c', 0.56], moon: ['#a0e0e0', 0.96], far: '#222c2e',
+    sky: ['#78a498', '#202c2c'], ambient: ['#78a49c', 0.56], moon: ['#a0e0e0', 0.96], far: '#222c2e', lamp: '#98f0d8', pane: '#d8ecb0',
   }),
   // Providence and Kingsport: moonlit slate and pewter, silver on the water.
   providence: look({
     grade: ['#0c1016', '#34404c', '#9aa4b0', '#ffe8d8'], native: 0.58, accents: ['#7a8aa6', '#a45c54'], mist: '#8494a8',
-    sky: ['#8096be', '#101a3a'], ambient: ['#6c84b8', 0.58], moon: ['#c0d4ff', 1.05], far: '#162240',
+    sky: ['#8096be', '#101a3a'], ambient: ['#6c84b8', 0.58], moon: ['#c0d4ff', 1.05], far: '#162240', lamp: '#f0f0ff', pane: '#fff0dc',
   }),
   // Vermont: pine green and the pale mist of the hills, gold in the leaves.
   vermont: look({
@@ -116,12 +128,12 @@ export const LOOKS: Record<string, Look> = {
   // The Dreamlands: violet and lilac, gold on the spires.
   dreamlands: look({
     grade: ['#1a0a28', '#6a3a82', '#c8a4cc', '#ffe0a0'], native: 0.58, accents: ['#b890b0', '#e4c070'], mist: '#9c80c8',
-    sky: ['#a894c8', '#38364c'], ambient: ['#a090c8', 0.6], moon: ['#e0d0ff', 1.1], far: '#403c54', glow: 1.2,
+    sky: ['#a894c8', '#38364c'], ambient: ['#a090c8', 0.6], moon: ['#e0d0ff', 1.1], far: '#403c54', glow: 1.2, lamp: '#ffe0f0', pane: '#ffdca0', leaf: ['#fff0c0', 0.5],
   }),
   // R'lyeh: viridian stone, wet and wrong, a sick lime in the light.
   rlyeh: look({
     grade: ['#030c0a', '#0e3a2e', '#3a7a64', '#a8f0c8'], native: 0.6, accents: ['#7a9a30', '#3e5e4e'], mist: '#3e7460',
-    sky: ['#6c8c7c', '#1a201e'], ambient: ['#78a08a', 0.42], moon: ['#b0e0c8', 0.76], far: '#202a24',
+    sky: ['#6c8c7c', '#1a201e'], ambient: ['#78a08a', 0.42], moon: ['#b0e0c8', 0.76], far: '#202a24', lamp: '#b8f0c8', pane: '#c8f0c0',
   }),
   // Yuggoth: wine and dusty rose, fungus-violet and ember.
   yuggoth: look({
@@ -137,32 +149,32 @@ export const LOOKS: Record<string, Look> = {
   // The Cloud Summit: a sea of cloud lit gold under a pale moon, a bruise-black sky above (the Other Gods, on Hatheg-Kla's peak taken up out of the earth).
   cloud_summit: look({
     grade: ['#100e04', '#58461a', '#c7b447', '#f9f1a3'], native: 0.56, accents: ['#e8c868', '#7c8ca0'], mist: '#b8aa88',
-    sky: ['#e0c890', '#101420'], ambient: ['#c0b090', 0.56], moon: ['#fff0c8', 1.1], far: '#2c2a3a', glow: 1.4,
+    sky: ['#e0c890', '#101420'], ambient: ['#c0b090', 0.56], moon: ['#fff0c8', 1.1], far: '#2c2a3a', glow: 1.4, lens: 0.3,
   }),
   // The Black Wood: oxblood and the dark of a gullet; the light is the colour of the inside of a hand held against a lamp.
   black_wood: look({
     grade: ['#110202', '#500c0a', '#8b2a2b', '#f88c7e'], native: 0.6, accents: ['#c85a40', '#3a1c14'], mist: '#5c2424',
-    sky: ['#6a3428', '#0c0606'], ambient: ['#a06050', 0.5], moon: ['#c88870', 0.8], far: '#160c0a', glow: 0.8,
+    sky: ['#6a3428', '#0c0606'], ambient: ['#a06050', 0.5], moon: ['#c88870', 0.8], far: '#160c0a', glow: 0.8, lens: 0.45, leaf: ['#ff9478', 0.22],
   }),
   // The Pale Lattice: bleached, lilac-white, no shadow worth the name; time stilled between the prisms.
   pale_lattice: look({
     grade: ['#140f15', '#735a7f', '#d9b5e1', '#fef2ff'], native: 0.5, accents: ['#e0c8f0', '#a8d8e0'], mist: '#c8c4d8',
-    sky: ['#d8d0e8', '#26242e'], ambient: ['#c8c0d8', 0.62], moon: ['#ffffff', 1.2], far: '#4a4658', glow: 1.1,
+    sky: ['#d8d0e8', '#26242e'], ambient: ['#c8c0d8', 0.62], moon: ['#ffffff', 1.2], far: '#4a4658', glow: 1.1, lens: 0.55,
   }),
   // The Piping Dark: a dark with a sick lime in it, as of a thing that is heard and not seen.
   piping_dark: look({
     grade: ['#0b0d05', '#2a3113', '#627c35', '#bdf493'], native: 0.58, accents: ['#c8d070', '#586028'], mist: '#525428',
-    sky: ['#2a2c18', '#050604'], ambient: ['#707448', 0.4], moon: ['#d0d49c', 0.6], far: '#14160c', glow: 0.5,
+    sky: ['#2a2c18', '#050604'], ambient: ['#707448', 0.4], moon: ['#d0d49c', 0.6], far: '#14160c', glow: 0.5, lens: 0.65,
   }),
   // The Gate of Spheres: oil on black water, pearl and teal, a light with no source.
   spheres: look({
     grade: ['#031316', '#04414a', '#4cacbd', '#dcf4fb'], native: 0.58, accents: ['#80e0e8', '#e8a8d0'], mist: '#2a5a68',
-    sky: ['#7fa8c8', '#08101e'], ambient: ['#70a8c0', 0.5], moon: ['#d8f0ff', 0.9], far: '#10222c', glow: 1,
+    sky: ['#7fa8c8', '#08101e'], ambient: ['#70a8c0', 0.5], moon: ['#d8f0ff', 0.9], far: '#10222c', glow: 1, lens: 0.8,
   }),
   // The Court at the Centre: black, and a white heat in the middle of it that is not light; red where it burns the edge of things.
   court_centre: look({
     grade: ['#14020a', '#310515', '#bd2b66', '#f4dee2'], native: 0.5, accents: ['#ff4a58', '#f0e0d0'], mist: '#6a3038',
-    sky: ['#c8b0a0', '#040204'], ambient: ['#a88c88', 0.45], moon: ['#fff0e8', 1.0], far: '#100808', glow: 1.3,
+    sky: ['#c8b0a0', '#040204'], ambient: ['#a88c88', 0.45], moon: ['#fff0e8', 1.0], far: '#100808', glow: 1.3, lens: 1.0,
   }),
   // The Stairs of Slumber (round 123, asked: "still too overcast and not eerie and dark enough"): hung in a dark with no moon and no star, a mist
   // the colour of a bruise that swallows the light rather than giving it back, and the only warmth in the picture the fires of the stair.

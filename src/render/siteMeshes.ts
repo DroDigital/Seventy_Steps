@@ -10,9 +10,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
-import type { DungeonKit, KitTexture } from '../data/kits';
+import type { DungeonKit } from '../data/kits';
 import { getRegion } from '../data/regions';
-import { DUNGEON, DUNGEON_LIGHT } from '../data/tuning';
+import { DUNGEON } from '../data/tuning';
 import { kitOfRoom, type RoomLayout } from '../world/dungeonKit';
 import { torchStops } from './sconces';
 import { markStairLights } from './stairLights';
@@ -24,7 +24,7 @@ import { dungeonShell } from './dungeonShell';
 import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
-import { floorInlay, parquetUv, type FloorArt, type InlayKind } from './floorInlay';
+import { floorInlay, parquetUv, type InlayKind } from './floorInlay';
 import { BARE_REACH, motifPieces, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
 import { grateGeometry } from './grateShape';
 import type { ArenaPlace, Dungeon } from '../world/placements';
@@ -34,7 +34,8 @@ import { ruinWall } from './ruinWall';
 import type { LightSpot } from './worldLights';
 import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorches';
 import { crowdedTorch } from './torchSpacing';
-import { createWorldMaterial } from './worldMaterial';
+import { material, type Group } from './siteMaterials';
+export type { Group } from './siteMaterials';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
 const WOOD: Rgb = [0.75, 0.7, 0.62];
@@ -43,36 +44,8 @@ const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
 type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'shine' | 'faint' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
-type SiteTexture = KitTexture | FloorArt | 'cloth';
-/** A material group. The `+` suffix brings attached detail forward at depth ties. */
-export type Group = KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow'}+`;
 type Origin = { x: number; z: number };
-/** Organic surfaces blend rotated copies. A fixed pattern can blend shifted copies where its joints stay aligned. */
-const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
-const PATTERN_OFFSETS: Partial<Record<SiteTexture, readonly [number, number]>> = {
-  plaster: [3 / 8, 3 / 16], // three laths up
-  brick: [3 / 8, 6 / 16], // whole bricks and an even number of courses to keep the running bond
-  tile: [3 / 8, 3 / 8], // whole tiles with matching checker colours
-};
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
-const materials = new Map<string, THREE.ShaderMaterial>();
-const material = (group: Group): THREE.ShaderMaterial => {
-  let m = materials.get(group);
-  if (!m) {
-    const relief = group.endsWith('+');
-    const texture = (relief ? group.slice(0, -1) : group) as SiteTexture | 'glow' | 'faint';
-    const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
-      : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
-      : {
-        texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
-        ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }),
-      };
-    m = createWorldMaterial({ seed: 8, vertexColors: true, vertexSnap: false, ...o });
-    if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
-    materials.set(group, m);
-  }
-  return m;
-};
 /** The group of each kind in this kit. */
 function textureOf(k: Kind, kit: DungeonKit): Group {
   switch (k) {

@@ -246,7 +246,7 @@ export const LIGHTS = {
   reach: 42, // metres: the farthest a light is chosen to light the world about it
   haloReach: 120, // metres: the farthest a halo is drawn (round 32: was 75; a town's windows are seen lit from across the fields)
   haloFog: 0.55, // halos pierce the fog: they fade by only this share of it
-  paneHalo: 0.55, // metres: a lit window's glow, on its glass (round 13; the window kind's halo was a ball before the wall)
+  paneHalo: 1.05, // metres: a lit window's glow, on its glass and the wall about it (2026-12-12: it was 0.55, the glass alone: a lit room warms its own wall now) (round 13; the window kind's halo was a ball before the wall)
   flameReach: 70, // metres: the farthest a flame's pixels are drawn (round 79: render/flames.ts; beyond it the halo is all that is seen of a fire)
   flames: {
     torch: { height: 0.5, base: -0.2, count: 1, spread: 0 }, // a flame: its height, how far under the light it stands, how many of them make the fire and how far about it
@@ -257,7 +257,7 @@ export const LIGHTS = {
   lantern: { color: [1, 0.82, 0.58] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts)
   kinds: {
     lamp: { color: [1, 0.8, 0.52], strength: 2.6, range: 11, halo: 1.4, haloGain: 0.8, flicker: 0.03 }, // a pool about six metres across under a lamp three and a half up, and the walls about it
-    window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.38, flicker: 0 }, // a warm patch on the wall and ground before it
+    window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.44, flicker: 0 }, // a warm patch on the wall and ground before it
     fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.2 },
     torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.1 }, // local warm pools, with dark stone between sconces
     // A lit Elder Sign: a pale violet light, too grey to count as an anomaly hue, so madness's colour

@@ -5,6 +5,7 @@
  */
 
 import { COAT_EASE, coatOf, easeCoat, NO_COAT, type CoatLook } from '../data/coats';
+import { MATERIAL } from '../data/fxTuning';
 import { worldUniforms } from './worldMaterial';
 
 export interface CoatLayer {
@@ -24,6 +25,7 @@ export function lay(c: CoatLook, u: typeof worldUniforms = worldUniforms): void 
 
 export function createCoatLayer(): CoatLayer {
   let eased = NO_COAT;
+  let soak = 0;
   lay(eased);
   return {
     get now() {
@@ -34,6 +36,9 @@ export function createCoatLayer(): CoatLayer {
       const span = enclosed ? COAT_EASE.roofed : COAT_EASE.realm;
       eased = dt >= 1e9 ? want : easeCoat(eased, want, Math.min(1, dt / span));
       lay(eased);
+      const damp = enclosed ? 0 : (MATERIAL.soak[region ?? ''] ?? 0); // 2026-12-12: and its standing damp, eased as the coat is (shaders/material.ts)
+      soak = dt >= 1e9 ? damp : soak + (damp - soak) * Math.min(1, dt / span);
+      worldUniforms.uSoak.value = soak;
     },
   };
 }

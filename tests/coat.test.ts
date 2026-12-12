@@ -79,9 +79,9 @@ describe('the layer that lays it', () => {
     layer.update('mountains', false, 1e9);
     expect(worldUniforms.uCoatA.value.w).toBe(1);
     expect(worldUniforms.uCoatCol.value.x).toBeCloseTo(COATS.mountains.cap![0], 6);
-    layer.update('hub', false, 1 / 60);
+    layer.update('providence', false, 1 / 60); // (a realm with no coat: Miskatonic wears its fallen leaves since 2026-12-12)
     expect(layer.now.amount).toBeGreaterThan(0.95); // (a frame later it has barely begun to go)
-    expect(settle(layer, 'hub', false, COAT_EASE.realm * 3).amount).toBeLessThan(0.05);
+    expect(settle(layer, 'providence', false, COAT_EASE.realm * 3).amount).toBeLessThan(0.05);
     layer.update('innsmouth', false, 1e9);
     expect(worldUniforms.uCoatLine.value.x).toBeCloseTo(coatOf('innsmouth').line, 6);
     expect(settle(layer, 'innsmouth', true, COAT_EASE.roofed * 6).amount).toBeLessThan(0.05);

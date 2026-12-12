@@ -41,6 +41,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/weatherSkins.ts', decl: 'SKINS', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'STREAKS', shape: 'properties', keep: regions },
   { file: 'src/data/coats.ts', decl: 'COATS', shape: 'properties', keep: regions },
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['roads'], shape: 'properties', keep: regions }, // (2026-12-12: each realm's road wear and standing damp)
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['soak'], shape: 'properties', keep: regions },
   { file: 'src/data/coldBreath.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
