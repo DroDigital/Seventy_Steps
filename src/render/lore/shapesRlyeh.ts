@@ -103,7 +103,7 @@ export const door: ShapeFn = (p) => {
   still.push(wrongBlock(open * 2 + 1, sill, D * 2, 0, 0, 0, scaleRgb(c, 0.66), { cell: 4 }), tint(tileUv(new THREE.BoxGeometry(open * 2 + 0.6, H - lintel - sill + 0.4, 0.3).translate(0, sill + (H - lintel - sill) / 2, -D * 0.72), 1, 1), DARK));
   // the green light in the seams: down either side of the leaf and across its head, behind its face
   for (const e of [-1, 1]) glow.push(tint(tileUv(new THREE.BoxGeometry(0.34, H - lintel - sill, 0.2).translate(e * (open - 0.12), sill + (H - lintel - sill) / 2, -D * 0.2), 1, 1), SLIME));
-  glow.push(tint(tileUv(new THREE.BoxGeometry(open * 2, 0.5, 0.2).translate(0, H - lintel - 0.3, -D * 0.5), 1, 1), scaleRgb(SLIME, 0.8)));
+  glow.push(tint(tileUv(new THREE.BoxGeometry(open * 2, 0.9, 0.2).translate(0, H - lintel - 0.5, -D * 0.5), 1, 1), scaleRgb(ANOMALY.green, 0.85))); // the gap where the leaf gives inward at its head: the brightest of the green, what reads of the door across the lagoon
 
   // the leaf, in its own frame (its foot's hinge on the origin), then given inward at the top
   const [lw, lh, lt] = [open * 2 - 0.5, H - lintel - sill - 0.5, Math.min(1.4, D * 0.5)];
