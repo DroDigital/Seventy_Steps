@@ -6,7 +6,9 @@
  */
 
 import { AK_SHAPES } from './shapesAkeley';
+import { AR_SHAPES } from './shapesArchives';
+import { EC_SHAPES } from './shapesElderCity';
 import { SW_SHAPES } from './shapesStarryWisdom';
 import type { ShapeFn } from './types';
 
-export const SHAPES: Readonly<Record<string, ShapeFn>> = { ...SW_SHAPES, ...AK_SHAPES };
+export const SHAPES: Readonly<Record<string, ShapeFn>> = { ...SW_SHAPES, ...AK_SHAPES, ...EC_SHAPES, ...AR_SHAPES };

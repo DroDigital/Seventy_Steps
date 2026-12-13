@@ -106,28 +106,40 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('bench', at(0.93, 250, { face: 'in' }), { size: 1.2 }),
     ],
   },
-  // The Old Ones' city under the ice: columns of a cut that is no one's, obelisks, ring-statues, hexagonal pedestals with a pale glow.
+  // The Elder Things' dead city ("At the Mountains of Madness"), the hall the tunnel comes up into from the sunless sea: the black mouth
+  // of the tunnel; a terraced cone of the city's where the hall's cone stood; the broken feet of its five-pointed towers round the walls
+  // (the city rises whole over them, render/lore/roomsElderCity.ts); the headless Elder Things the shoggoth left in its slime by the
+  // tunnel, slabs of the bas-reliefs fallen, the black growth of the cold.
   shoggoth: {
     puts: [
       put('kc_gate_rock', at(0.57, 90, { face: 'wall' }), { heart: true, size: 0.95, tint: [0.14, 0.14, 0.18], keep: 0 }), // the black tunnel mouth (round 79: Kenney's Modular Cave Kit, CC0)
-      put('yh_coral_c', at(0.89, 60, { mirror: true, face: 'free' }), { size: 2.3, tint: [0.18, 0.18, 0.22], keep: 0.1 }), // black growths of the city's cold (round 79)
-      put('yh_coral_a', scatter(2, [0.86, 1], { arc: [60, 300], face: 'free' }), { size: [2, 2.5], tint: [0.18, 0.18, 0.22], keep: 0.1 }),
-      put('column', ring(0.95, 6, { arc: [50, 310] }), { size: 0.8 }),
-      put('statue_obelisk', at(0.95, 130, { face: 'front' }), { size: 0.8 }),
-      put('statue_ring', ring(0.9, 4, { arc: [80, 280], face: 'in' }), { size: 1.3 }),
-      put('hexped', scatter(5, [0.82, 0.96], { face: 'free' }), { size: 1.3, glow: 'purple' }),
-      put('rocks_tall', scatter(3, [0.9, 1.15], { arc: [70, 290] }), { size: 0.6 }),
+      put('ec_cone', at(0.88, 160, { face: 'in' }), { join: true }), // two terraced cones of the city's beyond the hall's own
+      put('ec_cone', at(0.88, 200, { face: 'in' }), { join: true }),
+      put('ec_body', at(0.87, 65, { face: 'free' }), { join: true }),
+      put('ec_body', at(0.87, 115, { face: 'free' }), { join: true }),
+      put('ec_tower', ring(0.88, 6, { arc: [30, 330], face: 'in' }), { size: 0.85, join: true }),
+      put('ec_slab', at(0.87, 135, { face: 'in' }), { join: true }),
+      put('ec_slab', at(0.87, 225, { face: 'in' }), { join: true }),
+      put('yh_coral_c', at(0.89, 300, { face: 'free' }), { size: 2.3, tint: [0.18, 0.18, 0.22], keep: 0.1 }), // black growths of the city's cold (round 79)
+      put('yh_coral_a', scatter(2, [0.86, 1], { arc: [200, 340], face: 'free' }), { size: [2, 2.5], tint: [0.18, 0.18, 0.22], keep: 0.1 }),
     ],
   },
-  // The Elder Things' vault: fallen fragments of a star's stone, pedestals, ring-statues and columns broken before their time.
+  // The Great Race's vault over the deep where the flying polyps were shut ("The Shadow Out of Time"): two great trap-doors sealed with their
+  // bands either side of the hall's block, two lesser ones; stacks of the record cases, the reading-pedestals of the race's height, blocks of
+  // the curved-topped masonry fallen; the bronze resonator. The walls are their courses of blocks with the cases in them (render/lore/roomsArchives.ts).
   flying_polyp: {
     puts: [
+      put('ar_trap', at(0.7, 150, { face: 'in' }), { size: 1.4 }), // the great ones, either side of the hall's block; walked over, flush
+      put('ar_trap', at(0.7, 210, { face: 'in' }), { size: 1.4 }),
+      put('ar_trap', at(0.42, 90, { face: 'in' }), { size: 1.1 }),
+      put('ar_trap', at(0.42, 270, { face: 'in' }), { size: 1.1 }),
       put('uv_armillary', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.4, tint: [0.6, 0.45, 0.28], keep: 0.3 }), // a resonator of the Great Race's bronze (round 79: KRei's, CC BY)
-      put('bookcase', ring(0.97, 5, { arc: [60, 300], face: 'in' }), { size: 1.4, tint: [0.34, 0.36, 0.42] }), // their record cases, remade from shelves (built: render/setShapesBooks.ts)
-      put('meteor', ring(0.9, 4, { arc: [70, 290], jitter: 10 }), { size: [0.8, 1.2], glow: 'purple' }),
-      put('hexped', ring(0.95, 5, { arc: [50, 310] }), { size: 1.2, glow: 'purple' }),
-      put('statue_ring', at(0.94, 180, { face: 'in' }), { size: 1.3 }),
-      put('column', scatter(4, [0.88, 0.99], { arc: [60, 300] }), { size: [0.6, 0.85] }),
+      put('ar_case', ring(0.87, 10, { arc: [40, 320], face: 'in' }), { join: true }),
+      put('ar_lectern', at(0.86, 60, { face: 'in' }), {}),
+      put('ar_lectern', at(0.86, 300, { face: 'in' }), {}),
+      put('ar_block', at(0.88, 120, { face: 'free' }), { join: true }),
+      put('ar_block', at(0.88, 240, { face: 'free' }), { join: true }),
     ],
   },
+
 };

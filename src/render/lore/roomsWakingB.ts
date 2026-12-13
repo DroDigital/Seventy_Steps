@@ -5,6 +5,8 @@
 
 import type { RoomOwnFn } from '../roomOwn';
 import { AK_ROOMS } from './roomsAkeley';
+import { AR_ROOMS } from './roomsArchives';
+import { EC_ROOMS } from './roomsElderCity';
 import { SW_ROOMS } from './roomsStarryWisdom';
 
-export const ROOMS: Readonly<Record<string, RoomOwnFn>> = { ...SW_ROOMS, ...AK_ROOMS };
+export const ROOMS: Readonly<Record<string, RoomOwnFn>> = { ...SW_ROOMS, ...AK_ROOMS, ...EC_ROOMS, ...AR_ROOMS };

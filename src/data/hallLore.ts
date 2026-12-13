@@ -80,13 +80,13 @@ export const EARTH_LORE: Readonly<Record<string, HallLore>> = {
   // The Elder Things' city below, where the shoggoth was left: five pillars of their five-lobed kind.
   shoggoth: {
     pillars: 'five', pillar: 'fivefold', glow: [0.52, 0.78, 0.44],
-    walls: [{ what: 'slab', on: 'sides', every: 2 }],
+    walls: [], // (2026-12-12: its walls are the city's bands of carving, render/lore/roomsElderCity.ts)
     roof: [],
   },
   // The Great Race's sealed vault over the deep where the polyps were shut: the record cases on every wall.
   flying_polyp: {
     pillars: 'ring', pillar: 'basalt', glow: [0.55, 0.62, 0.72],
-    walls: [{ what: 'cases', on: 'all' }],
+    walls: [], // (2026-12-12: the record cases stand in the walls' curved-topped blocks, render/lore/roomsArchives.ts)
     roof: ['dome'],
   },
   // N'kai, lightless, under Tsathoggua's onyx.

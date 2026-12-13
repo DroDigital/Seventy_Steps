@@ -35,4 +35,25 @@ export const AIR: Readonly<Record<string, readonly RoomAir[]>> = {
   ...Object.fromEntries(['tunnel', 'gallery', 'span', 'vault', 'outpost', 'cylinders', 'hangar'].map((r) => [`akeley/${r}`, [
     { y: [0.2, 2.4], rate: 1.4, life: [7, 12], size: [0.03, 0.06], colour: [0.78, 0.6, 0.56], alpha: 0.45, rise: 0.06, drift: 0.05, shape: 'spark' }, // the pink spores of their growth
   ] satisfies RoomAir[]])),
+  // "At the Mountains of Madness": the open city under the polar sky: ice crystals on the wind, a breath of the cold off the stone.
+  elder_city: [
+    { y: [0.5, 9], rate: 1.6, life: [5, 9], size: [0.03, 0.06], colour: [0.86, 0.9, 0.96], alpha: 0.6, rise: -0.25, drift: 0.4, flow: { x: 0.5, z: 0.2 }, shape: 'spark' }, // diamond dust
+    { y: [0.1, 0.8], rate: 0.25, life: [6, 10], size: [1.2, 2.2], grow: 1.3, colour: [0.6, 0.66, 0.74], alpha: 0.06, drift: 0.2, flow: { x: 0.3, z: 0.1 }, shape: 'wisp', kinds: ['hall', 'pit'] }, // the cold lying on the floor
+  ],
+  'elder_city/abyss': [
+    { y: [0.5, 9], rate: 1.2, life: [5, 9], size: [0.03, 0.06], colour: [0.86, 0.9, 0.96], alpha: 0.6, rise: -0.25, drift: 0.4, flow: { x: 0.5, z: 0.2 }, shape: 'spark' },
+    { at: [13, 0], r: 2.2, y: [0.2, 3], rate: 0.6, life: [5, 9], size: [1.4, 2.4], grow: 1.5, colour: [0.22, 0.24, 0.27], alpha: 0.1, rise: 0.12, drift: 0.1, flow: { x: -0.35, z: 0 }, shape: 'wisp', reach: 50 }, // the reek out of the tunnel from the sunless sea
+    { at: [8, 1.5], r: 3, y: [0.03, 0.1], rate: 0.4, life: [1.5, 3], size: [0.04, 0.09], colour: [0.08, 0.09, 0.1], alpha: 0.7, rise: 0.04, drift: 0.01, shape: 'bubble' }, // the slime's bubbles
+  ],
+  // "The Shadow Out of Time": the dry dust of the archives, and the wind up out of the sealed trap-doors.
+  archives: [dust(1, [0.6, 0.58, 0.54])],
+  'archives/trapdoor': [
+    dust(0.8, [0.6, 0.58, 0.54]),
+    { r: 2.3, y: [0.9, 1.4], rate: 3, life: [2, 3.5], size: [0.03, 0.05], colour: [0.62, 0.6, 0.56], alpha: 0.5, rise: 1.4, drift: 0.5, shape: 'streak', reach: 40 }, // dust driven up out of the shaft by the wind below
+  ],
+  'archives/vault': [
+    dust(0.8, [0.6, 0.58, 0.54]),
+    { at: [0, 13.8], r: 2.6, y: [0.1, 0.4], rate: 2.5, life: [2, 4], size: [0.03, 0.05], colour: [0.62, 0.6, 0.56], alpha: 0.45, rise: 0.9, drift: 0.6, shape: 'streak', reach: 50 }, // grit whirled up off the great trap-door's seams
+    { at: [0, 13.8], r: 3, y: [0.2, 1.2], rate: 0.5, life: [4, 7], size: [1, 2], grow: 1.5, colour: [0.4, 0.42, 0.46], alpha: 0.07, rise: 0.4, drift: 0.3, shape: 'wisp' }, // the air it breathes
+  ],
 };

@@ -98,4 +98,25 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   'akeley/vault': {
     puts: [put('ak_shelf', wall(0.95, 3.4, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ak_machine', 1)],
   },
+  // The Elder Things' city ("At the Mountains of Madness", 2026-12-12): their five-pointed tables in the plaza and the observatory, slabs
+  // of the bas-reliefs fallen in the murals' room, the dead the shoggoth left in the sketches' room.
+  'elder_city/plaza': {
+    puts: [...corners('ec_table', 1), put('ec_slab', wall(0.95, 3.4, { walls: [90, 270], face: 'wall' }), { hung: true, join: true })],
+  },
+  'elder_city/observatory': {
+    puts: [put('ec_slab', wall(0.95, 3.2, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ec_table', 1)],
+  },
+  'elder_city/murals': {
+    puts: [put('ec_slab', wall(0.95, 3.2, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ec_table', 1)],
+  },
+  'elder_city/sketches': {
+    puts: [put('ec_slab', wall(0.95, 3.2, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ec_body', 1), ...corners('ec_table', 1)],
+  },
+  // The Great Race's archives ("The Shadow Out of Time", 2026-12-12): stacks of the cases, a reading-pedestal, a fallen block.
+  'archives/machines': {
+    puts: [put('ar_case', wall(0.95, 2.4, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ar_case', 1), ...corners('ar_block', 1)],
+  },
+  'archives/earth_race': {
+    puts: [put('ar_case', wall(0.95, 4.8, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ar_case', 1), ...corners('ar_lectern', 1)],
+  },
 };
