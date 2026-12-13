@@ -87,6 +87,13 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   for (const [a, cc, id, s] of SUNK) c.add(id, a, cc, { ...GREY, dye: glyph, y: bedY - (id === 'px_monolith' ? 0.35 : 0.2), s, turn: (a * 37 + cc * 11) % 360 });
   for (let i = 0; i < 22; i++) c.add('nt_lily', -34 - ((i * 7) % 41), -26 + ((i * 17) % 53), { y: surfY + 0.05, keep: 0.5, tint: [0.2, 0.34, 0.3], jitter: 0.5, s: 1.2 + (i % 3) * 0.3, walk: true, face: 'front', turn: i * 53 });
 
+  // the beings of Ib (2026-12-12, render/lore/shapesIb.ts): "green voiceless things with bulging eyes, pouting, flabby lips, and curious ears", standing to the thigh in the still water
+  // where Ib was, each swaying or turning slowly where it stands, a golden platter set with rubies and diamonds in its paws and an uncouth flame in it; three of the flames light the water
+  const BEINGS: readonly (readonly [number, number])[] = [[-38.5, -17], [-42.5, -11.5], [-39.5, -1.5], [-42, 4.5], [-40, 12.5], [-38.5, 21], [-47.5, -8], [-51.5, -2], [-46.5, 25]];
+  for (const [i, [a, cc]] of BEINGS.entries()) c.built('ib_being', a, cc, { y: bedY, face: 'in', turn: (i % 3 - 1) * 14, s: 1.2 + (i % 4) * 0.06, v: i % 2, glow: 'green', ...(i % 3 === 1 && { lit: 'torch' as const }) });
+  // the altar of chrysolite on which the sign of DOOM was written, brought down to Sarnath's sea-wall over the far shore: its stone alight and turning over the water
+  c.built('ib_doom', -B + 3.2, 0, { face: 'front', s: 2.0, ground: true });
+
   // the rushes: reeds and bushes all round the lake's bank, thicker toward the sea-wall, grounded to the sloping shore
   const mid = [-55, 0] as const;
   LAKE.pts.forEach(([a, cc], i) => {
