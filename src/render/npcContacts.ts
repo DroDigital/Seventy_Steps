@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { TIMING as T } from '../data/actBeats';
 import type { ActKind } from '../data/npcActs';
 import type { Figure } from './figures';
+import type { Ground } from './gait';
 import { actProps } from './npcProps';
 
 type Side = 'R' | 'L';
@@ -82,6 +83,65 @@ function knuckles(f: Figure, side: Side) {
   return point;
 }
 
+/** These objects stay in the hand between acts, too. Counter-rotate the case
+ * against the swinging forearm and let the staff tip follow the floor as the
+ * left hand travels behind the back. Coordinates are relative to the root. */
+export function carryBaggage(f: Figure, t: number, stride: number, speed: number, k: number, ground?: Ground) {
+  const { bag, staff, cane } = f.loose ?? {};
+  if (!f.skin?.hands || !(bag || staff || cane)) return;
+  const world = f.torso.quaternion.clone().invert().multiply(f.body.quaternion.clone().invert());
+  const sway = Math.sin(stride - 0.48) * Math.min(speed / 2, 1) * (1 - k);
+  const floor = (x: number, z: number) => {
+    const s = f.root.scale;
+    return (ground?.(x * s.x, z * s.z) ?? 0) / s.y;
+  };
+  if (bag) {
+    const swing = 0.14 * sway + 0.018 * Math.sin(t * 1.7);
+    gripWhileCarrying(f, 'L', 0.36, k);
+    mount(f, bag, v(), world.clone().multiply(rotation(swing, Math.PI / 2, 0.04)));
+  }
+  if (staff) {
+    gripWhileCarrying(f, 'L', 0.21, k);
+    const at = knuckles(f, 'L').applyQuaternion(world.clone().invert()).add(f.body.position);
+    // Keep the tip outside the robe while the hand swings around the hip.
+    const roll = THREE.MathUtils.lerp(-1.08, 1.32, k);
+    const direction = v();
+    const length = 0.95 * 0.985;
+    for (let i = 0; i < (ground ? 3 : 1); i++) {
+      const y = at.y - floor(at.x - length * direction.x, at.z - length * direction.z);
+      const vertical = THREE.MathUtils.clamp((y - 0.006) / length, 0, 1);
+      const spread = Math.sqrt(1 - vertical * vertical);
+      direction.set(spread * Math.sin(roll), vertical, spread * Math.cos(roll));
+    }
+    mount(f, staff, v(), world.clone().multiply(new THREE.Quaternion().setFromUnitVectors(up, direction)));
+  }
+  if (cane) {
+    gripWhileCarrying(f, 'R', 0.23, k);
+    const carry = rotation(0.18 * sway, 0, -0.07);
+    carry.premultiply(world);
+    if (k > 0) {
+      const turn = f.armR.quaternion.clone().multiply(f.elbowR.quaternion).multiply(f.handR.quaternion).multiply(cane.quaternion);
+      carry.slerp(turn, k);
+    }
+    // Account for the height change under the actual ferrule after the body
+    // has settled. Use the same handle position when the length is adjusted.
+    const toRoot = world.clone().invert();
+    const at = knuckles(f, 'R').applyQuaternion(toRoot).add(f.body.position);
+    const shaft = up.clone().applyQuaternion(carry).applyQuaternion(toRoot);
+    const foot = at.clone().addScaledVector(shaft, -0.825 * cane.scale.y);
+    const error = floor(foot.x, foot.z) - foot.y;
+    if (shaft.y > 0.5 && error > 0) {
+      cane.scale.y = Math.max(0.82, cane.scale.y - error / (0.825 * shaft.y));
+    }
+    mount(f, cane, v(0, -0.062 * cane.scale.y, 0), carry);
+  }
+}
+
+function gripWhileCarrying(f: Figure, side: Side, curl: number, k: number) {
+  const hand = f.skin!.hands![side];
+  hand.curl = THREE.MathUtils.lerp(curl, hand.curl, k);
+}
+
 function span(mesh: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
   const direction = b.clone().sub(a);
   mesh.position.copy(a).lerp(b, 0.5);
@@ -105,7 +165,9 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
     case 'read': {
       const [period, start, duration] = T.read.turn;
       const progress = THREE.MathUtils.smoothstep(((t % period) + period) % period, start, start + duration);
-      const turn = pulse(t, ...T.read.turn);
+      // The left hand arrives before the leaf lifts and releases it after
+      // it lies flat. Only the paper uses the original page-turn window.
+      const turn = pulse(t, period, start - 0.53, duration + 1.06, 0.53);
       const book = rotation(1.02 + 0.025 * Math.sin(t * 1.7)).multiply(rotation(0, Math.PI));
       const center = v(0, 0.381, 0.382);
       const edge = (x: number, y: number, z: number) => v(x, y, z).applyQuaternion(book).add(center);
@@ -114,9 +176,9 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
       // A single leaf hinges at the spine. Hide its reset between turns.
       const angle = -0.29 - progress * (Math.PI - 0.58);
       leaf!.rotation.y = angle;
-      leaf!.visible = turn > 0;
+      leaf!.visible = progress > 0 && progress < 1;
       left(
-        edge(-0.116, -0.032, 0.021).lerp(edge(0.097 * Math.cos(angle), 0.031, 0.033 - 0.097 * Math.sin(angle)), turn),
+        edge(-0.116, -0.032, 0.021).lerp(edge(0.097 * Math.cos(angle), 0.031, 0.025 - 0.097 * Math.sin(angle)), turn),
         -0.2 - 0.28 * turn,
         along(book),
         turn * 0.75,
@@ -151,7 +213,7 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
         along(pipe, v(0, 0, 1)),
       );
       for (const mesh of held) grip(mesh, v(0, 0, 0.106), pipe);
-      if (kind === 'lounge') left(v(-0.098, 0.298, 0.205));
+      if (kind === 'lounge') left(ground(v(0.341, 0.844, -0.13)), 0.36, along(world, v(0, 0, 1)));
       else left(pelvis(v(0.164, 0.184, 0.314)));
       break;
     }
@@ -160,7 +222,7 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
       // The open rim goes to the lips. The bottle swings out as the head tips back.
       const bottle = world.clone().multiply(rotation(-1.57 - 1.73 * sip, 0.28 * sip));
       const hand = face(v(-0.009, 0.097, 0.166)).sub(v(0, 0, 0.154).applyQuaternion(bottle));
-      right(v(-0.208, 0.24, 0.397).lerp(hand, sip), -0.24, along(bottle, v(0, 0, 1)));
+      right(pelvis(v(-0.276, 0.205, 0.371)).lerp(hand, sip), -0.24, along(bottle, v(0, 0, 1)));
       grip(held[0], v(0, 0, 0.11), bottle);
       if (f.loose?.pipe) f.loose.pipe.visible = false;
       left(pelvis(v(0.18, 0.196, 0.323)));
@@ -174,13 +236,13 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
         .slerp(rotation(0, Math.PI / 2), listen);
       right(
         v(-0.083, 0.388, 0.362)
-          .lerp(face(v(-0.136, 0.16, 0.021)), listen)
+          .lerp(face(v(-0.156, 0.151, 0.013)), listen)
           .lerp(v(-0.202, 0.184, 0.128), away),
         -0.24,
         along(clock),
       );
-      grip(held[0], v(0, -0.002, -0.009), clock);
-      left(v(0.27, -0.145, 0), 0.24, v(1, 0, 0));
+      grip(held[0], v(0, -0.033, 0.025), clock);
+      left(ground(v(0.333, 0.854, 0.079)), 0.36, along(world, v(0, 0, 1)));
       break;
     }
     case 'map': {
@@ -213,9 +275,10 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
     case 'polish': {
       const rest = pulse(t, ...T.polish.rest);
       const rub = (1 - rest) * Math.sin(t * T.polish.rub);
-      lap!.position.set(0, 0.149, 0.322);
-      right(pelvis(v(-0.134 + 0.166 * rub, 0.188 + 0.032 * rest, 0.321)), 0.03 + 0.1 * rub, pelvis(v(1, 0, 0)));
-      left(pelvis(v(0.219, 0.185, 0.326)), -0.24, pelvis(v(1, 0, 0)));
+      right(pelvis(v(-0.134 + 0.166 * rub, 0.215 + 0.032 * rest, 0.321)), 0.03 + 0.1 * rub, pelvis(v(1, 0, 0)));
+      left(pelvis(v(0.219, 0.173, 0.326)), -0.24, pelvis(v(1, 0, 0)));
+      // Carry the piece down with the supporting hand as he takes his seat.
+      lap!.position.copy(knuckles(f, 'L')).applyQuaternion(f.torso.quaternion).sub(v(0.219, 0.024, 0.004));
       grip(held[0], v(0, -0.006, 0.032), f.torso.quaternion.clone().invert());
       break;
     }
@@ -230,14 +293,16 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
       );
       const r = knuckles(f, 'R'),
         l = knuckles(f, 'L');
-      lap!.position.set(0, 0.145, 0.286);
-      span(line![0], pelvis(v(-0.088, 0.165, 0.29)), r);
+      // Hold the coil between the hands until it can rest on the knees.
+      lap!.position.copy(l).lerp(r, 0.5).applyQuaternion(f.torso.quaternion)
+        .add(v(0, -0.051, 0.025)).lerp(v(0, 0.145, 0.286), k);
+      span(line![0], pelvis(v(-0.087, 0.026, 0).add(lap!.position)), r);
       span(line![1], r, l);
-      span(line![2], l, pelvis(v(0.096, 0.165, 0.29)));
+      span(line![2], l, pelvis(v(0.087, 0.026, 0).add(lap!.position)));
       break;
     }
     case 'gaze':
-      left(v(0.109, 0.003, -0.226), 0.08, v(0.286, 0.957, 0.037));
+      left(v(0.109 + 0.16 * (1 - k), 0.003, -0.226), 0.21, v(0.286, 0.957, 0.037));
       right(v(0.021, 0.052, -0.212), -0.18);
       break;
     case 'lean':
@@ -247,7 +312,7 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
       if (!cane) break;
       const tap = kind === 'lean' ? 0.018 * pulse(t, ...T.lean.tap) * (0.5 + 0.5 * Math.sin(30 * t)) : 0;
       const seated = kind === 'brood';
-      const center = seated ? v(-0.259, 0.547, 0.315) : kind === 'lean' ? v(-0.046, 0.939 + tap, 0.297) : v(-0.317, 0.888, 0.133);
+      const center = seated ? v(-0.286, 0.652, 0.328) : kind === 'lean' ? v(-0.046, 0.939 + tap, 0.297) : v(-0.317, 0.888, 0.133);
       const tilt = seated ? -Math.acos(center.y / 0.825) : 0;
       const length = seated ? 1 : (center.y - tap) / 0.825;
       right(ground(center.clone()), 0.21, along(world, v(1, 0, 0)));

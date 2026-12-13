@@ -3,11 +3,25 @@
  * segment lengths. World-space drag and gravity act on the moving rest pose. */
 import * as THREE from 'three';
 import type { Figure } from './figures';
+import { COAT_FOLDS } from './coatFolds';
 
 const { clamp } = THREE.MathUtils;
 const v = () => new THREE.Vector3();
 const spring = () => ({ angle: 0, speed: 0 });
 type Spring = ReturnType<typeof spring>;
+
+// Bilinear lookup of the NeDO equilibrium for one fold. The same trained
+// optimizer serves all four panels, mirrored into their own outward frames.
+export function coatFold(load: number, intrusion: number, link: 0 | 1) {
+  const x = clamp((load + 20) / 4, 0, 13);
+  const y = clamp(intrusion / 0.02, 0, 2);
+  const i = Math.min(12, Math.floor(x)), j = Math.min(1, Math.floor(y));
+  const k = 2 * i + link;
+  const a = COAT_FOLDS[j], b = COAT_FOLDS[j + 1];
+  const lo = a[k] + (x - i) * (a[k + 2] - a[k]);
+  const hi = b[k] + (x - i) * (b[k + 2] - b[k]);
+  return (lo + (y - j) * (hi - lo)) * 1e-6;
+}
 
 function integrate(s: Spring, torque: number, stiffness: number, damping: number, min: number, max: number, h: number) {
   s.speed += (torque - stiffness * s.angle - damping * s.speed) * h;
@@ -28,6 +42,7 @@ export function createPlayerCloth(f: Figure) {
       const upper = bone(name);
       return {
         parent: f.skirt[i],
+        leg: i ? f.legL : f.legR,
         upper,
         hem: bone(name + 'Hem'),
         side: i ? 1 : -1,
@@ -87,12 +102,19 @@ export function createPlayerCloth(f: Figure) {
       if (!sheltered) drive.x += 0.52 * Math.sin(2.3 * time + front * 0.4) + 0.24 * Math.sin(4.1 * time + side);
       // Limit inward travel against the thigh. Opposite panels may flare out
       // farther, with the tip lagging the load taken by the upper fold.
-      const tx = clamp(drive.z * front, -20, 32);
+      // Measure the thigh in the animated coat frame. The layer over a
+      // raised leg lifts at the knee while the hem can still hang down.
+      const offset = arm.set(0, -0.27, 0).applyQuaternion(panel.leg.quaternion)
+        .add(panel.leg.position).applyQuaternion(inverse.copy(parent.quaternion).invert());
+      const intrusion = clamp(front * offset.z, 0, 0.04);
+      const tx = drive.z * front;
+      const fold = coatFold(tx, intrusion, 0);
+      const tip = coatFold(tx, intrusion, 1);
       const tz = clamp(drive.x * side, -20, 26);
       for (let i = 0; i < steps; i++) {
-        integrate(x, tx * 2.7, 315, 22, -0.052, 0.32, h);
+        integrate(x, 315 * fold, 315, 24, -0.055, 0.36, h);
         integrate(z, tz * 2.2, 360, 24, -0.05, 0.17, h);
-        integrate(tipX, tx * 1.65 + 44 * x.angle - 2.4 * x.speed, 156, 13, -0.062, 0.38, h);
+        integrate(tipX, 156 * tip + 36 * x.angle - 2.4 * x.speed, 156, 14, -0.12, 0.38, h);
         integrate(tipZ, tz * 1.4 + 30 * z.angle - 2 * z.speed, 195, 15, -0.065, 0.19, h);
       }
       upper.rotation.set(-front * x.angle, 0, side * z.angle);

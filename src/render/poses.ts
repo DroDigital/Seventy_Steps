@@ -18,6 +18,7 @@ import { playerMove, playerStride, poseFlash } from './playerPose';
 import { travel } from './playerStep';
 import { restHands } from './figureGrip';
 import { actPose } from './npcActs';
+import { carryBaggage } from './npcContacts';
 import { showProps } from './npcProps';
 import { swing } from './swings';
 import { poseEcho } from './echoPose';
@@ -405,4 +406,8 @@ export function pose(f: Figure, p: PoseInput): void {
   }
   if (kneeling) settleKneeling(f, p.ground, p.kneel!); // (a move in the hands of the clip keeps its own feet, kneel or none)
   else if (!clipped || !p.speed || (p.move && !d?.walk)) settle(f, p.ground, !clipped); // a clip keeps its own feet
+  if (f.loose) {
+    const k = p.act && (!p.move || !d) && p.act.k > 0.02 ? ease(p.act.k) : 0;
+    carryBaggage(f, p.time, p.stride, p.speed, k, p.ground);
+  }
 }

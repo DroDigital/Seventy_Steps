@@ -6,7 +6,7 @@ import { PLAYER_CLIPS } from '../src/data/player/playerClips';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
-import { createPlayerCloth } from '../src/render/playerCloth';
+import { coatFold, createPlayerCloth } from '../src/render/playerCloth';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
 import { armedMoves } from '../src/data/weapons';
@@ -81,6 +81,26 @@ describe('investigator locomotion', () => {
 });
 
 describe('coat and upper-body deformation', () => {
+  it('samples the NeDO response continuously and lifts the front fold over a bent thigh', () => {
+    for (const link of [0, 1] as const) {
+      expect(coatFold(0, 0, link)).toBe(0);
+      expect(coatFold(90, 0.2, link)).toBe(coatFold(32, 0.04, link));
+      for (let load = -20; load <= 32; load += 4) {
+        for (const knee of [0, 0.02, 0.04]) {
+          const a = coatFold(load - 1e-5, knee - 1e-7, link);
+          const b = coatFold(load + 1e-5, knee + 1e-7, link);
+          expect(Math.abs(a - b)).toBeLessThan(0.00001);
+        }
+      }
+    }
+    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    f.legR.rotation.x = -0.3;
+    for (let i = 0; i < 90; i++) step(i / 60, false, true);
+    expect(bone(f, 'coatFrontR').rotation.x).toBeLessThan(-0.1);
+    expect(Math.abs(bone(f, 'coatBackR').rotation.x)).toBeLessThan(0.001);
+    expect(Math.abs(bone(f, 'coatFrontL').rotation.x)).toBeLessThan(0.001);
+  });
+
   it('moves the hem on all levels without altering any original joint, including through rolls', () => {
     const f = buildFigure('player'),
       skin = f.skin!;

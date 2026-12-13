@@ -74,6 +74,8 @@ export interface Figure {
 /** What a person has on a joint of its own (round 83): hung from `group`'s pivot; `k` is how freely a hat sits; `wares`, what a merchant shows while any is left. */
 export interface Loose {
   cane?: THREE.Object3D;
+  bag?: THREE.Object3D;
+  staff?: THREE.Object3D;
   pipe?: THREE.Object3D;
   hat?: { group: THREE.Group; k: number };
   shawl?: THREE.Group;

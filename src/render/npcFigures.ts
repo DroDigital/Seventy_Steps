@@ -250,9 +250,10 @@ export function npcFigure(id: string): Figure {
   if (skin.fitted) {
     // These props used to be triangles in the old torso and head. Keep their attachment frames.
     const carried: THREE.BufferGeometry[] = [];
-    if (has('bag') || has('satchel')) carried.push(bag(has('bag')));
+    if (has('bag')) loose.bag = hung(f, f.handL, bag(true), 'cloth');
+    if (has('satchel')) carried.push(bag(false));
     if (has('flask')) carried.push(beltFlask());
-    if (has('staff')) carried.push(staff());
+    if (has('staff')) loose.staff = hung(f, f.handL, staff(), 'cloth');
     if (carried.length) hung(f, f.torso, mergeGeometries(carried), 'cloth');
     if (who.pipeAt) loose.pipe = hung(f, f.head, mouthPipe(...who.pipeAt), 'cloth');
     loose.eyes.visible = false; // the new face already has eyes

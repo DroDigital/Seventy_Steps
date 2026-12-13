@@ -13,11 +13,11 @@ The links give the literary passages, design choices, body prompts, Studio IDs a
 | [Investigator](figure_models/investigator.md) | 1 | 8,096 / 4,096 / 1,796 | 9,912 | Original glove meshes, separate grips for different items, bottle rim follows lips, fingers release the flask at the clip cue |
 | [Wingate Peaslee](figure_models/peaslee.md) | 2 | 5,346 / 2,646 / 1,196 | 8,976 | Right hand supports the bound book, left follows the turning leaf. Upholstered armchair, side table, stacked books, cup and saucer |
 | [Walter Gilman](figure_models/gilman.md) | 2 | 7,196 / 3,496 / 1,596 | 8,328 | Replacement without the unwanted loops. Pen traces the notebook, lifts during his pause and returns to the page |
-| [Francis Morgan](figure_models/morgan.md) | 2 | 7,196 / 3,496 / 1,596 | 8,542 | Pipe reaches lips on the draw. Ember and smoke follow the bowl. Crossed off hand, doctor’s bag and stock |
+| [Francis Morgan](figure_models/morgan.md) | 2 | 7,196 / 3,496 / 1,596 | 8,462 | Pipe reaches lips on the draw. Ember and smoke follow the bowl. The left hand carries the case by its handle |
 | [Kuranes](figure_models/kuranes.md) | 2 | 7,196 / 3,496 / 1,596 | 7,638 | Hands meet behind the robe around the ringed staff while his gaze wanders |
 | [Zadok Allen](figure_models/zadok.md) | 2 | 7,196 / 3,496 / 1,596 | 8,786 | Uncorked bottle tilts toward his beard. Mouth pipe put away during the drink, flask at the belt |
 | [Albert Wilmarth](figure_models/wilmarth.md) | 2 | 7,196 / 3,496 / 1,596 | 8,556 | Seated pipe draw and return, free hand rests on the knee, satchel over the coat |
-| [Marinus Willett](figure_models/willett.md) | 2 | 7,196 / 3,496 / 1,596 | 8,326 | Watch turns from an inspection to his ear. The other hand meets the bag handle |
+| [Marinus Willett](figure_models/willett.md) | 2 | 7,196 / 3,496 / 1,596 | 8,246 | Watch turns from an inspection to his ear. The other hand meets the bag handle |
 | [Curtis Whateley](figure_models/curtis.md) | 2 | 7,196 / 3,496 / 1,596 | 8,946 | Hand follows the wood on each stroke and separates during the original pause. Stump and pipe |
 | [William Dyer](figure_models/dyer.md) | 2 | 7,196 / 3,496 / 1,596 | 8,936 | Both hands support the rolled chart. The left lowers it while the right gestures |
 | [Nathaniel Wingate Peaslee](figure_models/nathaniel.md) | 2 | 7,196 / 3,496 / 1,596 | 7,522 | Hands stack over the planted cane and follow its tap |
@@ -28,11 +28,12 @@ The links give the literary passages, design choices, body prompts, Studio IDs a
 
 ## Review in motion
 
-With the Vite development server running, visit `/tools/people/review.html?live`. Choose the person, the action for the investigator, speed and camera. Choose **walk**, **run**, **sprint**, **strafe** or **retreat** and toggle **Simulate coat** to compare the moving hem with the underlying pose. The viewer simulates travel on a level floor and keeps the actor centered. Scrubbing rebuilds up to 0.65 seconds of motion history. Toggle **Carry lamp oil** to inspect the loaded or empty belt. Drag to orbit, scroll to zoom, or pause and scrub time. The tool calls the same pose, skinning, shading and equipment code as the game under neutral light. It isolates the figure from terrain, other actors, camera effects and combat reactions.
+With the Vite development server running, visit `/tools/people/review.html?live`. Select any member of the cast, including the Trader by the Lamps. Switch between near, middle and far detail without changing the framing. NPCs have their usual act, a transition into and out of the act, standing and walking. The investigator has all five equipment sets, guarding, kneeling and a close-up camera for the coat hem. Choose **walk**, **run**, **sprint**, **strafe** or **retreat** and toggle **Simulate coat** to compare the moving hem with the underlying pose. The viewer simulates travel on a level floor and keeps the actor centered. Scrubbing rebuilds up to 0.65 seconds of motion history. Toggle **Carry lamp oil** to inspect the loaded or empty belt. Drag to orbit, scroll to zoom, or pause and scrub time. The tool calls the same pose, skinning, shading and equipment code as the game under neutral light. It isolates the figure from terrain, other actors, camera effects and combat reactions.
 
 - [Investigator actions](figure_models/moves.webp) and [left glove close-ups](figure_models/gloves.webp)
 - [Holster and flash](figure_models/belt.webp) with frames 6 through 9 of the investigator’s shot
 - [Reading, writing, smoking and drinking](figure_models/reading.webp)
+- [Peaslee shifting his right boot](figure_models/shift.webp) from 14.9 to 17.4 seconds
 - [Pipe, watch, survey chart and key](figure_models/town.webp)
 - [Line, polishing cloth, whittling and seated cane](figure_models/sit.webp)
 - [Side views of the canes and staff](figure_models/sticks.webp)
@@ -40,17 +41,39 @@ With the Vite development server running, visit `/tools/people/review.html?live`
 
 ![Equipment in the figure renderer](figure_models/kit.webp)
 
+## Hands, feet and held objects
+
+A seated character lowers onto the chair, crate or stump while each knee solves for a separate boot position in front of the seat. The stoop on Zadok and Akeley comes from above the waist while seated. Morgan and the Trader plant their boots in front of the post. Their cases and Willett’s hang from the measured left palm. Kuranes carries his staff around the side of the robe to rest behind his back. The right-hand cane grips persist between acts.
+
+The ground solver ignores differences below 10 nanometres in ankle height. This keeps roundoff from flipping a forward shin behind the knee when a boot already rests on the floor. The seated test samples Peaslee’s shift for 151 frames and checks both floor contact and the distance his boot moves from one frame to the next.
+
+Peaslee reaches the edge before the leaf lifts and releases it after it settles. Johansen’s coil and Zamacona’s lap prop follow the hands as they sit down. The investigator’s left arm compensates for the difference between the animated grip and the mouth during the swallow. The label stays in the glove, with the rim touching the lips from frame 10 through 28.
+
 ## Investigator motion
 
 [Clip sampling](../src/render/playerClips.ts) uses normalized quaternion keys with sign correction and cubic interpolation between frames. The original 60 Hz cues and action durations stay in the clip data. [Foot placement](../src/render/playerStep.ts) uses the existing stride cadence to move the planted boot back at ground speed. A two-link leg solve includes the rise over the supporting boot, weight transfer, heel and toe roll, and a slope estimate. The direction comes from the actor’s displacement relative to facing. Steps shorten on the inside of a strafe to keep the ankles apart.
 
 The investigator has eleven more deformation bones beyond the 34 hand and forearm joints. One distributes torso movement through the lower back and two raise the collar with the arms. The other eight form four two-joint strips in the front and back of the coat. They inherit the animated skirt tracks and share the existing coat weights at all three distances. The [cloth simulation](../src/render/playerCloth.ts) uses damped springs with a maximum step of 1/180 second. Gravity, changes of direction, motion through the air and a slight outdoor breeze move the folds. A pause holds the cloth and a teleport clears its momentum. Each player in co-op has independent state.
 
+### Neural Deformable Optimizer
+
+[The offline bake](../tools/people/coat.py) runs the pretrained [NeDO graph optimizer](https://github.com/zhojyu/nedo/tree/8124a20d8c7964363c15894e8ec17691702f2ab3) by Jingyu Zhou and colleagues on CPU. It solves a 21-vertex proxy for a 16 × 33.5 cm strip with a fixed top row. The energy includes stretch, bending, belt restraint, gravity, applied load and contact with a thigh. Each of 42 samples retains the lowest energy reached over 600 iterations. In the reference bake the greatest change in edge length was 1.25%.
+
+The [table](../src/render/coatFolds.ts) stores the upper fold and relative hem angles. The runtime samples it by outward acceleration and the leg’s position relative to the coat. Damped springs track those angles, allowing the hem to lag and settle. Lateral sway is procedural. The game has no PyTorch, Python, checkpoint or GPU compute dependency for cloth.
+
+To regenerate the table, use Python 3.12 with PyTorch 2.9.1 CPU, PyVista 0.49.3 and VTK 9.3.1. The source project is Apache-2.0 licensed. The script checks the SHA-256 of its December 5 checkpoint. Run from the game repository.
+
+```sh
+git clone https://github.com/zhojyu/nedo.git ../nedo
+git -C ../nedo checkout 8124a20d8c7964363c15894e8ec17691702f2ab3
+python tools/people/coat.py ../nedo
+```
+
 [Motion tests](../tests/playerMotion.test.ts) check the slow walk, midstance drift, sideways steps, action cues and all three skin levels. They also check the coat through a roll, stop, pause and teleport, and compare steady motion at 30, 60 and 144 Hz.
 
 ## Production
 
-This pass targets the GitHub 3D model branch `claude/adversaries-3d-models-5p44dj` at `445804c3`. The investigator’s previous 9,916 body triangles serve as the budget for his body, lantern and belt equipment. The visible handheld mesh varies by clip. With oil, the default loadout adds 540 triangles for a visible total of 10,452. An empty oil loop saves 166 triangles. Each NPC stays under the project’s 9,000 triangle limit including active props.
+This pass targets the GitHub 3D model branch `claude/adversaries-3d-models-5p44dj` at `b28d6528`. The investigator’s previous 9,916 body triangles serve as the budget for his body, lantern and belt equipment. The visible handheld mesh varies by clip. With oil, the default loadout adds 540 triangles for a visible total of 10,452. An empty oil loop saves 166 triangles. Each NPC stays under the project’s 9,000 triangle limit including active props.
 
 [Studio sources](../tools/people/sources.json) records the version, prompt variants, generation and export tasks, selected models and SHA-256 checksums. There were 31 generations across 15 characters. The investigator had one retry and Carter had three. Johansen used his first take. The others had one retry each. Carter’s earlier outputs had multiple figures, difficult arm orientation or open hands. The first investigator was retained for his appearance. All use textured HD text-to-model with a 150,000-face source limit. Tripo supplied no skeleton or clips. The equipment is built locally from the game’s geometry tools.
 
@@ -84,7 +107,7 @@ OPENBLAS_NUM_THREADS=1 blender -b --factory-startup --threads 2 --python-exit-co
 [Figure tests](../tests/figureModels.test.ts) exercise the poses against the fallback skeleton, check original pivots and heights, verify all page and triangle limits, and check the new finger influences. The idle sweep samples at 60 Hz through entry, 24 seconds of the act and exit. It checks arm continuity, hand geometry at selected beats, equipment visibility and specific contact points. The demo has its own file checks.
 
 - Tripo fused adjoining fingers in several hands. The new joints bend the shared surface. The hands cannot spread into five fully separated digits everywhere, especially at the two lower levels. Small gaps or penetrations remain possible at narrow props, glove seams and the turning leaf.
-- The coat uses angular limits around the thighs. Cuffs, hems, bags and furniture have no mesh collision detection. Steps on steep or broken terrain can still slide or float. Deep bends and seated poses can crease or overlap. Cane floor contacts use the actor’s local ground plane, so steep terrain can still expose a gap.
+- The coat uses a proxy for thigh contact and angular limits. Cuffs, hems, bags and furniture have no mesh collision detection. Steps on steep or broken terrain can still slide or float. Deep bends and seated poses can crease or overlap. Staff and cane contacts sample the terrain when available. Abrupt changes in elevation can still expose gaps.
 - The NPC blink is a small shader effect around measured eye positions. It approximates eyelid motion.
 - The Archive’s full page for *The Mound* returned an error. Wikisource and Project Gutenberg did not yield a complete replacement. Zamacona’s sheet uses the indexed Archive excerpt. His face remains provisional.
 - The pose sweep verifies timing and sampled geometry. The proof images show representative moments. Complete visual clearance for every camera, transition and terrain combination remains unverified.

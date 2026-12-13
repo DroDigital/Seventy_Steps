@@ -94,20 +94,40 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   return true;
 }
 
-// The new face sits a little farther back in the hat. Keep the original swallowing
-// and wrist tracks. Pivot the bottle about the label and bring its open rim to the lips.
+// Keep the label in the palm through the whole swallow. Correct the small
+// reach error using the clip's elbow plane, preserving both segment lengths
+// and the wrist's orientation in the chest frame.
 function presentBottle(f: Figure, t: number) {
   const bottle = f.props!.laudanum;
   const palm = new THREE.Vector3(0, -0.055, 0.035);
-  const lip = f.handL.worldToLocal(f.head.localToWorld(new THREE.Vector3(0, 0.13, 0.09)));
   const weight = THREE.MathUtils.smoothstep(t, 6, 10) * (1 - THREE.MathUtils.smoothstep(t, 28, 32));
-  const axis = lip.clone().sub(palm).normalize();
-  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
   bottle.rotation.set(0.79, 0, 0);
-  bottle.quaternion.slerp(turn, weight);
-  const label = new THREE.Vector3(0, -0.145, 0.02).applyQuaternion(bottle.quaternion);
-  const rim = new THREE.Vector3(0, -0.03, 0.02).applyQuaternion(bottle.quaternion);
-  bottle.position.copy(palm).sub(label).lerp(lip.sub(rim), weight);
+  if (weight > 0) {
+    const upper = f.armL, elbow = f.elbowL, wrist = f.handL;
+    const a = elbow.position.clone().applyQuaternion(upper.quaternion);
+    const fore = upper.quaternion.clone().multiply(elbow.quaternion);
+    const b = wrist.position.clone().applyQuaternion(fore);
+    const hand = fore.clone().multiply(wrist.quaternion);
+    const target = a.clone().add(b);
+    const lip = new THREE.Vector3(0, 0.13, 0.09).applyQuaternion(f.head.quaternion).add(f.head.position);
+    const axis = lip.sub(upper.position).sub(target).sub(palm.clone().applyQuaternion(hand));
+    const error = axis.length() - 0.115;
+    target.addScaledVector(axis.normalize(), weight * error);
+    const turn = new THREE.Quaternion().setFromUnitVectors(UP, axis.applyQuaternion(hand.clone().invert()));
+    bottle.quaternion.slerp(turn, weight);
+
+    const d = THREE.MathUtils.clamp(target.length(), 0.035, a.length() + b.length() - 0.001);
+    const along = (a.lengthSq() + d * d - b.lengthSq()) / (2 * d);
+    target.normalize();
+    const pole = a.clone().addScaledVector(target, -a.dot(target)).normalize();
+    const next = pole.multiplyScalar(Math.sqrt(Math.max(0, a.lengthSq() - along * along))).addScaledVector(target, along);
+    const lower = target.multiplyScalar(d).sub(next);
+    upper.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(a.normalize(), next.normalize()));
+    fore.premultiply(new THREE.Quaternion().setFromUnitVectors(b.normalize(), lower.normalize()));
+    elbow.quaternion.copy(upper.quaternion).invert().multiply(fore);
+    wrist.quaternion.copy(fore).invert().multiply(hand);
+  }
+  bottle.position.copy(palm).sub(new THREE.Vector3(0, -0.145, 0.02).applyQuaternion(bottle.quaternion));
 }
 
 /** Only change the luminous mesh. Effects and the camera read the original marker. */
@@ -137,7 +157,7 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
   held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
   if (f.skin?.fitted && clip.props.includes('flask') && Number.isFinite(until)) f.skin.release = t - until;
-  if (f.skin?.fitted && clip.props.includes('laudanum')) presentBottle(f, t);
+  if (clip.props.includes('laudanum')) presentBottle(f, t);
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;
 }

@@ -9,7 +9,7 @@ import { loadFigureModels } from '../src/render/figureModels';
 import { showCarriedOil } from '../src/render/investigator';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { armedMoves } from '../src/data/weapons';
-import { ACTS } from '../src/data/npcActs';
+import { ACTS, SEATED } from '../src/data/npcActs';
 import { pose } from '../src/render/poses';
 import { actProps, showProps } from '../src/render/npcProps';
 import { figureAssets } from '../tools/demo/assets';
@@ -239,11 +239,76 @@ describe('the shipped people', () => {
     }
   });
 
+  it('plants both boots in front of each seat, including through the reader’s leg shift', () => {
+    for (const [id, { kind }] of Object.entries(ACTS)) {
+      if (!SEATED.has(kind) && kind !== 'lounge') continue;
+      const f = fitted.get(id)!;
+      const times = id === 'peaslee' ? Array.from({ length: 151 }, (_, i) => 14.9 + i / 60) : [1, 8.75, 16];
+      let previous: THREE.Vector3 | undefined;
+      for (const time of times) {
+        pose(f, { ...STILL, time, act: { kind, k: 1 } });
+        for (const foot of [f.footR, f.footL]) {
+          const at = f.root.worldToLocal(foot.getWorldPosition(new THREE.Vector3()));
+          expect(Math.abs(at.y - (f.hip - f.thigh - f.shin + f.ankle)), id).toBeLessThan(0.006);
+          const reach = at.z - f.body.position.z;
+          if (kind === 'lounge') expect(reach, id).toBeGreaterThan(0.1);
+          else if (foot === f.footL) expect(reach, id).toBeCloseTo(0.46, 2);
+          else {
+            expect(reach, id).toBeGreaterThan(0.36);
+            if (previous) expect(at.distanceTo(previous), id).toBeLessThan(0.005);
+            if (id === 'peaslee' && time === 16) expect(reach).toBeGreaterThan(0.45);
+            previous = at;
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps the handle or staff in the palm through walking and entry into an act', () => {
+    for (const id of ['morgan', TRADERS[0].id, 'willett', 'kuranes', 'akeley', 'carter', 'nathaniel']) {
+      const f = fitted.get(id) ?? make(id);
+      const { cane, bag, staff } = f.loose!;
+      const object = (cane ?? bag ?? staff)!;
+      const side = cane ? 'R' : 'L';
+      const wrist = cane ? f.handR : f.handL;
+      const kind = (ACTS[id] ?? ACTS.morgan).kind;
+      for (const k of [0, 0.01, 0.1, 0.33, 0.5, 0.85, 1, 0.45, 0]) {
+        pose(f, { ...STILL, time: 8.55, speed: k ? 0 : 1.2, stride: 1.8, act: k ? { kind, k } : undefined });
+        const at = object.localToWorld(new THREE.Vector3(0, cane ? -0.062 : 0, 0));
+        const grip = wrist.localToWorld(f.skin!.hands![side].contact.clone());
+        expect(at.distanceTo(grip), id).toBeLessThan(0.001);
+        if (bag) {
+          const base = bag.localToWorld(new THREE.Vector3(0, -0.22, 0));
+          expect(at.y - base.y, id).toBeGreaterThan(0.20);
+        }
+        if (staff && k === 1) {
+          const base = staff.localToWorld(new THREE.Vector3(0, -0.95 * 0.985, 0));
+          expect(Math.abs(base.y)).toBeLessThan(0.01);
+        }
+      }
+    }
+  });
+
+  it('reaches the edge before the leaf moves and holds it through the page turn', () => {
+    const f = fitted.get('peaslee')!;
+    const leaf = actProps(f)!.leaf!;
+    for (let frame = 0; frame <= 90; frame++) {
+      pose(f, { ...STILL, time: 8 + frame / 60, act: { kind: 'read', k: 1 } });
+      const edge = leaf.localToWorld(new THREE.Vector3(0.097, 0.031, 0));
+      const palm = f.handL.localToWorld(f.skin!.hands!.L.contact.clone());
+      expect(edge.distanceTo(palm), 'frame ' + frame).toBeLessThan(0.003);
+    }
+  });
+
   it('the open rim tracks the new face and the fingers uncurl across the existing release frame', () => {
     const f = fitted.get('investigator')!;
     const defs = armedMoves('cane');
-    for (const frame of [10, 14, 18, 22, 26, 28]) {
-      pose(f, { ...STILL, move: 'drink', def: defs.drink, frame });
+    for (let frame = 0; frame < defs.drink.frames; frame += 0.5) {
+      pose(f, { ...STILL, move: 'drink', def: defs.drink, frame, speed: 1.4, stride: frame * 0.11 });
+      const label = f.props!.laudanum.localToWorld(new THREE.Vector3(0, -0.145, 0.02));
+      const palm = f.handL.localToWorld(new THREE.Vector3(0, -0.055, 0.035));
+      expect(label.distanceTo(palm)).toBeLessThan(0.001);
+      if (frame < 10 || frame > 28) continue;
       const lip = f.head.localToWorld(new THREE.Vector3(0, 0.13, 0.09));
       const rim = f.props!.laudanum.localToWorld(new THREE.Vector3(0, -0.03, 0.02));
       expect(rim.distanceTo(lip)).toBeLessThan(0.002);

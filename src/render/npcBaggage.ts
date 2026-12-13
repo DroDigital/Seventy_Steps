@@ -1,4 +1,4 @@
-/** Travelling gear fitted over the Studio coats. In the torso's frame except the cane and pipe. */
+/** Travelling gear fitted over the Studio coats. Handheld pieces pivot at their grips. */
 import * as THREE from 'three';
 import { bevel } from './bodyKit';
 import { box } from './meshKit';
@@ -34,17 +34,8 @@ export function bag(doctor: boolean): THREE.BufferGeometry {
         0.01,
         walnut,
       ),
-      strand(
-        [
-          [-0.117, 0.06, 0],
-          [-0.08, 0.295, 0.018],
-          [-0.115, 0.468, 0.096],
-        ],
-        0.012,
-        walnut,
-      ),
     );
-    return join(g).translate(0.27, -0.28, 0);
+    return join(g).translate(0, -0.135, 0);
   }
   g.push(
     strand(
@@ -110,33 +101,26 @@ export function walkingStick(): THREE.BufferGeometry {
 }
 
 export function staff(): THREE.BufferGeometry {
-  return (
-    join([
-      spun(
-        [
-          [0, -0.95],
-          [0.022, -0.95],
-          [0.014, -0.74],
-          [0.019, 0.31],
-          [0.024, 0.46],
-          [0.018, 0.514],
-          [0, 0.514],
-        ],
-        paper,
-      ),
-      disc(0.022, 0.065, brass).translate(0, -0.915, 0),
-      disc(0.027, 0.019, brass).translate(0, 0.46, 0),
-      hoop(0.057, 0.009, brass).translate(0, 0.567, 0),
-      hoop(0.04, 0.004, BASE.seaGrey).translate(0, 0.567, 0),
-      stud(0.019, silver, 0, 0.567, 0),
-      disc(0.005, 0.11, brass).translate(0, 0.567, 0),
-    ])
-      // Kuranes clasps his hands behind his coat. Lay the staff through the left palm.
-      .scale(1, 0.985, 1)
-      .rotateZ(-0.29)
-      .rotateX(0.038)
-      .translate(0.109, 0.003, -0.226)
-  );
+  return join([
+    spun(
+      [
+        [0, -0.95],
+        [0.022, -0.95],
+        [0.014, -0.74],
+        [0.019, 0.31],
+        [0.024, 0.46],
+        [0.018, 0.514],
+        [0, 0.514],
+      ],
+      paper,
+    ),
+    disc(0.022, 0.065, brass).translate(0, -0.915, 0),
+    disc(0.027, 0.019, brass).translate(0, 0.46, 0),
+    hoop(0.057, 0.009, brass).translate(0, 0.567, 0),
+    hoop(0.04, 0.004, BASE.seaGrey).translate(0, 0.567, 0),
+    stud(0.019, silver, 0, 0.567, 0),
+    disc(0.005, 0.11, brass).translate(0, 0.567, 0),
+  ]).scale(1, 0.985, 1);
 }
 
 export const mouthPipe = (height: number, depth: number) =>
