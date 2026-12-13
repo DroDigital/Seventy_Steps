@@ -9,6 +9,7 @@
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
 import { ball, bar, BRASS, bx, cy, ends, face, hoop, IRON, laneWalls, locOf, mix, mul, OAK, PAPER, plank, rod, ROPE, strand, turned, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
+import { alongWall, flightOf, wallRail } from './flightLairsB';
 
 const GREENS: readonly Rgb[] = [[0.16, 0.3, 0.2], [0.34, 0.24, 0.1], [0.3, 0.36, 0.38], [0.14, 0.2, 0.3]];
 const SEA: Rgb = [0.12, 0.18, 0.22];
@@ -212,6 +213,31 @@ const upper = corridor((L, w) => {
   L.add('cloth', ...c.cloth.map(w.g));
 });
 
+/** The stair up from the kitchen: a ship's companionway in a house, its rope rail rove through brass eyes, the captain's ships in their frames
+ *  climbing with it, a barometer, and the ship's bell at its head that no one rings. */
+const stair: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  const up = F.y(L.half) > F.y(-L.half) ? 1 : -1;
+  for (const wall of F.walls) {
+    L.add('trim', ...wallRail(F, wall, 0.9, 0.14, ROPE, BRASS, 1.8, 0.06));
+    alongWall(F, wall, 2.3, (s, y, k) => {
+      if (wall.side === 'left' && k === 1) { // the barometer, its brass dial on a long case
+        L.add('wood', wall.w.g(bx(0.16, 1.0, 0.06, s, y + 1.9, 0.04, OAK)));
+        L.add('trim', wall.w.g(cy(0.16, 0.16, 0.05, 0, -0.025, 0, BRASS, 16).rotateX(Math.PI / 2).translate(s, y + 2.4, 0.07)), wall.w.g(bx(0.02, 0.6, 0.02, s, y + 1.75, 0.08, [0.5, 0.1, 0.08])));
+        return;
+      }
+      const c = clipper(0, 0.8 + (k % 2) * 0.2);
+      const at = (g: Geo): Geo => wall.w.g(g.translate(s, y + 1.9, 0));
+      L.add('trim', ...c.trim.map(at));
+      L.add('cloth', ...c.cloth.map(at));
+    }, 1.2);
+  }
+  const bv = up * (L.half - 1.2);
+  L.add('trim', bx(0.12, 0.4, 0.08, 2.95, F.y(bv) + 2.6, bv, BRASS), bx(0.46, 0.05, 0.06, 2.67, F.y(bv) + 2.42, bv, BRASS));
+  L.sway('trim', { pivot: [2.5, F.y(bv) + 2.4, bv], axis: [0, 0, 1], swing: 0.03, rate: 0.9 }, turned([[0.16, 0], [0.15, 0.06], [0.11, 0.22], [0.06, 0.3], [0.02, 0.33]], 2.5, F.y(bv) + 2.04, bv, mul(BRASS, 1.15), 12), ...strand(2.5, F.y(bv) + 2.04, bv, 0.42, ROPE, 0.02, 0));
+};
+
 export const OLD_MAN: Readonly<Record<string, RoomOwnFn>> = {
   'old_man_house/bottles': bottles,
   'old_man_house/front_hall': frontHall,
@@ -221,4 +247,5 @@ export const OLD_MAN: Readonly<Record<string, RoomOwnFn>> = {
   'old_man_house/kitchen': kitchen,
   'old_man_house/pantry': pantry,
   'old_man_house/upper': upper,
+  'old_man_house/stair': stair,
 };

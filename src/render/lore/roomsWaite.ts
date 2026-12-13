@@ -12,6 +12,7 @@ import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
 import { grilleCaseGeos } from './shapesLairsB';
 import { ball, bar, bookRuns, BRASS, bx, cy, ends, face, fuse, GOLD, laneWalls, locOf, mix, mul, PAPER, plank, rod, strand, IRON, turned, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
+import { alongWall, flightOf, wallRail } from './flightLairsB';
 
 const GILT: Rgb = mul(GOLD, 0.75);
 const SEA_NIGHT: Rgb = [0.03, 0.05, 0.07];
@@ -222,6 +223,83 @@ const servants = corridor((L, w) => {
   L.add('wood', w.g(bx(3.5, 0.5, 0.06, 0, 2.6, 0.04, DARK)));
 });
 
+/** The main stairs down to the parlour, barred at their foot: a runner held by brass rods on every tread, the panelled dado climbing with
+ *  them under a mahogany rail, and the Waites and the Marshes going down the wall, the Innsmouth look on each a little further gone. */
+const mainStairs: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  const up = F.y(L.half) > F.y(-L.half) ? 1 : -1;
+  for (const st of F.steps) {
+    L.add('cloth', bx(1.7, 0.03, st.v1 - st.v0 + 0.002, 0, st.top + 0.02, (st.v0 + st.v1) / 2, [0.3, 0.08, 0.09]));
+    for (const e of [-1, 1]) L.add('trim', bx(0.08, 0.012, st.v1 - st.v0 - 0.06, e * 0.7, st.top + 0.04, (st.v0 + st.v1) / 2, [0.12, 0.2, 0.18]));
+    const rv = up > 0 ? st.v1 - 0.05 : st.v0 + 0.05;
+    L.add('trim', rod([-0.95, st.top + 0.05, rv], [0.95, st.top + 0.05, rv], 0.014, mul(BRASS, 1.2), 6));
+  }
+  for (const wall of F.walls) {
+    const [a, b] = F.run.map(wall.x).sort((p, q) => p - q) as [number, number];
+    for (let s = a, j = 0; s < b - 0.2; s += 0.9, j++) L.add('wood', wall.w.g(bx(0.84, 0.8, 0.04, s + 0.45, F.y(wall.v(s + 0.45)) + 0.5, 0.04, mix(DARK, [0.24, 0.16, 0.12], j % 2))));
+    L.add('wood', ...wallRail(F, wall, 0.98, 0.06, [0.24, 0.13, 0.1], [0.24, 0.13, 0.1], 0.9, 0.1));
+    L.add('trim', ...wallRail(F, wall, 0.86, 0.1, mul(BRASS, 0.9), BRASS, 2.1, 0.05));
+    if (wall.side === 'left') {
+      alongWall(F, wall, 3.6, (s, y, k) => {
+        const p = portrait(s, y + 2.6, 1.0 + (k % 2) * 0.2, Math.min(1, 0.15 + k * 0.2), k % 2 === 1, k);
+        L.add('trim', ...p.trim.map(wall.w.g));
+        L.add('cloth', ...p.cloth.map(wall.w.g));
+        L.add('shine', ...p.shine.map(wall.w.g));
+      }, 1.4);
+    }
+  }
+};
+
+/** The cellar stair: stone steps slick with the sea that comes up through the ground here, a rope rail in rings, the walls ringed white with
+ *  the lines of salt it has left, and weed hung drying on the rope. */
+const cellarStair: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  for (const wall of F.walls) {
+    L.add('trim', ...wallRail(F, wall, 0.95, 0.1, mul(SALT, 0.7), IRON, 1.7, 0.05));
+    const lo = Math.min(F.y(-L.half), F.y(L.half));
+    for (let j = 0; j < 4; j++) {
+      const yy = lo + 0.5 + j * 0.42 + (j % 2) * 0.1;
+      const [a, b] = F.run.map(wall.x).sort((p, q) => p - q) as [number, number];
+      // a line of salt runs level along the wall wherever the steps are below it
+      const reach = (s: number): boolean => F.y(wall.v(s)) < yy - 0.2;
+      let s0 = a;
+      while (s0 < b && !reach(s0)) s0 += 0.1;
+      let s1 = b;
+      while (s1 > a && !reach(s1)) s1 -= 0.1;
+      if (s1 - s0 > 0.5) L.add('trim', wall.w.g(bx(s1 - s0, 0.05 + (j % 2) * 0.03, 0.02, (s0 + s1) / 2, yy, 0.035, mix(SALT, [0.86, 0.88, 0.82], j / 3))));
+    }
+    alongWall(F, wall, 1.1, (s, y, k) => {
+      if (k % 2) return;
+      L.sway('cloth', { pivot: wall.w.p(s, y + 0.93, 0.1), axis: [1, 0, 0], swing: 0.05, rate: 0.8 + k * 0.05, phase: k }, ...[0, 1, 2].map((j) => wall.w.g(bx(0.06, 0.5 + j * 0.16, 0.02, s - 0.08 + j * 0.08, y + 0.93 - (0.25 + j * 0.08), 0.1, mix([0.14, 0.22, 0.12], [0.24, 0.28, 0.14], j / 2)))));
+    }, 0.8);
+  }
+};
+
+/** The servants' stair, long and steep from the cellar to the servants' hall: a plain rail, a lamp's soot up the wall, and at its head the
+ *  bell board, a bell on a spring for each of the house's rooms, stirring now and then though no one has rung from them in years. */
+const servantsStair: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  const up = F.y(L.half) > F.y(-L.half) ? 1 : -1;
+  for (const wall of F.walls) {
+    L.add('wood', ...wallRail(F, wall, 0.9, 0.08, [0.36, 0.28, 0.2], [0.36, 0.28, 0.2], 2.0, 0.06));
+    const [a, b] = F.run.map(wall.x).sort((p, q) => p - q) as [number, number];
+    L.add('wood', bar([a, F.y(wall.v(a)) + 0.1, 0.02], [b, F.y(wall.v(b)) + 0.1, 0.02], 0.22, 0.06, [0.24, 0.18, 0.14]));
+  }
+  const wall = F.walls[0]!;
+  const s0 = wall.x(up * (L.half - 2.4));
+  const y0 = Math.max(F.y(L.half), F.y(-L.half));
+  const w = wall.w;
+  L.add('wood', w.g(bx(2.6, 0.9, 0.05, s0, y0 + 3.1, 0.035, [0.3, 0.22, 0.16])), w.g(bx(2.7, 0.08, 0.1, s0, y0 + 3.58, 0.06, [0.26, 0.18, 0.13])));
+  for (let k = 0; k < 8; k++) {
+    const bs = s0 - 1.1 + k * 0.315;
+    L.add('trim', w.g(bx(0.18, 0.08, 0.02, bs, y0 + 2.8, 0.07, mix(PAPER, [0.7, 0.66, 0.5], k % 2))));
+    L.sway('trim', { pivot: w.p(bs, y0 + 3.4, 0.065), axis: [0, 0, 1], swing: 0.06 + (k % 3) * 0.03, rate: 2.2 + k * 0.37, phase: k * 1.9 }, w.g(rod([bs, y0 + 3.4, 0.065], [bs, y0 + 3.2, 0.12], 0.008, mul(IRON, 1.4), 5)), w.g(turned([[0.06, 0], [0.055, 0.03], [0.035, 0.08], [0.01, 0.1]], bs, y0 + 3.08, 0.13, mul(BRASS, 1.2), 10)));
+  }
+};
+
 export const WAITE: Readonly<Record<string, RoomOwnFn>> = {
   'waite_house/study': study,
   'waite_house/parlour': parlour,
@@ -232,5 +310,8 @@ export const WAITE: Readonly<Record<string, RoomOwnFn>> = {
   'waite_house/dressing_room': dressing,
   'waite_house/servant_hall': servants,
   'waite_house/landing': corridor(door(false)),
+  'waite_house/stairs': mainStairs,
+  'waite_house/cellar_stair': cellarStair,
+  'waite_house/servants_stair': servantsStair,
 };
 

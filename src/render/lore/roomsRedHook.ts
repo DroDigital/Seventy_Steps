@@ -8,7 +8,8 @@
 
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
-import { arch, archFill, ball, bar, bx, BRASS, cy, ends, face, GOLD, hoop, IRON, locOf, mul, rod, ROPE, strand, turned, ways, type Geo, type Side } from './lairsBKit';
+import { arch, archFill, ball, bar, bx, BRASS, cy, ends, face, GOLD, hoop, IRON, laneWalls, locOf, mix, mul, PAPER, rod, ROPE, strand, turned, ways, type Geo, type Side } from './lairsBKit';
+import { alongWall, flightOf, wallRail } from './flightLairsB';
 
 const ONYX: Rgb = [0.13, 0.13, 0.16];
 const NIGHT: Rgb = [0.012, 0.014, 0.022];
@@ -303,6 +304,64 @@ const quay: RoomOwnFn = (x) => {
   }
 };
 
+/** The lower steps down from the back stair to the crypt: the old church's crypt stair, its rail of rusted iron on staples, the wet
+ *  running down the walls in streaks of niter, and the cult's red marks daubed at a man's height as the stair goes down. */
+const lowerSteps: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  for (const wall of F.walls) {
+    L.add('trim', ...wallRail(F, wall, 0.95, 0.12, mul(IRON, 0.8), mul(IRON, 0.7), 2.4, 0.05));
+    alongWall(F, wall, 1.35, (s, y, k) => {
+      const len = 1.4 + ((k * 7) % 5) * 0.45;
+      L.add('trim', wall.w.g(bx(0.05 + (k % 3) * 0.03, len, 0.02, s + 0.3, y + 5.2 - len / 2, 0.035, [0.62, 0.64, 0.6])));
+      if (k % 3 === 1) {
+        const yy = y + 1.75;
+        L.add('trim', wall.w.g(bx(0.5, 0.05, 0.02, s, yy, 0.04, CRIMSON, 0, 0, 0.5)), wall.w.g(bx(0.5, 0.05, 0.02, s, yy, 0.04, CRIMSON, 0, 0, -0.5)), wall.w.g(bx(0.05, 0.42, 0.02, s, yy - 0.3, 0.04, mul(CRIMSON, 0.8))));
+      }
+    }, 0.7);
+  }
+};
+
+/** The stair up from the quay to its barred head under the dance hall: the floor's joists overhead, the trapdoor's frame and its chain, and the
+ *  block and tackle they hauled the boxes up with. */
+const trapdoor: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  const top = L.h - 0.25;
+  const hi = F.y(L.half) > F.y(-L.half) ? 1 : -1; // the head of the flight, at +v or -v
+  for (let v = -L.half + 0.7; v < L.half - 0.4; v += 1.1) L.add('beam', bx(6.1, 0.28, 0.2, 0, top - 0.17, v, [0.24, 0.19, 0.15]));
+  const hv = hi * (L.half - 2.6);
+  L.add('beam', bx(1.9, 0.12, 0.16, 0, top - 0.34, hv - 0.9, [0.3, 0.23, 0.17]), bx(1.9, 0.12, 0.16, 0, top - 0.34, hv + 0.9, [0.3, 0.23, 0.17]));
+  L.add('wood', bx(1.7, 0.08, 1.7, 0, top - 0.32, hv, [0.2, 0.15, 0.11]));
+  for (const k of [-0.5, 0.5]) L.add('trim', bx(0.06, 0.04, 1.8, k, top - 0.38, hv, IRON));
+  L.sway('trim', { pivot: [0.6, top - 0.36, hv], axis: [1, 0, 0], swing: 0.06, rate: 0.6 }, ...strand(0.6, top - 0.36, hv, 1.6, IRON, 0.025, 8));
+  const bv = -hi * 1.2;
+  L.sway('trim', { pivot: [1.4, top - 0.3, bv], axis: [0, 0, 1], swing: 0.04, rate: 0.5, phase: 1 }, ...strand(1.4, top - 0.3, bv, 0.9, IRON, 0.03, 3), bx(0.2, 0.36, 0.14, 1.4, top - 1.38, bv, [0.3, 0.24, 0.18]), hoop(0.13, 0.025, 1.4, top - 1.38, bv, IRON, 12).rotateX(0));
+  L.sway('trim', { pivot: [1.4, top - 1.5, bv], axis: [0, 0, 1], swing: 0.07, rate: 0.5, phase: 1.3 }, ...strand(1.3, top - 1.5, bv, 2.2, ROPE, 0.03, 0), ...strand(1.5, top - 1.5, bv, 1.4, ROPE, 0.03, 0));
+  for (const wall of F.walls) L.add('trim', ...wallRail(F, wall, 0.9, 0.1, ROPE, IRON, 2.0, 0.045));
+};
+
+/** The back stair's passage from the dance hall: what was a church's, a pointed window boarded at its end, the dancers' coats on pegs along
+ *  the lanes, and the bills of the hall pasted over its old saints. */
+const backStair: RoomOwnFn = (x) => {
+  const L = locOf(x);
+  ends(x, (side) => {
+    const w = face(side, 2);
+    L.add('wall', ...arch(0.8, 2.6, 1.0, 0.18, 0.2, 0, 0, mul(x.c, 0.8)).map(w.g), w.g(bx(0.18, 2.6, 0.2, -0.89, 1.3, 0.1, mul(x.c, 0.8))), w.g(bx(0.18, 2.6, 0.2, 0.89, 1.3, 0.1, mul(x.c, 0.8))));
+    L.add('trim', ...archFill(0.8, 2.6, 1.0, 0.03, [0.03, 0.03, 0.04]).map(w.g));
+    for (let j = 0; j < 5; j++) L.add('wood', w.g(bx(1.9, 0.2, 0.05, 0, 0.5 + j * 0.62, 0.14, mix([0.32, 0.24, 0.18], [0.22, 0.17, 0.13], (j % 3) / 2), 0, 0, ((j % 3) - 1) * 0.06)));
+  });
+  let k = 0;
+  for (const l of laneWalls(x)) {
+    const w = face(l.side, 2);
+    for (let s = l.x0 + 0.5; s < l.x1 - 0.3; s += 0.85, k++) {
+      L.add('trim', w.g(bx(0.05, 0.05, 0.16, s, 1.85, 0.08, IRON)));
+      if (k % 2 === 0) L.add('cloth', w.g(bx(0.42, 1.05, 0.08, s, 1.32, 0.16, mix([0.12, 0.1, 0.1], [0.24, 0.12, 0.1], (k % 5) / 4), 0, 0.08, 0)), w.g(bx(0.3, 0.14, 0.12, s, 1.86, 0.16, mix([0.12, 0.1, 0.1], [0.24, 0.12, 0.1], (k % 5) / 4))));
+      if (k % 3 === 1) L.add('trim', w.g(bx(0.46, 0.66, 0.02, s + 0.42, 2.7 + (k % 2) * 0.2, 0.035, mix(PAPER, [0.7, 0.5, 0.36], (k % 4) / 3), 0, 0, ((k % 5) - 2) * 0.05)), w.g(bx(0.36, 0.1, 0.02, s + 0.42, 2.86 + (k % 2) * 0.2, 0.045, CRIMSON)));
+    }
+  }
+};
+
 export const RED_HOOK: Readonly<Record<string, RoomOwnFn>> = {
   'red_hook_vaults/shrine': shrine,
   'red_hook_vaults/dance_hall': danceHall,
@@ -313,4 +372,7 @@ export const RED_HOOK: Readonly<Record<string, RoomOwnFn>> = {
   'red_hook_vaults/landing_stage': landing,
   'red_hook_vaults/bar': bar_,
   'red_hook_vaults/quay': quay,
+  'red_hook_vaults/lower_steps': lowerSteps,
+  'red_hook_vaults/trapdoor': trapdoor,
+  'red_hook_vaults/back_stair': backStair,
 };

@@ -11,7 +11,11 @@ import * as THREE from 'three';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
-import { bar, bx, cy, ends, face, IRON, laneWalls, locOf, mix, mul, PAPER, plank, strand, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
+import { ball, bar, bx, cy, ends, face, IRON, laneWalls, locOf, mix, mul, PAPER, plank, strand, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
+import { alongWall, flightOf, wallRail } from './flightLairsB';
+
+const BRASS_DULL: Rgb = [0.5, 0.42, 0.26];
+const ROPE_DULL: Rgb = [0.4, 0.36, 0.3];
 
 const BOARDS: Rgb = [0.34, 0.27, 0.2];
 const DUSK: Rgb = [0.2, 0.16, 0.12];
@@ -159,6 +163,66 @@ const lodging = corridor((L, w, k) => {
   L.add('trim', w.g(bar([(x0 + x1) / 2, 2.2, 0.03], [(x0 + x1) / 2, 2.25, 0.3], 0.03, 0.03, IRON)));
 });
 
+/** A flight of the old house: the steep stair the Rue's houses have, its paper peeling up the wall in long strips, a worn rail polished
+ *  where hands have gone, and on the second flight, nearest his door, the pages of his music the wind out of the garret has carried down
+ *  and pinned against the walls, stirring. */
+const flight = (pages: number): RoomOwnFn => (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  for (const wall of F.walls) {
+    L.add('wood', ...wallRail(F, wall, 0.92, 0.08, [0.22, 0.16, 0.12], [0.22, 0.16, 0.12], 1.5, 0.07));
+    const [a, b] = F.run.map(wall.x).sort((p, q) => p - q) as [number, number];
+    L.add('wood', bar([a, F.y(wall.v(a)) + 0.1, 0.02], [b, F.y(wall.v(b)) + 0.1, 0.02], 0.24, 0.06, [0.2, 0.15, 0.12]));
+    alongWall(F, wall, 0.75, (s, y, k) => {
+      const hang = 0.8 + ((k * 5) % 4) * 0.35;
+      if (k % 3 !== 2) L.add('trim', wall.w.g(bx(0.5, hang, 0.02, s, y + 4.6 - hang / 2, 0.035, mix([0.52, 0.46, 0.34], [0.42, 0.4, 0.3], (k % 4) / 3), 0, 0, ((k % 5) - 2) * 0.04)));
+      if (k % 4 === 1) L.add('trim', wall.w.g(bx(0.34, 0.5, 0.02, s, y + 4.6 - hang - 0.1, 0.06, mul([0.52, 0.46, 0.34], 0.8), 0, -0.35, 0.2)));
+    }, 0.3);
+    alongWall(F, wall, 15 / Math.max(1, pages), (s, y, k) => {
+      const yy = y + 1.4 + ((k * 7) % 5) * 0.4;
+      L.sway('cloth', { pivot: wall.w.p(s, yy + 0.2, 0.04), axis: [1, 0, 0], swing: 0.12, rate: 1.4 + (k % 4) * 0.3, phase: k * 1.3 }, wall.w.g(bx(0.3, 0.4, 0.008, s, yy, 0.05, mix(PAPER, [0.7, 0.66, 0.54], k % 2), 0, 0, ((k % 3) - 1) * 0.12)));
+      for (let j = 0; j < 4; j++) L.sway('trim', { pivot: wall.w.p(s, yy + 0.2, 0.04), axis: [1, 0, 0], swing: 0.12, rate: 1.4 + (k % 4) * 0.3, phase: k * 1.3 }, wall.w.g(bx(0.24, 0.006, 0.006, s, yy + 0.1 - j * 0.07, 0.058, [0.2, 0.18, 0.16], 0, 0, ((k % 3) - 1) * 0.12)));
+    }, 1.2);
+  }
+};
+
+/** The lodging's hall: the rooms let to whoever comes, the paper hanging off its walls, a cheap print and a crucifix, the doors of the
+ *  rooms numbered, a line of washing strung across it under the beams. */
+const lodgingHall: RoomOwnFn = (x) => {
+  const L = locOf(x);
+  let k = 0;
+  for (const side of ['far', 'entry', 'right', 'left'] as const) {
+    const w = face(side, L.half - 0.5);
+    for (const s of [-3.6, 0, 3.6]) {
+      if (!wallFree(x, side, s - 0.9, s + 0.9)) continue;
+      if ((k + 1) % 3) {
+        L.add('wood', w.g(bx(1.05, 2.2, 0.06, s, 1.1, 0.05, [0.3, 0.22, 0.16])), w.g(bx(1.3, 0.12, 0.1, s, 2.26, 0.06, [0.24, 0.18, 0.13])));
+        L.add('cloth', w.g(bx(0.14, 0.1, 0.02, s, 1.75, 0.09, [0.7, 0.62, 0.36])), w.g(bx(0.03, 0.07, 0.02, s - 0.03 + (k % 2) * 0.06, 1.75, 0.1, [0.1, 0.08, 0.06])));
+        L.add('trim', w.g(ball(0.035, s + 0.38, 1.05, 0.12, BRASS_DULL, 1, 0)));
+      } else if (k % 2) {
+        L.add('trim', w.g(bx(0.7, 0.9, 0.03, s, 1.9, 0.03, [0.2, 0.16, 0.12])), w.g(bx(0.56, 0.74, 0.02, s, 1.9, 0.05, [0.5, 0.46, 0.38])), w.g(bx(0.4, 0.26, 0.02, s, 1.82, 0.06, [0.24, 0.3, 0.32])));
+      } else {
+        L.add('wood', w.g(bx(0.08, 0.7, 0.05, s, 1.95, 0.04, [0.2, 0.14, 0.1])), w.g(bx(0.42, 0.08, 0.05, s, 2.1, 0.04, [0.2, 0.14, 0.1])));
+      }
+      k++;
+    }
+    for (let s = -5.6; s < 5.7; s += 0.7) {
+      const j = Math.round(s * 10);
+      if (!wallFree(x, side, s - 0.3, s + 0.3, 1.8) || j % 3 === 0) continue;
+      const hang = 0.5 + (Math.abs(j * 7) % 5) * 0.25;
+      L.add('trim', w.g(bx(0.5, hang, 0.02, s, 4.4 - hang / 2, 0.035, mix([0.5, 0.44, 0.32], [0.4, 0.38, 0.28], (Math.abs(j) % 4) / 3), 0, 0, ((Math.abs(j) % 5) - 2) * 0.05)));
+    }
+  }
+  const y = L.h - 1.4;
+  L.add('trim', bar([-6.9, y, -1.5], [6.9, y, 1.5], 0.02, 0.02, ROPE_DULL));
+  for (let j = 0; j < 7; j++) {
+    const t = (j + 0.5) / 7;
+    const [u, v] = [-6.9 + 13.8 * t, -1.5 + 3 * t];
+    const shirt = j % 3 === 1;
+    L.sway('cloth', { pivot: [u, y, v], axis: [0.98, 0, 0.21], swing: 0.08, rate: 0.6 + j * 0.07, phase: j }, bx(shirt ? 0.6 : 0.4, shirt ? 0.7 : 0.9, 0.02, u, y - (shirt ? 0.35 : 0.45), v, mix([0.72, 0.7, 0.62], [0.5, 0.48, 0.44], (j % 3) / 2), Math.atan2(3, 13.8) * -1 + 0));
+  }
+};
+
 export const ZANN: Readonly<Record<string, RoomOwnFn>> = {
   'rue_dauseil/garret': garret,
   'rue_dauseil/street': street,
@@ -166,6 +230,10 @@ export const ZANN: Readonly<Record<string, RoomOwnFn>> = {
   'rue_dauseil/hallway': lodging,
   'rue_dauseil/stairhead': lodging,
   'rue_dauseil/landlord': lodging,
+  'rue_dauseil/lodging': lodgingHall,
+  'rue_dauseil/back_stair': flight(0),
+  'rue_dauseil/first_flight': flight(0),
+  'rue_dauseil/second_flight': flight(9),
 };
 
 void plank;

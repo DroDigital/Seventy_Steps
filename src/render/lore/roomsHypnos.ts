@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
-import { arch, archFill, ball, bar, bx, ends, face, GOLD, laneWalls, locOf, MARBLE, mix, mul, wallFree, type Geo, type Loc } from './lairsBKit';
+import { arch, archFill, ball, bar, bx, ends, face, GOLD, laneWalls, locOf, MARBLE, mix, mul, turned, wallFree, type Geo, type Loc } from './lairsBKit';
+import { alongWall, flightOf, wallRail } from './flightLairsB';
 
 const SKY: Rgb = [0.02, 0.025, 0.06];
 const SKY_LOW: Rgb = [0.05, 0.04, 0.07];
@@ -114,11 +115,112 @@ const loggia = corridor((L, w, k) => {
 
 const statues = corridor(niche, colonnade);
 
+/** A garland of laurel hung in a swag in a wall's frame from (x0, y0) to (x1, y1), sagging `sag` in its middle: leaves as small lumps. */
+function swag(x0: number, y0: number, x1: number, y1: number, sag: number, z: number): Geo[] {
+  const out: Geo[] = [];
+  for (let k = 0; k <= 10; k++) {
+    const t = k / 10;
+    out.push(ball(0.09 - Math.abs(t - 0.5) * 0.06, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * sag, z, k % 2 ? [0.2, 0.3, 0.16] : [0.26, 0.36, 0.18], 0.8, 0));
+  }
+  return out;
+}
+
+/** The outer stair up from the atrium to the terrace: a marble balustrade along each wall climbing under its rail, pilasters every few
+ *  steps with the laurel swagged between them, and urns on their caps. */
+const outerStair: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  for (const wall of F.walls) {
+    alongWall(F, wall, 0.32, (s, y) => L.add('wall', wall.w.g(turned([[0.07, 0], [0.09, 0.08], [0.05, 0.22], [0.1, 0.5], [0.05, 0.72], [0.08, 0.8]], s, y - 0.05, 0.16, PALE, 8))), 0.3);
+    L.add('wall', ...wallRail(F, wall, 0.82, 0.16, PALE, PALE, 50, 0.16));
+    L.add('wall', ...wallRail(F, wall, -0.04, 0.16, mul(PALE, 0.9), PALE, 50, 0.12));
+    alongWall(F, wall, 3.1, (s, y) => {
+      L.add('wall', wall.w.g(bx(0.36, 4.0, 0.12, s, y + 1.9, 0.06, PALE)), wall.w.g(bx(0.5, 0.18, 0.2, s, y + 3.95, 0.1, PALE)));
+      L.add('wall', wall.w.g(turned([[0.12, 0], [0.18, 0.08], [0.2, 0.22], [0.1, 0.36], [0.13, 0.42]], s, y + 4.04, 0.1, mul(MARBLE, 0.92), 10)));
+      const n = s + 3.1;
+      if (n <= F.run[1] - 0.6) L.add('cloth', ...swag(s + 0.2, y + 3.6 + (F.y(wall.v(n)) - y) * 0.05, n - 0.2, F.y(wall.v(n)) + 3.6, 0.55, 0.16).map(wall.w.g));
+    }, 0.6);
+  }
+};
+
+/** The turret stair down to its barred foot: slits in the thick wall, each a sliver of the night with a star or two in it, and in the last at
+ *  its head the Northern Crown. */
+const turret: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  const up = F.y(L.half) > F.y(-L.half) ? 1 : -1;
+  for (const wall of F.walls) {
+    alongWall(F, wall, 2.4, (s, y, k) => {
+      L.add('wall', wall.w.g(bx(0.5, 1.7, 0.1, s - 0.38, y + 2.0, 0.05, mul(PALE, 0.92))), wall.w.g(bx(0.5, 1.7, 0.1, s + 0.38, y + 2.0, 0.05, mul(PALE, 0.92))), wall.w.g(bx(1.26, 0.22, 0.14, s, y + 2.96, 0.07, PALE)), wall.w.g(bx(1.26, 0.18, 0.2, s, y + 1.06, 0.1, PALE)));
+      L.add('faint', wall.w.g(bx(0.26, 1.7, 0.02, s, y + 2.0, 0.015, SKY)));
+      const head = Math.abs(wall.v(s) - up * L.half) < 2.5 && wall.side === 'right';
+      if (head) for (const [sx, sy] of CORONA) L.add('glow', wall.w.g(bx(0.035, 0.035, 0.02, s + sx * 0.07, y + 2.2 + sy * 0.6, 0.03, CROWN)));
+      else for (let j = 0; j < 1 + (k % 3); j++) L.add('shine', wall.w.g(bx(0.03, 0.03, 0.02, s + (j - 1) * 0.06, y + 1.6 + ((k * 3 + j * 5) % 7) * 0.12, 0.03, mul(STAR, 0.6))));
+    }, 1.0);
+    L.add('wall', ...wallRail(F, wall, 0.9, 0.12, PALE, PALE, 2.4, 0.08));
+  }
+};
+
+/** A medallion of the friend's head in profile under its laurel, in a wall's frame about x = s, its middle at y. */
+function medallion(s: number, y: number, k: number): Geo[] {
+  const st = mul(MARBLE, 0.95);
+  const d = k % 2 ? 1 : -1;
+  return [
+    tint(new THREE.CylinderGeometry(0.75, 0.8, 0.1, 24).rotateX(Math.PI / 2).translate(s, y, 0.05), mul(MARBLE, 0.86)),
+    ball(0.32, s + d * 0.04, y + 0.05, 0.13, st, 1.15, 1).scale(1, 1, 0.45).translate(0, 0, 0.07),
+    bx(0.12, 0.16, 0.08, s + d * 0.33, y - 0.02, 0.16, st, 0, 0, d * 0.4),
+    bx(0.22, 0.32, 0.08, s - d * 0.02, y - 0.38, 0.14, st, 0, 0, -d * 0.25),
+    ...swag(s - 0.32, y + 0.22, s + 0.32, y + 0.22, -0.16, 0.2),
+  ];
+}
+
+/** A small hall of the tower: on each wall its stretch of the friend carved, his head in medallions, laurel swagged over them. */
+const medallionHall = (sky: boolean): RoomOwnFn => (x) => {
+  const L = locOf(x);
+  let k = 0;
+  for (const side of ['far', 'entry', 'right', 'left'] as const) {
+    const w = face(side, L.half - 0.5);
+    for (const sOff of [-2.6, 2.6]) {
+      if (!wallFree(x, side, sOff - 1.1, sOff + 1.1)) continue;
+      if (sky && k % 2) {
+        L.add('faint', ...archFill(0.9, 2.2, 0.8, 0.03, SKY, 6).map((g) => w.g(g.translate(sOff, 0.6, 0))));
+        L.add('wall', ...arch(1.05, 2.8, 0.9, 0.22, 0.24, sOff, 0.12, PALE, 9).map(w.g), w.g(bx(0.26, 2.2, 0.24, sOff - 1.05, 1.7, 0.12, PALE)), w.g(bx(0.26, 2.2, 0.24, sOff + 1.05, 1.7, 0.12, PALE)), w.g(bx(2.4, 0.6, 0.26, sOff, 0.3, 0.13, PALE)));
+        for (let j = 0; j < 6; j++) L.add('shine', w.g(bx(0.04, 0.04, 0.02, sOff + Math.sin(j * 4.1 + k) * 0.7, 1.2 + Math.abs(Math.cos(j * 2.3 + k)) * 2.0, 0.06, mul(STAR, 0.55))));
+      } else L.add('wall', ...medallion(sOff, 2.7, k).map(w.g));
+      k++;
+    }
+    if (wallFree(x, side, -0.6, 0.6)) L.add('wall', w.g(bx(0.5, 4.2, 0.14, 0, 2.1, 0.07, PALE)), w.g(bx(0.66, 0.24, 0.22, 0, 4.2, 0.11, PALE)));
+  }
+};
+
+/** The fountain's room: at each wall a mask, its mouth running into a basin on the wall, and the well's water far below. */
+const fountain: RoomOwnFn = (x) => {
+  const L = locOf(x);
+  let k = 0;
+  for (const side of ['far', 'entry', 'right', 'left'] as const) {
+    const w = face(side, L.half - 0.5);
+    if (!wallFree(x, side, -1.2, 1.2)) continue;
+    L.add('wall', w.g(turned([[0.2, 0], [0.7, 0.05], [0.78, 0.3], [0.72, 0.34], [0.3, 0.3]], 0, 0.6, 0, mul(MARBLE, 0.9), 16).scale(1, 1, 0.5).translate(0, 0, 0.36)));
+    L.add('wall', w.g(bx(0.3, 0.6, 0.2, 0, 0.3, 0.3, PALE)));
+    L.add('faint', w.g(bx(1.1, 0.02, 0.5, 0, 0.925, 0.38, [0.1, 0.16, 0.18])));
+    L.add('wall', w.g(tint(new THREE.CylinderGeometry(0.42, 0.46, 0.12, 18).rotateX(Math.PI / 2).translate(0, 2.2, 0.06), PALE)));
+    L.add('wall', w.g(ball(0.3, 0, 2.2, 0.14, mul(MARBLE, 0.95), 1.1, 1).scale(1, 1, 0.5).translate(0, 0, 0.06)), w.g(bx(0.16, 0.08, 0.14, 0, 2.02, 0.26, [0.16, 0.16, 0.18])));
+    for (let j = 0; j < 6; j++) { const a = (j / 5) * Math.PI; L.add('cloth', w.g(ball(0.08, Math.cos(a) * 0.34, 2.2 + Math.sin(a) * 0.34, 0.2, [0.22, 0.32, 0.18], 0.8, 0))); }
+    L.sway('shine', { pivot: w.p(0, 2.0, 0.3), bob: 0.03, bobRate: 3.1 + k * 0.4, phase: k }, w.g(bx(0.05, 1.08, 0.04, 0, 1.43, 0.34, [0.6, 0.72, 0.76])), w.g(bx(0.1, 0.05, 0.08, 0, 0.92, 0.36, [0.7, 0.8, 0.84])));
+    k++;
+  }
+};
+
 export const HYPNOS: Readonly<Record<string, RoomOwnFn>> = {
   'sculptor_studio/studio': studio,
   'sculptor_studio/loggia': loggia,
   'sculptor_studio/landing': statues,
   'sculptor_studio/foot': statues,
   'sculptor_studio/atrium': statues,
+  'sculptor_studio/outer_stair': outerStair,
+  'sculptor_studio/turret': turret,
+  'sculptor_studio/gallery': medallionHall(false),
+  'sculptor_studio/terrace': medallionHall(true),
+  'sculptor_studio/fountain': fountain,
   'sculptor_studio/garden': corridor(niche, (L, w, x0, x1) => { for (let s = x0 + 0.6; s < x1 - 0.2; s += 1.1) L.add('cloth', w.g(ball(0.42, s, 0.42, 0.2, [0.16, 0.26, 0.14], 1.1, 1)), w.g(ball(0.3, s + 0.4, 0.9, 0.16, [0.2, 0.32, 0.16], 1.2, 1))); }),
 };

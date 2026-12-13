@@ -7,7 +7,8 @@
 
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
-import { ball, bar, bx, cy, ends, face, IRON, laneWalls, locOf, mix, mul, plank, ROPE, rod, strand, turned, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
+import { ball, bar, bx, cy, ends, face, hoop, IRON, laneWalls, locOf, mix, mul, plank, ROPE, rod, strand, turned, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
+import { alongWall, flightOf, wallRail, type Flight } from './flightLairsB';
 
 const BOARD: Rgb = [0.4, 0.33, 0.25];
 const OLD: Rgb = [0.3, 0.25, 0.19];
@@ -193,6 +194,58 @@ const yard = corridor((L, w) => {
   for (const y of [0.45, 1.05]) L.add('wood', w.g(bx(x1 - x0, 0.1, 0.06, (x0 + x1) / 2, y, 0.12, [0.42, 0.38, 0.32])));
 });
 
+/** The board walls of a flight: upright planks of every age nailed edge to edge, gapped where they have shrunk, a rail of a split pole. */
+function boardFlight(F: Flight, L: Loc, wall: Flight['walls'][number]): void {
+  const [a, b] = F.run.map(wall.x).sort((p, q) => p - q) as [number, number];
+  for (let s = a, j = 0; s < b - 0.1; j++) {
+    const wide = 0.26 + ((j * 5) % 3) * 0.06;
+    const lo = F.y(wall.v(s + wide / 2)) - 0.4;
+    L.add('wood', wall.w.g(bx(wide - 0.02, L.h - lo, 0.04, s + wide / 2, (lo + L.h) / 2, 0.05, mix(BOARD, OLD, ((j * 7) % 4) / 3))));
+    s += wide + (j % 6 === 3 ? 0.04 : 0);
+  }
+  L.add('wood', ...wallRail(F, wall, 0.9, 0.16, mul(OLD, 0.9), OLD, 1.6, 0.08));
+}
+
+/** The hay stair up from the stalls: board walls, hay spilling from the loft through the gaps at its head, harness and a coil of rope on
+ *  pegs, a hay fork hung up. */
+const hayStair: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  const up = F.y(L.half) > F.y(-L.half) ? 1 : -1;
+  for (const wall of F.walls) {
+    boardFlight(F, L, wall);
+    alongWall(F, wall, 2.6, (s, y, k) => {
+      L.add('trim', wall.w.g(bx(0.05, 0.05, 0.2, s, y + 1.8, 0.16, OLD)));
+      if ((k + (wall.side === 'left' ? 1 : 0)) % 2) L.add('cloth', ...strand(s, y + 1.78, 0.24, 0.9, [0.24, 0.16, 0.1], 0.05, 0).map(wall.w.g), wall.w.g(hoop(0.22, 0.03, 0, 0, 0, [0.2, 0.14, 0.1], 14).rotateX(Math.PI / 2).translate(s, y + 0.68, 0.24)));
+      else L.add('cloth', wall.w.g(hoop(0.24, 0.05, 0, 0, 0, ROPE, 14).rotateX(Math.PI / 2).translate(s, y + 1.55, 0.26)), wall.w.g(hoop(0.2, 0.05, 0, 0, 0, mul(ROPE, 0.9), 14).rotateX(Math.PI / 2).translate(s + 0.04, y + 1.5, 0.3)));
+    });
+    for (let j = 0; j < 7; j++) {
+      const s = wall.x(up * (L.half - 0.6 - j * 0.45));
+      L.add('cloth', wall.w.g(ball(0.34 + (j % 3) * 0.1, s, L.h - 0.4 - (j % 2) * 0.3, 0.14, mix([0.58, 0.5, 0.28], [0.44, 0.38, 0.2], (j % 3) / 2), 0.5, 1)));
+    }
+  }
+  const fv = -up * 2;
+  L.add('trim', ...[bar([2.91, F.y(fv) + 0.9, fv], [2.91, F.y(fv) + 2.9, fv + 0.3], 0.04, 0.04, [0.46, 0.38, 0.26]), bx(0.04, 0.04, 0.34, 2.91, F.y(fv) + 2.95, fv + 0.3, IRON),
+    ...[-1, 0, 1].map((j) => bar([2.91, F.y(fv) + 2.95, fv + 0.3 + j * 0.13], [2.91, F.y(fv) + 3.4, fv + 0.36 + j * 0.15], 0.02, 0.02, IRON))]);
+};
+
+/** The loft stair down to the kitchen, boarded at its foot: boards nailed across its walls and over one another, crossed and doubled, a
+ *  chain stapled along them, and the dark of what came down it once, run down the boards from above. */
+const loftStair: RoomOwnFn = (x) => {
+  const F = flightOf(x);
+  const L = F.L;
+  for (const wall of F.walls) {
+    boardFlight(F, L, wall);
+    alongWall(F, wall, 1.9, (s, y, k) => {
+      L.add('wall', wall.w.g(plank(s - 0.8, y + 0.6 + (k % 2) * 0.3, s + 0.8, y + 2.2 - (k % 2) * 0.3, 0.1, 0.24, mix(BOARD, OLD, (k % 3) / 2), 0.05)), wall.w.g(plank(s - 0.8, y + 2.2, s + 0.8, y + 0.6, 0.15, 0.22, mix(OLD, BOARD, (k % 3) / 2), 0.05)));
+      L.add('trim', ...[[-0.7, 0.68], [0.7, 0.68], [-0.7, 2.12], [0.7, 2.12]].map(([dx, dy]) => wall.w.g(bx(0.03, 0.03, 0.06, s + dx!, y + dy! + (k % 2) * (dy! < 1 ? 0.3 : -0.3), 0.18, IRON))));
+      const len = 1.6 + (k % 3) * 0.7;
+      L.add('trim', wall.w.g(bx(0.12 + (k % 2) * 0.08, len, 0.02, s + 0.45, L.h - len / 2 - 0.1, 0.085, [0.07, 0.08, 0.05])));
+    }, 0.9);
+    L.add('trim', ...wallRail(F, wall, 2.5, 0.1, mul(IRON, 0.8), IRON, 1.3, 0.035));
+  }
+};
+
 export const WHATELEY: Readonly<Record<string, RoomOwnFn>> = {
   'whateley_farm/upstairs': upstairs,
   'whateley_farm/kitchen': kitchen,
@@ -204,6 +257,8 @@ export const WHATELEY: Readonly<Record<string, RoomOwnFn>> = {
   'whateley_farm/hayloft': hay,
   'whateley_farm/stalls': hay,
   'whateley_farm/yard': yard,
+  'whateley_farm/hay_stair': hayStair,
+  'whateley_farm/loft': loftStair,
 };
 
 
