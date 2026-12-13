@@ -19,6 +19,9 @@ const row = (of: string, r: number, walls: readonly number[], o: Tone & { size?:
 const shelves = (walls: readonly number[], lift: number, o: Tone = {}) => put('bookshelf', wall(0.92, 1.9, { walls, face: 'wall' }), { hung: true, join: true, lift, tint: o.tint });
 const piles = (n: number, o: Tone = {}) => put('bookpile', scatter(n, [0.4, 0.8], { face: 'free' }), { walk: true, tint: o.tint });
 
+/** A few of a thing in each corner of a room (2026-12-12: an ordinary room's floor is its corners, its middle kept and its doorways' ways). */
+const corners = (of: string, n: number, o: { size?: number | [number, number]; tint?: [number, number, number] } = {}) => [45, 135, 225, 315].map((a) => put(of, scatter(n, [0.8, 1], { arc: [a - 18, a + 18], face: 'free' }), { size: o.size, tint: o.tint }));
+
 export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   // The foyer of the University Library: the first bays of the stacks along the side walls, a few piles of books on the floor.
   'library/foyer': {
@@ -73,5 +76,26 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   // The undercroft: the sect's dead in their coffins, their candles burnt down.
   'starry_wisdom/undercroft': {
     puts: [put('coffin', wall(0.9, 2.5, { walls: [90, 180, 270], face: 'wall' }), { hung: true, size: 0.9 }), put('candles', scatter(5, [0.55, 0.95], { face: 'free' }), { walk: true }), put('skeleton', scatter(2, [0.7, 0.98], { face: 'free' }), { size: 0.8 })],
+  },
+  // Akeley's farmhouse ("The Whisperer in Darkness", 2026-12-12): the parlour's hearth and shelves, a trunk; the kitchen's range and
+  // table; the barn's cart and barrels; the root cellar's barrels and crates; under them the Outer Ones' racks of brain-cylinders and
+  // their machines.
+  'akeley/parlour': {
+    puts: [put('fh_hearth', at(0.9, 90, { face: 'wall' }), { hung: true, heart: true, size: 1.3 }), put('fh_hearth', at(0.9, 270, { face: 'wall' }), { hung: true, heart: true, size: 1.3 }), put('fh_shelf', wall(0.92, 3.2, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, size: 1.2 })],
+  },
+  'akeley/kitchen': {
+    puts: [put('fh_stove', at(0.9, 90, { face: 'wall' }), { hung: true, heart: true, size: 1.1 }), put('fh_stove', at(0.9, 270, { face: 'wall' }), { hung: true, heart: true, size: 1.1 }), put('fh_shelf', wall(0.92, 2.6, { walls: [0, 180], face: 'wall' }), { hung: true, join: true, size: 1.2 }), ...corners('fh_crate', 2, { size: 1.2 })],
+  },
+  'akeley/barn': {
+    puts: [put('rn_cart', at(0.85, 90, { face: 'wall' }), { hung: true, size: 0.8 }), put('rn_cart', at(0.85, 270, { face: 'wall' }), { hung: true, size: 0.8 }), ...corners('rn_barrel', 2, { size: 1.1 }), ...corners('fh_crate', 2, { size: 1.4 })],
+  },
+  'akeley/root_cellar': {
+    puts: [...corners('rn_barrel', 2, { size: 1.1, tint: DAMP }), ...corners('fh_crate', 2, { size: 1.3, tint: DAMP })],
+  },
+  'akeley/cylinders': {
+    puts: [put('ak_machine', at(0.88, 180, { face: 'wall' }), { hung: true, heart: true }), put('ak_shelf', wall(0.95, 3.4, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true })],
+  },
+  'akeley/vault': {
+    puts: [put('ak_shelf', wall(0.95, 3.4, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ak_machine', 1)],
   },
 };

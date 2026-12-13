@@ -71,10 +71,10 @@ export const EARTH_LORE: Readonly<Record<string, HallLore>> = {
     walls: [],
     roof: [],
   },
-  // Akeley's study: his shelves, the Outer Ones' cylinders on the far wall with their machines, his maps of the hills.
+  // Akeley's study: his shelves, his maps of the hills (the Outer Ones' cylinders fill the far wall: render/lore/roomsAkeley.ts).
   whisperer: {
     pillars: 'ring', pillar: 'post', glow: [0.55, 0.74, 0.86],
-    walls: [{ what: 'shelves', on: 'sides' }, { what: 'cylinders', on: 'far' }, { what: 'apparatus', on: 'far', every: 2 }, { what: 'charts', on: 'entry' }],
+    walls: [{ what: 'shelves', on: 'sides' }, { what: 'charts', on: 'entry' }],
     roof: ['lamps'],
   },
   // The Elder Things' city below, where the shoggoth was left: five pillars of their five-lobed kind.

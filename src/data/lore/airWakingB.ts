@@ -24,4 +24,15 @@ export const AIR: Readonly<Record<string, readonly RoomAir[]>> = {
   ],
   'starry_wisdom/vestry': [dust(2.4, [0.5, 0.56, 0.44], { y: [0.4, 3.6], size: [0.025, 0.05] })], // the mildew off the books
   'starry_wisdom/belfry': [dust(1.2), { y: [2.5, 5.5], rate: 0.25, life: [3, 5], size: [0.08, 0.14], colour: [0.2, 0.18, 0.18], alpha: 0.6, drift: 0.6, rise: 0.1, shape: 'feather' }], // a pigeon's down
+  // "The Whisperer in Darkness": the farmhouse's dust; the barn's chaff; below, the spores of the Outer Ones' fungoid growth and the cold of their machines.
+  akeley: [dust(1, [0.7, 0.66, 0.58], { kinds: ['hall', 'corridor'], not: ['tunnel', 'gallery', 'span', 'vault', 'outpost', 'cylinders', 'hangar'] })],
+  'akeley/study': [
+    dust(0.9, [0.66, 0.66, 0.68]),
+    { at: [-11, 22], to: [11, 22], r: 0.2, y: [1, 4.8], rate: 0.25, life: [2, 4], size: [0.02, 0.035], colour: [0.72, 0.84, 0.95], alpha: 0.6, rise: 0.05, drift: 0.02, shape: 'spark', glow: true, reach: 40 }, // a spark at a live socket on the cylinders' wall
+  ],
+  'akeley/barn': [dust(2, [0.78, 0.68, 0.42], { y: [0.2, 4], size: [0.03, 0.07], drift: 0.12, shape: 'petal' })], // chaff off the hay
+  'akeley/root_cellar': [dust(1.2, [0.56, 0.52, 0.46], { y: [0.2, 2.6] })],
+  ...Object.fromEntries(['tunnel', 'gallery', 'span', 'vault', 'outpost', 'cylinders', 'hangar'].map((r) => [`akeley/${r}`, [
+    { y: [0.2, 2.4], rate: 1.4, life: [7, 12], size: [0.03, 0.06], colour: [0.78, 0.6, 0.56], alpha: 0.45, rise: 0.06, drift: 0.05, shape: 'spark' }, // the pink spores of their growth
+  ] satisfies RoomAir[]])),
 };

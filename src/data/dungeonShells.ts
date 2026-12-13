@@ -63,7 +63,7 @@ export const DUNGEON_HOUSES: Readonly<Record<string, Partial<HouseShell>>> = {
   // the Rue d'Auseil: a Paris lodging under mansards of slate, its gable the street's highest
   rue_dauseil: { roofs: ['mansard', 'mansard', 'steep'], roof: [0.38, 0.4, 0.46], clad: 'stone', cladTint: [0.7, 0.68, 0.64], trim: [0.44, 0.42, 0.42], storey: [2, 3.6], chimneys: 0.8, boarded: 0.15, lit: 0.1, shutters: 0.8 },
   // the Starry Wisdom church on Federal Hill: a steep dark nave, its windows boarded, its steeple over the square
-  starry_wisdom: { roofs: ['steep'], roof: [0.34, 0.34, 0.38], cladTint: [0.5, 0.5, 0.52], boarded: 0.65, lit: 0 },
+  starry_wisdom: { roofs: ['steep'], roof: [0.24, 0.24, 0.27], cladTint: [0.36, 0.35, 0.37], boarded: 0.8, lit: 0 }, // "the great black church", soot-dark, its windows boarded ("The Haunter of the Dark")
   // the Miskatonic's library: brick, slate, a cupola
   library: { roofs: ['hip', 'hip', 'gable'], tower: 'cupola' },
   // a sculptor's studio in the Dreamlands: pale stone under warm tiles

@@ -48,7 +48,7 @@ export const ARENA_STYLES: Readonly<Record<string, ArenaStyle>> = {
   father_dagon: { ring: 'stones', centre: { kind: 'monolith', scale: 1.6 }, fires: 0, hall: { kind: 'rock', scale: 1.8 } }, // the reef's monolith of Dagon, the fallen vault's rubble
   joseph_curwen: { ring: 'stones', centre: { kind: 'altar', scale: 1.2 }, fires: 4, hall: { kind: 'altar', scale: 0.7 } }, // his tables
   haunter_of_the_dark: { ring: 'stones', fires: 0, hall: { kind: 'cross', scale: 1.3 } }, // no fire: it lives in the dark (2026-12-12: the Trapezohedron's pillar is its hall set's heart, data/hallSetsEarth.ts, where the style's stood)
-  whisperer: { ring: 'stones', centre: { kind: 'block', scale: 0.4 }, fires: 2, hall: { kind: 'block', scale: 0.3 } },
+  whisperer: { ring: 'stones', fires: 0, hall: { kind: 'block', scale: 0.3 } }, // (2026-12-12: no block nor fire pits in a farmhouse's study: the Morris-chair stands where the block did, data/hallSetsEarth.ts)
   shoggoth: { ring: 'stones', centre: { kind: 'cone', scale: 0.5 }, fires: 0, hall: { kind: 'pillar', scale: 1 } },
   flying_polyp: { ring: 'stones', centre: { kind: 'block', scale: 0.7 }, fires: 0, hall: { kind: 'block', scale: 0.45 } },
   tsathoggua: { ring: 'stones', centre: { kind: 'pyramid', scale: 0.5 }, fires: 3, hall: { kind: 'monolith', scale: 1.3 } },

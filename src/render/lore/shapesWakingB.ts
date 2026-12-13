@@ -5,7 +5,8 @@
  * One file to each place: shapesStarryWisdom.ts.
  */
 
+import { AK_SHAPES } from './shapesAkeley';
 import { SW_SHAPES } from './shapesStarryWisdom';
 import type { ShapeFn } from './types';
 
-export const SHAPES: Readonly<Record<string, ShapeFn>> = { ...SW_SHAPES };
+export const SHAPES: Readonly<Record<string, ShapeFn>> = { ...SW_SHAPES, ...AK_SHAPES };
