@@ -3,8 +3,10 @@
  * knows the gate. Yog-Sothoth is the gate. Yog-Sothoth is the key and guardian of the gate. Past, present, future, all are one in Yog-Sothoth" and the hill-top where it is called, "the
  * great rings of rough-hewn stone columns" about "the table-like rock" (The Dunwich Horror); the thing itself "only a congeries of iridescent globes, yet stupendous in its malign
  * suggestiveness" (The Horror in the Museum); and beyond the Ultimate Gate no place at all (Through the Gates of the Silver Key). So: the Gate is the god and stands at the back of the
- * court, three great rings of light about one middle, each turned from the last (what was, is and will be, one), and in them the congeries, one great globe and a score of lesser heaped
- * about it at heights no frame holds, some let go into the air over the court and beyond the walls; under it a floor of no colour, and before it the table-like rock. About the fight a
+ * court, three great rings of light about one middle, each tumbling on its own axis (what was, is and will be, one), and in them the congeries, one great globe of oil-bright film
+ * and thirty lesser in four groups, each group wheeling about the middle on its own axis, the whole lit from within (`yog_rings`, `yog_congeries`, 2026-12-12); globes let go into
+ * the air over the court and beyond the walls turn as they drift (`yog_globe`), and one hangs in each arch; the silver key, its bow three knotted rings, turns slowly on end at the
+ * foot of the Gate (`yog_key`); under it a floor of no colour, and before it the table-like rock. About the fight a
  * ring of rough standing stones, as on the hill; outside them the game's arches, each opening on the next and none on anything, with a helix of twisted crystal between; then the seven
  * walls of crystal, banks of prisms that rise from the gate round to the back, a shard over each corner. The crystal, the arches and the armillaries are the game's: the text gives the
  * Gate no precinct. Now and then a light passes from arch to arch round the court and into the rings, where the globes flare. Pure: no Three.js.

@@ -4,8 +4,10 @@
  * fumous spirals", in their right hands "crystal wands", in their left "long, thin silver trumpets which they blew in turn", and "down the wide lane betwixt the two columns" the "tall,
  * slim figure with the young face of an antique Pharaoh, gay with prismatic robes and crowned with a golden pshent that glowed with inherent light" (The Dream-Quest of Unknown Kadath);
  * the man who "came out of Egypt" and showed a crowd what he had seen with instruments of glass and metal (Nyarlathotep); and the temple the Black Pharaoh built (The Haunter of the
- * Dark). So: the way in from the gate is the wide lane, a column of four black giants on either hand facing across it, a torch on each helmet, a wand of crystal and a silver trumpet
- * upright in their hands; at the back, beyond the wall, the temple's pylon of onyx stands over the court, and in its gateway hangs the young face, gilt, under the double crown; the
+ * Dark). So: the way in from the gate is the wide lane, a column of four black giants on either hand facing across it, each a whole slave (`nya_slave`, 2026-12-12): a helmet of
+ * gold with its torch alight, a loincloth of shifting silk, a crystal wand in the right hand and in the left a silver trumpet that each lifts to his lips and lowers in turn; at the
+ * back, beyond the wall, the temple's pylon of onyx stands over the court, and in its gateway the Pharaoh stands on his plinth (`nya_pharaoh`), young-faced, in robes banded with
+ * every colour, crook and flail crossed on his breast, crowned with the double crown of red and white that glows with its own gold light; the
  * rods of the show stand on the dais before it, a spark climbing each, two obelisks beside them; a rank of seated stone watchers on plinths keeps either side, as the crowd sat. A
  * note rises from each trumpet's bell. The pylon, the obelisks and the watchers are designed from those hints: the throne-room of the text is lost to sight in its own
  * dark. The slaves' torches and the wall's are the only fires. Sparks climb the rods; ash goes by. Pure: no Three.js.

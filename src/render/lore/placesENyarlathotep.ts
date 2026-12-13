@@ -114,10 +114,10 @@ export function nyaPharaoh(p: Prop): Piece[] {
   // the robe: a lathe, flattened front to back, its bands the film's colours, its pleats every other column darker
   const prof: [number, number][] = [[1.05, 0], [1.12, 0.4], [0.98, 2.2], [0.82, 3.6], [0.74, 4.3], [0.86, 5.4], [1.08, 6.1], [1.12, 6.35], [0.5, 6.7], [0.32, 6.85]];
   const robe = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r * u, y0 + y * u)), 32).scale(1, 1, 0.62);
-  const robeGeo = paintBy(robe, (q) => { const a = Math.atan2(q.z, q.x); const pleat = Math.cos(a * 16) > 0 ? 1 : 0.78; const c = sheen((q.y - y0) / u * 0.26 + 0.1 * Math.sin(a * 2), 0.66, 0.5); return [c[0] * pleat, c[1] * pleat, c[2] * pleat]; });
+  const robeGeo = paintBy(robe, (q) => { const a = Math.atan2(q.z, q.x); const pleat = Math.cos(a * 16) > 0 ? 1 : 0.78; const c = sheen((q.y - y0) / u * 0.26 + 0.1 * Math.sin(a * 2), 0.74, 0.7); return [c[0] * pleat, c[1] * pleat, c[2] * pleat]; });
   // the arms crossed on the breast: upper arms down the sides, forearms across to the opposite shoulder, in the robe's sleeves
   const cloth: THREE.BufferGeometry[] = [robeGeo];
-  const sleeve = (y: number): Rgb => sheen(y * 0.26 + 0.4, 0.6, 0.5);
+  const sleeve = (y: number): Rgb => sheen(y * 0.26 + 0.4, 0.7, 0.66);
   for (const x of [-1, 1]) {
     const S: P3 = [x * 1.05 * u, y0 + 6.2 * u, 0];
     const E: P3 = [x * 1.0 * u, y0 + 4.6 * u, 0.45 * u];

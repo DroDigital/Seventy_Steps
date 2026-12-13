@@ -7,7 +7,9 @@
  * every other one stands on a plinth of the old temple, and every fourth is a raft of pipes bound together; ribs brace them. Beyond the pipes, where they are low enough to be seen
  * over, four gigantic gods stand in the dark, caught in their dance, blind and black, and between them columns of a temple go up past them and carry nothing. Two great drums stand
  * out before the gate and four small ones at the foot of the pipes, and all of them ring; two great flutes keep the gate, a raft either side of the way in and a gallows of bone chimes
- * beyond it. Now and then the organ plays its scale: a note runs up each side from the gate, pipe to pipe, and the two meet at the tallest in a chord. The organ of bone is the game's
+ * beyond it. 2026-12-12: the flute-player itself sits out in the dark behind the tallest pipes, a heap of nameless flesh with a bone flute held to its puckered mouth by five paws,
+ * rocking as it plays (`pip_player`); every drum is a drum, a barrel of hide laced with gut, its beater rising and falling on its post (`pip_drum`); and between the pipes, inward and
+ * outward by turns, black stone flutes lean as if blown over, their holes alight (`pip_flute`). Now and then the organ plays its scale: a note runs up each side from the gate, pipe to pipe, and the two meet at the tallest in a chord. The organ of bone is the game's
  * (the text names only flutes and drums); the gods' number and the columns' are designed from the hints. Notes rise from the open tops, thin and purple. Pure: no Three.js.
  */
 

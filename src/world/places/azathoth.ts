@@ -5,8 +5,10 @@
  * of the Dark); "the muffled, maddening beating of vile drums and the thin, monotonous whine of accursed flutes; to which detestable pounding and piping dance slowly, awkwardly, and
  * absurdly the gigantic ultimate gods, the blind, voiceless, tenebrous, mindless Other Gods" in "inconceivable, unlighted chambers beyond time" (The Dream-Quest of Unknown Kadath).
  * So: at the back of the court a black throne twenty-four metres tall stands empty on two black steps, four great flutes on end about it; the place is laid as a vortex, seven arms that
- * wind out from the fight through the wall and beyond it, each a low black obelisk, then a great drum or a bubbling mass, then twisted spires that rise as they go out; the thirteen
- * blind dancers ring the fight on the low wall, hand to hand, and four more, twice their height and darker, stand out in the dark beyond it between the arms. Nothing is lit: the only
+ * wind out from the fight through the wall and beyond it, each a seam of black rock with a cold fissure along it (`aza_seams`), a low black obelisk, then a great drum or a bubbling
+ * mass, then twisted spires that rise as they go out; overhead the same seven arms go on as bands of black void, edged with a thin cold light, wheeling slowly about an inner
+ * funnel that turns faster over the fight (`aza_vortex`, 2026-12-12); the thirteen blind dancers ring the fight on the low wall, hand to hand, and five more, twice their height,
+ * shapeless heaps with flopping limbs, rock slowly in the dark beyond it between the arms (`aza_dancer`). Nothing is lit: the only
  * light is the small cold one over each dancer's head, which goes from one to the next round the ring. The thirteen and the wall are the game's; the text gives the horde no number.
  * Low clouds of nothing cross the floor, white embers fall, the drums' skins ring. Pure: no Three.js.
  */
