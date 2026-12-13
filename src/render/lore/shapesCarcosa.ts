@@ -114,7 +114,8 @@ export const king: ShapeFn = (p) => {
 export const sun: ShapeFn = (p) => {
   const r = p.h / 2;
   const pale = p.set?.v === 1;
-  const [core, limb]: [Rgb, Rgb] = pale ? [[0.82, 0.8, 0.9], [0.4, 0.38, 0.56]] : [[0.98, 0.8, 0.46], [0.62, 0.3, 0.1]];
+  const t = p.set?.tint; // (a sun of another sky in a colour of its own: Yaddith's five)
+  const [core, limb]: [Rgb, Rgb] = t ? [[Math.min(1, t[0] * 0.7 + 0.3), Math.min(1, t[1] * 0.7 + 0.3), Math.min(1, t[2] * 0.7 + 0.3)], scaleRgb(t, 0.45)] : pale ? [[0.82, 0.8, 0.9], [0.4, 0.38, 0.56]] : [[0.98, 0.8, 0.46], [0.62, 0.3, 0.1]];
   const disc = new THREE.SphereGeometry(r, 40, 24).scale(1, 1, 0.12);
   const pos = disc.getAttribute('position');
   const col = new Float32Array(pos.count * 3);

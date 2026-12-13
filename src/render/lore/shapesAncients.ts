@@ -155,6 +155,7 @@ export const sphere: ShapeFn = (p) => {
   return [
     { mat: 'metal', geo: moving(tileUv(g, 3, 3).translate(0, lift, 0), turn) },
     { mat: 'glow', geo: moving(merged(seams).translate(0, lift, 0), turn) },
+    { mat: 'glow', light: 'sigil', at: [0, lift, 0], halo: r * 1.2, haloGain: 0.2 }, // (its pale light of no assignable colour on the pedestals about it)
   ];
 };
 
@@ -241,6 +242,7 @@ export const gate: ShapeFn = (p) => {
     { mat: 'dressing', geo: merged([...carved, ...hand]) },
   ];
   const mid: V3 = [0, spring * 0.86, -D * 0.2];
+  out.push({ mat: 'glow', light: 'sigil', at: [0, spring * 0.5, D * 0.2], halo: 3, haloGain: 0.15 }); // (the opening's pale light on the threshold)
   for (let k = 0; k < 4; k++) {
     const r = ri * (0.3 + 0.17 * k);
     const arcs: THREE.BufferGeometry[] = [];
