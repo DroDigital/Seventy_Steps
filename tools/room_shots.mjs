@@ -5,7 +5,7 @@
  * dev server running (`npm run dev`).
  *
  *   node tools/room_shots.mjs <out dir> [--views in,back,up,high,out,p:u:v:h:tu:tv:th] [--url http://127.0.0.1:5173] [--bright 0.2]
- *        [--gain 3] [--frames 1] [--gap 700] [--info stats.jsonl] <dungeon>[/<room>|/boss] ...
+ *        [--gain 3] [--frames 1] [--gap 700] [--info stats.jsonl] [--quick | --near 1 --settle 2] <dungeon>[/<room>|/boss] ...
  *
  * The views, in the room's own frame (`u` metres to the right of the way through it, `v` along it from its centre, the way in at -half):
  * `in` from just inside the way in toward the far wall, `back` from the far wall toward the way in, `up` from the middle at the roof,
@@ -14,10 +14,12 @@
  * apart (what moves, moves between them). The pictures are 1280 x 720 with no HUD and no sanity distortion; a software renderer is
  * slow and flatter than a GPU. `--bright` adds light to the world's ambient and `--gain` multiplies the finished picture (a roofed room is
  * kept dark, world/gloom.ts, and is read by the lantern and its own lights): both are to see form by, never how it looks; say so where a
- * picture is shown.
+ * picture is shown. `--quick` makes less of the land about the eye and settles a view for less long, for pictures taken while a room is
+ * being built (tools/shot_page.mjs says what each of its flags costs and saves).
  */
 
 import { appendFileSync, mkdirSync } from 'node:fs';
+import { blind, frameInfo, lap, openGame, PAGE_FLAGS, pageOptions, settle } from './shot_page.mjs';
 
 const args = process.argv.slice(2);
 const out = args[0];
@@ -30,20 +32,12 @@ const gain = Number(flag('--gain', '1')); // the finished picture made this many
 const frames = Number(flag('--frames', '1'));
 const gap = Number(flag('--gap', '700'));
 const info = flag('--info', '');
-const taken = new Set(['--views', '--url', '--bright', '--gain', '--frames', '--gap', '--info'].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));
+const page0 = pageOptions(args); // --near, --settle, --quick (tools/shot_page.mjs)
+const taken = new Set(['--views', '--url', '--bright', '--gain', '--frames', '--gap', '--info', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));
 const wants = args.slice(1).filter((a) => !a.startsWith('--') && !taken.has(a));
 mkdirSync(out, { recursive: true });
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
-page.on('console', (m) => { if (m.type() === 'error' || /Shader Error|WebGLProgram/.test(m.text())) console.log('console', m.text().slice(0, 600)); });
-await page.goto(`${base}/?fresh&debug`);
-await page.waitForFunction(() => window.game && window.world, null, { timeout: 180000 });
-await page.waitForTimeout(8000);
-await page.keyboard.press('Enter'); // the wake is skipped
-await page.keyboard.press('h'); // the debug panel away
+const { browser, page } = await openGame(base, { ...page0, errors: true });
 await page.evaluate(async ({ bright }) => {
   const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
   for (const id of HINT_IDS) window.game.overworld.told.add(HINT_KEPT + id);
@@ -65,6 +59,7 @@ await page.evaluate(async ({ bright }) => {
   };
 }, { bright });
 
+lap('camera set');
 const rooms = await page.evaluate(async (wants) => {
   const { worldLayout } = await import('/src/world/placements.ts');
   const { floorRange } = await import('/src/world/dungeonKit.ts');
@@ -83,6 +78,7 @@ const rooms = await page.evaluate(async (wants) => {
   }
   return list;
 }, wants);
+lap('rooms found');
 if (!rooms.length) console.log('no room matches', wants.join(' '));
 
 const outside = new Set();
@@ -117,6 +113,7 @@ for (const r of rooms) {
       const side = [clamp(v[0] + (dv / n) * 1.7 - (du / n) * 0.6), clamp(v[1] - (du / n) * 1.7 - (dv / n) * 0.6)]; // beside the eye and a little behind it, out of the picture
       me = at(side[0], side[1]); // the investigator stands by the eye, in the room: its lantern lights what is photographed
     }
+    await blind(page, true); // nothing is drawn until the view is ready (tools/shot_page.mjs)
     await page.evaluate(async ({ eye, look, me }) => {
       const g = window.game;
       window.__cam = null;
@@ -127,12 +124,8 @@ for (const r of rooms) {
       const y = eye.ground ? g.world.ground(eye.x, eye.z) + eye.up : eye.y;
       window.__cam = { pos: [eye.x, y, eye.z], at: [look.x, look.y, look.z], fov: 66 };
     }, { eye, look, me });
-    for (let i = 0; i < 90; i++) { // until the chunks are made
-      await page.waitForTimeout(1500);
-      if (await page.evaluate(() => window.world.pending === 0).catch(() => false)) break;
-    }
-    await page.evaluate((gain) => { document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')); if (gain !== 1) document.querySelectorAll('canvas').forEach((c) => (c.style.filter = `brightness(${gain})`)); }, gain);
-    await page.waitForTimeout(4000);
+    lap('placed');
+    await settle(page, page0.settle, gain); // until the chunks are made, and the view has eased in
     for (let k = 0; k < frames; k++) {
       const file = `${out}/${r.key.replace('/', '-')}-${view.replace(/[^\w.-]+/g, '_')}${frames > 1 ? `-${k}` : ''}.png`;
       await page.screenshot({ path: file });
@@ -140,12 +133,8 @@ for (const r of rooms) {
       if (k + 1 < frames) await page.waitForTimeout(gap);
     }
     if (info) {
-      const n = await page.evaluate(async () => {
-        const rr = window.pipeline.renderer;
-        const t0 = performance.now();
-        for (let i = 0; i < 10; i++) await new Promise((res) => requestAnimationFrame(res));
-        return { calls: rr.info.render.calls, triangles: rr.info.render.triangles, frameMs: (performance.now() - t0) / 10 };
-      });
+      const { calls, triangles, frameMs } = await frameInfo(page);
+      const n = { calls, triangles, frameMs };
       appendFileSync(info, JSON.stringify({ room: r.key, view, ...n }) + '\n');
     }
   }

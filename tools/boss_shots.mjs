@@ -4,16 +4,19 @@
  * ring's inner side toward the wall (what the fight is seen against). `--phase 0.85` holds the night at a place in it, `--bright 0.2` adds light. Needs Playwright with a Chromium (not a dependency of the
  * game: `PLAYWRIGHT_MODULE` and `CHROMIUM` point at yours, as in tools/store_shots.mjs) and the dev server running (`npm run dev`).
  *
- *   node tools/boss_shots.mjs <out dir> [--views approach,gate,fight,high,wall] [--url http://127.0.0.1:5173] [--hour deep] [--info stats.jsonl] [boss id ...]
+ *   node tools/boss_shots.mjs <out dir> [--views approach,gate,fight,high,wall] [--url http://127.0.0.1:5173] [--hour deep] [--info stats.jsonl] [--quick | --near 1 --settle 2] [boss id ...]
  *
  * `--info` appends, for each picture, a line of the frame's draw calls, triangles, geometries and textures (the renderer's own count, which
- * a software renderer shares with a GPU) and the mean milliseconds of ten frames (which it does not: docs/BOSS_PLACES.md).
+ * a software renderer shares with a GPU) and the mean milliseconds of two frames (which it does not: docs/BOSS_PLACES.md).
+ * `--quick` makes less of the land about the eye and settles a view for less long, for pictures taken while a place is being built
+ * (tools/shot_page.mjs says what each of its flags costs and saves).
  *
  * No boss ids: every open horror with a house. The pictures are 1280 x 720 with no HUD and no sanity distortion. A software
  * renderer is slow (a view takes about ten seconds) and flatter than a real GPU.
  */
 
 import { appendFileSync, mkdirSync } from 'node:fs';
+import { blind, frameInfo, lap, openGame, PAGE_FLAGS, pageOptions, settle } from './shot_page.mjs';
 
 const args = process.argv.slice(2);
 const out = args[0];
@@ -25,19 +28,12 @@ const hour = flag('--hour', 'gloaming');
 const phase = flag('--phase', ''); // a place in the night (0..1) instead of an hour's: 0.85 is the grey before the dawn
 const bright = Number(flag('--bright', '0')); // light added to the world's ambient, to see a place by (labelled so where it is shown)
 const info = flag('--info', ''); // a file of the frame's counts, a line for each picture
-const taken = new Set(['--views', '--url', '--hour', '--phase', '--bright', '--info'].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));
+const page0 = pageOptions(args); // --near, --settle, --quick (tools/shot_page.mjs)
+const taken = new Set(['--views', '--url', '--hour', '--phase', '--bright', '--info', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));
 const bosses = args.slice(1).filter((a) => !a.startsWith('--') && !taken.has(a));
 mkdirSync(out, { recursive: true });
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
-await page.goto(`${base}/?fresh&debug`);
-await page.waitForFunction(() => window.game && window.world, null, { timeout: 180000 });
-await page.waitForTimeout(8000);
-await page.keyboard.press('Enter'); // the wake is skipped
-await page.keyboard.press('h'); // the debug panel away
+const { browser, page } = await openGame(base, page0);
 await page.evaluate(async ({ hour, phase, bright }) => {
   const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
   for (const id of HINT_IDS) window.game.overworld.told.add(HINT_KEPT + id);
@@ -101,6 +97,7 @@ for (const id of list) {
     const world = (a, c) => [x + fx * a - fz * c, z + fz * a + fx * c];
     const v = free ? { me: world(free[0], free[1]), yaw: 0, look: null, free } : at[view];
     if (!v) continue;
+    await blind(page, true); // nothing is drawn until the view is ready (tools/shot_page.mjs)
     await page.evaluate(async ({ v, view, x, z, r, fx, fz, R, boss }) => {
       const g = window.game;
       window.__cam = null;
@@ -131,21 +128,12 @@ for (const id of list) {
         window.__cam = { pos: e, at: [x + fx * R * 1.1 + -fz * 0.45 * R, ground(x, z) + 6, z + fz * R * 1.1 + fx * 0.45 * R], fov: 70 };
       }
     }, { v, view, x, z, r, fx, fz, R, boss: id });
-    for (let i = 0; i < 90; i++) { // until the chunks are made
-      await page.waitForTimeout(1500);
-      if (await page.evaluate(() => window.world.pending === 0).catch(() => false)) break;
-    }
-    await page.evaluate(() => { document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')); });
-    await page.waitForTimeout(4000);
+    lap('placed');
+    await settle(page, page0.settle); // until the chunks are made, and the view has eased in
     const file = `${out}/${id}-${view.replace(/[^\w.-]+/g, '_')}.png`;
     await page.screenshot({ path: file });
     if (info) {
-      const n = await page.evaluate(async () => {
-        const r = window.pipeline.renderer;
-        const t0 = performance.now();
-        for (let i = 0; i < 10; i++) await new Promise((res) => requestAnimationFrame(res));
-        return { calls: r.info.render.calls, triangles: r.info.render.triangles, geometries: r.info.memory.geometries, textures: r.info.memory.textures, frameMs: (performance.now() - t0) / 10 };
-      });
+      const n = await frameInfo(page);
       appendFileSync(info, JSON.stringify({ boss: id, view, ...n }) + '\n');
     }
     console.log(file);
