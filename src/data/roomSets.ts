@@ -7,7 +7,7 @@
  * Hearts may stand anywhere. Data only.
  */
 
-import { at, put, scatter, wall, type ArenaSet } from './arenaSets';
+import { at, put, ring, scatter, wall, type ArenaSet } from './arenaSets';
 
 const DARK: [number, number, number] = [0.34, 0.28, 0.24];
 const DAMP: [number, number, number] = [0.4, 0.36, 0.34];
@@ -57,5 +57,21 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   // The gate of deeper slumber: two braziers on one side of its aisle, the last light of the stair (round 104: the hall moved; its colonnade and its gate leave room for them only there).
   'slumber/deeper': {
     puts: [put('ss_brazier', at(0.3, 120, { face: 'in' }), { lit: 'torch', size: 1.3, heart: true }), put('ss_brazier', at(0.7, 45, { face: 'in' }), { lit: 'torch', size: 1.3, heart: true })],
+  },
+  // The Starry Wisdom church ("The Haunter of the Dark", 2026-12-12): the nave's last columns and its pews gone to rot, all four of its walls doors.
+  'starry_wisdom/nave': {
+    puts: [put('ca_column_small', ring(0.85, 4, { face: 'in' }), { size: 1.6, tint: [0.36, 0.36, 0.4] })],
+  },
+  // The chapel: "the hour-glass pulpit" under its sounding-board against its one wall without a door, pews against the others, guttered candles.
+  'starry_wisdom/chapel': {
+    puts: [put('sw_pulpit', at(0.86, 90, { face: 'wall' }), { hung: true, heart: true }), put('sw_pulpit', at(0.86, 270, { face: 'wall' }), { hung: true, heart: true }), put('candles', scatter(4, [0.55, 0.95], { face: 'free' }), { walk: true }), put('bench', wall(0.9, 2.4, { walls: [0, 180], face: 'wall' }), { hung: true, size: 1.1, tint: [0.3, 0.26, 0.22] })],
+  },
+  // The organ loft: the organ against its far wall, the vestry's desk with the record book in cryptogram, the loft's rail along its sides (round 79's).
+  'starry_wisdom/loft': {
+    puts: [put('sw_organ', at(0.86, 180, { face: 'wall' }), { hung: true, heart: true }), put('sw_desk', at(0.8, 90, { face: 'wall' }), { hung: true }), put('sw_desk', at(0.8, 270, { face: 'wall' }), { hung: true }), put('ca_railing', wall(0.95, 2.6, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, tint: [0.3, 0.26, 0.22] })],
+  },
+  // The undercroft: the sect's dead in their coffins, their candles burnt down.
+  'starry_wisdom/undercroft': {
+    puts: [put('coffin', wall(0.9, 2.5, { walls: [90, 180, 270], face: 'wall' }), { hung: true, size: 0.9 }), put('candles', scatter(5, [0.55, 0.95], { face: 'free' }), { walk: true }), put('skeleton', scatter(2, [0.7, 0.98], { face: 'free' }), { size: 0.8 })],
   },
 };

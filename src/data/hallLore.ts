@@ -64,12 +64,12 @@ export const EARTH_LORE: Readonly<Record<string, HallLore>> = {
     walls: [{ what: 'specimens', on: 'sides' }, { what: 'niche', on: 'far', holds: 'jar' }, { what: 'chains', on: 'entry' }],
     roof: ['chains', 'lamps'],
   },
-  // The steeple of the Starry Wisdom church: seven pillars for the stone's seven supports; the tall windows' stained glass, and the
-  // louvres of the steeple boarded against the light.
+  // The tower room of the Starry Wisdom church: no pillars but the stone's (its set's heart); its lancets behind louvre-boards, its dark
+  // panelling, its ladder, its webs and the spire's well are its own (render/lore/roomsStarryWisdom.ts). A faint red glint: the stone.
   haunter_of_the_dark: {
-    pillars: 'seven', pillar: 'cluster', glow: [0.7, 0.26, 0.1],
-    walls: [{ what: 'lancet', on: 'sides', colour: [0.55, 0.14, 0.12] }, { what: 'louvres', on: 'far' }, { what: 'lancet', on: 'entry', colour: [0.18, 0.24, 0.55] }],
-    roof: ['ropes'],
+    pillars: 'none', glow: [0.7, 0.26, 0.1],
+    walls: [],
+    roof: [],
   },
   // Akeley's study: his shelves, the Outer Ones' cylinders on the far wall with their machines, his maps of the hills.
   whisperer: {

@@ -74,18 +74,17 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('chalice', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.6 }),
     ],
   },
-  // The abandoned church's steeple room: pews in their rows gone to rot, a cross taken down, a statue, no light at all (it lives in the dark).
+  // The tower room of the Starry Wisdom church ("The Haunter of the Dark"): the curiously angled pillar four feet high with the yellow box
+  // on it, the Trapezohedron in its band; the seven colossal images of black-painted plaster ranged along the dark-panelled walls, a
+  // high-backed Gothic chair before each (the tale sets the chairs about the pillar; here they stand before their images, out of the
+  // fight); the bell silent in the spire's well over the middle, dust, a few urns of the sect's.
   haunter_of_the_dark: {
     puts: [
-      put('cb_bell', at(0.45, 150, { face: 'in' }), { size: 1.5, lift: 3.3, tint: [0.5, 0.4, 0.26], keep: 0.35 }), // the bell hung in the dark steeple, its rope gone (round 79: vertexgrocer's, CC BY)
-      put('ca_column_small', ring(0.96, 6, { arc: [50, 310] }), { size: 1, tint: [0.4, 0.4, 0.44] }), // the nave's last columns (round 79)
-      put('ca_railing', ring(0.97, 6, { arc: [110, 250], face: 'in' }), { size: 1.4, join: true, tint: [0.36, 0.36, 0.4] }),
-      put('bench', ring(0.92, 6, { arc: [60, 120], face: 'in' }), { size: 1.3 }),
-      put('bench', ring(0.92, 6, { arc: [240, 300], face: 'in' }), { size: 1.3 }),
-      put('cross', at(0.925, 90, { face: 'in' }), { size: 1.5 }),
-      put('statue_column', ring(0.94, 4, { arc: [70, 290] }), { size: 0.9 }),
-      put('urn', scatter(4, [0.82, 0.96], { face: 'free' }), { size: 1.2 }),
-      put('grave_broken', at(0.815, 60, { mirror: true, face: 'free' })),
+      put('sw_altar', at(0.65, 180, { face: 'in' }), { heart: true }), // a little beyond where the hall's pillar stood (data/arenaStyles.ts: no centre now), its collider the same
+      ...[35, 85, 135].flatMap((a) => [put('sw_image', at(0.89, a, { face: 'in' }), { join: true }), put('sw_image', at(0.89, 360 - a, { face: 'in' }), { join: true })]), // six of the seven (the seventh leans out of the far wall over the stone: render/lore/roomsStarryWisdom.ts)
+      ...[35, 85, 135].flatMap((a) => [put('sw_chair', at(0.81, a, { face: 'in' }), { join: true }), put('sw_chair', at(0.81, 360 - a, { face: 'in' }), { join: true })]),
+      put('cb_bell', at(0.15, 180, { face: 'in' }), { size: 1.4, lift: 3.2, tint: [0.42, 0.36, 0.26], keep: 0.35 }), // hung in the spire's well (render/lore/roomsStarryWisdom.ts its yoke) (round 79: vertexgrocer's, CC BY)
+      put('urn', scatter(3, [0.9, 0.98], { arc: [140, 220], face: 'free' }), { size: 1.1 }),
     ],
   },
   // Akeley's study in the farmhouse: the cylinders the Mi-Go carry brains in, crates and a chest.
