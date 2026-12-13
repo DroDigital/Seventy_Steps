@@ -114,33 +114,33 @@ const diag = (w: number, h: number): THREE.Vector3 => new THREE.Vector3(w, h, 0)
 function mu(x: RoomCtx): void {
   const f = frame(x);
   const h = f.half;
-  plinth(f, 34, 22, scaleRgb(GREEN, 0.7));
+  plinth(f, 42, 22, scaleRgb(GREEN, 0.7));
   // the trap-door: a slab of the grey Yuggothian stone, iron-banded, hinged on its far edge and heaved up toward the hall
-  const [w, d] = [16, 12];
-  const z1 = h + 16; // its hinge
-  const lift = 1.05; // radians off the floor of the temple
+  const [w, d] = [20, 11];
+  const z1 = h + 12.5; // its hinge (the pit it shut opens a metre and a half past the hall's wall)
+  const lift = 1.22; // radians off the floor of the temple: heaved nearly upright, leaning over the pit toward the hall
   const slab: G[] = [cube(w, 1.1, d, 0, 0.55, -d / 2, [0.44, 0.47, 0.46])];
-  for (let i = 0; i < 4; i++) slab.push(cube(w + 0.3, 1.24, 0.5, 0, 0.55, -1 - i * 3.3, [0.22, 0.2, 0.18])); // its iron bands
+  for (let i = 0; i < 4; i++) slab.push(cube(w + 0.3, 1.24, 0.5, 0, 0.55, -1 - i * 3, [0.22, 0.2, 0.18])); // its iron bands
   slab.push(cube(1.6, 1.4, 1.6, 0, 0.6, -d + 1.3, [0.24, 0.22, 0.2])); // the ring-boss at its edge
   f.put('wall', slab.map((g) => g.rotateX(lift).translate(0, 6.6, z1)));
   f.put('wall', cube(w + 4, 1.4, 2.2, 0, 7.1, z1 + 0.6, [0.3, 0.3, 0.3])); // the hinge's beam
   f.put('wall', [cube(w + 3, 0.9, 1.6, 0, 6.95, z1 - d - 0.6, scaleRgb(GREEN, 0.6)), ...[-1, 1].map((s) => cube(1.6, 0.9, d + 1, s * (w / 2 + 0.9), 6.95, z1 - d / 2, scaleRgb(GREEN, 0.6)))]); // the kerb of the pit
-  f.put('glow', cube(w - 0.5, 0.2, d - 0.6, 0, 6.72, z1 - d / 2, [0.42, 0.56, 0.3])); // the pale light of the pit under it
+  f.put('glow', cube(w - 0.5, 0.2, d - 0.6, 0, 6.72, z1 - d / 2, [0.66, 0.8, 0.46])); // the pale light of the pit under it
   // what stirs in the gap: three great limbs reared out of the pit, leaning and swaying, slow
-  for (const [px, k] of [[-4.5, 1], [0.8, 2], [5.2, 3]] as const) {
+  for (const [px, k] of [[-6, 1], [0.8, 2], [6.4, 3]] as const) {
     const base: [number, number, number] = [px, 6.7, z1 - d / 2 - 1];
     const parts: G[] = [];
     let prev = base;
     for (let i = 1; i <= 7; i++) {
       const t = i / 7;
-      const p: [number, number, number] = [px + Math.sin(t * 2.4 + k) * 1.6 * t, 6.7 + t * (9 + k * 1.6), z1 - d / 2 - 1 - t * t * 4];
-      parts.push(limb(prev, p, 1.1 * (1 - (t - 1 / 7) * 0.85), 1.1 * (1 - t * 0.85), i % 2 ? [0.2, 0.26, 0.22] : [0.16, 0.2, 0.18], 8));
+      const p: [number, number, number] = [px + Math.sin(t * 2.4 + k) * 2 * t, 6.7 + t * (13 + k * 2.2), z1 - d / 2 - 1 - t * t * 4];
+      parts.push(limb(prev, p, 1.5 * (1 - (t - 1 / 7) * 0.85), 1.5 * (1 - t * 0.85), i % 2 ? [0.2, 0.26, 0.22] : [0.16, 0.2, 0.18], 8));
       prev = p;
     }
     f.put('wall', parts, { pivot: base, axis: [1, 0, 0.3], swing: 0.07, rate: 0.28 + k * 0.05, phase: k * 2.2 });
   }
   // the fortress of the old masonry either side of the pit: stepped blocks, windowless
-  for (const s of [-1, 1]) for (let t = 0; t < 4; t++) f.put('wall', cube(9 - t * 1.6, 5 + (t === 3 ? 3 : 0), 9 - t * 1.6, s * 13.5, 6.6 + t * 5 + (t === 3 ? 1.5 : 0) + 2.5 - 0.3, h + 9 + t * 0.4, scaleRgb(GREEN, 0.62 + t * 0.06)));
+  for (const s of [-1, 1]) for (let t = 0; t < 4; t++) f.put('wall', cube(9 - t * 1.6, 5 + (t === 3 ? 3 : 0), 9 - t * 1.6, s * 16, 6.6 + t * 5 + (t === 3 ? 1.5 : 0) + 2.5 - 0.3, h + 9 + t * 0.4, scaleRgb(GREEN, 0.62 + t * 0.06)));
   // the petrified, along both side walls and either side of the way in, each on a stump of the wall, flinching from the door
   for (const { u, v, side, k } of wallSpots(x, f, 'lrn', 4.2, 17)) {
     const yaw = side === 'n' ? 0 : Math.atan2(-u, h - v); // facing the door: they look toward it and turn from it
