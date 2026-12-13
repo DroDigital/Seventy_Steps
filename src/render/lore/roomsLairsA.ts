@@ -5,5 +5,12 @@
  */
 
 import type { RoomOwnFn } from '../roomOwn';
+import { ROOMS as ALCHEMIST } from './lairsAAlchemist';
+import { ROOMS as HOUND } from './lairsAHound';
+import { ROOMS as MUNOZ } from './lairsAMunoz';
+import { ROOMS as OUTSIDER } from './lairsAOutsider';
+import { ROOMS as SHUNNED } from './lairsAShunned';
+import { ROOMS as SWAMP } from './lairsASwamp';
+import { ROOMS as UNNAMABLE } from './lairsAUnnamable';
 
-export const ROOMS: Readonly<Record<string, RoomOwnFn>> = {};
+export const ROOMS: Readonly<Record<string, RoomOwnFn>> = { ...MUNOZ, ...ALCHEMIST, ...OUTSIDER, ...HOUND, ...UNNAMABLE, ...SWAMP, ...SHUNNED };

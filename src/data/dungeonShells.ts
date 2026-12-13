@@ -57,9 +57,9 @@ export const DUNGEON_HOUSES: Readonly<Record<string, Partial<HouseShell>>> = {
   // the Terrible Old Man's house by the sea in Kingsport, among the gnarled trees
   old_man_house: { roofs: ['gambrel', 'saltbox'], roof: [0.4, 0.42, 0.44], cladTint: [0.58, 0.6, 0.6], boarded: 0.3, lit: 0.1, shutters: 0.5 },
   // the shunned house on Benefit Street: a farmhouse of the old colony, its cellar giving onto the street
-  shunned_cellar: { roofs: ['gambrel', 'gable'], cladTint: [0.62, 0.6, 0.56], clad: 'clapboard', boarded: 0.3, lit: 0.02, storey: [0.6, 2.4] },
+  shunned_cellar: { roofs: ['gambrel', 'gambrel', 'gable'], cladTint: [0.56, 0.56, 0.53], clad: 'clapboard', boarded: 0.3, lit: 0, shutters: 0.6, chimneys: 0.55, storey: [0.6, 2.4] }, // (2026-12-12, lairsA: its clapboards unpainted grey, no lamp behind a pane in the house no one would live in)
   // Dr. Muñoz's rooms in a West Fourteenth Street brownstone: flat tops, high storeys
-  munoz_rooms: { roofs: ['hip', 'mansard'], roof: [0.4, 0.4, 0.44], clad: 'brick', cladTint: [0.62, 0.5, 0.44], storey: [2, 3.4], chimneys: 0.6, boarded: 0, lit: 0.14, shutters: 0 },
+  munoz_rooms: { roofs: ['hip', 'mansard'], roof: [0.4, 0.4, 0.44], clad: 'stone', cladTint: [0.5, 0.38, 0.31], storey: [2, 3.4], chimneys: 0.6, boarded: 0, lit: 0.14, shutters: 0 }, // (2026-12-12, lairsA: "a four-storey mansion of brownstone", its stone brown)
   // the Rue d'Auseil: a Paris lodging under mansards of slate, its gable the street's highest
   rue_dauseil: { roofs: ['mansard', 'mansard', 'steep'], roof: [0.38, 0.4, 0.46], clad: 'stone', cladTint: [0.7, 0.68, 0.64], trim: [0.44, 0.42, 0.42], storey: [2, 3.6], chimneys: 0.8, boarded: 0.15, lit: 0.1, shutters: 0.8 },
   // the Starry Wisdom church on Federal Hill: a steep dark nave, its windows boarded, its steeple over the square

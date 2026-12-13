@@ -58,4 +58,12 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   'slumber/deeper': {
     puts: [put('ss_brazier', at(0.3, 120, { face: 'in' }), { lit: 'torch', size: 1.3, heart: true }), put('ss_brazier', at(0.7, 45, { face: 'in' }), { lit: 'torch', size: 1.3, heart: true })],
   },
+  // 2026-12-12 (lairsA): St John's museum under the old house ("The Hound"): the winged daemon spewing its light, mummies in their cases (render/lore/lairsAHound.ts).
+  'hound_churchyard/charnel': {
+    puts: [put('hnd_daemon', at(0.66, 180, { face: 'in' }), { heart: true }), put('hnd_case', at(0.9, 90, { mirror: true, face: 'in' }), { hung: true })],
+  },
+  // 2026-12-12 (lairsA): the coal room under Munoz's flat ("Cool Air"): the house's furnace that fed his machine (render/lore/lairsAMunoz.ts).
+  'munoz_rooms/coal_room': {
+    puts: [put('mun_boiler', at(0.7, 180, { face: 'in' }), { heart: true }), put('mun_coal', at(0.75, 125, { face: 'free' })), put('mun_coal', at(0.75, 235, { face: 'free' }))],
+  },
 };
