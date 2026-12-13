@@ -20,12 +20,6 @@ import { bearing, sky } from './common';
 const CRYSTAL: Put = { tint: [0.66, 0.72, 0.96], keep: 0.35 };
 const ROUGH: Put = { tint: [0.34, 0.34, 0.4], keep: 0.5 }; // the hill's stones: no crystal
 const STONES = ['nt_menhir_a', 'nt_menhir_c', 'nt_menhir_d', 'nt_menhir_c', 'nt_menhir_b'] as const;
-/** The globes' sheens: pale, each leaning its own way (iridescent, none of them a colour). */
-const SHEEN = [[0.78, 0.84, 1], [0.86, 0.78, 1], [0.78, 0.94, 0.92], [0.94, 0.86, 0.96], [0.84, 0.86, 1]] as const;
-/** The lesser globes of the congeries about the great one: metres along the front and to the left of the Gate's middle, metres up, and scale. */
-const HEAP = [[0.6, -5.2, 3.2, 1.5], [1.4, 4.6, 2.6, 1.2], [-0.8, 7.6, 7.4, 0.9], [0.4, -8.4, 9.2, 1.1], [1.8, 2.2, 14.6, 1.3], [-1.2, -3.4, 16.4, 0.8], [0.2, 6.2, 17.8, 1.0], [2.4, -6.6, 13.2, 0.7],
-  [3.2, 0.8, 4.4, 0.8], [-0.4, -10.6, 4.8, 0.7], [0.8, 10.2, 12.2, 0.6], [2.8, -1.8, 20.6, 0.9], [4.6, 5.4, 9.8, 0.5], [5.2, -4.2, 7.2, 0.6]] as const;
-
 export const yog: PlaceFn = (c: Court, h: House) => {
   const G = c.R + (h.reach ?? HOUSE.reach);
   const gate = h.gate.width / 2 + 0.9;
@@ -72,27 +66,30 @@ export const yog: PlaceFn = (c: Court, h: House) => {
     const [a, cc, k] = [Math.cos(th) * (c.R + 10.5), Math.sin(th) * (c.R + 10.5), 3.4 + (i % 3) * 0.5];
     c.add('rn_arch_goth', a, cc, { ...CRYSTAL, face: 'in', turn: i % 2 ? 25 : -25, s: k });
     gateway.push(sky(c, a, cc, MODEL_INFO.rn_arch_goth!.y1 * k + 0.6));
+    c.built('yog_globe', a, cc, { y: MODEL_INFO.rn_arch_goth!.y1 * k * 0.42, size: [0.85, 0.85, 1.7], v: i % 3 === 1 ? 1 : 0 }); // a globe let go in each arch's opening, which opens on nothing
     const mid = th + Math.PI / 7;
     if (bearing(mid) > 0.5 && bearing(mid) < Math.PI - 0.5) c.add('px_helix', Math.cos(mid) * (c.R + 10.5), Math.sin(mid) * (c.R + 10.5), { tint: [0.74, 0.74, 1], keep: 0.8, s: 1.2, turn: i * 40, walk: false });
   }
 
-  // the Gate, at the back: three rings of light about one middle, each turned from the last; the congeries of globes in them; the floor of no colour; the table-like rock before it
+  // the Gate, at the back: three rings of what was, is and will be, turning through one another about one middle; in them the congeries,
+  // a great globe and twenty-nine lesser in four heaps that wheel about it each on its own axis (render/lore/placesEYog.ts); the floor of
+  // no colour under it; before it the table-like rock, and stood in the rock as in a lock the silver key, turning
   const back = -c.R - 12.5;
   const mid = 12.2; // metres up: the rings' middle
-  for (const [i, turn] of [0, 60, 120].entries()) c.add('px_ring', back, 0, { face: 'front', turn, s: 3.6, y: 0.7, tint: SHEEN[i]!, keep: 0.9 });
-  c.add('px_sphere', back, 0, { y: mid - 3.4, s: 3.4, tint: SHEEN[0], keep: 0.9, walk: true, round: true });
-  for (const [i, [a, cc, y, s]] of HEAP.entries()) c.add('px_sphere', back + a, cc, { y, s: s * 1.5, tint: SHEEN[(i + 1) % 5]!, keep: 0.9, walk: true, round: true });
-  for (const [i, [a, cc, y, s]] of ([[-2.6, 4.8, 8.6, 1.5], [1.6, -5.4, 1.2, 1.3], [-1.8, -2.6, 19.2, 1.1], [3.8, 8.6, 0.6, 0.9]] as const).entries()) c.add('px_globes', back + a, cc, { y, s, tint: SHEEN[(i + 3) % 5]!, keep: 0.9, walk: true, round: true, turn: i * 77 });
+  c.built('yog_rings', back, 0, { face: 'front', size: [10.2, 10.2, mid * 2] });
+  c.built('yog_congeries', back, 0, { face: 'front', size: [8.6, 8.6, mid * 2], turn: 30 });
   c.add('tp_floor', back, 0, { tint: [0, 0, 0.02], keep: 0, face: 'front', stretch: [20 / 2.4, 0.5, 16 / 2.4], y: 0.05, walk: true });
   c.add('nt_stone_flat', -c.R - 4.4, 0, { ...ROUGH, s: 2.5, stretch: [1.25, 0.62, 0.8], face: 'front', keep: 0.6 });
-  // globes let go: over the court's corners and out beyond the walls, higher as they go
+  c.built('yog_key', -c.R - 4.4, 0, { face: 'front', y: -1.2, size: [1.5, 0.4, 10.5], tint: [0.66, 0.68, 0.74] });
+  // globes let go: over the court's corners and out beyond the walls, higher as they go, each turning and bobbing on its own; a few lit
   for (let i = 0; i < 9; i++) {
     const th = Math.PI + (i - 4) * 0.56;
     const out = i % 2 ? G + 8 + (i % 3) * 3 : c.R + 13;
     if (bearing(th) < 0.7) continue;
-    c.add(i % 4 === 1 ? 'px_globes' : 'px_sphere', Math.cos(th) * out, Math.sin(th) * out, { y: i % 2 ? 19 + (i % 4) * 4 : 12 + (i % 3) * 3.5, s: i % 2 ? 1.6 + (i % 3) * 0.5 : 0.9, tint: SHEEN[i % 5]!, keep: 0.9, walk: true, round: true });
+    const r = i % 2 ? 1.6 + (i % 3) * 0.5 : 0.9;
+    c.built('yog_globe', Math.cos(th) * out, Math.sin(th) * out, { y: i % 2 ? 19 + (i % 4) * 4 : 12 + (i % 3) * 3.5, size: [r, r, r * 2], v: i % 4 === 1 ? 1 : 0, ...(i % 4 === 3 && { lit: 'sigil' as const }) });
   }
-
+  for (const [i, [a, cc, y, r]] of ([[-2.6, 13.8, 7.6, 1.2], [1.6, -14.4, 4.2, 1.0], [3.8, 15.6, 16.4, 0.8], [-1.8, -13.2, 19.2, 1.3]] as const).entries()) c.built('yog_globe', back + a, cc, { y, size: [r, r, r * 2], v: i % 2 }); // (strays beside the rings)
   c.emit({ at: [back, 0], y: [0.2, 24], r: 9, rate: 4.4, life: [4, 8], size: [0.22, 0.4], colour: [0.8, 0.78, 1], alpha: 0.85, rise: 1.4, drift: 0.5, shape: 'rune', glow: true, spin: 0.4, reach: 140 });
   c.emit({ at: [back, 0], y: [7, 16], r: 4, rate: 2, life: [3, 5], size: [1.6, 3], grow: 1.5, colour: [0.55, 0.5, 0.9], alpha: 0.2, shape: 'wisp', glow: true, reach: 140 });
   c.emit({ at: [back + 1, 0], y: [2, 20], r: 8, rate: 1.6, life: [3, 6], size: [0.5, 0.9], grow: 1.2, colour: [0.84, 0.86, 1], alpha: 0.5, rise: 0.6, drift: 0.3, shape: 'bubble', glow: true, reach: 140 });

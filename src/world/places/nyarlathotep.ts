@@ -19,7 +19,6 @@ import { bearing, column, polar, wallAbout } from './common';
 const BASALT: Put = { tint: [0.17, 0.16, 0.2], keep: 0.3 };
 const ONYX: Put = { tint: [0.1, 0.1, 0.14], keep: 0.2 };
 const GILT: Put = { tint: [0.78, 0.62, 0.3], keep: 0.4 };
-const SILVER: Put = { tint: [0.8, 0.82, 0.88], keep: 0.3 };
 const SHADOW: Put = { tint: [0.3, 0.28, 0.36], keep: 0.3 };
 const LANE = 7.6; // metres from the middle of the way in to each column of slaves
 const GIANT = 3; // their scale: 6.3 m
@@ -45,13 +44,9 @@ export const nyarlathotep: PlaceFn = (c: Court, h: House) => {
   for (const a of [G + 6, G - 4.6, G - 10, G - 15.4]) {
     for (const side of [1, -1]) {
       const cc = side * LANE;
-      c.add('tr_statue_c', a, cc, { ...ONYX, s: GIANT, face: side > 0 ? 'right' : 'left' });
-      c.add('px_brazier', a, cc, { ...GILT, s: 1.15, y: 2.1 * GIANT - 0.3, ...(a < G && { lit: 'torch' as const }), flame: 0.8, walk: true }); // the helmet's torch
-      c.add('px_rod', a + 1.25, cc - side * 0.5, { ...SILVER, s: 0.22, y: 1.5, height: 5.6, walk: true }); // the trumpet, held upright
-      c.add('px_brazier', a + 1.25, cc - side * 0.5, { ...SILVER, s: 0.6, y: 6.7, walk: true }); // its bell
-      c.add('px_shard', a - 1.25, cc - side * 0.5, { tint: [0.74, 0.8, 0.96], keep: 0.5, s: 0.34, y: 2.4, walk: true }); // the wand of crystal
-      c.emit({ at: [a + 1.25, cc - side * 0.5], y: [7.8, 8.2], r: 0.3, rate: 0.5, life: [1.6, 2.6], size: [0.45, 0.7], colour: [0.86, 0.88, 1], alpha: 0.85, rise: 0.9, drift: 0.3, shape: 'note', glow: true, reach: 110 }); // the trumpet's note
-      if (a < G) c.emit({ at: [a, cc], y: [8, 8.6], r: 0.4, rate: 1.4, life: [3, 5], size: [0.7, 1.2], grow: 2.2, colour: [0.5, 0.46, 0.56], alpha: 0.22, rise: 1.1, drift: 0.35, shape: 'wisp', reach: 110 }); // the balsams' fume
+      c.built('nya_slave', a, cc, { face: side > 0 ? 'right' : 'left', size: [1.1, 0.9, 2.1 * GIANT], tint: [0.07, 0.06, 0.065], lit: 'torch', flame: a < G ? 1.4 : 1 }); // (render/lore/placesENyarlathotep.ts: his torch-helmet, wand, silk and trumpet)
+      c.emit({ at: [a, cc - side * 2.6], y: [6.2, 6.6], r: 0.3, rate: 0.5, life: [1.6, 2.6], size: [0.45, 0.7], colour: [0.86, 0.88, 1], alpha: 0.85, rise: 0.9, drift: 0.3, shape: 'note', glow: true, reach: 110 }); // the trumpet's note
+      if (a < G) c.emit({ at: [a, cc], y: [6.8, 7.4], r: 0.4, rate: 1.4, life: [3, 5], size: [0.7, 1.2], grow: 2.2, colour: [0.5, 0.46, 0.56], alpha: 0.22, rise: 1.1, drift: 0.35, shape: 'wisp', reach: 110 }); // the balsams' fume
     }
   }
 
@@ -77,11 +72,8 @@ export const nyarlathotep: PlaceFn = (c: Court, h: House) => {
   // beyond the back of the wall: the pylon of the Black Pharaoh's temple, of onyx; in its gateway the young face, gilt, under the pshent; a black pyramid either side
   const pylon = -(G + 6);
   c.add('eg_pylon', pylon, 0, { ...ONYX, s: 0.62, face: 'front', y: -0.4 });
-  const face = pylon + 5.2;
-  c.add('px_mask', face, 0, { ...GILT, keep: 0.5, s: 4.6, y: 8.6, face: 'front' });
-  c.add('px_drum', face - 0.5, 0, { ...GILT, s: 1, stretch: [1, 0.42, 1], y: 16.2, walk: true }); // the red crown's ring...
-  c.add('px_shard', face - 2, 0, { ...GILT, s: 0.9, height: 6.6, y: 16.4, face: 'front', walk: true }); // ...and its tall back
-  c.add('px_bollard', face - 0.5, 0, { tint: [0.92, 0.84, 0.6], keep: 0.4, s: 3.3, stretch: [1, 1.5, 1], y: 16.4, walk: true }); // the white crown within it
+  const face = pylon + 5.6;
+  c.built('nya_pharaoh', face, 0, { face: 'front', size: [2.7, 2.2, 21] }); // the tall slim figure with the young face, in prismatic robes, the pshent glowing (render/lore/placesENyarlathotep.ts)
   for (const side of [-1, 1]) c.add('wk_pyramid', -(c.R + 10), side * 43, { ...BASALT, s: 0.6, face: 'in', y: -1.5, walk: true });
 
   // the gate: tall basalt columns framing the 12 m doors, seated colossi that watch the way, obelisks beyond them
@@ -96,7 +88,7 @@ export const nyarlathotep: PlaceFn = (c: Court, h: House) => {
   for (const cc of [-13, -9, 9, 13]) c.emit({ at: [back + 1.5, cc], y: [1, 14], r: 0.6, rate: 5, life: [1.2, 2.4], size: [0.1, 0.2], colour: [0.78, 0.78, 1], alpha: 0.9, rise: 7, drift: 0.2, shape: 'spark', glow: true, reach: 140 });
   c.emit({ at: [0, 0], y: [0.3, 5], r: c.R + 6, rate: 5, life: [5, 9], size: [0.12, 0.22], colour: [0.5, 0.46, 0.58], alpha: 0.5, rise: -0.3, drift: 0.6, flow: { x: 0.5, z: 0.2 }, shape: 'spark', reach: 140 });
   c.emit({ at: [G - 3, 0], y: [0.6, 4], r: 3, rate: 1.6, life: [3, 5], size: [0.16, 0.3], colour: [0.8, 0.7, 1], alpha: 0.7, rise: 0.4, drift: 0.4, shape: 'rune', glow: true, spin: 0.5, reach: 110 });
-  c.emit({ at: [face, 0], y: [16, 24], r: 2.2, rate: 4, life: [1.6, 3], size: [0.14, 0.26], colour: [1, 0.86, 0.56], alpha: 0.85, rise: 0.5, drift: 0.3, shape: 'spark', glow: true, reach: 160 });
+  c.emit({ at: [face, 0], y: [19, 23], r: 1.6, rate: 4, life: [1.6, 3], size: [0.14, 0.26], colour: [1, 0.86, 0.56], alpha: 0.85, rise: 0.5, drift: 0.3, shape: 'spark', glow: true, reach: 160 });
 
   return { outline: pts, ahead: G, outer: 12, fogHeight: 4 };
 };
