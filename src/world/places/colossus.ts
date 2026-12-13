@@ -9,7 +9,7 @@
  *   two forepaws to the wall: a rough figure, no model has a sphinx), between the pyramids of Gizeh: three true pyramids (an obelisk's point drawn out, its shaft sunk), the Second behind on the right, in the place of round 72's stepped ones;
  * the gateway temple "nearly buried in sand": the drifts in the corners, against the walls and across the way in.
  * The pylon at the gate (Bruno Macchioni's, pack 24) with its fires and banners, the avenue of jars and braziers and the obelisks before it are the round's own: Gizeh has no pylon. The fight is on the sun-wheel of paving in the
- * middle; nothing solid stands in it. Pure: no Three.js.
+ * middle; nothing solid stands in it. 2026-12-12: the Sphinx (its first face under the king's), the pyramids in their courses, the procession and the censers are built in code (render/lore/shapesColossus.ts). Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
@@ -25,7 +25,7 @@ const RELIEF = ['tp_door_sun', 'tp_door_moon'] as const;
 const FLAGS = ['tp_flag_sun', 'tp_flag_moon', 'tp_flag_stars', 'tp_flag_eclipse'] as const;
 const K = 2.6; // the columns' scale: a base 6.2 m through
 const COURSE = 2.4 * K;
-const SPHINX = 23; // metres to the left of the aperture the Sphinx couches, behind the wall
+const SPHINX = 18; // metres behind the back wall the Sphinx's middle lies
 
 /** A Cyclopean column: a base and `courses` shafts, with its capital or broken off below it. Returns its height. */
 function shaft(c: Court, a: number, cc: number, courses: number, cap: boolean): number {
@@ -35,11 +35,9 @@ function shaft(c: Court, a: number, cc: number, courses: number, cap: boolean): 
   return COURSE * (1 + courses) + (cap ? 2.8 * K : 0);
 }
 
-/** A true pyramid `w` metres square at (a, c): the point of the obelisk drawn out to Gizeh's slope, its shaft sunk out of sight, and a block within it so no body walks into its face. */
-function pyramid(c: Court, a: number, cc: number, w: number): void {
-  const sy = (0.64 * w) / 1.44; // (the point is 1 m square at its foot and 1.44 m high, from 10.56 m up the model)
-  c.add('px_obelisk', a, cc, { ...SAND, face: 'front', stretch: [w, sy, w], y: -10.56 * sy, walk: true });
-  c.add('tp_wall_mid', a, cc, { ...SAND, face: 'front', stretch: [(w - 9) / 2.4, 3 / 2.4, (w - 9) / 0.48] });
+/** A pyramid of Gizeh `w` metres square at (a, c), in its courses (render/lore/shapesColossus.ts): `v` 0 the Great, its point lost; 1 the Second, cased at its top; 2 the Third, its foot in granite. */
+function pyramid(c: Court, a: number, cc: number, w: number, v: number): void {
+  c.built('col_pyramid', a, cc, { face: 'front', size: [w / 2, w / 2, 0.64 * w], v, tint: SAND.tint, turn: v * 7 });
 }
 
 export const colossus: PlaceFn = (c: Court, h: House) => {
@@ -106,15 +104,23 @@ export const colossus: PlaceFn = (c: Court, h: House) => {
     c.add('tp_wall_mid', a, side * (from + sl * 1.5), { ...DARK, face: 'front', stretch: [sl / 2.4, sh / 2.4, sw / 0.48] });
   }
 
-  // the Sphinx behind the wall, to the aperture's left, its head over it: a long back, the colossal head, two forepaws laid to the wall
-  c.add('px_dune', -B - 30, SPHINX, { tint: [0.74, 0.63, 0.46], keep: 0.3, face: 'left', stretch: [44 / 12, 15 / 3, 24 / 8] });
-  c.add('statue_head', -B - 11.5, SPHINX, { tint: [0.78, 0.67, 0.48], keep: 0.3, face: 'front', s: 7.6, y: 9, round: false });
-  for (const side of [-1, 1]) c.add('tp_wall_mid', -B - 9, SPHINX + side * 7.5, { tint: [0.74, 0.63, 0.46], keep: 0.3, face: 'front', stretch: [6 / 2.4, 5 / 2.4, 14 / 0.48] });
+  // the Sphinx behind the back wall, couched along it and seen from its flank over the wall, its head to the left (2026-12-12, render/lore/shapesColossus.ts): the king's face half fallen from what was cut first,
+  // the aperture between its forepaws and their five heads, the fires on its wrists
+  c.built('col_sphinx', -B - SPHINX, 10, { face: 'left', s: 1.15, tint: [0.82, 0.7, 0.5] });
 
-  // the pyramids of Gizeh beyond the walls: the Second behind on the right, the Great behind on the left, the Third off the right wall
-  pyramid(c, -B - 28, -50, 46);
-  pyramid(c, -B - 27, 53, 42);
-  pyramid(c, -18, -(S + 25), 30);
+  // the pyramids of Gizeh beyond the walls: the Great behind the Sphinx's rump, the Second off the left wall, the Third off the right
+  pyramid(c, -B - 28, -54, 46, 0);
+  pyramid(c, -34, S + 27, 40, 1);
+  pyramid(c, -18, -(S + 25), 30, 2);
+
+  // the procession of Khephren and Nitokris to the aperture: composite mummies on their plinths in two files, the beasts' heads, their offerings borne up and their torches,
+  // the king and the queen at their head (render/lore/shapesColossus.ts)
+  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
+    const v = i === 0 ? (side > 0 ? 6 : 7) : (i * 2 + (side > 0 ? 1 : 0)) % 6;
+    c.built('col_bearer', -B + 6.4 + i * 3.6, side * 7.2, { face: 'back', v, ...(i % 2 === 1 && { lit: 'torch' as const }), tint: [0.32, 0.3, 0.27] });
+  }
+  // censers hung on their chains from brackets let into the columns' inner faces
+  for (const side of [-1, 1]) for (const [i, [a]] of rows.entries()) if (!((side > 0 && i === 1) || (side < 0 && i === 3))) c.built('col_censer', a, side * (at - 2.8), { face: side > 0 ? 'right' : 'left', size: [0.7, 0.7, 7.5] });
 
   // the sand: drifts in the corners, against the walls and across the way in from the desert
   const drifts: readonly (readonly [number, number, number, number, number])[] = [
