@@ -1,9 +1,11 @@
 /**
- * What is built into single rooms of Tsath, the Stairs of Slumber, Ulthar to Kadath, risen R'lyeh, the Mi-Go cities, the Ultimate Void (2026-12-12; render/roomOwn.ts calls them, by 'dungeon/room'): what
- * hangs, floats, is carved on a wall or lies on a floor in that one room and no other, each from its tale. It has no collider: what a
- * body should bump into is a piece of the room's set (data/hallSets*.ts, data/roomSets.ts). Render only.
+ * What is built into single rooms of Tsath, the Stairs of Slumber, Ulthar to Kadath, risen R'lyeh, the Mi-Go cities and the Ultimate Void
+ * (2026-12-12; render/roomOwn.ts runs them, by 'dungeon/room'): one file to a dungeon (deepTsath.ts, deepRlyeh.ts, …), the great images
+ * they share in deepFigures.ts, what stands on and beyond an open room's walls in deepSkyline.ts. Render only.
  */
 
 import type { RoomOwnFn } from '../roomOwn';
+import { RLYEH_ROOMS } from './deepRlyeh';
+import { TSATH_ROOMS } from './deepTsath';
 
-export const ROOMS: Readonly<Record<string, RoomOwnFn>> = {};
+export const ROOMS: Readonly<Record<string, RoomOwnFn>> = { ...TSATH_ROOMS, ...RLYEH_ROOMS };
