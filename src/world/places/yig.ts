@@ -68,6 +68,7 @@ export const yig: PlaceFn = (c: Court, h: House) => {
   }
   c.run('fh_floor', [ca, cc0 - cd - 0.4], [ca, cc0 + cd + 0.4], { y: 3.5, stretch: [1, 1, 2 * cw + 0.8], length: 2, walk: true });
   c.add('px_chimney', ca, cc0 + cd + 0.9, { ...SAND, keep: 0.3, height: 6, s: 0.6 });
+  c.built('yig_den', ca + 4.6, cc0 - 6, { face: 'in', s: 0.8, turn: 40, ground: true }); // the rocks by the cabin where Audrey Davis killed the brood of young rattlers with her spade
 
   // the head: two arms of the body flaring from the gate, fangs along the inside of each, a great tooth either side of the way in
   for (const side of [-1, 1]) {

@@ -26,7 +26,7 @@ export function hkEclipse(p: Prop): Piece[] {
   const R = p.w * 0.76;
   const y = p.h / 2;
   const disc = tint(new THREE.SphereGeometry(R, 40, 20).scale(1, 1, 0.1), NIGHT).translate(0, y, 0);
-  const rim = tint(new THREE.TorusGeometry(R * 1.004, R * 0.014, 6, 72), PALE).translate(0, y, 0.05);
+  const rim = tint(new THREE.TorusGeometry(R * 1.006, R * 0.026, 6, 72), [1, 1, 1]).translate(0, y, 0.05);
   const bead = ball(R * 0.05, Math.cos(2.2) * R * 1.01, y + Math.sin(2.2) * R * 1.01, 0.1, [1, 1, 1], [1, 1, 0.6], 1); // the last of the light, at one point of the rim
   const rays = (n: number, salt: number, reach: number, z: number): THREE.BufferGeometry => {
     const out: THREE.BufferGeometry[] = [];
@@ -35,7 +35,7 @@ export function hkEclipse(p: Prop): Piece[] {
       const L = R * (0.16 + rnd(p.seed + salt, i + 40) ** 2 * reach);
       const from: V3 = [Math.cos(a) * R * 0.97, y + Math.sin(a) * R * 0.97, z];
       const to: V3 = [Math.cos(a) * (R + L), y + Math.sin(a) * (R + L), z];
-      out.push(blade(from, to, R * (0.1 + rnd(p.seed + salt, i + 80) * 0.14), R * 0.01, [-Math.sin(a), Math.cos(a), 0], scaleRgb(PALE, 0.62), [0.03, 0.035, 0.07]));
+      out.push(blade(from, to, R * (0.1 + rnd(p.seed + salt, i + 80) * 0.14), R * 0.01, [-Math.sin(a), Math.cos(a), 0], scaleRgb(PALE, 0.95), scaleRgb(PALE, 0.22)));
     }
     return fuse(out);
   };

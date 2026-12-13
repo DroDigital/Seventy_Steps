@@ -65,23 +65,26 @@ export function nugTwin(p: Prop): Piece[] {
   metal.push(tint(tileUv(new THREE.TorusGeometry(1.6, 0.34, 6, 14).rotateX(Math.PI / 2), 4, 1), gold(0.9)).translate(0, 19.55, -1.8));
   metal.push(prism([[2.6, 0], [0, 3.6], [-2.6, 0]], 0, 0.36, 1, gold(0.95), true).rotateX(Math.PI / 2).translate(0, 17.9, -0.1)); // the pectoral, its point down
   const slit = v === 0
-    ? [tint(new THREE.BoxGeometry(0.3, 2.3, 0.12), [0.55, 0.72, 1]).translate(0, 22.0, 0.2)]
-    : [tint(new THREE.BoxGeometry(2.1, 0.28, 0.12), [1, 0.36, 0.14]).translate(0, 22.3, 0.2)];
+    ? [tint(new THREE.BoxGeometry(0.42, 2.6, 0.12), [0.55, 0.72, 1]).translate(0, 22.0, 0.2)]
+    : [tint(new THREE.BoxGeometry(2.4, 0.4, 0.12), [1, 0.36, 0.14]).translate(0, 22.3, 0.2)];
   // the sign behind the head: the disc of the eclipse ringed with gold, or a star of gold
+  // (the sign is lit from within, a dull gold: across the court's mist and the dark it is what the eye finds of the twins first)
   const [ny, nz] = [22.2, -4.3];
+  const halo: THREE.BufferGeometry[] = [];
+  const HALO: Rgb = [0.86, 0.6, 0.26];
   if (v === 0) {
     stone.push(tint(tileUv(new THREE.CylinderGeometry(3.3, 3.3, 0.5, 28).rotateX(Math.PI / 2), 3, 3), B(0.25)).translate(0, ny, nz));
-    metal.push(tint(tileUv(new THREE.TorusGeometry(3.3, 0.26, 6, 36), 6, 1), gold(1.1)).translate(0, ny, nz + 0.1));
+    halo.push(tint(tileUv(new THREE.TorusGeometry(3.3, 0.26, 6, 36), 6, 1), HALO).translate(0, ny, nz + 0.1));
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
       metal.push(tint(tileUv(new THREE.ConeGeometry(0.24, i % 2 ? 1.5 : 2.5, 4).rotateZ(a - Math.PI / 2), 1, 1), gold(0.95)).translate(Math.cos(a) * (3.5 + (i % 2 ? 0.75 : 1.25)), ny + Math.sin(a) * (3.5 + (i % 2 ? 0.75 : 1.25)), nz));
     }
   } else {
-    metal.push(tint(tileUv(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 16).rotateX(Math.PI / 2), 2, 2), gold(1.1)).translate(0, ny, nz));
+    halo.push(tint(tileUv(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 16).rotateX(Math.PI / 2), 2, 2), scaleRgb(HALO, 1.1)).translate(0, ny, nz));
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
       const L = i % 2 ? 3.2 : 4.9;
-      metal.push(tint(tileUv(new THREE.ConeGeometry(0.62, L, 4).scale(1, 1, 0.4).rotateZ(a - Math.PI / 2), 1, 2), gold(i % 2 ? 0.85 : 1)).translate(Math.cos(a) * (1.2 + L / 2), ny + Math.sin(a) * (1.2 + L / 2), nz));
+      (i % 2 ? metal : halo).push(tint(tileUv(new THREE.ConeGeometry(0.62, L, 4).scale(1, 1, 0.4).rotateZ(a - Math.PI / 2), 1, 2), i % 2 ? gold(0.85) : HALO).translate(Math.cos(a) * (1.2 + L / 2), ny + Math.sin(a) * (1.2 + L / 2), nz));
     }
   }
   // the arms: one laid along the thigh to the knee, the other held out over the court with the censer's chain in its fist
@@ -112,7 +115,7 @@ export function nugTwin(p: Prop): Piece[] {
   const out: Piece[] = [
     { mat: 'stone', geo: sc(fuse(stone)) },
     { mat: 'metal', geo: sc(fuse(metal)) },
-    { mat: 'glow', geo: sc(fuse([...slit, ...coals])) },
+    { mat: 'glow', geo: sc(fuse([...slit, ...coals, ...halo])) },
     { mat: 'metal', geo: moving(sc(fuse(censer)), swing) },
     { mat: 'glow', geo: moving(sc(fuse(ember)), swing) },
   ];

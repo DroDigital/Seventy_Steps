@@ -83,15 +83,24 @@ export function sweep(path: readonly V3[], r: number | ((t: number) => number), 
     // up × side = T: the angle runs anticlockwise about the path, so (a, b, c) faces outward
     idx.push(a, b, c, a, c, d);
   }
-  // the ends, each a fan about its middle
+  // the ends, each a fan about its middle, with points of its own so its texture is laid flat across it (not smeared from the rim's one row)
+  const tile = look.tile ?? 2;
   for (const [end, at] of [[0, P[0]!], [n - 1, P[n - 1]!]] as const) {
     const mid = pos.length / 3;
     pos.push(at.x, at.y, at.z);
-    uv.push(0.5, end === 0 ? 0 : run / (look.tile ?? 2));
+    uv.push(0.5, 0.5);
     const c = typeof look.colour === 'function' ? look.colour(end === 0 ? 0 : 1, 0, end, 0) : look.colour;
     col.push(c[0], c[1], c[2]);
+    for (let k = 0; k <= sides; k++) {
+      const q = end * row + k;
+      const a = (k / sides) * Math.PI * 2;
+      const rr = Math.hypot(pos[q * 3]! - at.x, pos[q * 3 + 1]! - at.y, pos[q * 3 + 2]! - at.z);
+      pos.push(pos[q * 3]!, pos[q * 3 + 1]!, pos[q * 3 + 2]!);
+      uv.push(0.5 + (Math.cos(a) * rr) / tile, 0.5 + (Math.sin(a) * rr) / tile);
+      col.push(col[q * 3]!, col[q * 3 + 1]!, col[q * 3 + 2]!);
+    }
     for (let k = 0; k < sides; k++) {
-      const [a, b] = [end * row + k, end * row + k + 1];
+      const [a, b] = [mid + 1 + k, mid + 2 + k];
       if (end === 0) idx.push(mid, b, a);
       else idx.push(mid, a, b);
     }
