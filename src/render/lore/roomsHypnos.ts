@@ -31,18 +31,18 @@ const studio: RoomOwnFn = (x) => {
   const far = face('far', L.half - 0.5);
   const [hw, spring, rise] = [6.2, 3.3, 1.9];
   // The night in the window: the sky, lighter at its foot; its stars; the Crown, each star with its glow.
-  L.add('faint', ...archFill(hw - 0.1, spring, rise, 0.03, SKY, 11).map((g) => far.g(g.translate(0, 0.5, 0))));
-  L.add('faint', far.g(bx(2 * hw - 0.2, 1.1, 0.02, 0, 1.1, 0.045, SKY_LOW)));
+  L.add('faint', ...archFill(hw - 0.1, spring, rise, 0.15, SKY, 11).map((g) => far.g(g.translate(0, 0.5, 0)))); // (a hand off the wall, in the arch's reveal: nearer, a faint face fights the wall)
+  L.add('cloth', far.g(bx(2 * hw - 0.2, 1.1, 0.02, 0, 1.1, 0.175, SKY_LOW)));
   for (let k = 0; k < 70; k++) {
     const [sx, sy] = [Math.sin(k * 12.9898) * 43758.5 % 1, Math.sin(k * 78.233) * 12345.7 % 1];
     const [px, py] = [Math.abs(sx) * 2 * (hw - 0.4) - (hw - 0.4), 1.0 + Math.abs(sy) * (spring + rise - 1.0)];
     if (py > spring + 0.5 && Math.abs(px) > Math.sqrt(Math.max(0, 1 - ((py - spring - 0.5) / rise) ** 2)) * (hw - 0.5)) continue;
-    L.add('shine', far.g(bx(0.035 + (k % 3) * 0.02, 0.035 + (k % 3) * 0.02, 0.02, px, py, 0.055, mul(STAR, 0.5 + (k % 4) * 0.12))));
+    L.add('shine', far.g(bx(0.035 + (k % 3) * 0.02, 0.035 + (k % 3) * 0.02, 0.02, px, py, 0.185, mul(STAR, 0.5 + (k % 4) * 0.12))));
   }
   const [cx, cy0, cs] = [0, 4.55, 1.6];
   for (const [sx, sy, b] of CORONA) {
-    L.add('glow', far.g(disc(0.06 * b + 0.04, 0.02, cx + sx * cs, cy0 + sy * cs * 0.6, 0.075, CROWN, 10)));
-    L.add('faint', far.g(disc(0.22 * b, 0.015, cx + sx * cs, cy0 + sy * cs * 0.6, 0.06, mul(CROWN, 0.32), 12)));
+    L.add('glow', far.g(disc(0.06 * b + 0.04, 0.02, cx + sx * cs, cy0 + sy * cs * 0.6, 0.2, CROWN, 10)));
+    L.add('glow', far.g(disc(0.22 * b, 0.015, cx + sx * cs, cy0 + sy * cs * 0.6, 0.188, mul(CROWN, 0.32), 12)));
   }
   // The window's frame: its marble arch and jambs, mullions and transoms of iron, a deep sill.
   L.add('wall', ...arch(hw + 0.2, spring + 0.5, rise, 0.5, 0.7, 0, 0.35, PALE, 17).map(far.g));
@@ -52,9 +52,9 @@ const studio: RoomOwnFn = (x) => {
   for (let k = -3; k <= 3; k++) {
     const mx = (k / 3.5) * hw;
     const top = spring + 0.5 + rise * Math.sqrt(Math.max(0, 1 - (mx / (hw + 0.2)) ** 2)) - 0.12;
-    L.add('trim', far.g(bx(0.06, top - 0.6, 0.06, mx, (top + 0.6) / 2, 0.11, iron)));
+    L.add('trim', far.g(bx(0.06, top - 0.6, 0.06, mx, (top + 0.6) / 2, 0.24, iron)));
   }
-  for (const ty of [1.8, 3.0, spring + 0.5]) L.add('trim', far.g(bx(2 * hw - 0.1, 0.06, 0.06, 0, ty, 0.11, iron)));
+  for (const ty of [1.8, 3.0, spring + 0.5]) L.add('trim', far.g(bx(2 * hw - 0.1, 0.06, 0.06, 0, ty, 0.24, iron)));
   L.light('window', ...(far.p(0, 3.2, 2.6) as [number, number, number]));
   L.light('window', ...(far.p(0, 4.8, 1.2) as [number, number, number]));
   // The walls either side of it: drapes drawn back that the friend would draw across it, on their rods.
@@ -106,11 +106,11 @@ const corridor = (dress: (L: Loc, w: ReturnType<typeof face>, k: number) => void
 
 /** The loggia: its arches open on a painted night, the Crown low in it. */
 const loggia = corridor((L, w, k) => {
-  L.add('faint', ...archFill(1.5, 2.6, 1.3, 0.03, SKY, 8).map(w.g));
+  L.add('faint', ...archFill(1.5, 2.6, 1.3, 0.15, SKY, 8).map(w.g));
   L.add('wall', ...arch(1.7, 2.6, 1.4, 0.3, 0.3, 0, 0.15, PALE, 11).map(w.g), w.g(bx(0.3, 2.6, 0.3, -1.7, 1.3, 0.15, PALE)), w.g(bx(0.3, 2.6, 0.3, 1.7, 1.3, 0.15, PALE)), w.g(bx(3.6, 1.0, 0.3, 0, 0.5, 0.15, PALE)));
   for (let j = 0; j < 7; j++) L.add('wall', w.g(bx(0.14, 0.7, 0.14, -1.35 + j * 0.45, 1.35, 0.2, PALE)));
-  if (k === 0) for (const [sx, sy] of CORONA) L.add('glow', w.g(bx(0.06, 0.06, 0.02, sx * 0.7, 3.0 + sy * 0.5, 0.06, CROWN)));
-  else for (let j = 0; j < 12; j++) L.add('shine', w.g(bx(0.04, 0.04, 0.02, Math.sin(j * 5.3) * 1.3, 2.2 + Math.abs(Math.cos(j * 3.1)) * 1.4, 0.06, mul(STAR, 0.5))));
+  if (k === 0) for (const [sx, sy] of CORONA) L.add('glow', w.g(bx(0.06, 0.06, 0.02, sx * 0.7, 3.0 + sy * 0.5, 0.18, CROWN)));
+  else for (let j = 0; j < 12; j++) L.add('shine', w.g(bx(0.04, 0.04, 0.02, Math.sin(j * 5.3) * 1.3, 2.2 + Math.abs(Math.cos(j * 3.1)) * 1.4, 0.18, mul(STAR, 0.5))));
 }, colonnade);
 
 const statues = corridor(niche, colonnade);
@@ -151,11 +151,11 @@ const turret: RoomOwnFn = (x) => {
   const up = F.y(L.half) > F.y(-L.half) ? 1 : -1;
   for (const wall of F.walls) {
     alongWall(F, wall, 2.4, (s, y, k) => {
-      L.add('wall', wall.w.g(bx(0.5, 1.7, 0.1, s - 0.38, y + 2.0, 0.05, mul(PALE, 0.92))), wall.w.g(bx(0.5, 1.7, 0.1, s + 0.38, y + 2.0, 0.05, mul(PALE, 0.92))), wall.w.g(bx(1.26, 0.22, 0.14, s, y + 2.96, 0.07, PALE)), wall.w.g(bx(1.26, 0.18, 0.2, s, y + 1.06, 0.1, PALE)));
-      L.add('faint', wall.w.g(bx(0.26, 1.7, 0.02, s, y + 2.0, 0.015, SKY)));
+      L.add('wall', wall.w.g(bx(0.5, 1.7, 0.3, s - 0.38, y + 2.0, 0.15, mul(PALE, 0.92))), wall.w.g(bx(0.5, 1.7, 0.3, s + 0.38, y + 2.0, 0.15, mul(PALE, 0.92))), wall.w.g(bx(1.26, 0.22, 0.34, s, y + 2.96, 0.17, PALE)), wall.w.g(bx(1.26, 0.18, 0.36, s, y + 1.06, 0.18, PALE)));
+      L.add('faint', wall.w.g(bx(0.26, 1.7, 0.02, s, y + 2.0, 0.14, SKY)));
       const head = Math.abs(wall.v(s) - up * L.half) < 2.5 && wall.side === 'right';
-      if (head) for (const [sx, sy] of CORONA) L.add('glow', wall.w.g(bx(0.035, 0.035, 0.02, s + sx * 0.07, y + 2.2 + sy * 0.6, 0.03, CROWN)));
-      else for (let j = 0; j < 1 + (k % 3); j++) L.add('shine', wall.w.g(bx(0.03, 0.03, 0.02, s + (j - 1) * 0.06, y + 1.6 + ((k * 3 + j * 5) % 7) * 0.12, 0.03, mul(STAR, 0.6))));
+      if (head) for (const [sx, sy] of CORONA) L.add('glow', wall.w.g(bx(0.035, 0.035, 0.02, s + sx * 0.07, y + 2.2 + sy * 0.6, 0.16, CROWN)));
+      else for (let j = 0; j < 1 + (k % 3); j++) L.add('shine', wall.w.g(bx(0.03, 0.03, 0.02, s + (j - 1) * 0.06, y + 1.6 + ((k * 3 + j * 5) % 7) * 0.12, 0.16, mul(STAR, 0.6))));
     }, 1.0);
     L.add('wall', ...wallRail(F, wall, 0.9, 0.12, PALE, PALE, 2.4, 0.08));
   }
@@ -183,9 +183,9 @@ const medallionHall = (sky: boolean): RoomOwnFn => (x) => {
     for (const sOff of [-2.6, 2.6]) {
       if (!wallFree(x, side, sOff - 1.1, sOff + 1.1)) continue;
       if (sky && k % 2) {
-        L.add('faint', ...archFill(0.9, 2.2, 0.8, 0.03, SKY, 6).map((g) => w.g(g.translate(sOff, 0.6, 0))));
+        L.add('faint', ...archFill(0.9, 2.2, 0.8, 0.15, SKY, 6).map((g) => w.g(g.translate(sOff, 0.6, 0))));
         L.add('wall', ...arch(1.05, 2.8, 0.9, 0.22, 0.24, sOff, 0.12, PALE, 9).map(w.g), w.g(bx(0.26, 2.2, 0.24, sOff - 1.05, 1.7, 0.12, PALE)), w.g(bx(0.26, 2.2, 0.24, sOff + 1.05, 1.7, 0.12, PALE)), w.g(bx(2.4, 0.6, 0.26, sOff, 0.3, 0.13, PALE)));
-        for (let j = 0; j < 6; j++) L.add('shine', w.g(bx(0.04, 0.04, 0.02, sOff + Math.sin(j * 4.1 + k) * 0.7, 1.2 + Math.abs(Math.cos(j * 2.3 + k)) * 2.0, 0.06, mul(STAR, 0.55))));
+        for (let j = 0; j < 6; j++) L.add('shine', w.g(bx(0.04, 0.04, 0.02, sOff + Math.sin(j * 4.1 + k) * 0.7, 1.2 + Math.abs(Math.cos(j * 2.3 + k)) * 2.0, 0.18, mul(STAR, 0.55))));
       } else L.add('wall', ...medallion(sOff, 2.7, k).map(w.g));
       k++;
     }

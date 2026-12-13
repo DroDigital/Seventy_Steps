@@ -67,9 +67,9 @@ const garret: RoomOwnFn = (x) => {
     L.add('beam', ...bw.beam.map(far.g));
   }
   // The void beyond the window: black, and in it the night turning, slow wheels of far lights and a near vortex of colder ones.
-  L.add('faint', far.g(bx(2 * hw, hi - lo, 0.03, 0, (lo + hi) / 2, 0.03, VOID)));
+  L.add('faint', far.g(bx(2 * hw, hi - lo, 0.03, 0, (lo + hi) / 2, 0.15, VOID))); // (a hand off the wall: a faint face nearer it would fight it)
   const mid = (lo + hi) / 2;
-  const wheels: readonly [number, number, number, number, Rgb][] = [[1.3, 60, 0.05, 0.055, [0.36, 0.36, 0.5]], [0.95, 40, -0.11, 0.065, mix(NOTE, [0.5, 0.3, 0.6], 0.4)], [0.6, 26, 0.23, 0.075, [0.64, 0.66, 0.9]]];
+  const wheels: readonly [number, number, number, number, Rgb][] = [[1.3, 60, 0.05, 0.175, [0.36, 0.36, 0.5]], [0.95, 40, -0.11, 0.185, mix(NOTE, [0.5, 0.3, 0.6], 0.4)], [0.6, 26, 0.23, 0.195, [0.64, 0.66, 0.9]]];
   for (const [R, n, spin, z, c] of wheels) {
     const pts: Geo[] = [];
     for (let i = 0; i < n; i++) {
@@ -83,7 +83,7 @@ const garret: RoomOwnFn = (x) => {
     const [nz, oz] = [far.p(0, 0, 1), far.p(0, 0, 0)];
     if (pts.length) L.sway('shine', { pivot: far.p(0, mid, z), axis: [nz[0] - oz[0], 0, nz[2] - oz[2]], spin }, ...pts.map(far.g));
   }
-  L.add('faint', far.g(disc(0.16, 0.01, 0, mid, 0.09, [0.1, 0.06, 0.16], 14)));
+  L.add('glow', far.g(disc(0.16, 0.01, 0, mid, 0.21, [0.1, 0.06, 0.16], 14)));
   // The window: its frame and sill, the casement burst in, its two leaves swinging on their hinges in the wind; the curtains blown back.
   L.add('wood', far.g(bx(0.24, hi - lo + 0.4, 0.4, -hw - 0.12, (lo + hi) / 2, 0.2, DUSK)), far.g(bx(0.24, hi - lo + 0.4, 0.4, hw + 0.12, (lo + hi) / 2, 0.2, DUSK)));
   L.add('wood', far.g(bx(2 * hw + 0.7, 0.24, 0.5, 0, hi + 0.12, 0.25, DUSK)), far.g(bx(2 * hw + 0.7, 0.18, 0.7, 0, lo - 0.09, 0.35, mul(DUSK, 1.2))));

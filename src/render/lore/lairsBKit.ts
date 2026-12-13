@@ -112,18 +112,26 @@ export interface Loc {
   clear(u: number, v: number, r: number): boolean;
 }
 
+/**
+ * What a room's own builder puts in each group is drawn as relief (data the ray audit reads as standing off what it is on, tests/rayAudit.ts):
+ * the kit's stone, timber and light each have a relief group of the same look, and most of what is built here hangs on or against a wall,
+ * within a hand of it, where a face of the plain group would fight the wall's once the PS1's snapping moves them.
+ */
+const RELIEF: Partial<Record<keyof HallOut, keyof HallOut>> = { wall: 'trim', wood: 'beam', glow: 'shine' };
+const relief = (g: keyof HallOut): keyof HallOut => RELIEF[g] ?? g;
+
 export function locOf(x: RoomCtx): Loc {
   const [o, n] = [x.at(0, 0), x.at(0, 1)];
   const yaw = Math.atan2(n.x - o.x, n.z - o.z);
   const carry = (g: Geo): Geo => (g.index ? g.toNonIndexed() : g).rotateY(yaw).translate(o.x, x.floor, o.z);
   return {
     x, out: x.out, h: x.top - x.floor, half: x.half,
-    add: (group, ...geos) => void x.out[group].push(...geos.map(carry)),
+    add: (group, ...geos) => void x.out[relief(group)].push(...geos.map(carry)),
     sway(group, move, ...geos) {
       if (!geos.length) return;
       const g = carry(moving(fuse(geos), move));
       carryMove(g, yaw, o.x, x.floor, o.z);
-      x.out[group].push(g);
+      x.out[relief(group)].push(g);
     },
     light(kind, u, y, v, opt) {
       if (kind !== 'fire' || x.kit.flames < 0.3) return;

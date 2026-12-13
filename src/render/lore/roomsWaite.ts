@@ -46,19 +46,20 @@ const study: RoomOwnFn = (x) => {
   const far = face('far', L.half - 0.5);
   const [W, lo, hi] = [11, 1.1, 5.4];
   // The window: the sea, the moon low over it, its track, the black line of the reef and its breakers; the panes in their bars.
-  L.add('faint', far.g(bx(W, hi - lo, 0.03, 0, (lo + hi) / 2, 0.03, SEA_NIGHT)));
-  L.add('faint', far.g(bx(W, (hi - lo) * 0.42, 0.02, 0, hi - (hi - lo) * 0.21, 0.045, [0.05, 0.07, 0.11])));
-  L.add('glow', far.g(disc(0.42, 0.02, 2.6, 4.15, 0.07, MOON, 18)));
-  for (let k = 0; k < 9; k++) L.sway('shine', { pivot: far.p(2.6, 2.1 - k * 0.11, 0.07), bob: 0.012, bobRate: 1.3 + k * 0.3, phase: k * 1.7 }, far.g(bx(0.9 - k * 0.06, 0.03, 0.02, 2.6 + Math.sin(k * 2.2) * 0.12, 2.75 - k * 0.15, 0.065, mul(MOON, 0.7 - k * 0.04))));
+  const fwd = (g: Geo): Geo => far.g(g.translate(0, 0, 0.12)); // the window's picture a hand off the wall: a faint face nearer would fight it
+  L.add('faint', fwd(bx(W, hi - lo, 0.03, 0, (lo + hi) / 2, 0.03, SEA_NIGHT)));
+  L.add('cloth', fwd(bx(W, (hi - lo) * 0.42, 0.02, 0, hi - (hi - lo) * 0.21, 0.06, [0.05, 0.07, 0.11])));
+  L.add('glow', fwd(disc(0.42, 0.02, 2.6, 4.15, 0.08, MOON, 18)));
+  for (let k = 0; k < 9; k++) L.sway('shine', { pivot: far.p(2.6, 2.1 - k * 0.11, 0.19), bob: 0.012, bobRate: 1.3 + k * 0.3, phase: k * 1.7 }, fwd(bx(0.9 - k * 0.06, 0.03, 0.02, 2.6 + Math.sin(k * 2.2) * 0.12, 2.75 - k * 0.15, 0.065, mul(MOON, 0.7 - k * 0.04))));
   const reef: Geo[] = [];
   for (let k = 0; k < 8; k++) reef.push(bx(0.5 + (k % 3) * 0.3, 0.1 + (k % 2) * 0.08, 0.02, -3.8 + k * 0.7, 2.95, 0.07, [0.015, 0.015, 0.02]));
-  L.add('trim', ...reef.map(far.g));
-  L.add('faint', far.g(bx(4.4, 0.03, 0.02, -1.6, 2.86, 0.075, [0.3, 0.34, 0.36])));
+  L.add('trim', ...reef.map(fwd));
+  L.add('cloth', fwd(bx(4.4, 0.03, 0.02, -1.6, 2.86, 0.075, [0.3, 0.34, 0.36])));
   const bars: Geo[] = [];
   for (let k = 0; k <= 10; k++) bars.push(bx(0.08, hi - lo, 0.1, -W / 2 + (k / 10) * W, (lo + hi) / 2, 0.1, DARK));
   for (let k = 0; k <= 5; k++) bars.push(bx(W + 0.1, 0.08, 0.1, 0, lo + (k / 5) * (hi - lo), 0.1, DARK));
-  bars.push(bx(W + 0.8, 0.22, 0.5, 0, lo - 0.11, 0.25, mul(DARK, 1.4)), bx(W + 0.8, 0.3, 0.2, 0, hi + 0.18, 0.12, mul(DARK, 1.4)));
-  L.add('wood', ...bars.map(far.g));
+  bars.push(bx(W + 0.8, 0.22, 0.5, 0, lo - 0.11, 0.13, mul(DARK, 1.4)), bx(W + 0.8, 0.3, 0.2, 0, hi + 0.18, 0.0, mul(DARK, 1.4))); // (sill and head set back by the hand the picture is brought forward)
+  L.add('wood', ...bars.map(fwd));
   for (const e of [-1, 1]) { // its curtains, heavy and stirring in the draught off the sea
     const s = e * (W / 2 + 0.7);
     L.add('trim', far.g(bar([-W / 2 - 1.4, hi + 0.42, 0.25], [W / 2 + 1.4, hi + 0.42, 0.25], 0.06, 0.06, BRASS)));

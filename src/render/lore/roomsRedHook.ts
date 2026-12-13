@@ -26,12 +26,12 @@ function avenue(hw: number, spring: number, rise: number, glint: number): { fain
   for (let j = 1; j <= 5; j++) {
     const f = 0.68 ** j;
     const c = mul(FAR, 0.9 * 0.62 ** (j - 1));
-    const [yb, ys, z] = [eye * (1 - f), eye + (spring - eye) * f, 0.07 + j * 0.004];
+    const [yb, ys, z] = [eye * (1 - f), eye + (spring - eye) * f, 0.01 + j * 0.13]; // each a hand and more behind the last, in the arch's reveal (no two faint faces within a snap of each other)
     const t = 0.16 * f + 0.03;
     for (const e of [-1, 1]) faint.push(bx(t, ys - yb, 0.02, e * hw * f, (ys + yb) / 2, z, c));
     faint.push(...arch(hw * f, ys, rise * f, t, 0.02, 0, z, c, 9), bx(hw * f * 2, 0.03, 0.02, 0, yb, z, mul(c, 0.7)));
   }
-  return { faint, glow: [ball(glint, 0, eye, 0.1, PHOS, 1, 0)] };
+  return { faint, glow: [ball(glint, 0, eye, 0.8, PHOS, 1, 0)] };
 }
 
 /** Lilith's shrine: five arches between the hall's buttresses, each an avenue of limitless night, bells hung before the greatest. */

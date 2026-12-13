@@ -38,7 +38,7 @@ function boarded(s: number, y: number, k: number): { wall: Geo[]; trim: Geo[]; f
   for (let j = 0; j < 5; j++) {
     const yy = y - 0.62 + j * 0.31;
     wall.push(plank(s - 0.8, yy + ((j + k) % 3 - 1) * 0.06, s + 0.8, yy - ((j + k) % 3 - 1) * 0.06, 0.09, 0.24, mix(BOARD, OLD, (j * 7 + k) % 3 / 2), 0.04));
-    if (j < 4) faint.push(bx(1.1, 0.025, 0.02, s, yy + 0.155, 0.05, [0.4, 0.44, 0.52]));
+    if (j < 4) faint.push(bx(1.1, 0.025, 0.02, s, yy + 0.155, 0.05, [0.16, 0.18, 0.24])); // the storm's light between the boards (drawn as relief: render/lore/lairsBKit.ts)
   }
   return { wall, trim, faint };
 }
@@ -65,23 +65,23 @@ const upstairs: RoomOwnFn = (x) => {
   // The far gable, burst: the boards torn out about a hole on the storm, Sentinel Hill's crown on the sky and the fire on it.
   const far = face('far', L.half - 0.5);
   const hole: [number, number, number, number][] = [[0, 2.6, 7.2, 3.0], [-0.6, 4.3, 5.4, 1.4], [0.8, 1.4, 4.2, 1.1], [-2.6, 2.8, 2.8, 2.6], [3.2, 3.4, 2.2, 2.2]];
-  for (const [cx, cy0, w, h] of hole) L.add('faint', far.g(bx(w, h, 0.03, cx, cy0, 0.03, NIGHT)));
-  L.add('faint', far.g(bx(6.6, 0.9, 0.02, 0, 4.1, 0.05, STORM)), far.g(bx(3.4, 0.5, 0.02, -1.4, 4.6, 0.055, mul(STORM, 1.3))), far.g(bx(2.4, 0.4, 0.02, 2.1, 3.7, 0.055, mul(STORM, 0.8))));
+  for (const [cx, cy0, w, h] of hole) L.add('faint', far.g(bx(w, h, 0.03, cx, cy0, 0.15, NIGHT))); // (a hand off the wall: a faint face nearer fights it)
+  L.add('cloth', far.g(bx(6.6, 0.9, 0.02, 0, 4.1, 0.17, STORM)), far.g(bx(3.4, 0.5, 0.02, -1.4, 4.6, 0.175, mul(STORM, 1.3))), far.g(bx(2.4, 0.4, 0.02, 2.1, 3.7, 0.175, mul(STORM, 0.8))));
   const hill: Geo[] = [];
-  for (let i = 0; i < 10; i++) { const t = i / 9; hill.push(bx(0.72, 0.9 + Math.sin(t * Math.PI) * 1.0, 0.02, -3.2 + t * 6.4, 1.4 + (0.9 + Math.sin(t * Math.PI) * 1.0) / 2 - 0.4, 0.06, [0.012, 0.014, 0.016])); }
+  for (let i = 0; i < 10; i++) { const t = i / 9; hill.push(bx(0.72, 0.9 + Math.sin(t * Math.PI) * 1.0, 0.02, -3.2 + t * 6.4, 1.4 + (0.9 + Math.sin(t * Math.PI) * 1.0) / 2 - 0.4, 0.18, [0.012, 0.014, 0.016])); }
   L.add('trim', ...hill.map(far.g));
-  L.add('glow', far.g(bx(0.18, 0.22, 0.02, 0.3, 2.65, 0.07, [0.9, 0.48, 0.18])), far.g(bx(0.08, 0.12, 0.02, 0.3, 2.82, 0.075, [1, 0.76, 0.36])));
+  L.add('glow', far.g(bx(0.18, 0.22, 0.02, 0.3, 2.65, 0.19, [0.9, 0.48, 0.18])), far.g(bx(0.08, 0.12, 0.02, 0.3, 2.82, 0.195, [1, 0.76, 0.36])));
   for (let i = 0; i < 16; i++) { // the splintered boards, sprung back into the room about it
     const a = (i / 16) * Math.PI * 2;
     const [ex, ey] = [Math.cos(a) * 3.9, 2.7 + Math.sin(a) * 1.9];
     const len = 0.8 + ((i * 7) % 5) * 0.25;
-    L.add('wood', far.g(bar([ex, ey, 0.06], [ex + Math.cos(a) * len * 0.5, ey + Math.sin(a) * len * 0.45, 0.25 + ((i * 3) % 4) * 0.15], 0.2, 0.04, mix(BOARD, OLD, (i % 3) / 2))));
+    L.add('wood', far.g(bar([ex, ey, 0.17], [ex + Math.cos(a) * len * 0.5, ey + Math.sin(a) * len * 0.45, 0.32 + ((i * 3) % 4) * 0.15], 0.2, 0.04, mix(BOARD, OLD, (i % 3) / 2))));
   }
   for (const s of [-9, 9]) { // the boarded windows either side of it
     const b = boarded(s, 3.0, s > 0 ? 1 : 0);
     L.add('wall', ...b.wall.map(far.g));
     L.add('trim', ...b.trim.map(far.g));
-    L.add('faint', ...b.faint.map(far.g));
+    L.add('glow', ...b.faint.map(far.g));
   }
   for (const side of ['right', 'left'] as const) {
     const w = face(side, L.half - 0.5);
@@ -90,7 +90,7 @@ const upstairs: RoomOwnFn = (x) => {
       const b = boarded(s, 3.8, s & 1);
       L.add('wall', ...b.wall.map(w.g));
       L.add('trim', ...b.trim.map(w.g));
-      L.add('faint', ...b.faint.map(w.g));
+      L.add('glow', ...b.faint.map(w.g));
     }
   }
   L.light('sigil', 0, 1.2, L.half - 3, { halo: 0.4 }); // what the storm gives through the hole
@@ -149,7 +149,7 @@ const boardedEnd = (L: Loc, w: ReturnType<typeof face>, k: number): void => {
   const b = boarded(0, 1.6, k);
   L.add('wall', ...b.wall.map(w.g), w.g(bx(0.12, 3.0, 0.12, -1.0, 1.5, 0.06, OLD)), w.g(bx(0.12, 3.0, 0.12, 1.0, 1.5, 0.06, OLD)));
   L.add('trim', ...b.trim.map(w.g));
-  L.add('faint', ...b.faint.map(w.g));
+  L.add('glow', ...b.faint.map(w.g));
 };
 
 /** Boards leant and nailed along a lane's wall, a stain down it. */
