@@ -1,0 +1,369 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<title>Figure review · Seventy Steps</title>
+<style>
+  body {
+    margin: 0;
+    background: #242728;
+    color: #e4d7b6;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1px;
+  }
+  figure {
+    margin: 0;
+    background: #383d40;
+  }
+  img {
+    width: 100%;
+    display: block;
+  }
+  figcaption {
+    padding: 8px 14px;
+    font:
+      16px Georgia,
+      serif;
+    background: #202224;
+  }
+</style>
+<body>
+  <script type="module">
+    import * as THREE from 'three';
+    import { worldUniforms as u } from '/src/render/worldMaterial.ts';
+    import { loadFigureModels } from '/src/render/figureModels.ts';
+    import { buildFigure } from '/src/render/figures.ts';
+    import { showCarriedOil } from '/src/render/investigator.ts';
+    import { createPlayerCloth } from '/src/render/playerCloth.ts';
+    import { cadence } from '/src/render/stridePhase.ts';
+    import { pose } from '/src/render/poses.ts';
+    import { ACTS } from '/src/data/npcActs.ts';
+    import { NPCS, TRADERS, npcDef } from '/src/data/npcs.ts';
+    import { blinkAt } from '/src/render/figureBlink.ts';
+    import { armedMoves, WEAPONS, WEAPON_IDS } from '/src/data/weapons.ts';
+
+    const opts = new URLSearchParams(location.search);
+    const ids = opts.get('ids')?.split(',') ?? ['investigator', ...NPCS.filter((n) => !n.creature).map((n) => n.id)];
+    const trader = TRADERS[0]?.id;
+    if (opts.has('live') && !opts.has('ids') && trader) ids.push(trader);
+    const model = id => npcDef(id)?.figure ?? id;
+    const labelOf = id => id === trader ? 'Trader by the Lamps' : npcDef(id)?.name ?? 'Investigator';
+    await loadFigureModels([...new Set(ids.map(model))]);
+    const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+    const size = Number(opts.get('size') || (opts.has('live') ? 850 : 380));
+    renderer.setSize(size, size);
+    renderer.setClearColor(0x383d40);
+    u.uAmbient.value.setScalar(0.86);
+    u.uGlowColor.value.setScalar(0);
+    u.uLightDir.value.set(-0.35, 0.67, 1).normalize();
+    u.uLightColor.value.set(0.82, 0.76, 0.64);
+    u.uRes.value.set(size, size);
+    let moves = armedMoves('cane');
+    const clips = opts.get('clips')?.split(',') ?? ['idle'];
+    const times = opts.get('times')?.split(',').map(Number);
+    const frames = opts.get('at')?.split(',').map(Number);
+    const count = frames?.length ?? times?.length ?? Number(opts.get('frames') || 1);
+    const hand = opts.get('hand');
+    const results = [];
+    function capture(name, scene, cam) {
+      u.uCamPos.value.copy(cam.position);
+      renderer.render(scene, cam);
+      const figure = document.createElement('figure');
+      const picture = new Image();
+      picture.src = renderer.domElement.toDataURL();
+      const label = document.createElement('figcaption');
+      label.textContent = name;
+      figure.append(picture, label);
+      document.body.append(figure);
+      results.push(picture.decode());
+    }
+
+    function exhibit(name, object, turn = [0, 0, 0], pitch = 0.32) {
+      const scene = new THREE.Scene();
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+      pivot.rotation.set(...turn);
+      const copies = Array.isArray(object) ? object : [object];
+      for (const part of copies) {
+        const mesh = part.clone();
+        mesh.visible = true;
+        mesh.position.setScalar(0);
+        mesh.quaternion.identity();
+        pivot.add(mesh);
+      }
+      const bounds = new THREE.Box3().setFromObject(pivot);
+      const s = bounds.getSize(new THREE.Vector3());
+      const h = Math.max(s.x, s.y, s.z) * 0.68;
+      pivot.position.sub(bounds.getCenter(new THREE.Vector3()));
+      const cam = new THREE.OrthographicCamera(-h, h, h, -h, 0.01, 100);
+      cam.position.set(-1.38, 4 * pitch, 4);
+      cam.lookAt(0, 0, 0);
+      capture(name, scene, cam);
+    }
+
+    function equipment() {
+      const hero = buildFigure('player');
+      exhibit('Belt lantern', hero.lantern, [0, 0.03, 0], 0.07);
+      exhibit('West’s Reagent', hero.props.syringe, [0, 0, -0.55]);
+      exhibit('Laudanum', hero.props.laudanum, [0, 0, 0.14]);
+      exhibit('Revolver', hero.gun, [1.3, 0, -1.36], 0.3);
+      exhibit('Lamp oil', hero.props.flask, [0, -0.5, 0.05], 0.12);
+      const actors = {};
+      const person = (id) => {
+        if (!actors[id]) {
+          const f = (actors[id] = buildFigure('npc:' + id));
+          pose(f, {
+            move: null,
+            frame: 0,
+            speed: 0,
+            stride: 0,
+            guard: false,
+            flinch: 0,
+            rollYaw: 0,
+            time: 1,
+            act: { kind: ACTS[id].kind, k: 1 },
+          });
+        }
+        return actors[id];
+      };
+      const hand = (id, side = 'R') => person(id)['hand' + side].children.filter((c) => c.isMesh && c.visible);
+      const lap = (id) => person(id).body.children.filter((c) => c.isMesh && c.visible);
+      const furniture = person('peaslee').fixture.children;
+      exhibit('Peaslee · Armchair', furniture[0].levels[0].object);
+      exhibit('Peaslee · Side table', furniture[1].levels[0].object, [0, 0, 0], 0.43);
+      exhibit('Peaslee · Bound volume', hand('peaslee'), [-0.43, 0, 0]);
+      exhibit('Morgan · Briar pipe', hand('morgan'), [0, 1.08, -0.08]);
+      exhibit('Gilman · Notebook', hand('gilman', 'L'), [-0.54, 0, 0]);
+      exhibit('Zadok Allen · Bottle', hand('zadok'), [-Math.PI / 2, 0, 0]);
+      exhibit('Willett · Pocket watch', hand('willett'));
+      exhibit('Dyer · Expedition chart', hand('dyer', 'L'), [1.2, 0, -0.16]);
+      exhibit('Johansen · Line', lap('johansen'), [0.67, 0, 0]);
+      exhibit('Carter · Silver key', hand('carter', 'L'), [0, 0, 0.57]);
+      exhibit('Zamacona · Espada', lap('zamacona'), [1.15, 0, -0.39]);
+      exhibit('Nathaniel · Cane', hand('nathaniel'), [0, 0, -0.59]);
+    }
+
+    function worn(f, clip, weapon = 'cane') {
+      showCarriedOil(f, Number(opts.get('oil') ?? 1), clip === 'throw');
+      f.gun.visible = !!f.held?.props.includes('gun');
+      f.holstered.visible = !f.gun.visible;
+      const shown = weapon === 'cane' && f.held?.drawn ? 'cane_drawn' : weapon;
+      for (const [id, mesh] of Object.entries(f.arms)) mesh.visible = id === shown;
+      for (const [name, obj] of Object.entries(f.props)) obj.visible = !!f.held?.props.includes(name);
+    }
+
+    function live() {
+      document.body.style.display = 'block';
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        `
+  <style>
+    main {display:grid;max-width:min(86vh,100vw,900px); margin:auto;gap:.8rem;padding:1rem}
+    canvas {width:100%; height:auto;cursor:grab} input {flex:1}
+    section {display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+    button,select {background:#32383a;color:#f8eaca;border:1px solid #6c6961;padding:.35rem .7rem;font:inherit}
+    output {font-variant-numeric:tabular-nums} input {accent-color:#e4bf88}
+  </style>
+  <main>
+    <section><select id="who" aria-label="Figure"></select><select id="action" aria-label="Action"></select>
+    <select id="weapon" aria-label="Equipped item"></select>
+    <select id="speed" aria-label="Speed"><option value="1">Real time</option><option value=".5">Half speed</option><option value=".2">One fifth</option></select>
+    <select id="view" aria-label="Camera"><option value="full">Full figure</option><option value="hem">Coat hem</option><option value="R">Right hand</option><option value="L">Left hand</option></select>
+    <select id="lod" aria-label="Model detail"><option value="4">Near</option><option value="20">Middle</option><option value="40">Far</option></select></section>
+    <section id="stage"></section>
+    <label id="stock"><input type="checkbox" id="oil" checked /> Carry lamp oil</label>
+    <label id="sim"><input type="checkbox" id="cloth" checked /> Simulate coat</label>
+    <section><button id="play">Pause</button><input id="scrub" aria-label="Time" type="range" min="0" max="25" step=".001" value="0"><output></output></section>
+    <small>Drag to orbit · Scroll to zoom · Drag the time slider to inspect a pose</small>
+  </main>`,
+      );
+      const el = (id) => document.getElementById(id);
+      const who = el('who'),
+        action = el('action'),
+        scrub = el('scrub'),
+        play = el('play');
+      const actors = new Map(),
+        scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
+      const canvas = renderer.domElement;
+      el('stage').append(canvas);
+      for (const id of ids) who.add(new Option(labelOf(id), id));
+      const weapon = el('weapon');
+      for (const id of WEAPON_IDS) weapon.add(new Option(WEAPONS[id].name, id));
+      const speeds = { walk: 1.4, run: 4.2, sprint: 6.4, strafe: 2.2, retreat: 1.65 };
+      let cloth, previous = -1;
+      let actor,
+        def,
+        current = 0,
+        last = performance.now(),
+        playing = true;
+      let yaw = -0.45,
+        pitch = 0.08,
+        zoom = 1;
+      function change() {
+        def = who.value === 'investigator' ? moves[action.value] : undefined;
+        previous = -1;
+        scrub.max = def ? def.frames / 60 : 25;
+        current = 0;
+      }
+      function select() {
+        scene.clear();
+        const id = who.value;
+        if (!actors.has(id)) actors.set(id, buildFigure(id === 'investigator' ? 'player' : 'npc:' + id));
+        actor = actors.get(id);
+        weapon.hidden = id !== 'investigator';
+        moves = armedMoves(weapon.value);
+        el('stock').hidden = id !== 'investigator';
+        el('sim').hidden = id !== 'investigator';
+        if (!actor.skin.fitted) throw Error('Missing fit for ' + id);
+        scene.add(actor.root);
+        action.replaceChildren();
+        for (const clip of id === 'investigator' ? ['idle', ...Object.keys(speeds), 'guard', 'kneel', ...Object.keys(moves)] : [ACTS[model(id)].kind, 'transition', 'stand', 'walk']) action.add(new Option(clip, clip));
+        if (opts.get('clips') && id === 'investigator') action.value = clips[0];
+        change();
+      }
+      function pause(on) {
+        playing = !on;
+        play.textContent = playing ? 'Pause' : 'Play';
+      }
+      play.onclick = () => pause(playing);
+      el('oil').checked = Number(opts.get('oil') ?? 1) > 0;
+      el('oil').onchange = () => opts.set('oil', el('oil').checked ? '1' : '0');
+      el('cloth').onchange = () => {previous = -1};
+      who.onchange = select;
+      weapon.onchange = () => {
+        const clip = action.value;
+        select();
+        if (Array.from(action.options).some(o => o.value === clip)) action.value = clip;
+        change();
+      };
+      action.onchange = change;
+      scrub.oninput = () => {
+        pause(true);
+        current = Number(scrub.value);
+      };
+      canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+      canvas.onpointermove = (e) => {
+        if (!canvas.hasPointerCapture(e.pointerId)) return;
+        yaw -= e.movementX * 0.01;
+        pitch = THREE.MathUtils.clamp(pitch + e.movementY * 0.006, -1.3, 1.3);
+      };
+      canvas.onwheel = (e) => {
+        e.preventDefault();
+        zoom = THREE.MathUtils.clamp(zoom * Math.exp(-e.deltaY * 0.001), 0.5, 4);
+      };
+      function draw(now) {
+        if (playing) current = (current + Math.min(0.1, (now - last) / 1000) * Number(el('speed').value)) % Number(scrub.max);
+        last = now;
+        scrub.value = current;
+        const act = ACTS[model(who.value)];
+        const speed = speeds[action.value] ?? 0;
+        const x = action.value === 'strafe' ? 1 : 0;
+        const z = action.value === 'retreat' ? -1 : 1-x;
+        function sample(t) {
+          const frame = def ? Math.min(def.frames - 1,t*60) : 0;
+          const cycle = t % 8;
+          const k = action.value === 'transition'
+            ? Math.min(1, cycle, 8 - cycle)
+            : Number(action.value === act?.kind);
+          pose(actor, {
+            move: def ? action.value : null, def, frame, weapon: weapon.value, time: t,
+            speed, stride: t*cadence(speed)*2*Math.PI, travelX:x, travelZ:z,
+            guard:action.value === 'guard', flinch:0, rollYaw:0,
+            kneel: action.value === 'kneel' ? THREE.MathUtils.smoothstep(t % 6, 0, 1) * (1 - THREE.MathUtils.smoothstep(t % 6, 4, 5)) : 0,
+            act:act && k ? {kind:act.kind,k} : undefined,
+          });
+          if (act) {
+            actor.loose.eyes.scale.y = 1 - 0.92 * blinkAt(t, who.selectedIndex);
+            if (actor.fixture) {
+              actor.fixture.scale.setScalar(1).divide(actor.root.scale);
+              actor.fixture.position.z = -act.post.rise * (1 - THREE.MathUtils.smoothstep(k, 0, 1)) / actor.root.scale.z;
+            }
+          } else {
+            worn(actor, action.value, weapon.value);
+            // Move the coat anchors through the same distance as the boots. Recenter
+            // the actor for the fixed camera only after the simulation has stepped.
+            actor.root.position.set(t*speed*x,0,t*speed*z);
+            cloth?.(t);
+            actor.root.position.setScalar(0);
+          }
+        }
+        if (!act && (previous<0 || previous>current || current-previous>.12)) {
+          cloth = createPlayerCloth(actor);
+          previous = Math.max(0,current-.65);
+          sample(previous);
+        }
+        if (!act && el('cloth').checked) {
+          while(current-previous>1/60) sample(previous+=1/60);
+        }
+        sample(current);
+        if (!act && !el('cloth').checked) {
+          for(const j of actor.skin.bones) if(j.name.startsWith('coat')) j.quaternion.identity();
+        }
+        previous=current;
+        document.querySelector('output').textContent = def ? 'Frame '+Math.min(def.frames-1,Math.floor(current*60)) : current.toFixed(2)+' s';
+        const center = new THREE.Vector3(0, 0.96, 0);
+        const view = el('view').value;
+        if (view === 'hem') actor.body.localToWorld(center.set(0, -0.21, 0));
+        else if (view !== 'full') actor['hand' + view].localToWorld(center.set(0, -0.071, 0.046));
+        camera.zoom = zoom / (view === 'full' ? 1.2 : view === 'hem' ? 0.59 : 0.26);
+        camera.updateProjectionMatrix();
+        camera.position.setFromSphericalCoords(Number(el('lod').value), Math.PI / 2 - pitch, yaw).add(center);
+        camera.lookAt(center);
+        u.uCamPos.value.copy(camera.position);
+        renderer.render(scene, camera);
+        requestAnimationFrame(draw);
+      }
+      select();
+      draw(last);
+    }
+
+    if (opts.has('live')) live();
+    else if (opts.has('equipment')) equipment();
+    else
+      for (const id of ids) {
+        const player = id === 'investigator';
+        const f = buildFigure(player ? 'player' : 'npc:' + id);
+        if (!f.skin.fitted) throw Error('Missing fit for ' + id);
+        const scene = new THREE.Scene();
+        scene.add(f.root);
+        for (const clip of clips)
+          for (let k = 0; k < count; k++) {
+            const def = moves[clip];
+            const frame = frames?.[k] ?? Math.floor((k * (def?.frames ?? 120)) / count);
+            const act = ACTS[model(id)] && clip === 'idle' ? { kind: ACTS[model(id)].kind, k: Number(opts.get('mix') ?? 1) } : undefined;
+            if (clip !== 'bind')
+              pose(f, {
+                move: def ? clip : null,
+                def,
+                frame,
+                weapon: 'cane',
+                speed: 0,
+                stride: 0,
+                guard: false,
+                flinch: 0,
+                rollYaw: 0,
+                time: times?.[k] ?? 1 + frame / 60,
+                act,
+              });
+            if (player) worn(f, clip);
+            const dist = Number(opts.get('dist') || 4);
+            const span = Number(opts.get('span') || (hand ? 0.29 : 2.24));
+            const cam = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 100);
+            const focus = new THREE.Vector3().fromArray((opts.get('focus') || '0,.96,0').split(',').map(Number));
+            const yaw = Number(opts.get('yaw') || -0.36);
+            cam.position.set(Math.sin(yaw), Number(opts.get('pitch') || 0.09), Math.cos(yaw)).multiplyScalar(dist);
+            if (hand) {
+              const wrist = f['hand' + hand];
+              wrist.localToWorld(focus.set(0, player ? -0.11 : -0.05, 0.055));
+              cam.position.applyQuaternion(wrist.getWorldQuaternion(new THREE.Quaternion()));
+            }
+            cam.position.add(focus);
+            cam.lookAt(focus);
+            capture([labelOf(id), act?.kind ?? clip, times?.[k] ?? frame].join(' · '), scene, cam);
+          }
+      }
+    await Promise.all(results);
+    window.reviewed = Object.keys(moves);
+  </script>
+</body>

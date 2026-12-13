@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { PLAYER_PARTS, type PlayerPart } from '../data/player/playerIndex';
+import { jointsOf, skinFigure } from './figureSkin';
 import { part, skeleton, type Figure } from './figures';
 import { partGeometry } from './playerParts';
 
@@ -43,7 +44,8 @@ export function investigator(): Figure {
     const k = `${p.joint}|${p.tex}|${p.glow}`;
     merged.get(k)?.push(p) ?? merged.set(k, [p]);
   }
-  for (const group of merged.values()) part(f, joint(f, group[0]), partGeometry(group.map((p) => p.id)), group[0].tex, group[0].glow);
+  const body: THREE.Mesh[] = []; // what the skin is made of (figureSkin.ts): the body's parts and the cuffs, not what he holds, the holstered grip or the flame
+  for (const group of merged.values()) body.push(part(f, joint(f, group[0]), partGeometry(group.map((p) => p.id)), group[0].tex, group[0].glow));
   for (const p of PLAYER_PARTS.filter((q) => q.group !== 'body')) {
     const [kind, name] = p.group.split(':');
     const parent = joint(f, p);
@@ -80,9 +82,28 @@ export function investigator(): Figure {
     return g;
   };
   const coatCol: readonly [number, number, number] = [0.18, 0.17, 0.16];
-  part(f, f.elbowL, cuff(0.068, 0.08, 0.01, coatCol), 'cloth', 0);
-  part(f, f.elbowR, cuff(0.068, 0.08, 0.01, coatCol), 'cloth', 0);
-  part(f, f.head, cuff(0.092, 0.075, 0.075, [0.12, 0.1, 0.09]), 'cloth', 0);
+  body.push(part(f, f.elbowL, cuff(0.068, 0.08, 0.01, coatCol), 'cloth', 0), part(f, f.elbowR, cuff(0.068, 0.08, 0.01, coatCol), 'cloth', 0), part(f, f.head, cuff(0.092, 0.075, 0.075, [0.12, 0.1, 0.09]), 'cloth', 0));
   f.arms.cane.visible = true;
+  const skin = skinFigure(f, body, jointsOf(f, { lantern: f.lantern }), undefined, 'investigator');
+  if (skin.fitted) {
+    // The cage is already its own mesh. Its light and live pendulum remain on the same joint.
+    for (const mesh of body) if (mesh.parent === f.lantern) mesh.visible = true;
+    // tools/player/model.py packs the strap, mount, holster, oil loop and satchel last, in that order.
+    const gear = body.find(mesh => mesh.parent === f.torso)!;
+    const firstStrap = 1136 * 3;
+    gear.geometry.setDrawRange(firstStrap, gear.geometry.attributes.position.count - firstStrap);
+    gear.visible = true;
+  }
+  // Oil belongs to each pilot's inventory. Reuse the hand mesh outside the permanent skin.
+  const oil = (f.props.flask as THREE.Mesh).clone();
+  oil.name = 'beltOil';
+  oil.position.set(-0.13, 0.057, 0.157);
+  f.torso.add(oil);
+  f.beltOil = oil;
   return f;
+}
+
+/** The action spends the last flask on entry. The clip still owns it until release. */
+export function showCarriedOil(f: Figure, stock: number, throwing: boolean): void {
+  if (f.beltOil) f.beltOil.visible = stock > 0 && !throwing && !f.held?.props.includes('flask');
 }

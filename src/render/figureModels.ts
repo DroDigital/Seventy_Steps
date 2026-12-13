@@ -1,0 +1,128 @@
+/** Costume and geometry only. All motion still comes from the figure's own joints. */
+import * as THREE from 'three';
+import type { FigureSkin } from './figureSkin';
+import { gloveRig, validGloves } from './figureGrip';
+import { attachBones } from './figureBones';
+import { partMaterial, type Figure } from './figures';
+import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
+import { MODEL_LOD } from './models/modelSwitch';
+
+function pageTexture(model: CreatureModel): THREE.DataTexture {
+  const p = model.pages[0];
+  const tex = new THREE.DataTexture(p.rgba, p.size, p.size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.name = `creature:${model.id}:${p.name}`;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestMipmapNearestFilter;
+  tex.generateMipmaps = true;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+declare const __FIGURE_ASSETS__: readonly string[];
+const bodies = new Map<string, CreatureModel>();
+
+/** Loaded before building the first actor, independently of the adversary switch. */
+export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
+  await Promise.all(
+    ids.map(async (id) => {
+      if (bodies.has(id)) return;
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}people/${id}.s7m`);
+        if (!response.ok) throw Error(String(response.status));
+        const model = parseModel(await response.arrayBuffer());
+        if (model.id !== id || model.plan !== 'figure' || model.clips.size || model.lods.length !== 3 || model.pages.length !== 1)
+          throw Error('Expected three levels of one figure, one page and no clips');
+        for (const [i, level] of model.lods.entries()) {
+          if (!level.tris || (i && level.tris >= model.lods[i - 1].tris) || level.index.some((v) => v >= level.verts))
+            throw Error('Invalid level ' + i);
+          for (let v = 0; v < level.verts; v++) {
+            const at = v * 4;
+            const w = level.weights;
+            if (!w[at] || w[at] + w[at + 1] + w[at + 2] + w[at + 3] !== 255) throw Error('Invalid weights');
+          }
+        }
+        bodies.set(id, model);
+      } catch (error) {
+        console.warn('Using the original figure for ' + id, error);
+      }
+    }),
+  );
+}
+
+function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(level.pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(level.nrm, 4, true));
+  geo.setAttribute('uv', new THREE.BufferAttribute(level.uv, 2, true));
+  const color = new Float32Array(level.verts * 3);
+  for (let v = 0; v < level.verts; v++) color.fill(level.ao[v] / 255, v * 3, v * 3 + 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(level.bones, 4));
+  geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(level.weights, 4, true));
+  geo.setIndex(new THREE.BufferAttribute(level.index, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, hip, 0), 3);
+  return geo;
+}
+
+/** Never replace the bind frame. A stale bake falls back to the original costume. */
+export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' | 'own'>): FigureSkin | undefined {
+  const model = bodies.get(id);
+  if (!model) return;
+  const base = model.bones.slice(0, rig.bones.length);
+  const extra = model.bones.slice(rig.bones.length);
+  const landmarks = model.meta.palms;
+  const valid =
+    Array.isArray(landmarks) &&
+    landmarks.length === 2 &&
+    landmarks.every((hand) => Array.isArray(hand) && hand.length === 3 && hand.every(Number.isFinite));
+  const stale =
+    (id === 'investigator' ? !!landmarks : !valid) ||
+    !validGloves(extra, rig, id === 'investigator') ||
+    base.length !== rig.bones.length ||
+    base.some(
+      ({ name, parent, at }, i) =>
+        name !== rig.names[i] ||
+        parent !== rig.bones.indexOf(rig.bones[i].parent!) ||
+        new THREE.Vector3(...at).applyMatrix4(rig.inverseBind[i]).length() > 0.00001,
+    );
+  if (stale || model.lods.some((l) => l.bones.some((b) => b >= rig.names.length + extra.length))) {
+    console.warn('Rebake the body for the current skeleton', id);
+    return;
+  }
+
+  rig = gloveRig(f, rig, extra, valid ? landmarks : undefined);
+  const material = partMaterial(f, 'cloth', 0, true);
+  const texture = pageTexture(model);
+  material.uniforms.uMap.value = texture;
+  material.uniforms.uUvScale.value.set(1, 1);
+  material.defines.FITTED_FIGURE = '';
+  if (id === 'investigator') material.side = THREE.DoubleSide; // both sides of the parted coat tails
+  const eyes = model.meta.eyes;
+  if (Array.isArray(eyes) && eyes.length === 4 && f.loose?.eyes) {
+    material.defines.FIGURE_EYES = '';
+    material.uniforms.uEyes = { value: new THREE.Vector4().fromArray(eyes).multiplyScalar(0.001) };
+    material.uniforms.uBlink = { value: 0 };
+  }
+  material.addEventListener('dispose', () => texture.dispose());
+  const levels = new THREE.LOD();
+  const meshes = model.lods.map((level, i) => {
+    const mesh = new THREE.Mesh(geometry(level, f.hip), material);
+    mesh.name = i ? 'skin' + i : 'skin';
+    levels.addLevel(mesh, i ? MODEL_LOD[i - 1] : 0);
+    mesh.visible = !i;
+    return mesh;
+  });
+  const skin: FigureSkin = { ...rig, mesh: meshes[0], own: model.lods[0].part, fitted: true };
+  skin.mesh.skin = skin;
+  attachBones(skin);
+  const update = skin.mesh.onBeforeRender;
+  for (const mesh of meshes)
+    mesh.onBeforeRender = function (...args) {
+      if (material.uniforms.uBlink) material.uniforms.uBlink.value = (1 - f.loose!.eyes!.scale.y) / 0.92;
+      update.apply(this, args);
+    };
+  f.root.add(levels);
+  f.skin = skin;
+  return skin;
+}

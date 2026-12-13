@@ -13,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'desktop/**'
+      - 'public/people/**'
       - 'packaging/**'
       - 'package.json'
       - 'package-lock.json'

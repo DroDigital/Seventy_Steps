@@ -60,6 +60,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const voiceIndex = all.filter((clip) => clips.has(clip));
   const files = [
     ...FONTS,
+    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
     TITLE,
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),
     ...KEEP.bossTracks.map((id) => `music/bosses/${dashed(id)}.mp3`),
@@ -76,4 +77,13 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
 /** Where a shipped file is copied from (under the build's root). `voice/index.json` is written from the voice index, not copied. */
 export function sourceOf(root: string, file: string): string {
   return file.startsWith('creatures/') ? join(root, ART_ROOT, file) : join(root, 'public', file);
+}
+
+/** Baked figure bodies present for this edition. The Trader always uses Morgan. */
+export function figureAssets(root: string, demo: boolean): string[] {
+  const cast = JSON.parse(readFileSync(join(root, 'tools/people/sources.json'), 'utf8')).cast;
+  const ids = demo ? ['investigator', ...KEEP.npcs] : Object.keys(cast);
+  const missing = ids.filter(id => !existsSync(join(root, 'public/people', id + '.s7m')));
+  if (missing.length) throw new Error('Missing character models in public/people for ' + missing.join(', '));
+  return ids.sort();
 }
