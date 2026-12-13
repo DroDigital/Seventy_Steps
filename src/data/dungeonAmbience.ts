@@ -64,14 +64,15 @@ export const KIT_AMBIENCE: Readonly<Partial<Record<KitId, Ambience>>> = {
 
 /** What a dungeon of its own tale adds to its kit's (by the dungeon's id, or `dungeon/kit` for its rooms of one kit). */
 export const DUNGEON_ACCENTS: Readonly<Record<string, Partial<Pick<Ambience, 'beds' | 'spots'>>>> = {
-  curwen_catacombs: { spots: [S('chant', [80, 170], 0.4, 700), S('chains', [60, 130], 1)] }, // Curwen's rites under Pawtuxet
+  curwen_catacombs: { spots: [S('chant', [80, 170], 0.4, 700), S('chains', [60, 130], 1), S('groan', [70, 160], 0.45, 520)] }, // Curwen's rites under Pawtuxet, and what whines down the capped wells (2026-12-13)
   outsider_crypt: { spots: [S('whisper', [70, 150], 0.8, 2200)] },
   hound_churchyard: { spots: [S('farHowl', [90, 190], 0.5, 650), S('bat', [60, 130], 0.4, 3000)] }, // the hound baying above, and the bats it comes apart into
   swamp_tomb: { spots: [S('frog', [50, 110], 0.35, 900), seep(0.6, [40, 90])] }, // the swamp seeping in
   alchemist_cellars: { spots: [S('gurgle', [45, 100], 0.6, 1800), R('clink', [70, 150], 0.45, 5000)] }, // the alchemist's retorts
   red_hook_vaults: { spots: [S('chant', [70, 150], 0.45, 800)] }, // the rites under Red Hook
-  witch_house: { spots: [S('squeak', [50, 110], 0.8, 3800), R('skitter', [30, 70], 0.6, 4500)] }, // Brown Jenkin in the walls
-  yhanthlei: { spots: [S('chant', [80, 170], 0.4, 650)] }, // the Deep Ones at their rites
+  witch_house: { spots: [S('squeak', [50, 110], 0.8, 3800), R('skitter', [30, 70], 0.6, 4500), S('whisper', [100, 200], 0.45, 2400)] }, // Brown Jenkin in the walls, and the old woman's voice in them now and then (2026-12-13)
+  yhanthlei: { spots: [S('chant', [80, 170], 0.4, 650), R('swell', [50, 120], 0.8, 450)] }, // the Deep Ones at their rites, and the sea's weight over the reef (2026-12-13)
+  library: { spots: [R('chime', [100, 200], 0.3, 2600), S('farHowl', [150, 280], 0.25, 800)] }, // the great clock striking somewhere in the building, and a dog far off in the night (2026-12-13: the watchdog's kind)
   starry_wisdom: { spots: [S('whisper', [80, 170], 0.7, 2000)] }, // what waits in the dark of the steeple
   munoz_rooms: { spots: [R('pump', [40, 90], 0.9, 900)] }, // "Cool Air": the machine that keeps Dr. Muñoz cold, behind the wall
   whateley_farm: { spots: [R('thud', [40, 90], 1, 600)] }, // something heavy shifting upstairs

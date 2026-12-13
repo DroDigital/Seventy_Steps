@@ -5,5 +5,9 @@
  */
 
 import type { ShapeFn } from './types';
+import { CURWEN_SHAPES } from './wakingACurwen';
+import { SENTINEL_SHAPES } from './wakingASentinel';
+import { WITCH_SHAPES } from './wakingAWitch';
+import { YHANTHLEI_SHAPES } from './wakingAYhanthlei';
 
-export const SHAPES: Readonly<Record<string, ShapeFn>> = {};
+export const SHAPES: Readonly<Record<string, ShapeFn>> = { ...WITCH_SHAPES, ...SENTINEL_SHAPES, ...YHANTHLEI_SHAPES, ...CURWEN_SHAPES };
