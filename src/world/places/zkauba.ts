@@ -96,6 +96,7 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
   // a bhole that has broken ground outside the front wall: two bleached loops of it, the greater nearer the gate
   c.built('yad_bhole', G + 13, -44, { face: 'in', turn: 18, size: [4.2, 4.2, 26], round: true }); // (2026-12-12: reared up out of the burst floor and bent over the front wall, feeling for the city, its round mouth of teeth hung over the court before the gate)
   c.add('px_root', G + 21, -66, { face: 'front', turn: -24, s: 2.3, y: -1.4, keep: 0, dye: { wood: BLEACHED } }); // (another loop of it, breaking ground further off)
+  c.emit({ at: [G + 1, -34], y: [16, 20], r: 2.6, rate: 2.4, life: [1.6, 2.6], size: [0.14, 0.26], colour: BLEACHED, alpha: 0.8, gravity: 6, drift: 0.1, shape: 'disc', reach: 120 }); // (slime from the bhole's mouth, where it hangs over the wall)
   c.emit({ at: [G + 13, -58], to: [G + 13, -30], y: [0.2, 6], rate: 2, life: [5, 8], size: [2.4, 4], grow: 1.4, colour: BLEACHED, alpha: 0.14, drift: 0.2, shape: 'wisp', reach: 130 });
 
   // the black crags, dizzily high beyond the city, and the five suns over its back; the cylinders that float about the court
