@@ -61,7 +61,7 @@ export function colTree(p: Prop): Piece[] {
       tips.push(tint(new THREE.OctahedronGeometry(h * 0.015, 0).scale(0.7, 3, 0.7).translate(tip[0], tip[1] + h * 0.03, tip[2]), mixRgb(COLOUR, R(k * 43 + f) < 0.25 ? PALE : DEEP, 0.5 * R(k * 47 + f))));
     }
     const quick = R(k * 53 + 1) < 0.5; // half of them tremble, half heave
-    const m = { pivot: [from[0]!, from[1]!, from[2]!] as const, axis: [Math.cos(yaw), 0, -Math.sin(yaw)] as const, swing: quick ? 0.03 + 0.03 * R(k * 59) : 0.07 + 0.07 * R(k * 61), rate: quick ? 5.2 + 3.4 * R(k * 67) : 1.1 + 1.1 * R(k * 71), phase: R(k * 73) * 6.283 };
+    const m = { pivot: [from[0]!, from[1]!, from[2]!] as const, axis: [Math.cos(yaw), 0, -Math.sin(yaw)] as const, swing: quick ? 0.03 + 0.03 * R(k * 59) : 0.07 + 0.07 * R(k * 61), rate: quick ? 3.2 + 2 * R(k * 67) : 0.8 + 0.8 * R(k * 71), phase: R(k * 73) * 6.283 };
     out.push({ mat: 'wood', geo: live(twigs, m) }, { mat: 'glow', geo: live(tips, m) });
   };
   for (let k = 0; k < n; k++) {

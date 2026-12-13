@@ -103,6 +103,8 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   c.add('gy_coffin', -17.2, -20.4, { yaw: 2.5 + 1.5708, y: 1.05, s: 0.9 });
   for (const [i, id] of (['gy_stone_1', 'gy_stone_7', 'grave_broken'] as const).entries()) c.add(id, -19.6 - i * 0.45, -18.2 + i * 0.3, { yaw: 0.9 + i * 0.12, walk: true, y: 0.25 });
   c.add('lantern', -15.4, -22.8, { s: 2.4, lit: 'lamp', round: true });
+  // the hanging tree of Salem over the night's work, its limb out toward the gate and three ropes from it, turning in no wind
+  c.built('orn_gallows', -B + 7, -21, { face: 'left', s: 1.1 });
   c.add('chalice', altar, 0, { y: 1.4, s: 1.6, walk: true, face: 'in' });
   // dug up and not put back (web parts, docs/WEB_PARTS.md): coffins half out of the ground, one of the dead risen at the back, crosses by the chapel's path, a candelabrum either side of the altar
   for (const [a, cc, yaw] of [[-B + 14, -12, 0.5], [-B + 13.4, -19.5, 2.4], [-B + 13, 27, 1.1]] as const) c.add('wk_coffin', a, cc, { yaw, y: -0.3, tint: [0.4, 0.34, 0.3], keep: 0.5 });
@@ -119,7 +121,8 @@ export const orne: PlaceFn = (c: Court, h: House) => {
     c.flora('tree', a, cc, { form, h: hgt, yaw: a * 3 });
   }
   // what rises from it: a low mist lying along the lots, and over the open grave a thin violet wisp, as of something let go
-  c.emit({ at: [altar + 1.4, 0], r: 1.1, y: [0.2, 1.2], rate: 2.6, life: [3, 5], size: [0.7, 1.3], grow: 2, colour: [0.15, 0.2, 0.16], end: [0.1, 0.12, 0.1], alpha: 0.4, rise: 0.7, drift: 0.2, shape: 'wisp', reach: 70 }); // the greenish-black vapour of a raising
+  c.emit({ at: [altar + 1.4, 0], r: 1.1, y: [0.2, 1.2], rate: 2.6, life: [3, 5], size: [0.7, 1.3], grow: 2, colour: [0.15, 0.2, 0.16], end: [0.1, 0.12, 0.1], alpha: 0.4, rise: 0.7, drift: 0.2, shape: 'wisp', reach: 70 });
+  c.emit({ at: [altar, 0], r: 0.6, y: [1.6, 2.4], rate: 3.2, life: [6, 9], size: [1, 1.8], grow: 2.8, colour: [0.2, 0.3, 0.2], end: [0.06, 0.08, 0.07], alpha: 0.34, rise: 1.5, drift: 0.25, flow: { x: 0.12, z: 0.05 }, shape: 'wisp', reach: 110 }); // and its column, going up over the burying ground as the formula is said // the greenish-black vapour of a raising
   for (const side of [-1, 1]) c.emit({ at: [-S + 14, side * (c.R + 9)], to: [S - 14, side * (c.R + 9)], y: [0.1, 0.7], rate: 2.2, life: [6, 9], size: [2.2, 3.6], grow: 1.5, colour: [0.46, 0.5, 0.52], alpha: 0.2, drift: 0.12, flow: { x: 0.08, z: 0 }, shape: 'wisp', reach: 60 });
   c.emit({ at: [-B + 14, 14], r: 0.7, y: [0.2, 0.6], rate: 1.4, life: [3, 4.5], size: [0.5, 0.9], grow: 1.8, colour: [0.52, 0.4, 0.7], end: [0.3, 0.28, 0.4], alpha: 0.32, rise: 0.5, drift: 0.2, shape: 'wisp', glow: true, reach: 50 });
   c.emit({ at: [-B + 8, -S + 8], to: [G - 8, -S + 8], y: [0.3, 1.8], rate: 1.6, life: [3, 5], size: [0.08, 0.14], colour: [0.6, 0.55, 0.9], alpha: 0.7, drift: 0.4, rise: 0.1, shape: 'spark', glow: true, reach: 70 }); // and cold lights low over the graves, as of what the earth has not quite kept
