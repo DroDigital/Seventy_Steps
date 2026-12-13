@@ -35,10 +35,10 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
   // room's own (the same file).
   dunwich_horror: {
     puts: [
-      put('sh_altar', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.5, tint: [0.62, 0.6, 0.56], keep: 0.3 }), // the table-stone, rough and old (round 79: Theo Clarke's, CC BY)
+      put('sh_altar', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.3, tint: [0.62, 0.6, 0.56], keep: 0.3 }), // the table-stone, rough and old (round 79: Theo Clarke's, CC BY)
       put('wa_sen_pyre', at(0.86, 196, { face: 'in' }), { size: 1.1 }),
-      put('wa_sen_pillar', ring(0.92, 13, { jitter: 4, face: 'in' }), { size: [0.95, 1.2] }),
-      put('nt_menhir_a', ring(0.84, 3, { arc: [60, 300], jitter: 8 }), { size: 0.7 }), // older, lesser stones within the ring (docs/HALL_MIXES.md's best mix)
+      put('nt_menhir_a', ring(0.87, 3, { arc: [70, 290], add: 20, jitter: 6 }), { size: 0.7 }), // older, lesser stones within the ring (docs/HALL_MIXES.md's best mix)
+      put('wa_sen_pillar', ring(0.93, 11, { jitter: 4, face: 'in' }), { size: [0.9, 1.08] }),
       put('rocks_tall', scatter(3, [0.9, 1.2], { arc: [70, 290] }), { size: 0.7 }),
     ],
   },

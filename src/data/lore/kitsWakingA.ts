@@ -10,7 +10,7 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   wa_kez_table: { w: 0.8, d: 0.45, h: 0.78 }, // Gilman's table, the spiky image on it
   wa_kez_cot: { w: 0.45, d: 1.0, h: 0.75 }, // his iron cot
   // Sentinel Hill's summit
-  wa_sen_pillar: { w: 0.7, d: 0.55, h: 6.5, round: true, foot: 0.6 }, // one of the tall rough-hewn pillars of the crown
+  wa_sen_pillar: { w: 0.62, d: 0.5, h: 4.6, round: true, foot: 0.55 }, // one of the tall rough-hewn pillars of the crown
   wa_sen_pyre: { w: 1.3, d: 1.3, h: 2.6, round: true }, // the May-Eve bonfire
   // Y'ha-nthlei's temple
   wa_yh_efflor: { w: 0.5, d: 0.5, h: 3.4, round: true, foot: 0.3 }, // a brachiate efflorescence of leprous coral
