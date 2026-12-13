@@ -63,6 +63,18 @@ def rig_hands(meta, blob, rig):
                 add(name,parent,at)
                 parent = name
 
+    if player:
+        # Helpers follow the original tracks. The waist and shoulder sockets never move.
+        hip = joints[by_name['body']]['at'][1]
+        add('spine', 'torso', [0, hip, 0])
+        for i, side in enumerate('RL'):
+            sign = 2*i - 1
+            add('clavicle'+side, 'torso', [sign*.065, hip+.51, 0])
+            for face, z in [('Front', .128), ('Back', -.128)]:
+                chain = 'coat'+face+side
+                add(chain, 'skirt'+str(i), [sign*.114, hip-.07, z])
+                add(chain+'Hem', chain, [sign*.114, hip-.235, z])
+
     # Start with exactly the same bytes as the shipped material and geometry. Remap the
     # virtual shoulder slots as well as the real joints when inserting the new chains.
     data = bytearray(blob.bytes())
@@ -108,6 +120,24 @@ def rig_hands(meta, blob, rig):
                     weights[:,parent] -= part
                     parent = by_name[name]
                     weights[:,parent] += part
+        if player:
+            x,y,z = pos.T
+            def transfer(parent, child, portion):
+                source = weights[:,by_name[parent]]
+                moved = source * portion
+                source -= moved
+                weights[:,by_name[child]] += moved
+            transfer('torso', 'spine', ramp(hip+.49, hip+.06, y))
+            for i, side in enumerate('RL'):
+                transfer('torso', 'clavicle'+side,
+                         ramp(.055,.185,x*(2*i-1))*ramp(hip+.39,hip+.56,y))
+                # Partition the existing cloth influence. No skin from the legs
+                # or accessories is transferred into the simulated chains.
+                skirt = 'skirt'+str(i)
+                for face, half in [('Front', z>=0), ('Back', z<0)]:
+                    chain = 'coat'+face+side
+                    transfer(skirt, chain, half*ramp(hip-.07,hip-.16,y))
+                    transfer(chain, chain+'Hem', ramp(hip-.19,hip-.36,y))
         assert np.min(weights)>-1e-6 and np.allclose(weights.sum(1),1)
         bi = np.argsort(-weights,axis=1)[:,:4]
         bw = np.take_along_axis(weights,bi,axis=1)

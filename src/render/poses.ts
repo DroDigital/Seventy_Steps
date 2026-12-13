@@ -15,6 +15,7 @@ import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
 import { playerMove, playerStride, poseFlash } from './playerPose';
+import { travel } from './playerStep';
 import { restHands } from './figureGrip';
 import { actPose } from './npcActs';
 import { showProps } from './npcProps';
@@ -32,6 +33,8 @@ export interface PoseInput {
   flinch: number; // 1 right after a hit, fading to 0
   rollYaw: number; // roll direction relative to facing
   time: number;
+  travelX?: number; // direction of motion relative to facing during a locked strafe
+  travelZ?: number;
   ground?: Ground; // the lie of the land about the feet (flat when absent)
   kneel?: number; // 0–1: kneeling before an Elder Sign, eased in and out (round 15)
   act?: { kind: ActKind; k: number }; // what a person is doing, and how far into it (0–1: they sit down, take it up; round 39)
@@ -369,6 +372,7 @@ export function pose(f: Figure, p: PoseInput): void {
   if (!d || p.move === null) {
     clipped = mine && playerStride(f, player);
     if (!clipped) stride(f, p.speed, p.stride, p.time, p.guard);
+    if (clipped) travel(f, p.speed, p.stride, p.ground, p.travelX, p.travelZ);
     if (p.kneel) kneel(f, p.kneel, mine ? player.weapon : '');
     kneeling = clipped && !!p.kneel;
     if (p.act) {
@@ -376,7 +380,9 @@ export function pose(f: Figure, p: PoseInput): void {
       showProps(f, p.act.k > 0.02);
     }
   }
-  else if (mine && (clipped = playerMove(f, player))) { /* a clip made for this move */ }
+  else if (mine && (clipped = playerMove(f, player))) {
+    if (d.walk) travel(f, p.speed, p.stride, p.ground, p.travelX, p.travelZ);
+  }
   else if (p.move === 'death') fall(f, p.frame);
   else if (p.move === 'stagger' || p.move === 'guardBreak') reel(f, p.frame / d.frames, p.move === 'guardBreak' ? 1.6 : 1);
   else if (p.move === 'parried') recoil(f, p.frame);
@@ -398,5 +404,5 @@ export function pose(f: Figure, p: PoseInput): void {
     f.head.rotation.x -= 0.25 * p.flinch;
   }
   if (kneeling) settleKneeling(f, p.ground, p.kneel!); // (a move in the hands of the clip keeps its own feet, kneel or none)
-  else settle(f, p.ground, !clipped); // a clip keeps its own feet
+  else if (!clipped || !p.speed || (p.move && !d?.walk)) settle(f, p.ground, !clipped); // a clip keeps its own feet
 }

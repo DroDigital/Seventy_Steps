@@ -34,6 +34,8 @@
     import { loadFigureModels } from '/src/render/figureModels.ts';
     import { buildFigure } from '/src/render/figures.ts';
     import { showCarriedOil } from '/src/render/investigator.ts';
+    import { createPlayerCloth } from '/src/render/playerCloth.ts';
+    import { cadence } from '/src/render/stridePhase.ts';
     import { pose } from '/src/render/poses.ts';
     import { ACTS } from '/src/data/npcActs.ts';
     import { NPCS } from '/src/data/npcs.ts';
@@ -163,6 +165,7 @@
     <select id="view" aria-label="Camera"><option value="full">Full figure</option><option value="R">Right hand</option><option value="L">Left hand</option></select></section>
     <section id="stage"></section>
     <label id="stock"><input type="checkbox" id="oil" checked /> Carry lamp oil</label>
+    <label id="sim"><input type="checkbox" id="cloth" checked /> Simulate coat</label>
     <section><button id="play">Pause</button><input id="scrub" aria-label="Time" type="range" min="0" max="25" step=".001" value="0"><output></output></section>
     <small>Drag to orbit · Scroll to zoom · Drag the time slider to inspect a pose</small>
   </main>`,
@@ -178,6 +181,8 @@
       const canvas = renderer.domElement;
       el('stage').append(canvas);
       for (const id of ids) who.add(new Option(NPCS.find((n) => n.id === id)?.name ?? 'Investigator', id));
+      const speeds = { walk: 1.4, run: 4.2, sprint: 6.4, strafe: 2.2, retreat: 1.65 };
+      let cloth, previous = -1;
       let actor,
         def,
         current = 0,
@@ -188,6 +193,7 @@
         zoom = 1;
       function change() {
         def = who.value === 'investigator' ? moves[action.value] : undefined;
+        previous = -1;
         scrub.max = def ? def.frames / 60 : 25;
         current = 0;
       }
@@ -197,10 +203,11 @@
         if (!actors.has(id)) actors.set(id, buildFigure(id === 'investigator' ? 'player' : 'npc:' + id));
         actor = actors.get(id);
         el('stock').hidden = id !== 'investigator';
+        el('sim').hidden = id !== 'investigator';
         if (!actor.skin.fitted) throw Error('Missing fit for ' + id);
         scene.add(actor.root);
         action.replaceChildren();
-        for (const clip of id === 'investigator' ? ['idle', ...Object.keys(moves)] : [ACTS[id].kind]) action.add(new Option(clip, clip));
+        for (const clip of id === 'investigator' ? ['idle', ...Object.keys(speeds), ...Object.keys(moves)] : [ACTS[id].kind]) action.add(new Option(clip, clip));
         if (opts.get('clips') && id === 'investigator') action.value = clips[0];
         change();
       }
@@ -211,6 +218,7 @@
       play.onclick = () => pause(playing);
       el('oil').checked = Number(opts.get('oil') ?? 1) > 0;
       el('oil').onchange = () => opts.set('oil', el('oil').checked ? '1' : '0');
+      el('cloth').onchange = () => {previous = -1};
       who.onchange = select;
       action.onchange = change;
       scrub.oninput = () => {
@@ -231,23 +239,40 @@
         if (playing) current = (current + Math.min(0.1, (now - last) / 1000) * Number(el('speed').value)) % Number(scrub.max);
         last = now;
         scrub.value = current;
-        const frame = def ? Math.min(def.frames - 1, current * 60) : 0;
-        document.querySelector('output').textContent = def ? 'Frame ' + Math.floor(frame) : current.toFixed(2) + ' s';
         const act = ACTS[who.value];
-        pose(actor, {
-          move: def ? action.value : null,
-          def,
-          frame,
-          weapon: 'cane',
-          time: current,
-          speed: 0,
-          stride: 0,
-          guard: false,
-          flinch: 0,
-          rollYaw: 0,
-          act: act && { kind: act.kind, k: 1 },
-        });
-        if (!act) worn(actor, action.value);
+        const speed = speeds[action.value] ?? 0;
+        const x = action.value === 'strafe' ? 1 : 0;
+        const z = action.value === 'retreat' ? -1 : 1-x;
+        function sample(t) {
+          const frame = def ? Math.min(def.frames - 1,t*60) : 0;
+          pose(actor, {
+            move: def ? action.value : null, def, frame, weapon: 'cane', time: t,
+            speed, stride: t*cadence(speed)*2*Math.PI, travelX:x, travelZ:z,
+            guard:false, flinch:0, rollYaw:0, act:act && {kind:act.kind,k:1},
+          });
+          if (!act) {
+            worn(actor, action.value);
+            // Move the coat anchors through the same distance as the boots. Recenter
+            // the actor for the fixed camera only after the simulation has stepped.
+            actor.root.position.set(t*speed*x,0,t*speed*z);
+            cloth?.(t);
+            actor.root.position.setScalar(0);
+          }
+        }
+        if (!act && (previous<0 || previous>current || current-previous>.12)) {
+          cloth = createPlayerCloth(actor);
+          previous = Math.max(0,current-.65);
+          sample(previous);
+        }
+        if (!act && el('cloth').checked) {
+          while(current-previous>1/60) sample(previous+=1/60);
+        }
+        sample(current);
+        if (!act && !el('cloth').checked) {
+          for(const j of actor.skin.bones) if(j.name.startsWith('coat')) j.quaternion.identity();
+        }
+        previous=current;
+        document.querySelector('output').textContent = def ? 'Frame '+Math.min(def.frames-1,Math.floor(current*60)) : current.toFixed(2)+' s';
         const center = new THREE.Vector3(0, 0.96, 0);
         const view = el('view').value;
         if (view !== 'full') actor['hand' + view].localToWorld(center.set(0, -0.071, 0.046));

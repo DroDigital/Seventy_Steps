@@ -59,7 +59,7 @@ function carried(p: PlayerInput, out: ClipPose): boolean {
     mixPose(B, C, w.run);
     if (w.sprint > 0.001) mixPose(B, sampleClip(sprint, phase * sprint.n, D), w.sprint);
     mixPose(A, B, w.stride, out);
-  } else out.q.set(A.q), out.body.set(A.body);
+  } else (out.q.set(A.q), out.body.set(A.body));
   return true;
 }
 
@@ -79,7 +79,15 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   if (g) overlay(A, sampleClip(g, p.time * 60, B), UPPER);
   applyPose(f, A);
   if (!g) {
-    const w = blendAt(p.speed); // a guard's weapon is held as the clip made it
+    const w = blendAt(p.speed);
+    // Let the relaxed forearm trail the shoulder through a change in direction.
+    // The carrying hand and both arms of a guard keep their authored angles.
+    const lag = Math.sin(p.stride - 0.28) * w.stride;
+    const breath = (1 - w.stride) * Math.sin(1.64 * p.time);
+    f.armL.rotateZ(0.029 * lag + 0.017 * breath);
+    f.elbowL.rotateX(0.092 * lag - 0.03 * breath);
+    f.handL.rotateX(0.075 * lag);
+    f.handL.rotateZ(0.048 * lag + 0.033 * breath);
     f.handR.rotateX((CARRY[p.weapon] ?? 0) + (WALK_TIP[p.weapon] ?? 0) * w.stride * (1 - w.run));
   }
   held(f, { drawn: p.guard, props: [] }); // a guard raised has the sword-cane's blade out
@@ -88,18 +96,18 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
 
 // The new face sits a little farther back in the hat. Keep the original swallowing
 // and wrist tracks. Pivot the bottle about the label and bring its open rim to the lips.
-function presentBottle(f:Figure, t:number) {
+function presentBottle(f: Figure, t: number) {
   const bottle = f.props!.laudanum;
-  const palm = new THREE.Vector3(0,-.055,.035);
-  const lip = f.handL.worldToLocal(f.head.localToWorld(new THREE.Vector3(0,.13,.09)));
-  const weight = THREE.MathUtils.smoothstep(t,6,10)*(1-THREE.MathUtils.smoothstep(t,28,32));
+  const palm = new THREE.Vector3(0, -0.055, 0.035);
+  const lip = f.handL.worldToLocal(f.head.localToWorld(new THREE.Vector3(0, 0.13, 0.09)));
+  const weight = THREE.MathUtils.smoothstep(t, 6, 10) * (1 - THREE.MathUtils.smoothstep(t, 28, 32));
   const axis = lip.clone().sub(palm).normalize();
-  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),axis);
-  bottle.rotation.set(.79,0,0);
-  bottle.quaternion.slerp(turn,weight);
-  const label = new THREE.Vector3(0,-.145,.02).applyQuaternion(bottle.quaternion);
-  const rim = new THREE.Vector3(0,-.03,.02).applyQuaternion(bottle.quaternion);
-  bottle.position.copy(palm).sub(label).lerp(lip.sub(rim),weight);
+  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
+  bottle.rotation.set(0.79, 0, 0);
+  bottle.quaternion.slerp(turn, weight);
+  const label = new THREE.Vector3(0, -0.145, 0.02).applyQuaternion(bottle.quaternion);
+  const rim = new THREE.Vector3(0, -0.03, 0.02).applyQuaternion(bottle.quaternion);
+  bottle.position.copy(palm).sub(label).lerp(lip.sub(rim), weight);
 }
 
 /** Only change the luminous mesh. Effects and the camera read the original marker. */
@@ -128,8 +136,8 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw);
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
   held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
-  if (f.skin?.fitted && clip.props.includes('flask') && Number.isFinite(until)) f.skin.release = t-until;
-  if (f.skin?.fitted && clip.props.includes('laudanum')) presentBottle(f,t);
+  if (f.skin?.fitted && clip.props.includes('flask') && Number.isFinite(until)) f.skin.release = t - until;
+  if (f.skin?.fitted && clip.props.includes('laudanum')) presentBottle(f, t);
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;
 }

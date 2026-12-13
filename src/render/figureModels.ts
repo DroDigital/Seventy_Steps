@@ -67,7 +67,7 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     landmarks.every((hand) => Array.isArray(hand) && hand.length === 3 && hand.every(Number.isFinite));
   const stale =
     (id === 'investigator' ? !!landmarks : !valid) ||
-    !validGloves(extra, rig) ||
+    !validGloves(extra, rig, id === 'investigator') ||
     base.length !== rig.bones.length ||
     base.some(
       ({ name, parent, at }, i) =>

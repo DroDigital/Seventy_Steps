@@ -49,7 +49,7 @@ describe('the shipped people', () => {
     expect(f.root.scale.toArray()).toEqual(old.root.scale.toArray());
     expect(b.names.slice(0, a.bones.length)).toEqual(a.names.slice(0, a.bones.length));
     expect(b.inverseBind.slice(0, a.bones.length)).toEqual(a.inverseBind);
-    expect(b.bones.length - a.bones.length).toBe(34);
+    expect(b.bones.length - a.bones.length).toBe(id === 'investigator' ? 45 : 34);
     const indices = b.mesh.geometry.getAttribute('aSkinIndex');
     const weights = b.mesh.geometry.getAttribute('aSkinWeight');
     const used = new Set<number>();

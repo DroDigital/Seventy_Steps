@@ -28,7 +28,7 @@ The links give the literary passages, design choices, body prompts, Studio IDs a
 
 ## Review in motion
 
-With the Vite development server running, visit `/tools/people/review.html?live`. Choose the person, the action for the investigator, speed and camera. Toggle **Carry lamp oil** to inspect the loaded or empty belt. Drag to orbit, scroll to zoom, or pause and scrub time. The tool calls the same pose, skinning, shading and equipment code as the game under neutral light. It isolates the figure from terrain, other actors, camera effects and combat reactions.
+With the Vite development server running, visit `/tools/people/review.html?live`. Choose the person, the action for the investigator, speed and camera. Choose **walk**, **run**, **sprint**, **strafe** or **retreat** and toggle **Simulate coat** to compare the moving hem with the underlying pose. The viewer simulates travel on a level floor and keeps the actor centered. Scrubbing rebuilds up to 0.65 seconds of motion history. Toggle **Carry lamp oil** to inspect the loaded or empty belt. Drag to orbit, scroll to zoom, or pause and scrub time. The tool calls the same pose, skinning, shading and equipment code as the game under neutral light. It isolates the figure from terrain, other actors, camera effects and combat reactions.
 
 - [Investigator actions](figure_models/moves.webp) and [left glove close-ups](figure_models/gloves.webp)
 - [Holster and flash](figure_models/belt.webp) with frames 6 through 9 of the investigator’s shot
@@ -39,6 +39,14 @@ With the Vite development server running, visit `/tools/people/review.html?live`
 - [Lamp oil and the empty belt loop](figure_models/oil.webp)
 
 ![Equipment in the figure renderer](figure_models/kit.webp)
+
+## Investigator motion
+
+[Clip sampling](../src/render/playerClips.ts) uses normalized quaternion keys with sign correction and cubic interpolation between frames. The original 60 Hz cues and action durations stay in the clip data. [Foot placement](../src/render/playerStep.ts) uses the existing stride cadence to move the planted boot back at ground speed. A two-link leg solve includes the rise over the supporting boot, weight transfer, heel and toe roll, and a slope estimate. The direction comes from the actor’s displacement relative to facing. Steps shorten on the inside of a strafe to keep the ankles apart.
+
+The investigator has eleven more deformation bones beyond the 34 hand and forearm joints. One distributes torso movement through the lower back and two raise the collar with the arms. The other eight form four two-joint strips in the front and back of the coat. They inherit the animated skirt tracks and share the existing coat weights at all three distances. The [cloth simulation](../src/render/playerCloth.ts) uses damped springs with a maximum step of 1/180 second. Gravity, changes of direction, motion through the air and a slight outdoor breeze move the folds. A pause holds the cloth and a teleport clears its momentum. Each player in co-op has independent state.
+
+[Motion tests](../tests/playerMotion.test.ts) check the slow walk, midstance drift, sideways steps, action cues and all three skin levels. They also check the coat through a roll, stop, pause and teleport, and compare steady motion at 30, 60 and 144 Hz.
 
 ## Production
 
@@ -76,7 +84,7 @@ OPENBLAS_NUM_THREADS=1 blender -b --factory-startup --threads 2 --python-exit-co
 [Figure tests](../tests/figureModels.test.ts) exercise the poses against the fallback skeleton, check original pivots and heights, verify all page and triangle limits, and check the new finger influences. The idle sweep samples at 60 Hz through entry, 24 seconds of the act and exit. It checks arm continuity, hand geometry at selected beats, equipment visibility and specific contact points. The demo has its own file checks.
 
 - Tripo fused adjoining fingers in several hands. The new joints bend the shared surface. The hands cannot spread into five fully separated digits everywhere, especially at the two lower levels. Small gaps or penetrations remain possible at narrow props, glove seams and the turning leaf.
-- The coat is skinned. There is no collision simulation for cuffs, long hems, bags or furniture. Deep bends and seated poses can crease or overlap. Cane floor contacts use the actor’s local ground plane, so steep terrain can still expose a gap.
+- The coat uses angular limits around the thighs. Cuffs, hems, bags and furniture have no mesh collision detection. Steps on steep or broken terrain can still slide or float. Deep bends and seated poses can crease or overlap. Cane floor contacts use the actor’s local ground plane, so steep terrain can still expose a gap.
 - The NPC blink is a small shader effect around measured eye positions. It approximates eyelid motion.
 - The Archive’s full page for *The Mound* returned an error. Wikisource and Project Gutenberg did not yield a complete replacement. Zamacona’s sheet uses the indexed Archive excerpt. His face remains provisional.
 - The pose sweep verifies timing and sampled geometry. The proof images show representative moments. Complete visual clearance for every camera, transition and terrain combination remains unverified.

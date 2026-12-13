@@ -51,10 +51,16 @@ function decode(id: string, d: PlayerClipData): Clip {
     at += 2;
     return v;
   };
+  // Quantization leaves these slightly off the unit sphere. Normalize once
+  // so exact keys and interpolated samples have the same length.
+  const key = new THREE.Quaternion();
   const rest = new Float32Array(J * 4);
   for (let j = 0; j < J; j++) {
     const [w, x, y, z] = [i16(), i16(), i16(), i16()]; // stored (w, x, y, z)
-    rest.set([x / 32767, y / 32767, z / 32767, w / 32767], j * 4);
+    key
+      .set(x, y, z, w)
+      .normalize()
+      .toArray(rest, j * 4);
   }
   let body: Float32Array | null = null;
   if (!(flags & 2)) {
@@ -66,7 +72,10 @@ function decode(id: string, d: PlayerClipData): Clip {
     const t = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
       const [w, x, y, z] = [i16(), i16(), i16(), i16()];
-      t.set([x / 32767, y / 32767, z / 32767, w / 32767], i * 4);
+      key
+        .set(x, y, z, w)
+        .normalize()
+        .toArray(t, i * 4);
     }
     tracks[j] = t;
   }
@@ -87,6 +96,21 @@ export function playerClip(id: string): Clip | undefined {
 const qa = new THREE.Quaternion();
 const qb = new THREE.Quaternion();
 
+// Limit the tangent at a local extremum. This preserves holds and prevents
+// a fast change of direction from overshooting a planted or drawn pose.
+function tangent(a: number, b: number) {
+  return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+}
+function cubic(p: number, a: number, b: number, n: number, t: number) {
+  const d = b - a;
+  return a + d * t * t * (3 - 2 * t) + t * (1 - t) * ((1 - t) * tangent(a - p, d) - t * tangent(d, n - b));
+}
+function sign(track: Float32Array, i: number, j: number) {
+  let dot = 0;
+  for (let k = 0; k < 4; k++) dot += track[4 * i + k] * track[4 * j + k];
+  return dot < 0 ? -1 : 1;
+}
+
 /** The clip's pose at frame `t` (fractional; a loop wraps, anything else holds its last), written into `out`. */
 export function sampleClip(c: Clip, t: number, out: ClipPose): ClipPose {
   let i0: number;
@@ -103,16 +127,26 @@ export function sampleClip(c: Clip, t: number, out: ClipPose): ClipPose {
     i1 = Math.min(i0 + 1, c.n - 1);
     k = u - i0;
   }
+  const prev = i0 > 0 ? i0 - 1 : c.loop ? c.n - 1 : i0;
+  const next = i1 + 1 < c.n ? i1 + 1 : c.loop ? 0 : i1;
   for (let j = 0; j < J; j++) {
     const tr = c.tracks[j];
     if (!tr) out.q.set(c.rest.subarray(j * 4, j * 4 + 4), j * 4);
+    else if (!k || i0 === i1) out.q.set(tr.subarray(i0 * 4, i0 * 4 + 4), j * 4);
     else {
-      qa.fromArray(tr, i0 * 4);
-      qb.fromArray(tr, i1 * 4);
-      qa.slerp(qb, k).toArray(out.q, j * 4);
+      // Unwrap antipodal keys locally, including across a looping seam.
+      const sp = sign(tr, prev, i0),
+        sb = sign(tr, i0, i1),
+        sn = sb * sign(tr, i1, next);
+      for (let d = 0; d < 4; d++)
+        out.q[j * 4 + d] = cubic(sp * tr[prev * 4 + d], tr[i0 * 4 + d], sb * tr[i1 * 4 + d], sn * tr[next * 4 + d], k);
+      qa.fromArray(out.q, j * 4)
+        .normalize()
+        .toArray(out.q, j * 4);
     }
   }
-  if (c.body) for (let a = 0; a < 3; a++) out.body[a] = c.body[i0 * 3 + a] + (c.body[i1 * 3 + a] - c.body[i0 * 3 + a]) * k;
+  if (c.body)
+    for (let a = 0; a < 3; a++) out.body[a] = cubic(c.body[prev * 3 + a], c.body[i0 * 3 + a], c.body[i1 * 3 + a], c.body[next * 3 + a], k);
   else out.body.fill(0);
   return out;
 }
@@ -130,8 +164,27 @@ export function mixPose(a: ClipPose, b: ClipPose, k: number, out: ClipPose = a):
 
 /** Sets the figure's joints (and the pelvis's place) to a pose. */
 export function applyPose(f: Figure, pose: ClipPose): void {
-  const joints = [f.body, f.torso, f.head, f.armR, f.elbowR, f.handR, f.armL, f.elbowL, f.handL, f.legR, f.kneeR, f.footR, f.legL, f.kneeL, f.footL, f.skirt[0], f.skirt[1], f.lantern];
-  PLAYER_JOINTS.forEach((_, j) => joints[j]?.quaternion.fromArray(pose.q, j * 4).normalize()); // (the data is whole numbers of 1/32767, a hair off unit length, which a joint that is not blended would keep)
+  const joints = [
+    f.body,
+    f.torso,
+    f.head,
+    f.armR,
+    f.elbowR,
+    f.handR,
+    f.armL,
+    f.elbowL,
+    f.handL,
+    f.legR,
+    f.kneeR,
+    f.footR,
+    f.legL,
+    f.kneeL,
+    f.footL,
+    f.skirt[0],
+    f.skirt[1],
+    f.lantern,
+  ];
+  PLAYER_JOINTS.forEach((_, j) => joints[j]?.quaternion.fromArray(pose.q, j * 4).normalize());
   f.body.position.set(pose.body[0], f.hip + pose.body[1], pose.body[2]);
 }
 

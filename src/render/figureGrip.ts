@@ -29,8 +29,8 @@ export function restHands(f: Figure) {
 }
 
 /** See tools/people/hands.py. Never apply a rig to the wrong generation of mesh weights. */
-export function validGloves(extra: readonly ModelBone[], rig: Rig): boolean {
-  if (extra.length !== STRIDE * 2) return false;
+export function validGloves(extra: readonly ModelBone[], rig: Rig, player: boolean): boolean {
+  if (extra.length !== STRIDE * 2 + (player ? 11 : 0)) return false;
   let i = 0;
   const check = (name: string, parent: number) => {
     const joint = extra[i++];
@@ -49,6 +49,16 @@ export function validGloves(extra: readonly ModelBone[], rig: Rig): boolean {
       for (let k = 0; k < (digit === 'thumb' ? 2 : 3); k++) {
         if (!check(digit + side + k, parent)) return false;
         parent = rig.bones.length + i - 1;
+      }
+    }
+  }
+  if (player) {
+    if (!check('spine', rig.names.indexOf('torso'))) return false;
+    for (const [k, side] of ['R', 'L'].entries()) {
+      if (!check('clavicle' + side, rig.names.indexOf('torso'))) return false;
+      for (const face of ['Front', 'Back']) {
+        const name = 'coat' + face + side;
+        if (!check(name, rig.names.indexOf('skirt' + k)) || !check(name + 'Hem', rig.bones.length + i - 1)) return false;
       }
     }
   }
