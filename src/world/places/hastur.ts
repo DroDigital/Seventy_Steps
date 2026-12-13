@@ -71,7 +71,7 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   for (const [i, cc] of [-5.4, -2.7, 2.7, 5.4].entries()) c.add('px_mask', -41, cc, { y: 13.6, s: 2.2 + (i % 2) * 0.5, face: 'front', tint: [0.9, 0.86, 0.72], keep: 0.8, walk: true });
   // the King himself, as the play hangs him over its stage (2026-12-12): two masts and a yard behind the proscenium, and from the yard the Pallid Mask in its hood under a
   // diadem, the yoke of his shoulders and his tatters streaming down behind the arch's opening, scalloped and stirring, the Sign worked in the broadest; nothing in the robe
-  c.built('car_king', -47.4, 0, { face: 'front', size: [5.6, 1, 23] });
+  c.built('car_king', -47.4, 0, { face: 'front', size: [5.6, 1, 19.5] });
 
   // the audience: on the tiers, a few in each wedge, seated in the colour of the dust, turned to the floor
   let n = 0;
@@ -89,7 +89,7 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   c.add('tp_floor', -67, 0, { tint: [0.07, 0.07, 0.11], keep: 0, face: 'front', stretch: [54 / 2.4, 1, 21 / 2.4], walk: true });
   // (2026-12-12: render/lore/shapesCarcosa.ts) the twin suns sinking behind the lake, each more than half under the far shore, its corona turning; the black stars risen
   // over them, turning, blacker than the sky; the towers of Carcosa on the far shore with the moon hung before them; the cloud waves breaking along Hali's near shore
-  for (const [side, v, r, sink] of [[1, 0, 10, 11], [-1, 1, 8, 8]] as const) c.built('car_sun', -80, side * 26, { face: 'front', size: [r, 1, r * 2], y: -sink, v });
+  for (const [side, v, r, sink] of [[1, 0, 15, 5], [-1, 1, 12, 4]] as const) c.built('car_sun', -80, side * 26, { face: 'front', size: [r, 1, r * 2], y: -sink, v });
   for (const [a, cc, y, r] of [[-70, -3, 34, 2.4], [-76, 12, 42, 1.8], [-66, 22, 30, 1.4], [-80, -24, 38, 2], [-62, -16, 46, 1.2], [-84, 3, 50, 1.6]] as const) c.built('car_blackstar', a, cc, { face: 'front', size: [r, 0.4, r * 2], y });
   c.built('car_towers', -85.5, 2, { face: 'front', size: [22, 8, 62], y: -2, v: 1 }); // (risen over the stage wall, the King's effigy before them)
   c.built('car_towers', -76, -34, { face: 'front', turn: 24, size: [14, 6, 40], y: -2 });

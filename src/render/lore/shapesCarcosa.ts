@@ -189,7 +189,7 @@ export const towers: ShapeFn = (p) => {
     const col = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) { const t = 0.72 + 0.28 * rnd(Math.round(pos.getX(i) * 3) + Math.round(pos.getY(i) * 3) * 17, 3); col.set([PALLID[0] * t * 0.8, PALLID[1] * t * 0.8, PALLID[2] * t * 0.84], i * 3); }
     moon.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    out.push({ mat: 'glow', geo: tileUv(moon, 1, 1).translate(W * 0.1, H * 0.5, D + mr * 0.6) });
+    out.push({ mat: 'glow', geo: tileUv(moon, 1, 1).translate(W * 0.1, H * 0.42, D + mr * 0.6) });
   }
   return out;
 };
