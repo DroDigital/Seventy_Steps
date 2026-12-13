@@ -18,6 +18,10 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('rh_shutter', wall(0.972, 14, { walls: [0], face: 'wall' }), { hung: true, join: true }), // (the far wall is the slant's: nothing hangs on it)
       put('wa_kez_cot', at(0.9, 262, { face: 90 }), { size: 1.2 }),
       put('wa_kez_table', at(0.88, 100, { face: 270 }), { size: 1.25 }),
+      put('wa_kez_seep', at(0.981, 209.2), { walk: true, lift: 2.9 }), // the violet light where the slant's boards are pried apart (render/lore/wakingAWitch.ts draws the seam)
+      put('wa_kez_seep', at(0.88, 193.1), { walk: true, lift: 2.9 }),
+      put('wa_kez_seep', at(0.88, 166.9), { walk: true, lift: 2.9 }),
+      put('wa_kez_seep', at(0.942, 155.5), { walk: true, lift: 2.9 }),
       put('chest', ring(0.93, 3, { arc: [45, 135], face: 'out', jitter: 12 }), { size: [1.1, 1.5] }),
       put('chest', ring(0.93, 2, { arc: [225, 300], face: 'out', jitter: 12 }), { size: [1.1, 1.5] }),
       put('crate', scatter(3, [0.82, 0.97], { arc: [40, 140], face: 'free' }), { size: [1, 1.4] }),
@@ -36,7 +40,10 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
   dunwich_horror: {
     puts: [
       put('sh_altar', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.3, tint: [0.62, 0.6, 0.56], keep: 0.3 }), // the table-stone, rough and old (round 79: Theo Clarke's, CC BY)
-      put('wa_sen_pyre', at(0.86, 196, { face: 'in' }), { size: 1.1 }),
+      put('wa_sen_pyre', at(0.904, 229.2, { face: 'in' }), { size: 1.1 }), // built up in the old fire-ring there (the far end is kept clear: world/hallSet.ts)
+      put('wa_sen_embers', at(0.904, 32.4), { walk: true }), // the rim fires that still burn, each in the ring of stones render/lore/wakingASentinel.ts lays there
+      put('wa_sen_embers', at(0.904, 130.8), { walk: true }),
+      put('wa_sen_embers', at(0.904, 327.6), { walk: true }),
       put('nt_menhir_a', ring(0.87, 3, { arc: [70, 290], add: 20, jitter: 6 }), { size: 0.7 }), // older, lesser stones within the ring (docs/HALL_MIXES.md's best mix)
       put('wa_sen_pillar', ring(0.93, 11, { jitter: 4, face: 'in' }), { size: [0.9, 1.08] }),
       put('rocks_tall', scatter(3, [0.9, 1.2], { arc: [70, 290] }), { size: 0.7 }),
@@ -65,6 +72,8 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
   // Curwen's laboratory: the tables of his work, vessels and a chalice, sealed coffins, a spade and a skeleton on a slab.
   joseph_curwen: {
     puts: [
+      put('wa_cur_altar', at(0.88, 90, { face: 'in' }), { size: 1.1 }), // the altar on its dais under the Dragon's Head, the kylix of saltes on it (2026-12-13: render/lore/wakingACurwen.ts; on the side wall, the far wall's middle being kept clear), stood first
+      put('wa_cur_brazier', at(0.93, 90, { side: 5.5, mirror: true }), {}), // a bronze brazier burning either side of it
       put('kc_gate_bars', at(0.95, 150, { face: 'wall' }), { heart: true, size: 1, tint: [0.34, 0.34, 0.36], keep: 0 }), // the barred pens (round 79: Kenney's Modular Cave Kit, CC0)
       put('lb_retort', scatter(2, [0.8, 0.94], { face: 'free' }), { size: 2, keep: 0.7 }), // his glass, stoppered and grey with dust (round 79)
       put('lb_florence', scatter(3, [0.8, 0.94], { face: 'free' }), { size: [1.8, 2.3], keep: 0.7 }),
@@ -74,8 +83,7 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('lb_burner', scatter(1, [0.84, 0.93], { face: 'free' }), { size: 2.2, keep: 0.5 }),
       put('sw_grille', at(0.95, 210, { face: 'wall' }), { heart: true, size: 1.1, tint: [0.34, 0.34, 0.36] }), // the barred pens
       put('pd_chain', scatter(6, [0.86, 0.97], { face: 'free' }), { size: 0.5, lift: 4.3 }), // chains from the vault
-      put('wa_cur_altar', at(0.9, 180, { face: 'in' }), { size: 1.1 }), // the altar on its dais under the Dragon's Head, the kylix of saltes on it (2026-12-13: render/lore/wakingACurwen.ts)
-      put('altar_stone', ring(0.9, 2, { arc: [95, 265], face: 'in' }), { size: 1.1 }),
+      put('altar_stone', at(0.9, 265, { face: 'in' }), { size: 1.1 }),
       put('urn', scatter(8, [0.82, 0.97], { face: 'free' }), { size: [1, 1.5] }),
       put('coffin', at(0.93, 270, { face: 90 }), { size: 1.2 }),
       put('coffin', at(0.93, 90, { face: 270 }), { size: 1.2 }),

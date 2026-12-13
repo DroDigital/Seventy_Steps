@@ -13,7 +13,7 @@ import type { Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
-import { BONE, SOOT, ball, bar, fuse, hash, lay, lightAt, rod, rough, turn, type G, type P3 } from './wakingAKit';
+import { BONE, SOOT, ball, bar, fuse, hash, lay, rod, rough, turn, type G, type P3 } from './wakingAKit';
 import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
 
 const ROCK: Rgb = [0.5, 0.5, 0.46];
@@ -122,7 +122,7 @@ function summit(x: RoomCtx): void {
     const p = firePit(u, v, 0.9, k);
     stones.push(p.stones);
     ash.push(p.ash);
-    if (k % 2 === 0) lightAt(x, 'fire', u, 0.5, v, { flame: 1.6 }); // the Hallowmass fires
+    // (every other one still burns: data/hallSetsEarth.ts stands wa_sen_embers in it, a dressing's light being a fire only where the kit keeps flames)
   }
   lay(x, 'trim', fuse(stones));
   lay(x, 'beam', fuse(ash));
@@ -131,13 +131,12 @@ function summit(x: RoomCtx): void {
 }
 
 /** A flank room: lichen and cup-marks on its rock, an old fire-pit, a few bones; on a corridor's crags, dead oaks against the sky. */
-const flank = (o: { pit?: readonly [number, number]; bones?: readonly [number, number]; oaks?: boolean; lit?: boolean } = {}): RoomOwnFn => (x) => {
+const flank = (o: { pit?: readonly [number, number]; bones?: readonly [number, number]; oaks?: boolean } = {}): RoomOwnFn => (x) => {
   lichen(x);
   if (o.pit) {
     const p = firePit(o.pit[0], o.pit[1], 0.8, Math.round(x.r.x));
     lay(x, 'trim', p.stones);
     lay(x, 'beam', p.ash);
-    if (o.lit) lightAt(x, 'fire', o.pit[0], 0.45, o.pit[1], { flame: 1.2 });
   }
   if (o.bones) lay(x, 'trim', bones(o.bones[0], o.bones[1], 2, 9, Math.round(x.r.z)));
   if (o.oaks && x.r.def.kind === 'corridor') {
@@ -161,13 +160,13 @@ export const SENTINEL_ROOMS: Readonly<Record<string, RoomOwnFn>> = {
   'sentinel_hill/summit': summit,
   'sentinel_hill/path': (x) => { lichen(x); swath(x, -x.half + 0.5, x.half - 0.5, 1.6); },
   'sentinel_hill/crown': (x) => { flank({ oaks: true })(x); swath(x, -x.half + 0.5, x.half - 0.5, 1.6); },
-  'sentinel_hill/terrace': flank({ pit: [4.5, 4.5], lit: true }),
+  'sentinel_hill/terrace': flank({ pit: [4.5, 4.5] }),
   'sentinel_hill/hollow': flank({ oaks: true, bones: [0, 4] }),
   'sentinel_hill/barrow': barrow,
   'sentinel_hill/ledge': flank({ oaks: true }),
   'sentinel_hill/lookout': flank({ pit: [-4, 4.5], bones: [4, 5] }),
   'sentinel_hill/circle': flank({ bones: [4.5, -4.5] }),
-  'sentinel_hill/altar': flank({ pit: [0, 5], lit: true, bones: [-4, 4] }),
+  'sentinel_hill/altar': flank({ pit: [0, 5], bones: [-4, 4] }),
   'sentinel_hill/standing': flank({ oaks: true }),
   'sentinel_hill/stones': flank({ oaks: true, bones: [0, -4] }),
 };
@@ -216,9 +215,26 @@ function pyre(p: Prop): Piece[] {
   return [piece(fuse(logs), 'wood'), piece(ash, 'stone'), piece(embers, 'glow'), { mat: 'glow', light: 'fire', at: [0, h * 0.6, 0], flame: 3.2, halo: 2.2 }];
 }
 
+/** A rim fire still burning low in its old ring of stones (the ring is the summit's own): a heap of coals and three brands across it. */
+function embers(p: Prop): Piece[] {
+  const r = p.w;
+  const coals: G[] = [];
+  for (let k = 0; k < 14; k++) {
+    const [a, d] = [hash(k, p.seed) * Math.PI * 2, Math.sqrt(hash(p.seed, k, 2)) * r * 0.7];
+    coals.push(rough(tint(new THREE.SphereGeometry(0.07 + hash(k, 3) * 0.06, 5, 3), hash(k, 4) > 0.4 ? [0.9, 0.36, 0.1] : [0.5, 0.16, 0.06]).scale(1, 0.6, 1).translate(Math.cos(a) * d, 0.05, Math.sin(a) * d), 0.02, k));
+  }
+  const brands: G[] = [];
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2 + hash(p.seed, 9) * 2;
+    brands.push(rod([Math.cos(a) * r * 0.95, 0.04, Math.sin(a) * r * 0.95], [Math.cos(a + 0.3) * r * 0.1, 0.22, Math.sin(a + 0.3) * r * 0.1], 0.06, 0.05, 6, CHAR));
+  }
+  return [piece(fuse(coals), 'glow'), piece(fuse(brands), 'wood'), { mat: 'glow', light: 'fire', at: [0, 0.3, 0], flame: 1.5, halo: 1.4 }];
+}
+
 export const SENTINEL_SHAPES: Readonly<Record<string, ShapeFn>> = {
   wa_sen_pillar: pillar,
   wa_sen_pyre: pyre,
+  wa_sen_embers: embers,
 };
 
 void SOOT;

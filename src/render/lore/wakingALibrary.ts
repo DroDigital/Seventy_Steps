@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import type { Rgb } from '../palette';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import { tint } from '../meshKit';
-import { BRASS, IRON, OAK, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, lightAt, moved, rod, turn, turned, type G } from './wakingAKit';
+import { BRASS, IRON, OAK, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, lightAt, moved, rod, spine, turn, turned, Quads, type G } from './wakingAKit';
 import { onSide, sidePoint, stops, wallsOf, type Seg } from './wakingARoom';
 
 const SHADE: Rgb = [0.2, 0.4, 0.16]; // a banker's lamp's green glass, kept yellow of the anomaly's green (render/palette.ts)
@@ -40,6 +40,7 @@ function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number)
 function bookWall(s: number, len: number, y0: number, y1: number, deep: number, seed: number): { wood: G; books: G } {
   const wood: G[] = [bx(0.06, y1 - y0, deep + 0.02, s - len / 2, y0, deep / 2, WALNUT), bx(0.06, y1 - y0, deep + 0.02, s + len / 2, y0, deep / 2, WALNUT), bx(len + 0.06, 0.06, deep + 0.04, s, y1, deep / 2, WALNUT)];
   const books: G[] = [];
+  const spines = new Quads();
   const shelf = 0.42;
   for (let y = y0, row = 0; y + shelf <= y1 + 0.01; y += shelf, row++) {
     wood.push(bx(len, 0.035, deep, s, y, deep / 2, [0.3, 0.2, 0.13]));
@@ -47,10 +48,13 @@ function bookWall(s: number, len: number, y0: number, y1: number, deep: number, 
       const [bw, bh] = [0.035 + hash(k, row, seed) * 0.05, 0.2 + hash(row, k, seed + 1) * 0.15];
       if (hash(k * 7, row, seed) < 0.06) { px += 0.12; continue; } // a gap where a book is out
       const lean = hash(k, row * 3, seed) < 0.05 ? 0.25 : 0;
-      books.push(turn(bx(bw, bh, deep - 0.05 - hash(k, 2, seed) * 0.05, px + bw / 2, y + 0.035, (deep - 0.05) / 2 + 0.02, BINDINGS[Math.floor(hash(k, row, seed + 3) * BINDINGS.length)]!), [px, y + 0.035, 0], 0, 0, -lean));
+      const [bd, bc] = [deep - 0.05 - hash(k, 2, seed) * 0.05, BINDINGS[Math.floor(hash(k, row, seed + 3) * BINDINGS.length)]!];
+      if (lean) books.push(turn(bx(bw, bh, bd, px + bw / 2, y + 0.035, (deep - 0.05) / 2 + 0.02, bc), [px, y + 0.035, 0], 0, 0, -lean));
+      else spine(spines, bw, bh, bd, px + bw / 2, y + 0.035, (deep - 0.05) / 2 + 0.02, bc); // (only its spine and top: the rest is never seen)
       px += bw + 0.004;
     }
   }
+  if (!spines.empty) books.push(spines.geo());
   return { wood: fuse(wood), books: fuse(books) };
 }
 
@@ -88,7 +92,8 @@ function pendant(x: RoomCtx, u: number, v: number, low: number, k: number, lit =
   const m = { pivot: [u, H, v] as const, axis: [1, 0, 0.4] as const, swing: 0.015, rate: 0.5, phase: k * 1.9 };
   lay(x, 'trim', moved(metal, m));
   lay(x, 'shine', moved(turned([[0, 0.04], [0.3, 0.05], [0.26, 0.14], [0.14, 0.26], [0, 0.27]], 14, u, low + 0.02, v, SHADE), m));
-  if (lit) lightAt(x, 'lamp', u, low, v, { halo: 0.7, haloGain: 0.45 });
+  // its flame under the shade, as the hall's own pendants burn (render/libraryLamps.ts): a dressing's light is a fire, and only where the kit keeps flames
+  if (lit && x.kit.flames >= 0.3) lightAt(x, 'fire', u, low + 0.1, v, { flame: 0.21, halo: 0.8, haloGain: 0.3, mendsSanity: false });
 }
 
 /** A tall round-headed window in the wall's frame at `s`: its stone casing, mullions and transom, the panes moonlit, or broken out. */
@@ -143,8 +148,7 @@ function reading(x: RoomCtx): void {
   for (let k = 0; k < 14; k++) dog.push(tint(new THREE.TorusGeometry(0.05, 0.012, 4, 8).rotateY(k % 2 ? Math.PI / 2 : 0).rotateX(Math.PI / 2 * (k % 2)).translate(0.04 * k, Math.max(0.04, 0.5 - k * 0.07), 0.08 + k * 0.08), IRON));
   dog.push(tint(new THREE.TorusGeometry(0.16, 0.03, 5, 14).rotateX(Math.PI / 2).translate(0.56, 0.04, 1.3), [0.3, 0.2, 0.14]));
   lay(x, 'trim', onSide(fuse(dog), 'v+', W).translate(0, 0, 0));
-  for (const [u, v, k] of [[0, -3, 0], [0, 2.5, 1]] as const) pendant(x, u, v, 3.6, k);
-  for (const s of [-1, 1]) pendant(x, s * 4.6, 0, 3.7, 2 + s, false);
+  for (const s of [-1, 1]) pendant(x, s * 4.6, 0, 3.7, 2 + s, false); // the aisle's own two pendants are render/libraryLamps.ts's; these over the side tables are out
 }
 
 /** The restricted room: an iron cage hung over the Necronomicon's lectern, its door swung open; grilles over the upper cases; chains. */
@@ -193,7 +197,6 @@ function foyer(x: RoomCtx): void {
   lay(x, 'wood', onSide(clock, 'v+', W));
   const [pu, pv] = sidePoint('v+', W, 0, 0.43);
   lay(x, 'trim', moved(fuse([bar([pu, 2.4, pv], [pu, 1.2, pv], 0.02, BRASS), cy(0.12, 0.12, 0.03, 14, 0, 0, 0, BRASS).rotateX(Math.PI / 2).translate(pu, 1.16, pv)]), { pivot: [pu, 2.4, pv], axis: [0, 0, 1], swing: 0.12, rate: Math.PI, phase: 0 }));
-  pendant(x, 0, -1, 3.7, 0);
 }
 
 /** The circulation room: the book lift's hatch with its ropes, pigeonholes over the desk's place, the call bell. */
@@ -236,13 +239,16 @@ function catalogue(x: RoomCtx): void {
     if (seg.inner > 2.5) continue;
     for (let s = seg.s0 + 0.9; s < seg.s1 - 0.8; s += 1.5) {
       const g: G[] = [bx(1.4, 1.9, 0.12, s, 0, 0.06, [0.32, 0.22, 0.14]), bx(1.46, 0.06, 0.16, s, 1.9, 0.08, WALNUT)];
-      const p: G[] = [];
-      for (let r = 0; r < 12; r++) for (let c = 0; c < 4; c++) {
-        g.push(bx(0.3, 0.13, 0.02, s - 0.51 + c * 0.34, 0.1 + r * 0.148, 0.125, [0.4, 0.29, 0.18]));
-        p.push(bx(0.06, 0.02, 0.02, s - 0.51 + c * 0.34, 0.15 + r * 0.148, 0.145, BRASS));
+      const [fronts, p] = [new Quads(), new Quads()];
+      for (let r = 0; r < 12; r++) for (let c = 0; c < 4; c++) { // each drawer's face and its brass pull, as they are seen: from before them
+        const [du, dy] = [s - 0.51 + c * 0.34, 0.1 + r * 0.148];
+        fronts.quad([du - 0.15, dy, 0.13], [0.3, 0, 0], [0, 0.13, 0], [0.4, 0.29, 0.18]);
+        p.quad([du - 0.03, dy + 0.05, 0.15], [0.06, 0, 0], [0, 0.02, 0], BRASS);
+        p.quad([du - 0.03, dy + 0.07, 0.15], [0.06, 0, 0], [0, 0, -0.02], BRASS);
       }
+      g.push(fronts.geo());
       cab.push(onSide(fuse(g), seg.side, seg.inner));
-      pulls.push(onSide(fuse(p), seg.side, seg.inner));
+      pulls.push(onSide(p.geo(), seg.side, seg.inner));
       const t = bookWall(s, 1.4, 2.05, 4.9, 0.14, Math.round(s * 5) + 9);
       cab.push(onSide(fuse([t.wood, t.books]), seg.side, seg.inner));
     }

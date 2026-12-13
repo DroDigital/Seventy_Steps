@@ -48,6 +48,42 @@ export function lightAt(x: RoomCtx, kind: LightKind, u: number, y: number, v: nu
 /** A box, its foot's middle at (x, y, z). */
 export const bx = (w: number, h: number, d: number, x: number, y: number, z: number, c: Rgb): G => tint(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), c);
 
+/** Many flat rectangles gathered straight into one geometry (no geometry made and merged for each: a wall of books is thousands). */
+export class Quads {
+  private readonly p: number[] = [];
+  private readonly n: number[] = [];
+  private readonly uv: number[] = [];
+  private readonly c: number[] = [];
+  /** The rectangle with corner `o` and edges `a` and `b`, seen from the side `a` x `b` points to. */
+  quad(o: P3, a: P3, b: P3, col: Rgb): void {
+    const nx = a[1] * b[2] - a[2] * b[1], ny = a[2] * b[0] - a[0] * b[2], nz = a[0] * b[1] - a[1] * b[0];
+    const l = Math.hypot(nx, ny, nz) || 1;
+    const q = [o, [o[0] + a[0], o[1] + a[1], o[2] + a[2]], [o[0] + a[0] + b[0], o[1] + a[1] + b[1], o[2] + a[2] + b[2]], [o[0] + b[0], o[1] + b[1], o[2] + b[2]]] as const;
+    const t = [[0, 0], [1, 0], [1, 1], [0, 1]] as const;
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      this.p.push(q[i]![0], q[i]![1], q[i]![2]);
+      this.n.push(nx / l, ny / l, nz / l);
+      this.uv.push(t[i]![0], t[i]![1]);
+      this.c.push(col[0], col[1], col[2]);
+    }
+  }
+  get empty(): boolean { return this.p.length === 0; }
+  geo(): G {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    return g;
+  }
+}
+
+/** A book standing on a shelf against a wall (+z out of it), as a box's foot at (x, y, z): only what is seen of it, its spine and its top. */
+export function spine(q: Quads, w: number, h: number, d: number, x: number, y: number, z: number, c: Rgb): void {
+  q.quad([x - w / 2, y, z + d / 2], [w, 0, 0], [0, h, 0], c);
+  q.quad([x - w / 2, y + h, z + d / 2], [w, 0, 0], [0, 0, -d], [c[0] * 0.8 + 0.08, c[1] * 0.8 + 0.07, c[2] * 0.8 + 0.05]);
+}
+
 /** A box turned about the upright by `yaw` (radians), its foot's middle at (x, y, z). */
 export const bxTurned = (w: number, h: number, d: number, x: number, y: number, z: number, yaw: number, c: Rgb): G => tint(new THREE.BoxGeometry(w, h, d).rotateY(yaw).translate(x, y + h / 2, z), c);
 
@@ -55,7 +91,7 @@ export const bxTurned = (w: number, h: number, d: number, x: number, y: number, 
 export const cy = (r0: number, r1: number, h: number, seg: number, x: number, y: number, z: number, c: Rgb): G => tint(new THREE.CylinderGeometry(r1, r0, h, seg).translate(x, y + h / 2, z), c);
 
 /** A ball squashed upright by `sy`, its middle at (x, y, z). */
-export const ball = (r: number, x: number, y: number, z: number, c: Rgb, sy = 1, detail = 1): G => tint(new THREE.IcosahedronGeometry(r, detail).scale(1, sy, 1).translate(x, y, z), c);
+export const ball = (r: number, x: number, y: number, z: number, c: Rgb, sy = 1, detail = 0): G => tint(new THREE.IcosahedronGeometry(r, detail).scale(1, sy, 1).translate(x, y, z), c);
 
 /** A bar of square section `t` from `a` to `b`. */
 export function bar(a: P3, b: P3, t: number, c: Rgb, t2 = t): G {

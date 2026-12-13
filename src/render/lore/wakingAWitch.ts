@@ -14,7 +14,7 @@ import type { Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
-import { BONE, CHALK, IRON, OAK, PAPER, SOOT, TIMBER, ball, bar, bx, chain, cy, fuse, hash, lay, lightAt, moved, rod, rough, turn, turned, type G, type P3 } from './wakingAKit';
+import { BONE, CHALK, IRON, OAK, PAPER, SOOT, TIMBER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, rough, turn, turned, type G, type P3 } from './wakingAKit';
 import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
 import { tint } from '../meshKit';
 
@@ -47,12 +47,6 @@ function onCeiling(g: G): G {
   return g.translate(0, SLANT.ceilAt, SLANT.ceilFrom);
 }
 void ceilAng;
-
-/** The slant's frame point (x, t up it, z out) in the room's frame. */
-function slantPoint(px: number, t: number, z: number): P3 {
-  const v = new THREE.Vector3(px, t, z).applyAxisAngle(new THREE.Vector3(1, 0, 0), slantAng);
-  return [v.x, v.y, v.z + SLANT.foot];
-}
 
 function garretSlant(x: RoomCtx): void {
   const W = x.half - 0.45;
@@ -90,10 +84,7 @@ function garretSlant(x: RoomCtx): void {
       turn(tint(new THREE.BoxGeometry(w * 0.6, 0.12, 0.03).translate(u - w * 0.2, t + 0.1, -0.19), TIMBER), [u - w * 0.5, t + 0.1, -0.19], 0, 0, -0.5),
       turn(tint(new THREE.BoxGeometry(w * 0.5, 0.11, 0.03).translate(u + w * 0.25, t - 0.12, -0.2), TIMBER), [u + w * 0.5, t - 0.12, -0.2], 0, 0, 0.7),
     ])));
-    const [lx, ly, lz] = slantPoint(u, t - 0.3, -0.9);
-    void lx;
-    lightAt(x, 'sigil', u, ly, lz, { mendsSanity: false, halo: 1.6, haloGain: 0.35 });
-  }
+  } // (their light is the hall set's wa_kez_seep, data/hallSetsEarth.ts: a dressing's light must be a fire)
   // Brown Jenkin's rat-hole at the slant's foot, gnawed ragged, violet in its depth; the tin over the ones stopped up
   for (const [u, big] of [[5.5, 1], [-9, 0], [14, 0], [-17.5, 0], [0.5, 0]] as const) {
     if (big) {
@@ -293,15 +284,13 @@ const lodgerDoor = (s: number, k: number): G => fuse([
 /** An oil lamp on an iron bracket. */
 const bracketLamp = (s: number, y: number): G => fuse([bx(0.08, 0.16, 0.03, s, y - 0.1, 0.02, IRON), bar([s, y, 0.03], [s, y + 0.05, 0.3], 0.025, IRON), cy(0.07, 0.05, 0.08, 8, s, y + 0.04, 0.32, [0.5, 0.42, 0.26]), cy(0.05, 0.035, 0.2, 8, s, y + 0.12, 0.32, [0.6, 0.6, 0.55])]);
 
-/** Lamps on brackets along a room's walls, each lit, every `step` metres. */
+/** Lamps on brackets along a corridor's walls, gone out, every `step` metres. */
 function lamps(x: RoomCtx, step: number, y = 2.1, most = 3): void {
   let n = 0;
   alongWalls(x, step, (s, w) => {
     if (n >= most || hash(s, w.inner, x.r.x) < 0.35) return null;
     n++;
-    const [pu, pv] = w.side === 'v+' ? [-s, w.inner - 0.32] : w.side === 'v-' ? [s, -w.inner + 0.32] : w.side === 'u+' ? [w.inner - 0.32, s] : [-w.inner + 0.32, -s];
-    lightAt(x, 'lamp', pu, y + 0.3, pv, { halo: 0.5, haloGain: 0.5 });
-    return bracketLamp(s, y);
+    return bracketLamp(s, y); // out: the lit lamps of the house's halls are data/roomSets.ts's wa_kez_lamp
   }, 'trim', { edge: 1.2 });
 }
 
@@ -322,9 +311,7 @@ function lodgerDoors(x: RoomCtx): void {
 function dombrowski(x: RoomCtx): void {
   alongWalls(x, 2.4, (s, w, k) => (w.side === 'u+' || w.side === 'u-' ? (k % 2 ? icon(s, 1.6, [0.34, 0.24, 0.18]) : crucifix(s, 1.7)) : null), 'beam', { edge: 1.5 });
   const W = x.half - 0.5;
-  lay(x, 'beam', onSide(fuse([bx(1.6, 0.05, 0.3, 0, 1.3, 0.15, OAK), bx(0.05, 0.2, 0.2, -0.7, 1.1, 0.1, OAK), bx(0.05, 0.2, 0.2, 0.7, 1.1, 0.1, OAK), cy(0.05, 0.05, 0.1, 10, 0.3, 1.35, 0.17, [0.6, 0.18, 0.14]), icon(-0.3, 1.45, [0.24, 0.2, 0.3])]), 'v+', W));
-  lightAt(x, 'lamp', -0.3, 1.5, W - 0.17, { halo: 0.35, haloGain: 0.5 });
-  lay(x, 'trim', onSide(chain(0.95, 1.9, 0.05, 0.5, [0.5, 0.4, 0.3], 0.05), 'v+', W));
+  lay(x, 'trim', onSide(chain(1.2, 1.9, 0.05, 0.5, [0.5, 0.4, 0.3], 0.05), 'v+', W)); // his rosary on its nail, beside the shelf with the votive (data/roomSets.ts: wa_kez_votive)
 }
 
 /** The kitchen: a rack of pans over the range, shelves of crocks, the pump at the sink. */
@@ -436,7 +423,34 @@ function cot(p: Prop): Piece[] {
   return [g2p(fuse(iron), 'metal'), g2p(fuse([bed, blanket]), 'cloth')];
 }
 
+/** An oil lamp on an iron bracket, its back to the wall (-z), lit: one of the few the house's lodgers keep burning. */
+function lamp(p: Prop): Piece[] {
+  const k = p.h / 0.5;
+  const back = -p.d;
+  const iron = fuse([bx(0.08 * k, 0.18 * k, 0.03 * k, 0, 0, back + 0.015 * k, IRON), bar([0, 0.09 * k, back + 0.02 * k], [0, 0.13 * k, back + 0.3 * k], 0.022 * k, IRON), bar([0, 0.02 * k, back + 0.02 * k], [0, 0.11 * k, back + 0.2 * k], 0.016 * k, IRON), cy(0.07 * k, 0.07 * k, 0.012 * k, 10, 0, 0.13 * k, back + 0.31 * k, IRON)]);
+  const font = turned([[0, 0], [0.06 * k, 0.005 * k], [0.075 * k, 0.04 * k], [0.05 * k, 0.08 * k], [0.02 * k, 0.09 * k], [0, 0.09 * k]], 10, 0, 0.14 * k, back + 0.31 * k, [0.52, 0.42, 0.24]);
+  const chimney = turned([[0, 0], [0.03 * k, 0], [0.055 * k, 0.06 * k], [0.05 * k, 0.12 * k], [0.028 * k, 0.2 * k], [0.026 * k, 0.26 * k], [0, 0.26 * k]], 10, 0, 0.23 * k, back + 0.31 * k, [0.92, 0.82, 0.6]);
+  return [g2p(iron, 'metal'), g2p(font, 'metal'), g2p(chimney, 'glow'), { mat: 'glow', light: 'lamp', at: [0, 0.3 * k, back + 0.31 * k], halo: 0.5, haloGain: 0.45 }];
+}
+
+/** Dombrowski's shelf on the wall, its back to it (-z): the icon over it, the red votive glass burning before it. */
+function votive(p: Prop): Piece[] {
+  const k = p.w / 0.7;
+  const back = -p.d;
+  const wood = fuse([bx(1.2 * k, 0.05 * k, 0.28 * k, 0, 0.3 * k, back + 0.14 * k, OAK), bx(0.05 * k, 0.2 * k, 0.2 * k, -0.5 * k, 0.1 * k, back + 0.1 * k, OAK), bx(0.05 * k, 0.2 * k, 0.2 * k, 0.5 * k, 0.1 * k, back + 0.1 * k, OAK)]);
+  const ikon = fuse([bx(0.34 * k, 0.44 * k, 0.03 * k, 0, 0.62 * k, back + 0.03 * k, [0.62, 0.48, 0.2]), bx(0.28 * k, 0.38 * k, 0.012 * k, 0, 0.62 * k, back + 0.05 * k, [0.24, 0.2, 0.3]), ball(0.06 * k, 0, 0.7 * k, back + 0.06 * k, [0.66, 0.52, 0.26], 1.2), bx(0.1 * k, 0.16 * k, 0.01 * k, 0, 0.55 * k, back + 0.06 * k, [0.3, 0.12, 0.1])]);
+  const glass = cy(0.045 * k, 0.04 * k, 0.1 * k, 10, 0.18 * k, 0.325 * k, back + 0.15 * k, [0.78, 0.16, 0.12]);
+  const beads = fuse([0, 1, 2, 3].map((j) => ball(0.012 * k, -0.25 * k + j * 0.03 * k, 0.34 * k, back + 0.12 * k, [0.34, 0.26, 0.2], 1, 0)));
+  return [g2p(wood, 'wood'), g2p(fuse([ikon, beads]), 'trim'), g2p(glass, 'glow'), { mat: 'glow', light: 'lamp', at: [0.18 * k, 0.42 * k, back + 0.15 * k], flame: 0.4, halo: 0.35, haloGain: 0.5 }];
+}
+
+/** The violet light where the slant meets the wall: no thing, only the light the seam lets through (render/lore: the seam is the garret's own). */
+const seep = (): Piece[] => [{ mat: 'glow', light: 'sigil', at: [0, 0.1, 0], halo: 1.6, haloGain: 0.35 }];
+
 export const WITCH_SHAPES: Readonly<Record<string, ShapeFn>> = {
   wa_kez_table: table,
   wa_kez_cot: cot,
+  wa_kez_lamp: lamp,
+  wa_kez_votive: votive,
+  wa_kez_seep: seep,
 };

@@ -42,9 +42,9 @@ function efflorescence(u: number, y: number, v: number, h: number, seed: number)
   const [body, tips]: G[][] = [[], []];
   const grow = (a: P3, dir: P3, len: number, r: number, depth: number): void => {
     const b: P3 = [a[0] + dir[0] * len, a[1] + dir[1] * len, a[2] + dir[2] * len];
-    body.push(rod(a, b, r, r * 0.72, 5, [LEPROUS[0] * (0.82 + depth * 0.05), LEPROUS[1] * (0.8 + depth * 0.04), LEPROUS[2] * 0.82]));
+    body.push(rod(a, b, r, r * 0.72, 4, [LEPROUS[0] * (0.82 + depth * 0.05), LEPROUS[1] * (0.8 + depth * 0.04), LEPROUS[2] * 0.82]));
     if (depth >= 3) { tips.push(ball(r * 1.5, b[0], b[1], b[2], DEEP, 1, 0)); return; }
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < (depth < 2 ? 3 : 2); k++) {
       const t = hash(k, depth, seed) * Math.PI * 2;
       const d: P3 = [dir[0] * 0.4 + Math.cos(t) * 0.7, dir[1] * 0.4 + 0.5, dir[2] * 0.4 + Math.sin(t) * 0.7];
       const l = Math.hypot(d[0], d[1], d[2]);
@@ -58,7 +58,7 @@ function efflorescence(u: number, y: number, v: number, h: number, seed: number)
 /** Leprous coral in crusts and knuckled lumps: `n` of them about (u, y, v) within `r`. */
 function crust(u: number, y: number, v: number, r: number, n: number, seed: number): G {
   const out: G[] = [];
-  for (let k = 0; k < n; k++) out.push(tint(rough(new THREE.IcosahedronGeometry(0.12 + hash(k, seed) * 0.22, 1), 0.05, k + seed).scale(1, 0.7, 1).translate(u + (hash(k, seed + 1) - 0.5) * r, y + (hash(k, seed + 2) - 0.5) * r * 0.8, v + (hash(k, seed + 3) - 0.5) * r * 0.4), [LEPROUS[0] * (0.75 + hash(k, 5) * 0.3), LEPROUS[1] * (0.72 + hash(k, 6) * 0.3), LEPROUS[2] * (0.7 + hash(k, 7) * 0.3)]));
+  for (let k = 0; k < n; k++) out.push(tint(rough(new THREE.IcosahedronGeometry(0.12 + hash(k, seed) * 0.22, 0), 0.05, k + seed).scale(1, 0.7, 1).translate(u + (hash(k, seed + 1) - 0.5) * r, y + (hash(k, seed + 2) - 0.5) * r * 0.8, v + (hash(k, seed + 3) - 0.5) * r * 0.4), [LEPROUS[0] * (0.75 + hash(k, 5) * 0.3), LEPROUS[1] * (0.72 + hash(k, 6) * 0.3), LEPROUS[2] * (0.7 + hash(k, 7) * 0.3)]));
   return fuse(out);
 }
 
@@ -158,7 +158,7 @@ const drowned = (extra?: (x: RoomCtx) => void): RoomOwnFn => (x) => {
 function nursery(x: RoomCtx): void {
   alongWalls(x, 1.8, (s, _w, k) => {
     const g: G[] = [];
-    for (let j = 0; j < 9; j++) g.push(ball(0.09 + hash(j, k) * 0.06, s + (hash(j, k, 1) - 0.5) * 0.9, 0.5 + hash(j, k, 2) * 1.2, 0.12, [0.32, 0.5, 0.42], 1, 1));
+    for (let j = 0; j < 9; j++) g.push(ball(0.09 + hash(j, k) * 0.06, s + (hash(j, k, 1) - 0.5) * 0.9, 0.5 + hash(j, k, 2) * 1.2, 0.12, [0.32, 0.5, 0.42], 1, 0));
     return fuse(g);
   }, 'shine', { edge: 0.8, door: 2.2 });
 }

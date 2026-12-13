@@ -14,8 +14,8 @@ import type { Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
-import { BONE, BRASS, CHALK, IRON, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, lightAt, moved, rod, rough, turn, turned, type G } from './wakingAKit';
-import { onSide, sidePoint, stops, wallsOf, type Seg } from './wakingARoom';
+import { BONE, BRASS, CHALK, IRON, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, rough, spine, turn, turned, Quads, type G } from './wakingAKit';
+import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
 
 const LEAD: Rgb = [0.4, 0.41, 0.43];
 const NITRE: Rgb = [0.84, 0.84, 0.8];
@@ -52,16 +52,20 @@ function nitre(x: RoomCtx): void {
 
 /** A lead jar of the shelves: a Phaleron jug (round-bellied, short-necked, a handle) or a lekythos (tall and narrow, one handle). */
 function jar(s: number, y: number, d: number, k: number): G {
-  if (k % 2) return fuse([turned([[0, 0], [0.07, 0], [0.13, 0.06], [0.14, 0.13], [0.1, 0.2], [0.05, 0.24], [0.06, 0.28], [0, 0.28]], 10, s, y, d, LEAD), bar([s + 0.1, 0.18 + y, d], [s + 0.14, 0.1 + y, d], 0.025, LEAD)]);
-  return fuse([turned([[0, 0], [0.05, 0], [0.06, 0.04], [0.065, 0.24], [0.06, 0.3], [0.025, 0.33], [0.025, 0.4], [0.045, 0.43], [0, 0.43]], 10, s, y, d, LEAD), bar([s + 0.03, 0.38 + y, d], [s + 0.07, 0.3 + y, d], 0.02, LEAD)]);
+  // only the half of it that looks out from the shelf is turned: its back is to the wall and never seen
+  const half = (pts: readonly (readonly [number, number])[]): G => tint(new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), 4, -Math.PI / 2, Math.PI).translate(s, y, d), LEAD);
+  if (k % 2) return fuse([half([[0, 0], [0.11, 0.02], [0.14, 0.12], [0.07, 0.22], [0.06, 0.28], [0, 0.28]]), bar([s + 0.1, 0.18 + y, d], [s + 0.14, 0.1 + y, d], 0.025, LEAD)]);
+  return fuse([half([[0, 0], [0.06, 0.02], [0.065, 0.26], [0.025, 0.33], [0.045, 0.43], [0, 0.43]]), bar([s + 0.03, 0.38 + y, d], [s + 0.07, 0.3 + y, d], 0.02, LEAD)]);
 }
 
 /** Shelves of the leaden jars along a wall, from `y0` up, each jar with its paper label (Custodes, Materia). */
-function jarShelves(x: RoomCtx, y0: number, rows: number, step: number, o: { sides?: readonly Seg['side'][]; edge?: number } = {}): void {
+function jarShelves(x: RoomCtx, y0: number, rows: number, step: number, o: { sides?: readonly Seg['side'][]; edge?: number; bare?: number; clear?: number } = {}): void {
   const [wood, jars, labels]: G[][] = [[], [], []];
   for (const w of wallsOf(x)) {
     if (o.sides && !o.sides.includes(w.side)) continue;
     for (const s of stops(x, w, step, o.edge ?? 1, 2.4)) {
+      if (o.bare && hash(s, w.inner, 31) < o.bare) continue; // a bay of bare nitred wall between the shelves
+      if (o.clear && Math.abs(s) < o.clear) continue; // the wall's middle kept for what is cut there
       const len = step - 0.2;
       const shelf: G[] = [];
       const jj: G[] = [];
@@ -105,21 +109,32 @@ function well(u: number, v: number, r: number, open: number): { stone: G; holes:
   return { stone: fuse(stone), holes: fuse(holes) };
 }
 
-/** A line of the formulae, chalked across the stone: words of strokes, the hooks and loops of an alphabet older than the Arabic. */
+/** A line of the formulae, chalked across the stone: words of strokes, the hooks and loops of an alphabet older than the Arabic (flat
+ * strokes on the wall's face, gathered straight into one geometry: a wall of them is thousands). */
 function formula(s0: number, s1: number, y: number, seed: number): G {
-  const out: G[] = [];
+  const q = new Quads();
+  const z = 0.034;
+  const stroke = (x0: number, y0: number, x1: number, y1: number, t: number): void => { // a stroke of width t from (x0, y0) to (x1, y1)
+    const [dx, dy] = [x1 - x0, y1 - y0];
+    const l = Math.hypot(dx, dy) || 1;
+    const [nx, ny] = [(-dy / l) * t, (dx / l) * t];
+    q.quad([x0 - nx / 2, y0 - ny / 2, z], [dx, dy, 0], [nx, ny, 0], CHALK);
+  };
   for (let s = s0, k = 0; s < s1; k++) {
     const word = 3 + Math.floor(hash(k, seed) * 5);
     for (let j = 0; j < word && s < s1; j++, s += 0.13) {
       const kind = Math.floor(hash(j, k, seed) * 4);
-      if (kind === 0) out.push(bx(0.02, 0.12, 0.008, s, y, 0.03, CHALK));
-      else if (kind === 1) out.push(tint(new THREE.TorusGeometry(0.045, 0.01, 3, 8, Math.PI * 1.4).translate(s, y + 0.06, 0.035), CHALK));
-      else if (kind === 2) out.push(turn(bx(0.11, 0.02, 0.008, s, y + 0.05, 0.03, CHALK), [s, y + 0.06, 0.03], 0, 0, 0.6), bx(0.02, 0.06, 0.008, s - 0.03, y, 0.03, CHALK));
-      else out.push(bx(0.1, 0.02, 0.008, s, y + 0.1, 0.03, CHALK), bx(0.02, 0.1, 0.008, s + 0.04, y, 0.03, CHALK));
+      if (kind === 0) stroke(s, y, s, y + 0.12, 0.02);
+      else if (kind === 1) for (let a = 0; a < 5; a++) { // a hook, open below
+        const [t0, t1] = [-0.3 + a * 0.84, -0.3 + (a + 1) * 0.84];
+        stroke(s + Math.cos(t0) * 0.045, y + 0.06 + Math.sin(t0) * 0.045, s + Math.cos(t1) * 0.045, y + 0.06 + Math.sin(t1) * 0.045, 0.018);
+      }
+      else if (kind === 2) { stroke(s - 0.045, y + 0.03, s + 0.045, y + 0.09, 0.02); stroke(s - 0.03, y, s - 0.03, y + 0.06, 0.02); }
+      else { stroke(s - 0.05, y + 0.11, s + 0.05, y + 0.11, 0.02); stroke(s + 0.04, y, s + 0.04, y + 0.1, 0.02); }
     }
     s += 0.18;
   }
-  return fuse(out);
+  return q.geo();
 }
 
 /** The Dragon's Head (☊), cut deep over the altar: a ring open below, a knob at each foot; turned over, it is the Dragon's Tail (☋). Built in a wall's frame. */
@@ -134,26 +149,22 @@ function dragon(s: number, y: number, size: number, tail: boolean, c: Rgb): G {
   return g.translate(s, y, size * 0.12 + 0.03);
 }
 
-/** The laboratory, the great pillared hall: the Dragon's Head over the altar, the formulae in rows, the room's leaden jars, the wells. */
+/** The laboratory, the great pillared hall: the Dragon's Head over the altar on the right-hand wall (the far wall's middle is kept for
+ * the hall's own gate, world/hallSet.ts), the formulae in rows, the room's leaden jars, the wells. */
 function laboratory(x: RoomCtx): void {
   const F = x.half - 0.5;
-  lay(x, 'trim', onSide(dragon(0, 4.1, 1.35, false, [0.66, 0.66, 0.62]), 'v+', F));
-  lay(x, 'shine', onSide(fuse([formula(-9.5, -3.2, 4.9, 1), formula(-9.5, -3.2, 4.4, 2), formula(-9.5, -3.2, 3.9, 3), formula(3.2, 9.5, 4.9, 4), formula(3.2, 9.5, 4.4, 5), formula(3.2, 9.5, 3.9, 6)]), 'v+', F));
-  lay(x, 'trim', onSide(dragon(0, 4.6, 0.8, true, [0.6, 0.6, 0.56]), 'v-', F));
-  // the formulae chalked along the side walls too, a band of them high, as Ward copied them out
-  alongWalls(x, 7, (s) => fuse([formula(s - 3, s + 3, 4.7, Math.round(s)), formula(s - 3, s + 3, 4.25, Math.round(s) + 1)]), 'shine', { sides: ['u+', 'u-'], edge: 3.5 });
-  // the room of the leaden jars along both sides, high, over what stands at the walls
-  jarShelves(x, 2.3, 4, 2.6, { sides: ['u+', 'u-'], edge: 2 });
-  // braziers either side of the altar on the far wall, and the censers swinging on their chains before it
-  for (const e of [-1, 1]) {
-    const [u, v] = sidePoint('v+', F, e * 4.2, 0.7);
-    lay(x, 'trim', fuse([...[0, 1, 2].map((k) => rod([u + Math.cos((k / 3) * Math.PI * 2) * 0.4, 0, v + Math.sin((k / 3) * Math.PI * 2) * 0.4], [u, 1.3, v], 0.04, 0.03, 5, BRONZE)), turned([[0, 0], [0.42, 0.04], [0.5, 0.22], [0.44, 0.26], [0, 0.18]], 14, u, 1.3, v, BRONZE)]));
-    lightAt(x, 'fire', u, 1.75, v, { flame: 1.3 });
-  }
+  lay(x, 'trim', onSide(dragon(0, 4.1, 1.35, false, [0.66, 0.66, 0.62]), 'u+', F)); // over the altar (data/hallSetsEarth.ts stands it at 90 degrees)
+  lay(x, 'trim', onSide(dragon(0, 4.6, 0.8, true, [0.6, 0.6, 0.56]), 'u-', F)); // the Tail across from it
+  lay(x, 'shine', onSide(fuse([formula(-9.5, 9.5, 4.9, 1), formula(-9.5, 9.5, 4.4, 2), formula(-9.5, 9.5, 3.9, 3), formula(-6, 6, 3.4, 7)]), 'v+', F));
+  // the formulae chalked along the side walls too, a band of them high, as Ward copied them out (clear of the two signs)
+  alongWalls(x, 7, (s) => (Math.abs(s) < 5 ? null : fuse([formula(s - 3, s + 3, 4.7, Math.round(s)), formula(s - 3, s + 3, 4.25, Math.round(s) + 1)])), 'shine', { sides: ['u+', 'u-'], edge: 3.5 });
+  // the room of the leaden jars along both sides, high, over what stands at the walls; none behind the altar or under the Tail
+  jarShelves(x, 2.3, 3, 2.6, { sides: ['u+', 'u-'], edge: 2, bare: 0.4, clear: 4.2 });
+  // the braziers either side of the altar are the hall set's (wa_cur_brazier: a dressing's light is a fire only where the kit keeps flames); the censers swing before it
   const H = x.top - x.floor;
-  for (const [u, v, k] of [[-2.4, F - 3.4, 0], [2.4, F - 3.4, 1], [0, F - 5.2, 2]] as const) {
-    const g = fuse([chain(u, H, v, H - 3.9, IRON, 0.14), bar([u - 0.18, 3.95, v], [u + 0.18, 3.95, v], 0.02, BRONZE), turned([[0, 0], [0.16, 0.02], [0.2, 0.14], [0.12, 0.26], [0.03, 0.34], [0, 0.34]], 10, u, 3.6, v, BRONZE)]);
-    lay(x, 'trim', moved(g, { pivot: [u, H, v], axis: [1, 0, 0.3], swing: 0.05, rate: 0.6, phase: k * 2.1 }));
+  for (const [u, v, k] of [[F - 3.4, -2.4, 0], [F - 3.4, 2.4, 1], [F - 5.2, 0, 2]] as const) {
+    const g = fuse([chain(u, H, v, H - 3.9, IRON, 0.14), bar([u, 3.95, v - 0.18], [u, 3.95, v + 0.18], 0.02, BRONZE), turned([[0, 0], [0.16, 0.02], [0.2, 0.14], [0.12, 0.26], [0.03, 0.34], [0, 0.34]], 10, u, 3.6, v, BRONZE)]);
+    lay(x, 'trim', moved(g, { pivot: [u, H, v], axis: [0.3, 0, 1], swing: 0.05, rate: 0.6, phase: k * 2.1 }));
   }
   // the wells in the hall's floor beyond the fight, their slabs on, one of them pushed aside
   const [stone, holes]: G[][] = [[], []];
@@ -217,13 +228,13 @@ function study(x: RoomCtx): void {
         continue;
       }
       const sh: G[] = [];
-      const bk: G[] = [];
+      const bk = new Quads();
       for (let r = 0; r < 6; r++) {
         sh.push(bx(2.0, 0.04, 0.32, s, 0.3 + r * 0.45, 0.16, [0.24, 0.16, 0.1]));
-        for (let px = s - 0.95, k = 0; px < s + 0.92; k++) { const bw = 0.04 + hash(k, r, s) * 0.05; bk.push(bx(bw, 0.24 + hash(r, k) * 0.14, 0.24, px + bw / 2, 0.34 + r * 0.45, 0.14, [0.18 + hash(k, 1) * 0.2, 0.12 + hash(k, 2) * 0.08, 0.08])); px += bw + 0.005; }
+        for (let px = s - 0.95, k = 0; px < s + 0.92; k++) { const bw = 0.04 + hash(k, r, s) * 0.05; spine(bk, bw, 0.24 + hash(r, k) * 0.14, 0.24, px + bw / 2, 0.34 + r * 0.45, 0.14, [0.18 + hash(k, 1) * 0.2, 0.12 + hash(k, 2) * 0.08, 0.08]); px += bw + 0.005; }
       }
       wood.push(onSide(fuse(sh), w.side, w.inner));
-      books.push(onSide(fuse(bk), w.side, w.inner));
+      books.push(onSide(bk.geo(), w.side, w.inner));
     }
   }
   if (wood.length) lay(x, 'wood', fuse(wood));
@@ -248,7 +259,7 @@ export const CURWEN_ROOMS: Readonly<Record<string, RoomOwnFn>> = {
   'curwen_catacombs/charnel': charnel,
   'curwen_catacombs/ossuary': charnel,
   'curwen_catacombs/study': study,
-  'curwen_catacombs/saltes': (x) => { jarShelves(x, 0.4, 5, 1.8); nitre(x); },
+  'curwen_catacombs/saltes': (x) => { jarShelves(x, 0.4, 4, 1.8, { bare: 0.3 }); nitre(x); },
   'curwen_catacombs/cellar': cellar,
   'curwen_catacombs/storeroom': cellar,
   'curwen_catacombs/cistern': crypt(),
@@ -274,8 +285,28 @@ function altar(p: Prop): Piece[] {
   return [{ mat: 'slab', geo: fuse(stone) }, { mat: 'metal', geo: fuse(metal) }, { mat: 'glow', geo: powder }, { mat: 'wax', geo: fuse(wax) }];
 }
 
+/** A bronze tripod brazier, its legs ending in claws, a wide bowl of coals burning on it: one of the two by the altar. */
+function brazier(p: Prop): Piece[] {
+  const k = p.h / 1.6;
+  const legs: G[] = [];
+  for (let j = 0; j < 3; j++) {
+    const a = (j / 3) * Math.PI * 2;
+    const [fx, fz] = [Math.cos(a) * 0.42 * k, Math.sin(a) * 0.42 * k];
+    legs.push(rod([fx, 0.06 * k, fz], [0, 1.25 * k, 0], 0.04 * k, 0.03 * k, 5, BRONZE), ball(0.06 * k, fx, 0.05 * k, fz, BRONZE, 0.7, 0));
+  }
+  legs.push(tint(new THREE.TorusGeometry(0.2 * k, 0.018 * k, 4, 12).rotateX(Math.PI / 2).translate(0, 0.62 * k, 0), BRONZE));
+  const bowl = turned([[0, 0], [0.12, 0], [0.42, 0.06], [0.5, 0.24], [0.46, 0.28], [0.4, 0.2], [0, 0.16]].map(([a, b]) => [a * k, b * k] as [number, number]), 14, 0, 1.28 * k, 0, BRONZE);
+  const coals: G[] = [];
+  for (let j = 0; j < 9; j++) {
+    const [a, d] = [hash(j, p.seed) * Math.PI * 2, Math.sqrt(hash(p.seed, j)) * 0.32 * k];
+    coals.push(tint(new THREE.SphereGeometry((0.06 + hash(j, 4) * 0.04) * k, 5, 3).scale(1, 0.6, 1).translate(Math.cos(a) * d, 1.47 * k, Math.sin(a) * d), hash(j, 5) > 0.4 ? [0.92, 0.38, 0.12] : [0.5, 0.18, 0.07]));
+  }
+  return [{ mat: 'metal', geo: fuse([...legs, bowl]) }, { mat: 'glow', geo: fuse(coals) }, { mat: 'glow', light: 'fire', at: [0, 1.55 * k, 0], flame: 1.3, halo: 1.6 }];
+}
+
 export const CURWEN_SHAPES: Readonly<Record<string, ShapeFn>> = {
   wa_cur_altar: altar,
+  wa_cur_brazier: brazier,
 };
 
 void BRASS;

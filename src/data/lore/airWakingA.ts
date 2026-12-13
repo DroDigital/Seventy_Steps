@@ -37,8 +37,8 @@ const LIBRARY: Readonly<Record<string, readonly RoomAir[]>> = {
 const SENTINEL: Readonly<Record<string, readonly RoomAir[]>> = {
   sentinel_hill: [{ y: [0.3, 3], rate: 0.5, life: [4, 7], size: [0.05, 0.09], colour: [0.42, 0.34, 0.22], alpha: 0.5, drift: 0.6, flow: { x: 0.8, z: 0.3 }, gravity: 0.15, shape: 'petal', spin: 2, reach: 30 }],
   'sentinel_hill/summit': [
-    { at: [-8.2, 19], r: 1.2, y: [1.5, 3.2], rate: 9, life: [2, 4], size: [0.04, 0.08], colour: [1, 0.66, 0.3], end: [0.8, 0.2, 0.06], alpha: 0.9, rise: 2.2, drift: 0.5, flow: { x: 0.5, z: 0.2 }, shape: 'spark', glow: true, reach: 70 }, // the pyre's sparks
-    { at: [-8.2, 19], r: 1.4, y: [3, 5], rate: 2.4, life: [6, 10], size: [1.6, 3.2], grow: 2.2, colour: [0.22, 0.2, 0.2], alpha: 0.3, rise: 1.4, drift: 0.3, flow: { x: 0.6, z: 0.2 }, shape: 'wisp', reach: 90 }, // its smoke up into the storm
+    { at: [-15.7, 13.6], r: 1.2, y: [1.5, 3.2], rate: 9, life: [2, 4], size: [0.04, 0.08], colour: [1, 0.66, 0.3], end: [0.8, 0.2, 0.06], alpha: 0.9, rise: 2.2, drift: 0.5, flow: { x: 0.5, z: 0.2 }, shape: 'spark', glow: true, reach: 70 }, // the pyre's sparks
+    { at: [-15.7, 13.6], r: 1.4, y: [3, 5], rate: 2.4, life: [6, 10], size: [1.6, 3.2], grow: 2.2, colour: [0.22, 0.2, 0.2], alpha: 0.3, rise: 1.4, drift: 0.3, flow: { x: 0.6, z: 0.2 }, shape: 'wisp', reach: 90 }, // its smoke up into the storm
     { y: [0.2, 2.5], rate: 0.12, life: [5, 8], size: [0.04, 0.07], colour: [0.4, 0.38, 0.36], alpha: 0.4, drift: 0.8, flow: { x: 1.1, z: 0.4 }, gravity: 0.1, shape: 'disc', reach: 50 }, // the old fires' ash blown over the crown
   ],
 };
@@ -63,9 +63,10 @@ const CURWEN: Readonly<Record<string, readonly RoomAir[]>> = {
   curwen_catacombs: [dust([0.78, 0.78, 0.74], 0.35, 0.18), { y: [5.3, 5.6], rate: 0.2, life: [1, 1.6], size: [0.02, 0.03], colour: [0.78, 0.8, 0.76], alpha: 0.45, gravity: 4, shape: 'streak', reach: 24 }],
   'curwen_catacombs/laboratory': [
     dust([0.76, 0.76, 0.72], 0.25, 0.16),
-    { at: [0, 21.6], r: 0.25, y: [1.5, 1.7], rate: 1.6, life: [3, 5], size: [0.2, 0.4], grow: 1.6, colour: [0.46, 0.52, 0.36], alpha: 0.28, rise: 0.25, drift: 0.05, shape: 'wisp', glow: true, reach: 50 }, // off the kylix
-    { at: [0, 19.5], r: 3, y: [3.6, 3.9], rate: 1.4, life: [5, 8], size: [0.4, 0.9], grow: 1.8, colour: [0.4, 0.38, 0.36], alpha: 0.2, rise: 0.25, drift: 0.1, shape: 'wisp', reach: 50 }, // the censers' smoke
-    { at: [-4.2, 22.8], to: [4.2, 22.8], y: [1.7, 2], rate: 3, life: [1.2, 2.2], size: [0.03, 0.06], colour: [1, 0.66, 0.3], end: [0.7, 0.2, 0.05], alpha: 0.85, rise: 1.4, drift: 0.3, shape: 'spark', glow: true, reach: 50 }, // the braziers' sparks
+    { at: [20.2, 0], r: 0.25, y: [1.5, 1.7], rate: 1.6, life: [3, 5], size: [0.2, 0.4], grow: 1.6, colour: [0.46, 0.52, 0.36], alpha: 0.28, rise: 0.25, drift: 0.05, shape: 'wisp', glow: true, reach: 50 }, // off the kylix
+    { at: [19.2, 0], r: 3, y: [3.6, 3.9], rate: 1.4, life: [5, 8], size: [0.4, 0.9], grow: 1.8, colour: [0.4, 0.38, 0.36], alpha: 0.2, rise: 0.25, drift: 0.1, shape: 'wisp', reach: 50 }, // the censers' smoke
+    { at: [21.4, -5.5], r: 0.3, y: [1.7, 2], rate: 1.5, life: [1.2, 2.2], size: [0.03, 0.06], colour: [1, 0.66, 0.3], end: [0.7, 0.2, 0.05], alpha: 0.85, rise: 1.4, drift: 0.3, shape: 'spark', glow: true, reach: 50 }, // the braziers' sparks
+    { at: [21.4, 5.5], r: 0.3, y: [1.7, 2], rate: 1.5, life: [1.2, 2.2], size: [0.03, 0.06], colour: [1, 0.66, 0.3], end: [0.7, 0.2, 0.05], alpha: 0.85, rise: 1.4, drift: 0.3, shape: 'spark', glow: true, reach: 50 }, // the braziers' sparks
   ],
   'curwen_catacombs/pits': [{ r: 3.5, y: [-1.5, 0.2], rate: 1.4, life: [5, 8], size: [0.8, 1.6], grow: 1.6, colour: [0.36, 0.38, 0.32], alpha: 0.22, rise: 0.35, drift: 0.12, shape: 'wisp', reach: 30 }],
 };
