@@ -204,7 +204,9 @@ export function settle(f: Figure, ground?: Ground, level = true): void {
       const own = level ? 0 : Math.max(0, drop - (f.body.position.y - sink - clearance - f.ankle));
       const room = f.body.position.y - clearance - under[i] - f.ankle + own; // how far below the hip the ankle may go
       const c = (room - f.thigh * Math.cos(thigh)) / shank;
-      if (c > -1 && c < 1 && drop > room) bendTo(knee, Math.min(2.6, Math.max(bent, Math.acos(c) - thigh)));
+      // Roundoff at a planted ankle can send a forward shin across the vertical
+      // to the other solution of acos, snapping a seated boot back several cm.
+      if (c > -1 && c < 1 && drop > room + 1e-8) bendTo(knee, Math.min(2.6, Math.max(bent, Math.acos(c) - thigh)));
       const knee2 = bendOf(knee);
       if (!level) bendTo(foot, bendOf(foot) - (knee2 - bent)); // a clip's boot keeps the pitch to the ground it was made with when the knee is bent for a slope
       const shin = thigh + knee2;
