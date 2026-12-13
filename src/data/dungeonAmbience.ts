@@ -79,4 +79,5 @@ export const DUNGEON_ACCENTS: Readonly<Record<string, Partial<Pick<Ambience, 'be
   waite_house: { beds: [['surf', 0.2]] }, // Innsmouth's sea beyond the walls
   shunned_cellar: { spots: [S('groan', [80, 170], 0.6, 500)] }, // what lies under the Shunned House
   rue_dauseil: { beds: [['wind_ghost', 0.22]] }, // the wind from Zann's window, which opens on nothing
+  'slumber/dreamflame': { spots: [R('clink', [35, 80], 0.35, 4200)] }, // the cavern of flame: the priests' censers swinging on their chains (render/lore/deepSlumber.ts)
 };

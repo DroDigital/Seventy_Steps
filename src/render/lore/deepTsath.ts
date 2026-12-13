@@ -108,6 +108,11 @@ function temple(x: RoomCtx): void {
   for (const s of [-1, 1]) for (const z of [-5.5, -2.5, 5, 7.3]) f.put('wall', [...stump(x, s * h, z, [0.7, 0.76, 0.95]), stand(cyl(0.5, 0.2, 3.4, 0, 0, 0, GOLD, 6), s * h, TOP - 0.05, z)]); // gold finials along the side walls, on stumps
   chainLamp(x, f, -3, 4.4, 1);
   chainLamp(x, f, 3.5, 4.4, 2);
+  for (const s of [-1, 1]) { // gold braziers on the plinth either side of the image: its gold is seen by fire
+    const bx = s * 3.3;
+    f.put('wall', [cyl(0.25, 0.35, 0.9, bx, 6.6 + 0.45, h + 1.4, GOLD, 8), cyl(0.7, 0.3, 0.4, bx, 6.6 + 1.1, h + 1.4, GOLD, 10)]);
+    f.light('fire', bx, 6.6 + 1.6, h + 1.4, 0.8);
+  }
 }
 
 export const TSATH_ROOMS: Readonly<Record<string, RoomOwnFn>> = {

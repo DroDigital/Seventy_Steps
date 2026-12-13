@@ -112,6 +112,7 @@ function lengDome(x: RoomCtx, f: Frame): void {
   }
   f.put('wall', limb([0, apex - 1, 0], [0, 14, 0], 0.05, 0.05, scaleRgb(GOLD, 0.5), 4), { pivot: [0, apex - 1, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }); // the lamp's chain
   f.put('glow', [cyl(0.5, 0.7, 0.9, 0, 13.1, 0, LAMP, 10), ball(0.4, 0, 12.9, 0, [1.2, 0.95, 0.6], 1)], { pivot: [0, apex - 1, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }); // and the lamp the priest's monks keep lit
+  f.light('lamp', 0, 12.6, 0, 0); // its light on the silk and the floor (no flame: the lamp swings, a flame would not)
 }
 
 /** The onyx castle on Kadath beyond the throne-room's far wall: the throne, a cliff of onyx between towers lost among the stars. */
@@ -122,6 +123,11 @@ function kadath(x: RoomCtx): void {
   for (let t = 0; t < 4; t++) f.put('wall', cube(26 - t * 4, 1.4, 4, 0, 6.6 + t * 1.4 + 0.7, h + 3 + t * 2.4 + 2, scaleRgb(ONYX, 1.05 + t * 0.05))); // the steps up to it
   const tz = h + 22;
   f.put('wall', throne(ONYX, 40).map((g) => stand(g, 0, 6.6 + 5.6, tz, Math.PI)));
+  for (const s of [-1, 1]) { // great braziers of gold at the steps' foot, the light the throne is seen by
+    const [bx, bz] = [s * 10, h + 1.6];
+    f.put('wall', [cyl(0.5, 0.7, 1.6, bx, 6.6 + 0.8, bz, scaleRgb(GOLD, 0.6), 8), cyl(1.3, 0.6, 0.7, bx, 6.6 + 1.95, bz, GOLD, 10)]);
+    f.light('fire', bx, 6.6 + 2.6, bz, 1.5);
+  }
   f.put('wall', [cube(2.2, 2.2, 1, -6.8, 6.6 + 5.6 + 6.7, tz - 8.6, GOLD), cube(2.2, 2.2, 1, 6.8, 6.6 + 5.6 + 6.7, tz - 8.6, GOLD)]); // gold on its arms' ends
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { // towers on towers: three each side, stepping back and up
     const [tx, z, tall] = [s * (14 + i * 6), h + 10 + i * 7, 46 + i * 14 - (s > 0 ? 6 : 0)];
