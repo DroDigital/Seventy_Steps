@@ -17,12 +17,12 @@ import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
 import { cube, frame, limb, rnd, stand, type Frame, type G } from './deepKit';
 import { petrified, tulu } from './deepFigures';
-import { beyond, crown, freeOf, plinth, stump, wallSpots, type Sky } from './deepSkyline';
+import { FACE, TOP, beyond, clearOfWays, crown, freeOf, plinth, stump, wallSpots, type Sky } from './deepSkyline';
 
 const GREEN: Rgb = [0.4, 0.52, 0.44];
 const SLIME: Rgb = [0.16, 0.26, 0.17];
 const WEED: Rgb = [0.18, 0.3, 0.16];
-const PALE: Rgb = [0.5, 0.95, 0.62]; // the green phosphor of the sea's slime: no anomaly hue, a sickly sea-light
+const PALE: Rgb = [0.66, 0.92, 0.46]; // the green phosphor of the sea's slime: no anomaly hue, a sickly sea-light
 const STONE: Sky = { form: 'monolith', stone: GREEN, cap: SLIME, tall: [2.5, 8], every: 5.5, lamp: PALE, lamps: 0.12 };
 const FAR: Sky = { ...STONE, tall: [16, 34], wide: 2.4, lamps: 0.2 };
 
@@ -31,10 +31,10 @@ function weed(x: RoomCtx, f: Frame, n: number, seed: number): void {
   for (const { u, v, side, k } of wallSpots(x, f, 'lrf', 2.6, seed).slice(0, n)) {
     const inward = side === 'l' ? 1 : side === 'r' ? -1 : 0;
     const fwd = side === 'f' ? -1 : 0;
-    const top = 5.75;
-    const len = 1.8 + rnd(k, 3) * 2.2;
-    const [ox, oz] = [u + inward * 0.62, v + fwd * 0.62]; // just proud of the wall's inner face
-    const m = { pivot: [ox, top, oz] as const, axis: (side === 'f' ? [1, 0, 0] : [0, 0, 1]) as readonly [number, number, number], swing: 0.06, rate: 0.5 + rnd(k, 4) * 0.3, phase: k * 1.3 };
+    const top = 2.7; // (under the lowest a fallen wall stands: it clings to the face wherever the wall is)
+    const len = 1 + rnd(k, 3) * 1.5;
+    const [ox, oz] = [u + inward * (FACE + 0.16), v + fwd * (FACE + 0.16)]; // just proud of the wall's inner face
+    const m = { pivot: [ox, top, oz] as const, axis: (side === 'f' ? [1, 0, 0] : [0, 0, 1]) as readonly [number, number, number], swing: 0.03, rate: 0.5 + rnd(k, 4) * 0.3, phase: k * 1.3 };
     const strands: G[] = [];
     for (let j = 0; j < 3; j++) {
       const sx = ox + (side === 'f' ? (j - 1) * 0.22 : 0);
@@ -46,12 +46,16 @@ function weed(x: RoomCtx, f: Frame, n: number, seed: number): void {
 }
 
 /** A lintel lying crooked from wall to wall across the room at `z`: its ends on stumps of the walls, its line tipped as no plumb allows. */
-function crooked(x: RoomCtx, f: Frame, z: number, k: number): void {
-  const h = f.half - 0.5;
+function crooked(x: RoomCtx, f: Frame, z0: number, k: number): void {
+  const h = f.half;
   const [y0, y1] = [6.3 + rnd(k, 1) * 0.6, 8.6 + rnd(k, 2) * 2.4];
   const sx = rnd(k, 3) > 0.5 ? 1 : -1;
   const skew = (rnd(k, 4) - 0.5) * 3;
-  f.put('wall', [stump(x, -h * sx, z, GREEN), stump(x, h * sx, z + skew, GREEN)]);
+  // its feet on the walls clear of every doorway (a jamb's faces stand there): the nearest place along the room that is
+  const z = [0, 2, -2, 4, -4, 6, -6].map((d) => z0 + d).find((t) => Math.abs(t) < h - 2 && Math.abs(t + skew) < h - 2
+    && clearOfWays(x, -h * sx, t) && clearOfWays(x, h * sx, t + skew));
+  if (z === undefined) return;
+  f.put('wall', [...stump(x, -h * sx, z, GREEN), ...stump(x, h * sx, z + skew, GREEN)]);
   const len = Math.hypot(2 * h, y1 - y0, skew);
   const block = cube(len + 1.2, 1.3, 1.5, 0, 0, 0, scaleRgb(GREEN, 0.9));
   block.rotateZ(Math.atan2(y1 - y0, 2 * h) * sx).rotateY(-Math.atan2(skew, 2 * h) * sx).rotateX((rnd(k, 5) - 0.5) * 0.4).translate(0, (y0 + y1) / 2 + 0.3, z + skew / 2);
@@ -63,7 +67,7 @@ function crooked(x: RoomCtx, f: Frame, z: number, k: number): void {
 function relief(f: Frame, u: number, s: number): void {
   const fig = tulu(scaleRgb(GREEN, 0.82), PALE, 7);
   const sz = 0.05;
-  const z = f.half - 0.9 - 2.6 * sz * s; // its back in the wall, its front proud of it
+  const z = f.half - FACE + 0.04 - 2.6 * sz * s; // its back in the wall, its front proud of it
   const at = (g: G): G => g.scale(s, s, s * sz).rotateY(Math.PI).translate(u, 0.25, z);
   f.put('trim', fig.stone.map(at));
   f.put('glow', fig.glow.map(at));
@@ -71,9 +75,9 @@ function relief(f: Frame, u: number, s: number): void {
 
 const ruin = (o: Partial<Sky> = {}, far = 3, extra?: (x: RoomCtx, f: Frame) => void): RoomOwnFn => (x) => {
   const f = frame(x);
+  extra?.(x, f);
   crown(x, f, { ...STONE, ...o }, x.r.index * 7 + 3);
   beyond(x, f, { ...FAR, ...o, tall: FAR.tall }, far, 4, 24, x.r.index * 5 + 1);
-  extra?.(x, f);
 };
 
 /** The great door of the tomb, tipped open on its diagonal over the black within, beyond the antechamber's far wall. */
@@ -121,7 +125,7 @@ function mu(x: RoomCtx): void {
   f.put('wall', slab.map((g) => g.rotateX(lift).translate(0, 6.6, z1)));
   f.put('wall', cube(w + 4, 1.4, 2.2, 0, 7.1, z1 + 0.6, [0.3, 0.3, 0.3])); // the hinge's beam
   f.put('wall', [cube(w + 3, 0.9, 1.6, 0, 6.95, z1 - d - 0.6, scaleRgb(GREEN, 0.6)), ...[-1, 1].map((s) => cube(1.6, 0.9, d + 1, s * (w / 2 + 0.9), 6.95, z1 - d / 2, scaleRgb(GREEN, 0.6)))]); // the kerb of the pit
-  f.put('glow', cube(w - 0.5, 0.2, d - 0.6, 0, 6.72, z1 - d / 2, [0.26, 0.55, 0.32])); // the pale light of the pit under it
+  f.put('glow', cube(w - 0.5, 0.2, d - 0.6, 0, 6.72, z1 - d / 2, [0.42, 0.56, 0.3])); // the pale light of the pit under it
   // what stirs in the gap: three great limbs reared out of the pit, leaning and swaying, slow
   for (const [px, k] of [[-4.5, 1], [0.8, 2], [5.2, 3]] as const) {
     const base: [number, number, number] = [px, 6.7, z1 - d / 2 - 1];
@@ -141,7 +145,7 @@ function mu(x: RoomCtx): void {
   for (const { u, v, side, k } of wallSpots(x, f, 'lrn', 4.2, 17)) {
     const yaw = side === 'n' ? 0 : Math.atan2(-u, h - v); // facing the door: they look toward it and turn from it
     const man = petrified([0.5, 0.48, 0.44], rnd(k, 9));
-    f.put('wall', [stump(x, u, v, GREEN), cube(0.98, 0.3, 0.98, u, 5.85, v, scaleRgb(GREEN, 0.7)), ...man.map((g) => stand(g, u, 6, v, yaw + Math.PI, 1.05))]);
+    f.put('wall', [...stump(x, u, v, GREEN), cube(1.0, 0.3, 1.0, u, TOP + 0.15, v, scaleRgb(GREEN, 0.7)), ...man.map((g) => stand(g, u, TOP + 0.3, v, yaw + Math.PI, 1.05))]);
   }
   crown(x, f, { ...STONE, tall: [6, 14], walls: 'f', every: 7 }, 21);
   beyond(x, f, { ...FAR, walls: 'lr' }, 6, 4, 18, 23);

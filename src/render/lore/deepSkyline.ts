@@ -48,7 +48,7 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
       const r = w * 0.5;
       wall.push(lathe([[r, 0], [r * 0.86, h * 0.22], [r * 1.02, h * 0.24], [r * 0.6, h * 0.55], [r * 0.72, h * 0.57], [r * 0.2, h * 0.9]], 0, 0, 0, c, 8));
       wall.push(lathe([[r * 0.3, 0], [r * 0.42, h * 0.03], [r * 0.05, h * 0.12]], 0, h * 0.88, 0, cap, 8), ball(r * 0.16, 0, h * 1.005, 0, cap, 0)); // its cap of gold, and the ball on it
-      wall.push(cyl(r * 1.06, r * 1.06, h * 0.014, 0, h * 0.24, 0, cap, 8)); // a band of it
+      wall.push(cyl(r * 1.2, r * 1.2, h * 0.014, 0, h * 0.2, 0, cap, 8)); // a band of it, well proud of the shaft
       if (lit) glow.push(ball(r * 0.3, 0, h * 0.585, r * 0.74, s.lamp!, 1), ball(r * 0.3, 0, h * 0.585, -r * 0.74, s.lamp!, 1));
       break;
     }
@@ -65,7 +65,7 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
       const roof = h - bh;
       for (let k = 0; k < 6; k++) { // the roof, stepped in to its ridge
         const t = k / 6;
-        wall.push(cube(bw * 1.12 * (1 - t), roof / 6 + 0.02, w * 1.16, 0, bh + roof * (t + 1 / 12), 0, cap));
+        wall.push(cube(bw * 1.12 * (1 - t), roof / 6, w * 1.16, 0, bh + roof * (t + 1 / 12), 0, cap)); // (stacked exactly: no two steps' ends overlap in one plane)
       }
       const cx = (rnd(seed, 6) > 0.5 ? 1 : -1) * bw * 0.3;
       wall.push(cube(0.42, roof * 0.9, 0.42, cx, bh + roof * 0.45, 0, scaleRgb(c, 0.8)), cyl(0.1, 0.08, 0.3, cx - 0.1, bh + roof * 0.9, 0, [0.5, 0.3, 0.22], 6), cyl(0.1, 0.08, 0.36, cx + 0.1, bh + roof * 0.9, 0, [0.5, 0.3, 0.22], 6));
@@ -75,7 +75,7 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
     case 'basalt': { // a thin angular tower: a tall prism, a notched head
       const t = w * (0.8 + rnd(seed, 7) * 0.4);
       wall.push(cube(t, h, t, 0, h / 2, 0, c), cube(t * 1.2, h * 0.04, t * 1.2, 0, h * 0.86, 0, cap), cube(t * 0.62, h * 0.12, t * 0.62, 0, h * 1.05, 0, c));
-      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) wall.push(cube(t * 0.24, h * 0.07, t * 0.24, sx * t * 0.44, h * 1.02, sz * t * 0.44, cap));
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) wall.push(cube(t * 0.24, h * 0.07, t * 0.24, sx * t * 0.44, h * 1.035, sz * t * 0.44, cap)); // (standing on its head, not sunk into its faces)
       if (lit) glow.push(cube(t * 0.2, h * 0.035, t + 0.08, 0, h * 0.78, 0, s.lamp!));
       break;
     }
@@ -87,10 +87,10 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
     }
     case 'monolith': { // a block that leans the wrong way, a lesser one stacked askew on it, slime down its face
       const [tx, tz] = [(rnd(seed, 8) - 0.5) * 0.36, (rnd(seed, 9) - 0.5) * 0.36];
-      const b = cube(w, h * 0.7, w * 0.8, 0, h * 0.35 - 0.6, 0, c).rotateZ(tx).rotateX(tz);
+      const b = cube(w, h * 0.7, w * 0.8, 0, h * 0.35 + 0.05, 0, c).rotateZ(tx).rotateX(tz);
       const top = cube(w * 0.8, h * 0.4, w * 0.62, 0, 0, 0, scaleRgb(c, 0.86)).rotateY(rnd(seed, 10) * 1.2).rotateZ(-tx * 1.6).rotateX(-tz * 1.4).translate(-Math.sin(tx) * h * 0.62, h * 0.8, Math.sin(tz) * h * 0.62);
       wall.push(b, top);
-      wall.push(cube(w * 0.3, h * 0.5, 0.1, w * 0.1, h * 0.36 - 0.3, w * 0.42, cap).rotateZ(tx).rotateX(tz));
+      wall.push(cube(w * 0.3, h * 0.5, 0.3, w * 0.1, h * 0.36 + 0.35, w * 0.4 + 0.1, cap).rotateZ(tx).rotateX(tz)); // the ooze, a thick run of it down its face
       if (lit) glow.push(ball(0.14, -Math.sin(tx) * h * 0.62, h * 1.02, Math.sin(tz) * h * 0.62, s.lamp!, 0));
       break;
     }
@@ -100,7 +100,7 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
       for (let k = 0; k < tiers; k++) {
         const t = k / tiers;
         const [tw, th] = [w * (1 - t * 0.72), (h / tiers) * (1.25 - t * 0.5)];
-        wall.push(cube(tw, th, tw, 0, y + th / 2, 0, k % 2 ? c : scaleRgb(c, 0.8)), cube(tw * 1.07, 0.14, tw * 1.07, 0, y + th - 0.07, 0, cap));
+        wall.push(cube(tw, th - 0.15, tw, 0, y + (th - 0.15) / 2, 0, k % 2 ? c : scaleRgb(c, 0.8)), cube(tw * 1.07, 0.3, tw * 1.07, 0, y + th - 0.15, 0, cap)); // (the storey's top well within its cornice)
         y += th;
       }
       wall.push(cyl(0.07, 0.03, h * 0.16, 0, y - 0.05, 0, cap, 5));
@@ -148,12 +148,35 @@ export const SIDES: Readonly<Record<string, (h: number, t: number) => [number, n
   l: (h, t) => [-h, t], r: (h, t) => [h, t], f: (h, t) => [t, h], n: (h, t) => [t, -h],
 };
 
-/** A stump of the wall's own stone within it, up to the height of its whole wall, so what stands on it stands where the ruin has fallen too. */
-export const stump = (x: RoomCtx, u: number, v: number, c: Rgb): G => cube(0.82 + (x.r.index % 5) * 0.012, 5.72, 0.82 + (x.r.index % 5) * 0.012, u, 2.86, v, scaleRgb(c, 0.9));
+/** The walls stand on the rooms' bounds, a metre thick (world/dungeonWalls.ts): their middle is at `half`, their inner face half a metre in. */
+export const FACE = 0.5;
+/** What stands on a wall's top stands this high: just over the wall's whole height (6 m), so nothing lies in the wall's top face's plane. */
+export const TOP = 6.1;
+
+/** Where stumps stand already, by room and build (a builder's and the crown's must not stand in one another). */
+const stumps = new WeakMap<object, { u: number; v: number }[]>();
+const stumpsOf = (x: RoomCtx): { u: number; v: number }[] => stumps.get(x.out) ?? (stumps.set(x.out, []), stumps.get(x.out)!);
+/** Whether a stump stands within `r` of a spot of the room. */
+export const nearStump = (x: RoomCtx, u: number, v: number, r = 1.4): boolean => stumpsOf(x).some((p) => Math.hypot(p.u - u, p.v - v) < r);
+
+/**
+ * A stump of the wall's own stone within it, 0.6 m square (its faces well inside the wall's), up to just over the wall's whole height, so what
+ * stands on it stands where the ruin has fallen too. None where one stands already.
+ */
+export function stump(x: RoomCtx, u: number, v: number, c: Rgb): G[] {
+  if (nearStump(x, u, v, 0.75)) return [];
+  // not where the wall ends against another room's (the end's faces stand there): what is beyond must be one room either side of it
+  const along = Math.abs(u) >= Math.abs(v);
+  const out = (o: number): [number, number] => along ? [u + Math.sign(u) * 1.5, v + o] : [u + o, v + Math.sign(v) * 1.5];
+  if (roomAt(x, ...out(-1.2)) !== roomAt(x, ...out(1.2))) return [];
+  stumpsOf(x).push({ u, v });
+  const w = 0.6 + (x.r.index % 5) * 0.01;
+  return [cube(w, TOP + 0.05, w, u, (TOP + 0.05) / 2, v, scaleRgb(c, 0.9))];
+}
 
 /** Spots along the middle of the room's walls named in `walls`, `step` apart, clear of its ways: (u, v, the wall's side, whether a corner). */
 export function wallSpots(x: RoomCtx, f: Frame, walls: string, step: number, seed: number): { u: number; v: number; side: string; corner: boolean; k: number }[] {
-  const at = f.half - 0.5;
+  const at = f.half;
   const out: { u: number; v: number; side: string; corner: boolean; k: number }[] = [];
   let k = seed * 31;
   for (const side of walls) {
@@ -164,7 +187,11 @@ export function wallSpots(x: RoomCtx, f: Frame, walls: string, step: number, see
       if ((side === 'f' || side === 'n') && (i === 0 || i === n)) continue; // a corner is its side wall's
       const t = -at + ((2 * at) / n) * i + (i > 0 && i < n ? (rnd(k, 20) - 0.5) * step * 0.3 : 0);
       const [u, v] = SIDES[side]!(at, t);
-      if (!clearOfWays(x, u, v)) continue;
+      if (!clearOfWays(x, u, v) || nearStump(x, u, v)) continue;
+      if ((i === 0 || i === n) && (side === 'l' || side === 'r')) { // a corner another room's wall runs on from is drawn by the first laid out of them
+        const on = roomAt(x, u - Math.sign(u) * 1.5, t + Math.sign(t) * 1.5); // (off the wall's line, so the room beyond is found)
+        if (on && on.index < x.r.index) continue;
+      }
       out.push({ u, v, side, corner: i === 0 || i === n, k });
     }
   }
@@ -173,15 +200,18 @@ export function wallSpots(x: RoomCtx, f: Frame, walls: string, step: number, see
 
 /** A row of the form along the tops of the room's own walls, each on a stump of the wall, its foot half a metre under the wall's whole top. */
 export function crown(x: RoomCtx, f: Frame, s: Sky, seed = 1): void {
-  const top = 6 - 0.5; // the walls rise 6 m over the room's higher floor (data/tuning.ts DUNGEON.height); a ruin's fall short of it
+  const top = TOP - 0.05; // the walls rise 6 m over the room's higher floor (data/tuning.ts DUNGEON.height); a ruin's fall short of it
   for (const { u, v, side, corner, k } of wallSpots(x, f, s.walls ?? 'lrfn', s.every ?? 6, seed)) {
     const h = s.tall[0] + (s.tall[1] - s.tall[0]) * (corner ? 0.7 + rnd(k, 21) * 0.3 : rnd(k, 21) * rnd(k, 22));
     const b = skyForm(s, h, (s.wide ?? 1) * (corner ? 1.5 : 1.1 + rnd(k, 23) * 0.3), k);
     const yaw = side === 'l' || side === 'r' ? Math.PI / 2 : 0;
-    f.put('wall', [stump(x, u, v, s.stone), ...b.wall.map((g) => stand(g, u, top, v, yaw))]);
+    f.put('wall', [...stump(x, u, v, s.stone), ...b.wall.map((g) => stand(g, u, top, v, yaw))]);
     f.put('glow', b.glow.map((g) => stand(g, u, top, v, yaw)));
   }
 }
+
+const fars = new WeakMap<object, { u: number; v: number; w: number }[]>();
+const farOf = (x: RoomCtx): { u: number; v: number; w: number }[] => fars.get(x.out) ?? (fars.set(x.out, []), fars.get(x.out)!);
 
 /** The form at a greater size on the ground beyond the room's walls, wherever no room of the dungeon lies: `n` of them, `near` to `far` metres out. */
 export function beyond(x: RoomCtx, f: Frame, s: Sky, n: number, near: number, far: number, seed = 2): void {
@@ -194,6 +224,9 @@ export function beyond(x: RoomCtx, f: Frame, s: Sky, n: number, near: number, fa
     const [u, v] = SIDES[side]!(out, t);
     const w = (s.wide ?? 1) * (2.2 + rnd(k, 33) * 2.6);
     if (!freeOf(x, u, v, w * 0.8 + 1)) continue;
+    const mine = farOf(x);
+    if (mine.some((p) => Math.hypot(p.u - u, p.v - v) < (p.w + w) * 0.6)) continue; // (not in another of the room's)
+    mine.push({ u, v, w });
     const h = s.tall[0] + (s.tall[1] - s.tall[0]) * rnd(k, 34);
     const b = skyForm(s, h + 14, w, k); // its foot far under the ground, whatever the land does there
     const yaw = rnd(k, 35) * Math.PI;
@@ -209,5 +242,5 @@ export function beyond(x: RoomCtx, f: Frame, s: Sky, n: number, near: number, fa
  */
 export function plinth(f: Frame, w: number, deep: number, c: Rgb): void {
   const h = f.half;
-  f.put('wall', [cube(w, 20.6, deep + 0.9, 0, -3.7, h - 0.6 + (deep + 0.9) / 2, c), cube(w + 1.2, 0.9, deep + 1.7, 0, 6.15, h + deep / 2 - 0.55, scaleRgb(c, 1.2))]); // (its face within the wall's thickness: where the ruin has fallen, the plinth stands behind the gap)
+  f.put('wall', [cube(w, 20.6, deep + 0.4, 0, -3.7, h - 0.1 + (deep + 0.4) / 2, c), cube(w + 1.2, 0.9, deep + 1.7, 0, 6.15, h + deep / 2 - 0.05, scaleRgb(c, 1.2))]); // (its face within the wall's thickness: where the ruin has fallen, the plinth stands behind the gap)
 }

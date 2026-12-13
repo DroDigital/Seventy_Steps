@@ -5,7 +5,11 @@
  */
 
 import type { RoomOwnFn } from '../roomOwn';
+import { KADATH_ROOMS } from './deepKadath';
 import { RLYEH_ROOMS } from './deepRlyeh';
+import { SLUMBER_ROOMS } from './deepSlumber';
 import { TSATH_ROOMS } from './deepTsath';
+import { VOID_ROOMS } from './deepVoid';
+import { YUGGOTH_ROOMS } from './deepYuggoth';
 
-export const ROOMS: Readonly<Record<string, RoomOwnFn>> = { ...TSATH_ROOMS, ...RLYEH_ROOMS };
+export const ROOMS: Readonly<Record<string, RoomOwnFn>> = { ...TSATH_ROOMS, ...RLYEH_ROOMS, ...YUGGOTH_ROOMS, ...VOID_ROOMS, ...KADATH_ROOMS, ...SLUMBER_ROOMS };
