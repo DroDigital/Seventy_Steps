@@ -102,6 +102,7 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
   for (let cc = l0 + 2; cc < l1 - 1; cc += 4.5) c.add('fh_pane', lf - 3, cc, { y: 3.55, s: 1.6, face: 'front', walk: true });
   c.add('fh_hearth', lb + 0.4, 33, { face: 'front', tint: h.tint, height: 3 });
   c.add('px_chimney', lb + 1.6, 33, { height: 15 });
+  for (const [a, cc] of [[lf - 1.4, 22.8], [lf - 1.4, 35.2], [lb + 2.4, 28.6]] as const) c.built('hut_lamp', a, cc, { face: 'front' }); // lights not always of the same colour
   c.add('fh_table', lf - 3.2, 25, { face: 'front', s: 1.4 });
   c.add('fh_table', lf - 3.2, 31.5, { face: 'front', s: 1.4, turn: 90 });
   c.add('fh_shelf', lb + 0.5, 24.5, { face: 'front', s: 1.3 });
@@ -113,22 +114,19 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
   const [p0, p1] = [-15, 15];
   for (let a = p0; a <= p1; a += 5) c.add('fh_post', a, S - 5.6, { stretch: [1.4, 1.3, 1.4] });
   c.run('fh_floor', [p0 - 0.6, S - 3.6], [p1 + 0.6, S - 3.6], { y: 3.2, stretch: [1, 1.4, 4.6], length: 2, walk: true });
-  for (let a = p0 + 1.2; a <= p1 - 1; a += 2.6) {
-    if (Math.abs(a) < 2) continue;
-    c.add('tp_vase_1', a, S - 2.5, { tint: [0.3, 0.31, 0.34], keep: 0.2, s: 1.3 });
-    c.add('urn', a + 0.9, S - 4, { tint: [0.3, 0.31, 0.34], keep: 0.2, s: 1.3 });
-  }
+  for (const [i, a] of [-12.2, -6.4, 6.4, 12.2].entries()) c.built('orn_rack', a, S - 2.2, { face: 'right', v: i % 2, s: 1.05 }); // the shelves of the Salts against the wall, 'Custodes' and 'Materia' by turns
+  for (const [a, cc] of [[-9.4, S - 4.6], [9.2, S - 4.4]] as const) c.add('urn', a, cc, { tint: [0.3, 0.31, 0.34], keep: 0.2, s: 1.3 }); // a great jar of lead too tall for the shelves
   c.add('fh_table', 0, S - 3.4, { face: 'left', s: 1.4 });
 
   // the dig, on the right: the roofless stair-house of the vaults, a shaft's head under its derrick, the spoil with the shovels in it, and the head of an older well
   c.add('wk_crypt', -29, -(S - 8.6), { ...stone, keep: 0.2, s: 1.25, face: 'left' });
-  c.add('px_well', -11, -(S - 6.6), { ...stone, keep: 0.4, s: 1.7, round: true });
+  c.built('hut_wheel', -11, -(S - 6.6) + 3.9, { face: 'front' }); // the treadwheel over the shaft, its jib out over the shaft's head, turning of itself
   c.add('px_derrick', -11, -(S - 3.2), { ...IRON, s: 1.05, face: 'left' });
   for (const [a, cc, s] of [[-7, -29.5, 2.4], [-15.5, -29, 2], [-19, -33.6, 2.8], [-5.5, -34.5, 1.8]] as const) c.add('shovel_dirt', a, cc, { s, turn: a * 37, keep: 0.5 });
   c.add('px_well', 6, -(S - 5.4), { ...stone, keep: 0.4, s: 1.3, round: true });
 
   // the sarcophagus, as it came in at the gate: the stone chest set down off its cart, the crates it was packed in
-  c.add('altar_stone', 27, -27, { tint: [0.52, 0.5, 0.44], keep: 0.3, s: 1.7, turn: 24 });
+  c.built('hut_sarc', 27, -27, { turn: 24 }); // the Sarcophagus of the Five Sphinxes, its lid slid aside
   c.add('rn_cart', 31, -32, { yaw: c.yawAt(c.put(31, -32), 'front') + 0.5, s: 1.25 });
   for (const [a, cc, t] of [[24.5, -31.5, 10], [26, -33.6, 55], [23.2, -27.8, 80]] as const) c.add('crate', a, cc, { s: 1.3, turn: t });
 

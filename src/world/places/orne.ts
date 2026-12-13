@@ -27,7 +27,9 @@ function rank(c: Court, from: readonly [number, number], to: readonly [number, n
   for (let i = 0; i <= n; i++) {
     const [a, cc] = [from[0] + ((to[0] - from[0]) * i) / n, from[1] + ((to[1] - from[1]) * i) / n];
     if (skip(a, cc)) continue;
-    c.add(SLATES[(i * 5 + k * 3) % SLATES.length]!, a, cc, { face: 'front', jitter: 0.12, turn: ((i * 7 + k) % 5) * 3 - 6 });
+    const turn = ((i * 7 + k) % 5) * 3 - 6;
+    if ((i + k) % 3 === 0) c.add(SLATES[(i * 5 + k * 3) % SLATES.length]!, a, cc, { face: 'front', jitter: 0.12, turn });
+    else c.built('orn_slate', a, cc, { face: 'front', turn, s: 0.9 + ((i * 3 + k * 5) % 4) * 0.12, v: i * 7 + k }); // a slate of Orne's century, its winged death's head
   }
 }
 
@@ -89,8 +91,8 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   for (const cc of [-0.6, 0.6]) c.add('candles', altar, cc, { y: 1.4, s: 1.4, lit: 'torch', walk: true, face: 'in' });
   // the jars of lead in their two kinds, a rank on a trestle either side of the altar: the tall Custodes to the left, the squat Materia to the right
   for (const side of [-1, 1]) {
-    c.add('fh_table', altar, side * 5.9, { face: 'left', stretch: [1.1, 1.15, 2.6], tint: [0.3, 0.27, 0.25], keep: 0.3 });
-    for (let i = 0; i < 5; i++) c.add(side > 0 ? 'tp_vase_1' : 'tp_vase_3', altar, side * (4.3 + i * 0.8), { ...LEAD, y: 0.8, s: side > 0 ? 0.95 : 0.7, face: 'in', turn: i * 40 });
+    c.built('orn_rack', altar - 0.4, side * 5.9, { face: 'in', v: side > 0 ? 0 : 1, s: 1.05 }); // the shelves of the Salts, each under its word
+    c.add(side > 0 ? 'tp_vase_1' : 'tp_vase_3', altar + 1.2, side * 7.9, { ...LEAD, s: side > 0 ? 1.1 : 0.85, face: 'in', turn: side * 40 }); // one set down before them, its stopper out
   }
   // the night's work: two graves open with the earth heaped by them, a cart to carry the boxes with one on it, pulled stones stacked by it, and the diggers' lantern left burning
   for (const [a, cc, yaw] of [[-13.6, -26.2, 0.2], [-21.4, -23.4, 1.3]] as const) {
