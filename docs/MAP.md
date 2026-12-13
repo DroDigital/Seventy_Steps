@@ -241,3 +241,6 @@ New work adds its line here, not to CLAUDE.md.
   the creep in travelling waves; `_aim` a trunk's maw sent to a point; `_paint` the grey egg, its bands, the face's red eyes and albino
   hair, the tar fan soles; `_clips` idle, walk, run, turn, flinches, stoop; `_blows` ropes, tread (two), crash, furrow, cry, rush,
   foetor, suck; `_fall` stagger, death); its blows `dunwich_*` in `data/bossMovesMiddle.ts`; tar blood (`gore.ts`, `'tar'`).
+  2026-12-13: the share of its realm's colour a model takes, `MODEL_TONE_SHARE` in `data/creatureFx.ts` (read in
+  `render/models/modelViews.ts`); a capsule ending on a child's joint posed by that child, `farBones` in `data/hurt/shape.ts` (read by
+  `tools/creatures/hurt_bake.mjs` and `tests/hurtShapes.test.ts`).

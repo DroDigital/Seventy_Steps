@@ -196,7 +196,9 @@ mushy saound, like a elephant puffin' an' treadin'", "a sort of muffled swishing
 8. **The page** (`_paint`): Tripo's colours held to a cold grey but for its bands' blues and purples and the face's flesh, faint
    blue and purple bands laid over the ropes; the limbs grey ringed with blue and purple; each sole's underside tar-dark with fourteen
    lines spreading from its middle, its rim tarred; each mouth's lip a livid grey-mauve, its throat black; the face's two eyes laid
-   again red and faintly aglow, wisps of crinkly albino hair over its brow; the ropes' crevices shaded.
+   again red and faintly aglow, wisps of crinkly albino hair over its brow; the ropes' crevices shaded. Then (2026-12-13) all of it
+   toned as the tale's jelly: kept at 0.7, leaning warm so the moon's blue leaves it grey, its creases a deep violet-grey, a wet glint
+   on each rope's crest that faces the sky.
 9. **The mesh**: our own decimation over the egg and the limbs together, more texels to the half face (`DENSITY`: the face 1.45, its
    brow and jaw 1.35; 1.8 put a triangle past double the median).
 
@@ -209,12 +211,13 @@ radians a cycle, the legs stepping round in the same waves), four hurts (30 each
 trunks flinch in and the maws snap shut, and it settles back), `stagger` (34: rocked back and sagging forward, quivering, the trunks
 flailing; the game lays its stoop over it), `stoop` (120, a loop: the jelly poured forward over its front, sunk on its legs, the half
 face hanging low before it and gaping, heaving a little), `death` (80, below), `speak` (60, a loop the game lays over what plays while
-it cries: the chinless mouth working, the brow knotting, the face lifted a little with each word; only the face's channels),
-`phase` (96, laid over what plays as its fight's phase changes: the jelly heaves up on its legs and rocks back, every trunk flung up
-with its maw wide, the face gaping, then it settles; its soles stay where they stand), and its blows. `guardBreak` and `parried` play `stagger`
-(`BORROWS`). Every clip, the idle too, keeps the trunks tossing and the maws working (the two acts, `speak` and `phase`, are laid over a clip
-that does); every clip that does not loop opens and closes on
-the carried pose.
+it cries: the chinless mouth working, the brow knotting, the face lifted a little with each word, a shudder through the jelly at each;
+its trunks tossing and its maws working harder than at rest; no leg), `phase` (120, laid over what plays as its fight's phase changes:
+the jelly gathers, then heaves up nearly a metre on its legs and rocks back, swelling, every trunk flung high and drawn out a third
+again with its maw wide, the face gaping; it shudders side to side, the trunks thrashing, and settles; its soles stay where they
+stand), and its blows. `guardBreak` and `parried` play `stagger` (`BORROWS`). Every clip, the idle and the two acts too, keeps the
+trunks tossing and the maws working (2026-12-13: the acts were made with none of their own, and laid over a clip that does; now each
+has its own, which laid over another adds its agitation to it); every clip that does not loop opens and closes on the carried pose.
 
 **Its death** ("It has been split up into what it was originally made of"): struck, it rears and gapes (12); its legs give and splay
 outward, each in its own time (16 to 58), the egg sinking onto them and coming apart, its ropes parting from each other and sinking
@@ -277,36 +280,44 @@ its carry 2.18 times).
 - **Triangles**: 14,000 / 6,800 / 3,000 (the horror budget, to the triangle); **one 1024 px page** at about 31 texels a metre, 36% of
   it used, the half face's density 1.45 (its brow and jaw 1.35); no triangle past double the median.
 - **Bones**: 189 of 256 (raised from 128 for it, and for every horror and colossus); 38 parts of 64; seven morphs of sixteen.
-- **Clips**: 22, of 1,909 frames (the 20 of the build before the acts, 1,753, and `speak` 60 and `phase` 96).
-- **The file**: `public/creatures/models/dunwich_horror.s7m`, about 3.8 MB.
-- **Hurt shapes** (`hurt_bake.mjs`): 188 capsules over 16 clips, 16,576 keys, 165,842 bytes; the nearest part 0.08 m from where its
+- **Clips**: 22, of 1,933 frames (the 20 of the build before the acts, 1,753, and `speak` 60 and `phase` 120).
+- **The file**: `public/creatures/models/dunwich_horror.s7m`, about 3.9 MB.
+- **Its tone** (2026-12-13): its page toned as the tale's grey jelly (a median grey of 0.33 leaning warm, was 0.47 leaning blue; violet-grey
+  creases; a wet glint on the ropes' crests), and its model takes 0.3 of the realm's colour a grey body takes (`data/creatureFx.ts`
+  `MODEL_TONE_SHARE`): by moon the night's blue had filled its grey.
+- **Hurt shapes** (`hurt_bake.mjs`): 188 capsules over 16 clips (148 of them ending on a joint, so a limb drawn out is struck whole: 2026-12-13), 18,333
+  keys, 182,886 bytes; the nearest part 0.08 m from where its
   capsule lets the investigator stand.
 - **What the raised rules cost** (measured in Node): posing 128 bones 38 µs a frame, 256 bones 76 µs, 256 that swell and sixteen
   morphs 84 µs.
 
 ## Proof
 
-Photographed in the game (`tools/creature_shots.mjs`, 2026-12-13, from a scratch copy that holds the body revealed every frame, as
+Photographed in the game (`tools/creature_shots.mjs`, 2026-12-13, again after its three fixes, from a scratch copy that holds the body revealed every frame, as
 the dust would, and takes it at `--gap 16 --dist 30 --h 6 --aim 5` from (−8, −6), the strips at 17 m with a wider crop), in the turns
 the model on the left and its old sprite on the right:
 
 ![four sides and two quarters by moon](dunwich_horror_turn_moon.png)
 ![the same by the investigator's lantern](dunwich_horror_turn_lantern.png)
-![each blow on a frame it strikes, from its front, with --volumes: its baked parts (green) and the game's hit sphere and marks: crash 59, cry 33, foetor 40, furrow 32, ropes 46, rush 34, suck 41, the second tread 26, the tread 40](dunwich_horror_strike.png)
-![motion strips from its quarter: the creep (0 to 53); the ropes (0, 20, 34, 40, 44, 48, 52, 80); the crash (0, 30, 44, 50, 56, 62, 80, 110); its death (0, 12, 20, 34, 46, 58, 70, 79); phase (0, 12, 24, 40, 56, 70, 80, 95)](dunwich_horror_motion.png)
+![each blow on a frame it strikes, from its front, with --volumes: its baked parts (green) and the game's hit sphere and marks: crash 59, cry 33, foetor 49, furrow 43, ropes 46, rush 34, suck 41, the second tread 27, the tread 41](dunwich_horror_strike.png)
+![motion strips from its quarter: the creep (0 to 53); the ropes (0, 20, 34, 40, 44, 48, 52, 80); the crash (0, 30, 44, 50, 56, 62, 80, 110); its death (0, 12, 20, 34, 46, 58, 70, 79); phase (0, 14, 30, 44, 60, 74, 90, 119)](dunwich_horror_motion.png)
 ![its traces in the open world at night: unseen, its fans and its swath alone; dusted, the shape coming by the dither; seen whole; going](dunwich_horror_traces.png)
 
-**Look pass** (2026-12-13): by moon it reads as a great grey-blue egg, taller than a barn's door, ringed in dark round maws, its
-half face with two red eyes high at its crown, a dozen ropy trunks hanging from its flanks with red-purple mouths, and two dozen pale
-legs packed beneath it like hogsheads. Nothing of it is purple-black or crested, and nothing of it is cute: it is plain, bulky and
-wrong in its proportion, more an animal than a demon. The moon lights it paler than the tale's "jelly"; by the lantern it is nearly
-the same at this distance, the lantern reaching only its lower legs. In the creep its legs step in a wave from front to back and the
-trunks toss; in the ropes the trunks on its side sweep out and down in a long sheaf to the ground before it; in the crash the egg pours
-forward and drops; in its death it sinks onto its splayed legs, the trunks spreading out over the ground about it; in `phase` the
-trunks are flung up and out about the face and settle again, which reads at 17 m and faintly at the game's own distance. In the
-traces, unseen it is a lane of crushed ground with its fans faint in the dark; dusted it comes as a dithered shadow, seen it stands
-whole against Arkham's roofs, and going it breaks to the dither and is gone. The arena's pillars stand in most of the turn's views,
-as for Father Dagon. No part goes visibly through another in any strip, its death's sinking included at this distance.
+**Look pass** (2026-12-13, after its fixes): by moon it reads as a great dark slate-grey egg as big as a barn, wet, its
+ropes catching glints where they face the sky, ringed in dark round maws, its half face with two red eyes high at its crown, a dozen
+ropy trunks hanging from its flanks with red-purple mouths, and two dozen legs packed beneath it like hogsheads. Nothing of it is
+purple-black or crested, and nothing of it is cute: it is plain, bulky and wrong in its proportion, more an animal than a demon. Its
+grey takes a little of the night's blue now, as the pillars and the ground do, where before the night filled it and it read a pale,
+strong blue; its rings' blue and purple are its only colour. By the lantern it is nearly the same at this distance, the lantern
+reaching only its lower legs. In the creep its legs step in a wave from front to back and the trunks toss; in the ropes the trunks on
+its side sweep out and down in a long sheaf to the ground before it; in the crash the egg pours forward and drops; in its death it
+sinks onto its splayed legs, the trunks spreading out over the ground about it; in `phase` the egg heaves up and every trunk is flung
+high about the face and drawn out, a crown of ropes that reads at thirty metres, then it shudders and settles; `speak` alone works the
+face and tosses the trunks. In the traces, unseen it is a lane of crushed ground with its fans faint in the dark; dusted it comes as a
+dithered shadow, seen it stands whole against Arkham's roofs, and going it breaks to the dither and is gone. The arena's pillars stand
+in most of the turn's views, as for Father Dagon. No part goes visibly through another in any strip, its death's sinking included at
+this distance.
+
 
 ## What I could not judge
 
@@ -318,10 +329,6 @@ as for Father Dagon. No part goes visibly through another in any strip, its deat
   game's distance is the author's to judge.
 - **Its death's touches** (the self-hit pass is advisory there): as the egg sinks onto its splayed legs (frames 60 to 80) six pairs pass
   up to 7.9 cm into each other (the body and legs L0, L1, L2 and R0; legs R1 and R2; L2 and L5), for 7 to 32 frames.
-- **A trunk drawn out in a lash** is struck at its bones' capsules, which ride out with their bones; where it is stretched past its
-  length there are gaps between them.
-- **The two acts carry no life of their own**: `speak` and `phase` are laid over what plays, which tosses and works; alone they are
-  still but for what they move.
 - **The turn's brief touches**: legs L4, L6 and L8 meet 4.1 to 4.4 cm on two frames each as it turns on the spot (brief, under 5).
 - **Its traces** were photographed in the open world by the first night's start, Arkham's houses behind, not on Sentinel Hill, and
   only as stills; at night its fans show faintly even with the ground lit a little.

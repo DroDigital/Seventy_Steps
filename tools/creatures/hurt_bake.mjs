@@ -7,7 +7,7 @@
  * swings: what the clip keys, not what a spring adds. A capsule's keys are kept only where a straight line between two of them
  * would leave the true pose by more than TOL at any half frame of the clip (the stored, rounded numbers are what is measured), so the
  * shape is within TOL of the model at every half frame (TOL: 2 cm for a body up to two metres, in proportion for a taller one). Every
- * capsule of every part is kept, in the model's own order (no finger was found to lie wholly in its hand's). A clip the simulation cannot place a body in (data/hurt/policy.ts) is
+ * capsule of every part is kept (one that ends on a child bone's joint posed by that child at that end, so a limb drawn out stays whole), in the model's own order (no finger was found to lie wholly in its hand's). A clip the simulation cannot place a body in (data/hurt/policy.ts) is
  * left out or kept as one pose, where the body mostly is through the loop. A model whose body is not solid keeps the capsule: only its hash is written.
  * A part a morph puts away (the meta's `hides`: Wilbur Whateley's feelers, stowed under his buttoned coat) is baked, wherever its morph
  * hides it, as a ball drawn into the middle of the part named to hold it, so nothing strikes where nothing is drawn. A clip for a later
@@ -50,7 +50,7 @@ try {
   const { parseModel } = await server.ssrLoadModule('/src/render/models/modelFormat.ts');
   const { boneMatrices, createPose, createScratch, pointOn, sampleClip } = await server.ssrLoadModule('/src/render/models/modelPose.ts');
   const { MODEL_PLAY } = await server.ssrLoadModule('/src/render/models/modelPlayer.ts');
-  const { HURT_BAKE } = await server.ssrLoadModule('/src/data/hurt/shape.ts');
+  const { HURT_BAKE, farBones } = await server.ssrLoadModule('/src/data/hurt/shape.ts');
   const { PLAYER } = await server.ssrLoadModule('/src/data/tuning.ts');
   const { CAPSULE_PLANS, CAPSULE_MODELS, PICTURE_CLIPS, MEAN_CLIPS } = await server.ssrLoadModule('/src/data/hurt/policy.ts');
   const { packValues, unpackValues } = await server.ssrLoadModule('/src/data/hurt/pack.ts');
@@ -71,6 +71,9 @@ try {
     }
     const Q = head.q;
     const caps = model.parts.flatMap((p, i) => p.capsules.map((c) => ({ part: i, c })));
+    // the bone that poses each capsule's far end: its own, or a child whose joint it ends on in the rest pose, so a limb drawn out by
+    // its bones' moves (the Dunwich Horror's trunks and legs) is struck along all its length, not at capsules with gaps between them
+    const farOf = farBones(model.bones, caps.map(({ c }) => c), model.height); // (data/hurt/shape.ts)
     // a part a morph puts away: [morph's index, the capsules it hides, the part they are drawn into] (the meta's `hides`)
     const hides = Object.entries(model.meta.hides ?? {}).map(([morph, { parts, into }]) => [morphNames(model).indexOf(morph), caps.flatMap(({ part }, i) => (parts.includes(model.parts[part].name) ? [i] : [])), caps.findIndex(({ part }) => model.parts[part].name === into)]);
     for (const [m, , into] of hides) if (m < 0 || into < 0) throw new Error(`${id}: its meta's hides name a morph or a part it has not`);
@@ -81,9 +84,9 @@ try {
     const endsAt = (clip, frame) => {
       sampleClip(clip, frame, pose);
       boneMatrices(model, pose, place, scratch, mats, 0);
-      const ends = caps.flatMap(({ c }) => {
+      const ends = caps.flatMap(({ c }, i) => {
         pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
-        pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
+        pointOn(mats, 0, farOf[i], [c[4], c[5], c[6]], B);
         return [A.x, A.y, A.z, B.x, B.y, B.z];
       });
       for (const [m, hidden, into] of hides) {
@@ -176,7 +179,7 @@ try {
       ...(swap === undefined ? {} : { swap }), // (2026-12-13) where its `phase` act lays the later phase's clips on: struck in the phase before till then
     });
     const colossus = model.height >= ZONES.height ? ' (a colossus: struck at its parts, and stood among its legs, systems/stance.ts)' : '';
-    console.log(`${id}: ${caps.length} capsules, ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);
+    console.log(`${id}: ${caps.length} capsules (${farOf.filter((j, i) => j !== caps[i].c[0]).length} ending on a joint), ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);
   }
   const have = readdirSync(outDir).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3)).filter((id) => all.includes(id)).sort();
   const name = (id) => id.replace(/[^a-zA-Z0-9]/g, '_');

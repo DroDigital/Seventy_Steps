@@ -73,6 +73,13 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
 };
 
 /**
+ * By model: the share of its realm's colour its model takes, against what any other body takes (render/models/modelViews.ts; the
+ * tone itself is render/spriteTone.ts toneOf). A grey body otherwise takes half the realm's colour as its own. The Dunwich Horror
+ * (2026-12-13): "all grey, with kinder blue or purple rings", where by moon the night's blue filled its grey and it read blue.
+ */
+export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : { dunwich_horror: 0.3 }; // (none in the demo, which has no Horror)
+
+/**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in
  * streaming tatters, the more in the lantern's light. The Haunter (2026-12-07): "a great spreading blur of denser blackness ...
  * something like a formless cloud of smoke", and light is what it cannot bear.
