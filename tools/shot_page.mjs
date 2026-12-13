@@ -18,6 +18,9 @@
  *   - `--quick` is `--near 1 --settle 2`, for pictures taken while a thing is being built;
  *   - `SHOT_LAPS=1` says how far into the run each stage ended.
  *
+ * A page that dies as its world is made (the machine out of memory: a page with the game is 1.5 to 3 GB and its GPU process 0.8, and
+ * several may open at once) is opened again, twice at most, and a run waits for memory before it opens one.
+ *
  * Tried and left out: Mesa's llvmpipe in place of SwiftShader (slower: its shaders take longer to compile and its uploads
  * longer) and a browser profile kept between runs (no faster: the compiled shaders are not kept in it). Needs Playwright with
  * a Chromium, as the tools say.
@@ -50,9 +53,44 @@ export const blind = (page, on) => page.evaluate((off) => {
 export const drawn = (page, n = DRAWN) => page.evaluate(async (count) => { for (let i = 0; i < count; i++) await new Promise((res) => requestAnimationFrame(res)); }, n);
 
 /** Opens the game at a new journey with the debug hooks (`?fresh` plays no wake: only a new game begun from the title does), blind, the debug panel away. */
-export async function openGame(base, { near = 2, errors = false } = {}) {
+export async function openGame(base, options = {}) {
+  for (let attempt = 1; ; attempt++) {
+    await roomy();
+    try {
+      return await open(base, options);
+    } catch (e) {
+      // a page that dies as the world is made was killed for want of memory (several browsers making a world at once): once more, after a breath
+      if (attempt >= 3 || !/crash|closed/i.test(String(e))) throw e;
+      console.log(`the page died as it opened (${String(e).split('\n')[0].slice(0, 80)}): opening it again`);
+      await new Promise((res) => setTimeout(res, 15000));
+    }
+  }
+}
+
+/** Waits, five minutes at most, until the machine has the memory a page with the game needs (a large place: 3 GB and 0.8 for its GPU process; Linux only: elsewhere it does not wait). */
+async function roomy() {
+  const { readFileSync } = await import('node:fs');
+  for (let i = 0; i < 60; i++) {
+    let free = Infinity;
+    try { free = Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity) / 1024; } catch { return; }
+    if (free >= 4500) return;
+    if (i === 0) lap(`waiting for memory (${Math.round(free)} MB free)`);
+    await new Promise((res) => setTimeout(res, 5000));
+  }
+}
+
+async function open(base, { near = 2, errors = false }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+  try {
+    return await begin(browser, base, near, errors);
+  } catch (e) {
+    await browser.close().catch(() => {});
+    throw e;
+  }
+}
+
+async function begin(browser, base, near, errors) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
   if (errors) page.on('console', (m) => { if (m.type() === 'error' || /Shader Error|WebGLProgram/.test(m.text())) console.log('console', m.text().slice(0, 600)); });
