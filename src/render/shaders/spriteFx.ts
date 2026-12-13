@@ -19,7 +19,7 @@ import { BLOOD, GORE_FX } from '../../data/gore';
 import { DEATH_FX_GLSL } from './deathFx';
 
 /** The bloods by the index the shader is told (aPiece.w): 0 is none. */
-export const BLOOD_ORDER = ['red', 'dark', 'ichor', 'black', 'pale', 'yellow', 'dust'] as const;
+export const BLOOD_ORDER = ['red', 'dark', 'ichor', 'black', 'pale', 'yellow', 'dust', 'tar'] as const; // (tar last, 2026-12-13: the indices before it kept)
 const f = (n: number): string => n.toFixed(4);
 const rgb = (c: readonly number[]): string => `vec3(${c.map(f).join(', ')})`;
 

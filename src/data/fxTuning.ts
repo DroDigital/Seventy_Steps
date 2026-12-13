@@ -201,7 +201,7 @@ export const PRINTS = {
    * haouse"). `size`: a print's radius in metres; `fan`: the lines in it; `tar`: its colour; `feet`: prints a stride of a body drawn as
    * its picture (a model's are where its clips set each sole down). */
   own: (__DEMO__ ? {} : { // (none in the demo, which has no Horror)
-    dunwich_horror: { size: 0.42, fan: 9, strength: 0.95, seconds: 240, tar: [0.035, 0.03, 0.028], feet: 3 },
+    dunwich_horror: { size: 0.37, fan: 9, strength: 0.95, seconds: 240, tar: [0.035, 0.03, 0.028], feet: 3 },
   }) as Readonly<Record<string, { size: number; fan: number; strength: number; seconds: number; tar: readonly [number, number, number]; feet: number }>>,
 } as const;
 

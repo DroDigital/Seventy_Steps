@@ -15,18 +15,18 @@ import { spawnCreature } from '../src/systems/creatures';
 import { createGame } from '../src/systems/game';
 
 const DIR = fileURLToPath(new URL('../public/creatures/models/', import.meta.url));
-const STEPPED = ['wilbur_whateley'];
+const STEPPED = ['wilbur_whateley', 'dunwich_horror'];
 
 function load(id: string): CreatureModel {
   const buf = readFileSync(join(DIR, `${id}.s7m`));
   return parseModel(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
 }
 
-/** Metres its planted heels slide over the ground while `move` is played turning, its first `turning` frames. */
+/** Metres its planted heels (or soles) slide over the ground while `move` is played turning, its first `turning` frames. */
 function slide(m: CreatureModel, move: string, frames: number, window: readonly [number, number] | undefined, turning: number, rate: number): number {
   const player = createModelPlayer(m);
   const [scratch, mats] = [createScratch(m.bones.length), new Float32Array(m.bones.length * 12)];
-  const heels = ['heelL', 'heelR'].map((n) => m.anchors.find((a) => a.name === n)!);
+  const heels = m.anchors.some((a) => a.name === 'heelL') ? ['heelL', 'heelR'].map((n) => m.anchors.find((a) => a.name === n)!) : m.anchors.filter((a) => /^sole\d+$/.test(a.name)); // (a man's heels; a many-legged body's soles)
   let [time, yaw, total] = [0, 0, 0];
   const last = heels.map(() => ({ x: 0, y: 0, z: 0 }));
   const now = heels.map(() => ({ x: 0, y: 0, z: 0 }));

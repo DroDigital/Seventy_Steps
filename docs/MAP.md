@@ -233,3 +233,11 @@ New work adds its line here, not to CLAUDE.md.
   unseen body's opacity eased in as it is dusted and out as the dose wears off, read by `creatureLook.ts`), `SWATH`
   (data/groundSkin.ts, a body's own lane), `PRINTS.own` (data/fxTuning.ts, a body's own prints, laid by `creatureTracks.ts` on any
   ground), `OWN_STEP`'s `feet` and `gap` (data/creatureSteps.ts).
+- 2026-12-12, the Dunwich Horror (Phase 11b; docs/creature_models/dunwich_horror.md): `tools/creatures/creatures/dunwich_horror*.py`
+  (module: its 189 bones, anchors, strikes, the chains and their swells; `_body` the Tripo egg turned, closed, its stubs cut away and
+  grown, the half face found (`Face`); `_limbs` the two dozen four-bone legs and twelve seven-bone trunks made in code, posed from
+  their channels (a leg drawn out as a telescope, `REACH`; a trunk drawn out as jelly, `reach<j>`); `_morphs` the egg's quiver, slump,
+  gather, spread, gape and split; `_life` the carried pose, what never rests (the trunks' toss, the maws' work, the ropes' writhe) and
+  the creep in travelling waves; `_aim` a trunk's maw sent to a point; `_paint` the grey egg, its bands, the face's red eyes and albino
+  hair, the tar fan soles; `_clips` idle, walk, run, turn, flinches, stoop; `_blows` ropes, tread (two), crash, furrow, cry, rush,
+  foetor, suck; `_fall` stagger, death); its blows `dunwich_*` in `data/bossMovesMiddle.ts`; tar blood (`gore.ts`, `'tar'`).

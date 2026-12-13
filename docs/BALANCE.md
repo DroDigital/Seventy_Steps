@@ -51,7 +51,7 @@ nothing in its way.
 | 17 | The Shunned House Entity | 12/6/11 | 5 | 1950 | 39 | 582 | 352 | 8 | 0.39 | 0 |
 | 18 | Joseph Curwen | 12/6/12 | 5 | 2200 | 58 | 585 | 352 | 8 | 0.40 | 0 |
 | 19 | Wilbur Whateley | 13/6/12 | 5 | 2400 | 73 | 687 | 368 | 8 | 0.44 | 0 |
-| 20 | The Dunwich Horror | 13/6/13 | 5 | 2950 | 62 | 742 | 368 | 9 | 0.44 | 0 |
+| 20 | The Dunwich Horror | 13/6/13 | 5 | 2950 | 56 | 718 | 368 | 9 | 0.42 | 0 |
 | 21 | The Whisperer in Akeley's Chair | 14/6/13 | 5 | 3150 | 66 | 409 | 384 | 9 | 0.23 | 0 |
 | 22 | The Horror at Martin's Beach | 14/7/13 | 5 | 3700 | 75 | 750 | 384 | 9 | 0.42 | 0 |
 | 23 | Father Dagon | 12/6/11 | 5 | 1500 | 57 | 351 | 352 | 10 | 0.20 | 0 |
@@ -108,7 +108,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 17 | The Shunned House Entity | 30/30/30 | 10 | 1950 | 10 | 125 | 640 | 8 | 0.05 | 0 |
 | 18 | Joseph Curwen | 30/30/30 | 10 | 2200 | 19 | 275 | 640 | 8 | 0.10 | 0 |
 | 19 | Wilbur Whateley | 30/30/30 | 10 | 2400 | 19 | 279 | 640 | 8 | 0.10 | 0 |
-| 20 | The Dunwich Horror | 30/30/30 | 10 | 2950 | 19 | 151 | 640 | 9 | 0.05 | 0 |
+| 20 | The Dunwich Horror | 30/30/30 | 10 | 2950 | 20 | 199 | 640 | 9 | 0.07 | 0 |
 | 21 | The Whisperer in Akeley's Chair | 30/30/30 | 10 | 3150 | 27 | 239 | 640 | 9 | 0.08 | 0 |
 | 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 28 | 207 | 640 | 9 | 0.07 | 0 |
 | 23 | Father Dagon | 30/30/30 | 10 | 1500 | 11 | 74 | 640 | 10 | 0.02 | 0 |

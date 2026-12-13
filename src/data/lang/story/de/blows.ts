@@ -175,8 +175,8 @@ export const DE_BLOWS: StoryTable = {
     "The ground ploughs up in a ring from it. Roll through it as it reaches you.": "Der Boden pflügt sich in einem Ring von ihm aus auf. Rollt hindurch, wenn er euch erreicht.",
     "\"Father! Father! Yog-Sothoth!\": the cry takes the mind. Steady yourself.": "„Vater! Vater! Yog-Sothoth!“: Der Schrei nimmt den Geist. Fasst euch.",
     "A rush of air from something unseen shoves you back. Guard it.": "Ein Luftstoß von etwas Unsichtbarem drückt euch zurück. Blockt ihn.",
-    "The thunder that broke over Sentinel Hill. Leave each mark as it flares.": "Der Donner, der über dem Sentinel Hill brach. Verlasst jede Markierung, wenn sie aufflammt.",
-    "Two tendrils follow your feet, and stop sooner than most. Keep moving, and roll the moment they stop.": "Zwei Ranken folgen euren Füßen und halten früher an als die meisten. Bleibt in Bewegung, und rollt, sobald sie anhalten.",
+    "An indescribable, choking stench rolls off the hill from it. Keep out of the banks until they thin.": "Ein unbeschreiblicher, erstickender Gestank wälzt sich vom Hügel herab. Bleibt aus den Schwaden, bis sie sich lichten.",
+    "A round mouth on its flank fastens on you to suck. No guard holds it: roll clear.": "Ein runder Mund an seiner Flanke saugt sich an euch fest. Keine Deckung hält ihn: rollt euch frei.",
   },
   whisperer: {
     "The buzzing voice holds the mind while it speaks. Break its sight.": "Die summende Stimme hält den Geist, solange sie spricht. Brecht ihre Sicht.",

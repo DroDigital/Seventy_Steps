@@ -2760,3 +2760,45 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   kept longer) and its own tread (`OWN_STEP`'s `feet` and `gap`). The demo has none of them (`__DEMO__`).
 - **What could not be done here**: the 39 built models cannot be built again in this machine (their Tripo bodies are on the author's
   account, not in the repository), so `check.py` was not run on them; their files are unchanged and their tests pass.
+
+
+## The Dunwich Horror built (2026-12-12, Phase 11b; docs/creature_models/dunwich_horror.md)
+
+- **Tripo**: three generations of the same prompt (the author asked for two more after the first); the first kept (the only one with a
+  man's chinless, red-eyed half face: the second's was beaked with a crest of spines, the third's an owl's). Unrigged; the skeleton is ours.
+- **Legs and trunks made in code**: Tripo gave a few clawed stubs and no trunks; the tale gives dozens of legs and ten or twenty trunks.
+  Two dozen legs of four bones (sixteen under the rim, eight under the middle) and twelve trunks of seven, six along each flank: 189
+  bones in all, inside the raised 256.
+- **A leg draws out as a telescope** (up to 1.3 m past its length) and **a trunk as jelly** (up to 2.3 times): the crash's 7 m lunge, the
+  second tread's far step, and the maws' reach to where the game strikes (the ropes at 8.8 m, the suck at 4.3 m) are reached without a
+  foot sliding or a maw falling short. The baked hurt shapes are fitted per clip and frame, so they follow.
+- **The stoop is the jelly pouring forward**: its upper two thirds bent forward 96° over its front (20° at the belly, 30° at the waist,
+  34° at the chest, 12° at the crown), the egg sunk 0.55 m and brought 0.9 m forward, the face held level (look and brow 0); its
+  foremost leg drawn back 0.6 m under it and the two beside it stepped 1.4 m out from under the face. Its mouth then hangs at 3.4 m,
+  not within a blade's reach (the brief asked that): every deeper stoop tried (sunk a metre with the inner legs drawn up; 25° at the
+  belly; the face tipped down) put the legs through each other, the egg through its own face's crease or the face through the
+  foremost legs, past the 2.5 cm gate. The gate won over the face's height; the sheet says so.
+- **Each trunk kept off the egg and the legs** (`clear_trunks`, after the pose is solved): a trunk turned at its root, as little as
+  will do (ten tries), wherever a clip would lay it through the egg's profile (6 cm clear, 20 cm of the egg's own; wider as the jelly
+  spreads) or a leg; and the trunks kept apart by capsules (`CHAIN_APART`). The stagger's trunks were thrown less far, so
+  the two passes never turn a bone 60° in a frame.
+- **The creep's wave runs by where each foot stands** (its z), one wave from front to back, the left side half a wave from the right,
+  the inner ring in it where it stands (phased by angle, or a quarter behind the outer, pairs of inner legs met in the run).
+- **The turn loop turns it 0.35 radians a cycle** (was 0.6): its two dozen planted feet swept past their neighbours at 0.6.
+- **Blows**: `dunwich_thunder` replaced by `dunwich_foetor` (the brief: the kit's `toxic_cloud` at its weight); `dunwich_tendrils`
+  replaced by `dunwich_suck` (the kit's `grab` at the tendrils' power: the tendrils were invented, the tale's mouths suck blood);
+  `dunwich_ropes` and `dunwich_rush` re-staged; every blow names `by` (and `from` where it has one). The one gate that moved a number
+  is "no library blow renamed" (tests/bossMovesets.test.ts): the foetor rises as three banks of 2.4 m drifting at 0.6 (the kit's two
+  of 2.9 at 1.1: the same ground under them, rolling slower), and the suck draws its prey in as it fastens (a pull of 2.5 m/s within
+  4 m over its six active frames, about 0.25 m). Nothing else changed.
+- **It speaks and it has a phase act** (tests/modelActs.test.ts): `speak`, a loop of the half face's mouth working (its one line is
+  its cry to its father), and `phase` (96 frames: the jelly heaves up, every trunk flung up with its maw wide, the face gaping, then it
+  settles). Both move no leg, so laid over a creep nothing slides. One body through all three phases: no clip changes with them.
+- **Solid to its rim** (tests/hurtShapes.test.ts): its egg hangs over two dozen legs packed side by side, so no place within its band
+  is clear of its parts; the test that a colossus has room among its legs holds the opposite for it (every place there struck).
+- **`tar` in the sprites' blood table** (`BLOOD_ORDER`, last, so no index before it moves): the gore test found the new kind missing.
+- **Pictures**: an invisible body is photographed held revealed every frame (the fight's reset zeroes it once the lens takes its
+  brain); the arena's pillars stand in most views of a body this size, as in Father Dagon's. Its traces were photographed in
+  the open world by the first night's start (Arkham's houses behind), the ground lit a little (ambient +0.12) to show its prints; a
+  body walked by hand there, since the arena holds a boss at its post.
+- **Its blood is tar** (`gore.ts`, a new kind), its prints the tale's fans (`PRINTS.own`, 0.37 m), its swath wider than a barn.

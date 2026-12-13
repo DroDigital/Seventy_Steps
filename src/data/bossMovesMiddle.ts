@@ -78,15 +78,16 @@ export const MIDDLE_MOVES = {
     wilbur_draw_burst: link('vortex_burst', { radius: 3.8, by: 'feelers' }),
   },
   dunwich_horror: {
-    dunwich_ropes: own('tentacle_burst', { windup: 28, arc: [120, -90], reach: 2.4 }, 'Ropy tentacles sweep from one side, far round. Go to the side they came from.'),
-    dunwich_tread: own('slam', { windup: 34, recovery: 14, power: 0.6, radius: 1, follow: 'dunwich_tread_2' }, 'It treads twice where you stand, prints as big as barrels. Roll the first, then the second.'),
-    dunwich_tread_2: link('slam', { windup: 24, reach: 1.8, power: 1.2 }),
-    dunwich_crash: own('charge', { windup: 36, lunge: 7, radius: 1 }, 'It crashes through the trees at you. Step aside at the last.'),
-    dunwich_furrow: own('quake', { wave: { speed: 7, width: 1, reach: 13 } }, 'The ground ploughs up in a ring from it. Roll through it as it reaches you.'),
-    dunwich_cry: own('roar', { windup: 26, active: 14, range: [0, 14] }, '"Father! Father! Yog-Sothoth!": the cry takes the mind. Steady yourself.'),
-    dunwich_rush: own('wind_push', { arc: [40, -40], push: 4 }, 'A rush of air from something unseen shoves you back. Guard it.'),
-    dunwich_thunder: own('thunderfall', { marks: { ring: [0, 10], stagger: 6 } }, 'The thunder that broke over Sentinel Hill. Leave each mark as it flares.'),
-    dunwich_tendrils: own('tentacle_rise', { marks: { count: 2, seek: { speed: 4.6, lock: 20 } } }, 'Two tendrils follow your feet, and stop sooner than most. Keep moving, and roll the moment they stop.'),
+    // (2026-12-12, Phase 11b, its model, docs/creature_models/dunwich_horror.md: each blow's performer and origin named; ¶ marks a change)
+    dunwich_ropes: own('tentacle_burst', { windup: 28, arc: [120, -90], reach: 2.4, by: 'trunks' }, 'Ropy tentacles sweep from one side, far round. Go to the side they came from.'), // ¶ re-staged: the trunks along its flanks lash out one after another round it, drawn out as jelly; numbers kept
+    dunwich_tread: own('slam', { windup: 34, recovery: 14, power: 0.6, radius: 1, follow: 'dunwich_tread_2', by: 'legs' }, 'It treads twice where you stand, prints as big as barrels. Roll the first, then the second.'),
+    dunwich_tread_2: link('slam', { windup: 24, reach: 1.8, power: 1.2, by: 'legs' }),
+    dunwich_crash: own('charge', { windup: 36, lunge: 7, radius: 1, by: 'body' }, 'It crashes through the trees at you. Step aside at the last.'),
+    dunwich_furrow: own('quake', { wave: { speed: 7, width: 1, reach: 13 }, by: 'legs' }, 'The ground ploughs up in a ring from it. Roll through it as it reaches you.'),
+    dunwich_cry: own('roar', { windup: 26, active: 14, range: [0, 14], by: 'face', from: 'mouth' }, '"Father! Father! Yog-Sothoth!": the cry takes the mind. Steady yourself.'),
+    dunwich_rush: own('wind_push', { arc: [40, -40], push: 4, by: 'trunks' }, 'A rush of air from something unseen shoves you back. Guard it.'), // ¶ re-staged: not the tidal wave of its unmaking, but its bulk heaved at you, the maws blowing ("a sort of muffled swishing or lapping sound"); numbers kept
+    dunwich_foetor: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.4, drift: 0.6, look: 'miasma' }, by: 'trunks', from: 'mawL0' }, 'An indescribable, choking stench rolls off the hill from it. Keep out of the banks until they thin.'), // ¶ replaces dunwich_thunder (the bolt from the zenith was what unmade it, not its weapon): the kit's toxic_cloud at the thunder's weight, in three smaller banks that roll slowly (the kit's two, by the shape test: no library blow renamed; their ground the two's)
+    dunwich_suck: own('grab', { power: 0.7, pull: { speed: 2.5, range: 4 }, by: 'trunks' }, 'A round mouth on its flank fastens on you to suck. No guard holds it: roll clear.'), // ¶ replaces dunwich_tendrils (invented: nothing of it rises from the ground in the tale): "sucked most dry o' blood, with sores on 'em", the kit's grab at the tendrils' power, the mouth drawing you in as it fastens (its pull: no library blow renamed)
   },
   whisperer: {
     whisperer_buzz: own('gaze', { windup: 26, active: 28, sanity: 0.55, range: [0, 26] }, 'The buzzing voice holds the mind while it speaks. Break its sight.'),

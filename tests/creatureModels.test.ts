@@ -18,7 +18,8 @@ import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/mode
 import { swarmOf } from '../src/render/models/modelSwarm';
 import { OWN_SPECS } from '../src/data/bossMoves';
 import { clipBase, clipStage } from '../src/data/modelStages';
-import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels } from '../src/render/models/modelPose';
+import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, swells } from '../src/render/models/modelPose';
+import { SKIN_BONE } from '../src/render/shaders/skin';
 import { formOf, hasVeils, isForm, veilPage } from '../src/render/models/formRibbons';
 import { toCombatant } from '../src/systems/creatures';
 import { clipDistance, sameClip } from './modelClips';
@@ -124,7 +125,7 @@ describe('the creatures that have a model', () => {
       expect(m.clips.has(k), `${id}'s ${k} has a clip of its own`).toBe(true);
       if (move.volley) expect(m.clips.get(k)?.markers.loose, `${id}'s ${k} marks the frame its bolt leaves`).toEqual([move.volley.frame]);
       const spec = OWN_SPECS[k]; // who on the body performs it and where what it looses leaves (§9): the model has that part (or, by its plural, that pair) and that anchor
-      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || ['L', 'R'].every((side) => m.parts.some((p) => p.name === (spec.by === 'feet' ? 'foot' : spec.by!.replace(/s$/, '')) + side)), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
+      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || ['L', 'R'].every((side) => m.parts.some((p) => new RegExp(`^${spec.by === 'feet' ? 'foot' : spec.by!.replace(/s$/, '')}${side}\\d*$`).test(p.name))), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
       if (spec?.from) expect(m.anchors.some((n) => n.name === spec.from), `${id}'s ${k} leaves from its ${spec.from}`).toBe(true);
     }
     for (const k of attacks) {
@@ -239,15 +240,17 @@ describe('the creatures that have a model', () => {
   it("the skin's texels carry a point where the bone's matrix does: a turn, a place from the body's own, its size", () => {
     for (const [id, m] of models) {
       const n = m.bones.length;
-      const [scratch, mats, texels, pose] = [createScratch(n), new Float32Array(n * 12), new Float32Array(n * 8), createPose(n)];
+      const step = (swells(m) ? SKIN_BONE.swollen : SKIN_BONE.plain) * 4; // a swelling body's rows carry its swell after the turn
+      const [scratch, mats, texels, pose] = [createScratch(n), new Float32Array(n * 12), new Float32Array(n * step), createPose(n)];
       sampleClip(m.clips.get('death')!, 40, pose);
       const place = { x: 4321.5, y: 12.25, z: -987.75, yaw: 0.7, scale: 1.3 };
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, texels, 0);
-      const [p, by] = [[0.31, 0.9, -0.2] as const, { x: 0, y: 0, z: 0 }];
+      const [at, by] = [[0.31, 0.9, -0.2] as const, { x: 0, y: 0, z: 0 }];
       for (let b = 0; b < n; b++) {
-        pointOn(mats, 0, b, p, by);
-        const [qx, qy, qz, qw, tx, ty, tz, size] = texels.subarray(b * 8, b * 8 + 8);
+        pointOn(mats, 0, b, at, by);
+        const [qx, qy, qz, qw, tx, ty, tz, size] = texels.subarray(b * step, b * step + 8);
+        const p = step > 8 ? at.map((v, c) => v * texels[b * step + 8 + c] + texels[b * step + 12 + c]) : at; // swollen about its joint first
         expect(Math.hypot(qx, qy, qz, qw), `${id} ${m.bones[b].name}`).toBeCloseTo(1, 4);
         const c = [qy * p[2] - qz * p[1] + qw * p[0], qz * p[0] - qx * p[2] + qw * p[1], qx * p[1] - qy * p[0] + qw * p[2]];
         const turned = [p[0] + 2 * (qy * c[2] - qz * c[1]), p[1] + 2 * (qz * c[0] - qx * c[2]), p[2] + 2 * (qx * c[1] - qy * c[0])];

@@ -14,7 +14,7 @@
 type Rgb = readonly [number, number, number];
 
 export type GoreBreak = 'sever' | 'split' | 'chip' | 'none';
-export type BloodKind = 'red' | 'dark' | 'ichor' | 'black' | 'pale' | 'yellow' | 'dust' | 'none';
+export type BloodKind = 'red' | 'dark' | 'ichor' | 'black' | 'pale' | 'yellow' | 'tar' | 'dust' | 'none';
 
 /** Each blood's colour: lit as the ground is, dark, never an anomaly hue (the red sits well off the Eldritch Magenta). */
 export const BLOOD: Readonly<Record<Exclude<BloodKind, 'none'>, Rgb>> = {
@@ -24,6 +24,7 @@ export const BLOOD: Readonly<Record<Exclude<BloodKind, 'none'>, Rgb>> = {
   black: [0.045, 0.045, 0.06], // an oil: night-gaunts, shoggoths, what is made of the dark
   pale: [0.42, 0.4, 0.3], // a sap: the fungi of Yuggoth, the cone-bodies, the moon-beasts
   yellow: [0.34, 0.33, 0.1], // the Whateleys' "greenish-yellow ichor"
+  tar: [0.07, 0.055, 0.035], // the Dunwich Horror's: "a kind o' tar-like stuff that smells awful" (2026-12-12; Wilbur's yellow until then)
   dust: [0.46, 0.42, 0.36], // what has long been dry: a mummy, a sorcerer older than his years, stone
 };
 
@@ -52,7 +53,7 @@ export const GORE: Readonly<Record<string, Gore>> = {
   flying_polyp: P('black'), gug: S('red'), dhole: P('pale'), shantak: S('dark'), formless_spawn: P('black'),
   yekubian: S('ichor'), being_from_beyond: P('pale'), thousand_young: P('black'),
   // the named
-  colour_out_of_space: NONE, wilbur_whateley: S('yellow'), dunwich_horror: P('yellow'), keziah_mason: S('red'),
+  colour_out_of_space: NONE, wilbur_whateley: S('yellow'), dunwich_horror: P('tar'), keziah_mason: S('red'),
   brown_jenkin: S('red'), black_man: NONE, joseph_curwen: C('dust'), simon_orne: S('red'), edward_hutchinson: S('red'),
   curwen_pit_thing: P('dark'), ephraim_waite: S('red'), haunter_of_the_dark: NONE, whisperer: S('pale'),
   the_hound: S('dark'), the_unnamable: P('black'), shunned_house_entity: P('pale'), lilith: S('dark'),

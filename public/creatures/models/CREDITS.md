@@ -119,3 +119,7 @@ Universal License"; no credit is required). The author's painted frames (public/
   as a biped, task 01a2682c-3b63-7723-89be-90a813ca554b), its skeleton fitted to the game's biped kit with a jaw added, decimated and
   repainted, his coat cut open down the front and its skirts hung as cloth, the thing under it (the under-skin, the ten feelers, the
   trunk) and the book made by hand, animated in this repository (docs/creature_models/wilbur_whateley.md).
+- `dunwich_horror.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a26c4b-351c-7a74-a0e8-5677bd5bb0ff; not rigged by Tripo: its skeleton is this repository's), turned, closed, its clawed stubs cut
+  away, grown, decimated and repainted (grey between blue and purple bands, the half face's red eyes and albino hair), its two dozen
+  legs and twelve trunks made by hand, animated in this repository (docs/creature_models/dunwich_horror.md).

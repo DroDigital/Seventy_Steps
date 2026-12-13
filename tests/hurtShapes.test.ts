@@ -36,6 +36,8 @@ const modelOf = (id: string): CreatureModel => {
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
 const shaped = files.filter((id) => !HURT_DATA[id]?.keep);
+/** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. */
+const SOLID = ['dunwich_horror'];
 
 /** The parts a morph puts away (the meta's `hides`), as the bake reads them: [morph's index, the capsules hidden, the capsule they are drawn into]. */
 function hidesOf(model: CreatureModel): [number, number[], number][] {
@@ -271,6 +273,10 @@ describe('a blade meets a foe only where its body is', () => {
       expect(shapeOf(b), id).not.toBeNull(); // (its bands retired: stance.ts lets the investigator in among its legs)
       const spots = Array.from({ length: 24 }, (_, i) => ({ x: tr.pos.x + Math.sin((i / 24) * Math.PI * 2) * b.radius * 0.9, y: tr.pos.y + 1, z: tr.pos.z + Math.cos((i / 24) * Math.PI * 2) * b.radius * 0.9 }));
       const clear = spots.filter((p) => partsGapXZ(g, e, p, 2)! > 0.5);
+      if (SOLID.includes(id)) { // a body solid to its rim: every place in its band is struck at a part
+        for (const p of spots) expect(partsGapXZ(g, e, p, 2), `${id}: solid to its rim`).toBe(0);
+        continue;
+      }
       expect(clear.length, `${id}: somewhere inside its legs' band no part of it stands`).toBeGreaterThan(0);
       for (const p of clear) {
         expect(Math.sqrt(zoneGap(g, e, p, p, 0)!.gap2), id).toBe(0); // the band would have been struck there
