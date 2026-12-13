@@ -6,7 +6,9 @@ baked mesh (tripo.Body.colour), its colour held to a cold grey but for its bands
 face twice (the prompt asked it "symmetric"); the one behind is painted over as the grey ropes it melts into. The face's eyes are laid
 again red at their anchors, faintly aglow, and its crinkly albino hair over its brow in pale wisps. The legs and the trunks, made in code,
 are painted as the egg's ropes are: grey, ringed with blue and purple bands along their length; each sole's underside a tar-dark fan of
-lines spreading from its middle ("like as if big palm-leaf fans"); each maw's lip a livid grey-mauve, its throat black.
+lines spreading from its middle ("like as if big palm-leaf fans"); each maw's lip a livid grey-mauve, its throat black. All of it is
+then toned as the tale's jelly (2026-12-13: by moon it read pale and blue): a dull, dark grey leaning warm so the moon's blue leaves it
+grey, its creases a deep violet-grey rather than black, and a wet glint on its ropes' crests where they face the sky.
 """
 
 from __future__ import annotations
@@ -28,6 +30,10 @@ RED = np.array([0.82, 0.10, 0.08])  # "the red eyes"
 ALBINO = np.array([0.93, 0.91, 0.86])  # "crinkly albino hair"
 EYE = 0.16  # each red eye's radius (m)
 GLOW = 0.5
+TONE = 0.7  # the jelly's darkness: what of the painted grey is kept
+WARM = np.array([1.03, 1.0, 0.93])  # leaning warm, so the moon's blue leaves it grey
+CREASE = np.array([0.15, 0.14, 0.17])  # deep in its creases: a violet-grey, as through jelly
+GLINT = np.array([0.30, 0.31, 0.30])  # a wet glint on a rope's crest that faces the sky
 
 
 def _along(surf, sk, names):
@@ -112,6 +118,13 @@ def paint(surf, kit, skin, mod, sk):
         inside = m & np.isin(owner, names_j[-2:]) & (((p - end) @ d) < -0.02) & (np.linalg.norm(np.cross(p - end, d), axis=-1) < limbs.LIP * 0.6)
         col = np.where(inside[..., None], THROAT, col)
     col *= (0.62 + 0.42 * surf.ao)[..., None]
+    # the jelly: darker and leaning warm, its creases violet-grey, a wet glint on each rope's crest that faces the sky
+    col = col * TONE * WARM
+    crease = tp.ramp(0.55, 0.2, surf.ao)
+    col = col + (CREASE - col) * (0.5 * crease)[..., None]
+    ridge = np.where(egg, tp.ramp(0.5, 0.68, lum), tp.ramp(0.35, 0.85, rope))
+    up = np.clip(n[..., 1], 0.0, 1.0) ** 2
+    col = col + GLINT * (ridge * up * (1.0 - face))[..., None]
     glow = np.zeros(m.shape)
     # the half face's red eyes, and its crinkly albino hair over its brow
     for e in ('eyeL', 'eyeR'):

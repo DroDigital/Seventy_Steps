@@ -2802,3 +2802,27 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   the open world by the first night's start (Arkham's houses behind), the ground lit a little (ambient +0.12) to show its prints; a
   body walked by hand there, since the arena holds a boss at its post.
 - **Its blood is tar** (`gore.ts`, a new kind), its prints the tale's fans (`PRINTS.own`, 0.37 m), its swath wider than a barn.
+
+## The Dunwich Horror's three shortfalls fixed (2026-12-13, asked for; docs/creature_models/dunwich_horror.md)
+
+- **A limb drawn out stays whole where it is struck** (`tools/creatures/hurt_bake.mjs`, `data/hurt/shape.ts` `farBones`): a capsule
+  whose far end lies on a child bone's joint in the rest pose (within a centimetre, in proportion for a taller body) has that end posed
+  by the child, so when a clip draws the bones of a limb apart (the Horror's trunks and legs, drawn out as jelly) the capsules meet at
+  every joint; unstretched the two are the same point. The Horror's worst gap at a joint went from 0.83 m (the ropes' lash) to the
+  maw's own 5 cm overlap; Wilbur's feelers (0.14 m) and the gorgon's tresses (0.12 m) to none. Every model baked again: four shapes
+  changed (the Horror, Wilbur, Medusa, the Shunned House's thing), seven by rounding alone; the three that keep their capsule were left
+  as they were (their stored step had drifted before, and nothing in them is struck). `HURT_BAKE` kept at 2: what is stored is as it
+  was. A test holds it (tests/hurtShapes.test.ts).
+- **The two acts have a life of their own**: `speak` and `phase` now carry the trunks' tossing, the maws' working and the ropes'
+  squirm (harder than at rest), so alone they are never still; laid over another clip as a difference from their first frame, what
+  they add is that agitation. They end, as every clip does, with the swells (the maws' lips had not opened in them). `phase` made
+  large enough to read at the fight's distance: 120 frames (was 96), the egg heaving 0.95 m (was 0.25), leaning back 13°, swelling
+  (spread 0.6), every trunk flung 52° up and drawn out a third again, then a shudder side to side before it settles. Both clear the
+  2.5 cm self-hit gate.
+- **Its paint toned as the tale's jelly**: by moon it read pale and blue (its page's median grey 0.47). The page now keeps 0.7 of the
+  painted grey, leaning warm (red 1.03, blue 0.93) so the moon's blue leaves it grey; its creases a deep violet-grey, not black; a wet
+  glint on each rope's crest that faces the sky. The rings' blue and purple, the red eyes and the albino hair kept. That alone made it
+  bluer: a grey body takes half its realm's colour as its own (render/spriteTone.ts), and the darker grey took the night's blue the
+  more. So its model takes 0.3 of that share (`data/creatureFx.ts` `MODEL_TONE_SHARE`, read in render/models/modelViews.ts; its
+  sprite as it was), as Azathoth keeps its palette in every realm, but in part: it still stands in its realm's light. By moon it now
+  reads a dark slate grey, wet, its rings' blue and purple its only colour.

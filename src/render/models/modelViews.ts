@@ -19,7 +19,7 @@ import { stooped } from '../../systems/hurt';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
-import { FAR_READ, MODEL_EYES } from '../../data/creatureFx';
+import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE } from '../../data/creatureFx';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -184,7 +184,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const key = spriteKey(d.cid, d.variant);
       const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
       if (own) drawnMatter(g).set(d.id, own);
-      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky, true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
+      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * (MODEL_TONE_SHARE[d.cid] ?? 1), true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
       HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)

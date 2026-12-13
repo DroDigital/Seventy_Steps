@@ -15,6 +15,22 @@ import { unpackValues } from './pack';
 /** The bake's version: raised when what it writes changes, so every shape must be baked again (tests/hurtShapes.test.ts). */
 export const HURT_BAKE = 2;
 
+/** Metres from a child bone's joint (in the rest pose, for a body up to two metres; in proportion for a taller one) a capsule's far end may stand to follow that joint. */
+export const JOINED = 0.01;
+
+/**
+ * The bone that poses each capsule's far end (2026-12-13): its own, or a child whose joint it ends on in the rest pose, so a limb drawn
+ * out by its bones' moves (the Dunwich Horror's trunks and legs) is struck along all its length, not at capsules with gaps between
+ * them. Unstretched, the two are the same point. `caps`: bone, two ends, a radius, as a model's parts hold them.
+ */
+export function farBones(bones: readonly { parent: number; at: readonly number[] }[], caps: readonly (readonly number[])[], height: number): number[] {
+  const near = JOINED * Math.max(1, height / 2);
+  return caps.map((c) => {
+    const j = bones.findIndex((b, k) => k !== c[0] && b.parent === c[0] && Math.hypot(b.at[0] - c[4], b.at[1] - c[5], b.at[2] - c[6]) <= near);
+    return j >= 0 ? j : c[0];
+  });
+}
+
 export interface HurtData {
   id: string;
   v: number; // the bake's own version

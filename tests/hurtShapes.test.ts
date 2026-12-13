@@ -14,7 +14,7 @@ import { segSegDist2, type V3 } from '../src/core/geom';
 import { HURT_DATA } from '../src/data/hurt';
 import { CAPSULE_MODELS, CAPSULE_PLANS, MEAN_CLIPS, PICTURE_CLIPS } from '../src/data/hurt/policy';
 import { clipBase } from '../src/data/modelStages';
-import { capsulesAt, HURT_BAKE, hurtFrame } from '../src/data/hurt/shape';
+import { capsulesAt, farBones, HURT_BAKE, hurtFrame, JOINED } from '../src/data/hurt/shape';
 import { COMBAT } from '../src/data/tuning';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { clipFrame } from '../src/render/models/modelPlayer';
@@ -46,13 +46,22 @@ function hidesOf(model: CreatureModel): [number, number[], number][] {
   return Object.entries(hides).map(([morph, { parts, into }]) => [morphNames(model).indexOf(morph), caps.flatMap((name, i) => (parts.includes(name) ? [i] : [])), caps.indexOf(into)]);
 }
 
+const fars = new WeakMap<CreatureModel, number[]>();
+/** The bone posing each capsule's far end, as the bake has it (data/hurt/shape.ts farBones). */
+function farOf(model: CreatureModel): number[] {
+  let f = fars.get(model);
+  if (!f) fars.set(model, (f = farBones(model.bones, model.parts.flatMap((p) => p.capsules), model.height)));
+  return f;
+}
+
 /** Where capsule `i`'s ends stand in the posed model (`mats`): a part put away is a ball in the middle of what holds it, as the bake has it. */
 function endsAt(model: CreatureModel, mats: Float32Array, pose: Pose, hides: [number, number[], number][], i: number, A: V3, B: V3): void {
   const caps = model.parts.flatMap((p) => p.capsules);
   const held = hides.find(([m, hidden]) => pose.morph[m] >= 0.5 && hidden.includes(i));
-  const c = caps[held ? held[2] : i];
+  const k = held ? held[2] : i;
+  const c = caps[k];
   pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
-  pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
+  pointOn(mats, 0, farOf(model)[k], [c[4], c[5], c[6]], B); // (its far end on a child's joint follows that joint)
   if (!held) return;
   const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, z: (A.z + B.z) / 2 };
   Object.assign(A, mid);
@@ -148,6 +157,35 @@ describe('the baked shape is the model, posed', () => {
         });
       }
       expect(near / all, `${id}: ${Math.round((near / all) * 100)}% of its idle is at its standing shape`).toBeGreaterThan(0.75);
+    }
+  });
+  it('a limb drawn out by its bones\' moves stays whole: a capsule ending on its child\'s joint meets the child\'s capsule there in every clip (2026-12-13: the Dunwich Horror\'s trunks, Wilbur\'s feelers, the gorgon\'s tresses)', () => {
+    for (const id of shaped) {
+      const model = modelOf(id);
+      const caps = model.parts.flatMap((p) => p.capsules);
+      const far = farOf(model);
+      const near = JOINED * Math.max(1, model.height / 2);
+      const pairs = caps.flatMap((c, i) => {
+        const k = caps.findIndex((d) => d[0] === far[i] && far[i] !== c[0] && Math.hypot(d[1] - c[4], d[2] - c[5], d[3] - c[6]) <= near);
+        return k < 0 ? [] : [[i, k]];
+      });
+      if (!pairs.length) continue;
+      const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
+      const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+      let worst = 0;
+      for (const clip of model.clips.values()) {
+        for (let f = 0; f < clip.frames; f += 3) {
+          sampleClip(clip, f, pose);
+          boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0);
+          for (const [i, k] of pairs) {
+            const [c, d] = [caps[i], caps[k]];
+            pointOn(mats, 0, far[i], [c[4], c[5], c[6]], A);
+            pointOn(mats, 0, d[0], [d[1], d[2], d[3]], B);
+            worst = Math.max(worst, Math.hypot(A.x - B.x, A.y - B.y, A.z - B.z));
+          }
+        }
+      }
+      expect(worst, `${id}: a drawn-out limb's capsules part ${worst.toFixed(3)} m at a joint`).toBeLessThan(near * 2);
     }
   });
 });
