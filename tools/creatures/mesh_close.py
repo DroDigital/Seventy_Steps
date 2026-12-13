@@ -50,3 +50,24 @@ def _collapsed(mo, points, tris, target_tris):
     out = mo._read(obj)
     mo._drop(obj)
     return out
+
+
+def largest_closed(P, T, voxel):
+    """Wilbur and the people share one voxel remesh, keeping its largest component."""
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from mesh_ops import _apply, _drop, _object
+    obj = _object(P, T)
+    m = obj.modifiers.new('voxels', 'REMESH')
+    m.mode, m.voxel_size = 'VOXEL', voxel
+    _apply(obj, m)
+    _apply(obj, obj.modifiers.new('tri', 'TRIANGULATE'))
+    P2 = np.array([v.co[:] for v in obj.data.vertices])
+    T2 = np.array([p.vertices[:] for p in obj.data.polygons])
+    _drop(obj)
+    e = np.concatenate([T2[:, [0, 1]], T2[:, [1, 2]]])
+    label = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P2), len(P2))), directed=False)[1]
+    keep = label[T2[:, 0]] == np.bincount(label[T2[:, 0]]).argmax()
+    used, local = np.unique(T2[keep], return_inverse=True)
+    return P2[used], local.reshape(-1, 3)

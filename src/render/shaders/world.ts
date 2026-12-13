@@ -203,6 +203,11 @@ ${BLAST_BEND_GLSL}
 `;
 
 export const WORLD_FRAG = /* glsl */ `
+#ifdef FIGURE_EYES
+varying vec3 vBind;
+uniform vec4 uEyes;
+uniform float uBlink;
+#endif
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
 uniform sampler2D uMap3;
@@ -354,6 +359,15 @@ void main() {
   foliageCut(uv, gx, gy); // round 125: a leaf card cut out where the mist shows through (shaders/foliage.ts)
 #endif
   vec3 tex = sampleMap(uMap, uv, gx, gy);
+#ifdef FIGURE_EYES
+  if (uBlink > 0.0 && vBind.z > 0.015) {
+    vec2 eye = vBind.x < 0.0 ? uEyes.xy : uEyes.zw;
+    vec2 lid = (vBind.xy - eye) / vec2(0.022, 0.009);
+    float cover = (1.0 - smoothstep(0.72, 1.0, length(lid))) * smoothstep(0.0, 0.22, uBlink * 2.2 + lid.y - 1.0);
+    float crease = smoothstep(0.0, 0.45, abs(lid.y + 0.47));
+    tex = mix(tex, mix(tex, vec3(0.46, 0.30, 0.22), 0.75) * (0.50 + 0.50 * crease), cover);
+  }
+#endif
 #ifdef CREATURE_MODEL
   vec4 tex4 = textureGrad(uMap, uv, gx, gy); // (its alpha: how far a texel is lit of itself)
 #endif

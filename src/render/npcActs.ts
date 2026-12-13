@@ -7,6 +7,8 @@
 
 import { SEATED, type ActKind } from '../data/npcActs';
 import { TIMING as T } from '../data/actBeats';
+import { contactPose } from './npcContacts';
+import { SEAT_SETBACK } from './npcFurniture';
 import type { Figure } from './figures';
 
 type Joint = Figure['legR'];
@@ -39,13 +41,40 @@ function arms(f: Figure, k: number, [ar, er, yr]: readonly [number, number, numb
   to(f.elbowL, k, el);
 }
 
-/** Down on whatever is under them: the pelvis low, the thighs level, the shins down. */
-function sit(f: Figure, k: number): void {
-  f.body.position.y -= 0.46 * k;
-  to(f.legR, k, -1.5, 0.1);
-  to(f.kneeR, k, 1.5);
-  to(f.legL, k, -1.5, -0.1);
-  to(f.kneeL, k, 1.5);
+/** Solve for a supported foot in front of the hip, retaining some of the
+ * incoming gait until the figure has begun to settle. */
+function plant(f: Figure, k: number, side: -1 | 1, distance: number, spread: number, step = 0) {
+  if (!k) return;
+  const a = f.thigh, b = f.shin - f.ankle;
+  const leg = side < 0 ? f.legR : f.legL;
+  const knee = side < 0 ? f.kneeR : f.kneeL;
+  // Blend the ankle target. Blending the solved angles instead lets the
+  // descending pelvis push the boot into the floor at the start of the act.
+  const pitch = f.body.rotation.x + leg.rotation.x;
+  const incoming = -a * Math.sin(pitch) - b * Math.sin(pitch + knee.rotation.x);
+  const drop = a * Math.cos(pitch) + b * Math.cos(pitch + knee.rotation.x);
+  const gait = 1 - ease(k / 0.18);
+  const floor = a + b - (f.hip - f.body.position.y);
+  const vertical = floor - Math.max(0, floor - drop) * gait - 0.032 * Math.sin(Math.PI * step);
+  const reach = k * distance + 0.088 * step + incoming * gait;
+  const cosine = (vertical ** 2 + reach ** 2 - a ** 2 - b ** 2) / (2 * a * b);
+  const bend = Math.acos(Math.max(-1, Math.min(1, cosine)));
+  const swing = Math.atan2(reach, vertical) + Math.atan2(b * Math.sin(bend), a + b * Math.cos(bend));
+  to(leg, 1, -swing - f.body.rotation.x, side * k * spread);
+  to(knee, 1, bend);
+}
+
+/** A habitual stoop belongs above the waist while seated. Otherwise the
+ * shins fold underneath the crate, especially on Zadok and Akeley. */
+function sit(f: Figure, k: number, shift = 0): void {
+  f.body.position.y -= (f.hip - (f.fixture ? 0.578 : 0.527)) * k;
+  f.body.rotation.x -= f.hunch * k;
+  // Peaslee already steps clear of his fixed chair in placeAt. For a crate
+  // or stump the right boot supports the weight while the left steps ahead.
+  if (!f.fixture) f.body.position.z -= SEAT_SETBACK * k;
+  plant(f, k, -1, SEAT_SETBACK + 0.107 * shift, 0.105 + 0.14 * shift);
+  if (f.fixture) plant(f, k, 1, 0.462, 0.105);
+  else plant(f, k, 1, SEAT_SETBACK, 0.105, ease(k / 0.55));
 }
 
 /** The slow rise and fall of breathing, so nobody is a statue. */
@@ -65,23 +94,22 @@ const ACTS: Readonly<Record<ActKind, Act>> = {
     const turn = pulse(t, ...T.read.turn);
     const glance = pulse(t, 17, 12, 2.4, 0.7);
     const shift = pulse(t, 23, 15, 2.2, 0.8);
-    sit(f, k);
-    to(f.legR, k * shift, -1.62, 0.28);
+    sit(f, k, shift);
     arms(f, k, [-0.42, -1.5, 0.33], [-0.42 - 0.2 * turn, -1.5 - 0.2 * turn, 0.33 - 0.15 * turn]);
     to(f.torso, k, -0.02 + 0.04 * shift);
     to(f.head, k * (1 - glance), 0.5 + 0.03 * Math.sin(t * 0.5));
     to(f.head, k * glance, -0.05, 0.45 * Math.sin(t * 0.9));
     breathe(f, k, t);
   },
-  // Leaning back against a post, one foot crossed over the other, an arm across the chest; the other hand with the pipe: held at the chest, now and then up to the mouth for a long draw, and a breath let out.
+  // Leaning back against a post, one boot ahead of the other, the case held low; the other hand with the pipe: held at the chest, now and then up to the mouth for a long draw, and a breath let out.
   lounge(f, k, t) {
     const { draw, out } = pipeBeat(t);
     const idle = pulse(t, 19, 4, 3.5, 1);
     f.body.rotation.x -= 0.2 * k;
     f.body.position.z -= 0.17 * k;
-    f.body.rotation.z += 0.025 * k;
-    to(f.legR, k, -0.06, 0.06, -0.22);
-    to(f.legL, k, 0.1, 0, 0.04);
+    f.body.position.y -= 0.039 * k;
+    plant(f, k, -1, 0.239, 0.13);
+    plant(f, k, 1, 0.113, 0.08);
     to(f.footR, k, 0.12 * pulse(t, 14, 9, 1.2, 0.3) * Math.sin(t * 9), 0.3);
     arms(f, k, [-0.4 - 0.25 * draw, -1.2 - 1.3 * draw, 0.2], [-0.35, -1.65, 0.55]);
     to(f.torso, k, -0.02 - 0.03 * draw);
@@ -221,6 +249,8 @@ const ACTS: Readonly<Record<ActKind, Act>> = {
 export function actPose(f: Figure, kind: ActKind, k: number, t: number): void {
   const e = ease(k);
   ACTS[kind](f, e, t);
+  if (SEATED.has(kind)) f.torso.rotation.x += f.hunch * e;
+  contactPose(f, kind, e, t, pulse);
 }
 
 export const actSits = (kind: ActKind): boolean => SEATED.has(kind);

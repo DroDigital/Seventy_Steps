@@ -9,6 +9,9 @@
 import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
+#ifdef FIGURE_EYES
+varying vec3 vBind;
+#endif
 uniform highp sampler2D uBones;
 uniform vec4 uJoint[${SKIN_PARTS.most}]; // (named by the creatures' blend for what is cut away: a figure has none, and never reads it)
 attribute vec4 aSkinIndex;
@@ -18,9 +21,14 @@ ${SKIN_BLEND}
 
 /** The vertex in the figure's frame, then the world: `wp`, `wn` as the rigid path declares them. */
 export const FIGURE_SKIN_PLACE = /* glsl */ `
+#ifdef FIGURE_EYES
+  vBind = position;
+#endif
   vec3 figureAt, figureNormal;
   skinBlend(position, normal, 0, aSkinIndex, aSkinWeight, 1.0, figureAt, figureNormal);
+#ifndef FITTED_FIGURE
   if (aSkinIndex.z > -0.5) figureNormal = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER} + int(aSkinIndex.z + 0.5) * 2, 0), 0), normal); // a shoulder's bend is lit as its own part was: the cloth is sheared about the pivot, and its faces keep their light
+#endif
   vec4 wp = modelMatrix * vec4(figureAt, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * figureNormal);
 `;

@@ -17,6 +17,8 @@ import { SHOPS, WARES, type WareId } from '../data/wares';
 import { bevel, coatForms, coatSkirt, faceForms, fist, foreArm, loft, prism, shin, shoe, thigh, upperArm } from './bodyKit';
 import { jointsOf, skinFigure } from './figureSkin';
 import { cylinder, part as hung, shade, skeleton, type Figure, type Loose } from './figures';
+import { bag, beltFlask, mouthPipe, staff, walkingStick } from './npcBaggage';
+import { disc, stud } from './propCraft';
 import { addProps } from './npcProps';
 import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, type Rgb } from './palette';
@@ -33,15 +35,15 @@ const HAIR: Readonly<Record<NpcLook['hair'], Rgb>> = { grey: mixRgb(BASE.bone, B
 type Cut = 'combed' | 'short' | 'wild' | 'long' | 'bald';
 type Item = 'spectacles' | 'chain' | 'satchel' | 'bag' | 'cane' | 'pipe' | 'flask' | 'shawl' | 'morion' | 'cuirass' | 'knit' | 'staff' | 'scarf' | 'braces' | 'gloves' | 'moustache';
 /** What each is, beyond their coat, hat and beard: their hair, how pale, a waistcoat's colour, and what they carry or wear. */
-const WHO: Readonly<Record<string, { cut: Cut; skin?: number; vest?: Rgb; tie?: Rgb; build?: readonly [height: number, width: number]; items: readonly Item[] }>> = {
+const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number]; skin?: number; vest?: Rgb; tie?: Rgb; build?: readonly [height: number, width: number]; items: readonly Item[] }>> = {
   peaslee: { build: [1.02, 0.96], cut: 'combed', vest: [0.42, 0.34, 0.2], tie: [0.3, 0.16, 0.14], items: ['spectacles', 'chain', 'moustache'] },
   gilman: { build: [1.03, 0.9], cut: 'wild', skin: 0.92, tie: [0.28, 0.3, 0.34], items: ['satchel', 'scarf'] },
   morgan: { build: [0.99, 1.08], cut: 'short', vest: [0.3, 0.3, 0.32], tie: [0.2, 0.2, 0.22], items: ['bag', 'gloves', 'moustache'] },
   kuranes: { build: [1.07, 0.93], cut: 'long', skin: 1.04, items: ['staff'] },
-  zadok: { build: [0.92, 0.98], cut: 'wild', skin: 0.84, items: ['flask', 'pipe', 'braces'] },
+  zadok: { pipeAt: [0.097, 0.157], build: [0.92, 0.98], cut: 'wild', skin: 0.84, items: ['flask', 'pipe', 'braces'] },
   wilmarth: { build: [1.0, 0.94], cut: 'combed', vest: [0.3, 0.34, 0.3], tie: [0.34, 0.2, 0.18], items: ['spectacles', 'satchel', 'scarf'] },
   willett: { build: [0.98, 1.0], cut: 'short', vest: [0.2, 0.2, 0.24], tie: [0.22, 0.22, 0.24], items: ['bag', 'chain'] },
-  curtis: { build: [1.02, 1.14], cut: 'wild', skin: 0.86, items: ['braces', 'pipe'] },
+  curtis: { pipeAt: [0.144, 0.126], build: [1.02, 1.14], cut: 'wild', skin: 0.86, items: ['braces', 'pipe'] },
   dyer: { build: [1.05, 1.1], cut: 'short', vest: [0.34, 0.3, 0.26], tie: [0.3, 0.3, 0.34], items: ['spectacles', 'gloves', 'scarf', 'moustache'] },
   nathaniel: { build: [0.97, 0.95], cut: 'combed', skin: 0.94, vest: [0.4, 0.32, 0.22], items: ['spectacles', 'cane', 'chain'] },
   zamacona: { build: [0.95, 1.1], cut: 'short', skin: 0.82, items: ['morion', 'cuirass'] },
@@ -101,15 +103,18 @@ function wareToken(f: Figure, ware: WareId, steel: Rgb, brass: Rgb): THREE.Objec
       if (i) shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
       else shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
     }
-    hung(f, token, tint(new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: false }), mixRgb(ANOMALY.green, BASE.bone, 0.35)), 'cloth', at.glow);
-  } else hung(f, token, mergeGeometries([cylinder(0.014, 0.014, 0.07, 0, steel), cylinder(0.011, 0.011, 0.02, 0.045, brass)]), 'cloth', at.glow);
+    hung(f, token, tint(new THREE.ExtrudeGeometry(shape, { depth: 0.008, bevelThickness: .002, bevelSize: .001, bevelSegments: 1 }), mixRgb(ANOMALY.green, BASE.bone, 0.35)), 'cloth', at.glow);
+    hung(f, token, stud(size*.23,brass,0,0,.012), 'cloth');
+  } else hung(f, token, mergeGeometries([cylinder(.014,.014,.06,-.005,steel), cylinder(.008,.014,.012,.031,steel),
+    disc(.01,.012,brass).translate(0,.043,0),disc(.015,.02,ANOMALY.green)]), 'cloth', at.glow);
   return token;
 }
 
 /** The person `id` as a figure (a plain grey stranger if the id is unknown). */
 export function npcFigure(id: string): Figure {
   const look: NpcLook = npcDef(id)?.look ?? { coat: 'grey', hat: 'none', hair: 'dark' };
-  const who = WHO[npcDef(id)?.figure ?? id] ?? { cut: 'short' as Cut, items: [] as readonly Item[] }; // (the trader at the lamps is built as Morgan)
+  const asset = npcDef(id)?.figure ?? id;
+  const who = WHO[asset] ?? { cut: 'short' as Cut, items: [] as readonly Item[] }; // (the trader at the lamps is built as Morgan)
   const has = (i: Item): boolean => who.items.includes(i);
   const robe = look.coat === 'robe';
   const f = skeleton('humanoid', { hip: 0.9, hunch: look.stoop ?? 0, shoulder: [0.27, 0.57], hipX: 0.11, neck: [0.63, 0], leg: 0.88, thigh: 0.42, upper: 0.3, fore: 0.28 });
@@ -159,11 +164,12 @@ export function npcFigure(id: string): Figure {
     torso.push(prism(0, 0.4, 0.01, 0.4, 0.27, 0.47, 0.3, 0.4, steel, 0.03), bevel(0.04, 0.34, 0.05, 0, 0.4, 0.165, shade(steel, 1.2), 0.012), bevel(0.46, 0.03, 0.31, 0, 0.215, 0.01, shade(steel, 0.8), 0.01));
     torso.push(prism(-0.27, 0.6, 0, 0.16, 0.2, 0.12, 0.16, 0.08, shade(steel, 0.95), 0.02), prism(0.27, 0.6, 0, 0.16, 0.2, 0.12, 0.16, 0.08, shade(steel, 0.95), 0.02));
   }
-  if (has('satchel')) torso.push(slab(0.045, 0.66, 0.02, 0, 0.33, 0.131, leather, 0.72), box(0.17, 0.15, 0.08, -0.2, -0.06, 0.04, leather), box(0.18, 0.03, 0.09, -0.2, 0.02, 0.04, shade(leather, 0.8)));
-  if (has('bag')) torso.push(box(0.24, 0.17, 0.1, 0.27, -0.28, 0.0, dark), box(0.26, 0.03, 0.11, 0.27, -0.19, 0.0, shade(dark, 1.2)), box(0.03, 0.05, 0.04, 0.27, -0.16, 0.04, brass));
-  if (has('flask')) torso.push(box(0.06, 0.14, 0.04, -0.2, -0.05, 0.1, steel), box(0.03, 0.03, 0.03, -0.2, 0.04, 0.1, brass));
-  if (has('staff')) torso.push(box(0.04, 1.5, 0.04, 0.34, -0.2, 0.1, shade(BASE.bone, 0.9)), box(0.1, 0.08, 0.08, 0.34, 0.58, 0.1, brass));
-  part(f, f.torso, mergeGeometries(torso), 'cloth');
+  const gear: THREE.BufferGeometry[] = [];
+  if (has('satchel')) gear.push(slab(0.045, 0.66, 0.02, 0, 0.33, 0.131, leather, 0.72), box(0.17, 0.15, 0.08, -0.2, -0.06, 0.04, leather), box(0.18, 0.03, 0.09, -0.2, 0.02, 0.04, shade(leather, 0.8)));
+  if (has('bag')) gear.push(box(0.24, 0.17, 0.1, 0.27, -0.28, 0.0, dark), box(0.26, 0.03, 0.11, 0.27, -0.19, 0.0, shade(dark, 1.2)), box(0.03, 0.05, 0.04, 0.27, -0.16, 0.04, brass));
+  if (has('flask')) gear.push(box(0.06, 0.14, 0.04, -0.2, -0.05, 0.1, steel), box(0.03, 0.03, 0.03, -0.2, 0.04, 0.1, brass));
+  if (has('staff')) gear.push(box(0.04, 1.5, 0.04, 0.34, -0.2, 0.1, shade(BASE.bone, 0.9)), box(0.1, 0.08, 0.08, 0.34, 0.58, 0.1, brass));
+  part(f, f.torso, mergeGeometries([...torso, ...gear]), 'cloth');
   const loose: Loose = {};
   const hang = (geo: THREE.BufferGeometry, pivot: readonly [x: number, y: number, z: number]): THREE.Group => { // cloth on a joint of its own, hung from `pivot` (render/personLife.ts sways it; at rest it is where it was built)
     const joint = new THREE.Group();
@@ -202,8 +208,9 @@ export function npcFigure(id: string): Figure {
     for (const x of [-0.05, 0.05]) head.push(box(0.08, 0.008, 0.012, x, 0.18, 0.13, rim), box(0.08, 0.008, 0.012, x, 0.12, 0.13, rim), box(0.008, 0.06, 0.012, x - 0.04, 0.15, 0.13, rim), box(0.008, 0.06, 0.012, x + 0.04, 0.15, 0.13, rim));
     head.push(box(0.03, 0.008, 0.012, 0, 0.165, 0.13, rim), box(0.01, 0.008, 0.12, -0.1, 0.165, 0.07, rim), box(0.01, 0.008, 0.12, 0.1, 0.165, 0.07, rim));
   }
-  if (has('pipe')) head.push(box(0.025, 0.025, 0.12, 0.04, 0.05, 0.17, leather), box(0.05, 0.06, 0.05, 0.04, 0.08, 0.235, dark));
-  part(f, f.head, mergeGeometries(head), 'cloth');
+  const pipe: THREE.BufferGeometry[] = [];
+  if (has('pipe')) pipe.push(box(0.025, 0.025, 0.12, 0.04, 0.05, 0.17, leather), box(0.05, 0.06, 0.05, 0.04, 0.08, 0.235, dark));
+  part(f, f.head, mergeGeometries([...head, ...pipe]), 'cloth');
   loose.eyes = new THREE.Group(); // eyes: the white of them, and the dark of them, on a joint of their own at the eye line, so they can close (figureBlink.ts)
   loose.eyes.position.set(0, 0.15, 0.125);
   f.head.add(loose.eyes);
@@ -229,7 +236,7 @@ export function npcFigure(id: string): Figure {
     part(f, elbow, mergeGeometries(foreArm(sleeve, shirt, shade(shirt, 0.85))), 'cloth');
     part(f, hand, mergeGeometries(fist(glove)), 'cloth');
   }
-  if (has('cane')) part(f, f.handR, mergeGeometries([box(0.03, 0.78, 0.03, 0, -0.4, 0.02, shade(BASE.charcoal, 1.6)), box(0.1, 0.035, 0.04, 0, 0.0, 0.02, brass), box(0.04, 0.05, 0.04, 0, -0.8, 0.02, brass)]), 'wood');
+  if (has('cane')) loose.cane = part(f, f.handR, walkingStick(), 'wood');
 
   // Legs: trousers, boots with a heel and a toecap.
   for (const [leg, knee, foot] of [[f.legR, f.kneeR, f.footR], [f.legL, f.kneeL, f.footL]]) {
@@ -239,7 +246,19 @@ export function npcFigure(id: string): Figure {
     part(f, foot, mergeGeometries(shoe(leather, shade(BASE.charcoal, 0.9))), 'cloth');
   }
   f.loose = loose;
-  skinFigure(f, body, jointsOf(f, { hat: loose.hat?.group, scarf: loose.scarf, shawl: loose.shawl })); // one skin on the joints, the cloth that sways on joints of its own with it; the parts stay, undrawn
+  const skin = skinFigure(f, body, jointsOf(f, { hat: loose.hat?.group, scarf: loose.scarf, shawl: loose.shawl }), undefined, asset);
+  if (skin.fitted) {
+    // These props used to be triangles in the old torso and head. Keep their attachment frames.
+    const carried: THREE.BufferGeometry[] = [];
+    if (has('bag')) loose.bag = hung(f, f.handL, bag(true), 'cloth');
+    if (has('satchel')) carried.push(bag(false));
+    if (has('flask')) carried.push(beltFlask());
+    if (has('staff')) loose.staff = hung(f, f.handL, staff(), 'cloth');
+    if (carried.length) hung(f, f.torso, mergeGeometries(carried), 'cloth');
+    if (who.pipeAt) loose.pipe = hung(f, f.head, mouthPipe(...who.pipeAt), 'cloth');
+    loose.eyes.visible = false; // the new face already has eyes
+    if (look.hat === 'band' && loose.hat) loose.hat.group.visible = false;
+  }
   f.root.scale.set(who.build?.[1] ?? 1, who.build?.[0] ?? 1, who.build?.[1] ?? 1); // each their own height and girth
   const act = ACTS[id] ?? ACTS[npcDef(id)?.figure ?? '']; // (the trader at the lamps leans and smokes as Morgan does)
   if (act) addProps(f, act.kind, SEATED.has(act.kind), act.post); // what they hold, and sit on, while they are at what they do (round 39)

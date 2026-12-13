@@ -22,8 +22,20 @@ export function companionTint(c: Rgb): Rgb {
 
 export function companionFigure(): Figure {
   const f = investigator();
+  if (f.skin?.fitted) {
+    // All three levels share the companion's map. Leave the local investigator's source bytes alone.
+    const texture = (f.skin.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value as THREE.DataTexture;
+    const rgba = new Uint8Array(texture.image.data as Uint8Array);
+    for (let i = 0; i < rgba.length; i += 4) {
+      const col = companionTint([rgba[i] / 255, rgba[i + 1] / 255, rgba[i + 2] / 255]);
+      for (let k = 0; k < 3; k++) rgba[i + k] = Math.round(col[k] * 255);
+    }
+    texture.image.data = rgba;
+    texture.needsUpdate = true;
+  }
   f.root.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
+    if (f.skin?.fitted && o.material === f.skin.mesh.material) return;
     const geo = (o.geometry as THREE.BufferGeometry).clone(); // (the investigator's parts may be shared: playerParts.ts)
     const colour = geo.getAttribute('color') as THREE.BufferAttribute | undefined;
     if (colour) {

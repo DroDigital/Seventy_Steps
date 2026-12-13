@@ -49,6 +49,12 @@ const dashed = (id: string): string => id.replace(/_/g, '-');
 /** The files of a folder whose names match, sorted; none if the folder is not there. */
 const listed = (dir: string, match: RegExp): string[] => (existsSync(dir) ? readdirSync(dir).filter((f) => match.test(f)).sort() : []);
 
+/** Baked figure bodies present for this edition. The Trader always uses Morgan. */
+export function figureAssets(root: string, demo: boolean): string[] {
+  const allowed = new Set<string>(['investigator', ...KEEP.npcs]);
+  return listed(join(root, 'public/people'), /^[a-z]+\.s7m$/).map(file => file.slice(0, -4)).filter(id => !demo || allowed.has(id));
+}
+
 /** The voice clips of the speakers the demo keeps, each for every line among `lines` (the strings a build holds). */
 export function voiceClipsFor(lines: ReadonlySet<string>): Set<string> {
   const clips = new Set<string>();
@@ -74,6 +80,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     'voice/index.json',
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
+    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
     ...KEEP.entities.filter((id) => existsSync(join(pub, MODELS, `${id}.s7m`))).map((id) => `${MODELS}/${id}.s7m`),
   ];
   return { files, voiceIndex };

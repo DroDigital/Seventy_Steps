@@ -11,6 +11,8 @@
  */
 
 import * as THREE from 'three';
+import type { HandPoses } from './figureGrip';
+import { fittedSkin } from './figureModels';
 import { attachBones } from './figureBones';
 import { HUMAN_BLENDS, type JointBlend, type PlacedBlend } from './figureJoints';
 import { madeNames } from './figureSwing';
@@ -20,6 +22,10 @@ import type { TextureKind } from './textures';
 
 /** A figure's skin: its one mesh, the joints that carry it in the order its points name them, and each joint's place at rest, inverted. */
 export interface FigureSkin {
+  fitted?: boolean;
+  grip?: () => void;
+  hands?: HandPoses;
+  release?: number; // signed distance from the investigator’s flask release, in clip frames
   mesh: THREE.Mesh & { skin?: FigureSkin }; // (it names its skin: how a tool finds the figures' skins in a scene, to draw the parts in their place and compare)
   root: THREE.Object3D;
   names: readonly string[]; // the figure's joints, then the two made at each joint that swings (figureJoints.ts)
@@ -35,7 +41,7 @@ export interface FigureSkin {
  * Makes one skinned mesh of `parts` (meshes of the figure's body, each hung on one of `joints` or under it) and hides them. `joints` names
  * the figure's joints; `blends` says which of them bend the skin (those naming a joint the figure has not are left out).
  */
-export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Readonly<Record<string, THREE.Object3D>>, blends: readonly JointBlend[] = HUMAN_BLENDS): FigureSkin {
+export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Readonly<Record<string, THREE.Object3D>>, blends: readonly JointBlend[] = HUMAN_BLENDS, asset?: string): FigureSkin {
   const names = Object.keys(joints);
   const bones = names.map((n) => joints[n]);
   for (const j of blends) if (j.swing && names.includes(j.child) && names.includes(j.parent)) names.push(...madeNames(j.child));
@@ -59,6 +65,9 @@ export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Read
     mesh.visible = false; // a joint's undrawn part now: the skin draws it
     return { geometry: mesh.geometry, toRoot: new THREE.Matrix4().multiplyMatrices(fromWorld, mesh.matrixWorld), bone: bones.indexOf(bone) };
   });
+  const rig = { root: f.root, names, bones, inverseBind: bind.map(m => m.clone().invert()), blends: placed, parts: [...parts] };
+  const fitted = asset && fittedSkin(f, asset, rig);
+  if (fitted) return fitted;
   const data = keptSkin(skinKey(hung, names, placed), () => buildSkinData(hung, placed, bones.length)); // (a figure built again, a person met again: the same points, cut and weighed once)
   const geo = new THREE.BufferGeometry();
   for (const n of ['position', 'normal', 'uv'] as const) geo.setAttribute(n, new THREE.BufferAttribute(data[n], n === 'uv' ? 2 : 3));
@@ -70,7 +79,7 @@ export function skinFigure(f: Figure, parts: readonly THREE.Mesh[], joints: Read
   const mesh: FigureSkin['mesh'] = new THREE.Mesh(geo, material);
   mesh.name = 'skin';
   f.root.add(mesh);
-  const skin: FigureSkin = { mesh, root: f.root, names, bones, inverseBind: bind.map((m) => m.clone().invert()), blends: placed, parts: [...parts], own: data.own };
+  const skin: FigureSkin = { ...rig, mesh, own: data.own };
   mesh.skin = skin;
   attachBones(skin);
   f.skin = skin;

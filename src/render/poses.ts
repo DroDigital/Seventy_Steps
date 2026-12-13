@@ -14,8 +14,11 @@ import { FALL } from '../data/tuning';
 import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
-import { playerMove, playerStride } from './playerPose';
+import { playerMove, playerStride, poseFlash } from './playerPose';
+import { travel } from './playerStep';
+import { restHands } from './figureGrip';
 import { actPose } from './npcActs';
+import { carryBaggage } from './npcContacts';
 import { showProps } from './npcProps';
 import { swing } from './swings';
 import { poseEcho } from './echoPose';
@@ -31,6 +34,8 @@ export interface PoseInput {
   flinch: number; // 1 right after a hit, fading to 0
   rollYaw: number; // roll direction relative to facing
   time: number;
+  travelX?: number; // direction of motion relative to facing during a locked strafe
+  travelZ?: number;
   ground?: Ground; // the lie of the land about the feet (flat when absent)
   kneel?: number; // 0–1: kneeling before an Elder Sign, eased in and out (round 15)
   act?: { kind: ActKind; k: number }; // what a person is doing, and how far into it (0–1: they sit down, take it up; round 39)
@@ -168,7 +173,7 @@ function aim(f: Figure, d: MoveDef, frame: number): void {
   const kick = frame >= s.frame ? 0.45 * Math.exp(-(frame - s.frame) / 3) : 0;
   f.armL.rotation.set(-(Math.PI / 2) * raise - kick, 0, 0, 'YXZ');
   f.torso.rotation.y = -0.25 * raise;
-  if (f.flash) f.flash.visible = frame >= s.frame && frame < s.frame + 2;
+  poseFlash(f, frame - s.frame);
 }
 
 function reel(f: Figure, t: number, k: number): void {
@@ -344,6 +349,9 @@ function thrash(f: Figure, t: number, held: number): void {
 
 export function pose(f: Figure, p: PoseInput): void {
   rest(f);
+  restHands(f);
+  if (f.skin) f.skin.release = undefined;
+  if (f.loose && (!p.act || p.move !== null && p.def)) showProps(f, false);
   if (f.rig === 'prop') {
     poseGroundPickup(f, p.time);
     return;
@@ -365,6 +373,7 @@ export function pose(f: Figure, p: PoseInput): void {
   if (!d || p.move === null) {
     clipped = mine && playerStride(f, player);
     if (!clipped) stride(f, p.speed, p.stride, p.time, p.guard);
+    if (clipped) travel(f, p.speed, p.stride, p.ground, p.travelX, p.travelZ);
     if (p.kneel) kneel(f, p.kneel, mine ? player.weapon : '');
     kneeling = clipped && !!p.kneel;
     if (p.act) {
@@ -372,7 +381,9 @@ export function pose(f: Figure, p: PoseInput): void {
       showProps(f, p.act.k > 0.02);
     }
   }
-  else if (mine && (clipped = playerMove(f, player))) { /* a clip made for this move */ }
+  else if (mine && (clipped = playerMove(f, player))) {
+    if (d.walk) travel(f, p.speed, p.stride, p.ground, p.travelX, p.travelZ);
+  }
   else if (p.move === 'death') fall(f, p.frame);
   else if (p.move === 'stagger' || p.move === 'guardBreak') reel(f, p.frame / d.frames, p.move === 'guardBreak' ? 1.6 : 1);
   else if (p.move === 'parried') recoil(f, p.frame);
@@ -394,5 +405,13 @@ export function pose(f: Figure, p: PoseInput): void {
     f.head.rotation.x -= 0.25 * p.flinch;
   }
   if (kneeling) settleKneeling(f, p.ground, p.kneel!); // (a move in the hands of the clip keeps its own feet, kneel or none)
-  else settle(f, p.ground, !clipped); // a clip keeps its own feet
+  else if (!clipped || !p.speed || (p.move && !d?.walk)) {
+    // Account for the hips moving behind the feet as a person sits or leans.
+    const ground = p.ground, z = f.body.position.z;
+    settle(f, p.act && ground && z ? (x, dz) => ground(x, dz + z) : ground, !clipped);
+  }
+  if (f.loose) {
+    const k = p.act && (!p.move || !d) && p.act.k > 0.02 ? ease(p.act.k) : 0;
+    carryBaggage(f, p.time, p.stride, p.speed, k, p.ground);
+  }
 }
