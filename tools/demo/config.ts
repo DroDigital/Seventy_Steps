@@ -11,6 +11,7 @@
 
 import type { BuildEnvironmentOptions, UserConfig } from 'vite';
 import type { PruneRule } from './prune.ts';
+import { figureAssets } from './assets.ts';
 import { demoStrip, editionMarker } from './vitePlugin.ts';
 
 export const DEMO_BUILD: BuildEnvironmentOptions = {
@@ -26,7 +27,7 @@ export const DEMO_BUILD: BuildEnvironmentOptions = {
 export function viteConfig(mode: string, version: string, rules?: readonly PruneRule[]): UserConfig {
   const demo = mode === 'demo';
   return {
-    define: { __APP_VERSION__: JSON.stringify(version), __DEMO__: JSON.stringify(demo) },
+    define: { __FIGURE_ASSETS__: JSON.stringify(figureAssets(process.cwd(), demo)), __APP_VERSION__: JSON.stringify(version), __DEMO__: JSON.stringify(demo) },
     plugins: [editionMarker(demo), ...(demo ? [demoStrip(rules)] : [])],
     ...(demo ? { build: DEMO_BUILD } : {}),
   };

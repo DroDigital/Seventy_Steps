@@ -14,7 +14,8 @@ import { FALL } from '../data/tuning';
 import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
-import { playerMove, playerStride } from './playerPose';
+import { playerMove, playerStride, poseFlash } from './playerPose';
+import { restHands } from './figureGrip';
 import { actPose } from './npcActs';
 import { showProps } from './npcProps';
 import { swing } from './swings';
@@ -168,7 +169,7 @@ function aim(f: Figure, d: MoveDef, frame: number): void {
   const kick = frame >= s.frame ? 0.45 * Math.exp(-(frame - s.frame) / 3) : 0;
   f.armL.rotation.set(-(Math.PI / 2) * raise - kick, 0, 0, 'YXZ');
   f.torso.rotation.y = -0.25 * raise;
-  if (f.flash) f.flash.visible = frame >= s.frame && frame < s.frame + 2;
+  poseFlash(f, frame - s.frame);
 }
 
 function reel(f: Figure, t: number, k: number): void {
@@ -344,6 +345,9 @@ function thrash(f: Figure, t: number, held: number): void {
 
 export function pose(f: Figure, p: PoseInput): void {
   rest(f);
+  restHands(f);
+  if (f.skin) f.skin.release = undefined;
+  if (f.loose && (!p.act || p.move !== null && p.def)) showProps(f, false);
   if (f.rig === 'prop') {
     poseGroundPickup(f, p.time);
     return;

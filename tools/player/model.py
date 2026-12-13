@@ -3,12 +3,10 @@ the group that decides when it is shown (`body` always; `arm:<id>` the weapon in
 takes up for a move). Written to a .blend by build_blend.py; the game reads it back from there (bake_player.py), so a part edited in Blender stays edited.
 """
 from dataclasses import dataclass
-import numpy as np
-from kit import Shape, box, merge
+from kit import Shape, merge
 import model_arms as A
 import model_body as B
 import model_gear as G
-from palette import PALE
 
 
 @dataclass
@@ -25,7 +23,7 @@ class Part:
 def parts():
     out = []
     add = lambda *a, **k: out.append(Part(*a, **k))
-    add('torso', 'torso', 'cloth', 'body', merge([*B.torso(), *G.lantern_mount(), *G.holster(), *G.flask_belt(), *B.satchel()]))
+    add('torso', 'torso', 'cloth', 'body', merge([*B.torso(), *G.lantern_mount(), *G.holster(), *G.oil_loop(), *B.satchel()]))
     add('lantern', 'lantern', 'cloth', 'body', merge(G.lantern()))
     add('head', 'head', 'cloth', 'body', merge(B.head()).move(0, 0.025, 0))  # the head sits a little higher on its neck than the old figure's, out of the shoulders
     add('hat', 'head', 'cloth', 'body', merge(B.hat()).move(0, 0.025, 0))
@@ -42,7 +40,7 @@ def parts():
     for wid, (tex, build) in A.WEAPONS.items():
         add(f'arm_{wid}', 'handR', tex, f'arm:{wid}', merge(build()))
     add('gun', 'handL', 'cloth', 'gun', merge(G.revolver()))
-    add('flash', 'handL', 'flesh', 'flash', box(0.16, 0.16, 0.16, 0, 0, 0, np.array(PALE) * 0 + np.array([0.85, 0.82, 0.72])), emissive=1.0, at=(0, -0.32, 0.03))
+    add('flash', 'handL', 'flesh', 'flash', merge(G.flash()), emissive=1.0, at=(0, -0.32, 0.03))
     add('holstered', 'torso', 'cloth', 'holstered', merge(G.holstered_grip()))
     add('flame', 'lantern', 'cloth', 'flame', merge(G.flame()), emissive=1.0, at=(0.0, G.FLAME_Y, 0.0))
     for pid, build in (('flask', G.oil_flask), ('laudanum', G.laudanum_bottle), ('syringe', G.syringe), ('powder', G.powder_packet), ('match', G.match), ('book', G.book)):

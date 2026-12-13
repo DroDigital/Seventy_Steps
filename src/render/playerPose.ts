@@ -86,6 +86,34 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   return true;
 }
 
+// The new face sits a little farther back in the hat. Keep the original swallowing
+// and wrist tracks. Pivot the bottle about the label and bring its open rim to the lips.
+function presentBottle(f:Figure, t:number) {
+  const bottle = f.props!.laudanum;
+  const palm = new THREE.Vector3(0,-.055,.035);
+  const lip = f.handL.worldToLocal(f.head.localToWorld(new THREE.Vector3(0,.13,.09)));
+  const weight = THREE.MathUtils.smoothstep(t,6,10)*(1-THREE.MathUtils.smoothstep(t,28,32));
+  const axis = lip.clone().sub(palm).normalize();
+  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),axis);
+  bottle.rotation.set(.79,0,0);
+  bottle.quaternion.slerp(turn,weight);
+  const label = new THREE.Vector3(0,-.145,.02).applyQuaternion(bottle.quaternion);
+  const rim = new THREE.Vector3(0,-.03,.02).applyQuaternion(bottle.quaternion);
+  bottle.position.copy(palm).sub(label).lerp(lip.sub(rim),weight);
+}
+
+/** Only change the luminous mesh. Effects and the camera read the original marker. */
+export function poseFlash(f: Figure, age: number): void {
+  if (!f.flash) return;
+  f.flash.visible = age >= 0 && age < 2;
+  const light = f.flash.children[0];
+  const fade = THREE.MathUtils.clamp(age / 1.65, 0, 1);
+  const length = 1 - 0.73 * fade;
+  light.scale.set(1 - 0.46 * fade, length, 1 - 0.46 * fade);
+  light.rotation.y = 0.58 * fade;
+  light.position.y = 0.021 * (1 - length);
+}
+
 /** The figure in the middle of a move, from its clip. Returns false if there is none. */
 export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (!p.move || !p.def) return false;
@@ -100,6 +128,8 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw);
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
   held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
-  if (f.flash && p.def.shot) f.flash.visible = p.frame >= p.def.shot.frame && p.frame < p.def.shot.frame + 2; // the muzzle's flash as the shot leaves
+  if (f.skin?.fitted && clip.props.includes('flask') && Number.isFinite(until)) f.skin.release = t-until;
+  if (f.skin?.fitted && clip.props.includes('laudanum')) presentBottle(f,t);
+  if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;
 }

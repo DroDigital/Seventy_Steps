@@ -14,6 +14,7 @@ import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { TextureKind } from './textures';
 import type { WareId } from '../data/wares';
+import { bottle } from './propCraft';
 import { ARMS } from './armsMeshes';
 import { investigator } from './investigator';
 import { companionFigure } from './companionFigure';
@@ -48,6 +49,7 @@ export interface Figure {
   skirt: THREE.Group[]; // coat panels hung at the hips, right then left, swinging with the thighs (poses.ts)
   flash: THREE.Object3D | null; // muzzle flash
   gun?: THREE.Object3D; // the investigator's revolver in the hand, shown only while it is drawn (shot or reload)...
+  beltOil?: THREE.Mesh; // separate from the coat, visible only when carrying oil
   holstered?: THREE.Object3D; // ...and its grip in the holster the rest of the time (actorViews.ts; round 22)
   arms?: Record<string, THREE.Object3D>; // the investigator's weapons in hand, one shown at a time (actorViews.ts); the sword-cane has two, `cane` and `cane_drawn`
   props?: Record<string, THREE.Object3D>; // what the off-hand takes up for a move, shown while it does (flask, laudanum, syringe, powder, match, book; poses.ts)
@@ -71,6 +73,8 @@ export interface Figure {
 
 /** What a person has on a joint of its own (round 83): hung from `group`'s pivot; `k` is how freely a hat sits; `wares`, what a merchant shows while any is left. */
 export interface Loose {
+  cane?: THREE.Object3D;
+  pipe?: THREE.Object3D;
   hat?: { group: THREE.Group; k: number };
   shawl?: THREE.Group;
   scarf?: THREE.Group;
@@ -205,8 +209,7 @@ function vial(): Figure {
   const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
   const stone = shade(BASE.seaGrey, 1.5);
   part(f, f.body, mergeGeometries([box(0.4, 0.8, 0.4, 0, 0.4, 0, stone), box(0.52, 0.08, 0.52, 0, 0.84, 0, stone)]), 'stone');
-  const glass = ANOMALY.green;
-  part(f, f.body, mergeGeometries([cylinder(0.07, 0.09, 0.2, 1.0, glass), cylinder(0.025, 0.03, 0.1, 1.15, shade(BASE.bone, 1.2))]), 'cloth', 0.95);
+  part(f, f.body, bottle(ANOMALY.green).rotateX(-Math.PI/2).scale(2.1,1.17,2.1).translate(0,.854,0), 'cloth', 0.95);
   return f;
 }
 

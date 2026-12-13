@@ -29,7 +29,7 @@ import type { CreatureModel } from './modelFormat';
 import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Pose, type PoseScratch } from './modelPose';
-import { MODELS, showsModel } from './modelSwitch';
+import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { hasVeils, isForm } from './formRibbons';
@@ -43,7 +43,7 @@ import type { Blood } from '../blood';
 
 const CAPACITY = 24; // creatures of one model and skin drawn at once
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
-export const MODEL_LOD = [14, 30] as const; // metres from the eye at which the lighter levels of detail take over
+export { MODEL_LOD };
 const GONE_FROM = 0.5; // the share of its death at which a fallen body begins to go, texel by texel
 
 export interface ModelDraw {

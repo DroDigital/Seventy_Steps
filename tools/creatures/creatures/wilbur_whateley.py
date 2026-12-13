@@ -186,22 +186,8 @@ def _closed(P, T):
     """The body made again on a fine grid of voxels (Blender's remesh), only its one great piece kept: Tripo made his crinkly hair, his
     beard and his ears with loops fused through them (the mesh's genus 22, 16 of them in the head), and a chart with a handle never lies
     flat (the unwrap cut his head into two thousand slivers); at 6 mm the shape is kept far finer than his 14,000 triangles keep it."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-    from mesh_ops import _apply, _drop, _object
-    obj = _object(P, T)
-    m = obj.modifiers.new('voxels', 'REMESH')
-    m.mode, m.voxel_size = 'VOXEL', VOXEL
-    _apply(obj, m)
-    _apply(obj, obj.modifiers.new('tri', 'TRIANGULATE'))
-    P2 = np.array([v.co[:] for v in obj.data.vertices])
-    T2 = np.array([p.vertices[:] for p in obj.data.polygons])
-    _drop(obj)
-    e = np.concatenate([T2[:, [0, 1]], T2[:, [1, 2]]])
-    label = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P2), len(P2))), directed=False)[1]
-    keep = label[T2[:, 0]] == np.bincount(label[T2[:, 0]]).argmax()
-    used, local = np.unique(T2[keep], return_inverse=True)
-    return P2[used], local.reshape(-1, 3)
+    from mesh_close import largest_closed
+    return largest_closed(P, T, VOXEL)
 
 
 def body():

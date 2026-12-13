@@ -7,6 +7,7 @@
 
 import { SEATED, type ActKind } from '../data/npcActs';
 import { TIMING as T } from '../data/actBeats';
+import { contactPose } from './npcContacts';
 import type { Figure } from './figures';
 
 type Joint = Figure['legR'];
@@ -221,6 +222,7 @@ const ACTS: Readonly<Record<ActKind, Act>> = {
 export function actPose(f: Figure, kind: ActKind, k: number, t: number): void {
   const e = ease(k);
   ACTS[kind](f, e, t);
+  contactPose(f, kind, e, t, pulse);
 }
 
 export const actSits = (kind: ActKind): boolean => SEATED.has(kind);

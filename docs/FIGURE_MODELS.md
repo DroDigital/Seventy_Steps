@@ -1,0 +1,82 @@
+# Investigator and townspeople
+
+The game loads fifteen textured Tripo Studio bodies. The Trader by the Lamps shares Morgan’s body and smoking idle. The co-op companion uses a separate tint of the investigator. Each character keeps the game’s original joint positions, build scale and animation clock.
+
+![Fifteen fitted actors in the game renderer](figure_models/cast.webp)
+
+## Cast and reference sheets
+
+The links give the literary passages, design choices, body prompts, Studio IDs and shipped files. The fourth column counts the near body, props, visible stock and furniture during the act. Peaslee’s count includes the moving page. The investigator’s count includes the lantern cage, belt equipment and a stocked oil flask in the original body budget. His separately drawn equipment depends on the clip.
+
+| Character | Selected take | Body triangles near / middle / far | With equipment | Idle and contact work |
+| --- | ---: | ---: | ---: | --- |
+| [Investigator](figure_models/investigator.md) | 1 | 8,096 / 4,096 / 1,796 | 9,912 | Original glove meshes, separate grips for different items, bottle rim follows lips, fingers release the flask at the clip cue |
+| [Wingate Peaslee](figure_models/peaslee.md) | 2 | 5,346 / 2,646 / 1,196 | 8,976 | Right hand supports the bound book, left follows the turning leaf. Upholstered armchair, side table, stacked books, cup and saucer |
+| [Walter Gilman](figure_models/gilman.md) | 2 | 7,196 / 3,496 / 1,596 | 8,328 | Replacement without the unwanted loops. Pen traces the notebook, lifts during his pause and returns to the page |
+| [Francis Morgan](figure_models/morgan.md) | 2 | 7,196 / 3,496 / 1,596 | 8,542 | Pipe reaches lips on the draw. Ember and smoke follow the bowl. Crossed off hand, doctor’s bag and stock |
+| [Kuranes](figure_models/kuranes.md) | 2 | 7,196 / 3,496 / 1,596 | 7,638 | Hands meet behind the robe around the ringed staff while his gaze wanders |
+| [Zadok Allen](figure_models/zadok.md) | 2 | 7,196 / 3,496 / 1,596 | 8,786 | Uncorked bottle tilts toward his beard. Mouth pipe put away during the drink, flask at the belt |
+| [Albert Wilmarth](figure_models/wilmarth.md) | 2 | 7,196 / 3,496 / 1,596 | 8,556 | Seated pipe draw and return, free hand rests on the knee, satchel over the coat |
+| [Marinus Willett](figure_models/willett.md) | 2 | 7,196 / 3,496 / 1,596 | 8,326 | Watch turns from an inspection to his ear. The other hand meets the bag handle |
+| [Curtis Whateley](figure_models/curtis.md) | 2 | 7,196 / 3,496 / 1,596 | 8,946 | Hand follows the wood on each stroke and separates during the original pause. Stump and pipe |
+| [William Dyer](figure_models/dyer.md) | 2 | 7,196 / 3,496 / 1,596 | 8,936 | Both hands support the rolled chart. The left lowers it while the right gestures |
+| [Nathaniel Wingate Peaslee](figure_models/nathaniel.md) | 2 | 7,196 / 3,496 / 1,596 | 7,522 | Hands stack over the planted cane and follow its tap |
+| [Pánfilo de Zamacona](figure_models/zamacona.md) | 2 | 7,196 / 3,496 / 1,596 | 8,054 | Cloth follows the lap prop, the other hand steadies it |
+| [Gustaf Johansen](figure_models/johansen.md) | 1 | 7,196 / 3,496 / 1,596 | 8,448 | Line spans the moving hands and returns to the coil in his lap |
+| [Henry Wentworth Akeley](figure_models/akeley.md) | 2 | 7,196 / 3,496 / 1,596 | 8,448 | Cane rests at an angle from his seat, hands stay low through the sudden head turns |
+| [Randolph Carter](figure_models/carter.md) | 4 | 7,196 / 3,496 / 1,596 | 8,302 | Left hand turns and lowers the silver key. The cane stays planted at his right |
+
+## Review in motion
+
+With the Vite development server running, visit `/tools/people/review.html?live`. Choose the person, the action for the investigator, speed and camera. Toggle **Carry lamp oil** to inspect the loaded or empty belt. Drag to orbit, scroll to zoom, or pause and scrub time. The tool calls the same pose, skinning, shading and equipment code as the game under neutral light. It isolates the figure from terrain, other actors, camera effects and combat reactions.
+
+- [Investigator actions](figure_models/moves.webp) and [left glove close-ups](figure_models/gloves.webp)
+- [Holster and flash](figure_models/belt.webp) with frames 6 through 9 of the investigator’s shot
+- [Reading, writing, smoking and drinking](figure_models/reading.webp)
+- [Pipe, watch, survey chart and key](figure_models/town.webp)
+- [Line, polishing cloth, whittling and seated cane](figure_models/sit.webp)
+- [Side views of the canes and staff](figure_models/sticks.webp)
+- [Lamp oil and the empty belt loop](figure_models/oil.webp)
+
+![Equipment in the figure renderer](figure_models/kit.webp)
+
+## Production
+
+This pass targets the GitHub 3D model branch `claude/adversaries-3d-models-5p44dj` at `445804c3`. The investigator’s previous 9,916 body triangles serve as the budget for his body, lantern and belt equipment. The visible handheld mesh varies by clip. With oil, the default loadout adds 540 triangles for a visible total of 10,452. An empty oil loop saves 166 triangles. Each NPC stays under the project’s 9,000 triangle limit including active props.
+
+[Studio sources](../tools/people/sources.json) records the version, prompt variants, generation and export tasks, selected models and SHA-256 checksums. There were 31 generations across 15 characters. The investigator had one retry and Carter had three. Johansen used his first take. The others had one retry each. Carter’s earlier outputs had multiple figures, difficult arm orientation or open hands. The first investigator was retained for his appearance. All use textured HD text-to-model with a 150,000-face source limit. Tripo supplied no skeleton or clips. The equipment is built locally from the game’s geometry tools.
+
+[The baker](../tools/people/bake.py) remeshes at 6 mm and keeps the largest component with [Wilbur’s shared procedure](../tools/creatures/mesh_close.py). It reduces the T pose locally, protecting faces and hands. The UV layout uses `DENSITY` of 1.8 on heads and 1.55 on hands and fingers. Each body shares one paletted 512 × 512 page across all three levels. The original source surface supplies colour before the arms come down. The renderer changes levels at 14 and 30 metres. The fifteen bodies total about 9.2 MiB. The demo ships only the investigator, Peaslee, Gilman and Morgan. Missing or incompatible files fall back to the original procedural figures.
+
+[Hand weights](../tools/people/hands.py) add 17 joints on each side. Each forearm has a twist joint, the hand has a palm joint, the thumb has a base and two further joints, and the four fingers each have three. [The runtime](../src/render/figureGrip.ts) applies these over the original hierarchy. All 34 additions influence vertices in the near mesh. Distant levels share the rig with fewer vertices. Fitted NPCs use individual grip landmarks in their wrist frames. [Idle corrections](../src/render/npcContacts.ts) use fixed arm lengths to meet targets in chest, face, lap and ground coordinates. [Original act beats](../src/data/actBeats.ts) drive timing. The investigator retains the original clip data and gameplay joints. His coat tails overlap below the belt and use the existing skirt joints. The holster has a recessed lining, saddle stitching and a brass stud. The grip disappears when the hand prop is visible. The flash contracts across frames 7 and 8. Only its mesh changes, keeping the smoke and effects marker fixed in the wrist frame.
+
+The game has an oil count per pilot and no separate oil slot. A stocked pilot shows one olive glass flask in the belt loop. Starting a throw spends one unit, hides the belt flask and presents the hand prop. The hand releases it on frame 17 even when stock is now zero. A spare appears on the belt after the action. The pickup and flight renderers reuse the bottle geometry. The review tool can inspect a throw independently of the inventory toggle.
+
+## Rebuilding
+
+The shipped `.s7m` files are sufficient to play. To rebuild, install the repository dependencies and use the creature tools’ Blender, NumPy, SciPy and Pillow environment. The build used Blender 4.3.2. Put each original Studio GLB under `tools/people/build/<selected>.glb` using the selected stem in the source registry. That directory is ignored. The baker verifies each checksum before processing it.
+
+```sh
+node tools/people/plan.mjs --all
+node tools/people/export_bind.mjs
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 blender -b --factory-startup --threads 2 --python-exit-code 1 --python tools/people/bake.py --
+```
+
+Append character IDs after `--` to bake a subset. The plan command prints requests offline. It makes no calls and spends no credits. The original exports stay with the authoring workspace and Studio account.
+
+For the investigator’s equipment, preserve the original clips when rebuilding the pack.
+
+```sh
+node tools/player/export_data.mjs
+OPENBLAS_NUM_THREADS=1 blender -b --factory-startup --threads 2 --python-exit-code 1 --python tools/player/build_blend.py --python tools/player/bake_player.py -- --no-clips
+```
+
+## Verification and remaining limitations
+
+[Figure tests](../tests/figureModels.test.ts) exercise the poses against the fallback skeleton, check original pivots and heights, verify all page and triangle limits, and check the new finger influences. The idle sweep samples at 60 Hz through entry, 24 seconds of the act and exit. It checks arm continuity, hand geometry at selected beats, equipment visibility and specific contact points. The demo has its own file checks.
+
+- Tripo fused adjoining fingers in several hands. The new joints bend the shared surface. The hands cannot spread into five fully separated digits everywhere, especially at the two lower levels. Small gaps or penetrations remain possible at narrow props, glove seams and the turning leaf.
+- The coat is skinned. There is no collision simulation for cuffs, long hems, bags or furniture. Deep bends and seated poses can crease or overlap. Cane floor contacts use the actor’s local ground plane, so steep terrain can still expose a gap.
+- The NPC blink is a small shader effect around measured eye positions. It approximates eyelid motion.
+- The Archive’s full page for *The Mound* returned an error. Wikisource and Project Gutenberg did not yield a complete replacement. Zamacona’s sheet uses the indexed Archive excerpt. His face remains provisional.
+- The pose sweep verifies timing and sampled geometry. The proof images show representative moments. Complete visual clearance for every camera, transition and terrain combination remains unverified.

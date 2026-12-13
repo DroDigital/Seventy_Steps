@@ -8,6 +8,8 @@
 
 import type { ModelRecipe } from '../../data/schema';
 
+export const MODEL_LOD = [14, 30] as const; // metres from the eye for creatures and people
+
 export type ModelFilter = 'nearest' | 'bilinear';
 
 export const MODELS: { on: boolean; all: boolean; filter: ModelFilter; detail: number; shadows: boolean; dual: number; volumes: boolean; whole: boolean } = {

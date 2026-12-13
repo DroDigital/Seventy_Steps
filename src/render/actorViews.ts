@@ -16,6 +16,7 @@ import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { buildFigure, type Figure } from './figures';
+import { showCarriedOil } from './investigator';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
 import { edgeOf } from './swingTrails';
 import type { ActKind } from '../data/npcActs';
@@ -223,6 +224,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown;
     }
     if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what the off-hand takes up
+    if (pilot) showCarriedOil(f, pilot.oil, move === 'throw');
     if (f.gun && pilot) {
       const drawn = f.held ? f.held.props.includes('gun') : move === 'shoot' || move === 'reload'; // (his clips say when: playerPose.ts) the revolver comes out of its holster for a shot or a reload, and goes back (round 22)
       f.gun.visible = drawn;

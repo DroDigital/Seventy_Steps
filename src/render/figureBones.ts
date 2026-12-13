@@ -1,6 +1,6 @@
 /**
  * Where a skinned figure's joints are, for its vertex stage (2026-12-06, Phase 6c, render/figureSkin.ts): a small float texture of the
- * figure's own, laid out as a creature's row is (shaders/skin.ts: sixteen texels of state, unused here, then two texels a joint: its turn,
+ * figure's own, laid out as a creature's row is (shaders/skin.ts: SKIN_HEADER texels of state, unused here, then two texels a joint: its turn,
  * and where it carries the figure's origin), so the creatures' blend of dual quaternions reads it as it is. It is written as the mesh is
  * about to be drawn, which is after every poser of the frame (the pose, its easing, the gait, a blow's rock, a mount's seat, the life of a
  * person) and after the scene has placed every joint: each joint from the figure's root, times its rest pose inverted. The root's own place
@@ -22,6 +22,7 @@ const m = new THREE.Matrix4();
 
 /** The joints' places now into `out` (eight floats a joint, from the first: figureSkinMath.ts). The joints' world matrices must be current. Whether anything changed. */
 export function writeBones(skin: FigureSkin, out: Float32Array): boolean {
+  skin.grip?.();
   fromWorld.copy(skin.root.matrixWorld).invert();
   let changed = false;
   for (let i = 0; i < skin.bones.length; i++) {
