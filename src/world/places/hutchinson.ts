@@ -82,6 +82,7 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
   const tall = 12.31 * ts + CRAG + 8; // the watch tower's point: it rises out of the donjon's back corner
   c.add('cs_temple_tower', ta, tc, { ...stone, keep: 0.2, s: ts, y: CRAG + 8, face: 'front' });
   c.add('px_rod', ta, tc, { y: tall - 0.2, height: 9 });
+  for (const cc of [-6.5, 6.5]) c.built('hut_window', kf + 0.05, cc, { face: 'front', y: CRAG + 7.5, s: 1.3 }); // the donjon's windows on the ward, lit "not always of the same colour" (high on its face: no collider)
   rods.push({ ...c.put(ta, tc), y: c.s.y + tall - 0.2 + 9 });
 
   // the stair up the rock to the donjon's door (a block within it: a body does not walk into its steps), a brazier either side of its foot

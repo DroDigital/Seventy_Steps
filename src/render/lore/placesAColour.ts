@@ -123,7 +123,7 @@ export function colShaft(p: Prop): Piece[] {
     const t = pos.getY(i) + 0.5; // 0 at the mouth, 1 at the top
     const y = 0.04 + (h - 0.04) * t * t; // from the well's own floor (it stands on it); rows close together low down, where it is seen from near
     const a = Math.atan2(pos.getX(i), pos.getZ(i));
-    const r = (1.05 * Math.exp(-y / 1.3) + 0.42 * (1 - t) + 0.03) * (1 + 0.16 * Math.sin(a * 3 + y * 1.7) * (1 - t));
+    const r = (0.9 * Math.exp(-y / 2) + 1.1 * (1 - t) + 0.15) * (1 + 0.16 * Math.sin(a * 3 + y * 1.7) * (1 - t)); // broad enough to be seen over the dam from the road
     pos.setXYZ(i, Math.sin(a) * r, y, Math.cos(a) * r);
     const band = 0.5 + 0.5 * Math.sin(a * 2 + y * 0.55 + 2.2 * Math.sin(y * 0.23));
     const vein = Math.pow(0.5 + 0.5 * Math.sin(a * 5 - y * 1.3), 6);
@@ -133,7 +133,7 @@ export function colShaft(p: Prop): Piece[] {
   sheath.setAttribute('color', new THREE.BufferAttribute(col, 3));
   sheath.computeVertexNormals();
   // and its heart: a thread of it, bright, turning
-  const core = tint(new THREE.CylinderGeometry(0.02, 0.2, h * 0.7, 6, 8, true).translate(0, 0.4 + h * 0.35, 0), PALE);
+  const core = tint(new THREE.CylinderGeometry(0.1, 0.38, h * 0.95, 7, 10, true).translate(0, 0.4 + h * 0.475, 0), PALE);
   // the glow lying in the mouth
   const mouth = tint(new THREE.CircleGeometry(2.2, 14).rotateX(-Math.PI / 2).translate(0, 0.42, 0), scaleRgb(COLOUR, 0.85));
   return [
@@ -167,7 +167,7 @@ export function colStone(p: Prop): Piece[] {
   // flakes knocked off it, lying about
   for (let i = 0; i < 6; i++) { const a = i * 1.1 + rng(); halves.push(lump(0.08 + 0.08 * rng(), 0.06, rng, BROWN, GLOSS, 0.5, { rough: 0.5, seg: 6, rows: 4 }).translate(Math.cos(a) * w * 0.95, 0, Math.sin(a) * w * 0.8)); }
   // the globules in the break: one great one and three small, turning slowly where they sit
-  const globes = [ball(h * 0.24, 0, h * 0.36, 0, COLOUR, 1, 1.1, 0.9, 12), ball(h * 0.08, 0.05, h * 0.66, 0.12, PALE, 1, 1, 1, 8), ball(h * 0.07, -0.04, h * 0.12, -0.14, DEEP, 1, 1, 1, 8), ball(h * 0.05, 0.02, h * 0.52, -0.2, COLOUR, 1, 1, 1, 8)];
+  const globes = [ball(h * 0.17, 0, h * 0.4, 0, COLOUR, 1, 1.1, 0.9, 12), ball(h * 0.08, 0.05, h * 0.66, 0.12, PALE, 1, 1, 1, 8), ball(h * 0.07, -0.04, h * 0.12, -0.14, DEEP, 1, 1, 1, 8), ball(h * 0.05, 0.02, h * 0.52, -0.2, COLOUR, 1, 1, 1, 8)];
   return [
     { mat: 'rock', geo: still(halves) },
     { mat: 'glow', geo: live(globes, { pivot: [0, h * 0.36, 0], axis: [0.2, 1, 0.1], spin: 0.25 }), light: 'sigil', at: [0, h * 0.5, 0], halo: 0.9, haloGain: 0.55 },

@@ -8,7 +8,7 @@
 
 import { bmBook, bmCauldron, bmPyre } from './placesABlack';
 import { colRidge, colShaft, colStone, colTree } from './placesAColour';
-import { hutLamp, hutSarcophagus, hutWheel } from './placesAHutch';
+import { hutLamp, hutSarcophagus, hutWheel, hutWindow } from './placesAHutch';
 import { ornGallows, ornRack, ornSlate } from './placesAOrne';
 import type { ShapeFn } from './types';
 
@@ -16,5 +16,5 @@ export const SHAPES: Readonly<Record<string, ShapeFn>> = {
   col_tree: colTree, col_shaft: colShaft, col_stone: colStone, col_ridge: colRidge,
   bm_pyre: bmPyre, bm_book: bmBook, bm_cauldron: bmCauldron,
   orn_slate: ornSlate, orn_rack: ornRack, orn_gallows: ornGallows,
-  hut_sarc: hutSarcophagus, hut_wheel: hutWheel, hut_lamp: hutLamp,
+  hut_sarc: hutSarcophagus, hut_wheel: hutWheel, hut_lamp: hutLamp, hut_window: hutWindow,
 };

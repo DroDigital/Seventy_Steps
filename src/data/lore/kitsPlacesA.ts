@@ -19,4 +19,5 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   hut_sarc: { w: 1.7, d: 0.8, h: 1.75 }, // the Sarcophagus of the Five Sphinxes
   hut_wheel: { w: 4.2, d: 1.6, h: 6.6 }, // the treadwheel over the shaft, turning of itself
   hut_lamp: { w: 0.4, d: 0.4, h: 2.3, round: true }, // the lamp of coloured glass that turns as it burns
+  hut_window: { w: 0.9, d: 0.35, h: 3.4, walk: true }, // a donjon window lit from within in a colour that changes (high on a wall: no collider)
 };

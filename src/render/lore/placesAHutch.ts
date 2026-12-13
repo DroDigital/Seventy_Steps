@@ -164,3 +164,45 @@ export function hutLamp(p: Prop): Piece[] {
     { mat: 'glow', light: 'sigil', at: [0, (y0 + y1) / 2, 0], halo: 1.1, haloGain: 0.6 },
   ];
 }
+
+/**
+ * A window of the donjon lit from within, set proud of its face as an oriel (its back at z = 0, on the wall): a frame of dressed stone
+ * with a pointed head, a mullion and a grate of iron, and behind the grate the lamp's drum of six coloured panes turning, so the window
+ * is violet, then green, then amber: "lights seen from his windows not always of the same colour". `p.w` half its breadth, `p.h` its height.
+ */
+export function hutWindow(p: Prop): Piece[] {
+  const [w, d, h] = [p.w, p.d, p.h];
+  const c = p.set?.tint ? mixRgb([0.36, 0.33, 0.32], p.set.tint, 0.4) : ([0.36, 0.33, 0.32] as Rgb);
+  const stone: THREE.BufferGeometry[] = [];
+  const iron: THREE.BufferGeometry[] = [];
+  const t = 0.18; // the frame's breadth
+  const z = d; // its face
+  stone.push(bx(w * 2 + 0.3, 0.25, d * 2, 0, 0.125, 0, scaleRgb(c, 0.85))); // the sill
+  stone.push(bx(w * 2 + 0.1, 0.3, d * 1.4, 0, -0.15, d * 0.3, scaleRgb(c, 0.7))); // the corbel under it
+  const body = h * 0.72; // the straight jambs; the head above them
+  for (const e of [-1, 1]) stone.push(bx(t, body, d * 2, e * (w - t / 2), 0.25 + body / 2, 0, c));
+  for (let i = 0; i < 6; i++) { // the pointed head: two rows of voussoirs leaning to the apex
+    const k = i / 5;
+    for (const e of [-1, 1]) {
+      const [x, y] = [e * (w - t / 2) * (1 - k * 0.92), 0.25 + body + (h - 0.25 - body) * Math.sin(k * Math.PI / 2)];
+      stone.push(set(bx(t * 1.1, t * 1.3, d * 2, 0, 0, 0, scaleRgb(c, 0.95 + 0.08 * (i % 2))), x, y, 0, 0, 0, -e * k * 1.1));
+    }
+  }
+  stone.push(bx(0.1, body, 0.16, 0, 0.25 + body / 2, z - 0.1, scaleRgb(c, 0.9))); // the mullion
+  for (let i = 1; i < 6; i++) iron.push(bx(w * 2 - t * 2, 0.025, 0.025, 0, 0.25 + (body * i) / 6, z - 0.06, IRON)); // the grate's bars
+  for (const e of [-0.5, 0.5]) iron.push(bx(0.025, body, 0.025, e * (w - t), 0.25 + body / 2, z - 0.06, IRON));
+  stone.push(bx(w * 2 - t * 2 + 0.02, h - 0.3, 0.04, 0, 0.25 + (h - 0.3) / 2, -d + 0.04, [0.04, 0.035, 0.04])); // the dark within, closing its back
+  // the drum of coloured panes, turning behind the grate
+  const r = Math.min(w - t, d * 0.8);
+  const panes: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const g = tint(new THREE.PlaneGeometry(r * 1.1, body * 0.9), HUES[i]!).translate(0, 0, r * 0.9);
+    panes.push(set(g, 0, 0.25 + body / 2, 0, 0, a, 0));
+  }
+  return [
+    ...gather({ stone, metal: iron }),
+    { mat: 'glow', geo: live(panes, { pivot: [0, 0, 0], spin: 0.22 + 0.1 * rnd(p.seed, 1), phase: rnd(p.seed, 2) * 6 }) },
+    { mat: 'glow', light: 'window', at: [0, 0.25 + body / 2, z + 0.2], halo: 1.4, haloGain: 0.7 },
+  ];
+}
