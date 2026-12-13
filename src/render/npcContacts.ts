@@ -312,7 +312,7 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
       if (!cane) break;
       const tap = kind === 'lean' ? 0.018 * pulse(t, ...T.lean.tap) * (0.5 + 0.5 * Math.sin(30 * t)) : 0;
       const seated = kind === 'brood';
-      const center = seated ? v(-0.286, 0.652, 0.328) : kind === 'lean' ? v(-0.046, 0.939 + tap, 0.297) : v(-0.317, 0.888, 0.133);
+      const center = seated ? v(-0.286, 0.652, f.body.position.z + 0.328) : kind === 'lean' ? v(-0.046, 0.939 + tap, 0.297) : v(-0.317, 0.888, 0.133);
       const tilt = seated ? -Math.acos(center.y / 0.825) : 0;
       const length = seated ? 1 : (center.y - tap) / 0.825;
       right(ground(center.clone()), 0.21, along(world, v(1, 0, 0)));

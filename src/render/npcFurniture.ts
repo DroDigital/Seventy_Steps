@@ -185,6 +185,9 @@ export function teaTable(simple: boolean): THREE.BufferGeometry {
   return join(g);
 }
 
+// Travel of the hips behind the supporting boot on a crate or stump.
+export const SEAT_SETBACK = 0.374;
+
 export function seatOf(kind: ActKind): THREE.BufferGeometry {
   if (kind === 'brood' || kind === 'whittle') {
     const g = [

@@ -405,7 +405,11 @@ export function pose(f: Figure, p: PoseInput): void {
     f.head.rotation.x -= 0.25 * p.flinch;
   }
   if (kneeling) settleKneeling(f, p.ground, p.kneel!); // (a move in the hands of the clip keeps its own feet, kneel or none)
-  else if (!clipped || !p.speed || (p.move && !d?.walk)) settle(f, p.ground, !clipped); // a clip keeps its own feet
+  else if (!clipped || !p.speed || (p.move && !d?.walk)) {
+    // Account for the hips moving behind the feet as a person sits or leans.
+    const ground = p.ground, z = f.body.position.z;
+    settle(f, p.act && ground && z ? (x, dz) => ground(x, dz + z) : ground, !clipped);
+  }
   if (f.loose) {
     const k = p.act && (!p.move || !d) && p.act.k > 0.02 ? ease(p.act.k) : 0;
     carryBaggage(f, p.time, p.stride, p.speed, k, p.ground);

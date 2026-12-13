@@ -12,7 +12,7 @@ import { part, type Figure } from './figures';
 import { box } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb as shade, type Rgb } from './palette';
 import { MODEL_LOD } from './models/modelSwitch';
-import { readerChair, seatOf, teaTable } from './npcFurniture';
+import { readerChair, SEAT_SETBACK, seatOf, teaTable } from './npcFurniture';
 import {
   bottle,
   brass,
@@ -248,7 +248,7 @@ export function addProps(f: Figure, kind: ActKind, seated: boolean, post?: Post)
   }
   if (seated) {
     p.seat = part(f, f.root, seatOf(kind), 'wood');
-    p.seat.position.set(0, 0, -0.1);
+    p.seat.position.set(0, 0, -0.1 - SEAT_SETBACK);
     p.seat.visible = false;
   }
   const lap = LAP[kind];

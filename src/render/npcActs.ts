@@ -8,6 +8,7 @@
 import { SEATED, type ActKind } from '../data/npcActs';
 import { TIMING as T } from '../data/actBeats';
 import { contactPose } from './npcContacts';
+import { SEAT_SETBACK } from './npcFurniture';
 import type { Figure } from './figures';
 
 type Joint = Figure['legR'];
@@ -42,16 +43,25 @@ function arms(f: Figure, k: number, [ar, er, yr]: readonly [number, number, numb
 
 /** Solve for a supported foot in front of the hip, retaining some of the
  * incoming gait until the figure has begun to settle. */
-function plant(f: Figure, k: number, side: -1 | 1, distance: number, spread: number) {
+function plant(f: Figure, k: number, side: -1 | 1, distance: number, spread: number, step = 0) {
+  if (!k) return;
   const a = f.thigh, b = f.shin - f.ankle;
-  const vertical = a + b - (f.hip - f.body.position.y);
-  const reach = k * distance;
+  const leg = side < 0 ? f.legR : f.legL;
+  const knee = side < 0 ? f.kneeR : f.kneeL;
+  // Blend the ankle target. Blending the solved angles instead lets the
+  // descending pelvis push the boot into the floor at the start of the act.
+  const pitch = f.body.rotation.x + leg.rotation.x;
+  const incoming = -a * Math.sin(pitch) - b * Math.sin(pitch + knee.rotation.x);
+  const drop = a * Math.cos(pitch) + b * Math.cos(pitch + knee.rotation.x);
+  const gait = 1 - ease(k / 0.18);
+  const floor = a + b - (f.hip - f.body.position.y);
+  const vertical = floor - Math.max(0, floor - drop) * gait - 0.032 * Math.sin(Math.PI * step);
+  const reach = k * distance + 0.088 * step + incoming * gait;
   const cosine = (vertical ** 2 + reach ** 2 - a ** 2 - b ** 2) / (2 * a * b);
   const bend = Math.acos(Math.max(-1, Math.min(1, cosine)));
   const swing = Math.atan2(reach, vertical) + Math.atan2(b * Math.sin(bend), a + b * Math.cos(bend));
-  const blend = ease(k / 0.18);
-  to(side < 0 ? f.legR : f.legL, blend, -swing - f.body.rotation.x, side * k * spread);
-  to(side < 0 ? f.kneeR : f.kneeL, blend, bend);
+  to(leg, 1, -swing - f.body.rotation.x, side * k * spread);
+  to(knee, 1, bend);
 }
 
 /** A habitual stoop belongs above the waist while seated. Otherwise the
@@ -59,8 +69,12 @@ function plant(f: Figure, k: number, side: -1 | 1, distance: number, spread: num
 function sit(f: Figure, k: number, shift = 0): void {
   f.body.position.y -= (f.hip - (f.fixture ? 0.578 : 0.527)) * k;
   f.body.rotation.x -= f.hunch * k;
-  plant(f, k, -1, 0.374 + 0.107 * shift, 0.105 + 0.14 * shift);
-  plant(f, k, 1, 0.462, 0.105);
+  // Peaslee already steps clear of his fixed chair in placeAt. For a crate
+  // or stump the right boot supports the weight while the left steps ahead.
+  if (!f.fixture) f.body.position.z -= SEAT_SETBACK * k;
+  plant(f, k, -1, SEAT_SETBACK + 0.107 * shift, 0.105 + 0.14 * shift);
+  if (f.fixture) plant(f, k, 1, 0.462, 0.105);
+  else plant(f, k, 1, SEAT_SETBACK, 0.105, ease(k / 0.55));
 }
 
 /** The slow rise and fall of breathing, so nobody is a statue. */

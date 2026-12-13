@@ -264,6 +264,29 @@ describe('the shipped people', () => {
     }
   });
 
+  it('keeps the supporting boot clear of the stationary crate or stump through sitting and rising', () => {
+    for (const [id, { kind }] of Object.entries(ACTS)) {
+      if (!SEATED.has(kind) || kind === 'read') continue;
+      const f = fitted.get(id)!;
+      const seat = actProps(f)!.seat!;
+      const bounds = new THREE.Box3().setFromObject(seat);
+      const front = f.root.worldToLocal(bounds.max.clone()).z;
+      const anchor = seat.position.clone();
+      let lift = 0;
+      for (let frame = 0; frame <= 120; frame++) {
+        const k = 1 - Math.abs(1 - frame / 60);
+        pose(f, { ...STILL, time: frame / 60, act: { kind, k } });
+        const r = f.root.worldToLocal(f.footR.getWorldPosition(new THREE.Vector3()));
+        const l = f.root.worldToLocal(f.footL.getWorldPosition(new THREE.Vector3()));
+        expect(seat.position.equals(anchor), id).toBe(true);
+        expect(Math.min(r.z, l.z) - front, id).toBeGreaterThan(0.13);
+        expect(Math.abs(r.z), id).toBeLessThan(0.05);
+        lift = Math.max(lift, l.y - r.y);
+      }
+      expect(lift, id).toBeGreaterThan(0.025);
+    }
+  });
+
   it('keeps the handle or staff in the palm through walking and entry into an act', () => {
     for (const id of ['morgan', TRADERS[0].id, 'willett', 'kuranes', 'akeley', 'carter', 'nathaniel']) {
       const f = fitted.get(id) ?? make(id);

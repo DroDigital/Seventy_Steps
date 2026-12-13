@@ -45,6 +45,10 @@ With the Vite development server running, visit `/tools/people/review.html?live`
 
 A seated character lowers onto the chair, crate or stump while each knee solves for a separate boot position in front of the seat. The stoop on Zadok and Akeley comes from above the waist while seated. Morgan and the Trader plant their boots in front of the post. Their cases and Willett’s hang from the measured left palm. Kuranes carries his staff around the side of the robe to rest behind his back. The right-hand cane grips persist between acts.
 
+The top row shows the previous build at `1b0fef24`. The lower row shows the same moments after the correction. Zadok braces on his right boot, sets his left boot a little farther forward and settles back onto the crate. Morgan lifts the pipe while his left hand carries the case.
+
+![Zadok taking his seat and Morgan holding his case, before and after the corrections](figure_models/contacts.webp)
+
 The ground solver ignores differences below 10 nanometres in ankle height. This keeps roundoff from flipping a forward shin behind the knee when a boot already rests on the floor. The seated test samples Peaslee’s shift for 151 frames and checks both floor contact and the distance his boot moves from one frame to the next.
 
 Peaslee reaches the edge before the leaf lifts and releases it after it settles. Johansen’s coil and Zamacona’s lap prop follow the hands as they sit down. The investigator’s left arm compensates for the difference between the animated grip and the mouth during the swallow. The label stays in the glove, with the rim touching the lips from frame 10 through 28.
