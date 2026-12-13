@@ -81,7 +81,6 @@ export function yigFather(p: Prop): Piece[] {
   const up: THREE.BufferGeometry[] = [part(piv, path.length - 1)];
   for (const s of [-1, 1]) {
     up.push(tint(tileUv(new THREE.BoxGeometry(1.5 * k, 0.34 * k, 1.9 * k).rotateZ(s * -0.32).rotateY(s * 0.25), 1, 1), scaleRgb(base, 1.15)).translate(hx + s * 1.3 * k, hy + 0.78 * k, hz - 0.5 * k)); // the brow's plate over each eye
-    for (let i = 0; i < 4; i++) up.push(tint(tileUv(new THREE.ConeGeometry(0.2 * k, 0.7 * k, 4), 1, 1), scaleRgb(base, 1.05)).translate(s * (0.5 + i * 0.24) * k, hy + (0.95 - i * 0.06) * k, hz - (1.6 + i * 0.55) * k)); // the keeled scales of the crown
   }
   const jaw = curve(([[0, 23.5, 1.9], [0, 22.7, 3.9], [0, 21.9, 5.7], [0, 21.5, 6.9]] as const).map((v) => m(v)), 10);
   up.push(sweep(jaw, (t) => (1.05 - 0.6 * t) * k, { sides: 10, wide: 1.5, tall: 0.42, colour: (_t, a) => scaleRgb(base, Math.abs(a) < 1.2 ? 0.36 : 1.1), tile: 2.4 }));
@@ -91,7 +90,7 @@ export function yigFather(p: Prop): Piece[] {
     fangs.push(tint(tileUv(new THREE.ConeGeometry(0.11 * k, 0.8 * k, 5).rotateX(Math.PI + 0.1), 1, 1), BONE).translate(s * 0.95 * k, 23.45 * k, 5.4 * k));
   }
   const tongue = [-1, 1].flatMap((s) => [blade(m([0, 22.5, 6.3]), m([s * 0.12, 22.1, 8.4]), 0.34 * k, 0.26 * k, [1, 0, 0], [0.42, 0.07, 0.08]), blade(m([s * 0.12, 22.1, 8.4]), m([s * 0.7, 21.7, 9.9]), 0.24 * k, 0.03 * k, [1, 0, 0.3 * s], [0.42, 0.07, 0.08])]);
-  const eyes = [-1, 1].map((s) => ball(0.34 * k, s * 1.72 * k, hy + 0.36 * k, hz - 0.35 * k, glowOf(p), [0.6, 1, 1.25]));
+  const eyes = [-1, 1].map((s) => ball(0.5 * k, s * 1.72 * k, hy + 0.36 * k, hz - 0.35 * k, glowOf(p), [0.6, 1, 1.25]));
   const sway = { pivot: P, axis: [0, 0, 1] as const, swing: 0.055, rate: 0.31, phase: p.seed };
   // the rattle: seven dry buttons on the raised tail
   const [rx, ry, rz] = m(ctrl[0]!);

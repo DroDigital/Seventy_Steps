@@ -77,14 +77,14 @@ export function nugTwin(p: Prop): Piece[] {
     halo.push(tint(tileUv(new THREE.TorusGeometry(3.3, 0.26, 6, 36), 6, 1), HALO).translate(0, ny, nz + 0.1));
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
-      metal.push(tint(tileUv(new THREE.ConeGeometry(0.24, i % 2 ? 1.5 : 2.5, 4).rotateZ(a - Math.PI / 2), 1, 1), gold(0.95)).translate(Math.cos(a) * (3.5 + (i % 2 ? 0.75 : 1.25)), ny + Math.sin(a) * (3.5 + (i % 2 ? 0.75 : 1.25)), nz));
+      halo.push(tint(tileUv(new THREE.ConeGeometry(0.24, i % 2 ? 1.5 : 2.5, 4).rotateZ(a - Math.PI / 2), 1, 1), scaleRgb(HALO, i % 2 ? 0.8 : 1)).translate(Math.cos(a) * (3.5 + (i % 2 ? 0.75 : 1.25)), ny + Math.sin(a) * (3.5 + (i % 2 ? 0.75 : 1.25)), nz));
     }
   } else {
     halo.push(tint(tileUv(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 16).rotateX(Math.PI / 2), 2, 2), scaleRgb(HALO, 1.1)).translate(0, ny, nz));
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
       const L = i % 2 ? 3.2 : 4.9;
-      (i % 2 ? metal : halo).push(tint(tileUv(new THREE.ConeGeometry(0.62, L, 4).scale(1, 1, 0.4).rotateZ(a - Math.PI / 2), 1, 2), i % 2 ? gold(0.85) : HALO).translate(Math.cos(a) * (1.2 + L / 2), ny + Math.sin(a) * (1.2 + L / 2), nz));
+      halo.push(tint(tileUv(new THREE.ConeGeometry(0.62, L, 4).scale(1, 1, 0.4).rotateZ(a - Math.PI / 2), 1, 2), scaleRgb(HALO, i % 2 ? 0.8 : 1)).translate(Math.cos(a) * (1.2 + L / 2), ny + Math.sin(a) * (1.2 + L / 2), nz));
     }
   }
   // the arms: one laid along the thigh to the knee, the other held out over the court with the censer's chain in its fist

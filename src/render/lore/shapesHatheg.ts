@@ -54,6 +54,8 @@ export function hkSkystone(p: Prop): Piece[] {
   const g = ice
     ? fuse([tint(new THREE.ConeGeometry(r * 0.5, r * 2.6, 5).rotateZ(0.5 + rnd(p.seed, 2)), c).translate(0, r * 1.2, 0), tint(new THREE.ConeGeometry(r * 0.3, r * 1.5, 4).rotateZ(-0.9), scaleRgb(c, 0.85)).translate(r * 0.3, r * 0.9, 0.1)])
     : fuse([stoneLump(r, 0, r * 0.82, 0, c, p.seed, 0.26, [1, 0.8 + rnd(p.seed, 3) * 0.3, 0.7 + rnd(p.seed, 4) * 0.5]), stoneLump(r * 0.4, r * 1.2, r * 0.5, r * 0.3, scaleRgb(c, 0.9), p.seed + 9, 0.3)]);
+  g.computeBoundingBox();
+  g.translate(0, -g.boundingBox!.min.y, 0); // (its foot at its own origin's height: it is stood where it hangs)
   const dir = p.seed % 5 === 0 ? -1 : 1;
   return [{ mat: 'rock', geo: moving(g.translate(out, 0, 0), { pivot: [0, 0, 0], spin: dir * (0.035 + rnd(p.seed, 5) * 0.05), phase: p.seed * 1.3, bob: 0.5 + rnd(p.seed, 6) * 0.5, bobRate: 0.22 + rnd(p.seed, 7) * 0.2 }) }];
 }

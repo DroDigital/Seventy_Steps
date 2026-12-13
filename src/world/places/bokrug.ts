@@ -90,7 +90,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   // the beings of Ib (2026-12-12, render/lore/shapesIb.ts): "green voiceless things with bulging eyes, pouting, flabby lips, and curious ears", standing to the thigh in the still water
   // where Ib was, each swaying or turning slowly where it stands, a golden platter set with rubies and diamonds in its paws and an uncouth flame in it; five of the flames light the water
   const BEINGS: readonly (readonly [number, number])[] = [[-38.5, -17], [-42.5, -11.5], [-39.5, -1.5], [-42, 4.5], [-40, 12.5], [-38.5, 21], [-47.5, -8], [-51.5, -2], [-46.5, 25]];
-  for (const [i, [a, cc]] of BEINGS.entries()) c.built('ib_being', a, cc, { y: bedY, face: 'in', turn: (i % 3 - 1) * 14, s: 1.2 + (i % 4) * 0.06, v: i % 2, glow: 'green', ...(i % 2 === 0 && { lit: 'torch' as const }) });
+  for (const [i, [a, cc]] of BEINGS.entries()) c.built('ib_being', a, cc, { y: bedY, face: 'in', turn: (i % 3 - 1) * 14, s: 1.5 + (i % 4) * 0.08, v: i % 2, glow: 'green', ...(i % 2 === 0 && { lit: 'torch' as const }) });
   // the altar of chrysolite on which the sign of DOOM was written, brought down to Sarnath's sea-wall over the far shore: its stone alight and turning over the water
   c.built('ib_doom', -B + 3.2, 0, { face: 'front', s: 2.0, ground: true });
 
