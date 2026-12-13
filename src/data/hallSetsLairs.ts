@@ -113,85 +113,105 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('log', at(0.9, 90, { face: 'free' }), { size: 0.9 }),
     ],
   },
-  // Suydam's shrine on the canal: a basin of the dark water, lilies, a statue's head and columns of a half-Eastern, half-Western kind.
+  // Suydam's shrine behind the onyx quay ("The Horror at Red Hook"): the carven golden pedestal before the great arch where the avenues of night
+  // radiate (render/lore/roomsRedHook.ts), the bridal drapery and the dark mirrors down its sides, lilies of the wedding, the basin of the black water.
   lilith: {
     puts: [
-      put('cu_curtains', wall(0.972, 5.4, { walls: [180], face: 'wall' }), { hung: true, join: true, size: 1.2, tint: [0.88, 0.84, 0.9], keep: 0.4 }), // the bridal canopy's drapery, a wall of it (round 79: Heliona's, CC BY)
-      put('ph_mirror', at(0.95, 150, { face: 'wall' }), { heart: true, size: 1.4, keep: 0.5 }),
-      put('ph_mirror', at(0.95, 210, { face: 'wall' }), { heart: true, size: 1.4, keep: 0.5 }), // the dark mirrors by the water
-      put('fountain', at(0.93, 235), { size: 0.5, tint: [0.34, 0.4, 0.46] }),
-      put('lily', scatter(7, [0.82, 0.97], { face: 'free' }), { walk: true, size: 1.6 }),
-      put(__DEMO__ ? 'altar_stone' : 'statue_head', ring(0.95, 3, { arc: [100, 260], face: 'in' }), { size: 0.7 }),
+      put('lb_gold_pedestal', at(0.848, 180, { face: 'in', side: 10 }), { heart: true, size: 1.15 }), // the carven golden pedestal and its phosphorescence (2026-12-12)
+      put('cu_curtains', wall(0.972, 5.4, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, size: 1.2, tint: [0.88, 0.84, 0.9], keep: 0.4 }), // the bridal canopy's drapery (round 79: Heliona's, CC BY; 2026-12-12: down the sides, the far wall is the arches')
+      put('ph_mirror', at(0.95, 115, { face: 'wall' }), { heart: true, size: 1.4, keep: 0.5 }),
+      put('ph_mirror', at(0.95, 245, { face: 'wall' }), { heart: true, size: 1.4, keep: 0.5 }), // the dark mirrors by the water
+      put('fountain', at(0.826, 180, { face: 'in', side: -14 }), { size: 0.5, tint: [0.34, 0.4, 0.46] }),
+      put('lily', scatter(7, [0.82, 0.97], { arc: [40, 320], face: 'free' }), { walk: true, size: 1.6 }),
+      put(__DEMO__ ? 'altar_stone' : 'statue_head', ring(0.95, 2, { arc: [130, 230], face: 'in' }), { size: 0.7 }),
       put('column', ring(0.97, 4, { arc: [60, 300] }), { size: 0.75 }),
       put('urn', scatter(5, [0.82, 0.96], { face: 'free' }), { size: 1.2 }),
     ],
   },
-  // The old sea-captain's front hall: bottles in their dozens that hang on strings, a chest, a bench, a cannon, a flag gone grey.
+  // The Terrible Old Man's room: his table of peculiar bottles, each with its lead on a string, before a dresser of hundreds more along the far
+  // wall; his Spanish gold in an open chest; the shutters, his chests, a cannon and an anchor from his clipper days (2026-12-12).
   terrible_old_man: {
     puts: [
+      put('lb_bottle_table', at(0.717, 180, { side: -5.5, face: 'in' }), { heart: true, size: 1.2 }), // Jack, Scar-Face, Long Tom, Spanish Joe, Peters and Mate Ellis
+      put('lb_gold_chest', at(0.78, 180, { side: 8.5, face: 'in' }), { size: 1.2 }),
       put('rh_shutter', wall(0.972, 14, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), // the captain's shutters (round 79)
-      put('kf_barrels', scatter(3, [0.84, 0.97], { arc: [80, 280], face: 'free' }), { size: 1.4 }),
+      put('kf_barrels', scatter(3, [0.84, 0.97], { arc: [70, 140], face: 'free' }), { size: 1.4 }),
       put('ph_bottle', scatter(16, [0.78, 0.97], { face: 'free' }), { size: [1.4, 2], keep: 0.8 }), // the bottle gallery
-      put('urn', scatter(10, [0.8, 0.97], { face: 'free' }), { size: [0.9, 1.4], tint: [0.5, 0.62, 0.58] }),
-      put('chest', ring(0.93, 3, { arc: [90, 270], face: 'in' }), { size: 1.3 }),
-      put('bench', at(0.93, 260, { face: 90 }), { size: 1.2 }),
-      put('cannon', at(0.88, 130, { face: 'in' }), { size: 0.9 }),
-      put('barrel', scatter(4, [0.84, 0.97], { arc: [80, 280] }), { size: 1.2 }),
-      put('flag_pirate', at(0.95, 240, { face: 'in' }), { size: 0.8 }),
+      put('urn', scatter(6, [0.8, 0.97], { face: 'free' }), { size: [0.9, 1.4], tint: [0.5, 0.62, 0.58] }),
+      put('chest', ring(0.93, 2, { arc: [110, 250], face: 'in' }), { size: 1.3 }),
+      put('cannon', at(-0.848, 180, { side: -14, face: 'in' }), { size: 0.9 }),
+      put('px_anchor', at(0.92, 300, { face: 'in' }), { size: 1.1 }),
+      put('barrel', scatter(4, [0.84, 0.97], { arc: [220, 300] }), { size: 1.2 }),
+      put('flag_pirate', at(0.826, 180, { face: 'in', side: 16 }), { size: 0.8 }),
     ],
   },
-  // The Whateleys' loft: hay and crates, boarded chests, a pallet and a cart's wheel.
+  // The Whateleys' upper storey, gutted to the ridge where the twin grew: the barn's timbers, the boarded stalls, Old Whateley's crumbling
+  // folios before the far wall, the black ooze the thing left across the boards, the cattle's bones (2026-12-12).
   wilbur_whateley: {
     puts: [
       put('rh_boarded_door', wall(0.972, 14, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, size: 1.5 }), // the boarded stalls (round 79)
       put('kf_pulley', scatter(2, [0.84, 0.96], { face: 'free' }), { walk: true, size: 1.6 }), // the hay pulley
       put('kf_barrels', scatter(3, [0.84, 0.97], { arc: [80, 280], face: 'free' }), { size: 1.4 }),
       put('wf_barn', at(0.82, 150, { face: 'in' }), { heart: true, size: 0.52, keep: 0.5 }), // the barn's own timbers, enlarged about the loft (round 79: andrewriddle's, CC BY)
+      put('lb_ooze', scatter(9, [0.25, 0.95], { face: 'free' }), { heart: true, walk: true, size: [0.8, 1.6] }), // where the twin went
+      put('lb_folios', scatter(7, [0.82, 0.96], { arc: [130, 230], face: 'free' }), { walk: true, size: [1, 1.4] }), // Old Whateley's books
+      put('lb_splinters', at(0.92, 180, { side: 4.2, mirror: true, face: 'free' }), { heart: true }), // the boards it burst out through, and the storm's light through the hole
       put('hay_bale', ring(0.93, 5, { arc: [60, 300], face: 'free', jitter: 12 }), { size: [1, 1.4] }),
-      put('crate', scatter(5, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.4] }),
-      put('chest', at(0.94, 125, { face: 'in' }), { size: 1.3 }),
+      put('crate', scatter(4, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.4] }),
+      put('bn_ribcage', scatter(2, [0.8, 0.95], { arc: [60, 300], face: 'free' }), { size: 1.6 }), // the cattle's
       put('barrel', scatter(3, [0.86, 0.97], { arc: [90, 270] }), { size: 1.2 }),
-      put('bedroll', at(0.92, 265, { face: 90 }), { size: 1.4 }),
+      put('bedroll', at(-0.13, 180, { side: -21, face: 270 }), { size: 1.4 }),
       put('cart', at(0.9, 285, { face: 'in' }), { size: 0.9 }),
     ],
   },
-  // Ephraim Waite's study at Derby: benches, chests, a cross hung the wrong way up, a bust and vessels.
+  // Old Ephraim Waite's study in Innsmouth: his locked cases of the forbidden books down both sides under the portraits, the window on the sea
+  // and Devil Reef (render/lore/roomsWaite.ts), the twin mirror, benches and chests (2026-12-12).
   ephraim_waite: {
     puts: [
-      put('rh_window', wall(0.972, 16, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, size: 1.2 }), // the study's windows (round 79)
-      put('rh_door', wall(0.972, 16, { walls: [180], face: 'wall' }), { hung: true, join: true, size: 1.1 }),
+      put('lb_telescope', at(0.935, 180, { side: 5.5, face: 'in' }), { heart: true }), // his glass on the reef, and the moon off the sea at his window
       put('ph_mirror', at(0.94, 150, { mirror: true, side: 3, face: 'in' }), { heart: true, size: 1.3, keep: 0.5 }), // the study's twin
-      put('bench', ring(0.93, 4, { arc: [70, 290], face: 'in' }), { size: 1.2 }),
-      put('chest', scatter(3, [0.84, 0.97], { arc: [70, 290], face: 'free' }), { size: 1.2 }),
-      put('cross_wood', at(0.95, 240, { face: 'in' }), { size: 1.4 }),
-      put(__DEMO__ ? 'altar_stone' : 'statue_head', at(0.95, 125, { face: 'in' }), { size: 0.55 }),
-      put('urn', scatter(5, [0.82, 0.96], { face: 'free' }), { size: 1.2 }),
+      put('bench', ring(0.9, 4, { arc: [70, 290], face: 'in' }), { size: 1.2 }),
+      put('chest', scatter(3, [0.82, 0.94], { arc: [70, 290], face: 'free' }), { size: 1.2 }),
+      put(__DEMO__ ? 'altar_stone' : 'statue_head', at(0.9, 125, { face: 'in' }), { size: 0.55 }),
+      put('lb_folios', scatter(4, [0.8, 0.92], { face: 'free' }), { walk: true, size: 1.2 }),
+      put('urn', scatter(5, [0.82, 0.94], { face: 'free' }), { size: 1.2 }),
+      put('cross_wood', at(0.826, 180, { face: 'in', side: 20.5 }), { size: 1.4 }),
     ],
   },
-  // The turret studio of the dreamer: a couch and pallets, a laurelled head, columns of a Greek mind, poppies and a chalice.
+  // The studio at the tower's top ("Hypnos"): the marble head, poppy-crowned, ΥΠΝΟΣ on its pedestal, black against the Northern Crown in
+  // the great north window (render/lore/roomsHypnos.ts); the dreamer's face in unfinished marble, blocks from the quarry, the couches where
+  // they lay with their drugs, the hourglass, poppies on the floor (2026-12-12).
   hypnos: {
     puts: [
-      put('ba_bust', scatter(4, [0.84, 0.96], { arc: [70, 290], face: 'in' }), { size: [1.6, 2], tint: [0.82, 0.82, 0.86], keep: 0.2 }), // the dreamer's face in the unfinished marble (round 79: davdadams', CC BY)
-      put('uv_hourglass', at(0.862, 160, { face: 'in' }), { size: 2.2 }), // the hourglass of the dreamer
-      put(__DEMO__ ? 'altar_stone' : 'statue_head', at(0.95, 180, { face: 'in' }), { size: 0.75, tint: [0.7, 0.7, 0.74] }),
+      put('lb_hypnos_head', at(0.687, 180, { side: -4.5, face: 'in' }), { heart: true }), // (beside the axis: the way on stands before the window)
+      put('lb_sculpt_stand', at(0.935, 180, { side: 5, face: 'in' }), { heart: true }), // the dreamer's modelling stand, in the Northern Crown's light at the north window
+      put('ba_bust', scatter(4, [0.84, 0.96], { arc: [70, 140], face: 'in' }), { size: [1.6, 2], tint: [0.82, 0.82, 0.86], keep: 0.2 }), // the dreamer's face in the unfinished marble (round 79: davdadams', CC BY)
+      put('uv_hourglass', at(0.848, 180, { face: 'in', side: -10.5 }), { size: 2.2 }), // the hourglass of the dreamer
+      put('lb_marble_block', scatter(5, [0.84, 0.95], { arc: [220, 300], face: 'free' }), { size: [0.9, 1.3] }),
+      put('lb_couch', at(0.130, 180, { side: -20.5, face: 270 }), { size: 1.1 }),
+      put('lb_couch', at(0.130, 180, { side: 20.5, face: 90 }), { size: 1.1 }),
       put('column', ring(0.96, 4, { arc: [60, 300] }), { size: 0.75 }),
-      put('bedroll', ring(0.9, 3, { arc: [80, 280], face: 'free' }), { size: 1.4 }),
-      put('bench', at(0.93, 270, { face: 90 }), { size: 1.2 }),
-      put('lily', scatter(6, [0.8, 0.97], { face: 'free' }), { walk: true, size: 1.4, tint: [0.78, 0.42, 0.42] }),
+      put('lily', scatter(9, [0.6, 0.95], { face: 'free' }), { walk: true, heart: true, size: 1.4, tint: [0.78, 0.3, 0.3] }), // poppies
       put('chalice', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.6 }),
     ],
   },
-  // Zann's garret, its window onto a street that is not there: a pallet, a chest, a viol's case, a bowl and a grille from a window.
+  // Erich Zann's garret ("The Music of Erich Zann"): bare boards, the tiny iron bedstead, the dingy washstand, the music-rack with the viol on
+  // its chair by the gable window that looks on the void (render/lore/roomsZann.ts), his sheets of music strewn and blown, the iron rail of
+  // the stairhead, his trunks (2026-12-12).
   zann_window_thing: {
     puts: [
-      put('rh_window', at(0.972, 180, { side: 5.4, mirror: true, face: 'wall' }), { hung: true, size: 1.3, tint: [0.04, 0.04, 0.08], keep: 0 }), // the window onto a street that is not there (round 79)
-      put('bookpile', scatter(5, [0.8, 0.96], { face: 'free' }), { walk: true, size: 1.6 }), // the pages the wind takes (round 79)
-      put('bedroll', at(0.92, 100, { face: 270 }), { size: 1.4 }),
-      put('chest', ring(0.93, 4, { arc: [100, 260], face: 'out' }), { size: [1.1, 1.4] }),
-      put('crate', scatter(4, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.3] }),
-      put('iron_fence_broken', ring(0.97, 3, { arc: [120, 240], face: 'in' })),
-      put('skeleton', at(0.9, 235, { face: 'free' }), { size: 0.9 }),
-      put('bowl', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.5 }),
+      put('lb_viol_rack', at(0.8, 160, { face: 'in' }), { heart: true, size: 1.2 }),
+      put('lb_sheets_sill', at(0.957, 180, { side: 3.8, mirror: true, face: 'free' }), { heart: true }), // the music fallen under the window, in the light of what is beyond it
+      put('lb_iron_bed', at(0.9, 105, { face: 'in' }), { size: 1.1 }),
+      put('lb_washstand', at(0.95, 250, { face: 'in' }), { size: 1.1 }),
+      put('bookcase', at(0.130, 180, { side: 20.5, face: 90 })),
+      put('lb_sheets', scatter(12, [0.3, 0.95], { face: 'free' }), { walk: true, heart: true, size: [0.9, 1.3] }), // his sheets of music, blown about
+      put('bookpile', scatter(4, [0.8, 0.96], { face: 'free' }), { walk: true, size: 1.6 }),
+      put('chest', ring(0.93, 2, { arc: [110, 230], face: 'out' }), { size: [1.1, 1.4] }),
+      put('crate', scatter(3, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.3] }),
+      put('iron_fence_broken', at(0.904, 325, { face: 'in' })), // the stairhead's rail, broken
+      put('skeleton', at(0.86, 200, { face: 'free' }), { size: 0.9 }),
+      put('bowl', scatter(2, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.5 }),
     ],
   },
 };

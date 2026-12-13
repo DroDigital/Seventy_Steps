@@ -13,6 +13,7 @@ export interface RoomAir extends Omit<Emit, 'kind' | 'x' | 'z' | 'to' | 'r' | 'y
   to?: readonly [u: number, v: number]; // ...or a line from `at` to here
   r?: number | 'room'; // a disc of this radius about it; 'room' (the default without `to`): the whole floor, and then `rate` is a second for every 100 m² of it
   y: readonly [number, number]; // metres over the room's floor at which it is born
+  along?: readonly [u: number, v: number]; // a current or a wind in the room's own frame, m/s (2026-12-12): turned into the world's and added to `flow`, which is the world's
   kinds?: readonly RoomKind[]; // under a dungeon's key: the kinds of room it is in (all, when absent)
   not?: readonly string[]; // under a dungeon's key: the rooms it is not in, by id
 }

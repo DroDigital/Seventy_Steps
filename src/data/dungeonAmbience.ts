@@ -69,14 +69,15 @@ export const DUNGEON_ACCENTS: Readonly<Record<string, Partial<Pick<Ambience, 'be
   hound_churchyard: { spots: [S('farHowl', [90, 190], 0.5, 650), S('bat', [60, 130], 0.4, 3000)] }, // the hound baying above, and the bats it comes apart into
   swamp_tomb: { spots: [S('frog', [50, 110], 0.35, 900), seep(0.6, [40, 90])] }, // the swamp seeping in
   alchemist_cellars: { spots: [S('gurgle', [45, 100], 0.6, 1800), R('clink', [70, 150], 0.45, 5000)] }, // the alchemist's retorts
-  red_hook_vaults: { spots: [S('chant', [70, 150], 0.45, 800)] }, // the rites under Red Hook
+  red_hook_vaults: { spots: [S('chant', [70, 150], 0.45, 800), R('chime', [60, 140], 0.3, 3200)] }, // the rites under Red Hook, and a bell of the shrine's beyond the canal (2026-12-12)
   witch_house: { spots: [S('squeak', [50, 110], 0.8, 3800), R('skitter', [30, 70], 0.6, 4500)] }, // Brown Jenkin in the walls
   yhanthlei: { spots: [S('chant', [80, 170], 0.4, 650)] }, // the Deep Ones at their rites
   starry_wisdom: { spots: [S('whisper', [80, 170], 0.7, 2000)] }, // what waits in the dark of the steeple
   munoz_rooms: { spots: [R('pump', [40, 90], 0.9, 900)] }, // "Cool Air": the machine that keeps Dr. Muñoz cold, behind the wall
-  whateley_farm: { spots: [R('thud', [40, 90], 1, 600)] }, // something heavy shifting upstairs
-  old_man_house: { spots: [R('clink', [50, 110], 0.5, 5000)] }, // the Terrible Old Man's bottles
-  waite_house: { beds: [['surf', 0.2]] }, // Innsmouth's sea beyond the walls
+  whateley_farm: { spots: [R('thud', [40, 90], 1, 600), S('whippoorwill', [25, 60], 0.45, 2400), S('creak', [35, 80], 0.6, 1500)] }, // something heavy shifting upstairs, the boards taking its weight, and the whippoorwills outside waiting for a soul (2026-12-12)
+  old_man_house: { beds: [['surf', 0.1]], spots: [R('clink', [50, 110], 0.5, 5000), S('creak', [40, 90], 0.5, 1800)] }, // the Terrible Old Man's bottles, his old house's timbers, Kingsport's sea (2026-12-12)
+  waite_house: { beds: [['surf', 0.2]], spots: [R('knock', [100, 220], 0.55, 1400)] }, // Innsmouth's sea beyond the walls, and a knocking at the front door that no one goes to answer (2026-12-12)
   shunned_cellar: { spots: [S('groan', [80, 170], 0.6, 500)] }, // what lies under the Shunned House
-  rue_dauseil: { beds: [['wind_ghost', 0.22]] }, // the wind from Zann's window, which opens on nothing
+  rue_dauseil: { beds: [['wind_ghost', 0.22]], spots: [R('draught', [30, 70], 0.6, 2400)] }, // the wind from Zann's window, which opens on nothing, breathing down the stairs (2026-12-12)
+  sculptor_studio: { spots: [R('chime', [70, 150], 0.35, 4200)] }, // the tower's height in the dream: a small bell no one rang, as the Crown climbs (2026-12-12)
 };
