@@ -10,6 +10,8 @@ import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
 import { showCarriedOil } from '../src/render/investigator';
 import { buildFigure, type Figure } from '../src/render/figures';
+import { tallMan } from '../src/render/finaleMan';
+import { rotateHue } from '../src/render/palette';
 import { armedMoves } from '../src/data/weapons';
 import { ACTS, SEATED } from '../src/data/npcActs';
 import { pose } from '../src/render/poses';
@@ -203,6 +205,26 @@ describe('the shipped people', () => {
     const other = buildFigure('companion');
     expect(Buffer.compare(before, page(f).image.data as Uint8Array)).toBe(0);
     expect(Buffer.compare(before, page(other).image.data as Uint8Array)).not.toBe(0);
+  });
+
+  it('gives the Tall Man the Court hue at every detail level without recoloring the investigator', () => {
+    const player = fitted.get('investigator')!;
+    const original = page(player).image.data as Uint8Array;
+    const before = original.slice();
+    const man = tallMan();
+    const lod = man.root.children.find((child): child is THREE.LOD => child instanceof THREE.LOD)!;
+    const maps = lod.levels.map(({ object }) => ((object as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uMap.value as THREE.DataTexture);
+    expect(maps).toHaveLength(3);
+    expect(maps.every((map) => map === maps[0])).toBe(true);
+
+    const rgba = maps[0].image.data as Uint8Array;
+    const texel = before.findIndex((r, i) => i % 4 === 0 && r - before[i + 2] > 30);
+    expect(texel).toBeGreaterThanOrEqual(0);
+    const court = rotateHue([before[texel] / 255, before[texel + 1] / 255, before[texel + 2] / 255], -0.12);
+    expect(Array.from(rgba.slice(texel, texel + 4))).toEqual([...court.map((value) => Math.round(value * 255)), before[texel + 3]]);
+    expect(Buffer.compare(before, rgba)).not.toBe(0);
+    expect(Buffer.compare(before, original)).toBe(0);
+    expect(Buffer.compare(before, page(make('investigator')).image.data as Uint8Array)).toBe(0);
   });
 
   it.each(ids.slice(1))('%s has continuous arm motion through the idle and its transitions', (id) => {

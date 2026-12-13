@@ -6,6 +6,7 @@ import { attachBones } from './figureBones';
 import { partMaterial, type Figure } from './figures';
 import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
+import type { Rgb } from './palette';
 
 function pageTexture(model: CreatureModel): THREE.DataTexture {
   const p = model.pages[0];
@@ -17,6 +18,24 @@ function pageTexture(model: CreatureModel): THREE.DataTexture {
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
   return tex;
+}
+
+/** Recolor a figure's private page, shared by its three levels of detail. */
+export function tintFittedPage(skin: FigureSkin | undefined, tint: (color: Rgb) => Rgb): THREE.ShaderMaterial | undefined {
+  if (!skin?.fitted) return;
+  const material = skin.mesh.material as THREE.ShaderMaterial;
+  const texture = material.uniforms.uMap.value as THREE.DataTexture;
+  // The texture belongs to this figure. Its original pixels belong to the loaded model.
+  const rgba = new Uint8Array(texture.image.data as Uint8Array);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const [r, g, b] = tint([rgba[i] / 255, rgba[i + 1] / 255, rgba[i + 2] / 255]);
+    rgba[i] = Math.round(r * 255);
+    rgba[i + 1] = Math.round(g * 255);
+    rgba[i + 2] = Math.round(b * 255);
+  }
+  texture.image.data = rgba;
+  texture.needsUpdate = true;
+  return material;
 }
 
 declare const __FIGURE_ASSETS__: readonly string[];
