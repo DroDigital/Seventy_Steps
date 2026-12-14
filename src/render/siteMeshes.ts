@@ -180,7 +180,9 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const g = box(alongX ? l : t, hh, alongX ? t : l, 0, 0, 0, scaleRgb(mc, tone));
     return worldUv((alongX ? g.rotateZ(angle) : g.rotateX(angle)).translate(x, y, z), at);
   };
-  const stain = (rx: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): THREE.BufferGeometry => { // both faces, a few millimetres proud (render/wallWash.ts)
+  const stain = (rx0: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): THREE.BufferGeometry | null => { // both faces, a few millimetres proud (render/wallWash.ts)
+    const rx = Math.min(rx0, len / 2 - 0.05); // never past the wall's ends, however short the wall
+    if (rx < 0.12) return null;
     const t0 = Math.max(-len / 2 + rx, Math.min(len / 2 - rx, tt));
     const faces = [1, -1].map((side) => {
       const g = wash(rx, ry, 0, y, 0, scaleRgb(c, tone), s + (side > 0 ? 0 : 101), look).rotateY(alongX ? (side > 0 ? 0 : Math.PI) : side * Math.PI / 2);

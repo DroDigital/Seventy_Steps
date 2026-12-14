@@ -5,27 +5,14 @@
  * fog's own theme (data/fogThemes.ts), the same as the wall the investigator walked through.
  */
 
-import { floorGap } from '../systems/bossArena';
-import type { ArenaCircle, Game } from '../systems/components';
+import { edgeAlong } from '../systems/bossArena';
+import type { Game } from '../systems/components';
 import { FOG_THEMES, fogThemeOf } from '../data/fogThemes';
 import type { Particles } from './particles';
 
 const RATE = 110; // motes a second: a third of them round the whole ring, the rest near the investigator
 const NEAR = 1.3; // radians of ring about them
 
-/** Metres from the fight's centre to the edge of its floor along `yaw` (2026-12-14: its court's walls, where the fog now holds). */
-function edgeAlong(a: ArenaCircle, yaw: number): number {
-  const [sx, sz] = [Math.sin(yaw), Math.cos(yaw)];
-  const out = (r: number): boolean => floorGap(a, { x: a.x + sx * r, z: a.z + sz * r }) > 0;
-  let [lo, hi] = [0, a.radius];
-  while (!out(hi) && hi < a.radius * 8) [lo, hi] = [hi, hi * 1.5];
-  for (let i = 0; i < 12; i++) {
-    const mid = (lo + hi) / 2;
-    if (out(mid)) hi = mid;
-    else lo = mid;
-  }
-  return lo;
-}
 
 export interface FogGates {
   update(time: number): void;
@@ -51,7 +38,7 @@ export function createFogGates(g: Game, particles: Particles): FogGates {
           const mist = FOG_THEMES[fogThemeOf([f.id], region)].base;
           const toward = Math.atan2(me.x - a.x, me.z - a.z);
           const yaw = rand() < 0.33 ? rand() * Math.PI * 2 : toward + (rand() - 0.5) * NEAR;
-          const r = edgeAlong(a, yaw);
+          const r = edgeAlong(a, Math.sin(yaw), Math.cos(yaw));
           const [x, z] = [a.x + Math.sin(yaw) * r, a.z + Math.cos(yaw) * r];
           particles.spawn({ x, y: g.world.ground(x, z) + rand() * 1.6, z, vy: 0.3 + rand() * 0.3, life: 2.4, size: 1.4, grow: 2.2, color: mist, alpha: 0.22, drag: 0.4 });
         }

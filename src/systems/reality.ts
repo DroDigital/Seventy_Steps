@@ -18,11 +18,11 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, type XZ } from '../core/geom';
 import type { RealityHook } from '../data/schema';
-import { REALITY, SIM } from '../data/tuning';
-import { hasLineOfSight } from '../world/colliders';
+import { PLAYER, REALITY, SIM } from '../data/tuning';
+import { hasLineOfSight, resolveCapsule } from '../world/colliders';
 import { startMove } from './actions';
 import { ring } from './arenaChanges';
-import { floorGap } from './bossArena';
+import { edgeAlong, floorGap, inRing } from './bossArena';
 import { engagedFights } from './bossFight';
 import { strike } from './combat';
 import { isSheltered, type Fight, type Game, type Reality } from './components';
@@ -57,9 +57,11 @@ const reconnect: HookStep = (g, fights) => {
     const d = Math.hypot(dx, dz);
     const gap = floorGap(f.arena, tr.pos); // (the edge of its floor, its court's walls: 2026-12-14)
     if (gap < -REALITY.reconnectEdge || d < 1e-6) continue;
-    const back = (d - gap - REALITY.reconnectIn) / d; // (as far inside the opposite edge, the floor's reach along this bearing taken as the same)
-    tr.pos = { x: f.arena.x - dx * back, y: 0, z: f.arena.z - dz * back };
+    const [ox, oz] = [-dx / d, -dz / d]; // the opposite bearing
+    const far = Math.max(0, edgeAlong(f.arena, ox, oz) - REALITY.reconnectIn); // as far inside the opposite edge, measured along that bearing: a place's floor reaches unequally each way
+    tr.pos = { x: f.arena.x + ox * far, y: 0, z: f.arena.z + oz * far };
     tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+    resolveCapsule(g.world, tr.pos, PLAYER.radius, PLAYER.height); // clear of what stands there
     tr.prev = { ...tr.pos };
     g.events.emit('Rewired', { entity: e });
     return;
@@ -87,7 +89,7 @@ const warp: HookStep = (g, fights) => {
 
 const platforms: HookStep = (g, fights) => {
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
-  const [e, f] = fights.find(([, x]) => floorGap(x.arena, pp) < 0) ?? [];
+  const [e, f] = fights.find(([, x]) => inRing(x.arena, pp)) ?? []; // the void is the ring, as it is drawn (fightViews `abyss`) and its platforms are laid
   if (e === undefined || !f || g.frame % REALITY.voidTick !== 0 || g.ecs.c.actor.get(g.player.id)!.move === 'death') return;
   if (platformsShown(g) && platformsOf(f).some((p) => distXZ(p, pp) <= REALITY.platformRadius)) return;
   const blow = { damage: REALITY.voidDamage, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true };

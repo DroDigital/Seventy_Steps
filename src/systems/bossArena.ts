@@ -24,6 +24,19 @@ export const arenaOf = (g: Game, id: Entity): ArenaCircle | undefined => g.ecs.c
 /** Metres from `p` to the edge of the floor the fight is held on (negative within): the walls of its court or room where it has them, else its ring. */
 export const floorGap = (a: ArenaCircle, p: XZ): number => (a.gap ? a.gap(p) : distXZ(a, p) - a.radius);
 
+/** Metres from the fight's centre to the edge of its floor along the bearing (sx, sz), a unit vector (2026-12-14: its court's walls, where the fog holds; a place's outline reaches unequally each way). */
+export function edgeAlong(a: ArenaCircle, sx: number, sz: number): number {
+  const out = (r: number): boolean => floorGap(a, { x: a.x + sx * r, z: a.z + sz * r }) > 0;
+  let [lo, hi] = [0, a.radius];
+  while (!out(hi) && hi < a.radius * 8) [lo, hi] = [hi, hi * 1.5];
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2;
+    if (out(mid)) hi = mid;
+    else lo = mid;
+  }
+  return lo;
+}
+
 /** Whether `p` lies on the fight's floor, or no more than `margin` metres past its edge. */
 export const within = (a: ArenaCircle, p: XZ, margin: number = BOSS.margin): boolean => floorGap(a, p) <= margin;
 

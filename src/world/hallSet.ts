@@ -15,7 +15,7 @@ import { arenaSet } from './arenaSet';
 import { roomPoint, type RoomLayout } from './dungeonKit';
 import { roomSpots, standing, type Part } from './dungeonParts';
 import { solidGap } from './candlePlan';
-import type { Prop } from './props';
+import { carryMarks, colliderReach, laidThrough, markGhost, propColliders, type Prop } from './props';
 import { besideAnother, hangOnWall } from './wallFlush';
 import { DIRS } from './worldMap';
 
@@ -52,8 +52,8 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
   const things = standing(r).map((u, i) => ({ at: roomPoint(r, u[0], u[1]), clear: i === 1 || i === 3 ? (inner === undefined ? HALL.shrine : HALL.roomShrine) : inner === undefined ? HALL.thing : HALL.roomThing, i })).filter((t) => used(t.i)); // [centre, sign, rest, gate, tome, ...]
   const doors = [...r.doors, ...r.windows].map((s) => ({ x: r.x + DIRS[s].x * r.half, z: r.z + DIRS[s].z * r.half, ix: -DIRS[s].x, iz: -DIRS[s].z })); // (round 127: a window is kept clear as a doorway is)
   const solids = dressing.filter((p) => reach(p) > 0);
-  const taken = (p: Prop): boolean => {
-    const k = reach(p);
+  const taken = (p: Prop, solid?: number): boolean => {
+    const k = solid ?? reach(p);
     if (p.set?.hung) {
       const [sx, sz] = [Math.cos(p.yaw) * Math.max(p.w, 0.3), -Math.sin(p.yaw) * Math.max(p.w, 0.3)]; // a thing against a wall: its breadth along the wall clear of what is built there (a pillar, a door's jamb), not of the wall itself
       for (const f of [-1, 0, 1]) if (solidGap(parts, p.x + sx * f, p.z + sz * f, r.level) < 0.12) return true;
@@ -70,7 +70,9 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
   const laid = arenaSet(set, { x: r.x, z: r.z, y: r.level, radius: r.half - DUNGEON.wall, front: { x: toward.x, z: toward.z }, well: false, inner }, taken);
   const stood: Prop[] = []; // (2026-11-26: a hung piece against its wall, not a metre short of it; slid along it to an even stretch if need be: wallFlush.ts)
   for (const p of laid) {
-    const q = p.set?.hung ? hangOnWall(p, parts, (c) => !taken(c) && !besideAnother(c, laid.filter((o) => o !== p && !stood.includes(o)).concat(stood))) : p;
+    const hung = p.set?.hung ? hangOnWall(p, parts, (c) => !taken(c) && !besideAnother(c, laid.filter((o) => o !== p && !stood.includes(o)).concat(stood))) : p;
+    const q = hung && hung !== p ? carryMarks(p, hung) : hung;
+    if (q && q !== p && laidThrough(q) && propColliders(q).length && taken(q, colliderReach(q))) markGhost(q); // (moved to its wall: kept clear of a doorway by its true breadth, as arenaSet keeps one)
     if (q) stood.push(q);
   }
   return stood;

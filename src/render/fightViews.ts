@@ -21,8 +21,7 @@ import { createBoltViews } from './boltViews';
 import { box, tileUv, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { createWorldMaterial } from './worldMaterial';
-import { getEntity } from '../data/registry';
-import { worldLayout } from '../world/placements';
+import { keptLampSpots } from '../systems/keptLamps';
 
 export const FX_PREFIX = 'fx:';
 
@@ -67,7 +66,7 @@ function lamp(): THREE.Group {
  * remain post-combat"): the fight's ring of lamps goes with the fight (systems/arenaChanges.ts), and this one stands where it was fought.
  */
 function keptLamps(scene: THREE.Scene): (g: Game) => void {
-  const spots = worldLayout().spawns.filter((s) => s.arena && getEntity(s.entity)?.bossScript?.phases.some((p) => p.arenaChange === 'lamps'));
+  const spots = keptLampSpots(); // (its post's collider: systems/keptLamps.ts)
   const shown = new Map<string, THREE.Group>();
   return (g) => {
     const ow = g.overworld;
@@ -76,12 +75,16 @@ function keptLamps(scene: THREE.Scene): (g: Game) => void {
       let v = shown.get(s.id);
       if (want && !v) {
         v = lamp();
-        v.position.set(s.arena!.x, g.world.ground(s.arena!.x, s.arena!.z), s.arena!.z);
+        v.position.set(s.x, g.world.ground(s.x, s.z), s.z);
         scene.add(v);
         shown.set(s.id, v);
       } else if (!want && v) {
         scene.remove(v);
-        v.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose());
+        v.traverse((o) => {
+          if (!(o instanceof THREE.Mesh)) return;
+          o.geometry.dispose();
+          for (const m of [o.material].flat()) m.dispose();
+        });
         shown.delete(s.id);
       }
     }

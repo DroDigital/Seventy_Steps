@@ -170,12 +170,13 @@ export const wood: TexelFn = (u, v, seed) => {
   const knot = fbm(u * 16, v * 16, seed + 77, 2, 16);
   const butt = hash2(plank, 4, seed); // where this plank meets the next along it
   const fy = (((v - butt) % 1) + 1) % 1;
-  const piece = hash2(plank, fy < 0.5 ? 1 : 2, seed + 6) * (v < butt ? 1 : 0.7);
+  const second = 0.35 + 0.3 * hash2(plank, 5, seed); // a second joint along it: two boards to a plank's run, each its own tone, the step only ever at a joint (so it tiles)
+  const piece = hash2(plank, fy < second ? 1 : 2, seed + 6);
   let c = mixRgb(scaleRgb(BASE.rust, 0.55), BASE.rust, 0.3 + 0.4 * hash2(plank, 0, seed) + 0.08 * piece);
   c = mixRgb(c, BASE.bone, 0.08 + 0.14 * grain);
   c = mixRgb(c, BASE.charcoal, Math.max(0, fbm(u * 3, v * 3, seed + 91, 2, 3) - 0.6) * 0.9); // stains
   if (knot > 0.8) c = scaleRgb(c, 0.6);
-  const end = Math.min(fy, 1 - fy) * 128;
+  const end = Math.min(fy, 1 - fy, Math.abs(fy - second)) * 128;
   if (edgePx(fx, pw) < 1 || end < 0.8) return scaleRgb(BASE.charcoal, 0.6);
   if (end < 4 && Math.abs(fx - 0.3) * pw < 0.9) return scaleRgb(BASE.charcoal, 0.45); // a nail's head
   if (end < 4 && Math.abs(fx - 0.7) * pw < 0.9) return scaleRgb(BASE.charcoal, 0.45);

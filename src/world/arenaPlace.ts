@@ -68,7 +68,7 @@ export function placeArena(w: WorldLayout, region: RegionDef, p: XZ, a: ArenaSit
   const pads: Pad[] = [house ? house.pad(y, PLAIN.blend) : { kind: 'circle', x: p.x, z: p.z, radius: PLAIN.beyond + a.radius, blend: PLAIN.blend, level: y }, ...(house?.under?.(y) ?? [])];
   for (const pd of pads) pad(pd); // (a river's bed, sunk below the level it is laid in)
   if (house) snapGrounded(house.props, pads);
-  const decor = set ? arenaSet(set, { x: p.x, z: p.z, y, radius: a.radius, front, well: !!a.well }, house && ((d) => !within(house, d, reach(d)))) : arenaProps(style, p.x, p.z, y, a.radius, !!a.well);
+  const decor = set ? arenaSet(set, { x: p.x, z: p.z, y, radius: a.radius, front, well: !!a.well }, house && ((d, k) => !within(house, d, k ?? reach(d)))) : arenaProps(style, p.x, p.z, y, a.radius, !!a.well);
   if (house) {
     decor.push(...house.props);
     w.pieces.push(house.piece);

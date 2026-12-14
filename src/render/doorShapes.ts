@@ -51,7 +51,9 @@ function plank(look: DoorLook, lw: number, h: number, s: 1 | -1): LeafPart {
   const bands = [0.5, h / 2, h - 0.55].map((y) => slab(...at(0.02, lw - 0.02), y - 0.07, y + 0.07, 0.2, look.trim));
   const pull = slab(...at(lw - 0.3, lw - 0.22), 1.2, 1.5, 0.3, look.trim);
   const u = s * lw * 0.46; // a column of its script down the leaf, cut by hand on both faces (2026-12-14: not a cross of bars)
-  const glow = look.glow ? [-1, 1].map((f) => engrave(run(look.script ?? 'aklo', 7 + s * 3 + f, u, h - 0.7, u + s * 0.02, 0.62, 0.17), faceZ(f * 0.07, f), look.glow!)) : [];
+  const [g, m] = [0.17, 0.07 + 0.17 / 2 + 0.03]; // a glyph's size, and how far its middle keeps from a band's middle edge: the bands stand proud of the planks and would hide it
+  const spans: [number, number][] = [[h - 0.55 - m - 0.07, h / 2 + m], [h / 2 - m, 0.5 + m]]; // between the top band and the middle, and the middle and the foot
+  const glow = look.glow ? [-1, 1].map((f) => engrave(spans.flatMap(([hi, lo], k) => (hi - lo > g ? run(look.script ?? 'aklo', 7 + s * 3 + f + k * 5, u, hi, u + s * 0.02, lo, g) : [])), faceZ(f * 0.07, f), look.glow!)) : [];
   return { geo: wrap([...planks, ...bands, pull], lw, h), ...(glow.length && { glow: merged(glow) }) };
 }
 
