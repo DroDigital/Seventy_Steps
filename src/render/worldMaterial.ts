@@ -46,6 +46,7 @@ export const worldUniforms = {
   uLanternRange: { value: LANTERN.range },
   uLanternDecay: { value: LANTERN.decay },
   uLanternFacing: { value: LANTERN.facing },
+  uLampBounds: { value: new THREE.Vector4(-1e9, -1e9, 1e9, 1e9) }, // unrestricted for standalone scenes
   uLamps: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // the world's nearest lights (worldLights.ts)
   uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // outward normal (x, z), offset from glass, height over ground; w = 0: ordinary point light
   uNearFade: { value: new THREE.Vector3(NEAR_FADE.gone, NEAR_FADE.from, NEAR_FADE.flat) }, // a freestanding prop before the lens dithers away (2026-11-03: `nearFade`)
@@ -112,6 +113,7 @@ export const worldUniforms = {
   uCoatLine: { value: new THREE.Vector4() }, // the stain's line (metres, absolute), how it thins above it, how the line wanders, how pale the salt on it is
   // Round 80, the ground answers the body (render/bodyPush.ts): the bodies that part the grass, the lane laid down behind them, and the boots ringing a puddle
   uBodies: { value: Array.from({ length: BODY_PUSH.slots }, () => new THREE.Vector4(0, -1e4, 0, 0)) }, // x, y (feet), z, radius; a far one with none parts nothing
+  uBlastCount: { value: 0 },
   uBlasts: { value: Array.from({ length: BLAST.slots }, () => new THREE.Vector4(0, 0, -1e4, 0)) }, // round 116: the blasts' waves, x, z, when, how strong (render/blastWaves.ts, shaders/blast.ts)
   uTrample: { value: trample.texture }, // the field of laid-down stems (render/trample.ts)...
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
@@ -126,6 +128,7 @@ export interface WorldMaterialOptions {
   emissive?: number; // 0 = vertex-lit, 1 = fully self-lit
   opacity?: number; // transparent lamp glass; defaults to an opaque surface
   vertexColors?: boolean;
+  figure?: boolean;
   character?: 'player' | 'creature'; // takes a fixed share of the lantern without N·L, so its values hold as it turns
   vary?: number; // world-space tone variation, 0..1 (ground and walls), so repeats do not show
   bomb?: boolean; // organic textures never repeat: eight shifted, turned copies blended by the world's noise (shaders/world.ts sampleMap)
@@ -141,6 +144,7 @@ export interface WorldMaterialOptions {
   shore?: boolean; // the ground is washed by the sea where it meets it: a wet band and lace of foam, breathing with the swell (round 30)
   panes?: boolean; // lit windows, each lived behind by its aPane seed (paneLife.ts; round 18)
   sway?: boolean; // blown by the wind, by each vertex's aSway (round 34)
+  move?: boolean; // 2026-12-12: its points turn, swing or bob of themselves, by their aPivot, aAxis, aMove and aBob (render/motion.ts)
   foliage?: boolean; // round 125: what grows: the leaf atlas cut out (render/textureFoliage.ts), drawn on both sides, lit as leaves are (shaders/foliage.ts); `texture` is unused
   field?: number; // round 116: an instanced near field (render/nearGrass.ts) whose clumps sink into the ground this many metres from the investigator
   instanced?: boolean; // round 116: drawn as an InstancedMesh whose instances the shader places (a field implies it)
@@ -223,6 +227,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
+      ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
       uMap2: { value: map(o.texture2 ?? o.texture) },
       uHasMap2: { value: o.texture2 ? 1 : 0 },
@@ -255,7 +260,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
   });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {

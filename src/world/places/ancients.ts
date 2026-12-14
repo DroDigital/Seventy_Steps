@@ -64,18 +64,19 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
     c.add('px_prism', a, cc, { ...PALE, s: 1.5, height: top, face: 'in', keep: 0.6 });
     c.add('px_dais', a, cc, { ...PALE, s: 0.54, y: top - 0.2, face: 'in', turn: 90, keep: 0.6 }); // (its cornice: a hexagonal slab a little wider than the shaft)
     if (vacant) continue;
-    const k = 1.45 + ((i * 3) % 4) * 0.06; // the Shapes are not of one height
-    c.add('rl_priest', a, cc, { ...CLOAK, s: k, y: top + 0.3, face: 'in' });
-    c.add('px_obelisk_s', a, cc, { tint: [0.62, 0.6, 0.7], keep: 0.3, s: 0.36, y: top + 0.3 + 3.4 * k - 0.35, face: 'in' }); // the mitre
-    const [sa, sc] = [Math.cos(th + 1.25 / r) * (r - 0.55), Math.sin(th + 1.25 / r) * (r - 0.55)]; // the sceptre, at its right hand
-    const tall = 7.2 + (i % 2) * 0.8;
-    c.add('px_rod', sa, sc, { tint: [0.66, 0.68, 0.76], keep: 0.4, s: 0.4, y: top + 0.3, height: tall });
-    c.add('px_mask', sa, sc, { tint: [0.74, 0.74, 0.8], keep: 0.4, s: 1.1, y: top + 0.3 + tall - 0.3, face: 'in' }); // its carven head
-    chant.push(sky(c, sa, sc, top + tall + 1.8));
+    // (2026-12-12: render/lore/shapesAncients.ts) the Shape itself, seated, its robe pooled on the cornice in folds, its hood with nothing to be made out in it, the tall
+    // uncertainly coloured mitre in two leaves, and at its hand the long sceptre standing on the pedestal, its carven head a knot of horns about a stone that holds a light;
+    // its head and mitre nod, slowly, in sleep, none in time with another. The Shapes are not of one height.
+    const k = 1 + ((i * 3) % 4) * 0.05;
+    const [W, H] = [1.3 * k, 5.6 * k];
+    c.built('anc_shape', a, cc, { face: 'in', size: [W, 1.2 * k, H], y: top + 0.31, tint: CLOAK.tint });
+    const [ua, uc] = [-Math.cos(th), -Math.sin(th)]; // (its front, toward the centre)
+    const [sa, sc] = [a + 0.92 * W * uc + 0.62 * W * ua, cc - 0.92 * W * ua + 0.62 * W * uc]; // where its sceptre stands
+    chant.push(sky(c, sa, sc, top + 0.31 + H * 1.18 + 0.62));
   }
   // the quasi-sphere, hung before the vacant pedestal where the Guide held it
   const [qa, qy] = [-(c.R + 2.4), 6.2];
-  c.add('px_sphere', qa, 0, { tint: [0.72, 0.8, 0.78], keep: 0.5, s: 1.3, y: qy, walk: true, round: true });
+  c.built('anc_sphere', qa, 0, { face: 'in', size: [1.4, 1.4, 2.8], y: qy - 0.1 }); // (2026-12-12: not quite round, of a metal whose tone slides as it turns, seams of pale light on it; it turns and rides the air)
 
   // within the gate: two pairs of low prisms either side of the way in, and a tall one at four bearings of the front half (round 71's lattice)
   for (const [a, cc, tall] of [[G - 7, 8.4, 3.2], [G - 13, 10.4, 4.6]] as const) for (const side of [-1, 1]) c.add('px_prism', a, side * cc, { ...PALE, s: 1.1, height: tall, face: 'front', turn: 30 });
@@ -83,8 +84,7 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
 
   // the Ultimate Gate: a titan arch beyond the back wall, the dark of no colour in its opening, a taller prism either side of it
   const back = -(G + 9.5);
-  c.add('rn_arch_goth', back, 0, { ...PALE, s: 7.8, face: 'front', keep: 0.4 });
-  c.add('tp_wall_mid', back - 0.6, 0, { tint: [0.02, 0.02, 0.05], keep: 0, face: 'front', stretch: [6.6, 9.6, 1] });
+  c.built('anc_gate', back - 1.5, 0, { face: 'front', size: [19, 3, 46], tint: PALE.tint }); // (2026-12-12: piers of coursed blocks, the great hand carved over the arch, broken rings of pale light turning in the dark of its opening; render/lore/shapesAncients.ts)
   for (const side of [-1, 1]) c.add('px_prism', back + 1, side * 17.5, { ...PALE, s: 2.2, height: 23, face: 'front', turn: 30 });
 
   // the older boundary outside: basalt columns in clusters, eroded, set about the precinct; a barrel and a star-cut stele among them, either side

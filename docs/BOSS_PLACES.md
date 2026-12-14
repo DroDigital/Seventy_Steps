@@ -210,6 +210,19 @@ Adapted, not weakened: `arenaHouse`, `enclosure`, `basinRiver`, `arenaStyles` an
 Results: `npm run check:all` (typecheck, the everyday set and the audits: the soak, the bots that fight every boss and creature, `bossStand`, the dungeon, roof, outside and object glitch audits, `enclosedAudit`, `houseWalk`, `balance`): 334 files, 3,423 tests, all pass; `npm run build` passes.
 Round 75: new `tests/placeGround.test.ts` (the pools, terraces and pits of `places/water`: a pool's bed below the level and never past a wading depth, the sheet at its surface, the ground rising to a terrace, a causeway dry across water, the pits dry but empty of pieces, nothing standing in water above its bed, no pad touching the fight's ring or fog, a channel strip's breadth). No test adapted or weakened; `bossPlaces`, `arenaSets` (every baked model stood) and `validateWorld` hold the new places.
 
+## 2026-12-14: the places' pieces built from their tales
+
+Five packages (PlacesA to PlacesE, docs/DECISIONS.md 2026-12-14) built what each tale names and no baked model gave, in code: the pieces are
+`src/render/lore/shapes<Pkg>.ts` and their package's own files, sized in `src/data/lore/kits<Pkg>.ts`, stood by the planners of `src/world/places/`
+with `c.built`. The fights are untouched; `bossPlaces`, `enclosure`, `placeGround`, `arenaSets`, `loreKit` and `enclosedAudit` hold them. The merge moved
+two things: two onyx colossi before Nyarlathotep's pylon (`tr_statue_c`, which no package stood any more), and at Martin's Beach the hull and the cradle
+apart, with a sixth rock under the inn, so the basin's strip and the cliff's foot are not walled in.
+Photographed after the merge (quick, software renderer): Riverside (the portico and burnt rafters read from the court; Marsh's canvas is too small behind the
+rafters to read), Gizeh (the pylon from the court, the colonnade and a pyramid from the fight; the Sphinx, behind the back wall, is not seen from those
+views), the Black Wood from its gate (dark: the Young read only as silhouettes against the red sky), Martin's Beach (the inn on its cliff, the basin's
+glow). Costs, `boss_shots.mjs --info` (draws, triangles; approach / gate / fight): Riverside 114/117/105, 0.99M/1.07M/0.81M; Gizeh 106/93/85,
+0.35M/0.30M/0.21M; the Black Wood 105/139/130, 1.28M/1.89M/1.65M; Martin's Beach 219/201/176, 0.75M/0.62M/0.57M.
+
 ## Not verified, and limits
 
 - Real frame times and the look on a GPU: the container has none. The pictures are of a software renderer (flatter than a GPU, no bloom stalls).

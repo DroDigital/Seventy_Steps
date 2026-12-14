@@ -28,7 +28,7 @@ export function loadRecords(store: SaveStore | null): Records {
     if (!raw || typeof raw !== 'object') return EMPTY();
     const endings = Array.isArray(raw.endings) ? raw.endings.filter((e): e is EndingId => (ENDING_IDS as readonly string[]).includes(e)) : [];
     const finished = typeof raw.finished === 'number' && raw.finished >= 0 ? Math.floor(raw.finished) : endings.length;
-    const achievements = Array.isArray(raw.achievements) ? raw.achievements.filter((a): a is string => typeof a === 'string' && a in ACHIEVEMENTS) : [];
+    const achievements = Array.isArray(raw.achievements) ? raw.achievements.filter((a): a is string => typeof a === 'string' && Object.hasOwn(ACHIEVEMENTS, a)) : [];
     return { endings: [...new Set(endings)], finished, achievements: [...new Set(achievements)] };
   } catch {
     return EMPTY();

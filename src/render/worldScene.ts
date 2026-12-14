@@ -28,6 +28,7 @@ import { arenaJob, dungeonJob } from './siteMeshes';
 import { terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
+import { streamCulling } from './streamCulling';
 
 export interface WorldScene {
   scene: THREE.Scene;
@@ -68,6 +69,7 @@ function sites(): Site[] {
 
 export function createWorldScene(lights?: WorldLights): WorldScene {
   const scene = new THREE.Scene();
+  const culling = streamCulling(scene);
   const slicer = createSlicer(() => performance.now());
   const chunks = new Map<number, THREE.Mesh[]>(); // loaded chunks and the meshes built for them so far
   const all = sites();
@@ -78,11 +80,13 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
 
   const add = (list: THREE.Mesh[], m: THREE.Mesh): void => {
     list.push(m);
+    culling.add(m);
     scene.add(m);
   };
   const drop = (list: readonly THREE.Mesh[]): void => {
     for (const m of list) {
       scene.remove(m);
+      culling.remove(m);
       m.geometry.dispose(); // materials are shared
     }
   };

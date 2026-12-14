@@ -45,7 +45,16 @@ export const yig: PlaceFn = (c: Court, h: House) => {
   // the Mound, the greatest of them, behind the coil, and Yig reared on it over the court
   const back = -r(Math.PI);
   c.add('px_dune', back - 19, 0, { ...SAND, tint: [0.56, 0.48, 0.34], face: 'front', stretch: [38 / 12, 10 / 3, 28 / 8] });
-  c.add('yg_snake', back - 18, 0, { ...SAND, keep: 0.5, face: 'front', s: 3, y: 6.5 });
+  // (2026-12-12: the Animex cobra that reared here was Asia's hooded snake; the plains' Father of Serpents is a rattler, built in code: render/lore/shapesYig.ts)
+  c.built('yig_father', back - 18, 0, { face: 'front', s: 1.15, y: 8.6, tint: [0.78, 0.5, 0.36], glow: 'green' });
+
+  // the medicine-men's poles about the court, between the drums and the pits: gourd rattles, feathers and shed skins on thongs from each bar
+  for (const deg of [36, 72, 110, 142, -36, -72, -110, -142]) c.built('yig_pole', Math.cos((deg * Math.PI) / 180) * 30.5, Math.sin((deg * Math.PI) / 180) * 30.5, { face: 'in', s: 0.95 + ((deg + 360) % 3) * 0.05 });
+  // the dens of his children in the red rock: two at the coil's foot in the court, four outside it between the mounds
+  for (const th of [Math.PI * 0.89, -Math.PI * 0.89]) c.built('yig_den', Math.cos(th) * (r(th) - 4.2), Math.sin(th) * (r(th) - 4.2), { face: 'in', s: 1.1 });
+  for (const [i, th] of [1.02, 1.68, 2.35, 3.75, 4.5, 5.25].entries()) c.built('yig_den', Math.cos(th) * (r(th) + 8), Math.sin(th) * (r(th) + 8), { face: 'in', s: 1.2 + (i % 3) * 0.25, turn: i * 37, ground: true });
+  // the settlers' corn, cut and stood in shocks in the field beyond the cabin; and four shocks left at the shrine's foot, for him, as the old people left them
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) c.built('yig_stook', G + 9 + i * 3.4 + (j % 2) * 1.1, 15 + j * 3.6, { s: 0.9 + ((i * 7 + j * 3) % 5) * 0.06, turn: i * 61 + j * 23, ground: true });
 
   // the tom-toms of the autumn rites, about the court between the pits
   for (const deg of [54, 130, 155, -155, -90, -20]) c.add('px_drum', Math.cos((deg * Math.PI) / 180) * 29, Math.sin((deg * Math.PI) / 180) * 29, { tint: [0.34, 0.28, 0.2], keep: 0.4, dye: { cloth: [0.56, 0.47, 0.33] }, s: 0.9, round: true, turn: deg });
@@ -59,6 +68,7 @@ export const yig: PlaceFn = (c: Court, h: House) => {
   }
   c.run('fh_floor', [ca, cc0 - cd - 0.4], [ca, cc0 + cd + 0.4], { y: 3.5, stretch: [1, 1, 2 * cw + 0.8], length: 2, walk: true });
   c.add('px_chimney', ca, cc0 + cd + 0.9, { ...SAND, keep: 0.3, height: 6, s: 0.6 });
+  c.built('yig_den', ca + 4.6, cc0 - 6, { face: 'in', s: 0.8, turn: 40, ground: true }); // the rocks by the cabin where Audrey Davis killed the brood of young rattlers with her spade
 
   // the head: two arms of the body flaring from the gate, fangs along the inside of each, a great tooth either side of the way in
   for (const side of [-1, 1]) {
@@ -85,6 +95,7 @@ export const yig: PlaceFn = (c: Court, h: House) => {
     c.add('tp_flag_stars', b + 1.4, side * 3.2, { y: 2.4 + UP, face: 'front', s: 1.3, walk: true });
     c.add('bn_pile_skull', b + 5.2, side * 1.9, { y: UP, floor: UP, s: 1.4, jitter: 0.3, walk: true });
   }
+  for (const side of [-1, 1]) for (const dc of [6.2, 8.6]) c.built('yig_stook', b + 6.6, side * dc, { s: 0.85, turn: dc * 40 });
   for (const [a, cc] of [[b + 3.4, 5.2], [b + 2.2, -5.2], [b + 4.6, 0.6]] as const) c.add('bn_ribcage', a, cc, { y: UP, floor: UP, s: 1.6, jitter: 0.5, face: 'front', turn: a * 31, walk: true });
   // the pits: what was given to him, thrown down: a heap of skulls, a ribcage, a spine, and a fang that was left standing
   for (const [i, th] of pits.entries()) {
@@ -102,6 +113,7 @@ export const yig: PlaceFn = (c: Court, h: House) => {
   // what stirs: dust walking along the ground, embers at the braziers, a green breath at the head's eyes
   c.emit({ at: [-r(Math.PI) + 6, -14], to: [G - 12, -14], y: [0.2, 2.2], rate: 3.4, life: [4, 7], size: [1.6, 2.8], grow: 1.4, colour: [0.74, 0.6, 0.4], alpha: 0.2, drift: 0.3, flow: { x: 0.9, z: 0.2 }, shape: 'wisp', reach: 100 });
   c.emit({ at: [b + 4.6, -4.2], to: [b + 4.6, 4.2], y: [1.6, 3.4], rate: 2.6, life: [2, 3.6], size: [0.1, 0.16], colour: [1, 0.6, 0.25], alpha: 0.9, rise: 0.8, drift: 0.3, shape: 'spark', glow: true, reach: 90 });
+  c.emit({ at: [0, 0], y: [2.5, 4.6], r: 31, rate: 0.7, life: [5, 8], size: [0.16, 0.26], colour: [0.86, 0.84, 0.78], end: [0.5, 0.16, 0.12], alpha: 0.8, drift: 0.5, flow: { x: 0.6, z: 0.2 }, shape: 'feather', reach: 90 }); // a feather off the poles, now and then, on the dry wind
   for (const side of [-1, 1]) c.emit({ at: [G + 13.5, side * (gate + 10.2)], y: [2.2, 3.4], r: 0.5, rate: 3, life: [2, 3.5], size: [0.5, 1], grow: 1.6, colour: [0.55, 0.85, 0.35], alpha: 0.4, rise: 0.5, shape: 'wisp', glow: true, reach: 100 });
-  return { outline: pts, ahead: G, outer: 14, fogHeight: 3.6, ...ground };
+  return { outline: pts, ahead: G, outer: 24, fogHeight: 3.6, ...ground };
 };

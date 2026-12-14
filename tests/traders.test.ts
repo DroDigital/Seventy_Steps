@@ -170,7 +170,9 @@ describe('the trader as a person', () => {
           if (hat) hat.rotation.x = tilt;
           f.root.updateMatrixWorld(true);
           f.root.traverse((o) => {
-            if (!(o instanceof THREE.Mesh) || !o.visible) return;
+            // Measure the posed parts that feed the fallback skin. Its merged
+            // vertex buffer stays in bind space until the vertex shader runs.
+            if (!(o instanceof THREE.Mesh) || o === f.skin?.mesh || (!o.visible && !f.skin?.parts.includes(o))) return;
             const pos = o.geometry.getAttribute('position');
             const [top, worn] = [under(o, f.head), under(o, hat)];
             for (let i = 0; i < pos.count; i++) {

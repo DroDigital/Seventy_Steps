@@ -93,8 +93,13 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
   mesh.frustumCulled = false; // (the clumps lie all about; the shader sinks those past the edge)
   mesh.visible = false;
   scene.add(mesh);
-  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
-  for (let i = 0; i < n * n; i++) mesh.setMatrixAt(i, zero);
+  // Keep the wrapping grid on the CPU. Only submit occupied cells, in the same slot order
+  // (depth ties between snapped blades must still resolve the same way).
+  const matrices = new Float32Array(n * n * 16);
+  const colours = new Float32Array(n * n * 3);
+  mesh.count = 0;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
   const held = new Int32Array(n * n * 2).fill(0x3fffffff); // the world cell each slot holds
   const queued = new Uint8Array(n * n);
   const queue: number[] = [];
@@ -124,18 +129,18 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     const ground = texture ? NEAR_GROUND[texture] : undefined;
     const y = ground && climate?.near && cellHash(wi, wj, 3) < climate.near * ground.share ? surface(x, z) : -Infinity;
     if (!ground || !gr.region || y < WORLD.seaLevel || roadShare(gr.roads, x, z) > 0.05 || inDungeon(x, z) || gr.pads.some((p) => padDistance(p, x, z) < 1) || gr.solid.some((c) => edgeDistance(c, x, z) < 0.1)) {
-      mesh.setMatrixAt(s, zero);
+      matrices[s * 16 + 15] = 0;
       return;
     }
     const w = 0.8 + 0.5 * cellHash(wi, wj, 6);
     size.set(w, ground.tall * (0.7 + 0.6 * cellHash(wi, wj, 5)), w);
-    mesh.setMatrixAt(s, m4.compose(at.set(x, y - 0.02, z), q.setFromAxisAngle(up, cellHash(wi, wj, 4) * Math.PI * 2), size));
+    m4.compose(at.set(x, y - 0.02, z), q.setFromAxisAngle(up, cellHash(wi, wj, 4) * Math.PI * 2), size).toArray(matrices, s * 16);
     const own = ground.kind === 'reed' ? COLORS.reed : ground.kind === 'dry' ? COLORS.dry : cellHash(wi, wj, 7) < 0.6 ? COLORS.tuft : COLORS.tallgrass;
     const base = own[Math.floor(cellHash(wi, wj, 8) * own.length)];
     const green = lookOf(gr.region.id).needles; // (leaned a third toward the realm's own green, so its grass belongs to its trees)
     const k = GAIN * (0.88 + 0.24 * cellHash(wi, wj, 9));
     const c = shade([base[0] + (green[0] - base[0]) * 0.33, base[1] + (green[1] - base[1]) * 0.33, base[2] + (green[2] - base[2]) * 0.33], k);
-    mesh.setColorAt(s, col.setRGB(c[0], c[1], c[2]));
+    col.setRGB(c[0], c[1], c[2]).toArray(colours, s * 3);
   }
 
   return {
@@ -163,8 +168,26 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
         const [si, sj] = [s % n, Math.floor(s / n)];
         make(s, bi + (((si - bi) % n) + n) % n, bj + (((sj - bj) % n) + n) % n);
       }
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.instanceColor!.needsUpdate = true;
+      // Copy contiguous runs, including their colours. Empty cells used to run the full wind,
+      // interaction and lighting shaders on a zero-scale clump.
+      mesh.count = 0;
+      for (let i = 0; i < n * n;) {
+        if (!matrices[i * 16 + 15]) {
+          i++;
+          continue;
+        }
+        const start = i++;
+        while (i < n * n && matrices[i * 16 + 15]) i++;
+        mesh.instanceMatrix.array.set(matrices.subarray(start * 16, i * 16), mesh.count * 16);
+        mesh.instanceColor!.array.set(colours.subarray(start * 3, i * 3), mesh.count * 3);
+        mesh.count += i - start;
+      }
+      if (!mesh.count) return;
+      for (const attr of [mesh.instanceMatrix, mesh.instanceColor!]) {
+        attr.clearUpdateRanges();
+        attr.addUpdateRange(0, mesh.count * attr.itemSize);
+        attr.needsUpdate = true;
+      }
     },
   };
 }

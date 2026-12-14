@@ -29,7 +29,7 @@ export const ARENA_MISTS: Readonly<Record<string, ArenaMist>> = {
   other_gods: { density: 2.0, height: 1.3 }, // the cloud-sea's edge curling at the ankle
   ancient_ones: { density: 1.5, height: 1.3, patchy: 0.3 }, // a still pale air
   daemon_pipers: { density: 1.8, height: 1.4, patchy: 0.85 }, // swirling to the tune
-  yog_sothoth: { density: 1.4, height: 1.3 }, // the oil-bright haze
+  yog_sothoth: { density: 1.1, height: 1.2 }, // the oil-bright haze, thin enough that the Gate's light reads from the gate (2026-12-12)
   azathoth: { density: 1.5, height: 1.3, haze: 1.2 }, // hot ash
   nyarlathotep: { density: 1.5, height: 1.3, patchy: 0.7 }, // ash drifting across the floor
 };

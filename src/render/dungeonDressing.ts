@@ -30,6 +30,7 @@ import type { Prop } from '../world/props';
 import { roomLook } from './dungeonLook';
 import { roofDress } from './dungeonRoofs';
 import { frieze } from './dungeonFriezes';
+import { roomOwn } from './roomOwn';
 import { hallLore, loreOf, type Spot } from './hallLore';
 import { libraryLamps } from './libraryLamps';
 import { wallOf } from './roomWalls';
@@ -182,6 +183,7 @@ export function dressing(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at:
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, out, rng);
     const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, log) : isAbyss(r) ? stairNewels(d, r, kit, c, at) : []; // (round 104: a flight over the void, its newels and their fires)
     result.push(...grouped(kit, out, at), ...lit, ...(lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor)) : []));
+    result.push(...roomOwn(d, r, kit, c, at, avoidIn(r, torches, decor))); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts)
     if (kitId === 'library') result.push(...libraryLamps(r, kit));
   }
   return result;

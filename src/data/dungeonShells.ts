@@ -49,21 +49,21 @@ export const DUNGEON_HOUSES: Readonly<Record<string, Partial<HouseShell>>> = {
   // a house shunned for a lifetime, its boards silvered and its windows nailed shut
   deserted_house: { roofs: ['gable', 'saltbox'], roof: [0.48, 0.46, 0.44], cladTint: [0.56, 0.55, 0.53], boarded: 0.7, lit: 0, shutters: 0.2, chimneys: 0.35 },
   // the Whateleys' farmhouse, its upper storey boarded up and gutted for what grew in it
-  whateley_farm: { roofs: ['saltbox', 'gable', 'gable'], roof: [0.44, 0.4, 0.36], clad: 'wood', cladTint: [0.5, 0.44, 0.38], boarded: 0.8, lit: 0.04, shutters: 0, storey: [0, 1.6], chimneys: 0.3 },
+  whateley_farm: { roofs: ['saltbox', 'gable', 'gable'], roof: [0.44, 0.4, 0.36], clad: 'wood', cladTint: [0.5, 0.44, 0.38], boarded: 0.8, lit: 0, shutters: 0, storey: [0, 1.6], chimneys: 0.3 },
   // the Waite house on Washington Street: a decayed gambrel of the old shipowners, salt-grey
-  waite_house: { roofs: ['gambrel', 'hip', 'gambrel'], roof: [0.44, 0.48, 0.48], cladTint: [0.54, 0.6, 0.6], trim: [0.6, 0.64, 0.62], boarded: 0.5, lit: 0.05, storey: [1, 3] },
+  waite_house: { roofs: ['gambrel', 'hip', 'gambrel'], roof: [0.44, 0.48, 0.48], cladTint: [0.54, 0.6, 0.6], trim: [0.6, 0.64, 0.62], boarded: 0.5, lit: 0.05, shutters: 0.6, storey: [1, 3] },
   // Akeley's farmhouse: white once, its windows lit late, under the wooded hills
   akeley: { roofs: ['gable', 'gable', 'saltbox'], roof: [0.42, 0.44, 0.42], cladTint: [0.76, 0.75, 0.7], trim: [0.82, 0.8, 0.76], boarded: 0.05, lit: 0.18, shutters: 0.7, chimneys: 0.6 },
   // the Terrible Old Man's house by the sea in Kingsport, among the gnarled trees
-  old_man_house: { roofs: ['gambrel', 'saltbox'], roof: [0.4, 0.42, 0.44], cladTint: [0.58, 0.6, 0.6], boarded: 0.3, lit: 0.1, shutters: 0.5 },
+  old_man_house: { roofs: ['gambrel', 'saltbox'], roof: [0.4, 0.42, 0.44], cladTint: [0.58, 0.6, 0.6], boarded: 0.3, lit: 0.18, shutters: 0.5, chimneys: 0.6, storey: [1, 2.6] },
   // the shunned house on Benefit Street: a farmhouse of the old colony, its cellar giving onto the street
-  shunned_cellar: { roofs: ['gambrel', 'gable'], cladTint: [0.62, 0.6, 0.56], clad: 'clapboard', boarded: 0.3, lit: 0.02, storey: [0.6, 2.4] },
+  shunned_cellar: { roofs: ['gambrel', 'gambrel', 'gable'], cladTint: [0.56, 0.56, 0.53], clad: 'clapboard', boarded: 0.3, lit: 0, shutters: 0.6, chimneys: 0.55, storey: [0.6, 2.4] }, // (2026-12-12, lairsA: its clapboards unpainted grey, no lamp behind a pane in the house no one would live in)
   // Dr. Muñoz's rooms in a West Fourteenth Street brownstone: flat tops, high storeys
-  munoz_rooms: { roofs: ['hip', 'mansard'], roof: [0.4, 0.4, 0.44], clad: 'brick', cladTint: [0.62, 0.5, 0.44], storey: [2, 3.4], chimneys: 0.6, boarded: 0, lit: 0.14, shutters: 0 },
+  munoz_rooms: { roofs: ['hip', 'mansard'], roof: [0.4, 0.4, 0.44], clad: 'stone', cladTint: [0.5, 0.38, 0.31], storey: [2, 3.4], chimneys: 0.6, boarded: 0, lit: 0.14, shutters: 0 }, // (2026-12-12, lairsA: "a four-storey mansion of brownstone", its stone brown)
   // the Rue d'Auseil: a Paris lodging under mansards of slate, its gable the street's highest
-  rue_dauseil: { roofs: ['mansard', 'mansard', 'steep'], roof: [0.38, 0.4, 0.46], clad: 'stone', cladTint: [0.7, 0.68, 0.64], trim: [0.44, 0.42, 0.42], storey: [2, 3.6], chimneys: 0.8, boarded: 0.15, lit: 0.1, shutters: 0.8 },
+  rue_dauseil: { roofs: ['steep', 'steep', 'mansard'], roof: [0.38, 0.4, 0.46], clad: 'stone', cladTint: [0.7, 0.68, 0.64], trim: [0.44, 0.42, 0.42], storey: [2.4, 4.2], chimneys: 0.8, boarded: 0.15, lit: 0.1, shutters: 0.8 },
   // the Starry Wisdom church on Federal Hill: a steep dark nave, its windows boarded, its steeple over the square
-  starry_wisdom: { roofs: ['steep'], roof: [0.34, 0.34, 0.38], cladTint: [0.5, 0.5, 0.52], boarded: 0.65, lit: 0 },
+  starry_wisdom: { roofs: ['steep'], roof: [0.24, 0.24, 0.27], cladTint: [0.36, 0.35, 0.37], boarded: 0.8, lit: 0 }, // "the great black church", soot-dark, its windows boarded ("The Haunter of the Dark")
   // the Miskatonic's library: brick, slate, a cupola
   library: { roofs: ['hip', 'hip', 'gable'], tower: 'cupola' },
   // a sculptor's studio in the Dreamlands: pale stone under warm tiles

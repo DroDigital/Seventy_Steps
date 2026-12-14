@@ -1,6 +1,8 @@
 /** The single fullscreen post pass: material, fullscreen triangle, per-frame uniform update. Round 16: it reads the scene's depth for the volumetric fog (shaders/fog.ts, volumetricFog.ts). */
 
 import * as THREE from 'three';
+import { mistNoise } from './mistNoise';
+import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
@@ -18,6 +20,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
   return {
     tScene: { value: source },
     tDepth: { value: depth },
+    tMist: { value: mistNoise() },
+    tFlow: { value: flowTexture() },
+    uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
@@ -50,6 +55,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
     uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },
     uTime: { value: 0 },

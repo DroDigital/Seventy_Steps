@@ -31,6 +31,16 @@ export const blackman: ExtraFn = (c, h) => {
   const stood: [number, number][] = [];
   const free = (a: number, cc: number, apart: number): boolean => stood.every(([x, z]) => Math.hypot(a - x, cc - z) > apart);
 
+  // the sabbat's great balefire at the island's back, beyond the tallest row: the stones and the coven stand black against it; and the
+  // cauldron on its tripod over its embers before the coven's left hand (no stone of a row is stood on either: their ground is kept)
+  const pyre = polar(Ri - 4.6, 180);
+  const pot = polar(R + 6.2, 152);
+  for (const [a, cc, k] of [[...pyre, 3.2], [...pot, 1.6]] as const) for (let i = 0; i < 7; i++) stood.push(i ? [a + Math.cos(i) * k, cc + Math.sin(i) * k] : [a, cc]);
+  c.built('bm_pyre', pyre[0], pyre[1], { face: 'in', s: 1.15 });
+  c.built('bm_cauldron', pot[0], pot[1], { face: 'in' });
+  // the book on the white stone (the set's, its top at 1.9 m), open toward the middle, a leaf of it lifting
+  c.built('bm_book', -R * 0.58, 0, { face: 'in', y: 1.126 * 1.7 + 0.01, walk: true, s: 1.25 });
+
   // the rows on the island: every stone at its stride along its line, none in the ford's landing, none where two rows cross on a stone already stood
   let n = 0;
   const row = (deg: number, d: number, back: boolean): void => {
@@ -92,6 +102,9 @@ export const blackman: ExtraFn = (c, h) => {
   // what breathes: the white stone's runes, the balefires' embers, a mist on the water in six places
   const stone = [-R * 0.58, 0] as const;
   c.emit({ at: stone, y: [0.6, 2.6], r: 1.8, rate: 2.4, life: [3, 5], size: [0.18, 0.26], colour: [0.86, 0.8, 1], alpha: 0.8, rise: 0.35, drift: 0.25, shape: 'rune', glow: true, spin: 0.6, reach: 90 });
+  c.emit({ at: pyre, y: [2, 7.5], r: 1.4, rate: 14, life: [1.4, 3], size: [0.08, 0.16], colour: [1, 0.64, 0.26], end: [0.7, 0.18, 0.08], alpha: 0.95, rise: 3.2, drift: 0.7, shape: 'spark', glow: true, reach: 140 }); // the pyre's sparks, going up high
+  c.emit({ at: pyre, y: [8, 9.5], r: 0.8, rate: 3, life: [6, 9], size: [1.6, 2.6], grow: 2.6, colour: [0.22, 0.2, 0.2], alpha: 0.32, rise: 1.6, drift: 0.2, flow: { x: 0.4, z: 0.1 }, shape: 'wisp', reach: 140 }); // and its smoke
+  c.emit({ at: pot, y: [1.4, 1.8], r: 0.3, rate: 2, life: [3, 5], size: [0.4, 0.7], grow: 1.8, colour: [0.42, 0.48, 0.38], alpha: 0.3, rise: 0.6, drift: 0.15, shape: 'wisp', reach: 70 }); // what the cauldron breathes
   for (const deg of [127, 233]) c.emit({ at: polar(R + 2.6, deg), y: [1.9, 2.4], r: 0.3, rate: 5, life: [1.2, 2.4], size: [0.08, 0.14], colour: [1, 0.6, 0.25], end: [0.7, 0.2, 0.1], alpha: 0.9, rise: 1.3, drift: 0.4, shape: 'spark', glow: true, reach: 90 });
   for (let i = 0; i < 6; i++) {
     const [a, cc] = polar(Ri + 6, 40 + i * 56);

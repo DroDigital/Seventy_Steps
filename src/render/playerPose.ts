@@ -57,8 +57,16 @@ function carried(p: PlayerInput, out: ClipPose): boolean {
     sampleClip(run, phase * run.n, C);
     mixPose(B, C, w.run);
     if (w.sprint > 0.001) mixPose(B, sampleClip(sprint, phase * sprint.n, D), w.sprint);
+    // At low speeds travel() blends from rest into its leg solve. Mixing
+    // the baked walk's deep crouch into that starting pose doubles the dip.
+    if (w.stride < 1) {
+      B.body[0] = A.body[0];
+      B.body[1] = A.body[1];
+      const hips = 9 * 4; // legR through both coat panels in PLAYER_JOINTS
+      B.q.set(A.q.subarray(hips), hips);
+    }
     mixPose(A, B, w.stride, out);
-  } else out.q.set(A.q), out.body.set(A.body);
+  } else (out.q.set(A.q), out.body.set(A.body));
   return true;
 }
 
@@ -78,11 +86,71 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   if (g) overlay(A, sampleClip(g, p.time * 60, B), UPPER);
   applyPose(f, A);
   if (!g) {
-    const w = blendAt(p.speed); // a guard's weapon is held as the clip made it
-    f.handR.rotateX((PLAYER_CARRY[p.weapon] ?? 0) + (PLAYER_WALK_TIP[p.weapon] ?? 0) * w.stride * (1 - w.run)); // the weapon carried as tools/player/grip.py has it (+ lowered toward plumb), where every clip begins and ends
+    const w = blendAt(p.speed);
+    // Let the relaxed forearm trail the shoulder through a change in direction.
+    // The carrying hand and both arms of a guard keep their authored angles.
+    const lag = Math.sin(p.stride - 0.28) * w.stride;
+    const breath = (1 - w.stride) * Math.sin(1.64 * p.time);
+    f.armL.rotateZ(0.029 * lag + 0.017 * breath);
+    // The free fist clears the shoulder at speed. Keep a bend through
+    // the backswing, opening the elbow as the hand comes forward.
+    const ahead = 0.5 + 0.5 * Math.cos(p.stride);
+    f.armL.rotateX(w.run * (0.1 + 0.09 * w.sprint) * ahead);
+    f.elbowL.rotateX(0.092 * lag - 0.03 * breath + w.run * (0.09 + 0.2 * ahead));
+    f.handL.rotateX(0.075 * lag);
+    f.handL.rotateZ(0.048 * lag + 0.033 * breath);
+    f.handR.rotateX((PLAYER_CARRY[p.weapon] ?? 0) + (PLAYER_WALK_TIP[p.weapon] ?? 0) * w.stride * (1 - w.run));
   }
   held(f, { drawn: p.guard, props: [] }); // a guard raised has the sword-cane's blade out
   return true;
+}
+
+// Keep the label in the palm through the whole swallow. Correct the small
+// reach error using the clip's elbow plane, preserving both segment lengths
+// and the wrist's orientation in the chest frame.
+function presentBottle(f: Figure, t: number) {
+  const bottle = f.props!.laudanum;
+  const palm = new THREE.Vector3(0, -0.055, 0.035);
+  const weight = THREE.MathUtils.smoothstep(t, 6, 10) * (1 - THREE.MathUtils.smoothstep(t, 28, 32));
+  bottle.rotation.set(0.79, 0, 0);
+  if (weight > 0) {
+    const upper = f.armL, elbow = f.elbowL, wrist = f.handL;
+    const a = elbow.position.clone().applyQuaternion(upper.quaternion);
+    const fore = upper.quaternion.clone().multiply(elbow.quaternion);
+    const b = wrist.position.clone().applyQuaternion(fore);
+    const hand = fore.clone().multiply(wrist.quaternion);
+    const target = a.clone().add(b);
+    const lip = new THREE.Vector3(0, 0.13, 0.09).applyQuaternion(f.head.quaternion).add(f.head.position);
+    const axis = lip.sub(upper.position).sub(target).sub(palm.clone().applyQuaternion(hand));
+    const error = axis.length() - 0.115;
+    target.addScaledVector(axis.normalize(), weight * error);
+    const turn = new THREE.Quaternion().setFromUnitVectors(UP, axis.applyQuaternion(hand.clone().invert()));
+    bottle.quaternion.slerp(turn, weight);
+
+    const d = THREE.MathUtils.clamp(target.length(), 0.035, a.length() + b.length() - 0.001);
+    const along = (a.lengthSq() + d * d - b.lengthSq()) / (2 * d);
+    target.normalize();
+    const pole = a.clone().addScaledVector(target, -a.dot(target)).normalize();
+    const next = pole.multiplyScalar(Math.sqrt(Math.max(0, a.lengthSq() - along * along))).addScaledVector(target, along);
+    const lower = target.multiplyScalar(d).sub(next);
+    upper.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(a.normalize(), next.normalize()));
+    fore.premultiply(new THREE.Quaternion().setFromUnitVectors(b.normalize(), lower.normalize()));
+    elbow.quaternion.copy(upper.quaternion).invert().multiply(fore);
+    wrist.quaternion.copy(fore).invert().multiply(hand);
+  }
+  bottle.position.copy(palm).sub(new THREE.Vector3(0, -0.145, 0.02).applyQuaternion(bottle.quaternion));
+}
+
+/** Only change the luminous mesh. Effects and the camera read the original marker. */
+export function poseFlash(f: Figure, age: number): void {
+  if (!f.flash) return;
+  f.flash.visible = age >= 0 && age < 2;
+  const light = f.flash.children[0];
+  const fade = THREE.MathUtils.clamp(age / 1.65, 0, 1);
+  const length = 1 - 0.73 * fade;
+  light.scale.set(1 - 0.46 * fade, length, 1 - 0.46 * fade);
+  light.rotation.y = 0.58 * fade;
+  light.position.y = 0.021 * (1 - length);
 }
 
 /** The figure in the middle of a move, from its clip. Returns false if there is none. */
@@ -99,6 +167,8 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw);
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
   held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
-  if (f.flash && p.def.shot) f.flash.visible = p.frame >= p.def.shot.frame && p.frame < p.def.shot.frame + 2; // the muzzle's flash as the shot leaves
+  if (f.skin?.fitted && clip.props.includes('flask') && Number.isFinite(until)) f.skin.release = t - until;
+  if (clip.props.includes('laudanum')) presentBottle(f, t);
+  if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;
 }

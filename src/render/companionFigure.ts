@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { tintFittedPage } from './figureModels';
 import type { Figure } from './figures';
 import { investigator } from './investigator';
 import { BASE, mixRgb, type Rgb } from './palette';
@@ -22,8 +23,9 @@ export function companionTint(c: Rgb): Rgb {
 
 export function companionFigure(): Figure {
   const f = investigator();
+  const fitted = tintFittedPage(f.skin, companionTint);
   f.root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
+    if (!(o instanceof THREE.Mesh) || o.material === fitted) return;
     const geo = (o.geometry as THREE.BufferGeometry).clone(); // (the investigator's parts may be shared: playerParts.ts)
     const colour = geo.getAttribute('color') as THREE.BufferAttribute | undefined;
     if (colour) {

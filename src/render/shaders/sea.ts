@@ -117,10 +117,16 @@ void main() {
   vec3 v = view / max(dist, 0.001);
   float near = 1.0 - smoothstep(14.0, 60.0, dist); // ripples are a near thing: far off they would only shimmer at this resolution
   float depth = uSeabedOn > 0.5 ? max(vWorld.y - bedAt(vWorld.xz), 0.0) : 8.0; // metres of water here: the window of the seabed's heights
+  // Dry land inside the seabed window. Preserve the depth write and both blend
+  // equations (zero source alpha), without lighting an invisible water surface.
+  if (depth <= 0.0) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
   float calm = mix(0.5, 1.0, smoothstep(0.0, 1.6, depth)); // the shallows are quieter than the open sea
-  vec2 r = ripple(vWorld.xz, uTime) * (0.28 + 0.2 * uChop) * near * calm;
+  vec2 r = near > 0.0 ? ripple(vWorld.xz, uTime) * (0.28 + 0.2 * uChop) * near * calm : vec2(0.0);
   vec3 rings = rippleRings(vWorld.xz, uTime); // where a body has met the water (round 55)
-  vec3 rain = uWet > 0.04 ? rainRings(vWorld.xz, uTime) * smoothstep(0.04, 0.5, uWet) * near : vec3(0.0); // and where the rain has
+  vec3 rain = uWet > 0.04 && near > 0.0 ? rainRings(vWorld.xz, uTime) * smoothstep(0.04, 0.5, uWet) * near : vec3(0.0); // and where the rain has
   vec3 n = normalize(vN + vec3(r.x + rings.x + rain.x * 0.5, 0.0, r.y + rings.y + rain.y * 0.5));
   float cosv = max(dot(n, v), 0.0);
   float fres = 0.02 + 0.98 * pow(1.0 - cosv, 5.0); // water's own: from above it is deep and dark; at a glance it is a mirror
@@ -162,11 +168,14 @@ void main() {
   vec3 col = mix(body, mirror, fres) + lamp * (0.25 + 0.75 * fres) * vec3(0.9, 0.95, 0.95) + glint * (0.35 + 0.65 * fres);
 
   // Foam: white where a crest breaks, torn into lace by noise that drifts with the swell...
-  float lace = vnoise(vWorld.xz * 1.1 + vec2(uTime * 0.25, -uTime * 0.18)) * 0.6 + vnoise(vWorld.xz * 3.1 - uTime * 0.4) * 0.4;
-  float streak = vnoise(vec2(dot(vWorld.xz, vec2(0.94, 0.34)) * 0.42, dot(vWorld.xz, vec2(-0.34, 0.94)) * 1.9 + uTime * 0.12)); // drawn out along the crests, not in blotches
-  float foam = smoothstep(0.82 - 0.1 * (uChop - 1.0), 1.0, vHigh + 0.3 * (lace - 0.5)) * smoothstep(0.52, 0.78, streak) * near;
+  float foam = 0.0;
+  if (near > 0.0) {
+    float lace = vnoise(vWorld.xz * 1.1 + vec2(uTime * 0.25, -uTime * 0.18)) * 0.6 + vnoise(vWorld.xz * 3.1 - uTime * 0.4) * 0.4;
+    float streak = vnoise(vec2(dot(vWorld.xz, vec2(0.94, 0.34)) * 0.42, dot(vWorld.xz, vec2(-0.34, 0.94)) * 1.9 + uTime * 0.12)); // drawn out along the crests, not in blotches
+    foam = smoothstep(0.82 - 0.1 * (uChop - 1.0), 1.0, vHigh + 0.3 * (lace - 0.5)) * smoothstep(0.52, 0.78, streak) * near;
+  }
   // ...and where the water meets the shore: it runs up and slips back, a wash of foam at its edge and a lace of it left in the shallows behind.
-  if (uSeabedOn > 0.5) {
+  if (uSeabedOn > 0.5 && depth < 1.88) {
     float surge = 0.18 + 0.14 * sin(uTime * 0.7 + vWorld.x * 0.11 + vWorld.z * 0.07) + 0.05 * sin(uTime * 1.7 + vWorld.z * 0.3);
     float shoreLace = vnoise(vWorld.xz * 2.4 + vec2(uTime * 0.2, 0.0)) * 0.6 + vnoise(vWorld.xz * 7.0 - uTime * 0.35) * 0.4;
     foam = max(foam, (1.0 - smoothstep(surge, surge + 0.34, depth)) * smoothstep(0.3, 0.7, shoreLace));

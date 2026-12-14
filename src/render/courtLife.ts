@@ -10,6 +10,7 @@ import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import type { Living } from '../world/enclosure';
 import { worldLayout } from '../world/placements';
+import { roomEmits } from '../world/roomAir';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
 import { poolMesh } from './poolMesh';
@@ -65,6 +66,7 @@ function riverMesh(r: River): THREE.Mesh {
 
 export function createCourtLife(scene: THREE.Scene, g: Game, particles: Particles): CourtLife {
   const lives = worldLayout().arenas.flatMap((a) => (a.house?.living ?? []).map((l) => ({ l, reach: l.kind === 'emit' ? (l.reach ?? EMIT_REACH) + (l.r ?? Math.hypot((l.to?.x ?? l.x) - l.x, (l.to?.z ?? l.z) - l.z) / 2) : Math.hypot(a.house!.rect.x1 - a.house!.rect.x0, a.house!.rect.z1 - a.house!.rect.z0) / 2 + NEAR, mesh: null as THREE.Mesh | null, owed: 0, last: -1 })));
+  for (const d of worldLayout().dungeons) for (const l of roomEmits(d.layout)) lives.push({ l, reach: (l.reach ?? EMIT_REACH) + (l.r ?? Math.hypot((l.to?.x ?? l.x) - l.x, (l.to?.z ?? l.z) - l.z) / 2), mesh: null, owed: 0, last: -1 }); // 2026-12-12: the air of the dungeons' rooms (world/roomAir.ts)
   const ground = (x: number, z: number, fallback: number): number => particles.ground?.(x, z) ?? fallback;
   const rand = (lo: number, hi: number): number => lo + (hi - lo) * Math.random();
 
@@ -104,7 +106,7 @@ export function createCourtLife(scene: THREE.Scene, g: Game, particles: Particle
       const dir = Math.random() * Math.PI * 2;
       const [dx, dz] = [Math.cos(dir) * (e.drift ?? 0) * Math.random(), Math.sin(dir) * (e.drift ?? 0) * Math.random()];
       particles.spawn({
-        x, y: ground(x, z, 0) + rand(e.y[0], e.y[1]), z, vx: dx + (e.flow?.x ?? 0), vy: e.rise ?? 0, vz: dz + (e.flow?.z ?? 0), life: rand(e.life[0], e.life[1]), size: rand(e.size[0], e.size[1]), grow: e.grow,
+        x, y: (e.base ?? ground(x, z, 0)) + rand(e.y[0], e.y[1]), z, vx: dx + (e.flow?.x ?? 0), vy: e.rise ?? 0, vz: dz + (e.flow?.z ?? 0), life: rand(e.life[0], e.life[1]), size: rand(e.size[0], e.size[1]), grow: e.grow,
         color: [e.colour[0], e.colour[1], e.colour[2]], ...(e.end && { colorEnd: [e.end[0], e.end[1], e.end[2]] as [number, number, number] }), alpha: e.alpha, gravity: e.gravity, drag: e.drag, shape: e.shape ?? 'wisp', glow: e.glow, spin: e.spin, hold: e.hold,
       });
     }
