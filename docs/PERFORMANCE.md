@@ -15,6 +15,37 @@ Run the benchmark below on the machines you care about and write the results int
   dev build in it (`npm run desktop:dev`, `http://localhost:5173/?fresh&bench`).
 - **Targets:** the verdict is *smooth* at 55 fps average with a 1% low of 40 or more everywhere; *playable* at 40 / 25.
 
+### Comparing simulation changes
+
+Run `node tools/sim_bench.mjs` with Node 24.2+ in each checkout, using the same Node version, dependencies and machine.
+The replay follows the eight benchmark stops above, with 1,500 fixed steps of movement, attacks, dodges and rest at each.
+It reports CPU milliseconds on the simulation thread, excluding world creation, travel, rendering and the state checks.
+Every 30 steps it samples the player, camera, transforms, health, actors, movement, AI and fights. Compare the SHA-256
+values per stop before interpreting the timings. A match covers those samples only. Use `?fresh&bench` for frame rates.
+
+### Comparing fixed views
+
+With `npm run dev` running and Playwright installed, run `node tools/render_bench.mjs 5173` (use the actual server port).
+Set `PLAYWRIGHT` to the module path or `CHROMIUM` to the browser executable if needed. Run both builds in the same browser
+version on the same GPU. The script seeds randomness, settles streaming at each stop with the simulation held still and
+draws one complete frame per stop in order. It prints draw calls, triangles and a SHA-256 hash of each final PNG.
+Comparing the same frame sequence matters because shadow maps refresh on different schedules. The counts measure work
+submitted across all passes. Skipping hidden portions of large meshes can trade more draws for fewer triangles.
+
+### Reference comparison against `94eda1e3` (2026-12-14)
+
+These are local workload checks on Node 24.22.3 and Chromium with SwiftShader at 640 × 360.
+For the baseline, run the same scripts against the older checkout.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Simulation CPU per step, 12,000 steps | 2.370 ms | 1.123 ms |
+| Triangles across eight full frames | 10,206,335 | 7,157,805 |
+| Draw calls across those frames | 1,734 | 1,904 |
+
+The eight sampled state hashes and eight PNGs matched. These checks cover fixed views and one replay.
+Measure frame rates separately on target hardware, especially where draw-call overhead is significant.
+
 ## What the game sets by itself
 
 The default resolution is 640 × 360 (1.6× the picture's own 400 × 225) and the standard maximum is 800 × 450 (2×). Settings ›

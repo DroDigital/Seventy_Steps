@@ -116,7 +116,16 @@ function buildPlan(region: RegionDef): RegionPlan {
   const roads = [...planRoads(go.pts, roadTowns, layout.width, (rng() * 1e9) >>> 0, go.group), ...go.spurs];
   /** Clear of every site's pad by `m` metres (the occupancy's cells are too coarse to keep a lamp off a sign's; round 13). */
   const offSites = (x: number, z: number, m: number): boolean => w.pads.every((p) => padDistance(p, x, z) > m);
-  const roadClear = (x: number, z: number, m: number): boolean => roads.every((r) => r.pts.every((p, i) => i === 0 || segmentDistance(x, z, r.pts[i - 1], p) >= r.width / 2 + m));
+  const roadClear = (x: number, z: number, m: number): boolean => {
+    for (const r of roads) {
+      const reach = r.width / 2 + m;
+      for (let i = 1; i < r.pts.length; i++) {
+        const a = r.pts[i - 1], b = r.pts[i];
+        if (nearSegment(x, z, a, b, reach) && segmentDistance(x, z, a, b) < reach) return false;
+      }
+    }
+    return true;
+  };
 
   const props: Prop[] = [];
   const put = (p: Prop, r: number): void => {
@@ -285,9 +294,16 @@ export function roadShare(segs: readonly RoadSeg[] | undefined, x: number, z: nu
   if (!segs) return 0;
   let best = 0;
   for (const s of segs) {
+    if (!nearSegment(x, z, s.a, s.b, s.width / 2 + 1)) continue;
     const d = segmentDistance(x, z, s.a, s.b);
     const k = 1 - Math.min(1, Math.max(0, (d - s.width / 2 + 1) / 2));
     if (k > best) best = k;
   }
   return best;
+}
+
+/** Only nearby road segments can affect placement or contribute to a terrain texel. */
+function nearSegment(x: number, z: number, a: XZ, b: XZ, reach: number): boolean {
+  return x >= Math.min(a.x, b.x) - reach && x <= Math.max(a.x, b.x) + reach &&
+    z >= Math.min(a.z, b.z) - reach && z <= Math.max(a.z, b.z) + reach;
 }

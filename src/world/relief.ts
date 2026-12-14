@@ -69,8 +69,10 @@ function calmsOf(region: RegionDef, rect: Rect): readonly Calm[] {
 function calmAt(list: readonly Calm[], x: number, z: number): number {
   let k = 1;
   for (const c of list) {
+    if (!c.rect && (Math.abs(x - c.x) >= c.outer || Math.abs(z - c.z) >= c.outer)) continue;
     const d = c.rect ? rectDistance(c.rect, x, z) : Math.hypot(x - c.x, z - c.z);
     if (d >= c.outer) continue;
+    if (d <= c.inner && !c.kept) return 0;
     const kept = c.kept ?? 0;
     k = Math.min(k, kept + (1 - kept) * smoothstep(c.inner, c.outer, d));
   }
@@ -107,7 +109,10 @@ function cragAt(region: RegionDef, rect: Rect, x: number, z: number): number {
 export function reliefHeight(region: RegionDef, rect: Rect, x: number, z: number): number {
   const p = RELIEF[region.id];
   if (!p || p.hills <= 0) return 0;
-  return Math.max(p.hills * reliefShape(p, x, z) * calmAt(calmsOf(region, rect), x, z) * shoreAt(rect, x, z), cragAt(region, rect, x, z));
+  const calm = calmAt(calmsOf(region, rect), x, z);
+  const crag = cragAt(region, rect, x, z);
+  if (!calm) return crag;
+  return Math.max(p.hills * reliefShape(p, x, z) * calm * shoreAt(rect, x, z), crag);
 }
 
 /** The hills sink toward a realm's shore, where no realm lies beyond its edge: a coast of low dunes and marsh, not a wall over the sea. */

@@ -115,8 +115,10 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
     vec3 q2 = (p - vec3(fast.x + wake.y, 0.0, fast.y + wake.z)) * vec3(0.21, 1.15, 0.21);
     q2 += vec3(0.7, -1.65, 0.5) * bank + vec3(7.3, -uFogDrift.z * 0.065, 3.2);
     float curl = fogNoise(q2) - 0.5;
-    float lace = fogNoise(q2.zyx * vec3(2.1, 1.9, -2.1) + curl * 1.3 + 9.4) - 0.5;
-    float n = bank + 0.72 * curl + 0.42 * lace * (1.0 - smoothstep(0.9, 3.2, stepLen));
+    // Outside the local flow, the last octave contributes only until its weight reaches zero.
+    float fine = 1.0 - smoothstep(0.9, 3.2, stepLen);
+    float lace = local > 0.0 || fine > 0.0 ? fogNoise(q2.zyx * vec3(2.1, 1.9, -2.1) + curl * 1.3 + 9.4) - 0.5 : 0.0;
+    float n = bank + 0.72 * curl + 0.42 * lace * fine;
     float crest = smoothstep(-0.19, 0.32, n);
     // Loft isolated heads above the bank while leaving open lanes between them.
     float loft = smoothstep(0.0, 0.42, bank) * smoothstep(0.0, 2.0, up / uFog.y);
@@ -124,12 +126,15 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
     // surface around moving dye instead of brightening the whole volume.
     // Curl narrow strands along the interface between currents, strongest
     // where displaced mist piles up on the sides of a moving body.
-    float strand = 1.0 - smoothstep(0.025, 0.21, abs(curl + 0.52 * lace + 0.28 * bank));
-    float height = 0.86 + 0.55 * dye + 0.55 * curl + 0.35 * bank + 0.38 * strand;
-    float fold = 1.0 - smoothstep(height - 0.42, height + 0.25, up);
-    float eddy = min(length(push), 1.0);
-    float tide = local * dye * fold * (1.8 + 2.2 * crest + 0.85 * eddy + 1.45 * strand);
-    filament = local * strand * fold * smoothstep(0.25, 0.95, up) * min(dye, 1.0) * (0.45 + eddy);
+    float tide = 0.0, fold = 0.0, eddy = 0.0;
+    if (local > 0.0) {
+      float strand = 1.0 - smoothstep(0.025, 0.21, abs(curl + 0.52 * lace + 0.28 * bank));
+      float height = 0.86 + 0.55 * dye + 0.55 * curl + 0.35 * bank + 0.38 * strand;
+      fold = 1.0 - smoothstep(height - 0.42, height + 0.25, up);
+      eddy = min(length(push), 1.0);
+      tide = local * dye * fold * (1.8 + 2.2 * crest + 0.85 * eddy + 1.45 * strand);
+      filament = local * strand * fold * smoothstep(0.25, 0.95, up) * min(dye, 1.0) * (0.45 + eddy);
+    }
     low *= distant * mix(1.0, 0.04 + (2.45 + 1.65 * loft) * crest, uFog.w) + tide;
     silver = uFog.w * smoothstep(0.3, 0.95, crest) * smoothstep(0.1, 0.9, up);
     // One directional density probe approximates self-shadowing. Reuse the

@@ -45,18 +45,24 @@ float windowLight(int i, vec3 p) {
 export const LAMPS_GLSL = /* glsl */ `
 ${LAMP_SHADOW_GLSL}
 ${WINDOW_LIGHT_GLSL}
+uniform vec4 uLampBounds;
+bool outsideLamps(vec3 p) {
+  return any(lessThan(p.xz, uLampBounds.xy)) || any(greaterThan(p.xz, uLampBounds.zw));
+}
 uniform float uLampSlot[${LAMP_SLOTS}]; // which lamp shadow map a lamp has (-1: none; round 35)
 uniform vec4 uLamps[${LAMP_SLOTS}]; // position, range (0: dark)
 uniform vec3 uLampColors[${LAMP_SLOTS}]; // colour × strength
 uniform vec4 uLampWindows[${LAMP_SLOTS}]; // outward normal (xz), source offset from glass, pane height over ground (0: not a window)
 ${WINDOW_SPILL_GLSL}
 vec3 lampLight(vec3 p, vec3 n, float facing) {
+  if (outsideLamps(p)) return vec3(0.0);
   vec3 sum = vec3(0.0);
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
     if (l.w <= 0.0) continue;
     vec3 to = l.xyz - p;
     float d = length(to);
+    if (d >= l.w) continue; // falloff is exactly zero here, including the highlight
     float x = clamp(d / l.w, 0.0, 1.0);
     float x2 = x * x;
     float win = 1.0 - x2 * x2;
@@ -80,11 +86,13 @@ export const LAMPS_GLOSS_GLSL = /* glsl */ `
 vec3 lampLightGloss(vec3 p, vec3 n, float facing, vec3 eye, float power, out vec3 streak) {
   vec3 sum = vec3(0.0);
   streak = vec3(0.0);
+  if (outsideLamps(p)) return sum;
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
     if (l.w <= 0.0) continue;
     vec3 to = l.xyz - p;
     float d = length(to);
+    if (d >= l.w) continue; // falloff is exactly zero here, including the highlight
     float x = clamp(d / l.w, 0.0, 1.0);
     float x2 = x * x;
     float win = 1.0 - x2 * x2;

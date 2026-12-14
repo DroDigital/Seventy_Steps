@@ -53,11 +53,13 @@ describe("a blast's wave (render/blastWaves.ts)", () => {
     expect(BLASTS.waves.some((v) => v.x === 50)).toBe(false);
     writeWaves(2 + waveLife() + 2);
     expect(BLASTS.waves).toHaveLength(0);
+    expect(worldUniforms.uBlastCount.value).toBe(0);
   });
 
   it('is written where the shaders read it, an empty slot with no strength', () => {
     addWave({ x: 3, z: 4 }, 0.6, 7);
     writeWaves(7.2);
+    expect(worldUniforms.uBlastCount.value).toBe(1);
     const u = worldUniforms.uBlasts.value;
     expect(u[0].toArray()).toEqual([3, 4, 7, 0.6]);
     for (let i = 1; i < BLAST.slots; i++) expect(u[i].w).toBe(0);
@@ -97,6 +99,7 @@ describe('what sends a wave out', () => {
     g.events.emit('BoltLanded', { owner: g.player.id, faction: 'enemy', at: p, vel: p, on: 'ground', radius: 0.3, lob: false, fire: false, conjured: false });
     blasts.update(11);
     expect(BLASTS.waves).toHaveLength(0);
+    expect(worldUniforms.uBlastCount.value).toBe(0);
     g.events.emit('BoltLanded', { owner: g.player.id, faction: 'enemy', at: p, vel: p, on: 'ground', radius: 2, lob: true, fire: true, conjured: false });
     g.events.emit('BossPhase', { entity: g.player.id, phase: 1 });
     blasts.update(12);
