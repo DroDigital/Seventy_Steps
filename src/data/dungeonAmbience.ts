@@ -82,4 +82,5 @@ export const DUNGEON_ACCENTS: Readonly<Record<string, Partial<Pick<Ambience, 'be
   shunned_cellar: { spots: [S('groan', [80, 170], 0.6, 500)] }, // what lies under the Shunned House
   rue_dauseil: { beds: [['wind_ghost', 0.22]], spots: [R('draught', [30, 70], 0.6, 2400)] }, // the wind from Zann's window, which opens on nothing, breathing down the stairs (2026-12-12)
   sculptor_studio: { spots: [R('chime', [70, 150], 0.35, 4200)] }, // the tower's height in the dream: a small bell no one rang, as the Crown climbs (2026-12-12)
+  'slumber/dreamflame': { spots: [R('clink', [35, 80], 0.35, 4200)] }, // the cavern of flame: the priests' censers swinging on their chains (render/lore/deepSlumber.ts)
 };
