@@ -41,7 +41,7 @@ decided.
 | its head and neck | "a vivid yellow scarf or hood" swathed about the head and high about the neck | bandaged | the yellow scarf or hood, the face alone showing; its one colour |
 | its hands | lean, wasted, limp "in his lap"; once one points stiffly | robed arms | two lean, pale hands in the lap; the right rises to point (its one gesture) |
 | its dress and feet | "a loose dressing-gown"; feet swollen and bandaged | "a robe", "bandaged" | an old dressing-gown trailing from the seat to the floor; huge bandaged feet before the chair |
-| where it sits | "in the farther, darker corner of the room"; "the great corner chair" | (no place) | its back to the wall, facing out into the room, in the study's far corner (or the middle of the far wall: decided 5); the chair never turns |
+| where it sits | "in the farther, darker corner of the room"; "the great corner chair" | (no place) | its back to the walls, turned out to the room's middle, in the study's far corner on the shutters' side, 1.5 m off each wall, inside the fight's ring moved to take it in (decided 5, built in part 1); the chair never turns |
 | how it moves | barely: stiff nods, one violent wabble of the head, one stiff pointing | "a rocking, waddling glide" | never leaves the chair (`mobile: false`): its head turns within its arc and nods, a hand points, nothing breathes |
 | beside it | instruments with cords and plugs, a cylinder on a centre-table; more than a dozen foot-high metal cylinders on a shelf | none (the set's gramophone and jars) | a small table at its side, toward the wall: one cylinder, its three instruments, their cords to its sockets; the study's shelf holds the tale's metal cylinders (decided 3) |
 | its end | the empty chair, the gown, the scarf, the bandages, the face and hands in the seat | its death's rise, wings, pink spores | the gown sags empty, the face and hands drop into the seat, the scarf and bandages slide off; all of it **stays** (decided 8); in the second body the thing unclamps, spreads its wings and rises, fading |
@@ -136,10 +136,11 @@ shows its side: the hand points where the pulse goes; the lens turns first to th
 5. Its acts and fall as decided (Clips), and the order in which things fall (the tale gives where they lay, not how they fell).
 6. The second body: the game's reading, in the Mi-Go's words; and its rise on its wings at the fall (the game's death lore, "goes up on its
    wings toward Yuggoth"; the tale shows nothing rising).
-7. The study's seat (decided 5): the chair in the far corner, its back to the wall, facing out (the tale's corner; which way it faces and
-   the ring about it are the game's).
-8. The shelf's cylinders (decided 3): the tale gives them "about a foot high", of a metal, with three sockets in a triangle on the front;
-   their sheen, the sockets' rims and how they stand in a row on the shelf are mine.
+7. The study's seat (decided 5): the chair in the far corner, its back to the walls, turned out to the room's middle (the tale's corner;
+   which corner is darker, the shutters' side, which way it faces and the ring about it are the game's).
+8. The study's cylinders (decided 3): the tale gives them "about a foot high", of a metal, with three sockets in a triangle on the front,
+   on a high shelf; their colour (the sheet's dull cold grey), their breadth (a hand and a half), their lids, and three shelves of three
+   on the far wall (where the hall's lore already racks them) are mine.
 
 ## Page and paint
 

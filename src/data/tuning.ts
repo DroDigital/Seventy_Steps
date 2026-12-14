@@ -310,6 +310,7 @@ export const WORLD = {
 export const DUNGEON = {
   cell: 16, // metres per room cell (a wide hall is 3 × 3 cells)
   wall: 1, // thickness
+  seatRoom: 3, // metres of floor the fight's ring keeps past a boss seated off its room's middle (2026-12-14, the Whisperer's corner: room before and beside its chair)
   height: 6, // walls rise this far above the higher floor
   door: 3.2, // doorway width...
   lintel: 3.4, // ...and height

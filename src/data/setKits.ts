@@ -32,4 +32,5 @@ export const SET_KITS: Readonly<Record<string, SetKit>> = {
   bookcase_low: { w: 0.65, d: 0.26, h: 1.1 },
   bookshelf: { w: 0.9, d: 0.16, h: 0.4, walk: true }, // on a wall, high: no collider
   bookpile: { w: 0.55, d: 0.45, h: 0.4, walk: true },
+  cylinder_shelf: { w: 0.6, d: 0.16, h: 0.34, walk: true }, // 2026-12-14: three of the Outer Ones' foot-high brain cylinders on a shelf, hung high on a wall: no collider (render/setShapesYuggoth.ts)
 };

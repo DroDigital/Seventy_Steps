@@ -2879,3 +2879,17 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   against the file. The Whisperer's two deaths (the gown sagging, the face and hands dropping; the thing's rise in the second body)
   are part 2's clips; "the same in either body" is its keeping the same parts in both. The 39 built keep nothing: they die as they did,
   with no picture to take. Not done: what is left is not struck, lit by a blow or cut (it is a corpse's).
+- **The study** (decided 3 and 5). The corner, not the far wall's middle: the ring reaches it once moved, and the tests and the audit
+  hold. Which corner: the far one on the shutters' side (the room's windows are on the other wall; the tale's study is "the room where
+  the blinds were shut" and the chair "in the farther, darker corner"). The chair 1.5 m off each wall's face (the corner is clear of
+  pillars), turned to the room's middle: its back to the walls; with the review's capsule (0.5 m), the chair's footprint and the side
+  table 0.75 m off it toward a wall, everything clears. A room may now seat its boss off the middle (`bossAt`), and then its ring
+  (the room's own circle, its size unchanged) moves toward the seat just far enough to take it in with 3 m of floor to spare
+  (`DUNGEON.seatRoom`): 11 m along the diagonal here, so the door is outside the ring as the corners are, and the fight is held about
+  the chair. Moved, not widened: a wider ring would reach into the parlour through the door, and every system that reads the ring
+  (summons, the veil, its sounds) keeps the room's measure. Only a room that names a seat moves its ring (a pit's boss, which stands off
+  its middle by its kind, keeps the room's circle). The post's yaw is the spawn's; drawing a rooted body at it is part 2's (today
+  `rooted` draws at yaw 0, and the whisperer is drawn as its sprite).
+- **The cylinders**: no kit had a foot-high metal cylinder (the jar is a glass model about 2 m tall as the set sized it; the hall's
+  wall rack of cans is a wall item, not a piece), so they are built: `cylinder_shelf`, three cylinders of a foot on a plank hung 1.8 m
+  up, three shelves on the far wall (nine cylinders; the jars' lines laid six). The far wall's rack of cans stays.

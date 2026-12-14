@@ -4,7 +4,7 @@
  * of a boss's ground (round 62: and a hall's set, world/hallSet.ts). Pure.
  */
 
-import type { XZ } from '../core/geom';
+import { yawOf, type XZ } from '../core/geom';
 import { reliquaryName, type Dir } from '../data/dungeons';
 import type { RegionDef } from '../data/regions';
 import { arenaStyle } from '../data/arenaStyles';
@@ -20,6 +20,18 @@ import { DIRS, OPPOSITE, yawOfDir } from './worldMap';
 
 export type SignFn = (region: string, x: number, z: number, y: number, id: string, name: string, face: Dir, dream?: boolean, at?: XZ) => void;
 export type GateFn = (region: string, x: number, z: number, y: number, id: string, name: string, to: string, face: Dir) => void;
+
+/**
+ * The fight's ring in a boss's room: the room's own circle, moved toward a boss seated off its middle (`bossAt`) just far enough to take
+ * it in with DUNGEON.seatRoom of floor to spare (2026-12-14: the Whisperer in the farther corner, where the circle did not reach).
+ */
+export function bossRing(r: RoomLayout, at: XZ): { x: number; z: number; radius: number } {
+  const radius = r.half - DUNGEON.wall;
+  const [dx, dz] = [at.x - r.x, at.z - r.z];
+  const d = Math.hypot(dx, dz);
+  const over = d - (radius - DUNGEON.seatRoom);
+  return over <= 0 ? { x: r.x, z: r.z, radius } : { x: r.x + (dx / d) * over, z: r.z + (dz / d) * over, radius };
+}
 
 /** What stands in a dungeon room: its Elder Sign, gate, tome or Echo cache, a weapon, bosses, allies and spawns. */
 export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: RoomLayout, sign: SignFn, gate: GateFn, spawn: (s: SpawnPoint) => void, parts: readonly Part[], cache?: number, boxed?: number): Prop[] {
@@ -64,10 +76,10 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
   }
   const spread = r.size === 3 ? 6 : 2.5;
   (d.boss ?? []).forEach((id, k) => {
-    const [u, v] = s.centre;
+    const [u, v] = d.bossAt ?? s.centre;
     const p = pt([u + (k - ((d.boss?.length ?? 1) - 1) / 2) * spread, v]);
-    const arena = { x: r.x, z: r.z, radius: r.half - DUNGEON.wall };
-    spawn({ id: `boss:${id}`, entity: id, variant: d.variant, region: region.id, at: { x: p.x, z: p.z, yaw: face }, unique: true, arena });
+    const yaw = d.bossAt ? yawOf(r.x - p.x, r.z - p.z) : face; // (seated off the middle: turned to it, its back to the walls)
+    spawn({ id: `boss:${id}`, entity: id, variant: d.variant, region: region.id, at: { x: p.x, z: p.z, yaw }, unique: true, arena: d.bossAt ? bossRing(r, p) : { x: r.x, z: r.z, radius: r.half - DUNGEON.wall } }); // (a pit's or a well's boss stands off its middle in a ring of the room's own, as ever)
   });
   const ring = [...s.ring];
   const next = (): XZ => roomPoint(r, ...(ring.shift() ?? [0, 0]));

@@ -170,7 +170,7 @@ export const WAKING_DUNGEONS: readonly DungeonDef[] = [
       room('parlour', 'hall', 'porch', 'n', { spawns: ['martense_degenerate'] }),
       room('kitchen', 'hall', 'parlour', 'e', { sign: { id: 'vermont_farm', name: 'Akeley Farmhouse', rest: [-0.6, -3] } }),
       room('barn', 'hall', 'kitchen', 'e', { spawns: ['martense_degenerate', 'martense_degenerate', 'rat_swarm'] }),
-      room('study', 'hall', 'parlour', 'n', { wide: true, boss: ['whisperer'] }),
+      room('study', 'hall', 'parlour', 'n', { wide: true, boss: ['whisperer'], bossAt: [-22, 22] }), // its chair "in the farther, darker corner of the room" (the far corner on the shutters' side), its back to the walls, 1.5 m off each (Phase 12, decided 5)
       stair('cellar', 'kitchen', 's', -4, { spawns: ['rat_swarm'] }),
       room('root_cellar', 'hall', 'cellar', 's', { spawns: ['martense_degenerate', 'moon_bog_wraith'] }),
       room('tunnel', 'corridor', 'root_cellar', 'e', { lurk: ['mi_go'], kit: 'mine' }),

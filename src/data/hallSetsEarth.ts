@@ -88,15 +88,14 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('grave_broken', at(0.815, 60, { mirror: true, face: 'free' })),
     ],
   },
-  // Akeley's study in the farmhouse: the cylinders the Mi-Go carry brains in, crates and a chest.
+  // Akeley's study in the farmhouse: the cylinders the Mi-Go carry brains in, on their high shelves, crates and a chest.
   whisperer: {
     puts: [
       put('og_gramophone', at(0.9, 120, { face: 'in' }), { size: 1.5 }), // the sound apparatus of the study (round 79: KIFIR's, CC BY)
       put('rh_window', wall(0.972, 16, { walls: [90], face: 'wall' }), { hung: true, join: true, size: 1.2 }), // the farmhouse's windows and shutters (round 79)
       put('rh_shutter', wall(0.972, 14, { walls: [270], face: 'wall' }), { hung: true, join: true }),
       put('rh_plank', scatter(4, [0.8, 0.96], { face: 'free' }), { walk: true, size: 1.4 }),
-      put('mg_jar', ring(0.9, 6, { arc: [60, 300], face: 'in' }), { size: 1.8, keep: 0.1, tint: [0.42, 0.46, 0.5] }), // the brain cylinders (round 79: Mad_Lobster_Workshop's, CC BY)
-      put('mg_jar', scatter(3, [0.8, 0.94], { face: 'free' }), { size: 1.5, keep: 0.1, tint: [0.42, 0.46, 0.5] }),
+      put('cylinder_shelf', wall(0.972, 12, { walls: [180], face: 'wall' }), { hung: true, join: true, lift: 1.8 }), // the brain cylinders, "about a foot high", of a metal not of the earth, three sockets on each, on high shelves: three shelves of three (Phase 12, decided 3: nine glass jars stood for them)
       put('pipes', ring(0.92, 7, { arc: [70, 290] }), { size: 0.33, glow: 'green' }),
       put('crate', scatter(5, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.4] }),
       put('chest', at(0.94, 130, { face: 'in' }), { size: 1.3 }),
