@@ -21,15 +21,17 @@ export interface FogDef {
   wind: readonly [x: number, z: number]; // metres a second it drifts
 }
 
-/** Every realm's mist thickened again (2026-11-29, asked: "up the global fog density again to make everything even more atmospheric"): its low mist denser and a little deeper, so it wraps the foot of a house or a barrow, and its haze thicker, so the far land melts sooner. */
-export const THICKEN = { density: 1.4, height: 1.3, haze: 1.35 } as const;
+// Keep outdoor banks low enough to silhouette trees and roofs. Crypts and
+// the Stairs of Slumber retain their deeper, more opaque volumes.
+export const THICKEN = { density: 1.4, height: 1.08, haze: 0.85 } as const;
+const ENCLOSED = { density: 1.4, height: 1.3, haze: 1.35 } as const;
 
-const fog = (density: number, height: number, region: string, patchy: number, o: Partial<Pick<FogDef, 'haze' | 'moon' | 'wind'>> = {}): FogDef => ({
-  density: density * THICKEN.density,
-  height: height * THICKEN.height,
+const fog = (density: number, height: number, region: string, patchy: number, o: Partial<Pick<FogDef, 'haze' | 'moon' | 'wind'>> = {}, scale: Pick<FogDef, 'density' | 'height' | 'haze'> = THICKEN): FogDef => ({
+  density: density * scale.density,
+  height: height * scale.height,
   color: lookOf(region).mist,
   patchy,
-  haze: (o.haze ?? 0.0035) * THICKEN.haze,
+  haze: (o.haze ?? 0.0035) * scale.haze,
   moon: o.moon ?? 0.8,
   wind: o.wind ?? [0.3, 0.15],
 });
@@ -55,11 +57,11 @@ export const FOGS: Readonly<Record<string, FogDef>> = {
   piping_dark: fog(0.05, 2, 'piping_dark', 0.8, { haze: 0.004, moon: 0, wind: [0.5, 0.4] }), // swirling to a tune
   spheres: fog(0.04, 1.6, 'spheres', 0.5, { haze: 0.003, moon: 0.3, wind: [0.3, -0.3] }), // the oil-bright haze between the globes
   court_centre: fog(0.045, 1.4, 'court_centre', 0.6, { haze: 0.004, moon: 0, wind: [0.6, 0.6] }), // hot ash and embers' smoke
-  slumber_stairs: fog(0.05, 2.5, 'slumber_stairs', 0.5, { haze: 0.004, moon: 0, wind: [0.04, 0.12] }), // round 123: the dark the stairs hang in, a slow breath rising up the shaft
+  slumber_stairs: fog(0.05, 2.5, 'slumber_stairs', 0.5, { haze: 0.004, moon: 0, wind: [0.04, 0.12] }, ENCLOSED), // round 123: the dark the stairs hang in, a slow breath rising up the shaft
 };
 
 /** A dungeon's roofed rooms: a thin crypt-mist over the floor, a dark of the realm's own colour. */
-export const DUNGEON_FOG: FogDef = { ...fog(0.05, 1, 'hub', 0.6, { haze: 0.002, moon: 0, wind: [0.1, 0.05] }), color: [0.1, 0.1, 0.12] };
+export const DUNGEON_FOG: FogDef = { ...fog(0.05, 1, 'hub', 0.6, { haze: 0.002, moon: 0, wind: [0.1, 0.05] }, ENCLOSED), color: [0.1, 0.1, 0.12] };
 
 /** The crypt-mist under the realm's roofs: the dungeon's, tinted with the realm's mist. */
 export function dungeonFogOf(region: string | null): FogDef {

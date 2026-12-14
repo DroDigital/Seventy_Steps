@@ -48,6 +48,15 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
     }
   });
 
+  it('keeps the university skyline clear above a distinct ground layer', () => {
+    const f = FOGS.hub;
+    const through = (height: number) => Math.exp(-FOG.far * (
+      f.density * Math.exp(-height / f.height) + f.haze * Math.exp(-height / FOG.hazeHeight)
+    ));
+    expect(through(EYE)).toBeGreaterThan(0.7);
+    expect(through(0.5)).toBeLessThan(0.15);
+  });
+
   it("the lantern's glow is the smaller, and the mist begins beyond a fight's reach", () => {
     expect(FOG.lantern).toBeLessThan(FOG.glow);
     expect(FOG.start).toBeGreaterThanOrEqual(4);

@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { mistNoise } from './mistNoise';
+import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
@@ -20,6 +21,8 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     tScene: { value: source },
     tDepth: { value: depth },
     tMist: { value: mistNoise() },
+    tFlow: { value: flowTexture() },
+    uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
