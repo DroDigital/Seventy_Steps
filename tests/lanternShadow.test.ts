@@ -104,8 +104,9 @@ describe('the lantern\'s map', () => {
   });
 
   it('takes the shadow out of the lantern\'s light alone, in the world and on the sprites', () => {
-    expect(WORLD_FRAG).toMatch(/float lanternVis = mix\(1\.0, lanternLit\(vWorld, n\), uLShadow\.x \* \(1\.0 - self\)\)/);
-    expect(WORLD_FRAG).toMatch(/uLanternColor \* lanternFalloff\(ld\) \* mix\(facing, share, character\) \* lanternVis/);
+    expect(WORLD_FRAG).toContain('float falloff = lanternFalloff(ld);');
+    expect(WORLD_FRAG).toMatch(/if \(falloff > 0\.0\) lanternVis = mix\(1\.0, lanternLit\(vWorld, n\), uLShadow\.x \* \(1\.0 - self\)\)/);
+    expect(WORLD_FRAG).toMatch(/uLanternColor \* falloff \* mix\(facing, share, character\) \* lanternVis/);
     expect(WORLD_FRAG).not.toMatch(/lampLight(Gloss)?\([^)]*\)[^;]*(lanternLit|lanternVis)/); // the lamps, fires and windows are not the lantern
     expect(SPRITE_VERT).toMatch(/vShade = vec2\(moon, lamp\)/); // the shadow of the lantern is taken at the creature's middle,
     expect(SPRITE_FRAG).toMatch(/bodyLantern = lanternAt\(toLamp\) \* lamp/); // and lays the light at each pixel, its own shadow taken there (round 113: shaders/bodyLight.ts)

@@ -104,6 +104,9 @@ describe('a flash of light', () => {
     lights.update(new THREE.Vector3(0, 2, 0), 5.03, null, at);
     const last = worldUniforms.uLamps.value[LAMP_SLOTS - 1];
     expect(last.w).toBe(9);
+    const bounds = worldUniforms.uLampBounds.value;
+    expect(bounds.x).toBeLessThanOrEqual(last.x - last.w);
+    expect(bounds.w).toBeGreaterThanOrEqual(last.z + last.w);
     expect(worldUniforms.uLampColors.value[LAMP_SLOTS - 1].x).toBeGreaterThan(3);
   });
 

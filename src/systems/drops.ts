@@ -29,21 +29,19 @@ const airOf = (g: Game): Map<Entity, Fall> => {
 export const isFalling = (g: Game, id: Entity): boolean => airOf(g).has(id);
 
 /** Whether the ground under `at` has fallen away from `was` by more than a step, within a dungeon. */
-const overEdge = (g: Game, was: number, at: V3): boolean => was - g.world.ground(at.x, at.z) > DROP.snap && inDungeon(at.x, at.z);
+const overEdge = (was: number, at: V3, ground: number): boolean => was - ground > DROP.snap && inDungeon(at.x, at.z);
 
 /** The height a body is held at while it is pushed out of the walls: where it was if it is in the air or stepping off a ledge, else its ground. */
-export function heldAt(g: Game, id: Entity, was: number, at: V3): number {
-  const ground = g.world.ground(at.x, at.z);
-  return airOf(g).has(id) || overEdge(g, was, at) ? Math.max(ground, was) : ground;
+export function heldAt(g: Game, id: Entity, was: number, at: V3, ground = g.world.ground(at.x, at.z)): number {
+  return airOf(g).has(id) || overEdge(was, at, ground) ? Math.max(ground, was) : ground;
 }
 
 /** After the push-out: a body on the ground stands on it; one in the air falls on toward it, and lands. */
-export function fallStep(g: Game, id: Entity, was: number, at: V3, dt: number): number {
-  const ground = g.world.ground(at.x, at.z);
+export function fallStep(g: Game, id: Entity, was: number, at: V3, dt: number, ground = g.world.ground(at.x, at.z)): number {
   const air = airOf(g);
   let f = air.get(id);
   if (!f) {
-    if (!overEdge(g, was, at)) return ground;
+    if (!overEdge(was, at, ground)) return ground;
     f = { v: 0, top: was };
   }
   f.v -= DROP.gravity * dt;

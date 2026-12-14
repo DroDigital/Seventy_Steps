@@ -23,8 +23,7 @@ vec3 foliageMoon(vec3 wn, vec3 at) {
 
 /** The cut of a leaf card by its texel's cover (1: there; less, in a far mip: dithered), and the lantern's wrapped facing. */
 export const FOLIAGE_FRAG = /* glsl */ `
-void foliageCut(vec2 uv, vec2 gx, vec2 gy) {
-  float cover = textureGrad(uMap, uv, gx, gy).a;
+void foliageCut(float cover) {
   if (cover > 0.996) return;
   ivec2 cell = ivec2(mod(gl_FragCoord.xy, 4.0));
   if (cover < (BAYER4[cell.x + cell.y * 4] + 0.5) / 16.0) discard;

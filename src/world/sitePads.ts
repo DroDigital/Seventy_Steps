@@ -58,6 +58,11 @@ export function padDistance(p: Pad, x: number, z: number): number {
 
 /** Pulls a height toward a pad's level: wholly inside it, fading out over its blend. */
 export function flattenPad(p: Pad, h: number, x: number, z: number): number {
+  // An outline can have dozens of edges. Outside its expanded bounds it cannot affect this sample.
+  if (p.kind === 'shape') {
+    const b = p.shape.bounds;
+    if (x < b.x0 - p.blend || x > b.x1 + p.blend || z < b.z0 - p.blend || z > b.z1 + p.blend) return h;
+  }
   const d = padDistance(p, x, z);
   if (d >= p.blend) return h;
   return h + (p.level - h) * (1 - smoothstep(p.kind === 'rect' ? (p.hold ?? 0) : 0, p.blend, d));

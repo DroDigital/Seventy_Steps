@@ -324,9 +324,12 @@ void main() {
   vec2 gx = dFdx(vUv);
   vec2 gy = dFdy(vUv);
 #ifdef FOLIAGE
-  foliageCut(uv, gx, gy); // round 125: a leaf card cut out where the mist shows through (shaders/foliage.ts)
-#endif
+  vec4 leaf = textureGrad(uMap, uv, gx, gy);
+  foliageCut(leaf.a);
+  vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy);
+#else
   vec3 tex = sampleMap(uMap, uv, gx, gy);
+#endif
 #ifdef FIGURE_EYES
   if (uBlink > 0.0 && vBind.z > 0.015) {
     vec2 eye = vBind.x < 0.0 ? uEyes.xy : uEyes.zw;
@@ -381,18 +384,20 @@ void main() {
   vec3 toLamp = uLanternPos - vWorld;
   float ld = length(toLamp);
   vec3 n = normalize(vNormal);
+  float poolNoise = 0.0;
+  if (max(uWet, uSoak) > 0.01 && uEmissive < 0.5 && uCharacter < 0.5 && n.y > 0.86) {
+    poolNoise = 0.55 * vnoise(vWorld.xz * 0.19 + 7.0) + 0.3 * vnoise(vWorld.xz * 0.55 + 1.0) + 0.15 * vnoise(vWorld.xz * 1.7);
+  }
   float pud = 0.0; // rain has soaked the ground: all that stands under the sky is darker for it, and flat ground holds puddles in the heaviest (round 34)
   if (uWet > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) {
-    float pn = 0.55 * vnoise(vWorld.xz * 0.19 + 7.0) + 0.3 * vnoise(vWorld.xz * 0.55 + 1.0) + 0.15 * vnoise(vWorld.xz * 1.7);
     float thr = 0.78 - 0.17 * uWet; // they shrink as the ground dries, and are not there in a light rain
-    pud = smoothstep(thr, thr + 0.06, pn) * smoothstep(0.86, 0.97, n.y);
+    pud = smoothstep(thr, thr + 0.06, poolNoise) * smoothstep(0.86, 0.97, n.y);
     tex *= 1.0 - uWet * (0.1 + 0.16 * n.y) - 0.3 * pud;
   }
   if (uSoak + rut > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) { // the realm's standing damp and a road's standing water: as the rain's, with no rain (2026-12-12)
     float level = smoothstep(0.86, 0.97, n.y);
-    float sn = 0.55 * vnoise(vWorld.xz * 0.19 + 7.0) + 0.3 * vnoise(vWorld.xz * 0.55 + 1.0) + 0.15 * vnoise(vWorld.xz * 1.7);
     float sthr = 0.78 - 0.17 * uSoak;
-    float still = max(uSoak > 0.01 ? smoothstep(sthr, sthr + 0.06, sn) * level : 0.0, rut * level);
+    float still = max(uSoak > 0.01 ? smoothstep(sthr, sthr + 0.06, poolNoise) * level : 0.0, rut * level);
     tex *= 1.0 - max(uSoak - uWet, 0.0) * (0.1 + 0.16 * n.y) - 0.3 * max(still - pud, 0.0);
     pud = max(pud, still);
   }
@@ -400,7 +405,7 @@ void main() {
   float shine = 0.0; // round 113: how much of a mirror what faces up is, rain-soaked or in a drowned hall: told to the post pass in the alpha (shaders/wetReflect.ts)
   if (wet + uDamp + rut > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) {
     float level = smoothstep(0.86, 0.97, n.y);
-    float pool = smoothstep(0.42, 0.68, vnoise(vWorld.xz * 0.31 + 3.0));
+    float pool = uDamp > 0.0 ? smoothstep(0.42, 0.68, vnoise(vWorld.xz * 0.31 + 3.0)) : 0.0;
     shine = level * max(max(wet * (0.3 + 0.7 * pud), rut), uDamp * (0.35 + 0.65 * pool));
   }
   if (uEmissive < 0.5 && uCharacter < 0.5) { // rain's streaks down what stands upright, moss on its ledges (shaders/material.ts)
@@ -435,21 +440,24 @@ void main() {
   float self = uCharacter > 1.5 ? 1.0 : 0.0;
   float share = uCharacterLight * mix(1.0, uLanternSelf, self);
   float character = min(uCharacter, 1.0);
-  float lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
-  vec3 lamp = uLanternColor * lanternFalloff(ld) * mix(facing, share, character) * lanternVis;
+  float falloff = lanternFalloff(ld);
+  float lanternVis = 1.0;
+  if (falloff > 0.0) lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
+  vec3 lamp = uLanternColor * falloff * mix(facing, share, character) * lanternVis;
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
   vec3 streak = vec3(0.0);
   vec3 toEye = normalize(cameraPosition - vWorld);
   lamp += lampLightGloss(vWorld, n, 0.92 * (1.0 - character), toEye, uGloss.x > 0.004 ? uGloss.y : uSheen.y, streak) * mix(1.0, uCharacterLight, character); // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
-  if (floorish > 0.01) streak += 0.4 * uLanternColor * lanternFalloff(ld) * lanternVis * pow(max(dot(n, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y);
+  if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * uLanternColor * falloff * lanternVis * pow(max(dot(n, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y);
   lamp *= (1.0 - uEmissive) * vTint;
-  vec3 lit = vLight - vMoon * (1.0 - moonLit(vWorld, n, max(dot(n, uLightDir), 0.0))) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
+  float moonVis = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)); // shared by diffuse light and gloss
+  vec3 lit = vLight - vMoon * (1.0 - moonVis) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
   lit += uCoatCol * coated * 0.14;
   if (character > 0.5 && uEmissive < 0.5) {
     // Cool moonlight rim on shoulders/hat brim + warm hip-lantern up-bounce on coat folds so the investigator never merges into dark houses.
     float rim = pow(1.0 - max(dot(n, toEye), 0.0), 2.4) * (0.45 + 0.55 * max(n.y, 0.0));
     lit += (uLightColor * 0.36 + uFogColor * 0.28) * rim;
-    float upBounce = (0.35 + 0.65 * max(-n.y, 0.0)) * lanternFalloff(ld);
+    float upBounce = (0.35 + 0.65 * max(-n.y, 0.0)) * falloff;
     lit += uLanternColor * upBounce * 0.16 * self;
   } else if (uEmissive < 0.5) {
     // Faint moonlit grazing lift on exterior walls/eaves so unlit buildings read as architectural silhouettes rather than flat black polygons.
@@ -480,8 +488,8 @@ void main() {
   float glossy = (uGloss.x + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
   if (glossy > 0.004) {
     float power = uGloss.x > 0.004 ? uGloss.y : 26.0;
-    vec3 spec = uLightColor * glossAt(n, uLightDir, toEye, power) * moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)) * 1.4;
-    spec += uLanternColor * lanternFalloff(ld) * lanternVis * glossAt(n, toLamp / max(ld, 0.001), toEye, power) * (1.0 - self);
+    vec3 spec = uLightColor * glossAt(n, uLightDir, toEye, power) * moonVis * 1.4;
+    if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(n, toLamp / max(ld, 0.001), toEye, power) * (1.0 - self);
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
   }
@@ -501,7 +509,8 @@ void main() {
   col *= paneLit(vPane, uTime) * paneFigure(vPane, uTime, vPaneUv) * paneFrame(vPaneUv); // lived behind: mullions, dimming, passing silhouettes
 #endif
 #ifdef SHORE
-  {
+  // The highest surge is 0.49 m. Wet sand and foam both end below 1.05 m.
+  if (vWorld.y - uSeaLevel < 1.05) {
     float h = vWorld.y - uSeaLevel;
     // The water runs up the shore and slips back: the waterline breathes about a quarter of a metre.
     float surge = 0.22 + 0.2 * sin(uTime * 0.55 + vWorld.x * 0.07 + vWorld.z * 0.05) + 0.07 * sin(uTime * 1.3 + vWorld.z * 0.2);

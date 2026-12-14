@@ -55,6 +55,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
     uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },
     uTime: { value: 0 },

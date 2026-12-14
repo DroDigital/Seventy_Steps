@@ -209,6 +209,17 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       }
       const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
+      // Include flashes (even when there are empty slots before them). Beyond this box
+      // every lamp's diffuse and specular falloffs are zero. Sea glints and fog extend farther.
+      const bounds = worldUniforms.uLampBounds.value.set(1e9, 1e9, -1e9, -1e9);
+      for (const l of lamps) {
+        if (l.w <= 0) continue;
+        const r = l.w + 0.01; // allow for conversion to shader floats
+        bounds.x = Math.min(bounds.x, l.x - r);
+        bounds.y = Math.min(bounds.y, l.z - r);
+        bounds.z = Math.max(bounds.z, l.x + r);
+        bounds.w = Math.max(bounds.w, l.z + r);
+      }
       LIGHT_VIEW.flashes = flashes; // (and none of the mist's aim of the light it displaced: lampAim.ts)
       batch.begin();
       if (lantern && lanternCover < 1) batch.put(lantern.x, lantern.y, lantern.z, LIGHTS.lantern.halo, LIGHTS.lantern.color, LIGHTS.lantern.haloGain * (1 - lanternCover) * waver({ x: 0, y: 0, z: 0, kind: 'torch' }, 0.05, time)); // (a seat back between the eye and it takes its halo: round 57)
