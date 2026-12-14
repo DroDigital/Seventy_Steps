@@ -31,6 +31,7 @@ import { applyLevels, laudanumMax, LEVEL_IDS, savedHealth } from './levels';
 import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { oilCarry, roundsCarry } from './keepsakes';
+import { canTrack } from './quests';
 import { settleRelics } from './relics';
 import { setSanity } from './sanity';
 import { spawnDrop } from './spawn';
@@ -263,15 +264,15 @@ export function applySave(g: Game, s: SaveData): void {
   ow.candles = new Set(s.candles ?? []);
   ow.ending = s.ending ?? null;
   ow.explored = unpackExplored(s.explored);
-  ow.quests = new Map(Object.entries(s.quests ?? {}).filter(([id]) => QUESTS[id]).map(([id, n]) => [id, clampInt(n, -1, QUESTS[id].stages.length)]));
-  ow.tracked = s.tracked && QUESTS[s.tracked] && !QUESTS[s.tracked].main && ow.quests.has(s.tracked) && ow.quests.get(s.tracked)! < QUESTS[s.tracked].stages.length ? s.tracked : null;
+  ow.quests = new Map(Object.entries(s.quests ?? {}).filter(([id]) => Object.hasOwn(QUESTS, id)).map(([id, n]) => [id, clampInt(n, -1, QUESTS[id].stages.length)]));
+  ow.tracked = s.tracked && canTrack(g, s.tracked) ? s.tracked : null;
   ow.markers = [...(s.markers ?? (s.marker ? [s.marker] : []))].slice(0, MARKER.most).map((m) => ({ x: m.x, z: m.z }));
   ow.met = new Set(s.met ?? []);
   ow.places = new Set(s.places ?? []);
   ow.told = new Set(s.told ?? []);
   settleRelics(ow.told); // a save from before the slots: the first two relics found stay worn
   for (const k of Object.keys(ow.tally) as (keyof Tally)[]) ow.tally[k] = Math.max(0, Math.round(s.tally?.[k] ?? 0));
-  ow.sold = new Map(Object.entries(s.sold ?? {}).filter(([id]) => id in WARES).map(([id, n]) => [id, clampInt(n, 0, 99)]));
+  ow.sold = new Map(Object.entries(s.sold ?? {}).filter(([id]) => Object.hasOwn(WARES, id)).map(([id, n]) => [id, clampInt(n, 0, 99)]));
   ow.wounds = new Map(Object.entries(s.wounds ?? {}).map(([id, f]) => [id, Math.min(1, Math.max(0.01, f))]));
   for (const [id, t] of c.tome) if (ow.read.has(t.name)) g.ecs.despawn(id);
   for (const k of UPGRADE_IDS) m.upgrades[k] = clampInt(s.upgrades[k] ?? 0, 0, UPGRADES[k].max);
@@ -342,23 +343,24 @@ export function recallSlot(store: SaveStore | null): number {
  */
 const BACKUP_EVERY = 5 * 60 * 1000;
 export const backupKey = (key: string): string => `${key}-backup`;
-const backedAt = new Map<string, number>(); // by slot key: each slot keeps its own clock, so a slot first saved late in a session still takes its backup
+const backedAt = new WeakMap<SaveStore, Map<string, number>>(); // each store and slot has its own backup clock
 const recovered = new Set<number>(); // the slots mended from their backup since last asked
 
 export function saveGame(g: Game, store: SaveStore, slot = active, now = Date.now()): boolean {
   const key = slotKey(slot);
   const json = JSON.stringify(snapshot(g));
   const previous = store.getItem(key);
-  keepBalanceBackup(store, key, previous, parseSave(previous));
-  if (now - (backedAt.get(key) ?? -Infinity) >= BACKUP_EVERY) {
-    const prev = store.getItem(key);
-    if (prev && parseSave(prev)) {
-      try {
-        store.setItem(backupKey(key), prev);
-        backedAt.set(key, now);
-      } catch {
-        // Storage refused the copy: the save itself is still tried.
+  const parsed = parseSave(previous);
+  keepBalanceBackup(store, key, previous, parsed);
+  const times = backedAt.get(store) ?? new Map<string, number>();
+  if (previous && parsed && now - (times.get(key) ?? -Infinity) >= BACKUP_EVERY) {
+    try {
+      if (store.setItem(backupKey(key), previous) !== false) {
+        times.set(key, now);
+        backedAt.set(store, times);
       }
+    } catch {
+      // Storage refused the copy: the save itself is still tried.
     }
   }
   return store.setItem(key, json) !== false; // false: the store refused the write, and the caller says so
@@ -401,7 +403,7 @@ export function clearSave(store: SaveStore, slot = active): boolean {
   remove(key);
   remove(backupKey(key));
   for (let version = 1; version <= JOURNEY_BALANCE_VERSION; version++) remove(balanceBackupKey(key, version));
-  backedAt.delete(key);
+  backedAt.get(store)?.delete(key);
   recovered.delete(slot);
   return cleared;
 }

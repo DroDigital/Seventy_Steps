@@ -86,8 +86,8 @@ const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'obje
 
 /** A stored carry, every field checked and clamped; null when it is not one. */
 export function parseCarry(raw: unknown): Carry | null {
-  if (typeof raw !== 'object' || raw === null) return null;
-  const o = raw as Record<string, unknown>;
+  if (!isPlain(raw) || !Number.isFinite(raw.cycle)) return null;
+  const o = raw;
   const arms = ['cane', ...new Set((Array.isArray(o.arms) ? o.arms : []).filter((a): a is WeaponId => typeof a === 'string' && isWeapon(a) && a !== 'cane'))] as WeaponId[];
   const weapon = typeof o.weapon === 'string' && isWeapon(o.weapon) && arms.includes(o.weapon) ? o.weapon : 'cane';
   const keptKeepsakes = Array.isArray(o.keepsakes)
@@ -121,8 +121,8 @@ export function parseCarry(raw: unknown): Carry | null {
     upgrades: counts(o.upgrades, Object.keys(UPGRADES) as UpgradeId[], (k) => UPGRADES[k].max),
     reagentMax: num(o.reagentMax, REAGENT.doses, REAGENT.maxDoses),
     echoes: num(o.echoes, 0, 1e9),
-    hints: (Array.isArray(o.hints) ? o.hints : []).filter((id): id is string => typeof id === 'string' && id in GUIDE),
-    found: (Array.isArray(o.found) ? o.found : []).filter((id): id is string => typeof id === 'string' && id in DISCOVERIES),
+    hints: (Array.isArray(o.hints) ? o.hints : []).filter((id): id is string => typeof id === 'string' && Object.hasOwn(GUIDE, id)),
+    found: (Array.isArray(o.found) ? o.found : []).filter((id): id is string => typeof id === 'string' && Object.hasOwn(DISCOVERIES, id)),
     ...(keptKeepsakes !== undefined && { keepsakes: keptKeepsakes }),
     ...(keptRelics !== undefined && { relics: keptRelics }),
     ...(wornRelics !== undefined && { wornRelics }),
