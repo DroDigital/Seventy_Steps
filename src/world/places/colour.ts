@@ -77,12 +77,11 @@ export const colour: ExtraFn = (c, h, base) => {
   const pit: readonly [number, number] = [-6.2, -5.4];
   c.add('wk_crater', pit[0], pit[1], { tint: [0.3, 0.29, 0.33], keep: 0.3, s: 0.72, walk: true });
   c.add('wk_meteor', pit[0] + 2.2, pit[1] - 1.6, { s: 0.22, yaw: 0.6, tint: [0.36, 0.3, 0.3], keep: 0.3, walk: true }); // a flake of it, flung out
-  c.built('col_stone', pit[0] + 0.2, pit[1] - 0.2, { size: [0.9, 0.8, 0.8], face: 'in', turn: 30, y: 0.05, walk: true }); // what is left of the stone, split, its globules in the break
+  c.built('col_stone', pit[0] + 0.2, pit[1] - 0.2, { size: [1.1, 1, 0.3], face: 'in', turn: 30, walk: true }); // what is left of the stone, split and sunk in the pit's floor to the ankle (it is walked over: no collider in the fight), its globules in the break
   c.built('col_shaft', 0, 0, { face: 'front', turn: 20 }); // the well's frame, and the Colour pouring up out of it into the sky (the well's own collider holds it)
   // what was drawn up out of the well, laid out on the grey grass beyond the ring toward the house: Merwin's and Zenas's bones, the deer's, the dog's
-  c.add('bn_pile_skull', -(R + 3.2), -3.4, { tint: [0.7, 0.68, 0.66], keep: 0.4, yaw: 0.7, walk: true, s: 1.1 });
   c.add('bn_ribcage', -(R + 2.6), -6.4, { tint: [0.68, 0.66, 0.64], keep: 0.4, yaw: 2.1, walk: true, s: 1.2 });
-  c.add('bn_spine', -(R + 4.2), -1.2, { tint: [0.68, 0.66, 0.64], keep: 0.4, yaw: 0.2, walk: true, s: 1.2 });
+  c.add('bn_ribcage', -(R + 4.4), -1.6, { tint: [0.66, 0.64, 0.62], keep: 0.4, yaw: 3.6, walk: true, s: 0.9 }); // (only the ribcage: the skull pile and spine are ids the demo's bundle may not hold, tests/demoLeak.test.ts)
 
   // the great barn in the front corner, its gable on the lane (the dark within is a block: no body is shut in a barn that has no door), and its yard: the wagon, hay, a trough and its well, what is left of the stock
   const [ba, bc, bs] = [26, 31.4, 1.6];

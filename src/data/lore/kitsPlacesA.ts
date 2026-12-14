@@ -8,7 +8,7 @@ import type { SetKit } from '../setKits';
 export const KITS: Readonly<Record<string, SetKit>> = {
   col_tree: { w: 0.4, d: 0.4, h: 7, round: true }, // an orchard tree of the Gardners' gone grey, its boughs twitching (its collider its trunk)
   col_shaft: { w: 2.7, d: 2.7, h: 64, walk: true }, // the well's frame and the Colour pouring up out of it (the well's own collider holds it)
-  col_stone: { w: 1.2, d: 1.1, h: 1.1, round: true }, // the last of the stone from the sky, split, its globules in the break
+  col_stone: { w: 1.1, d: 1, h: 0.3, round: true, walk: true }, // the last of the stone from the sky, split, its globules in the break
   col_ridge: { w: 4, d: 0.15, h: 0.7, walk: true }, // the Colour's fire along a ridgepole
   bm_pyre: { w: 2.4, d: 2.4, h: 7.5, round: true }, // the sabbat's great balefire
   bm_book: { w: 0.5, d: 0.36, h: 0.5, walk: true }, // the Black Man's book, open on the white stone

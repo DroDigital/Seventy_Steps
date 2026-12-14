@@ -158,7 +158,7 @@ export function colStone(p: Prop): Piece[] {
   const GLOSS: Rgb = [0.5, 0.42, 0.4];
   const halves: THREE.BufferGeometry[] = [];
   for (const e of [-1, 1]) { // two halves fallen apart from the break, their broken faces toward each other
-    const g = lump(w * 0.52, h * 0.82, rng, BROWN, GLOSS, 0.4, { rough: 0.3, floor: -0.2, seg: 14, rows: 10 });
+    const g = lump(w * 0.52, h * 2.2, rng, BROWN, GLOSS, 0.4, { rough: 0.3, floor: -0.2, seg: 14, rows: 10 }).translate(0, -h * 1.2, 0); // most of it still in the pit's floor: `h` is what stands out of it
     const pos = g.getAttribute('position');
     for (let i = 0; i < pos.count; i++) if (pos.getX(i) * e < 0) pos.setX(i, pos.getX(i) * 0.12); // the flat of the break
     g.computeVertexNormals();
@@ -167,10 +167,10 @@ export function colStone(p: Prop): Piece[] {
   // flakes knocked off it, lying about
   for (let i = 0; i < 6; i++) { const a = i * 1.1 + rng(); halves.push(lump(0.08 + 0.08 * rng(), 0.06, rng, BROWN, GLOSS, 0.5, { rough: 0.5, seg: 6, rows: 4 }).translate(Math.cos(a) * w * 0.95, 0, Math.sin(a) * w * 0.8)); }
   // the globules in the break: one great one and three small, turning slowly where they sit
-  const globes = [ball(h * 0.17, 0, h * 0.4, 0, COLOUR, 1, 1.1, 0.9, 12), ball(h * 0.08, 0.05, h * 0.66, 0.12, PALE, 1, 1, 1, 8), ball(h * 0.07, -0.04, h * 0.12, -0.14, DEEP, 1, 1, 1, 8), ball(h * 0.05, 0.02, h * 0.52, -0.2, COLOUR, 1, 1, 1, 8)];
+  const globes = [ball(w * 0.13, 0, h * 0.5, 0, COLOUR, 1, 1.1, 0.9, 12), ball(w * 0.06, 0.05, h * 0.85, 0.12, PALE, 1, 1, 1, 8), ball(w * 0.055, -0.04, h * 0.2, -0.14, DEEP, 1, 1, 1, 8), ball(w * 0.04, 0.02, h * 0.7, -0.2, COLOUR, 1, 1, 1, 8)];
   return [
     { mat: 'rock', geo: still(halves) },
-    { mat: 'glow', geo: live(globes, { pivot: [0, h * 0.36, 0], axis: [0.2, 1, 0.1], spin: 0.25 }), light: 'sigil', at: [0, h * 0.5, 0], halo: 0.9, haloGain: 0.55 },
+    { mat: 'glow', geo: live(globes, { pivot: [0, h * 0.5, 0], axis: [0.2, 1, 0.1], spin: 0.25 }), light: 'sigil', at: [0, h + 0.3, 0], halo: 0.9, haloGain: 0.55 },
   ];
 }
 
