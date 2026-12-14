@@ -163,7 +163,13 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   its death's touches (advisory). Fixed after (2026-12-13): a limb drawn out is struck whole (a capsule ending on a joint follows that
   joint: `hurt_bake.mjs`, for every model), its two acts carry their own life and `phase` reads at the fight's distance, and its page
   is toned as the tale's grey jelly, not the pale blue the moon made of it.
-- **Phase 12 is on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
+- **Phase 12 is built** (2026-12-14): the Whisperer in Akeley's Chair in two Tripo bodies, unrigged on skeletons of our own: the man
+  in the chair, held at its post (`posted`), the head and the pointing arm turning within an arc; and the thing under the gown for a
+  fractured mind, the first body's face and hands clamped on it, its wings opening at its fall. Its six blows, acts and fall; both
+  falls leave the chair, gown, face, hands and table. Raised for every creature with it: a death may leave parts, a body held at its
+  post, a volley's place on the body, a variant's own asset (§8, §9, §13). Sheet `docs/creature_models/whisperer.md`. Still open for
+  the author's eye: the second body by moon (its pink shows by lantern only); its deaths' touches (advisory).
+- **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
 - **Remade with Tripo AI** (2026-12-07, asked for: "The bosses look ridiculous and not even scary... Try to use Tripo AI for
