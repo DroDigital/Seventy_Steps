@@ -131,7 +131,7 @@ for (const id of list) {
     lap('placed');
     await settle(page, page0.settle); // until the chunks are made, and the view has eased in
     const file = `${out}/${id}-${view.replace(/[^\w.-]+/g, '_')}.png`;
-    await page.screenshot({ path: file });
+    await page.screenshot({ path: file, timeout: 180_000 }); // (2026-12-14: a busy machine takes more than the default 30 s)
     if (info) {
       const n = await frameInfo(page);
       appendFileSync(info, JSON.stringify({ boss: id, view, ...n }) + '\n');

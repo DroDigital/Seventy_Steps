@@ -128,7 +128,7 @@ for (const r of rooms) {
     await settle(page, page0.settle, gain); // until the chunks are made, and the view has eased in
     for (let k = 0; k < frames; k++) {
       const file = `${out}/${r.key.replace('/', '-')}-${view.replace(/[^\w.-]+/g, '_')}${frames > 1 ? `-${k}` : ''}.png`;
-      await page.screenshot({ path: file });
+      await page.screenshot({ path: file, timeout: 180_000 }); // (2026-12-14: a busy machine takes more than the default 30 s)
       console.log(file);
       if (k + 1 < frames) await page.waitForTimeout(gap);
     }
