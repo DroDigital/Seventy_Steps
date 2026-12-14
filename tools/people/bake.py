@@ -69,7 +69,7 @@ def level(fit, p, t, corners):
         pos[seam,2] += fold * .003 * np.sign(z) * side[seam]
     yoke(pos,t,fit)
     if fit.player:
-        fit_investigator(pos)
+        fit_investigator(pos, bi, bw, fit)
     ix, uv, tris = mo.split_corners(p, t, corners)
     ao = .62 + .38 * mo.occlusion(p*SCALE, mo.normals(p,t), t, rays=12, reach=.22)
     lod = dict(pos=pos[ix], nrm=mo.normals(pos,t)[ix], bi=bi[ix], bw=bw[ix],

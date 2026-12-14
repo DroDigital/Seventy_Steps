@@ -125,6 +125,14 @@ describe('a mouse just taken again (round 60)', () => {
     expect(pg.input.poll().lookX).toBeCloseTo(10 * INPUT.mouseSensitivity);
   });
 
+  it('leaves the cursor free when opening the journal, as the map does', async () => {
+    const pg = await page(true);
+    pg.press('KeyJ');
+    expect(pg.asks()).toBe(0);
+    pg.press('KeyW'); // any other key still takes the mouse
+    expect(pg.asks()).toBe(1);
+  });
+
   it('filters a delayed recenter on first motion after the map, even after a long pause', async () => {
     const pg = await page(true);
     pg.grant();
