@@ -8,6 +8,7 @@
  * reliefs of the fishes and frog-things along the causeway. Render only.
  */
 
+import { wash } from '../wallWash';
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { tint } from '../meshKit';
@@ -141,7 +142,7 @@ function temple(x: RoomCtx): void {
 /** A drowned room: leprous crusts on its walls, a cold phosphorescence in patches, weed hanging from its vault and swaying. */
 const drowned = (extra?: (x: RoomCtx) => void): RoomOwnFn => (x) => {
   alongWalls(x, 1.9, (s, _w, k) => (hash(s, k, x.r.x) > 0.55 ? crust(s, 0.3 + hash(k, s) * 3.2, 0.12, 1.2, 4, k + Math.round(x.r.z)) : null), 'trim', { edge: 0.8, door: 2.2 });
-  alongWalls(x, 2.3, (s, _w, k) => (hash(k, s, 4) > 0.5 ? tint(new THREE.CircleGeometry(0.3 + hash(s, k) * 0.5, 9).scale(1.5, 1, 1).translate(s, 0.4 + hash(k, 2) * 2.5, 0.035), DEEP_DIM) : null), 'faint', { edge: 0.8, door: 2.2 });
+  alongWalls(x, 2.3, (s, _w, k) => (hash(k, s, 4) > 0.5 ? wash((0.3 + hash(s, k) * 0.5) * 1.7, 0.3 + hash(s, k) * 0.5, s, 0.4 + hash(k, 2) * 2.5, 0.035, [0.4, 0.66, 0.62], k + s, { strength: 0.4 }) : null), 'trim', { edge: 0.8, door: 2.2 });
   const H = x.top - x.floor;
   const lane = x.r.def.kind === 'corridor' ? 1.7 : x.half - 1.5;
   for (let k = 0; k < (x.r.def.kind === 'hall' ? 8 : 4); k++) {

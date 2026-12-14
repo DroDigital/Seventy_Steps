@@ -7,6 +7,7 @@
  * Render only.
  */
 
+import { wash } from '../wallWash';
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { tint } from '../meshKit';
@@ -44,8 +45,12 @@ function nitre(x: RoomCtx): void {
     if (hash(s, k, x.r.x) < 0.4) return null;
     const g: G[] = [];
     const y = 2.4 + hash(k, s) * 2.8;
-    g.push(tint(new THREE.CircleGeometry(0.25 + hash(k, 1) * 0.4, 8).scale(1.6, 0.8, 1).translate(s, y, 0.035), NITRE));
-    for (let j = 0; j < 3; j++) g.push(tint(new THREE.PlaneGeometry(0.05 + hash(j, k) * 0.05, 0.6 + hash(k, j) * 1.4).translate(s + (j - 1) * 0.2, y - 0.4 - hash(k, j) * 0.6, 0.036), [NITRE[0] * 0.92, NITRE[1] * 0.92, NITRE[2] * 0.88]));
+    const r = 0.25 + hash(k, 1) * 0.4;
+    g.push(wash(r * 1.8, r, s, y, 0.035, NITRE, k + s, { strength: 0.5 })); // (2026-12-14: worked into the masonry, its runs too: render/wallWash.ts)
+    for (let j = 0; j < 3; j++) {
+      const run = 0.6 + hash(k, j) * 1.4;
+      g.push(wash(0.06 + hash(j, k) * 0.05, run / 2, s + (j - 1) * 0.2, y - 0.4 - hash(k, j) * 0.6, 0.036, NITRE, k * 3 + j, { strength: 0.42, rough: 0.2, foot: -0.6 }));
+    }
     return fuse(g);
   }, 'trim', { edge: 0.6, door: 2.1 });
 }

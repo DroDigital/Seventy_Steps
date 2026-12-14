@@ -7,6 +7,8 @@
  * is made with `moving` (render/motion.ts). Render only.
  */
 
+import type * as THREE from 'three';
+import { isWash, settleWash } from './wallWash';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import { HALL_LORE } from '../data/hallLore';
@@ -58,5 +60,6 @@ export function roomOwn(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb
     at: (u, v) => roomPoint(r, u, v),
     light: (kind, x, y, z, o = {}) => void lit.push({ kind: 'glow', kit, light: { x, y, z, kind, ...o } }),
   });
+  for (const list of Object.values(out) as THREE.BufferGeometry[][]) list.forEach((g, i) => isWash(g) && (list[i] = settleWash(g, c))); // (2026-12-14: a stain takes the room's stone at its rim, render/wallWash.ts)
   return [...dressGroups(out, kit, at), ...lit];
 }

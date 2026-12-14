@@ -6,6 +6,7 @@
  * own builders (`ROOMS`). Render only.
  */
 
+import { wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import { moving } from '../motion';
 import type { Rgb } from '../palette';
@@ -224,7 +225,7 @@ const cellar: RoomOwnFn = (x) => {
       g.push(tube([x0, y0, L.inner - 0.05], [x0 + 0.5, y0 - 1.6, L.inner - 0.7], 0.12, [0.28, 0.22, 0.16], 5, 0.06), tube([x0 + 0.5, y0 - 1.6, L.inner - 0.7], [x0 + 0.2, 0.1, L.inner - 1.1], 0.06, [0.28, 0.22, 0.16], 5, 0.02));
     }
     F('wood', merged(g));
-    F('trim', merged([0, 1, 2].map((i) => wallBlot(0.8 + 0.6 * rnd(i, 3), -5 + 5 * i, 0.9, L.inner - 0.015, [0.24, 0.26, 0.2], s.length + i, 0.45, 1.6, 0.7))));
+    F('trim', merged([0, 1, 2].map((i) => { const r = 0.8 + 0.6 * rnd(i, 3); return wallWash(r * 1.7, r * 0.8, -5 + 5 * i, 0.9, L.inner - 0.015, [0.24, 0.26, 0.2], s.length + i, { strength: 0.6, foot: 0.5 }); }))); // (2026-12-14: the damp worked into the wall: render/wallWash.ts)
   }
 };
 
