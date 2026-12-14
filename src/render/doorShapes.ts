@@ -29,10 +29,16 @@ export interface DoorParts {
 }
 
 const cache = new Map<string, DoorParts>();
-/** Doors are seen by a lantern against lit walls, and the wood and iron of the kits' tones went black beside them: every colour is lifted by this much. */
+/**
+ * Doors are seen by a lantern against lit walls, and the wood and iron of the kits' tones went black beside them: a dark colour is lifted
+ * by up to this much, but no further than its brightest channel reaching `LIFT_TO` (2026-12-14: a white-lacquered door lifted by the same
+ * 1.9 was pure white under the lantern; a pale colour is left as it is).
+ */
 const LIFT = 1.9;
+const LIFT_TO = 0.68;
 const vary = (c: Vec3, k: number): Rgb => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
-const lifted = (look: DoorLook): DoorLook => ({ ...look, tone: vary(look.tone, LIFT), trim: vary(look.trim, LIFT) });
+const lift = (c: Vec3): Rgb => vary(c, Math.min(LIFT, Math.max(1, LIFT_TO / Math.max(c[0], c[1], c[2], 1e-3))));
+const lifted = (look: DoorLook): DoorLook => ({ ...look, tone: lift(look.tone), trim: lift(look.trim) });
 const wrap = (list: THREE.BufferGeometry[], w: number, h: number): THREE.BufferGeometry => tileUv(mergeGeometries(list), w, h, 1.5);
 const merged = (list: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(list);
 

@@ -37,9 +37,9 @@ export const DOOR_LOOKS: Readonly<Partial<Record<KitId, DoorLook>>> = {
   brick: { kind: 'grille', tone: IRON, trim: [0.36, 0.26, 0.2], ajar: 0.2, creak: 'thud' }, // the vaults' rusted bars
   crypt: { kind: 'grille', tone: [0.3, 0.3, 0.3], trim: [0.38, 0.4, 0.36], ajar: 0.25, creak: 'thud' },
   church: { kind: 'plank', tone: [0.3, 0.23, 0.2], trim: [0.26, 0.26, 0.28], ajar: 0.2, creak: 'thud' },
-  marble: { kind: 'plank', tone: [0.88, 0.85, 0.78], trim: [0.78, 0.66, 0.4], ajar: 0.4, creak: 'thud' }, // white-lacquered, gilt
+  marble: { kind: 'plank', tone: [0.6, 0.57, 0.52], trim: [0.56, 0.46, 0.26], ajar: 0.4, creak: 'thud' }, // white-lacquered, gilt (2026-12-14: its lacquer yellowed and its gilt dulled; it was the brightest thing in its halls)
   drowned: { kind: 'plank', tone: [0.34, 0.44, 0.38], trim: [0.5, 0.56, 0.46], ajar: 0.25, creak: 'thud' }, // timber gone green with weed and barnacle
-  elder: { kind: 'slab', tone: [0.84, 0.86, 0.88], trim: IRON, glow: [0.6, 0.8, 0.9], script: 'wedge', ajar: 0.1, creak: 'rumble' }, // pale, barrel-ribbed
+  elder: { kind: 'slab', tone: [0.62, 0.64, 0.66], trim: IRON, glow: [0.6, 0.8, 0.9], script: 'wedge', ajar: 0.1, creak: 'rumble' }, // pale, barrel-ribbed
   basalt: { kind: 'slab', tone: [0.3, 0.3, 0.35], trim: IRON, glow: [0.5, 0.5, 0.8], script: 'wedge', ajar: 0.1, creak: 'rumble' },
   tsath: { kind: 'plank', tone: [0.62, 0.5, 0.26], trim: [0.42, 0.74, 0.6], glow: [0.4, 0.9, 0.7], script: 'wedge', ajar: 0.15, creak: 'thud' }, // bronze, a green serpent in it
   dream: { kind: 'curtain', tone: [0.5, 0.26, 0.5], trim: [0.86, 0.7, 0.38], ajar: 0.4, creak: 'none' },
