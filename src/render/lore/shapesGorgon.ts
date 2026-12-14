@@ -269,23 +269,33 @@ export const painting: ShapeFn = (p) => {
   const glowCol = mixRgb(ANOMALY[p.set?.glow ?? 'magenta'], [0.3, 0.5, 0.3], 0.5);
   for (let i = 0; i < pos.count; i++) {
     const [u, v] = [pos.getX(i) / cw + 0.5, pos.getY(i) / ch + 0.5]; // 0..1 across and up
-    // the sky, green going black overhead; the ruin's blocks against it, black, one tier on another
-    let col: Rgb = mixRgb([0.16, 0.26, 0.18], [0.03, 0.05, 0.04], v);
+    // the sky, a sick green light low behind the ruin going black overhead; the ruin's blocks against it, black, one tier on another
+    let col: Rgb = mixRgb([0.36, 0.52, 0.3], [0.05, 0.08, 0.06], Math.min(1, v * 1.15));
     const tier = Math.floor(v * 7);
     const block = Math.floor(u * (5 + tier) + tier * 0.5);
     const ruin = v < 0.86 - 0.16 * Math.abs(Math.sin(block * 1.7)) && (u < 0.24 || u > 0.76 || v < 0.3);
-    if (ruin) col = scaleRgb([0.05, 0.05, 0.06], 0.7 + 0.6 * ((block + tier) % 2));
-    // the hair: black coils spreading from her head over the whole of it
-    const [hx, hy] = [u - 0.5, v - 0.64];
-    const rr = Math.hypot(hx * 1.3, hy);
-    const swirl = Math.sin(Math.atan2(hy, hx) * 5 + rr * 26 + Math.sin(rr * 9) * 2);
-    if (rr < 0.62 && swirl > 0.15 - rr * 0.6) col = mixRgb([0.02, 0.015, 0.03], glowCol, swirl > 0.92 ? 0.35 : 0);
-    // her figure, seated, in white; the face pale, the eyes open on you
-    const body = Math.abs(u - 0.5) < 0.12 + (0.46 - v) * 0.4 && v < 0.52 && v > 0.1;
-    if (body) col = [0.62, 0.58, 0.52];
-    const face = ((u - 0.5) / 0.065) ** 2 + ((v - 0.64) / 0.085) ** 2 < 1;
-    if (face) col = [0.74, 0.66, 0.58];
-    for (const ex of [-0.024, 0.024]) if (((u - 0.5 - ex) / 0.014) ** 2 + ((v - 0.655) / 0.008) ** 2 < 1) col = mixRgb([0.05, 0.04, 0.03], glowCol, 0.7);
+    if (ruin) col = scaleRgb([0.06, 0.07, 0.07], 0.7 + 0.6 * ((block + tier) % 2));
+    if (ruin && (Math.floor(v * 56) % 8 === 0 || Math.floor(u * (5 + tier) * 4) % 4 === 0)) col = [0.02, 0.025, 0.025]; // the joints of the blocks
+    // the hair: black coils spreading from her head over the whole of it, a green sheen along each coil
+    const [hx, hy] = [u - 0.5, v - 0.66];
+    const rr = Math.hypot(hx * 1.25, hy);
+    const swirl = Math.sin(Math.atan2(hy, hx) * 5 + rr * 30 + Math.sin(rr * 9) * 2);
+    if (rr < 0.66 && swirl > 0.1 - rr * 0.5) col = mixRgb([0.015, 0.012, 0.02], [0.2, 0.32, 0.22], swirl > 0.9 ? 0.6 : 0);
+    if (rr < 0.66 && swirl > 0.97) col = mixRgb([0.02, 0.02, 0.03], glowCol, 0.5);
+    // her figure, seated on a block, in white: shoulders, the arms down to the lap, the knees forward, the gown to the ground
+    const dx = Math.abs(u - 0.5);
+    const shoulders = v < 0.6 && v > 0.47 && dx < 0.1 - (v - 0.47) * 0.3;
+    const waist = v <= 0.47 && v > 0.33 && dx < 0.065 + (0.47 - v) * 0.4;
+    const lap = v <= 0.33 && v > 0.08 && dx < 0.12 + (0.33 - v) * 0.12;
+    const arm = v < 0.56 && v > 0.32 && dx > 0.08 && dx < 0.115 - (v - 0.32) * 0.05;
+    if (shoulders || waist || lap) col = mixRgb([0.82, 0.78, 0.7], [0.5, 0.48, 0.42], Math.abs(Math.sin(u * 60)) * 0.35 + (v < 0.2 ? 0.3 : 0)); // the folds of the gown
+    if (arm) col = [0.86, 0.76, 0.66];
+    if (v < 0.08 && v > 0.03 && dx < 0.2) col = [0.08, 0.08, 0.09]; // the block she sits on
+    const neck = dx < 0.022 && v > 0.58 && v < 0.62;
+    const face = ((u - 0.5) / 0.06) ** 2 + ((v - 0.66) / 0.078) ** 2 < 1;
+    if (neck || face) col = [0.92, 0.82, 0.72];
+    for (const ex of [-0.022, 0.022]) if (((u - 0.5 - ex) / 0.013) ** 2 + ((v - 0.672) / 0.008) ** 2 < 1) col = mixRgb([0.05, 0.04, 0.03], glowCol, 0.8);
+    if (dx < 0.018 && Math.abs(v - 0.63) < 0.004) col = [0.4, 0.12, 0.12]; // the mouth
     colour.set(col, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(colour, 3));
@@ -312,7 +322,6 @@ export const painting: ShapeFn = (p) => {
     { mat: 'wood', geo: fit(solid(wood, { metres: 0.6 })) },
     { mat: 'metal', geo: fit(solid(gilt, { metres: 0.6 })) },
     { mat: 'glow', geo: fit(canvas) },
-    { mat: 'glow', light: 'sigil', at: [0, (cy + ch * 0.6) * (p.h / H), 0.9 * (p.d / D)], haloGain: 0.4 },
   ];
 };
 

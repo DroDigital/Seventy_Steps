@@ -25,7 +25,7 @@ const RELIEF = ['tp_door_sun', 'tp_door_moon'] as const;
 const FLAGS = ['tp_flag_sun', 'tp_flag_moon', 'tp_flag_stars', 'tp_flag_eclipse'] as const;
 const K = 2.6; // the columns' scale: a base 6.2 m through
 const COURSE = 2.4 * K;
-const SPHINX = 18; // metres behind the back wall the Sphinx's middle lies
+const SPHINX = 28; // metres behind the back wall the Sphinx's middle lies
 
 /** A Cyclopean column: a base and `courses` shafts, with its capital or broken off below it. Returns its height. */
 function shaft(c: Court, a: number, cc: number, courses: number, cap: boolean): number {
@@ -106,7 +106,7 @@ export const colossus: PlaceFn = (c: Court, h: House) => {
 
   // the Sphinx behind the back wall, couched along it and seen from its flank over the wall, its head to the left (2026-12-12, render/lore/shapesColossus.ts): the king's face half fallen from what was cut first,
   // the aperture between its forepaws and their five heads, the fires on its wrists
-  c.built('col_sphinx', -B - SPHINX, 10, { face: 'left', s: 1.15, tint: [0.82, 0.7, 0.5] });
+  c.built('col_sphinx', -B - SPHINX, 12, { face: 'left', turn: 25, s: 1.2, tint: [0.82, 0.7, 0.5] }); // (turned a quarter toward the court: its two faces look over the back wall at the fight)
 
   // the pyramids of Gizeh beyond the walls: the Great behind the Sphinx's rump, the Second off the left wall, the Third off the right
   pyramid(c, -B - 28, -54, 46, 0);

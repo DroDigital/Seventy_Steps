@@ -68,7 +68,7 @@ export const young: ShapeFn = (p) => {
     const [x, z] = [Math.cos(a) * rad, Math.sin(a) * rad + lean(y)];
     const ring = new THREE.TorusGeometry(0.26 + r(k) * 0.12, 0.1, 6, 12).lookAt(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
     lips.push(tintGeo(ring.translate(x, y, z), scaleRgb(LIP, 0.8 + r(k + 40) * 0.4)));
-    wet.push(lumpAt(0.2 + r(k) * 0.08, x - Math.cos(a) * 0.08, y, z - Math.sin(a) * 0.08, glowC, [1, 1.2, 1], k, 0.2, 1));
+    wet.push(lumpAt(0.27 + r(k) * 0.08, x - Math.cos(a) * 0.04, y, z - Math.sin(a) * 0.08, glowC, [1, 1.2, 1], k, 0.2, 1));
     if (k % 2 === 0) lips.push(tube([[x + Math.cos(a) * 0.05, y - 0.25, z + Math.sin(a) * 0.05], [x + Math.cos(a) * 0.12, y - 0.7, z + Math.sin(a) * 0.12], [x + Math.cos(a) * 0.1, y - 1.1 - r(k + 50) * 0.6, z + Math.sin(a) * 0.1]], (t) => 0.06 * (1 - t * 0.8), 4, scaleRgb(LIP, 1.3), { steps: 5 })); // a rope of drool
   }
   // the crown: feelers out of the trunk's head, curling up and out, each swaying slowly about its root
@@ -163,6 +163,7 @@ export const altar: ShapeFn = (p) => {
   for (let k = 0; k < 5; k++) things.push(lumpAt(0.1, -1.6 + k * 0.18, 1.62, -0.5 + (k % 2) * 0.2, [[0.5, 0.12, 0.14], [0.6, 0.4, 0.12], [0.36, 0.1, 0.2]][k % 3] as unknown as Rgb, [1, 1, 1], k, 0.1, 0)); // fruit of the field
   things.push(lumpAt(0.26, -1.4, 1.74, 0.45, [0.82, 0.4, 0.55], [1, 1.5, 1], 5, 0.12, 1)); // a pod of her young, split
   stain.push(lumpAt(0.1, -1.4, 1.74, 0.62, glowC, [1, 2.2, 0.6], 6, 0.1, 0));
+  stain.push(slab(4.1, 0.06, 0.1, 0, 1.6, 0, scaleRgb(glowC, 0.55))); // what is in the channel, lit of itself
   things.push(lumpAt(0.12, 0.3, 1.64, 0.5, [0.78, 0.74, 0.64], [1.4, 0.8, 1], 8, 0.1, 1)); // the kid's skull, its two small horns
   for (const s of [-1, 1]) things.push(tube([[0.3 + s * 0.06, 1.7, 0.5], [0.3 + s * 0.12, 1.82, 0.44], [0.3 + s * 0.16, 1.86, 0.36]], 0.02, 4, [0.7, 0.64, 0.54], { steps: 3 }));
   for (let k = 0; k < 4; k++) things.push(tube([[0.6 + k * 0.1, 1.57, 0.6 - k * 0.1], [0.9 + k * 0.1, 1.57, 0.4 - k * 0.12]], 0.025, 4, [0.76, 0.72, 0.62], { steps: 1 })); // its bones
@@ -178,6 +179,7 @@ export const altar: ShapeFn = (p) => {
     { mat: 'glow', geo: fit(solid(stain, { metres: 0.5 })) },
   ];
   for (const [i, [x, y, z]] of candles.entries()) if (i % 2 === 0) out.push({ mat: 'glow', light: 'torch', at: [x * k3[0], (y + 0.5 + pick(p.seed, i) * 0.3) * k3[1], z * k3[2]], flame: 0.35 });
+  out.push({ mat: 'glow', light: 'fire', at: [-0.5 * k3[0], 1.84 * k3[1], 0.1 * k3[2]], flame: 0.8 }); // the fire in the bowl, that lights her face from above
   return out;
 };
 
