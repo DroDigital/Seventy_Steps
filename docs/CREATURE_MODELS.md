@@ -312,7 +312,7 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   body, it is raised for every creature rather than the body bent, and logged in docs/DECISIONS.md. Raised that day: the bones above;
   a bone's own swell (a clip's `scale` track) played by the game, for the shapes a bone's turn cannot make; sixteen morphs at once
   (four until then), the first four on the vertex and the rest from a texture; 64 parts a body (`SKIN_PARTS`, 20 until then). Raised
-  2026-12-14 (the Whisperer): a variant or a phase may name its own asset (§13).
+  2026-12-14 (the Whisperer): a variant or a phase may name its own asset (§13); a death may leave parts behind (§8).
 - Textures: 256 px for a standard enemy, 1024 px for a horror (512 until 2026-12-05, the author), two pages for a
   colossus. Build them from CC0 scans, the
   painted frames projected on, and detail painted in code (veins, gills, sores, barnacles, stitching, wet and dry).
@@ -362,6 +362,14 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
 - A horror also has:
   - its arrival and its fall, keeping the shots, beats, words and timing of data/cutscenes*.ts and the tale of its
     death in data/bossDeaths*.ts, with every framing checked again for a body with depth;
+  - (raised for every creature, 2026-12-14, the author, with the Whisperer: Phase 12, decided 8) **a death may leave parts
+    behind**: its recipe's `keeps` (data/schema.ts `ModelRecipe`) names them; while it dies they are drawn apart from what goes
+    (a second row of the same batch, `render/models/modelRemains.ts`: posed by the death clip at the body's own place, never
+    gone and never moved by the death; hidden in the dying row by the part table's "drawn wholly away", `skinGhost`), and once
+    the death is over the last of them drawn are held there until the creature leaves the world, its room left. No shader,
+    format or tool changed; a model whose recipe keeps nothing dies as it did (none of the 39 built does).
+    `tests/modelRemains.test.ts` holds it. Cost: one more row a dying or fallen body that keeps parts. Its sprite, drawn with
+    the switch off, dies as before.
   - a clip for each phase change, an `eldritch` phase showing the variant;
   - a colossus's stoop, bringing the head within a blade's reach on the frames systems/hurt.ts opens it;
   - if it speaks, a jaw, throat or gesture driven by the line's own loudness (core/pace).

@@ -34,6 +34,7 @@ import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleC
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
+import { createModelRemains, keptParts, splitRemains } from './modelRemains';
 import { hasVeils, isForm } from './formRibbons';
 import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
@@ -106,6 +107,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
   let [time, eye, frame] = [0, new THREE.Vector3(), 0];
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
+  const remains = createModelRemains(); // what a death leaves behind (`model.keeps`)
   const forms = createFormViews(g, halo, blood?.fx); // the bodiless' layers
   const at = { x: 0, y: 0, z: 0 };
   const heard: string[] = []; // the markers the body being drawn has just passed
@@ -258,12 +260,29 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
+      const keep = kind === 'death' && struck ? keptParts(model, recipe.keeps) : null; // what its death leaves behind, posed by the death but never gone (modelRemains.ts)
+      if (!keep) remains.drop(d.id);
+      else {
+        const left = batch.put(lodAt(d.x, d.y, d.z));
+        if (left >= 0) {
+          const out = rows.subarray(left * batch.stride, (left + 1) * batch.stride);
+          splitRemains(rows, o, batch.stride, keep, out, d.x, d.y, d.z);
+          remains.hold(d.id, model, recipe.skin ?? 'base', out, d.x, d.y, d.z);
+          stats.drawn++;
+        }
+      }
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
       eyes(d.x, d.z, scale);
       return true;
     },
     end() {
+      stats.drawn += remains.draw((model, skin, x, y, z) => { // what deaths have left, held once their deaths are over
+        const batch = batchOf(model, skin, 'lesser');
+        const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail);
+        const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
+        return row < 0 ? null : { rows: batch.rows, o: row * batch.stride };
+      });
       gore.pieces(time, frame, (model, skin) => {
         const batch = batchOf(model, skin, 'lesser');
         const row = batch.put(0);
@@ -278,6 +297,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id), MODEL_STEPS.own.delete(id));
       gore.forget(live);
       forms.forget(live);
+      remains.forget(live);
     },
   };
 }

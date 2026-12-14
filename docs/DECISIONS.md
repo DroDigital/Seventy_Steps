@@ -2870,3 +2870,12 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   names one (it is the model); a variant that fights by its creature's script takes its phases' bodies; a phase's `act` begun in the
   body it leaves goes on in the new one, timed by `Fight.phasedAt`. The format, the tools and the 39 built models are untouched (none
   names a form's own file), so every model looks as it did with no picture to take. Cost: a second `.s7m` for a creature that has one.
+- **Raised for every creature: a model's death may leave parts behind** (decided 8; docs/CREATURE_MODELS.md §8). `model.keeps` names
+  them. Chosen, the simplest the game's side allows with no shader, format or tool change: while it dies the body is drawn in two rows
+  of its batch, the dying row with the kept parts drawn wholly away (the part table's `-1`, the unseen body's own entry) and a row of
+  the kept parts alone at the body's own place with no flash and nothing gone (the death's motion and its texels taking none of it);
+  the last such row is held once the death is over and drawn until the creature leaves the world (`forget`, as its room is left), and
+  dropped if the body is drawn alive again. In the recipe, not the baked meta, so a variant may keep others and a test checks the names
+  against the file. The Whisperer's two deaths (the gown sagging, the face and hands dropping; the thing's rise in the second body)
+  are part 2's clips; "the same in either body" is its keeping the same parts in both. The 39 built keep nothing: they die as they did,
+  with no picture to take. Not done: what is left is not struck, lit by a blow or cut (it is a corpse's).
