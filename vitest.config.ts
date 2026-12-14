@@ -29,6 +29,9 @@ export const AUDITS = [
 // took longer than the default five seconds whenever the machine was busy (CI, or a browser open beside it): they failed by the clock, not the code.
 const TIMEOUT = 30_000;
 
+// 2026-12-14: the git worktrees Claude Code's parallel workers keep under .claude/ hold whole copies of tests/: the main checkout runs its own alone.
+const WORKTREES = ['.claude/**'];
+
 // `--mode demo` runs the demo's own tests (tests/demo) over the demo's build of the sources: __DEMO__ true and the rest of the game pruned out
 // (tools/demo, docs/DEMO_BUILD.md). Every other mode has __DEMO__ false: the sources whole.
 export default defineConfig(({ mode }) => ({
@@ -41,7 +44,7 @@ export default defineConfig(({ mode }) => ({
       : mode === 'audit'
         ? { include: AUDITS }
         : mode === 'all'
-          ? { exclude: [...configDefaults.exclude, 'tests/demo/**'] }
-          : { exclude: [...configDefaults.exclude, ...AUDITS, 'tests/demo/**'] }),
+          ? { exclude: [...configDefaults.exclude, ...WORKTREES, 'tests/demo/**'] }
+          : { exclude: [...configDefaults.exclude, ...WORKTREES, ...AUDITS, 'tests/demo/**'] }),
   },
 }));
