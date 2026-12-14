@@ -52,7 +52,7 @@ nothing in its way.
 | 18 | Joseph Curwen | 12/6/12 | 5 | 2200 | 58 | 585 | 352 | 8 | 0.40 | 0 |
 | 19 | Wilbur Whateley | 13/6/12 | 5 | 2400 | 73 | 687 | 368 | 8 | 0.44 | 0 |
 | 20 | The Dunwich Horror | 13/6/13 | 5 | 2950 | 56 | 718 | 368 | 9 | 0.42 | 0 |
-| 21 | The Whisperer in Akeley's Chair | 14/6/13 | 5 | 3150 | 65 | 430 | 384 | 9 | 0.24 | 0 |
+| 21 | The Whisperer in Akeley's Chair | 14/6/13 | 5 | 3150 | 62 | 681 | 384 | 9 | 0.39 | 0 |
 | 22 | The Horror at Martin's Beach | 14/7/13 | 5 | 3700 | 75 | 750 | 384 | 9 | 0.42 | 0 |
 | 23 | Father Dagon | 12/6/11 | 5 | 1500 | 57 | 351 | 352 | 10 | 0.20 | 0 |
 | 24 | Mother Hydra | 12/6/11 | 5 | 1550 | 47 | 530 | 352 | 10 | 0.30 | 0 |
@@ -109,7 +109,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 18 | Joseph Curwen | 30/30/30 | 10 | 2200 | 19 | 275 | 640 | 8 | 0.10 | 0 |
 | 19 | Wilbur Whateley | 30/30/30 | 10 | 2400 | 19 | 279 | 640 | 8 | 0.10 | 0 |
 | 20 | The Dunwich Horror | 30/30/30 | 10 | 2950 | 20 | 199 | 640 | 9 | 0.07 | 0 |
-| 21 | The Whisperer in Akeley's Chair | 30/30/30 | 10 | 3150 | 27 | 267 | 640 | 9 | 0.09 | 0 |
+| 21 | The Whisperer in Akeley's Chair | 30/30/30 | 10 | 3150 | 20 | 203 | 640 | 9 | 0.07 | 0 |
 | 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 28 | 207 | 640 | 9 | 0.07 | 0 |
 | 23 | Father Dagon | 30/30/30 | 10 | 1500 | 11 | 74 | 640 | 10 | 0.02 | 0 |
 | 24 | Mother Hydra | 30/30/30 | 10 | 1550 | 12 | 142 | 640 | 10 | 0.04 | 0 |

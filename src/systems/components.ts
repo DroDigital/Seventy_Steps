@@ -40,6 +40,7 @@ export interface Body {
   aimHeight: number;
   fixed: boolean;
   assembly?: AssemblyRecipe; // a colossus's shape: its hurt zones follow it (hurt.ts)
+  post?: number; // (2026-12-14) the yaw a body held at its post (its model's `posted`) is drawn and struck at, whichever way it faces (creatures.ts)
   hurt?: string; // its model's file: where that model's baked parts are, it is struck (hurtParts.ts), not along its capsule or its zones
 }
 

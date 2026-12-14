@@ -212,7 +212,17 @@ New work adds its line here, not to CLAUDE.md.
   it in by `bossRing`, `DUNGEON.seatRoom`; kept clear by `world/dungeonParts.ts` `standing`); the Outer Ones' foot-high brain
   cylinders three to a high shelf, the built piece `cylinder_shelf` (`data/setKits.ts`, `render/setShapesYuggoth.ts`), in
   `data/hallSetsEarth.ts`; `tests/whispererStudy.test.ts`. Its needle, scan and cylinders re-staged (performers, origins, the
-  voice's `ripple` shot, the lens's plain beam): `tests/whispererBlows.test.ts`.
+  voice's `ripple` shot, the lens's plain beam): `tests/whispererBlows.test.ts`. Part 2, its two bodies
+  (`tools/creatures/creatures/whisperer*.py`): `whisperer.py` the first (the man in the chair: its skeleton, capsules, parts, morphs
+  `quiver` and `empty`), `_body` Tripo's first body grown and weighted (the chair told from the man by place and colour), `_table` the
+  side table, cylinder, instruments and cords made in code, `_clips` the carried clips and the clip list, `_blows` its six blows,
+  `_fall` stagger, death, arrive, phase, `_paint` both bodies' page; `whisperer_eldritch.py` the second (the first's skeleton and two
+  wings; morph `spread`), `whisperer_eldritch_body.py` the graft (Tripo's thing fitted into the chair, the first body's chair, gown,
+  face, hands and feet kept: `Graft`), `_eldritch_fall` its death, `_eldritch_paint` its page. `tools/creatures/export_data.mjs` reads
+  a form's own asset (`<id>_eldritch`). Raised for every creature: a body held at its post, `model.posted` (`data/schema.ts`), its
+  `body.post` (`systems/components.ts`, set in `systems/creatures.ts` `spawnCreature`, struck at by `systems/hurtParts.ts`), drawn at
+  it by `render/creatureViews.ts` (`facing`), its `TRACK` (the meta's `track`, `build.py`) turned by `render/models/modelTrack.ts`
+  from `modelPlayer.ts` (`PlayInput.look`, from `modelViews.ts`); `tests/modelTrack.test.ts`.
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

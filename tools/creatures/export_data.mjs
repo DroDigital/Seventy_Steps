@@ -16,11 +16,16 @@ const server = await createServer({ root, logLevel: 'error', server: { middlewar
 try {
   const { toCombatant } = await server.ssrLoadModule('/src/systems/creatures.ts');
   const { getEntity, paramsOf } = await server.ssrLoadModule('/src/data/registry.ts');
+  const { resolveCreature } = await server.ssrLoadModule('/src/systems/creatures.ts');
+  const { OWN_ASSET } = await server.ssrLoadModule('/src/data/modelAssets.ts');
   const out = {};
   for (const id of ids) {
-    const def = getEntity(id);
+    // (2026-12-14) a form's own body (`<id>_eldritch`, `_boss`; docs/CREATURE_MODELS.md §13) is built from its form's numbers
+    const [, owner, form] = OWN_ASSET.exec(id) ?? [];
+    const variant = form === 'eldritch' || form === 'boss' ? form : undefined;
+    const def = owner && !getEntity(id) ? resolveCreature(owner, variant) : getEntity(id);
     if (!def) throw new Error(`no creature ${id}`);
-    const c = toCombatant(def);
+    const c = toCombatant(def, variant);
     out[id] = { height: c.height, radius: c.radius, aim: c.aimHeight, speed: c.speed, archetype: def.behavior.archetype, attacks: def.behavior.attacks, params: paramsOf(def.behavior), moves: c.moves };
   }
   const dir = join(root, 'tools', 'creatures', 'build');

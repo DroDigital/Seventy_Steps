@@ -51,7 +51,12 @@ export interface VolleyDef {
   lob: boolean; // arcs to land where the target stood (spit)
   pool?: PoolDef; // left where it lands
   bounces?: number; // round 107: walls and pillars (and the court's rim) it glances off before a wall stops it
+  at?: Spot; // (2026-12-14, raised for every creature) where on its body it leaves, its own metres (left, up, ahead) as it stands at its post: an instrument at its side
+  reach?: Spot; // and from there, turned the way it faces: a pointing arm that comes round to its prey (render/models/modelTrack.ts); with neither, ahead of its capsule at its aim's height
 }
+
+/** A place on a body in its own metres: to its left, up, ahead. */
+export type Spot = readonly [left: number, up: number, ahead: number];
 
 /** What a burst of marked ground is made of (round 70): the picture and the sound of it, and what it leaves. */
 export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble' | 'arms';

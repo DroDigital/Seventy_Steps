@@ -34,8 +34,10 @@ const withModel = ENTITIES.filter((d) => d.model);
 const models = new Map(withModel.map((d) => [d.id, read(d.model!.asset)]));
 const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly || d.tier === 'named';
 const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own
-  const look = withModel.find((d) => d.id === id)?.sprite;
-  return !swarmOf(models.get(id)!) && !!look && FEET[look.silhouette] === null;
+  const d = withModel.find((e) => e.id === id);
+  const look = d?.sprite;
+  const still = !!d && toCombatant(d).brain?.params.mobile === false; // (2026-12-14, raised for every creature: one that never leaves its place, seated or rooted, never steps: the Whisperer in its chair)
+  return !swarmOf(models.get(id)!) && ((!!look && FEET[look.silhouette] === null) || still);
 };
 const CARRIED = ['idle', 'walk', 'run', 'turn', 'hurt_front', 'hurt_back', 'hurt_left', 'hurt_right', 'stagger', 'death'];
 
@@ -216,7 +218,8 @@ describe('the creatures that have a model', () => {
       const [scratch, chains, out] = [createScratch(m.bones.length), createChains(m, 0.3), new Float32Array(m.bones.length * 12)];
       const last = createPose(m.bones.length);
       let heard = 0;
-      const own = [...m.clips.values()].filter((c) => c.markers.hit0).slice(0, 2); // two of its own blows, each at its own length (the library's bite and sweep are no modelled creature's now)
+      const struck = [...m.clips.values()].filter((c) => c.markers.hit0);
+      const own = (struck.length ? struck : [...m.clips.values()].filter((c) => c.markers.loose)).slice(0, 2); // two of its own blows, each at its own length (the library's bite and sweep are no modelled creature's now); (2026-12-14) a body that strikes with none, its volleys (the Whisperer)
       const blows: [number, Partial<PlayInput>][] = own.length ? own.map((c) => [c.frames, { kind: 'attack', move: c.name }]) : [[43, { kind: 'attack', move: 'bite' }], [50, { kind: 'attack', move: 'sweep' }]];
       const script: [number, Partial<PlayInput>][] = [[40, {}], [60, { travelled: 3.8 / 60 }], ...blows, [30, { travelled: 1 / 60 }], [34, { kind: 'reaction', move: 'stagger' }], [20, { turned: 0.05 }], [80, { kind: 'death', move: 'death' }]];
       let time = 0;

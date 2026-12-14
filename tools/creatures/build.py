@@ -226,6 +226,8 @@ def main():
         meta['run'] = list(mod.RUN)
     if hasattr(mod, 'TURN_STEPS'):  # the bones that shuffle round as its turn loop's while a blow turns it on the spot (render/models/modelPlayer.ts)
         meta['steps'] = [sk.index(b) for b in mod.TURN_STEPS]
+    if hasattr(mod, 'TRACK'):  # a body held at its post's yaw: the bones that come round to its facing, each its share, within its arc (render/models/modelTrack.ts)
+        meta['track'] = {'arc': mod.ARC, 'bones': [[sk.index(b), share, clip] for b, share, clip in mod.TRACK]}
     if hasattr(mod, 'unseen'):  # a body never seen whole: the parts not drawn but when a clip shows them, and each clip's showings (render/models/modelShows.ts)
         meta['unseen'] = mod.unseen()
     caps = capsules(mod, sk, clay)

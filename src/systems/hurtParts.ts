@@ -87,9 +87,10 @@ export function partsNow(g: Game, e: Entity): Posed | null {
   const y0 = tr.pos.y + hoverOf(g.ecs.c.brain.get(e)); // (2026-12-08) a hovering body's parts stand where it is drawn (render/creatureViews.ts), not on the ground under it
   let p = posed.get(body);
   if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
-  if (p.clip === clip && p.at === frame && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === tr.yaw && p.scale === scale) return p;
+  const yaw = body.post ?? tr.yaw; // (2026-12-14) a body held at its post is struck where it is drawn: at its post's yaw (its head's turn to its facing is the picture's alone)
+  if (p.clip === clip && p.at === frame && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === yaw && p.scale === scale) return p;
   capsulesAt(s, clip, frame, p.caps);
-  const [sin, cos] = [Math.sin(tr.yaw), Math.cos(tr.yaw)];
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
   let top = -Infinity;
   for (let i = 0; i < p.n; i++) {
     const o = i * 7;
@@ -102,7 +103,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
     p.caps[o + 6] *= scale;
     top = Math.max(top, p.caps[o + 1] + p.caps[o + 6], p.caps[o + 4] + p.caps[o + 6]);
   }
-  Object.assign(p, { clip, at: frame, x: tr.pos.x, y: y0, z: tr.pos.z, yaw: tr.yaw, scale, top });
+  Object.assign(p, { clip, at: frame, x: tr.pos.x, y: y0, z: tr.pos.z, yaw, scale, top });
   return p;
 }
 

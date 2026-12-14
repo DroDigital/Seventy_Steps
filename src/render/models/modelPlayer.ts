@@ -16,6 +16,7 @@ import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { MORPHS_MOST } from './modelMorphs';
 import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
+import { createTracker } from './modelTrack';
 
 export const MODEL_PLAY = {
   blend: 0.15, // seconds a change of clip takes at most (render/poseBlend.ts)
@@ -49,6 +50,7 @@ export interface PlayInput {
   voice?: number; // 0..1, how loud its voice is sounding now: its `speak` loop is laid over by it
   aloft?: boolean; // (2026-12-11) a body that flies where it is (systems/components.ts `hoverOf`, the Mi-Go on Yuggoth): a model with a `fly` loop plays it in place of standing, walking and running
   stoop?: boolean; // a colossus stooped, its head within a blade's reach (systems/hurt.ts): a model with a `stoop` loop comes down into it, whatever plays
+  look?: number; // (2026-12-14) a body held at its post (`posted`): how far the way it faces is off the yaw it is drawn at, radians; its track comes round by it (modelTrack.ts)
   stage?: number; // (2026-12-12) its fight's phase, from nought (systems/bossFight.ts): a model with clips for a later phase (`idle@1`, data/modelStages.ts) plays them from it on
 }
 
@@ -88,6 +90,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   };
   let { idle, walk, run, turn, fly, speak, stoop } = loops();
   const steps = Array.isArray(model.meta.steps) ? Uint8Array.from(model.bones, (_, b) => ((model.meta.steps as number[]).includes(b) ? 1 : 0)) : null; // (2026-12-13) the bones that shuffle round as its turn loop's while a blow turns it (its maker's `TURN_STEPS`)
+  const tracker = createTracker(model); // (2026-12-14) a body held at its post: what comes round to its facing
   const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
   const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
@@ -290,6 +293,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       }
       copyPose(last, before);
       copyPose(out, last);
+      tracker?.lay(out, input.look ?? 0, clipBase(state.clip), input.kind === 'death', dt); // (after `last`: a change of clip blends the clips' poses, not the turn)
       drawnAt = time;
       return out;
     },

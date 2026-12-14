@@ -183,7 +183,10 @@ def main():
         wq, wp = sk.world({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
         bone, at = mod.ANCHORS[anchor]
         b = sk.index(bone)
-        off = wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - [0.0, game.get('aim') or game['height'] * 0.6, game['radius'] + 0.3]
+        v = move['volley']
+        leaves = (np.add(v.get('at', [0.0, 0.0, 0.0]), v.get('reach', [0.0, 0.0, 0.0])) if 'at' in v or 'reach' in v  # (its own place on the body: 2026-12-14)
+                  else [0.0, game.get('aim') or game['height'] * 0.6, game['radius'] + 0.3])
+        off = wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - leaves
         gap = float(np.linalg.norm(off))
         say(clip.markers.get('loose') == [f] and gap <= 0.15, f'{name}: its {anchor} is {gap * 100:.0f} cm from where the bolt leaves on frame {f} (15 cm allowed; off by {np.round(off, 2).tolist()}), and the clip marks it')
     if game:

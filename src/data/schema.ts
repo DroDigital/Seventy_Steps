@@ -206,6 +206,7 @@ export interface ModelRecipe {
   skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
   over?: number; // metres its rest pose stands above its capsule where its frames paint it so (raised wings), within the frames' own height; 0 by default
   approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
+  posted?: boolean; // (2026-12-14) held at its post: drawn and struck at the yaw it was set down at, never turned; what its model's `track` names comes round to its facing within its arc (the Whisperer in its chair; render/models/modelTrack.ts)
   still?: boolean; rooted?: boolean; // (2026-12-05) still: its face never moves, its lines play with no `speak` clip (the Black Man); (2026-12-06) rooted: a place, not a body, drawn as it lies, never turned to its prey (the Voice in the Tomb)
   keeps?: readonly string[]; // (2026-12-14) the parts its death leaves behind, by name: posed by its death clip, never gone, held at its last pose until its room is left (render/models/modelRemains.ts; the Whisperer's chair, gown, face and hands)
 }

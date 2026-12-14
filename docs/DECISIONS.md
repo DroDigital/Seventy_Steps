@@ -2914,3 +2914,60 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   not the lenses') and `'arc'` (the Mi-Go's crackle, which would read as their blow, not the machine's).
 - The three lines rewritten (no "bolt", no "ray") with their French (vous), German (ihr) and Spanish (tú); no recorded line touched.
 
+
+## 2026-12-14, Phase 12 built, part 2: the Whisperer's two bodies
+
+- Tripo access came by the author's Tripo Studio account (its MCP), not the API key (the key's account held no credit). Each body is
+  its first generation (`a1`, `b1`), kept: the first a close match to the prompt (the gown grey-green, not brown: brought to the
+  sheet's brown in the paint); the second a pink knotted bulk with short antennae, bat wings spread and limbs splayed (spread, not
+  folded as asked: folded in our build).
+- The first body faces +x as made: brought in with `--ahead x` (the sheet's `-y` turned it to its side; the views decided).
+- The chair and the man are one Tripo mesh: told apart by place (the chair's back inner face, its arms, the seat's rail) and, where
+  they touch, by colour (the leather's hue and strength against the gown's), checked on views coloured by owner.
+- The page: Tripo's texture brought to the sheet's colours by luminance-kept tints (the face and hands greyed toward wax, the scarf a
+  quarter toward ochre, the gown four fifths toward dull brown, the bandages toward soiled white, the chair's leather darkened to 0.62,
+  its wood near black); the table and its things painted by place.
+- **Raised for every creature: a body held at its post** (decided 5; docs/CREATURE_MODELS.md §8). `rooted` draws at nought, which the
+  Voice in the Tomb needs; a seated boss needs its spawn's yaw, so a new flag, `posted`, and the yaw kept on the body (`body.post`,
+  not saved: creatures are not). It is struck at the post too, so the chair's parts stand where they are drawn. The head's turn is
+  the picture's alone (as a flinch is): the parts stand as the clip has them. Chosen, the simplest: the track's bones turned about
+  their parent's up after every clip and after the blend's record (a change of clip blends the clips, not the turn), in 12° steps at
+  150°/s ("small stiff steps"), back to nought at 400°/s as it dies; a bone named with a clip turns only while that clip plays,
+  eased at 6/s. The Whisperer's: neck 0.35 and head 0.65 always, the right upper arm through the needle, the lens machine through
+  the scan. Nothing else changes: no recipe but the Whisperer's is posted, so every model built is drawn and struck as it was.
+- The capsule fitted (decided 1): `body: [0.7, 0.25]` of scale 2, 1.4 m by 0.5, for both forms.
+- **The second body's graft** (decided 6, 11). The first body's points the first skeleton gives to the hood, neck, breast, belly,
+  upper sleeves and scarf are taken away (what the thing fills); the rest (the chair, the gown from the seat down, the forearms'
+  sleeves, the face, the hands, the feet) kept where they are. The thing's splayed limbs are cut away at the seat (out of sight in the
+  gown: "folded under", as the prompt asked); its bulk fitted into the man's trunk and head (narrowed to 0.85, grown 1.4 high,
+  flattened to 0.75 deep), its front pressed back behind the face, where the face sits clamped on it. Its wings, spread as made,
+  folded by drawing their span in to a fifth beside its back; a morph, `spread`, opens them again at its fall. The thing rides the
+  trunk's bones (belly, chest, neck, head), which hold nothing else in this body, so every clip of the first plays it (its nods,
+  wabbles and the head's turn move the thing's top and the face with it), and it is a part of its own (`thing`), not kept at the fall.
+- Not in the second body: the hood and the yellow scarf (what fell away when the mind saw under them). The sheet listed the scarf among
+  the shared things; a scarf with no head and no throat to wind about would hang in the air. Its bones stay (the clips key them).
+- The second body's fall: the face and hands let go into the seat as the first's, the bandages slide, the wings open over frames 10-34
+  and beat every 18 frames; the gown sags as the thing leaves; the rise is the game's treatment (it lifts the body and none of what
+  stays).
+- **Raised for every creature: a volley may name where it leaves** (docs/CREATURE_MODELS.md §9). The game launched every bolt ahead
+  of its shooter's capsule at its aim's height; the Whisperer's needle leaves its pointing fingertip (36 cm from there) and its words
+  the speech machine on the side table (96 cm). Chosen, the simplest that fits both: `at` held with the post, `reach` turned with the
+  facing (the needle's arm comes round with the head's track: its shoulder `at`, its fingertip `reach`), in the body's own metres,
+  not scaled by a variant's size (the Whisperer's two forms are one size). No other volley names one, so every other blow leaves as
+  it did and the balance audit stands to be run once for the Whisperer.
+- **Raised for every creature: one that never leaves its place marks no footfalls** (tests/creatureModels.test.ts `footless`): its
+  walk and run are never played (`mobile: false`), as a body afloat's. And a body that strikes with nothing is played through its
+  volleys in the clip-to-clip test, as a striker is through its strikes. The needle and the cylinders mark the start of their sound
+  (`cry`: the hum rising as the hand points, the disc beginning to hum) beside their `loose`.
+- The seated body's resting contacts declared kin for the self-hit gate (selfhit.py's own tool, as Hutchinson's beard): the sleeves
+  and hands on the lap, the lap and sleeves against the chair's arms, the back against the chair's, the shoulders against its wings,
+  the skirt over the shins. Tripo made them one surface where they meet, so the gate found them pressed 5 to 8 cm at rest in every
+  clip; what moves (the hood against the chair's back, the pointing arm, the face and hands at the fall) is still measured.
+- The hurts' arms turned back by the trunk's nod so the hands stay in the lap (the sheet: "the hands do not move"); the side jerks'
+  trunk eased to a degree (a hand pressed the gown 5.8 cm at three).
+- The balance audit after the fitted capsule: the Whisperer at its standing costs 0.39 lives (681 taken in 62 s), from 0.24 (430 in
+  65 s); at the cap 0.07 from 0.09. Measured apart (the same bot, the same three starts): the volleys' new places change nothing it
+  takes (681 either way); the capsule alone does it (401 with the sprite's 1.8 m by 0.36, 681 with decided 1's 1.4 m by 0.5). Kept:
+  the capsule is the author's, every band holds, no blow's number changed, and it sits among its neighbours (0.40 to 0.44) and
+  toward the soulslike floor for a modelled horror (0.35 and rising, `RECALIBRATED`, which it is not yet: its recalibration is not
+  this phase's). docs/BALANCE.md rewritten.

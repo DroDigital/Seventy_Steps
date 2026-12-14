@@ -370,6 +370,14 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
     format or tool changed; a model whose recipe keeps nothing dies as it did (none of the 39 built does).
     `tests/modelRemains.test.ts` holds it. Cost: one more row a dying or fallen body that keeps parts. Its sprite, drawn with
     the switch off, dies as before.
+  - (raised for every creature, 2026-12-14, with the Whisperer: Phase 12, decided 5) **a body held at its post**: a recipe that
+    is `posted` (data/schema.ts `ModelRecipe`) is drawn and struck at the yaw it was set down at (`body.post`, set at its spawn;
+    systems/hurtParts.ts), never turned to its prey, whichever way the simulation has it face; what its maker names in its
+    `TRACK` (the meta's `track`: bones, each its share, and a clip if only while that clip plays) comes round to that facing
+    within its `ARC` each way, in small stiff steps, laid after every clip and back to nought as it dies
+    (`render/models/modelTrack.ts`). The turn is the picture's: the struck parts stand as the clip has them. `rooted` (drawn at
+    nought, the Voice in the Tomb) is unchanged; a recipe that is neither is drawn and struck as before.
+    `tests/modelTrack.test.ts` holds it.
   - a clip for each phase change, an `eldritch` phase showing the variant;
   - a colossus's stoop, bringing the head within a blade's reach on the frames systems/hurt.ts opens it;
   - if it speaks, a jaw, throat or gesture driven by the line's own loudness (core/pace).
@@ -406,6 +414,11 @@ What results.
 - Every blow names its performer and, if it looses anything, its origin, in the data (new fields beside `of`). A test
   holds that the model has that part and that anchor. Bolts, beams, clouds and cries leave from the origin, not the
   body's axis.
+  (raised for every creature, 2026-12-14, with the Whisperer: Phase 12) A volley may name where on the body it leaves in the
+  simulation too (`bolts.at`, `bolts.reach`: data/moves.ts `VolleyDef`, read by `systems/projectiles.ts` `launch`): `at` in the
+  body's own metres (left, up, ahead) as it stands at its post (`posted`; else as it faces), then `reach` turned the way it faces
+  (a pointing arm the model's `track` brings round). A volley with neither leaves ahead of its capsule at its aim's height, as
+  every volley did; `check.py` holds a model's `LOOSES` anchor to the place named. Only the Whisperer's two volleys name one.
 - A reshaped blow's bracket (`range`) follows its new reach. Its line under UNMADE is rewritten only if it has become
   untrue. List every changed and new line for me.
 - bossMovesets' rules hold: no blow struck by two creatures, none another's shape renamed, every chain its horror's

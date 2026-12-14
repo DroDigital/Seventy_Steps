@@ -12,7 +12,7 @@ import type { OwnSpec } from './bossMoveKit';
 import { leastWindup, pacedMarks } from './bossPace';
 import { leastFoeWindup } from './foePace';
 import { recoveryFor, type PunishBand } from './bossPunish';
-import type { CloudDef, EffectKind, MarkLook, MarkPattern, MoveDef } from './moves';
+import type { CloudDef, EffectKind, MarkLook, MarkPattern, MoveDef, Spot } from './moves';
 import type { AttackId, LibraryId, Stats } from './schema';
 
 export interface AttackDef {
@@ -32,7 +32,7 @@ export interface AttackDef {
   ahead?: boolean; // 2026-12-05: a teleport lands ahead of its target, where it is going (the Black Man, "waiting" there)
   leap?: number; // 2026-12-04: metres it leaps back once the blow is struck (Charles le Sorcier, who "leapt backward into the black wood")
   shot?: number; // metres: hitscan range (the beam)
-  bolts?: { count: number; spread: number; speed: number; radius: number; lob?: boolean; bounces?: number }; // a volley (spread in degrees, speed m/s); round 107: `bounces`, the walls and pillars it glances off before it is spent
+  bolts?: { count: number; spread: number; speed: number; radius: number; lob?: boolean; bounces?: number; at?: Spot; reach?: Spot }; // a volley (spread in degrees, speed m/s); round 107: `bounces`, the walls and pillars it glances off before it is spent
   pool?: { radius: number; life: number; tick: number; power: number }; // lingering: frames, frames per tick, damage per tick = power × stats.damage
   push?: number; // metres a blow shoves its victim, guarded or not
   unblockable?: boolean;
@@ -235,7 +235,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
   else if (a.barrage) move.barrage = { window: active, ...a.barrage, radius: a.barrage.radius * s, range: far * k * 1.6, damage, poise };
   else if (b) {
     const range = far * k * 1.5 * (1 + (b.bounces ?? 0)); // a bolt that glances off walls flies the farther for each
-    move.volley = { frame: a.windup, count: b.count, spread: b.spread, speed: b.speed, radius: b.radius * Math.sqrt(k), range, damage, poise, lob: !!b.lob, pool, ...(b.bounces && { bounces: b.bounces }) };
+    move.volley = { frame: a.windup, count: b.count, spread: b.spread, speed: b.speed, radius: b.radius * Math.sqrt(k), range, damage, poise, lob: !!b.lob, pool, ...(b.bounces && { bounces: b.bounces }), ...(b.at && { at: b.at }), ...(b.reach && { reach: b.reach }) };
   } else if (pool) move.pool = { frame: a.windup, ...pool };
   else if (a.shot) move.shot = { frame: a.windup, damage, poise, range: a.shot * Math.sqrt(k), hitstop };
   else {

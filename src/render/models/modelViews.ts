@@ -63,6 +63,7 @@ export interface ModelDraw {
   realm: readonly [number, number, number];
   out: number; // how far its eyes have come out of the mist
   wade: number; // the sea's surface it wades in, + 10000; 0 when it does not (render/bodyGround.ts)
+  facing?: number; // (2026-12-14) a body held at its post: the way the simulation has it face, its `yaw` the post's (modelTrack.ts)
   voice?: number; // 0..1, how loud its voice sounds now (render/bossPresence.ts): its words' clip is laid over by it
 }
 
@@ -166,6 +167,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         voice: d.voice ?? 0,
         aloft: hoverOf(g.ecs.c.brain.get(d.id)) > 0, // it flies where it is: a model with a `fly` loop beats its wings (the Mi-Go on Yuggoth)
         stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
+        look: d.facing === undefined ? 0 : Math.atan2(Math.sin(d.facing - d.yaw), Math.cos(d.facing - d.yaw)),
         stage: fight?.phase ?? 0, // its fight's phase: a model with clips for a later one plays them (data/modelStages.ts)
       };
       let pose = body.player.update(input, hear);

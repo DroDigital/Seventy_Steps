@@ -147,6 +147,7 @@ export function spawnCreature(g: Game, id: string, at: Place, variant?: Variant,
   const e = spawnCombatant(g, cd, at, foe ? 'enemy' : 'player');
   const br = g.ecs.c.brain.get(e);
   if (br && def.fliesIn && !def.fliesIn.includes(regionAt(at.x, at.z)?.id ?? '')) br.hover = 0; // (2026-12-04) out of the air it flies in, it goes on the ground
+  if (def.model?.posted) g.ecs.c.body.get(e)!.post = at.yaw; // (2026-12-14) held at its post: drawn and struck at the yaw it was set down at (hurtParts.ts, render/models/modelTrack.ts)
   if (foe) g.ecs.c.journey.set(e, home);
   g.ecs.c.dread.set(e, dreadOf(def, land));
   if (swaps) g.ecs.c.swap.set(e, { id, eldritch: v === 'eldritch' });
