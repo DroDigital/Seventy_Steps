@@ -76,14 +76,14 @@ function garretSlant(x: RoomCtx): void {
   // the crack at the crushed angle, the violet light leaking from the shut space behind, brightest where the boards are pried apart
   // (one unbroken hairline, wandering a little, thicker where it has opened, over a dim wash of the same light along the angle)
   const [seam, wash]: G[][] = [[], []];
-  const crackY = (u: number): number => slantLen - 0.2 - Math.sin(u * 0.7) * 0.05 - hash(Math.round(u * 3), 22) * 0.06;
+  const crackY = (u: number): number => slantLen - 0.46 - Math.sin(u * 0.7) * 0.05 - hash(Math.round(u * 3), 22) * 0.06; // (just under the plate, which would hide it)
   for (let u = -W + 0.8; u < W - 0.8; u += 0.35) {
     const open = 0.012 + Math.max(0, Math.sin(u * 0.31 + 1.2)) * 0.022;
     seam.push(bar([u, crackY(u), -0.165], [u + 0.35, crackY(u + 0.35), -0.165], open, VIOLET));
   }
-  for (let u = -W + 1; u < W - 1; u += 2.5) wash.push(tint(new THREE.BoxGeometry(2.5, 0.22, 0.01).translate(u + 1.25, slantLen - 0.26, -0.158), VIOLET_DIM));
+  for (let u = -W + 1; u < W - 1; u += 2.5) wash.push(tint(new THREE.BoxGeometry(2.5, 0.34, 0.01).translate(u + 1.25, slantLen - 0.5, -0.158), VIOLET_DIM));
   lay(x, 'shine', onSlant(fuse(seam)));
-  lay(x, 'faint', onSlant(fuse(wash)));
+  lay(x, 'glow', onSlant(fuse(wash)));
   for (const [u, w] of [[-13, 1.4], [-2.5, 2.2], [9, 1.1], [17, 0.8]] as const) {
     const t = slantLen - 0.9;
     lay(x, 'glow', onSlant(tint(new THREE.BoxGeometry(w, 0.5, 0.02).translate(u, t, -0.15), VIOLET_DIM)));
