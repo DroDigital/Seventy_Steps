@@ -5,6 +5,7 @@
  */
 
 import { ARCHETYPES } from './archetypes';
+import { assetOwner, ownAssetName, OWN_ASSET } from './modelAssets';
 import { REGIONS } from './regions';
 import { applyOverride, ENTITIES, paramsOf } from './registry';
 import { ROSTER } from './roster';
@@ -131,6 +132,23 @@ function checkDef(report: Report, d: EntityDef, ids: ReadonlySet<string>, varian
   if (d.bossScript) checkBossScript(report, d.bossScript, d.id, ids);
 }
 
+/** (2026-12-14) A variant's or a phase's own model is named for its creature and its form (data/modelAssets.ts), on a model of its creature's own; no roster id reads as another's form. */
+function checkAssets(report: Report, d: EntityDef, ids: ReadonlySet<string>): void {
+  const own: [asset: string | undefined, name: string][] = [[d.eldritchVariant?.model?.asset, ownAssetName(d.id, 'eldritch')], [d.bossVariant?.model?.asset, ownAssetName(d.id, 'boss')]];
+  for (const script of [d.bossScript, d.eldritchVariant?.bossScript, d.bossVariant?.bossScript]) {
+    script?.phases.forEach((ph, k) => {
+      if (ph.asset !== undefined && k === 0) report(`its first phase is drawn as its model: phase 0 names ${ph.asset}`);
+      else own.push([ph.asset, ownAssetName(d.id, k)]);
+    });
+  }
+  for (const [asset, name] of own) {
+    if (asset === undefined || asset === d.model?.asset) continue;
+    if (!d.model) report(`${asset}: a form's own model needs a model of its creature's`);
+    else if (asset !== name) report(`its form's own model ${asset} should be named ${name}`);
+  }
+  if (OWN_ASSET.test(d.id) && ids.has(assetOwner(d.id))) report(`its id reads as a form's own model of ${assetOwner(d.id)}`);
+}
+
 export function validateRegistry(defs: readonly EntityDef[] = ENTITIES, roster: Readonly<Record<Tier, readonly string[]>> = ROSTER): string[] {
   const errors: string[] = [];
   const byId = new Map<string, EntityDef>();
@@ -156,6 +174,7 @@ export function validateRegistry(defs: readonly EntityDef[] = ENTITIES, roster: 
     if (names.has(d.name)) errors.push(`${d.id}: duplicate name ${d.name}`);
     names.add(d.name);
     checkDef(report(d.id), d, ids);
+    checkAssets(report(d.id), d, ids);
     if (d.eldritchVariant) checkDef(report(`${d.id} (eldritch variant)`), applyOverride(d, d.eldritchVariant), ids, true);
     if (d.bossVariant) {
       const b = applyOverride(d, d.bossVariant);

@@ -202,7 +202,7 @@ export interface AssemblyRecipe {
 
 /** A creature's 3D model (docs/CREATURE_MODELS.md): the baked asset drawn when models are on, beside the `sprite` or `assembly` the game draws until the switch flips. Its size and capsule are still the sprite's or the assembly's (data/bodies.ts). */
 export interface ModelRecipe {
-  asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for
+  asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for (a variant's own body: `<id>_eldritch` or `<id>_boss`, data/modelAssets.ts)
   skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
   over?: number; // metres its rest pose stands above its capsule where its frames paint it so (raised wings), within the frames' own height; 0 by default
   approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
@@ -251,6 +251,7 @@ export interface BossPhase {
   realityHooks?: readonly RealityHook[];
   arenaChange?: ArenaChange;
   eldritch?: boolean; // this phase reveals the eldritch variant regardless of the investigator's sanity
+  asset?: string; // (2026-12-14) the model this phase draws and is struck as, a body of its own (`<id>_phase<k>`: data/modelAssets.ts); its creature's otherwise
 }
 
 export interface BossScript {

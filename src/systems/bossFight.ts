@@ -10,6 +10,7 @@
  */
 
 import type { Entity } from '../core/ecs';
+import { assetAt } from '../data/modelAssets';
 import { BOSS } from '../data/tuning';
 import { applyChange, clearProps, removeProp } from './arenaChanges';
 import { startMove } from './actions';
@@ -33,12 +34,13 @@ export function setArena(g: Game, e: Entity, arena: ArenaCircle): void {
   if (f) f.arena = { ...arena };
 }
 
-/** The boss's brain for its current phase, with whatever its signature lends it. */
+/** The boss's brain for its current phase, with whatever its signature lends it; and the body it is struck as, where its phase names one of its own (data/modelAssets.ts). */
 export function refreshBrain(g: Game, e: Entity, f: Fight): void {
   f.form = g.ecs.c.model.get(e) ?? '';
   const def = defOf(g, e);
   const body = g.ecs.c.body.get(e);
   const br = g.ecs.c.brain.get(e);
+  if (def?.model && body) body.hurt = assetAt(def, f.phase);
   if (def && body && br) br.def = phaseBrain(def, f.phase, body.reach ?? body.height, SIGNATURES[f.id]?.extra?.(g, e, f), f.script);
 }
 

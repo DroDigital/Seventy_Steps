@@ -4,7 +4,9 @@
  * when it first appears. A model that fails to load leaves its creature drawn as its sprite.
  */
 
+import { assetsOf } from '../../data/modelAssets';
 import { ENTITIES } from '../../data/registry';
+import type { EntityDef } from '../../data/schema';
 import { parseModel, type CreatureModel } from './modelFormat';
 import { showsModel } from './modelSwitch';
 
@@ -15,8 +17,8 @@ export const MODEL_LOAD = { ms: 0, bytes: 0 }; // what the last load took, for t
 export const loadedModel = (asset: string): CreatureModel | undefined => loaded.get(asset);
 export const loadedModels = (): readonly CreatureModel[] => [...loaded.values()];
 
-/** Every asset the edition's creatures name that the switch shows (an eldritch or boss variant draws its base's). */
-export const modelAssets = (): string[] => [...new Set(ENTITIES.flatMap((d) => (showsModel(d.model) ? [d.model.asset] : [])))];
+/** Every asset the edition's creatures name that the switch shows: each one's, and its variants' and phases' own (an eldritch or boss variant draws its base's unless it names its own: data/modelAssets.ts). */
+export const modelAssets = (entities: readonly EntityDef[] = ENTITIES): string[] => [...new Set(entities.flatMap((d) => (showsModel(d.model) ? assetsOf(d) : [])))];
 
 export async function loadCreatureModels(assets: readonly string[] = modelAssets()): Promise<void> {
   const from = performance.now();

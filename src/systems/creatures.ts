@@ -11,6 +11,7 @@ import { quickWeight, strikesDirect } from '../data/bossPace';
 import { bandOf, blowWeight, type PunishBand } from '../data/bossPunish';
 import { EVADE } from './bossArena';
 import type { Place } from '../data/arena';
+import { assetAt } from '../data/modelAssets';
 import { REACTIONS, type MoveDef } from '../data/moves';
 import { REVIEWED_BODY } from '../data/reviewedLook';
 import { capFor, landScale } from '../data/regionPress';
@@ -84,7 +85,7 @@ export function toCombatant(def: EntityDef, variant?: Variant): CombatantDef {
     ...(reach !== height && { reach }),
     aimHeight: Math.min(6, reach * 0.6), // by the blows' height, not the capsule's: a body fitted to the picture does not move where shots and lock-on aim
     ...(def.assembly && { assembly: painted(def.assembly, def.id) }),
-    ...(def.model && { hurt: def.model.asset }), // struck where its model's parts are, whichever picture is drawn (hurtParts.ts)
+    ...(def.model && { hurt: assetAt(def) }), // struck where its model's parts are, whichever picture is drawn (hurtParts.ts); its variant's own body where it names one (data/modelAssets.ts)
     bounty: def.drops.echoes,
     brain,
     moves,
@@ -166,7 +167,7 @@ export function morph(g: Game, e: Entity, id: string, variant: Variant | undefin
   c.model.set(e, cd.model);
   const bounty = c.phantom.has(e) || c.minion.has(e) || home?.servant || c.combatant.get(e)?.showcase ? 0 : Math.round(cd.bounty * (def.tier === 'ally' ? 1 : foeBounty(g)));
   Object.assign(c.combatant.get(e)!, { name: cd.name, bounty });
-  Object.assign(c.body.get(e)!, { radius: cd.radius, height: cd.height, reach: cd.reach, aimHeight: cd.aimHeight, assembly: cd.assembly, hurt: cd.hurt });
+  Object.assign(c.body.get(e)!, { radius: cd.radius, height: cd.height, reach: cd.reach, aimHeight: cd.aimHeight, assembly: cd.assembly, hurt: def.model && assetAt(def, c.fight.get(e)?.phase) }); // (in the phase its fight is in: a phase may name a body of its own)
   const h = c.health.get(e)!;
   const land = c.dread.get(e)?.land ?? landOf(def, c.transform.get(e)!.pos);
   const hp = def.tier === 'ally' ? cd.hp

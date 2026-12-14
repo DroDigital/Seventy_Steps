@@ -2862,3 +2862,11 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   `speech`; the odour's origin the anchor `seat` ("strongest where he sat"), performed by `body` (the haze seeps from under the gown);
   the second body's own parts `thing`, `wingL` and `wingR`. The `plugs` anchor goes with the wires.
 - The Tripo keys corrected on the sheet to one a try (`s12-whisperer-a1-<date>` to `a5`, `b1` to `b5`).
+- **Raised for every creature: a variant or a phase may name its own asset** (decided 6; docs/CREATURE_MODELS.md §13). The variant's
+  `model.asset` already merged in the data (`applyOverride`) and was struck by (`toCombatant`); nothing loaded it, nothing let a phase
+  name one. Now `data/modelAssets.ts`: every file a creature names, loaded and shipped with it; the one drawn and struck in a phase (the
+  latest phase at or before the fight's that names one). Chosen, the simplest: the file named `<id>_eldritch`, `<id>_boss` or
+  `<id>_phase<k>`, so the demo's build and the tests read whose it is from its name alone, as they did a base's; the first phase never
+  names one (it is the model); a variant that fights by its creature's script takes its phases' bodies; a phase's `act` begun in the
+  body it leaves goes on in the new one, timed by `Fight.phasedAt`. The format, the tools and the 39 built models are untouched (none
+  names a form's own file), so every model looks as it did with no picture to take. Cost: a second `.s7m` for a creature that has one.

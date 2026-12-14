@@ -17,6 +17,7 @@ import { parseModel, type CreatureModel, type ModelClip } from '../src/render/mo
 import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
 import { swarmOf } from '../src/render/models/modelSwarm';
 import { OWN_SPECS } from '../src/data/bossMoves';
+import { assetOwner, assetsOf } from '../src/data/modelAssets';
 import { clipBase, clipStage } from '../src/data/modelStages';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, skinTexels, swells } from '../src/render/models/modelPose';
 import { SKIN_BONE } from '../src/render/shaders/skin';
@@ -41,10 +42,11 @@ const CARRIED = ['idle', 'walk', 'run', 'turn', 'hurt_front', 'hurt_back', 'hurt
 describe('the creatures that have a model', () => {
   it('each has its file, and no file is without its creature', () => {
     expect(withModel.length).toBeGreaterThan(0);
-    for (const d of withModel) expect(existsSync(join(DIR, `${d.model!.asset}.s7m`)), d.id).toBe(true);
+    for (const d of withModel) for (const asset of assetsOf(d)) expect(existsSync(join(DIR, `${asset}.s7m`)), `${d.id}: ${asset}`).toBe(true); // (its variants' and phases' own too: data/modelAssets.ts)
     const files = readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4)).sort();
-    expect(files).toEqual([...new Set(withModel.map((d) => d.model!.asset))].sort());
+    expect(files).toEqual([...new Set(withModel.flatMap((d) => assetsOf(d)))].sort());
     for (const d of withModel) expect(d.model!.asset, 'a model is named for the creature it is').toBe(d.id);
+    for (const d of withModel) for (const asset of assetsOf(d)) expect(assetOwner(asset), `${asset} is named for its creature`).toBe(d.id);
   });
 
   it("a far read (FAR_READ) is a model's, leaves it as it is near, and haloes anchors it has", () => {

@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
+import { assetAt } from '../../data/modelAssets';
 import type { Variant } from '../../data/registry';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
 import type { EntityDef } from '../../data/schema';
@@ -20,6 +21,7 @@ import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
 import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE } from '../../data/creatureFx';
+import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -138,11 +140,15 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     },
     draw(d) {
       const recipe = d.def.model;
-      const model = showsModel(recipe) ? loadedModel(recipe.asset) : undefined;
+      const fight = g.ecs.c.fight.get(d.id);
+      const model = showsModel(recipe) ? loadedModel(assetAt(d.def, fight?.phase)!) : undefined; // (its variant's or its phase's own body where it names one: data/modelAssets.ts)
       if (!model || !recipe || sprites.has(d.id)) return false;
       let body = bodies.get(d.id);
       const spec = swarmOf(model);
-      if (!body || body.model !== model) bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
+      if (!body || body.model !== model) {
+        bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
+        if (fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', time - (fight.frames - fight.phasedAt) / SIM.hz); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
+      }
       body.seen = true;
       const dt = Math.min(0.1, Math.max(0, time - body.at));
       const a = g.ecs.c.actor.get(d.id);
@@ -158,7 +164,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         voice: d.voice ?? 0,
         aloft: hoverOf(g.ecs.c.brain.get(d.id)) > 0, // it flies where it is: a model with a `fly` loop beats its wings (the Mi-Go on Yuggoth)
         stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
-        stage: g.ecs.c.fight.get(d.id)?.phase ?? 0, // its fight's phase: a model with clips for a later one plays them (data/modelStages.ts)
+        stage: fight?.phase ?? 0, // its fight's phase: a model with clips for a later one plays them (data/modelStages.ts)
       };
       let pose = body.player.update(input, hear);
       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest

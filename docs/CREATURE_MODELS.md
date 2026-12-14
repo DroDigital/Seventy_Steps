@@ -311,7 +311,8 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
 - Raised for every creature (2026-12-12, the author): where a limit of the format, the shader or a tool stands between a tale and its
   body, it is raised for every creature rather than the body bent, and logged in docs/DECISIONS.md. Raised that day: the bones above;
   a bone's own swell (a clip's `scale` track) played by the game, for the shapes a bone's turn cannot make; sixteen morphs at once
-  (four until then), the first four on the vertex and the rest from a texture; 64 parts a body (`SKIN_PARTS`, 20 until then).
+  (four until then), the first four on the vertex and the rest from a texture; 64 parts a body (`SKIN_PARTS`, 20 until then). Raised
+  2026-12-14 (the Whisperer): a variant or a phase may name its own asset (§13).
 - Textures: 256 px for a standard enemy, 1024 px for a horror (512 until 2026-12-05, the author), two pages for a
   colossus. Build them from CC0 scans, the
   painted frames projected on, and detail painted in code (veins, gills, sores, barnacles, stitching, wet and dry).
@@ -491,9 +492,19 @@ clip by `tools/creatures/selfhit.py`, at the build and in `check.py`, and every 
 - Tripo (2026-12-12, the author): up to five generations a creature from the same prompt, the best kept; past five, ask the author.
 - Two bodies a boss (2026-12-13, the author; for every boss from now on): a boss whose forms look very different from one another (its
   phases, or its base and its eldritch variant, as the whisperer's man in the chair and its winged crustacean) may have two Tripo models
-  in all, each from its own prompt with up to five generations, the best kept; past five, ask the author. Only the rule as yet: the game
-  still draws one body a creature (a variant draws its base's asset, `render/models/modelLoad.ts`); what a second body asks of the format
-  and the loader is decided with the first boss that has one (docs/CREATURE_REVIEWS.md, Phase 12, question 6).
+  in all, each from its own prompt with up to five generations, the best kept; past five, ask the author.
+- **A variant or a phase may name its own asset** (2026-12-14, the author, raised for every creature with the Whisperer: Phase 12,
+  decided 6). A variant's `model.asset` (`eldritchVariant`, `bossVariant`) or a boss phase's `asset` names a file of its own, a body
+  unlike its creature's, named for the creature and the form: `<id>_eldritch`, `<id>_boss`, `<id>_phase<k>` (k its phase from nought;
+  never the first: that is the creature's model). `src/data/modelAssets.ts` lists every file a creature names (`assetsOf`, loaded with
+  it by `render/models/modelLoad.ts` and shipped with it by the demo's `tools/demo/assets.ts`) and picks the one a body is drawn and
+  struck as (`assetAt`: the latest phase at or before the fight's that names one, else the model's; a variant that fights by its
+  creature's script takes its phases' bodies). The picture changes body when the variant or the phase does (`modelViews.ts`; a phase's
+  act begun goes on in the new body), and so does the shape it is struck by (`Body.hurt`: `systems/creatures.ts` `morph`,
+  `systems/bossFight.ts` `refreshBrain`). The registry holds the names (`data/validate.ts`); `tests/creatureModels.test.ts` holds every
+  named file present and none without its creature; `tests/modelOwnAssets.test.ts` holds the rule. The format and the tools are as they
+  were: a second body is a second `.s7m`, built as any other (its own skeleton, clips to the same moves and markers, its own hurt shape
+  baked by `hurt_bake.mjs`). Cost: a second file and a second Tripo series; a few lines; nothing for the 39 built, which name none.
 
 ### §14 WHO DECIDES, AND CANDOUR
 - You decide and log: the technical means, the sources, how a kept blow is staged.
@@ -537,7 +548,7 @@ rest pose.
 | `parts[]` | a named set of bones with capsules: what performs a blow, what is struck, where it severs (§9, §11) | names and capsules written, unread |
 | `lods[]` | three meshes: position int16 in the box, normal int8, uv uint16, occlusion uint8, four bone indices and four weights uint8, part uint8; indices uint16 | yes |
 | `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page |
-| `skins{}` | which pages a variant wears (`base`, `eldritch`): same mesh, same clips | yes |
+| `skins{}` | which pages a variant wears (`base`, `eldritch`): same mesh, same clips (a variant or a phase whose body is unlike its creature's names a file of its own instead: 2026-12-14, §13) | yes |
 | `clips[]` | name, frames at 60 Hz, loop, `stride` (metres a cycle, or radians for a turn), markers, and tracks | yes |
 | a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation; a morph's weight (2026-12-03, the Being: kind `morph`, its `bone` the morph's index); a bone's own swell (2026-12-12, kind `scale`: about its joint along its rest axes, not handed to its children; a body that has one carries four texels a bone, `SKIN_SCALES`; `tools/creatures/scales.py`) |
 | `chains[]` | bones that never rest: a tail, a tentacle, a rag, a slack jaw; stiffness, damping, weight and an idle sway, solved in the game each frame over the clip | yes (the ghoul's rags) |
