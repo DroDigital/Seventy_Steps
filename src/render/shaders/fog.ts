@@ -6,8 +6,8 @@
  * brighter in the moon's quarter of the sky (as the sky's own haze is), and low, so the sky and the
  * upper parts of things keep their dark; the picture was washed all over in an olive haze before. The
  * world's own lights, the lantern and the nearest lamps, glow in it, each in closed form along the
- * whole ray (a few samples would miss a lamp's halo). The march's start is jittered by the picture's
- * own ordered dither, which hides the steps. Round 80: the moon's shafts cut into it (fogShaft.ts), a window's glow
+ * whole ray (a few samples would miss a lamp's halo). The march starts at a stable sub-step offset
+ * per pixel to break up bands without temporal shimmer. Round 80: the moon's shafts cut into it (fogShaft.ts), a window's glow
  * poured outward and a lamp's let hang, and its fine wisps and its banks moved on their own (volumetricFog.ts). Round 116: the lantern's
  * glow is cut by its own shadows (fogLantern.ts).
  */
@@ -83,7 +83,8 @@ vec3 wakeAt(vec3 p) {
 
 // Stretch the noise into horizontal curls. A slower bank lifts and folds the
 // smaller streams crossing it. The last octave fades as the march gets coarser.
-float fogDensity(vec3 p, float stepLen, out float silver) {
+const vec3 BANK_SCALE = vec3(0.091, 0.35, 0.091);
+float fogDensity(vec3 p, float stepLen, float moon, out float silver) {
   silver = 0.0;
   float up = max(p.y - uFog.z, 0.0);
   float low = uFog.x * exp(-up / uFog.y);
@@ -92,7 +93,7 @@ float fogDensity(vec3 p, float stepLen, out float silver) {
   if (low > 1e-4) low *= blastMist(p.xz, uFogDrift.z); // (round 116: a blast's wave throws it out of its ring: blast.ts)
   if (low > 1e-4) {
     vec2 wind = vec2(uFogDrift.x, uFogDrift.y);
-    vec3 q = (p - vec3(wind.x + wake.y, 0.0, wind.y + wake.z)) * vec3(0.091, 0.35, 0.091);
+    vec3 q = (p - vec3(wind.x + wake.y, 0.0, wind.y + wake.z)) * BANK_SCALE;
     q.y -= uFogDrift.z * 0.024;
     float bank = fogNoise(q) - 0.5;
     vec2 fast = vec2(wind.x * ${FINE.c} - wind.y * ${FINE.s}, wind.x * ${FINE.s} + wind.y * ${FINE.c}) * ${FINE.speed};
@@ -106,6 +107,15 @@ float fogDensity(vec3 p, float stepLen, out float silver) {
     float loft = smoothstep(0.0, 0.42, bank) * smoothstep(0.0, 2.0, up / uFog.y);
     low *= mix(1.0, 0.04 + (2.45 + 1.65 * loft) * crest, uFog.w);
     silver = uFog.w * smoothstep(0.3, 0.95, crest) * smoothstep(0.1, 0.9, up);
+    // One directional density probe approximates self-shadowing. Reuse the
+    // advected bank coordinates so the shade travels with the volume.
+    if (moon > 0.0) {
+      float overhead = fogNoise(q + uMoonDir * BANK_SCALE * 2.4) - 0.5;
+      float exposed = smoothstep(-0.26, 0.32, bank - overhead);
+      float shade = smoothstep(-0.12, 0.36, overhead);
+      float relief = silver * (0.32 + 1.18 * exposed) - 0.64 * uFog.w * shade;
+      silver = mix(silver, relief, moon);
+    }
     // ...and over minutes whole banks thicken and thin as they roll across the land (a few sines, no noise to pay for).
     low *= 1.0 + uFogAir.w * 0.8 * sin(dot(p.xz, vec2(0.021, 0.014)) + uFogDrift.z * 0.05 + 1.7 * sin(dot(p.xz, vec2(-0.011, 0.019)) - uFogDrift.z * 0.031));
   }
@@ -113,12 +123,18 @@ float fogDensity(vec3 p, float stepLen, out float silver) {
 }
 
 // The mist's own light toward a direction: its tint, and more of it in the moon's quarter, less in the far one.
-vec3 fogTint(vec3 dir) {
+vec3 fogTint(vec3 dir, float moon) {
   float side = 0.5 + 0.5 * dot(normalize(dir.xz + vec2(1e-4)), normalize(uMoonDir.xz + vec2(1e-4)));
-  float forward = max(0.0, dot(dir, uMoonDir));
+  // Henyey-Greenstein phase relative to isotropic scattering. Keep an
+  // ambient floor and bound the peak when looking directly into the moon.
+  float mu = clamp(dot(dir, uMoonDir), -1.0, 1.0);
+  const float g = 0.52;
+  float d = 1.0 + g * g - 2.0 * g * mu;
+  float phase = (1.0 - g * g) * inversesqrt(d) / d;
+  float scatter = mix(pow(max(0.0, mu), 8.0), (phase - 0.25) * 0.16, moon);
   vec3 rim = mix(uFogColor, vec3(0.72, 0.82, 1.0), 0.38);
   return uFogColor * mix(1.0, 0.68 + 0.76 * side * side, uFogAir.z)
-       + rim * (0.78 * uFogAir.z * pow(forward, 8.0));
+       + rim * (0.78 * uFogAir.z * scatter);
 }
 
 // The glow a light at c (colour col, reach range) casts into the mist along the ray o + d·t, t in
@@ -172,14 +188,16 @@ vec4 fogAlong(vec2 uv, float jitter) {
   float stepLen = max(0.0, reach - uFogStart.x) / float(FOG_STEPS);
   float t = uFogStart.x + stepLen * jitter;
   float through = 1.0;
-  vec3 tint = fogTint(dir);
+  // The eased shaft strength follows cloud cover and falls to zero indoors.
+  float moon = uFogAir.z * clamp(uShaft.x, 0.0, 1.0);
+  vec3 tint = fogTint(dir, moon);
   vec3 light = vec3(0.0);
   vec3 lightNear = vec3(0.0); // the part of it within the moon's shadows' reach (round 80)
   bool shafts = uShaft.x > 0.0 && uShadow.x > 0.0;
   float shaftReach = shafts ? uShaft.z : 0.0;
   for (int i = 0; i < FOG_STEPS && stepLen > 0.0; i++) {
     float silver;
-    float s = fogDensity(uCamPos + dir * t, stepLen, silver) * smoothstep(uFogStart.x, uFogStart.y, t);
+    float s = fogDensity(uCamPos + dir * t, stepLen, moon, silver) * smoothstep(uFogStart.x, uFogStart.y, t);
     if (s > 1e-4) {
       float keep = exp(-s * stepLen);
       vec3 add = through * (1.0 - keep) * tint * (1.0 + silver * uFogAir.z * 0.78);
