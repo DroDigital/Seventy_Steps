@@ -206,7 +206,9 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
           if (!isIntro && pulse > 0.01) {
             const crown = panel?.crown;
             const [ox, oy] = crown ? [smoothRect.x + crown.x, smoothRect.y + crown.y] : [cx, smoothRect.y + 60];
+            g.globalAlpha = roll; // it comes and goes with the veil: kindled as the mist opens, gone with it if the menu closes on it
             drawOffering(g, ox, oy, smoothRect.w, 1 - pulse, reducedMotion(), crown?.unit ?? 1.07);
+            g.globalAlpha = 1;
           }
 
           // 4. Rising atmospheric silver-violet & candlelight motes across the veil (soft halo + core)

@@ -25,7 +25,7 @@ function crownOf(panel: HTMLElement): PanelRect['crown'] {
   if (!svg || !box || box.offsetParent !== panel) return undefined;
   const size = Number(svg.getAttribute('width')) || 0;
   if (!size) return undefined;
-  return { x: box.offsetLeft + box.offsetWidth / 2, y: box.offsetTop + size / 2, unit: size / 112 };
+  return { x: box.offsetLeft - panel.scrollLeft + box.offsetWidth / 2, y: box.offsetTop - panel.scrollTop + size / 2, unit: size / 112 }; // as it stands on screen, the panel scrolled
 }
 
 export interface SkinArt {
@@ -96,6 +96,15 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
   let rect: PanelRect = { x: 0, y: 0, w: 0, h: 0 };
   let [closeAt, closed] = [-1, null as (() => void) | null];
 
+  let kindled: Element | null = null; // the astrolabe drawing the offering has brightened: a page drawn anew brings another, joined where the offering has got to
+  const kindleAstrolabe = (age: number): void => {
+    const svg = panel.querySelector?.('.sanctuary-astrolabe svg');
+    if (!svg || svg === kindled || typeof svg.animate !== 'function') return;
+    kindled = svg;
+    // a filter on the drawing itself, so its box's resting opacity (menuParts' CSS) and bring()'s fade on that box are left alone
+    svg.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 3px rgba(222,198,140,.5))', offset: 0.42 }, { filter: 'brightness(1)' }], { duration: PULSE_MS, delay: -age, easing: 'ease-in-out' });
+  };
+
   const stopLoop = (): void => {
     clearTimeout(timer);
     timer = 0;
@@ -119,7 +128,10 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
     const stir = stirLevel * stirLevel * (3 - 2 * stirLevel);
     const pulseAge = now - pulseAt;
     const pulse = pulseAge >= 0 && pulseAge < PULSE_MS ? 1 - pulseAge / PULSE_MS : 0;
-    if (pulse > 0) rect.crown = crownOf(panel); // looked for while an offering plays: the page may have been drawn anew under it
+    if (pulse > 0) {
+      rect.crown = crownOf(panel); // looked for while an offering plays: the page may have been drawn anew under it
+      kindleAstrolabe(pulseAge);
+    }
     art.draw(ctx, ms, open, stir, pulse, rect);
     art.words(panel, open, baseTransform());
     if (closeAt >= 0 && open <= 0) {
@@ -189,10 +201,8 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
       stirUntil = Math.max(stirUntil, performance.now() + holdMs);
     },
     pulse() {
-      pulseAt = performance.now();
+      [pulseAt, kindled] = [performance.now(), null]; // a new offering kindles the drawing afresh, the same page or not
       stirUntil = Math.max(stirUntil, pulseAt + 260);
-      // the astrolabe's own faint drawing brightens with the sign kindled over it, and settles back
-      panel.querySelector?.<HTMLElement>('.sanctuary-astrolabe')?.animate?.([{ opacity: 0.19 }, { opacity: 0.34, offset: 0.42 }, { opacity: 0.19 }], { duration: PULSE_MS, easing: 'ease-in-out' });
     },
     fit,
     seek(ms) {

@@ -27,10 +27,13 @@ export function igniteRow(el: HTMLElement | null | undefined, tone: 'violet' | '
   veil.append(band, line, mark);
   el.append(veil);
   const ease = 'cubic-bezier(.22,.7,.25,1)';
-  band.animate([{ transform: 'translateX(-60%)', opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'translateX(230%)', opacity: 0 }], { duration: 900, easing: ease });
-  line.animate([{ transform: 'scaleX(0)', opacity: 0.9 }, { transform: 'scaleX(1)', opacity: 0.8, offset: 0.45 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: ease });
-  mark.animate([{ transform: 'rotate(45deg) scale(.3)', opacity: 0 }, { transform: 'rotate(45deg) scale(1.7)', opacity: 1, offset: 0.22 }, { transform: 'rotate(45deg) scale(1)', opacity: 0 }], { duration: 1100, easing: ease })
-    .finished.then(() => veil.remove(), () => veil.remove());
+  const held = { easing: ease, fill: 'forwards' } as const; // each holds its last frame (spent) until the veil is taken away with the longest
+  const parts = [
+    band.animate([{ transform: 'translateX(-60%)', opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'translateX(230%)', opacity: 0 }], { duration: 900, ...held }),
+    line.animate([{ transform: 'scaleX(0)', opacity: 0.9 }, { transform: 'scaleX(1)', opacity: 0.8, offset: 0.45 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, ...held }),
+    mark.animate([{ transform: 'rotate(45deg) scale(.3)', opacity: 0 }, { transform: 'rotate(45deg) scale(1.7)', opacity: 1, offset: 0.22 }, { transform: 'rotate(45deg) scale(1)', opacity: 0 }], { duration: 1100, ...held }),
+  ];
+  void Promise.all(parts.map((a) => a.finished)).then(() => veil.remove(), () => veil.remove());
 }
 
 /** Smoothly rolls an integer display from `from` to `to` over `ms` using cubic ease-out. */
