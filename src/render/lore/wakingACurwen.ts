@@ -59,13 +59,18 @@ function jar(s: number, y: number, d: number, k: number): G {
 }
 
 /** Shelves of the leaden jars along a wall, from `y0` up, each jar with its paper label (Custodes, Materia). */
+/** Where along the right-hand wall (u+) the altar stands: in the bay between its two middle pillars (data/hallSetsEarth.ts, side 5.5),
+ * the Dragon's Head over it; the Tail across is cut at the left-hand wall's middle. */
+const ALTAR_S = 5.5;
+const signAt = (w: Seg): number => (w.side === 'u+' ? ALTAR_S : 0);
+
 function jarShelves(x: RoomCtx, y0: number, rows: number, step: number, o: { sides?: readonly Seg['side'][]; edge?: number; bare?: number; clear?: number } = {}): void {
   const [wood, jars, labels]: G[][] = [[], [], []];
   for (const w of wallsOf(x)) {
     if (o.sides && !o.sides.includes(w.side)) continue;
     for (const s of stops(x, w, step, o.edge ?? 1, 2.4)) {
       if (o.bare && hash(s, w.inner, 31) < o.bare) continue; // a bay of bare nitred wall between the shelves
-      if (o.clear && Math.abs(s) < o.clear) continue; // the wall's middle kept for what is cut there
+      if (o.clear && Math.abs(s - signAt(w)) < o.clear) continue; // kept clear about what is cut there
       const len = step - 0.2;
       const shelf: G[] = [];
       const jj: G[] = [];
@@ -149,20 +154,20 @@ function dragon(s: number, y: number, size: number, tail: boolean, c: Rgb): G {
   return g.translate(s, y, size * 0.12 + 0.03);
 }
 
-/** The laboratory, the great pillared hall: the Dragon's Head over the altar on the right-hand wall (the far wall's middle is kept for
- * the hall's own gate, world/hallSet.ts), the formulae in rows, the room's leaden jars, the wells. */
+/** The laboratory, the great pillared hall: the Dragon's Head over the altar on the right-hand wall, in the bay between its middle pillars
+ * (the far wall's middle is kept for the hall's own gate, world/hallSet.ts), the formulae in rows, the room's leaden jars, the wells. */
 function laboratory(x: RoomCtx): void {
   const F = x.half - 0.5;
-  lay(x, 'trim', onSide(dragon(0, 4.1, 1.35, false, [0.66, 0.66, 0.62]), 'u+', F)); // over the altar (data/hallSetsEarth.ts stands it at 90 degrees)
+  lay(x, 'trim', onSide(dragon(ALTAR_S, 4.1, 1.35, false, [0.66, 0.66, 0.62]), 'u+', F)); // over the altar (data/hallSetsEarth.ts stands it at 90 degrees, side 5.5)
   lay(x, 'trim', onSide(dragon(0, 4.6, 0.8, true, [0.6, 0.6, 0.56]), 'u-', F)); // the Tail across from it
   lay(x, 'shine', onSide(fuse([formula(-9.5, 9.5, 4.9, 1), formula(-9.5, 9.5, 4.4, 2), formula(-9.5, 9.5, 3.9, 3), formula(-6, 6, 3.4, 7)]), 'v+', F));
   // the formulae chalked along the side walls too, a band of them high, as Ward copied them out (clear of the two signs)
-  alongWalls(x, 7, (s) => (Math.abs(s) < 5 ? null : fuse([formula(s - 3, s + 3, 4.7, Math.round(s)), formula(s - 3, s + 3, 4.25, Math.round(s) + 1)])), 'shine', { sides: ['u+', 'u-'], edge: 3.5 });
+  alongWalls(x, 7, (s, w) => (Math.abs(s - signAt(w)) < 5 ? null : fuse([formula(s - 3, s + 3, 4.7, Math.round(s)), formula(s - 3, s + 3, 4.25, Math.round(s) + 1)])), 'shine', { sides: ['u+', 'u-'], edge: 3.5 });
   // the room of the leaden jars along both sides, high, over what stands at the walls; none behind the altar or under the Tail
   jarShelves(x, 2.3, 3, 2.6, { sides: ['u+', 'u-'], edge: 2, bare: 0.4, clear: 4.2 });
   // the braziers either side of the altar are the hall set's (wa_cur_brazier: a dressing's light is a fire only where the kit keeps flames); the censers swing before it
   const H = x.top - x.floor;
-  for (const [u, v, k] of [[F - 3.4, -2.4, 0], [F - 3.4, 2.4, 1], [F - 5.2, 0, 2]] as const) {
+  for (const [u, v, k] of [[F - 3.4, ALTAR_S - 2.4, 0], [F - 3.4, ALTAR_S + 2.4, 1], [F - 5.2, ALTAR_S, 2]] as const) {
     const g = fuse([chain(u, H, v, H - 3.9, IRON, 0.14), bar([u, 3.95, v - 0.18], [u, 3.95, v + 0.18], 0.02, BRONZE), turned([[0, 0], [0.16, 0.02], [0.2, 0.14], [0.12, 0.26], [0.03, 0.34], [0, 0.34]], 10, u, 3.6, v, BRONZE)]);
     lay(x, 'trim', moved(g, { pivot: [u, H, v], axis: [0.3, 0, 1], swing: 0.05, rate: 0.6, phase: k * 2.1 }));
   }
