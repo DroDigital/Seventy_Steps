@@ -94,6 +94,14 @@ export const LIGHT = {
 export const LANTERN = {
   color: [1, 0.82, 0.58] as Vec3,
   intensity: 2.1, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts)
+  indoors: { // The light cast under a dungeon roof (render/dungeonLantern.ts)
+    gain: 0.55, // share of outdoor brightness in an unlit passage
+    litGain: 0.28, // share where the room's own lamps light the way
+    fullLight: 0.65, // incident luma for the full reduction
+    neutral: 0.55, // how far the cast light moves toward grey at the same brightness
+    reach: 0.7, // share of the current range, including the lens and supernatural darkness
+    ease: 4, // per second, across thresholds and between pools of light
+  },
   range: 8.5, // metres: the light fades smoothly to nothing here (no hard edge) (round 58: 11)
   decay: 0.12, // inverse-square falloff, per m², so the pool is brightest at the player
   facing: 0.5, // weight of N·L: surfaces turned away keep 1 - facing of the light
