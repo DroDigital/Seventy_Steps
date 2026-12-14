@@ -302,6 +302,7 @@ export const FOG = {
   hazeHeight: 9, // metres over which the thin haze (FogDef.haze) thins to a third: the lamps' height and above (round 23)
   glow: 1, // how strongly the lamps shine in the mist (round 23: the mist is lower, so they meet less of it)...
   lantern: 0.35, // ...and the investigator's own lantern, that is in the low mist itself, and would wash the stones about them
+  glowLimit: 0.12, // peak channel the lantern and all local lights together can add through the mist
   start: 5, // metres from the lens where the mist begins to gather...
   full: 15, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
   madness: 0.6, // a failing mind thickens it: this much more at full stress
