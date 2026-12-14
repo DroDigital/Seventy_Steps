@@ -2991,3 +2991,6 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   part named for the bone it holds when no part has the name (the thing holds the head and chest bones).
 - The eldritch variant's model line restored (`named.ts`): it draws `whisperer_eldritch` with the base's `posted` and `still`, its fall
   keeping the chair, gown, face, hands, feet and table.
+- `tools/creatures/test_chainapart.py` mended (not bpy's doing, as I first guessed): its ropes were 3 cm thick, so crossed they overlap
+  6 cm at most, and since the self-hit limit was raised to 2.5 cm a deep fault (`capcheck.DEEP`, three times the limit) needs 7.5. The
+  ropes made 4.5 cm (9 cm crossed); the pusher then reaches its cap of 60° a frame, which the test now allows (it was "less than").

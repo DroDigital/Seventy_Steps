@@ -27,7 +27,7 @@ import keykit  # noqa: E402
 from rig import Skeleton, quat  # noqa: E402
 from sdf import Clay  # noqa: E402
 
-LINK, ROPE_R, SWING = 0.15, 0.03, 40.0
+LINK, ROPE_R, SWING = 0.15, 0.045, 40.0  # (thick enough that crossed they overlap past DEEP times the limit: 9 cm to 7.5)
 
 
 def skeleton():
@@ -115,7 +115,7 @@ class TwoRopes(unittest.TestCase):
     def test_no_bone_turns_past_sixty_degrees_a_frame(self):
         _, _, rot, _ = self.solved(True)
         d = np.abs(np.einsum('fbi,fbi->fb', rot[1:], rot[:-1])).clip(0, 1)
-        self.assertLess(np.degrees(2 * np.arccos(d)).max(), 60.0)
+        self.assertLessEqual(np.degrees(2 * np.arccos(d)).max(), 60.0 + 1e-6)  # (the pusher turns a bone at most TURN, and may reach it)
 
     def test_the_body_does_not_move_and_the_ends_are_as_keyed(self):
         _, sk, before, _ = self.solved(False)
