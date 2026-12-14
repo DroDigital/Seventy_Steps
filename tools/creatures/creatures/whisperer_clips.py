@@ -130,6 +130,7 @@ def jerk(name, head, chest, dent):
         c.key(9, ease='smooth', **pose(b, head=np.asarray(head) * 0.9, neck=np.asarray(head) * 0.35, chest=np.asarray(chest) * dent, **held(dent)))
         c.key(F, ease='smooth', **b)  # (too smoothly: one long ease back, no settle)
         return c
+    make.__name__ = name  # (the second body may have its own: whisperer_eldritch.py)
     return make
 
 
@@ -161,9 +162,9 @@ def speak(sk, mod):
 
 
 def clips(sk, mod):
-    carried_clips = [idle(sk, mod)] + [make(sk, mod) for make in (walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right)]
+    own = lambda make: getattr(mod, 'own_' + make.__name__, make)  # noqa: E731  (the second body's own clips: whisperer_eldritch.py)
+    carried_clips = [idle(sk, mod)] + [own(make)(sk, mod) for make in (walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right)]
     import whisperer_blows as blows
     import whisperer_fall as fall
-    own = lambda make: getattr(mod, 'own_' + make.__name__, make)  # noqa: E731  (the second body's own fall: whisperer_eldritch.py)
     more = [own(make)(sk, mod) for make in (*fall.made(), *blows.blows())]
     return carried_clips + more + [speak(sk, mod)]

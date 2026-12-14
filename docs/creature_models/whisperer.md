@@ -150,6 +150,14 @@ shows its side: the hand points where the pulse goes; the lens turns first to th
    a pulse or a word as three wave-fronts of a sound about a bright knot (the `ripple`, `render/shotShapesWork.ts`) is mine. The lens
    machine's sweep drawn as plain light is mine too: the tale gives the lenses, not what they cast.
 
+10. The second body's wings folded close up its back by drawing their span in to a fifth (Tripo spread them wide), and opened again at
+    its fall (a morph, `spread`); the tale gives "vast membranous wings", not how they fold.
+11. The second body has no hood and no yellow scarf (what fell away when the mind saw under them; a scarf with no throat would hang in
+    the air).
+12. The clamps painted on the skin (a thin rim at the face's edge, a band where each hand meets its forearm), not shaped.
+13. Where its words and needle leave (the game's volleys): the needle from the pointing fingertip, the words from the speech machine
+    on the side table.
+
 ## Page and paint
 
 One 1024 px page a body. The face pale and waxen-grey (the tale's "white blur", "corpselike" by a low lamp), its weather-beaten creases
@@ -220,10 +228,47 @@ wings, dragon, clothing, chair, weapon, base, pedestal`
 Why the second is its own and not the Mi-Go's (`mi_go.s7m`): a standard enemy's body and page, clips §8 will not share, and a boss that
 could not be told from its own summons (decided 6).
 
+Generated (2026-12-14): each body took its first try, kept; no second generation of either. Both brought in unrigged, turned to face
++z (`--ahead=x`: the first import, read with the other axis, faced sideways and was done again from the same download). The first
+body's chair and man split by their colours (the leather and the gown) and its edge; the second's thing fitted into the first's chair
+and gown with its face and hands (`whisperer_eldritch_body.py`), the rest of the man dropped. Each 14,000 / 6,800 / 3,000 triangles
+with the side table's own beside them, on one 1024 px page: the first's face, head and hands given more of it; the second's 166
+texels to the metre and 23% of the page used (two textures sampled onto one, the thing's plates large and plain).
+
+## Proof
+
+Photographed in the game (`tools/creature_shots.mjs`, 2026-12-14), the model on the left, its old sprite on the right:
+
+![four sides and two quarters by moon](whisperer_turn_moon.png)
+![the same by the investigator's lantern](whisperer_turn_lantern.png)
+![each blow on a frame it strikes, with --volumes: its baked parts (green) and the game's hit sphere (red): buzz, needle, summon; scan, cylinders, odour](whisperer_strike.png)
+![motion strips: the needle (0, 14, 30, 42, 46, 52); the scan (0, 30, 44, 60, 80, 98); its death (0, 10, 20, 34, 46, 79)](whisperer_motion.png)
+
+**Look passes**: (1) by moon and lantern it read as the tale's figure in its chair, the scarf the one colour, but the face and hands
+came out a ruddy brown that read as a living, lit face. (2) Each brought to the sheet's waxen grey by its own shade (`whisperer_paint.py`):
+three pale marks in the dark chair now, the beard and creases kept. (3) The death's first frames dropped the hood 30 cm at once (an
+offset keyed late held from frame 0); held at nought until it moves (`nought_till_moved`), the gown now stiffens, then sags, and the
+hood and hands sink into it. The needle's hand comes up and round to point; the scan turns only the lens machine on the table; the
+chair never turns.
+
+The second body, the same way (`--variant eldritch`):
+
+![four sides and two quarters by moon](whisperer_eldritch_turn_moon.png)
+![the same by the investigator's lantern](whisperer_eldritch_turn_lantern.png)
+![motion strips: hurt_front (0, 4, 9) and stagger (4, 11, 23); its death (0, 10, 20, 34, 50, 79)](whisperer_eldritch_motion.png)
+
+**Look passes**: (1) its first build failed the gate in hurt_front and stagger: the first body's jolts put the thing's top 7 cm into
+the chair's back; it now gives half as far (the chair stops it). Its page packed the face past double the median (the first body's
+weights, with the head here the thing's top); eased. (2) By lantern the thing reads as the tale's dull pink and mauve, ridged, filling
+the chair to its back, with the pale face and hands clamped on its front and the gown about its lower part; by moon it is a dark
+ridged mass with three pale marks, the face's the brightest. At its fall the face and hands come away into the seat, the gown sags
+and the wings open from its back and beat; the chair, the gown, the face and hands and the table stay.
+
 ## What I could not judge
 
 - How the face reads at its fighting distance (five or six pixels) against its sprite's; whether three pale marks in a dark corner read
   as the tale's "white blur" or as nothing, until it is in the game.
 - Whether a head that turns within its arc while the chair holds its post's yaw reads as fair when the investigator stands to its side
   (decided 5: its back to the wall, so no one gets behind it), until played.
-- The second body's graft (the first body's face and hands on the second's ellipsoid and limbs) until both are generated.
+- The second body's graft (the first body's face and hands clamped on the thing's front) at its fighting distance: whether the thing
+  reads as a thing in the chair or as a heap of the gown, until played in the dark of its second phase.

@@ -2971,3 +2971,23 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   the capsule is the author's, every band holds, no blow's number changed, and it sits among its neighbours (0.40 to 0.44) and
   toward the soulslike floor for a modelled horror (0.35 and rising, `RECALIBRATED`, which it is not yet: its recalibration is not
   this phase's). docs/BALANCE.md rewritten.
+- The first body's face and hands brought to pale by part (`whisperer_paint.py`): Tripo's colours on them came out a ruddy mid-brown
+  that read as a lit face in the lantern's pictures, not the tale's white blur; each is now its own shade pattern (luma over its
+  median) laid on the sheet's waxen grey, so the creases and the beard stay and the colour is the sheet's.
+- The shot tool turns a posted body to the facing it is photographed at (`tools/creature_shots.mjs`, `place`): a body drawn at its
+  post's yaw would otherwise show its front from every side of a turn.
+- The second body's hurt_front and stagger give half as far back as the first's (`whisperer_eldritch.py` `own_hurt_front`,
+  `own_stagger`): the thing fills the chair to its back, and the first's jolts put its top 7 cm into the chair's. A clip of either body
+  may now be the second's own (`own_<clip>`), the carried and the hurts as the fall and the blows were.
+- Both deaths' offsets held at nought until their first own key (`whisperer_fall.py` `nought_till_moved`): a channel keyed late holds
+  its first value from frame 0 (keykit), so the hood dropped 30 cm the instant the first body died, and the second's face sat 15 cm
+  off its front. Found in the pictures; the gate cannot see it (a death is advisory).
+- The second body's page weights its own (`whisperer_eldritch.py` `DENSITY`): the first's gave its head 1.2 and face 1.6, but the head
+  here is the thing's top; with them the face's triangles came to 2.15 of the median (check.py allows double). Face 1.4, hands 1.3,
+  the head plain: 0.65 to 1.79.
+- The tests read a form's own file as its creature in that form (`tests/hurtShapes.test.ts` `held`, `tests/modelGore.test.ts`, by
+  `assetOwner`/`OWN_ASSET`, data/modelAssets.ts): `whisperer_eldritch.s7m` is the first, and keyed by its file's name it was spawned as
+  no creature, died no death and bled no gore. In the game its key is `whisperer#eldritch`, which every lookup already reads. A struck
+  part named for the bone it holds when no part has the name (the thing holds the head and chest bones).
+- The eldritch variant's model line restored (`named.ts`): it draws `whisperer_eldritch` with the base's `posted` and `still`, its fall
+  keeping the chair, gown, face, hands, feet and table.

@@ -13,6 +13,7 @@ import type { Entity } from '../src/core/ecs';
 import { segSegDist2, type V3 } from '../src/core/geom';
 import { HURT_DATA } from '../src/data/hurt';
 import { CAPSULE_MODELS, CAPSULE_PLANS, MEAN_CLIPS, PICTURE_CLIPS } from '../src/data/hurt/policy';
+import { assetOwner, OWN_ASSET } from '../src/data/modelAssets';
 import { clipBase } from '../src/data/modelStages';
 import { capsulesAt, farBones, HURT_BAKE, hurtFrame, JOINED } from '../src/data/hurt/shape';
 import { COMBAT } from '../src/data/tuning';
@@ -71,7 +72,8 @@ function endsAt(model: CreatureModel, mats: Float32Array, pose: Pose, hides: [nu
 /** A creature alone, its brain taken, held at `frame` of `move` (null: standing). */
 function held(id: string, move: string | null, frame = 0): { g: Game; e: Entity } {
   const g = createGame();
-  const e = spawnCreature(g, id, { x: 40, z: 40, yaw: 0.7 })!;
+  const form = OWN_ASSET.exec(id)?.[2]; // (a form's own file, `<id>_eldritch`: its creature in that form, data/modelAssets.ts)
+  const e = spawnCreature(g, assetOwner(id), { x: 40, z: 40, yaw: 0.7 }, form === 'eldritch' || form === 'boss' ? form : undefined)!;
   g.ecs.c.brain.delete(e);
   const a = g.ecs.c.actor.get(e)!;
   if (move) { startMove(a, move); a.frame = frame; }

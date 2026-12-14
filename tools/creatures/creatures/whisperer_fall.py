@@ -27,20 +27,36 @@ def wabble(c, b, frames, k=1.0, seed=0.0):
         c.key(f, ease='smooth', **pose(b, head=h, neck=h * 0.35, morph_quiver=[HUM * 1.4]))
 
 
-def stagger(sk, mod):
+def stagger(sk, mod, give=1.0):
+    """`give`: how far it is thrown back (the second body's thing sits against the chair's back, and gives half: whisperer_eldritch.py)."""
     F = GAME['moves']['stagger']['frames']
     b = carried(sk, mod)
     c = Clip('stagger', F, base=b)
     c.key(0, **b)
     thrown = dict(chest=(-3, 0, 0), belly=(-1.5, 0, 0), hips=(-0.5, 0, 0), upperArmL=(4.5, 0, 0), upperArmR=(4.5, 0, 0))
-    c.key(4, ease='out', **pose(b, head=(-7, 0, 0), neck=(-2, 0, 0), **thrown))  # thrown back against the chair (it fills it: a jolt)
-    wabble(c, pose(b, **thrown), [8, 11, 14, 17, 20], 1.0, seed=0.2)
+    thrown = {k: np.asarray(v) * give for k, v in thrown.items()}
+    c.key(4, ease='out', **pose(b, head=(-7 * give, 0, 0), neck=(-2 * give, 0, 0), **thrown))  # thrown back against the chair (it fills it: a jolt)
+    wabble(c, pose(b, **thrown), [8, 11, 14, 17, 20], give, seed=0.2)
     c.key(23, ease='out', **pose(b, **{k: np.asarray(v) * 0.4 for k, v in thrown.items()}))  # and stopping dead
     c.key(F, ease='smooth', **b)
     return c
 
 
 EMPTY = 46  # the frame the gown is empty by
+
+
+def nought_till_moved(c):
+    """Every offset (`<bone>_at`) held at nought until the key before its first own: a channel keyed late otherwise holds its first value
+    from frame 0 (keykit), and the hood would drop the instant it died."""
+    frames = sorted({k[0] for keys in c.keys.values() for k in keys})
+    for name, keys in c.keys.items():
+        if not name.endswith('_at'):
+            continue
+        first = min(k[0] for k in keys)
+        before = [f for f in frames if f < first]
+        for f in {before[0], before[-1]} if before else ():
+            keys.append((f, np.zeros(3), 'smooth'))
+    return c
 
 
 def death(sk, mod):
@@ -61,7 +77,7 @@ def death(sk, mod):
                                           head=(30, 4, 10), head_at=(0.01, -0.3, 0.1)))
     c.key(58, ease='in', **pose(b, **down))  # the hood falls the last of the way into the seat
     c.key(F, ease='smooth', **pose(b, **dict(down, head=(50, 8, 20), head_at=(0.02, -0.44, 0.14))))
-    return c
+    return nought_till_moved(c)
 
 
 def arrive(sk, mod):

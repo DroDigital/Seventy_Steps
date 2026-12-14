@@ -121,7 +121,10 @@ def paint(surf, kit, skin_name, mod, sk):
     gown |= made & np.isin(bone, ('head', 'neck')) & ~scarf & (sat < 0.3) & (pos[..., 2] < 0.02)  # (the gown's collar under the hood)
     lum = tp.luma(col)[..., None]
     grey = lum + (col - lum) * 0.45
-    col[pale] = (grey[pale] * 0.7 + WAX * tp.luma(grey[pale])[:, None] / tp.luma(WAX) * 0.3) * 1.06
+    for part in (pale & (bone == 'face'), pale & (bone != 'face')):  # the face, then the hands: each brought to the wax's pale, every
+        if part.any():  # texel kept as light against its part's middle as Tripo made it (the creases, the beard, the moustache darker)
+            rel = tp.luma(col[part]) / max(float(np.median(tp.luma(col[part]))), 1e-3)
+            col[part] = WAX * np.clip(rel, 0.35, 1.3)[:, None] * 0.74 + grey[part] * 0.18
     col[scarf] = col[scarf] * 0.75 + OCHRE * tp.luma(col[scarf])[:, None] / tp.luma(OCHRE) * 0.25
     col[gown] = _to(col[gown], BROWN, 0.2) * 0.95
     col[feet] = _to(col[feet], BANDAGE, 0.35)

@@ -91,7 +91,7 @@ export const NAMED = tier('named', [
     model: { asset: 'whisperer', still: true, posted: true, keeps: ['chair', 'body', 'head', 'face', 'handL', 'handR', 'feet', 'table'] }, // the man bolt upright in Akeley's great chair, his head in the yellow scarf, the gown, the bandaged feet, the table at its side with the cylinder and its instruments; held at its post, only its head comes round; at its fall all of it stays, the gown sagged empty (docs/creature_models/whisperer.md)
     ...scripted('boss', phases(ph(1, { whisperer_buzz: 2, whisperer_needle: 1, summon: 1, whisperer_scan: 1 }, { summons: ['mi_go'] }), ph(0.5, { whisperer_buzz: 2, whisperer_cylinders: 1, summon: 1, whisperer_odour: 1 }, { summons: ['mi_go'], hooks: ['darkness'] })), { mobile: false, range: [0, 30] }),
     stats: st(3150, 200, 88, 1.5, 3, 10), drops: { echoes: 3500 }, insightOnSight: 2, // (2026-11-29 calibration: health 2950 to 3150, damage 79 to 88)
-    eldritchVariant: { sprite: { silhouette: 'crustacean', palette: 'fungus', wings: 2, body: [0.7, 0.25] } },
+    eldritchVariant: { sprite: { silhouette: 'crustacean', palette: 'fungus', wings: 2, body: [0.7, 0.25] }, model: { asset: 'whisperer_eldritch', keeps: ['chair', 'body', 'face', 'handL', 'handR', 'feet', 'table'] } }, // what sat under the gown: the thing clamped to the face and hands in the same chair; at its fall it rises out of the chair on its wings, the rest left (decided 6, 8)
   },
   {
     id: 'the_hound', name: 'The Hound', source: 'The Hound', regions: ['arkham'], canonLooks: false, voice: 'bay',

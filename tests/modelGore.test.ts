@@ -17,6 +17,7 @@ import { parseModel, type CreatureModel } from '../src/render/models/modelFormat
 import { createModelGore } from '../src/render/models/modelGore';
 import { isForm } from '../src/render/models/formRibbons';
 import { swarmOf } from '../src/render/models/modelSwarm';
+import { assetOwner } from '../src/data/modelAssets';
 import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels, swells } from '../src/render/models/modelPose';
 
@@ -28,10 +29,18 @@ const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.e
 // a swarm's members are not cut, thrown or wounded as one body is: modelSwarm.ts throws and kills them (tests/modelSwarm.test.ts)
 const bodies = new Map([...models].filter(([, m]) => !swarmOf(m)));
 // a horror that dies its own death is parted by a blade only where its tale lets it (`gore` in data/bossDeaths*.ts): no other has a part a killing cut may take
-const cuttable = new Map([...bodies].filter(([id]) => { const own = deathOf(id); return !own || !!own.gore; }));
+// (a form's own file, `<id>_eldritch`, dies its creature's death and bleeds its creature's gore: data/modelAssets.ts)
+const cuttable = new Map([...bodies].filter(([id]) => { const own = deathOf(assetOwner(id)); return !own || !!own.gore; }));
 // a body whose gore is none (data/gore.ts: the Black Man, as Nyarlathotep, whom the tale makes him) is neither thrown nor marked by a blow, as every body is with gore off
-const struck = new Map([...bodies].filter(([id]) => goreOf(id)[0] !== 'none'));
+const struck = new Map([...bodies].filter(([id]) => goreOf(assetOwner(id))[0] !== 'none'));
 const fakeGame = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground: () => 0 }, player: { id: 0 } } as unknown as Game;
+
+/** The part of this name, else the part that holds the bone of this name (the Whisperer's thing, which rides its head and chest), else −1. */
+const partFor = (m: CreatureModel, name: string): number => {
+  const named = m.parts.findIndex((p) => p.name === name);
+  const bone = m.bones.findIndex((b) => b.name === name);
+  return named >= 0 ? named : m.parts.findIndex((p) => p.bones.includes(bone));
+};
 
 describe('a model as a body that is struck and cut', () => {
   it('its parts hang from one another by joints, and what may be severed is a part with a joint to be severed at', () => {
@@ -77,7 +86,7 @@ describe('a model as a body that is struck and cut', () => {
       const place = { x: 0, y: 0, z: 0, yaw: 0.8, scale: 1 };
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
-      const named = m.parts.findIndex((p) => p.name === 'head');
+      const named = partFor(m, 'head');
       const head = named >= 0 ? named : Math.max(0, m.parts.findIndex((p) => m.sever[p.name] === 'kill')); // (a body without a head, a soft one: what a killing cut takes; one no cut parts, the Unnamable: its first part)
       const c = m.parts[head].capsules[0];
       const at = { x: 0, y: 0, z: 0 };
@@ -85,7 +94,7 @@ describe('a model as a body that is struck and cut', () => {
       const gore = createModelGore(fakeGame, undefined, () => true);
       const body = gore.body(3, m);
       body.blows.push({ kind: 'crush', points: [at.x, at.y, at.z], dx: 0, dy: 0, dz: 1, ax: 0, az: -1, heavy: true, cuts: false, kill: false, weight: 1 });
-      gore.settle(body, { id: 3, model: m, skin: 'base', key: id, mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 });
+      gore.settle(body, { id: 3, model: m, skin: 'base', key: assetOwner(id), mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 });
       expect(body.kick.bone, `${id}: a part is thrown`).toBeGreaterThanOrEqual(0);
       let most = 0;
       for (let f = 0; f < 90; f++) {
@@ -111,14 +120,14 @@ describe('a model as a body that is struck and cut', () => {
       const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
       boneMatrices(m, pose, place, scratch, mats, 0);
       skinTexels(m, scratch, place, rows, SKIN_HEADER * 4);
-      const chest = Math.max(0, m.parts.findIndex((p) => p.name === 'chest')); // (a body without a chest, a soft one: its first part, its mass)
+      const chest = Math.max(0, partFor(m, 'chest')); // (a body without a chest, a soft one: its first part, its mass)
       const c = m.parts[chest].capsules[0];
       const mid = { x: (c[1] + c[4]) / 2, y: (c[2] + c[5]) / 2, z: (c[3] + c[6]) / 2 }; // the middle of its axis: deep inside it
       for (const [ax, az] of [[1, 0], [-1, 0], [0, 1]] as const) {
         const gore = createModelGore(fakeGame, undefined, () => true);
         const body = gore.body(4, m);
         body.blows.push({ kind: 'cut', points: [mid.x, mid.y, mid.z], dx: 0, dy: -1, dz: 0, ax, az, heavy: false, cuts: false, kill: false, weight: 0.5 });
-        gore.settle(body, { id: 4, model: m, skin: 'base', key: id, mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 });
+        gore.settle(body, { id: 4, model: m, skin: 'base', key: assetOwner(id), mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 });
         const [wx, , wz] = body.wounds; // (its yaw is 0: the rest pose and the world agree, its left +x and ahead +z)
         expect((wx - mid.x) * ax + (wz - mid.z) * az, `${id}: struck from (${ax}, ${az}), the wound faces it`).toBeGreaterThan(0.05);
       }
@@ -141,7 +150,7 @@ describe('a model as a body that is struck and cut', () => {
       const at = { x: 0, y: 0, z: 0 };
       pointOn(mats, 0, c[0], [c[1], c[2], c[3]], at);
       const blow = (kill: boolean): Blow => ({ kind: 'cut', points: [at.x, at.y, at.z], dx: 1, dy: 0, dz: 0, ax: 0, az: 1, heavy: false, cuts: true, kill, weight: 0.5 });
-      const ctx = { id: 7, model: m, skin: 'base', key: id, mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 };
+      const ctx = { id: 7, model: m, skin: 'base', key: assetOwner(id), mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 };
       for (const on of [false, true]) {
         GORE_SETTING.on = on;
         const gore = createModelGore(fakeGame, undefined, () => true);

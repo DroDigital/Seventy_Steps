@@ -216,9 +216,11 @@ New work adds its line here, not to CLAUDE.md.
   (`tools/creatures/creatures/whisperer*.py`): `whisperer.py` the first (the man in the chair: its skeleton, capsules, parts, morphs
   `quiver` and `empty`), `_body` Tripo's first body grown and weighted (the chair told from the man by place and colour), `_table` the
   side table, cylinder, instruments and cords made in code, `_clips` the carried clips and the clip list, `_blows` its six blows,
-  `_fall` stagger, death, arrive, phase, `_paint` both bodies' page; `whisperer_eldritch.py` the second (the first's skeleton and two
-  wings; morph `spread`), `whisperer_eldritch_body.py` the graft (Tripo's thing fitted into the chair, the first body's chair, gown,
-  face, hands and feet kept: `Graft`), `_eldritch_fall` its death, `_eldritch_paint` its page. `tools/creatures/export_data.mjs` reads
+  `_fall` stagger, death, arrive, phase (`nought_till_moved`: a death's offsets still till keyed), `_paint` both bodies' page (the face
+  and hands brought to pale by part); `whisperer_eldritch.py` the second (the first's skeleton and two wings; morph `spread`; its own
+  hurt_front and stagger, `own_<clip>`), `whisperer_eldritch_body.py` the graft (Tripo's thing fitted into the chair, the first body's chair, gown,
+  face, hands and feet kept: `Graft`), `_eldritch_fall` its death, `_eldritch_paint` its page. `tools/creature_shots.mjs` turns a
+  posted body to the facing it is photographed at. The sheet's pictures: `docs/creature_models/whisperer_*.png`. `tools/creatures/export_data.mjs` reads
   a form's own asset (`<id>_eldritch`). Raised for every creature: a body held at its post, `model.posted` (`data/schema.ts`), its
   `body.post` (`systems/components.ts`, set in `systems/creatures.ts` `spawnCreature`, struck at by `systems/hurtParts.ts`), drawn at
   it by `render/creatureViews.ts` (`facing`), its `TRACK` (the meta's `track`, `build.py`) turned by `render/models/modelTrack.ts`
