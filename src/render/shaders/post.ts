@@ -254,7 +254,10 @@ void main() {
     b = isolate(b, share);
     e = isolate(e, share);
   }
-  vec4 fog = fogAlong(uv, bayer4(cell) + 0.5); // the mist between the lens and the scene (round 16)
+  // Interleaved gradient noise decouples outdoor ray samples from the
+  // palette's 4x4 grid. No frame seed, so a still camera stays stable.
+  float fogJitter = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
+  vec4 fog = fogAlong(uv, uFogAir.w > 0.0 ? fogJitter : bayer4(cell) + 0.5);
   float crease = mix(contactAo(uv, bayer4(cell) + 0.5), 1.0, person ? 0.6 : 0.0); // the corners of the world take less light (round 39); a person only a little less
   if (!person) crease *= contactShadow(uv, bayer4(cell) + 0.5); // and what stands a hand's breadth between a point and the moon or the lantern shades it (round 113; a body is shaded by its own light: shaders/bodyLight.ts)
   vec3 lit = vec3(a.r, b.g, e.b) * crease;
