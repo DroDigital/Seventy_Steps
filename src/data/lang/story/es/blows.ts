@@ -180,9 +180,9 @@ export const ES_BLOWS: StoryTable = {
   },
   whisperer: {
     "The buzzing voice holds the mind while it speaks. Break its sight.": "La voz zumbante retiene la mente mientras habla. Rompe su línea de visión.",
-    "A thin bolt, quick and straight. Step off the line as it is loosed.": "Un proyectil fino, rápido y recto. Sal de la línea cuando se suelte.",
-    "A ray sweeps the whole room from side to side. Roll through it as it passes.": "Un rayo barre toda la habitación de lado a lado. Rueda a través de él cuando pase.",
-    "Three slow bolts, close. Step wide of them all.": "Tres proyectiles lentos, juntos. Apártate bien de todos.",
+    "A pulse of its humming runs out where its hand points. Step off the line.": "Un pulso de su zumbido corre hacia donde señala su mano. Sal de la línea.",
+    "The machine with the two glass lenses turns to one side, then sweeps the whole room. Roll through it as it passes.": "La máquina de las dos lentes de cristal gira hacia un lado y luego barre toda la habitación. Rueda a través cuando pase.",
+    "The machine on the table speaks three slow words, loud and lifeless, across the room. Step wide of them all.": "La máquina de la mesa pronuncia tres palabras lentas, fuertes y sin vida, a través de la habitación. Apártate bien de todas.",
     "Its queer odour hangs low about the chair, strongest where it sits, and creeps after you. Walk out of it; it is slow.": "Su extraño olor flota bajo en torno al sillón, más fuerte donde se sienta, y se arrastra tras de ti. Sal caminando de él; es lento.",
   },
   martins_beach_horror: {

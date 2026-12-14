@@ -211,7 +211,8 @@ New work adds its line here, not to CLAUDE.md.
   middle, `bossAt` in `data/dungeons.ts` `RoomDef` (placed and turned to the middle by `world/roomFurnish.ts`, its ring moved to take
   it in by `bossRing`, `DUNGEON.seatRoom`; kept clear by `world/dungeonParts.ts` `standing`); the Outer Ones' foot-high brain
   cylinders three to a high shelf, the built piece `cylinder_shelf` (`data/setKits.ts`, `render/setShapesYuggoth.ts`), in
-  `data/hallSetsEarth.ts`; `tests/whispererStudy.test.ts`.
+  `data/hallSetsEarth.ts`; `tests/whispererStudy.test.ts`. Its needle, scan and cylinders re-staged (performers, origins, the
+  voice's `ripple` shot, the lens's plain beam): `tests/whispererBlows.test.ts`.
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

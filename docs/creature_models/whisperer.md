@@ -94,26 +94,29 @@ From `src/data/bossMovesMiddle.ts` (phase 1: `whisperer_buzz` 2, `whisperer_need
 phase 2 below 50%: `whisperer_buzz` 2, `whisperer_cylinders` 1, `summon` 1, `whisperer_odour` 1, hook `darkness`). Two kept, three
 re-staged ¶, one replaced ¶ (the wires by the odour). Each from a source of its own: the buzz and the summon from the head, the needle
 from the pointing hand, the scan from the lens machine, the cylinders from the speech machine, the odour from where it sits. Part 1
-built the odour; the re-staging of the needle, the scan and the cylinders (their `by` and `from`, the shot form, the lines) waits for
-the body's parts in part 2:
+built the odour; part 2 re-staged the needle, the scan and the cylinders in the data (their `by` and `from`, the shot form, the beam's
+style, the lines and their translations; `tests/whispererBlows.test.ts`); their wind-ups on the body wait for the model:
 
 - `whisperer_buzz` (`gaze`, windup 26, active 28, range [0, 26], sanity 0.55; *"The buzzing voice holds the mind while it speaks. Break
   its sight."*): **kept.** The head squared on the investigator, the glassy stare, the lips unmoving under the moustache; the scarf and
   the gown's breast shiver with the buzz. `by: 'head'`, `from: 'mouth'`.
 - `whisperer_needle` (`projectile`, windup 46, 1 bolt, speed 13, radius 0.22, power 0.9): **re-staged ¶** (as recommended). The right hand rises from the
   lap and points stiffly (the tale's one gesture), slowly through the wind-up, so the line is the tell; a pulse of the vibration runs out
-  along it, low and quick, drawn as the voice's ripple. Its line rewritten, e.g. *"A pulse of its humming runs out where its hand points.
-  Step off the line."* `by: 'hands'`, `from: 'fingerR'`.
+  along it, low and quick, drawn as the voice's ripple. Its line rewritten: *"A pulse of its humming runs out where its hand points.
+  Step off the line."* Its shot the `ripple` (three wave-fronts of a sound about a bright knot, made in code: Invented 9).
+  `by: 'hands'`, `from: 'fingerR'`.
 - `summon` (`mi_go`, windup 40): **kept.** Its head lifts, the buzz rising to a second note; the Mi-Go come clattering in from the dark.
   `by: 'head'`, `from: 'mouth'`.
 - `whisperer_scan` (`sweep_beam`, windup 44, active 54, arc [90, -90], length 16, width 0.5, power 1.2): **re-staged ¶, overturned.**
   The lens machine on the table, its "two glass lenses in front", turns slowly to the side the sweep begins through the wind-up, then
-  sweeps the room from side to side, the chair and the head still (the head keeps the buzz). Its line rewritten in part 2 (no "ray"), and
-  its beam's style one of the lens's, not the voice's `'wave'`. `by: 'table'`, `from: 'lens'`.
+  sweeps the room from side to side, the chair and the head still (the head keeps the buzz). Its line rewritten: *"The machine with the two
+  glass lenses turns to one side, then sweeps the whole room. Roll through it as it passes."* Its beam's style `'plain'` (the glass's
+  light, nothing added), not the voice's `'wave'`. `by: 'table'`, `from: 'lens'`.
 - `whisperer_cylinders` (`projectile_fan`, windup 50, 3 bolts, spread 24, speed 9, radius 0.4, power 0.7): **re-staged ¶** (as
   recommended). The speech machine speaks: the disc trembles, the sounding-board shudders, and three slow words of its "loud, metallic,
-  lifeless" voice cross the room. Its shot form a voice's, not `'cylinder'`; its line rewritten in part 2 (no "bolts"). `by: 'table'`,
-  `from: 'speech'`.
+  lifeless" voice cross the room. Its shot form a voice's, the `ripple`, not `'cylinder'` (the wax cylinder's
+  form is retired: nothing else threw it). Its line rewritten: *"The machine on the table speaks three slow words, loud and lifeless,
+  across the room. Step wide of them all."* `by: 'table'`, `from: 'speech'`.
 - `whisperer_odour` (`toxic_cloud`, in `whisperer_wires`' place at its weight, second phase): **replaces `whisperer_wires` ¶,
   overturned.** The queer odour the tale finds "strongest where he sat": the vibration rises, the gown's skirt stirs, and a faint haze
   seeps out low from under the gown about the chair and drifts slowly over the floor, thinning as it goes; gone when it is (the haze
@@ -143,6 +146,9 @@ shows its side: the hand points where the pulse goes; the lens turns first to th
 8. The study's cylinders (decided 3): the tale gives them "about a foot high", of a metal, with three sockets in a triangle on the front,
    on a high shelf; their colour (the sheet's dull cold grey), their breadth (a hand and a half), their lids, and three shelves of three
    on the far wall (where the hall's lore already racks them) are mine.
+9. The voice's shot (decided 10): the tale gives the voice, the buzz and the speech machine's "loud, metallic, lifeless" words; drawing
+   a pulse or a word as three wave-fronts of a sound about a bright knot (the `ripple`, `render/shotShapesWork.ts`) is mine. The lens
+   machine's sweep drawn as plain light is mine too: the tale gives the lenses, not what they cast.
 
 ## Page and paint
 

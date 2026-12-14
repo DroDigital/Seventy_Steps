@@ -20,7 +20,7 @@ export const BEAM_STYLES: Readonly<Record<string, BeamPattern>> = {
   hastur: 'beads', // the Yellow Sign's marks pulsing out along it
   zann_window_thing: 'beads', // notes, one after another
   great_ones: 'beads',
-  whisperer: 'wave', // a voice's ripple
+  whisperer: 'plain', // the lens machine's two glass lenses: light, nothing added (2026-12-14, Phase 12: the scan is the lens's, not the voice's ripple)
   hypnos: 'wave', // sleep's slow drift
   ancient_ones: 'wave',
   joseph_curwen: 'flame', // the alchemist's fire

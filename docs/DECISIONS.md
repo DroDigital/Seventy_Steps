@@ -2901,3 +2901,16 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   when it is: a cloud already thins when its horror falls (`systems/clouds.ts`). Its line rewritten with its French, German and Spanish
   (the wires' entries replaced); no recorded line touched. `by: 'body'`, `from: 'seat'`: names the model's part and anchor of part 2 (no
   model yet, so no test reads them now). Phase 2 keeps its ranged blow (the cylinders) beside the odour's ground.
+
+## 2026-12-14, Phase 12 built, part 2: the Whisperer's blows re-staged in data
+
+- Part 2 began without the Tripo bodies (no Tripo access in this session) or Blender's Python, so the first step done is what needs no
+  body: the needle (`by: 'hands'`, `from: 'fingerR'`), the scan (`by: 'table'`, `from: 'lens'`) and the cylinders (`by: 'table'`,
+  `from: 'speech'`) re-staged as decided (10), the buzz given its `head`/`mouth`; numbers all kept, the audit unchanged.
+- The voice's shot form: no form drawn a sound, so a new one, `ripple` (three wave-fronts, the foremost widest, about a bright knot;
+  it points along its flight). It serves both the needle ("drawn as the voice's ripple") and the speech machine's three words. The
+  wax cylinder's form, thrown by nothing else, is retired rather than left unused. Listed under Invented, fitting (9).
+- The lens's beam style: `'plain'` (light through glass, nothing added) over `'prism'` (the colour out of space's and Nodens's bands,
+  not the lenses') and `'arc'` (the Mi-Go's crackle, which would read as their blow, not the machine's).
+- The three lines rewritten (no "bolt", no "ray") with their French (vous), German (ihr) and Spanish (tú); no recorded line touched.
+

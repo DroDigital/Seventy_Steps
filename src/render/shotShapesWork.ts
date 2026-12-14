@@ -1,7 +1,7 @@
 /**
- * The shots of made things and of the night (round 69; data/shotForms.ts): iron, wax, brass and gold a sorcerer's hands once held,
- * and a moon, a note, reeds, an ankh and a poppy. Each is in its own frame, flying toward +z, about two units long. Render only:
- * geometry.
+ * The shots of made things and of the night (round 69; data/shotForms.ts): iron, brass and gold a sorcerer's hands once held,
+ * and a moon, a note, a voice's ripple, reeds, an ankh and a poppy. Each is in its own frame, flying toward +z, about two units
+ * long. Render only: geometry.
  */
 
 import * as THREE from 'three';
@@ -13,15 +13,6 @@ export const chainlink = (): THREE.BufferGeometry =>
     ring(0.55, 0.15, BODY, [0, 0, -0.45], [0, 0, 0], [0.75, 1.3, 1]),
     ring(0.55, 0.15, PALE, [0, 0, 0.45], [0, Math.PI / 2, 0], [0.75, 1.3, 1]),
     ...[[0, 0.78, -0.45], [0, -0.78, -0.45], [0, 0.78, 0.45], [0.25, -0.78, 0.45]].map((p) => ball(0.12, HOT, p as [number, number, number])),
-  ]);
-
-/** Akeley's wax cylinder: grooved, banded with a paper label, a dark bore through it. */
-export const cylinder = (): THREE.BufferGeometry =>
-  solid([
-    rod(0.55, 0.55, 1.5, BODY, [0, 0, 0], [0, 0, 0], 0, 8),
-    rod(0.28, 0.28, 1.56, DARK, [0, 0, 0], [0, 0, 0], 0, 8),
-    ...[-0.6, -0.3, 0.3, 0.6].map((z) => ring(0.56, 0.05, DARK, [0, 0, z], [0, 0, 0], [1, 1, 1], 8)),
-    ring(0.58, 0.08, PALE, [0, 0, 0], [0, 0, 0], [1, 1, 1], 8),
   ]);
 
 /** The Terrible Old Man's Spanish gold: a thick coin, a milled rim, a cross struck on its face. */
@@ -84,6 +75,15 @@ export const note = (): THREE.BufferGeometry =>
     slab(0.12, 1.75, 0.12, BODY, [-0.27, 0.05, 0]),
     slab(0.12, 1.75, 0.12, BODY, [0.83, 0.25, 0]),
     slab(1.25, 0.24, 0.12, HOT, [0.28, 0.95, 0], [0, 0, -0.12]),
+  ]);
+
+/** The Whisperer's voice (2026-12-14, Phase 12): three wave-fronts of a buzzing sound, the foremost widest, about a bright knot. */
+export const ripple = (): THREE.BufferGeometry =>
+  solid([
+    ring(0.85, 0.09, PALE, [0, 0, 0.55], [0, 0, 0], [1, 1, 1], 12),
+    ring(0.6, 0.09, BODY, [0, 0, 0], [0, 0, 0], [1, 1, 1], 10),
+    ring(0.36, 0.08, BODY, [0, 0, -0.5], [0, 0, 0], [1, 1, 1], 8),
+    ball(0.16, HOT, [0, 0, -0.85]),
   ]);
 
 /** The Daemon Pipers' reeds: five pipes tied in a raft, each mouth lit. */

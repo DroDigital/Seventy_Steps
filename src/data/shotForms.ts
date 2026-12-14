@@ -18,11 +18,11 @@ export const SHOT_FORMS = [
   // the cast and the conjured
   'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
-  'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'cylinder', 'coin', 'key', 'brand',
+  'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
   'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor',
   // shapes of the night
-  'crescent', 'note', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
+  'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
 export type ShotForm = (typeof SHOT_FORMS)[number];
 
@@ -79,7 +79,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   charles_le_sorcier: one('phial'), // "a phial of colourless liquid", drawn from his tunic (2026-12-04: it was a skull aflame, which the tale never gives him)
   simon_orne: { ...one('urn'), moves: { orne_fan: 'salts' } }, // the urn his dust was raised from; his fan a handful of his salts, burning as they fly (2026-12-07, Phase 10: re-staged, docs/CREATURE_REVIEWS.md §17)
   edward_hutchinson: { ...one('chainlink'), hues: { hutchinson_bolt: [0.98, 0.7, 0.32], hutchinson_bolt_2: [0.5, 0.72, 1], hutchinson_fan: [0.95, 0.34, 0.26] } }, // linked iron, rimed; "the lights seen from his windows were not always of the same colour": each blow's light its own (2026-12-07, Phase 10)
-  whisperer: one('cylinder'), // Akeley's wax cylinder, the record that spoke in a voice that was not his
+  whisperer: one('ripple'), // a voice's ripple: the pulse its hand points, the speech machine's three words (2026-12-14, Phase 12: it was Akeley's wax cylinder)
   terrible_old_man: one('coin'), // the old Spanish gold he sold for the things that he feared
   zkauba: one('key'), // the Silver Key, in the hand of Yaddith's wizard
   nasht_kaman_thah: one('brand'), // the torches of the Cavern of Flame

@@ -180,9 +180,9 @@ export const DE_BLOWS: StoryTable = {
   },
   whisperer: {
     "The buzzing voice holds the mind while it speaks. Break its sight.": "Die summende Stimme hält den Geist, solange sie spricht. Brecht ihre Sicht.",
-    "A thin bolt, quick and straight. Step off the line as it is loosed.": "Ein dünnes Geschoss, schnell und gerade. Tretet aus der Bahn, wenn es losgelassen wird.",
-    "A ray sweeps the whole room from side to side. Roll through it as it passes.": "Ein Strahl fegt den ganzen Raum von Seite zu Seite. Rollt hindurch, wenn er vorüberzieht.",
-    "Three slow bolts, close. Step wide of them all.": "Drei langsame Geschosse, dicht. Haltet weiten Abstand von allen.",
+    "A pulse of its humming runs out where its hand points. Step off the line.": "Ein Puls seines Summens läuft dorthin, wohin seine Hand zeigt. Tretet aus der Bahn.",
+    "The machine with the two glass lenses turns to one side, then sweeps the whole room. Roll through it as it passes.": "Die Maschine mit den zwei Glaslinsen dreht sich zur Seite, dann fegt sie den ganzen Raum. Rollt hindurch, wenn sie vorüberzieht.",
+    "The machine on the table speaks three slow words, loud and lifeless, across the room. Step wide of them all.": "Die Maschine auf dem Tisch spricht drei langsame Worte, laut und leblos, quer durch den Raum. Haltet weiten Abstand von allen.",
     "Its queer odour hangs low about the chair, strongest where it sits, and creeps after you. Walk out of it; it is slow.": "Sein seltsamer Geruch hängt tief um den Sessel, am stärksten, wo es sitzt, und kriecht euch nach. Geht aus ihm hinaus; er ist langsam.",
   },
   martins_beach_horror: {
