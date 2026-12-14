@@ -192,7 +192,8 @@ void main() {
 
   // Two-pass domain-warped FBM for silky, churning banks of mist.
   vec3 wOff = vec3(fbm(p * 0.8 + vec3(0.0, -t * 0.35, 2.3)), fbm(p * 0.8 + vec3(5.2, t * 0.28, -1.7)), 0.0) - 0.5;
-  float n = fbm(p + wOff * 0.85);
+  vec3 fold = p + wOff * 0.85;
+  float n = fbm(fold);
   float fine = noise(p * vec3(2.4, 1.1, 2.4) + 11.0);
 
   // Grounding: solid pooling at the floor (no hover gap), clamped into jambs & lintel, arched rolling crest when open-sky.
@@ -219,7 +220,13 @@ void main() {
   a = clamp(a, 0.0, 0.996) * holeMask * uVis;
 
   vec3 col = mix(uBase, uTop, clamp(h * 0.48 + (n - 0.5) * 1.45 + 0.24 - 0.16 * groundPool, 0.0, 1.0));
-  col *= 0.76 + 0.46 * fine;
+  // Light the upper lip of each roll. Cross-flow stretches fine strands around
+  // the existing breach without changing the solid core or the passage mask.
+  float lip = n - fbm(fold + vec3(0.05, 0.18, 0.03));
+  float thread = noise(fold * vec3(3.2, 6.0, 3.2) + vec3(11.0, t, 3.0));
+  float silk = noise(fold * vec3(8.0, 17.0, 8.0) + thread * 2.5);
+  col *= clamp(0.68 + 0.46 * fine + 1.5 * lip + 0.34 * (thread - 0.5) + 0.19 * (silk - 0.5), 0.38, 1.17);
+  col += uTop * smoothstep(0.015, 0.21, lip) * (0.08 + 0.3 * thread);
   // Subtle stone-contact occlusion at jambs and capped lintel so the mist looks anchored into the architecture.
   float topHug = uCapped > 0.5 ? (1.0 - smoothstep(0.86, 1.0, h)) : 1.0;
   col *= mix(1.0, 0.78, jambHug * 0.75) * mix(0.84, 1.0, topHug);
