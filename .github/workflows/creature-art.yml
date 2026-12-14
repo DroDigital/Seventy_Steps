@@ -24,9 +24,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
-      # The advisories in the build chain (node-tar, through gamepad-node's SDL) are reported, not blocking, until they are cleared
-      - name: Known vulnerabilities in what ships (the game and the shell's own dependencies)
-        continue-on-error: true
+      - name: Audit production dependencies for high-severity vulnerabilities
         run: npm audit --omit=dev --audit-level=high
       - run: npm run check:all
       - run: npm run build
