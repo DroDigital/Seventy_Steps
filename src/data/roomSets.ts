@@ -7,7 +7,7 @@
  * Hearts may stand anywhere. Data only.
  */
 
-import { at, put, scatter, wall, type ArenaSet } from './arenaSets';
+import { at, put, ring, scatter, wall, type ArenaSet } from './arenaSets';
 
 const DARK: [number, number, number] = [0.34, 0.28, 0.24];
 const DAMP: [number, number, number] = [0.4, 0.36, 0.34];
@@ -18,6 +18,9 @@ const row = (of: string, r: number, walls: readonly number[], o: Tone & { size?:
 /** Shelves hung on walls, at the height of a hand held up. */
 const shelves = (walls: readonly number[], lift: number, o: Tone = {}) => put('bookshelf', wall(0.92, 1.9, { walls, face: 'wall' }), { hung: true, join: true, lift, tint: o.tint });
 const piles = (n: number, o: Tone = {}) => put('bookpile', scatter(n, [0.4, 0.8], { face: 'free' }), { walk: true, tint: o.tint });
+
+/** A few of a thing in each corner of a room (2026-12-12: an ordinary room's floor is its corners, its middle kept and its doorways' ways). */
+const corners = (of: string, n: number, o: { size?: number | [number, number]; tint?: [number, number, number] } = {}) => [45, 135, 225, 315].map((a) => put(of, scatter(n, [0.8, 1], { arc: [a - 18, a + 18], face: 'free' }), { size: o.size, tint: o.tint }));
 
 export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   // The foyer of the University Library: the first bays of the stacks along the side walls, a few piles of books on the floor.
@@ -90,5 +93,63 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   // The tower's terrace under the stars ("Hypnos"): urns and a column or two of the Greek mind.
   'sculptor_studio/terrace': {
     puts: [put('urn', scatter(4, [0.66, 0.86], { face: 'free' }), { size: 1.2, tint: [0.84, 0.84, 0.86] }), put('column', scatter(2, [0.78, 0.86], { arc: [100, 260] }), { size: 0.7 })],
+  },
+  // The Starry Wisdom church ("The Haunter of the Dark", 2026-12-12): the nave's last columns and its pews gone to rot, all four of its walls doors.
+  'starry_wisdom/nave': {
+    puts: [put('ca_column_small', ring(0.85, 4, { face: 'in' }), { size: 1.6, tint: [0.36, 0.36, 0.4] })],
+  },
+  // The chapel: "the hour-glass pulpit" under its sounding-board against its one wall without a door, pews against the others, guttered candles.
+  'starry_wisdom/chapel': {
+    puts: [put('sw_pulpit', at(0.86, 90, { face: 'wall' }), { hung: true, heart: true }), put('sw_pulpit', at(0.86, 270, { face: 'wall' }), { hung: true, heart: true }), put('candles', scatter(4, [0.55, 0.95], { face: 'free' }), { walk: true }), put('bench', wall(0.9, 2.4, { walls: [0, 180], face: 'wall' }), { hung: true, size: 1.1, tint: [0.3, 0.26, 0.22] })],
+  },
+  // The organ loft: the organ against its far wall, the vestry's desk with the record book in cryptogram, the loft's rail along its sides (round 79's).
+  'starry_wisdom/loft': {
+    puts: [put('sw_organ', at(0.86, 180, { face: 'wall' }), { hung: true, heart: true }), put('sw_desk', at(0.8, 90, { face: 'wall' }), { hung: true }), put('sw_desk', at(0.8, 270, { face: 'wall' }), { hung: true }), put('ca_railing', wall(0.95, 2.6, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, tint: [0.3, 0.26, 0.22] })],
+  },
+  // The undercroft: the sect's dead in their coffins along its walls (clear of its buttresses), their candles burnt down.
+  'starry_wisdom/undercroft': {
+    puts: [put('coffin', wall(0.9, 2.5, { walls: [270], face: 'wall' }), { hung: true, size: 0.9 }), put('coffin', at(0.9, 180, { face: 'wall' }), { hung: true, size: 0.9 }), put('candles', scatter(5, [0.55, 0.95], { face: 'free' }), { walk: true }), put('skeleton', scatter(2, [0.7, 0.98], { face: 'free' }), { size: 0.8 })],
+  },
+  // Akeley's farmhouse ("The Whisperer in Darkness", 2026-12-12): the parlour's hearth and shelves, a trunk; the kitchen's range and
+  // table; the barn's cart and barrels; the root cellar's barrels and crates; under them the Outer Ones' racks of brain-cylinders and
+  // their machines.
+  'akeley/parlour': {
+    puts: [put('fh_hearth', at(0.9, 90, { face: 'wall' }), { hung: true, heart: true, size: 1.3 }), put('fh_hearth', at(0.9, 270, { face: 'wall' }), { hung: true, heart: true, size: 1.3 }), put('fh_shelf', wall(0.92, 3.2, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, size: 1.2 })],
+  },
+  'akeley/kitchen': {
+    puts: [put('fh_stove', at(0.9, 90, { face: 'wall' }), { hung: true, heart: true, size: 1.1 }), put('fh_stove', at(0.9, 270, { face: 'wall' }), { hung: true, heart: true, size: 1.1 }), put('fh_shelf', wall(0.92, 2.6, { walls: [0, 180], face: 'wall' }), { hung: true, join: true, size: 1.2 }), ...corners('fh_crate', 2, { size: 1.2 })],
+  },
+  'akeley/barn': {
+    puts: [put('rn_cart', at(0.85, 90, { face: 'wall' }), { hung: true, size: 0.8 }), put('rn_cart', at(0.85, 270, { face: 'wall' }), { hung: true, size: 0.8 }), ...corners('rn_barrel', 2, { size: 1.1 }), ...corners('fh_crate', 2, { size: 1.4 })],
+  },
+  'akeley/root_cellar': {
+    puts: [...corners('rn_barrel', 2, { size: 1.1, tint: DAMP }), ...corners('fh_crate', 2, { size: 1.3, tint: DAMP })],
+  },
+  'akeley/cylinders': {
+    puts: [put('ak_machine', at(0.88, 180, { face: 'wall' }), { hung: true, heart: true }), put('ak_shelf', wall(0.95, 3.4, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true })],
+  },
+  'akeley/vault': {
+    puts: [put('ak_shelf', wall(0.95, 3.4, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ak_machine', 1)],
+  },
+  // The Elder Things' city ("At the Mountains of Madness", 2026-12-12): their five-pointed tables in the plaza and the observatory, slabs
+  // of the bas-reliefs fallen in the murals' room, the dead the shoggoth left in the sketches' room.
+  'elder_city/plaza': {
+    puts: [...corners('ec_table', 1), put('ec_slab', wall(0.95, 3.4, { walls: [90, 270], face: 'wall' }), { hung: true, join: true })],
+  },
+  'elder_city/observatory': {
+    puts: [put('ec_slab', wall(0.95, 3.2, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ec_table', 1)],
+  },
+  'elder_city/murals': {
+    puts: [put('ec_slab', wall(0.95, 3.2, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ec_table', 1)],
+  },
+  'elder_city/sketches': {
+    puts: [put('ec_slab', wall(0.95, 3.2, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ec_body', 1), ...corners('ec_table', 1)],
+  },
+  // The Great Race's archives ("The Shadow Out of Time", 2026-12-12): stacks of the cases, a reading-pedestal, a fallen block.
+  'archives/machines': {
+    puts: [put('ar_case', wall(0.95, 2.4, { walls: [90, 180, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ar_case', 1), ...corners('ar_block', 1)],
+  },
+  'archives/earth_race': {
+    puts: [put('ar_case', wall(0.95, 4.8, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ar_case', 1), ...corners('ar_lectern', 1)],
   },
 };
