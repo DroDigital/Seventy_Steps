@@ -97,10 +97,13 @@ if (!plan.length) fail('Nothing is packed for itch.io.');
 /** butler: BUTLER, the PATH, or .butler/ (downloaded with --get-butler). */
 async function butler() {
   const works = (cmd) => spawnSync(cmd, ['-V'], { encoding: 'utf8' }).status === 0;
-  const local = join(root, '.butler', process.platform === 'win32' ? 'butler.exe' : 'butler');
-  for (const cmd of [process.env.BUTLER, 'butler', local]) if (cmd && works(cmd)) return cmd;
-  if (!args.includes('--get-butler')) fail('butler is not installed (https://itch.io/docs/butler/installing.html), or run this with --get-butler.');
   const plat = { win32: 'windows-amd64', linux: 'linux-amd64', darwin: process.arch === 'arm64' ? 'darwin-arm64' : 'darwin-amd64' }[process.platform];
+  const dir = join(root, '.butler');
+  const executable = process.platform === 'win32' ? 'butler.exe' : 'butler';
+  // The pinned GitHub archives put the executable and its libraries in the platform directory.
+  const local = plat && join(dir, plat, executable);
+  for (const cmd of [process.env.BUTLER, 'butler', local, join(dir, executable)]) if (cmd && works(cmd)) return cmd;
+  if (!args.includes('--get-butler')) fail('butler is not installed (https://itch.io/docs/butler/installing.html), or run this with --get-butler.');
   const butlerVersion = '15.32.0';
   const checksums = {
     'linux-amd64': '5db7b053fc9b578b86ffaf3520a12b952eb95c9225171cc5720dfbc9fe4574b3',
@@ -110,7 +113,6 @@ async function butler() {
   };
   const expectedChecksum = checksums[plat];
   if (!expectedChecksum) fail(`butler is not available for ${process.platform}/${process.arch}.`);
-  const dir = join(root, '.butler');
   mkdirSync(dir, { recursive: true });
   const archiveName = `butler-${plat}.zip`;
   const res = await fetch(`https://github.com/itchio/butler/releases/download/v${butlerVersion}/${archiveName}`);
@@ -124,6 +126,7 @@ async function butler() {
   writeFileSync(zip, archive);
   const r = process.platform === 'win32' ? spawnSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Force -Path '${zip}' -DestinationPath '${dir}'`], { stdio: 'inherit' }) : spawnSync('unzip', ['-o', '-q', zip, '-d', dir], { stdio: 'inherit' });
   if (r.status !== 0) fail('Could not unpack butler.');
+  if (!existsSync(local)) fail(`Could not find butler at ${local} after unpacking ${archiveName}.`);
   if (process.platform !== 'win32') chmodSync(local, 0o755);
   if (!works(local)) fail('The butler that was downloaded does not run.');
   return local;
