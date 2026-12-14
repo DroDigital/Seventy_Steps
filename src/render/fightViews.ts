@@ -21,6 +21,8 @@ import { createBoltViews } from './boltViews';
 import { box, tileUv, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { createWorldMaterial } from './worldMaterial';
+import { getEntity } from '../data/registry';
+import { worldLayout } from '../world/placements';
 
 export const FX_PREFIX = 'fx:';
 
@@ -49,12 +51,41 @@ function lamp(): THREE.Group {
   const post = mergeGeometries([box(0.14, 2.2, 0.14, 0, 1.1, 0, iron), box(0.5, 0.08, 0.5, 0, 2.2, 0, iron), box(0.5, 0.08, 0.5, 0, 2.75, 0, iron)]);
   root.add(new THREE.Mesh(post, createWorldMaterial({ texture: 'stone', vertexColors: true })));
   const flame = new THREE.Mesh(box(0.22, 0.36, 0.22, 0, 2.47, 0, mixRgb(BASE.bone, BASE.rust, 0.25)), createWorldMaterial({ texture: 'cloth', emissive: 1, vertexColors: true }));
-  const light = new THREE.Mesh(tint(flat(REALITY.lampRadius, 40), scaleRgb(BASE.bone, 0.5)), createWorldMaterial({ texture: 'slab', uvScale: [6, 6], emissive: 0.22, vertexColors: true }));
-  light.position.y = 0.04;
+  // its circle of light on the floor (2026-12-14: it flickered against a hall's floor and its inlay as one moved; unsnapped, as the floor is, and drawn nearer than it lies, as an inlay is)
+  const pool = createWorldMaterial({ texture: 'slab', uvScale: [6, 6], emissive: 0.22, vertexColors: true, vertexSnap: false });
+  Object.assign(pool, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+  const light = new THREE.Mesh(tint(flat(REALITY.lampRadius, 40), scaleRgb(BASE.bone, 0.5)), pool);
+  light.position.y = 0.06;
   flame.name = 'lit';
   light.name = 'lit';
   root.add(flame, light);
   return root;
+}
+
+/**
+ * The one lamp left lit at the middle of a light-bound horror's room once it is slain (2026-12-14, asked: "a single central lantern should
+ * remain post-combat"): the fight's ring of lamps goes with the fight (systems/arenaChanges.ts), and this one stands where it was fought.
+ */
+function keptLamps(scene: THREE.Scene): (g: Game) => void {
+  const spots = worldLayout().spawns.filter((s) => s.arena && getEntity(s.entity)?.bossScript?.phases.some((p) => p.arenaChange === 'lamps'));
+  const shown = new Map<string, THREE.Group>();
+  return (g) => {
+    const ow = g.overworld;
+    for (const s of spots) {
+      const want = !!ow?.slain.has(s.id);
+      let v = shown.get(s.id);
+      if (want && !v) {
+        v = lamp();
+        v.position.set(s.arena!.x, g.world.ground(s.arena!.x, s.arena!.z), s.arena!.z);
+        scene.add(v);
+        shown.set(s.id, v);
+      } else if (!want && v) {
+        scene.remove(v);
+        v.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose());
+        shown.delete(s.id);
+      }
+    }
+  };
 }
 
 /** The void over an arena's floor and its hidden platforms (shown by name 'platforms'). */
@@ -123,6 +154,7 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
   water.name = 'flood';
   scene.add(water);
   const views = new Map<Entity, THREE.Object3D>();
+  const kept = keptLamps(scene);
 
   function sync(): void {
     const c = g.ecs.c;
@@ -171,6 +203,7 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
         const orb = v.getObjectByName('orb');
         if (orb) orb.position.y = YOG.height + 0.25 * Math.sin(time * 1.3 + id);
       }
+      kept(g);
       bolts.update(alpha, time);
       const under = new Set(engagedFights(g).filter(([, f]) => hooksOf(f).includes('hidden_platforms')).map(([, f]) => f));
       for (const f of under) {
