@@ -5,6 +5,7 @@ import { LOOKS, lookOf } from '../src/data/looks';
 import { REGIONS } from '../src/data/regions';
 import { NIGHT_DARK } from '../src/data/lifeTuning';
 import { FOG } from '../src/data/tuning';
+import { FOG_GLSL } from '../src/render/shaders/fog';
 import type { PostPass } from '../src/render/postPass';
 import { createVolumetricFog, easeFog, fogOf } from '../src/render/volumetricFog';
 
@@ -62,6 +63,22 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
     expect(FOG.start).toBeGreaterThanOrEqual(4);
     expect(FOG.full).toBeGreaterThan(FOG.start);
     expect(FOG.full).toBeLessThan(FOG.far);
+  });
+
+  it('limits the combined lantern and lamp glow without dimming the rest of the mist', () => {
+    // At Orne's altar all twelve lights can overlap the lantern along a single ray.
+    const lantern = FOG_GLSL.indexOf('vec3 halo = glowAlong(');
+    const lamps = FOG_GLSL.indexOf('halo += glowAlong(');
+    const limit = FOG_GLSL.indexOf(`light += halo / (1.0 + peak / ${FOG.glowLimit.toFixed(4)});`);
+    expect(lantern).toBeGreaterThan(0);
+    expect(lamps).toBeGreaterThan(lantern);
+    expect(limit).toBeGreaterThan(lamps);
+    expect(FOG_GLSL).not.toContain('light += halo;');
+    expect(FOG_GLSL).not.toContain('light += glowAlong(');
+
+    const shown = (peak: number) => peak / (1 + peak / FOG.glowLimit);
+    expect(shown(0.01)).toBeGreaterThan(0.009); // a faint halo keeps at least 90% of its light
+    expect(shown(12)).toBeLessThan(0.15); // even twelve white halos leave room for the scene
   });
 
   it("a roofed dungeon room takes the crypt-mist; out of doors, the region's (the hub's where there is none)", () => {

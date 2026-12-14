@@ -13,6 +13,7 @@
  */
 
 import { MIST_SIZE } from '../mistNoise';
+import { FOG } from '../../data/playTuning';
 import { LIVING } from '../../data/mistLight';
 import { SHAFT_GLSL } from './fogShaft';
 import { FOG_LANTERN_GLSL } from './fogLantern';
@@ -251,11 +252,14 @@ vec4 fogAlong(vec2 uv, float jitter) {
   float k = uLanternDecay * 2.0;
   vec3 halo = glowAlong(uCamPos, dir, len, uLanternPos, uLanternColor * uFogLantern, uLanternRange * 1.2, k, vec4(0.0), vec4(0.0));
   if (dot(halo, vec3(0.333)) > LANTERN_SHAFT_LEAST) halo *= lanternShaft(uCamPos, dir, len, uLanternRange * 1.2, k, jitter); // (round 116: cut by its own shadows, fogLantern.ts; not marched where the halo is too faint for its cut to show)
-  light += halo;
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
-    if (l.w > 0.0) light += glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, uLampAim[i], uLampPlane[i]);
+    if (l.w > 0.0) halo += glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, uLampAim[i], uLampPlane[i]);
   }
+  // These halos are added after scene tone mapping. Ease their sum toward one limit
+  // so a bank of candles keeps its colour without washing out the stone behind it.
+  float peak = max(max(halo.r, halo.g), halo.b);
+  light += halo / (1.0 + peak / ${FOG.glowLimit.toFixed(4)});
   return vec4(light, through);
 }
 `;
