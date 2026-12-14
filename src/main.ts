@@ -39,6 +39,7 @@ import { createPortalViews } from './render/portalViews';
 import { createRealmLook } from './render/realmLook';
 import { createSky } from './render/sky';
 import { createMistWakes } from './render/mistWakes';
+import { createMistCurrent } from './render/mistCurrent';
 import { createSwingTrails } from './render/swingTrails';
 import { courtAt } from './render/courtMist';
 import { createVolumetricFog, woodOf } from './render/volumetricFog';
@@ -275,6 +276,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const mist = createVolumetricFog(pipeline.post); // round 16
   const sheen = createWetSheen(game, pipeline.post); // round 113: wet ground mirrors
   const mistWakes = createMistWakes(game); // what moves through it parts it (round 83)
+  const mistCurrent = createMistCurrent(pipeline.post, game.world);
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
   const life = createWorldLife(scene, game, audio, { sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
@@ -403,6 +405,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const mind = fallen ?? game.mind.sanity;
         mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, ground: feet, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
         mistWakes.update(pipeline.post, camera.position, alpha);
+        mistCurrent(time, playerAt, !!game.overworld && !enclosed && game.overworld.region !== 'slumber_stairs');
         skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
