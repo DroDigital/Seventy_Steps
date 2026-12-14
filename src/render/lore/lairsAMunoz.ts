@@ -137,32 +137,39 @@ const boiler: ShapeFn = (p) => {
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = { mun_engine: engine, mun_bath: bath, mun_coil: coil, mun_desk: desk, mun_boiler: boiler, mun_coal: coalHeap };
 
-/** Frost grown over a wall from a heart: ferns of rime, each a stem with its barbs. */
-function frostFern(F: ReturnType<Loc['to']>, inner: number, at: number, y: number, reach: number, n: number, seed: number, top: number): void {
+/**
+ * Rime crept up a wall from its foot (2026-12-14, asked: the frost had grown as glowing snowflakes, stars of fern a metre or more across,
+ * hanging on the wall and over its openings): fronds rooted along the foot between `a` and `b`, leaning up and outward, each a stem
+ * with short barbs, thickest at the foot and the stretch's ends, where the cold pools; never past [a, b] or above `top`, and drawn in
+ * the room's faint light, as nitre and webs are, not as a light of its own. `foot(x)` is the floor under the wall at x.
+ */
+function frost(F: ReturnType<Loc['to']>, inner: number, a: number, b: number, foot: (x: number) => number, rise: number, n: number, seed: number, top: number): void {
+  if (b - a < 0.6) return;
   const parts: G[] = [];
+  const stroke = (x0: number, y0: number, x1: number, y1: number, w: number, sh: number): void => {
+    if (Math.min(x0, x1) < a || Math.max(x0, x1) > b || Math.max(y0, y1) > top - 0.2) return;
+    const g = bx(w, Math.hypot(x1 - x0, y1 - y0), 0.02, 0, 0, 0, k(RIME, sh)).rotateZ(Math.atan2(x0 - x1, y1 - y0));
+    parts.push(g.translate((x0 + x1) / 2, (y0 + y1) / 2, inner - 0.02));
+  };
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + rnd(seed, i) * 0.5;
-    const len = reach * (0.45 + 0.55 * rnd(seed, i + 40));
-    const [dx, dy] = [Math.cos(a), Math.sin(a)];
-    const shade = 0.28 + 0.3 * rnd(seed, i + 80);
-    const stroke = (x0: number, y0: number, x1: number, y1: number, w: number, sh: number): void => {
-      const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2];
-      if (my < 0.25 || my > top - 0.2) return;
-      const g = bx(w, Math.hypot(x1 - x0, y1 - y0), 0.02, 0, 0, 0, k(RIME, sh)).rotateZ(Math.atan2(x0 - x1, y1 - y0));
-      parts.push(g.translate(mx, my, inner - 0.02));
-    };
-    stroke(at + dx * 0.3, y + dy * 0.3, at + dx * len, y + dy * len * 0.7, 0.09, shade);
-    for (let j = 1; j < 6; j++) {
-      const t = j / 6;
-      const [bx0, by0] = [at + dx * len * t, y + dy * len * 0.7 * t];
-      for (const e of [-1, 1]) {
-        const b = a + e * 0.9;
-        const bl = len * 0.22 * (1 - t * 0.6);
-        stroke(bx0, by0, bx0 + Math.cos(b) * bl, by0 + Math.sin(b) * bl * 0.7, 0.05, shade * 0.8);
-      }
+    const t = (i + 0.5 * rnd(seed, i + 120)) / n;
+    const x = a + (b - a) * t;
+    const edge = Math.min(t, 1 - t) * 2; // 0 at the stretch's ends, 1 at its middle
+    const len = rise * (0.35 + 0.45 * rnd(seed, i + 40)) * (1.25 - 0.5 * edge);
+    const lean = (t - 0.5) * 1.1 + (rnd(seed, i) - 0.5) * 0.6; // fanning out from the middle, as frost does from a cold floor
+    const [dx, dy] = [Math.sin(lean), Math.cos(lean)];
+    const shade = 0.3 + 0.18 * rnd(seed, i + 80);
+    const y = foot(x) + 0.05;
+    stroke(x, y, x + dx * len, y + dy * len, 0.06, shade);
+    for (let j = 1; j < 5; j++) {
+      const f = j / 5;
+      const bl = len * 0.18 * (1 - f * 0.7);
+      const [sx, sy] = [x + dx * len * f, y + dy * len * f];
+      const side = j % 2 ? 1 : -1; // barbs alternate, as a frond's do
+      stroke(sx, sy, sx + Math.sin(lean + side * 0.7) * bl, sy + Math.cos(lean + side * 0.7) * bl, 0.035, shade * 0.85);
     }
   }
-  if (parts.length) F('shine', merged(parts));
+  if (parts.length) F('faint', merged(parts));
 }
 
 /** The cold room: the plant across the far wall under its bloom of frost, the mains overhead, censers, the bath, and the trail to the desk. */
@@ -170,10 +177,11 @@ const cold: RoomOwnFn = (x) => {
   const L = loc(x);
   const far = L.to('far');
   const iron = k(IRON, 1.2);
-  frostFern(far, L.inner, 0, 3.0, 11, 22, 3.1, L.H); // the bloom the plant stands against
-  frostFern(far, L.inner, -15, 2.6, 5, 11, 5.7, L.H);
-  frostFern(far, L.inner, 15, 3.2, 5, 11, 9.3, L.H);
-  for (const s of ['right', 'left'] as const) frostFern(L.to(s), L.inner, 14, 3.0, 5.5, 12, s === 'right' ? 12.1 : 15.4, L.H);
+  const flat = (): number => 0;
+  frost(far, L.inner, -11, 11, flat, 3.6, 30, 3.1, L.H); // the rime the plant stands in
+  frost(far, L.inner, -20, -10, flat, 2.2, 10, 5.7, L.H);
+  frost(far, L.inner, 10, 20, flat, 2.4, 10, 9.3, L.H);
+  for (const s of ['right', 'left'] as const) frost(L.to(s), L.inner, 8.5, 19.5, flat, 2.6, 12, s === 'right' ? 12.1 : 15.4, L.H);
   // the ammonia mains: two under the roof the length of the room, joined over the plant, white with rime and hung with ice
   for (const u of [-9, 9]) {
     L.add('wall', lying(0.2, L.inner * 2 - 2, u, L.H - 0.55, 0, mix(iron, RIME, 0.3), 'z', 10));
@@ -257,7 +265,7 @@ const plant: RoomOwnFn = (x) => {
 const landing: RoomOwnFn = (x) => {
   const L = loc(x);
   for (const w of spans(L)) {
-    frostFern(w.F, w.z, (w.a + w.b) / 2, 2.6, Math.min(2.6, (w.b - w.a) / 2), 9, w.a * 2.7 + 1, L.H);
+    frost(w.F, w.z, w.a, w.b, () => 0, 1.8, Math.max(4, Math.round((w.b - w.a) * 1.4)), w.a * 2.7 + 1, L.H);
     if (w.b - w.a > 4) w.F('cloth', hanging((w.a + w.b) / 2 + 1.2, w.z, L.H, 1.6, HANGING, w.a * 4));
   }
   L.add('trim', blot(1.6, 0, 0.03, 0, k(RIME, 0.45), 8.8, true, 0.35, 1.1, 1));
@@ -381,7 +389,7 @@ const backHall: RoomOwnFn = (x) => {
       w.F.mov('trim', { pivot: [bxx, 3.35, w.z - 0.2], axis: [0, 0, 1], swing: 0.06 + 0.04 * (i % 3), rate: 2.2 + 0.4 * i, phase: i }, lathe([[0.02, 0], [0.09, 0.02], [0.07, 0.1], [0.02, 0.14]], bxx, 3.12, w.z - 0.2, BRASS, 8));
     }
   }
-  for (const s0 of ws) frostFern(s0.F, s0.z, (s0.a + s0.b) / 2, 4.2, 1.2, 5, s0.a * 3.3, L.H);
+  for (const s0 of ws) frost(s0.F, s0.z, s0.a, s0.b, () => 0, 1.2, 6, s0.a * 3.3, L.H);
   L.add('trim', blot(0.7, 0.3, L.H - 0.03, 0.4, AMMONIA, 1.4, false, 0.4), blot(0.5, 0.3, 0.03, 0.5, k(AMMONIA, 0.5), 1.9, true, 0.4));
 };
 
@@ -393,7 +401,7 @@ const coldStair = (seed: number): RoomOwnFn => (x) => {
     const top = sgn * (x.r.rise > 0 ? 1 : -1); // which end of the frame's run is the stair's head
     for (let i = 0; i < 4; i++) {
       const at = top * (6.5 - i * 2.2);
-      frostFern(w.F, w.z, at, stairAt(L, at * sgn) + 2.6 + 0.3 * i, 1.6 - 0.3 * i, 7 - i, seed + i * 3 + w.side.length, L.H);
+      frost(w.F, w.z, at - 1.1, at + 1.1, (u) => stairAt(L, u * sgn), 2.2 - 0.4 * i, 7 - i, seed + i * 3 + w.side.length, L.H);
     }
     w.F('trim', tube([-7.5, stairAt(L, -7.5 * sgn) + 1.0, w.z - 0.1], [7.5, stairAt(L, 7.5 * sgn) + 1.0, w.z - 0.1], 0.035, k(MAHOGANY, 1.1), 6));
   }

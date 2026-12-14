@@ -83,8 +83,14 @@ export function movementSystem(g: Game, dt: number): void {
     const landing = x === tr.pos.x && z === tr.pos.z ? floor : g.world.ground(tr.pos.x, tr.pos.z);
     tr.pos.y = jumped ? landing : fallStep(g, id, wasY, tr.pos, dt, landing); // ...and falls to the floor below (drops.ts)
   }
-  separate(g);
   const rider = transform.get(g.player.id)!;
+  const { x, z } = rider.pos;
+  separate(g);
+  // A creature can press the investigator back into a wall after the movement pass.
+  const playerBody = body.get(g.player.id);
+  if (playerBody && (x !== rider.pos.x || z !== rider.pos.z) && !g.player.falling && !g.player.mount.active) {
+    resolveCapsule(g.world, rider.pos, playerBody.radius, playerBody.height, !!g.overworld);
+  }
   if (g.player.mount.active && !(g.player.gatePass && portalVeil(g)) && !footprintClear(g, rider.pos, rider.yaw)) dismissMount(g); // the veil's walk may clip the gate; the far side is checked as any other step
 }
 

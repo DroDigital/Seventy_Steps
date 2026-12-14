@@ -5,10 +5,11 @@
  * dungeon and its place in it, so two rooms of one stone side by side are built differently: pilasters, a blind arcade, string courses,
  * raised panels, a wainscot, deep buttresses, niches, close ribs or a wall half fallen; posts, a wainscot of boards, braced or banded
  * timber; and on the bare kits a damp line, patched stone or shoring. And each room's floor, roof and pillars are a shade of their own (`roomShade`; not its walls, which meet another room's flush at a corner). All of it is
- * relief laid on the wall's two faces (the wall and its collider are unchanged). Render only (geometry by the slab builders it is given).
+ * relief laid within the collision allowance on the two wall faces (DUNGEON.relief; a hall's mirror frame, hallWalls.ts, ends 3 cm past it). Render only (geometry by the slab builders it is given).
  */
 
 import type * as THREE from 'three';
+import { DUNGEON } from '../data/tuning';
 import { hash2 } from '../core/rng';
 import type { Rgb } from './palette';
 
@@ -109,7 +110,7 @@ export function motifPieces(m: WallMotif, k: MotifKit): THREE.BufferGeometry[] {
       out.push(slab(len, T + 0.12, 1.1, y0 + 0.55, 0, 0.72), slab(len, T + 0.24, 0.12, y0 + 1.16, 0, 0.9));
       break;
     case 'buttress': // few, deep, stepped
-      every(6, (t) => out.push(slab(0.9, T + 0.7, h * 0.45, y0 + h * 0.225, t, 0.88), slab(0.75, T + 0.42, h * 0.4, y0 + h * 0.65, t, 0.9)));
+      every(6, (t) => out.push(slab(0.9, T + 2 * DUNGEON.relief, h * 0.45, y0 + h * 0.225, t, 0.88), slab(0.75, T + 0.26, h * 0.4, y0 + h * 0.65, t, 0.9)));
       break;
     case 'niches': // a framed niche, its back dark
       if (k.cut) break; // (2026-12-12: a cut wall's niches are framed face by face where they stand, siteMeshes.ts)

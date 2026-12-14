@@ -32,6 +32,7 @@ export interface BoxPart {
   solid: boolean;
   fall?: boolean; // the investigator falls through; foes are still stopped
   room: number; // the room it belongs to (its kit decides its look; round 13)
+  finish?: 'ruin' | 'flush'; // undressed faces, either broken at the top or flush with a corridor lane
   outer?: Dir; // a wall with nothing beyond it on this side: the dungeon's outside face
   tone?: Tone; // an inlay's stone or cloth (roomStyle.ts; round 32)
 }
@@ -60,10 +61,16 @@ export interface DungeonParts {
 
 const dropped = (p: Part): { fall: true } | Record<string, never> => (p.fall ? { fall: true } : {});
 
-export const partCollider = (p: Part): Collider =>
-  p.shape === 'box'
-    ? { kind: 'box', min: p.min, max: p.max, ...dropped(p) }
-    : { kind: 'cylinder', x: p.x, z: p.z, radius: p.radius, y0: p.y0, y1: p.y1, ...dropped(p) };
+export function partCollider(p: Part): Collider {
+  if (p.shape === 'cyl') return { kind: 'cylinder', x: p.x, z: p.z, radius: p.radius, y0: p.y0, y1: p.y1, ...dropped(p) };
+  const { min, max } = p;
+  // Extend the dressed faces only. The ends still stop exactly at the doorway.
+  const [w, d] = [max.x - min.x, max.z - min.z];
+  if (p.finish || p.look !== 'wall' || max.y - min.y < 2 || Math.max(w, d) < 2) return { kind: 'box', min, max, ...dropped(p) };
+  const dx = w < d ? DUNGEON.relief : 0;
+  const dz = d <= w ? DUNGEON.relief : 0;
+  return { kind: 'box', min: { ...min, x: min.x - dx, z: min.z - dz }, max: { ...max, x: max.x + dx, z: max.z + dz }, ...dropped(p) };
+}
 
 /** An axis-aligned box over a room-local rectangle (u across the axis, v along it). */
 function local(r: RoomLayout, u0: number, u1: number, v0: number, v1: number, y0: number, y1: number, look: Look, solid: boolean): BoxPart {
@@ -233,8 +240,16 @@ export function dungeonParts(d: DungeonLayout): DungeonParts {
   const pieces: HiddenPieceDef[] = [];
   for (const r of d.rooms) roomParts(d, r, parts, pieces, `${d.def.name}: ${r.def.id}`);
   for (const r of d.rooms) ceiling(d, r, parts);
+  // Keep the full lane beside moving obstacles: a corridor's internal blocks are
+  // flush here, and its boundary walls and jambs are made flush by wallParts.
+  for (const p of parts) {
+    if (p.shape === 'box' && p.look === 'wall' && d.rooms[p.room].def.kind === 'corridor') p.finish = 'flush';
+  }
   wallParts(d, parts, pieces);
   moundBands(d, parts);
+  for (const p of parts) {
+    if (p.shape === 'box' && p.look === 'wall' && p.max.y - p.min.y > 3 && kitOfRoom(d, d.rooms[p.room]).roof === 'open') p.finish = 'ruin';
+  }
   return { parts, pieces };
 }
 

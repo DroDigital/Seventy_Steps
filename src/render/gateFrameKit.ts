@@ -15,7 +15,7 @@ import type { TextureKind } from './textures';
 /** The veil's opening a frame keeps clear: half its breadth and its height. */
 export const OPENING = { half: 1.65, height: 3.8 } as const;
 
-/** A frame's geometry by texture, and how much each glows of itself (a glyph, a fungus, an eye: 1; the stone: a little, so it reads in the dark). */
+/** A frame's geometry by texture, and how much each glows of itself (a glyph, a fungus, an eye: faintly; the stone: a little, so it reads in the dark). */
 export interface FramePiece {
   texture: TextureKind;
   emissive: number;
@@ -36,7 +36,7 @@ export class Frame {
 
   /** The glowing parts (glyphs, eyes, fungus): drawn with the frame's own light. */
   glow(geo: THREE.BufferGeometry | readonly THREE.BufferGeometry[]): this {
-    return this.add('stone', geo, 1);
+    return this.add('stone', geo, 0.18);
   }
 
   pieces(): FramePiece[] {

@@ -184,6 +184,7 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const rng = createRng(seed * 17 + 3);
     for (const { x, z, nx, nz, lo, hi, deep } of cut.spots) {
       const piece = (l: number, proud: number, hh: number, y: number, dt: number, tone: number): THREE.BufferGeometry => { // a stone `l` along the face, from 2 cm behind the recess's back to `proud` of the face
+        if (m === 'bare') proud = 0.015; // keep the reveal clear of the lane and just ahead of the plaster
         const [t, a] = [deep + proud + 0.02, (proud - deep - 0.02) / 2];
         const [px, pz] = [x + nx * a + (nz !== 0 ? dt : 0), z + nz * a + (nz !== 0 ? 0 : dt)];
         return tint(worldUv(box(nz !== 0 ? l : t, hh, nz !== 0 ? t : l, px, y, pz, c), at), scaleRgb(c, 1 - (1 - tone) * 1.8));
@@ -295,12 +296,17 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
     case 'ceiling':
       return [{ kind: kit.roof === 'beams' ? 'wood' : 'wall', geo: worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.6), 2), at, kit.roof === 'beams' ? 4 : 2) }];
     case 'wall':
-      if (kit.roof === 'open' && h > 3) return [
+      if (p.finish === 'ruin') return [
         { kind: 'wall', geo: ruinWall(p.min, p.max, c, at) },
         ...wallDetail(p.min, { ...p.max, y: p.min.y + Math.min(h, 3.4) }, c, { ...kit, trim: 'none' }, at, ctx, placed, walls, undefined, hang as BoxPart),
       ];
       {
+        // Recesses still fit inside a flush corridor wall. Only projecting trim goes.
         const niched = nichedWall(p.min, p.max, c, kit, ctx, motif);
+        if (p.finish === 'flush') {
+          motif = 'bare';
+          kit = { ...kit, trim: 'none' };
+        }
         return [{ kind: 'wall', geo: worldUv(niched?.geo ?? box(w, h, d, x, y, z, c, 1), at) }, ...wallDetail(p.min, p.max, c, kit, at, ctx, placed, walls, motif, hang as BoxPart, niched ?? undefined)];
       }
     default:

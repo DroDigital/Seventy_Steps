@@ -2,7 +2,7 @@
  * The shapes of the secret passages (round 61, asked: "enhance the visual design of secret passages"; render/hiddenViews.ts moves them).
  * A hidden doorway was three plain blocks banded with the same glowing stripe every half metre, and a slab of plain wall; a hidden
  * bridge a single plank of the same. Now a doorway is a framed door of cut stone: a plinth and a capital to each jamb, a lintel with a
- * cornice and a keystone, runes carved down the jambs and an eye on the keystone, on both faces of the wall; the wall that fills it is
+ * cornice and a keystone, an eye on the keystone, on both faces of the wall; the wall that fills it is
  * a slab that carries, once the mind is ready for it, a faint outline of the door and the same eye; and a bridge is a row of
  * slabs, each edged with light and set with a rune, that rise across the gap one after another. All in a frame of their own: u along
  * the wall (or the bridge), v through it, y up from the floor. Render only: geometry.
@@ -40,7 +40,7 @@ export function rune(kind: number, u: number, y: number, s: number, face: number
 
 export interface DoorKit {
   stone: THREE.BufferGeometry; // the frame
-  glow: THREE.BufferGeometry; // its runes, its eye and the line across its lintel
+  glow: THREE.BufferGeometry; // the keystone on both faces
   slab: THREE.BufferGeometry; // the plug of wall that fills the opening, from a little below the floor to the lintel
   slabGlow: THREE.BufferGeometry; // an outline of the door and its eye, on the slab's faces: the passage awake but shut
   width: number; // the opening
@@ -50,7 +50,7 @@ export interface DoorKit {
 /** A hidden doorway. `sealed` (Kadath's door, shut on the seals): the slab is cut stone, not wall. */
 export function doorKit(p: HiddenPieceDef): DoorKit {
   const { width: D, height: H, thick: T } = p.door!;
-  const glow = ANOMALY[p.glow];
+  const glow = ANOMALY[p.glow]; // the keystone's light: its brightness, not a grey hue, keeps it quiet (passageViews)
   const [W2, TF] = [D / 2, T + 0.14];
   const edge = W2 + 0.17; // a jamb's middle
   const stone: THREE.BufferGeometry[] = [];
@@ -66,12 +66,7 @@ export function doorKit(p: HiddenPieceDef): DoorKit {
   const carved: THREE.BufferGeometry[] = [];
   for (const side of [-1, 1]) {
     const face = side * (TF / 2 + 0.01); // both faces of the wall
-    for (const s of [-1, 1]) {
-      const n = Math.max(3, Math.round(H / 0.6)); // runes down each jamb, of kinds that run through the four
-      for (let i = 0; i < n; i++) carved.push(...rune(i + (s > 0 ? 1 : 0), s * edge, 0.62 + (i * (H - 1.0)) / Math.max(1, n - 1), 0.2, face, glow));
-    }
-    carved.push(line(0, H + 0.1, D + 0.6, 0.04, face, glow)); // a line across the lintel,
-    carved.push(...rune(3, 0, H + 0.12, 0.34, face + side * 0.05, glow)); // and the eye on the keystone
+    carved.push(...rune(3, 0, H + 0.12, 0.34, face + side * 0.05, glow)); // the eye on the keystone
   }
   const slabStone = p.seal?.look === 'sealed' ? STONE : WALL;
   const slabParts: THREE.BufferGeometry[] = [
@@ -105,7 +100,7 @@ export interface BridgeSegment {
 /** A hidden bridge as a row of slabs from brink to brink, each edged with light and, every other one, set with a rune. */
 export function bridgeKit(p: HiddenPieceDef): BridgeSegment[] {
   const { half, width } = p.bridge!;
-  const glow = ANOMALY[p.glow];
+  const glow = ANOMALY[p.glow]; // the edges show where to step: kept in their own light
   const n = Math.max(6, Math.round((half * 2) / 0.9));
   const len = (half * 2) / n;
   return Array.from({ length: n }, (_, i): BridgeSegment => {

@@ -9,7 +9,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Prop } from '../world/props';
 import { fireSpot } from './fireSpot';
 import { box, tileUv, tint } from './meshKit';
-import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { glowOf } from './workKit';
+import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Piece } from './propShapes';
 import { hornTree } from './setShapesRite';
 
@@ -55,7 +56,7 @@ export function towerSpire(p: Prop): Piece[] {
   const collarHi = tint(tileUv(new THREE.CylinderGeometry(r * 0.76, r * 0.8, H * 0.04, 4).rotateY(Math.PI / 4).translate(0, H * 0.42, 0), r * 4, 0.5), stone(p, 1.1));
   const cornice = tint(tileUv(new THREE.CylinderGeometry(r * 0.42, r * 0.36, H * 0.035, 4).rotateY(Math.PI / 4).translate(0, H * 0.895, 0), r * 2, 0.4), stone(p, 1.14));
   const point = tint(new THREE.ConeGeometry(r * 0.38, H * 0.11, 4).rotateY(Math.PI / 4).translate(0, H * 0.955, 0), stone(p, 1.18));
-  const glow = scaleRgb(mixRgb(ANOMALY[p.set?.glow ?? 'purple'], BASE.charcoal, 0.22), 0.88);
+  const glow = scaleRgb(mixRgb(glowOf(p), BASE.charcoal, 0.22), 0.88);
   const faceR = r * 0.76 * Math.SQRT1_2 + 0.05;
   const slits: THREE.BufferGeometry[] = [];
   for (let k = 0; k < 4; k++) {

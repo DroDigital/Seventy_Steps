@@ -22,30 +22,21 @@ const rnd = (seed: number, i: number): number => {
 };
 /** A tiled block: `w` along the wall, `h` high, `d` thick, its middle at (x, y, z). */
 const block = (w: number, h: number, d: number, x: number, y: number, z: number, c: Rgb): THREE.BufferGeometry => tileUv(box(w, h, d, x, y, z, c, Math.max(1.8, Math.max(w, h, d) / 6)), Math.max(w, d), h); // (its faces in cells 1.8 m wide at the least, and six across at the most: a wall of twenty metres is not cut into a thousand)
-/** A line of light along the crown of a wall, on both its faces. */
-const crown = (p: Prop, y: number, thick: number): THREE.BufferGeometry => merged([-1, 1].map((s) => box(p.w * 1.9, 0.07, 0.06, 0, y, s * (thick / 2 + 0.03), glowOf(p))));
 
 /** Ashlar: a plinth, a body in courses, a string course and a parapet of merlons. */
 export function ashlar(p: Prop): Piece[] {
   const [L, T, H, c] = [p.w * 2, p.d * 2, p.h, stone(p)];
   const parts = [block(L, H * 0.14, T * 1.1, 0, H * 0.07, 0, stone(p, 0.78)), block(L, H * 0.76, T, 0, H * 0.14 + H * 0.38, 0, c), block(L, 0.2, T * 1.07, 0, H * 0.5, 0, stone(p, 1.12)), block(L, 0.3, T * 1.08, 0, H * 0.9, 0, stone(p, 1.1))];
   for (let x = -L / 2 + 0.7; x < L / 2 - 0.3; x += 1.55) parts.push(block(0.85, H * 0.12, T * 0.8, x, H * 0.9 + 0.15 + H * 0.06, 0, stone(p, 0.95))); // the merlons
-  const out: Piece[] = [{ mat: 'stone', geo: merged(parts) }];
-  if (p.set?.glow) out.push({ mat: 'glow', geo: crown(p, H * 0.62, T) });
-  return out;
+  return [{ mat: 'stone', geo: merged(parts) }];
 }
 
 /** The dam: a battered embankment in three steps, ribbed with buttresses, a cap on the top. */
 export function dam(p: Prop): Piece[] {
   const [L, T, H, c] = [p.w * 2, p.d * 2, p.h, stone(p, 0.95)];
-  const parts = [block(L, H * 0.4, T * 1.3, 0, H * 0.2, 0, stone(p, 0.8)), block(L, H * 0.35, T * 1.12, 0, H * 0.4 + H * 0.175, 0, c), block(L, H * 0.25, T * 0.96, 0, H * 0.75 + H * 0.125, 0, stone(p, 1.05)), block(L, 0.22, T * 1.04, 0, H + 0.05, 0, stone(p, 1.15))];
-  for (let x = -L / 2 + 1.1; x < L / 2; x += 2.3) parts.push(block(0.5, H * 0.92, T * 0.35, x, H * 0.46, T * 0.62, stone(p, 0.85))); // the ribs on the face that is seen from within
-  const out: Piece[] = [{ mat: 'stone', geo: merged(parts) }];
-  if (p.set?.glow) {
-    const cracks = [0, 1, 2].map((i) => box(0.06, H * (0.3 + 0.4 * rnd(p.seed, i)), 0.06, (rnd(p.seed, i + 4) - 0.5) * L * 0.8, H * 0.55, -T * 0.62, glowOf(p)));
-    out.push({ mat: 'glow', geo: merged(cracks) });
-  }
-  return out;
+  const parts = [block(L, H * 0.4, T * 1.24, 0, H * 0.2, 0, stone(p, 0.8)), block(L, H * 0.35, T * 1.12, 0, H * 0.4 + H * 0.175, 0, c), block(L, H * 0.25, T * 0.96, 0, H * 0.75 + H * 0.125, 0, stone(p, 1.05)), block(L, 0.22, T * 1.04, 0, H + 0.05, 0, stone(p, 1.15))];
+  for (let x = -L / 2 + 1.1; x < L / 2; x += 2.3) parts.push(block(0.5, H * 0.92, T * 0.35, x, H * 0.46, T * 0.475, stone(p, 0.85))); // the ribs on the face that is seen from within
+  return [{ mat: 'stone', geo: merged(parts) }];
 }
 
 /** A cliff: tilted blocks of rock side by side at different heights, scree at the foot. */
@@ -98,57 +89,51 @@ export function hedge(p: Prop): Piece[] {
   return [{ mat: 'leaf', geo: merged(parts) }, { mat: 'stone', geo: block(L, 0.4, T * 1.1, 0, 0.2, 0, stone(p, 0.7)) }];
 }
 
-/** R'lyeh's masonry: slabs leaning against one another, a slime of the sea on their feet, a carved line that burns. */
+/** R'lyeh's masonry: slabs leaning against one another, a slime of the sea on their feet. */
 export function slabs(p: Prop): Piece[] {
   const [L, T, H] = [p.w * 2, p.d * 2, p.h];
   const c = mixRgb(scaleRgb(BASE.seaGrey, 1.2), [0.3, 0.5, 0.4], 0.5);
   const n = Math.max(2, Math.round(L / 2.4));
   const parts: THREE.BufferGeometry[] = [];
-  const glow: THREE.BufferGeometry[] = [];
   for (let i = 0; i < n; i++) {
     const x = -L / 2 + (i + 0.5) * (L / n);
     const lean = (rnd(p.seed, i) - 0.5) * 0.16;
     parts.push(block(L / n * 1.14, H * (0.82 + 0.18 * rnd(p.seed, i + 3)), T * 0.95, x, H * 0.45, 0, scaleRgb(c, 0.85 + 0.3 * rnd(p.seed, i + 7))).rotateZ(lean));
     parts.push(box(L / n * 1.16, H * 0.14, T * 1.02, x, H * 0.07, 0, mixRgb(c, [0.1, 0.25, 0.2], 0.6)));
-    glow.push(box(L / n * 0.7, 0.07, 0.07, x, H * (0.45 + 0.2 * rnd(p.seed, i + 11)), T / 2 + 0.04, glowOf(p)).rotateZ(lean));
   }
-  return [{ mat: 'stone', geo: merged(parts) }, { mat: 'glow', geo: merged(glow) }];
+  return [{ mat: 'stone', geo: merged(parts) }];
 }
 
-/** Crystal: tall four-sided prisms, a glow in their faces. */
+/** Crystal: tall four-sided prisms, tinted by the surrounding stone. */
 export function crystal(p: Prop): Piece[] {
   const [L, T, H] = [p.w * 2, p.d * 2, p.h];
-  const c = scaleRgb(mixRgb(BASE.seaGrey, glowOf(p), 0.3), 1.5);
+  const c = scaleRgb(mixRgb(BASE.seaGrey, glowOf(p), 0.12), 1.5);
   const n = Math.max(3, Math.round(L / 1.4));
   const prisms: THREE.BufferGeometry[] = [block(L, H * 0.22, T, 0, H * 0.11, 0, scaleRgb(c, 0.7))];
-  const veins: THREE.BufferGeometry[] = [];
   for (let i = 0; i < n; i++) {
     const [x, h, r] = [-L / 2 + (i + 0.5) * (L / n), H * (0.6 + 0.4 * rnd(p.seed, i)), T * 0.5];
     prisms.push(tint(tileUv(new THREE.CylinderGeometry(r * 0.35, r, h, 4).rotateY(Math.PI / 4).translate(x, h / 2, 0), 1, h), scaleRgb(c, 0.8 + 0.5 * rnd(p.seed, i + 5))).rotateZ((rnd(p.seed, i + 2) - 0.5) * 0.12));
-    veins.push(box(0.08, h * 0.7, 0.08, x, h * 0.5, r * 0.5, glowOf(p)));
   }
-  return [{ mat: 'stone', geo: merged(prisms) }, { mat: 'glow', geo: merged(veins) }];
+  return [{ mat: 'stone', geo: merged(prisms) }];
 }
 
-/** A ziggurat's terraces: stepped blocks narrowing as they climb, a line of light on each step. */
+/** A ziggurat's terraces: stepped blocks narrowing as they climb. */
 export function terrace(p: Prop): Piece[] {
   const [L, T, H, c] = [p.w * 2, p.d * 2, p.h, stone(p, 0.9)];
   const parts: THREE.BufferGeometry[] = [];
-  const glow: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 4; i++) {
     const [k, h] = [1 - i * 0.12, H / 4];
     parts.push(block(L, h, T * k, 0, h * (i + 0.5), 0, scaleRgb(c, 0.8 + 0.08 * i)));
-    glow.push(box(L * 0.92, 0.06, 0.06, 0, h * (i + 1) - 0.1, T * k / 2 + 0.03, glowOf(p)));
   }
-  return [{ mat: 'stone', geo: merged(parts) }, { mat: 'glow', geo: merged(glow) }];
+  return [{ mat: 'stone', geo: merged(parts) }];
 }
 
-/** A river's kerb (round 68): fitted blocks from the bed up, a coping stone that overhangs both faces, and a faint line of light under it. */
+/** A river's kerb (round 68): fitted blocks from the bed up with an overhanging coping stone. */
 export function kerb(p: Prop): Piece[] {
   const [L, T, H, D] = [p.w * 2, p.d * 2, p.h, p.set?.drop ?? 0];
   const parts = [block(L, D + H * 0.78, T, 0, (H * 0.78 - D) / 2, 0, stone(p, 0.9)), block(L, H * 0.22, T * 1.22, 0, H * 0.89, 0, stone(p, 1.15))];
   for (let x = -L / 2 + 1.5; x < L / 2; x += 3) parts.push(block(0.12, H * 0.78 + D * 0.15, T * 1.02, x, H * 0.39 - D * 0.07, 0, stone(p, 0.7))); // the joints between the blocks, cut deep
-  return [{ mat: 'stone', geo: merged(parts) }, { mat: 'glow', geo: crown(p, H * 0.76, T * 1.02) }];
+  return [{ mat: 'stone', geo: merged(parts) }];
 }
 
 /** The dam with a spillway cut in it (round 68): the embankment, a dark trough across its crest and, down the outer face (−z), a dark chute that follows its steps. Dust pours down it (render/spillFx.ts). */
@@ -156,7 +141,7 @@ export function spill(p: Prop): Piece[] {
   const [L, T, H] = [p.w * 2, p.d * 2, p.h];
   const [slot, wet] = [Math.max(2, L - 1.6), scaleRgb(BASE.charcoal, 0.8)];
   const chute: THREE.BufferGeometry[] = [box(slot, 0.16, T * 1.06, 0, H + 0.13, 0, wet)]; // the trough over the crest
-  for (const [y0, y1, out] of [[0, 0.4, 0.65], [0.4, 0.75, 0.56], [0.75, 1, 0.48]] as const) chute.push(box(slot, H * (y1 - y0) + 0.04, 0.14, 0, H * ((y0 + y1) / 2), -(T * out + 0.07), wet)); // down the steps, each a little proud of its face
+  for (const [y0, y1, out] of [[0, 0.4, 0.62], [0.4, 0.75, 0.56], [0.75, 1, 0.48]] as const) chute.push(box(slot, H * (y1 - y0) + 0.04, 0.14, 0, H * ((y0 + y1) / 2), -Math.min(T * out + 0.02, T * 0.65 - 0.075), wet)); // down the steps, each a little proud of its face, but never past the wall's collider (props.ts WALL_FOOT: 0.65 T each side)
   for (const s of [-1, 1]) chute.push(block(0.5, H + 0.3, T * 1.3, s * (slot / 2 + 0.25), H / 2 + 0.1, 0, stone(p, 1.2))); // the stone cheeks on either hand
   return [...dam(p), { mat: 'stone', geo: merged(chute) }];
 }
