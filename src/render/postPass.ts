@@ -1,6 +1,8 @@
 /** The single fullscreen post pass: material, fullscreen triangle, per-frame uniform update. Round 16: it reads the scene's depth for the volumetric fog (shaders/fog.ts, volumetricFog.ts). */
 
 import * as THREE from 'three';
+import { mistNoise } from './mistNoise';
+import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
@@ -18,6 +20,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
   return {
     tScene: { value: source },
     tDepth: { value: depth },
+    tMist: { value: mistNoise() },
+    tFlow: { value: flowTexture() },
+    uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
@@ -50,6 +55,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
     uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },
     uTime: { value: 0 },
@@ -84,7 +90,8 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLightDir: w.uLightDir,
     uLightColor: w.uLightColor,
     uAmbient: w.uAmbient,
-    uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.radius) },
+    uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.wide) },
+    tBloom: { value: null as THREE.Texture | null }, // what shines, gathered over several scales (render/bloom.ts; the pipeline sets it)
     uVig: { value: LIGHTING.vignette },
     uQuantize: { value: 0 },
     uDither: { value: 0 },
@@ -131,6 +138,7 @@ export function updatePostUniforms(post: PostPass, fx: FxParams, time: number, r
   u.uShock.value.set(fx.shock, fx.shockAt);
   u.uIsolate.value = fx.isolate ? 1 : 0;
   u.uDesat.value = fx.desaturate;
+  worldUniforms.uGradeShare.value = fx.isolate ? fx.desaturate : 0; // what a lamp's light is written proof against (shaders/lightKeep.ts)
   u.uAnomalyProximity.value = fx.anomalyProximity;
   u.uAnomalyStress.value = fx.anomalyStress;
   u.uQuantize.value = fx.quantize ? 1 : 0;

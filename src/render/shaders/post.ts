@@ -11,6 +11,7 @@ import { FOG_GLSL } from './fog';
 import { CONTACT_GLSL } from './contact';
 import { LIGHTING_GLSL } from './lighting';
 import { WET_REFLECT_GLSL } from './wetReflect';
+import { TONE_GLSL } from './tone';
 
 export const POST_VERT = /* glsl */ `
 void main() {
@@ -49,6 +50,7 @@ uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
 uniform vec3 uPalette[PALETTE_SIZE];
+${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
 ${CONTACT_GLSL}
@@ -223,15 +225,16 @@ void main() {
 
   vec4 centre = texture(tScene, uv);
   if (centre.a < 0.5) {
-    gl_FragColor = vec4(pow(plunge(centre.rgb, uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
+    gl_FragColor = vec4(pow(plunge(toneMap(centre.rgb), uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
     return;
   }
   bool person = centre.a < 0.9; // marked 0.75; the Colour's own mark (0.31) was dealt with above
-  vec3 a = texture(tScene, uv + split).rgb;
-  vec3 b = centre.rgb;
-  vec3 e = texture(tScene, uv - split).rgb;
+  // 2026-12-12: the scene holds more than white (render/pipeline.ts); each sample is brought within it, its hue kept (shaders/tone.ts), before anything else reads it
+  vec3 a = toneMap(texture(tScene, uv + split).rgb);
+  vec3 b = toneMap(centre.rgb);
+  vec3 e = toneMap(texture(tScene, uv - split).rgb);
   if (ghostK > 0.002) {
-    vec3 gh = texture(tScene, uv + ghostAt).rgb; // the second picture
+    vec3 gh = toneMap(texture(tScene, uv + ghostAt).rgb); // the second picture
     a = mix(a, gh, ghostK);
     b = mix(b, gh, ghostK);
     e = mix(e, gh, ghostK);
@@ -239,7 +242,7 @@ void main() {
   float soft = uBlur * edgeOf(uv); // the edges of sight lose their focus
   if (soft > 0.05) {
     vec2 o = vec2(soft) / uRes;
-    vec3 s = 0.25 * (texture(tScene, uv + vec2(o.x, 0.0)).rgb + texture(tScene, uv - vec2(o.x, 0.0)).rgb + texture(tScene, uv + vec2(0.0, o.y)).rgb + texture(tScene, uv - vec2(0.0, o.y)).rgb);
+    vec3 s = 0.25 * (toneMap(texture(tScene, uv + vec2(o.x, 0.0)).rgb) + toneMap(texture(tScene, uv - vec2(o.x, 0.0)).rgb) + toneMap(texture(tScene, uv + vec2(0.0, o.y)).rgb) + toneMap(texture(tScene, uv - vec2(0.0, o.y)).rgb));
     float k = min(1.0, soft);
     b = mix(b, s, k * 0.7);
     a = mix(a, b, k);
@@ -251,7 +254,10 @@ void main() {
     b = isolate(b, share);
     e = isolate(e, share);
   }
-  vec4 fog = fogAlong(uv, bayer4(cell) + 0.5); // the mist between the lens and the scene (round 16)
+  // Interleaved gradient noise decouples outdoor ray samples from the
+  // palette's 4x4 grid. No frame seed, so a still camera stays stable.
+  float fogJitter = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
+  vec4 fog = fogAlong(uv, uFogAir.w > 0.0 ? fogJitter : bayer4(cell) + 0.5);
   float crease = mix(contactAo(uv, bayer4(cell) + 0.5), 1.0, person ? 0.6 : 0.0); // the corners of the world take less light (round 39); a person only a little less
   if (!person) crease *= contactShadow(uv, bayer4(cell) + 0.5); // and what stands a hand's breadth between a point and the moon or the lantern shades it (round 113; a body is shaded by its own light: shaders/bodyLight.ts)
   vec3 lit = vec3(a.r, b.g, e.b) * crease;

@@ -24,8 +24,8 @@ export function hostiles(g: Game, faction: Combatant['faction'] | undefined, con
   const { combatant, health, body, phantom } = g.ecs.c;
   const out: Entity[] = [];
   for (const [t, c] of combatant) {
-    if (beyondReach(g, t) || awaitsIntroduction(g, t)) continue; // (nothing in the room can reach a body that has gone over an edge, round 54, or one in the fog, round 60)
-    if (c.faction === faction || isAbsent(g, t) || !body.has(t) || isConcealed(g, t)) continue;
+    if (c.faction === faction || beyondReach(g, t) || awaitsIntroduction(g, t)) continue; // (nothing in the room can reach a body that has gone over an edge, round 54, or one in the fog, round 60)
+    if (isAbsent(g, t) || !body.has(t) || isConcealed(g, t)) continue;
     if (phantom.has(t) ? !byPlayer : conjured && t !== g.player.id) continue;
     if ((health.get(t)?.hp ?? 0) > 0) out.push(t);
   }

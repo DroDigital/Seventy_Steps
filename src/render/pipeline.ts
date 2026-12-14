@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { FX, LIGHTING, RENDER, SETTINGS } from '../data/tuning';
+import { createBloom } from './bloom';
 import { createLanternShadow, type LanternShadow } from './lanternShadow';
 import { createLampShadows, type LampShadows } from './lampShadows';
 import { createMirrorView, type MirrorView } from './mirrorView';
@@ -63,7 +64,13 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   renderer.info.autoReset = false;
   parent.appendChild(renderer.domElement);
 
+  // 2026-12-12: the world is drawn into a target that holds more than white (half floats), so a flame, a lit pane and the moon are brighter than
+  // what they light, the bloom is gathered from their true brightness and the post pass rolls the highlights off with their hue kept
+  // (shaders/tone.ts). A device that cannot draw into one keeps the bytes it had: the picture is the same but for what is clipped at white.
+  const hdr = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
+  const sceneType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
   const target = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, {
+    type: sceneType,
     minFilter: THREE.NearestFilter,
     magFilter: THREE.NearestFilter,
     generateMipmaps: false,
@@ -71,6 +78,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     depthTexture: new THREE.DepthTexture(RENDER.width, RENDER.height), // read by the volumetric fog (round 16)
   });
   const post = createPostPass(target.texture, target.depthTexture);
+  const bloom = createBloom(RENDER.width, RENDER.height, sceneType);
+  post.uniforms.tBloom.value = bloom.texture;
   const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
   let soft: THREE.Mesh | null = null;
   const picture = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); // what the post pass draws, at the low-res size (the last pass filters it bilinearly where two of its pixels share a screen pixel)
@@ -87,23 +96,33 @@ export function createPipeline(parent: HTMLElement): Pipeline {
 
   const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon = true): void => {
     renderer.info.reset();
-    if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
-    shadow.enabled = !!shadowAt && moon;
-    shadow.render(renderer, scene);
-    lantern.enabled = !!shadowAt;
-    lantern.render(renderer, scene, camera, shadowAt ?? shadow.focus);
-    lamps.enabled = !!shadowAt;
-    lamps.render(renderer, scene, shadowAt ?? shadow.focus);
-    reflection.render(renderer, scene, camera);
-    mirror.render(renderer, scene, camera);
-    const pu = post.uniforms;
-    pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
-    camera.updateMatrixWorld();
-    pu.uProj.value.copy(camera.projectionMatrix);
-    pu.uView.value.copy(camera.matrixWorldInverse);
-    renderer.setRenderTarget(target);
-    if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
-    else renderer.render(scene, camera);
+    // Every pass sees the same pose. Three would otherwise rebuild the entire hierarchy
+    // for every shadow layer, reflection and the main camera. Each camera still updates.
+    const auto = scene.matrixWorldAutoUpdate;
+    if (auto) scene.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
+    try {
+      if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
+      shadow.enabled = !!shadowAt && moon;
+      shadow.render(renderer, scene);
+      lantern.enabled = !!shadowAt;
+      lantern.render(renderer, scene, camera, shadowAt ?? shadow.focus);
+      lamps.enabled = !!shadowAt;
+      lamps.render(renderer, scene, shadowAt ?? shadow.focus);
+      reflection.render(renderer, scene, camera);
+      mirror.render(renderer, scene, camera);
+      const pu = post.uniforms;
+      pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
+      camera.updateMatrixWorld();
+      pu.uProj.value.copy(camera.projectionMatrix);
+      pu.uView.value.copy(camera.matrixWorldInverse);
+      renderer.setRenderTarget(target);
+      if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
+      else renderer.render(scene, camera);
+    } finally {
+      scene.matrixWorldAutoUpdate = auto;
+    }
+    bloom.render(renderer, target.texture);
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);
     renderer.setRenderTarget(null);
@@ -143,7 +162,13 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     grab() {
       const [width, height] = [target.width, target.height];
       const data = new Uint8Array(width * height * 4);
-      renderer.readRenderTargetPixels(target, 0, 0, width, height, data);
+      if (!hdr) {
+        renderer.readRenderTargetPixels(target, 0, 0, width, height, data);
+        return { data, width, height };
+      }
+      const half = new Uint16Array(width * height * 4); // (the target holds half floats: read as such, and clipped to the bytes the glitch hunts read)
+      renderer.readRenderTargetPixels(target, 0, 0, width, height, half);
+      for (let i = 0; i < half.length; i++) data[i] = Math.round(Math.min(1, Math.max(0, THREE.DataUtils.fromHalfFloat(half[i]))) * 255);
       return { data, width, height };
     },
     shot() {
@@ -173,6 +198,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       target.setSize(w, h);
       softDepth.setSize(w, h);
       picture.setSize(w, h);
+      bloom.setSize(w, h);
       reflection.setSize(w, h); // the sea's mirror and a hall's are sized from the picture, as the picture is
       mirror.setSize(w, h);
       size.set(w, h);

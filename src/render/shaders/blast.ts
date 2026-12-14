@@ -10,12 +10,13 @@ import { BLAST } from '../../data/groundSkin';
 const f = (v: number): string => v.toFixed(4);
 
 export const BLAST_GLSL = /* glsl */ `
+uniform int uBlastCount;
 uniform vec4 uBlasts[${BLAST.slots}]; // each: x, z, when it went off (the shaders' clock), how strong (0: none)
 
 // How strongly the fronts move what stands at p at the time now: xy the push away from their hearts, z its strength.
 vec3 blastAt(vec2 p, float now) {
   vec3 o = vec3(0.0);
-  for (int i = 0; i < ${BLAST.slots}; i++) {
+  for (int i = 0; i < uBlastCount; i++) {
     vec4 b = uBlasts[i];
     if (b.w <= 0.0) continue;
     float front = (now - b.z) * ${f(BLAST.speed)};
@@ -32,7 +33,7 @@ vec3 blastAt(vec2 p, float now) {
 // The share of the low mist the waves leave at p (1: all of it; more where it is heaped at a front).
 float blastMist(vec2 p, float now) {
   float m = 1.0;
-  for (int i = 0; i < ${BLAST.slots}; i++) {
+  for (int i = 0; i < uBlastCount; i++) {
     vec4 b = uBlasts[i];
     if (b.w <= 0.0) continue;
     float age = now - b.z;

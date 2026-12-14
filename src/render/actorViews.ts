@@ -16,6 +16,8 @@ import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { buildFigure, type Figure } from './figures';
+import { createPlayerCloth } from './playerCloth';
+import { showCarriedOil } from './investigator';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
 import { edgeOf } from './swingTrails';
 import { isPostLean, type ActKind } from '../data/npcActs';
@@ -60,6 +62,9 @@ interface View {
   gait?: GaitLife; // the investigator's weight as he goes (2026-11-28, gaitLife.ts)
   react: HitReact; // round 116: the springs a blow taken sets rocking (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
   swing: Swing;
+  cloth: ReturnType<typeof createPlayerCloth>;
+  travelX: number;
+  travelZ: number;
 }
 
 export interface ActorViews {
@@ -134,7 +139,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') figure.root.add(personShadow(figure.hip, id !== g.player.id)); // what the moon sees of them: one shape, not their twenty parts (and the lantern, for all but the one who carries it)
       scene.add(figure.root);
-      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing() });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), travelX: 0, travelZ: 1 });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id)) continue;
@@ -201,7 +206,19 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const water = falling?.water;
     const drop = falling ? { t: (falling.frame + alpha) / SIM.hz, spin: falling.spin, sea: water ? { since: water.entered < 0 ? -1 : (falling.frame + alpha - water.entered) / SIM.hz, held: water.grab < 0 ? 0 : (falling.frame + alpha - water.grab) / SIM.hz } : undefined } : undefined;
     const pilot = pilotOf(g, id); // the investigator's hand, or a companion's (local co-op: systems/seats.ts)
-    pose(f, { move, def, frame, speed, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
+    if (pilot) {
+      // Preserve the last direction while coasting to a stop. A reversal passes
+      // through short steps rather than whipping the stance foot around.
+      const dx = tr.pos.x - tr.prev.x, dz = tr.pos.z - tr.prev.z;
+      const distance = Math.hypot(dx,dz);
+      if (distance > 1e-5 && (!move || def?.walk)) {
+        const c = Math.cos(f.root.rotation.y), s = Math.sin(f.root.rotation.y);
+        const k = speed < .2 ? 1 : 1 - Math.exp(-dt*17);
+        v.travelX += ((dx*c-dz*s)/distance-v.travelX)*k;
+        v.travelZ += ((dz*c+dx*s)/distance-v.travelZ)*k;
+      }
+    }
+    pose(f, { move, def, frame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
     if (id === g.player.id) (applyGrasp(f.handR), setFinaleHand(f.handR));
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -223,6 +240,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown;
     }
     if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what the off-hand takes up
+    if (pilot) showCarriedOil(f, pilot.oil, move === 'throw');
     if (f.gun && pilot) {
       const drawn = f.held ? f.held.props.includes('gun') : move === 'shoot' || move === 'reload'; // (his clips say when: playerPose.ts) the revolver comes out of its holster for a shot or a reload, and goes back (round 22)
       f.gun.visible = drawn;
@@ -230,6 +248,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     }
     if (id === g.player.id) (mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0));
     else if (pilot) swingLantern(f, v.swing, time, !!a && a.hitstop > 0); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
+    v.cloth?.(time, !!a && a.hitstop > 0, sheltered);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);

@@ -170,7 +170,7 @@ export const WEAPONS = {
 
 export type WeaponId = keyof typeof WEAPONS;
 export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
-export const isWeapon = (id: string): id is WeaponId => id in WEAPONS;
+export const isWeapon = (id: string): id is WeaponId => Object.hasOwn(WEAPONS, id);
 
 /** The investigator's moves with `id` in hand: the sword-cane's chains give way to the weapon's. */
 export function armedMoves(id: WeaponId): MoveSet {

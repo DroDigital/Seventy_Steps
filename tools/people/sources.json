@@ -1,0 +1,372 @@
+{
+  "settings": {
+    "family": "hd",
+    "model_version": "v3.5-20261108",
+    "texture": true,
+    "texture_quality": "standard",
+    "face_limit": 150000,
+    "pbr": false
+  },
+  "poses": {
+    "initial": {
+      "prompt_text": "{design} One full-length realistic period horror game character. Upright symmetric T-pose facing forward, arms horizontal, legs straight slightly apart, both soles level. Empty semi-closed hands each curled around an imaginary narrow handle, thumbs opposed, small open grip channels, palms down. Distinct limbs. Worn clothing integrated. Restrained colours, tactile fabric, detailed face and hands. No other objects.",
+      "negative_prompt": "equipment, held objects, bag, satchel, cane, staff, lantern, weapon, bottle, pipe, book, base, scenery, lettering, spread fingers, clenched fists, extra digits, extra limbs, fused limbs, cartoon"
+    },
+    "curled": {
+      "prompt_text": "Full body character in a straight symmetrical T pose with BOTH HANDS IN LOOSE FISTS. Both fists are empty, naturally curled fingers folded down to the palms and thumbs wrapped over index fingers, as if gripping, small hollow inside each fist. Arms held straight out horizontal. {design} Realistic 1920s survival horror game model, detailed face, weathered fabric. Facing front, feet slightly apart. Only the clothed man, no props.",
+      "negative_prompt": "open hands, flat palms, straight fingers, spread fingers, objects in hands, handles, sticks, accessories in hands, weapons, bags, packs, lanterns, base, extra digits, extra limbs, fused limbs, cartoon"
+    },
+    "carter_b": {
+      "prompt_text": "One single full body character in a straight symmetrical T pose with BOTH HANDS IN LOOSE FISTS. Both fists are empty, naturally curled fingers folded down to the palms and thumbs wrapped over index fingers, as if gripping, small hollow inside each fist. Arms held straight out horizontal. {design} Realistic 1920s survival horror game model, detailed face, weathered fabric. Facing front, feet slightly apart. Only the clothed man, no props.",
+      "negative_prompt": "multiple people, lineup, multiple views, open hands, flat palms, straight fingers, spread fingers, objects in hands, handles, sticks, accessories in hands, weapons, bags, packs, lanterns, base, extra digits, extra limbs, fused limbs, cartoon"
+    },
+    "carter_c": {
+      "prompt_text": "A single adult man in a perfect symmetrical T pose, arms straight sideways horizontal like a cross, straight elbows. Both hands in brown gloves, fingers curled into loose fists. Both fists are empty, naturally curled fingers folded down to the palms and thumbs wrapped over index fingers, as if gripping, small hollow inside each fist. Arms held straight out horizontal. {design} Realistic 1920s survival horror game model, detailed face, weathered fabric. Facing front, feet slightly apart. Only the clothed man, no props.",
+      "negative_prompt": "bent elbows, pointing at camera, ungloved hand, multiple men, open hands, flat palms, straight fingers, spread fingers, objects in hands, handles, sticks, accessories in hands, weapons, bags, packs, lanterns, base, extra digits, extra limbs, fused limbs, cartoon"
+    },
+    "carter_d": {
+      "prompt_text": "A single adult man in a perfect symmetrical T pose with CLOSED FISTS, arms forming a straight horizontal line, clenched gloved fists. Both fists are empty, naturally curled fingers folded down to the palms and thumbs wrapped over index fingers, as if gripping, small hollow inside each fist. Arms held straight out horizontal. {design} Realistic 1920s survival horror game model, detailed face, weathered fabric. Facing front, feet slightly apart. Only the clothed man, no props.",
+      "negative_prompt": "bent elbows, pointing at camera, ungloved hand, multiple men, open hands, flat palms, straight fingers, spread fingers, objects in hands, handles, sticks, accessories in hands, weapons, bags, packs, lanterns, base, extra digits, extra limbs, fused limbs, cartoon"
+    }
+  },
+  "cast": {
+    "investigator": {
+      "selected": "investigator",
+      "sha256": "5f8a818a1aa843f7684dcde186518b0e40153091609125a681cd2220a90ec827",
+      "attempts": [
+        {
+          "id": "investigator",
+          "gen": "01a26b45-e255-7d02-88a7-6fa0e26fa957",
+          "model": "01a26b47-0963-70ab-9435-ed550631508c",
+          "exportTask": "01a26b47-2a87-7881-afee-eaa4c14155f5",
+          "exportId": "01a26b47-50ea-7e32-8651-3c0605736244",
+          "pose": "initial"
+        },
+        {
+          "id": "investigator_b",
+          "gen": "01a26b4c-e67e-7957-ab64-3394d2c129a8",
+          "model": "01a26b4e-0781-741d-a04f-1e87a4fcc72a",
+          "exportTask": "01a26b4e-2794-759b-abe9-59b8a15debe1",
+          "exportId": "01a26b4e-5919-7482-a24f-8e85bf4670f1",
+          "pose": "curled"
+        }
+      ]
+    },
+    "peaslee": {
+      "selected": "peaslee_b",
+      "sha256": "be747d5c6e59359ed4b4cd7fc4574c1840bdb4aa2eb3f8d3b7eb301eb3971c56",
+      "attempts": [
+        {
+          "id": "peaslee",
+          "gen": "01a26b4b-941a-7558-b510-135a753482ea",
+          "model": "01a26b4c-87fd-7db6-804d-e6818f110cf0",
+          "exportTask": "01a26b4c-912a-71fc-be5d-4e9f0162a066",
+          "exportId": "01a26b4c-d2d6-7175-8ae5-8c2893d63b7d",
+          "pose": "initial"
+        },
+        {
+          "id": "peaslee_b",
+          "gen": "01a26b51-7ee1-7a53-9691-ae44d166f624",
+          "model": "01a26b52-632a-7d3c-99ba-275bfd4535d9",
+          "exportTask": "01a26b52-8051-7e94-9079-48552d49a04d",
+          "exportId": "01a26b52-95bb-7e8e-952b-e76828705442",
+          "pose": "curled"
+        }
+      ]
+    },
+    "gilman": {
+      "selected": "gilman_b",
+      "sha256": "7c4fd33dc673ed43c53ca99d20ab0e57eef63c5252b72a7040911629e5782a77",
+      "attempts": [
+        {
+          "id": "gilman",
+          "gen": "01a26b4a-5758-7a64-a61f-3cc84a75c2a9",
+          "model": "01a26b4b-26e9-799c-8cbf-39ee5d4f37f4",
+          "exportTask": "01a26b4b-57e9-7279-80a4-b29d03c7d534",
+          "exportId": "01a26b4b-7ee3-7e12-8e27-92e60718361a",
+          "pose": "initial"
+        },
+        {
+          "id": "gilman_b",
+          "gen": "01a26b4e-77de-797e-ac7a-a9776ad18e07",
+          "model": "01a26b4f-78f7-7e7f-b4a8-1c64e88a222e",
+          "exportTask": "01a26b50-b2db-7782-9cde-b20d5710471a",
+          "exportId": "01a26b50-ffdc-7917-9dc7-472982c62734",
+          "pose": "curled"
+        }
+      ]
+    },
+    "morgan": {
+      "selected": "morgan_b",
+      "sha256": "e172dd034ffc43b7065d2c3c86b013e44eebcc33cfa7d6c4803e3f23db213150",
+      "attempts": [
+        {
+          "id": "morgan",
+          "gen": "01a26b49-030c-737b-85e9-df0758a773e2",
+          "model": "01a26b49-f1e1-743a-b8f1-311377cbd3d8",
+          "exportTask": "01a26b4a-0070-7514-8393-1a4159ed717a",
+          "exportId": "01a26b4a-4378-7c3d-a128-5d7a9a38e610",
+          "pose": "initial"
+        },
+        {
+          "id": "morgan_b",
+          "gen": "01a26b52-ac1a-79cf-8792-23f448d89f0f",
+          "model": "01a26b53-93cd-7016-913e-acb574703d6c",
+          "exportTask": "01a26b53-ba00-751d-8d1a-da8352bf529f",
+          "exportId": "01a26b53-d4f4-7d78-91c8-0bb2829a1851",
+          "pose": "curled"
+        }
+      ]
+    },
+    "kuranes": {
+      "selected": "kuranes_b",
+      "sha256": "17a749816855219976c0d8a724fcfede9faf3fe98aa8daafcda38f18e1c7bfd9",
+      "attempts": [
+        {
+          "id": "kuranes",
+          "gen": "01a26b4c-ef33-70f7-b840-e31b37391e62",
+          "model": "01a26b4e-0463-7098-8cf7-f39b6bf28039",
+          "exportTask": "01a26b4e-2d9f-786c-bc30-8be8cfd1b7af",
+          "exportId": "01a26b4e-562f-72f2-8404-dbc032a50160",
+          "pose": "initial"
+        },
+        {
+          "id": "kuranes_b",
+          "gen": "01a26b55-2baa-73e1-83be-2397708264ce",
+          "model": "01a26b56-10eb-7e6b-97ac-ab957c870f72",
+          "exportTask": "01a26b56-2ff4-77e8-94d8-12ade5a9b98c",
+          "exportId": "01a26b56-4829-745d-a4a0-acf42f899de0",
+          "pose": "curled"
+        }
+      ]
+    },
+    "zadok": {
+      "selected": "zadok_b",
+      "sha256": "b7ed94c20b2b5c89ef1442ea4d923a27e60652df72704efc24b99c0529bb27e2",
+      "attempts": [
+        {
+          "id": "zadok",
+          "gen": "01a26b4e-7061-7ee8-9d08-105616cfd8fc",
+          "model": "01a26b4f-6d4f-7f12-915e-645b9957b349",
+          "exportTask": "01a26b50-ab3d-72d7-a618-c294037f4fdf",
+          "exportId": "01a26b50-c4d3-7ca2-b823-b748160a5ab4",
+          "pose": "initial"
+        },
+        {
+          "id": "zadok_b",
+          "gen": "01a26b54-fa0c-7ace-9f98-ea45521e50fd",
+          "model": "01a26b56-0e37-71d6-ba81-d07ad8275a13",
+          "exportTask": "01a26b56-36c7-7cad-b7b6-ee4ab7cec165",
+          "exportId": "01a26b56-6763-799b-8243-eb246b9165b4",
+          "pose": "curled"
+        }
+      ]
+    },
+    "wilmarth": {
+      "selected": "wilmarth_b",
+      "sha256": "e055806efbf74b6697e3d8c5f522263b45a4855a0340be4f84181327531b11a4",
+      "attempts": [
+        {
+          "id": "wilmarth",
+          "gen": "01a26b50-dc76-78b1-86b8-78be6c337108",
+          "model": "01a26b51-d27e-7ca6-8900-78e4f2ccd6ca",
+          "exportTask": "01a26b51-d978-72e9-b335-0c677c1c4f57",
+          "exportId": "01a26b51-f9bb-7f02-8d04-ffecd73c3bde",
+          "pose": "initial"
+        },
+        {
+          "id": "wilmarth_b",
+          "gen": "01a26b56-e8ad-70e7-9403-843bf77a3125",
+          "model": "01a26b57-ca68-7911-a169-6ceb71906355",
+          "exportTask": "01a26b57-ec26-7815-874b-02d2a84bd2de",
+          "exportId": "01a26b58-0901-780e-9173-fa8768914eed",
+          "pose": "curled"
+        }
+      ]
+    },
+    "willett": {
+      "selected": "willett_b",
+      "sha256": "ead901da2ddbed24fb790ea23758353b2b94683cb27650178f145e36bea2e6a2",
+      "attempts": [
+        {
+          "id": "willett",
+          "gen": "01a26b52-169e-78de-923a-15b2691b5a04",
+          "model": "01a26b53-27b6-7d7c-aa89-c731badd17b6",
+          "exportTask": "01a26b53-4f54-7b63-b4f3-844d218bbd5b",
+          "exportId": "01a26b53-7094-701a-ad5e-8bed8c767f89",
+          "pose": "initial"
+        },
+        {
+          "id": "willett_b",
+          "gen": "01a26b58-155b-7a03-8366-3c072ae4adf1",
+          "model": "01a26b59-0b25-71f8-bc4c-5314dbd20136",
+          "exportTask": "01a26b59-113d-74e6-986b-8515763facb1",
+          "exportId": "01a26b59-2bac-7157-96a9-677a581df945",
+          "pose": "curled"
+        }
+      ]
+    },
+    "curtis": {
+      "selected": "curtis_b",
+      "sha256": "42e255b2ba871094e45911a54f1cd11630b711b7b516adf6c1c2b2fbdddd8cf0",
+      "attempts": [
+        {
+          "id": "curtis",
+          "gen": "01a26b49-5339-718d-a465-5cc0a5041771",
+          "model": "01a26b4a-5989-7b07-854b-d1a26a8e2bcd",
+          "exportTask": "01a26b4a-8d6b-71a9-8bca-5c5278f02a85",
+          "exportId": "01a26b4a-adc6-7db8-baf6-3564ac9c18d7",
+          "pose": "initial"
+        },
+        {
+          "id": "curtis_b",
+          "gen": "01a26b55-ba3c-7dc9-8036-4db8fd177af1",
+          "model": "01a26b56-9996-7a31-9495-341ec87a8ef1",
+          "exportTask": "01a26b56-ba41-70e0-9828-c2c38488708e",
+          "exportId": "01a26b56-d5d0-7661-a73a-54c840013a48",
+          "pose": "curled"
+        }
+      ]
+    },
+    "dyer": {
+      "selected": "dyer_b",
+      "sha256": "02e8d071a9baf6d038814c690e53acf15d08034df55b99b2e001aa20701b9741",
+      "attempts": [
+        {
+          "id": "dyer",
+          "gen": "01a26b4a-c8a4-72fd-bb06-14ed13ce18e3",
+          "model": "01a26b4b-fff5-737c-83d5-aa64ba2abf2f",
+          "exportTask": "01a26b4c-03dc-701a-ad60-75f1f3e17068",
+          "exportId": "01a26b4c-2622-7188-a8a6-990c7be69572",
+          "pose": "initial"
+        },
+        {
+          "id": "dyer_b",
+          "gen": "01a26b57-bbb2-7688-aa62-eeac7387bf69",
+          "model": "01a26b58-9eab-7ef6-9fff-13a8e6293695",
+          "exportTask": "01a26b58-b8ea-7844-b59a-2416dca7a729",
+          "exportId": "01a26b58-d61e-72f0-ac03-7c107af730e8",
+          "pose": "curled"
+        }
+      ]
+    },
+    "nathaniel": {
+      "selected": "nathaniel_b",
+      "sha256": "6f8b7e4874997296d2b2aef08bdafe84d99d9ab1aec05550be007d505b4bbb39",
+      "attempts": [
+        {
+          "id": "nathaniel",
+          "gen": "01a26b4c-3fa5-7b8a-a4da-620f925014ca",
+          "model": "01a26b4d-7bbe-7418-936e-e74798968056",
+          "exportTask": "01a26b4d-b6a0-73d1-9f96-c8cd3ac51a68",
+          "exportId": "01a26b4d-fe1b-731e-86a5-ac61584e4018",
+          "pose": "initial"
+        },
+        {
+          "id": "nathaniel_b",
+          "gen": "01a26b53-e38a-78e4-93d4-e2d893ccc845",
+          "model": "01a26b54-ce4b-7e21-9498-fbc4fa5abb9a",
+          "exportTask": "01a26b54-e934-78c0-a867-d9d3819b09e1",
+          "exportId": "01a26b55-0a99-73dc-989a-d5fd9e81f444",
+          "pose": "curled"
+        }
+      ]
+    },
+    "zamacona": {
+      "selected": "zamacona_b",
+      "sha256": "70198d517141d0dc7556b3a1a63f1bdce79e9587015f88d5f06fec7547b19f32",
+      "attempts": [
+        {
+          "id": "zamacona",
+          "gen": "01a26b4e-1009-73bf-9c74-ce8d5cd310bc",
+          "model": "01a26b4f-2c74-779d-9412-06567d0c16bb",
+          "exportTask": "01a26b50-af0f-767e-ae0c-562b7cb29db3",
+          "exportId": "01a26b50-c99b-7b28-bc9e-fbe9d7f779ce",
+          "pose": "initial"
+        },
+        {
+          "id": "zamacona_b",
+          "gen": "01a26b56-8a2d-7000-8676-8b1e49c1ce26",
+          "model": "01a26b57-65c2-7779-9e5a-f7928647a698",
+          "exportTask": "01a26b57-8980-72c8-aeff-b9e2d7646557",
+          "exportId": "01a26b57-a11b-7216-b16d-a4ba2bf22332",
+          "pose": "curled"
+        }
+      ]
+    },
+    "johansen": {
+      "selected": "johansen",
+      "sha256": "61fe372acc8c2cc4f6bd1d71e85be83b5beca59e7172e98202a2bc8f02166e4a",
+      "attempts": [
+        {
+          "id": "johansen",
+          "gen": "01a26b50-d55e-7304-88db-4e066fc15245",
+          "model": "01a26b51-e3af-77d7-a4e6-6d1900a43576",
+          "exportTask": "01a26b52-0ef1-76e9-ab77-4becd7f34bc4",
+          "exportId": "01a26b52-30d6-7626-85ad-ce7434b879a1",
+          "pose": "initial"
+        }
+      ]
+    },
+    "akeley": {
+      "selected": "akeley_b",
+      "sha256": "2e9881c0158268a7c916ebed7a734efc3d394b26c7f7ed992c5352406a36311c",
+      "attempts": [
+        {
+          "id": "akeley",
+          "gen": "01a26b52-4b63-7c4e-b1c9-3d4f9a7d3033",
+          "model": "01a26b53-3faf-75a1-8ddd-283372e9cbe4",
+          "exportTask": "01a26b53-49f5-750a-b81e-62eb47082610",
+          "exportId": "01a26b53-784e-783f-9d38-1c38334907fe",
+          "pose": "initial"
+        },
+        {
+          "id": "akeley_b",
+          "gen": "01a26b54-3634-7072-8455-df89a6c0bfb4",
+          "model": "01a26b55-4e7b-7451-abeb-52616d3c9bdc",
+          "exportTask": "01a26b55-7110-7129-bae5-6f2c4d4cf568",
+          "exportId": "01a26b55-a1a2-739e-94d8-50c0e70ba871",
+          "pose": "curled"
+        }
+      ]
+    },
+    "carter": {
+      "selected": "carter_d",
+      "sha256": "3a0952f2ba00f41a070430f52813211a75c9beba3847cc32ddd21373cb634ebf",
+      "attempts": [
+        {
+          "id": "carter",
+          "gen": "01a26b53-8598-720a-b7a4-5a27c594956b",
+          "model": "01a26b54-71ea-78dd-9cb0-02f9263f691b",
+          "exportTask": "01a26b54-7ff4-77b8-ab83-305733da9d11",
+          "exportId": "01a26b54-9c87-780a-8e07-5c96b9eb4541",
+          "pose": "initial"
+        },
+        {
+          "id": "carter_b",
+          "gen": "01a26b55-a94d-7c07-a8d1-30d874e98352",
+          "model": "01a26b56-8ed0-71de-9705-971383d15a3c",
+          "exportTask": "01a26b56-a666-708c-a076-79668a8a41f0",
+          "exportId": "01a26b56-cda9-7681-89dc-f951460edc9c",
+          "pose": "carter_b"
+        },
+        {
+          "id": "carter_c",
+          "gen": "01a26b57-8214-742c-926e-0ab99037806f",
+          "model": "01a26b58-774e-7ceb-a4c7-1d2ad8e430ea",
+          "exportTask": "01a26b58-7e38-7ce9-9f8c-4c798dfcc19e",
+          "exportId": "01a26b58-9e89-70cf-9b6e-e0ee5d7c90bb",
+          "pose": "carter_c"
+        },
+        {
+          "id": "carter_d",
+          "gen": "01a26b58-fc7e-78c4-838c-7e209d9401cb",
+          "model": "01a26b59-f478-789f-9b22-12a389542a6e",
+          "exportTask": "01a26b59-f976-7185-a6e1-e3c81c37941f",
+          "exportId": "01a26b5a-1460-72f3-b7ab-d03520ef9e2f",
+          "pose": "carter_d"
+        }
+      ]
+    }
+  }
+}

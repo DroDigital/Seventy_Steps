@@ -12,19 +12,16 @@ import type { Entity } from '../core/ecs';
 import { FLASK } from '../data/fxTuning';
 import type { Game } from '../systems/components';
 import { createHalos } from './halos';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, tint } from './meshKit';
+import { partGeometry } from './playerParts';
+import { tint } from './meshKit';
 import type { Particles } from './particles';
 import { createWorldMaterial } from './worldMaterial';
 
 const rgb = (c: readonly number[], k = 1): [number, number, number] => [c[0] * k, c[1] * k, c[2] * k];
 const mix = (a: readonly number[], b: readonly number[], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-/** A bottle: a belly, a shoulder, a neck, and a stopper of rag. */
-const bottle = (): THREE.BufferGeometry => {
-  const glass = rgb(FLASK.colour.glass);
-  return mergeGeometries([box(0.13, 0.17, 0.13, 0, 0, 0, glass), box(0.1, 0.05, 0.1, 0, 0.11, 0, glass), box(0.05, 0.1, 0.05, 0, 0.19, 0, glass), box(0.07, 0.05, 0.07, 0, 0.26, 0, [0.72, 0.62, 0.45])]);
-};
+/** Recenter the hand prop on the existing effect and keep the flight silhouette legible. */
+const bottle = () => partGeometry(['prop_flask']).translate(0, 0.185, -0.02).scale(1.4, 1.4, 1.4);
 
 export interface FlaskFx {
   update(alpha: number, time: number): void;

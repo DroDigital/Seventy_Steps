@@ -84,6 +84,19 @@ describe('save and load', () => {
     expect(createWorldGame({ save: mended }).player.echoes).toBe(JSON.parse(good).echoes); // and the run loads
   });
 
+  it('only follows side quests that have started', () => {
+    const save = { ...snapshot(createWorldGame()), quests: { zadok: -1 }, tracked: 'zadok' };
+    expect(createWorldGame({ save }).overworld!.tracked).toBeNull();
+  });
+
+  it('ignores inherited names when restoring content IDs', () => {
+    const save = { ...snapshot(createWorldGame()), quests: { constructor: 1 }, sold: { constructor: 2 }, arms: ['constructor'] };
+    const g = createWorldGame({ save });
+    expect(g.overworld!.quests.has('constructor')).toBe(false);
+    expect(g.overworld!.sold.has('constructor')).toBe(false);
+    expect(g.player.arms).toEqual(['cane']);
+  });
+
   it("an older save's insight upgrades become the nearest levels", () => {
     const old: SaveData = { ...snapshot(createWorldGame()), upgrades: { vigour: 3, endurance: 2, resolve: 1 } };
     delete old.levels;
@@ -171,6 +184,24 @@ describe('save and load', () => {
       data.set(SAVE_KEY, '{"torn');
       saveGame(g, store, 1, t + 10 * 60_000); // the damaged one is not kept
       expect(JSON.parse(data.get(backupKey(SAVE_KEY))!).echoes).toBe(1234);
+    });
+
+    it('retries a refused backup on the next save without blocking the primary write', () => {
+      const { data, store } = memory();
+      const g = played();
+      const key = backupKey(SAVE_KEY);
+      let refuse = true;
+      const files = { ...store, setItem(k: string, value: string) {
+        if (k === key && refuse) return false;
+        return store.setItem(k, value);
+      } };
+      saveGame(g, files, 1, 0);
+      g.player.echoes = 42;
+      expect(saveGame(g, files, 1, 1000)).toBe(true);
+      expect(data.has(key)).toBe(false);
+      refuse = false;
+      saveGame(g, files, 1, 2000);
+      expect(parseSave(data.get(key)!)?.echoes).toBe(42);
     });
 
     it('makes a damaged save good from its backup, and says so once', () => {
