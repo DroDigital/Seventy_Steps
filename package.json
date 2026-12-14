@@ -36,7 +36,8 @@
   },
   "dependencies": {
     "gamepad-node": "^1.5.0",
-    "steamworks.js": "^0.4.0"
+    "steamworks.js": "^0.4.0",
+    "tar": "file:./packaging/sdl-tar"
   },
   "devDependencies": {
     "@electron/asar": "^4.3.4",
@@ -47,6 +48,14 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
     "vitest": "^5.0.1"
+  },
+  "overrides": {
+    "@kmamal/sdl@0.11.13": {
+      "tar": "$tar"
+    },
+    "@electron/rebuild@4.2.1": {
+      "node-gyp": "^13.2.0"
+    }
   },
   "steam": {
     "appId": 0
