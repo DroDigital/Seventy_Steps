@@ -94,13 +94,13 @@ const DECO: Record<Deco, (x: Ctx) => void> = {
     out.beam.push(stroke(w, y, s - 1.1, 2.6, s + 1.1, 5.2, 0.34, 0.22, 0.05, scaleRgb(DARK, 1.1)));
   },
   mirror({ w, y, s, out }) {
-    // The backing reaches the plaster. Keep the glass in front of every wall course
-    // and seat its edges behind the four rails, including at grazing angles.
-    const face = DUNGEON.relief + 0.01;
-    out.beam.push(slab(w, y, s, face / 2, 1.64, face, 3.04, 1.1, DARK));
-    out.shine.push(slab(w, y, s, face + 0.015, 1.34, 0.03, 2.64, 1.28, [0.26, 0.29, 0.34]));
-    for (const k of [-1, 1]) out.cloth.push(slab(w, y, s + k * 0.74, face + 0.04, 0.18, 0.08, 2.6, 1.3, GILT));
-    out.cloth.push(slab(w, y, s, face + 0.04, 1.66, 0.08, 0.2, 1.1, GILT), slab(w, y, s, face + 0.04, 1.66, 0.08, 0.26, 3.9, GILT), slab(w, y, s, face + 0.06, 0.5, 0.1, 0.3, 4.12, GILT));
+    // The backing reaches the plaster. The glass stands just in front of every wall course (which reach DUNGEON.relief) and its
+    // edges sit behind the four rails; the gilt ends no more than 3 cm past the collision allowance, so a body against it is not seen in it.
+    const R = DUNGEON.relief;
+    out.beam.push(slab(w, y, s, (R - 0.02) / 2, 1.64, R - 0.02, 3.04, 1.1, DARK));
+    out.shine.push(slab(w, y, s, R + 0.0025, 1.34, 0.025, 2.64, 1.28, [0.26, 0.29, 0.34]));
+    for (const k of [-1, 1]) out.cloth.push(slab(w, y, s + k * 0.74, R - 0.005, 0.18, 0.07, 2.6, 1.3, GILT));
+    out.cloth.push(slab(w, y, s, R - 0.005, 1.66, 0.07, 0.2, 1.1, GILT), slab(w, y, s, R - 0.005, 1.66, 0.07, 0.26, 3.9, GILT), slab(w, y, s, R - 0.01, 0.5, 0.08, 0.3, 4.12, GILT));
   },
   drapes({ w, y, s, glow, put, out, open }) {
     const top = open ? 2.6 : 5.6;

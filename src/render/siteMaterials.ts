@@ -29,7 +29,7 @@ export const material = (group: Group): THREE.ShaderMaterial => {
     const still = move ? group.slice(0, -1) : group;
     const relief = still.endsWith('+');
     const texture = (relief ? still.slice(0, -1) : still) as SiteTexture | 'glow' | 'faint';
-    const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: relief ? 0.24 : 1 }
+    const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
       : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
       : {
         texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],

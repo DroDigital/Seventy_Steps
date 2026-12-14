@@ -141,7 +141,7 @@ export function spill(p: Prop): Piece[] {
   const [L, T, H] = [p.w * 2, p.d * 2, p.h];
   const [slot, wet] = [Math.max(2, L - 1.6), scaleRgb(BASE.charcoal, 0.8)];
   const chute: THREE.BufferGeometry[] = [box(slot, 0.16, T * 1.06, 0, H + 0.13, 0, wet)]; // the trough over the crest
-  for (const [y0, y1, out] of [[0, 0.4, 0.62], [0.4, 0.75, 0.56], [0.75, 1, 0.48]] as const) chute.push(box(slot, H * (y1 - y0) + 0.04, 0.14, 0, H * ((y0 + y1) / 2), -(T * out + 0.02), wet)); // down the steps, each a little proud of its face
+  for (const [y0, y1, out] of [[0, 0.4, 0.62], [0.4, 0.75, 0.56], [0.75, 1, 0.48]] as const) chute.push(box(slot, H * (y1 - y0) + 0.04, 0.14, 0, H * ((y0 + y1) / 2), -Math.min(T * out + 0.02, T * 0.65 - 0.075), wet)); // down the steps, each a little proud of its face, but never past the wall's collider (props.ts WALL_FOOT: 0.65 T each side)
   for (const s of [-1, 1]) chute.push(block(0.5, H + 0.3, T * 1.3, s * (slot / 2 + 0.25), H / 2 + 0.1, 0, stone(p, 1.2))); // the stone cheeks on either hand
   return [...dam(p), { mat: 'stone', geo: merged(chute) }];
 }

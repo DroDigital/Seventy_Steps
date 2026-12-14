@@ -5,7 +5,7 @@
  * dungeon and its place in it, so two rooms of one stone side by side are built differently: pilasters, a blind arcade, string courses,
  * raised panels, a wainscot, deep buttresses, niches, close ribs or a wall half fallen; posts, a wainscot of boards, braced or banded
  * timber; and on the bare kits a damp line, patched stone or shoring. And each room's floor, roof and pillars are a shade of their own (`roomShade`; not its walls, which meet another room's flush at a corner). All of it is
- * relief laid within the collision allowance on the two wall faces. Render only (geometry by the slab builders it is given).
+ * relief laid within the collision allowance on the two wall faces (DUNGEON.relief; a hall's mirror frame, hallWalls.ts, ends 3 cm past it). Render only (geometry by the slab builders it is given).
  */
 
 import type * as THREE from 'three';

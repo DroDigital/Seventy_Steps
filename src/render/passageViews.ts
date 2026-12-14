@@ -117,11 +117,13 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
         k += (l.open - k) * Math.min(1, dt * 18);
         if (Math.abs(l.open - k) < 0.002) k = l.open;
         frame.visible = gate !== undefined || flicker(now, l.shown) > 0; // a house's gate is always there to be seen (round 63)
-        const awake = gate !== undefined ? (l.shown ? 1 : 0.3 + 0.4 * answered()) : l.shown ? 1 : 0; // and the more of its acts are done, the brighter its runes burn
+        // Idle (a house's gate with none of its acts done) is quiet; each act done, or the passage seen, lights it to a level that reads.
+        const lit = l.shown ? 1 : gate !== undefined ? answered() : 0;
+        const seen = l.shown || gate !== undefined ? 1 : 0;
         const pulse = 0.5 + 0.5 * Math.sin(now * 1.7 + phase);
         const flare = k > 0 ? Math.sin(Math.PI * clamp01(k / 0.45)) : 0; // the keystone flares as it wakes
-        setGlow(frameGlow, awake * (0.18 + 0.04 * pulse + 0.3 * flare + 0.04 * smooth(0.4, 0.8, k)));
-        setGlow(slabGlow, awake * (0.16 + 0.04 * pulse + 0.3 * flare) * (1 - smooth(0.7, 1, k)));
+        setGlow(frameGlow, seen * (0.12 + 0.43 * lit + 0.1 * lit * pulse + 0.9 * flare + 0.2 * smooth(0.4, 0.8, k)));
+        setGlow(slabGlow, seen * (0.1 + 0.4 * lit + 0.1 * lit * pulse + 0.8 * flare) * (1 - smooth(0.7, 1, k)));
         outline.visible = (l.shown || gate !== undefined) && k < 0.98; // the faint outline of a door on the wall: the passage awake and shut
         const moved = smooth(0.1, 1, k);
         const slide = moved * (kit.width + 0.45); // the slab goes into the wall

@@ -240,8 +240,8 @@ export function dungeonParts(d: DungeonLayout): DungeonParts {
   const pieces: HiddenPieceDef[] = [];
   for (const r of d.rooms) roomParts(d, r, parts, pieces, `${d.def.name}: ${r.def.id}`);
   for (const r of d.rooms) ceiling(d, r, parts);
-  // Keep the full lane beside moving obstacles. Only the internal blocks
-  // are flush, the boundary walls and jambs are added below.
+  // Keep the full lane beside moving obstacles: a corridor's internal blocks are
+  // flush here, and its boundary walls and jambs are made flush by wallParts.
   for (const p of parts) {
     if (p.shape === 'box' && p.look === 'wall' && d.rooms[p.room].def.kind === 'corridor') p.finish = 'flush';
   }

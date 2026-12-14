@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { HiddenPieceDef } from '../data/arena';
 import { box, tileUv } from './meshKit';
-import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { ANOMALY, BASE, scaleRgb, type Rgb } from './palette';
 
 export const STONE: Rgb = scaleRgb(BASE.seaGrey, 1.8); // cold stone, unlike the arena's
 export const WALL: Rgb = scaleRgb(BASE.bone, 0.9); // the plain wall a hidden door hides behind (as the dungeon's walls are)
@@ -50,7 +50,7 @@ export interface DoorKit {
 /** A hidden doorway. `sealed` (Kadath's door, shut on the seals): the slab is cut stone, not wall. */
 export function doorKit(p: HiddenPieceDef): DoorKit {
   const { width: D, height: H, thick: T } = p.door!;
-  const glow = mixRgb(STONE, ANOMALY[p.glow], 0.24);
+  const glow = ANOMALY[p.glow]; // the keystone's light: its brightness, not a grey hue, keeps it quiet (passageViews)
   const [W2, TF] = [D / 2, T + 0.14];
   const edge = W2 + 0.17; // a jamb's middle
   const stone: THREE.BufferGeometry[] = [];
@@ -100,7 +100,7 @@ export interface BridgeSegment {
 /** A hidden bridge as a row of slabs from brink to brink, each edged with light and, every other one, set with a rune. */
 export function bridgeKit(p: HiddenPieceDef): BridgeSegment[] {
   const { half, width } = p.bridge!;
-  const glow = mixRgb(STONE, ANOMALY[p.glow], 0.24);
+  const glow = ANOMALY[p.glow]; // the edges show where to step: kept in their own light
   const n = Math.max(6, Math.round((half * 2) / 0.9));
   const len = (half * 2) / n;
   return Array.from({ length: n }, (_, i): BridgeSegment => {
