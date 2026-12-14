@@ -63,7 +63,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put(__DEMO__ ? 'altar_stone' : 'statue_head', at(0.93, 135, { face: 'in' }), { size: 0.9, tint: [0.58, 0.6, 0.66] }),
       put('coffin', at(0.93, 40, { mirror: true, face: 'free' }), { size: 1.2 }),
       put('iron_gate', at(0.95, 230, { face: 90 })),
-      put('grave_broken', scatter(3, [0.8, 0.97], { arc: [30, 330], face: 'free' })),
+      put('grave_broken', at(0.88, 20, { face: 'free' })), put('grave_broken', at(0.88, 340, { face: 'free' })), // (2026-12-14, the merge: a scatter of three found no room among the hall's new pieces; two set either side of the way in)
       put('skeleton', at(0.88, 110, { face: 'free' }), { size: 0.9 }),
     ],
   },
