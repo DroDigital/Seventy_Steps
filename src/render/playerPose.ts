@@ -35,6 +35,11 @@ export interface PlayerInput {
 
 const UP = new THREE.Vector3(0, 1, 0);
 const TURN = new THREE.Quaternion();
+const QA = new THREE.Quaternion();
+const QB = new THREE.Quaternion();
+/** legR through both coat panels in PLAYER_JOINTS (the lantern, after them, is left to the walk). */
+const LEGS_FROM = 9;
+const LEGS_TO = 17;
 
 /** The whole figure turned about the vertical through the root, as the hand-posed roll turns it by `rollYaw`: a clip's roll is made forward. */
 function turnAbout(f: Figure, yaw: number): void {
@@ -59,11 +64,16 @@ function carried(p: PlayerInput, out: ClipPose): boolean {
     if (w.sprint > 0.001) mixPose(B, sampleClip(sprint, phase * sprint.n, D), w.sprint);
     // At low speeds travel() blends from rest into its leg solve. Mixing
     // the baked walk's deep crouch into that starting pose doubles the dip.
+    // Eased out as the stride grows, so the legs and coat panels never pop to
+    // the walk's pose at full stride.
     if (w.stride < 1) {
-      B.body[0] = A.body[0];
-      B.body[1] = A.body[1];
-      const hips = 9 * 4; // legR through both coat panels in PLAYER_JOINTS
-      B.q.set(A.q.subarray(hips), hips);
+      const rest = 1 - w.stride;
+      for (let i = 0; i < 2; i++) B.body[i] += (A.body[i] - B.body[i]) * rest;
+      for (let j = LEGS_FROM; j < LEGS_TO; j++) {
+        QA.fromArray(B.q, j * 4);
+        QB.fromArray(A.q, j * 4);
+        QA.slerp(QB, rest).toArray(B.q, j * 4);
+      }
     }
     mixPose(A, B, w.stride, out);
   } else (out.q.set(A.q), out.body.set(A.body));
