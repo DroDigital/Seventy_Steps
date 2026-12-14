@@ -11,7 +11,7 @@ import { createWorldMaterial } from './worldMaterial';
 
 type SiteTexture = KitTexture | FloorArt | 'cloth';
 /** A material group. The `+` suffix brings attached detail forward at depth ties. */
-type Still = KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow'}+`;
+type Still = KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow' | 'faint'}+`;
 /** ...and the `~` suffix is what moves of itself (2026-12-12; render/motion.ts), a mesh of its own. */
 export type Group = Still | `${Still}~`;
 /** Organic surfaces blend rotated copies. A fixed pattern can blend shifted copies where its joints stay aligned. */

@@ -61,6 +61,7 @@ function textureOf(k: Kind, kit: DungeonKit): Group {
     case 'inlay': return `${kit.floor}+`;
     case 'beam': return 'wood+';
     case 'shine': return 'glow+';
+    case 'faint': return 'faint+'; // (2026-12-14: a room's faint light lies on what it lights, nitre, rime, a web: drawn nearer at a depth tie, as relief is; tests/dungeonView)
     case 'cloth':
     case 'libraryCrest':
     case 'libraryRunner': return `${k}+`;

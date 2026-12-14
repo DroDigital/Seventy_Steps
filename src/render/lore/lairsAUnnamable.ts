@@ -79,14 +79,14 @@ const sheeted: ShapeFn = (p) => {
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = { unn_window: window, unn_horned: horned, unn_sheeted: sheeted };
 
-/** Wallpaper peeling in long strips from the wall the frame looks at, some hanging down and stirring in the draught. */
+/** Wallpaper peeling in long strips from the wall the frame looks at, some hanging down and stirring in the draught (2026-12-14: those that stir hang 14 cm or more off the wall, not within the 12 cm a wall's snapped depth would fight them in, tests/dungeonView). */
 function peel(F: Frame, z: number, a: number, b: number, H: number, seed: number, n = 5): void {
   const still: G[] = [];
   for (let i = 0; i < n; i++) {
     const x = a + (b - a) * rnd(seed, i);
     const top = H - 0.6 - 1.2 * rnd(seed, i + 10);
     const len = 0.8 + 1.4 * rnd(seed, i + 20);
-    const strip = [bx(0.32 + 0.2 * rnd(seed, i + 3), len, 0.012, x, top - len / 2, z - 0.06 - 0.06 * rnd(seed, i + 9), k(PAPERWALL, 0.7 + 0.3 * rnd(seed, i + 4)))];
+    const strip = [bx(0.32 + 0.2 * rnd(seed, i + 3), len, 0.012, x, top - len / 2, z - (i % 2 ? 0.14 : 0.06) - 0.04 * rnd(seed, i + 9), k(PAPERWALL, 0.7 + 0.3 * rnd(seed, i + 4)))];
     if (i % 2) F.mov('cloth', { pivot: [x, top, z - 0.05], axis: [1, 0, 0], swing: 0.08, rate: 0.6 + 0.3 * rnd(seed, i), phase: i * 1.3 }, ...strip);
     else still.push(...strip);
     still.push(wallBlot(0.4 + 0.3 * rnd(seed, i + 30), x + 0.2, top - 0.5, z - 0.012, k(SILVER, 0.6), seed + i, 0.4, 1, 1.6)); // the bare boards where it came away
@@ -164,7 +164,7 @@ const parlourOf = (seed: number, picture0 = true): RoomOwnFn => (x) => {
   L.add('trim', blot(1.6, -1.5, H - 0.025, -1.5, [0.2, 0.18, 0.16], seed, false, 0.4));
   const rubble: G[] = [];
   for (let i = 0; i < 16; i++) rubble.push(bx(0.2 + 0.2 * rnd(seed, i), 0.03, 0.15 + 0.2 * rnd(seed, i + 3), -1.5 + (rnd(seed, i + 6) - 0.5) * 2.8, 0.03, -1.5 + (rnd(seed, i + 9) - 0.5) * 2.8, [0.66, 0.64, 0.6]).rotateY(rnd(seed, i + 12) * 3));
-  L.add('wall', merged(rubble));
+  L.add('trim', merged(rubble)); // (2026-12-14: flat on the floor, relief: as the wall's own stone it fought the boards, tests/dungeonView)
   if (x.r.def.kind === 'hall') cobweb(L.add, L.inner, L.inner, H, -1, -1, 1.3, seed);
 };
 

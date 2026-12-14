@@ -297,7 +297,7 @@ const armoury: RoomOwnFn = (x) => {
   }
   const H = L.H;
   for (const [u, v, ph] of [[-3.5, -3, 0], [3.5, -3, 1.3], [-3.5, 3, 2.6], [3.5, 3, 3.9]] as const) {
-    const cloth: G[] = [bx(1.0, 2.2, 0.04, u, H - 1.55, v, HERALD), bx(0.16, 2.3, 0.06, 0, 0, 0, k(GILT, 0.9)).rotateZ(0.42).translate(u, H - 1.6, v)];
+    const cloth: G[] = [bx(1.0, 2.2, 0.04, u, H - 1.55, v, HERALD)]; // (2026-12-14: its gilt bend taken off: a bar a centimetre proud of the cloth, both swinging, fought it, tests/dungeonView)
     for (let i = 0; i < 3; i++) cloth.push(spike(0.17, 0.32, u - 0.33 + i * 0.33, H - 2.64, v, HERALD, 3));
     L.add.mov('cloth', { pivot: [u, H - 0.45, v], axis: [1, 0, 0], swing: 0.05, rate: 0.5, phase: ph }, ...cloth);
     L.add('trim', lying(0.03, 1.3, u, H - 0.45, v, IRON, 'x', 5), chain(u - 0.55, H, v, 0.45), chain(u + 0.55, H, v, 0.45));

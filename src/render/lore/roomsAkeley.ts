@@ -68,7 +68,7 @@ function rug(p: Pen, u: number, v: number, rx: number, rz: number, turn = 0): vo
   const pts: [number, number][] = [[0, 0.03]];
   for (let k = 1; k <= 6; k++) pts.push([k / 6, 0.03]);
   pts.push([1, 0]);
-  const g = turned(pts, 24, cs[0]!).toNonIndexed();
+  const g = turned(pts.reverse(), 24, cs[0]!).toNonIndexed(); // (2026-12-14: from the rim in, so its faces look up: from the centre out they faced the floor, tests/dungeonView)
   const pos = g.getAttribute('position');
   const col = g.getAttribute('color');
   for (let i = 0; i < pos.count; i += 3) { // each face its ring's colour, by where its middle is

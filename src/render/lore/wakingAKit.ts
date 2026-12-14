@@ -82,6 +82,7 @@ export class Quads {
 export function spine(q: Quads, w: number, h: number, d: number, x: number, y: number, z: number, c: Rgb): void {
   q.quad([x - w / 2, y, z + d / 2], [w, 0, 0], [0, h, 0], c);
   q.quad([x - w / 2, y + h, z + d / 2], [w, 0, 0], [0, 0, -d], [c[0] * 0.8 + 0.08, c[1] * 0.8 + 0.07, c[2] * 0.8 + 0.05]);
+  q.quad([x - w / 2, y + h, z + d / 2], [0, 0, -d], [w, 0, 0], [c[0] * 0.3, c[1] * 0.3, c[2] * 0.3]); // (2026-12-14: its top from below too, dark: a gallery's eye looks up between the books, tests/dungeonView)
 }
 
 /** A box turned about the upright by `yaw` (radians), its foot's middle at (x, y, z). */

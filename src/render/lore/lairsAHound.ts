@@ -119,7 +119,7 @@ function section(F: Frame, z: number, a: number, b: number, H: number, seed: num
     const [x, y] = [a + 1.5 + (b - a - 3) * (i + 0.5) / 4 + (rnd(seed, i + 40) - 0.5), 2.0 + (H - 3.2) * rnd(seed, i + 50)];
     const len = 0.6 + 0.6 * rnd(seed, i + 60);
     wood.push(bx(0.6, 0.45, len, x, y, z - len / 2, k(OAK, 0.4 + 0.2 * rnd(seed, i))).rotateZ(0));
-    wood.push(bx(0.5, 0.36, 0.02, x, y, z - len - 0.005, [0.04, 0.03, 0.03]));
+    earth.push(bx(0.5, 0.36, 0.02, x, y, z - len - 0.005, [0.04, 0.03, 0.03])); // (2026-12-14: its dark end laid on as relief, with the earth: as wood it fought the coffin's end, tests/dungeonView)
     if (i % 2 === 0) for (let j = 0; j < 3; j++) wood.push(tube([x - 0.1 + j * 0.1, y - 0.2, z - len + 0.05], [x - 0.12 + j * 0.11, y - 0.55 - 0.15 * j, z - len - 0.02], 0.015, BONE, 3));
   }
   F('trim', merged(earth));
