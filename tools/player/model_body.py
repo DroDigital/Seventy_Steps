@@ -47,10 +47,19 @@ def torso():
     s.append(loft([ring(0.597, 0.112, 0.108, n=8, ch=0.5), ring(0.64, 0.118, 0.114, n=8, ch=0.5), ring(0.685, 0.108, 0.104, n=8, ch=0.5)], SCARF))
     s.append(bevel(0.075, 0.075, 0.05, 0.06, 0.585, 0.112, shade(SCARF, 1.12), 0.012))  # the knot...
     s.append(slab(0.06, 0.2, 0.026, 0.085, 0.49, 0.125, SCARF, 0.12))  # ...a short end down the chest (no tail down the back)
-    # the satchel's strap: over the left shoulder, across the chest and the back, to the bag at the right hip behind
-    s.append(slab(0.045, 0.7, 0.02, 0, 0.31, 0.134, LEATHER, -0.74))
-    s.append(slab(0.045, 0.7, 0.02, 0, 0.31, -0.136, LEATHER, -0.74))
-    s.append(bevel(0.05, 0.02, 0.026, 0.2, 0.572, 0.0, shade(LEATHER, 0.9), 0.005))  # its pad on the shoulder
+    # One continuous strap from the belt over the left shoulder to the
+    # satchel. Keep the wide edge across the shoulder as the strap turns.
+    path = [(-.175,.01,.095), (-.055,.18,.142), (.135,.49,.119),
+            (.177,.632,.055), (.183,.674,-.04), (.17,.647,-.127), (.16,.58,-.16),
+            (.08,.42,-.157), (-.105,.125,-.15), (-.17,-.09,-.127)]
+    rings_strap = []
+    for point, tangent in zip(path, np.gradient(path, axis=0)):
+        normal = np.cross(tangent, [1,0,0])
+        normal /= np.linalg.norm(normal)
+        across = np.cross(normal, tangent) / np.linalg.norm(tangent)
+        rings_strap.append([point + u*.021*across + v*.007*normal
+                            for u,v in [(1,-1),(1,1),(-1,1),(-1,-1)]])
+    s.append(loft(rings_strap, LEATHER))
     return s
 
 
@@ -59,8 +68,7 @@ def satchel():
     s = [bevel(0.2, 0.17, 0.095, 0, -0.04, 0, LEATHER, 0.016),
          bevel(0.21, 0.07, 0.105, 0, 0.03, 0.0, shade(LEATHER, 0.82), 0.012),  # its flap
          bevel(0.03, 0.04, 0.014, 0, 0.0, 0.058, BRASS, 0.005),  # the clasp
-         bevel(0.19, 0.05, 0.02, 0, -0.1, 0.05, shade(LEATHER, 1.1), 0.006),  # a front pocket
-         slab(0.04, 0.3, 0.02, 0.05, 0.19, -0.02, LEATHER, -0.5)]  # the strap's end
+         bevel(0.19, 0.05, 0.02, 0, -0.1, 0.05, shade(LEATHER, 1.1), 0.006)]  # a front pocket
     return [x.move(-0.2, -0.11, -0.115) for x in s]
 
 

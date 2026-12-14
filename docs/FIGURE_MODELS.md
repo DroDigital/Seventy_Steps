@@ -57,6 +57,10 @@ Peaslee reaches the edge before the leaf lifts and releases it after it settles.
 
 [Clip sampling](../src/render/playerClips.ts) uses normalized quaternion keys with sign correction and cubic interpolation between frames. The original 60 Hz cues and action durations stay in the clip data. [Foot placement](../src/render/playerStep.ts) uses the existing stride cadence to move the planted boot back at ground speed. A two-link leg solve includes the rise over the supporting boot, weight transfer, heel and toe roll, and a slope estimate. The direction comes from the actor’s displacement relative to facing. Steps shorten on the inside of a strafe to keep the ankles apart.
 
+[The investigator fit](../tools/people/fit.py) aligns each boot with its ankle before animation. The two soles in the source point out by different amounts, so the bake corrects each separately and fades the correction up the shin. The same pass lowers the ridge by the collar and rounds the sleeve caps on all three levels. The [satchel strap](../tools/player/model_body.py) follows the shoulder in one piece from belt to bag.
+
+At slow starts the legs blend from idle into the foot placement solve once. The hips rise and fall about 3.2 cm per walking step, 3 cm at a run and 3.6 cm at a sprint. The foot rolls around the heel at landing and the ball of the foot at push-off. Keep these contact points aligned with the sole when adjusting the fitted boots.
+
 The investigator has eleven more deformation bones beyond the 34 hand and forearm joints. One distributes torso movement through the lower back and two raise the collar with the arms. The other eight form four two-joint strips in the front and back of the coat. They inherit the animated skirt tracks and share the existing coat weights at all three distances. The [cloth simulation](../src/render/playerCloth.ts) uses damped springs with a maximum step of 1/180 second. Gravity, changes of direction, motion through the air and a slight outdoor breeze move the folds. A pause holds the cloth and a teleport clears its momentum. Each player in co-op has independent state.
 
 ### Neural Deformable Optimizer

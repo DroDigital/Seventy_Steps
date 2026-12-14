@@ -27,9 +27,9 @@ export const GAIT_LIFE = {
   },
   /** Laid over the stride itself, each a pair: at a walk, at a run. */
   stride: {
-    roll: [0.03, 0.05] as const, // rad: the shoulders rock over the boot that takes the weight
+    roll: [0.021, 0.032] as const, // rad: the shoulders rock over the boot that takes the weight
     rollAt: 0.8, // rad of stride after the heel strikes that they are furthest over
-    nod: [0.012, 0.028] as const, // rad: the chest gives as a heel comes down, and comes back
+    nod: [0.009, 0.016] as const, // rad: the chest gives as a heel comes down, and comes back
     nodAt: 0.9,
     head: 0.7, // the share of both the head undoes
     vary: 0.35, // no two strides alike: each of these is more or less by this share, slowly
