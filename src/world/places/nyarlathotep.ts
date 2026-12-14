@@ -75,6 +75,7 @@ export const nyarlathotep: PlaceFn = (c: Court, h: House) => {
   const pylon = -(G + 6);
   c.add('eg_pylon', pylon, 0, { ...ONYX, s: 0.62, face: 'front', y: -0.4 });
   const face = pylon + 5.6;
+  for (const side of [-1, 1]) c.add('tr_statue_c', face, side * 9.6, { ...ONYX, s: GIANT, face: 'front' }); // (2026-12-14, the merge: a colossus before each tower of the pylon, as at the temples of the Nile; the last stand of a model the round's places had all let go)
   c.built('nya_pharaoh', face, 0, { face: 'front', size: [2.7, 2.2, 21] }); // the tall slim figure with the young face, in prismatic robes, the pshent glowing (render/lore/placesENyarlathotep.ts)
   for (const side of [-1, 1]) c.add('wk_pyramid', -(c.R + 10), side * 43, { ...BASALT, s: 0.6, face: 'in', y: -1.5, walk: true });
 
