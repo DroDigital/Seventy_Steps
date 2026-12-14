@@ -71,4 +71,5 @@ const CURWEN: Readonly<Record<string, readonly RoomAir[]>> = {
   'curwen_catacombs/pits': [{ r: 3.5, y: [-1.5, 0.2], rate: 1.4, life: [5, 8], size: [0.8, 1.6], grow: 1.6, colour: [0.36, 0.38, 0.32], alpha: 0.22, rise: 0.35, drift: 0.12, shape: 'wisp', reach: 30 }],
 };
 
-export const AIR: Readonly<Record<string, readonly RoomAir[]>> = { ...LIBRARY, ...WITCH, ...SENTINEL, ...YHANTHLEI, ...CURWEN };
+// (the demo keeps the Library and the Witch House alone: the rest is left out of its bundle, docs/DEMO_BUILD.md)
+export const AIR: Readonly<Record<string, readonly RoomAir[]>> = __DEMO__ ? { ...LIBRARY, ...WITCH } : { ...LIBRARY, ...WITCH, ...SENTINEL, ...YHANTHLEI, ...CURWEN };

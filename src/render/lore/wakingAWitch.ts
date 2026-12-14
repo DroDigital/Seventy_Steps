@@ -444,8 +444,13 @@ function votive(p: Prop): Piece[] {
   return [g2p(wood, 'wood'), g2p(fuse([ikon, beads]), 'trim'), g2p(glass, 'glow'), { mat: 'glow', light: 'lamp', at: [0.18 * k, 0.42 * k, back + 0.15 * k], flame: 0.4, halo: 0.35, haloGain: 0.5 }];
 }
 
-/** The violet light where the slant meets the wall: no thing, only the light the seam lets through (render/lore: the seam is the garret's own). */
-const seep = (): Piece[] => [{ mat: 'glow', light: 'sigil', at: [0, 0.1, 0], halo: 1.6, haloGain: 0.35 }];
+/** The violet light where the slant meets the wall, through a board pried from the seam (the seam itself is the garret's own, built in its
+ * room): the lath's end sprung loose and the sliver of violet behind it. */
+function seep(): Piece[] {
+  const lath = fuse([tint(new THREE.BoxGeometry(0.6, 0.035, 0.02).rotateZ(0.22).translate(0.05, 0.16, 0.035), SOOT), bx(0.04, 0.04, 0.025, -0.24, 0.05, 0.02, IRON)]);
+  const sliver = bx(0.5, 0.025, 0.01, 0, 0.1, 0.008, [0.6, 0.36, 0.92]);
+  return [g2p(lath, 'wood'), g2p(sliver, 'glow'), { mat: 'glow', light: 'sigil', at: [0, 0.1, 0], halo: 1.6, haloGain: 0.35 }];
+}
 
 export const WITCH_SHAPES: Readonly<Record<string, ShapeFn>> = {
   wa_kez_table: table,
