@@ -115,7 +115,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
       const awake = gate !== undefined ? (l.shown ? 1 : 0.3 + 0.4 * answered()) : l.shown ? 1 : 0; // the more of its acts are done, the brighter its runes burn
       const pulse = 0.5 + 0.5 * Math.sin(now * 1.7 + phase);
       const flare = k > 0 ? Math.sin(Math.PI * clamp01(k / 0.45)) : 0; // the runes flare as it wakes
-      glowMat.uniforms.uEmissive.value = awake * (0.55 + 0.12 * pulse + 0.9 * flare) * (1 - smooth(0.7, 1, k));
+      glowMat.uniforms.uEmissive.value = awake * (0.14 + 0.04 * pulse + 0.25 * flare) * (1 - smooth(0.7, 1, k));
       if (!rig) return;
       const open = (rig.open * Math.PI) / 180;
       const angles: number[] = [];

@@ -13,7 +13,7 @@ import { GATE_STYLES, type GateMotion, type GatePart } from '../data/gateStyles'
 import { MODEL_INFO } from '../data/models/index';
 import { groundShade } from './meshKit';
 import { modelPiecesOf } from './modelKit';
-import { ANOMALY, type Rgb } from './palette';
+import { ANOMALY, mixRgb, type Rgb } from './palette';
 import { rune } from './passageShapes';
 import type { SolidPiece } from './propShapes';
 
@@ -82,7 +82,7 @@ function hang(p: GatePart, def: HiddenPieceDef, move: GateMotion, stone: Rgb): R
     piece.geo.translate(u - pivotU, -(p.span ? base : 0) + lift, 0);
   }
   const face = (md * sz) / 2 + 0.03;
-  const glow = p.glyphs ? runes(ANOMALY[def.glow], u - pivotU, tall - base, width, face) : null;
+  const glow = p.glyphs ? runes(mixRgb(stone, ANOMALY[def.glow], 0.2), u - pivotU, tall - base, width, face) : null;
   const reach = move === 'slide' ? width + 0.45 : move === 'lift' ? H * (p.tall ?? 1) + 0.6 : move === 'sink' ? tall + 0.3 : 0;
   return { pieces, glow, pivot: [pivotU, 0, (p.v ?? 0) * (door.out ?? 1)], move, hinge, delay: p.delay ?? 0, reach, width }; // (`v` is + toward the side the investigator comes from, whichever way the wall faces)
 }

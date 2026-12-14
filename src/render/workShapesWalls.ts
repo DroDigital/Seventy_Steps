@@ -98,11 +98,10 @@ export function workGable(p: Prop): Piece[] {
   return gather(g, extra);
 }
 
-/** A lintel or an entablature: a beam and its cornice, with a line of light along its frieze where its place glows. */
+/** A lintel or an entablature: a beam and its cornice. */
 export function workLintel(p: Prop): Piece[] {
   const [L, T, H] = [p.w * 2, p.d * 2, p.h];
   const g: Groups = { [stuffOf(p)]: [block(L, H * 0.68, T, 0, H * 0.34, 0, body(p, 0.95)), block(L * 1.02, H * 0.32, T * 1.16, 0, H * 0.84, 0, body(p, 1.1))] };
-  if (p.set?.glow) g.glow = [-1, 1].map((s) => box(L * 0.92, 0.07, 0.06, 0, H * 0.4, s * (T / 2 + 0.03), glowOf(p)));
   return gather(g);
 }
 
@@ -127,7 +126,6 @@ export function workArchSpan(p: Prop): Piece[] {
   if (H > top + 0.34) parts.push(block(W * 2, H - top - 0.3, T * 0.9, 0, top + (H - top - 0.3) / 2, 0, body(p, 0.92))); // (2026-12-12: with less than its coping's height over the ring, this was a block of negative height)
   if (H > top) parts.push(block(W * 2.06, Math.min(0.3, H - top), T * 1.1, 0, H - Math.min(0.3, H - top) / 2, 0, body(p, 1.1)));
   const g: Groups = { [stuffOf(p)]: parts };
-  if (p.set?.glow) g.glow = [box(ring * 0.5, ring * 0.5, T + 0.08, 0, r + ring / 2, 0, glowOf(p))]; // its keystone's sign
   return gather(g);
 }
 

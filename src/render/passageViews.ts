@@ -1,7 +1,7 @@
 /**
  * A secret passage drawn and moved (round 61; systems/passages.ts says when it opens, render/passageShapes.ts has its shapes).
- * A doorway: a wall until the mind can see it; then its frame stands about the wall, its runes glowing faintly and an outline of the
- * door on the slab, which is the passage awake and shut; and as the investigator comes near the runes flare, the slab draws aside into
+ * A doorway: a wall until the mind can see it; then its frame stands about the wall, its keystone glowing faintly and an outline of the
+ * door on the slab, which is the passage awake and shut; and as the investigator comes near the keystone flares, the slab draws aside into
  * the wall, grinding, and dust comes down from the edge it clears. A bridge: nothing, the gap, until the mind can see it; then, as the
  * investigator comes near, its slabs rise out of the dark across the gap one after another from the near brink, each flaring as it
  * is set and giving up a mote of light. The sound is a heavy stone door's (data/doorSounds.ts), made for the seconds the passage takes.
@@ -119,9 +119,9 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
         frame.visible = gate !== undefined || flicker(now, l.shown) > 0; // a house's gate is always there to be seen (round 63)
         const awake = gate !== undefined ? (l.shown ? 1 : 0.3 + 0.4 * answered()) : l.shown ? 1 : 0; // and the more of its acts are done, the brighter its runes burn
         const pulse = 0.5 + 0.5 * Math.sin(now * 1.7 + phase);
-        const flare = k > 0 ? Math.sin(Math.PI * clamp01(k / 0.45)) : 0; // the runes flare as it wakes
-        setGlow(frameGlow, awake * (0.55 + 0.12 * pulse + 0.9 * flare + 0.2 * smooth(0.4, 0.8, k)));
-        setGlow(slabGlow, awake * (0.5 + 0.12 * pulse + 0.8 * flare) * (1 - smooth(0.7, 1, k)));
+        const flare = k > 0 ? Math.sin(Math.PI * clamp01(k / 0.45)) : 0; // the keystone flares as it wakes
+        setGlow(frameGlow, awake * (0.18 + 0.04 * pulse + 0.3 * flare + 0.04 * smooth(0.4, 0.8, k)));
+        setGlow(slabGlow, awake * (0.16 + 0.04 * pulse + 0.3 * flare) * (1 - smooth(0.7, 1, k)));
         outline.visible = (l.shown || gate !== undefined) && k < 0.98; // the faint outline of a door on the wall: the passage awake and shut
         const moved = smooth(0.1, 1, k);
         const slide = moved * (kit.width + 0.45); // the slab goes into the wall

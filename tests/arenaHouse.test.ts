@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PLAYER } from '../src/data/tuning';
 import { HOUSE } from '../src/data/arenaHouses';
 import { ARENA_HOUSES } from '../src/data/arenaHousesAll';
 import { REGIONS } from '../src/data/regions';
@@ -6,7 +7,7 @@ import { SITES } from '../src/data/sites';
 import { reach } from '../src/world/arenaDecor';
 import { frontOf } from '../src/world/arenaFront';
 import type { Collider } from '../src/world/colliders';
-import { toBoxFrame } from '../src/world/colliders';
+import { resolveCapsule, toBoxFrame } from '../src/world/colliders';
 import { allFogs } from '../src/systems/fogGates';
 import { worldLayout } from '../src/world/placements';
 import { propCollider, propColliders } from '../src/world/props';
@@ -97,8 +98,33 @@ describe("a horror's house (round 63: the walls that house an open arena)", () =
     }
     for (const id of ids) {
       const p = { ...propAt('set', 0, 0, 0, rng, 0, [2.3, 1.2, 8]), set: { id, glow: 'purple' as const, lit: 'fire' as const } };
-      expect(setPieces(p, [0.5, 0.5, 0.5]).length, id).toBeGreaterThan(0);
+      const pieces = setPieces(p, [0.5, 0.5, 0.5]);
+      expect(pieces.length, id).toBeGreaterThan(0);
+      if (!id.startsWith('house_tower_')) expect(pieces.some((part) => part.mat === 'glow' && part.geo), id).toBe(false);
     }
+  });
+
+  it('keeps the player outside both faces of rotated enclosure foundations', () => {
+    const checked = new Set<string>();
+    for (const a of arenas) for (const p of a.house!.props) {
+      const id = p.set?.id;
+      if (!id || !p.set?.wallSpan || !id.startsWith('house_') || checked.has(id)) continue;
+      checked.add(id);
+      const colliders = propColliders(p);
+      const world = { colliders, off: new Set<Collider>(), ground: () => p.y, contain: () => {} };
+      const vertices = setPieces(p, [0.5, 0.5, 0.5]).flatMap(q => {
+        const pos = q.geo?.getAttribute('position');
+        return pos ? Array.from({ length: pos.count }, (_, i) => pos.getY(i) <= PLAYER.height ? pos.getZ(i) : 0) : [];
+      });
+      for (const sign of [-1, 1]) {
+        const nx = Math.sin(p.yaw) * sign, nz = Math.cos(p.yaw) * sign;
+        const pos = { x: p.x + nx * p.d, y: p.y, z: p.z + nz * p.d };
+        resolveCapsule(world, pos, PLAYER.radius, PLAYER.height);
+        const reach = vertices.reduce((r, z) => Math.max(r, sign * z), 0);
+        expect((pos.x - p.x) * nx + (pos.z - p.z) * nz, id).toBeGreaterThanOrEqual(reach + PLAYER.radius - 0.001);
+      }
+    }
+    expect(checked.has('house_dam') && checked.has('house_kerb')).toBe(true);
   });
 
   it('takes its ground level a way past its wall', () => {

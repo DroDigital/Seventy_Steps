@@ -14,11 +14,13 @@ describe("the gates' frames (round 104)", () => {
     expect(gateModel('hub_antarctic')).toBe('gate:antarctic');
   });
 
-  it('each frame is built, glows somewhere, and keeps out of the veil it holds', () => {
+  it('each frame is built, keeps accents subdued, and keeps out of the veil it holds', () => {
     const margin = 0.25;
     for (const theme of GATE_FRAMES) {
       const pieces = gateFrame(theme);
-      expect(pieces.some((p) => p.emissive >= 1), `${theme} has a glow`).toBe(true);
+      const peak = Math.max(...pieces.map((p) => p.emissive));
+      expect(pieces.length, theme).toBeGreaterThan(0);
+      expect(peak, theme).toBeLessThanOrEqual(0.2);
       let inside = 0;
       for (const p of pieces) {
         const pos = p.geo.getAttribute('position');

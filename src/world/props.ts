@@ -188,6 +188,13 @@ export function colliderReach(p: Prop): number {
   return Math.max(...bs.flatMap((b) => [Math.abs(b.x0 - p.x), Math.abs(b.x1 - p.x), Math.abs(b.z0 - p.z), Math.abs(b.z1 - p.z)]));
 }
 
+// The foot of a built wall can be wider than its shaft. The longitudinal
+// overlap at each join is already in p.w and must not extend into a gate.
+const WALL_FOOT: Readonly<Record<string, number>> = {
+  house_ashlar: 1.1, house_dam: 1.3, house_spill: 1.3, house_cliff: 1.2,
+  house_hedge: 1.1, house_slabs: 1.02, house_kerb: 1.22, work_wall: 1.12,
+};
+
 /** The prop's collider, or null for what is walked through (bushes, fire pits). */
 export function propCollider(p: Prop): Collider | null {
   if (OPEN.has(p.kind) || (p.kind === 'set' && (!p.set || p.set.walk))) return null;
@@ -200,5 +207,7 @@ export function propCollider(p: Prop): Collider | null {
     const radius = p.kind === 'rock' ? p.w * 0.8 : p.kind === 'lamp' || p.kind === 'cross' ? 0.18 : p.w + 0.05;
     return { kind: 'cylinder', x: p.x, z: p.z, radius, y0: p.y - 0.5, y1: p.y + p.h };
   }
-  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d, yaw: p.yaw, y0: p.y - 0.5, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...light };
+  const depth = p.set?.id === 'work_wall' && p.set.v === 1 ? 1.34 : WALL_FOOT[p.set?.id ?? ''] ?? 1;
+  const below = Math.max(0.5, p.set?.drop ?? 0);
+  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d * depth, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...light };
 }

@@ -109,7 +109,7 @@ export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
   p = {
     left, right, frame: frameOf(look, w, h),
     solid: createWorldMaterial({ texture: TEXTURE[look.kind], seed: 8, vertexColors: true, vary: 0.4, uvScale: uv }),
-    shine: createWorldMaterial({ texture: 'cloth', seed: 8, vertexColors: true, emissive: 1 }),
+    shine: createWorldMaterial({ texture: 'cloth', seed: 8, vertexColors: true, emissive: 0.14 }),
   };
   cache.set(key, p);
   return p;

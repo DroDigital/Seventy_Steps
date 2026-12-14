@@ -4,7 +4,7 @@ import { PLAYER } from '../src/data/tuning';
 import { brainSystem } from '../src/systems/brain';
 import { shove, strike, targetsOf } from '../src/systems/combat';
 import { spawnCreature } from '../src/systems/creatures';
-import { createWorldGame } from '../src/systems/game';
+import { createGame, createWorldGame } from '../src/systems/game';
 import { movementSystem } from '../src/systems/movement';
 import { npcEntity, talk } from '../src/systems/npcs';
 import { populationSystem } from '../src/systems/population';
@@ -50,6 +50,18 @@ describe('the outside of a dungeon stops feet', () => {
         { x: door.x + n.x * 3, y: door.level + 1.5, z: door.z + n.z * 3 }), `${d.layout.def.id}: doorway eyes`).toBe(true);
     }
   });
+});
+
+it('a creature pressing into the player cannot push them through a wall after movement', () => {
+  const g = createGame();
+  const { body, transform } = g.ecs.c;
+  const player = transform.get(g.player.id)!;
+  player.pos = { x: PLAYER.radius, y: 0, z: 0 };
+  g.world.colliders.push({ kind: 'box', min: { x: -1, y: -1, z: -2 }, max: { x: 0, y: 3, z: 2 } });
+  const foe = [...body.keys()].find(id => id !== g.player.id && !body.get(id)!.fixed)!;
+  transform.get(foe)!.pos = { x: PLAYER.radius + 0.3, y: 0, z: 0 };
+  movementSystem(g, 1 / 60);
+  expect(player.pos.x).toBeGreaterThanOrEqual(PLAYER.radius);
 });
 
 function cavern() {

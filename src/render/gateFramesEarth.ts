@@ -1,6 +1,6 @@
 /**
  * The frames of the waking world's gates (round 104; data/gateFrames.ts says which gate wears which): each the look of the realm it
- * opens onto, built about the veil's opening (gateFrameKit.ts `OPENING`) from the kit's shapes. Its glyphs, eyes and lamps glow in
+ * opens onto, built about the veil's opening (gateFrameKit.ts `OPENING`) from the kit's shapes. Its eyes and lamps glow in
  * the anomaly hues, and only they: the stone, wood and ice are the near-colourless matter of the world.
  */
 
@@ -17,7 +17,7 @@ const SAND: Rgb = shade(mixRgb(BASE.bone, BASE.rust, 0.25), 1.05);
 const SLIME: Rgb = shade(mixRgb(BASE.seaGrey, ANOMALY.green, 0.12), 1.2);
 const FLESH: Rgb = shade(mixRgb(BASE.rust, BASE.bone, 0.45), 1.1);
 
-/** Miskatonic: brick piers with stone quoins on plinths, an entablature and a pediment bearing the university's seal. */
+/** Miskatonic: brick piers with stone quoins on plinths, an entablature and a pediment. */
 export function miskatonic(f: Frame): void {
   for (const s of [-1, 1]) {
     f.add('brick', post(0.75, 0.7, s * 2.03, 0.5, 3.9, 0, BRICK));
@@ -30,12 +30,9 @@ export function miskatonic(f: Frame): void {
   f.add('stone', post(5.1, 0.8, 0, 4.08, 4.62, 0, BONE)); // the entablature
   f.add('stone', post(5.5, 0.95, 0, 4.62, 4.78, 0, BONE)); // its cornice
   f.add('stone', slab([[-2.7, 4.78], [2.7, 4.78], [0, 5.93]], 0.7, BONE)); // the pediment
-  f.glow(ring(0.3, 0.04, 0, 5.2, 0.37, ANOMALY.purple));
-  f.glow(ring(0.3, 0.04, 0, 5.2, -0.37, ANOMALY.purple));
-  f.glow(block(4.9, 0.06, 0.84, 0, 4.35, 0, ANOMALY.purple));
 }
 
-/** The Mountains of Madness: dark slabs crusted with ice and hung with icicles under a cap of snow, the Elder Things' five-pointed star over them. */
+/** The Mountains of Madness: dark slabs crusted with ice and hung with icicles under a cap of snow. */
 export function antarctic(f: Frame): void {
   for (const s of [-1, 1]) {
     f.add('slab', lean(rough(post(0.8, 0.75, s * 2.05, 0, 4.1, 0, DARK), 0.08, 11 + s), s * -2.5, s * 2.05, 0));
@@ -50,14 +47,9 @@ export function antarctic(f: Frame): void {
     const len = 0.12 + ((k * 37) % 9) * 0.035;
     for (const z of [0.42, -0.42]) f.add('snow', spike([x, 3.92, z], [x, 3.92 - len, z], 0.07, ICE, 4));
   }
-  for (let k = 0; k < 5; k++) { // the star of the Old Ones
-    const a = Math.PI / 2 + (k * Math.PI * 2) / 5;
-    for (const z of [0.5, -0.5]) f.glow(strut(0, 5.55, Math.cos(a) * 0.55, 5.55 + Math.sin(a) * 0.55, 0.08, 0.04, z, ANOMALY.green));
-  }
-  f.add('slab', column(0.22, 0.22, 0, 4.8, 5.1, 0, DARK, 5));
 }
 
-/** Pnakotus: cyclopean basalt of the Great Race, a lintel of one stone banded with rectilinear glyphs, cones of their bodies standing by, sand drifted against it. */
+/** Pnakotus: cyclopean basalt of the Great Race, a lintel of one stone, cones of their bodies standing by, sand drifted against it. */
 export function pnakotic(f: Frame): void {
   for (const s of [-1, 1]) {
     for (let k = 0; k < 3; k++) f.add('rock', rough(block(1.25 - k * 0.12, 1.35, 1.0 - k * 0.06, s * (2.27 - k * 0.04), 0.67 + k * 1.33, 0, DARK), 0.06, 20 + k * 3 + s));
@@ -65,14 +57,6 @@ export function pnakotic(f: Frame): void {
     f.add('sand', rough(blob(0.9, 1.2, 0.35, 0.9, s * 2.6, 0, 0.45, SAND, 1), 0.1, 4 + s));
   }
   f.add('rock', rough(post(6.6, 1.25, 0, 4.0, 5.1, 0, DARK), 0.07, 33));
-  for (let k = 0; k < 7; k++) { // the glyph band: a meander, stroke by stroke
-    const x = -2.4 + k * 0.8;
-    for (const z of [0.64, -0.64]) {
-      f.glow(block(0.5, 0.06, 0.03, x, 4.3, z, ANOMALY.green));
-      f.glow(block(0.06, 0.4, 0.03, x + 0.25 * (k % 2 ? 1 : -1), 4.5, z, ANOMALY.green));
-      f.glow(block(0.5, 0.06, 0.03, x, 4.7, z, ANOMALY.green));
-    }
-  }
 }
 
 /** K'n-yan: round columns with a serpent of Yig wound up each, their heads reared over a stone arch. */
@@ -93,10 +77,9 @@ export function serpent(f: Frame): void {
   f.add('stone', post(4.6, 0.75, 0, 3.8, 4.05, 0, GREY));
   f.add('stone', ring(1.95, 0.28, 0, 4.05, 0, GREY, Math.PI, 0, 24));
   f.add('stone', fan(1.95, 0, 4.05, 0, shade(GREY, 0.7)));
-  f.glow(ring(0.9, 0.05, 0, 4.05, 0.05, ANOMALY.purple, Math.PI, 0, 20));
 }
 
-/** The Round Hills: a dolmen, two rough standing stones under a capstone, a spiral cut in it, lesser stones about its feet. */
+/** The Round Hills: a dolmen, two rough standing stones under a capstone, lesser stones about its feet. */
 export function dolmen(f: Frame): void {
   const ROCK: Rgb = shade(mixRgb(BASE.seaGrey, BASE.bone, 0.2), 1.25);
   for (const s of [-1, 1]) {
@@ -105,11 +88,6 @@ export function dolmen(f: Frame): void {
     f.add('rock', rough(post(0.45, 0.45, s * 3.0, -0.1, 0.7, -0.9, ROCK), 0.15, 46 + s));
   }
   f.add('rock', lean(rough(post(5.9, 1.2, 0.1, 4.0, 4.85, 0, ROCK), 0.2, 50), -2.5, 0, 4.4));
-  for (let k = 0; k < 18; k++) { // the spiral
-    const [a0, a1] = [k * 0.6, (k + 1) * 0.6];
-    const [r0, r1] = [0.06 + k * 0.022, 0.06 + (k + 1) * 0.022];
-    for (const z of [0.63, -0.63]) f.glow(strut(Math.cos(a0) * r0, 4.43 + Math.sin(a0) * r0, Math.cos(a1) * r1, 4.43 + Math.sin(a1) * r1, 0.05, 0.03, z, ANOMALY.purple));
-  }
 }
 
 /** Yuggoth: stalks of fungus swelling into caps, a ribbed arch of chitin over them, the Mi-Go's brain cylinders at their feet. */
@@ -128,7 +106,7 @@ export function fungoid(f: Frame): void {
   f.add('flesh', post(4.5, 0.6, 0, 3.8, 4.0, 0, shade(FLESH, 0.8)));
 }
 
-/** Akeley's hills: a farm's timber gate on fieldstone, braced, under a little shingled gable with a hex sign on it and a lantern. */
+/** Akeley's hills: a farm's timber gate on fieldstone, braced, under a little shingled gable and a lantern. */
 export function farmstead(f: Frame): void {
   const FIELD: Rgb = shade(mixRgb(BASE.seaGrey, BASE.bone, 0.25), 1.2);
   for (const s of [-1, 1]) {
@@ -139,23 +117,18 @@ export function farmstead(f: Frame): void {
   f.add('wood', post(4.6, 0.42, 0, 3.95, 4.32, 0, WOOD));
   for (const s of [-1, 1]) f.add('shingle', strut(s * 2.75, 4.25, 0, 5.4, 0.16, 1.1, 0, shade(WOOD, 0.8)).rotateZ(0)); // the roof's two slopes
   f.add('wood', fan(1.35, 0, 4.3, 0, shade(WOOD, 1.1), Math.PI / 2 - 1.12, 2.24));
-  f.glow(ring(0.3, 0.035, 0, 4.72, 0.06, ANOMALY.purple));
-  for (let k = 0; k < 4; k++) f.glow(strut(-Math.cos((k * Math.PI) / 4) * 0.28, 4.72 - Math.sin((k * Math.PI) / 4) * 0.28, Math.cos((k * Math.PI) / 4) * 0.28, 4.72 + Math.sin((k * Math.PI) / 4) * 0.28, 0.04, 0.03, 0.07, ANOMALY.purple));
   f.add('stone', block(0.18, 0.26, 0.18, 2.3, 3.55, 0.35, DARK)); // the lantern on its hook
   f.add('stone', [strut(2.0, 3.92, 2.34, 3.92, 0.05, 0.05, 0.35, DARK), block(0.03, 0.26, 0.03, 2.3, 3.79, 0.35, DARK), block(0.05, 0.05, 0.3, 2.0, 3.92, 0.2, DARK)]); // 2026-12-12: and the hook: an arm out from the post, a link down to the lantern (it hung on nothing)
   f.glow(block(0.1, 0.14, 0.1, 2.3, 3.55, 0.35, ANOMALY.green));
 }
 
-/** R'lyeh: cyclopean slabs of greenish stone at angles that are wrong, the lintel askew, a slab jutting where none should, slime down them, tentacles in relief. */
+/** R'lyeh: cyclopean slabs of greenish stone at angles that are wrong, the lintel askew, a slab jutting where none should, slime down them. */
 export function cyclopean(f: Frame): void {
   f.add('slab', lean(rough(post(1.15, 1.1, -2.3, -0.3, 4.4, 0, SLIME), 0.1, 80), 7, -2.3, 0)); // the left leans away, the right in: neither is upright
   f.add('slab', lean(rough(post(1.0, 1.2, 2.25, -0.3, 4.1, 0.1, SLIME), 0.1, 81), 3, 2.25, 0));
   f.add('slab', lean(rough(post(6.4, 1.3, 0.2, 3.95, 4.9, 0, SLIME), 0.12, 82), 6, 0, 4.4));
   f.add('slab', lean(rough(post(1.8, 0.9, -2.4, 4.7, 5.6, -0.1, SLIME), 0.1, 83), -24, -2.4, 5.1)); // the slab that juts at an angle no geometry allows
   f.add('rot', rough(post(0.5, 1.15, -2.0, 0, 2.8, 0.05, shade(SLIME, 0.7)), 0.12, 84));
-  for (const s of [-1, 1]) for (const z of [0.62, -0.62]) {
-    for (let k = 0; k < 4; k++) f.glow(ring(0.35 + k * 0.08, 0.035, s * 2.25, 1.2 + k * 0.75, z, ANOMALY.green, Math.PI * 0.9, s > 0 ? k : k + 1.6, 14));
-  }
 }
 
 /** Devil Reef: rotted pilings crusted with barnacles, a beam lashed across them, coral grown up over it, a fish's head for a keystone with eyes that never shut. */

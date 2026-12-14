@@ -311,6 +311,7 @@ export const WORLD = {
 export const DUNGEON = {
   cell: 16, // metres per room cell (a wide hall is 3 × 3 cells)
   wall: 1, // thickness
+  relief: 0.18, // depth reserved on each wall face for posts, courses and timber braces
   height: 6, // walls rise this far above the higher floor
   door: 3.2, // doorway width...
   lintel: 3.4, // ...and height
