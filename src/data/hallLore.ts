@@ -40,10 +40,10 @@ export interface HallLore {
 
 export const EARTH_LORE: Readonly<Record<string, HallLore>> = {
   // The Witch House's garret, where Keziah worked her angles: the beams lean, papers of her figures are pinned up, and Brown Jenkin's
-  // holes are at the foot of every wall.
+  // holes are at the foot of every wall. (2026-12-13: the far wall is the slant itself, render/lore/wakingAWitch.ts: nothing of these on it.)
   keziah_mason: {
     pillars: 'four', pillar: 'post', glow: [0.62, 0.64, 0.34],
-    walls: [{ what: 'slant', on: 'all' }, { what: 'ratholes', on: 'all' }, { what: 'papers', on: 'far', every: 2 }],
+    walls: [{ what: 'slant', on: 'sides' }, { what: 'slant', on: 'entry' }, { what: 'ratholes', on: 'sides' }, { what: 'ratholes', on: 'entry' }, { what: 'papers', on: 'sides', every: 3 }],
     roof: ['ropes'],
   },
   // Sentinel Hill's summit, open to the sky, where the fires burned.

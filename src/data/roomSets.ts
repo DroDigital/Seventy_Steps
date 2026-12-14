@@ -23,6 +23,16 @@ const piles = (n: number, o: Tone = {}) => put('bookpile', scatter(n, [0.4, 0.8]
 const corners = (of: string, n: number, o: { size?: number | [number, number]; tint?: [number, number, number] } = {}) => [45, 135, 225, 315].map((a) => put(of, scatter(n, [0.8, 1], { arc: [a - 18, a + 18], face: 'free' }), { size: o.size, tint: o.tint }));
 
 export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
+  // The Witch House's halls (2026-12-13, render/lore/wakingAWitch.ts): the lodgers' few oil lamps on their brackets, and Dombrowski's votive under his icon.
+  'witch_house/parlour': {
+    puts: [put('wa_kez_lamp', wall(0.97, 7, { face: 'wall' }), { hung: true, lift: 1.9 })],
+  },
+  'witch_house/landing': {
+    puts: [put('wa_kez_lamp', wall(0.97, 7, { face: 'wall' }), { hung: true, lift: 1.9 })],
+  },
+  'witch_house/dombrowski': {
+    puts: [put('wa_kez_votive', at(0.97, 180, { face: 'wall' }), { hung: true, lift: 1.0 }), put('wa_kez_lamp', at(0.97, 270, { face: 'wall' }), { hung: true, lift: 1.9 })],
+  },
   // The foyer of the University Library: the first bays of the stacks along the side walls, a few piles of books on the floor.
   'library/foyer': {
     puts: [row('bookcase', 0.915, [90, 270]), piles(3)],

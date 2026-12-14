@@ -5,5 +5,11 @@
  */
 
 import type { RoomOwnFn } from '../roomOwn';
+import { CURWEN_ROOMS } from './wakingACurwen';
+import { LIBRARY_ROOMS } from './wakingALibrary';
+import { SENTINEL_ROOMS } from './wakingASentinel';
+import { WITCH_ROOMS } from './wakingAWitch';
+import { YHANTHLEI_ROOMS } from './wakingAYhanthlei';
 
-export const ROOMS: Readonly<Record<string, RoomOwnFn>> = {};
+// (the demo keeps the Library and the Witch House alone: the rest is left out of its bundle, docs/DEMO_BUILD.md)
+export const ROOMS: Readonly<Record<string, RoomOwnFn>> = __DEMO__ ? { ...LIBRARY_ROOMS, ...WITCH_ROOMS } : { ...LIBRARY_ROOMS, ...WITCH_ROOMS, ...SENTINEL_ROOMS, ...YHANTHLEI_ROOMS, ...CURWEN_ROOMS };

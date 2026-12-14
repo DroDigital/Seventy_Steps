@@ -8,28 +8,44 @@
 import { at, put, ring, scatter, wall, type ArenaSet } from './arenaSets';
 
 export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
-  // The Witch House's garret: the crooked room under the roof, a hag's litter, a pallet, trunks, a skeleton gnawed clean and a bowl.
+  // The Witch House's garret (2026-12-13, the tale's): Gilman's room under the roof, its north wall leaning in to the low ceiling's fall
+  // (render/lore/wakingAWitch.ts builds the slant, the violet seam, the bones and the dream's shapes adrift); along its other walls the
+  // hag's litter, trunks and boxes kept clear of the slant, his iron cot and his table with the spiky image on it.
   keziah_mason: {
     puts: [
       put('rh_plank', scatter(8, [0.8, 0.96], { face: 'free' }), { walk: true, size: 1.4 }), // boards off the walls (round 79: Elegant Crow's Retro Modular House, CC0)
       put('rh_boarded_window', wall(0.972, 14, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, size: 1.2 }),
-      put('rh_shutter', wall(0.972, 14, { walls: [180], face: 'wall' }), { hung: true, join: true }),
-      put('chest', ring(0.93, 6, { arc: [60, 300], face: 'out', jitter: 12 }), { size: [1.1, 1.5] }),
-      put('crate', scatter(5, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.4] }),
-      put('barrel', scatter(4, [0.84, 0.97], { arc: [90, 270] }), { size: 1.2 }),
-      put('bedroll', at(0.92, 265, { face: 90 }), { size: 1.4 }),
+      put('rh_shutter', wall(0.972, 14, { walls: [0], face: 'wall' }), { hung: true, join: true }), // (the far wall is the slant's: nothing hangs on it)
+      put('wa_kez_cot', at(0.9, 262, { face: 90 }), { size: 1.2 }),
+      put('wa_kez_table', at(0.88, 100, { face: 270 }), { size: 1.25 }),
+      put('wa_kez_seep', at(0.981, 209.2), { walk: true, lift: 2.9 }), // the violet light where the slant's boards are pried apart (render/lore/wakingAWitch.ts draws the seam)
+      put('wa_kez_seep', at(0.88, 193.1), { walk: true, lift: 2.9 }),
+      put('wa_kez_seep', at(0.88, 166.9), { walk: true, lift: 2.9 }),
+      put('wa_kez_seep', at(0.942, 155.5), { walk: true, lift: 2.9 }),
+      put('chest', ring(0.93, 3, { arc: [45, 135], face: 'out', jitter: 12 }), { size: [1.1, 1.5] }),
+      put('chest', ring(0.93, 2, { arc: [225, 300], face: 'out', jitter: 12 }), { size: [1.1, 1.5] }),
+      put('crate', scatter(3, [0.82, 0.97], { arc: [40, 140], face: 'free' }), { size: [1, 1.4] }),
+      put('crate', scatter(2, [0.82, 0.97], { arc: [220, 320], face: 'free' }), { size: [1, 1.4] }),
+      put('barrel', scatter(2, [0.84, 0.97], { arc: [60, 140] }), { size: 1.2 }),
+      put('barrel', scatter(2, [0.84, 0.97], { arc: [220, 300] }), { size: 1.2 }),
       put('bench', at(0.93, 125, { face: 'in' }), { size: 1.2 }),
-      put('skeleton', at(0.9, 215, { face: 'free' }), { size: 0.9 }),
+      put('skeleton', at(0.84, 205, { face: 'free' }), { size: 0.9 }),
       put('bowl', scatter(3, [0.8, 0.95], { face: 'free' }), { walk: true, size: 1.5 }),
     ],
   },
-  // Sentinel Hill's summit: the circle of the hill's own stones about the table-stone, rocks left where they fell, and skulls on poles where the people burned their fires.
+  // Sentinel Hill's summit (2026-12-13, the tale's: "the tall stone pillars" in their rough ring about "the great table-like rock"): the
+  // ring of rough-hewn pillars of the hill's own grey stone (render/lore/wakingASentinel.ts), the table-stone larger, the May-Eve bonfire
+  // built up beside it, a few of the older stones, rocks left where they fell. The Horror's swath, the old fires and the bones are the
+  // room's own (the same file).
   dunwich_horror: {
     puts: [
-      put('sh_altar', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.25, tint: [0.62, 0.6, 0.56], keep: 0.3 }), // the table-stone, rough and old (round 79: Theo Clarke's, CC BY)
-      put('trilith', ring(0.93, 7, { jitter: 5, face: 'in' }), { size: 0.9 }),
-      put('nt_menhir_a', ring(0.88, 6, { arc: [40, 320], jitter: 8 }), { size: 0.8 }), // the hill's own standing stones about the table-stone (docs/HALL_MIXES.md's best mix; 2026-12-08: grey rocks stood here)
-      put('skull_pole', ring(0.88, 9, { arc: [40, 320], jitter: 8 }), { size: 1.1 }),
+      put('sh_altar', at(0.95, 150, { face: 'in' }), { heart: true, size: 1.3, tint: [0.62, 0.6, 0.56], keep: 0.3 }), // the table-stone, rough and old (round 79: Theo Clarke's, CC BY)
+      put('wa_sen_pyre', at(0.904, 229.2, { face: 'in' }), { size: 1.1 }), // built up in the old fire-ring there (the far end is kept clear: world/hallSet.ts)
+      put('wa_sen_embers', at(0.904, 32.4), { walk: true }), // the rim fires that still burn, each in the ring of stones render/lore/wakingASentinel.ts lays there
+      put('wa_sen_embers', at(0.904, 130.8), { walk: true }),
+      put('wa_sen_embers', at(0.904, 327.6), { walk: true }),
+      put('nt_menhir_a', ring(0.87, 3, { arc: [70, 290], add: 20, jitter: 6 }), { size: 0.7 }), // older, lesser stones within the ring (docs/HALL_MIXES.md's best mix)
+      put('wa_sen_pillar', ring(0.93, 11, { jitter: 4, face: 'in' }), { size: [0.9, 1.08] }),
       put('rocks_tall', scatter(3, [0.9, 1.2], { arc: [70, 290] }), { size: 0.7 }),
     ],
   },
@@ -50,21 +66,24 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('lily', scatter(6, [0.8, 0.98], { face: 'free' }), { walk: true, size: 1.6 }),
       put('barrel', scatter(3, [0.86, 0.97], { arc: [90, 270] }), { size: 1.2 }),
       put('column', ring(0.97, 4, { arc: [60, 300] }), { size: 0.8 }),
+      put('wa_yh_efflor', scatter(7, [0.82, 0.95], { arc: [40, 320], face: 'free' }), { size: [0.8, 1.3] }), // the brachiate efflorescences of its gardens (2026-12-13: render/lore/wakingAYhanthlei.ts, with the palace over the far wall)
     ],
   },
   // Curwen's laboratory: the tables of his work, vessels and a chalice, sealed coffins, a spade and a skeleton on a slab.
   joseph_curwen: {
     puts: [
+      put('wa_cur_altar', at(0.88, 90, { face: 'in' }), { size: 1.1 }), // the altar on its dais under the Dragon's Head, the kylix of saltes on it (2026-12-13: render/lore/wakingACurwen.ts; on the side wall, the far wall's middle being kept clear), stood first
+      put('wa_cur_brazier', at(0.93, 90, { side: 5.5, mirror: true }), {}), // a bronze brazier burning either side of it
       put('kc_gate_bars', at(0.95, 150, { face: 'wall' }), { heart: true, size: 1, tint: [0.34, 0.34, 0.36], keep: 0 }), // the barred pens (round 79: Kenney's Modular Cave Kit, CC0)
-      put('lb_retort', scatter(2, [0.8, 0.94], { face: 'free' }), { size: 2, keep: 0.7 }), // his glass, stoppered and grey with dust (round 79)
-      put('lb_florence', scatter(3, [0.8, 0.94], { face: 'free' }), { size: [1.8, 2.3], keep: 0.7 }),
-      put('lb_round', scatter(2, [0.8, 0.94], { face: 'free' }), { size: 2, keep: 0.7 }),
-      put('lb_reagent', scatter(3, [0.8, 0.94], { face: 'free' }), { size: [1.9, 2.4], keep: 0.7 }),
+      put('lb_retort', scatter(2, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: 2, keep: 0.7 }), // his glass, stoppered and grey with dust (round 79; 2026-12-13: kept off the altar's side)
+      put('lb_florence', scatter(3, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: [1.8, 2.3], keep: 0.7 }),
+      put('lb_round', scatter(2, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: 2, keep: 0.7 }),
+      put('lb_reagent', scatter(3, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: [1.9, 2.4], keep: 0.7 }),
       put('lb_stand', at(0.9, 150, { face: 'free' }), { size: 2, keep: 0.5 }),
-      put('lb_burner', scatter(1, [0.84, 0.93], { face: 'free' }), { size: 2.2, keep: 0.5 }),
+      put('lb_burner', scatter(1, [0.84, 0.93], { face: 'free', arc: [125, 415] }), { size: 2.2, keep: 0.5 }),
       put('sw_grille', at(0.95, 210, { face: 'wall' }), { heart: true, size: 1.1, tint: [0.34, 0.34, 0.36] }), // the barred pens
       put('pd_chain', scatter(6, [0.86, 0.97], { face: 'free' }), { size: 0.5, lift: 4.3 }), // chains from the vault
-      put('altar_stone', ring(0.9, 4, { arc: [70, 290], face: 'in' }), { size: 1.1 }),
+      put('altar_stone', at(0.9, 265, { face: 'in' }), { size: 1.1 }),
       put('urn', scatter(8, [0.82, 0.97], { face: 'free' }), { size: [1, 1.5] }),
       put('coffin', at(0.93, 270, { face: 90 }), { size: 1.2 }),
       put('coffin', at(0.93, 90, { face: 270 }), { size: 1.2 }),
