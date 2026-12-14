@@ -2,7 +2,7 @@
 //   node tools/itch_push.mjs                 checks the packs and says what would be sent (nothing is sent)
 //   node tools/itch_push.mjs --run           and pushes them (butler uses BUTLER_API_KEY, or the login `butler login` keeps)
 //   --only windows,osx,linux                 some platforms only
-//   --get-butler                             downloads butler into .butler/ when it is not on the PATH
+//   --get-butler                             downloads the pinned, verified butler release into .butler/ when it is not on the PATH
 // The version the itch app and the page show for a build is `package.json`'s (a pack carries the same), or what ITCH_VERSION (or --version) says:
 // bump it before a push (`1.0.0-rc.2`, then `-rc.3`...), or a new build wears the last one's name.
 // Environment: ITCH_TARGET (or --target): "digitaldro/seventy-steps", your itch.io user and the project's URL name; BUTLER: the path to butler;
@@ -12,6 +12,7 @@
 // or `npm run package:mac -- --universal --channel itch`.
 // The demo (round 56: packed with `-c.extraMetadata.edition=demo`, or `--edition demo` on the Mac) goes to channels of its own,
 // windows-demo, osx-demo and linux-demo, beside the full game's on the same page: mark its uploads "demo" in the page's editor.
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -100,12 +101,27 @@ async function butler() {
   for (const cmd of [process.env.BUTLER, 'butler', local]) if (cmd && works(cmd)) return cmd;
   if (!args.includes('--get-butler')) fail('butler is not installed (https://itch.io/docs/butler/installing.html), or run this with --get-butler.');
   const plat = { win32: 'windows-amd64', linux: 'linux-amd64', darwin: process.arch === 'arm64' ? 'darwin-arm64' : 'darwin-amd64' }[process.platform];
+  const butlerVersion = '15.32.0';
+  const checksums = {
+    'linux-amd64': '5db7b053fc9b578b86ffaf3520a12b952eb95c9225171cc5720dfbc9fe4574b3',
+    'windows-amd64': '3b5b0ecbdc881fb5394a9094bce13dfcfc602e9c586224b44adc9f859eaf1222',
+    'darwin-amd64': 'fe7607c6227cd735231e4a7376b8148666d84fba63b9e9e6a5e313c5da70466c',
+    'darwin-arm64': 'b1983cd1d0460cd39f8e6f1d6858c14f49ea0352ae34f0d40a56ffc30007399e',
+  };
+  const expectedChecksum = checksums[plat];
+  if (!expectedChecksum) fail(`butler is not available for ${process.platform}/${process.arch}.`);
   const dir = join(root, '.butler');
   mkdirSync(dir, { recursive: true });
-  const res = await fetch(`https://broth.itch.zone/butler/${plat}/LATEST/archive/default`);
+  const archiveName = `butler-${plat}.zip`;
+  const res = await fetch(`https://github.com/itchio/butler/releases/download/v${butlerVersion}/${archiveName}`);
   if (!res.ok) fail(`butler's download answered ${res.status}.`);
-  const zip = join(dir, 'butler.zip');
-  writeFileSync(zip, new Uint8Array(await res.arrayBuffer()));
+  const archive = new Uint8Array(await res.arrayBuffer());
+  const actualChecksum = createHash('sha256').update(archive).digest('hex');
+  if (actualChecksum !== expectedChecksum) {
+    fail(`butler's checksum did not match the pinned ${butlerVersion} release (expected ${expectedChecksum}, got ${actualChecksum}).`);
+  }
+  const zip = join(dir, archiveName);
+  writeFileSync(zip, archive);
   const r = process.platform === 'win32' ? spawnSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Force -Path '${zip}' -DestinationPath '${dir}'`], { stdio: 'inherit' }) : spawnSync('unzip', ['-o', '-q', zip, '-d', dir], { stdio: 'inherit' });
   if (r.status !== 0) fail('Could not unpack butler.');
   if (process.platform !== 'win32') chmodSync(local, 0o755);

@@ -90,7 +90,8 @@ because a Steam build started outside Steam would relaunch itself through it.
   `package.json`'s. It needs the repository secret `BUTLER_API_KEY` (itch.io › Settings › API keys); without it only the plan is shown.
   The project is `digitaldro/seventy-steps` unless the *itch_target* input says another.
 - **From a machine:** `npm run package:win -- -c.extraMetadata.channel=itch` (likewise `package:linux`; the Mac: `npm run package:mac --
-  --universal --channel itch`), then `ITCH_TARGET=digitaldro/seventy-steps npm run itch:push -- --get-butler` (shows the plan) and again
+  --universal --channel itch`), then `ITCH_TARGET=digitaldro/seventy-steps npm run itch:push -- --get-butler` (downloads a pinned,
+  checksum-verified Butler release and shows the plan) and again
   with `--run` (sends it; `butler login` once, or `BUTLER_API_KEY`).
 - **What a player meets.** *Windows:* the exe is not code-signed, so a download from the website can show SmartScreen's "unknown publisher"
   (More info › Run anyway). *macOS:* an app that is not notarised is stopped by Gatekeeper when it comes from a browser download ("cannot be
