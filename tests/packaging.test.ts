@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createPackage } from '@electron/asar';
 import { describe, expect, it } from 'vitest';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')); // (the tests run from the project's root)
@@ -139,6 +140,29 @@ describe('the itch.io release (round 51)', () => {
     expect(r.stdout).toMatch(/digitaldro\/seventy-steps:osx/);
     expect(r.stdout).toMatch(/Nothing sent/);
     expect(readFileSync(`${dir}/mac-universal/.itch.toml`, 'utf8')).toContain('path = "Seventy Steps.app"');
+  });
+
+  it('reads the channel and edition in the ASAR used by Windows and Linux', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'itch-asar-'));
+    try {
+      const source = join(root, 'app');
+      mkdirSync(join(source, 'dist'), { recursive: true });
+      writeFileSync(join(source, 'package.json'), '{"channel":"itch","edition":"demo"}');
+      writeFileSync(join(source, 'dist', 'edition.json'), '{"edition":"demo"}');
+      const release = join(root, 'release');
+      for (const dir of ['win-unpacked', 'linux-unpacked']) {
+        const resources = join(release, dir, 'resources');
+        mkdirSync(resources, { recursive: true });
+        await createPackage(source, join(resources, 'app.asar'));
+      }
+      const result = push({ ITCH_TARGET: 'digitaldro/seventy-steps', ITCH_RELEASE: release }, '--only', 'windows,linux');
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toContain('digitaldro/seventy-steps:windows-demo');
+      expect(result.stdout).toContain('digitaldro/seventy-steps:linux-demo');
+      expect(result.stdout).toContain('Nothing sent');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('refuses a demo pack whose dist/edition.json is still the full game or missing, and accepts a real stripped demo pack', () => {
