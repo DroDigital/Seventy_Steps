@@ -183,7 +183,7 @@ export const DE_BLOWS: StoryTable = {
     "A thin bolt, quick and straight. Step off the line as it is loosed.": "Ein dünnes Geschoss, schnell und gerade. Tretet aus der Bahn, wenn es losgelassen wird.",
     "A ray sweeps the whole room from side to side. Roll through it as it passes.": "Ein Strahl fegt den ganzen Raum von Seite zu Seite. Rollt hindurch, wenn er vorüberzieht.",
     "Three slow bolts, close. Step wide of them all.": "Drei langsame Geschosse, dicht. Haltet weiten Abstand von allen.",
-    "Three bolts run off the walls like current on a wire. Watch where each glances.": "Drei Geschosse laufen die Wände entlang wie Strom auf einem Draht. Achtet darauf, wohin jedes abgleitet.",
+    "Its queer odour hangs low about the chair, strongest where it sits, and creeps after you. Walk out of it; it is slow.": "Sein seltsamer Geruch hängt tief um den Sessel, am stärksten, wo es sitzt, und kriecht euch nach. Geht aus ihm hinaus; er ist langsam.",
   },
   martins_beach_horror: {
     "The great eye holds you, long. Break its sight before your mind is its.": "Das große Auge hält euch, lange. Brecht seine Sicht, bevor euer Geist ihm gehört.",

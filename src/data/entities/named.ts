@@ -88,7 +88,7 @@ export const NAMED = tier('named', [
   {
     id: 'whisperer', name: "The Whisperer in Akeley's Chair", source: 'The Whisperer in Darkness', regions: ['vermont'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'pallid', scale: 2, eyes: 2 },
-    ...scripted('boss', phases(ph(1, { whisperer_buzz: 2, whisperer_needle: 1, summon: 1, whisperer_scan: 1 }, { summons: ['mi_go'] }), ph(0.5, { whisperer_buzz: 2, whisperer_cylinders: 1, summon: 1, whisperer_wires: 1 }, { summons: ['mi_go'], hooks: ['darkness'] })), { mobile: false, range: [0, 30] }),
+    ...scripted('boss', phases(ph(1, { whisperer_buzz: 2, whisperer_needle: 1, summon: 1, whisperer_scan: 1 }, { summons: ['mi_go'] }), ph(0.5, { whisperer_buzz: 2, whisperer_cylinders: 1, summon: 1, whisperer_odour: 1 }, { summons: ['mi_go'], hooks: ['darkness'] })), { mobile: false, range: [0, 30] }),
     stats: st(3150, 200, 88, 1.5, 3, 10), drops: { echoes: 3500 }, insightOnSight: 2, // (2026-11-29 calibration: health 2950 to 3150, damage 79 to 88)
     eldritchVariant: { sprite: { silhouette: 'crustacean', palette: 'fungus', wings: 2 } },
   },

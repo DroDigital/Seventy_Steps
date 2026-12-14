@@ -2893,3 +2893,11 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 - **The cylinders**: no kit had a foot-high metal cylinder (the jar is a glass model about 2 m tall as the set sized it; the hall's
   wall rack of cans is a wall item, not a piece), so they are built: `cylinder_shelf`, three cylinders of a foot on a plank hung 1.8 m
   up, three shelves on the far wall (nine cylinders; the jars' lines laid six). The far wall's rack of cans stays.
+- **`whisperer_odour`** ¶ (decided 10) in `whisperer_wires`' place, at its weight (1, second phase): the kit's `toxic_cloud`, one faint
+  bank rising over the chair (`over`, the grey `miasma`: a haze) and creeping after the investigator. Its numbers, marked in
+  `bossMovesMiddle.ts`, by the balance audit, beside the Haunter's foetor (windup 40, rest 300, life 240, power 0.125, kept): radius
+  2.6 m (the foetor's 2.2: about the chair and the one in it) and drift 0.35 m/s (the foetor's 0.5: "drifting slowly"). At its standing
+  the fight went from 0.23 lives in 66 s to 0.24 in 65 s, at the cap from 0.08 to 0.09 (docs/BALANCE.md): kept at the first try. Gone
+  when it is: a cloud already thins when its horror falls (`systems/clouds.ts`). Its line rewritten with its French, German and Spanish
+  (the wires' entries replaced); no recorded line touched. `by: 'body'`, `from: 'seat'`: names the model's part and anchor of part 2 (no
+  model yet, so no test reads them now). Phase 2 keeps its ranged blow (the cylinders) beside the odour's ground.

@@ -183,7 +183,7 @@ export const ES_BLOWS: StoryTable = {
     "A thin bolt, quick and straight. Step off the line as it is loosed.": "Un proyectil fino, rápido y recto. Sal de la línea cuando se suelte.",
     "A ray sweeps the whole room from side to side. Roll through it as it passes.": "Un rayo barre toda la habitación de lado a lado. Rueda a través de él cuando pase.",
     "Three slow bolts, close. Step wide of them all.": "Tres proyectiles lentos, juntos. Apártate bien de todos.",
-    "Three bolts run off the walls like current on a wire. Watch where each glances.": "Tres proyectiles corren por los muros como corriente por un cable. Mira hacia dónde se desvía cada uno.",
+    "Its queer odour hangs low about the chair, strongest where it sits, and creeps after you. Walk out of it; it is slow.": "Su extraño olor flota bajo en torno al sillón, más fuerte donde se sienta, y se arrastra tras de ti. Sal caminando de él; es lento.",
   },
   martins_beach_horror: {
     "The great eye holds you, long. Break its sight before your mind is its.": "El gran ojo te retiene, largo rato. Rompe su línea de visión antes de que tu mente sea suya.",

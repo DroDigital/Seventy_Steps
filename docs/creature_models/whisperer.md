@@ -117,8 +117,10 @@ the body's parts in part 2:
 - `whisperer_odour` (`toxic_cloud`, in `whisperer_wires`' place at its weight, second phase): **replaces `whisperer_wires` ¶,
   overturned.** The queer odour the tale finds "strongest where he sat": the vibration rises, the gown's skirt stirs, and a faint haze
   seeps out low from under the gown about the chair and drifts slowly over the floor, thinning as it goes; gone when it is (the haze
-  goes with its death). Built in part 1: its numbers set by the balance audit near the Haunter's foetor (docs/DECISIONS.md), its line and
-  translations its own. `by: 'body'`, `from: 'seat'`.
+  goes with its death). Built in part 1: windup 40, rest 300, one bank of 2.6 m, life 240 frames, drifting 0.35 m/s, power 0.125,
+  rising over its maker as a grey miasma (the Haunter's foetor: one of 2.2 m at 0.5 m/s), set by the balance audit (docs/DECISIONS.md);
+  its line *"Its queer odour hangs low about the chair, strongest where it sits, and creeps after you. Walk out of it; it is slow."* and
+  its three translations its own. `by: 'body'`, `from: 'seat'` (the anchor its model must have, part 2).
 - hook `darkness` (second phase): **kept**: the blinds shut and the lamp low.
 
 **Its tells**: the pointing hand rising (the needle); the lens machine turning to one side (the scan); the gown's skirt stirring with the

@@ -94,7 +94,7 @@ export const MIDDLE_MOVES = {
     whisperer_needle: own('projectile', { windup: 46, bolts: { radius: 0.22 } }, 'A thin bolt, quick and straight. Step off the line as it is loosed.'),
     whisperer_scan: own('sweep_beam', { windup: 44, active: 54, sweep: { arc: [90, -90], length: 16, width: 0.5 } }, 'A ray sweeps the whole room from side to side. Roll through it as it passes.'),
     whisperer_cylinders: own('projectile_fan', { windup: 50, bolts: { count: 3, spread: 24, speed: 9, radius: 0.4 } }, 'Three slow bolts, close. Step wide of them all.'),
-    whisperer_wires: own('rebound', { windup: 40, bolts: { spread: 20, speed: 10, bounces: 3 } }, 'Three bolts run off the walls like current on a wire. Watch where each glances.'),
+    whisperer_odour: own('toxic_cloud', { windup: 40, rest: 300, cloud: { count: 1, radius: 2.6, life: 240, drift: 0.35, power: 0.125, over: true, look: 'miasma' }, by: 'body', from: 'seat' }, 'Its queer odour hangs low about the chair, strongest where it sits, and creeps after you. Walk out of it; it is slow.'), // ¶ replaces whisperer_wires (Phase 12, decided 10: the tale's instruments have cords but strike nothing; its odour is "strongest where he sat"): the kit's toxic_cloud at the wires' weight, one faint bank rising about the chair and creeping slowly, near the Haunter's foetor (its numbers set by the balance audit: docs/DECISIONS.md, 2026-12-14); it thins when its horror falls (systems/clouds.ts)
   },
   martins_beach_horror: {
     // (2026-12-07, decided: the young's kind grown, a gilled fish seen from its forelegs up, docs/CREATURE_REVIEWS.md §14: it has no coils, so their
