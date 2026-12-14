@@ -2826,3 +2826,28 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   more. So its model takes 0.3 of that share (`data/creatureFx.ts` `MODEL_TONE_SHARE`, read in render/models/modelViews.ts; its
   sprite as it was), as Azathoth keeps its palette in every realm, but in part: it still stands in its realm's light. By moon it now
   reads a dark slate grey, wet, its rings' blue and purple its only colour.
+
+## 2026-12-14, Phase 12 on paper: Vermont
+
+- The rule of two bodies a boss (asked for 2026-12-13) written into docs/CREATURE_MODELS.md §13 beside the Tripo rule of 2026-12-12: a
+  boss whose forms look very different may have two Tripo models, each from its own prompt with up to five generations. Only the rule;
+  no format or loader change.
+- Who is met: the author's count confirmed (the Mi-Go, the Martense degenerate, the rat swarm, the moon-bog wraith and the festival's
+  winged hybrid are models; no allies); the whisperer is the last hostile creature of the waking world without a model.
+- The tale read on Wikisource, chapters VI, VII and VIII. hplovecraft.com answered 401 twice and the Cthulhu Wiki's chapter VII 402;
+  not got another way. The author approved Wikisource's chapter VII and it was read before anything was written. Quotations kept short
+  (a phrase or a sentence), the rest told in my words with its chapter: a long quotation of the tale was stopped by the content filter.
+- Who sits in the chair: no reading chosen. The base body is what the narrator saw and found (the face and hands, the yellow scarf or
+  hood, the dressing-gown, the bandaged feet, the clamps); what lay under the gown is shown only by the game's eldritch variant.
+- Chapter VII moved three choices: the hands lie in its lap, not on the chair's arms; the lips never move (the moustache), so no jaw and
+  a `speak` act with no face in it; and the instruments have "cords and plugs", which gives `whisperer_wires` a performer, so it is
+  proposed re-staged rather than replaced (the odour kept as the alternative).
+- Every blow change is a proposal (¶): four re-staged (the needle by the pointing hand, the scan by the turning head, the cylinders by the
+  instruments' voice, the wires by their cords), the buzz and the summon kept, none replaced. No number of any blow is proposed changed.
+- Recommended, each the author's to decide (docs/CREATURE_REVIEWS.md, Phase 12): the capsule fitted to the seated body and chair; the
+  chair a rigid part, struck, rooted at its post's yaw with only the head turning; the table, cylinder and instruments rigid parts and
+  origins, not struck; the eldritch variant a second body of its own (a variant naming its own asset), not `mi_go.s7m`; a death that
+  leaves parts behind (the chair, gown, face and hands), the second form never seen in it.
+- Reported, not changed: the bestiary's "wax ... a mask", the card's "What was left of a man", the death's lore of a fungus that flies
+  off, the shot form's record, the set's jars, the `chant` alert and a man's cries, the painted frames' "bandaged figure" and "spider-fly",
+  the rumour's "wires".

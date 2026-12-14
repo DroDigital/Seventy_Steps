@@ -2868,3 +2868,289 @@ Source: `http://www.yankeeclassic.com/miskatonic/library/stacks/literature/lovec
 - "A single lightning-bolt shot from the purple zenith to the altar-stone, and a great tidal wave of viewless force and indescribable stench swept down from the hill to all the countryside."
 - "It has been split up into what it was originally made of, and can never exist again. It was an impossibility in a normal world. Only the least fraction was really matter in any sense we know."
 - "It was his twin brother, but it looked more like the father than he did."
+
+# Phase 12 on paper: Vermont (2026-12-14)
+
+The realm met after Dunwich (docs/CREATURE_MODELS.md §15). By `src/data/bossStanding.ts` every horror through standing 32 is modelled,
+and so is the Horror at Martin's Beach (34); the next is the Whisperer in Akeley's Chair (`whisperer`, standing 33), Vermont's lord.
+Tables only: no model, no clip, no code, no Tripo generation.
+
+**The rule raised first** (the author, asked for 2026-12-13; for every boss from now on; docs/CREATURE_MODELS.md §13): a boss whose
+forms look very different from one another (its phases, or its base and its eldritch variant) may have two Tripo models in all, each
+from its own prompt with up to five generations, the best kept; past five, ask the author. The game still draws one body a creature (a
+variant draws its base's asset, `render/models/modelLoad.ts`); what a second body asks of the format and the loader is question 6.
+
+**Who is met in Vermont.** Searched: the realm's spawn table (`src/data/regions.ts`, `vermont`: `mi_go` 2, `martense_degenerate` 3,
+`rat_swarm` 2, `moon_bog_wraith` 1; boss `whisperer`), its places (`poisWaking.ts`: the Round Hill Cache [`mi_go`], the Martense
+Mansion [`martense_degenerate`, `rat_swarm`], the Brook of Strange Bodies and the Lonely Farm [none], the Black Stone of Dark Mountain
+[`mi_go`, `moon_bog_wraith`]; `monumentsWaking.ts`: the Outer Ones' Mine [`mi_go`, `martense_degenerate`], the Stone Chamber on the
+Hill [`moon_bog_wraith`, `martense_degenerate`], the Cold Furnace [`rat_swarm`, `martense_degenerate`, `mi_go`]), its sites
+(`sites.ts`: `...none`, so no arena and `allies: []`; gate `vermont_cylinder` to Yuggoth; dungeon `akeley`), its wanderers
+(`wanderers.ts`: `festival_walkers`, `winged_hybrid` 3–4), its lairs (`lairs.ts`: none), its dungeon (`dungeonsWaking.ts`, the Akeley
+Farmhouse: `martense_degenerate` in the parlour, barn and root cellar, `rat_swarm` in the barn and cellar, `moon_bog_wraith` in the root
+cellar, `mi_go` from the tunnel to the hangar, and the study [boss `whisperer`]), every entity whose `regions` names `'vermont'`
+(`martense_degenerate`, `rat_swarm`, `moon_bog_wraith`, `mi_go`, `whisperer`), and every summons of its horror (`whisperer` calls `mi_go`
+in both phases).
+
+- **Already modelled**, needing nothing: the Mi-Go and the Martense degenerate (Phase 11), the rat swarm and the moon-bog wraith
+  (Phase 3), and the `festival_walkers`' winged hybrid (Phase 10a). The author's count is right.
+- **One horror to make**: the Whisperer in Akeley's Chair (§29, docs/creature_models/whisperer.md), fought in the study of the Akeley
+  Farmhouse (a wide hall of 3 × 3 cells, 48 m a side: `DUNGEON.cell` 16).
+- **No allies** (`allies: []`). The Mi-Go flying over Vermont (`fauna.ts`, a `shape: 'mi_go'` flock) are small lives, out of scope (§1).
+- **The last hostile creature of the waking world without a model**: of every entity whose `regions` names a waking realm, only four
+  have no file in `public/creatures/models/`: the whisperer, and Nodens, the Tritons and Pickman (allies, the allies' phase). Confirmed.
+
+**The tale.** "The Whisperer in Darkness" (*Weird Tales*, Aug. 1931), read on 2026-12-14 on Wikisource, chapters VI, VII and VIII
+(every exact URL is in "Quotations and sources (Phase 12)"). hplovecraft.com answered 401 twice and the Cthulhu Wiki's chapter VII 402;
+the author then approved Wikisource's chapter VII. Quotations are kept short; the rest is told in my words with its chapter.
+
+## 29. The Whisperer in Akeley's Chair (`whisperer`, "The Whisperer in Darkness", named tier, `boss`, standing 33, middle band)
+
+Where the data stands: `src/data/entities/named.ts` (sprite `humanoid`, palette `pallid`, scale 2, two eyes: capsule **1.8 m tall,
+0.36 m radius**; `canonLooks: true`; health 3150, poise 200, damage 88, speed 1.5, sanityAura 3, sanityDamage 10, 3500 echoes,
+insightOnSight 2; **`mobile: false`**, range [0, 30], the only horror so; first phase `whisperer_buzz` 2, `whisperer_needle` 1,
+`summon` 1 (`mi_go`), `whisperer_scan` 1; below 50% `whisperer_buzz` 2, `whisperer_cylinders` 1, `summon` 1 (`mi_go`),
+`whisperer_wires` 1, hook `darkness`; eldritch variant: sprite `crustacean`, palette `fungus`, two wings). Gore `S('pale')`; shot form
+`'cylinder'`; beam style `'wave'` ("a voice's ripple"); signature `sig('hands', 'rain', 0xc8c8b8)`; element `'ash'`; fog theme
+`'frost'`; arena style a ring of stones, a block at its centre, two fires; sounds `s('whisper', 'chant', 'hurtMan', 'dieMan', 0.65,
+0.75)`; music "The Swarm Awakens"; punish band `'middle'`. Fought in Akeley's study (`dungeonsWaking.ts`: `wide`, off the parlour); its
+hall (`hallLore.ts`) has shelves on the sides, "the Outer Ones' cylinders on the far wall with their machines", charts by the entry,
+lamps above and a pale blue glow; its set (`hallSetsEarth.ts`) a gramophone, the farmhouse's windows and shutters, loose planks, nine
+jars standing for "the brain cylinders", seven pipes glowing green, crates, a chest, barrels and a bench.
+
+Its words in the game: card "What was left of a man, in a chair"; bestiary note "Something has sat down in Henry Akeley's chair; its
+hands are wax and its face is a mask. It will talk for hours about the stars, in a voice made of buzzing."; epitaph "The voice in the
+chair was never Akeley's. The cylinder is silent."; the quest "Wilmarth does not think it is Akeley."; its death's lore (the face and
+hands fall into the chair, "and what wore them goes up on its wings toward Yuggoth", "the fungus from Yuggoth that wore them"); its
+recorded lines (read only) "Come in... come in. Would you like to see the stars?" and "There was never a man in the chair. Only the
+voice."; its painted frames "a pale grey bandaged figure in a robe, seated in an armchair", and its eldritch frames "a pale pink
+spider-fly".
+
+### What the tale gives it
+
+- **Its room** (ch. VI–VIII): the study left of the hall, "the room where the blinds were shut", kept dark because, Noyes says, the
+  host's eyes were sensitive (VI). Entering, the narrator finds the queer odour stronger and "some faint, half-imaginary rhythm or
+  vibration in the air", and the chair "in the farther, darker corner of the room" (VII). Later he lights "a small oil lamp, turned it
+  low" and sets it on a distant bookcase beside a bust of Milton; it made the face and hands look "damnably abnormal and corpselike"
+  (VII). The chair is "the great easy-chair", "the great corner chair" (VIII).
+- **The one in the chair** (VII): first only "the white blur of a man's face and hands"; the face Akeley's, the firm, weather-beaten one
+  of his photograph, with "the cropped, grizzled beard"; its look "strained, rigid, immobile", with an "unwinking glassy stare"; the
+  lean hands resting "in his lap" in a limp, lifeless way; a loose dressing-gown; "swathed around the head and high around the neck with
+  a vivid yellow scarf or hood". Of the feet, Noyes says they swelled and were bandaged (VI); the "huge foot-bandages" lie by the chair
+  at the end (VIII).
+- **How it moves** (VII): it seemed "half-incapable of motion", nodding stiffly now and then; once its head "wabbled violently" at the
+  narrator's fear; once one of "the inert, wasted hands raised itself and pointed stiffly" to a high shelf; it sat "with cadaverous
+  stiffness in the dark". Noyes calls it "very clumsy and feeble in getting about" (VI).
+- **Its voice** (VII, VIII): a "hacking whisper"; the grey moustache hid every movement of the lips, so the lips seemed never to move;
+  its timbre disturbing, the whisper "hateful as well as pitiful"; at the last, "that hideous repressed buzzing".
+- **Its odour and vibration** (VII, VIII): felt only near it, "strongest where he sat", and gone when the chair was empty.
+- **The face and hands at the end** (VIII): three objects in the seat, among the empty gown's folds, "nothing of actual visual horror
+  about them"; clever constructions fitted with "ingenious metallic clamps" to attach them to organic developments the narrator dares
+  not guess at; he hopes they were wax; the last line: they were, to the last detail, "the face and hands of Henry Wentworth Akeley".
+- **Who wore them**: the tale leaves it open. The narrator's cry lists "Sorcerer, emissary, changeling, outsider" (VIII); in the night
+  two different buzzing voices of the Outer Ones were under the roof, one naming Nyarlathotep (VIII); the tale says neither was the one in
+  the chair, nor what the organic developments were. **This paper chooses no reading**: the base body is what the narrator saw and
+  found; what lay under the gown is shown only by the game's own eldritch variant (question 6).
+- **The cylinders and the machines** (VII, VIII): more than a dozen cylinders on a high shelf, "about a foot high", of a metal from
+  Yuggoth, each with three sockets in a triangle on its front, holding a brain in fluid, with electrodes connecting to instruments that
+  give it sight, hearing and speech (VII); the instruments huddled in a nearer corner "with attached cords and plugs": "That tall one
+  with the two glass lenses in front", "the box with the vacuum tubes and sounding-board", "the one with the metal disc on top" (VII);
+  joined to a cylinder, they give a voice "loud, metallic, lifeless", without inflection, scraping and rattling (VII). At night one
+  cylinder stands on "the great centre-table" with sight and hearing machines and a speech machine close by (VIII); Akeley's own, "fresh
+  shiny", is on the shelf (VIII).
+- **The offer** (VII): the machine's voice invites the narrator to go "across the void" with it and Akeley (the game's "Would you like
+  to see the stars?").
+- **The Outer Ones in the house** (its summons): the two buzzing voices (VIII); their footfalls' "loose, hard-surfaced clattering" and
+  "Light even hurts and hampers and confuses them" (Phase 11's reading).
+- **Not the tale's**: a needle, a ray, flung cylinders; a chant from the chair (the chant is the record's); a bandaged body (only the
+  feet); wax as settled fact; anything rising on wings at its end.
+
+### The body the model will have
+
+**The man in the chair** (docs/creature_models/whisperer.md): a figure sitting upright and stiff in a great old upholstered easy-chair
+with a high back, a loose dressing-gown over it trailing from the seat to the floor, a vivid yellow scarf or hood swathed about the head
+and high about the neck so that the face alone shows, and the feet in huge bandages on the floor before the chair. Of the man only **the
+face and the hands** are seen: Akeley's firm, weather-beaten face with its cropped grizzled beard and grey moustache, rigid, the eyes
+glassy and unwinking; the lean, wasted hands lying limp in the lap. Each is its own part, held by **metallic clamps** under the scarf's
+edge and the cuffs, seen only when they fall. Under the gown nothing is shown but its folds. At its side **a small table with one
+cylinder and its three instruments** (the tall one with two glass lenses, the box of vacuum tubes and sounding-board, the one with a metal
+disc on top) **joined to its sockets by cords**: rigid parts of the model. Its fear is its wrongness, as the author asks: nothing of it
+breathes, the lips never move, the stare never blinks, the head turns too smoothly, and it keeps the dark. Never an old man asleep in a
+bathrobe: it sits squared and bolt upright, its face full to the investigator.
+
+**The second body** (the eldritch variant, question 6): the same chair, gown, face and hands, as a failing mind sees through them: the
+gown fallen open off a pinkish crustacean-fungoid thing crouched in the seat, its membranous wings folded up behind the chair's back,
+its limbs folded before it, the face clamped on the front of its convoluted ellipsoid of knots and the hands clamped at the ends of two
+limbs. The thing is the game's reading (its eldritch frames and its death's lore) in the Mi-Go's tale-words; the clamps are the tale's.
+
+**Budget**, each body: a horror's 14,000 / 6,800 / 3,000 triangles, one 1024 px page, at most 256 bones, the chair, the table and its
+instruments included (about 1,600 triangles to the chair, 700 to the table, cylinder, instruments and cords). **What must read where it
+is fought** (it never comes nearer: 8 to 15 m; at 640 × 360 a pixel is about 3.6 cm at 10 m, the figure some 37 pixels tall, the face
+five or six): the chair's high back as one dark block; the face and the two hands as three pale marks low against the dark, as the tale
+first sees them ("the white blur"); the yellow scarf, its one colour; the gown's fall to the floor; the white bandaged feet; the lens
+machine's two glass eyes catching the lantern. The face's features read only in its arrival's close shots (1.6 to 2.4 m).
+
+| Blow (built on) | Job | Numbers (`bossMovesMiddle.ts`, over the library's) | Performer | Origin | Cause | The tale and its weight | Verdict |
+|---|---|---|---|---|---|---|---|
+| `whisperer_buzz` (`gaze`: "The buzzing voice holds the mind while it speaks. Break its sight.") | Pressure on the mind while in its sight; 2, both phases. | Wind-up 26, active 28, recovery 30, range 0 to 26, sanity 0.55. | The figure: the head squared on the investigator, the glassy stare, the lips still under the moustache, the scarf and the gown's breast shivering. | `mouth` (at the lips that do not move). | The whisper and the vibration. | Its "hacking whisper", "that hideous repressed buzzing", the vibration "strongest where he sat". | **Keep.** |
+| `whisperer_needle` (`projectile`: "A thin bolt, quick and straight. Step off the line as it is loosed.") | Ranged pressure, quick and single; 1, first phase. | Wind-up 46, 1 bolt, speed 13, radius 0.22, power 0.9, range 4 to 18. | No needle in the tale. **Re-staged**: the right hand, raised from the lap and pointing stiffly (its one gesture in the tale). | `fingerR` (the pointing fingertip). | A pulse of its vibration along the line it points. | "one of the inert, wasted hands raised itself and pointed stiffly" (VII); the vibration (VII, VIII). The hand lifts slowly, which is the tell; the pulse is the game's. | **Re-stage ¶** (recommended), numbers kept, its line rewritten (no "thin bolt"). Or **replace ¶** from the kit (question 10). |
+| `summon` (`mi_go`) | Summons; 1 in each phase. | Wind-up 40, range 4 to 30. | The figure: the head lifted, the buzz rising; the Mi-Go clatter in from the dark at the room's edge. | `mouth`. | Its buzzing call. | The two buzzing voices under its roof (VIII); their clattering feet. | **Keep.** |
+| `whisperer_scan` (`sweep_beam`: "A ray sweeps the whole room from side to side. Roll through it as it passes.") | Area sweep, once (rest 300); 1, first phase. | Wind-up 44, active 54, recovery 34, arc 90 to -90, length 16, width 0.5, power 1.2. | No ray in the tale. **Re-staged**: its head, turning slowly from one shoulder to the other, the chair and hands still. | `mouth`. | Its buzz swept across the room, drawn as the `'wave'` it already has. | Its stiff nods and the head that "wabbled violently" (VII): the head moves; the buzz is its own. | **Re-stage ¶** (recommended), numbers kept, its line rewritten ("Its buzzing sweeps the whole room..."). Or the lens machine's glass eyes turned across the room (question 10). |
+| `whisperer_cylinders` (`projectile_fan`: "Three slow bolts, close. Step wide of them all.") | Ranged spread, slow; 1, second phase. | Wind-up 50, 3 bolts, spread 24, speed 9, radius 0.4, power 0.7. | Nothing throws cylinders in the tale. **Re-staged**: the instruments on the table, the disc machine's disc and the sounding-board shuddering. | `speech` (the sounding-board). | Three slow words of the machine's voice. | The instruments and their voice, "loud, metallic, lifeless" (VII, VIII). | **Re-stage ¶** (recommended): its shot form leaves `'cylinder'` (a flying record) for a voice's; its line kept. |
+| `whisperer_wires` (`rebound`: "Three bolts run off the walls like current on a wire. Watch where each glances.") | Ranged pressure glancing off walls, once (rest 360); 1, second phase. | Wind-up 40, 3 bolts, spread 20, speed 10, radius 0.32, bounces 3, power 0.75. | **Re-staged**: the instruments' cords and plugs, the vacuum tubes glowing up. | `plugs` (where the cords meet the cylinder's sockets). | Three surges leap off the cords and glance off the walls. | The instruments "with attached cords and plugs", "the box with the vacuum tubes" and the electrodes (VII): the tale's apparatus is electric; that it strikes is the game's. | **Re-stage ¶** (recommended), its line kept. Or **replace ¶** by its odour, `whisperer_odour` (the kit's `toxic_cloud` at its weight, its own shape; question 10). |
+| hook `darkness` (second phase) | The moon out, the lantern's reach 45% shorter, the ambient at 0.4, the fog nearer (`render/realityFx.ts`, `BOSS.darkLantern`). | | The study: its blinds shut, the lamp low. | | | "the room where the blinds were shut" (VI); the lamp "turned it low" (VII); light hurts them. | **Keep.** |
+
+Read whole. Every thing the tale puts in that corner does something: the whisper and buzz hold the mind and sweep the room; the hand's
+one stiff gesture aims the pulse; the instruments speak and their cords spark; the Outer Ones come at its call; its second phase keeps
+the dark. The face does nothing, and should not. No blow is proposed replaced; four are re-staged, each ¶ the author's.
+
+**How it fights without walking** (`mobile: false`): it never leaves its chair (`systems/tactics.ts` returns before any step); every
+blow fits at every distance (`attackChoice.fits`), and it strikes again rather than stand mute (`foeChoice.ts`). The simulation turns
+its yaw to its prey (`brain.ts`), which aims its blows; the picture need not (question 5).
+
+**Arrival, phase and fall.** `arrive` (`cutscenesRest.ts:138`: from behind the investigator, then close at 2.2 to 1.6 m and low at 2.4
+to 1.8 m; a buzz, a whisper, a cold fade and a burst of stars, its name): its act (`does: 'arrive'`): the camera finds it in the dark
+corner, nothing moving; as it whispers its first words its head nods once, stiffly, and holds. `phase` (50%, the dark): its head wabbles
+violently, as at the narrator's fear (VII), and stops dead, squared on the investigator. `death`: question 8.
+
+**What is struck and what a cut takes** (§11): its hurt shapes follow the chair and the figure (the chair's back and arms, the seat and
+gown, the head, each hand, the feet); the table and its instruments are not struck. No part comes off mid-fight. Its death is its own: a
+killing cut takes nothing; the fall leaves what the tale leaves (question 8).
+
+**Its blood and sounds.** The tale gives it no blood; `S('pale')` is kept and reported. Its `whisper` call fits; its `chant` alert is the
+record's, and a man's cries (`hurtMan`, `dieMan`) for it are the game's: reported. Each blow's sound follows its performer (the buzz,
+the pulse's hum, the machine's scraping and rattling, the cords' crackle).
+
+**Invented, fitting (the author's rule of 2026-12-07).**
+
+1. The gown's colour (a dull old brown) and the chair's (dark worn upholstery); the scarf's shade of yellow ("vivid").
+2. The clamps' look and place (a thin dark metal rim at the face's edge under the scarf, bands at the wrists under the cuffs).
+3. The table at its side (the tale's centre-table brought in to the chair) and the instruments' bodies beyond what the tale names.
+4. The staging of the blows: the vibration's pulse along the pointing hand's line, the buzz swept by the head, the machine's three
+   words, the surges off the cords, the summoning buzz.
+5. Its acts as proposed (the stiff nod in its arrival; its phase's violent wabble then stillness) and its fall's order (the tale gives
+   where things lay, not how they fell).
+6. The second body (question 6): the game's reading, in the Mi-Go's words; its crouch, folded wings and the clamps' places on it.
+
+**Words of the game that part from the tale** (reported, not changed): the bestiary note's "its hands are wax and its face is a mask"
+(the tale only hopes they were wax, "resemblance—or identity"); the card's "What was left of a man" (the man's brain was in the cylinder
+on the shelf); the death's lore, "the fungus from Yuggoth that wore them" and its going up on wings (the tale names no wearer and shows
+nothing rising); the recorded fall line (not changed; it chooses where the tale does not); the shot form's comment "Akeley's wax
+cylinder, the record" (the record and the brain cylinders are two things); the set's nine jars for the foot-high metal cylinders with
+three sockets; its `chant` alert and man's cries; the painted frames' "bandaged figure" and "waddling glide" (only the feet were
+bandaged; it never moves); the eldritch frames' "spider-fly" with "insect wings and eight thin legs" (the Mi-Go's are membranous wings
+and several sets of limbs); the rumour's "wires" (the tale's are the instruments' cords, not a line).
+
+## For the author to decide (Phase 12)
+
+1. **Its body against its capsule.** Seated, its crown stands about 1.3 m; the chair's footprint is about 0.85 × 0.9 m. The capsule
+   (`humanoid` × 2) is 1.8 m tall and 0.36 m round: 0.5 m of air over its head, and the chair's arms and back outside it.
+   *Recommended*: fit it, by the entity's own `body` (as Brown Jenkin's `body: [0.55, 0.9]`): about 1.35 m tall and 0.5 m round, the
+   chair inside it. Cost: a data line; the lock-on, nameplate and camera framing drop with it; rerun tests/reach and the enclosure audits;
+   its bolts' heights then come from their anchors, not the old capsule. Or keep it, and the model stands under its capsule (`model.over`
+   negative), its hurt shapes the body's own.
+2. **The chair.** *Recommended*: a rigid part of the model, so it goes with the whisperer to `?spawn`, `?bestiary` and the arena (the
+   tale never parts them), and **struck** as the body: its back and arms are where the blade meets it from behind or the side (no hit
+   lost on air), marked as worn cloth and wood rather than bled. Cost: about 1,600 triangles of the 14,000. Or the study's set, not
+   struck (then it is a chair only in the study, and the figure sits on nothing elsewhere).
+3. **The machines and the cylinders.** *Recommended*: one cylinder and its three instruments, with their cords, on a small table at its
+   side as **rigid parts of the model**, the performers and origins of `whisperer_cylinders` (`speech`) and `whisperer_wires` (`plugs`);
+   not struck. The shelf of cylinders stays the set's (its nine jars to be made metal cylinders with three sockets, a set change for
+   later, reported). Cost: about 700 triangles; two anchors; a test that they exist. Or every machine the set's, and those two blows left
+   from the body's axis (then they keep no performer the tale gives).
+4. **The face and the hands.** *Recommended*: each its own part (`face`, `handL`, `handR`), so its fall leaves them: the face Akeley's
+   (firm, weather-beaten, cropped grizzled beard, grey moustache over the lips, glassy unwinking eyes; no jaw, nothing moves), the hands
+   lean and wasted, lying in the lap; a clamp under each. The gown is the body's own mesh, its skirt over the seat's edge on four short
+   chains that settle and sag (it never walks, so no cloth columns), with a morph `empty` for the fall; the scarf is the body's mesh over
+   the head and neck, its ends on two short chains. Cost: three parts and two morphs.
+5. **Does it turn?** The tale's figure nods, wabbles its head, and once points; it never turns in its chair. *Recommended*: the chair is
+   **rooted**, drawn at its post's yaw (today `rooted` draws at yaw 0; a one-line change so it faces the study's door), and only the
+   head turns (up to 100° each way, smoothly: a little past a man's), with the pointing hand and the instruments aiming; the simulation's
+   yaw still aims every blow. It stands where the boss stands now, the middle of the 48 m study, with the shelves and the dark behind it
+   for its corner (a post in a corner would cramp its fair arena). **The investigator can get behind it**, and struck there the chair's
+   back takes the blow as the body (question 2). Or the chair turns with its yaw (simpler; a chair that swivels by itself risks the
+   ridiculous).
+6. **Its second form.** The rule allows a second Tripo model. *Recommended*: **the eldritch variant only** (a failing mind's sight, a
+   system of the game's, §3), not a phase (the tale never shows it change) and not its fall (the tale's end shows only the empty chair);
+   **a body of its own**, not `mi_go.s7m`: the Mi-Go's model is a standard enemy's (5,000 triangles, a 256 page, its own clips, which §8
+   forbids sharing), and the boss drawn as one of its own summons could not be told from them (§2: fair, readable play first). It is the
+   thing in the chair as the mind sees through the disguise: the same chair, gown, face and hands (reused from the first body), the gown
+   fallen open off a crouched pinkish crustacean-fungoid thing, wings folded behind the chair, the face and hands on clamps. Weighed
+   against the tale: the tale shows nothing of what wore the face but "organic developments" and the clamps, so the thing is the game's
+   reading and is shown only to a failing mind. What the game must carry: **a variant may name its own asset** (`eldritchVariant.model:
+   { asset }`, a raised rule for every creature), loaded with its base's; its own skeleton and clips to the same moves and markers; the
+   demo's table keyed by roster id with the variant's file pruned with it. Cost: a second file (about 2.5 MB), a second Tripo generation
+   series, every clip keyed twice, a few lines in `modelLoad.ts`, `modelSwitch.ts` and the demo's assets. Or a skin only (its page
+   changed, the same body), which shows no thing beneath.
+7. **`speak` with a face that does not move.** The tale's lips never move ("moustache-screened"). *Recommended*: `model.still` (as the
+   Black Man: no jaw), and a `speak` act with no face in it: the scarf at the throat and the gown's breast shiver as loud as the voice,
+   and a stiff nod now and then, as the tale's. Cost: none beyond the act.
+8. **Its fall.** *Recommended*, by the tale's last image: the buzz stops; the gown sags empty into the seat (`empty`), the face and hands
+   drop into its folds, the scarf and the bandages slide to the floor; **what is left stays**: the chair, the gown, the face, the hands,
+   the scarf, the bandages, and the table and its instruments, as the narrator found them, while what wore them goes by the game's rise
+   (its `motion 'rise'` texels and pink spores, from the empty gown's folds up, unseen as a body). The second form is not seen in it.
+   **A model's death may leave parts behind** (a raised rule for every creature): the death shader spares the parts a death names
+   (`keeps`), held at the clip's last pose until the room is left. Cost: a part mask in the death's pass, a still pose kept. The wings'
+   sound stays the game's (reported).
+9. **Phase 2's darkness.** The tale's study is dark (the blinds shut) with one oil lamp turned low on a far bookcase. *Recommended*:
+   keep the hook; give it no light of its own (the tale gives none); paint the face and hands pale, as the lamp showed them "corpselike",
+   so that in the lantern's shortened reach they are what reads first, then the yellow scarf; the two glass lenses take the lantern.
+   A low lamp on a far bookcase for its first phase is a set change for later (reported).
+10. **The blows the tale does not bear out.** Recommended, each re-stage at its numbers (¶): **`whisperer_needle`** as the vibration's
+    pulse along its pointing hand's line (or replaced from the kit at its weight: `wind_push` as the vibration's shove, its own shape);
+    **`whisperer_scan`** as its buzz swept by its turning head (or the lens machine's glass eyes turned across the room);
+    **`whisperer_cylinders`** as three words of the instruments' metallic voice (its shot form a voice's, no longer `'cylinder'`);
+    **`whisperer_wires`** as surges off the instruments' cords (or replaced by `whisperer_odour`, the kit's `toxic_cloud` at its weight:
+    "strongest where he sat"). The lines of the needle and the scan are rewritten (and their translations); the others hold.
+11. **Tripo.** *Recommended*: two bodies (the rule), both brought **unrigged on skeletons of our own** (Tripo's biped rig wants a standing
+    A-pose and would bind the chair to the legs; the second is no biped). The second prompt is for the thing alone; the chair, gown, face
+    and hands are the first body's, grafted (as the Mi-Go's wings were).
+
+## Quotations and sources (Phase 12)
+
+Each quotation of §29 and docs/creature_models/whisperer.md, short, with the page it was read from on 2026-12-14. The rest of what
+those sections say of the tale is told in my words with its chapter.
+
+### "The Whisperer in Darkness" (*Weird Tales*, Aug. 1931) — `whisperer`
+
+Source: `https://en.wikisource.org/wiki/The_Whisperer_in_Darkness/Chapter_6`
+
+- "the room where the blinds were shut"
+- "had to talk in a whisper, and was very clumsy and feeble in getting about."
+- "His feet and ankles swelled, too, so that he had to bandage them like a gouty old beef-eater."
+
+Source: `https://en.wikisource.org/wiki/The_Whisperer_in_Darkness/Chapter_7` (approved by the author 2026-12-14)
+
+- "some faint, half-imaginary rhythm or vibration in the air"
+- "in the farther, darker corner of the room"
+- "the white blur of a man's face and hands"
+- "the cropped, grizzled beard"
+- "strained, rigid, immobile expression" ... "unwinking glassy stare"
+- "the limp, lifeless way his lean hands rested in his lap"
+- "swathed around the head and high around the neck with a vivid yellow scarf or hood"
+- "the grey moustache concealed all movements of the lips"
+- "hacking whisper"; "hateful as well as pitiful"
+- "a small oil lamp, turned it low"; "damnably abnormal and corpselike"
+- "half-incapable of motion"; "his head wabbled violently"; "cadaverous stiffness in the dark"
+- "one of the inert, wasted hands raised itself and pointed stiffly"
+- "cylinders about a foot high"; "with attached cords and plugs"
+- "That tall one with the two glass lenses in front"; "the box with the vacuum tubes and sounding-board"; "the one with the metal
+  disc on top"
+- "loud, metallic, lifeless"; "across the void"
+
+Source: `https://en.wikisource.org/wiki/The_Whisperer_in_Darkness/Chapter_8`
+
+- "the great corner chair"; "the great easy-chair"
+- "the yellow scarf and the huge foot-bandages"
+- "They had been strongest where he sat"
+- "nothing of actual visual horror about them"
+- "ingenious metallic clamps"
+- "Sorcerer, emissary, changeling, outsider"
+- "that hideous repressed buzzing"
+- "the great centre-table"; "fresh shiny"
+- "perfect to the last, subtle detail of microscopic resemblance—or identity—were the face and hands of Henry Wentworth Akeley."
+
+Refused this session (on the author's list): `https://www.hplovecraft.com/writings/texts/fiction/wid.aspx` (401, twice) and
+`https://cthulhu.fandom.com/wiki/The_Whisperer_in_Darkness/Chapter_7` (402). The Mi-Go's words of the second body ("pinkish things
+about five feet long", "membraneous wings", "convoluted ellipsoid", their clattering feet, "Light even hurts and hampers and confuses
+them") are Phase 11's reading, under "Quotations and sources (Phase 11)".
