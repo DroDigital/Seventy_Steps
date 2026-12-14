@@ -79,11 +79,12 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
   // the laboratory, at the back under the frame: the light-wave envelope in its ring of light on a dais, consoles at either hand, the tablets of Nhing in two ranks
   const lab = -B + 5.5;
   c.add('px_dais', lab, 0, { ...DARK, face: 'front', s: 1.15, walk: true, dye: { glow: [0.4, 0.6, 0.5] } });
-  c.add('wk_egg', lab, 0, { ...METAL, keep: 0.2, s: 3.3, y: 0.1, round: true });
-  c.add('px_ring', lab, 0, { face: 'front', s: 1.2, y: 0.3, dye: { glow: GREEN }, keep: 0.2, walk: true });
+  c.built('yad_envelope', lab, 0, { face: 'front', size: [3.2, 3.2, 9.5], y: 1.05, round: true }); // (2026-12-12: a spindle of toughened metal in three claws, three hoops of its light turning about it, a beam going up from its point; render/lore/shapesYaddith.ts)
+  c.add('px_ring', lab, 0, { face: 'front', s: 1.2, y: 1.1, dye: { glow: GREEN }, keep: 0.2, walk: true });
   for (const side of [-1, 1]) {
     c.add('ay_console', lab - 2.6, side * 5.2, { ...DARK, face: 'front', turn: side * 24 });
     for (const [a, cc, s] of [[lab + 1.6, 8.2, 0.3], [lab - 1, 11.4, 0.36]] as const) c.add('px_monolith', a, side * cc, { ...DARK, s, face: 'in', dye: { glow: GREEN } });
+    for (const [a, cc] of [[lab + 5, 13], [lab + 9, 15.5], [lab + 1.5, 15.2]] as const) c.built('yad_tablets', a, side * cc, { face: 'in', size: [1.6, 0.45, 2.4], tint: DARK.tint }); // the close-binned tablets of the wizards' lore
   }
 
   // the tunnels: a barred mouth in either side wall, half in the ground, pale slime at its lip
@@ -93,14 +94,19 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
     c.emit({ at: [1, side * (S - 5.6)], y: [0.05, 0.5], r: 2, rate: 1.4, life: [2, 3.4], size: [0.12, 0.22], colour: BLEACHED, alpha: 0.6, rise: 0.1, shape: 'bubble', reach: 70 });
   }
   // a bhole that has broken ground outside the front wall: two bleached loops of it, the greater nearer the gate
-  for (const [a, cc, s, turn] of [[G + 13, -44, 3.6, 8], [G + 21, -66, 2.3, -24]] as const) c.add('px_root', a, cc, { face: 'front', turn, s, y: -0.6 * s, keep: 0, dye: { wood: BLEACHED } });
+  c.built('yad_bhole', G + 13, -44, { face: 'in', turn: 18, size: [4.2, 4.2, 26], round: true }); // (2026-12-12: reared up out of the burst floor and bent over the front wall, feeling for the city, its round mouth of teeth hung over the court before the gate)
+  c.add('px_root', G + 21, -66, { face: 'front', turn: -24, s: 2.3, y: -1.4, keep: 0, dye: { wood: BLEACHED } }); // (another loop of it, breaking ground further off)
+  c.emit({ at: [G + 1, -34], y: [16, 20], r: 2.6, rate: 2.4, life: [1.6, 2.6], size: [0.14, 0.26], colour: BLEACHED, alpha: 0.8, gravity: 6, drift: 0.1, shape: 'disc', reach: 120 }); // (slime from the bhole's mouth, where it hangs over the wall)
   c.emit({ at: [G + 13, -58], to: [G + 13, -30], y: [0.2, 6], rate: 2, life: [5, 8], size: [2.4, 4], grow: 1.4, colour: BLEACHED, alpha: 0.14, drift: 0.2, shape: 'wisp', reach: 130 });
 
   // the black crags, dizzily high beyond the city, and the five suns over its back; the cylinders that float about the court
   for (const [i, [a, cc]] of ([[-57, 53], [-57, -54], [-34, 70], [-37, -71], [6, 72], [-4, -73]] as const).entries()) c.add(i % 2 ? 'px_shard' : 'px_spire', a, cc, { ...BLACK, face: 'in', height: 48 + (i % 3) * 9, s: i % 2 ? 7 : 3.4, y: -3, turn: i * 37 });
-  for (const [cc, y, s, glow] of SUNS) c.add('px_sphere', -B - 22, cc, { y: y - s, s, face: 'front', dye: { glow }, keep: 0, walk: true, round: true });
+  for (const [i, [cc, y, s, glow]] of SUNS.entries()) {
+    if (i === 4) c.add('px_sphere', -B - 22, cc, { y: y - s, s, face: 'front', dye: { glow }, keep: 0, walk: true, round: true }); // (the dying one, its corona gone)
+    else c.built('car_sun', -B - 24, cc, { face: 'front', size: [s * 1.25, 1, s * 2.5], y: y - s * 1.25, tint: glow }); // (2026-12-12: a disc dull at its rim, its corona turning: render/lore/shapesCarcosa.ts)
+  }
   for (const [i, [a, cc, y, len]] of CYLINDERS.entries()) {
-    c.add('tp_col_mid', a, cc, { ...METAL, keep: 0.3, s: 1.5, height: len, y, walk: true });
+    c.built('yad_cylinder', a, cc, { face: 'in', turn: i * 41, size: [0.75 + (i % 3) * 0.15, 0.9, len], y, v: i % 3 === 1 ? 1 : 0, tint: METAL.tint });
     if (i % 2 === 0) c.emit({ at: [a, cc], y: [y - 0.4, y + len + 0.4], r: 1.4, rate: 1.2, life: [2, 4], size: [0.08, 0.14], colour: ICE, alpha: 0.7, drift: 0.3, shape: 'spark', glow: true, reach: 100 });
   }
 

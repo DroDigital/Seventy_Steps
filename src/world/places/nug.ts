@@ -68,8 +68,16 @@ export const nug: PlaceFn = (c: Court, h: House) => {
   c.run('tp_beam', [-31, -27.5], [-31, 27.5], { ...BASALT, y: 6.3, s: 1.2, lap: 0.2 });
   for (const cc of [-18, 0, 18]) c.add('tp_flag_stars', -30.2, cc, { y: 2.6, face: 'front', turn: 180, s: 1.5, walk: true });
 
-  // the crags of columnar basalt behind the back wall, over the gallery
-  for (const [i, [a, cc, k]] of ([[-B - 11, -31, 3.2], [-B - 13, -13, 2.6], [-B - 10, 5, 3.4], [-B - 13, 23, 2.8], [-B - 9, 39, 2.4], [-B - 9, -44, 2.2], [-B - 5, 15, 1.8]] as const).entries()) c.add((['bs_a', 'bs_b', 'bs_c'] as const)[i % 3]!, a, cc, { ...BASALT, keep: 0.15, s: k, face: 'front', turn: i * 67, ground: true });
+  // the twins themselves, over the gallery and the back wall (2026-12-12, render/lore/shapesNug.ts): two colossi of basalt enthroned side by side, masked in gold with one slit,
+  // Nug's head before the eclipse and his slit blue as K'n-yan's light, Yeb's before a star and his red as Yoth's; a bowl of fire in each lap, and from each one's fist a censer of gold
+  // swinging slowly on its chain over the wall; the crags of columnar basalt stand back beyond them and at the corners
+  for (const [v, side] of [[0, -1], [1, 1]] as const) c.built('nug_twin', -B - 11.5, side * 13, { face: 'front', s: 1.3, v, lit: 'fire', flame: 0.9, tint: [0.3, 0.3, 0.36] });
+  for (const [i, [a, cc, k]] of ([[-B - 11, -33, 3.2], [-B - 17, -0.5, 3.4], [-B - 15, 26, 2.6], [-B - 13, 33, 2.8], [-B - 9, 41, 2.4], [-B - 9, -45, 2.2], [-B - 16, -25, 2.4]] as const).entries()) c.add((['bs_a', 'bs_b', 'bs_c'] as const)[i % 3]!, a, cc, { ...BASALT, keep: 0.15, s: k, face: 'front', turn: i * 67, ground: true });
+  // the Black Litany cut on steles of basalt, its lines laid in with gold: a pair before the gallery's middle, two along each side between the porches and the gate
+  for (const side of [-1, 1]) {
+    c.built('nug_stele', -27.6, side * 6.4, { face: 'in', tint: [0.3, 0.3, 0.36] });
+    for (const a of [-17, 12]) c.built('nug_stele', a, side * 25.2, { face: 'in', s: 0.9, tint: [0.3, 0.3, 0.36] });
+  }
 
   // the channels of slime: from each door along the court's edge toward the gate, then drawing in to run either side of the way, ending at the wall
   for (const side of [-1, 1]) c.add('px_trough', -6, side * 28.4, { ...SLIME, walk: true, s: 1.1, face: 'front' }); // (the door's own trough, the channel running on from it)
@@ -86,6 +94,7 @@ export const nug: PlaceFn = (c: Court, h: House) => {
     c.emit({ at: [-3, side * 28.4], to: [30, side * 28.4], y: [surfY, surfY + 0.5], rate: 3.4, life: [2, 3.6], size: [0.1, 0.2], colour: [0.5, 0.95, 0.4], alpha: 0.7, rise: 0.3, drift: 0.2, shape: 'bubble', glow: true, reach: 90 });
     c.emit({ at: [-3, side * 28.4], to: [30, side * 28.4], y: [surfY, surfY + 1.2], rate: 1.6, life: [3, 5], size: [1.4, 2.4], grow: 1.5, colour: [0.35, 0.6, 0.3], alpha: 0.14, rise: 0.15, shape: 'wisp', glow: true, reach: 90 });
   }
+  for (const [side, col] of [[-1, [0.45, 0.62, 1]], [1, [1, 0.38, 0.14]]] as const) c.emit({ at: [-B - 8.5, side * 13], y: [17.2, 20.5], r: 2.2, rate: 3, life: [2.4, 4], size: [0.1, 0.2], colour: col, end: [0.3, 0.1, 0.1], alpha: 0.9, rise: 1.0, drift: 0.4, shape: 'spark', glow: true, reach: 140 }); // the lap fires: Nug's paler, as K'n-yan's light is blue
   c.emit({ at: [-24, 30.5], to: [24, 30.5], y: [0.2, 2.4], r: 4, rate: 3, life: [5, 8], size: [2.4, 4], grow: 1.6, colour: [0.5, 0.52, 0.56], alpha: 0.18, drift: 0.3, shape: 'wisp', reach: 100 }); // Yeb's side: the whispering mist
-  return { outline: rectOutline(G, S, B), ahead: G, outer: 12, fogHeight: 4, ...ground };
+  return { outline: rectOutline(G, S, B), ahead: G, outer: 16, fogHeight: 4, ...ground };
 };

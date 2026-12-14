@@ -20,6 +20,7 @@ import { pylon, sphinx, ziggurat } from './setShapesMonument';
 import { hexped, slab, trilith } from './setShapesStone';
 import { cleft, priest, vent } from './setShapesDream';
 import { towerHorn, towerRound, towerSpire, towerSquare } from './setShapesTower';
+import { LORE_SHAPES } from './lore/index';
 import type { Rgb } from './palette';
 import type { Piece } from './propShapes';
 import { workBell, workClock, workColossus, workFrame, workGallows, workGem, workGnomon, workHorn, workRing, workSails, workWheel } from './workShapesFigures';
@@ -45,6 +46,7 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   work_wall: workWall, work_roof: workRoof, work_gable: workGable, work_lintel: workLintel, work_arch: workArchSpan, work_stair: workStair, work_floor: workFloor,
   work_column: workColumn, work_belfry: workBelfry, work_lighthouse: workLighthouse, work_drum: workDrum, work_dome: workDome, work_cap: workCap, work_twist: workTwist, work_star: workStar,
   work_colossus: workColossus, work_ring: workRing, work_frame: workFrame, work_horn: workHorn, work_gnomon: workGnomon, work_sails: workSails, work_gallows: workGallows, work_bell: workBell, work_clock: workClock, work_gem: workGem, work_wheel: workWheel,
+  ...LORE_SHAPES, // 2026-12-12: the lore pass's own (render/lore/shapes*.ts)
 };
 
 /** Fit a wall's render geometry to the planes shared with its neighbours. */

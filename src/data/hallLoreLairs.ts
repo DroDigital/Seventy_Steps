@@ -52,38 +52,38 @@ export const LAIR_LORE: Readonly<Record<string, HallLore>> = {
   // The vaults under Red Hook, Lilith's: red curtains, chains.
   lilith: {
     pillars: 'four', pillar: 'onyx', glow: [0.86, 0.6, 0.26],
-    walls: [{ what: 'drapes', on: 'sides', colour: [0.46, 0.08, 0.1] }, { what: 'niche', on: 'entry', holds: 'idol' }, { what: 'chains', on: 'sides', every: 3 }],
+    walls: [{ what: 'niche', on: 'entry', holds: 'idol' }, { what: 'chains', on: 'sides', every: 3 }], // (2026-12-12: the drapes are the set's; the far wall is the arches of night)
     roof: ['chains', 'lamps'],
   },
   // The Terrible Old Man's house in Kingsport: sea charts, shelves of his bottles, nets; and overhead his bottles hung on their
   // strings, a lead pendulum in each.
   terrible_old_man: {
     pillars: 'ring', pillar: 'mast', glow: [0.7, 0.76, 0.62],
-    walls: [{ what: 'charts', on: 'sides' }, { what: 'shelves', on: 'far' }, { what: 'nets', on: 'entry' }],
+    walls: [{ what: 'charts', on: 'sides', every: 2 }, { what: 'nets', on: 'entry' }], // (2026-12-12: the far wall is the dresser of bottles, the set's)
     roof: ['pendulums'],
   },
   // The Whateleys' upper story, its floors knocked through.
   wilbur_whateley: {
     pillars: 'colonnade', pillar: 'post', glow: [0.56, 0.5, 0.34],
-    walls: [{ what: 'slant', on: 'sides', every: 2 }, { what: 'shelves', on: 'far' }],
+    walls: [{ what: 'slant', on: 'sides', every: 2 }], // (2026-12-12: the far gable is burst, render/lore/roomsWhateley.ts)
     roof: ['ropes'],
   },
   // The Waite house study: his books, and the house's windows.
   ephraim_waite: {
     pillars: 'colonnade', pillar: 'post', glow: [0.4, 0.56, 0.64],
-    walls: [{ what: 'shelves', on: 'sides' }, { what: 'charts', on: 'entry', every: 2 }],
+    walls: [{ what: 'charts', on: 'entry', every: 2 }], // (2026-12-12: the sides are its cases of books, the set's)
     roof: ['lamps'],
   },
   // The sculptor's studio in the tower: busts in niches, a window of the night and a dome of painted stars.
   hypnos: {
     pillars: 'colonnade', pillar: 'fluted', glow: [0.76, 0.8, 1],
-    walls: [{ what: 'niche', on: 'sides', holds: 'bust' }, { what: 'lancet', on: 'far', colour: [0.16, 0.2, 0.42] }],
+    walls: [{ what: 'niche', on: 'sides', holds: 'bust' }], // (2026-12-12: the far wall is the great north window, render/lore/roomsHypnos.ts)
     roof: ['dome', 'stars', 'oculus'],
   },
   // Zann's garret in the Rue d'Auseil: his papers pinned up, the rafters low.
   zann_window_thing: {
     pillars: 'ring', pillar: 'post', glow: [0.5, 0.55, 0.76],
-    walls: [{ what: 'papers', on: 'all' }],
-    roof: ['ropes'],
+    walls: [], // (2026-12-12: its bare boards and the gable window are render/lore/roomsZann.ts')
+    roof: [],
   },
 };

@@ -15,6 +15,7 @@ export interface Emit {
   x: number; // the source's middle, or its start
   z: number;
   y: readonly [number, number]; // metres over the ground there at which what comes off it is born (a chimney's mouth is its height)
+  base?: number; // the height `y` is over, where it is not the land's (2026-12-12: a dungeon room's floor, world/roomAir.ts)
   r?: number; // a disc of this radius about (x, z)...
   to?: XZ; // ...or a line from (x, z) to here
   rate: number; // a second

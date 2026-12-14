@@ -19,6 +19,7 @@ import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
 import { WIND_GLSL } from './wind';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
+import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 
@@ -52,6 +53,9 @@ uniform sampler2D uTrample; // and the lane of stems laid down where one has gon
 uniform vec4 uTrampleBox; // its centre cell, 1 / a cell's metres, the half-width in cells (0: none)
 ${BLAST_GLSL}
 #endif
+#ifdef MOVE
+${MOVE_GLSL}
+#endif
 #ifdef PANES
 attribute float aPane; // a lit window's seed (paneLife.ts; round 18)
 attribute vec2 aPaneUv; // and where on its glass a point is, 0..1 (round 35)
@@ -81,8 +85,14 @@ void main() {
   vLocal = position / max(uBodyScale, 0.001);
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_PLACE}
+#elif defined(MOVE)
+  vec3 pos = position;
+  vec3 nrm = normal;
+${MOVE_APPLY_GLSL}
+  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(pos, nrm) : pos, 1.0);
+  vec3 wn = normalize(mat3(modelMatrix) * nrm);
 #else
-  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
+  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0); // (render/mountKit.ts patches this text and the next line's)
   vec3 wn = normalize(mat3(modelMatrix) * normal);
 #endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)

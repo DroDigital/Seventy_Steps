@@ -24,6 +24,7 @@ import type { Top } from './chimneys';
 import type { LightSpot } from './worldLights';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 import { ensureWind } from './windKit';
+import { carryMove, isMoving } from './motion';
 import { FOLIAGE_CASTER } from './foliageShadow';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
@@ -57,6 +58,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
 };
 const materials = new Map<PropMat, THREE.ShaderMaterial>();
 const wallMaterials = new Map<PropMat, THREE.ShaderMaterial>();
+const movingMaterials = new Map<PropMat, THREE.ShaderMaterial>(); // 2026-12-12: what turns, swings or bobs of itself (render/motion.ts)
 /** What bends in the wind (round 34): the trees and bushes, from nothing at their feet to the most at the tops; the rest of a swaying material's vertices stand still. */
 const BENDS: ReadonlySet<string> = new Set(['tree', 'pine', 'bush']);
 /** What the wind moves (round 125: each given its own wind, render/windKit.ts). */
@@ -84,11 +86,11 @@ const MOSSY: ReadonlySet<PropMat> = new Set(['stone', 'dressing', 'brick', 'clap
 const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
 /** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
 const RELIEF: ReadonlySet<PropMat> = new Set(['trim', 'pane', 'dressing']);
-export const propMaterial = (m: PropMat, wall = false): THREE.ShaderMaterial => {
-  const cache = wall ? wallMaterials : materials;
+export const propMaterial = (m: PropMat, wall = false, move = false): THREE.ShaderMaterial => {
+  const cache = move ? movingMaterials : wall ? wallMaterials : materials;
   let mat = cache.get(m);
   if (!mat) {
-    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall, vertexSnap: !wall });
+    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall, vertexSnap: !wall, ...(move && { move: true, sway: false }) });
     cache.set(m, mat);
     if (RELIEF.has(m)) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: wall ? 0 : -1, polygonOffsetUnits: -4 });
   }
@@ -106,6 +108,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const c = regionStone(region);
   const groups = new Map<PropMat, THREE.BufferGeometry[]>();
   const walls = new Map<PropMat, THREE.BufferGeometry[]>();
+  const movers = new Map<PropMat, THREE.BufferGeometry[]>(); // what moves of itself, each material's in a mesh of its own (render/motion.ts)
   for (const [m, geo] of Object.entries(cover ?? {}) as [PropMat, THREE.BufferGeometry][]) {
     if (SWAYS.has(m)) ensureWind(geo);
     groups.set(m, [geo]);
@@ -125,7 +128,10 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     settleOnLand(put, p, surface); // on a slope, its foot carried down to the land (round 116)
     for (const [k, piece] of pieces.entries()) {
       const geo = put[k];
-      if (geo) {
+      if (geo && isMoving(geo)) {
+        carryMove(geo, p.yaw, p.x, p.y - 0.15, p.z); // its pivot and axis go where `placed` put its points
+        movers.get(piece.mat)?.push(geo) ?? movers.set(piece.mat, [geo]);
+      } else if (geo) {
         if (SWAYS.has(piece.mat)) addSway(geo, p);
         if (piece.mat === 'mirror') {
           const spot = planeOf(geo);
@@ -152,10 +158,11 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     }
   }
   const meshes: THREE.Mesh[] = [];
-  for (const batch of [groups, walls]) {
+  for (const batch of [groups, walls, movers]) {
     for (const [m, geos] of batch) {
       for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
-      const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls));
+      const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls, batch === movers));
+      if (batch === movers) mesh.frustumCulled = false; // (its points are not where its box says)
       if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
       if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;
       if (m === 'liquid' || m === 'glassware') mesh.renderOrder = m === 'liquid' ? 1 : 2; // the glass over what it holds

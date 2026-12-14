@@ -32,7 +32,7 @@ export const EARTH_SETS: Readonly<Record<string, ArenaSet>> = {
     puts: [], // (round 72: the lots, rails, trees, chapel, crypt and the open grave are laid by its place, world/places/orne.ts; the first set's scattered pieces are gone)
     air: { kind: 'mote', color: [0.9, 0.85, 0.62], rate: 14 },
   },
-  // Edward Hutchinson's Pawtuxet manor: a garden gone to hedge and ruin, a porch of columns, a dry fountain, an obelisk to the family and lamps that still burn.
+  // Edward Hutchinson's Castle Ferenczy, on its crag in the mountains east of Rakus (round 71's keep, laid by world/places/hutchinson.ts): a cobbled ward under the storm.
   edward_hutchinson: {
     candle: 'grave',
     ground: { texture: 'cobble', tint: [0.4, 0.36, 0.32], gain: 1.2, reach: 12, bands: [{ r0: 0.46, r1: 0.58, k: 0.7 }] },

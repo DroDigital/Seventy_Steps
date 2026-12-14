@@ -3,6 +3,8 @@
  * can give each its collider without a renderer. `w` and `d` half extents (a round one's radius is `w`), `h` its height. Data only.
  */
 
+import { LORE_KITS } from './lore/index';
+
 export interface SetKit {
   w: number;
   d: number;
@@ -12,7 +14,7 @@ export interface SetKit {
   foot?: number; // a round one that stands on less than it spreads: its collider's radius (a banner's pole under its cloth)
 }
 
-export const SET_KITS: Readonly<Record<string, SetKit>> = {
+const OLD_KITS: Readonly<Record<string, SetKit>> = {
   totem: { w: 0.7, d: 0.7, h: 4.5, round: true },
   skull_pole: { w: 0.25, d: 0.25, h: 2.4, round: true },
   horn_tree: { w: 0.55, d: 0.55, h: 8, round: true },
@@ -34,3 +36,6 @@ export const SET_KITS: Readonly<Record<string, SetKit>> = {
   bookshelf: { w: 0.9, d: 0.16, h: 0.4, walk: true }, // on a wall, high: no collider
   bookpile: { w: 0.55, d: 0.45, h: 0.4, walk: true },
 };
+
+/** Every built piece's size: the older ones above and the lore pass's (2026-12-12; data/lore/kits*.ts). */
+export const SET_KITS: Readonly<Record<string, SetKit>> = { ...OLD_KITS, ...LORE_KITS };
