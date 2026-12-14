@@ -3,7 +3,7 @@
  * game to start, and what the tools around it refuse. The packed game itself is started by CI (.github/workflows/release-builds.yml).
  */
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -13,14 +13,15 @@ const read = (path: string): string => readFileSync(path, 'utf8');
 
 describe('what is packed', () => {
   it('holds the built page and the shell, and keeps the native modules outside the archive, where they can be loaded', () => {
-    expect(pkg.build.files).toEqual(expect.arrayContaining(['dist/**', 'desktop/**', 'package.json']));
-    for (const m of ['steamworks.js', '@kmamal/sdl', 'gamepad-node']) expect(pkg.build.asarUnpack.join(' ')).toContain(m);
+    expect(pkg.build.fileOptions.files).toEqual(expect.arrayContaining(['dist/**', 'desktop/**', 'package.json']));
+    for (const m of ['steamworks.js', '@kmamal/sdl', 'gamepad-node']) expect(pkg.build.asar.unpack.join(' ')).toContain(m);
+    expect(pkg.build.nativeModules.npmRebuild).toBe(false);
     expect(pkg.main).toBe('desktop/main.js');
   });
 
   it('every shell file the main process imports is in the package', () => {
     for (const [, file] of read('desktop/main.js').matchAll(/from '\.\/([\w.]+)'/g)) expect(existsSync(`desktop/${file}`), file).toBe(true);
-    expect(pkg.build.files).not.toContain('!desktop/**'); // (and the exclusions are of what is not needed alone)
+    expect(pkg.build.fileOptions.files).not.toContain('!desktop/**'); // (and the exclusions are of what is not needed alone)
   });
 
   it('has a build for Windows, macOS and Linux, each a folder for a depot', () => {
@@ -38,13 +39,35 @@ describe('what is packed', () => {
     const plist = read('packaging/entitlements.mac.plist');
     const asked = [...plist.matchAll(/<key>([^<]+)<\/key>/g)].map((m) => m[1]);
     expect(asked.sort()).toEqual(['com.apple.security.cs.allow-dyld-environment-variables', 'com.apple.security.cs.allow-jit', 'com.apple.security.cs.allow-unsigned-executable-memory', 'com.apple.security.cs.disable-library-validation']);
-    expect(pkg.build.mac.entitlements).toBe('packaging/entitlements.mac.plist');
-    expect(pkg.build.mac.entitlementsInherit).toBe('packaging/entitlements.mac.plist');
-    expect(pkg.build.mac.hardenedRuntime).toBe(true);
+    expect(pkg.build.mac.sign.entitlements).toBe('packaging/entitlements.mac.plist');
+    expect(pkg.build.mac.sign.entitlementsInherit).toBe('packaging/entitlements.mac.plist');
+    expect(pkg.build.mac.sign.hardenedRuntime).toBe(true);
   });
 });
 
 describe('the scripts', () => {
+  it.skipIf(process.platform === 'win32')('flattens SDL symlink chains without following links outside the SDL directory', () => {
+    const root = mkdtempSync(join(tmpdir(), 'seventy-sdl-links-'));
+    try {
+      const dir = join(root, 'dist');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'lib.dylib'), 'library');
+      symlinkSync('lib.dylib', join(dir, 'lib.1.dylib'));
+      symlinkSync('lib.1.dylib', join(dir, 'lib.2.dylib'));
+      const run = () => spawnSync(process.execPath, ['--input-type=module', '-e',
+        "import { flattenSdlLinks } from './tools/sdl_links.mjs'; await flattenSdlLinks(process.argv[1]);", dir], { env: process.env, encoding: 'utf8' });
+      expect(run().status).toBe(0);
+      expect(readlinkSync(join(dir, 'lib.2.dylib'))).toBe('lib.dylib');
+      writeFileSync(join(root, 'outside'), 'outside');
+      symlinkSync('../outside', join(dir, 'external'));
+      const result = run();
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain('does not point to a file inside');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('every package script makes the icon first (build/ is not kept: the packaged game has none without it)', () => {
     for (const name of ['package', 'package:win', 'package:linux', 'package:mac', 'package:demo', 'package:demo:win', 'package:demo:linux', 'package:demo:mac']) {
       expect(pkg.scripts[name], name).toMatch(/npm run icon/);

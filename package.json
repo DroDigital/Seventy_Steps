@@ -41,7 +41,7 @@
   "devDependencies": {
     "@types/three": "^0.186.0",
     "electron": "^44.4.5",
-    "electron-builder": "^26.15.3",
+    "electron-builder": "27.0.0-alpha.17",
     "three": "^0.186.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
@@ -58,20 +58,6 @@
       "output": "release",
       "buildResources": "build"
     },
-    "files": [
-      "dist/**",
-      "desktop/**",
-      "!desktop/**/*.d.ts",
-      "!desktop/makeIcon.js",
-      "package.json",
-      "LICENSE"
-    ],
-    "asarUnpack": [
-      "node_modules/steamworks.js/**",
-      "node_modules/@kmamal/sdl/**",
-      "node_modules/gamepad-node/**"
-    ],
-    "npmRebuild": false,
     "afterPack": "./packaging/linuxLaunch.mjs",
     "icon": "build/icon.png",
     "win": {
@@ -106,14 +92,36 @@
       ],
       "icon": "build/icon-mac.png",
       "category": "public.app-category.role-playing-games",
-      "hardenedRuntime": true,
-      "gatekeeperAssess": false,
-      "entitlements": "packaging/entitlements.mac.plist",
-      "entitlementsInherit": "packaging/entitlements.mac.plist",
       "extendInfo": {
         "NSSupportsAutomaticGraphicsSwitching": true,
         "NSHighResolutionCapable": true
+      },
+      "sign": {
+        "entitlements": "packaging/entitlements.mac.plist",
+        "entitlementsInherit": "packaging/entitlements.mac.plist",
+        "hardenedRuntime": true
       }
+    },
+    "nativeModules": {
+      "npmRebuild": false,
+      "verifyNativeBinaries": "warn"
+    },
+    "asar": {
+      "unpack": [
+        "node_modules/steamworks.js/**",
+        "node_modules/@kmamal/sdl/**",
+        "node_modules/gamepad-node/**"
+      ]
+    },
+    "fileOptions": {
+      "files": [
+        "dist/**",
+        "desktop/**",
+        "!desktop/**/*.d.ts",
+        "!desktop/makeIcon.js",
+        "package.json",
+        "LICENSE"
+      ]
     }
   }
 }
