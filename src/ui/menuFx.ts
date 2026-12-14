@@ -1,24 +1,36 @@
 /**
  * Shared UI micro-interaction & atmospheric motion helpers for the Obsidian Veil interface:
- * row ignition flares on upgrade/attunement, smooth numeric count roll-ups, staggered ink reveals,
+ * the candle-light sweep over a row bought or attuned, smooth numeric count roll-ups, staggered ink reveals,
  * and the procedural Elder Sign astrolabe SVG. All motion degrades cleanly under reduced motion.
  */
 
 export const reducedMotion = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Triggers a luminous violet-silver (or warm gold) ignition pulse on a menu row after purchase or equip. */
+/**
+ * A row's offering taken (a level bought, a stone set, a relic worn): a band of candle-light passes along it from its mark,
+ * its diamond kindles and settles, and a hairline is drawn under it and fades. Laid over the row and taken away after;
+ * the row itself is not touched, so its hover and focus are as they were.
+ */
 export function igniteRow(el: HTMLElement | null | undefined, tone: 'violet' | 'gold' = 'violet'): void {
   if (!el || reducedMotion() || typeof el.animate !== 'function') return;
-  const glow = tone === 'gold' ? 'rgba(208,182,122,.72)' : 'rgba(176,150,224,.78)';
-  const wash = tone === 'gold' ? 'rgba(208,182,122,.28)' : 'rgba(154,126,208,.30)';
-  el.animate(
-    [
-      { boxShadow: `inset 0 0 0 1px ${glow}, 0 0 24px ${glow}`, background: wash },
-      { boxShadow: 'inset 0 0 0 0 transparent, 0 0 0 transparent', background: 'transparent' },
-    ],
-    { duration: 640, easing: 'cubic-bezier(.16,.84,.3,1)' },
-  );
+  const [core, edge] = tone === 'gold' ? ['226,202,146', '208,182,122'] : ['214,198,246', '176,150,224'];
+  const veil = document.createElement('span');
+  veil.setAttribute('aria-hidden', 'true');
+  veil.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';
+  const band = document.createElement('span');
+  band.style.cssText = `position:absolute;top:0;bottom:0;left:0;width:46%;background:linear-gradient(90deg,transparent,rgba(${edge},.12) 38%,rgba(${core},.30) 52%,rgba(${edge},.10) 64%,transparent);filter:blur(2px)`;
+  const line = document.createElement('span');
+  line.style.cssText = `position:absolute;left:30px;right:14px;bottom:0;height:1px;transform-origin:left;background:linear-gradient(90deg,rgba(${core},.75),rgba(${edge},.35) 70%,transparent)`;
+  const mark = document.createElement('span');
+  mark.style.cssText = `position:absolute;left:12px;top:50%;width:5px;height:5px;margin-top:-3px;background:rgb(${core});box-shadow:0 0 10px rgba(${core},.9),0 0 22px rgba(${edge},.55)`;
+  veil.append(band, line, mark);
+  el.append(veil);
+  const ease = 'cubic-bezier(.22,.7,.25,1)';
+  band.animate([{ transform: 'translateX(-60%)', opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'translateX(230%)', opacity: 0 }], { duration: 900, easing: ease });
+  line.animate([{ transform: 'scaleX(0)', opacity: 0.9 }, { transform: 'scaleX(1)', opacity: 0.8, offset: 0.45 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1300, easing: ease });
+  mark.animate([{ transform: 'rotate(45deg) scale(.3)', opacity: 0 }, { transform: 'rotate(45deg) scale(1.7)', opacity: 1, offset: 0.22 }, { transform: 'rotate(45deg) scale(1)', opacity: 0 }], { duration: 1100, easing: ease })
+    .finished.then(() => veil.remove(), () => veil.remove());
 }
 
 /** Smoothly rolls an integer display from `from` to `to` over `ms` using cubic ease-out. */

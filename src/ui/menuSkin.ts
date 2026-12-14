@@ -14,6 +14,18 @@ export interface PanelRect {
   w: number;
   h: number;
   full?: boolean;
+  /** The Elder Sign of the panel's astrolabe, if it has one, from the panel's corner: its centre and the pixels to one unit of its drawing (elderAstrolabeSvg's frame is 112 units across). */
+  crown?: { x: number; y: number; unit: number };
+}
+
+/** Where the panel's astrolabe stands within it (offsets, so the layer's scale does not enter), or undefined. */
+function crownOf(panel: HTMLElement): PanelRect['crown'] {
+  const svg = panel.querySelector?.<SVGSVGElement>('.sanctuary-astrolabe svg');
+  const box = svg?.parentElement;
+  if (!svg || !box || box.offsetParent !== panel) return undefined;
+  const size = Number(svg.getAttribute('width')) || 0;
+  if (!size) return undefined;
+  return { x: box.offsetLeft + box.offsetWidth / 2, y: box.offsetTop + size / 2, unit: size / 112 };
 }
 
 export interface SkinArt {
@@ -44,7 +56,7 @@ const CLOSE_MS = 520; // how long the mist takes to roll away and the words to d
 const STIR_MS = 320; // how long a surge is held at its height when it is not told to hold longer
 const STIR_RISE = 0.14; // seconds (time constant) it takes to swell
 const STIR_FALL = 0.3; // and to settle
-const PULSE_MS = 720; // duration of a ritual shimmer wave on level-up, reinforcement, or attunement
+const PULSE_MS = 1650; // an offering taken at an Elder Sign (a level, reinforcement, attunement, a rest): skins/offering's OFFERING_MS
 
 export interface Attached {
   /** The screen opens: the skin plays its opening. */
@@ -107,6 +119,7 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
     const stir = stirLevel * stirLevel * (3 - 2 * stirLevel);
     const pulseAge = now - pulseAt;
     const pulse = pulseAge >= 0 && pulseAge < PULSE_MS ? 1 - pulseAge / PULSE_MS : 0;
+    if (pulse > 0) rect.crown = crownOf(panel); // looked for while an offering plays: the page may have been drawn anew under it
     art.draw(ctx, ms, open, stir, pulse, rect);
     art.words(panel, open, baseTransform());
     if (closeAt >= 0 && open <= 0) {
@@ -178,6 +191,8 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
     pulse() {
       pulseAt = performance.now();
       stirUntil = Math.max(stirUntil, pulseAt + 260);
+      // the astrolabe's own faint drawing brightens with the sign kindled over it, and settles back
+      panel.querySelector?.<HTMLElement>('.sanctuary-astrolabe')?.animate?.([{ opacity: 0.19 }, { opacity: 0.34, offset: 0.42 }, { opacity: 0.19 }], { duration: PULSE_MS, easing: 'ease-in-out' });
     },
     fit,
     seek(ms) {
