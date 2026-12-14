@@ -14,17 +14,16 @@
 // windows-demo, osx-demo and linux-demo, beside the full game's on the same page: mark its uploads "demo" in the page's editor.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractFile } from '@electron/asar';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const release = process.env.ITCH_RELEASE || join(root, 'release');
-const asarBin = join(root, 'node_modules', '@electron', 'asar', 'bin', 'asar.js');
 const fail = (text) => {
   console.error(text);
   process.exit(2);
@@ -39,14 +38,15 @@ if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/.test(version)) fail(
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const readJsonOpt = (file) => (existsSync(file) ? readJson(file) : null);
 /** Reads `entry` out of an asar (a Windows or Linux pack). */
-function inAsar(asar, entry = 'package.json', required = true) {
-  const dir = mkdtempSync(join(tmpdir(), 'itch-push-'));
-  const r = spawnSync(process.execPath, [asarBin, 'extract-file', asar, entry], { cwd: dir, encoding: 'utf8' });
-  if (r.status !== 0) {
+function inAsar(asar, entry, required = true) {
+  let contents;
+  try {
+    contents = extractFile(asar, entry);
+  } catch (error) {
     if (!required) return null;
-    fail(`Could not read ${entry} from ${asar}: ${r.stderr}`);
+    fail(`Could not read ${entry} from ${asar}: ${error.message}`);
   }
-  return readJson(join(dir, basename(entry)));
+  return JSON.parse(contents.toString('utf8'));
 }
 const app = 'Seventy Steps.app';
 const resources = (dir) => join(dir, app, 'Contents', 'Resources');

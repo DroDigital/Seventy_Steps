@@ -22,6 +22,7 @@ on:
       - 'src/ui/brightnessCalibration.ts'
       - 'src/ui/settings.ts'
       - 'tools/package_mac.mjs'
+      - 'tools/sdl_links.mjs'
       - 'tools/smoke_packaged.mjs'
       - 'tools/steam_upload.mjs'
       - 'tools/itch_push.mjs'
