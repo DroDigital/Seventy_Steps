@@ -28,7 +28,10 @@ values per stop before interpreting the timings. A match covers those samples on
 With `npm run dev` running and Playwright installed, run `node tools/render_bench.mjs 5173` (use the actual server port).
 Set `PLAYWRIGHT` to the module path or `CHROMIUM` to the browser executable if needed. Run both builds in the same browser
 version on the same GPU. The script seeds randomness, settles streaming at each stop with the simulation held still and
-draws one complete frame per stop in order. It prints draw calls, triangles and a SHA-256 hash of each final PNG.
+draws one complete frame per stop in order. During warmup it advances lamp fades independently of the frozen clock.
+It checks for nearby water at the settled camera position before each draw. The run fails if the town has no lamp
+shadows, any assigned shadow is still fading, or the reef skips its sea reflection. Each row gives draw calls,
+triangles and a SHA-256 hash of the final PNG.
 Comparing the same frame sequence matters because shadow maps refresh on different schedules. The counts measure work
 submitted across all passes. Skipping hidden portions of large meshes can trade more draws for fewer triangles.
 
@@ -40,8 +43,8 @@ For the baseline, run the same scripts against the older checkout.
 | Measure | Before | After |
 | --- | ---: | ---: |
 | Simulation CPU per step, 12,000 steps | 2.370 ms | 1.123 ms |
-| Triangles across eight full frames | 10,206,335 | 7,157,805 |
-| Draw calls across those frames | 1,734 | 1,904 |
+| Triangles across eight full frames | 9,876,926 | 6,960,218 |
+| Draw calls across those frames | 1,643 | 1,810 |
 
 The eight sampled state hashes and eight PNGs matched. These checks cover fixed views and one replay.
 Measure frame rates separately on target hardware, especially where draw-call overhead is significant.

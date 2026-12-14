@@ -29,10 +29,16 @@ try {
     const { SPOTS } = await import('/src/ui/bench.ts');
     const { travel } = await import('/src/systems/checkpoints.ts');
     const { roofedAt } = await import('/src/world/terrain.ts');
+    const { waterAbout } = await import('/src/render/reflection.ts');
+    const { LAMP_SHADOWS } = await import('/src/data/fxTuning.ts');
+    const { worldUniforms } = await import('/src/render/worldMaterial.ts');
     const { benchHooks, game, world, pipeline, scene, camera } = window;
     // Settle streaming and effects without advancing the shadow update cycle.
     const draw = pipeline.render.bind(pipeline);
     pipeline.render = () => {};
+    // Simulation time is frozen. Give even the last caster acquired during warmup a full fade.
+    const updateLamps = pipeline.lamps.update.bind(pipeline.lamps);
+    pipeline.lamps.update = (casters) => updateLamps(casters, LAMP_SHADOWS.fade);
     window.captureSpot = (sign) => {
       game.overworld.discovered.add(sign);
       if (!travel(game, sign)) throw new Error(`Could not travel to ${sign}`);
@@ -40,7 +46,14 @@ try {
       world.update(at.x, at.z, 100000);
       do benchHooks.render(1); while (world.pending);
       for (let i = 0; i < 20; i++) benchHooks.render(1);
-      draw(scene, camera, at, !roofedAt(camera.position.x, camera.position.z));
+      // Travel can land between the game's periodic water probes.
+      const { x, z } = camera.position;
+      pipeline.reflection.enabled = waterAbout(game.world.ground, x, z);
+      draw(scene, camera, at, !roofedAt(x, z));
+      const slots = worldUniforms.uLampSlot.value.filter((k) => k >= 0);
+      if (slots.some((k) => worldUniforms.uLSInfo.value[k].w !== 1)) throw new Error(`Unsettled lamp shadows at ${sign}`);
+      if (sign === 'hub_quad' && !slots.length) throw new Error('Town view did not exercise lamp shadows');
+      if (sign === 'innsmouth_reef' && !worldUniforms.uReflectOn.value) throw new Error('Reef view did not exercise sea reflection');
       const { calls, triangles } = pipeline.renderer.info.render;
       return { calls, triangles, png: pipeline.shot().toDataURL().split(',')[1] };
     };
