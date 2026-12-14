@@ -1271,3 +1271,67 @@ Tests: `tests/runLatch.test.ts`, `tests/bindings.test.ts`, `tests/settings.test.
 - The pictures are the game's own and frame for frame where the old ones were (laid side by side), but a roofed room is darker in them, and that is the truth: its gloom eases in over seconds (`render/nightFx.ts`), and the old tool, whose four seconds of waiting were five slow frames (a frame's time is clamped to a quarter second), photographed it a third of the way in (mean level 29.5; 16.9 after four of the game's seconds; 15.8 after twelve).
 - Tried and left out: Mesa's llvmpipe for SwiftShader (slower: 60 s to make the world against 27 under the same load, and its uploads far slower); a browser profile kept between runs (no faster: the compiled shaders are not kept); the world editor (it opens the same world in the same page and draws it with the same renderer: a camera, not a quicker picture); a browser kept open for each worker (it would save the minute before a run's first picture, but ten of them need more memory than the machine has: a page with the game is about 1.5 GB). What would make it many times faster is a GPU: on one the game draws in real time.
 - The queue the parallel workers take photographs through was first come, first served in name only (a waiter polled for a free slot, and one waited twenty-three minutes while later ones were served): it hands out tickets now. No dependency added.
+
+
+## 2026-12-14: the places and dungeons rebuilt from their tales, ten packages merged
+
+Ten workers each rebuilt a package of the open horrors' places or the dungeons from Lovecraft's texts, in worktrees off 12f29fc; the merge
+engineer merged all ten into `claude/adoring-hopper-q0vmnr` (PlacesC, PlacesD, PlacesE, LairsB, WakingB, Deep first; PlacesA, PlacesB, LairsA
+and WakingA, whose workers were stopped by a usage limit, as they stood, then again when each was resumed and handed in).
+- The places (`world/places/*.ts` stand built pieces of `render/lore/shapes<Pkg>.ts`, sized in `data/lore/kits<Pkg>.ts`): PlacesA the Colour's
+  heath (its trees, the shaft, the stone from the sky sunk to the ankle, a column broad enough to read from the road), the Black Man's sabbat
+  (pyre, book, cauldron), Orne's burying ground (slates, racks, the hanging tree), Castle Ferenczy (sarcophagus, wheel, lamps, coloured
+  windows on the donjon's true faces); PlacesB Riverside's Ionic portico, roof, Marsh's canvas, the coiling hair and moss-hung oaks, the
+  Wavecrest Inn on its cliff, the life-line and cradle, the Black Wood's Young, horns and altar, Gizeh's Sphinx (behind the back wall, so it
+  stays on the levelled pad), pyramids, procession and censers; PlacesC Yig's father and cornfield, Nug and Yeb's twins and steles, Ib's
+  beings and doom, Hatheg-Kla's eclipse and falling stones; PlacesD R'lyeh's door, monoliths, citadel and wrong angles, Carcosa's King, suns,
+  black stars, towers and lake, Yaddith's black hole, envelope, tablets and cylinders, the Ancient Ones' shapes, sphere and gate; PlacesE the
+  Gate's congeries, rings and key, Azathoth's vortex, seams and dancers, the pipers' flute-player, drums and flutes, the Black Pharaoh and his
+  slaves in their torch-helmets.
+- The dungeons (`render/lore/rooms<Pkg>.ts` and their own files; air `data/lore/air<Pkg>.ts`): LairsA the seven small lairs (Muñoz's cold
+  room and machine, the alchemist's athanor and cellars, the Outsider's mirror and feast, the Hound's grave and museum, the Unnamable's
+  attic and window, the tomb's telephone, the Shunned House's form and fungi); LairsB Red Hook's vaults and shrine, the Terrible Old Man's
+  house, the Whateley farm, the Waite house, the sculptor's tower (Hypnos), the Rue d'Auseil (Zann) with their stairs (`flightLairsB`);
+  WakingA the Library's gallery and cage, the Witch House's slant and garret seam, Sentinel Hill's pillars and pyre, Y'ha-nthlei's palace,
+  Curwen's altar and jars; WakingB the Starry Wisdom church (the Trapezohedron, the seven images and chairs), Akeley's farmhouse and the
+  Outer Ones' cylinders, the Elder Things' city, the Great Race's archives; Deep Tsathoggua's, risen R'lyeh with Mu, the Mi-Go cities,
+  the Ultimate Void, Ulthar-Kadath and the Stairs of Slumber.
+- Judgment calls kept from the packages: a dungeon's light is only torches and fires (tests/worldLights, dungeonDressing), so a room's lamps,
+  windows and sigils are set pieces carrying a `fire` or none (LairsA, LairsB, WakingA, WakingB, Deep); in low-flame kits the lights are set
+  pieces because the dressing allows only fire lights; a boss hall keeps its far wall's middle clear for the gate spot, so Curwen's altar
+  stands on the side wall and LairsA's great pieces in far corners and side walls' middles; the Sphinx behind Gizeh's back wall so it stays
+  on the levelled pad; the false Akeley keeps his study dark (the tale's); the demo leaves the rooms and air of the dungeons it does not keep
+  out of its bundle, by prune rules (`tools/demo/rules/world.ts`, `render.ts`: LairsA, LairsB, Deep) or `__DEMO__ ? {} :` (WakingA: Sentinel
+  Hill, Y'ha-nthlei and Curwen; WakingB).
+- The merge's own calls: shared tables (roomSets, dungeonAmbience, hallSets*, hallLore*, dungeonShells, arenaStyles, arenaMists, roomAir,
+  the demo's rules) keep every package's rows; where two rows of one dungeon met, the fuller (Red Hook's bell, the Rue d'Auseil's draught,
+  the Witch House's whisper, Y'ha-nthlei's swell, the Library's clock). Two models every package had let go of were stood again: two onyx
+  colossi before Nyarlathotep's pylon (`tr_statue_c`, tests/arenaSets) and two broken graves either side of the way into the Outsider's hall
+  (`grave_broken`, tests/hallSets: its scatter found no room among LairsA's pieces).
+- tests/dungeonView found twenty faces seen through or fighting in the merged rooms (none at 12f29fc). Mended at their source: a room's faint
+  light is drawn as relief (`faint+` in `siteMeshes`/`siteMaterials`: nitre, rime and webs lie on what they light; two films of faint
+  overlapping each other in the alchemist's cistern and the Shunned House's grave are no longer judged, relief as they are); Akeley's rugs
+  turned to face up; the Library's books show a dark top from below; the deserted house's stirring paper 14 cm off its wall and its plaster
+  on the floor relief; the Hound's coffin ends relief; the alchemist's banners without their gilt bend.
+- Tests: two tests held every number of every piece finite with an expect for each; the merged rooms hold millions and those took minutes
+  (dungeonDressing's "dressed the same way twice" 174 s against its 60 s): one expect for a piece's every number now, the same check
+  (tests/dungeonDressing, dungeonProps). vitest leaves `.claude/**` out: the workers' worktrees hold whole copies of tests/, and the main
+  checkout ran each of them too. No limit was raised and no test loosened.
+- The photo tools (`tools/shot_page.mjs`) wait for free memory before a page is opened and open a page again that dies as its world is made;
+  a picture may take three minutes (`page.screenshot`'s 30 s ended runs on a busy machine). Two runs at a time is what a 16 GB machine holds:
+  a page with the game is up to 3 GB and a third browser beside two, with the workers' dev servers and tests, had pages killed as they opened.
+- tests/enclosedAudit found two pockets at Martin's Beach once PlacesB's cradle stood: the basin's strip between the hull, the cradle, the back
+  corner's platform and the sea wall (204 cells), and a nook under the inn's cliff (118). The hull is drawn 2.8 m toward the causeway and leans
+  the other way, the cradle 2 m toward the corner (still over the sunk ground, `placeGround`), and a sixth rock closes the cliff's foot.
+- Pictures after the merge (quick, software renderer, true light, no `--gain`): the halls of the Whateley farm's upstairs, Akeley's study and
+  the Great Race's vault are dark (the false Akeley keeps his study dark by the tale; the vault and the upstairs have only their torches); the
+  Elder Things' abyss reads well under its open sky; the Witch House's garret shows its violet seam along the far wall; the Library's
+  restricted room shows the Necronomicon lit on its lectern but its cage barely; Curwen's hall shows its torches and the fog, its altar on the
+  side wall not read; Y'ha-nthlei's temple is almost black but for its windows. No hall was lit by the merge: each that is dark is dark by
+  its package's design or its tale, and lighting one is its package's to decide (a set piece carrying `fire` or `torch`, clear of what burns).
+  The places: Riverside's portico and rafters read (Marsh's canvas is too small behind the rafters), the Black Wood reads only as silhouettes
+  from its gate, Martin's inn and basin read, Gizeh's Sphinx is not seen from the approach, gate or fight views (behind the back wall and the
+  pylon). Costs (`tools/boss_shots.mjs --info`, draws and triangles, approach / gate / fight): Riverside 114/117/105, 0.99M/1.07M/0.81M;
+  Gizeh 106/93/85, 0.35M/0.30M/0.21M; the Black Wood 105/139/130, 1.28M/1.89M/1.65M; Martin's Beach 219/201/176, 0.75M/0.62M/0.57M.
+- Not done: the other places and halls were not photographed after the merge (the budget); the dungeons' halls left dark are named above;
+  Y'ha-nthlei's boss hall did not photograph (`room_shots` gave only the temple).

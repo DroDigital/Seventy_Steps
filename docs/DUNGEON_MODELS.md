@@ -65,6 +65,16 @@ Built in code over the kits and the baked pieces above, render only (docs/DECISI
 - **A boss hall's lore** (`src/data/hallLore.ts`, `hallLoreLairs.ts`, by the hall's first boss): its pillars' plan (`world/roomStyle.ts`: 'five', 'six', 'seven' beside the old) and form, its walls (`render/hallWalls.ts`), its roof (`render/hallRoof.ts`), its light and its far wall's piece; `render/hallLore.ts` draws them. A boss hall's set (`data/hallSets*.ts`) stands as before, and the lore keeps its wall pieces clear of it and of the torches.
 - **Groups:** hall pieces are drawn in the kit's groups, cloth (`cloth+`) or light as relief (`shine`, `glow+`); a light set on a surface is `shine` too. `tests/hallLore.test.ts` holds every hall to its lore, everything of it inside its room, its light out of the anomaly hues, and every pillar form within its collider at an eye's height.
 
+## 2026-12-14: every dungeon's rooms built from its tale
+
+Five packages (LairsA, LairsB, WakingA, WakingB, Deep) built each dungeon's own rooms in code, render only (docs/DECISIONS.md 2026-12-14): a room's builder in
+`src/render/lore/rooms<Pkg>.ts` and its package's own files (`lairsA*`, `wakingA*`, `deep*`, `flightLairsB` for LairsB's stairs) is keyed 'dungeon/room'
+in `ROOM_OWN` and run by `render/roomOwn.ts` from `dungeonDressing`, in the room's groups, so `tests/dungeonView` (rayAudit) reads it with the rest; what drifts in
+a room's air is `src/data/lore/air<Pkg>.ts` (`ROOM_AIR`). A builder lights nothing of its own: a lamp, window or sigil that should glow is a set piece
+carrying `fire` or `torch` (`tests/worldLights`, `fireClear`), or relief in the light group. A room's faint light (nitre, rime, webs) is drawn as relief,
+`faint+`, since it lies on what it lights. Two rooms each of WakingA's dungeons were photographed in the game (docs/DECISIONS.md 2026-12-14 says which halls read
+in their true light and which are left dark by their tale).
+
 ## What is not in, and why
 
 - **Supplied, not yet in** (the Drive folder 'missing assets - seventy steps'): Menhirs (DragonJojo: Sentinel Hill's ring and Ghatanothoa's court), Victorian Gothic Hallway (BenKiplinger: Muñoz's rooms, the Waite house), Modular Props - House Interior (JordanPowell: the Witch House, the alchemist's cellars, the Waite house, Zann's garret) and Stage Curtains (daedaljs: the Kadath hall, the Outsider's ballroom). The folder is a Google Drive one, which the connector gives up only as inline text, and archives of tens of megabytes cannot go that way; attached to the chat as the first fifteen were, they go in through the same manifests. (2026-12-08: still not in, and not in this repository. What they need is the packs themselves, on disk or attached to a session, and Blender with `bpy` to bake them as `tools/models/bake_boss_models.py` does. Until then the halls they were meant for stand what they have: Sentinel Hill has Kenney's menhirs, the Kadath hall and the ballroom other curtains.)
