@@ -55,6 +55,8 @@ export function emptyInput(): InputFrame {
 
 /** The buttons the keyboard presses, by the action whose key presses them. */
 const KEYED: readonly (readonly [Action, Button])[] = [['dodge', 'dodge'], ['shoot', 'shoot'], ['reload', 'reload'], ['lock', 'lock'], ['heal', 'heal'], ['item', 'item'], ['throw', 'throw'], ['interact', 'interact'], ['mount', 'mount']];
+/** A key that opens a screen, which lets the mouse go at once: it must not ask for the mouse first, or a late grant leaves the screen open with the cursor captured. */
+const opensScreen = (code: string): boolean => code === keyLayout.map || code === keyLayout.journal;
 const keyButton = (code: string): Button | undefined => KEYED.find(([a]) => keyLayout[a] === code)?.[1];
 /** Standard-mapping pad: RB light, RT heavy, LB block, LT parry, B dodge, X revolver, d-pad left its reload, Y Reagent, d-pad down Laudanum, d-pad up a flask of oil, R3 lock-on, A interact. */
 export const PAD: Readonly<Record<Button, number>> = { light: PAD_BUTTON.rb, heavy: PAD_BUTTON.rt, block: PAD_BUTTON.lb, parry: PAD_BUTTON.lt, dodge: PAD_BUTTON.b, shoot: PAD_BUTTON.x, reload: PAD_BUTTON.left, lock: PAD_BUTTON.r3, heal: PAD_BUTTON.y, item: PAD_BUTTON.down, throw: PAD_BUTTON.up, interact: PAD_BUTTON.a, mount: PAD_BUTTON.l3 };
@@ -155,7 +157,7 @@ export function createInput(canvas: HTMLCanvasElement, free: () => boolean = () 
   addEventListener('keydown', (e) => {
     if (e.metaKey && !isMeta(e.code)) return; // a Command shortcut (on macOS a key pressed with Command is never heard to rise, so one taken for the game stays down): not the game's
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-    if (e.code !== 'Escape' && e.code !== keyLayout.map && !captured()) (e.repeat ? request : capture)(); // a key is a gesture the browser takes as leave to capture the mouse: coming back from a menu, the first key press takes it (round 39)
+    if (e.code !== 'Escape' && !opensScreen(e.code) && !captured()) (e.repeat ? request : capture)(); // a key is a gesture the browser takes as leave to capture the mouse: coming back from a menu, the first key press takes it (round 39)
     keys.set(e.code, performance.now()); // held, even by a repeat: a key held down through a menu or a talk walks on once it closes (round 17)
     if (e.repeat) return void repeats.add(e.code);
     repeats.clear(); // a key newly pressed takes the system's repeating from the rest: they are silent now, and still held (round 53)

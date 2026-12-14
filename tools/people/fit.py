@@ -127,16 +127,23 @@ class Fit:
         return out, idx, weight
 
 
-def fit_investigator(pos):
+def fit_investigator(pos, bi, bw, fit):
     """Relax the Studio T-pose in bind space, keeping the animation sockets fixed."""
     x, y, z = pos.T
     side = np.sign(x)
     # The source soles already splay by 22 and 18 degrees. Align them with the
     # ankle frames so the stance, toe roll and idle turn come from the pose.
-    angle = np.deg2rad(np.where(x < 0, 22, -18)) * ramp(.30, .11, y)
-    c, s = np.cos(angle), np.sin(angle)
-    dx = x - side * .11
-    x[:], z[:] = side * .11 + c*dx + s*z, c*z - s*dx
+    # Only the boots and shins turn, each about its own ankle: a coat's hem or
+    # anything hung low near the middle is left where it is.
+    for leg, toe in (('R', 22), ('L', -18)):
+        bones = [fit.names.index('foot' + leg), fit.names.index('knee' + leg)]
+        share = (np.isin(bi, bones) * bw).sum(1)
+        mine = (share > .5) & (y < .30)
+        ax, _, az = fit.j['foot' + leg]
+        angle = np.deg2rad(toe) * ramp(.30, .11, y[mine])
+        c, s = np.cos(angle), np.sin(angle)
+        dx, dz = x[mine] - ax, z[mine] - az
+        x[mine], z[mine] = ax + c*dx + s*dz, az + c*dz - s*dx
 
     # Lower the ridge beside the collar, round the sleeve cap and bring the
     # upper sleeve in. Fade out above the elbow so the cuff and glove still fit.
