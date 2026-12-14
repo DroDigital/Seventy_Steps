@@ -65,6 +65,7 @@ import { createHiddenViews } from './render/hiddenViews';
 import { createPaperViews } from './render/paperViews';
 import { createTomeViews } from './render/tomeViews';
 import { createWorldScene } from './render/worldScene';
+import { createDungeonLantern } from './render/dungeonLantern';
 import { lightNight, placeLantern } from './render/lantern';
 import { lanternGain } from './render/lanternLife';
 import { applyLens } from './render/lens';
@@ -309,6 +310,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   });
   if (debug && editor) Object.assign(window, { editor }); // (scripted checks of the world editor)
   lightNight();
+  const dungeonLantern = createDungeonLantern();
   worldUniforms.uGlowColor.value.set(...ANOMALY.green).multiplyScalar(LIGHT.echoGlowIntensity); // Echo drops glow
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
@@ -452,6 +454,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         applyReality(fx, game.reality);
         weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
         lightReality(game.reality, keepScale(game, 'lantern'));
+        if (world) dungeonLantern(time, at);
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));
         const lens = lensAt(fx, time, fovOf(game, alpha));

@@ -55,12 +55,14 @@ export function glassFacing(s: LightSpot, eye: { x: number; y: number; z: number
   return Math.min(1, Math.max(0, (cos - 0.1) / 0.6));
 }
 
+type LightKey = number | symbol;
+
 export interface WorldLights {
   readonly halos: THREE.Mesh;
   /** The pixel flames at the fires, torches and lamps (round 79: flames.ts). */
   readonly flames: THREE.Mesh;
-  add(key: number, spots: readonly LightSpot[]): void;
-  remove(key: number): void;
+  add(key: LightKey, spots: readonly LightSpot[]): void;
+  remove(key: LightKey): void;
   /** How well lit the ground at a point is by lamps, fires, torches and windows (0..1) at `time`: each counts within its share of its light's range, and the Elder Signs' glow, an Echo's and the lantern's own do not. */
   lightAt(x: number, y: number, z: number, time: number): number;
   /** Calls `fn` with each fire and torch within `reach` metres of `at` (and its distance): what a fire gives off (round 79: fireLife.ts). */
@@ -106,7 +108,7 @@ function waver(s: LightSpot, amount: number, time: number): number {
 const guttered = (s: LightSpot, time: number): number => (s.kind === 'fire' || s.kind === 'torch' ? gutterAt(s.x, s.z, time) : s.kind === 'lamp' ? 0.5 + 0.5 * gutterAt(s.x, s.z, time) : 1);
 
 export function createWorldLights(world: () => CollisionWorld | null = () => null): WorldLights {
-  const spots = new Map<number, readonly LightSpot[]>();
+  const spots = new Map<LightKey, readonly LightSpot[]>();
   const batch = createHalos(MAX_HALOS, LIGHTS.haloFog, true);
   const halos = batch.mesh;
   const flameBatch = createFlames(MAX_FLAMES);
