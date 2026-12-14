@@ -66,7 +66,7 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
   (d.boss ?? []).forEach((id, k) => {
     const [u, v] = s.centre;
     const p = pt([u + (k - ((d.boss?.length ?? 1) - 1) / 2) * spread, v]);
-    const arena = { x: r.x, z: r.z, radius: r.half - DUNGEON.wall };
+    const arena = { x: r.x, z: r.z, radius: r.half - DUNGEON.wall, gap: (q: { x: number; z: number }) => Math.max(Math.abs(q.x - r.x), Math.abs(q.z - r.z)) - (r.half - DUNGEON.wall / 2) }; // its floor the whole room, corners and all, to its walls' inner face: the doorways' mouths hold a held fight
     spawn({ id: `boss:${id}`, entity: id, variant: d.variant, region: region.id, at: { x: p.x, z: p.z, yaw: face }, unique: true, arena });
   });
   const ring = [...s.ring];

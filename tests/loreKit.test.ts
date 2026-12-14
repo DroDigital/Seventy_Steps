@@ -78,7 +78,9 @@ describe('the pieces built in code', () => {
     expect(propColliders(p).length).toBe(1);
     const q = c.built('no_such_piece_but_sized', 10, 0, { size: [2, 1, 3], walk: true });
     expect([q.w, q.d, q.h]).toEqual([2, 1, 3]);
-    expect(propColliders(q).length).toBe(0);
+    expect(propColliders(q).length, 'a piece three metres high stands in a body\'s way, walked or not (2026-12-14)').toBe(1);
+    expect(propColliders(c.built('no_such_piece_but_sized', 10, 0, { size: [2, 1, 1], y: 2.4, walk: true })).length, 'hung over a body').toBe(0);
+    expect(propColliders(c.built('no_such_piece_but_sized', 10, 0, { size: [2, 2, 0.3], walk: true })).length, 'laid underfoot').toBe(0);
     expect(() => c.built('no_such_piece', 0, 0)).toThrow();
   });
 });

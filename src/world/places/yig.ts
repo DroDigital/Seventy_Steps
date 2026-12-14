@@ -40,7 +40,7 @@ export const yig: PlaceFn = (c: Court, h: House) => {
 
   // the body, sunk a little into the ground, and the dunes it has gathered on its far side
   wallAbout(c, 'px_serpent', pts, gate, { ...SCALE, y: -0.55, lap: 0.5 });
-  for (const [i, th] of [0.7, 1.35, 2.0, 2.7, 3.4, 4.1, 4.9, 5.6].entries()) c.add('px_dune', Math.cos(th) * (r(th) + 8.5), Math.sin(th) * (r(th) + 8.5), { ...SAND, tint: [0.56, 0.48, 0.34], face: 'out', s: 1.1 + (i % 3) * 0.2, stretch: [1, 1.9, 1] }); // (the mounds: they stand, a body does not walk through them)
+  for (const [i, th] of [0.7, 1.35, 2.0, 2.7, 3.4, 4.1, 4.9, 5.6].entries()) c.add('px_dune', Math.cos(th) * (r(th) + 14), Math.sin(th) * (r(th) + 14), { ...SAND, tint: [0.56, 0.48, 0.34], face: 'out', s: 1.1 + (i % 3) * 0.2, stretch: [1, 1.9, 1] }); // (the mounds: they stand, a body does not walk through them)
 
   // the Mound, the greatest of them, behind the coil, and Yig reared on it over the court
   const back = -r(Math.PI);

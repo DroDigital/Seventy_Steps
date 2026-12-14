@@ -13,8 +13,9 @@ import { GATE_STYLES, type GateMotion, type GatePart } from '../data/gateStyles'
 import { MODEL_INFO } from '../data/models/index';
 import { groundShade } from './meshKit';
 import { modelPiecesOf } from './modelKit';
-import { ANOMALY, scaleRgb, type Rgb } from './palette';
-import { line, rune } from './passageShapes';
+import { regionAt } from '../world/worldMap';
+import { at, engrave, faceZ, glyph, run, scriptOf, type Script, type Stroke } from './inscribe';
+import { ANOMALY, type Rgb } from './palette';
 import type { SolidPiece } from './propShapes';
 
 /** A part of a gate, ready to be moved: its pieces about its pivot, and how the pivot goes as the gate opens. */
@@ -36,33 +37,27 @@ export interface GateRig {
 }
 
 const BASE_Y = 0.3; // metres a leaf stands below the floor, as the seal does, unless the part says
-const RUNE = 1.7; // metres between the runes down a leaf
-
 /**
- * Runes down the middle of a leaf, on both faces: `face` metres through the wall from the leaf's middle (2026-12-14, asked: enhanced,
- * not taken away). Each gate's own sequence of the twelve kinds, by `seed`; each glyph in a cartouche cut fainter than it, stops of
- * three points between them, and an eye over the column. All of it wakes and pulses as the investigator nears (gateViews: GLYPH_WAKE).
+ * The inscription cut down a leaf, on both faces: `face` metres through the wall from the leaf's middle (2026-12-14, asked: engraved into
+ * the stone, by hand, not boxed glyphs in a row). Its realm's script (render/inscribe.ts), one column down a narrow leaf and two down a
+ * broad one, written from the top, each column wandering as a hand's does and no glyph the same as another; over them the house's sign,
+ * cut larger. All of it wakes and pulses as the investigator nears (gateViews: GLYPH_WAKE).
  */
-function runes(c: Rgb, u: number, height: number, width: number, face: number, seed: number): THREE.BufferGeometry {
-  const n = Math.max(2, Math.round(height / RUNE));
-  const size = Math.min(1.1, Math.max(0.3, width * 0.2), (0.66 * height) / (n - 1) / 1.7); // a cartouche and its stops fit between the next
-  const faint = scaleRgb(c, 0.6);
-  const t = Math.max(0.028, size * 0.032);
+function runes(c: Rgb, u: number, height: number, width: number, face: number, seed: number, script: Script): THREE.BufferGeometry {
+  const size = Math.min(0.62, Math.max(0.26, width * 0.16));
+  const cols = width > 2.6 ? 2 : 1;
   const parts: THREE.BufferGeometry[] = [];
-  const at = (i: number): number => height * (0.12 + (0.66 * i) / Math.max(1, n - 1));
   for (const side of [-1, 1]) {
-    const f = side * face;
-    for (let i = 0; i < n; i++) {
-      const y = at(i);
-      parts.push(...rune((seed * 5 + i * 7 + (side > 0 ? 3 : 0)) % 12, u, y, size, f, c));
-      const [cw, ch] = [size * 1.2, size * 1.35]; // the cartouche
-      parts.push(line(u, y + ch / 2, cw, t, f, faint), line(u, y - ch / 2, cw, t, f, faint), line(u - cw / 2, y, t, ch, f, faint), line(u + cw / 2, y, t, ch, f, faint));
-      if (i < n - 1) for (let d = 1; d <= 3; d++) parts.push(line(u, y + ch / 2 + ((at(i + 1) - y - ch) * d) / 4, t * 1.5, t * 1.5, f, faint)); // the stops
+    const strokes: Stroke[] = [];
+    const [top, foot] = [height * 0.8 - size * 1.4, height * 0.1];
+    for (let k = 0; k < cols; k++) {
+      const cu = u + (cols === 1 ? 0 : (k - 0.5) * width * 0.36);
+      strokes.push(...run(script, seed * 13 + k * 7 + (side > 0 ? 101 : 0), cu, top, cu + (k - 0.5) * size * 0.1, foot, size));
     }
-    const top = Math.min(height - size * 0.5, at(n - 1) + size * 1.35);
-    parts.push(...rune(3, u, top, size * 0.9, f, c)); // the eye over the column
+    strokes.push(...at(glyph(script, seed), u, height * 0.8, size * 1.7)); // the house's sign, the same on both faces
+    parts.push(engrave(strokes, faceZ(side * face, side), c));
   }
-  return mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
+  return mergeGeometries(parts);
 }
 
 /** One part: fitted, coloured and set about its pivot. */
@@ -99,8 +94,8 @@ function hang(p: GatePart, def: HiddenPieceDef, move: GateMotion, stone: Rgb): R
     if (p.roll) piece.geo.translate(0, -tall / 2, 0).rotateZ((p.roll * Math.PI) / 180).translate(0, tall / 2, 0);
     piece.geo.translate(u - pivotU, -(p.span ? base : 0) + lift, 0);
   }
-  const face = (md * sz) / 2 + 0.03;
-  const glow = p.glyphs ? runes(ANOMALY[def.glow], u - pivotU, tall - base, width, face, Math.abs(Math.round(def.x * 3.1 + def.z * 1.7))) : null;
+  const face = (md * sz) / 2 + 0.01; // (the leaf's face: the inscription lies flat on it)
+  const glow = p.glyphs ? runes(ANOMALY[def.glow], u - pivotU, tall - base, width, face, Math.abs(Math.round(def.x * 3.1 + def.z * 1.7)), scriptOf(regionAt(def.x, def.z)?.id)) : null;
   const reach = move === 'slide' ? width + 0.45 : move === 'lift' ? H * (p.tall ?? 1) + 0.6 : move === 'sink' ? tall + 0.3 : 0;
   return { pieces, glow, pivot: [pivotU, 0, (p.v ?? 0) * (door.out ?? 1)], move, hinge, delay: p.delay ?? 0, reach, width }; // (`v` is + toward the side the investigator comes from, whichever way the wall faces)
 }

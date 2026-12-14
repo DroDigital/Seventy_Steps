@@ -49,7 +49,7 @@ const coin = (tick: number): number => {
   return s - Math.floor(s);
 };
 
-const glowMaterial = (wake = 1): THREE.ShaderMaterial => createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true, wake }); // (2026-12-14: its glyphs wake as the investigator nears, and pulse: GLYPH_WAKE)
+const glowMaterial = (wake = 1): THREE.ShaderMaterial => createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true, vertexSnap: false, wake }); // (2026-12-14: its glyphs wake as the investigator nears, and pulse: GLYPH_WAKE)
 const setGlow = (m: THREE.ShaderMaterial, v: number): void => void (m.uniforms.uEmissive.value = v);
 
 export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: HiddenPieceDef, fx: { audio: GameAudio; particles: Particles }): PassageView {

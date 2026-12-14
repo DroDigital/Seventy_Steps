@@ -15,6 +15,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/regions.ts', decl: 'ALL', shape: 'elements', by: 'id', keep: regions }, // (the edge stubs stand after it, in the demo's list: data/regions.ts)
   { file: 'src/data/samples.ts', decl: 'AMBIENCE', shape: 'properties', keep: realmsOrOther() }, // (a scene's own keys, title and arena, stay)
   { file: 'src/data/voices.ts', decl: 'DRONES', shape: 'properties', keep: realmsOrOther() },
+  { file: 'src/data/scripts.ts', decl: 'REALM_SCRIPTS', shape: 'properties', keep: regions, mustRemove: false }, // (2026-12-14: the scripts the stones are cut in)
   { file: 'src/data/realmMusic.ts', decl: 'BY_REGION', shape: 'properties', keep: regions },
   { file: 'src/data/realmMusic.ts', decl: 'REALM_TRACKS', shape: 'properties', keep: kept('realmTracks') }, // (the titles and realms of the tracks: the demo's two only)
   { file: 'src/data/playTuning.ts', decl: 'SKY', path: ['regions'], shape: 'properties', keep: regions },

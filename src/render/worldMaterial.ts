@@ -272,6 +272,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     });
   }
+  if (o.wake) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); // (an inscription lies flat on the stone it is cut in, drawn nearer than it is: render/inscribe.ts)
   material.userData.emissive = o.emissive ?? 0;
   return material;
 }

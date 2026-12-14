@@ -98,12 +98,13 @@ export function workLighthouse(p: Prop): Piece[] {
   return gather(g, extra);
 }
 
-/** A drum: `v` its sides (32 unless told), a plinth at its foot and a cornice at its head. */
+/** A drum: `v` its sides (32 unless told), a plinth at its foot and a cornice at its head, slits of light about it where its place glows. */
 export function workDrum(p: Prop): Piece[] {
   const [r, H, n] = [p.w, p.h, p.set?.v || 32];
   const turn = n === 4 ? Math.PI / 4 : 0;
   const g: Groups = { stone: [drum(r * 1.07, r * 1.04, Math.min(1, H * 0.1), n, 0, stone(p, 0.74), turn), drum(r * 1.05, r * 1.05, 0.3, n, H - 0.3, stone(p, 1.1), turn)] };
   (g[stuffOf(p)] ??= []).push(drum(r, r, H, n, 0, body(p), turn));
+  if (p.set?.glow) g.glow = Array.from({ length: Math.min(8, n) }, (_, i) => box(0.1, H * 0.3, 0.1, Math.sin(((i + 0.5) / Math.min(8, n)) * 6.283) * r * 1.01, H * 0.6, Math.cos(((i + 0.5) / Math.min(8, n)) * 6.283) * r * 1.01, glowOf(p))); // slits of light about it where its place glows (2026-12-14: kept)
   return gather(g);
 }
 
@@ -138,17 +139,19 @@ export function workCap(p: Prop): Piece[] {
   return gather({ [mat]: [cone(p.w * 1.08, p.h, n, 0, body(p, 0.7, 'shingle'), n === 4 ? Math.PI / 4 : 0)], stone: [box(0.12, p.h * 0.14, 0.12, 0, p.h * 1.04, 0, IRON)] });
 }
 
-/** Blocks stacked, each turned on the one below and smaller: a spire of wrong angles. */
+/** Blocks stacked, each turned on the one below and smaller: a spire of wrong angles, light in the joints where its place glows. */
 export function workTwist(p: Prop): Piece[] {
   const [W, H] = [p.w * 2, p.h];
   const n = Math.max(4, Math.round(H / 2.4));
   const parts: THREE.BufferGeometry[] = [];
+  const glows: THREE.BufferGeometry[] = [];
   for (let i = 0; i < n; i++) {
     const k = 1 - 0.68 * (i / (n - 1));
     const lean = (rnd(p.seed, i) - 0.5) * 0.08;
     parts.push(block(W * k, H / n, W * k * (0.8 + 0.2 * rnd(p.seed, i + 5)), 0, 0, 0, stone(p, 0.82 + 0.26 * rnd(p.seed, i + 11))).rotateZ(lean).rotateY(i * 0.26 + rnd(p.seed, i + 3) * 0.2).translate(Math.sin(i * 0.9) * W * 0.04, (i + 0.5) * (H / n), Math.cos(i * 0.7) * W * 0.04));
+    if (p.set?.glow && i % 2 === 1) glows.push(box(W * k * 0.86, 0.1, W * k * 0.7, 0, 0, 0, glowOf(p)).rotateY(i * 0.26 + 0.13).translate(0, i * (H / n), 0)); // light in its joints where its place glows (2026-12-14: kept)
   }
-  return gather({ stone: parts });
+  return gather({ stone: parts, ...(glows.length && { glow: glows }) });
 }
 
 /** A five-pointed shaft, narrowing as it rises, banded in courses; a star of light on its head where its place glows. */

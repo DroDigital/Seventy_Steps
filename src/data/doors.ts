@@ -17,6 +17,7 @@ export interface DoorLook {
   tone: Vec3; // the leaf's colour
   trim: Vec3; // its bands, bars or frame
   glow?: Vec3; // glyphs or veins that shine
+  script?: 'aklo' | 'wedge' | 'tide' | 'hieratic'; // what its glyphs are written in (render/inscribe.ts; 2026-12-14)
   slide?: boolean; // a slab goes into the wall, not the floor
   tilt?: number; // a slab hung out of true (radians)
   ajar: number; // share of these doors found standing part open
@@ -38,12 +39,12 @@ export const DOOR_LOOKS: Readonly<Partial<Record<KitId, DoorLook>>> = {
   church: { kind: 'plank', tone: [0.3, 0.23, 0.2], trim: [0.26, 0.26, 0.28], ajar: 0.2, creak: 'thud' },
   marble: { kind: 'plank', tone: [0.88, 0.85, 0.78], trim: [0.78, 0.66, 0.4], ajar: 0.4, creak: 'thud' }, // white-lacquered, gilt
   drowned: { kind: 'plank', tone: [0.34, 0.44, 0.38], trim: [0.5, 0.56, 0.46], ajar: 0.25, creak: 'thud' }, // timber gone green with weed and barnacle
-  elder: { kind: 'slab', tone: [0.84, 0.86, 0.88], trim: IRON, glow: [0.6, 0.8, 0.9], ajar: 0.1, creak: 'rumble' }, // pale, barrel-ribbed
-  basalt: { kind: 'slab', tone: [0.3, 0.3, 0.35], trim: IRON, glow: [0.5, 0.5, 0.8], ajar: 0.1, creak: 'rumble' },
-  tsath: { kind: 'plank', tone: [0.62, 0.5, 0.26], trim: [0.42, 0.74, 0.6], glow: [0.4, 0.9, 0.7], ajar: 0.15, creak: 'thud' }, // bronze, a green serpent in it
+  elder: { kind: 'slab', tone: [0.84, 0.86, 0.88], trim: IRON, glow: [0.6, 0.8, 0.9], script: 'wedge', ajar: 0.1, creak: 'rumble' }, // pale, barrel-ribbed
+  basalt: { kind: 'slab', tone: [0.3, 0.3, 0.35], trim: IRON, glow: [0.5, 0.5, 0.8], script: 'wedge', ajar: 0.1, creak: 'rumble' },
+  tsath: { kind: 'plank', tone: [0.62, 0.5, 0.26], trim: [0.42, 0.74, 0.6], glow: [0.4, 0.9, 0.7], script: 'wedge', ajar: 0.15, creak: 'thud' }, // bronze, a green serpent in it
   dream: { kind: 'curtain', tone: [0.5, 0.26, 0.5], trim: [0.86, 0.7, 0.38], ajar: 0.4, creak: 'none' },
-  onyx: { kind: 'slab', tone: [0.14, 0.14, 0.17], trim: [0.72, 0.6, 0.3], glow: [0.9, 0.74, 0.36], ajar: 0.1, creak: 'rumble' },
-  cyclopean: { kind: 'slab', tone: [0.36, 0.46, 0.42], trim: IRON, glow: [0.42, 0.9, 0.56], slide: true, tilt: 0.06, ajar: 0.2, creak: 'rumble' }, // R'lyeh: the angles are wrong
+  onyx: { kind: 'slab', tone: [0.14, 0.14, 0.17], trim: [0.72, 0.6, 0.3], glow: [0.9, 0.74, 0.36], script: 'hieratic', ajar: 0.1, creak: 'rumble' },
+  cyclopean: { kind: 'slab', tone: [0.36, 0.46, 0.42], trim: IRON, glow: [0.42, 0.9, 0.56], script: 'tide', slide: true, tilt: 0.06, ajar: 0.2, creak: 'rumble' }, // R'lyeh: the angles are wrong
   fungoid: { kind: 'membrane', tone: [0.72, 0.46, 0.56], trim: [0.5, 0.26, 0.4], glow: [0.9, 0.5, 0.7], ajar: 0.25, creak: 'flesh' },
 };
 

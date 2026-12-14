@@ -21,39 +21,66 @@ export const EVADE: MoveDef = { frames: 26, iframes: [2, 12], motion: { window: 
 /** The ring a creature fights in: its own boss fight's (a summoned boss fights as a servant, with none). */
 export const arenaOf = (g: Game, id: Entity): ArenaCircle | undefined => g.ecs.c.fight.get(id)?.arena;
 
-/** Whether `p` lies inside the ring, or no more than `margin` metres past its edge. */
-export const within = (a: ArenaCircle, p: XZ, margin: number = BOSS.margin): boolean => distXZ(a, p) <= a.radius + margin;
+/** Metres from `p` to the edge of the floor the fight is held on (negative within): the walls of its court or room where it has them, else its ring. */
+export const floorGap = (a: ArenaCircle, p: XZ): number => (a.gap ? a.gap(p) : distXZ(a, p) - a.radius);
 
-/** How far inside its rim a boss stands (negative: outside it). */
-export const rimGap = (a: ArenaCircle, p: XZ): number => a.radius - distXZ(a, p);
+/** Whether `p` lies on the fight's floor, or no more than `margin` metres past its edge. */
+export const within = (a: ArenaCircle, p: XZ, margin: number = BOSS.margin): boolean => floorGap(a, p) <= margin;
 
-/** Takes away the part of a walk that would carry the body past the rim (it slides along it) and draws a stray back in. */
-export function holdInside(a: ArenaCircle, pos: XZ, m: Mover, speed: number): void {
-  const [dx, dz] = [pos.x - a.x, pos.z - a.z];
-  const d = Math.hypot(dx, dz);
-  if (d < 1e-6 || d < a.radius - BOSS.rim) return;
-  const [nx, nz] = [dx / d, dz / d];
-  const out = m.vx * nx + m.vz * nz;
-  if (out > 0) [m.vx, m.vz] = [m.vx - out * nx, m.vz - out * nz];
-  if (d > a.radius - BOSS.rim * 0.5) [m.vx, m.vz] = [m.vx - nx * speed * 0.5, m.vz - nz * speed * 0.5];
+/** Whether `p` lies inside the ring itself, the line a sleeping horror wakes at. */
+export const inRing = (a: ArenaCircle, p: XZ): boolean => distXZ(a, p) <= a.radius;
+
+/** How far inside the edge of its floor a boss stands (negative: outside it). */
+export const rimGap = (a: ArenaCircle, p: XZ): number => -floorGap(a, p);
+
+/** The way out across the floor's edge at `p`: the gap's slope, or straight out from the centre where it has none. */
+function outward(a: ArenaCircle, p: XZ): [number, number] {
+  const e = 0.25;
+  if (a.gap) {
+    const [gx, gz] = [a.gap({ x: p.x + e, z: p.z }) - a.gap({ x: p.x - e, z: p.z }), a.gap({ x: p.x, z: p.z + e }) - a.gap({ x: p.x, z: p.z - e })];
+    const n = Math.hypot(gx, gz);
+    if (n > 1e-6) return [gx / n, gz / n];
+  }
+  const [dx, dz] = [p.x - a.x, p.z - a.z];
+  const d = Math.hypot(dx, dz) || 1;
+  return [dx / d, dz / d];
 }
 
-/** The fog at an engaged ring (round 12): it closes once the investigator is inside, and then holds them within it. */
+/** Takes away the part of a walk that would carry the body past the floor's edge (it slides along it) and draws a stray back in. */
+export function holdInside(a: ArenaCircle, pos: XZ, m: Mover, speed: number): void {
+  const gap = floorGap(a, pos);
+  if (gap < -BOSS.rim) return;
+  const [nx, nz] = outward(a, pos);
+  const out = m.vx * nx + m.vz * nz;
+  if (out > 0) [m.vx, m.vz] = [m.vx - out * nx, m.vz - out * nz];
+  if (gap > -BOSS.rim * 0.5) [m.vx, m.vz] = [m.vx - nx * speed * 0.5, m.vz - nz * speed * 0.5];
+}
+
+/**
+ * The fog at an engaged fight (round 12): it closes once the investigator is on its floor, and then holds them on it. 2026-12-14 (asked
+ * for): the floor is the whole court or room to its walls, not the ring inside them, so no unseen wall stands short of the seen ones;
+ * the walls' own colliders stop a body first, and only the gate's or a doorway's opening is held by the fog.
+ */
 export function holdInVeil(g: Game, f: { arena: ArenaCircle; veiled?: boolean }): void {
   const tr = g.ecs.c.transform.get(g.player.id)!;
   const body = g.ecs.c.body.get(g.player.id);
-  const r = f.arena.radius - (body?.radius ?? 0.4);
-  const [dx, dz] = [tr.pos.x - f.arena.x, tr.pos.z - f.arena.z];
-  const d = Math.hypot(dx, dz);
-  if (!f.veiled) f.veiled = d <= r;
-  if (!f.veiled || d <= r) return;
-  if (d > f.arena.radius + BOSS.margin) return void (f.veiled = false); // carried far off (a leap across the world): the fog does not reach them, and the boss lets them go
-  const rim = { x: f.arena.x + (dx / d) * r, y: 0, z: f.arena.z + (dz / d) * r };
-  rim.y = g.world.ground(rim.x, rim.z);
-  const set = { ...rim };
-  resolveCapsule(g.world, set, body?.radius ?? 0.4, body?.height ?? 1.8);
-  if (Math.hypot(set.x - rim.x, set.z - rim.z) > 0.1) return; // the rim lies in a wall: the fog does not set them down inside it, where the wall and the fog would hold them fast (round 34)
-  [tr.pos.x, tr.pos.z] = [rim.x, rim.z];
+  const br = body?.radius ?? 0.4;
+  const gap = floorGap(f.arena, tr.pos) + br;
+  if (!f.veiled) f.veiled = gap <= 0;
+  if (!f.veiled || gap <= 0) return;
+  if (gap > BOSS.margin + br) return void (f.veiled = false); // carried far off (a leap across the world): the fog does not reach them, and the boss lets them go
+  const at = { x: tr.pos.x, y: 0, z: tr.pos.z };
+  for (let i = 0; i < 4; i++) {
+    const g2 = floorGap(f.arena, at) + br;
+    if (g2 <= 0) break;
+    const [nx, nz] = outward(f.arena, at);
+    [at.x, at.z] = [at.x - nx * (g2 + 0.01), at.z - nz * (g2 + 0.01)];
+  }
+  at.y = g.world.ground(at.x, at.z);
+  const set = { ...at };
+  resolveCapsule(g.world, set, br, body?.height ?? 1.8);
+  if (Math.hypot(set.x - at.x, set.z - at.z) > 0.1) return; // the edge lies in a wall: the fog does not set them down inside it, where the wall and the fog would hold them fast (round 34)
+  [tr.pos.x, tr.pos.z] = [at.x, at.z];
 }
 
 /** Whether `id`'s blow is still winding up. */

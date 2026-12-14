@@ -22,6 +22,7 @@ import { REALITY, SIM } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { startMove } from './actions';
 import { ring } from './arenaChanges';
+import { floorGap } from './bossArena';
 import { engagedFights } from './bossFight';
 import { strike } from './combat';
 import { isSheltered, type Fight, type Game, type Reality } from './components';
@@ -54,8 +55,9 @@ const reconnect: HookStep = (g, fights) => {
   for (const [e, f] of fights) {
     const [dx, dz] = [tr.pos.x - f.arena.x, tr.pos.z - f.arena.z];
     const d = Math.hypot(dx, dz);
-    if (d < f.arena.radius - REALITY.reconnectEdge) continue;
-    const back = (f.arena.radius - REALITY.reconnectIn) / d;
+    const gap = floorGap(f.arena, tr.pos); // (the edge of its floor, its court's walls: 2026-12-14)
+    if (gap < -REALITY.reconnectEdge || d < 1e-6) continue;
+    const back = (d - gap - REALITY.reconnectIn) / d; // (as far inside the opposite edge, the floor's reach along this bearing taken as the same)
     tr.pos = { x: f.arena.x - dx * back, y: 0, z: f.arena.z - dz * back };
     tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
     tr.prev = { ...tr.pos };
@@ -85,7 +87,7 @@ const warp: HookStep = (g, fights) => {
 
 const platforms: HookStep = (g, fights) => {
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
-  const [e, f] = fights.find(([, x]) => distXZ(pp, x.arena) < x.arena.radius) ?? [];
+  const [e, f] = fights.find(([, x]) => floorGap(x.arena, pp) < 0) ?? [];
   if (e === undefined || !f || g.frame % REALITY.voidTick !== 0 || g.ecs.c.actor.get(g.player.id)!.move === 'death') return;
   if (platformsShown(g) && platformsOf(f).some((p) => distXZ(p, pp) <= REALITY.platformRadius)) return;
   const blow = { damage: REALITY.voidDamage, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true };

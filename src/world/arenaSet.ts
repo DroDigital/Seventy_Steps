@@ -6,7 +6,7 @@
  * shut. Deterministic from where the arena stands. Pure: no Three.js.
  */
 
-import { walkOver } from './walkOver';
+import { WALK_OVER, walkOver } from './walkOver';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import type { ArenaSet, Face, Layout, Piece, Put } from '../data/arenaSets';
@@ -15,7 +15,7 @@ import type { PropKind } from '../data/regions';
 import { SET_KITS } from '../data/setKits';
 import { WORLD } from '../data/tuning';
 import { reach } from './arenaDecor';
-import { propAt, propColliders, type Prop } from './props';
+import { laidThrough, markRaised, propAt, propColliders, type Prop } from './props';
 
 export interface SetSite {
   x: number;
@@ -123,11 +123,14 @@ function prop(piece: Piece, spot: Spot, y: number, yaw: number, rng: Rng): Prop 
   const round = info?.round ?? kit?.round ?? false;
   const over = piece.walk ?? kit?.walk ? walkOver(piece.of, w * k, d * k, h * k, lift) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over: world/walkOver.ts)
   const walk = over.walk && (piece.walk ?? kit?.walk ?? false);
-  return {
+  const out: Prop = {
     kind: 'set', x: spot.x, y: ground + lift + over.drop, z: spot.z, w: w * k, d: d * k, h: h * k, yaw, seed: Math.floor(rng() * 1e6),
     set: { id: piece.of, scale: k, tint: piece.tint, keep: piece.keep, round, walk, hung: piece.hung, wax: piece.wax, glow: piece.glow, lit: piece.lit },
   };
+  if (!walk && (piece.walk ?? kit?.walk) && Math.abs(lift) > WALK_OVER.laid) markRaised(out); // (2026-12-14: a raised piece in a body's way is solid now, walkOver.ts; laid out as it was)
+  return out;
 }
+
 
 /** A set piece by itself at (x, z) on a floor at `y`, turned `yaw`: a way's waymark (world/arenaWay.ts); null for one not known. */
 export const setPiece = (piece: Piece, x: number, z: number, y: number, yaw: number, rng: Rng): Prop | null => prop(piece, { x, z, th: 0 }, y, yaw, rng);
@@ -168,7 +171,7 @@ export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop) => boolean
       if (!p) continue;
       if ('lane' in where && spot.side) flank(p, spot);
       if (taken?.(p)) continue;
-      if (propColliders(p).length) {
+      if (propColliders(p).length && !laidThrough(p)) { // (2026-12-14: a model whose boxes are read from its faces, once a ghost, keeps the place the set gave it)
         if (blocks(p, s, !!piece.heart)) continue;
         const join = !!piece.join;
         if (kept.some((o) => !(join && o.join) && Math.hypot(o.p.x - p.x, o.p.z - p.z) - reach(o.p) - reach(p) < SET_RULES.gap)) continue;

@@ -23,7 +23,7 @@ import type { Entity } from '../core/ecs';
 import { t } from '../core/i18n';
 import { distXZ, yawOf, type XZ } from '../core/geom';
 import { AI, BOSS, SIM } from '../data/tuning';
-import { arenaOf, within } from './bossArena';
+import { arenaOf, inRing, within } from './bossArena';
 import { isAbsent, isSheltered, type Actor, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
 import { callPack, hears, noiseOf, perceive, sight, tracks } from './perception';
 import { roam } from './roam';
@@ -40,14 +40,15 @@ export { chooseAttack } from './tactics';
 const LOSE_FRAMES = 120; // frames without perceiving the target before an ally gives up
 const FOLLOW = [2.5, 4] as const; // allies: stop within, walk beyond (metres from the player)
 
-/** A boss's quarry: the investigator while they are in reach of its ring (awake: its margin too); nothing beyond it. */
+/** A boss's quarry: the investigator while they are within its ring (awake: anywhere on its floor, and its margin past it); nothing beyond. */
 function arenaSight(g: Game, id: Entity, br: Brain, arena: ArenaCircle, seen: Entity | null): Entity | null {
   const c = g.ecs.c;
   const pp = c.transform.get(g.player.id)?.pos;
-  const margin = br.state === 'engage' ? BOSS.margin : 0;
-  const inPlay = (e: Entity | null): boolean => e !== null && within(arena, c.transform.get(e)!.pos, margin);
+  const awake = br.state === 'engage'; // (asleep it wakes at its ring; awake it follows them over the whole floor of its court, and its margin past it)
+  const at = (p: XZ): boolean => (awake ? within(arena, p, BOSS.margin) : inRing(arena, p));
+  const inPlay = (e: Entity | null): boolean => e !== null && at(c.transform.get(e)!.pos);
   if (inPlay(seen)) return seen;
-  return pp && within(arena, pp, margin) && targetsOf(g, id).includes(g.player.id) ? g.player.id : null;
+  return pp && at(pp) && targetsOf(g, id).includes(g.player.id) ? g.player.id : null;
 }
 
 /** Home again: it faces as it was set and gathers itself, but its wounds stay. */

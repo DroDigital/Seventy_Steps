@@ -6,11 +6,13 @@ import type { MarkLook, PoolDef } from '../data/moves';
 import type { ArenaChange, BossScript, RealityHook } from '../data/schema';
 import type { Collider } from '../world/colliders';
 
-/** Where a boss holds its fight: a circle. */
+/** Where a boss holds its fight: a circle, and the floor its walls close about it. */
 export interface ArenaCircle {
   x: number;
   z: number;
-  radius: number;
+  radius: number; // the fight's ring: a sleeping horror wakes as it is crossed, and its marks, floors and platforms are laid within it
+  /** Metres from a point to the inner line of the walls about the fight (negative within): the whole floor a held fight is fought on. Absent: the ring is the floor. */
+  gap?: (p: { x: number; z: number }) => number;
 }
 
 export interface ArenaTile {
