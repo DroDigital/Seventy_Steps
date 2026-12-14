@@ -24,8 +24,12 @@ export function roomEmits(d: DungeonLayout): Emit[] {
   for (const r of d.rooms) {
     const floor = floorRange(r)[0];
     for (const a of airOfRoom(d, r)) {
-      const { at, to, r: rad, kinds: _kinds, not: _not, ...rest } = a;
+      const { at, to, r: rad, kinds: _kinds, not: _not, along, ...rest } = a;
       const p = roomPoint(r, at?.[0] ?? 0, at?.[1] ?? 0);
+      if (along) { // the room's own current turned into the world's
+        const o = roomPoint(r, 0, 0), w = roomPoint(r, along[0], along[1]);
+        rest.flow = { x: (rest.flow?.x ?? 0) + w.x - o.x, z: (rest.flow?.z ?? 0) + w.z - o.z };
+      }
       const q = to && roomPoint(r, to[0], to[1]);
       const whole = !to && (rad === undefined || rad === 'room');
       const radius = whole ? r.half - 0.6 : (rad as number | undefined);

@@ -58,4 +58,37 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   'slumber/deeper': {
     puts: [put('ss_brazier', at(0.3, 120, { face: 'in' }), { lit: 'torch', size: 1.3, heart: true }), put('ss_brazier', at(0.7, 45, { face: 'in' }), { lit: 'torch', size: 1.3, heart: true })],
   },
+  // 2026-12-12, the halls of six lairs, each by its tale (render/lore/rooms*.ts dresses their walls and air; their small halls, all doorways
+  // and corners, hold little).
+  // The crypt under Red Hook's dance-hall church ("The Horror at Red Hook"), where the kidnapped were kept: coffins, and the urns.
+  'red_hook_vaults/crypt': {
+    puts: [put('coffin', at(0.214, 180, { face: 'in', side: -5 })), put('urn', at(0.743, 180, { face: 'in' }), { size: 1.1, tint: DAMP })],
+  },
+  // The Terrible Old Man's yard ("The Terrible Old Man"): a gnarled tree, and the large stones oddly grouped and painted like the idols of some obscure Eastern temple.
+  'old_man_house/well_yard': {
+    puts: [
+      put('lb_gnarled_tree', at(0.786, 180, { face: 'in' }), { heart: true, join: true, size: 0.9 }),
+      put('lb_idol_stone', at(0.629, 180, { face: 'in', side: 2.3 }), { heart: true, join: true }), put('lb_idol_stone', at(0.686, 180, { face: 'in', side: -2.1 }), { heart: true, join: true, size: 0.85 }), put('lb_idol_stone', at(0.557, 180, { face: 'in', side: 1.2 }), { heart: true, join: true, size: 0.7 }),
+    ],
+  },
+  // His front hall: bottles about the floor.
+  'old_man_house/front_hall': {
+    puts: [put('ph_bottle', scatter(6, [0.6, 0.84], { face: 'free' }), { size: [1.4, 1.9] })],
+  },
+  // The Whateley barn ("The Dunwich Horror"): the bones of the cattle that went.
+  'whateley_farm/barn': {
+    puts: [put('bn_ribcage', at(0.214, 180, { face: 'in', side: -5 }), { size: 1.5 }), put('bn_ribcage', at(0.743, 180, { face: 'in' }), { size: 1.3 })],
+  },
+  // Asenath's laboratory behind the library ("The Thing on the Doorstep"): bottles, a shelf.
+  'waite_house/laboratory': {
+    puts: [put('ph_bottle', scatter(7, [0.6, 0.86], { face: 'free' }), { size: [1.3, 1.8] }), put('fh_shelf', at(0.88, 180, { face: 'wall' }), { hung: true })],
+  },
+  // The cellar where Edward hid what he had done: the boxes heaped over the earth he dug.
+  'waite_house/cellar': {
+    puts: [put('lb_buried_boxes', at(0.214, 180, { face: 'in', side: -5 }), { heart: true }), put('crate', at(0.743, 180, { face: 'in' }), { size: 1.1 })],
+  },
+  // The tower's terrace under the stars ("Hypnos"): urns and a column or two of the Greek mind.
+  'sculptor_studio/terrace': {
+    puts: [put('urn', scatter(4, [0.66, 0.86], { face: 'free' }), { size: 1.2, tint: [0.84, 0.84, 0.86] }), put('column', scatter(2, [0.78, 0.86], { arc: [100, 260] }), { size: 0.7 })],
+  },
 };

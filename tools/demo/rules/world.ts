@@ -58,6 +58,10 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/dungeonsFar.ts', decl: 'FAR_DUNGEONS', shape: 'elements', by: 'id', keep: dungeons },
   { file: 'src/data/lairs.ts', decl: 'LAIRS', shape: 'elements', by: 'id', keep: dungeons },
   { file: 'src/data/roomSets.ts', decl: 'ROOM_SETS', shape: 'properties', keep: (k) => KEEP.roomSets.includes(k as never) },
+  // (2026-12-13: the LairsB lore pass's single rooms and their air, keyed 'dungeon/room')
+  ...([['src/render/lore/roomsRedHook.ts', 'RED_HOOK'], ['src/render/lore/roomsOldMan.ts', 'OLD_MAN'], ['src/render/lore/roomsWhateley.ts', 'WHATELEY'],
+    ['src/render/lore/roomsWaite.ts', 'WAITE'], ['src/render/lore/roomsHypnos.ts', 'HYPNOS'], ['src/render/lore/roomsZann.ts', 'ZANN'], ['src/data/lore/airLairsB.ts', 'AIR']] as const)
+    .map(([file, decl]): PruneRule => ({ file, decl, shape: 'properties', keep: (k) => dungeons(k.split('/')[0]!) })),
   { file: 'src/data/poisWaking.ts', decl: 'POIS_WAKING', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/pois.ts', decl: 'POIS', shape: 'elements', by: 'id', keep: kept('pois'), mustRemove: false }, // (its four tables are spread in: their own rules cut them)
   { file: 'src/data/poisBeyond.ts', decl: 'POIS_BEYOND', shape: 'elements', by: 'id', keep: kept('pois') },
