@@ -72,15 +72,16 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
   // Curwen's laboratory: the tables of his work, vessels and a chalice, sealed coffins, a spade and a skeleton on a slab.
   joseph_curwen: {
     puts: [
-      put('wa_cur_altar', at(0.88, 90, { face: 'in' }), { size: 1.1 }), // the altar on its dais under the Dragon's Head, the kylix of saltes on it (2026-12-13: render/lore/wakingACurwen.ts; on the side wall, the far wall's middle being kept clear), stood first
-      put('wa_cur_brazier', at(0.93, 90, { side: 5.5, mirror: true }), {}), // a bronze brazier burning either side of it
+      put('wa_cur_altar', at(0.88, 90, { face: 'in', side: 5.5 }), { size: 1.1 }), // the altar on its dais under the Dragon's Head, the kylix of saltes on it (2026-12-13: render/lore/wakingACurwen.ts; on the side wall in the bay between its middle pillars, the far wall's middle being kept clear), stood first
+      put('wa_cur_brazier', at(0.93, 90, { side: 2.9 }), { walk: true }), // a bronze brazier burning either side of it
+      put('wa_cur_brazier', at(0.93, 90, { side: 8.1 }), { walk: true }),
       put('kc_gate_bars', at(0.95, 150, { face: 'wall' }), { heart: true, size: 1, tint: [0.34, 0.34, 0.36], keep: 0 }), // the barred pens (round 79: Kenney's Modular Cave Kit, CC0)
-      put('lb_retort', scatter(2, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: 2, keep: 0.7 }), // his glass, stoppered and grey with dust (round 79; 2026-12-13: kept off the altar's side)
-      put('lb_florence', scatter(3, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: [1.8, 2.3], keep: 0.7 }),
-      put('lb_round', scatter(2, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: 2, keep: 0.7 }),
-      put('lb_reagent', scatter(3, [0.8, 0.94], { face: 'free', arc: [125, 415] }), { size: [1.9, 2.4], keep: 0.7 }),
+      put('lb_retort', scatter(2, [0.8, 0.94], { face: 'free', arc: [130, 400] }), { size: 2, keep: 0.7 }), // his glass, stoppered and grey with dust (round 79; 2026-12-13: kept off the altar's side)
+      put('lb_florence', scatter(3, [0.8, 0.94], { face: 'free', arc: [130, 400] }), { size: [1.8, 2.3], keep: 0.7 }),
+      put('lb_round', scatter(2, [0.8, 0.94], { face: 'free', arc: [130, 400] }), { size: 2, keep: 0.7 }),
+      put('lb_reagent', scatter(3, [0.8, 0.94], { face: 'free', arc: [130, 400] }), { size: [1.9, 2.4], keep: 0.7 }),
       put('lb_stand', at(0.9, 150, { face: 'free' }), { size: 2, keep: 0.5 }),
-      put('lb_burner', scatter(1, [0.84, 0.93], { face: 'free', arc: [125, 415] }), { size: 2.2, keep: 0.5 }),
+      put('lb_burner', scatter(1, [0.84, 0.93], { face: 'free', arc: [130, 400] }), { size: 2.2, keep: 0.5 }),
       put('sw_grille', at(0.95, 210, { face: 'wall' }), { heart: true, size: 1.1, tint: [0.34, 0.34, 0.36] }), // the barred pens
       put('pd_chain', scatter(6, [0.86, 0.97], { face: 'free' }), { size: 0.5, lift: 4.3 }), // chains from the vault
       put('altar_stone', at(0.9, 265, { face: 'in' }), { size: 1.1 }),

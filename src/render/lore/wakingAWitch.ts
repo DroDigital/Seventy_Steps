@@ -74,9 +74,16 @@ function garretSlant(x: RoomCtx): void {
     lay(x, 'beam', onSlant(fuse(laths)));
   }
   // the crack at the crushed angle, the violet light leaking from the shut space behind, brightest where the boards are pried apart
-  const seam: G[] = [];
-  for (let u = -W + 1; u < W - 1; u += 0.9) if (hash(u, 21) > 0.18) seam.push(bar([u, slantLen - 0.22 - hash(u, 22) * 0.12, -0.17], [u + 0.7 + hash(u, 23) * 0.2, slantLen - 0.2 - hash(u, 24) * 0.12, -0.17], 0.045, VIOLET, 0.02));
+  // (one unbroken hairline, wandering a little, thicker where it has opened, over a dim wash of the same light along the angle)
+  const [seam, wash]: G[][] = [[], []];
+  const crackY = (u: number): number => slantLen - 0.46 - Math.sin(u * 0.7) * 0.05 - hash(Math.round(u * 3), 22) * 0.06; // (just under the plate, which would hide it)
+  for (let u = -W + 0.8; u < W - 0.8; u += 0.35) {
+    const open = 0.012 + Math.max(0, Math.sin(u * 0.31 + 1.2)) * 0.022;
+    seam.push(bar([u, crackY(u), -0.165], [u + 0.35, crackY(u + 0.35), -0.165], open, VIOLET));
+  }
+  for (let u = -W + 1; u < W - 1; u += 2.5) wash.push(tint(new THREE.BoxGeometry(2.5, 0.34, 0.01).translate(u + 1.25, slantLen - 0.5, -0.158), VIOLET_DIM));
   lay(x, 'shine', onSlant(fuse(seam)));
+  lay(x, 'glow', onSlant(fuse(wash)));
   for (const [u, w] of [[-13, 1.4], [-2.5, 2.2], [9, 1.1], [17, 0.8]] as const) {
     const t = slantLen - 0.9;
     lay(x, 'glow', onSlant(tint(new THREE.BoxGeometry(w, 0.5, 0.02).translate(u, t, -0.15), VIOLET_DIM)));
@@ -448,7 +455,7 @@ function votive(p: Prop): Piece[] {
  * room): the lath's end sprung loose and the sliver of violet behind it. */
 function seep(): Piece[] {
   const lath = fuse([tint(new THREE.BoxGeometry(0.6, 0.035, 0.02).rotateZ(0.22).translate(0.05, 0.16, 0.035), SOOT), bx(0.04, 0.04, 0.025, -0.24, 0.05, 0.02, IRON)]);
-  const sliver = bx(0.5, 0.025, 0.01, 0, 0.1, 0.008, [0.6, 0.36, 0.92]);
+  const sliver = bx(0.5, 0.018, 0.01, 0, 0.1, 0.008, [0.44, 0.26, 0.66]);
   return [g2p(lath, 'wood'), g2p(sliver, 'glow'), { mat: 'glow', light: 'sigil', at: [0, 0.1, 0], halo: 1.6, haloGain: 0.35 }];
 }
 
