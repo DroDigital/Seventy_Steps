@@ -305,7 +305,6 @@ const parlour: RoomOwnFn = (x) => {
   }
   L.add.mov('trim', m, ...brass);
   L.add.mov('glow', m, ...globes);
-  L.add.light('lamp', 0, L.H - 1.5, 0, { flame: 0.6 });
   // where it came through: "the ceiling was wet and dripping... the smell of ammonia"
   L.add('trim', blot(1.5, 3.6, L.H - 0.03, 2.4, AMMONIA, 3.3, false, 0.45), blot(0.8, 3.9, L.H - 0.032, 2.2, k(AMMONIA, 0.7), 3.9, false, 0.4).translate(0, -0.012, 0), blot(1.0, 3.7, 0.03, 2.4, k(AMMONIA, 0.45), 4.2, true, 0.45));
   // old paintings on the blind walls

@@ -185,7 +185,6 @@ const gate: RoomOwnFn = (x) => {
   for (const y of [0.4, 1.5]) hatch.push(bx(1.95, 0.12, 0.04, 0, H - 0.25 - y, -1.0, IRON));
   hatch.push(ring(0.12, 0.02, 0, H - 2.0, -0.98, IRON, 'x', 8));
   L.add.mov('wood', { pivot: [0, H - 0.2, -1.05], axis: [1, 0, 0], swing: 0.05, rate: 0.5, phase: 0.3 }, ...hatch);
-  L.add.light('window', 0, H - 0.6, 0, { halo: 0.4 });
   // ivy and roots let down through the hatch
   const roots: G[] = [];
   for (let i = 0; i < 9; i++) {

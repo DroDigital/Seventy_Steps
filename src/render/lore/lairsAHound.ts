@@ -195,7 +195,6 @@ const lychgate: RoomOwnFn = (x) => {
   const lamp = [tube([0, H - 1.8, 0], [0, H - 2.4, 0], 0.012, IRON, 4), bx(0.2, 0.3, 0.2, 0, H - 2.55, 0, k(IRON, 0.9))];
   L.add.mov('trim', { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 }, ...lamp);
   L.add.mov('glow', { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 }, sp(0.07, 0, H - 2.55, 0, [1, 0.8, 0.5], 1, 1.4, 1, 6));
-  L.add.light('lamp', 0, H - 2.6, 0, { flame: 0.35 });
   for (const w of laneWalls(L)) moss(w.F, 2, w.a, w.b, w.a * 3 + 2);
 };
 
@@ -255,7 +254,6 @@ const robbers: RoomOwnFn = (x) => {
       const lamp = [bx(0.18, 0.28, 0.18, mid, 2.5, 1.78, k(IRON, 0.9)), tube([mid, 2.64, 1.78], [mid, 2.8, 1.92], 0.01, IRON, 3)];
       w.F.mov('trim', { pivot: [mid, 2.8, 1.92], axis: [0, 0, 1], swing: 0.04, rate: 0.9 }, ...lamp);
       w.F('glow', sp(0.06, mid, 2.5, 1.78, [1, 0.78, 0.45], 1, 1.4, 1, 6));
-      w.F.light('lamp', mid, 2.5, 1.6, { flame: 0.3 });
     } else {
       w.F('cloth', sp(0.35, mid, 0.3, 1.6, [0.4, 0.34, 0.24], 1, 0.9, 0.8, 7), sp(0.3, mid + 0.7, 0.25, 1.65, [0.36, 0.3, 0.22], 1, 0.85, 0.8, 7));
     }

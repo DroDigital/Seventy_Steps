@@ -64,15 +64,16 @@ const arch: ShapeFn = (p) => {
   // its backing of black wood behind the glass, and the glass: one plane, for the mirror (render/mirrorView.ts) to find
   const back = flat(archShape(gw + 0.12, gy0 - 0.05, gy1), [0.06, 0.05, 0.05], -0.06);
   const glass = flat(archShape(gw, gy0, gy1), [0.5, 0.5, 0.52], 0.02);
-  // a sconce on each pilaster's face, its candle lit
+  // a sconce on each pilaster's face, its candle guttered to a glow (the candelabra beside the arch give its light)
   const sconce: G[] = [];
-  const lights = [-1, 1].map((e) => {
+  const ember: G[] = [];
+  for (const e of [-1, 1]) {
     const x = e * (gw / 2 + 0.32 * s);
     sconce.push(tube([x, 2.5 * s, 0.25 * s], [x, 2.65 * s, 0.6 * s], 0.025, GOLD, 5), cy(0.09, 0.06, 0.05, x, 2.65 * s, 0.6 * s, GOLD, 8));
-    return { mat: 'glow' as const, light: 'torch' as const, at: [x, 2.65 * s + 0.3, 0.6 * s] as const, flame: 0.32 };
-  });
+    ember.push(sp(0.03, x, 2.68 * s + 0.14, 0.6 * s, [1, 0.72, 0.4], 1, 1.6, 1, 5));
+  }
   const wax = [-1, 1].map((e) => cy(0.035, 0.03, 0.22, e * (gw / 2 + 0.32 * s), 2.68 * s, 0.6 * s, [0.9, 0.86, 0.72], 6));
-  return gather({ metal: [...gold, ...sconce], wood: [back], wax }, [{ mat: 'mirror', geo: glass }, ...lights]);
+  return gather({ metal: [...gold, ...sconce], wood: [back], wax, glow: ember }, [{ mat: 'mirror', geo: glass }]);
 };
 
 /** The banquet the revellers fled: its cloth, the candelabra still burning, goblets thrown down, a chair on its back. */
@@ -87,7 +88,7 @@ const feast: ShapeFn = (p) => {
   for (const z of [-0.22, 0.22]) wood.push(tube([cx - 0.03, 0.5, z], [cx - 0.48, 0.5, z], 0.025, k(OAK, 0.85), 5), tube([cx - 0.03, 0.04, z], [cx - 0.48, 0.04, z], 0.025, k(OAK, 0.85), 5)); // its legs in the air
   const cloth: G[] = [bx(w * 2 + 0.2, 0.02, d * 2 + 0.2, 0, h + 0.01, 0, LINEN), bx(w * 2 + 0.2, 0.45, 0.02, 0, h - 0.22, d + 0.1, k(LINEN, 0.92)), bx(w * 2 + 0.2, 0.45, 0.02, 0, h - 0.22, -d - 0.1, k(LINEN, 0.92))];
   const gilt: G[] = [];
-  const lights: { mat: 'glow'; light: 'torch'; at: readonly [number, number, number]; flame: number }[] = [];
+  const lights: { mat: 'glow'; light: 'fire'; at: readonly [number, number, number]; flame: number }[] = [];
   for (const x of [-w * 0.55, w * 0.55]) {
     gilt.push(lathe([[0.14, 0], [0.04, 0.05], [0.03, 0.5], [0.05, 0.55]], x, h + 0.02, 0, GOLD, 8));
     for (let i = 0; i < 5; i++) {
@@ -96,7 +97,7 @@ const feast: ShapeFn = (p) => {
       if (i) gilt.push(tube([x, h + 0.55, 0], [lx, h + 0.62, lz], 0.015, GOLD, 4));
       gilt.push(cy(0.04, 0.035, 0.04, lx, h + 0.6, lz, GOLD, 6));
     }
-    lights.push({ mat: 'glow', light: 'torch', at: [x, h + 0.95, 0], flame: 0.4 });
+    lights.push({ mat: 'glow', light: 'fire', at: [x, h + 0.95, 0], flame: 0.3 }); // its five candles: a fire's four flames about its arms
   }
   const wax: G[] = [];
   for (const x of [-w * 0.55, w * 0.55]) for (let i = 0; i < 5; i++) {
@@ -128,7 +129,7 @@ const candelabrum: ShapeFn = (p) => {
     gilt.push(cy(0.045 * s, 0.03 * s, 0.05 * s, x, 1.85 * s, 0, GOLD, 6));
     wax.push(cy(0.022 * s, 0.02 * s, 0.25 * s, x, 1.9 * s, 0, [0.92, 0.88, 0.76], 6));
   }
-  return gather({ metal: gilt, wax }, [{ mat: 'glow', light: 'torch', at: [0, 2.3 * s, 0], flame: 0.5 }]);
+  return gather({ metal: gilt, wax }, [{ mat: 'glow', light: 'fire', at: [0, 2.3 * s, 0], flame: 0.4 }]);
 };
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = { out_arch: arch, out_feast: feast, out_candelabrum: candelabrum };
@@ -194,7 +195,6 @@ const mirror: RoomOwnFn = (x) => {
     for (let i = 0; i < 6; i++) curtain.push(bx(0.26, 3.9, 0.08 + 0.05 * (i % 2), at - 1.6 - i * 0.24, 2.6, L.inner - 0.3 - 0.04 * (i % 2), k(DAMASK, 0.8 + 0.25 * (i % 2))));
     ent.mov('cloth', { pivot: [at - 2.2, 4.6, L.inner - 0.3], axis: [0, 0, 1], swing: 0.05, rate: 0.7, phase: at }, ...curtain);
     ent('trim', lying(0.04, 3.6, at - 0.6, 4.62, L.inner - 0.3, GILT, 'x', 6));
-    ent.light('window', at, 3.0, L.inner - 0.6, { halo: 0.35 });
   }
   // fans, masks and gloves dropped as they fled, and wine spilt across the floor
   const drop: G[] = [];
@@ -268,7 +268,6 @@ const shaft: RoomOwnFn = (x) => {
   }
   L.add('wall', merged(g));
   L.add('shine', bx(1.4, 0.02, 1.4, L.inner - 1.2, L.H - 0.04, L.inner - 1.2, [0.34, 0.38, 0.46])); // the crack about the slab, the moon beyond
-  L.add.light('window', L.inner - 1.2, L.H - 0.8, L.inner - 1.2, { halo: 0.3 });
   for (const s of ['far', 'right', 'left', 'entry'] as const) mould(L.to(s), L.inner, -6, 6, L.H, s.length * 7, 3);
 };
 
@@ -294,7 +293,7 @@ const nichesRoom: RoomOwnFn = (x) => {
     for (const at of [-4.8, -1.6, 1.6, 4.8]) {
       F('trim', bx(1.2, 1.6, 0.02, at, 2.1, L.inner - 0.02, [0.03, 0.03, 0.03]), bx(1.5, 0.1, 0.36, at, 1.3, L.inner - 0.18, k(x.c, 0.8)));
       F('wall', ...skull(at, 1.45, L.inner - 0.2, Math.PI, BONE, 1.1));
-      candle(F, at + 0.4, 1.35, L.inner - 0.2, 0.08, at === -1.6);
+      candle(F, at + 0.4, 1.35, L.inner - 0.2, 0.08);
     }
   }
 };

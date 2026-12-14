@@ -108,6 +108,9 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/dungeonShells.ts', decl: 'DUNGEON_HOUSES', shape: 'properties', keep: dungeons },
   { file: 'src/data/dungeonShells.ts', decl: 'BARROW_CROWNS', shape: 'properties', keep: dungeons },
   { file: 'src/data/dungeonShells.ts', decl: 'KIT_HOUSES', shape: 'properties', keep: kept('kits') },
+  // (2026-12-13, package LairsA: the Shunned House's own rooms and air, keyed 'dungeon' or 'dungeon/room')
+  { file: 'src/render/lore/lairsAShunned.ts', decl: 'ROOMS', shape: 'properties', keep: (k) => dungeons(k.split('/')[0]!) },
+  { file: 'src/data/lore/airLairsA.ts', decl: 'AIR', shape: 'properties', keep: (k) => dungeons(k.split('/')[0]!) },
 ];
 
 export const rest: readonly string[] = [];

@@ -21,12 +21,11 @@ export function blot(r: number, x: number, y: number, z: number, c: Rgb, seed: n
 }
 
 /** A lamp on a chain from the roof, swaying: an iron cap, a shade, its glass lit. The light stands where it hangs at rest. */
-export function pendant(F: Frame, x: number, z: number, top: number, drop: number, o: { shade?: Rgb; glass?: Rgb; phase?: number; swing?: number; lit?: boolean; flame?: number } = {}): void {
+export function pendant(F: Frame, x: number, z: number, top: number, drop: number, o: { shade?: Rgb; glass?: Rgb; phase?: number; swing?: number } = {}): void {
   const y = top - drop;
   const m = { pivot: [x, top, z] as const, axis: [0.4, 0, 1] as const, swing: o.swing ?? 0.045, rate: 0.9, phase: o.phase ?? 0 };
   F.mov('trim', m, chain(x, top, z, drop - 0.3), cone(0.26, 0.2, x, y + 0.12, z, o.shade ?? IRON, 8), cy(0.05, 0.05, 0.12, x, y + 0.3, z, IRON, 6));
   F.mov('glow', m, sp(0.1, x, y + 0.08, z, o.glass ?? [0.95, 0.78, 0.48], 1, 1.25, 1, 6));
-  if (o.lit !== false) F.light('lamp', x, y + 0.05, z, { flame: o.flame ?? 0.7 });
 }
 
 /** A censer on three chains, swinging slow: a brass bowl, its pierced lid, the ember's glow through it. */
@@ -138,11 +137,10 @@ export function skull(x: number, y: number, z: number, yaw: number, tone: Rgb = 
   return g.map((p) => p.rotateY(yaw).translate(x, y, z));
 }
 
-/** A candle on whatever is at (x, y, z): a wax stub, and its flame if lit. */
-export function candle(F: Frame, x: number, y: number, z: number, h: number, light = true): void {
+/** A candle on whatever is at (x, y, z): a wax stub and the glow of its flame (a room's own pieces give no light: the kit's sconces light a room). */
+export function candle(F: Frame, x: number, y: number, z: number, h: number): void {
   F('wall', cy(0.028, 0.024, h, x, y, z, [0.86, 0.82, 0.68], 6));
   F('glow', sp(0.022, x, y + h + 0.03, z, [1, 0.8, 0.45], 1, 1.7, 1, 5));
-  if (light) F.light('torch', x, y + h + 0.06, z, { flame: 0.35, halo: 0.3 });
 }
 
 /** A shackle hung on a wall by its chain, swinging a little: for the wall the frame looks at. */

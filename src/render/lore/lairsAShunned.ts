@@ -75,7 +75,7 @@ const vigil: ShapeFn = (p) => {
     metal.push(cy(0.13, 0.13, 0.7, x - 0.1, 0.1, -d + 0.35, KHAKI, 10), cy(0.13, 0.13, 0.7, x + 0.18, 0.1, -d + 0.35, KHAKI, 10), sp(0.13, x - 0.1, 0.8, -d + 0.35, KHAKI, 1, 0.5, 1, 8), sp(0.13, x + 0.18, 0.8, -d + 0.35, KHAKI, 1, 0.5, 1, 8));
     metal.push(tube([x + 0.04, 0.2, -d + 0.5], [x + 0.25, 0.05, -d + 0.9], 0.03, [0.14, 0.13, 0.12], 5), tube([x + 0.25, 0.05, -d + 0.9], [x + 0.1, 1.1, -d + 0.55], 0.025, k(IRON, 1.3), 5));
   }
-  return gather({ wood, metal, cloth, glassware: [tube0], glow: [glowTube] }, [{ mat: 'glow', light: 'lamp', at: [-1.4, 1.3, -0.2], flame: 0.5 }]);
+  return gather({ wood, metal, cloth, glassware: [tube0], glow: [glowTube] }, [{ mat: 'glow', light: 'torch', at: [-1.4, 1.3, -0.2], flame: 0.5 }]);
 };
 
 /** Six carboys of the acid in their wicker, one on its side and empty, their stoppers out. */
@@ -166,7 +166,6 @@ const cellar: RoomOwnFn = (x) => {
   const lamp = [tube([3, H - 0.26, -6], [3, H - 0.8, -6], 0.01, IRON, 3), bx(0.2, 0.3, 0.2, 3, H - 0.98, -6, k(IRON, 0.8)), cone(0.17, 0.14, 3, H - 0.83, -6, k(IRON, 0.7), 4)];
   L.add.mov('trim', { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 }, ...lamp);
   L.add.mov('glow', { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 }, sp(0.06, 3, H - 0.98, -6, [1, 0.82, 0.5], 1, 1.4, 1, 6));
-  L.add.light('lamp', 3, H - 1.0, -6, { flame: 0.3 });
 };
 
 /** A room of the house above: its panelling, its paper, the house's damp coming through. */
