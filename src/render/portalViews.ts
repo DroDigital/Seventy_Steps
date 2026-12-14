@@ -2,7 +2,7 @@
  * The gates' veils (round 60: asked, "all traversable portals ... feature more ambitious, visually compelling animations
  * that enhance aesthetic appeal"). The dim purple pane between a gate's jambs is now a door of light onto the realm
  * beyond: the colours of that realm's sky and of its lamps (data/looks.ts) wound into a slow vortex about a bright heart,
- * the stars of its sky drifting in it, a faint violet rim at the stone. It wakes as the investigator comes near (it
+ * the stars of its sky drifting in it, a rim of Cosmic Purple at the stone, faint until it wakes. It wakes as the investigator comes near (it
  * turns faster, its heart opens, motes are drawn in to it from about the frame); stepping in (`GateEntering`), it blazes
  * and the motes are torn in after them; coming through (a gate's `Travelled`), once the veil over the journey lifts, the
  * twin's veil bursts outward and motes blow out of it. Read-only on the simulation; signViews.ts is its model.
@@ -81,7 +81,7 @@ void main() {
   col = mix(col, uLamp, fine * bands * (0.2 + 0.3 * uWake));
   col += uLamp * heart * (0.35 + 0.55 * uWake + 2.4 * uFlare);
   col += vec3(0.95, 0.92, 1.0) * star * (0.45 + 0.8 * uWake);
-  col = mix(col, uEdge * (0.55 + 0.25 * uWake), rim * 0.32);
+  col = mix(col, uEdge * (0.5 + 0.8 * uWake), rim * (0.28 + 0.37 * uWake)); // (2026-12-14: a faint violet rim from afar, vivid as it wakes)
   col += vec3(1.0) * pow(heart, 3.0) * uFlare;
   float alpha = edge * clamp(0.72 + 0.2 * uWake + 0.3 * uFlare, 0.0, 1.0);
   gl_FragColor = vec4(col * (1.0 - vFog * 0.45), alpha);
@@ -122,7 +122,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
     root.rotation.y = tr.yaw;
     const { sky, lamp } = beyond(gate);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { ...worldUniforms, uTime: { value: 0 }, uWake: { value: 0 }, uFlare: { value: 0 }, uSky: { value: v3(sky) }, uLamp: { value: v3(lamp) }, uEdge: { value: v3(mixRgb(sky, ANOMALY.purple, 0.18)) } },
+      uniforms: { ...worldUniforms, uTime: { value: 0 }, uWake: { value: 0 }, uFlare: { value: 0 }, uSky: { value: v3(sky) }, uLamp: { value: v3(lamp) }, uEdge: { value: v3(ANOMALY.purple) } },
       vertexShader: VERT,
       fragmentShader: FRAG,
       transparent: true,

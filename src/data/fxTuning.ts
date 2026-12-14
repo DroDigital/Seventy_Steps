@@ -353,3 +353,12 @@ export const SWING_TRAIL = {
 /** The quiet blows of every creature that is not one of the horrors (round 90): kept in data/foeTuning.ts, which holds this file past its share of lines. */
 export { FOE_FX } from './foeTuning';
 export type { MatterSpec, SpeckShape } from './foeTuning';
+
+/**
+ * 2026-12-14, asked: an entrance's carved glyphs (a hidden door's jambs and lintel, a realm gate's seals and bands, a house gate's
+ * runes) wake as the investigator comes near and pulse slowly, a wave climbing them; far off they are a faint trace in the stone.
+ * `near`/`far`: metres from the lantern at which they are wide awake and begin to stir; `floor`: their share of light asleep;
+ * `rate`: the pulse's pace (radians a second); `climb`: how much the wave lags per metre up; `swell`: how deep the pulse is;
+ * `glow`: the added self-light at full wake, in the glyph's own hue (above white: the bloom takes it).
+ */
+export const GLYPH_WAKE = { near: 3, far: 15, floor: 0.22, rate: 1.1, climb: 1.5, swell: 0.32, glow: 1.15 } as const;

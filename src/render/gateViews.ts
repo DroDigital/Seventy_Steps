@@ -50,7 +50,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
   const seconds = secondsOf(def);
   const phase = (def.x * 0.37 + def.z * 0.61) % 6.28;
   const away = -(door.out ?? 1); // which way a leaf swings: from the investigator
-  const glowMat = createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true, vertexSnap: false });
+  const glowMat = createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true, vertexSnap: false, wake: 1 }); // its runes wake as the investigator nears, and pulse (GLYPH_WAKE)
   const gate = def.minFound;
   let [k, grit, tried] = [layer().open, 0, false];
   let rig: GateRig | null = null;

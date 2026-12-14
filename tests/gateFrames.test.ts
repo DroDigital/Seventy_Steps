@@ -14,13 +14,13 @@ describe("the gates' frames (round 104)", () => {
     expect(gateModel('hub_antarctic')).toBe('gate:antarctic');
   });
 
-  it('each frame is built, keeps accents subdued, and keeps out of the veil it holds', () => {
+  it('each frame is built, has glyphs that wake as one nears (and nothing else lit past a trace), and keeps out of the veil it holds', () => {
     const margin = 0.25;
     for (const theme of GATE_FRAMES) {
       const pieces = gateFrame(theme);
-      const peak = Math.max(...pieces.map((p) => p.emissive));
       expect(pieces.length, theme).toBeGreaterThan(0);
-      expect(peak, theme).toBeLessThanOrEqual(0.2);
+      expect(pieces.some((p) => p.wake > 0), `${theme} has glyphs that wake`).toBe(true); // 2026-12-14: enhanced, not removed
+      for (const p of pieces) expect(p.emissive, theme).toBeLessThanOrEqual(p.wake > 0 ? 0.6 : 0.2); // never the old neon: a glyph is faint from afar
       let inside = 0;
       for (const p of pieces) {
         const pos = p.geo.getAttribute('position');
