@@ -21,7 +21,7 @@ export const stageOf = (g: Game, id: string): number => g.overworld?.quests.get(
 export const isDone = (g: Game, id: string): boolean => stageOf(g, id) >= (QUESTS[id]?.stages.length ?? Infinity);
 
 /** Whether a side quest is under way and can be followed (the main line leads by itself). */
-export const canTrack = (g: Game, id: string): boolean => !!QUESTS[id] && !QUESTS[id].main && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
+export const canTrack = (g: Game, id: string): boolean => Object.hasOwn(QUESTS, id) && !QUESTS[id].main && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
 
 /** Follows a side quest: the minimap and the map lead to it in place of the main line. Again, it is let go. False when it cannot be followed. */
 export function track(g: Game, id: string): boolean {
