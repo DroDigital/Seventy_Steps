@@ -79,7 +79,7 @@ export const martins: PlaceFn = (c: Court, h: House) => {
   for (const [a, cc, t] of [[-30.4, -5, 0.2], [-32.6, 6.4, 1.1], [-30, 9.6, 2.3], [-33.2, -11.8, 0.6], [-30.8, 15, 1.7], [-33, 3.6, 2.9]] as const) c.add('mp_frame', a, cc, { y: bedY, s: 0.8, walk: true, turn: t * 57, tint: [0.36, 0.34, 0.32], keep: 0.5 });
 
   // what the sea left and the men: a hull on its ribs in the shallows with a rowboat and a canoe afloat, an anchor against the sea wall, barrels, pallets, a stack of barricades for a breakwater
-  c.add('px_hull', -32.4, -10.8, { yaw: 1.5708 + 0.1, s: 1.2, y: bedY + 0.1, tint: [0.4, 0.34, 0.28], keep: 0.5 });
+  c.add('px_hull', -32.4, -8, { yaw: 1.5708 - 0.1, s: 1.2, y: bedY + 0.1, tint: [0.4, 0.34, 0.28], keep: 0.5 });
   c.add('rowboat', -31.8, 17.4, { yaw: 0.35, s: 1.2, y: surfY, ...SALTED });
   c.add('nt_canoe', -32.6, 6.2, { yaw: 1.2, s: 1.2, y: surfY, ...SALTED });
   c.add('nt_canoe', 17, 30.5, { yaw: 0.7, s: 1.2, ...SALTED }); // (one is drawn up on the sand)
@@ -89,7 +89,7 @@ export const martins: PlaceFn = (c: Court, h: House) => {
   // the cliff-perched Wavecrest Inn: a long house of pale boards on a rock beyond the back corner, seen over the sea wall, two of its lamps lit
   const inn: readonly [number, number] = [-B - 11, S - 9];
   // (2026-12-12: the inn built in code, render/lore/shapesMartins.ts: three storeys of white boards, its tower and its two piazzas, a few windows lit; on a cliff of the rocks)
-  for (const [da, dc, s, yaw] of [[0, 0, 2.3, 0.4], [3.6, -11.4, 1.9, 2.1], [-2, 9.6, 2.1, 1.2], [5, 6, 1.6, 3.3], [-5.4, -6, 2, 4.4]] as const) c.add(da % 2 ? 'rocks_sand_b' : 'rocks_sand_a', inn[0] + da, inn[1] + dc, { s, yaw, tint: [0.5, 0.5, 0.46], keep: 0.4 });
+  for (const [da, dc, s, yaw] of [[0, 0, 2.3, 0.4], [3.6, -11.4, 1.9, 2.1], [-2, 9.6, 2.1, 1.2], [5, 6, 1.6, 3.3], [-5.4, -6, 2, 4.4], [3, -5, 1.8, 5.1]] as const) c.add(da % 2 ? 'rocks_sand_b' : 'rocks_sand_a', inn[0] + da, inn[1] + dc, { s, yaw, tint: [0.5, 0.5, 0.46], keep: 0.4 });
   c.built('mb_inn', inn[0] - 1, inn[1] - 1, { face: 'in', y: 7.2, s: 0.8 });
   for (const side of [-1, 1]) c.add('lantern', inn[0] + 6.2, inn[1] + side * 6.2 - 3, { y: 7.4, s: 2, lit: 'lamp', round: true });
 
@@ -100,7 +100,7 @@ export const martins: PlaceFn = (c: Court, h: House) => {
   c.built('mb_lifeline', -27.3, 12.2, { face: 'right' });
   c.add('px_bollard', -25.6, 8, { ...SALTED, s: 0.9, ground: true });
   // the cradle of Capt. Orne's floating museum, come ashore from the hulk, the hide left on it in rags
-  c.built('mb_cradle', -27.2, -17, { face: 'front', turn: 6 });
+  c.built('mb_cradle', -27.2, -19, { face: 'front', turn: 6 });
   c.add('signpost', -27.2, -5.2, { ...BOARD, face: 'front', s: 1.2, ground: true });
   for (const side of [-1, 1]) c.add('px_bollard', -28.1, side * 3.4, { ...SALTED, ground: true });
   for (const [a, cc] of [[-26.6, -8.8], [-27.2, -1.2], [-26.4, 4.6], [-26.8, 15.6], [-25.8, 18.4]] as const) c.add('fish', a, cc, { yaw: c.yawAt(c.put(a, cc), 'back') + 0.3, s: 1.1, walk: true });
