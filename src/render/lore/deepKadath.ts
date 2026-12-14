@@ -112,7 +112,7 @@ function lengDome(x: RoomCtx, f: Frame): void {
   }
   f.put('wall', limb([0, apex - 1, 0], [0, 14, 0], 0.05, 0.05, scaleRgb(GOLD, 0.5), 4), { pivot: [0, apex - 1, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }); // the lamp's chain
   f.put('glow', [cyl(0.5, 0.7, 0.9, 0, 13.1, 0, LAMP, 10), ball(0.4, 0, 12.9, 0, [1.2, 0.95, 0.6], 1)], { pivot: [0, apex - 1, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }); // and the lamp the priest's monks keep lit
-  f.light('lamp', 0, 12.6, 0, 0); // its light on the silk and the floor (no flame: the lamp swings, a flame would not)
+  f.light('fire', 0, 12.6, 0, 0); // its light on the silk and the floor (no flame drawn: the lamp swings, a flame would not; a dungeon's lights are torches and fires)
 }
 
 /** The onyx castle on Kadath beyond the throne-room's far wall: the throne, a cliff of onyx between towers lost among the stars. */

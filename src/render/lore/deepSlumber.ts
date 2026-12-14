@@ -29,7 +29,7 @@ function lamp(x: RoomCtx, f: Frame, u: number, v: number, k: number): void {
   f.put('wall', [limb(pivot, [u, top - 1.9, v], 0.025, 0.025, scaleRgb(BRONZE, 0.6), 4), lathe([[0.04, 0], [0.26, 0.08], [0.34, 0.22], [0.2, 0.3], [0.12, 0.32]], u, top - 2.3, v, BRONZE, 10)], m);
   for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; f.put('wall', limb([u, top - 1.9, v], [u + Math.cos(a) * 0.28, top - 2.06, v + Math.sin(a) * 0.28], 0.015, 0.015, scaleRgb(BRONZE, 0.6), 3), m); }
   f.put('glow', ball(0.1, u, top - 1.94, v, FLAME, 1, [1, 1.6, 1]), m);
-  f.light('lamp', u, top - 2.1, v, 0.6);
+  f.light('fire', u, top - 2.1, v, 0.3); // (a dungeon's flames are torches and fires: tests/worldLights.test.ts)
 }
 
 /** The winged disc of the priests' temple over the way on, cut in low relief on the far wall above its lintel. */
