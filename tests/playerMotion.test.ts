@@ -51,6 +51,53 @@ describe('investigator locomotion', () => {
       }
     }
   });
+  it('keeps the head steady through slow starts, walking, running and sprinting', () => {
+    const f = buildFigure('player');
+    const at = new THREE.Vector3();
+    for (const speed of [0.45, 1.4, 2.2, 3, 4.2, 6.4]) {
+      const heights = Array.from({ length: 120 }, (_, i) => {
+        walk(f, speed, i / 120);
+        return f.head.getWorldPosition(at).y;
+      });
+      expect(Math.max(...heights) - Math.min(...heights), String(speed)).toBeLessThan(0.04);
+    }
+  });
+
+  it('rolls off the planted forefoot without dragging the toe', () => {
+    const f = buildFigure('player');
+    for (const [speed, start, end] of [[1.4, 0.39, 0.53], [4.2, 0.22, 0.31], [6.4, 0.18, 0.26]]) {
+      const toe = new THREE.Vector3();
+      const track = [];
+      for (let i = 0; i <= 16; i++) {
+        const phase = start + (end - start) * i / 16;
+        walk(f, speed, phase);
+        f.footR.localToWorld(toe.set(0, -f.ankle, 0.195));
+        track.push(toe.z + speed * phase / cadence(speed));
+        expect(Math.abs(toe.y - 0.02)).toBeLessThan(0.012);
+      }
+      expect(Math.max(...track) - Math.min(...track)).toBeLessThan(0.012);
+    }
+  });
+
+  it('aligns the toes with the heels on both fitted boots at every detail level', () => {
+    const skin = buildFigure('player').skin!;
+    expect(skin.fitted).toBe(true);
+    for (const { object } of (skin.mesh.parent as THREE.LOD).levels) {
+      const p = (object as THREE.Mesh).geometry.attributes.position;
+      for (const side of [-1, 1]) {
+        const heel: number[] = [], toe: number[] = [];
+        for (let i = 0; i < p.count; i++) {
+          const x = side * p.getX(i);
+          if (x <= 0 || p.getY(i) > 0.075) continue;
+          if (p.getZ(i) < -0.02) heel.push(x);
+          if (p.getZ(i) > 0.155) toe.push(x);
+        }
+        const middle = (xs: number[]) => (Math.max(...xs) + Math.min(...xs)) / 2;
+        expect(Math.abs(middle(toe) - middle(heel))).toBeLessThan(0.02);
+      }
+    }
+  });
+
   it('steps sideways without crossing the ankles or reversing a knee', () => {
     const f = buildFigure('player');
     const at = new THREE.Vector3();

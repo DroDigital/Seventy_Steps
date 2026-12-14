@@ -295,7 +295,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
   const coopHud = createCoopHud(game);
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)
-  const map = createMapScreen(game, painter, capture, journeys.go);
+  const map = createMapScreen(game, painter, journeys.go);
   const panel = debug || opts.arena ? createDebugPanel(state, [...HINTS, ...(!__DEMO__ && opts.arena ? spawnHint(creature, variant) : [])], panelOptions(game, settings, shell.change)) : null;
   const flight = createFreeCamera();
   const editor = !__DEMO__ && import.meta.env.DEV && world ? (await import('./editor/worldEditor')).installWorldEditor({ canvas, world, resetInput: () => input.reset(), held: () => building || menuOpen() || cinema.active || journeys.busy || veil.active || flight.active || developerConsole.open, openNow: !!opts.edit }) : null; // F8: the world editor (round 110; a development build only, so never in a release)

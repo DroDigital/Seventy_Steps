@@ -57,6 +57,14 @@ function carried(p: PlayerInput, out: ClipPose): boolean {
     sampleClip(run, phase * run.n, C);
     mixPose(B, C, w.run);
     if (w.sprint > 0.001) mixPose(B, sampleClip(sprint, phase * sprint.n, D), w.sprint);
+    // At low speeds travel() blends from rest into its leg solve. Mixing
+    // the baked walk's deep crouch into that starting pose doubles the dip.
+    if (w.stride < 1) {
+      B.body[0] = A.body[0];
+      B.body[1] = A.body[1];
+      const hips = 9 * 4; // legR through both coat panels in PLAYER_JOINTS
+      B.q.set(A.q.subarray(hips), hips);
+    }
     mixPose(A, B, w.stride, out);
   } else (out.q.set(A.q), out.body.set(A.body));
   return true;
@@ -84,7 +92,11 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
     const lag = Math.sin(p.stride - 0.28) * w.stride;
     const breath = (1 - w.stride) * Math.sin(1.64 * p.time);
     f.armL.rotateZ(0.029 * lag + 0.017 * breath);
-    f.elbowL.rotateX(0.092 * lag - 0.03 * breath);
+    // The free fist clears the shoulder at speed. Keep a bend through
+    // the backswing, opening the elbow as the hand comes forward.
+    const ahead = 0.5 + 0.5 * Math.cos(p.stride);
+    f.armL.rotateX(w.run * (0.1 + 0.09 * w.sprint) * ahead);
+    f.elbowL.rotateX(0.092 * lag - 0.03 * breath + w.run * (0.09 + 0.2 * ahead));
     f.handL.rotateX(0.075 * lag);
     f.handL.rotateZ(0.048 * lag + 0.033 * breath);
     f.handR.rotateX((PLAYER_CARRY[p.weapon] ?? 0) + (PLAYER_WALK_TIP[p.weapon] ?? 0) * w.stride * (1 - w.run));

@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from source import Source, BUILD, HERE, CREATURES
-from fit import Fit, ramp
+from fit import Fit, fit_investigator, ramp
 from lids import EYES
 import mesh_ops as mo
 import paint
@@ -68,6 +68,8 @@ def level(fit, p, t, corners):
         pos[seam,0] -= fold * (.95*x + .009*side[seam])
         pos[seam,2] += fold * .003 * np.sign(z) * side[seam]
     yoke(pos,t,fit)
+    if fit.player:
+        fit_investigator(pos)
     ix, uv, tris = mo.split_corners(p, t, corners)
     ao = .62 + .38 * mo.occlusion(p*SCALE, mo.normals(p,t), t, rays=12, reach=.22)
     lod = dict(pos=pos[ix], nrm=mo.normals(pos,t)[ix], bi=bi[ix], bw=bw[ix],

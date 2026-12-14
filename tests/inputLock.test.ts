@@ -14,6 +14,7 @@ interface Page {
   input: InputDevice;
   /** The browser grants the lock (the canvas is `pointerLockElement`) and says so. */
   grant(): void;
+  captureBeforeEvent(): void;
   /** The mouse is let go (a menu, Esc) and the browser says so. */
   release(): void;
   move(dx: number, dy: number): void;
@@ -49,6 +50,7 @@ async function page(free = false, refuse = false, throws = false): Promise<Page>
   const input = createInput(canvas as unknown as HTMLCanvasElement, () => free);
   return {
     input,
+    captureBeforeEvent: () => { docStub.pointerLockElement = canvas; },
     grant: () => {
       docStub.pointerLockElement = canvas;
       fire(doc, 'pointerlockchange', {});
@@ -107,6 +109,54 @@ describe('a mouse just taken again (round 60)', () => {
     pg.wait(INPUT.lockSettleMs + 50);
     pg.move(-30, 0);
     expect(pg.input.poll().lookX).toBeLessThan(0);
+  });
+
+  it('leaves the cursor free when opening the map and waits for the grant event on return', async () => {
+    const pg = await page(true);
+    pg.press('KeyM');
+    expect(pg.asks()).toBe(0);
+    pg.ask();
+    pg.captureBeforeEvent();
+    pg.move(500, 300);
+    expect(pg.input.poll()).toMatchObject({ lookX: 0, lookY: 0, switchTarget: 0 });
+    pg.grant();
+    pg.wait(INPUT.lockSettleMs + 1);
+    pg.move(10, 0);
+    expect(pg.input.poll().lookX).toBeCloseTo(10 * INPUT.mouseSensitivity);
+  });
+
+  it('filters a delayed recenter on first motion after the map, even after a long pause', async () => {
+    const pg = await page(true);
+    pg.grant();
+    pg.release();
+    pg.ask();
+    pg.grant();
+    pg.wait(3000);
+    pg.move(0, 0);
+    pg.move(2, 1);
+    pg.move(-618, 350);
+    pg.move(8, -5);
+    const f = pg.input.poll();
+    expect(f.lookX).toBeCloseTo(10 * INPUT.mouseSensitivity);
+    expect(f.lookY).toBeCloseTo(-4 * INPUT.mouseSensitivity);
+    expect(f.switchTarget).toBe(0);
+    pg.move(-301, 0); // a real fast turn during play still works
+    expect(pg.input.poll().lookX).toBeCloseTo(-301 * INPUT.mouseSensitivity);
+  });
+
+  it('drops pending motion on unlock and a late jump if the map returns to free look', async () => {
+    const pg = await page(true, true);
+    pg.grant();
+    pg.wait(1000);
+    pg.move(30, 20);
+    pg.release();
+    pg.ask();
+    pg.wait(500);
+    pg.move(0, -490);
+    pg.move(4, 3);
+    const f = pg.input.poll();
+    expect(f.lookX).toBeCloseTo(4 * INPUT.mouseSensitivity);
+    expect(f.lookY).toBeCloseTo(3 * INPUT.mouseSensitivity);
   });
 
   it('forgets what had built up before the lock was granted, so a look about with the mouse free is not carried into it', async () => {
