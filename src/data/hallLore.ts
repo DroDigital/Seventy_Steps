@@ -64,10 +64,10 @@ export const EARTH_LORE: Readonly<Record<string, HallLore>> = {
     walls: [{ what: 'specimens', on: 'sides' }, { what: 'niche', on: 'far', holds: 'jar' }, { what: 'chains', on: 'entry' }],
     roof: ['chains', 'lamps'],
   },
-  // The tower room of the Starry Wisdom church: no pillars but the stone's (its set's heart); its lancets behind louvre-boards, its dark
+  // The tower room of the Starry Wisdom church: seven pillars for the stone's seven supports; its lancets behind louvre-boards, its dark
   // panelling, its ladder, its webs and the spire's well are its own (render/lore/roomsStarryWisdom.ts). A faint red glint: the stone.
   haunter_of_the_dark: {
-    pillars: 'none', glow: [0.7, 0.26, 0.1],
+    pillars: 'seven', pillar: 'cluster', glow: [0.7, 0.26, 0.1],
     walls: [],
     roof: [],
   },

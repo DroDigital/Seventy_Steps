@@ -10,7 +10,7 @@ const dust = (rate: number, colour: readonly [number, number, number] = [0.72, 0
   y: [0.3, 4.5], rate, life: [6, 11], size: [0.03, 0.06], colour, alpha: 0.5, rise: -0.02, drift: 0.05, shape: 'spark', ...o,
 });
 
-export const AIR: Readonly<Record<string, readonly RoomAir[]>> = {
+export const AIR: Readonly<Record<string, readonly RoomAir[]>> = __DEMO__ ? {} : { // (none of these four is in the demo: its bundle keeps none of their names)
   // "The Haunter of the Dark": a church shut for half a century: dust everywhere, sifting from the rafters, a draught off the louvres.
   starry_wisdom: [
     dust(1.4, [0.62, 0.62, 0.6]),

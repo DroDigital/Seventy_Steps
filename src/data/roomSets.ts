@@ -73,9 +73,9 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   'starry_wisdom/loft': {
     puts: [put('sw_organ', at(0.86, 180, { face: 'wall' }), { hung: true, heart: true }), put('sw_desk', at(0.8, 90, { face: 'wall' }), { hung: true }), put('sw_desk', at(0.8, 270, { face: 'wall' }), { hung: true }), put('ca_railing', wall(0.95, 2.6, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, tint: [0.3, 0.26, 0.22] })],
   },
-  // The undercroft: the sect's dead in their coffins, their candles burnt down.
+  // The undercroft: the sect's dead in their coffins along its walls (clear of its buttresses), their candles burnt down.
   'starry_wisdom/undercroft': {
-    puts: [put('coffin', wall(0.9, 2.5, { walls: [90, 180, 270], face: 'wall' }), { hung: true, size: 0.9 }), put('candles', scatter(5, [0.55, 0.95], { face: 'free' }), { walk: true }), put('skeleton', scatter(2, [0.7, 0.98], { face: 'free' }), { size: 0.8 })],
+    puts: [put('coffin', wall(0.9, 2.5, { walls: [270], face: 'wall' }), { hung: true, size: 0.9 }), put('coffin', at(0.9, 180, { face: 'wall' }), { hung: true, size: 0.9 }), put('candles', scatter(5, [0.55, 0.95], { face: 'free' }), { walk: true }), put('skeleton', scatter(2, [0.7, 0.98], { face: 'free' }), { size: 0.8 })],
   },
   // Akeley's farmhouse ("The Whisperer in Darkness", 2026-12-12): the parlour's hearth and shelves, a trunk; the kitchen's range and
   // table; the barn's cart and barrels; the root cellar's barrels and crates; under them the Outer Ones' racks of brain-cylinders and

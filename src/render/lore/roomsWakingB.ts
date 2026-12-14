@@ -9,4 +9,4 @@ import { AR_ROOMS } from './roomsArchives';
 import { EC_ROOMS } from './roomsElderCity';
 import { SW_ROOMS } from './roomsStarryWisdom';
 
-export const ROOMS: Readonly<Record<string, RoomOwnFn>> = { ...SW_ROOMS, ...AK_ROOMS, ...EC_ROOMS, ...AR_ROOMS };
+export const ROOMS: Readonly<Record<string, RoomOwnFn>> = __DEMO__ ? {} : { ...SW_ROOMS, ...AK_ROOMS, ...EC_ROOMS, ...AR_ROOMS }; // (none of the four is in the demo: its bundle keeps none of their names)

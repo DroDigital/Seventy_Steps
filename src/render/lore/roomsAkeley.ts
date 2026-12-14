@@ -87,7 +87,6 @@ function hangingLamp(p: Pen, u: number, v: number, drop: number, seed: number, l
   p.move('wall', g, { pivot: [u, top, v], axis: [1, 0, 0.4], swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed });
   if (lit) {
     p.move('glow', [dr(0.05, 0.04, 0.14, u, y + 0.08, v, [1, 0.78, 0.5], 8)], { pivot: [u, top, v], axis: [1, 0, 0.4], swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed });
-    p.light('lamp', u, y + 0.1, v);
   }
 }
 
@@ -127,7 +126,6 @@ function cables(p: Pen, len: number, n: number, seed: number): void {
     p.put('glow', ball(0.08, 0, top - 0.42, v, NODE, 1.3, 1));
     p.put('trim', dr(0.1, 0.06, 0.08, 0, top - 0.34, v, [0.3, 0.28, 0.26], 8));
   }
-  for (let v = -len + 2; v < len - 1; v += 9) p.light('sigil', 0, top - 0.5, v);
 }
 
 /** Pale fungus growing in shelves out of a wall where they have passed. */
@@ -243,7 +241,6 @@ const outpost: RoomOwnFn = (x) => {
   p.move('trim', wheel, { pivot: [0, top - 1.6, 0], axis: [0, 0, 1], spin: 0.35 });
   p.put('trim', rod([0.88, top - 1.6, 0], [0.88, -5, 0], 0.025, CABLE, 4)); // its cable, down the shaft (the room's own well, world/dungeonParts.ts)
   p.put('glow', ball(0.12, 0, top - 0.85, 0, NODE, 1.2, 1));
-  p.light('sigil', 0, top - 1, 0);
   for (const side of ['u+', 'u-', 'v+', 'v-'] as const) if (p.free(side, 4.5, 0.9)) fungus(p, side, 4.5, 1.4, 8, 3);
 };
 
@@ -257,7 +254,6 @@ const cylinders: RoomOwnFn = (x) => {
     const a = (k / 12) * Math.PI * 2;
     sag(p, 'trim', [Math.sin(a) * 0.4, top - 0.5, Math.cos(a) * 0.4], [Math.sin(a) * (p.inner - 0.4), 2.6 + hsh(k, 3) * 1.2, Math.cos(a) * (p.inner - 0.4)], 0.7, 0.025, CABLE, k, 0);
   }
-  p.light('sigil', 0, top - 1, 0);
   for (const side of ['u+', 'u-'] as const) if (p.free(side, -4, 0.9)) fungus(p, side, -4, 3.6, 6, 11);
 };
 
