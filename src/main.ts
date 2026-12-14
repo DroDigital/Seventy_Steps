@@ -405,7 +405,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const mind = fallen ?? game.mind.sanity;
         mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, ground: feet, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
         mistWakes.update(pipeline.post, camera.position, alpha);
-        mistCurrent(time, playerAt, !!game.overworld && !enclosed && game.overworld.region !== 'slumber_stairs');
+        mistCurrent(time, playerAt, !!game.overworld && !enclosed && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
         skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
