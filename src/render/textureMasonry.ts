@@ -7,6 +7,7 @@
 import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { crackAcross, laid, splits } from './textureLaid';
 
 /** Colour at texture coordinate (u, v) in [0, 1). Must tile across the edges. */
 export type TexelFn = (u: number, v: number, seed: number) => Rgb;
@@ -16,62 +17,74 @@ export const edgePx = (t: number, px: number): number => Math.min(t, 1 - t) * px
 
 const MOSS: Rgb = mixRgb(BASE.seaGrey, BASE.charcoal, 0.45);
 
-/** Staggered masonry: 4 blocks × 8 rows of 32 × 16 texels, mortar, per-block tone and chips, grain, cracks, damp. */
+/**
+ * Coursed masonry, laid by hand (2026-12-14, asked: more irregular, more worn): courses of unequal height, each of blocks of unequal
+ * length set at its own offset, the joints wandering; per-block tone, grain and tooling, a corner or a face spalled off, cracks, the
+ * mortar raked out in places, damp blooming pale with salt low down and green where it stands.
+ */
 export const stone: TexelFn = (u, v, seed) => {
-  const y = v * 8;
-  const row = Math.floor(y);
-  const x = u * 4 + (row % 2) * 0.5 + 0.13 * (hash2(0, row, seed + 3) - 0.5) * (row % 2 ? 0 : 1);
-  const col = Math.floor(x);
-  const [fx, fy] = [x - col, y - row];
-  const chip = hash2(col % 4, row, seed + 9) < 0.25 && fx + fy < 0.18;
-  const mortar = Math.min(edgePx(fx, 32), edgePx(fy, 16));
-  const tone = hash2(col % 4, row, seed);
+  const p = laid(u, v, seed, { rows: 8, min: 3, max: 5, rowJitter: 0.35, jitter: 0.4, wander: 0.8, size: 128 });
+  const tone = p.id;
   const grain = fbm(u * 16, v * 16, seed, 3, 16);
   const crack = 1 - Math.abs(2 * fbm(u * 8, v * 8, seed + 7, 3, 8) - 1);
   const damp = fbm(u * 2, v * 2, seed + 21, 2, 2);
+  const salt = fbm(u * 3, v * 5, seed + 27, 3, 3, 5);
   let c = mixRgb(BASE.charcoal, BASE.seaGrey, 0.3 + 0.4 * tone);
-  c = mixRgb(c, BASE.bone, 0.28 * grain);
+  c = mixRgb(c, BASE.bone, 0.24 * grain + 0.06 * hash2(p.row, p.col, seed + 2));
+  c = scaleRgb(c, 0.96 + 0.08 * Math.sin((p.fx * 3 + p.fy * 9 + tone * 5) * 6.28)); // the tooling's faint ridges
   c = mixRgb(c, MOSS, Math.max(0, damp - 0.55) * 1.2);
-  if (crack > 0.94) c = scaleRgb(c, 0.55);
-  if (mortar < 1.4 || chip) c = scaleRgb(BASE.charcoal, 0.75 + 0.2 * grain);
-  else if (mortar < 2.4) c = scaleRgb(c, 0.82); // bevelled edge
+  c = mixRgb(c, BASE.bone, Math.max(0, salt - 0.62) * 0.9); // nitre blooming out of the stone
+  const spall = hash2(p.row, p.col, seed + 9) < 0.22 && (p.fx + p.fy < 0.22 || p.fx - p.fy > 0.78); // a corner broken off
+  const face = hash2(p.row, p.col, seed + 13) < 0.06 && fbm(u * 24, v * 24, seed + 15, 2, 24) > 0.52; // a face spalled
+  const raked = Math.max(0, fbm(u * 5, v * 5, seed + 33, 2, 5) - 0.5) * 2.4; // mortar gone from the joints
+  if (crack > 0.95 && hash2(p.row, p.col, seed + 5) < 0.6) c = scaleRgb(c, 0.55);
+  if (p.edge < 1.2 + raked || spall) return scaleRgb(BASE.charcoal, (spall ? 0.85 : 0.6 + 0.2 * grain) * (1 - 0.2 * raked));
+  if (face) return scaleRgb(c, 0.7);
+  if (p.edge < 2.3) return scaleRgb(c, 0.84); // the arris, worn round
   return c;
 };
 
-/** Flagstones: 4 rows of 32-texel slabs, each row shifted by its own amount; grout (never black), tone, wear, cracks, moss in the joints. */
+/**
+ * Flagstones, laid by hand (2026-12-14): rows of unequal width of slabs of unequal length, the joints wandering, each slab its own tone,
+ * some sunk and darker, some cracked across, their arrises worn round, the middle of the floor worn smooth and dark where feet went,
+ * grit and moss in the joints.
+ */
 export const slab: TexelFn = (u, v, seed) => {
-  const y = v * 4;
-  const row = Math.floor(y);
-  const x = u * 4 + hash2(row, 1, seed + 4) * 0.8;
-  const col = Math.floor(x);
-  const [fx, fy] = [x - col, y - row];
-  const grout = Math.min(edgePx(fx, 32), edgePx(fy, 32));
-  const tone = hash2(col % 4, row, seed);
+  const p = laid(u, v, seed, { rows: 4, min: 2, max: 4, rowJitter: 0.4, jitter: 0.45, wander: 1.2, size: 128 });
   const grain = fbm(u * 16, v * 16, seed, 2, 16);
   const wear = fbm(u * 4, v * 4, seed + 13, 3, 4);
-  const crack = 1 - Math.abs(2 * fbm(u * 8, v * 8, seed + 7, 3, 8) - 1);
-  let c = mixRgb(BASE.seaGrey, BASE.bone, 0.12 + 0.24 * tone);
+  const path = fbm(u * 1.5, v * 3, seed + 17, 3, 1.5, 3);
+  let c = mixRgb(BASE.seaGrey, BASE.bone, 0.1 + 0.28 * p.id);
   c = scaleRgb(c, 0.86 + 0.18 * grain);
-  c = mixRgb(c, BASE.charcoal, Math.max(0, wear - 0.6) * 0.8);
-  if (crack > 0.972 && hash2(col % 4, row, seed + 5) < 0.55) c = scaleRgb(c, 0.78);
-  if (grout < 1.2) c = mixRgb(scaleRgb(c, 0.55), MOSS, 0.35 * grain);
+  if (hash2(p.row, p.col, seed + 19) < 0.18) c = scaleRgb(c, 0.8); // sunk, and holding the damp
+  c = mixRgb(c, BASE.charcoal, Math.max(0, wear - 0.6) * 0.8 + Math.max(0, path - 0.55) * 0.5);
+  if (hash2(p.row, p.col, seed + 5) < 0.3 && crackAcross(p, u, v, seed, 0.8)) c = scaleRgb(c, 0.6);
+  const chip = hash2(p.row, p.col, seed + 23) < 0.3 && (p.fx + p.fy < 0.16 || (1 - p.fx) + (1 - p.fy) < 0.16);
+  if (p.edge < 1.3 || chip) return mixRgb(scaleRgb(c, 0.5), MOSS, 0.4 * grain);
+  if (p.edge < 2.4) return scaleRgb(c, 0.88);
   return c;
 };
 
-/** Small bricks, 16 × 8 texels in running bond, with pale mortar and burnt headers. */
+/** Small bricks, 16 × 8 texels in running bond, with pale mortar and burnt headers; (2026-12-14) the courses wander, some bricks spalled to their soft core, the mortar washed out of the joints in places, salt and soot blooming. */
 export const brick: TexelFn = (u, v, seed) => {
-  const y = v * 16;
-  const row = Math.floor(y);
-  const x = u * 8 + (row % 2) * 0.5;
-  const col = Math.floor(x);
-  const mortar = Math.min(edgePx(x - col, 16), edgePx(y - row, 8));
-  const tone = hash2(col % 8, row, seed);
+  const wob = (fbm(u * 6, v * 6, seed + 50, 2, 6) - 0.5) * 0.25;
+  const y = v * 16 + wob * 0.6;
+  const row = ((Math.floor(y) % 16) + 16) % 16;
+  const x = u * 8 + (row % 2) * 0.5 + wob * 0.3 + (hash2(row, 1, seed) - 0.5) * 0.08;
+  const col = ((Math.floor(x) % 8) + 8) % 8;
+  const [fx, fy] = [x - Math.floor(x), y - Math.floor(y)];
+  const washed = Math.max(0, fbm(u * 5, v * 5, seed + 33, 2, 5) - 0.55) * 2;
+  const mortar = Math.min(edgePx(fx, 16), edgePx(fy, 8)) - washed;
+  const tone = hash2(col, row, seed);
   const soot = fbm(u * 3, v * 3, seed + 2, 2, 3);
+  const salt = fbm(u * 3, v * 6, seed + 27, 3, 3, 6);
   let c = mixRgb(scaleRgb(BASE.rust, 0.7), mixRgb(BASE.rust, BASE.bone, 0.3), tone);
   if (tone > 0.9) c = scaleRgb(BASE.rust, 0.45); // an overfired brick
   c = mixRgb(c, BASE.charcoal, Math.max(0, soot - 0.5));
+  c = mixRgb(c, BASE.bone, Math.max(0, salt - 0.64) * 0.8);
   c = scaleRgb(c, 0.9 + 0.2 * fbm(u * 32, v * 32, seed, 2, 32));
-  if (mortar < 1.1) c = mixRgb(BASE.seaGrey, BASE.bone, 0.3);
+  if (mortar < 1.1) return washed > 0.4 ? scaleRgb(BASE.charcoal, 0.7) : mixRgb(BASE.seaGrey, BASE.bone, 0.3);
+  if (hash2(col, row, seed + 9) < 0.07 && fbm(u * 32, v * 32, seed + 12, 2, 32) > 0.45) return scaleRgb(mixRgb(BASE.rust, BASE.charcoal, 0.35), 0.8); // spalled to its core
   return c;
 };
 
@@ -98,15 +111,18 @@ function voronoi(u: number, v: number, n: number, seed: number): readonly [numbe
   return [d1, d2, hash2(col, row, seed + 3)];
 }
 
-/** Cobbles: rounded setts from a tiling Voronoi pattern, dark gaps, worn tops. */
+/** Cobbles: rounded setts from a tiling Voronoi pattern, dark gaps, worn tops; (2026-12-14) some sunk and dark, a few gone to the earth, grit and moss between. */
 export const cobble: TexelFn = (u, v, seed) => {
   const [d1, d2, tone] = voronoi(u, v, 8, seed);
   const gap = d2 - d1;
   const dome = Math.max(0, 1 - d1 * 1.4);
+  const grit = fbm(u * 32, v * 32, seed, 2, 32);
   let c = mixRgb(BASE.charcoal, BASE.seaGrey, 0.35 + 0.35 * tone);
-  c = mixRgb(c, BASE.bone, 0.25 * dome + 0.1 * fbm(u * 32, v * 32, seed, 2, 32));
-  if (gap < 0.12) c = mixRgb(scaleRgb(BASE.charcoal, 0.5), MOSS, 0.3);
-  else if (gap < 0.2) c = scaleRgb(c, 0.75);
+  c = mixRgb(c, BASE.bone, 0.25 * dome + 0.1 * grit);
+  if (tone > 0.86) c = scaleRgb(c, 0.75); // sunk
+  if (tone < 0.04) return mixRgb(scaleRgb(BASE.rust, 0.5), BASE.charcoal, 0.5 + 0.3 * grit); // gone: the earth under it
+  if (gap < 0.12) return mixRgb(scaleRgb(BASE.charcoal, 0.5), MOSS, 0.3 + 0.3 * grit);
+  if (gap < 0.2) return scaleRgb(c, 0.75);
   return c;
 };
 
@@ -142,17 +158,26 @@ export const shingle: TexelFn = (u, v, seed) => {
   return c;
 };
 
-/** Eight vertical planks with dark seams, wavy grain and knots. */
+/** Planks of unequal width with dark seams, wavy grain and knots; (2026-12-14) their ends butted at their own heights, nailed there, worn pale and stained dark where used. */
 export const wood: TexelFn = (u, v, seed) => {
-  const x = u * 8;
-  const plank = Math.floor(x);
-  const fx = x - plank;
+  const b = splits(8, 0.35, seed, 3);
+  let plank = 0;
+  while (plank < 7 && u >= b[plank + 1]!) plank++;
+  const fx = (u - b[plank]!) / (b[plank + 1]! - b[plank]!);
+  const pw = (b[plank + 1]! - b[plank]!) * 128;
   const warp = fbm(u * 32, v * 4, seed + plank * 31, 3, 32, 4);
   const grain = 0.5 + 0.5 * Math.sin((fx * 5 + warp * 2.5) * Math.PI * 2);
   const knot = fbm(u * 16, v * 16, seed + 77, 2, 16);
-  let c = mixRgb(scaleRgb(BASE.rust, 0.55), BASE.rust, 0.3 + 0.4 * hash2(plank, 0, seed));
+  const butt = hash2(plank, 4, seed); // where this plank meets the next along it
+  const fy = (((v - butt) % 1) + 1) % 1;
+  const piece = hash2(plank, fy < 0.5 ? 1 : 2, seed + 6) * (v < butt ? 1 : 0.7);
+  let c = mixRgb(scaleRgb(BASE.rust, 0.55), BASE.rust, 0.3 + 0.4 * hash2(plank, 0, seed) + 0.08 * piece);
   c = mixRgb(c, BASE.bone, 0.08 + 0.14 * grain);
+  c = mixRgb(c, BASE.charcoal, Math.max(0, fbm(u * 3, v * 3, seed + 91, 2, 3) - 0.6) * 0.9); // stains
   if (knot > 0.8) c = scaleRgb(c, 0.6);
-  if (edgePx(fx, 16) < 1) c = scaleRgb(BASE.charcoal, 0.6);
+  const end = Math.min(fy, 1 - fy) * 128;
+  if (edgePx(fx, pw) < 1 || end < 0.8) return scaleRgb(BASE.charcoal, 0.6);
+  if (end < 4 && Math.abs(fx - 0.3) * pw < 0.9) return scaleRgb(BASE.charcoal, 0.45); // a nail's head
+  if (end < 4 && Math.abs(fx - 0.7) * pw < 0.9) return scaleRgb(BASE.charcoal, 0.45);
   return c;
 };

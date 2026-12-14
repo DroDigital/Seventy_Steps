@@ -7,6 +7,8 @@
  * is made with `moving` (render/motion.ts). Render only.
  */
 
+import { DUNGEON_GREEBLES } from '../data/dungeonGreebles';
+import { greeble } from './dungeonGreeble';
 import type * as THREE from 'three';
 import { isWash, settleWash } from './wallWash';
 import type { XZ } from '../core/geom';
@@ -49,17 +51,19 @@ const WARM: Rgb = [0.86, 0.62, 0.34];
 /** The room's own built things, if it has any. */
 export function roomOwn(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, avoid: readonly Spot[]): Dressed[] {
   const fn = ROOM_OWN[`${d.def.id}/${r.def.id}`];
-  if (!fn) return [];
+  if (!fn && !DUNGEON_GREEBLES[d.def.id]) return [];
   const out: HallOut = { wall: [], wood: [], beam: [], trim: [], glow: [], cloth: [], shine: [], faint: [] };
   const lit: Dressed[] = [];
   const floor = floorRange(r)[1];
   const lore = r.def.boss ? HALL_LORE[r.def.boss[0]!] : undefined;
-  fn({
+  const x: RoomCtx = {
     d, r, kit, c, glow: lore?.glow ?? WARM, floor, top: floor + DUNGEON.height - 0.05, open: kit.roof === 'open', half: r.half, avoid, out,
     rng: createRng((hash2(Math.round(r.x), Math.round(r.z), 1212) * 4294967296) >>> 0),
     at: (u, v) => roomPoint(r, u, v),
     light: (kind, x, y, z, o = {}) => void lit.push({ kind: 'glow', kit, light: { x, y, z, kind, ...o } }),
-  });
+  };
+  fn?.(x);
+  greeble(x, !!fn); // (2026-12-14: what lies at its walls' feet and grows there, by its dungeon's tale)
   for (const list of Object.values(out) as THREE.BufferGeometry[][]) list.forEach((g, i) => isWash(g) && (list[i] = settleWash(g, c))); // (2026-12-14: a stain takes the room's stone at its rim, render/wallWash.ts)
   return [...dressGroups(out, kit, at), ...lit];
 }

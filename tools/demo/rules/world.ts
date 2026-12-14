@@ -110,6 +110,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/dungeonLooks.ts', decl: 'KIT_LOOKS', shape: 'properties', keep: kept('kits') }, // (round 122: the Stairs of Slumber's kits' own looks)
   { file: 'src/data/relief.ts', decl: 'RELIEF', shape: 'properties', keep: regions }, // (2026-11-29: each realm's hills, the dungeons' outsides)
   { file: 'src/data/dungeonSkins.ts', decl: 'DUNGEON_SKINS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/dungeonGreebles.ts', decl: 'DUNGEON_GREEBLES', shape: 'properties', keep: dungeons }, // (2026-12-14: what lies at each dungeon's walls)
   { file: 'src/data/dungeonShells.ts', decl: 'DUNGEON_HOUSES', shape: 'properties', keep: dungeons },
   { file: 'src/data/dungeonShells.ts', decl: 'BARROW_CROWNS', shape: 'properties', keep: dungeons },
   { file: 'src/data/dungeonShells.ts', decl: 'KIT_HOUSES', shape: 'properties', keep: kept('kits') },
