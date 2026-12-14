@@ -2851,3 +2851,14 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 - Reported, not changed: the bestiary's "wax ... a mask", the card's "What was left of a man", the death's lore of a fungus that flies
   off, the shot form's record, the set's jars, the `chant` alert and a man's cries, the painted frames' "bandaged figure" and "spider-fly",
   the rumour's "wires".
+
+## 2026-12-14, Phase 12 built, part 1: the Whisperer's groundwork (docs/creature_models/whisperer.md)
+
+- The author's answers written as "Decided (2026-12-14, Phase 12)" (docs/CREATURE_REVIEWS.md) and onto the sheet. Three overturned:
+  the seat (its back to the wall in the far corner, not mid-study), the scan (the lens machine's, not the head's) and the wires
+  (replaced by `whisperer_odour`); one added (the second body's rise on its wings at the fall); and the set's jars made the tale's
+  cylinders now.
+- Names the decisions left to me, the simplest that fit: the lens machine's anchor `lens` (for "the lens") and the speech machine's
+  `speech`; the odour's origin the anchor `seat` ("strongest where he sat"), performed by `body` (the haze seeps from under the gown);
+  the second body's own parts `thing`, `wingL` and `wingR`. The `plugs` anchor goes with the wires.
+- The Tripo keys corrected on the sheet to one a try (`s12-whisperer-a1-<date>` to `a5`, `b1` to `b5`).

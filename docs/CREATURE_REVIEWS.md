@@ -3106,6 +3106,51 @@ and several sets of limbs); the rumour's "wires" (the tale's are the instruments
     A-pose and would bind the chair to the legs; the second is no biped). The second prompt is for the thing alone; the chair, gown, face
     and hands are the first body's, grafted (as the Mi-Go's wings were).
 
+## Decided (2026-12-14, Phase 12)
+
+The author's answers to "For the author to decide (Phase 12)". "As recommended" takes the recommendation above as written;
+**Overturned** marks where the author did not. **Marked ¶ are every blow change.** Built in two parts: part 1 (these decisions, the two
+rules raised for every creature, the study's changes and the odour) and part 2 (the two bodies, their clips, blows, gates and pictures).
+
+1. **The capsule**: fitted to the seated body and its chair through the entity's own `body`, about 1.35 m tall and 0.5 m round, as
+   recommended; fitted to the measured body in part 2.
+2. **The chair**: a rigid part of the model, struck as the body, as recommended.
+3. **The machines**: one cylinder and the three instruments with their cords, on a small table at the chair's side, toward the wall where
+   the investigator cannot walk into it; rigid parts, not struck, as recommended, but their two origins are the lens (`lens`) and the
+   speech machine (`speech`) (10). The tale puts them on "the great centre-table": the side table is listed under "Invented, fitting".
+   **Overturned**: the set's nine jars become the tale's foot-high metal cylinders now, not later.
+4. **The face and the hands**: as recommended (their own parts; the clamps hidden under the scarf and the cuffs till the fall; no jaw;
+   the gown's skirt on short chains with the morph `empty`; the scarf's ends on two short chains).
+5. **Overturned: not mid-study.** Its back to the wall, facing out into the room: in the far corner, where the tale has it, with the
+   fight's ring moved or widened to take it in; if the tests and the audit say the ring cannot reach the corner, at the middle of the far
+   wall, which the ring reaches (which: docs/DECISIONS.md). The chair never turns: it is drawn at its post's yaw, and only the head
+   tracks the investigator, within its arc. The study's changes (the seat, the ring, the jars) are their own commit.
+6. **The second form**: the eldritch variant alone (not a phase, not the fall), a body of its own and not `mi_go.s7m`, as recommended.
+   Its raised rule, for every creature, in its own commit before the whisperer's: **a variant or a phase may name its own asset**. Its
+   change of body is the game's swap with the sanity band. Both bodies share everything but the man (the chair, the table and its
+   machines, the gown, the face and the hands), held where the first body holds them, so only what is under the gown changes.
+7. **`speak`**: as recommended (`model.still`; the scarf and the gown's breast shiver as loud as the voice; a stiff nod now and then).
+8. **The fall**: as recommended, with its raised rule, for every creature, in its own commit: **a model's death may leave parts
+   behind**. Added: if the investigator's mind is Fractured or worse at the kill, so that the second body is drawn, the thing unclamps
+   from the face and hands, spreads its wings and rises, fading as the game's rise does (its death's lore: it "goes up on its wings
+   toward Yuggoth"). What is left in the chair is the same in either body.
+9. **The darkness**: as recommended (the hook kept, no light of its own; the face and hands pale enough to be the lantern's first find,
+   then the scarf; the lenses take the lantern). The low lamp waits for a later phase.
+10. **The blows**, each from a source of its own:
+    - `whisperer_buzz`, `summon` and the `darkness` hook: kept, as recommended.
+    - ¶ `whisperer_needle`: re-staged as recommended (the right hand raised, pointing stiffly, a pulse along it; origin `fingerR`).
+    - ¶ **Overturned**: `whisperer_scan` is the lens machine sweeping the room; its origin the lens, not the head (the head keeps the
+      buzz).
+    - ¶ `whisperer_cylinders`: re-staged as recommended (three words of the speech machine's metallic voice, the shot form a voice's, no
+      longer `'cylinder'`; origin `speech`).
+    - ¶ **Overturned**: `whisperer_wires` is replaced by `whisperer_odour`, built on the kit's `toxic_cloud` like the Haunter's foetor
+      and Muñoz's ammonia: the queer odour the tale finds "strongest where he sat", a faint haze hanging low about the chair and drifting
+      slowly, gone when it is. Its numbers set by the balance audit, near the foetor's, and marked.
+    - Every changed blow's line rewritten, with its translations; no recorded line changes.
+11. **Tripo**: as recommended. Two bodies from the sheet's two prompts, both unrigged on skeletons of our own; what they share (6)
+    grafted from the first onto the second. The table and its machines, which the prompt leaves out, made in code; never a third
+    generation. Keys `s12-whisperer-a1-<date>` to `a5` for the first body and `b1` to `b5` for the second.
+
 ## Quotations and sources (Phase 12)
 
 Each quotation of §29 and docs/creature_models/whisperer.md, short, with the page it was read from on 2026-12-14. The rest of what
