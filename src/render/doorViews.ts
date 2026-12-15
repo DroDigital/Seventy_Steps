@@ -13,7 +13,7 @@ import type { DoorKind, DoorLook } from '../data/doors';
 import { CURTAIN } from '../data/curtainTuning';
 import { DOOR_GAIN, doorSound, materialOf } from '../data/doorSounds';
 import { SIM } from '../data/tuning';
-import type { Game } from '../systems/components';
+import { isAbsent, isUnseen, type Game } from '../systems/components';
 import { gatePlan, type DoorSpec } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
 import type { GameAudio } from './audio/gameAudio';
@@ -140,9 +140,11 @@ export function createDoors(scene: THREE.Scene, g: Game, audio: GameAudio): Door
       const movers: Mover[] = []; // who may open a door: anything awake that is about
       for (const [e, br] of c.brain) {
         const p = c.transform.get(e)?.pos;
-        if (p && br.state !== 'hidden' && !c.dead.has(e) && Math.hypot(p.x - camera.position.x, p.z - camera.position.z) < MAKE + 20) movers.push(moverOf(g, e));
+        if (p && br.state !== 'hidden' && !c.dead.has(e) && Math.hypot(p.x - camera.position.x, p.z - camera.position.z) < MAKE + 20 && present(g, e)) movers.push(moverOf(g, e));
       }
-      if (me) movers.push(moverOf(g, g.player.id));
+      if (me && present(g, g.player.id)) movers.push(moverOf(g, g.player.id));
+      const mate = g.coop?.seat.id; // (the companion has no brain: it walks through as the investigator does)
+      if (mate !== undefined && mate !== g.player.id && c.transform.has(mate) && present(g, mate)) movers.push(moverOf(g, mate));
       for (const d of doors) {
         const { spec } = d;
         const far = Math.hypot(spec.x - camera.position.x, spec.z - camera.position.z);
@@ -157,12 +159,13 @@ export function createDoors(scene: THREE.Scene, g: Game, audio: GameAudio): Door
         if (d.cloths) { // a drape: its cloth stepped among the bodies by it, and a rustle as one first pushes into it
           const bodies = movers.map((m) => inFrame(spec, m));
           let touched: boolean | null = null; // (null: no step was taken this frame, at a high frame rate; the touch is as it was)
-          for (const { cloth } of d.cloths) {
+          for (const { cloth, geo } of d.cloths) {
+            const was = cloth.awake < CURTAIN.rest;
             const t = stepCloth(cloth, bodies, dt, time);
             if (t !== null) touched = touched || t;
+            if (t !== null && (was || cloth.awake < CURTAIN.rest)) layCloth(geo, cloth); // (whenever it stepped, the step it fell asleep on too)
           }
           touched ??= d.brushed;
-          for (const { cloth, geo } of d.cloths) if (cloth.awake < CURTAIN.rest) layCloth(geo, cloth);
           if (touched && !d.brushed && d.quiet <= 0) {
             d.quiet = 0.8;
             sound(d, DOOR_KINDS.curtain.seconds, false);
@@ -206,6 +209,9 @@ export function createDoors(scene: THREE.Scene, g: Game, audio: GameAudio): Door
     },
   };
 }
+
+/** Whether a body is there to be felt: not away, and not unseen (a drape parting for Dunwich's horror would give it away, as the grass would). */
+const present = (g: Game, e: number): boolean => !isAbsent(g, e) && !isUnseen(g, e);
 
 /** A body as the doors see it: where it stands, how broad and tall it is, and how it moves (metres a second, over its last step). */
 function moverOf(g: Game, e: number): Mover {

@@ -171,10 +171,10 @@ ${BLAST_BEND_GLSL}
       press = max(press, (1.0 - smoothstep(b.w * 0.35, b.w * 1.1 + 0.01, r)) * low);
       away += d / max(r, 0.05) * (1.0 - smoothstep(b.w * 0.6, b.w * 1.9 + 0.01, r)) * low;
     }
-    press = max(press, 0.85 * laidAt(wp.xyz)); // and where one has gone, rising again over the trample's seconds
+    press = max(press, 0.85 * laidAt(wp.xyz) * (1.0 - smoothstep(0.6, 1.2, uBodies[0].y - wp.y))); // and where one has gone, rising again over the trample's seconds (on its own floor: not under a bridge it crossed)
     float h = aTread.x;
     wp.y -= h * press * ${MOSS.press.toFixed(3)};
-    wp.xz += normalize(wn.xz + 1e-4) * h * press * ${MOSS.spread.toFixed(3)} + away * h * ${MOSS.lean.toFixed(3)};
+    wp.xz += wn.xz * h * press * ${MOSS.spread.toFixed(3)} + away * h * ${MOSS.lean.toFixed(3)}; // (outward by its side's own facing: a flat top only sinks)
     treadDark = press * ${MOSS.dark.toFixed(3)};
   }
   vWorld = wp.xyz;

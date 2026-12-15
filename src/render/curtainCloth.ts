@@ -80,7 +80,7 @@ export function nearCloth(cloth: Cloth, b: ClothBody): boolean {
   return Math.abs(b.x - mid) < C.wake + b.r && Math.abs(b.z) < C.wake + b.r;
 }
 
-/** Moves `cloth` on by `dt` seconds among `bodies`, in steps of `C.step`; returns whether any body touched it, or null where no step was taken (a frame shorter than a step: nothing is known of a touch). */
+/** Moves `cloth` on by `dt` seconds among `bodies`, in steps of `C.step`; returns whether any body touched it, or null where no step was taken (a frame shorter than a step: nothing is known of a touch). A leaf held still (asleep, no body near it) says false: it is known that nothing touches it. */
 export function stepCloth(cloth: Cloth, bodies: readonly ClothBody[], dt: number, time: number): boolean | null {
   const near = bodies.filter((b) => nearCloth(cloth, b));
   if (near.length) cloth.awake = 0;

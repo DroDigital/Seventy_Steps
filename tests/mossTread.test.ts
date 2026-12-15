@@ -37,5 +37,8 @@ describe('moss under a foot (2026-12-15)', () => {
     expect(tread).toContain(MOSS.press.toFixed(3));
     expect(tread).toContain('treadDark');
     expect(WORLD_VERT).not.toContain('uRugs');
+    expect(tread).toContain('smoothstep(0.6, 1.2, uBodies[0].y - wp.y)'); // (a lane walked on a bridge does not press the moss below it)
+    expect(tread).toContain('wn.xz * h * press'); // (outward by a side's facing: a cushion's flat top only sinks, it does not slide one way)
+    expect(tread).not.toContain('normalize(wn.xz');
   });
 });
