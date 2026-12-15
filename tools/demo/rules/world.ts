@@ -28,6 +28,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/townPlansDream.ts', decl: 'DREAM_PLANS', shape: 'properties', keep: regions },
   { file: 'src/data/looks.ts', decl: 'LOOKS', shape: 'properties', keep: regions },
   { file: 'src/data/fogs.ts', decl: 'FOGS', shape: 'properties', keep: regions },
+  { file: 'src/data/fogBanks.ts', decl: 'BANKS', shape: 'properties', keep: regions }, // (2026-12-15: the mist's formations, by realm)
   { file: 'src/data/airFields.ts', decl: 'AIR_FIELDS', shape: 'properties', keep: regions },
   { file: 'src/data/skylines.ts', decl: 'SKYLINES', shape: 'properties', keep: regions },
   { file: 'src/data/farLooks.ts', decl: 'FAR_REGIONS', shape: 'properties', keep: regions },

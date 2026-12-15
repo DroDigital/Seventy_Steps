@@ -23,6 +23,8 @@ export function bloomSize(w: number, h: number, i: number): readonly [number, nu
 export interface Bloom {
   /** What the post pass lays over the picture: every scale together, at half the picture's size. */
   readonly texture: THREE.Texture;
+  /** The wider scales alone, at an eighth of the picture's size: a light's glow spread wide and smooth, which the mist scatters a far light into (shaders/lighting.ts bloomThrough; 2026-12-15). */
+  readonly wide: THREE.Texture;
   /** Gathers the bloom of `scene` (the world as drawn, before the post pass). Leaves the renderer's target changed. */
   render(renderer: THREE.WebGLRenderer, scene: THREE.Texture): void;
   setSize(w: number, h: number): void;
@@ -54,6 +56,7 @@ export function createBloom(w: number, h: number, type: THREE.TextureDataType): 
   };
   return {
     texture: up[0].texture,
+    wide: up[2].texture,
     render(renderer, scene) {
       bright.uniforms.tScene.value = scene;
       bright.uniforms.uTexel.value.set(1 / size.x, 1 / size.y);

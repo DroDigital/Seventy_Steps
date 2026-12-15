@@ -298,6 +298,7 @@ export const REAGENT = {
 /** Volumetric fog (round 16; render/volumetricFog.ts, the regions' mists in data/fogs.ts). */
 export const FOG = {
   steps: 16, // samples along each pixel's ray (their start dithered, as the picture is)
+  tailSteps: 6, // and past its reach, of the banks and the ceiling alone (data/fogBanks.ts FORMATION.tail; 2026-12-15)
   far: 56, // metres the march reaches; the far fog (FX.fogFar) takes over past it
   hazeHeight: 9, // metres over which the thin haze (FogDef.haze) thins to a third: the lamps' height and above (round 23)
   glow: 1, // how strongly the lamps shine in the mist (round 23: the mist is lower, so they meet less of it)...
@@ -307,6 +308,11 @@ export const FOG = {
   full: 15, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
   madness: 0.6, // a failing mind thickens it: this much more at full stress
   ease: 0.5, // share a second by which it turns to a new place's mist
+  // 2026-12-15, asked for: distant lights come through the mist. What the mist takes from a lamp, fire or lit window it gives back
+  // as an aureole about it (shaders/lighting.ts bloomThrough): wider (`wide`: how much brighter the wide scales are taken, as they
+  // are spread thinner) and stronger as more mist lies between, so a far light is a soft
+  // glow in a bank where it was swallowed, and its core still fades; past `fade` metres it dims toward `farthest` of itself.
+  scatter: { gain: 2.2, wide: 2.5, deep: 0.4, fade: [60, 150] as const, farthest: 0.55 },
 };
 
 export const HURT = {

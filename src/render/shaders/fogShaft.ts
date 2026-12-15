@@ -1,6 +1,7 @@
 /** Integrate transmitted and scattered light together. The same moving density (including wakes)
  * that hides the scene catches the moonlight. Both shadow cascades are shared with the surfaces. */
 import { MOON_MAPS } from './moonMaps';
+import { FORMATION } from '../../data/fogBanks';
 
 export const SHAFT_GLSL = /* glsl */ `
 ${MOON_MAPS}
@@ -40,12 +41,12 @@ vec4 shaftAlong(vec3 dir, float len, float jitter) {
     float nextEdge = start + span * mix(f, f * f, 0.63 * uFlow.w);
     float stepLen = nextEdge - edge;
     float t = edge + stepLen * jitter;
-    float silver, filament;
+    float silver, filament, body;
     vec3 p = uCamPos + dir * t;
-    float s = fogDensity(p, t, stepLen, moon, silver, filament);
+    float s = fogDensity(p, t, stepLen, moon, silver, filament, body);
     if (s > 1e-4) {
       float keep = exp(-s * stepLen);
-      vec3 litMist = tint * (1.0 + silver * uFogAir.z * 0.45);
+      vec3 litMist = tint * body * (1.0 + silver * uFogAir.z * 0.45);
       litMist += uFogColor * vec3(0.10, 0.52, 0.60) * filament;
       if (shafts && t < uShaft.z) {
         float gain = uShaft.x * (1.0 - smoothstep(uShaft.z * 0.8, uShaft.z, t));
@@ -56,6 +57,26 @@ vec4 shaftAlong(vec3 dir, float len, float jitter) {
       if (through < 0.001) break;
     }
     edge = nextEdge;
+  }
+  // 2026-12-15: past the march's reach the banks and the ceiling go on (they were cut off at FOG.far, and the far land
+  // stood clear behind a wall of mist): a few long steps of them alone, to the scene or the horizon.
+  float tailEnd = min(len, ${FORMATION.tail.toFixed(1)});
+  if (through > 0.002 && tailEnd > reach && (uBank.x > 0.0 || uDeck.x > 0.0)) {
+    float tailEdge = max(reach, start);
+    float tailSpan = tailEnd - tailEdge;
+    for (int i = 0; i < FOG_TAIL_STEPS; i++) {
+      float next = tailEdge + tailSpan / float(FOG_TAIL_STEPS);
+      float stepLen = next - tailEdge;
+      float t = tailEdge + stepLen * jitter;
+      float body;
+      float s = formations(uCamPos + dir * t, t, vec2(0.0), 0.0, body) * formationSky(dir, t);
+      if (s > 1e-4) {
+        float keep = exp(-s * stepLen);
+        light += through * (1.0 - keep) * tint * body;
+        through *= keep;
+      }
+      tailEdge = next;
+    }
   }
   return vec4(light, through);
 }

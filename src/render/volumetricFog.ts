@@ -13,6 +13,8 @@ import { LIVING } from '../data/mistLight';
 import { strewn } from '../world/planFill';
 import { ARENA_MISTS } from '../data/arenaMists';
 import { dungeonFogOf, FOGS, type FogDef } from '../data/fogs';
+import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
+import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
 import { FOG, SLUMBER } from '../data/tuning';
 import { descentGain, descentRise } from '../world/descent';
@@ -72,8 +74,29 @@ export function easeFog(from: FogDef, to: FogDef, k: number): FogDef {
   };
 }
 
+/** The banks and the ceiling wanted where the investigator stands (data/fogBanks.ts): none under a roof or on the arena's test ground, thinned to FORMATION.court in a horror's court. */
+export function banksOf(region: string | null, enclosed: boolean, court?: Court | null): BankDef {
+  if (enclosed || region === null) return NO_BANKS;
+  const base = BANKS[region] ?? BANKS.hub;
+  const share = court && court.share > 0 && ARENA_MISTS[court.boss] ? court.share : 0;
+  if (share <= 0) return base;
+  const k = 1 + (FORMATION.court - 1) * share;
+  return { ...base, density: base.density * k, deck: base.deck * k };
+}
+
+/** `from` turned toward `to` by share `k` (0–1). */
+export function easeBanks(from: BankDef, to: BankDef, k: number): BankDef {
+  const out = { ...from };
+  for (const key of Object.keys(to) as (keyof BankDef)[]) out[key] = mix(from[key], to[key], k);
+  return out;
+}
+
 export function createVolumetricFog(post: PostPass): VolumetricFog {
   let now: FogDef | null = null;
+  let banks: BankDef | null = null;
+  let ceiling = 0; // the ground the ceiling hangs over: the investigator's, followed slowly, so a climb takes them up into it
+  let [bx, bz, bt] = [0, 0, 0]; // how far the wind has carried the banks, and their own time
+  const field: { bank: number[]; deck: number[]; drift: number[]; ground: number; clock: number } = { bank: [0, 1, 1, 1], deck: [0, 0, 1, 1], drift: [0, 0, 0], ground: 0, clock: 0 };
   let ground = 0;
   let roof = 0; // how far under a roof the mist is (0 in the open air, 1 enclosed): eased like the mist itself, so its tone crosses a threshold as its density does
   let last = -1;
@@ -81,6 +104,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   return {
     snap() {
       now = null;
+      banks = null;
     },
     update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
@@ -102,6 +126,23 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, f.enclosed ? 0 : LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
       u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof));
       u.uFogDrift.value.set(dx, dz, time);
+      // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
+      const wantBanks = banksOf(f.region, f.enclosed, f.court);
+      banks = banks ? easeBanks(banks, wantBanks, Math.min(1, dt * FOG.ease)) : wantBanks;
+      ceiling = dt === 0 ? f.ground : mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase));
+      [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
+      const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * (f.wood ?? 0)), wet), f.setting * FORMATION.thickMax);
+      field.bank = [banks.density * bthick, banks.top, coverLevel(banks.cover), 1 / banks.span];
+      field.deck = [banks.deck * bthick, ceiling + banks.deckBase, banks.deckDepth, coverLevel(banks.deckCover)];
+      field.drift = [bx, bz, bt];
+      field.ground = ground - 0.3;
+      field.clock = time;
+      u.uBank?.value.set(...(field.bank as [number, number, number, number]));
+      u.uDeck?.value.set(...(field.deck as [number, number, number, number]));
+      const [o0, o1] = FORMATION.skyOpen;
+      const k = Math.min(1, Math.max(0, (f.stress - o0) / (o1 - o0)));
+      u.uBankDrift?.value.set(bx, bz, bt, k * k * (3 - 2 * k));
+      MIST.bank = f.enclosed ? 0 : formationAt(field as unknown as BankField, _camera.position.x, ground + 1.3, _camera.position.z);
     },
   };
 }
@@ -110,7 +151,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
 export const mistTone = (dark: number, roof: number | boolean = 0): number => 1 - Math.min(1, Math.max(0, dark)) * (1 - mix(NIGHT_DARK.openFog, NIGHT_DARK.fog, Math.min(1, Math.max(0, Number(roof)))));
 
 /** How thick the mist is about the investigator now (the density at the ground, as drawn: round 35, for what looks out of it). */
-export const MIST = { thickness: 0 };
+export const MIST = { thickness: 0, bank: 0 }; // bank: the density of the banks and the ceiling about the investigator (2026-12-15)
 
 /** How wooded the land is where the camera stands (0 in a clearing, and on any ground but grass and leaves), for the mist that gathers among trees (round 35). */
 export function woodOf(region: string | null, x: number, z: number): number {

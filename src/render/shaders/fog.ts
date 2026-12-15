@@ -16,6 +16,7 @@ import { MIST_NOISE_GLSL } from '../mistNoise';
 import { FOG } from '../../data/playTuning';
 import { LIVING } from '../../data/mistLight';
 import { SHAFT_GLSL } from './fogShaft';
+import { FOG_BANKS_GLSL } from './fogBanks';
 import { FOG_LANTERN_GLSL } from './fogLantern';
 import { BLAST_GLSL } from './blast';
 import { LAMP_SLOTS, WINDOW_LIGHT_GLSL } from './common';
@@ -53,6 +54,7 @@ ${FOG_LANTERN_GLSL}
 ${BLAST_GLSL}
 
 ${MIST_NOISE_GLSL}
+${FOG_BANKS_GLSL}
 uniform sampler2D tFlow; // horizontal velocity, dye density, fluid mask
 uniform vec4 uFlow; // left, bottom, inverse span, active
 
@@ -80,9 +82,10 @@ vec3 wakeAt(vec3 p) {
 // Stretch the noise into horizontal curls. A slower bank lifts and folds the
 // smaller streams crossing it. The last octave fades as the march gets coarser.
 const vec3 BANK_SCALE = vec3(0.091, 0.35, 0.091);
-float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, out float filament) {
+float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, out float filament, out float body) {
   filament = 0.0;
   silver = 0.0;
+  body = 1.0;
   float up = max(p.y - uFog.z, 0.0);
   float distant = smoothstep(uFogStart.x, uFogStart.y, t);
   float low = uFog.x * exp(-up / uFog.y);
@@ -96,8 +99,13 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
     push = (flow.rg * 255.0 - 128.0) / 31.0 * local;
     dye = flow.b * 2.55 * flow.a;
   }
-  if (local + distant <= 0.0) return 0.0;
-  vec3 wake = uWakeCount > 0 && low > 1e-4 ? wakeAt(p) : vec3(0.0);
+  vec3 wake = uWakeCount > 0 && (low > 1e-4 || uBank.x > 0.0) ? wakeAt(p) : vec3(0.0);
+  // 2026-12-15: the banks and the ceiling (fogBanks.ts). The same current and wakes that part the low mist part
+  // their feet: a body walking through a bank leaves a lane behind it, and the current's emptied channels are clear.
+  float feet = 1.0 - smoothstep(2.0, 6.0, up);
+  float formLight;
+  float form = formations(p, t, (push * 0.65 + wake.yz) * feet, wake.x + local * feet * 0.6 * (1.0 - min(dye, 1.0)), formLight) * formationSky(normalize(p - uCamPos), t);
+  if (local + distant <= 0.0) return form;
   low *= 1.0 - wake.x;
   if (low > 1e-4) low *= blastMist(p.xz, uFogDrift.z); // (round 116: a blast's wave throws it out of its ring: blast.ts)
   if (low > 1e-4) {
@@ -144,12 +152,15 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
     // ...and over minutes whole banks thicken and thin as they roll across the land (a few sines, no noise to pay for).
     low *= 1.0 + uFogAir.w * 0.8 * sin(dot(p.xz, vec2(0.021, 0.014)) + uFogDrift.z * 0.05 + 1.7 * sin(dot(p.xz, vec2(-0.011, 0.019)) - uFogDrift.z * 0.031));
   }
-  return low + distant * uFogAir.x * exp(-up / uFogAir.y);
+  float air = distant * uFogAir.x * exp(-up / uFogAir.y);
+  body = mix(1.0, formLight, form / max(low + air + form, 1e-5));
+  return low + air + form;
 }
 
 // The mist's own light toward a direction: its tint, and more of it in the moon's quarter, less in the far one.
 vec3 fogTint(vec3 dir, float moon) {
-  float side = 0.5 + 0.5 * dot(normalize(dir.xz + vec2(1e-4)), normalize(uMoonDir.xz + vec2(1e-4)));
+  // (2026-12-15: straight up or down the ray has no bearing, and its side flickered between the moon's and the far one; it fades to an even half there)
+  float side = 0.5 + 0.5 * dot(normalize(dir.xz + vec2(1e-4)), normalize(uMoonDir.xz + vec2(1e-4))) * smoothstep(0.05, 0.35, length(dir.xz));
   // Henyey-Greenstein phase relative to isotropic scattering. Keep an
   // ambient floor and bound the peak when looking directly into the moon.
   float mu = clamp(dot(dir, uMoonDir), -1.0, 1.0);
@@ -194,12 +205,15 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
   vec3 drift = near - vec3(uFogDrift.x, 0.0, uFogDrift.y);
   float veil = fogNoise(drift * vec3(0.34, 1.35, 0.34) + uFogDrift.z * 0.035);
   thick *= 1.0 + uFog.w * smoothstep(0.05, 2.0, h2) * (veil - 0.5) * 1.5;
+  float formLight;
+  float form = formations(near, clamp(t0, 0.0, len), vec2(0.0), 0.0, formLight) * formationSky(d, clamp(t0, 0.0, len)); // (2026-12-15: a lamp in a bank glows in it, and a bank before a lamp hides it)
+  thick += form;
   float cone = 1.0;
   if (aim.w > 0.0) {
     vec3 off = near - c;
     cone = mix(1.0, smoothstep(-0.15, 0.85, dot(normalize(off + vec3(1e-4)), aim.xyz)), aim.w * smoothstep(0.2, 1.2, length(off)));
   }
-  return col * cone * along * thick * (1.0 - h2 / (range * range)) * exp(-(uFogAir.x + uFog.x * 0.2) * 0.6 * clamp(t0, 0.0, len));
+  return col * cone * along * thick * (1.0 - h2 / (range * range)) * exp(-(uFogAir.x + uFog.x * 0.2 + form * 0.5) * 0.6 * clamp(t0, 0.0, len));
 }
 
 ${SHAFT_GLSL}
