@@ -96,14 +96,11 @@ function valve(look: DoorLook, lw: number, h: number, s: 1 | -1): LeafPart {
   return { geo: wrap(slices, lw, h), ...(vein.length && { glow: merged(vein) }) };
 }
 
-/** A drape: slats with their folds toward and away. */
-function drape(look: DoorLook, lw: number, h: number, s: 1 | -1): LeafPart {
-  const n = 7;
-  const at = (a: number, b: number): [number, number] => (s === 1 ? [a, b] : [-b, -a]);
-  const folds = Array.from({ length: n }, (_, i) => slab(...at((i * lw) / n, ((i + 1) * lw) / n + 0.01), 0.1, h - 0.15, 0.06, vary(look.tone, 0.82 + 0.22 * (i % 2)), i % 2 ? 0.05 : -0.05));
-  const hem = slab(...at(0, lw), 0.06, 0.2, 0.14, look.trim);
-  return { geo: wrap([...folds, hem], lw, h) };
-}
+/** A drape's colours, lifted as every door's are: its cloth and its hem (2026-12-15: the drape itself is cloth, render/curtainCloth.ts, hung by render/doorViews.ts). */
+export const drapeColours = (look: DoorLook): { tone: Rgb; trim: Rgb } => {
+  const l = lifted(look);
+  return { tone: [...l.tone] as Rgb, trim: [...l.trim] as Rgb };
+};
 
 /** The frame that stays: posts and a lintel beam (timber or iron), a rod (drapes), none (slabs, valves). */
 function frameOf(look: DoorLook, w: number, h: number): THREE.BufferGeometry | null {
@@ -122,8 +119,10 @@ export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
   let p = cache.get(key);
   if (p) return p;
   const lw = w / 2 - 0.02;
-  const build = { plank, grille, slab: null, membrane: valve, curtain: drape }[look.kind];
-  const [left, right]: [LeafPart, LeafPart] = build ? [build(look, lw, h - 0.03, 1), build(look, lw, h - 0.03, -1)] : [stone(look, w, h), { geo: new THREE.BufferGeometry() }];
+  const build = { plank, grille, slab: null, membrane: valve, curtain: null }[look.kind];
+  const [left, right]: [LeafPart, LeafPart] = build ? [build(look, lw, h - 0.03, 1), build(look, lw, h - 0.03, -1)]
+    : look.kind === 'curtain' ? [{ geo: new THREE.BufferGeometry() }, { geo: new THREE.BufferGeometry() }] // (its leaves are cloth, made for each doorway: render/doorViews.ts)
+    : [stone(look, w, h), { geo: new THREE.BufferGeometry() }];
   const uv: [number, number] = look.kind === 'plank' ? [0.5, 0.5] : [1, 1];
   p = {
     left, right, frame: frameOf(look, w, h),

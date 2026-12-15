@@ -11,6 +11,7 @@ import { DUNGEON_GREEBLES } from '../data/dungeonGreebles';
 import { greeble } from './dungeonGreeble';
 import type * as THREE from 'three';
 import { isWash, settleWash } from './wallWash';
+import { clearOfDoors, roomPassages } from './doorClear';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import { HALL_LORE } from '../data/hallLore';
@@ -65,5 +66,7 @@ export function roomOwn(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb
   fn?.(x);
   greeble(x, !!fn); // (2026-12-14: what lies at its walls' feet and grows there, by its dungeon's tale)
   for (const list of Object.values(out) as THREE.BufferGeometry[][]) list.forEach((g, i) => isWash(g) && (list[i] = settleWash(g, c))); // (2026-12-14: a stain takes the room's stone at its rim, render/wallWash.ts)
+  const passages = roomPassages(d, r); // (2026-12-15: nothing it lays stands in a doorway's or a window's way; render/doorClear.ts)
+  for (const [key, list] of Object.entries(out) as [keyof HallOut, THREE.BufferGeometry[]][]) out[key] = list.flatMap((g) => clearOfDoors(g, passages) ?? []);
   return [...dressGroups(out, kit, at), ...lit];
 }

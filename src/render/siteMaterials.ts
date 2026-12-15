@@ -12,8 +12,11 @@ import { createWorldMaterial } from './worldMaterial';
 type SiteTexture = KitTexture | FloorArt | 'cloth';
 /** A material group. The `+` suffix brings attached detail forward at depth ties. */
 type Still = KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow' | 'faint'}+`;
-/** ...and the `~` suffix is what moves of itself (2026-12-12; render/motion.ts), a mesh of its own. */
-export type Group = Still | `${Still}~`;
+/** ...and the `~` suffix is what moves of itself (2026-12-12; render/motion.ts), a mesh of its own; the `^` suffix what a foot presses, a cushion of moss (2026-12-15; the world shader's TREAD block). */
+export type Group = Still | `${Still}~` | `${Still}^`;
+
+/** Whether a geometry is moved by a foot (it carries `aTread`: the world shader's TREAD block). */
+export const isTread = (geo: THREE.BufferGeometry): boolean => !!geo.getAttribute('aTread');
 /** Organic surfaces blend rotated copies. A fixed pattern can blend shifted copies where its joints stay aligned. */
 const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
 const PATTERN_OFFSETS: Partial<Record<SiteTexture, readonly [number, number]>> = {
@@ -26,7 +29,8 @@ export const material = (group: Group): THREE.ShaderMaterial => {
   let m = materials.get(group);
   if (!m) {
     const move = group.endsWith('~');
-    const still = move ? group.slice(0, -1) : group;
+    const tread = group.endsWith('^');
+    const still = move || tread ? group.slice(0, -1) : group;
     const relief = still.endsWith('+');
     const texture = (relief ? still.slice(0, -1) : still) as SiteTexture | 'glow' | 'faint';
     const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
@@ -35,7 +39,7 @@ export const material = (group: Group): THREE.ShaderMaterial => {
         texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
         ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }),
       };
-    m = createWorldMaterial({ seed: 8, vertexColors: true, vertexSnap: false, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...(move && { move: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
+    m = createWorldMaterial({ seed: 8, vertexColors: true, vertexSnap: false, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...(move && { move: true }), ...(tread && { tread: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
     if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
     materials.set(group, m);
   }

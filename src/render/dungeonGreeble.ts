@@ -8,6 +8,7 @@
  * well, in a room a trap or a drop is laid in. Render only.
  */
 
+import * as THREE from 'three';
 import { DUNGEON_GREEBLES, type Greebles, type Litter, type Shard } from '../data/dungeonGreebles';
 import { DUNGEON_TRAPS } from '../data/dungeonTraps';
 import { DUNGEON } from '../data/tuning';
@@ -28,7 +29,7 @@ const SKIP = new Set(['pit', 'bridge', 'well']);
 const LIFT = 0.004; // clear of the floor's own face
 const DOOR_HALF = DUNGEON.door / 2;
 
-type Out = { trim: G[]; wood: G[]; cloth: G[]; wash: G[] }; // (a wash is merged apart: it carries its weight until the room's stone is known, render/wallWash.ts)
+type Out = { trim: G[]; wood: G[]; cloth: G[]; wash: G[]; tread: G[] }; // (tread: what a foot presses, moss's cushions: the world shader's TREAD block) // (a wash is merged apart: it carries its weight until the room's stone is known, render/wallWash.ts)
 
 /** The dungeon's greebles, or null where it has none or this room is not to have them. */
 function greeblesFor(x: RoomCtx): Greebles | null {
@@ -115,13 +116,22 @@ function root(s: number, top: number, r: (i: number) => number, o: Out): void {
   o.wood.push(rod([s + 0.3, top + 0.05, hz], [s + 0.3 + (r(2) - 0.5) * 0.3, top - 0.5 - 0.9 * r(1), hz + 0.1], 0.02, 0.005, 4, ROOT));
 }
 
-/** Moss on the wall's foot (worked into its stone) and in cushions on the floor before it. */
+/** A cushion's points carry their height over the floor (`aTread.x`, `w` 2: moss, the only kind), by which a foot presses it down (the world shader's TREAD block). */
+function cushion(g: G): G {
+  const p = g.getAttribute('position');
+  const a = new Float32Array(p.count * 4);
+  for (let i = 0; i < p.count; i++) a.set([Math.max(0, p.getY(i)), 0, 0, 2], i * 4);
+  g.setAttribute('aTread', new THREE.BufferAttribute(a, 4));
+  return g;
+}
+
+/** Moss on the wall's foot (worked into its stone) and in cushions on the floor before it: a foot presses them (2026-12-15). */
 function moss(s: number, run: number, r: (i: number) => number, o: Out): void {
   const rx = Math.min(0.5 + 0.7 * r(1), run - 0.1); // never past the wall's end or a doorway's jamb, where it would hang in the air
   o.wash.push(wash(rx, 0.35 + 0.3 * r(2), s, 0.18, 0.012, MOSS, Math.round(s * 13 + r(3) * 100), { strength: 0.55, foot: 0.9, rough: 0.7 }));
   for (let i = 0; i < 2 + Math.floor(r(4) * 3); i++) {
     const rad = 0.05 + 0.1 * r(10 + i);
-    o.cloth.push(ball(rad, s + (r(20 + i) - 0.5) * rx * 1.4, rad * 0.22 + LIFT, 0.05 + 0.25 * r(30 + i), [MOSS[0] * (0.85 + 0.3 * r(40 + i)), MOSS[1] * (0.85 + 0.3 * r(40 + i)), MOSS[2]], 0.32, 1));
+    o.tread.push(cushion(ball(rad, s + (r(20 + i) - 0.5) * rx * 1.4, rad * 0.22 + LIFT, 0.05 + 0.25 * r(30 + i), [MOSS[0] * (0.85 + 0.3 * r(40 + i)), MOSS[1] * (0.85 + 0.3 * r(40 + i)), MOSS[2]], 0.32, 1)));
   }
 }
 
@@ -173,7 +183,7 @@ export function greeble(x: RoomCtx, hasOwn: boolean): void {
   const stair = x.r.def.kind === 'stair';
   const room = Math.round(x.r.x * 7 + x.r.z * 13);
   const top = x.top - x.floor;
-  const o: Out = { trim: [], wood: [], cloth: [], wash: [] };
+  const o: Out = { trim: [], wood: [], cloth: [], wash: [], tread: [] };
   let k = 0;
   for (const w of wallsOf(x)) {
     const doors = w.inner > x.half - 1 ? doorsAlong(x, w.side, w.inner) : [];
@@ -185,7 +195,7 @@ export function greeble(x: RoomCtx, hasOwn: boolean): void {
       const near = doors.some((d) => Math.abs(d - s) < 3.2); // where the air and a little light come in
       const run = Math.min(s - w.s0, w.s1 - s, ...doors.map((d) => Math.abs(d - s) - DOOR_HALF)); // the wall clear on either side
       const thin = (boss ? 0.5 : 1) * (hasOwn ? 0.6 : 1);
-      const parts: Out = { trim: [], wood: [], cloth: [], wash: [] };
+      const parts: Out = { trim: [], wood: [], cloth: [], wash: [], tread: [] };
       const p = r(200);
       if (r(201) < g.rubble * 0.45 * thin) rubble(s, r, x.c, parts);
       if (g.shards && r(202) < g.rubble * 0.3 * thin) shards(s, (i) => r(i + 300), SHARDS[g.shards], parts);
@@ -196,9 +206,10 @@ export function greeble(x: RoomCtx, hasOwn: boolean): void {
       if (g.ferns && !hasOwn && r(206) < g.ferns * (near || x.open ? 0.4 : 0.06)) fern(s, (i) => r(i + 800), parts);
       if (g.roots && !hasOwn && !stair && !x.open && run > 1 && r(207) < g.roots * 0.22) root(s, top, (i) => r(i + 900), parts);
       const y = stair ? floorAt(x, v) : 0;
-      for (const key of ['trim', 'wood', 'cloth', 'wash'] as const) for (const geo of parts[key]) o[key].push(onSide(geo.translate(0, y, 0), w.side, w.inner));
+      for (const key of ['trim', 'wood', 'cloth', 'wash', 'tread'] as const) for (const geo of parts[key]) o[key].push(onSide(geo.translate(0, y, 0), w.side, w.inner));
     }
   }
   for (const key of ['trim', 'wood', 'cloth'] as const) if (o[key].length) lay(x, key, fuse(o[key]));
   if (o.wash.length) lay(x, 'trim', fuse(o.wash));
+  if (o.tread.length) lay(x, 'cloth', fuse(o.tread)); // (a mesh of their own: render/hallLore.ts dressGroups)
 }
