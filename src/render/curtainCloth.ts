@@ -80,12 +80,13 @@ export function nearCloth(cloth: Cloth, b: ClothBody): boolean {
   return Math.abs(b.x - mid) < C.wake + b.r && Math.abs(b.z) < C.wake + b.r;
 }
 
-/** Moves `cloth` on by `dt` seconds among `bodies`, in steps of `C.step`; returns whether any body touched it. */
-export function stepCloth(cloth: Cloth, bodies: readonly ClothBody[], dt: number, time: number): boolean {
+/** Moves `cloth` on by `dt` seconds among `bodies`, in steps of `C.step`; returns whether any body touched it, or null where no step was taken (a frame shorter than a step: nothing is known of a touch). */
+export function stepCloth(cloth: Cloth, bodies: readonly ClothBody[], dt: number, time: number): boolean | null {
   const near = bodies.filter((b) => nearCloth(cloth, b));
   if (near.length) cloth.awake = 0;
   if (cloth.awake >= C.rest) return false; // still, and no one by: held as it hangs
   cloth.carry = Math.min(cloth.carry + dt, C.step * C.most);
+  if (cloth.carry < C.step) return null;
   let touched = false;
   while (cloth.carry >= C.step) {
     cloth.carry -= C.step;
@@ -169,8 +170,9 @@ function push(cloth: Cloth, b: ClothBody, drag: boolean): boolean {
     if (y < b.y - C.under || y > b.y + b.h) continue;
     let [dx, dz] = [pos[o] - b.x, pos[o + 2] - b.z];
     const d = Math.hypot(dx, dz);
+    if (d >= R + C.rests) continue;
+    touched = true; // (cloth lying against the body touches it, though it needs no putting out)
     if (d >= R) continue;
-    touched = true;
     [dx, dz] = d < 1e-4 ? [0, cloth.prev[o + 2] >= b.z ? 1 : -1] : [dx / d, dz / d]; // (dead on its axis: out the side it came from)
     const ahead = dx * mx + dz * mz;
     if (ahead > 0) {
@@ -180,8 +182,11 @@ function push(cloth: Cloth, b: ClothBody, drag: boolean): boolean {
       const l = Math.hypot(dx, dz);
       [dx, dz] = [dx / l, dz / l];
     }
-    pos[o] = b.x + dx * R;
-    pos[o + 2] = b.z + dz * R;
+    const [ox, oz] = [b.x + dx * R - pos[o], b.z + dz * R - pos[o + 2]];
+    pos[o] += ox;
+    pos[o + 2] += oz;
+    cloth.prev[o] += ox * (1 - C.bounce); // (put out, it keeps only a share of the putting as speed: it lies against the body rather than springing off it)
+    cloth.prev[o + 2] += oz * (1 - C.bounce);
     if (drag) {
       pos[o] += b.vx * C.step * C.friction;
       pos[o + 2] += b.vz * C.step * C.friction;

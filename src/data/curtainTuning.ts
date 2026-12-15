@@ -17,6 +17,8 @@ export const CURTAIN = {
   iterations: 8, // passes over the links and the bodies a step
   bend: 0.35, // how stiffly a column keeps straight over two points (0: a rag, 1: a board)
   thick: 0.06, // metres the cloth keeps from a body's surface
+  bounce: 0.25, // share of a point's putting out of a body that it keeps as speed
+  rests: 0.02, // metres beyond that within which cloth lying against a body still touches it
   stand: 1.75, // metres: a body's height where it says none
   under: 0.1, // metres below a body's feet the cloth still meets it (a hem it steps on)
   friction: 0.12, // share of a body's motion a point it touches is carried along by

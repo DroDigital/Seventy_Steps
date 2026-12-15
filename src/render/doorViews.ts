@@ -156,8 +156,12 @@ export function createDoors(scene: THREE.Scene, g: Game, audio: GameAudio): Door
         }
         if (d.cloths) { // a drape: its cloth stepped among the bodies by it, and a rustle as one first pushes into it
           const bodies = movers.map((m) => inFrame(spec, m));
-          let touched = false;
-          for (const { cloth } of d.cloths) if (stepCloth(cloth, bodies, dt, time)) touched = true;
+          let touched: boolean | null = null; // (null: no step was taken this frame, at a high frame rate; the touch is as it was)
+          for (const { cloth } of d.cloths) {
+            const t = stepCloth(cloth, bodies, dt, time);
+            if (t !== null) touched = touched || t;
+          }
+          touched ??= d.brushed;
           for (const { cloth, geo } of d.cloths) if (cloth.awake < CURTAIN.rest) layCloth(geo, cloth);
           if (touched && !d.brushed && d.quiet <= 0) {
             d.quiet = 0.8;

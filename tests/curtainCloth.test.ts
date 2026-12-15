@@ -101,6 +101,14 @@ describe('a drape in a doorway (2026-12-15)', () => {
     expect(stepCloth(cs[0], [man(-0.8, 0)], 1 / 60, 9)).toBe(true);
   });
 
+  it('at a frame rate past its step, says nothing of a touch on a frame it takes no step, and never that a body standing in it has gone', () => {
+    const [left] = drape();
+    const b = man(-0.8, 0.25); // (a hand's breadth through the doorway: the cloth's weight keeps it lying against the body)
+    const said = Array.from({ length: 4 * 144 }, (_, i) => stepCloth(left, [b], 1 / 144, i / 144));
+    expect(said).toContain(null);
+    expect(said.slice(10)).not.toContain(false);
+  });
+
   it('is drawn back toward its jamb when left ajar', () => {
     const [left] = drape(CURTAIN.gather);
     const edge = Math.max(...points(left).filter((p) => p[1] > top - 0.01).map((p) => p[0]));
