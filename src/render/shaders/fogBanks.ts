@@ -36,7 +36,10 @@ float formations(vec3 p, float t, vec2 push, float clear, out float light) {
   float time = uBankDrift.z;
   vec2 warp = vec2(fogNoise(vec3(s * 0.5, time)), fogNoise(vec3(s.yx * 0.5 + 5.3, time + 3.7))) - 0.5;
   vec2 sw = s + warp * 1.7;
-  float billow = fogNoise(vec3(w.x * 0.09 + warp.x * 2.0, up * 0.11 - uFogDrift.z * ${f(FORMATION.rise)}, w.y * 0.09 + warp.y * 2.0));
+  // (the billows ride the low mist's own drift, not the banks': the banks' drift is moved to hold them still about the eye as their span
+  // eases between realms, volumetricFog.ts holdSpan, and the billows, metres across, would have slid by hundreds of metres with it)
+  vec2 rolls = p.xz - uFogDrift.xy - push;
+  float billow = fogNoise(vec3(rolls.x * 0.09 + warp.x * 2.0, up * 0.11 - uFogDrift.z * ${f(FORMATION.rise)}, rolls.y * 0.09 + warp.y * 2.0));
   float roll = smoothstep(0.22, 0.82, billow); // the billows sharpened: dense rolls with thin air folded between, their crests lit
   float d = 0.0, lit = 0.0;
   if (uBank.x > 0.0) {

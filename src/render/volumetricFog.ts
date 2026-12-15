@@ -84,17 +84,19 @@ export function banksOf(region: string | null, enclosed: boolean, court?: Court 
   return { ...base, density: base.density * k, deck: base.deck * k };
 }
 
-/** What the banks thicken and thin by as they ease; the rest (their size and heights) is where they stand, which is never eased: the
- * shader scales the noise about the world's origin, so a span eased far from it swept the banks across the land by hundreds of metres. */
-const EASED = ['density', 'cover', 'deck', 'deckCover'] as const;
-
-/** `from` turned toward `to` by share `k` (0–1): their thickness and share of the land eased, their size and heights taken from `to` at once,
- * unless `to` has none of either (a roof, the test ground), when what is fading out keeps its own. (A realm is crossed under a gate's veil.) */
+/** `from` turned toward `to` by share `k` (0–1), every term of it: a realm's border is walked over (systems/population.ts regionAt), so
+ * nothing may be taken at once (2026-12-15: a size and heights taken at once swapped the banks and dropped the ceiling in one frame). The
+ * span's easing does not sweep the banks across the land: the frame keeps the noise under the camera still as it changes (`holdSpan`). */
 export function easeBanks(from: BankDef, to: BankDef, k: number): BankDef {
-  const out = to.density > 0 || to.deck > 0 ? { ...to } : { ...from };
-  for (const key of EASED) out[key] = mix(from[key], to[key], k);
+  const out = { ...from };
+  for (const key of Object.keys(to) as (keyof BankDef)[]) out[key] = mix(from[key], to[key], k);
   return out;
 }
+
+/** The drift (x or z) that keeps the noise at `at` where it was when the banks' scale goes from `was` to `now` (1 / span): the shader reads
+ * (p - drift) * scale, about the world's origin, so a scale eased far from it slid the banks by hundreds of metres; this scales them about
+ * the camera, where a change of span is only a slow swelling or shrinking of the banks about the eye. */
+export const holdSpan = (drift: number, at: number, was: number, now: number): number => (was === now ? drift : at - ((at - drift) * was) / now);
 
 /** Metres the feet may move in one frame before it is taken for a journey (fast travel, a gate, a rising) and the ceiling is hung again at once. */
 const LEAP = 3;
@@ -104,7 +106,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   let banks: BankDef | null = null;
   let ceiling = 0; // the ground the ceiling hangs over: the investigator's, followed slowly, so a climb takes them up into it
   let [bx, bz, bt] = [0, 0, 0]; // how far the wind has carried the banks, and their own time
-  const field: { bank: number[]; deck: number[]; drift: number[]; ground: number; clock: number } = { bank: [0, 1, 1, 1], deck: [0, 0, 1, 1], drift: [0, 0, 0], ground: 0, clock: 0 };
+  const field: { bank: number[]; deck: number[]; drift: number[]; ground: number; clock: number; rolls: number[] } = { bank: [0, 1, 1, 1], deck: [0, 0, 1, 1], drift: [0, 0, 0], ground: 0, clock: 0, rolls: [0, 0] };
   let ground = 0;
   let feet = 0; // the feet as the last frame had them
   let roof = 0; // how far under a roof the mist is (0 in the open air, 1 enclosed): eased like the mist itself, so its tone crosses a threshold as its density does
@@ -140,13 +142,16 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFogDrift.value.set(dx, dz, time);
       // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
       const wantBanks = banksOf(f.region, f.enclosed, f.court);
+      const scaleWas = banks ? 1 / banks.span : 0;
       banks = banks ? easeBanks(banks, wantBanks, Math.min(1, dt * FOG.ease)) : wantBanks;
+      if (scaleWas > 0) [bx, bz] = [holdSpan(bx, _camera.position.x, scaleWas, 1 / banks.span), holdSpan(bz, _camera.position.z, scaleWas, 1 / banks.span)];
       ceiling = dt === 0 || leapt ? f.ground : mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase));
       [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
       const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * (f.wood ?? 0)), wet), f.setting * FORMATION.thickMax);
       field.bank = [banks.density * bthick, banks.top, coverLevel(banks.cover), 1 / banks.span];
       field.deck = [banks.deck * bthick, ceiling + banks.deckBase, banks.deckDepth, coverLevel(banks.deckCover)];
       field.drift = [bx, bz, bt];
+      field.rolls = [dx, dz];
       field.ground = ground - 0.3;
       field.clock = time;
       u.uBank?.value.set(...(field.bank as [number, number, number, number]));

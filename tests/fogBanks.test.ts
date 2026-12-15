@@ -8,7 +8,7 @@ import { mistValues } from '../src/render/mistNoise';
 import { FOG_GLSL } from '../src/render/shaders/fog';
 import { FOG_BANKS_GLSL } from '../src/render/shaders/fogBanks';
 import type { PostPass } from '../src/render/postPass';
-import { banksOf, createVolumetricFog, easeBanks, MIST } from '../src/render/volumetricFog';
+import { banksOf, createVolumetricFog, easeBanks, holdSpan, MIST } from '../src/render/volumetricFog';
 
 const fieldOf = (region: string, time = 0): BankField => {
   const b = BANKS[region];
@@ -128,17 +128,31 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
     expect(uniforms.uFog.value.z).toBeCloseTo(80 - 0.3, 6);
   });
 
-  it('easing between realms thickens and thins them, but never slides their size (review: banks swept the land)', () => {
+  it("a realm's border walked over eases them in, and the banks about the eye stay put (the video of 2026-12-15: they changed in one frame)", () => {
     const mid = easeBanks(BANKS.arkham, BANKS.dunwich, 0.3);
-    expect(mid.span).toBe(BANKS.dunwich.span);
-    expect(mid.top).toBe(BANKS.dunwich.top);
-    expect(mid.deckBase).toBe(BANKS.dunwich.deckBase);
-    expect(mid.density).toBeCloseTo(BANKS.arkham.density + (BANKS.dunwich.density - BANKS.arkham.density) * 0.3, 9);
-    const out = easeBanks(BANKS.arkham, NO_BANKS, 0.3); // fading under a roof: what fades keeps its own size
-    expect(out.span).toBe(BANKS.arkham.span);
-    expect(out.density).toBeLessThan(BANKS.arkham.density);
-    const back = easeBanks(out, BANKS.innsmouth, 0.5);
-    expect(back.span).toBe(BANKS.innsmouth.span);
+    for (const key of ['span', 'top', 'deckBase', 'deckDepth', 'density'] as const) expect(mid[key]).toBeCloseTo(BANKS.arkham[key] + (BANKS.dunwich[key] - BANKS.arkham[key]) * 0.3, 9);
+    expect(holdSpan(5, 2000, 1 / 70, 1 / 70)).toBe(5);
+    expect((2000 - holdSpan(5, 2000, 1 / 70, 1 / 90)) / 90).toBeCloseTo((2000 - 5) / 70, 9); // the noise under the eye where it was
+    const v4 = () => ({ value: new THREE.Vector4() });
+    const v3 = () => ({ value: new THREE.Vector3() });
+    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4(), uDeck: v4(), uBankDrift: v4() };
+    const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(2000, 2, -1500); // far from the world's origin, where an eased scale slid the most
+    const frame = { region: 'arkham', enclosed: false, ground: 0, stress: 0, setting: 1, wet: 0, gust: 0 };
+    fog.update(camera, 1, frame);
+    const read = () => ({ top: uniforms.uBank.value.y, deck: uniforms.uDeck.value.y, scale: uniforms.uBank.value.w, sx: (2000 - uniforms.uBankDrift.value.x) * uniforms.uBank.value.w, sz: (-1500 - uniforms.uBankDrift.value.y) * uniforms.uBank.value.w });
+    let was = read();
+    for (let i = 1; i <= 240; i++) {
+      fog.update(camera, 1 + i / 60, { ...frame, region: 'dunwich' });
+      const now = read();
+      expect(Math.abs(now.top - was.top), `frame ${i}`).toBeLessThan(0.2); // no pop: a few centimetres a frame
+      expect(Math.abs(now.deck - was.deck), `frame ${i}`).toBeLessThan(0.2);
+      expect(Math.abs(now.sx - was.sx), `frame ${i}`).toBeLessThan(0.01); // the banks about the eye do not sweep (a noise cell is a whole span)
+      expect(Math.abs(now.sz - was.sz), `frame ${i}`).toBeLessThan(0.01);
+      was = now;
+    }
+    expect(was.top).toBeGreaterThan(BANKS.arkham.top + 0.5 * (BANKS.dunwich.top - BANKS.arkham.top)); // and it does arrive
   });
 
   it('nearer than the low mist begins, a bank is lit as a bank (review: a step in its light at FOG.start)', () => {
