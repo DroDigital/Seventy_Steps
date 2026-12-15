@@ -28,7 +28,8 @@ vec3 contactNormal(vec2 uv, vec3 p) {
   vec3 d = p - contactView(uv - vec2(0.0, px.y), texture(tDepth, uv - vec2(0.0, px.y)).x);
   vec3 dx = abs(r.z) < abs(l.z) ? r : l;
   vec3 dy = abs(u.z) < abs(d.z) ? u : d;
-  vec3 n = normalize(cross(dx, dy));
+  vec3 normal = cross(dx, dy);
+  vec3 n = dot(normal, normal) > 1e-18 ? normalize(normal) : normalize(-p);
   return dot(n, p) > 0.0 ? -n : n; // (toward the lens)
 }
 
@@ -51,18 +52,14 @@ float contactMarch(vec3 p, vec3 dir, float len, float jitter, bool people) {
   return 0.0;
 }
 
-// The share of its light a point keeps (1: all of it): uv on the screen, jitter the picture's own dither.
-float contactShadow(vec2 uv, float jitter) {
+// The share of its light a point keeps (1: all of it): p and n in view space, jitter the picture's own dither.
+float contactShadow(vec3 p, vec3 n, float jitter) {
   if (uContact.x <= 0.0) return 1.0;
-  float d = texture(tDepth, uv).x;
-  if (d >= 0.9999) return 1.0;
-  vec3 p = contactView(uv, d);
   float z = -p.z;
   if (z > uContact.w) return 1.0;
   vec3 wp = (uCamWorld * vec4(p, 1.0)).xyz;
   vec3 lum = vec3(0.2126, 0.7152, 0.0722);
   vec3 L = normalize(uLightDir);
-  vec3 n = contactNormal(uv, p);
   vec3 Lv = normalize(mat3(uView) * L);
   float moon = dot(uLightColor, lum) * max(L.y, 0.0) * smoothstep(0.05, 0.3, dot(n, Lv)); // only a face the moon lights has its light to lose
   moon *= moonReaches(wp + L * 0.15 + vec3(0.0, 0.05, 0.0)) * step(0.0001, uShadow.x); // none where the moon's own shadow already lies, or it casts none

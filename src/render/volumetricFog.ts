@@ -1,6 +1,6 @@
 /**
  * The volumetric fog's frame (playtest round 16; the march is shaders/fog.ts, in the post pass): the
- * lens, so each pixel's ray can be rebuilt from the scene's depth; where the investigator's ground
+ * lens matrices are set at draw time in pipeline.ts. This tracks where the investigator's ground
  * lies (the low mist pools there, eased as they climb or descend); and the mist of the place, the
  * region's or a dungeon room's (data/fogs.ts), turning from one to the next over a few seconds. A
  * failing mind thickens it, as it closes the far fog in; the Fog setting scales it (0: none). Round 80: it lives: it rises from ground
@@ -82,7 +82,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
     snap() {
       now = null;
     },
-    update(camera, time, f) {
+    update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
       const want = fogOf(f.region, f.enclosed, f.court);
@@ -92,10 +92,6 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const [wet, drive] = f.enclosed ? [0, 1] : [f.wet ?? wetness.value, mistDrive(f.gust ?? worldUniforms.uWind.value)]; // (a roof has no rain, nor wind)
       [dx, dz] = [dx + now.wind[0] * dt * drive, dz + now.wind[1] * dt * drive];
       const u = post.uniforms;
-      camera.updateMatrixWorld();
-      u.uProjInv.value.copy(camera.projectionMatrixInverse);
-      u.uCamWorld.value.copy(camera.matrixWorld);
-      u.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
       const gain = descentGain(f.descent);
       const thick = thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 1.1 * (f.wood ?? 0)), wet) * gain; // a failing mind thickens it, and a wood, and rain (round 80), and the Stairs of Slumber (round 105; 120: from their head)
       u.uFogLantern.value = FOG.lantern / gain ** SLUMBER.mist.lantern; // (round 123: the stairs' thick mist is dark, not lit over the whole picture by the lantern)

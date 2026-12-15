@@ -12,7 +12,7 @@
  * glow is cut by its own shadows (fogLantern.ts).
  */
 
-import { MIST_SIZE } from '../mistNoise';
+import { MIST_NOISE_GLSL } from '../mistNoise';
 import { FOG } from '../../data/playTuning';
 import { LIVING } from '../../data/mistLight';
 import { SHAFT_GLSL } from './fogShaft';
@@ -49,19 +49,12 @@ uniform vec4 uWakeSeg[${WAKE_SLOTS}]; // each: from where it is (x, z) back alon
 uniform vec4 uWakeInfo[${WAKE_SLOTS}]; // each: its breadth, how much it clears, the height it clears to, how far it turns the mist
 ${WINDOW_LIGHT_GLSL}
 uniform vec4 uLampAim[${LAMP_SLOTS}]; // where each light throws its glow (round 80): a unit direction, and how sharply it holds to it (0: all round)
-${SHAFT_GLSL}
 ${FOG_LANTERN_GLSL}
 ${BLAST_GLSL}
 
-uniform highp sampler3D tMist;
+${MIST_NOISE_GLSL}
 uniform sampler2D tFlow; // horizontal velocity, dye density, fluid mask
 uniform vec4 uFlow; // left, bottom, inverse span, active
-
-float fogNoise(vec3 p) {
-  vec3 f = fract(p);
-  vec3 cell = floor(p) + f * f * (3.0 - 2.0 * f);
-  return textureLod(tMist, (cell + 0.5) / ${MIST_SIZE}.0, 0.0).r;
-}
 
 // What the bodies moving through the mist do to it at p: x, the share of it cleared; yz, how far it is carried round the edge (metres).
 vec3 wakeAt(vec3 p) {
@@ -209,46 +202,16 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
   return col * cone * along * thick * (1.0 - h2 / (range * range)) * exp(-(uFogAir.x + uFog.x * 0.2) * 0.6 * clamp(t0, 0.0, len));
 }
 
+${SHAFT_GLSL}
+
 // rgb: the light the mist adds along the ray; a: the share of what lies behind that shows through.
-vec4 fogAlong(vec2 uv, float jitter) {
+vec4 fogAlong(vec3 view, float jitter) {
   if (uFog.x <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
-  vec4 view = uProjInv * vec4(uv * 2.0 - 1.0, texture(tDepth, uv).x * 2.0 - 1.0, 1.0);
-  vec3 ray = (uCamWorld * vec4(view.xyz / view.w, 1.0)).xyz - uCamPos;
+  vec3 ray = mat3(uCamWorld) * view;
   float len = length(ray);
   vec3 dir = ray / max(len, 1e-4);
-  float reach = min(len, uFogFar);
-  float start = mix(uFogStart.x, 1.15, uFlow.w);
-  float span = max(0.0, reach - start);
-  float edge = start;
-  float through = 1.0;
-  // The eased shaft strength follows cloud cover and falls to zero indoors.
-  float moon = uFogAir.z * clamp(uShaft.x, 0.0, 1.0);
-  vec3 tint = fogTint(dir, moon);
-  vec3 light = vec3(0.0);
-  vec3 lightNear = vec3(0.0); // the part of it within the moon's shadows' reach (round 80)
-  bool shafts = uShaft.x > 0.0 && uShadow.x > 0.0;
-  float shaftReach = shafts ? uShaft.z : 0.0;
-  for (int i = 0; i < FOG_STEPS && span > 0.0; i++) {
-    // Spend more of the existing samples near the player. Integrate with
-    // the true interval length to keep opacity independent of spacing.
-    float f = float(i + 1) / float(FOG_STEPS);
-    float nextEdge = start + span * mix(f, f * f, 0.63 * uFlow.w);
-    float stepLen = nextEdge - edge;
-    float t = edge + stepLen * jitter;
-    float silver, filament;
-    float s = fogDensity(uCamPos + dir * t, t, stepLen, moon, silver, filament);
-    if (s > 1e-4) {
-      float keep = exp(-s * stepLen);
-      vec3 litMist = tint * (1.0 + silver * uFogAir.z * 0.45);
-      litMist += uFogColor * vec3(0.10, 0.52, 0.60) * filament;
-      vec3 add = through * (1.0 - keep) * litMist;
-      light += add;
-      if (t < shaftReach) lightNear += add;
-      through *= keep;
-    }
-    edge = nextEdge;
-  }
-  if (shafts && span > 0.0) light += lightNear * (max(1.0 + uShaft.x * shaftAlong(dir, len, jitter), 0.08) - 1.0); // round 80: the moon's shafts and the shadows behind what stands in them (the mist in a shadow keeps a little of its light, never less than none)
+  vec4 mist = shaftAlong(dir, len, jitter);
+  vec3 light = mist.rgb;
   float k = uLanternDecay * 2.0;
   vec3 halo = glowAlong(uCamPos, dir, len, uLanternPos, uLanternColor * uFogLantern, uLanternRange * 1.2, k, vec4(0.0), vec4(0.0));
   if (dot(halo, vec3(0.333)) > LANTERN_SHAFT_LEAST) halo *= lanternShaft(uCamPos, dir, len, uLanternRange * 1.2, k, jitter); // (round 116: cut by its own shadows, fogLantern.ts; not marched where the halo is too faint for its cut to show)
@@ -260,6 +223,6 @@ vec4 fogAlong(vec2 uv, float jitter) {
   // so a bank of candles keeps its colour without washing out the stone behind it.
   float peak = max(max(halo.r, halo.g), halo.b);
   light += halo / (1.0 + peak / ${FOG.glowLimit.toFixed(4)});
-  return vec4(light, through);
+  return vec4(light, mist.a);
 }
 `;

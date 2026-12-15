@@ -61,6 +61,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const files = [
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    'RENDERER-LICENSES.txt',
     TITLE,
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),
     ...KEEP.bossTracks.map((id) => `music/bosses/${dashed(id)}.mp3`),

@@ -123,6 +123,7 @@ export const PARTICLE_SOFT = 0.45;
 
 export const LIGHTING = {
   ao: { strength: 0.85, radius: 0.75, reach: 55 }, // contact shadow: the share of light a crease, a foot, the base of a wall loses at most; metres it looks about; metres from the lens it fades out by
+  gi: { strength: 1.25, radius: 1.65 }, // diffuse colour returned by nearby visible surfaces, radius in metres
   sheenMirror: { strength: 0.55, reach: 14, depth: 0.9, ripple: 0.025 }, // round 113, wet ground mirrors what stands over it: the most it shows, metres the mirrored ray is followed, metres deep a thing is taken to be, how much the rain ripples it
   contact: { strength: 0.6, reach: 0.6, depth: 0.3, far: 45 }, // round 113, fine shadows: the share of the moon's or lantern's light a point loses at most to what stands across its way to it; metres the way is followed; metres deep a thing is taken to be; metres from the lens they are gone by
   bloom: { strength: 0.55, from: 0.8, knee: 0.7, wide: 0.62 }, // what shines bleeds into what is about it (2026-12-12: gathered from the scene's true brightness over five scales, render/bloom.ts; it was twelve taps in two rings from 0.58, which took a pale lit wall for a light): the strength, the brightness it begins at, how soft the start is, the share each wider scale keeps of the one within it

@@ -10,16 +10,17 @@ import { extname, resolve, sep } from 'node:path';
 
 /**
  * The page is served from the shell's own scheme and loads nothing but its own files: saying so is cheap defence in depth for
- * a page that can write files through the bridge (2026-12-08). Nothing in the game needs another origin, eval or a worker;
+ * a page that can write files through the bridge (2026-12-08). Nothing in the game needs another origin or JavaScript eval. Rapier needs WebAssembly compilation;
  * styles are set from script, which a policy would otherwise refuse, and the two downloads (the world editor's, a keepsake's
  * picture) are blobs.
  */
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.wasm': 'application/wasm', // Rapier, compiled from the bundled module
   '.json': 'application/json',
   '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml',

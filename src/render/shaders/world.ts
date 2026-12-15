@@ -13,6 +13,7 @@ import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { PANE_GLSL } from '../paneLife';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
+import { PARALLAX_GLSL } from './parallax';
 import { SHADOW_GLSL } from './shadow';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
@@ -248,6 +249,7 @@ ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
 ${SHADOW_GLSL}
+${PARALLAX_GLSL}
 ${ELDRITCH_FRAG}
 #ifdef PANES
 varying float vPane;
@@ -334,12 +336,15 @@ void main() {
   vec2 uv = affineUv(vec2(textureSize(uMap, 0)));
   vec2 gx = dFdx(vUv);
   vec2 gy = dFdy(vUv);
+  vec2 ray = vec2(0.0);
 #ifdef FOLIAGE
   vec4 leaf = textureGrad(uMap, uv, gx, gy);
   foliageCut(leaf.a);
   vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy);
 #else
-  vec3 tex = sampleMap(uMap, uv, gx, gy);
+  if (uRelief.x + uRelief.y > 0.0) ray = reliefRay(gx, gy) * (1.0 - vEdge);
+  vec2 baseUv = uRelief.x > 0.0 ? parallaxUv(uMap, uv, ray * uRelief.x, gx, gy) : uv;
+  vec3 tex = sampleMap(uMap, baseUv, gx, gy);
 #endif
 #ifdef FIGURE_EYES
   if (uBlink > 0.0 && vBind.z > 0.015) {
@@ -354,7 +359,8 @@ void main() {
   float rut = 0.0; // water standing in a road's hollows (uRoad.z), rain or no rain
   if (uHasMap2 > 0.5 && vSplat > 0.01) {
     float edge = vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5) + uRoad.w * (vnoise(vWorld.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, vSplat)); // a ragged edge: bays of turf into the paving, tongues of it out
-    vec3 road = textureGrad(uMap2, uv, gx, gy).rgb;
+    vec2 roadUv = uRelief.y > 0.0 ? parallaxUv(uMap2, uv, ray * uRelief.y, gx, gy) : uv;
+    vec3 road = textureGrad(uMap2, roadUv, gx, gy).rgb;
     if (uHasMap5 > 0.5 && vEdge > 0.003) road = mix(road, textureGrad(uMap5, uv, gx, gy).rgb, vEdge); // (the road's style, as the ground's, changes over the band and not along a line)
     float on = smoothstep(0.35, 0.65, edge);
     float worn = 0.6 * vnoise(vWorld.xz * 0.31 + 51.0) + 0.4 * vnoise(vWorld.xz * 1.7 + 8.0);

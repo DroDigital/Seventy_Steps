@@ -114,6 +114,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       const pu = post.uniforms;
       pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
       camera.updateMatrixWorld();
+      // Capture the final camera after shake, breathing and projection skew.
+      pu.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
+      pu.uCamWorld.value.copy(camera.matrixWorld);
+      pu.uProjInv.value.copy(camera.projectionMatrixInverse);
       pu.uProj.value.copy(camera.projectionMatrix);
       pu.uView.value.copy(camera.matrixWorldInverse);
       renderer.setRenderTarget(target);
