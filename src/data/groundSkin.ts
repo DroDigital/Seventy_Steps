@@ -69,3 +69,11 @@ export const BLAST = {
     bolt: [0.15, 0.1, 1.2] as const, // a bolt that bursts where it lands: this, and this more for each metre of its radius, from this radius
   },
 };
+
+/** 2026-12-15: a dungeon's cushions of moss under a foot (render/dungeonGreeble.ts, the world shader's TREAD block): pressed down and spread under one, leaning from one beside, darker where crushed, rising again over the trample's seconds. Shares of a cushion's height. */
+export const MOSS = {
+  press: 0.72, // the share of a cushion's height a foot presses down
+  spread: 0.55, // how far outward it spreads as it is pressed (× its height)
+  lean: 0.45, // how far it leans away from a body beside it (× its height)
+  dark: 0.3, // how much darker crushed moss shows
+};

@@ -10,6 +10,7 @@ import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
 import { FIGURE_LIFE, GLYPH_WAKE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
+import { MOSS } from '../../data/groundSkin';
 import { PANE_GLSL } from '../paneLife';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
@@ -45,14 +46,27 @@ ${FILL_VERT}
 
 attribute float aSplat; // the second ground texture's share (roads, paths); 0 where a mesh has none
 attribute float aEdge; // the share of the region beside's ground, toward the border between two regions; 0 where a mesh has none (round 55)
+#if defined(SWAY) || defined(TREAD)
+uniform vec4 uBodies[${BODY_PUSH.slots}]; // round 80: x, feet y, z and radius of the bodies the grass parts for (render/bodyPush.ts)
+uniform sampler2D uTrample; // and the lane of stems laid down where one has gone, 64 x 64 texels wrapped (render/trample.ts)
+uniform vec4 uTrampleBox; // its centre cell, 1 / a cell's metres, the half-width in cells (0: none)
+/** How far the ground at \`p\` is laid down where a body has gone (0..1), and not overhead of the investigator's feet. */
+float laidAt(vec3 p) {
+  vec2 tc = p.xz * uTrampleBox.z;
+  vec2 off = abs(floor(tc) - uTrampleBox.xy);
+  float edge = max(off.x, off.y);
+  if (edge >= uTrampleBox.w) return 0.0;
+  return textureLod(uTrample, tc / 64.0, 0.0).r * (1.0 - smoothstep(uTrampleBox.w - 5.0, uTrampleBox.w - 1.0, edge)) * (1.0 - smoothstep(1.4, 2.4, p.y - uBodies[0].y));
+}
+#endif
 #ifdef SWAY
 attribute float aSway; // metres this vertex is blown at the height of a gust: nothing at a trunk's foot, most at the tip of a bough or a blade (round 34)
 uniform float uWind;
 ${WIND_GLSL}
-uniform vec4 uBodies[${BODY_PUSH.slots}]; // round 80: x, feet y, z and radius of the bodies the grass parts for (render/bodyPush.ts)
-uniform sampler2D uTrample; // and the lane of stems laid down where one has gone, 64 x 64 texels wrapped (render/trample.ts)
-uniform vec4 uTrampleBox; // its centre cell, 1 / a cell's metres, the half-width in cells (0: none)
 ${BLAST_GLSL}
+#endif
+#ifdef TREAD
+attribute vec4 aTread; // 2026-12-15: a cushion of moss's height at this point (x; w 2) (render/dungeonGreeble.ts)
 #endif
 #ifdef MOVE
 ${MOVE_GLSL}
@@ -144,6 +158,27 @@ ${MOVE_APPLY_GLSL}
   }
 ${BLAST_BEND_GLSL}
 #endif
+  float treadDark = 0.0;
+#ifdef TREAD
+  { // a cushion of moss: pressed down and spread under a foot, leaning from a body beside it, darker where crushed
+    float press = 0.0;
+    vec2 away = vec2(0.0);
+    for (int i = 0; i < ${BODY_PUSH.slots}; i++) {
+      vec4 b = uBodies[i];
+      vec2 d = wp.xz - b.xz;
+      float r = length(d);
+      float low = 1.0 - smoothstep(0.4, 0.9, abs(wp.y - b.y)); // at its feet, not a floor above or below
+      press = max(press, (1.0 - smoothstep(b.w * 0.35, b.w * 1.1 + 0.01, r)) * low);
+      away += d / max(r, 0.05) * (1.0 - smoothstep(b.w * 0.6, b.w * 1.9 + 0.01, r)) * low;
+    }
+    press = max(press, 0.85 * laidAt(wp.xyz)); // and where one has gone, rising again over the trample's seconds
+    float h = aTread.x;
+    wp.y -= h * press * ${MOSS.press.toFixed(3)};
+    wp.xz += normalize(wn.xz + 1e-4) * h * press * ${MOSS.spread.toFixed(3)} + away * h * ${MOSS.lean.toFixed(3)};
+    treadDark = press * ${MOSS.dark.toFixed(3)};
+  }
+  vWorld = wp.xyz;
+#endif
 #ifdef FOLIAGE
   vWorld = wp.xyz; // round 125: a leaf is lit and shadowed where the wind has it, as its shadow is cast (render/foliageShadow.ts)
 #endif
@@ -177,6 +212,7 @@ ${BLAST_BEND_GLSL}
 #ifdef USE_INSTANCING_COLOR
   tint *= instanceColor; // (round 116: each clump of the near field its own green)
 #endif
+  tint *= 1.0 - treadDark; // (2026-12-15: crushed moss shows darker)
   vTint = tint;
   vLight = mix(light, vec3(1.0), uEmissive) * tint;
 #ifdef SWAY

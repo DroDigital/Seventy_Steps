@@ -42,6 +42,7 @@ import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorch
 import { crowdedTorch } from './torchSpacing';
 import { material, type Group } from './siteMaterials';
 import { isMoving } from './motion';
+import { isTread } from './siteMaterials';
 export type { Group } from './siteMaterials';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
@@ -355,6 +356,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms
   const kindles = kindlesBy(d.decor); // (2026-11-27: no torch by a case of books of a room's set)
+  const groupOf = (kind: Kind, kit: DungeonKit, geo: THREE.BufferGeometry): Group => (isMoving(geo) ? `${textureOf(kind, kit)}~` : isTread(geo) ? `${textureOf(kind, kit)}^` : textureOf(kind, kit)) as Group; // (what moves of itself, or is pressed by a foot, moss, is a mesh of its own: render/motion.ts, the world shader's TREAD block)
   for (let k = 0; k < seen.length; k++) {
     const { part, index } = seen[k];
     const room = d.layout.rooms[part.room];
@@ -364,14 +366,14 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
     for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[k].part)) {
       if (geo) {
         geo.userData.part = index; // which of the dungeon's parts it is (the depth audit names its finds by it)
-        add(textureOf(kind, kit), geo);
+        add(groupOf(kind, kit, geo), geo);
       }
       if (light) lights.push(light);
     }
     if (k % PER_STEP === PER_STEP - 1) yield;
   }
   for (const { kind, kit, geo, light } of dressing(d.layout, colour, at, lights, d.decor)) {
-    if (geo) add(isMoving(geo) ? (`${textureOf(kind, kit)}~` as Group) : textureOf(kind, kit), geo); // (what moves of itself is a mesh of its own: render/motion.ts)
+    if (geo) add(groupOf(kind as Kind, kit, geo), geo);
     if (light) lights.push(light);
   }
   for (const s of dungeonShell(d.layout, d.parts, colour)) add(s.texture, s.geo);
