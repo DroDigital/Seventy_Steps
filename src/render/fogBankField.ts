@@ -15,7 +15,7 @@ export interface BankField {
   drift: readonly [x: number, z: number, time: number];
   ground: number;
   clock: number;
-  rolls?: readonly [x: number, z: number]; // the low mist's drift (none: at rest)
+  rolls?: readonly [x: number, z: number]; // how far the billows have travelled: the low mist's drift times FORMATION.drift, the banks' own share of the wind (none: at rest)
 }
 
 const smooth = (a: number, b: number, x: number): number => {

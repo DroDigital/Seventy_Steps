@@ -35,6 +35,7 @@ export interface FogFrame {
   gust?: number; // how hard the wind blows (worldUniforms.uWind, 1 on a calm night; read from there when it is not given; round 80)
   court?: Court | null; // round 78: the open arena's court the camera is in, and how far: its mist is the realm's thickened (data/arenaMists.ts)
   descent?: number | null; // how far down the Stairs of Slumber the investigator is, 0 at their head and 1 on their deepest floor, null off them (world/descent.ts; round 105)
+  at?: { x: number; z: number }; // where the investigator stands: the banks are held still about them as their span eases (2026-12-15; the camera when not given)
   dark?: number; // 0–1: how deep the night is laid (render/realmLook.ts): under a roof, the mist has no light of its own to speak of in the deep of it (round 58)
 }
 
@@ -93,9 +94,9 @@ export function easeBanks(from: BankDef, to: BankDef, k: number): BankDef {
   return out;
 }
 
-/** The drift (x or z) that keeps the noise at `at` where it was when the banks' scale goes from `was` to `now` (1 / span): the shader reads
+/** The drift (x or z) that keeps the noise at `at` (the investigator) where it was when the banks' scale goes from `was` to `now` (1 / span): the shader reads
  * (p - drift) * scale, about the world's origin, so a scale eased far from it slid the banks by hundreds of metres; this scales them about
- * the camera, where a change of span is only a slow swelling or shrinking of the banks about the eye. */
+ * the investigator, where a change of span is only a slow swelling or shrinking of the banks about them. */
 export const holdSpan = (drift: number, at: number, was: number, now: number): number => (was === now ? drift : at - ((at - drift) * was) / now);
 
 /** Metres the feet may move in one frame before it is taken for a journey (fast travel, a gate, a rising) and the ceiling is hung again at once. */
@@ -144,14 +145,15 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const wantBanks = banksOf(f.region, f.enclosed, f.court);
       const scaleWas = banks ? 1 / banks.span : 0;
       banks = banks ? easeBanks(banks, wantBanks, Math.min(1, dt * FOG.ease)) : wantBanks;
-      if (scaleWas > 0) [bx, bz] = [holdSpan(bx, _camera.position.x, scaleWas, 1 / banks.span), holdSpan(bz, _camera.position.z, scaleWas, 1 / banks.span)];
+      const pivot = f.at ?? _camera.position; // (about the investigator, whom the low mist and the ceiling follow too: a cutscene's lens may stand far off)
+      if (scaleWas > 0) [bx, bz] = [holdSpan(bx, pivot.x, scaleWas, 1 / banks.span), holdSpan(bz, pivot.z, scaleWas, 1 / banks.span)];
       ceiling = dt === 0 || leapt ? f.ground : mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase));
       [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
       const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * (f.wood ?? 0)), wet), f.setting * FORMATION.thickMax);
       field.bank = [banks.density * bthick, banks.top, coverLevel(banks.cover), 1 / banks.span];
       field.deck = [banks.deck * bthick, ceiling + banks.deckBase, banks.deckDepth, coverLevel(banks.deckCover)];
       field.drift = [bx, bz, bt];
-      field.rolls = [dx, dz];
+      field.rolls = [dx * FORMATION.drift, dz * FORMATION.drift];
       field.ground = ground - 0.3;
       field.clock = time;
       u.uBank?.value.set(...(field.bank as [number, number, number, number]));

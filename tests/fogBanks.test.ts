@@ -138,14 +138,18 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
     const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4(), uDeck: v4(), uBankDrift: v4() };
     const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
     const camera = new THREE.PerspectiveCamera();
-    camera.position.set(2000, 2, -1500); // far from the world's origin, where an eased scale slid the most
-    const frame = { region: 'arkham', enclosed: false, ground: 0, stress: 0, setting: 1, wet: 0, gust: 0 };
+    camera.position.set(2040, 6, -1530); // a cutscene's lens, 50 m from the investigator: the banks are held about them, not it
+    const frame = { region: 'arkham', enclosed: false, ground: 0, stress: 0, setting: 1, wet: 0, gust: 0, at: { x: 2000, z: -1500 } }; // far from the world's origin, where an eased scale slid the most
     fog.update(camera, 1, frame);
-    const read = () => ({ top: uniforms.uBank.value.y, deck: uniforms.uDeck.value.y, scale: uniforms.uBank.value.w, sx: (2000 - uniforms.uBankDrift.value.x) * uniforms.uBank.value.w, sz: (-1500 - uniforms.uBankDrift.value.y) * uniforms.uBank.value.w });
+    const read = () => ({ top: uniforms.uBank.value.y, deck: uniforms.uDeck.value.y, scale: uniforms.uBank.value.w, sx: (2000 - uniforms.uBankDrift.value.x) * uniforms.uBank.value.w, sz: (-1500 - uniforms.uBankDrift.value.y) * uniforms.uBank.value.w, wx: uniforms.uFogDrift.value.x, wz: uniforms.uFogDrift.value.y });
     let was = read();
+    const first = was;
+    const blown = [0, 0]; // what the wind alone carried the noise at the investigator, in noise cells: the banks' step is the low mist's times FORMATION.drift
     for (let i = 1; i <= 240; i++) {
       fog.update(camera, 1 + i / 60, { ...frame, region: 'dunwich' });
       const now = read();
+      blown[0] -= (now.wx - was.wx) * FORMATION.drift * now.scale;
+      blown[1] -= (now.wz - was.wz) * FORMATION.drift * now.scale;
       expect(Math.abs(now.top - was.top), `frame ${i}`).toBeLessThan(0.2); // no pop: a few centimetres a frame
       expect(Math.abs(now.deck - was.deck), `frame ${i}`).toBeLessThan(0.2);
       expect(Math.abs(now.sx - was.sx), `frame ${i}`).toBeLessThan(0.01); // the banks about the eye do not sweep (a noise cell is a whole span)
@@ -153,6 +157,22 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
       was = now;
     }
     expect(was.top).toBeGreaterThan(BANKS.arkham.top + 0.5 * (BANKS.dunwich.top - BANKS.arkham.top)); // and it does arrive
+    expect(Math.abs(was.sx - first.sx - blown[0])).toBeLessThan(1e-6); // and the noise where the investigator stands (not the lens) is where the wind alone has taken it
+    expect(Math.abs(was.sz - first.sz - blown[1])).toBeLessThan(1e-6);
+  });
+
+  it('the billows travel with the banks, at their share of the wind (review: they streamed through them at the whole wind)', () => {
+    expect(FOG_BANKS_GLSL).toContain(`uFogDrift.xy * ${FORMATION.drift.toFixed(4)}`);
+    const v4 = () => ({ value: new THREE.Vector4() });
+    const v3 = () => ({ value: new THREE.Vector3() });
+    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4(), uDeck: v4(), uBankDrift: v4() };
+    const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
+    const camera = new THREE.PerspectiveCamera();
+    const frame = { region: 'innsmouth', enclosed: false, ground: 0, stress: 0, setting: 1, wet: 0, gust: 3 };
+    for (let i = 0; i <= 600; i++) fog.update(camera, 1 + i / 60, frame);
+    expect(Math.hypot(uniforms.uFogDrift.value.x, uniforms.uFogDrift.value.y)).toBeGreaterThan(1); // the wind has carried them
+    expect(uniforms.uFogDrift.value.x * FORMATION.drift).toBeCloseTo(uniforms.uBankDrift.value.x, 6); // the billows' travel is the banks'
+    expect(uniforms.uFogDrift.value.y * FORMATION.drift).toBeCloseTo(uniforms.uBankDrift.value.y, 6);
   });
 
   it('nearer than the low mist begins, a bank is lit as a bank (review: a step in its light at FOG.start)', () => {
