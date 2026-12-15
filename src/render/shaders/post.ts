@@ -278,7 +278,7 @@ void main() {
     }
   }
   lit += bloomAt(uv); // and what shines spills over what is about it
-  vec3 col = pow(plunge(stone(faint(hurt(lit * fog.a + fog.rgb, uv), uv), uv), uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
+  vec3 col = pow(plunge(stone(faint(hurt(lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)), uv), uv), uv), uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
   if (uQuantize > 0.5) col = person ? posterize(col, cell) : quantize(col, cell);
   gl_FragColor = vec4(col, 1.0);
 }

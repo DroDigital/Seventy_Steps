@@ -35,6 +35,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uFogGlow: { value: FOG.glow },
     uFogLantern: { value: FOG.lantern },
     uFogStart: { value: new THREE.Vector2(FOG.start, FOG.full) },
+    uBank: { value: new THREE.Vector4(0, 1, 1, 1 / 60) }, // the mist's banks and ceiling (data/fogBanks.ts; volumetricFog.ts sets them): none until a frame does
+    uDeck: { value: new THREE.Vector4(0, 30, 10, 1) },
+    uBankDrift: { value: new THREE.Vector4() },
     uWakeCount: { value: 0 }, // the bodies parting the mist, and where (mistWakes.ts)
     uWakeSeg: { value: Array.from({ length: WAKE_SLOTS }, () => new THREE.Vector4()) },
     uWakeInfo: { value: Array.from({ length: WAKE_SLOTS }, () => new THREE.Vector4()) },
@@ -96,6 +99,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uAmbient: w.uAmbient,
     uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.wide) },
     tBloom: { value: null as THREE.Texture | null }, // what shines, gathered over several scales (render/bloom.ts; the pipeline sets it)
+    tBloomWide: { value: null as THREE.Texture | null }, // its wider scales alone (render/bloom.ts wide): what the mist scatters a far light into (2026-12-15)
     uVig: { value: LIGHTING.vignette },
     uQuantize: { value: 0 },
     uDither: { value: 0 },
@@ -114,7 +118,7 @@ export function createPostPass(source: THREE.Texture, depth: THREE.Texture | nul
   const palette = buildRealmPalette(LOOKS.hub);
   const uniforms = createUniforms(source, depth, new Float32Array(palette.flat()));
   const material = new THREE.ShaderMaterial({
-    defines: { PALETTE_SIZE: palette.length, ANOMALY_FROM, ANOMALY_TO, FOG_STEPS: FOG.steps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
+    defines: { PALETTE_SIZE: palette.length, ANOMALY_FROM, ANOMALY_TO, FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,

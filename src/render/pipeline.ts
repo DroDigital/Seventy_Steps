@@ -80,6 +80,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const post = createPostPass(target.texture, target.depthTexture);
   const bloom = createBloom(RENDER.width, RENDER.height, sceneType);
   post.uniforms.tBloom.value = bloom.texture;
+  post.uniforms.tBloomWide.value = bloom.wide;
   const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
   let soft: THREE.Mesh | null = null;
   const picture = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); // what the post pass draws, at the low-res size (the last pass filters it bilinearly where two of its pixels share a screen pixel)
@@ -126,7 +127,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
-    bloom.render(renderer, target.texture);
+    bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);
     renderer.setRenderTarget(null);

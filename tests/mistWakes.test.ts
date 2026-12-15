@@ -84,7 +84,7 @@ describe('the mist shader', () => {
   it('clears the low mist along each trail and turns the noise about its edge, only while a body is moving', () => {
     expect(FOG_GLSL).toMatch(/uniform vec4 uWakeSeg\[8\]/);
     expect(FOG_GLSL).toMatch(/uniform vec4 uWakeInfo\[8\]/);
-    expect(FOG_GLSL).toMatch(/uWakeCount > 0 && low > 1e-4 \? wakeAt\(p\)/);
+    expect(FOG_GLSL).toMatch(/uWakeCount > 0 && \(low > 1e-4 \|\| \(uBank\.x > 0\.0 && feet > 0\.0\)\) \? wakeAt\(p\)/); // (2026-12-15: and in the banks' feet, which they part too)
     expect(FOG_GLSL).toMatch(/low \*= 1\.0 - wake\.x/);
     expect(FOG_GLSL).toMatch(/wind\.x \+ wake\.y/); // (both layers of noise: the banks' and round 80's quicker wisps)
     expect(FOG_GLSL).toMatch(/fast\.x \+ wake\.y/);
