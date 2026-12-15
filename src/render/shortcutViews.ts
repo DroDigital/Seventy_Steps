@@ -16,7 +16,7 @@ import { isOpened } from '../systems/shortcuts';
 import { worldLayout } from '../world/placements';
 import type { ShortcutPlace } from '../world/shortcutPlan';
 import type { GameAudio } from './audio/gameAudio';
-import { doorParts } from './doorShapes';
+import { doorParts, GRILLE_DEPTH } from './doorShapes';
 import { pose } from './doorViews';
 import { box } from './meshKit';
 import { createWorldMaterial } from './worldMaterial';
@@ -25,6 +25,7 @@ const MAKE = 70; // metres: nearer than this a door is made...
 const KEEP = 100; // ...and farther than this it is put away
 const RANGE = 26; // metres its sounds carry
 const SHAKE = 0.45; // seconds a door tried from the wrong side shudders
+const BOLT_SIZE = 0.09; // square section of the sliding bolt
 
 interface View {
   s: ShortcutPlace;
@@ -54,7 +55,7 @@ function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.
     const home = barHome(look, w);
     for (const s of [-1, 1]) fixed.add(new THREE.Mesh(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), home.y, home.z + 0.06, IRON), barMaterial)); // its brackets' outer arms (the bar lies in them)
   } else if (look.bar === 'bolt') {
-    add(box(0.95, 0.09, 0.09, 0, 0, 0, IRON));
+    add(box(0.95, BOLT_SIZE, BOLT_SIZE, 0, 0, 0, IRON));
     add(box(0.07, 0.24, 0.07, 0.32, -0.08, 0, IRON)); // its handle
   } else {
     add(box(0.07, 0.62, 0.07, 0, 0.31, 0, IRON)); // the handle, from its pivot up
@@ -66,11 +67,11 @@ function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.
 /** How far a beam stood against the wall leans from upright. */
 const LEAN = 0.09;
 
-/** Where a bar rests while barred, in the doorway's frame. */
+/** The bolt sits flush against the left leaf in hinge coordinates. The beam and lever sit in the doorway's frame. */
 function barHome(look: ShortcutLook, w: number): THREE.Vector3 {
+  if (look.bar === 'bolt') return new THREE.Vector3(w / 2, 1.15, -(GRILLE_DEPTH + BOLT_SIZE) / 2);
   const back = -(DUNGEON.wall / 2 + (look.bar === 'lever' ? 0.06 : 0.22)); // before the leaves, or on the wall's face beside a slab
   if (look.bar === 'beam') return new THREE.Vector3(0, 1.3, back);
-  if (look.bar === 'bolt') return new THREE.Vector3(0, 1.15, back);
   return new THREE.Vector3(w / 2 + 0.85, 1.05, back);
 }
 
@@ -175,7 +176,6 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
         }
         barPose(v.look, v.bar!, v.s.width, barK);
         const [l, r] = v.leaves!;
-        if (v.look.bar === 'bolt') v.bar!.position.x -= l.position.x; // in its leaf's frame, not the doorway's
         const p = pose(v.look.door, ease(swingK), -1, v.s.height, v.s.width, time); // away from the side it was opened from
         const shudder = time - v.tried < SHAKE ? Math.sin((time - v.tried) * 70) * 0.025 * (1 - (time - v.tried) / SHAKE) : 0;
         l.rotation.copy(p.left);
