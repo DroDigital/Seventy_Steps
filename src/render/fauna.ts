@@ -14,10 +14,11 @@ import { FAUNA } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
-import { nestsOf } from '../world/haunts';
-import { chunkKey, chunkOf } from '../world/worldMap';
+import { nestsOf, type Nest } from '../world/haunts';
+import { chunkKey, chunkOf, regionOfChunk } from '../world/worldMap';
 import { birth, gait, live, passing, startle, type Life } from './critterLife';
 import { createHalos } from './halos';
+import { perchOf } from './perches';
 import { SPRITE_FRAG, SPRITE_VERT } from './shaders/sprite';
 import { critterAtlas, critterCell, CRITTER_CELL } from './sprites/critters';
 import { worldUniforms } from './worldMaterial';
@@ -25,6 +26,7 @@ import { worldUniforms } from './worldMaterial';
 const CAPACITY = 220;
 const GLOWS = 120;
 const FIREFLY = [0.9, 0.86, 0.52] as const;
+const SEAT_MS = 2; // ms a frame given to carrying perched critters onto their drawn props (render/perches.ts)
 
 export interface Fauna {
   /** Lives them and draws those near the lens; `hidden` (under a dungeon's roof): none drawn. */
@@ -66,7 +68,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     cry(l.def.cry, { x: l.x, y: l.y, z: l.z });
   };
   const disturb = (at: V3, reach: number): void => {
-    for (const list of lives.values()) for (const l of list) if (Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at)) heard(l);
+    for (const list of lives.values()) for (const l of list) if (!l.waiting && Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at)) heard(l);
   };
   g.events.on('Shot', ({ from }) => disturb(from, FAUNA.shot));
   g.events.on('Hit', ({ target, outcome }) => {
@@ -74,11 +76,30 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     if (at) disturb(at, FAUNA.blow);
   });
 
+  const seated = new WeakMap<Nest, Nest>(); // a nest as it sits on its drawn prop (render/perches.ts), by the nest the haunts gave
+  const unseated: { life: Life; base: Nest; region: string | undefined; twin: boolean }[] = []; // lives on a prop not yet carried onto it
+  /** Carries waiting lives onto their props for at most `budget` ms (a prop's pieces are built to find its top: about 2 ms a nest). */
+  const seat = (budget: number): void => {
+    const until = performance.now() + budget;
+    while (unseated.length && performance.now() < until) {
+      const { life, base, region, twin } = unseated.shift()!;
+      const sits = seated.get(base) ?? (seated.set(base, perchOf(base, region)), seated.get(base)!);
+      const to = twin ? { ...sits, seed: life.nest.seed } : sits;
+      Object.assign(life, { nest: to, x: to.x, y: to.y, z: to.z, high: birth(to).high, seen: 0, waiting: false });
+    }
+  };
   /** A chunk's small lives: its nests', and, where the horrors of the region are gone, more (round 26: life comes back as they fall). */
   const lived = (cx: number, cz: number): Life[] => {
-    const nests = nestsOf(cx, cz);
-    const more = Math.round(nests.length * 0.7 * calmOf(g, g.overworld?.region ?? null));
-    return [...nests, ...nests.slice(0, more).map((n) => ({ ...n, seed: n.seed + 7919 }))].map(birth);
+    const region = regionOfChunk(cx, cz)?.id;
+    const bases = nestsOf(cx, cz);
+    const more = Math.round(bases.length * 0.7 * calmOf(g, g.overworld?.region ?? null));
+    const pairs = [...bases.map((base) => ({ base, twin: false })), ...bases.slice(0, more).map((base) => ({ base, twin: true }))];
+    return pairs.map(({ base, twin }) => {
+      const n = seated.get(base) ?? base;
+      const life = birth(twin ? { ...n, seed: n.seed + 7919 } : n);
+      if (base.on && !seated.has(base)) [life.waiting, life.seen] = [true, 0], unseated.push({ life, base, region, twin }); // unseen till it sits where it is drawn
+      return life;
+    });
   };
 
   /** The chunks about the investigator's own: those that come into it are peopled, those left behind emptied. */
@@ -122,7 +143,8 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
           gather(chunkOf(p.x), chunkOf(p.z));
         }
       }
-      if (dt > 0) for (const list of lives.values()) for (const l of list) if (live(l, dt, time, me, pace)) heard(l);
+      seat(SEAT_MS);
+      if (dt > 0) for (const list of lives.values()) for (const l of list) if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
       const flying = lives.get(NaN)!;
       if (flying.some((l) => l.mode === 'gone')) lives.set(NaN, flying.filter((l) => l.mode !== 'gone')); // a flock over, gone for good
       fog.value = worldUniforms.uFogAmount.value * FAUNA.fog;
@@ -132,7 +154,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       let n = 0;
       for (const list of hidden ? [] : lives.values()) {
         for (const l of list) {
-          if (l.seen <= 0.02 || (l.x - eye.x) ** 2 + (l.y - eye.y) ** 2 + (l.z - eye.z) ** 2 > FAUNA.draw ** 2) continue;
+          if (l.waiting || l.seen <= 0.02 || (l.x - eye.x) ** 2 + (l.y - eye.y) ** 2 + (l.z - eye.z) ** 2 > FAUNA.draw ** 2) continue;
           if (l.def.glow) {
             glows.put(l.x, l.y, l.z, 0.42, FIREFLY, 1.3 * l.seen);
             continue;
