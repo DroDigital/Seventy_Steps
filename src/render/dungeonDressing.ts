@@ -33,7 +33,8 @@ import { frieze } from './dungeonFriezes';
 import { roomOwn } from './roomOwn';
 import { hallLore, loreOf, type Spot } from './hallLore';
 import { libraryLamps } from './libraryLamps';
-import { wallOf } from './roomWalls';
+import { doorsOn, wallOf } from './roomWalls';
+import { roomPassages } from './doorClear';
 import type { LightSpot } from './worldLights';
 
 export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'glow' | 'cloth' | 'shine' | 'faint'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot }; // (a light alone has no geometry: round 87)
@@ -116,8 +117,10 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
     gapToSet(x, z, false) > FIRE.half;
   const list = roomLook(d, r).items ?? ITEMS[kitId]; // (round 108: its dungeon's own things)
   let turn = Math.floor(rng() * 4);
+  const passages = roomPassages(d, r);
   for (const side of list.length ? (['u+', 'u-', 'v+', 'v-'] as const) : []) {
     const wall = wallOf(r, side, inner);
+    const openings = doorsOn(d, r, side);
     for (let t = -inner + 2; t < inner - 1.5; t += (r.size === 3 ? 3.6 : 2.7) + rng() * 0.6) {
       const p = wall.at(t, DEPTH / 2);
       if (rng() < 0.12 || !free(p.x, p.z, 0)) continue;
@@ -125,7 +128,21 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
       if (k < 0) continue;
       const item = list[(turn + k) % list.length];
       if (!k) turn++;
-      place(item, { wall, s: t, y: r.level, c, rng, out });
+      // A centre can clear the door while a shelf or a branching root crosses the jamb: a piece near an opening is built first and
+      // kept only if nothing of it stands in the opening's passage (render/doorClear.ts: above the floor's dressing, under the lintel,
+      // a stride into the room). Built on the same random stream so skipping one never reshuffles the room.
+      const near = openings.some((s) => Math.abs(t - s) < DUNGEON.door / 2 + 2.3);
+      if (near) {
+        const candidate: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
+        place(item, { wall, s: t, y: r.level, c, rng, out: candidate });
+        const crosses = Object.values(candidate).flat().some((geo) => {
+          geo.computeBoundingBox();
+          const { min, max } = geo.boundingBox!;
+          return passages.some((p) => min.x < p.max[0] && max.x > p.min[0] && min.y < p.max[1] && max.y > p.min[1] && min.z < p.max[2] && max.z > p.min[2]);
+        });
+        if (crosses) continue;
+        for (const key of Object.keys(candidate) as (keyof Out)[]) out[key].push(...candidate[key]);
+      } else place(item, { wall, s: t, y: r.level, c, rng, out });
       log?.items.push({ item, x: p.x, z: p.z });
     }
   }

@@ -48,6 +48,12 @@ export function wantOpen(d: { ajar: boolean; touched: boolean }, nearest: number
   return d.ajar && !d.touched ? 0.35 : 0;
 }
 
+/** Keep the opening clear even on a sprint, a slow frame or arrival beside a newly streamed door. */
+export function minimumOpen(distance: number, reach: number, width: number): number {
+  const clearAt = width / 2 + 0.5; // a leaf's sweep and room for the approaching body
+  return THREE.MathUtils.smoothstep(reach - distance, 0, reach - clearAt);
+}
+
 /** The pose of a door's leaves at `open`, for its look. Pure. */
 export function pose(look: DoorLook, open: number, sign: 1 | -1, height: number, width: number, time: number): { left: THREE.Euler; right: THREE.Euler; scaleX: number; scaleZ: number; lift: number; slide: number } {
   const swing = look.kind === 'plank' || look.kind === 'grille' ? open * SWING * sign : 0;
@@ -139,6 +145,7 @@ export function createDoors(scene: THREE.Scene, g: Game, audio: GameAudio): Door
         }
         const was = d.open;
         d.open += Math.sign(want - d.open) * Math.min(Math.abs(want - d.open), dt / k.seconds);
+        d.open = Math.max(d.open, minimumOpen(near, k.reach, spec.width));
         d.quiet -= dt;
         const dir = Math.sign(d.open - was) as -1 | 0 | 1;
         if (dir !== 0 && dir !== d.dir && d.quiet <= 0) { // a swing begins (or turns): its sound is made for the swing it has to go, and heard where the door stands
