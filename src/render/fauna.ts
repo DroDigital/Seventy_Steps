@@ -77,12 +77,17 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   });
 
   const seated = new WeakMap<Nest, Nest>(); // a nest as it sits on its drawn prop (render/perches.ts), by the nest the haunts gave
-  const unseated: { life: Life; base: Nest; region: string | undefined; twin: boolean }[] = []; // lives on a prop not yet carried onto it
-  /** Carries waiting lives onto their props for at most `budget` ms (a prop's pieces are built to find its top: about 2 ms a nest). */
+  let unseated: { life: Life; base: Nest; region: string | undefined; twin: boolean; key: number }[] = []; // lives on a prop not yet carried onto it
+  /** Carries waiting lives onto their props for at most `budget` ms (a prop's pieces are built to find its top), those nearest the investigator first. */
   const seat = (budget: number): void => {
     const until = performance.now() + budget;
     while (unseated.length && performance.now() < until) {
-      const { life, base, region, twin } = unseated.shift()!;
+      let k = 0;
+      for (let i = 1; i < unseated.length; i++) {
+        const [l, m] = [unseated[i].life, unseated[k].life];
+        if ((l.x - me.x) ** 2 + (l.z - me.z) ** 2 < (m.x - me.x) ** 2 + (m.z - me.z) ** 2) k = i;
+      }
+      const { life, base, region, twin } = unseated.splice(k, 1)[0];
       const sits = seated.get(base) ?? (seated.set(base, perchOf(base, region)), seated.get(base)!);
       const to = twin ? { ...sits, seed: life.nest.seed } : sits;
       Object.assign(life, { nest: to, x: to.x, y: to.y, z: to.z, high: birth(to).high, seen: 0, waiting: false });
@@ -97,7 +102,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     return pairs.map(({ base, twin }) => {
       const n = seated.get(base) ?? base;
       const life = birth(twin ? { ...n, seed: n.seed + 7919 } : n);
-      if (base.on && !seated.has(base)) [life.waiting, life.seen] = [true, 0], unseated.push({ life, base, region, twin }); // unseen till it sits where it is drawn
+      if (base.on && !seated.has(base)) [life.waiting, life.seen] = [true, 0], unseated.push({ life, base, region, twin, key: chunkKey(cx, cz) }); // unseen till it sits where it is drawn
       return life;
     });
   };
@@ -113,6 +118,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       }
     }
     for (const key of [...lives.keys()]) if (!keep.has(key) && !Number.isNaN(key)) lives.delete(key);
+    unseated = unseated.filter((u) => keep.has(u.key)); // a chunk left behind is not seated for nothing
   };
 
   const m4 = new THREE.Matrix4();
