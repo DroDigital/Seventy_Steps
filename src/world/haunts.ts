@@ -25,7 +25,7 @@ export interface Nest extends V3 {
 }
 
 /** How far above the ground a perching critter sits at the least. */
-const PERCH_UP = 0.12;
+export const PERCH_UP = 0.12;
 
 /** Some oil lanterns draw a few moths, even in realms without other fauna; the flame is their haunt. */
 export function lanternMoths(p: Prop): Nest[] {
