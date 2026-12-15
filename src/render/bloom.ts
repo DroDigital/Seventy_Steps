@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { LIGHTING } from '../data/tuning';
+import { FOG, LIGHTING } from '../data/tuning';
 import { BLOOM_BRIGHT_FRAG, BLOOM_DOWN_FRAG, BLOOM_UP_FRAG, BLOOM_VERT } from './shaders/bloom';
 
 /** The scales the bloom is gathered over: the first half the picture's size, each next half the one before. */
@@ -25,8 +25,9 @@ export interface Bloom {
   readonly texture: THREE.Texture;
   /** The wider scales alone, at an eighth of the picture's size: a light's glow spread wide and smooth, which the mist scatters a far light into (shaders/lighting.ts bloomThrough; 2026-12-15). */
   readonly wide: THREE.Texture;
-  /** Gathers the bloom of `scene` (the world as drawn, before the post pass). Leaves the renderer's target changed. */
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Texture): void;
+  /** Gathers the bloom of `scene` (the world as drawn, before the post pass). Leaves the renderer's target changed. With `view` (the scene's
+   * depth and the lens's inverse projection) each scale's alpha carries the share of its brightness that stands far off (FOG.scatter.from; 2026-12-15). */
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Texture, view?: { depth: THREE.Texture | null; projInv: THREE.Matrix4 }): void;
   setSize(w: number, h: number): void;
 }
 
@@ -38,7 +39,7 @@ export function createBloom(w: number, h: number, type: THREE.TextureDataType): 
   const down = Array.from({ length: BLOOM_LEVELS }, (_, i) => make(i));
   const up = Array.from({ length: BLOOM_LEVELS - 1 }, (_, i) => make(i));
   const pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>): THREE.ShaderMaterial => new THREE.ShaderMaterial({ uniforms, vertexShader: BLOOM_VERT, fragmentShader, depthTest: false, depthWrite: false });
-  const bright = pass(BLOOM_BRIGHT_FRAG, { tScene: { value: null }, uTexel: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2(LIGHTING.bloom.from, LIGHTING.bloom.knee) } });
+  const bright = pass(BLOOM_BRIGHT_FRAG, { tScene: { value: null }, tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uFar: { value: new THREE.Vector3(FOG.scatter.from[0], FOG.scatter.from[1], 0) }, uTexel: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2(LIGHTING.bloom.from, LIGHTING.bloom.knee) } });
   const halve = pass(BLOOM_DOWN_FRAG, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
   const lay = pass(BLOOM_UP_FRAG, { tSrc: { value: null }, tWide: { value: null }, uTexel: { value: new THREE.Vector2() }, uWide: { value: LIGHTING.bloom.wide } });
   const triangle = new THREE.BufferGeometry();
@@ -57,8 +58,11 @@ export function createBloom(w: number, h: number, type: THREE.TextureDataType): 
   return {
     texture: up[0].texture,
     wide: up[2].texture,
-    render(renderer, scene) {
+    render(renderer, scene, view) {
       bright.uniforms.tScene.value = scene;
+      bright.uniforms.tDepth.value = view?.depth ?? null;
+      if (view) bright.uniforms.uProjInv.value.copy(view.projInv);
+      bright.uniforms.uFar.value.z = view?.depth ? 1 : 0;
       bright.uniforms.uTexel.value.set(1 / size.x, 1 / size.y);
       draw(renderer, bright, down[0]);
       for (let i = 1; i < BLOOM_LEVELS; i++) {

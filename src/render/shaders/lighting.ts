@@ -27,7 +27,11 @@ vec3 bloomAt(vec2 uv) {
 vec3 bloomThrough(vec2 uv, float veil, float dist) {
   if (uBloom.x <= 0.0 || veil < 0.02) return vec3(0.0);
   // nearer the light, the bloom as it is; the more mist between, the wider and smoother the glow it spreads into
-  vec3 g = mix(texture(tBloom, uv).rgb, texture(tBloomWide, uv).rgb * ${n(S.wide)}, smoothstep(0.1, 0.8, veil)) * uBloom.x;
+  vec4 b = mix(texture(tBloom, uv), texture(tBloomWide, uv) * ${n(S.wide)}, smoothstep(0.1, 0.8, veil));
+  // only the share of that glow whose light stands far off (the bloom's alpha, render/bloom.ts): the veil is this pixel's, and a near
+  // torch's halo over far mist has little mist before the torch itself
+  float far = clamp(b.a / max((b.r + b.g + b.b) / 3.0, 1e-5), 0.0, 1.0);
+  vec3 g = b.rgb * far * uBloom.x;
   g *= ${n(S.gain)} * pow(veil, 0.7) * (1.0 - ${n(S.deep)} * veil) * mix(1.0, ${n(S.farthest)}, smoothstep(${n(S.fade[0])}, ${n(S.fade[1])}, dist));
   return g / (1.0 + 0.6 * max(max(g.r, g.g), g.b));
 }

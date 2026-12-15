@@ -99,13 +99,17 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
     push = (flow.rg * 255.0 - 128.0) / 31.0 * local;
     dye = flow.b * 2.55 * flow.a;
   }
-  vec3 wake = uWakeCount > 0 && (low > 1e-4 || uBank.x > 0.0) ? wakeAt(p) : vec3(0.0);
   // 2026-12-15: the banks and the ceiling (fogBanks.ts). The same current and wakes that part the low mist part
   // their feet: a body walking through a bank leaves a lane behind it, and the current's emptied channels are clear.
+  // (Only their feet: above 6 m no wake is sought for them, so the march's high and far samples skip the wakes' loop.)
   float feet = 1.0 - smoothstep(2.0, 6.0, up);
+  vec3 wake = uWakeCount > 0 && (low > 1e-4 || (uBank.x > 0.0 && feet > 0.0)) ? wakeAt(p) : vec3(0.0);
   float formLight;
-  float form = formations(p, t, (push * 0.65 + wake.yz) * feet, wake.x + local * feet * 0.6 * (1.0 - min(dye, 1.0)), formLight) * formationSky(normalize(p - uCamPos), t);
-  if (local + distant <= 0.0) return form;
+  float form = formations(p, t, (push * 0.65 + wake.yz) * feet, (wake.x + local * 0.6 * (1.0 - min(dye, 1.0))) * feet, formLight) * formationSky(normalize(p - uCamPos), t);
+  if (local + distant <= 0.0) {
+    body = formLight; // (all there is here is the formations: their own light, a bank's heart dark as it is past FOG.start)
+    return form;
+  }
   low *= 1.0 - wake.x;
   if (low > 1e-4) low *= blastMist(p.xz, uFogDrift.z); // (round 116: a blast's wave throws it out of its ring: blast.ts)
   if (low > 1e-4) {

@@ -84,12 +84,20 @@ export function banksOf(region: string | null, enclosed: boolean, court?: Court 
   return { ...base, density: base.density * k, deck: base.deck * k };
 }
 
-/** `from` turned toward `to` by share `k` (0–1). */
+/** What the banks thicken and thin by as they ease; the rest (their size and heights) is where they stand, which is never eased: the
+ * shader scales the noise about the world's origin, so a span eased far from it swept the banks across the land by hundreds of metres. */
+const EASED = ['density', 'cover', 'deck', 'deckCover'] as const;
+
+/** `from` turned toward `to` by share `k` (0–1): their thickness and share of the land eased, their size and heights taken from `to` at once,
+ * unless `to` has none of either (a roof, the test ground), when what is fading out keeps its own. (A realm is crossed under a gate's veil.) */
 export function easeBanks(from: BankDef, to: BankDef, k: number): BankDef {
-  const out = { ...from };
-  for (const key of Object.keys(to) as (keyof BankDef)[]) out[key] = mix(from[key], to[key], k);
+  const out = to.density > 0 || to.deck > 0 ? { ...to } : { ...from };
+  for (const key of EASED) out[key] = mix(from[key], to[key], k);
   return out;
 }
+
+/** Metres the feet may move in one frame before it is taken for a journey (fast travel, a gate, a rising) and the ceiling is hung again at once. */
+const LEAP = 3;
 
 export function createVolumetricFog(post: PostPass): VolumetricFog {
   let now: FogDef | null = null;
@@ -98,6 +106,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   let [bx, bz, bt] = [0, 0, 0]; // how far the wind has carried the banks, and their own time
   const field: { bank: number[]; deck: number[]; drift: number[]; ground: number; clock: number } = { bank: [0, 1, 1, 1], deck: [0, 0, 1, 1], drift: [0, 0, 0], ground: 0, clock: 0 };
   let ground = 0;
+  let feet = 0; // the feet as the last frame had them
   let roof = 0; // how far under a roof the mist is (0 in the open air, 1 enclosed): eased like the mist itself, so its tone crosses a threshold as its density does
   let last = -1;
   let [dx, dz] = [0, 0]; // how far the wind has carried the mist
@@ -105,6 +114,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
     snap() {
       now = null;
       banks = null;
+      last = -1; // (and the ground and the ceiling are taken again as they are)
     },
     update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
@@ -112,7 +122,9 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const want = fogOf(f.region, f.enclosed, f.court);
       roof = now ? mix(roof, f.enclosed ? 1 : 0, Math.min(1, dt * FOG.ease)) : f.enclosed ? 1 : 0;
       now = now ? easeFog(now, want, Math.min(1, dt * FOG.ease)) : want; // the first frame takes the place's own at once
-      ground = dt === 0 ? f.ground : mix(ground, f.ground, Math.min(1, dt * 2));
+      const leapt = Math.abs(f.ground - feet) > LEAP; // a journey: the low mist and the ceiling hang over the new ground at once, not a slow climb from the old
+      feet = f.ground;
+      ground = dt === 0 || leapt ? f.ground : mix(ground, f.ground, Math.min(1, dt * 2));
       const [wet, drive] = f.enclosed ? [0, 1] : [f.wet ?? wetness.value, mistDrive(f.gust ?? worldUniforms.uWind.value)]; // (a roof has no rain, nor wind)
       [dx, dz] = [dx + now.wind[0] * dt * drive, dz + now.wind[1] * dt * drive];
       const u = post.uniforms;
@@ -129,7 +141,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
       const wantBanks = banksOf(f.region, f.enclosed, f.court);
       banks = banks ? easeBanks(banks, wantBanks, Math.min(1, dt * FOG.ease)) : wantBanks;
-      ceiling = dt === 0 ? f.ground : mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase));
+      ceiling = dt === 0 || leapt ? f.ground : mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase));
       [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
       const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * (f.wood ?? 0)), wet), f.setting * FORMATION.thickMax);
       field.bank = [banks.density * bthick, banks.top, coverLevel(banks.cover), 1 / banks.span];

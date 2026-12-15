@@ -312,7 +312,7 @@ export const FOG = {
   // as an aureole about it (shaders/lighting.ts bloomThrough): wider (`wide`: how much brighter the wide scales are taken, as they
   // are spread thinner) and stronger as more mist lies between, so a far light is a soft
   // glow in a bank where it was swallowed, and its core still fades; past `fade` metres it dims toward `farthest` of itself.
-  scatter: { gain: 2.2, wide: 2.5, deep: 0.4, fade: [60, 150] as const, farthest: 0.55 },
+  scatter: { gain: 2.2, wide: 2.5, deep: 0.4, fade: [60, 150] as const, farthest: 0.55, from: [8, 24] as const }, // (from: metres where a light begins to count as far, and wholly does: a nearer one's glow is not scattered, as there is little mist before it; render/bloom.ts)
 };
 
 export const HURT = {

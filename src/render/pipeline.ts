@@ -127,7 +127,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
-    bloom.render(renderer, target.texture);
+    bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);
     renderer.setRenderTarget(null);

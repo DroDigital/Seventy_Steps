@@ -8,7 +8,7 @@ import { mistValues } from '../src/render/mistNoise';
 import { FOG_GLSL } from '../src/render/shaders/fog';
 import { FOG_BANKS_GLSL } from '../src/render/shaders/fogBanks';
 import type { PostPass } from '../src/render/postPass';
-import { banksOf, createVolumetricFog, MIST } from '../src/render/volumetricFog';
+import { banksOf, createVolumetricFog, easeBanks, MIST } from '../src/render/volumetricFog';
 
 const fieldOf = (region: string, time = 0): BankField => {
   const b = BANKS[region];
@@ -102,7 +102,7 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
     fog.update(camera, 1, frame);
     expect(uniforms.uBank.value.x).toBeCloseTo(BANKS.arkham.density, 6);
     expect(uniforms.uDeck.value.y).toBeCloseTo(BANKS.arkham.deckBase, 6);
-    for (let i = 1; i <= 60; i++) fog.update(camera, 1 + i / 60, { ...frame, ground: 30 });
+    for (let i = 1; i <= 60; i++) fog.update(camera, 1 + i / 60, { ...frame, ground: i * 0.5 }); // (a climb, half a metre a frame: a leap is a journey, below)
     expect(uniforms.uDeck.value.y).toBeGreaterThan(BANKS.arkham.deckBase); // it follows a climb...
     expect(uniforms.uDeck.value.y).toBeLessThan(BANKS.arkham.deckBase + 5); // ...slowly: the climb is up into it
     expect(Number.isFinite(MIST.bank)).toBe(true);
@@ -113,6 +113,36 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
     fog.update(camera, 5, { ...frame, enclosed: true });
     expect(uniforms.uBank.value.x).toBe(0);
     expect(MIST.bank).toBe(0);
+  });
+
+  it('a journey hangs the ceiling over the new ground at once (review: it lagged ~15 s after fast travel)', () => {
+    const v4 = () => ({ value: new THREE.Vector4() });
+    const v3 = () => ({ value: new THREE.Vector3() });
+    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4(), uDeck: v4(), uBankDrift: v4() };
+    const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
+    const camera = new THREE.PerspectiveCamera();
+    const frame = { region: 'arkham', enclosed: false, ground: 0, stress: 0, setting: 1, wet: 0, gust: 1 };
+    fog.update(camera, 1, frame);
+    fog.update(camera, 1 + 1 / 60, { ...frame, ground: 80 });
+    expect(uniforms.uDeck.value.y).toBeCloseTo(80 + BANKS.arkham.deckBase, 6);
+    expect(uniforms.uFog.value.z).toBeCloseTo(80 - 0.3, 6);
+  });
+
+  it('easing between realms thickens and thins them, but never slides their size (review: banks swept the land)', () => {
+    const mid = easeBanks(BANKS.arkham, BANKS.dunwich, 0.3);
+    expect(mid.span).toBe(BANKS.dunwich.span);
+    expect(mid.top).toBe(BANKS.dunwich.top);
+    expect(mid.deckBase).toBe(BANKS.dunwich.deckBase);
+    expect(mid.density).toBeCloseTo(BANKS.arkham.density + (BANKS.dunwich.density - BANKS.arkham.density) * 0.3, 9);
+    const out = easeBanks(BANKS.arkham, NO_BANKS, 0.3); // fading under a roof: what fades keeps its own size
+    expect(out.span).toBe(BANKS.arkham.span);
+    expect(out.density).toBeLessThan(BANKS.arkham.density);
+    const back = easeBanks(out, BANKS.innsmouth, 0.5);
+    expect(back.span).toBe(BANKS.innsmouth.span);
+  });
+
+  it('nearer than the low mist begins, a bank is lit as a bank (review: a step in its light at FOG.start)', () => {
+    expect(FOG_GLSL).toMatch(/if \(local \+ distant <= 0\.0\) \{\s*body = formLight;/);
   });
 
   it('the march gathers them with the low mist, past its reach, and in the lights', () => {
@@ -151,6 +181,14 @@ describe('far lights through the mist (2026-12-15)', () => {
     expect(LIGHTING_GLSL).toContain('vec3 bloomThrough(');
     expect(LIGHTING_GLSL).toContain('texture(tBloomWide, uv)'); // a smooth wide source: a ring of taps showed a far lamp as eight dots
     expect(POST_FRAG).toContain('lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p))');
+    // only a far light's glow: the bloom carries the share of its brightness that stands far off (review: a near torch's halo over far mist was doubled)
+    const { BLOOM_BRIGHT_FRAG, BLOOM_DOWN_FRAG, BLOOM_UP_FRAG } = await import('../src/render/shaders/bloom');
+    expect(BLOOM_BRIGHT_FRAG).toContain('farness(uv)');
+    expect(BLOOM_BRIGHT_FRAG).toContain('vec4(sum.rgb, farSum)');
+    expect(BLOOM_DOWN_FRAG).toContain('gl_FragColor = sum / 8.0;'); // alpha carried through every scale
+    expect(BLOOM_UP_FRAG).toContain('mix(texture2D(tSrc, vUv), wide / 12.0, uWide)');
+    expect(LIGHTING_GLSL).toContain('float far = clamp(b.a /');
+    expect(FOG.scatter.from[0]).toBeGreaterThanOrEqual(FOG.start);
     const s = FOG.scatter;
     expect(s.gain).toBeGreaterThan(1);
     expect(s.farthest).toBeLessThan(1);
