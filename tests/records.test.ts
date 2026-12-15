@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadRecords, noteEnding, RECORDS_KEY } from '../src/systems/records';
+import { CARRY_KEY, loadRecords, noteEnding, RECORDS_KEY, takeCarry } from '../src/systems/records';
 import type { SaveStore } from '../src/systems/save';
 
 const memory = (): SaveStore & { data: Map<string, string> } => {
@@ -16,6 +16,22 @@ describe('records that outlive a save (round 12)', () => {
     expect(noteEnding(store, 'seal')).toEqual({ endings: ['seal', 'herald'], finished: 3, achievements: [] });
     store.removeItem('lovecraft-souls-like/save'); // beginning anew forgets the save, not the records
     expect(loadRecords(store).endings).toEqual(['seal', 'herald']);
+  });
+
+  it('drops inherited names from achievements and the next journey', () => {
+    const store = memory();
+    store.setItem(RECORDS_KEY, JSON.stringify({ achievements: ['witch', 'constructor'] }));
+    store.setItem(CARRY_KEY, JSON.stringify({ cycle: 1, hints: ['fight', 'constructor'], found: ['toString'] }));
+    expect(loadRecords(store).achievements).toEqual(['witch']);
+    expect(takeCarry(store)).toMatchObject({ hints: ['fight'], found: [] });
+  });
+
+  it('does not start a new journey from a damaged carry', () => {
+    const store = memory();
+    for (const raw of ['[]', '{}', '{"cycle":"unknown"}']) {
+      store.setItem(CARRY_KEY, raw);
+      expect(takeCarry(store)).toBeNull();
+    }
   });
 
   it('shrug off a damaged record', () => {

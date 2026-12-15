@@ -36,16 +36,32 @@
   },
   "dependencies": {
     "gamepad-node": "^1.5.0",
-    "steamworks.js": "^0.4.0"
+    "steamworks.js": "^0.4.0",
+    "tar": "file:./packaging/sdl-tar"
   },
   "devDependencies": {
+    "@dimforge/rapier3d": "^0.21.0",
+    "@electron/asar": "^4.3.4",
     "@types/three": "^0.186.0",
     "electron": "^44.4.5",
-    "electron-builder": "^26.15.3",
+    "electron-builder": "27.0.0-alpha.17",
+    "resonance-audio": "^1.0.0",
     "three": "^0.186.0",
+    "three-custom-shader-material": "^6.4.0",
+    "three-mesh-bvh": "^0.10.1",
+    "three.quarks": "^0.18.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
+    "vite-plugin-wasm": "^3.6.0",
     "vitest": "^5.0.1"
+  },
+  "overrides": {
+    "@kmamal/sdl@0.11.13": {
+      "tar": "$tar"
+    },
+    "@electron/rebuild@4.2.1": {
+      "node-gyp": "^13.2.0"
+    }
   },
   "steam": {
     "appId": 0
@@ -58,20 +74,6 @@
       "output": "release",
       "buildResources": "build"
     },
-    "files": [
-      "dist/**",
-      "desktop/**",
-      "!desktop/**/*.d.ts",
-      "!desktop/makeIcon.js",
-      "package.json",
-      "LICENSE"
-    ],
-    "asarUnpack": [
-      "node_modules/steamworks.js/**",
-      "node_modules/@kmamal/sdl/**",
-      "node_modules/gamepad-node/**"
-    ],
-    "npmRebuild": false,
     "afterPack": "./packaging/linuxLaunch.mjs",
     "icon": "build/icon.png",
     "win": {
@@ -106,14 +108,36 @@
       ],
       "icon": "build/icon-mac.png",
       "category": "public.app-category.role-playing-games",
-      "hardenedRuntime": true,
-      "gatekeeperAssess": false,
-      "entitlements": "packaging/entitlements.mac.plist",
-      "entitlementsInherit": "packaging/entitlements.mac.plist",
       "extendInfo": {
         "NSSupportsAutomaticGraphicsSwitching": true,
         "NSHighResolutionCapable": true
+      },
+      "sign": {
+        "entitlements": "packaging/entitlements.mac.plist",
+        "entitlementsInherit": "packaging/entitlements.mac.plist",
+        "hardenedRuntime": true
       }
+    },
+    "nativeModules": {
+      "npmRebuild": false,
+      "verifyNativeBinaries": "warn"
+    },
+    "asar": {
+      "unpack": [
+        "node_modules/steamworks.js/**",
+        "node_modules/@kmamal/sdl/**",
+        "node_modules/gamepad-node/**"
+      ]
+    },
+    "fileOptions": {
+      "files": [
+        "dist/**",
+        "desktop/**",
+        "!desktop/**/*.d.ts",
+        "!desktop/makeIcon.js",
+        "package.json",
+        "LICENSE"
+      ]
     }
   }
 }

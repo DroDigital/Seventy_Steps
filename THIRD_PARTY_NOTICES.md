@@ -38,6 +38,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## Atmospheric effects, physics and spatial audio
+
+The game bundles three-custom-shader-material, three.quarks, quarks.core and three-mesh-bvh
+under the MIT licence. Rapier 3D, Resonance Audio and Omnitone use Apache 2.0. See
+[the bundled notices](public/RENDERER-LICENSES.txt) and the [Apache 2.0 text](public/fonts/LICENSE-SpecialElite.txt).
+
 ## Electron
 
 The desktop shell. A packaged build also ships Electron's own `LICENSE` and `LICENSES.chromium.html`

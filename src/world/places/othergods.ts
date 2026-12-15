@@ -102,9 +102,18 @@ export const othergods: PlaceFn = (c: Court, h: House) => {
   // at the back, under the notch: the hexagonal floor the gods of earth dance on, and over it the moon gone dark, a thread of light about its rim
   const back = -(ring + MOON.a);
   c.add('px_dais', -c.R - 11, 0, { ...CARVED, face: 'front', s: 1.7, walk: true, dye: { glow: [0.5, 0.52, 0.62] } });
-  c.add('px_sphere', back, 0, { y: MOON.y - MOON.s, s: MOON.s, dye: { glow: [0.03, 0.03, 0.06] }, keep: 0, walk: true, round: true, face: 'front' });
-  c.add('px_ring', back + 1.6, 0, { y: MOON.y - 3.19 * MOON.s * 0.345, s: MOON.s * 0.345, face: 'front', dye: { glow: LIGHT }, keep: 0.2, walk: true });
+  // (2026-12-12, render/lore/shapesHatheg.ts: the moon as Barzai saw it last, a black disc with a thread of light about its rim, its corona in two layers turning against one another)
+  c.built('hk_eclipse', back, 0, { face: 'front', size: [MOON.s / 0.76, 0.6, MOON.y * 2] });
   const moon = sky(c, back, 0, MOON.y);
+  // "Merciful gods of earth, I am falling into the sky!": from the floor the gods dance on to the dark moon, the stones and the ice of the summit torn loose and rising, each turning
+  // slowly about the column's axis and the higher the wider; among them the wise man himself, his robe and beard streaming back at the earth
+  const FALL = 19;
+  for (let i = 0; i < FALL; i++) {
+    const t = 0.04 + (i / (FALL - 1)) * 0.86;
+    const ice = i % 3 === 1;
+    c.built('hk_skystone', -c.R - 11 + t * (back + c.R + 11), 0, { y: 2.2 + t * (MOON.y - MOON.s - 4.5), size: [1.6 + 6.4 * t, 1, (ice ? 1.4 : 2.4) * (1.25 - 0.55 * t)], v: ice ? 1 : 0, turn: i * 137, tint: PEAK.tint });
+  }
+  c.built('hk_barzai', -c.R - 11 + 0.8 * (back + c.R + 11), 0, { y: 2.2 + 0.8 * (MOON.y - MOON.s - 4.5), size: [3.4, 0.5, 2.4], turn: 70 });
 
   // the ships of cloud the gods of earth come in, riding the banks beyond the crags at either hand
   const ships = [[-14, ring + 17, 23, 2.3, 24], [10, -(ring + 19), 29, 1.9, -38]] as const;

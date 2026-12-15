@@ -36,7 +36,7 @@ describe('Obsidian Veil UI enhancements', () => {
     api.pulse();
     vi.advanceTimersByTime(100);
     expect(Math.max(...pulses)).toBeGreaterThan(0.5);
-    vi.advanceTimersByTime(800);
+    vi.advanceTimersByTime(1700); // the offering lasts 1.65 s (menuSkin PULSE_MS)
     expect(pulses.at(-1)).toBe(0);
     api.fade(() => undefined);
     vi.advanceTimersByTime(700);

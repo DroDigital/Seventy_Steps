@@ -10,10 +10,24 @@ import { ANOMALY, ANOMALY_HUES } from './palette';
 import { LAMP_SLOTS, WORLD_FRAG, WORLD_VERT } from './shaders/world';
 import { generateTexture, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
 import { generateFoliage } from './textureFoliage';
+import { packHeight, RELIEF } from './relief';
 import { trample } from './trample';
 import { wetness } from './wetness';
 
 const v3 = (c: Vec3): THREE.Vector3 => new THREE.Vector3(c[0], c[1], c[2]);
+
+// Each linear tap filters four depth comparisons, never the blocker depths themselves.
+export function comparisonMap(size: number): THREE.DepthTexture {
+  const map = new THREE.DepthTexture(size, size);
+  map.compareFunction = THREE.LessEqualCompare;
+  map.minFilter = map.magFilter = THREE.LinearFilter;
+  return map;
+}
+
+// WebGL validates comparison samplers even when shadowing is off. The bestiary
+// uses world materials without a shadow pass and the game can start under a roof.
+export const blankMoonMap = comparisonMap(1);
+blankMoonMap.needsUpdate = true;
 
 /** Shared by every world material (same uniform objects), so one update reaches them all. */
 export const worldUniforms = {
@@ -46,6 +60,7 @@ export const worldUniforms = {
   uLanternRange: { value: LANTERN.range },
   uLanternDecay: { value: LANTERN.decay },
   uLanternFacing: { value: LANTERN.facing },
+  uLampBounds: { value: new THREE.Vector4(-1e9, -1e9, 1e9, 1e9) }, // unrestricted for standalone scenes
   uLamps: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // the world's nearest lights (worldLights.ts)
   uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // outward normal (x, z), offset from glass, height over ground; w = 0: ordinary point light
   uNearFade: { value: new THREE.Vector3(NEAR_FADE.gone, NEAR_FADE.from, NEAR_FADE.flat) }, // a freestanding prop before the lens dithers away (2026-11-03: `nearFade`)
@@ -91,10 +106,10 @@ export const worldUniforms = {
   uWindDir: { value: new THREE.Vector2(0.89, 0.45) }, // round 125: where it blows to, the realm's own (render/windField.ts)
   uDamp: { value: 0 }, // round 113: a drowned hall's wet floor (render/wetSheen.ts)
   uWet: wetness, // how soaked the ground is: 0 dry, 1 after hard rain (shaders/world.ts; weather.ts eases it; round 34)
-  uShadowMap: { value: null as THREE.Texture | null }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)
+  uShadowMap: { value: blankMoonMap }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)
   uShadowMat: { value: new THREE.Matrix4() },
   uShadow: { value: new THREE.Vector4() },
-  uShadowFarMap: { value: null as THREE.Texture | null }, // the far map over a wider ground (round 113)
+  uShadowFarMap: { value: blankMoonMap }, // the far map over a wider ground (round 113)
   uShadowFarMat: { value: new THREE.Matrix4() },
   uShadowFar: { value: new THREE.Vector4() },
   uLShadowMap: { value: null as THREE.Texture | null }, // the lantern's depth map, how it is looked through, and its numbers (lanternShadow.ts; round 34)
@@ -112,6 +127,7 @@ export const worldUniforms = {
   uCoatLine: { value: new THREE.Vector4() }, // the stain's line (metres, absolute), how it thins above it, how the line wanders, how pale the salt on it is
   // Round 80, the ground answers the body (render/bodyPush.ts): the bodies that part the grass, the lane laid down behind them, and the boots ringing a puddle
   uBodies: { value: Array.from({ length: BODY_PUSH.slots }, () => new THREE.Vector4(0, -1e4, 0, 0)) }, // x, y (feet), z, radius; a far one with none parts nothing
+  uBlastCount: { value: 0 },
   uBlasts: { value: Array.from({ length: BLAST.slots }, () => new THREE.Vector4(0, 0, -1e4, 0)) }, // round 116: the blasts' waves, x, z, when, how strong (render/blastWaves.ts, shaders/blast.ts)
   uTrample: { value: trample.texture }, // the field of laid-down stems (render/trample.ts)...
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
@@ -124,8 +140,10 @@ export interface WorldMaterialOptions {
   uvScale?: readonly [number, number];
   uvScroll?: readonly [number, number]; // texture units per second (water)
   emissive?: number; // 0 = vertex-lit, 1 = fully self-lit
+  wake?: number; // 2026-12-14: carved glyphs that wake as the investigator nears and pulse (data/fxTuning GLYPH_WAKE): the strength of their own light
   opacity?: number; // transparent lamp glass; defaults to an opaque surface
   vertexColors?: boolean;
+  figure?: boolean;
   character?: 'player' | 'creature'; // takes a fixed share of the lantern without N·L, so its values hold as it turns
   vary?: number; // world-space tone variation, 0..1 (ground and walls), so repeats do not show
   bomb?: boolean; // organic textures never repeat: eight shifted, turned copies blended by the world's noise (shaders/world.ts sampleMap)
@@ -141,6 +159,7 @@ export interface WorldMaterialOptions {
   shore?: boolean; // the ground is washed by the sea where it meets it: a wet band and lace of foam, breathing with the swell (round 30)
   panes?: boolean; // lit windows, each lived behind by its aPane seed (paneLife.ts; round 18)
   sway?: boolean; // blown by the wind, by each vertex's aSway (round 34)
+  move?: boolean; // 2026-12-12: its points turn, swing or bob of themselves, by their aPivot, aAxis, aMove and aBob (render/motion.ts)
   foliage?: boolean; // round 125: what grows: the leaf atlas cut out (render/textureFoliage.ts), drawn on both sides, lit as leaves are (shaders/foliage.ts); `texture` is unused
   field?: number; // round 116: an instanced near field (render/nearGrass.ts) whose clumps sink into the ground this many metres from the investigator
   instanced?: boolean; // round 116: drawn as an InstancedMesh whose instances the shader places (a field implies it)
@@ -181,7 +200,9 @@ export function createTexture(kind: TextureKind, seed: number, detail = true): T
   const key = `${kind}:${seed}${detail ? '' : ':plain'}`;
   const cached = textures.get(key);
   if (cached) return cached;
-  const tex = new THREE.DataTexture(generateTexture(kind, seed, detail), TEXTURE_SIZE, TEXTURE_SIZE);
+  const pixels = generateTexture(kind, seed, detail);
+  packHeight(pixels, kind);
+  const tex = new THREE.DataTexture(pixels, TEXTURE_SIZE, TEXTURE_SIZE);
   tex.name = key; // the glitch hunts name what they find by it
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestMipmapNearestFilter;
@@ -220,9 +241,14 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   // retain the unpatterned version, while other uses take its soft relief.
   const neutralCloth = !!o.neutralCloth || !!o.surface || !!o.emissive || !!o.panes || (o.opacity ?? 1) < 1;
   const map = (kind: TextureKind): THREE.DataTexture => createTexture(kind, o.seed ?? 1, kind !== 'cloth' || !neutralCloth);
+  const solid = !o.foliage && !o.figure && !o.character && !o.surface && !o.panes && !o.emissive && !o.eldritch && (o.opacity ?? 1) >= 1;
+  const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
+  const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
+      ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
+      uRelief: { value: new THREE.Vector2(relief, roadRelief) },
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
       uMap2: { value: map(o.texture2 ?? o.texture) },
       uHasMap2: { value: o.texture2 ? 1 : 0 },
@@ -249,13 +275,14 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uGloss: { value: new THREE.Vector3(...glossOf(o)) },
       uGrime: { value: new THREE.Vector2(...grimeOf(o)) },
       uRoad: { value: new THREE.Vector4(...(o.roadWear ?? [0, 0, 0, 0])) },
+      uWakeGlow: { value: o.wake ?? 0 },
       uNearOn: { value: o.nearFade && !o.character && (o.opacity ?? 1) >= 1 && !o.surface ? 1 : 0 },
     },
     vertexShader: WORLD_VERT,
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
   });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {
@@ -265,6 +292,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     });
   }
+  if (o.wake) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); // (an inscription lies flat on the stone it is cut in, drawn nearer than it is: render/inscribe.ts)
   material.userData.emissive = o.emissive ?? 0;
   return material;
 }

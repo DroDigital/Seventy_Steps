@@ -7,7 +7,7 @@
  * wider than the last. Over the back of the grove stand the Goat's two horns, thirty metres of them, curving apart against the sky; under them, in the wall behind the altar, is the
  * closed mouth of a cave, the hollow the litany is said into. The Thousand Young are everywhere: pods hung inside the wall, split along a seam and glowing, nests of eggs, pale growths
  * at the wall's foot; roots cross the ground between the wall and the fight, none in it. The trees of the wood stand beyond, over the wall, so the grove is seen from within as a shut
- * room of boughs. Spores lift from the ground in six places. The fog is held low so the wall shows over it. Pure: no Three.js.
+ * room of boughs. 2026-12-12: the horns, her Young and her altar are built in code (render/lore/shapesShub.ts). Spores lift from the ground in six places. The fog is held low so the wall shows over it. Pure: no Three.js.
  */
 
 import { HOUSE, type House } from '../../data/arenaHouses';
@@ -45,13 +45,26 @@ export const shub: PlaceFn = (c: Court, h: House) => {
   }
 
   // the way in: three arches of root over the approach, each wider than the last, and a pod hung on every other post of them
-  for (const [i, a] of [G - 1, G + 6.5, G + 14].entries()) c.add('px_root', a, 0, { ...BARK, face: 'front', s: 1.65 + i * 0.35, jitter: 0.2, y: -0.5 }); // (they stand: a root's arch has no collider, and is not a thing laid to be walked over)
+  for (const [i, a] of [G + 3, G + 9.5, G + 16].entries()) c.add('px_root', a, 0, { ...BARK, face: 'front', s: 1.65 + i * 0.35, jitter: 0.2, y: -0.5 }); // (they stand, clear of the gate (2026-12-14): a root's arch is solid as it is drawn, its legs and its low boughs, its crown over a body)
   for (const [a, side] of [[G + 2, 1], [G + 10, -1], [G + 17, 1]] as const) c.add('px_pod', a, side * (7.4 + a * 0.05), { tint: [0.8, 0.42, 0.55], keep: 0.5, s: 1.9, jitter: 0.3 });
 
   // the Black Goat: two horns over the back of the grove, curving apart, and under them the closed mouth of the cave in the wall behind the altar
   const back = r(Math.PI);
-  for (const side of [-1, 1]) c.add('px_fang_big', -back - 8, side * 9.5, { tint: [0.5, 0.44, 0.42], keep: 0.3, face: side > 0 ? 'left' : 'right', s: 4.6, y: -2, turn: side * -14 });
+  for (const side of [-1, 1]) c.built('sn_horn', -back - 9, side * 12, { face: 'front', v: side > 0 ? 1 : 0, turn: side * 8 }); // (2026-12-12: ringed and turning as a goat's, render/lore/shapesShub.ts)
   c.add('kc_gate_rock', -back + 3.4, 0, { ...WOOD, face: 'in', s: 2, y: -0.4 });
+  c.built('sn_altar', -back + 7, 0, { face: 'in', glow: 'magenta' }); // her altar before it, the offerings of the rite on it
+
+  // her Young (2026-12-12, render/lore/shapesShub.ts): things of the wood that are and are not trees, on hoofed legs, their boughs feelers that move; among the dead trees beyond the wall, and three within it at the back
+  for (let i = 0; i < 9; i++) {
+    const th = ((i + 0.05) * 2 * Math.PI) / 9 + 0.35;
+    if (bearing(th) < 0.7) continue;
+    const [a, cc] = at(th, 7.5 + (i % 2) * 2.5);
+    c.built('sn_young', a, cc, { face: 'in', turn: i * 29, s: 1.05 + (i % 3) * 0.14, v: i % 3 === 2 ? 1 : 0, glow: 'magenta' });
+  }
+  for (const th of [Math.PI - 0.62, Math.PI + 0.62, Math.PI + 1.5]) {
+    const [a, cc] = at(th, -4.2);
+    c.built('sn_young', a, cc, { face: 'in', s: 0.9, v: 1, glow: 'magenta' });
+  }
   c.emit({ at: [-back + 4, 0], y: [0.4, 6], r: 3.4, rate: 2.4, life: [4, 7], size: [2.4, 4], grow: 1.5, colour: [0.06, 0.03, 0.05], alpha: 0.34, rise: 0.2, drift: 0.2, shape: 'wisp', reach: 110 });
 
   // pods hung inside the wall, in the colour of what is in them; roots across the ground between it and the fight
@@ -94,5 +107,6 @@ export const shub: PlaceFn = (c: Court, h: House) => {
     c.emit({ at: [a, cc], y: [0.4, 4.4], r: 4.4, rate: 3, life: [4, 7], size: [0.1, 0.18], colour: [0.95, 0.4, 0.6], alpha: 0.8, rise: 0.25, drift: 0.4, shape: 'spark', glow: true, reach: 110 });
     c.emit({ at: [a, cc], y: [0.2, 1.4], r: 5, rate: 1.4, life: [5, 8], size: [2, 3.4], grow: 1.5, colour: [0.5, 0.22, 0.3], alpha: 0.16, rise: 0.12, drift: 0.2, shape: 'wisp', reach: 110 });
   }
+  c.emit({ at: [-back + 7, 0], y: [1.4, 2.4], r: 1.4, rate: 1.2, life: [3, 5], size: [0.5, 0.9], grow: 1.6, colour: [0.6, 0.2, 0.3], alpha: 0.2, rise: 0.4, drift: 0.2, shape: 'wisp', glow: true, reach: 90 }); // what rises off the altar
   return { outline: pts, ahead: G, outer: 13, fogHeight: 3.6 };
 };

@@ -6,7 +6,7 @@
  * shut. Deterministic from where the arena stands. Pure: no Three.js.
  */
 
-import { walkOver } from './walkOver';
+import { WALK_OVER, walkOver } from './walkOver';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import type { ArenaSet, Face, Layout, Piece, Put } from '../data/arenaSets';
@@ -15,7 +15,7 @@ import type { PropKind } from '../data/regions';
 import { SET_KITS } from '../data/setKits';
 import { WORLD } from '../data/tuning';
 import { reach } from './arenaDecor';
-import { propAt, propColliders, type Prop } from './props';
+import { colliderReach, laidThrough, markGhost, markRaised, propAt, propColliders, type Prop } from './props';
 
 export interface SetSite {
   x: number;
@@ -123,18 +123,20 @@ function prop(piece: Piece, spot: Spot, y: number, yaw: number, rng: Rng): Prop 
   const round = info?.round ?? kit?.round ?? false;
   const over = piece.walk ?? kit?.walk ? walkOver(piece.of, w * k, d * k, h * k, lift) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over: world/walkOver.ts)
   const walk = over.walk && (piece.walk ?? kit?.walk ?? false);
-  return {
+  const out: Prop = {
     kind: 'set', x: spot.x, y: ground + lift + over.drop, z: spot.z, w: w * k, d: d * k, h: h * k, yaw, seed: Math.floor(rng() * 1e6),
     set: { id: piece.of, scale: k, tint: piece.tint, keep: piece.keep, round, walk, hung: piece.hung, wax: piece.wax, glow: piece.glow, lit: piece.lit },
   };
+  if (!walk && (piece.walk ?? kit?.walk) && Math.abs(lift) > WALK_OVER.laid) markRaised(out); // (2026-12-14: a raised piece in a body's way is solid now, walkOver.ts; laid out as it was)
+  return out;
 }
+
 
 /** A set piece by itself at (x, z) on a floor at `y`, turned `yaw`: a way's waymark (world/arenaWay.ts); null for one not known. */
 export const setPiece = (piece: Piece, x: number, z: number, y: number, yaw: number, rng: Rng): Prop | null => prop(piece, { x, z, th: 0 }, y, yaw, rng);
 
 /** Whether a solid piece stands within the fight's circle or across the way in. */
-function blocks(p: Prop, s: SetSite, heart: boolean): boolean {
-  const r = reach(p);
+function blocks(p: Prop, s: SetSite, heart: boolean, r = reach(p)): boolean {
   const from = Math.hypot(p.x - s.x, p.z - s.z);
   if (!heart && from - r < (s.inner ?? SET_RULES.inner) * s.radius) return true;
   const along = (p.x - s.x) * s.front.x + (p.z - s.z) * s.front.z; // down the way in
@@ -158,7 +160,7 @@ function flank(p: Prop, spot: Spot): void {
 }
 
 /** An arena's set: its props, in the order its puts name them. `taken` (a hall's: its walls, pillars and doorways) turns away a piece that would stand where something is. */
-export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop) => boolean): Prop[] {
+export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, reach?: number) => boolean): Prop[] {
   const rng = createRng((hash2(Math.round(s.x), Math.round(s.z), WORLD.seed + 61) * 4294967296) >>> 0);
   const kept: { p: Prop; join: boolean }[] = [];
   const out: Prop[] = [];
@@ -168,7 +170,11 @@ export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop) => boolean
       if (!p) continue;
       if ('lane' in where && spot.side) flank(p, spot);
       if (taken?.(p)) continue;
-      if (propColliders(p).length) {
+      if (laidThrough(p) && propColliders(p).length) { // (2026-12-14: laid out as walked through, solid now: where its true breadth would close what the layout keeps clear, it stays walked through)
+        const k = colliderReach(p);
+        if (taken?.(p, k) || blocks(p, s, !!piece.heart, k) || kept.some((o) => Math.hypot(o.p.x - p.x, o.p.z - p.z) - reach(o.p) - k < SET_RULES.gap)) markGhost(p);
+      }
+      if (propColliders(p).length && !laidThrough(p)) { // (2026-12-14: a model whose boxes are read from its faces, once a ghost, keeps the place the set gave it)
         if (blocks(p, s, !!piece.heart)) continue;
         const join = !!piece.join;
         if (kept.some((o) => !(join && o.join) && Math.hypot(o.p.x - p.x, o.p.z - p.z) - reach(o.p) - reach(p) < SET_RULES.gap)) continue;

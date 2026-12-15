@@ -20,7 +20,6 @@ import { column } from './common';
 const STONE: Put = { tint: [0.74, 0.7, 0.8], keep: 0.5 };
 const GHOST: Put = { tint: [0.72, 0.74, 0.9], keep: 0.3 };
 const CLOTH: Put = { tint: [0.9, 0.76, 0.34], keep: 0.75 }; // the curtains, weathered yellow
-const PALE = [0.86, 0.86, 0.96] as const; // the moon, and the Pallid Mask
 const RAD = Math.PI / 180;
 const [MID, WALL] = [40.3, 52]; // the wedge's middle, and the apothem of the wall of chords behind its outer face (the face stands 51.07 m out)
 const CORNER = WALL / Math.cos(10 * RAD); // a chord's corner, 10 degrees either side of a wedge's axis
@@ -60,7 +59,7 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   c.add('tp_floor', -47, 0, { ...STONE, face: 'front', y: -0.25, stretch: [17.6 / 2.4, 1, 10 / 2.4] });
   c.add('tp_arch', -41, 0, { ...STONE, face: 'front', s: 4.2 });
   c.add('wk_throne', -36.4, 0, { tint: [0.95, 0.8, 0.38], keep: 0.1, face: 'front', y: 0.25 }); // the King's seat, on the stage floor before the arch (web part, docs/WEB_PARTS.md)
-  c.add('px_ring', -53.6, 0, { y: 13.6, s: 2, face: 'front', tint: [0.12, 0.1, 0.16], keep: 0.3, walk: true }); // the black sun the way's omen names, risen over the stage wall
+  c.add('px_ring', -58, -14, { y: 22, s: 2, face: 'front', tint: [0.12, 0.1, 0.16], keep: 0.3, walk: true }); // the black sun the way's omen names, risen over the lake
   for (const side of [-1, 1]) {
     c.add('tp_flag_eclipse', -37.6, side * 5.3, { ...GHOST, face: 'front', stretch: [3, 3.4, 1], y: 2.4, walk: true });
     c.add('hs_col_tall', -44.8, side * 6.9, { ...STONE });
@@ -69,7 +68,10 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   }
   for (const cc of [-5.4, -1.8, 1.8, 5.4]) c.add('hs_col_mid', -49.4, cc, { ...STONE });
   for (const [i, cc] of [-3.6, 0, 3.6].entries()) c.add('hs_curtain', -50.6, cc, { ...CLOTH, face: 'front', stretch: [0.22, 0.9 + (i % 2) * 0.1, 1], y: 0.4, walk: true });
-  for (const [i, cc] of [-5.4, -2.7, 0, 2.7, 5.4].entries()) c.add('px_mask', -41, cc, i === 2 ? { y: 11.4, s: 5.4, face: 'front', dye: { bone: PALE }, tint: PALE, keep: 0.25, walk: true } : { y: 13.6, s: 2.2 + (i % 2) * 0.5, face: 'front', tint: [0.9, 0.86, 0.72], keep: 0.8, walk: true }); // (the middle one is the Pallid Mask)
+  for (const [i, cc] of [-5.4, -2.7, 2.7, 5.4].entries()) c.add('px_mask', -41, cc, { y: 13.6, s: 2.2 + (i % 2) * 0.5, face: 'front', tint: [0.9, 0.86, 0.72], keep: 0.8, walk: true });
+  // the King himself, as the play hangs him over its stage (2026-12-12): two masts and a yard behind the proscenium, and from the yard the Pallid Mask in its hood under a
+  // diadem, the yoke of his shoulders and his tatters streaming down behind the arch's opening, scalloped and stirring, the Sign worked in the broadest; nothing in the robe
+  c.built('car_king', -47.4, 0, { face: 'front', size: [5.6, 1, 19.5] });
 
   // the audience: on the tiers, a few in each wedge, seated in the colour of the dust, turned to the floor
   let n = 0;
@@ -85,9 +87,14 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
 
   // behind the stage: the lake of Hali, flat and black, the twin suns half sunk on its far shore, and at the left hand the moon with the towers of Carcosa behind it
   c.add('tp_floor', -67, 0, { tint: [0.07, 0.07, 0.11], keep: 0, face: 'front', stretch: [54 / 2.4, 1, 21 / 2.4], walk: true });
-  for (const [side, glow] of [[1, [0.96, 0.9, 0.68]], [-1, [0.8, 0.72, 0.58]]] as const) c.add('px_sphere', -80, side * 21, { y: -2 - side, s: 10, face: 'front', dye: { glow }, keep: 0, walk: true, round: true });
-  c.add('px_sphere', -73, 31, { y: 28, s: 5, face: 'front', dye: { glow: PALE }, keep: 0, walk: true, round: true });
-  for (const [a, cc, k] of [[-79, 25, 3.4], [-79.5, 31, 4.1], [-75, 36, 3]] as const) c.add('cs_temple_tower', a, cc, { ...GHOST, face: 'front', s: k, y: -1 });
+  // (2026-12-12: render/lore/shapesCarcosa.ts) the twin suns sinking behind the lake, each more than half under the far shore, its corona turning; the black stars risen
+  // over them, turning, blacker than the sky; the towers of Carcosa on the far shore with the moon hung before them; the cloud waves breaking along Hali's near shore
+  for (const [side, v, r, sink] of [[1, 0, 15, 5], [-1, 1, 12, 4]] as const) c.built('car_sun', -80, side * 26, { face: 'front', size: [r, 1, r * 2], y: -sink, v });
+  for (const [a, cc, y, r] of [[-70, -3, 34, 2.4], [-76, 12, 42, 1.8], [-66, 22, 30, 1.4], [-80, -24, 38, 2], [-62, -16, 46, 1.2], [-84, 3, 50, 1.6]] as const) c.built('car_blackstar', a, cc, { face: 'front', size: [r, 0.4, r * 2], y });
+  c.built('car_towers', -85.5, 2, { face: 'front', size: [22, 8, 62], y: -2, v: 1 }); // (risen over the stage wall, the King's effigy before them)
+  c.built('car_towers', -76, -34, { face: 'front', turn: 24, size: [14, 6, 40], y: -2 });
+  c.built('car_waves', -64.5, 0, { face: 'front', size: [26, 9, 2], y: 0.05 });
+  for (const [a, cc, k] of [[-75, 37, 3.4], [-73, -42, 4.1]] as const) c.add('cs_temple_tower', a, cc, { ...GHOST, face: 'front', s: k, y: -1 });
   c.emit({ at: [-58, -26], to: [-58, 26], y: [0.1, 1.6], rate: 5, life: [6, 10], size: [3.4, 6], grow: 1.5, colour: [0.8, 0.78, 0.86], alpha: 0.18, drift: 0.2, flow: { x: 0.5, z: 0 }, shape: 'wisp', reach: 150 });
   c.emit({ at: [-74, -24], to: [-74, 24], y: [0.1, 1.2], rate: 3, life: [7, 11], size: [4, 7], grow: 1.4, colour: [0.7, 0.68, 0.78], alpha: 0.14, drift: 0.2, flow: { x: 0.4, z: 0.1 }, shape: 'wisp', reach: 150 });
 

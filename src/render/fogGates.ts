@@ -1,16 +1,18 @@
 /**
- * The fog at an engaged ring's edge (round 12; systems/bossArena.ts `holdInVeil`): grey mist
- * rising all round the ring while it holds the investigator, thickest where they stand. Render
+ * The fog at an engaged fight's edge (round 12; systems/bossArena.ts `holdInVeil`; 2026-12-14: the edge of its floor, its court's walls): grey mist
+ * rising all round it while it holds the investigator, thickest where they stand. Render
  * only: a steady rate of motes a second, whatever the frame rate. Round 27: the motes are of the
  * fog's own theme (data/fogThemes.ts), the same as the wall the investigator walked through.
  */
 
+import { edgeAlong } from '../systems/bossArena';
 import type { Game } from '../systems/components';
 import { FOG_THEMES, fogThemeOf } from '../data/fogThemes';
 import type { Particles } from './particles';
 
 const RATE = 110; // motes a second: a third of them round the whole ring, the rest near the investigator
 const NEAR = 1.3; // radians of ring about them
+
 
 export interface FogGates {
   update(time: number): void;
@@ -36,7 +38,8 @@ export function createFogGates(g: Game, particles: Particles): FogGates {
           const mist = FOG_THEMES[fogThemeOf([f.id], region)].base;
           const toward = Math.atan2(me.x - a.x, me.z - a.z);
           const yaw = rand() < 0.33 ? rand() * Math.PI * 2 : toward + (rand() - 0.5) * NEAR;
-          const [x, z] = [a.x + Math.sin(yaw) * a.radius, a.z + Math.cos(yaw) * a.radius];
+          const r = edgeAlong(a, Math.sin(yaw), Math.cos(yaw));
+          const [x, z] = [a.x + Math.sin(yaw) * r, a.z + Math.cos(yaw) * r];
           particles.spawn({ x, y: g.world.ground(x, z) + rand() * 1.6, z, vy: 0.3 + rand() * 0.3, life: 2.4, size: 1.4, grow: 2.2, color: mist, alpha: 0.22, drag: 0.4 });
         }
       }

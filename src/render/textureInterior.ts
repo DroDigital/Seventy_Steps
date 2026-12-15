@@ -9,6 +9,7 @@
 import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { laid } from './textureLaid';
 import { edgePx, type TexelFn } from './textureMasonry';
 
 const LATH: Rgb = mixRgb(BASE.rust, BASE.charcoal, 0.55);
@@ -48,21 +49,36 @@ export const panel: TexelFn = (u, v, seed) => {
   return mixRgb(c, BASE.bone, Math.max(0, wear - 0.62) * 0.4);
 };
 
-/** Glazed tiles: eight across and down in two tones, grout between, the glaze crazed, a corner chipped here and there, grime in the joints. */
+/**
+ * Glazed tiles, laid by hand (2026-12-14, asked: the two-tone checkerboard was "repetitive and lacked aesthetic appeal"): eight courses of
+ * seven to nine, unequal and wandering, in one glaze, each tile a shade of its own, set a little off true so the grout runs uneven; here and there one put back in a
+ * tile of another batch, one cracked through, a corner chipped, one gone to its bed of mortar; the glaze crazed, worn matte where feet
+ * went, and grime in the joints and along the worn way.
+ */
 export const tile: TexelFn = (u, v, seed) => {
-  const [x, y] = [u * 8, v * 8];
-  const [col, row] = [Math.floor(x), Math.floor(y)];
-  const [fx, fy] = [x - col, y - row];
-  const grout = Math.min(edgePx(fx, 16), edgePx(fy, 16));
-  const checker = (col + row) % 2;
+  // courses a little unequal, each set on from the last and wandering, so no joint runs straight through the floor
+  const p = laid(u, v, seed, { rows: 8, min: 7, max: 9, rowJitter: 0.12, jitter: 0.1, wander: 1.4, size: 128 });
+  const [col, row, fx, fy] = [p.col + 13 * p.row, p.row, p.fx, p.fy];
+  const grout = p.edge - (0.4 + 0.5 * hash2(col, row, seed + 23)); // texels inside its own edge
   const tone = hash2(col, row, seed);
+  const odd = hash2(col, row, seed + 31); // a tile of another batch, or none at all
   const craze = 1 - Math.abs(2 * fbm(u * 20, v * 20, seed + 4, 3, 20) - 1);
   const grime = fbm(u * 2, v * 2, seed + 13, 2, 2);
-  let c = checker ? mixRgb(BASE.bone, BASE.seaGrey, 0.2 + 0.1 * tone) : mixRgb(BASE.charcoal, BASE.seaGrey, 0.45 + 0.15 * tone);
-  if (craze > 0.97) c = scaleRgb(c, 0.75);
-  c = mixRgb(c, BASE.charcoal, Math.max(0, grime - 0.55) * 0.8);
-  const chip = hash2(col, row, seed + 7) < 0.12 && fx + fy < 0.22;
-  if (grout < 1.3 || chip) c = scaleRgb(mixRgb(BASE.charcoal, BASE.bone, 0.25), 0.8 + 0.3 * grime);
-  else if (grout < 2.2) c = scaleRgb(c, 1.08); // the glaze's edge catches the light
+  const path = fbm(u * 1.5, v * 3, seed + 17, 3, 1.5, 3); // where feet went
+  let c = mixRgb(BASE.bone, BASE.seaGrey, 0.16 + 0.32 * tone);
+  c = scaleRgb(c, 0.9 + 0.16 * fbm(u * 64, v * 64, seed + 2, 2, 64)); // the glaze pooled unevenly in the kiln
+  if (odd < 0.07) c = mixRgb(c, mixRgb(BASE.rust, BASE.bone, 0.45), 0.55); // a later tile, warmer
+  else if (odd < 0.12) c = mixRgb(c, BASE.seaGrey, 0.5);
+  if (craze > 0.975) c = scaleRgb(c, 0.8);
+  const worn = Math.max(0, path - 0.5) * 2;
+  c = mixRgb(c, mixRgb(BASE.seaGrey, BASE.charcoal, 0.3), worn * 0.45); // the glaze gone to the biscuit
+  c = mixRgb(c, BASE.charcoal, Math.max(0, grime - 0.55) * 0.9);
+  const bed = scaleRgb(mixRgb(BASE.charcoal, BASE.bone, 0.22), 0.75 + 0.35 * fbm(u * 48, v * 48, seed + 8, 2, 48));
+  if (odd > 0.97) return scaleRgb(bed, 0.85); // gone: its bed of mortar
+  const chip = hash2(col, row, seed + 7) < 0.16 && (fx + fy < 0.24 || 2 - fx - fy < 0.18);
+  const crack = hash2(col, row, seed + 41) < 0.18 && Math.abs((fx - 0.5) * Math.sin(tone * 6.28) - (fy - 0.5) * Math.cos(tone * 6.28) + (fbm(u * 40, v * 40, seed + 9, 2, 40) - 0.5) * 0.12) < 0.04;
+  if (grout < 0.7 || chip) return mixRgb(scaleRgb(c, 0.74), bed, 0.3 + 0.3 * grime); // grout gone the floor's own grey, not a black grid
+  if (crack) return scaleRgb(c, 0.55);
+  if (grout < 1.5) return scaleRgb(c, 1.04 - 0.1 * worn); // the glaze's edge catches the light, but not where it is worn
   return c;
 };

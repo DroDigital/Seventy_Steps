@@ -24,6 +24,7 @@ import type { Top } from './chimneys';
 import type { LightSpot } from './worldLights';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 import { ensureWind } from './windKit';
+import { carryMove, isMoving } from './motion';
 import { FOLIAGE_CASTER } from './foliageShadow';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
@@ -42,6 +43,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   brick: { texture: 'brick', seed: 3, vertexColors: true, vary: 0.5 },
   shingle: { texture: 'shingle', seed: 3, vertexColors: true, vary: 0.5 },
   glow: { texture: 'cloth', emissive: 1, vertexColors: true },
+  rune: { texture: 'stone', seed: 5, emissive: 0.55, vertexColors: true, wake: 1 }, // 2026-12-14: what is cut in a court's stone and wakes as the investigator nears (render/inscribe.ts, GLYPH_WAKE)
   glass: { texture: 'cloth', emissive: 0.12, vertexColors: true, opacity: 0.14 },
   pane: { texture: 'cloth', emissive: 1, vertexColors: true, panes: true }, // lit windows (round 18)
   rock: { texture: 'rock', seed: 4, vertexColors: true, vary: 0.6 }, // the boss places' models (round 71): what their class bytes are drawn as
@@ -57,6 +59,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
 };
 const materials = new Map<PropMat, THREE.ShaderMaterial>();
 const wallMaterials = new Map<PropMat, THREE.ShaderMaterial>();
+const movingMaterials = new Map<PropMat, THREE.ShaderMaterial>(); // 2026-12-12: what turns, swings or bobs of itself (render/motion.ts)
 /** What bends in the wind (round 34): the trees and bushes, from nothing at their feet to the most at the tops; the rest of a swaying material's vertices stand still. */
 const BENDS: ReadonlySet<string> = new Set(['tree', 'pine', 'bush']);
 /** What the wind moves (round 125: each given its own wind, render/windKit.ts). */
@@ -78,17 +81,17 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 /** What casts the moon's shadow (round 34): the bodies of things, not their lights, windows and trim. */
 const CASTS: ReadonlySet<PropMat> = new Set(['stone', 'wood', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'metal', 'bone', 'wax']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
-const UNSHADED: ReadonlySet<PropMat> = new Set(['glow', 'pane', 'mirror', 'glassware', 'liquid']);
+const UNSHADED: ReadonlySet<PropMat> = new Set(['glow', 'rune', 'pane', 'mirror', 'glassware', 'liquid']);
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
 const MOSSY: ReadonlySet<PropMat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'rock', 'slab', 'cobble']);
 const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
 /** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
 const RELIEF: ReadonlySet<PropMat> = new Set(['trim', 'pane', 'dressing']);
-export const propMaterial = (m: PropMat, wall = false): THREE.ShaderMaterial => {
-  const cache = wall ? wallMaterials : materials;
+export const propMaterial = (m: PropMat, wall = false, move = false): THREE.ShaderMaterial => {
+  const cache = move ? movingMaterials : wall ? wallMaterials : materials;
   let mat = cache.get(m);
   if (!mat) {
-    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall, vertexSnap: !wall });
+    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall, vertexSnap: !wall, ...(move && { move: true, sway: false }) });
     cache.set(m, mat);
     if (RELIEF.has(m)) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: wall ? 0 : -1, polygonOffsetUnits: -4 });
   }
@@ -106,6 +109,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const c = regionStone(region);
   const groups = new Map<PropMat, THREE.BufferGeometry[]>();
   const walls = new Map<PropMat, THREE.BufferGeometry[]>();
+  const movers = new Map<PropMat, THREE.BufferGeometry[]>(); // what moves of itself, each material's in a mesh of its own (render/motion.ts)
   for (const [m, geo] of Object.entries(cover ?? {}) as [PropMat, THREE.BufferGeometry][]) {
     if (SWAYS.has(m)) ensureWind(geo);
     groups.set(m, [geo]);
@@ -125,7 +129,10 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     settleOnLand(put, p, surface); // on a slope, its foot carried down to the land (round 116)
     for (const [k, piece] of pieces.entries()) {
       const geo = put[k];
-      if (geo) {
+      if (geo && isMoving(geo)) {
+        carryMove(geo, p.yaw, p.x, p.y - 0.15, p.z); // its pivot and axis go where `placed` put its points
+        movers.get(piece.mat)?.push(geo) ?? movers.set(piece.mat, [geo]);
+      } else if (geo) {
         if (SWAYS.has(piece.mat)) addSway(geo, p);
         if (piece.mat === 'mirror') {
           const spot = planeOf(geo);
@@ -152,10 +159,11 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     }
   }
   const meshes: THREE.Mesh[] = [];
-  for (const batch of [groups, walls]) {
+  for (const batch of [groups, walls, movers]) {
     for (const [m, geos] of batch) {
       for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
-      const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls));
+      const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls, batch === movers));
+      if (batch === movers) mesh.frustumCulled = false; // (its points are not where its box says)
       if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
       if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;
       if (m === 'liquid' || m === 'glassware') mesh.renderOrder = m === 'liquid' ? 1 : 2; // the glass over what it holds

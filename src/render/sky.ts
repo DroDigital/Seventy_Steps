@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { mistNoise } from './mistNoise';
 import { cosmosOf } from '../data/cosmos';
 import { GREAT_STARS, OMEN, WRONG_STARS } from '../data/skyAir';
 import { FX, LIGHT, RENDER, SKY, type SkyDef } from '../data/tuning';
@@ -30,6 +31,7 @@ const skyOf = (region: string | null): SkyDef => ({ ...SKY.base, ...(region ? SK
 export function createSky(look: RealmLook): Sky {
   const start = skyOf(null);
   const u = {
+    tMist: { value: mistNoise() },
     uTime: { value: 0 },
     uFogColor: { value: new THREE.Vector3(...FX.fogColor) },
     uHorizon: { value: new THREE.Vector3(...look.now.horizon) },

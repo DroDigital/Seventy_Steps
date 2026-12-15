@@ -2,7 +2,10 @@ import { Matrix4, Vector3, type Mesh, type ShaderMaterial } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { House } from '../src/data/arenaHouses';
 import { REGIONS } from '../src/data/regions';
-import { DUNGEON } from '../src/data/tuning';
+import { roomPoint } from '../src/world/dungeonKit';
+import { resolveCapsule } from '../src/world/colliders';
+import { createWorldCollision } from '../src/world/worldCollision';
+import { DUNGEON, PLAYER } from '../src/data/tuning';
 import { loadModels } from '../src/render/modelKit';
 import { propJob } from '../src/render/propMeshes';
 import { propPieces } from '../src/render/propShapes';
@@ -30,6 +33,48 @@ function wallFaces(p: Prop) {
 }
 
 describe('visible wall geometry', () => {
+  it('keeps the Outsider’s mirror panes clear of all wall trim', () => {
+    const dungeon = worldLayout().dungeons.find(d => d.layout.def.id === 'outsider_crypt')!;
+    const room = dungeon.layout.rooms.find(r => r.def.boss?.includes('the_outsider'))!;
+    const grid = new FaceGrid(dungeonFaces(dungeon));
+    let panels = 0;
+    for (const sign of [-1, 1]) for (const slot of [-20, -12, -4, 4, 12, 20]) {
+      const probe = (s: number, y: number) => {
+        const a = roomPoint(room, sign * (room.half - DUNGEON.wall / 2 - 0.5), s);
+        const b = roomPoint(room, sign * room.half, s);
+        const origin = new Vector3(a.x, room.level + y, a.z);
+        return grid.cast(origin, new Vector3(b.x - a.x, 0, b.z - a.z).normalize(), 0.6).filter(hit => hit.front);
+      };
+      if (!probe(slot, 2.5).some(hit => hit.face.tex === 'glow+')) continue;
+      panels++;
+      for (const offset of [-0.58, -0.24, 0, 0.24, 0.58]) for (const y of [1.35, 1.6, 2.1, 2.5, 3, 3.8]) {
+        expect(probe(slot + offset, y)[0]?.face.tex, String(slot)).toBe('glow+');
+      }
+    }
+    expect(panels).toBeGreaterThan(0);
+  });
+
+  it('stops the player before the garret braces on both sides', () => {
+    const dungeon = worldLayout().dungeons.find(d => d.layout.def.id === 'witch_house')!;
+    const room = dungeon.layout.rooms.find(r => r.def.boss?.includes('keziah_mason'))!;
+    const grid = new FaceGrid(dungeonFaces(dungeon));
+    const world = createWorldCollision();
+    let braces = 0;
+    for (const sign of [-1, 1]) for (const slot of [-20, -12, -4, 4, 12, 20]) {
+      const along = slot - 1 + 1.9 * PLAYER.eyeHeight / 4.6;
+      const a = roomPoint(room, sign * (room.half - DUNGEON.wall / 2 - 1), along);
+      const b = roomPoint(room, sign * room.half, along);
+      const dir = new Vector3(b.x - a.x, 0, b.z - a.z).normalize();
+      const hit = grid.cast(new Vector3(a.x, room.level + PLAYER.eyeHeight, a.z), dir, 1)[0];
+      if (hit?.face.tex !== 'wood+') continue;
+      braces++;
+      const pos = { x: a.x + dir.x * 0.7, y: room.level, z: a.z + dir.z * 0.7 };
+      resolveCapsule(world, pos, PLAYER.radius, PLAYER.height, true);
+      expect((pos.x - a.x) * dir.x + (pos.z - a.z) * dir.z + PLAYER.radius).toBeLessThanOrEqual(hit.t + 0.001);
+    }
+    expect(braces).toBeGreaterThan(0);
+  });
+
   it('keeps earth outside the stone jambs of mounded entrances', () => {
     const dungeon = worldLayout().dungeons.find((d) => d.layout.def.id === 'alchemist_cellars')!;
     const door = dungeon.layout.doors.find((door) => door.a.def.id === 'gate' && !door.b)!;

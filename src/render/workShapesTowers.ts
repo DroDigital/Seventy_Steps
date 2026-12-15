@@ -104,7 +104,7 @@ export function workDrum(p: Prop): Piece[] {
   const turn = n === 4 ? Math.PI / 4 : 0;
   const g: Groups = { stone: [drum(r * 1.07, r * 1.04, Math.min(1, H * 0.1), n, 0, stone(p, 0.74), turn), drum(r * 1.05, r * 1.05, 0.3, n, H - 0.3, stone(p, 1.1), turn)] };
   (g[stuffOf(p)] ??= []).push(drum(r, r, H, n, 0, body(p), turn));
-  if (p.set?.glow) g.glow = Array.from({ length: Math.min(8, n) }, (_, i) => box(0.1, H * 0.3, 0.1, Math.sin(((i + 0.5) / Math.min(8, n)) * 6.283) * r * 1.01, H * 0.6, Math.cos(((i + 0.5) / Math.min(8, n)) * 6.283) * r * 1.01, glowOf(p)));
+  if (p.set?.glow) g.glow = Array.from({ length: Math.min(8, n) }, (_, i) => box(0.1, H * 0.3, 0.1, Math.sin(((i + 0.5) / Math.min(8, n)) * 6.283) * r * 1.01, H * 0.6, Math.cos(((i + 0.5) / Math.min(8, n)) * 6.283) * r * 1.01, glowOf(p))); // slits of light about it where its place glows (2026-12-14: kept)
   return gather(g);
 }
 
@@ -149,7 +149,7 @@ export function workTwist(p: Prop): Piece[] {
     const k = 1 - 0.68 * (i / (n - 1));
     const lean = (rnd(p.seed, i) - 0.5) * 0.08;
     parts.push(block(W * k, H / n, W * k * (0.8 + 0.2 * rnd(p.seed, i + 5)), 0, 0, 0, stone(p, 0.82 + 0.26 * rnd(p.seed, i + 11))).rotateZ(lean).rotateY(i * 0.26 + rnd(p.seed, i + 3) * 0.2).translate(Math.sin(i * 0.9) * W * 0.04, (i + 0.5) * (H / n), Math.cos(i * 0.7) * W * 0.04));
-    if (p.set?.glow && i % 2 === 1) glows.push(box(W * k * 0.86, 0.1, W * k * 0.7, 0, 0, 0, glowOf(p)).rotateY(i * 0.26 + 0.13).translate(0, i * (H / n), 0));
+    if (p.set?.glow && i % 2 === 1) glows.push(box(W * k * 0.86, 0.1, W * k * 0.7, 0, 0, 0, glowOf(p)).rotateY(i * 0.26 + 0.13).translate(0, i * (H / n), 0)); // light in its joints where its place glows (2026-12-14: kept)
   }
   return gather({ stone: parts, ...(glows.length && { glow: glows }) });
 }

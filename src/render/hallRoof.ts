@@ -13,6 +13,7 @@ import { DUNGEON } from '../data/tuning';
 import { floorRange, roomPoint, type RoomLayout } from '../world/dungeonKit';
 import type { HallOut } from './hallWalls';
 import { tint } from './meshKit';
+import { moving } from './motion';
 import { scaleRgb, type Rgb } from './palette';
 
 const IRON: Rgb = [0.24, 0.24, 0.27];
@@ -94,10 +95,11 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
   lamps({ r, top, floor, glow, out }) {
     for (const [u, v] of [[-9, -9], [9, -9], [-9, 9], [9, 9]]) {
       const len = Math.min(1.8, top - floor - LOWEST - 0.4);
-      out.trim.push(drop(r, u, v, top, len, 0.04, IRON));
       const p = roomPoint(r, u, v);
-      out.wall.push(tint(new THREE.CylinderGeometry(0.16, 0.24, 0.22, 16).translate(p.x, top - len - 0.11, p.z), [0.56, 0.44, 0.24]));
-      out.glow.push(tint(new THREE.IcosahedronGeometry(0.15, 2).translate(p.x, top - len - 0.32, p.z), glow));
+      const swing = { pivot: [p.x, top, p.z] as const, axis: [u > 0 ? 0.6 : -0.6, 0, v > 0 ? 0.8 : -0.8] as const, swing: 0.045, rate: 0.9 + (u + v > 0 ? 0.17 : 0), phase: u * 0.7 + v * 0.3 }; // 2026-12-12: a lamp on its chain is never quite still
+      out.trim.push(moving(drop(r, u, v, top, len, 0.04, IRON), swing));
+      out.wall.push(moving(tint(new THREE.CylinderGeometry(0.16, 0.24, 0.22, 16).translate(p.x, top - len - 0.11, p.z), [0.56, 0.44, 0.24]), swing));
+      out.glow.push(moving(tint(new THREE.IcosahedronGeometry(0.15, 2).translate(p.x, top - len - 0.32, p.z), glow), swing));
     }
   },
   pendulums({ r, top, floor, out, rng }) { // bottles on their strings, a lead pendulum in each
@@ -106,11 +108,12 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       const rr = 6 + rng() * 14;
       const [u, v] = [Math.sin(a) * rr, Math.cos(a) * rr];
       const len = Math.min(0.6 + rng() * 1.2, top - floor - LOWEST - 0.5);
-      out.trim.push(drop(r, u, v, top, len, 0.02, ROPE));
       const p = roomPoint(r, u, v);
       const y = top - len;
-      out.wall.push(tint(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8).translate(p.x, y - 0.06, p.z), [0.2, 0.3, 0.24]), tint(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 16).translate(p.x, y - 0.27, p.z), [0.16, 0.26, 0.2]));
-      out.wall.push(tint(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).translate(p.x, y - 0.36, p.z), [0.42, 0.42, 0.44]));
+      const swing = { pivot: [p.x, top, p.z] as const, axis: [Math.cos(a * 3.1), 0, Math.sin(a * 3.1)] as const, swing: 0.1 + rng() * 0.12, rate: 1.1 + rng() * 0.9, phase: rng() * 6.28 }; // 2026-12-12: each on its string, as the tale has them answer him
+      out.trim.push(moving(drop(r, u, v, top, len, 0.02, ROPE), swing));
+      out.wall.push(moving(tint(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8).translate(p.x, y - 0.06, p.z), [0.2, 0.3, 0.24]), swing), moving(tint(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 16).translate(p.x, y - 0.27, p.z), [0.16, 0.26, 0.2]), swing));
+      out.wall.push(moving(tint(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).translate(p.x, y - 0.36, p.z), [0.42, 0.42, 0.44]), swing));
     }
   },
   icicles({ r, top, floor, out, rng }) {
@@ -126,7 +129,8 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
     for (let k = 0; k < 9; k++) {
       const [u, v] = [(rng() * 2 - 1) * (r.half - 3), (rng() * 2 - 1) * (r.half - 3)];
       if (Math.hypot(u, v) < 9) continue;
-      out.beam.push(drop(r, u, v, top, Math.min(1.2 + rng() * 1.2, top - floor - LOWEST), 0.05, ROPE));
+      const p = roomPoint(r, u, v);
+      out.beam.push(moving(drop(r, u, v, top, Math.min(1.2 + rng() * 1.2, top - floor - LOWEST), 0.05, ROPE), { pivot: [p.x, top, p.z], axis: [Math.cos(k * 2.3), 0, Math.sin(k * 2.3)], swing: 0.06, rate: 0.8 + (k % 4) * 0.15, phase: k * 1.3 })); // 2026-12-12: stirring in the draught
     }
   },
   shards({ r, floor, glow, out, rng }) { // beyond the gate: what is left of something, adrift overhead
@@ -136,8 +140,9 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       const p = roomPoint(r, Math.sin(a) * rr, Math.cos(a) * rr);
       const y = floor + 7.5 + rng() * 7;
       const s = 0.5 + rng() * 1.4;
-      out.wall.push(tint(new THREE.OctahedronGeometry(s, 0).scale(0.4, 1.4, 0.4).rotateZ(rng() - 0.5).rotateY(rng() * 3).translate(p.x, y, p.z), [0.1, 0.1, 0.14]));
-      if (k % 3 === 0) out.glow.push(tint(new THREE.OctahedronGeometry(s * 0.18, 0).translate(p.x, y, p.z), glow));
+      const drift = { pivot: [p.x, y, p.z] as const, spin: (k % 2 ? 1 : -1) * (0.04 + (k % 5) * 0.02), bob: 0.25 + (k % 4) * 0.12, bobRate: 0.3 + (k % 3) * 0.11, phase: k * 1.9 }; // 2026-12-12: adrift, each turning and rising on its own slow time
+      out.wall.push(moving(tint(new THREE.OctahedronGeometry(s, 0).scale(0.4, 1.4, 0.4).rotateZ(rng() - 0.5).rotateY(rng() * 3).translate(p.x, y, p.z), [0.1, 0.1, 0.14]), drift));
+      if (k % 3 === 0) out.glow.push(moving(tint(new THREE.OctahedronGeometry(s * 0.18, 0).translate(p.x, y, p.z), glow), drift));
     }
   },
 };

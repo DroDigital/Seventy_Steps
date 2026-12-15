@@ -7,6 +7,7 @@
  * textures and tone, its trim (masonry, timber beams and posts, or none) and how many flames it holds.
  */
 
+import { settleWash, wash, type WashLook } from './wallWash';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
@@ -40,6 +41,7 @@ import type { LightSpot } from './worldLights';
 import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorches';
 import { crowdedTorch } from './torchSpacing';
 import { material, type Group } from './siteMaterials';
+import { isMoving } from './motion';
 export type { Group } from './siteMaterials';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
@@ -60,6 +62,7 @@ function textureOf(k: Kind, kit: DungeonKit): Group {
     case 'inlay': return `${kit.floor}+`;
     case 'beam': return 'wood+';
     case 'shine': return 'glow+';
+    case 'faint': return 'faint+'; // (2026-12-14: a room's faint light lies on what it lights, nitre, rime, a web: drawn nearer at a depth tie, as relief is; tests/dungeonView)
     case 'cloth':
     case 'libraryCrest':
     case 'libraryRunner': return `${k}+`;
@@ -177,11 +180,23 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const g = box(alongX ? l : t, hh, alongX ? t : l, 0, 0, 0, scaleRgb(mc, tone));
     return worldUv((alongX ? g.rotateZ(angle) : g.rotateX(angle)).translate(x, y, z), at);
   };
-  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, cut: !!cut }));
+  const stain = (rx0: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): THREE.BufferGeometry | null => { // both faces, a few millimetres proud (render/wallWash.ts)
+    const rx = Math.min(rx0, len / 2 - 0.05); // never past the wall's ends, however short the wall
+    if (rx < 0.12) return null;
+    const t0 = Math.max(-len / 2 + rx, Math.min(len / 2 - rx, tt));
+    const faces = [1, -1].map((side) => {
+      const g = wash(rx, ry, 0, y, 0, scaleRgb(c, tone), s + (side > 0 ? 0 : 101), look).rotateY(alongX ? (side > 0 ? 0 : Math.PI) : side * Math.PI / 2);
+      const [x, z] = along(t0, side * (thick / 2 + 0.004));
+      return worldUv(settleWash(g.translate(x, 0, z), c), at);
+    });
+    return mergeGeometries(faces);
+  };
+  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, stain, cut: !!cut }));
   if (cut) { // 2026-12-12: each niche framed in its own face, its jambs, head and sill the recess's reveals, and what stands in it, wholly within the recess (render/nicheThings.ts)
     const rng = createRng(seed * 17 + 3);
     for (const { x, z, nx, nz, lo, hi, deep } of cut.spots) {
       const piece = (l: number, proud: number, hh: number, y: number, dt: number, tone: number): THREE.BufferGeometry => { // a stone `l` along the face, from 2 cm behind the recess's back to `proud` of the face
+        if (m === 'bare') proud = 0.015; // keep the reveal clear of the lane and just ahead of the plaster
         const [t, a] = [deep + proud + 0.02, (proud - deep - 0.02) / 2];
         const [px, pz] = [x + nx * a + (nz !== 0 ? dt : 0), z + nz * a + (nz !== 0 ? 0 : dt)];
         return tint(worldUv(box(nz !== 0 ? l : t, hh, nz !== 0 ? t : l, px, y, pz, c), at), scaleRgb(c, 1 - (1 - tone) * 1.8));
@@ -293,12 +308,17 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
     case 'ceiling':
       return [{ kind: kit.roof === 'beams' ? 'wood' : 'wall', geo: worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.6), 2), at, kit.roof === 'beams' ? 4 : 2) }];
     case 'wall':
-      if (kit.roof === 'open' && h > 3) return [
+      if (p.finish === 'ruin') return [
         { kind: 'wall', geo: ruinWall(p.min, p.max, c, at) },
         ...wallDetail(p.min, { ...p.max, y: p.min.y + Math.min(h, 3.4) }, c, { ...kit, trim: 'none' }, at, ctx, placed, walls, undefined, hang as BoxPart),
       ];
       {
+        // Recesses still fit inside a flush corridor wall. Only projecting trim goes.
         const niched = nichedWall(p.min, p.max, c, kit, ctx, motif);
+        if (p.finish === 'flush') {
+          motif = 'bare';
+          kit = { ...kit, trim: 'none' };
+        }
         return [{ kind: 'wall', geo: worldUv(niched?.geo ?? box(w, h, d, x, y, z, c, 1), at) }, ...wallDetail(p.min, p.max, c, kit, at, ctx, placed, walls, motif, hang as BoxPart, niched ?? undefined)];
       }
     default:
@@ -309,7 +329,11 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
 /** Merges geometry by material into meshes. */
 function meshes(groups: Map<Group, THREE.BufferGeometry[]>): THREE.Mesh[] {
   const merge = (g: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(g.some((x) => !x.index) ? g.map((x) => (x.index ? x.toNonIndexed() : x)) : g); // the shell's pieces carry no index
-  return [...groups].filter(([, g]) => g.length).map(([t, g]) => new THREE.Mesh(merge(g), material(t)));
+  return [...groups].filter(([, g]) => g.length).map(([t, g]) => {
+    const mesh = new THREE.Mesh(merge(g), material(t));
+    if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
+    return mesh;
+  });
 }
 
 /** A dungeon's geometry by texture (no materials: the tests read it too), its sconces' flames pushed on `lights`; sliced, yielding between parts. */
@@ -347,7 +371,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
     if (k % PER_STEP === PER_STEP - 1) yield;
   }
   for (const { kind, kit, geo, light } of dressing(d.layout, colour, at, lights, d.decor)) {
-    if (geo) add(textureOf(kind, kit), geo);
+    if (geo) add(isMoving(geo) ? (`${textureOf(kind, kit)}~` as Group) : textureOf(kind, kit), geo); // (what moves of itself is a mesh of its own: render/motion.ts)
     if (light) lights.push(light);
   }
   for (const s of dungeonShell(d.layout, d.parts, colour)) add(s.texture, s.geo);

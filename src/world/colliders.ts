@@ -88,6 +88,7 @@ export function containRadius(radius: number): CollisionWorld['contain'] {
 
 /** Pushes a circle (centre `pos`, radius `r`) out of an xz rectangle; through its nearest side if the centre is inside. */
 export function pushOutOfRect(pos: V3, r: number, x0: number, z0: number, x1: number, z1: number): void {
+  if (pos.x < x0 - r || pos.x > x1 + r || pos.z < z0 - r || pos.z > z1 + r) return;
   const dx = pos.x - clamp(pos.x, x0, x1);
   const dz = pos.z - clamp(pos.z, z0, z1);
   const d = Math.hypot(dx, dz);
@@ -111,12 +112,17 @@ const GROUND_STEPS = 12;
 
 function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean): void {
   for (const c of list) {
-    if (w.off.has(c) || (openEdge && c.fall)) continue;
     if (c.kind === 'box') {
-      if (pos.y + h <= c.min.y || pos.y >= c.max.y) continue;
+      if (pos.x < c.min.x - r || pos.x > c.max.x + r || pos.z < c.min.z - r || pos.z > c.max.z + r) continue;
+      if (pos.y + h <= c.min.y || pos.y >= c.max.y || w.off.has(c) || (openEdge && c.fall)) continue;
       pushOutOfRect(pos, r, c.min.x, c.min.z, c.max.x, c.max.z);
     } else if (c.kind === 'obox') {
       if (pos.y + h <= c.y0 || pos.y >= c.y1) continue;
+      // The sum of the half extents covers every yaw. Test against the current position,
+      // including any displacement from earlier solids in this same pass.
+      const reach = c.hx + c.hz + r;
+      if (Math.abs(pos.x - c.x) > reach || Math.abs(pos.z - c.z) > reach) continue;
+      if (w.off.has(c) || (openEdge && c.fall)) continue;
       const l = toBoxFrame(c, pos.x, pos.z);
       const q = { x: l.x, y: 0, z: l.z };
       pushOutOfRect(q, r, -c.hx, -c.hz, c.hx, c.hz);
@@ -128,8 +134,9 @@ function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: numbe
       if (pos.y + h <= c.y0 || pos.y >= c.y1) continue;
       const dx = pos.x - c.x;
       const dz = pos.z - c.z;
-      const d = Math.hypot(dx, dz);
       const min = r + c.radius;
+      if (Math.abs(dx) >= min || Math.abs(dz) >= min || w.off.has(c) || (openEdge && c.fall)) continue;
+      const d = Math.hypot(dx, dz);
       if (d >= min) continue;
       if (d > 1e-6) {
         pos.x = c.x + (dx / d) * min;
@@ -164,8 +171,17 @@ function boxHit(from: V3, d: V3, min: V3, max: V3, padding: number): number {
 }
 
 function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept: ((c: Collider) => boolean) | undefined, padding: number): number {
+  const x0 = Math.min(from.x, from.x + d.x), x1 = Math.max(from.x, from.x + d.x);
+  const z0 = Math.min(from.z, from.z + d.z), z1 = Math.max(from.z, from.z + d.z);
   for (const c of list) {
     if (w.off.has(c) || (accept && !accept(c))) continue;
+    // In a turned box padding grows both local axes, so allow it twice.
+    if (c.kind === 'box') {
+      if (x1 < c.min.x - padding || x0 > c.max.x + padding || z1 < c.min.z - padding || z0 > c.max.z + padding) continue;
+    } else {
+      const reach = c.kind === 'cylinder' ? c.radius + padding : c.hx + c.hz + 2 * padding;
+      if (x1 < c.x - reach || x0 > c.x + reach || z1 < c.z - reach || z0 > c.z + reach) continue;
+    }
     let hit: number;
     if (c.kind === 'box') hit = boxHit(from, d, c.min, c.max, padding);
     else if (c.kind === 'cylinder') hit = segmentCylinder(from, d, c.x, c.z, c.radius + padding, c.y0 - padding, c.y1 + padding);

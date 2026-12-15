@@ -69,7 +69,7 @@ describe('the rules the code is written by (2026-12-08)', () => {
       'stepPortalRide', 'dismissMount', 'mountSystem', 'playerControl', 'companionControl', 'raiseStep', 'fogPassSystem', 'gatePassSystem', 'candleSystem', 'weatherSystem', 'easeSeaChop',
       'fightActionSystem', 'checkpointSystem', 'npcSystem', 'npcLife', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'wanderSystem', 'hookSystem', 'movementSystem', 'fallSystem',
       'fogBlockSystem', 'gateStepSystem', 'demoSystem', 'meleeSystem', 'shotSystem', 'specialSystem', 'strikeSystem', 'boltSystem', 'hazardSystem', 'skyStrikeSystem', 'waySystem', 'dungeonTrapSystem',
-      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'measureSystem', 'realitySystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'explorationSystem',
+      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'measureSystem', 'realitySystem', 'keptLampSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'explorationSystem',
       'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'sealSystem', 'hallucinationSystem',
       'coopSystem', 'deathSystem', 'populationSystem',
     ]);

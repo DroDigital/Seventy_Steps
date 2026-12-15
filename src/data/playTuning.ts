@@ -297,13 +297,14 @@ export const REAGENT = {
 /** How a blow taken reads without making the investigator blink: a red edge from the blow's side, a shake, a health bar that drains behind. */
 /** Volumetric fog (round 16; render/volumetricFog.ts, the regions' mists in data/fogs.ts). */
 export const FOG = {
-  steps: 10, // samples along each pixel's ray (their start dithered, as the picture is)
+  steps: 16, // samples along each pixel's ray (their start dithered, as the picture is)
   far: 56, // metres the march reaches; the far fog (FX.fogFar) takes over past it
   hazeHeight: 9, // metres over which the thin haze (FogDef.haze) thins to a third: the lamps' height and above (round 23)
   glow: 1, // how strongly the lamps shine in the mist (round 23: the mist is lower, so they meet less of it)...
   lantern: 0.35, // ...and the investigator's own lantern, that is in the low mist itself, and would wash the stones about them
+  glowLimit: 0.12, // peak channel the lantern and all local lights together can add through the mist
   start: 5, // metres from the lens where the mist begins to gather...
-  full: 24, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
+  full: 15, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
   madness: 0.6, // a failing mind thickens it: this much more at full stress
   ease: 0.5, // share a second by which it turns to a new place's mist
 };

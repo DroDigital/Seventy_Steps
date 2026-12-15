@@ -1,6 +1,8 @@
 /** The single fullscreen post pass: material, fullscreen triangle, per-frame uniform update. Round 16: it reads the scene's depth for the volumetric fog (shaders/fog.ts, volumetricFog.ts). */
 
 import * as THREE from 'three';
+import { mistNoise } from './mistNoise';
+import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
@@ -18,6 +20,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
   return {
     tScene: { value: source },
     tDepth: { value: depth },
+    tMist: { value: mistNoise() },
+    tFlow: { value: flowTexture() },
+    uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
@@ -44,12 +49,16 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uShadowMap: w.uShadowMap, // the moon's depth map, which the mist is lit by as the surfaces are (moonShadow.ts fills them; render/moonShafts.ts; round 80)
     uShadowMat: w.uShadowMat,
     uShadow: w.uShadow,
+    uShadowFarMap: w.uShadowFarMap,
+    uShadowFarMat: w.uShadowFarMat,
+    uShadowFar: w.uShadowFar,
     uShaft: { value: new THREE.Vector4(0, SHAFT.floor, SHAFT.reach, 0) }, // none until a frame sets it
     uLShadowMap: w.uLShadowMap, // round 116: the lantern's depth map, which cuts its glow in the mist into shafts (shaders/fogLantern.ts; lanternShadow.ts fills them)
     uLShadowMat: w.uLShadowMat,
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
     uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },
     uTime: { value: 0 },
@@ -76,6 +85,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uBlur: { value: 0 }, // a failing mind: the edges of sight lose their focus (round 22)
     uAnomalyHues: { value: new THREE.Vector3(...ANOMALY_HUES) },
     uChar: { value: new THREE.Vector2(FX.charShare, FX.charLevels) }, // what a character keeps (round 34)
+    uGi: { value: new THREE.Vector2(LIGHTING.gi.strength, LIGHTING.gi.radius) },
     uAo: { value: new THREE.Vector3(LIGHTING.ao.strength, LIGHTING.ao.radius, LIGHTING.ao.reach) },
     uContact: { value: new THREE.Vector4(LIGHTING.contact.strength, LIGHTING.contact.reach, LIGHTING.contact.depth, LIGHTING.contact.far) }, // fine shadows (round 113: shaders/contact.ts); x 0 while the shadows are off
     uWetMirror: { value: new THREE.Vector4(LIGHTING.sheenMirror.strength, LIGHTING.sheenMirror.reach, LIGHTING.sheenMirror.depth, LIGHTING.sheenMirror.ripple) }, // wet ground mirrors (round 113: shaders/wetReflect.ts)

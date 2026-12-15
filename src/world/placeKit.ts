@@ -6,14 +6,16 @@
  * Deterministic from where the arena stands. Pure: no Three.js.
  */
 
-import { walkOver } from './walkOver';
+import { walkedThrough, walkOver } from './walkOver';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import { isWallModel, MODEL_INFO } from '../data/models/index';
 import { WORLD } from '../data/tuning';
 import type { EnclosureSite } from './enclosure';
 import type { Emit } from './placeEmit';
-import type { Dye, Prop, SetLook } from './props';
+import type { Glow } from '../data/arenaSets';
+import { SET_KITS } from '../data/setKits';
+import type { Dye, Prop, SetLook, Stuff } from './props';
 import type { LightKind } from '../data/tuning';
 
 /** Which way a piece's front (+z) looks. */
@@ -39,6 +41,26 @@ export interface Put {
   round?: boolean;
   jitter?: number; // metres it is moved at random, and a few degrees turned
   ground?: boolean; // snap y to the final terrain surface under it (with `y` as offset) once the arena's pads are laid
+}
+
+/** How a piece built in code is set (2026-12-12; render/lore/shapes*.ts draws it, data/lore/kits*.ts or `size` says how big it is). */
+export interface BuiltPut {
+  size?: readonly [w: number, d: number, h: number]; // its half length (along its own x), half depth and height in metres; else its kit's (data/setKits.ts `SET_KITS`), times `s`
+  s?: number;
+  face?: Face; // default 'in'
+  turn?: number; // degrees added to the facing
+  yaw?: number; // radians, absolute
+  y?: number; // metres off the court's ground
+  tint?: readonly [number, number, number];
+  glow?: Glow; // which anomaly colour it glows in
+  lit?: LightKind;
+  flame?: number;
+  walk?: boolean; // overhead or underfoot: no collider
+  round?: boolean; // its collider a cylinder of radius `w` (else its kit's)
+  v?: number; // its variant
+  stuff?: Stuff;
+  dye?: Dye;
+  ground?: boolean; // snap y to the final terrain under it
 }
 
 /** How a high-fidelity library plant (`tree`, `pine`, `bush`) is set in a court. */
@@ -76,6 +98,8 @@ export interface Court {
   put(a: number, c: number): XZ;
   /** A model standing at (a, c). */
   add(id: string, a: number, c: number, o?: Put): Prop;
+  /** A piece built in code standing at (a, c): no baked model, its form is a builder's (render/lore/shapes*.ts). */
+  built(id: string, a: number, c: number, o?: BuiltPut): Prop;
   /** A high-fidelity library plant (`tree`, `pine`, `bush`) standing at (a, c), snapped to the terrain surface. */
   flora(kind: 'tree' | 'pine' | 'bush', a: number, c: number, o?: FloraPut): Prop;
   /** A model repeated along the line from (a0, c0) to (a1, c1), cut to fit it. */
@@ -131,6 +155,26 @@ export function makeCourt(s: EnclosureSite): Court {
     };
     const off = (o.y ?? 0) + over.drop;
     const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + off, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look };
+    props.push(prop);
+    return prop;
+  };
+
+  const built = (id: string, a: number, c: number, o: BuiltPut = {}): Prop => {
+    const kit = SET_KITS[id];
+    if (!kit && !o.size) throw new Error(`place: no built piece '${id}' (give it a size, or a kit in data/lore/kits*.ts)`);
+    const k = o.s ?? 1;
+    const [w, d, h] = o.size ?? [kit!.w * k, kit!.d * k, kit!.h * k];
+    const at = put(a, c);
+    const yaw = (o.yaw ?? yawAt(at, o.face ?? 'in')) + (o.turn ?? 0) * RAD;
+    const asked = o.walk ?? kit?.walk ?? false;
+    const walk = asked && walkedThrough(id, w, d, h, o.y ?? 0); // (2026-12-14, asked: every piece as solid as it is drawn)
+    const look: SetLook = {
+      id, scale: k, round: o.round ?? kit?.round ?? false, walk,
+      ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),
+      ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }), ...(o.dye && { dye: o.dye }),
+    };
+    const off = o.y ?? 0;
+    const prop: Prop = { kind: 'set', x: at.x, y: s.y + off, z: at.z, w, d, h, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look };
     props.push(prop);
     return prop;
   };
@@ -207,5 +251,5 @@ export function makeCourt(s: EnclosureSite): Court {
     emits.push({ kind: 'emit', ...rest, x: p.x, z: p.z, ...(q && { to: q }) });
   };
 
-  return { s, f, l, R: s.radius, props, emits, rng, put, add, flora, run, ring, emit, yawAt };
+  return { s, f, l, R: s.radius, props, emits, rng, put, add, built, flora, run, ring, emit, yawAt };
 }

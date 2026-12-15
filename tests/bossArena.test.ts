@@ -113,6 +113,26 @@ describe('a boss keeps to its arena (spec §3E)', () => {
     expect(distXZ(me.pos, b.ring)).toBeGreaterThan(b.ring.radius + 2); // the fog has lifted
   });
 
+  it('lets the investigator roam the whole court out to its walls, not only the ring, and holds them at the walls (2026-12-14: no unseen wall inside the seen)', () => {
+    const b = ringed('the_outsider', 6, 3);
+    const walls = 6 + 10; // a court whose wall stands ten metres past the ring
+    setArena(b.g, b.boss, { ...b.ring, gap: (p) => distXZ(p, b.ring) - walls });
+    engage(b);
+    hold(b);
+    const me = b.g.ecs.c.transform.get(b.g.player.id)!;
+    b.g.world.contain = () => undefined;
+    place(b.g, b.g.player.id, b.ring.x, b.ring.z + b.ring.radius + 8, Math.PI); // between the ring and the wall
+    const there = { ...me.pos };
+    steps(b.g, 2);
+    expect(b.fight.veiled).toBe(true);
+    expect(distXZ(me.pos, there)).toBeLessThan(0.5); // not drawn back to the ring
+    expect(b.g.ecs.c.brain.get(b.boss)!.state).toBe('engage'); // and the horror still hunts them there
+    place(b.g, b.g.player.id, b.ring.x, b.ring.z + walls + 3, Math.PI); // out through the gate
+    steps(b.g, 2);
+    expect(distXZ(me.pos, b.ring)).toBeLessThanOrEqual(walls);
+    expect(distXZ(me.pos, b.ring)).toBeGreaterThan(walls - 1);
+  });
+
   it('does not drag back an investigator who has been carried far from its ring, which lets them go (soak finding, round 34: one set down 1250 m away was pulled back across the world)', () => {
     const b = ringed('the_outsider', 6, 3);
     engage(b);

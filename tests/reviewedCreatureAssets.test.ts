@@ -183,9 +183,9 @@ describe('reviewed creature artwork imported into the game', () => {
       expect(response.headers.get('content-type')).toBe(file.endsWith('.png') ? 'image/png' : 'application/json');
       expect(hash(new Uint8Array(await response.arrayBuffer()))).toBe(hash(read(file)));
     }
-    const config = JSON.parse(readFileSync('package.json', 'utf8')) as { build: { files: string[] } };
-    expect(config.build.files).toContain('dist/**');
-    expect(config.build.files.some((pattern) => pattern.startsWith('!dist/'))).toBe(false);
+    const config = JSON.parse(readFileSync('package.json', 'utf8')) as { build: { fileOptions: { files: string[] } } };
+    expect(config.build.fileOptions.files).toContain('dist/**');
+    expect(config.build.fileOptions.files.some((pattern) => pattern.startsWith('!dist/'))).toBe(false);
   });
 });
 

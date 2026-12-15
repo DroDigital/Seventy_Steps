@@ -6,100 +6,212 @@
  */
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { isPostLean, type ActKind, type Post } from '../data/npcActs';
-import { cylinder, part, type Figure } from './figures';
+import { bevel } from './bodyKit';
+import { part, type Figure } from './figures';
 import { box } from './meshKit';
-import { ANOMALY, BASE, mixRgb, scaleRgb as shade, type Rgb } from './palette'; // (shade, here: figures.ts reaches this file as it is made, and its own is not yet there)
+import { ANOMALY, BASE, mixRgb, scaleRgb as shade, type Rgb } from './palette';
+import { MODEL_LOD } from './models/modelSwitch';
+import { readerChair, SEAT_SETBACK, seatOf, teaTable } from './npcFurniture';
+import {
+  bottle,
+  brass,
+  briar,
+  chart,
+  disc,
+  hide,
+  hoop,
+  ink,
+  iron,
+  join,
+  ledger,
+  maroon,
+  paper,
+  pocketWatch,
+  silver,
+  silverKey,
+  spun,
+  strand,
+  stud,
+  volume,
+} from './propCraft';
 
-const WOOD = shade(mixRgb(BASE.rust, BASE.charcoal, 0.55), 1.7);
-const LEATHER = shade(mixRgb(BASE.rust, BASE.charcoal, 0.5), 1.7);
-const PAPER = shade(BASE.bone, 1.6);
-const STEEL = shade(BASE.seaGrey, 2.1);
-const BRASS = shade(mixRgb(BASE.bone, BASE.rust, 0.4), 1.5);
-const GLASS = shade(mixRgb(BASE.seaGrey, BASE.bone, 0.3), 1.6);
-const EMBER: Rgb = [1, 0.5, 0.16];
-const KEY = shade(BASE.bone, 2.1);
-const BOTTLE = shade(mixRgb(ANOMALY.green, BASE.charcoal, 0.6), 1.5);
+const EMBER: Rgb = [1, 0.37, 0.09];
+const BOTTLE = mixRgb(ANOMALY.green, ink, 0.72);
+const smoking = [
+  { hand: 'R', geo: briar },
+  {
+    hand: 'R',
+    glow: 1,
+    geo: () =>
+      join([
+        disc(0.018, 0.004, shade(EMBER, 0.64)).translate(0, 0.05, 0.148),
+        stud(0.006, EMBER, 0.006, 0.052, 0.15),
+        stud(0.005, EMBER, -0.008, 0.052, 0.144),
+      ]),
+  },
+] as const;
 
-/** A box in a hand's own frame, as it is held: `side` across the palm, `fwd` the way the forearm points, `up` out of the back of the hand. */
-const held = (sw: number, sl: number, st: number, cx: number, cf: number, cu: number, c: Rgb): THREE.BufferGeometry => box(sw, sl, st, cx, -cf, cu, c);
-
-/** The pipe of a lean on a lamp post, in the right hand: its bowl and stem, and the ember (the smoke is drawn apart: pipeSmoke.ts). */
-const PIPE: readonly { hand: 'R' | 'L'; geo: () => THREE.BufferGeometry; glow?: number }[] = [
-  { hand: 'R', geo: () => mergeGeometries([held(0.016, 0.016, 0.12, 0, 0, 0.07, WOOD), held(0.05, 0.05, 0.06, 0, 0, 0.145, shade(WOOD, 0.65)), held(0.05, 0.05, 0.012, 0, 0, 0.178, shade(WOOD, 0.45))]) },
-  { hand: 'R', glow: 1, geo: () => held(0.032, 0.032, 0.01, 0, 0, 0.182, EMBER) },
-];
-
-/** What each act holds, and in which hand. */
+/** Held pieces stay in the original wrist frames. Glowing details have their own material. */
 const HELD: Readonly<Record<ActKind, readonly { hand: 'R' | 'L'; geo: () => THREE.BufferGeometry; glow?: number }[]>> = {
-  read: [{ hand: 'R', geo: () => mergeGeometries([held(0.24, 0.17, 0.025, 0.1, 0.06, 0.07, LEATHER), held(0.22, 0.155, 0.02, 0.1, 0.06, 0.085, PAPER), held(0.012, 0.17, 0.03, 0.1, 0.06, 0.07, shade(LEATHER, 0.8))]) }],
+  read: [{ hand: 'R', geo: ledger }],
   write: [
-    { hand: 'L', geo: () => mergeGeometries([held(0.13, 0.17, 0.02, 0.0, 0.08, 0.05, LEATHER), held(0.115, 0.155, 0.016, 0.0, 0.08, 0.062, PAPER)]) },
-    { hand: 'R', geo: () => held(0.012, 0.14, 0.012, 0, 0.06, 0.03, shade(BASE.charcoal, 1.4)) },
+    {
+      hand: 'L',
+      geo: () =>
+        join([
+          volume(0.139, 0.028, 0.176, hide)
+            .rotateX(Math.PI / 2)
+            .translate(0, -0.08, 0.05),
+          box(0.117, 0.16, 0.003, 0, -0.08, 0.066, paper),
+          ...Array.from({ length: 10 }, (_, i) => box(0.083 + 0.014 * Math.sin(i), 0.002, 0.001, 0, -0.021 - i * 0.012, 0.068, iron)),
+          box(0.003, 0.149, 0.001, -0.043, -0.08, 0.068, maroon),
+        ]),
+    },
+    {
+      hand: 'R',
+      geo: () =>
+        join([
+          disc(0.006, 0.204, ink).translate(0, -0.022, 0.03),
+          spun(
+            [
+              [0, -0.148],
+              [0.006, -0.126],
+              [0.006, -0.117],
+              [0, -0.117],
+            ],
+            brass,
+            6,
+          ).translate(0, 0, 0.03),
+          disc(0.007, 0.006, brass).translate(0, 0.067, 0.03),
+          box(0.002, 0.041, 0.003, 0.006, 0.056, 0.03, brass),
+        ]),
+    },
   ],
-  smoke: [
-    { hand: 'R', geo: () => mergeGeometries([held(0.014, 0.014, 0.11, 0, 0, 0.07, WOOD), held(0.048, 0.048, 0.055, 0, 0, 0.14, shade(WOOD, 0.7))]) },
-    { hand: 'R', glow: 1, geo: () => held(0.03, 0.03, 0.012, 0, 0, 0.172, EMBER) },
-  ],
+  smoke: smoking,
+  lounge: smoking,
+  shoulder: smoking,
   gaze: [],
-  drink: [{ hand: 'R', geo: () => mergeGeometries([held(0.075, 0.075, 0.17, 0, 0.0, 0.11, BOTTLE), held(0.032, 0.032, 0.08, 0, 0.0, 0.24, BOTTLE), held(0.026, 0.026, 0.02, 0, 0.0, 0.29, shade(BASE.bone, 1.2))]) }],
+  drink: [{ hand: 'R', geo: () => bottle(BOTTLE, true) }],
   whittle: [
-    { hand: 'R', geo: () => mergeGeometries([held(0.022, 0.07, 0.022, 0, 0.0, 0.03, WOOD), held(0.006, 0.1, 0.02, 0, 0.08, 0.03, STEEL)]) },
-    { hand: 'L', geo: () => mergeGeometries([held(0.03, 0.3, 0.03, 0, 0.12, 0.04, shade(BASE.bone, 1.1)), held(0.034, 0.06, 0.034, 0, 0.24, 0.04, shade(BASE.bone, 0.7))]) },
+    {
+      hand: 'R',
+      geo: () =>
+        join([
+          bevel(0.022, 0.082, 0.022, 0, 0, 0.03, hide, 0.005),
+          box(0.006, 0.096, 0.022, 0, -0.086, 0.03, silver),
+          box(0.007, 0.067, 0.005, 0, -0.077, 0.042, iron),
+          disc(0.012, 0.006, brass).translate(0, -0.036, 0.03),
+          stud(0.004, brass, 0.01, 0.024, 0.03),
+        ]),
+    },
+    {
+      hand: 'L',
+      geo: () =>
+        spun(
+          [
+            [0, -0.271],
+            [0.014, -0.235],
+            [0.011, -0.21],
+            [0.015, -0.191],
+            [0.012, -0.08],
+            [0.017, -0.064],
+            [0.014, 0.028],
+            [0, 0.029],
+          ],
+          shade(hide, 1.56),
+          7,
+        ).translate(0, 0, 0.04),
+    },
   ],
-  map: [{ hand: 'L', geo: () => mergeGeometries([held(0.42, 0.008, 0.3, -0.17, 0.05, 0.15, PAPER), held(0.28, 0.004, 0.012, -0.17, 0.044, 0.21, shade(BASE.charcoal, 1.5)), held(0.012, 0.004, 0.17, -0.09, 0.044, 0.15, shade(BASE.charcoal, 1.5)), held(0.18, 0.004, 0.012, -0.24, 0.044, 0.1, shade(BASE.rust, 1.5))]) }],
-  polish: [{ hand: 'R', geo: () => held(0.07, 0.06, 0.03, 0, 0.03, 0.03, shade(BASE.rust, 1.6)) }],
+  map: [{ hand: 'L', geo: chart }],
+  polish: [
+    {
+      hand: 'R',
+      geo: () =>
+        join([
+          bevel(0.073, 0.064, 0.03, 0, -0.029, 0.03, hide, 0.006),
+          box(0.066, 0.008, 0.02, 0, -0.063, 0.026, maroon),
+          box(0.02, 0.04, 0.021, 0.029, -0.05, 0.03, shade(hide, 1.3)).rotateZ(0.27),
+        ]),
+    },
+  ],
   mend: [],
   brood: [],
-  key: [{ hand: 'L', glow: 0.4, geo: () => mergeGeometries([held(0.012, 0.09, 0.012, 0, 0.06, 0.03, KEY), held(0.045, 0.012, 0.045, 0, 0.115, 0.03, KEY), held(0.026, 0.012, 0.012, 0.016, 0.03, 0.03, KEY), held(0.026, 0.012, 0.012, 0.016, 0.052, 0.03, KEY)]) }],
-  vial: [{ hand: 'R', glow: 0.5, geo: () => mergeGeometries([held(0.032, 0.032, 0.12, 0, 0.03, 0.07, GLASS), held(0.022, 0.022, 0.07, 0, 0.03, 0.06, shade(ANOMALY.green, 0.8)), held(0.026, 0.026, 0.02, 0, 0.03, 0.14, WOOD)]) }],
-  watch: [{ hand: 'R', geo: () => mergeGeometries([held(0.07, 0.07, 0.014, 0, 0.04, 0.04, BRASS), held(0.056, 0.056, 0.004, 0, 0.04, 0.049, PAPER), held(0.008, 0.008, 0.12, 0, 0.0, -0.04, BRASS)]) }],
+  key: [{ hand: 'L', glow: 0.4, geo: silverKey }],
+  vial: [{ hand: 'R', glow: 0.5, geo: () => bottle(ANOMALY.green).scale(0.47, 0.47, 0.47) }],
+  watch: [{ hand: 'R', geo: pocketWatch }],
   lean: [],
-  lounge: PIPE,
-  shoulder: PIPE,
 };
 
-/** What stands under those who sit, and across their knees. */
-function seatOf(kind: ActKind): THREE.BufferGeometry {
-  const stump = kind === 'whittle' || kind === 'brood';
-  return stump ? cylinder(0.24, 0.27, 0.42, 0.21, WOOD) : mergeGeometries([box(0.46, 0.42, 0.4, 0, 0.21, 0, WOOD), box(0.48, 0.03, 0.42, 0, 0.42, 0, shade(WOOD, 1.2)), box(0.02, 0.38, 0.42, 0.15, 0.21, 0.001, shade(WOOD, 0.8))]);
-}
 const LAP: Partial<Record<ActKind, () => THREE.BufferGeometry>> = {
-  polish: () => mergeGeometries([box(0.86, 0.012, 0.045, 0, 0, 0, STEEL), box(0.03, 0.012, 0.16, -0.44, 0, 0, BRASS), box(0.1, 0.03, 0.03, -0.5, 0, 0, LEATHER)]),
-  mend: () => mergeGeometries([cylinder(0.12, 0.12, 0.06, 0, shade(mixRgb(BASE.bone, BASE.rust, 0.3), 1.2)), cylinder(0.05, 0.05, 0.065, 0, shade(BASE.charcoal, 1.4)), box(0.03, 0.025, 0.3, 0.1, -0.1, 0.18, shade(mixRgb(BASE.bone, BASE.rust, 0.3), 1.2))]),
+  polish: () =>
+    join([
+      bevel(0.86, 0.012, 0.045, 0, 0, 0, silver, 0.004),
+      box(0.72, 0.003, 0.006, 0, 0.006, 0, iron),
+      bevel(0.03, 0.017, 0.16, -0.44, 0, 0, brass, 0.006),
+      hoop(0.048, 0.005, brass)
+        .rotateX(Math.PI / 2)
+        .translate(-0.471, 0, 0),
+      box(0.1, 0.03, 0.03, -0.5, 0, 0, hide),
+      stud(0.022, brass, -0.557, 0, 0),
+      ...Array.from({ length: 6 }, (_, i) =>
+        disc(0.018, 0.004, i % 2 ? iron : brass)
+          .rotateZ(Math.PI / 2)
+          .translate(-0.47 - 0.014 * i, 0, 0),
+      ),
+    ]),
+  mend: () => {
+    const hemp = mixRgb(BASE.bone, BASE.rust, 0.53);
+    const g = [
+      strand(
+        [
+          [0.114, 0, 0],
+          [0.128, 0.01, 0.12],
+          [0.107, -0.048, 0.19],
+          [0.11, -0.206, 0.21],
+        ],
+        0.011,
+        hemp,
+      ),
+    ];
+    for (let i = 0; i < 6; i++)
+      g.push(
+        hoop(0.063 + (i % 3) * 0.024, 0.012, shade(hemp, 1 - 0.08 * (i % 3)), 16)
+          .rotateX(Math.PI / 2)
+          .translate(0, 0.026 * Math.floor(i / 3), 0),
+      );
+    return join(g);
+  },
 };
 
-interface Props {
+export interface Props {
+  leaf?: THREE.Mesh;
+  line?: THREE.Mesh[];
   seat: THREE.Object3D | null;
   lap: THREE.Object3D | null;
   held: THREE.Object3D[];
 }
 const made = new WeakMap<Figure, Props>();
+export const actProps = (f: Figure) => made.get(f);
 
 /** A reader's corner: an armchair of dark wood with a worn cushion, and a small round table at its side with a few books and a cup. Standing about the seat's own centre, facing +z, as the figure does. */
 function chairSet(f: Figure): THREE.Group {
   const g = new THREE.Group();
-  const wood = shade(WOOD, 0.9);
-  const cushion = shade(LEATHER, 1.1);
-  const legs = [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([x, z]) => box(0.045, 0.4, 0.045, x, 0.2, z - 0.08, wood));
-  const frame = mergeGeometries([
-    ...legs,
-    box(0.5, 0.05, 0.48, 0, 0.405, -0.08, wood), // the seat
-    box(0.44, 0.07, 0.42, 0, 0.465, -0.08, cushion),
-    box(0.045, 0.52, 0.045, -0.21, 0.67, -0.29, wood), box(0.045, 0.52, 0.045, 0.21, 0.67, -0.29, wood), // the back's posts
-    box(0.46, 0.09, 0.04, 0, 0.93, -0.29, shade(wood, 1.1)), box(0.38, 0.3, 0.035, 0, 0.7, -0.29, cushion),
-    box(0.04, 0.04, 0.34, -0.25, 0.64, -0.12, wood), box(0.04, 0.04, 0.34, 0.25, 0.64, -0.12, wood), // the arms
-    box(0.04, 0.2, 0.04, -0.25, 0.53, -0.01, wood), box(0.04, 0.2, 0.04, 0.25, 0.53, -0.01, wood),
-  ]);
-  part(f, g, frame, 'wood');
-  const table = mergeGeometries([
-    cylinder(0.27, 0.27, 0.035, 0.575, shade(WOOD, 1.15)), cylinder(0.04, 0.05, 0.54, 0.29, wood), cylinder(0.19, 0.2, 0.03, 0.015, wood),
-    box(0.2, 0.05, 0.14, -0.04, 0.62, 0.0, shade(LEATHER, 0.9)), box(0.19, 0.04, 0.13, -0.03, 0.665, 0.01, shade(PAPER, 0.8)), box(0.17, 0.035, 0.12, -0.05, 0.7, -0.01, shade(mixRgb(BASE.rust, BASE.charcoal, 0.4), 1.5)), // three books
-    cylinder(0.04, 0.03, 0.06, 0.64, shade(BASE.bone, 1.5)), box(0.05, 0.03, 0.012, 0.075, 0.64, 0, shade(BASE.bone, 1.5)), // a cup and its handle
-  ]);
-  const t = part(f, g, table, 'wood');
-  t.position.set(-0.92, 0, -0.05);
+  for (const [build, x] of [
+    [readerChair, 0],
+    [teaTable, -0.92],
+  ] as const) {
+    const levels = new THREE.LOD();
+    const far = part(f, levels, build(true), x === 0 ? 'wood' : 'cloth');
+    if (f.skin?.fitted) {
+      levels.addLevel(new THREE.Mesh(build(false), far.material), 0);
+      far.visible = false;
+    }
+    levels.addLevel(far, f.skin?.fitted ? MODEL_LOD[0] : 0);
+    levels.position.set(x, 0, x === 0 ? 0 : -0.05);
+    g.add(levels);
+  }
   f.root.add(g);
   return g;
 }
@@ -113,10 +225,9 @@ export function addProps(f: Figure, kind: ActKind, seated: boolean, post?: Post)
   }
   if (isPostLean(kind)) {
     f.pipe = new THREE.Object3D(); // the bowl's top, in the right hand's own frame
-    f.pipe.position.set(0, 0, 0.19);
-    f.handR.add(f.pipe);
+    f.pipe.position.set(0, 0.053, 0.148);
     f.mouth = new THREE.Object3D();
-    f.mouth.position.set(0, 0.065, 0.15);
+    f.mouth.position.set(0, 0.127, 0.135);
     f.head.add(f.mouth);
   }
   for (const h of HELD[kind]) {
@@ -124,9 +235,21 @@ export function addProps(f: Figure, kind: ActKind, seated: boolean, post?: Post)
     mesh.visible = false;
     p.held.push(mesh);
   }
+  if (isPostLean(kind)) p.held[0].add(f.pipe!);
+  if (kind === 'read') {
+    const paperLeaf = [box(0.112, 0.162, 0.001, 0.056, 0, 0, paper)];
+    for (let i = 0; i < 8; i++) paperLeaf.push(box(i === 7 ? 0.052 : 0.08, 0.003, 0.002, 0.058, 0.048 - 0.013 * i, 0, hide));
+    p.leaf = part(f, p.held[0], join(paperLeaf), 'cloth');
+    p.leaf.position.set(0.1, -0.06, 0.089);
+  }
+  if (kind === 'mend') {
+    const hemp = mixRgb(BASE.bone, BASE.rust, 0.53);
+    p.line = Array.from({ length: 3 }, () => part(f, f.torso, disc(0.009, 1, hemp, 6), 'cloth'));
+    for (const piece of p.line) piece.visible = false;
+  }
   if (seated) {
     p.seat = part(f, f.root, seatOf(kind), 'wood');
-    p.seat.position.set(0, 0, -0.1);
+    p.seat.position.set(0, 0, -0.1 - SEAT_SETBACK);
     p.seat.visible = false;
   }
   const lap = LAP[kind];
@@ -142,5 +265,14 @@ export function addProps(f: Figure, kind: ActKind, seated: boolean, post?: Post)
 export function showProps(f: Figure, on: boolean): void {
   const p = made.get(f);
   if (!p) return;
-  for (const m of [p.seat, p.lap, ...p.held]) if (m) m.visible = on;
+  if (p.seat) p.seat.visible = on;
+  if (p.lap) p.lap.visible = on;
+  for (const mesh of p.held) mesh.visible = on;
+  if (p.line) for (const mesh of p.line) mesh.visible = on;
+  if (f.loose?.cane && !on) {
+    f.loose.cane.position.setScalar(0);
+    f.loose.cane.scale.y = 1;
+    f.loose.cane.quaternion.identity();
+  }
+  if (f.loose?.pipe && !on) f.loose.pipe.visible = true;
 }

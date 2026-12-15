@@ -39,6 +39,7 @@ import { createPortalViews } from './render/portalViews';
 import { createRealmLook } from './render/realmLook';
 import { createSky } from './render/sky';
 import { createMistWakes } from './render/mistWakes';
+import { createMistCurrent } from './render/mistCurrent';
 import { createSwingTrails } from './render/swingTrails';
 import { courtAt } from './render/courtMist';
 import { createVolumetricFog, woodOf } from './render/volumetricFog';
@@ -65,6 +66,7 @@ import { createHiddenViews } from './render/hiddenViews';
 import { createPaperViews } from './render/paperViews';
 import { createTomeViews } from './render/tomeViews';
 import { createWorldScene } from './render/worldScene';
+import { createDungeonLantern } from './render/dungeonLantern';
 import { lightNight, placeLantern } from './render/lantern';
 import { lanternGain } from './render/lanternLife';
 import { applyLens } from './render/lens';
@@ -91,6 +93,7 @@ import { createHud } from './ui/hud';
 import { createPhoto } from './ui/photo';
 import { startLookTest } from './ui/lookTest';
 import { loadModels } from './render/modelKit';
+import { loadFigureModels } from './render/figureModels';
 import { loadFlora } from './render/floraData';
 import { nextFrame, spriteAtlas } from './ui/loading';
 import { installGameEvidence } from './ui/gameEvidence';
@@ -215,6 +218,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const lights = createWorldLights(() => game.world); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
   const world = opts.arena ? null : createWorldScene(lights);
   const scene = world?.scene ?? createArenaScene();
+  let debris: { update(time: number): void } | undefined;
+  // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
+  if (world) void import('./render/debris').then(({ createDebris }) => {
+    debris = createDebris(world, game);
+  }).catch((err) => console.warn('Debris unavailable', err));
   scene.add(lights.halos);
   scene.add(lights.flames);
   const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
@@ -238,7 +246,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
   const views = createActorViews(scene, game);
-  await Promise.all([loadModels(), loadFlora()]); // the arenas' models and (round 125) the flora library, read before the world is built about them
+  await Promise.all([loadModels(), loadFlora(), loadFigureModels()]); // the arenas' models and (round 125) the flora library, read before the world is built about them
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
@@ -273,6 +281,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const mist = createVolumetricFog(pipeline.post); // round 16
   const sheen = createWetSheen(game, pipeline.post); // round 113: wet ground mirrors
   const mistWakes = createMistWakes(game); // what moves through it parts it (round 83)
+  const mistCurrent = createMistCurrent(pipeline.post, game.world);
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
   const life = createWorldLife(scene, game, audio, { sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
@@ -291,7 +300,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
   const coopHud = createCoopHud(game);
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)
-  const map = createMapScreen(game, painter, capture, journeys.go);
+  const map = createMapScreen(game, painter, journeys.go);
   const panel = debug || opts.arena ? createDebugPanel(state, [...HINTS, ...(!__DEMO__ && opts.arena ? spawnHint(creature, variant) : [])], panelOptions(game, settings, shell.change)) : null;
   const flight = createFreeCamera();
   const editor = !__DEMO__ && import.meta.env.DEV && world ? (await import('./editor/worldEditor')).installWorldEditor({ canvas, world, resetInput: () => input.reset(), held: () => building || menuOpen() || cinema.active || journeys.busy || veil.active || flight.active || developerConsole.open, openNow: !!opts.edit }) : null; // F8: the world editor (round 110; a development build only, so never in a release)
@@ -308,6 +317,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   });
   if (debug && editor) Object.assign(window, { editor }); // (scripted checks of the world editor)
   lightNight();
+  const dungeonLantern = createDungeonLantern();
   worldUniforms.uGlowColor.value.set(...ANOMALY.green).multiplyScalar(LIGHT.echoGlowIntensity); // Echo drops glow
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
@@ -400,6 +410,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const mind = fallen ?? game.mind.sanity;
         mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, ground: feet, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
         mistWakes.update(pipeline.post, camera.position, alpha);
+        mistCurrent(time, playerAt, !!game.overworld && !enclosed && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
         skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
@@ -442,6 +453,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         shadows.update(alpha);
         pipeSmoke.update(camera, time, views.smokers);
         swingTrails.update(views.swingEdge, time);
+        debris?.update(time);
         particles.update(time, camera);
         fxController.update(state, camera.position, time);
         if (fallen !== null) state.sanity = fallen; // drawn, not saved; the cap is applied in computeFx
@@ -451,6 +463,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         applyReality(fx, game.reality);
         weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
         lightReality(game.reality, keepScale(game, 'lantern'));
+        if (world) dungeonLantern(time, at);
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));
         const lens = lensAt(fx, time, fovOf(game, alpha));

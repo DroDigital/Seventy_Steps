@@ -28,9 +28,12 @@ import { arenaJob, dungeonJob } from './siteMeshes';
 import { terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
+import { streamCulling } from './streamCulling';
 
 export interface WorldScene {
   scene: THREE.Scene;
+  /** World-space terrain and closed solids of the current chunks, for cosmetic debris only. */
+  readonly debrisSurfaces: ReadonlySet<THREE.BufferGeometry>;
   /** Streams around the investigator at (x, z) and spends this frame's generation budget (ms; more while the veil hides the world). */
   update(x: number, z: number, budgetMs?: number): void;
   /** Synchronously finishes the 3 × 3 chunks and sites about (x, z) so the veil never lifts onto a missing chunk edge. */
@@ -68,6 +71,8 @@ function sites(): Site[] {
 
 export function createWorldScene(lights?: WorldLights): WorldScene {
   const scene = new THREE.Scene();
+  const culling = streamCulling(scene);
+  const debrisSurfaces = new Set<THREE.BufferGeometry>();
   const slicer = createSlicer(() => performance.now());
   const chunks = new Map<number, THREE.Mesh[]>(); // loaded chunks and the meshes built for them so far
   const all = sites();
@@ -78,11 +83,14 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
 
   const add = (list: THREE.Mesh[], m: THREE.Mesh): void => {
     list.push(m);
+    culling.add(m);
     scene.add(m);
   };
   const drop = (list: readonly THREE.Mesh[]): void => {
     for (const m of list) {
       scene.remove(m);
+      culling.remove(m);
+      debrisSurfaces.delete(m.geometry);
       m.geometry.dispose(); // materials are shared
     }
   };
@@ -90,9 +98,13 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
   function* chunkJob(cx: number, cz: number, list: THREE.Mesh[]): Generator<void, void> {
     const content = chunkContent(cx, cz);
     yield;
-    yield* terrainJob(cx, cz, (m) => m && add(list, m));
-    const solids = colliderShadowMesh(content.colliders); // what blocks the lantern's light (round 34)
-    if (solids) add(list, solids);
+    const solid = (mesh: THREE.Mesh | null): void => {
+      if (!mesh) return;
+      debrisSurfaces.add(mesh.geometry);
+      add(list, mesh);
+    };
+    yield* terrainJob(cx, cz, solid);
+    solid(colliderShadowMesh(content.colliders));
     yield;
     if (!content.region) return;
     let base: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
@@ -136,6 +148,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
 
   return {
     scene,
+    debrisSurfaces,
     rebuild(keys) {
       const these = (keys ?? [...chunks.keys()]).filter((k) => chunks.has(k));
       for (const k of these) {

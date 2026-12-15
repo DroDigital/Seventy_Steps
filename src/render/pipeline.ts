@@ -96,23 +96,36 @@ export function createPipeline(parent: HTMLElement): Pipeline {
 
   const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon = true): void => {
     renderer.info.reset();
-    if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
-    shadow.enabled = !!shadowAt && moon;
-    shadow.render(renderer, scene);
-    lantern.enabled = !!shadowAt;
-    lantern.render(renderer, scene, camera, shadowAt ?? shadow.focus);
-    lamps.enabled = !!shadowAt;
-    lamps.render(renderer, scene, shadowAt ?? shadow.focus);
-    reflection.render(renderer, scene, camera);
-    mirror.render(renderer, scene, camera);
-    const pu = post.uniforms;
-    pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
-    camera.updateMatrixWorld();
-    pu.uProj.value.copy(camera.projectionMatrix);
-    pu.uView.value.copy(camera.matrixWorldInverse);
-    renderer.setRenderTarget(target);
-    if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
-    else renderer.render(scene, camera);
+    // Every pass sees the same pose. Three would otherwise rebuild the entire hierarchy
+    // for every shadow layer, reflection and the main camera. Each camera still updates.
+    const auto = scene.matrixWorldAutoUpdate;
+    if (auto) scene.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
+    try {
+      if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
+      shadow.enabled = !!shadowAt && moon;
+      shadow.render(renderer, scene);
+      lantern.enabled = !!shadowAt;
+      lantern.render(renderer, scene, camera, shadowAt ?? shadow.focus);
+      lamps.enabled = !!shadowAt;
+      lamps.render(renderer, scene, shadowAt ?? shadow.focus);
+      reflection.render(renderer, scene, camera);
+      mirror.render(renderer, scene, camera);
+      const pu = post.uniforms;
+      pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
+      camera.updateMatrixWorld();
+      // Capture the final camera after shake, breathing and projection skew.
+      pu.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
+      pu.uCamWorld.value.copy(camera.matrixWorld);
+      pu.uProjInv.value.copy(camera.projectionMatrixInverse);
+      pu.uProj.value.copy(camera.projectionMatrix);
+      pu.uView.value.copy(camera.matrixWorldInverse);
+      renderer.setRenderTarget(target);
+      if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
+      else renderer.render(scene, camera);
+    } finally {
+      scene.matrixWorldAutoUpdate = auto;
+    }
     bloom.render(renderer, target.texture);
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);

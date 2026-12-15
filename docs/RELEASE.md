@@ -25,6 +25,8 @@ machine of each platform; the second half is what only the author can do, becaus
   The Mac apps are packed without an asar (`-c.asar=false`): the two architectures then differ only in their native files, which is
   what `@electron/universal` needs to merge them. The universal app holds both apps whole (`app-arm64`, `app-x64`) behind a small
   launcher, so it is about the size of the two together (913 MB zipped, against 469 and 476) and starts the one that fits the Mac.
+  Electron Builder 27 is currently a prerelease; its native-binary check warns because Steamworks deliberately includes binaries for
+  several platforms. Review any warnings for other modules before shipping.
 - **A packed game is started, not only packed** (`npm run smoke`, `tools/smoke_packaged.mjs`, the shell's `--smoke-test`): it must
   reach the title, find the shell's bridge, load the Steam binding and start the controllers' worker, or it fails. It runs against a
   temporary data folder, never a player's saves, and an uncaught error in the shell ends it with the error printed instead of the
@@ -90,7 +92,8 @@ because a Steam build started outside Steam would relaunch itself through it.
   `package.json`'s. It needs the repository secret `BUTLER_API_KEY` (itch.io › Settings › API keys); without it only the plan is shown.
   The project is `digitaldro/seventy-steps` unless the *itch_target* input says another.
 - **From a machine:** `npm run package:win -- -c.extraMetadata.channel=itch` (likewise `package:linux`; the Mac: `npm run package:mac --
-  --universal --channel itch`), then `ITCH_TARGET=digitaldro/seventy-steps npm run itch:push -- --get-butler` (shows the plan) and again
+  --universal --channel itch`), then `ITCH_TARGET=digitaldro/seventy-steps npm run itch:push -- --get-butler` (downloads a pinned,
+  checksum-verified Butler release and shows the plan) and again
   with `--run` (sends it; `butler login` once, or `BUTLER_API_KEY`).
 - **What a player meets.** *Windows:* the exe is not code-signed, so a download from the website can show SmartScreen's "unknown publisher"
   (More info › Run anyway). *macOS:* an app that is not notarised is stopped by Gatekeeper when it comes from a browser download ("cannot be

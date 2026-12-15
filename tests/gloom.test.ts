@@ -85,7 +85,7 @@ describe('round 58: the dark under a roof is the lantern\'s to walk through', ()
     expect(adapted(0, 0)).toBe(0);
   });
 
-  it('the night keeps floors that leave only the lantern, the lamps and the moon\'s shapes; under a roof the mist has only its share of light, and in the open air it keeps all of it, as it did', () => {
+  it('the night keeps floors that leave only the lantern, the lamps and the moon\'s shapes; outdoor mist dims with the night and stays brighter than crypt mist', () => {
     expect(NIGHT_DARK.ambient).toBeLessThanOrEqual(0.12);
     expect(NIGHT_DARK.mist).toBeLessThanOrEqual(0.15);
     expect(NIGHT_DARK.sky).toBeLessThanOrEqual(0.2);
@@ -96,8 +96,10 @@ describe('round 58: the dark under a roof is the lantern\'s to walk through', ()
     expect(mistTone(-3, true)).toBe(1);
     expect(mistTone(7, true)).toBeCloseTo(NIGHT_DARK.fog, 9);
     expect(NIGHT_DARK.fog).toBeGreaterThan(0.05); // never black
-    for (const dark of [0, 0.3, 0.7, 1]) expect(mistTone(dark), `dark ${dark}`).toBe(1); // the open air: the glow of the mist on the heath, as it was
-    expect(NIGHT_DARK.openFog).toBe(1);
+    expect(mistTone(0)).toBe(1);
+    expect(mistTone(0.5)).toBeCloseTo((1 + NIGHT_DARK.openFog) / 2);
+    expect(mistTone(1)).toBeGreaterThan(NIGHT_DARK.fog);
+    expect(mistTone(1)).toBeLessThanOrEqual(0.65);
   });
 
   it('the mist\'s tone is carried across a roof by a share, not a switch: a half-way roof is half-way between the open air and the room', () => {
@@ -111,7 +113,7 @@ describe('round 58: the dark under a roof is the lantern\'s to walk through', ()
       expect(last - tone).toBeLessThan((1 - NIGHT_DARK.fog) / 5);
       last = tone;
     }
-    expect(mistTone(1, -2)).toBe(1);
+    expect(mistTone(1, -2)).toBe(mistTone(1));
     expect(mistTone(1, 9)).toBeCloseTo(NIGHT_DARK.fog, 9);
   });
 

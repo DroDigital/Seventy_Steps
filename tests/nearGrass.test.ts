@@ -57,7 +57,10 @@ describe('the grass at the investigator\'s feet (render/nearGrass.ts)', () => {
     expect(vermont.clumps.length).toBeGreaterThan(cells * 0.35);
     const sand = field('pnakotus').clumps.length;
     expect(sand).toBeLessThan(vermont.clumps.length * 0.25);
-    expect(field('mountains').clumps.length).toBe(0);
+    const ice = field('mountains');
+    expect(ice.clumps.length).toBe(0);
+    expect(ice.mesh.count).toBe(0);
+    expect(vermont.mesh.count).toBe(vermont.clumps.length);
   });
 
   it('is none under a roof', () => {

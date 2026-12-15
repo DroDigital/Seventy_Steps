@@ -30,7 +30,7 @@ const EDGE: Rgb = [0.62, 0.22, 1]; // the glow's rim, Cosmic Purple brightened
 const CORE: Rgb = BASE.bone; // its heart
 /** The model an Elder Sign's entity carries (checkpoints.ts): drawn here, not as a figure. */
 export const SHRINE_MODEL = 'elderSign';
-const LIGHT_KEY = -1; // the world lights' key for the lit signs (chunk keys are never negative)
+const LIGHT_KEY = Symbol('Elder Signs'); // numeric keys belong to chunks and sites, including -1 for the first dungeon
 const GLYPH_MID = PLINTH + 1.3; // about the middle of the carved sign
 const [RING_IN, RING_OUT] = SHRINE.runes;
 

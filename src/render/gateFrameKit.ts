@@ -15,32 +15,33 @@ import type { TextureKind } from './textures';
 /** The veil's opening a frame keeps clear: half its breadth and its height. */
 export const OPENING = { half: 1.65, height: 3.8 } as const;
 
-/** A frame's geometry by texture, and how much each glows of itself (a glyph, a fungus, an eye: 1; the stone: a little, so it reads in the dark). */
+/** A frame's geometry by texture, and how much each glows of itself (the stone: a little, so it reads in the dark; a glyph, a fungus, an eye: `wake`, faint from afar, waking and pulsing as the investigator comes near: GLYPH_WAKE). */
 export interface FramePiece {
   texture: TextureKind;
   emissive: number;
+  wake: number;
   geo: THREE.BufferGeometry;
 }
 
 /** Collects a frame's shapes by texture and glow. */
 export class Frame {
-  private groups = new Map<string, { texture: TextureKind; emissive: number; geos: THREE.BufferGeometry[] }>();
+  private groups = new Map<string, { texture: TextureKind; emissive: number; wake: number; geos: THREE.BufferGeometry[] }>();
 
-  add(texture: TextureKind, geo: THREE.BufferGeometry | readonly THREE.BufferGeometry[], emissive = 0.1): this {
-    const key = `${texture}:${emissive}`;
-    const g = this.groups.get(key) ?? { texture, emissive, geos: [] };
+  add(texture: TextureKind, geo: THREE.BufferGeometry | readonly THREE.BufferGeometry[], emissive = 0.1, wake = 0): this {
+    const key = `${texture}:${emissive}:${wake}`;
+    const g = this.groups.get(key) ?? { texture, emissive, wake, geos: [] };
     for (const one of Array.isArray(geo) ? geo : [geo]) g.geos.push(one.index ? one.toNonIndexed() : one);
     this.groups.set(key, g);
     return this;
   }
 
-  /** The glowing parts (glyphs, eyes, fungus): drawn with the frame's own light. */
+  /** The glowing parts (glyphs, eyes, fungus): drawn with the frame's own light, waking as the investigator nears (2026-12-14). */
   glow(geo: THREE.BufferGeometry | readonly THREE.BufferGeometry[]): this {
-    return this.add('stone', geo, 1);
+    return this.add('stone', geo, 0.55, 1);
   }
 
   pieces(): FramePiece[] {
-    return [...this.groups.values()].map((g) => ({ texture: g.texture, emissive: g.emissive, geo: mergeGeometries(g.geos.map(clean)) }));
+    return [...this.groups.values()].map((g) => ({ texture: g.texture, emissive: g.emissive, wake: g.wake, geo: mergeGeometries(g.geos.map(clean)) }));
   }
 }
 

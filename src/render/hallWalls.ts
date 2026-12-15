@@ -33,19 +33,20 @@ const ON: Record<Walls, readonly Side[]> = { sides: ['u+', 'u-'], far: ['v+'], e
 
 /** A window: a pointed frame of stone, panes of coloured glass in their leads, a sill. */
 function lancet({ w, y, s, c, glow, put, out }: Ctx): void {
+  const paneDepth = DUNGEON.relief + 0.03;
   const [lo, hi, half] = [2.5, 5.0, 0.75];
   const [g1, g2] = [put.colour ?? glow, scaleRgb(put.colour ?? glow, 0.55)];
   for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) {
     const pane = (row + col) % 2 ? g1 : g2;
-    out.shine.push(slab(w, y, s - half * (2 / 3) + col * half * (2 / 3), 0.17, half * (2 / 3) - 0.04, 0.05, (hi - lo) / 4 - 0.04, lo + row * ((hi - lo) / 4), pane));
+    out.shine.push(slab(w, y, s - half * (2 / 3) + col * half * (2 / 3), paneDepth, half * (2 / 3) - 0.04, 0.05, (hi - lo) / 4 - 0.04, lo + row * ((hi - lo) / 4), pane));
   }
-  for (let k = 0; k < 3; k++) out.shine.push(slab(w, y, s, 0.17, half * 2 * (1 - k / 3) - 0.1, 0.05, 0.22, hi + k * 0.24, k % 2 ? g2 : g1)); // the pointed head, stepped in
+  for (let k = 0; k < 3; k++) out.shine.push(slab(w, y, s, paneDepth, half * 2 * (1 - k / 3) - 0.1, 0.05, 0.22, hi + k * 0.24, k % 2 ? g2 : g1)); // the pointed head, stepped in
   const frame = scaleRgb(c, 0.82);
   out.trim.push(slab(w, y, s - half - 0.12, 0.14, 0.24, 0.28, hi - lo + 0.1, lo - 0.05, frame), slab(w, y, s + half + 0.12, 0.14, 0.24, 0.28, hi - lo + 0.1, lo - 0.05, frame));
   out.trim.push(stroke(w, y, s - half - 0.12, hi + 0.05, s, hi + 0.85, 0.14, 0.22, 0.28, frame), stroke(w, y, s + half + 0.12, hi + 0.05, s, hi + 0.85, 0.14, 0.22, 0.28, frame));
   out.trim.push(slab(w, y, s, 0.22, half * 2 + 0.5, 0.36, 0.14, lo - 0.16, scaleRgb(c, 0.9))); // the sill
-  for (const k of [-1, 1]) out.trim.push(slab(w, y, s + k * half * (1 / 3), 0.21, 0.04, 0.03, hi - lo, lo, [0.08, 0.08, 0.09])); // the leads
-  for (let row = 1; row < 4; row++) out.trim.push(slab(w, y, s, 0.21, half * 2, 0.03, 0.04, lo + row * ((hi - lo) / 4) - 0.02, [0.08, 0.08, 0.09]));
+  for (const k of [-1, 1]) out.trim.push(slab(w, y, s + k * half * (1 / 3), paneDepth + 0.04, 0.04, 0.03, hi - lo, lo, [0.08, 0.08, 0.09])); // the leads
+  for (let row = 1; row < 4; row++) out.trim.push(slab(w, y, s, paneDepth + 0.04, half * 2, 0.03, 0.04, lo + row * ((hi - lo) / 4) - 0.02, [0.08, 0.08, 0.09]));
 }
 
 /** A niche: a dark recess framed in stone, a round head, a sill and what it keeps. */
@@ -93,9 +94,13 @@ const DECO: Record<Deco, (x: Ctx) => void> = {
     out.beam.push(stroke(w, y, s - 1.1, 2.6, s + 1.1, 5.2, 0.34, 0.22, 0.05, scaleRgb(DARK, 1.1)));
   },
   mirror({ w, y, s, out }) {
-    out.shine.push(slab(w, y, s, 0.1, 1.3, 0.04, 2.6, 1.3, [0.26, 0.29, 0.34]));
-    for (const k of [-1, 1]) out.cloth.push(slab(w, y, s + k * 0.74, 0.1, 0.18, 0.12, 3.0, 1.1, GILT));
-    out.cloth.push(slab(w, y, s, 0.1, 1.66, 0.12, 0.2, 1.1, GILT), slab(w, y, s, 0.1, 1.66, 0.12, 0.26, 3.9, GILT), slab(w, y, s, 0.12, 0.5, 0.14, 0.3, 4.12, GILT));
+    // The backing reaches the plaster. The glass stands just in front of every wall course (which reach DUNGEON.relief) and its
+    // edges sit behind the four rails; the gilt ends no more than 3 cm past the collision allowance, so a body against it is not seen in it.
+    const R = DUNGEON.relief;
+    out.beam.push(slab(w, y, s, (R - 0.02) / 2, 1.64, R - 0.02, 3.04, 1.1, DARK));
+    out.shine.push(slab(w, y, s, R + 0.0025, 1.34, 0.025, 2.64, 1.28, [0.26, 0.29, 0.34]));
+    for (const k of [-1, 1]) out.cloth.push(slab(w, y, s + k * 0.74, R - 0.005, 0.18, 0.07, 2.6, 1.3, GILT));
+    out.cloth.push(slab(w, y, s, R - 0.005, 1.66, 0.07, 0.2, 1.1, GILT), slab(w, y, s, R - 0.005, 1.66, 0.07, 0.26, 3.9, GILT), slab(w, y, s, R - 0.01, 0.5, 0.08, 0.3, 4.12, GILT));
   },
   drapes({ w, y, s, glow, put, out, open }) {
     const top = open ? 2.6 : 5.6;
@@ -128,7 +133,7 @@ const DECO: Record<Deco, (x: Ctx) => void> = {
   },
   slant({ w, y, s, out, open }) { // timbers braced against a wall that leans
     const top = open ? 2.4 : 4.6;
-    out.beam.push(stroke(w, y, s - 1.0, 0, s + 0.9, top, 0.3, 0.24, 0.24, DARK), stroke(w, y, s + 1.0, 0, s + 0.1, top * 0.7, 0.28, 0.2, 0.2, scaleRgb(DARK, 0.85)));
+    out.beam.push(stroke(w, y, s - 1.0, 0, s + 0.9, top, DUNGEON.relief - 0.08, 0.24, 0.16, DARK), stroke(w, y, s + 1.0, 0, s + 0.1, top * 0.7, DUNGEON.relief - 0.09, 0.2, 0.14, scaleRgb(DARK, 0.85)));
   },
   ratholes({ w, y, s, c, rng, out }) {
     for (let k = 0; k < 3; k++) {
@@ -159,15 +164,13 @@ function farPiece(kind: FarPiece, w: Wall, y: number, c: Rgb, glow: Rgb, out: Ha
     for (const k of [-0.7, 0.7]) out.wall.push(wb(f, k, 1.15, 0.08, 0.5, 0.42, 0, IRON), blob(f, k, 1.38, 0.06, 0.48, IRON, 1)); // round 117: its andirons,
     out.wood.push(onWall(f, tint(new THREE.CylinderGeometry(0.12, 0.13, 1.7, 7).rotateZ(Math.PI / 2), [0.16, 0.12, 0.1]), 0, 1.15, 0.54)); // a log burnt half through laid across them,
     for (const k of [-1.3, 1.3]) out.wall.push(round(f, k, 1.0, 0.05, 0.3, 2.08, [0.7, 0.66, 0.56], 6)); // and candlesticks on the mantel
-  } else { // an arch standing free of the wall, its edge alight: the way out of the world
+  } else { // an arch standing free of the wall: the way out of the world
     const stone = scaleRgb(c, 0.6);
     for (const k of [-2.2, 2.2]) out.wall.push(wb(f, k, 0.8, 0.6, 0.6, 4.4, 0, stone));
     for (let k = 0; k < 6; k++) {
       const [a0, a1] = [Math.PI - (k * Math.PI) / 6, Math.PI - ((k + 1) * Math.PI) / 6];
       out.wall.push(stroke(w, y, Math.cos(a0) * 2.2, 4.4 + Math.sin(a0) * 2.2, Math.cos(a1) * 2.2, 4.4 + Math.sin(a1) * 2.2, 0.8, 0.6, 0.6, stone));
-      out.shine.push(stroke(w, y, Math.cos(a0) * 1.85, 4.4 + Math.sin(a0) * 1.85, Math.cos(a1) * 1.85, 4.4 + Math.sin(a1) * 1.85, 0.8, 0.08, 0.66, glow));
     }
-    for (const k of [-1.85, 1.85]) out.shine.push(stroke(w, y, k, 0.1, k, 4.4, 0.8, 0.08, 0.66, glow));
   }
 }
 

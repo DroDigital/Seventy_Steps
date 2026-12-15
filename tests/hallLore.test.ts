@@ -60,6 +60,15 @@ describe('each dungeon\'s own build and each boss hall\'s lore (round 108)', () 
     }
   });
 
+  it('keeps the Witch House and cold rooms free of luminous wall decorations', () => {
+    for (const id of ['witch_house', 'munoz_rooms']) {
+      const { d, r } = bossHalls.find(({ d }) => d.def.id === id)!;
+      expect(DUNGEON_LOOKS[id].frieze).toBe('none');
+      const parts = hallLore(d, r, kitOfRoom(d, r), [0.5, 0.5, 0.5], { x: 0, z: 0 }, []);
+      expect(parts.filter(p => p.kind === 'shine' || p.kind === 'glow').map(p => p.kind), id).toEqual([]);
+    }
+  });
+
   it('draws all of a hall inside its walls', () => {
     for (const { d, r } of bossHalls) {
       const kit = kitOfRoom(d, r);

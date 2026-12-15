@@ -94,6 +94,14 @@ export const LIGHT = {
 export const LANTERN = {
   color: [1, 0.82, 0.58] as Vec3,
   intensity: 2.1, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts)
+  indoors: { // The light cast under a dungeon roof (render/dungeonLantern.ts)
+    gain: 0.55, // share of outdoor brightness in an unlit passage
+    litGain: 0.28, // share where the room's own lamps light the way
+    fullLight: 0.65, // incident luma for the full reduction
+    neutral: 0.55, // how far the cast light moves toward grey at the same brightness
+    reach: 0.7, // share of the current range, including the lens and supernatural darkness
+    ease: 4, // per second, across thresholds and between pools of light
+  },
   range: 8.5, // metres: the light fades smoothly to nothing here (no hard edge) (round 58: 11)
   decay: 0.12, // inverse-square falloff, per m², so the pool is brightest at the player
   facing: 0.5, // weight of N·L: surfaces turned away keep 1 - facing of the light
@@ -256,6 +264,8 @@ export const CAMERA = {
 export const INPUT = {
   deadzone: 0.2, // gamepad sticks
   mouseSensitivity: 0.0025, // rad per pixel
+  lockGuardMoves: 3, // nonzero reports after a lock change, however long the mouse lay still
+  lockWarpPixels: 96, // a single jump of this size during those first reports is a probable cursor recenter
   lockSettleMs: 250, // milliseconds after the browser grants the mouse in which its movement is not read (round 60: the first movement reported with a fresh lock can be the cursor's jump to the middle, which turned the camera to another view)
   lockAskMs: 250, // milliseconds after the mouse is asked for, before it is granted, in which its movement is not read (round 91: a move reported between the ask and the grant, such as the cursor's warp to the middle, is no look; a refusal ends the wait at once, and with neither a grant nor a refusal the hand is read again once this has passed)
   stickLookSpeed: 3.2, // rad/s at full deflection
@@ -311,6 +321,7 @@ export const WORLD = {
 export const DUNGEON = {
   cell: 16, // metres per room cell (a wide hall is 3 × 3 cells)
   wall: 1, // thickness
+  relief: 0.18, // depth reserved on each wall face for posts, courses and timber braces
   height: 6, // walls rise this far above the higher floor
   door: 3.2, // doorway width...
   lintel: 3.4, // ...and height

@@ -1,7 +1,7 @@
 /**
  * A secret passage drawn and moved (round 61; systems/passages.ts says when it opens, render/passageShapes.ts has its shapes).
  * A doorway: a wall until the mind can see it; then its frame stands about the wall, its runes glowing faintly and an outline of the
- * door on the slab, which is the passage awake and shut; and as the investigator comes near the runes flare, the slab draws aside into
+ * door on the slab, which is the passage awake and shut; the runes wake and pulse as the investigator comes near (GLYPH_WAKE), flare, the slab draws aside into
  * the wall, grinding, and dust comes down from the edge it clears. A bridge: nothing, the gap, until the mind can see it; then, as the
  * investigator comes near, its slabs rise out of the dark across the gap one after another from the near brink, each flaring as it
  * is set and giving up a mote of light. The sound is a heavy stone door's (data/doorSounds.ts), made for the seconds the passage takes.
@@ -49,7 +49,7 @@ const coin = (tick: number): number => {
   return s - Math.floor(s);
 };
 
-const glowMaterial = (): THREE.ShaderMaterial => createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true });
+const glowMaterial = (wake = 1): THREE.ShaderMaterial => createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true, vertexSnap: false, wake }); // (2026-12-14: its glyphs wake as the investigator nears, and pulse: GLYPH_WAKE)
 const setGlow = (m: THREE.ShaderMaterial, v: number): void => void (m.uniforms.uEmissive.value = v);
 
 export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: HiddenPieceDef, fx: { audio: GameAudio; particles: Particles }): PassageView {
@@ -102,7 +102,7 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
 
   if (def.door) {
     const kit = doorKit(def);
-    const [wall, stoneMat, frameGlow, slabGlow] = [createWorldMaterial({ texture: 'stone', seed: 8, vertexColors: true }), createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true }), glowMaterial(), glowMaterial()];
+    const [wall, stoneMat, frameGlow, slabGlow] = [createWorldMaterial({ texture: 'stone', seed: 8, vertexColors: true }), createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true }), glowMaterial(), glowMaterial(0.6)];
     const frame = new THREE.Group();
     frame.add(new THREE.Mesh(kit.stone, stoneMat), new THREE.Mesh(kit.glow, frameGlow));
     const slab = new THREE.Group();
@@ -117,11 +117,13 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
         k += (l.open - k) * Math.min(1, dt * 18);
         if (Math.abs(l.open - k) < 0.002) k = l.open;
         frame.visible = gate !== undefined || flicker(now, l.shown) > 0; // a house's gate is always there to be seen (round 63)
-        const awake = gate !== undefined ? (l.shown ? 1 : 0.3 + 0.4 * answered()) : l.shown ? 1 : 0; // and the more of its acts are done, the brighter its runes burn
+        // Idle (a house's gate with none of its acts done) is quiet; each act done, or the passage seen, lights it to a level that reads.
+        const lit = l.shown ? 1 : gate !== undefined ? answered() : 0;
+        const seen = l.shown || gate !== undefined ? 1 : 0;
         const pulse = 0.5 + 0.5 * Math.sin(now * 1.7 + phase);
         const flare = k > 0 ? Math.sin(Math.PI * clamp01(k / 0.45)) : 0; // the runes flare as it wakes
-        setGlow(frameGlow, awake * (0.55 + 0.12 * pulse + 0.9 * flare + 0.2 * smooth(0.4, 0.8, k)));
-        setGlow(slabGlow, awake * (0.5 + 0.12 * pulse + 0.8 * flare) * (1 - smooth(0.7, 1, k)));
+        setGlow(frameGlow, seen * (0.12 + 0.43 * lit + 0.1 * lit * pulse + 0.9 * flare + 0.2 * smooth(0.4, 0.8, k)));
+        setGlow(slabGlow, seen * (0.1 + 0.4 * lit + 0.1 * lit * pulse + 0.8 * flare) * (1 - smooth(0.7, 1, k)));
         outline.visible = (l.shown || gate !== undefined) && k < 0.98; // the faint outline of a door on the wall: the passage awake and shut
         const moved = smooth(0.1, 1, k);
         const slide = moved * (kit.width + 0.45); // the slab goes into the wall
@@ -143,7 +145,7 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
   const rank = (i: number, sign: number): number => (sign > 0 ? kit.length - 1 - i : i); // formed from the brink the investigator came from
   let sign = 1;
   const segs = kit.map((s) => {
-    const [stoneMat, glowMat] = [createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true }), glowMaterial()];
+    const [stoneMat, glowMat] = [createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true }), glowMaterial(0)]; // (a bridge's edges show where to step: no wake)
     const mesh = new THREE.Group();
     mesh.add(new THREE.Mesh(s.stone, stoneMat), new THREE.Mesh(s.glow, glowMat));
     group.add(mesh);

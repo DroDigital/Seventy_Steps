@@ -8,6 +8,7 @@
 import type { V3 } from '../../core/geom';
 import { HEARTH, type HearthKind } from '../../data/lightSounds';
 import { AUDIO } from '../../data/tuning';
+import { lightDirection } from './hearthSpatial';
 import type { HeardLight } from './heardLights';
 
 export interface Voicing {
@@ -16,6 +17,7 @@ export interface Voicing {
   level: number; // 0..1 of the bus, before the flicker
   cutoff: number; // Hz
   pan: number;
+  direction: V3;
   flick: number; // the flame's flicker now (0 out .. 1.6)
 }
 
@@ -52,6 +54,7 @@ export function hearthPlan(heard: readonly HeardLight[], listener: V3, right: V3
       kind: h.kind,
       level: k.gain * law * (HEARTH.floor + (1 - HEARTH.floor) * (1 - hidden)) * (h.kind === 'lamp' ? lamps : 1),
       cutoff: HEARTH.dull + (k.cutoff - HEARTH.dull) * (1 - hidden) * (0.45 + 0.55 * (1 - h.d / k.range)),
+      direction: lightDirection(h, listener, right),
       pan: flat < 1e-3 ? 0 : (AUDIO.pan * (dx * right.x + dz * right.z)) / flat,
       flick: Math.min(1.6, Math.max(0, h.flicker)),
     };

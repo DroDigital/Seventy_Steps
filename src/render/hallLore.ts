@@ -14,6 +14,7 @@ import type { Dressed } from './dungeonDressing';
 import { hallRoof } from './hallRoof';
 import { hallWalls, type HallOut } from './hallWalls';
 import { worldUv } from './meshKit';
+import { isMoving } from './motion';
 import type { Rgb } from './palette';
 
 type Origin = { x: number; z: number };
@@ -37,7 +38,13 @@ export function hallLore(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rg
   const out: HallOut = { wall: [], wood: [], beam: [], trim: [], glow: [], cloth: [], shine: [], faint: [] };
   hallWalls(d, r, lore, c, open, avoid, out);
   hallRoof(r, lore, c, open, out, rng);
-  const group = (kind: Dressed['kind'], geos: THREE.BufferGeometry[], uv = 2): Dressed[] => (geos.length ? [{ kind, kit, geo: mergeGeometries(geos.map((g) => worldUv(finish(g), at, uv))) }] : []);
+  return dressGroups(out, kit, at);
+}
+
+/** A room's groups of geometry merged, each kind in its kit's texture; what moves of itself (render/motion.ts) in a mesh of its own. */
+export function dressGroups(out: HallOut, kit: DungeonKit, at: Origin): Dressed[] {
+  const group = (kind: Dressed['kind'], geos: THREE.BufferGeometry[], uv = 2): Dressed[] =>
+    [geos.filter((g) => !isMoving(g)), geos.filter(isMoving)].flatMap((gs) => (gs.length ? [{ kind, kit, geo: mergeGeometries(gs.map((g) => worldUv(finish(g), at, uv))) }] : []));
   return [
     ...group('wall', out.wall), ...group('wood', out.wood, 3), ...group('trim', out.trim), ...group('beam', out.beam, 4),
     ...group('glow', out.glow), ...group('cloth', out.cloth), ...group('shine', out.shine), ...group('faint', out.faint),

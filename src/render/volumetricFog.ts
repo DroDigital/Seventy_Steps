@@ -1,6 +1,6 @@
 /**
  * The volumetric fog's frame (playtest round 16; the march is shaders/fog.ts, in the post pass): the
- * lens, so each pixel's ray can be rebuilt from the scene's depth; where the investigator's ground
+ * lens matrices are set at draw time in pipeline.ts. This tracks where the investigator's ground
  * lies (the low mist pools there, eased as they climb or descend); and the mist of the place, the
  * region's or a dungeon room's (data/fogs.ts), turning from one to the next over a few seconds. A
  * failing mind thickens it, as it closes the far fog in; the Fog setting scales it (0: none). Round 80: it lives: it rises from ground
@@ -82,7 +82,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
     snap() {
       now = null;
     },
-    update(camera, time, f) {
+    update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
       const want = fogOf(f.region, f.enclosed, f.court);
@@ -92,10 +92,6 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const [wet, drive] = f.enclosed ? [0, 1] : [f.wet ?? wetness.value, mistDrive(f.gust ?? worldUniforms.uWind.value)]; // (a roof has no rain, nor wind)
       [dx, dz] = [dx + now.wind[0] * dt * drive, dz + now.wind[1] * dt * drive];
       const u = post.uniforms;
-      camera.updateMatrixWorld();
-      u.uProjInv.value.copy(camera.projectionMatrixInverse);
-      u.uCamWorld.value.copy(camera.matrixWorld);
-      u.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
       const gain = descentGain(f.descent);
       const thick = thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 1.1 * (f.wood ?? 0)), wet) * gain; // a failing mind thickens it, and a wood, and rain (round 80), and the Stairs of Slumber (round 105; 120: from their head)
       u.uFogLantern.value = FOG.lantern / gain ** SLUMBER.mist.lantern; // (round 123: the stairs' thick mist is dark, not lit over the whole picture by the lantern)
@@ -104,13 +100,13 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFog.value.set(now.density * thick, now.height + SLUMBER.mist.height * rise, ground - 0.3, now.patchy * (1 - SLUMBER.mist.patchy * rise));
       MIST.thickness = f.enclosed ? 0 : now.density * thick;
       u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, f.enclosed ? 0 : LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
-      u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof)); // (round 58: under a roof the mist is no longer the realm's own at every hour; in the open air it is, as before)
+      u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof));
       u.uFogDrift.value.set(dx, dz, time);
     },
   };
 }
 
-/** The share of the mist's own light that survives a night laid `dark` deep (0: all of it): down to NIGHT_DARK.fog of it in the deepest, under a roof, and NIGHT_DARK.openFog (all of it) in the open air; `roof`, how far under a roof the mist is (a share, eased as the mist is, so a threshold is crossed over a moment, not a frame). */
+/** The share of the mist's own light that survives a night laid `dark` deep (0: all of it): down to NIGHT_DARK.fog of it in the deepest, under a roof, and NIGHT_DARK.openFog in the open air; `roof`, how far under a roof the mist is (a share, eased as the mist is, so a threshold is crossed over a moment, not a frame). */
 export const mistTone = (dark: number, roof: number | boolean = 0): number => 1 - Math.min(1, Math.max(0, dark)) * (1 - mix(NIGHT_DARK.openFog, NIGHT_DARK.fog, Math.min(1, Math.max(0, Number(roof)))));
 
 /** How thick the mist is about the investigator now (the density at the ground, as drawn: round 35, for what looks out of it). */

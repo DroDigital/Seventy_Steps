@@ -15,7 +15,8 @@ describe('the dressing of the dungeons (round 30)', () => {
       const [a, b] = [solid(d), solid(d)];
       expect(a.map((p) => `${p.kind}${p.geo.getAttribute('position').count}`), d.layout.def.id).toEqual(b.map((p) => `${p.kind}${p.geo.getAttribute('position').count}`));
       for (const p of a) {
-        for (const v of p.geo.getAttribute('position').array) expect(Number.isFinite(v)).toBe(true);
+        // (one expect for a piece's every number, not one for each: 2026-12-14, the round's rooms hold millions of them and an expect each took minutes)
+        expect(Array.from(p.geo.getAttribute('position').array).every(Number.isFinite), `${d.layout.def.id} ${p.kind}`).toBe(true);
         expect(p.geo.getAttribute('color'), `${d.layout.def.id} ${p.kind}`).toBeDefined();
         expect(p.geo.getAttribute('uv'), `${d.layout.def.id} ${p.kind}`).toBeDefined();
       }
