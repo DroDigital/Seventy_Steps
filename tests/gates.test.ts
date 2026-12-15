@@ -125,7 +125,7 @@ describe('the doors and the fog of the dungeons (round 27)', () => {
     expect(wantOpen({ ajar: false, touched: false }, 30, 4, false)).toBe(0);
   });
 
-  it('swings plank doors away, draws drapes, sinks or slides slabs', () => {
+  it('swings plank doors away, sinks or slides slabs, and leaves a drape to its cloth', () => {
     const p = plan.doors.find((x) => x.look.kind === 'plank')!;
     expect(pose(p.look, 1, 1, 3.4, 3.2, 0).left.y).toBeGreaterThan(1);
     expect(pose(p.look, 1, -1, 3.4, 3.2, 0).left.y).toBeLessThan(-1);
@@ -135,7 +135,7 @@ describe('the doors and the fog of the dungeons (round 27)', () => {
     const slide = plan.doors.find((x) => x.look.slide)!;
     expect(pose(slide.look, 1, 1, 3.4, 3.2, 0).slide).toBeGreaterThan(3.2);
     const drape = plan.doors.find((x) => x.look.kind === 'curtain')!;
-    expect(pose(drape.look, 1, 1, 3.4, 3.2, 0).scaleX).toBeLessThan(0.2);
+    expect(pose(drape.look, 1, 1, 3.4, 3.2, 0).scaleX).toBe(1); // (2026-12-15: pushed aside by a body, render/curtainCloth.ts)
   });
 
   it('a wall shows near and thins to nothing far, and is measured to its middle', () => {
