@@ -7,6 +7,8 @@
 
 import { fbm as noise2 } from '../../core/noise';
 import type { PanelRect, Skin } from '../menuSkin';
+import { reducedMotion } from '../menuFx';
+import { drawOffering } from './offering';
 import { easeOut, lerp, rng, say, smooth } from './skinKit';
 
 /** Bakes a smoke plume with a smooth radial falloff. The opening uses the earlier, softer plume texture. */
@@ -159,6 +161,7 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
           const cx = smoothRect.x + smoothRect.w / 2;
           const cy = smoothRect.y + smoothRect.h / 2;
           const veilAlpha = smooth(0, 0.55, open);
+          const swell = Math.sin(Math.min(1, pulse) * Math.PI); // the crown's swell: up as the offering gathers, down as it fades
 
           // 1. Organic atmospheric ground & elliptical obsidian veils (smoothly crossfaded between full & centered)
           if (fullBlend > 0.004) {
@@ -171,7 +174,7 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
             // Centered Sanctuary / Sub-menu: lush soft elliptical shadow + crown glow
             g.globalAlpha = veilAlpha * (1 - fullBlend);
             ellipseGlow(g, cx, cy, smoothRect.w * 0.76 + 90, smoothRect.h * 0.72 + 85, [[0, 'rgba(6,5,10,0.86)'], [0.52, 'rgba(6,5,11,0.72)'], [0.78, 'rgba(7,6,12,0.34)'], [1, 'rgba(7,6,12,0)']]);
-            ellipseGlow(g, cx, smoothRect.y + 44, smoothRect.w * 0.56, 170, [[0, `rgba(154,132,208,${0.14 + pulse * 0.16})`], [0.55, `rgba(110,94,158,${0.05 + pulse * 0.06})`], [1, 'rgba(0,0,0,0)']]);
+            ellipseGlow(g, cx, smoothRect.y + 44, smoothRect.w * 0.56, 170, [[0, `rgba(154,132,208,${0.14 + swell * 0.1})`], [0.55, `rgba(110,94,158,${0.05 + swell * 0.04})`], [1, 'rgba(0,0,0,0)']]);
           }
 
           // 2. Layered volumetric fBm smoke plumes drifting and curling across the full viewport
@@ -190,7 +193,7 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
             }
             const drawW = span * w.scale * lerp(1.22, 1.0 - stir * 0.06, roll);
             const drawH = drawW * w.aspect;
-            const al = w.alpha * roll * (1 + stir * 0.24 + pulse * 0.26);
+            const al = w.alpha * roll * (1 + stir * 0.24 + swell * 0.12);
             g.save();
             g.globalAlpha = Math.min(0.42, al);
             g.translate(x, y);
@@ -199,18 +202,13 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
             g.restore();
           }
 
-          // 3. Soft expanding gossamer veil ring on ritual pulse (level-up, reinforcement, rest)
+          // 3. The offering taken (a level, a stone, a rite, a rest): the veil's motes drawn to the crown, the Elder Sign kindled there
           if (!isIntro && pulse > 0.01) {
-            const prog = 1 - pulse;
-            const ringR = lerp(42, Math.hypot(smoothRect.w, smoothRect.h) * 0.55, easeOut(prog));
-            g.save();
-            g.globalAlpha = pulse * 0.34;
-            g.strokeStyle = 'rgba(190,168,236,1)';
-            g.lineWidth = 1.25;
-            g.beginPath();
-            g.arc(cx, cy, ringR, 0, Math.PI * 2);
-            g.stroke();
-            g.restore();
+            const crown = panel?.crown;
+            const [ox, oy] = crown ? [smoothRect.x + crown.x, smoothRect.y + crown.y] : [cx, smoothRect.y + 60];
+            g.globalAlpha = roll; // it comes and goes with the veil: kindled as the mist opens, gone with it if the menu closes on it
+            drawOffering(g, ox, oy, smoothRect.w, 1 - pulse, reducedMotion(), crown?.unit ?? 1.07);
+            g.globalAlpha = 1;
           }
 
           // 4. Rising atmospheric silver-violet & candlelight motes across the veil (soft halo + core)
@@ -220,9 +218,9 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
             const y = yFrac * vh;
             const edge = Math.sin(yFrac * Math.PI);
             const twinkle = 0.4 + 0.6 * Math.sin(ms * 0.002 + m.phase);
-            const alpha = edge * twinkle * ((isIntro ? 0.36 : 0.38) + pulse * 0.38) * roll;
+            const alpha = edge * twinkle * ((isIntro ? 0.36 : 0.38) + swell * 0.16) * roll;
             if (alpha < 0.02) continue;
-            const r = m.size * (1 + pulse * 0.3);
+            const r = m.size * (1 + swell * 0.15);
             g.fillStyle = m.gold ? '#dec68c' : '#bca6eb';
             if (!isIntro && r > 1.25) {
               g.globalAlpha = alpha * 0.22;

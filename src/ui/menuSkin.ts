@@ -14,6 +14,18 @@ export interface PanelRect {
   w: number;
   h: number;
   full?: boolean;
+  /** The Elder Sign of the panel's astrolabe, if it has one, from the panel's corner: its centre and the pixels to one unit of its drawing (elderAstrolabeSvg's frame is 112 units across). */
+  crown?: { x: number; y: number; unit: number };
+}
+
+/** Where the panel's astrolabe stands within it (offsets, so the layer's scale does not enter), or undefined. */
+function crownOf(panel: HTMLElement): PanelRect['crown'] {
+  const svg = panel.querySelector?.<SVGSVGElement>('.sanctuary-astrolabe svg');
+  const box = svg?.parentElement;
+  if (!svg || !box || box.offsetParent !== panel) return undefined;
+  const size = Number(svg.getAttribute('width')) || 0;
+  if (!size) return undefined;
+  return { x: box.offsetLeft - panel.scrollLeft + box.offsetWidth / 2, y: box.offsetTop - panel.scrollTop + size / 2, unit: size / 112 }; // as it stands on screen, the panel scrolled
 }
 
 export interface SkinArt {
@@ -44,7 +56,7 @@ const CLOSE_MS = 520; // how long the mist takes to roll away and the words to d
 const STIR_MS = 320; // how long a surge is held at its height when it is not told to hold longer
 const STIR_RISE = 0.14; // seconds (time constant) it takes to swell
 const STIR_FALL = 0.3; // and to settle
-const PULSE_MS = 720; // duration of a ritual shimmer wave on level-up, reinforcement, or attunement
+const PULSE_MS = 1650; // an offering taken at an Elder Sign (a level, reinforcement, attunement, a rest): skins/offering's OFFERING_MS
 
 export interface Attached {
   /** The screen opens: the skin plays its opening. */
@@ -84,6 +96,15 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
   let rect: PanelRect = { x: 0, y: 0, w: 0, h: 0 };
   let [closeAt, closed] = [-1, null as (() => void) | null];
 
+  let kindled: Element | null = null; // the astrolabe drawing the offering has brightened: a page drawn anew brings another, joined where the offering has got to
+  const kindleAstrolabe = (age: number): void => {
+    const svg = panel.querySelector?.('.sanctuary-astrolabe svg');
+    if (!svg || svg === kindled || typeof svg.animate !== 'function') return;
+    kindled = svg;
+    // a filter on the drawing itself, so its box's resting opacity (menuParts' CSS) and bring()'s fade on that box are left alone
+    svg.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 3px rgba(222,198,140,.5))', offset: 0.42 }, { filter: 'brightness(1)' }], { duration: PULSE_MS, delay: -age, easing: 'ease-in-out' });
+  };
+
   const stopLoop = (): void => {
     clearTimeout(timer);
     timer = 0;
@@ -107,6 +128,10 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
     const stir = stirLevel * stirLevel * (3 - 2 * stirLevel);
     const pulseAge = now - pulseAt;
     const pulse = pulseAge >= 0 && pulseAge < PULSE_MS ? 1 - pulseAge / PULSE_MS : 0;
+    if (pulse > 0) {
+      rect.crown = crownOf(panel); // looked for while an offering plays: the page may have been drawn anew under it
+      kindleAstrolabe(pulseAge);
+    }
     art.draw(ctx, ms, open, stir, pulse, rect);
     art.words(panel, open, baseTransform());
     if (closeAt >= 0 && open <= 0) {
@@ -176,7 +201,7 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
       stirUntil = Math.max(stirUntil, performance.now() + holdMs);
     },
     pulse() {
-      pulseAt = performance.now();
+      [pulseAt, kindled] = [performance.now(), null]; // a new offering kindles the drawing afresh, the same page or not
       stirUntil = Math.max(stirUntil, pulseAt + 260);
     },
     fit,
