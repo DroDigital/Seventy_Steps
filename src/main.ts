@@ -218,6 +218,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const lights = createWorldLights(() => game.world); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
   const world = opts.arena ? null : createWorldScene(lights);
   const scene = world?.scene ?? createArenaScene();
+  let debris: { update(time: number): void } | undefined;
+  // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
+  if (world) void import('./render/debris').then(({ createDebris }) => {
+    debris = createDebris(world, game);
+  }).catch((err) => console.warn('Debris unavailable', err));
   scene.add(lights.halos);
   scene.add(lights.flames);
   const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
@@ -448,6 +453,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         shadows.update(alpha);
         pipeSmoke.update(camera, time, views.smokers);
         swingTrails.update(views.swingEdge, time);
+        debris?.update(time);
         particles.update(time, camera);
         fxController.update(state, camera.position, time);
         if (fallen !== null) state.sanity = fallen; // drawn, not saved; the cap is applied in computeFx

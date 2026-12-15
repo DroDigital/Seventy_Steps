@@ -9,6 +9,7 @@
 
 import { FOG_GLSL } from './fog';
 import { CONTACT_GLSL } from './contact';
+import { INDIRECT_GLSL } from './indirect';
 import { LIGHTING_GLSL } from './lighting';
 import { WET_REFLECT_GLSL } from './wetReflect';
 import { TONE_GLSL } from './tone';
@@ -54,6 +55,7 @@ ${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
 ${CONTACT_GLSL}
+${INDIRECT_GLSL}
 ${WET_REFLECT_GLSL}
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -254,16 +256,26 @@ void main() {
     b = isolate(b, share);
     e = isolate(e, share);
   }
-  // Interleaved gradient noise decouples outdoor ray samples from the
-  // palette's 4x4 grid. No frame seed, so a still camera stays stable.
+  // Reconstruct the receiver once. All four surface effects use the same side of a depth edge.
+  float jitter = bayer4(cell) + 0.5;
+  float depth = texture(tDepth, uv).r;
+  vec3 p = contactView(uv, depth);
+  // Keep outdoor mist independent of the palette's dither and stable between frames.
   float fogJitter = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
-  vec4 fog = fogAlong(uv, uFogAir.w > 0.0 ? fogJitter : bayer4(cell) + 0.5);
-  float crease = mix(contactAo(uv, bayer4(cell) + 0.5), 1.0, person ? 0.6 : 0.0); // the corners of the world take less light (round 39); a person only a little less
-  if (!person) crease *= contactShadow(uv, bayer4(cell) + 0.5); // and what stands a hand's breadth between a point and the moon or the lantern shades it (round 113; a body is shaded by its own light: shaders/bodyLight.ts)
-  vec3 lit = vec3(a.r, b.g, e.b) * crease;
-  if (!person && centre.a < 0.995) { // wet ground: what stands over it, mirrored (round 113: shaders/wetReflect.ts)
-    vec4 mirrored = wetReflect(uv, (1.0 - centre.a) / 0.08, bayer4(cell) + 0.5);
-    lit = mix(lit, mirrored.rgb, mirrored.a);
+  vec4 fog = fogAlong(p, uFogAir.w > 0.0 ? fogJitter : jitter);
+  vec3 lit = vec3(a.r, b.g, e.b);
+  bool wet = !person && centre.a < 0.995 && uWetMirror.x > 0.0;
+  if (depth < 0.99999 && (wet || -p.z < max(uAo.z, uContact.w))) {
+    vec3 n = contactNormal(uv, p);
+    vec4 indirect = indirectLight(uv, p, n, jitter, person);
+    float crease = indirect.a;
+    if (!person) crease *= contactShadow(p, n, jitter);
+    lit *= crease;
+    lit += indirect.rgb * (0.32 + min(b, vec3(0.5))) * (1.0 - b);
+    if (wet) {
+      vec4 mirrored = wetReflect(p, n, (1.0 - centre.a) / 0.08, jitter);
+      lit = mix(lit, mirrored.rgb, mirrored.a);
+    }
   }
   lit += bloomAt(uv); // and what shines spills over what is about it
   vec3 col = pow(plunge(stone(faint(hurt(lit * fog.a + fog.rgb, uv), uv), uv), uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));

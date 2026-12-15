@@ -38,15 +38,15 @@ describe("the lantern's shafts in the mist (round 116)", () => {
   });
 
   it('the post pass holds no more uniform vectors and samplers than every WebGL2 device gives a fragment shader (224 and 16)', () => {
-    const slots: Record<string, number> = { float: 1, int: 1, bool: 1, vec2: 1, vec3: 1, vec4: 1, ivec2: 1, mat3: 3, mat4: 4, sampler2D: 0 };
+    const slots: Record<string, number> = { float: 1, int: 1, bool: 1, vec2: 1, vec3: 1, vec4: 1, ivec2: 1, mat3: 3, mat4: 4, sampler2D: 0, sampler2DShadow: 0, sampler3D: 0 };
     const palette = Math.max(...Object.values(LOOKS).map((l) => buildRealmPalette(l).length));
     let [vectors, samplers] = [0, 0];
-    for (const m of POST_FRAG.matchAll(/uniform\s+(\w+)\s+(\w+)(\[(\w+)\])?\s*;/g)) {
+    for (const m of POST_FRAG.matchAll(/uniform\s+(?:(?:lowp|mediump|highp)\s+)?(\w+)\s+(\w+)(\[(\w+)\])?\s*;/g)) {
       const size = m[4] === undefined ? 1 : m[4] === 'PALETTE_SIZE' ? palette : Number(m[4]);
       expect(slots[m[1]], `${m[1]} ${m[2]}`).toBeDefined();
       expect(Number.isFinite(size), m[2]).toBe(true);
       vectors += slots[m[1]] * size;
-      if (m[1] === 'sampler2D') samplers += size;
+      if (m[1].startsWith('sampler')) samplers += size;
     }
     expect(vectors).toBeGreaterThan(150); // (the count found what is there)
     expect(vectors).toBeLessThanOrEqual(224);

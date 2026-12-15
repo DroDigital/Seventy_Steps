@@ -10,10 +10,24 @@ import { ANOMALY, ANOMALY_HUES } from './palette';
 import { LAMP_SLOTS, WORLD_FRAG, WORLD_VERT } from './shaders/world';
 import { generateTexture, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
 import { generateFoliage } from './textureFoliage';
+import { packHeight, RELIEF } from './relief';
 import { trample } from './trample';
 import { wetness } from './wetness';
 
 const v3 = (c: Vec3): THREE.Vector3 => new THREE.Vector3(c[0], c[1], c[2]);
+
+// Each linear tap filters four depth comparisons, never the blocker depths themselves.
+export function comparisonMap(size: number): THREE.DepthTexture {
+  const map = new THREE.DepthTexture(size, size);
+  map.compareFunction = THREE.LessEqualCompare;
+  map.minFilter = map.magFilter = THREE.LinearFilter;
+  return map;
+}
+
+// WebGL validates comparison samplers even when shadowing is off. The bestiary
+// uses world materials without a shadow pass and the game can start under a roof.
+export const blankMoonMap = comparisonMap(1);
+blankMoonMap.needsUpdate = true;
 
 /** Shared by every world material (same uniform objects), so one update reaches them all. */
 export const worldUniforms = {
@@ -92,10 +106,10 @@ export const worldUniforms = {
   uWindDir: { value: new THREE.Vector2(0.89, 0.45) }, // round 125: where it blows to, the realm's own (render/windField.ts)
   uDamp: { value: 0 }, // round 113: a drowned hall's wet floor (render/wetSheen.ts)
   uWet: wetness, // how soaked the ground is: 0 dry, 1 after hard rain (shaders/world.ts; weather.ts eases it; round 34)
-  uShadowMap: { value: null as THREE.Texture | null }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)
+  uShadowMap: { value: blankMoonMap }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)
   uShadowMat: { value: new THREE.Matrix4() },
   uShadow: { value: new THREE.Vector4() },
-  uShadowFarMap: { value: null as THREE.Texture | null }, // the far map over a wider ground (round 113)
+  uShadowFarMap: { value: blankMoonMap }, // the far map over a wider ground (round 113)
   uShadowFarMat: { value: new THREE.Matrix4() },
   uShadowFar: { value: new THREE.Vector4() },
   uLShadowMap: { value: null as THREE.Texture | null }, // the lantern's depth map, how it is looked through, and its numbers (lanternShadow.ts; round 34)
@@ -186,7 +200,9 @@ export function createTexture(kind: TextureKind, seed: number, detail = true): T
   const key = `${kind}:${seed}${detail ? '' : ':plain'}`;
   const cached = textures.get(key);
   if (cached) return cached;
-  const tex = new THREE.DataTexture(generateTexture(kind, seed, detail), TEXTURE_SIZE, TEXTURE_SIZE);
+  const pixels = generateTexture(kind, seed, detail);
+  packHeight(pixels, kind);
+  const tex = new THREE.DataTexture(pixels, TEXTURE_SIZE, TEXTURE_SIZE);
   tex.name = key; // the glitch hunts name what they find by it
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestMipmapNearestFilter;
@@ -225,10 +241,14 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   // retain the unpatterned version, while other uses take its soft relief.
   const neutralCloth = !!o.neutralCloth || !!o.surface || !!o.emissive || !!o.panes || (o.opacity ?? 1) < 1;
   const map = (kind: TextureKind): THREE.DataTexture => createTexture(kind, o.seed ?? 1, kind !== 'cloth' || !neutralCloth);
+  const solid = !o.foliage && !o.figure && !o.character && !o.surface && !o.panes && !o.emissive && !o.eldritch && (o.opacity ?? 1) >= 1;
+  const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
+  const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
       ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
+      uRelief: { value: new THREE.Vector2(relief, roadRelief) },
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
       uMap2: { value: map(o.texture2 ?? o.texture) },
       uHasMap2: { value: o.texture2 ? 1 : 0 },

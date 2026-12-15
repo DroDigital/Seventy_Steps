@@ -49,7 +49,7 @@ export function createSpace(ctx: AtmAudioContext): AtmAudioPart {
           bus.set(spaceOf(input), wet);
         }
       }
-      hearth.update(g.overworld ? HEARD_LIGHTS : NONE, ctx.listener, ctx.right, open, paused, g.overworld ? Math.min(1, darkOf(phaseOf(seconds)) * 2) : 0); // (the street lamps hiss as the dusk shows them)
+      hearth.update(g.overworld ? HEARD_LIGHTS : NONE, ctx.listener, ctx.right, open, paused, g.overworld ? Math.min(1, darkOf(phaseOf(seconds)) * 2) : 0, on); // (the street lamps hiss as the dusk shows them)
     },
   };
 }

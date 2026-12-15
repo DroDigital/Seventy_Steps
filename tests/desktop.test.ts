@@ -34,6 +34,8 @@ describe('the desktop shell serves the built game (playtest round 11)', () => {
     const index = await serveFrom('.')(get('/'));
     const csp = index.headers.get('content-security-policy') ?? '';
     expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("connect-src 'self'");
     expect(csp).not.toContain('http://');

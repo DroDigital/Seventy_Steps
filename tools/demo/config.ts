@@ -10,6 +10,7 @@
  */
 
 import type { BuildEnvironmentOptions, UserConfig } from 'vite';
+import wasm from 'vite-plugin-wasm';
 import type { PruneRule } from './prune.ts';
 import { figureAssets } from './assets.ts';
 import { demoStrip, editionMarker } from './vitePlugin.ts';
@@ -29,7 +30,8 @@ export function viteConfig(mode: string, version: string, rules?: readonly Prune
   const people = figureAssets(process.cwd(), demo);
   return {
     define: { __FIGURE_ASSETS__: JSON.stringify(people), __APP_VERSION__: JSON.stringify(version), __DEMO__: JSON.stringify(demo) },
-    plugins: [editionMarker(demo), ...(demo ? [demoStrip(rules)] : [])],
+    optimizeDeps: { exclude: ['@dimforge/rapier3d'] }, // leave the WASM import for the plugin
+    plugins: [wasm(), editionMarker(demo), ...(demo ? [demoStrip(rules)] : [])],
     ...(demo ? { build: DEMO_BUILD } : {}),
   };
 }

@@ -1,43 +1,56 @@
-/**
- * Wet ground mirrors what stands over it (round 113), a chunk of the post pass: the world shader tells how much of a mirror a pixel is
- * in its alpha (0.92..1: rain-soaked ground and its puddles, a drowned hall's floor; shaders/world.ts `shine`). From such a pixel the
- * view's ray is turned about the ground's up, rippled a little by the rain, and followed over the scene's depth; where it meets what is
- * drawn, that colour is laid over the ground by the angle it is seen at. Nothing found (the sky, off the picture): nothing is laid.
- * Needs, before it: tScene, tDepth, uProjInv, uCamWorld, uRes, uTime and uWet's ripple, and CONTACT_GLSL's uProj, uView and contactView.
- */
-
+/** Wet-ground SSR. Alpha 0.92..1 carries reflectivity through the world pass. Work in
+ * view metres, refine the first depth crossing and fade unreliable hits into the base material. */
 export const WET_REFLECT_GLSL = /* glsl */ `
-uniform vec4 uWetMirror; // how strongly it mirrors, metres the ray is followed, how deep a thing is taken to be, how much the rain ripples it
+uniform vec4 uWetMirror; // strength, reach, thickness, rain ripple
 
-// The colour wet ground at uv mirrors and how much of it shows (a), given how much of a mirror it is.
-vec4 wetReflect(vec2 uv, float shine, float jitter) {
+// Signed distance behind the visible surface. Sky counts as open space.
+float reflectedDepth(vec3 q, out vec2 s) {
+  vec4 c = uProj * vec4(q, 1.0);
+  s = c.xy / max(c.w, 0.0001) * 0.5 + 0.5;
+  float d = texture(tDepth, s).r;
+  return d >= 0.99999 ? -1e4 : contactView(s, d).z - q.z;
+}
+
+vec4 wetReflect(vec3 p, vec3 face, float shine, float jitter) {
   if (uWetMirror.x <= 0.0 || shine <= 0.01) return vec4(0.0);
-  float d = texture(tDepth, uv).x;
-  if (d >= 0.9999) return vec4(0.0);
-  vec3 p = contactView(uv, d);
   vec3 wp = (uCamWorld * vec4(p, 1.0)).xyz;
   vec2 rip = vec2(sin(wp.x * 7.0 + uTime * 5.0) + sin(wp.z * 9.0 - uTime * 4.0), cos(wp.z * 6.0 + uTime * 4.5) + cos(wp.x * 8.0 - uTime * 3.5));
-  vec3 up = normalize(vec3(rip.x * uWetMirror.w, 1.0, rip.y * uWetMirror.w));
-  vec3 n = normalize(mat3(uView) * up);
+  vec3 up = mat3(uView) * vec3(0.0, 1.0, 0.0);
+  // A discontinuity at the edge of a puddle must not tip the reflection onto its side.
+  vec3 normal = mix(up, face, smoothstep(0.78, 0.98, dot(face, up)));
+  vec3 n = normalize(normal + mat3(uView) * vec3(rip.x, 0.0, rip.y) * uWetMirror.w);
   vec3 v = normalize(p);
+  float cosV = clamp(dot(-v, n), 0.0, 1.0);
+  if (cosV <= 0.01) return vec4(0.0);
   vec3 r = reflect(v, n);
-  float fres = 0.15 + 0.85 * pow(1.0 - max(dot(-v, n), 0.0), 4.0);
-  float stride = uWetMirror.y / 14.0;
-  float t = stride * (0.5 + jitter);
-  for (int i = 0; i < 14; i++) {
-    vec3 q = p + r * t;
-    vec4 c = uProj * vec4(q, 1.0);
-    if (c.w <= 0.0) break;
-    vec2 s = c.xy / c.w * 0.5 + 0.5;
-    if (s.x <= 0.0 || s.x >= 1.0 || s.y <= 0.0 || s.y >= 1.0) break;
-    float ds = texture(tDepth, s).x;
-    float behind = -q.z + contactView(s, ds).z;
-    if (ds < 0.9999 && behind > 0.0 && behind < uWetMirror.z + 0.04 * t) {
-      vec2 edge = smoothstep(vec2(0.0), vec2(0.08), s) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - s);
-      float fade = edge.x * edge.y * (1.0 - float(i) / 14.0);
-      return vec4(toneMap(texture(tScene, s).rgb), uWetMirror.x * shine * fres * fade);
+  float fres = 0.15 + 0.85 * pow(1.0 - cosV, 4.0);
+  p += n * (0.025 - 0.002 * p.z);
+  float lo = 0.0;
+  for (int i = 1; i <= 18; i++) {
+    float f = min((float(i) - 0.5 + jitter) / 17.5, 1.0);
+    float hi = uWetMirror.y * f * f;
+    vec3 q = p + r * hi;
+    if (q.z >= -0.05) break;
+    vec2 s;
+    float gap = reflectedDepth(q, s);
+    if (any(lessThanEqual(s, vec2(0.0))) || any(greaterThanEqual(s, vec2(1.0)))) break;
+    if (gap < 0.0) {
+      lo = hi;
+      continue;
     }
-    t += stride * (1.0 + 0.15 * float(i));
+    // A long step can overrun a thin post. Bisect before testing the thickness,
+    // keeping the UV and depth on the occluded side of the bracket.
+    for (int j = 0; j < 5; j++) {
+      float mid = 0.5 * (hi + lo);
+      vec2 m;
+      float delta = reflectedDepth(p + r * mid, m);
+      if (delta < 0.0) lo = mid;
+      else { hi = mid; s = m; gap = delta; }
+    }
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.08), min(s, 1.0 - s));
+    float fade = edge.x * edge.y * (1.0 - smoothstep(0.45, 1.0, hi / uWetMirror.y));
+    fade *= smoothstep(0.02, 0.14, hi) * (1.0 - smoothstep(0.2 * uWetMirror.z, uWetMirror.z, gap));
+    return vec4(toneMap(texture(tScene, s).rgb), uWetMirror.x * clamp(shine, 0.0, 1.0) * fres * fade);
   }
   return vec4(0.0);
 }
