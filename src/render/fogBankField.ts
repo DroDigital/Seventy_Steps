@@ -8,13 +8,14 @@
 import { MIST_SIZE, mistValues } from './mistNoise';
 import { FORMATION } from '../data/fogBanks';
 
-/** What the shader is given: uBank, uDeck, uBankDrift, the low mist's ground (uFog.z) and its clock (uFogDrift.z). */
+/** What the shader is given: uBank, uDeck, uBankDrift, the low mist's ground (uFog.z), its drift (uFogDrift.xy, which the billows ride) and its clock (uFogDrift.z). */
 export interface BankField {
   bank: readonly [density: number, top: number, level: number, inverseSpan: number];
   deck: readonly [density: number, base: number, depth: number, level: number];
   drift: readonly [x: number, z: number, time: number];
   ground: number;
   clock: number;
+  rolls?: readonly [x: number, z: number]; // how far the billows have travelled: the low mist's drift times FORMATION.drift, the banks' own share of the wind (none: at rest)
 }
 
 const smooth = (a: number, b: number, x: number): number => {
@@ -52,7 +53,8 @@ export function formationAt(f: BankField, x: number, y: number, z: number): numb
   const warp0 = mistNoiseAt(s0 * 0.5, s1 * 0.5, time) - 0.5;
   const warp1 = mistNoiseAt(s1 * 0.5 + 5.3, s0 * 0.5 + 5.3, time + 3.7) - 0.5;
   const [w0, w1] = [s0 + warp0 * 1.7, s1 + warp1 * 1.7];
-  const billow = mistNoiseAt(wx * 0.09 + warp0 * 2, up * 0.11 - f.clock * FORMATION.rise, wz * 0.09 + warp1 * 2);
+  const [rx, rz] = [x - (f.rolls?.[0] ?? 0), z - (f.rolls?.[1] ?? 0)];
+  const billow = mistNoiseAt(rx * 0.09 + warp0 * 2, up * 0.11 - f.clock * FORMATION.rise, rz * 0.09 + warp1 * 2);
   let d = 0;
   if (bd > 0) {
     const cover = mistNoiseAt(w0, w1, time * 1.5 + 11);
