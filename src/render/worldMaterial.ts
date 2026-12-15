@@ -126,6 +126,7 @@ export interface WorldMaterialOptions {
   uvScale?: readonly [number, number];
   uvScroll?: readonly [number, number]; // texture units per second (water)
   emissive?: number; // 0 = vertex-lit, 1 = fully self-lit
+  wake?: number; // 2026-12-14: carved glyphs that wake as the investigator nears and pulse (data/fxTuning GLYPH_WAKE): the strength of their own light
   opacity?: number; // transparent lamp glass; defaults to an opaque surface
   vertexColors?: boolean;
   figure?: boolean;
@@ -254,13 +255,14 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uGloss: { value: new THREE.Vector3(...glossOf(o)) },
       uGrime: { value: new THREE.Vector2(...grimeOf(o)) },
       uRoad: { value: new THREE.Vector4(...(o.roadWear ?? [0, 0, 0, 0])) },
+      uWakeGlow: { value: o.wake ?? 0 },
       uNearOn: { value: o.nearFade && !o.character && (o.opacity ?? 1) >= 1 && !o.surface ? 1 : 0 },
     },
     vertexShader: WORLD_VERT,
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
   });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {
@@ -270,6 +272,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     });
   }
+  if (o.wake) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); // (an inscription lies flat on the stone it is cut in, drawn nearer than it is: render/inscribe.ts)
   material.userData.emissive = o.emissive ?? 0;
   return material;
 }

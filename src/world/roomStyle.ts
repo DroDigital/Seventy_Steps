@@ -3,7 +3,7 @@
  * repeats the same inlay ring and the same box shape, and boss halls are the plainest rooms"). A hall
  * had four pillars or a ring of eight and a bare floor, wherever it was. Now each hall is one of a few
  * plans (pillars in pairs, in two rows down a nave, in a square; a cross-shaped room, its corners
- * filled in), its floor carpeted, banded, framed, chequered or inlaid with nested squares, and a
+ * filled in), its floor carpeted, banded, framed, mended in flags of another stone or inlaid with nested squares, and a
  * boss's hall always has its emblem under the boss (rings about a heart, a carpet to it). Which plan a
  * room has follows from its dungeon's name and the room's place in it, so no two halls of a dungeon
  * are alike in turn. Pure: no Three.js; dungeonParts.ts builds the pieces, render/siteMeshes.ts draws them.
@@ -16,7 +16,7 @@ import { kitOfRoom, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { DIRS } from './worldMap';
 
 export type Pillars = 'none' | 'four' | 'pairs' | 'colonnade' | 'ring' | 'five' | 'six' | 'seven';
-export type Floor = 'plain' | 'runner' | 'frame' | 'cross' | 'chequer' | 'nested' | 'rings' | 'squares' | 'quincunx' | 'bands' | 'libraryCrest' | 'libraryRunner';
+export type Floor = 'plain' | 'runner' | 'frame' | 'cross' | 'mended' | 'nested' | 'rings' | 'squares' | 'quincunx' | 'bands' | 'libraryCrest' | 'libraryRunner';
 
 export interface RoomStyle {
   pillars: Pillars;
@@ -46,7 +46,7 @@ const SMALL: readonly RoomStyle[] = [
   style('none', 'cross', 3.5),
   style('colonnade', 'runner'),
   style('pairs', 'frame', 0, true),
-  style('four', 'chequer'),
+  style('four', 'mended'),
   style('none', 'nested', 0, true),
   style('pairs', 'runner'),
   style('colonnade', 'plain', 0, true),
@@ -217,9 +217,34 @@ export function inlaysOf(s: RoomStyle, r: RoomLayout, boards: boolean): Inlay[] 
       out.push({ tone: pale, box: [-w, w, -m, -w * 2] }, { tone: pale, box: [-w, w, w * 2, m] }, { tone: pale, box: [-m, -w * 2, -w, w] }, { tone: pale, box: [w * 2, m, -w, w] }, { tone: dark, box: [-w * 2, w * 2, -w * 2, w * 2] }); // (the arms stop at the dark square: round 45, they ran under it and fought it at its edge)
       break;
     }
-    case 'chequer': {
-      const [n, k] = wide ? [5, 3.2] : [6, 2];
-      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2 === 0) out.push({ tone: dark, box: [(i - n / 2) * k, (i - n / 2 + 1) * k, (j - n / 2) * k, (j - n / 2 + 1) * k] });
+    case 'mended': { // (2026-12-14, asked: the chequer was "repetitive and lacked aesthetic appeal") flags of unequal size, a few relaid in another stone, a few sunk and dark, where the floor was mended over the years; a board floor has one worn rug, off true
+      const salt = Math.round(r.x * 7 + r.z * 13);
+      if (boards) {
+        const [a, b] = [(hash2(salt, 1, 61) - 0.5) * 2, (hash2(salt, 2, 61) - 0.5) * 2];
+        out.push({ tone: 'rug', box: [a - 1.6, a + 1.4, b - 2.2, b + 1.9] });
+        break;
+      }
+      const e = Math.min(m, wide ? 8 : 6);
+      const cut = (u0: number, u1: number, v0: number, v1: number, depth: number, key: number): void => {
+        const [du, dv] = [u1 - u0, v1 - v0];
+        if (depth > 0 && Math.max(du, dv) > 1.6) {
+          const t = 0.32 + 0.36 * hash2(salt, key, 67);
+          if (du >= dv) {
+            const c = u0 + du * t;
+            cut(u0, c, v0, v1, depth - 1, key * 2 + 1);
+            cut(c, u1, v0, v1, depth - 1, key * 2 + 2);
+          } else {
+            const c = v0 + dv * t;
+            cut(u0, u1, v0, c, depth - 1, key * 2 + 1);
+            cut(u0, u1, c, v1, depth - 1, key * 2 + 2);
+          }
+          return;
+        }
+        const pick = hash2(salt, key, 71);
+        if (pick < 0.62) return;
+        out.push({ tone: pick < 0.86 ? dark : pale, box: [u0 + 0.05, u1 - 0.05, v0 + 0.05, v1 - 0.05] });
+      };
+      cut(-e, e, -e, e, wide ? 6 : 5, 0);
       break;
     }
     case 'nested': {

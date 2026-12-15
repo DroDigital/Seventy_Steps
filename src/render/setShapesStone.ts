@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng } from '../core/rng';
 import type { Prop } from '../world/props';
+import { regionAt } from '../world/worldMap';
+import { at, engrave, faceZ, glyph, run, scriptOf } from './inscribe';
 import { box, tileUv, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { capTint, roughen, topCoat } from './propKit';
@@ -70,7 +72,7 @@ export function stainBelow(g: THREE.BufferGeometry, y: number, fade: number, c: 
 }
 
 /**
- * A cyclopean slab leaning from its foot, a slime of the sea's green on it: R'lyeh's masonry, whose
+ * A cyclopean slab leaning from its foot, a slime of the sea's green on it, its realm's script burning on its face: R'lyeh's masonry, whose
  * angles are wrong. Round 117: its foot goes on down into the ground as far as it leans (one corner of it stood in the air), the slime
  * is laid on its own foot (a box over it lay a centimetre or two before its faces and fought them for the depth), a corner of its crown
  * is broken away and barnacled lumps cling about its foot.
@@ -92,7 +94,12 @@ export function slab(p: Prop): Piece[] {
     const [x, side] = [(((p.seed >> k) % 9) / 8 - 0.5) * p.w * 1.7, k % 2 ? 1 : -1];
     lumps.push(tint(new THREE.IcosahedronGeometry(0.16 + 0.05 * (k % 3), 0).scale(1.2, 0.8, 0.7).translate(x, 0.1 + 0.12 * (k % 4), side * (p.d + 0.04)), scaleRgb(c, 0.62)));
   }
-  return [{ mat: 'stone', geo: mergedStone([body, ...lumps]).rotateZ(tilt) }];
+  // What is carved on its face and burns (2026-12-14, asked: kept, not taken away, and cut by hand): a sign of the realm's script cut
+  // large, and a line of the script under it, waking as the investigator nears (the `rune` material, render/inscribe.ts).
+  const script = scriptOf(regionAt(p.x, p.z)?.id);
+  const size = Math.min(p.w * 0.9, p.h * 0.3);
+  const words = [...at(glyph(script, p.seed), (((p.seed >> 4) % 5) / 4 - 0.5) * p.w * 0.3, p.h * 0.64, size), ...run(script, p.seed + 3, -p.w * 0.7, p.h * 0.4, p.w * 0.65, p.h * 0.37, size * 0.32)];
+  return [{ mat: 'stone', geo: mergedStone([body, ...lumps]).rotateZ(tilt) }, { mat: 'rune', geo: engrave(words, faceZ(p.d, 1), ANOMALY[p.set?.glow ?? 'green']).rotateZ(tilt) }];
 }
 
 /** A recessed glowing geometric sigil carved inside a pedestal's sunken basin, at height `y`, radius `r`, varied by `variant`. */
@@ -230,7 +237,7 @@ export function hexped(p: Prop): Piece[] {
     stoneParts.push(tint(new THREE.IcosahedronGeometry(s, 0).scale(1.3, 0.55, 0.9).rotateY(rng() * 3).translate(Math.sin(a) * r, s * 0.25, Math.cos(a) * r), scaleRgb(c, 0.6 + 0.2 * rng())));
   }
 
-  const glow = scaleRgb(mixRgb(BASE.seaGrey, ANOMALY[p.set?.glow ?? 'purple'], 0.22), 0.65);
+  const glow = ANOMALY[p.set?.glow ?? 'purple']; // (its own light, as it was before it was dimmed: 2026-12-14)
   const sigil = hexSigil(Math.abs(p.seed) % 4, w * 0.68, rimY + 0.075, glow, p.seed);
   const tilt = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
     g.rotateY(-leanAxis).rotateZ(lean).rotateY(leanAxis);

@@ -103,7 +103,7 @@ export function dungeonFaces(d: Dungeon): Face[] {
     for (const g of geos) {
       const k = g.userData.part as number | undefined;
       const p = k === undefined ? undefined : d.parts[k];
-      out.push(...faces(g, `${tex}:${p ? p.look : 'shell'}@${p ? d.layout.rooms[p.room].def.id : 'shell'}#${k ?? '-'}`, tex));
+      for (const f of faces(g, `${tex}:${p ? p.look : 'shell'}@${p ? d.layout.rooms[p.room].def.id : 'shell'}#${k ?? '-'}`, tex)) out.push(f); // a dressed room's faces are too many to spread
     }
   }
   return out;

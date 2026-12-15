@@ -11,6 +11,7 @@ const modelDecl: Record<string, string> = { bossIndex: 'BOSS_INFO', bossPack: 'B
 
 export const rules: readonly PruneRule[] = [
   ...modelFiles.map((f): PruneRule => ({ file: `src/data/models/${f}.ts`, decl: modelDecl[f]!, shape: 'properties', keep: models })),
+  { file: 'src/data/models/solidsFill.ts', decl: 'SOLIDS_FILL', shape: 'properties', keep: models, mustRemove: false }, // (2026-12-14: the boxes read from a model's faces)
   { file: 'src/data/models/index.ts', decl: 'ENCLOSURE_MODELS', shape: 'elements', by: 'self', keep: models, mustRemove: false },
   // the investigator's clips and parts: the weapons the demo keeps (a move of another weapon is `axe.guard`)
   { file: 'src/data/player/playerClips.ts', decl: 'PLAYER_CLIPS', shape: 'properties', keep: weaponsOrOther() },

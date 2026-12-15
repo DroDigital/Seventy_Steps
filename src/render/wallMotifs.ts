@@ -12,6 +12,7 @@ import type * as THREE from 'three';
 import { DUNGEON } from '../data/tuning';
 import { hash2 } from '../core/rng';
 import type { Rgb } from './palette';
+import type { WashLook } from './wallWash';
 
 export type WallMotif =
   | 'pilasters' | 'arcade' | 'courses' | 'panels' | 'dado' | 'buttress' | 'niches' | 'ribs' | 'ruined' // masonry
@@ -23,6 +24,9 @@ const MOTIFS: Readonly<Record<'masonry' | 'timber' | 'none', readonly WallMotif[
   timber: ['posts', 'wainscot', 'braced', 'banded'],
   none: ['bare', 'damp', 'patched', 'shored'],
 };
+
+/** A piece if there is one (a stain on a wall too short for it is none). */
+const keep = (out: THREE.BufferGeometry[], g: THREE.BufferGeometry | null): void => void (g && out.push(g));
 
 /** Metres a bare kit's dressing (shoring, damp, patches) rises: a stair's wall stands above the roof of the room below it, and what rose further showed through that roof (tests/roofView.test.ts). */
 export const BARE_REACH = 3.4;
@@ -54,6 +58,8 @@ export interface MotifKit {
   slab: (l: number, t: number, hh: number, y: number, tt: number, tone: number) => THREE.BufferGeometry;
   tilt?: (l: number, t: number, hh: number, y: number, tt: number, tone: number, angle: number) => THREE.BufferGeometry; // a brace, leaned
   cut?: boolean; // the wall is truly cut for its niches (2026-12-12: render/wallOpenings.ts), which its builder frames itself
+  /** A stain worked into both faces of the wall, `rx` by `ry` (half-sizes) about (`tt`, `y`), toward a tone of its stone (render/wallWash.ts). */
+  stain?: (rx: number, ry: number, y: number, tt: number, tone: number, seed: number, look: WashLook) => THREE.BufferGeometry | null; // (null: the wall too short to hold one)
 }
 
 /**
@@ -149,14 +155,16 @@ export function motifPieces(m: WallMotif, k: MotifKit): THREE.BufferGeometry[] {
       break;
     case 'bare':
       break;
-    case 'damp': // the tide line of the damp, and runs of it down the face
-      out.push(slab(len, T + 0.04, 0.9, y0 + 0.45, 0, 0.62));
-      every(2.2, (t, i) => rnd(i, 13) < 0.5 && out.push(slab(0.3, T + 0.03, h * 0.5, y0 + h * 0.25 + 0.6, t, 0.7)));
+    case 'damp': // the tide line of the damp, and runs of it down the face (2026-12-14: worked into the stone, no longer a darker slab laid on it)
+      if (!k.stain) break;
+      every(1.4, (t, i) => keep(out, k.stain!(0.9 + 0.5 * rnd(i, 31), 0.55 + 0.3 * rnd(i, 37), y0 + 0.45, t + (rnd(i, 41) - 0.5) * 0.6, 0.58, seed + i, { strength: 0.6, foot: 0.7, rough: 0.6 })));
+      every(2.2, (t, i) => rnd(i, 13) < 0.5 && keep(out, k.stain!(0.16 + 0.1 * rnd(i, 43), h * 0.25, y0 + h * 0.25 + 0.6, t, 0.66, seed + i * 7, { strength: 0.45, foot: -0.5, rough: 0.3 })));
       break;
-    case 'patched': // stone of another shade set in where it fell
+    case 'patched': // stone of another shade where it was mended (2026-12-14: in the stone's own face, no longer a slab of another tone laid on it)
+      if (!k.stain) break;
       every(2.6, (t, i) => {
         const [w, hh] = [0.8 + 1.2 * rnd(i, 17), 0.6 + 1 * rnd(i, 19)];
-        out.push(slab(w, T + 0.05, hh, y0 + 0.4 + (h - 1.2) * rnd(i, 23), t, rnd(i, 29) < 0.5 ? 0.78 : 1.12));
+        keep(out, k.stain!(w / 2, hh / 2, y0 + 0.4 + (h - 1.2) * rnd(i, 23), t, rnd(i, 29) < 0.5 ? 0.74 : 1.16, seed + i * 3, { strength: 0.55, rough: 0.35 }));
       });
       break;
     case 'shored': // props of timber set against the wall, a beam over them

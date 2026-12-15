@@ -41,10 +41,11 @@ export function ivory(f: Frame): void {
   f.add('stone', post(4.8, 0.7, 0, 3.8, 4.05, 0, PALE));
   f.add('stone', ring(2.0, 0.3, 0, 4.05, 0, PALE, Math.PI, 0, 24));
   f.add('stone', fan(1.9, 0, 4.05, 0, shade(PALE, 0.7)));
+  f.glow(ring(1.2, 0.05, 0, 4.05, 0.03, ANOMALY.purple, Math.PI, 0, 24));
   f.glow(ball(0.16, 0, 6.15, 0, ANOMALY.purple, 2)); // the keystone's moon
 }
 
-/** Kadath: a slender lancet of black onyx, pinnacles over its jambs. */
+/** Kadath: a slender lancet of black onyx, pinnacles over its jambs, stars about its point. */
 export function onyx(f: Frame): void {
   for (const s of [-1, 1]) {
     f.add('slab', post(0.62, 0.7, s * 2.0, 0, 4.4, 0, ONYX));
@@ -54,9 +55,10 @@ export function onyx(f: Frame): void {
   }
   f.add('slab', slab([[-1.65, 3.8], [1.65, 3.8], [0, 5.95]], 0.3, shade(ONYX, 0.7)));
   f.add('slab', spike([0, 5.9, 0], [0, 7.0, 0], 0.18, ONYX, 4));
+  for (let k = 0; k < 9; k++) f.glow(ball(0.05 + (k % 3) * 0.02, Math.sin(k * 2.1) * (1.2 + k * 0.12), 5.2 + ((k * 0.43) % 1.6), 0.45 * (k % 2 ? 1 : -1), ANOMALY.purple));
 }
 
-/** The Ultimate Void: hexagonal stones of 'Umr at-Tawil's pedestals hanging apart in the air where jambs should be. */
+/** The Ultimate Void: hexagonal stones of 'Umr at-Tawil's pedestals hanging apart in the air where jambs should be, a ring turning behind them. */
 export function voidFrame(f: Frame): void {
   const HEX: Rgb = shade(mixRgb(BASE.charcoal, BASE.seaGrey, 0.5), 1.5);
   for (const s of [-1, 1]) {
@@ -65,16 +67,22 @@ export function voidFrame(f: Frame): void {
     f.add('slab', column(0.22, 0.22, s * 3.4, 3.4, 3.75, -0.2, HEX, 6));
   }
   f.add('slab', post(4.9, 0.7, 0, 4.4, 4.85, 0, HEX)); // the lintel, apart from what should bear it
+  f.glow(ring(2.85, 0.05, 0, 2.2, -0.5, ANOMALY.purple, Math.PI * 2, 0, 48));
+  f.glow(ring(3.05, 0.03, 0, 2.2, -0.55, ANOMALY.green, Math.PI * 1.3, 0.4, 36));
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) f.glow(block(0.06, 0.6, 0.06, s * (2.05 + Math.sin(k * 1.7) * 0.12), 0.52 + k * 1.05, 0.43, ANOMALY.purple));
 }
 
-/** The Cloud Summit: jagged rock riven by the storm, snow on its ledges, a crown of thunderhead over it. */
+/** The Cloud Summit: jagged rock riven by the storm, snow on its ledges, a crown of thunderhead over it, bolts down its face. */
 export function storm(f: Frame): void {
   for (const s of [-1, 1]) {
     for (let k = 0; k < 4; k++) f.add('rock', rough(block(0.95 - k * 0.08, 1.05, 0.9, s * (2.1 + (k % 2) * 0.12), 0.5 + k * 1.02, (k % 2) * 0.08, STORM), 0.15, 120 + k + s * 7));
     f.add('snow', rough(post(1.0, 0.9, s * 2.15, 4.1, 4.3, 0, PALE), 0.1, 130 + s));
+    const bolt: readonly (readonly [number, number])[] = [[0, 3.6], [0.25, 2.9], [-0.05, 2.6], [0.2, 1.8], [-0.1, 1.3]];
+    for (let k = 0; k < bolt.length - 1; k++) f.glow(strut(s * 2.1 + bolt[k][0], bolt[k][1], s * 2.1 + bolt[k + 1][0], bolt[k + 1][1], 0.07, 0.04, 0.47, shade(BONE, 1.15)));
   }
   f.add('rock', rough(post(5.4, 1.0, 0, 3.85, 4.5, 0, STORM), 0.12, 135));
   for (let k = 0; k < 9; k++) f.add('snow', rough(ball(0.5 + (k % 3) * 0.15, -2.6 + k * 0.65, 4.95 + Math.sin(k * 2.3) * 0.25, (k % 2 ? 0.15 : -0.15), shade(STORM, 1.25), 1), 0.12, 140 + k)); // the thunderhead
+  f.glow(strut(-0.3, 5.0, 0.15, 4.55, 0.06, 0.04, 0.55, ANOMALY.green));
 }
 
 /** The Black Wood: black trunks twisted like rope, a goat's horns curling out from the head of the gate, eyes of the Thousand Young in the knot between them, hooves at their roots. */
@@ -147,7 +155,7 @@ export function spheres(f: Frame): void {
   }
 }
 
-/** The Court at the Centre: a broken ring of stone about the opening bristling with spikes thrust every way. */
+/** The Court at the Centre: a broken ring of stone about the opening bristling with spikes thrust every way, magenta burning in its cracks. */
 export function chaos(f: Frame): void {
   const ROCK: Rgb = shade(mixRgb(BASE.charcoal, BASE.rust, 0.3), 1.7);
   for (const s of [-1, 1]) f.add('rock', rough(post(0.8, 0.8, s * 2.05, 0, 3.9, 0, ROCK), 0.15, 160 + s));
@@ -159,5 +167,6 @@ export function chaos(f: Frame): void {
     const len = 0.6 + ((k * 13) % 7) * 0.18;
     f.add('rock', spike([x, y, ((k % 3) - 1) * 0.2], [x + ox * len, y + oy * len, ((k % 3) - 1) * 0.5], 0.13, ROCK, 4));
   }
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) f.glow(strut(s * (1.95 + (k % 2) * 0.15), 0.5 + k * 0.9, s * (2.1 - (k % 2) * 0.15), 1.1 + k * 0.9, 0.05, 0.05, 0.42, ANOMALY.magenta));
   f.glow(blob(0.18, 1.6, 1, 1, 0, 4.1, 0.42, ANOMALY.magenta));
 }

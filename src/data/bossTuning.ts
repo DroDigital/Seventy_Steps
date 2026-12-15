@@ -82,7 +82,7 @@ export const REALITY = {
   swapEvery: [600, 840] as const, // ...and the gap between the next
   swapFrames: 180, // the body is not the investigator's own this long
   swapReach: 1.8, // the thief swings once the body stands this close to its foe
-  lamps: 4, // light sources an arena of lamps holds
+  lamps: 3, // light sources an arena of lamps holds (2026-12-14: four, asked fewer)
   lampRadius: 6, // what a lit lamp lights
   lampReach: 2.5, // the investigator relights a lamp this close
   inLight: 1.5, // damage a light-bound boss takes inside a lit lamp's reach...

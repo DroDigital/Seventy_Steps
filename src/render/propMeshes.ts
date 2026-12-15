@@ -43,6 +43,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   brick: { texture: 'brick', seed: 3, vertexColors: true, vary: 0.5 },
   shingle: { texture: 'shingle', seed: 3, vertexColors: true, vary: 0.5 },
   glow: { texture: 'cloth', emissive: 1, vertexColors: true },
+  rune: { texture: 'stone', seed: 5, emissive: 0.55, vertexColors: true, wake: 1 }, // 2026-12-14: what is cut in a court's stone and wakes as the investigator nears (render/inscribe.ts, GLYPH_WAKE)
   glass: { texture: 'cloth', emissive: 0.12, vertexColors: true, opacity: 0.14 },
   pane: { texture: 'cloth', emissive: 1, vertexColors: true, panes: true }, // lit windows (round 18)
   rock: { texture: 'rock', seed: 4, vertexColors: true, vary: 0.6 }, // the boss places' models (round 71): what their class bytes are drawn as
@@ -80,7 +81,7 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 /** What casts the moon's shadow (round 34): the bodies of things, not their lights, windows and trim. */
 const CASTS: ReadonlySet<PropMat> = new Set(['stone', 'wood', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'metal', 'bone', 'wax']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
-const UNSHADED: ReadonlySet<PropMat> = new Set(['glow', 'pane', 'mirror', 'glassware', 'liquid']);
+const UNSHADED: ReadonlySet<PropMat> = new Set(['glow', 'rune', 'pane', 'mirror', 'glassware', 'liquid']);
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
 const MOSSY: ReadonlySet<PropMat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'rock', 'slab', 'cobble']);
 const FOOT_DAMP = [0.8, 0.98, 0.7] as const;

@@ -58,7 +58,8 @@ const WIDER: Partial<Record<string, { seconds?: readonly [number, number]; lives
   colossus_pyramids: { seconds: [14, 110] },
   daemon_pipers: { seconds: [14, 145] },
   zkauba: { seconds: [14, 130] },
-  hypnos: { seconds: [14, 120] }, // (2026-11-29: the mercy after a landed blow gives the bot fewer openings after a blow, and it took 107 seconds, not 73)
+  hypnos: { seconds: [14, 120] },
+  wilbur_whateley: { seconds: [14, 120] }, // (2026-12-14: since #410 a horror's press no longer shoves the investigator out through the arena's edge, movement.ts; the bot is held at the wall and its fight took 93 to 104 seconds, not under 90) // (2026-11-29: the mercy after a landed blow gives the bot fewer openings after a blow, and it took 107 seconds, not 73)
   // These are members of one encounter. seaBosses.test.ts bounds the combined fight;
   // the solo rows retain god-duration and upper-pressure limits with a member's floor.
   mother_hydra: { lives: [0.15, 1] }, // (2026-11-29: [0.2, 1.5]; together they cost the bot 1.6 lives, now 0.55)

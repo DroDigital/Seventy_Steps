@@ -6,12 +6,13 @@
  * set pieces (`SHAPES`) and the rooms' own builders (`ROOMS`). Render only.
  */
 
+import { wallWash } from '../wallWash';
 import * as THREE from 'three';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { tint } from '../meshKit';
 import { BONE, BRASS, GILT, IRON, OAK, RUST, SOOT, NITRE, bx, chain, cone, cy, disc, gather, k, lathe, lit, loc, lying, merged, mix, mover, ring, rnd, sp, spike, tube, laneWalls, laneEnds, stairAt, type G, type Loc, type Frame } from './lairsAKit';
-import { blot, bones, candle, cobweb, shackle, skull, wallBlot } from './lairsAParts';
+import { blot, bones, candle, cobweb, shackle, skull } from './lairsAParts';
 import type { ShapeFn } from './types';
 
 const COPPER: Rgb = [0.62, 0.36, 0.22];
@@ -115,9 +116,9 @@ function nitre(F: Frame, z: number, a: number, b: number, seed: number, n = 6, t
     const x = a + (b - a) * rnd(seed, i);
     const r = 0.25 + 0.5 * rnd(seed, i + 10);
     const y = 0.15 + rnd(seed, i + 20) * top;
-    g.push(wallBlot(r, x, y, z - 0.015, k(NITRE, 0.5 + 0.3 * rnd(seed, i + 30)), seed + i, 0.5, 1.4, 0.8));
+    g.push(wallWash(r * 1.6, r, x, y, z - 0.015, NITRE, seed + i, { strength: 0.45 + 0.25 * rnd(seed, i + 30), foot: 0.6 })); // (2026-12-14: worked into the stone, not laid on it: render/wallWash.ts)
   }
-  if (g.length) F('faint', merged(g));
+  if (g.length) F('trim', merged(g));
 }
 
 /** A bunch of herbs hung head down on a cord from the vault, swaying. */
@@ -315,9 +316,10 @@ const stairOf = (seed: number): RoomOwnFn => (x) => {
       const xx = -7 + 14 * rnd(seed, i);
       const v = s === 'right' ? -xx : xx;
       const y = stairAt(L, v) + 0.3 + 3 * rnd(seed, i + 30);
-      beard.push(wallBlot(0.3 + 0.3 * rnd(seed, i + 9), xx, y, 3 - 0.015, k(NITRE, 0.55), seed + i, 0.5, 0.7, 1.6));
+      const r = 0.3 + 0.3 * rnd(seed, i + 9);
+      beard.push(wallWash(r * 0.8, r * 1.8, xx, y, 3 - 0.015, NITRE, seed + i, { strength: 0.5, foot: -0.4 }));
     }
-    F('faint', merged(beard));
+    F('trim', merged(beard));
   }
 };
 

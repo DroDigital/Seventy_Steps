@@ -62,7 +62,10 @@ function root(g: Game, e: Entity, p: XZ): Entity {
 
 const CHANGES: Readonly<Record<ArenaChange, (g: Game, e: Entity, f: Fight) => void>> = {
   lamps: (g, e, f) => {
-    for (const p of ring(f, REALITY.lamps, 0.6)) f.props.push(spawnProp(g, e, 'lamp', p));
+    for (const p of ring(f, REALITY.lamps, 0.6)) { // (2026-12-14: its post is solid, as every piece is)
+      const y = g.world.ground(p.x, p.z);
+      f.props.push(spawnProp(g, e, 'lamp', p, 0, [{ kind: 'cylinder', x: p.x, z: p.z, radius: 0.2, y0: y - 0.5, y1: y + 2.8 }]));
+    }
   },
   monoliths: (g, e, f) => {
     for (const p of ring(f, BOSS.monoliths, BOSS.monolithShare)) f.props.push(monolith(g, e, p));

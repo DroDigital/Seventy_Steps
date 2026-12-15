@@ -19,6 +19,8 @@ import { houseSolids } from './houseAddons';
 import { landmarkSolids } from './landmarkSolids';
 import { LANTERN_MODELS } from './lanternModels';
 import { surface } from './terrain';
+import { isPaving, isStair } from './walkOver';
+import { SOLIDS_FILL } from '../data/models/solidsFill';
 
 export interface Prop {
   kind: PropKind;
@@ -146,15 +148,40 @@ export const scaleOf = (look: SetLook): readonly [number, number, number] => {
 
 /** The prop's colliders: one for most, a set of boxes for a model that has them (a doorway, an arch or a colonnade is boxes about its opening: a body is never walled into a whole building's box), none for what is walked through. */
 export function propColliders(p: Prop): Collider[] {
+  if (GHOST.has(p)) return []; // laid where its true breadth would close a way: walked through, as it was laid out (2026-12-14)
   if (p.kind === 'cone' || p.kind === 'block') return [...propWalls(p), ...landmarkSolids(p)]; // (2026-12-12: the cone's star fins, the block's fallen slab: landmarkSolids.ts)
   if (p.kind === 'house') return [...propWalls(p), ...houseSolids(p)]; // its walls, and (round 110: houseAddons.ts) the wing, bay and porch posts the renderer draws beyond them
   return propWalls(p);
 }
 
+/** The raised pieces of a set that were walked through when the sets were laid out and stand solid now (2026-12-14: walkOver.ts). */
+const RAISED = new WeakSet<Prop>();
+export const markRaised = (p: Prop): void => void RAISED.add(p);
+
+/** The laid-through pieces whose true breadth the layout would have refused (a doorway, a sign's or gate's place, the fight's circle, the way in): walked through still, so nothing a set lays shuts a way. */
+const GHOST = new WeakSet<Prop>();
+export const markGhost = (p: Prop): void => void GHOST.add(p);
+/** A copy of a piece (moved to a wall) keeps how it was laid out. */
+export const carryMarks = (from: Prop, to: Prop): Prop => {
+  if (RAISED.has(from)) RAISED.add(to);
+  if (GHOST.has(from)) GHOST.add(to);
+  return to;
+};
+
+/**
+ * Whether a piece was walked through when the sets and halls were laid out and is solid now (2026-12-14, asked: every piece as solid as
+ * it is drawn): a model baked with no boxes, its boxes read from its faces, or a raised piece in a body's way. Laid out as it was, so
+ * that no set loses a piece it stood; the layouts' clearances read it as having no reach (arenaDecor.ts `reach`).
+ */
+export const laidThrough = (p: Prop): boolean => RAISED.has(p) || (p.kind === 'set' && !!p.set && !p.set.walk && MODEL_INFO[p.set.id]?.solids?.length === 0);
+
 /** A prop's walls: its colliders as they were before round 110 (a house's walls alone, without its wing, bay and porch posts). */
 export function propWalls(p: Prop): Collider[] {
-  const solids = p.kind === 'set' && p.set && !p.set.walk ? MODEL_INFO[p.set.id]?.solids : undefined;
-  if (!solids || !p.set) {
+  const baked = p.kind === 'set' && p.set && !p.set.walk ? MODEL_INFO[p.set.id]?.solids : undefined;
+  // (2026-12-14, asked: every piece as solid as it is drawn. A model baked with no boxes of its own was a ghost; its boxes are read from its faces, SOLIDS_FILL, so an arch's legs stop a body and its crown stands over one. A flight or a floor is walked on: none)
+  const solids = baked && !baked.length && p.set ? (isStair(p.set.id) || isPaving(p.set.id) ? [] : SOLIDS_FILL[p.set.id] ?? baked) : baked;
+  if (solids && !solids.length && baked && !baked.length) return [];
+  if (!solids?.length || !p.set) {
     const c = propCollider(p);
     return c ? [c] : [];
   }

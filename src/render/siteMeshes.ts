@@ -7,6 +7,7 @@
  * textures and tone, its trim (masonry, timber beams and posts, or none) and how many flames it holds.
  */
 
+import { settleWash, wash, type WashLook } from './wallWash';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
@@ -179,7 +180,18 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const g = box(alongX ? l : t, hh, alongX ? t : l, 0, 0, 0, scaleRgb(mc, tone));
     return worldUv((alongX ? g.rotateZ(angle) : g.rotateX(angle)).translate(x, y, z), at);
   };
-  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, cut: !!cut }));
+  const stain = (rx0: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): THREE.BufferGeometry | null => { // both faces, a few millimetres proud (render/wallWash.ts)
+    const rx = Math.min(rx0, len / 2 - 0.05); // never past the wall's ends, however short the wall
+    if (rx < 0.12) return null;
+    const t0 = Math.max(-len / 2 + rx, Math.min(len / 2 - rx, tt));
+    const faces = [1, -1].map((side) => {
+      const g = wash(rx, ry, 0, y, 0, scaleRgb(c, tone), s + (side > 0 ? 0 : 101), look).rotateY(alongX ? (side > 0 ? 0 : Math.PI) : side * Math.PI / 2);
+      const [x, z] = along(t0, side * (thick / 2 + 0.004));
+      return worldUv(settleWash(g.translate(x, 0, z), c), at);
+    });
+    return mergeGeometries(faces);
+  };
+  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, stain, cut: !!cut }));
   if (cut) { // 2026-12-12: each niche framed in its own face, its jambs, head and sill the recess's reveals, and what stands in it, wholly within the recess (render/nicheThings.ts)
     const rng = createRng(seed * 17 + 3);
     for (const { x, z, nx, nz, lo, hi, deep } of cut.spots) {

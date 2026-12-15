@@ -83,6 +83,7 @@ import { easeSeaChop } from './seaChop';
 import { weatherSystem } from './weather';
 import { refreshSeals, registerSeals, sealSystem } from './seals';
 import { createReality, realitySystem, registerReality } from './reality';
+import { keptLampSystem } from './keptLamps';
 import { reagentSystem, registerReagent } from './reagent';
 import { registerHastur } from './signatures/hastur';
 import { registerNyarlathotep } from './signatures/nyarlathotep';
@@ -273,6 +274,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   fightSystem(g);
   measureSystem(g, refreshRelicVitals); // 2026-11-29: a horror's fight holds the investigator to its measure
   realitySystem(g);
+  keptLampSystem(g); // 2026-12-14: the lamp left at a light-bound horror's middle stands solid
   lockSystem(g);
   cameraSystem(g, input.lookX, input.lookY, dt);
   insightSystem(g);

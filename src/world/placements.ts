@@ -93,7 +93,7 @@ export interface SpawnPoint {
   region: string;
   at: Place;
   unique: boolean; // bosses and optional bosses stay slain
-  arena?: { x: number; z: number; radius: number }; // a boss's: its ring of stones or its room
+  arena?: { x: number; z: number; radius: number; gap?: (p: XZ) => number }; // a boss's: its ring, and the walls of its court or its room (systems/fightTypes.ts `ArenaCircle`)
   lurk?: boolean; // round 127: it lies in wait, hidden, until it springs (systems/ambush.ts)
 }
 

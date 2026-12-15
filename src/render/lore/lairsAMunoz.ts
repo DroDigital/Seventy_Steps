@@ -6,9 +6,10 @@
  * "where a terrible little pool had accumulated". The set pieces (`SHAPES`) and the rooms' own builders (`ROOMS`). Render only.
  */
 
+import { wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import { BRASS, ICE, IRON, MAHOGANY, OAK, RUST, SOOT, bx, chain, cone, cy, disc, gather, k, lathe, lit, loc, lying, merged, mix, mover, ring, rnd, sp, spike, tube, arms, spans, stairAt, type G, type Loc } from './lairsAKit';
-import { blot, censer, cornice, pendant, picture, pipeRun, valve, wallBlot } from './lairsAParts';
+import { blot, censer, cornice, pendant, picture, pipeRun, valve } from './lairsAParts';
 import type { ShapeFn } from './types';
 import type { Rgb } from '../palette';
 
@@ -414,7 +415,7 @@ const boilerStair: RoomOwnFn = (x) => {
     const sgn = w.side === 'right' ? -1 : 1;
     const pts = [-7.5, 7.5].map((at) => [at, stairAt(L, at * sgn) + 3.4] as const);
     w.F('wall', tube([pts[0]![0], pts[0]![1], w.z - 0.3], [pts[1]![0], pts[1]![1], w.z - 0.3], 0.16, k(RUST, 0.8), 8), tube([pts[0]![0], pts[0]![1] - 0.6, w.z - 0.22], [pts[1]![0], pts[1]![1] - 0.6, w.z - 0.22], 0.08, k(IRON, 1.2), 6));
-    w.F('trim', wallBlot(1.4, 0, stairAt(L, 0) + 4.5, w.z - 0.012, SOOT, 3.3, 0.4, 2.5, 0.8));
+    w.F('trim', wallWash(3.4, 1.2, 0, stairAt(L, 0) + 4.5, w.z - 0.012, SOOT, 3.3, { strength: 0.55, foot: -0.6 })); // (2026-12-14: the soot worked into the wall: render/wallWash.ts)
   }
 };
 

@@ -6,7 +6,7 @@
  * Deterministic from where the arena stands. Pure: no Three.js.
  */
 
-import { walkOver } from './walkOver';
+import { walkedThrough, walkOver } from './walkOver';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import { isWallModel, MODEL_INFO } from '../data/models/index';
@@ -166,7 +166,8 @@ export function makeCourt(s: EnclosureSite): Court {
     const [w, d, h] = o.size ?? [kit!.w * k, kit!.d * k, kit!.h * k];
     const at = put(a, c);
     const yaw = (o.yaw ?? yawAt(at, o.face ?? 'in')) + (o.turn ?? 0) * RAD;
-    const walk = o.walk ?? kit?.walk ?? false;
+    const asked = o.walk ?? kit?.walk ?? false;
+    const walk = asked && walkedThrough(id, w, d, h, o.y ?? 0); // (2026-12-14, asked: every piece as solid as it is drawn)
     const look: SetLook = {
       id, scale: k, round: o.round ?? kit?.round ?? false, walk,
       ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),

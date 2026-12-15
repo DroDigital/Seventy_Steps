@@ -111,7 +111,8 @@ describe('reality hooks (spec §3E)', () => {
     const lamps = lampsOf(g, fight);
     expect(lamps).toHaveLength(REALITY.lamps);
     const h = g.ecs.c.health.get(boss)!;
-    place(g, boss, 0, -12, 0);
+    const lit = g.ecs.c.transform.get(lamps[0]!)!.pos;
+    place(g, boss, lit.x * 0.9, lit.z * 0.9, 0); // (in the first lamp's light, a step in from its post)
     const hp = h.hp;
     steps(g, 2);
     expect(h.ward).toBe(REALITY.inLight);

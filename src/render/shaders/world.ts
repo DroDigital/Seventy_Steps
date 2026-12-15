@@ -7,7 +7,7 @@ import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
  * (shaders/eldritch.ts).
  */
 
-import { FIGURE_LIFE, HDR } from '../../data/fxTuning';
+import { FIGURE_LIFE, GLYPH_WAKE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { PANE_GLSL } from '../paneLife';
@@ -213,6 +213,7 @@ uniform float uCharacterLight;
 uniform float uLanternSelf; // the investigator's share of their own lantern
 uniform float uSelfMax; // the brightest anything lights the investigator
 uniform float uLanternFacing;
+uniform float uWakeGlow;
 uniform float uEmissive;
 uniform float uVary; // world-space tone variation (0: none)
 uniform float uBomb; // 1: organic ground never repeats (sampleMap)
@@ -487,6 +488,14 @@ void main() {
   col *= 1.0 + ${(HDR.emit.pane - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // a lit window is brighter than the wall it shines on (the picture holds more than white: HDR)
 #else
   col *= 1.0 + ${(HDR.emit.lit - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // and whatever else shines of itself: a lamp's glass, a rune, a flame's wick
+#endif
+#ifdef WAKE
+  { // 2026-12-14: a carved glyph wakes as the lantern nears and pulses, a wave climbing it, in its own hue (data/fxTuning GLYPH_WAKE)
+    float near = smoothstep(${GLYPH_WAKE.far.toFixed(2)}, ${GLYPH_WAKE.near.toFixed(2)}, distance(vWorld, uLanternPos));
+    float pulse = 1.0 - ${GLYPH_WAKE.swell.toFixed(3)} * (0.5 + 0.5 * sin(uTime * ${GLYPH_WAKE.rate.toFixed(3)} - vWorld.y * ${GLYPH_WAKE.climb.toFixed(3)} + (vWorld.x + vWorld.z) * 0.37));
+    col *= mix(${GLYPH_WAKE.floor.toFixed(3)}, 1.0, near) * mix(1.0, pulse, near);
+    col += vTint * uWakeGlow * ${GLYPH_WAKE.glow.toFixed(3)} * near * pulse * clamp(uEmissive * 2.0, 0.0, 1.0); // as lit as its own state lets it be: a house gate with none of its acts done stays quiet
+  }
 #endif
 #ifdef FOLIAGE
   col += tex * vTint * uLeafGlow * (0.7 + 0.3 * sin(uTime * 0.6 + vWorld.x * 0.21 + vWorld.z * 0.17 + vWorld.y * 0.4)); // 2026-12-12: a realm's leaves lit of themselves, breathing slowly
