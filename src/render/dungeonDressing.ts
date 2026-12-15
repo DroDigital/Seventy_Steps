@@ -32,7 +32,7 @@ import { roofDress } from './dungeonRoofs';
 import { frieze } from './dungeonFriezes';
 import { hallLore, loreOf, type Spot } from './hallLore';
 import { libraryLamps } from './libraryLamps';
-import { wallOf } from './roomWalls';
+import { doorsOn, wallOf } from './roomWalls';
 import type { LightSpot } from './worldLights';
 
 export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'glow' | 'cloth' | 'shine' | 'faint'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot }; // (a light alone has no geometry: round 87)
@@ -117,6 +117,7 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
   let turn = Math.floor(rng() * 4);
   for (const side of list.length ? (['u+', 'u-', 'v+', 'v-'] as const) : []) {
     const wall = wallOf(r, side, inner);
+    const openings = doorsOn(d, r, side);
     for (let t = -inner + 2; t < inner - 1.5; t += (r.size === 3 ? 3.6 : 2.7) + rng() * 0.6) {
       const p = wall.at(t, DEPTH / 2);
       if (rng() < 0.12 || !free(p.x, p.z, 0)) continue;
@@ -124,7 +125,24 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
       if (k < 0) continue;
       const item = list[(turn + k) % list.length];
       if (!k) turn++;
-      place(item, { wall, s: t, y: r.level, c, rng, out });
+      // A centre can clear the door while a shelf or a branching root crosses the jamb.
+      // Build nearby pieces on the same random stream so skipping one never reshuffles the room.
+      const near = openings.some((s) => Math.abs(t - s) < DUNGEON.door / 2 + 2.3);
+      if (near) {
+        const candidate: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
+        place(item, { wall, s: t, y: r.level, c, rng, out: candidate });
+        const axis = wall.alongX ? 'x' : 'z';
+        const crosses = openings.some((s) => {
+          const centre = wall.at(s, 0)[axis];
+          return Object.values(candidate).flat().some((geo) => {
+            geo.computeBoundingBox();
+            const bounds = geo.boundingBox!;
+            return bounds.min[axis] < centre + DUNGEON.door / 2 && bounds.max[axis] > centre - DUNGEON.door / 2;
+          });
+        });
+        if (crosses) continue;
+        for (const key of Object.keys(candidate) as (keyof Out)[]) out[key].push(...candidate[key]);
+      } else place(item, { wall, s: t, y: r.level, c, rng, out });
       log?.items.push({ item, x: p.x, z: p.z });
     }
   }
