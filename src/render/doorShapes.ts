@@ -57,11 +57,14 @@ function plank(look: DoorLook, lw: number, h: number, s: 1 | -1): LeafPart {
   return { geo: wrap([...planks, ...bands, pull], lw, h), ...(glow.length && { glow: merged(glow) }) };
 }
 
+/** Thickness of the grille's rails and stiles, where a shortcut bolt sits. */
+export const GRILLE_DEPTH = 0.14;
+
 function grille(look: DoorLook, lw: number, h: number, s: 1 | -1): LeafPart {
   const at = (a: number, b: number): [number, number] => (s === 1 ? [a, b] : [-b, -a]);
   const bars = Array.from({ length: Math.floor(lw / 0.3) }, (_, i) => slab(...at(0.15 + i * 0.3 - 0.035, 0.15 + i * 0.3 + 0.035), 0.05, h - 0.05, 0.08, look.tone));
-  const rails = [0.3, h / 2, h - 0.3].map((y) => slab(...at(0.02, lw - 0.02), y - 0.06, y + 0.06, 0.14, look.trim));
-  const stiles = [slab(...at(0.02, 0.12), 0, h, 0.14, look.trim), slab(...at(lw - 0.12, lw - 0.02), 0, h, 0.14, look.trim)];
+  const rails = [0.3, h / 2, h - 0.3].map((y) => slab(...at(0.02, lw - 0.02), y - 0.06, y + 0.06, GRILLE_DEPTH, look.trim));
+  const stiles = [slab(...at(0.02, 0.12), 0, h, GRILLE_DEPTH, look.trim), slab(...at(lw - 0.12, lw - 0.02), 0, h, GRILLE_DEPTH, look.trim)];
   return { geo: wrap([...bars, ...rails, ...stiles], lw, h) };
 }
 
