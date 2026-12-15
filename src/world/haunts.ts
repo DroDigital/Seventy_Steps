@@ -20,6 +20,8 @@ import { chunkKey, chunkOf, regionOfChunk } from './worldMap';
 export interface Nest extends V3 {
   critter: CritterId;
   seed: number;
+  /** The prop it keeps to, when it perches on one (render/perches.ts sets it on what is drawn there). */
+  on?: Prop;
 }
 
 /** How far above the ground a perching critter sits at the least. */
@@ -94,7 +96,7 @@ function place(cx: number, cz: number): Nest[] {
         const at = spot(p, h.critter, rng);
         const seed = Math.floor(rng() * 1e9);
         if (inDungeon(at.x, at.z) || (CRITTERS[h.critter].habit === 'perch' && at.y - surface(at.x, at.z) < PERCH_UP)) continue; // a perch sits up on its prop, not on the ground that rises beside a low wall
-        out.push({ critter: h.critter, ...at, seed });
+        out.push({ critter: h.critter, ...at, seed, ...(CRITTERS[h.critter].habit === 'perch' || CRITTERS[h.critter].habit === 'prowl' ? { on: p } : {}) });
       }
     }
   }

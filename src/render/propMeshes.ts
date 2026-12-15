@@ -98,10 +98,13 @@ export const propMaterial = (m: PropMat, wall = false, move = false): THREE.Shad
   return mat;
 };
 
+/** Metres every prop's pieces stand under its plan, so its foot is in the land (render/perches.ts seats the critters by it). */
+export const PROP_DROP = 0.15;
+
 /** A piece's geometry darkened toward the ground, turned as its prop is and set down where it stands. */
 function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferGeometry {
   if (!UNSHADED.has(piece.mat)) groundShade(geo, p.kind === 'house' ? 0.62 : 0.55, p.kind === 'house' ? 2.2 : 1.6, MOSSY.has(piece.mat) ? FOOT_DAMP : undefined); // darker toward the ground, and green with damp where stone and timber stand in it (2026-12-12)
-  return geo.rotateY(p.yaw).translate(p.x, p.y - 0.15, p.z);
+  return geo.rotateY(p.yaw).translate(p.x, p.y - PROP_DROP, p.z);
 }
 
 /** Builds the chunk's props; `done` receives one mesh per material used, and the lights among them. */
@@ -130,7 +133,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     for (const [k, piece] of pieces.entries()) {
       const geo = put[k];
       if (geo && isMoving(geo)) {
-        carryMove(geo, p.yaw, p.x, p.y - 0.15, p.z); // its pivot and axis go where `placed` put its points
+        carryMove(geo, p.yaw, p.x, p.y - PROP_DROP, p.z); // its pivot and axis go where `placed` put its points
         movers.get(piece.mat)?.push(geo) ?? movers.set(piece.mat, [geo]);
       } else if (geo) {
         if (SWAYS.has(piece.mat)) addSway(geo, p);
