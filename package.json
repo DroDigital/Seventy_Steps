@@ -42,19 +42,19 @@
   "devDependencies": {
     "@dimforge/rapier3d": "^0.21.0",
     "@electron/asar": "^4.3.4",
-    "@types/three": "^0.186.0",
-    "electron": "^44.4.5",
+    "@types/three": "^0.187.0",
+    "electron": "^45.7.0",
     "electron-builder": "27.0.0-alpha.17",
     "playwright-core": "^1.66.0",
     "resonance-audio": "^1.0.0",
-    "three": "^0.186.0",
+    "three": "^0.187.0",
     "three-custom-shader-material": "^6.4.0",
     "three-mesh-bvh": "^0.10.1",
     "three.quarks": "^0.18.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.0",
+    "vite": "^8.4.2",
     "vite-plugin-wasm": "^3.6.0",
-    "vitest": "^5.0.1"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@kmamal/sdl@0.11.13": {
