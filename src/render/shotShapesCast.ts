@@ -65,6 +65,15 @@ export const loam = (): THREE.BufferGeometry =>
   solid([rock(0.8, DARK, [0, 0, 0], [1.15, 0.8, 1], 5), rock(0.32, PALE, [0.5, 0.25, 0.3], [1, 0.8, 1], 13), rock(0.26, BODY, [-0.45, -0.2, -0.35], [1, 1, 1], 17),
     ball(0.16, DARK, [0.2, -0.55, 0.6]), ball(0.12, DARK, [-0.6, 0.4, 0.2])]);
 
+/** A Gnoph-keh's glacial ice chunk (Phase 13a): a jagged slab of rime-crusted ice with two sharp splinters jutting off it. */
+export const ice = (): THREE.BufferGeometry =>
+  solid([
+    rock(0.82, BODY, [0, 0, 0], [1.05, 0.72, 1.25], 19),
+    gem(0.75, PALE, [0.42, 0.28, 0.32], [0.26, 0.26, 0.95], [0.35, 0.45, 0.2]),
+    gem(0.62, HOT, [-0.38, -0.18, -0.22], [0.24, 0.24, 0.82], [-0.4, -0.3, 0.5]),
+    rock(0.34, DARK, [0.15, -0.38, -0.25], [1.1, 0.7, 0.9], 23),
+  ]);
+
 /** A leaf torn from the Necronomicon: curled, ruled with lines of black writing, a sigil burning on it. */
 export const page = (): THREE.BufferGeometry => {
   const sheet = new THREE.PlaneGeometry(1.7, 2.1, 4, 4);

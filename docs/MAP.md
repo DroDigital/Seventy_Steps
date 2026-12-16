@@ -267,3 +267,12 @@ New work adds its line here, not to CLAUDE.md.
   2026-12-13: the share of its realm's colour a model takes, `MODEL_TONE_SHARE` in `data/creatureFx.ts` (read in
   `render/models/modelViews.ts`); a capsule ending on a child's joint posed by that child, `farBones` in `data/hurt/shape.ts` (read by
   `tools/creatures/hurt_bake.mjs` and `tests/hurtShapes.test.ts`).
+- 2026-12-16, Mountains of Madness, part 1 (Phase 13a; `docs/creature_models/albino_penguin.md`, `gnoph_keh.md`, `elder_thing.md`):
+  `tools/creatures/creatures/albino_penguin*.py` (Tripo HD unrigged on 24 bones, hinged beak jaw, matte bone-white page with zero glow;
+  `OWN_STEP.albino_penguin` webbed footfalls in `data/creatureSteps.ts`, `MODEL_EYES.albino_penguin = null`, `MODEL_TONE_SHARE = 0.22`),
+  `tools/creatures/creatures/gnoph_keh*.py` (Tripo HD unrigged on 44 six-limbed bones; `_parts` single curved snout horn and muscular shaggy
+  middle rib-limbs; 4/6/2-limb gaits; `_blows` `gnoph_*` in `data/foeMovesLesser.ts`, new `'ice'` shot form in `data/shotForms.ts` &
+  `render/shotShapesCast.ts`, `MODEL_EYES.gnoph_keh = null`, `MODEL_TONE_SHARE = 0.24`), and `tools/creatures/creatures/elder_thing*.py`
+  (strict 72° 5-fold pentaradial body over Tripo HD organic texture donor on 78 bones, five folding serrated wings of 5 bones each = 25 wing
+  bones, `_parts` five-sided metallic molecular-disturbance emitter, pentagram 5-paddle stride, `_blows` `elder_*` in
+  `data/foeMovesGreater.ts`); baked hurt shapes `src/data/hurt/shapes/{albino_penguin,gnoph_keh,elder_thing}.ts`.

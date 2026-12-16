@@ -84,6 +84,15 @@ export const DE_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Er scharrt einen Klumpen aus seinem Bau und schleudert ihn hoch; er fällt, wo ihr standet. Ihr hört ihn graben: bleibt in Bewegung.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Er erstarrt und starrt, ein Auge blau, eines braun, und gibt keinen Laut. Brecht seinen Blick, oder schlagt ihn, wo er kauert.",
   },
+  gnoph_keh: { // (2026-12-16, Phase 13a)
+    "Its snout drops low and the sharp horn lunges forward with the jaws. Guard it; it is quick, not heavy.": "Seine Schnauze senkt sich tief, und das scharfe Horn stößt mit den Kiefern vor. Blockt es; es ist schnell, nicht schwer.",
+    "It rears onto its hind legs and rakes one long arm wide across you. Roll in under the arm as it comes.": "Er bäumt sich auf die Hinterbeine auf und harkt einen langen Arm weit über euch. Rollt unter dem Arm hinein, wenn er kommt.",
+    "Upper claw, middle rib-claw, then both long arms crashing down together. Guard the first two; roll the crash.": "Obere Klaue, mittlere Rippenklaue, dann krachen beide langen Arme zugleich nieder. Blockt die ersten beiden; rollt vor dem Aufschlag.",
+    "Both long arms crash down together to end its maul, a breath late. Roll aside, then strike its back.": "Beide langen Arme krachen zugleich nieder und beenden sein Zerfleischen, einen Atemzug später. Rollt zur Seite, dann schlagt auf seinen Rücken.",
+    "It drops onto all six limbs and rushes low, its sharp horn ahead. Roll aside as its shoulders coil.": "Er fällt auf alle sechs Gliedmaßen und stürmt tief heran, das scharfe Horn voran. Rollt zur Seite, wenn sich seine Schultern spannen.",
+    "It rips a jagged shard of glacier ice from the crust and heaves it straight. You hear the ice crack: step off its line.": "Er reißt einen gezackten Brocken Gletschereis aus der Kruste und schleudert ihn geradeaus. Ihr hört das Eis brechen: tretet aus seiner Bahn.",
+    "It rears upright, spreads all four upper limbs and howls across the ice. Put stone between you, or cut it short.": "Er richtet sich hoch auf, breitet alle vier oberen Gliedmaßen aus und heult über das Eis. Bringt Stein zwischen euch, oder bringt ihn zum Schweigen.",
+  },
   mi_go: { // (2026-12-11, Phase 11)
     "It cocks one forelimb aside and its saw-toothed nipper shears across. Guard it; it is quick, not heavy.": "Er winkelt eine Vordergliedmaße seitlich an, und seine sägezahnige Zange schert quer herüber. Blockt sie; sie ist schnell, nicht schwer.",
     "It rears on its hindmost legs and spreads both nippers wide to bear you off alive. No guard holds it; roll.": "Er bäumt sich auf seine hintersten Beine und spreizt beide Zangen weit, um euch lebend fortzutragen. Kein Block hält das; rollt.",
@@ -91,6 +100,14 @@ export const DE_BLOWSFOES: StoryTable = {
     "After the clatter both nippers clap in on you, a breath late. Roll it, then strike its soft back.": "Nach dem Klappern schlagen beide Zangen auf euch zusammen, einen Atemzug später. Rollt, dann schlagt auf seinen weichen Rücken.",
     "Its fungoid back heaves with a wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside.": "Sein pilziger Rücken hebt sich mit nassem Zischen; eine Schere pflückt eine Kapsel rosa Sporen daraus und schleudert sie. Weicht aus.",
     "Its head flashes colour on colour and it buzzes like some vast insect. Break its line, or strike it quiet.": "Sein Kopf blitzt in Farbe um Farbe, und er summt wie ein riesiges Insekt. Brecht seine Sicht, oder schlagt ihn stumm.",
+  },
+  elder_thing: { // (2026-12-16, Phase 13a)
+    "Two branching crinoid arms uncoil and whip sideways across you. Guard them; they are quick, not heavy.": "Zwei verzweigte Krinoidenarme entrollen sich und peitschen quer über euch. Blockt sie; sie sind schnell, nicht schwer.",
+    "Its five serrated wings flare from their furrows and all five crinoid arms whip wide. Step back, or roll through.": "Seine fünf gezackten Schwingen schlagen aus ihren Furchen auf, und alle fünf Krinoidenarme peitschen weit aus. Tretet zurück, oder rollt hindurch.",
+    "It glides in with a low crinoid slash, then thrusts a lower arm straight through. Guard the slash; roll the thrust.": "Es gleitet mit einem tiefen Krinoidenhieb heran und stößt dann einen Unterarm gerade durch. Blockt den Hieb; rollt vor dem Stoß.",
+    "A muscular lower arm thrusts straight out after its slash, a breath late. Roll aside, then strike its barrel.": "Ein muskulöser Unterarm stößt nach dem Hieb gerade vor, einen Atemzug später. Rollt zur Seite, dann schlagt auf seinen Rumpf.",
+    "Two crinoid arms lift a five-sided metallic device with a cold click and loose a pulse. Step off its line.": "Zwei Krinoidenarme heben mit kaltem Klicken ein fünfseitiges Metallgerät und lösen einen Impuls. Tretet aus seiner Bahn.",
+    "Its starfish crown tilts up, its wings spread, and eerie piping fills the air. Get behind stone, or cut it short.": "Seine Seesternkrone hebt sich, die Schwingen breiten sich aus, und unheimliches Pfeifen erfüllt die Luft. Geht hinter Stein, oder brecht es ab.",
   },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Seine stumpfe Front schnellt vor, und das verborgene Maul schnappt zu. Blockt es; es ist schnell, nicht schwer.",

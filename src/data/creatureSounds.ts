@@ -110,7 +110,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { trog_gibber: 'growl', trog_skull: 'rattle' }),
   rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5, { rats_devour: 'crunch' }), // (2026-12-02, its own blow: lean jaws)
   beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1),
-  gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95),
+  // (2026-12-16, Phase 13a, its own blows: the horn's snap, the long arm's swipe, the three-beat maul's rip/slash/crunch, the six-limb
+  // rush's thud, the ice heave's grunt and the mountain howl; the ice shard cracks out of the crust first, the howl begins in a low growl)
+  gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95,
+    { gnoph_gore: 'snap', gnoph_sweep: 'swipe', gnoph_maul: 'rip', gnoph_maul_2: 'slash', gnoph_maul_3: 'crunch', gnoph_rush: 'thud', gnoph_ice: 'grunt', gnoph_howl: 'howl' },
+    { gnoph_ice: 'rattle', gnoph_howl: 'growl' }),
   ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8),
   gyaa_yothn: s('beast', 'bellow', 'roar', 'dieBig', 0.6, 0.7),
   nameless_city_reptile: s('rattle', 'hiss', 'squeal', 'dieBreath', 0.7, 0.8),
@@ -138,7 +142,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   mi_go: s('buzz', 'click', 'bat', 'dieBreath', 0.85, 0.95,
     { migo_nipper: 'snap', migo_seize: 'click', migo_clatter: 'rattle', migo_clatter_2: 'chop', migo_spore: 'gust', migo_buzz: 'buzz' },
     { migo_spore: 'hiss', migo_buzz: 'buzz' }),
-  elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7, { tentacle_burst: 'whip' }),
+  // (2026-12-16, Phase 13a, its own blows: the crinoid whip, the radial wing flare, the gliding slash and lower-arm thud, the emitter's
+  // zap and the musical piping; the emitter clicks metallic first, the piping begins in a rising note)
+  elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7,
+    { elder_whip: 'whip', elder_radiate: 'wings', elder_stride: 'swipe', elder_stride_2: 'thud', elder_disturb: 'zap', elder_pipe: 'penguin' },
+    { elder_disturb: 'click', elder_pipe: 'wail' }),
   shoggoth: s('penguin', 'slime', 'gargle', 'dieSlime', 0.95, 1.1, { tentacle_burst: 'slime', grab: 'slime', slam: 'slime' }),
   star_spawn: s('bellow', 'dragon', 'roar', 'dieBig', 0.6, 0.75),
   yithian: s('click', 'whisper', 'bat', 'dieBreath', 0.7, 0.85),

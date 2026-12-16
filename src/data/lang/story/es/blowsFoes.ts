@@ -84,6 +84,15 @@ export const ES_BLOWSFOES: StoryTable = {
     "It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.": "Arranca un terrón de su madriguera y lo lanza alto; cae donde estabais. Lo oís escarbar: seguid moviéndoos.",
     "It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.": "Se queda inmóvil y mira, un ojo azul y otro castaño, sin hacer ruido. Romped su mirada, o golpeadlo donde se agazapa.",
   },
+  gnoph_keh: { // (2026-12-16, Phase 13a)
+    "Its snout drops low and the sharp horn lunges forward with the jaws. Guard it; it is quick, not heavy.": "Baja el hocico y su cuerno afilado embiste junto a las fauces. Bloquead; es rápido, no pesado.",
+    "It rears onto its hind legs and rakes one long arm wide across you. Roll in under the arm as it comes.": "Se alza sobre sus patas traseras y rastrilla un brazo largo de lado a lado. Rodad bajo el brazo cuando llegue.",
+    "Upper claw, middle rib-claw, then both long arms crashing down together. Guard the first two; roll the crash.": "Garra superior, garra media de las costillas y luego ambos brazos largos cayendo a la vez. Bloquead las dos primeras; rodad ante el golpe.",
+    "Both long arms crash down together to end its maul, a breath late. Roll aside, then strike its back.": "Ambos brazos largos caen a la vez para cerrar su zarpazo, un instante después. Rodad a un lado y golpead su espalda.",
+    "It drops onto all six limbs and rushes low, its sharp horn ahead. Roll aside as its shoulders coil.": "Cae sobre sus seis miembros y embiste a ras del suelo, con el cuerno por delante. Rodad a un lado cuando encoja los hombros.",
+    "It rips a jagged shard of glacier ice from the crust and heaves it straight. You hear the ice crack: step off its line.": "Arranca un trozo dentado de hielo glaciar de la costra y lo lanza recto. Oís crujir el hielo: salid de su línea.",
+    "It rears upright, spreads all four upper limbs and howls across the ice. Put stone between you, or cut it short.": "Se yergue por completo, abre los cuatro miembros superiores y aúlla sobre el hielo. Poned piedra entre vosotros, o acalladlo de un golpe.",
+  },
   mi_go: { // (2026-12-11, Phase 11)
     "It cocks one forelimb aside and its saw-toothed nipper shears across. Guard it; it is quick, not heavy.": "Dobla un miembro delantero a un lado y su pinza de dientes de sierra corta de través. Bloquead; es rápida, no pesada.",
     "It rears on its hindmost legs and spreads both nippers wide to bear you off alive. No guard holds it; roll.": "Se alza sobre sus patas traseras y abre ambas pinzas para llevaros vivos. Ningún bloqueo lo para; rodad.",
@@ -91,6 +100,14 @@ export const ES_BLOWSFOES: StoryTable = {
     "After the clatter both nippers clap in on you, a breath late. Roll it, then strike its soft back.": "Tras el repiqueteo ambas pinzas se cierran sobre vosotros, un instante después. Rodad, luego golpead su blanda espalda.",
     "Its fungoid back heaves with a wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside.": "Su espalda fungosa se hincha con un siseo húmedo; una pinza arranca de ella una vaina de esporas rosadas y la arroja. Apartaos.",
     "Its head flashes colour on colour and it buzzes like some vast insect. Break its line, or strike it quiet.": "Su cabeza destella color tras color y zumba como un insecto enorme. Romped su línea, o golpeadlo hasta acallarlo.",
+  },
+  elder_thing: { // (2026-12-16, Phase 13a)
+    "Two branching crinoid arms uncoil and whip sideways across you. Guard them; they are quick, not heavy.": "Dos brazos crinoideos ramificados se desenroscan y azotan de lado a lado. Bloqueadlos; son rápidos, no pesados.",
+    "Its five serrated wings flare from their furrows and all five crinoid arms whip wide. Step back, or roll through.": "Sus cinco alas dentadas se abren desde sus surcos y los cinco brazos crinoideos azotan alrededor. Retroceded, o rodad a través.",
+    "It glides in with a low crinoid slash, then thrusts a lower arm straight through. Guard the slash; roll the thrust.": "Se desliza con un tajo crinoideo bajo y luego clava recto un brazo inferior. Bloquead el tajo; rodad ante la estocada.",
+    "A muscular lower arm thrusts straight out after its slash, a breath late. Roll aside, then strike its barrel.": "Un brazo inferior musculoso embiste recto tras el tajo, un instante después. Rodad a un lado y golpead su barril.",
+    "Two crinoid arms lift a five-sided metallic device with a cold click and loose a pulse. Step off its line.": "Dos brazos crinoideos alzan con un chasquido frío un aparato metálico pentagonal y disparan un pulso. Salid de su línea.",
+    "Its starfish crown tilts up, its wings spread, and eerie piping fills the air. Get behind stone, or cut it short.": "Su corona estrellada se inclina arriba, sus alas se despliegan y un flauteo siniestro llena el aire. Poned piedra en medio, o cortadlo.",
   },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Su frente roma se lanza contra vosotros y la boca oculta se cierra de golpe. Bloquead; es rápido, no pesado.",

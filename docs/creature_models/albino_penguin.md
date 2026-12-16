@@ -117,3 +117,64 @@ and no emissive glow anywhere**.
 
 Negative prompt: `eyes, eyeballs, pupils, glowing eyes, black feathers, orange beak, yellow patch, cute, cartoon, mascot, toy, plush,
 smiling, bowtie, tuxedo, snow base, pedestal, wings feathered like eagle`
+
+## How it was made (Phase 13a, 2026-12-16)
+
+**Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, unrigged; the exact prompt and negative prompt above):
+
+- `s13-albino_penguin-a1-20261216` (task `01a2800b-022d-7142-aaaa-200991568ae1`, model `01a2800c-4d46-7726-955f-e705cc796c93`,
+  export `01a2800c-df1b-7149-86de-f6a0c38e3feb`), **kept on the first generation**: a heavy, grotesque six-foot overgrown king penguin
+  standing upright facing straight ahead with long paddle flippers cleanly separated from the barrel flanks, two broad pale-pinkish
+  webbed feet flat on the ground, stiff wedged tail behind, strong pale-grey beak, and two sunken pale-pinkish atrophied eye-slits
+  with no eyeballs. Exported as GLB, unpacked with `glb_plain.mjs`, and brought via `tripo_body.py albino_penguin <plain.glb> --ahead x`.
+
+**Changes by hand** (`tools/creatures/creatures/albino_penguin*.py`):
+
+1. **Size and centring** (`albino_penguin_body.py`): grown to 1.80 m (inside its 1.805 m `cone` capsule; `HEIGHT, RADIUS = 1.805, 0.494`)
+   and shifted by `DX = 0.005 m, DZ = 0.12 m` so the barrel centres over `(0, 0)` with the broad webbed feet planted slightly forward.
+2. **Skeleton**: our own **24-bone** penguin skeleton (`albino_penguin.py`): core and head (10 bones: `root`, `hips`, `belly`, `spine`,
+   `chest`, `neck`, `head`, `jaw`, `tail0`, `tail1`), flippers (6 bones: `flipperUpper/Mid/Tip` L/R), and short legs & webbed feet
+   (8 bones: `thigh`, `shin`, `foot`, `toe` L/R).
+3. **Weights by region** (`albino_penguin_body.py`): flippers isolated along the exact measured air-gap midpoint between flank and
+   paddle (`y = 0.40..1.18`) so flapping flippers never pull torso flank vertices; lower mandible (`jaw`) hinged under the beak slit;
+   short legs and broad webbed feet weighted below `y = 0.30`; stiff wedged tail behind `z = -0.28`.
+4. **Page and paint** (`albino_penguin_paint.py`): Tripo's texture reprojected onto the 256 px page, compressed to `MEAN_LUMA = 0.33`
+   and capped at `MAX_LUMA = 0.45` (the initial 0.54 luminance pass bloomed to flat white under the investigator's lantern), with AO
+   hollows deepened, subtle damp cool-grey staining near the lower belly/tail/ankles, cool horn-grey beak shading, pale-pinkish
+   webbing and eye-slits preserved, and strictly **zero emissive glow anywhere** (`MODEL_EYES.albino_penguin = null` and
+   `MODEL_TONE_SHARE.albino_penguin = 0.22` in `src/data/creatureFx.ts`).
+5. **Footfalls and harmless status**: keeps `attacks: []` (`damage: 0`, exempt harmless in `tests/foesStrike.test.ts`); added
+   `OWN_STEP.albino_penguin` in `src/data/creatureSteps.ts` (`smack`, gain 0.45, pitch 0.72, `feet: { hind: 2, fore: 0, walk: 0.24, run: 0.36, soft: true }`)
+   so its broad webbed waddle is heard on snow and cavern stone.
+
+**Numbers**: **5,000 / 2,500 / 1,150** triangles across three LODs; **24 bones**; one **256 px** page (91 texels/m, 64% used, density
+0.75–1.92 of median, worst pull 1.42); 335,496 bytes; **10 clips** (550 frames, 0 warnings; `guardBreak`/`parried` borrow `stagger`,
+`evade` borrows `run`); 1.80 m tall in its 1.805 m capsule. Baked hurt shape (`hurt_bake.mjs albino_penguin`): 23 capsules, 5 clips,
+4,792 bytes.
+
+## Clips
+
+`idle` (240 frames: slow heavy chest breath, blind listening head-cocks side to side, slight flipper shifts, occasional beak gape),
+`walk` (48: heavy side-to-side penguin waddle on `footL`/`footR` markers, stride 0.42 m), `run` (28: frantic panic waddle-flee pitched
+forward with flippers flapping awkwardly and beak open, stride 0.64 m), `turn` (40: waddling shuffle round on the spot, 0.75 rad), four
+hurts (20 each), `stagger` (34: reels back onto its stiff wedged tail with flippers thrown wide), and `death` (80: rears back and
+topples heavily sideways onto its right flank, flippers twitching flat before falling still).
+
+## Proof
+
+Photographed in the game (`tools/creature_shots.mjs`, 2026-12-16), the model on the left, its old sprite on the right:
+
+![four sides and two quarters by moon](albino_penguin_turn_moon.png)
+![the same by the investigator's lantern](albino_penguin_turn_lantern.png)
+![motion strips at 3/4 view by lantern: walk (0, 12, 24, 36); panic run (0, 7, 14, 21); death side-tumble (10, 24, 38, 58)](albino_penguin_motion.png)
+
+**Look pass**: first pass at `MEAN_LUMA = 0.54` blew out to bloomy white under the lantern and pulled a triangle of torso flank when the
+flippers lifted in `run` and `death`. Lowering `MEAN_LUMA` to `0.33` with `MODEL_TONE_SHARE = 0.22` gave crisp matte bone-white / cool
+pale-grey plumage under both moon and lantern with zero bloom and clearly legible sunken eye-slits; isolating flipper weights along the
+exact measured air-gap midpoint removed all flank stretching across `walk`, `run`, and `death`.
+
+## What I could not judge
+
+- **Self-hit advisory in `death`**: `body` and `footR` overlap up to 8.0 cm while lying collapsed on its right flank (advisory; zero
+  faults across all active clips, with a single-frame 2.8 cm brief touch on `body`/`footL` in `run`).
+- **Motion in play**: verified from stills and motion strips, not a live snow-march run across the Mountains of Madness.

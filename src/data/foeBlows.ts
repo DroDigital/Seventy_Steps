@@ -217,6 +217,14 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     migo_spore: mine('mi_go', 'splat', 'bloom', 'spore'), // the pod of pink spores bursting where it lands
     migo_buzz: mine('mi_go', 'swirl', 'pulse', 'none'), // the head's colours flashing out with the buzz, beat on beat
   },
+  elder_thing: { // (2026-12-16, Phase 13a)
+    elder_whip: mine('elder_thing', 'lash', 'snap', 'none'), // two front crinoid arms snapping across
+    elder_radiate: mine('elder_thing', 'lash', 'bloom', 'frost', 'swirl'), // all five crinoid arms radiating as the five wings fan out
+    elder_stride: mine('elder_thing', 'crescent', 'drag', 'frost'), // swift low crinoid slash on a five-paddle stride
+    elder_stride_2: mine('elder_thing', 'ripple', 'snap', 'dust'), // muscular lower-arm/paddle thrust driving straight forward
+    elder_disturb: mine('elder_thing', 'glint', 'snap', 'frost', 'sigil'), // five-sided molecular-disturbance emitter discharging a pentastar pulse
+    elder_pipe: mine('elder_thing', 'swirl', 'pulse', 'mote'), // wide-ranged musical piping notes from the central aperture
+  },
   martense_degenerate: { // (2026-12-08, Phase 11)
     martense_fang: mine('martense_degenerate', 'jaws', 'snap', 'none'), // the yellow fangs snapping once
     martense_claw: mine('martense_degenerate', 'rake', 'drag', 'dust'), // the heavy forelimb raked wide, burrow-grit off its talons
@@ -226,6 +234,16 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     martense_drop: mine('martense_degenerate', 'dash', 'snap', 'dust'), // the low spring on all fours, earth kicked up
     martense_clod: mine('martense_degenerate', 'splat', 'settle', 'dust'), // the clod bursting where it falls, loam settling
     martense_stare: mine('martense_degenerate', 'eye', 'bloom', 'none'), // the stare: an eye swelling, silent
+  },
+  gnoph_keh: { // (2026-12-16, Phase 13a)
+    gnoph_gore: mine('gnoph_keh', 'jaws', 'snap', 'none'), // the snout horn and cannibal jaws lunging quick
+    gnoph_sweep: mine('gnoph_keh', 'rake', 'drag', 'frost'), // long upper arm raked wide off a bipedal rear
+    gnoph_maul: mine('gnoph_keh', 'rake', 'snap', 'down'), // upper-left claw slash, shaggy hoar-fur shaken off
+    gnoph_maul_2: mine('gnoph_keh', 'crescent', 'snap', 'none'), // middle rib-limb slashing back across
+    gnoph_maul_3: mine('gnoph_keh', 'ripple', 'settle', 'frost', 'rake'), // both long arms crashing down onto the snow
+    gnoph_rush: mine('gnoph_keh', 'dash', 'drag', 'none'), // six-limbed glacial rush, horn lowered
+    gnoph_ice: mine('gnoph_keh', 'glint', 'snap', 'frost'), // jagged glacier-ice chunk hurled straight
+    gnoph_howl: mine('gnoph_keh', 'plume', 'bloom', 'frost', 'swirl'), // freezing mountain howl from its reared jaws
   },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)

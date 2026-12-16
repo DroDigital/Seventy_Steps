@@ -172,6 +172,23 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 13a is built** (2026-12-16): Mountains of Madness, part 1 — the Albino Penguin, the Gnoph-keh, and the Elder Thing (all three
+  standard-enemy 5,000 / 2,500 / 1,150 triangles, 256 px page, unrigged Tripo HD + skeletons of our own; Phase 13b `shoggoth` /
+  `shoggoth_boss` not yet started):
+  - `albino_penguin` (1.805 m, 24 bones, `attacks: []` kept, atrophied pale eye-slits with `MODEL_EYES.albino_penguin = null`,
+    `MODEL_TONE_SHARE = 0.22`, `OWN_STEP` webbed footfalls in `src/data/creatureSteps.ts`, sheet `docs/creature_models/albino_penguin.md`).
+  - `gnoph_keh` (1.955 m, `over: 0.15`, 44 bones, six-limbed with code-grafted single curved snout horn and muscular shaggy middle
+    rib-limbs, shifting 4/6/2-limb gaits across `walk`/`run`/`gnoph_rush`/`gnoph_sweep`/`gnoph_howl`, weathered hoar-grey fur with
+    `MODEL_EYES.gnoph_keh = null` and `MODEL_TONE_SHARE = 0.24`, §10 moveset of 8 attacks at 5.35 power in `src/data/foeMovesLesser.ts`
+    with new `'ice'` shard shot form, leaves `SHARED_STILL`, sheet `docs/creature_models/gnoph_keh.md`).
+  - `elder_thing` (2.38 m, `over: 0.25`, 78 bones, strict 72° 5-fold symmetry over Tripo HD organic leather texture donor, five folding
+    serrated wings of 5 bones each = 25 wing bones, five branching crinoid arms, horizontal ochre starfish crown with desaturated prismatic
+    cilia, glossy dark-red eye globes with no glow, five dark sea-green lower starfish paddles in a pentagram stride, five-sided metallic
+    molecular-disturbance emitter prop raised for `elder_disturb`, §10 moveset of 6 attacks at 4.10 power in `src/data/foeMovesGreater.ts`
+    keeping `cooldown: [70, 120]`, leaves `SHARED_STILL`, sheet `docs/creature_models/elder_thing.md`).
+  - Still open for the author's eye: the penguin's `death` advisory touches; the Gnoph-keh's code-built middle rib-limbs and snout horn
+    against Tripo's shaggy body (and `death` advisory touches); the Elder Thing's wings kept slightly open at rest so the serrated profile
+    reads at play distance.
 - **Phase 13 is decided** (2026-12-16): Mountains of Madness (`mountains`, next in journey order after Vermont) reviewed
   (docs/CREATURE_REVIEWS.md, "Phase 13 on paper: Mountains of Madness", §§30–33 and "Decided (2026-12-16, Phase 13)") and four sheets
   written (`albino_penguin`, `gnoph_keh`, `elder_thing`, `shoggoth` covering both standard `shoggoth` and `bossVariant` Elder Shoggoth;

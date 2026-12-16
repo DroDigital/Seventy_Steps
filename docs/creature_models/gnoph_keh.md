@@ -1,12 +1,12 @@
 # The Gnoph-keh
 
 Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §31); **decided** the same day ("Decided (2026-12-16, Phase 13)": six-limbed
-horned polar beast in weathered hoar-grey fur, no eye glow, §10 moveset at 5.35 power, Tripo HD unrigged on 44 bones; Phase 13a). A
-standard enemy of the Mountains of Madness
-(`src/data/entities/lesser.ts`, `pack_hunter`, `canonLooks: true`), met in the realm's spawn table (`regions.ts`: weight 2), at the
-Wrecked Camp and the Shoggoth's Tunnel (`poisBeyond.ts`), at two monuments (`monumentsDeep.ts`: the Five-Pointed Tower and the Bridged
-Towers), and in the Elder City (`dungeonsDeep.ts`: observatory, murals). Nothing here changes a number in the game; the moveset below is the one it will be
-built with (`src/data/foeMovesLesser.ts`, under §10).
+horned polar beast in weathered hoar-grey fur, no eye glow, §10 moveset at 5.35 power, Tripo HD unrigged on 44 bones; Phase 13a);
+**built 2026-12-16** (`public/creatures/models/gnoph_keh.s7m`). A standard enemy of the Mountains of Madness
+(`src/data/entities/lesser.ts`, `pack_hunter`, `canonLooks: true`, `model: { asset: 'gnoph_keh', over: 0.15 }`), met in the realm's spawn
+table (`regions.ts`: weight 2), at the Wrecked Camp and the Shoggoth's Tunnel (`poisBeyond.ts`), at two monuments (`monumentsDeep.ts`:
+the Five-Pointed Tower and the Bridged Towers), and in the Elder City (`dungeonsDeep.ts`: observatory, murals). Its §10 moveset is live
+in `src/data/foeMovesLesser.ts` (5.35 physical power, leaving `SHARED_STILL`).
 
 ## The tale's words
 
@@ -141,3 +141,42 @@ author picks 4-limbed or charcoal fur in question 1):
 
 Negative prompt: `glowing eyes, ice crystals on body, magic frost aura, yeti mascot, cartoon, cute, toy, gorilla normal four-limbed,
 antlers, two horns, moose, clothing, weapon, armor, snow base, pedestal`
+
+## Built (2026-12-16, Phase 13a)
+
+- **Tripo generations** (family `hd`, `v3.5-20261108`, textured, unrigged, exact prompt & negative prompt above):
+  - `s13-gnoph_keh-a1-20261216` — task `01a2800e-a246-7435-b737-f64f0cd2c25b`, model `01a28010-d49f-77eb-b7d4-9f9e03f39287`: produced two
+    horns, four limbs, and one glowing amber eye (set aside).
+  - **`s13-gnoph_keh-a2-20261216` (selected)** — task `01a28011-9718-77b1-984a-7b9fdb82013b`, model `01a28013-ec35-7ab0-9347-4889ed25fde7`,
+    export `01a28018-555c-7431-a8fd-e42516dbf8dc`: cleanest hunched gaunt polar silhouette, unlit dark animal eyes, long ground-reaching
+    clawed arms, open cannibal jaws; unpacked via `glb_plain.mjs` + `tripo_body.py gnoph_keh --ahead x` into
+    `tools/creatures/build/gnoph_keh/body.npz` (1,086,440 points, 1,991,968 triangles).
+  - `s13-gnoph_keh-a3-20261216` — task `01a28015-5c6f-72d8-8ab1-7ed7dd85a3ed`, model `01a28017-809c-73dc-8563-ef4233a2c039`: two horns and
+    four limbs (set aside).
+- **Body, skeleton & parts** (`tools/creatures/creatures/gnoph_keh*.py`): Tripo's body grown to 1.85 m, squared by +7.5°, and its stray
+  asymmetrical brow/ear spikes pressed smoothly back into the skull fur dome (`gnoph_keh_body.py`); our single sharp curved snout/brow
+  horn and the muscular, shaggy middle pair of clawed rib-limbs added in code (`gnoph_keh_parts.py`, 572 triangles total) and rigged onto
+  our own 44-bone six-limbed skeleton (`gnoph_keh.py`, with hinged cannibal lower jaw).
+- **Mesh, page & paint**: `public/creatures/models/gnoph_keh.s7m` (630,932 bytes) — **4,898 / 2,500 / 1,150 triangles** across 3 LODs
+  (`WAYS = {'unwrap': 'smart66'}`, `ACROSS_SEAMS = CLOSED = (1, 2)`), **44 bones**, **256 px page** (43 texels/m, density 0.70–1.84 of
+  median, worst pull 1.88). Painted (`gnoph_keh_paint.py`) with Tripo's shaggy hoar-grey/off-white polar fur toned under the game's bloom
+  ceiling (`MEAN_LUMA = 0.29`, `MAX_LUMA = 0.43`), striated weathered ivory snout horn, shaggy hoar-grey middle rib-limbs grading into dark
+  claws, dried-blood muzzle rust, and strictly zero glow (`MODEL_EYES.gnoph_keh = null`, `MODEL_TONE_SHARE.gnoph_keh = 0.24` so moonlight
+  reads hoar-grey rather than bright blue).
+- **Clips, moveset & hurt shape**: 18 clips, 1,057 frames, 0 warnings (`check.py gnoph_keh` exits `clean`; advisory `death` note only):
+  - Shifting limb-count gaits: 4-limb knuckle prowl in `walk`, low 6-limb sprint in `run` and `gnoph_rush`, upright 2-limb rear in
+    `gnoph_sweep` and `gnoph_howl`.
+  - All 8 §10 attacks live in `src/data/foeMovesLesser.ts` (power sum 5.35, `gnoph_ice` using new `'ice'` jagged glacial-shard shot form
+    in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, released within 2 cm of `clawR` on frame 48; every melee strike inside its
+    hit sphere on all active frames), plus `OWN_BLOWS.gnoph_keh`, sounds/tells, and DE/ES/FR translations.
+  - Hurt shape baked to `src/data/hurt/shapes/gnoph_keh.ts` (40 capsules, 13 clips, 49,528 bytes).
+- **Proof pictures**:
+  - Turn (moon): `docs/creature_models/gnoph_keh_turn_moon.png`
+  - Turn (lantern): `docs/creature_models/gnoph_keh_turn_lantern.png`
+  - Motion (4-limb `walk`, 6-limb `run`, 2-limb `gnoph_howl`, `death`): `docs/creature_models/gnoph_keh_motion.png`
+  - Strikes with hit volumes: `docs/creature_models/gnoph_keh_strike.png`
+- **Notes for the author's eye**:
+  - All three Tripo generations produced 4 limbs and twin brow horns/ears; pressing the stray brow spikes back into the skull fur and
+    grafting the single curved snout horn + muscular shaggy middle rib-limbs in code honours both *Polaris* and *The Horror in the Museum*
+    cleanly while keeping Tripo's shaggy polar fur silhouette.
+  - `guardBreak` and `parried` borrow `stagger`.

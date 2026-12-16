@@ -2,12 +2,12 @@
 
 Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §32); **decided** the same day ("Decided (2026-12-16, Phase 13)": five folding
 serrated wings of 5 bones each, five-sided molecular-disturbance emitter prop, §10 moveset at 4.10 power, Tripo HD core with code-enforced
-5-fold symmetry on 78 bones; Phase 13a). A greater enemy of the Mountains of Madness
-(`src/data/entities/greater.ts`, `skirmisher`, `cooldown: [70, 120]`, `voice: 'piping'`, `resist: ['blunt']`), met in the realm's spawn
-table (`regions.ts`: weight 2), at the Wrecked Camp and the Sculptured Hall (`poisBeyond.ts`), at all three monuments (`monumentsDeep.ts`:
-the Five-Pointed Tower, the Bridged Towers, the Cluster of Needles), and throughout the Elder City (`dungeonsDeep.ts`: arcade, deep_stair,
-hatchery, warren [lurk], ramp ×2, frieze). Nothing here changes a number in the game; the moveset below is the one it will be built with
-(`src/data/foeMovesGreater.ts`, under §10).
+5-fold symmetry on 78 bones; Phase 13a); **built 2026-12-16** (`public/creatures/models/elder_thing.s7m`). A greater enemy of the
+Mountains of Madness (`src/data/entities/greater.ts`, `skirmisher`, `cooldown: [70, 120]`, `voice: 'piping'`, `resist: ['blunt']`,
+`model: { asset: 'elder_thing', over: 0.25 }`), met in the realm's spawn table (`regions.ts`: weight 2), at the Wrecked Camp and the
+Sculptured Hall (`poisBeyond.ts`), at all three monuments (`monumentsDeep.ts`: the Five-Pointed Tower, the Bridged Towers, the Cluster of
+Needles), and throughout the Elder City (`dungeonsDeep.ts`: arcade, deep_stair, hatchery, warren [lurk], ramp ×2, frieze). Its §10
+moveset is live in `src/data/foeMovesGreater.ts` (4.10 physical power, retaining `cooldown: [70, 120]`, leaving `SHARED_STILL`).
 
 ## The tale's words
 
@@ -170,3 +170,48 @@ symmetrised in code if Tripo drifts off pentaradial symmetry).** Text to model, 
 
 Negative prompt: `human face, eyes on torso, glowing eyes, neon, bright rainbow, butterfly wings, feathered wings, four legs, six legs,
 octopus head, Cthulhu, cartoon, cute, toy, plant pot, flower, base, pedestal`
+
+## Built (2026-12-16, Phase 13a)
+
+- **Tripo generations** (family `hd`, `v3.5-20261108`, textured, unrigged, exact prompt & negative prompt above):
+  - `s13-elder_thing-a1-20261216` — task `01a28018-7712-771d-b467-30ed82b140c6`, model `01a2801a-0d2a-78b8-b681-fe7ff3eba47f`: vertical
+    starfish face and 6 leaf-like wings (set aside).
+  - **`s13-elder_thing-a2-20261216` (selected as organic surface/texture donor)** — task `01a2801b-5ecd-709a-b3bc-2e880263b3a9`, model
+    `01a2801d-176e-720f-b505-f8de3b38e802`, export `01a2801f-9fb4-7d13-a768-37538408a1e4`: strong dark slate-grey ribbed leather barrel,
+    serrated veined wing texture, pale bulbous neck, dark sea-green lower starfish base; unpacked via `glb_plain.mjs` +
+    `tripo_body.py elder_thing --ahead x` into `tools/creatures/build/elder_thing/body.npz` (1,028,668 points, 1,971,338 triangles).
+- **Strict 5-fold geometry, skeleton & emitter prop** (`tools/creatures/creatures/elder_thing*.py`): because Tripo drifts off exact
+  pentaradial counts, the entire body is built with strict 72° 5-fold radial symmetry (`elder_thing_body.py`, analytical bone weights)
+  while sampling Tripo's organic leather/barrel surface detail folded 5-fold in `elder_thing_paint.py`. Rigged onto our **78-bone
+  pentaradial skeleton** (`elder_thing.py`, ≤ 128 cap):
+  - Core & horizontal starfish crown (14 bones): `root`, `base`, `belly`, `chest`, `neck`, `head`, `eyeStalk0..4`, `mouthRing`, `ciliaL/R`.
+  - Five branching light-grey crinoid arm-systems (15 bones): `armStalk0..4`, `armBranch0..4`, `armTips0..4`.
+  - **Five folding serrated wings of 5 bones each (25 wing bones total)**: `wingRoot0..4`, `wingMid0..4`, `wingTip0..4`, `wingRibA0..4`,
+    `wingRibB0..4` tucked in the five 36°-offset furrows between ridges.
+  - Five muscular dark sea-green lower starfish limbs ending in 5-veined triangular webbed paddles (20 bones): `footHip0..4`,
+    `footKnee0..4`, `footAnkle0..4`, `footPaddle0..4`.
+  - Five-sided dark-metallic molecular-disturbance emitter prop (`elder_thing_parts.py`, 90 triangles via `extras()`, 4 bones:
+    `emitterBase`, `emitter`, `emitterRing`, `emitterTip`) carried on the lower front ridge and raised between two crinoid arms for
+    `elder_disturb`.
+- **Mesh, page & paint**: `public/creatures/models/elder_thing.s7m` (645,700 bytes) — **4,939 / 2,500 / 1,152 triangles** across 3 LODs
+  (`WAYS = {'unwrap': 'smart66'}`, `ACROSS_SEAMS = CLOSED = (1, 2)`), **78 bones**, **256 px page** (43 texels/m, density 0.82–1.66 of
+  median, worst pull 1.51), standing **2.37 m** tall in its 2.38 m capsule (`0.2 cm` off ground at rest). Painted (`elder_thing_paint.py`)
+  to Lake's exact palette below the bloom ceiling (`max <= 0.44`), with zero emissive glow (glossy dark crimson-red eye globes carry a
+  painted wet specular glint only).
+- **Clips, moveset & hurt shape**: 16 clips, 961 frames, 0 warnings, **0.0 cm deepest self-hit across all 16 clips including `death`**
+  (`check.py elder_thing` exits `clean`):
+  - Pentagram five-paddle stride (`0 -> 2 -> 4 -> 1 -> 3`) in `walk` and `run`, independent eye-stalk scanning and cilia shimmer in
+    `idle`, pleated furrow wings flaring open in `elder_radiate`, `elder_pipe`, `stagger`, and half-spilled in `death`.
+  - All 6 §10 attacks live in `src/data/foeMovesGreater.ts` (power sum 4.10, `cooldown: [70, 120]` retained; `elder_disturb` looses
+    `'pentastar'` within 9 cm of `emitterTip` on frame 44; all four melee blows inside their hit spheres on every active frame), plus
+    `OWN_BLOWS.elder_thing`, sounds/tells, and DE/ES/FR translations.
+  - Hurt shape baked to `src/data/hurt/shapes/elder_thing.ts` (68 capsules, 11 clips, 67,971 bytes).
+- **Proof pictures**:
+  - Turn (moon): `docs/creature_models/elder_thing_turn_moon.png`
+  - Turn (lantern): `docs/creature_models/elder_thing_turn_lantern.png`
+  - Motion (5-paddle `walk` & `run`, `elder_pipe` wings flared, `death`): `docs/creature_models/elder_thing_motion.png`
+  - Strikes with hit volumes: `docs/creature_models/elder_thing_strike.png`
+- **Notes for the author's eye**:
+  - At rest (`walk` / `turn`), the five wings sit slightly flared out of the furrows so their serrated silhouette and lighter tubular
+    struts remain clearly legible at play distance, then open wide in `elder_radiate`, `elder_pipe`, `stagger`, and `death`.
+  - `guardBreak` and `parried` borrow `stagger`; `evade` borrows `run`.

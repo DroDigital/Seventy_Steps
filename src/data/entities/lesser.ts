@@ -185,14 +185,14 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'albino_penguin', name: 'Blind Albino Penguin', source: 'At the Mountains of Madness', regions: ['mountains'], canonLooks: true, voice: 'squawk',
-    sprite: { silhouette: 'cone', palette: 'pallid', scale: 1.9, eyes: 0, limbs: 0 },
+    sprite: { silhouette: 'cone', palette: 'pallid', scale: 1.9, eyes: 0, limbs: 0 }, model: { asset: 'albino_penguin' }, // six-foot blind albino penguin with atrophied eye-slits (docs/creature_models/albino_penguin.md)
     behavior: { archetype: 'skirmisher', params: { flee: 1, range: [4, 8], aggro: 8 }, attacks: [] },
     stats: st(60, 10, 0, 1.6, 0, 0), drops: { echoes: 5 }, insightOnSight: 0,
   },
   {
     id: 'gnoph_keh', name: 'Gnoph-keh', source: 'Polaris', regions: ['mountains'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'bite', 'combo'] },
+    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 2.3, eyes: 2 }, model: { asset: 'gnoph_keh', over: 0.15 }, // six-limbed horned polar beast in weathered hoar-grey fur (docs/creature_models/gnoph_keh.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['gnoph_gore', 'gnoph_sweep', 'gnoph_maul', 'gnoph_rush', 'gnoph_ice', 'gnoph_howl'] }, // its own blows (2026-12-16, Phase 13a: data/foeMovesLesser.ts)
     stats: st(300, 48, 32, 3.8, 0.2, 1), drops: { echoes: 100 }, insightOnSight: 0,
   },
 ]);

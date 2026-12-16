@@ -1,5 +1,6 @@
 /** Every creature model's baked hurt shape, by its file's name. Written by tools/creatures/hurt_bake.mjs: do not edit. */
 import type { HurtData } from './shape';
+import s_albino_penguin from './shapes/albino_penguin';
 import s_algol_light_being from './shapes/algol_light_being';
 import s_being_from_beyond from './shapes/being_from_beyond';
 import s_black_man from './shapes/black_man';
@@ -13,10 +14,12 @@ import s_deep_one from './shapes/deep_one';
 import s_dr_munoz from './shapes/dr_munoz';
 import s_dunwich_horror from './shapes/dunwich_horror';
 import s_edward_hutchinson from './shapes/edward_hutchinson';
+import s_elder_thing from './shapes/elder_thing';
 import s_ephraim_waite from './shapes/ephraim_waite';
 import s_exham_troglodyte from './shapes/exham_troglodyte';
 import s_father_dagon from './shapes/father_dagon';
 import s_ghoul from './shapes/ghoul';
+import s_gnoph_keh from './shapes/gnoph_keh';
 import s_haunter_of_the_dark from './shapes/haunter_of_the_dark';
 import s_innsmouth_hybrid from './shapes/innsmouth_hybrid';
 import s_joseph_curwen from './shapes/joseph_curwen';
@@ -43,4 +46,4 @@ import s_whisperer_eldritch from './shapes/whisperer_eldritch';
 import s_wilbur_whateley from './shapes/wilbur_whateley';
 import s_winged_hybrid from './shapes/winged_hybrid';
 
-export const HURT_DATA: Readonly<Record<string, HurtData>> = { algol_light_being: s_algol_light_being, being_from_beyond: s_being_from_beyond, black_man: s_black_man, brown_jenkin: s_brown_jenkin, charles_le_sorcier: s_charles_le_sorcier, colour_out_of_space: s_colour_out_of_space, cthulhu_cultist: s_cthulhu_cultist, curwen_pit_thing: s_curwen_pit_thing, dagon_priest: s_dagon_priest, deep_one: s_deep_one, dr_munoz: s_dr_munoz, dunwich_horror: s_dunwich_horror, edward_hutchinson: s_edward_hutchinson, ephraim_waite: s_ephraim_waite, exham_troglodyte: s_exham_troglodyte, father_dagon: s_father_dagon, ghoul: s_ghoul, haunter_of_the_dark: s_haunter_of_the_dark, innsmouth_hybrid: s_innsmouth_hybrid, joseph_curwen: s_joseph_curwen, keziah_mason: s_keziah_mason, lilith: s_lilith, martense_degenerate: s_martense_degenerate, martins_beach_horror: s_martins_beach_horror, medusa_gorgon: s_medusa_gorgon, mi_go: s_mi_go, moon_bog_wraith: s_moon_bog_wraith, mother_hydra: s_mother_hydra, rat_swarm: s_rat_swarm, reanimated_corpse: s_reanimated_corpse, shunned_house_entity: s_shunned_house_entity, simon_orne: s_simon_orne, terrible_old_man: s_terrible_old_man, the_hound: s_the_hound, the_outsider: s_the_outsider, the_unnamable: s_the_unnamable, thousand_young: s_thousand_young, voice_in_the_tomb: s_voice_in_the_tomb, whisperer: s_whisperer, whisperer_eldritch: s_whisperer_eldritch, wilbur_whateley: s_wilbur_whateley, winged_hybrid: s_winged_hybrid };
+export const HURT_DATA: Readonly<Record<string, HurtData>> = { albino_penguin: s_albino_penguin, algol_light_being: s_algol_light_being, being_from_beyond: s_being_from_beyond, black_man: s_black_man, brown_jenkin: s_brown_jenkin, charles_le_sorcier: s_charles_le_sorcier, colour_out_of_space: s_colour_out_of_space, cthulhu_cultist: s_cthulhu_cultist, curwen_pit_thing: s_curwen_pit_thing, dagon_priest: s_dagon_priest, deep_one: s_deep_one, dr_munoz: s_dr_munoz, dunwich_horror: s_dunwich_horror, edward_hutchinson: s_edward_hutchinson, elder_thing: s_elder_thing, ephraim_waite: s_ephraim_waite, exham_troglodyte: s_exham_troglodyte, father_dagon: s_father_dagon, ghoul: s_ghoul, gnoph_keh: s_gnoph_keh, haunter_of_the_dark: s_haunter_of_the_dark, innsmouth_hybrid: s_innsmouth_hybrid, joseph_curwen: s_joseph_curwen, keziah_mason: s_keziah_mason, lilith: s_lilith, martense_degenerate: s_martense_degenerate, martins_beach_horror: s_martins_beach_horror, medusa_gorgon: s_medusa_gorgon, mi_go: s_mi_go, moon_bog_wraith: s_moon_bog_wraith, mother_hydra: s_mother_hydra, rat_swarm: s_rat_swarm, reanimated_corpse: s_reanimated_corpse, shunned_house_entity: s_shunned_house_entity, simon_orne: s_simon_orne, terrible_old_man: s_terrible_old_man, the_hound: s_the_hound, the_outsider: s_the_outsider, the_unnamable: s_the_unnamable, thousand_young: s_thousand_young, voice_in_the_tomb: s_voice_in_the_tomb, whisperer: s_whisperer, whisperer_eldritch: s_whisperer_eldritch, wilbur_whateley: s_wilbur_whateley, winged_hybrid: s_winged_hybrid };

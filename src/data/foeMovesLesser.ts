@@ -149,6 +149,22 @@ export const LESSER_FOE_MOVES = {
     martense_clod: own('projectile', { windup: 50, recovery: 40, power: 0.45, poise: 0.3, range: [2.2, 12], bolts: { speed: 7.5, radius: 0.3, lob: true }, by: 'handR', from: 'palmR' }, 'It rakes up a clod of its burrow and heaves it high; it falls where you stood. You hear it dig: keep moving.'),
     martense_stare: own('gaze', { windup: 40, active: 24, recovery: 30, range: [2.2, 12], sanity: 0.4, by: 'head', from: 'eyeL' }, 'It freezes and stares, one eye blue, one brown, and makes no sound. Break its sight, or strike it where it crouches.'),
   },
+  // The Gnoph-keh ("Polaris"; "The Horror in the Museum"; docs/creature_models/gnoph_keh.md, decided 2026-12-16, Phase 13a): "the hairy,
+  // long-armed, cannibal Gnophkehs"; "the sharp horn of Gnoph-keh, the hairy myth-thing of the Greenland ice, that walked sometimes on two
+  // legs, sometimes on four, and sometimes on six." Its horn and cannibal jaws gore quick (the old bite), it rears onto two legs to rake
+  // one long upper arm wide (the old sweep), a three-beat maul strikes with upper-left, middle-right and both long arms crashing down (the
+  // old chain), it drops onto all six limbs to rush horn-first; from afar it rips up a jagged chunk of glacier ice and heaves it, and rears
+  // upright to howl across the ice.
+  gnoph_keh: {
+    gnoph_gore: own('bite', { windup: 18, active: 5, recovery: 22, power: 0.75, poise: 0.5, range: [0, 2.2], reach: 1.15, radius: 0.42, height: 0.72, arc: [0, 0], lunge: 0.9, by: 'horn' }, 'Its snout drops low and the sharp horn lunges forward with the jaws. Guard it; it is quick, not heavy.'),
+    gnoph_sweep: own('sweep', { windup: 26, active: 7, recovery: 26, power: 0.95, poise: 0.8, range: [0, 2.4], reach: 1.35, radius: 0.55, height: 0.65, arc: [75, -60], lunge: 0.5, by: 'armR' }, 'It rears onto its hind legs and rakes one long arm wide across you. Roll in under the arm as it comes.'),
+    gnoph_maul: own('combo', { windup: 20, active: 6, recovery: 8, power: 0.6, poise: 0.5, range: [0, 2.3], reach: 1.25, radius: 0.45, height: 0.62, arc: [-65, 40], lunge: 0.6, follow: 'gnoph_maul_2', by: 'armL' }, 'Upper claw, middle rib-claw, then both long arms crashing down together. Guard the first two; roll the crash.'),
+    gnoph_maul_2: link('combo_2', { windup: 16, active: 6, recovery: 8, power: 0.6, poise: 0.5, reach: 1.15, radius: 0.44, height: 0.52, arc: [55, -45], lunge: 0.5, follow: 'gnoph_maul_3', by: 'midArmR' }),
+    gnoph_maul_3: link('combo_3', { windup: 32, active: 6, recovery: 38, power: 1.1, poise: 1.2, reach: 1.25, radius: 0.58, height: 0.48, arc: [0, 0], lunge: 1.3, by: 'arms' }, 'Both long arms crash down together to end its maul, a breath late. Roll aside, then strike its back.'),
+    gnoph_rush: own('lunge', { windup: 30, active: 10, recovery: 34, power: 0.9, poise: 1, range: [2.2, 5.5], reach: 1.15, radius: 0.52, height: 0.46, arc: [0, 0], lunge: 3.2, by: 'horn' }, 'It drops onto all six limbs and rushes low, its sharp horn ahead. Roll aside as its shoulders coil.'),
+    gnoph_ice: own('projectile', { windup: 48, recovery: 40, power: 0.45, poise: 0.35, range: [2.2, 11], bolts: { speed: 10.5, radius: 0.3 }, by: 'armR', from: 'clawR' }, 'It rips a jagged shard of glacier ice from the crust and heaves it straight. You hear the ice crack: step off its line.'),
+    gnoph_howl: own('roar', { windup: 44, active: 24, recovery: 32, range: [2.2, 11], sanity: 0.4, by: 'head', from: 'mouth' }, 'It rears upright, spreads all four upper limbs and howls across the ice. Put stone between you, or cut it short.'),
+  },
   // The rat swarm ("The Rats in the Walls"): "the lean, filthy, ravenous army which had swept all before it and devoured fowl, cats, dogs,
   // hogs, sheep, and even two hapless human beings before its fury was spent"; "the verminous slithering of ravenous, gigantic rats",
   // "scampering and milling", "stampeding". A swarm: its jaws are one blow (the old bite), struck again and again as it floods over

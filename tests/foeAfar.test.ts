@@ -41,9 +41,11 @@ const OLD: Readonly<Record<string, readonly AttackId[]>> = {
   martense_degenerate: ['bite', 'sweep', 'combo'], // (2026-12-08, Phase 11)
   thousand_young: ['charge', 'bite', 'tentacle_burst'], // (2026-12-08, Phase 11)
   mi_go: ['projectile', 'grab', 'beam'], // (2026-12-11, Phase 11)
+  gnoph_keh: ['sweep', 'bite', 'combo'], // (2026-12-16, Phase 13a)
+  elder_thing: ['tentacle_burst', 'sweep', 'projectile'], // (2026-12-16, Phase 13a)
 };
 /** Those that hunt in packs, measured in packs; the rest alone. */
-const PACKS = ['ghoul', 'cthulhu_cultist', 'exham_troglodyte', 'deep_one', 'winged_hybrid', 'martense_degenerate', 'thousand_young']; // (the hybrid two to a pack in Providence's table)
+const PACKS = ['ghoul', 'cthulhu_cultist', 'exham_troglodyte', 'deep_one', 'winged_hybrid', 'martense_degenerate', 'thousand_young', 'gnoph_keh']; // (the hybrid two to a pack in Providence's table)
 const SIZES = [1, 2, 4, 6];
 const SEEDS = Array.from({ length: Number(process.env.AFAR_SEEDS ?? 8) }, (_, i) => i + Number(process.env.AFAR_SEED0 ?? 1)); // (eight: a pack's minute swings by a tenth from one seed to the next)
 const FRAMES = 60 * 60;

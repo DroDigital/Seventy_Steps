@@ -72,5 +72,8 @@ export const FEET: Readonly<Record<Silhouette, Feet | null>> = {
  */
 export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number; pitch: number; feet?: Feet; gap?: number }>> = {
   black_man: { set: 'click', gain: 1.6, pitch: 0.9 },
-  ...(__DEMO__ ? {} : { dunwich_horror: { set: 'slime', gain: 2.6, pitch: 0.42, feet: { hind: 4, fore: 0, walk: 0.4, run: 0.8, soft: true }, gap: 0.42 } }), // (none in the demo, which has no Horror)
+  ...(__DEMO__ ? {} : {
+    dunwich_horror: { set: 'slime', gain: 2.6, pitch: 0.42, feet: { hind: 4, fore: 0, walk: 0.4, run: 0.8, soft: true }, gap: 0.42 }, // (none in the demo, which has no Horror)
+    albino_penguin: { set: 'smack', gain: 0.45, pitch: 0.72, feet: { hind: 2, fore: 0, walk: 0.24, run: 0.36, soft: true } }, // broad webbed feet slapping snow and cavern stone ("occasional penguin tracks"; 2026-12-16, Phase 13a)
+  }),
 };

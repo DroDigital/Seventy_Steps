@@ -77,7 +77,11 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
  * tone itself is render/spriteTone.ts toneOf). A grey body otherwise takes half the realm's colour as its own. The Dunwich Horror
  * (2026-12-13): "all grey, with kinder blue or purple rings", where by moon the night's blue filled its grey and it read blue.
  */
-export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : { dunwich_horror: 0.3 }; // (none in the demo, which has no Horror)
+export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
+  dunwich_horror: 0.3, // (none in the demo, which has no Horror)
+  albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
+  gnoph_keh: 0.24, // weathered hoar-grey / dirty off-white polar fur: reads hoar-grey rather than bright blue under the moon (2026-12-16, Phase 13a)
+};
 
 /**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in
@@ -94,6 +98,10 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
   ghoul: [0.72, 0.15, 0.09], // "glaring red eyes", "bloodshot eyes" ("Pickman's Model"), where its frames have small pale ones
   charles_le_sorcier: null, // "twin caves of abysmal blackness" ("The Alchemist"): no light in them, where his frames have magenta ones in a hood
   black_man: null, // "no trace of expression on his small, regular features" ("The Dreams in the Witch House"): nothing lit in them, where his frames have violet eyes in a hood (2026-12-05)
+  ...(__DEMO__ ? {} : {
+    albino_penguin: null, // "atrophied their eyes to mere useless slits" ("At the Mountains of Madness"): no eyeballs and no glow (2026-12-16, Phase 13a)
+    gnoph_keh: null, // deep-set animal eyes under matted polar fur, no eye glow ("Polaris" / "The Horror in the Museum"; 2026-12-16, Phase 13a)
+  }),
 };
 
 /**

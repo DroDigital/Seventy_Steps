@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
 import { BREATH, FAR_READ } from '../src/data/creatureFx';
-import { FEET } from '../src/data/creatureSteps';
+import { FEET, OWN_STEP } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
@@ -37,7 +37,7 @@ const footless = (id: string): boolean => { // afloat: no step, no print (data/c
   const d = withModel.find((e) => e.id === id);
   const look = d?.sprite;
   const still = !!d && toCombatant(d).brain?.params.mobile === false; // (2026-12-14, raised for every creature: one that never leaves its place, seated or rooted, never steps: the Whisperer in its chair)
-  return !swarmOf(models.get(id)!) && ((!!look && FEET[look.silhouette] === null) || still);
+  return !swarmOf(models.get(id)!) && ((!!look && FEET[look.silhouette] === null && !OWN_STEP[id]?.feet) || still);
 };
 const CARRIED = ['idle', 'walk', 'run', 'turn', 'hurt_front', 'hurt_back', 'hurt_left', 'hurt_right', 'stagger', 'death'];
 
@@ -123,7 +123,7 @@ describe('the creatures that have a model', () => {
     for (const name of CARRIED) expect(m.clips.has(name), `${id} has no ${name}`).toBe(true);
     const moves = toCombatant(d).moves;
     const attacks = Object.keys(moves).filter((k) => moves[k].hit && m.clips.has(k));
-    expect(attacks.length || Object.keys(moves).filter((k) => OWN_SPECS[k] && m.clips.has(k)).length, `${id} has a clip for at least one of its blows`).toBeGreaterThan(0); // (a blow that wounds by no volume, a voice, a bank of air, a beam, counts: 2026-12-06)
+    if (d.behavior.attacks.length > 0) expect(attacks.length || Object.keys(moves).filter((k) => OWN_SPECS[k] && m.clips.has(k)).length, `${id} has a clip for at least one of its blows`).toBeGreaterThan(0); // (a blow that wounds by no volume, a voice, a bank of air, a beam, counts: 2026-12-06; a harmless creature with `attacks: []`, like the Blind Albino Penguin, has none: 2026-12-16)
     for (const [k, move] of Object.entries(moves)) { // every attack is drawn by a clip of its own: none borrows another's (§8, §10)
       if (['stagger', 'guardBreak', 'parried', 'death', 'evade'].includes(k)) continue;
       expect(m.clips.has(k), `${id}'s ${k} has a clip of its own`).toBe(true);

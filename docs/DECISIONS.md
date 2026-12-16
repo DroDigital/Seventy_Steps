@@ -3025,3 +3025,34 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   "Decided (2026-12-16, Phase 13)"). Recorded on the review and all four creature sheets. Build begins with **Phase 13a**
   (`albino_penguin`, `gnoph_keh`, `elder_thing`) as soon as the Tripo 3D MCP plugin (`tripo-3d`) is connected in a session.
 
+### Phase 13a built: Mountains of Madness, part 1 (2026-12-16)
+
+- **`albino_penguin`** (`public/creatures/models/albino_penguin.s7m`, 335,496 bytes; Tripo HD task `01a2800b-022d-7142-aaaa-200991568ae1`):
+  24-bone penguin skeleton, 5,000 / 2,500 / 1,150 tris, 256 px page, `attacks: []` unchanged, `MODEL_EYES.albino_penguin = null`,
+  `MODEL_TONE_SHARE.albino_penguin = 0.22` (demo-gated) so matte bone-white plumage stays pale under moonlight without lantern bloom
+  (`MEAN_LUMA = 0.33`, `MAX_LUMA = 0.45`), and `OWN_STEP.albino_penguin` webbed footfalls in `src/data/creatureSteps.ts` (demo-gated).
+  Updated `tests/creatureModels.test.ts` so `footless` checks `!OWN_STEP[id]?.feet` and guards the ≥1 attack-clip assertion on
+  `d.behavior.attacks.length > 0`.
+- **`gnoph_keh`** (`public/creatures/models/gnoph_keh.s7m`, 630,932 bytes; Tripo HD task `01a28011-9718-77b1-984a-7b9fdb82013b` selected of
+  three): 44-bone six-limbed skeleton, 4,898 / 2,500 / 1,150 tris, 256 px page (`WAYS = {'unwrap': 'smart66'}`, `ACROSS_SEAMS = CLOSED =
+  (1, 2)` for clean shaggy-fur packing). Stray Tripo brow spikes folded into the skull mane; single curved snout horn and muscular shaggy
+  middle rib-limbs added in code (`gnoph_keh_parts.py`) on FK channels to avoid IK pole flips; shifting 4-limb `walk`, 6-limb `run`/
+  `gnoph_rush`, and 2-limb rear in `gnoph_sweep`/`gnoph_howl`. `MODEL_EYES.gnoph_keh = null`, `MODEL_TONE_SHARE.gnoph_keh = 0.24`
+  (demo-gated). §10 moveset live in `src/data/foeMovesLesser.ts` (6 opening blows / 8 attacks, 5.35 power, leaves `SHARED_STILL`), new
+  `'ice'` jagged glacial-shard shot form in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, plus `OWN_BLOWS`, sounds/tells, and
+  DE/ES/FR translations.
+- **`elder_thing`** (`public/creatures/models/elder_thing.s7m`, 645,700 bytes; Tripo HD task `01a2801b-5ecd-709a-b3bc-2e880263b3a9` selected
+  of two as organic leather texture donor): 78-bone strictly 5-fold (72°) pentaradial skeleton, 4,939 / 2,500 / 1,152 tris, 256 px page,
+  **five folding serrated wings of 5 bones each (25 wing bones total)**, five branching crinoid arms, horizontal ochre starfish crown with
+  desaturated prismatic cilia, glossy dark-red eye globes (wet glint only, zero glow), five muscular sea-green lower starfish paddles in a
+  pentagram stride, and crisp 5-sided metallic molecular-disturbance emitter (`elder_thing_parts.py`) raised by two crinoid arms for
+  `elder_disturb`. Zero self-hit (0.0 cm) across all 16 clips including `death`. §10 moveset live in `src/data/foeMovesGreater.ts` (5
+  opening blows / 6 attacks, 4.10 power, `cooldown: [70, 120]` retained, leaves `SHARED_STILL`; `elder_disturb`/`elder_pipe` range `[3, 14]`
+  and close blows `[0, 3]`/`[0, 3.2]` for clean overlap), plus `OWN_BLOWS`, sounds/tells, and DE/ES/FR translations.
+- **Hallucination visions (`src/systems/hallucinations.ts`)**: `conjure()` already stripped chain heads (`follow`) and `isAfar` blows from
+  a vision's `br.def.attacks`, but left `br.def.own = true`, causing visions of creatures with own movesets to enter `ownBlow`/`chooseOwn`
+  while waiting out of reach (burning RNG on empty pools) or stall mute when only one close blow fit the distance. Clearing `own: undefined`
+  on conjured visions keeps them walking up and striking cleanly via `chooseAttack`, and keeps `tests/balance.test.ts` unaffected as lesser
+  foes leave `SHARED_STILL`.
+- Phase 13b (`shoggoth` / `shoggoth_boss`) not started.
+

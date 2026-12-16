@@ -54,4 +54,19 @@ export const GREATER_FOE_MOVES = {
     migo_spore: own('projectile', { windup: 44, recovery: 40, power: 0.7, poise: 0.4, range: [3, 12], bolts: { speed: 9, radius: 0.3 }, by: 'nipperR', from: 'nipperR' }, 'Its fungoid back heaves with a wet hiss; a nipper plucks a pod of pink spores from it and flings it. Step aside.'),
     migo_buzz: own('roar', { windup: 48, active: 24, recovery: 30, range: [3, 12], sanity: 0.35, by: 'head', from: 'vocal' }, 'Its head flashes colour on colour and it buzzes like some vast insect. Break its line, or strike it quiet.'),
   },
+  // The Elder Thing ("At the Mountains of Madness"; docs/creature_models/elder_thing.md, decided 2026-12-16, Phase 13a): "Objects are eight
+  // feet long all over. Six-foot five-ridged barrel torso", "five systems of light grey flexible arms ... Like arms of primitive crinoid",
+  // "Seven-foot membraneous wings ... spread out of furrows between ridges", "greenish five-pointed starfish-arrangement" of "Tough, muscular
+  // arms 4 feet long", "musical piping notes covering a wide range", "curious weapons of molecular disturbance". Two front crinoid arms whip
+  // across (the old sweep), all five lash radially as the five wings half-fan (the old tentacle_burst), it glides swiftly forward in a
+  // crinoid slash and lower-arm thrust (a chain of two); from afar two crinoid arms raise its five-sided molecular-disturbance emitter
+  // (`pentastar`, the old projectile), and its crown lifts to pipe across the ice.
+  elder_thing: {
+    elder_whip: own('sweep', { windup: 20, active: 6, recovery: 24, power: 0.75, poise: 0.55, range: [0, 3], reach: 1.35, radius: 0.48, height: 0.6, arc: [70, -50], lunge: 0.8, by: 'arm0' }, 'Two branching crinoid arms uncoil and whip sideways across you. Guard them; they are quick, not heavy.'),
+    elder_radiate: own('tentacle_burst', { windup: 30, active: 12, recovery: 34, power: 1.05, poise: 0.9, range: [0, 3.2], reach: 1.45, radius: 0.7, height: 0.58, arc: [110, -110], by: 'torso' }, 'Its five serrated wings flare from their furrows and all five crinoid arms whip wide. Step back, or roll through.'),
+    elder_stride: own('combo', { windup: 22, active: 6, recovery: 8, power: 0.6, poise: 0.5, range: [0, 3], reach: 1.3, radius: 0.48, height: 0.52, arc: [-55, 45], lunge: 0.9, follow: 'elder_stride_2', by: 'arm1' }, 'It glides in with a low crinoid slash, then thrusts a lower arm straight through. Guard the slash; roll the thrust.'),
+    elder_stride_2: link('combo_3', { windup: 28, active: 6, recovery: 36, power: 0.95, poise: 0.95, reach: 1.25, radius: 0.56, height: 0.34, arc: [0, 0], lunge: 1.2, by: 'foot0' }, 'A muscular lower arm thrusts straight out after its slash, a breath late. Roll aside, then strike its barrel.'),
+    elder_disturb: own('projectile', { windup: 44, recovery: 40, power: 0.75, poise: 0.5, range: [3, 14], bolts: { speed: 11.4, radius: 0.3 }, by: 'emitter', from: 'emitter' }, 'Two crinoid arms lift a five-sided metallic device with a cold click and loose a pulse. Step off its line.'),
+    elder_pipe: own('roar', { windup: 46, active: 26, recovery: 32, range: [3, 14], sanity: 0.4, by: 'head', from: 'breathe' }, 'Its starfish crown tilts up, its wings spread, and eerie piping fills the air. Get behind stone, or cut it short.'),
+  },
 } as const satisfies OwnTable;

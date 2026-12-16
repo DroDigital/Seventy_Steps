@@ -123,3 +123,18 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a26c4b-351c-7a74-a0e8-5677bd5bb0ff; not rigged by Tripo: its skeleton is this repository's), turned, closed, its clawed stubs cut
   away, grown, decimated and repainted (grey between blue and purple bands, the half face's red eyes and albino hair), its two dozen
   legs and twelve trunks made by hand, animated in this repository (docs/creature_models/dunwich_horror.md).
+- `albino_penguin.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a2800b-022d-7142-aaaa-200991568ae1; not rigged by Tripo: its skeleton is this repository's), grown to 1.80 m, decimated, skinned to
+  its own 24-bone penguin skeleton with jaw hinged under the beak slit, matte albino plumage toned below bloom with zero glow,
+  animated in this repository (docs/creature_models/albino_penguin.md).
+- `gnoph_keh.s7m`: base polar predator body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
+  01a28011-9718-77b1-984a-7b9fdb82013b; not rigged by Tripo: its skeleton is this repository's), grown to 1.85 m, squared, stray brow
+  spikes pressed into the skull mane, single sharp curved snout horn and muscular shaggy middle pair of clawed rib-limbs built in code,
+  decimated, skinned to its own 44-bone six-limbed skeleton, toned to weathered hoar-grey polar fur with zero glow, animated in this
+  repository (docs/creature_models/gnoph_keh.md).
+- `elder_thing.s7m`: organic surface/texture donor generated with Tripo AI on the author's account from its sheet's prompt (text to model,
+  task 01a2801b-5ecd-709a-b3bc-2e880263b3a9; not rigged by Tripo: its skeleton is this repository's); strictly 5-fold (72°) pentaradial
+  barrel, horizontal starfish crown, eye-stalks, mouth-tubes, five branching crinoid arms, five folding serrated wings (5 bones each),
+  five muscular lower starfish paddles, and five-sided metallic molecular-disturbance emitter built in code and painted with Tripo's
+  folded organic leather relief, decimated, skinned to its own 78-bone skeleton, animated in this repository
+  (docs/creature_models/elder_thing.md).

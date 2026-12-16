@@ -20,6 +20,8 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   martense_degenerate: ['bite', 'sweep', 'combo'], // (2026-12-08, Phase 11)
   thousand_young: ['charge', 'bite', 'tentacle_burst'], // (2026-12-08, Phase 11)
   mi_go: ['projectile', 'grab', 'beam'], // (2026-12-11, Phase 11)
+  gnoph_keh: ['sweep', 'bite', 'combo'], // (2026-12-16, Phase 13a)
+  elder_thing: ['tentacle_burst', 'sweep', 'projectile'], // (2026-12-16, Phase 13a)
 };
 
 /**
@@ -43,6 +45,8 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   martense_degenerate: 5.4, // its bite, sweep and chain of three had 5 (2026-12-08, Phase 11: its sheet; the drop and the clod are new jobs)
   thousand_young: 4.7, // its charge, bite and burst had 3.6 (2026-12-08, Phase 11: its sheet, as the Deep One's 2.3 went to 4; the trample and the retch are new jobs)
   mi_go: 4, // its bolt, grab and beam had 3.7 (2026-12-11, Phase 11: its sheet; the nipper and the clatter are new jobs, the beam's buzz takes the mind alone)
+  gnoph_keh: 5.35, // its sweep, bite and chain of three had 5 (2026-12-16, Phase 13a: its sheet; the six-limb rush, ice chunk and howl are new jobs)
+  elder_thing: 4.1, // its burst, sweep and bolt had 3.1 (2026-12-16, Phase 13a: its sheet; the gliding two-beat and piping cry are new jobs, cooldown [70, 120] kept)
 };
 
 /**
