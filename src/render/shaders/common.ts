@@ -83,16 +83,9 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
  * `power` how tight the streak is; the streaks share the diffuse ceiling so overlapping torches never burn the floor white.
  */
 export const LAMPS_GLOSS_GLSL = /* glsl */ `
-vec3 lampLightGloss(vec3 p, vec3 n, float facing, vec3 eye, float power, out vec3 streak
-#ifdef PBR
-                    , PbrSurface surface, float share, out vec3 reflected
-#endif
-) {
+vec3 lampLightGloss(vec3 p, vec3 n, float facing, vec3 eye, float power, out vec3 streak) {
   vec3 sum = vec3(0.0);
   streak = vec3(0.0);
-#ifdef PBR
-  reflected = vec3(0.0);
-#endif
   if (outsideLamps(p)) return sum;
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
@@ -110,18 +103,10 @@ vec3 lampLightGloss(vec3 p, vec3 n, float facing, vec3 eye, float power, out vec
     if (slot > -0.5) sh = lampShadowOf(int(slot + 0.5), p, n);
     vec3 c = uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
-#ifdef PBR
-    // Both finishes share the shadow tap, window projection and light ceiling.
-    if (share > 0.0) reflected += c * mix(surface.albedo, pbrLight(surface, dir, eye), facing);
-    if (share >= 1.0) continue;
-#endif
     streak += c * pow(max(dot(n, normalize(dir + eye)), 0.0), power);
   }
   float peak = max(max(sum.r, sum.g), sum.b);
   streak /= 1.0 + 0.55 * peak;
-#ifdef PBR
-  reflected /= 1.0 + 0.55 * peak;
-#endif
   return sum / (1.0 + 0.55 * peak);
 }
 `;

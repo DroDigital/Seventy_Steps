@@ -9,7 +9,6 @@
 
 import { settleWash, wash, type WashLook } from './wallWash';
 import * as THREE from 'three';
-import { alignGrain } from './grainAxis';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
 import type { DungeonKit } from '../data/kits';
@@ -51,7 +50,7 @@ const WOOD: Rgb = [0.75, 0.7, 0.62];
 const PER_STEP = 12;
 const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
-type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'shine' | 'faint' | InlayKind;
+type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'polishedWood' | 'shine' | 'faint' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 type Origin = { x: number; z: number };
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
@@ -63,6 +62,7 @@ function textureOf(k: Kind, kit: DungeonKit): Group {
     case 'trim': return `${kit.wall}+`;
     case 'inlay': return `${kit.floor}+`;
     case 'beam': return 'wood+';
+    case 'polishedWood': return 'polishedWood+';
     case 'shine': return 'glow+';
     case 'faint': return 'faint+'; // (2026-12-14: a room's faint light lies on what it lights, nitre, rime, a web: drawn nearer at a depth tie, as relief is; tests/dungeonView)
     case 'cloth':
@@ -332,8 +332,7 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
 function meshes(groups: Map<Group, THREE.BufferGeometry[]>): THREE.Mesh[] {
   const merge = (g: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(g.some((x) => !x.index) ? g.map((x) => (x.index ? x.toNonIndexed() : x)) : g); // the shell's pieces carry no index
   return [...groups].filter(([, g]) => g.length).map(([t, g]) => {
-    const mat = material(t);
-    const mesh = new THREE.Mesh(alignGrain(merge(g), mat), mat);
+    const mesh = new THREE.Mesh(merge(g), material(t));
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
     return mesh;
   });

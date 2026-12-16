@@ -4,7 +4,6 @@
  * brass, cloth, stone, light, and glass with what it holds. Render only; every shape is made in code.
  */
 import * as THREE from 'three';
-import { alignGrain } from './grainAxis';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { skeleton, type Figure } from './figures';
 import { groundShade, tint } from './meshKit';
@@ -70,9 +69,9 @@ const MATS: Record<LootMat, WorldMaterialOptions> = {
 /** Adds a piece of `mat` to the figure; `emissive` lifts a solid one toward its own light (a catch of brass, a faint glow). */
 export function put(f: Figure, parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: LootMat, emissive?: number): THREE.Mesh {
   const o = MATS[mat];
-  const material = createWorldMaterial({ ...o, motion: 'rigid', uvScale: [0.5, 0.5], vertexColors: true, emissive: emissive ?? o.emissive ?? 0 });
+  const material = createWorldMaterial({ ...o, uvScale: [0.5, 0.5], vertexColors: true, emissive: emissive ?? o.emissive ?? 0 });
   f.materials.push(material);
-  const mesh = new THREE.Mesh(alignGrain(geo, material), material);
+  const mesh = new THREE.Mesh(geo, material);
   if (mat === 'liquid' || mat === 'glass') mesh.renderOrder = mat === 'liquid' ? 1 : 2; // the glass over what it holds
   parent.add(mesh);
   return mesh;

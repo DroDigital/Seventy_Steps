@@ -170,7 +170,9 @@ const flight = (pages: number): RoomOwnFn => (x) => {
   const F = flightOf(x);
   const L = F.L;
   for (const wall of F.walls) {
-    L.add('wood', ...wallRail(F, wall, 0.92, 0.08, [0.22, 0.16, 0.12], [0.22, 0.16, 0.12], 1.5, 0.07));
+    const [rail, ...brackets] = wallRail(F, wall, 0.92, 0.08, [0.22, 0.16, 0.12], [0.22, 0.16, 0.12], 1.5, 0.07);
+    L.add('polishedWood', rail);
+    L.add('wood', ...brackets);
     const [a, b] = F.run.map(wall.x).sort((p, q) => p - q) as [number, number];
     L.add('wood', bar([a, F.y(wall.v(a)) + 0.1, 0.02], [b, F.y(wall.v(b)) + 0.1, 0.02], 0.24, 0.06, [0.2, 0.15, 0.12]));
     alongWall(F, wall, 0.75, (s, y, k) => {

@@ -8,7 +8,6 @@
  */
 
 import * as THREE from 'three';
-import { alignGrain } from './grainAxis';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { isWallModel } from '../data/models/index';
 import type { RegionDef } from '../data/regions';
@@ -60,7 +59,6 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
 };
 const materials = new Map<PropMat, THREE.ShaderMaterial>();
 const wallMaterials = new Map<PropMat, THREE.ShaderMaterial>();
-const gateMaterials = new Map<PropMat, THREE.ShaderMaterial>();
 const movingMaterials = new Map<PropMat, THREE.ShaderMaterial>(); // 2026-12-12: what turns, swings or bobs of itself (render/motion.ts)
 /** What bends in the wind (round 34): the trees and bushes, from nothing at their feet to the most at the tops; the rest of a swaying material's vertices stand still. */
 const BENDS: ReadonlySet<string> = new Set(['tree', 'pine', 'bush']);
@@ -89,11 +87,11 @@ const MOSSY: ReadonlySet<PropMat> = new Set(['stone', 'dressing', 'brick', 'clap
 const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
 /** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
 const RELIEF: ReadonlySet<PropMat> = new Set(['trim', 'pane', 'dressing']);
-export const propMaterial = (m: PropMat, wall = false, move: boolean | 'gate' = false): THREE.ShaderMaterial => {
-  const cache = move === 'gate' ? gateMaterials : move ? movingMaterials : wall ? wallMaterials : materials;
+export const propMaterial = (m: PropMat, wall = false, move = false): THREE.ShaderMaterial => {
+  const cache = move ? movingMaterials : wall ? wallMaterials : materials;
   let mat = cache.get(m);
   if (!mat) {
-    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall, vertexSnap: !wall, ...(move === 'gate' ? { motion: 'rigid' } : move && { move: true, sway: false }) });
+    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall, vertexSnap: !wall, ...(move && { move: true, sway: false }) });
     cache.set(m, mat);
     if (RELIEF.has(m)) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: wall ? 0 : -1, polygonOffsetUnits: -4 });
   }
@@ -167,8 +165,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   for (const batch of [groups, walls, movers]) {
     for (const [m, geos] of batch) {
       for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
-      const mat = propMaterial(m, batch === walls, batch === movers);
-      const mesh = new THREE.Mesh(alignGrain(mergeGeometries(geos), mat), mat);
+      const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls, batch === movers));
       if (batch === movers) mesh.frustumCulled = false; // (its points are not where its box says)
       if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
       if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;

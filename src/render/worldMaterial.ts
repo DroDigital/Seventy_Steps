@@ -160,7 +160,6 @@ export interface WorldMaterialOptions {
   panes?: boolean; // lit windows, each lived behind by its aPane seed (paneLife.ts; round 18)
   sway?: boolean; // blown by the wind, by each vertex's aSway (round 34)
   tread?: boolean; // 2026-12-15: a cushion of moss, pressed by a foot by its aTread (render/dungeonGreeble.ts, the shader's TREAD block)
-  motion?: 'rigid' | 'cloth'; // animated by a parent transform or CPU cloth simulation
   move?: boolean; // 2026-12-12: its points turn, swing or bob of themselves, by their aPivot, aAxis, aMove and aBob (render/motion.ts)
   foliage?: boolean; // round 125: what grows: the leaf atlas cut out (render/textureFoliage.ts), drawn on both sides, lit as leaves are (shaders/foliage.ts); `texture` is unused
   field?: number; // round 116: an instanced near field (render/nearGrass.ts) whose clumps sink into the ground this many metres from the investigator
@@ -235,15 +234,26 @@ export function foliageTexture(): THREE.DataTexture {
   return (foliage = tex);
 }
 
-// An allowlist keeps water, glazed tile, parquet, brass inlay and unknown
-// materials on their original path. Neutral cloth also stands in for wax and
-// mixed objects, so only actual metal receives brush marks.
-const GRAIN: Partial<Record<TextureKind | 'metal', 'STONE' | 'WOOD' | 'METAL' | 'FABRIC'>> = {
-  stone: 'STONE', slab: 'STONE', rock: 'STONE', brick: 'STONE', cobble: 'STONE',
-  plaster: 'STONE', shingle: 'STONE', gravel: 'STONE',
-  wood: 'WOOD', panel: 'WOOD', clapboard: 'WOOD',
-  metal: 'METAL', cloth: 'FABRIC', libraryRunner: 'FABRIC',
+// Maximum fractional change in the existing highlight exponent. Materials
+// without a highlight stay matte. Stone and cloth can still catch rain.
+const VARIATION: Partial<Record<TextureKind | 'metal', number>> = {
+  stone: 0.06, slab: 0.06, rock: 0.06, brick: 0.06, cobble: 0.06, gravel: 0.06, shingle: 0.06,
+  wood: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
 };
+
+// Centre the variation on each actual seeded texture so mip filtering returns
+// naturally to the original highlight. Reuse its RGB, leaving relief alpha alone.
+const means = new WeakMap<THREE.DataTexture, number>();
+function meanValue(map: THREE.DataTexture): number {
+  const cached = means.get(map);
+  if (cached !== undefined) return cached;
+  const pixels = map.image.data!; // createTexture always supplies RGBA8 pixels
+  let sum = 0;
+  for (let i = 0; i < pixels.length; i += 4) sum += pixels[i]! + pixels[i + 1]! + pixels[i + 2]!;
+  const mean = sum / (pixels.length / 4 * 3 * 255);
+  means.set(map, mean);
+  return mean;
+}
 
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
@@ -255,18 +265,20 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   const neutralCloth = !!o.neutralCloth || !!o.surface || !!o.emissive || !!o.panes || (o.opacity ?? 1) < 1;
   const map = (kind: TextureKind): THREE.DataTexture => createTexture(kind, o.seed ?? 1, kind !== 'cloth' || !neutralCloth);
   const solid = !o.foliage && !o.figure && !o.character && !o.surface && !o.panes && !o.emissive && !o.eldritch && (o.opacity ?? 1) >= 1;
-  // Some props share a painted pattern. Select the finish separately so their
-  // original colour and height maps stay identical, including polished wood.
-  const finish = o.finish ?? (o.neutralCloth ? undefined : o.texture);
-  const eligible = solid && !o.wake && !o.tread && !o.gloss?.[0] && finish !== 'polished';
-  const layers = eligible ? [finish, o.texture2, o.texture3, o.texture4, o.texture5].map((k) => k && GRAIN[k]) : [];
-  const grain = layers.find(Boolean);
+  const variation = new Float32Array(10); // (mean, amplitude) for each of the five map slots
+  const finish = o.finish;
+  if (solid && !o.gloss && !o.wake && !o.tread && finish !== 'polished' && (!o.neutralCloth || finish)) {
+    [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
+      if (!kind) return;
+      const amplitude = VARIATION[i === 0 && finish ? finish : kind];
+      if (amplitude) variation.set([meanValue(map(kind)), amplitude], i * 2);
+    });
+  }
   const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
-      ...(grain && { uGrainLayers: { value: layers.map((k) => Number(k === grain)) } }),
       ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
       uRelief: { value: new THREE.Vector2(relief, roadRelief) },
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
@@ -292,6 +304,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uBodyScale: { value: o.bodyScale ?? 1 },
       uGhost: { value: 0 },
       uCoatOn: { value: (o.coat ?? coatable(o)) ? 1 : 0 },
+      uGlossVariation: { value: variation },
       uGloss: { value: new THREE.Vector3(...glossOf(o)) },
       uGrime: { value: new THREE.Vector2(...grimeOf(o)) },
       uRoad: { value: new THREE.Vector4(...(o.roadWear ?? [0, 0, 0, 0])) },
@@ -302,21 +315,8 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: {
-      ...(grain && { PBR: '', [`GRAIN_${grain}`]: '' }),
-      ...(grain && (o.motion || o.move || o.instanced) && { REST_GRAIN: '' }),
-      ...(grain && o.motion === 'cloth' && { REST_CLOTH: '' }),
-      ...((grain === 'METAL' || (grain === 'WOOD' && o.texture !== 'clapboard')) && { ORIENT_GRAIN: '' }),
-      ...(grain && o.texture === 'clapboard' && { GRAIN_ACROSS: '' }),
-      ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }),
-      ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }),
-      ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }),
-      ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }),
-      ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }),
-    },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
   });
-  // Unbatched meshes and the curtain rod may have no directional or cloth data.
-  if (grain) Object.assign(material.defaultAttributeValues, { aGrainAxis: [0, 0, 0], aClothRest: [0, 0, 0] });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {
       transparent: true, depthWrite: false, side: o.surface ? THREE.FrontSide : THREE.DoubleSide, forceSinglePass: true, // (a model's thin shells are baked with both faces)
