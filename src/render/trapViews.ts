@@ -36,7 +36,7 @@ const yawOf = (dx: number, dz: number): number => Math.atan2(dx, dz);
 export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particles): TrapViews {
   const halos = createHalos(32, 0.5);
   scene.add(halos.mesh);
-  const stone = createWorldMaterial({ texture: 'stone', seed: 11, vertexColors: true, vary: 0.3 });
+  const stone = createWorldMaterial({ texture: 'stone', motion: 'rigid', seed: 11, vertexColors: true, vary: 0.3 });
   const shine = (): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', seed: 5, vertexColors: true, emissive: 0.3 });
   const dartGeo = dart();
   let built: TrapRun | null = null;

@@ -9,6 +9,7 @@
 
 import { settleWash, wash, type WashLook } from './wallWash';
 import * as THREE from 'three';
+import { alignGrain } from './grainAxis';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
 import type { DungeonKit } from '../data/kits';
@@ -331,7 +332,8 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
 function meshes(groups: Map<Group, THREE.BufferGeometry[]>): THREE.Mesh[] {
   const merge = (g: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(g.some((x) => !x.index) ? g.map((x) => (x.index ? x.toNonIndexed() : x)) : g); // the shell's pieces carry no index
   return [...groups].filter(([, g]) => g.length).map(([t, g]) => {
-    const mesh = new THREE.Mesh(merge(g), material(t));
+    const mat = material(t);
+    const mesh = new THREE.Mesh(alignGrain(merge(g), mat), mat);
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
     return mesh;
   });

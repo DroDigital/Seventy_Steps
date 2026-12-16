@@ -17,6 +17,7 @@ export function clothGeometry(cloth: Cloth, tone: Rgb, trim: Rgb, metres = 1.5):
   const n = cols * rows;
   const g = new THREE.BufferGeometry();
   const uv = new Float32Array(n * 4);
+  const rest = new Float32Array(n * 6);
   const color = new Float32Array(n * 6);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const k = j * cols + i;
@@ -24,6 +25,7 @@ export function clothGeometry(cloth: Cloth, tone: Rgb, trim: Rgb, metres = 1.5):
     const c: Rgb = j >= rows - 1 ? trim : [Math.min(1, tone[0] * f), Math.min(1, tone[1] * f), Math.min(1, tone[2] * f)];
     for (const side of [0, 1]) {
       uv.set([cloth.pos[i * 3] / metres, cloth.pos[k * 3 + 1] / metres], (side * n + k) * 2); // (as it hangs at rest: the weave moves with the cloth)
+      rest.set([cloth.pos[i * 3], cloth.pos[k * 3 + 1], 1], (side * n + k) * 3);
       color.set(c, (side * n + k) * 3);
     }
   }
@@ -36,6 +38,7 @@ export function clothGeometry(cloth: Cloth, tone: Rgb, trim: Rgb, metres = 1.5):
   g.setIndex(index);
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aClothRest', new THREE.BufferAttribute(rest, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setAttribute('color', new THREE.BufferAttribute(color, 3));
   layCloth(g, cloth);

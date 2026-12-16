@@ -8,6 +8,7 @@
  */
 
 import * as THREE from 'three';
+import { alignGrain } from './grainAxis';
 import type { Entity } from '../core/ecs';
 import type { HiddenPieceDef } from '../data/arena';
 import { stepKey } from '../data/discoveries';
@@ -67,7 +68,8 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
       node.position.set(...p.pivot);
       for (const piece of p.pieces) {
         if (piece.mat === 'leaf' || piece.mat === 'wood' || piece.mat === 'cloth') piece.geo.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(piece.geo.getAttribute('position').count), 1));
-        node.add(new THREE.Mesh(piece.geo, propMaterial(piece.mat, true)));
+        const mat = propMaterial(piece.mat, true, 'gate');
+        node.add(new THREE.Mesh(alignGrain(piece.geo, mat), mat));
       }
       if (p.glow) node.add(new THREE.Mesh(p.glow, glowMat));
       group.add(node);

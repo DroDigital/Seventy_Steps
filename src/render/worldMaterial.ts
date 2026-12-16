@@ -160,12 +160,14 @@ export interface WorldMaterialOptions {
   panes?: boolean; // lit windows, each lived behind by its aPane seed (paneLife.ts; round 18)
   sway?: boolean; // blown by the wind, by each vertex's aSway (round 34)
   tread?: boolean; // 2026-12-15: a cushion of moss, pressed by a foot by its aTread (render/dungeonGreeble.ts, the shader's TREAD block)
+  motion?: 'rigid' | 'cloth'; // animated by a parent transform or CPU cloth simulation
   move?: boolean; // 2026-12-12: its points turn, swing or bob of themselves, by their aPivot, aAxis, aMove and aBob (render/motion.ts)
   foliage?: boolean; // round 125: what grows: the leaf atlas cut out (render/textureFoliage.ts), drawn on both sides, lit as leaves are (shaders/foliage.ts); `texture` is unused
   field?: number; // round 116: an instanced near field (render/nearGrass.ts) whose clumps sink into the ground this many metres from the investigator
   instanced?: boolean; // round 116: drawn as an InstancedMesh whose instances the shader places (a field implies it)
   coat?: boolean; // takes the realm's coat (snow, sand, brine, soot: data/coats.ts); by default what is a prop of stone, wood or cloth does (`coatable`), and the ground, the living, the lit and the glass do not
   surface?: 'glass' | 'liquid' | 'wax' | 'mirror'; // what the face is made of when not stone (shaders/surfaces.ts; round 79)
+  finish?: 'metal' | 'wood' | 'polished'; // where a shared pattern stands in for another material
   neutralCloth?: boolean; // this use of the neutral cloth texture represents metal, wax, or other non-fabric
   gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
   grime?: readonly [streaks: number, moss: number]; // its weathering; by default its texture's, MATERIAL.grime, on what the realm's coat may lie on
@@ -233,6 +235,16 @@ export function foliageTexture(): THREE.DataTexture {
   return (foliage = tex);
 }
 
+// An allowlist keeps water, glazed tile, parquet, brass inlay and unknown
+// materials on their original path. Neutral cloth also stands in for wax and
+// mixed objects, so only actual metal receives brush marks.
+const GRAIN: Partial<Record<TextureKind | 'metal', 'STONE' | 'WOOD' | 'METAL' | 'FABRIC'>> = {
+  stone: 'STONE', slab: 'STONE', rock: 'STONE', brick: 'STONE', cobble: 'STONE',
+  plaster: 'STONE', shingle: 'STONE', gravel: 'STONE',
+  wood: 'WOOD', panel: 'WOOD', clapboard: 'WOOD',
+  metal: 'METAL', cloth: 'FABRIC', libraryRunner: 'FABRIC',
+};
+
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
   const k = 1 / UV_PER_TEXTURE; // geometry UVs count 64 texels to the unit
@@ -243,11 +255,18 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   const neutralCloth = !!o.neutralCloth || !!o.surface || !!o.emissive || !!o.panes || (o.opacity ?? 1) < 1;
   const map = (kind: TextureKind): THREE.DataTexture => createTexture(kind, o.seed ?? 1, kind !== 'cloth' || !neutralCloth);
   const solid = !o.foliage && !o.figure && !o.character && !o.surface && !o.panes && !o.emissive && !o.eldritch && (o.opacity ?? 1) >= 1;
+  // Some props share a painted pattern. Select the finish separately so their
+  // original colour and height maps stay identical, including polished wood.
+  const finish = o.finish ?? (o.neutralCloth ? undefined : o.texture);
+  const eligible = solid && !o.wake && !o.tread && !o.gloss?.[0] && finish !== 'polished';
+  const layers = eligible ? [finish, o.texture2, o.texture3, o.texture4, o.texture5].map((k) => k && GRAIN[k]) : [];
+  const grain = layers.find(Boolean);
   const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
+      ...(grain && { uGrainLayers: { value: layers.map((k) => Number(k === grain)) } }),
       ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
       uRelief: { value: new THREE.Vector2(relief, roadRelief) },
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
@@ -283,8 +302,21 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
+    defines: {
+      ...(grain && { PBR: '', [`GRAIN_${grain}`]: '' }),
+      ...(grain && (o.motion || o.move || o.instanced) && { REST_GRAIN: '' }),
+      ...(grain && o.motion === 'cloth' && { REST_CLOTH: '' }),
+      ...((grain === 'METAL' || (grain === 'WOOD' && o.texture !== 'clapboard')) && { ORIENT_GRAIN: '' }),
+      ...(grain && o.texture === 'clapboard' && { GRAIN_ACROSS: '' }),
+      ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }),
+      ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }),
+      ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }),
+      ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }),
+      ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }),
+    },
   });
+  // Unbatched meshes and the curtain rod may have no directional or cloth data.
+  if (grain) Object.assign(material.defaultAttributeValues, { aGrainAxis: [0, 0, 0], aClothRest: [0, 0, 0] });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {
       transparent: true, depthWrite: false, side: o.surface ? THREE.FrontSide : THREE.DoubleSide, forceSinglePass: true, // (a model's thin shells are baked with both faces)
