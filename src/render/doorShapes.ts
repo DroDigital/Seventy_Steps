@@ -7,12 +7,13 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { materialOf, type DoorMaterial } from '../data/doorSounds';
 import type { DoorLook } from '../data/doors';
 import type { Vec3 } from '../data/tuning';
 import { at, engrave, faceZ, glyph, run } from './inscribe';
 import { box, tileUv } from './meshKit';
 import type { Rgb } from './palette';
-import { createWorldMaterial } from './worldMaterial';
+import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 import type { TextureKind } from './textures';
 
 export interface LeafPart {
@@ -115,6 +116,11 @@ function frameOf(look: DoorLook, w: number, h: number): THREE.BufferGeometry | n
 
 const TEXTURE: Record<DoorLook['kind'], TextureKind> = { plank: 'wood', grille: 'stone', slab: 'slab', membrane: 'flesh', curtain: 'cloth' };
 
+// Keep the painted pattern. Grilles can be timber or iron, planks bronze or lacquered.
+const FINISH: Partial<Record<DoorMaterial, WorldMaterialOptions['finish']>> = {
+  lacquer: 'polished', timber: 'wood', bronze: 'metal', iron: 'metal',
+};
+
 /** The parts of a door of `look`, for a doorway `w` wide and `h` high; made once. */
 export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
   const look = lifted(given);
@@ -127,9 +133,10 @@ export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
     : look.kind === 'curtain' ? [{ geo: new THREE.BufferGeometry() }, { geo: new THREE.BufferGeometry() }] // (its leaves are cloth, made for each doorway: render/doorViews.ts)
     : [stone(look, w, h), { geo: new THREE.BufferGeometry() }];
   const uv: [number, number] = look.kind === 'plank' ? [0.5, 0.5] : [1, 1];
+  const finish = FINISH[materialOf(given)];
   p = {
     left, right, frame: frameOf(look, w, h),
-    solid: createWorldMaterial({ texture: TEXTURE[look.kind], seed: 8, vertexColors: true, vary: 0.4, uvScale: uv }),
+    solid: createWorldMaterial({ texture: TEXTURE[look.kind], finish, seed: 8, vertexColors: true, vary: 0.4, uvScale: uv }),
     shine: createWorldMaterial({ texture: 'cloth', seed: 8, vertexColors: true, emissive: 0.5, wake: 1 }), // (2026-12-14: faint from afar, waking and pulsing as the investigator nears: GLYPH_WAKE)
   };
   cache.set(key, p);
