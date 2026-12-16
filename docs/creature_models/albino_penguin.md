@@ -1,7 +1,9 @@
 # The Blind Albino Penguin
 
-Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §30): its sheet, not built. A standard (harmless) creature of the Mountains of
-Madness (`src/data/entities/lesser.ts`, `skirmisher`, `flee: 1`, `range: [4, 8]`, `aggro: 8`, `attacks: []`, `voice: 'squawk'`), met in
+Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §30); **decided** the same day ("Decided (2026-12-16, Phase 13)": harmless
+`attacks: []` kept, atrophied eye-slits only, `OWN_STEP` webbed footfalls added, Tripo HD unrigged on 24 bones; Phase 13a). A standard
+(harmless) creature of the Mountains of Madness (`src/data/entities/lesser.ts`, `skirmisher`, `flee: 1`, `range: [4, 8]`, `aggro: 8`,
+`attacks: []`, `voice: 'squawk'`), met in
 the realm's spawn table (`regions.ts`: weight 3), at the Bridged Towers (`monumentsDeep.ts`), in the `penguin_march` wanderers
 (`wanderers.ts`: 5 to 8 birds marching blind across the snow), and in the Elder City (`dungeonsDeep.ts`: arcade, tunnels ×3, gallery ×2).
 Nothing here changes a number in the game; it keeps `attacks: []` (the harmless exception in `tests/foesStrike.test.ts` `MIND_ONLY`).

@@ -3021,4 +3021,7 @@ Brother of Light, the Being), and `npm run check` holds all of them.
     `shoggoth_pseudopods` dead zone & 10.28 m edge; `shoggoth_crush` 9.28 m edge) and noted `shoggoth_train`'s 21.85 m / 43.7 m/s lunge.
 - **Nothing built**: stopped on paper per standing rule (§15); no `src/` code, models, clips, or Tripo calls touched before the author
   decides.
+- **Decided (2026-12-16, Phase 13)**: the author answered **"go as recommended"** to all ten questions (docs/CREATURE_REVIEWS.md,
+  "Decided (2026-12-16, Phase 13)"). Recorded on the review and all four creature sheets. Build begins with **Phase 13a**
+  (`albino_penguin`, `gnoph_keh`, `elder_thing`) as soon as the Tripo 3D MCP plugin (`tripo-3d`) is connected in a session.
 

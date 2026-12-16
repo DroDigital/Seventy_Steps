@@ -1,6 +1,8 @@
 # The Gnoph-keh
 
-Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §31): its sheet, not built. A standard enemy of the Mountains of Madness
+Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §31); **decided** the same day ("Decided (2026-12-16, Phase 13)": six-limbed
+horned polar beast in weathered hoar-grey fur, no eye glow, §10 moveset at 5.35 power, Tripo HD unrigged on 44 bones; Phase 13a). A
+standard enemy of the Mountains of Madness
 (`src/data/entities/lesser.ts`, `pack_hunter`, `canonLooks: true`), met in the realm's spawn table (`regions.ts`: weight 2), at the
 Wrecked Camp and the Shoggoth's Tunnel (`poisBeyond.ts`), at two monuments (`monumentsDeep.ts`: the Five-Pointed Tower and the Bridged
 Towers), and in the Elder City (`dungeonsDeep.ts`: observatory, murals). Nothing here changes a number in the game; the moveset below is the one it will be

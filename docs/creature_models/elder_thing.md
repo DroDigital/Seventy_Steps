@@ -1,6 +1,8 @@
 # The Elder Thing
 
-Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §32): its sheet, not built. A greater enemy of the Mountains of Madness
+Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §32); **decided** the same day ("Decided (2026-12-16, Phase 13)": five folding
+serrated wings of 5 bones each, five-sided molecular-disturbance emitter prop, §10 moveset at 4.10 power, Tripo HD core with code-enforced
+5-fold symmetry on 78 bones; Phase 13a). A greater enemy of the Mountains of Madness
 (`src/data/entities/greater.ts`, `skirmisher`, `cooldown: [70, 120]`, `voice: 'piping'`, `resist: ['blunt']`), met in the realm's spawn
 table (`regions.ts`: weight 2), at the Wrecked Camp and the Sculptured Hall (`poisBeyond.ts`), at all three monuments (`monumentsDeep.ts`:
 the Five-Pointed Tower, the Bridged Towers, the Cluster of Needles), and throughout the Elder City (`dungeonsDeep.ts`: arcade, deep_stair,

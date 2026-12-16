@@ -1,7 +1,9 @@
 # The Shoggoth and the Elder Shoggoth
 
-Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §33): the sheet for both the standard greater Shoggoth (`shoggoth`) and its
-`bossVariant`, the **Elder Shoggoth** (`shoggoth#boss`), not built.
+Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §33); **decided** the same day ("Decided (2026-12-16, Phase 13)": two separate
+assets `shoggoth.s7m` + `shoggoth_boss.s7m` via §13, Tripo HD bubble-cores + code-built pseudopods/morphs, greenish self-luminous
+eye-pustules, standard §10 moveset at 5.45 power, three Elder Shoggoth blow reshapes ¶ and `shoggoth_train` kept; Phase 13b). The sheet
+for both the standard greater Shoggoth (`shoggoth`) and its `bossVariant`, the **Elder Shoggoth** (`shoggoth#boss`).
 
 - **Standard Shoggoth** (`src/data/entities/greater.ts`, `brute`, `voice: 'tekeli'`, `resist: ['slash', 'shot']`, `weak: ['fire']`,
   `gore: P('black')`): met in the realm's spawn table (`regions.ts`: weight 1) and at the Shoggoth's Tunnel (`poisBeyond.ts`). Nothing here

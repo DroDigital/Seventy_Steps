@@ -3548,6 +3548,37 @@ lore, sound kit and all nine boss blows track *At the Mountains of Madness* clos
 10. **Proposed two-part build.** *Recommended*: **Phase 13a** (`albino_penguin`, `gnoph_keh`, `elder_thing`), then **Phase 13b**
     (`shoggoth` and `shoggoth_boss`, plus `bossVariant.model.asset` wiring if not already exercised).
 
+## Decided (2026-12-16, Phase 13)
+
+The author's answer to "For the author to decide (Phase 13)": **"go as recommended"** (every recommendation 1–10 adopted as written; no
+overturns; **marked ¶ are every blow change**). Built in two parts: **Phase 13a** (`albino_penguin`, `gnoph_keh`, `elder_thing`) and
+**Phase 13b** (`shoggoth` and `shoggoth_boss`).
+
+1. **Gnoph-keh**: six-limbed (2/4/6-limb gaits) with a single sharp horn on the snout/brow, weathered hoar-grey / dirty off-white shaggy
+   polar fur, no eye glow (`MODEL_EYES.gnoph_keh = null`), as recommended.
+2. **Elder Thing wings**: five folding serrated dark-grey membranous wings tucked into the five barrel furrows, five bones per wing (25
+   wing bones total, ~78 bones overall ≤ 128 cap), as recommended.
+3. **Elder Thing emitter**: small geometric five-sided metallic molecular-disturbance emitter carried at one ridge and raised by two
+   crinoid arms for `elder_disturb` (`'pentastar'`), as recommended.
+4. **Blind Albino Penguin**: keep harmless `attacks: []`, atrophied pale eye-slits only (no eyeballs, no glow,
+   `MODEL_EYES.albino_penguin = null`), and add an `OWN_STEP` footfall entry in `src/data/creatureSteps.ts` so its webbed waddle is heard,
+   as recommended.
+5. **Shoggoth assets**: two separate models via §13's `bossVariant.model.asset`—`shoggoth.s7m` (standard 2.94 m, 5,000 / 2,500 / 1,150
+   tris, 256 px page) and `shoggoth_boss.s7m` (Elder Shoggoth 6.30 m, 14,000 / 6,800 / 3,000 tris, 1024 px page, 12 pseudopods, `train`
+   morph), as recommended.
+6. **Shoggoth construction**: Tripo HD organic bubble-core + code-built pseudopods and morphs (like the Dunwich Horror), keeping faintly
+   self-luminous greenish eye-pustules, as recommended.
+7. **Elder Shoggoth blow reshapes ¶** (`src/data/bossMovesDream.ts`): zero replaces, zero cuts; `shoggoth_eyes` given `tight: true`
+   (11.27 m → ~6.19 m), `shoggoth_pseudopods` reach tightened (closing the 2.4 m dead zone outside the 3.24 m hull), `shoggoth_crush`
+   lightly tightened to match the falling 6.3 m bulk, and `shoggoth_train` kept as is, as recommended.
+8. **Standard enemies' §10 movesets ¶**: adopt the proposed sets leaving `SHARED_STILL`—`gnoph_keh` (5.35 vs 5.0), `elder_thing` (4.10
+   vs 3.1, keeping `cooldown: [70, 120]`), and standard `shoggoth` (5.45 vs 5.5), as recommended.
+9. **Tripo AI**: Tripo HD (`v3.5-20261108`, unrigged on skeletons of our own, up to 5 generations per body) for all five bodies using the
+   sheets' exact prompts and unique keys (`s13-<id>-a1-<date>` to `a5`, and `b1` to `b5` for `shoggoth_boss`), with code-enforced 5-fold
+   symmetry on `elder_thing` if Tripo drifts, as recommended.
+10. **Build split**: **Phase 13a** (`albino_penguin`, `gnoph_keh`, `elder_thing`), then **Phase 13b** (`shoggoth` and `shoggoth_boss`),
+    as recommended.
+
 ## Quotations and sources (Phase 13)
 
 Each quotation of §§30–33 and the four Phase 13 sheets, short, with the page it was read from on 2026-12-16.
