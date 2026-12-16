@@ -7,7 +7,6 @@
  */
 
 import * as THREE from 'three';
-import { alignGrain } from './grainAxis';
 import { BAR_SOUNDS, RATTLE } from '../data/shortcutSounds';
 import { shortcutLook, type ShortcutLook } from '../data/shortcutLooks';
 import { DOOR_GAIN, doorSound, materialOf } from '../data/doorSounds';
@@ -47,10 +46,10 @@ const IRON: [number, number, number] = [0.42, 0.4, 0.43];
 
 /** The bar of a door `w` wide, in the doorway's frame (local -z is the side it is opened from), as a group the update moves. */
 function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.Group } {
-  barMaterial ??= createWorldMaterial({ texture: 'wood', motion: 'rigid', seed: 8, vertexColors: true, vary: 0.4 });
+  barMaterial ??= createWorldMaterial({ texture: 'wood', seed: 8, vertexColors: true, vary: 0.4 });
   const g = new THREE.Group();
   const fixed = new THREE.Group(); // what stays on the wall when the bar is worked (2026-12-14: a beam's brackets had gone with it, and hung in the air)
-  const add = (geo: THREE.BufferGeometry): void => void g.add(new THREE.Mesh(alignGrain(geo, barMaterial!), barMaterial!));
+  const add = (geo: THREE.BufferGeometry): void => void g.add(new THREE.Mesh(geo, barMaterial!));
   if (look.bar === 'beam') {
     add(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD));
     const home = barHome(look, w);

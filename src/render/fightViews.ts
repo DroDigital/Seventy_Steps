@@ -8,7 +8,6 @@
  */
 
 import * as THREE from 'three';
-import { alignGrain } from './grainAxis';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Entity } from '../core/ecs';
 import { BOSS, REALITY, YOG } from '../data/tuning';
@@ -121,9 +120,8 @@ function ship(): THREE.Group {
   const hull = [box(3.4, 1.6, 11, 0, 0.8, 0, wood, 1), box(2.2, 1.2, 2.4, 0, 0.9, 6.4, wood), box(3.5, 0.25, 11.1, 0, 1.2, 0, BASE.rust), box(2.4, 1.4, 3.2, 0, 2.3, -1.5, BASE.bone, 1)];
   const iron = [box(0.6, 2.2, 0.6, 0, 3.1, 0.8, scaleRgb(BASE.charcoal, 1.4)), box(0.18, 8, 0.18, 0, 5.6, 2.8, scaleRgb(BASE.rust, 1.2))];
   const root = new THREE.Group();
-  const timber = createWorldMaterial({ texture: 'wood', motion: 'rigid', uvScale: [0.5, 0.5], vertexColors: true });
-  root.add(new THREE.Mesh(alignGrain(mergeGeometries(hull), timber), timber));
-  root.add(new THREE.Mesh(mergeGeometries(iron), createWorldMaterial({ texture: 'stone', motion: 'rigid', vertexColors: true })));
+  root.add(new THREE.Mesh(mergeGeometries(hull), createWorldMaterial({ texture: 'wood', uvScale: [0.5, 0.5], vertexColors: true })));
+  root.add(new THREE.Mesh(mergeGeometries(iron), createWorldMaterial({ texture: 'stone', vertexColors: true })));
   return root;
 }
 
