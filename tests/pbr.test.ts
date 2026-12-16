@@ -1,3 +1,9 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { hangCloth } from '../src/render/curtainCloth';
+import { clothGeometry, layCloth } from '../src/render/curtainMesh';
+import { alignGrain } from '../src/render/grainAxis';
+import { lootSkeleton, put } from '../src/render/lootKit';
 import { describe, expect, it } from 'vitest';
 import { DOOR_LOOKS } from '../src/data/doors';
 import { doorParts } from '../src/render/doorShapes';
@@ -25,6 +31,56 @@ describe('procedural world surfaces', () => {
     }
     expect(propMaterial('clapboard').defines).toHaveProperty('GRAIN_ACROSS');
     expect(propMaterial('wood').defines).not.toHaveProperty('GRAIN_ACROSS');
+  });
+
+  it('binds moving materials to rest space and keeps static scenery world anchored', () => {
+    const f = lootSkeleton();
+    put(f, f.root, new THREE.BoxGeometry(1, 2, 1), 'metal');
+    const door = doorParts(DOOR_LOOKS.crypt!, 2, 3);
+    for (const mat of [door.solid, propMaterial('wood', true, 'gate'), propMaterial('stone', false, true),
+      siteMaterial('wood+~'), createWorldMaterial({ texture: 'wood', instanced: true }), ...f.materials]) {
+      expect(mat.defines).toHaveProperty('REST_GRAIN');
+    }
+    expect(door.left.geo.hasAttribute('aGrainAxis')).toBe(true);
+    for (const mat of [propMaterial('wood'), propMaterial('stone'), groundMaterial('slab')]) {
+      expect(mat.defines).not.toHaveProperty('REST_GRAIN');
+    }
+  });
+
+  it('retains the same weave on both faces as a curtain folds', () => {
+    const cloth = hangCloth(-1, 0, 3, 1);
+    const geo = clothGeometry(cloth, [1, 1, 1], [1, 1, 1]);
+    const rest = geo.getAttribute('aClothRest');
+    const points = Array.from(rest.array);
+    const k = cloth.cols * 2 + 1;
+    const before = geo.getAttribute('position').getZ(k);
+    cloth.pos[3 * k + 2] += 0.1;
+    layCloth(geo, cloth);
+    expect(geo.getAttribute('position').getZ(k)).not.toBe(before);
+    expect(Array.from(rest.array)).toEqual(points);
+    expect(points.slice(0, points.length / 2)).toEqual(points.slice(points.length / 2));
+    expect(doorParts(DOOR_LOOKS.dream!, 2, 3).solid.defines).toHaveProperty('REST_CLOTH');
+  });
+
+  it('follows long pieces independently in merged timber and metal', () => {
+    const rail = new THREE.BoxGeometry(4, 0.2, 0.2, 8).rotateZ(0.7);
+    const post = new THREE.BoxGeometry(0.2, 3, 0.2).translate(3, 0, 0);
+    const log = new THREE.CylinderGeometry(0.1, 0.1, 4, 12).rotateX(Math.PI / 2);
+    const batch = mergeGeometries([rail, post, log]);
+    for (const g of [batch, batch.toNonIndexed()]) {
+      for (const family of ['wood', 'metal'] as const) {
+        const mesh = g.clone();
+        if (family === 'metal' && !mesh.index) mesh.setIndex([...Array(mesh.getAttribute('position').count).keys()]);
+        alignGrain(mesh, propMaterial(family));
+        const axes = mesh.getAttribute('aGrainAxis');
+        const along = (i: number, x: number, y: number, z: number) =>
+          Math.abs(new THREE.Vector3().fromBufferAttribute(axes, i).dot(new THREE.Vector3(x, y, z)));
+        const size = (part: THREE.BufferGeometry) => g.index ? part.getAttribute('position').count : part.index!.count;
+        expect(along(size(rail) - 1, Math.cos(0.7), Math.sin(0.7), 0)).toBeCloseTo(1, 3);
+        expect(along(size(rail), 0, 1, 0)).toBeCloseTo(1, 3);
+        expect(along(size(rail) + size(post), 0, 0, 1)).toBeCloseTo(1, 3);
+      }
+    }
   });
 
   it('keeps the original base colours, seeds and parallax heights under each finish', () => {

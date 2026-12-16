@@ -160,6 +160,7 @@ export interface WorldMaterialOptions {
   panes?: boolean; // lit windows, each lived behind by its aPane seed (paneLife.ts; round 18)
   sway?: boolean; // blown by the wind, by each vertex's aSway (round 34)
   tread?: boolean; // 2026-12-15: a cushion of moss, pressed by a foot by its aTread (render/dungeonGreeble.ts, the shader's TREAD block)
+  motion?: 'rigid' | 'cloth'; // animated by a parent transform or CPU cloth simulation
   move?: boolean; // 2026-12-12: its points turn, swing or bob of themselves, by their aPivot, aAxis, aMove and aBob (render/motion.ts)
   foliage?: boolean; // round 125: what grows: the leaf atlas cut out (render/textureFoliage.ts), drawn on both sides, lit as leaves are (shaders/foliage.ts); `texture` is unused
   field?: number; // round 116: an instanced near field (render/nearGrass.ts) whose clumps sink into the ground this many metres from the investigator
@@ -303,6 +304,9 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
     defines: {
       ...(grain && { PBR: '', [`GRAIN_${grain}`]: '' }),
+      ...(grain && (o.motion || o.move || o.instanced) && { REST_GRAIN: '' }),
+      ...(grain && o.motion === 'cloth' && { REST_CLOTH: '' }),
+      ...((grain === 'METAL' || (grain === 'WOOD' && o.texture !== 'clapboard')) && { ORIENT_GRAIN: '' }),
       ...(grain && o.texture === 'clapboard' && { GRAIN_ACROSS: '' }),
       ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }),
       ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }),
@@ -311,6 +315,8 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }),
     },
   });
+  // Unbatched meshes and the curtain rod may have no directional or cloth data.
+  if (grain) Object.assign(material.defaultAttributeValues, { aGrainAxis: [0, 0, 0], aClothRest: [0, 0, 0] });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {
       transparent: true, depthWrite: false, side: o.surface ? THREE.FrontSide : THREE.DoubleSide, forceSinglePass: true, // (a model's thin shells are baked with both faces)

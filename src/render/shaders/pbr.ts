@@ -1,3 +1,58 @@
+// Moving meshes use their undeformed positions. Directional materials can
+// rotate the projection per connected piece, even in a single merged draw.
+export const GRAIN_VARYINGS = /* glsl */ `
+#if defined(REST_GRAIN) || defined(ORIENT_GRAIN)
+varying vec3 vGrainPos;
+varying vec3 vGrainNormal;
+#endif
+`;
+
+export const GRAIN_VERT = /* glsl */ `
+#ifdef REST_CLOTH
+attribute vec3 aClothRest;
+#endif
+#ifdef ORIENT_GRAIN
+attribute vec3 aGrainAxis;
+#endif
+`;
+
+export const GRAIN_PLACE = /* glsl */ `
+#if defined(REST_GRAIN) || defined(ORIENT_GRAIN)
+#ifdef REST_GRAIN
+  vGrainPos = position;
+  vGrainNormal = normal;
+#ifdef REST_CLOTH
+  if (aClothRest.z > 0.0) {
+    vGrainPos = vec3(aClothRest.xy, 0.0);
+    vGrainNormal = vec3(0, 0, 1);
+  }
+#endif
+#else
+  vGrainPos = wp.xyz;
+  vGrainNormal = wn;
+#endif
+#ifdef ORIENT_GRAIN
+  vec3 axis = aGrainAxis;
+#ifndef REST_GRAIN
+  axis = mat3(modelMatrix) * axis;
+#endif
+  if (dot(axis, axis) > 1e-8) {
+    axis = normalize(axis);
+    vec3 guide = abs(axis.z) < 0.95 ? vec3(0, 0, 1) : vec3(1, 0, 0);
+#ifdef GRAIN_WOOD
+    vec3 across = normalize(cross(axis, guide));
+    mat3 frame = mat3(across, axis, cross(across, axis));
+#else
+    vec3 across = normalize(cross(guide, axis));
+    mat3 frame = mat3(axis, across, cross(axis, across));
+#endif
+    vGrainPos = vGrainPos * frame;
+    vGrainNormal = vGrainNormal * frame;
+  }
+#endif
+#endif
+`;
+
 /**
  * Texture-free surface grain. Each plane returns two slopes (height change per
  * metre) and perceptual roughness. The base colour stays intact. Analytic slopes
@@ -8,12 +63,25 @@ export const GRAIN_GLSL = /* glsl */ `
 #ifdef PBR
 uniform float uGrainLayers[5]; // material membership of the five ground maps
 
+// Hash signed cell indices as integers. Multiplying a distant float cell by
+// a fractional constant loses the low bits and repeats every ~97 cells.
+float grainHash(vec2 cell) {
+  uvec2 i = uvec2(ivec2(cell));
+  uint h = i.x * 0x9e3779b9u + i.y * 0x85ebca6bu;
+  h ^= h >> 16u;
+  h *= 0x7feb352du;
+  h ^= h >> 15u;
+  h *= 0x846ca68bu;
+  h ^= h >> 16u;
+  return float(h >> 8u) * (1.0 / 16777216.0);
+}
+
 // Centred cubic value noise and its two partial derivatives in lattice space.
 vec3 grainNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   vec2 t = f * f * (3.0 - 2.0 * f);
-  float a = hash12(i), b = hash12(i + vec2(1, 0));
-  float c = hash12(i + vec2(0, 1)), d = hash12(i + 1.0);
+  float a = grainHash(i), b = grainHash(i + vec2(1, 0));
+  float c = grainHash(i + vec2(0, 1)), d = grainHash(i + 1.0);
   vec2 edge = vec2(b - a, c - a);
   float twist = a - b - c + d;
   return vec3(a - 0.5 + dot(edge, t) + twist * t.x * t.y,
@@ -40,8 +108,8 @@ vec3 grainPlane(vec2 p, float pixel) {
   // Cellular pores. The radius fits within the jitter margin, so neighbouring
   // cells meet with zero value and zero slope without a neighbourhood search.
   vec2 cell = turn * p * 63.0;
-  float radius = 0.09 + 0.16 * hash12(floor(cell) - 13.0);
-  vec2 centre = radius + (1.0 - 2.0 * radius) * vec2(hash12(floor(cell)), hash12(floor(cell) + 71.0));
+  float radius = 0.09 + 0.16 * grainHash(floor(cell) - 13.0);
+  vec2 centre = radius + (1.0 - 2.0 * radius) * vec2(grainHash(floor(cell)), grainHash(floor(cell) + 71.0));
   vec2 r = (fract(cell) - centre) / radius;
   float bowl = max(0.0, 1.0 - dot(r, r));
   float pits = bowl * smoothstep(-0.15, 0.24, grit.x - sand.x) * grainBand(pixel * 31.5 / radius);
@@ -74,7 +142,7 @@ vec3 grainPlane(vec2 p, float pixel) {
   float cut = max(0.0, -brush.x - 0.6 * fine.x);
   vec2 slope = vec2(0.003, 0.085) * brush.yz * (1.0 + 2.0 * cut) + vec2(0.01, 0.03) * wear.yz;
   slope += vec2(0.004, 0.07) * fine.yz;
-  return vec3(slope, 0.40 + 0.26 * cut + 0.13 * wear.x);
+  return vec3(slope, 0.426 + 0.26 * cut - 0.026 * grainBand(pixel * 142.0) + 0.13 * wear.x);
 #else
   // Alternating over-under yarns. The crossing and the threads share a phase
   // so the direction of the ridge changes with the thread on top.
@@ -97,7 +165,20 @@ struct PbrSurface {
   float roughness;
 };
 
-PbrSurface grainAt(vec3 p, vec3 n, float pixel, float wet, vec3 albedo) {
+// Filtering removes relief and roughness variation, never the material's BRDF.
+#ifdef GRAIN_METAL
+const float meanRoughness = 0.426;
+#elif defined(GRAIN_WOOD)
+const float meanRoughness = 0.59;
+#elif defined(GRAIN_STONE)
+const float meanRoughness = 0.79;
+#else
+const float meanRoughness = 0.87;
+#endif
+
+vec4 grainAt(vec3 p, vec3 n, float pixel) {
+  float detail = 1.0 - smoothstep(0.05, 0.12, pixel);
+  if (detail == 0.0) return vec4(0.0, 0.0, 0.0, meanRoughness);
   vec3 w = n * n;
   // Drop negligible planes continuously. Round-off in transformed normals
   // would otherwise run all three noise evaluations even on a flat wall.
@@ -110,9 +191,7 @@ PbrSurface grainAt(vec3 p, vec3 n, float pixel, float wet, vec3 albedo) {
   // Lift the plane derivatives into world space, then take only the slope
   // tangent to this face. A flat pattern leaves even a diagonal normal intact.
   vec3 g = vec3(y.x + z.x, x.y + z.y, x.x + y.y);
-  vec3 normal = normalize(n - (g - n * dot(g, n)));
-  float roughness = clamp((x.z + y.z + z.z) * (1.0 - 0.22 * wet), 0.31, 0.98);
-  return PbrSurface(normal, clamp(albedo, 0.0, 1.0), roughness);
+  return vec4(detail * (g - n * dot(g, n)), mix(meanRoughness, x.z + y.z + z.z, detail));
 }
 #endif
 `;

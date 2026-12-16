@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { alignGrain } from './grainAxis';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { materialOf, type DoorMaterial } from '../data/doorSounds';
 import type { DoorLook } from '../data/doors';
@@ -136,9 +137,10 @@ export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
   const finish = FINISH[materialOf(given)];
   p = {
     left, right, frame: frameOf(look, w, h),
-    solid: createWorldMaterial({ texture: TEXTURE[look.kind], finish, seed: 8, vertexColors: true, vary: 0.4, uvScale: uv }),
+    solid: createWorldMaterial({ texture: TEXTURE[look.kind], finish, motion: look.kind === 'curtain' ? 'cloth' : 'rigid', seed: 8, vertexColors: true, vary: 0.4, uvScale: uv }),
     shine: createWorldMaterial({ texture: 'cloth', seed: 8, vertexColors: true, emissive: 0.5, wake: 1 }), // (2026-12-14: faint from afar, waking and pulsing as the investigator nears: GLYPH_WAKE)
   };
+  for (const geo of [left.geo, right.geo, p.frame]) if (geo) alignGrain(geo, p.solid);
   cache.set(key, p);
   return p;
 }

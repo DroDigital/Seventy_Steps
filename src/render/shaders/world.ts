@@ -15,7 +15,7 @@ import { PANE_GLSL } from '../paneLife';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { PARALLAX_GLSL } from './parallax';
-import { GRAIN_GLSL, PBR_LIGHT_GLSL } from './pbr';
+import { GRAIN_GLSL, GRAIN_PLACE, GRAIN_VARYINGS, GRAIN_VERT, PBR_LIGHT_GLSL } from './pbr';
 import { SHADOW_GLSL } from './shadow';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
@@ -83,6 +83,7 @@ ${ELDRITCH_VERT}
 ${FOLIAGE_VERT}
 #endif
 
+${GRAIN_VARYINGS}
 varying vec2 vUv;
 varying vec3 vUvw;
 varying vec3 vLight;
@@ -94,6 +95,7 @@ varying float vFog;
 varying float vSplat;
 varying float vEdge;
 
+${GRAIN_VERT}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
 #endif
@@ -125,6 +127,7 @@ ${MOVE_APPLY_GLSL}
 #endif
   wn = normalize(transpose(mat3(viewMatrix)) * (normalMatrix * localNormal));
 #endif
+${GRAIN_PLACE}
   vWorld = wp.xyz;
   float gusted = 0.0; // the gust on this point (shaders/wind.ts), which a bowed leaf or blade shows as a sheen
 #ifdef PANES
@@ -280,6 +283,7 @@ uniform vec4 uCoatLine; // ...the stain's line (metres), how it thins above it, 
 uniform vec4 uStep[${FOOT_RINGS.slots}]; // round 80: where and when a boot last landed (x, z, the time, its strength): a ring in a puddle (render/bodyPush.ts)
 uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground in patches of the land's own noise, from uPatch.x, softly over uPatch.y (round 32: a field is not one ground)
 
+${GRAIN_VARYINGS}
 varying vec2 vUv;
 varying vec3 vUvw;
 varying vec3 vLight;
@@ -378,7 +382,13 @@ ${LIGHT_KEEP_GLSL}
 void main() {
 #ifdef PBR
   // Derivatives must be taken before discards and material-dependent branches.
-  float pixel = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
+  vec3 dx = dFdx(vWorld), dy = dFdy(vWorld);
+#if defined(REST_GRAIN) || defined(ORIENT_GRAIN)
+  vec3 gxRest = dFdx(vGrainPos), gyRest = dFdy(vGrainPos);
+  float pixel = max(length(gxRest), length(gyRest));
+#else
+  float pixel = max(length(dx), length(dy));
+#endif
   float grainShare = uGrainLayers[0];
 #else
   const float grainShare = 0.0;
@@ -538,10 +548,25 @@ void main() {
 #ifdef PBR
   // Keep the geometric normal for shadow bias, weather, pools and deposits.
   // A full coat or standing water hides the grain underneath it.
-  grainShare *= (1.0 - max(pud, shine)) * (1.0 - coated) * (1.0 - smoothstep(0.05, 0.12, pixel));
-  if (uEmissive > 0.0 || uOpacity < 1.0 || uEldritch > 0.0) grainShare = 0.0;
+  grainShare *= (1.0 - max(pud, shine)) * (1.0 - coated) * (1.0 - smoothstep(0.0, 0.5, uEmissive));
+  if (uOpacity < 1.0 || uEldritch > 0.0) grainShare = 0.0;
   PbrSurface surface = PbrSurface(n, vec3(0.0), 1.0);
-  if (grainShare > 0.0) surface = grainAt(vWorld, n, pixel, wet, tex * vTint);
+  if (grainShare > 0.0) {
+#if defined(REST_GRAIN) || defined(ORIENT_GRAIN)
+    vec4 grain = grainAt(vGrainPos, normalize(vGrainNormal), pixel);
+    // Transfer the two height derivatives to the current world tangent plane.
+    // This also follows a bending sheet, for which no single rotation exists.
+    vec3 tx = cross(dy, n), ty = cross(n, dx);
+    float det = dot(dx, tx);
+    vec3 slope = vec3(0.0);
+    if (abs(det) > 1e-12) slope = (tx * dot(grain.xyz, gxRest) + ty * dot(grain.xyz, gyRest)) / det;
+#else
+    vec4 grain = grainAt(vWorld, n, pixel);
+    vec3 slope = grain.xyz;
+#endif
+    surface = PbrSurface(normalize(n - slope), clamp(tex * vTint, 0.0, 1.0),
+                         clamp(grain.w * (1.0 - 0.22 * wet), 0.31, 0.98));
+  }
   vec3 reflected;
 #endif
   lamp += lampLightGloss(vWorld, n, 0.92 * (1.0 - character), toEye, uGloss.x > 0.004 ? uGloss.y : uSheen.y, streak
@@ -581,6 +606,8 @@ void main() {
         reflected += uLanternColor * falloff * lanternVis * mix(surface.albedo, response, uLanternFacing);
       }
       vec3 moon = uLightColor * pbrLight(surface, uLightDir, toEye);
+      reflected *= 1.0 - uEmissive;
+      moon *= 1.0 - uEmissive;
       float visibility = 1.0 - (1.0 - moonVis) * uShadow.x;
       col += grainShare * (reflected - warm + (moon - tex * vMoon) * visibility);
       warm = mix(warm, reflected, grainShare);
