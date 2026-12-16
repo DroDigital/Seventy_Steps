@@ -3199,3 +3199,432 @@ Refused this session (on the author's list): `https://www.hplovecraft.com/writin
 `https://cthulhu.fandom.com/wiki/The_Whisperer_in_Darkness/Chapter_7` (402). The Mi-Go's words of the second body ("pinkish things
 about five feet long", "membraneous wings", "convoluted ellipsoid", their clattering feet, "Light even hurts and hampers and confuses
 them") are Phase 11's reading, under "Quotations and sources (Phase 11)".
+
+# Phase 13 on paper: Mountains of Madness (2026-12-16)
+
+Phase 12 completed the last hostile creature of the waking world (`whisperer` and `whisperer_eldritch`, Vermont). The next realm in
+journey order (`src/data/regions.ts`, `src/data/journey.ts`, `docs/SPEC.md`) is the **Mountains of Madness** (`mountains`), leaving the
+waking world for the Antarctic plateau and the Elder City beneath the ice. Tables and sheets only: no model, no clip, no code, no Tripo
+generation until the author decides.
+
+**Who is met in the Mountains of Madness.** Searched: the realm's spawn table (`src/data/regions.ts:96`, `mountains`, "Mountains of
+Madness": `elder_thing` 2, `shoggoth` 1, `albino_penguin` 3, `gnoph_keh` 2; boss `shoggoth`, snow/gravel biome, `regionPress.ts`: 1.55),
+its sites (`src/data/sites.ts:134`: Elder Sign `"Lake's Camp"`, `...none`—so no open-world arenas, `allies: []`, no tomes; gate
+`mountains_gate`, "Expedition Sledges (to Miskatonic)"; dungeon `elder_city`), its places (`src/data/poisBeyond.ts:11`: the Wrecked Camp
+[`gnoph_keh`, `elder_thing`], the Piping Peaks [none], the Sculptured Hall [`elder_thing`], the Shoggoth's Tunnel [`shoggoth`,
+`gnoph_keh`], Danforth's Vista [none]), its monuments (`src/data/monumentsDeep.ts:12`: the Five-Pointed Tower [`elder_thing`,
+`gnoph_keh`], the Bridged Towers [`elder_thing`, `albino_penguin`, `gnoph_keh`], the Cluster of Needles [`elder_thing`]), its wanderers
+(`src/data/wanderers.ts:27`: `penguin_march`, `albino_penguin` 5–8, *"PALE BIRDS MARCH BLIND ACROSS THE SNOW"*), its dungeon
+(`src/data/dungeonsDeep.ts:26`, `elder_city`, kit `elder` in `src/data/kits.ts:49` -> **`roof: 'open'`** so there is no 6 m ceiling
+collision: `arcade` [`albino_penguin`, `elder_thing`], `observatory` [`gnoph_keh`], `deep_stair` [`elder_thing`], `hatchery`
+[`elder_thing`], `tunnels` [`albino_penguin` ×3], `warren` [lurk `elder_thing`], `gallery` [`albino_penguin` ×2], `ramp` [`elder_thing`
+×2], `murals` [`gnoph_keh`], `frieze` [`elder_thing`], and **`abyss`** [`wide: true` = 48 m × 48 m hall, `boss: ['shoggoth'], variant:
+'boss'`]), every entity whose `regions` names `'mountains'`, and every summons of its horror (`shoggoth#boss` calls nothing).
+
+- **Already modelled**, needing nothing: none (0 of 4 creatures have files in `public/creatures/models/`).
+- **Four creatures to make** (five models if the author adopts the recommended two-asset split for the Shoggoth and Elder Shoggoth):
+  1. the Blind Albino Penguin (`albino_penguin`, harmless lesser creature, §30, docs/creature_models/albino_penguin.md);
+  2. the Gnoph-keh (`gnoph_keh`, lesser `pack_hunter`, §31, docs/creature_models/gnoph_keh.md);
+  3. the Elder Thing (`elder_thing`, greater `skirmisher`, §32, docs/creature_models/elder_thing.md);
+  4. the Shoggoth (`shoggoth`, greater `brute`) and its `bossVariant`, the **Elder Shoggoth** (`shoggoth#boss`, middle-band dungeon
+     horror in the Elder City's `abyss`, §33, docs/creature_models/shoggoth.md).
+- **No allies** (`sites.ts:136`, `allies: []`).
+- **Proposed two-part build** (as Phases 10 and 11; question 10): **13a** (`albino_penguin`, `gnoph_keh`, `elder_thing`—the three
+  standard-budget creatures) and **13b** (`shoggoth` and `shoggoth_boss`—the protoplasmic soft-body mass and boss).
+
+**The tales.** Read on 2026-12-16 across Project Gutenberg, literature.org, yankeeclassic.com, Wikisource, hplovecraft.com and
+aetherealengineer.com (every exact URL is in "Quotations and sources (Phase 13)"): *At the Mountains of Madness* (*Astounding Stories*,
+Feb.–Apr. 1936; `albino_penguin`, `elder_thing`, `shoggoth` / `shoggoth#boss`), "Polaris" (*The Philosopher*, Dec. 1920 / *Weird Tales*,
+Dec. 1937; `gnoph_keh`), and "The Horror in the Museum" (*Weird Tales*, July 1933, H. P. Lovecraft for Hazel Heald; the six-limbed horned
+`gnoph_keh` already referenced in `bestiaryNotes.ts`). Standing rules hold: lore outweighs sprite; invent only where the tale is silent
+and list every invention under "Invented, fitting"; frightening, never cute or ridiculous; hitboxes where the body is; **wings get at
+least five bones each**.
+
+## 30. The Blind Albino Penguin (`albino_penguin`, *At the Mountains of Madness*, lesser tier, harmless `skirmisher`)
+
+Where the data stands: `src/data/entities/lesser.ts:187` (sprite `cone`, palette `pallid`, scale 1.9, zero eyes, zero limbs: capsule
+**1.805 m tall, 0.494 m radius**, `k = 1.0`; `skirmisher`, `flee: 1`, `range: [4, 8]`, `aggro: 8`, **`attacks: []`**; health 60, poise
+10, damage 0, speed 1.6, sanityAura 0, sanityDamage 0, 5 echoes, `voice: 'squawk'`; gore `S('red')`; sounds `s('penguin', 'raven',
+'squeal', 'dieMid', 0.9, 1.1)`; exempted from striking in `tests/foesStrike.test.ts:13` `MIND_ONLY`). Its painted frames
+(`docs/SPRITE_PROMPTS.md:1968`): "a tall, blind, pale grey-white penguin with a smooth body and no eyes"; its field note
+(`src/data/bestiaryNotes.ts:38`): "A blind white bird that wanders the dark galleries beneath the ice, going toward the sound of its own
+feet. Miserable things. Their ancestors were bred." `src/data/foeBlows.ts:121` carries an unused blow line (`crescent/flutter/down`, "a
+flipper's slap"). `src/data/creatureSteps.ts:55` has `FEET.cone = null` (silent glide).
+
+### What the tale gives it
+
+- **Size and shape** (VIII, X): "the great, grotesque penguins" (VIII); "This white, waddling thing was fully six feet high" (X, ~1.83 m,
+  matching the 1.805 m capsule); "only a penguin—albeit of a huge, unknown species larger than the greatest of the known king penguins,
+  and monstrous in its combined albinism and virtual eyelessness" (X).
+- **Blindness and colour** (X): "eyeless albinos of the same unknown and gigantic species"; "perpetual blackness had destroyed their
+  pigmentation and atrophied their eyes to mere useless slits".
+- **Voice, tracks and temperament** (X, XI): "raucous squawking of a penguin" (X); "occasional penguin tracks" (X); "indifferent and
+  unheeding", showing a "manifest indifference of the trio to our presence" (X); "Penguins, attacked in a body, retaliate savagely with
+  their beaks", yet "the huge birds we had seen appeared to be singularly peaceful" (XI); fleeing the shoggoth, "squawking and screaming
+  and displaying signs of a panic" (XI).
+
+### The body the model will have
+
+A six-foot (~1.80 m) grotesque albino king-penguin body on **24 bones of our own** (unrigged Tripo HD body, standard enemy budget
+5,000 / 2,500 / 1,150 triangles, one 256 px page; docs/creature_models/albino_penguin.md): smooth matte bone-white and cool pallid-grey
+tapered torso, heavy paddle flippers, pale horn-grey beak with lower `jaw`, short wedged tail, broad pale webbed feet, and **only sunken
+pale atrophied eye-slits—no eyeballs and no glow** (`MODEL_EYES.albino_penguin = null`). Keeps `attacks: []` (harmless exception under
+§10, question 4): carried clips (`idle` with blind listening head-cocks, heavy waddling `walk`, frantic flipper-flapping panic `run`,
+`turn`), four hurts, `stagger` and `death`; `SEVER`: `head`, `flipperL`, `flipperR`, `footL`, `footR`. An `OWN_STEP` entry is proposed in
+question 4 so its broad webbed feet are heard on snow and cavern stone instead of gliding silently under `FEET.cone = null`.
+
+**Invented, fitting (the author's rule of 2026-12-07).** Damp grey lower-plumage staining, pinkish-grey webbing and eye-slit skin tint,
+listening head-cocks in `idle`, frantic flipper-flapping in `run` and heavy side-tumble in `death`.
+
+**Words of the game that part from the tale** (reported, not changed): `foeBlows.ts:121` lists an unused "a flipper's slap" entry (the
+entity has `attacks: []` and the tale notes penguins retaliate with their beaks if attacked in a body, not flippers); `creatureSteps.ts`
+leaves `cone` footless despite the tale's *"occasional penguin tracks"*.
+
+## 31. The Gnoph-keh (`gnoph_keh`, "Polaris" / "The Horror in the Museum", lesser tier, `pack_hunter`)
+
+Where the data stands: `src/data/entities/lesser.ts:193` (`source: 'Polaris'`, `canonLooks: true`; sprite `hunched`, palette `charcoal`,
+scale 2.3, two eyes: capsule **1.955 m tall, 0.506 m radius**, `k = 1.029`; `pack_hunter`, shared blows `sweep`, `bite`, `combo`—**5.0**
+of power, in `SHARED_STILL`; health 300, poise 48, damage 32, speed 3.8, sanityAura 0.2, sanityDamage 1, 100 echoes; gore `S('red')`;
+sounds `s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95)`). Its painted frames (`docs/SPRITE_PROMPTS.md:1440`): "a hulking black
+fur-covered ape-beast with arms reaching to the ground and glowing white eyes"; its field note (`src/data/bestiaryNotes.ts:39`): "The
+hairy, many-limbed horror of the northern ice. It came down with the glaciers and hunted men, and it has not left off."; `foeBlows.ts:122`:
+"the hairy white horror of the ice, sweep and bite: a rake dragged, frost".
+
+### What the tales give it
+
+- **"Polaris"** (1920): "the hairy, long-armed, cannibal Gnophkehs that stood in their way", driven south before "the advance of the
+  great ice sheet".
+- **"The Horror in the Museum"** (1933): "A small bulge in the canvas far to the right suggested the sharp horn of Gnoph-keh, the hairy
+  myth-thing of the Greenland ice, that walked sometimes on two legs, sometimes on four, and sometimes on six."
+- **Not in either tale**: glowing white eyes; black fur (or white fur—neither tale specifies colour); ice-storm magic or frost breath.
+
+### The body the model will have
+
+**Recommended (question 1)**—honouring both Lovecraft tales and `bestiaryNotes.ts`'s own *"many-limbed"* note: a gaunt-muscular,
+hunched, **six-limbed, single-horned** polar horror on **44 bones of our own** (unrigged Tripo HD body, standard enemy budget 5,000 /
+2,500 / 1,150 triangles, one 256 px page; docs/creature_models/gnoph_keh.md): heavy matted hoar-grey / dirty-white shaggy fur (matching
+`foeBlows.ts` and glacial ice, clearly distinct from both the dark Shoggoth and the smooth white penguin; dark frost-rimed charcoal is
+offered as an alternative in question 1), **no glowing eyes** (`MODEL_EYES.gnoph_keh = null`), one sharp weathered horn on its snout/brow
+ridge, long ground-reaching upper arms, a middle pair of clawed grappling limbs at the lower ribs, and stout hind legs—walking on 4,
+rushing on all 6, and rearing onto 2 for sweeps and howls. *(Alternative in question 1: strict *Polaris*-only 4-limbed long-armed
+ape-thing without horn, distinct from `martense_degenerate` mainly by size and fur.)*
+
+| Blow (built on) | Job | Numbers (proposed) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `gnoph_gore` (`bite`) | Quick close blow. | Power ~0.75, short lunge. | `horn` and cannibal `jaw`. | None. | None. | "the sharp horn of Gnoph-keh"; "cannibal". | **New own blow ¶.** |
+| `gnoph_sweep` (`sweep`) | Wide close rake. | Power ~0.95, wide arc. | Reared on 2 hind legs; long `armR`. | None. | None. | "long-armed"; "walked sometimes on two legs". | **New own blow ¶.** |
+| `gnoph_maul` → `_2` → `_3` (`combo` → `_2` → `_3`) | Three-beat close frenzy. | Powers ~0.60, ~0.60, ~1.10. | `armL`, `midArmR`, then both long arms down. | None. | None. | "many-limbed"; "long-armed, cannibal". | **New own blow ¶.** |
+| `gnoph_rush` (`lunge`) | Gap-closing six-limb rush. | Power ~0.90, long lunge. | All 6 limbs sprinting low, `horn` ahead. | None. | None. | "sometimes on four, and sometimes on six". | **New own blow ¶.** |
+| `gnoph_ice` (`projectile`) | From afar, on the body. | Power ~0.45, single jagged chunk. | `armR` scooping and heaving glacier ice. | `clawR`. | Hurled glacial ice chunk (no magic). | Invented, fitting: polar predator. | **New own blow ¶ (invented).** |
+| `gnoph_howl` (`roar`) | From afar, on the mind. | Sanity ~0.40, windup ≥ 40. | Reared on 2 legs, `jaw` wide skyward. | `mouth`. | Pack-hunting glacial baying cry. | Invented, fitting: `pack_hunter`. | **New own blow ¶ (invented).** |
+
+Read whole. Six opening blows (total physical power **5.35** vs 5.0 shared; covers all three `WAS` bases `sweep`, `bite`, `combo` and
+leaves `SHARED_STILL`). `SEVER`: `head` (with `horn`), `armL`, `armR`, `midArmL`, `midArmR`, `legL`, `legR`.
+
+**Invented, fitting (the author's rule of 2026-12-07).** Fur colour (hoar-grey/dirty white or frost-rimed charcoal), exact snout-horn
+placement, 2/4/6-limb clip assignments, `gnoph_ice` (physical ice chunk), `gnoph_howl`, and blow/hurt/death staging.
+
+**Words of the game that part from the tales** (reported, not changed): existing data contradicts itself three ways—`SPRITE_PROMPTS.md`
+asks for "black fur" and "glowing white eyes" (4-limbed), `foeBlows.ts` calls it "the hairy white horror of the ice" with frost, and
+`bestiaryNotes.ts` calls it "the hairy, many-limbed horror of the northern ice" (Arctic/Greenland in both tales, placed here in Antarctic
+`mountains`).
+
+## 32. The Elder Thing (`elder_thing`, *At the Mountains of Madness*, greater tier, `skirmisher`)
+
+Where the data stands: `src/data/entities/greater.ts:14` (sprite `barrel`, palette `sea`, scale 2.8, five eyes, five tentacles, two
+wings: capsule **2.38 m tall, 0.672 m radius**, `k = 1.253`; `skirmisher`, `cooldown: [70, 120]`, shared blows `tentacle_burst`, `sweep`,
+`projectile`—**3.1** of power, in `SHARED_STILL`; health 520, poise 80, damage 22, speed 3.4, sanityAura 1.2, sanityDamage 5, 500 echoes,
+`resist: ['blunt']`, `voice: 'piping'`; gore `S('ichor')`; `shotForms.ts:71`: `'pentastar'`; `foeBlows.ts:81`: `'glint', 'snap', 'frost',
+[0xc5d8f0, 0x6dc7c4, 0x23572b], 'lash'`; sounds `s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7, { tentacle_burst: 'whip' })`). Its
+painted frames (`docs/SPRITE_PROMPTS.md:561`): "a grey-green barrel-shaped creature with a five-pointed starfish head at the top, five
+tentacle arms, and muscular tendrils at the bottom" (**omits the wings entirely!**); its field note (`src/data/bestiaryNotes.ts:42`):
+"Barrel-bodied, star-headed, with membranous wings and tubular feelers. Not our enemy by temperament: they built a world and were undone
+by their own servants. Sometimes they are gentle."
+
+### What the tale gives it
+
+- **Dimensions and five-ridged barrel** (II): "Objects are eight feet long all over" (~2.44 m vs 2.38 m capsule); "Six-foot five-ridged
+  barrel torso 3.5 feet central diameter, 1 foot end diameters. Dark grey, flexible, and infinitely tough."
+- **Folding serrated wings** (II, VII): "Seven-foot membraneous wings of same colour, found folded, spread out of furrows between ridges.
+  Wing framework tubular or glandular, of lighter grey, with orifices at wing tips. Spread wings have serrated edge" (II); murals depict
+  "two or more sets of their fan-like folding wings" and "vast membranous wings" (VII).
+- **Five crinoid arm-systems** (II): "five systems of light grey flexible arms or tentacles found tightly folded to torso but expansible
+  to maximum length of over 3 feet. Like arms of primitive crinoid. Single stalks 3 inches diameter branch after 6 inches into five
+  sub-stalks, each of which branches after 8 inches into five small, tapering tentacles or tendrils, giving each stalk a total of 25
+  tentacles."
+- **Starfish head and lower pseudofeet** (II): "blunt bulbous neck of lighter grey with gill-like suggestions holds yellowish five-pointed
+  starfish-shaped apparent head covered with three-inch wiry cilia of various prismatic colours"; "three-inch flexible yellowish tubes
+  projecting from each point" ending in a "glassy, red-irised globe, evidently an eye"; "Slit in exact centre of top probably breathing
+  aperture"; "Five slightly longer reddish tubes" ending in tooth-lined "bell-shaped orifices ... Probable mouths"; below, a "greenish
+  five-pointed starfish-arrangement" of "Tough, muscular arms 4 feet long" ending in a "greenish five-veined membraneous triangle 8 inches
+  long and 6 wide at farther end. This is the paddle, fin, or pseudo-foot", plus "two-foot reddish tubes".
+- **Blood, voice, gait and weapons** (III, VII, X, XI): "thick, dark-green fluid" / "noisome dark-green ichor" (`S('ichor')`); "musical
+  piping notes covering a wide range" (`voice: 'piping'`); "their motion over land surfaces was a swift, assured matter" using the
+  pseudofeet on land and wings for long flights; "intricate devices employing unknown principles of energy", "curious weapons of molecular
+  disturbance" (VII), and "slaughtering with sharp weapons" (VII).
+
+### The body the model will have
+
+An eight-foot (~2.38 m) strictly pentaradial alien on **78 bones of our own** (standard enemy budget 5,000 / 2,500 / 1,150 triangles, one
+256 px page, ≤ 128 bones; docs/creature_models/elder_thing.md): dark slate-grey five-ridged flexible barrel, bulbous light-grey gilled
+neck, yellowish five-pointed starfish crown fringed with muted prismatic cilia, 5 glassy red-irised eye-stalks (wet glint, no glow), 5
+reddish tooth-lined mouth-tubes, 5 branching light-grey crinoid arms, 5 dark sea-green muscular lower arms ending in five-veined
+triangular paddles, and **five folding serrated dark-grey wings tucked into the five furrows—five bones per wing (25 wing bones total,
+meeting the standing rule; question 2 offers 2 wings matching `sprite.wings: 2` as an alternative)**. Tripo HD supplies the organic
+barrel/starfish/crinoid textures; code builds or enforces exact 72° five-fold radial symmetry wherever Tripo drifts off five. Question 3
+offers a small geometric five-sided molecular-disturbance emitter carried at a ridge (recommended) vs unarmed discharge from the crinoid
+tips.
+
+| Blow (built on) | Job | Numbers (proposed) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `elder_whip` (`sweep`) | Quick close lash. | Power ~0.75. | Foremost 2 branching crinoid arms (`arm0`/`arm1`). | None. | None. | "five systems of light grey flexible arms ... expansible to maximum length of over 3 feet". | **New own blow ¶.** |
+| `elder_radiate` (`tentacle_burst`) | Wide radial sweep. | Power ~1.05, wide arc. | All 5 crinoid arms lashing out as wings half-fan from furrows. | None. | None. | "fan-like folding wings"; 5 crinoid arm-systems. | **New own blow ¶.** |
+| `elder_stride` → `_2` (`combo` → `combo_3`) | Swift advancing two-beat. | Powers ~0.60, ~0.95. | Low crinoid slash on a swift 5-paddle stride, then muscular lower-arm thrust. | None. | None. | "swift, assured matter"; "Tough, muscular arms 4 feet long". | **New own blow ¶.** |
+| `elder_disturb` (`projectile`, `'pentastar'`) | From afar, on the body. | Power ~0.75, single five-pointed pulse. | Five-sided emitter raised by 2 crinoid arms (or converging crinoid tips: question 3). | `emitter` (or `tendril0`). | Five-pointed molecular-disturbance pulse (`'pentastar'`). | "curious weapons of molecular disturbance"; "intricate devices employing unknown principles of energy". | **New own blow ¶.** |
+| `elder_pipe` (`roar`) | From afar, on the mind. | Sanity ~0.40, windup ≥ 40. | Starfish crown lifted, central aperture and wings flaring. | `breathe`. | Wide-ranged musical piping notes. | "musical piping notes covering a wide range". | **New own blow ¶.** |
+
+Read whole. Five opening blows (total physical power **4.10** vs 3.1 shared, keeping `cooldown: [70, 120]`; covers all three `WAS` bases
+`tentacle_burst`, `sweep`, `projectile` and leaves `SHARED_STILL`). `SEVER`: `head`, `arm0`..`arm4`, `wing0`..`wing4`, `foot0`..`foot4`.
+
+**Invented, fitting (the author's rule of 2026-12-07).** The small five-sided emitter prop's shape (question 3), 5-branch visual
+simplification of the 25-tendril crinoid fronds, and the coordinated five-paddle gait and blow/death staging.
+
+**Words of the game that part from the tale** (reported, not changed): `SPRITE_PROMPTS.md:561` drops the wings completely and paints the
+dark-grey torso "grey-green"; `greater.ts` sets `wings: 2` whereas the five-ridged body has five furrows and Ch. VII notes "two or more
+sets of their fan-like folding wings".
+
+## 33. The Shoggoth (`shoggoth`) and the Elder Shoggoth (`shoggoth#boss`, *At the Mountains of Madness*, greater `brute` / middle-band boss)
+
+Where the data stands (`src/data/entities/greater.ts:20–28`):
+- **Standard Shoggoth** (`shoggoth`, `brute`): sprite `blob`, palette `ichor`, scale 4.2, 12 eyes, `glow: 'green'`, `amorphous: true` ->
+  capsule **2.94 m tall, 1.512 m radius** (`k = 1.547`, `sqrt(k) = 1.244`); shared blows `tentacle_burst`, `grab`, `slam`, `aoe_ring`
+  (**5.5** of power, in `SHARED_STILL`); health 900, poise 160, damage 36, speed 3.6, sanityAura 2, sanityDamage 8, 900 echoes, `resist:
+  ['slash', 'shot']`, `weak: ['fire']`, `voice: 'tekeli'`, gore `P('black')` (`split`); sounds `s('penguin', 'slime', 'gargle',
+  'dieSlime', 0.95, 1.1, ...)`.
+- **Elder Shoggoth** (`shoggoth#boss`, `bossVariant`): sprite scale 9, 16 eyes -> capsule **6.30 m tall, 3.24 m radius** (`k = 3.316`,
+  `sqrt(k) = 1.821`); health 2000, poise 900, damage 60, 8000 echoes, `insightOnSight: 2`; band `'middle'` (`bossPunish.ts:42`), no
+  `BOSS_STANDING` row (`standingBossDamage = 1`), no `bossCards.ts` epithet, no `epitaphs.ts` line, no `speechBosses.ts` lines, no
+  `docs/BALANCE.md` row (standard for a `greater` `bossVariant`). Phase 1: `shoggoth_pseudopods` 2, `shoggoth_engulf` 1, `shoggoth_crush`
+  1, `shoggoth_eyes` 1, `shoggoth_maw` 1 (`follow: shoggoth_maw_burst`), hook `darkness`. Phase 2 (<50%): `shoggoth_pseudopods` 2,
+  `shoggoth_train` 2, `shoggoth_eyes` 1, `shoggoth_tekeli` 1, `shoggoth_ripple` 1, hook `darkness`. Fought in the Elder City's `abyss`
+  (`dungeonsDeep.ts:42`: `wide: true` = 48 m × 48 m, `elder` kit = open roof; `hallLore.ts:81`: five five-lobed pillars and green glow
+  `[0.52, 0.78, 0.44]`; `hallSetsEarth.ts:107`: black rock tunnel mouth at heart). Its field note (`bestiaryNotes.ts:43`): "A protoplasmic
+  mass that makes eyes and mouths at will. They obeyed once. They remember obeying. They say one thing, over and over, and it is not a word
+  you want to hear near."
+
+### What the tale gives them
+
+- **Protoplasmic mass and scale** (VII, VIII, XI): "normally shapeless entities composed of a viscous jelly which looked like an
+  agglutination of bubbles, and each averaged about fifteen feet in diameter when a sphere" (VII); later specimens "grew to enormous size
+  and singular intelligence" (VIII) and adapted "to land life" (VIII); the abyss survivor is "a terrible, indescribable thing vaster than
+  any subway train—a shapeless congeries of protoplasmic bubbles, faintly self-luminous" (XI), a "nightmare, plastic column of fetid black
+  iridescence" oozing "tightly onward through its fifteen-foot sinus, gathering unholy speed and driving before it a spiral, rethickening
+  cloud of pallid abyss vapor" (XI), a "fetid, unglimpsed mountain of slime-spewing protoplasm" (XI).
+- **Temporary eyes, mouths, pseudopods and voice** (VII, XI): "constantly shifting shape and volume—throwing out temporary developments or
+  forming apparent organs of sight, hearing, and speech in imitation of their masters, either spontaneously or according to suggestion"
+  (VII); "with myriads of temporary eyes forming and unforming as pustules of greenish light all over the tunnel-filling front that bore
+  down on us" (XI); "sinister, wide-ranged piping—'Tekeli-li! Tekeli-li!'" (XI).
+- **Slime and violence** (VII, XI): "freshly glistening and reflectively iridescent black slime" (XI); victims left in a "headless,
+  slime-coated fashion" (VII), "mauled, compressed, twisted, and ruptured", torn by "hellish tearing or suction" and "sucked to a ghastly
+  headlessness" (XI).
+
+### The bodies the models will have
+
+**Recommended (question 5): two separate models via §13's `bossVariant.model.asset`** (docs/creature_models/shoggoth.md):
+- **`shoggoth.s7m`** (standard 2.94 m greater enemy): 5,000 / 2,500 / 1,150 triangles, 256 px page, ~52 bones (core + 6 stowed/extruded
+  5-bone pseudopods + temporary front suction-maw + green eye-pustule clusters), morphs `quiver`, `quiver2`, `pustules`, `maw`, `rear`,
+  `spread`.
+- **`shoggoth_boss.s7m`** (Elder Shoggoth 6.30 m horror): 14,000 / 6,800 / 3,000 triangles (up to 20,000 if needed for colossal bubble
+  detail), 1024 px page, ~116 bones (core + flank swells + 12 stowed/extruded 6-bone pseudopods + vast gaping suction-maw + dense green
+  eye-pustule clusters), adding the `train` horizontal-column morph for `shoggoth_train`.
+
+**Construction choice (question 6):** Tripo HD organic bubble-core + code-built pseudopods and morphs (*recommended*, matching the Dunwich
+Horror's visual richness) vs wholly code-built `soft` SDF/metaball bubble congeries (cleaner procedural morphs, zero Tripo calls). On
+both bodies, **greenish self-luminous eye-pustules** are explicitly warranted by the tale (*"faintly self-luminous, and with myriads of
+temporary eyes forming and unforming as pustules of greenish light"*).
+
+### Standard Shoggoth (`shoggoth`, proposed §10 moveset)
+
+| Blow (built on) | Job | Numbers (proposed) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `shog_lash` → `_2` (`tentacle_burst` → `sweep`) | Quick 2-beat pseudopod sweep. | Powers ~0.65, ~0.75. | Extruded `pod0`..`pod5` sweeping right then back. | None. | None. | "throwing out temporary developments". | **New own blow ¶.** |
+| `shog_engulf` (`grab`) | Heavy close unblockable. | Power ~1.20. | Front pseudopods folding prey into temporary `maw`. | None. | None. | "hellish tearing or suction"; "sucked to a ghastly headlessness". | **New own blow ¶.** |
+| `shog_slam` (`slam`) | Heavy crushing drop. | Power ~1.25. | Whole `mass` rearing (`rear`) and crashing down. | None. | None. | "mauled, compressed, twisted, and ruptured". | **New own blow ¶.** |
+| `shog_pustules` (`aoe_ring`, `tight: true`) | Close all-round rupture. | Power ~1.00. | Swollen glowing `eyes` (`pustules`) bursting outward. | None. | None. | "myriads of temporary eyes forming and unforming as pustules of greenish light". | **New own blow ¶.** |
+| `shog_slime` (`spit`) | From afar, on the body. | Power ~0.60 + black slime pool. | Temporary `maw` spewing black oil arc. | `gullet`. | Black iridescent slime pool. | "slime-spewing protoplasm"; "iridescent black slime". | **New own blow ¶.** |
+| `shog_pipe` (`roar`) | From afar, on the mind. | Sanity ~0.45, windup ≥ 40. | Rippling vocal folds piping `"Tekeli-li!"`. | `gullet`. | Mocking wide-ranged piping. | "sinister, wide-ranged piping—'Tekeli-li! Tekeli-li!'" | **New own blow ¶.** |
+
+Read whole. Six opening blows (total physical power **5.45** vs 5.5 shared; covers all four `WAS` bases `tentacle_burst`, `grab`, `slam`,
+`aoe_ring`, adds two ranged threats, and leaves `SHARED_STILL`).
+
+### Elder Shoggoth (`shoggoth#boss`, §9 review — `src/data/bossMovesDream.ts`)
+
+All compiled volumes below come from `compileAttack` at `blob` scale 9 (`height 6.30 m, radius 3.24 m, k = 3.316, sqrt(k) = 1.821`,
+middle-band damage 60):
+
+| Blow (built on) | Job | Compiled numbers (`bossMovesDream.ts`) | Performer | Origin | Cause | Tale | Verdict |
+|---|---|---|---|---|---|---|---|
+| `shoggoth_pseudopods` (`tentacle_burst`: "Pseudopods shoot out of it all round") | Wide sweep; 2 in both phases. | W38[26]/A12/R42, p1.2 (72 dmg), arc 100..-100, **compiled `reach 7.96 m, r 2.32 m`** (5.64–10.28 m: 2.4 m dead zone outside 3.24 m hull!). | Extruded `pod0`..`pod11` whipping through the arc. | None. | None. | "throwing out temporary developments". | **Reshape ¶** (tighten `reach` or `tight: true` so 4–5 m pseudopods cover from hull outward): question 7. |
+| `shoggoth_engulf` (`grab`: "It engulfs what it reaches") | Close unblockable punish; 1, phase 1. | W40[32]/A6/R46, p1.4 (84 dmg), `reach 4.64 m, r 2.98 m` (1.66–7.62 m). | Front folds and `pod0`..`pod5` enveloping around gaping `maw`. | None. | None. | "hellish tearing or suction"; "sucked to a ghastly headlessness". | **Keep.** |
+| `shoggoth_crush` (`slam`: "It rears and falls on you") | Heavy slam; 1, phase 1. | W41[36]/A5/R47, p1.6 (96 dmg), **`reach 5.31 m, r 3.98 m`** (outer edge 9.28 m vs 6.3 m tall mass). | Whole `mass` rearing (`rear`) and smashing forward onto stone. | None. | None. | "mauled, compressed, twisted, and ruptured". | **Reshape, lightly ¶** (tighten `radius` or `tight: true` so slam matches falling 6.3 m bulk): question 7. |
+| `shoggoth_eyes` (`aoe_ring`: "Eyes and mouths bubble out of it all round") | All-round ring; 1 in both phases. | W39[30]/A6/R44, p1.3 (78 dmg), **`reach 0, r 11.27 m`** (**22.5 m across**—8 m of empty air past 3.24 m hull!). | Swelling green `eyes` (`pustules` morph) rupturing in a slime burst. | None. | None. | "myriads of temporary eyes forming and unforming as pustules of greenish light". | **Reshape ¶ (strongly recommended)**: add `tight: true` (`r` 11.27 m → ~6.19 m): question 7. |
+| `shoggoth_maw` → `shoggoth_maw_burst` (`vortex` → `vortex_burst`: "It draws you toward a mouth it has made") | Pull into close burst; 1, phase 1. | W30/A46/R1, pull speed 3 over 33.16 m → W12/A6/R51, p1.5 (90 dmg), already `tight: true`, `r 6.92 m`. | Front face collapsing inward (`maw` morph) to suck prey in, then snapping/bursting outward. | `gullet`. | Temporary suction-gullet. | "forming apparent organs"; "hellish tearing or suction". | **Keep.** |
+| `shoggoth_train` (`charge`: "It comes down the tunnel like a train, filling it") | Heavy rushing charge; 2, phase 2. | W49[40]/A24/R46, p1.5 (90 dmg), `reach 3.98 m, r 3.98 m`, **`lunge 21.85 m`** (43.7 m/s over 30 frames). | Whole `mass` elongating horizontally (`train` morph) barreling forward through abyss vapour. | `front`. | Tunnel-filling protoplasmic surge. | "vaster than any subway train"; "gathering unholy speed and driving before it a spiral, rethickening cloud of pallid abyss vapor". | **Keep** (flag 21.85 m / 43.7 m/s lunge in 48 m hall: question 7). |
+| `shoggoth_tekeli` (`roar`: '"Tekeli-li!": the piping takes the mind') | Mind roar; 1, phase 2. | W20/A20/R40, sanity 8, range 39.79 m. | Rippling temporary vocal folds in `maw`, green eyes flaring. | `gullet`. | Mocking wide-ranged piping. | "sinister, wide-ranged piping—'Tekeli-li! Tekeli-li!'" | **Keep.** |
+| `shoggoth_ripple` (`quake`: "A quick ripple runs out through its mass and the floor") | Ground shockwave; 1, phase 2. | W34/A1/R48, p1.1 (66 dmg), wave speed 16.39 m/s, width 1.46 m, reach 21.85 m. | Mass lifts (`rear`) and drops flat onto the stone (`skirt`). | `skirt`. | Shock-ripple of viscous mass and floor. | "slithering over the glistening floor"; "constantly shifting shape and volume". | **Keep.** |
+| hook `darkness` (both phases) | Perpetual subterranean dark. | Both phases. | The abyss beneath the ice; only lantern and green eye-pustules break the dark. | | | "perpetual blackness"; "faintly self-luminous". | **Keep.** |
+
+Read whole. Every single blow of the Elder Shoggoth is straight out of Lovecraft's climax in Ch. XI—zero replaces, zero cuts. Three
+hit-volume reshapes ¶ fix the `scale: 9` linear-inflation overflow (`shoggoth_eyes` at 11.27 m radius, `shoggoth_pseudopods`'s dead zone
+and 10.28 m edge, and `shoggoth_crush`'s 9.28 m edge) so every hit sphere sits squarely on the extruded protoplasmic body.
+
+**Arrival, phase and fall.** `arrive` (`cutscenesRest.ts:152`): `"Tekeli-li! Tekeli-li!"` in total black, then the fade clears as green
+eye-pustules flare open and the wall of bubbles surges forward (*"The tunnel is moving."*). `phase` (50%): rears, erupts with new green
+eye-pustules, pipes loud, and compresses into its `train` posture. `death` (`bossDeathsWaking.ts:9`): `order: 'cells', motion: 'spread'`,
+green eyes burst out, black bubbles and slime stream down, and the `spread` morph flattens it across its 2.2 m black scar.
+
+**Invented, fitting (the author's rule of 2026-12-07).** The 6/12 stowed-and-extruded pseudopod count, the ribbed temporary front
+suction-maw geometry, the standard Shoggoth's `shog_slime` spit pool, and the exact blow/hurt/stagger/spread motion staging.
+
+**Words of the game that part from the tale** (reported, not changed): none of substance—the bestiary note, arrival cutscene, death
+lore, sound kit and all nine boss blows track *At the Mountains of Madness* closely. (Reported for awareness: as a `greater` `bossVariant`,
+`shoggoth#boss` has no `bossCards.ts` epithet, `epitaphs.ts` line, `BOSS_STANDING` row or `BALANCE.md` row.)
+
+## For the author to decide (Phase 13)
+
+**The Gnoph-keh** (docs/creature_models/gnoph_keh.md)
+
+1. **Body count, horn and fur colour.** *Recommended*: the fused Lovecraftian reading (already reflected in `bestiaryNotes.ts`'s *"hairy,
+   many-limbed horror"*): **six-limbed** (shifting across 2, 4 and 6 limbs by clip) with a **single sharp horn** on the snout/brow, in
+   **weathered hoar-grey / dirty off-white shaggy polar fur** (matching `foeBlows.ts` and distinct from both dark shoggoths and the smooth
+   white penguin), with **no eye glow** (`MODEL_EYES.gnoph_keh = null`). *Alternatives*: (a) keep six-limbed horned body in frost-rimed
+   **dark charcoal fur** (closer to `palette: 'charcoal'`); or (b) strict *Polaris*-only **four-limbed, hornless** long-armed ape-thing.
+
+**The Elder Thing** (docs/creature_models/elder_thing.md)
+
+2. **Five folding wings vs two wings.** *Recommended*: **five** folding serrated dark-grey membranous wings tucked into the five vertical
+   furrows between ridges, **five bones per wing** (25 wing bones total, ~78 bones overall, within the 128 standard-enemy cap; honours the
+   five-fold anatomy and Ch. VII's *"two or more sets of their fan-like folding wings"*). *Alternative*: **two** opposing wings (10 wing
+   bones, ~63 bones overall) matching `sprite.wings: 2`.
+3. **Molecular-disturbance emitter.** *Recommended*: a small geometric five-sided metallic emitter tucked against one ridge at rest and
+   raised by two crinoid arms for `elder_disturb` (`'pentastar'`), honouring *"curious weapons of molecular disturbance"*. *Alternative*:
+   unarmed energy discharge directly from converging crinoid tips.
+
+**The Blind Albino Penguin** (docs/creature_models/albino_penguin.md)
+
+4. **Harmless `attacks: []` and webbed footfalls.** *Recommended*: keep `attacks: []` (the harmless exception in `tests/foesStrike.test.ts`
+   `MIND_ONLY`, honouring *"singularly peaceful"*), give it **no eyeballs/no glow** (atrophied pale skin slits only), and add an `OWN_STEP`
+   footfall entry in `creatureSteps.ts` so its waddling webbed feet are heard on snow and stone (instead of gliding silently under
+   `FEET.cone = null`). *Alternative*: leave `albino_penguin` silent under `FEET.cone = null`.
+
+**The Shoggoth & Elder Shoggoth** (docs/creature_models/shoggoth.md)
+
+5. **Two separate models vs one scaled model.** *Recommended*: **two separate models** via §13's `bossVariant.model.asset`—`shoggoth.s7m`
+   (standard enemy 2.94 m, 5,000 / 2,500 / 1,150 tris, 256 px page, ~52 bones) and `shoggoth_boss.s7m` (Elder Shoggoth 6.30 m,
+   14,000 / 6,800 / 3,000 tris, 1024 px page, ~116 bones, adding the `train` morph and 12 pseudopods). *Alternative*: one shared model
+   scaled up 2.14× for the boss (stretches a 256 px page across a 6.3 m colossus and prevents boss-only morphs/geometry).
+6. **Construction: Tripo HD bubble-core + code pseudopods/morphs vs wholly code-built `soft` SDF mass.** *Recommended*: **Tripo HD
+   organic bubble-core + code-built pseudopods and morphs** (like the Dunwich Horror, for rich irregular protoplasmic folds and wet
+   iridescent bubble detail). *Alternative*: **wholly code-built `soft` SDF/metaball bubble congeries** (zero Tripo generations,
+   mathematically clean morphs, simpler silhouette). Both keep faintly self-luminous greenish eye-pustules (explicitly in the tale).
+7. **Elder Shoggoth blow geometry reshapes ¶ (`src/data/bossMovesDream.ts`).** Zero replaces, zero cuts. *Recommended*:
+   - **`shoggoth_eyes` ¶ (strongly recommended)**: add `tight: true` so the ring drops from **11.27 m** (22.5 m across—8 m of empty air) to
+     ~**6.19 m**.
+   - **`shoggoth_pseudopods` ¶**: tighten `reach` (or `tight: true`) to close the 2.4 m dead zone outside the 3.24 m hull and bring the
+     10.28 m outer edge to ~7–8 m (4–5 m extruded pseudopods).
+   - **`shoggoth_crush` ¶**: lightly tighten `radius` (or `tight: true`) so the 9.28 m slam outer edge matches the falling 6.3 m bulk.
+   - **`shoggoth_train` (note)**: currently lunges **21.85 m** in 30 frames (43.7 m/s) across the 48 m `abyss` hall—keep as is (dramatic
+     subway-train rush) or trim `lunge` slightly if desired?
+
+**Movesets, Tripo and build order**
+
+8. **Standard enemies' new §10 movesets ¶.** Adopt the proposed own movesets leaving `SHARED_STILL`: `gnoph_keh` (6 opening blows, 5.35
+   power vs 5.0 shared), `elder_thing` (5 opening blows, 4.10 power vs 3.1 shared, keeping `cooldown: [70, 120]`), and standard `shoggoth`
+   (6 opening blows, 5.45 power vs 5.5 shared).
+9. **Tripo AI prompts and generation plan.** *Recommended*: Tripo HD (`v3.5-20261108`, unrigged on skeletons of our own, up to 5
+   generations per body) for all four creatures (`albino_penguin`, `gnoph_keh`, `elder_thing` [symmetrising strict 5-fold wings/limbs in
+   code if Tripo drifts], and `shoggoth` + `shoggoth_boss` if Option A is chosen in question 6), using the exact prompts and unique keys
+   (`s13-<id>-a1-<date>` to `a5`, and `b1` to `b5` for `shoggoth_boss`) in their sheets.
+10. **Proposed two-part build.** *Recommended*: **Phase 13a** (`albino_penguin`, `gnoph_keh`, `elder_thing`), then **Phase 13b**
+    (`shoggoth` and `shoggoth_boss`, plus `bossVariant.model.asset` wiring if not already exercised).
+
+## Quotations and sources (Phase 13)
+
+Each quotation of §§30–33 and the four Phase 13 sheets, short, with the page it was read from on 2026-12-16.
+
+### *At the Mountains of Madness* (*Astounding Stories*, Feb.–Apr. 1936) — `albino_penguin`, `elder_thing`, `shoggoth`
+
+Source: `https://www.gutenberg.org/files/70652/70652-h/70652-h.htm` (Project Gutenberg eBook #70652) and
+`https://aetherealengineer.com/2021/07/26/at-the-mountains-of-madness-by-h-p-lovecraft/` (Ch. II Lake dissection report)
+
+- "Objects are eight feet long all over. Six-foot five-ridged barrel torso 3.5 feet central diameter, 1 foot end diameters. Dark grey,
+  flexible, and infinitely tough." (Ch. II)
+- "Seven-foot membraneous wings of same colour, found folded, spread out of furrows between ridges. Wing framework tubular or glandular,
+  of lighter grey, with orifices at wing tips. Spread wings have serrated edge." (Ch. II)
+- "five systems of light grey flexible arms or tentacles found tightly folded to torso but expansible to maximum length of over 3 feet.
+  Like arms of primitive crinoid. Single stalks 3 inches diameter branch after 6 inches into five sub-stalks, each of which branches after
+  8 inches into five small, tapering tentacles or tendrils, giving each stalk a total of 25 tentacles." (Ch. II)
+- "blunt bulbous neck of lighter grey with gill-like suggestions holds yellowish five-pointed starfish-shaped apparent head covered with
+  three-inch wiry cilia of various prismatic colours." (Ch. II)
+- "three-inch flexible yellowish tubes projecting from each point"; "glassy, red-irised globe, evidently an eye"; "Slit in exact centre of
+  top probably breathing aperture"; "Five slightly longer reddish tubes"; "bell-shaped orifices 2 inches maximum diameter and lined with
+  sharp white tooth-like projections. Probable mouths." (Ch. II)
+- "greenish five-pointed starfish-arrangement"; "Tough, muscular arms 4 feet long"; "greenish five-veined membraneous triangle 8 inches
+  long and 6 wide at farther end. This is the paddle, fin, or pseudo-foot"; "two-foot reddish tubes" (Ch. II)
+- "thick, dark-green fluid"; "noisome dark-green ichor" (Ch. III, X)
+
+Source: `https://www.literature.org/authors/lovecraft-h-p/at-the-mountains-of-madness/chapter-07.html` (Ch. VII)
+
+- "two or more sets of their fan-like folding wings"; "vast membranous wings"
+- "musical piping notes covering a wide range"
+- "their motion over land surfaces was a swift, assured matter"; "On land they locally used the pseudofeet, but now and then flew to great
+  heights or over long distances with their wings"
+- "intricate devices employing unknown principles of energy"; "curious weapons of molecular disturbance"; "slaughtering with sharp weapons"
+- "normally shapeless entities composed of a viscous jelly which looked like an agglutination of bubbles, and each averaged about fifteen
+  feet in diameter when a sphere. They had, however, a constantly shifting shape and volume—throwing out temporary developments or forming
+  apparent organs of sight, hearing, and speech in imitation of their masters, either spontaneously or according to suggestion."
+- "headless, slime-coated fashion in which the Shoggoths typically left their slain victims"
+
+Source: `https://www.literature.org/authors/lovecraft-h-p/at-the-mountains-of-madness/chapter-08.html` (Ch. VIII)
+
+- "All the birds had flown away, save only the great, grotesque penguins."
+- "The newly bred Shoggoths grew to enormous size and singular intelligence"; "adapt some of the amorphous and curiously cold-resistant
+  Shoggoths to land life"
+
+Source: `https://www.yankeeclassic.com/miskatonic/library/stacks/literature/lovecraft/novels/atthemou10.htm` (Ch. X)
+
+- "This white, waddling thing was fully six feet high"; "raucous squawking of a penguin"
+- "only a penguin—albeit of a huge, unknown species larger than the greatest of the known king penguins, and monstrous in its combined
+  albinism and virtual eyelessness"
+- "eyeless albinos of the same unknown and gigantic species"; "perpetual blackness had destroyed their pigmentation and atrophied their
+  eyes to mere useless slits"
+- "indifferent and unheeding"; "manifest indifference of the trio to our presence"; "occasional penguin tracks"
+
+Source: `https://www.yankeeclassic.com/miskatonic/library/stacks/literature/lovecraft/novels/atthemou11.htm` (Ch. XI)
+
+- "Penguins, attacked in a body, retaliate savagely with their beaks"; "the huge birds we had seen appeared to be singularly peaceful";
+  "squawking and screaming and displaying signs of a panic"
+- "Scientists to the last... whatever they had been, they were men!"
+- "a terrible, indescribable thing vaster than any subway train—a shapeless congeries of protoplasmic bubbles, faintly self-luminous, and
+  with myriads of temporary eyes forming and unforming as pustules of greenish light all over the tunnel-filling front that bore down on
+  us, crushing the frantic penguins and slithering over the glistening floor that it and its kind had swept so evilly free of all litter"
+- "nightmare, plastic column of fetid black iridescence oozed tightly onward through its fifteen-foot sinus, gathering unholy speed and
+  driving before it a spiral, rethickening cloud of pallid abyss vapor"
+- "sinister, wide-ranged piping—'Tekeli-li! Tekeli-li!'"
+- "freshly glistening and reflectively iridescent black slime"; "mauled, compressed, twisted, and ruptured"; "hellish tearing or suction";
+  "sucked to a ghastly headlessness"; "fetid, unglimpsed mountain of slime-spewing protoplasm"
+
+### "Polaris" (*The Philosopher*, Dec. 1920; *Weird Tales*, Dec. 1937) — `gnoph_keh`
+
+Source: `https://en.wikisource.org/wiki/Weird_Tales/Volume_30/Issue_6/Polaris`
+
+- "the hairy, long-armed, cannibal Gnophkehs that stood in their way"
+- "the advance of the great ice sheet"
+
+### "The Horror in the Museum" (*Weird Tales*, July 1933, H. P. Lovecraft for Hazel Heald) — `gnoph_keh`
+
+Source: `https://www.hplovecraft.com/writings/texts/fiction/hm.aspx` and `https://en.wikisource.org/wiki/The_Horror_in_the_Museum`
+
+- "A small bulge in the canvas far to the right suggested the sharp horn of Gnoph-keh, the hairy myth-thing of the Greenland ice, that
+  walked sometimes on two legs, sometimes on four, and sometimes on six."
+

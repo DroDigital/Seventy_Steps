@@ -1,0 +1,170 @@
+# The Elder Thing
+
+Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §32): its sheet, not built. A greater enemy of the Mountains of Madness
+(`src/data/entities/greater.ts`, `skirmisher`, `cooldown: [70, 120]`, `voice: 'piping'`, `resist: ['blunt']`), met in the realm's spawn
+table (`regions.ts`: weight 2), at the Wrecked Camp and the Sculptured Hall (`poisBeyond.ts`), at all three monuments (`monumentsDeep.ts`:
+the Five-Pointed Tower, the Bridged Towers, the Cluster of Needles), and throughout the Elder City (`dungeonsDeep.ts`: arcade, deep_stair,
+hatchery, warren [lurk], ramp ×2, frieze). Nothing here changes a number in the game; the moveset below is the one it will be built with
+(`src/data/foeMovesGreater.ts`, under §10).
+
+## The tale's words
+
+*At the Mountains of Madness* (*Astounding Stories*, Feb.–Apr. 1936), chapters II, III, VII, X and XI—Professor Lake's dissection report
+is among the most exact anatomical descriptions Lovecraft ever wrote (read on Gutenberg, literature.org, yankeeclassic.com and
+aetherealengineer.com; exact URLs in docs/CREATURE_REVIEWS.md, "Quotations and sources (Phase 13)"). Quotations are short; the rest is
+in my words with the chapter.
+
+- **Overall height and barrel torso** (II). "Objects are eight feet long all over" (~2.44 m): a "Six-foot five-ridged barrel torso 3.5
+  feet central diameter, 1 foot end diameters. Dark grey, flexible, and infinitely tough."
+- **Wings** (II, VII). "Seven-foot membraneous wings of same colour, found folded, spread out of furrows between ridges. Wing framework
+  tubular or glandular, of lighter grey, with orifices at wing tips. Spread wings have serrated edge" (II); later the murals show "two or
+  more sets of their fan-like folding wings" and "vast membranous wings" (VII).
+- **Five crinoid arm-systems** (II). From the five vertical ridges around the central equator grow "five systems of light grey flexible
+  arms or tentacles found tightly folded to torso but expansible to maximum length of over 3 feet. Like arms of primitive crinoid. Single
+  stalks 3 inches diameter branch after 6 inches into five sub-stalks, each of which branches after 8 inches into five small, tapering
+  tentacles or tendrils, giving each stalk a total of 25 tentacles."
+- **Starfish head, eye-stalks and mouths** (II). On top, a "blunt bulbous neck of lighter grey with gill-like suggestions holds yellowish
+  five-pointed starfish-shaped apparent head covered with three-inch wiry cilia of various prismatic colours." From each of the five
+  points project "three-inch flexible yellowish tubes" each ending in a "glassy, red-irised globe, evidently an eye", with a "Slit in
+  exact centre of top probably breathing aperture." From the five inner angles start "Five slightly longer reddish tubes" ending in
+  "bell-shaped orifices 2 inches maximum diameter and lined with sharp white tooth-like projections. Probable mouths."
+- **Lower five-pointed base and pseudofeet** (II). At the bottom, a "greenish five-pointed starfish-arrangement": "Tough, muscular arms 4
+  feet long" tapering downward, each ending in a "greenish five-veined membraneous triangle 8 inches long and 6 wide at farther end. This
+  is the paddle, fin, or pseudo-foot", with "two-foot reddish tubes" from the inner angles.
+- **Blood, voice, motion, weapons and nature** (III, VII, X, XI). They bleed "thick, dark-green fluid" / "noisome dark-green ichor" (III,
+  X) and speak in "musical piping notes covering a wide range" (VII). "Their motion over land surfaces was a swift, assured matter"—"On
+  land they locally used the pseudofeet, but now and then flew to great heights or over long distances with their wings" (VII). They
+  wielded "intricate devices employing unknown principles of energy", "curious weapons of molecular disturbance" (VII), and fought
+  shoggoths "slaughtering with sharp weapons" (VII). Dyer's epitaph for them: "Scientists to the last... whatever they had been, they were
+  men!" (XI).
+
+| | the tale says | the sprite says | the model does |
+|---|---|---|---|
+| its torso | "eight feet long all over"; "Six-foot five-ridged barrel torso ... Dark grey, flexible, and infinitely tough" | "a grey-green barrel-shaped creature" (`barrel`, `sea`, `scale: 2.8`) | an eight-foot (~2.38 m) strictly **five-ridged** dark slate-grey flexible barrel torso (~1.05 m central diameter, tapering to ~0.35 m ends), slightly ribbed horizontally like tough leather/crinoid hide |
+| its head | bulbous light-grey gilled neck; "yellowish five-pointed starfish-shaped apparent head covered with three-inch wiry cilia of various prismatic colours"; 5 yellowish eye-tubes with "glassy, red-irised globe"; 5 reddish tooth-lined mouth-tubes; central breathing slit | "a five-pointed starfish head at the top" (`eyes: 5`) | bulbous pale-grey neck supporting a five-pointed ochre-yellow starfish crown edged with short prismatic-tinted cilia tufts, 5 eye-stalks tipped with glassy dark-red globes (wet glint, **no bright glow**), and 5 reddish bell-mouthed inner tubes |
+| its arms | "five systems of light grey flexible arms ... Like arms of primitive crinoid" branching into sub-stalks and tapering tendrils (~1 m reach) | "five tentacle arms" (`tentacles: 5`) | 5 light-grey crinoid arm-stalks radiating from the mid-torso ridges, each branching into five curled sub-tendrils (modeled cleanly within triangle/bone budget, folded close at rest and fanning wide to lash) |
+| its wings | "Seven-foot membraneous wings of same colour, found folded, spread out of furrows between ridges"; lighter-grey tubular framework, "serrated edge" | `wings: 2` in `greater.ts`; **omitted entirely** in `SPRITE_PROMPTS.md`! | **recommended (question 2)**: **five** folding serrated dark-grey membranous wings tucked neatly into the five vertical furrows between ridges, **five bones per wing** (25 wing bones total, honouring the standing rule), folded sleekly while walking and half-fanned in piping/radial attacks. *Alternative*: two opposing wings matching `sprite.wings: 2` |
+| its base and gait | "greenish five-pointed starfish-arrangement", muscular pseudofeet ending in five-veined triangular paddles; "swift, assured matter" on land | "muscular tendrils at the bottom" | 5 muscular dark sea-green lower starfish limbs ending in five-veined triangular webbed paddles, stepping in a swift, radially coordinated five-legged stride |
+| its weapons | "curious weapons of molecular disturbance", "intricate devices employing unknown principles of energy" | `shotForms.ts`: `'pentastar'` (five-pointed energy star); `foeBlows.ts`: `'frost'`/`'lash'` | **recommended (question 3)**: a small geometric five-sided metallic emitter tucked at one ridge and raised by two crinoid arms for `elder_disturb` (`'pentastar'`). *Alternative*: unarmed discharge directly from the converging crinoid tips |
+| its blood and voice | "thick, dark-green fluid", "noisome dark-green ichor"; "musical piping notes covering a wide range" | `gore.ts`: `S('ichor')`, `voice: 'piping'` | both match the tale closely |
+| its field note | (the game's words) "Barrel-bodied, star-headed, with membranous wings and tubular feelers. Not our enemy by temperament: they built a world and were undone by their own servants. Sometimes they are gentle." | | fits the tale closely |
+
+## Sheet
+
+**Size and capsule** (`data/bodies.ts`, unchanged): `barrel` (`[0.85, 0.24]`) at scale 2.8: **2.38 m tall, 0.672 m in radius**
+(`k = 1.253`). The tale's *"eight feet long all over"* is 2.44 m—a near-exact match to the 2.38 m capsule! The five-legged base stands
+0.65 m tall under the ~1.40 m barrel torso, with the bulbous neck and starfish head reaching 2.38 m at the crown. Folded wings sit snugly
+within the 0.672 m radius; when fanned out in `elder_radiate` or `elder_pipe` they reach ~1.6 m radially (`model.over: 0.25`).
+
+**Budget**: standard enemy — **5,000 / 2,500 / 1,150 triangles**, **one 256 px page**, at most **128 bones** (the standing standard-enemy
+cap).
+
+**Body plan**: `jointed` radially symmetric alien, **78 bones of our own** (standard enemy ≤ 128 cap; no biped rig can hold a pentaradial
+barrel):
+
+- **Core and starfish head** (14 bones): `root`, `base`, `belly`, `chest`, `neck`, `head` (starfish crown), `eyeStalk0`..`eyeStalk4` (the
+  five eye-tubes), and three articulated mouth-cluster bones (`mouthRing`, `ciliaF`, `ciliaB`)—or five short mouth/eye-tip chains.
+- **Five crinoid arms** (15 bones): `arm0`..`arm4`, each 3 bones (`stalk`, `branch`, `tips`) emerging from the five torso ridges at 72°
+  intervals (holding the crinoid fan of tendrils).
+- **Five folding serrated wings — five bones each (25 wing bones total; meets the author's standing rule of at least five bones per
+  wing)**: `wing0`..`wing4` in the five furrows between ridges, each with `wingRoot<i>`, `wingMid<i>`, `wingTip<i>`, `wingRibA<i>`,
+  `wingRibB<i>` so each fan unfolds out of its furrow cleanly and holds its serrated tubular edge. *(If the author chooses 2 wings in
+  question 2, this drops to 10 wing bones and ~63 bones total.)*
+- **Five lower pseudofeet** (20 bones): `foot0`..`foot4` at 72° intervals, each 4 bones (`hip`, `knee`, `ankle`, `paddle`—the five-veined
+  triangular pseudo-foot).
+- **Molecular-disturbance emitter** (4 bones/attachment): `emitter` carried on `arm0`/`arm1` (if chosen in question 3; rigid part).
+
+**5-fold symmetry construction note**: Tripo AI reliably breaks strict five-fold radial symmetry (producing 4 or 6 arms/petals or uneven
+ridges). We will generate the organic ridged barrel, starfish crown texture and crinoid surfaces with Tripo HD, and where Tripo's radial
+count drifts, build/symmetrise the five ridges, five folding serrated wings, five crinoid fans and five triangular pseudofeet cleanly in
+code (as the Dunwich Horror's legs and trunks and the Mi-Go's wings were built/grafted), guaranteeing exact 72° pentaradial geometry.
+
+**Its model must have**:
+
+| name | kind | where | used by |
+|---|---|---|---|
+| `torso` | part | dark-grey five-ridged flexible barrel | struck; `elder_radiate` heave, breathing flex |
+| `head`, `eyeStalk0`..`4`; `breathe`, `mouths` | parts, anchors | yellowish starfish crown with prismatic cilia, 5 red-irised eye-stalks, 5 toothed mouth-tubes | `elder_pipe` (`breathe`/`mouths`), alert scanning, `SEVER` |
+| `arm0`..`arm4`; `tendril0`..`4` | parts, anchors | five light-grey branching crinoid arms | `elder_whip`, `elder_radiate`, `elder_stride`, holding `emitter`, `SEVER` |
+| `wing0`..`wing4` | parts (5 bones each) | five serrated dark-grey wings in the torso furrows | folded tight while walking; fanned out in `elder_radiate`, `elder_pipe`, stagger and hover-stride, `SEVER` |
+| `foot0`..`foot4`; `paddle0`..`4` | parts, anchors | five dark-green muscular arms ending in triangular webbed paddles | swift five-legged stride, `elder_stride_2` kick/lunge, footfall contacts, `SEVER` |
+| `emitter` *(question 3)* | part, anchor | small five-sided metallic device raised by two crinoid arms | `elder_disturb` (origin of `'pentastar'`) |
+
+**What never rests**: the five red-irised eye-stalks swivel independently to watch the investigator; the prismatic cilia along the starfish
+crown shiver faintly; the five crinoid frond-tips curl and uncurl; the five wings pulse slightly inside their furrows as the central
+aperture breathes.
+
+## Its blows (as in `src/data`, and as proposed under §10)
+
+**As it stands in `src/data/entities/greater.ts`**: it strikes three shared library blows (`src/data/attacks.ts`):
+
+- `tentacle_burst` (windup 28, active 12, recovery 34, power 1.2, reach 1.8, radius 0.65, arc 90..-90)
+- `sweep` (windup 22, active 8, recovery 26, power 1.0, reach 1.1, radius 0.65, arc 90..-90)
+- `projectile` (windup 40, power 0.9, 1 bolt, speed 13, `'pentastar'` in `shotForms.ts`)
+
+Total shared power: **3.1** (`cooldown: [70, 120]`).
+
+**Proposed own moveset (¶ replaces the three shared blows; `src/data/foeMovesGreater.ts`)**: five opening blows (six attacks with its
+chain link), covering all three `WAS` bases (`tentacle_burst`, `sweep`, `projectile`) plus a swift advancing two-beat stride-lash and its
+wide-ranged musical piping cry on the mind. Powers are proposals to be verified by `tests/foeAfar.test.ts` and held at **4.10** in
+`tests/foeMovesetBudgets.ts` at build (retaining `cooldown: [70, 120]`).
+
+| attack | built on | its job | what does it | power | the tale |
+|---|---|---|---|---|---|
+| `elder_whip` | `sweep` | quick close blow | uncoils its two foremost crinoid arms and snaps their branching tendrils sideways across | about 0.75 | "five systems of light grey flexible arms ... expansible to maximum length of over 3 feet" |
+| `elder_radiate` | `tentacle_burst` | wide radial sweep | spreads its wings half-open from the furrows and whips all five crinoid systems outward in a wide arc | about 1.05 | "expansible to maximum length of over 3 feet"; "fan-like folding wings" |
+| `elder_stride` → `elder_stride_2` | `combo` → `combo_3` | swift advancing two-beat | glides swiftly forward on its five pseudofeet with a low crinoid slash, then drives a heavy muscular lower-arm/paddle thrust | about 0.60, then 0.95 | "their motion over land surfaces was a swift, assured matter"; "Tough, muscular arms 4 feet long" |
+| `elder_disturb` | `projectile` (`'pentastar'`, `shotForms.ts`) | from afar, on the body | raises its five-sided molecular-disturbance emitter (or converges two crinoid tips: question 3) and looses a cold five-pointed pulse | about 0.75 | "curious weapons of molecular disturbance"; "intricate devices employing unknown principles of energy" |
+| `elder_pipe` | `roar` | from afar, on the mind | lifts its starfish crown, opens its central aperture and wings, and pipes eerie, wide-ranged musical notes | sanity about 0.40 | "musical piping notes covering a wide range" |
+
+- **How it chooses** (`skirmisher`, `cooldown: [70, 120]`): `elder_whip`, `elder_radiate` and `elder_stride` at close range; `elder_disturb`
+  and `elder_pipe` from afar so two choices overlap at mid/far distances without repeating. Calm, deliberate, scientific—never frenzied.
+- **Its budget**: total physical power **4.10** where its old shared blows had **3.1** (matching `thousand_young` 3.6 → 4.7 and `deep_one`
+  2.3 → 4.0); no blow exceeds its library base; `elder_pipe` windup ≥ 40 frames and sanity toll well below `sanityDamage` (5).
+- **Its tells**: `elder_whip` uncoils a front crinoid stalk sideways; `elder_radiate` flares the wings out of the furrows before all five
+  arms snap wide; `elder_stride` tilts the barrel forward over the front pseudofeet; `elder_disturb` lifts the geometric emitter high with
+  a crystalline metallic click; `elder_pipe` tilts the starfish crown up and flares the wings as the haunting piping begins.
+- When built, it leaves `SHARED_STILL`.
+
+**Severed** (`SEVER`): a killing cut may take `head` (the starfish crown), any crinoid `arm0`..`arm4`, a `wing0`..`wing4`, or a
+`foot0`..`foot4`.
+
+## Invented, fitting (the author's rule of 2026-12-07)
+
+Lake's dissection gives nearly every inch of its body; left to invent:
+
+1. **The molecular-disturbance emitter prop** (question 3): a small dark-metallic geometric five-sided device carried against one ridge
+   when idle and raised by two crinoid arms for `elder_disturb` (the tale names *"curious weapons of molecular disturbance"* without
+   describing their shape).
+2. **Exact sub-tendril simplification**: each crinoid arm shows a clean five-branch frond at the game's triangle budget rather than 25
+   microscopic individual filaments.
+3. **Pentaradial walking gait and blow staging**: the coordinated 5-paddle swift stride, wing-flare tells, flinches, stagger and barrel
+   collapse with wings half-spilled in `death`.
+
+## Page and paint
+
+One 256 px page. Dark slate-grey, tough leathery barrel torso with darker recessed furrows and faint horizontal banding; matching dark
+grey serrated wing membranes veined by lighter pale-grey tubular struts; light ash-grey crinoid arm-stalks and branching tendrils;
+pale grey bulbous gilled neck; muted ochre-yellow five-pointed starfish crown edged with subtle, desaturated prismatic cilia (cool teal,
+dull violet, faded ochre—muted so no neon anomaly hue leaks); five yellowish eye-tubes tipped with glossy dark crimson-red globes (wet
+specular glint, no emissive glow); five muted dark-reddish inner mouth-tubes with tiny white inner teeth; dark sea-green muscular lower
+starfish arms ending in lighter green-veined triangular paddles.
+
+## Tripo
+
+**Recommended: yes (for the organic barrel core, crinoid/starfish surfaces and textures, with strict 5-fold wings/limbs built or
+symmetrised in code if Tripo drifts off pentaradial symmetry).** Text to model, family `hd`, `v3.5-20261108`, textured, **unrigged**
+(our own 78-bone pentaradial skeleton brought with `tripo_body.py --ahead`), our own decimation to 5,000 / 2,500 / 1,150 triangles on a
+256 px page. Up to five generations: keys **`s13-elder_thing-a1-<date>` to `a5`**. The prompt to be sent exactly:
+
+> An Elder Thing (Old One) from H. P. Lovecraft's "At the Mountains of Madness", full body, upright symmetric pentaradial stance facing
+> straight ahead, eight feet tall. A tough dark slate-grey five-ridged barrel-shaped torso tapering slightly at both ends. Tucked into
+> vertical furrows between the five ridges are five folded dark-grey membranous fan-like wings with lighter grey tubular ribs and serrated
+> edges. Radiating from the five mid-torso ridges are five light-grey branching crinoid tentacle arms, each dividing into five tapering
+> tendrils. Atop a pale grey bulbous neck sits a yellowish five-pointed starfish-shaped head fringed with short muted prismatic cilia,
+> five short yellowish eye-stalks ending in glassy dark-red globes, and five reddish mouth-tubes between the points. At the base, a
+> muscular dark sea-green five-pointed starfish arrangement of five strong limbs ending in triangular veined webbed paddles. Grim
+> realistic alien scientific horror, ancient and formidable, not cartoon, not cute.
+
+Negative prompt: `human face, eyes on torso, glowing eyes, neon, bright rainbow, butterfly wings, feathered wings, four legs, six legs,
+octopus head, Cthulhu, cartoon, cute, toy, plant pot, flower, base, pedestal`

@@ -2994,3 +2994,31 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 - `tools/creatures/test_chainapart.py` mended (not bpy's doing, as I first guessed): its ropes were 3 cm thick, so crossed they overlap
   6 cm at most, and since the self-hit limit was raised to 2.5 cm a deep fault (`capcheck.DEEP`, three times the limit) needs 7.5. The
   ropes made 4.5 cm (9 cm crossed); the pusher then reaches its cap of 60° a frame, which the test now allows (it was "less than").
+
+### Phase 13 on paper: Mountains of Madness (2026-12-16)
+
+- **Realm selected next**: Vermont (`whisperer` + `whisperer_eldritch`, Phase 12) completed the last unmodelled hostile creature of the
+  waking world (allies wait for the allies' phase). Following realm order (`src/data/regions.ts`, `src/data/journey.ts`), **Mountains of
+  Madness (`mountains`)** is Phase 13: four creatures (`albino_penguin`, `gnoph_keh`, `elder_thing`, `shoggoth` + `shoggoth#boss`), zero
+  already modelled, zero allies (`sites.ts:136`), zero summons from `shoggoth#boss`.
+- **Ceiling check**: verified `elder_city` (`dungeonsDeep.ts:26`) uses kit `'elder'` (`kits.ts:49`), which has **`roof: 'open'`**, so the
+  6.30 m tall Elder Shoggoth in the 48 m × 48 m `abyss` hall has no 6 m ceiling collision.
+- **Two assets recommended for `shoggoth` / `shoggoth#boss`**: under §13 (`bossVariant.model.asset`), recommended separate `shoggoth.s7m`
+  (2.94 m, standard enemy 5k tris / 256 px) and `shoggoth_boss.s7m` (6.30 m, horror 14k tris / 1024 px, 12 pseudopods, `train` morph)
+  rather than scaling a 256 px standard body 2.14× for a 6.3 m boss.
+- **Tale conflicts and hit-volume overflows flagged for the author**:
+  - `gnoph_keh`: existing data conflicts three ways (`lesser.ts` cites *Polaris*, `SPRITE_PROMPTS.md` draws a 4-limbed black ape with
+    glowing white eyes, `foeBlows.ts` names a "hairy white horror of the ice", `bestiaryNotes.ts` names "the hairy, many-limbed horror"
+    from *The Horror in the Museum*). Recommended the fused six-limbed, single-horned polar beast in weathered hoar-grey fur with no eye
+    glow, with charcoal fur and strict *Polaris* 4-limbed alternatives put to the author.
+  - `elder_thing`: `SPRITE_PROMPTS.md` omits wings entirely and `greater.ts` sets `wings: 2`; recommended five folding serrated wings in
+    the five barrel furrows (5 bones each = 25 wing bones, ~78 bones total within the 128 cap), plus code-enforced 5-fold symmetry if
+    Tripo drifts off five.
+  - `albino_penguin`: kept `attacks: []` (exempt harmless in `tests/foesStrike.test.ts` `MIND_ONLY`); flagged `FEET.cone = null` in
+    `creatureSteps.ts` and proposed an `OWN_STEP` entry so its webbed waddle is heard.
+  - `shoggoth#boss`: zero replaces and zero cuts across all nine blows in `bossMovesDream.ts`, but `blob` scale 9 (`k = 3.316`, hull
+    3.24 m) inflates untightened volumes—flagged three geometry reshapes ¶ (`shoggoth_eyes` `tight: true` 11.27 m → 6.19 m;
+    `shoggoth_pseudopods` dead zone & 10.28 m edge; `shoggoth_crush` 9.28 m edge) and noted `shoggoth_train`'s 21.85 m / 43.7 m/s lunge.
+- **Nothing built**: stopped on paper per standing rule (§15); no `src/` code, models, clips, or Tripo calls touched before the author
+  decides.
+
