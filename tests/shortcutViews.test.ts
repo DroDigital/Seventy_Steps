@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
+import { shortcutLook } from '../src/data/shortcutLooks';
 import { SHORTCUT } from '../src/data/tuning';
 import type { GameAudio } from '../src/render/audio/gameAudio';
+import { propMaterial } from '../src/render/propMeshes';
+import { createTexture } from '../src/render/worldMaterial';
 import { createShortcutViews } from '../src/render/shortcutViews';
 import { createWorldGame } from '../src/systems/game';
 import { openShortcut } from '../src/systems/shortcuts';
@@ -20,6 +23,9 @@ it('keeps the shortcut bolt against the left grille as it retracts and swings op
   const grille = left.children.find((o) => o instanceof THREE.Mesh)!;
   const bolt = left.children.find((o) => o instanceof THREE.Group)!;
   const shaft = bolt.children[0] as THREE.Mesh;
+  const boltMaterial = shaft.material as THREE.ShaderMaterial;
+  expect(boltMaterial.uniforms.uMap.value).toBe(createTexture('wood', 8));
+  expect(boltMaterial.uniforms.uGlossVariation.value[1]).toBe(propMaterial('metal').uniforms.uGlossVariation.value[1]);
   grille.geometry.computeBoundingBox();
   shaft.geometry.computeBoundingBox();
   const leaf = grille.geometry.boundingBox!;
@@ -36,4 +42,23 @@ it('keeps the shortcut bolt against the left grille as it retracts and swings op
     if (time >= barSeconds) expect(bounds.max.x).toBeLessThan(s.width / 2);
   }
   expect(Math.abs(left.rotation.y)).toBeGreaterThan(1.5);
+});
+
+it('keeps iron brackets distinct from the timber beam they support', () => {
+  const s = worldLayout().shortcuts.find(cut => shortcutLook(cut.kit).bar === 'beam')!;
+  const scene = new THREE.Scene();
+  const camera = new THREE.Camera();
+  camera.position.set(s.x, s.y, s.z);
+  createShortcutViews(scene, createWorldGame(), { recipe: () => true } as unknown as GameAudio).update(camera, 0, false);
+  const door = scene.children.find(o => o.position.equals(camera.position))!;
+  const [fixed, bar] = door.children.slice(-2);
+  const beam = (bar.children[0] as THREE.Mesh).material as THREE.ShaderMaterial;
+  expect(beam.uniforms.uGlossVariation.value[1]).toBe(propMaterial('wood').uniforms.uGlossVariation.value[1]);
+  expect(fixed.children).toHaveLength(2);
+  for (const bracket of fixed.children) {
+    const iron = (bracket as THREE.Mesh).material as THREE.ShaderMaterial;
+    expect(iron.uniforms.uMap.value).toBe(beam.uniforms.uMap.value);
+    expect(iron.uniforms.uGloss.value).toEqual(beam.uniforms.uGloss.value);
+    expect(iron.uniforms.uGlossVariation.value[1]).toBe(propMaterial('metal').uniforms.uGlossVariation.value[1]);
+  }
 });

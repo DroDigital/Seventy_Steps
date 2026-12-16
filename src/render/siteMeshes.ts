@@ -50,7 +50,7 @@ const WOOD: Rgb = [0.75, 0.7, 0.62];
 const PER_STEP = 12;
 const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
-type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'shine' | 'faint' | InlayKind;
+type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'polishedWood' | 'shine' | 'faint' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 type Origin = { x: number; z: number };
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
@@ -62,6 +62,7 @@ function textureOf(k: Kind, kit: DungeonKit): Group {
     case 'trim': return `${kit.wall}+`;
     case 'inlay': return `${kit.floor}+`;
     case 'beam': return 'wood+';
+    case 'polishedWood': return 'polishedWood+';
     case 'shine': return 'glow+';
     case 'faint': return 'faint+'; // (2026-12-14: a room's faint light lies on what it lights, nitre, rime, a web: drawn nearer at a depth tie, as relief is; tests/dungeonView)
     case 'cloth':

@@ -121,7 +121,7 @@ function ship(): THREE.Group {
   const iron = [box(0.6, 2.2, 0.6, 0, 3.1, 0.8, scaleRgb(BASE.charcoal, 1.4)), box(0.18, 8, 0.18, 0, 5.6, 2.8, scaleRgb(BASE.rust, 1.2))];
   const root = new THREE.Group();
   root.add(new THREE.Mesh(mergeGeometries(hull), createWorldMaterial({ texture: 'wood', uvScale: [0.5, 0.5], vertexColors: true })));
-  root.add(new THREE.Mesh(mergeGeometries(iron), createWorldMaterial({ texture: 'stone', vertexColors: true })));
+  root.add(new THREE.Mesh(mergeGeometries(iron), createWorldMaterial({ texture: 'stone', finish: 'metal', vertexColors: true })));
   return root;
 }
 

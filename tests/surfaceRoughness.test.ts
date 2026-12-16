@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { ShaderMaterial } from 'three';
+import { Mesh, Scene, type ShaderMaterial } from 'three';
 import { DOOR_LOOKS } from '../src/data/doors';
 import { doorParts } from '../src/render/doorShapes';
+import { createFightViews } from '../src/render/fightViews';
+import { material } from '../src/render/siteMaterials';
+import { dungeonPieces } from '../src/render/siteMeshes';
 import { propMaterial } from '../src/render/propMeshes';
 import { groundMaterial } from '../src/render/terrainMesh';
 import { createTexture, createWorldMaterial, type WorldMaterialOptions } from '../src/render/worldMaterial';
+import { spawnProp } from '../src/systems/arenaChanges';
+import { createGame } from '../src/systems/game';
+import { worldLayout } from '../src/world/placements';
 
 const profile = (m: ShaderMaterial): Float32Array => m.uniforms.uGlossVariation.value;
 
@@ -23,6 +29,33 @@ describe('roughness in the original world lighting', () => {
     expect(new Set((['stone', 'wood', 'metal', 'cloth'] as const).map(k => profile(propMaterial(k))[1])).size).toBe(4);
     expect(propMaterial('metal').uniforms.uMap.value).toBe(createTexture('cloth', 8, false));
     expect(propMaterial('wood').uniforms.uMap.value).toBe(createTexture('wood', 6));
+  });
+
+  it('keeps the polished Rue d’Auseil rails separate from the rest of the wooden trim', () => {
+    const dungeon = worldLayout().dungeons.find(d => d.layout.def.id === 'rue_dauseil')!;
+    const pieces = dungeonPieces(dungeon, []);
+    let result = pieces.next();
+    while (!result.done) result = pieces.next();
+    expect(result.value.get('polishedWood+')).toHaveLength(3); // one batch per flight
+    const rail = material('polishedWood+');
+    const trim = material('wood+');
+    expect(rail.uniforms.uMap.value).toBe(trim.uniforms.uMap.value);
+    expect(rail.uniforms.uGloss.value).toEqual(trim.uniforms.uGloss.value);
+    expect(rail.polygonOffsetUnits).toBe(trim.polygonOffsetUnits);
+    expect(profile(rail).every(x => x === 0)).toBe(true);
+    expect(profile(trim)[1]).toBeGreaterThan(0);
+  });
+
+  it('gives the Alert’s ironwork the metal finish while preserving its original stone pattern', () => {
+    const game = createGame({ creature: 'cthulhu' });
+    const scene = new Scene();
+    spawnProp(game, game.player.id, 'ship', { x: 0, z: 0 });
+    createFightViews(scene, game).update(1, 0);
+    const materials: ShaderMaterial[] = [];
+    scene.traverse(o => { if (o instanceof Mesh) materials.push(o.material); });
+    const iron = materials.find(m => m.uniforms?.uMap?.value === createTexture('stone', 1))!;
+    expect(profile(iron)[1]).toBe(profile(propMaterial('metal'))[1]);
+    expect(iron.uniforms.uGloss.value.x).toBe(0);
   });
 
   it('keeps ground, paving, patches and both sides of a border independent', () => {

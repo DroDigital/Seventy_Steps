@@ -20,6 +20,7 @@ import { doorsOn, slab, stroke, wallOf, type Side } from './roomWalls';
 
 /** The extra groups a hall's walls draw into, beside a furniture's. */
 export interface HallOut extends Out {
+  polishedWood: THREE.BufferGeometry[];
   cloth: THREE.BufferGeometry[];
 }
 
