@@ -1,0 +1,120 @@
+# The Colossus Beneath the Pyramids
+
+Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §38): no model, no clip, no code, no Tripo generation until the author decides. A
+named horror / colossus of Pnakotus (`src/data/entities/named.ts:144`, `canonLooks: true`), encountered inside the giant sandstone ring
+arena **`THE TEMENOS OF THE SPHINX`** (`sites.ts:142`, `arenaHousesEarth.ts:50`: 26 m radius, 11 m tall ashlar walls, 5.5 m thick, 18 m pylon
+gate; open sky so **no ceiling conflict**):
+- **`colossus_pyramids`**: **`14.000 m` tall, `4.200 m` in radius** (`assembly: { body: 'lathe', palette: 'sand', scale: 14, tentacles: 5,
+  eyes: 10 }`; `k = 7.368`, `sqrt(k) = 2.714`), `hp 3950`, `poise 600`, `damage 54`, `speed 2.4`, `sanityAura 4`, `sanityDamage 10`, `5000`
+  echoes, `insightOnSight: 2`, `gore: S('dark')`, `sounds: s('rumble', 'troll', 'dragon', 'dieBig', 0.5, 0.6)`, `bossStanding.ts:33`:
+  `[17, 16, 5, 41]`, Arrival (`cutscenesBoss.ts:181`): *"It is the hands you see first."* / *"The mummies are only its servants."* Fall
+  (`cutscenesFall.ts:167`, `bossDeathsWaking.ts:125`): crumbles back into cascading desert sand beneath the Sphinx.
+
+## The tale's words
+
+Read in *"Imprisoned with the Pharaohs"* (*Under the Pyramids*, May/June/July 1924, H. P. Lovecraft & Harry Houdini; hplovecraft.com /
+Wikisource; exact URLs in docs/CREATURE_REVIEWS.md, "Quotations and sources (Phase 14)"). Quotations are short; the rest is in my words.
+
+- **The five-headed forepaw**: *"something yellowish and hairy, and endowed with a sort of nervous motion. It was as large, perhaps, as a
+  good-sized hippopotamus, but very curiously shaped. It seemed to have no neck, but five separate shaggy heads springing in a row from a
+  roughly cylindrical trunk; the first very small, the second good-sized, the third and fourth equal and largest of all, and the fifth rather
+  small, though not so small as the first. Out of these heads darted curious rigid tentacles which seized ravenously on the excessively
+  great quantities of unmentionable food placed before the aperture."*
+- **The Sphinx revelation**: *"the five-headed monster—and that of which it is the merest fore paw"* — *"the Unknown God of the Dead, which
+  licks its colossal chops in the unsuspected abyss"*, the colossal primeval beast after whose crouching form the Great Sphinx was carved.
+- **Not in the tale**: a gourd-shaped idol with a halo of white eyes on its face (that is purely `037_colossus_pyramids`'s sprite).
+
+| | the tale says | the sprite says | the model does |
+|---|---|---|---|
+| its true form (question 7) | a colossal Sphinx-beast in the abyss whose **mere forepaw** is a hippopotamus-sized row of 5 shaggy heads sprouting rigid tentacles, *"which licks its colossal chops"* | "huge tan-brown, dark-veined, gourd-shaped giant with a ring of white eyes on its face and tentacle arms" (`lathe`, `sand`, `scale: 14`) | **recommended (question 7)**: **the full 14 m subterranean Sphinx-Colossus**—crouching weathered ochre-sandstone and shaggy yellowish-haired primeval beast (`colossus_jaws` uses its massive archaic beast jaws!), with **two colossal forepaws each built as Lovecraft's exact five-headed hippopotamus-sized claw-hands** (small, medium, largest, largest, medium-small shaggy heads darting rigid seizing tentacles). *Alternative*: the **five-headed forepaw alone** rising 14 m out of the abyss sand |
+| the five finger-heads | 5 shaggy heads in a graduated row (very small, good-sized, two largest, medium-small), zero neck, rigid seizing tentacles | tentacle arms and ring of white eyes | faithfully built on BOTH forepaws in graduated anatomical digit order (`1..5`: pinky → thumb), each finger-head shaggy yellow-tan with jaws/slit orifices darting articulated rigid seizing tentacles (`colossus_grasp`, `colossus_paw`, `colossus_hammer`, 5-spoke `colossus_dunes`) |
+| its eyes & glow | archaic subterranean horror *"in the unsuspected abyss"* | *"ring of white eyes"* (`eyes: 10`) | deep-set weathered archaic beast eyes catching lantern light (optional faint dull dust-amber catchlight at `0.15` max or **zero glow** `MODEL_EYES.colossus_pyramids = null`); strictly NO white halo ring |
+| its fall & sound | deep abyssal rumbling; entombed beneath Sphinx sand | `rumble`, `dieBig`; crumbles to sand (`bossDeathsWaking.ts:125`) | heavy seismic crouch/rumble gaits, slamming both 5-headed forepaws (`colossus_paw`/`colossus_hammer`), crumbling collapse (`death`) |
+
+## Sheet
+
+**Size and capsule** (`data/entities/named.ts:145`, `data/bodies.ts:29`, unchanged): `lathe` assembly at scale 14: **14.000 m tall, 4.200 m
+in radius** (`k = 7.368`, `sqrt(k) = 2.714`). Standing/crouching Sphinx mass fills the lower ~10.5 m depth with its monolithic archaic
+sand-haired Sphinx crown reaching ~13.8 m (`top <= 14.0 m`) and huge 5-headed forepaws planting forward to `~4.1 m` radius at rest so every
+silhouette fits cleanly inside the 4.2 m capsule and 26 m Temenos ring!
+
+**Budget**: horror/colossus — **14,000 / 6,800 / 3,000 triangles**, **one 1024 px page**, at most **256 bones**.
+
+**Body plan**: `colossus` (`jointed` + `soft` surface morphs), Tripo HD archaic sand-and-haired Sphinx torso/head + code-built/refined
+graduated five-headed forepaws and darting tentacles on **~148 bones of our own** (≤ 256 cap; brought with `tripo_body.py --ahead`):
+
+- **Spine, Sphinx head & archaic jaws** (12 bones): `root`, `hips`, `belly`, `chest`, `shoulders`, `neck`, `head` (weathered primeval
+  lion/pharaoh-sphinx beast visage with matted yellow-tan mane), `jaw` (massive crushing jaws for `colossus_jaws`), plus 4 coarse hind/haunch
+  limbs (`thighL/R`, `hindFootL/R` anchored into shifting sand).
+- **Twin colossal forelimbs & graduated 5-headed forepaws** (136 bones: 68 per paw!):
+  - Forearm chain (4 bones/side): `clavicle`, `upperArm`, `foreArm`, `pawWrist`.
+  - **5 graduated shaggy heads per paw** (sizes matching Lovecraft: digit 1 small, digit 2 medium, digits 3 & 4 largest, digit 5 small):
+    10 `fingerHead*` + 10 `fingerJaw*` bones.
+  - Rigid darting seizing tentacles erupting from the finger-heads (2 rigid/articulated segments × 2 per head = 40 tentacle bones/paw,
+    smoothly stowed/extended via `SCALES`!).
+- **Morphs**: `breathe`, `heave` (sand-swelling mantle for `colossus_heave`), `crumble` (vertical sag for `death`).
+
+**Its model must have**:
+
+| name | kind | where | used by |
+|---|---|---|---|
+| `head`, `jaw`; `mouth` | parts, anchor | weathered shaggy Sphinx-beast head & crushing chops | `colossus_jaws`, dark rumble |
+| `pawL`, `pawR` (w/ 5 `fingerHead`s each); `palmL`, `palmR` | parts, anchors | twin hippo-sized 5-headed paws + darting tentacles | `colossus_paw`, `colossus_grasp`, `colossus_hammer`, `colossus_dunes` |
+| `legL`, `legR`; `footL`, `footR` | parts, anchors | heavy crouching hind haunches in sand | lumbering footsteps (`colossus_lumber`, `colossus_sands`) |
+
+**What never rests**: slow tectonic sand-crust chest heave; nervous twitching and opening/closing of all ten shaggy finger-heads across both
+forepaws (`"endowed with a sort of nervous motion"`); rigid tentacles flicking in and out of the finger-head maws.
+
+## Its blows (§9 review — `src/data/bossMovesDream.ts:43`)
+
+All compiled volumes below come from `compileAttack` at `scale: 14` (`k = 7.368`, `sqrt(k) = 2.714`, middle-band damage 54, Temenos ring
+**26 m radius**):
+
+| Blow (built on) | Job | Compiled numbers (`bossMovesDream.ts:43-53`) | Performer | Tale | Verdict |
+|---|---|---|---|---|---|
+| `colossus_paw` (`slam`: "The great paw comes down where you stand") | Heavy slam; 2 phase 1, 2 phase 2. | W43[36]/A6/R46, dmg 91, **compiled `reach 10.32 m, r 8.84 m`** (**outer edge 19.16 m**—nearly covers entire 26 m ring!). | Huge five-headed right forepaw crashing into sand. | *"the five-headed monster—and that of which it is the merest fore paw"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius` so impact lands at ~4–11 m): question 8. |
+| `colossus_grasp` (`grab`: "It reaches out to take you up") | Unblockable seize; 1 phase 1. | W41[32]/A7/R45, dmg 79, **compiled `reach 11.79 m, r 3.68 m`** (**3.9 m dead zone** outside 4.2 m hull!). | Left 5-headed paw + darting rigid tentacles snatching prey. | *"curious rigid tentacles which seized ravenously"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius` closing 3.9 m dead zone): question 8. |
+| `colossus_lumber` (`charge`: "It lumbers forward a short way") | Heavy forward rush; 1 both phases. | W50/A23/R45, dmg 85, **compiled `reach 8.84 m, r 5.89 m`**, **`lunge 13.57 m`** (outer edge 14.73 m). | Whole crouching 14 m Sphinx mass surging on both forepaws. | ponderous subterranean behemoth. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius` to fit crouching bulk & 13.6 m lunge): question 8. |
+| `colossus_sands` (`quake`: "The sand heaves out from it") | Ground sand-wave; 1 p1, 2 p2. | W36/A1/R48, wave speed 14.93 m/s, width 4.89 m, reach 32.57 m. | Forepaws slamming together to launch sand surge across Temenos. | abyssal shifting sands beneath Giza. | **Keep.** |
+| `colossus_hammer` (`delayed_slam`: "It holds the blow a very long time") | Heavy delayed slam; 1 p1. | W66[40]/A6/R49, dmg 97, **compiled `reach 11.05 m, r 8.11 m`** (outer edge 19.16 m). | Both 5-headed paws hoisted high over head then smashed down. | colossal crushing power. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius` matching forepaws): question 8. |
+| `colossus_jaws` (`bite`: "Its jaws close from above and ahead") | Close beast bite; 2 phase 2. | W41[36]/A6/R39, dmg 51, **compiled `reach 11.79 m, r 3.32 m`** (**4.3 m dead zone** outside 4.2 m hull; `lunge 3.26 m`). | Archaic Sphinx-head jaws dipping down ahead to snap shut. | *"Unknown God of the Dead, which licks its colossal chops"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius` placing jaws at ~4.5–9 m ahead): question 8. |
+| `colossus_heave` (`aoe_ring`: "It heaves the ground up all about it") | All-round ring; 1 phase 2. | W46[36]/A7/R43, dmg 74, **`reach 0, r 28.00 m`** (**56 m diameter — wider than the 26 m Temenos walls!** Undodgeable!). | Whole 14 m mass lifting then dropping flat into deep sand. | *"nauseous aperture"* sand upheaval. | **CRITICAL Reshape ¶**: add `tight: true` (**`r 28.00 m → ~10.31 m`**): question 8. |
+| `colossus_dunes` (`eruption`: "Sand bursts in five lines out from it") | 5-spoke sand eruption; 1 p2. | 5 spokes, 10 marks, `ring [6.79, 24.43]`, `r 4.61 m`, delay 48. | The 5 finger-heads spitting sand lines radially outward! | *"five separate shaggy heads springing in a row"*. | **Keep.** |
+| `colossus_columns` (`cave_in`: "The pillars of the temple shed their stones") | Temenos pillar-fall; 1 p2. | 2 marks at pillars, `ring [0, 21.72]`, `r 3.53 m`, delay 60. | Seism of its roar shakes temple masonry from pylons/pillars. | temple beneath the Sphinx. | **Keep.** |
+| hook `darkness` (phase 2) | Abyssal tomb dark. | | Darkness of the Giza shaft. | *"abyss beneath the pyramid"*. | **Keep.** |
+
+Read whole. Notice how `scale: 14` (`k = 7.368`) without `tight: true` currently inflates `colossus_heave` to **28.00 m radius** (bigger
+than the entire 26 m arena!) and leaves `3.9–4.3 m` dead zones on `colossus_grasp` and `colossus_jaws`. Adding `tight: true` + tuned
+`reach`/`radius` on those 6 blows (zero cuts, zero replaces) makes every telegraph dodgeable and true to the 14 m Sphinx + 5-headed paw
+geometry.
+
+## Invented, fitting (the author's rule of 2026-12-07)
+
+1. Full archaic crouching Sphinx anatomy uniting Lovecraft's *"that of which it is the merest fore paw"* and *"licks its colossal chops"*
+   with twin 5-headed paws, weathered ochre-sand crusting, and matted yellow-tan hair.
+2. Exact sizing of the two 5-headed paws (~4.5 m breadth per paw) inside the 14.0 m × 4.2 m capsule.
+3. Heavy tectonic idle motion and cascading sand crumble fall.
+
+## Page and paint
+
+One 1024 px page. Ancient weathered desert ochre sandstone (`0.22..0.34` luma), crusted dunes in crevices, matted filthy yellowish-brown
+coarse beast-hair covering shoulders, Sphinx-mane, and all ten graduated finger-heads (`palette: 'sand'`, `MEAN_LUMA ~0.27`), dark
+asphalt-charcoal cracks between weathered stone plates and gums, dull weathered ivory teeth, and **strictly unlit archaic beast eyes** (zero
+neon ring, `MODEL_EYES.colossus_pyramids = null`).
+
+## Tripo
+
+**Recommended: yes** (`hd`, `v3.5-20261108`, textured, unrigged archaic crouching yellowish-hairy sand-crusted Sphinx-Colossus torso/head;
+the twin graduated **5-headed forepaws and rigid seizing tentacles** are built/grafted cleanly in code so every digit ratio matches
+Lovecraft's exact *"first very small, second good-sized, third and fourth equal and largest, fifth rather small"* specification). Keys
+**`s14-colossus_pyramids-a1-<date>` to `a5`**. Exact prompt:
+
+> A colossal subterranean ancient Egyptian Sphinx-beast horror from H. P. Lovecraft's "Imprisoned with the Pharaohs", full body, crouching
+> neutral symmetric quadruped pose facing straight ahead. Monumental primordial lion-beast body and weathered archaic pharaoh-beast head
+> with wide heavy crushing jaws and sunken dark unlit eyes (NO glow), fused from weathered ochre sandstone plates, cracked dark veins, and
+> thick mats of filthy yellowish-brown coarse animal hair along its neck, shoulders, and back. Short sturdy forelegs ending at the wrists
+> ready for custom monster-paws. Grim realistic cosmic desert horror, ancient dust and tomb filth, NOT a cartoon, NO floating eye halo,
+> NO glowing magic.
+
+Negative prompt: `glowing eyes, halo of eyes, white eye ring, human clean statue, gold clean armor, pyramid base, pedestal, wings, desert
+sand dune base, cartoon, cute, toy`

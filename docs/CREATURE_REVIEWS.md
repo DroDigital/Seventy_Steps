@@ -3659,3 +3659,280 @@ Source: `https://www.hplovecraft.com/writings/texts/fiction/hm.aspx` and `https:
 - "A small bulge in the canvas far to the right suggested the sharp horn of Gnoph-keh, the hairy myth-thing of the Greenland ice, that
   walked sometimes on two legs, sometimes on four, and sometimes on six."
 
+
+
+# Phase 14 on paper: Pnakotus (2026-12-17)
+
+Phase 13 completed all inhabitants of the Mountains of Madness (`albino_penguin`, `gnoph_keh`, `elder_thing`, `shoggoth`, `shoggoth_boss`).
+Following §15 journey order (`src/data/regions.ts:101`, `src/data/journey.ts`), the next realm is **Pnakotus** (`pnakotus`, Great Sandy Desert /
+the Archives of the Great Race). Tables and sheets only: no model, no clip, no code, no Tripo generation until the author decides.
+
+**Who is met in Pnakotus.** Searched: the realm's spawn table (`src/data/regions.ts:101`, `pnakotus`, sand/gravel biome: `yithian` 2,
+`flying_polyp` 1, `nameless_city_reptile` 3, `hybrid_mummy` 2; boss `flying_polyp`), its sites (`src/data/sites.ts:140`: Elder Sign
+`"Great Sandy Desert Camp"`; open-sky arena `colossus_pyramids` -> `THE TEMENOS OF THE SPHINX`, `arenaHousesEarth.ts:50`, `26 m` radius,
+`11 m` ashlar walls; gate `pnakotus_gate`, `"Expedition Crates (to Miskatonic)"`; dungeon `archives`), its places (`src/data/poisBeyond.ts:23-34`:
+Archive of Cylinders [`yithian`, `hybrid_mummy`], Basalt Trapdoor, Nameless City's Low Doors [`nameless_city_reptile`, `hybrid_mummy`],
+Crawlway Maze [`nameless_city_reptile`, `hybrid_mummy`], Mummies' Rest [`hybrid_mummy`, `nameless_city_reptile`], Polyps' Pit
+[`flying_polyp`, `yithian`]), its monuments (`src/data/monumentsDeep.ts:21-27`: Vaulted Hall of the Great Race [`yithian`, `hybrid_mummy`],
+Watchers' Platform [`nameless_city_reptile`, `hybrid_mummy`], Avenue of the Crawling Kings [`nameless_city_reptile`, `hybrid_mummy`]), its
+wanderers (`src/data/wanderers.ts:28`: `reptile_patrol`, `nameless_city_reptile` 2–3), its dungeon (`src/data/dungeonsDeep.ts:50-68`,
+`archives`, kit `basalt` in `src/data/kits.ts:50` -> **`roof: 'vault'` at `6.0 m`** ceiling!: `annex` [`nameless_city_reptile`], `reading`
+[ally `yithian_archivist`], `shelves` [`nameless_city_reptile` ×2], `catalogue` [`yithian`], `machines` [`yithian`, `hybrid_mummy`], `gallery`
+[lurk `nameless_city_reptile`], `trapdoor` [`flying_polyp`], `shaft`/`basalt` [`hybrid_mummy`], `down` [`yithian`], `deep`/`sill`
+[`nameless_city_reptile`], and **`vault`** [`wide: true`, `boss: ['flying_polyp'], variant: 'boss'`]), and every entity whose `regions` names
+`'pnakotus'`.
+
+- **Already modelled**: none (0 of 5 hostile creatures have `.s7m` files).
+- **Five hostile creatures to make** (six `.s7m` files with the recommended two-asset split for `flying_polyp` & `flying_polyp_boss`):
+  1. the Nameless City Reptile (`nameless_city_reptile`, lesser `ambusher`, §34, `docs/creature_models/nameless_city_reptile.md`);
+  2. the Hybrid Mummy (`hybrid_mummy`, lesser `brute`, §35, `docs/creature_models/hybrid_mummy.md`);
+  3. the Yithian (`yithian`, greater `caster`, §36, `docs/creature_models/yithian.md`);
+  4. the Flying Polyp (`flying_polyp`, greater `invisible_stalker`) & **Polyp Swarm** (`flying_polyp#boss`, dungeon horror in `archives`'s
+     6 m basalt `vault`, §37, `docs/creature_models/flying_polyp.md`);
+  5. **The Colossus Beneath the Pyramids** (`colossus_pyramids`, 14 m named colossus in `THE TEMENOS OF THE SPHINX`, §38,
+     `docs/creature_models/colossus_pyramids.md`).
+- **Deferred ally** (§15: allies last): `yithian_archivist` (`src/data/entities/allies.ts:43`) will share `yithian`'s cone anatomy in the
+  final allies phase.
+- **Proposed two-part build** (question 10): **Phase 14a** (`nameless_city_reptile`, `hybrid_mummy`, `yithian` — three standard-budget bodies)
+  then **Phase 14b** (`flying_polyp`, `flying_polyp_boss`, `colossus_pyramids` — horrors & 14 m colossus).
+
+**The tales.** Read on 2026-12-17 across *The Nameless City* (Nov. 1921), *Imprisoned with the Pharaohs* / *Under the Pyramids* (May–July
+1924, Lovecraft & Houdini), and *The Shadow out of Time* (June 1936). Standing rules hold: lore outweighs sprite; invent only where the
+tale is silent and record under "Invented, fitting"; frightening, never cute; hitboxes match body reach.
+
+## 34. The Nameless City Reptile (`nameless_city_reptile`, *The Nameless City*, lesser tier, `ambusher`)
+
+Where the data stands: `src/data/entities/lesser.ts:157` (`quadruped`, `sand`, `scale: 1.8`, `eyes: 2` -> capsule **0.990 m tall, 0.540 m
+radius**, `sizeFactor = 1.0`; `ambusher`, `HEAVY_STANDS` in `tests/standardFoes.test.ts:24`, shared blows `bite`, `lunge`, `combo` — **5.3**
+total physical power, in `SHARED_STILL`; health 200, poise 42, damage 26, speed 3.6, sanityAura 0.4, sanityDamage 3, 90 echoes; gore
+`S('red')`; `foeBlows.ts:118`: `'jaws', 'drag', 'dust'`; `sounds: s('rattle', 'hiss', 'squeal', 'dieBreath', 0.7, 0.8)`). Its painted frames
+(`docs/SPRITE_PROMPTS.md:1815`): "a squat tan, toad-like reptile with a wide mouth, hunched on four legs"; its field note
+(`bestiaryNotes.ts:33`): *"A crawling thing of the Nameless City, scaly, patient, as old as the desert. It lies in the low passages and moves
+only when you have gone in too far to turn."*
+
+### What the tale gives it
+
+- **Body & forehands**: *"body lines suggesting sometimes the crocodile, sometimes the seal... In size they approximated a small man, and
+  their fore legs bore delicate and evidently flexible feet curiously like human hands and fingers."*
+- **Head**: *"colossal and protuberant a forehead, yet the horns and the noselessness and the alligator-like jaw placed the things outside all
+  established categories"* (echoing cat, bullfrog, Satyr, human).
+- **Attire & rush**: *"most of them were gorgeously enrobed in the costliest of fabrics, and lavishly laden with ornaments of gold, jewels,
+  and unknown shining metals"*; pouring out as *"a nightmare horde of rushing devils; hate distorted, grotesquely panoplied"*.
+
+### The body & proposed §10 blows (docs/creature_models/nameless_city_reptile.md)
+
+Unrigged Tripo HD on **42 bones of our own** (standard **5,000 / 2,500 / 1,150 tris**, **256 px page**): low sinuous crocodile-seal torso
+(`0.990 m` capsule), bulging horned noseless brow with alligator `jaw`, delicate five-fingered human-like forehands, tattered royal
+desert fabrics & tarnished gold/lapis ornaments (`CLOTH`, optional in question 1), unlit amber slit-pupil reptile eyes
+(`MODEL_EYES.nameless_city_reptile = null`). Five opening §10 blows ¶ (5.35 total physical power vs 5.30 shared, leaving `SHARED_STILL`):
+`nameless_snap` (`bite` ~0.85), `nameless_rush` (`lunge` ~1.20), `nameless_rend -> _2 -> _3` (`combo -> _2 -> _3` ~0.70 / 0.70 / 1.35),
+`nameless_shard` (`projectile` ~0.55 — physical sandstone shard hurled by its human-like forehand), `nameless_hiss` (`roar`, sanity ~0.45,
+windup ≥ 40). `SEVER`: `head`, `armL`, `armR`, `legL`, `legR`, `tail`.
+
+## 35. The Hybrid Mummy (`hybrid_mummy`, *Imprisoned with the Pharaohs*, lesser tier, `brute`)
+
+Where the data stands: `src/data/entities/lesser.ts:163` (`humanoid`, `sand`, `scale: 2.2`, `eyes: 2` -> capsule **1.980 m tall, 0.396 m
+radius**, `k = 1.042`; `brute`, shared blows `slam`, `grab` — **3.0** total physical power, in `SHARED_STILL`; health 260, poise 46,
+damage 26, speed 2.6, `weak: ['fire']`, sanityAura 0.4, sanityDamage 2, 100 echoes; gore `C('dust')`; `foeBlows.ts:119`: `'ripple', 'settle',
+'dust'`; `sounds: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75)`). Sprite (`SPRITE_PROMPTS.md:1293`): *"a mummy in brown-striped
+bandages with a dark crocodile-like head"*.
+
+### What the tale gives it
+
+- **Composite construction**: *"composite mummies made by the artificial union of human trunks and limbs with the heads of animals in
+  imitation of the elder gods"* (*"consecrated bulls, cats, ibises, crocodiles, and the like"*).
+
+### The body & proposed §10 blows (docs/creature_models/hybrid_mummy.md)
+
+Unrigged Tripo HD on **38 bones of our own** (standard **5,000 / 2,500 / 1,150 tris**, **256 px page**): tall linen-wrapped human trunk and
+limbs stitched via black bitumen resin and cracked gold collar plates to a **desiccated mummified crocodile head** with hinged `jaw`
+(alternative ibis/bull head in question 2), frayed trailing linen (`CLOTH`), sunken empty pitch eye sockets (`MODEL_EYES.hybrid_mummy = null`),
+tomb dust gore (`C('dust')`). Six opening §10 blows ¶ (raising 3.0 shared -> **4.10** total physical power, leaving `SHARED_STILL`):
+`mummy_slam` (`slam` ~1.25), `mummy_grab` (`grab` ~1.10 unblockable), `mummy_snap` (`bite` ~0.75), `mummy_swipe` (`sweep` ~0.60),
+`mummy_urn` (`spit` ~0.40 — hurled clay funerary jar bursting into tomb dust), `mummy_groan` (`roar`, sanity ~0.50, windup ≥ 40). `SEVER`:
+`head`, `armL`, `armR`, `legL`, `legR`.
+
+## 36. The Yithian (`yithian`, *The Shadow out of Time*, greater tier, `caster`)
+
+Where the data stands: `src/data/entities/greater.ts:37` (`cone`, `bone`, `scale: 3.4`, `eyes: 3` -> capsule **3.230 m tall, 0.884 m radius**,
+`k = 1.700`, `sqrt(k) = 1.304`; `caster`, `FEET.cone = null`, shared blows `projectile`, `beam`, `sweep` — **3.3** total physical power, in
+`SHARED_STILL`; health 600, poise 90, damage 28, speed 2.6, sanityAura 1.0, sanityDamage 4, 600 echoes; gore `S('pale')`; `shotForms.ts:74:
+'helix'`; `foeBlows.ts:124`: `'glint', 'drag', 'mote'`; `sounds: s('click', 'whisper', 'bat', 'dieBreath', 0.7, 0.85)`). Sprite
+(`SPRITE_PROMPTS.md:582`) wrongly splits the head into *"two stalk-like heads"*.
+
+### What the tale gives it
+
+- **Dimensions & matter**: *"enormous, iridescent cones, about ten feet high and ten feet wide at the base, and made up of some ridgy, scaly,
+  semi-elastic matter"*; moving by *"expansion and contraction of a viscous layer attached to their vast, ten-foot bases"* (rubbery grey
+  substance).
+- **Four apex members**: *"four flexible, cylindrical members, each a foot thick"* — **2** ending in **enormous claws or nippers** (clicking
+  speech; holding *"camera-like weapons which produced tremendous electrical effects"*), **1** ending in **four red trumpet-like appendages**,
+  and **1** ending in an **irregular yellowish globe ~2 ft in diameter** with **three great dark eyes**, **4 slender grey flower-stalks**
+  on top, and **8 greenish tentacles** beneath.
+
+### The body & proposed §10 blows (docs/creature_models/yithian.md)
+
+`soft` Tripo HD organic ridgy iridescent cone donor + code-built/grafted 4 distinct apex members & archaic brass/dark-metal **camera-like
+electrical projector** clasped in `clawR` on **68 bones of our own** (standard **5,000 / 2,500 / 1,150 tris**, **256 px page**; capsule
+compromise keeps base at ~1.72 m wide inside `0.884 m` radius while matching 3.23 m [10.6 ft] vertical scale; 4 peristaltic `ripple`
+morphs; 3 glossy dark eyes with zero glow, `MODEL_EYES.yithian = null`). Six opening §10 blows ¶ (raising 3.3 -> **4.10** total physical
+power, leaving `SHARED_STILL`): `yith_bolt` (`projectile` ~0.80, `'helix'` from `muzzle`), `yith_beam` (`beam` ~1.25 from `muzzle`),
+`yith_nip` (`sweep` ~0.85), `yith_clamp` (`seize` ~0.75 twin nippers), `yith_arc` (`aoe_ring` ~0.45, `tight: true`), `yith_probe` (`gaze`,
+sanity ~0.55, windup ≥ 36). `SEVER`: `headGlobe`, `clawL`, `clawR`, `trumpetStalk`. *(Reported: `yithian_archivist` follows in allies phase.)*
+
+## 37. The Flying Polyp & Polyp Swarm (`flying_polyp`, *The Shadow out of Time*, greater & boss)
+
+Where the data stands (`src/data/entities/greater.ts:43-51`):
+- **Standard** (`invisible_stalker`): **2.520 m tall, 0.792 m radius** (`k = 1.326`), hp 800, poise 120, dmg 32, speed 5.0, `resist:
+  ['slash', 'blunt', 'shot']`, `weak: ['light']`, shared blows `wind_push` `0.4`, `grab` `1.4`, `tentacle_burst` `1.2` (**3.0** total).
+- **Boss (`flying_polyp#boss` "Polyp Swarm")**: **5.840 m tall, 2.000 m radius** (`k = 3.074`, `sqrt(k) = 1.753`), **`vault` ceiling = 6.0 m**
+  (`top <= 5.84 m`, `OVER = 0`!), hp 1900, poise 800, dmg 55, `cutscenesRest.ts:167`, `bossDeathsWaking.ts:15` (`prints: 5, r: 1.4`),
+  hooks `decoys`, `control_swap`. *(Sprite wrongly drew *"black, beetle-like star-shaped"*.)*
+
+### Standard §10 blows ¶ & Boss §9 review (`bossMovesDream.ts:80`, docs/creature_models/flying_polyp.md)
+
+Two separate `.s7m` assets via §13 (**`flying_polyp.s7m`** 2.52 m, 5,000 / 2,500 / 1,150 tris, 256 px, ~62 bones, 8 tendrils;
+**`flying_polyp_boss.s7m`** 5.84 m, 14,000 / 6,800 / 3,000 tris, 1024 px, ~118 bones, 14 tendrils): **`soft` + `formveil` hybrid** (eyeless,
+wingless smoked charcoal-violet half-polypous core with 5 circular suction toe-pads underneath + translucent whistling `formveil` wind
+ribbons + `unseen` shimmer table). Standard §10 blows ¶ (**3.70** total physical power, leaving `SHARED_STILL`): `polyp_gust` (`wind_push`
+~0.40), `polyp_snare` (`grab` ~1.20), `polyp_flail` (`tentacle_burst` ~1.10), `polyp_stamp` (`slam` ~0.60, 5 circular pads), `polyp_squall`
+(`projectile` ~0.40), `polyp_pipe` (`roar`, sanity ~0.50).
+
+| Boss Blow (built on) | Job | Compiled numbers (`scale 8`, `k 3.074`) | Performer | Tale | Verdict |
+|---|---|---|---|---|---|
+| `polyp_wind` (`wind_push`) | Shoving wind blast; 2 both phases. | W22/A9/R39, dmg 23, **`reach 10.02 m, r 3.54 m`** (4.48 m dead zone past 2.0 m hull!). | Siphons + flaring wind ribbons. | *"military use of great winds"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius`): question 6. |
+| `polyp_grip` (`grab`) | Unblockable unseen seize. | W39/A7/R45, dmg 81, `reach 3.54 m, r 2.06 m`. | Materializing front tendrils. | *"temporary lapses of visibility"*. | **Keep.** |
+| `polyp_lash` (`tentacle_burst`) | Wide sweep; 1 both phases. | W37/A13/R41, dmg 69, **`reach 7.66 m, r 2.06 m`** (3.60 m dead zone!). | 14 polypous tendrils `[90, -90]`. | *"half-polypous"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius`): question 6. |
+| `polyp_gale` → `_burst` | Whirlpool → burst; 1 p1. | pull 4.4@32.42 m → W8/A7/R50, dmg 83, `r 5.49 m` (tight). | Spiraling wind veils. | *"great winds"*. | **Keep.** |
+| `polyp_burst` (`aoe_ring`) | Pressure blast; 1 p2. | W38/A7/R43, dmg 75, **`reach 0, r 8.25 m`** (16.5 m across!). | Rapid plastic polyp rebound. | *"monstrous plasticity"*. | **Reshape ¶** (`tight: true`, `8.25 m -> ~4.91 m`): question 6. |
+| `polyp_whistle` (`procession`) | Advancing wind rows; 1 p2. | 5×5 rows, `[2.58, 16.31]`, `r 2.40 m`. | Rhythmic whistling gale rows. | *"singular whistling noises"*. | **Keep.** |
+
+*(Reported, not changed: `realityTricks.ts:6` describes `control_swap` as "the Great Race's body-theft" even when run on Polyp Swarm.)*
+
+## 38. The Colossus Beneath the Pyramids (`colossus_pyramids`, *Imprisoned with the Pharaohs*, named colossus)
+
+Where the data stands (`src/data/entities/named.ts:144`): `assembly: { body: 'lathe', palette: 'sand', scale: 14, tentacles: 5, eyes: 10 }`
+-> **14.000 m tall, 4.200 m radius** (`k = 7.368`, `sqrt(k) = 2.714`), hp 3950, poise 600, damage 54, speed 2.4, sanityAura 4, sanityDamage
+10, 5000 echoes, `bossStanding.ts:33`: `[17, 16, 5, 41]`, `THE TEMENOS OF THE SPHINX` (`arenaHousesEarth.ts:50`: 26 m radius, 11 m walls,
+open sky). Arrival (`cutscenesBoss.ts:181`): *"It is the hands you see first."* Fall (`bossDeathsWaking.ts:125`): crumbles into sand.
+*(Sprite `037_colossus_pyramids` wrongly drew a gourd-shaped giant with a halo of white eyes.)*
+
+### Boss §9 review (`bossMovesDream.ts:43`, docs/creature_models/colossus_pyramids.md)
+
+**Recommended (question 7)**: **the full 14 m subterranean Sphinx-Colossus itself** (Tripo HD weathered ochre-sand & yellowish-haired Sphinx
+torso/jaw + code-built/refined twin colossal forepaws each ending in Lovecraft's exact 5 graduated shaggy finger-heads [tiny, medium, two
+largest, small] darting rigid tentacles, ~148 bones, 14,000 / 6,800 / 3,000 tris, 1024 px page). Notice `scale: 14` (`k = 7.368`) without
+`tight: true` currently inflates 6 blows past the arena/hull:
+
+| Blow (built on) | Job | Compiled numbers (`scale 14`, `k 7.368`) | Performer | Tale | Verdict |
+|---|---|---|---|---|---|
+| `colossus_paw` (`slam`) | Heavy slam; 2 p1/p2. | W43/A6/R46, dmg 91, **`reach 10.32 m, r 8.84 m`** (edge 19.16 m!). | Right 5-headed forepaw. | *"merest fore paw"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius`): question 8. |
+| `colossus_grasp` (`grab`) | Unblockable seize; 1 p1. | W41/A7/R45, dmg 79, **`reach 11.79 m, r 3.68 m`** (3.9 m dead zone!). | Left paw & rigid tentacles. | *"curious rigid tentacles"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius`): question 8. |
+| `colossus_lumber` (`charge`) | Forward surge; 1 p1/p2. | W50/A23/R45, dmg 85, **`reach 8.84 m, r 5.89 m`**, `lunge 13.57 m`. | Crouching Sphinx mass. | abyssal colossus. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius`): question 8. |
+| `colossus_sands` (`quake`) | Sand wave; 1 p1, 2 p2. | W36/A1/R48, speed 14.93 m/s, w 4.89 m, r 32.57 m. | Forepaws heaving sand. | Giza sand-shaft. | **Keep.** |
+| `colossus_hammer` (`delayed_slam`) | Heavy delayed slam; 1 p1. | W66/A6/R49, dmg 97, **`reach 11.05 m, r 8.11 m`** (edge 19.16 m). | Both 5-headed paws. | colossal strength. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius`): question 8. |
+| `colossus_jaws` (`bite`) | Close snap; 2 p2. | W41/A6/R39, dmg 51, **`reach 11.79 m, r 3.32 m`** (4.3 m dead zone!). | Sphinx-head jaws. | *"licks its colossal chops"*. | **Reshape ¶** (`tight: true` + tuned `reach`/`radius`): question 8. |
+| `colossus_heave` (`aoe_ring`) | Ring; 1 p2. | W46/A7/R43, dmg 74, **`r 28.00 m`** (**56 m across > 26 m arena!**). | Dropping Sphinx mass. | subterranean quake. | **CRITICAL Reshape ¶** (`tight: true`, `r -> ~10.31 m`): question 8. |
+| `colossus_dunes` (`eruption`) | 5 spokes; 1 p2. | 5 spokes × 2, `ring [6.79, 24.43]`, `r 4.61 m`. | 5 finger-heads spitting sand. | *"five separate shaggy heads"*. | **Keep.** |
+| `colossus_columns` (`cave_in`) | Pillars; 1 p2. | 2 marks @ pillars, `r 3.53 m`, d 60. | Masonry shake. | temple under Sphinx. | **Keep.** |
+
+## For the author to decide (Phase 14)
+
+**The Nameless City Reptile** (docs/creature_models/nameless_city_reptile.md)
+
+1. **Royal panoply vs bare reptile.** *Recommended*: tattered decayed cream-and-plum priestly fabrics with tarnished gold/lapis collar &
+   bracers (`CLOTH` strips, honouring Ch. IV's *"gorgeously enrobed in the costliest of fabrics"*), delicate five-fingered human-like
+   forehands, and unlit slit-pupil amber eyes (`MODEL_EYES.nameless_city_reptile = null`). *Alternative*: bare ochre-olive scaly crocodile-seal
+   body without robes.
+
+**The Hybrid Mummy** (docs/creature_models/hybrid_mummy.md)
+
+2. **Animal head & eye sockets.** *Recommended*: desiccated embalmed **crocodile head** stitched with black pitch onto a linen-wrapped
+   human torso and limbs, sunken empty pitch eye sockets with **no glow** (`MODEL_EYES.hybrid_mummy = null`), and dust gore (`C('dust')`),
+   honouring both *Imprisoned with the Pharaohs* and the sprite. *Alternatives*: sacred black **ibis head** or horned **bull head**, or faint
+   amber funerary catchlight in sockets.
+
+**The Yithian** (docs/creature_models/yithian.md)
+
+3. **Strict canonical 4-branch apex + camera-projector vs twin-head sprite, and base width compromise.** *Recommended*: organic Tripo HD
+   iridescent ridgy cone (`3.23 m` tall) with code-built **4 canonical apex members** (2 giant clicking claws, 1 four-red-trumpet stalk, 1
+   yellowish 3-eyed globe w/ 4 grey flower stalks & 8 green tendrils — zero eye glow, `MODEL_EYES.yithian = null`), archaic brass/graphite
+   **camera-like electrical projector** in `clawR` for `yith_bolt`/`yith_beam`, and basal skirt ~1.72 m wide inside the `0.884 m` radius
+   capsule. *Alternative*: skip the handheld camera device and fire bolts from between the pincer claws (matching sprite).
+
+**The Flying Polyp & Polyp Swarm** (docs/creature_models/flying_polyp.md)
+
+4. **Two separate models vs one scaled model.** *Recommended*: **two separate models** via §13 (`flying_polyp.s7m`, standard `2.52 m`,
+   5,000 / 2,500 / 1,150 tris, 256 px page, ~62 bones, 8 tendrils; and `flying_polyp_boss.s7m`, horror `5.84 m` under 6.0 m `vault` roof,
+   14,000 / 6,800 / 3,000 tris, 1024 px page, ~118 bones, 14 tendrils). *Alternative*: one shared model scaled 2.32× (stretches 256 px texels
+   and loses extra boss tendrils).
+5. **Construction: `soft` + `formveil` hybrid vs pure `form` ribbons vs pure `soft` mesh.** *Recommended*: **`soft` + `formveil` hybrid** —
+   eyeless smoked charcoal-violet half-polypous core (`invisible_stalker` `unseen` shimmer + 5 circular basal toe-pads matching *"five
+   circular toe marks"*) wrapped in translucent swirling whistling `formveil` wind ribbons. *Alternatives*: (a) pure `form` ethereal
+   ribbons only (`formcheck`), or (b) solid/dithered `soft` mesh without `formveil` wind streamers.
+6. **Polyp Swarm §9 blow reshapes ¶ (`src/data/bossMovesDream.ts:80`).** Zero cuts, zero replaces. *Recommended*: add `tight: true` + tuned
+   `reach`/`radius` on **`polyp_wind`** (closing 4.48 m dead zone), **`polyp_lash`** (closing 3.60 m dead zone), and **`polyp_burst`**
+   (`8.25 m -> ~4.91 m` radius). *Alternative*: leave `polyp_wind` and `polyp_lash` wide as currently compiled.
+
+**The Colossus Beneath the Pyramids** (docs/creature_models/colossus_pyramids.md)
+
+7. **Full 14 m Sphinx-Colossus with twin 5-headed forepaws vs standalone 5-headed paw.** *Recommended*: **the full 14 m subterranean
+   Sphinx-Colossus**—crouching weathered ochre-sand and matted yellowish-haired primordial beast (`colossus_jaws` bites with its Sphinx
+   chops, unlit archaic eyes, zero white halo ring) whose twin colossal forepaws each end in Lovecraft's exact **five graduated shaggy
+   heads** with darting rigid tentacles. *Alternative*: the single gigantic **five-headed paw alone** rising 14 m out of the abyss sand.
+8. **Colossus §9 blow reshapes ¶ (`src/data/bossMovesDream.ts:43`).** Zero cuts, zero replaces. *Recommended*: add `tight: true` + tuned
+   `reach`/`radius` on the six over-scaled blows (`scale: 14`, `k = 7.368`): **`colossus_heave` ¶ (CRITICAL)** (`r 28.00 m` exceeds the 26 m
+   arena -> `~10.31 m`), **`colossus_paw` ¶** (`reach 10.32/r 8.84` -> forepaw impact zone), **`colossus_hammer` ¶** (`11.05/8.11`),
+   **`colossus_grasp` ¶** (closing 3.9 m dead zone), **`colossus_jaws` ¶** (closing 4.3 m dead zone), and **`colossus_lumber` ¶** (`8.84/5.89`).
+
+**Movesets, Tripo and build order**
+
+9. **Standard enemies' §10 movesets ¶ & Tripo HD strategy.** Adopt the proposed own sets leaving `SHARED_STILL`: `nameless_city_reptile`
+   (**5.35** vs 5.3), `hybrid_mummy` (**4.10** vs 3.0), `yithian` (**4.10** vs 3.3), and `flying_polyp` (**3.70** vs 3.0); generate bodies
+   via Tripo HD (`v3.5-20261108`, unrigged on our own skeletons, keys `s14-<id>-a1-<date>`..`a5` and `b1..b5`, up to 5 gens per body,
+   building iconic 5-headed paws, Yithian apex organs, and camera-weapon cleanly in code).
+10. **Proposed two-part build.** *Recommended*: **Phase 14a** (`nameless_city_reptile`, `hybrid_mummy`, `yithian` — three standard-budget
+    creatures), then **Phase 14b** (`flying_polyp`, `flying_polyp_boss`, `colossus_pyramids` — horrors & 14 m colossus).
+
+## Quotations and sources (Phase 14)
+
+Short excerpts verified during Phase 14 research on 2026-12-17 across *Wikisource* (`en.wikisource.org`), *The H. P. Lovecraft Archive*
+(`hplovecraft.com`), *Project Gutenberg Australia* (`gutenberg.net.au`), and *Aethereal Engineer* (`aetherealengineer.com`):
+
+### *"The Nameless City"* (*The Wolverine*, Nov. 1921) — `nameless_city_reptile`
+
+- *"They were of the reptile kind, with body lines suggesting sometimes the crocodile, sometimes the seal, but more often nothing of which
+  either the naturalist or the palaeontologist ever heard. In size they approximated a small man, and their fore legs bore delicate and
+  evidently flexible feet curiously like human hands and fingers."*
+- *"Not Jove himself had had so colossal and protuberant a forehead, yet the horns and the noselessness and the alligator-like jaw placed
+  the things outside all established categories."*
+- *"To crown their grotesqueness, most of them were gorgeously enrobed in the costliest of fabrics, and lavishly laden with ornaments of
+  gold, jewels, and unknown shining metals."*
+- *"a nightmare horde of rushing devils; hate distorted, grotesquely panoplied, half transparent devils of a race no man might mistake—the
+  crawling reptiles of the nameless city."*
+
+### *"Imprisoned with the Pharaohs"* (*Under the Pyramids*, *Weird Tales*, May–July 1924) — `hybrid_mummy`, `colossus_pyramids`
+
+- *"composite mummies made by the artificial union of human trunks and limbs with the heads of animals in imitation of the elder gods...
+  consecrated bulls, cats, ibises, crocodiles, and the like"*
+- *"It was something quite ponderous, even as seen from my height; something yellowish and hairy, and endowed with a sort of nervous motion.
+  It was as large, perhaps, as a good-sized hippopotamus, but very curiously shaped. It seemed to have no neck, but five separate shaggy
+  heads springing in a row from a roughly cylindrical trunk; the first very small, the second good-sized, the third and fourth equal and
+  largest of all, and the fifth rather small, though not so small as the first. Out of these heads darted curious rigid tentacles which
+  seized ravenously on the excessively great quantities of unmentionable food placed before the aperture."*
+- *"Accursed is the sight, be it in dream or not, that revealed to me the supreme horror—the Unknown God of the Dead, which licks its
+  colossal chops in the unsuspected abyss, fed hideous morsels by soulless absurdities that should not exist. The five-headed monster that
+  emerged . . . that five-headed monster as large as a hippopotamus . . . the five-headed monster—and that, of whose mere forepaw it was..."*
+
+### *"The Shadow out of Time"* (*Astounding Stories*, June 1936) — `yithian`, `flying_polyp`
+
+- *"enormous, iridescent cones, about ten feet high and ten feet wide at the base, and made up of some ridgy, scaly, semi-elastic matter.
+  From their apexes projected four flexible, cylindrical members, each a foot thick... Terminating two of them were enormous claws or
+  nippers... The fourth terminated in an irregular yellowish globe some two feet in diameter and having three great dark eyes ranged along
+  its central circumference. Surmounting this head were four slender grey stalks bearing flower-like appendages, whilst from its nether side
+  dangled eight greenish antennae or tentacles."*
+- *"walked by the expansion and contraction of a viscous layer attached to their vast, ten-foot bases"* (fringed with a *"rubbery, grey
+  substance"*); *"camera-like weapons which produced tremendous electrical effects"*.
+- *"horrible elder race of half-polypous, utterly alien entities"*; *"only partly material—as we understand matter"*; *"their senses did not
+  include that of sight"*; *"veiled suggestions of a monstrous plasticity, and of temporary lapses of visibility... control and military use
+  of great winds. Singular whistling noises, and colossal footprints made up of five circular toe marks"*.

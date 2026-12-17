@@ -284,3 +284,6 @@ New work adds its line here, not to CLAUDE.md.
   (6.30 m via §13 `bossVariant.model.asset`, 117 bones, 12 pods, 24 eyes, §9 reshapes in `data/bossMovesDream.ts`),
   `tools/creatures/check.py` (`SCALES` pass on full self-hit check), `src/data/lang/story/table.ts` (`mergeStoryTables`),
   `MODEL_TONE_SHARE.shoggoth` in `data/creatureFx.ts`, and baked hurt shapes `src/data/hurt/shapes/{shoggoth,shoggoth_boss}.ts`.
+- 2026-12-17, Pnakotus (Phase 14 on paper; docs only — no code or models built): `docs/CREATURE_REVIEWS.md` (§§34–38, questions 1–10) and
+  five design sheets `docs/creature_models/{nameless_city_reptile,hybrid_mummy,yithian,flying_polyp,colossus_pyramids}.md` (standard
+  trio proposed for Phase 14a; two-asset `flying_polyp` + `flying_polyp_boss` and 14 m `colossus_pyramids` proposed for Phase 14b).

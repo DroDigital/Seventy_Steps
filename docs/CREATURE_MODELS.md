@@ -172,6 +172,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 14 is on paper** (2026-12-17): **Pnakotus** reviewed (`docs/CREATURE_REVIEWS.md`, "Phase 14 on paper: Pnakotus", §§34–38 and
+  "For the author to decide (Phase 14)", questions 1–10) and all five design sheets written (`nameless_city_reptile`, `hybrid_mummy`,
+  `yithian`, `flying_polyp` [two-asset standard + `6 m` vaulted boss split with `formveil` wind ribbons], and `colossus_pyramids` [14 m
+  Sphinx-Colossus with twin 5-headed forepaws]). Flags the `scale: 14` (`colossus_heave` at `28 m` radius) and `scale: 8` (`polyp_wind` /
+  `polyp_lash` / `polyp_burst`) §9 volume reshapes ¶ plus standard §10 movesets leaving `SHARED_STILL`, proposed in two parts (`14a`
+  standard trio, `14b` horrors & colossus). Nothing built until the author decides (`yithian_archivist` saved for allies last per §15).
 - **Phase 13b is built, and Phase 13 (Mountains of Madness) with it** (2026-12-17): the standard Shoggoth (`shoggoth.s7m`, 2.94 m,
   5,000 / 2,500 / 1,150 tris, 256 px page, 62 bones, 6 gradually extruding pseudopods + 16 3D blinking/unforming eye-pustules +
   concealed `mawThroat` via `SCALES`, 6 morphs, 17 clips) and Elder Shoggoth (`shoggoth_boss.s7m`, 6.30 m via §13 `bossVariant.model.asset`,
