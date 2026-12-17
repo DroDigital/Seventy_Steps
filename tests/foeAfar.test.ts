@@ -47,6 +47,7 @@ const OLD: Readonly<Record<string, readonly AttackId[]>> = {
   elder_thing: ['tentacle_burst', 'sweep', 'projectile'], // (2026-12-16, Phase 13a)
   shoggoth: ['tentacle_burst', 'grab', 'slam', 'aoe_ring'], // (2026-12-17, Phase 13b)
   yithian: ['projectile', 'beam', 'sweep'], // (2026-12-17, Phase 14a)
+  flying_polyp: ['wind_push', 'grab', 'tentacle_burst'], // (2026-12-17, Phase 14b)
 };
 /** Those that hunt in packs, measured in packs; the rest alone. */
 const PACKS = ['ghoul', 'cthulhu_cultist', 'exham_troglodyte', 'deep_one', 'winged_hybrid', 'martense_degenerate', 'thousand_young', 'gnoph_keh']; // (the hybrid two to a pack in Providence's table)

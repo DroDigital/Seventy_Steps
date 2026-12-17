@@ -42,11 +42,11 @@ export const GREATER = tier('greater', [
   },
   {
     id: 'flying_polyp', name: 'Flying Polyp', source: 'The Shadow out of Time', regions: ['pnakotus', 'beyond', 'piping_dark', 'spheres'], canonLooks: true, voice: 'whistle',
-    sprite: { silhouette: 'blob', palette: 'ichor', scale: 3.6, eyes: 0, tentacles: 8, body: [0.7, 0.22] }, // its drawn body, not a blob's 1.3 m: 0.8 (round 56)
-    behavior: { archetype: 'invisible_stalker', attacks: ['wind_push', 'grab', 'tentacle_burst'] },
+    sprite: { silhouette: 'blob', palette: 'ichor', scale: 3.6, eyes: 0, tentacles: 8, body: [0.7, 0.22] }, model: { asset: 'flying_polyp' }, // eyeless half-polypous whistling vortex-sac with 5 circular basal toe-pads and formveil wind ribbons (2026-12-17, Phase 14b: docs/creature_models/flying_polyp.md)
+    behavior: { archetype: 'invisible_stalker', attacks: ['polyp_gust', 'polyp_snare', 'polyp_flail', 'polyp_stamp', 'polyp_squall', 'polyp_pipe'] }, // its own blows (2026-12-17, Phase 14b: data/foeMovesGreater.ts)
     stats: st(800, 120, 32, 5, 2, 6), resist: ['slash', 'blunt', 'shot'], weak: ['light'], drops: { echoes: 800 }, insightOnSight: 0,
     bossVariant: {
-      name: 'Polyp Swarm', sprite: { scale: 8, tentacles: 14, body: [0.73, 0.25] }, stats: { hp: 1900, poise: 800, damage: 55 }, // its redrawn body: a mass 3 m across under 6.25 m of tentacle; struck up to 5.84 m, for its hall's roof is at 6 and a capsule that reaches it is pushed out through the wall (round 57)
+      name: 'Polyp Swarm', sprite: { scale: 8, tentacles: 14, body: [0.73, 0.25] }, model: { asset: 'flying_polyp_boss' }, stats: { hp: 1900, poise: 800, damage: 55 }, // its own 5.84 m Elder asset & §9 reshapes under the 6 m vault ceiling (docs/creature_models/flying_polyp.md)
       drops: { echoes: 8000 }, insightOnSight: 2, // its own blows (2026-11-24), not the polyp's
       ...scripted('boss', phases(ph(1, { polyp_wind: 2, polyp_grip: 1, polyp_lash: 1, polyp_gale: 1 }, { hooks: ['decoys'] }), ph(0.5, { polyp_wind: 2, polyp_burst: 1, polyp_lash: 1, polyp_grip: 1, polyp_whistle: 1 }, { hooks: ['decoys', 'control_swap'] }))),
     },

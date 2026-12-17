@@ -99,4 +99,17 @@ export const GREATER_FOE_MOVES = {
     yith_arc: own('aoe_ring', { windup: 36, active: 6, recovery: 32, power: 0.75, poise: 0.85, range: [0, 2], reach: 0, radius: 1.95, height: 0.35, arc: [180, -180], tight: true, by: 'weapon' }, 'It hunkers down onto its viscous base and discharges a crackling ring from the projector. Step back past its cone.'),
     yith_probe: own('gaze', { windup: 42, active: 22, recovery: 32, range: [3.2, 18], sanity: 0.5, by: 'head', from: 'eye' }, 'Its three-eyed yellow globe cranes forward while its claws click at your thoughts. Look away or break sight.'),
   },
+  // The Flying Polyp ("The Shadow out of Time"; docs/creature_models/flying_polyp.md, decided 2026-12-17, Phase 14b):
+  // "horrible elder race of half-polypous, utterly alien entities", "only partly material", "monstrous plasticity, and of temporary
+  // lapses of visibility", "control and military use of great winds", "singular whistling noises, and colossal footprints made up of
+  // five circular toe marks", strictly eyeless. Five physical blows + whistling mind blow totaling 3.70 power (was 3.0 shared).
+  flying_polyp: {
+    polyp_gust: own('wind_push', { windup: 40, active: 8, recovery: 30, power: 0.4, poise: 1.8, range: [3.0, 4.5], reach: 2.6, radius: 1.3, height: 0.48, arc: [55, -55], push: 3.5, by: 'veils' }, 'Its whistling wind-ribbons flare forward in a sudden gale that throws you back. Guard and close as it drops.'),
+    polyp_snare: own('grab', { windup: 36, active: 6, recovery: 40, power: 1.2, poise: 0.6, range: [0, 2.4], reach: 1.45, radius: 0.85, height: 0.5, arc: [45, -45], lunge: 0.4, by: 'pods' }, 'Half-seen tentacles condense out of the air to seize you. No guard holds them; roll as the shimmer tightens.'),
+    polyp_flail: own('tentacle_burst', { windup: 26, active: 8, recovery: 8, power: 0.55, poise: 0.5, range: [0, 3.4], reach: 1.75, radius: 0.62, height: 0.48, arc: [110, -80], lunge: 0.3, follow: 'polyp_flail_2', by: 'pods' }, 'Eight half-material tentacles whip around its whistling sac, then back across. Guard the first; roll the return.'),
+    polyp_flail_2: link('sweep', { windup: 16, active: 6, recovery: 30, power: 0.55, poise: 0.5, reach: 1.75, radius: 0.62, height: 0.48, arc: [-90, 100], lunge: 0.4, by: 'pods' }),
+    polyp_stamp: own('slam', { windup: 22, active: 5, recovery: 32, power: 0.6, poise: 1.2, range: [0, 3.1], reach: 1.05, radius: 0.58, height: 0.3, arc: [0, 0], lunge: 0.4, by: 'mass' }, 'Its five circular toe-pads drop hard onto the stone with a hollow thud. Step aside as it settles, then strike.'),
+    polyp_squall: own('projectile', { windup: 40, active: 1, recovery: 36, power: 0.4, poise: 0.35, range: [3.0, 16], bolts: { speed: 12.2, radius: 0.25 }, by: 'mass', from: 'throat' }, 'Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.'),
+    polyp_pipe: own('roar', { windup: 46, active: 22, recovery: 32, range: [3.0, 16], sanity: 0.5, by: 'mass', from: 'throat' }, 'A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.'),
+  },
 } as const satisfies OwnTable;

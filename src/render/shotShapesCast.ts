@@ -95,6 +95,15 @@ export const canopic = (): THREE.BufferGeometry => {
   ]);
 };
 
+/** A Flying Polyp's whistling wind-shear (Phase 14b): a spiraling ribbon-vortex of compressed pale mist-slate air and suction rings. */
+export const squall = (): THREE.BufferGeometry =>
+  solid([
+    gem(0.95, HOT, [0, 0, 0.22], [0.58, 0.16, 1.25], [0, 0, 0.35]),
+    ring(0.76, 0.09, PALE, [0, 0, 0.18], [0.2, 0, 0.4]),
+    ring(0.54, 0.075, BODY, [0, 0, -0.35], [-0.25, 0, 1.1]),
+    ring(0.32, 0.06, DARK, [0, 0, -0.85], [0.15, 0, 1.8]),
+  ]);
+
 /** A leaf torn from the Necronomicon: curled, ruled with lines of black writing, a sigil burning on it. */
 export const page = (): THREE.BufferGeometry => {
   const sheet = new THREE.PlaneGeometry(1.7, 2.1, 4, 4);

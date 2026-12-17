@@ -160,3 +160,14 @@ Universal License"; no credit is required). The author's painted frames (public/
   irregular 3-eyed yellow globe + 4 ash-grey crown flower stalks + 8 sea-green tendrils), and dark iron/brass camera electrical projector held in
   `clawR`, decimated, skinned to its own 57-bone skeleton with 4 basal/elastic morphs, painted with Tripo's folded organic relief and zero glow,
   animated and hurt-baked in this repository (docs/creature_models/yithian.md).
+- `flying_polyp.s7m` and `flying_polyp_boss.s7m` (Phase 14b, 2026-12-17): eyeless wingless half-polypous core bodies generated with Tripo AI on
+  the author's account from their sheet's prompt (text to model, tasks 01a284d1-a261-737d-aad6-4f134a5d8280 and gen `b2`
+  01a284d7-2b7a-7de2-90a3-e24e8207b23e; unrigged), fitted in code with 5 circular basal suction pads, 8 / 14 `SCALES`-extruding tentacles,
+  translucent whistling `formveil` ribbons (`256 px` veil page), `unseen` visibility shimmer, `MODEL_EYES.flying_polyp = null`, decimated to
+  73-bone / 101-bone skeletons with `soft` plasticity morphs, painted in smoked dark-violet rubber and pale suction rims, animated and hurt-baked
+  in this repository (docs/creature_models/flying_polyp.md).
+- `colossus_pyramids.s7m` (Phase 14b, 2026-12-17): archaic crouching sand-and-haired Sphinx-Colossus torso and head generated with Tripo AI
+  on the author's account from its sheet's prompt (text to model, task 01a284db-5a4c-7ba3-8f98-e2fda0f11cf8; not rigged by Tripo: its skeleton
+  is this repository's); trimmed cleanly at the wrists and grafted with twin custom graduated 5-headed hippo-sized forepaws and 20 darting
+  rigid `SCALES` tentacles, hinged sphinx `jaw`, 4-bone lion tail, and grounded hindlegs on a 65-bone skeleton with zero eye glow
+  (`MODEL_EYES.colossus_pyramids = null`), decimated, painted, animated, and hurt-baked in this repository (docs/creature_models/colossus_pyramids.md).

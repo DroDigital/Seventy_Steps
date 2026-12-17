@@ -41,15 +41,17 @@ export const DREAM_MOVES = {
     hypnos_abyss_burst: link('vortex_burst', { windup: 14 }),
   },
   colossus_pyramids: {
-    colossus_paw: own('slam', { windup: 40, radius: 1.2 }, 'The great paw comes down where you stand. Roll aside as it falls.'),
-    colossus_grasp: own('grab', { windup: 36, reach: 1.6 }, 'It reaches out to take you up. Roll away; nothing holds it back.'),
-    colossus_lumber: own('charge', { windup: 44, active: 22, lunge: 5 }, 'It lumbers forward a short way, slowly. Step aside as it comes.'),
-    colossus_sands: own('quake', { windup: 36, wave: { speed: 5.5, width: 1.8, reach: 12 } }, 'The sand heaves out from it, slow and broad. Roll through it as it reaches you.'),
-    colossus_hammer: own('delayed_slam', { windup: 66, radius: 1.1 }, 'It holds the blow a very long time. Do not roll early: roll as it falls.'),
-    colossus_jaws: own('bite', { windup: 26, reach: 1.6, lunge: 1.2 }, 'Its jaws close from above and ahead. Step back out of them.'),
-    colossus_heave: own('aoe_ring', { windup: 46, radius: 3.8 }, 'It heaves the ground up all about it. Be beyond the ring, or roll as it breaks.'),
-    colossus_dunes: own('eruption', { windup: 30, marks: { pattern: 'spokes', spokes: 5, count: 10, ring: [2.5, 9] } }, 'Sand bursts in five lines out from it. Stand in the dark between them.'),
-    colossus_columns: own('cave_in', { marks: { count: 2, delay: 60 } }, 'The pillars of the temple shed their stones about their feet. Step out into the open.'),
+    // §9 reshapes (2026-12-17, Phase 14b): `scale: 14` (`k = 7.368`) without `tight: true` blew `colossus_heave` out to r 28 m and left
+    // 3.9–4.3 m dead zones before the hull on `colossus_grasp` and `colossus_jaws`; keep jobs & numbers, seat volumes at the Sphinx & 5-headed forepaws.
+    colossus_paw: own('slam', { windup: 40, reach: 2.7, radius: 1.55, tight: true, by: 'pawR' }, 'The great paw comes down where you stand. Roll aside as it falls.'),
+    colossus_grasp: own('grab', { windup: 36, reach: 2.5, radius: 1.1, tight: true, by: 'pawL' }, 'It reaches out to take you up. Roll away; nothing holds it back.'),
+    colossus_lumber: own('charge', { windup: 44, active: 22, reach: 2.2, radius: 1.5, lunge: 5, tight: true, by: 'paws' }, 'It lumbers forward a short way, slowly. Step aside as it comes.'),
+    colossus_sands: own('quake', { windup: 36, wave: { speed: 5.5, width: 1.8, reach: 12 }, by: 'paws', from: 'palmR' }, 'The sand heaves out from it, slow and broad. Roll through it as it reaches you.'),
+    colossus_hammer: own('delayed_slam', { windup: 66, reach: 2.8, radius: 1.75, tight: true, by: 'paws' }, 'It holds the blow a very long time. Do not roll early: roll as it falls.'),
+    colossus_jaws: own('bite', { windup: 26, reach: 2.4, radius: 1.0, lunge: 1.2, tight: true, by: 'head' }, 'Its jaws close from above and ahead. Step back out of them.'),
+    colossus_heave: own('aoe_ring', { windup: 46, radius: 3.8, tight: true, by: 'mass' }, 'It heaves the ground up all about it. Be beyond the ring, or roll as it breaks.'),
+    colossus_dunes: own('eruption', { windup: 30, marks: { pattern: 'spokes', spokes: 5, count: 10, ring: [2.5, 9] }, by: 'paws', from: 'palmL' }, 'Sand bursts in five lines out from it. Stand in the dark between them.'),
+    colossus_columns: own('cave_in', { marks: { count: 2, delay: 60 }, by: 'head', from: 'mouth' }, 'The pillars of the temple shed their stones about their feet. Step out into the open.'),
   },
   high_priest: {
     priest_flute: own('projectile', { recovery: 12, power: 1, bolts: { radius: 0.34 }, follow: 'priest_flute_2' }, 'A note from the flute, then two more. Step off the first line, and wide of the next.'),
@@ -78,12 +80,14 @@ export const DREAM_MOVES = {
     shoggoth_ripple: own('quake', { windup: 34, wave: { speed: 9, width: 0.8, reach: 12 }, by: 'mass', from: 'skirt' }, 'A quick ripple runs out through its mass and the floor. Roll through it.'),
   },
   flying_polyp: {
-    polyp_wind: own('wind_push', { windup: 22, reach: 3.4, push: 5 }, "The polyps' terrible wind drives you back. Guard, and come in when it drops."),
-    polyp_grip: own('grab', { windup: 26, reach: 1.2, radius: 0.7 }, 'Something unseen takes hold. Roll the moment the air moves near you.'),
-    polyp_lash: own('tentacle_burst', { windup: 24, arc: [90, -90], reach: 2.6 }, 'Unseen tentacles lash before it. Roll through them, or be behind them.'),
-    polyp_gale: own('vortex', { windup: 20, pull: { speed: 4.4, range: 11 }, follow: 'polyp_gale_burst' }, 'A whirlwind draws you in. Run hard out of it, and roll as it breaks.'),
-    polyp_gale_burst: link('vortex_burst', { radius: 3.2 }),
-    polyp_burst: own('aoe_ring', { windup: 28, radius: 2.8 }, 'The air bursts outward about it. Be beyond it, or roll.'),
-    polyp_whistle: own('procession', { marks: { rings: 5, count: 5, radius: 1.4 } }, 'Rows of whistling air march out, each with a gap. Find it each time.'),
+    // §9 reshapes (2026-12-17, Phase 14b): close the 4.48 m / 3.60 m dead zones outside the 2.00 m boss hull on `polyp_wind` and
+    // `polyp_lash` and pull `polyp_burst` (r 8.25 m -> ~4.81 m) inside the 6 m basalt vault via `tight: true`.
+    polyp_wind: own('wind_push', { windup: 22, reach: 3.1, radius: 1.85, push: 5, tight: true, by: 'veils', from: 'throat' }, "The polyps' terrible wind drives you back. Guard, and come in when it drops."),
+    polyp_grip: own('grab', { windup: 26, reach: 1.2, radius: 0.7, by: 'pods' }, 'Something unseen takes hold. Roll the moment the air moves near you.'),
+    polyp_lash: own('tentacle_burst', { windup: 24, arc: [90, -90], reach: 2.7, radius: 1.45, tight: true, by: 'pods' }, 'Unseen tentacles lash before it. Roll through them, or be behind them.'),
+    polyp_gale: own('vortex', { windup: 20, pull: { speed: 4.4, range: 11 }, follow: 'polyp_gale_burst', by: 'veils', from: 'throat' }, 'A whirlwind draws you in. Run hard out of it, and roll as it breaks.'),
+    polyp_gale_burst: link('vortex_burst', { radius: 3.2, by: 'veils' }),
+    polyp_burst: own('aoe_ring', { windup: 28, radius: 2.8, tight: true, by: 'mass' }, 'The air bursts outward about it. Be beyond it, or roll.'),
+    polyp_whistle: own('procession', { marks: { rings: 5, count: 5, radius: 1.4 }, by: 'mass', from: 'throat' }, 'Rows of whistling air march out, each with a gap. Find it each time.'),
   },
 } as const satisfies OwnTable;

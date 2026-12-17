@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall',
   // shapes of the night
   'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -75,6 +75,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   elder_thing: one('pentastar'), // the five-pointed head
   yithian: one('helix'), // the Great Race's tubular weapons: a coil of lightning
   yithian_archivist: one('helix'),
+  flying_polyp: one('squall'), // compressed twisting air-shear loosed from its whistling siphon ("control and military use of great winds"; 2026-12-17, Phase 14b)
   venusian_man_lizard: one('crystal'), // the crystal walls of Eryx
   great_ones: one('crag'), // gods of the earth throw its stone
   // what a sorcerer made or kept

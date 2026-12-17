@@ -1,14 +1,25 @@
 # The Colossus Beneath the Pyramids
 
-Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §38): no model, no clip, no code, no Tripo generation until the author decides. A
-named horror / colossus of Pnakotus (`src/data/entities/named.ts:144`, `canonLooks: true`), encountered inside the giant sandstone ring
-arena **`THE TEMENOS OF THE SPHINX`** (`sites.ts:142`, `arenaHousesEarth.ts:50`: 26 m radius, 11 m tall ashlar walls, 5.5 m thick, 18 m pylon
-gate; open sky so **no ceiling conflict**):
-- **`colossus_pyramids`**: **`14.000 m` tall, `4.200 m` in radius** (`assembly: { body: 'lathe', palette: 'sand', scale: 14, tentacles: 5,
-  eyes: 10 }`; `k = 7.368`, `sqrt(k) = 2.714`), `hp 3950`, `poise 600`, `damage 54`, `speed 2.4`, `sanityAura 4`, `sanityDamage 10`, `5000`
-  echoes, `insightOnSight: 2`, `gore: S('dark')`, `sounds: s('rumble', 'troll', 'dragon', 'dieBig', 0.5, 0.6)`, `bossStanding.ts:33`:
-  `[17, 16, 5, 41]`, Arrival (`cutscenesBoss.ts:181`): *"It is the hands you see first."* / *"The mummies are only its servants."* Fall
-  (`cutscenesFall.ts:167`, `bossDeathsWaking.ts:125`): crumbles back into cascading desert sand beneath the Sphinx.
+Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §38). A named horror / colossus of Pnakotus
+(`src/data/entities/named.ts:144`, `canonLooks: true`), encountered inside the giant sandstone ring arena **`THE TEMENOS OF THE SPHINX`**
+(`sites.ts:142`, `arenaHousesEarth.ts:50`: 26 m radius, 11 m tall ashlar walls, 5.5 m thick, 18 m pylon gate; open sky so **no ceiling conflict**):
+- **`colossus_pyramids`**: **`14.000 m` tall (`13.68 m` built, lowest point `0.2 cm`), `4.200 m` in radius** (`assembly: { body: 'lathe',
+  palette: 'sand', scale: 14, tentacles: 5, eyes: 10 }`; `k = 7.368`, `sqrt(k) = 2.714`), `hp 3950`, `poise 600`, `damage 54`, `speed 2.4`,
+  `sanityAura 4`, `sanityDamage 10`, `5000` echoes, `insightOnSight: 2`, `gore: S('dark')`, `sounds: s('rumble', 'troll', 'dragon', 'dieBig',
+  0.5, 0.6)`, `bossStanding.ts:33`: `[17, 16, 5, 41]`, `MODEL_EYES.colossus_pyramids = null` (strictly unlit dark eyes, ZERO glow/halo),
+  `MODEL_TONE_SHARE.colossus_pyramids = 0.25`. Arrival (`cutscenesBoss.ts:181`): *"It is the hands you see first."* / *"The mummies are only its
+  servants."* Fall (`cutscenesFall.ts:167`, `bossDeathsWaking.ts:125`): crumbles back into cascading desert sand beneath the Sphinx.
+- **Built asset (`public/creatures/models/colossus_pyramids.s7m`)**: `3,230,794` bytes, `[14000, 6800, 3000]` tris, `65` bones `<= 256`
+  (23 core Sphinx bones incl. hinged `jaw` + 4-bone tail, plus 42 twin 5-headed forepaw bones `paw{L,R}_h0..4`, `_j0..4`, `_t0..4{a,b}` with
+  darting `SCALES` tentacles), `1024 px` page (`35` texels/m, density `0.81..1.19`, worst pull `1.49`), `22` clips (`1844` frames, `0` warnings;
+  incl. `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows), `check.py` = `clean` (`0.0 cm` deepest touch across all 22 clips).
+- **Hurt bake & combat stance (`src/data/hurt/shapes/colossus_pyramids.ts`)**: `40` capsules (`14` ending on a joint), `17` clips, `32,084`
+  bytes (`33,558` bytes packed `.ts`), `footL`/`footR` last in `PARTS` grounded at `y = 0`. Forepaws are seated inward (`WRIST_L/R = [±2.28,
+  1.26, 3.30]`, palm `r = 0.96 m`) with all 10 shaggy finger-heads & jaws at waist/blade reach (`Y ≈ 0.48..1.12 m`) and retracted `SCALES`
+  tentacles omitted from hurt capsules so swords meet solid forepaw flesh while side/under-belly lanes stay passable (`hurtShapes`, `bossBot`,
+  and `balance` at `82.3 s` / `0.42` lives across starts `7, 10, 13`).
+- **§9 reshapes applied (`src/data/bossMovesDream.ts`)**: tightened `colossus_paw`, `colossus_grasp`, `colossus_lumber`, `colossus_hammer`,
+  `colossus_jaws`, and `colossus_heave` with `tight: true` and paw/head `by`/`from` spots (`colossus_sands`, `colossus_dunes`, `colossus_columns` kept).
 
 ## The tale's words
 
@@ -104,10 +115,8 @@ neon ring, `MODEL_EYES.colossus_pyramids = null`).
 
 ## Tripo
 
-**Recommended: yes** (`hd`, `v3.5-20261108`, textured, unrigged archaic crouching yellowish-hairy sand-crusted Sphinx-Colossus torso/head;
-the twin graduated **5-headed forepaws and rigid seizing tentacles** are built/grafted cleanly in code so every digit ratio matches
-Lovecraft's exact *"first very small, second good-sized, third and fourth equal and largest, fifth rather small"* specification). Keys
-**`s14-colossus_pyramids-a1-<date>` to `a5`**. Exact prompt:
+**Built Tripo generation (`s14-colossus_pyramids-a1-20261217`, 2026-12-17, `hd`, `v3.5-20261108`, textured, unrigged)**:
+Task `01a284db-5a4c-7ba3-8f98-e2fda0f11cf8`, model `01a284dd-b334-76e0-b27b-aa1e23cbf8f3`, export `01a284df-5d00-76e3-b4bb-182021aa678c` (`--ahead=x`, `body.npz` `1,045,188` pts / `1,962,666` tris), with twin graduated 5-headed forepaws and rigid seizing tentacles constructed and mounted cleanly in code. Exact prompt:
 
 > A colossal subterranean ancient Egyptian Sphinx-beast horror from H. P. Lovecraft's "Imprisoned with the Pharaohs", full body, crouching
 > neutral symmetric quadruped pose facing straight ahead. Monumental primordial lion-beast body and weathered archaic pharaoh-beast head
@@ -118,3 +127,10 @@ Lovecraft's exact *"first very small, second good-sized, third and fourth equal 
 
 Negative prompt: `glowing eyes, halo of eyes, white eye ring, human clean statue, gold clean armor, pyramid base, pedestal, wings, desert
 sand dune base, cartoon, cute, toy`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [colossus_pyramids_turn_moon.png](colossus_pyramids_turn_moon.png)
+- [colossus_pyramids_turn_lantern.png](colossus_pyramids_turn_lantern.png)
+- [colossus_pyramids_acts.png](colossus_pyramids_acts.png) (`colossus_hammer`, `colossus_jaws`, `stoop`)
+- [colossus_pyramids_strike.png](colossus_pyramids_strike.png) (`colossus_paw --volumes`)

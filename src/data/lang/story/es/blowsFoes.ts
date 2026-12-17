@@ -161,4 +161,12 @@ export const ES_BLOWSFOES: StoryTable = {
     "It hunkers down onto its viscous base and discharges a crackling ring from the projector. Step back past its cone.": "Se agacha sobre su base viscosa y descarga un anillo crepitante desde el proyector. Retroceded más allá de su cono.",
     "Its three-eyed yellow globe cranes forward while its claws click at your thoughts. Look away or break sight.": "Su globo amarillo de tres ojos se inclina mientras las pinzas chasquean ante vuestra mente. Apartad la mirada o cortad la vista.",
   },
+  flying_polyp: { // (2026-12-17, Phase 14b)
+    "Its whistling wind-ribbons flare forward in a sudden gale that throws you back. Guard and close as it drops.": "Sus cintas de viento silbante estallan en un vendaval que os arroja atrás. Bloquead y acercaos al ceder.",
+    "Half-seen tentacles condense out of the air to seize you. No guard holds them; roll as the shimmer tightens.": "Tentáculos semivisibles se condensan en el aire para apresar. Ningún bloqueo los frena; rodad al tensarse el fulgor.",
+    "Eight half-material tentacles whip around its whistling sac, then back across. Guard the first; roll the return.": "Ocho tentáculos semimateriales azotan su saco silbante y vuelven de revés. Bloquead el primero; rodad al regreso.",
+    "Its five circular toe-pads drop hard onto the stone with a hollow thud. Step aside as it settles, then strike.": "Sus cinco almohadillas circulares caen con golpe sordo sobre la piedra. Apartaos al asentarse y golpead.",
+    "Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.": "Su sifón se estrecha con un silbido agudo y lanza un corte de viento. Salid de su línea al sonar.",
+    "A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.": "Un silbido helado y ajeno brota de su saco sin ojos, crispando el ánimo. Alejaos o interrumpidlo.",
+  },
 };

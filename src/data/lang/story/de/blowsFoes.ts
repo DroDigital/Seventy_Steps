@@ -161,4 +161,12 @@ export const DE_BLOWSFOES: StoryTable = {
     "It hunkers down onto its viscous base and discharges a crackling ring from the projector. Step back past its cone.": "Es kauert auf seinem zähen Fußring zusammen und entlädt einen knisternden Ring aus dem Projektor. Tretet hinter seinen Kegel zurück.",
     "Its three-eyed yellow globe cranes forward while its claws click at your thoughts. Look away or break sight.": "Seine dreiäugige gelbe Kugel streckt sich vor, während die Scheren nach euren Gedanken klicken. Wendet den Blick ab oder brecht die Sicht.",
   },
+  flying_polyp: { // (2026-12-17, Phase 14b)
+    "Its whistling wind-ribbons flare forward in a sudden gale that throws you back. Guard and close as it drops.": "Seine pfeifenden Windbänder schießen in einer jähen Bö nach vorn und schleudern euch zurück. Blockt und rückt nach.",
+    "Half-seen tentacles condense out of the air to seize you. No guard holds them; roll as the shimmer tightens.": "Halb sichtbare Fangarme verdichten sich aus der Luft, um euch zu packen. Kein Block hält sie; rollt, wenn das Flimmern sich spannt.",
+    "Eight half-material tentacles whip around its whistling sac, then back across. Guard the first; roll the return.": "Acht halbstoffliche Fangarme peitschen um seinen pfeifenden Leib, dann wieder zurück. Blockt den ersten; rollt vor dem Rückschlag.",
+    "Its five circular toe-pads drop hard onto the stone with a hollow thud. Step aside as it settles, then strike.": "Seine fünf runden Saugballen fallen dumpf auf den Stein. Tretet zur Seite, wenn es sich senkt, und schlagt zu.",
+    "Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.": "Sein Siphon spannt sich mit scharfem Pfiff und entsendet einen schneidenden Windstoß. Tretet aus der Bahn.",
+    "A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.": "Ein eisiges fremdes Pfeifen schwillt aus seinem augenlosen Leib und zehrt an den Nerven. Brecht die Distanz oder stört es.",
+  },
 };

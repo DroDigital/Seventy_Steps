@@ -1,18 +1,23 @@
 # The Flying Polyp & Polyp Swarm
 
-Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §37): no model, no clip, no code, no Tripo generation until the author decides. Met
-in Pnakotus (`src/data/entities/greater.ts:43-51`, `regions.ts:103`), Beyond the Gate, the Piping Dark, the Gate of Spheres, and outer
-monuments (`monumentsDream.ts:51,56`, `poisBeyond.ts:33`, `poisOuter.ts:36`), and in the sealed Vault beneath the Archives of the Great Race
-(`dungeonsDeep.ts:59,65`):
+Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §37). Met in Pnakotus (`src/data/entities/greater.ts:43-51`, `regions.ts:103`), Beyond the Gate, the Piping Dark, the Gate of Spheres, and outer monuments (`monumentsDream.ts:51,56`, `poisBeyond.ts:33`, `poisOuter.ts:36`), and in the sealed Vault beneath the Archives of the Great Race (`dungeonsDeep.ts:59,65`):
 
-- **Standard Flying Polyp (`flying_polyp`, `greater`, `invisible_stalker`)**: **`2.520 m` tall, `0.792 m` in radius** (`blob`
+- **Standard Flying Polyp (`flying_polyp`, `greater`, `invisible_stalker`)**: **`2.520 m` tall (`2.44 m` built), `0.792 m` in radius** (`blob`
   `[0.7, 0.22]` at scale 3.6; `k = 1.326`), `hp 800`, `poise 120`, `damage 32`, `speed 5.0`, `resist: ['slash', 'blunt', 'shot']`,
   `weak: ['light']`, `sanityAura 2.0`, `sanityDamage 6`, `800` echoes, `voice: 'whistle'`, `gore: P('black')`, `sounds: s(undefined,
-  'gust', 'slime', 'dieSlime', 0.7, 0.85)`, shared blows `wind_push`, `grab`, `tentacle_burst` (**3.0** total physical power).
-- **Polyp Swarm (`flying_polyp#boss`, `bossVariant`, vaulted boss of `archives`'s `vault`)**: **`5.840 m` tall, `2.000 m` in radius**
-  (`body: [0.73, 0.25]` at scale 8; **`roof: 'vault'` = 6.0 m ceiling**, so max vertex height must stay `<= 5.84 m`, `OVER = 0`),
-  `hp 1900`, `poise 800`, `damage 55`, `speed 5.0`, `8000` echoes, `insightOnSight: 2`, §9 boss blows `polyp_wind`, `polyp_grip`,
-  `polyp_lash`, `polyp_gale -> polyp_gale_burst`, `polyp_burst`, `polyp_whistle`, hooks `decoys` and `control_swap`.
+  'gust', 'slime', 'dieSlime', 0.7, 0.85)`, `MODEL_EYES.flying_polyp = null`, `footless`, §10 own moveset (`polyp_gust`, `polyp_snare`,
+  `polyp_flail -> polyp_flail_2`, `polyp_stamp`, `polyp_squall`, `polyp_pipe`; **3.70** total physical power in `src/data/foeMovesGreater.ts`).
+  Built asset: `public/creatures/models/flying_polyp.s7m` (`1,325,550` bytes, `[5000, 2498, 1150]` tris, `73` bones `<= 128`, `256 px` body page
+  at `42` texels/m + `256 px` translucent `formveil` page with `14` ribbons / `156` tris, `17` clips, `check.py` = `clean` with `0.0 cm` self-hit &
+  `formHit` clean, hurt shape `src/data/hurt/shapes/flying_polyp.ts` `53,749` bytes).
+- **Polyp Swarm (`flying_polyp#boss`, `bossVariant`, vaulted boss of `archives`'s `vault`)**: **`5.840 m` tall (`5.66 m` built, `OVER = 0` under the
+  `6.0 m` basalt vault), `2.000 m` in radius** (`body: [0.73, 0.25]` at scale 8), `hp 1900`, `poise 800`, `damage 55`, `speed 5.0`, `8000` echoes,
+  `insightOnSight: 2`, §9 boss blows `polyp_wind`, `polyp_grip`, `polyp_lash`, `polyp_gale -> polyp_gale_burst`, `polyp_burst`, `polyp_whistle`
+  (tightened via `tight: true` on `polyp_wind`, `polyp_lash`, `polyp_burst` in `src/data/bossMovesDream.ts`), hooks `decoys` and `control_swap`.
+  Built asset: `public/creatures/models/flying_polyp_boss.s7m` via §13 `bossVariant.model.asset` (`4,118,156` bytes, `[14000, 6800, 3000]` tris, `101`
+  bones `<= 256`, `1024 px` body page at `65` texels/m + `256 px` translucent `formveil` page with `16` ribbons / `180` tris, `19` clips incl.
+  `phase` & `arrive`, `check.py` = `clean` with `2.4 cm <= 2.5 cm` max rigid touch on `polyp_lash` and `0.0 cm` on all other clips + `formHit` clean,
+  hurt shape `src/data/hurt/shapes/flying_polyp_boss.ts` `78,779` bytes).
 
 ## The tale's words
 
@@ -103,9 +108,11 @@ toe-pads and tentacle suckers, subtle damp specular oiliness, and **strictly zer
 
 ## Tripo
 
-**Recommended: yes** (`hd`, `v3.5-20261108`, textured, unrigged organic eyeless half-polypous core; tendrils, five circular toe-pads,
-morphs, and `formveil` wind ribbons added/refined in code). Keys **`s14-flying_polyp-a1-<date>` to `a5`** (`2.52 m`) and
-**`s14-flying_polyp_boss-b1-<date>` to `b5`** (`5.84 m`). Exact prompt:
+**Built Tripo generations (2026-12-17, `hd`, `v3.5-20261108`, textured, unrigged; brought via `glb_plain.mjs` + `tripo_body.py --ahead`)**:
+- Standard `flying_polyp`: `s14-flying_polyp-a1-20261217` (task `01a284d1-a261-737d-aad6-4f134a5d8280`, model `01a284d3-558a-75f4-8837-86cef19a7593`, export `01a284d4-25b1-7782-b0ab-16f13cf342e5` -> `body.npz` `1,018,090` pts / `1,989,334` tris).
+- Boss `flying_polyp_boss`: `b1` (`01a284d4-6f45-7e1f-b1bf-5d5cf4af71a3`) rejected for eye sockets; `b2` `s14-flying_polyp_boss-b2-20261217` selected (task `01a284d7-2b7a-7de2-90a3-e24e8207b23e`, model `01a284d9-3182-78e3-8f82-33449ca8e56a`, export `01a284db-5954-7232-82a3-17dd098891ca` -> `body.npz` `1,028,492` pts / `1,995,058` tris).
+
+Exact prompt:
 
 > An eyeless half-polypous cosmic entity from H. P. Lovecraft's "The Shadow out of Time", neutral symmetric upright form facing straight
 > ahead. Completely eyeless, wingless, non-beetle amorphous conical polyp-sac of dark smoked purple-black semi-elastic rubbery flesh with
@@ -115,3 +122,8 @@ morphs, and `formveil` wind ribbons added/refined in code). Keys **`s14-flying_p
 
 Negative prompt: `eyes, eye stalks, beetle shell, carapace, insect legs, spider, wing membranes, face, skull, bright neon purple slime,
 pedestal, base, cartoon, cute, toy`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- Standard (`flying_polyp`, `--whole`): [flying_polyp_turn_moon.png](flying_polyp_turn_moon.png), [flying_polyp_turn_lantern.png](flying_polyp_turn_lantern.png), [flying_polyp_acts.png](flying_polyp_acts.png) (`polyp_snare`, `polyp_pipe`), [flying_polyp_strike.png](flying_polyp_strike.png) (`polyp_snare --volumes`).
+- Polyp Swarm (`flying_polyp#boss`, `--variant boss --whole`): [flying_polyp_boss_turn_moon.png](flying_polyp_boss_turn_moon.png), [flying_polyp_boss_turn_lantern.png](flying_polyp_boss_turn_lantern.png), [flying_polyp_boss_acts.png](flying_polyp_boss_acts.png) (`polyp_burst`, `polyp_gale`), [flying_polyp_boss_strike.png](flying_polyp_boss_strike.png) (`polyp_lash --volumes`).

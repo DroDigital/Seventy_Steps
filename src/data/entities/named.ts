@@ -142,7 +142,7 @@ export const NAMED = tier('named', [
   },
   {
     id: 'colossus_pyramids', name: 'The Colossus Beneath the Pyramids', source: 'Under the Pyramids', regions: ['pnakotus'], canonLooks: true,
-    assembly: { body: 'lathe', palette: 'sand', scale: 14, tentacles: 5, eyes: 10 },
+    assembly: { body: 'lathe', palette: 'sand', scale: 14, tentacles: 5, eyes: 10 }, model: { asset: 'colossus_pyramids' }, // 14 m crouching Sphinx-Colossus with twin 5-headed forepaws and darting rigid tentacles (2026-12-17, Phase 14b: docs/creature_models/colossus_pyramids.md)
     ...scripted('boss', phases(ph(1, { colossus_paw: 2, colossus_grasp: 1, colossus_lumber: 1, colossus_sands: 1, colossus_hammer: 1 }), ph(0.5, { colossus_paw: 2, colossus_jaws: 2, colossus_lumber: 1, colossus_heave: 1, colossus_sands: 2, colossus_dunes: 1, colossus_columns: 1 }, { hooks: ['darkness'] }))),
     stats: st(3950, 600, 54, 2.4, 4, 10), drops: { echoes: 5000 }, insightOnSight: 2, // (round 97: health 3300 to 3950, its highest in the tables) (2026-11-29 calibration: damage 51 to 54)
   },

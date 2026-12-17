@@ -161,4 +161,12 @@ export const FR_BLOWSFOES: StoryTable = {
     "It hunkers down onto its viscous base and discharges a crackling ring from the projector. Step back past its cone.": "Il se tasse sur sa base visqueuse et décharge un anneau crépitant hors du projecteur. Reculez au-delà de son cône.",
     "Its three-eyed yellow globe cranes forward while its claws click at your thoughts. Look away or break sight.": "Son globe jaune à trois yeux se penche en avant tandis que ses pinces cliquettent vers votre esprit. Détournez les yeux ou coupez la vue.",
   },
+  flying_polyp: { // (2026-12-17, Phase 14b)
+    "Its whistling wind-ribbons flare forward in a sudden gale that throws you back. Guard and close as it drops.": "Ses rubans de vent sifflant fusent en bourrasque qui vous repousse. Parez et approchez dès qu'elle retombe.",
+    "Half-seen tentacles condense out of the air to seize you. No guard holds them; roll as the shimmer tightens.": "Des tentacules à demi visibles se figent dans l'air pour vous saisir. Nulle parade ne tient ; roulez dès que le miroitement se resserre.",
+    "Eight half-material tentacles whip around its whistling sac, then back across. Guard the first; roll the return.": "Huit tentacules semi-matériels fouettent son sac sifflant, puis reviennent en sens inverse. Parez le premier ; roulez au retour.",
+    "Its five circular toe-pads drop hard onto the stone with a hollow thud. Step aside as it settles, then strike.": "Ses cinq ventouses circulaires s'abattent sur la pierre avec un choc sourd. Écartez-vous quand il se pose, puis frappez.",
+    "Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.": "Son siphon se contracte d'un sifflement aigu et projette une lame de vent tranchante. Sortez de sa ligne dès qu'il chante.",
+    "A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.": "Un sifflement glacial et étrange enfle hors de son sac sans yeux, ébranlant les nerfs. Rompez la distance ou interrompez-le.",
+  },
 };
