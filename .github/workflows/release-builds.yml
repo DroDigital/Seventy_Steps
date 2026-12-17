@@ -32,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       mac_recovery:
-        description: 'Build only the Mac artifacts on macOS 15 (no itch.io upload or tag)'
+        description: 'Build only the Mac artifacts on Intel (no ARM launch test, itch.io upload or tag)'
         type: boolean
         default: false
       itch:
@@ -119,7 +119,7 @@ jobs:
           else echo "::warning::No BUTLER_API_KEY secret: nothing was sent to itch.io (the plan only)"; node tools/itch_push.mjs --only windows --get-butler; fi
 
   mac:
-    runs-on: ${{ inputs.mac_recovery && 'macos-15' || 'macos-latest' }} # Apple Silicon: the Intel build is made on it too (package_mac.mjs fetches that architecture's SDL)
+    runs-on: ${{ inputs.mac_recovery && 'macos-26-intel' || 'macos-latest' }}
     timeout-minutes: 60
     env:
       HAS_DEVELOPER_ID: ${{ secrets.MAC_CERT_P12_BASE64 != '' }}
@@ -157,9 +157,13 @@ jobs:
           [ -n "$IDENTITY" ] || { echo "::error::that certificate holds no Developer ID Application identity"; exit 1; }
           echo "MAC_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
       - run: npm run ${{ inputs.demo && 'package:demo:mac' || 'package:mac' }} -- ${{ inputs.itch && '--channel itch' || '' }}
+      - name: Check the Apple Silicon binary on Intel
+        if: runner.arch == 'X64'
+        run: lipo -verify_arch arm64 "release/mac-arm64/Seventy Steps.app/Contents/MacOS/Seventy Steps"
       - name: Starts, and reaches its title (Apple Silicon)
+        if: runner.arch == 'ARM64'
         run: node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} --app "release/mac-arm64/Seventy Steps.app/Contents/MacOS/Seventy Steps"
-      - name: Starts under Rosetta (Intel)
+      - name: Starts the Intel app (Rosetta on Apple Silicon)
         run: |
           arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
           arch -x86_64 /usr/bin/true
@@ -170,6 +174,8 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: node tools/package_mac.mjs --universal --no-build
+      - name: Verify both architectures in the universal app
+        run: lipo -verify_arch arm64 x86_64 "release/mac-universal/Seventy Steps.app/Contents/MacOS/Seventy Steps"
       - name: Universal app starts
         run: node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} --verbose --timeout 90 --app "release/mac-universal/Seventy Steps.app/Contents/MacOS/Seventy Steps"
       - name: The Mac apps wear the Elder Sign (each icon, 48 px, is printed as base64 for the log)
