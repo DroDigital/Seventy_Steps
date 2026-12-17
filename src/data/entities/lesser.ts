@@ -156,13 +156,15 @@ export const LESSER = tier('lesser', [
   {
     id: 'nameless_city_reptile', name: 'Nameless City Reptile', source: 'The Nameless City', regions: ['pnakotus'], canonLooks: true,
     sprite: { silhouette: 'quadruped', palette: 'sand', scale: 1.8, eyes: 2 },
-    behavior: { archetype: 'ambusher', attacks: ['bite', 'lunge', 'combo'] },
+    model: { asset: 'nameless_city_reptile' },
+    behavior: { archetype: 'ambusher', attacks: ['nameless_snap', 'nameless_tail', 'nameless_rush', 'nameless_rend', 'nameless_shard', 'nameless_hiss'] }, // its own blows (2026-12-17, Phase 14a: data/foeMovesLesser.ts)
     stats: st(200, 42, 26, 3.6, 0.4, 3), drops: { echoes: 90 }, insightOnSight: 0,
   },
   {
     id: 'hybrid_mummy', name: 'Hybrid Mummy', source: 'Under the Pyramids', regions: ['pnakotus'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.2, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['slam', 'grab'] },
+    model: { asset: 'hybrid_mummy' },
+    behavior: { archetype: 'brute', attacks: ['mummy_snap', 'mummy_slam', 'mummy_grab', 'mummy_swipe', 'mummy_urn', 'mummy_groan'] }, // its own blows (2026-12-17, Phase 14a: data/foeMovesLesser.ts)
     stats: st(260, 46, 26, 2.6, 0.4, 2), weak: ['fire'], drops: { echoes: 100 }, insightOnSight: 0,
   },
   {

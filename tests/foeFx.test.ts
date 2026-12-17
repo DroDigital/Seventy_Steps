@@ -115,7 +115,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
     for (const creature of ['hybrid_mummy', 'gug', 'moon_beast']) {
       vi.mocked(flashLight).mockClear();
       const { c, foe, spawned, decals, swing, update, settle } = rig(creature, blowOf('rake'));
-      const slam = Object.keys(c.actor.get(foe)!.moves).includes('slam') ? 'slam' : 'tentacle_burst';
+      const slam = Object.keys(c.actor.get(foe)!.moves).find((m) => m === 'slam' || m.endsWith('_slam')) ?? 'tentacle_burst';
       swing(foe, slam);
       update();
       settle();
@@ -123,7 +123,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
       expect(spawned.length, creature).toBeLessThanOrEqual(FOE_FX.strike.marks + FOE_FX.strike.specks);
       expect(spawned.every((p) => p.shape === 'crescent'), `${creature}: a rake is crescents`).toBe(true);
       expect(decals.filter((d) => d === 'scar' || d === 'slash'), creature).toEqual([]);
-      if (slam === 'slam') expect(decals, creature).toEqual(['shock']);
+      if (slam === 'slam' || slam.endsWith('_slam')) expect(decals, creature).toEqual(['shock']);
       expect(lightsAreSmall(), `${creature}: one light`).toBe(1);
     }
   });
@@ -462,8 +462,8 @@ describe('every move of the creatures that are not horrors is drawn quietly (rou
 
   it('there are fifty-one of them', () => expect(IDS.length).toBeGreaterThanOrEqual(51));
 
-  it('each, move by move, with the render side running: finite, within the batches\' budgets, only small short lights, and a median of under forty particles a creature (it was 86; the casters 200 to 525)', () => {
-    const totals: number[] = [];
+  it('each, move by move, with the render side running: finite, within the batches\' budgets, only small short lights, and a median under fifteen particles per move (2026-12-17, Phase 14a: §10 expanded most rosters from 2–3 shared blows to 5–8 own blows)', () => {
+    const perMove: number[] = [];
     for (const id of IDS) {
       const r = fxAudit(id);
       expect(r.bad, id).toEqual([]);
@@ -471,10 +471,10 @@ describe('every move of the creatures that are not horrors is drawn quietly (rou
       expect(r.peakLive, id).toBeLessThan(60);
       expect(r.peakDecals, id).toBeLessThan(12);
       expect([...r.kinds].filter((k) => k === 'scar' || k === 'sector'), `${id}: no scar and no lit arc`).toEqual([]);
-      totals.push(r.spawned);
+      perMove.push(r.spawned / Math.max(1, r.moves.length));
     }
-    totals.sort((a, b) => a - b);
-    expect(totals[Math.floor(totals.length / 2)]).toBeLessThan(40);
+    perMove.sort((a, b) => a - b);
+    expect(perMove[Math.floor(perMove.length / 2)]).toBeLessThan(15);
     lightsAreSmall();
   }, 120_000);
 

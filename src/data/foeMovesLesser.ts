@@ -178,9 +178,39 @@ export const LESSER_FOE_MOVES = {
   // floundering steps"; "The flutes piped horribly"; the laborers "vanished amidst a tiny vortex of unwholesome bubbles" and "sank heavily out
   // of sight in that sullen pool". It works on the mind from where it is: its flutes pipe (the old roar), its arms beckon and the body follows
   // them, and it draws under only one who comes into its arms (the old grab); nothing more is forced on it (its exception).
-  moon_bog_wraith: {
-    wraith_pipes: own('roar', { windup: 40, active: 14, range: [3, 12], sanity: 1, by: 'veil', from: 'face' }, 'Its flutes pipe and the mind follows them. Put stone between you, or strike it while it pipes.'),
-    wraith_beckon: own('roar', { windup: 44, active: 40, range: [3, 11], sanity: 0.9, pull: { speed: 2.4, range: 11 }, by: 'arms', from: 'face' }, 'Its arms beckon, and the body follows them to the water. Walk away against it: it cannot hold one who keeps walking.'),
-    wraith_drown: own('grab', { windup: 38, active: 10, recovery: 44, power: 1.35, poise: 0.55, range: [0, 2], reach: 1, radius: 0.6, height: 0.45, arc: [60, -60], by: 'arms' }, 'Come into its arms and they close and draw you under; no guard holds them. Roll back out as they rise.'),
+    moon_bog_wraith: {
+      wraith_pipes: own('roar', { windup: 40, active: 14, range: [3, 12], sanity: 1, by: 'veil', from: 'face' }, 'Its flutes pipe and the mind follows them. Put stone between you, or strike it while it pipes.'),
+      wraith_beckon: own('roar', { windup: 44, active: 40, range: [3, 11], sanity: 0.9, pull: { speed: 2.4, range: 11 }, by: 'arms', from: 'face' }, 'Its arms beckon, and the body follows them to the water. Walk away against it: it cannot hold one who keeps walking.'),
+      wraith_drown: own('grab', { windup: 38, active: 10, recovery: 44, power: 1.35, poise: 0.55, range: [0, 2], reach: 1, radius: 0.6, height: 0.45, arc: [60, -60], by: 'arms' }, 'Come into its arms and they close and draw you under; no guard holds them. Roll back out as they rise.'),
+    },
+  // The Nameless City Reptile ("The Nameless City"; docs/creature_models/nameless_city_reptile.md, decided 2026-12-17, Phase 14a): "body lines
+  // suggesting sometimes the crocodile, sometimes the seal", "fore legs bore delicate and evidently flexible feet curiously like human hands
+  // and fingers", "colossal and protuberant a forehead, yet the horns and the noselessness and the alligator-like jaw", "a nightmare horde
+  // of rushing devils". Alligator jaws snap quick (`nameless_snap`), its sinuous tail whips broad and heavy (`nameless_tail`), a low rushing
+  // corridor bound (`nameless_rush`), delicate human-like forehands rake twice before leaping in with the jaws (`nameless_rend`..`_3`); from
+  // afar it hurls a weathered sandstone block fragment (`nameless_shard`) and lifts its horned skull in a dry wind-hiss (`nameless_hiss`).
+  nameless_city_reptile: {
+    nameless_snap: own('bite', { windup: 18, active: 5, recovery: 22, power: 0.85, poise: 0.55, range: [0, 2.5], reach: 1.1, radius: 0.42, height: 0.45, arc: [10, -10], lunge: 0.2, by: 'jaw' }, 'Long alligator jaws whip straight along the flagstones and snap. Guard, or step a pace clear.'),
+    nameless_tail: own('sweep', { windup: 28, active: 6, recovery: 24, power: 0.95, poise: 0.75, range: [0, 2.6], reach: 1.05, radius: 0.62, height: 0.4, arc: [-85, 75], by: 'tail' }, 'It plants its fore-hands low and sweeps its heavy scaly tail round in a wide arc. Step back, or roll through.'),
+    nameless_rush: own('lunge', { windup: 28, active: 10, recovery: 34, power: 1.15, poise: 1, range: [2.2, 5.5], reach: 1.1, radius: 0.5, height: 0.5, arc: [15, -15], lunge: 3.6, by: 'head' }, 'It flattens low along the stone and darts straight down the passage with jaws open. Roll aside as it springs.'),
+    nameless_rend: own('combo', { windup: 20, active: 6, recovery: 6, power: 0.6, poise: 0.5, range: [0, 2.5], reach: 1.0, radius: 0.48, height: 0.38, arc: [-55, 35], lunge: 0.5, follow: 'nameless_rend_2', by: 'armL' }, 'Human-like fore-fingers rake left, then right, before its jaws plunge in. Guard the hands; roll the lunge.'),
+    nameless_rend_2: link('combo_2', { windup: 14, active: 6, recovery: 8, power: 0.6, poise: 0.5, reach: 1.0, radius: 0.48, height: 0.38, arc: [55, -35], lunge: 0.4, follow: 'nameless_rend_3', by: 'armR' }),
+    nameless_rend_3: link('combo_3', { windup: 22, active: 5, recovery: 36, power: 0.85, poise: 0.9, reach: 1.3, radius: 0.6, height: 0.45, arc: [0, 0], lunge: 1.2, by: 'arms' }, 'Both delicate fore-hands and alligator jaws pounce together a breath late. Roll aside, then strike its flanked ribs.'),
+    nameless_shard: own('projectile', { windup: 44, active: 1, recovery: 38, power: 0.35, poise: 0.35, range: [2.2, 13], bolts: { speed: 9.8, radius: 0.26 }, by: 'armR', from: 'handR' }, 'A slender hand snatches weathered sandstone off the floor and slings it flat. Hear the grit scrape and step off line.'),
+    nameless_hiss: own('roar', { windup: 42, active: 22, recovery: 34, range: [2.2, 13], sanity: 0.45, by: 'head', from: 'mouth' }, 'Its horned brow lifts and a dry subterranean hiss rushes through the air. Break line of sight, or cut it short.'),
+  },
+  // The Hybrid Mummy ("Imprisoned with the Pharaohs" / "Under the Pyramids"; docs/creature_models/hybrid_mummy.md, decided 2026-12-17, Phase 14a):
+  // "composite mummies made by the artificial union of human trunks and limbs with the heads of animals in imitation of the elder gods"
+  // ("crocodiles"). Crocodile jaws snap quickly (`mummy_snap`), rigid arms swipe left then right (`mummy_swipe`..`_2`), both fists crush
+  // overhead (`mummy_slam`), stiff arms seize past a guard (`mummy_grab`); from afar it heaves an offering jar that bursts in choking tomb dust
+  // (`mummy_urn`) and lets out a dry cavernous groan (`mummy_groan`).
+  hybrid_mummy: {
+    mummy_snap: own('bite', { windup: 18, active: 5, recovery: 22, power: 0.65, poise: 0.45, range: [0, 2.4], reach: 1.05, radius: 0.42, height: 0.72, arc: [12, -12], lunge: 0.4, by: 'jaw' }, 'The pitch-stitched crocodile snout darts forward in a dry snap. Guard quick, or step a pace back.'),
+    mummy_slam: own('slam', { windup: 32, active: 5, recovery: 32, power: 1.15, poise: 1.3, range: [0, 2.5], reach: 1.3, radius: 0.75, height: 0.45, arc: [0, 0], push: 0.6, by: 'arms' }, 'Both bandaged arms lock overhead and crash down before it. Step off its front, then strike while it rights itself.'),
+    mummy_grab: own('grab', { windup: 32, active: 6, recovery: 42, power: 0.95, poise: 0.55, range: [0, 2.3], reach: 1.05, radius: 0.5, height: 0.6, arc: [35, -35], lunge: 0.2, by: 'arms' }, 'Wide rigid elbows draw back to lock you in a dead priest-grip; no guard holds it. Roll out as its fingers spread.'),
+    mummy_swipe: own('combo', { windup: 24, active: 6, recovery: 8, power: 0.45, poise: 0.45, range: [0, 2.4], reach: 1.15, radius: 0.52, height: 0.65, arc: [65, -55], lunge: 0.3, follow: 'mummy_swipe_2', by: 'armR' }, 'Rigid wrapped arms club across right then left in wooden cadence. Guard the first, and brace or roll the return.'),
+    mummy_swipe_2: link('sweep', { windup: 18, active: 6, recovery: 28, power: 0.5, poise: 0.5, reach: 1.2, radius: 0.55, height: 0.62, arc: [-60, 60], lunge: 0.3, by: 'armL' }),
+    mummy_urn: own('spit', { windup: 44, active: 1, recovery: 34, power: 0.4, poise: 0.25, range: [2.2, 10], bolts: { speed: 7.8, radius: 0.32, lob: true }, pool: { radius: 1.25, life: 170, tick: 30, power: 0.16 }, by: 'armR', from: 'handR' }, 'It heaves an ancient clay offering jar that shatters into lingering tomb-dust. Keep moving away from where it falls.'),
+    mummy_groan: own('roar', { windup: 42, active: 24, recovery: 34, range: [2.2, 10], sanity: 0.35, by: 'head', from: 'mouth' }, 'Old bitumen-cracked crocodile jaws crane open in a hollow funeral groan. Put stone between you, or strike it silent.'),
   },
 } as const satisfies OwnTable;

@@ -135,3 +135,26 @@ family `hd`, `v3.5-20261108`, textured, **unrigged**, 5,000 / 2,500 / 1,150 tria
 
 Negative prompt: `eyes, tentacle arms attached, tentacles, glowing crystals, magic aura, bright neon, snake, worm, octopus, sleek metal
 robot, sci-fi armor, stone base, pedestal, cartoon, cute`
+
+## Built (2026-12-17, Phase 14a)
+
+- **Tripo generation**: selected gen `a1` (`s14-yithian-a1-20261217`, task `01a2825a-b70d-7df6-a506-5d986043350e`, model
+  `01a2825c-6ebe-7770-9b41-532f49b64b5b`, export `01a2825d-5565-7340-bc8a-3f02900774c0`; HD `v3.5-20261108`, textured, unrigged, brought via
+  `tripo_body.py --ahead x`) as the organic leather texture & radial surface relief donor (`<= +/-1.2 cm`) for the ringed `1.62 m` cone trunk.
+- **Skeleton, four apex members & model (`public/creatures/models/yithian.s7m`)**: `790,680` bytes, `4,990 / 2,500 / 1,150` triangles, `57` bones
+  (`root`, `base` + `skirtF/B/L/R` + `coneLo/Mid/Hi` + `apex`, twin 1-ft-thick ridgy claw stalks terminating in serrated clicking pincers
+  [`clawL/R`], one dorsal-rear stalk branching into 4 manifold recessed dull-crimson trumpets [`trumpets`], one front neck stalk topped by the
+  irregular matte yellowish 3-eyed globe [`head`] with 4 pale ash-grey crown flower stalks [`flowers`] and 8 drooping sea-green tendrils
+  [`tendrils`], plus crisp geometric dark-iron and brass camera electrical projector [`weapon` in `yithian_parts.py`]), `256 px` page (`51`
+  texels/m, worst pull `1.60`), `PLAN = 'soft'` (`FEET.cone = null`) with `4` basal glide & elastic morphs (`breathe`, `quiver`, quadrature
+  peristaltic `ripple`/`ripple2`), `18` clips (`1,008` frames incl. `26`-frame `evade`, `0` warnings; `muzzle` aligned within `1 cm` of bolt
+  launch on frame `42` of `yith_bolt`), `0.0–2.1 cm` rigid / `0.0 cm` soft self-hit (`check.py` = `clean`), `51` baked hurt capsules
+  (`src/data/hurt/shapes/yithian.ts`).
+- **Gameplay & FX**: wired into `src/data/entities/greater.ts`; §10 moveset live in `src/data/foeMovesGreater.ts` (`4.10` power, leaves
+  `SHARED_STILL`, keeps `'helix'` electrical shot, `MODEL_EYES.yithian = null`, `MODEL_TONE_SHARE.yithian = 0.24`).
+- **Proof sheets** (moon, lantern, acts, strike with hit volumes):
+  `docs/creature_models/yithian_turn_moon.png`, `yithian_turn_lantern.png`, `yithian_acts.png`, `yithian_strike.png`.
+- **Open notes for the author's eye**: first Playwright capture exposed `CLOSED = (1, 2)` voxel-closing eating thin apex stalks/head at LOD 1;
+  converted the 4 trumpet mouths into closed recessed manifold cups in `yithian_body.py` with `CLOSED = ()` and verified full balanced manifold
+  volumes across LOD 0/1/2 on re-shot PNGs; `yith_nip`/`yith_nip_2` `by` aligned cleanly to right-then-left arcs; `death` self-hit check is
+  advisory (`clear`).

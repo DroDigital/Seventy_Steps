@@ -3894,6 +3894,15 @@ largest, small] darting rigid tentacles, ~148 bones, 14,000 / 6,800 / 3,000 tris
 10. **Proposed two-part build.** *Recommended*: **Phase 14a** (`nameless_city_reptile`, `hybrid_mummy`, `yithian` — three standard-budget
     creatures), then **Phase 14b** (`flying_polyp`, `flying_polyp_boss`, `colossus_pyramids` — horrors & 14 m colossus).
 
+## Decided (2026-12-17, Phase 14)
+
+- **Decision**: `"go as recommended"` — all 10 recommendations above adopted across Phase 14a (`nameless_city_reptile`, `hybrid_mummy`, `yithian`) and Phase 14b (`flying_polyp`, `flying_polyp_boss`, `colossus_pyramids`). Phase 14a executes first, leaving `yithian_archivist` untouched for the allies-last phase (`§15`).
+- **Locked architecture & heights**:
+  - `nameless_city_reptile`: `0.990 m` crown, `5,000 / 2,500 / 1,150` tris, `256 px` page, ~42 bones, tattered desert-royal linen/silk fabrics + dull gold/lapis ornaments (`CLOTH`), delicate 5-fingered forehands (`handL` / `handR`), `MODEL_EYES = null` (unlit vertical slits), unique `'sandstone'` shot form, `§10` moveset (`5.35` power) ¶.
+  - `hybrid_mummy`: `1.980 m` crown, `5,000 / 2,500 / 1,150` tris, `256 px` page, ~38 bones, wrapped upright human trunk + pitch-stitched desiccated crocodile head, `MODEL_EYES = null` (empty pitch-stained sockets), `gore: C('dust')`, unique `'canopic'` shot form, `§10` moveset (`4.10` power) ¶.
+  - `yithian`: `3.230 m` full reach (~`1.58 m` cone trunk), `5,000 / 2,500 / 1,150` tris, `256 px` page, ~68 bones, `soft` basal glide ripples + Tripo HD cone trunk + code-built 4 canonical apex members (2 giant clicking claws, 1 four-red-trumpet stalk, 1 yellowish 3-eyed head globe w/ 4 grey flower stalks & 8 greenish-yellow tendrils) + camera-like brass/ebony electrical projector gripped in `clawR`, `MODEL_EYES = null` (unlit obsidian eyes), keeping `'helix'` shot form, `§10` moveset (`4.10` power) ¶.
+  - Deferred to **Phase 14b**: `flying_polyp` (`2.95 m` upright semi-visible vortex), `flying_polyp_boss` (`4.42 m` Elder Wind of Pnakotus, boss tier), and `colossus_pyramids` (`14.0 m` towering monolith, boss tier).
+
 ## Quotations and sources (Phase 14)
 
 Short excerpts verified during Phase 14 research on 2026-12-17 across *Wikisource* (`en.wikisource.org`), *The H. P. Lovecraft Archive*

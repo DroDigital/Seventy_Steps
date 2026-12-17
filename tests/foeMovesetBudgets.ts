@@ -21,8 +21,11 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   thousand_young: ['charge', 'bite', 'tentacle_burst'], // (2026-12-08, Phase 11)
   mi_go: ['projectile', 'grab', 'beam'], // (2026-12-11, Phase 11)
   gnoph_keh: ['sweep', 'bite', 'combo'], // (2026-12-16, Phase 13a)
+  nameless_city_reptile: ['bite', 'lunge', 'combo'], // (2026-12-17, Phase 14a)
+  hybrid_mummy: ['slam', 'grab'], // (2026-12-17, Phase 14a)
   elder_thing: ['tentacle_burst', 'sweep', 'projectile'], // (2026-12-16, Phase 13a)
   shoggoth: ['tentacle_burst', 'grab', 'slam', 'aoe_ring'], // (2026-12-17, Phase 13b)
+  yithian: ['projectile', 'beam', 'sweep'], // (2026-12-17, Phase 14a)
 };
 
 /**
@@ -47,8 +50,11 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   thousand_young: 4.7, // its charge, bite and burst had 3.6 (2026-12-08, Phase 11: its sheet, as the Deep One's 2.3 went to 4; the trample and the retch are new jobs)
   mi_go: 4, // its bolt, grab and beam had 3.7 (2026-12-11, Phase 11: its sheet; the nipper and the clatter are new jobs, the beam's buzz takes the mind alone)
   gnoph_keh: 5.35, // its sweep, bite and chain of three had 5 (2026-12-16, Phase 13a: its sheet; the six-limb rush, ice chunk and howl are new jobs)
+  nameless_city_reptile: 5.35, // its bite, lunge and chain of three had 5.3 (2026-12-17, Phase 14a: its sheet; tail whip, sandstone shard and hiss are new jobs)
+  hybrid_mummy: 4.1, // its slam and grab had 3 (2026-12-17, Phase 14a: its sheet; animal snap, two-beat wrap swipe, offering jar and groan are new jobs)
   elder_thing: 4.1, // its burst, sweep and bolt had 3.1 (2026-12-16, Phase 13a: its sheet; the gliding two-beat and piping cry are new jobs, cooldown [70, 120] kept)
   shoggoth: 5.5, // as its tentacle_burst, grab, slam and aoe_ring (1.2 + 1.5 + 1.4 + 1.4 = 5.5; 2026-12-17, Phase 13b)
+  yithian: 4.1, // its bolt, beam and sweep had 3.3 (2026-12-17, Phase 14a: its sheet; twin pincer sweeps, scissor clamp, arc and 3-eyed probe)
 };
 
 /**

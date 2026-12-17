@@ -3081,3 +3081,38 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   check passes `scales.of(...)` alongside morph weights matching `build.py` and `hitonly.py`. Both models pass `check.py` = `clean` (`0.4 cm`
   / `0.6 cm` max rigid self-hit, `0.0 cm` soft), `hurt_bake.mjs` (`57` and `112` capsules), and all checks cleanly.
 
+### Phase 14a built: Pnakotus, part 1 (`nameless_city_reptile`, `hybrid_mummy`, `yithian`) (2026-12-17)
+
+- **`nameless_city_reptile`** (`public/creatures/models/nameless_city_reptile.s7m`, `629,868` bytes; Tripo HD gen `a1`
+  `s14-nameless_city_reptile-a1-20261217`, task `01a28251-9f56-7b13-83a8-814b904eee98`): `42`-bone quadruped-with-human-forehands skeleton,
+  `4,976 / 2,500 / 1,150` tris, `256 px` page (`66` texels/m), `CADENCE = 2.8`, domed horned brow lofted inside `0.990 m`, C1-curled tail, 6
+  tattered royal desert cloth strips (`CLOTH`) perched `4–9 cm` clear above dorsal scutes plus dull gold/lapis collar medallions,
+  `MODEL_EYES.nameless_city_reptile = null`, `MODEL_TONE_SHARE.nameless_city_reptile = 0.26` (demo-gated). `18` clips (`0` warnings,
+  `0.0–2.1 cm` rigid / `0.0 cm` cloth self-hit, `check.py` = `clean`, `35` hurt capsules). §10 moveset live in `src/data/foeMovesLesser.ts`
+  (6 opening blows / 8 attacks at `5.35` power, leaves `SHARED_STILL`, new `'sandstone'` shot in `src/data/shotForms.ts` &
+  `src/render/shotShapesCast.ts`, `nameless_rend`/`_2` arcs `[-55, 35]`/`[55, -35]` aligned with physical left/right forehands), plus
+  `OWN_BLOWS`, sounds/tells, and DE/ES/FR translations (`foeAfar`: body `-34%`, mind `-25%`).
+- **`hybrid_mummy`** (`public/creatures/models/hybrid_mummy.s7m`, `632,912` bytes; gen `a1` `01a28254-39c7-73b3-8642-5bf289d6f30f` rejected for
+  cropped knees; Tripo HD gen `a2` `s14-hybrid_mummy-a2-20261217`, task `01a28256-9a79-7e20-9c4d-44630a0b7a56` selected): `38`-bone composite
+  mummy skeleton (`clavicleL/R` in `body` so `armL/R` sever cleanly outside chest capsule), `4,952 / 2,500 / 1,150` tris, `256 px` page (`68`
+  texels/m), hinged pitch-stitched crocodile skull + 4 two-bone frayed linen strips (`CLOTH`), `MODEL_EYES.hybrid_mummy = null`,
+  `MODEL_TONE_SHARE.hybrid_mummy = 0.25`. `17` clips (`0` warnings, `0.0–2.4 cm` rigid / `0.0 cm` cloth self-hit, `check.py` = `clean`, `29`
+  hurt capsules). §10 moveset live in `src/data/foeMovesLesser.ts` (6 opening blows / 7 attacks at `4.10` power, leaves `SHARED_STILL`, new
+  `'canopic'` shot in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, `mummy_swipe`/`_2` arcs `[65, -55]`/`[-60, 60]` matching
+  right-then-left physical arms), plus `OWN_BLOWS`, sounds/tells, and DE/ES/FR translations (`foeAfar`: body `-41%`, mind `-3%`).
+- **`chip` (`C('dust')`) 3D gore parity (`src/render/models/modelGore.ts`)**: `hybrid_mummy` is the first `cuttable` creature using `C('dust')`
+  (`['chip', 'dust']` in `src/data/gore.ts`). Enabled `breaks === 'chip'` in `modelGore.ts` `settle()` and applied `GORE_FX.chipDrop` in
+  `sever()` (matching `src/render/goreCut.ts`), so desiccated limbs chip and drop heavily rather than remaining unseverable.
+- **`yithian`** (`public/creatures/models/yithian.s7m`, `790,680` bytes; Tripo HD gen `a1` `s14-yithian-a1-20261217` cone trunk donor, task
+  `01a2825a-b70d-7df6-a506-5d986043350e`): `57`-bone `soft` conical skeleton (`FEET.cone = null`), `4,990 / 2,500 / 1,150` tris, `256 px`
+  page (`51` texels/m), horizontally ringed cone modulated by Tripo organic relief & colour + flared wet grey viscous base + strictly all 4
+  canonical apex members (2 giant clicking claw stalks, 4 closed recessed manifold dull-crimson trumpets, irregular 3-eyed yellow globe with
+  4 ash-grey flower stalks & 8 sea-green tendrils) + dark-iron/brass camera electrical projector (`weapon`), `4` soft basal/elastic morphs
+  (`breathe`, `quiver`, quadrature `ripple`/`ripple2`), `CLOSED = ()` preserving all 9 parts across all 3 LODs, `MODEL_EYES.yithian = null`,
+  `MODEL_TONE_SHARE.yithian = 0.24`. `18` clips incl. `26`-frame `evade` (`0` warnings, `1 cm` muzzle bolt alignment on `yith_bolt`,
+  `0.0–2.1 cm` rigid / `0.0 cm` soft self-hit, `check.py` = `clean`, `51` hurt capsules). §10 moveset live in `src/data/foeMovesGreater.ts` (6
+  opening blows / 7 attacks at `4.10` power, leaves `SHARED_STILL`, keeps `'helix'` shot, `yith_nip`/`_2` `by` aligned to right-then-left arcs
+  and `yith_probe` `by: 'head', from: 'eye'`), plus `OWN_BLOWS`, sounds/tells, and DE/ES/FR translations (`foeAfar`: body `-44%`, mind `-21%`);
+  `'yithian.s7m'` added to `tests/modelMorphs.test.ts` exclusion list.
+- Phase 14b (`flying_polyp`, `flying_polyp_boss`, `colossus_pyramids`) and `yithian_archivist` not started.
+

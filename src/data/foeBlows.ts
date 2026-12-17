@@ -245,6 +245,34 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     gnoph_ice: mine('gnoph_keh', 'glint', 'snap', 'frost'), // jagged glacier-ice chunk hurled straight
     gnoph_howl: mine('gnoph_keh', 'plume', 'bloom', 'frost', 'swirl'), // freezing mountain howl from its reared jaws
   },
+  nameless_city_reptile: { // (2026-12-17, Phase 14a)
+    nameless_snap: mine('nameless_city_reptile', 'jaws', 'snap', 'none'), // long alligator jaws snapping along the stone
+    nameless_tail: mine('nameless_city_reptile', 'lash', 'drag', 'dust'), // sinuous scaly tail whipping round, sand thrown up
+    nameless_rush: mine('nameless_city_reptile', 'jaws', 'drag', 'dust', 'rake'), // low corridor bound with jaws and splayed fore-claws
+    nameless_rend: mine('nameless_city_reptile', 'rake', 'snap', 'none'), // delicate left human-like fore-hand raking quick
+    nameless_rend_2: mine('nameless_city_reptile', 'crescent', 'drag', 'none'), // right fore-hand crossing back
+    nameless_rend_3: mine('nameless_city_reptile', 'jaws', 'settle', 'dust', 'crescent'), // pounce with both fore-hands and jaws settling in desert grit
+    nameless_shard: mine('nameless_city_reptile', 'glint', 'snap', 'dust'), // sharp sandstone block splinter hurled down the hall
+    nameless_hiss: mine('nameless_city_reptile', 'plume', 'bloom', 'dust', 'swirl'), // dry wind-hiss rising off its lifted horned skull
+  },
+  hybrid_mummy: { // (2026-12-17, Phase 14a)
+    mummy_snap: mine('hybrid_mummy', 'jaws', 'snap', 'dust'), // stitched crocodile jaws snapping dryly
+    mummy_slam: mine('hybrid_mummy', 'ripple', 'settle', 'dust'), // both bandaged arms crashing overhead, tomb dust settling
+    mummy_grab: mine('hybrid_mummy', 'rake', 'drag', 'dust', 'jaws'), // stiff elbows seizing in dead grip, crocodile teeth at the wound
+    mummy_swipe: mine('hybrid_mummy', 'crescent', 'snap', 'none'), // rigid wrapped right forearm clubbing across
+    mummy_swipe_2: mine('hybrid_mummy', 'crescent', 'drag', 'dust'), // left forearm sweeping back across, linen dust shaken off
+    mummy_urn: mine('hybrid_mummy', 'splat', 'bloom', 'dust'), // brittle clay offering jar bursting into choking spice dust
+    mummy_groan: mine('hybrid_mummy', 'plume', 'pulse', 'dust', 'swirl'), // hollow funeral groan throbbing from open reptile jaws
+  },
+  yithian: { // (2026-12-17, Phase 14a)
+    yith_bolt: mine('yithian', 'glint', 'drag', 'mote', 'swirl'), // camera-weapon shutter flash loosing a whistling helix coil
+    yith_beam: mine('yithian', 'glint', 'bloom', 'mote', 'swirl'), // sustained bright electrical ray from the brass projector
+    yith_nip: mine('yithian', 'crescent', 'snap', 'none'), // left giant nipper pincer sweeping quick across
+    yith_nip_2: mine('yithian', 'crescent', 'drag', 'none'), // right nipper sweeping back after it
+    yith_clamp: mine('yithian', 'jaws', 'snap', 'mote'), // both giant pincers scissoring shut with electrical sparks
+    yith_arc: mine('yithian', 'ripple', 'pulse', 'mote', 'glint'), // close-quarters electrical overload pulsing off the viscous cone
+    yith_probe: mine('yithian', 'eye', 'pulse', 'mote', 'swirl'), // three obsidian eyes of the yellow globe probing with clicking claws
+  },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight

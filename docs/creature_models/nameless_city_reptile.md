@@ -125,3 +125,25 @@ with `tripo_body.py --ahead`), our own decimation to 5,000 / 2,500 / 1,150 trian
 
 Negative prompt: `glowing eyes, magic aura, biped upright lizardman, winged dragon, toad, barrel, modern clothing, weapon, shield, sand base,
 pedestal, cartoon, cute, toy`
+
+## Built (2026-12-17, Phase 14a)
+
+- **Tripo generation**: selected gen `a1` (`s14-nameless_city_reptile-a1-20261217`, task `01a28251-9f56-7b13-83a8-814b904eee98`, model
+  `01a28252-7d1d-7f32-ab9d-018b94f3b545`, export `01a28254-2524-73a8-af71-cd26b4c28904`; HD `v3.5-20261108`, textured, unrigged, brought via
+  `tripo_body.py --ahead x`). Straightened snout onto `+z`, lofted domed horned brow inside `0.990 m`, and curled tail smoothly behind hips
+  in `tools/creatures/creatures/nameless_city_reptile_body.py`.
+- **Skeleton, panoply & model (`public/creatures/models/nameless_city_reptile.s7m`)**: `629,868` bytes, `4,976 / 2,500 / 1,150` triangles, `42`
+  bones (`root`, spine, hinged alligator jaw, 5-bone curled tail, delicate 5-fingered fore-hands, splayed hind seal-croc feet, and 6 fluttering
+  royal desert cloth strips [`robeL/R`, `hemB0/1`, `sashL/R`] under `CLOTH` plus tarnished gold/lapis collar medallions in
+  `nameless_city_reptile_parts.py`), `256 px` page (`66` texels/m, worst pull `1.58`), `CADENCE = 2.8`, `18` clips (`991` frames, `0` warnings;
+  `-360 deg` full-body tail whip in `nameless_tail` and distinct tail-whip pounce in `nameless_rend_3`), `0.0–2.1 cm` rigid / `0.0 cm` cloth
+  self-hit (`check.py` = `clean`), `35` baked hurt capsules (`src/data/hurt/shapes/nameless_city_reptile.ts`).
+- **Gameplay & FX**: wired into `src/data/entities/lesser.ts`; §10 moveset live in `src/data/foeMovesLesser.ts` (`5.35` power, leaves
+  `SHARED_STILL`, new `'sandstone'` shot form in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, `MODEL_EYES = null`,
+  `MODEL_TONE_SHARE.nameless_city_reptile = 0.26`).
+- **Proof sheets** (moon, lantern, acts, strike with hit volumes):
+  `docs/creature_models/nameless_city_reptile_turn_moon.png`, `nameless_city_reptile_turn_lantern.png`,
+  `nameless_city_reptile_acts.png`, `nameless_city_reptile_strike.png`.
+- **Open notes for the author's eye**: royal mantle/shawl/sash strips are perched `4–9 cm` above the dorsal crest and pitched positive (upward)
+  so cloth clears the back across all poses; `nameless_rend`/`nameless_rend_2` hit arcs are `[-55, 35]`/`[55, -35]` (`reach: 1.0`, `by: armL`/
+  `armR`) so the physical left-then-right forehand sweep tracks the hit sphere cleanly; `death` self-hit check is advisory (`clear`).

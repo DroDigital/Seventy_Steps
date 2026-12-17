@@ -86,7 +86,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1,
     { corpse_claw: 'rip', corpse_seize: 'flesh', corpse_batter: 'thud', corpse_batter_2: 'smack', corpse_stone: 'grunt', corpse_scream: 'shriek' },
     { corpse_stone: 'crunch', corpse_scream: 'groan' }),
-  hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75),
+  // (2026-12-17, Phase 14a, its own blows: the dry crocodile snap, heavy double slam, stiff grip, alternating fore-arm clubs, shattered
+  // offering jar and hollow funeral groan; the clay jar rattles in hand first, the groan wells up from a dry throat gurgle)
+  hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75,
+    { mummy_snap: 'snap', mummy_slam: 'boom', mummy_grab: 'flesh', mummy_swipe: 'swipe', mummy_swipe_2: 'smack', mummy_urn: 'splat', mummy_groan: 'groan' },
+    { mummy_urn: 'rattle', mummy_groan: 'gurgle' }),
   kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9),
   // Things of the dark and the burrow
   // (2026-12-02, its own blows: the jaws' snap, the claws' rip, the three of its worrying, a snarl as it bounds, the grunt of the throw and
@@ -117,7 +121,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { gnoph_ice: 'rattle', gnoph_howl: 'growl' }),
   ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8),
   gyaa_yothn: s('beast', 'bellow', 'roar', 'dieBig', 0.6, 0.7),
-  nameless_city_reptile: s('rattle', 'hiss', 'squeal', 'dieBreath', 0.7, 0.8),
+  // (2026-12-17, Phase 14a, its own blows: the low jaw snap, tail whip, corridor rush, 3-beat human-hand rend, sandstone sling and rushing
+  // desert hiss; the sandstone scrapes on floor grit first, the hiss begins in a dry reptilian rattle)
+  nameless_city_reptile: s('rattle', 'hiss', 'squeal', 'dieBreath', 0.7, 0.8,
+    { nameless_snap: 'snap', nameless_tail: 'whip', nameless_rush: 'thud', nameless_rend: 'rip', nameless_rend_2: 'slash', nameless_rend_3: 'crunch', nameless_shard: 'grunt', nameless_hiss: 'hiss' },
+    { nameless_shard: 'stepDirt', nameless_hiss: 'rattle' }),
   venusian_man_lizard: s('hiss', 'rattle', 'frog', 'dieMid', 0.85, 0.95, { projectile: 'spit' }),
   serpent_man: s('rattle', 'hiss', 'hiss', 'dieBreath', 0.9, 1, { bite: 'snap', spit: 'spit' }),
   child_of_yig: s('rattle', 'hiss', 'squeal', 'dieSlime', 1.1, 1.3),
@@ -153,7 +161,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { tentacle_burst: 'slime', grab: 'slime', slam: 'slime', shog_lash: 'slime', shog_lash_2: 'whip', shog_engulf: 'gargle', shog_slam: 'thud', shog_pustules: 'splat', shog_slime: 'spit', shog_pipe: 'penguin' },
     { shog_slime: 'gurgle', shog_pipe: 'wail' }),
   star_spawn: s('bellow', 'dragon', 'roar', 'dieBig', 0.6, 0.75),
-  yithian: s('click', 'whisper', 'bat', 'dieBreath', 0.7, 0.85),
+  // (2026-12-17, Phase 14a, its own blows: projector lightning zap and heavy ray, twin pincer sweeps, scissor clamp, close overload arc and
+  // three-eyed clicking study; the projector shutter clicks first, the mind-probe begins in rapid claw-chatter)
+  yithian: s('click', 'whisper', 'bat', 'dieBreath', 0.7, 0.85,
+    { yith_bolt: 'zap', yith_beam: 'boom', yith_nip: 'rip', yith_nip_2: 'slash', yith_clamp: 'snap', yith_arc: 'crunch', yith_probe: 'whisper' },
+    { yith_bolt: 'click', yith_beam: 'click', yith_probe: 'chatter' }),
   flying_polyp: s(undefined, 'gust', 'slime', 'dieSlime', 0.7, 0.85),
   gug: s('troll', 'bellow', 'roar', 'dieBig', 0.55, 0.65),
   dhole: s('rumble', 'dragon', 'slime', 'dieBig', 0.9, 1, { spit: 'spit', bite: 'roar' }),

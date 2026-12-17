@@ -82,6 +82,9 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
   gnoph_keh: 0.24, // weathered hoar-grey / dirty off-white polar fur: reads hoar-grey rather than bright blue under the moon (2026-12-16, Phase 13a)
   shoggoth: 0.16, // wet obsidian-black iridescent protoplasm & greenish eye-pustules: keeps dark oil sheen by moon without washing purple (2026-12-17, Phase 13b)
+  nameless_city_reptile: 0.26, // ochre-sand scales and decayed cream-and-plum priestly linen: stays warm sand by moon without turning slate-blue (2026-12-17, Phase 14a)
+  hybrid_mummy: 0.25, // tea-stained dirty linen bandages & charcoal crocodile hide: keeps dry desert ochre under moonlight (2026-12-17, Phase 14a)
+  yithian: 0.24, // iridescent cream-olive ribbed cone, crimson trumpets, matte yellow globe: keeps warm organic tones under moonlight (2026-12-17, Phase 14a)
 };
 
 /**
@@ -102,6 +105,9 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
   ...(__DEMO__ ? {} : {
     albino_penguin: null, // "atrophied their eyes to mere useless slits" ("At the Mountains of Madness"): no eyeballs and no glow (2026-12-16, Phase 13a)
     gnoph_keh: null, // deep-set animal eyes under matted polar fur, no eye glow ("Polaris" / "The Horror in the Museum"; 2026-12-16, Phase 13a)
+    nameless_city_reptile: null, // small slit-pupil amber reptile eyes under the horned brow, specular glint only, zero glow ("The Nameless City"; 2026-12-17, Phase 14a)
+    hybrid_mummy: null, // sunken empty pitch-crusted mummy crocodile sockets, zero glow ("Under the Pyramids"; 2026-12-17, Phase 14a)
+    yithian: null, // "three great dark eyes" — glossy obsidian-black irises without emissive glow ("The Shadow out of Time"; 2026-12-17, Phase 14a)
   }),
 };
 

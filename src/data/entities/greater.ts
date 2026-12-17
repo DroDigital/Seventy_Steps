@@ -36,7 +36,8 @@ export const GREATER = tier('greater', [
   {
     id: 'yithian', name: 'Yithian', source: 'The Shadow out of Time', regions: ['pnakotus', 'pale_lattice'], canonLooks: true,
     sprite: { silhouette: 'cone', palette: 'bone', scale: 3.4, eyes: 3 },
-    behavior: { archetype: 'caster', attacks: ['projectile', 'beam', 'sweep'] },
+    model: { asset: 'yithian' },
+    behavior: { archetype: 'caster', attacks: ['yith_bolt', 'yith_beam', 'yith_nip', 'yith_clamp', 'yith_arc', 'yith_probe'] }, // its own blows (2026-12-17, Phase 14a: data/foeMovesGreater.ts)
     stats: st(600, 90, 28, 2.6, 1, 4), drops: { echoes: 600 }, insightOnSight: 0,
   },
   {

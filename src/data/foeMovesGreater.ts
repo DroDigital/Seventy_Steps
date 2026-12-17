@@ -84,4 +84,19 @@ export const GREATER_FOE_MOVES = {
     shog_slime: own('spit', { windup: 44, active: 1, recovery: 36, power: 0.6, poise: 0.3, range: [2.4, 9.5], bolts: { speed: 9.2, radius: 0.32, lob: true }, pool: { radius: 1.35, life: 220, tick: 30, power: 0.18 }, by: 'maw', from: 'gullet' }, 'A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.'),
     shog_pipe: own('roar', { windup: 46, active: 24, recovery: 32, range: [2.4, 9.5], sanity: 0.45, by: 'maw', from: 'gullet' }, 'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.'),
   },
+  // The Yithian ("The Shadow out of Time"; docs/creature_models/yithian.md, decided 2026-12-17, Phase 14a): "enormous, iridescent cones",
+  // "four flexible, cylindrical members", "two of them were enormous claws or nippers", "camera-like weapons which produced tremendous
+  // electrical effects", "irregular yellowish globe... three great dark eyes... four slender grey stalks... eight greenish antennae or
+  // tentacles", "curious clicking sound with their claws". At range `clawR` levels its camera-projector for `'helix'` electrical coils
+  // (`yith_bolt`), heavy rays (`yith_beam`), and the yellowish 3-eyed head-globe's clicking study (`yith_probe`); up close its giant claws
+  // whip twice (`yith_nip`..`_2`), clamp shut (`yith_clamp`), or overload the projector in a tight close arc (`yith_arc`).
+  yithian: {
+    yith_bolt: own('projectile', { windup: 42, active: 1, recovery: 38, power: 0.65, poise: 0.45, range: [3.2, 18], bolts: { speed: 12, radius: 0.28 }, by: 'weapon', from: 'muzzle' }, 'Its right pincer levels a lens box and fires a whistling lightning coil. Hear the shutter click and step off line.'),
+    yith_beam: own('beam', { windup: 54, active: 1, recovery: 40, power: 0.95, poise: 0.85, range: [3.2, 18], shot: 22, by: 'weapon', from: 'muzzle' }, 'Both claws steady the copper projector and loose a blinding electrical ray. Break line before the aperture flashes.'),
+    yith_nip: own('sweep', { windup: 22, active: 6, recovery: 8, power: 0.55, poise: 0.5, range: [0, 3.6], reach: 1.25, radius: 0.45, height: 0.55, arc: [75, -45], lunge: 0.4, follow: 'yith_nip_2', by: 'clawR' }, 'Its right pincer sweeps wide, then its left snaps across after it. Guard the first sweep, and watch the follow-up.'),
+    yith_nip_2: link('sweep', { windup: 16, active: 6, recovery: 26, power: 0.55, poise: 0.55, reach: 1.3, radius: 0.5, height: 0.55, arc: [-70, 60], lunge: 0.4, by: 'clawL' }),
+    yith_clamp: own('seize', { windup: 24, active: 6, recovery: 34, power: 0.65, poise: 0.55, range: [0, 3.5], reach: 1.15, radius: 0.52, height: 0.55, arc: [35, -35], lunge: 0.4, by: 'claws' }, 'Both foot-thick pincer stalks lunge together to scissor your ribs; a firm guard turns them aside.'),
+    yith_arc: own('aoe_ring', { windup: 36, active: 6, recovery: 32, power: 0.75, poise: 0.85, range: [0, 2], reach: 0, radius: 1.95, height: 0.35, arc: [180, -180], tight: true, by: 'weapon' }, 'It hunkers down onto its viscous base and discharges a crackling ring from the projector. Step back past its cone.'),
+    yith_probe: own('gaze', { windup: 42, active: 22, recovery: 32, range: [3.2, 18], sanity: 0.5, by: 'head', from: 'eye' }, 'Its three-eyed yellow globe cranes forward while its claws click at your thoughts. Look away or break sight.'),
+  },
 } as const satisfies OwnTable;

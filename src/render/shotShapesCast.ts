@@ -74,6 +74,27 @@ export const ice = (): THREE.BufferGeometry =>
     rock(0.34, DARK, [0.15, -0.38, -0.25], [1.1, 0.7, 0.9], 23),
   ]);
 
+/** A Nameless City Reptile's sandstone block fragment (Phase 14a): a dressed sandstone corner chipped off a low passage, ochre grit breaking off. */
+export const sandstone = (): THREE.BufferGeometry =>
+  solid([
+    slab(0.95, 0.56, 1.32, BODY, [0, 0, 0], [0.15, -0.25, 0.2]),
+    rock(0.54, PALE, [-0.26, 0.2, 0.28], [1.1, 0.7, 0.9], 29),
+    rock(0.36, DARK, [0.34, -0.18, -0.35], [0.9, 1, 0.9], 31),
+    gem(0.18, HOT, [0.22, 0.28, 0.52], [0.8, 0.8, 1.1], [0.4, 0.2, 0.6]),
+  ]);
+
+/** A Hybrid Mummy's offering jar (Phase 14a): a squat twine-banded clay canopic vessel with a beast-snouted stopper and tomb dust spilling. */
+export const canopic = (): THREE.BufferGeometry => {
+  const profile = [[0.001, -0.82], [0.44, -0.82], [0.68, -0.2], [0.64, 0.35], [0.42, 0.62], [0.5, 0.74], [0.22, 1.02], [0.001, 1.02]].map(([x, y]) => new THREE.Vector2(x, y));
+  return solid([
+    part(new THREE.LatheGeometry(profile, 8), BODY),
+    ring(0.67, 0.055, DARK, [0, 0.08, 0], [Math.PI / 2, 0, 0]),
+    slab(0.16, 0.14, 0.44, PALE, [0, 0.84, 0.26], [0.2, 0, 0]),
+    ball(0.14, HOT, [0.18, 0.1, 0.66]),
+    ball(0.11, DARK, [-0.36, -0.18, 0.52]),
+  ]);
+};
+
 /** A leaf torn from the Necronomicon: curled, ruled with lines of black writing, a sigil burning on it. */
 export const page = (): THREE.BufferGeometry => {
   const sheet = new THREE.PlaneGeometry(1.7, 2.1, 4, 4);

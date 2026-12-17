@@ -287,3 +287,14 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-17, Pnakotus (Phase 14 on paper; docs only — no code or models built): `docs/CREATURE_REVIEWS.md` (§§34–38, questions 1–10) and
   five design sheets `docs/creature_models/{nameless_city_reptile,hybrid_mummy,yithian,flying_polyp,colossus_pyramids}.md` (standard
   trio proposed for Phase 14a; two-asset `flying_polyp` + `flying_polyp_boss` and 14 m `colossus_pyramids` proposed for Phase 14b).
+- 2026-12-17, Pnakotus, part 1 (Phase 14a; `docs/creature_models/{nameless_city_reptile,hybrid_mummy,yithian}.md`):
+  `tools/creatures/creatures/nameless_city_reptile*.py` (Tripo HD on 42 bones, `CADENCE = 2.8`, hinged alligator jaw, 5-fingered forehands,
+  royal desert strips under `CLOTH` & medallions in `_parts`, `'sandstone'` shot in `shotForms.ts` & `render/shotShapesCast.ts`, `_blows`
+  `nameless_*` in `data/foeMovesLesser.ts`), `hybrid_mummy*.py` (Tripo HD gen `a2` on 38 bones, stitched crocodile skull & hinged jaw, 4 frayed
+  linen bandage strips under `CLOTH`, `'canopic'` shot in `shotForms.ts` & `render/shotShapesCast.ts`, `_blows` `mummy_*` in
+  `data/foeMovesLesser.ts`, `'chip'` dismemberment parity via `GORE_FX.chipDrop` in `render/models/modelGore.ts`), and `yithian*.py` (code-built
+  ringed cone with Tripo HD organic relief/colour donor, 57 bones, `PLAN = 'soft'`, 4 basal glide/elastic morphs, 2 giant claws + 4 recessed
+  manifold crimson trumpets + 3-eyed yellow globe / 4 flowers / 8 tendrils + brass/iron camera projector in `_parts`, `_blows` `yith_*` in
+  `data/foeMovesGreater.ts`, `evade` clip); `MODEL_EYES = null` and `MODEL_TONE_SHARE` in `data/creatureFx.ts`, `OWN_BLOWS` in `data/foeBlows.ts`,
+  sounds/tells in `data/creatureSounds.ts`, DE/ES/FR translations in `lang/story/{de,es,fr}/blowsFoes.ts`, baked hurt shapes
+  `src/data/hurt/shapes/{nameless_city_reptile,hybrid_mummy,yithian}.ts`.

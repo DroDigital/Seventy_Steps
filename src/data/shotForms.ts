@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic',
   // shapes of the night
   'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -59,6 +59,8 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   thousand_young: one('ichor'), // the Goat's brood retches a black gout of its ichor, strung out behind (2026-12-08, Phase 11; the retch invented, fitting)
   martense_degenerate: one('loam'), // "the narrow burrow", "Molehills": a clod of its burrow's loam, stones bedded in it (2026-12-08, Phase 11; the throw invented, fitting)
   gnoph_keh: one('ice'), // a jagged shard of glacial ice ripped from the snow-crust and heaved (2026-12-16, Phase 13a; invented, fitting)
+  nameless_city_reptile: one('sandstone'), // a weathered chunk of Nameless City sandstone chipped off a low passage, ochre grit breaking off (2026-12-17, Phase 14a; invented, fitting)
+  hybrid_mummy: one('canopic'), // an ancient clay offering jar from Under the Pyramids ("unmentionable offerings"), bursting into spice-dust (2026-12-17, Phase 14a)
   winged_hybrid: one('carrion'), // the buzzard's retch: carrion thrown up, a black feather stuck in it (2026-12-07, Phase 10; the retch invented, fitting)
   innsmouth_hybrid: one('lantern'), // "lanterns bobbing in the darkness": a ship's lantern, its glass lit, flung (2026-12-07, Phase 9; the throw invented)
   exham_troglodyte: one('cranium'), // the grotto's heaps: a skull "lower than the Piltdown man", jawless, gnawed (2026-12-02)

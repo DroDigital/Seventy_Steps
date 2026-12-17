@@ -144,3 +144,19 @@ Universal License"; no credit is required). The author's painted frames (public/
   3D eye-pustules + concealed `mawThroat`) and 117-bone (12 pseudopods + 24 3D eye-pustules + concealed `mawThroat`) skeletons with
   `SCALES` gradual extrusion/blinking/unforming, smooth Gaussian `pustules` & horizontal `train` morphs, iridescent black-petrol paint,
   animated and hurt-baked in this repository (docs/creature_models/shoggoth.md).
+- `nameless_city_reptile.s7m` (Phase 14a, 2026-12-17): body generated with Tripo AI on the author's account from its sheet's prompt
+  (text to model, task 01a28251-9f56-7b13-83a8-814b904eee98; not rigged by Tripo: its skeleton is this repository's), straightened onto `+z`,
+  domed horned brow lofted inside `0.990 m`, long tail curled smoothly behind hips, six fluttering tattered desert-royal cloth strips + gold/
+  lapis medallions added in code (`CLOTH`), decimated, skinned to its own 42-bone quadruped-with-hands skeleton, toned below bloom with zero
+  glow, animated and hurt-baked in this repository (docs/creature_models/nameless_city_reptile.md).
+- `hybrid_mummy.s7m` (Phase 14a, 2026-12-17): body generated with Tripo AI on the author's account from its sheet's prompt (text to model,
+  gen `a2` task 01a28256-9a79-7e20-9c4d-44630a0b7a56; not rigged by Tripo: its skeleton is this repository's), fitted cleanly to its 38-bone
+  composite mummy skeleton with hinged pitch-stitched crocodile jaw and four two-bone trailing linen bandage strips added in code (`CLOTH`),
+  decimated, painted in weathered tea-stained wraps and dark bitumen sutures with zero glow, animated and hurt-baked in this repository
+  (docs/creature_models/hybrid_mummy.md).
+- `yithian.s7m` (Phase 14a, 2026-12-17): organic cone leather donor generated with Tripo AI on the author's account from its sheet's prompt
+  (text to model, task 01a2825a-b70d-7df6-a506-5d986043350e; unrigged); code-built 10-ft horizontally ridged semi-elastic cone with flared
+  grey viscous base, strictly all four canonical apex members (2 giant clicking claw stalks, 4 recessed manifold dull-crimson trumpets,
+  irregular 3-eyed yellow globe + 4 ash-grey crown flower stalks + 8 sea-green tendrils), and dark iron/brass camera electrical projector held in
+  `clawR`, decimated, skinned to its own 57-bone skeleton with 4 basal/elastic morphs, painted with Tripo's folded organic relief and zero glow,
+  animated and hurt-baked in this repository (docs/creature_models/yithian.md).
