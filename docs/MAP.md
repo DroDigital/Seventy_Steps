@@ -307,3 +307,7 @@ New work adds its line here, not to CLAUDE.md.
   and 20 twin parallel darting `SCALES` tentacles, `stoop`, `MODEL_EYES.colossus_pyramids = null`, `MODEL_TONE_SHARE = 0.25`, `LEG` paw stance in
   `systems/stance.ts`, `RECALIBRATED`, §9 `tight: true` reshapes + `colossus_dunes` `ring: [0, 9]` in `data/bossMovesDream.ts`); baked hurt shapes
   `src/data/hurt/shapes/{flying_polyp,flying_polyp_boss,colossus_pyramids}.ts`. (`yithian_archivist` held for allies last per §15.)
+- 2026-12-17, Phase 15 on paper, K’n-yan and N’kai. [The review](CREATURE_REVIEWS.md#phase-15-decisions) covers
+  §§39–49, the seven standard movesets, the four boss tables and the paired Black Ziggurat measurements.
+  `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi,gyaa_yothn,beast_in_the_cave,child_of_yig,formless_spawn}.md`
+  cover the standard bodies. `docs/creature_models/{yig,tsathoggua,nug,yeb}.md` cover the horrors.

@@ -3160,3 +3160,21 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   §9 `tight: true` reshapes applied in `src/data/bossMovesDream.ts`.
 - `yithian_archivist` remains unbuilt (held for allies last per §15).
 
+### Phase 15 on paper — K’n-yan and N’kai (2026-12-17)
+
+- `REALM_RING` places `kn_yan` after Pnakotus. The seven standard enemies and four horrors have eleven sheets and a
+  [review](CREATURE_REVIEWS.md#phase-15-decisions). Proposed twelve bodies because `serpent_man` changes silhouette,
+  attack height and capsule under `eldritchVariant`. Use the existing asset route and build the coil in code. No new
+  roster entry, generation, game change or approval in this pass.
+- The shipped atlas takes precedence over obsolete prompts where the stories give no body. Keep Nug’s pale vertical
+  maw and Yeb’s narrow, divided silhouette. Recover the Gyaa-yothn’s fur and single small horn from *The Mound*.
+  The Beast’s hands cannot grip. Proposed an elbow pin and a separate contact for each step of the scramble.
+- The seven proposed movesets preserve the sums of physical power. The Child is the second swarm exception.
+  Compiled all 34 boss moves and links. Long limbs sweep from the body. The important discrepancy in Yeb’s chain
+  is between the veil’s minimum choice distance and the following grope’s maximum reach. The bosses can choose both pools
+  beyond the 14 m targeting limit. See §§46–49 for the proposed changes.
+- The [paired test](CREATURE_REVIEWS.md#the-black-ziggurat-as-one-fight) cost 1.79–2.82 healing inventories at
+  the Black Ziggurat. In a separate test arena, making the twins wait through the other’s attack and 48 frames
+  after recovery raised the mean cost from 2.14 to 2.24 lives. Adding a shared break every three attacks lowered it
+  to 1.77. Test the break at the Ziggurat before tuning damage. Keep these figures separate from `BALANCE.md`’s
+  individual fights. The eight choices remain with the author.

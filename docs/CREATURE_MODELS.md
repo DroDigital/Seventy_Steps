@@ -172,6 +172,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **[Phase 15 is on paper](CREATURE_REVIEWS.md#phase-15-decisions)** (2026-12-17). K’n-yan and N’kai follow Pnakotus in journey
+  order. The eleven sheets cover seven standard enemies, both Serpent Man bodies included, and four horrors. The attack
+  tables (§§46–49) include every link, Yig’s summon and a joint review of Nug and Yeb at the Black Ziggurat. Eight decisions
+  are with the author. All eleven still use their existing sprites and moves.
 - **Phase 14b is built, and Phase 14 (Pnakotus adversaries) with it** (2026-12-17; `yithian_archivist` held for allies last per §15):
   - `flying_polyp` (`2.520 m` / `2.44 m` built, `5,000 / 2,498 / 1,150` tris, `73` bones, `256 px` body + `256 px` subdued `formveil` page, `17`
     clips, eyeless/wingless half-polypous core + 5 circular basal suction pads + 8 `SCALES`-extruded tendrils + `unseen` shimmer, `MODEL_EYES = null`,

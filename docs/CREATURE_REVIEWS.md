@@ -3945,3 +3945,298 @@ Short excerpts verified during Phase 14 research on 2026-12-17 across *Wikisourc
 - *"horrible elder race of half-polypous, utterly alien entities"*; *"only partly material—as we understand matter"*; *"their senses did not
   include that of sight"*; *"veiled suggestions of a monstrous plasticity, and of temporary lapses of visibility... control and military use
   of great winds. Singular whistling noises, and colossal footprints made up of five circular toe marks"*.
+
+---
+
+# Phase 15 on paper — K’n-yan and N’kai
+
+[Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-15-decisions) · [Sources](#phase-15-sources)
+
+**Review, 2026-12-17.** After Pnakotus comes `kn_yan` in `REALM_RING`. The realm has eleven hostile roster entries, all still
+sprites, and no resident ally. I propose twelve model files. The Serpent Man needs both a walking man and a coiled serpent.
+The Child of Yig is one swarm even when called by Yig. The two Spawn called in N’kai are instances of the same creature.
+
+## Where the bodies have to work
+
+| Place | Encounters to check |
+|---|---|
+| Open country, density 1.8 | Spawn weights are 3 for the Dweller, 2 each for Serpent Man, Y’m-bhi and Child, 1 each for Gyaa-yothn, Beast and Spawn. The `serpent_file` patrol mixes 2–3 Serpent Men and 1–2 Dwellers. Check ranged turns across the two species. |
+| Places and monuments | Counting-House (Dweller, Y’m-bhi), Altar (Serpent Man, Child), Cave-Beasts’ Den (Beast, Gyaa-yothn), Temple of Tulu and Sealed Gate (Serpent Man, Dweller), Amphitheatre (Y’m-bhi, Gyaa-yothn, Dweller). The Blue-Lit Terrace has no posted foe. |
+| Tsath | Dwellers at the blue gate, guardhouse, market and temple, Y’m-bhi in the guardhouse and market. Serpent Men in the baths and red Yoth, two lurking in the cloister. Gyaa-yothn in the pit and red Yoth. The Beast takes the descending stair and dark way. Test its hands on steps. |
+| N’kai | Tsathoggua in `tsath/nkai`, the wide hall beyond the span. Kit `tsath` has an open roof. Test the tongue across the four stalagmites and the dark Spawn against the floor when darkness begins. |
+| Serpent Mound | Yig alone at local (100,408), radius 20 m, until he calls his brood. See [§46](#46-yig). |
+| Black Ziggurat | Nug and Yeb together at local (408,408), radius 24 m. One fight with separate health thresholds. See [the joint review](#the-black-ziggurat-as-one-fight). |
+
+Sources in `src/data/` include `journey.ts`, `regions.ts`, `sites.ts`, `wanderers.ts`, `poisBeyond.ts`, `monumentsDeep.ts`,
+`dungeonsDeep.ts`, `kits.ts`, `hallLore.ts`, `hallSetsFar.ts`, `arenaHousesEarth.ts` and `entities/{lesser,greater,greatOldOnes}.ts`.
+
+## Reading the sheets
+
+The linked sheets give the words, the actual atlas frames, the rig, parts, motion, field note and proposed moves. Atlas frame numbers
+index `public/creatures/reviewed/index.json` from zero. The order is front, left, back, right at rest, then the second and last
+front attack frames. **m** mirrors the source. Compare at native size. The twins’ early prompt descriptions predate the current
+paint. Names for new parts, moves and shot forms below are proposals. No look, change of power or change to a line is approved here.
+
+- In each sheet **H / R / aim** are the live capsule height, radius and lock height in metres. The separate height used for attacks
+  is `reachOf`, based on the silhouette. `k = max(1, reachOf / 1.9)`. Retain the capsules and aim heights. Measure the parts that
+  can actually be struck on the posed body, including both Serpent Man forms.
+- Start at 5,000 / 2,500 / 1,150 triangles, one 256 px page and ≤128 bones per standard body. Use 14,000 / 6,800 / 3,000,
+  1024 px and ≤256 bones per horror. Count the whole swarm. Keep four weights, nearest filtering, no added eye lights. Use the
+  realm’s light and existing attack colours. For generated bases use unrigged Tripo HD, fitted and keyed here, within §13’s
+  limit. The sheets name the parts better made by hand. No generations or downloads of model assets in this review.
+- Keep the §8 idle, distance-driven gaits, turn, four hurts, stagger, death and the creature’s own attacks. Test the grey body
+  at 5, 10 and 25 m from four sides at 400×225 before detail. Check slide under 2 cm, sink under 1 cm, contact and self-hit on
+  the baked frames. Prove the final silhouette, attacks, cuts, shadow and light in the game per §§12–13. Each killing cut obeys
+  `gore.ts` and the gore setting. Keep attack parts through the fight. No change to a recorded line or to the model switch.
+
+## Standard enemies, §10
+
+Each number in the last column counts physical power once per link, including the opener. It excludes ongoing ticks and sanity.
+An equal sum is a starting point. Verify the actual damage, pack pressure and kill time separately, especially for summoned bodies.
+
+| § | Sheet | Current shared moves | Current → proposed |
+|---|---|---|---:|
+| 39 | [Serpent Man of Valusia](creature_models/serpent_man.md) | spit, bite, projectile | 2.50 → 2.50 |
+| 40 | [K’n-yan Dweller](creature_models/kn_yan_dweller.md) | sweep, teleport, combo | 4.10 → 4.10 |
+| 41 | [Y’m-bhi](creature_models/ym_bhi.md) | slam, grab | 3.00 → 3.00 |
+| 42 | [Gyaa-yothn](creature_models/gyaa_yothn.md) | charge, bite | 2.40 → 2.40 |
+| 43 | [Beast in the Cave](creature_models/beast_in_the_cave.md) | grab, bite, combo | 5.40 → 5.40 |
+| 44 | [Child of Yig](creature_models/child_of_yig.md) | bite | 0.90 → 0.90 |
+| 45 | [Formless Spawn](creature_models/formless_spawn.md) | tentacle_burst, grab, spit | 3.30 → 3.30 |
+
+**How to read the proposed attacks.** The three numbers are wind-up / active / recovery in frames at 60 Hz. A link begins after
+the previous move’s recovery. The table gives the library base, power, the performer and the cue to answer. `mind` multiplies
+the creature’s sanity damage alone. For direct attacks fit the sphere to the named contact, checking every active frame. Start
+the two non-chain close blows and the chain at zero distance with at least two reaching the far bracket’s lower edge. Use both
+far attacks over the full far bracket. Check `attackRange` after scaling in both Serpent Man forms. Retain `foeChoice`’s wall,
+peace, turn and repetition checks. Each distant tell begins audibly on frame zero, gives at least 40 frames, and respects the
+two-second cycle. Keep missiles at or below 13 m/s. Check marks, effects, shot forms, sound sets and the lesson under UNMADE
+in all four languages. The swarm alone repeats one bite. Its damage is once per swarm attack.
+
+## Horror attacks, §9
+
+**How measured.** Use `tools/creatures/export_data.mjs` for `yig tsathoggua nug yeb`, then `attackRange` with
+`reachOf` and the phase weights in `entities/greatOldOnes.ts`. Sources are `bossMovesDeep.ts`, `attacks.ts`,
+`bossPace.ts` and `bossPunish.ts`. W/A/R below are the compiled wind-up, active and recovery frames. The hit or release
+starts at W. **Pick** is the current selection bracket in metres. A dash means a compulsory follow-up. Weights are in
+phase order, zero meaning absent. The attacks retain their weights and jobs. All four use the deep band.
+
+**Contact.** For a direct blow the three numbers after **hit** are centre distance / radius / height in metres.
+**Travel** is separate body movement. Numbers in the verdict column are proposed world-space targets, before adding
+the player’s 0.40 m hurt radius. In `systems/combat.ts` a reach over 2.50 m sweeps a segment from the body to the tip
+each frame in addition to the tip arc. A distant tip can therefore hit someone at the body. The visible limb must
+cover that segment. Keep that threshold in mind when narrowing a blow. `tight` scales distance and radius by √k.
+The pick bracket still scales by k, so edit it separately. The proof after keying must measure each active frame.
+
+**Release.** For a volley the default origin is (left 0, up aim height, ahead R + 0.30) in local metres. Fit the named
+anchor there on the release frame or set `bolts.at` / `reach` and verify the actual launch in `projectiles.ts`.
+`clouds.ts` spreads the banks on the target side. Show breath travelling from the mouth into each bank. A pool uses
+`specials.ts`’s `poolUnder`. Beyond 14 m at release it falls 4 m ahead instead. Both pool moves below can be selected
+past that limit. Keep the existing fallback visible if the target runs out during wind-up.
+
+## 46. Yig
+
+[Body and shots](creature_models/yig.md) · [Child of Yig](creature_models/child_of_yig.md) · phase two below 50% HP
+
+The tale gives two reasons to move, feeding and defending the brood. The low bite and the long launch start from different
+bends of the neck. The outer loop and tail take the two sweeps. The venom, call and cloud should each be readable before
+the jaw opens. Keep the lime fang spiral as a warning.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `yig_fangs` · 2/2 | 33/5/38 · 0–2.84 | hit 2.21/0.71/1.30, +10° to −10°, travel 1.26 | **Keep.** Short S-bend at the skull, `fang` snaps down into guard height. The coils stay loaded. |
+| `yig_strike` · 2/1 | 41/8/41 · 3.95–8.68 | hit 1.74/0.87/1.30, +15° to −15°, travel 6.28 | **Re-stage.** Compress the whole neck during the wait. Let the moving `jaw` lead, with the tail feeding through behind it. The travel already closes the gap. |
+| `yig_venom` · 1/1 | 30/1/38 · 3.16–14.21 | One lob at 11 m/s, pool radius 1.88 for 240 frames | **Re-stage.** Lift the lip, squeeze both cheeks and spit a single `viper` from `mouth` at 1.80 up and 1.80 ahead. Venom is a serpent trait. The trajectory is the game’s. |
+| `yig_coils` · 1/0 | 33/6/6 · 0–3.79 | hit 2.05/0.79/1.30, +120° to −60°, travel 1.01 | **Re-stage.** The raised outer `coil` sweeps right to left, with the head held clear. The whole body need not spin. |
+| `yig_coils_2` · link | 18/6/8 · — | hit 2.05/0.79/1.30, −120° to +60°, travel 0.75 | **Keep.** The free `tail` comes back along the vacated path. Start loading it during the first sweep. |
+| `yig_coils_3` · link | 26/5/43 · — | hit 2.53/0.79/1.20, travel 2.76 | **Keep.** Drop the neck into the gap as the `fang` comes down the centre. Leave the low head exposed for recovery. |
+| `summon` · 0/1 | 40/1/38 · 6.32–47.37 | Calls one `child_of_yig` subject to summon limits | **Re-stage.** Lift the `rattle` and open the coil at the ground. The children answer the tail. No projectile or extra phase-entry summon. |
+| `yig_slither` · 0/1 | 44/18/43 · 6.32–15.79 | hit 1.89/1.26/0.90, travel 11.31 | **Keep.** The broad lower `coil` travels low in a straight line. The head folds back so the front of the body is the ram. |
+| `yig_rattle` · 0/1 | 42/1/50 · 0–25.26 | Two banks, radius 3.27, drift 1.2 m/s, 270 frames | **Re-stage.** Dry tail warning, then two fine jets of venom from `mouth` on either side of the tongue. Show the fork before the banks rise 3.46 m out. |
+
+## 47. Tsathoggua
+
+[Body and shots](creature_models/tsathoggua.md) · [Formless Spawn](creature_models/formless_spawn.md) · thresholds 50% and 20%
+
+One wet, quick organ in a very slow body. The belly carries the quick fall, the chin the long fall, the limbs the wave.
+At 50% the script attempts to summon two Spawn immediately. It has no `summon` attack. Retain the darkness at both
+thresholds. Preserve the bubble signature and show the pull throughout the gulp.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `tsath_tongue` · 2/1/2 | 33/5/38 · 0–3.41 | hit 4.17/0.66/1.30, +10° to −10° | **Reshape.** The toad’s `tongueTip` flicks straight out from a small gape. Keep the narrow shaft, extend pick to 4.65 m so it can use the tip at distance. |
+| `tsath_belly` · 1/0/2 | 40/5/44 · 0–4.55 | hit 2.65/3.03/1.30 | **Reshape.** Plant both palms, flop `belly` between them. Bring the radius to 1.75 m at 2.65 m reach, pick 0–4.40 m. Leave space beside the forefeet. |
+| `tsath_slime` · 1/2/0 | 34/1/38 · 3.79–17.05 | One lob at 9 m/s, pool radius 2.20 for 300 frames | **Keep.** One cheek fills, then the `jaw` tips up. Release the black `eyeglob` from `mouth` at 2.16 up and 2.46 ahead. |
+| `tsath_miasma` · 1/1/0 | 46/1/50 · 0–30.32 | Three banks, radius 3.24, drift 0.7 m/s, 270 frames | **Re-stage.** Both cheeks swell. A long exhalation from `mouth` fans into the central and side banks 4.10 m out. Distinguish it from the one-cheek lob. |
+| `tsath_slumber` · 1/1/1 | 70/6/52 · 0–5.31 | hit 3.03/2.27/1.30 | **Keep.** Haunches raise the entire trunk slowly, then `chin` and breast land together. The largest impact has the longest recovery. |
+| `tsath_ooze` · 0/2/0 | 33/1/38 · 3.79–17.05 | Pool radius 2.75, ticks every 24 for 300 frames | **Reshape.** `belly` presses a line of slime along the floor to its mark. Cap pick at 14 m. Trace the actual pool centre at release. |
+| `tsath_yawn` · 0/0/1 | 40/20/38 · 0–22.74 | 12 sanity over the window | **Keep.** Lids droop as the `jaw` opens to its fullest. The low note comes from `throat` for all 20 frames. No pull. |
+| `tsath_wave` · 0/0/1 | 36/1/45 · 0–20.84 | Ring speed 8.26 m/s, width 1.65, reach 19.27 | **Re-stage.** Both `forefeet` slap together and send one ring through the ground. Keep the belly aloft to separate it from the flop. |
+| `tsath_gulp` · 0/0/1 | 26/54/1 · 5.68–20.84 | Pull 3.4 m/s within 18.95 m | **Reshape.** A round, pursed `mouth` sucks inward as the cheeks hollow. Cap pick at 18.95 m. Keep the burst boundary visible from the start. |
+| `tsath_gulp_burst` · link | 16/6/48 · — | hit 0/5.51/1.08 | **Re-stage.** `jaw` shuts and the throat rebounds. Show the radial pressure front from the body. The jaw alone cannot reach around behind it. |
+
+## 48. Nug
+
+[Body and shots](creature_models/nug.md) · [Combined encounter](#the-black-ziggurat-as-one-fight) · phase two below 50% HP
+
+The two forelimbs can visibly take different weights. Give the first blow to the short side, the long one to the side
+that steps through. The maw closes vertically. Use the existing pink swarm mark for the distant boils. All anatomy here
+and in §49 follows the reviewed frames under the December 7 amendment. The tale describes the worshippers’ reaction.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `nug_maw` · 2/0 | 36/5/38 · 0–4.64 | hit 3.87/1.81/1.30, +10° to −10°, travel 0.96 | **Reshape.** Fold the front legs and pitch `maw` forward. Target reach 2.85, radius 1.15, pick 0–4.60. Preserve the slow closure. |
+| `nug_pound` · 2/2 | 35/5/18 · 0–6.19 | hit 3.61/2.06/1.30 | **Reshape.** Lift `fistL` above its own shoulder and strike down in front of the left foot. Target 2.80/1.10, pick 0–4.25. Expose the other arm in the hold. |
+| `nug_pound_2` · link | 28/5/44 · — | hit 5.16/2.32/1.30 | **Reshape.** Roll the shoulder through behind `fistR`. Target 3.65/1.30 so the second is still heavier and longer. Leave a path past the bent elbow. |
+| `nug_drone` · 1/1 | 30/30/38 · 0–30.95 | 9.6 sanity over the window | **Keep.** A narrow opening, with `throat` pulsing inside it. The note swells continuously as the feelers rise. No bite motion. |
+| `nug_rumble` · 1/0 | 30/1/45 · 0–28.37 | Ring speed 13.65 m/s, width 1.45, reach 22.48 | **Reshape.** Drop the `rump` between the rear feet, launching the fast thin ring. Cap pick at 22.48 m. Keep speed and thickness. |
+| `nug_roll` · 0/1 | 47/20/43 · 10.32–25.79 | hit 3.09/2.84/1.30, travel 11.24 | **Reshape.** Tuck the feelers, cover the maw and lead with `shoulderR`. Target 2.60/1.65, pick 8–15.4. The present travel plus reach and radius is only 17.17 m. |
+| `nug_burst` · 0/1 | 38/6/41 · 0–9.03 | hit 0/8.25/1.30 | **Reshape.** Compress both flanks, then open the side folds in a radial pressure burst. Use `tight` with radius 3.2 to give 5.14 m, pick 0–5.14. Mark the new edge throughout. |
+| `nug_boils` · 0/1 | 32/1/48 · 0–41.26 | Seven spots, radius 2.25, within 9.64 m of prey, delay 48 then every 7 frames | **Re-stage.** `back` knots swell in succession. A fountain of pale flecks draws the eye to the marks. The first is under the target. Preserve the 48-frame warning. |
+
+## 49. Yeb
+
+[Body and shots](creature_models/yeb.md) · [Combined encounter](#the-black-ziggurat-as-one-fight) · phase two below 50% HP
+
+The limbs carry the two arcs. The opening between the plates provides one point of origin for both volleys.
+The current phase-one veil starts **at least 10.32 m** away under normal selection. Its forced follow-up reaches
+only **8.51 m** before the player’s radius. Both moves are stationary. A player standing still even at that minimum
+is outside the follow-up. Solve this at the choice of distance and keep time to roll after the lights go out.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `yeb_tendrils` · 2/2 | 36/12/40 · 0–9.03 | hit 5.67/1.81/1.30, +180° to −180° | **Reshape.** Plant the rear supports. Unwind `lashR` round the body with `lashL` trailing the same path. One contact sweeps the full circle. Target 4.00/0.85, pick 0–4.85. |
+| `yeb_ichor` · 2/1 | 34/1/38 · 5.16–23.21 | Two lobs over 16° at 9 m/s, pool radius 1.77 for 240 frames | **Keep.** `cleft` opens high, then snaps shut from below. Both gouts leave `lip` at 2.94 up and 1.98 ahead. Keep the two arcs separate. |
+| `yeb_veil` · 1/0 | 30/1/30 · 10.32–77.37 | Darkness, then `yeb_grope` | **Reshape.** Fold the plates over the eye, showing the raised arm before the dark. Pick 3–5.80 m. The 30-frame hold and the next tell remain. |
+| `yeb_grope` · link | 35/12/38 · — | hit 6.71/1.81/1.30, +90° to −90° | **Reshape.** `lashL` fans only across the front. Target 4.80/1.00. Sound the search on its wind-up and preserve a visible hand trace for the roll. |
+| `yeb_flames` · 1/1 | 40/1/54 · 0–36.11 | Five spokes of two, radius 2.17, delays 48/55, fire for 210 frames | **Re-stage.** Four supports and the low `cleft` touch down as the five lines open. The first points at the target. Centres lie 5.21 and 19.35 m from Yeb before wall clipping. Preserve the dark lanes. |
+| `yeb_bog` · 0/1 | 35/1/38 · 5.16–23.21 | Pool radius 3.85, ticks every 30 for 240 frames | **Reshape.** Drive `lashR` into the ground. Show the stain surfacing at the release mark. Cap pick at 14 m. Draw the fallback if the target has left. |
+| `yeb_embers` · 0/1 | 46/1/52 · 10.32–41.26 | Six lobs over 100° at 8 m/s, pool radius 1.77 for 150 frames | **Re-stage.** Spread the plates fully. Raise both tips in a V and eject the broad fan from the same `lip`. Keep the hand-shaped shot and all six landing cues. |
+
+## The Black Ziggurat as one fight
+
+**Measure the pair before increasing either twin’s damage.** In six runs at the actual site the existing pair cost the
+bot **1.79–2.82 lives**, averaging **2.20**. Both fell in every run because this bot cannot die. A life here is 432 HP
+plus ten 40% doses, or 2,160 damage. These are measurements of the existing sprites’ fight at `aa7f498e`, before
+any of the changes proposed above. They do not predict a human player’s win rate.
+
+| Starting offset | Target first | Black Ziggurat · seconds | Damage | Lives | Test arena · lives |
+|---:|---|---:|---:|---:|---:|
+| 8 m | Nug | 182.07 | 4,370 | 2.02 | 2.25 |
+| 8 m | Yeb | 216.95 | 4,327 | 2.00 | 1.85 |
+| 10 m | Nug | 198.72 | 4,911 | 2.27 | 2.74 |
+| 10 m | Yeb | 186.17 | 4,902 | 2.27 | 1.88 |
+| 12 m | Nug | 241.18 | 6,092 | 2.82 | 2.32 |
+| 12 m | Yeb | 161.60 | 3,868 | 1.79 | 1.83 |
+
+**Reproduction.** Follow the two setups in `tests/seaBosses.test.ts` using the twins. For the site use a fresh
+`createWorldGame`, teleport to the arena centre (408,2456) plus the offset along +z facing −z, step once and take
+`boss:nug` and `boss:yeb` from `overworld.alive`. For the control use `createGame({ creature: 'nug' })` with Nug at
+(−4,0), Yeb at (+4,0), both in a 24 m arena centred at (0,0), and the player at (0,offset). Engage both immediately
+with zero cooldown. Use `driveBot` for up to 300 s per living target in the same game, in the order shown, with the
+standing’s 17/8/16 build, cane +5, skill 0.55, smart and mind on, default seed. Sum frames and damage across both
+calls. This is the unlimited-health damage tally. Re-entering `driveBot` starts a new bot decision sequence for
+the second target. The bot concentrates on one opponent at a time and may miss a cue from behind.
+
+**Where to look first.** `seaPartnerBusy` only coordinates Dagon and Hydra. The twins can start together. The
+stagger protection in `escape.ts` prevents a true combo, but a second attack can still cover the first recovery.
+The late boils, ground fire and darkness can overlap an entire roll or heal. At the Ziggurat, test both health
+threshold orders, both kill orders and the fog edge where `strikes.ts` clips the outer spoke marks. The eclipse
+banner identifies Nug’s side, stars and mist Yeb’s (`src/world/places/nug.ts`).
+
+**What waiting changed.** I repeated the six control fights twice with temporary changes in `seaBosses.ts`,
+keeping the twins’ individual pauses. First make them recognise one another in `seaPartnerBusy` alone. This makes
+the waiting twin yield space during the attack and wait 48 frames after recovery. Then also count both twins’
+blows in `seaStruck`, so they share the sea pair’s 150-frame break after every three attacks. Leave `seaGod`
+unchanged in both trials. These results are for **the test arena only**.
+
+| Timing | Mean seconds | Mean lives | Range in lives | Runs below the original damage for that start and order |
+|---|---:|---:|---:|---:|
+| Current | 210 | 2.14 | 1.83–2.74 | — |
+| Wait for the partner | 264 | 2.24 | 1.94–2.54 | 1 of 6 |
+| Wait and share a break | 238 | 1.77 | 1.18–2.05 | 4 of 6 |
+
+Waiting alone prolonged the fight. The shared break helped most when targeting Nug first. Every run still cost
+more than a full healing inventory. **Next trial.** Measure the new geometry alone at the Ziggurat, then with the
+shared break. Check whether a dose or a counterattack actually fits between the last ground effect and the next
+blow. Keep both darkness hooks and all marks visible. Release the survivor immediately to its own cadence. Separate
+the cues by sound and shape, with Nug’s heavy impact and pink rising flecks against Yeb’s hiss and blue hand traces.
+Compare both orders again when the individual pauses go away.
+
+## What to check when built
+
+| Boss | Current solo seconds | Current solo lives | Floor on joining `RECALIBRATED` |
+|---|---:|---:|---:|
+| Yig | 82.18 | 0.417 | 0.472 |
+| Tsathoggua | 107.48 | 0.569 | 0.476 |
+| Nug | 82.79 | 0.462 | 0.480 |
+| Yeb | 76.32 | 0.432 | 0.467 |
+
+These are separate `botFight` runs from 7, 10 and 13 m at the standing, as in `tests/balance.test.ts`. They reproduce
+the rounded `BALANCE.md` rows. The last column applies that test’s rank formula to the current 47 entries. None
+of these four yet belongs to `RECALIBRATED`. Joining it removes the current deep-band pause of 180 frames after
+four choices. Measure again then, including both summons and the pair. For the twins consider a combined budget with
+supplementary solo checks as for the sea pair. Keep the 38-frame minimum final recovery, wind-up floors, `BOSS.blowMost`
+and the escape after stagger. Run `BALANCE_WRITE=1 npm run audit` after changes, including the bot and enclosure
+checks, alongside `npm run check`, `npm run check:demo`, the model checks and §13 proof.
+
+At build time give each attack its `by` part, its `from` anchor where applicable and a measured worst gap in the
+volume overlay. Paint the revised edges for both display modes. The first eligible borrowings by summed phase weight
+are `yig_fangs`, `tsath_tongue`, `nug_pound` with its return and `yeb_tendrils`. Check their jobs on Nyarlathotep’s
+own body in his review. `signatures/nyarlathotep.ts` excludes the summon and the crushing `tsath_slumber`.
+
+**Paper checks.** Matched the twelve forms to the reviewed atlas and the game export. Checked the 34 boss rows
+against the compiled windows, hit spheres, travel, selection brackets and phase weights. Checked the 40 proposed
+standard moves including links in a temporary harness against the library and existing attacks with the rounded
+shape comparison in `tests/bossMovesets.test.ts`, `leastFoeWindup`, the original power sums and two choices at
+0.05 m intervals except for the swarm. These are design checks. No mesh, strike alignment, joint motion, lighting,
+performance, sound or feel in play has been accepted.
+
+## Phase 15 decisions
+
+I recommend the following for the build. The eleven sheets and the 34 rows above are proposals. **Nine keeps, eleven
+re-stagings, fourteen reshapes, no replacements or cuts.** That includes the shared summon and every compulsory link.
+No existing boss lesson under UNMADE needs rewriting with these proposals. Keep the existing sounds, deaths, arrival
+beats and phase thresholds. Each new standard attack needs its own lesson, as described in the sheets.
+
+1. **Split the Serpent Man’s bodies.** Keep the lean biped and the hooded coil as separate assets under one roster
+   entry and one moveset. Fit the coil in code so the second form needs no extra generation budget. A recolour alone
+   cannot move the contact points from the walking frame to the coiled one.
+2. **Keep the Dweller’s short sword and disappearance.** The vanishing step ends a sequence of cuts. It leaves a
+   recoverable pause at the destination. The alternative is to keep it as an independent reposition, which needs a
+   separate choice rule for a step that deals no damage.
+3. **Use the headed worker, the furred load animal and the open-handed Beast.** Save the particular amputations of
+   Zamacona’s sentry for that individual. Give the Gyaa-yothn one small central horn and a black pelt. The Beast
+   pins with its elbow. Review the proposed Gyaa-yothn and Spawn field notes when the bodies are visible.
+4. **Adopt the seven standard movesets at current power.** Keep the second swarm exception. Use one Child model
+   in both encounters and a temporary, four-lobed surface for the Spawn. Test orders of attacks and
+   actual damage before considering any power increase.
+5. **Keep Yig coiled.** Show the human element in his brow, cheeks and bearing. A human torso would put his jaw and
+   centre of mass higher. Retain all nine rows including the call. Check the slide and both sweeps at the wall.
+6. **Keep Tsathoggua’s paired lids and soft, furred back.** Adopt the narrower flop and the tongue, pool and suction
+   bracket changes. Show three distinct preparations for the slime, miasma and yawn. The two Spawn appear at the
+   phase change only.
+7. **Build the twins to today’s frames and balance them together.** Test the shorter pounds, roll and burst, the
+   ring’s bracket, and both of Yeb’s arcs, veil and pool changes. Test a shared pause for healing and a counterattack
+   with both alive. Check the pair before raising either member’s damage on the strength of a solo result.
+8. **Work in four groups.** 15a — Serpent Man in both forms, Dweller and Y’m-bhi. 15b — Gyaa-yothn, Beast, Child and
+   Spawn. 15c — Yig and Tsathoggua with their summons. 15d — Nug and Yeb together. That keeps the standard enemies
+   first and both summons ready before their bosses. It leaves each group small enough for its own in-game proof.
+
+## Phase 15 sources
+
+Read in the H. P. Lovecraft Archive on 2026-12-17. The short quotations on the sheets come from these texts.
+The game’s look, powers and deaths are identified separately. The visible designs inferred where the text is silent
+are listed under “Invented, fitting” on each sheet.
+
+- H. P. Lovecraft, [The Haunter of the Dark](https://www.hplovecraft.com/writings/texts/fiction/hd.aspx), the succession
+  of owners of the Shining Trapezohedron (§39).
+- Zealia Bishop and H. P. Lovecraft, [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx), the
+  sentinel, the meeting and road to Tsath, the beasts and workers, the descent into N’kai and the temples (§§40–42, 45–49).
+- H. P. Lovecraft, [The Beast in the Cave](https://www.hplovecraft.com/writings/texts/fiction/bc.aspx), the approaching
+  footfalls and the guide’s light (§43).
+- Zealia Bishop and H. P. Lovecraft, [The Curse of Yig](https://www.hplovecraft.com/writings/texts/fiction/cy.aspx),
+  the physician’s account of the father, the brood and the floor by the fire (§§44, 46).
+- H. P. Lovecraft, [The Whisperer in Darkness](https://www.hplovecraft.com/writings/texts/fiction/wid.aspx), the account
+  of N’kai (§47). Hazel Heald and H. P. Lovecraft, [Out of the Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx),
+  T’yog’s proposed allies (§§46, 48–49).
