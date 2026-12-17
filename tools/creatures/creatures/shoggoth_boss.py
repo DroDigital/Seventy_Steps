@@ -1,14 +1,15 @@
 """
 Elder Shoggoth model (`public/creatures/models/shoggoth_boss.s7m`, 6.30 m tall, 3.24 m radius, 14000/6800/3000 tris,
-1024 px page, 92 bones <= 256 cap, colossal footless soft horror with 12 stowed/erupting pseudopods).
+1024 px page, 117 bones <= 256 cap, colossal footless soft horror with unbroken resting front, 24 rigged 3D
+eye-pustules, concealed `mawThroat`, and 12 gradually extruding pseudopods via `SCALES`).
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import tripo
 from rig import Skeleton
+import tripo
 
 import shoggoth_boss_body as bd
 import shoggoth_kit as sk_kit
@@ -22,23 +23,6 @@ PAGE = 1024
 OWN_MATTER = True
 SKINS = ['base']
 VIEW = (8.8, (0.0, 3.1, 0.0))
-
-CORE_BONES = {
-    'core': ('root', (0.0, 1.9, 0.0), (0.0, 4.1, 0.0)),
-    'belly': ('core', (0.0, 0.5, 0.0), (0.0, 2.2, 0.0)),
-    'chest': ('core', (0.0, 3.6, 0.0), (0.0, 5.0, 0.0)),
-    'crown': ('chest', (0.0, 5.0, 0.0), (0.0, 6.2, 0.0)),
-    'crestL': ('chest', (0.65, 4.2, 0.25), (1.45, 4.8, 0.45)),
-    'crestR': ('chest', (-0.65, 4.2, 0.25), (-1.45, 4.8, 0.45)),
-    'flankFL': ('core', (0.85, 2.5, 1.15), (2.05, 2.6, 1.65)),
-    'flankFR': ('core', (-0.85, 2.5, 1.15), (-2.05, 2.6, 1.65)),
-    'flankL': ('core', (1.05, 2.4, -0.15), (2.35, 2.4, -0.15)),
-    'flankR': ('core', (-1.05, 2.4, -0.15), (-2.35, 2.4, -0.15)),
-    'skirtF': ('belly', (0.0, 0.7, 1.0), (0.0, 0.25, 2.8)),
-    'skirtB': ('belly', (0.0, 0.7, -1.0), (0.0, 0.25, -2.8)),
-    'skirtL': ('belly', (1.0, 0.7, 0.0), (2.8, 0.25, 0.0)),
-    'skirtR': ('belly', (-1.0, 0.7, 0.0), (-2.8, 0.25, 0.0)),
-}
 
 
 class ElderShoggothRig(tripo.Fitted):
@@ -58,15 +42,12 @@ class ElderShoggothRig(tripo.Fitted):
 def skeleton() -> Skeleton:
     sk = Skeleton()
     sk.bone('root', None, (0.0, 0.0, 0.0))
-    for name, (parent, a, b) in CORE_BONES.items():
+    for name, (parent, a, b) in bd.CORE_BONES.items():
         sk.bone(name, parent, a, b)
-    mx, my, mz = bd.maw_center()
-    sk.bone('mawBase', 'core', (mx, my, mz * 0.68), (mx, my, mz), kin=('belly', 'skirtF', 'flankFL', 'flankFR'))
-    sk.bone('mawLipU', 'mawBase', (mx, my + 0.56, mz * 0.85), (mx, my + 0.82, mz * 0.96), kin=('chest', 'core'))
-    sk.bone('mawLipD', 'mawBase', (mx, my - 0.56, mz * 0.85), (mx, my - 0.82, mz * 0.96), kin=('belly', 'skirtF'))
-    sk.bone('mawLipL', 'mawBase', (mx + 0.56, my, mz * 0.85), (mx + 0.82, my, mz * 0.96), kin=('flankFL', 'flankL'))
-    sk.bone('mawLipR', 'mawBase', (mx - 0.56, my, mz * 0.85), (mx - 0.82, my, mz * 0.96), kin=('flankFR', 'flankR'))
-    sk_kit.add_pods_to_skeleton(sk, bd.POD_SPECS)
+    sk_kit.add_maw_eyes_pods_to_skeleton(
+        sk, bd.maw_center(), HEIGHT, bd.MAW_R, bd.EYE_SPECS, bd.POD_SPECS, bd.CORE_BONES,
+        flank_names=('flankFL', 'flankFR')
+    )
     sk.__class__ = ElderShoggothRig
     return sk
 
@@ -75,7 +56,7 @@ def body():
     return bd.body()
 
 
-_EXTRAS, _CAPS = bd.pod_meshes()
+_EXTRAS, _POD_CAPS, _SMALL_CAPS = bd.extra_meshes()
 EXTRA_TRIS = sum(len(pc['tris']) for pc in _EXTRAS)
 
 
@@ -85,10 +66,11 @@ def extras(sk, body_p, body_t):
 
 def clay():
     sk = skeleton()
-    c = tripo.clay(sk, bd.whole(), skip=tuple(bd.POD_BONES) + tuple(bd.MAW_BONES[1:]))
+    skip = tuple(bd.POD_BONES) + tuple(bd.EYE_BONES) + tuple(bd.MAW_BONES[1:])
+    c = tripo.clay(sk, bd.whole(), skip=skip)
     mx, my, mz = bd.maw_center()
     c.cone('mawBase', np.array([mx, my, mz * 0.68]), np.array([mx, my, mz]), 0.65, 0.58)
-    for b, a, bpt, r in _CAPS:
+    for b, a, bpt, r in _POD_CAPS + _SMALL_CAPS:
         c.cone(b, np.asarray(a, float), np.asarray(bpt, float), r, r)
     return c
 
@@ -118,21 +100,29 @@ LOOSES = {}
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
 
 PARTS = {
-    'mass': list(CORE_BONES),
+    'mass': list(bd.CORE_BONES),
     'maw': list(bd.MAW_BONES),
+    'eyes': list(bd.EYE_BONES),
     **{sp['part']: list(sp['bones']) for sp in bd.POD_SPECS},
 }
 
 SOFT_PARTS = bd.POD_PARTS
-HIDES = {'stowed': (bd.POD_PARTS, 'mass')}
+DENSITY = {b: 1.4 for b in bd.EYE_BONES}
+SCALES = bd.POD_BONES + bd.EYE_BONES + ['mawThroat']
 SEVER = {}
 CHAINS = []
 
-MORPHS = sk_kit.make_morphs(HEIGHT, bd.maw_center(), bd.MAW_R, bd.POD_SPECS, extra_train=True)
+MORPHS, _EVAL_MORPH_PT = sk_kit.make_morphs(
+    HEIGHT, bd.maw_center(), bd.MAW_R, bd.POD_SPECS, bd.EYE_SPECS, extra_train=True
+)
+_TRACK_CACHE = {}
 
 
 def solve(sk, ch):
-    return sk_kit.solve_shoggoth(sk, ch, bd.POD_SPECS)
+    return sk_kit.solve_shoggoth(
+        sk, ch, bd.POD_SPECS, bd.EYE_SPECS, _EVAL_MORPH_PT, bd.maw_center(),
+        HEIGHT, bd.BONE_RADII, bd.MAW_R, cache=_TRACK_CACHE
+    )
 
 
 def clips(sk):

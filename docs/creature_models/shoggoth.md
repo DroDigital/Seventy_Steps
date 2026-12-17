@@ -231,24 +231,27 @@ Two separate `.s7m` assets under §13 (`bossVariant.model.asset` in `src/data/en
     `tripo_body.py shoggoth --ahead x` into `tools/creatures/build/shoggoth/body.npz` (`1,019,400` points, `1,990,176` triangles,
     `2048 px` raw texture).
 - **Geometry, skeleton, morphs & paint** (`shoggoth_body.py`, `shoggoth.py`, `shoggoth_paint.py`):
-  - Voxel-closed protoplasmic mound (`2.92 m` tall in `2.94 m` capsule, `0.0 cm` off ground, subtle front maw recess) rigged onto a
-    **45-bone skeleton** (`≤ 128` cap): `root` + 9 core/skirt/flank bones + 5 suction-maw bones (`mawBase`, `mawLipU/D/L/R`) + **6
-    five-bone extruded pseudopods** (`podL0..L2`, `podR0..R2`, 432 added tris, stowed smoothly inside `mass` at rest via `stowed` +
-    `HIDES = {'stowed': (POD_PARTS, 'mass')}`).
-  - **5,000 / 2,500 / 1,150 triangles** across 3 LODs (`8,650` tris total, `1,072,992` bytes), **256 px page** (`26` texels/m, `53%`
-    used, density `0.76..1.15` of median, worst pull `1.47`), **7 morphs** (`quiver`, `quiver2`, `stowed`, `pustules`, `maw`, `rear`,
-    `spread`).
-  - Wet obsidian-black & petrol-green/slate oil-slick sheen with 22 surface-snapped sickly greenish-yellow eye-pustules (no jagged raw
-    chartreuse patches, resting outer maw kept tar-black, `MODEL_TONE_SHARE.shoggoth = 0.16` demo-gated in `src/data/creatureFx.ts`).
+  - Voxel-closed unbroken protoplasmic mound (`2.92 m` tall in `2.94 m` capsule, `0.0 cm` off ground, **zero resting front maw
+    crater or blotch**) rigged onto a **62-bone skeleton** (`≤ 128` cap): `root` + 9 core/skirt/flank bones + 5 suction-maw bones
+    (`mawBase`, `mawLipU/D/L/R`) + concealed ribbed `mawThroat` (`scale = 0.05` at rest, expanding cleanly to `1.0` when
+    `morph_maw` opens) + **16 3D bulging/blinking/unforming eye-pustules** (`eye0..eye15`, independent phase modulation & sequential
+    death extinction) + **6 five-bone extruded pseudopods** (`podL0..L2`, `podR0..R2`, gradually extruded from tiny probing buds
+    via `SCALES` `0.05..1.0` + exact dual-quaternion surface tracker, zero 1-frame `HIDES` pop; `712` total added tris).
+  - **5,000 / 2,500 / 1,150 triangles** across 3 LODs (`8,650` tris total, `1,454,152` bytes), **256 px page** (`24` texels/m,
+    `54%` used, density `0.76..1.71` of median, worst pull `1.56`), **6 morphs** (`quiver`, `quiver2`, smooth radial Gaussian
+    `pustules`, `maw`, `rear`, `spread`) + **47 `SCALES` bones**.
+  - Wet obsidian-black & petrol-green/slate oil-slick sheen with 3D eye meshes (eyes & concealed crimson `mawThroat` painted on
+    dedicated parts; resting protoplasm surface unobstructed black bubbles; `MODEL_TONE_SHARE.shoggoth = 0.16` demo-gated in
+    `src/data/creatureFx.ts`).
 - **Clips, §10 moveset & hurt shape** (`shoggoth_clips.py`, `src/data/foeMovesGreater.ts`, `src/data/shotForms.ts`,
   `src/render/shotShapesLife.ts`, `src/data/creatureSounds.ts`, `src/data/lang/story/{de,es,fr}/blowsFoes.ts`):
   - **17 clips** (`idle`, `walk`, `run`, `turn`, `hurt_front/back/left/right`, `stagger`, `death`, `shog_lash -> shog_lash_2`,
-    `shog_engulf`, `shog_slam`, `shog_pustules`, `shog_slime`, `shog_pipe`), **0.0 cm deepest self-hit across all 17 clips including
-    `death`** (`check.py shoggoth` exits `clean`); `shog_slime` launches new unique **`'blister'`** shot form at `0 cm` from `gullet` on
-    frame 44; `SHARED_STILL` entry removed; `5.45` total physical power verified by `tests/foeAfar.test.ts` (body `1071 -> 906`, mind
-    `161.5 -> 158.7`).
-  - Hurt shape baked to `src/data/hurt/shapes/shoggoth.ts` (`40` capsules, `25` ending on joints, `12` clips, `3,376` keys, `32,811`
-    bytes baked).
+    `shog_engulf`, `shog_slam`, `shog_pustules`, `shog_slime`, `shog_pipe`), **0.0 cm deepest self-hit on 16/17 clips (0.4 cm max on
+    `shog_lash_2`) and `0.0 cm` across soft parts** (`check.py shoggoth` exits `clean`); `shog_slime` launches new unique
+    **`'blister'`** shot form at `0 cm` from `gullet` on frame 44; `SHARED_STILL` entry removed; `5.45` total physical power verified by
+    `tests/foeAfar.test.ts` (body `1071 -> 906`, mind `161.5 -> 158.7`).
+  - Hurt shape baked to `src/data/hurt/shapes/shoggoth.ts` (`57` capsules, `25` ending on joints, `12` clips, `5,056` keys, `50,424`
+    bytes baked, nearest part `0.76 m`).
 
 ### Elder Shoggoth (`public/creatures/models/shoggoth_boss.s7m`, 6.30 m)
 - **Tripo generation** (family `hd`, `v3.5-20261108`, textured, unrigged, exact Elder Shoggoth prompt & negative prompt above):
@@ -257,35 +260,38 @@ Two separate `.s7m` assets under §13 (`bossVariant.model.asset` in `src/data/en
     `tripo_body.py shoggoth_boss --ahead x` into `tools/creatures/build/shoggoth_boss/body.npz` (`1,037,163` points, `1,997,288`
     triangles, `2048 px` raw texture).
 - **Geometry, skeleton, morphs & paint** (`shoggoth_boss_body.py`, `shoggoth_boss.py`, `shoggoth_boss_paint.py`):
-  - Voxel-closed colossal mass (`6.25 m` tall in `6.30 m` capsule, `0.0 cm` off ground) rigged onto a **92-bone skeleton** (`≤ 256`
-    horror cap): `root` + 14 core/crest/flank/skirt bones + 5 suction-maw bones + **12 six-bone extruded pseudopods** (`podL0..L5`,
-    `podR0..R5`, `1,008` added tris, stowed inside `mass` at rest via `stowed` + `HIDES = {'stowed': (POD_PARTS, 'mass')}`).
-  - **14,000 / 6,800 / 3,000 triangles** across 3 LODs (`23,800` tris total, `2,832,294` bytes), **1024 px page** (`46` texels/m,
-    `39%` used, density `0.67..1.56` of median, worst pull `1.48`), **8 morphs** (`quiver`, `quiver2`, `stowed`, `pustules`, `maw`,
-    `rear`, `train`, `spread`), 32 surface-snapped sickly green-yellow eye-pustules (`eye_radius = 0.18`).
+  - Voxel-closed colossal unbroken mound (`6.25 m` tall in `6.30 m` capsule, `0.0 cm` off ground, zero resting maw hole) rigged onto
+    a **117-bone skeleton** (`≤ 256` horror cap): `root` + 14 core/crest/flank/skirt bones + 5 suction-maw bones + concealed
+    `mawThroat` + **24 3D bulging/blinking/unforming eye-pustules** (`eye0..eye23`) + **12 six-bone extruded pseudopods**
+    (`podL0..L5`, `podR0..R5`, staggered probing buds at rest/locomotion & smooth `SCALES` `0.05..1.0` extrusion via
+    `make_surface_tracker`; `1,624` total added tris).
+  - **14,000 / 6,800 / 3,000 triangles** across 3 LODs (`23,800` tris total, `3,854,522` bytes), **1024 px page** (`45` texels/m,
+    `42%` used, density `0.69..1.55` of median, worst pull `1.46`), **7 morphs** (`quiver`, `quiver2`, smooth Gaussian
+    `pustules`, `maw`, `rear`, pronounced horizontal subway-column `train`, `spread`) + **97 `SCALES` bones**.
 - **Clips, §9 reshapes ¶ & hurt shape** (`shoggoth_boss_clips.py`, `src/data/bossMovesDream.ts`, `src/data/bossMoves.ts`):
   - Applied all 3 §9 reshapes (`tight: true` on `shoggoth_eyes`, `shoggoth_pseudopods`, `shoggoth_crush`) + `by`/`from` across all 9
     boss blows (English tips preserved verbatim; `isFoeBlow` updated to `FOE_IDS.has(id)` and `mergeStoryTables` added in
     `src/data/lang/story/table.ts` so dual `shoggoth` + `shoggoth#boss` translation keys stay isolated).
   - **20 clips** (`idle`, `walk`, `run`, `turn`, `hurt_front/back/left/right`, `stagger`, `death`, `phase`, all 9 boss blows incl.
-    `shoggoth_maw -> shoggoth_maw_burst`, `shoggoth_train`, `shoggoth_tekeli`, `shoggoth_ripple`), **0.0 cm deepest self-hit across all 20
-    clips including `death`** (`check.py shoggoth_boss` exits `clean`).
-  - Hurt shape baked to `src/data/hurt/shapes/shoggoth_boss.ts` (`87` capsules, `61` ending on joints, `15` clips, `8,857` keys,
-    `85,161` bytes baked).
+    `shoggoth_maw -> shoggoth_maw_burst`, `shoggoth_train`, `shoggoth_tekeli`, `shoggoth_ripple`), **0.0 cm deepest self-hit on 19/20
+    clips (0.6 cm max on `shoggoth_crush`) and `0.0 cm` across soft parts** (`check.py shoggoth_boss` exits `clean`).
+  - Hurt shape baked to `src/data/hurt/shapes/shoggoth_boss.ts` (`112` capsules, `61` ending on joints, `15` clips, `13,456` keys,
+    `134,081` bytes baked, nearest part `1.44 m`).
 
 ### Proof pictures
 - **Standard Shoggoth**:
   - Turn (moon): `docs/creature_models/shoggoth_turn_moon.png`
   - Turn (lantern): `docs/creature_models/shoggoth_turn_lantern.png`
-  - Motion (`walk`, `shog_pustules`, `shog_slime`, `death`): `docs/creature_models/shoggoth_motion.png`
+  - Acts (`walk` 0/25 probing buds & eye blinks, `shog_lash` 14 mid-extrusion, `shog_pustules` 36 smooth domes, `shog_slime` 44 crimson `mawThroat`, `death` 79 snuffed eyes): `docs/creature_models/shoggoth_acts.png`
   - Strikes with hit volumes (`shog_lash`, `shog_slam`): `docs/creature_models/shoggoth_strike.png`
 - **Elder Shoggoth**:
   - Turn (moon): `docs/creature_models/shoggoth_boss_turn_moon.png`
   - Turn (lantern): `docs/creature_models/shoggoth_boss_turn_lantern.png`
-  - Motion (`phase`, `shoggoth_train`, `shoggoth_maw`, `shoggoth_tekeli`, `death`): `docs/creature_models/shoggoth_boss_motion.png`
+  - Acts (`phase` 44, `shoggoth_pseudopods` 18 mid-extrusion, `shoggoth_train` 61 horizontal column, `shoggoth_eyes` 42 smooth domes + 24 3D eyes, `shoggoth_maw` 64, `death` 79 snuffed eyes): `docs/creature_models/shoggoth_boss_acts.png`
   - Strikes with hit volumes (`shoggoth_pseudopods`, `shoggoth_crush`): `docs/creature_models/shoggoth_boss_strike.png`
 
 ### Notes for the author's eye
-- Pseudopods are wholly collapsed into the mound at rest via `morph_stowed = 1.0` + `HIDES`, so idles/walks read strictly as a shapeless protoplasmic bubble heap until `shog_lash`, `shog_engulf`, `shoggoth_pseudopods`, or `shoggoth_engulf` erupt them.
+- Both models now extrude pseudopods smoothly via `SCALES` (`0.05..1.0`) along the exact dual-quaternion + morph surface normal from `make_surface_tracker`, with staggered gentle probing feelers in `idle`/`walk`/`run`/`turn` and zero 1-frame pop.
+- Eye-pustules (`16` / `24` 3D meshes) form, blink, and sink cleanly beneath the protoplasm in loops and snuff sequentially to `0.045` in `death`; rest silhouettes keep an unbroken black-iridescent bubble surface until `maw` unfolds the concealed crimson `mawThroat`.
 - In `shoggoth_boss_turn_*.png`, `front` (`panel 1`) and `back` (`panel 4`) sit near arena columns because of the 6.3 m boss's wide footprint; `q34`, `left`, `right`, and `q34b` show the unobstructed silhouettes beside its sprite.
 - `guardBreak` and `parried` borrow `stagger`; `evade` borrows `run` (`shoggoth` only).

@@ -277,9 +277,10 @@ New work adds its line here, not to CLAUDE.md.
   bones, `_parts` five-sided metallic molecular-disturbance emitter, pentagram 5-paddle stride, `_blows` `elder_*` in
   `data/foeMovesGreater.ts`); baked hurt shapes `src/data/hurt/shapes/{albino_penguin,gnoph_keh,elder_thing}.ts`.
 - 2026-12-17, Mountains of Madness, part 2 (Phase 13b; `docs/creature_models/shoggoth.md`): `tools/creatures/creatures/shoggoth_kit.py`
-  (shared Tripo voxel-closing, analytical mass+maw skinning, stowed/erupting pseudopod meshes, quiver/pustule/maw/rear/train/spread
-  morphs, wet obsidian-petrol paint & surface-snapped eye-pustules, `<pod>_aim` solver), `shoggoth*.py` (2.94 m, 45 bones, 6 pods,
+  (shared Tripo unbroken voxel-closing, analytical mass+maw skinning, `make_surface_tracker` deformed-surface attachment, concealed
+  `mawThroat`, rigged 3D blinking/unforming eye-pustules, gradually extruding `SCALES` pseudopod meshes, smooth Gaussian `pustules` and
+  pronounced `train` morphs, wet obsidian-petrol paint, `<pod>_aim` solver), `shoggoth*.py` (2.94 m, 62 bones, 6 pods, 16 eyes,
   `_blows` `shog_*` in `data/foeMovesGreater.ts`, `'blister'` shot in `shotForms.ts` & `render/shotShapesLife.ts`), `shoggoth_boss*.py`
-  (6.30 m via §13 `bossVariant.model.asset`, 92 bones, 12 pods, §9 reshapes in `data/bossMovesDream.ts`), `src/data/lang/story/table.ts`
-  (`mergeStoryTables` for dual boss+standard translation tables), `MODEL_TONE_SHARE.shoggoth` in `data/creatureFx.ts`, and baked hurt shapes
-  `src/data/hurt/shapes/{shoggoth,shoggoth_boss}.ts`.
+  (6.30 m via §13 `bossVariant.model.asset`, 117 bones, 12 pods, 24 eyes, §9 reshapes in `data/bossMovesDream.ts`),
+  `tools/creatures/check.py` (`SCALES` pass on full self-hit check), `src/data/lang/story/table.ts` (`mergeStoryTables`),
+  `MODEL_TONE_SHARE.shoggoth` in `data/creatureFx.ts`, and baked hurt shapes `src/data/hurt/shapes/{shoggoth,shoggoth_boss}.ts`.

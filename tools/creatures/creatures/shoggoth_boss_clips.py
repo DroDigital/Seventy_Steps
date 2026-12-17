@@ -1,6 +1,7 @@
 """
 Elder Shoggoth (`shoggoth_boss`, 6.30 m colossus) clips matching `tools/creatures/build/game.json['shoggoth_boss']`.
-Includes all carried clips, `phase`, all 9 boss attacks (`shoggoth_maw` -> `shoggoth_maw_burst`), and `morph_train`.
+Unbroken resting front, 24 blinking/unforming 3D eye-pustules, concealed `mawThroat`, dramatic horizontal `train`,
+and 12 gradually extruding pseudopods via `SCALES`.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import numpy as np
 
 from keykit import Clip
 import shoggoth_boss_body as bd
+import shoggoth_kit as sk_kit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['shoggoth_boss']['moves']
@@ -29,13 +31,13 @@ def base_carried():
         'mawBase': np.zeros(3), 'mawBase_at': np.zeros(3),
         'mawLipU': np.zeros(3), 'mawLipD': np.zeros(3), 'mawLipL': np.zeros(3), 'mawLipR': np.zeros(3),
         'morph_quiver': np.zeros(1), 'morph_quiver2': np.zeros(1),
-        'morph_stowed': np.ones(1), 'morph_pustules': np.zeros(1),
-        'morph_maw': np.zeros(1), 'morph_rear': np.zeros(1),
-        'morph_train': np.zeros(1), 'morph_spread': np.zeros(1),
+        'morph_pustules': np.zeros(1), 'morph_maw': np.zeros(1),
+        'morph_rear': np.zeros(1), 'morph_train': np.zeros(1), 'morph_spread': np.zeros(1),
     }
     for sp in bd.POD_SPECS:
         b[f"{sp['part']}_aim"] = sp['joints'][-1].copy()
         b[f"{sp['part']}_bow"] = np.array([0.20, 0.10 if 'L' in sp['part'] else -0.10])
+        b[f"{sp['part']}_ext"] = np.array([0.05])
     return b
 
 
@@ -56,6 +58,47 @@ def churn(period: int, amp: float = 1.0, ends: int = 0):
     return layer
 
 
+def _loop_eyes(period: int, amp: float = 1.0):
+    def eye_fn(k, esp, f, ch):
+        w = sin(tau * f / period + esp['phase'] * tau)
+        return 0.62 + 0.56 * w * amp
+    return eye_fn
+
+
+def _oneshot_eyes(total_frames: int, boost: float = 0.0):
+    def eye_fn(k, esp, f, ch):
+        fade = sin(pi * f / max(total_frames, 1)) ** 2
+        pus = float(np.clip(np.asarray(ch.get('morph_pustules', 0.0)).ravel()[0], 0.0, 1.5))
+        blink = 0.22 * sin(tau * f / max(total_frames, 1) + esp['phase'] * tau)
+        return 0.72 + (boost + 0.62 * pus + blink) * fade
+    return eye_fn
+
+
+def _death_eyes(total_frames: int):
+    def eye_fn(k, esp, f, ch):
+        if f < 16:
+            return 0.72 + 0.44 * sin(pi * f / 32.0)
+        t0 = 16.0 + esp['phase'] * 26.0
+        t1 = t0 + 22.0
+        if f <= t0:
+            return 1.10
+        if f >= t1:
+            return 0.045
+        u = float(sk_kit.smooth01((f - t0) / (t1 - t0)))
+        return 1.10 * (1.0 - u) + 0.045 * u
+    return eye_fn
+
+
+def _probing_buds(period: int, peak: float = 0.14):
+    def layer(f, ch):
+        for i, sp in enumerate(bd.POD_SPECS):
+            if peak <= 0.15 and i % 4 != 0:
+                continue  # keep 9 of 12 pods compacted at `0.05` in idle while 3 feelers gently probe
+            u = 0.5 + 0.5 * sin(tau * f / period + i * tau / len(bd.POD_SPECS))
+            ch[f"{sp['part']}_ext"] = np.array([0.05 + (peak - 0.05) * (u ** 2)])
+    return layer
+
+
 def sphere_centre(m, f):
     h = m['hit']
     a, z = h['window']
@@ -65,8 +108,6 @@ def sphere_centre(m, f):
 
 
 def _pod_target(sp, centre):
-    """Non-intersecting pod targets by azimuthal quadrant: right pods strike right->front, left pods strike
-    front->left, rear/mid pods flare outward cleanly in their own vertical/azimuthal lanes."""
     pname = sp['part']
     idx = int(pname[-1])
     sgn = 1.0 if 'L' in pname else -1.0
@@ -86,8 +127,7 @@ def _pod_target(sp, centre):
 
 
 def _pseudo_pod_target(sp, centre):
-    """Wide horizontal sweep targets for `shoggoth_pseudopods`, keeping `pod*0` high-forward and `pod*3` back-lateral
-    so adjacent pods stay cleanly separated throughout emergence, strike, and stow."""
+    """Wide horizontal sweep targets for `shoggoth_pseudopods`, keeping `pod*0` high-forward and `pod*3` back-lateral."""
     pname = sp['part']
     idx = int(pname[-1])
     if idx == 3:
@@ -104,36 +144,43 @@ def _pseudo_pod_target(sp, centre):
     return tg
 
 
+def _key_exts(clip, f: int, value: float, rear_scale: float = 1.0):
+    for sp in bd.POD_SPECS:
+        idx = int(sp['part'][-1])
+        v = value * (rear_scale if idx >= 3 else 1.0)
+        clip.key(f, **{f"{sp['part']}_ext": np.array([max(v, 0.05)])})
+
+
 def clips(sk):
     b = base_carried()
     out = []
 
     # 1. Idle (240f)
-    idle = Clip('idle', 240, loop=True, base=b).layer(churn(240, 0.90))
+    idle = Clip('idle', 240, loop=True, base=b).layer(churn(240, 0.90)).layer(_probing_buds(240, 0.14))
     idle.layer(lambda f, ch: ch.add('core_at', (0.0, 0.07 * sin(tau * f / 240), 0.0)))
     idle.layer(lambda f, ch: ch.add('core', (1.6 * sin(tau * f / 240), 2.2 * sin(tau * f / 240 + 0.6), 1.4 * cos(tau * f / 240))))
-    out.append(idle)
+    out.append(idle.layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_loop_eyes(240))))
 
-    # 2. Walk (72f, tunnel-filling heave stride = 3.2 m)
-    walk = Clip('walk', 72, loop=True, stride=3.2, base=b).layer(churn(72, 1.0))
+    # 2. Walk (72f)
+    walk = Clip('walk', 72, loop=True, stride=3.2, base=b).layer(churn(72, 1.0)).layer(_probing_buds(72, 0.19))
     walk.layer(lambda f, ch: ch.add('core', (7.5 + 3.0 * sin(tau * f / 72), 4.0 * sin(tau * f / 72 + 0.4), 3.0 * cos(tau * f / 72))))
     walk.layer(lambda f, ch: ch.add('core_at', (0.10 * sin(tau * f / 72), -0.10 + 0.10 * abs(sin(tau * f / 72)), 0.18 * sin(tau * f / 72))))
     walk.layer(lambda f, ch: ch.add('morph_spread', 0.16 + 0.08 * sin(tau * f / 72)))
-    out.append(walk)
+    out.append(walk.layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_loop_eyes(72))))
 
-    # 3. Run (48f, surging advance = 4.6 m)
-    run = Clip('run', 48, loop=True, stride=4.6, base=b).layer(churn(48, 1.15))
+    # 3. Run (48f)
+    run = Clip('run', 48, loop=True, stride=4.6, base=b).layer(churn(48, 1.15)).layer(_probing_buds(48, 0.22))
     run.layer(lambda f, ch: ch.add('core', (13.0 + 4.0 * sin(tau * f / 48), 5.5 * sin(tau * f / 48), 4.5 * cos(tau * f / 48))))
     run.layer(lambda f, ch: ch.add('core_at', (0.14 * sin(tau * f / 48), -0.18 + 0.14 * abs(sin(tau * f / 48)), 0.28 * cos(tau * f / 48))))
     run.layer(lambda f, ch: ch.add('morph_spread', 0.24 + 0.10 * cos(tau * f / 48)))
-    run.layer(lambda f, ch: ch.add('morph_train', 0.20 + 0.10 * sin(tau * f / 48)))
-    out.append(run)
+    run.layer(lambda f, ch: ch.add('morph_train', 0.22 + 0.10 * sin(tau * f / 48)))
+    out.append(run.layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_loop_eyes(48))))
 
-    # 4. Turn (72f, stride = 1.0 rad)
-    turn = Clip('turn', 72, loop=True, stride=1.0, base=b).layer(churn(72, 0.95))
+    # 4. Turn (72f)
+    turn = Clip('turn', 72, loop=True, stride=1.0, base=b).layer(churn(72, 0.95)).layer(_probing_buds(72, 0.18))
     turn.layer(lambda f, ch: ch.add('core', (3.0, 8.0 * sin(tau * f / 72), -3.0 * cos(tau * f / 72))))
     turn.layer(lambda f, ch: ch.add('skirtF', (0.0, 7.0 * sin(tau * f / 72 + 0.5), 0.0)))
-    out.append(turn)
+    out.append(turn.layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_loop_eyes(72))))
 
     # 5. Four directional hurts (20f)
     for side, tilt, disp in (
@@ -147,7 +194,7 @@ def clips(sk):
         hc.key(6, core=tilt, core_at=disp, morph_spread=[0.30], morph_quiver=[0.95])
         hc.key(13, core=np.asarray(tilt) * -0.25, core_at=np.asarray(disp) * -0.2, morph_quiver=[-0.75], morph_spread=[0.12])
         hc.key(20, **b)
-        out.append(hc)
+        out.append(hc.layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(20))))
 
     # 6. Stagger (34f)
     sf = GAME['stagger']['frames']
@@ -157,19 +204,19 @@ def clips(sk):
     stag.key(17, core=(5.0, -7.0, -4.0), core_at=(0.0, -0.18, 0.12), morph_quiver=[-0.9], morph_maw=[0.75])
     stag.key(26, core=(-3.0, 3.0, 2.0), morph_quiver=[0.5], morph_spread=[0.18])
     stag.key(sf, **b)
-    out.append(stag)
+    out.append(stag.layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(sf))))
 
-    # 7. Death (80f — colossus dissolves downward across the cavern floor)
+    # 7. Death (80f — eyes flare & snuff sequentially below spreading obsidian puddle)
     df = GAME['death']['frames']
     dead = Clip('death', df, base=b)
     dead.key(0, **b)
-    dead.key(12, core=(-10.0, 6.0, -4.0), core_at=(0.0, 0.18, -0.10), morph_pustules=[0.95], morph_maw=[1.0], morph_quiver=[1.0])
+    dead.key(12, core=(-10.0, 6.0, -4.0), core_at=(0.0, 0.18, -0.10), morph_pustules=[0.85], morph_maw=[0.9], morph_quiver=[1.0])
     dead.key(34, core=(14.0, -8.0, 6.0), core_at=(0.0, -0.52, 0.25), morph_spread=[0.55], morph_quiver=[-1.0])
-    dead.key(58, core=(20.0, -3.0, 8.0), core_at=(0.0, -0.82, 0.35), morph_spread=[0.92], morph_pustules=[0.2])
-    dead.key(df, core=(22.0, -3.0, 8.0), core_at=(0.0, -0.88, 0.35), morph_spread=[1.0], morph_maw=[0.4], morph_quiver=[0.0])
-    out.append(dead)
+    dead.key(58, core=(20.0, -3.0, 8.0), core_at=(0.0, -0.82, 0.35), morph_spread=[0.92], morph_pustules=[0.1], morph_maw=[0.0])
+    dead.key(df, core=(22.0, -3.0, 8.0), core_at=(0.0, -0.88, 0.35), morph_spread=[1.0], morph_maw=[0.0], morph_quiver=[0.0])
+    out.append(dead.layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_death_eyes(df))))
 
-    # 8. Phase transition (90f — rears cavernous maw open, eye-pustules flare violently)
+    # 8. Phase transition (90f)
     ph = Clip('phase', 90, base=b)
     ph.key(0, **b)
     ph.key(20, core=(-16.0, 0.0, 0.0), chest=(-12.0, 0.0, 0.0), core_at=(0.0, 0.45, -0.25),
@@ -180,57 +227,74 @@ def clips(sk):
     ph.key(66, core=(12.0, -6.0, 0.0), chest=(8.0, 0.0, 0.0), core_at=(0.0, -0.22, 0.32),
            morph_rear=[0.2], morph_spread=[0.45], morph_pustules=[0.6])
     ph.key(90, **b)
-    out.append(ph.layer(churn(90, 0.7, 90)))
+    out.append(ph.layer(churn(90, 0.7, 90)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(90, boost=0.28))))
 
-    # 9. shoggoth_pseudopods (92f — all 12 pseudopods erupt and sweep [100, -100] at 5.1 m)
+    # 9. shoggoth_pseudopods (92f — gradual extrusion of all 12 pseudopods sweeping [100, -100])
     mpd = GAME['shoggoth_pseudopods']
     fpd, (apd, zpd) = mpd['frames'], mpd['hit']['window']
     cpd = Clip('shoggoth_pseudopods', fpd, base=b).mark(hit0=apd, hit1=zpd)
     cpd.key(0, **b)
-    cpd.key(18, core=(-8.0, -14.0, 0.0), morph_stowed=[0.62], morph_rear=[0.35], morph_pustules=[0.4])
-    cpd.key(21, morph_stowed=[0.55])
-    cpd.key(22, morph_stowed=[0.0])
-    for f in (22, 30, apd, (apd + zpd) // 2, zpd, zpd + 10):
+    cpd.key(10, core=(-5.0, -10.0, 0.0), morph_rear=[0.22], morph_pustules=[0.25],
+            **{f"{sp['part']}_aim": _pseudo_pod_target(sp, sphere_centre(mpd, apd)) for sp in bd.POD_SPECS})
+    _key_exts(cpd, 10, 0.24)
+    cpd.key(18, core=(-8.0, -14.0, 0.0), morph_rear=[0.35], morph_pustules=[0.40],
+            **{f"{sp['part']}_aim": _pseudo_pod_target(sp, sphere_centre(mpd, apd)) for sp in bd.POD_SPECS})
+    _key_exts(cpd, 18, 0.58)
+    cpd.key(28, core=(-6.0, -15.0, 0.0), morph_rear=[0.25],
+            **{f"{sp['part']}_aim": _pseudo_pod_target(sp, sphere_centre(mpd, apd)) for sp in bd.POD_SPECS})
+    _key_exts(cpd, 28, 0.90)
+
+    for f in (32, apd, (apd + zpd) // 2, zpd, zpd + 10):
         u = np.clip((f - apd) / max(zpd - apd, 1), 0.0, 1.0)
         c_ref = sphere_centre(mpd, np.clip(f, apd, zpd))
-        if f < apd:
-            c_ref = sphere_centre(mpd, apd) * 0.75 + np.array([-0.8, 0.6, 0.3])
-        elif f > zpd:
+        if f > zpd:
             c_ref = sphere_centre(mpd, zpd) * 0.90 + np.array([0.4, 0.3, 0.2])
-        cpd.key(f, core=(10.0 if f >= apd else -6.0, -16.0 + 34.0 * u, 0.0),
-                core_at=(0.0, -0.15 if f >= apd else 0.12, 0.28 if f >= apd else -0.15),
-                morph_stowed=[0.0], morph_spread=[0.25 if f >= apd else 0.0], morph_pustules=[0.5])
+        cpd.key(f, core=(10.0 if f >= apd else -4.0, -16.0 + 34.0 * u, 0.0),
+                core_at=(0.0, -0.15 if f >= apd else 0.08, 0.28 if f >= apd else -0.10),
+                morph_spread=[0.25 if f >= apd else 0.0], morph_pustules=[0.5])
+        _key_exts(cpd, f, 1.0)
         for sp in bd.POD_SPECS:
             cpd.key(f, **{f"{sp['part']}_aim": _pseudo_pod_target(sp, c_ref)})
-    cpd.key(zpd + 13, morph_stowed=[0.0],
-            **{f"{sp['part']}_aim": _pseudo_pod_target(sp, sphere_centre(mpd, zpd) * 0.90 + np.array([0.4, 0.3, 0.2])) for sp in bd.POD_SPECS})
-    cpd.key(zpd + 14, morph_stowed=[0.55])
-    cpd.key(fpd, **b)
-    out.append(cpd.layer(churn(fpd, 0.45, fpd)))
 
-    # 10. shoggoth_engulf (92f — front pseudopods dart forward and scoop into cavernous maw)
+    end_tgs = {sp['part']: _pseudo_pod_target(sp, sphere_centre(mpd, zpd) * 0.90 + np.array([0.4, 0.3, 0.2])) for sp in bd.POD_SPECS}
+    cpd.key(zpd + 18, core=(6.0, 8.0, 0.0), **{f'{p}_aim': v for p, v in end_tgs.items()})
+    _key_exts(cpd, zpd + 18, 0.65)
+    cpd.key(zpd + 28, **{f'{p}_aim': v for p, v in end_tgs.items()})
+    _key_exts(cpd, zpd + 28, 0.24)
+    cpd.key(fpd, **b)
+    out.append(cpd.layer(churn(fpd, 0.45, fpd)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(fpd))))
+
+    # 10. shoggoth_engulf (92f — gradual front pseudopod extrusion & deep maw gape)
     me = GAME['shoggoth_engulf']
     fe, (ae, ze) = me['frames'], me['hit']['window']
     ce = Clip('shoggoth_engulf', fe, base=b).mark(hit0=ae, hit1=ze)
     ce.key(0, **b)
-    ce.key(20, core=(-10.0, 0.0, 0.0), morph_stowed=[0.62], morph_maw=[0.7])
-    ce.key(21, morph_stowed=[0.55])
-    ce.key(22, morph_stowed=[0.0])
-    for f in (22, 32, ae, (ae + ze) // 2, ze, ze + 12):
+    ce.key(12, core=(-7.0, 0.0, 0.0), morph_maw=[0.45],
+           **{f"{sp['part']}_aim": _pod_target(sp, sphere_centre(me, ae)) for sp in bd.POD_SPECS})
+    _key_exts(ce, 12, 0.24, rear_scale=0.35)
+    ce.key(24, core=(-10.0, 0.0, 0.0), morph_maw=[0.85],
+           **{f"{sp['part']}_aim": _pod_target(sp, sphere_centre(me, ae)) for sp in bd.POD_SPECS})
+    _key_exts(ce, 24, 0.68, rear_scale=0.40)
+
+    for f in (34, ae, (ae + ze) // 2, ze, ze + 10):
         c_ref = sphere_centre(me, np.clip(f, ae, ze))
-        ce.key(f, core=(12.0 if f >= ae else -6.0, 0.0, 0.0),
-               core_at=(0.0, -0.14 if f >= ae else 0.10, 0.32 if f >= ae else -0.12),
-               morph_maw=[1.0 if f <= ze + 8 else 0.4], morph_stowed=[0.0],
+        ce.key(f, core=(12.0 if f >= ae else -4.0, 0.0, 0.0),
+               core_at=(0.0, -0.14 if f >= ae else 0.08, 0.32 if f >= ae else -0.10),
+               morph_maw=[1.0 if f <= ze + 8 else 0.4],
                mawLipU=(-28.0, 0.0, 0.0), mawLipD=(28.0, 0.0, 0.0), mawLipL=(0.0, -26.0, 0.0), mawLipR=(0.0, 26.0, 0.0))
+        _key_exts(ce, f, 1.0, rear_scale=0.45)
         for sp in bd.POD_SPECS:
             ce.key(f, **{f"{sp['part']}_aim": _pod_target(sp, c_ref)})
-    ce.key(ze + 13, morph_stowed=[0.0],
-           **{f"{sp['part']}_aim": _pod_target(sp, sphere_centre(me, ze)) for sp in bd.POD_SPECS})
-    ce.key(ze + 14, morph_stowed=[0.55])
-    ce.key(fe, **b)
-    out.append(ce.layer(churn(fe, 0.45, fe)))
 
-    # 11. shoggoth_crush (93f — towering rear + forward crash onto 4.37 m reach, 3.0 m radius)
+    end_e = {sp['part']: _pod_target(sp, sphere_centre(me, ze)) for sp in bd.POD_SPECS}
+    ce.key(ze + 20, core=(6.0, 0.0, 0.0), morph_maw=[0.35], **{f'{p}_aim': v for p, v in end_e.items()})
+    _key_exts(ce, ze + 20, 0.52, rear_scale=0.35)
+    ce.key(ze + 34, **{f'{p}_aim': v for p, v in end_e.items()})
+    _key_exts(ce, ze + 34, 0.16, rear_scale=0.35)
+    ce.key(fe, **b)
+    out.append(ce.layer(churn(fe, 0.45, fe)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(fe))))
+
+    # 11. shoggoth_crush (93f)
     mc = GAME['shoggoth_crush']
     fc, (ac, zc) = mc['frames'], mc['hit']['window']
     cc = Clip('shoggoth_crush', fc, base=b).mark(hit0=ac, hit1=zc)
@@ -241,9 +305,9 @@ def clips(sk):
     cc.key(zc, core=(34.0, 0.0, 0.0), chest=(16.0, 0.0, 0.0), core_at=(0.0, -0.50, 0.96), morph_spread=[0.80])
     cc.key(zc + 16, core=(14.0, 0.0, 0.0), core_at=(0.0, -0.18, 0.32), morph_spread=[0.30])
     cc.key(fc, **b)
-    out.append(cc.layer(churn(fc, 0.45, fc)))
+    out.append(cc.layer(churn(fc, 0.45, fc)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(fc))))
 
-    # 12. shoggoth_eyes (89f — swarms of temporary eyes & mouths bubble violently out all round)
+    # 12. shoggoth_eyes (89f — smooth blister domes & 24 3D eyes flare outward)
     mey = GAME['shoggoth_eyes']
     fey, (aey, zey) = mey['frames'], mey['hit']['window']
     cey = Clip('shoggoth_eyes', fey, base=b).mark(hit0=aey, hit1=zey)
@@ -253,7 +317,7 @@ def clips(sk):
     cey.key(zey, core=(4.0, 0.0, 0.0), core_at=(0.0, 0.14, 0.0), morph_pustules=[0.85], morph_spread=[0.50])
     cey.key(zey + 14, morph_pustules=[0.25], morph_spread=[0.18])
     cey.key(fey, **b)
-    out.append(cey.layer(churn(fey, 0.55, fey)))
+    out.append(cey.layer(churn(fey, 0.55, fey)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(fey, boost=0.28))))
 
     # 13-14. shoggoth_maw (77f) -> shoggoth_maw_burst (69f)
     mmw, mmb = GAME['shoggoth_maw'], GAME['shoggoth_maw_burst']
@@ -269,31 +333,33 @@ def clips(sk):
 
     end_mw = cmw.at(fmw)
     cmb = Clip('shoggoth_maw_burst', fmb, base=b).mark(hit0=amb, hit1=zmb)
-    cmb.key(0, core=end_mw['core'], core_at=end_mw['core_at'], morph_maw=end_mw['morph_maw'], morph_pustules=end_mw['morph_pustules'],
-            mawBase_at=end_mw['mawBase_at'], mawLipU=end_mw['mawLipU'], mawLipD=end_mw['mawLipD'], mawLipL=end_mw['mawLipL'], mawLipR=end_mw['mawLipR'])
+    cmb.key(0, **{k: end_mw[k] for k in b})
     cmb.key(8, core=(22.0, 0.0, 0.0), core_at=(0.0, -0.24, 0.40), morph_maw=[0.2], morph_pustules=[1.0],
             mawLipU=(10.0, 0.0, 0.0), mawLipD=(-10.0, 0.0, 0.0))
     cmb.key(amb, core=(-8.0, 0.0, 0.0), core_at=(0.0, 0.10, 0.10), morph_spread=[0.75], morph_pustules=[1.0], morph_quiver=[1.0])
     cmb.key(zmb, core=(-4.0, 0.0, 0.0), core_at=(0.0, -0.15, 0.15), morph_spread=[0.80], morph_pustules=[0.8])
     cmb.key(zmb + 18, core=(4.0, 0.0, 0.0), morph_spread=[0.30], morph_pustules=[0.3])
     cmb.key(fmb, **b)
-    out.extend([cmw.layer(churn(fmw, 0.45, fmw)), cmb.layer(churn(fmb, 0.55, fmb))])
+    out.extend([
+        cmw.layer(churn(fmw, 0.45, fmw)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(fmw))),
+        cmb.layer(churn(fmb, 0.55, fmb)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(fmb))),
+    ])
 
-    # 15. shoggoth_train (119f — tunnel-filling subway-train charge)
+    # 15. shoggoth_train (119f — dramatic horizontal barreling plastic "subway train" column)
     mtr = GAME['shoggoth_train']
     ftr, (atr, ztr) = mtr['frames'], mtr['hit']['window']
     ctr = Clip('shoggoth_train', ftr, base=b).mark(hit0=atr, hit1=ztr)
     ctr.key(0, **b)
-    ctr.key(24, core=(-10.0, 0.0, 0.0), core_at=(0.0, -0.20, -0.25), morph_train=[0.65], morph_spread=[0.25])
+    ctr.key(24, core=(-10.0, 0.0, 0.0), core_at=(0.0, -0.20, -0.25), morph_train=[0.65], morph_spread=[0.18])
     ctr.key(42, core=(14.0, 0.0, 0.0), core_at=(0.0, -0.28, 0.25), morph_train=[0.95], morph_pustules=[0.75])
     ctr.key(atr, core=(22.0, 0.0, 0.0), core_at=(0.0, -0.32, 0.62), morph_train=[1.0], morph_pustules=[0.85], morph_maw=[0.85])
     ctr.key((atr + ztr) // 2, core=(24.0, 0.0, 0.0), core_at=(0.0, -0.35, 0.68), morph_train=[1.0], morph_quiver=[1.0])
-    ctr.key(ztr, core=(20.0, 0.0, 0.0), core_at=(0.0, -0.30, 0.58), morph_train=[0.90], morph_spread=[0.35])
-    ctr.key(ztr + 20, core=(8.0, 0.0, 0.0), morph_train=[0.35], morph_spread=[0.18])
+    ctr.key(ztr, core=(20.0, 0.0, 0.0), core_at=(0.0, -0.30, 0.58), morph_train=[0.90], morph_spread=[0.25])
+    ctr.key(ztr + 20, core=(8.0, 0.0, 0.0), morph_train=[0.35], morph_spread=[0.12])
     ctr.key(ftr, **b)
-    out.append(ctr.layer(churn(ftr, 0.55, ftr)))
+    out.append(ctr.layer(churn(ftr, 0.55, ftr)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(ftr))))
 
-    # 16. shoggoth_tekeli (80f — "Tekeli-li!" mocking piping cry)
+    # 16. shoggoth_tekeli (80f)
     mtk = GAME['shoggoth_tekeli']
     ftk = mtk['frames']
     s0, s1 = mtk['sanity']['window']
@@ -308,9 +374,9 @@ def clips(sk):
                 mawLipL=(0.0, -24.0, 0.0), mawLipR=(0.0, 24.0, 0.0))
     ctk.key(s1 + 16, core=(-4.0, 0.0, 0.0), morph_maw=[0.3], morph_pustules=[0.2])
     ctk.key(ftk, **b)
-    out.append(ctk.layer(churn(ftk, 0.55, ftk)))
+    out.append(ctk.layer(churn(ftk, 0.55, ftk)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(ftk))))
 
-    # 17. shoggoth_ripple (83f — lifts bulk & slams skirt into cavern floor sending shock wave)
+    # 17. shoggoth_ripple (83f)
     mrp = GAME['shoggoth_ripple']
     frp = mrp['frames']
     wf = mrp['wave']['frame']
@@ -321,6 +387,6 @@ def clips(sk):
             skirtF=(-16.0, 0.0, 0.0), skirtB=(16.0, 0.0, 0.0), skirtL=(0.0, 0.0, 16.0), skirtR=(0.0, 0.0, -16.0))
     crp.key(wf + 16, core=(2.0, 0.0, 0.0), core_at=(0.0, -0.15, 0.0), morph_spread=[0.35])
     crp.key(frp, **b)
-    out.append(crp.layer(churn(frp, 0.55, frp)))
+    out.append(crp.layer(churn(frp, 0.55, frp)).layer(sk_kit.apply_swells(bd.POD_SPECS, bd.EYE_SPECS, eye_fn=_oneshot_eyes(frp))))
 
     return out

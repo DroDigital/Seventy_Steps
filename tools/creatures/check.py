@@ -126,10 +126,17 @@ def main():
             say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
             say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
+    import scales
+    has_scales = bool(getattr(mod, 'SCALES', None))
     posed, loops = [], {}
     for clip in mod.clips(sk):
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
-        posed.append((clip.name, rot, pos) + ((weigh(clip),) if soft else ()))
+        row = {'rot': rot}
+        if soft:
+            row['morph'] = weigh(clip)
+        if has_scales:
+            row['scale'] = scales.of(mod, sk, clip, clip.frames + 1)
+        posed.append((clip.name, rot, pos, *selfhit.more_of(row)))
         loops[clip.name] = clip.loop
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
