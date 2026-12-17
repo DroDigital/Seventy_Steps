@@ -10,7 +10,7 @@ The links give the literary passages, design choices, body prompts, Studio IDs a
 
 | Character | Selected take | Body triangles near / middle / far | With equipment | Idle and contact work |
 | --- | ---: | ---: | ---: | --- |
-| [Investigator](figure_models/investigator.md) | 1 | 8,096 / 4,096 / 1,796 | 9,912 | Original glove meshes, separate grips for different items, bottle rim follows lips, fingers release the flask at the clip cue |
+| [Investigator](figure_models/investigator.md) | 1 | 8,096 / 4,096 / 1,796 | 9,912 | Fitted gloves, contact-specific grips, gaze and blinks, planted steps and moving equipment |
 | [Wingate Peaslee](figure_models/peaslee.md) | 2 | 5,346 / 2,646 / 1,196 | 8,976 | Right hand supports the bound book, left follows the turning leaf. Upholstered armchair, side table, stacked books, cup and saucer |
 | [Walter Gilman](figure_models/gilman.md) | 2 | 7,196 / 3,496 / 1,596 | 8,328 | Replacement without the unwanted loops. Pen traces the notebook, lifts during his pause and returns to the page |
 | [Francis Morgan](figure_models/morgan.md) | 2 | 7,196 / 3,496 / 1,596 | 8,462 | Pipe reaches lips on the draw. Ember and smoke follow the bowl. The left hand carries the case by its handle |
@@ -28,7 +28,7 @@ The links give the literary passages, design choices, body prompts, Studio IDs a
 
 ## Review in motion
 
-With the Vite development server running, visit `/tools/people/review.html?live`. Select any member of the cast, including the Trader by the Lamps. Switch between near, middle and far detail without changing the framing. NPCs have their usual act, a transition into and out of the act, standing and walking. The investigator has all five equipment sets, guarding, kneeling and a close-up camera for the coat hem. Choose **walk**, **run**, **sprint**, **strafe** or **retreat** and toggle **Simulate coat** to compare the moving hem with the underlying pose. The viewer simulates travel on a level floor and keeps the actor centered. Scrubbing rebuilds up to 0.65 seconds of motion history. Toggle **Carry lamp oil** to inspect the loaded or empty belt. Drag to orbit, scroll to zoom, or pause and scrub time. The tool calls the same pose, skinning, shading and equipment code as the game under neutral light. It isolates the figure from terrain, other actors, camera effects and combat reactions.
+With the Vite development server running, visit `/tools/people/review.html?live`. Select any member of the cast, including the Trader by the Lamps. Switch between near, middle and far detail without changing the framing. NPCs have their usual act, a transition into and out of the act, standing and walking. The investigator has all five equipment sets, guarding, kneeling and close-up cameras for the face, hands and coat hem. Choose **walk**, **run**, **sprint**, **strafe** or **retreat** and toggle **Simulate coat** to compare the moving hem with the underlying pose. The viewer simulates travel on a level floor and keeps the actor centered. Scrubbing rebuilds up to 0.65 seconds of motion history. Toggle **Carry lamp oil** to inspect the loaded or empty belt. Drag to orbit, scroll to zoom, or pause and scrub time. The tool calls the same pose, skinning, shading and equipment code as the game under neutral light. It isolates the figure from terrain, other actors, camera effects and combat reactions.
 
 - [Investigator actions](figure_models/moves.webp) and [left glove close-ups](figure_models/gloves.webp)
 - [Holster and flash](figure_models/belt.webp) with frames 6 through 9 of the investigator’s shot
@@ -55,13 +55,19 @@ Peaslee reaches the edge before the leaf lifts and releases it after it settles.
 
 ## Investigator motion
 
-[Clip sampling](../src/render/playerClips.ts) uses normalized quaternion keys with sign correction and cubic interpolation between frames. The original 60 Hz cues and action durations stay in the clip data. [Foot placement](../src/render/playerStep.ts) uses the existing stride cadence to move the planted boot back at ground speed. A two-link leg solve includes the rise over the supporting boot, weight transfer, heel and toe roll, and a slope estimate. The direction comes from the actor’s displacement relative to facing. Steps shorten on the inside of a strafe to keep the ankles apart.
+![Investigator in the game renderer, at rest, walking, sprinting, guarding, firing, drinking and kneeling](figure_models/motion.webp)
 
-[The investigator fit](../tools/people/fit.py) aligns each boot with its ankle before animation. The two soles in the source point out by different amounts, so the bake corrects each separately and fades the correction up the shin. The same pass lowers the ridge by the collar and rounds the sleeve caps on all three levels. The [satchel strap](../tools/player/model_body.py) follows the shoulder in one piece from belt to bag.
+[Upper-body motion](../src/render/playerActing.ts) uses the stride direction to balance the shoulders against the pelvis. The free arm swings with the opposite leg. The weapon arm bends according to the load and lets the point swing through a smaller arc. At rest the investigator stands with one boot forward. His eyes lead occasional turns of the head, and his fingers, shoulders and chest follow the same breathing cycle.
+
+During an action the head can anticipate a turn and the free wrist can lag behind the elbow. These offsets come from sampling nearby frames of the same clip, so jumping to a frame gives the same pose. The weapon arm returns to its authored track for the full hit or parry window. [Transitions](../src/render/poseBlend.ts) settle by the first gameplay cue. From guard the blade travels directly to the parry position. [Glove motion](../src/render/figureGrip.ts) follows each prop through its release, including a separate trigger pull for the revolver.
+
+[Clip sampling](../src/render/playerClips.ts) uses normalized quaternion keys with sign correction and cubic interpolation between frames. The original 60 Hz cues and action durations stay in the clip data. [Foot placement](../src/render/playerStep.ts) uses the existing stride cadence to move the planted boot back at ground speed. A two-link leg solve includes the rise over the supporting boot, weight transfer, heel and toe roll, and a slope estimate. The direction comes from the actor’s displacement relative to facing. Side steps use a wider stance and a shorter ground contact. Backward steps land toe first. The boots bank across a slope as well as pitching along it.
+
+[The investigator fit](../tools/people/fit.py) aligns each boot with its ankle before animation. The two soles in the source point out by different amounts, so the bake corrects each separately and fades the correction up the shin. The same pass lowers the ridge by the collar and rounds the sleeve caps on all three levels. The [final fit](../tools/people/tailor.py) smooths the shoulder seams, shapes the chest and coat tails, aligns the glove with the handle and lifts the brim above the eyes. The [satchel strap](../tools/player/model_body.py) runs from the bag around the hip and over the shoulder. [Equipment motion](../src/render/investigator.ts) bends it between the belt and collarbone as the satchel swings with the rear coat panel. The lamp hanger follows the existing lantern pivot.
 
 At slow starts the legs blend from idle into the foot placement solve once. The hips rise and fall about 3.2 cm per walking step, 3 cm at a run and 3.6 cm at a sprint. The foot rolls around the heel at landing and the ball of the foot at push-off. Keep these contact points aligned with the sole when adjusting the fitted boots.
 
-The investigator has eleven more deformation bones beyond the 34 hand and forearm joints. One distributes torso movement through the lower back and two raise the collar with the arms. The other eight form four two-joint strips in the front and back of the coat. They inherit the animated skirt tracks and share the existing coat weights at all three distances. The [cloth simulation](../src/render/playerCloth.ts) uses damped springs with a maximum step of 1/180 second. Gravity, changes of direction, motion through the air and a slight outdoor breeze move the folds. A pause holds the cloth and a teleport clears its momentum. Each player in co-op has independent state.
+The investigator has thirteen more deformation bones beyond the 34 hand and forearm joints. One distributes torso movement through the lower back and two raise the collar with the arms. Two move the hat and scarf in response to acceleration. The other eight form four two-joint strips in the front and back of the coat. They inherit the animated skirt tracks and share the existing coat weights at all three distances. The [cloth simulation](../src/render/playerCloth.ts) uses damped springs with a maximum step of 1/180 second. Gravity, changes of direction, motion through the air and a slight outdoor breeze move the folds. A pause holds the cloth and a teleport clears its momentum. Each player in co-op has independent state.
 
 ### Neural Deformable Optimizer
 
@@ -103,6 +109,14 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 blender -b --factory-startup --threads 
 
 Append character IDs after `--` to bake a subset. The plan command prints requests offline. It makes no calls and spends no credits. The original exports stay with the authoring workspace and Studio account.
 
+The full investigator bake includes the final fit automatically. To reproduce just that pass with Python and NumPy, start with the packed investigator from before the fit. Running it twice on the same model would duplicate the hat and scarf joints.
+
+```sh
+mkdir -p build
+git show 59b4bec8:public/people/investigator.s7m > build/investigator-original.s7m
+python3 tools/people/tailor.py build/investigator-original.s7m public/people/investigator.s7m
+```
+
 For the investigator’s equipment, preserve the original clips when rebuilding the pack.
 
 ```sh
@@ -116,6 +130,6 @@ OPENBLAS_NUM_THREADS=1 blender -b --factory-startup --threads 2 --python-exit-co
 
 - Tripo fused adjoining fingers in several hands. The new joints bend the shared surface. The hands cannot spread into five fully separated digits everywhere, especially at the two lower levels. Small gaps or penetrations remain possible at narrow props, glove seams and the turning leaf.
 - The coat uses a proxy for thigh contact and angular limits. Cuffs, hems, bags and furniture have no mesh collision detection. Steps on steep or broken terrain can still slide or float. Deep bends and seated poses can crease or overlap. Staff and cane contacts sample the terrain when available. Abrupt changes in elevation can still expose gaps.
-- The NPC blink is a small shader effect around measured eye positions. It approximates eyelid motion.
+- The investigator’s gaze and the cast’s blinks use measured eye positions in the shader. The eyelids are an approximation and the finer detail fades with distance.
 - The Archive’s full page for *The Mound* returned an error. Wikisource and Project Gutenberg did not yield a complete replacement. Zamacona’s sheet uses the indexed Archive excerpt. His face remains provisional.
 - The pose sweep verifies timing and sampled geometry. The proof images show representative moments. Complete visual clearance for every camera, transition and terrain combination remains unverified.

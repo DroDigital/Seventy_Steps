@@ -6,8 +6,9 @@
 
 import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
-import { PLAYER_CARRY, PLAYER_WALK_TIP } from '../data/player/playerIndex';
+import { PLAYER_CARRY } from '../data/player/playerIndex';
 import type { Figure } from './figures';
+import { breathe, carryArms, balance, overlap } from './playerActing';
 import { blendAt } from './gait';
 import { applyPose, clipTime, mixPose, newPose, playerClip, sampleClip, type Clip, type ClipPose } from './playerClips';
 
@@ -30,6 +31,8 @@ export interface PlayerInput {
   guard: boolean;
   time: number;
   weapon: string;
+  travelX?: number;
+  travelZ?: number;
   rollYaw?: number; // the roll's direction relative to his facing (locked on, he rolls aside or back without turning)
 }
 
@@ -56,7 +59,9 @@ function carried(p: PlayerInput, out: ClipPose): boolean {
   if (!idle || !walk || !run || !sprint) return false;
   const w = blendAt(p.speed);
   const phase = (((p.stride / (2 * Math.PI)) % 1) + 1) % 1;
-  sampleClip(idle, p.time * 60, A);
+  // This loop contains three breaths. Play them at rest cadence, allowing
+  // a slightly quicker inhale than exhale.
+  sampleClip(idle, breathe(p.time) * idle.n / (6 * Math.PI), A);
   if (w.stride > 0.001) {
     sampleClip(walk, phase * walk.n, B);
     sampleClip(run, phase * run.n, C);
@@ -75,6 +80,9 @@ function carried(p: PlayerInput, out: ClipPose): boolean {
         QA.slerp(QB, rest).toArray(B.q, j * 4);
       }
     }
+    // Carry the weight of the equipped weapon from the resting arms.
+    // The guard and walking item overlays replace these joints below.
+    if (!p.guard && !p.move) carryArms(B, p, w);
     mixPose(A, B, w.stride, out);
   } else (out.q.set(A.q), out.body.set(A.body));
   return true;
@@ -95,22 +103,8 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   const g = p.guard ? playerClip(`${p.weapon}.guard`) : undefined;
   if (g) overlay(A, sampleClip(g, p.time * 60, B), UPPER);
   applyPose(f, A);
-  if (!g) {
-    const w = blendAt(p.speed);
-    // Let the relaxed forearm trail the shoulder through a change in direction.
-    // The carrying hand and both arms of a guard keep their authored angles.
-    const lag = Math.sin(p.stride - 0.28) * w.stride;
-    const breath = (1 - w.stride) * Math.sin(1.64 * p.time);
-    f.armL.rotateZ(0.029 * lag + 0.017 * breath);
-    // The free fist clears the shoulder at speed. Keep a bend through
-    // the backswing, opening the elbow as the hand comes forward.
-    const ahead = 0.5 + 0.5 * Math.cos(p.stride);
-    f.armL.rotateX(w.run * (0.1 + 0.09 * w.sprint) * ahead);
-    f.elbowL.rotateX(0.092 * lag - 0.03 * breath + w.run * (0.09 + 0.2 * ahead));
-    f.handL.rotateX(0.075 * lag);
-    f.handL.rotateZ(0.048 * lag + 0.033 * breath);
-    f.handR.rotateX((PLAYER_CARRY[p.weapon] ?? 0) + (PLAYER_WALK_TIP[p.weapon] ?? 0) * w.stride * (1 - w.run));
-  }
+  balance(f, p, !!g);
+  if (!g) f.handR.rotateX((PLAYER_CARRY[p.weapon] ?? 0) * (1 - blendAt(p.speed).stride));
   held(f, { drawn: p.guard, props: [] }); // a guard raised has the sword-cane's blade out
   return true;
 }
@@ -173,11 +167,13 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (p.def.walk && carried(p, A)) {
     overlay(A, E, UPPER); // a swallow, a shot of Reagent, a reload: the legs walk on
     applyPose(f, A);
+    balance(f, p, true);
   } else applyPose(f, E);
+  overlap(f, clip, t);
   if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw);
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
   held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
-  if (f.skin?.fitted && clip.props.includes('flask') && Number.isFinite(until)) f.skin.release = t - until;
+  if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;
   if (clip.props.includes('laudanum')) presentBottle(f, t);
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;

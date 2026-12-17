@@ -36,7 +36,7 @@ describe('getting up from a rest and walking off (the kneel over his clips)', ()
             kneel = kneel - kneel * Math.min(1, FRAME * 3) < 0.004 ? 0 : kneel - kneel * Math.min(1, FRAME * 3);
             time += FRAME;
             pose(f, { ...BASE, speed, stride, time, kneel, weapon });
-            const turned = [f.handR, f.kneeR, f.kneeL, f.legR, f.legL, f.elbowR].map((j) => j.quaternion.clone());
+            const turned = [f.handR, f.kneeR, f.kneeL, f.legR, f.legL, f.elbowR, f.armL, f.elbowL, f.handL].map((j) => j.quaternion.clone());
             if (last) turned.forEach((q, i) => expect(q.angleTo(last![i]), `${weapon} to ${target} m/s, part ${i}, step ${n}`).toBeLessThan(0.8)); // (a run's own knee turns 0.54 in a frame)
             last = turned;
             if (kneel > 0) {

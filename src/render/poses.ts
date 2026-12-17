@@ -16,8 +16,10 @@ import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
 import { playerMove, playerStride, poseFlash } from './playerPose';
+import { playerBlink, playerGaze } from './playerActing';
+import { reach } from './armReach';
 import { travel } from './playerStep';
-import { restHands } from './figureGrip';
+import { restHands, poseGloves } from './figureGrip';
 import { actPose } from './npcActs';
 import { carryBaggage } from './npcContacts';
 import { showProps } from './npcProps';
@@ -241,6 +243,19 @@ function turnAim(f: Figure, by: number): void {
   f.handR.quaternion.premultiply(AIM);
 }
 
+/** Brace the free hand against the raised knee. Work in chest space so
+ * the hand stays there while he breathes or shifts his weight. */
+function braceKnee(f: Figure, weight: number) {
+  const arm = f.armL, elbow = f.elbowL, hand = f.handL;
+  const from = [arm, elbow, hand].map(j => j.quaternion.clone());
+  const target = new THREE.Vector3(0, -f.thigh, 0).applyQuaternion(f.legL.quaternion)
+    .add(f.legL.position).add(new THREE.Vector3(0.032, 0.194, -0.07))
+    .applyQuaternion(FRAME.copy(f.torso.quaternion).invert());
+  reach({ arm, elbow, hand, upper: elbow.position.length(), fore: hand.position.length() },
+    target.toArray(), [-0.16, -0.73, 0.66], [0.52, -0.9, -0.48]);
+  [arm, elbow, hand].forEach((j, i) => j.quaternion.slerp(from[i], 1 - weight));
+}
+
 /**
  * Resting at an Elder Sign: down on the right knee before the stone, head bowed, forearms on the raised
  * knee (round 15). The limbs ease toward the pose from whatever the stride left them at (round 19's
@@ -266,6 +281,7 @@ function kneel(f: Figure, k: number, weapon = ''): void {
   toward(f.armL, hands, -0.6, 0, 0.14);
   toward(f.elbowR, hands, -0.75);
   toward(f.elbowL, hands, -0.75);
+  if (k > 0.25) braceKnee(f, stage(k, 0.25, 0.80));
   if (aim !== undefined) turnAim(f, wrapAngle(carried + (aim - carried) * hands - aimOf(f))); // the wrist turns the weapon from where the walk carried it to where it clears the ground
 }
 
@@ -319,7 +335,16 @@ function plunge(f: Figure, t: number, spin: number): void {
   f.head.rotation.x = -0.6 * grab * (1 - tip) + 0.2 * tip; // the head back, looking for the ledge
   f.armR.rotation.set(-2.7 * grab + 0.5 * tip + 0.28 * flail, 0, -0.55 * grab - 0.25 * tip, 'YXZ');
   f.armL.rotation.set(-2.7 * grab + 0.5 * tip - 0.28 * flail, 0, 0.55 * grab + 0.25 * tip, 'YXZ');
-  f.elbowR.rotation.x = f.elbowL.rotation.x = -0.35 - 0.3 * Math.abs(flail) * grab;
+  // The empty hand reaches after the turn. Let the heavy arm trail it.
+  const trail = Math.sin(t * 17 - 0.84) * grab;
+  f.torso.rotateY(0.17 * trail);
+  f.head.rotateY(-0.15 * flail * grab);
+  f.elbowR.rotation.x = -0.46 - 0.28 * trail;
+  f.elbowL.rotation.x = -0.64 + 0.44 * trail;
+  f.handR.rotateX(-0.14 * trail);
+  f.handL.rotateZ(0.34 * Math.sin(t * 17 - 1.4) * grab);
+  f.footR.rotateX((0.3 - 0.21 * trail) * grab);
+  f.footL.rotateX((0.3 + 0.21 * trail) * grab);
   f.legR.rotation.x = -0.95 * grab + 0.7 * flail * grab; // running on the air
   f.legL.rotation.x = -0.95 * grab - 0.7 * flail * grab;
   f.kneeR.rotation.x = 0.35 + 0.8 * Math.max(0, -flail) * grab;
@@ -341,7 +366,17 @@ function thrash(f: Figure, t: number, held: number): void {
   f.head.rotation.x = -0.5 - 0.4 * grip + 0.1 * tire;
   f.armR.rotation.set(-2.4 + 0.55 * flail, 0, -0.55 - 0.3 * grip, 'YXZ');
   f.armL.rotation.set(-2.4 - 0.55 * flail, 0, 0.55 + 0.3 * grip, 'YXZ');
-  f.elbowR.rotation.x = f.elbowL.rotation.x = -0.4 - 0.5 * Math.abs(flail);
+  // Alternate a pulling arm with a recovering arm. The palms turn
+  // over at the top of each stroke and the head fights the chest roll.
+  const pull = Math.sin(t * 13 - 0.75) * (1 - 0.85 * tire);
+  f.torso.rotateY(-0.22 * pull);
+  f.head.rotateY(0.16 * pull);
+  f.elbowR.rotation.x = -0.73 - 0.45 * pull;
+  f.elbowL.rotation.x = -0.73 + 0.45 * pull;
+  f.handR.rotateZ(0.27 * pull);
+  f.handL.rotateZ(0.34 * pull);
+  f.footR.rotateX(0.34 - 0.25 * kick);
+  f.footL.rotateX(0.34 + 0.25 * kick);
   f.legR.rotation.x = -0.35 + 0.55 * kick;
   f.legL.rotation.x = -0.35 - 0.55 * kick;
   f.kneeR.rotation.x = 0.5 + 0.5 * Math.max(0, -kick);
@@ -351,7 +386,15 @@ function thrash(f: Figure, t: number, held: number): void {
 export function pose(f: Figure, p: PoseInput): void {
   rest(f);
   restHands(f);
-  if (f.skin) f.skin.release = undefined;
+  poseGloves(f, p);
+  if (f.skin) {
+    f.skin.release = undefined;
+    if (f.character === 'player') {
+      f.skin.blink = playerBlink(p);
+      if (f.skin.gaze) playerGaze(p, f.skin.gaze);
+      f.skin.breathing = p.move === 'death' ? 1 - THREE.MathUtils.smoothstep(p.frame, 0, 32) : 1;
+    }
+  }
   if (f.loose && (!p.act || p.move !== null && p.def)) showProps(f, false);
   if (f.rig === 'prop') {
     poseGroundPickup(f, p.time);
@@ -369,7 +412,7 @@ export function pose(f: Figure, p: PoseInput): void {
   }
   if (p.drop) return p.drop.sea && p.drop.sea.since >= 0 ? thrash(f, p.drop.sea.since, p.drop.sea.held) : plunge(f, p.drop.t, p.drop.spin);
   const mine = f.character === 'player'; // his own clips (playerPose.ts) where he has them
-  const player = { move: p.move, def: d, frame: p.frame, speed: p.speed, stride: p.stride, guard: p.guard, time: p.time, weapon: p.weapon ?? 'cane', rollYaw: p.rollYaw };
+  const player = { move: p.move, def: d, frame: p.frame, speed: p.speed, stride: p.stride, guard: p.guard, time: p.time, weapon: p.weapon ?? 'cane', rollYaw: p.rollYaw, travelX: p.travelX, travelZ: p.travelZ };
   let [clipped, kneeling] = [false, false];
   if (!d || p.move === null) {
     clipped = mine && playerStride(f, player);

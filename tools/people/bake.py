@@ -15,6 +15,7 @@ import preview
 import s7m
 from mesh_close import largest_closed
 from hands import rig_hands
+from tailor import tailor
 
 DEST = HERE.parents[1] / 'public' / 'people'
 PAGE = 512
@@ -122,7 +123,8 @@ def bake(name, rig):
     if not player:
         meta["eyes"] = EYES[name]
     DEST.mkdir(parents=True,exist_ok=True)
-    (DEST / (name + '.s7m')).write_bytes(rig_hands(meta,blob,rig))
+    packed = rig_hands(meta,blob,rig)
+    (DEST / (name + '.s7m')).write_bytes(tailor(packed) if player else packed)
     print(name, [len(l['tris']) for l in lods], surf.stretch(), flush=True)
     preview.sheet(first['pos'], first['tris'], first['nrm'], size=376, span=2.14, centre=(0,.98,0),
                   texture=palette[texels],uv=first['uv']).save(BUILD / (name + '-fit.png'))

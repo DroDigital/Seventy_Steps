@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { newPose, playerClip, sampleClip } from '../src/render/playerClips';
+import { clipTime, newPose, playerClip, sampleClip } from '../src/render/playerClips';
 import { PLAYER_CLIPS } from '../src/data/player/playerClips';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { bonesNow } from '../src/render/figureBones';
@@ -9,7 +9,9 @@ import { loadFigureModels } from '../src/render/figureModels';
 import { coatFold, createPlayerCloth } from '../src/render/playerCloth';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
-import { armedMoves } from '../src/data/weapons';
+import { PLAYER_GRIP_ALONG } from '../src/data/player/playerIndex';
+import { idOf } from '../src/render/playerPose';
+import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { STILL } from './figureSkinPoses';
 
 beforeAll(async () => {
@@ -159,7 +161,7 @@ describe('coat and upper-body deformation', () => {
       const used = new Set<number>();
       for (let i = 0; i < indices.count; i++)
         for (let j = 0; j < 4; j++) if (weights.getComponent(i, j) > 0.01) used.add(indices.getComponent(i, j));
-      for (const b of skin.bones.slice(-11)) expect(used.has(skin.names.indexOf(b.name)), b.name).toBe(true);
+      for (const b of skin.bones.slice(-13)) expect(used.has(skin.names.indexOf(b.name)), b.name).toBe(true);
     }
     let peak = 0;
     for (let i = 0; i < 48; i++) {
@@ -173,6 +175,34 @@ describe('coat and upper-body deformation', () => {
     }
     expect(peak).toBeGreaterThan(0.04);
     expect(peak).toBeLessThanOrEqual(0.38);
+  });
+  it('keeps the shoulder strap and lamp fastened while the satchel follows the coat, including after a scrub', () => {
+    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const gear = f.skin!.parts.find(mesh => mesh.parent === f.torso)!;
+    const { start } = gear.geometry.drawRange, pos = gear.geometry.attributes.position;
+    const point = (i: number) => new THREE.Vector3().fromBufferAttribute(pos, i);
+    let lamp = start, strap = start, bag = start;
+    for (let i = start; i < pos.count; i++) {
+      if (pos.getX(i) > pos.getX(lamp)) lamp = i;
+      if (pos.getY(i) > pos.getY(strap)) strap = i;
+      if (pos.getY(i) < pos.getY(bag)) bag = i;
+    }
+    const pin = point(lamp), corner = point(bag), shoulder = bone(f, 'clavicleL');
+    const anchor = point(strap).sub(shoulder.position);
+    const def = armedMoves('cane').throw;
+    let swing = 0;
+    for (let frame = 0; frame < def.frames; frame++) {
+      pose(f, { ...STILL, move: 'throw', def, frame });
+      step(frame / 60);
+      const top = anchor.clone().applyQuaternion(shoulder.quaternion).add(shoulder.position);
+      expect(point(strap).applyQuaternion(gear.quaternion).distanceTo(top)).toBeLessThan(1e-6);
+      expect(point(lamp).applyQuaternion(gear.quaternion).distanceTo(pin)).toBeLessThan(1e-6);
+      swing = Math.max(swing, corner.distanceTo(point(bag)));
+    }
+    expect(swing).toBeGreaterThan(0.005);
+    createPlayerCloth(f)!(0);
+    expect(point(bag).distanceTo(corner)).toBeLessThan(1e-6);
+    expect(point(lamp).applyQuaternion(gear.quaternion).distanceTo(pin)).toBeLessThan(1e-6);
   });
   it('follows through after a stop, settles, and resets after a teleport', () => {
     const result = [30, 60, 144].map((hz) => {
@@ -197,5 +227,110 @@ describe('coat and upper-body deformation', () => {
     });
     expect(Math.min(...result)).toBeGreaterThan(0.08);
     expect(Math.max(...result) - Math.min(...result)).toBeLessThan(0.01);
+  });
+});
+
+describe('weight, follow-through and attention', () => {
+  it('lets the weapon swing with a sprint and reverses the free arm in retreat', () => {
+    const f = buildFigure('player');
+    const neutral = new THREE.Quaternion();
+    const world = new THREE.Quaternion();
+    for (const weapon of WEAPON_IDS) {
+      let bend = 0;
+      for (const speed of [1.4, 3, 4.2, 6.4]) {
+        for (const [travelX, travelZ] of [[0, 1], [1, 0], [0, -1]]) {
+          for (let i = 0; i < 32; i++) {
+            pose(f, { ...STILL, weapon, speed, stride: i * Math.PI / 16, travelX, travelZ });
+            bend = Math.max(bend, neutral.angleTo(f.handR.quaternion));
+          }
+        }
+      }
+      expect(bend, weapon).toBeLessThan(0.86);
+      const point = [0, Math.PI].map(stride => {
+        pose(f, { ...STILL, stride, speed: 6.4, weapon });
+        return new THREE.Vector3(...PLAYER_GRIP_ALONG).applyQuaternion(f.handR.getWorldQuaternion(world));
+      });
+      expect(point[0].angleTo(point[1]), weapon).toBeGreaterThan(0.25);
+    }
+    for (const dir of [-1, 1]) {
+      const z = [0, 0.5].map(t => {
+        walk(f, 1.6, t, 0, dir);
+        return f.handL.getWorldPosition(new THREE.Vector3()).z;
+      });
+      expect(dir * (z[0] - z[1])).toBeGreaterThan(0.18);
+    }
+  });
+
+  it('keeps the keyed weapon arc throughout every active hit and parry window', () => {
+    const f = buildFigure('player'), raw = newPose(), q = new THREE.Quaternion();
+    const chain = [f.body, f.torso, f.head, f.armR, f.elbowR, f.handR];
+    let lag = 0;
+    for (const weapon of WEAPON_IDS) for (const [move, def] of Object.entries(armedMoves(weapon))) {
+      const window = def.hit?.window ?? def.parry;
+      if (!window) continue;
+      const clip = playerClip(idOf(weapon, move))!;
+      for (let frame = window[0]; frame <= window[1]; frame += 0.5) {
+        sampleClip(clip, clipTime(clip, def, frame), raw);
+        pose(f, { ...STILL, move, def, frame, weapon });
+        for (const j of [0, 1, 3, 4, 5]) {
+          q.fromArray(raw.q, j * 4).normalize();
+          expect(q.angleTo(chain[j].quaternion), clip.id + ' @' + frame).toBeLessThan(1e-6);
+        }
+        lag = Math.max(lag, q.fromArray(raw.q, 8 * 4).normalize().angleTo(f.handL.quaternion));
+      }
+    }
+    expect(lag).toBeGreaterThan(0.05);
+  });
+
+  it('looks down to read, flinches at the shot and comes to rest in the held death pose', () => {
+    const f = buildFigure('player'), moves = armedMoves('cane');
+    const show = (move: string, frame: number) => pose(f, { ...STILL, move, frame, def: moves[move] });
+    show('chant', 15);
+    expect(f.skin!.gaze!.y).toBeLessThan(-0.002);
+    const shot = moves.shoot.shot!.frame;
+    show('shoot', shot);
+    expect(f.skin!.blink).toBe(0);
+    expect(f.skin!.gaze!.length()).toBe(0);
+    show('shoot', shot + 3);
+    expect(f.skin!.blink).toBe(1);
+    show('shoot', shot + 10);
+    expect(f.skin!.blink).toBe(0);
+    show('death', moves.death.frames - 1);
+    expect(f.skin!.blink).toBe(1);
+    expect(f.skin!.breathing).toBe(0);
+    pose(f, STILL);
+    expect(f.skin!.breathing).toBe(1);
+  });
+
+  it('keeps the free hand braced against the knee while resting', () => {
+    const f = buildFigure('player');
+    const wrist = new THREE.Vector3();
+    const relative = (time: number) => {
+      pose(f, { ...STILL, time, kneel: 1 });
+      return f.body.worldToLocal(f.handL.getWorldPosition(wrist)).sub(f.kneeL.position.clone()
+        .applyQuaternion(f.legL.quaternion).add(f.legL.position));
+    };
+    const rest = relative(0).clone();
+    expect(rest.length()).toBeLessThan(0.22);
+    for (let i = 1; i <= 80; i++) expect(relative(i / 10).distanceTo(rest)).toBeLessThan(0.01);
+  });
+
+  it('lets the scarf and hat settle independently and discards momentum on teleport', () => {
+    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const hat = bone(f, 'hat'), scarf = bone(f, 'scarf');
+    const at = (i: number, x: number, paused = false) => {
+      f.root.position.x = x;
+      step(i / 60, paused, true);
+      return [hat.rotation.z, scarf.rotation.z];
+    };
+    at(0, 0);
+    at(1, 0);
+    const [brim, tail] = at(2, 0.08);
+    expect(brim).toBeGreaterThan(0);
+    expect(tail).toBeLessThan(-brim);
+    expect(at(3, 0.08, true)).toEqual([brim, tail]);
+    for (let i = 4; i < 90; i++) at(i, 0.08);
+    expect(Math.abs(hat.rotation.z) + Math.abs(scarf.rotation.z)).toBeLessThan(0.0001);
+    expect(at(90, 8)).toEqual([0, 0]);
   });
 });

@@ -184,7 +184,6 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const since = time - v.hitAt;
     const flinch = Math.max(0, 1 - since / FEEDBACK.flinchSeconds);
     const [move, guard] = [a?.move ?? null, a?.guard ?? false];
-    v.blend.watch(move, guard, time, frame); // (round 116: and a move begun again)
     const kneeling = id === g.player.id && !!g.player.kneeling;
     if (kneeling) rising = null;
     if (id === g.player.id && rising) {
@@ -206,6 +205,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const water = falling?.water;
     const drop = falling ? { t: (falling.frame + alpha) / SIM.hz, spin: falling.spin, sea: water ? { since: water.entered < 0 ? -1 : (falling.frame + alpha - water.entered) / SIM.hz, held: water.grab < 0 ? 0 : (falling.frame + alpha - water.grab) / SIM.hz } : undefined } : undefined;
     const pilot = pilotOf(g, id); // the investigator's hand, or a companion's (local co-op: systems/seats.ts)
+    const poseFrame = v.blend.watch(move, guard, time, frame, pilot?.weapon, pilot ? def : undefined);
     if (pilot) {
       // Preserve the last direction while coasting to a stop. A reversal passes
       // through short steps rather than whipping the stance foot around.
@@ -218,21 +218,23 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
         v.travelZ += ((dz*c+dx*s)/distance-v.travelZ)*k;
       }
     }
-    pose(f, { move, def, frame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
+    pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
     if (id === g.player.id) (applyGrasp(f.handR), setFinaleHand(f.handR));
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
       const beat = pipeBeat(time + id * 1.7);
       smokers.push({ bowl: f.pipe.getWorldPosition(new THREE.Vector3()), mouth: f.mouth.getWorldPosition(new THREE.Vector3()), out: beat.out * v.actK, draw: beat.draw * v.actK });
     }
-    v.blend.apply(time);
     if (id === g.player.id && f.character === 'player') { // his weight as he goes: a start, a stop and a turn lean him, the shoulders follow the feet, no stride is the last one again (2026-11-28, gaitLife.ts)
       const life = (v.gait ??= newGaitLife());
       const carried = move === null && v.kneel === 0 && !kneeling && !g.player.mount.active && !g.player.falling && !g.cutscene;
       stepGaitLife(life, dt, (tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz, f.root.rotation.y, carried);
       if (g.cutscene) life.weight = 0; // (a scene has him as it poses him, at once)
-      applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
+      // Include the lean and turn in the pose we ease out of. The transition
+      // then carries them to rest by the first active frame of a move.
+      if (!move) applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
     }
+    v.blend.apply(time);
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
       if (f.held?.drawn) v.drawnUntil = time + 0.7;

@@ -31,3 +31,25 @@ export const FIGURE_SKIN_PLACE = /* glsl */ `
   vec4 wp = modelMatrix * vec4(figureAt, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * figureNormal);
 `;
+
+/** Painted detail under the brim at portrait distance. Fade before the
+ * iris becomes subpixel. Use the same coordinates on all three meshes. */
+export const PLAYER_EYES_FRAG = /* glsl */ `
+  float detail = 1.0 - smoothstep(0.003, 0.009, fwidth(vBind.y));
+  if (detail > 0.0 && vBind.z > 0.035 && vBind.z < 0.115) {
+    vec2 eye = vBind.x < 0.0 ? uEyes.xy : uEyes.zw;
+    vec2 local = (vBind.xy - eye) * 1000.0;
+    float arch = 1.0 - pow(abs(local.x) / 16.0, 2.0);
+    float h = local.y - 0.085 * sign(vBind.x) * local.x;
+    float upper = mix(5.0, -4.0, uBlink) * max(0.0, arch);
+    float line = 1.0 - smoothstep(0.5, 2.0, abs(h - upper));
+    float opening = smoothstep(0.0, 1.6, min(h + 4.0 * arch, upper - h));
+    vec2 iris = local - uGaze * 1000.0 - vec2(0.0, 1.1);
+    vec3 pigment = mix(vec3(0.075, 0.061, 0.046), vec3(0.39, 0.31, 0.24), smoothstep(5.4, 6.7, length(iris)));
+    pigment += 0.34 * (1.0 - smoothstep(0.5, 1.6, length(iris - vec2(-1.7, 1.0))));
+    vec3 lid = mix(tex, vec3(0.34, 0.21, 0.155), 0.48 * uBlink);
+    vec3 surface = mix(lid, pigment, opening) * (1.0 - 0.55 * line);
+    float mask = smoothstep(-0.2, 0.25, arch) * (1.0 - smoothstep(6.0, 10.0, abs(h)));
+    tex = mix(tex, surface, detail * mask);
+  }
+`;
