@@ -31,6 +31,10 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      mac_recovery:
+        description: 'Build only the Mac artifacts on macOS 15 (no itch.io upload or tag)'
+        type: boolean
+        default: false
       itch:
         description: 'Pack for itch.io (Steam off) and push it with butler'
         type: boolean
@@ -55,6 +59,7 @@ concurrency: # a push cancels the run it replaces, but a manual run (an itch.io 
 
 jobs:
   windows:
+    if: ${{ !inputs.mac_recovery }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -114,7 +119,7 @@ jobs:
           else echo "::warning::No BUTLER_API_KEY secret: nothing was sent to itch.io (the plan only)"; node tools/itch_push.mjs --only windows --get-butler; fi
 
   mac:
-    runs-on: macos-latest # Apple Silicon: the Intel build is made on it too (package_mac.mjs fetches that architecture's SDL)
+    runs-on: ${{ inputs.mac_recovery && 'macos-15' || 'macos-latest' }} # Apple Silicon: the Intel build is made on it too (package_mac.mjs fetches that architecture's SDL)
     timeout-minutes: 60
     env:
       HAS_DEVELOPER_ID: ${{ secrets.MAC_CERT_P12_BASE64 != '' }}
@@ -205,7 +210,7 @@ jobs:
           retention-days: 7
           compression-level: 0
       - name: Push to itch.io
-        if: ${{ inputs.itch }}
+        if: ${{ inputs.itch && !inputs.mac_recovery }}
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
           ITCH_TARGET: ${{ inputs.itch_target }}
@@ -215,6 +220,7 @@ jobs:
           else echo "::warning::No BUTLER_API_KEY secret: nothing was sent to itch.io (the plan only)"; node tools/itch_push.mjs --only osx --get-butler; fi
 
   linux:
+    if: ${{ !inputs.mac_recovery }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -260,7 +266,7 @@ jobs:
 
   tag: # the full game pushed to itch.io is tagged v<version> at the commit it was built from; a tag pushed with this token starts no run of its own
     needs: [windows, mac, linux]
-    if: ${{ inputs.itch && !inputs.demo }}
+    if: ${{ inputs.itch && !inputs.demo && !inputs.mac_recovery }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
