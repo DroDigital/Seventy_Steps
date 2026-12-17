@@ -117,11 +117,16 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
   material.uniforms.uUvScale.value.set(1, 1);
   material.defines.FITTED_FIGURE = '';
   if (id === 'investigator') material.side = THREE.DoubleSide; // both sides of the parted coat tails
+  const gaze = id === 'investigator' ? new THREE.Vector2() : undefined;
   const eyes = model.meta.eyes;
-  if (Array.isArray(eyes) && eyes.length === 4 && f.loose?.eyes) {
+  if (Array.isArray(eyes) && eyes.length === 4 && (id === 'investigator' || f.loose?.eyes)) {
     material.defines.FIGURE_EYES = '';
     material.uniforms.uEyes = { value: new THREE.Vector4().fromArray(eyes).multiplyScalar(0.001) };
     material.uniforms.uBlink = { value: 0 };
+    if (gaze) {
+      material.defines.PLAYER_EYES = '';
+      material.uniforms.uGaze = { value: gaze };
+    }
   }
   material.addEventListener('dispose', () => texture.dispose());
   const levels = new THREE.LOD();
@@ -132,13 +137,13 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     mesh.visible = !i;
     return mesh;
   });
-  const skin: FigureSkin = { ...rig, mesh: meshes[0], own: model.lods[0].part, fitted: true };
+  const skin: FigureSkin = { ...rig, gaze, mesh: meshes[0], own: model.lods[0].part, fitted: true };
   skin.mesh.skin = skin;
   attachBones(skin);
   const update = skin.mesh.onBeforeRender;
   for (const mesh of meshes)
     mesh.onBeforeRender = function (...args) {
-      if (material.uniforms.uBlink) material.uniforms.uBlink.value = (1 - f.loose!.eyes!.scale.y) / 0.92;
+      if (material.uniforms.uBlink) material.uniforms.uBlink.value = f.loose?.eyes ? (1 - f.loose.eyes.scale.y) / 0.92 : skin.blink ?? 0;
       update.apply(this, args);
     };
   f.root.add(levels);

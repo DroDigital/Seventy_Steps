@@ -1,4 +1,4 @@
-import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
+import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG } from './figureSkin';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
  * and the world's nearest lamps per pixel with a smooth falloff, PS1 vertex snapping, affine texture wobble (uv·w passed through,
@@ -231,6 +231,9 @@ export const WORLD_FRAG = /* glsl */ `
 varying vec3 vBind;
 uniform vec4 uEyes;
 uniform float uBlink;
+#ifdef PLAYER_EYES
+uniform vec2 uGaze;
+#endif
 #endif
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
@@ -390,7 +393,9 @@ void main() {
   vec2 baseUv = uRelief.x > 0.0 ? parallaxUv(uMap, uv, ray * uRelief.x, gx, gy) : uv;
   vec3 tex = sampleMap(uMap, baseUv, gx, gy);
 #endif
-#ifdef FIGURE_EYES
+#ifdef PLAYER_EYES
+  ${PLAYER_EYES_FRAG}
+#elif defined(FIGURE_EYES)
   if (uBlink > 0.0 && vBind.z > 0.015) {
     vec2 eye = vBind.x < 0.0 ? uEyes.xy : uEyes.zw;
     vec2 lid = (vBind.xy - eye) / vec2(0.022, 0.009);

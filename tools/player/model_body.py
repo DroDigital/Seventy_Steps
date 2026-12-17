@@ -4,7 +4,7 @@ the old figure fits this one); what is new is the shape of them: lofts through r
 a coat that is cinched and flares, a hand that closes round what it holds, a boot that is laced.
 """
 import numpy as np
-from kit import Shape, bevel, box, cylinder, hull_points, loft, merge, mix, prism, ring, shade, slab, sphere, wedge
+from kit import Shape, bevel, box, cylinder, hull_points, lathe, loft, merge, mix, prism, ring, shade, slab, sphere, wedge
 from palette import BRASS, COAT, DARK, FACING, HAIR, LEATHER, PALE, SCARF, SHIRT, SILVER, SLEEVE, rust, charcoal, bone, sea
 
 
@@ -47,29 +47,61 @@ def torso():
     s.append(loft([ring(0.597, 0.112, 0.108, n=8, ch=0.5), ring(0.64, 0.118, 0.114, n=8, ch=0.5), ring(0.685, 0.108, 0.104, n=8, ch=0.5)], SCARF))
     s.append(bevel(0.075, 0.075, 0.05, 0.06, 0.585, 0.112, shade(SCARF, 1.12), 0.012))  # the knot...
     s.append(slab(0.06, 0.2, 0.026, 0.085, 0.49, 0.125, SCARF, 0.12))  # ...a short end down the chest (no tail down the back)
-    # One continuous strap from the belt over the left shoulder to the
-    # satchel. Keep the wide edge across the shoulder as the strap turns.
-    path = [(-.175,.01,.095), (-.055,.18,.142), (.135,.49,.119),
-            (.177,.632,.055), (.183,.674,-.04), (.17,.647,-.127), (.16,.58,-.16),
-            (.08,.42,-.157), (-.105,.125,-.15), (-.17,-.09,-.127)]
-    rings_strap = []
-    for point, tangent in zip(path, np.gradient(path, axis=0)):
-        normal = np.cross(tangent, [1,0,0])
-        normal /= np.linalg.norm(normal)
-        across = np.cross(normal, tangent) / np.linalg.norm(tangent)
-        rings_strap.append([point + u*.021*across + v*.007*normal
-                            for u,v in [(1,-1),(1,1),(-1,1),(-1,-1)]])
-    s.append(loft(rings_strap, LEATHER))
+    s.append(shoulder_strap())
     return s
 
 
+# Burnished edge, oiled face and a nearly black lining. The strap rounds the
+# hip as well as the shoulder so both ends reach the satchel.
+HIDE = np.array([.352, .182, .117])
+EDGE = np.array([.566, .332, .19])
+LINING = HIDE * .48
+
+
+def shoulder_strap():
+    path = [(-.225,.057,-.098), (-.189,.10,.042), (-.106,.182,.12),
+            (.002,.321,.133), (.141,.511,.102), (.169,.60,.031),
+            (.184,.674,-.037), (.178,.658,-.106), (.147,.58,-.164),
+            (.072,.43,-.159), (-.026,.218,-.136), (-.076,.065,-.157)]
+    sections = []
+    for i, (point, tangent) in enumerate(zip(path, np.gradient(path, axis=0))):
+        # Around the flank the width turns from vertical to transverse.
+        guide = [(0,-1,0), (.42,-1,0), (1,-.38,0)][i] if i < 3 else (1,0,0)
+        normal = np.cross(guide, tangent)
+        normal /= np.linalg.norm(normal)
+        across = np.cross(tangent, normal) / np.linalg.norm(tangent)
+        sections.append([point + u*across + v*normal for u,v in
+                         [(-.020,-.006),(.020,-.006),(.020,.003),
+                          (.016,.006),(-.016,.006),(-.020,.003)]])
+    strap = loft(sections, LINING)
+    for i in range(len(path)-1):
+        # Darken the lining, polishing the high points at the shoulder.
+        wear = 1.12 if 4 <= i <= 7 else 1
+        for j, tint in enumerate([LINING, LINING, EDGE, HIDE, EDGE*.79, LINING]):
+            start = i*12 + j*2
+            strap.c[start:start+2] = tint * wear
+    return strap
+
+
 def satchel():
-    """A field satchel at the right hip behind, hung from the strap."""
-    s = [bevel(0.2, 0.17, 0.095, 0, -0.04, 0, LEATHER, 0.016),
-         bevel(0.21, 0.07, 0.105, 0, 0.03, 0.0, shade(LEATHER, 0.82), 0.012),  # its flap
-         bevel(0.03, 0.04, 0.014, 0, 0.0, 0.058, BRASS, 0.005),  # the clasp
-         bevel(0.19, 0.05, 0.02, 0, -0.1, 0.05, shade(LEATHER, 1.1), 0.006)]  # a front pocket
-    return [x.move(-0.2, -0.11, -0.115) for x in s]
+    """Rounded gussets and a tongue folded down over the flap, facing away from his coat."""
+    bag = loft([ring(-.092,.088,.034),ring(-.079,.106,.049),ring(.062,.098,.039)],
+               HIDE, cols=[EDGE*.68,HIDE*.84])
+    flap = loft([ring(.004,.099,.050),ring(.013,.109,.055),ring(.081,.102,.049)],
+                HIDE, cols=[EDGE,HIDE])
+    # Pinch in the sides and bow the flap across the loaded pouch.
+    for piece in (bag, flap):
+        for i in (0, 4):
+            piece.c[16+2*i:18+2*i] = LINING
+        piece.c[28:30] *= 1.16
+    flap.v[[6,7],1] -= .014
+    tab = loft([ring(y,w,.005,cz=z,n=4) for y,w,z in
+                [(-.056,.008,-.049),(-.046,.017,-.052),(.048,.017,-.055)]],
+               LINING, cols=[EDGE, LINING])
+    clasp = lathe([(-.004,.014),(.004,.012)], BRASS, n=6)
+    clasp.c[:12] = EDGE
+    clasp = clasp.turn(rx=-np.pi/2).move(y=-.017,z=-.059)
+    return [s.turn(ry=.49,rz=-.074).move(-.153,.014,-.163) for s in (bag, flap, tab, clasp)]
 
 
 def head():

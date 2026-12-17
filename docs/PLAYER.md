@@ -1,13 +1,10 @@
-# The investigator, made in Blender (round 81)
+# Investigator model and animation
 
-The investigator's figure and every clip he plays (the carried gaits, each weapon's blows and parry, the roll and backstep, the revolver, the swallow, the Reagent, the flask, the
-Powder, the match, the incantation, the helm, the staggers and the fall) are made in Blender from code in `tools/player/`, baked to compact data in `src/data/player/`, and played
-by the game's own figure (`src/render/playerClips.ts`, `playerPose.ts`). The game still has no skeletal animation (CLAUDE.md, out of scope): a clip is a track of **joint
-quaternions for every 60 Hz frame of the move**, sampled with slerp onto the same rigid-part `Figure` the people and the creatures use (`docs/DECISIONS.md`, round 81).
-Nothing about a move's timing, hit sphere, motion or stamina is changed: the clips are made for the numbers in `src/data/moves.ts` and `weapons.ts`, and `tests/playerClips.test.ts`
-keeps each one to them.
+The game uses a textured, skinned investigator with three levels of detail. [Figure models](FIGURE_MODELS.md#investigator-motion) covers the current body, glove rig, moving equipment, cloth and rebuild steps. Run `npm run dev` and open `/tools/people/review.html?live&ids=investigator` to scrub the actions with any of the five weapons.
 
-## The pipeline
+The Blender scripts under `tools/player/` supply the fallback body, equipment and 60 Hz joint tracks for movement, combat and interactions. [Clip sampling](../src/render/playerClips.ts) interpolates rotations and maps action cues to the timings in `src/data/moves.ts` and `weapons.ts`. [The player pose](../src/render/playerPose.ts) layers balance and follow-through over those tracks. Foot placement, hand articulation and cloth motion run on the posed figure. The simulation owns movement, hit detection, stamina costs and action timing.
+
+## Blender pipeline
 
 ```
 node tools/player/export_data.mjs        game's numbers (moves, weapons, colours)   -> build/game.json
@@ -86,16 +83,11 @@ frame (a flask once thrown, a match once the lamp is lit).
 * `death` holds its last frame (`m.hold`): end lying still. `chant` and `helm` are `iframes` for their whole length: they are long, slow and must be able to loop their middle (no
   pop at the ends; the game plays frames `0 … frames`).
 
-### What is laid over the carried gait (2026-11-28)
+### Weight and stride timing
 
-The gaits are loops, and the simulation gives him his whole speed in one tick, turns him at 12 rad/s and stops him dead. `src/render/gaitLife.ts`
-(numbers: `src/data/gaitTuning.ts`) lays his weight over the carried pose after it is made and eased, as `hitReact.ts` lays a blow's rocking: a lean
-the way his speed changes (into a start, back from a stop, into a turn, aside into a strafe), the shoulders following a turn of the feet late and the
-head sooner, the shoulders rocking and the chest giving at each heel by shares that wander, and the head and the free arm wandering a little. It is on
-only while the carried gait is drawn (no move, kneel, ride, fall or scene): **a move's clip is drawn as it was keyed**, so nothing here needs keying
-for. The pelvis's share of a lean is turned back at the hips, so the boots stay where the stride put them. The stride phase waits at a first step
-while he stands (`src/render/stridePhase.ts`), and the footfalls heard and printed fall as the gaits' boots do: **the right heel strikes at a
-stride loop's first frame and the left half way**, which a re-keyed gait must keep.
+[The gait layer](../src/render/gaitLife.ts) adds the lean into a start or turn, the weight rocking back at a stop and the shoulders following the feet. It compensates at the hips to keep the boots on the ground. These offsets enter the [pose transition](../src/render/poseBlend.ts) along with the rest of the carried pose and ease out by the first active frame of an action. Hit reactions run after the blend.
+
+[The stride clock](../src/render/stridePhase.ts) waits at the first step while the investigator stands. Keep the right heel strike at the start of the loop and the left halfway through when re-keying a gait. Footstep audio and footprints use those phases.
 
 ## Style
 

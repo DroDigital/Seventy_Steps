@@ -3,6 +3,8 @@
  * segment lengths. World-space drag and gravity act on the moving rest pose. */
 import * as THREE from 'three';
 import type { Figure } from './figures';
+import { breathe } from './playerActing';
+import { createEquipmentMotion } from './investigator';
 import { COAT_FOLDS } from './coatFolds';
 
 const { clamp } = THREE.MathUtils;
@@ -34,7 +36,11 @@ export function createPlayerCloth(f: Figure) {
   if (!f.skin?.fitted || f.character !== 'player') return;
   const skin = f.skin;
   const bone = (name: string) => skin.bones[skin.names.indexOf(name)];
+  const equipment = createEquipmentMotion(f);
   const spine = bone('spine');
+  const loose = ['scarf', 'hat'].map(name => ({
+    joint: bone(name), hat: name === 'hat', last: v(), velocity: v(), x: spring(), z: spring(),
+  }));
   const shoulders = [bone('clavicleR'), bone('clavicleL')];
   const panels = ['R', 'L'].flatMap((side, i) =>
     ['Front', 'Back'].map((face, j) => {
@@ -120,17 +126,54 @@ export function createPlayerCloth(f: Figure) {
       upper.rotation.set(-front * x.angle, 0, side * z.angle);
       hem.rotation.set(-front * tipX.angle, 0, side * tipZ.angle);
     }
+    // A hat sits on top of its pivot and the ends of the scarf hang
+    // below theirs. Measure the actual anchors after all posing, including
+    // camera-independent root movement and turns, in metres per second.
+    for (const { joint, hat, last, velocity: previous, x, z } of loose) {
+      joint.getWorldPosition(point);
+      if (reset) {
+        x.angle = x.speed = z.angle = z.speed = 0;
+      }
+      if (reset || frozen) velocity.set(0, 0, 0);
+      else velocity.subVectors(point, last).divideScalar(dt);
+      last.copy(point);
+      if (measured && !frozen && !reset) drive.subVectors(previous, velocity).divideScalar(dt).clampLength(0, 32);
+      else drive.set(0, 0, 0);
+      previous.copy(velocity);
+      joint.parent!.getWorldQuaternion(inverse).invert();
+      drive.addScaledVector(velocity, hat ? -0.3 : -1.65).applyQuaternion(inverse);
+      if (!hat) {
+        drive.addScaledVector(down.set(0, -1, 0).applyQuaternion(inverse), 9.81);
+        if (!sheltered) drive.x += 1.15 * Math.sin(2.3 * time);
+      }
+      for (let i = 0; i < steps; i++) {
+        if (hat) {
+          integrate(x, drive.z, 730, 34, -0.047, 0.047, h);
+          integrate(z, -drive.x, 730, 34, -0.036, 0.036, h);
+        } else {
+          integrate(x, -3.4 * drive.z, 350, 21, -0.17, 0.032, h);
+          integrate(z, 2.8 * drive.x, 290, 19, -0.15, 0.15, h);
+        }
+      }
+      joint.rotation.set(x.angle, 0, z.angle);
+    }
     measured = !reset && !frozen;
     frozen = false;
 
     // Distribute twist through the lower back and lift each collar as its
     // arm rises. These deformation bones leave the hand and head tracks intact.
     spine.quaternion.copy(f.torso.quaternion).invert().slerp(identity, 0.68);
-    const breath = Math.sin(time * 1.64 + 0.14 * Math.sin(0.63 * time));
+    const breath = Math.sin(breathe(time)) * (skin.breathing ?? 1);
+    // Expand the chest from the waist. The collarbone also reaches forward
+    // when the elbow crosses the body, even if the upper arm remains low.
+    spine.rotateX(-0.012 * breath);
     for (let i = 0; i < 2; i++) {
       const side = i ? 1 : -1;
       arm.set(0, -1, 0).applyQuaternion((i ? f.armL : f.armR).quaternion);
-      shoulders[i].rotation.set(0, -side * 0.095 * arm.z, side * (0.071 * (1 + arm.y) + 0.013 * breath));
+      const reach = 0.14 * arm.z - 0.05 * side * arm.x;
+      const raise = 0.091 * (1 + arm.y) + 0.021 * breath;
+      shoulders[i].rotation.set(-0.043 * arm.z, -side * reach, side * raise);
     }
+    equipment();
   };
 }

@@ -52,3 +52,44 @@ def place(side, p, out, w, fit, ramp):
             w[:,last] -= share
             w[:,index] += share
             last = index
+
+
+def refit(pos, bi, bw, bones, tris):
+    """Align the curled right glove with the handle in tools/player/grip.py."""
+    index = {b['name']: i for i, b in enumerate(bones)}
+    # The source web carries the thumb influence down the whole outside
+    # edge of the index. Beyond the thumb tip these vertices move with
+    # the index, otherwise they form a spike when the fingers close.
+    for side in 'RL':
+        z = pos[:, 2] - bones[index['hand'+side]]['at'][2]
+        tip = (bi == index['thumb'+side+'1']) & (z[:, None] > .054)
+        ray = np.clip((z - .043) / .030, 0, 2)
+        bi[tip] = (index['index'+side+'0'] + np.rint(ray[tip.nonzero()[0]])).astype(int)
+    wrist = np.array(bones[index['handR']]['at'])
+    # Rotate the line from little to index onto the weapon, keeping each
+    # finger's pivot and all of its vertices in the same frame.
+    angle = np.radians(130.)
+    c, s = np.cos(angle), np.sin(angle)
+    turn = np.array([[1., 0, 0], [0, c, -s], [0, s, c]])
+    channel = wrist + [.001, -.054, .018]
+    centre = wrist + [.012, -.074, 0]
+    first, last = index['palmR'], index['thumbR1']
+    for b in bones[first + 1:last + 1]:
+        b['at'] = (centre + turn @ (b['at'] - channel)).tolist()
+    share = (bw * ((bi >= first) & (bi <= last))).sum(1)
+    # Ease the web of leather between the refitted palm and fixed cuff,
+    # solving across UV seams. Keep the knuckles and thumb in their new pose.
+    cuff = np.isin(bi[:, 0], [first, index['handR'], index['forearmRollR']])
+    softness = cuff * np.clip((.045 - abs(pos[:, 1] - wrist[1])) / .026, 0, 1)
+    softness *= (share > .01) | (pos[:, 1] < wrist[1] + .014)
+    pos += share[:, None] * (centre + (pos - channel) @ turn.T - pos)
+    points, src, inv = np.unique(pos, axis=0, return_index=True, return_inverse=True)
+    t = inv.ravel()[tris]
+    a, b = t.ravel(), np.roll(t, 1, axis=1).ravel()
+    count = np.maximum(1, np.bincount(np.r_[a, b], minlength=len(points)))[:, None]
+    for _ in range(4):
+        neighbours = np.zeros_like(points)
+        np.add.at(neighbours, a, points[b])
+        np.add.at(neighbours, b, points[a])
+        points += .55 * softness[src, None] * (neighbours / count - points)
+    pos[:] = points[inv.ravel()]

@@ -97,7 +97,7 @@ export function investigator(): Figure {
   // Oil belongs to each pilot's inventory. Reuse the hand mesh outside the permanent skin.
   const oil = (f.props.flask as THREE.Mesh).clone();
   oil.name = 'beltOil';
-  oil.position.set(-0.13, 0.057, 0.157);
+  oil.position.set(-0.11, 0.221, 0.13); // model_gear.py OIL, with the neck in the belt loop
   f.torso.add(oil);
   f.beltOil = oil;
   return f;
@@ -106,4 +106,65 @@ export function investigator(): Figure {
 /** The action spends the last flask on entry. The clip still owns it until release. */
 export function showCarriedOil(f: Figure, stock: number, throwing: boolean): void {
   if (f.beltOil) f.beltOil.visible = stock > 0 && !throwing && !f.held?.props.includes('flask');
+}
+
+// Scrubbing can rebuild the cloth solver on an already posed figure.
+// Keep one copy of the original kit for each pilot, including the companion.
+const worn = new WeakMap<Figure, () => void>();
+
+/** The belt follows the lower back. Bend just the strap and lantern hanger
+ * between their anchors and swing the bag off its top edge with the coat.
+ * Keeping the packed pieces together avoids any extra draw calls. */
+export function createEquipmentMotion(f: Figure): () => void {
+  const update = worn.get(f);
+  if (update) return update;
+  const skin = f.skin!;
+  const bone = (name: string) => skin.bones[skin.names.indexOf(name)];
+  const spine = bone('spine'), shoulder = bone('clavicleL'), fold = bone('coatBackR');
+  const gear = skin.parts.find(mesh => mesh.parent === f.torso)!;
+  const { start, count } = gear.geometry.drawRange;
+  // Face order in tools/player/model.py. The holster and flask loop between
+  // the hanger and satchel move rigidly with the belt.
+  const hanger = 144 * 3, bag = count - 144 * 3;
+  const ranges = [[0, hanger + 36 * 3], [bag, count]] as const;
+  const pos = gear.geometry.getAttribute('position') as THREE.BufferAttribute;
+  const nor = gear.geometry.getAttribute('normal') as THREE.BufferAttribute;
+  const rest = [pos, nor].map(a => a.setUsage(THREE.DynamicDrawUsage).array.slice(start * 3));
+  const oil = f.beltOil!, at = oil.position.clone();
+  const pivot = new THREE.Vector3(-0.153, 0.076, -0.163);
+  const inverse = new THREE.Quaternion(), swing = new THREE.Quaternion();
+  const p = new THREE.Vector3(), n = new THREE.Vector3(), source = new THREE.Vector3();
+  const step = () => {
+    gear.quaternion.copy(spine.quaternion);
+    f.holstered!.quaternion.copy(gear.quaternion);
+    oil.quaternion.copy(gear.quaternion);
+    oil.position.copy(at).applyQuaternion(gear.quaternion);
+    inverse.copy(gear.quaternion).invert();
+    swing.identity().slerp(fold.quaternion, 0.72);
+    for (const [from, to] of ranges) for (let i = from; i < to; i++) {
+      p.fromArray(rest[0], i * 3);
+      n.fromArray(rest[1], i * 3);
+      if (i >= bag) {
+        p.sub(pivot).applyQuaternion(swing).add(pivot);
+        n.applyQuaternion(swing);
+      } else {
+        const collar = i < hanger ? THREE.MathUtils.smoothstep(p.y, 0.4, 0.6) : 0;
+        const waist = i < hanger ? 1 - THREE.MathUtils.smoothstep(p.y, 0.17, 0.46) : THREE.MathUtils.smoothstep(p.y, 0.02, 0.18);
+        source.copy(p);
+        p.sub(shoulder.position).applyQuaternion(shoulder.quaternion).add(shoulder.position)
+          .lerp(source, 1 - collar).applyQuaternion(inverse).lerp(source, waist);
+        source.copy(n);
+        n.applyQuaternion(shoulder.quaternion).lerp(source, 1 - collar).applyQuaternion(inverse).lerp(source, waist).normalize();
+      }
+      pos.setXYZ(start + i, p.x, p.y, p.z);
+      nor.setXYZ(start + i, n.x, n.y, n.z);
+    }
+    for (const attr of [pos, nor]) {
+      attr.clearUpdateRanges();
+      for (const [from, to] of ranges) attr.addUpdateRange((start + from) * 3, (to - from) * 3);
+      attr.needsUpdate = true;
+    }
+  };
+  worn.set(f, step);
+  return step;
 }

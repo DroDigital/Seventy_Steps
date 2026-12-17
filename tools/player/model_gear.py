@@ -15,9 +15,10 @@ GREEN = np.array([0.17, 1.0, 0.63])  # Void Green, the anomaly colour: the Reage
 
 def lantern_mount():
     """What the lantern hangs from, fixed on the belt (torso frame): a loop on the belt's end, a strap out to a brass clip over the lantern."""
-    return [box(0.03, 0.075, 0.05, 0.225, -0.03, PZ, LEATHER),
-            slab(0.022, 0.07, 0.024, (0.225 + PX) / 2, PY, PZ, LEATHER, rz=float(np.pi / 2)),
-            bevel(0.03, 0.03, 0.03, PX, PY, PZ, BRASS, 0.006)]
+    hanger = loft([ring(.21,.013,.024,cx=.151,cz=PZ,n=4),
+                   ring(.063,.014,.021,cx=.199,cz=PZ,n=4),
+                   ring(PY,.015,.014,cx=PX,cz=PZ,n=4)], PATINA, cols=[INK, PATINA*.84])
+    return [hanger, box(.032,.025,.033,PX,PY,PZ,GILT)]
 
 
 # A common brass edge and a cooler, almost black recess on all the investigator's kit.
@@ -76,6 +77,11 @@ def flame():
     return [loft(rings,LANTERN,cols=[LANTERN,LANTERN*1.12,[1.15,1.04,.80],LANTERN*1.08,LANTERN])]
 
 
+# High on the waist of the fitted coat, with the loop sewn into the belt.
+HOLSTER = (.112, .184, .144)
+OIL = (-.11, .164, .15)
+
+
 def holster():
     """Oxblood case with a burnished rim, shadowed interior and saddle stitches."""
     hide = np.array([.38, .176, .108])
@@ -94,7 +100,7 @@ def holster():
     for j in (1, 2):
         for i in (1, 3, 5, 7):
             shell.c[16*j+2*i:16*j+2*i+2] *= 1.24 if i == 1 else .76
-    pieces = [shell, box(.041,.107,.019,0,-.013,-.042,dark)]
+    pieces = [shell, box(.041,.107,.057,0,-.013,-.052,dark)]
     tab = loft([ring(y,w,.004,cz=z,n=4) for y,w,z in
                 [(-.115,.005,.041),(-.098,.013,.043),(-.054,.014,.047),(-.046,.012,.046)]],
                hide, cols=[edge, hide*.79, edge])
@@ -109,7 +115,7 @@ def holster():
             y = -.113-.082*t
             pieces.append(hull_points([(x-.002,y+.004,z+.0017),(x+.002,y+.004,z+.0017),
                                        (x,y-.004,z+.001),(x,y,z+.004)],edge*1.24))
-    return [s.move(.15,0,.185) for s in pieces]
+    return [s.move(*HOLSTER) for s in pieces]
 
 
 def flash():
@@ -135,10 +141,10 @@ def flash():
 
 
 def holstered_grip():
-    hx, hz = 0.15, 0.185
-    return [trim(slab(.044,.075,.052,hx,-.01,hz-.006,WALNUT,rx=.3,r=.006)),
-            bevel(.036,.024,.052,hx,.032,hz-.03,OXIDE,.004),
-            slab(.046,.009,.054,hx,.016,hz+.001,GILT,rx=.3,r=.002)]
+    hx, hy, hz = HOLSTER
+    return [trim(slab(.044,.075,.052,hx,hy-.01,hz-.006,WALNUT,rx=.3,r=.006)),
+            bevel(.036,.024,.052,hx,hy+.032,hz-.03,OXIDE,.004),
+            slab(.046,.009,.054,hx,hy+.016,hz+.001,GILT,rx=.3,r=.002)]
 
 
 def revolver():
@@ -177,8 +183,9 @@ def revolver():
 def oil_loop():
     """The loop belongs to the belt and stays behind when the bottle leaves."""
     loop = torus(.023,.007,0,0,0,PATINA,axis='y',n=7,m=3)
-    return [box(.035,.076,.044,-.13,-.002,.132,LEATHER),
-            trim(loop.scale(1,1.48,1)).move(-.13,-.033,.177)]
+    x, y, z = OIL
+    return [box(.035,.087,.054,x,y-.002,z-.045,PATINA),
+            trim(loop.scale(1,1.48,1)).move(x,y-.033,z)]
 
 
 def oil_flask():

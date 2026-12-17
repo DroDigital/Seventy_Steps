@@ -168,7 +168,7 @@
     <section><select id="who" aria-label="Figure"></select><select id="action" aria-label="Action"></select>
     <select id="weapon" aria-label="Equipped item"></select>
     <select id="speed" aria-label="Speed"><option value="1">Real time</option><option value=".5">Half speed</option><option value=".2">One fifth</option></select>
-    <select id="view" aria-label="Camera"><option value="full">Full figure</option><option value="hem">Coat hem</option><option value="R">Right hand</option><option value="L">Left hand</option></select>
+    <select id="view" aria-label="Camera"><option value="full">Full figure</option><option value="face">Face</option><option value="hem">Coat hem</option><option value="R">Right hand</option><option value="L">Left hand</option></select>
     <select id="lod" aria-label="Model detail"><option value="4">Near</option><option value="20">Middle</option><option value="40">Far</option></select></section>
     <section id="stage"></section>
     <label id="stock"><input type="checkbox" id="oil" checked /> Carry lamp oil</label>
@@ -304,9 +304,10 @@
         document.querySelector('output').textContent = def ? 'Frame '+Math.min(def.frames-1,Math.floor(current*60)) : current.toFixed(2)+' s';
         const center = new THREE.Vector3(0, 0.96, 0);
         const view = el('view').value;
-        if (view === 'hem') actor.body.localToWorld(center.set(0, -0.21, 0));
+        if (view === 'face') actor.head.localToWorld(center.set(0, 0.195, 0.03));
+        else if (view === 'hem') actor.body.localToWorld(center.set(0, -0.21, 0));
         else if (view !== 'full') actor['hand' + view].localToWorld(center.set(0, -0.071, 0.046));
-        camera.zoom = zoom / (view === 'full' ? 1.2 : view === 'hem' ? 0.59 : 0.26);
+        camera.zoom = zoom / (view === 'full' ? 1.2 : view === 'hem' ? 0.59 : view === 'face' ? 0.38 : 0.26);
         camera.updateProjectionMatrix();
         camera.position.setFromSphericalCoords(Number(el('lod').value), Math.PI / 2 - pitch, yaw).add(center);
         camera.lookAt(center);
