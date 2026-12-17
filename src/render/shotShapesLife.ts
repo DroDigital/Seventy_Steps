@@ -224,3 +224,19 @@ export const lens = (): THREE.BufferGeometry =>
     ball(0.3, HOT, [0, 0, 0.18]),
     ...around(4, (a) => gem(0.14, BODY, [Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0])),
   ]);
+
+/** The Shoggoth's slime-blister (2026-12-17, Phase 13b): a viscous tar bladder of fused bubbles with two greenish eye-pustules and a puckered orifice, trailing oily drops. */
+export const blister = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.84, DARK, [0, 0, 0.16], [1.06, 0.86, 1.18], BREATHE),
+    ball(0.46, BODY, [0.34, 0.28, 0.42], [1.1, 0.82, 1.05], BREATHE),
+    ball(0.38, DARK, [-0.42, 0.18, 0.28], [1, 0.9, 1.1], BREATHE),
+    ball(0.16, PALE, [-0.14, 0.48, 0.64], [1, 0.9, 1], BREATHE),
+    ball(0.08, HOT, [-0.14, 0.5, 0.78]),
+    ball(0.13, PALE, [0.46, 0.36, 0.68]),
+    ball(0.06, HOT, [0.48, 0.38, 0.8]),
+    ring(0.24, 0.07, BODY, [0.05, -0.18, 0.92], [0.2, 0.05, 0]),
+    ball(0.32, DARK, [0.02, -0.05, -0.68], [0.85, 0.78, 1.35], BREATHE),
+    ball(0.18, BODY, [-0.1, 0.04, -1.16]),
+    ball(0.11, DARK, [0.08, -0.06, -1.5]),
+  ]);

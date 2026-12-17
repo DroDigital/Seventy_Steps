@@ -218,3 +218,74 @@ Two paths are offered to the author in question 6:
 
 Negative prompt (both): `human face, skeleton, skull, octopus legs, spider legs, dragon, demon, bright neon green slime, cartoon, cute,
 toy, solid rock, crystal, sharp geometric spikes, clothing, weapon, base, pedestal`
+
+## Built (2026-12-17, Phase 13b)
+
+Two separate `.s7m` assets under §13 (`bossVariant.model.asset` in `src/data/entities/greater.ts`), shared procedural kit in
+`tools/creatures/creatures/shoggoth_kit.py`:
+
+### Standard Shoggoth (`public/creatures/models/shoggoth.s7m`, 2.94 m)
+- **Tripo generation** (family `hd`, `v3.5-20261108`, textured, unrigged, exact prompt & negative prompt above):
+  - **`s13-shoggoth-a1-20261217` (selected on 1st generation)** — task `01a28196-27db-7af1-93a7-53322da558e9`, model
+    `01a28197-e5cd-7560-ab5b-13624444b076`, export `01a28198-6ea0-772c-81c0-8318ebef8592`; decoded via `glb_plain.mjs` +
+    `tripo_body.py shoggoth --ahead x` into `tools/creatures/build/shoggoth/body.npz` (`1,019,400` points, `1,990,176` triangles,
+    `2048 px` raw texture).
+- **Geometry, skeleton, morphs & paint** (`shoggoth_body.py`, `shoggoth.py`, `shoggoth_paint.py`):
+  - Voxel-closed protoplasmic mound (`2.92 m` tall in `2.94 m` capsule, `0.0 cm` off ground, subtle front maw recess) rigged onto a
+    **45-bone skeleton** (`≤ 128` cap): `root` + 9 core/skirt/flank bones + 5 suction-maw bones (`mawBase`, `mawLipU/D/L/R`) + **6
+    five-bone extruded pseudopods** (`podL0..L2`, `podR0..R2`, 432 added tris, stowed smoothly inside `mass` at rest via `stowed` +
+    `HIDES = {'stowed': (POD_PARTS, 'mass')}`).
+  - **5,000 / 2,500 / 1,150 triangles** across 3 LODs (`8,650` tris total, `1,072,992` bytes), **256 px page** (`26` texels/m, `53%`
+    used, density `0.76..1.15` of median, worst pull `1.47`), **7 morphs** (`quiver`, `quiver2`, `stowed`, `pustules`, `maw`, `rear`,
+    `spread`).
+  - Wet obsidian-black & petrol-green/slate oil-slick sheen with 22 surface-snapped sickly greenish-yellow eye-pustules (no jagged raw
+    chartreuse patches, resting outer maw kept tar-black, `MODEL_TONE_SHARE.shoggoth = 0.16` demo-gated in `src/data/creatureFx.ts`).
+- **Clips, §10 moveset & hurt shape** (`shoggoth_clips.py`, `src/data/foeMovesGreater.ts`, `src/data/shotForms.ts`,
+  `src/render/shotShapesLife.ts`, `src/data/creatureSounds.ts`, `src/data/lang/story/{de,es,fr}/blowsFoes.ts`):
+  - **17 clips** (`idle`, `walk`, `run`, `turn`, `hurt_front/back/left/right`, `stagger`, `death`, `shog_lash -> shog_lash_2`,
+    `shog_engulf`, `shog_slam`, `shog_pustules`, `shog_slime`, `shog_pipe`), **0.0 cm deepest self-hit across all 17 clips including
+    `death`** (`check.py shoggoth` exits `clean`); `shog_slime` launches new unique **`'blister'`** shot form at `0 cm` from `gullet` on
+    frame 44; `SHARED_STILL` entry removed; `5.45` total physical power verified by `tests/foeAfar.test.ts` (body `1071 -> 906`, mind
+    `161.5 -> 158.7`).
+  - Hurt shape baked to `src/data/hurt/shapes/shoggoth.ts` (`40` capsules, `25` ending on joints, `12` clips, `3,376` keys, `32,811`
+    bytes baked).
+
+### Elder Shoggoth (`public/creatures/models/shoggoth_boss.s7m`, 6.30 m)
+- **Tripo generation** (family `hd`, `v3.5-20261108`, textured, unrigged, exact Elder Shoggoth prompt & negative prompt above):
+  - **`s13-shoggoth_boss-b1-20261217` (selected on 1st generation)** — task `01a28198-6f98-7987-970e-de90548262c2`, model
+    `01a2819a-6e2e-77aa-8366-95bf2e5055ef`, export `01a2819a-9415-7520-8a88-93af6fff8c29`; decoded via `glb_plain.mjs` +
+    `tripo_body.py shoggoth_boss --ahead x` into `tools/creatures/build/shoggoth_boss/body.npz` (`1,037,163` points, `1,997,288`
+    triangles, `2048 px` raw texture).
+- **Geometry, skeleton, morphs & paint** (`shoggoth_boss_body.py`, `shoggoth_boss.py`, `shoggoth_boss_paint.py`):
+  - Voxel-closed colossal mass (`6.25 m` tall in `6.30 m` capsule, `0.0 cm` off ground) rigged onto a **92-bone skeleton** (`≤ 256`
+    horror cap): `root` + 14 core/crest/flank/skirt bones + 5 suction-maw bones + **12 six-bone extruded pseudopods** (`podL0..L5`,
+    `podR0..R5`, `1,008` added tris, stowed inside `mass` at rest via `stowed` + `HIDES = {'stowed': (POD_PARTS, 'mass')}`).
+  - **14,000 / 6,800 / 3,000 triangles** across 3 LODs (`23,800` tris total, `2,832,294` bytes), **1024 px page** (`46` texels/m,
+    `39%` used, density `0.67..1.56` of median, worst pull `1.48`), **8 morphs** (`quiver`, `quiver2`, `stowed`, `pustules`, `maw`,
+    `rear`, `train`, `spread`), 32 surface-snapped sickly green-yellow eye-pustules (`eye_radius = 0.18`).
+- **Clips, §9 reshapes ¶ & hurt shape** (`shoggoth_boss_clips.py`, `src/data/bossMovesDream.ts`, `src/data/bossMoves.ts`):
+  - Applied all 3 §9 reshapes (`tight: true` on `shoggoth_eyes`, `shoggoth_pseudopods`, `shoggoth_crush`) + `by`/`from` across all 9
+    boss blows (English tips preserved verbatim; `isFoeBlow` updated to `FOE_IDS.has(id)` and `mergeStoryTables` added in
+    `src/data/lang/story/table.ts` so dual `shoggoth` + `shoggoth#boss` translation keys stay isolated).
+  - **20 clips** (`idle`, `walk`, `run`, `turn`, `hurt_front/back/left/right`, `stagger`, `death`, `phase`, all 9 boss blows incl.
+    `shoggoth_maw -> shoggoth_maw_burst`, `shoggoth_train`, `shoggoth_tekeli`, `shoggoth_ripple`), **0.0 cm deepest self-hit across all 20
+    clips including `death`** (`check.py shoggoth_boss` exits `clean`).
+  - Hurt shape baked to `src/data/hurt/shapes/shoggoth_boss.ts` (`87` capsules, `61` ending on joints, `15` clips, `8,857` keys,
+    `85,161` bytes baked).
+
+### Proof pictures
+- **Standard Shoggoth**:
+  - Turn (moon): `docs/creature_models/shoggoth_turn_moon.png`
+  - Turn (lantern): `docs/creature_models/shoggoth_turn_lantern.png`
+  - Motion (`walk`, `shog_pustules`, `shog_slime`, `death`): `docs/creature_models/shoggoth_motion.png`
+  - Strikes with hit volumes (`shog_lash`, `shog_slam`): `docs/creature_models/shoggoth_strike.png`
+- **Elder Shoggoth**:
+  - Turn (moon): `docs/creature_models/shoggoth_boss_turn_moon.png`
+  - Turn (lantern): `docs/creature_models/shoggoth_boss_turn_lantern.png`
+  - Motion (`phase`, `shoggoth_train`, `shoggoth_maw`, `shoggoth_tekeli`, `death`): `docs/creature_models/shoggoth_boss_motion.png`
+  - Strikes with hit volumes (`shoggoth_pseudopods`, `shoggoth_crush`): `docs/creature_models/shoggoth_boss_strike.png`
+
+### Notes for the author's eye
+- Pseudopods are wholly collapsed into the mound at rest via `morph_stowed = 1.0` + `HIDES`, so idles/walks read strictly as a shapeless protoplasmic bubble heap until `shog_lash`, `shog_engulf`, `shoggoth_pseudopods`, or `shoggoth_engulf` erupt them.
+- In `shoggoth_boss_turn_*.png`, `front` (`panel 1`) and `back` (`panel 4`) sit near arena columns because of the 6.3 m boss's wide footprint; `q34`, `left`, `right`, and `q34b` show the unobstructed silhouettes beside its sprite.
+- `guardBreak` and `parried` borrow `stagger`; `evade` borrows `run` (`shoggoth` only).

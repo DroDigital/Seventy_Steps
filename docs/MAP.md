@@ -276,3 +276,10 @@ New work adds its line here, not to CLAUDE.md.
   (strict 72° 5-fold pentaradial body over Tripo HD organic texture donor on 78 bones, five folding serrated wings of 5 bones each = 25 wing
   bones, `_parts` five-sided metallic molecular-disturbance emitter, pentagram 5-paddle stride, `_blows` `elder_*` in
   `data/foeMovesGreater.ts`); baked hurt shapes `src/data/hurt/shapes/{albino_penguin,gnoph_keh,elder_thing}.ts`.
+- 2026-12-17, Mountains of Madness, part 2 (Phase 13b; `docs/creature_models/shoggoth.md`): `tools/creatures/creatures/shoggoth_kit.py`
+  (shared Tripo voxel-closing, analytical mass+maw skinning, stowed/erupting pseudopod meshes, quiver/pustule/maw/rear/train/spread
+  morphs, wet obsidian-petrol paint & surface-snapped eye-pustules, `<pod>_aim` solver), `shoggoth*.py` (2.94 m, 45 bones, 6 pods,
+  `_blows` `shog_*` in `data/foeMovesGreater.ts`, `'blister'` shot in `shotForms.ts` & `render/shotShapesLife.ts`), `shoggoth_boss*.py`
+  (6.30 m via §13 `bossVariant.model.asset`, 92 bones, 12 pods, §9 reshapes in `data/bossMovesDream.ts`), `src/data/lang/story/table.ts`
+  (`mergeStoryTables` for dual boss+standard translation tables), `MODEL_TONE_SHARE.shoggoth` in `data/creatureFx.ts`, and baked hurt shapes
+  `src/data/hurt/shapes/{shoggoth,shoggoth_boss}.ts`.

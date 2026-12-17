@@ -109,6 +109,15 @@ export const ES_BLOWSFOES: StoryTable = {
     "Two crinoid arms lift a five-sided metallic device with a cold click and loose a pulse. Step off its line.": "Dos brazos crinoideos alzan con un chasquido frío un aparato metálico pentagonal y disparan un pulso. Salid de su línea.",
     "Its starfish crown tilts up, its wings spread, and eerie piping fills the air. Get behind stone, or cut it short.": "Su corona estrellada se inclina arriba, sus alas se despliegan y un flauteo siniestro llena el aire. Poned piedra en medio, o cortadlo.",
   },
+  shoggoth: { // (2026-12-17, Phase 13b)
+    "Pseudopods erupt from its bubbling flanks and lash wide, then back again. Guard the first; roll the return.": "De sus flancos burbujeantes brotan seudópodos que azotan de lado a lado y vuelven. Bloquead el primero; rodad ante el regreso.",
+    "The trailing pseudopods whip back across its front a breath late. Roll through them, then strike the mass.": "Los seudópodos rezagados vuelven en látigo ante su frente un instante después. Rodad a través y golpead la masa.",
+    "Twin oozing tendrils shoot forward to draw you into its jelly. No guard holds it; roll away.": "Dos zarcillos rezumantes salen disparados para arrastraros a su gelatina. Ningún bloqueo lo detiene; rodad lejos.",
+    "Its whole bubbling bulk rears high and crashes forward. Roll aside as it drops, then strike.": "Toda su mole burbujeante se alza en alto y se desploma hacia delante. Rodad a un lado al caer, y luego golpead.",
+    "Greenish eye-pustules swell across its flanks and burst all round it. Step back, or roll as they pop.": "Pústulas oculares verdosas se hinchan por sus flancos y estallan en derredor. Retroceded, o rodad cuando revienten.",
+    "A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.": "Una garganta pasajera se abre con una arcada húmeda y lanza cieno negro que queda donde cae. Seguid moviéndoos.",
+    'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.': 'Ampollas vocales se hinchan y silban «¡Tekeli-li!» en un grito musical burlón. Cortad su visión, o silenciadlo de un golpe.',
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Su frente roma se lanza contra vosotros y la boca oculta se cierra de golpe. Bloquead; es rápido, no pesado.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Se afianza sobre sus cuatro patas y los tentáculos de su lomo azotan de lado a lado ante él. Retroceded, o rodad por debajo.",

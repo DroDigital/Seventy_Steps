@@ -81,6 +81,7 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   dunwich_horror: 0.3, // (none in the demo, which has no Horror)
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
   gnoph_keh: 0.24, // weathered hoar-grey / dirty off-white polar fur: reads hoar-grey rather than bright blue under the moon (2026-12-16, Phase 13a)
+  shoggoth: 0.16, // wet obsidian-black iridescent protoplasm & greenish eye-pustules: keeps dark oil sheen by moon without washing purple (2026-12-17, Phase 13b)
 };
 
 /**

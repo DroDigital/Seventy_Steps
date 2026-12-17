@@ -11,7 +11,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ATTACKS, LIBRARY, attackRange, pacedAttack, type AttackDef } from '../src/data/attacks';
+import { SIGNATURES } from '../src/data/attackSignatures';
 import { OWNER, OWN_SPECS, baseOf, isFoeBlow } from '../src/data/bossMoves';
+import { strikesDirect } from '../src/data/bossPace';
 import { CREATURE_SOUNDS } from '../src/data/creatureSounds';
 import { FOE_BLOWS, MARKS, MATTERS, OWN_BLOWS, TEMPOS, blowOf } from '../src/data/foeBlows';
 import { FOE_MOVES } from '../src/data/foeMoves';
@@ -34,7 +36,7 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 const SHARED_STILL = [
   'albino_penguin', 'beast_in_the_cave', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dhole',
   'flying_polyp', 'formless_spawn', 'ghast', 'gnorri', 'gug', 'gyaa_yothn', 'hybrid_mummy', 'kn_yan_dweller', 'man_of_leng',
-  'moon_beast', 'nameless_city_reptile', 'night_gaunt', 'serpent_man', 'shantak', 'shoggoth',
+  'moon_beast', 'nameless_city_reptile', 'night_gaunt', 'serpent_man', 'shantak',
   'star_spawn', 'venusian_man_lizard', 'wamp', 'yekubian', 'yithian', 'ym_bhi', 'zoog',
 ];
 
@@ -57,13 +59,13 @@ const weight = (ids: readonly AttackId[]): number => ids.flatMap(chain).reduce((
 const opens = (id: string): AttackDef[] => getEntity(id)!.behavior.attacks.map((a) => ATTACKS[a]);
 /** At close quarters: a blow of the blade's kind, or a leap that closes the ground (2026-12-07, Phase 10: the winged hybrid's swoop, built on the
  * dive, data/foePace.ts `fromAfar`'s "a leap that closes the ground, which is a blow at close quarters"). */
-const close = (a: AttackDef): boolean => a.kind === 'melee' || (a.kind === 'area' && (a.lunge ?? 0) > 1);
+const close = (a: AttackDef): boolean => strikesDirect(a);
 const each = own.map((d) => [d.id] as const);
 
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'gnoph_keh', 'mi_go', 'elder_thing', 'being_from_beyond', 'thousand_young']);
+    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'gnoph_keh', 'mi_go', 'elder_thing', 'shoggoth', 'being_from_beyond', 'thousand_young']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
@@ -160,20 +162,29 @@ describe.each(each)("%s's own moveset", (id) => {
   });
 
   it('each attack has its own mark and matter in its creature\'s colours, its own sound, its performer, its origin if it looses anything, and what it teaches', () => {
-    const lines = OWN_BLOWS[id];
-    expect(Object.keys(lines).sort()).toEqual([...all].sort());
-    const seen = new Set<string>();
+    if (id in FOE_BLOWS) {
+      const lines = OWN_BLOWS[id];
+      expect(Object.keys(lines).sort()).toEqual([...all].sort());
+      const seen = new Set<string>();
+      for (const a of all) {
+        const b = lines[a];
+        expect(blowOf(id, a)).toBe(b);
+        expect(MARKS, a).toContain(b.mark);
+        expect(TEMPOS, a).toContain(b.tempo);
+        expect(MATTERS, a).toContain(b.matter);
+        if (b.accent) expect(b.accent, a).not.toBe(b.mark);
+        expect(b.hues, a).toEqual(FOE_BLOWS[id].hues);
+        const key = `${b.mark}/${b.tempo}/${b.matter}/${b.accent ?? ''}`;
+        expect(seen.has(key), `${a} is drawn as another of its blows: ${key}`).toBe(false);
+        seen.add(key);
+      }
+      expect(blowOf(id)).toBe(FOE_BLOWS[id]);
+      expect(blowOf(id, 'stagger')).toBe(FOE_BLOWS[id]);
+    } else {
+      expect(id in SIGNATURES, `${id} has neither FOE_BLOWS nor SIGNATURES`).toBe(true);
+      expect(OWN_BLOWS[id]).toBeUndefined();
+    }
     for (const a of all) {
-      const b = lines[a];
-      expect(blowOf(id, a)).toBe(b);
-      expect(MARKS, a).toContain(b.mark);
-      expect(TEMPOS, a).toContain(b.tempo);
-      expect(MATTERS, a).toContain(b.matter);
-      if (b.accent) expect(b.accent, a).not.toBe(b.mark);
-      expect(b.hues, a).toEqual(FOE_BLOWS[id].hues);
-      const key = `${b.mark}/${b.tempo}/${b.matter}/${b.accent ?? ''}`;
-      expect(seen.has(key), `${a} is drawn as another of its blows: ${key}`).toBe(false);
-      seen.add(key);
       expect(CREATURE_SOUNDS[id].attacks?.[a], `${a} has no sound of its own`).toBeDefined();
       expect(attackSound(id, a)?.set).toBe(CREATURE_SOUNDS[id].attacks![a]);
       expect(OWN_SPECS[a].by, `${a} names no performer`).toBeTruthy();
@@ -181,8 +192,6 @@ describe.each(each)("%s's own moveset", (id) => {
       expect(!!OWN_SPECS[a].from, `${a}: an origin is named where something leaves the body, and only there`).toBe(looses);
       expect(tipOf(a), a).toBeTruthy();
     }
-    expect(blowOf(id)).toBe(FOE_BLOWS[id]);
-    expect(blowOf(id, 'stagger')).toBe(FOE_BLOWS[id]);
     expect(new Set(def.behavior.attacks.map((a) => CREATURE_SOUNDS[id].attacks![a])).size, 'no two of its attacks sound alike').toBe(def.behavior.attacks.length);
     expect(new Set(def.behavior.attacks.map((a) => tipOf(a))).size).toBe(def.behavior.attacks.length);
   });

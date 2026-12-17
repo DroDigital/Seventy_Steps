@@ -20,8 +20,9 @@ const horrors: { id: string; def: EntityDef; script: boolean }[] = ENTITIES.flat
   ...(d.bossVariant?.bossScript ? [{ id: d.id, def: { ...d, bossScript: d.bossVariant.bossScript, behavior: { ...d.behavior, ...d.bossVariant.behavior } } as EntityDef, script: true }] : []),
 ]);
 const isHorror = (id: string): boolean => horrors.some((h) => h.id === id);
-/** The standard enemies whose blows are their own (2026-12-02), and with the horrors, everyone whose moveset is. */
+/** The standard enemies whose blows are their own (2026-12-02), including dual-form horrors that also carry their own standard blows (shoggoth), and with the horrors, everyone whose moveset is. */
 const converted = ENTITIES.filter((d) => !isHorror(d.id) && d.behavior.attacks.some((a) => a in OWN_SPECS));
+const dual = ENTITIES.filter((d) => isHorror(d.id) && d.behavior.attacks.some((a) => a in OWN_SPECS));
 const fighters = [...horrors, ...converted.map((d) => ({ id: d.id, def: d, script: false }))];
 const isFighter = (id: string): boolean => fighters.some((h) => h.id === id);
 
@@ -56,7 +57,9 @@ function shape(id: AttackId, depth = 0): string {
 }
 
 describe("every horror's moveset is its own (2026-11-24), and every standard enemy's that has been given one (2026-12-02)", () => {
-  const blows = new Map(fighters.map((h) => [h.id, blowsOf(h.def, h.script)]));
+  const blows = new Map<string, Set<AttackId>>();
+  for (const h of fighters) blows.set(h.id, new Set([...(blows.get(h.id) ?? []), ...blowsOf(h.def, h.script)]));
+  for (const d of dual) for (const id of blowsOf(d, false)) blows.get(d.id)!.add(id);
   const common = ENTITIES.filter((d) => !isFighter(d.id)).flatMap((d) => [...blowsOf(d, false)]);
 
   it('a ghoul is among them, beside the horrors', () => {

@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister',
   // shapes of the night
   'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -48,6 +48,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // the slime and the flesh
   being_of_ib: one('spawn'), // the batrachian Ib-folk: a clot of spawn, each egg with its dark eye
   formless_spawn: one('ooze'), // Tsathoggua's spawn: a black blob that puts out and draws in its stubs
+  shoggoth: one('blister'), // "slime-spewing protoplasm" ("At the Mountains of Madness"): a glistening black slime-blister veined with green eye-pustules (2026-12-17, Phase 13b)
   tsathoggua: one('eyeglob'), // the toad-god: a fat black glob with two eyes on its brow
   dhole: one('grub'), // the bleached burrowing worm: a ringed grub, wriggling
   yig: one('viper'), // father of serpents: a diamond-backed snake, loosed head first

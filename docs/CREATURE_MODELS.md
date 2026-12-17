@@ -172,6 +172,16 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 13b is built, and Phase 13 (Mountains of Madness) with it** (2026-12-17): the standard Shoggoth (`shoggoth.s7m`, 2.94 m,
+  5,000 / 2,500 / 1,150 tris, 256 px page, 45 bones, 6 stowed/erupting pseudopods, 7 morphs, 17 clips) and Elder Shoggoth
+  (`shoggoth_boss.s7m`, 6.30 m via §13 `bossVariant.model.asset`, 14,000 / 6,800 / 3,000 tris, 1024 px page, 92 bones, 12 stowed/erupting
+  pseudopods, 8 morphs incl. `train`, 20 clips incl. `phase`), both from Tripo HD bubble-cores (`0.0 cm` self-hit across every clip on
+  both models, `check.py` clean; `MODEL_TONE_SHARE.shoggoth = 0.16` demo-gated). Standard §10 moveset of 6 opening blows / 7 attacks at
+  5.45 power in `src/data/foeMovesGreater.ts` (new `'blister'` shot form, leaves `SHARED_STILL`); Elder Shoggoth §9 reshapes (`tight:
+  true` on `shoggoth_eyes`, `shoggoth_pseudopods`, `shoggoth_crush`) and `by`/`from` in `src/data/bossMovesDream.ts`; `mergeStoryTables`
+  added in `src/data/lang/story/table.ts` for dual standard+boss translation merging. Sheet: `docs/creature_models/shoggoth.md`. Still
+  open for the author's eye: pseudopods stay collapsed into the mass via `stowed` + `HIDES` outside attacks; Elder Shoggoth's `front`/`back`
+  arena turns have a foreground column nearby (`q34`/`left`/`right`/`q34b` unobstructed).
 - **Phase 13a is built** (2026-12-16): Mountains of Madness, part 1 — the Albino Penguin, the Gnoph-keh, and the Elder Thing (all three
   standard-enemy 5,000 / 2,500 / 1,150 triangles, 256 px page, unrigged Tripo HD + skeletons of our own; Phase 13b `shoggoth` /
   `shoggoth_boss` not yet started):

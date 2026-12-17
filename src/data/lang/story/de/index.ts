@@ -1,6 +1,7 @@
 /** The story in German (data/lang/story/index.ts): a table for every domain. */
 
 import type { StoryBook } from '..';
+import { mergeStoryTables } from '../table';
 import { DE_WAYS } from './ways';
 import { DE_ARMS } from './arms';
 import { DE_WARES } from './wares';
@@ -43,7 +44,7 @@ export const DE_STORY: StoryBook = {
   creatures: { ...DE_CREATURES, ...DE_CREATURESMORE, ...DE_CREATURESLAST },
   pois: { ...DE_POIS, ...DE_POISMORE, ...DE_POISWORKS },
   deaths: DE_DEATHS,
-  blows: { ...DE_BLOWS, ...DE_BLOWSMORE, ...DE_BLOWSFOES },
+  blows: mergeStoryTables(DE_BLOWS, DE_BLOWSMORE, DE_BLOWSFOES),
   lore: DE_LORE,
   scenes: DE_SCENES,
   arms: DE_ARMS,

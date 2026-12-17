@@ -109,6 +109,15 @@ export const FR_BLOWSFOES: StoryTable = {
     "Two crinoid arms lift a five-sided metallic device with a cold click and loose a pulse. Step off its line.": "Deux bras crinoïdes lèvent un appareil métallique pentagonal dans un déclic froid et lâchent une impulsion. Sortez de sa ligne.",
     "Its starfish crown tilts up, its wings spread, and eerie piping fills the air. Get behind stone, or cut it short.": "Sa couronne en étoile se lève, ses ailes s'étalent, et un flûtage sinistre emplit l'air. Mettez de la pierre entre vous, ou coupez-le court.",
   },
+  shoggoth: { // (2026-12-17, Phase 13b)
+    "Pseudopods erupt from its bubbling flanks and lash wide, then back again. Guard the first; roll the return.": "Des pseudopodes jaillissent de ses flancs bouillonnants et fouettent au large, puis reviennent. Parez le premier coup ; roulez au retour.",
+    "The trailing pseudopods whip back across its front a breath late. Roll through them, then strike the mass.": "Les pseudopodes à la traîne reviennent en fouet devant lui un souffle plus tard. Roulez au travers, puis frappez la masse.",
+    "Twin oozing tendrils shoot forward to draw you into its jelly. No guard holds it; roll away.": "Deux vrilles suintantes jaillissent en avant pour vous attirer dans sa gelée. Nulle parade ne tient ; roulez au loin.",
+    "Its whole bubbling bulk rears high and crashes forward. Roll aside as it drops, then strike.": "Toute sa masse bouillonnante se dresse et s'abat en avant. Roulez de côté lorsqu'elle tombe, puis frappez.",
+    "Greenish eye-pustules swell across its flanks and burst all round it. Step back, or roll as they pop.": "Des pustules d'yeux verdâtres enflent sur ses flancs et éclatent tout autour. Reculez, ou roulez quand elles crèvent.",
+    "A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.": "Un gosier éphémère bâille d'un haut-le-cœur humide et crache un limon noir qui demeure au sol. Continuez de bouger.",
+    'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.': 'Des cloques vocales s’enflent et flûtent « Tekeli-li ! » en cri moqueur. Brisez sa vue, ou coupez-lui court.',
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Son front massif fonce sur vous et la gueule cachée claque. Parez ; c'est rapide, pas lourd.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Il s'arc-boute sur ses quatre pattes et les tentacules de son dos fouettent largement devant lui. Reculez, ou roulez dessous.",

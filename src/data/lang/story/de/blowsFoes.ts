@@ -109,6 +109,15 @@ export const DE_BLOWSFOES: StoryTable = {
     "Two crinoid arms lift a five-sided metallic device with a cold click and loose a pulse. Step off its line.": "Zwei Krinoidenarme heben mit kaltem Klicken ein fünfseitiges Metallgerät und lösen einen Impuls. Tretet aus seiner Bahn.",
     "Its starfish crown tilts up, its wings spread, and eerie piping fills the air. Get behind stone, or cut it short.": "Seine Seesternkrone hebt sich, die Schwingen breiten sich aus, und unheimliches Pfeifen erfüllt die Luft. Geht hinter Stein, oder brecht es ab.",
   },
+  shoggoth: { // (2026-12-17, Phase 13b)
+    "Pseudopods erupt from its bubbling flanks and lash wide, then back again. Guard the first; roll the return.": "Scheinfüße brechen aus seinen blasigen Flanken, peitschen weit aus und schnellen zurück. Blockt den ersten Hieb; rollt vor dem Rückschlag.",
+    "The trailing pseudopods whip back across its front a breath late. Roll through them, then strike the mass.": "Die nachsetzenden Scheinfüße peitschen einen Atemzug später vor ihm zurück. Rollt hindurch, dann schlagt auf die Masse.",
+    "Twin oozing tendrils shoot forward to draw you into its jelly. No guard holds it; roll away.": "Zwei triefende Fühler schießen vor, um euch in seine Gallerte zu ziehen. Kein Block hält das; rollt fort.",
+    "Its whole bubbling bulk rears high and crashes forward. Roll aside as it drops, then strike.": "Seine ganze blubbernde Masse bäumt sich hoch auf und stürzt vorwärts. Rollt beiseite, wenn sie fällt, dann schlagt zu.",
+    "Greenish eye-pustules swell across its flanks and burst all round it. Step back, or roll as they pop.": "Grünliche Augenpusteln schwellen an seinen Flanken und platzen ringsum auf. Tretet zurück, oder rollt, wenn sie aufbrechen.",
+    "A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.": "Ein jäher Schlund klafft mit nassem Würgen auf und schleudert schwarzen Schleim, der liegen bleibt. Bleibt in Bewegung.",
+    'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.': 'Stimmblasen schwellen an und pfeifen spöttisch „Tekeli-li!“ in singendem Ruf. Brecht seine Sichtlinie, oder schlagt es ab.',
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Seine stumpfe Front schnellt vor, und das verborgene Maul schnappt zu. Blockt es; es ist schnell, nicht schwer.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Es stemmt sich auf alle vier Beine, und die Tentakel seines Rückens peitschen weit über seine Front. Tretet zurück, oder rollt darunter durch.",

@@ -3056,3 +3056,24 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   foes leave `SHARED_STILL`.
 - Phase 13b (`shoggoth` / `shoggoth_boss`) not started.
 
+### Phase 13b built: Mountains of Madness, part 2 (`shoggoth` & `shoggoth_boss`) (2026-12-17)
+
+- **Two-asset split via §13**: built both `public/creatures/models/shoggoth.s7m` (`2.94 m`, `1,072,992` bytes, `5,000 / 2,500 / 1,150`
+  tris, `45` bones, `256 px` page, 6 pseudopods, `7` morphs, `17` clips) and `public/creatures/models/shoggoth_boss.s7m` (`6.30 m` via
+  `bossVariant.model.asset`, `2,832,294` bytes, `14,000 / 6,800 / 3,000` tris, `92` bones, `1024 px` page, 12 pseudopods, `8` morphs incl.
+  `train`, `20` clips incl. `phase`) from 1st-generation Tripo HD unrigged bubble-cores (`s13-shoggoth-a1-20261217` task
+  `01a28196-27db-7af1-93a7-53322da558e9`; `s13-shoggoth_boss-b1-20261217` task `01a28198-6f98-7987-970e-de90548262c2`).
+- **Standard moveset (§10) & dual boss/standard coexistence**: replaced `shoggoth`'s 4 shared blows with its 6 opening / 7 total blows at
+  `5.45` power in `src/data/foeMovesGreater.ts` (unique `'blister'` shot form in `shotShapesLife.ts`, leaves `SHARED_STILL`, verified in
+  `tests/foeAfar.test.ts`: body `1071 -> 906`, mind `161.5 -> 158.7`). Updated `isFoeBlow` (`src/data/bossMoves.ts`) to `FOE_IDS.has(id)`
+  and added `mergeStoryTables` (`src/data/lang/story/table.ts`) so dual-table creatures (`shoggoth` in both `DREAM_MOVES` and `FOE_MOVES`)
+  keep both sets of blows and DE/ES/FR translations without overwriting each other.
+- **Elder Shoggoth §9 reshapes ¶**: applied `tight: true` reshapes on `shoggoth_eyes`, `shoggoth_pseudopods`, and `shoggoth_crush` plus
+  `by`/`from` across all 9 blows in `src/data/bossMovesDream.ts`, keeping English tips verbatim.
+- **Zero self-hit & visual polish**: separated pods radially and into non-crossing azimuthal/height tiers (`_lash_targets` / `_pod_target` /
+  `_pseudo_pod_target`), achieving `0.0 cm` deepest self-hit across all 17 `shoggoth` clips and all 20 `shoggoth_boss` clips (both `check.py`
+  = `clean`). Proof inspection caught raw-luma chartreuse blotches (`tri_eye`), resting maw redness, and moonlight purple wash; removed
+  `tri_eye`, darkened resting maw rim to tar-black, expanded surface-snapped spherical/slit eye-pustules (`22` / `32`), and added
+  demo-gated `MODEL_TONE_SHARE.shoggoth = 0.16` in `src/data/creatureFx.ts`. Both hurt bakes (`40` and `87` capsules) and all checks
+  pass cleanly, completing Phase 13 (Mountains of Madness).
+

@@ -17,7 +17,7 @@ import { parseModel, type CreatureModel } from '../src/render/models/modelFormat
 import { createModelGore } from '../src/render/models/modelGore';
 import { isForm } from '../src/render/models/formRibbons';
 import { swarmOf } from '../src/render/models/modelSwarm';
-import { assetOwner } from '../src/data/modelAssets';
+import { OWN_ASSET, assetOwner } from '../src/data/modelAssets';
 import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels, swells } from '../src/render/models/modelPose';
 
@@ -29,8 +29,8 @@ const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.e
 // a swarm's members are not cut, thrown or wounded as one body is: modelSwarm.ts throws and kills them (tests/modelSwarm.test.ts)
 const bodies = new Map([...models].filter(([, m]) => !swarmOf(m)));
 // a horror that dies its own death is parted by a blade only where its tale lets it (`gore` in data/bossDeaths*.ts): no other has a part a killing cut may take
-// (a form's own file, `<id>_eldritch`, dies its creature's death and bleeds its creature's gore: data/modelAssets.ts)
-const cuttable = new Map([...bodies].filter(([id]) => { const own = deathOf(assetOwner(id)); return !own || !!own.gore; }));
+// (a form's own file, `<id>_eldritch` or `<id>_boss`, dies its form's death and bleeds its creature's gore: data/modelAssets.ts)
+const cuttable = new Map([...bodies].filter(([id]) => { const form = OWN_ASSET.exec(id)?.[2]; const own = deathOf(form === 'boss' ? `${assetOwner(id)}#boss` : assetOwner(id)); return !own || !!own.gore; }));
 // a body whose gore is none (data/gore.ts: the Black Man, as Nyarlathotep, whom the tale makes him) is neither thrown nor marked by a blow, as every body is with gore off
 const struck = new Map([...bodies].filter(([id]) => goreOf(assetOwner(id))[0] !== 'none'));
 const fakeGame = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground: () => 0 }, player: { id: 0 } } as unknown as Game;

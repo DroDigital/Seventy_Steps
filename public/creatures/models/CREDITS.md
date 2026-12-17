@@ -138,3 +138,9 @@ Universal License"; no credit is required). The author's painted frames (public/
   five muscular lower starfish paddles, and five-sided metallic molecular-disturbance emitter built in code and painted with Tripo's
   folded organic leather relief, decimated, skinned to its own 78-bone skeleton, animated in this repository
   (docs/creature_models/elder_thing.md).
+- `shoggoth.s7m` and `shoggoth_boss.s7m` (Phase 13b, 2026-12-17): protoplasmic bubble cores generated with Tripo AI on the author's
+  account from their sheet's prompts (text to model, tasks 01a28196-27db-7af1-93a7-53322da558e9 and
+  01a28198-6f98-7987-970e-de90548262c2; unrigged), voxel-closed, fitted to 45-bone (6 stowed pseudopods) and 92-bone (12 stowed
+  pseudopods) skeletons with code-built suction-maw lips, morph targets (`quiver`/`quiver2`/`stowed`/`pustules`/`maw`/`rear`/`train`/`spread`),
+  iridescent black-petrol paint and surface-snapped sickly green-yellow eye-pustules, animated and hurt-baked in this repository
+  (docs/creature_models/shoggoth.md).

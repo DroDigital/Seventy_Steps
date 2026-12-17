@@ -26,7 +26,8 @@ export const OWNER: Readonly<Record<string, string>> = Object.fromEntries(TABLES
 export const OWN_IDS = Object.keys(OWN_SPECS) as OwnAttackId[];
 
 /** Whether `id` is a standard enemy's own blow (data/foeMoves.ts): paced by data/foePace.ts, chosen by systems/foeChoice.ts. */
-export const isFoeBlow = (id: string): boolean => (OWNER[id] ?? '') in FOE_MOVES;
+const FOE_IDS = new Set(Object.values(FOE_MOVES).flatMap((b) => Object.keys(b)));
+export const isFoeBlow = (id: string): boolean => FOE_IDS.has(id);
 
 /** The library blow an attack is built on (a library blow is its own). */
 export const baseOf = (id: string): string => OWN_SPECS[id]?.of ?? id;

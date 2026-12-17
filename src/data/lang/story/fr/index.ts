@@ -1,6 +1,7 @@
 /** The story in French (data/lang/story/index.ts): a table for every domain. */
 
 import type { StoryBook } from '..';
+import { mergeStoryTables } from '../table';
 import { FR_WAYS } from './ways';
 import { FR_ARMS } from './arms';
 import { FR_WARES } from './wares';
@@ -43,7 +44,7 @@ export const FR_STORY: StoryBook = {
   creatures: { ...FR_CREATURES, ...FR_CREATURESMORE, ...FR_CREATURESLAST },
   pois: { ...FR_POIS, ...FR_POISMORE, ...FR_POISWORKS },
   deaths: FR_DEATHS,
-  blows: { ...FR_BLOWS, ...FR_BLOWSMORE, ...FR_BLOWSFOES },
+  blows: mergeStoryTables(FR_BLOWS, FR_BLOWSMORE, FR_BLOWSFOES),
   lore: FR_LORE,
   scenes: FR_SCENES,
   arms: FR_ARMS,

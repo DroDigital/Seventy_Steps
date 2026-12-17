@@ -18,11 +18,11 @@ export const GREATER = tier('greater', [
   },
   {
     id: 'shoggoth', name: 'Shoggoth', source: 'At the Mountains of Madness', regions: ['mountains'], canonLooks: true, voice: 'tekeli',
-    sprite: { silhouette: 'blob', palette: 'ichor', scale: 4.2, eyes: 12, glow: 'green', amorphous: true },
-    behavior: { archetype: 'brute', attacks: ['tentacle_burst', 'grab', 'slam', 'aoe_ring'] },
+    sprite: { silhouette: 'blob', palette: 'ichor', scale: 4.2, eyes: 12, glow: 'green', amorphous: true }, model: { asset: 'shoggoth' }, // shapeless tar-black bubble mound with stowed pseudopods and faint green eye-pustules (docs/creature_models/shoggoth.md)
+    behavior: { archetype: 'brute', attacks: ['shog_lash', 'shog_engulf', 'shog_slam', 'shog_pustules', 'shog_slime', 'shog_pipe'] }, // its own blows (2026-12-17, Phase 13b: data/foeMovesGreater.ts)
     stats: st(900, 160, 36, 3.6, 2, 8), resist: ['slash', 'shot'], weak: ['fire'], drops: { echoes: 900 }, insightOnSight: 0,
     bossVariant: {
-      name: 'Elder Shoggoth', sprite: { scale: 9, eyes: 16 }, stats: { hp: 2000, poise: 900, damage: 60 },
+      name: 'Elder Shoggoth', sprite: { scale: 9, eyes: 16 }, model: { asset: 'shoggoth_boss' }, stats: { hp: 2000, poise: 900, damage: 60 }, // its own colossal 12-pod model & §9 reshapes (docs/creature_models/shoggoth.md)
       drops: { echoes: 8000 }, insightOnSight: 2, // its own blows (2026-11-24: data/bossMovesDream.ts), not the shoggoth's
       ...scripted('boss', phases(ph(1, { shoggoth_pseudopods: 2, shoggoth_engulf: 1, shoggoth_crush: 1, shoggoth_eyes: 1, shoggoth_maw: 1 }, { hooks: ['darkness'] }), ph(0.5, { shoggoth_pseudopods: 2, shoggoth_train: 2, shoggoth_eyes: 1, shoggoth_tekeli: 1, shoggoth_ripple: 1 }, { hooks: ['darkness'] }))),
     },

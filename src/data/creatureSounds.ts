@@ -147,7 +147,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7,
     { elder_whip: 'whip', elder_radiate: 'wings', elder_stride: 'swipe', elder_stride_2: 'thud', elder_disturb: 'zap', elder_pipe: 'penguin' },
     { elder_disturb: 'click', elder_pipe: 'wail' }),
-  shoggoth: s('penguin', 'slime', 'gargle', 'dieSlime', 0.95, 1.1, { tentacle_burst: 'slime', grab: 'slime', slam: 'slime' }),
+  // (2026-12-17, Phase 13b, its own blows alongside the Elder variant's old shared map: erupting pseudopods, return whip, twin engulf, heavy slam,
+  // bursting eye-pustules, wet spit blister and "Tekeli-li!" piping; the spit gurgles in the temporary gullet first, the piping begins in a rising wail)
+  shoggoth: s('penguin', 'slime', 'gargle', 'dieSlime', 0.95, 1.1,
+    { tentacle_burst: 'slime', grab: 'slime', slam: 'slime', shog_lash: 'slime', shog_lash_2: 'whip', shog_engulf: 'gargle', shog_slam: 'thud', shog_pustules: 'splat', shog_slime: 'spit', shog_pipe: 'penguin' },
+    { shog_slime: 'gurgle', shog_pipe: 'wail' }),
   star_spawn: s('bellow', 'dragon', 'roar', 'dieBig', 0.6, 0.75),
   yithian: s('click', 'whisper', 'bat', 'dieBreath', 0.7, 0.85),
   flying_polyp: s(undefined, 'gust', 'slime', 'dieSlime', 0.7, 0.85),

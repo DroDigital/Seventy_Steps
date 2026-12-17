@@ -69,4 +69,19 @@ export const GREATER_FOE_MOVES = {
     elder_disturb: own('projectile', { windup: 44, recovery: 40, power: 0.75, poise: 0.5, range: [3, 14], bolts: { speed: 11.4, radius: 0.3 }, by: 'emitter', from: 'emitter' }, 'Two crinoid arms lift a five-sided metallic device with a cold click and loose a pulse. Step off its line.'),
     elder_pipe: own('roar', { windup: 46, active: 26, recovery: 32, range: [3, 14], sanity: 0.4, by: 'head', from: 'breathe' }, 'Its starfish crown tilts up, its wings spread, and eerie piping fills the air. Get behind stone, or cut it short.'),
   },
+  // The Shoggoth ("At the Mountains of Madness"; docs/creature_models/shoggoth.md, decided 2026-12-16, Phase 13b): "shapeless congeries
+  // of protoplasmic bubbles", "faintly self-luminous, and with myriads of temporary eyes forming and unforming as pustules of greenish light",
+  // "temporary organs", "extruding protoplasmic", "slime-spewing protoplasm", and "those mocking 'Tekeli-li! Tekeli-li!' notes". Pseudopods
+  // erupt from its stowed rest mound in a two-beat lash (split tentacle_burst -> sweep, 1.40) and a twin-tendril engulf (grab, 1.20), its
+  // whole bubbling bulk rears and crashes down (slam, 1.25), greenish eye-pustules swell and burst all round (aoe_ring, 1.00); from afar
+  // a temporary gullet lobs a blister of lingering black slime (spit, 0.60) and vocal blisters pipe "Tekeli-li!" (roar, sanity 0.45).
+  shoggoth: {
+    shog_lash: own('tentacle_burst', { windup: 22, active: 8, recovery: 8, power: 0.65, poise: 0.5, range: [0, 3], reach: 1.6, radius: 0.65, height: 0.45, arc: [90, -70], lunge: 0.4, follow: 'shog_lash_2', by: 'pods' }, 'Pseudopods erupt from its bubbling flanks and lash wide, then back again. Guard the first; roll the return.'),
+    shog_lash_2: link('sweep', { windup: 18, active: 6, recovery: 32, power: 0.75, poise: 0.65, reach: 1.55, radius: 0.62, height: 0.45, arc: [-75, 85], lunge: 0.5, by: 'pods' }, 'The trailing pseudopods whip back across its front a breath late. Roll through them, then strike the mass.'),
+    shog_engulf: own('grab', { windup: 28, active: 6, recovery: 42, power: 1.2, poise: 0.6, range: [0, 2], reach: 1.25, radius: 0.5, height: 0.48, arc: [45, -45], lunge: 0.5, by: 'pods' }, 'Twin oozing tendrils shoot forward to draw you into its jelly. No guard holds it; roll away.'),
+    shog_slam: own('slam', { windup: 34, active: 5, recovery: 34, power: 1.25, poise: 1.2, range: [0, 2.6], reach: 1.35, radius: 0.72, height: 0.36, arc: [0, 0], lunge: 0.6, by: 'mass' }, 'Its whole bubbling bulk rears high and crashes forward. Roll aside as it drops, then strike.'),
+    shog_pustules: own('aoe_ring', { windup: 36, active: 6, recovery: 36, power: 1, poise: 1, range: [0, 2.8], reach: 0, radius: 2.3, height: 0.4, arc: [180, -180], tight: true, by: 'mass' }, 'Greenish eye-pustules swell across its flanks and burst all round it. Step back, or roll as they pop.'),
+    shog_slime: own('spit', { windup: 44, active: 1, recovery: 36, power: 0.6, poise: 0.3, range: [2.4, 9.5], bolts: { speed: 9.2, radius: 0.32, lob: true }, pool: { radius: 1.35, life: 220, tick: 30, power: 0.18 }, by: 'maw', from: 'gullet' }, 'A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.'),
+    shog_pipe: own('roar', { windup: 46, active: 24, recovery: 32, range: [2.4, 9.5], sanity: 0.45, by: 'maw', from: 'gullet' }, 'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.'),
+  },
 } as const satisfies OwnTable;
