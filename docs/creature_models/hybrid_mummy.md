@@ -75,12 +75,12 @@ unfair in `tests/foeAfar.test.ts`.
 
 | attack | built on | its job | what does it | power | the tale |
 |---|---|---|---|---|---|
-| `mummy_slam` | `slam` | heavy overhead crush | raises both wrapped arms stiffly overhead and crashes down before it | about 1.25 | `brute`; marching tomb juggernauts |
-| `mummy_grab` | `grab` | close unblockable seize | lunges stiff-armed to lock victim by shoulder & throat in an iron grip | about 1.10 | *"unholy offerings"* seized in dark chambers |
-| `mummy_snap` | `bite` | close animal snap | shoots stitched crocodile snout forward, snapping pitch-dark fangs | about 0.75 | composite beast head (*"crocodiles"*) |
-| `mummy_swipe` | `sweep` | broad close cleave | swings rigid wrapped `armR` wide across body | about 0.60 | stiff processional marchers |
-| `mummy_urn` | `spit` | from afar, on the body | heaves an ancient clay spice/canopic offering jar from `handR`, shattering into choking tomb dust pool | about 0.40 | *"unmentionable offerings"*; `gore: C('dust')`, `foeBlows`: *"dust"* |
-| `mummy_groan` | `roar` | from afar, on the mind | cranks crocodile jaws open and emits a dry echoing funeral groan through old linen | sanity about 0.35 | `creatureSounds`: `'zombie'`, `'groan'` |
+| `mummy_slam` | `slam` | heavy overhead crush | raises both wrapped arms stiffly overhead and crashes down before it (`push: 0.6`) | `1.15` | `brute`; marching tomb juggernauts |
+| `mummy_grab` | `grab` | close unblockable seize | lunges stiff-armed to lock victim by shoulder & throat in an iron grip | `0.95` | *"unholy offerings"* seized in dark chambers |
+| `mummy_snap` | `bite` | close animal snap | shoots stitched crocodile snout forward, snapping pitch-dark fangs | `0.65` | composite beast head (*"crocodiles"*) |
+| `mummy_swipe` → `mummy_swipe_2` | `combo` → `sweep` | rigid two-beat cleave | swings wrapped `armR` then `armL` wide across body | `0.45 + 0.50` | stiff processional marchers |
+| `mummy_urn` | `spit` | from afar, on the body | heaves an ancient clay spice/canopic offering jar from `handR`, shattering into choking tomb dust pool | `0.40` | *"unmentionable offerings"*; `gore: C('dust')`, `foeBlows`: *"dust"* |
+| `mummy_groan` | `roar` | from afar, on the mind | cranks crocodile jaws open and emits a dry echoing funeral groan through old linen | sanity `0.35` | `creatureSounds`: `'zombie'`, `'groan'` |
 
 - **How it chooses** (`brute`): `mummy_slam`, `mummy_grab`, `mummy_snap` and `mummy_swipe` close; `mummy_urn` and `mummy_groan` from afar.
 - **Its budget**: total physical power **4.10** where shared blows had **3.0**; no blow exceeds its library base; `mummy_groan` windup ≥ 40
@@ -126,12 +126,15 @@ sci-fi, sword, staff, shield, stone base, pedestal, cartoon, cute`
 - **Tripo generation**: gen `a1` (`s14-hybrid_mummy-a1-20261217`, task `01a28254-39c7-73b3-8642-5bf289d6f30f`) rejected due to cropped knees;
   selected gen `a2` (`s14-hybrid_mummy-a2-20261217`, task `01a28256-9a79-7e20-9c4d-44630a0b7a56`, model `01a28258-7200-75e0-be24-d1d33bbc9ebe`,
   export `01a2825a-a128-7547-9df2-1ab99eea1a36`; HD `v3.5-20261108`, textured, unrigged, brought via `tripo_body.py --ahead x`).
-- **Skeleton, wraps & model (`public/creatures/models/hybrid_mummy.s7m`)**: `632,912` bytes, `4,952 / 2,500 / 1,150` triangles, `38` bones
-  (`root`, wrapped human trunk & limbs with stiff funeral A-pose fit, bitumen-sutured crocodile head + hinged jaw, and 4 two-bone frayed linen
-  wrapping strips [`wrapArmL0/1`, `wrapArmR0/1`, `wrapHipL0/1`, `wrapHipR0/1`] under `CLOTH` in `hybrid_mummy_parts.py`), `256 px` page (`68`
-  texels/m, worst pull `1.51`), `17` clips (`989` frames, `0` warnings; stiff processional walk/run, overhead double-fist `mummy_slam`,
-  `mummy_urn` throw on frame `44`, asymmetric ceiling-facing `mummy_groan`), `0.0–2.4 cm` rigid / `0.0 cm` cloth self-hit (`check.py` = `clean`),
-  `29` baked hurt capsules (`src/data/hurt/shapes/hybrid_mummy.ts`).
+  Broadened brute torso/shoulders & thicker bitumen neck collar while seating crocodile skull `-2.5 cm` deeper into shoulders in
+  `tools/creatures/creatures/hybrid_mummy_body.py`.
+- **Skeleton, wraps, urn & model (`public/creatures/models/hybrid_mummy.s7m`)**: `621,644` bytes, `5,000 / 2,500 / 1,150` triangles, `39` bones
+  (`root`, broadened wrapped brute trunk & limbs with shut resting snout, thickened bitumen-sutured crocodile head + hinged jaw, turned clay
+  canopic offering jar prop `urn` under `SCALES` in `handR`, and 4 gravity-hung vertical frayed linen strips [`wrapArmL0/1`, `wrapArmR0/1`,
+  `wrapHipL0/1`, `wrapHipR0/1`] under `CLOTH` in `hybrid_mummy_parts.py`), `256 px` page (`68` texels/m, worst pull `1.52`), `17` clips (`989`
+  frames, `0` warnings; stiff processional walk/run, overhead double-fist `mummy_slam`, `mummy_urn` held jar revealed on windup & hidden at
+  launch frame `44`, asymmetric ceiling-facing `mummy_groan`), `0.0–1.4 cm` rigid / `0.0 cm` cloth self-hit (4f brief `armL`/`body` graze on
+  `mummy_swipe_2`, `check.py` = `clean`), `29` baked hurt capsules (`22,963` bytes, `src/data/hurt/shapes/hybrid_mummy.ts`).
 - **Gameplay & FX**: wired into `src/data/entities/lesser.ts`; §10 moveset live in `src/data/foeMovesLesser.ts` (`4.10` power, leaves
   `SHARED_STILL`, new `'canopic'` shot form in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, `MODEL_EYES = null`,
   `MODEL_TONE_SHARE.hybrid_mummy = 0.25`); enabled `'chip'` (`C('dust')`) limb-drop parity via `GORE_FX.chipDrop` in

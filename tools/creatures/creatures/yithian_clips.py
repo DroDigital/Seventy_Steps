@@ -86,7 +86,7 @@ def carried(b):
     out.update(claw_pose('R'))
     out.update(trump_pose())
     out.update(neck_pose())
-    for m in ('breathe', 'quiver', 'ripple', 'ripple2'):
+    for m in ('breathe', 'quiver', 'ripple', 'ripple2', 'deflate'):
         out['morph_' + m] = 0.0
     return out
 

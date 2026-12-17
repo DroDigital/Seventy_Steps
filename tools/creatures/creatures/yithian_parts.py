@@ -11,7 +11,7 @@ from math import cos, sin, tau
 
 import numpy as np
 
-TRIS = 110
+TRIS = 150
 
 
 def _box(center, half_size, bone):
@@ -52,17 +52,20 @@ def _barrel(cx, cy, z0, z1, r0, r1, bone, sides=10):
 
 
 def pieces(J):
-    """Camera-like electrical lens-box gripped cleanly in `clawR` ahead of `wristR` (`-0.66, 2.28, +0.62..+0.92`)."""
-    cx, cy, cz = -0.66, 2.28, 0.72
+    """Enlarged archaic camera-like electrical lens-box gripped cleanly in `clawR` ahead of `wristR` (`-0.76, 2.18, +0.72..+1.16`)."""
+    cx, cy, cz = -0.76, 2.18, 0.84
     return [
-        # Main dark iron/ebony camera box body (12 tris, slim hy=0.044 for >=5 cm pincer clearance)
-        _box((cx, cy, cz), (0.046, 0.044, 0.072), 'weapon'),
-        # Corrugated brass bellows neck (16 tris)
-        _barrel(cx, cy, cz + 0.072, cz + 0.132, 0.034, 0.042, 'weapon', sides=8),
-        # Flared brass electrical lens hood & aperture collar (16 tris)
-        _barrel(cx, cy, cz + 0.132, cz + 0.185, 0.044, 0.032, 'weapon', sides=8),
+        # Main dark iron/ebony camera box body (12 tris, slim hy=0.080 for >=3.5 cm pincer arch clearance)
+        _box((cx, cy, cz), (0.088, 0.080, 0.116), 'weapon'),
+        # Corrugated antique brass bellows neck (20 tris)
+        _barrel(cx, cy, cz + 0.116, cz + 0.205, 0.058, 0.072, 'weapon', sides=10),
+        # Flared copper/brass electrical lens hood & aperture collar (20 tris)
+        _barrel(cx, cy, cz + 0.205, cz + 0.295, 0.080, 0.062, 'weapon', sides=10),
+        # Twin upper brass capacitor coil fins (24 tris)
+        _box((cx + 0.042, cy + 0.092, cz + 0.01), (0.014, 0.018, 0.055), 'weapon'),
+        _box((cx - 0.042, cy + 0.092, cz + 0.01), (0.014, 0.018, 0.055), 'weapon'),
         # Focusing side dial knob (12 tris)
-        _box((cx - 0.054, cy + 0.012, cz + 0.02), (0.011, 0.015, 0.016), 'weapon'),
+        _box((cx - 0.098, cy + 0.014, cz + 0.025), (0.016, 0.024, 0.024), 'weapon'),
         # Rear copper coil sight handle (12 tris)
-        _box((cx, cy + 0.022, cz - 0.084), (0.020, 0.018, 0.014), 'weapon'),
+        _box((cx, cy + 0.028, cz - 0.132), (0.032, 0.026, 0.020), 'weapon'),
     ]

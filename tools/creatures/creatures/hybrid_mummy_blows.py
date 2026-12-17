@@ -177,21 +177,30 @@ def mummy_urn(sk, mod):
     c.key(0, **rest)
     wind = dict(rest, hips=(0.0, -0.02, -0.04), hips_rot=(-8, -20, 0), spine=(-4, -10, 0), chest=(-6, -14, 0),
                 head=(4, 16, 0), jaw=(14, 0, 0),
-                handR=np.array([-0.52, 1.84, 0.16]), elbowR=(-0.62, 0.35, -0.45),
-                curlR=np.array([26.0]), **wraps_pose(pitch=12, sway=-8))
+                handR=np.array([-0.54, 1.84, 0.16]), elbowR=(-0.64, 0.35, -0.45),
+                curlR=np.array([26.0]), **wraps_pose(pitch=10, sway=-8))
     c.key(lf - 10, ease='smooth', **wind)
     mid = dict(rest, hips=(0.0, -0.02, 0.06), hips_rot=(0, 0, 0), chest=(0, 0, 0),
-               handR=np.array([-0.36, 1.54, 0.46]), elbowR=(-0.58, 0.25, -0.25), curlR=np.array([12.0]))
+               handR=np.array([-0.38, 1.54, 0.46]), elbowR=(-0.60, 0.25, -0.25), curlR=np.array([12.0]))
     c.key(lf - 5, ease='smooth', **mid)
     heave = dict(rest, hips=(0.0, -0.02, 0.18), hips_rot=(10, 18, 0), spine=(6, 10, 0), chest=(8, 14, 0),
                  head=(-4, -14, 0), jaw=(18, 0, 0),
-                 handR=np.array([-0.08, 1.24, 0.66]), elbowR=(-0.52, 0.15, -0.15),
-                 curlR=np.array([-18.0]), **wraps_pose(pitch=16, sway=8))
+                 handR=np.array([-0.08, 1.24, 0.66]), elbowR=(-0.54, 0.15, -0.15),
+                 curlR=np.array([-18.0]), **wraps_pose(pitch=12, sway=8))
     c.key(lf, ease='out', **heave)
     c.key(lf + 12, ease='out', **heave)
     c.key(f, ease='smooth', **rest)
     c.mark(loose=lf)
-    return c.layer(reachable(mod, sk))
+
+    def show_urn(fr, ch):
+        if 6 <= fr < 15:
+            s = 0.02 + 0.98 * (fr - 6) / 9.0
+        elif 15 <= fr < lf:
+            s = 1.0
+        else:
+            s = 0.02
+        ch['scale_urn'] = np.full(3, s)
+    return c.layer(reachable(mod, sk)).layer(show_urn)
 
 
 def mummy_groan(sk, mod):

@@ -41,12 +41,12 @@ def tail_pose(yaw0=0.0, yaw1=0.0, pitch0=0.0):
 
 def cloth_pose(pitch=0.0, sway=0.0):
     return {
-        'robeL': (pitch, sway, 8.0),
-        'robeR': (pitch, -sway, -8.0),
-        'hemB0': (pitch * 0.6, sway, 0.0),
-        'hemB1': (pitch * 0.8, -sway * 0.8, 0.0),
-        'sashL': (pitch * 0.5, sway * 0.5, 4.0),
-        'sashR': (pitch * 0.5, -sway * 0.5, -4.0),
+        'robeL': (pitch * 0.35, sway * 0.5, 0.0),
+        'robeR': (pitch * 0.35, -sway * 0.5, 0.0),
+        'hemB0': (pitch * 0.25, sway * 0.6, 0.0),
+        'hemB1': (pitch * 0.35, -sway * 0.5, 0.0),
+        'sashL': (pitch * 0.25, sway * 0.4, 0.0),
+        'sashR': (pitch * 0.25, -sway * 0.4, 0.0),
     }
 
 
@@ -63,8 +63,9 @@ def carried(b):
         if k in b:
             out[k] = np.asarray(b[k], float)
     # Note: 'handL'/'handR' channels drive IK wrist target; 'handL_rot'/'handR_rot' rotate wristL/R,
-    # and bone names 'handL'/'handR' (palms) are in free with zero rotation at carried rest
+    # and bone names 'handL'/'handR' (palms) are in free with zero rotation at carried rest; 'shard' concealed via SCALES
     out['handL_bone'] = (0.0, 0.0, 0.0)
+    out['scale_shard'] = np.full(3, 0.02)
     return out
 
 
@@ -137,8 +138,8 @@ def idle(sk, mod):
 
 
 def walk(sk, mod):
-    """Low sinuous quadrupedal crocodile-seal crawl on human-like forehands and splayed hind feet."""
-    frames, stride, duty = 36, 0.25, 0.68
+    """Low sinuous quadrupedal crocodile-seal S-crawl on human-like forehands and splayed hind feet."""
+    frames, stride, duty = 36, 0.36, 0.66
     half = stride * duty / 2
     b = mod.base(sk)
     c = Clip('walk', frames, loop=True, stride=stride, base=b)
@@ -147,23 +148,23 @@ def walk(sk, mod):
         u = f / frames
         a = tau * u
         for s, ph, m in (('L', 0.0, 1.0), ('R', 0.5, -1.0)):
-            dz, dy, sw = step(u - ph, duty, half, 0.05)
+            dz, dy, sw = step(u - ph, duty, half, 0.08)
             ch['foot' + s] = np.array([0.29 * m, 0.055 + dy, -0.32 + dz])
-            ch['foot' + s + '_rot'] = (-8.0 * sin(pi * sw), m * 3.0, 0.0)
-            adz, ady, asw = step(u - (ph + 0.5), duty, half, 0.06)
+            ch['foot' + s + '_rot'] = (-14.0 * sin(pi * sw), m * 4.0, 0.0)
+            adz, ady, asw = step(u - (ph + 0.5), duty, half, 0.10)
             ch['hand' + s] = np.array([0.34 * m, 0.068 + ady, 0.44 + adz])
-            ch['hand' + s + '_rot'] = (-10.0 * sin(pi * asw), 0.0, 0.0)
-            ch['fingers' + s] = (10.0 * sin(pi * asw), 0.0, 0.0)
-        ch['hips'] = np.array([0.008 * sin(a), -0.032, 0.010])
-        ch['hips_rot'] = (0.0, -3.5 * cos(a), 2.0 * sin(a))
-        ch['spine'] = (2.0, 6.0 * cos(a), -2.0 * sin(a))
-        ch['chest'] = (3.0, 7.0 * cos(a), -2.0 * sin(a))
-        ch['neck'] = (-4.0, -6.0 * cos(a), 0.0)
-        ch['head'] = (-5.0 + 1.5 * cos(2 * a), -6.0 * cos(a), 0.0)
-        ch['jaw'] = (6.0 + 2.0 * cos(2 * a), 0.0, 0.0)
-        for k, v in tail_pose(yaw0=10.0 * cos(a), yaw1=-12.0 * sin(a)).items():
+            ch['hand' + s + '_rot'] = (-16.0 * sin(pi * asw), 0.0, 0.0)
+            ch['fingers' + s] = (14.0 * sin(pi * asw), 0.0, 0.0)
+        ch['hips'] = np.array([0.016 * sin(a), -0.028 + 0.008 * cos(2 * a), 0.015])
+        ch['hips_rot'] = (0.0, -7.0 * cos(a), 5.0 * sin(a))
+        ch['spine'] = (2.0, 13.0 * cos(a), -4.0 * sin(a))
+        ch['chest'] = (3.0, 13.0 * cos(a), -4.0 * sin(a))
+        ch['neck'] = (-5.0, -10.0 * cos(a), 0.0)
+        ch['head'] = (-6.0 + 2.0 * cos(2 * a), -10.0 * cos(a), 0.0)
+        ch['jaw'] = (8.0 + 3.0 * cos(2 * a), 0.0, 0.0)
+        for k, v in tail_pose(yaw0=20.0 * cos(a), yaw1=-22.0 * sin(a)).items():
             ch[k] = v
-        for k, v in cloth_pose(pitch=6.0, sway=4.0 * sin(a)).items():
+        for k, v in cloth_pose(pitch=4.0, sway=4.0 * sin(a)).items():
             ch[k] = v
     c.layer(crawl)
     c.layer(reachable(mod, sk))
@@ -174,8 +175,8 @@ def walk(sk, mod):
 
 
 def run(sk, mod):
-    """Low rushing gallop down the desert passages ("a nightmare horde of rushing devils")."""
-    frames, stride, duty = 36, 0.25, 0.52
+    """Low predatory rushing gallop down the desert passages ("a nightmare horde of rushing devils")."""
+    frames, stride, duty = 36, 0.42, 0.50
     half = stride * duty / 2
     b = mod.base(sk)
     c = Clip('run', frames, loop=True, stride=stride, base=b)
@@ -184,23 +185,23 @@ def run(sk, mod):
         u = f / frames
         a = tau * u
         for s, ph, m in (('L', 0.0, 1.0), ('R', 0.45, -1.0)):
-            dz, dy, sw = step(u - ph, duty, half, 0.070)
+            dz, dy, sw = step(u - ph, duty, half, 0.10)
             ch['foot' + s] = np.array([0.29 * m, 0.055 + dy, -0.32 + dz])
-            ch['foot' + s + '_rot'] = (-14.0 * sin(pi * sw), m * 4.0, 0.0)
-            adz, ady, asw = step(u - (ph + 0.5), duty, half, 0.025)
+            ch['foot' + s + '_rot'] = (-20.0 * sin(pi * sw), m * 5.0, 0.0)
+            adz, ady, asw = step(u - (ph + 0.5), duty, half, 0.055)
             ch['hand' + s] = np.array([0.34 * m, 0.066 + ady, 0.44 + adz])
-            ch['hand' + s + '_rot'] = (-4.0 * sin(pi * asw), 0.0, 0.0)
-            ch['fingers' + s] = (6.0 * sin(pi * asw), 0.0, 0.0)
-        ch['hips'] = np.array([0.010 * sin(a), -0.032, 0.015])
-        ch['hips_rot'] = (1.5, -4.0 * sin(a), 2.5 * cos(a))
-        ch['spine'] = (4.0 * sin(a), 8.0 * sin(a), 0.0)
-        ch['chest'] = (5.0 * cos(a), 8.0 * sin(a), 0.0)
-        ch['neck'] = (-5.0, -7.0 * sin(a), 0.0)
-        ch['head'] = (-6.0, -7.0 * sin(a), 0.0)
-        ch['jaw'] = (14.0 + 4.0 * cos(a), 0.0, 0.0)
-        for k, v in tail_pose(yaw0=14.0 * sin(a), yaw1=-16.0 * cos(a), pitch0=-4.0).items():
+            ch['hand' + s + '_rot'] = (-10.0 * sin(pi * asw), 0.0, 0.0)
+            ch['fingers' + s] = (10.0 * sin(pi * asw), 0.0, 0.0)
+        ch['hips'] = np.array([0.018 * sin(a), -0.048 + 0.010 * sin(2 * a), 0.024])
+        ch['hips_rot'] = (4.0, -9.0 * sin(a), 5.0 * cos(a))
+        ch['spine'] = (5.0 * sin(a), 14.0 * sin(a), 0.0)
+        ch['chest'] = (6.0 * cos(a), 14.0 * sin(a), 0.0)
+        ch['neck'] = (-6.0, -12.0 * sin(a), 0.0)
+        ch['head'] = (-7.0, -12.0 * sin(a), 0.0)
+        ch['jaw'] = (22.0 + 5.0 * cos(a), 0.0, 0.0)
+        for k, v in tail_pose(yaw0=22.0 * sin(a), yaw1=-24.0 * cos(a), pitch0=-4.0).items():
             ch[k] = v
-        for k, v in cloth_pose(pitch=14.0, sway=6.0 * sin(a)).items():
+        for k, v in cloth_pose(pitch=6.0, sway=6.0 * sin(a)).items():
             ch[k] = v
     c.layer(rush)
     c.layer(reachable(mod, sk))

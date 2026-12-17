@@ -51,14 +51,14 @@ def death(sk, mod):
     c.key(16, ease='out', **convulse)
     collapsed = dict(
         rest,
-        hips=(0.0, -0.22, -0.10), hips_rot=(6, 12, 68),
-        **cone_pose(pitch=12, yaw=10, roll=22),
-        **claw_pose('L', raise_deg=-24, fwd_deg=16, yaw_deg=16, jaw_open=12),
-        **claw_pose('R', raise_deg=-18, fwd_deg=22, yaw_deg=-12, jaw_open=10),
-        weapon=(0.0, 8.0, -12.0),
-        **trump_pose(pitch=14, yaw=-10, splay=4),
-        **neck_pose(pitch=18, yaw=14, roll=14, flower_spread=-6, tend_sway=-12),
-        morph_breathe=0.0, morph_quiver=0.0,
+        hips=(0.0, -0.02, 0.0), hips_rot=(12, 16, 18),
+        **cone_pose(pitch=28, yaw=12, roll=16),
+        **claw_pose('L', raise_deg=-40, fwd_deg=30, yaw_deg=28, jaw_open=12),
+        **claw_pose('R', raise_deg=-38, fwd_deg=28, yaw_deg=-28, jaw_open=10),
+        weapon=(0.0, 6.0, -10.0),
+        **trump_pose(pitch=34, yaw=-12, splay=-4),
+        **neck_pose(pitch=42, yaw=22, roll=18, flower_spread=-10, tend_sway=-14),
+        morph_breathe=0.0, morph_quiver=0.0, morph_deflate=1.0,
     )
     c.key(48, ease='out', **collapsed)
     c.key(f, ease='hold', **collapsed)

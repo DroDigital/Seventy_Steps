@@ -70,68 +70,68 @@ class Yithian(tripo.Fitted):
 
 def skeleton() -> Skeleton:
     sk = Skeleton()
-    # 1. Viscous basal pedestal, four directional skirt pads, and conical trunk (10 bones)
+    # 1. Viscous basal pedestal, four directional skirt pads, and massive conical trunk (10 bones)
     sk.bone('root', None, (0.0, 0.0, 0.0))
-    sk.bone('base', 'root', (0.0, 0.02, 0.0), (0.0, 0.26, 0.0))
-    sk.bone('skirtF', 'base', (0.0, 0.05, 0.24), (0.0, 0.03, 0.72))
-    sk.bone('skirtB', 'base', (0.0, 0.05, -0.24), (0.0, 0.03, -0.72))
-    sk.bone('skirtL', 'base', (0.24, 0.05, 0.0), (0.72, 0.03, 0.0))
-    sk.bone('skirtR', 'base', (-0.24, 0.05, 0.0), (-0.72, 0.03, 0.0))
-    sk.bone('coneLo', 'base', (0.0, 0.26, 0.0), (0.0, 0.68, 0.0))
-    sk.bone('coneMid', 'coneLo', (0.0, 0.68, 0.0), (0.0, 1.16, 0.0))
-    sk.bone('coneHi', 'coneMid', (0.0, 1.16, 0.0), (0.0, 1.50, 0.0))
-    sk.bone('apex', 'coneHi', (0.0, 1.50, 0.0), (0.0, 1.64, 0.0))
+    sk.bone('base', 'root', (0.0, 0.02, 0.0), (0.0, 0.28, 0.0))
+    sk.bone('skirtF', 'base', (0.0, 0.05, 0.28), (0.0, 0.03, 0.80))
+    sk.bone('skirtB', 'base', (0.0, 0.05, -0.28), (0.0, 0.03, -0.80))
+    sk.bone('skirtL', 'base', (0.28, 0.05, 0.0), (0.80, 0.03, 0.0))
+    sk.bone('skirtR', 'base', (-0.28, 0.05, 0.0), (-0.80, 0.03, 0.0))
+    sk.bone('coneLo', 'base', (0.0, 0.28, 0.0), (0.0, 0.72, 0.0))
+    sk.bone('coneMid', 'coneLo', (0.0, 0.72, 0.0), (0.0, 1.20, 0.0))
+    sk.bone('coneHi', 'coneMid', (0.0, 1.20, 0.0), (0.0, 1.56, 0.0))
+    sk.bone('apex', 'coneHi', (0.0, 1.56, 0.0), (0.0, 1.72, 0.0))
 
-    # 2. Left & right 1-ft-thick ridgy claw stalks & giant chitinous pincers (14 bones)
+    # 2. Left & right foot-thick S-curved claw stalks & heavy serrated pincers (14 bones)
     for s, sx in (('L', 1.0), ('R', -1.0)):
         cpts = [
-            (0.16 * sx, 1.58, 0.04),
-            (0.32 * sx, 1.76, 0.10),
-            (0.50 * sx, 1.98, 0.18),
-            (0.62 * sx, 2.18, 0.30),
-            (0.64 * sx, 2.28, 0.44),
+            (0.24 * sx, 1.69, 0.02),
+            (0.50 * sx, 1.82, 0.12),
+            (0.74 * sx, 1.96, 0.24),
+            (0.82 * sx, 2.12, 0.42),
+            (0.76 * sx, 2.18, 0.58),
         ]
         sk.bone('armBase' + s, 'apex', cpts[0], cpts[1])
         sk.bone('stalk' + s + '0', 'armBase' + s, cpts[1], cpts[2])
         sk.bone('stalk' + s + '1', 'stalk' + s + '0', cpts[2], cpts[3])
         sk.bone('stalk' + s + '2', 'stalk' + s + '1', cpts[3], cpts[4])
         wpt = np.asarray(cpts[4], float)
-        sk.bone('wrist' + s, 'stalk' + s + '2', tuple(wpt), tuple(wpt + [0.0, 0.0, 0.06]))
-        sk.bone('pincerA' + s, 'wrist' + s, tuple(wpt + [0.0, 0.042, 0.02]), tuple(wpt + [-0.09 * sx, 0.044, 0.50]))
-        sk.bone('pincerB' + s, 'wrist' + s, tuple(wpt + [0.0, -0.042, 0.02]), tuple(wpt + [-0.09 * sx, -0.044, 0.50]))
+        sk.bone('wrist' + s, 'stalk' + s + '2', tuple(wpt), tuple(wpt + [0.0, 0.0, 0.08]))
+        sk.bone('pincerA' + s, 'wrist' + s, tuple(wpt + [0.0, 0.060, 0.02]), tuple(wpt + [-0.06 * sx, 0.130, 0.54]))
+        sk.bone('pincerB' + s, 'wrist' + s, tuple(wpt + [0.0, -0.060, 0.02]), tuple(wpt + [-0.06 * sx, -0.130, 0.54]))
 
-    # 3. Archaic camera-like electrical weapon clasped cleanly in clawR (1 bone)
-    sk.bone('weapon', 'wristR', (-0.66, 2.28, 0.64), (-0.66, 2.28, 0.90))
+    # 3. Enlarged archaic camera-like electrical weapon clasped cleanly in clawR (1 bone)
+    sk.bone('weapon', 'wristR', (-0.76, 2.18, 0.72), (-0.76, 2.18, 1.14))
 
-    # 4. Dorsal-rear flexible stalk branching into four crimson trumpets (8 bones)
-    tpts = [(0.0, 1.58, -0.12), (0.0, 1.88, -0.22), (0.0, 2.22, -0.32), (0.0, 2.52, -0.36)]
+    # 4. Dorsal-rear heavy stalk branching into four crimson trumpets (8 bones)
+    tpts = [(0.0, 1.69, -0.14), (0.0, 1.94, -0.32), (0.0, 2.24, -0.44), (0.0, 2.52, -0.42)]
     sk.bone('trumpBase', 'apex', tpts[0], tpts[1])
     sk.bone('trumpStalk0', 'trumpBase', tpts[1], tpts[2])
     sk.bone('trumpStalk1', 'trumpStalk0', tpts[2], tpts[3])
-    sk.bone('trumpStalk2', 'trumpStalk1', tpts[3], (0.0, 2.58, -0.40))
+    sk.bone('trumpStalk2', 'trumpStalk1', tpts[3], (0.0, 2.58, -0.46))
     hub = np.asarray(tpts[3], float)
-    dirs = [(0.14, 0.16, -0.12), (-0.14, 0.16, -0.12), (0.16, 0.04, -0.22), (-0.16, 0.04, -0.22)]
+    dirs = [(0.16, 0.17, -0.12), (-0.16, 0.17, -0.12), (0.18, 0.03, -0.24), (-0.18, 0.03, -0.24)]
     for k, dv in enumerate(dirs):
         u = np.asarray(dv, float) / np.linalg.norm(dv)
-        sk.bone(f'trumpet{k}', 'trumpStalk2', tuple(hub + u * 0.04), tuple(hub + u * 0.38))
+        sk.bone(f'trumpet{k}', 'trumpStalk2', tuple(hub + u * 0.04), tuple(hub + u * 0.43))
 
-    # 5. Front neck stalk, irregular 3-eyed yellow globe, 4 crown flowers, and 8 tendrils (24 bones -> 57 total)
-    npts = [(0.0, 1.58, 0.04), (0.0, 1.90, 0.09), (0.0, 2.22, 0.14), (0.0, 2.52, 0.18)]
+    # 5. Front neck stalk, irregular 3-eyed parchment-ochre cranium, 4 blossom cups, and 8 tendrils (24 bones -> 57 total)
+    npts = [(0.0, 1.69, 0.16), (0.0, 1.96, 0.22), (0.0, 2.24, 0.25), (0.0, 2.50, 0.25)]
     sk.bone('neck0', 'apex', npts[0], npts[1])
     sk.bone('neck1', 'neck0', npts[1], npts[2])
     sk.bone('neck2', 'neck1', npts[2], npts[3])
-    sk.bone('headGlobe', 'neck2', npts[3], (0.0, 2.98, 0.19))
-    hc = np.array([0.0, 2.74, 0.19], float)
+    sk.bone('headGlobe', 'neck2', npts[3], (0.0, 2.94, 0.26))
+    hc = np.array([0.0, 2.72, 0.26], float)
     for k, ang_deg in enumerate((45.0, 135.0, -135.0, -45.0)):
         a = radians(ang_deg)
         sx, sz = sin(a), cos(a)
-        sk.bone(f'flower{k}', 'headGlobe', tuple(hc + [0.11 * sx, 0.19, 0.11 * sz]), tuple(hc + [0.27 * sx, 0.44, 0.27 * sz]))
+        sk.bone(f'flower{k}', 'headGlobe', tuple(hc + [0.11 * sx, 0.17, 0.11 * sz]), tuple(hc + [0.30 * sx, 0.42, 0.30 * sz]))
     for k in range(8):
         a = tau * k / 8.0 + 0.19
         sx, sz = sin(a), cos(a)
-        p0 = hc + np.array([0.21 * sx, -0.18, 0.21 * sz])
-        p1 = hc + np.array([0.28 * sx, -0.32, 0.28 * sz])
-        p2 = hc + np.array([0.33 * sx, -0.58, 0.33 * sz])
+        p0 = hc + np.array([0.24 * sx, -0.15, 0.24 * sz])
+        p1 = hc + np.array([0.35 * sx, -0.30, 0.35 * sz])
+        p2 = hc + np.array([0.36 * sx, -0.60, 0.36 * sz])
         sk.bone(f'tendril{k}', 'headGlobe', tuple(p0), tuple(p1))
         sk.bone(f'tendTip{k}', f'tendril{k}', tuple(p1), tuple(p2))
 
@@ -146,32 +146,32 @@ def body():
 def clay():
     c = tripo.clay(skeleton(), _wrap())
     tight = {
-        'base': (0.58, 0.50),
-        'skirtF': (0.28, 0.16), 'skirtB': (0.28, 0.16),
-        'skirtL': (0.28, 0.16), 'skirtR': (0.28, 0.16),
-        'coneLo': (0.50, 0.40), 'coneMid': (0.34, 0.28), 'coneHi': (0.23, 0.20), 'apex': (0.20, 0.18),
-        'trumpBase': (0.095, 0.088), 'trumpStalk0': (0.088, 0.080),
-        'trumpStalk1': (0.080, 0.072), 'trumpStalk2': (0.072, 0.068),
-        'neck0': (0.095, 0.088), 'neck1': (0.088, 0.082), 'neck2': (0.082, 0.078),
-        'headGlobe': (0.25, 0.24),
-        'weapon': (0.048, 0.048),
+        'base': (0.68, 0.58),
+        'skirtF': (0.32, 0.18), 'skirtB': (0.32, 0.18),
+        'skirtL': (0.32, 0.18), 'skirtR': (0.32, 0.18),
+        'coneLo': (0.60, 0.48), 'coneMid': (0.44, 0.36), 'coneHi': (0.33, 0.28), 'apex': (0.28, 0.25),
+        'trumpBase': (0.125, 0.114), 'trumpStalk0': (0.114, 0.104),
+        'trumpStalk1': (0.104, 0.092), 'trumpStalk2': (0.092, 0.088),
+        'neck0': (0.125, 0.114), 'neck1': (0.114, 0.106), 'neck2': (0.106, 0.100),
+        'headGlobe': (0.28, 0.25),
+        'weapon': (0.088, 0.088),
     }
     for s in 'LR':
         tight.update({
-            'armBase' + s: (0.095, 0.088),
-            'stalk' + s + '0': (0.088, 0.080),
-            'stalk' + s + '1': (0.080, 0.072),
-            'stalk' + s + '2': (0.072, 0.068),
-            'wrist' + s: (0.062, 0.056),
-            'pincerA' + s: (0.036, 0.022),
-            'pincerB' + s: (0.036, 0.022),
+            'armBase' + s: (0.132, 0.124),
+            'stalk' + s + '0': (0.124, 0.114),
+            'stalk' + s + '1': (0.114, 0.104),
+            'stalk' + s + '2': (0.104, 0.092),
+            'wrist' + s: (0.086, 0.078),
+            'pincerA' + s: (0.056, 0.032),
+            'pincerB' + s: (0.056, 0.032),
         })
     for k in range(4):
-        tight[f'trumpet{k}'] = (0.032, 0.070)
-        tight[f'flower{k}'] = (0.020, 0.042)
+        tight[f'trumpet{k}'] = (0.044, 0.094)
+        tight[f'flower{k}'] = (0.026, 0.062)
     for k in range(8):
-        tight[f'tendril{k}'] = (0.016, 0.014)
-        tight[f'tendTip{k}'] = (0.013, 0.008)
+        tight[f'tendril{k}'] = (0.026, 0.022)
+        tight[f'tendTip{k}'] = (0.018, 0.011)
     for p in c.prims:
         if p.bone in tight:
             p.ra, p.rb = tight[p.bone]
@@ -188,12 +188,12 @@ def spare(sk, points, owner):
 
 
 ANCHORS = {
-    'crown': ('headGlobe', (0.0, 3.18, 0.19)),
-    'eye': ('headGlobe', (0.0, 2.75, 0.44)),
-    'clawL': ('pincerAL', (0.55, 2.28, 0.90)),
-    'clawR': ('pincerAR', (-0.55, 2.28, 0.90)),
-    'muzzle': ('weapon', (-0.66, 2.28, 0.91)),
-    'trumpets': ('trumpStalk2', (0.0, 2.66, -0.52)),
+    'crown': ('headGlobe', (0.0, 3.16, 0.26)),
+    'eye': ('headGlobe', (0.0, 2.725, 0.52)),
+    'clawL': ('pincerAL', (0.70, 2.18, 1.12)),
+    'clawR': ('pincerAR', (-0.70, 2.18, 1.12)),
+    'muzzle': ('weapon', (-0.76, 2.18, 1.14)),
+    'trumpets': ('trumpStalk2', (0.0, 2.66, -0.58)),
 }
 
 STRIKES = {
@@ -265,11 +265,27 @@ def _basal_wave(p, trig_fn):
     return np.stack([rx * rad, lift, rz * rad], -1)
 
 
+def _morph_deflate(p, n, bones, w):
+    """Heavy slumped deflation on death: compresses cone vertically while bulging walls radially & sinking apex organs."""
+    y = p[:, 1]
+    h = made_by.CONE_H
+    t_cone = np.clip((y - 0.02) / (h - 0.02), 0.0, 1.0)
+    is_apex = y >= h + 0.06
+    dy = np.where(is_apex, -0.82, -0.52 * y * np.clip(t_cone, 0.0, 1.0))
+    dy = np.maximum(dy, -(y - 0.015))
+    r = np.hypot(p[:, 0], p[:, 2])
+    rx = np.where(r > 1e-6, p[:, 0] / np.maximum(r, 1e-6), 0.0)
+    rz = np.where(r > 1e-6, p[:, 2] / np.maximum(r, 1e-6), 0.0)
+    bulge = np.where(is_apex, 0.04, 0.24 * r * np.sin(np.pi * t_cone))
+    return np.stack([rx * bulge, dy, rz * bulge], -1)
+
+
 MORPHS = {
     'breathe': _morph_breathe,
     'quiver': _morph_quiver,
     'ripple': lambda p, n, b, w: _basal_wave(p, np.sin),
     'ripple2': lambda p, n, b, w: _basal_wave(p, np.cos),
+    'deflate': _morph_deflate,
 }
 
 _LIMBS = {}

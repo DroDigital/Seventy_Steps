@@ -230,19 +230,24 @@ def nameless_shard(sk, mod):
     rest = carried(b)
     c = Clip('nameless_shard', f, base=b)
     c.key(0, **rest)
+    c.key(11, **rest)
     scoop = dict(rest, hips=(0.0, -0.02, 0.04), hips_rot=(4, -10, 0), spine=(6, -6, 0), chest=(6, -6, 0),
-                 handR=(-0.36, 0.08, 0.52), elbowR=(-0.76, 0.28, -0.30), fingersR=(12, 0, 0), jaw=(4, 0, 0))
+                 handR=(-0.36, 0.08, 0.52), elbowR=(-0.76, 0.28, -0.30), fingersR=(12, 0, 0), jaw=(4, 0, 0),
+                 scale_shard=np.full(3, 1.0))
     c.key(16, ease='smooth', **scoop)
     wind = dict(rest, hips=(0.02, 0.08, 0.04), hips_rot=(-10, -14, 0), spine=(-6, -8, 0), chest=(-6, -10, 0),
                 head=(4, 14, 0), handR=(-0.48, 0.42, 0.44), elbowR=(-0.80, 0.32, -0.35), fingersR=(18, 0, 0),
-                **cloth_pose(pitch=10, sway=-6))
+                scale_shard=np.full(3, 1.0), **cloth_pose(pitch=6, sway=-6))
     c.key(lf - 10, ease='smooth', **wind)
     mid = dict(rest, hips=(0.04, 0.12, 0.16), hips_rot=(-12, 4, 0), spine=(-6, 2, 0), chest=(-6, 4, 0),
-               handR=(-0.34, 0.50, 0.64), elbowR=(-0.72, 0.28, -0.30), fingersR=(4, 0, 0))
+               handR=(-0.34, 0.50, 0.64), elbowR=(-0.72, 0.28, -0.30), fingersR=(4, 0, 0),
+               scale_shard=np.full(3, 1.0))
     c.key(lf - 5, ease='smooth', **mid)
+    c.key(lf - 1, ease='smooth', **dict(mid, handR=(-0.16, 0.52, 0.72), scale_shard=np.full(3, 1.0)))
     fling = dict(rest, hips=(0.06, 0.14, 0.28), hips_rot=(-14, 18, 0), spine=(-8, 12, 0), chest=(-6, 12, 0),
                  head=(-2, -12, 0), handR=(-0.04, 0.54, 0.78), elbowR=(-0.55, 0.25, -0.35),
-                 handL=(0.38, 0.10, 0.44), fingersR=(-20, 0, 0), **cloth_pose(pitch=10, sway=6))
+                 handL=(0.38, 0.10, 0.44), fingersR=(-20, 0, 0), scale_shard=np.full(3, 0.02),
+                 **cloth_pose(pitch=6, sway=6))
     c.key(lf, ease='out', **fling)
     c.key(lf + 12, ease='out', **fling)
     c.key(f, ease='smooth', **rest)

@@ -36,28 +36,40 @@ def paint(surf, kit, skin_name, mod, sk):
 
     bone = np.array(sk.names)[surf.bone]
     is_robe = m & np.isin(bone, ['robeL', 'robeR', 'hemB0', 'hemB1', 'sashL', 'sashR'])
-    base_m = m & ~is_robe
+    is_shard = m & (bone == 'shard')
+    base_m = m & ~is_robe & ~is_shard
     if base_m.any():
         col[base_m] *= MEAN_LUMA / max(float(tp.luma(col[base_m]).mean()), 1e-6)
 
-    # Darken dorsal ridge scutes slightly and enrich pale buff belly
+    # Darken dorsal ridge scutes slightly & give weathered ivory brow horns clear bone contrast
     dorsal = base_m & (p[..., 1] > 0.36) & (np.abs(p[..., 0]) < 0.10) & (p[..., 2] < 0.36)
     col = np.where(dorsal[..., None], col * 0.86, col)
+    horns = base_m & (bone == 'head') & (p[..., 1] > 0.74) & (np.abs(p[..., 0]) > 0.075) & (p[..., 2] > 0.34) & (p[..., 2] < 0.60)
+    if horns.any():
+        h_tip = np.clip((0.55 - p[..., 2]) / 0.18, 0.0, 1.0)
+        h_col = (np.array([0.16, 0.14, 0.11]) * (1.0 - h_tip[..., None]) + np.array([0.36, 0.32, 0.23]) * h_tip[..., None]) * (0.78 + 0.28 * surf.ao)[..., None]
+        col = np.where(horns[..., None], h_col, col)
+
+    # Stratified weathered sandstone shader on held shard prop (`shard`)
+    if is_shard.any():
+        strata = 0.86 + 0.16 * np.sin(p[..., 1] * 140.0 + p[..., 0] * 40.0)
+        grit = 0.88 + 0.24 * kit.noise(48.0, seed=13, octaves=3)
+        scol = np.array([0.36, 0.29, 0.19]) * strata[..., None] * grit[..., None] * (0.76 + 0.30 * surf.ao)[..., None]
+        col = np.where(is_shard[..., None], scol, col)
 
     # Paint added tattered royal desert fabrics & gold/lapis trim on robe/hem/sash bones + chest clasps
     if is_robe.any():
         edge = np.abs(np.sin(p[..., 2] * 38.0 + p[..., 0] * 42.0)) > 0.55
         n = 0.86 + 0.24 * kit.noise(34.0, seed=7, octaves=3)
         rcol = np.where(edge[..., None], PLUM_TRIM, CREAM_LINEN) * n[..., None] * (0.74 + 0.34 * surf.ao)[..., None]
-        # Gold trim edges on mantle
-        border = np.abs(p[..., 0]) > 0.045
+        border = np.abs(p[..., 0]) > 0.042
         is_hem = is_robe & np.isin(bone, ['hemB0', 'hemB1']) & border & (p[..., 2] > -0.25)
         rcol = np.where(is_hem[..., None], TARNISH_GOLD * (0.78 + 0.30 * surf.ao)[..., None], rcol)
         col = np.where(is_robe[..., None], rcol, col)
 
-    # Tarnished gold & lapis dorsal clasps on chest (above y = 0.64, centered on z = 0.18..0.25)
-    clasp = m & (bone == 'chest') & (p[..., 1] > 0.63) & (p[..., 2] > 0.13) & (p[..., 2] < 0.26) & (
-        (np.abs(p[..., 0]) < 0.05) | ((np.abs(p[..., 0]) > 0.14) & (np.abs(p[..., 0]) < 0.21))
+    # Tarnished gold & lapis dorsal clasps on chest flush atop upper spine
+    clasp = m & (bone == 'chest') & (p[..., 1] > 0.60) & (p[..., 2] > 0.12) & (p[..., 2] < 0.25) & (
+        (np.abs(p[..., 0]) < 0.048) | ((np.abs(p[..., 0]) > 0.11) & (np.abs(p[..., 0]) < 0.18))
     )
     if clasp.any():
         ring_d = np.hypot(p[..., 0], p[..., 2] - 0.18)

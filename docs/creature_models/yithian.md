@@ -87,20 +87,20 @@ and a mind-probing three-eyed gaze with clicking claws (`yithian` has `sanityDam
 
 | attack | built on | its job | what does it | power | the tale |
 |---|---|---|---|---|---|
-| `yith_bolt` | `projectile` | from afar, lightning coil | aims archaic camera-weapon (`muzzle`) in `clawR`, looses `'helix'` lightning bolt | about 0.80 | *"camera-like weapons which produced tremendous electrical effects"* |
-| `yith_beam` | `beam` | heavy sustained lightning ray | plants broad cone base, aligns camera aperture with both claws, fires long ray | about 1.25 | *"tremendous electrical effects"* |
-| `yith_nip` | `sweep` | close giant-claw sweep | whips left massive pincer-stalk across front arc | about 0.85 | *"two of them were enormous claws or nippers"* |
-| `yith_clamp` | `seize` | close twin-claw crush | lunges apex forward, snapping both giant pincers shut together | about 0.75 | giant pincers (guardable `seize` so heavy hit stays fair) |
-| `yith_arc` | `aoe_ring` | close electrical overload | vents short-range crackle around cone (`tight: true`) to punish crowding | about 0.45 | electrical weapon defense against crowding beasts |
-| `yith_probe` | `gaze` | from afar, on the mind | cranes yellowish 3-eyed globe forward, flower-stalks flaring, claws clicking rapidly | sanity about 0.55 | Great Race mind-study & *"curious clicking sound with their claws"* |
+| `yith_bolt` | `projectile` | from afar, lightning coil | aims archaic camera-weapon (`muzzle`) in `clawR`, looses `'helix'` lightning bolt | `0.65` | *"camera-like weapons which produced tremendous electrical effects"* |
+| `yith_beam` | `beam` | heavy sustained lightning ray | plants broad cone base, aligns camera aperture with both claws, fires long ray | `0.95` | *"tremendous electrical effects"* |
+| `yith_nip` → `yith_nip_2` | `sweep` → `sweep` | two-beat giant-claw sweep | whips right massive pincer-stalk across, then left back (`clawR` then `clawL`) | `0.55 + 0.55` | *"two of them were enormous claws or nippers"* |
+| `yith_clamp` | `seize` | close twin-claw crush | lunges apex forward, snapping both giant pincers shut together | `0.65` | giant pincers (guardable `seize` so heavy hit stays fair) |
+| `yith_arc` | `aoe_ring` | close electrical overload | vents tight close crackle around cone (`range: [0, 2]` → `3.40 m`, `radius: 2.54 m` tight) | `0.75` | electrical weapon defense against crowding |
+| `yith_probe` | `gaze` | from afar, on the mind | cranes parchment-ochre 3-eyed globe forward, blossom cups flaring, claws clicking rapidly | sanity `0.50` | Great Race mind-study & *"curious clicking sound with their claws"* |
 
-- **How it chooses** (`caster`): `yith_bolt`, `yith_beam` and `yith_probe` at range `[4, 22]`; `yith_nip`, `yith_clamp` and `yith_arc` when
-  engaged up close `[0, 3.8]`.
+- **How it chooses** (`caster`): `yith_bolt`, `yith_beam` and `yith_probe` at range `[3.2, 18]` (scaled `[5.44, 30.60 m]`); `yith_nip`
+  (`[0, 3.6]`), `yith_clamp` (`[0, 3.5]`) and `yith_arc` (`[0, 2]`) when engaged up close.
 - **Its budget**: total physical power **4.10** where shared blows had **3.3**; no blow exceeds its library base; `yith_probe` windup ≥ 36
   frames and sanity toll well below `sanityDamage` (4).
-- **Its tells**: `yith_bolt`/`yith_beam` steady `clawR`'s camera lens cleanly toward target; `yith_nip` draws `armL` wide back; `yith_clamp`
-  spreads both nippers wide; `yith_arc` lowers cone and angles camera downward; `yith_probe` extends yellowish head-globe forward with all
-  4 flower-stalks flared.
+- **Its tells**: `yith_bolt`/`yith_beam` steady `clawR`'s brass/iron camera lens cleanly toward target; `yith_nip` draws `armR` wide back;
+  `yith_clamp` spreads both nippers wide; `yith_arc` lowers cone and angles camera downward; `yith_probe` extends irregular 3-eyed globe
+  forward with all 4 fluted blossom cups flared.
 - When built, it leaves `SHARED_STILL`.
 
 **Severed** (`SEVER`): a killing cut may take `headGlobe`, `clawL`, `clawR`, or `trumpetStalk`.
@@ -140,21 +140,23 @@ robot, sci-fi armor, stone base, pedestal, cartoon, cute`
 
 - **Tripo generation**: selected gen `a1` (`s14-yithian-a1-20261217`, task `01a2825a-b70d-7df6-a506-5d986043350e`, model
   `01a2825c-6ebe-7770-9b41-532f49b64b5b`, export `01a2825d-5565-7340-bc8a-3f02900774c0`; HD `v3.5-20261108`, textured, unrigged, brought via
-  `tripo_body.py --ahead x`) as the organic leather texture & radial surface relief donor (`<= +/-1.2 cm`) for the ringed `1.62 m` cone trunk.
-- **Skeleton, four apex members & model (`public/creatures/models/yithian.s7m`)**: `790,680` bytes, `4,990 / 2,500 / 1,150` triangles, `57` bones
-  (`root`, `base` + `skirtF/B/L/R` + `coneLo/Mid/Hi` + `apex`, twin 1-ft-thick ridgy claw stalks terminating in serrated clicking pincers
-  [`clawL/R`], one dorsal-rear stalk branching into 4 manifold recessed dull-crimson trumpets [`trumpets`], one front neck stalk topped by the
-  irregular matte yellowish 3-eyed globe [`head`] with 4 pale ash-grey crown flower stalks [`flowers`] and 8 drooping sea-green tendrils
-  [`tendrils`], plus crisp geometric dark-iron and brass camera electrical projector [`weapon` in `yithian_parts.py`]), `256 px` page (`51`
-  texels/m, worst pull `1.60`), `PLAN = 'soft'` (`FEET.cone = null`) with `4` basal glide & elastic morphs (`breathe`, `quiver`, quadrature
-  peristaltic `ripple`/`ripple2`), `18` clips (`1,008` frames incl. `26`-frame `evade`, `0` warnings; `muzzle` aligned within `1 cm` of bolt
-  launch on frame `42` of `yith_bolt`), `0.0–2.1 cm` rigid / `0.0 cm` soft self-hit (`check.py` = `clean`), `51` baked hurt capsules
-  (`src/data/hurt/shapes/yithian.ts`).
+  `tripo_body.py --ahead x`) as the organic leather texture & radial surface relief donor (`<= +/-2.2 cm`) for the broad ringed `1.70 m`
+  cone trunk (`~1.72 m` base diameter inside `0.884 m` capsule radius).
+- **Skeleton, four apex members & model (`public/creatures/models/yithian.s7m`)**: `911,932` bytes, `4,990 / 2,500 / 1,150` triangles, `57` bones
+  (`root`, `base` + `skirtF/B/L/R` + `coneLo/Mid/Hi` + `apex`, twin foot-thick S-curved ridgy claw stalks terminating in heavy serrated
+  clicking crab pincers [`clawL/R`], one heavy dorsal-rear stalk branching into 4 widely splayed manifold recessed dull-crimson trumpets
+  [`trumpets`], one muscular front neck stalk topped by the irregular bumpy parchment-ochre 3-eyed cranium [`head`] with 4 S-curved fluted
+  ash-grey blossom cups [`flowers`] and 8 heavier drooping sea-green tendrils [`tendrils`], plus 2× enlarged archaic gunmetal-iron & antique
+  brass camera electrical projector [`weapon` in `yithian_parts.py`]), `256 px` page (`43` texels/m, worst pull `1.53`), `PLAN = 'soft'`
+  (`FEET.cone = null`) with `5` elastic morphs (`breathe`, `quiver`, quadrature peristaltic `ripple`/`ripple2`, plus slumped/bulged `deflate`
+  on death), `18` clips (`1,008` frames incl. `26`-frame `evade`, `0` warnings; `muzzle` aligned within `13 cm` of bolt launch on frame `42` of
+  `yith_bolt`), `0.0 cm` rigid / `0.0 cm` soft self-hit (`check.py` = `clean`), `51` baked hurt capsules (`53,928` bytes,
+  `src/data/hurt/shapes/yithian.ts`).
 - **Gameplay & FX**: wired into `src/data/entities/greater.ts`; §10 moveset live in `src/data/foeMovesGreater.ts` (`4.10` power, leaves
-  `SHARED_STILL`, keeps `'helix'` electrical shot, `MODEL_EYES.yithian = null`, `MODEL_TONE_SHARE.yithian = 0.24`).
+  `SHARED_STILL`, keeps `'helix'` electrical shot, `yith_arc` tightened to `range: [0, 2]` matching its tight shock radius,
+  `MODEL_EYES.yithian = null`, `MODEL_TONE_SHARE.yithian = 0.24`).
 - **Proof sheets** (moon, lantern, acts, strike with hit volumes):
   `docs/creature_models/yithian_turn_moon.png`, `yithian_turn_lantern.png`, `yithian_acts.png`, `yithian_strike.png`.
-- **Open notes for the author's eye**: first Playwright capture exposed `CLOSED = (1, 2)` voxel-closing eating thin apex stalks/head at LOD 1;
-  converted the 4 trumpet mouths into closed recessed manifold cups in `yithian_body.py` with `CLOSED = ()` and verified full balanced manifold
-  volumes across LOD 0/1/2 on re-shot PNGs; `yith_nip`/`yith_nip_2` `by` aligned cleanly to right-then-left arcs; `death` self-hit check is
-  advisory (`clear`).
+- **Open notes for the author's eye**: converted the 4 trumpet mouths and 4 crown blossom cups into closed recessed manifold cups in
+  `yithian_body.py` with `CLOSED = ()` and verified full balanced manifold volumes across LOD 0/1/2 on re-shot PNGs; `yith_nip`/`yith_nip_2`
+  `by` aligned cleanly to right-then-left arcs; `death` self-hit check is advisory (`head`/`tendrils` `5.6 cm` graze on frame `40` during slump).

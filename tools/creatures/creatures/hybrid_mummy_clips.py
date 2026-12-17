@@ -31,14 +31,14 @@ def step(u, duty, half, lift):
 
 def wraps_pose(pitch=0.0, sway=0.0):
     return {
-        'wrapArmL0': (pitch, sway * 0.5, 4.0),
-        'wrapArmL1': (pitch * 0.8, -sway * 0.4, 3.0),
-        'wrapArmR0': (pitch, -sway * 0.5, -4.0),
-        'wrapArmR1': (pitch * 0.8, sway * 0.4, -3.0),
-        'wrapHipL0': (pitch * 0.6, sway * 0.4, 6.0),
-        'wrapHipL1': (pitch * 0.8, -sway * 0.3, 4.0),
-        'wrapHipR0': (pitch * 0.6, -sway * 0.4, -6.0),
-        'wrapHipR1': (pitch * 0.8, sway * 0.3, -4.0),
+        'wrapArmL0': (pitch * 0.4, sway * 0.35, 0.0),
+        'wrapArmL1': (pitch * 0.3, -sway * 0.25, 0.0),
+        'wrapArmR0': (pitch * 0.4, -sway * 0.35, 0.0),
+        'wrapArmR1': (pitch * 0.3, sway * 0.25, 0.0),
+        'wrapHipL0': (pitch * 0.35, sway * 0.3, 0.0),
+        'wrapHipL1': (pitch * 0.4, -sway * 0.25, 0.0),
+        'wrapHipR0': (pitch * 0.35, -sway * 0.3, 0.0),
+        'wrapHipR1': (pitch * 0.4, sway * 0.25, 0.0),
     }
 
 
@@ -48,11 +48,13 @@ def carried(b):
         'clavL', 'clavR', 'handL_rot', 'handR_rot', 'toeL', 'toeR', 'heelL', 'heelR',
     )}
     out.update(wraps_pose())
+    out['jaw'] = (-3.0, 0.0, 0.0)
     out['hips'] = np.asarray(b['hips'], float)
     for k in ('handL', 'handR', 'footL', 'footR', 'footL_rot', 'footR_rot', 'elbowL', 'elbowR', 'kneeL', 'kneeR'):
         out[k] = np.asarray(b[k], float)
     out['curlL'] = np.array([10.0])
     out['curlR'] = np.array([10.0])
+    out['scale_urn'] = np.full(3, 0.02)
     return out
 
 
@@ -109,9 +111,9 @@ def idle(sk, mod):
     c = Clip('idle', n, loop=True, base=b)
     rest = carried(b)
     c.key(0, **rest)
-    c.key(55, ease='smooth', **dict(rest, chest=(3, 0, 4), neck=(4, 10, 4), head=(4, 14, 5), jaw=(6, 0, 0)))
-    c.key(115, ease='smooth', **dict(rest, chest=(4, 0, -2), neck=(5, -8, -4), head=(5, -12, -5), jaw=(9, 0, 0)))
-    c.key(170, ease='smooth', **dict(rest, chest=(2, 0, 3), neck=(2, 6, 3), head=(2, 8, 2), jaw=(3, 0, 0)))
+    c.key(55, ease='smooth', **dict(rest, chest=(3, 0, 4), neck=(4, 10, 4), head=(4, 14, 5), jaw=(1, 0, 0)))
+    c.key(115, ease='smooth', **dict(rest, chest=(4, 0, -2), neck=(5, -8, -4), head=(5, -12, -5), jaw=(3, 0, 0)))
+    c.key(170, ease='smooth', **dict(rest, chest=(2, 0, 3), neck=(2, 6, 3), head=(2, 8, 2), jaw=(0, 0, 0)))
     c.key(n, ease='smooth', **rest)
 
     def life(f, ch):
@@ -143,7 +145,7 @@ def walk(sk, mod):
             ch['foot' + s] = np.array([0.18 * m, 0.115 + dy, dz])
             ch['foot' + s + '_rot'] = (-12.0 * sin(pi * sw), m * 3.0, 0.0)
             sw_a = sin(a + ph * tau)
-            ch['hand' + s] = np.array([0.50 * m, 1.24 + 0.03 * cos(a + ph * tau), 0.26 + 0.10 * sw_a])
+            ch['hand' + s] = np.array([0.525 * m, 1.24 + 0.03 * cos(a + ph * tau), 0.26 + 0.10 * sw_a])
             ch['hand' + s + '_rot'] = (-6.0 * sw_a, 0.0, 0.0)
         ch['hips'] = np.array([0.02 * sin(a), -0.02 + 0.015 * abs(sin(a)), 0.0])
         ch['hips_rot'] = (2.0, -4.0 * cos(a), 3.5 * sin(a))
@@ -151,7 +153,7 @@ def walk(sk, mod):
         ch['belly'] = (2.0, 3.0 * cos(a), -2.0 * sin(a))
         ch['chest'] = (3.0, 4.0 * cos(a), -2.0 * sin(a))
         ch['head'] = (-4.0, -4.0 * cos(a), 2.0 * sin(a))
-        ch['jaw'] = (6.0 + 3.0 * cos(2 * a), 0.0, 0.0)
+        ch['jaw'] = (0.0 + 3.0 * cos(2 * a), 0.0, 0.0)
         for k, v in wraps_pose(pitch=8.0, sway=6.0 * sin(a)).items():
             ch[k] = v
     c.layer(march)
@@ -177,14 +179,14 @@ def run(sk, mod):
             ch['foot' + s] = np.array([0.18 * m, 0.115 + dy, dz])
             ch['foot' + s + '_rot'] = (-18.0 * sin(pi * sw), m * 4.0, 0.0)
             sw_a = sin(a + ph * tau)
-            ch['hand' + s] = np.array([0.52 * m, 1.28 + 0.05 * cos(a + ph * tau), 0.28 + 0.16 * sw_a])
+            ch['hand' + s] = np.array([0.545 * m, 1.28 + 0.05 * cos(a + ph * tau), 0.28 + 0.16 * sw_a])
             ch['hand' + s + '_rot'] = (-10.0 * sw_a, 0.0, 0.0)
         ch['hips'] = np.array([0.025 * sin(a), -0.04 + 0.02 * abs(sin(a)), 0.02])
         ch['hips_rot'] = (6.0, -6.0 * cos(a), 4.5 * sin(a))
         ch['spine'] = (4.0, 4.0 * cos(a), -2.5 * sin(a))
         ch['chest'] = (6.0, 6.0 * cos(a), -2.5 * sin(a))
         ch['head'] = (-6.0, -5.0 * cos(a), 2.0 * sin(a))
-        ch['jaw'] = (10.0 + 4.0 * cos(2 * a), 0.0, 0.0)
+        ch['jaw'] = (4.0 + 3.0 * cos(2 * a), 0.0, 0.0)
         for k, v in wraps_pose(pitch=14.0, sway=9.0 * sin(a)).items():
             ch[k] = v
     c.layer(stride_fn)

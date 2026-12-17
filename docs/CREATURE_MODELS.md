@@ -175,20 +175,21 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 14a is built** (2026-12-17): Pnakotus, part 1 — the Nameless City Reptile, the Hybrid Mummy, and the Great Race Yithian (all three
   standard-enemy 5,000 / 2,500 / 1,150 triangles, 256 px page, unrigged Tripo HD + skeletons of our own; Phase 14b `flying_polyp`,
   `flying_polyp_boss`, `colossus_pyramids` and `yithian_archivist` not yet started):
-  - `nameless_city_reptile` (0.990 m height / 0.540 m radius, `42` bones, `CADENCE = 2.8`, hinged alligator jaw, delicate 5-fingered forehands,
-    tattered cream/plum royal strips under `CLOTH` & gold/lapis medallions perched cleanly above dorsal crest, `MODEL_EYES = null`,
-    `MODEL_TONE_SHARE = 0.26`, §10 moveset of 8 attacks at 5.35 power in `src/data/foeMovesLesser.ts` with new `'sandstone'` shot form, leaves
-    `SHARED_STILL`, sheet `docs/creature_models/nameless_city_reptile.md`).
-  - `hybrid_mummy` (1.980 m, `38` bones, rigid bandaged human trunk + pitch-stitched crocodile skull & hinged jaw, 4 trailing linen strips
-    under `CLOTH`, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.25`, `C('dust')` chip dismemberment enabled via `GORE_FX.chipDrop` in
-    `src/render/models/modelGore.ts`, §10 moveset of 7 attacks at 4.10 power in `src/data/foeMovesLesser.ts` with new `'canopic'` shot form,
-    leaves `SHARED_STILL`, sheet `docs/creature_models/hybrid_mummy.md`).
-  - `yithian` (3.230 m, `57` bones, `soft` with `FEET.cone = null` and 4 basal/elastic morphs incl. quadrature peristaltic `ripple`/`ripple2`,
-    horizontally ringed cone enriched from Tripo HD donor + flared wet grey base + strictly all 4 canonical apex members [2 giant clicking claw
-    stalks, 4 recessed manifold dull-crimson trumpets, irregular 3-eyed yellow globe with 4 ash-grey flower stalks & 8 green tendrils] + archaic
-    brass/iron camera weapon in `clawR`, `CLOSED = ()` preserving all 9 parts across LOD 0/1/2, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.24`,
-    §10 moveset of 7 attacks at 4.10 power in `src/data/foeMovesGreater.ts` keeping `'helix'`, leaves `SHARED_STILL`, sheet
-    `docs/creature_models/yithian.md`).
+  - `nameless_city_reptile` (0.990 m height / 0.540 m radius, `43` bones, `CADENCE = 2.8`, towering horned brow + hinged alligator jaw,
+    delicate 5-fingered forehands with `SCALES` sandstone `shard` prop in `handR`, surface-contoured cream/plum royal strips under `CLOTH`
+    draping flush + gold/lapis medallions, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.26`, §10 moveset of 8 attacks at 5.35 power in
+    `src/data/foeMovesLesser.ts` with new `'sandstone'` shot form, leaves `SHARED_STILL`, sheet
+    `docs/creature_models/nameless_city_reptile.md`).
+  - `hybrid_mummy` (1.980 m, `39` bones, broadened wrapped human brute trunk + pitch-stitched crocodile skull & hinged jaw, `SCALES` clay
+    canopic `urn` prop in `handR`, 4 gravity-hung vertical linen strips under `CLOTH`, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.25`,
+    `C('dust')` chip dismemberment enabled via `GORE_FX.chipDrop` in `src/render/models/modelGore.ts`, §10 moveset of 7 attacks at 4.10 power
+    in `src/data/foeMovesLesser.ts` with new `'canopic'` shot form, leaves `SHARED_STILL`, sheet `docs/creature_models/hybrid_mummy.md`).
+  - `yithian` (3.230 m, `57` bones, `soft` with `FEET.cone = null` and 5 elastic morphs incl. quadrature `ripple`/`ripple2` & slumped `deflate`,
+    broad `1.72 m` ringed cone enriched from Tripo HD donor + flared wet grey base + strictly all 4 canonical apex members [2 foot-thick
+    S-curved claw stalks with heavy crab pincers, 4 recessed manifold dull-crimson trumpets, irregular 3-eyed parchment-ochre cranium with 4
+    fluted blossom cups & 8 heavier sea-green tendrils] + enlarged brass/iron camera weapon in `clawR`, `CLOSED = ()` preserving all 9 parts
+    across LOD 0/1/2, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.24`, §10 moveset of 7 attacks at 4.10 power in
+    `src/data/foeMovesGreater.ts` keeping `'helix'`, leaves `SHARED_STILL`, sheet `docs/creature_models/yithian.md`).
 - **Phase 14 is decided** (2026-12-17): Pnakotus reviewed (`docs/CREATURE_REVIEWS.md`, "Phase 14 on paper: Pnakotus", §§34–38 and "Decided
   (2026-12-17, Phase 14)") with `"go as recommended"` adopting all 10 proposals (`14a` standard trio first, then `14b` horrors & colossus;
   `yithian_archivist` held for allies last per §15).

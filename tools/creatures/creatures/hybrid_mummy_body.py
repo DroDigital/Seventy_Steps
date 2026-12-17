@@ -37,9 +37,21 @@ def _turn(p, deg):
 
 def _shape(p):
     out = _turn(p, YAW) - [DX, 0.0, DZ]
-    # Center the crocodile skull and snout cleanly onto x=0 above the bitumen collar seam (y > 1.64)
-    head_w = _smooth(1.63, 1.72, out[:, 1]) * _smooth(0.05, 0.45, out[:, 2])
+    x, y, z = out[:, 0], out[:, 1], out[:, 2]
+    # Broaden brute torso/shoulders/collar cleanly while seating the crocodile skull farther back on the trunk
+    torso_y = _smooth(0.86, 1.38, y) * _smooth(1.68, 1.54, y)
+    torso_x = _smooth(0.28, 0.14, np.abs(x))
+    out[:, 0] += out[:, 0] * (0.16 * torso_y * torso_x)
+    out[:, 2] = 0.04 + (out[:, 2] - 0.04) * (1.0 + 0.14 * torso_y * torso_x)
+    arm_out = _smooth(0.22, 0.34, np.abs(x)) * _smooth(1.20, 1.34, y)
+    out[:, 0] += np.sign(x) * (0.025 * arm_out)
+    collar = _smooth(1.52, 1.62, y) * _smooth(1.74, 1.66, y) * _smooth(0.20, 0.08, np.abs(x))
+    out[:, 0] += out[:, 0] * (0.16 * collar)
+    out[:, 2] = 0.04 + (out[:, 2] - 0.04) * (1.0 + 0.16 * collar)
+    # Center the crocodile skull and snout cleanly onto x=0 and seat -2.5 cm deeper into shoulders
+    head_w = _smooth(1.63, 1.72, y) * _smooth(0.05, 0.45, out[:, 2])
     out[:, 0] -= 0.092 * head_w
+    out[:, 2] -= 0.025 * _smooth(1.63, 1.72, y)
     out[:, 1] -= out[:, 1].min()
     return out
 
@@ -67,9 +79,9 @@ def _regions(p, seg):
     for s, sx in (('L', 1.0), ('R', -1.0)):
         ax = x * sx
         hand_z = 0.04 if s == 'L' else 0.30
-        is_fingers = (ax > 0.59) & (y > 1.20)
-        is_hand = (ax > 0.50) & (y > 1.22)
-        is_arm = (ax > 0.23) & (y > 1.24)
+        is_fingers = (ax > 0.61) & (y > 1.20)
+        is_hand = (ax > 0.52) & (y > 1.22)
+        is_arm = (ax > 0.25) & (y > 1.24)
         out.append((is_fingers & (z >= hand_z), ['claw' + s, 'hand' + s], 0.045))
         out.append((is_fingers & (z < hand_z), ['thumb' + s, 'hand' + s], 0.045))
         out.append((is_hand, ['foreArm' + s, 'hand' + s, 'claw' + s, 'thumb' + s], 0.055))

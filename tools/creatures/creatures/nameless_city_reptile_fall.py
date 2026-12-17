@@ -49,11 +49,11 @@ def death(sk, mod):
     c.key(14, ease='out', **thrashed)
     down = dict(
         rest,
-        hips=(0.02, -0.08, 0.04), hips_rot=(4, 10, 14), spine=(4, 4, 4), chest=(4, 2, 4),
-        neck=(-4, -8, 6), head=(-6, -12, 8), jaw=(14, 0, 0),
-        handL=(0.48, 0.06, 0.52), handR=(-0.46, 0.06, 0.50), fingersL=(-22, 0, 0), fingersR=(-22, 0, 0),
-        footL=(0.38, 0.04, -0.34), footR=(-0.36, 0.04, -0.34),
-        **tail_pose(yaw0=-8, yaw1=12, pitch0=6), **cloth_pose(pitch=8, sway=-6),
+        hips=(0.04, -0.05, 0.06), hips_rot=(8, 18, 68), spine=(6, 6, 8), chest=(6, 4, 8),
+        neck=(-8, -10, 10), head=(-10, -14, 14), jaw=(30, 0, 0),
+        handL=(0.46, 0.10, 0.48), handR=(-0.44, 0.24, 0.48), fingersL=(-24, 0, 0), fingersR=(-24, 0, 0),
+        footL=(0.36, 0.06, -0.36), footR=(-0.34, 0.18, -0.32),
+        **tail_pose(yaw0=-14, yaw1=18, pitch0=8), **cloth_pose(pitch=4, sway=-6),
     )
     c.key(42, ease='out', **down)
     c.key(f, ease='hold', **down)

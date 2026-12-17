@@ -55,9 +55,16 @@ def _shape(p):
     # Straighten Tripo's slight -x turn of the snout & skull back onto +z
     head_band = _smooth(0.32, 0.76, z) * _smooth(0.24, 0.14, np.abs(x)) * _smooth(0.25, 0.42, y)
     out[:, 0] += 0.050 * head_band
-    # Loft the protuberant Jove-like horned brow cleanly inside the 0.99 m low-passage capsule
-    brow_lift = _smooth(0.18, 0.52, z) * _smooth(0.22, 0.12, np.abs(x)) * _smooth(0.36, 0.56, y)
-    out[:, 1] += 0.085 * brow_lift
+    # Loft & broaden the "colossal and protuberant" forehead cleanly inside the 0.99 m low capsule
+    brow_lift = _smooth(0.24, 0.56, z) * _smooth(0.22, 0.10, np.abs(x)) * _smooth(0.36, 0.56, y)
+    out[:, 1] += 0.135 * brow_lift
+    brow_fwd = _smooth(0.36, 0.58, z) * _smooth(0.20, 0.08, np.abs(x)) * _smooth(0.48, 0.70, y)
+    out[:, 2] += 0.032 * brow_fwd
+    brow_wide = _smooth(0.34, 0.60, z) * _smooth(0.48, 0.68, y)
+    out[:, 0] += out[:, 0] * 0.09 * brow_wide
+    # Flatten the upturned alligator snout crest (y > 0.50 only, preserving mouth slit alignment & jaw mask)
+    snout_grim = _smooth(0.64, 0.86, z) * _smooth(0.50, 0.62, y) * _smooth(0.20, 0.10, np.abs(x))
+    out[:, 1] -= 0.045 * snout_grim
     # C1 circular-arc tail curl behind hindquarters
     tx, ty, tz = tail_arc(out[:, 0], out[:, 1], out[:, 2])
     out[:, 0], out[:, 1], out[:, 2] = tx, ty, tz

@@ -38,9 +38,9 @@ J = {  # 38-bone skeleton joints measured on the squared Tripo body (hybrid_mumm
     'snout': (0.0, 1.80, 0.54),
     'jaw': (0.0, 1.76, 0.14),
     'chin': (0.0, 1.71, 0.52),
-    # Exact left & right arm joints fitted to Tripo's gaunt A-pose arms
-    'armL': ((0.08, 1.49, 0.04), (0.22, 1.48, 0.02), (0.40, 1.45, -0.04), (0.61, 1.37, 0.05), (0.70, 1.34, 0.08), (0.65, 1.38, 0.00)),
-    'armR': ((-0.08, 1.49, 0.04), (-0.22, 1.49, 0.05), (-0.40, 1.49, 0.18), (-0.52, 1.52, 0.36), (-0.57, 1.54, 0.44), (-0.52, 1.55, 0.31)),
+    # Exact left & right arm joints fitted to broader brute shoulders & Tripo's gaunt A-pose arms
+    'armL': ((0.10, 1.49, 0.04), (0.245, 1.48, 0.02), (0.425, 1.45, -0.04), (0.635, 1.37, 0.05), (0.725, 1.34, 0.08), (0.675, 1.38, 0.00)),
+    'armR': ((-0.10, 1.49, 0.04), (-0.245, 1.49, 0.05), (-0.425, 1.49, 0.18), (-0.545, 1.52, 0.36), (-0.595, 1.54, 0.44), (-0.545, 1.55, 0.31)),
     # Symmetric legs & wrapped feet grounded at y=0
     'legL': ((0.11, 0.90, 0.05), (0.18, 0.52, 0.08), (0.18, 0.115, 0.0), (0.18, 0.02, 0.17), (0.18, 0.02, -0.10)),
     'legR': ((-0.11, 0.90, 0.05), (-0.18, 0.52, 0.08), (-0.18, 0.115, 0.0), (-0.18, 0.02, 0.17), (-0.18, 0.02, -0.10)),
@@ -88,14 +88,17 @@ def skeleton() -> Skeleton:
         sk.bone('foot' + s, 'shin' + s, an, to)
         sk.bone('toe' + s, 'foot' + s, (an[0], 0.02, 0.10), to)
         sk.bone('heel' + s, 'foot' + s, (an[0], 0.04, -0.03), he)
-    # Loose trailing mummy wrappings (8 bones) -> 8 + 12 + 10 + 8 = 38 bones
-    sk.bone('wrapArmL0', 'foreArmL', (0.54, 1.36, 0.01), (0.55, 1.18, -0.01))
-    sk.bone('wrapArmL1', 'wrapArmL0', (0.55, 1.18, -0.01), (0.58, 0.96, -0.04))
-    sk.bone('wrapArmR0', 'foreArmR', (-0.49, 1.46, 0.23), (-0.51, 1.28, 0.21))
-    sk.bone('wrapArmR1', 'wrapArmR0', (-0.51, 1.28, 0.21), (-0.54, 1.06, 0.18))
-    for s, sx in (('L', 1.0), ('R', -1.0)):
-        sk.bone(f'wrapHip{s}0', 'hips', (0.28 * sx, 0.88, -0.02), (0.31 * sx, 0.68, -0.07))
-        sk.bone(f'wrapHip{s}1', f'wrapHip{s}0', (0.31 * sx, 0.68, -0.07), (0.31 * sx, 0.48, -0.11))
+    # Gravity-hung loose trailing mummy wrappings (8 bones) + held clay offering jar (`urn`) -> 39 bones
+    wa = parts.wrap_anchors(made_by.made().P, J)
+    for s in 'LR':
+        ap = wa['wrapArm' + s]
+        sk.bone(f'wrapArm{s}0', 'foreArm' + s, ap[0], ap[2])
+        sk.bone(f'wrapArm{s}1', f'wrapArm{s}0', ap[2], ap[-1])
+        hp = wa['wrapHip' + s]
+        sk.bone(f'wrapHip{s}0', 'hips', hp[0], hp[2])
+        sk.bone(f'wrapHip{s}1', f'wrapHip{s}0', hp[2], hp[-1])
+    hr = J['armR'][3]
+    sk.bone('urn', 'handR', hr, (hr[0], hr[1] + 0.10, hr[2] + 0.01))
     sk.__class__ = HybridMummy
     return sk
 
@@ -107,11 +110,11 @@ def body():
 def clay():
     c = tripo.clay(skeleton(), made_by.made())
     tight = {
-        'hips': (0.135, 0.135),
-        'spine': (0.135, 0.145),
-        'belly': (0.145, 0.150),
-        'chest': (0.155, 0.140),
-        'neck': (0.105, 0.100),
+        'hips': (0.155, 0.155),
+        'spine': (0.155, 0.165),
+        'belly': (0.165, 0.172),
+        'chest': (0.180, 0.165),
+        'neck': (0.120, 0.112),
         'head': (0.105, 0.068),
         'jaw': (0.075, 0.052),
     }
@@ -143,7 +146,7 @@ EXTRA_TRIS = parts.TRIS
 
 
 def extras(sk, body_p, body_t):
-    return parts.pieces(J)
+    return parts.pieces(J, body_p)
 
 
 def spare(sk, points, owner):
@@ -176,19 +179,20 @@ PARTS = {
     'head': ['head'],
     'jaw': ['jaw'],
     'armL': ['upperArmL', 'foreArmL', 'handL', 'clawL', 'thumbL'],
-    'armR': ['upperArmR', 'foreArmR', 'handR', 'clawR', 'thumbR'],
+    'armR': ['upperArmR', 'foreArmR', 'handR', 'clawR', 'thumbR', 'urn'],
     'legL': ['thighL', 'shinL', 'footL', 'toeL', 'heelL'],
     'legR': ['thighR', 'shinR', 'footR', 'toeR', 'heelR'],
     'wraps': ['wrapArmL0', 'wrapArmL1', 'wrapArmR0', 'wrapArmR1', 'wrapHipL0', 'wrapHipL1', 'wrapHipR0', 'wrapHipR1'],
 }
+SCALES = ['urn']
 CLOTH = ('wraps',)
 SEVER = {'head': 'kill', 'armL': 'kill', 'armR': 'kill', 'legL': 'kill', 'legR': 'kill'}
 
 CHAINS = [
-    {'bones': ['wrapArmL0', 'wrapArmL1'], 'stiff': 105.0, 'damp': 7.5, 'weight': 0.14, 'sway': [4.8, 0.3]},
-    {'bones': ['wrapArmR0', 'wrapArmR1'], 'stiff': 105.0, 'damp': 7.5, 'weight': 0.14, 'sway': [4.8, 0.8]},
-    {'bones': ['wrapHipL0', 'wrapHipL1'], 'stiff': 110.0, 'damp': 8.0, 'weight': 0.15, 'sway': [4.2, 0.5]},
-    {'bones': ['wrapHipR0', 'wrapHipR1'], 'stiff': 110.0, 'damp': 8.0, 'weight': 0.15, 'sway': [4.2, 1.1]},
+    {'bones': ['wrapArmL0', 'wrapArmL1'], 'stiff': 115.0, 'damp': 8.5, 'weight': 0.08, 'sway': [4.8, 0.3]},
+    {'bones': ['wrapArmR0', 'wrapArmR1'], 'stiff': 115.0, 'damp': 8.5, 'weight': 0.08, 'sway': [4.8, 0.8]},
+    {'bones': ['wrapHipL0', 'wrapHipL1'], 'stiff': 120.0, 'damp': 9.0, 'weight': 0.08, 'sway': [4.2, 0.5]},
+    {'bones': ['wrapHipR0', 'wrapHipR1'], 'stiff': 120.0, 'damp': 9.0, 'weight': 0.08, 'sway': [4.2, 1.1]},
 ]
 FOLLOW = [
     (('spine', 'belly', 'chest', 'neck', 'head'), 3, 0.35),
@@ -206,7 +210,7 @@ def limbs(sk) -> jointed.Limbed:
             arms={s: ('clavicle' + s, 'upperArm' + s, 'foreArm' + s, 'hand' + s) for s in 'LR'},
             legs={s: ('thigh' + s, 'shin' + s, 'foot' + s) for s in 'LR'},
             digits={s: ['claw' + s, 'thumb' + s] for s in 'LR'},
-            free=['jaw', 'toeL', 'toeR', 'heelL', 'heelR',
+            free=['jaw', 'toeL', 'toeR', 'heelL', 'heelR', 'urn',
                   'wrapArmL0', 'wrapArmL1', 'wrapArmR0', 'wrapArmR1',
                   'wrapHipL0', 'wrapHipL1', 'wrapHipR0', 'wrapHipR1'],
         )
@@ -220,7 +224,7 @@ def base(sk, mod=None, hang=True):
     for s, m in (('L', 1.0), ('R', -1.0)):
         b['elbow' + s] = (0.60 * m, 0.20, -0.55)
         b['knee' + s] = (0.20 * m, 0.15, 0.90)
-        b['hand' + s] = np.array([0.50 * m, 1.24, 0.26])
+        b['hand' + s] = np.array([0.525 * m, 1.24, 0.26])
         b['foot' + s] = np.array([0.18 * m, 0.115, 0.0])
         b['hand' + s + '_rot'] = (0.0, 0.0, 0.0)
         b['foot' + s + '_rot'] = (0.0, 0.0, 0.0)

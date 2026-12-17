@@ -40,10 +40,10 @@ def yith_bolt(sk, mod):
     # Aim weapon straight onto launch [0.0, 1.938, 1.184] on frame 42
     aim = dict(
         rest,
-        hips=(-0.02, 0.04, -0.14), hips_rot=(4, 9, 0),
+        hips=(-0.03, 0.10, -0.22), hips_rot=(4, 10, 0),
         **cone_pose(pitch=5, yaw=8),
         **claw_pose('L', raise_deg=-8, fwd_deg=18, yaw_deg=-12, jaw_open=6),
-        **claw_pose('R', raise_deg=-22, fwd_deg=10, yaw_deg=30, jaw_open=10),
+        **claw_pose('R', raise_deg=-16, fwd_deg=8, yaw_deg=33, jaw_open=10),
         weapon=(0.0, 0.0, 0.0),
         **trump_pose(pitch=-6, splay=8),
         **neck_pose(pitch=-6, yaw=-18, flower_spread=12, tend_sway=10),
@@ -93,10 +93,10 @@ def yith_beam(sk, mod):
 def _nip1_end(rest):
     return dict(
         rest,
-        hips=(0.10, 0.0, 0.24), hips_rot=(18, 28, -4),
-        **cone_pose(pitch=26, yaw=24),
+        hips=(0.10, 0.0, 0.24), hips_rot=(10, 28, -4),
+        **cone_pose(pitch=14, yaw=24),
         **claw_pose('L', raise_deg=-8, fwd_deg=-16, yaw_deg=-18, jaw_open=8),
-        **claw_pose('R', raise_deg=-36, fwd_deg=42, yaw_deg=24, jaw_open=8),
+        **claw_pose('R', raise_deg=-20, fwd_deg=32, yaw_deg=24, jaw_open=8),
         **trump_pose(pitch=-14, splay=8),
         **neck_pose(pitch=-12, yaw=-32, tend_sway=10),
         morph_quiver=0.7,
@@ -135,12 +135,12 @@ def yith_nip(sk, mod):
     c.key(w0 - 6, ease='smooth', **wind)
     wm = (w0 + w1) // 2
     end = _nip1_end(rest)
-    c.key(w0, ease='snap', **dict(wind, hips=(-0.16, 0.0, 0.16), hips_rot=(16, -24, 0),
-                                  **cone_pose(pitch=24, yaw=-20),
-                                  **claw_pose('R', raise_deg=-34, fwd_deg=34, yaw_deg=-22, jaw_open=14)))
-    c.key(wm, ease='linear', **dict(end, hips=(0.0, 0.0, 0.28), hips_rot=(20, 6, 0),
-                                    **cone_pose(pitch=28, yaw=4),
-                                    **claw_pose('R', raise_deg=-40, fwd_deg=44, yaw_deg=4, jaw_open=8)))
+    c.key(w0, ease='snap', **dict(wind, hips=(-0.16, 0.0, 0.16), hips_rot=(10, -24, 0),
+                                  **cone_pose(pitch=14, yaw=-20),
+                                  **claw_pose('R', raise_deg=-20, fwd_deg=28, yaw_deg=-22, jaw_open=14)))
+    c.key(wm, ease='linear', **dict(end, hips=(0.0, 0.0, 0.28), hips_rot=(10, 6, 0),
+                                    **cone_pose(pitch=14, yaw=4),
+                                    **claw_pose('R', raise_deg=-22, fwd_deg=36, yaw_deg=4, jaw_open=8)))
     c.key(w1, ease='linear', **end)
     c.key(f, ease='smooth', **end)
     c.mark(hit0=w0, hit1=w1)

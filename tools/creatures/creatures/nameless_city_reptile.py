@@ -128,13 +128,19 @@ def skeleton() -> Skeleton:
         sk.bone('toe' + s, 'foot' + s, f((0.36, 0.03, -0.29)), to)
         ha0, ha1 = (f(q) for q in J['heel'])
         sk.bone('heel' + s, 'foot' + s, ha0, ha1)
-    # Tattered royal desert panoply strips (6 bones) cleanly above dorsal crest -> 42 bones
-    sk.bone('robeL', 'chest', (0.20, 0.67, 0.18), (0.31, 0.56, -0.10))
-    sk.bone('robeR', 'chest', (-0.20, 0.67, 0.18), (-0.31, 0.56, -0.10))
-    sk.bone('hemB0', 'chest', (0.0, 0.72, 0.14), (0.0, 0.70, -0.08))
-    sk.bone('hemB1', 'hemB0', (0.0, 0.70, -0.08), (0.0, 0.61, -0.30))
-    sk.bone('sashL', 'spine', (0.16, 0.65, -0.02), (0.17, 0.56, -0.25))
-    sk.bone('sashR', 'spine', (-0.16, 0.65, -0.02), (-0.17, 0.56, -0.25))
+    # Flush surface-contoured tattered royal desert strips (6 bones) + held sandstone shard bone -> 43 bones
+    anch = parts.cloth_anchors(made_by.made().P)
+    for s in 'LR':
+        rp = anch['robe' + s]
+        sk.bone('robe' + s, 'chest', rp[0], rp[-1])
+    hp = anch['hem']
+    sk.bone('hemB0', 'chest', hp[0], hp[2])
+    sk.bone('hemB1', 'hemB0', hp[2], hp[-1])
+    for s in 'LR':
+        sp = anch['sash' + s]
+        sk.bone('sash' + s, 'spine', sp[0], sp[-1])
+    hr = J['arm'][4]
+    sk.bone('shard', 'handR', (-hr[0], hr[1], hr[2]), (-hr[0], hr[1], hr[2] + 0.08))
     sk.__class__ = NamelessReptile
     return sk
 
@@ -187,7 +193,7 @@ EXTRA_TRIS = parts.TRIS
 
 
 def extras(sk, body_p, body_t):
-    return parts.pieces(J)
+    return parts.pieces(J, body_p)
 
 
 def spare(sk, points, owner):
@@ -224,20 +230,21 @@ PARTS = {
     'jaw': ['jaw'],
     'tail': ['tail0', 'tail1', 'tail2', 'tail3', 'tail4'],
     'armL': ['shoulderL', 'upperArmL', 'foreArmL', 'wristL', 'handL', 'fingersL', 'thumbL'],
-    'armR': ['shoulderR', 'upperArmR', 'foreArmR', 'wristR', 'handR', 'fingersR', 'thumbR'],
+    'armR': ['shoulderR', 'upperArmR', 'foreArmR', 'wristR', 'handR', 'fingersR', 'thumbR', 'shard'],
     'legL': ['thighL', 'shinL', 'footL', 'toeL', 'heelL'],
     'legR': ['thighR', 'shinR', 'footR', 'toeR', 'heelR'],
     'robe': ['robeL', 'robeR', 'hemB0', 'hemB1', 'sashL', 'sashR'],
 }
+SCALES = ['shard']
 CLOTH = ('robe',)
 SEVER = {'head': 'kill', 'armL': 'kill', 'armR': 'kill', 'legL': 'kill', 'legR': 'kill', 'tail': 'kill'}
 
 CHAINS = [
-    {'bones': ['robeL'], 'stiff': 110.0, 'damp': 7.5, 'weight': 0.14, 'sway': [5.0, 0.4]},
-    {'bones': ['robeR'], 'stiff': 110.0, 'damp': 7.5, 'weight': 0.14, 'sway': [5.0, 0.9]},
-    {'bones': ['hemB0', 'hemB1'], 'stiff': 105.0, 'damp': 7.0, 'weight': 0.16, 'sway': [5.5, 0.6]},
-    {'bones': ['sashL'], 'stiff': 115.0, 'damp': 8.0, 'weight': 0.12, 'sway': [4.8, 0.2]},
-    {'bones': ['sashR'], 'stiff': 115.0, 'damp': 8.0, 'weight': 0.12, 'sway': [4.8, 0.7]},
+    {'bones': ['robeL'], 'stiff': 115.0, 'damp': 8.5, 'weight': 0.08, 'sway': [5.0, 0.4]},
+    {'bones': ['robeR'], 'stiff': 115.0, 'damp': 8.5, 'weight': 0.08, 'sway': [5.0, 0.9]},
+    {'bones': ['hemB0', 'hemB1'], 'stiff': 110.0, 'damp': 8.0, 'weight': 0.09, 'sway': [5.5, 0.6]},
+    {'bones': ['sashL'], 'stiff': 120.0, 'damp': 9.0, 'weight': 0.07, 'sway': [4.8, 0.2]},
+    {'bones': ['sashR'], 'stiff': 120.0, 'damp': 9.0, 'weight': 0.07, 'sway': [4.8, 0.7]},
 ]
 FOLLOW = [
     (('spine', 'chest', 'neck', 'head'), 3, 0.35),
@@ -256,7 +263,7 @@ def limbs(sk) -> jointed.Limbed:
             legs={s: ('thigh' + s, 'shin' + s, 'foot' + s) for s in 'LR'},
             digits={},
             free=['jaw', 'tail0', 'tail1', 'tail2', 'tail3', 'tail4',
-                  'handL', 'handR', 'fingersL', 'fingersR', 'thumbL', 'thumbR',
+                  'handL', 'handR', 'fingersL', 'fingersR', 'thumbL', 'thumbR', 'shard',
                   'toeL', 'toeR', 'heelL', 'heelR',
                   'robeL', 'robeR', 'hemB0', 'hemB1', 'sashL', 'sashR'],
         )

@@ -107,83 +107,89 @@ def paint(surf, kit, skin_name, mod, sk):
         yt = y[mt]
         zt = z[mt]
         gt = grain[mt]
-        t_red = _smoothstep(2.48, 2.66, yt + (zt + 0.36) * -0.5)
-        stalk_col = np.array([0.24, 0.23, 0.20]) + 0.016 * gt[:, None]
+        t_red = _smoothstep(2.48, 2.66, yt + (zt + 0.42) * -0.5)
+        stalk_col = np.array([0.23, 0.22, 0.19]) + 0.016 * gt[:, None]
         rim = 0.028 * np.sin(yt * 42.0 + zt * 36.0)
         crimson_col = np.stack([0.34 + rim + 0.015 * gt, 0.115 + rim * 0.4, 0.125 + rim * 0.4], -1)
-        # Slightly darker throat interior inside distal mouths
-        dist_hub = np.hypot(x[mt], np.hypot(yt - 2.52, zt + 0.36))
-        mouth = _smoothstep(0.30, 0.39, dist_hub)
+        dist_hub = np.hypot(x[mt], np.hypot(yt - 2.52, zt + 0.42))
+        mouth = _smoothstep(0.32, 0.44, dist_hub)
         crimson_col *= (1.0 - 0.28 * mouth[:, None])
         rgb[mt] = stalk_col * (1.0 - t_red[:, None]) + crimson_col * t_red[:, None]
 
-    # 5. Neck stalk & irregular matte yellowish globe with three glossy dark eyes (`head`)
+    # 5. Neck stalk & irregular mottled parchment-ochre cranium with three deeply recessed dark eyes (`head`)
     mh = parts == pidx['head']
     if mh.any():
         yh = y[mh]
         xh = x[mh]
         zh = z[mh]
         gh = grain[mh]
-        t_globe = _smoothstep(2.46, 2.58, yh)
-        neck_col = np.array([0.24, 0.25, 0.20]) + 0.015 * gh[:, None]
-        wrinkle = 0.018 * np.sin(yh * 44.0 + xh * 26.0)
-        # Irregular matte yellowish globe (max <= 0.42)
-        yellow_col = np.stack([0.365 + wrinkle + 0.016 * gh, 0.315 + wrinkle + 0.014 * gh, 0.155 + 0.012 * gh], -1)
+        t_globe = _smoothstep(2.44, 2.58, yh)
+        neck_col = np.array([0.23, 0.24, 0.19]) + 0.015 * gh[:, None]
+        wrinkle = 0.022 * np.sin(yh * 40.0 + xh * 24.0)
+        mottle_v = 0.018 * np.cos(xh * 32.0 - zh * 28.0)
+        # Desaturated organic parchment-ochre/olive cranium with dark age veins (not toy yellow)
+        yellow_col = np.stack([0.315 + wrinkle + mottle_v + 0.016 * gh, 0.285 + wrinkle + mottle_v + 0.014 * gh, 0.175 + 0.012 * gh], -1)
         col = neck_col * (1.0 - t_globe[:, None]) + yellow_col * t_globe[:, None]
-        # Paint 3 great dark glossy eyes recessed radially on globe front circumference
-        hc = np.array([0.0, 2.74, 0.19])
-        for ang_deg in (0.0, 58.0, -58.0):
+        # Three great glossy obsidian eyes in bruised fleshy sockets along cranial circumference
+        hc = np.array([0.0, 2.72, 0.26])
+        for ang_deg in (0.0, 56.0, -56.0):
             a = radians(ang_deg)
-            ec = hc + np.array([0.245 * sin(a), 0.01, 0.245 * cos(a)])
+            ec = hc + np.array([0.255 * sin(a), 0.005, 0.255 * cos(a)])
             de = np.linalg.norm(P[mh] - ec[None, :], axis=1)
-            m_eye = de < 0.070
+            m_socket = (de >= 0.068) & (de < 0.095)
+            if m_socket.any():
+                col[m_socket] *= 0.68
+            m_eye = de < 0.072
             if m_eye.any():
-                # Pitch-dark obsidian eye orb + subtle upper moon-glint speck (zero glow)
-                rim_lid = _smoothstep(0.056, 0.070, de[m_eye])
-                eye_rgb = np.array([0.038, 0.036, 0.045])[None, :] * (1.0 - rim_lid[:, None]) + np.array([0.24, 0.21, 0.11])[None, :] * rim_lid[:, None]
-                glint = np.linalg.norm(P[mh][m_eye] - (ec + np.array([0.012 * sin(a), 0.022, 0.042 * cos(a)]))[None, :], axis=1) < 0.018
-                eye_rgb[glint] = np.array([0.26, 0.27, 0.29])
+                rim_lid = _smoothstep(0.056, 0.072, de[m_eye])
+                eye_rgb = np.array([0.032, 0.032, 0.042])[None, :] * (1.0 - rim_lid[:, None]) + np.array([0.16, 0.14, 0.09])[None, :] * rim_lid[:, None]
+                glint = np.linalg.norm(P[mh][m_eye] - (ec + np.array([0.014 * sin(a), 0.024, 0.046 * cos(a)]))[None, :], axis=1) < 0.020
+                eye_rgb[glint] = np.array([0.27, 0.28, 0.30])
                 col[m_eye] = eye_rgb
         rgb[mh] = col
 
-    # 6. Four ash-grey flower crown stalks (`flowers`)
+    # 6. Four ash-grey fluted blossom crown stalks (`flowers`)
     mf = parts == pidx['flowers']
     if mf.any():
         yf = y[mf]
         gf = grain[mf]
-        t_petals = _smoothstep(3.04, 3.16, yf)
-        stem = np.array([0.265, 0.270, 0.280]) + 0.012 * gf[:, None]
-        petal = np.array([0.365, 0.355, 0.375]) + 0.014 * gf[:, None]
+        t_petals = _smoothstep(3.00, 3.12, yf)
+        stem = np.array([0.255, 0.260, 0.270]) + 0.012 * gf[:, None]
+        petal = np.array([0.355, 0.345, 0.365]) + 0.014 * gf[:, None]
         rgb[mf] = stem * (1.0 - t_petals[:, None]) + petal * t_petals[:, None]
 
-    # 7. Eight slender drooping greenish tendrils (`tendrils`)
+    # 7. Eight heavier drooping greenish tendrils (`tendrils`)
     mten = parts == pidx['tendrils']
     if mten.any():
         yten = y[mten]
         gten = grain[mten]
-        t_tip = 1.0 - _smoothstep(2.22, 2.52, yten)
+        t_tip = 1.0 - _smoothstep(2.12, 2.52, yten)
         rgb[mten] = np.stack([
             0.165 - 0.025 * t_tip + 0.012 * gten,
             0.265 - 0.030 * t_tip + 0.014 * gten,
             0.200 - 0.020 * t_tip + 0.012 * gten,
         ], -1)
 
-    # 8. Archaic brass & iron camera-like electrical weapon (`weapon`)
+    # 8. Enlarged antique brass & gunmetal camera electrical weapon (`weapon`)
     mw = parts == pidx['weapon']
     if mw.any():
         zw = z[mw]
-        rw = np.hypot(x[mw] + 0.66, y[mw] - 2.28)
+        yw = y[mw]
+        rw = np.hypot(x[mw] + 0.76, yw - 2.18)
         gw = grain[mw]
-        # Darkened iron optical housing (z < 0.795) -> corrugated antique brass bellows/lens hood (z >= 0.795)
-        t_brass = _smoothstep(0.785, 0.805, zw)
-        rib = 0.024 * np.sin(zw * 140.0)
-        iron = np.array([0.105, 0.105, 0.115]) + 0.010 * gw[:, None]
-        brass = np.stack([0.32 + rib, 0.245 + rib * 0.8, 0.115 + rib * 0.4], -1)
+        t_brass = _smoothstep(0.945, 0.968, zw)
+        rib = 0.028 * np.sin(zw * 110.0)
+        iron = np.array([0.095, 0.100, 0.115]) + 0.010 * gw[:, None]
+        brass = np.stack([0.375 + rib, 0.285 + rib * 0.8, 0.125 + rib * 0.4], -1)
         col = iron * (1.0 - t_brass[:, None]) + brass * t_brass[:, None]
-        # Dark cold slate-teal focusing aperture glass inside barrel front (z > 0.895, r < 0.028)
-        m_lens = (zw > 0.888) & (rw < 0.030)
+        # Top capacitor fins and side dial read as antique brass accents on iron box
+        m_trim = (yw > 2.265) | (x[mw] < -0.852)
+        if m_trim.any():
+            col[m_trim] = np.array([0.36, 0.27, 0.12])
+        # Cold slate-teal focusing glass aperture inside flared lens hood front (z > 1.115, r < 0.056)
+        m_lens = (zw > 1.115) & (rw < 0.056)
         if m_lens.any():
-            col[m_lens] = np.array([0.085, 0.165, 0.205])
+            col[m_lens] = np.array([0.085, 0.185, 0.225])
         rgb[mw] = col
 
     # Apply subtle AO shading and enforce conservative luminance ceiling (no bloom)

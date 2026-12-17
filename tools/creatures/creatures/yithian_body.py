@@ -1,12 +1,13 @@
 """
 The Great Race Yithian's organic ribbed cone body and four canonical apex members ("The Shadow out of Time";
 docs/creature_models/yithian.md, Phase 14a):
-1. Ten-foot conical ringed elastic body (y = 0.00..1.62 m) with flared dark rubbery basal skirt (~1.66 m diameter inside the 0.884 m
-   capsule radius), enriched with organic relief & palette modulation from the Tripo HD cone donor (task 01a2825a-b70d-7df6-a506-5d986043350e).
-2. Left & right 1-ft-thick ridgy stalks terminating in enormous clicking articulated chitinous claws/nippers (`pincerAL/R`, `pincerBL/R`).
-3. One dorsal-rear flexible stalk branching cleanly into four flaring dull-crimson trumpet feeding organs (`trumpet0..3`).
-4. One front-upper neck stalk holding the irregular yellowish globe (`headGlobe`, 3 great dark glossy eyes, 4 ash-grey flower crown
-   stalks `flower0..3`, and 8 drooping sea-green neck tendrils `tendril0..7`).
+1. Massive ten-foot conical ringed elastic body (y = 0.00..1.70 m) with flared dark rubbery basal skirt (~1.72 m diameter inside
+   the 0.884 m capsule radius), enriched with organic relief & palette modulation from the Tripo HD cone donor
+   (task 01a2825a-b70d-7df6-a506-5d986043350e).
+2. Left & right foot-thick ridgy S-curved stalks terminating in heavy serrated chitinous claws/nippers (`pincerAL/R`, `pincerBL/R`).
+3. One dorsal-rear flexible stalk branching cleanly into four flared dull-crimson trumpet feeding organs (`trumpet0..3`).
+4. One front-upper neck stalk holding the irregular alien parchment-ochre globe (`headGlobe`, 3 great dark glossy eyes in shadowed
+   sockets, 4 S-curved fluted blossom crown stalks `flower0..3`, and 8 drooping sea-green neck tendrils `tendril0..7`).
 Every apex limb & sub-branch is spaced with clean anatomical clearance so no two parts intersect at rest or in motion.
 """
 
@@ -20,7 +21,7 @@ import tripo
 
 ID = 'yithian'
 HEIGHT = 3.230
-CONE_H = 1.62
+CONE_H = 1.70
 
 _TRIPO = []
 _BUILT = []
@@ -126,8 +127,8 @@ def _sphere(center, rx, ry, rz, w_dict, u_seg=14, v_seg=10, bumpy=0.0):
 
 
 def _cone_trunk():
-    """Ridgy, horizontally ringed semi-elastic Yithian cone trunk with flared rubbery grey basal skirt (y = 0..1.62 m)."""
-    n_h, n_a = 44, 28
+    """Massive ridgy, horizontally ringed semi-elastic Yithian cone trunk with flared rubbery grey basal skirt (y = 0..1.70 m)."""
+    n_h, n_a = 46, 30
     verts, wlist, tris = [], [], []
     donor = tripo_donor()
     from scipy.spatial import cKDTree
@@ -138,38 +139,35 @@ def _cone_trunk():
     ys = np.linspace(0.015, CONE_H, n_h)
     for iy, y in enumerate(ys):
         t = y / CONE_H
-        # Flared basal skirt (y < 0.22 m) + tapered conical core (r = 0.78 -> 0.21)
-        flare = 0.16 * max(0.0, 1.0 - t / 0.16) ** 2.0
-        base_r = 0.62 * (1.0 - 0.66 * t) + flare
-        # Prominent horizontal semi-elastic ridges along the cone
-        ridge = 0.022 * sin(t * pi * 24.0) * min(1.0, (1.0 - t) * 4.0) * min(1.0, t * 6.0)
-        # Compute vertical bone weights cleanly along trunk height
-        wb = {}
-        if y < 0.26:
-            # Blend base and directional skirt bones smoothly
-            w_skirt = float(np.clip(1.0 - y / 0.24, 0.0, 1.0))
+        # Flared basal skirt (y < 0.30 m) + broad heavy tapered cone (r = 0.86 -> 0.305 inside 0.884 m capsule)
+        flare = 0.13 * max(0.0, 1.0 - t / 0.18) ** 1.8
+        base_r = 0.71 * (1.0 - 0.57 * t) + flare
+        # Deep horizontal semi-elastic bellows ridges along the cone
+        ridge = 0.028 * sin(t * pi * 20.0) * min(1.0, (1.0 - t) * 4.0) * min(1.0, t * 6.0)
+        if y < 0.28:
+            w_skirt = float(np.clip(1.0 - y / 0.26, 0.0, 1.0))
         else:
             w_skirt = 0.0
-        # Trunk segment weights
-        c0 = float(np.clip(1.0 - y / 0.45, 0.0, 1.0))
-        c1 = float(np.clip(1.0 - abs(y - 0.55) / 0.45, 0.0, 1.0))
-        c2 = float(np.clip(1.0 - abs(y - 1.05) / 0.45, 0.0, 1.0))
-        c3 = float(np.clip(1.0 - abs(y - 1.45) / 0.35, 0.0, 1.0))
-        c4 = float(np.clip((y - 1.48) / 0.14, 0.0, 1.0))
+        # Trunk segment weights matched to CONE_H = 1.70
+        c0 = float(np.clip(1.0 - y / 0.48, 0.0, 1.0))
+        c1 = float(np.clip(1.0 - abs(y - 0.58) / 0.48, 0.0, 1.0))
+        c2 = float(np.clip(1.0 - abs(y - 1.10) / 0.48, 0.0, 1.0))
+        c3 = float(np.clip(1.0 - abs(y - 1.50) / 0.38, 0.0, 1.0))
+        c4 = float(np.clip((y - 1.54) / 0.16, 0.0, 1.0))
         ring_q = []
         ang_arr = np.linspace(0.0, tau, n_a, endpoint=False)
         for ia, ang in enumerate(ang_arr):
             ca, sa = cos(ang), sin(ang)
-            lobes = 0.024 * cos(5.0 * ang) * max(0.0, 1.0 - t / 0.22) + 0.010 * sin(7.0 * ang + t * 8.0)
+            lobes = 0.030 * cos(5.0 * ang) * max(0.0, 1.0 - t / 0.24) + 0.012 * sin(7.0 * ang + t * 8.0)
             r = base_r + ridge + lobes
             ring_q.append([r * sa, y, r * ca])
         ring_q = np.array(ring_q, float)
         _, near = dt.query(ring_q)
         norm_p = donor.P[near]
-        # Subtle organic radial relief modulation (<= +/-1.2 cm) sampled from Tripo donor, faded near floor (y < 0.08)
+        # Organic radial relief modulation (<= +/-2.2 cm) sampled from Tripo donor, faded near floor (y < 0.08)
         r_q = np.hypot(ring_q[:, 0], ring_q[:, 2])
         r_d = np.hypot(norm_p[:, 0], norm_p[:, 2])
-        delta_r = np.clip(r_d - r_q, -0.012, 0.012) * min(1.0, max(0.0, (y - 0.04) / 0.14))
+        delta_r = np.clip(r_d - r_q, -0.022, 0.022) * min(1.0, max(0.0, (y - 0.04) / 0.14))
         for ia, ang in enumerate(ang_arr):
             ca, sa = cos(ang), sin(ang)
             rq = ring_q[ia]
@@ -231,115 +229,113 @@ def _merge(parts_list):
 
 
 def _claw_stalk(s, sx):
-    """One thick ridgy flexible stalk (`armBase`..`wrist`) terminating in two giant articulated serrated nipper jaws."""
+    """Foot-thick muscular ridgy S-curved stalk (`armBase`..`wrist`) terminating in heavy serrated crab pincer jaws."""
     pts = [
-        (0.16 * sx, 1.58, 0.04),
-        (0.32 * sx, 1.76, 0.10),
-        (0.50 * sx, 1.98, 0.18),
-        (0.62 * sx, 2.18, 0.30),
-        (0.64 * sx, 2.28, 0.44),
+        (0.24 * sx, 1.69, 0.02),
+        (0.50 * sx, 1.82, 0.12),
+        (0.74 * sx, 1.96, 0.24),
+        (0.82 * sx, 2.12, 0.42),
+        (0.76 * sx, 2.18, 0.58),
     ]
-    radii = [0.095, 0.088, 0.080, 0.072, 0.068]
+    radii = [0.132, 0.124, 0.114, 0.104, 0.092]
     bn = [f'armBase{s}', f'stalk{s}0', f'stalk{s}1', f'stalk{s}2', f'wrist{s}']
     wr = [{b: 1.0} for b in bn]
-    parts = [_tube(pts, radii, wr, sides=10, ridge=0.14)]
+    parts = [_tube(pts, radii, wr, sides=12, ridge=0.16)]
     wpt = np.asarray(pts[-1], float)
-    # Two curved serrated pincer blades opening cleanly forward (+/- 0.135 m peak vertical clearance around weapon)
-    # Upper pincer blade (pincerA)
+    # Heavy arched serrated crab pincers framing enlarged camera projector cleanly (`>= 3.2 cm` vertical aperture clearance)
     pa_pts = [
-        wpt + [0.0, 0.042, 0.02],
-        wpt + [0.02 * sx, 0.125, 0.14],
-        wpt + [-0.01 * sx, 0.135, 0.28],
-        wpt + [-0.06 * sx, 0.085, 0.40],
-        wpt + [-0.09 * sx, 0.044, 0.48],
+        wpt + [0.0, 0.060, 0.02],
+        wpt + [0.03 * sx, 0.175, 0.16],
+        wpt + [-0.01 * sx, 0.195, 0.30],
+        wpt + [-0.04 * sx, 0.175, 0.44],
+        wpt + [-0.06 * sx, 0.130, 0.54],
     ]
-    parts.append(_tube(pa_pts, [0.046, 0.050, 0.042, 0.028, 0.010], [{f'pincerA{s}': 1.0}] * 5, sides=8, squash=0.65))
-    # Lower pincer blade (pincerB)
+    parts.append(_tube(pa_pts, [0.064, 0.072, 0.062, 0.042, 0.014], [{f'pincerA{s}': 1.0}] * 5, sides=8, squash=0.72, ridge=0.10))
     pb_pts = [
-        wpt + [0.0, -0.042, 0.02],
-        wpt + [0.02 * sx, -0.125, 0.14],
-        wpt + [-0.01 * sx, -0.135, 0.28],
-        wpt + [-0.06 * sx, -0.085, 0.40],
-        wpt + [-0.09 * sx, -0.044, 0.48],
+        wpt + [0.0, -0.060, 0.02],
+        wpt + [0.03 * sx, -0.175, 0.16],
+        wpt + [-0.01 * sx, -0.195, 0.30],
+        wpt + [-0.04 * sx, -0.175, 0.44],
+        wpt + [-0.06 * sx, -0.130, 0.54],
     ]
-    parts.append(_tube(pb_pts, [0.046, 0.052, 0.044, 0.028, 0.010], [{f'pincerB{s}': 1.0}] * 5, sides=8, squash=0.65))
+    parts.append(_tube(pb_pts, [0.064, 0.072, 0.062, 0.042, 0.014], [{f'pincerB{s}': 1.0}] * 5, sides=8, squash=0.72, ridge=0.10))
     return parts
 
 
 def _trumpet_member():
-    """Dorsal-rear apex stalk rising behind headGlobe and branching into four separate flared crimson trumpet organs."""
+    """Heavy dorsal-rear apex stalk rising behind headGlobe and branching into four widely splayed crimson trumpets."""
     pts = [
-        (0.0, 1.58, -0.12),
-        (0.0, 1.88, -0.22),
-        (0.0, 2.22, -0.32),
-        (0.0, 2.52, -0.36),
+        (0.0, 1.69, -0.14),
+        (0.0, 1.94, -0.32),
+        (0.0, 2.24, -0.44),
+        (0.0, 2.52, -0.42),
     ]
     bn = ['trumpBase', 'trumpStalk0', 'trumpStalk1', 'trumpStalk2']
-    parts = [_tube(pts, [0.095, 0.086, 0.078, 0.070], [{b: 1.0} for b in bn], sides=10, ridge=0.14)]
+    parts = [_tube(pts, [0.125, 0.114, 0.104, 0.092], [{b: 1.0} for b in bn], sides=10, ridge=0.16)]
     hub = np.asarray(pts[-1], float)
-    # 4 splayed red trumpet tubes (up-left, up-right, back-left, back-right), widely separated (>= 14 cm apart at mouths)
     dirs = [
-        (0.14, 0.16, -0.12),
-        (-0.14, 0.16, -0.12),
-        (0.16, 0.04, -0.22),
-        (-0.16, 0.04, -0.22),
+        (0.16, 0.17, -0.12),
+        (-0.16, 0.17, -0.12),
+        (0.18, 0.03, -0.24),
+        (-0.18, 0.03, -0.24),
     ]
     for k, dv in enumerate(dirs):
         dv = np.asarray(dv, float)
         uvec = dv / np.linalg.norm(dv)
         tpts = [
             hub + uvec * 0.04,
-            hub + uvec * 0.16,
-            hub + uvec * 0.28,
-            hub + uvec * 0.38,
-            hub + uvec * 0.31,
+            hub + uvec * 0.17,
+            hub + uvec * 0.30,
+            hub + uvec * 0.43,
+            hub + uvec * 0.34,
         ]
         # Flared trumpet mouth tapering back into a recessed throat cup so every trumpet is 100% manifold closed
-        parts.append(_tube(tpts, [0.030, 0.034, 0.044, 0.074, 0.016], [{f'trumpet{k}': 1.0}] * 5, sides=10, cap_tip=True))
+        parts.append(_tube(tpts, [0.040, 0.046, 0.062, 0.098, 0.020], [{f'trumpet{k}': 1.0}] * 5, sides=10, cap_tip=True))
     return parts
 
 
 def _head_member():
-    """Front-upper neck stalk topped by irregular 3-eyed yellow globe, 4 ash-grey flower stalks, and 8 sea-green tendrils."""
+    """Muscular front-upper neck stalk topped by irregular 3-eyed parchment-ochre cranium, 4 blossom cups, and 8 sea-green tendrils."""
     n_pts = [
-        (0.0, 1.58, 0.04),
-        (0.0, 1.90, 0.09),
-        (0.0, 2.22, 0.14),
-        (0.0, 2.52, 0.18),
+        (0.0, 1.69, 0.16),
+        (0.0, 1.96, 0.22),
+        (0.0, 2.24, 0.25),
+        (0.0, 2.50, 0.25),
     ]
     nbn = ['neck0', 'neck1', 'neck2', 'headGlobe']
-    parts = [_tube(n_pts, [0.095, 0.088, 0.082, 0.078], [{b: 1.0} for b in nbn], sides=10, ridge=0.14)]
-    hc = np.array([0.0, 2.74, 0.19], float)
-    # Irregular yellowish head globe (rx=0.25, ry=0.24, rz=0.25)
-    parts.append(_sphere(hc, 0.25, 0.24, 0.25, {'headGlobe': 1.0}, u_seg=16, v_seg=12, bumpy=0.06))
-    # Three great dark eyes ranged along the central circumference (front, left-front, right-front)
-    for ang_deg in (0.0, 58.0, -58.0):
+    parts = [_tube(n_pts, [0.125, 0.114, 0.106, 0.100], [{b: 1.0} for b in nbn], sides=10, ridge=0.16)]
+    hc = np.array([0.0, 2.72, 0.26], float)
+    # Irregular flattened alien cranial dome (rx=0.28, ry=0.22, rz=0.27, organic bumpy relief)
+    parts.append(_sphere(hc, 0.28, 0.22, 0.27, {'headGlobe': 1.0}, u_seg=18, v_seg=12, bumpy=0.11))
+    # Three large recessed obsidian eyes ranged across frontal equator
+    for ang_deg in (0.0, 56.0, -56.0):
         a = radians(ang_deg)
-        ec = hc + np.array([0.245 * sin(a), 0.01, 0.245 * cos(a)])
-        parts.append(_sphere(ec, 0.062, 0.062, 0.056, {'headGlobe': 1.0}, u_seg=10, v_seg=8))
-    # Four slender grey crown stalks surmounted by flower-like palps (y = 2.94..3.18 m, cleanly inside 3.23 m capsule)
+        ec = hc + np.array([0.255 * sin(a), 0.005, 0.255 * cos(a)])
+        parts.append(_sphere(ec, 0.070, 0.062, 0.056, {'headGlobe': 1.0}, u_seg=10, v_seg=8))
+    # Four S-curved crown stalks flaring into recessed manifold blossom cups (y <= 3.18 m < 3.23 m capsule)
     for k, ang_deg in enumerate((45.0, 135.0, -135.0, -45.0)):
         a = radians(ang_deg)
         sx, sz = sin(a), cos(a)
         fpts = [
-            hc + np.array([0.11 * sx, 0.19, 0.11 * sz]),
-            hc + np.array([0.18 * sx, 0.30, 0.18 * sz]),
-            hc + np.array([0.24 * sx, 0.39, 0.24 * sz]),
-            hc + np.array([0.27 * sx, 0.44, 0.27 * sz]),
+            hc + np.array([0.11 * sx, 0.17, 0.11 * sz]),
+            hc + np.array([0.20 * sx, 0.27, 0.20 * sz]),
+            hc + np.array([0.27 * sx, 0.35, 0.27 * sz]),
+            hc + np.array([0.30 * sx, 0.42, 0.30 * sz]),
+            hc + np.array([0.26 * sx, 0.36, 0.26 * sz]),
         ]
-        parts.append(_tube(fpts, [0.020, 0.018, 0.026, 0.044], [{f'flower{k}': 1.0}] * 4, sides=8))
-    # Eight slender drooping greenish tendrils hanging safely outboard from globe's underside
+        parts.append(_tube(fpts, [0.026, 0.022, 0.036, 0.066, 0.016], [{f'flower{k}': 1.0}] * 5, sides=8, cap_tip=True))
+    # Eight heavier drooping sea-green tendrils hanging cleanly outside neck & clear of claw stalks
     for k in range(8):
         a = tau * k / 8.0 + 0.19
         sx, sz = sin(a), cos(a)
         tpts = [
-            hc + np.array([0.21 * sx, -0.18, 0.21 * sz]),
-            hc + np.array([0.28 * sx, -0.32, 0.28 * sz]),
-            hc + np.array([0.32 * sx, -0.46, 0.32 * sz]),
-            hc + np.array([0.33 * sx, -0.58, 0.33 * sz]),
+            hc + np.array([0.24 * sx, -0.15, 0.24 * sz]),
+            hc + np.array([0.35 * sx, -0.30, 0.35 * sz]),
+            hc + np.array([0.38 * sx, -0.46, 0.38 * sz]),
+            hc + np.array([0.36 * sx, -0.60, 0.36 * sz]),
         ]
         b0, b1 = f'tendril{k}', f'tendTip{k}'
-        parts.append(_tube(tpts, [0.016, 0.014, 0.011, 0.007], [{b0: 1.0}, {b0: 0.7, b1: 0.3}, {b1: 1.0}, {b1: 1.0}], sides=6))
+        parts.append(_tube(tpts, [0.026, 0.022, 0.017, 0.010], [{b0: 1.0}, {b0: 0.7, b1: 0.3}, {b1: 1.0}, {b1: 1.0}], sides=7))
     return parts
 
 
