@@ -173,19 +173,21 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
 - **Phase 14b is built, and Phase 14 (Pnakotus adversaries) with it** (2026-12-17; `yithian_archivist` held for allies last per §15):
-  - `flying_polyp` (`2.520 m` / `2.44 m` built, `5,000 / 2,498 / 1,150` tris, `73` bones, `256 px` body + `256 px` `formveil` page, `17` clips,
-    eyeless/wingless half-polypous core + 5 circular basal suction pads + 8 `SCALES`-extruded tendrils + `unseen` shimmer, `MODEL_EYES = null`,
-    `footless`, §10 moveset of 6 attacks at `3.70` physical power in `src/data/foeMovesGreater.ts`, leaves `SHARED_STILL`, hurt shape `69`
-    capsules, `check.py` = `clean`) and **`flying_polyp_boss`** via §13 `bossVariant.model.asset` (`5.840 m` / `5.66 m` built `<= 5.84 m` vault
-    ceiling, `14,000 / 6,800 / 3,000` tris, `101` bones, `1024 px` body + `256 px` `formveil` page, `19` clips incl. `phase`/`arrive`, `14`
-    tendrils, §9 `tight: true` reshapes in `src/data/bossMovesDream.ts`, hurt shape `97` capsules, `check.py` = `clean`; sheet
-    `docs/creature_models/flying_polyp.md`).
-  - `colossus_pyramids` (`14.000 m` / `13.68 m` built, `14,000 / 6,800 / 3,000` tris, `65` bones, `1024 px` page, `22` clips incl. `stoop`,
-    `phase`, `arrive`, and all 9 `colossus_*` blows; archaic crouching sandstone/haired Sphinx torso/head + twin custom graduated 5-headed
-    hippo-sized forepaws grounded inward at `X = ±2.28 m, Z = +3.30 m` + 20 darting `SCALES` tentacles omitted from hurt capsules, strictly
-    unlit dark eyes `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.25`, §9 `tight: true` reshapes in `src/data/bossMovesDream.ts`, `40` hurt
-    capsules with `footL`/`footR` last, `check.py` = `clean` / `0.0 cm` self-hit, `bossBot` + `balance` `82.3 s` / `0.42` lives; sheet
-    `docs/creature_models/colossus_pyramids.md`).
+  - `flying_polyp` (`2.520 m` / `2.44 m` built, `5,000 / 2,498 / 1,150` tris, `73` bones, `256 px` body + `256 px` subdued `formveil` page, `17`
+    clips, eyeless/wingless half-polypous core + 5 circular basal suction pads + 8 `SCALES`-extruded tendrils + `unseen` shimmer, `MODEL_EYES = null`,
+    `footless`, §10 moveset of 6 attacks at `3.70` physical power in `src/data/foeMovesGreater.ts`, leaves `SHARED_STILL`, hurt shape `39` solid
+    capsules with `0` veil capsules, `idleMaxXZ = 0.711 m`, `check.py` = `clean`) and **`flying_polyp_boss`** via §13 `bossVariant.model.asset`
+    (`5.840 m` / `5.66 m` built `<= 5.84 m` vault ceiling, `14,000 / 6,800 / 3,000` tris, `101` bones, `1024 px` body at `70` px/m + `256 px`
+    subdued `formveil` page, `4` coalesced asymmetric fluted Swarm lobes voxel-fused around the spire, `19` clips incl. `phase`/`arrive`, `14`
+    tendrils, §9 `tight: true` reshapes in `src/data/bossMovesDream.ts`, hurt shape `65` solid capsules with `0` veil capsules, `nearest part
+    0.67 m`, `check.py` = `clean` / `0.0 cm` self-hit across all clips incl. `polyp_lash`; sheet `docs/creature_models/flying_polyp.md`).
+  - `colossus_pyramids` (`14.000 m` / `13.68 m` built, `14,600 / 7,200 / 3,400` tris, `65` bones, `1024 px` page `33` px/m, `22` clips incl.
+    `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows; archaic crouching sandstone/haired Sphinx torso/head with smooth sunken eye/mouth
+    shading + twin custom graduated 5-headed hippo-sized forepaws (`0.62 / 0.84 / 1.04 / 1.04 / 0.74` digit ratio, 60 ivory fangs, 20 twin
+    parallel `SCALES` tentacles omitted from hurt capsules) grounded inward at `X = ±2.28 m, Z = +3.30 m`, `MODEL_EYES = null`,
+    `MODEL_TONE_SHARE = 0.25`, `LEG = /^(shin|foot|paw)/` in `src/systems/stance.ts`, §9 `tight: true` reshapes + `colossus_dunes` `ring: [0, 9]`
+    in `src/data/bossMovesDream.ts`, `RECALIBRATED`, `40` hurt capsules with `footL`/`footR` last, `check.py` = `clean` / `0.0 cm` self-hit,
+    `colossusStance.test.ts` `27/27`, `bossBot` + `balance` `82.26 s` / `0.634` lives; sheet `docs/creature_models/colossus_pyramids.md`).
 - **Phase 14a is built** (2026-12-17): Pnakotus, part 1 — the Nameless City Reptile, the Hybrid Mummy, and the Great Race Yithian (all three
   standard-enemy 5,000 / 2,500 / 1,150 triangles, 256 px page, unrigged Tripo HD + skeletons of our own; Phase 14b `flying_polyp`,
   `flying_polyp_boss`, `colossus_pyramids` built in Phase 14b above, `yithian_archivist` held for allies last per §15):

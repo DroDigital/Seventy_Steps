@@ -75,7 +75,7 @@ def ribbons(sk):
 
 
 def veil_capsules(sk):
-    return kit.build_veil_capsules(VEIL_LAYOUT, HEIGHT)
+    return {}
 
 
 def clay():

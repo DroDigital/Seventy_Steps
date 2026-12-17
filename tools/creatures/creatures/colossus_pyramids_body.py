@@ -25,37 +25,38 @@ WRIST_R = np.array([-2.28, 1.26, 3.30], float)
 
 def paw_head_specs(side: str, wrist: np.ndarray):
     """5 graduated beast-head digits splayed forward-outward from `wrist` (`L` or `R`), each with
-    articulated neck+head (`h0..4`), hinged lower jaw (`j0..4`), and darting 2-bone tentacle (`t0..4`)."""
+    articulated neck+head (`h0..4`), hinged lower jaw (`j0..4`), and twin darting 2-bone tentacles (`t0..4`)."""
     sx = 1.0 if side == 'L' else -1.0
-    # Graduated fan: angle around +Z outward, scale multiplier, forward reach
+    # Exact Lovecraftian ratio: inner and outer smallest, central and next inner largest
     layout = [
-        (0, -24.0 * sx, 0.72, 1.25),  # inner digit
-        (1, -4.0 * sx, 0.88, 1.42),
-        (2, 16.0 * sx, 1.02, 1.55),  # central dominant hippo-head
-        (3, 36.0 * sx, 0.86, 1.40),
-        (4, 56.0 * sx, 0.68, 1.22),  # outer digit
+        (0, -28.0 * sx, 0.62, 1.24),  # inner digit (small)
+        (1, -5.0 * sx, 0.84, 1.44),   # second inner digit
+        (2, 18.0 * sx, 1.04, 1.62),   # central dominant hippo-head (largest)
+        (3, 41.0 * sx, 1.04, 1.56),   # next inner digit (co-dominant largest)
+        (4, 64.0 * sx, 0.74, 1.26),   # outer digit (small)
     ]
     specs = []
     for k, deg, sc, dist in layout:
         ang = radians(deg)
         fwd = np.array([sin(ang), 0.0, cos(ang)], float)
         side_v = np.array([cos(ang), 0.0, -sin(ang)], float)
-        base = wrist + fwd * 0.45 + side_v * (sx * (k - 2) * 0.28)
+        base = wrist + fwd * 0.45 + side_v * (sx * (k - 2) * 0.30)
         base[1] = 0.62
         head_p = wrist + fwd * dist
         head_p[1] = 0.78 + 0.16 * sc
-        snout = head_p + fwd * (0.80 * sc) + np.array([0.0, -0.06, 0.0])
-        jaw_p = head_p + fwd * (0.28 * sc) + np.array([0.0, -0.24 * sc, 0.0])
-        jaw_tip = jaw_p + fwd * (0.52 * sc) + np.array([0.0, -0.05 * sc, 0.0])
-        t_root = head_p + fwd * (0.60 * sc) + np.array([0.0, -0.06 * sc, 0.0])
-        t_mid = t_root + fwd * (0.78 * sc) + np.array([0.0, 0.04 * sc, 0.0])
-        t_tip = t_mid + fwd * (0.80 * sc) + np.array([0.0, -0.02 * sc, 0.0])
+        snout = head_p + fwd * (0.82 * sc) + np.array([0.0, -0.04, 0.0])
+        jaw_p = head_p + fwd * (0.28 * sc) + np.array([0.0, -0.26 * sc, 0.0])
+        jaw_tip = jaw_p + fwd * (0.56 * sc) + np.array([0.0, -0.05 * sc, 0.0])
+        t_root = head_p + fwd * (0.56 * sc) + np.array([0.0, -0.08 * sc, 0.0])
+        t_mid = t_root + fwd * (0.80 * sc) + np.array([0.0, 0.04 * sc, 0.0])
+        t_tip = t_mid + fwd * (0.82 * sc) + np.array([0.0, -0.02 * sc, 0.0])
         specs.append({
             'k': k,
             'side': side,
             'deg': deg,
             'scale': sc,
             'fwd': fwd,
+            'side_v': side_v,
             'h_name': f'paw{side}_h{k}',
             'j_name': f'paw{side}_j{k}',
             'ta_name': f'paw{side}_t{k}a',

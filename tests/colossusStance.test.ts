@@ -20,6 +20,7 @@ import { clearFor } from './botHelpers';
 import { place, press } from './helpers';
 
 const SEA = ['father_dagon', 'mother_hydra'] as const;
+const STANCED = [...SEA, 'colossus_pyramids'] as const;
 
 /** The colossus still and brainless, the investigator put at (x, z) in its frame (z its front). */
 function under(id: string, x: number, z: number) {
@@ -38,8 +39,8 @@ function under(id: string, x: number, z: number) {
 }
 
 describe('a colossus with a model lets the investigator in among its legs', () => {
-  it('is a colossus of the sea pair, and no smaller body nor a colossus without a model', () => {
-    for (const id of SEA) expect(hasStance(bossGame(id).g, bossGame(id).boss), id).toBe(true);
+  it('is a colossus of the sea pair or the Sphinx Colossus, and no smaller body nor a colossus without a model', () => {
+    for (const id of STANCED) expect(hasStance(bossGame(id).g, bossGame(id).boss), id).toBe(true);
     for (const id of ['deep_one', 'cthulhu', 'dr_munoz']) {
       const { g, boss } = bossGame(id);
       expect(hasStance(g, boss), id).toBe(false);
@@ -47,7 +48,7 @@ describe('a colossus with a model lets the investigator in among its legs', () =
   });
 
   it('leaves him where he stands under its belly and between its feet, well inside its radius', () => {
-    for (const id of SEA) {
+    for (const id of STANCED) {
       for (const [x, z] of [[0, 0], [0, 1.2], [0, -1.2]]) {
         const { g, boss, local } = under(id, x, z);
         g.ecs.c.brain.delete(boss);
@@ -59,9 +60,15 @@ describe('a colossus with a model lets the investigator in among its legs', () =
     }
   });
 
-  it('slides him out of a foot he is put in, no faster than STANCE.give a frame, until no leg holds him', () => {
-    for (const id of SEA) {
-      const { g, boss } = under(id, 2.1, -0.3); // (each one's left foot, as it stands)
+  it('slides him out of a foot or forepaw he is put in, no faster than STANCE.give a frame, until no leg holds him', () => {
+    const feet: Record<(typeof STANCED)[number], [number, number]> = {
+      father_dagon: [2.1, -0.3],
+      mother_hydra: [2.1, -0.3],
+      colossus_pyramids: [2.3, 3.2],
+    };
+    for (const id of STANCED) {
+      const [fx, fz] = feet[id];
+      const { g, boss } = under(id, fx, fz);
       g.ecs.c.brain.delete(boss);
       const me = () => ({ ...g.ecs.c.transform.get(g.player.id)!.pos });
       expect(stancePush(g, boss, me(), PLAYER.radius, PLAYER.height), id).not.toBeNull();
@@ -115,9 +122,15 @@ function struck(id: string, blow: string | null, frames = Infinity) {
 }
 
 describe('one who strikes at it turns to its nearest part (2026-12-07)', () => {
-  it('a locked swing among its legs turns to the part nearest the blade, not the empty middle, and lands; a smaller body\'s nearest part is its axis', () => {
-    for (const id of SEA) {
-      const { g, boss } = under(id, 2.4, 2.4); // (off its front left, inside its radius, between its feet)
+  it('a locked swing among its legs or beside a forepaw turns to the part nearest the blade, not the empty middle, and lands; a smaller body\'s nearest part is its axis', () => {
+    const spots: Record<(typeof STANCED)[number], [number, number]> = {
+      father_dagon: [2.4, 2.4],
+      mother_hydra: [2.4, 2.4],
+      colossus_pyramids: [1.0, 2.6],
+    };
+    for (const id of STANCED) {
+      const [sx, sz] = spots[id];
+      const { g, boss } = under(id, sx, sz);
       g.ecs.c.brain.delete(boss);
       setLock(g, boss);
       const me = g.ecs.c.transform.get(g.player.id)!;
@@ -141,7 +154,7 @@ describe('one who strikes at it turns to its nearest part (2026-12-07)', () => {
 });
 
 describe('under the body is no safe spot', () => {
-  const cases = SEA.flatMap((id) => Object.keys(DREAM_MOVES[id]).filter((m) => !/_2$|_burst$/.test(m)).map((m) => [id, m] as const));
+  const cases = STANCED.flatMap((id) => Object.keys(DREAM_MOVES[id]).filter((m) => !/_2$|_burst$/.test(m)).map((m) => [id, m] as const));
   it.each(cases)('%s: %s reaches him standing under it', (id, blow) => {
     const got = struck(id, blow);
     if (blow !== 'dagon_bellow') return void expect(got.hits, blow).toBeGreaterThan(0);

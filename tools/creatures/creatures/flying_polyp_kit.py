@@ -37,9 +37,11 @@ def across(deg: float) -> np.ndarray:
 # --- Tripo body loading & unbroken conical hull with grounded 5-pad footprint ---
 
 def closed_tripo(creature_id: str, height: float, radius: float,
-                 voxel_frac: float = 0.0095, siphon_at=(0.0, 0.64, 0.72)):
-    """Load Tripo raw polyp, fit inside `height * 0.978` and `radius * 0.97`, voxel-close into one
-    manifold conical body with flattened basal pads at Y=0, returning `(P, T, N, (sx, sy), siphon_pt)`."""
+                 voxel_frac: float = 0.0095, siphon_at=(0.0, 0.64, 0.72),
+                 extra_lobes=None):
+    """Load Tripo raw polyp, fit inside `height * 0.978` and `radius * 0.97`, optionally fuse
+    `extra_lobes` `(P, T)` in target meter coordinates via voxel remeshing into one manifold
+    conical body with flattened basal pads at Y=0, returning `(P, T, N, (sx, sy), siphon_pt)`."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from mesh_ops import _apply, _drop, _object, normals
@@ -53,8 +55,21 @@ def closed_tripo(creature_id: str, height: float, radius: float,
     sx = min((radius * 0.96) / raw_r, sy * 0.92)
     scaled = np.stack([pts[:, 0] * sx, pts[:, 1] * sy, pts[:, 2] * sx], -1)
 
+    all_p = [scaled]
+    all_t = [np.asarray(raw.T, int)]
+    v_off = len(scaled)
+    if extra_lobes:
+        for lp, lt in extra_lobes:
+            lp_arr = np.asarray(lp, float)
+            lt_arr = np.asarray(lt, int)
+            all_p.append(lp_arr)
+            all_t.append(lt_arr + v_off)
+            v_off += len(lp_arr)
+    comb_p = np.vstack(all_p) if len(all_p) > 1 else all_p[0]
+    comb_t = np.vstack(all_t) if len(all_t) > 1 else all_t[0]
+
     voxel = voxel_frac * height
-    obj = _object(scaled, raw.T)
+    obj = _object(comb_p, comb_t)
     m = obj.modifiers.new('voxels', 'REMESH')
     m.mode, m.voxel_size = 'VOXEL', voxel
     _apply(obj, m)
@@ -473,7 +488,7 @@ def build_ribbons(layout: dict, height: float):
             bell = sin(pi * t) ** 0.72
             r_in = g['r_in'] + 0.04 * height * (1.0 - bell)
             r_out = max(r_in + 0.05 * height, g['r_out'] * (0.45 + 0.55 * bell) + 0.03 * height * sin(9.0 * t + g['seed']))
-            v = 0.15 + 0.72 * bell
+            v = 0.10 + 0.44 * bell
             w_a = 1.0 - smooth01((t - 0.15) / 0.55)
             edge_skin = {g['name'] + 'a': round(float(w_a), 4), g['name'] + 'b': round(float(1.0 - w_a), 4)} if 0.0 < w_a < 1.0 else (
                 {g['name'] + 'a': 1.0} if w_a >= 1.0 else {g['name'] + 'b': 1.0}
@@ -496,7 +511,7 @@ def build_ribbons(layout: dict, height: float):
             left = np.array([sin(a0 + h) * r, y + 0.006 * height, cos(a0 + h) * r])
             right = np.array([sin(a0 - h) * r, y, cos(a0 - h) * r])
             skin = {v['name'] + 'a': 1.0} if t < 0.5 else {v['name'] + 'b': 1.0}
-            there = 0.86 * (1.0 - t ** 2.0)
+            there = 0.50 * (1.0 - t ** 2.0)
             rows.append(((left, skin, there, t), (right, skin, there, t)))
         ribs.append(Ribbon(v['name'], v['part'], rows, light=True))
     return ribs
@@ -847,9 +862,9 @@ def paint_veils(ribs, page: int, seed: int = 23):
     glow = np.zeros((page, page), float)
     mask = np.zeros((page, page), bool)
     rng = np.random.default_rng(seed)
-    wind_core = np.array([0.52, 0.44, 0.62])
-    wind_edge = np.array([0.74, 0.70, 0.78])
-    dust_col = np.array([0.62, 0.60, 0.58])
+    wind_core = np.array([0.22, 0.17, 0.30])
+    wind_edge = np.array([0.36, 0.31, 0.44])
+    dust_col = np.array([0.32, 0.30, 0.35])
     for r in ribs:
         u0, v0, u1, v1 = r.uv
         x0, y0 = int(round(u0 * page - 0.5)), int(round(v0 * page - 0.5))
@@ -860,14 +875,14 @@ def paint_veils(ribs, page: int, seed: int = 23):
             dense = 1.0 - np.abs(X - 0.5) * 2.0
             c = dust_col[None, None] * (0.75 + 0.35 * dense[..., None])
             c += rng.normal(0.0, 0.02, (h, w, 1))
-            g = 0.14 * dense * (1.0 - 0.5 * Y)
+            g = 0.07 * dense * (1.0 - 0.5 * Y)
         else:
             dense = 1.0 - X
             streaks = 0.5 + 0.5 * np.sin(Y * (14.0 + 5.0 * rng.random()) + 6.0 * X + rng.random() * 6.0)
             c = wind_core[None, None] + (wind_edge - wind_core)[None, None] * np.clip(0.6 * X + 0.4 * streaks, 0.0, 1.0)[..., None]
             c += rng.normal(0.0, 0.02, (h, w, 1))
-            g = 0.22 * (dense ** 1.4) * (0.7 + 0.3 * streaks)
+            g = 0.11 * (dense ** 1.4) * (0.7 + 0.3 * streaks)
         rgb[y0:y1, x0:x1] = np.clip(c, 0.0, 1.0)
-        glow[y0:y1, x0:x1] = np.clip(g, 0.0, 0.4)
+        glow[y0:y1, x0:x1] = np.clip(g, 0.0, 0.12)
         mask[y0:y1, x0:x1] = True
     return rgb, glow, mask

@@ -50,7 +50,7 @@ export const DREAM_MOVES = {
     colossus_hammer: own('delayed_slam', { windup: 66, reach: 2.8, radius: 1.75, tight: true, by: 'paws' }, 'It holds the blow a very long time. Do not roll early: roll as it falls.'),
     colossus_jaws: own('bite', { windup: 26, reach: 2.4, radius: 1.0, lunge: 1.2, tight: true, by: 'head' }, 'Its jaws close from above and ahead. Step back out of them.'),
     colossus_heave: own('aoe_ring', { windup: 46, radius: 3.8, tight: true, by: 'mass' }, 'It heaves the ground up all about it. Be beyond the ring, or roll as it breaks.'),
-    colossus_dunes: own('eruption', { windup: 30, marks: { pattern: 'spokes', spokes: 5, count: 10, ring: [2.5, 9] }, by: 'paws', from: 'palmL' }, 'Sand bursts in five lines out from it. Stand in the dark between them.'),
+    colossus_dunes: own('eruption', { windup: 30, marks: { pattern: 'spokes', spokes: 5, count: 10, ring: [0, 9] }, by: 'paws', from: 'palmL' }, 'Sand bursts in five lines out from it. Stand in the dark between them.'),
     colossus_columns: own('cave_in', { marks: { count: 2, delay: 60 }, by: 'head', from: 'mouth' }, 'The pillars of the temple shed their stones about their feet. Step out into the open.'),
   },
   high_priest: {

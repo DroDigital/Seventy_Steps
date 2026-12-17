@@ -299,10 +299,11 @@ New work adds its line here, not to CLAUDE.md.
   sounds/tells in `data/creatureSounds.ts`, DE/ES/FR translations in `lang/story/{de,es,fr}/blowsFoes.ts`, baked hurt shapes
   `src/data/hurt/shapes/{nameless_city_reptile,hybrid_mummy,yithian}.ts`.
 - 2026-12-17, Pnakotus, part 2 (Phase 14b; `docs/creature_models/{flying_polyp,colossus_pyramids}.md`):
-  `tools/creatures/creatures/flying_polyp_kit.py`, `flying_polyp*.py` (2.44 m / <= 2.52 m, 73 bones, `soft` + `formveil` + `unseen`, 5 basal
-  suction pads, 8 `SCALES` tendrils, `MODEL_EYES = null`, `footless`, `_blows` `polyp_*` in `data/foeMovesGreater.ts`),
-  `flying_polyp_boss*.py` (5.66 m / <= 5.84 m via §13 `bossVariant.model.asset`, 101 bones, 14 tendrils, §9 `tight: true` reshapes in
-  `data/bossMovesDream.ts`), and `colossus_pyramids*.py` (13.68 m / <= 14.00 m, 65 bones, crouching Sphinx-Colossus torso/head + twin custom
-  graduated 5-headed hippo-sized forepaws with 20 darting `SCALES` tentacles, `stoop`, `MODEL_EYES.colossus_pyramids = null`,
-  `MODEL_TONE_SHARE = 0.25`, §9 `tight: true` reshapes in `data/bossMovesDream.ts`); baked hurt shapes
+  `tools/creatures/creatures/flying_polyp_kit.py`, `flying_polyp*.py` (2.44 m / <= 2.52 m, 73 bones, `soft` + subdued `formveil` + `unseen`,
+  5 basal suction pads, 8 `SCALES` tendrils, `MODEL_EYES = null`, `footless`, zero veil hurtboxes, `_blows` `polyp_*` in `data/foeMovesGreater.ts`),
+  `flying_polyp_boss*.py` (5.66 m / <= 5.84 m via §13 `bossVariant.model.asset`, 4 coalesced Swarm lobes, 101 bones, 14 tendrils, zero veil
+  hurtboxes, §9 `tight: true` reshapes in `data/bossMovesDream.ts`), and `colossus_pyramids*.py` (13.68 m / <= 14.00 m, 65 bones, crouching
+  Sphinx-Colossus torso/head with smooth sunken eye/mouth shading + twin custom graduated 5-headed hippo-sized forepaws with 60 ivory fangs
+  and 20 twin parallel darting `SCALES` tentacles, `stoop`, `MODEL_EYES.colossus_pyramids = null`, `MODEL_TONE_SHARE = 0.25`, `LEG` paw stance in
+  `systems/stance.ts`, `RECALIBRATED`, §9 `tight: true` reshapes + `colossus_dunes` `ring: [0, 9]` in `data/bossMovesDream.ts`); baked hurt shapes
   `src/data/hurt/shapes/{flying_polyp,flying_polyp_boss,colossus_pyramids}.ts`. (`yithian_archivist` held for allies last per §15.)

@@ -3130,28 +3130,33 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 ### Phase 14b built: Pnakotus, part 2 (`flying_polyp`, `flying_polyp_boss`, `colossus_pyramids`) (2026-12-17)
 
 - **`flying_polyp` & `flying_polyp_boss` (two-asset §13 split via `bossVariant.model.asset`)**:
-  - `public/creatures/models/flying_polyp.s7m` (`1,325,550` bytes; Tripo HD gen `a1` `s14-flying_polyp-a1-20261217`, task
+  - `public/creatures/models/flying_polyp.s7m` (`1,325,902` bytes; Tripo HD gen `a1` `s14-flying_polyp-a1-20261217`, task
     `01a284d1-a261-737d-aad6-4f134a5d8280`): `2.44 m` (`<= 2.52 m`), `73` bones, `[5000, 2498, 1150]` tris, `256 px` body page (`42` texels/m) +
-    `256 px` translucent `formveil` page (`14` ribbons / `156` tris), `5` circular basal suction pads (`pad0..4`), `8` `SCALES`-extruded
-    tendrils, `soft` plasticity morphs + `unseen` shimmer, strictly eyeless/wingless (`MODEL_EYES.flying_polyp = null`), `footless`, `17`
-    clips (`0` warnings, `0.0 cm` rigid / `0.0 cm` soft self-hit, `formHit` clean, `check.py` = `clean`), `69` hurt capsules / `52,154` bytes.
+    `256 px` subdued `formveil` page (`14` ribbons / `156` tris, darkened violet-ash albedo `0.22..0.44` & glow `<= 0.12`), `5` circular basal
+    suction pads (`pad0..4`), `8` `SCALES`-extruded tendrils, `soft` plasticity morphs + `unseen` shimmer, strictly eyeless/wingless
+    (`MODEL_EYES.flying_polyp = null`), `footless`, `17` clips (`0` warnings, `0.0 cm` rigid / `0.0 cm` soft self-hit, `formHit` clean, `check.py`
+    = `clean`), `39` solid hurt capsules (`0` veil hurtboxes, `idleMaxXZ = 0.711 m`, `28,369` baked bytes).
     §10 moveset live in `src/data/foeMovesGreater.ts` (`polyp_gust`, `polyp_snare`, `polyp_flail -> polyp_flail_2`, `polyp_stamp`, `polyp_squall`,
     `polyp_pipe` — `3.70` total physical power, leaves `SHARED_STILL`) plus `OWN_BLOWS`, sounds/tells, and DE/ES/FR translations.
-  - `public/creatures/models/flying_polyp_boss.s7m` (`4,118,156` bytes; gen `b1` `01a284d4-6f45-7e1f-b1bf-5d5cf4af71a3` rejected for eye
+  - `public/creatures/models/flying_polyp_boss.s7m` (`4,116,480` bytes; gen `b1` `01a284d4-6f45-7e1f-b1bf-5d5cf4af71a3` rejected for eye
     sockets; gen `b2` `s14-flying_polyp_boss-b2-20261217`, task `01a284d7-2b7a-7de2-90a3-e24e8207b23e` selected): `5.66 m` (`<= 5.84 m`,
-    `OVER = 0` under the `6.0 m` vault ceiling), `101` bones, `[14000, 6800, 3000]` tris, `1024 px` body page (`65` texels/m) + `256 px`
-    `formveil` page (`16` ribbons / `180` tris), `14` tendrils, `19` clips incl. `phase` & `arrive` (`2.4 cm <= 2.5 cm` max rigid touch on
-    `polyp_lash`, `0.0 cm` on all other clips, `0.0 cm` soft, `formHit` clean, `check.py` = `clean`), `97` hurt capsules / `76,772` bytes. §9
-    `tight: true` reshapes applied on `polyp_wind`, `polyp_lash`, `polyp_burst` in `src/data/bossMovesDream.ts`.
-- **`colossus_pyramids`** (`public/creatures/models/colossus_pyramids.s7m`, `3,230,794` bytes; Tripo HD gen `a1`
+    `OVER = 0` under the `6.0 m` vault ceiling), coalesced with `4` asymmetric fluted secondary polyp lobes voxel-fused via `closed_tripo`,
+    `101` bones, `[14000, 6800, 3000]` tris, `1024 px` body page (`70` texels/m) + `256 px` subdued `formveil` page (`16` ribbons / `180`
+    tris), `14` tendrils, `19` clips incl. `phase` & `arrive` (`0.0 cm` deepest touch across all clips incl. widened `polyp_lash`, `formHit`
+    clean, `check.py` = `clean`), `65` solid hurt capsules (`0` veil hurtboxes, `nearest part 0.67 m`, `46,690` baked bytes). §9 `tight: true`
+    reshapes applied on `polyp_wind`, `polyp_lash`, `polyp_burst` in `src/data/bossMovesDream.ts`.
+- **`colossus_pyramids`** (`public/creatures/models/colossus_pyramids.s7m`, `3,181,410` bytes; Tripo HD gen `a1`
   `s14-colossus_pyramids-a1-20261217`, task `01a284db-5a4c-7ba3-8f98-e2fda0f11cf8`): `13.68 m` (`<= 14.00 m`, lowest point `0.2 cm`), `65` bones,
-  `[14000, 6800, 3000]` tris, `1024 px` page (`35` texels/m), archaic crouching sandstone/haired Sphinx torso/head (`CLOSED = ()` over `0.135 m`
-  voxel close) grafted with custom twin graduated 5-headed hippo-sized forepaws (`paw{L,R}_h0..4`, `_j0..4`) and 20 darting rigid `SCALES`
-  tentacles (`paw{L,R}_t0..4{a,b}`), strictly unlit dark eyes (`MODEL_EYES.colossus_pyramids = null`), `MODEL_TONE_SHARE.colossus_pyramids =
-  0.25`, `22` clips incl. `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows (`0` warnings, `0.0 cm` deepest touch across all 22 clips,
-  `check.py` = `clean`), `40` hurt capsules (`14` ending on a joint, `footL`/`footR` last at `y = 0`, `32,084` bytes). Grounding the 5-headed
-  forepaws inward (`WRIST_L/R = [±2.28, 1.26, 3.30]`, palm `r = 0.96 m`, heads at `Y ≈ 0.48..1.12 m`) and omitting retracted `SCALES` tentacles
-  from hurt capsules keeps sword swings cleanly in range while preserving flank gaps (`hurtShapes`, `bossBot`, and `balance` at `82.3 s` /
-  `0.42` lives across starts `7, 10, 13`). §9 `tight: true` reshapes applied in `src/data/bossMovesDream.ts`.
+  `[14600, 7200, 3400]` tris, `1024 px` page (`33` texels/m), archaic crouching sandstone/haired Sphinx torso/head (`CLOSED = ()` over `0.135 m`
+  voxel close) with smooth radial sunken eye/mouth shading (`glow = 0`) grafted with custom twin graduated 5-headed hippo-sized forepaws
+  (`paw{L,R}_h0..4`, `_j0..4`; exact Lovecraft ratio `0.62 / 0.84 / 1.04 / 1.04 / 0.74`, `60` ivory fangs) and `20` twin parallel darting rigid
+  `SCALES` tentacles (`paw{L,R}_t0..4{a,b}`), strictly unlit dark eyes (`MODEL_EYES.colossus_pyramids = null`),
+  `MODEL_TONE_SHARE.colossus_pyramids = 0.25`, `22` clips incl. `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows (`0` warnings, `0.0 cm`
+  deepest touch across all 22 clips, `check.py` = `clean`), `40` hurt capsules (`14` ending on a joint, `footL`/`footR` last at `y = 0`, `32,234`
+  baked bytes). Grounding the 5-headed forepaws inward (`WRIST_L/R = [±2.28, 1.26, 3.30]`, palm `r = 0.96 m`, heads at `Y ≈ 0.48..1.12 m`),
+  omitting retracted `SCALES` tentacles from hurt capsules, updating `LEG = /^(shin|foot|paw)/` in `src/systems/stance.ts`, setting
+  `colossus_dunes` `ring: [0, 9]`, and adding `'colossus_pyramids'` to `RECALIBRATED` keeps sword swings cleanly in range while preserving
+  belly/flank lanes (`colossusStance.test.ts` `27/27`, `hurtShapes`, `bossBot`, and `balance` at `82.26 s` / `0.634` lives across starts `7, 10, 13`).
+  §9 `tight: true` reshapes applied in `src/data/bossMovesDream.ts`.
 - `yithian_archivist` remains unbuilt (held for allies last per §15).
 

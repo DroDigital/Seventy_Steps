@@ -6,7 +6,10 @@ blind whistling siphon, and disjoint wind/vortex veils).
 
 from __future__ import annotations
 
+from math import cos, pi, sin
+
 import flying_polyp_kit as kit
+import numpy as np
 import tripo
 
 ID = 'flying_polyp_boss'
@@ -15,9 +18,63 @@ HEIGHT, RADIUS = 5.840, 2.000  # hard <= 5.84 m ceiling under the 6.0 m basalt v
 _CACHE = {}
 
 
+def _fluted_sac(base_c, top_c, r_bot: float, r_top: float, flutes: int = 5,
+                flute_amp: float = 0.18, twist: float = 0.8, segs: int = 12, sides: int = 20):
+    """Closed pleated conical secondary polyp lobe (`P, T`) for voxel fusion into a coalesced Swarm."""
+    bc = np.asarray(base_c, float)
+    tc = np.asarray(top_c, float)
+    pts = [bc.copy()]
+    for i in range(segs + 1):
+        t = i / segs
+        c = bc + (tc - bc) * t
+        bulge = sin(pi * (t ** 0.82)) * 0.22 * r_bot
+        r_mid = r_bot * ((1.0 - t) ** 0.55) + r_top * (t ** 1.35) + bulge
+        if i == segs:
+            r_mid = r_top * 0.55
+        for j in range(sides):
+            ang = 2.0 * pi * j / sides
+            pleat = 1.0 + flute_amp * sin(flutes * ang + twist * t) * sin(pi * min(1.0, 0.18 + 0.82 * t))
+            rr = max(0.02, r_mid * pleat)
+            pts.append(np.array([c[0] + rr * cos(ang), c[1], c[2] + rr * sin(ang)]))
+    pts.append(tc + np.array([0.0, 0.08 * r_bot, 0.0]))
+    P = np.asarray(pts, float)
+    T = []
+    # bottom cap (outward -Y)
+    for j in range(sides):
+        j1 = (j + 1) % sides
+        T.append((0, 1 + j, 1 + j1))
+    # side quads
+    for i in range(segs):
+        r0 = 1 + i * sides
+        r1 = 1 + (i + 1) * sides
+        for j in range(sides):
+            j1 = (j + 1) % sides
+            T.append((r0 + j, r1 + j, r1 + j1))
+            T.append((r0 + j, r1 + j1, r0 + j1))
+    # apex cap
+    top_v = len(P) - 1
+    top_ring = 1 + segs * sides
+    for j in range(sides):
+        j1 = (j + 1) % sides
+        T.append((top_ring + j, top_v, top_ring + j1))
+    return P, np.asarray(T, int)
+
+
+def _swarm_lobes():
+    """Four asymmetric pleated secondary polyp cones fusing around the central 5.68 m spire."""
+    return [
+        _fluted_sac((0.76, 0.0, 0.52), (0.88, 4.48, 0.58), 0.72, 0.16, flutes=5, flute_amp=0.18, twist=1.1),
+        _fluted_sac((-0.82, 0.0, 0.18), (-0.96, 4.02, 0.22), 0.70, 0.15, flutes=5, flute_amp=0.17, twist=-0.9),
+        _fluted_sac((0.62, 0.0, -0.60), (0.74, 3.62, -0.70), 0.68, 0.14, flutes=5, flute_amp=0.19, twist=0.8),
+        _fluted_sac((-0.52, 0.0, 0.74), (-0.64, 2.92, 0.84), 0.58, 0.13, flutes=4, flute_amp=0.16, twist=-1.2),
+    ]
+
+
 def _build_state():
     raw = tripo.Body(ID, 1.0)
-    P, T, N, scales, siphon_pt = kit.closed_tripo(ID, HEIGHT, RADIUS, voxel_frac=0.0085)
+    P, T, N, scales, siphon_pt = kit.closed_tripo(
+        ID, HEIGHT, RADIUS, voxel_frac=0.0085, extra_lobes=_swarm_lobes(),
+    )
     _CACHE['raw'] = raw
     _CACHE['mesh'] = (P, T)
     _CACHE['nrm'] = N

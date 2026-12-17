@@ -77,13 +77,31 @@ def ribbons(sk):
 
 
 def veil_capsules(sk):
-    return kit.build_veil_capsules(VEIL_LAYOUT, HEIGHT)
+    return {}
+
+
+MASS_CORE = ('base', 'core', 'mid', 'crown')
+
+
+def _mass_radius(P, y: float, band: float = 0.30) -> float:
+    """Solid flesh radius (90th percentile about the vertical axis) of the built mesh, Swarm lobes included, at height `y`."""
+    near = np.abs(P[:, 1] - y) < band
+    if near.sum() < 8:
+        return 0.2
+    return float(min(np.percentile(np.hypot(P[near, 0], P[near, 2]), 90), RADIUS * 0.9))
 
 
 def clay():
     sk = skeleton()
-    skip = tuple(POD_BONES) + tuple(PAD_BONES) + tuple(bd.veil_bones()) + tuple(bd.creep_bones())
+    skip = tuple(POD_BONES) + tuple(PAD_BONES) + tuple(bd.veil_bones()) + tuple(bd.creep_bones()) + MASS_CORE
     c = tripo.clay(sk, bd.whole(), skip=skip)
+    # The spire and its fused Swarm lobes, fitted to the built mesh (the raw Tripo body lacks the lobes): with no veil
+    # capsules, these are what a blade meets, so they must reach the flesh the picture shows.
+    P = bd.body()[0]
+    for name in MASS_CORE:
+        _, a, b = CORE_BONES[name]
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        c.cone(name, a, b, _mass_radius(P, a[1]), _mass_radius(P, b[1]))
     for b, a, bpt, r in _EXTRA_CAPS:
         c.cone(b, np.asarray(a, float), np.asarray(bpt, float), r, r)
     return c

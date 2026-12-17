@@ -204,28 +204,28 @@ def polyp_lash():
     c.key(0, **REST)
     c.key(24, 'smooth', core=(-5.0, -24.0, 5.0), mid=(-3.0, -16.0, 3.0),
           **{f'pod{s}_ext': 0.72 for s in front8},
-          podL0_aim=(1.8, 3.6, 1.8), podR0_aim=(-2.8, 3.5, 1.4),
-          podL1_aim=(2.2, 2.9, 1.5), podR1_aim=(-3.0, 2.8, 1.1),
-          podL2_aim=(2.4, 2.2, 1.0), podR2_aim=(-3.1, 2.2, 0.8),
-          podL3_aim=(2.6, 1.8, 0.4), podR3_aim=(-3.0, 1.8, 0.3), veil_flare=0.6)
+          podL0_aim=(2.9, 4.4, 1.7), podR0_aim=(-3.3, 3.6, 1.6),
+          podL1_aim=(3.2, 2.9, 1.2), podR1_aim=(-3.4, 2.9, 1.3),
+          podL2_aim=(3.3, 2.5, 0.9), podR2_aim=(-3.5, 2.2, 1.0),
+          podL3_aim=(3.4, 1.9, 0.6), podR3_aim=(-3.4, 1.7, 0.8), veil_flare=0.6)
     c.key(h0, 'snap', core=(6.0, -18.0, 4.0), mid=(4.0, -12.0, 3.0),
           **{f'pod{s}_ext': 0.95 for s in front8},
-          podL0_aim=(1.0, 2.2, 2.4), podR0_aim=(-3.1, 1.4, 0.2),
-          podL1_aim=(1.2, 1.9, 2.0), podR1_aim=(-3.0, 1.4, 0.4),
-          podL2_aim=(1.5, 1.8, 1.5), podR2_aim=(-2.9, 1.4, -0.2),
-          podL3_aim=(1.9, 1.6, 0.8), podR3_aim=(-2.7, 1.5, -0.4), veil_flare=0.85)
+          podL0_aim=(1.5, 2.8, 3.5), podR0_aim=(-3.5, 2.3, 1.2),
+          podL1_aim=(1.9, 2.2, 3.2), podR1_aim=(-3.6, 1.9, 1.1),
+          podL2_aim=(2.3, 1.8, 2.8), podR2_aim=(-3.5, 1.6, 0.9),
+          podL3_aim=(2.7, 1.5, 2.2), podR3_aim=(-3.4, 1.5, 0.8), veil_flare=0.85)
     c.key((h0 + h1) // 2, 'smooth', core=(8.0, 4.0, -1.0), mid=(6.0, 3.0, -1.0),
           **{f'pod{s}_ext': 1.0 for s in front8},
-          podL0_aim=(0.5, 1.4, 3.4), podR0_aim=(-0.5, 1.4, 3.4),
-          podL1_aim=(0.8, 1.4, 3.1), podR1_aim=(-0.8, 1.4, 3.1),
-          podL2_aim=(1.4, 1.6, 2.7), podR2_aim=(-1.4, 1.6, 2.7),
-          podL3_aim=(1.8, 1.5, 2.2), podR3_aim=(-1.8, 1.5, 2.2), veil_flare=1.0)
+          podL0_aim=(0.6, 2.8, 3.9), podR0_aim=(-0.7, 3.4, 3.8),
+          podL1_aim=(1.0, 2.3, 3.7), podR1_aim=(-1.1, 2.7, 3.6),
+          podL2_aim=(1.5, 1.8, 3.4), podR2_aim=(-1.6, 2.1, 3.3),
+          podL3_aim=(2.1, 1.5, 2.9), podR3_aim=(-2.2, 1.7, 2.8), veil_flare=1.0)
     c.key(h1, 'smooth', core=(6.0, 22.0, -4.0), mid=(4.0, 14.0, -3.0),
           **{f'pod{s}_ext': 0.95 for s in front8},
-          podL0_aim=(3.1, 1.4, 0.2), podR0_aim=(0.6, 1.8, 2.2),
-          podL1_aim=(3.0, 1.4, 0.4), podR1_aim=(0.4, 1.8, 1.9),
-          podL2_aim=(2.8, 1.4, -0.2), podR2_aim=(-0.5, 1.7, 1.6),
-          podL3_aim=(2.6, 1.5, -0.4), podR3_aim=(-1.1, 1.6, 1.2), veil_flare=0.75)
+          podL0_aim=(3.4, 2.3, 1.4), podR0_aim=(-0.4, 2.7, 3.9),
+          podL1_aim=(3.5, 1.9, 1.2), podR1_aim=(-0.8, 2.2, 3.7),
+          podL2_aim=(3.4, 1.6, 1.0), podR2_aim=(-1.3, 1.8, 3.4),
+          podL3_aim=(3.2, 1.5, 0.8), podR3_aim=(-1.9, 1.5, 3.0), veil_flare=0.75)
     c.key(n, 'smooth', **REST)
     return c.layer(alive(n, 0.9, ends=n)).layer(_swells())
 

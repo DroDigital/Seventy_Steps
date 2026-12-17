@@ -15,8 +15,8 @@ import type { HurtShape } from '../data/hurt/shape';
 import type { Game } from './components';
 import { nearestPart, partsNow, shapeOf } from './hurtParts';
 
-/** The parts a body stands on: what keeps another out from under a colossus. */
-const LEG = /^(shin|foot)/;
+/** The parts a body stands on (legs, feet, and grounded forepaws): what keeps another out from under a colossus. */
+const LEG = /^(shin|foot|paw)/;
 const legs = new WeakMap<HurtShape, number[]>();
 
 /** Its legs' capsules, by their place in its shape. */

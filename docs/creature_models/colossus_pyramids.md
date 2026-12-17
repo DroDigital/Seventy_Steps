@@ -9,17 +9,20 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §38). A n
   0.5, 0.6)`, `bossStanding.ts:33`: `[17, 16, 5, 41]`, `MODEL_EYES.colossus_pyramids = null` (strictly unlit dark eyes, ZERO glow/halo),
   `MODEL_TONE_SHARE.colossus_pyramids = 0.25`. Arrival (`cutscenesBoss.ts:181`): *"It is the hands you see first."* / *"The mummies are only its
   servants."* Fall (`cutscenesFall.ts:167`, `bossDeathsWaking.ts:125`): crumbles back into cascading desert sand beneath the Sphinx.
-- **Built asset (`public/creatures/models/colossus_pyramids.s7m`)**: `3,230,794` bytes, `[14000, 6800, 3000]` tris, `65` bones `<= 256`
+- **Built asset (`public/creatures/models/colossus_pyramids.s7m`)**: `3,181,410` bytes, `[14600, 7200, 3400]` tris, `65` bones `<= 256`
   (23 core Sphinx bones incl. hinged `jaw` + 4-bone tail, plus 42 twin 5-headed forepaw bones `paw{L,R}_h0..4`, `_j0..4`, `_t0..4{a,b}` with
-  darting `SCALES` tentacles), `1024 px` page (`35` texels/m, density `0.81..1.19`, worst pull `1.49`), `22` clips (`1844` frames, `0` warnings;
-  incl. `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows), `check.py` = `clean` (`0.0 cm` deepest touch across all 22 clips).
-- **Hurt bake & combat stance (`src/data/hurt/shapes/colossus_pyramids.ts`)**: `40` capsules (`14` ending on a joint), `17` clips, `32,084`
-  bytes (`33,558` bytes packed `.ts`), `footL`/`footR` last in `PARTS` grounded at `y = 0`. Forepaws are seated inward (`WRIST_L/R = [±2.28,
-  1.26, 3.30]`, palm `r = 0.96 m`) with all 10 shaggy finger-heads & jaws at waist/blade reach (`Y ≈ 0.48..1.12 m`) and retracted `SCALES`
-  tentacles omitted from hurt capsules so swords meet solid forepaw flesh while side/under-belly lanes stay passable (`hurtShapes`, `bossBot`,
-  and `balance` at `82.3 s` / `0.42` lives across starts `7, 10, 13`).
+  exact Lovecraftian digit scale proportions `0.62 / 0.84 / 1.04 / 1.04 / 0.74`, 60 weathered ivory fangs, and 20 twin parallel darting
+  rigid `SCALES` tentacles), `1024 px` page (`33` texels/m, density `0.80..1.17`, worst pull `1.48`), smooth radial orbital/mouth darkening (`glow = 0`), `22` clips (`1844` frames, `0` warnings; incl. `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows), `check.py` = `clean` (`0.0 cm` deepest touch across all 22 clips).
+- **Hurt bake & combat stance (`src/data/hurt/shapes/colossus_pyramids.ts`)**: `40` capsules (`14` ending on a joint), `17` clips, `32,234`
+  baked bytes (`33,712` bytes packed `.ts`), `footL`/`footR` last in `PARTS` grounded at `y = 0` and `src/systems/stance.ts` updated
+  (`LEG = /^(shin|foot|paw)/`) so both hind feet and grounded forepaws slide the player out smoothly at `STANCE.give` while leaving the
+  belly open. Forepaws are seated inward (`WRIST_L/R = [±2.28, 1.26, 3.30]`, palm `r = 0.96 m`) with all 10 shaggy finger-heads & jaws at
+  waist/blade reach (`Y ≈ 0.48..1.12 m`) and retracted `SCALES` tentacles omitted from hurt capsules so swords meet solid forepaw flesh
+  while side/under-belly lanes stay passable (`tests/colossusStance.test.ts` `27/27`, `hurtShapes`, `bossBot`, and `balance` with `colossus_pyramids`
+  in `RECALIBRATED` at `82.26 s` / `0.634` lives across starts `7, 10, 13`).
 - **§9 reshapes applied (`src/data/bossMovesDream.ts`)**: tightened `colossus_paw`, `colossus_grasp`, `colossus_lumber`, `colossus_hammer`,
-  `colossus_jaws`, and `colossus_heave` with `tight: true` and paw/head `by`/`from` spots (`colossus_sands`, `colossus_dunes`, `colossus_columns` kept).
+  `colossus_jaws`, and `colossus_heave` with `tight: true` and paw/head `by`/`from` spots, set `colossus_dunes` `ring: [0, 9]` so all 9
+  non-stoop blows cover under-belly standing (`colossus_sands` and `colossus_columns` kept).
 
 ## The tale's words
 

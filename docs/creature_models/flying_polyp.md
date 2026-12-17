@@ -7,17 +7,18 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §37). Met
   `weak: ['light']`, `sanityAura 2.0`, `sanityDamage 6`, `800` echoes, `voice: 'whistle'`, `gore: P('black')`, `sounds: s(undefined,
   'gust', 'slime', 'dieSlime', 0.7, 0.85)`, `MODEL_EYES.flying_polyp = null`, `footless`, §10 own moveset (`polyp_gust`, `polyp_snare`,
   `polyp_flail -> polyp_flail_2`, `polyp_stamp`, `polyp_squall`, `polyp_pipe`; **3.70** total physical power in `src/data/foeMovesGreater.ts`).
-  Built asset: `public/creatures/models/flying_polyp.s7m` (`1,325,550` bytes, `[5000, 2498, 1150]` tris, `73` bones `<= 128`, `256 px` body page
-  at `42` texels/m + `256 px` translucent `formveil` page with `14` ribbons / `156` tris, `17` clips, `check.py` = `clean` with `0.0 cm` self-hit &
-  `formHit` clean, hurt shape `src/data/hurt/shapes/flying_polyp.ts` `53,749` bytes).
+  Built asset: `public/creatures/models/flying_polyp.s7m` (`1,325,902` bytes, `[5000, 2498, 1150]` tris, `73` bones `<= 128`, `256 px` body page
+  at `42` texels/m + `256 px` subdued `formveil` page with `14` ribbons / `156` tris, `17` clips, `check.py` = `clean` with `0.0 cm` self-hit &
+  `formHit` clean, hurt shape `src/data/hurt/shapes/flying_polyp.ts` `39` capsules / `28,369` baked bytes with zero veil hurtboxes, `idleMaxXZ = 0.711 m`).
 - **Polyp Swarm (`flying_polyp#boss`, `bossVariant`, vaulted boss of `archives`'s `vault`)**: **`5.840 m` tall (`5.66 m` built, `OVER = 0` under the
   `6.0 m` basalt vault), `2.000 m` in radius** (`body: [0.73, 0.25]` at scale 8), `hp 1900`, `poise 800`, `damage 55`, `speed 5.0`, `8000` echoes,
   `insightOnSight: 2`, §9 boss blows `polyp_wind`, `polyp_grip`, `polyp_lash`, `polyp_gale -> polyp_gale_burst`, `polyp_burst`, `polyp_whistle`
   (tightened via `tight: true` on `polyp_wind`, `polyp_lash`, `polyp_burst` in `src/data/bossMovesDream.ts`), hooks `decoys` and `control_swap`.
-  Built asset: `public/creatures/models/flying_polyp_boss.s7m` via §13 `bossVariant.model.asset` (`4,118,156` bytes, `[14000, 6800, 3000]` tris, `101`
-  bones `<= 256`, `1024 px` body page at `65` texels/m + `256 px` translucent `formveil` page with `16` ribbons / `180` tris, `19` clips incl.
-  `phase` & `arrive`, `check.py` = `clean` with `2.4 cm <= 2.5 cm` max rigid touch on `polyp_lash` and `0.0 cm` on all other clips + `formHit` clean,
-  hurt shape `src/data/hurt/shapes/flying_polyp_boss.ts` `78,779` bytes).
+  Built asset: `public/creatures/models/flying_polyp_boss.s7m` via §13 `bossVariant.model.asset` (`4,116,480` bytes, `[14000, 6800, 3000]` tris, `101`
+  bones `<= 256`, `1024 px` body page at `70` texels/m + `256 px` subdued `formveil` page with `16` ribbons / `180` tris, `4` coalesced
+  asymmetric fluted secondary Swarm lobes voxel-fused around the spire, `19` clips incl. `phase` & `arrive`, `check.py` = `clean` with `0.0 cm`
+  deepest touch across all clips incl. `polyp_lash` + `formHit` clean, hurt shape `src/data/hurt/shapes/flying_polyp_boss.ts` `65` capsules /
+  `46,690` baked bytes with zero veil hurtboxes, `nearest part 0.67 m`).
 
 ## The tale's words
 
@@ -104,7 +105,7 @@ body-theft"* though here it fires on the Polyp Swarm; `sprite` describes *"beetl
 Two pages (`256 px` standard, `1024 px` boss) + dedicated translucent `formveil` page: smoky dark charcoal-violet and bruised indigo
 semi-translucent polyp flesh (`palette: 'ichor'`, `MEAN_LUMA ~0.16`), pale rubbery lavender-grey circular suction rims under the five basal
 toe-pads and tentacle suckers, subtle damp specular oiliness, and **strictly zero eyes / zero glow** (`MODEL_EYES.flying_polyp = null`).
-`formveil` wind ribbons carry cool pale mist-slate (`0.55..0.68`) with whistling edge streaks.
+`formveil` wind ribbons carry subdued dark violet-ash mist (`0.22..0.44` albedo, glow `<= 0.12`) with zero hurt capsules.
 
 ## Tripo
 
