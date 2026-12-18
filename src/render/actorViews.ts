@@ -169,8 +169,13 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const post = person ? actFor(g.ecs.c.npc.get(id) ?? '')?.post : undefined; // one with a chair or a post of their own
     if (post) placeAt(g, f, v.actK, post);
     const dt = Math.min(0.1, Math.max(0, time - v.lastTime));
-    if (id === g.player.id && g.cutscene) v.speed = 0; // stop the carried gait immediately, even when the last fog-walk step was still being eased
-    else v.speed += (Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz - v.speed) * Math.min(1, dt * FEEDBACK.strideEase);
+    const pace = Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz;
+    // On stopping, ease the last drawn stride into the standing pose once.
+    // Passing through every slower gait in a few frames snaps the elbows
+    // and knees, and a roll's residual speed can produce an extra step.
+    const stopped = f.character === 'player' && !a?.move && pace < STRIDE_START.still;
+    if (stopped || (id === g.player.id && g.cutscene)) v.speed = 0;
+    else v.speed += (pace - v.speed) * Math.min(1, dt * FEEDBACK.strideEase);
     if (v.speed < STRIDE_START.still) { // standing: the stride waits where a first step begins, the other boot to lead next time (it ran on at a stand, so a walk began wherever in a stride that had got to)
       if (v.stride !== startPhase(v.lead)) v.stride = startPhase((v.lead = !v.lead));
     } else v.stride += 2 * Math.PI * cadence(v.speed) * dt;
@@ -205,7 +210,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const water = falling?.water;
     const drop = falling ? { t: (falling.frame + alpha) / SIM.hz, spin: falling.spin, sea: water ? { since: water.entered < 0 ? -1 : (falling.frame + alpha - water.entered) / SIM.hz, held: water.grab < 0 ? 0 : (falling.frame + alpha - water.grab) / SIM.hz } : undefined } : undefined;
     const pilot = pilotOf(g, id); // the investigator's hand, or a companion's (local co-op: systems/seats.ts)
-    const poseFrame = v.blend.watch(move, guard, time, frame, pilot?.weapon, pilot ? def : undefined);
+    const poseFrame = v.blend.watch(move, guard, time, frame, pilot?.weapon, pilot ? def : undefined, stopped);
     if (pilot) {
       // Preserve the last direction while coasting to a stop. A reversal passes
       // through short steps rather than whipping the stance foot around.
@@ -238,6 +243,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
       if (f.held?.drawn) v.drawnUntil = time + 0.7;
+      else if (guard) v.drawnUntil = -Infinity; // blocking ends any lingering draw after a strike
       const shown = pilot.weapon === 'cane' && time < v.drawnUntil ? 'cane_drawn' : pilot.weapon;
       for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown;
     }

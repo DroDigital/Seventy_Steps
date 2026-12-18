@@ -10,6 +10,7 @@ import { PLAYER_CARRY } from '../data/player/playerIndex';
 import type { Figure } from './figures';
 import { breathe, carryArms, balance, overlap } from './playerActing';
 import { blendAt } from './gait';
+import { poseJoints } from './poseBlend';
 import { applyPose, clipTime, mixPose, newPose, playerClip, sampleClip, type Clip, type ClipPose } from './playerClips';
 
 /** What the move needs shown in his hands: the sword-cane's blade, and what the off-hand holds (the groups of his figure: flask, laudanum, syringe, powder, match, book). */
@@ -105,7 +106,7 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   applyPose(f, A);
   balance(f, p, !!g);
   if (!g) f.handR.rotateX((PLAYER_CARRY[p.weapon] ?? 0) * (1 - blendAt(p.speed).stride));
-  held(f, { drawn: p.guard, props: [] }); // a guard raised has the sword-cane's blade out
+  held(f, { drawn: !!g?.drawn, props: [] }); // the guard clip keeps the cane intact
   return true;
 }
 
@@ -157,6 +158,29 @@ export function poseFlash(f: Figure, age: number): void {
   light.position.y = 0.021 * (1 - length);
 }
 
+const landing: THREE.Quaternion[] = [];
+const landingHip = new THREE.Vector3();
+
+/** The second boot lands on frame 31. Release the weapon arm before the
+ * last aiming keys reverse direction, then let the trailing boot finish
+ * its step. Meet the current breath and weapon carry as he stands up. */
+function recoverRoll(f: Figure, p: PlayerInput, t: number, end: number): number {
+  const turn = 1 - THREE.MathUtils.smoothstep(t, 31, end);
+  if (t <= 31) return turn;
+  const joints = poseJoints(f);
+  landingHip.copy(f.body.position);
+  joints.forEach((j, i) => (landing[i] ??= new THREE.Quaternion()).copy(j.quaternion));
+  playerStride(f, { ...p, move: null, def: undefined, guard: false, speed: 0 });
+  const arm = 1 - THREE.MathUtils.smoothstep(t, 31, 42);
+  const rise = 1 - THREE.MathUtils.smoothstep(t, 35, end);
+  joints.forEach((j, i) => {
+    const weapon = j === f.armR || j === f.elbowR || j === f.handR;
+    j.quaternion.slerp(landing[i], weapon ? arm : rise);
+  });
+  f.body.position.lerp(landingHip, rise);
+  return turn;
+}
+
 /** The figure in the middle of a move, from its clip. Returns false if there is none. */
 export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (!p.move || !p.def) return false;
@@ -170,7 +194,8 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
     balance(f, p, true);
   } else applyPose(f, E);
   overlap(f, clip, t);
-  if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw);
+  const turn = clip.id === 'roll' ? recoverRoll(f, p, t, clip.frames - 1) : 1;
+  if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw * turn);
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
   held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
   if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;

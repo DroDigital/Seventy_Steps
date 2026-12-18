@@ -1,5 +1,6 @@
 /** Hand detail is additive. Equipment and all game-space markers stay on the original wrists. */
 import * as THREE from 'three';
+import { wrapAngle } from '../core/geom';
 import { PLAYER_GRIP_ALONG } from '../data/player/playerIndex';
 import { breathe } from './playerActing';
 import { playerClip } from './playerClips';
@@ -15,7 +16,9 @@ const motion = new WeakMap<Figure, PoseInput>();
 
 /** Sample at pose time. Equipment visibility and the final wrist turns are available at skinning time. */
 export function poseGloves(f: Figure, p: PoseInput): void {
-  if (f.skin?.fitted && f.character === 'player') motion.set(f, p);
+  if (f.character !== 'player' || !f.skin) return;
+  if (f.skin.fitted) motion.set(f, p);
+  f.skin.helmTwist = undefined;
 }
 
 const fingers = ['index', 'middle', 'ring', 'little', 'thumb'];
@@ -149,7 +152,32 @@ function offHand(p: PoseInput | undefined, item: string, release: number | undef
 }
 
 const BEND = [1.18, 1.24, 0.74];
-const LEFT = new THREE.Vector3(0, -1, 0);
+const DOWN = new THREE.Vector3(0, -1, 0);
+const PALM_YAW = -0.04;
+
+// Measure the wrist around the forearm, choosing the winding in the palm's
+// frame. At the wheel the right hand turns past -π before coming back.
+function wristTwist(q: THREE.Quaternion, helm: boolean): number {
+  const twist = wrapAngle(2 * Math.atan2(q.y, q.w) + PALM_YAW);
+  return (helm && twist > Math.PI / 2 ? twist - 2 * Math.PI : twist) - PALM_YAW;
+}
+
+/** Capture the last wheel pose before the next action replaces it. Blend
+ * the bend and the unwrapped twist separately so the hand and sleeve turn
+ * back together, even when the new pose is a raised guard. */
+export function releaseHelm(f: Figure) {
+  const wrist = f.handR;
+  const start = f.skin?.helmTwist ?? wristTwist(wrist.quaternion, true);
+  const bend = wrist.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(DOWN, start));
+  return (remaining: number) => {
+    const target = wristTwist(wrist.quaternion, false);
+    const twist = lerp(target, start, remaining);
+    wrist.rotateY(-target);
+    wrist.quaternion.slerp(bend, remaining);
+    wrist.rotateY(twist);
+    if (f.skin) f.skin.helmTwist = twist;
+  };
+}
 
 function playerGrip(f: Figure, joints: THREE.Bone[], props: [string, THREE.Object3D][], weapons: THREE.Object3D[]) {
   const p = motion.get(f);
@@ -167,13 +195,13 @@ function playerGrip(f: Figure, joints: THREE.Bone[], props: [string, THREE.Objec
   const hold = f.arms!.cane.visible ? 0.89 : 0.94;
   for (let side = 0; side < 2; side++) {
     const o = side * STRIDE;
-    const axis = side ? LEFT : HANDLE;
+    const axis = side ? DOWN : HANDLE;
     const thumb = side ? offHand(p, item, release, 4) : hold + 0.045 * squeeze;
     const palm = joints[o + 1];
     // Rake the glove over the revolver's angled stock, bringing the
     // straighter index finger alongside the trigger guard.
     if (side) palm.rotation.set(lerp(0.16 * (1 - thumb), 0.66, gun), 0.08 * thumb * (1 - gun), 0.035 * thumb * (1 - gun));
-    else palm.rotation.set(0, -0.04, 0);
+    else palm.rotation.set(0, PALM_YAW, 0);
     joints[o + 2].quaternion.setFromAxisAngle(axis, 0.15 * thumb);
     joints[o + 2].rotateX(0.21 * thumb);
     joints[o + 15].rotation.x = 0.65 * thumb;
@@ -190,12 +218,14 @@ function playerGrip(f: Figure, joints: THREE.Bone[], props: [string, THREE.Objec
       }
     }
     const forearm = joints[o];
-    const wrist = side ? f.handL : f.handR;
-    // Keep the cuff on the same winding as the wrist as the helm turns
-    // past a half-turn. The sleeve shares the twist, never the flexion.
-    const { y, w } = forearm.quaternion.copy(wrist.quaternion).multiply(palm.quaternion);
-    let twist = Math.atan2(2 * y * w, w * w - y * y);
-    if (!side && p?.move === 'helm' && twist > Math.PI / 2) twist -= 2 * Math.PI;
+    // The sleeve shares the twist, never the flexion.
+    let twist: number;
+    if (side) {
+      const { y, w } = forearm.quaternion.copy(f.handL.quaternion).multiply(palm.quaternion);
+      twist = Math.atan2(2 * y * w, w * w - y * y);
+    } else {
+      twist = (f.skin?.helmTwist ?? wristTwist(f.handR.quaternion, p?.move === 'helm')) + PALM_YAW;
+    }
     forearm.rotation.set(0, 0.48 * twist, 0);
     forearm.updateMatrixWorld(true);
     palm.updateMatrixWorld(true);
