@@ -3,6 +3,26 @@
 The game was made in numbered rounds (every judgment call is in [`docs/DECISIONS.md`](docs/DECISIONS.md)); this lists what a
 player would notice, newest first. Versions before 1.0 were never released.
 
+## 1.9.5
+
+- **The Cavern of Flame is lit again.** The great fire at the bottom of the Stairs of Slumber lights the cavern again, and it pushes the stairs' heavy mist back to the walls. The doorways and the stairs beyond it keep their mist.
+- **Fires rise.** Every flame in the game is now a rising, flickering column: the hot middle burns bright and the cooler edges break into wisps as they climb. Smaller flames around a big fire lean in toward it. A big fire also throws more light over a wider area than a small one, sends up taller smoke, and gives off more embers, which streak off on the wind. Flames stay visible when the camera is close.
+- **The flame traps look the way they hit.** A flame trap's jet is now a fast, hot stream from the nozzle that spreads into wisps toward its end. Its whole dangerous length shows from the first frame it fires.
+- **Fixed:** wet ground was sometimes reflected inside a flame, and flames were sometimes tinted like a character.
+
+## 1.9.4
+
+- **No more fog wall at the edge of a wood.** Fog in woodland used to jump from clear to full thickness the moment you crossed into a new region. It now thickens and thins gradually as you walk in or out.
+- **Wall decorations stay on their walls.** In dungeon corridors, stains and carved reliefs no longer stick out past corners or across open junctions. This was most visible in the Alchemist's cellarway, and is fixed in eight other dungeons too, including the Shunned House, Curwen's, Sentinel Hill and Y'ha-nthlei.
+- **Traders' shadows follow them.** Morgan and the wayside traders who lean on lamp posts no longer cast a shadow from an upright body standing in front of their face. That shadow could block your lantern's light as the camera turned.
+
+## 1.9.3
+
+- **The investigator settles more naturally.** When you stop, your last step eases into a relaxed resting stance, with both arms loose, and you no longer snap into idle from a run.
+- **The guard uses the whole cane.** Blocking holds the sheathed sword-cane. The blade is drawn only when you attack or parry, and it goes straight from guard to the parry.
+- **Smoother rolls.** Your weapon arm relaxes as you land from a roll, and you finish turning to face your locked target even if you walk out of the roll early.
+- **Fixed:** a stride could carry on into a cutscene, and the wrist and cuff could get out of step when a ram interrupted the helm.
+
 ## 1.5.0
 
 - **The whole game in German, French and Spanish.** Until now only the menus, the hints and the HUD were translated. Now everything you read is: what every person says and mutters, every quest, tome, note and letter, every place's and creature's name, the bestiary, the secrets of the land, what is read when you fall and under the veil, the cutscenes' captions and what the horrors say, the endings, the Elder Sign's menu, the map, the arms, the shop, the ending card, the achievements and the credits. The voices stay in English, with their words shown in your language.
