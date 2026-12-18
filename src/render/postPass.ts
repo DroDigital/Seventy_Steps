@@ -32,6 +32,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uFogColor: { value: new THREE.Vector3() },
     uFogDrift: { value: new THREE.Vector3() },
     uFogFar: { value: FOG.far },
+    uFlameCavern: { value: new THREE.Vector3() },
     uFogGlow: { value: FOG.glow },
     uFogLantern: { value: FOG.lantern },
     uFogStart: { value: new THREE.Vector2(FOG.start, FOG.full) },

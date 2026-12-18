@@ -22,7 +22,7 @@ import { layFlashes } from './flashLights';
 import { createLightSight } from './lightSight';
 import { lampTint } from './lampTint';
 import { paneLit } from './paneLife';
-import { stairDim, stairFlame, stairWaver } from './stairLights';
+import { lightSeed, stairDim, stairFlame, stairWaver } from './stairLights';
 import { LAMP_SLOTS } from './shaders/world';
 import { worldUniforms } from './worldMaterial';
 import { gutterAt } from './blastWaves';
@@ -190,7 +190,10 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           lamps[i].w = 0;
           continue;
         }
-        lamps[i].set(n.s.x, n.s.y, n.s.z, k.range);
+        // Open fires radiate over their burning area. Grow reach more slowly than power
+        // and leave the simulation's sanity radius and the depth of the stairs alone.
+        const scale = n.s.kind === 'fire' ? THREE.MathUtils.clamp(n.s.flame ?? 1, 1, 4) : 1;
+        lamps[i].set(n.s.x, n.s.y, n.s.z, k.range * scale ** 0.65);
         const g = n.s.glass;
         if (g) {
           const [dx, dz] = [n.s.x - g.x, n.s.z - g.z];
@@ -205,7 +208,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           if (offset > 1e-4) casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, aim: { x: dx / offset, y: -0.6, z: dz / offset } });
         }
         const hue = lampTint(n.s.kind); // 2026-12-12: the realm's own lamplight (render/lampTint.ts)
-        colors[i].set(k.color[0] * hue[0], k.color[1] * hue[1], k.color[2] * hue[2]).multiplyScalar(k.strength * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time));
+        colors[i].set(k.color[0] * hue[0], k.color[1] * hue[1], k.color[2] * hue[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time));
       }
       const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
@@ -240,16 +243,18 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       for (const { s, d, v } of visible) {
         const f = LIGHTS.flames[s.kind];
         if (!f || v <= 0.02 || d > LIGHTS.flameReach) continue;
-        const seed = (Math.abs(Math.sin(s.x * 12.9898 + s.z * 78.233 + s.y * 4.1414)) * 43758.5453) % 1; // its own beat, turn and ground
+        const seed = lightSeed(s); // its own beat, turn and ground
         const low = guttered(s, time); // (round 116: a passing front bows it down and dims it)
         const gain = v * stairDim(s) * (0.8 + 0.2 * Math.min(1.2, waver(s, LIGHTS.kinds[s.kind].flicker, time))) * low;
         let full = false;
-        const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s); // (round 120: a stair's flames burn lower the deeper they hang)
+        const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s);
+        const foot = s.y + (s.seat ?? f.base * (s.flame ?? 1)); // bow in place, never lift off the fuel
         for (let i = 0; i < f.count && !full; i++) {
-          const a = (seed + i / f.count) * Math.PI * 2;
-          const spread = f.count > 1 ? f.spread * size : 0;
-          const h = f.height * size * (f.count > 1 ? 0.7 + 0.3 * ((seed * 7 + i * 0.37) % 1) : 1);
-          full = !flameBatch.put(s.x + Math.cos(a) * spread, s.y + (s.seat ?? f.base * size), s.z + Math.sin(a) * spread, h, (seed * 3 + i * 0.27) % 1, (seed * 11 + i) % 2 < 1 ? 1 : -1, 'warm', gain);
+          // A tall central plume draws the shorter flames around it inward.
+          const a = (seed + i / Math.max(1, f.count - 1)) * Math.PI * 2;
+          const spread = i === 0 ? 0 : f.spread * size * 0.78;
+          const h = f.height * size * (i === 0 ? 1.2 : 0.59 + 0.43 * ((seed * 7 + i * 0.37) % 1));
+          full = !flameBatch.put(s.x + Math.cos(a) * spread, foot, s.z + Math.sin(a) * spread, h, (seed * 3 + i * 0.27) % 1, (seed * 11 + i) % 2 < 1 ? 1 : -1, 'warm', gain);
         }
         if (full) break;
       }

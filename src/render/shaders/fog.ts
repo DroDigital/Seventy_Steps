@@ -38,6 +38,7 @@ uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and ti
 uniform float uFogFar; // metres the march reaches
 uniform vec2 uFogStart; // metres from the lens where the mist begins to gather, and where it is whole: the ground about the investigator stays crisp
 uniform float uFogLantern; // how strongly the investigator's own lantern shines in it (the lamps' is uFogGlow)
+uniform vec3 uFlameCavern; // centre xz and half-width, zero off the Stairs of Slumber
 uniform float uFogGlow; // how strongly the lights shine in it
 uniform vec3 uLanternPos;
 uniform vec3 uLanternColor;
@@ -82,13 +83,21 @@ vec3 wakeAt(vec3 p) {
 // Stretch the noise into horizontal curls. A slower bank lifts and folds the
 // smaller streams crossing it. The last octave fades as the march gets coarser.
 const vec3 BANK_SCALE = vec3(0.091, 0.35, 0.091);
+// Within the hot chamber the dense stair mist survives chiefly at the walls.
+// Sample in world space so the doorways and the stairs beyond keep their mist.
+float cavernMist(vec3 p) {
+  if (uFlameCavern.z <= 0.0) return 1.0;
+  vec2 offset = abs(p.xz - uFlameCavern.xy) / uFlameCavern.z;
+  return mix(0.13, 1.0, smoothstep(0.67, 1.0, max(offset.x, offset.y)));
+}
+
 float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, out float filament, out float body) {
   filament = 0.0;
   silver = 0.0;
   body = 1.0;
   float up = max(p.y - uFog.z, 0.0);
   float distant = smoothstep(uFogStart.x, uFogStart.y, t);
-  float low = uFog.x * exp(-up / uFog.y);
+  float low = uFog.x * exp(-up / uFog.y) * cavernMist(p);
   vec2 uv = (p.xz - uFlow.xy) * uFlow.z;
   float local = uFlow.w * (1.0 - smoothstep(0.30, 0.48, length(uv - 0.5)))
               * (1.0 - smoothstep(1.05, 2.45, up)) * smoothstep(1.15, 3.6, t);
@@ -204,7 +213,7 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
   float along = (atan(s1 * q) - atan(s0 * q)) / sqrt(k * a);
   vec3 near = o + d * clamp(t0, 0.0, len);
   float up = max(near.y - uFog.z, 0.0);
-  float thick = uFog.x * exp(-up / uFog.y) + uFogAir.x * exp(-up / uFogAir.y);
+  float thick = uFog.x * exp(-up / uFog.y) * cavernMist(near) + uFogAir.x * exp(-up / uFogAir.y);
   // Ragged edges in the pool of light, steady at its bright core.
   vec3 drift = near - vec3(uFogDrift.x, 0.0, uFogDrift.y);
   float veil = fogNoise(drift * vec3(0.34, 1.35, 0.34) + uFogDrift.z * 0.035);

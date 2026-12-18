@@ -206,11 +206,20 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
       }
       case 'flames':
         if (l.state === 'on' && near) {
+          // A fast hot stream at the nozzle, lifting and breaking into wisps toward the end.
+          // Keep the full dangerous length visible, even the first frame it fires.
+          const from = p.from!, dx = p.to!.x - from.x, dz = p.to!.z - from.z;
           for (let i = 0; i < 10; i++) {
-            const k = Math.random();
-            const x = p.from!.x + (p.to!.x - p.from!.x) * k;
-            const z = p.from!.z + (p.to!.z - p.from!.z) * k;
-            particles.spawn({ x, y: p.from!.y + (Math.random() - 0.5) * 0.4, z, vy: 0.6 + Math.random(), vx: (Math.random() - 0.5) * 0.6, vz: (Math.random() - 0.5) * 0.6, life: 0.35 + Math.random() * 0.25, size: 0.45 + 0.55 * k, grow: 1.8, color: m.core, colorEnd: m.line, glow: true, shape: 'disc', alpha: 1 });
+            const k = (i + Math.random()) / 10;
+            const speed = (1 - k) * (1.4 + Math.random());
+            const spread = 0.08 + k * 0.42;
+            const cross = (Math.random() - 0.5) * spread;
+            particles.spawn({
+              x: from.x + dx * k, y: from.y + (Math.random() - 0.5) * spread, z: from.z + dz * k,
+              vx: dx * speed + Math.sign(dz) * cross, vy: k * (0.8 + Math.random()), vz: dz * speed - Math.sign(dx) * cross,
+              life: 0.19 + Math.random() * 0.18, size: 0.3 + k * 0.52, grow: 1.4, drag: 2,
+              color: m.core, colorMid: m.line, colorEnd: m.danger, glow: true, shape: i % 3 ? 'streak' : 'wisp', stretch: 0.21, alpha: 1,
+            });
           }
         } else if (l.state === 'warn' && near && Math.random() < 0.4) particles.spawn({ x: p.from!.x, y: p.from!.y, z: p.from!.z, vy: 0.4, life: 0.4, size: 0.12, color: m.line, colorEnd: m.ember, glow: true, shape: 'spark' });
         break;

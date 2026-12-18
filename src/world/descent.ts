@@ -48,3 +48,11 @@ export function descentGain(share: number | null | undefined): number {
   const { head, max } = SLUMBER.mist;
   return head + (max - head) * descentRise(share);
 }
+
+/** The great fire pushes the low mist back to the edges of the cavern. Return the room
+ * even on the adjacent stairs so the view through either doorway stays continuous. */
+export function flameCavern(x: number, z: number) {
+  const hit = dungeonRoomAt(x, z);
+  if (hit?.layout.def.id !== SLUMBER_ID) return undefined;
+  return hit.layout.rooms.find((room) => room.def.id === 'cavern');
+}
