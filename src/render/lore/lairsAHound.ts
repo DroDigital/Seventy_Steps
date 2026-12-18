@@ -8,6 +8,7 @@
  * builders (`ROOMS`). Render only.
  */
 
+import { fitWallPatch } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { BONE, IRON, OAK, SOOT, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, laneWalls, laneEnds, type G, type Frame, type Loc } from './lairsAKit';
@@ -114,7 +115,10 @@ function bats(F: Frame, x: number, z: number, top: number, n: number, seed: numb
 function section(F: Frame, z: number, a: number, b: number, H: number, seed: number): void {
   const earth: G[] = [];
   const wood: G[] = [];
-  for (let i = 0; i < 6; i++) earth.push(wallBlot(1.2 + 1.2 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), 1 + (H - 2) * rnd(seed, i + 7), z - 0.02, k(EARTH, 0.7 + 0.4 * rnd(seed, i + 1)), seed + i, 0.4, 1.6, 0.7));
+  for (let i = 0; i < 6; i++) {
+    const patch = wallBlot(1.2 + 1.2 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), 1 + (H - 2) * rnd(seed, i + 7), z - 0.02, k(EARTH, 0.7 + 0.4 * rnd(seed, i + 1)), seed + i, 0.4, 1.6, 0.7);
+    earth.push(fitWallPatch(patch, a, b));
+  }
   for (let i = 0; i < 4; i++) {
     const [x, y] = [a + 1.5 + (b - a - 3) * (i + 0.5) / 4 + (rnd(seed, i + 40) - 0.5), 2.0 + (H - 3.2) * rnd(seed, i + 50)];
     const len = 0.6 + 0.6 * rnd(seed, i + 60);
@@ -200,7 +204,10 @@ const lychgate: RoomOwnFn = (x) => {
 
 function moss(F: Frame, z: number, a: number, b: number, seed: number): void {
   const g: G[] = [];
-  for (let i = 0; i < 4; i++) g.push(wallBlot(0.4 + 0.5 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), 0.3 + 1.5 * rnd(seed, i + 6), z - 0.015, k(MOSS, 0.7 + 0.3 * rnd(seed, i + 1)), seed + i, 0.45, 1.4, 0.8));
+  for (let i = 0; i < 4; i++) {
+    const patch = wallBlot(0.4 + 0.5 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), 0.3 + 1.5 * rnd(seed, i + 6), z - 0.015, k(MOSS, 0.7 + 0.3 * rnd(seed, i + 1)), seed + i, 0.45, 1.4, 0.8);
+    g.push(fitWallPatch(patch, a, b));
+  }
   F('trim', merged(g));
 }
 
