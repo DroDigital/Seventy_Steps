@@ -38,7 +38,7 @@ uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and ti
 uniform float uFogFar; // metres the march reaches
 uniform vec2 uFogStart; // metres from the lens where the mist begins to gather, and where it is whole: the ground about the investigator stays crisp
 uniform float uFogLantern; // how strongly the investigator's own lantern shines in it (the lamps' is uFogGlow)
-uniform vec3 uFlameCavern; // centre xz and half-width, zero off the Stairs of Slumber
+uniform vec3 uFlameCavern; // centre xz and half-width of the great fire's cavern, zero anywhere else (a GLSL comment ships in the bundle: no place's name here, the demo's leak check reads it)
 uniform float uFogGlow; // how strongly the lights shine in it
 uniform vec3 uLanternPos;
 uniform vec3 uLanternColor;

@@ -77,6 +77,16 @@ describe('a batch of flames', () => {
     f.end();
     expect((f.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount).toBe(0);
   });
+
+  it('writes its own surface tag with its own depth, so the post pass never mirrors wet ground or grades a person into it', () => {
+    const m = createFlames(1).mesh.material as THREE.ShaderMaterial;
+    expect(m.depthWrite).toBe(true);
+    expect(m.blending).toBe(THREE.CustomBlending);
+    expect(m.blendEquationAlpha).toBe(THREE.AddEquation);
+    expect(m.blendSrcAlpha).toBe(THREE.OneFactor); // the flame's alpha (1: dry, in the palette, no person)...
+    expect(m.blendDstAlpha).toBe(THREE.ZeroFactor); // ...in place of the tag of what it stands before
+    expect(m.fragmentShader).toMatch(/gl_FragColor = vec4\([^;]*, 1\.0\);/);
+  });
 });
 
 describe('the flames of the world lights', () => {

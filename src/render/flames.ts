@@ -158,12 +158,15 @@ export function createFlames(capacity: number): Flames {
     vertexShader: VERT,
     fragmentShader: FRAG,
     // Keep the hottest visible tongue in each channel. Summing several
-    // white-hot sheets turned the whole fire into bloom. Preserve the scene's alpha tags.
+    // white-hot sheets turned the whole fire into bloom. The flame writes its own
+    // depth, so it writes its own surface tag too (alpha 1: dry, not a person, in the
+    // palette): kept, the tag beneath would have the post pass mirror wet ground or
+    // grade a character into the flame (shaders/post.ts).
     blending: THREE.CustomBlending,
     blendEquation: THREE.MaxEquation,
     blendEquationAlpha: THREE.AddEquation,
-    blendSrcAlpha: THREE.ZeroFactor,
-    blendDstAlpha: THREE.OneFactor,
+    blendSrcAlpha: THREE.OneFactor,
+    blendDstAlpha: THREE.ZeroFactor,
     forceSinglePass: true,
     transparent: true,
     depthWrite: true, // fog and bloom need the distance to the flame instead of the wall behind it
