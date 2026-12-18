@@ -111,6 +111,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   let ground = 0;
   let feet = 0; // the feet as the last frame had them
   let roof = 0; // how far under a roof the mist is (0 in the open air, 1 enclosed): eased like the mist itself, so its tone crosses a threshold as its density does
+  let wood = 0; // woodOf can switch from zero to a full thicket when the region changes under the player
   let last = -1;
   let [dx, dz] = [0, 0]; // how far the wind has carried the mist
   return {
@@ -123,8 +124,10 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
       const want = fogOf(f.region, f.enclosed, f.court);
-      roof = now ? mix(roof, f.enclosed ? 1 : 0, Math.min(1, dt * FOG.ease)) : f.enclosed ? 1 : 0;
-      now = now ? easeFog(now, want, Math.min(1, dt * FOG.ease)) : want; // the first frame takes the place's own at once
+      const fade = Math.min(1, dt * FOG.ease);
+      roof = now ? mix(roof, f.enclosed ? 1 : 0, fade) : f.enclosed ? 1 : 0;
+      wood = now ? mix(wood, f.wood ?? 0, fade) : f.wood ?? 0;
+      now = now ? easeFog(now, want, fade) : want; // the first frame takes the place's own at once
       const leapt = Math.abs(f.ground - feet) > LEAP; // a journey: the low mist and the ceiling hang over the new ground at once, not a slow climb from the old
       feet = f.ground;
       ground = dt === 0 || leapt ? f.ground : mix(ground, f.ground, Math.min(1, dt * 2));
@@ -132,7 +135,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       [dx, dz] = [dx + now.wind[0] * dt * drive, dz + now.wind[1] * dt * drive];
       const u = post.uniforms;
       const gain = descentGain(f.descent);
-      const thick = thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 1.1 * (f.wood ?? 0)), wet) * gain; // a failing mind thickens it, and a wood, and rain (round 80), and the Stairs of Slumber (round 105; 120: from their head)
+      const thick = thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 1.1 * wood), wet) * gain; // a failing mind thickens it, and a wood, and rain (round 80), and the Stairs of Slumber (round 105; 120: from their head)
       u.uFogLantern.value = FOG.lantern / gain ** SLUMBER.mist.lantern; // (round 123: the stairs' thick mist is dark, not lit over the whole picture by the lantern)
       u.uFogGlow.value = FOG.glow / gain ** SLUMBER.mist.lamps;
       const rise = descentRise(f.descent); // (round 120: the stairs' mist rises and evens out as it thickens, most of it in the first third)
@@ -144,12 +147,12 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
       const wantBanks = banksOf(f.region, f.enclosed, f.court);
       const scaleWas = banks ? 1 / banks.span : 0;
-      banks = banks ? easeBanks(banks, wantBanks, Math.min(1, dt * FOG.ease)) : wantBanks;
+      banks = banks ? easeBanks(banks, wantBanks, fade) : wantBanks;
       const pivot = f.at ?? _camera.position; // (about the investigator, whom the low mist and the ceiling follow too: a cutscene's lens may stand far off)
       if (scaleWas > 0) [bx, bz] = [holdSpan(bx, pivot.x, scaleWas, 1 / banks.span), holdSpan(bz, pivot.z, scaleWas, 1 / banks.span)];
       ceiling = dt === 0 || leapt ? f.ground : mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase));
       [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
-      const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * (f.wood ?? 0)), wet), f.setting * FORMATION.thickMax);
+      const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * wood), wet), f.setting * FORMATION.thickMax);
       field.bank = [banks.density * bthick, banks.top, coverLevel(banks.cover), 1 / banks.span];
       field.deck = [banks.deck * bthick, ceiling + banks.deckBase, banks.deckDepth, coverLevel(banks.deckCover)];
       field.drift = [bx, bz, bt];

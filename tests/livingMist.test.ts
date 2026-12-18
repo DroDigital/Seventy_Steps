@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { BANKS } from '../src/data/fogBanks';
 import { FOGS } from '../src/data/fogs';
 import { LIVING } from '../src/data/mistLight';
 import { FOG } from '../src/data/tuning';
 import { FOG_GLSL } from '../src/render/shaders/fog';
 import type { PostPass } from '../src/render/postPass';
-import { createVolumetricFog, mistDrive, thickAfterRain } from '../src/render/volumetricFog';
+import { createVolumetricFog, mistDrive, thickAfterRain, woodOf } from '../src/render/volumetricFog';
 import { wetness } from '../src/render/wetness';
 import { worldUniforms } from '../src/render/worldMaterial';
 
 const v3 = () => ({ value: new THREE.Vector3() });
 const v4 = () => ({ value: new THREE.Vector4() });
 function rig() {
-  const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 } };
+  const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4(), uDeck: v4() };
   const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
   const camera = new THREE.PerspectiveCamera();
   const frame = (o: Partial<Parameters<typeof fog.update>[2]> = {}) => ({ region: 'arkham', enclosed: false, ground: 0, stress: 0, setting: 1, ...o });
@@ -20,6 +21,29 @@ function rig() {
 }
 
 describe('a mist that lives (round 80)', () => {
+  it('eases woodland mist both ways across the Innsmouth–Providence road', () => {
+    const { fog, camera, uniforms, frame } = rig();
+    camera.position.set(768, 3, 516); // trailing the player as they cross z = 512
+    const sample = (tick: number, region: string) => {
+      const wood = woodOf(region, camera.position.x, camera.position.z);
+      fog.update(camera, tick / 60, frame({ region, wood, wet: 0 }));
+      return [uniforms.uFog, uniforms.uFogAir, uniforms.uBank, uniforms.uDeck].map(u => u.value.x);
+    };
+    const coast = sample(0, 'innsmouth');
+    const crossing = sample(1, 'providence');
+    crossing.forEach((v, i) => expect(Math.abs(v / coast[i] - 1)).toBeLessThan(0.01));
+
+    const wood = woodOf('providence', camera.position.x, camera.position.z);
+    expect(wood).toBeGreaterThan(0.7);
+    let inland = crossing;
+    for (let i = 2; i <= 1200; i++) inland = sample(i, 'providence');
+    expect(inland[0]).toBeCloseTo(FOGS.providence.density * (1 + 1.1 * wood), 5);
+    expect(inland[2]).toBeCloseTo(BANKS.providence.density * (1 + 0.5 * wood), 5);
+    sample(1201, 'innsmouth').forEach((v, i) => expect(Math.abs(v / inland[i] - 1)).toBeLessThan(0.01));
+    fog.snap();
+    expect(sample(1202, 'innsmouth')).toEqual(coast);
+  });
+
   it('rises after rain by the share of the ground\'s wet, and never past the thickest it was (full madness in a wood)', () => {
     expect(thickAfterRain(1, 0)).toBe(1);
     expect(thickAfterRain(1, 1)).toBeCloseTo(1 + LIVING.afterRain, 9);
