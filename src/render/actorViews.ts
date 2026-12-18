@@ -174,7 +174,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     // Passing through every slower gait in a few frames snaps the elbows
     // and knees, and a roll's residual speed can produce an extra step.
     const stopped = f.character === 'player' && !a?.move && pace < STRIDE_START.still;
-    if (stopped || (id === g.player.id && g.cutscene)) v.speed = 0;
+    const inCutscene = id === g.player.id && g.cutscene;
+    if (stopped || inCutscene) v.speed = 0;
     else v.speed += (pace - v.speed) * Math.min(1, dt * FEEDBACK.strideEase);
     if (v.speed < STRIDE_START.still) { // standing: the stride waits where a first step begins, the other boot to lead next time (it ran on at a stand, so a walk began wherever in a stride that had got to)
       if (v.stride !== startPhase(v.lead)) v.stride = startPhase((v.lead = !v.lead));
@@ -239,7 +240,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       // then carries them to rest by the first active frame of a move.
       if (!move) applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
     }
-    v.blend.apply(time);
+    v.blend.apply(time, inCutscene && stopped);
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
       if (f.held?.drawn) v.drawnUntil = time + 0.7;

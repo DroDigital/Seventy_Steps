@@ -25,7 +25,7 @@ function playerView(weapon: WeaponId = 'cane') {
   a.moves = armedMoves(weapon);
   const scene = new THREE.Scene();
   const views = createActorViews(scene, g);
-  return { a, tr, scene, views };
+  return { g, a, tr, scene, views };
 }
 
 describe('investigator transitions', () => {
@@ -121,6 +121,26 @@ describe('investigator transitions', () => {
     const target = buildFigure('player');
     pose(target, { ...STILL, time });
     keys.forEach((key, i) => expect(last[i].angleTo(target[key].quaternion)).toBeLessThan(1e-6));
+  });
+
+  it('discards an unfinished stride when a cutscene takes over during a stop', () => {
+    const { g, tr, scene, views } = playerView();
+    let time = 0;
+    tr.pos.z = 4.2 / SIM.hz;
+    for (let i = 0; i < 45; i++) views.update(0, time += 1 / SIM.hz);
+    tr.pos.z = 0;
+    views.update(0, time += 1 / SIM.hz);
+    const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
+    const knee = skin.bones[skin.names.indexOf('kneeR')];
+    const target = buildFigure('player');
+    pose(target, { ...STILL, time });
+    expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeGreaterThan(0.01);
+    for (const active of [true, false]) {
+      g.cutscene = active;
+      views.update(0, time += 1 / SIM.hz);
+      pose(target, { ...STILL, time });
+      expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeLessThan(1e-6);
+    }
   });
 
   it('carries a raised guard straight into each parry and arrives on the first active frame', () => {

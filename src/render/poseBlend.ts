@@ -25,7 +25,7 @@ export interface PoseBlend {
   /** Begin a transition if needed. Returns the frame to pose as its target, normally the current move frame. */
   watch(move: string | null, guard: boolean, time: number, frame?: number, weapon?: string, def?: MoveDef, stopped?: boolean): number;
   /** After posing: lays what is left of the difference over the new pose. */
-  apply(time: number): void;
+  apply(time: number, immediate?: boolean): void;
 }
 
 const [off, back, unit] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
@@ -127,8 +127,16 @@ export function createPoseBlend(f: Figure): PoseBlend {
       // straight into the first active pose over the same windup.
       return parryFromGuard ? Math.max(frame, cue) : frame;
     },
-    apply(time) {
-      if (pending) begin();
+    apply(time, immediate = false) {
+      // A cutscene owns the standing pose from its first frame, even if
+      // the last stride was already settling. Record that pose as usual.
+      if (immediate) {
+        pending = false;
+        unwind = undefined;
+        hip.start = -Infinity;
+        hip.decay = NO_DECAY;
+        for (const joint of joints) joint.decay = NO_DECAY;
+      } else if (pending) begin();
       const now = frameWas >= cue ? Infinity : time;
       list.forEach((j, i) => {
         const s = joints[i];
