@@ -137,7 +137,16 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     for (const [id, model] of g.ecs.c.model) {
       if (views.has(id) || model.startsWith(MODEL_PREFIX) || model.startsWith(FX_PREFIX) || model === SHRINE_MODEL || PAPER_MODELS.has(model) || TOME_MODELS.has(model)) continue; // roster creatures: creatureViews; bolts, pools and props: fightViews; Elder Signs: signViews; notes: paperViews
       const figure = buildFigure(model);
-      if (figure.rig === 'humanoid') figure.root.add(personShadow(figure.hip, id !== g.player.id)); // what the moon sees of them: one shape, not their twenty parts (and the lantern, for all but the one who carries it)
+      if (figure.rig === 'humanoid') {
+        const shadow = personShadow(figure.hip, id !== g.player.id);
+        const npc = g.ecs.c.npc.get(id);
+        if (npc && isPostLean(actFor(npc)?.kind)) {
+          // An upright caster would stand between the lantern and the leaning trader's face.
+          // The proxy starts at the soles, but the body pivots at the hips.
+          shadow.position.y = -figure.hip;
+          figure.body.add(shadow);
+        } else figure.root.add(shadow);
+      }
       scene.add(figure.root);
       views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), travelX: 0, travelZ: 1 });
     }
