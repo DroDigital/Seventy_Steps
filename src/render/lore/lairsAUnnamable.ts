@@ -6,7 +6,7 @@
  * own builders (`ROOMS`). Render only.
  */
 
-import { wallWash } from '../wallWash';
+import { fitWallPatch, wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import { moving } from '../motion';
 import type { Rgb } from '../palette';
@@ -90,7 +90,8 @@ function peel(F: Frame, z: number, a: number, b: number, H: number, seed: number
     const strip = [bx(0.32 + 0.2 * rnd(seed, i + 3), len, 0.012, x, top - len / 2, z - (i % 2 ? 0.14 : 0.06) - 0.04 * rnd(seed, i + 9), k(PAPERWALL, 0.7 + 0.3 * rnd(seed, i + 4)))];
     if (i % 2) F.mov('cloth', { pivot: [x, top, z - 0.05], axis: [1, 0, 0], swing: 0.08, rate: 0.6 + 0.3 * rnd(seed, i), phase: i * 1.3 }, ...strip);
     else still.push(...strip);
-    still.push(wallBlot(0.4 + 0.3 * rnd(seed, i + 30), x + 0.2, top - 0.5, z - 0.012, k(SILVER, 0.6), seed + i, 0.4, 1, 1.6)); // the bare boards where it came away
+    const patch = wallBlot(0.4 + 0.3 * rnd(seed, i + 30), x + 0.2, top - 0.5, z - 0.012, k(SILVER, 0.6), seed + i, 0.4, 1, 1.6);
+    still.push(fitWallPatch(patch, a, b));
   }
   F('trim', merged(still));
 }

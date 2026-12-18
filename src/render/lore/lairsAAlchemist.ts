@@ -6,7 +6,7 @@
  * set pieces (`SHAPES`) and the rooms' own builders (`ROOMS`). Render only.
  */
 
-import { wallWash } from '../wallWash';
+import { fitWallPatch, wallWash } from '../wallWash';
 import * as THREE from 'three';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
@@ -116,7 +116,8 @@ function nitre(F: Frame, z: number, a: number, b: number, seed: number, n = 6, t
     const x = a + (b - a) * rnd(seed, i);
     const r = 0.25 + 0.5 * rnd(seed, i + 10);
     const y = 0.15 + rnd(seed, i + 20) * top;
-    g.push(wallWash(r * 1.6, r, x, y, z - 0.015, NITRE, seed + i, { strength: 0.45 + 0.25 * rnd(seed, i + 30), foot: 0.6 })); // (2026-12-14: worked into the stone, not laid on it: render/wallWash.ts)
+    const patch = wallWash(r * 1.6, r, x, y, z - 0.015, NITRE, seed + i, { strength: 0.45 + 0.25 * rnd(seed, i + 30), foot: 0.6 });
+    g.push(fitWallPatch(patch, a, b));
   }
   if (g.length) F('trim', merged(g));
 }

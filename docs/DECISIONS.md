@@ -1422,3 +1422,7 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - Review of #424. The three Rue d’Auseil flights share a separate polished wood batch for the handrails. Their brackets and other wooden trim keep the wood finish. The shortcut bolts, levers, iron brackets and the Alert’s ironwork use the metal variation while retaining their original textures and base gloss.
 - Added `playwright-core` as a development dependency for `tests/surfaceRoughnessWebGL.test.ts`. Vitest runs the actual shader on Chromium SwiftShader and checks each light separately, dry and wet materials, ambient light and smooth controls against the original highlight widths. CI uses system Chrome. Local runs can set `CHROME_BIN` and skip this check if no browser is installed.
 - Review of #432. The flames now write their own depth, so they write their own surface tag as well (alpha 1: dry, in the palette, no person). If they kept the tag beneath them, the post pass would mirror wet ground into a flame or grade it as a character. The fog shader's comment on `uFlameCavern` no longer names the stairs: GLSL comments ship in the bundle, and the demo's leak check read the name.
+
+## 2026-12-18, trader shadows
+
+- Morgan and the wayside traders carry their shadow caster on the pelvis so it follows both lamp-post leans. The upright caster sat about 40 cm ahead of Morgan’s head and blocked the player’s lantern as the camera turned.

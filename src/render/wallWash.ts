@@ -18,6 +18,23 @@ const rnd = (seed: number, i: number): number => {
   return s - Math.floor(s);
 };
 
+/**
+ * Keep a flat decoration on its stretch of masonry before turning it into the room.
+ * Even a wash's unstained rim draws opaque brick. Move the whole patch just enough
+ * to fit, narrowing only patches wider than the wall. Measure the actual outline
+ * so irregular blots and groups of drips keep their shapes at a corner.
+ */
+export function fitWallPatch(g: THREE.BufferGeometry, start: number, end: number): THREE.BufferGeometry {
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox!;
+  const width = max.x - min.x;
+  const span = end - start;
+  if (width > span) g.scale(span / width, 1, 1);
+  // Three updates the bounding box in place when scaling.
+  const shift = min.x < start ? start - min.x : Math.min(0, end - max.x);
+  return shift ? g.translate(shift, 0, 0) : g;
+}
+
 export interface WashLook {
   /** How far toward the stain its heart is taken (0..1). */
   strength: number;

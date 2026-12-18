@@ -7,6 +7,7 @@
  * Render only.
  */
 
+import { fitWallPatch } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { BONE, IRON, OAK, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, tube, spans, stairAt, type G, type Frame, type Loc, type V3 } from './lairsAKit';
@@ -102,7 +103,10 @@ function beards(F: Frame, top: number, pts: readonly (readonly [number, number])
 /** Slime and damp down a wall: the water's line, green-black blots, a weep. */
 function damp(F: Frame, z: number, a: number, b: number, line: number, seed: number): void {
   const g: G[] = [bx(b - a, 0.06, 0.015, (a + b) / 2, line, z - 0.008, k(SLIME, 0.7))];
-  for (let i = 0; i < Math.max(2, Math.round((b - a) / 2.5)); i++) g.push(wallBlot(0.4 + 0.6 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), line - 0.4 - 0.4 * rnd(seed, i + 6), z - 0.012, k(SLIME, 0.6 + 0.4 * rnd(seed, i + 9)), seed + i, 0.5, 1.3, 1.1));
+  for (let i = 0; i < Math.max(2, Math.round((b - a) / 2.5)); i++) {
+    const patch = wallBlot(0.4 + 0.6 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), line - 0.4 - 0.4 * rnd(seed, i + 6), z - 0.012, k(SLIME, 0.6 + 0.4 * rnd(seed, i + 9)), seed + i, 0.5, 1.3, 1.1);
+    g.push(fitWallPatch(patch, a, b));
+  }
   F('trim', merged(g));
 }
 

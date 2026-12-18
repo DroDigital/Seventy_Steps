@@ -7,7 +7,7 @@
  * Render only.
  */
 
-import { wash } from '../wallWash';
+import { fitWallPatch, wash } from '../wallWash';
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { tint } from '../meshKit';
@@ -41,7 +41,7 @@ function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number)
 
 /** Nitre crusted white on the masonry, and running down it in streaks. */
 function nitre(x: RoomCtx): void {
-  alongWalls(x, 1.5, (s, _w, k) => {
+  alongWalls(x, 1.5, (s, w, k) => {
     if (hash(s, k, x.r.x) < 0.4) return null;
     const g: G[] = [];
     const y = 2.4 + hash(k, s) * 2.8;
@@ -51,7 +51,7 @@ function nitre(x: RoomCtx): void {
       const run = 0.6 + hash(k, j) * 1.4;
       g.push(wash(0.06 + hash(j, k) * 0.05, run / 2, s + (j - 1) * 0.2, y - 0.4 - hash(k, j) * 0.6, 0.036, NITRE, k * 3 + j, { strength: 0.42, rough: 0.2, foot: -0.6 }));
     }
-    return fuse(g);
+    return fitWallPatch(fuse(g), w.s0, w.s1);
   }, 'trim', { edge: 0.6, door: 2.1 });
 }
 
