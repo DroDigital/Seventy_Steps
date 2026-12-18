@@ -7,8 +7,9 @@ Its eldritch form, a hooded coil, is another body (serpent_man_eldritch.py).
 
 Its body was generated with Tripo AI from the sheet's prompt (the sheet has it and the task ids) and rigged by Tripo on its biped rig
 (the author's rule for bipeds): tripo_body.py brings the rigged download to build/serpent_man/body.npz, and tripo.py reads it. `J` is
-Tripo's joints read into the biped kit's frame, the skin Tripo's weights; the jaw, which Tripo's rig has not, is added by hand. Its
-left is +x, it faces +z; metres.
+Tripo's joints read into the biped kit's frame, the skin Tripo's weights; the jaw, which Tripo's rig has not, is added by hand, and the
+neck, one bone in Tripo's rig, is three links (the sheet), its skin shared out along it. The forked tongue is made by hand on its own
+bone (serpent_man_tongue.py). Its left is +x, it faces +z; metres.
 """
 
 from __future__ import annotations
@@ -22,12 +23,13 @@ ID = 'serpent_man'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.98, 0.264  # data/bodies.ts
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget (docs/CREATURE_MODELS.md, Triangles)
+EXTRA_TRIS = 48  # the tongue (serpent_man_tongue.py)
 PAGE = 256
 OWN_MATTER = True  # its page's own colour measured into the meta (build.py): the old olive scales
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
-DENSITY = {'head': 1.8, 'jaw': 1.5, 'neck': 1.2, 'chest': 1.1}  # (the sheet: the eye line, the chin, the belly)
+DENSITY = {'head': 1.6, 'jaw': 1.5, 'neck': 1.2, 'neck2': 1.2, 'neck3': 1.2, 'chest': 1.1}  # (the sheet: the eye line, the chin, the belly)
 
 J = {  # its joints at rest, the left side's: Tripo's rig read on the body (tripo.Body.frame), metres
     'hips': (0.0, 1.099, -0.049), 'spine': (0.0, 1.234, -0.027), 'chest': (0.0, 1.388, -0.004), 'neck': (0.0, 1.667, -0.073),
@@ -51,7 +53,17 @@ def _shares(body):
     p = body.P
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     jaw = _ramp(-0.04, 0.0, z) * _ramp(1.834, 1.824, y) * _ramp(1.76, 1.775, y) * _ramp(0.075, 0.055, np.abs(x))
-    return [('head', 'jaw', jaw), ('neck', 'jaw', jaw)]
+    return [('head', 'jaw', jaw), ('neck', 'jaw', jaw)] + _links(p)
+
+
+NECKS = 3  # the sheet: a three-link neck
+
+
+def _links(p):
+    """Tripo's one neck bone's skin shared out along the three links: each third of the neck to its own, blended where they meet."""
+    a, b = np.array(J['neck']), np.array(J['head'])
+    t = (p - a) @ (b - a) / float((b - a) @ (b - a))
+    return [('neck', 'neck3', _ramp(0.58, 0.75, t)), ('neck', 'neck2', _ramp(0.25, 0.42, t))]
 
 
 _BODY = []
@@ -75,8 +87,13 @@ class Standing(tripo.Fitted):
         return _shares(body)
 
 
+def _own(sk):
+    import serpent_man_tongue as tongue
+    sk.bone('tongue', 'jaw', *tongue.BONE)
+
+
 def skeleton():
-    sk = biped.skeleton(J)
+    sk = biped.skeleton(J, extra=_own, necks=NECKS)
     sk.__class__ = Standing
     return sk
 
@@ -99,12 +116,17 @@ def body():
 def clay():
     """No clay: a capsule about what each bone holds of the body (build.py reads them as its parts' capsules); each forearm's ending
     8 cm short of the wrist, so that a blade at the wrist takes the clawed hand (modelGore.ts)."""
-    c = tripo.clay(skeleton(), made())
+    c = tripo.clay(skeleton(), made(), skip=('tongue',))
     for p in c.prims:
         if p.bone in ('foreL', 'foreR'):
             d = p.b - p.a
             p.b = p.b - d * (0.08 / np.linalg.norm(d))
     return c
+
+
+def extras(sk, body_p, body_t):
+    import serpent_man_tongue as tongue
+    return tongue.made()
 
 
 def spare(sk, points, owner):
@@ -124,7 +146,7 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'eyes': ('head', (0.0, 1.89, 0.09)),  # between them: where the fix's whine gathers and the fang leaves
     'brow': ('head', (0.0, 1.92, 0.07)), 'muzzle': ('head', (0.0, 1.86, 0.175)),
     'mouth': ('jaw', (0.0, 1.81, 0.15)),  # where the venom bead leaves
-    'throat': ('neck', (0.0, 1.73, 0.03)),
+    'throat': ('neck2', (0.0, 1.73, 0.03)),
     'palmL': ('handL', tuple(_PALM)), 'palmR': ('handR', mx(_PALM)),
     'clawL': ('f1L', tuple(_TIP)), 'clawR': ('f1R', mx(_TIP)),
     'heelL': ('footL', (J['ankle'][0], 0.0, J['heel'])), 'heelR': ('footR', mx((J['ankle'][0], 0.0, J['heel']))),
@@ -143,9 +165,9 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}
 PARTS = {
     'hips': ['hips'],
     'chest': ['spine', 'chest', 'clavL', 'clavR'],
-    'neck': ['neck'],
+    'neck': ['neck', 'neck2', 'neck3'],
     'head': ['head'],
-    'jaw': ['jaw'],
+    'jaw': ['jaw', 'tongue'],
     'armL': ['armL'], 'armR': ['armR'],
     'foreL': ['foreL'], 'foreR': ['foreR'],
     'handL': ['handL', 'thL', 'f1L', 'f2L'], 'handR': ['handR', 'thR', 'f1R', 'f2R'],
@@ -166,7 +188,7 @@ _RIGS = {}
 
 def rig(sk) -> biped.Rig:
     if id(sk) not in _RIGS:
-        _RIGS[id(sk)] = biped.Rig(sk, J)
+        _RIGS[id(sk)] = biped.Rig(sk, J, free=('tongue',))
     return _RIGS[id(sk)]
 
 
@@ -196,7 +218,17 @@ def base(sk, mod=None, hang=True):
 
 
 def solve(sk, ch):
-    return rig(sk).solve(sk, ch, CARRY)
+    """The rig's, the neck's bend (its clips key it whole, `neck`) shared evenly by its links, each link's own added; and the tongue slid
+    out along its length by `tongue_out` (metres) as well as turned by `tongue`."""
+    for name, v in CARRY.items():
+        ch.add(name, v)
+    whole = ch.v('neck')
+    for name in biped.neck_links(NECKS):
+        ch[name] = whole / NECKS + (ch.v(name) if name != 'neck' else 0.0)
+    rot, pos, said = rig(sk).solve(sk, ch)
+    import serpent_man_tongue as tongue
+    pos['tongue'] = tongue.WAY * float(ch.v('tongue_out', (0.0,))[0])
+    return rot, pos, said
 
 
 def poses(sk):

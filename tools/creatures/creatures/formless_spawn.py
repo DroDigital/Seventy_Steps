@@ -120,7 +120,7 @@ PARTS = {  # a part hangs from its parent by the joint at its first bone
     'lobeL': ['lobeL', 'lobeL2'], 'lobeR': ['lobeR', 'lobeR2'],
     'tipL': ['tipL', 'tipL2', 'tipL3'], 'tipR': ['tipR', 'tipR2', 'tipR3'],
 }
-SEVER = {'lobeR': 'kill', 'tipR': 'kill'}  # data/gore.ts gives it 'split': a killing cut tears at a fold, a curl coming away in a black split
+SEVER = {'lobeR': 'kill'}  # data/gore.ts gives it 'split': a killing cut tears at a fold, a curl coming away in a black split
 
 CHAINS = []  # what never rests is its morphs' quiver and the ridges rolled through it
 

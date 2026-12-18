@@ -72,9 +72,9 @@ Draft Tripo prompt for the body
 Built and drawn under `?models` and `?spawn=beast_in_the_cave`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
 page), 29 bones, 17 clips. The open-handed Beast (decided 3): the Tripo HD body below, rigged by Tripo as a biped, with our jaw
 and clips (`beast_in_the_cave.py`, `_clips`, `_blows`, `_fall`, `_paint`). Carried crouched on bent knees, the head lifted and
-tilted to listen; the hands never close. It walks unevenly, a long step and a short; its run is a low lope, the open hands
-thrown down past the ground in turn, the left a beat late (the four-contact scramble, kept a lope: the hands do not bear its
-weight). The pin is the crook of the left elbow (`cave_pin`); `cave_stumble_3`'s performer is the right upper arm (`armR`),
+tilted to listen; the hands never close. It walks unevenly, a long step and a short; its run is the sheet's four-contact scramble: bent
+low, the open palms set flat on the ground in turn and bearing it, each palm and each sole its own contact, the left palm a
+beat late. The pin is the crook of the left elbow (`cave_pin`); `cave_stumble_3`'s performer is the right upper arm (`armR`),
 the shoulder dropped through it. It dies rolling onto its back, the lips trying twice. Severed: the head, the arms, the hands
 at the wrist and the thighs, on the killing cut. `check.py` is clean.
 
@@ -99,3 +99,4 @@ Negative prompt: `shirt, tunic, vest, apron, robe, clothing on chest, clothing a
 
 - [beast_in_the_cave_turn_moon.png](beast_in_the_cave_turn_moon.png)
 - [beast_in_the_cave_strike.png](beast_in_the_cave_strike.png) (`cave_pin`)
+- [beast_in_the_cave_run.png](beast_in_the_cave_run.png) (`clip run --view left`, frames 0 to 38: the scramble on palms and soles)

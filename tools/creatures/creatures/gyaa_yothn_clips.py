@@ -138,21 +138,26 @@ run = gait('run', 24, 1.15, 0.46, {'footL': 0.0, 'handL': 0.02, 'footR': 0.5, 'h
 
 
 def turn(sk, mod):
-    """Round on the spot to its left, the inside forefoot stepping least and last: a cycle turns it 0.42 rad; the game runs it backward
-    for a turn to the right."""
-    frames, angle, duty = 64, 0.42, 0.7
+    """Round on the spot to its left on its inside front pad (the sheet): the left forepad bears it nine tenths of the cycle and is
+    only shuffled round, low and quick, while the other three step round it; a cycle turns it 0.42 rad; the game runs it backward for
+    a turn to the right (the right forepad then the one it turns on)."""
+    frames, angle = 64, 0.42
     b = mod.base(sk)
     c = Clip('turn', frames, loop=True, stride=angle, base=b)
-    phases = {'footR': 0.0, 'handR': 0.25, 'footL': 0.5, 'handL': 0.75}
+    phases = {'footR': 0.0, 'handR': 0.25, 'footL': 0.5, 'handL': 0.8}
+    duties = {'footR': 0.68, 'handR': 0.68, 'footL': 0.68, 'handL': 0.9}
+    lifts = {'footR': 0.07, 'handR': 0.07, 'footL': 0.07, 'handL': 0.02}
 
     def limbs(f, ch):
         u = f / frames
         for limb, ph in phases.items():
+            duty = duties[limb]
             ang, dy, sw = step(u - ph, duty, angle * duty / 2, 1.0)
             p = np.asarray(b[limb], float)
             q = np.array([p[0] * cos(ang) + p[2] * sin(ang), p[1], -p[0] * sin(ang) + p[2] * cos(ang)])  # the ground turns under it
-            ch[limb] = q + [0.0, (0.04 if limb == 'handL' else 0.07) * dy, 0.0]
-            ch[limb + '_rot'] = (25.0 * sin(pi * sw) * (1.0 if limb.startswith('foot') else -1.0), np.degrees(ang), 0.0)
+            ch[limb] = q + [0.0, lifts[limb] * dy, 0.0]
+            fold = 8.0 if limb == 'handL' else 25.0
+            ch[limb + '_rot'] = (fold * sin(pi * sw) * (1.0 if limb.startswith('foot') else -1.0), np.degrees(ang), 0.0)
         a = tau * u
         ch.add('hips', (0.0, 0.006 * cos(2 * a), 0.0))
         ch.add('hips_rot', (0.0, 0.0, -2.0 * sin(a)))

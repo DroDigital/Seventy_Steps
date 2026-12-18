@@ -2,7 +2,7 @@
 The Gyaa-yothn's page (docs/creature_models/gyaa_yothn.md): the texture Tripo AI painted on the body it made ("white ... a thick black
 pelt follows the spine over its shoulders"), found again on the baked mesh, and carried where the tale has it: "white things, with black
 fur on their backs". Tripo laid its black over the head and the hump only; here the black runs on down the spine to the rump, its edge
-broken into coarse tufts down the flanks (the sheet: no shell seam). Tripo's hooves are greyed into soft pads, a shade lighter than the
+broken into coarse tufts down the flanks (the sheet: no shell seam). The feet, drawn round into pads (gyaa_yothn_body), are greyed soft, a shade lighter than the
 chin so the leading foot stays apart from it; the horn's boss is a dull bone; the baked highlights are drawn in.
 """
 
@@ -38,7 +38,7 @@ def paint(surf, kit, skin, mod, sk):
     low = 1.18 + 0.1 * tp.ramp(0.1, -0.6, z) + _tufts(p)  # the fur's lower edge, a little higher over the rump
     back = along * tp.ramp(low - 0.04, low + 0.04, y) * tp.ramp(0.42, 0.3, np.abs(x))
     col = col + (PELT * (0.85 + 0.3 * tp.ramp(TOP - 0.3, TOP, y))[..., None] - col) * back[..., None]
-    pad = tp.ramp(0.12, 0.05, y) * (tp.luma(col) < 0.3)
+    pad = np.maximum(tp.ramp(0.14, 0.06, y) * (tp.luma(col) < 0.3), 0.9 * tp.ramp(0.07, 0.02, y))  # the hoof's marks, and the sole's rim
     col = col + (PAD - col) * pad[..., None]
     horn = tp.ramp(0.05, 0.025, np.linalg.norm(p - np.array(mod.J['hornTip']) + [0.0, 0.02, 0.02], axis=-1))
     col = col + (BONE - col) * horn[..., None]

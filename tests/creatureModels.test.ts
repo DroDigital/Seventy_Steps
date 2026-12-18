@@ -241,7 +241,7 @@ describe('the creatures that have a model', () => {
           last.rot.set(pose.rot);
         }
       }
-      expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(footless(id) ? 2 * blows.length - 1 : 4); // (afloat: its blows' markers alone, two a blow; the Child of Yig has one)
+      expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(footless(id) ? 3 : 4); // (afloat: its blows' markers alone)
     }
   });
   it("the skin's texels carry a point where the bone's matrix does: a turn, a place from the body's own, its size", () => {

@@ -2,7 +2,7 @@
 The standing serpent man's carried clips (docs/creature_models/serpent_man.md). The tale gives no motion; the sheet asks for a slight,
 quick step, kept apart from the coil's sliding turns, a long neck that moves as a snake's, and arms that counterbalance a head-first
 strike. So it is carried upright and thin, the neck a little forward; at rest the head sways slowly on the neck and the jaw parts on each
-breath; it walks quickly on light short steps, the head held level and still while the trunk rocks under it; it runs low, the neck
+breath, and between breaths the forked tongue flicks out past the snout and back; it walks quickly on light short steps, the head held level and still while the trunk rocks under it; it runs low, the neck
 stretched out ahead; it turns by quick small steps, the head round first. Its blows are serpent_man_blows.py and serpent_man_afar.py,
 its stagger and its fall serpent_man_fall.py. All of it invented to fit, and listed in the sheet.
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import os
-from math import sin, tau
+from math import cos, pi, sin, tau
 
 import numpy as np
 
@@ -36,9 +36,23 @@ def rest(b):
     return {k: np.asarray(v, float) for k, v in out.items()}
 
 
+FLICKS = (0.1875, 0.6875)  # where in the idle the tongue flicks: in the pause after the first breath and after the third
+FLICK = 0.05  # half of a flick's length, of the idle's loop (12 frames)
+
+
+def flick(u):
+    """How far out the tongue is at `u` through the idle: 0 in the mouth, 1 out; quick out, held, quick back."""
+    for c in FLICKS:
+        k = (u - c) / FLICK
+        if abs(k) < 1.0:
+            return min(1.0, 2.0 * (0.5 + 0.5 * cos(pi * k)))
+    return 0.0
+
+
 def idle(sk, mod):
     """Upright and still but for the long neck: the head swaying slowly from side to side as a snake's does, the jaw parting a little on
-    each breath, the claws working."""
+    each breath and the tongue flicking between breaths (the sheet), the claws working."""
+    import serpent_man_tongue as tongue
     n = 240
     c = Clip('idle', n, loop=True, base=mod.base(sk))
 
@@ -50,6 +64,9 @@ def idle(sk, mod):
         breath = max(0.0, sin(tau * 4 * u))
         ch.add('chest', (-1.2 * breath, 0.0, 0.0))
         ch.add('jaw', (5.0 * breath ** 3, 0.0, 0.0))
+        out = flick(u)
+        ch['tongue_out'] = (tongue.OUT * out,)
+        ch.add('tongue', (14.0 * out * sin(tau * 40 * u), 0.0, 0.0))  # (fluttered up and down as it tastes the air)
         for s, k in (('L', 0.0), ('R', 1.7)):
             ch.add('curl' + s, (10.0 * sin(tau * 3 * u + k),))
     c.layer(sway)

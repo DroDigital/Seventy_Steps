@@ -74,10 +74,12 @@ Built and drawn under `?models` and `?spawn=gyaa_yothn`: the standard budget (5,
 22 bones, 17 clips. The furred load animal (decided 3): the Tripo HD body below, unrigged, with our own four-footed skeleton,
 weights and clips (`gyaa_yothn.py`, `_body`, `_clips`, `_blows`, `_fall`, `_paint`). One small central horn, owned by `brow`;
 the black pelt runs down the spine over the shoulders and back, the face, flanks and legs bare white. Tripo modelled small
-hooves on all three tries; they are painted grey as the soft pads the sheet asks for. It walks in the four-beat of a laden ox
-and hurries in an even rolling pace; it turns all four feet stepping round. Its staggers rock it back onto its haunches; it
-dies on its knees and rolls onto its right side. Severed: the head, the shoulders and the hips, and a lower leg at the knee,
-on the killing cut. The field
+hooves on all three tries; the mesh draws each round into a broad soft pad, painted soft grey (`gyaa_yothn_body.py`). It walks
+in the four-beat of a laden ox and hurries in an even rolling pace; it turns about its inside front pad, which barely lifts
+while the other three step round it. Its staggers rock it back onto its haunches; it dies on its knees, the hind end after,
+and rolls onto its right side, the upper legs held folded against the body as it goes over and then stretched out past the
+lower, which are gathered: no leg passes into another. Severed on the killing cut: the head at the neck, or a leg at its upper
+leg (the sheet's neck and upper legs). The field
 notes proposed above wait for the author's review, now that the body is visible. `check.py` is clean.
 
 ### Tripo

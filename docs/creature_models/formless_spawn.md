@@ -66,8 +66,8 @@ Built in code as the decision's temporary surface (decided 4) and drawn under `?
 body (4,200 / 2,300 / 1,100 triangles, 256 px page, 13 bones, 16 clips): a low black mass with ridges, two unequal curls
 rising from it and two lips at its foot that run out into the striking tips, four lobes in all. Its skin moves by bone and by
 four morphs (`quiver`, `roll`, `gather`, `flatten`); each tip is aimed at the game's hit sphere frame by frame
-(`formless_spawn.py`, `_clips`, `_blows`, `_paint`). Near-black with a violet sheen in the folds. The right lobe, or its tip
-alone, severs on the killing cut. `check.py` is clean. The shape is to be replaced when the author settles the Spawn's look;
+(`formless_spawn.py`, `_clips`, `_blows`, `_paint`). Near-black with a violet sheen in the folds. The right lobe severs on the
+killing cut. `check.py` is clean. The shape is to be replaced when the author settles the Spawn's look;
 the field note above waits on that.
 
 ## Proof sheets (`tools/creature_shots.mjs`)

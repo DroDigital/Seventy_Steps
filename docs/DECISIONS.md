@@ -3231,3 +3231,31 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   whose members have no feet (its sheet: no footfalls or prints): `tests/creatureModels.test.ts` names it footless, and
   counts a footless body's markers by its own blows (it has one).
 - `MODEL_TONE_SHARE` 0.2 for the Beast (its whites glowed blue by moon) and 0.24 for the Child (its browns turned grey-purple).
+
+
+### Phase 15 mended — what fell short of the sheets (2026-12-18)
+
+- The tests bent in 15b are put back: the Child of Yig's heard markers are held to the old bar (more than three for a footless
+  body), and met by cries the clips now mark (the rattle as it recoils, the hiss as it rears to die, the rattle's tell in
+  `brood_prick`); the Spawn severs at the right lobe alone, the sheet's; the Gyaa-yothn's legs sever at the upper leg as its sheet
+  says: each leg is one part from its upper leg down (`legFL`, `hipL`...), so a leg is a leaf for the killing cut without a cut at
+  the knee. The shoulder blades stay parts of their own (`shoulderL`, the game's `by`), their capsules ending 8 cm short of the
+  shoulder's joint (as the Serpent Man's forearms end short of the wrist), so that a blade across the top of a foreleg takes the
+  leg and not the blade under the hump.
+- Gyaa-yothn: the hooves Tripo gave it are drawn round into broad pads in the mesh (`gyaa_yothn_body.py` `_pad`), not painted.
+  It turns about the inside front pad (the sheet): that pad barely lifts while the other three step round it; the game runs the
+  clip backward for the other way. Its death rolls the trunk over with the legs held folded against it (`_rolled`: a target left
+  in the world as the trunk rolled swung a leg through its own joint), then the upper legs stretch out past the lower, which are
+  gathered: no leg passes into another (the deepest touch 3 cm on one frame, under the brief's 2.5 elsewhere).
+- Beast: its run is the four-contact scramble (sheet line 18): pitched low, each palm set flat and planted in turn (its own
+  contact, `palmL`/`palmR`), the left palm a beat late, the hands solved onto the ground through the wrist. The game's capsule
+  is unchanged.
+- Serpent Man: the neck is three links (`biped.skeleton(necks=3)`); a clip's `neck` bend is shared by the three, so every blow
+  keyed before is kept, and Tripo's one neck bone's skin is shared out along them. `throat` is an anchor on the middle link, as
+  the coil's is on its neck (the sheet's "rig needs `throat`"). The tongue is not in the tale or the frames; the sheet asks for it,
+  so it is invented: forked, on its own bone in the jaw, slid out by a `pos` track and fluttered in the pause after the first
+  and the third breath of the idle; a dull red and bolder than a snake's so that it reads in the game's frame.
+- The coil's hood is widest beside the skull (about 0.9 m across), joined behind the neck by a fold of its own: wider at its lower
+  rib it read as two lobes on a stalk. `MODEL_TONE_SHARE` for the standing form 0.14 (0.24): by moon its olive still went grey.
+- Not mended here: the Spawn's final look and the Gyaa-yothn and Spawn field notes wait on the author; the balance failures
+  (Azathoth's bound, the Haunter's start 7) are left as the author asked.

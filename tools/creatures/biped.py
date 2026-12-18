@@ -19,7 +19,6 @@ import jointed
 from rig import Skeleton, euler, qinv, qmul, qrot, quat
 
 SIDES = {'L': np.array([1.0, 1.0, 1.0]), 'R': np.array([-1.0, 1.0, 1.0])}
-TRUNK = ['hips', 'spine', 'chest', 'neck', 'head']
 DIGITS = ('th', 'f1', 'f2')  # the thumb, the first two fingers, the last two (a hand of four fingers in two bones: it reads, and it grips)
 
 
@@ -27,17 +26,25 @@ def side(p, s):
     return tuple(np.asarray(p, float) * SIDES[s])
 
 
-def skeleton(J, cloth=(), extra=None) -> Skeleton:
+def neck_links(n):
+    """The names of a neck of `n` links, from the chest up: `neck`, then `neck2`, `neck3`..."""
+    return ['neck'] + [f'neck{k}' for k in range(2, n + 1)]
+
+
+def skeleton(J, cloth=(), extra=None, necks=1) -> Skeleton:
     """The family's skeleton from a frame of joints J (left side and middle): root, the trunk, the jaw, each side's clavicle, arm, forearm,
     hand and three digits, thigh, shin, foot and toes. `cloth`: (name, parent, head, tail) bones the thighs push. `extra(sk)` adds a
-    creature's own (a rag, a horn)."""
+    creature's own (a rag, a horn). `necks`: the neck's links, spaced evenly from its joint to the skull's (a long snake's neck)."""
     sk = Skeleton()
     sk.bone('root', None, (0, 0, 0))
     sk.bone('hips', 'root', J['hips'], J['spine'])
     sk.bone('spine', 'hips', J['spine'], J['chest'])
     sk.bone('chest', 'spine', J['chest'], J['neck'])
-    sk.bone('neck', 'chest', J['neck'], J['head'])
-    sk.bone('head', 'neck', J['head'], J['crown'])
+    links = neck_links(necks)
+    a, b = np.asarray(J['neck'], float), np.asarray(J['head'], float)
+    for k, name in enumerate(links):
+        sk.bone(name, 'chest' if k == 0 else links[k - 1], a + (b - a) * k / necks, a + (b - a) * (k + 1) / necks)
+    sk.bone('head', links[-1], J['head'], J['crown'])
     sk.bone('jaw', 'head', J['jaw'], J['chin'])
     for s in 'LR':
         f = lambda p, s=s: side(p, s)  # noqa: E731
@@ -99,7 +106,8 @@ class Rig:
         self.sk, self.J = sk, J
         self.pushes = dict(pushes or {})
         self.folds = {n for n in self.pushes if n + '2' in sk.names}  # the long skirts (long_skirts): their lower bone falls back
-        self.limbs = jointed.Limbed(sk, trunk=TRUNK, arms={s: ('clav' + s, 'arm' + s, 'fore' + s, 'hand' + s) for s in 'LR'},
+        trunk = ['hips', 'spine', 'chest', *(n for n in sk.names if n == 'neck' or (n.startswith('neck') and n[4:].isdigit())), 'head']
+        self.limbs = jointed.Limbed(sk, trunk=trunk, arms={s: ('clav' + s, 'arm' + s, 'fore' + s, 'hand' + s) for s in 'LR'},
                                     legs={s: ('thigh' + s, 'shin' + s, 'foot' + s) for s in 'LR'}, free=['jaw', *free])
         # each digit closes toward the palm: about the axis across the finger and the way the palm faces, at rest
         self.hinge = {}

@@ -86,8 +86,15 @@ def body():
 
 
 def clay():
-    """No clay: a capsule about what each bone holds of the body (build.py reads them as its parts' capsules)."""
-    return tripo.clay(skeleton(), made_by.made())
+    """No clay: a capsule about what each bone holds of the body (build.py reads them as its parts' capsules); each shoulder blade's
+    ending 8 cm short of the shoulder's joint, so that a blade across the top of the foreleg takes the leg (the sheet: the upper legs
+    sever), not the blade under the hump (modelGore.ts)."""
+    c = tripo.clay(skeleton(), made_by.made())
+    for p in c.prims:
+        if p.bone in ('scapL', 'scapR'):
+            d = p.b - p.a
+            p.b = p.b - d * (0.08 / np.linalg.norm(d))
+    return c
 
 
 def spare(sk, points, owner):
@@ -124,13 +131,11 @@ PARTS = {
     'head': ['neck', 'head'],
     'jaw': ['jaw'],
     'brow': ['brow'],
-    'shoulderL': ['scapL', 'armL'], 'shoulderR': ['scapR', 'armR'],
-    'legFL': ['padL', 'foreL'], 'legFR': ['padR', 'foreR'],  # (the pad first: its capsule, the part's first, lies wholly below the knee)
-    'hipL': ['thighL'], 'hipR': ['thighR'],
-    'legHL': ['footL', 'shinL'], 'legHR': ['footR', 'shinR'],
+    'shoulderL': ['scapL'], 'shoulderR': ['scapR'],  # the blade under the black hump
+    'legFL': ['armL', 'foreL', 'padL'], 'legFR': ['armR', 'foreR', 'padR'],  # the foreleg from its upper leg down
+    'hipL': ['thighL', 'shinL', 'footL'], 'hipR': ['thighR', 'shinR', 'footR'],  # the hip's upper leg and the hind leg below it
 }
-SEVER = {'head': 'kill', 'shoulderL': 'kill', 'shoulderR': 'kill', 'hipL': 'kill', 'hipR': 'kill',  # the sheet: neck and upper legs
-         'legFL': 'kill', 'legFR': 'kill', 'legHL': 'kill', 'legHR': 'kill'}  # and a lower leg at the knee, cut across below it
+SEVER = {'head': 'kill', 'legFL': 'kill', 'legFR': 'kill', 'hipL': 'kill', 'hipR': 'kill'}  # the sheet: the neck and the upper legs
 
 CHAINS = []
 FOLLOW = [(('chest', 'neck', 'head'), 3, 0.25)]

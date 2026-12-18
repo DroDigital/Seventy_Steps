@@ -2,7 +2,8 @@
 The standing serpent man's page (docs/creature_models/serpent_man.md): the texture Tripo AI painted on the body it made from the sheet's
 words ("close-set olive scales, pale throat and abdomen ... A short dark cloth wraps the hips"), found again on the baked mesh. Tripo's
 baked highlights are drawn in; the scales are brought a little toward the frames' old olive in broad bands that survive the first
-reduction, the pale throat and belly kept; the wrap kept duller than the claws.
+reduction, the pale throat and belly kept; the wrap kept duller than the claws; the forked tongue a dull red
+(serpent_man_tongue.py).
 """
 
 from __future__ import annotations
@@ -30,6 +31,8 @@ def paint(surf, kit, skin, mod, sk):
     col = col + (toned - col) * pull[..., None]
     wrap = (p[..., 1] > 0.85) & (p[..., 1] < 1.2) & (tp.luma(col) < 0.16)
     col = np.where((m & wrap)[..., None], col * 0.85, col)
+    import serpent_man_tongue as tongue
+    col = np.where((m & (surf.bone == sk.index('tongue')))[..., None], np.array(tongue.RED) / 255, col)
     col *= (0.82 + 0.24 * surf.ao)[..., None]
     glow = np.zeros(m.shape)
     return np.clip(col, 0, 1) * m[..., None], glow * m

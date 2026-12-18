@@ -116,6 +116,7 @@ def stagger(sk, mod):
     def rattle(fr, ch):
         buzz(ch, fr, min(1.0, fr / 4.0) * max(0.0, 1.0 - fr / 22.0))
     c.layer(rattle)
+    c.mark(cry=1)  # the rattle's buzz as it recoils
     return c
 
 
@@ -134,6 +135,7 @@ def death(sk, mod):
     still = {**down, 'jaw': (14, 0, 0)}
     c.key(64, ease='smooth', **still)
     c.key(f, ease='hold', **still)
+    c.mark(cry=2)  # the hiss as it rears, mouth wide
     return c
 
 
@@ -158,7 +160,7 @@ def brood_prick(sk, mod):
         if fr < w0 - 4:
             buzz(ch, fr, min(1.0, fr / 6.0))
     c.layer(rattle)
-    c.mark(hit0=w0, hit1=w1)
+    c.mark(hit0=w0, hit1=w1, cry=2)  # (cry: the rattle starts, the tell)
     return c
 
 

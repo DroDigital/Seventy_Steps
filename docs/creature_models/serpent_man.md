@@ -77,19 +77,20 @@ standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page) and carries the o
 (`valusia_nip`, `_butt`, `_weave`, `_weave_2`, `_drop`, `_fix`), every blow keyed on each body. `check.py` is clean for both: each
 strike's mouth, muzzle or brow within the hit sphere on every active frame, nothing through its own body in any clip.
 
-- `serpent_man` (29 bones, 16 clips): the Tripo HD body below, rigged by Tripo as a biped and fitted with our own jaw, neck and
-  clips (`serpent_man.py`, `_clips`, `_blows`, `_afar`, `_fall`, `_paint`). One neck bone with the head following the chest
-  (`FOLLOW`) stands in for the sheet's three-link neck. No tongue: no frame shows one, and it is left for the author's eye.
-  `MODEL_TONE_SHARE` 0.24 keeps the olive from washing lavender by moon. Blows by the jaw, head and neck (`by: 'brow'` is not a
+- `serpent_man` (32 bones, 16 clips): the Tripo HD body below, rigged by Tripo as a biped and fitted with our own jaw, neck and
+  clips (`serpent_man.py`, `_clips`, `_blows`, `_afar`, `_fall`, `_paint`). The neck is three links, Tripo's one neck bone's
+  skin shared out along them; a blow's bend of the neck is shared by the three, and the head follows the chest (`FOLLOW`).
+  `throat` is on the middle link. A forked tongue on its own bone in the jaw (`serpent_man_tongue.py`) flicks out past the
+  snout between breaths at rest. `MODEL_TONE_SHARE` 0.14 (0.24 at first) keeps the olive from washing grey by moon. Blows by the jaw, head and neck (`by: 'brow'` is not a
   part: the butt and the fixing stare are the head's).
 - `serpent_man_eldritch` (25 bones, 16 clips): built in code (`serpent_man_eldritch.py`), the continuous spine from the raised
   tip on its left through a broad ground loop and a smaller loop laid on it to the reared trunk, the hood on two pairs of ribs
-  (the lower on the chest, the upper on the neck), the pale throat dull down its front. The loops lie still; the free end carries
+  (the lower on the chest, the upper on the neck), widest beside the skull and joined behind the neck, the pale throat dull down its front. The loops lie still; the free end carries
   the slide's wave. `MODEL_TONE_SHARE` 0.22 keeps its green by moon. Severed on the killing cut: the neck, the tail, or the jaw
   on a cut across the face (the sheet's head or tail).
 
-Open for the author's eye: the coil's hood reads narrower than the frames' from the front, and its trunk taller over the
-loops; the biped's olive is greyer by moon than the frames' (its tone share holds it from lavender).
+Open for the author's eye: the coil's trunk stands taller over the loops than the frames'. (The hood, narrow from the front,
+and the biped's olive, grey by moon, were mended the same day.)
 
 ### Tripo
 

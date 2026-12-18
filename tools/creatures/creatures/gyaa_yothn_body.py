@@ -23,11 +23,46 @@ def _smooth(lo, hi, v):
     return t * t * (3 - 2 * t)
 
 
+PAD_FROM, PAD_FULL = 0.17, 0.07  # the heights over which each cloven hoof as made is drawn into a round pad
+PAD = (0.105, 0.118)  # the pad's half breadth across and along, at the ground
+FEET = ((0.22, 0.38), (-0.22, 0.34), (0.21, -0.9), (-0.17, -0.62))  # near each foot's column, as made (x, z)
+
+
 def made():
-    """The body as made, grown (read once)."""
+    """The body as made, grown, its hooves made pads (read once)."""
     if not _BODY:
-        _BODY.append(tripo.Body('gyaa_yothn', GROWN))
+        body = tripo.Body('gyaa_yothn', GROWN)
+        for near in FEET:
+            _pad(body.P, near)
+        _BODY.append(body)
     return _BODY[0]
+
+
+def _pad(p, near):
+    """Tripo cut a small cloven hoof under each leg though the prompt asked for pads: below PAD_FROM the foot is drawn round about its
+    column, its cleft closed and its sole a broad soft pad a little flared, the sole's edge rounded under (the sheet: "four broad soft
+    pads"). Points inside the sole keep their share of the way out."""
+    foot = (np.hypot(p[:, 0] - near[0], p[:, 2] - near[1]) < 0.32) & (p[:, 1] < PAD_FROM + 0.03)  # (the right hind's toe, made mid-stride, reaches 0.25 m)
+    col = foot & (p[:, 1] > PAD_FROM) & (p[:, 1] < PAD_FROM + 0.03)
+    centre = (p[col][:, [0, 2]].min(0) + p[col][:, [0, 2]].max(0)) / 2 + [0.0, 0.015]
+    half = (p[col][:, [0, 2]].max(0) - p[col][:, [0, 2]].min(0)) / 2
+    q = p[foot]
+    w = _smooth(PAD_FROM, PAD_FULL, q[:, 1])[:, None]
+    d = q[:, [0, 2]] - centre
+    e = d / half  # (the column's own ellipse: 1 on its skin)
+    r = np.linalg.norm(e, axis=1)
+    band = np.round(q[:, 1] / 0.01)
+    most = np.zeros_like(r)
+    for b in np.unique(band):
+        at = band == b
+        most[at] = r[at].max()
+    s = r / np.maximum(most, 1e-6)
+    out = np.clip(s, 0.0, 1.0) ** 0.4  # its share of the way out: the cleft's walls drawn near the rim, in their order (none squeezed onto one ring)
+    tuck = 1.0 - 0.14 * (1.0 - _smooth(0.0, 0.04, q[:, 1]))  # the sole's edge rounded under
+    unit = e / np.maximum(r, 1e-6)[:, None]
+    pad = centre + unit * np.asarray(PAD) * (out * tuck)[:, None]
+    q[:, [0, 2]] = q[:, [0, 2]] * (1 - w) + pad * w
+    p[foot] = q
 
 
 def _segment(p, a, b):

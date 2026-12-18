@@ -34,7 +34,7 @@ COIL = [(0.7, 0.6, 0.18), (0.72, 0.34, 0.05), (0.6, 0.18, -0.28), (0.22, 0.175, 
 GIRTH = [0.03, 0.06, 0.1, 0.13, 0.15, 0.16, 0.16, 0.16, 0.16, 0.155, 0.14, 0.135, 0.13, 0.13, 0.14]  # half thickness at each point
 HIPS, SPINE, CHEST, NECK, HEAD, SNOUT = (0.0, 0.46, 0.1), (0.0, 0.78, 0.07), (0.0, 1.04, 0.04), (0.0, 1.26, 0.03), (0.0, 1.46, 0.07), (0.0, 1.49, 0.32)
 JAW, CHIN = (0.0, 1.42, 0.14), (0.0, 1.42, 0.3)  # (hinged under the skull, clear of the hood)
-HOOD = {'1': ('chest', (0.04, 1.06, 0.0), (0.36, 1.2, -0.05)), '2': ('neck', (0.04, 1.3, 0.0), (0.3, 1.52, -0.03))}  # each rib's bone, root and tip
+HOOD = {'1': ('chest', (0.04, 1.06, 0.0), (0.3, 1.2, -0.05)), '2': ('neck', (0.04, 1.3, 0.0), (0.42, 1.5, -0.03))}  # each rib's bone, root and tip
 TAIL = [f'tail{i + 1}' for i in range(len(COIL) - 1)]  # tail1 from the coil's end under the trunk, round, to the tip
 
 
@@ -69,9 +69,10 @@ def clay() -> Clay:
     c.cone('spine', SPINE, CHEST, 0.13, 0.11, k=0.05)
     c.cone('chest', CHEST, NECK, 0.11, 0.09, k=0.04)
     c.cone('neck', NECK, (0.0, 1.44, 0.07), 0.085, 0.075, k=0.03)
-    for s, f in (('L', lambda p: p), ('R', mx)):  # the hood: a broad thin fold either side, spread on its ribs, as wide as the coil
-        c.ball('hood' + s + '1', f((0.2, 1.16, -0.035)), (0.18, 0.17, 0.028), k=0.03)
-        c.ball('hood' + s + '2', f((0.16, 1.44, -0.025)), (0.15, 0.18, 0.028), k=0.03)
+    for s, f in (('L', lambda p: p), ('R', mx)):  # the hood: a broad thin fold either side, spread on its ribs, widest beside the skull
+        c.ball('hood' + s + '1', f((0.15, 1.15, -0.035)), (0.15, 0.17, 0.028), k=0.03)  # (2026-12-18: it was widest low and 0.38 m
+        c.ball('hood' + s + '2', f((0.22, 1.4, -0.025)), (0.22, 0.2, 0.028), k=0.03)  # across, and read from before as a ruff)
+    c.ball('neck', (0.0, 1.42, -0.04), (0.14, 0.19, 0.03), k=0.03)  # the hood's middle behind the neck: one fold, not two lobes
     c.ball('head', (0.0, 1.5, 0.17), (0.085, 0.06, 0.15), k=0.03)  # the long flat skull
     c.ball('head', (0.0, 1.535, 0.13), (0.07, 0.04, 0.075), k=0.02)  # the brow
     c.cone('jaw', JAW, CHIN, 0.05, 0.025, k=0.02, squash=(1.0, 0.6), across=(1.0, 0.0, 0.0))

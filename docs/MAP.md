@@ -327,3 +327,7 @@ New work adds its line here, not to CLAUDE.md.
   blows `gyaa_*`, `cave_*`, `brood_prick` in `data/foeMovesLesser.ts` and `nkai_*` in `data/foeMovesGreater.ts`, their looks in
   `data/foeBlows.ts`; baked hurt shapes `src/data/hurt/shapes/{gyaa_yothn,beast_in_the_cave,child_of_yig,formless_spawn}.ts`;
   `MODEL_TONE_SHARE` for the Beast and the Child.
+- 2026-12-18, Phase 15's mends: `tools/creatures/biped.py` `skeleton(..., necks=n)` (a neck of `n` links, `neck_links`; the rig's
+  trunk takes them), `serpent_man.py` the three-link neck and `serpent_man_tongue.py` (the forked tongue on its own bone, slid by a
+  `pos` track); `gyaa_yothn_body.py` `_pad` (each hoof drawn round into a pad), `gyaa_yothn_fall.py` `_rolled` (the legs carried
+  round with the trunk as it rolls); `beast_in_the_cave_clips.py` `_scramble`/`_palm` (the run on palms and soles).
