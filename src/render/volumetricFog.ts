@@ -17,7 +17,7 @@ import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
 import { FOG, SLUMBER } from '../data/tuning';
-import { descentGain, descentRise } from '../world/descent';
+import { descentGain, descentRise, flameCavern } from '../world/descent';
 import { NIGHT_DARK } from '../data/lifeTuning';
 import type { Court } from './courtMist';
 import type { PostPass } from './postPass';
@@ -134,6 +134,8 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const [wet, drive] = f.enclosed ? [0, 1] : [f.wet ?? wetness.value, mistDrive(f.gust ?? worldUniforms.uWind.value)]; // (a roof has no rain, nor wind)
       [dx, dz] = [dx + now.wind[0] * dt * drive, dz + now.wind[1] * dt * drive];
       const u = post.uniforms;
+      const cavern = f.descent != null && f.at ? flameCavern(f.at.x, f.at.z) : undefined;
+      u.uFlameCavern?.value.set(cavern?.x ?? 0, cavern?.z ?? 0, cavern?.half ?? 0);
       const gain = descentGain(f.descent);
       const thick = thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 1.1 * wood), wet) * gain; // a failing mind thickens it, and a wood, and rain (round 80), and the Stairs of Slumber (round 105; 120: from their head)
       u.uFogLantern.value = FOG.lantern / gain ** SLUMBER.mist.lantern; // (round 123: the stairs' thick mist is dark, not lit over the whole picture by the lantern)

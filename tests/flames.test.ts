@@ -6,6 +6,7 @@ import { createFireLife } from '../src/render/fireLife';
 import { createFlames, flameAtlasTexture, FLAME_HUES } from '../src/render/flames';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { PARTICLE_SHAPES } from '../src/render/particles';
+import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 
 const atlas = (): Uint8Array => Uint8Array.from(atob(FLAME_ATLAS.data), (c) => c.charCodeAt(0));
@@ -76,6 +77,16 @@ describe('a batch of flames', () => {
     f.end();
     expect((f.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount).toBe(0);
   });
+
+  it('writes its own surface tag with its own depth, so the post pass never mirrors wet ground or grades a person into it', () => {
+    const m = createFlames(1).mesh.material as THREE.ShaderMaterial;
+    expect(m.depthWrite).toBe(true);
+    expect(m.blending).toBe(THREE.CustomBlending);
+    expect(m.blendEquationAlpha).toBe(THREE.AddEquation);
+    expect(m.blendSrcAlpha).toBe(THREE.OneFactor); // the flame's alpha (1: dry, in the palette, no person)...
+    expect(m.blendDstAlpha).toBe(THREE.ZeroFactor); // ...in place of the tag of what it stands before
+    expect(m.fragmentShader).toMatch(/gl_FragColor = vec4\([^;]*, 1\.0\);/);
+  });
 });
 
 describe('the flames of the world lights', () => {
@@ -93,6 +104,44 @@ describe('the flames of the world lights', () => {
     expect(flamesOf([spot('fire', 0)])).toBe(LIGHTS.flames.fire!.count);
     expect(LIGHTS.flames.fire!.count).toBeGreaterThan(1);
     expect(flamesOf([spot('window', 0), spot('sigil', 2)])).toBe(0);
+  });
+
+  it('keeps a shrinking plume seated on its fuel, with its tallest tongue in the centre', () => {
+    const lights = createWorldLights();
+    const fire = { ...spot('fire', 3), flame: 1.6 };
+    const f = LIGHTS.flames.fire!;
+    lights.add(1, [fire]);
+    const a = lights.flames.geometry.getAttribute('aFlame');
+    const eye = new THREE.Vector3();
+    lights.update(eye, 0, null);
+    const height = a.getW(0);
+    lights.add(1, [{ ...fire, stairs: 1 }]);
+    lights.update(eye, 1, null);
+    expect(a.getW(0)).toBeLessThan(height);
+    expect(a.getX(0)).toBe(fire.x);
+    expect(a.getZ(0)).toBe(fire.z);
+    for (let i = 0; i < f.count; i++) {
+      expect(a.getY(i)).toBeCloseTo(fire.y + f.base * fire.flame);
+      if (i) expect(a.getW(i)).toBeLessThan(a.getW(0));
+    }
+  });
+
+  it('casts a larger pool from a larger fire without changing sanity recovery', () => {
+    const lights = createWorldLights();
+    const measure = (flame: number) => {
+      lights.add(1, [{ ...spot('fire', 0), flame }]);
+      lights.update(new THREE.Vector3(), 0, null);
+      return { reach: worldUniforms.uLamps.value[0].w, power: worldUniforms.uLampColors.value[0].x, mend: lights.lightAt(2, 0, 0, 0) };
+    };
+    const pit = measure(1), vent = measure(1.6), cleft = measure(4);
+    expect(pit.reach).toBe(LIGHTS.kinds.fire.range);
+    expect(vent.reach).toBeGreaterThan(pit.reach);
+    expect(cleft.reach).toBeGreaterThan(vent.reach);
+    expect(vent.power).toBeGreaterThan(pit.power);
+    expect(cleft.power).toBeGreaterThan(vent.power);
+    expect(cleft.mend).toBe(pit.mend);
+    expect(cleft.mend).toBeGreaterThan(0);
+    expect(measure(100)).toEqual(cleft);
   });
 
   it('draws none beyond its reach, where only the halo of a fire is seen', () => {

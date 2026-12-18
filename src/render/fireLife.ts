@@ -6,6 +6,7 @@
  */
 
 import type * as THREE from 'three';
+import { gutterAt } from './blastWaves';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
 import type { LightSpot, WorldLights } from './worldLights';
@@ -24,19 +25,25 @@ export interface FireLife {
 export function createFireLife(particles: Particles, lights: Pick<WorldLights, 'fires'>): FireLife {
   let last = -1;
   const give = (s: LightSpot, dt: number, smoke: number, embers: number, wind: number): void => {
-    if (Math.random() < smoke * dt) {
+    // A taller column entrains more air and lifts embers faster. Use the same
+    // wind direction as the flame, letting individual sparks tumble away.
+    const size = s.flame ?? 1;
+    const rise = Math.sqrt(size);
+    const dir = worldUniforms.uWindDir.value;
+    if (Math.random() < smoke * rise * dt) {
+      const drift = wind * (0.3 + 0.3 * Math.random());
       particles.spawn({
-        x: s.x + (Math.random() - 0.5) * 0.25, y: s.y + 0.1, z: s.z + (Math.random() - 0.5) * 0.25,
-        vx: wind * (0.3 + 0.3 * Math.random()), vy: 0.7 + 0.4 * Math.random(), vz: wind * 0.15 * (Math.random() - 0.4),
-        life: 3.2 + 1.6 * Math.random(), size: 0.3, grow: 4.2, color: SMOKE, alpha: 0.32, drag: 0.35, hold: 0.15,
+        x: s.x + (Math.random() - 0.5) * 0.25 * size, y: s.y + 0.24 * size, z: s.z + (Math.random() - 0.5) * 0.25 * size,
+        vx: drift * dir.x, vy: (0.7 + 0.4 * Math.random()) * rise, vz: drift * dir.y,
+        life: 3.2 + 1.6 * Math.random(), size: 0.3 * rise, grow: 4.2, color: SMOKE, alpha: 0.26, drift: 0.8, drag: 0.35, hold: 0.15,
         shape: 'puff', thick: Math.random(), rot: Math.random() * 6.28, spin: 0.2 * (Math.random() - 0.5),
       });
     }
-    if (Math.random() < embers * dt) {
+    if (Math.random() < embers * size * dt && gutterAt(s.x, s.z, last) > 0.25) {
       particles.spawn({
-        x: s.x + (Math.random() - 0.5) * 0.3, y: s.y, z: s.z + (Math.random() - 0.5) * 0.3,
-        vx: wind * 0.4 + (Math.random() - 0.5) * 0.5, vy: 0.9 + 0.8 * Math.random(), vz: (Math.random() - 0.5) * 0.5,
-        life: 1.1 + 1.1 * Math.random(), size: 0.055, grow: 0.5, color: EMBER, colorEnd: EMBER_END, alpha: 1, glow: true, drag: 0.6, hold: 0.35, shape: 'disc',
+        x: s.x + (Math.random() - 0.5) * 0.4 * size, y: s.y, z: s.z + (Math.random() - 0.5) * 0.4 * size,
+        vx: dir.x * wind * 0.4 + (Math.random() - 0.5) * rise, vy: (1.1 + 1.1 * Math.random()) * rise, vz: dir.y * wind * 0.4 + (Math.random() - 0.5) * rise,
+        life: 1.1 + 1.1 * Math.random(), size: 0.045 + 0.035 * Math.random(), grow: 0.5, color: EMBER, colorEnd: EMBER_END, alpha: 1, glow: true, drag: 0.55, hold: 0.35, drift: 0.5, shape: 'streak', stretch: 0.32,
       });
     }
   };
