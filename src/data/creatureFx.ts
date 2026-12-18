@@ -87,6 +87,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   yithian: 0.24, // iridescent cream-olive ribbed cone, crimson trumpets, matte yellow globe: keeps warm organic tones under moonlight (2026-12-17, Phase 14a)
   flying_polyp: 0.22, // smoked charcoal-violet half-polypous flesh & pale suction rims: keeps bruised indigo under moonlight without washing bright blue (2026-12-17, Phase 14b)
   colossus_pyramids: 0.25, // weathered desert sandstone and filthy yellow-tan Sphinx hair: keeps warm tomb ochre under moonlight (2026-12-17, Phase 14b)
+  serpent_man: 0.24, // old olive scales and a pale belly: stays olive by moon rather than washing lavender-grey (2026-12-18, Phase 15a)
+  serpent_man_eldritch: 0.22, // the green-charcoal coil and its dull pale throat: stays green by moon, as its frames are (2026-12-18, Phase 15a)
 };
 
 /**

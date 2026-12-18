@@ -213,4 +213,44 @@ export const LESSER_FOE_MOVES = {
     mummy_urn: own('spit', { windup: 44, active: 1, recovery: 34, power: 0.4, poise: 0.25, range: [2.2, 10], bolts: { speed: 7.8, radius: 0.32, lob: true }, pool: { radius: 1.25, life: 170, tick: 30, power: 0.16 }, by: 'armR', from: 'handR' }, 'It heaves an ancient clay offering jar that shatters into lingering tomb-dust. Keep moving away from where it falls.'),
     mummy_groan: own('roar', { windup: 42, active: 24, recovery: 34, range: [2.2, 10], sanity: 0.35, by: 'head', from: 'mouth' }, 'Old bitumen-cracked crocodile jaws crane open in a hollow funeral groan. Put stone between you, or strike it silent.'),
   },
+  // The Serpent Man of Valusia ("The Haunter of the Dark": the Shining Trapezohedron "salvaged from their ruins by the serpent-men of
+  // Valusia"; the bodies are the game's, docs/creature_models/serpent_man.md, decided 2026-12-18, Phase 15a). One move list for the lean
+  // biped and the hooded coil a failing mind sees, each body keyed apart: the jaw nips (`valusia_nip`), the brow butts (`valusia_butt`), the
+  // neck weaves across and the jaw snaps back (`valusia_weave`..`_2`); from afar the jaw drops a bead of venom (`valusia_drop`) and the
+  // levelled brow looses its mind's bolt drawn as a fang (`valusia_fix`).
+  serpent_man: {
+    valusia_nip: own('bite', { windup: 18, active: 4, recovery: 21, power: 0.4, poise: 0.3, range: [0, 2], reach: 0.95, radius: 0.32, height: 0.56, arc: [15, -8], lunge: 0.45, by: 'jaw' }, 'The jaw tips and nips, short and quick, with a click. Guard the nip.'),
+    valusia_butt: own('slam', { windup: 33, active: 6, recovery: 32, power: 0.7, poise: 0.8, range: [0, 3], reach: 1.12, radius: 0.62, height: 0.58, arc: [-8, 8], lunge: 0.95, by: 'head' }, 'The brow draws back above the spine and drives down. Step out from under the chin.'),
+    valusia_weave: own('combo', { windup: 24, active: 5, recovery: 7, power: 0.3, poise: 0.3, range: [0, 3], reach: 1.15, radius: 0.48, height: 0.53, arc: [78, -25], lunge: 1.05, follow: 'valusia_weave_2', by: 'neck' }, 'The neck cuts across from its right, and the jaw snaps back up the other side. Wait for the return, then roll.'),
+    valusia_weave_2: link('sweep', { windup: 17, active: 5, recovery: 29, power: 0.35, poise: 0.35, reach: 1.08, radius: 0.38, height: 0.48, arc: [-30, 42], lunge: 0.35, by: 'jaw' }),
+    valusia_drop: own('spit', { windup: 46, active: 1, recovery: 39, power: 0.35, poise: 0.2, range: [3, 14], bolts: { speed: 8, radius: 0.26, lob: true }, pool: { radius: 0.85, life: 120, tick: 30, power: 0.12 }, by: 'jaw', from: 'mouth' }, 'A wet hiss, and the jaw opens on a falling bead of venom. Leave the little pool where it lands.'),
+    valusia_fix: own('projectile', { windup: 43, active: 1, recovery: 43, power: 0.4, poise: 0.3, range: [3, 14], bolts: { speed: 12, radius: 0.18 }, by: 'head', from: 'eyes' }, 'The brow levels and a whine gathers at the eyes before the fang flies straight. Break the line.'),
+  },
+  // The K’n-yan Dweller ("The Mound": the sentinel's "short sword or kindred weapon at his side"; the spokesman "pointed first to his own
+  // eyes, then to his forehead, and then to his eyes again"; their "unvocal radiations of thought" and partial dematerialisation;
+  // docs/creature_models/kn_yan_dweller.md, decided 2026-12-18, Phase 15a). The short sword draws from the hip (`tsathian_draw`), the hilt
+  // falls in both hands (`tsathian_hilt`), the point measures and the long diagonal follows, and the body turns edge-on and fades to a new
+  // place (`tsathian_measure`, `_2`, then `tsathian_fade`: the old teleport, a link that deals nothing); from afar the bare hand points eyes to brow and a thought
+  // flies (`tsathian_thought`), or holds at the eyes and presses on the mind (`tsathian_command`).
+  kn_yan_dweller: {
+    tsathian_draw: own('sweep', { windup: 19, active: 4, recovery: 22, power: 0.7, poise: 0.55, range: [0, 2.2], reach: 1.35, radius: 0.32, height: 0.58, arc: [72, -48], lunge: 0.3, by: 'sword' }, 'A short gold line leaves the right hip with a scrape. Guard the point across the waist.'),
+    tsathian_hilt: own('slam', { windup: 36, active: 6, recovery: 33, power: 1.25, poise: 1.3, range: [0, 3], reach: 1.1, radius: 0.6, height: 0.62, arc: [0, 0], lunge: 0.95, by: 'handR' }, 'Both sleeves rise and the hilt comes down in the right hand. Sidestep it, then strike.'),
+    tsathian_measure: own('combo', { windup: 23, active: 6, recovery: 6, power: 0.65, poise: 0.55, range: [0, 3], reach: 1.55, radius: 0.34, height: 0.65, arc: [-18, 12], lunge: 0.85, follow: 'tsathian_measure_2', by: 'sword' }, 'The point tests your left shoulder with a glint. Hold for the reverse, then the long cut. Roll to the empty hand.'),
+    tsathian_measure_2: link('combo_3', { windup: 26, active: 5, recovery: 14, power: 1, poise: 1.1, reach: 1.38, radius: 0.42, height: 0.49, arc: [62, -75], lunge: 0.65, follow: 'tsathian_fade', by: 'sword' }),
+    tsathian_fade: link('teleport', { windup: 25, active: 1, recovery: 32, by: 'chest' }, 'It turns edge-on with a hollow chime and is gone, all but an outline. Find where it stands again before you close.'),
+    tsathian_thought: own('projectile', { windup: 48, active: 1, recovery: 42, power: 0.5, poise: 0.3, range: [3, 12], bolts: { speed: 10, radius: 0.24 }, by: 'handL', from: 'brow' }, 'Its hand points from its eyes to its brow; a rising chord, and the thought flies straight. Move across it.'),
+    tsathian_command: own('roar', { windup: 54, active: 16, recovery: 37, range: [3, 12], sanity: 0.45, by: 'handL', from: 'brow' }, 'The hand returns to the eyes and holds, and a falling call presses on the mind. Withdraw out of its sight.'),
+  },
+  // The Y’m-bhi ("The Mound": dead workers "mechanically reanimated for industrial purposes by means of atomic energy and thought-power";
+  // docs/creature_models/ym_bhi.md, decided 2026-12-18, Phase 15a). Work continued past its purpose: the left arm bars the way
+  // (`bhi_check`), both fists tamp the ground (`bhi_tamp`), a hand takes hold and the other pounds the place (`bhi_take`..`_2`); from afar it
+  // scoops rubble and throws it flat (`bhi_cast`) and treads a heel that sends a narrow wave through the floor (`bhi_tread`).
+  ym_bhi: {
+    bhi_check: own('sweep', { windup: 21, active: 5, recovery: 27, power: 0.4, poise: 0.35, range: [0, 2], reach: 1.12, radius: 0.32, height: 0.52, arc: [-52, 30], lunge: 0.25, by: 'armL' }, 'Its left arm bars the way with a scrape. Block it low.'),
+    bhi_tamp: own('slam', { windup: 40, active: 7, recovery: 38, power: 0.9, poise: 1, range: [0, 2.25], reach: 1.05, radius: 0.7, height: 0.38, arc: [0, 0], lunge: 0.35, by: 'hands' }, 'Both fists stack and tamp the ground before it. Leave the patch in front of it.'),
+    bhi_take: own('grab', { windup: 32, active: 5, recovery: 10, power: 0.55, poise: 0.3, range: [0, 2], reach: 1.18, radius: 0.44, height: 0.6, arc: [20, -8], lunge: 0.32, follow: 'bhi_take_2', by: 'handR' }, 'The fingers open round an empty ring, joints cracking; no guard holds them. Dodge, then move before the other pounds.'),
+    bhi_take_2: link('slam', { windup: 24, active: 5, recovery: 35, power: 0.5, poise: 0.5, reach: 1.13, radius: 0.53, height: 0.42, arc: [-15, 0], lunge: 0, by: 'handL' }),
+    bhi_cast: own('projectile', { windup: 51, active: 1, recovery: 46, power: 0.35, poise: 0.3, range: [2, 9], bolts: { speed: 9, radius: 0.33 }, by: 'handR', from: 'palmR' }, 'Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.'),
+    bhi_tread: own('quake', { windup: 55, active: 1, recovery: 49, power: 0.3, poise: 0.4, range: [2, 9], wave: { speed: 6.5, width: 0.45, reach: 9 }, by: 'footL' }, 'A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.'),
+  },
 } as const satisfies OwnTable;

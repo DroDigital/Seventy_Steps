@@ -273,6 +273,31 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     yith_arc: mine('yithian', 'ripple', 'pulse', 'mote', 'glint'), // close-quarters electrical overload pulsing off the viscous cone
     yith_probe: mine('yithian', 'eye', 'pulse', 'mote', 'swirl'), // three obsidian eyes of the yellow globe probing with clicking claws
   },
+  serpent_man: { // (2026-12-18, Phase 15a)
+    valusia_nip: mine('serpent_man', 'jaws', 'snap', 'none'), // the jaw tipping in a short nip
+    valusia_butt: mine('serpent_man', 'ripple', 'settle', 'none'), // the brow driven down, a broad ripple and a dull knock
+    valusia_weave: mine('serpent_man', 'crescent', 'drag', 'none'), // the neck cutting across in a narrow swirl of scales
+    valusia_weave_2: mine('serpent_man', 'jaws', 'drag', 'none', 'glint'), // the jaw snapping back up through a forked flash
+    valusia_drop: mine('serpent_man', 'splat', 'bloom', 'ichor'), // a bead of venom bursting into its small pool
+    valusia_fix: mine('serpent_man', 'glint', 'snap', 'none', 'eye'), // the mind's bolt drawn as a fang, an eye at the wound
+  },
+  kn_yan_dweller: { // (2026-12-18, Phase 15a)
+    tsathian_draw: mine('kn_yan_dweller', 'crescent', 'snap', 'none'), // a short gold line from the right hip
+    tsathian_hilt: mine('kn_yan_dweller', 'ripple', 'bloom', 'none', 'glint'), // the hilt falling, brass rings through a wide flash
+    tsathian_measure: mine('kn_yan_dweller', 'glint', 'drag', 'none'), // the point testing the shoulder: a thin glint
+    tsathian_measure_2: mine('kn_yan_dweller', 'crescent', 'drag', 'none', 'glint'), // the long diagonal cut, a bright slash
+    tsathian_fade: mine('kn_yan_dweller', 'swirl', 'settle', 'mote'), // turned edge-on and gone in a vanishing swirl
+    tsathian_thought: mine('kn_yan_dweller', 'sigil', 'snap', 'mote'), // the narrow gold lozenge of a thought
+    tsathian_command: mine('kn_yan_dweller', 'swirl', 'pulse', 'none', 'sigil'), // an open ring from the brow, pressing on the mind
+  },
+  ym_bhi: { // (2026-12-18, Phase 15a)
+    bhi_check: mine('ym_bhi', 'dash', 'snap', 'none'), // the left arm barring the path: one blue dash
+    bhi_tamp: mine('ym_bhi', 'ripple', 'settle', 'ash'), // both fists stacked and tamped, a square of ash settling
+    bhi_take: mine('ym_bhi', 'rake', 'drag', 'none'), // the fingers closing round an empty ring
+    bhi_take_2: mine('ym_bhi', 'ripple', 'snap', 'dust'), // the other hand pounding the same place through a broken ring
+    bhi_cast: mine('ym_bhi', 'glint', 'drag', 'dust'), // a chipped piece of paving thrown flat
+    bhi_tread: mine('ym_bhi', 'ripple', 'pulse', 'dust', 'sigil'), // the heel's knock, a narrow wave through the floor from a pale circle
+  },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight

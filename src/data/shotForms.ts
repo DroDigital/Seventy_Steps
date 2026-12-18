@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving',
   // shapes of the night
   'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -53,6 +53,8 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   dhole: one('grub'), // the bleached burrowing worm: a ringed grub, wriggling
   yig: one('viper'), // father of serpents: a diamond-backed snake, loosed head first
   serpent_man: { bolt: 'fang', lob: 'venom' }, // Valusia's serpent-men: a curved fang with its bead of venom, and the venom spat
+  kn_yan_dweller: one('lozenge'), // "unvocal radiations of thought" ("The Mound"): a narrow gold lozenge cut as the robe's trim, the thought made visible (2026-12-18, Phase 15a; invented, fitting)
+  ym_bhi: one('paving'), // a chipped piece of Tsath's paving scooped up and thrown flat, work continued past its purpose (2026-12-18, Phase 15a; invented, fitting)
   yeb: one('hand'), // the black hands that grope from Yeb
   mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores (2026-12-11, Phase 11: plucked from its back's fungoid ridges by a nipper and flung, its own blow; invented, fitting)
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)

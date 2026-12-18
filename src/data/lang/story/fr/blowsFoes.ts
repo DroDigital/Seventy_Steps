@@ -169,4 +169,26 @@ export const FR_BLOWSFOES: StoryTable = {
     "Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.": "Son siphon se contracte d'un sifflement aigu et projette une lame de vent tranchante. Sortez de sa ligne dès qu'il chante.",
     "A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.": "Un sifflement glacial et étrange enfle hors de son sac sans yeux, ébranlant les nerfs. Rompez la distance ou interrompez-le.",
   },
+  serpent_man: { // (2026-12-18, Phase 15a)
+    "The jaw tips and nips, short and quick, with a click. Guard the nip.": "La mâchoire bascule et pince, court et vif, avec un claquement. Parez la morsure.",
+    "The brow draws back above the spine and drives down. Step out from under the chin.": "Le front se rejette au-dessus de l'échine et s'abat. Sortez de sous le menton.",
+    "The neck cuts across from its right, and the jaw snaps back up the other side. Wait for the return, then roll.": "Le cou tranche depuis sa droite, et la mâchoire revient claquer de l'autre côté. Attendez le retour, puis roulez au travers.",
+    "A wet hiss, and the jaw opens on a falling bead of venom. Leave the little pool where it lands.": "Un sifflement mouillé, et la mâchoire s'ouvre sur une goutte de venin qui tombe. Quittez la petite flaque où elle s'écrase.",
+    "The brow levels and a whine gathers at the eyes before the fang flies straight. Break the line.": "Le front se met à l'horizontale et une plainte s'amasse aux yeux avant que le croc ne file droit. Rompez la ligne.",
+  },
+  kn_yan_dweller: { // (2026-12-18, Phase 15a)
+    "A short gold line leaves the right hip with a scrape. Guard the point across the waist.": "Un court trait d'or quitte la hanche droite dans un raclement. Parez la pointe en travers de la taille.",
+    "Both sleeves rise and the hilt comes down in the right hand. Sidestep it, then strike.": "Les deux manches se lèvent et la garde s'abat dans la main droite. Écartez-vous, puis frappez.",
+    "The point tests your left shoulder with a glint. Hold for the reverse, then the long cut. Roll to the empty hand.": "La pointe éprouve votre épaule gauche d'un éclat. Attendez le revers, puis la longue taille. Roulez vers la main vide.",
+    "It turns edge-on with a hollow chime and is gone, all but an outline. Find where it stands again before you close.": "Il se met de profil dans un tintement creux et disparaît, sauf un contour. Trouvez où il se tient de nouveau avant d'approcher.",
+    "Its hand points from its eyes to its brow; a rising chord, and the thought flies straight. Move across it.": "Sa main désigne ses yeux puis son front ; un accord qui monte, et la pensée file droit. Déplacez-vous en travers.",
+    "The hand returns to the eyes and holds, and a falling call presses on the mind. Withdraw out of its sight.": "La main revient aux yeux et s'y tient, et un appel descendant pèse sur l'esprit. Retirez-vous hors de sa vue.",
+  },
+  ym_bhi: { // (2026-12-18, Phase 15a)
+    "Its left arm bars the way with a scrape. Block it low.": "Son bras gauche barre le passage dans un raclement. Parez bas.",
+    "Both fists stack and tamp the ground before it. Leave the patch in front of it.": "Les deux poings s'empilent et tassent le sol devant lui. Quittez la place devant lui.",
+    "The fingers open round an empty ring, joints cracking; no guard holds them. Dodge, then move before the other pounds.": "Les doigts s'ouvrent autour d'un anneau vide, les jointures craquent ; aucune garde ne les arrête. Esquivez, puis bougez avant que l'autre ne frappe.",
+    "Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.": "Sa main ramasse un morceau du dallage dans un raclement et le lance à plat. Écartez-vous.",
+    "A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.": "Un pied reste suspendu au-dessus d'un cercle pâle, puis le talon cogne, et une onde étroite parcourt le sol. Roulez au travers.",
+  },
 };

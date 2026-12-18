@@ -1,6 +1,6 @@
 # 39. Serpent Man of Valusia
 
-[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `serpent_man` · lesser · `mind_thief` · design for review
+[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `serpent_man` · lesser · `mind_thief` · built (Phase 15a)
 
 In [The Haunter of the Dark](https://www.hplovecraft.com/writings/texts/fiction/hd.aspx), the Shining Trapezohedron was
 “salvaged from their ruins by the serpent-men of Valusia”. That is the extent of the anatomical evidence here. Leave the stone
@@ -69,3 +69,48 @@ Draft Tripo prompt for the walking body alone
 > One lean upright reptilian figure, long snake muzzle, close-set olive scales, pale throat and abdomen,
 > narrow shoulders, long loose arms and splayed clawed feet. A short dark cloth wraps the hips. Neutral
 > standing pose, arms clear of the sides, feet apart, jaw slightly open. Plain unlit materials, no props or base.
+
+## Built (Phase 15a, 2026-12-18)
+
+Both bodies are built and drawn under `?models`, `?spawn=serpent_man` and `?spawn=serpent_man&variant=eldritch`. Each is the
+standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page) and carries the one move list in `src/data/foeMovesLesser.ts`
+(`valusia_nip`, `_butt`, `_weave`, `_weave_2`, `_drop`, `_fix`), every blow keyed on each body. `check.py` is clean for both: each
+strike's mouth, muzzle or brow within the hit sphere on every active frame, nothing through its own body in any clip.
+
+- `serpent_man` (29 bones, 16 clips): the Tripo HD body below, rigged by Tripo as a biped and fitted with our own jaw, neck and
+  clips (`serpent_man.py`, `_clips`, `_blows`, `_afar`, `_fall`, `_paint`). One neck bone with the head following the chest
+  (`FOLLOW`) stands in for the sheet's three-link neck. No tongue: no frame shows one, and it is left for the author's eye.
+  `MODEL_TONE_SHARE` 0.24 keeps the olive from washing lavender by moon. Blows by the jaw, head and neck (`by: 'brow'` is not a
+  part: the butt and the fixing stare are the head's).
+- `serpent_man_eldritch` (25 bones, 16 clips): built in code (`serpent_man_eldritch.py`), the continuous spine from the raised
+  tip on its left through a broad ground loop and a smaller loop laid on it to the reared trunk, the hood on two pairs of ribs
+  (the lower on the chest, the upper on the neck), the pale throat dull down its front. The loops lie still; the free end carries
+  the slide's wave. `MODEL_TONE_SHARE` 0.22 keeps its green by moon. Severed on the killing cut: the neck, the tail, or the jaw
+  on a cut across the face (the sheet's head or tail).
+
+Open for the author's eye: the coil's hood reads narrower than the frames' from the front, and its trunk taller over the
+loops; the biped's olive is greyer by moon than the frames' (its tone share holds it from lavender).
+
+### Tripo
+
+Five generations allowed; four used, all from the sheet's prompt made more exact. `a1` (task `01a286f5-ba4c-73fd-a2f7-14a0b4535c54`)
+to `a3` (`01a286f7-2539-7059-8571-826c94155c43`, `01a286fa-1a97-70cd-9bec-34bd6cd62b88`) grew a tail or fused the legs, which the
+tale and the frames do not give. **Built: `s15-serpent_man-a4-20261218`**, task `01a28700-bff9-76b3-a53d-fd879b15985e`, model
+`01a28701-a345-7d6d-ae4b-a030300b01fb` (`hd`, `v3.5-20261108`, textured), rigged as a biped (task
+`01a28703-11f0-7acb-bc07-214fc7ab338b`, model `01a28706-9e96-73d6-bd9a-22fd6bb71b30`, export `01a28709-c1f7-7c94-8f4f-96fdcfb7e21a`).
+
+> A serpent-man of Valusia from H. P. Lovecraft's "The Haunter of the Dark", full body, neutral A-pose, standing straight
+> facing ahead. The body is a thin man's body: a human torso, human hips and buttocks and two human legs standing apart
+> with a clear gap between them, ending in splayed three-clawed feet flat on the ground. Nothing grows behind the hips.
+> Only the head, the long slender neck and the skin are a snake's: a long snake muzzle, close-set old olive scales in
+> broad bands, a pale cream throat and abdomen. Narrow shoulders, long loose arms with black claws held clear of the
+> sides. A short dull dark cloth wraps the hips. Jaw slightly open, small dark eyes with NO glow. Grim realistic ancient
+> cosmic horror, not cartoon. No props or base.
+
+Negative prompt: `tail, lizard tail, reptile tail, snake tail, tail on the ground, digitigrade legs, glowing eyes, wings, horns, hood, armour, weapon, cape, crown, dragon, legs together, stone base, pedestal, cartoon, cute`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [serpent_man_turn_moon.png](serpent_man_turn_moon.png), [serpent_man_strike.png](serpent_man_strike.png) (`valusia_nip`, `valusia_weave --volumes`)
+- [serpent_man_eldritch_turn_moon.png](serpent_man_eldritch_turn_moon.png), [serpent_man_eldritch_strike.png](serpent_man_eldritch_strike.png)
+  (`--variant eldritch`: `valusia_nip`, `valusia_butt --volumes`)

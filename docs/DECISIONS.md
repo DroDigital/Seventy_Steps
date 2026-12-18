@@ -3178,3 +3178,30 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   after recovery raised the mean cost from 2.14 to 2.24 lives. Adding a shared break every three attacks lowered it
   to 1.77. Test the break at the Ziggurat before tuning damage. Keep these figures separate from `BALANCE.md`’s
   individual fights. The eight choices remain with the author.
+
+### Phase 15a — the Serpent Man in both forms, the K’n-yan Dweller and the Y’m-bhi (2026-12-18)
+
+- "start 15a" read as the author adopting the eight Phase 15 recommendations as written (as Phase 14's "go as recommended");
+  recorded under "Decided (2026-12-18, Phase 15)" in `docs/CREATURE_REVIEWS.md`. Only 15a is built.
+- Tripo bodies rigged by Tripo as bipeds (the investigator's and the people's route), fitted with our own jaw, clips and blows.
+  The Serpent Man took four generations of five: `a1`–`a3` grew a tail or fused the legs, which neither tale nor frames give; `a4`
+  is built. The Dweller and the Y’m-bhi took one each.
+- The coil is built in code (decided 1): a broad ground loop, a smaller loop on it, the reared trunk out of its middle and the
+  hood on two rib pairs (the lower on the chest so it may meet the chest's skin). The loops lie still; only the free end waves:
+  a wave down a 14-bone chain swings every loop above it through the others. The trunk's foot is kin to the upper loop.
+- One neck bone with the head following the chest (`FOLLOW`) in place of the sheet's three-link neck; no tongue (no frame shows
+  one). `by` names a part, so the butt and the fixing stare are the head's (`by: 'head'`), not the brow's.
+- The Dweller's sword is its own part below the right hand, cut away with it; its hair is cropped close, so no chain. The old
+  teleport is `tsathian_fade`, a link after the long cut (decided 2), counted with the links in the old-job check.
+- The Y’m-bhi's rag rides the Tripo thighs' weights (no cloth); its hands are cut at the wrist on the killing cut (a leaf part
+  to cut, `tests/modelGore.test.ts`; its jaw lies inside the head's capsule). The coil's jaw is hinged under the skull clear of the hood's capsules so a
+  cut across the face takes it; its tail is cut on the killing blow, as the sheet has it.
+- A quiet foe's quake (`bhi_tread`) draws no colossus spray: `attackFx.ts` skips its `Quaked` burst and throws one grain of grit
+  every fourth frame along its ring (`tests/foeFx.test.ts`: under 110 particles a creature).
+- Tips over 120 characters shortened (`valusia_weave`, `tsathian_measure`, `bhi_take`) in all four languages.
+- `MODEL_TONE_SHARE` 0.24 / 0.22 for the two serpent forms: by moon the realm's half share turned the olive lavender-grey and the
+  green coil black.
+- `npm run audit` (2026-12-18): Azathoth's balance bound fails on the base commit already. The Haunter bot (`tests/bossBot.test.ts`,
+  start 7) no longer fells it within 540 s: a phantom of the Y’m-bhi now fights with its own table, and that fight is luck-bound
+  (base 449 s at start 7; with 15a, starts 3, 5, 9, 11, 13, 15 fall in 62–325 s). Left for the author; the test is unchanged.
+

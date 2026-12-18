@@ -4223,6 +4223,13 @@ beats and phase thresholds. Each new standard attack needs its own lesson, as de
    Spawn. 15c — Yig and Tsathoggua with their summons. 15d — Nug and Yeb together. That keeps the standard enemies
    first and both summons ready before their bosses. It leaves each group small enough for its own in-game proof.
 
+## Decided (2026-12-18, Phase 15)
+
+- **Decision**: `"start 15a"`, read as all eight recommendations above adopted as written, built in the four groups of
+  recommendation 8. **15a is built**: `serpent_man` (Tripo HD `a4`, rigged biped), `serpent_man_eldritch` (its own asset,
+  built in code), `kn_yan_dweller` and `ym_bhi` (Tripo HD `a1`, rigged bipeds), each with its §10 moveset in
+  `src/data/foeMovesLesser.ts`, its lines in four languages, hurt bakes and proof sheets (see each sheet's "Built"). 15b–15d wait.
+
 ## Phase 15 sources
 
 Read in the H. P. Lovecraft Archive on 2026-12-17. The short quotations on the sheets come from these texts.

@@ -1,6 +1,6 @@
 # 40. K’n-yan Dweller
 
-[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `kn_yan_dweller` · lesser · `skirmisher` · design for review
+[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `kn_yan_dweller` · lesser · `skirmisher` · built (Phase 15a)
 
 [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx) gives the sentinel “a short sword or kindred weapon
 at his side”. The party’s spokesman “pointed first to his own eyes, then to his forehead, and then to his eyes again”.
@@ -66,3 +66,33 @@ Draft Tripo prompt for the figure
 > One tall lean adult with smooth black hair drawn back under a narrow gold band. Long dark blue patterned robe,
 > narrow sleeves and bright gold edging. Calm expression, straight back. Stand square, hands empty and visible
 > well clear of the hips, with both feet planted. No weapon, head ornament beyond the band, or base.
+
+## Built (Phase 15a, 2026-12-18)
+
+Built and drawn under `?models` and `?spawn=kn_yan_dweller`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page),
+46 bones, 17 clips. The Tripo HD figure below, rigged by Tripo as a biped, with our own robe hung as cloth (`drape`, `CLOTH`), its
+own `sword` part below the right hand built in code (`kn_yan_dweller_sword.py`: grip, gilt guard, diamond blade; severed with the
+hand), and our clips (`kn_yan_dweller.py`, `_clips`, `_blows`, `_thought`, `_fall`, `_paint`). The hair is cropped close under
+the fillet, so no chain. Its move list `tsathian_draw`, `_hilt`, `_measure`, `_measure_2`, `_fade` (the old teleport, a link
+after the long cut), `_thought`, `_command` is in `src/data/foeMovesLesser.ts`. `check.py` is clean: the point and edge within the
+hit sphere on every active frame, nothing through its own body in any clip.
+
+### Tripo
+
+One generation of five. **Built: `s15-kn_yan_dweller-a1-20261218`**, task `01a286f5-beda-70d3-bd36-f3f5b2cda77a`, model
+`01a286f7-028f-7838-9b1a-50d7cd00a136` (`hd`, `v3.5-20261108`, textured), rigged as a biped (task
+`01a286f9-75be-772a-b778-42b09c6820ae`, model `01a286fb-6f2a-7b28-9c91-6a2909b4a167`).
+
+> A dweller of K'n-yan from Zealia Bishop and H. P. Lovecraft's "The Mound", full body, standing square in a neutral
+> A-pose facing straight ahead. One tall lean poised adult with smooth black hair drawn back and bound under a narrow gold
+> fillet band. Long closed dark blue-black patterned robe to the ankles, narrow sleeves and narrow bright gold edging.
+> Calm still expression, straight back. Hands empty, bare and visible well clear of the hips, both feet planted apart.
+> Grim realistic ancient underground civilisation, not cartoon, not anime. No weapon, no head ornament beyond the band, no
+> base.
+
+Negative prompt: `sword, weapon, staff, hat, crown, feathers, headdress, beard, glowing eyes, armour, cape, hood, open robe, stone base, pedestal, cartoon, anime, cute`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [kn_yan_dweller_turn_moon.png](kn_yan_dweller_turn_moon.png)
+- [kn_yan_dweller_strike.png](kn_yan_dweller_strike.png) (`tsathian_draw`, `tsathian_measure --volumes`)

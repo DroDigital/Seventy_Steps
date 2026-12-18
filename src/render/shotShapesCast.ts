@@ -95,6 +95,22 @@ export const canopic = (): THREE.BufferGeometry => {
   ]);
 };
 
+/** A K'n-yan Dweller's thought (Phase 15a): a narrow gold lozenge cut as the trim of its robe, a bright core along its length. */
+export const lozenge = (): THREE.BufferGeometry =>
+  solid([
+    gem(1.1, BODY, [0, 0, 0], [0.34, 0.12, 1.2], [0, 0, 0]),
+    gem(0.8, HOT, [0, 0, 0.1], [0.16, 0.16, 1.05], [0, 0, 0]),
+    ring(0.32, 0.04, PALE, [0, 0, -0.2], [0, 0, 0]),
+  ]);
+
+/** A Y'm-bhi's throw (Phase 15a): a chipped piece of dressed paving, flat, a corner broken off it and grit falling. */
+export const paving = (): THREE.BufferGeometry =>
+  solid([
+    slab(1.2, 0.32, 0.95, BODY, [0, 0, 0], [0.08, 0.3, 0.05]),
+    rock(0.34, DARK, [0.5, 0.12, -0.35], [1, 0.7, 1], 37),
+    rock(0.22, PALE, [-0.45, -0.18, 0.4], [1, 1, 1], 41),
+  ]);
+
 /** A Flying Polyp's whistling wind-shear (Phase 14b): a spiraling ribbon-vortex of compressed pale mist-slate air and suction rings. */
 export const squall = (): THREE.BufferGeometry =>
   solid([

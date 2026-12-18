@@ -1,6 +1,6 @@
 # 41. Y’m-bhi
 
-[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `ym_bhi` · lesser · `brute` · design for review
+[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `ym_bhi` · lesser · `brute` · built (Phase 15a)
 
 In [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx) these are dead workers “mechanically reanimated
 for industrial purposes by means of atomic energy and thought-power”. Only “some were wholly headless”. The last sentry’s
@@ -63,3 +63,33 @@ Draft Tripo prompt for the worker
 > One stooped adult labourer with a bald bowed head, dull grey-pink skin, heavy shoulders and overlong arms.
 > A ragged dark cloth wraps the waist and upper legs. Unfocused eyes, slack jaw, broad half-open hands.
 > Both feet flat, elbows away from the ribs, fingers visible. Plain figure without tools, machinery or base.
+
+## Built (Phase 15a, 2026-12-18)
+
+Built and drawn under `?models` and `?spawn=ym_bhi`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page), 29
+bones, 16 clips. The Tripo HD worker below, rigged by Tripo as a biped (the rag carried by the thighs' own weights), with our
+jaw and clips (`ym_bhi.py`, `_clips`, `_blows`, `_fall`, `_paint`): the unfinished grasp at rest, the dragged right foot, the
+graft's cooler side on the left forearm. Its move list `bhi_check`, `_tamp`, `_take`, `_take_2`, `_cast` (loosed from the right
+palm), `_tread` is in `src/data/foeMovesLesser.ts`; the tread's narrow wave throws a grain of grit every fourth frame, not a
+colossus's spray. Severed: the head, the shoulders, the hands at the wrist and the thighs, each on the killing cut. `check.py`
+is clean.
+
+### Tripo
+
+One generation of five. **Built: `s15-ym_bhi-a1-20261218`**, task `01a286f5-c208-732a-ac87-c512bcbc8d4b`, model
+`01a286f7-8509-7dc4-9c74-2e8efb84910f` (`hd`, `v3.5-20261108`, textured), rigged as a biped (task
+`01a286f9-79a8-7ca9-9d7f-73b80cd34717`, model `01a286fc-f535-74d1-ba82-ca3c84ee472c`).
+
+> A y'm-bhi, a dead labourer mechanically reanimated, from Zealia Bishop and H. P. Lovecraft's "The Mound", full body,
+> standing facing straight ahead. One stooped adult labourer with a bald bowed head, dull grey-pink dead skin, heavy
+> shoulders and overlong arms. A ragged dark cloth wraps the waist and upper legs. Unfocused dull eyes with NO glow, slack
+> jaw, broad half-open hands. An old stitched graft seam rings one forearm. Both feet flat and apart, elbows away from the
+> ribs, fingers visible. Grim realistic cosmic horror, not cartoon, not cute. Plain figure without tools, machinery or
+> base.
+
+Negative prompt: `glowing eyes, machinery, metal implants, cyborg, robot parts, tools, weapon, chains, clothing on torso, hair, armour, stone base, pedestal, cartoon, cute, zombie gore`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [ym_bhi_turn_moon.png](ym_bhi_turn_moon.png)
+- [ym_bhi_strike.png](ym_bhi_strike.png) (`bhi_check`, `bhi_take --volumes`)

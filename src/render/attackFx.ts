@@ -102,6 +102,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
     ground.shock(at, radius * 0.5, radius * 2.4, look.ring, whoIs(by), 0.5, 0.9 + radius * 0.2);
   });
   g.events.on('Quaked', ({ at, by }) => {
+    if (isQuiet(g, by)) return; // (a creature that is not a horror knocks its heel in its own few motes: foeFx.ts, 2026-12-18, Phase 15a)
     const { look, el, lit } = style(by);
     const r = (c.body.get(by)?.radius ?? 1) + 1.5;
     burst(fx, el, at, r, look, 0.8, lit);
@@ -232,7 +233,9 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         const p = c.transform.get(e)!.pos;
         const { look, el } = style(w.owner);
         const r = w.r + w.speed * alpha;
-        const n = Math.min(16, 3 + Math.round(r * 0.45)); // round 59: four to a frame left a colossus's front a scatter of specks; it is thrown up along its whole round
+        const quiet = isQuiet(g, w.owner); // a lesser foe's narrow wave (the Y’m-bhi's tread) throws a grain of grit every fourth frame, not a colossus's round (2026-12-18, Phase 15a)
+        if (quiet && tick % 4) continue;
+        const n = quiet ? 1 : Math.min(16, 3 + Math.round(r * 0.45)); // round 59: four to a frame left a colossus's front a scatter of specks; it is thrown up along its whole round
         for (let i = 0; i < n; i++) {
           const a = rand(0, Math.PI * 2);
           const x = p.x + Math.cos(a) * r;

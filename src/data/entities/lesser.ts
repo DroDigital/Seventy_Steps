@@ -88,20 +88,23 @@ export const LESSER = tier('lesser', [
   {
     id: 'serpent_man', name: 'Serpent Man of Valusia', source: 'The Haunter of the Dark', regions: ['kn_yan'], canonLooks: false,
     sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2.2, eyes: 2, body: [0.9, 0.12] }, // a slighter man than a humanoid's 0.4 m: 0.26 (round 56)
-    behavior: { archetype: 'mind_thief', attacks: ['spit', 'bite', 'projectile'] },
+    model: { asset: 'serpent_man' }, // the lean upright serpent-man in its dark hip wrap (docs/creature_models/serpent_man.md, 2026-12-18, Phase 15a)
+    behavior: { archetype: 'mind_thief', attacks: ['valusia_nip', 'valusia_butt', 'valusia_weave', 'valusia_drop', 'valusia_fix'] }, // its own blows (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
     stats: st(200, 32, 26, 3.6, 0.4, 3), drops: { echoes: 120 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { silhouette: 'serpent', body: [0.75, 0.25] } }, // its own serpent body, not the redrawn man's: the hood rises 1.65 m over the coil (round 57)
+    eldritchVariant: { sprite: { silhouette: 'serpent', body: [0.75, 0.25] }, model: { asset: 'serpent_man_eldritch' } }, // its own serpent body, not the redrawn man's: the hood rises 1.65 m over the coil (round 57); its model the hooded coil built in code, the same blows keyed on it (2026-12-18, Phase 15a)
   },
   {
     id: 'kn_yan_dweller', name: "K'n-yan Dweller", source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'teleport', 'combo'] },
+    model: { asset: 'kn_yan_dweller' }, // tall and lean in the blue-black patterned robe and gold fillet, the short sword low in the right hand (docs/creature_models/kn_yan_dweller.md, 2026-12-18, Phase 15a)
+    behavior: { archetype: 'skirmisher', attacks: ['tsathian_draw', 'tsathian_hilt', 'tsathian_measure', 'tsathian_thought', 'tsathian_command'] }, // its own blows, the old teleport a link after the long cut (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
     stats: st(160, 34, 22, 3.6, 0.2, 2), drops: { echoes: 80 }, insightOnSight: 0,
   },
   {
     id: 'ym_bhi', name: "Y'm-bhi", source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 2.1, eyes: 2, body: [0.85, 0.18] }, // 0.38, as it stands drawn (round 56)
-    behavior: { archetype: 'brute', attacks: ['slam', 'grab'] },
+    model: { asset: 'ym_bhi' }, // the stooped dead labourer, bald and grey-pink, a dark rag at its waist and a graft seam round one forearm (docs/creature_models/ym_bhi.md, 2026-12-18, Phase 15a)
+    behavior: { archetype: 'brute', attacks: ['bhi_check', 'bhi_tamp', 'bhi_take', 'bhi_cast', 'bhi_tread'] }, // its own blows (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
     stats: st(240, 46, 24, 2.2, 0.3, 2), drops: { echoes: 70 }, insightOnSight: 0,
   },
   {

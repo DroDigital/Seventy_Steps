@@ -35,9 +35,9 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 /** Still on the shared blows (docs/CREATURE_MODELS.md §10 gives each its own in turn). This list may only shrink: take a creature out as its moveset is written. */
 const SHARED_STILL = [
   'albino_penguin', 'beast_in_the_cave', 'being_of_ib', 'cat_from_saturn', 'child_of_yig', 'dhole',
-  'formless_spawn', 'ghast', 'gnorri', 'gug', 'gyaa_yothn', 'kn_yan_dweller', 'man_of_leng',
-  'moon_beast', 'night_gaunt', 'serpent_man', 'shantak',
-  'star_spawn', 'venusian_man_lizard', 'wamp', 'yekubian', 'ym_bhi', 'zoog',
+  'formless_spawn', 'ghast', 'gnorri', 'gug', 'gyaa_yothn', 'man_of_leng',
+  'moon_beast', 'night_gaunt', 'shantak',
+  'star_spawn', 'venusian_man_lizard', 'wamp', 'yekubian', 'zoog',
 ];
 
 /**
@@ -65,7 +65,7 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'nameless_city_reptile', 'hybrid_mummy', 'gnoph_keh', 'mi_go', 'elder_thing', 'shoggoth', 'yithian', 'flying_polyp', 'being_from_beyond', 'thousand_young']);
+    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'serpent_man', 'kn_yan_dweller', 'ym_bhi', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'nameless_city_reptile', 'hybrid_mummy', 'gnoph_keh', 'mi_go', 'elder_thing', 'shoggoth', 'yithian', 'flying_polyp', 'being_from_beyond', 'thousand_young']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
@@ -148,7 +148,7 @@ describe.each(each)("%s's own moveset", (id) => {
     expect(weight(def.behavior.attacks)).toBeLessThanOrEqual(WEIGHS[id] + 1e-9);
     expect(weight(def.behavior.attacks)).toBeGreaterThan(WEIGHS[id] * 0.9); // (and no lighter than a tenth under it: the same threat, shared out)
     expect(WEIGHS[id], 'never written lighter than its old blows').toBeGreaterThanOrEqual(weight(WAS[id]) - 1e-9);
-    for (const job of WAS[id]) expect(def.behavior.attacks.map(baseOf), `the ${job}'s job is still done`).toContain(DONE_BY[id]?.[job] ?? job);
+    for (const job of WAS[id]) expect(all.map(baseOf), `the ${job}'s job is still done`).toContain(DONE_BY[id]?.[job] ?? job); // (a chain's links too: the Dweller's step after its long cut, 2026-12-18, Phase 15a)
     const moves = toCombatant(def).moves;
     for (const a of all) if (moves[a].sanity) expect(moves[a].sanity!.amount, a).toBeLessThanOrEqual(def.stats.sanityDamage);
     for (const a of all) if (moves[a].sanity) expect(moves[a].hit ?? moves[a].volley, `${a} takes the mind, not the body`).toBeUndefined();

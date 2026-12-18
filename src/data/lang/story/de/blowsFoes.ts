@@ -169,4 +169,26 @@ export const DE_BLOWSFOES: StoryTable = {
     "Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.": "Sein Siphon spannt sich mit scharfem Pfiff und entsendet einen schneidenden Windstoß. Tretet aus der Bahn.",
     "A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.": "Ein eisiges fremdes Pfeifen schwillt aus seinem augenlosen Leib und zehrt an den Nerven. Brecht die Distanz oder stört es.",
   },
+  serpent_man: { // (2026-12-18, Phase 15a)
+    "The jaw tips and nips, short and quick, with a click. Guard the nip.": "Der Kiefer kippt und schnappt, kurz und schnell, mit einem Klicken. Blockt das Schnappen.",
+    "The brow draws back above the spine and drives down. Step out from under the chin.": "Die Stirn weicht über dem Rückgrat zurück und stößt nieder. Tretet unter dem Kinn hervor.",
+    "The neck cuts across from its right, and the jaw snaps back up the other side. Wait for the return, then roll.": "Der Hals schneidet von seiner Rechten herüber, und der Kiefer schnappt auf der anderen Seite zurück. Wartet den Rückschlag ab, dann rollt hindurch.",
+    "A wet hiss, and the jaw opens on a falling bead of venom. Leave the little pool where it lands.": "Ein nasses Zischen, und der Kiefer öffnet sich über einem fallenden Gifttropfen. Meidet die kleine Lache, wo er auftrifft.",
+    "The brow levels and a whine gathers at the eyes before the fang flies straight. Break the line.": "Die Stirn senkt sich waagrecht, ein Winseln sammelt sich in den Augen, dann fliegt der Fangzahn gerade heran. Verlasst die Linie.",
+  },
+  kn_yan_dweller: { // (2026-12-18, Phase 15a)
+    "A short gold line leaves the right hip with a scrape. Guard the point across the waist.": "Eine kurze goldene Linie verlässt mit einem Schaben die rechte Hüfte. Blockt die Spitze quer vor der Hüfte.",
+    "Both sleeves rise and the hilt comes down in the right hand. Sidestep it, then strike.": "Beide Ärmel heben sich, und das Heft fährt in der rechten Hand nieder. Tretet seitlich aus, dann schlagt zu.",
+    "The point tests your left shoulder with a glint. Hold for the reverse, then the long cut. Roll to the empty hand.": "Die Spitze prüft mit einem Glanz eure linke Schulter. Wartet auf den Rückweg, dann den langen Schnitt. Rollt zur leeren Hand.",
+    "It turns edge-on with a hollow chime and is gone, all but an outline. Find where it stands again before you close.": "Es dreht sich mit hohlem Klingen schmal zur Seite und ist fort, bis auf einen Umriss. Findet, wo es wieder steht, ehe ihr herangeht.",
+    "Its hand points from its eyes to its brow; a rising chord, and the thought flies straight. Move across it.": "Seine Hand zeigt von den Augen zur Stirn; ein steigender Akkord, und der Gedanke fliegt gerade heran. Bewegt euch quer dazu.",
+    "The hand returns to the eyes and holds, and a falling call presses on the mind. Withdraw out of its sight.": "Die Hand kehrt zu den Augen zurück und verharrt, und ein fallender Ruf drückt auf den Geist. Zieht euch aus seinem Blick zurück.",
+  },
+  ym_bhi: { // (2026-12-18, Phase 15a)
+    "Its left arm bars the way with a scrape. Block it low.": "Sein linker Arm versperrt mit einem Schaben den Weg. Blockt tief.",
+    "Both fists stack and tamp the ground before it. Leave the patch in front of it.": "Beide Fäuste legen sich übereinander und stampfen den Boden vor ihm fest. Verlasst den Fleck vor ihm.",
+    "The fingers open round an empty ring, joints cracking; no guard holds them. Dodge, then move before the other pounds.": "Die Finger öffnen sich um einen leeren Ring, die Gelenke knacken; kein Block hält sie. Weicht aus, dann bewegt euch, ehe die andere schlägt.",
+    "Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.": "Seine Hand schöpft mit einem Schaben ein Stück Pflaster auf und wirft es flach. Tretet beiseite.",
+    "A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.": "Ein Fuß hängt über einem bleichen Kreis, dann klopft die Ferse, und eine schmale Welle läuft durch den Boden. Rollt hindurch.",
+  },
 };

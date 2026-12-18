@@ -26,6 +26,9 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   elder_thing: ['tentacle_burst', 'sweep', 'projectile'], // (2026-12-16, Phase 13a)
   shoggoth: ['tentacle_burst', 'grab', 'slam', 'aoe_ring'], // (2026-12-17, Phase 13b)
   yithian: ['projectile', 'beam', 'sweep'], // (2026-12-17, Phase 14a)
+  serpent_man: ['spit', 'bite', 'projectile'], // (2026-12-18, Phase 15a)
+  kn_yan_dweller: ['sweep', 'teleport', 'combo'], // (2026-12-18, Phase 15a)
+  ym_bhi: ['slam', 'grab'], // (2026-12-18, Phase 15a)
   flying_polyp: ['wind_push', 'grab', 'tentacle_burst'], // (2026-12-17, Phase 14b)
 };
 
@@ -56,6 +59,9 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   elder_thing: 4.1, // its burst, sweep and bolt had 3.1 (2026-12-16, Phase 13a: its sheet; the gliding two-beat and piping cry are new jobs, cooldown [70, 120] kept)
   shoggoth: 5.5, // as its tentacle_burst, grab, slam and aoe_ring (1.2 + 1.5 + 1.4 + 1.4 = 5.5; 2026-12-17, Phase 13b)
   yithian: 4.1, // its bolt, beam and sweep had 3.3 (2026-12-17, Phase 14a: its sheet; twin pincer sweeps, scissor clamp, arc and 3-eyed probe)
+  serpent_man: 2.5, // its spit, bite and bolt had 2.5 (2026-12-18, Phase 15a: its sheet; the brow's butt and the neck's weave are new jobs, at the same power)
+  kn_yan_dweller: 4.1, // its sweep, step and chain of three had 4.1 (2026-12-18, Phase 15a: its sheet; the step is a link after the long cut, the thought and the command new jobs)
+  ym_bhi: 3, // its slam and grab had 3 (2026-12-18, Phase 15a: its sheet; the bar, the throw and the tread are new jobs, at the same power)
   flying_polyp: 3.7, // its wind_push, grab and tentacle_burst had 3.0 (2026-12-17, Phase 14b: its sheet; 5 circular toe-pad stomp, slicing squall and whistling cry)
 };
 

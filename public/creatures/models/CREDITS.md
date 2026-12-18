@@ -173,3 +173,14 @@ Universal License"; no credit is required). The author's painted frames (public/
   1.04 / 1.04 / 0.74` digit ratio), 60 weathered ivory fangs, and 20 twin parallel darting rigid `SCALES` tentacles, hinged sphinx `jaw`,
   4-bone lion tail, and grounded hindlegs on a 65-bone skeleton with smooth unlit sunken eye/mouth shading and zero eye glow
   (`MODEL_EYES.colossus_pyramids = null`), decimated, painted, animated, and hurt-baked in this repository (docs/creature_models/colossus_pyramids.md).
+- `serpent_man.s7m` (Phase 15a, 2026-12-18): lean upright serpent-man generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a28700-bff9-76b3-a53d-fd879b15985e, gen `a4`) and rigged by Tripo as a biped (task
+  01a28703-11f0-7acb-bc07-214fc7ab338b); jaw, clips, blows, paint and hurt bake in this repository (docs/creature_models/serpent_man.md).
+- `serpent_man_eldritch.s7m` (Phase 15a, 2026-12-18): the hooded coil, built wholly in code in this repository (no generation;
+  docs/creature_models/serpent_man.md).
+- `kn_yan_dweller.s7m` (Phase 15a, 2026-12-18): robed K'n-yan dweller generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a286f5-beda-70d3-bd36-f3f5b2cda77a) and rigged by Tripo as a biped (task 01a286f9-75be-772a-b778-42b09c6820ae);
+  the robe's cloth, the short sword, clips, blows, paint and hurt bake in this repository (docs/creature_models/kn_yan_dweller.md).
+- `ym_bhi.s7m` (Phase 15a, 2026-12-18): stooped dead labourer generated with Tripo AI on the author's account from its sheet's prompt
+  (text to model, task 01a286f5-c208-732a-ac87-c512bcbc8d4b) and rigged by Tripo as a biped (task 01a286f9-79a8-7ca9-9d7f-73b80cd34717);
+  jaw, clips, blows, paint and hurt bake in this repository (docs/creature_models/ym_bhi.md).

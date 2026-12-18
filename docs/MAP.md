@@ -311,3 +311,11 @@ New work adds its line here, not to CLAUDE.md.
   §§39–49, the seven standard movesets, the four boss tables and the paired Black Ziggurat measurements.
   `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi,gyaa_yothn,beast_in_the_cave,child_of_yig,formless_spawn}.md`
   cover the standard bodies. `docs/creature_models/{yig,tsathoggua,nug,yeb}.md` cover the horrors.
+- 2026-12-18, K’n-yan, part 1 (Phase 15a; `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi}.md`):
+  `tools/creatures/creatures/serpent_man*.py` (Tripo HD gen `a4` rigged biped, 29 bones; `_clips`, `_blows`, `_afar` the drop and the
+  fixing stare, `_fall`, `_paint`), `serpent_man_eldritch*.py` (the eldritch variant's own asset by §13, built in code: two-loop coil,
+  reared trunk, ribbed hood, 25 bones), `kn_yan_dweller*.py` (Tripo HD rigged biped, 46 bones, drape robe, `_sword` the short sword
+  as its own part, `_thought` the pointing and the command), `ym_bhi*.py` (Tripo HD rigged biped, 29 bones); their own blows
+  `valusia_*`, `tsathian_*`, `bhi_*` in `data/foeMovesLesser.ts`, their looks in `data/foeBlows.ts`, the `lozenge` and `paving` shot
+  forms (`data/shotForms.ts`, `render/shotShapes*.ts`); baked hurt shapes
+  `src/data/hurt/shapes/{serpent_man,serpent_man_eldritch,kn_yan_dweller,ym_bhi}.ts`; `MODEL_TONE_SHARE` for both serpent forms.

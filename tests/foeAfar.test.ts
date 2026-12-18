@@ -47,6 +47,9 @@ const OLD: Readonly<Record<string, readonly AttackId[]>> = {
   elder_thing: ['tentacle_burst', 'sweep', 'projectile'], // (2026-12-16, Phase 13a)
   shoggoth: ['tentacle_burst', 'grab', 'slam', 'aoe_ring'], // (2026-12-17, Phase 13b)
   yithian: ['projectile', 'beam', 'sweep'], // (2026-12-17, Phase 14a)
+  serpent_man: ['spit', 'bite', 'projectile'], // (2026-12-18, Phase 15a)
+  kn_yan_dweller: ['sweep', 'teleport', 'combo'], // (2026-12-18, Phase 15a)
+  ym_bhi: ['slam', 'grab'], // (2026-12-18, Phase 15a)
   flying_polyp: ['wind_push', 'grab', 'tentacle_burst'], // (2026-12-17, Phase 14b)
 };
 /** Those that hunt in packs, measured in packs; the rest alone. */

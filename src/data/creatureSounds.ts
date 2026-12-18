@@ -91,7 +91,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75,
     { mummy_snap: 'snap', mummy_slam: 'boom', mummy_grab: 'flesh', mummy_swipe: 'swipe', mummy_swipe_2: 'smack', mummy_urn: 'splat', mummy_groan: 'groan' },
     { mummy_urn: 'rattle', mummy_groan: 'gurgle' }),
-  kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9),
+  // (2026-12-18, Phase 15a, its own blows: the scrape of the draw, the hilt's clang, the swish of the measuring point, the long cut's chop, the
+  // hollow vanishing, the thought's whisper and the choral command; the thought rises on a bell, the command falls in a chant)
+  kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9,
+    { tsathian_draw: 'slash', tsathian_hilt: 'clang', tsathian_measure: 'swingLight', tsathian_measure_2: 'chop', tsathian_fade: 'ghost', tsathian_thought: 'whisper', tsathian_command: 'choral' },
+    { tsathian_thought: 'bell', tsathian_command: 'chant' }),
   // Things of the dark and the burrow
   // (2026-12-02, its own blows: the jaws' snap, the claws' rip, the three of its worrying, a snarl as it bounds, the grunt of the throw and
   // the glibber itself; the bone is heard dug out of the ground, and the cry begins with a meep, before either is seen)
@@ -119,7 +123,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95,
     { gnoph_gore: 'snap', gnoph_sweep: 'swipe', gnoph_maul: 'rip', gnoph_maul_2: 'slash', gnoph_maul_3: 'crunch', gnoph_rush: 'thud', gnoph_ice: 'grunt', gnoph_howl: 'howl' },
     { gnoph_ice: 'rattle', gnoph_howl: 'growl' }),
-  ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8),
+  // (2026-12-18, Phase 15a, its own blows: the arm's scrape, the tamping boom, the joints' crack as it takes hold, the flat slap after, the grunt
+  // of the throw and the heel's thud; the paving scrapes as it is scooped, the tread rumbles before the knock)
+  ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8,
+    { bhi_check: 'swipe', bhi_tamp: 'boom', bhi_take: 'crunch', bhi_take_2: 'smack', bhi_cast: 'grunt', bhi_tread: 'thud' },
+    { bhi_cast: 'stepStone', bhi_tread: 'rumble' }),
   gyaa_yothn: s('beast', 'bellow', 'roar', 'dieBig', 0.6, 0.7),
   // (2026-12-17, Phase 14a, its own blows: the low jaw snap, tail whip, corridor rush, 3-beat human-hand rend, sandstone sling and rushing
   // desert hiss; the sandstone scrapes on floor grit first, the hiss begins in a dry reptilian rattle)
@@ -127,7 +135,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { nameless_snap: 'snap', nameless_tail: 'whip', nameless_rush: 'thud', nameless_rend: 'rip', nameless_rend_2: 'slash', nameless_rend_3: 'crunch', nameless_shard: 'grunt', nameless_hiss: 'hiss' },
     { nameless_shard: 'stepDirt', nameless_hiss: 'rattle' }),
   venusian_man_lizard: s('hiss', 'rattle', 'frog', 'dieMid', 0.85, 0.95, { projectile: 'spit' }),
-  serpent_man: s('rattle', 'hiss', 'hiss', 'dieBreath', 0.9, 1, { bite: 'snap', spit: 'spit' }),
+  // (2026-12-18, Phase 15a, its own blows: the nip's snap, the brow's thud, the scale rasp of the weave and the teeth's click on its return, the
+  // spat venom and the whispered fang; the venom is warned by a wet hiss, the fang by a gathering whine)
+  serpent_man: s('rattle', 'hiss', 'hiss', 'dieBreath', 0.9, 1,
+    { valusia_nip: 'snap', valusia_butt: 'thud', valusia_weave: 'swipe', valusia_weave_2: 'click', valusia_drop: 'spit', valusia_fix: 'whisper' },
+    { valusia_drop: 'hiss', valusia_fix: 'buzz' }),
   child_of_yig: s('rattle', 'hiss', 'squeal', 'dieSlime', 1.1, 1.3),
   albino_penguin: s('penguin', 'raven', 'squeal', 'dieMid', 0.9, 1.1),
   // The dream's beasts

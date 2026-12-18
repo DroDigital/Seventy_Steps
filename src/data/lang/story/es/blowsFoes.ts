@@ -169,4 +169,26 @@ export const ES_BLOWSFOES: StoryTable = {
     "Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.": "Su sifón se estrecha con un silbido agudo y lanza un corte de viento. Salid de su línea al sonar.",
     "A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.": "Un silbido helado y ajeno brota de su saco sin ojos, crispando el ánimo. Alejaos o interrumpidlo.",
   },
+  serpent_man: { // (2026-12-18, Phase 15a)
+    "The jaw tips and nips, short and quick, with a click. Guard the nip.": "La mandíbula se ladea y muerde, corta y rápida, con un chasquido. Bloquea el mordisco.",
+    "The brow draws back above the spine and drives down. Step out from under the chin.": "La frente se echa atrás sobre el espinazo y baja de golpe. Sal de debajo de la barbilla.",
+    "The neck cuts across from its right, and the jaw snaps back up the other side. Wait for the return, then roll.": "El cuello corta de su derecha a su izquierda, y la mandíbula vuelve a chasquear por el otro lado. Espera la vuelta, y luego rueda a través.",
+    "A wet hiss, and the jaw opens on a falling bead of venom. Leave the little pool where it lands.": "Un siseo húmedo, y la mandíbula se abre sobre una gota de veneno que cae. Deja el charquito donde cae.",
+    "The brow levels and a whine gathers at the eyes before the fang flies straight. Break the line.": "La frente se nivela y un gemido se junta en los ojos antes de que el colmillo vuele recto. Rompe la línea.",
+  },
+  kn_yan_dweller: { // (2026-12-18, Phase 15a)
+    "A short gold line leaves the right hip with a scrape. Guard the point across the waist.": "Una corta línea de oro sale de la cadera derecha con un roce. Bloquea la punta a la altura de la cintura.",
+    "Both sleeves rise and the hilt comes down in the right hand. Sidestep it, then strike.": "Ambas mangas se alzan y la empuñadura baja en la mano derecha. Hazte a un lado, y luego golpea.",
+    "The point tests your left shoulder with a glint. Hold for the reverse, then the long cut. Roll to the empty hand.": "La punta tantea tu hombro izquierdo con un brillo. Espera el revés, luego el corte largo. Rueda hacia la mano vacía.",
+    "It turns edge-on with a hollow chime and is gone, all but an outline. Find where it stands again before you close.": "Se pone de canto con un tañido hueco y desaparece, salvo un contorno. Busca dónde vuelve a estar antes de acercarte.",
+    "Its hand points from its eyes to its brow; a rising chord, and the thought flies straight. Move across it.": "Su mano señala de sus ojos a su frente; un acorde que sube, y el pensamiento vuela recto. Muévete de través.",
+    "The hand returns to the eyes and holds, and a falling call presses on the mind. Withdraw out of its sight.": "La mano vuelve a los ojos y se detiene, y una llamada descendente oprime la mente. Retírate de su vista.",
+  },
+  ym_bhi: { // (2026-12-18, Phase 15a)
+    "Its left arm bars the way with a scrape. Block it low.": "Su brazo izquierdo cierra el paso con un roce. Bloquea bajo.",
+    "Both fists stack and tamp the ground before it. Leave the patch in front of it.": "Ambos puños se apilan y apisonan el suelo ante él. Deja la franja de delante.",
+    "The fingers open round an empty ring, joints cracking; no guard holds them. Dodge, then move before the other pounds.": "Los dedos se abren en torno a un anillo vacío, crujiendo; ningún bloqueo los detiene. Esquiva, y muévete antes de que la otra golpee.",
+    "Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.": "Su mano recoge un trozo del pavimento con un roce y lo arroja plano. Hazte a un lado.",
+    "A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.": "Un pie queda suspendido sobre un círculo pálido, luego golpea el talón y una onda estrecha recorre el suelo. Rueda a través.",
+  },
 };
