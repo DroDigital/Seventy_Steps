@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { SIM } from '../src/data/tuning';
-import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
+import { armedMoves, WEAPON_IDS, type WeaponId } from '../src/data/weapons';
 import { createActorViews } from '../src/render/actorViews';
 import type { FigureSkin } from '../src/render/figureSkin';
 import { buildFigure, type Figure } from '../src/render/figures';
-import { createPoseBlend, POSE_BLEND, type PoseBlend } from '../src/render/poseBlend';
+import { createPoseBlend, poseJoints, POSE_BLEND, type PoseBlend } from '../src/render/poseBlend';
 import { pose, type PoseInput } from '../src/render/poses';
 import { STILL } from './figureSkinPoses';
 import { place, scriptedGame } from './helpers';
@@ -16,7 +16,133 @@ function draw(f: Figure, blend: PoseBlend, p: PoseInput) {
   blend.apply(p.time);
 }
 
+function playerView(weapon: WeaponId = 'cane') {
+  const { g, player } = scriptedGame();
+  for (const id of g.ecs.c.model.keys()) if (id !== player) g.ecs.c.model.delete(id);
+  place(g, player, 0, 0, 0);
+  const a = g.ecs.c.actor.get(player)!, tr = g.ecs.c.transform.get(player)!;
+  g.player.weapon = weapon;
+  a.moves = armedMoves(weapon);
+  const scene = new THREE.Scene();
+  const views = createActorViews(scene, g);
+  return { g, a, tr, scene, views };
+}
+
 describe('investigator transitions', () => {
+  it('blocks with the intact cane even when a strike or parry has just drawn its blade', () => {
+    const { a, scene, views } = playerView();
+    let time = 0;
+    const check = (move: string | null, guard: boolean, drawn: boolean) => {
+      a.move = move;
+      a.guard = guard;
+      views.update(0, time += 1 / SIM.hz);
+      expect(scene.getObjectByName('arm:cane')!.visible).toBe(!drawn);
+      expect(scene.getObjectByName('arm:cane_drawn')!.visible).toBe(drawn);
+    };
+    check(null, true, false);
+    for (const move of ['light1', 'parry']) {
+      check(move, false, true);
+      check(null, false, true); // the normal post-strike hold
+      check(null, true, false);
+      check(null, false, false); // lowering guard must not bring the blade back
+    }
+  });
+
+  it.each([30, 60, 144])('settles into the live idle before a roll ends at %i Hz', (hz) => {
+    const f = buildFigure('player'), target = buildFigure('player');
+    const wrist = new THREE.Vector3(), last = new THREE.Vector3();
+    for (const weapon of WEAPON_IDS) for (const rollYaw of [0, -Math.PI / 2, Math.PI]) {
+      const def = armedMoves(weapon).roll;
+      const end = def.frames - 1;
+      const previous = new THREE.Quaternion();
+      // Even at rest the view has measured the roll's displacement as speed.
+      for (let i = Math.floor((end - 37) * hz / SIM.hz); i >= 0; i--) {
+        const frame = end - i * SIM.hz / hz;
+        const time = 3.2 + frame / SIM.hz;
+        pose(f, { ...STILL, weapon, move: 'roll', def, frame, time, rollYaw, speed: 0.2 });
+        f.handR.getWorldPosition(wrist);
+        if (frame >= 40) {
+          expect(previous.angleTo(f.body.quaternion) * hz).toBeLessThan(19);
+          if (!rollYaw) expect(wrist.distanceTo(last) * hz, weapon).toBeLessThan(1.8);
+        }
+        previous.copy(f.body.quaternion);
+        last.copy(wrist);
+      }
+      pose(target, { ...STILL, weapon, time: 3.2 + end / SIM.hz });
+      const rest = poseJoints(target);
+      poseJoints(f).forEach((j, i) => expect(j.quaternion.angleTo(rest[i].quaternion), weapon).toBeLessThan(1e-6));
+      expect(f.body.position.distanceTo(target.body.position)).toBeLessThan(1e-6);
+    }
+  });
+
+  it('finishes turning back to the lock target when walking out of the landing early', () => {
+    const { a, tr, scene, views } = playerView();
+    const def = a.moves.roll;
+    a.move = 'roll';
+    a.dir.z = -1;
+    let time = 0;
+    for (let i = 0; i < def.release!; i++) {
+      a.frame = i;
+      tr.pos.z = -def.motion!.distance / def.motion!.window[1];
+      views.update(0, time += 1 / SIM.hz);
+    }
+    const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
+    const body = skin.bones[skin.names.indexOf('body')];
+    const last = body.quaternion.clone();
+    const upright = new THREE.Quaternion();
+    expect(last.angleTo(upright)).toBeGreaterThan(2.8);
+    a.move = null;
+    for (let i = 0; i < 20; i++) {
+      tr.pos.z = i < 4 ? -4.2 / SIM.hz : 0;
+      views.update(0, time += 1 / SIM.hz);
+      expect(last.angleTo(body.quaternion)).toBeLessThan(0.35);
+      last.copy(body.quaternion);
+    }
+    expect(last.angleTo(upright)).toBeLessThan(0.06);
+  });
+
+  it('settles the last running step without snapping the elbows and knees through the walking pose', () => {
+    const { tr, scene, views } = playerView();
+    let time = 0;
+    tr.pos.z = 4.2 / SIM.hz;
+    for (let i = 0; i < 45; i++) views.update(0, time += 1 / SIM.hz);
+    const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
+    const keys = ['elbowL', 'elbowR', 'kneeL', 'kneeR'] as const;
+    const joints = keys.map(key => skin.bones[skin.names.indexOf(key)]);
+    const last = joints.map(j => j.quaternion.clone());
+    tr.pos.z = 0;
+    for (let i = 0; i < Math.ceil(POSE_BLEND.settle * SIM.hz); i++) {
+      views.update(0, time += 1 / SIM.hz);
+      joints.forEach((j, k) => {
+        expect(last[k].angleTo(j.quaternion), keys[k]).toBeLessThan(0.23);
+        last[k].copy(j.quaternion);
+      });
+    }
+    const target = buildFigure('player');
+    pose(target, { ...STILL, time });
+    keys.forEach((key, i) => expect(last[i].angleTo(target[key].quaternion)).toBeLessThan(1e-6));
+  });
+
+  it('discards an unfinished stride when a cutscene takes over during a stop', () => {
+    const { g, tr, scene, views } = playerView();
+    let time = 0;
+    tr.pos.z = 4.2 / SIM.hz;
+    for (let i = 0; i < 45; i++) views.update(0, time += 1 / SIM.hz);
+    tr.pos.z = 0;
+    views.update(0, time += 1 / SIM.hz);
+    const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
+    const knee = skin.bones[skin.names.indexOf('kneeR')];
+    const target = buildFigure('player');
+    pose(target, { ...STILL, time });
+    expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeGreaterThan(0.01);
+    for (const active of [true, false]) {
+      g.cutscene = active;
+      views.update(0, time += 1 / SIM.hz);
+      pose(target, { ...STILL, time });
+      expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeLessThan(1e-6);
+    }
+  });
+
   it('carries a raised guard straight into each parry and arrives on the first active frame', () => {
     const f = buildFigure('player'), target = buildFigure('player');
     for (const weapon of WEAPON_IDS) for (const hz of [30, 60, 144]) {
@@ -44,14 +170,7 @@ describe('investigator transitions', () => {
   });
 
   it('retains the running and turning pose on entry but clears it by contact in the game view', () => {
-    const { g, player } = scriptedGame();
-    for (const id of g.ecs.c.model.keys()) if (id !== player) g.ecs.c.model.delete(id);
-    place(g, player, 0, 0, 0);
-    const a = g.ecs.c.actor.get(player)!, tr = g.ecs.c.transform.get(player)!;
-    g.player.weapon = 'razor';
-    a.moves = armedMoves('razor');
-    const scene = new THREE.Scene();
-    const views = createActorViews(scene, g);
+    const { a, tr, scene, views } = playerView('razor');
     const target = buildFigure('player');
     let time = 0;
     for (const move of ['parry', 'light1', 'shoot']) {

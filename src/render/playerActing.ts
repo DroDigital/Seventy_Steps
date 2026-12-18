@@ -128,25 +128,24 @@ export function balance(f: Figure, p: PlayerInput, occupied: boolean) {
   const t = p.time;
   const look = glance(t);
   const breath = Math.sin(breathe(t));
-  // Lead with the loaded shoulder and let it hang lower. The free forearm
-  // folds in front of the hip, lifting a little as he turns to listen.
+  // The weapon shoulder hangs slightly lower. Leave the elbows soft,
+  // with the free hand just in front of the lantern at his hip.
   const shift = Math.sin(breathe(t) / 3);
-  const attention = Math.abs(glance(t - 0.18));
-  const leadShoulder = still * (0.13 + 0.039 * shift + 0.045 * glance(t - 0.18));
+  const leadShoulder = still * (0.055 + 0.029 * shift + 0.036 * glance(t - 0.18));
   f.torso.rotateY(leadShoulder);
-  f.torso.rotateX(0.04 * still);
-  f.torso.rotateZ(still * (0.04 + 0.023 * shift));
+  f.torso.rotateX(0.026 * still);
+  f.torso.rotateZ(still * (0.028 + 0.017 * shift));
   f.head.rotateY(0.18 * look * still - leadShoulder * 0.86);
-  f.head.rotateZ(still * (0.024 * look + 0.013 * breath - 0.03));
-  f.armR.rotateX(still * (0.094 - 0.028 * shift));
-  f.armR.rotateZ(-0.047 * still);
-  f.elbowR.rotateX(still * (-0.157 + 0.04 * breath));
-  f.handR.rotateY(-0.15 * still);
-  f.armL.rotateZ(still * (0.06 + 0.024 * breath));
-  f.armL.rotateY(-0.45 * still);
-  f.armL.rotateX(0.075 * still);
-  f.elbowL.rotateX(-still * (0.39 + 0.19 * attention + 0.062 * Math.sin(breathe(t) - 0.35)));
-  f.handL.rotateZ(still * (0.045 * look - 0.042 * breath - 0.14));
+  f.head.rotateZ(still * (0.024 * look + 0.013 * breath - 0.022));
+  f.armR.rotateX(still * (0.05 - 0.024 * shift));
+  f.armR.rotateZ(-0.032 * still);
+  f.elbowR.rotateX(still * (-0.075 + 0.015 * breath));
+  f.handR.rotateY(-0.09 * still);
+  f.armL.rotateZ(still * (-0.052 + 0.008 * shift));
+  f.armL.rotateY(-0.17 * still);
+  f.armL.rotateX(still * (-0.057 + 0.01 * shift));
+  f.elbowL.rotateX(still * (0.014 + 0.014 * breath));
+  f.handL.rotateZ(still * (0.025 * look - 0.024 * breath - 0.085));
 }
 
 const past = newPose(), next = newPose();

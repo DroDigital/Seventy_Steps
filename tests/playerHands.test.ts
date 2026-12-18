@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PLAYER_GRIP_ALONG } from '../src/data/player/playerIndex';
+import { SIM } from '../src/data/tuning';
 import { armedMoves } from '../src/data/weapons';
 import { bonesNow } from '../src/render/figureBones';
 import { MOST_TURN } from '../src/render/figureJoints';
@@ -9,6 +10,7 @@ import { loadFigureModels } from '../src/render/figureModels';
 import { skinPoint } from '../src/render/figureSkinMath';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { playerClip } from '../src/render/playerClips';
+import { createPoseBlend, POSE_BLEND } from '../src/render/poseBlend';
 import { pose } from '../src/render/poses';
 import { STILL } from './figureSkinPoses';
 
@@ -97,6 +99,39 @@ describe('investigator gloves', () => {
       last.copy(sleeve.quaternion);
     }
     expect(worst).toBeLessThan(0.16);
+  });
+
+  it.each([30, 60, 144])('unwinds the cuff when a ram interrupts the helm at %i Hz', (hz) => {
+    const f = buildFigure('player');
+    const sleeve = bone(f, 'forearmRollR');
+    const last = new THREE.Quaternion();
+    const def = moves.helm;
+    const end = Math.ceil(POSE_BLEND.seconds * hz) + 1;
+    // The ram can interrupt on either side of the wrist's half-turn.
+    // The raised rapier also tests unwinding into a large positive twist.
+    const exits = [[32, 'cane', false], [80, 'cane', false], [190, 'cane', false], [496, 'rapier', true]] as const;
+    for (const [exit, weapon, guard] of exits) {
+      const target = { ...STILL, weapon, guard };
+      const blend = createPoseBlend(f);
+      for (let i = -1; i <= end; i++) {
+        const time = exit / SIM.hz + i / hz;
+        const p = i <= 0 ? { ...STILL, move: 'helm', weapon, def, frame: time * SIM.hz, time } : { ...target, time };
+        // The hull can coast for a few frames after the ram.
+        blend.watch(p.move, p.guard, time, p.frame, weapon, p.def, i / hz > 0.045);
+        pose(f, p);
+        blend.apply(time);
+        f.skin!.grip!();
+        if (i > 0) {
+          expect(last.angleTo(sleeve.quaternion) * hz, 'exit ' + exit + ', step ' + i).toBeLessThan(36);
+          // The cuff and wrist share a seam. They must unwind on the same side.
+          expect(sleeve.quaternion.angleTo(f.handR.quaternion)).toBeLessThan(MOST_TURN);
+        }
+        last.copy(sleeve.quaternion);
+      }
+      pose(f, { ...target, time: exit / SIM.hz + end / hz });
+      f.skin!.grip!();
+      expect(last.angleTo(sleeve.quaternion)).toBeLessThan(1e-6);
+    }
   });
 
   it('relaxes the free hand with the stride independently for each player, even on redraw', () => {

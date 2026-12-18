@@ -56,8 +56,10 @@ export function investigator(): Figure {
     }
     const mesh = part(f, holder, partGeometry([p.id]), p.tex, p.glow);
     mesh.visible = false;
-    if (kind === 'arm') f.arms[name] = mesh;
-    else if (kind === 'prop') f.props[name] = mesh;
+    if (kind === 'arm') {
+      mesh.name = p.group;
+      f.arms[name] = mesh;
+    } else if (kind === 'prop') f.props[name] = mesh;
     else if (kind === 'gun') f.gun = mesh;
     else if (kind === 'holstered') (f.holstered = mesh).visible = true;
     else if (kind === 'flash') {

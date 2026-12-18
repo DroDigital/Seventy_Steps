@@ -25,6 +25,7 @@ export interface FigureSkin {
   fitted?: boolean;
   grip?: () => void;
   hands?: HandPoses;
+  helmTwist?: number; // unwrapped right wrist twist while leaving the wheel
   breathing?: number; // effort at the collar and spine
   gaze?: THREE.Vector2;
   blink?: number; // fitted investigator, 0 open to 1 shut

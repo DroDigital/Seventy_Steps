@@ -28,6 +28,20 @@ const walk = (f: Figure, speed: number, cycle: number, x = 0, z = 1) => {
 };
 
 describe('investigator locomotion', () => {
+  it('leaves the free arm relaxed and clear of the lantern through breathing and glances', () => {
+    const f = buildFigure('player');
+    const wrist = new THREE.Vector3(), pivot = new THREE.Vector3();
+    for (let i = 0; i <= 160; i++) {
+      pose(f, { ...STILL, time: i / 10 });
+      expect(-f.elbowL.rotation.x).toBeGreaterThan(0.10);
+      expect(-f.elbowL.rotation.x).toBeLessThan(0.27);
+      f.handL.getWorldPosition(wrist);
+      f.lantern!.getWorldPosition(pivot);
+      expect(wrist.z - pivot.z).toBeGreaterThan(0.07);
+      expect(wrist.y - pivot.y).toBeLessThan(0.045);
+    }
+  });
+
   it('keeps a level midstance, a small weight shift and the original cadence', () => {
     const f = buildFigure('player');
     const at = new THREE.Vector3();
