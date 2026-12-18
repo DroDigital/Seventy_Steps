@@ -172,12 +172,18 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 15b is built** (2026-12-18): K’n-yan and N’kai, part 2: `gyaa_yothn` (Tripo HD `a3`, unrigged, our own 22-bone
+  four-legged skeleton, 17 clips, `gyaa_*`), `beast_in_the_cave` (Tripo HD `a2` rigged biped, 29 bones, 17 clips, `cave_*`,
+  `MODEL_TONE_SHARE` 0.2), both at the standard budget; `child_of_yig` (one code-built rattler, 1,200 / 600 / 280 triangles, drawn
+  four times as the swarm, `brood_prick`, `MODEL_TONE_SHARE` 0.24) and `formless_spawn` (the temporary four-lobed surface, code-built
+  soft body, 4,200 / 2,300 / 1,100 triangles, `nkai_*`). `check.py` clean for all four; the Gyaa-yothn and Spawn field notes wait
+  on the author's review of the bodies. 15c–15d wait.
 - **Phase 15a is built** (2026-12-18): K’n-yan, part 1, standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page) each:
   `serpent_man` (Tripo HD `a4` rigged biped, 29 bones, 16 clips, `MODEL_TONE_SHARE` 0.24) and its eldritch variant's own asset
   `serpent_man_eldritch` (built in code: two-loop coil, reared trunk, ribbed hood, 25 bones, 16 clips, `MODEL_TONE_SHARE` 0.22),
   one moveset `valusia_*` keyed on both; `kn_yan_dweller` (Tripo HD rigged biped, 46 bones, 17 clips, drape robe, the short sword
   its own part, `tsathian_*` with the fade a link); `ym_bhi` (Tripo HD rigged biped, 29 bones, 16 clips, `bhi_*`). `check.py`
-  clean for all four; sheets `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi}.md`. 15b–15d wait.
+  clean for all four; sheets `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi}.md`.
 - **[Phase 15 is on paper](CREATURE_REVIEWS.md#phase-15-decisions)** (2026-12-17). K’n-yan and N’kai follow Pnakotus in journey
   order. The eleven sheets cover seven standard enemies, both Serpent Man bodies included, and four horrors. The attack
   tables (§§46–49) include every link, Yig’s summon and a joint review of Nug and Yeb at the Black Ziggurat. Eight decisions

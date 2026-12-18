@@ -4228,7 +4228,12 @@ beats and phase thresholds. Each new standard attack needs its own lesson, as de
 - **Decision**: `"start 15a"`, read as all eight recommendations above adopted as written, built in the four groups of
   recommendation 8. **15a is built**: `serpent_man` (Tripo HD `a4`, rigged biped), `serpent_man_eldritch` (its own asset,
   built in code), `kn_yan_dweller` and `ym_bhi` (Tripo HD `a1`, rigged bipeds), each with its §10 moveset in
-  `src/data/foeMovesLesser.ts`, its lines in four languages, hurt bakes and proof sheets (see each sheet's "Built"). 15b–15d wait.
+  `src/data/foeMovesLesser.ts`, its lines in four languages, hurt bakes and proof sheets (see each sheet's "Built").
+- **15b is built** (`"start 15b"`, 2026-12-18): `gyaa_yothn` (Tripo HD `a3`, our own four-legged skeleton) and
+  `beast_in_the_cave` (Tripo HD `a2`, rigged biped), `child_of_yig` (one code-built rattler for both encounters) and
+  `formless_spawn` (the temporary four-lobed surface), with the seven standard movesets at current power (decided 4) and the
+  second swarm exception. The Gyaa-yothn and Spawn field notes are still the proposals on their sheets, for review now that the
+  bodies are visible (decided 3). 15c–15d wait.
 
 ## Phase 15 sources
 

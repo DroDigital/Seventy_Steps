@@ -191,4 +191,29 @@ export const DE_BLOWSFOES: StoryTable = {
     "Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.": "Seine Hand schöpft mit einem Schaben ein Stück Pflaster auf und wirft es flach. Tretet beiseite.",
     "A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.": "Ein Fuß hängt über einem bleichen Kreis, dann klopft die Ferse, und eine schmale Welle läuft durch den Boden. Rollt hindurch.",
   },
+  gyaa_yothn: { // (2026-12-18, Phase 15b)
+    "The heavy lip curls and a short bark comes before the bite. Guard it.": "Die schwere Lippe kräuselt sich, ein kurzes Bellen kommt vor dem Biss. Blockt ihn.",
+    "Both front pads brace with a grunt and the horned brow comes down. Get off its centre.": "Beide Vorderballen stemmen sich mit einem Grunzen ein, und die gehörnte Stirn fährt nieder. Geht aus seiner Mitte.",
+    "Its chest dips between the pads and the footfalls start to roll. Step across the straight run.": "Seine Brust senkt sich zwischen die Ballen, und die Tritte beginnen zu rollen. Tretet quer aus dem geraden Lauf.",
+    "The left shoulder heaves out with a low scrape. Expect the hind end to swing after it, and roll past the flank.": "Die linke Schulter stemmt sich mit tiefem Schaben heraus. Erwartet, dass das Hinterteil nachschwingt; rollt an der Flanke vorbei.",
+    "Both forepads lift, and a double thump sends a slow wave over the floor. Roll across it.": "Beide Vorderballen heben sich, und ein doppelter Schlag schickt eine langsame Welle über den Boden. Rollt hindurch.",
+    "The jaw drops and the black ridge rises in a broken bellow. Give it room, or strike it quiet.": "Der Kiefer fällt, und der schwarze Kamm hebt sich zu einem brüchigen Brüllen. Haltet Abstand, oder bringt es zum Schweigen.",
+  },
+  beast_in_the_cave: { // (2026-12-18, Phase 15b)
+    "The head tilts sharp to the left and the jaw snaps shut. Guard.": "Der Kopf neigt sich scharf nach links, und der Kiefer schnappt zu. Blockt.",
+    "The left arm opens from the ribs on a breath, to pin you with the elbow; no guard holds it. Slip aside.": "Der linke Arm öffnet sich mit einem Atemzug von den Rippen, um euch mit dem Ellbogen zu pressen; kein Block hält ihn. Weicht aus.",
+    "A flat hand slaps low through the dust, the other brushes back, then the shoulder falls. Roll across the fall.": "Eine flache Hand schlägt tief durch den Staub, die andere streift zurück, dann fällt die Schulter. Rollt quer zum Fall.",
+    "It rises for two steps and lands on both palms with a hollow crack; a thin ring runs out. Roll into it.": "Es richtet sich für zwei Schritte auf und landet mit hohlem Krachen auf beiden Handflächen; ein dünner Ring läuft aus. Rollt hinein.",
+    "A drawn breath, the lips working, then a broken human note. Back away out of the cry.": "Ein tiefer Atemzug, die Lippen arbeiten, dann ein brüchiger menschlicher Ton. Weicht aus dem Schrei zurück.",
+  },
+  child_of_yig: { // (2026-12-18, Phase 15b)
+    "The lead head rises over the knot and the rattle stops, then it darts low. Roll out and strike the knot.": "Der vordere Kopf hebt sich über den Knäuel, die Rassel verstummt, dann schnellt er tief. Rollt hinaus, trefft den Knäuel.",
+  },
+  formless_spawn: { // (2026-12-18, Phase 15b)
+    "One end thins and flicks out with a wet slap. Block on the narrow side.": "Ein Ende wird dünn und schnellt mit nassem Klatschen hervor. Blockt auf der schmalen Seite.",
+    "A lobe curls under with a sucking sound, to fold over you; no guard holds it. Roll out.": "Ein Lappen rollt sich saugend ein, um sich über euch zu falten; kein Block hält ihn. Rollt heraus.",
+    "A crest rolls across in a liquid rush, then the far end swells and falls. Keep moving, then step across.": "Ein Kamm rollt in flüssigem Rauschen vorüber, dann schwillt das ferne Ende und fällt. Bleibt in Bewegung, dann tretet quer.",
+    "A lobe bells upward with a bubbling note and a bead flies high. Leave the pool where it lands.": "Ein Lappen wölbt sich mit blubberndem Ton nach oben, und ein Tropfen fliegt hoch. Verlasst die Lache, wo er landet.",
+    "A lobe narrows toward you with a tearing sound, and a thread of slime flies flat. Sidestep.": "Ein Lappen verengt sich reißend auf euch zu, und ein Schleimfaden fliegt flach. Tretet seitlich aus.",
+  },
 };

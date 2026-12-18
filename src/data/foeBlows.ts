@@ -298,6 +298,33 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     bhi_cast: mine('ym_bhi', 'glint', 'drag', 'dust'), // a chipped piece of paving thrown flat
     bhi_tread: mine('ym_bhi', 'ripple', 'pulse', 'dust', 'sigil'), // the heel's knock, a narrow wave through the floor from a pale circle
   },
+  gyaa_yothn: { // (2026-12-18, Phase 15b)
+    gyaa_nip: mine('gyaa_yothn', 'crescent', 'snap', 'none'), // the lip curling at a small rose crescent
+    gyaa_brow: mine('gyaa_yothn', 'splat', 'settle', 'dust'), // the horned brow's wide downward mark
+    gyaa_bolt: mine('gyaa_yothn', 'dash', 'drag', 'dust'), // the straight run's two tracks
+    gyaa_lean: mine('gyaa_yothn', 'crescent', 'drag', 'none'), // the shoulder's curved streak
+    gyaa_lean_2: mine('gyaa_yothn', 'swirl', 'settle', 'dust'), // the hind end's fan of dust
+    gyaa_stamp: mine('gyaa_yothn', 'ripple', 'pulse', 'dust'), // the double thump's slow wave
+    gyaa_alarm: mine('gyaa_yothn', 'ripple', 'bloom', 'none'), // the bellow's broad ring
+  },
+  beast_in_the_cave: { // (2026-12-18, Phase 15b)
+    cave_chop: mine('beast_in_the_cave', 'jaws', 'snap', 'none'), // the jaw closing through a little ivory notch
+    cave_pin: mine('beast_in_the_cave', 'crescent', 'drag', 'none'), // the elbow's hollow hook
+    cave_stumble: mine('beast_in_the_cave', 'dash', 'drag', 'dust'), // the flat hand's line through the dust
+    cave_stumble_2: mine('beast_in_the_cave', 'crescent', 'snap', 'none'), // the other arm's pale rising arc
+    cave_stumble_3: mine('beast_in_the_cave', 'splat', 'settle', 'dust'), // the falling shoulder's wide fan
+    cave_echo: mine('beast_in_the_cave', 'ripple', 'pulse', 'dust'), // the palms' thin ring of dust
+    cave_voice: mine('beast_in_the_cave', 'ripple', 'flutter', 'none'), // the faltering ring of the cry
+  },
+  child_of_yig: { brood_prick: mine('child_of_yig', 'dash', 'pulse', 'ichor') }, // (2026-12-18, Phase 15b) its one blow is its creature's line: a green tick, pulsing
+  formless_spawn: { // (2026-12-18, Phase 15b)
+    nkai_flick: mine('formless_spawn', 'crescent', 'snap', 'ichor'), // the thinned end's violet crescent
+    nkai_fold: mine('formless_spawn', 'splat', 'bloom', 'ichor'), // the fold's broad hollow mark
+    nkai_crest: mine('formless_spawn', 'lash', 'drag', 'ichor'), // the crest's rising seam
+    nkai_crest_2: mine('formless_spawn', 'splat', 'settle', 'ichor'), // the far end falling in a wide splat
+    nkai_glob: mine('formless_spawn', 'plume', 'bloom', 'ichor'), // the belled lobe's high bead
+    nkai_thread: mine('formless_spawn', 'dash', 'snap', 'ichor'), // the pinched-off thread's flat streak
+  },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight

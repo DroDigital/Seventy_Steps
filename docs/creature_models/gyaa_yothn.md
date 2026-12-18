@@ -1,6 +1,6 @@
 # 42. Gyaa-yothn
 
-[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `gyaa_yothn` · lesser · `brute` · design for review
+[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `gyaa_yothn` · lesser · `brute` · built (Phase 15b)
 
 [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx) gives “great floundering white things, with black
 fur on their backs, a rudimentary horn in the centre of their foreheads”. The gait is “surprisingly even and regular”.
@@ -67,3 +67,37 @@ Draft Tripo prompt for the animal
 > One low, broad, white four-footed beast of burden. A thick black pelt follows the spine over its shoulders.
 > Blunt pale face, flat nose, heavy lips and a single stub of horn midway across the forehead. Massive barrel,
 > short legs, four broad soft pads planted apart. Relaxed stance, mouth slightly parted. No shell, saddle or rider.
+
+## Built (Phase 15b, 2026-12-18)
+
+Built and drawn under `?models` and `?spawn=gyaa_yothn`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page),
+22 bones, 17 clips. The furred load animal (decided 3): the Tripo HD body below, unrigged, with our own four-footed skeleton,
+weights and clips (`gyaa_yothn.py`, `_body`, `_clips`, `_blows`, `_fall`, `_paint`). One small central horn, owned by `brow`;
+the black pelt runs down the spine over the shoulders and back, the face, flanks and legs bare white. Tripo modelled small
+hooves on all three tries; they are painted grey as the soft pads the sheet asks for. It walks in the four-beat of a laden ox
+and hurries in an even rolling pace; it turns all four feet stepping round. Its staggers rock it back onto its haunches; it
+dies on its knees and rolls onto its right side. Severed: the head, the shoulders and the hips, and a lower leg at the knee,
+on the killing cut. The field
+notes proposed above wait for the author's review, now that the body is visible. `check.py` is clean.
+
+### Tripo
+
+Three generations of five. `a1` (model `01a2878b-9590-789e-882e-21166c6851ae`) grew two side horns and hooves; `a2` (model
+`01a28790-f107-7534-9323-80b31c5b95cb`) a trunk and tusks. **Built: `s15-gyaa_yothn-a3-20261218`**, task
+`01a2879f-1983-7e55-92d6-70b1a05a9e84`, model `01a287a1-0643-79af-9b3c-67df7c04d6b8` (`hd`, `v3.5-20261108`, textured).
+
+> A gyaa-yothn, a beast of burden from Zealia Bishop and H. P. Lovecraft's "The Mound", full body, standing four-footed in a
+> neutral relaxed stance, symmetric, facing straight ahead. One low, broad, great floundering white animal shaped like a heavy
+> hornless ox or bison, larger than an ox. Its face is blunt and pale like an ox's: a short broad flat muzzle with wide
+> nostrils, heavy soft hanging lips, small dull eyes, small rounded ears. ONE single short dull stub of horn sits in the exact
+> centre of the forehead; there are no other horns. A thick coarse black pelt runs along the spine over the shoulders and back
+> like a mane; the face, flanks, legs and belly are smooth bare white skin. Massive barrel body, short thick legs ending in
+> four broad round soft padded feet, with no hooves. Grim realistic underground beast, not cartoon. No saddle, harness, rider
+> or base.
+
+Negative prompt: `trunk, elephant, tusks, side horns, two horns, cow horns, antlers, hooves, cloven hooves, claws, wool, sheep, saddle, harness, rider, glowing eyes, stone base, pedestal, cartoon, cute, toy`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [gyaa_yothn_turn_moon.png](gyaa_yothn_turn_moon.png)
+- [gyaa_yothn_strike.png](gyaa_yothn_strike.png) (`gyaa_brow`)

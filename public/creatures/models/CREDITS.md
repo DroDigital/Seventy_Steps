@@ -184,3 +184,14 @@ Universal License"; no credit is required). The author's painted frames (public/
 - `ym_bhi.s7m` (Phase 15a, 2026-12-18): stooped dead labourer generated with Tripo AI on the author's account from its sheet's prompt
   (text to model, task 01a286f5-c208-732a-ac87-c512bcbc8d4b) and rigged by Tripo as a biped (task 01a286f9-79a8-7ca9-9d7f-73b80cd34717);
   jaw, clips, blows, paint and hurt bake in this repository (docs/creature_models/ym_bhi.md).
+- `gyaa_yothn.s7m` (Phase 15b, 2026-12-18): white beast of burden generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a2879f-1983-7e55-92d6-70b1a05a9e84, gen `a3`; not rigged by Tripo: its skeleton is this repository's);
+  skeleton, weights, clips, blows, paint (the black pelt carried down the spine, the pads) and hurt bake in this repository
+  (docs/creature_models/gyaa_yothn.md).
+- `beast_in_the_cave.s7m` (Phase 15b, 2026-12-18): white-haired cave dweller generated with Tripo AI on the author's account from its
+  sheet's prompt (text to model, task 01a28790-f440-712b-ab08-91fef9a870a9, gen `a2`) and rigged by Tripo as a biped (task
+  01a2879f-2be3-79f0-9b83-b519655252cc); jaw, clips, blows, paint and hurt bake in this repository (docs/creature_models/beast_in_the_cave.md).
+- `child_of_yig.s7m` (Phase 15b, 2026-12-18): the young rattler of the swarm, built wholly in code in this repository (no generation;
+  docs/creature_models/child_of_yig.md).
+- `formless_spawn.s7m` (Phase 15b, 2026-12-18): the temporary four-lobed surface, built wholly in code in this repository (no generation;
+  docs/creature_models/formless_spawn.md).

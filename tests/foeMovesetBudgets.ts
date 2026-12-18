@@ -29,6 +29,10 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   serpent_man: ['spit', 'bite', 'projectile'], // (2026-12-18, Phase 15a)
   kn_yan_dweller: ['sweep', 'teleport', 'combo'], // (2026-12-18, Phase 15a)
   ym_bhi: ['slam', 'grab'], // (2026-12-18, Phase 15a)
+  gyaa_yothn: ['charge', 'bite'], // (2026-12-18, Phase 15b)
+  beast_in_the_cave: ['grab', 'bite', 'combo'], // (2026-12-18, Phase 15b)
+  child_of_yig: ['bite'], // (2026-12-18, Phase 15b)
+  formless_spawn: ['tentacle_burst', 'grab', 'spit'], // (2026-12-18, Phase 15b)
   flying_polyp: ['wind_push', 'grab', 'tentacle_burst'], // (2026-12-17, Phase 14b)
 };
 
@@ -62,6 +66,10 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   serpent_man: 2.5, // its spit, bite and bolt had 2.5 (2026-12-18, Phase 15a: its sheet; the brow's butt and the neck's weave are new jobs, at the same power)
   kn_yan_dweller: 4.1, // its sweep, step and chain of three had 4.1 (2026-12-18, Phase 15a: its sheet; the step is a link after the long cut, the thought and the command new jobs)
   ym_bhi: 3, // its slam and grab had 3 (2026-12-18, Phase 15a: its sheet; the bar, the throw and the tread are new jobs, at the same power)
+  gyaa_yothn: 2.4, // its charge and bite had 2.4 (2026-12-18, Phase 15b: its sheet; the brow, the lean, the stamp and the alarm are new jobs, at the same power)
+  beast_in_the_cave: 5.4, // its grab, bite and chain of three had 5.4 (2026-12-18, Phase 15b: its sheet; the palms' ring and the cry are new jobs, at the same power)
+  child_of_yig: 0.9, // as its bite (2026-12-18, Phase 15b: the second swarm)
+  formless_spawn: 3.3, // its burst, grab and spit had 3.3 (2026-12-18, Phase 15b: its sheet; the crest and the thread are new jobs, at the same power)
   flying_polyp: 3.7, // its wind_push, grab and tentacle_burst had 3.0 (2026-12-17, Phase 14b: its sheet; 5 circular toe-pad stomp, slicing squall and whistling cry)
 };
 

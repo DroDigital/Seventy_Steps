@@ -253,4 +253,38 @@ export const LESSER_FOE_MOVES = {
     bhi_cast: own('projectile', { windup: 51, active: 1, recovery: 46, power: 0.35, poise: 0.3, range: [2, 9], bolts: { speed: 9, radius: 0.33 }, by: 'handR', from: 'palmR' }, 'Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.'),
     bhi_tread: own('quake', { windup: 55, active: 1, recovery: 49, power: 0.3, poise: 0.4, range: [2, 9], wave: { speed: 6.5, width: 0.45, reach: 9 }, by: 'footL' }, 'A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.'),
   },
+  // The Gyaa-yothn ("The Mound": "great floundering white things, with black fur on their backs, a rudimentary horn in the centre of their
+  // foreheads", and the loaded beast that bolted home to Tsath; docs/creature_models/gyaa_yothn.md, decided 2026-12-18, Phase 15b). A beast
+  // of burden in panic: the heavy lips nip (`gyaa_nip`), the horned brow comes down (`gyaa_brow`), it bolts in a straight run (`gyaa_bolt`),
+  // the shoulder heaves and the hind end swings after it (`gyaa_lean`..`_2`); from afar both forepads stamp a slow wave (`gyaa_stamp`) and it
+  // bellows the alarm (`gyaa_alarm`).
+  gyaa_yothn: {
+    gyaa_nip: own('bite', { windup: 20, active: 4, recovery: 24, power: 0.35, poise: 0.3, range: [0, 2], reach: 1.18, radius: 0.34, height: 0.48, arc: [18, -6], lunge: 0.25, by: 'jaw' }, 'The heavy lip curls and a short bark comes before the bite. Guard it.'),
+    gyaa_brow: own('slam', { windup: 38, active: 6, recovery: 37, power: 0.6, poise: 0.9, range: [0, 2.3], reach: 1.25, radius: 0.65, height: 0.6, arc: [-8, 8], lunge: 0.32, by: 'brow' }, 'Both front pads brace with a grunt and the horned brow comes down. Get off its centre.'),
+    gyaa_bolt: own('charge', { windup: 39, active: 15, recovery: 42, power: 0.55, poise: 1, range: [3, 8], reach: 1.3, radius: 0.71, height: 0.46, arc: [0, 0], lunge: 5.75, by: 'chest' }, 'Its chest dips between the pads and the footfalls start to roll. Step across the straight run.'),
+    gyaa_lean: own('combo', { windup: 26, active: 6, recovery: 9, power: 0.3, poise: 0.4, range: [0, 2.15], reach: 1.07, radius: 0.54, height: 0.56, arc: [-80, 5], lunge: 0.22, follow: 'gyaa_lean_2', by: 'shoulderL' }, 'The left shoulder heaves out with a low scrape. Expect the hind end to swing after it, and roll past the flank.'),
+    gyaa_lean_2: link('sweep', { windup: 21, active: 7, recovery: 36, power: 0.35, poise: 0.5, reach: 1.04, radius: 0.59, height: 0.48, arc: [108, 32], lunge: 0.16, by: 'hipR' }),
+    gyaa_stamp: own('quake', { windup: 48, active: 1, recovery: 43, power: 0.25, poise: 0.4, range: [2, 10], wave: { speed: 5, width: 0.9, reach: 10 }, by: 'chest' }, 'Both forepads lift, and a double thump sends a slow wave over the floor. Roll across it.'),
+    gyaa_alarm: own('roar', { windup: 57, active: 21, recovery: 39, range: [2, 10], sanity: 0.35, by: 'jaw', from: 'mouth' }, 'The jaw drops and the black ridge rises in a broken bellow. Give it room, or strike it quiet.'),
+  },
+  // The Beast in the Cave ("The Beast in the Cave": snow-white skin and hair, "The hands or feet were not prehensile", on "sometimes all
+  // four, and on other occasions but two"; docs/creature_models/beast_in_the_cave.md, decided 2026-12-18, Phase 15b). Open hands only: the
+  // head tilts and the jaw snaps (`cave_chop`), the crook of the left arm pins against the chest (`cave_pin`), it stumbles in on a flat hand,
+  // the other arm and the falling shoulder (`cave_stumble`..`_3`); from afar it rises for two steps and lands on both palms in a ring of dust
+  // (`cave_echo`), and its throat tries a human sound (`cave_voice`).
+  beast_in_the_cave: {
+    cave_chop: own('bite', { windup: 19, active: 5, recovery: 22, power: 0.8, poise: 0.5, range: [0, 2], reach: 1.02, radius: 0.36, height: 0.45, arc: [-42, 5], lunge: 0.32, by: 'jaw' }, 'The head tilts sharp to the left and the jaw snaps shut. Guard.'),
+    cave_pin: own('grab', { windup: 35, active: 6, recovery: 39, power: 1.25, poise: 0.6, range: [0, 2.2], reach: 1.08, radius: 0.51, height: 0.55, arc: [-55, 10], lunge: 0.37, by: 'armL' }, 'The left arm opens from the ribs on a breath, to pin you with the elbow; no guard holds it. Slip aside.'),
+    cave_stumble: own('combo', { windup: 22, active: 5, recovery: 7, power: 0.65, poise: 0.6, range: [0, 2.3], reach: 1.12, radius: 0.4, height: 0.3, arc: [55, -32], lunge: 0.48, follow: 'cave_stumble_2', by: 'handR' }, 'A flat hand slaps low through the dust, the other brushes back, then the shoulder falls. Roll across the fall.'),
+    cave_stumble_2: link('combo_2', { windup: 16, active: 5, recovery: 8, power: 0.7, poise: 0.6, reach: 1.06, radius: 0.36, height: 0.58, arc: [-70, 45], lunge: 0.3, follow: 'cave_stumble_3', by: 'armL' }),
+    cave_stumble_3: link('combo_3', { windup: 32, active: 6, recovery: 38, power: 1.4, poise: 1.4, reach: 1.14, radius: 0.66, height: 0.46, arc: [10, -10], lunge: 0.8, by: 'armR' }), // (the sheet's shoulderR: the upper arm's part, the shoulder dropped through it)
+    cave_echo: own('quake', { windup: 49, active: 1, recovery: 42, power: 0.6, poise: 0.8, range: [2, 8], wave: { speed: 8, width: 0.6, reach: 8 }, by: 'hands' }, 'It rises for two steps and lands on both palms with a hollow crack; a thin ring runs out. Roll into it.'),
+    cave_voice: own('roar', { windup: 58, active: 18, recovery: 39, range: [2, 8], sanity: 0.5, by: 'jaw', from: 'mouth' }, 'A drawn breath, the lips working, then a broken human note. Back away out of the cry.'),
+  },
+  // The Child of Yig ("The Curse of Yig": "one convoluted expanse", a "seething, brown-speckled mass of wriggling rattlesnakes";
+  // docs/creature_models/child_of_yig.md, decided 2026-12-18, Phase 15b). Four snakes of one small model; the lead head rises over the knot
+  // and darts low (`brood_prick`), one bite, struck again and again (the second swarm, tests/foeMovesets.test.ts).
+  child_of_yig: {
+    brood_prick: own('bite', { windup: 20, active: 6, recovery: 20, power: 0.9, poise: 0.5, range: [0, 1.65], reach: 0.84, radius: 0.46, height: 0.6, arc: [-12, 46], lunge: 0.5, by: 'jaw' }, 'The lead head rises over the knot and the rattle stops, then it darts low. Roll out and strike the knot.'),
+  },
 } as const satisfies OwnTable;

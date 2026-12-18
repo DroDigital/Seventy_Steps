@@ -1,6 +1,6 @@
 # 43. The Beast in the Cave
 
-[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `beast_in_the_cave` · lesser · `ambusher` · design for review
+[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `beast_in_the_cave` · lesser · `ambusher` · built (Phase 15b)
 
 [The Beast in the Cave](https://www.hplovecraft.com/writings/texts/fiction/bc.aspx) gives the crucial constraint.
 “The hands or feet were not prehensile”. It moves on “sometimes all four, and on other occasions but two”.
@@ -66,3 +66,36 @@ Draft Tripo prompt for the body
 > One adult cave dweller with a recognisably human face, distinct nose, deep black eyes and long white hair
 > falling over the shoulders. Snow-white skin with sparse fine hair, plain ragged wrap at the hips. Hunch
 > forward on bent legs, both long arms reaching down clear of the knees. Open flat hands. No weapon or base.
+
+## Built (Phase 15b, 2026-12-18)
+
+Built and drawn under `?models` and `?spawn=beast_in_the_cave`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
+page), 29 bones, 17 clips. The open-handed Beast (decided 3): the Tripo HD body below, rigged by Tripo as a biped, with our jaw
+and clips (`beast_in_the_cave.py`, `_clips`, `_blows`, `_fall`, `_paint`). Carried crouched on bent knees, the head lifted and
+tilted to listen; the hands never close. It walks unevenly, a long step and a short; its run is a low lope, the open hands
+thrown down past the ground in turn, the left a beat late (the four-contact scramble, kept a lope: the hands do not bear its
+weight). The pin is the crook of the left elbow (`cave_pin`); `cave_stumble_3`'s performer is the right upper arm (`armR`),
+the shoulder dropped through it. It dies rolling onto its back, the lips trying twice. Severed: the head, the arms, the hands
+at the wrist and the thighs, on the killing cut. `check.py` is clean.
+
+### Tripo
+
+Two generations of five. `a1` (task `01a2878b-98d3-7609-80fe-adec46be2039`) wore a garment over the torso. **Built:
+`s15-beast_in_the_cave-a2-20261218`**, task `01a28790-f440-712b-ab08-91fef9a870a9`, model
+`01a28792-536b-7b94-9b4f-22f1ab9c415d` (`hd`, `v3.5-20261108`, textured), rigged as a biped (task
+`01a2879f-2be3-79f0-9b83-b519655252cc`, model `01a287a0-e9ef-76e8-a14b-5943695912b5`).
+
+> The Beast in the Cave from H. P. Lovecraft's "The Beast in the Cave", full body, facing straight ahead in a neutral stance,
+> arms held away from the body. One adult cave dweller, a lost man changed by the dark: a recognisably human face with a
+> distinct nose, deep black irisless eyes with no glow, sparse fine white hair on the face, and long broken snow-white hair
+> falling over the shoulders and back. Snow-white skin; the chest, belly, back and arms are completely bare, lean and ribbed.
+> Only a short ragged loincloth wrapped around the hips, nothing above the waist. Standing hunched forward on deeply bent
+> knees, both long arms hanging down clear of the knees, open flat hands with the fingers spread. Bare feet flat and apart.
+> Grim realistic cosmic horror, not cartoon. No weapon, tools or base.
+
+Negative prompt: `shirt, tunic, vest, apron, robe, clothing on chest, clothing above the waist, weapon, club, rock in hand, fist, glowing eyes, red eyes, fangs, claws, horns, tail, fur coat, armour, stone base, pedestal, cartoon, cute, zombie gore`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [beast_in_the_cave_turn_moon.png](beast_in_the_cave_turn_moon.png)
+- [beast_in_the_cave_strike.png](beast_in_the_cave_strike.png) (`cave_pin`)

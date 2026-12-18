@@ -191,4 +191,29 @@ export const FR_BLOWSFOES: StoryTable = {
     "Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.": "Sa main ramasse un morceau du dallage dans un raclement et le lance à plat. Écartez-vous.",
     "A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.": "Un pied reste suspendu au-dessus d'un cercle pâle, puis le talon cogne, et une onde étroite parcourt le sol. Roulez au travers.",
   },
+  gyaa_yothn: { // (2026-12-18, Phase 15b)
+    "The heavy lip curls and a short bark comes before the bite. Guard it.": "La lèvre lourde se retrousse, un bref aboiement précède la morsure. Parez-la.",
+    "Both front pads brace with a grunt and the horned brow comes down. Get off its centre.": "Les deux coussinets avant s'arc-boutent dans un grognement et le front cornu s'abat. Quittez son axe.",
+    "Its chest dips between the pads and the footfalls start to roll. Step across the straight run.": "Son poitrail plonge entre les pattes et les pas se mettent à rouler. Écartez-vous de la course droite.",
+    "The left shoulder heaves out with a low scrape. Expect the hind end to swing after it, and roll past the flank.": "L'épaule gauche pousse dans un raclement sourd. Attendez-vous à ce que l'arrière suive, et roulez le long du flanc.",
+    "Both forepads lift, and a double thump sends a slow wave over the floor. Roll across it.": "Les deux pattes avant se lèvent, et un double choc envoie une onde lente sur le sol. Roulez au travers.",
+    "The jaw drops and the black ridge rises in a broken bellow. Give it room, or strike it quiet.": "La mâchoire tombe et la crête noire se dresse dans un beuglement brisé. Laissez-lui de la place, ou faites-le taire.",
+  },
+  beast_in_the_cave: { // (2026-12-18, Phase 15b)
+    "The head tilts sharp to the left and the jaw snaps shut. Guard.": "La tête penche d'un coup vers la gauche et la mâchoire claque. Parez.",
+    "The left arm opens from the ribs on a breath, to pin you with the elbow; no guard holds it. Slip aside.": "Le bras gauche s'écarte des côtes dans un souffle pour vous coincer du coude ; aucune garde ne l'arrête. Esquivez.",
+    "A flat hand slaps low through the dust, the other brushes back, then the shoulder falls. Roll across the fall.": "Une main plate frappe bas dans la poussière, l'autre revient, puis l'épaule tombe. Roulez en travers de la chute.",
+    "It rises for two steps and lands on both palms with a hollow crack; a thin ring runs out. Roll into it.": "Il se dresse deux pas et retombe sur les deux paumes dans un craquement creux ; un mince anneau s'étend. Roulez dedans.",
+    "A drawn breath, the lips working, then a broken human note. Back away out of the cry.": "Un souffle retenu, les lèvres remuent, puis une note humaine brisée. Reculez hors du cri.",
+  },
+  child_of_yig: { // (2026-12-18, Phase 15b)
+    "The lead head rises over the knot and the rattle stops, then it darts low. Roll out and strike the knot.": "La tête de devant se dresse sur le nœud, la crécelle se tait, puis elle fond bas. Sortez en roulant et frappez le nœud.",
+  },
+  formless_spawn: { // (2026-12-18, Phase 15b)
+    "One end thins and flicks out with a wet slap. Block on the narrow side.": "Une extrémité s'amincit et fouette dans un claquement mouillé. Parez du côté étroit.",
+    "A lobe curls under with a sucking sound, to fold over you; no guard holds it. Roll out.": "Un lobe s'enroule dans un bruit de succion pour se replier sur vous ; aucune garde ne l'arrête. Roulez hors de lui.",
+    "A crest rolls across in a liquid rush, then the far end swells and falls. Keep moving, then step across.": "Une crête roule dans un ruissellement, puis l'autre bout enfle et retombe. Restez en mouvement, puis traversez.",
+    "A lobe bells upward with a bubbling note and a bead flies high. Leave the pool where it lands.": "Un lobe s'évase vers le haut dans un gargouillis et une goutte s'envole haut. Quittez la flaque où elle tombe.",
+    "A lobe narrows toward you with a tearing sound, and a thread of slime flies flat. Sidestep.": "Un lobe s'étrécit vers vous dans un déchirement, et un fil de bave file à plat. Pas de côté.",
+  },
 };

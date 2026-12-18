@@ -3205,3 +3205,29 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   start 7) no longer fells it within 540 s: a phantom of the Y’m-bhi now fights with its own table, and that fight is luck-bound
   (base 449 s at start 7; with 15a, starts 3, 5, 9, 11, 13, 15 fall in 62–325 s). Left for the author; the test is unchanged.
 
+
+### Phase 15b — the Gyaa-yothn, the Beast in the Cave, the Child of Yig and the Formless Spawn (2026-12-18)
+
+- Built to the Phase 15 decisions 3 and 4 as written: the furred load animal with one small central horn and a black pelt, the
+  open-handed Beast, the seven standard movesets at current power, the second swarm exception, one Child model for both
+  encounters, a temporary four-lobed surface for the Spawn. The Gyaa-yothn and Spawn field notes are left as proposed: the
+  bodies are now visible for the author's review of them.
+- The Gyaa-yothn took three Tripo generations of five: `a1` grew side horns, `a2` a trunk and tusks; `a3` (one stub of horn) is
+  built. Its hooves are kept in the mesh and painted as soft grey pads, not regenerated; Tripo laid its black only over the head
+  and hump, so the paint carries it down the spine to the rump with a tufted edge. It is brought unrigged with our own 22-bone
+  four-legged skeleton weighted by region (each leg's column near its own bones, the belly the trunk's). The body was made
+  mid-stride, so each hind foot is homed under its own hip and the two stand 12 cm apart along the body. Its upper legs are kin
+  to the trunk (an ox's elbow rides against the brisket), as the rat's and the Gnoph-keh's are. The rolling run is a pace (both
+  feet of a side together), the sheet's "even and regular". Besides the sheet's neck and upper legs, a lower leg severs at the knee: the
+  game's killing cut needs a part with nothing below it to take, as every cut body has.
+- The Beast took two of five: `a1` wore a garment over the torso; `a2` is built, rigged by Tripo as a biped, moved 19 mm to its
+  middle. The sheet's four-contact scramble is kept a lope: the hands are thrown down past the ground in turn, the left a beat
+  late, but do not bear its weight (a biped's rig and the game's one capsule). `cave_stumble_3`'s performer is `armR` (the
+  sheet's `shoulderR`: `by` names a model part, and the shoulder belongs to the upper arm).
+- The Child of Yig is one code-built young rattler drawn four times as the swarm's knot; the sheet's height fraction for
+  `brood_prick` gives a hit 0.3 m up, at a raised rattler's head. The Spawn's surface is code-built (a soft body with four
+  morphs), each striking tip aimed at the game's sphere frame by frame; only its right side severs: the lobe, or the tip
+  alone (a leaf part to cut). A long inner cone under its back gives the mass its struck capsule. The Child is the first swarm
+  whose members have no feet (its sheet: no footfalls or prints): `tests/creatureModels.test.ts` names it footless, and
+  counts a footless body's markers by its own blows (it has one).
+- `MODEL_TONE_SHARE` 0.2 for the Beast (its whites glowed blue by moon) and 0.24 for the Child (its browns turned grey-purple).

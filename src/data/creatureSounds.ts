@@ -117,7 +117,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { trog_gnaw: 'snap', trog_drag: 'rip', trog_frenzy: 'swipe', trog_frenzy_2: 'crunch', trog_gibber: 'gargle', trog_skull: 'grunt' },
     { trog_gibber: 'growl', trog_skull: 'rattle' }),
   rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5, { rats_devour: 'crunch' }), // (2026-12-02, its own blow: lean jaws)
-  beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1),
+  // (2026-12-18, Phase 15b, its own blows: the jaw's snap, the rip of the elbow's hook, the flat hand's smack, the brushing swipe and the
+  // shoulder's thud, the palms' boom and the broken human wail; the palms' steps are heard on the stone first, the cry begins in a groan)
+  beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1,
+    { cave_chop: 'snap', cave_pin: 'rip', cave_stumble: 'smack', cave_stumble_2: 'swipe', cave_stumble_3: 'thud', cave_echo: 'boom', cave_voice: 'wail' },
+    { cave_echo: 'stepStone', cave_voice: 'groan' }),
   // (2026-12-16, Phase 13a, its own blows: the horn's snap, the long arm's swipe, the three-beat maul's rip/slash/crunch, the six-limb
   // rush's thud, the ice heave's grunt and the mountain howl; the ice shard cracks out of the crust first, the howl begins in a low growl)
   gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95,
@@ -128,7 +132,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8,
     { bhi_check: 'swipe', bhi_tamp: 'boom', bhi_take: 'crunch', bhi_take_2: 'smack', bhi_cast: 'grunt', bhi_tread: 'thud' },
     { bhi_cast: 'stepStone', bhi_tread: 'rumble' }),
-  gyaa_yothn: s('beast', 'bellow', 'roar', 'dieBig', 0.6, 0.7),
+  // (2026-12-18, Phase 15b, its own blows: the bark's snap, the brow's grunt, the rolling thud of the run, the shoulder's scrape and the
+  // shuffle of the hind end, the stamp's boom and the broken bellow; the stamp rumbles before it lands, the bellow begins in a growl)
+  gyaa_yothn: s('beast', 'bellow', 'roar', 'dieBig', 0.6, 0.7,
+    { gyaa_nip: 'snap', gyaa_brow: 'grunt', gyaa_bolt: 'thud', gyaa_lean: 'swipe', gyaa_lean_2: 'stepDirt', gyaa_stamp: 'boom', gyaa_alarm: 'bellow' },
+    { gyaa_stamp: 'rumble', gyaa_alarm: 'growl' }),
   // (2026-12-17, Phase 14a, its own blows: the low jaw snap, tail whip, corridor rush, 3-beat human-hand rend, sandstone sling and rushing
   // desert hiss; the sandstone scrapes on floor grit first, the hiss begins in a dry reptilian rattle)
   nameless_city_reptile: s('rattle', 'hiss', 'squeal', 'dieBreath', 0.7, 0.8,
@@ -140,7 +148,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   serpent_man: s('rattle', 'hiss', 'hiss', 'dieBreath', 0.9, 1,
     { valusia_nip: 'snap', valusia_butt: 'thud', valusia_weave: 'swipe', valusia_weave_2: 'click', valusia_drop: 'spit', valusia_fix: 'whisper' },
     { valusia_drop: 'hiss', valusia_fix: 'buzz' }),
-  child_of_yig: s('rattle', 'hiss', 'squeal', 'dieSlime', 1.1, 1.3),
+  child_of_yig: s('rattle', 'hiss', 'squeal', 'dieSlime', 1.1, 1.3, { brood_prick: 'snap' }), // (2026-12-18, Phase 15b: its one bite, after the rattle stops)
   albino_penguin: s('penguin', 'raven', 'squeal', 'dieMid', 0.9, 1.1),
   // The dream's beasts
   cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25),
@@ -186,7 +194,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   gug: s('troll', 'bellow', 'roar', 'dieBig', 0.55, 0.65),
   dhole: s('rumble', 'dragon', 'slime', 'dieBig', 0.9, 1, { spit: 'spit', bite: 'roar' }),
   shantak: s('raven', 'shriek', 'bat', 'dieBig', 0.5, 0.6),
-  formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75, { tentacle_burst: 'slime', grab: 'slime' }),
+  // (2026-12-18, Phase 15b, its own blows: the flick's wet whip, the fold's sucking slime, the crest's rush and the far end's plop, the spat
+  // bead and the tearing thread; the bead bubbles up first, the thread hisses as the lobe narrows)
+  formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75,
+    { nkai_flick: 'whip', nkai_fold: 'slime', nkai_crest: 'splat', nkai_crest_2: 'smack', nkai_glob: 'spit', nkai_thread: 'rip' },
+    { nkai_glob: 'gurgle', nkai_thread: 'hiss' }),
   yekubian: s('chant', 'wail', 'shriek', 'dieMid', 0.6, 0.7),
   being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3, { being_devour: 'slime', being_quiver: 'whip' }), // (2026-12-02, its own blows)
   // (2026-12-08, Phase 11, its own blows, all invented: the maw's snap, the tentacles' whip, the hoof's thud and the rearing crash's boom,

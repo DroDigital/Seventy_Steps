@@ -112,4 +112,17 @@ export const GREATER_FOE_MOVES = {
     polyp_squall: own('projectile', { windup: 40, active: 1, recovery: 36, power: 0.4, poise: 0.35, range: [3.0, 16], bolts: { speed: 12.2, radius: 0.25 }, by: 'mass', from: 'throat' }, 'Its siphon tightens with a sharp whistle and fires a slicing shear of wind. Step off the line as it sings.'),
     polyp_pipe: own('roar', { windup: 46, active: 22, recovery: 32, range: [3.0, 16], sanity: 0.5, by: 'mass', from: 'throat' }, 'A freezing alien whistle swells from its eyeless sac, fraying your nerve. Break range or interrupt it.'),
   },
+  // The Formless Spawn of Tsathoggua ("The Mound": "amorphous lumps of viscous black slime that took temporary shapes for various purposes",
+  // that "oozed along stone channels"; docs/creature_models/formless_spawn.md, decided 2026-12-18, Phase 15b). Each blow is a shape taken and
+  // let go: an end thins and flicks (`nkai_flick`), a lobe curls under to fold over its prey (`nkai_fold`), a crest rolls across and the far
+  // end swells and falls (`nkai_crest`..`_2`); from afar a lobe bells and drops a high bead (`nkai_glob`), or narrows and looses a flat
+  // thread of the same slime (`nkai_thread`).
+  formless_spawn: {
+    nkai_flick: own('tentacle_burst', { windup: 20, active: 7, recovery: 24, power: 0.45, poise: 0.5, range: [0, 2.45], reach: 1.72, radius: 0.38, height: 0.42, arc: [105, -20], by: 'tipR' }, 'One end thins and flicks out with a wet slap. Block on the narrow side.'),
+    nkai_fold: own('grab', { windup: 37, active: 8, recovery: 42, power: 0.95, poise: 0.6, range: [0, 2.55], reach: 1.53, radius: 0.7, height: 0.48, arc: [-44, 8], lunge: 0.18, by: 'lobeL' }, 'A lobe curls under with a sucking sound, to fold over you; no guard holds it. Roll out.'),
+    nkai_crest: own('combo', { windup: 25, active: 6, recovery: 8, power: 0.5, poise: 0.5, range: [0, 2.4], reach: 1.46, radius: 0.56, height: 0.33, arc: [82, -55], lunge: 0.12, follow: 'nkai_crest_2', by: 'lobeR' }, 'A crest rolls across in a liquid rush, then the far end swells and falls. Keep moving, then step across.'),
+    nkai_crest_2: link('slam', { windup: 21, active: 6, recovery: 36, power: 0.75, poise: 0.9, reach: 1.55, radius: 0.64, height: 0.4, arc: [-15, 0], by: 'tipL' }),
+    nkai_glob: own('spit', { windup: 50, active: 1, recovery: 44, power: 0.3, poise: 0.2, range: [2, 10], bolts: { speed: 8, radius: 0.41, lob: true }, pool: { radius: 1.15, life: 150, tick: 30, power: 0.12 }, by: 'lobeL', from: 'lipL' }, 'A lobe bells upward with a bubbling note and a bead flies high. Leave the pool where it lands.'),
+    nkai_thread: own('projectile', { windup: 43, active: 1, recovery: 40, power: 0.35, poise: 0.3, range: [2, 10], bolts: { speed: 11, radius: 0.21 }, by: 'lobeR', from: 'lipR' }, 'A lobe narrows toward you with a tearing sound, and a thread of slime flies flat. Sidestep.'),
+  },
 } as const satisfies OwnTable;

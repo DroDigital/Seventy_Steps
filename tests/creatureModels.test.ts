@@ -33,7 +33,9 @@ const read = (asset: string): CreatureModel => {
 const withModel = ENTITIES.filter((d) => d.model);
 const models = new Map(withModel.map((d) => [d.id, read(d.model!.asset)]));
 const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly || d.tier === 'named';
-const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own
+const LEGLESS_SWARMS = new Set(['child_of_yig']); // (2026-12-18, Phase 15b: young rattlers, "no footfalls or prints", docs/creature_models/child_of_yig.md)
+const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own, but for a knot of snakes
+  if (LEGLESS_SWARMS.has(id)) return true;
   const d = withModel.find((e) => e.id === id);
   const look = d?.sprite;
   const still = !!d && toCombatant(d).brain?.params.mobile === false; // (2026-12-14, raised for every creature: one that never leaves its place, seated or rooted, never steps: the Whisperer in its chair)
@@ -239,7 +241,7 @@ describe('the creatures that have a model', () => {
           last.rot.set(pose.rot);
         }
       }
-      expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(footless(id) ? 3 : 4); // (afloat: its blows' markers alone)
+      expect(heard, 'footfalls and strike markers are told').toBeGreaterThan(footless(id) ? 2 * blows.length - 1 : 4); // (afloat: its blows' markers alone, two a blow; the Child of Yig has one)
     }
   });
   it("the skin's texels carry a point where the bone's matrix does: a turn, a place from the body's own, its size", () => {

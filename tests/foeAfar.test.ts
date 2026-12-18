@@ -50,6 +50,10 @@ const OLD: Readonly<Record<string, readonly AttackId[]>> = {
   serpent_man: ['spit', 'bite', 'projectile'], // (2026-12-18, Phase 15a)
   kn_yan_dweller: ['sweep', 'teleport', 'combo'], // (2026-12-18, Phase 15a)
   ym_bhi: ['slam', 'grab'], // (2026-12-18, Phase 15a)
+  gyaa_yothn: ['charge', 'bite'], // (2026-12-18, Phase 15b)
+  beast_in_the_cave: ['grab', 'bite', 'combo'], // (2026-12-18, Phase 15b)
+  child_of_yig: ['bite'], // (2026-12-18, Phase 15b)
+  formless_spawn: ['tentacle_burst', 'grab', 'spit'], // (2026-12-18, Phase 15b)
   flying_polyp: ['wind_push', 'grab', 'tentacle_burst'], // (2026-12-17, Phase 14b)
 };
 /** Those that hunt in packs, measured in packs; the rest alone. */

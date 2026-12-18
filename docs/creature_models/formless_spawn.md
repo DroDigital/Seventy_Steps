@@ -1,6 +1,6 @@
 # 45. Formless Spawn of Tsathoggua
 
-[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `formless_spawn` · greater · `ambusher` · design for review
+[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `formless_spawn` · greater · `ambusher` · built (Phase 15b)
 
 [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx) calls them “amorphous lumps of viscous black
 slime that took temporary shapes for various purposes”. They “oozed along stone channels” and worshipped the images.
@@ -59,3 +59,18 @@ Build the folds in code on one surface. Give each working lobe a continuous path
 256 px page so a ridge can roll through the body without crossing a hard colour change. Use violet-grey
 on a few high folds and keep the troughs black. At rest move one ridge into the next at irregular intervals.
 Check for stretched texels when the lip narrows. Keep the same four roots through both mesh reductions.
+
+## Built (Phase 15b, 2026-12-18)
+
+Built in code as the decision's temporary surface (decided 4) and drawn under `?models` and `?spawn=formless_spawn`: a soft
+body (4,200 / 2,300 / 1,100 triangles, 256 px page, 13 bones, 16 clips): a low black mass with ridges, two unequal curls
+rising from it and two lips at its foot that run out into the striking tips, four lobes in all. Its skin moves by bone and by
+four morphs (`quiver`, `roll`, `gather`, `flatten`); each tip is aimed at the game's hit sphere frame by frame
+(`formless_spawn.py`, `_clips`, `_blows`, `_paint`). Near-black with a violet sheen in the folds. The right lobe, or its tip
+alone, severs on the killing cut. `check.py` is clean. The shape is to be replaced when the author settles the Spawn's look;
+the field note above waits on that.
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [formless_spawn_turn_moon.png](formless_spawn_turn_moon.png)
+- [formless_spawn_strike.png](formless_spawn_strike.png) (`nkai_fold`)

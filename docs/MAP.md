@@ -319,3 +319,11 @@ New work adds its line here, not to CLAUDE.md.
   `valusia_*`, `tsathian_*`, `bhi_*` in `data/foeMovesLesser.ts`, their looks in `data/foeBlows.ts`, the `lozenge` and `paving` shot
   forms (`data/shotForms.ts`, `render/shotShapes*.ts`); baked hurt shapes
   `src/data/hurt/shapes/{serpent_man,serpent_man_eldritch,kn_yan_dweller,ym_bhi}.ts`; `MODEL_TONE_SHARE` for both serpent forms.
+- 2026-12-18, K’n-yan and N’kai, part 2 (Phase 15b; `docs/creature_models/{gyaa_yothn,beast_in_the_cave,child_of_yig,formless_spawn}.md`):
+  `tools/creatures/creatures/gyaa_yothn*.py` (Tripo HD gen `a3`, unrigged; `_body` grows it and weights it by region onto our own
+  22-bone four-legged skeleton; `_clips` the four-beat walk, the rolling pace and the `reachable` layer, `_blows`, `_fall`, `_paint`
+  the pelt down the spine), `beast_in_the_cave*.py` (Tripo HD gen `a2` rigged biped, 29 bones), `child_of_yig*.py` (one code-built
+  rattler, the swarm's four members), `formless_spawn*.py` (code-built soft body, four morphs, `_blows` aims each tip); their own
+  blows `gyaa_*`, `cave_*`, `brood_prick` in `data/foeMovesLesser.ts` and `nkai_*` in `data/foeMovesGreater.ts`, their looks in
+  `data/foeBlows.ts`; baked hurt shapes `src/data/hurt/shapes/{gyaa_yothn,beast_in_the_cave,child_of_yig,formless_spawn}.ts`;
+  `MODEL_TONE_SHARE` for the Beast and the Child.

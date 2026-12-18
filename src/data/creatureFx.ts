@@ -89,6 +89,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   colossus_pyramids: 0.25, // weathered desert sandstone and filthy yellow-tan Sphinx hair: keeps warm tomb ochre under moonlight (2026-12-17, Phase 14b)
   serpent_man: 0.24, // old olive scales and a pale belly: stays olive by moon rather than washing lavender-grey (2026-12-18, Phase 15a)
   serpent_man_eldritch: 0.22, // the green-charcoal coil and its dull pale throat: stays green by moon, as its frames are (2026-12-18, Phase 15a)
+  beast_in_the_cave: 0.2, // snow-white skin and colder white hair: stays a dead white by moon rather than glowing blue (2026-12-18, Phase 15b)
+  child_of_yig: 0.24, // tan and brown blotched scales, the pale belly: stays a warm snake brown by moon rather than grey-purple (2026-12-18, Phase 15b)
 };
 
 /**

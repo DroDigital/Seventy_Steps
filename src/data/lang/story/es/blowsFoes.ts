@@ -191,4 +191,29 @@ export const ES_BLOWSFOES: StoryTable = {
     "Its hand scoops a piece of the paving with a scrape, and throws it flat. Step aside.": "Su mano recoge un trozo del pavimento con un roce y lo arroja plano. Hazte a un lado.",
     "A foot hangs over a pale circle, then the heel knocks, and a narrow wave runs through the floor. Roll through it.": "Un pie queda suspendido sobre un círculo pálido, luego golpea el talón y una onda estrecha recorre el suelo. Rueda a través.",
   },
+  gyaa_yothn: { // (2026-12-18, Phase 15b)
+    "The heavy lip curls and a short bark comes before the bite. Guard it.": "El labio pesado se frunce y un ladrido corto precede al mordisco. Bloquéalo.",
+    "Both front pads brace with a grunt and the horned brow comes down. Get off its centre.": "Las dos almohadillas delanteras se afianzan con un gruñido y la frente cornuda cae. Sal de su centro.",
+    "Its chest dips between the pads and the footfalls start to roll. Step across the straight run.": "Su pecho se hunde entre las patas y las pisadas empiezan a rodar. Apártate de la carrera recta.",
+    "The left shoulder heaves out with a low scrape. Expect the hind end to swing after it, and roll past the flank.": "El hombro izquierdo empuja con un roce grave. Espera que la grupa barra detrás, y rueda junto al flanco.",
+    "Both forepads lift, and a double thump sends a slow wave over the floor. Roll across it.": "Las dos patas delanteras se alzan y un golpe doble lanza una onda lenta por el suelo. Rueda a través.",
+    "The jaw drops and the black ridge rises in a broken bellow. Give it room, or strike it quiet.": "La mandíbula cae y la cresta negra se eriza en un bramido roto. Dale espacio, o hazlo callar.",
+  },
+  beast_in_the_cave: { // (2026-12-18, Phase 15b)
+    "The head tilts sharp to the left and the jaw snaps shut. Guard.": "La cabeza se ladea bruscamente a la izquierda y la mandíbula se cierra. Bloquea.",
+    "The left arm opens from the ribs on a breath, to pin you with the elbow; no guard holds it. Slip aside.": "El brazo izquierdo se abre de las costillas con un aliento, para aplastarte con el codo; ningún bloqueo lo detiene. Apártate.",
+    "A flat hand slaps low through the dust, the other brushes back, then the shoulder falls. Roll across the fall.": "Una mano plana golpea bajo por el polvo, la otra barre de vuelta, y cae el hombro. Rueda a través de la caída.",
+    "It rises for two steps and lands on both palms with a hollow crack; a thin ring runs out. Roll into it.": "Se alza dos pasos y cae sobre ambas palmas con un crujido hueco; sale un anillo fino. Rueda hacia él.",
+    "A drawn breath, the lips working, then a broken human note. Back away out of the cry.": "Un aliento hondo, los labios se mueven, y luego una nota humana rota. Retrocede fuera del grito.",
+  },
+  child_of_yig: { // (2026-12-18, Phase 15b)
+    "The lead head rises over the knot and the rattle stops, then it darts low. Roll out and strike the knot.": "La cabeza guía se alza sobre el nudo, el cascabel calla y se lanza bajo. Sal rodando y golpea el nudo.",
+  },
+  formless_spawn: { // (2026-12-18, Phase 15b)
+    "One end thins and flicks out with a wet slap. Block on the narrow side.": "Un extremo se adelgaza y restalla con un golpe húmedo. Bloquea por el lado estrecho.",
+    "A lobe curls under with a sucking sound, to fold over you; no guard holds it. Roll out.": "Un lóbulo se enrosca con un sorbo, para plegarse sobre ti; ningún bloqueo lo detiene. Sal rodando.",
+    "A crest rolls across in a liquid rush, then the far end swells and falls. Keep moving, then step across.": "Una cresta rueda con un rumor líquido, y el otro extremo se hincha y cae. Sigue moviéndote, y cruza.",
+    "A lobe bells upward with a bubbling note and a bead flies high. Leave the pool where it lands.": "Un lóbulo se abomba hacia arriba con un borboteo y una gota vuela alta. Sal del charco donde caiga.",
+    "A lobe narrows toward you with a tearing sound, and a thread of slime flies flat. Sidestep.": "Un lóbulo se estrecha hacia ti con un desgarro, y un hilo de limo vuela raso. Hazte a un lado.",
+  },
 };

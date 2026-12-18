@@ -110,7 +110,8 @@ export const LESSER = tier('lesser', [
   {
     id: 'gyaa_yothn', name: 'Gyaa-yothn', source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 3, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['charge', 'bite'] },
+    model: { asset: 'gyaa_yothn' }, // the low white beast of burden, a black pelt down the spine and one stub of horn (docs/creature_models/gyaa_yothn.md, 2026-12-18, Phase 15b)
+    behavior: { archetype: 'brute', attacks: ['gyaa_nip', 'gyaa_brow', 'gyaa_bolt', 'gyaa_lean', 'gyaa_stamp', 'gyaa_alarm'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesLesser.ts)
     stats: st(460, 48, 36, 3.8, 0.5, 3), drops: { echoes: 180 }, insightOnSight: 0,
   },
   {
@@ -179,13 +180,15 @@ export const LESSER = tier('lesser', [
   {
     id: 'beast_in_the_cave', name: 'The Beast in the Cave', source: 'The Beast in the Cave', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 2, eyes: 2 },
-    behavior: { archetype: 'ambusher', attacks: ['grab', 'bite', 'combo'] },
+    model: { asset: 'beast_in_the_cave' }, // the lost man, snow-white, long white hair, open hands that cannot grasp (docs/creature_models/beast_in_the_cave.md, 2026-12-18, Phase 15b)
+    behavior: { archetype: 'ambusher', attacks: ['cave_chop', 'cave_pin', 'cave_stumble', 'cave_echo', 'cave_voice'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesLesser.ts)
     stats: st(160, 34, 22, 3.8, 0.2, 2), drops: { echoes: 60 }, insightOnSight: 0,
   },
   {
     id: 'child_of_yig', name: 'Child of Yig', source: 'The Curse of Yig', regions: ['kn_yan'], canonLooks: true, voice: 'hiss',
     sprite: { silhouette: 'swarm', palette: 'sand', scale: 1.4, eyes: 1 },
-    behavior: { archetype: 'swarm', attacks: ['bite'] },
+    model: { asset: 'child_of_yig' }, // four brown-speckled rattlers of one small model, the lead head raised (docs/creature_models/child_of_yig.md, 2026-12-18, Phase 15b)
+    behavior: { archetype: 'swarm', attacks: ['brood_prick'] }, // its own blow (2026-12-18, Phase 15b: data/foeMovesLesser.ts; the second swarm)
     stats: st(80, 10, 11, 4, 0.4, 2), drops: { echoes: 40 }, insightOnSight: 0,
   },
   {

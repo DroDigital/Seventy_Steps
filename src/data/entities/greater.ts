@@ -72,7 +72,8 @@ export const GREATER = tier('greater', [
   {
     id: 'formless_spawn', name: 'Formless Spawn of Tsathoggua', source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'blob', palette: 'ichor', scale: 3, eyes: 0, tentacles: 4 },
-    behavior: { archetype: 'ambusher', attacks: ['tentacle_burst', 'grab', 'spit'] },
+    model: { asset: 'formless_spawn' }, // one soft black surface, four working lobes, violet at the folds (docs/creature_models/formless_spawn.md, 2026-12-18, Phase 15b)
+    behavior: { archetype: 'ambusher', attacks: ['nkai_flick', 'nkai_fold', 'nkai_crest', 'nkai_glob', 'nkai_thread'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesGreater.ts)
     stats: st(700, 100, 30, 3, 2, 6), resist: ['slash', 'blunt'], weak: ['fire'], drops: { echoes: 700 }, insightOnSight: 0,
   },
   {

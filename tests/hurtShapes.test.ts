@@ -105,7 +105,7 @@ describe('every model has a current bake', () => {
       expect(HURT_DATA[id].keep, id).toBe(keeps);
       expect(hurtShape(id) === null, id).toBe(!!keeps);
     }
-    expect(files.filter((id) => HURT_DATA[id].keep)).toEqual(['algol_light_being', 'colour_out_of_space', 'moon_bog_wraith', 'rat_swarm', 'the_unnamable', 'voice_in_the_tomb']);
+    expect(files.filter((id) => HURT_DATA[id].keep)).toEqual(['algol_light_being', 'child_of_yig', 'colour_out_of_space', 'moon_bog_wraith', 'rat_swarm', 'the_unnamable', 'voice_in_the_tomb']);
   });
 });
 

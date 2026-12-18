@@ -1,6 +1,6 @@
 # 44. Child of Yig
 
-[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `child_of_yig` · lesser · `swarm` · design for review
+[Phase 15 review](../CREATURE_REVIEWS.md#phase-15-decisions) · `child_of_yig` · lesser · `swarm` · built (Phase 15b)
 
 In [The Curse of Yig](https://www.hplovecraft.com/writings/texts/fiction/cy.aspx) the brood appears as “one convoluted expanse”.
 At the fire it is a “seething, brown-speckled mass of wriggling rattlesnakes”. The summon is this encounter in miniature.
@@ -40,3 +40,17 @@ Build the member in code. Use the same strip of the 256 px page along all four b
 where the necks meet so the brown speckles break up at the edge of each snake. Put the widest pale scale
 under the leading jaw. Stagger the resting ripples so the heads can be counted at the altar. In both lighter
 meshes keep the angle of the open jaw, sacrificing individual rattle segments first.
+
+## Built (Phase 15b, 2026-12-18)
+
+Built in code and drawn under `?models` and `?spawn=child_of_yig`: one young rattler (1,200 / 600 / 280 triangles, a 128 px
+page, 11 bones, 11 clips) drawn four times as the swarm's knot (`MEMBERS`: four, the lead's head raised over the others).
+The same model serves both encounters (decided 4). It slides on its own S-curve (`walk`, `run`), the rattle buzzing only
+in the tell; `brood_prick` raises the lead head over the knot, the rattle stops, and it darts low (`child_of_yig.py`,
+`_clips`, `_paint`). Tan and brown blotches over a pale belly, the horn rings of the rattle, dark eyes. No part severs (a
+swarm). `check.py` is clean.
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [child_of_yig_turn_moon.png](child_of_yig_turn_moon.png)
+- [child_of_yig_strike.png](child_of_yig_strike.png) (`brood_prick`)
