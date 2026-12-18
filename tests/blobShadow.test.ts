@@ -6,14 +6,18 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { BLOB } from '../src/data/fxTuning';
+import { TRADERS } from '../src/data/npcs';
 import { blobShape } from '../src/render/blobShape';
 import { createActorViews } from '../src/render/actorViews';
 import { LANTERN_CASTER } from '../src/render/colliderShadow';
+import type { FigureSkin } from '../src/render/figureSkin';
 import { CASTER, personShadow } from '../src/render/moonShadow';
 import { createShadows } from '../src/render/shadows';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldGame } from '../src/systems/game';
 import { spawnCreature } from '../src/systems/creatures';
+import { actFor } from '../src/systems/actFor';
+import { npcLife } from '../src/systems/npcLife';
 
 describe('the blob shadow', () => {
   it('is as it was where the moon casts none and the body is painted as its capsule', () => {
@@ -82,6 +86,29 @@ describe('the blob shadow', () => {
 });
 
 describe('people among the lantern\'s shadows', () => {
+  it('keeps the shadow head with the trader as he leans against the lamp', () => {
+    const g = createWorldGame();
+    npcLife(g, 1 / 60);
+    const shoulder = TRADERS.find(t => actFor(t.id)?.kind === 'shoulder')!;
+    const traders = ['morgan', shoulder.id];
+    for (const id of g.ecs.c.model.keys()) {
+      if (!traders.includes(g.ecs.c.npc.get(id) ?? '')) g.ecs.c.model.delete(id);
+    }
+    const scene = new THREE.Scene();
+    const views = createActorViews(scene, g);
+    for (let frame = 1; frame <= 20; frame++) views.update(1, frame / 10);
+    const roots = scene.children.filter(o => o.getObjectByName('skin'));
+    expect(roots).toHaveLength(traders.length);
+    for (const root of roots) {
+      const { skin } = root.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
+      const head = skin.bones[skin.names.indexOf('head')];
+      const caster = root.getObjectsByProperty('isMesh', true).find(o => o.layers.isEnabled(LANTERN_CASTER))!;
+      // Centre of the head in personShadow, measured from the boot soles.
+      const centre = caster.localToWorld(new THREE.Vector3(0, 0.9 + 0.78, 0));
+      expect(centre.distanceTo(head.localToWorld(new THREE.Vector3(0, 0.15, 0)))).toBeLessThan(0.06);
+    }
+  });
+
   it('stand in the lantern\'s map and the moon\'s, but the one who carries the lantern stands in the moon\'s alone', () => {
     expect(personShadow(0.9).layers.isEnabled(CASTER)).toBe(true);
     expect(personShadow(0.9).layers.isEnabled(LANTERN_CASTER)).toBe(false);

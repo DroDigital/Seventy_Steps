@@ -1421,3 +1421,7 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - WebGL comparisons with the original fragment shader showed identical ambient-only renders. Maximum 8-bit channel changes on the lit spheres were 0/1/4/0 dry and 2/3/5/1 wet for stone/wood/metal/fabric. In the 320 × 180 SwiftShader stress test, 64 warm frames per path gave medians of 269 ms original and 261 ms with roughness, within the timing variation of that run. Hardware GPU cost is unmeasured.
 - Review of #424. The three Rue d’Auseil flights share a separate polished wood batch for the handrails. Their brackets and other wooden trim keep the wood finish. The shortcut bolts, levers, iron brackets and the Alert’s ironwork use the metal variation while retaining their original textures and base gloss.
 - Added `playwright-core` as a development dependency for `tests/surfaceRoughnessWebGL.test.ts`. Vitest runs the actual shader on Chromium SwiftShader and checks each light separately, dry and wet materials, ambient light and smooth controls against the original highlight widths. CI uses system Chrome. Local runs can set `CHROME_BIN` and skip this check if no browser is installed.
+
+## 2026-12-18, trader shadows
+
+- Morgan and the wayside traders carry their shadow caster on the pelvis so it follows both lamp-post leans. The upright caster sat about 40 cm ahead of Morgan’s head and blocked the player’s lantern as the camera turned.
