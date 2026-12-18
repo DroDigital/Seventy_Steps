@@ -6,6 +6,7 @@
  * cup-marks, old fire-pits, dead oaks standing on the crags above the paths. Render only.
  */
 
+import { fitWallPatch } from '../wallWash';
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { tint } from '../meshKit';
@@ -37,11 +38,11 @@ function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number)
 
 /** Lichen in grey-green crusts on the rock walls, and the cup-marks pecked into it long before the Whateleys. */
 function lichen(x: RoomCtx): void {
-  alongWalls(x, 1.7, (s, _w, k) => {
+  alongWalls(x, 1.7, (s, w, k) => {
     const g: G[] = [];
     for (let j = 0; j < 3; j++) if (hash(k, j, s) > 0.4) g.push(tint(new THREE.CircleGeometry(0.2 + hash(j, k) * 0.45, 7).scale(1.4, 1, 1).translate(s + (hash(k, j * 2) - 0.5) * 1.2, 0.4 + hash(j * 3, k) * 3.6, 0.035), [LICHEN[0] * (0.8 + hash(j, 1) * 0.3), LICHEN[1], LICHEN[2]]));
     if (hash(s, k, 9) > 0.7) for (let j = 0; j < 5; j++) g.push(tint(new THREE.CircleGeometry(0.05 + hash(j, k, 3) * 0.04, 8).translate(s + (j - 2) * 0.17, 1.1 + hash(j, k, 4) * 0.4, 0.034), [0.16, 0.16, 0.15]));
-    return g.length ? fuse(g) : null;
+    return g.length ? fitWallPatch(fuse(g), w.s0, w.s1) : null;
   }, 'trim', { edge: 0.6, door: 2.1 });
 }
 

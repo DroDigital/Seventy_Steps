@@ -9,7 +9,7 @@
  * (`ROOMS`). Render only.
  */
 
-import { wallWash } from '../wallWash';
+import { fitWallPatch, wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { IRON, OAK, BRASS, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, spans, type G, type Frame, type Loc } from './lairsAKit';
@@ -139,7 +139,11 @@ function wallFoot(F: Frame, z: number, a: number, b: number, seed: number): void
   for (let at = a + 0.6; at < b - 0.3; at += 1.4 + rnd(seed, at)) g.push(...fungi(at, z - 0.35, 5 + Math.round(5 * rnd(seed, at + 3)), seed + at, 0, 0.8));
   if (g.length) F('glow', merged(g));
   const n: G[] = [];
-  for (let i = 0; i < Math.max(2, Math.round((b - a) / 2.5)); i++) { const r = 0.6 + 0.7 * rnd(seed, i + 9); n.push(wallWash(r * 1.5, r * 0.9, a + (b - a) * rnd(seed, i), 0.25 + r * 0.6 + 0.6 * rnd(seed, i + 3), z - 0.012, NITRE, seed + i, { strength: 0.5 + 0.2 * rnd(seed, i + 6), foot: 0.7 })); } // (2026-12-14: worked into the brick, not laid on it: render/wallWash.ts)
+  for (let i = 0; i < Math.max(2, Math.round((b - a) / 2.5)); i++) {
+    const r = 0.6 + 0.7 * rnd(seed, i + 9);
+    const patch = wallWash(r * 1.5, r * 0.9, a + (b - a) * rnd(seed, i), 0.25 + r * 0.6 + 0.6 * rnd(seed, i + 3), z - 0.012, NITRE, seed + i, { strength: 0.5 + 0.2 * rnd(seed, i + 6), foot: 0.7 });
+    n.push(fitWallPatch(patch, a, b));
+  }
   F('trim', merged(n));
 }
 
@@ -179,7 +183,11 @@ const roomAbove = (seed: number, pictures = false): RoomOwnFn => (x) => {
     g.push(bx(w.b - w.a, 0.08, 0.08, (w.a + w.b) / 2, 0.92, w.z - 0.04, k(PANEL, 0.7)), bx(w.b - w.a, 0.2, 0.12, (w.a + w.b) / 2, L.H - 0.1, w.z - 0.06, k(PANEL, 0.75)));
     w.F('trim', merged(g));
     const damp: G[] = [];
-    for (let i = 0; i < Math.max(1, Math.round((w.b - w.a) / 4)); i++) { const r = 0.6 + 0.6 * rnd(seed, i + w.a); damp.push(wallWash(r, r * 1.5, w.a + (w.b - w.a) * rnd(seed + w.a, i), 1.6 + 2.4 * rnd(seed, i + 7), w.z - 0.012, [0.3, 0.3, 0.22], seed + i, { strength: 0.55, foot: -0.3 })); }
+    for (let i = 0; i < Math.max(1, Math.round((w.b - w.a) / 4)); i++) {
+      const r = 0.6 + 0.6 * rnd(seed, i + w.a);
+      const patch = wallWash(r, r * 1.5, w.a + (w.b - w.a) * rnd(seed + w.a, i), 1.6 + 2.4 * rnd(seed, i + 7), w.z - 0.012, [0.3, 0.3, 0.22], seed + i, { strength: 0.55, foot: -0.3 });
+      damp.push(fitWallPatch(patch, w.a, w.b));
+    }
     w.F('trim', merged(damp));
     if (pictures && w.b - w.a > 5) picture(w.F, w.z, (w.a + w.b) / 2, 2.6, 0.9, 1.1, [0.1, 0.09, 0.08], [0.5, 0.4, 0.2]);
   }

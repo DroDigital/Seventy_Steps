@@ -6,6 +6,7 @@
  * rooms' own builders (`ROOMS`). Render only.
  */
 
+import { fitWallPatch } from '../wallWash';
 import * as THREE from 'three';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
@@ -155,7 +156,10 @@ function roots(F: Frame, z: number, a: number, b: number, top: number, seed: num
 /** Mould spreading on a wall: green-black blots. */
 function mould(F: Frame, z: number, a: number, b: number, top: number, seed: number, n = 5): void {
   const g: G[] = [];
-  for (let i = 0; i < n; i++) g.push(wallBlot(0.4 + 0.8 * rnd(seed, i), a + (b - a) * rnd(seed, i + 5), 0.4 + (top - 1) * rnd(seed, i + 9), z - 0.015, k(MOULD, 0.6 + 0.5 * rnd(seed, i + 2)), seed + i, 0.45, 1.3, 0.9));
+  for (let i = 0; i < n; i++) {
+    const patch = wallBlot(0.4 + 0.8 * rnd(seed, i), a + (b - a) * rnd(seed, i + 5), 0.4 + (top - 1) * rnd(seed, i + 9), z - 0.015, k(MOULD, 0.6 + 0.5 * rnd(seed, i + 2)), seed + i, 0.45, 1.3, 0.9);
+    g.push(fitWallPatch(patch, a, b));
+  }
   F('trim', merged(g));
 }
 
