@@ -195,3 +195,12 @@ Universal License"; no credit is required). The author's painted frames (public/
   docs/creature_models/child_of_yig.md).
 - `formless_spawn.s7m` (Phase 15b, 2026-12-18): the temporary four-lobed surface, built wholly in code in this repository (no generation;
   docs/creature_models/formless_spawn.md).
+- `yig.s7m` (Phase 15c, 2026-12-18): generated with Tripo AI on the author's account from its sheet's prompts (text to model, not
+  rigged by Tripo): the torso, hooded head and arms a part generated on its own (task 01a28a50-bdb4-7dc3-b796-83a930522c45, part
+  `p1`), the wings cut from gen `a4` (task 01a28a4c-d988-7899-bdcb-554d0cda2700); the coil, the tail and rattle, the forked tongue,
+  the skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/yig.md).
+- `tsathoggua.s7m` (Phase 15c, 2026-12-18): the seated toad-god generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a28a4c-dccf-7053-9e97-be771073180e, gen `a3`; not rigged by Tripo: its skeleton is this
+  repository's), its bat ears a part generated on its own (task 01a28a53-0ee7-767d-9d0f-f60d06696501, part `p1`); the tail cut, the
+  mouth cut, the tongue, skeleton, weights, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/tsathoggua.md).

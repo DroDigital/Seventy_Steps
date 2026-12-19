@@ -4233,7 +4233,13 @@ beats and phase thresholds. Each new standard attack needs its own lesson, as de
   `beast_in_the_cave` (Tripo HD `a2`, rigged biped), `child_of_yig` (one code-built rattler for both encounters) and
   `formless_spawn` (the temporary four-lobed surface), with the seven standard movesets at current power (decided 4) and the
   second swarm exception. The Gyaa-yothn and Spawn field notes are still the proposals on their sheets, for review now that the
-  bodies are visible (decided 3). 15c–15d wait.
+  bodies are visible (decided 3).
+- **15c is built** (`"start 15c"`, 2026-12-18), then redrawn the same day at the author's word from at least ten references each
+  (CREATURE_MODELS §6): `yig` a winged serpent-man on a coil (the Tripo HD torso part `p1`, hooded and horned with long clawed arms,
+  and the `a4`'s bat wings, joined to a coil built in code), which overrides decision 5 above (no human torso); `tsathoggua` (Tripo
+  HD `a3`, unrigged, the bat ears a part generated on its own, our own 36-bone seated skeleton, the mouth cut and the tongue's chain
+  stowed in it). Each is at the horror budget, with the review's performers (`by`, `from`) and reshapes (§46, §47) on its blows, and
+  every articulated part moving through every clip (CREATURE_MODELS §8). Their summons were built in 15b. 15d waits.
 
 ## Phase 15 sources
 

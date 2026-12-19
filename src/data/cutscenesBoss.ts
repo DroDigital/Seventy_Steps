@@ -201,6 +201,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
     ], [
       { at: 0.1, set: 'croak', gain: 0.8, pitch: 0.4 },
       { at: 0.15, fade: 'clear', over: 1.6 },
+      { at: 0.2, does: 'arrive' }, // its model asleep on its haunches opens one lid, then the other, and groans in the throat (tools/creatures/creatures/tsathoggua_clips.py)
       { at: 3.4, set: 'groan', gain: 0.7, pitch: 0.5 },
       { at: 3.6, burst: { kind: 'ash', on: 'target', count: 22 } },
       named(5.8, name, epithet),
@@ -214,6 +215,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       behind(2.6, to(180, 172), to(2.6, 3.4), to(0.5, 1.2), to(0.35, 0.5), to(66, 60), { sway: 0.6 }),
     ], [
       { at: 0.2, set: 'rattle', gain: 0.9, pitch: 0.9, caption: 'The grass is moving. It is not the wind.', hold: 2.8 },
+      { at: 0.4, does: 'arrive' }, // his model rears out of the low coil, the rattle lifting behind (tools/creatures/creatures/yig_clips.py)
       { at: 1.4, set: 'hiss', gain: 0.8, pitch: 0.8, burst: { kind: 'motes', on: 'target', count: 26 } },
       { at: 3.8, set: 'rattle', gain: 0.7, pitch: 0.7, shake: 0.12, caption: 'He forgives nothing done to a snake.', hold: 2.2 },
       named(5.8, name, epithet),

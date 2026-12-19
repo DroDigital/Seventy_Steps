@@ -4,7 +4,7 @@
  * move's own frames, a blow's clip retimed through its strike markers as the investigator's are (render/playerClips.ts), so what
  * the clip draws at a marker is what the game does then; a wound lays a flinch from its side over whatever plays. A change of clip
  * is taken up by inertialization (render/inertia.ts: each bone's difference and its speed decayed over at most 0.15 s), the game's
- * own blending. A horror's acts are laid over whatever plays (2026-12-04): a clip once through as its phase changes or its arrival
+ * own blending; a model's own `settle` (meta) lets each bone take longer over a start or a stop: Yig's coil unwinds as he sets off. A horror's acts are laid over whatever plays (2026-12-04): a clip once through as its phase changes or its arrival
  * bids (`act`), and its `speak` loop by its voice's loudness (`voice`, render/bossPresence.ts). A model with clips for a later phase of
  * its fight plays them from that phase on (data/modelStages.ts), the change laid on by the phase's act at its `swap` marker: before it
  * the act adds what it does from its first frame, after it what it has yet to do to its last. Pure but for its buffers: no Three.js,
@@ -93,6 +93,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const tracker = createTracker(model); // (2026-12-14) a body held at its post: what comes round to its facing
   const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
   const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
+  const settle = Array.isArray(model.meta.settle) ? (model.meta.settle as number[]) : null; // seconds each bone takes over a start or a stop, if longer than a blend: a coil unwinding as it sets off (tools/creatures/build.py SETTLE)
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
   let key = '';
   let lastFrame = 0;
@@ -112,14 +113,20 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const slide = new Float32Array(n * 6 + MORPHS_MOST); // and its offset's, its swell's and its morphs' (a soft body's)
   let slideDecay: Decay = NO_DECAY;
   let blendAt = -Infinity;
+  let blendFor = MODEL_PLAY.blend; // how long the transition under way lasts: its slowest bone's
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
 
   const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
     for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name); // (a loop that wrapped passes what lies beyond its end and before its start)
   };
 
-  /** Starts taking away what `last` is off `target`, with the speed it had over the frame before. */
-  const take = (time: number, dt: number): void => {
+  /** How long bone `b` takes over a transition: a blend, or its settle over a start or a stop if that is longer. */
+  const overOf = (b: number, gait: boolean): number => (gait && settle ? Math.max(MODEL_PLAY.blend, settle[b] ?? 0) : MODEL_PLAY.blend);
+
+  /** Starts taking away what `last` is off `target`, with the speed it had over the frame before; `gait`, a start or a stop (each bone over
+   * its own settle, if the model has one). */
+  const take = (time: number, dt: number, gait: boolean): void => {
+    blendFor = MODEL_PLAY.blend;
     for (let b = 0; b < n; b++) {
       const o = b * 4;
       const [tx, ty, tz, tw] = [target.rot[o], target.rot[o + 1], target.rot[o + 2], target.rot[o + 3]];
@@ -136,7 +143,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       const d0 = off(before);
       const x0 = 2 * Math.atan2(d0[0] * ax + d0[1] * ay + d0[2] * az, d0[3]);
       axes[b * 3] = ax; axes[b * 3 + 1] = ay; axes[b * 3 + 2] = az;
-      decays[b] = decayOf(x1, dt > 0 ? (x1 - x0) / dt : 0, MODEL_PLAY.blend);
+      blendFor = Math.max(blendFor, overOf(b, gait));
+      decays[b] = decayOf(x1, dt > 0 ? (x1 - x0) / dt : 0, overOf(b, gait));
     }
     let far = 0;
     for (let i = 0; i < n * 3; i++) { slide[i] = last.pos[i] - target.pos[i]; far = Math.max(far, Math.abs(slide[i])); }
@@ -231,13 +239,13 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
       const fresh = time - drawnAt > MODEL_PLAY.stale;
       if (quiet) key = now; // (the act carries the pose across: a blend toward the old clips would lay the change on twice)
-      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt); // a new move, or the same begun again
+      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt, now.startsWith('carried') && key.startsWith('carried')); // a new move, or the same begun again
       else if (fresh) blendAt = -Infinity;
       key = now;
       lastFrame = frame;
       copyPose(target, out);
       const t = time - blendAt;
-      if (t < MODEL_PLAY.blend) {
+      if (t < blendFor) {
         for (let b = 0; b < n; b++) {
           const angle = decayAt(decays[b], t);
           if (angle <= 1e-6) continue;

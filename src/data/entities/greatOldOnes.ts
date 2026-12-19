@@ -44,7 +44,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   },
   {
     id: 'tsathoggua', name: 'Tsathoggua', source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
-    sprite: { silhouette: 'toad', palette: 'charcoal', scale: 6, eyes: 2 },
+    sprite: { silhouette: 'toad', palette: 'charcoal', scale: 6, eyes: 2 }, model: { asset: 'tsathoggua', over: 0.4 }, // the squat pot-bellied toad-god seated on its haunches in shaggy black fur, bat ears raised, sloth claws planted, lids heavy, the tongue coiled in the mouth (docs/creature_models/tsathoggua.md, 2026-12-18, Phase 15c)
     ...scripted('boss', phases(
       ph(1, { tsath_tongue: 2, tsath_belly: 1, tsath_slime: 1, tsath_miasma: 1, tsath_slumber: 1 }),
       ph(0.5, { tsath_slime: 2, tsath_ooze: 2, tsath_tongue: 1, tsath_miasma: 1, tsath_slumber: 1 }, { summons: ['formless_spawn', 'formless_spawn'], hooks: ['darkness'] }),
@@ -70,6 +70,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'yig', name: 'Yig', source: 'The Curse of Yig', regions: ['kn_yan'], canonLooks: false,
     sprite: { silhouette: 'serpent', palette: 'sand', scale: 6, eyes: 2, body: [0.75, 0.25] }, // 4.5 m painted idle height, with its established 1.5 m radius
+    model: { asset: 'yig', over: 0.35 }, // the father of serpents: a hooded, horned serpent-man's torso and long clawed arms reared from a coil, bat wings spread from behind the hood, the rattle raised (docs/creature_models/yig.md, 2026-12-18, Phase 15c)
     ...scripted('boss', phases(ph(1, { yig_fangs: 2, yig_strike: 2, yig_venom: 1, yig_coils: 1 }), ph(0.5, { yig_fangs: 2, yig_strike: 1, summon: 1, yig_venom: 1, yig_slither: 1, yig_rattle: 1 }, { summons: ['child_of_yig'] }))),
     stats: st(4300, 1200, 50, 4, 5, 12), drops: { echoes: 10000 }, insightOnSight: 3, // (round 60: damage 70, which cost the balance bot 1.12 lives where a person first meets it) (2026-11-29 calibration: damage 63 to 50)
   },

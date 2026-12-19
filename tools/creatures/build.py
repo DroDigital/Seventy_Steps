@@ -222,6 +222,8 @@ def main():
         meta['members'] = mod.MEMBERS
     if hasattr(mod, 'CADENCE'):  # the most gait cycles a second it is played at (render/models/modelPlayer.ts): past it a small body's feet glide
         meta['cadence'] = mod.CADENCE
+    if hasattr(mod, 'SETTLE'):  # seconds each bone takes to go over as it sets off or stops (render/models/modelPlayer.ts): a coil unwinding
+        meta['settle'] = [round(float(mod.SETTLE.get(b, 0.0)), 3) for b in sk.names]
     if hasattr(mod, 'RUN'):  # the speeds over which its walk becomes its run, if not a man's (MODEL_PLAY.run)
         meta['run'] = list(mod.RUN)
     if hasattr(mod, 'TURN_STEPS'):  # the bones that shuffle round as its turn loop's while a blow turns it on the spot (render/models/modelPlayer.ts)

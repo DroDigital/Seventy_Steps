@@ -52,3 +52,118 @@ Draft Tripo prompt for the head study
 > One great ochre serpent head and the top of an upright scaly neck. Heavy high brow, forward-looking eyes
 > and a restrained suggestion of human cheek planes above a long hinged snake jaw. Pale throat plates,
 > darker irregular saddles at the nape, mouth slightly open. No torso, arms, crown, ornaments or base.
+
+## Reference synthesis (2026-12-18)
+
+The author found the first build, a coiled snake with a man's brow, incongruous and not frightening. They chose a serpent-man on
+a coil with bat-like wings, overriding the review's decision 5 (no human torso). Before generating, 23 drawings of Yig by 23
+artists on DeviantArt were studied (kept in the scratchpad, never committed). Among them: KingsOfEvilArt's *Yig, Father of
+Serpents III*, zombiequadrille's idol, JasonEngle, Astanael, hawanja's winged serpent, calebcleveland's skull-faced *Fig. 6*,
+DarkSketchbooks, EmptyEyes91's hooded altar piece, KuteynikovRoman, Beastrider9, faxtar, VoidOfAll, novablast, DaedraDagon's
+*Call of Myth*, Gumzilla13 and PossessedIron. The design keeps what the strongest of them share:
+
+- **Coil and rattle.** A man's torso rises from a heavy coil that loops round once on the ground, as in EmptyEyes91,
+  DaedraDagon, DarkSketchbooks and KingsOfEvilArt. The tail ends in a rattle (Gumzilla13; the tale's rattlesnakes).
+- **The torso.** Gaunt and sinewy, the shoulders broad. The pale ribbed belly plates of the coil run up the front of the
+  belly and chest (DarkSketchbooks, EmptyEyes91, DaedraDagon). The back and arms are dark scaled.
+- **The arms.** Long, held out from the body. The hands have long bony fingers and hooked black claws, the reaching hands of
+  faxtar and Astanael.
+- **The wings.** A pair of ragged bat-like wings with thick leathery membranes spread from the shoulder blades (hawanja; the
+  mythos's "serpent with bat-like wings").
+- **The head.** A flared cobra hood behind it (EmptyEyes91, novablast). A heavy serpent head with a man's jutting brow ridge and
+  short back-swept horns (calebcleveland, VoidOfAll). The snout is lipless and skull-like, the eyes deep-set and burning amber
+  (faxtar, GameOverDarkside).
+- **Colour.** Dark olive-bronze with ochre diamond bands down the back, the rattlesnake of the tale; the belly plates bone-pale.
+- **What makes him frightening.** He stands taller than anything in the arena, the hood flared and the wings and clawed hands
+  spread wide around the player. The small serpents several artists wreathe round him are left to his summoned children.
+
+Prompt (a4)
+
+> Yig, the Father of Serpents, a towering horror god: a serpent-man rising upright from a thick coiled rattlesnake tail that
+> loops once around him on the ground, the tail tip ending in a rattle. A gaunt, sinewy man's torso with broad shoulders, the
+> belly and chest covered in pale ribbed ventral scale plates, the back and arms in dark olive-bronze scales with ochre diamond
+> bands. Two long arms held out from the body, hands with long bony fingers and hooked black claws. A pair of huge ragged
+> bat-like wings with thick leathery membranes spread wide from the shoulder blades. A flared cobra hood behind a heavy serpent
+> head with a man's jutting brow ridge, two short back-swept horns, deep-set burning amber eyes and a skull-like lipless snout,
+> the mouth closed over long fangs. Symmetrical front-facing pose, arms and wings spread. Dark, menacing, realistic.
+
+## Built (Phase 15c, 2026-12-18; redrawn from the reference synthesis the same day)
+
+Built and drawn under `?models` and `?spawn=yig`: the horror budget (13,944 / 7,000 / 3,508 triangles, 1024 px page), 37 bones,
+21 clips. He is three generated parts and one built in code, joined in one distance field (`yig_body.py`, `tripo_field.py`):
+
+- **The torso** is the part generated on its own (`p1` below): the hooded horned head, the plated chest and the long clawed
+  arms. It is grown so the crown stands 4.4 m up (the horns' tips at 4.5 m, his capsule's height) and cut at the waist,
+  above 1.5 m.
+- **The wings** are cut off the back of the a4 (`yig_wings.py`): the membranes over 0.4 of its height, off its arms, without the
+  lower inner corner that would hang over the rattle. Each is set behind the hood at a shoulder blade, laid back 35° and swept
+  back 15° (clear of the head and the hood), and joined as a thin slab. The fingers stand 0.2 m over his 4.5 m capsule at rest
+  (`model.over` 0.35).
+- **The coil** is built in code below the waist: the reared trunk rising from one broad turn on the ground, round by his left,
+  the front and his right and up into the tail raised behind on his right, its rattle of six rings.
+
+The part's mouth is already open on its fangs, so there is no mouth cut: the jaw carries the lower lip, the fangs stay in the
+skull, and the forked tongue lies along the floor of the mouth (`yig_pieces.py`). It is drawn out past the lips on the flick, the
+hiss and the rattle's jets.
+
+The skeleton: the trunk's three bones, the neck and the nape, the head and the jaw, the tongue's two bones, each arm's shoulder
+blade, arm, forearm and hand, each wing's two bones (the arm to the knuckle, the fingers to the tip), the coil's eleven bones from
+under the trunk round to the tail, the tail's three and the rattle.
+
+At rest he sways a little on the reared trunk over the still coil. The head is held level, the wings breathe at a half fold and
+the claws flex. He swallows, now and then flicks the tongue, and the tail settles after. As he sets off he unwinds: the coil
+peels open from under him outward, each bone a tenth of a second after the one before it, until his lower body lies out behind
+him along the ground (`SETTLE` in `yig.py`; the game's `meta.settle`). Going, it slithers as a snake's does: a wave of S-bends
+runs back along it from the trunk's foot to the tail, as fast as he goes forward, so each bend bears on the ground where it lies
+as he passes over it, its crests a little lifted, the rattle held clear of the ground (`trail` in `yig_clips.py`). The reared
+trunk sways with the wave at its foot, the head held level over it, the wings folded back along his flanks. When he stops he
+winds it back up under him in the same order. Turning on the spot he stays wound, the coil slithering round under him. The
+unwound body is 7 m long behind him, outside his 1.5 m capsule: drawn, not struck.
+
+His blows (every wing motion here is `yig_wingbeat.py`'s layer over the clip):
+- **The fangs and the strike** lunge from the whole neck compressed. The arms are flung forward and out as he bites, and the
+  wings rise spread over the windup and come down in one heavy beat on the blow.
+- **The venom** is spat from the mouth 1.80 m up and 1.80 m ahead, under flared wings.
+- **The coils** let the outer turn and the tail out from the front of the coil as one raised whip. It sweeps from his right
+  round to his left, the coil turning under him, then back along its path, and then the neck drops for the fangs down the
+  middle. Through all three the claws are drawn up and back out of the sweep and the wings stay half raised, counter-swinging
+  the whip.
+- **The summon** lifts the rattle high and opens the coil.
+- **The slither** draws the front of the turn up and thrusts it ahead as the ram, the head folded back.
+- **The rattle** buzzes before the jaw opens on the fork, the flared wings trembling with it.
+
+At half his health he recoils into a low open coil, the tail freed and buzzing, the wings unfurling. His arrival rears him up out
+of the grass on the hiss, the wings unfolding from his back. He dies slack from the head down and topples forward over the coil,
+the wings slumping and folding, the tail settling last.
+
+The paint is one hide, the torso part's (`yig_paint.py`). Above the waist its own texture. Below it the coil and the tail wear
+that same texture, read off its back for their upper side and off its belly plates for their under side. The wings keep the a4's
+veins and folds, brought to the torso's colours. No gore: his death is his own. `check.py` is clean.
+
+### Tripo
+
+Four generations of five, and one part:
+- `a1` (model `01a2899c-cf28-722f-9198-b2a1a800a906`) was a plain snake's head with no brow.
+- `a2` (task `01a2899e-e932-71bb-bed5-e578e61beff7`, model `01a289a0-48db-7419-b859-536f94065fd4`) was the head study of the first
+  build, from the first draft prompt.
+- `a3` (task `01a28a46-70d4-7425-a087-15ddc0ab7acf`, model `01a28a48-0f70-7eeb-a504-c814d3d1bc36`) came after the author's word,
+  before the references were gathered: winged, with clawed arms, but its torso was a snake's neck, with no hood and no rattle.
+  Kept as a fallback.
+- `a4` (key `s15-yig-a4-20261218`, task `01a28a4c-d988-7899-bdcb-554d0cda2700`, model `01a28a4e-9351-79a6-92fc-0d266003948f`;
+  `hd`, `v3.5-20261108`, textured) is from the a4 prompt above as written. Again a winged snake with arms, with no man's torso
+  and no hood. **Its wings are built.**
+
+Negative prompt (a4): `cartoon, cute, toy, chibi, human legs, feet, clothing, armour, jewellery, crown, staff, weapon, multiple heads, pedestal, stone base, ground, rocks, small snakes`
+
+The torso, generated on its own (§13 of CREATURE_MODELS.md: a try and up to two retries; the first try kept). **Built:
+`s15-yig-torso-p1-20261218`**, task `01a28a50-bdb4-7dc3-b796-83a930522c45`, model `01a28a52-7600-7d43-b845-e402518ace7a` (`hd`,
+`v3.5-20261108`, textured). It came out as asked, the mouth open on the fangs a little against the prompt.
+
+> The upper body of Yig, the Father of Serpents, a horror serpent-man naga god, from the waist up only, cut off flat at the waist.
+> A gaunt, sinewy, muscular man's torso with broad bony shoulders and a deep chest, the belly and chest covered in pale
+> bone-coloured ribbed ventral scale plates, the back, shoulders and arms in dark olive-bronze snake scales with ochre diamond
+> bands. Two long arms held out from the body to the sides, hands with long bony fingers and hooked black claws. A wide flared
+> cobra hood behind a heavy serpent head with a man's jutting brow ridge, two short back-swept horns, deep-set burning amber eyes
+> and a skull-like lipless snout, the mouth closed over long fangs. Symmetrical front-facing pose. Dark, menacing, realistic.
+
+Negative prompt: `wings, tail, coil, legs, feet, hips, snake neck, cartoon, cute, toy, clothing, armour, jewellery, crown, staff, weapon, multiple heads, pedestal, stone base, ground`

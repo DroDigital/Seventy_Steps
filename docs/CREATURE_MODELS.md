@@ -172,6 +172,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 15c is built** (2026-12-18, redrawn the same day from the reference synthesis, §6): K’n-yan, the two gods, at the horror
+  budget (14,000 / 7,000 / 3,000 triangles, 1024 px page): `yig` (a winged serpent-man on a coil, the author's override of review
+  decision 5: the Tripo HD torso part `p1` and the a4's wings joined in one distance field to a coil built in code, 37 bones, 21
+  clips, the wings and claws moving through every clip, `yig_*`) and `tsathoggua` (Tripo HD `a3`, unrigged, the tail cut, the bat ears
+  a part of their own on bones of their own, our own 36-bone seated skeleton, the mouth cut and the eight-bone tongue stowed in it, 23
+  clips, `tsath_*`), each `check.py` clean, its summons those of 15b. 15d waits.
 - **Phase 15b is built** (2026-12-18): K’n-yan and N’kai, part 2: `gyaa_yothn` (Tripo HD `a3`, unrigged, our own 22-bone
   four-legged skeleton, 17 clips, `gyaa_*`), `beast_in_the_cave` (Tripo HD `a2` rigged biped, 29 bones, 17 clips, `cave_*`,
   `MODEL_TONE_SHARE` 0.2), both at the standard budget; `child_of_yig` (one code-built rattler, 1,200 / 600 / 280 triangles, drawn
@@ -179,7 +185,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   soft body, 4,200 / 2,300 / 1,100 triangles, `nkai_*`). `check.py` clean for all four; the Gyaa-yothn and Spawn field notes wait
   on the author's review of the bodies. 15c–15d wait.
 - **Phase 15a is built** (2026-12-18): K’n-yan, part 1, standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page) each:
-  `serpent_man` (Tripo HD `a4` rigged biped, 29 bones, 16 clips, `MODEL_TONE_SHARE` 0.24) and its eldritch variant's own asset
+  `serpent_man` (Tripo HD `a4` rigged biped, 32 bones, 16 clips, `MODEL_TONE_SHARE` 0.14) and its eldritch variant's own asset
   `serpent_man_eldritch` (built in code: two-loop coil, reared trunk, ribbed hood, 25 bones, 16 clips, `MODEL_TONE_SHARE` 0.22),
   one moveset `valusia_*` keyed on both; `kn_yan_dweller` (Tripo HD rigged biped, 46 bones, 17 clips, drape robe, the short sword
   its own part, `tsathian_*` with the fade a link); `ym_bhi` (Tripo HD rigged biped, 29 bones, 16 clips, `bhi_*`). `check.py`
@@ -426,6 +432,17 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   (`biped.FALL`: 80% let a planted toe through the closed hem), and swings at least as far as a shin swings past 30° (`biped.ROOM`:
   a leg stretched out behind takes the robe with it).
 - It must read at 400×225 and reward the 2× setting. Judge in the running game, never in Blender.
+- A boss is checked against how it is commonly drawn (2026-12-18, the author, on Yig and Tsathoggua: "please check google images for
+  reference (apply this to all future bosses as well)"). Before its prompt or its body is settled, search the art made of it (image
+  searches, the illustrators, the games' books) and write down on its sheet what the depictions share and what the tale gives;
+  build the recognisable form, and make it intimidating, a god or a horror that a fight is built round, never a plain animal.
+  Where the sheet or a review decided otherwise, say so to the author before building it.
+- **At least ten references, then one design** (2026-12-18, the author: "Prior to generating a boss, it is standard practice to
+  download a minimum of ten reference images—ideally representing diverse artistic interpretations—and synthesize the most effective
+  features into a singular, cohesive design"). Before a boss's first generation, download at least ten pictures of it by different
+  hands (painters, sculptors, illustrators of the games' books; DeviantArt's search feed lists many with their artists), into a new
+  scratchpad folder, never the repository, and study them. Write on its sheet, under "Reference synthesis", which features are kept
+  and from whom, read against the tale, and the prompt drawn from them; generate only then.
 
 ### §7 FIT TO THE GAME
 - One switch. Until I say otherwise the game draws sprites; models show with `?models` and in ?spawn and ?bestiary.
@@ -478,6 +495,26 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   markers the game already speaks: strike frames, foot contacts (footfalls, prints, dust), a cry's start. Sounds follow
   the markers (tests/soundSync).
 - Bone tracks are key-reduced and quantised.
+- **Every articulated part moves, and moves for a reason** (2026-12-18, the author: "For future bosses (including the current
+  iteration), ensure that all articulated components (e.g., coils, wings, jaws, and tentacles, etc.) exhibit dynamic and logical
+  movement to enhance the overall aesthetic impact of each boss."). On a boss, no coil, wing, jaw, tentacle, ear, tail, fin or arm
+  hangs still through a clip: each one breathes or shifts at rest, follows the body's gait, readies with the tell, answers the
+  blow (a wing's downbeat on the strike, a tail's counter-swing, ears laid back) and settles after it, flinches on a hurt, and
+  goes slack in death, timed by the clip's own marks. Chained clips hand a part over in the pose they share. Where a module's
+  blows are keyed for the body alone, the parts' motion may be one layer laid over every clip (`yig_wingbeat.py`,
+  `tsathoggua_twitch.py`). The motion is invented to fit and listed on the sheet; the self-hit pass holds it like any other.
+  A change of shape between standing and going (a coil unwound to slither, wound to stand) is not snapped by the game's 0.15 s blend:
+  the module's `SETTLE` gives each bone its own seconds over a start or a stop (the model's `meta.settle`,
+  `render/models/modelPlayer.ts`; `tests/modelSettle.test.ts`).
+- **A good-looking motion is never made worse to fit the balance** (2026-12-18, the author: "if any of the new models animations
+  changes anything about the balance, but looks good, it should never be changed for the worse just to fit the band"). A model's
+  clips, its shape and where its parts stand are chosen for how the creature looks and moves. If a clip that reads well moves the
+  fight out of its band in `tests/balance.test.ts` or `docs/BALANCE.md` (its parts struck where they stand, a blow timed by its tell,
+  a body laid out where a blade meets it or not), the clip stays: the fight is brought back by the fight's own numbers (its
+  health, damage, blows' frames and reach, `data/bossMoves*.ts`, `data/entities`), by what may strike it
+  (`data/hurt/policy.ts`), or it is left out of band, said in `docs/DECISIONS.md` and in the phase's summary for the author's
+  balance pass. A clip is changed only because it looks or moves wrong, never because of a balance number; a motion bent to a band
+  before this rule may be put back as it looked best, with the fight then rebalanced in numbers.
 
 ### §9 BOSS ATTACKS: REVIEWED AGAINST THE BODY, THEN RECALIBRATED
 Today each horror has one painted attack action that plays for every blow, so the picture never had to say which part
@@ -604,6 +641,10 @@ clip by `tools/creatures/selfhit.py`, at the build and in `check.py`, and every 
   (its clip sampled, its bones and its row written) about 76 µs a frame, 84 µs with every bone swelling and sixteen morphs, against
   38 µs at 128 bones; a swelling body reads two more texels a bone weight in the vertex stage and each morph past the fourth one more.
 - Tripo (2026-12-12, the author): up to five generations a creature from the same prompt, the best kept; past five, ask the author.
+- Parts on their own (2026-12-18, the author: "I now allow for the separate generation of individual body parts, enabling to
+  supplement or correct elements omitted or inaccurately rendered during the initial generation. (Up to 2 retries per part)"). A part
+  the body's generation left out or drew wrong (a wing, a hood, a hand, a rattle) may be generated alone from its own prompt, a first
+  try and up to two retries a part, and joined to the body in code (`tripo_field.py`); its generations are listed on the sheet.
 - Two bodies a boss (2026-12-13, the author; for every boss from now on): a boss whose forms look very different from one another (its
   phases, or its base and its eldritch variant, as the whisperer's man in the chair and its winged crustacean) may have two Tripo models
   in all, each from its own prompt with up to five generations, the best kept; past five, ask the author.

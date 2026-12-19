@@ -52,3 +52,84 @@ Draft Tripo prompt for the seated body
 > the broad shoulders and back. Enormous slack mouth with a visible rim, two deep-set eyes under sleepy lids,
 > loose cheeks, small forefeet set apart and folded rear haunches. Drowsy seated pose, mouth barely open.
 > No pedestal, surrounding slime, tentacles or extra creatures.
+
+## Reference synthesis (2026-12-18)
+
+The author found the first build, a plain seated black toad, as unfrightening as the first Yig. Before generating again, 22
+pieces by 22 artists on DeviantArt were studied (kept in the scratchpad, never committed). Among them: KingsOfEvilArt's crouching
+fanged toad, Yarona's shaggy colossus, GameOverDarkside's pot-bellied toad, goomi32, hawanja's *Codex*, Astanael's clawed
+sleeper, Beastrider9, EmptyEyes91's enthroned glutton, JSochart's shaggy maw, DeterFArt's sleepy bat-eared god, AdamChiron's
+furred, lidded toad, EderNogueira, mscorley's idol, Hutchinson1860's furred tarot and ValhaHazred's family. They were read
+against Clark Ashton Smith's own words: "very squat and pot-bellied, his head was more like that of a monstrous toad than a
+deity, and his whole body was covered with an imitation of short fur, giving somehow a vague suggestion of both the bat and the
+sloth. His sleepy lids were half-lowered over his globular eyes; and the tip of a queer tongue issued from his fat mouth." The
+design keeps what the strongest of them share:
+
+- **Seated and pot-bellied.** He sits squat on his haunches. A vast bloated belly sags between his knees (GameOverDarkside,
+  EmptyEyes91, DeterFArt, mscorley).
+- **The toad's head.** It sits on the shoulders with no neck: a flat broad skull and a lipless mouth wider than the head, closed
+  in a sullen grin (Yarona, KingsOfEvilArt, JSochart). The globular eyes bulge under heavy, sleepy, half-lowered lids (DeterFArt,
+  AdamChiron, Hutchinson1860).
+- **The bat.** Large pointed bat ears (DeterFArt, AdamChiron, ValhaHazred) and a snub bat's nose with flared nostrils
+  (KingsOfEvilArt). The folded vestigial wings a few draw are left out: Smith gives him only "a suggestion" of the bat.
+- **The sloth.** Long heavy arms with hands of long curved sloth claws, resting on the ground before him (Astanael, JSochart,
+  hawanja). Shaggy coarse black fur over the head, shoulders, back and arms (Yarona, JSochart, AdamChiron, Hutchinson1860)
+  thins to warty, leathery toad skin over the belly (KingsOfEvilArt, mscorley).
+- **The tongue.** Its tip lolls from the fat mouth (GameOverDarkside, KingsOfEvilArt, AdamChiron). It is built in code, so the
+  generated mouth is closed.
+- **Colour.** Sooty black fur. The belly and throat are a dark grey-green, the mouth's lining a wet red.
+- **What makes him frightening.** He is huge and heavy, and the claws lie ready on the ground. The drowsy lids can open all at
+  once on a ring of needle teeth when the mouth gapes (Yarona, JSochart, KingsOfEvilArt).
+
+Prompt (a3; the a2 submitted before the references were gathered was cancelled unfinished and counts)
+
+> Tsathoggua, the toad-god of N'kai, a monstrous squat pot-bellied god seated on its haunches. A huge flat toad head set straight
+> onto the shoulders with no neck, a vast wide lipless mouth from ear to ear, closed in a sullen grin; globular bulging eyes
+> under heavy sleepy half-lowered lids; large pointed bat ears and a snub bat nose with flared nostrils. Shaggy coarse black fur
+> over the head, shoulders, back and arms, thinning to warty leathery dark grey-green toad skin over the enormous bloated belly.
+> Long heavy arms reaching down to rest on the ground before it, hands with long curved sloth claws; short thick hind legs
+> folded under the belly with clawed toes. Symmetrical front-facing seated pose. Dark, menacing, realistic.
+
+## Built (Phase 15c, 2026-12-18; redrawn from the reference synthesis the same day)
+
+Built and drawn under `?models` and `?spawn=tsathoggua`: the horror budget (13,800 / 7,000 / 5,662 triangles, 1024 px page),
+36 bones, 23 clips. The body is the a3 below, unrigged, made whole in one distance field (`tsathoggua_body.py`): remeshed
+closed, the thin sheets of slime Tripo spread on the ground cleared away, the tail it laid on the ground behind him cut off and
+the stump rounded, the mouth cut along the line of the lips with a low hollow behind it. a3 gave no bat ears; the ear generated
+on its own (`p1` below, a pointed leathery leaf) is set at the crown on both sides and joined as a thin slab
+(`tsathoggua_ears.py`), coloured from its own texture. The ears stand 0.37 m over the 3.6 m capsule (`model.over` 0.4). The snub
+bat nose of the synthesis was not generated: the nose stays the toad's. On our own skeleton (`tsathoggua.py`): a trunk of three
+bones, the head with its jaw, two lids and two cheeks, the throat and the slack belly (these four swell), the long sloth arms from
+the shoulder blade to the clawed hand planted wide on the ground (the elbow set back so the arm stands a little bent), each ear
+on a bone of its own (it carries the ear from a fifth of the way up its foot, so the foot stays on the skull), the folded hind legs, and the tongue's chain of eight bones (`tsathoggua_tongue.py`) laid as a flat spiral in the hollow, its tip
+innermost. The paired lids open one after the other on its waking and droop as it slumbers; the cheeks fill one at a time for
+the lob and both for the breath; the tongue flicks straight out from a small gape; the belly flops between the planted claws;
+the hands lift and slap together for the ring; the yawn draws a long breath in under drooping lids before the jaw opens, then
+shakes wider as the head rolls over to one side and back, and shuts heavily; it speaks in three slow words a loop, the throat
+swelling before the jaw drops on each, the cheeks filling, the lids half down (`speak`, laid over what it plays); the gulp hollows the cheeks round a pursed mouth and the throat rebounds on the
+burst. The ears move through every clip (`tsathoggua_twitch.py`): drowsing, each flicks back on its own now and then, the
+right a beat after the left; they lie flat back over the windup of every blow and prick forward as it goes; they droop out to the
+sides as it slumbers and rise forward as it wakes. It dies spreading, the lids shutting left then right, the ears falling out
+slack. The paint is Tripo's texture (the shaggy black fur, the warty belly)
+drawn toward a black-brown, the throat and belly a little paler, the mouth's lining and the tongue a dark wet red
+(`tsathoggua_paint.py`). No gore: its death is its own. `check.py` is clean.
+
+### Tripo
+
+Three generations of five, and one part. `a1` (task `01a2899b-a45b-7b7e-b3b7-748581726235`, model
+`01a2899e-02ca-74bc-a012-3a75ed2a99c2`, from the first draft prompt) was the plain seated toad of the first build. `a2` (task
+`01a28a46-743a-7690-8484-b573bdde7893`) was submitted before the references were gathered and cancelled unfinished; it counts.
+**Built: `s15-tsathoggua-a3-20261218`**, task `01a28a4c-dccf-7053-9e97-be771073180e`, model
+`01a28a4f-b344-7560-993f-1c7de9ff903a` (`hd`, `v3.5-20261108`, textured), from the a3 prompt above as written: seated, shaggy
+black fur, a warty belly, lidded eyes and long claws, but no bat ears, two small horns, and a tail on the ground.
+
+Negative prompt: `cartoon, cute, toy, frog prince, pedestal, stone base, idol, statue, slime puddle, tentacles, wings, extra creatures, crown, jewellery, horns, glowing eyes, open mouth, tongue`
+
+The ear, generated on its own (§13 of CREATURE_MODELS.md: a try and up to two retries; the first try kept): **`s15-tsathoggua-ear-p1-20261218`**,
+task `01a28a53-0ee7-767d-9d0f-f60d06696501`, model `01a28a54-8b36-7e26-89a8-89973fd81d03` (`hd`, `v3.5-20261108`, textured).
+
+> A single large pointed bat ear on its own, as from a giant monstrous bat-toad god: a tall leathery ear, broad at the base and
+> tapering to a sharp point, the back covered in short coarse sooty black fur, the hollow inside of the ear dark grey leathery skin
+> with raised veins and a few folds, the rim ragged. Thick, solid, upright, the base cut off flat. Dark, realistic.
+
+Negative prompt: `head, face, body, two ears, pair, rabbit, cat, elf, cartoon, cute, toy, earring, jewellery, pedestal, base, stand`

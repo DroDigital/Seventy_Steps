@@ -65,12 +65,15 @@ export function partNear(model: CreatureModel, mats: Float32Array, scale: number
 
 /** A point of the world as the rest pose has it, by the bone that carries it: where a wound made there stays. */
 export function restOf(mats: Float32Array, bone: number, x: number, y: number, z: number, out: { x: number; y: number; z: number }): void {
-  const o = bone * 12; // the matrix is a turn times the body's size, and a place: undone by its transpose over the size squared
+  const o = bone * 12; // the matrix is a turn times a size along each of the bone's axes (a swelling belly's is uneven), and a place:
+  // undone by its transpose, each axis over its own column's length squared
   const [dx, dy, dz] = [x - mats[o + 3], y - mats[o + 7], z - mats[o + 11]];
-  const s2 = mats[o] * mats[o] + mats[o + 4] * mats[o + 4] + mats[o + 8] * mats[o + 8] || 1;
-  out.x = (mats[o] * dx + mats[o + 4] * dy + mats[o + 8] * dz) / s2;
-  out.y = (mats[o + 1] * dx + mats[o + 5] * dy + mats[o + 9] * dz) / s2;
-  out.z = (mats[o + 2] * dx + mats[o + 6] * dy + mats[o + 10] * dz) / s2;
+  const sx = mats[o] * mats[o] + mats[o + 4] * mats[o + 4] + mats[o + 8] * mats[o + 8] || 1;
+  const sy = mats[o + 1] * mats[o + 1] + mats[o + 5] * mats[o + 5] + mats[o + 9] * mats[o + 9] || 1;
+  const sz = mats[o + 2] * mats[o + 2] + mats[o + 6] * mats[o + 6] + mats[o + 10] * mats[o + 10] || 1;
+  out.x = (mats[o] * dx + mats[o + 4] * dy + mats[o + 8] * dz) / sx;
+  out.y = (mats[o + 1] * dx + mats[o + 5] * dy + mats[o + 9] * dz) / sy;
+  out.z = (mats[o + 2] * dx + mats[o + 6] * dy + mats[o + 10] * dz) / sz;
 }
 
 /** A direction of the world as the rest pose has it, by that bone (a unit vector for a unit one). */

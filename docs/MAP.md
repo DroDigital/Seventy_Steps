@@ -327,6 +327,22 @@ New work adds its line here, not to CLAUDE.md.
   blows `gyaa_*`, `cave_*`, `brood_prick` in `data/foeMovesLesser.ts` and `nkai_*` in `data/foeMovesGreater.ts`, their looks in
   `data/foeBlows.ts`; baked hurt shapes `src/data/hurt/shapes/{gyaa_yothn,beast_in_the_cave,child_of_yig,formless_spawn}.ts`;
   `MODEL_TONE_SHARE` for the Beast and the Child.
+- 2026-12-18, K’n-yan, the two gods (Phase 15c; `docs/creature_models/{yig,tsathoggua}.md`): `tools/creatures/tripo_field.py` (a
+  Tripo body as a distance field: remeshed closed, signed at any points, to be cut or joined to clay before its surface is drawn
+  again); `tools/creatures/creatures/yig*.py` (`_body` the Tripo HD torso part `p1` cut at the waist and joined to the clay of a
+  coil built in code and to the wings; `_wings` the a4's wings cut off its back, set and laid back behind the hood, joined as slabs;
+  `yig.py` the 37-bone skeleton, the arms and wings, the jaw sharing the lower lip; `_pieces` the forked tongue; `_clips` the carried
+  clips and acts with `reach` (the neck's bend that puts a point where a blow wants it), `lay` (a chain laid toward points) and the
+  claws' `bend`, `drawn`, `lowered`; `_blows` the nine blows, the outer turn swept as a whip; `_fall`; `_wingbeat` the wings' and
+  claws' motion laid over every clip; `_paint` one hide, the torso's texture read along the coil, the wings brought to its colours;
+  `trail` and `slither` in `_clips` the coil unwound behind him going and slithering wound turning; `SETTLE` in `yig.py` each coil
+  bone's own seconds over a start or a stop, read by `render/models/modelPlayer.ts` as `meta.settle`, held by
+  `tests/modelSettle.test.ts`),
+  `tsathoggua*.py` (Tripo HD gen `a3`, unrigged; `_body` closes it, clears the slime, cuts the tail and the mouth; `_ears` the ear
+  part `p1` set at the crown as slabs, with its bone and weights; our own 36-bone skeleton; `_tongue` the eight-bone chain stowed in
+  the mouth; `_clips`, `_blows`, `_fall`, `_twitch` the ears' motion over every clip, `_paint`); the review's performers and reshapes
+  on `yig_*` and `tsath_*` in `data/bossMovesDeep.ts`; `does: 'arrive'` in both scenes of `data/cutscenesBoss.ts`; baked hurt shapes
+  `src/data/hurt/shapes/{yig,tsathoggua}.ts`.
 - 2026-12-18, Phase 15's mends: `tools/creatures/biped.py` `skeleton(..., necks=n)` (a neck of `n` links, `neck_links`; the rig's
   trunk takes them), `serpent_man.py` the three-link neck and `serpent_man_tongue.py` (the forked tongue on its own bone, slid by a
   `pos` track); `gyaa_yothn_body.py` `_pad` (each hoof drawn round into a pad), `gyaa_yothn_fall.py` `_rolled` (the legs carried

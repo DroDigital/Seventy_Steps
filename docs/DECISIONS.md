@@ -3259,3 +3259,83 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   rib it read as two lobes on a stalk. `MODEL_TONE_SHARE` for the standing form 0.14 (0.24): by moon its olive still went grey.
 - Not mended here: the Spawn's final look and the Gyaa-yothn and Spawn field notes wait on the author; the balance failures
   (Azathoth's bound, the Haunter's start 7) are left as the author asked.
+
+
+### Phase 15c — Yig and Tsathoggua (2026-12-18)
+
+- (Superseded by the redo below, as are the next two bullets' bodies: kept for the record.) Both bodies from the sheets' draft
+  prompts as written: Tsathoggua the first take; Yig's head study the second (the first a plain
+  snake head with no brow; the second the heavy brow, the cheek planes, the saddles at the nape and the pale throat).
+- Yig is not one generated body: the sheet asks for the head fitted against a study and the scales swept along a spine. The study is
+  turned to face +z, grown so the crown stands at 4.45 m, cut under 3.65 m and joined in one distance field (`tripo_field.py`, new,
+  shared with Tsathoggua's body) to the clay of a spine built in code: the reared trunk rising from the middle of one broad turn on
+  the ground, the tail raised behind on his right. One turn, not the sheet's frames' two loops: the second loop lay where the coil
+  sweep must pass. The fangs fold on the palate in a hollow cut under it and swing down on the bite (a viper's), the forked tongue
+  is drawn long out of the mouth by a `scale` track (`SCALES = ['tongue2']`) rather than slid.
+- `yig_coils`: the review's "the whole body need not spin" is read as no full spin. The outer turn and the tail are let out from the
+  front of the coil as one raised whip and laid toward the hit sphere's bearing on each frame; the coil also turns under him (`root`
+  yaw) 45° through the sweep and on to 90° as it loads for `yig_coils_2`, which brings it back to 20° and `yig_coils_3` home. From
+  the front of the coil the whip alone cannot reach his left without folding back over the coil it leaves.
+- Tsathoggua's slime: Tripo spread thin sheets on the ground about the toad although the prompt forbade them; they are cleared in the
+  field (any column of solid that starts on the ground and ends under 0.14 m with air over it, in a patch over 0.08 m²), not
+  painted over.
+- Neither sheds a part: both deaths are their own (`bossDeathsDeep.ts`, no `gore`), so `SEVER = {}`, as Father Dagon's and Mother
+  Hydra's. Yig's sheet allows a capped tail on a killing cut; his scripted death has none to show it.
+- The sheets' stale 15a line in CREATURE_MODELS.md is mended: the serpent man has 32 bones (the three-link neck) and
+  `MODEL_TONE_SHARE` 0.14.
+- 15c redo (the author): Yig becomes a winged serpent-man on a coil, overriding review decision 5 (no torso); Tsathoggua is redrawn
+  from reference art. Rule for every boss (CREATURE_MODELS §6): ≥10 references by different hands, studied in the scratchpad,
+  synthesized on the sheet before generating. Rule (§13): a part missed or wrong may be generated alone, a try and two retries.
+- Yig a3 (already finished when the rule came) counts and is kept as a fallback: winged with clawed arms, but its torso is a snake's
+  neck, no hood, no rattle. Tsathoggua's cancelled a2 counts too (a3 is the first from the synthesis).
+- Tsathoggua keeps no wings: Smith gives "a suggestion" of the bat; the ears and the nose carry it. The tongue stays code-built, so
+  the generated mouth is asked closed.
+- Yig as built: the torso part (p1, the hooded horned head, the plated chest, the long clawed arms) joined in one distance field to
+  the coil's clay above 1.5 m; the a4's wings cut off its back (above 0.4 of its height, off its arms) and joined as thin slabs at
+  his shoulder blades, each wing two bones (the arm to the knuckle, the fingers to the tip). The part's mouth is already open with
+  its fangs set in the skull: no mouth cut, the jaw shares the lower lip, and the fangs stay on the head (they no longer swing).
+  The old fang channel becomes the claws: on the bite and the strike the arms are flung forward and out.
+- Tsathoggua as built: a3's tail, lying on the ground behind, is cut off in the field and the stump rounded; the bat ears are the
+  ear part (p1) set at the crown on both sides as slabs and coloured from their own texture. They stand 0.37 m over the capsule:
+  `model.over` 0.4, as the Mi-Go's and the Haunter's wings. The snub bat nose was not generated: the nose stays the toad's.
+- Tsathoggua's elbow is set 0.25 m back and out of the arm's middle so the sloth arm stands bent at rest: the straight arm left the
+  planted hands out of reach whenever the bulk moved.
+- Rule (CREATURE_MODELS §8, the author): every articulated part of a boss moves with purpose in every clip. Yig's wings get a layer over
+  all 21 clips (`yig_wingbeat.py`: the breath at rest, folded back sliding, flared on the threats, the windup and downbeat on the
+  strikes, poised through the chained coils, flinch, unfurl, slump) and his claws flex at rest; Tsathoggua's ears get bones of their
+  own (36 bones) and a layer (`tsathoggua_twitch.py`: flicks at rest, laid back over each windup and pricked on the blow, drooped
+  asleep, raised waking).
+- Yig's parts drew apart in colour (the author): the coil now wears the torso part's own texture (read off its back and its belly
+  plates along the spine) instead of a painted pattern, and the wings are brought to the torso's colours by matching each channel's
+  mean and spread to its arms. The wings passed through the head and the hood (the author): their root moved to (0.6, 3.4, -1.2) and
+  each wing laid back 35° and swept back 15° about it (`yig_wings.TILT`), found by search: no wing point inside the torso but its
+  root; its lowest edge 2 m up, clear of the rattle.
+- Yig's two fang blows (`yig_fangs`, `yig_coils_3`) are performed `by: 'head'`: the torso part's fangs are set in its skull, no part of their own.
+- Yig's coil vanished from a few metres off (the author): the lightest level of detail had kept almost none of them: kept to the page's
+  seams, the wings' many charts held most of its budget. That level now collapses across the seams (`ACROSS_SEAMS = (2,)`, as ten
+  creatures before him) and keeps about 290 of the coil's triangles; `spare` keeps the coil and the tail at the first collapse too. The coil's upper side, read off his darkest hide, is lifted 30% (`LIFT`) so it reads on the floor.
+- Yig unwinds to move and winds up to stand (the author): his walk and run lay the coil out behind him in travelling S-bends (the wave
+  as long as the stride, so the bends stay put on the ground), and a start or a stop takes each coil bone over its own time, a tenth
+  of a second more per bone toward the rattle (`SETTLE` -> the model's `meta.settle`, read by `render/models/modelPlayer.ts`; other
+  bones and other models keep the 0.15 s blend). The unwound body trails 7 m behind his 1.5 m capsule and is drawn, not struck: the
+  simplest fit, since his capsule and the hurt volumes stay the coiled god's.
+- Tsathoggua speaks (speechBosses.ts) and so has a `speak` loop (tests/modelActs.test.ts): three slow words, the throat swelling
+  before the jaw drops on each, laid over whatever it plays. Its yawn read as the Dunwich Horror's phase (the jaw's curve, on the five
+  bones the two share by name): it now breathes in first, shakes the jaw wider as the head rolls, and shuts heavily.
+- `restOf` (render/models/modelParts.ts) undid a bone's matrix as a turn times one size; Tsathoggua's dying belly is swollen unevenly
+  (1.08, 0.92, 1.06) and a wound's rest spot slipped 1.4 mm. Each axis is now undone by its own column's length: exact for a turn
+  times a size along each axis.
+- **A good-looking motion is never made worse to fit the balance** (the author, 2026-12-18; written as a rule in docs/CREATURE_MODELS.md
+  §8, for every model to come and those made before it). A clip that reads well stays when it moves a fight out of its band; the
+  fight is mended by its numbers or the struck volume's policy, or left out of band and said. Looked for in the models made before
+  it: none on record was bent to a band (the Dunwich Horror's stoop was held by its self-hit gate, not by balance).
+- **Yig's fight is left out of its band** (by that rule; for the author's balance pass). Struck where his model's parts stand
+  (data/hurt/shapes/yig.ts), the balance bot deals 3,000 to 3,400 of his 4,300 in 600 s and pays 5.8 lives (struck as his old
+  capsule: 82 s, 0.42 lives). Not the slither alone: standing, his trunk rises 0.42 m behind his capsule's middle and only the coil's
+  low front edge comes toward a blade, 0.96 m past where his 1.5 m capsule lets one stand (Tsathoggua's worst side: 1.10 m, and his
+  front meets the blade), so the bot's blows passed wide on 402 of the 404 frames they were tried in his idle; unwound, his front is 1.69 m off. A
+  carry of the whole body a metre forward as he goes (the trunk leading over the capsule's front) was tried and taken out again: the
+  bot still did not finish, and it changed the look only for the band. Ways to mend it in numbers, for the author: his capsule's
+  radius brought to his body's (1.5 to about 1.0 m, `sprite.body` in data/entities/greatOldOnes.ts), or his body kept to the
+  capsule as before (`CAPSULE_MODELS` in data/hurt/policy.ts). docs/BALANCE.md is not written again.
+
