@@ -25,7 +25,7 @@ PASSES = 8  # how many times each chain is pushed in a frame
 STEP = np.radians(12.0)  # the most a bone is turned in one pass
 GAP = 0.005  # metres of clearance sought beyond touching (the capsules are coarser than the skin)
 NEAR = 0.3  # a push at a share along the bone nearer its joint than this is carried as if it were this far out
-TURN = np.radians(58.0)  # the most a chain bone turns between two frames (seams.py allows 75; the player 60, and the file's rounding eats
+TURN = np.radians(59.5)  # the most a chain bone turns between two frames (seams.py allows 75; the player 60, and the file's rounding eats
 # a little: 2026-12-19, Wilbur's feeler03 at 60.002)
 
 
@@ -147,8 +147,24 @@ class Apart:
                 local[i] = qmul(qinv(wq[p]), wq[i]) if p >= 0 else wq[i]
         return {name: local[i] for i, name in enumerate(sk.names) if np.abs(local[i] - IDENT).max() > 1e-9}
 
-    def settle(self, rot):
-        """A clip's rotations (F+1, B, 4), signed through the clip: no chain bone turning more than TURN between two frames."""
+    def settle(self, rot, loop=False):
+        """A clip's rotations (F+1, B, 4), signed through the clip: no chain bone turning more than TURN between two frames. A loop is
+        held round twice and the second time kept, so that it begins where it ends (once, its last frames lagged its first: Wilbur's run,
+        2026-12-19)."""
+        if loop and len(rot) > 2:
+            ring = np.concatenate([rot[:-1], rot[:-1], rot[:1]])
+            for i in self.chain:  # (one sign through the two rounds)
+                for f in range(1, len(ring)):
+                    if ring[f, i] @ ring[f - 1, i] < 0:
+                        ring[f, i] = -ring[f, i]
+            self._held(ring)
+            n = len(rot) - 1
+            rot[:] = ring[n:]
+            return rot
+        return self._held(rot)
+
+    def _held(self, rot):
+        """No chain bone turning more than TURN between two frames, from the first frame on."""
         for i in self.chain:
             for f in range(1, len(rot)):
                 a, b = rot[f - 1, i], rot[f, i]
