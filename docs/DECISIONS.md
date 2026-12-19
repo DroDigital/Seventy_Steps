@@ -3372,3 +3372,12 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   13 m its damage stalls for about 80 s around his second phase (the children summoned, the rattle, the slither; every move of his is in
   the cane's reach from ahead, measured frame by frame, so not his body), and that run carries the mean. At 2,900: 120 s, 0.89 lives, in
   band; docs/BALANCE.md written again.
+- **The Haunter's lamplight no longer doubles the blade** (the author, 2026-12-19: it fell too quickly, its light multiplier too high).
+  In a lit lamp's reach it took 1.5 times the cane's damage and burned 12 hp a second; lured there, the balance bot felled its 1,050 in
+  13 s for 0.07 lives. The multiplier alone would have had to drop below 1, leaving a lamp-lit Haunter harder to wound than any other
+  boss, against its tale (the light is what it cannot bear). So the light now lifts its ward and no more (`REALITY.inLight` 1, in the
+  dark still 0.1), the burn is a slow scorch (2 hp/s), and its health rises 1,050 to 1,550: just under Medusa's 1,600, so it stays the
+  first horror met in Providence (the balance model meets a ring's horrors by health; at 2,200 it fell to seventeenth, Providence read
+  as beyond a new investigator and the main line lost its next step, tests/journey.test.ts). It is held to its band again (`EXEMPT` in
+  tests/balance.test.ts): at its standing, 31 s and 0.32 lives, beside Medusa's 43 s and 0.31 and the Terrible Old Man's 34 s and 0.30
+  (the named band 14 to 90 s); the boss bot fells it in 30 to 40 s. Only the Haunter is light-bound, so nothing else moves.

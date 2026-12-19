@@ -24,8 +24,8 @@ nothing in its way.
   in this simulation; these raw costs are never divided by the scaling factors.
 - Ghatanothoa is fought with the gaze waived (its seconds scaled by the half of a fight in its sight), Shub-Niggurath with
   its roots down (forty seconds more, to cut them), and the Great Ones and 'Umr at-Tawil with the void under their hidden
-  platforms shut (a person with insight keeps to the platforms): the bot plays those badly. The Haunter of the Dark is not held
-  to the bounds: it is hurt only by lamplight (a person lures it to a lamp). Azathoth is also exempt from the bot's time and pressure bands:
+  platforms shut (a person with insight keeps to the platforms): the bot plays those badly. The Haunter of the Dark is hurt
+  only by lamplight: the bot lures it to a lamp, as a person does (2026-12-19). Azathoth is exempt from the bot's time and pressure bands:
   its increased health is deliberate; it may cost at most 3 lives at its standing, and must cost the most of any.
 - Dagon and Hydra share one encounter. Their individual rows are supplemental; `tests/seaBosses.test.ts` also checks both together at the expected standing, including combined time and damage against one healing inventory. Solo pressure floors are lower for these two members, while their upper limits remain in force. They take turns: the second begins a blow only 48 frames after the first's has ended, and after every 3 blows between them both hold back for 150 frames (2026-11-29).
 
@@ -42,13 +42,13 @@ nothing in its way.
 | 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 44 | 362 | 272 | 5 | 0.44 | 0 |
 | 9 | The Unnamable | 8/3/7 | 4 | 2000 | 72 | 482 | 288 | 6 | 0.49 | 0 |
 | 10 | The Black Man | 8/4/7 | 5 | 2500 | 85 | 611 | 288 | 6 | 0.62 | 0 |
-| 11 | The Haunter of the Dark | 9/4/8 | 5 | 1050 | 13 | 68 | 304 | 6 | 0.07 | 0 |
+| 11 | The Haunter of the Dark | 9/4/8 | 5 | 1550 | 31 | 327 | 304 | 6 | 0.32 | 0 |
 | 12 | The Gorgon of Medusa's Coil | 9/4/9 | 5 | 1600 | 43 | 354 | 304 | 7 | 0.31 | 0 |
-| 13 | The Terrible Old Man | 10/5/9 | 5 | 1650 | 34 | 364 | 320 | 7 | 0.30 | 0 |
-| 14 | Simon Orne | 10/5/10 | 5 | 1700 | 50 | 328 | 320 | 7 | 0.27 | 0 |
+| 13 | The Terrible Old Man | 10/5/9 | 5 | 1650 | 34 | 359 | 320 | 7 | 0.30 | 0 |
+| 14 | Simon Orne | 10/5/10 | 5 | 1700 | 50 | 327 | 320 | 7 | 0.27 | 0 |
 | 15 | Edward Hutchinson | 11/5/10 | 5 | 1750 | 41 | 468 | 336 | 7 | 0.37 | 0 |
-| 16 | Lilith | 11/5/11 | 5 | 1900 | 50 | 499 | 336 | 8 | 0.35 | 0 |
-| 17 | The Shunned House Entity | 12/6/11 | 5 | 1950 | 39 | 582 | 352 | 8 | 0.39 | 0 |
+| 16 | Lilith | 11/5/11 | 5 | 1900 | 50 | 498 | 336 | 8 | 0.35 | 0 |
+| 17 | The Shunned House Entity | 12/6/11 | 5 | 1950 | 39 | 579 | 352 | 8 | 0.39 | 0 |
 | 18 | Joseph Curwen | 12/6/12 | 5 | 2200 | 58 | 585 | 352 | 8 | 0.40 | 0 |
 | 19 | Wilbur Whateley | 13/6/12 | 5 | 2400 | 73 | 687 | 368 | 8 | 0.44 | 0 |
 | 20 | The Dunwich Horror | 13/6/13 | 5 | 2950 | 56 | 718 | 368 | 9 | 0.42 | 0 |
@@ -99,8 +99,8 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 8 | 75 | 640 | 5 | 0.04 | 0 |
 | 9 | The Unnamable | 30/30/30 | 10 | 2000 | 10 | 52 | 640 | 6 | 0.02 | 0 |
 | 10 | The Black Man | 30/30/30 | 10 | 2500 | 17 | 122 | 640 | 6 | 0.06 | 0 |
-| 11 | The Haunter of the Dark | 30/30/30 | 10 | 1050 | 8 | 35 | 640 | 6 | 0.02 | 0 |
-| 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 18 | 143 | 640 | 7 | 0.06 | 0 |
+| 11 | The Haunter of the Dark | 30/30/30 | 10 | 1550 | 12 | 58 | 640 | 6 | 0.03 | 0 |
+| 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 18 | 142 | 640 | 7 | 0.06 | 0 |
 | 13 | The Terrible Old Man | 30/30/30 | 10 | 1650 | 11 | 38 | 640 | 7 | 0.02 | 0 |
 | 14 | Simon Orne | 30/30/30 | 10 | 1700 | 12 | 88 | 640 | 7 | 0.04 | 0 |
 | 15 | Edward Hutchinson | 30/30/30 | 10 | 1750 | 13 | 157 | 640 | 7 | 0.06 | 0 |

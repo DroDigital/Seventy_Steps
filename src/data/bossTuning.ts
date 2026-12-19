@@ -98,9 +98,9 @@ export const REALITY = {
   lamps: 4, // light sources an arena of lamps holds
   lampRadius: 6, // what a lit lamp lights
   lampReach: 2.5, // the investigator relights a lamp this close
-  inLight: 1.5, // damage a light-bound boss takes inside a lit lamp's reach...
+  inLight: 1, // damage a light-bound boss takes inside a lit lamp's reach (2026-12-19: 1.5, and the Haunter, lured to a lamp, fell in 13 s for 0.07 lives: the light lifts its ward, no more)...
   inDark: 0.1, // ...and outside every one
-  lightBurn: 12, // hp/s it loses while it stands in the light
+  lightBurn: 2, // hp/s it loses while it stands in the light (2026-12-19: 12)
   petrifyRate: 1 / 480, // petrification per frame in a petrifying boss's sight: stone in eight seconds (four until 2026-11-26: unfair in playtesting)...
   petrifyDecay: 1 / 300, // ...and it wears off this fast out of sight
   petrifyRange: 45,

@@ -101,8 +101,8 @@ const AT_CAP_TEXT = `
 
 The same bot, from ${CAP.starts.length} starts (${CAP.starts[0]} to ${CAP.starts[CAP.starts.length - 1]} metres off), with every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might, which give ${healthAt(LEVELS.vigour.max)} health, ${staminaAt(LEVELS.endurance.max)} stamina and blows of ${mightAt(LEVELS.might.max).toFixed(2)}) and the cane at +${CAP.reinforced}. The horrors are as they are at the standing, and every level counts (2026-12-04: the measure that held a person to a horror's standing is gone; as in the soulslikes, a person who levels past the road makes a horror easier by their own choice): this table is how far the levels carry them. **Our health** is their whole health, and the lives are weighed against it. Dagon and Hydra's combined encounter is additionally bounded in \`tests/seaBosses.test.ts\`.
 `;
-/** The Haunter needs lamplight; Azathoth's health is intentionally outside the bot's balance limits. */
-const EXEMPT = ['haunter_of_the_dark', 'azathoth'];
+/** Azathoth's health is intentionally outside the bot's balance limits. (2026-12-19: the Haunter, which needs lamplight, is held to its band now that the bot walks to a lamp, `lamps`.) */
+const EXEMPT = ['azathoth'];
 
 const INTRO = `# The balance table
 
@@ -130,8 +130,8 @@ nothing in its way.
   in this simulation; these raw costs are never divided by the scaling factors.
 - Ghatanothoa is fought with the gaze waived (its seconds scaled by the half of a fight in its sight), Shub-Niggurath with
   its roots down (forty seconds more, to cut them), and the Great Ones and 'Umr at-Tawil with the void under their hidden
-  platforms shut (a person with insight keeps to the platforms): the bot plays those badly. The Haunter of the Dark is not held
-  to the bounds: it is hurt only by lamplight (a person lures it to a lamp). Azathoth is also exempt from the bot's time and pressure bands:
+  platforms shut (a person with insight keeps to the platforms): the bot plays those badly. The Haunter of the Dark is hurt
+  only by lamplight: the bot lures it to a lamp, as a person does (2026-12-19). Azathoth is exempt from the bot's time and pressure bands:
   its increased health is deliberate; it may cost at most ${AZATHOTH_STANDING_MAX} lives at its standing, and must cost the most of any.
 - Dagon and Hydra share one encounter. Their individual rows are supplemental; \`tests/seaBosses.test.ts\` also checks both together at the expected standing, including combined time and damage against one healing inventory. Solo pressure floors are lower for these two members, while their upper limits remain in force. They take turns: the second begins a blow only ${SEA_BOSSES.rest} frames after the first's has ended, and after every ${SEA_BOSSES.breather.after} blows between them both hold back for ${SEA_BOSSES.breather.frames} frames (2026-11-29).
 

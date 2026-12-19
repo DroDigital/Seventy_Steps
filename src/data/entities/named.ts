@@ -83,7 +83,7 @@ export const NAMED = tier('named', [
     id: 'haunter_of_the_dark', name: 'The Haunter of the Dark', source: 'The Haunter of the Dark', regions: ['providence'], canonLooks: true,
     sprite: { silhouette: 'winged', palette: 'rubber', scale: 4, eyes: 3, wings: 2, glow: 'magenta' }, model: { asset: 'haunter_of_the_dark', over: 1 }, // a blur of denser blackness smoking at its edges, two black wings, one three-lobed eye shut until it strikes (2026-12-07, docs/creature_models/haunter_of_the_dark.md)
     ...scripted('boss', phases(ph(1, { haunter_stoop: 2, haunter_talon: 1, haunter_snuff: 1, haunter_foetor: 1 }, { hooks: ['light_dependency'], arena: 'lamps' }), ph(0.5, { haunter_stoop: 2, haunter_talon: 1, haunter_snuff: 2, haunter_wingbeat: 1, haunter_eclipse: 1 }, { hooks: ['light_dependency'] })), { hover: 2 }),
-    stats: st(1050, 260, 40, 4.6, 4, 10), weak: ['light'], drops: { echoes: 4000 }, insightOnSight: 2,
+    stats: st(1550, 260, 40, 4.6, 4, 10), weak: ['light'], drops: { echoes: 4000 }, insightOnSight: 2, // (2026-12-19: health 1050 to 1550, with lamplight no longer doubling the cane, data/bossTuning.ts REALITY; under Medusa's 1600, so it is still the first horror met in Providence, tests/journey.test.ts)
   },
   {
     id: 'whisperer', name: "The Whisperer in Akeley's Chair", source: 'The Whisperer in Darkness', regions: ['vermont'], canonLooks: true,
