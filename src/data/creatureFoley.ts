@@ -25,4 +25,11 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     crack: far('boneSwell'),
     eyes: near('eyelidPeel'),
   },
+  charles_le_sorcier: { // (rework 2, his `phase`: the elixir fails in him; he retches blood, his skin withers on the bone, he draws the phial, his bent spine cracks straight and he hisses)
+    retch: near('bloodRetch'),
+    wither: near('skinWither'),
+    phial: near('phialDraw'),
+    crack: far('spineCrack'),
+    hiss: far('serpentHiss'),
+  },
 };
