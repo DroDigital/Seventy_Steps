@@ -250,10 +250,9 @@ def bake(mod, sk, work, redo=False):
     else:
         clips = mod.clips(sk)
     out, said = [], []
-    import chainapart
-    push = chainapart.of(mod, sk)  # (made once for every clip: None unless the creature opts in)
-    for c in clips:
-        rot, pos, notes = solve_clip(mod, sk, c, push)
+    import solvepool  # the clips solved across the cores, the same numbers one process gives (2026-12-19: the solving was one core's)
+    solved = solvepool.solve(mod, sk, clips)
+    for c, (rot, pos, notes) in zip(clips, solved):
         said += sorted(notes) + qa(mod, sk, c, rot, pos)
         out.append({'name': c.name, 'frames': c.frames, 'loop': c.loop, 'stride': c.stride, 'markers': c.markers, 'rot': rot, 'pos': pos})
         if getattr(mod, 'MORPHS', None):  # a soft body's surface: its morphs' weights on every frame (morphs.py)

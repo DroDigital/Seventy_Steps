@@ -3537,3 +3537,10 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   subset size (it proves a font was subset, which costs no quality).
 - The counts themselves stay (the author, asked the same day: "Keep them"): a horror's nearest level about 14,000 triangles (Wilbur
   20,000) and a standard enemy's 5,000, each creature's `TRIS`, for the retro look; only the checks' ceilings are gone.
+
+## The build's clips solved across the cores (2026-12-19, the author: "can we do anything to speed up the build processes")
+- `keykit.bake` solved every clip one after another on one core; it now hands them to `solvepool.solve` (forked workers, the longest
+  first, `SOLVE_JOBS` to say how many), which capcheck.py already used. The same arrays and notes, checked on the K'n-yan dweller's 17
+  clips: 8.9 s on one core, 3.6 s on the four with a build beside it. Sculta (github.com/wrong-nebula/sculta, GPL-3.0) was looked at and
+  not taken: it decimates and unwraps, which are minutes of a build, and does none of the slow part (solving the clips, the self-hit pass
+  over the skinned body, the paint).
