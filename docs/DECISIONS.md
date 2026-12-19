@@ -3572,3 +3572,10 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   for the second phase, where alone they play.
 - **Blows kept, only their reach into the tunic refitted**: the new breast stands further out than the clay one, so where the hand
   goes in for a phial was moved onto it; the throws and the seizing are as they were.
+- **Fingers and sleeves** (the author, the same day: "add bones to each finger ... also (if not already in planning) add cloth sim";
+  "the hands interlacing is not a problem"). The biped kit is not changed (every other biped keeps its hand of three digits): Charles's
+  own module adds three bones a finger on Tripo's joints and weights and solves them after the kit (`_fingers`), so his clips' `curl`
+  and `thumb` still close the hand, now joint by joint; the joints' shares were set so a hand closed on a phial stops at its palm.
+  Cloth was there already (the skirts hung by the game, the beard on a chain); the bell sleeves are added as one swung bone each.
+  The hair and the hood are not: they lie on his back in one skin and move with the `bristle` morph. His hands held before his face
+  stay interlaced, a little looser than first keyed so the self-hit gate (2.5 cm, skin on skin) holds.

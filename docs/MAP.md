@@ -385,4 +385,5 @@ New work adds its line here, not to CLAUDE.md.
   `bristle` morphs; `STAGES`), `charles_le_sorcier_clips.py` (each clip made for both phases, `staged`, `late`; `phase`: the retch,
   the withering, the phial and the break on the hiss), `charles_le_sorcier_paint.py` (Tripo's texture taken to marble flesh and black
   hair); his five sounds (`public/audio/sfx/blood_retch*`, `skin_wither*`, `phial_draw*`, `spine_crack*`, `serpent_hiss*`, ElevenLabs;
-  `CLIP_SOUNDS.charles_le_sorcier`).
+  `CLIP_SOUNDS.charles_le_sorcier`). His fingers: `FINGERS`, `_fingered` (weights), `_fingers` (the solver: `curl`, `fingers<side>`,
+  `spread<side>`), `charles_le_sorcier_clips.fingered` (the ripple); his sleeves `sleeveL`/`sleeveR` in `CHAINS`.
