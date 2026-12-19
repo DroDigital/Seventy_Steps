@@ -67,6 +67,25 @@ _FRONT = ((0.84, 0.094), (0.9, 0.09), (1.0, 0.083), (1.1, 0.071), (1.2, 0.062), 
 # tunic's front under the beard (a height, how far ahead): measured on the body a hand to each side of the beard
 
 
+# the fingers (the author, 2026-12-19: "add bones to each finger"): each of three bones on Tripo's own joints and weights, the left
+# hand's (knuckle, middle joint, last joint, tip); the kit's three digits (biped.DIGITS) stay in the skeleton, holding nothing
+FINGERS = {
+    'tb': ((0.616, 1.157, 0.131), (0.619, 1.141, 0.163), (0.637, 1.112, 0.183), (0.657, 1.075, 0.214)),
+    'ix': ((0.674, 1.163, 0.175), (0.705, 1.142, 0.204), (0.725, 1.109, 0.222), (0.74, 1.064, 0.234)),
+    'md': ((0.69, 1.156, 0.155), (0.72, 1.143, 0.177), (0.734, 1.11, 0.192), (0.747, 1.08, 0.203)),
+    'rg': ((0.695, 1.138, 0.12), (0.723, 1.106, 0.138), (0.72, 1.068, 0.142), (0.712, 1.032, 0.159)),
+    'pk': ((0.694, 1.13, 0.096), (0.717, 1.099, 0.109), (0.715, 1.068, 0.113), (0.712, 1.038, 0.121)),
+}
+_TRIPO = {'tb': 'Thumb', 'ix': 'Index', 'md': 'Mid', 'rg': 'Ring', 'pk': 'Pinky'}
+SLEEVES = ('sleeveL', 'sleeveR')  # each bell sleeve's hanging cloth on a bone of its own under the forearm, swung by the game (CHAINS)
+SLEEVE_HANG = 0.035, 0.085  # a point this far under its forearm's line begins to be the sleeve's, and this far is all its
+
+
+def fingers(s):
+    """The `s` hand's finger bones, each finger from its knuckle out."""
+    return [f'{f}{k}{s}' for f in FINGERS for k in '123']
+
+
 def _smooth(lo, hi, v):
     t = np.clip((np.asarray(v, float) - lo) / (hi - lo), 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -109,6 +128,36 @@ def _skirts(names, body, w):
         top = _smooth(BEARD[i][1] - 0.05, BEARD[i][1] + 0.05, p[:, 1]) if i else np.zeros(len(p))
         end = _smooth(BEARD[i + 1][1] - 0.05, BEARD[i + 1][1] + 0.05, p[:, 1]) if i < 2 else np.ones(len(p))
         out[:, names.index(name)] += beard * (end - top)
+    return out / out.sum(1, keepdims=True)
+
+
+def _under(body, s):
+    """How far each point lies under the `s` arm's line, square to it in the body's plane (metres), how far along it (0 the shoulder,
+    1 the wrist), and that way down."""
+    m = 1.0 if s == 'L' else -1.0
+    sh, wr = (np.array([m * J[k][0], J[k][1], J[k][2]]) for k in ('shoulder', 'wrist'))
+    d = wr - sh
+    t = (body.P - sh) @ d / (d @ d)
+    down = np.cross(d, [0.0, 0.0, 1.0]) * m
+    down /= np.linalg.norm(down)
+    return (body.P - (sh + np.outer(np.clip(t, 0.0, 1.25), d))) @ down, t, down
+
+
+def _fingered(names, body, w):
+    """Each finger's three bones given what Tripo's own three hold (the kit's digits, which had them together, left with nothing); and
+    the cloth that hangs under each forearm given to its sleeve's bone, eased in from the arm."""
+    out = w.copy()
+    for s in 'LR':
+        for d in biped.DIGITS:
+            out[:, names.index(d + s)] = 0.0
+        for f, theirs in _TRIPO.items():
+            for k in '123':
+                out[:, names.index(f'{f}{k}{s}')] = (body.SW * (body.SI == body.names.index(f'{s}_{theirs}{k}'))).sum(1)
+        low, t, _ = _under(body, s)
+        arm = [names.index(n + s) for n in ('arm', 'fore')]
+        give = out[:, arm] * (_smooth(*SLEEVE_HANG, low) * _smooth(0.45, 0.6, t))[:, None]
+        out[:, arm] -= give
+        out[:, names.index('sleeve' + s)] += give.sum(1)
     return out / out.sum(1, keepdims=True)
 
 
@@ -172,7 +221,7 @@ class Sorcerer(tripo.Fitted):
     def dense(self):
         if getattr(self, '_w', None) is None:
             super().dense()
-            self._w = _skirts(self.names, self.body, self._w)
+            self._w = _fingered(self.names, self.body, _skirts(self.names, self.body, self._w))
         return self._w
 
 
@@ -182,6 +231,13 @@ def _own(sk):
     biped.long_skirts(sk, TAILS)  # (each two bones, folding at the knee: docs/CREATURE_MODELS.md, Motion)
     for i, name in enumerate(BEARDS):
         sk.bone(name, 'chest' if i == 0 else BEARDS[i - 1], BEARD[i], BEARD[i + 1], kin=('chest', 'spine', 'hips', 'neck', 'head', 'jaw', 'clavL', 'clavR'))
+    for s in 'LR':
+        for f, pts in FINGERS.items():  # each finger a chain of three from the hand
+            for k in range(3):
+                sk.bone(f'{f}{k + 1}{s}', 'hand' + s if k == 0 else f'{f}{k}{s}', biped.side(pts[k], s), biped.side(pts[k + 1], s))
+        el, wr = (np.array(biped.side(J[k], s)) for k in ('elbow', 'wrist'))
+        top = el + (wr - el) * 0.55 + [0.0, -0.04, 0.0]
+        sk.bone('sleeve' + s, 'fore' + s, top, top + [0.0, -0.13, 0.0], kin=('arm' + s, 'hand' + s))
 
 
 def skeleton():
@@ -213,7 +269,7 @@ def spare(sk, points, owner):
     """What the collapse keeps more of (mesh_ops.decimate): the face under the cap, and the long fingers."""
     names = np.array(sk.names)[owner]
     face = np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.09) & (points[:, 1] > 1.54) & (points[:, 1] < 1.75) & (np.abs(points[:, 0]) < 0.08)
-    return 0.2 * (face | np.isin(names, ['f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR']))
+    return 0.2 * (face | np.isin(names, fingers('L') + fingers('R')))
 
 
 def mx(p):
@@ -253,17 +309,20 @@ PARTS = {
     'beard': list(BEARDS),
     'armL': ['armL'], 'armR': ['armR'],
     'foreL': ['foreL'], 'foreR': ['foreR'],
-    'handL': ['handL', 'thL', 'f1L', 'f2L'], 'handR': ['handR', 'thR', 'f1R', 'f2R'],
+    'handL': ['handL', 'thL', 'f1L', 'f2L', *fingers('L')], 'handR': ['handR', 'thR', 'f1R', 'f2R', *fingers('R')],
+    'sleeveL': ['sleeveL'], 'sleeveR': ['sleeveR'],
     'thighL': ['thighL'], 'thighR': ['thighR'],
     'shinL': ['shinL'], 'shinR': ['shinR'],
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
 }
-CLOTH = ('tunic', 'beard')  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the tunic's skirts, pushed by the striding legs, and the beard a hand passes
+CLOTH = ('tunic', 'beard', 'sleeveL', 'sleeveR')  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the tunic's skirts, pushed by the striding legs, and the beard a hand passes
 
 SEVER = {}  # (a horror whose death burns him, data/bossDeaths: no blade parts him)
 
 CHAINS = [  # what never rests: the beard, swung down the breast (the tunic is hung as cloth: DRAPE)
     {'bones': list(BEARDS), 'stiff': 60.0, 'damp': 7.0, 'weight': 0.6, 'sway': [0.5, 0.21]},
+    {'bones': ['sleeveL'], 'stiff': 46.0, 'damp': 6.0, 'weight': 0.8, 'sway': [0.6, 0.17]},  # the bell sleeves, swung under the forearms
+    {'bones': ['sleeveR'], 'stiff': 46.0, 'damp': 6.0, 'weight': 0.8, 'sway': [0.6, 0.19]},
 ]
 DRAPE = drape.record(ROWS, ROBE_Z, stiff=40.0, weight=1.0, sway=(1.0, 0.2))  # the long skirts of the tunic, heavy
 
@@ -287,7 +346,7 @@ def _withered(p, n, bones, w):
     for sx in (1.0, -1.0):  # the caves of the eyes, deeper
         d = np.linalg.norm((p - [sx * _EYE[0], _EYE[1], _EYE[2]]) * [1.0, 1.3, 0.6], axis=1)
         out[:, 2] -= 0.01 * face * s(0.024, 0.008, d)
-    hand = _on(bones, w, ['handL', 'handR', 'f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR'])
+    hand = _on(bones, w, ['handL', 'handR', *fingers('L'), *fingers('R')])
     out -= n * (0.0035 * hand)[:, None]
     trunk = _on(bones, w, ['spine', 'chest', 'clavL', 'clavR', 'hips', 'armL', 'armR']) * (1.0 - bearded(p))
     hang = s(0.98, 1.12, y) * s(1.5, 1.4, y) * s(-0.12, -0.06, z)  # (not the hood behind his shoulders, nor the hair on it)
@@ -357,6 +416,8 @@ def base(sk, mod=None, hang=True, stage=None):
     b['elbowL'], b['elbowR'] = (0.8, 0.0, -0.6), (-0.8, 0.0, -0.6)
     b['wristL'], b['wristR'] = (8.0, 0.0, 0.0), (8.0, 0.0, 0.0)
     b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (38.0,), (40.0,), (16.0,), (16.0,)
+    for s in 'LR':  # each finger's own closing over the hand's (index, middle, ring, little; degrees) and the fingers fanned apart
+        b['fingers' + s], b['spread' + s] = np.zeros(4), np.zeros(1)
     b['footL'], b['footR'] = np.array([0.13, J['ankle'][1], -0.04]), np.array([-0.13, J['ankle'][1], -0.05])
     b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
     b['footL_rot'], b['footR_rot'] = (0.0, -6.0, 0.0), (0.0, 7.0, 0.0)
@@ -370,9 +431,54 @@ def base(sk, mod=None, hang=True, stage=None):
     return b
 
 
+CLOSE = {'ix': 0.92, 'md': 1.0, 'rg': 1.04, 'pk': 1.08}  # how much of the hand's closing each finger takes: the little finger leads
+JOINT = (0.5, 0.55, 0.3)  # and each of its joints, from the knuckle out
+FAN = {'ix': -1.0, 'md': -0.3, 'rg': 0.4, 'pk': 1.0}  # how the fingers part as the hand is spread
+_HINGES = {}
+
+
+def _hinges(sk):
+    """Each finger bone's hinge (across the finger and the way the palm faces, as the kit's digits close) and each knuckle's fan (about
+    the palm's own way, signed so that a spread hand's fingers part from its middle)."""
+    if id(sk) not in _HINGES:
+        out = {}
+        for s in 'LR':
+            palm = np.array(biped.side(J['palm'], s))
+            palm /= np.linalg.norm(palm)
+            mid = np.mean([biped.side(FINGERS[f][0], s) for f in CLOSE], 0)
+            for f, pts in FINGERS.items():
+                for k in range(3):
+                    along = np.array(biped.side(pts[k + 1], s)) - biped.side(pts[k], s)
+                    axis = np.cross(along / np.linalg.norm(along), palm)
+                    out[f'{f}{k + 1}{s}'] = axis / np.linalg.norm(axis)
+                along = np.array(biped.side(pts[3], s)) - biped.side(pts[0], s)
+                out[f'{f}{s}'] = palm * (1.0 if np.cross(palm, along) @ (np.array(biped.side(pts[0], s)) - mid) > 0 else -1.0)
+        _HINGES[id(sk)] = out
+    return _HINGES[id(sk)]
+
+
+def _fingers(sk, ch, rot):
+    """Every finger closed joint by joint: the hand's `curl` shared out (CLOSE, JOINT) with each finger's own `fingers<side>` over it,
+    the knuckles fanned by `spread<side>`, the thumb's three joints by `thumb<side>`."""
+    from rig import qmul, quat
+    h = _hinges(sk)
+    for s in 'LR':
+        curl, thumb = float(ch.v('curl' + s, (0.0,))[0]), float(ch.v('thumb' + s, (0.0,))[0])
+        own, fan = np.asarray(ch.v('fingers' + s, np.zeros(4)), float), float(np.asarray(ch.v('spread' + s, (0.0,)), float)[0])
+        for i, f in enumerate(CLOSE):
+            close = curl * CLOSE[f] + own[i]
+            for k in range(3):
+                q = quat(h[f'{f}{k + 1}{s}'], close * JOINT[k])
+                rot[f'{f}{k + 1}{s}'] = qmul(quat(h[f + s], fan * FAN[f]), q) if k == 0 else q
+        for k, share in enumerate((0.6, 0.5, 0.4)):
+            rot[f'tb{k + 1}{s}'] = quat(h[f'tb{k + 1}{s}'], thumb * share)
+
+
 def solve(sk, ch):
-    """The body by its rig."""
-    return rig(sk).solve(sk, ch, CARRY)
+    """The body by its rig, then the fingers joint by joint."""
+    rot, pos, said = rig(sk).solve(sk, ch, CARRY)
+    _fingers(sk, ch, rot)
+    return rot, pos, said
 
 
 def poses(sk):

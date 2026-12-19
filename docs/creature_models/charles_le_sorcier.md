@@ -225,6 +225,17 @@ exported as glb (export `01a28f88-8d00-7df4-9daf-55514a064da6`); `glb_plain.mjs`
 6. **His page** (`charles_le_sorcier_paint.py`): Tripo's texture, its pink flesh taken out to marble white with its lines kept as
    grey, the hair and the beard taken down to black, the sockets black with nothing in them, the whole brought to the frames' mean.
 
+**Every finger on its own bones, and the sleeves swung** (the author, 2026-12-19: "add bones to each finger to make the animations
+even better and more realistic, also ... add cloth sim"). Each finger and thumb has three bones (`FINGERS`: 30 in all, on Tripo's own
+finger joints and weights; the kit's three digits stay in the skeleton holding nothing). A hand's `curl` is shared out finger by
+finger and joint by joint (`CLOSE`, `JOINT`: the little finger closes most, the middle joint most), over it each finger's own
+`fingers<side>` and the knuckles' fan `spread<side>`, and the thumb's three joints by `thumb<side>` (`_fingers`). Every clip but his
+death, his speaking and his change runs a slow ripple through each hand, the two out of step (`fingered`); the change keys them (the
+hands spread before his face, crooking one after another from the little finger in; the left a fanned claw at the break). Cloth: the
+skirts were already hung as cloth by the game and the beard swung on its chain; now the cloth under each forearm is a bone of its own
+too (`sleeveL`, `sleeveR`: what hangs 3.5 cm or more under the arm's line, eased in), swung by the game as the beard is (`CHAINS`)
+and soft to the self-hit gate as cloth.
+
 **Two phases of clips** (`charles_le_sorcier_clips.py`; src/data/modelStages.ts). His second phase is the first withered: the same
 carriage and the same blows, `withered` at 1 and `bristle` at 0.3. What both phases play is made for each (`idle`, `walk`, `run`,
 `turn`, the four hurts, `stagger`, `charles_splash`, `charles_poison`, `charles_vial`, and each again as `<clip>@1`); what only the

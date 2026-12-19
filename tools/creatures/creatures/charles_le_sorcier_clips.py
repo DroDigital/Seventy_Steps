@@ -65,7 +65,7 @@ def idle(sk, mod):
 
 def _walk_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.012 * sin(a - 0.5), -0.05 + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))  # bent, the knees a little given
+    ch.add('hips', (0.012 * sin(a - 0.5), -0.062 + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))  # bent, the knees a little given
     ch.add('hips_rot', (0.0, -5.0 * cos(a), 2.0 * sin(a - 0.5)))
     ch.add('spine', (0.0, 2.5 * cos(a), -1.0 * sin(a - 0.5)))
     ch.add('chest', (0.8 * cos(2 * a), 3.5 * cos(a), -1.0 * sin(a - 0.5)))
@@ -81,7 +81,7 @@ walk = gaitkit.gait('walk', 66, 1.32, {'L': gaitkit.Foot(0.0, 0.63, lift=0.07, s
 
 def _run_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.01 * sin(a - 0.4), -0.08 + 0.026 * cos(2 * (a - 0.27 * tau)), 0.03))
+    ch.add('hips', (0.01 * sin(a - 0.4), -0.105 + 0.026 * cos(2 * (a - 0.27 * tau)), 0.03))
     ch.add('hips_rot', (6.0, -6.0 * cos(a), 2.0 * sin(a - 0.4)))
     ch.add('spine', (4.0, 3.0 * cos(a), -1.0 * sin(a - 0.4)))
     ch.add('chest', (6.0 + 1.5 * cos(2 * a), 5.0 * cos(a), -1.5 * sin(a - 0.4)))  # bent further, hurrying
@@ -154,6 +154,25 @@ def late(make, k=1):
     return made
 
 
+def fingered(make):
+    """A clip maker whose clip has his fingers never still: a slow ripple run through each hand from the little finger to the first,
+    the two hands out of step, the thumbs with them, in whole turns of the clip and nought on its first and last frames (so one clip
+    meets the next as it did)."""
+    def made(sk, mod):
+        c = make(sk, mod)
+        n = c.frames
+        turns = max(1, round(n / 48))
+
+        def ripple(f, ch):
+            a = tau * turns * f / n
+            for s_, off in (('L', 0.0), ('R', 2.1)):
+                ch.add('fingers' + s_, [4.5 * (sin(a + off - 0.75 * (3 - i)) - sin(off - 0.75 * (3 - i))) for i in range(4)])
+                ch.add('thumb' + s_, (3.0 * (sin(a + off + 1.0) - sin(off + 1.0)),))
+        return c.layer(ripple)
+    made.__name__ = getattr(make, '__name__', 'clip')
+    return made
+
+
 def _shudder(f0, f1, f2, size=4.0):
     """A layer: his body shuddering as it changes, from `f0` to its height at `f1` (the break), dying away by `f2`: the spine, the
     chest, the neck and the head jerked on uneven beats of six to nine a second, the hands shaking with them."""
@@ -206,6 +225,7 @@ def phase(sk, mod):
     c = Clip('phase', n, base=b0)
     hl, hr = np.array(b0['hangL']), np.array(b0['hangR'])
     rest = dict(hips=(0, 0, 0), hips_rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0), hangL=hl, hangR=hr,
+                fingersL=np.zeros(4), fingersR=np.zeros(4), spreadL=(0,), spreadR=(0,),
                 curlL=b0['curlL'], curlR=b0['curlR'], thumbL=b0['thumbL'], thumbR=b0['thumbR'], wristL=b0['wristL'], wristR=b0['wristR'])
     c.key(0, **rest)
     doubled = dict(rest, hips=(0.0, -0.06, -0.03), hips_rot=(5, 0, 0), spine=(9, 0, 0), chest=(12, 0, 0), neck=(6, 0, 0), head=(16, 0, 0), jaw=(4, 0, 0),
@@ -215,21 +235,22 @@ def phase(sk, mod):
     c.key(19, ease='smooth', **dict(doubled, chest=(11, 0, 0), head=(14, 0, 0), jaw=(8, 0, 0)))
     c.key(25, ease='smooth', **dict(doubled, hips=(0.0, -0.085, -0.03), chest=(18, 0, 0), neck=(0, 0, 0), head=(4, 0, 0), jaw=(26, 0, 0)))  # the second, deeper
     stare = dict(rest, hips=(0.0, -0.07, -0.02), hips_rot=(3, 0, 0), spine=(5, 0, 0), chest=(6, 0, 0), neck=(4, 0, 0), head=(8, 0, 0), jaw=(8, 0, 0),
-                 hangL=np.array([-0.07, -0.16, 0.3]), hangR=np.array([0.07, -0.16, 0.3]), curlL=(14,), curlR=(14,), thumbL=(4,), thumbR=(4,),
+                 hangL=np.array([-0.055, -0.16, 0.3]), hangR=np.array([0.055, -0.16, 0.3]), curlL=(14,), curlR=(14,), thumbL=(4,), thumbR=(4,),
                  wristL=(-24.0, 0.0, 0.0), wristR=(-24.0, 0.0, 0.0))
-    c.key(37, ease='smooth', **stare)  # the hands brought up before his face, the fingers spread: he stares at them
+    c.key(37, ease='smooth', **dict(stare, spreadL=(12,), spreadR=(12,)))  # the hands brought up before his face, the fingers spread: he stares at them
+    c.key(47, ease='smooth', fingersL=(-6, 4, 14, 26), fingersR=(-4, 6, 18, 28))  # and they crook one after another from the little finger in
     c.key(57, ease='smooth', **dict(stare, hips=(0.0, -0.08, -0.02), chest=(8, 0, 0), head=(10, 0, 0), jaw=(12, 0, 0), curlL=(52,), curlR=(56,),
-                                    thumbL=(22,), thumbR=(22,)))  # as they wither, the fingers crooking
+                                    thumbL=(22,), thumbR=(22,), fingersL=(10, 0, -4, 6), fingersR=(12, -2, -4, 4), spreadL=(4,), spreadR=(4,)))  # as they wither, the fingers crooking
     glare = dict(rest, chest=(2, 0, 0), neck=(10, 0, 0), head=(-12, 0, 0), jaw=(4, 0, 0))  # the glare returned: the head thrust forward, lifted to look out from under the brow
     c.key(63, ease='smooth', **dict(glare, hangR=np.array([0.0, -0.3, 0.17]), wristR=(-20.0, 0.0, -30.0), curlR=(40,),
                                     hangL=hl + [0.02, 0.08, 0.08], curlL=(60,)))  # the right hand into the tunic at the breast
     c.key(67, ease='smooth', **dict(glare, hips=(0.0, -0.03, 0.0), hangR=np.array([-0.06, -0.3, 0.24]), curlR=(70,), thumbR=(44,),
                                     hangL=hl + [0.04, 0.08, 0.06], curlL=(60,)))  # out, closed on a phial; gathered to rise
-    raised = dict(glare, hips=(0.0, 0.025, -0.02), hips_rot=(-3, 0, 0), spine=(-5, 0, 0), chest=(-12, -4, 0), neck=(4, 0, 0), head=(-18, 4, 0), jaw=(26, 0, 0),
+    raised = dict(glare, hips=(0.0, 0.012, -0.02), hips_rot=(-3, 0, 0), spine=(-5, 0, 0), chest=(-12, -4, 0), neck=(4, 0, 0), head=(-18, 4, 0), jaw=(26, 0, 0),
                   hangR=np.array([-0.06, 0.36, 0.14]), curlR=(70,), thumbR=(44,), wristR=(-30.0, 0.0, 0.0),
-                  hangL=hl + [0.16, 0.14, -0.04], curlL=(22,), thumbL=(8,), wristL=(-20.0, 0.0, 10.0))
+                  hangL=hl + [0.16, 0.14, -0.04], curlL=(22,), thumbL=(8,), wristL=(-20.0, 0.0, 10.0), spreadL=(16,), fingersL=(-12, -4, 6, 14))  # (the left a claw, fanned)
     c.key(BREAK, ease='out', **raised)  # wrenched up out of his stoop, the spine cracking straight: the phial high, the hiss
-    c.key(100, ease='smooth', **dict(raised, hips=(0.0, 0.015, -0.02), chest=(-10, 3, 0), head=(-15, -4, 0), jaw=(16, 0, 0)))  # held, his regard on his slayer
+    c.key(100, ease='smooth', **dict(raised, hips=(0.0, 0.006, -0.02), chest=(-10, 3, 0), head=(-15, -4, 0), jaw=(16, 0, 0)))  # held, his regard on his slayer
     c.key(120, ease='smooth', **dict(glare, hangR=hr + [0.0, 0.08, 0.06], curlR=(60,), thumbR=(40,), hangL=hl + [0.03, 0.04, 0.0]))  # sinking into his stoop again
     c.key(n, ease='smooth', **rest)
     # the changes themselves, each on its own beat (a hold before a beat keyed 'linear')
@@ -259,7 +280,8 @@ def clips(sk, mod):
 
     def stagger(sk, mod):
         return fall.stagger(sk, mod).layer(reachable(mod, sk))
-    both = [idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, blows.charles_splash, blows.charles_poison, throw.charles_vial]
-    second = [fall.death, fall.charles_curse, throw.charles_vials]
+    both = [fingered(m) for m in (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, blows.charles_splash, blows.charles_poison,
+                                  throw.charles_vial)]
+    second = [fall.death, fingered(fall.charles_curse), fingered(throw.charles_vials)]
     out = [make(sk, mod) for make in both] + [staged(make)(sk, mod) for make in both] + [late(make)(sk, mod) for make in second]
     return out + [phase(sk, mod), speak(sk, mod)]
