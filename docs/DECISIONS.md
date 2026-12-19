@@ -3585,3 +3585,14 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   Cloth was there already (the skirts hung by the game, the beard on a chain); the bell sleeves are added as one swung bone each.
   The hair and the hood are not: they lie on his back in one skin and move with the `bristle` morph. His hands held before his face
   stay interlaced, a little looser than first keyed so the self-hit gate (2.5 cm, skin on skin) holds.
+
+## The phase-change sounds made again on a paid ElevenLabs plan (2026-12-19)
+
+- **Why:** the author found that Wilbur Whateley's and Charles le Sorcier's twenty phase-change sounds (`public/audio/sfx/coat_strain*`,
+  `coat_burst*`, `tentacle_spill*`, `bone_swell*`, `eyelid_peel*`, `blood_retch*`, `skin_wither*`, `phial_draw*`, `spine_crack*`,
+  `serpent_hiss*`) were made on ElevenLabs accounts whose plan had lapsed to free, which grants no commercial use. Each was made again
+  on a paid plan (Starter, checked with the connector's `account_get_usage` first) with its prompt unchanged, two takes, and processed
+  as before (leading silence trimmed at -40 dB of the peak, 40 ms fade, peak -1.5 dBFS, mono 96 kbps). The files keep their names, so
+  no code changed; `src/data/sampleLevels.ts` was measured again and the credits' note now names the paid plan.
+- **Rule for later sounds:** before any ElevenLabs generation, check the plan with `account_get_usage`; a free plan makes nothing for
+  the game.
