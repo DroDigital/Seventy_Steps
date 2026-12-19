@@ -33,7 +33,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | Wilbur Whateley | 150 | yellow ichor | 2026-12-19 (rework 1): the coat strains and bursts, the legs swell out of the trousers as he sags, the feelers gush out of his belly in ichor, the hip eyes open |
 | The Black Man | 96 | none | |
 | Brown Jenkin | 72 | red | |
-| Charles le Sorcier | 96 | red | |
+| Charles le Sorcier | 138 | red | 2026-12-19 (rework 2): the elixir fails in him: he doubles over and retches blood, his flesh withers to the skull as he stares at his hands, then he draws a phial and his bent spine cracks straight on the serpent's hiss, the hair and beard risen |
 | The Colossus of the Pyramids | 96 | dark | |
 | The Colour out of Space | 96 | none | |
 | The thing in Curwen's pit | 120 | dark | |

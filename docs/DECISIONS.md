@@ -3554,3 +3554,21 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   out of the self-hit faults; the meta names them (`selfHit.loose`) and tests/modelSelfHit.test.ts holds that they are its own parts.
   Wilbur's are his feelers and trunk (up to 8 cm into him or each other on a few clips). A body's own limbs, skin on skin, still hold
   the gate. A jump between two staged clips is not clipping and still fails (seams.py): his first lash now holds its last five frames.
+
+## Charles le Sorcier reworked (2026-12-19, rework 2; docs/creature_models/charles_le_sorcier.md, Rework)
+- **Fewer than ten pictures of him exist.** Four clear ones by four artists (ThatArtistFeller, jones0116, wrsatm, TheDwarfsPen); the
+  other seven references are of the tale's figure, as the author allowed (a mediaeval alchemist-sorcerer in a skull-cap and a long dark
+  tunic: jaynedarcy, HectorHerreraArt, daimoc-art, rodg-art, kain-darkwind, W. F. Douglas, Joseph Wright of Derby). Where they and the
+  tale differ the tale wins: a skull-cap, not a pointed hat; no belt; nothing in his hands.
+- **His body remade whole with Tripo**, not mended: he was the last horror on a body modelled by hand in clay. One body, no separate
+  parts (nothing on him is hard enough to need one). The first generation gave a bare skull in a hood (my prompt said "skull-like",
+  "living corpse"); the prompt was made again around a living face and the second kept: one retry of the two allowed.
+- **What the kept body has that was not asked for** stays, as nothing in the tale forbids it: a hood lying down on his back (never
+  up: the tale's skull-cap is on his head) and a beard to the waist. The bell sleeves hung through his hips and were taken up by hand.
+- **His second phase is my reading.** The tale gives him no second form; the data only adds the volley and the curse at half. So the
+  change is the elixir failing in him (he retches blood and withers to the skull), ended on the tale's own moment (the glare returning,
+  the serpent's hiss, the phial raised). His second phase keeps his carriage and his blows, so nothing of the fight's fit changes: it
+  is two morphs (`withered` 1, `bristle` 0.3) on every second-phase clip. `death`, `charles_curse` and `charles_vials` are made only
+  for the second phase, where alone they play.
+- **Blows kept, only their reach into the tunic refitted**: the new breast stands further out than the clay one, so where the hand
+  goes in for a phial was moved onto it; the throws and the seizing are as they were.

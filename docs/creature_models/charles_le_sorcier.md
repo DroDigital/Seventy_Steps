@@ -6,6 +6,10 @@ his painted frames' hooded caster. His files: `tools/creatures/creatures/charles
 blows, throws, curse and fall, its page), his blows' data in `src/data/bossMovesFirst.ts`, his death's in
 `src/data/bossDeathsWaking.ts`, read on his body by `src/render/shaders/deathModel.ts`.
 
+> **Remade with Tripo (2026-12-19, rework 2).** His body, skeleton, page and change of phase are new, and his clips are made for
+> two phases ("Rework" below). What follows is the sheet as built on 2026-12-04 and 2026-12-06; where it names the clay body, its
+> hand-made tunic, its one beard bone or its sizes, that section stands over it.
+
 ## The tale, the sprite and the model
 
 **The tale's words** ("The Alchemist", written 1908, The United Amateur, November 1916):
@@ -148,3 +152,100 @@ after his blows. At the last journey's reference (30/30/30, +10) 0.04.
 Whether a tale-built Charles (bare-faced, black-bearded, dark-robed, no light about him) reads far enough off beside his frames'
 hooded caster with magenta eyes: he is darker and narrower than his sprite, and the frames' magenta stays only as the colour that marks
 his blows. The motion in the hand, and his lines by ear.
+
+## Rework (2026-12-19, rework 2)
+
+The second boss of the rework programme (after Wilbur Whateley). He was the last horror still on a body modelled by hand in clay;
+the earlier review read it as "close" to its two references. So the rework is his body remade with Tripo AI as the others were, and
+his change of phase brought to the standard (docs/PHASE_CHANGES.md). His data (blows, numbers, lines, capsule), clip names, strike and
+loose frames, anchor names and tale words stand as they were.
+
+**The references** (docs/CREATURE_MODELS.md §6: only pictures that clearly show him, kept in the scratchpad, never committed). The
+search was made again (DeviantArt, ArtStation, Wikimedia Commons, image search). Of Charles himself only four clear pictures by four
+artists exist: ThatArtistFeller (ink: full length in the doorway, a gown to the ankles, a pointed hat), jones0116 ("The Alchemist":
+a skull-like white face, a high bald forehead, a huge black beard, a long clawed white hand), wrsatm (pencil: lank long hair, hollow
+eyes, a long beard, a corded tunic, a phial in his hand) and TheDwarfsPen ("Charles le Sorcier": a bent silhouette in a doorway, a
+claw of a hand). Seven more fill out the ten, of the tale's figure and not of him (a mediaeval alchemist-sorcerer in a skull-cap and a
+long dark tunic; logged in docs/DECISIONS.md): jaynedarcy ("The Medieval Alchemist"), HectorHerreraArt ("Medieval Alchemist"),
+daimoc-art ("Old Alchemist"), rodg-art ("The Alchemist", a bent old man), kain-darkwind ("Sorcerer, Dyson 1": a long gown, gaunt),
+and two paintings, William Fettes Douglas's "The Alchemist" and Joseph Wright of Derby's "The Alchymist". Set aside as not showing
+him: a card of another character, a blurred photograph, a book's cover, and every ArtStation result.
+
+**The one design** (where a reference and the tale differ, the tale wins): a close black skull-cap, not the pointed hat; one long
+tunic of dark wool to the ankles, closed all round, full in the sleeve, no belt (the tale gives none); a face of marble whiteness,
+the forehead high, the cheeks sunk and lined, the eyes black caves; lank jet-black hair past the shoulders and a huge black beard
+down the breast; long gnarled claws of hands; lean, and bent. Nothing in his hands: the phials are the game's shots.
+
+**The body** (Tripo text to model, family `hd`, `v3.5-20261108`, textured, face limit 150,000; two generations, the second kept). The
+first (key `s17-charles_le_sorcier-a-20261219`, task `01a28f83-93fe-7c22-8519-01f46eb8b3ed`) asked for a "skull-like" face on a "living
+corpse" and came with a bare skull under a pointed hood, its beard in ropes to the knees: not the tale's man, who is alive. The second
+(key `s17-charles_le_sorcier-b-20261219`, task `01a28f86-f9eb-7e36-aab6-33b846fb1578`, model `01a28f87-bdc7-73ff-a046-e7342d7972b2`):
+
+> Charles le Sorcier of H. P. Lovecraft's "The Alchemist": a mediaeval French alchemist and sorcerer of the thirteenth century, a
+> living old man of terrible aspect. Full body, standing in a symmetric A-pose, arms held away from the body at forty-five degrees,
+> hands open and empty with the fingers apart, feet a little apart. A very tall, gaunt, lean man with narrow bony shoulders and long
+> thin limbs. On the crown of his bare head he wears a small round close-fitting black cap that leaves the forehead, the ears and the
+> hair uncovered. He wears one long mediaeval tunic of dark charcoal-brown wool: a plain gown hanging in deep heavy folds from the
+> shoulders to the ankles, closed all round, with a small standing collar at the neck and long sleeves moderately wide at the wrists;
+> no belt. Plain dark soft leather shoes under the hem. His face is a living human face of flesh, emaciated and of a deathly
+> marble-white pallor: a very high bare forehead, hollow sunken cheeks deeply lined with wrinkles, a long thin nose with its flesh,
+> thin bloodless closed lips, and deep-set dark eyes burning with hatred in shadowed sockets under a heavy brow. Long lank hair of
+> intense jet black falls from under the cap to his shoulders, and a huge full jet-black beard, a single thick solid mass, hangs from
+> his cheeks and chin down over his breast to the bottom of his breastbone, no lower. His hands are long, claw-like and gnarled, with
+> knotted knuckles and long bony fingers, of the same marble whiteness. Grim realistic gothic horror, frightening and malevolent, not
+> cartoon.
+
+Negative prompt: `skull, skeleton, bare bone face, exposed teeth, missing nose, mask, cartoon, cute, comic, caricature, chibi, hood,
+cowl, pointed hat, wizard hat, cone hat, brim, cloak, cape, staff, wand, book, phial, bottle, weapon, anything held in the hands,
+glowing eyes, magenta, light, magic effects, white beard, grey beard, grey hair, bald chin, beard below the waist, dreadlocks,
+tentacles, belt, sash, rope, pouches, jewellery, necklace, armour, embroidery, ornaments, fat, muscular, short, smiling, base,
+pedestal, ground plane`.
+
+It came as asked but for three things: the beard hangs to his waist; the sleeves are bells hanging a forearm's length under the
+wrists; and a hood lies folded on his back, down (never up: his head is the cap's). Rigged there as a biped (key
+`s17-charles_le_sorcier-b-rig`, task `01a28f88-0cc3-7567-8203-d96a4cd71d00`, model `01a28f88-7a02-78a5-94a2-7930555830a1`) and
+exported as glb (export `01a28f88-8d00-7df4-9daf-55514a064da6`); `glb_plain.mjs`, then `tripo_body.py charles_le_sorcier <plain.glb>`:
+83,897 points, 149,430 triangles, 78 bones, a 2048 px texture.
+
+**What I did by hand** (`tools/creatures/creatures/charles_le_sorcier.py`):
+
+1. **The skeleton fitted to the body** (`tripo.Fitted`): the kit's joints read where Tripo's rig put them, grown to 1.84 m at the
+   cap's crown (the clay body's height, so his clips still fit), the jaw's hinge and share by hand (the lower lip, the chin and the
+   beard's root).
+2. **The tunic's skirts** off the legs Tripo bound them to and onto the drape's eight columns of two bones (`_skirts`), from the hips
+   to the hem at 17 cm, the shoes below it; the game hangs them as cloth, the legs stride inside.
+3. **The beard on a chain of three bones** (`beard`, `beard2`, `beard3`, hung from the chest, 1.42 m down to 0.86 m): Tripo made it
+   in one skin with the tunic, so a point is the beard's by how far it stands before the tunic's front (`bearded`), its foot left on
+   the cloth. It swings in the game (`CHAINS`) and is a part of its own, soft to the self-hit gate as cloth is: a hand passes it.
+4. **The bell sleeves taken up** (`_gathered`): hanging at his sides they stood through his hips, so what hung more than 7 cm under
+   the arm's line keeps 30% of the rest (14 cm under the wrist at most): a long full sleeve still widening to its hem.
+5. **Two morphs for his change** (`MORPHS`): `withered` (the cheeks and temples sunk to the skull, the eyes' caves deeper, the hands
+   drawn to bone, the frame within the tunic fallen away from the shoulders to the hips) and `bristle` (the beard spread wide and
+   forward, the hair lifted from the skull and the neck).
+6. **His page** (`charles_le_sorcier_paint.py`): Tripo's texture, its pink flesh taken out to marble white with its lines kept as
+   grey, the hair and the beard taken down to black, the sockets black with nothing in them, the whole brought to the frames' mean.
+
+**Two phases of clips** (`charles_le_sorcier_clips.py`; src/data/modelStages.ts). His second phase is the first withered: the same
+carriage and the same blows, `withered` at 1 and `bristle` at 0.3. What both phases play is made for each (`idle`, `walk`, `run`,
+`turn`, the four hurts, `stagger`, `charles_splash`, `charles_poison`, `charles_vial`, and each again as `<clip>@1`); what only the
+second plays is made for it (`death`, `charles_curse`, `charles_vials`: `STAGES`).
+
+**His change of phase** (`phase`, 138 frames, was 96; docs/PHASE_CHANGES.md). The tale gives no second form, so the reading is mine
+(docs/DECISIONS.md): struck to the half, the elixir that has kept him six hundred years fails in him, and then the tale's own moment
+comes, "suddenly the fiendish glare returned, and with a shocking sound like the hissing of a serpent, the stranger raised a glass
+phial".
+
+| frames | what happens | marked |
+|---|---|---|
+| 0 to 25 | he doubles over, the hands clawed to his belly, and retches blood twice, sagging lower | `snd_retch` 8, 21; `gore_jaw` 13, 25 |
+| 22 to 74 | `withered`: the flesh goes from his face, his hands and his frame, past its end at 60 and settled by 74 | `snd_wither` 26, 44 |
+| 25 to 57 | he brings his hands up before his face and stares at them, the fingers crooking as they wither; a shudder builds from 26 | |
+| 57 to 67 | the glare returns; the right hand into the tunic at the breast and out closed on a phial | `snd_phial` 62 |
+| 67 to 72 | the break: his bent spine cracks straight as he wrenches himself up, the phial high, the left hand flung out clawed, the jaw wide on the hiss, blood on it; `bristle` rises from 64 | `snd_crack` 67, 70; `cry` 71; `snd_hiss`, `swap` 72; `gore_jaw` 73 |
+| 72 to 104 | held, the jaw shaking on the hiss, the shudder dying away | |
+| 98 to 138 | `bristle` falls to 0.3; he sinks into his stoop again, withered | |
+
+**The sounds** (ElevenLabs sound effects, Eleven text to sound v3, two takes each, 2026-12-19; `public/audio/CREDITS.md` has the
+prompts): `bloodRetch`, `skinWither`, `phialDraw`, `spineCrack`, `serpentHiss` (`src/data/samples.ts`), played by
+`CLIP_SOUNDS.charles_le_sorcier` (`src/data/creatureFoley.ts`): the retch, the wither and the phial heard to 28 m, the crack and the
+hiss over the arena, 48 m. His blood is red (`src/data/gore.ts`).

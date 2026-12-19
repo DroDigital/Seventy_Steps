@@ -379,3 +379,10 @@ New work adds its line here, not to CLAUDE.md.
   (`CLIP_SOUNDS`: each creature's own marked sounds), `render/audio/creatureFoley.ts` (plays them from the body), `modelPlayer.ts` an act's
   markers heard; `tests/creatureFoley.test.ts`; Wilbur Whateley's five sounds (`public/audio/sfx/coat_strain*`, `coat_burst*`, `tentacle_spill*`, `bone_swell*`,
   `eyelid_peel*`, ElevenLabs).
+- 2026-12-19, Charles le Sorcier remade on a Tripo body (rework 2; `docs/creature_models/charles_le_sorcier.md`, Rework):
+  `tools/creatures/creatures/charles_le_sorcier.py` (the Tripo body fitted, `tripo.Fitted`: the skirts onto the drape's columns, the
+  beard cut from the tunic's skin onto a chain of three bones, `bearded`; the bell sleeves taken up, `_gathered`; the `withered` and
+  `bristle` morphs; `STAGES`), `charles_le_sorcier_clips.py` (each clip made for both phases, `staged`, `late`; `phase`: the retch,
+  the withering, the phial and the break on the hiss), `charles_le_sorcier_paint.py` (Tripo's texture taken to marble flesh and black
+  hair); his five sounds (`public/audio/sfx/blood_retch*`, `skin_wither*`, `phial_draw*`, `spine_crack*`, `serpent_hiss*`, ElevenLabs;
+  `CLIP_SOUNDS.charles_le_sorcier`).
