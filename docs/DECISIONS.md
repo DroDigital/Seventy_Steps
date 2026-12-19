@@ -3389,3 +3389,19 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   and no verdict. Ten have twelve clear pictures, eighteen fewer (Simon Orne none, Edward Hutchinson one, Charles le Sorcier two):
   the tales' human villains are seldom drawn. The pictures stay in the scratchpad (docs/ASSETS.md); nothing is remodelled until the
   author chooses.
+
+## Lilith's horns and wings (2026-12-19, rework 9)
+
+- The author asked for demon horns and wings. One wing and one horn were generated alone in Tripo, one try each. They are set on her
+  in code and mirrored (`lilith_parts.py`), and joined to her body before the collapse, so every level of detail shares them.
+- Their colour is their own texture, brought to her skin's (each channel's mean and spread matched): a quarter of the wing's own and
+  half the horn's kept. The aim is one creature, not parts (the author's complaint about Yig's parts, 2026-12-18).
+- Each wing has two free bones, the arm and the fingers. The membrane's inner edge keeps her skin's weights, so it stays on her back
+  as she bends. Neither part adds a capsule, so her hurt parts, and her balance, are as they were.
+- The wings take 0.9 of the page's density and her head 1.5 (was 1.7): the wings are more than half her surface, so the page's
+  median lies on them, and check.py keeps every triangle within double of it. Her entity's `model.over` is 0.2 m for the raised
+  wings and the horns (the Haunter's wings set the way, `over: 1`).
+- The unwrap's stretch test (`tools/creatures/uv_charts.py`) multiplied a chart's own density ratio by its boost when the boost was
+  under 1, the slip mended on 2026-12-12 for a boost over 1. At the wings' 0.4 it called nearly every wing triangle stretched and
+  freed them into slivers. Now one rule for both: a chart's bounds are drawn in by a boost over 1 and let out by one under 1. Only
+  creatures with a `DENSITY` under 1 change, and only when rebuilt.

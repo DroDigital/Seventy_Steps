@@ -113,7 +113,7 @@ export const NAMED = tier('named', [
   },
   {
     id: 'lilith', name: 'Lilith', source: 'The Horror at Red Hook', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['horns'], body: [0.9, 0.14] }, model: { asset: 'lilith' }, // 0.29, a slender woman (round 56); the model: a gaunt leprous thing drawn without sex, phosphorescent, the feet red; no horns (2026-12-08, docs/creature_models/lilith.md)
+    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['horns'], body: [0.9, 0.14] }, model: { asset: 'lilith', over: 0.2 }, // 0.29, a slender woman (round 56); the model: a gaunt leprous thing drawn without sex, phosphorescent, the feet red (2026-12-08); horned, with a bat's wings that rise 0.2 m over her capsule (2026-12-19, docs/creature_models/lilith.md)
     ...scripted('caster', phases(ph(1, { lilith_embrace: 1, lilith_curse: 2, summon: 1, lilith_talons: 1 }, { summons: ['cthulhu_cultist'] }), ph(0.5, { lilith_hymn: 2, lilith_embrace: 1, summon: 1, lilith_step: 1, lilith_rite: 1, lilith_waters: 1 }, { summons: ['cthulhu_cultist'] }))),
     stats: st(1900, 160, 50, 3.8, 3, 9), drops: { echoes: 2200 }, insightOnSight: 2, // (2026-11-29 calibration: damage 42 to 50)
   },

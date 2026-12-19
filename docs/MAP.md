@@ -153,7 +153,8 @@ New work adds its line here, not to CLAUDE.md.
   `render/boltViews.ts` reading the move off the caster; Orne's `salts` in `render/shotShapesCast.ts`.
 - Phase 10b (2026-12-08), Providence's last four: `tools/creatures/creatures/lilith*.py` (Tripo body and rig, the chest pressed
   flat, module; `_paint` the chest blurred and the green glow at joints and scabs; `_clips`; `_blows` embrace, talons, tear, the
-  trunk following the claw; `_arts` curse, hymn, summon, step; `_fall` arrive, phase, speak, death); `joseph_curwen*.py` (Tripo
+  trunk following the claw; `_arts` curse, hymn, summon, step; `_fall` arrive, phase, speak, death; 2026-12-19: `_parts` the horns and
+  wings generated alone, set on her and mirrored, `_wingbeat` the wings' layer over every clip); `joseph_curwen*.py` (Tripo
   body and rig, a jaw added, the coat's columns, the pit moved to the right brow; `_paint`; `_clips`; `_arts` his forefingers'
   workings; `_rites` salts, pyre, invocation, summon, rise, dust, the coat laid over the knees in the crouch, `LAID`; `_fall`);
   `curwen_pit_thing*.py` (an unrigged Tripo body on our own 14-bone skeleton, module; `_body` the long limb, the half-made hand, the

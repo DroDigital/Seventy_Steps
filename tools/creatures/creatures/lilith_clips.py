@@ -151,5 +151,6 @@ def clips(sk, mod):
     import lilith_arts as arts
     import lilith_blows as blows
     import lilith_fall as fall
+    import lilith_wingbeat as wingbeat
     more = [make(sk, mod) for make in (*fall.made(), *blows.blows(), *arts.arts())]
-    return carried + more + [speak(sk, mod)]
+    return wingbeat.winged(carried + more + [speak(sk, mod)])

@@ -1815,6 +1815,10 @@ pedestal "careened from its onyx base into the thick waters below". **Keep.**
 **Words of the game's that part from the tale**, reported: the field note's "whom Suydam brought from the East to marry" (Suydam is the
 bridegroom the horde hails; she is not brought by him); the frames' horns and red eyes.
 
+**Reworked (2026-12-19, the author: "add demon horns and wings")**: the model now has a demon's horns and a bat's wings, each
+generated alone with Tripo and set on her (docs/creature_models/lilith.md, Horns and wings). The frames' horns are kept; the wings
+are the model's alone. Her capsule, her hurt parts and her numbers are unchanged.
+
 ## 20. The Shunned House entity (`shunned_house_entity`, "The Shunned House", named tier, `stationary_horror`, the eighteenth horror met)
 
 Where the data stands: `named.ts` (sprite blob, palette fungus, scale 3, one eye, a green glow: a capsule 1.69 m tall and 0.84 m in

@@ -118,6 +118,68 @@ painted discs (handled below). Nothing cute in it. **Rigged** by Tripo as a bipe
 5. **The wrists turned out** (`base`): carried, the claws turn out from the thighs, so the long hands never lie in them.
 6. **Her colour is her page's** (`OWN_MATTER`).
 
+## Horns and wings (2026-12-19)
+
+The author asked, after the reference review of 2026-12-19, for "demon horns and wings". The review found only three clear pictures of
+her among the candidates on DeviantArt and ArtStation (the rule of docs/CREATURE_MODELS.md §6): gomro's *The Horror at Red Hook*,
+verreaux's *Lilith Lovecraft 2* and Darkirstorm28's *The Crimson Altar Chain* (kept in the scratchpad, never committed). The rest were
+the Lilith of other myths and games, or too faint to read. So the design leans on the tale's words and on what those three share: a
+pale, gaunt, leprous thing, horned, with a bat's wings. The body is kept as it was.
+
+**The parts were generated alone** with Tripo AI (text to model, family `hd`, `v3.5-20261108`, textured), one try each, both kept:
+
+- **The wing** (task `01a28c58-45e5-714f-a793-4c59d602a51c`, model `01a28c59-0788-76ba-b364-f342983481f0`): a single large demonic
+  bat's wing, spread, a bony arm with a thumb's claw, four long fingers, a ragged leathery membrane, pale grey-green leprous skin. The
+  negative prompt kept out a body, a head, a second wing and feathers. Brought unrigged: `tripo_body.py lilith_wing --ahead=-y`.
+- **The horn** (task `01a28c58-4916-70c6-a13e-590e08f02490`, model `01a28c59-0315-7265-bdde-ef8c02da65ea`): a single curved, ridged
+  demon's horn, goat-like, ivory to a dark tip. Brought unrigged: `tripo_body.py lilith_horn`.
+- **Her body** is the rigged model of 2026-12-08, downloaded again (task `01a2543c-f3fd-7dd4-af30-201af6cdfc8e`, model
+  `01a2543e-20f2-72c4-8203-12b320d93ac0`).
+
+**What I did by hand** (`lilith_parts.py`):
+
+1. **The wings** are set over her shoulder blades, just behind the skin. The membrane's inner edge lies down her back to the middle of
+   it: its lower inner corner is cut away, as it hung off her lower back where a raking arm swings back behind her waist. Each
+   wing is grown to a span of about 2.4 m, laid back 12 degrees and swept back 28. The right wing is the left one mirrored.
+2. **The horns** have their knotted base cut away. They rise from her upper brow, laid back 42 degrees and splayed out 36, about a
+   third of a metre long: they sweep back over her skull and their tips hook up.
+3. **They join her body before its collapse**, so every level of detail has them. The wings take a smaller share of the page
+   (`DENSITY` 0.9, her head 1.5): their broad membranes are more than half her surface, so no less, or her face would stand more
+   than twice the page's median (check.py). They rise 0.2 m over her capsule, as her entity says (`model.over`).
+4. **One colour** (`lilith_paint.py` `_as_skin`): each part's own texture is read, then each channel's mean and spread is matched to
+   her skin's. A quarter of the wing's own colour is kept and half of the horn's; the membrane is a little darker and the horn a little
+   paler. They glow as her skin glows.
+5. **The wings are jointed** (`lilith.py`). Each has two bones: `wing`, the arm from the shoulder blade to the knuckle, and `wingtip`,
+   the fingers. The membrane along her back keeps her trunk's weights (the hips', the spine's, the chest's, never an arm's), so it follows
+   her spine. It passes to the wing's arm over
+   0.04 to 0.16 m out, and to the fingers past the knuckle by the way each lies from it: the leading finger goes whole with the
+   fingers' bone and the lowest, pointing down, stays with the arm, so the fan closes as the wing folds rather than turning whole. The horns are the head's. Neither adds a capsule, so nothing she can be hit
+   on has changed.
+6. **They move in every clip** (`lilith_wingbeat.py`, §8). At rest they hang half folded behind her and breathe. They fold close along
+   her back as she stalks or runs, and bob with her stride. They flare wide and high over the curse, the hymn and the rite, and shiver
+   with the hymn's song. Crouched for the summons or the waters, they mantle forward about her, low. For the step down into the water
+   they shut tight, and they open again as she comes up behind you. Over a blow's windup they rise spread and come down in one beat on
+   it. They flinch open on a hurt and flail on the stagger. No fold takes a wing more than 30 degrees behind her nor shuts its fingers
+   past 52: further, the two membranes cross behind her spine (the self-hit pass found them 26 to 40 cm through each other). They draw shut as she climbs ashore and unfurl as she arrives; they unfurl on her phase; they slump shut as
+   she goes down.
+
+**Proof** (2026-12-19; `SELFHIT_JOBS=3 python3 -I tools/creatures/build.py lilith --redo all`): 14,000 / 6,799 / 2,999 triangles, the
+wings and horns within them; 33 bones (the four of the wings added); the page 199 texels to the metre at its median (which lies on the
+wings), a triangle's density 0.72 to 1.91 of it; no clip warning; the self-hit pass clean; 1,966,412 bytes. **check.py**: clean, 2.08 m
+tall in her 1.89 m capsule and the 0.2 m her entity draws over it. **hurt_bake**: the same 27 capsules and 44,541 bytes as before; only
+the model's digest changed. The four sides and the quarters under the moon (`creature_shots.mjs lilith turn`; the model left, the
+sprite right): the wings hung half folded behind her, the horns swept back over her skull, all of one pale, glowing skin:
+
+![four sides and the quarters, winged, under the moon](lilith_winged_turn.png)
+
+Her motions from the quarter (`clip`): the phase's flung arms with the wings flared (frames 16, 32); the hymn, arms raised, the wings
+spread behind them (24, 32); the talons' windup, the wings raised high over her and coming down as she strikes (24, 32):
+
+![the phase, the hymn and the talons, winged](lilith_winged_acts.png)
+
+**What I could not judge**: whether the author wants the wings spread wider at rest (they hang half folded behind her;
+spreading them is `REST` in `lilith_wingbeat.py`), and whether the horns should be longer (`HORN_GROW`).
+
 ## Clips (§8)
 
 Twenty-four, 1,835 frames. **Carried**: `idle` (6 s; crouched, the long arms hung forward, the head craned and tilting as she leers,
@@ -164,6 +226,7 @@ palms outside the knees.
    brighten on her wind-ups as the sheet asked: a model's page glow is fixed in its paint and the game has no per-blow glow for models;
    the wind-ups are read in her poses.
 7. **Her coming at 0.4 s of her scene**, and the staging of every blow, rite and fall as listed in the clips above.
+8. **The horns and the wings** (the author's, 2026-12-19), their placing, their colour and every motion of the wings (above).
 
 ## Proof (§13)
 

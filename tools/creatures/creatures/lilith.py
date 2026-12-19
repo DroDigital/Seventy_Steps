@@ -8,7 +8,9 @@ is carried into her.
 Her body was generated with Tripo AI from the sheet's words (2026-12-08; the sheet has the prompt, its rewording, and the task ids),
 rigged there as a biped and read by tripo.py; `J` is the kit's frame read where Tripo's rig put its joints, the jaw by hand. Tripo gave
 the chest a small swell for all the prompt asked: the sheet wants her drawn without sex, so the chest is pressed back to a flat, ribbed
-breast by hand (`_flat`) before anything else reads the body. Left +x, faces +z.
+breast by hand (`_flat`) before anything else reads the body. Her demon's horns and bat's wings (2026-12-19) were generated alone and are
+set on her by lilith_parts.py; each wing rides two bones of its own, the arm and the fingers, keyed in every clip (lilith_wingbeat.py).
+Left +x, faces +z.
 """
 
 from __future__ import annotations
@@ -16,11 +18,13 @@ from __future__ import annotations
 import numpy as np
 
 import biped
+import lilith_parts as parts
 import tripo
 
 ID = 'lilith'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.89, 0.294  # data/bodies.ts: humanoid, scale 2.1
+OVER = 0.2  # her wings' raised fingers and her horns above her capsule (her entity's `model.over`)
 GROWN = 1.85  # her crown, standing as made: "She stands about 1.85 m" (the sheet)
 TRIS = (14000, 6800, 3000)  # a horror's budget (docs/CREATURE_MODELS.md, Triangles)
 PAGE = 1024  # a horror's page
@@ -28,7 +32,10 @@ OWN_MATTER = True  # her page's own colour measured into the meta (build.py), as
 SKINS = ['base']  # (no eldritch variant in her row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
-DENSITY = {'head': 1.7, 'jaw': 1.5, 'handL': 1.3, 'handR': 1.3, 'f1L': 1.3, 'f1R': 1.3, 'f2L': 1.25, 'f2R': 1.25, 'thL': 1.2, 'thR': 1.2}
+DENSITY = {'head': 1.5, 'jaw': 1.5, 'handL': 1.3, 'handR': 1.3, 'f1L': 1.3, 'f1R': 1.3, 'f2L': 1.25, 'f2R': 1.25, 'thL': 1.2, 'thR': 1.2,
+           'wingL': 0.9, 'wingtipL': 0.9, 'wingR': 0.9, 'wingtipR': 0.9}
+# (the wings' broad membranes, both their faces, are more than half her surface, so the page's median lies on them: no less than 0.9,
+# and the head 1.5, keep every triangle within double of it, check.py)
 
 J = {  # the kit's joints (the left side's and the middle's), read from Tripo's rig on the body (tripo.Body.frame), metres
     'hips': (0.0, 0.998, -0.012), 'spine': (0.0, 1.124, 0.004), 'chest': (0.0, 1.247, 0.011), 'neck': (0.0, 1.528, -0.04),
@@ -82,8 +89,50 @@ def made():
     return _BODY[0]
 
 
+WINGS = ('wingL', 'wingtipL', 'wingR', 'wingtipR')
+WING_TRUNK = ('hips', 'spine', 'chest')  # the bones of hers the membrane's inner edge may follow
+WING_HOLD = (0.04, 0.16)  # how far out from its root along her back a wing's membrane passes from her skin's weights to its own bone
+WING_HAND = (0.06, 0.2)  # how far from the knuckle the fingers' membrane passes from the wing's arm to its fingers
+WING_FAN = (-0.1, 0.8)  # and by which way from the knuckle (the cosine with the leading finger's): the lowest finger, pointing down, keeps
+# to the arm and the leading one goes whole with the fingers' bone, so the fan closes as it folds rather than turning whole
+
+
+def _wing_bones(sk):
+    for s, sx in (('L', 1.0), ('R', -1.0)):
+        root, knuckle, tip = parts.joints(sx)
+        sk.bone('wing' + s, 'chest', root, knuckle)
+        sk.bone('wingtip' + s, 'wing' + s, knuckle, tip)
+
+
+def _part_weights(sk, q, kind, side, near):
+    """A part's weights (N, B): a horn the head's; a wing its arm's, passing to her own skin's (`near`) where its membrane's inner edge
+    lies down her back, and to its fingers' beyond the knuckle."""
+    w = np.zeros((len(q), len(sk.names)))
+    if kind == 'horn':
+        w[:, sk.index('head')] = 1.0
+        return w
+    s = 'L' if side > 0 else 'R'
+    src = parts.back(q, 'wing', side)
+    out = src[:, 2] - parts.WING_FROM[2]  # how far out along the span, on the source
+    knuckle = np.asarray(parts.KNUCKLE)
+    lead = np.asarray(parts.TIP) - knuckle
+    away = src - knuckle
+    gone = np.linalg.norm(away, axis=1)
+    fan = (away @ lead) / np.maximum(gone, 1e-9) / np.linalg.norm(lead)
+    hand = _smooth(*WING_HAND, gone) * _smooth(*WING_FAN, fan)
+    own = _smooth(*WING_HOLD, out)
+    w[:, sk.index('wing' + s)] = own * (1.0 - hand)
+    w[:, sk.index('wingtip' + s)] = own * hand
+    trunk = np.zeros(len(sk.names))
+    trunk[[sk.index(b) for b in WING_TRUNK]] = 1.0
+    back = near * trunk  # (only her trunk's: the membrane by her shoulder blade is nearer her upper arm than her back, and must not swing with it)
+    held = back.sum(1, keepdims=True)
+    back = np.where(held > 1e-6, back / np.maximum(held, 1e-6), trunk * (np.arange(len(sk.names)) == sk.index('chest')))
+    return w + back * (1.0 - own)[:, None]
+
+
 class Thing(tripo.Fitted):
-    """Her skeleton, its skin the body's own (tripo.Fitted), the jaw's share given by hand."""
+    """Her skeleton, its skin the body's own (tripo.Fitted), the jaw's share given by hand; her horns and wings their own (`_part_weights`)."""
 
     @property
     def body(self):
@@ -92,16 +141,38 @@ class Thing(tripo.Fitted):
     def shares(self, body):
         return _jaw_share(body)
 
+    def weights(self, points, clay=None, sigma=None, limit=4):
+        points = np.asarray(points, float)
+        w = self.dense()[self._near.query(points, k=3)[1]].mean(1)
+        kind, side, _ = parts.which(points)
+        for k in ('wing', 'horn'):
+            for sx in (1.0, -1.0):
+                on = (kind == k) & (side == sx)
+                if on.any():
+                    w[on] = _part_weights(self, points[on], k, sx, w[on])
+        order = np.argsort(-w, 1)[:, :limit]
+        top = np.take_along_axis(w, order, 1)
+        top[top < 0.02] = 0.0
+        top /= top.sum(1, keepdims=True)
+        return order.astype(np.uint8), top, w.argmax(1)
+
 
 def skeleton():
-    sk = biped.skeleton(J)
+    sk = biped.skeleton(J, extra=_wing_bones)
     sk.__class__ = Thing
     return sk
 
 
 def body():
-    """The mesh build.py collapses: the download's, its texture seams welded (tripo.py)."""
-    return made().welded()
+    """The mesh build.py collapses: the download's, its texture seams welded (tripo.py), and her horns and wings (lilith_parts.py), so
+    every level of detail collapses them with her."""
+    points, tris = [], []
+    at = 0
+    for p, t in [made().welded()] + [(p, t) for _, _, p, t in parts.pieces()]:
+        points.append(p)
+        tris.append(t + at)
+        at += len(p)
+    return np.concatenate(points), np.concatenate(tris)
 
 
 def clay():
@@ -155,7 +226,7 @@ BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}  # (a 
 
 PARTS = {
     'hips': ['hips'],
-    'chest': ['spine', 'chest', 'clavL', 'clavR'],
+    'chest': ['spine', 'chest', 'clavL', 'clavR', *WINGS],  # (the wings have no capsule of their own: nothing of the body is theirs)
     'head': ['neck', 'head'],
     'jaw': ['jaw'],
     'armL': ['armL'], 'armR': ['armR'],
@@ -179,7 +250,7 @@ _RIGS = {}
 
 def rig(sk) -> biped.Rig:
     if id(sk) not in _RIGS:
-        _RIGS[id(sk)] = biped.Rig(sk, J, {})
+        _RIGS[id(sk)] = biped.Rig(sk, J, {}, free=WINGS)
     return _RIGS[id(sk)]
 
 

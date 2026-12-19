@@ -4,7 +4,8 @@ dead-pale skin scabbed and flaking in patches, the feet red to the ankle, the da
 changes. What the paint drew of a breast and of a sex is blurred out of it (the sheet: drawn without sex; the chest's swell is pressed
 flat in lilith.py). Her phosphorescence ("the leprous limbs of phosphorescent Lilith"; "a naked phosphorescent thing") is lit from within:
 a faint cold green-white over all her skin, strongest at the joints and at the scabs, in the Void Green the palette allows an anomaly
-(render/palette.ts); not the red of her feet, nor the eyes and the mouth.
+(render/palette.ts); not the red of her feet, nor the eyes and the mouth. Her horns and wings (lilith_parts.py) are painted from their own
+textures, brought to her skin's colours so that they read as grown from her (`_as_skin`), and glow as her skin does.
 """
 
 from __future__ import annotations
@@ -20,6 +21,51 @@ JOINT_R = 0.085
 NIPPLES = (np.array([0.09, 1.31, 0.12]), np.array([-0.09, 1.31, 0.12]))
 NIPPLE_R = 0.04
 GROIN, GROIN_R = np.array([0.0, 0.885, 0.06]), 0.055
+KEEP = {'wing': 0.25, 'horn': 0.5}  # how much of each part's own colour stays, the rest brought to her skin's
+SHADE = {'wing': 0.82, 'horn': 1.06}  # each part a little darker (the thin membrane) or paler (the horn) than her skin
+_READ = {}
+
+
+def _stats(c):
+    return c.mean(0), c.std(0) + 1e-4
+
+
+def _skin(body):
+    """Her skin's colours, above the red of her feet (read once)."""
+    if 'skin' not in _READ:
+        p = body.P[::37]
+        _READ['skin'] = _stats(body.colour(p[p[:, 1] > 0.45]))
+    return _READ['skin']
+
+
+def _as_skin(c, kind, body):
+    """A part's own colours brought to her skin's: each channel's mean and spread matched to the skin's, then `KEEP` of its own mixed back."""
+    import lilith_parts as parts
+    if kind not in _READ:
+        p = next(p for k, s, p, _ in parts.pieces() if k == kind and s > 0)
+        _READ[kind] = _stats(parts.colour(p[::5], kind, 1.0))
+    (m0, s0), (m1, s1) = _READ[kind], _skin(body)
+    matched = ((c - m0) / s0 * s1 + m1) * SHADE[kind]
+    return np.clip(matched + (c - matched) * KEEP[kind], 0.0, 1.0)
+
+
+def _parts(col, pos, m, body):
+    """Her horns' and wings' texels painted from their own textures (where a part lies nearer than her skin)."""
+    import lilith_parts as parts
+    from scipy.spatial import cKDTree
+    if 'tree' not in _READ:
+        _READ['tree'] = cKDTree(body.P)
+    flat = pos[m]
+    kind, side, d = parts.which(flat, reach=0.08)
+    on = (kind != '') & (d < _READ['tree'].query(flat)[0])
+    out = col[m]
+    for k in ('wing', 'horn'):
+        for sx in (1.0, -1.0):
+            mine = on & (kind == k) & (side == sx)
+            if mine.any():
+                out[mine] = _as_skin(parts.colour(flat[mine], k, sx), k, body)
+    col[m] = out
+    return col
 
 
 def _blurred(body, pos, offsets):
@@ -51,6 +97,7 @@ def paint(surf, kit, skin_name, mod, sk):
     col = np.zeros(pos.shape)
     col[m] = body.colour(pos[m])
     col = _unsexed(col, pos, m, body)
+    col = _parts(col, pos, m, body)
     lum = tp.luma(col)
     red = np.clip(tp.reds(col) * 3.0, 0, 1)
     feet = tp.ramp(0.3, 0.2, pos[..., 1]) * red  # the red to the ankle: anointed, not lit
