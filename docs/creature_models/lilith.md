@@ -144,8 +144,9 @@ pale, gaunt, leprous thing, horned, with a bat's wings. The body is kept as it w
 2. **The horns** have their knotted base cut away. They rise from her upper brow, laid back 42 degrees and splayed out 36, about a
    third of a metre long: they sweep back over her skull and their tips hook up.
 3. **They join her body before its collapse**, so every level of detail has them. The wings take a smaller share of the page
-   (`DENSITY` 0.9, her head 1.5): their broad membranes are more than half her surface, so no less, or her face would stand more
-   than twice the page's median (check.py). They rise 0.2 m over her capsule, as her entity says (`model.over`).
+   (`DENSITY` 0.4, her head 1.7): their broad membranes, both faces, are more than half her surface, and at her own density they
+   would take half her page. Her face stands 3.7 times the page's median, which lies on the wings; since the author struck the
+   texel cap (2026-12-19) check.py only notes that spread. They rise 0.2 m over her capsule, as her entity says (`model.over`).
 4. **One colour** (`lilith_paint.py` `_as_skin`): each part's own texture is read, then each channel's mean and spread is matched to
    her skin's. A quarter of the wing's own colour is kept and half of the horn's; the membrane is a little darker and the horn a little
    paler. They glow as her skin glows.
@@ -164,8 +165,8 @@ pale, gaunt, leprous thing, horned, with a bat's wings. The body is kept as it w
    she goes down.
 
 **Proof** (2026-12-19; `SELFHIT_JOBS=3 python3 -I tools/creatures/build.py lilith --redo all`): 14,000 / 6,799 / 2,999 triangles, the
-wings and horns within them; 33 bones (the four of the wings added); the page 199 texels to the metre at its median (which lies on the
-wings), a triangle's density 0.72 to 1.91 of it; no clip warning; the self-hit pass clean; 1,966,412 bytes. **check.py**: clean, 2.08 m
+wings and horns within them; 33 bones (the four of the wings added); the page 156 texels to the metre at its median (which lies on the
+wings), a triangle's density 0.55 to 3.68 of it, the worst pull 1.46; no clip warning; the self-hit pass clean; 1,966,240 bytes. **check.py**: clean, 2.08 m
 tall in her 1.89 m capsule and the 0.2 m her entity draws over it. **hurt_bake**: the same 27 capsules and 44,541 bytes as before; only
 the model's digest changed. The four sides and the quarters under the moon (`creature_shots.mjs lilith turn`; the model left, the
 sprite right): the wings hung half folded behind her, the horns swept back over her skull, all of one pale, glowing skin:

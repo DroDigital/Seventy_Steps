@@ -636,9 +636,11 @@ dash by 7. Fourteen creatures have a moveset identical to another's; 25 strike i
 3. Model, texture, rig; pose it at its extremes.
 4. Clips to the data, checked.
 5. In the game: photograph, look at every picture yourself, list what is wrong, fix, and repeat, three passes at least.
-Accepted when: it is its sprite's creature at 25 m; it beats the sprite side by side; no texel is stretched past
-double; no joint collapses; feet slide under 2 cm and sink under 1 cm; nothing passes through its own body; it reads in
+Accepted when: it is its sprite's creature at 25 m; it beats the sprite side by side; no joint collapses; feet slide under 2 cm and sink under 1 cm; nothing passes through its own body; it reads in
 moonlight, lantern light and mist.
+(Amended 2026-12-19, the author: "remove the texels cap rule". The page's density is no longer held within double of its median:
+`DENSITY` gives a part as many texels as it is worth, a face many and a broad wing few; check.py reports the spread. A triangle's
+pull, its texels stretched one way more than the other, is still held under 2.)
 (Amended 2026-12-03, §3: in place of "its sprite's creature at 25 m", it is its tale's creature, every word of the tale on
 its look and movement answered, and it reads at 400×225 at 25 m. The sprite stays beside it in the block-out and the proof
 for the author to compare; it need not look like it. The ghoul was accepted under the old words and stays.)

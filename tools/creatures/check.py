@@ -123,7 +123,8 @@ def main():
         say(low > -0.02, f'its lowest point {low * 100:.1f} cm from the ground at rest')
         if os.path.exists(os.path.join(work, 'page.json')):
             st = json.load(open(os.path.join(work, 'page.json')))
-            say(st['least'] > 0.5 and st['most'] < 2.0, f"texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre): none past double")
+            # (no cap on the density's spread since 2026-12-19, the author: a part given fewer texels, a broad wing, may lie far under a face)
+            print(f"note   texel density {st['least']:.2f} to {st['most']:.2f} of the median ({st['texels_per_metre']:.0f} to the metre)")
             say(st['worst_pull'] < 2.0, f"a triangle's worst pull {st['worst_pull']:.2f} (under 2)")
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
     import scales

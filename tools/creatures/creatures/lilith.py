@@ -32,10 +32,9 @@ OWN_MATTER = True  # her page's own colour measured into the meta (build.py), as
 SKINS = ['base']  # (no eldritch variant in her row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
-DENSITY = {'head': 1.5, 'jaw': 1.5, 'handL': 1.3, 'handR': 1.3, 'f1L': 1.3, 'f1R': 1.3, 'f2L': 1.25, 'f2R': 1.25, 'thL': 1.2, 'thR': 1.2,
-           'wingL': 0.9, 'wingtipL': 0.9, 'wingR': 0.9, 'wingtipR': 0.9}
-# (the wings' broad membranes, both their faces, are more than half her surface, so the page's median lies on them: no less than 0.9,
-# and the head 1.5, keep every triangle within double of it, check.py)
+DENSITY = {'head': 1.7, 'jaw': 1.5, 'handL': 1.3, 'handR': 1.3, 'f1L': 1.3, 'f1R': 1.3, 'f2L': 1.25, 'f2R': 1.25, 'thL': 1.2, 'thR': 1.2,
+           'wingL': 0.4, 'wingtipL': 0.4, 'wingR': 0.4, 'wingtipR': 0.4}
+# (the wings' broad membranes, both their faces, are more than half her surface: at her own density they would take half her page)
 
 J = {  # the kit's joints (the left side's and the middle's), read from Tripo's rig on the body (tripo.Body.frame), metres
     'hips': (0.0, 0.998, -0.012), 'spine': (0.0, 1.124, 0.004), 'chest': (0.0, 1.247, 0.011), 'neck': (0.0, 1.528, -0.04),

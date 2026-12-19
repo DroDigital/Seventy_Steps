@@ -3405,3 +3405,11 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   under 1, the slip mended on 2026-12-12 for a boost over 1. At the wings' 0.4 it called nearly every wing triangle stretched and
   freed them into slivers. Now one rule for both: a chart's bounds are drawn in by a boost over 1 and let out by one under 1. Only
   creatures with a `DENSITY` under 1 change, and only when rebuilt.
+
+## The texel cap removed (2026-12-19, the author)
+
+- "Remove the texels cap rule": check.py no longer fails a page whose triangles lie outside half to double the median density; it
+  reports the spread as a note. The brief's "no texel stretched past double" is struck (CREATURE_MODELS.md, Accepted when). A
+  triangle's pull (stretched one way more than the other) is still held under 2: that is a smear, not a share of the page.
+- Lilith's page goes back to what it was meant to be: the wings 0.4 of the density and her head 1.7, so her face has the texels
+  the cap had given to her wings.
