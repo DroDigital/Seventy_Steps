@@ -406,7 +406,8 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   not smooth surfaces.
 - Triangles: 2,500–6,000 for a standard enemy, 8,000–20,000 for a horror, up to 30,000 for a colossus. Two lighter
   levels of detail each. (Amended 2026-12-05, the author: the headroom is used, not left: about 14,000 for a horror and
-  5,000 for a jointed standard enemy, the more where the light catches.)
+  5,000 for a jointed standard enemy, the more where the light catches.) (2026-12-19, the author: the checks hold no ceiling, the numbers
+  are floors, and the page may be as large as the scans hold; the counts above are kept for the look: docs/DECISIONS.md, "No ceilings on quality".)
 - Skeletons: up to 128 bones for a standard enemy and 256 for a horror or a colossus (64 and 128 until 2026-12-12, raised by the
   author for every creature: 256 is the most a vertex's byte of a bone index names), four weights a vertex.
 - Raised for every creature (2026-12-12, the author): where a limit of the format, the shader or a tool stands between a tale and its

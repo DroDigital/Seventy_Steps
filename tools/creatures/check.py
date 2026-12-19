@@ -30,7 +30,7 @@ import mesh_ops  # noqa: E402
 import preview  # noqa: E402
 import selfhit  # noqa: E402
 
-LIMITS = {'standard': {'tris': (2500, 6000), 'bones': 128, 'page': 256}, 'horror': {'tris': (8000, 20000), 'bones': 256, 'page': 1024}}  # (a horror's page 1024 px from 2026-12-05; bones 128 and 256, the most a vertex's 8-bit index names, from 2026-12-12, were 64 and 128)
+LIMITS = {'standard': {'tris': 2500, 'bones': 128}, 'horror': {'tris': 8000, 'bones': 256}}  # the fewest triangles, and the most bones a vertex's 8-bit index names (2026-12-12); no ceiling on triangles or the page since 2026-12-19 (docs/DECISIONS.md, "No ceilings on quality")
 
 
 def main():
@@ -110,10 +110,10 @@ def main():
         tris = [len(d[f'tris{i}']) for i in range(int(d['levels']))]
         members = getattr(mod, 'MEMBERS', {}).get('count', 1)  # a swarm's budget is its members together, each one of the same small model
         whole = [t * members for t in tris]
-        say(lim['tris'][0] <= whole[0] <= lim['tris'][1], f'triangles {whole}' + (f' ({members} of {tris})' if members > 1 else '') + f' (a {kind} enemy: {lim["tris"][0]} to {lim["tris"][1]}, two lighter levels)')
+        say(lim['tris'] <= whole[0], f'triangles {whole}' + (f' ({members} of {tris})' if members > 1 else '') + f' (a {kind} enemy: at least {lim["tris"]}, two lighter levels)')
         say(len(tris) == 3 and tris[1] < tris[0] and tris[2] < tris[1], 'three levels of detail, each lighter')
         say(len(sk.names) <= lim['bones'], f'{len(sk.names)} bones (at most {lim["bones"]})')
-        say(mod.PAGE <= lim['page'], f'a {mod.PAGE} px page (at most {lim["page"]})')
+        print(f'     a {mod.PAGE} px page')
         per = (lod['bw'] > 0).sum(1)
         say(per.max() <= 4 and abs(lod['bw'].sum(1) - 1).max() < 1e-6, f'at most {per.max()} weights a vertex, each vertex summing to one')
         top = float(lod['pos'][:, 1].max())

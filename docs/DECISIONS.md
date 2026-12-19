@@ -3516,3 +3516,24 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 - **20,000 / 9,000 / 4,000 triangles** (was 14,000 / 6,800 / 3,000): the most a horror may have, for the score of feelers, the legs
   and the trunk.
 - **The hip eyes in 3D**, at 40 degrees from his front (38 before: clear of the skirts' flaps, thrown back past 52), on the hips.
+
+## The audit once after the rework list (2026-12-19, the author's yes)
+
+- `npm run audit` (the soak, the bots, the walks and `tests/balance.test.ts`) ran after every creature changed. Through the boss
+  rework programme it runs once, after the list is done, or at the rebalance (docs/REBALANCE.md), whichever is first: its main
+  use here is the balance bands, which the rebalance redoes, and a band missed never changes a clip that looks good (§8). `npm run
+  check` still runs before every commit. A boss's self-hit pass runs once at the end of its work, not on every rebuild, and
+  `check.py` draws only the clips that changed.
+
+
+## No ceilings on quality (2026-12-19, the author: "remove the audio size limit and other limits that could hold back the game and compromise quality")
+- Gone: the sounds' 12 MB in all and 200 KB a one-shot (tests/samples.test.ts, now only that each recording holds sound); the voices'
+  400 KB a line and 40 MB in all (tests/voiceCoverage.test.ts); a creature's triangle ceiling (6,000 a standard enemy, 20,000 a horror
+  in `check.py`, 30,000 in tests/creatureModels.test.ts) and its page's (256 and 1,024 px). The triangle numbers stay as floors, and the
+  three levels of detail each lighter, so the distance still costs little.
+- Kept, as limits of the engine and not of taste: 256 bones a horror (a vertex names its bone in a byte; a standard
+  enemy's 128 is raised to it the day a body needs more), 16 morphs (`MORPHS_MOST`), the bodiless forms' 32 ribbons in one draw, the spec §2 frame and
+  memory budgets (tests/budgets.test.ts), the particle and decal budgets (they keep a fight readable and the frame whole), and the fonts'
+  subset size (it proves a font was subset, which costs no quality).
+- The counts themselves stay (the author, asked the same day: "Keep them"): a horror's nearest level about 14,000 triangles (Wilbur
+  20,000) and a standard enemy's 5,000, each creature's `TRIS`, for the retro look; only the checks' ceilings are gone.

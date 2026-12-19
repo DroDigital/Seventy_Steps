@@ -14,7 +14,7 @@ The adversaries are becoming 3D models (2026-11-29): the brief, the formats, the
   (the world editor, dev only), `?debug` (sliders, and `window.game`/`world`/`audio`/`pipeline`/`camera`/`settings`...).
 - `npm run check`: typecheck + the everyday Vitest set. **Must pass before every commit.** `npm run audit`: the slow tests (soak,
   bots, walks, `tests/balance.test.ts`; `BALANCE_WRITE=1` rewrites `docs/BALANCE.md`): run it when a boss, a creature or the world
-  changes. `npm run check:all`: both (CI). `npm run check:demo`: the demo build's tests.
+  changes (through the boss rework programme, once after the list: docs/DECISIONS.md, 2026-12-19). `npm run check:all`: both (CI). `npm run check:demo`: the demo build's tests.
 - `npm run build` / `build:demo`; `npm run desktop` (the Electron shell); `npm run package[:win|:linux|:mac]`, `npm run smoke`
   (docs/RELEASE.md, docs/STEAM.md).
 - The creatures' models (docs/CREATURE_MODELS.md; `pip install bpy numpy pillow scipy`, Python 3.13):

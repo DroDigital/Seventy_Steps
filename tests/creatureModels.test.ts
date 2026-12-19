@@ -80,7 +80,7 @@ describe('the creatures that have a model', () => {
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
     if (d.model?.over) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite!.scale);
-    const [tris, bones, page] = horror(d) ? [[8000, 30000], 256, 1024] as const : [[2500, 6000], 128, 256] as const; // (a horror's page 1024 from 2026-12-05; its bones 256 and a standard enemy's 128 from 2026-12-12: the most a vertex's 8-bit bone index names)
+    const [tris, bones] = horror(d) ? [8000, 256] as const : [2500, 128] as const; // the fewest triangles, and the most bones a vertex's 8-bit index names (2026-12-12); no ceiling on triangles or the page (2026-12-19, docs/DECISIONS.md "No ceilings on quality")
     const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
     const veils = hasVeils(m) ? formOf(m) : null; // a body's veils over it (tools/creatures/formveil.py): held as a form's ribbons are
     if (veils) expect([veils.ribbons <= 32, veils.lod.tris <= 800, m.pages.length > veilPage(m), (m.meta.formHit as { faults: unknown[] }).faults], `${id}'s veils`).toEqual([true, true, true, []]);
@@ -94,13 +94,11 @@ describe('the creatures that have a model', () => {
       expect(m.lods).toHaveLength(3);
       const members = swarmOf(m)?.count ?? 1; // a swarm's budget is its members together, each the same small model in the one batch
       if (m.plan === 'swarm') expect(swarmOf(m)!.slots.length, 'a place for every member').toBeGreaterThanOrEqual(members);
-      expect(m.lods[0].tris * members).toBeGreaterThanOrEqual(tris[0]);
-      expect(m.lods[0].tris * members).toBeLessThanOrEqual(tris[1]);
+      expect(m.lods[0].tris * members).toBeGreaterThanOrEqual(tris);
       expect(m.lods[1].tris).toBeLessThan(m.lods[0].tris);
       expect(m.lods[2].tris).toBeLessThan(m.lods[1].tris);
     }
     expect(m.bones.length).toBeLessThanOrEqual(bones);
-    for (const p of m.pages) expect(p.size).toBeLessThanOrEqual(page);
     for (const lod of form ? [form.lod] : m.lods) {
       let top = 0;
       for (let v = 0; v < lod.verts; v++) {

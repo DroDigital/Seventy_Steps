@@ -39,11 +39,8 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : undefined), f).toMatch(/^(CC0|Suno|ElevenLabs)$/);
   });
 
-  it('stays small: under 12 MB in all (round 68: 10, and the casters\' and the storm\'s takes came in; 2026-12-19: 11, and the bosses\' changes of phase are heard, docs/PHASE_CHANGES.md), no one-shot over 200 KB', () => {
-    const size = (f: string): number => statSync(`${AUDIO}/${f}.mp3`).size;
-    const all = [...files('sfx'), ...files('amb')];
-    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThan(12 * 2 ** 20);
-    for (const f of files('sfx')) expect(size(f), f).toBeLessThan(200 * 1024);
+  it('every recording is there and holds sound (no ceiling on their sizes since 2026-12-19: docs/DECISIONS.md, "No ceilings on quality")', () => {
+    for (const f of [...files('sfx'), ...files('amb')]) expect(statSync(`${AUDIO}/${f}.mp3`).size, f).toBeGreaterThan(1024);
   });
 
   it('every region, the arena and a dungeon have their ambience; every set is sane', () => {
