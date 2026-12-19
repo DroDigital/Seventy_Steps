@@ -71,7 +71,10 @@ def charles_splash(sk, mod):
                   handL=b['handL'] + [0.24, 0.3, -0.04], handR=b['handR'] + [-0.24, 0.3, -0.04], curlL=(20,), curlR=(20,), wristL=(0, 0, 20), wristR=(0, 0, -20),
                   footL=fl + [0.0, 0.14, 0.12], footR=fr_ + [0.0, 0.16, 0.1], kneeL=(0.15, -0.2, 1.0), kneeR=(-0.15, -0.2, 1.0))
     c.key(w0, ease='linear', **legs)  # (the feet on the ground until he leaves it)
-    c.key(w0 + 7, ease='out', **flight)
+    arms = ('handL', 'handR', 'wristL', 'wristR', 'elbowL', 'elbowR', 'curlL', 'curlR', 'thumbL', 'thumbR')
+    c.key(w0 + 7, ease='out', **{k: v for k, v in flight.items() if k not in arms})
+    c.key(w0 + 7, ease='smooth', **{k: v for k, v in flight.items() if k in arms})  # (the arm, flung out at its full length, eased back: from there a
+    # sudden start turned the forearm 75 degrees in a frame, past what the player takes)
     land = dict(crouch, hips=(0.0, -0.16, -0.02), chest=(12, 0, 0), handL=b['handL'] + [0.14, 0.14, 0.06], handR=b['handR'] + [-0.14, 0.14, 0.06],
                 footL=fl, footR=fr_)
     c.key(w1, ease='in', **land)

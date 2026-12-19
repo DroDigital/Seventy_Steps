@@ -261,7 +261,7 @@ prompts): `bloodRetch`, `skinWither`, `phialDraw`, `spineCrack`, `serpentHiss` (
 `CLIP_SOUNDS.charles_le_sorcier` (`src/data/creatureFoley.ts`): the retch, the wither and the phial heard to 28 m, the crack and the
 hiss over the arena, 48 m. His blood is red (`src/data/gore.ts`).
 
-**The build** (2026-12-19): `public/creatures/models/charles_le_sorcier.s7m`, 2,220,720 bytes; 14,000 / 6,800 / 3,000 triangles
+**The build** (2026-12-19): `public/creatures/models/charles_le_sorcier.s7m`, 2,220,424 bytes; 14,000 / 6,800 / 3,000 triangles
 (10,883 / 6,225 / 3,413 vertices), kept; 80 bones (was 38: the 30 finger bones, the beard's three, the two sleeves, the kit's);
 29 clips over 2,301 frames, none warned; a 1024 px page at 272 texels to the metre. `check.py charles_le_sorcier` is clean: every blow
 strikes in its sphere, the vial leaves his hand 15 cm from the bolt and the vials on it, and nothing passes into his body on any frame
