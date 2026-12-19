@@ -251,7 +251,8 @@ def wilbur_feelers(sk, mod):
     c.key(11, ease='smooth', **out)  # (the long arms swung out at his sides first, clear of the flung coat)
     c.key(h0 - 10, ease='smooth', **dict(drawn, **back))  # drawn back to his right (the tell)
     _swept(c, drawn, swung, hit, 1.0)  # lashed across before him, far out, where the game strikes
-    c.key(f, ease='smooth', **dict(swung, **_left()))  # held out to his left, where the lash back begins
+    c.key(f - 5, ease='smooth', **dict(swung, **_left()))  # held out to his left, where the lash back begins (held its last frames, so
+    c.key(f, ease='linear', **dict(swung, **_left()))  # the feelers pushed apart settle where wilbur_feelers_2 takes them up: seams.py)
     c.mark(hit0=h0, hit1=h1, cry=h0 - 6)
     _planted(c, 0, f)
     return c
