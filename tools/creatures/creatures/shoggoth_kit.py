@@ -12,6 +12,7 @@ import numpy as np
 import tripo
 import tripo_paint as tp
 from rig import between, euler, qinv, qmul, qnorm, qrot
+from shoggoth_morphs import make_morphs  # noqa: F401  (the morphs moved there 2026-12-19; both Shoggoths take them from here)
 
 
 # --- Smoothstep / Hermite helpers ---
@@ -81,8 +82,11 @@ def closed_tripo(creature_id: str, height: float, radius_cap: float | None = Non
 
 # --- Analytical skin weights for mass + outer maw lips ---
 
-def mass_and_maw_weights(P: np.ndarray, sk, bone_radii: dict[str, tuple[float, float]], maw_center: np.ndarray, maw_r: float):
-    """Compute top-4 normalized skinning weights for Tripo mound vertices over mass + outer maw bones."""
+def mass_and_maw_weights(P: np.ndarray, sk, bone_radii: dict[str, tuple[float, float]], maw_center: np.ndarray, maw_r: float,
+                         foot: tuple[tuple[str, ...], float] | None = None):
+    """Compute top-4 normalized skinning weights for Tripo mound vertices over mass + outer maw bones. With `foot` (its bones, a
+    height), what lies under that height gives way to the foot's bones (planted bones: the mass spreads over a base that keeps the
+    floor), wholly at the floor and not at all at the height."""
     mass_names = [n for n in bone_radii if n != 'root']
     maw_names = [n for n in ('mawBase', 'mawLipU', 'mawLipD', 'mawLipL', 'mawLipR') if n in sk.names]
     n_verts = len(P)
@@ -103,6 +107,13 @@ def mass_and_maw_weights(P: np.ndarray, sk, bone_radii: dict[str, tuple[float, f
         dist = np.linalg.norm(P - closest, axis=1)
         sig, gain = bone_radii[b]
         w_full[:, idx] = gain * np.exp(-0.5 * (dist / sig) ** 2) + 1e-6
+
+    if foot is not None:
+        names, h = foot
+        keep = smooth01(P[:, 1] / h)
+        for b in mass_names:
+            if b not in names:
+                w_full[:, sk.index(b)] *= keep
 
     if maw_names:
         dx = P[:, 0] - maw_center[0]
@@ -493,115 +504,6 @@ def build_pod_meshes(pods, sides: int = 5):
     return pieces, caps
 
 
-# --- Fix 3: Smooth round Gaussian pustules & dramatic horizontal `train` morphs + shared point evaluator ---
-
-def make_morphs(height: float, maw_center: np.ndarray, maw_r: float, pods, eye_specs,
-                extra_bones=(), extra_train: bool = False):
-    """Return `(MORPHS, eval_mass_point)` starting with `'quiver'` (`SKIN_QUIVER` auto-enabled); excludes
-    pods, eyes, and `mawThroat` so those rig parts stay cleanly articulated while riding mass displacement."""
-    excluded = {b for sp in pods for b in sp['bones']} | {sp['name'] for sp in eye_specs} | {'mawThroat'} | set(extra_bones)
-    eye_centers = np.array([sp['surface'] for sp in eye_specs], float) if eye_specs else np.zeros((0, 3), float)
-    eye_sigma2 = (0.135 * height) ** 2
-
-    def _mass_only(bones, w):
-        on_ex = np.isin(bones, list(excluded))
-        ex_w = (w * on_ex).sum(1)
-        return np.clip(w.sum(1) - ex_w, 0.0, 1.0)
-
-    def _disp_quiver(p, n):
-        ang = np.arctan2(p[:, 0], p[:, 2])
-        wave = np.sin(7.0 * ang + (7.5 / height) * p[:, 1]) * (0.65 + 0.35 * np.cos(11.0 * p[:, 1] / height - 3.0 * ang))
-        return n * (0.026 * height * wave)[:, None]
-
-    def _disp_quiver2(p, n):
-        ang = np.arctan2(p[:, 0], p[:, 2])
-        wave = np.cos(7.0 * ang + (7.5 / height) * p[:, 1]) * (0.65 + 0.35 * np.sin(11.0 * p[:, 1] / height - 3.0 * ang))
-        return n * (0.026 * height * wave)[:, None]
-
-    def _disp_pustules(p, n):
-        # Smooth radial Gaussian domes right under each snapped eye-pustule (no coarse faceted sine spikes)
-        if not len(eye_centers):
-            return np.zeros_like(p)
-        d2 = ((p[:, None, :] - eye_centers[None, :, :]) ** 2).sum(2)
-        blister = np.exp(-0.5 * d2 / eye_sigma2).max(1)
-        above = np.clip((p[:, 1] - 0.10 * height) / (0.18 * height), 0.0, 1.0)
-        return n * (0.038 * height * blister * above)[:, None]
-
-    def _disp_maw(p, n):
-        d_xy = np.stack([p[:, 0] - maw_center[0], p[:, 1] - maw_center[1]], 1)
-        r = np.linalg.norm(d_xy, axis=1)
-        u_xy = d_xy / np.maximum(r[:, None], 1e-6)
-        in_z = np.clip((p[:, 2] - maw_center[2] * 0.25) / max(0.35 * maw_r, 0.05), 0.0, 1.0)
-        core_hole = np.clip(1.0 - r / (maw_r * 0.78), 0.0, 1.0) * in_z
-        lip_ring = np.exp(-((r - maw_r * 0.88) / (0.42 * maw_r)) ** 2) * in_z
-        out = np.zeros_like(p)
-        out[:, :2] = u_xy * (0.36 * maw_r * lip_ring[:, None])
-        out[:, 2] = -0.34 * height * (core_hole ** 1.35) + 0.065 * height * lip_ring
-        return out
-
-    def _disp_rear(p, n):
-        t = np.clip((p[:, 1] - 0.18 * height) / (0.82 * height), 0.0, 1.0)
-        out = np.zeros_like(p)
-        out[:, 0] = -0.14 * p[:, 0] * t
-        out[:, 2] = -0.10 * p[:, 2] * t + 0.06 * height * (t ** 2)
-        out[:, 1] = 0.24 * height * (t ** 1.6)
-        return out
-
-    def _disp_spread(p, n):
-        t = np.clip(p[:, 1] / height, 0.0, 1.0)
-        out = np.zeros_like(p)
-        out[:, 0] = 0.42 * p[:, 0] * (0.35 + 0.65 * t)
-        out[:, 2] = 0.42 * p[:, 2] * (0.35 + 0.65 * t)
-        out[:, 1] = -0.62 * p[:, 1] * (0.3 + 0.7 * t)
-        return out
-
-    def _disp_train(p, n):
-        # Dramatic horizontal barreling plastic "subway train" column (~9.5 m nose-to-tail, compressed flanks & roof)
-        t = np.clip(p[:, 1] / height, 0.0, 1.0)
-        arc = np.sin(pi * np.clip(t * 1.08, 0.0, 1.0))
-        out = np.zeros_like(p)
-        out[:, 0] = -0.26 * p[:, 0] * (0.25 + 0.75 * t)
-        out[:, 1] = -0.28 * p[:, 1] * (t ** 1.1) + 0.05 * height * np.sin(pi * t)
-        out[:, 2] = 0.62 * p[:, 2] * (0.30 + 0.70 * arc) + 0.24 * height * np.sin(pi * t)
-        return out
-
-    def _wrap(fn):
-        return lambda p, n, bones, w: fn(p, n) * _mass_only(bones, w)[:, None]
-
-    morphs = {
-        'quiver': _wrap(_disp_quiver),
-        'quiver2': _wrap(_disp_quiver2),
-        'pustules': _wrap(_disp_pustules),
-        'maw': _wrap(_disp_maw),
-        'rear': _wrap(_disp_rear),
-    }
-    disp_fns = [
-        ('quiver', _disp_quiver),
-        ('quiver2', _disp_quiver2),
-        ('pustules', _disp_pustules),
-        ('maw', _disp_maw),
-        ('rear', _disp_rear),
-    ]
-    if extra_train:
-        morphs['train'] = _wrap(_disp_train)
-        disp_fns.append(('train', _disp_train))
-    morphs['spread'] = _wrap(_disp_spread)
-    disp_fns.append(('spread', _disp_spread))
-
-    def eval_mass_point(pt: np.ndarray, nrm: np.ndarray, ch) -> np.ndarray:
-        """Evaluate exact summed rest-pose displacement from active morph weights on one anchor point `(3,)`."""
-        P1 = pt.reshape(1, 3)
-        N1 = nrm.reshape(1, 3)
-        acc = np.zeros(3, float)
-        for mname, dfn in disp_fns:
-            w = float(np.asarray(ch.get(f'morph_{mname}', 0.0)).ravel()[0])
-            if abs(w) > 1e-5:
-                acc += w * dfn(P1, N1)[0]
-        return acc
-
-    return morphs, eval_mass_point
-
-
 # --- Obsidian-petrol mass, dark crimson suction-throat, wet pods, and radial 3D eye domes ---
 
 def paint_shoggoth(surf, kit, raw_body, xz_scale: float, y_scale: float,
@@ -712,9 +614,11 @@ def _ortho_basis(n: np.ndarray):
 
 
 def make_surface_tracker(sk, bone_radii: dict, maw_center: np.ndarray, maw_r: float, height: float,
-                         specs: list[dict], eval_morph_pt):
+                         specs: list[dict], eval_morph_pt, foot=None, steady: bool = False):
     """Precompute top-4 analytical mass+maw skin weights for surface triads (`p0, p0+t_s, p0+t_u`) at every
-    `spec['surface']` so `solve_shoggoth` tracks multi-bone dual-quaternion + morph surface frames to < 1 mm."""
+    `spec['surface']` so `solve_shoggoth` tracks multi-bone dual-quaternion + morph surface frames to < 1 mm. `steady`: the normal
+    is the rest normal turned by the skin's blended turn at the point, not the triad's (whose three points, 0.03 of the height
+    apart, can be sheared inside out where the mass bends and swells hard, and turn an eye or a pod's bud over in a frame)."""
     step = 0.03 * height
     pts, nrms = [], []
     for sp in specs:
@@ -724,7 +628,7 @@ def make_surface_tracker(sk, bone_radii: dict, maw_center: np.ndarray, maw_r: fl
         nrms.extend([n_c, n_c, n_c])
     pts_arr = np.asarray(pts, float)
     nrms_arr = np.asarray(nrms, float)
-    w_all = mass_and_maw_weights(pts_arr, sk, bone_radii, maw_center, maw_r)
+    w_all = mass_and_maw_weights(pts_arr, sk, bone_radii, maw_center, maw_r, foot)
     top_idx = np.argsort(-w_all, axis=1)[:, :4]
     top_w = np.take_along_axis(w_all, top_idx, axis=1)
     top_w /= np.maximum(top_w.sum(1, keepdims=True), 1e-9)
@@ -750,8 +654,15 @@ def make_surface_tracker(sk, bone_radii: dict, maw_center: np.ndarray, maw_r: fl
                 u, s = r[:3], r[3]
                 turned = x + 2.0 * np.cross(u, np.cross(u, x) + s * x)
                 res.append(turned + 2.0 * (s * dd[:3] - dd[3] * u + np.cross(u, dd[:3])))
+                if k == 0:
+                    turn0 = (u, s)
             p0_w, pu_w, pv_w = res
-            nw = np.cross(pu_w - p0_w, pv_w - p0_w)
+            if steady:
+                u, s = turn0
+                n0 = nrms_arr[idx_s * 3]
+                nw = n0 + 2.0 * np.cross(u, np.cross(u, n0) + s * n0)
+            else:
+                nw = np.cross(pu_w - p0_w, pv_w - p0_w)
             n_len = max(float(np.linalg.norm(nw)), 1e-9)
             out.append((p0_w, nw / n_len))
         return out
@@ -761,9 +672,11 @@ def make_surface_tracker(sk, bone_radii: dict, maw_center: np.ndarray, maw_r: fl
 
 def aim_pod_pose(sk, wq_parent, wp_parent, spec, target_body: np.ndarray, ext: float,
                  height: float, surf_world: tuple[np.ndarray, np.ndarray] | None = None,
-                 bow_up: float = 0.22, bow_out: float = 0.18, root_disp: np.ndarray | None = None):
+                 bow_up: float = 0.22, bow_out: float = 0.18, root_disp: np.ndarray | None = None, writhe=None):
     """Smoothly extrude & articulate a pseudopod from compact bud (`ext = 0.05`) along its exact deformed
-    surface normal `n_world` to full arched strike pose (`ext = 1.0`), ensuring exact child joint alignment."""
+    surface normal `n_world` to full arched strike pose (`ext = 1.0`), ensuring exact child joint alignment. `writhe`
+    (its share of the reach, a phase, waves along it) runs a wave down the pod, across its own line and turning about it as it
+    goes, nothing at its root or its tip (so a blow's tip is where it was aimed)."""
     bones = spec['bones']
     n = len(bones)
     rest = spec['joints']
@@ -812,6 +725,10 @@ def aim_pod_pose(sk, wq_parent, wp_parent, spec, target_body: np.ndarray, ext: f
         blended = ((1.0 - aim_w) * bud_vec_world + aim_w * full_vec_world) * ext_clamped
         pts.append(root_world + blended)
     pts = np.asarray(pts, float)
+    if writhe is not None and float(writhe[0]) > 1e-5:  # (none on a bud: it rises as the pod comes out)
+        w = np.asarray(writhe, float).ravel().copy()
+        w[0] *= float(smooth01((ext - 0.08) / 0.22))
+        pts = _writhed(pts, w, perp_up, rad, (aim_w * dist + (1.0 - aim_w) * cum_len[-1]) * ext_clamped)
 
     rot_out, pos_out = {}, {}
     if np.abs(disp).max() > 1e-6:
@@ -832,9 +749,28 @@ def aim_pod_pose(sk, wq_parent, wp_parent, spec, target_body: np.ndarray, ext: f
     return rot_out, pos_out
 
 
-def apply_swells(pods, eyes, default_eye: float = 0.72, eye_fn=None, pod_default: float = 0.05):
+def _writhed(pts, writhe, across, out, reach):
+    """A pod's joints with a wave run down it: each inner joint moved across the pod's own line by `amp * reach`, the wave's
+    sine at its place less the phase, the way it moves turning about the line from `across` to `out` with the phase and as it goes
+    down."""
+    amp, phase, waves = (float(v) for v in np.asarray(writhe, float).ravel()[:3])
+    n = len(pts) - 1
+    moved = pts.copy()
+    for k in range(1, n):
+        t = k / n
+        turn = phase + 1.3 * t  # (a corkscrew: the wave's plane goes once round as the wave passes, so a loop of whole waves closes)
+        way = cos(turn) * across + sin(turn) * out
+        line = pts[k + 1] - pts[k - 1]
+        line = line / max(float(np.linalg.norm(line)), 1e-9)
+        way = way - line * float(way @ line)  # (not made whole again: where it lines up with the pod it fades, rather than flipping)
+        moved[k] = pts[k] + way * (amp * reach * sin(pi * t) * sin(2.0 * pi * waves * t - phase))
+    return moved
+
+
+def apply_swells(pods, eyes, default_eye: float = 0.72, eye_fn=None, pod_default: float = 0.05, girth=None):
     """Clip layer populating `scale_*` channels for `SCALES` (gradual pseudopods, pulsing/blinking 3D eyes,
-    and inner `mawThroat` expanding strictly as `morph_maw` opens)."""
+    and inner `mawThroat` expanding strictly as `morph_maw` opens). `girth(ext)`: a pod's swell as it comes out, where it is not
+    its reach (a pod's length is its reach whatever its swell: its weights blend from one bone's middle to the next)."""
     def layer(f, ch):
         maw_w = float(np.clip(np.asarray(ch.get('morph_maw', 0.0)).ravel()[0], 0.0, 1.0))
         throat_s = 0.05 + 0.95 * float(smooth01((maw_w - 0.05) / 0.75))
@@ -842,7 +778,7 @@ def apply_swells(pods, eyes, default_eye: float = 0.72, eye_fn=None, pod_default
 
         for sp in pods:
             ext = float(np.clip(np.asarray(ch.get(f"{sp['part']}_ext", pod_default)).ravel()[0], 0.04, 1.6))
-            s_vec = np.full(3, ext)
+            s_vec = np.full(3, ext if girth is None else float(girth(ext)))
             for b in sp['bones']:
                 ch[f'scale_{b}'] = s_vec
 
@@ -855,7 +791,8 @@ def apply_swells(pods, eyes, default_eye: float = 0.72, eye_fn=None, pod_default
 
 
 def solve_shoggoth(sk, ch, pods, eyes, eval_morph_pt, rest_mc: np.ndarray, height: float,
-                   bone_radii: dict, maw_r: float, n_maw=(0.0, 0.0, 1.0), cache: dict | None = None):
+                   bone_radii: dict, maw_r: float, n_maw=(0.0, 0.0, 1.0), cache: dict | None = None, foot=None,
+                   steady: bool = False):
     """Solve Shoggoth channels: Euler mass/maw turns, exact deformed-surface attachment for `eye*`, `pod*`,
     and `mawThroat`, plus smooth scaled pod extrusion toward `<pod>_aim` targets."""
     rot, pos = {}, {}
@@ -870,10 +807,10 @@ def solve_shoggoth(sk, ch, pods, eyes, eval_morph_pt, rest_mc: np.ndarray, heigh
     all_specs = list(eyes) + list(pods) + maw_spec
     if cache is not None:
         if 'tracker' not in cache:
-            cache['tracker'] = make_surface_tracker(sk, bone_radii, rest_mc, maw_r, height, all_specs, eval_morph_pt)
+            cache['tracker'] = make_surface_tracker(sk, bone_radii, rest_mc, maw_r, height, all_specs, eval_morph_pt, foot, steady)
         frames = cache['tracker'](ch, wq, wp)
     else:
-        frames = make_surface_tracker(sk, bone_radii, rest_mc, maw_r, height, all_specs, eval_morph_pt)(ch, wq, wp)
+        frames = make_surface_tracker(sk, bone_radii, rest_mc, maw_r, height, all_specs, eval_morph_pt, foot, steady)(ch, wq, wp)
 
     ne = len(eyes)
     np_ = len(pods)
@@ -902,7 +839,8 @@ def solve_shoggoth(sk, ch, pods, eyes, eval_morph_pt, rest_mc: np.ndarray, heigh
         target = ch.v(f'{pname}_aim') if f'{pname}_aim' in ch else sp['joints'][-1]
         bow_u = float(ch.get(f'{pname}_bow', (0.22, 0.16))[0])
         bow_s = float(ch.get(f'{pname}_bow', (0.22, 0.16))[1])
-        pr, pp = aim_pod_pose(sk, wq, wp, sp, target, ext, height, surf_world=sf, bow_up=bow_u, bow_out=bow_s)
+        writhe = ch.v(f'{pname}_writhe') if f'{pname}_writhe' in ch else None
+        pr, pp = aim_pod_pose(sk, wq, wp, sp, target, ext, height, surf_world=sf, bow_up=bow_u, bow_out=bow_s, writhe=writhe)
         rot.update(pr)
         pos.update(pp)
 

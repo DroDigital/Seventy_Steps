@@ -3494,6 +3494,12 @@ suction-maw geometry, the standard Shoggoth's `shog_slime` spit pool, and the ex
 lore, sound kit and all nine boss blows track *At the Mountains of Madness* closely. (Reported for awareness: as a `greater` `bossVariant`,
 `shoggoth#boss` has no `bossCards.ts` epithet, `epitaphs.ts` line, `BOSS_STANDING` row or `BALANCE.md` row.)
 
+**Reworked (2026-12-19, the author: "should consistently resemble a gelatinous mass … the existing tentacles should be modified to
+appear more natural, dynamic, and varied")**: the Elder Shoggoth's foot is planted and spreads while its top heaves and lags as
+jelly; its twelve pods are each a Tripo tentacle of its own length, girth and folds, writhing, out at rest or budding; its eyes are
+of many sizes and five toothed mouths open in it (docs/creature_models/shoggoth.md, Rework). Its capsule, its blows and its numbers
+are unchanged; the standard Shoggoth is as it was.
+
 ## For the author to decide (Phase 13)
 
 **The Gnoph-keh** (docs/creature_models/gnoph_keh.md)

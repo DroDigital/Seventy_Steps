@@ -356,3 +356,10 @@ New work adds its line here, not to CLAUDE.md.
   its personas and bands); `tests/botHelpers.ts` `lamps` (the boss bot walks to a lamp in a fight hurt only by lamplight).
 - 2026-12-19, the weight of the great bodies (`docs/BOSS_WEIGHT.md`): `tools/creatures/weight.mjs` (each blow's delivery and windup by
   dynamic similarity, against a man's).
+- 2026-12-19, the Elder Shoggoth reworked as jelly (rework 7; `docs/creature_models/shoggoth.md`, Rework):
+  `tools/creatures/creatures/shoggoth_boss_pods.py` (the twelve pods dressed in one Tripo tentacle, each its own length, girth, taper,
+  swellings and twist; `thickness`, a pod's girth as it comes out), `shoggoth_boss_jelly.py` (the top's spring-lag over a planted foot,
+  the foot's ooze and sag, each pod's writhe, the pods out at rest), `shoggoth_morphs.py` (both Shoggoths' morphs, moved out of
+  `shoggoth_kit.py`; the boss's `ooze`, `sag_x`/`sag_z` and five `mouths`); `shoggoth_boss_clips.py` `SPLASH`/`TRAIL` (the buds flung
+  out where the mass folds over them); `shoggoth_kit.py` the opt-in `foot`, `steady` tracker, `writhe` and `apply_swells(girth=)`;
+  `tools/creatures/build.py` a module's `SPARE_FIRST` (how much its `spare` keeps).

@@ -3413,3 +3413,38 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   triangle's pull (stretched one way more than the other) is still held under 2: that is a smear, not a share of the page.
 - Lilith's page goes back to what it was meant to be: the wings 0.4 of the density and her head 1.7, so her face has the texels
   the cap had given to her wings.
+
+## The Elder Shoggoth reworked (2026-12-19, rework 7)
+
+- The author: the mass must read as jelly in every clip, never lifting off the floor or stiff at its foot, and its tentacles natural,
+  lively and varied, not alike "spaghetti arms". Twelve clear pictures by twelve artists (docs/creature_models/shoggoth.md, Rework)
+  share a broad heaving mass hugging the ground, eyes of every size, toothed mouths, tentacles of every size and a dark wet skin
+  with violet and green in it. The body generated on 2026-12-17 is kept; one tentacle was generated alone, one try, and dresses all
+  twelve pods.
+- **The foot is planted.** The skeleton is rooted on the belly (the root's child; the core is the belly's, the skirts under the
+  belly) and the mass bones' weights fall to nothing at the floor over 1.1 m (`FOOT`), so the core leans, heaves and lags over a foot
+  that keeps the ground. No side of the foot lifts in any clip (0.0 cm). The death and the train sink up to 35 and 31 cm under the
+  floor, which hides it: accepted.
+- **The jelly** (`shoggoth_boss_jelly.py`): the chest and crown lag the core as a damped spring (at most 16 degrees), the spread
+  squashes it, the foot sags under a lean (`sag_x`, `sag_z`) and oozes in three lobes (`ooze`, `ooze2`). Each pod writhes, a wave
+  turning about its line once a wave, its share of the reach times its waves at most 0.1: steeper, a pod's frames flipped past the
+  seam rule's 75 degrees. A bud does not writhe.
+- **The surface tracker carries its normal** by the surface's own blended turn (`steady`), not by the cross product of its triangle,
+  which flipped on a sheared one (eyes turning 96 to 171 degrees in a frame). The standard shoggoth keeps the old way.
+- **The pods**: each has its own length (1.9 to 4.2 m), girth, taper, droop, sweep, swellings, twist and turns; half are mirrored.
+  Six lie out at rest, feeling about: whips, middling arms and fat stubs (the five first chosen were nearly all whips, and the
+  mass read as wearing thin feelers). The rest bud and sink at their roots. A point's weights are read within its own piece
+  (`ElderShoggothRig.weights`), so a pod lying near the mass never takes the mass's weights.
+- **A pod's girth is not its reach.** Its bones were scaled as its reach, so a pod half out was a whip half as thick. Its scale now
+  rises faster (`thickness`: its reach's while a bud, about three quarters of its girth when half out); its length stays its reach,
+  as its weights blend from one bone's middle to the next. The shared kit takes it as an option (`apply_swells(girth=...)`).
+- **The collapse spares the pods** (`spare`, and `SPARE_FIRST` 1.5 in build.py, a module's own share of the spared, 2.0 before and
+  for every other creature). Collapsed with the mass each pod kept 200 to 370 triangles and came out a ragged, flat blade; now 380 to
+  660. The top level is 16,000 triangles (was 14,000), so the mass keeps nine thousand of its own.
+- **Where the mass folds over a bud, the bud comes out.** In the crush and the maw's burst the front pods were pinched in the fold
+  as the top came down (6 to 8 cm through the mass): they are flung out of it as the mass lands and drawn back after (`SPLASH`), as
+  jelly splashes. Laid flat on the floor the low pods were flooded by the spreading foot, so they rear up instead. In the train the
+  column's nose folded over the crest's buds: they stream out and back along it (`TRAIL`), never ahead of the blow's reach.
+- **Eyes and mouths**: the eyes are sized 0.6 to 1.55 (they were all near one size); five toothed mouths pucker and gape as a morph
+  (`mouths`) over painted teeth. The front anchor is the core's (the belly's no longer leans). The morphs moved to
+  `shoggoth_morphs.py`: the kit had two jobs.

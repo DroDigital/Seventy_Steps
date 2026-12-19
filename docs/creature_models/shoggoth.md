@@ -295,3 +295,74 @@ Two separate `.s7m` assets under §13 (`bossVariant.model.asset` in `src/data/en
 - Eye-pustules (`16` / `24` 3D meshes) form, blink, and sink cleanly beneath the protoplasm in loops and snuff sequentially to `0.045` in `death`; rest silhouettes keep an unbroken black-iridescent bubble surface until `maw` unfolds the concealed crimson `mawThroat`.
 - In `shoggoth_boss_turn_*.png`, `front` (`panel 1`) and `back` (`panel 4`) sit near arena columns because of the 6.3 m boss's wide footprint; `q34`, `left`, `right`, and `q34b` show the unobstructed silhouettes beside its sprite.
 - `guardBreak` and `parried` borrow `stagger`; `evade` borrows `run` (`shoggoth` only).
+
+## Rework (2026-12-19, rework 7)
+
+The author, on the model of 2026-12-17: "The Shoggoth should consistently resemble a gelatinous mass, as depicted in the reference
+images, rather than appearing rigid (… where it lifts off the floor and exhibits stiffness at the base). Furthermore, the existing
+tentacles should be modified to appear more natural, dynamic, and varied; currently, they resemble uniform 'spaghetti arms.'"
+
+**The references** (docs/CREATURE_MODELS.md §6: only pictures that clearly show it, kept in the scratchpad, never committed): twelve
+Shoggoths by twelve artists on DeviantArt: elgrimlock, BorjaPindado, Joshua-Wright, douzen, carloscara, JeffRussell, houserwx,
+Nottsuo, Manzanedo, tomoki17, novablast and Eclectixx (each titled *Shoggoth* but houserwx's *Moss-Domed Lantern-Eye Shoggoth*).
+What they share, and the design takes: a broad heaving mass that hugs the ground and spreads at its foot; eyes of every size, a few
+great among many small; toothed mouths opening in the flesh; tentacles of every size, from whips to fat stubs, budding from the
+mass and sinking back; a dark, wet skin with violet and green in its sheen.
+
+**One part generated alone** with Tripo AI (text to model, family `hd`, `v3.5-20261108`, textured, one try, kept; key
+`s13-shoggoth_boss-tentacle-20261219`, task `01a28cb8-7400-793d-be9d-3763f6f6d7c2`, model `01a28cb9-2bdc-717c-8c0b-f2d7ee574622`):
+
+> A single straight protoplasmic pseudopod tentacle, laid out straight along its length, thick at the root and tapering to a blunt
+> rounded tip. Glistening black protoplasm with an oily iridescent sheen of dark petrol green and violet, wet and gelatinous, with
+> irregular soft folds, constrictions, swollen bulges and small greenish pustules along it. No suckers, no scales, no base, no ground.
+> Lovecraftian shoggoth flesh, isolated object.
+
+Negative prompt: `suckers, octopus, squid, scales, cartoon, base, pedestal, ground plane, curled, coiled, multiple tentacles`. Brought
+unrigged: `tripo_body.py shoggoth_boss_tentacle --ahead y` (32,780 points, 59,890 triangles, round in section). The body is the one of
+2026-12-17, downloaded again (export `01a2819a-9415-7520-8a88-93af6fff8c29`).
+
+**What I did by hand**:
+
+1. **The foot is planted** (`shoggoth_boss_body.py`). The skeleton is rooted on the belly, the core above it and the skirts under it,
+   and the mass bones' weights fall to nothing at the floor over its lowest 1.1 m (`FOOT`). The top leans, heaves and lags; the foot
+   keeps the ground and spreads. No side of it lifts in any clip (0.0 cm, every third frame of all twenty); the death and the train
+   sink up to 35 and 31 cm under the floor, which hides it.
+2. **It moves as jelly** (`shoggoth_boss_jelly.py`, over every clip). The chest and the crown follow the core as a damped spring, up
+   to 16 degrees behind and past it; the spread squashes it; the foot sags the way it leans and oozes out in three slow lobes; the
+   walk and the run surge the foot ahead under the leaning top (`sag_z`).
+3. **Twelve pods, no two alike** (`shoggoth_boss_pods.py`). The tentacle is lightened and bent along each pod's line, its root sunk
+   into the mass. Each has its own length (1.9 to 4.2 m), girth (its root 0.24 to 0.46 m in radius), taper, droop, sweep,
+   swellings, twist and turns; half are mirrored, so no two show the same folds the same way. Its colour is the tentacle's own,
+   brought to the mass's (`shoggoth_boss_paint.py`, four tenths of its own kept). A point's weights are read within its own piece,
+   so a pod lying close to the mass never takes the mass's.
+4. **They live.** Six lie out at rest, whips, middling arms and fat stubs about the mass, each feeling about at its own pace; the
+   rest bud and sink at their roots, one after another. Out of a blow each comes a frame or two late or early and a little more or
+   less out (`LATE`). Each writhes: a wave runs down it and turns about its line once a wave, nothing at its root or at its tip, so a
+   blow's tip is where it was aimed. A pod pushed out of jelly is thick from the first: its girth rises faster than its reach (three
+   quarters of its girth when half out, `thickness`). The collapse spares the pods (`spare`), so each keeps 380 to 660 triangles of
+   the tentacle's folds; the top level is 16,000 triangles (was 14,000) to pay for it.
+5. **The slam splashes.** In the crush and the maw's burst the front pods are flung out from under the falling top and drawn back
+   after (`SPLASH`); left in, they were pinched in the fold.
+6. **Eyes and mouths.** The eyes are sized 0.6 to 1.55, a few great among many small (they were all near one size). Five toothed
+   mouths open in the flesh as a morph (`mouths`: a puckered hole, its lips pushed out) over a painted ring of teeth, gaping with the
+   maw, in the stagger, the phase, the engulfing and the cry, and breathing in the idle. A violet sheen lies over the mass's rim
+   light.
+
+**Proof** (2026-12-19; `SELFHIT_JOBS=3 python3 -I tools/creatures/build.py shoggoth_boss --redo all`): 16,000 / 6,800 / 3,000 triangles,
+the pods 6,060 of the first (were 3,363 of 14,000) and the mass 9,112; 117 bones; twelve morphs (`ooze`, `ooze2`, `sag_x`, `sag_z`
+and `mouths` added); the page 43 texels to the metre, a triangle's density 0.66 to 1.53 of the median, the worst pull 1.47; twenty
+clips, no warning, the seams held; the self-hit pass clean (the deepest touch 2.2 cm, in the crush; the death advisory, as for every
+creature); 4,377,012 bytes. **check.py**: clean, 6.25 m tall in its 6.30 m capsule, its lowest point 0.2 cm under the ground at rest.
+**hurt_bake**: 112 capsules as before, 156,864 bytes. The standard Shoggoth shares the kit: its morphs, moved, give the same
+displacements to the last bit, and every other change of the kit is off for it, so its model is as it was.
+
+In the game (`creature_shots.mjs shoggoth clip … --variant boss`; the model left, the sprite right): at rest from the quarter, the
+left, the right and behind, its foot spread on the floor and its pods out, whips, arms and stubs:
+
+![at rest from four sides](shoggoth_boss_jelly_rest.png)
+
+The walk (the foot surging under the leaning top), the pseudopods at full reach, the crush slumping onto its foot, the train
+stretched along the floor:
+
+![the walk and three blows](shoggoth_boss_jelly_acts.png)
+
