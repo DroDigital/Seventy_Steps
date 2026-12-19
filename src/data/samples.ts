@@ -49,6 +49,13 @@ export const SAMPLE_SETS = {
   splat: set(takes('splat', 3), 0.42, [0.85, 1.05]),
   boom: set(takes('boom', 2), 0.7, [0.85, 1]),
   chop: set(takes('chop', 2), 0.6, [0.9, 1.1]),
+  // a boss's change of phase, its own (2026-12-19: the author's "specialized sound design"; data/creatureFoley.ts CLIP_SOUNDS, on the frames its clip marks):
+  // Wilbur Whateley's coat straining and bursting, the feelers spilling out of his belly, his legs cracking as they swell, the hip eyes unsealing (ElevenLabs sound effects)
+  coatStrain: set(takes('coat_strain', 2), 0.55, [0.95, 1.03]),
+  coatBurst: set(takes('coat_burst', 2), 0.85, [0.95, 1.05]),
+  tentacleSpill: set(takes('tentacle_spill', 2), 0.85, [0.92, 1.02]),
+  boneSwell: set(takes('bone_swell', 2), 0.8, [0.9, 1.05]),
+  eyelidPeel: set(takes('eyelid_peel', 2), 0.6, [0.95, 1.05]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

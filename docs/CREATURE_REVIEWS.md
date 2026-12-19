@@ -2514,6 +2514,12 @@ the tale's "very man-like hands and head, and the goatish, chinless face"; `src/
 in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice" (in the tale
 he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half, and spoke in his own "heavy bass voice").
 
+**Reworked (2026-12-19, the author's reading of his references: "parts missing")**: in his second phase the burst coat now bares
+what the library scene shows: black-furred saurian legs on ridgy padded feet, swelling out of the trousers as the feelers spill;
+a score of greenish-grey red-mouthed tentacles (ten that strike, ten lesser led by them), each a Tripo tentacle; the trunk the same
+skin ringed purple; an eye on each hip in a pink lashed orbit (docs/creature_models/wilbur_whateley.md, Rework). His first phase,
+his capsule, his blows and his numbers are unchanged.
+
 ## 28. The Dunwich Horror (`dunwich_horror`, "The Dunwich Horror", named tier, `boss`, colossus, standing 32, middle band)
 
 Where the data stands: `src/data/entities/named.ts` (assembly `lathe`, palette `rubber`, scale 9, ten tentacles, twelve eyes: capsule

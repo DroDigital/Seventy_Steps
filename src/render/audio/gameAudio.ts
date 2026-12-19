@@ -51,6 +51,7 @@ import type { Drones } from './drones';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
 import { createFoley } from './foley';
+import { createCreatureFoley } from './creatureFoley';
 import { createCreatureSteps } from './creatureSteps';
 import { createAttackAudio } from './attackAudio';
 import { createStormAudio } from './stormAudio';
@@ -127,6 +128,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     const { gain, pan, lowpass } = place(at, range);
     return gain > 0 && sampler.play(setOf(id), { gain: gain * (o.gain ?? 1), pan: at ? pan : o.pan ?? pan, pitch: o.pitch, delay: o.delay, fit: o.fit, lowpass: at ? lowpass : undefined });
   };
+  const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o)); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
   const leafBed = createLeafBed(e, sampler, right, (at, gain) => void recorded('treeCreak', at, LEAF_SOUND.creak.range, { gain })); // round 125 (recorded in round 126): the trees about the investigator, and a trunk's groan in a gust
   const varier = createVarier(); // round 40: a recipe is drawn a little anew each time it plays, and never at the last play's pitch
   /** A recipe where `at` is: placed, dulled by the distance, varied. */
@@ -371,6 +373,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       calls(seconds);
       foley.update(seconds, place, (at) => play({ sound: 'danger', at: { ...at } }));
       treads.update(seconds, place);
+      marked.update(seconds);
       acts.update(seconds);
     },
   };

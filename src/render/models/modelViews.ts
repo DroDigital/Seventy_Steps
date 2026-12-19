@@ -38,6 +38,7 @@ import { createModelRemains, keptParts, splitRemains } from './modelRemains';
 import { hasVeils, isForm } from './formRibbons';
 import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
+import { layMarks } from './modelMarks';
 import { layContacts, MODEL_STEPS } from './modelSteps';
 import { artTexel, headOf } from './modelWeather';
 import { swarmOf } from './modelSwarm';
@@ -253,6 +254,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       MODEL_STEPS.own.add(d.id);
       if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
+      layMarks(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }, blood); // its own sounds and its blood, wherever its clips mark them (modelMarks.ts)
       heard.length = 0;
       body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
       if (struck) {

@@ -11,10 +11,13 @@ tale asks and must read at the game's distance:
 - "shabby, dirty": the coat's rust-brown kept, dirtied toward its hem and its cuffs;
 - under the coat (the under-skin, wilbur_whateley_coat): "the leathery, reticulated hide of a crocodile or alligator" on his chest, a net
   of dark grooves between raised scutes; "The back was piebald with yellow and black, and dimly suggested the squamous covering of certain
-  snakes"; "Below the waist ... the skin was thickly covered with coarse black fur"; and on each hip "deep set in a kind of pinkish,
-  ciliated orbit ... a rudimentary eye";
-- the feelers "greenish-grey ... with red sucking mouths": each grey-green, paler beneath, a red mouth at its end and a row of small red
-  suckers down its inner side; the trunk "with purple annular markings", its end a dark lipped throat;
+  snakes"; "Below the waist ... the skin was thickly covered with coarse black fur";
+- the hip eyes (wilbur_whateley_beast, rework 1): "deep set in a kind of pinkish, ciliated orbit ... a rudimentary eye": the orbit's
+  ring pink and creased, the lashes a darker pink, the eye a dull yellow with a dark pupil, a fleshy pink patch about them on the hide;
+- the saurian legs (rework 1): the Tripo leg's own texture, its black fur brought to the under-skin's below the waist so the two read
+  as one pelt, its pale claws darkened to horn ("neither hooves nor claws");
+- the feelers (rework 1): the Tripo tentacle's own texture, "greenish-grey ... with red sucking mouths", each a little lighter or
+  darker than the next, the lesser paler; the trunk the same skin "with purple annular markings", its mouth the throat;
 - the book: old dark leather boards, worn paler at their edges, a tooled frame on each, the spine banded, the pages' yellowed edges
   showing between the boards on its other three sides.
 """
@@ -25,9 +28,12 @@ import numpy as np
 
 import tripo_paint as tp
 
+import wilbur_whateley_beast as beast
 import wilbur_whateley_book as book
 import wilbur_whateley_coat as coat
 import wilbur_whateley_feelers as feelers
+import wilbur_whateley_pieces as pieces
+import wilbur_whateley_tentacles as tentacles
 
 SALLOW = np.array([0.78, 0.70, 0.46])  # "yellowish": the hue his skin is drawn toward (its lightness its own)
 EYE = np.array([0.03, 0.025, 0.025])
@@ -40,49 +46,34 @@ YELLOW = np.array([0.80, 0.66, 0.16])  # the piebald back's yellow
 BLACK = np.array([0.035, 0.032, 0.03])
 FUR = np.array([0.045, 0.04, 0.038])
 PINK = np.array([0.86, 0.50, 0.52])  # the hip eyes' ciliated orbits
-GREEN = np.array([0.25, 0.37, 0.21])  # the feelers: greenish-grey (2026-12-13: greener; at the game's distance the first read pale grey)
-BELLY = np.array([0.42, 0.50, 0.34])
-RED = np.array([0.62, 0.10, 0.10])
-GREY = np.array([0.56, 0.54, 0.44])  # the trunk's, between its rings: a sickly greyish-white, yellowish as he breathes (shaders/skin.ts uBreath)
-PURPLE = np.array([0.36, 0.10, 0.40])
+KEEP = 0.35  # of the Tripo leg's own fur colour kept, past its match to the under-skin's
+LASH = np.array([0.42, 0.18, 0.20])
+BALL = np.array([0.62, 0.55, 0.22])  # a dull, yellowish rudimentary eye
+HORN = np.array([0.16, 0.14, 0.10])  # the leg's claws darkened ("neither hooves nor claws")
+PURPLE = np.array([0.36, 0.10, 0.40])  # the trunk's rings
 LEATHER = np.array([0.20, 0.12, 0.08])
 LEAVES = np.array([0.62, 0.55, 0.40])  # the old pages' edges
 
 
 def _ranges(n):
-    """The triangle index each hand-made piece starts at, in build order (the body, then wilbur_whateley.extras' pieces)."""
-    extra = coat.UNDER_TRIS + feelers.TRIS + book.TRIS
-    at = n - extra
+    """The triangle index each of wilbur_whateley.extras' pieces starts at, in build order (after the body, its legs and tentacles)."""
+    at = n - (coat.UNDER_TRIS + beast.EYE_TRIS + book.TRIS)
     out = {'under': (at, at + coat.UNDER_TRIS)}
     at += coat.UNDER_TRIS
-    for name in feelers.NAMES:
-        k = len(feelers.piece(name)['tris'])
-        out[name] = (at, at + k)
-        at += k
+    for s in 'LR':
+        out['eye' + s] = (at, at + beast.EYE_TRIS // 2)
+        at += beast.EYE_TRIS // 2
     out['book'] = (at, at + book.TRIS)
     return out
 
 
-def _along(name, p):
-    """Each point's share of the way down chain `name` at rest, and the way out from its line there (unit)."""
-    j = feelers.joints(name)
-    seg = np.diff(j, axis=0)
-    lens = np.linalg.norm(seg, axis=1)
-    total = np.concatenate([[0.0], np.cumsum(lens)])
-    best_d = np.full(p.shape[:-1], np.inf)
-    best_t = np.zeros(p.shape[:-1])
-    best_v = np.zeros(p.shape)
-    for k in range(len(seg)):
-        d = seg[k] / lens[k]
-        s = np.clip(((p - j[k]) @ d), 0.0, lens[k])
-        q = j[k] + s[..., None] * d
-        v = p - q
-        dist = np.linalg.norm(v, axis=-1)
-        m = dist < best_d
-        best_d = np.where(m, dist, best_d)
-        best_t = np.where(m, (total[k] + s) / total[-1], best_t)
-        best_v = np.where(m[..., None], v / np.maximum(dist, 1e-9)[..., None], best_v)
-    return best_t, best_v
+def _groups(surf, sk, n_body):
+    """The piece each texel lies on (wilbur_whateley_pieces.groups, told by the level's faces): only the body's triangles asked."""
+    lod = surf.lod
+    g = pieces.groups(sk, lod['pos'], lod['tris'])
+    tri_g = g[lod['tris'][:, 0]]
+    tri_g[n_body:] = pieces.OTHER
+    return np.where(surf.tri >= 0, tri_g[np.maximum(surf.tri, 0)], pieces.OTHER)
 
 
 def _cells(p, size, seed=0):
@@ -111,7 +102,8 @@ def paint(surf, kit, skin, mod, sk):
     r = _ranges(n)
     tri = surf.tri
     within = lambda key: m & (tri >= r[key][0]) & (tri < r[key][1])  # noqa: E731
-    made = m & (tri < r['under'][0])
+    group = _groups(surf, sk, r['under'][0])
+    made = m & (tri < r['under'][0]) & (group == pieces.BODY)
     col = np.zeros(p.shape)
     col[made] = body.colour(p[made])
     lum = tp.luma(col)
@@ -162,38 +154,77 @@ def paint(surf, kit, skin, mod, sk):
         top = hide * (1.0 - back)[..., None] + pie * back[..., None]
         under = fur * (1.0 - upper)[..., None] + top * upper[..., None]
         col = np.where(u[..., None], under, col)
-        for s in 'LR':  # the hip eyes in their pinkish ciliated orbits
-            c = np.array(mod.ANCHORS['hipEye' + s][1])
+        for s in 'LR':  # about each hip eye a fleshy pink patch in a dark rim (2026-12-13: to read at the game's distance)
+            c, _ = beast.eye_place(s)
             d = np.linalg.norm(p - c, axis=-1)
-            lash = 0.5 + 0.5 * np.sin(np.arctan2(p[..., 1] - c[1], p[..., 0] - c[0]) * 16.0)
-            col = np.where((u & (d < 0.135))[..., None], GROOVE, col)  # (2026-12-13: all half again larger, and set in a dark rim, to read at the game's distance)
-            orbit = u & (d < 0.115)
-            col = np.where(orbit[..., None], PINK * (0.6 + 0.4 * lash)[..., None], col)
-            col = np.where((u & (d < 0.07))[..., None], np.array([0.62, 0.55, 0.22]), col)  # (a dull, yellowish rudimentary eye)
-            col = np.where((u & (d < 0.032))[..., None], EYE, col)
-    for name in feelers.NAMES:
-        f = within(name)
-        if not f.any():
-            continue
-        t, v = _along(name, p)
-        if name == feelers.TRUNK:
-            ring = (np.sin(t * feelers.length(name) * 2 * np.pi / 0.11) > 0.35) & (t < 0.9)
-            c = np.where(ring[..., None], PURPLE, GREY * (0.85 + 0.3 * kit.noise(60.0, seed=21))[..., None])
-            c = np.where((t > 0.93)[..., None], np.array([0.28, 0.12, 0.14]), c)  # the lipped throat at its end
-        else:
-            inner = np.clip(-v[..., 2] * 0.7 + v[..., 1] * 0.3, -1.0, 1.0)  # (the side toward him, and up: its underside as it lashes)
-            c = GREEN + (BELLY - GREEN) * tp.ramp(0.2, 0.8, inner)[..., None]
-            c = c * (0.85 + 0.3 * kit.noise(70.0, seed=17 + len(name)))[..., None]
-            sucker = (inner > 0.55) & (np.sin(t * feelers.length(name) * 2 * np.pi / 0.07) > 0.6) & (t > 0.25) & (t < 0.9)
-            c = np.where(sucker[..., None], RED * 0.85, c)
-            c = np.where((t > 0.94)[..., None], RED, c)  # its sucking mouth
-        col = np.where(f[..., None], c, col)
+            col = np.where((u & (d < 0.125))[..., None], GROOVE, col)
+            col = np.where((u & (d < 0.105))[..., None], PINK * (0.55 + 0.3 * kit.noise(90.0, seed=11))[..., None], col)
+    for s in 'LR':
+        e = within('eye' + s)
+        if e.any():
+            col = np.where(e[..., None], _eye(p, tri - r['eye' + s][0], s), col)
+    _legs(col, m, p, group, kit, sk)
+    _tentacles(col, m, p, group, kit, sk)
     bk = within('book')
     if bk.any():
         col = np.where(bk[..., None], _book(p, kit), col)
     glow = np.zeros(m.shape)
     return np.clip(col, 0, 1) * m[..., None], glow * m
 
+
+def _eye(p, k, s):
+    """A hip eye's colour (k: each texel's triangle within the eye, in wilbur_whateley_beast.hip_eye's order: the orbit's ring, the ball,
+    the lashes)."""
+    torus, ball, _ = beast.EYE_PARTS
+    c, out = beast.eye_place(s)
+    v = p - c
+    up = np.cross(out, np.cross([0.0, 1.0, 0.0], out))
+    crease = 0.75 + 0.25 * np.sin(np.arctan2(v @ up, v @ np.cross(out, up)) * 14.0)
+    col = np.where((k < torus)[..., None], PINK * crease[..., None], LASH)
+    front = (v @ out - 0.006) / beast.BALL  # (1 at the ball's front)
+    eye = np.where((front > 0.82)[..., None], EYE, BALL * (0.7 + 0.3 * np.clip(front, 0.0, 1.0))[..., None])
+    return np.where(((k >= torus) & (k < torus + ball))[..., None], eye, col)
+
+
+def _legs(col, m, p, group, kit, sk):
+    """The saurian legs: the Tripo leg's texture, its fur (the column above its ankle) brought to the under-skin's black fur, KEEP of
+    its own kept; its pale claws on the foot darkened to horn."""
+    names = pieces.names(sk, np.where(group >= 0, group, 0))
+    on = m & (group >= 0) & np.isin(names, pieces.LEGS)
+    if not on.any():
+        return
+    src, _ = pieces.source(sk, p[on], group[on])
+    own = beast.colour(src)
+    fur = src[:, 1] > beast.ANKLE
+    lum = tp.luma(own)
+    pelt = FUR * (lum / max(float(np.median(lum[fur])), 1e-3))[:, None]  # (its own light and dark, about the under-skin's fur)
+    own[fur] = pelt[fur] + (own[fur] - pelt[fur]) * KEEP
+    claw = ~fur & (lum > 0.45)
+    own[claw] = HORN * (0.8 + 0.4 * lum[claw])[:, None]
+    col[on] = own
+
+
+def _tentacles(col, m, p, group, kit, sk):
+    """Each feeler and the trunk in the Tripo tentacle's own texture, each a little lighter or darker than the next, the lesser paler;
+    the trunk's purple rings laid round it down to its throat."""
+    names = pieces.names(sk, np.where(group >= 0, group, 0))
+    on = m & (group >= 0) & ~np.isin(names, pieces.LEGS)
+    if not on.any():
+        return
+    src, t = pieces.source(sk, p[on], group[on])
+    own = tentacles.colour(src)
+    name = names[on]
+    for k, chain in enumerate(feelers.EVERY):
+        mine = name == chain
+        if not mine.any():
+            continue
+        tone = 0.9 + 0.2 * ((k * 7) % 5) / 4.0 + (0.12 if chain in feelers.LESS else 0.0)
+        c = own[mine] * tone
+        if chain == feelers.TRUNK:
+            ring = (np.sin(t[mine] * feelers.length(chain) * 2 * np.pi / 0.11) > 0.35) & (t[mine] < 0.9)
+            c[ring] = c[ring] * 0.35 + PURPLE * 0.65
+        own[mine] = c
+    col[on] = own
 
 
 def _book(p, kit):

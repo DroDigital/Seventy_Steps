@@ -62,7 +62,7 @@ def build_mesh(mod, work, alt=None):
     if 'mesh' in alt:
         body_p, body_t = mesh_alt.decimate(alt['mesh'], points, quads, mod.TRIS[0] - extra_tris, sk, clay, smooth=2)
     elif hasattr(mod, 'spare'):  # more of the budget where the eye goes (a face, the fingers): the creature names the points (mesh_ops.decimate)
-        owner = sk.weights(points, clay)[2]
+        owner = _weigh(sk, points, clay, quads)[2]
         body_p, body_t = mesh_ops.decimate(points, quads, mod.TRIS[0] - extra_tris, smooth=2, spare=mod.spare(sk, points, owner),
                                            first=getattr(mod, 'SPARE_FIRST', 2.0))  # (how much is spared: mesh_ops.decimate)
     else:
@@ -82,7 +82,7 @@ def build_mesh(mod, work, alt=None):
     P, T, fixed = np.concatenate(all_p), np.concatenate(all_t), np.concatenate(bone_of)
     boost = None
     if hasattr(mod, 'DENSITY'):  # more texels where it is looked at: by the bone a triangle's clay belongs to
-        owner = sk.weights(P, clay)[2]
+        owner = _weigh(sk, P, clay, T)[2]
         owner[fixed >= 0] = fixed[fixed >= 0]
         per_bone = np.array([mod.DENSITY.get(n, 1.0) for n in sk.names])
         boost = per_bone[owner][T].mean(1)
@@ -107,7 +107,7 @@ def build_mesh(mod, work, alt=None):
             fix = np.concatenate([np.full(len(bp), -1)] + bone_of[1:])
             two = np.concatenate([np.full((len(bp), 2, 2), -1.0)] + blend_of[1:])
         smooth = mesh_ops.normals(p, tris)
-        bi, bw, owner = sk.weights(p, clay)
+        bi, bw, owner = _weigh(sk, p, clay, tris)
         if 'weights' in alt:
             import weights_alt
             bi, bw = weights_alt.weights(alt['weights'], sk, p, tris, bi, bw, fix < 0)
@@ -127,6 +127,14 @@ def build_mesh(mod, work, alt=None):
         log(f'  lod {level}: {len(out_tris)} triangles, {len(source)} vertices, {len(p)} points')
     np.savez(os.path.join(work, 'mesh.npz'), **{f'{k}{i}': v for i, lod in enumerate(lods) for k, v in lod.items()}, levels=len(lods))
     return lods
+
+
+def _weigh(sk, points, clay, faces):
+    """A skeleton's weights of a mesh's points; given its faces too when it asks for them (`MESHED`: a body joined of pieces before
+    the collapse, each point weighted by the piece its whole connected part lies on, as wilbur_whateley.py's)."""
+    if getattr(sk, 'MESHED', False):
+        return sk.weights(points, clay, faces=faces)
+    return sk.weights(points, clay)
 
 
 def _blend(sk, e):

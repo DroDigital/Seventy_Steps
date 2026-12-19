@@ -11,9 +11,10 @@ Reeling (`stagger`), he is jarred, the head thrown back, the long arms flung out
 to his knees, the feelers spilling over the ground before him, and goes over onto his right side, half-bent; there he lies twitching,
 his chest heaving, his lips moving on words, the feelers stirring and going still, the trunk last. His coat's skirts are keyed as he
 kneels and falls, as Joseph Curwen's are. His coming (`arrive`, bid by his scene): bent over the book in his hand, he turns a page and
-lifts his dark eyes to you as he speaks. His phase's change (`phase`): he tucks the book under his arm, hunches and strains, and the
-buttoned coat bursts: its front flung wide, its skirts thrown back, its back torn down the seam; the feelers spill out of him and lash out
-all about him, the trunk lifted behind him, his head thrown back, and they sink to hang and stir.
+lifts his dark eyes to you as he speaks. His phase's change (`phase`): he tucks the book under his arm, hunches and strains, shuddering,
+and the buttoned coat bursts: its front flung wide, its skirts thrown back, its back torn down the seam; the saurian legs swell out of
+the trousers as he sags onto them, the feelers gush out of his belly in ichor and lash out all about him, the trunk lifted behind him,
+the hip eyes open, and they sink to hang and stir (rework 1: each on its own beat, the author's "smooth but visceral").
 """
 
 from __future__ import annotations
@@ -194,11 +195,49 @@ def arrive(sk, mod):
 TUCK = [0.62, 2.05, 0.0]  # where his left palm puts the book under his arm (and takes it again): lifted up under it (2026-12-13, was (0.56, 1.76, -0.04): the book now hangs below his claw, and there it lay in his thigh)
 SWAP = 64  # the frame of `phase` from which the game plays his second phase's clips under it (modelPlayer.ts: its `swap` marker)
 BURST = (34, 40)  # the coat bursts over these frames
-OUT = (40, 46)  # the feelers spill out over these (the `stowed` morph let go: the coat already open)
+LEGS = (36, 49, 57)  # (rework 1) the saurian legs swell out of the trousers, past their size, and settle
+BARE = (38, 52)  # the trousers and the boots drawn in under the fur as the legs swell
+OUT = (40, 52)  # the feelers spill out of his belly (the `stowed` morph let go: the coat already open), a gush that slows
+EYES = (52, 59, 64)  # the hip eyes open last, bulging, and settle
+SAG = (47, 54)  # he sinks onto the swelling legs, the knees buckling, and rises on them taller
+
+
+def _shudder(f0, f1, f2, size=4.0):
+    """A layer: his body shuddering as it changes, from `f0` to its height at `f1` (the coat bursting), dying away by `f2`: the spine,
+    the chest, the neck and the head jerked on uneven beats of six to nine a second, the hips jolted."""
+    from math import exp, pi, sin
+
+    def layer(f, ch):
+        if not f0 < f < f2:
+            return
+        if f < f1:
+            env = sin(0.5 * pi * (f - f0) / (f1 - f0)) ** 2
+        else:
+            u = (f - f1) / (f2 - f1)
+            env = exp(-2.5 * u) * (1.0 - u)
+        for k, (bone, scale) in enumerate((('spine', 0.6), ('chest', 1.0), ('neck', 0.5), ('head', 0.8))):
+            a = size * env * scale
+            ch.add(bone, (a * sin(0.71 * f + 1.3 * k), 0.6 * a * sin(0.97 * f + 0.7 * k), 0.5 * a * sin(0.83 * f + 2.1 * k)))
+        ch.add('hips', (0.0, 0.008 * env * sin(0.89 * f), 0.0))
+    return layer
+
+
+def _posed(keys):
+    """A pose's keys without its morphs: the change's morphs are keyed apart, each on its own beat."""
+    return {k: v for k, v in keys.items() if not k.startswith('morph_')}
+
+
+def _feelers_only(keys):
+    return {k: v for k, v in keys.items() if k.startswith(('reach_', 'wave_', 'rope_'))}
 
 
 def phase(sk, mod):
-    """Laid over what he plays as his second phase begins (`act`), from his first phase's carried pose to his second's."""
+    """Laid over what he plays as his second phase begins (`act`), from his first phase's carried pose to his second's. (Rework 1: the
+    author's "smooth but visceral".) Each part of the change on its own eased, overlapping beat: hunched and straining, shuddering more
+    and more, the coat bursts as he roars, the long arms flung wide; the saurian legs swell out of the trousers past their size as he
+    sags onto them, the knees buckling, and settle as he rises on them taller; the feelers gush out of his belly and, once whole, lash out
+    all about him writhing, the trunk lifted behind; the hip eyes open last, bulging. Its sounds and the ichor are marked where the
+    motion makes them (`snd_*`, `gore_*`: data/creatureFoley.ts)."""
     b0 = mod.base(sk, hang=False, stage=0)
     b1 = mod.base(sk, hang=False, stage=1)
     n = 150
@@ -212,29 +251,50 @@ def phase(sk, mod):
     strain = dict(tucked, hips=(0.0, -0.05, 0.0), spine=(6, 0, 0), chest=(10, 0, 0), neck=(4, 0, 0), head=(6, 0, 0), jaw=(4, 0, 0), curlL=(60.0,), curlR=(60.0,))
     strain = place(mod, sk, strain, 'R', 'palmR', [-0.5, 1.45, 0.42])
     strain = place(mod, sk, strain, 'L', 'palmL', [0.5, 1.45, 0.42])  # hunched, straining, the fists before his belly
-    c.key(BURST[0], ease='smooth', **strain)
+    c.key(BURST[0], ease='smooth', **_posed(strain))
     flung = dict(r1, hips=(0.0, 0.02, -0.04), spine=(-6, 0, 0), chest=(-12, 0, 0), neck=(-8, 0, 0), head=(-18, 0, 0), jaw=(22, 0, 0), curlL=(0.0,), curlR=(0.0,),
-                 morph_stowed=(1.0,), feel=(0.0, 0.0, 0.0))
+                 feel=(0.0, 0.0, 0.0))
     flung = place(mod, sk, flung, 'L', 'palmL', [1.15, 1.95, -0.2])
     flung = place(mod, sk, flung, 'R', 'palmR', [-1.15, 1.95, -0.2])  # the coat burst open, the long arms flung wide and back, the head thrown back
-    c.key(BURST[1], ease='out', **flung)
-    c.key(OUT[1], ease='linear', **dict(flung, morph_stowed=(0.0,)))  # the feelers spill out of him
+    c.key(BURST[1], ease='out', **_posed(flung))
+    sagged = {k: v for k, v in _posed(flung).items() if k != 'hips'}
+    sagged.update(spine=(5, 0, 0), chest=(-2, 0, 0), neck=(-4, 0, 0), head=(-6, 0, 0), jaw=(14, 0, 0))
+    c.key(SAG[0], ease='smooth', **sagged)  # slumping forward as the legs swell under him
+    c.key(SAG[0], ease='smooth', hips=(0.0, -0.09, 0.0))  # the knees buckling (his feet planted: the legs bend)
+    c.key(SAG[1], ease='smooth', hips=(0.0, 0.05, -0.05))  # and rising on them, taller
+    c.key(OUT[1], ease='linear', **_feelers_only(r1))  # the feelers hang, whole, as they leave the coat: no chain swings till then
+    c.key(BURST[0], ease='linear', morph_burst=(0.0,))
+    c.key(BURST[1], ease='snap', morph_burst=(1.0,))  # the buttons and the seams give at once
+    c.key(LEGS[0], ease='linear', morph_legs=(1.0,))
+    c.key(LEGS[1], ease='smooth', morph_legs=(-0.1,))  # swelling past their size
+    c.key(LEGS[2], ease='smooth', morph_legs=(0.0,))
+    c.key(BARE[0], ease='linear', morph_bare=(0.0,))
+    c.key(BARE[1], ease='smooth', morph_bare=(1.0,))
+    c.key(OUT[0], ease='linear', morph_stowed=(1.0,))
+    c.key(OUT[1], ease='out', morph_stowed=(0.0,))  # a gush, slowing as they come whole
+    c.key(EYES[0], ease='linear', morph_eyes=(1.0,))
+    c.key(EYES[1], ease='out', morph_eyes=(-0.15,))  # bulging out of the hips
+    c.key(EYES[2], ease='smooth', morph_eyes=(0.0,))
     ring = {}
     for k, name in enumerate(feelers.NAMES):  # lashed out all about him, the trunk lifted behind
         if name == feelers.TRUNK:
             ring.update(sent(name, (0.0, 1.9, -1.6), (0.0, 0.3, -0.2)))
         else:
             ring.update(sent(name, bearing(-80.0 + 160.0 * k / 9.0, 1.85, 1.2 + 0.15 * (k % 3)), (0.0, 0.25, 0.0)))
-    c.key(58, ease='out', **dict(flung, morph_stowed=(0.0,), **ring, **{f'wave_{nm}': (0.08, 0.0, 1.5) for nm in feelers.NAMES}))
-    c.key(80, ease='smooth', **dict(flung, morph_stowed=(0.0,), jaw=(16, 0, 0), **ring, **{f'wave_{nm}': (0.1, 3.0, 1.5) for nm in feelers.NAMES}))
+    lashed = _posed(dict(flung, **ring))
+    c.key(62, ease='out', **dict(lashed, **{f'wave_{nm}': (0.16, 0.0, 2.0) for nm in feelers.NAMES}))  # writhing hard as they come free
+    c.key(72, ease='smooth', **{f'wave_{nm}': (0.13, 3.5, 1.8) for nm in feelers.NAMES})
+    c.key(84, ease='smooth', **dict(lashed, jaw=(16, 0, 0), **{f'wave_{nm}': (0.1, 6.0, 1.5) for nm in feelers.NAMES}))
     sink = {('reach_' + nm): np.array([*np.asarray(ring['reach_' + nm][:6]), 0.0]) for nm in feelers.NAMES}
-    c.key(118, ease='smooth', **dict(r1, head=(-4, 0, 0), jaw=(4, 0, 0), **sink))  # they sink to hang
+    c.key(118, ease='smooth', **dict(_posed(r1), head=(-4, 0, 0), jaw=(4, 0, 0), **sink))  # they sink to hang
     c.key(n, ease='smooth', **r1)
     c.layer(_jaw(BURST[1], 100, size=8.0, beats=5.0))
+    c.layer(_shudder(22, BURST[1], 78, size=4.5))
     c.layer(stir(n, 0.8, loop=False, f0=OUT[1], f1=n, phase=7.0))
     for a in FEET:
         c.plant(a, 0, n)
-    c.mark(cry=BURST[1], swap=SWAP)
+    c.mark(cry=BURST[1], swap=SWAP, snd_strain=24, snd_burst=BURST[0] + 2, snd_spill=OUT[0] + 2, snd_crack=[LEGS[0] + 6, LEGS[1] - 2],
+           snd_eyes=EYES[0] + 3, gore_spine=OUT[0] + 1, gore_thighL=LEGS[0] + 8, gore_thighR=LEGS[0] + 9)
     return c
 
 

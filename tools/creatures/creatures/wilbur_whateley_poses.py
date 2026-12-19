@@ -20,7 +20,7 @@ import wilbur_whateley_feelers as feelers
 def rest(b):
     """Every channel his clips key, as he is carried in the phase `b` (his carried pose) is of: a clip's first key and its last."""
     out = dict(held(b, 'footL', 'footR', 'footL_rot', 'footR_rot', 'kneeL', 'kneeR'), root_rot=(0, 0, 0), toeL=(0.0,), toeR=(0.0,))
-    for k in ('morph_stowed', 'morph_burst', 'coat', 'book', 'feel', 'tail'):
+    for k in ('morph_stowed', 'morph_legs', 'morph_eyes', 'morph_burst', 'morph_bare', 'coat', 'book', 'feel', 'tail'):
         out[k] = b[k]
     for n in feelers.NAMES:
         for k in ('rope_', 'reach_', 'wave_'):

@@ -220,7 +220,7 @@ def unwrap(alt, points, tris, boost=None, gutter=2.0 / 256, body=None):
     if how == 'charts':  # few, large charts: the body cut where its parts meet, each laid flat with the least stretch (uv_charts.py)
         import uv_charts
         mod, sk, clay, fixed = body
-        owner = sk.weights(points, clay)[2]
+        owner = (sk.weights(points, clay, faces=tris) if getattr(sk, 'MESHED', False) else sk.weights(points, clay))[2]  # (build.py `_weigh`)
         owner[fixed >= 0] = fixed[fixed >= 0]
         names = list(mod.PARTS)
         of_bone = np.array([next((i for i, n in enumerate(names) if b in mod.PARTS[n]), len(names)) for b in sk.names])

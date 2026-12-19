@@ -1,0 +1,65 @@
+# A boss's change of phase: smooth, visceral, heard and bled
+
+Asked for on 2026-12-19, with Wilbur Whateley's rework: "make sure the transition between phases is looking smooth but visceral", then
+"Ensure this standard applies to both past and future boss phase transitions. Additionally, specialized sound design should accompany
+these phases to enhance the atmosphere. Lore-appropriate blood and gore are permitted and encouraged." The rule is in
+docs/CREATURE_MODELS.md §8; this page is how it is met and which bosses meet it.
+
+## The standard
+
+1. **Shown, never swapped.** The `phase` clip (laid over what the boss does when `BossPhase` fires, `render/models/modelPlayer.ts`) carries
+   the change from the first phase's carried pose to the second's. Each thing that changes is its own morph or channel: a garment bursting,
+   a limb swelling out, parts spilling or unfolding, an eye opening, a skin splitting, a body rising or sinking.
+2. **Smooth.** Each is keyed on its own eased beat, overlapping the next. No two let go on one frame, and no key snaps: a hold before a
+   beat is keyed `'linear'` or `'smooth'`, never the default Catmull-Rom, which overshoots. A part put away by a morph swings only once
+   it is whole: its chains stay keyed hanging until then. A part may swell past its size and settle (a morph keyed a little below nought).
+3. **Visceral.** The body sells it. A strain and a shudder build to the break (a jitter layer through the spine and the head, rising to
+   the break and dying away after it). It sags or recoils as it gives, then rises into its new shape. The cry falls on the break.
+4. **Heard.** Its sounds are its own, marked where the motion makes them: `snd_<name>` markers, `data/creatureFoley.ts` `CLIP_SOUNDS`
+   (recordings made for it: CC0, or the author's ElevenLabs sound effects; `public/audio/CREDITS.md`), played from the body
+   (`render/audio/creatureFoley.ts`). The game's own phase sting and its burst of light stay under them.
+5. **Bled.** Its blood is the tale's: `gore_<bone>` markers gush and spatter that creature's blood (`data/gore.ts`) from that bone, out from
+   the body and ahead (`render/models/modelMarks.ts`). Nothing bleeds that the tale gives no blood (a light, a spectre, a god outside).
+   The Gore setting governs it.
+6. **Held.** `tests/creatureFoley.test.ts`: every marked sound is its creature's and its files are there, every marked blood comes out of
+   one of its bones, and an act's markers are heard on its own frames.
+
+## The bosses
+
+A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "none" bleeds nothing.
+
+| Boss (its model) | Frames | Blood | Done |
+| --- | --- | --- | --- |
+| Wilbur Whateley | 150 | yellow ichor | 2026-12-19 (rework 1): the coat strains and bursts, the legs swell out of the trousers as he sags, the feelers gush out of his belly in ichor, the hip eyes open |
+| The Black Man | 96 | none | |
+| Brown Jenkin | 72 | red | |
+| Charles le Sorcier | 96 | red | |
+| The Colossus of the Pyramids | 96 | dark | |
+| The Colour out of Space | 96 | none | |
+| The thing in Curwen's pit | 120 | dark | |
+| Dr Muñoz | 96 | dark | |
+| The Dunwich Horror | 120 | tar | |
+| Edward Hutchinson | 120 | red | |
+| Ephraim Waite | 110 | red | |
+| Father Dagon | 140 | ichor | |
+| The Flying Polyp (`flying_polyp_boss`) | 92 | black | |
+| The Haunter of the Dark | 110 | none | |
+| Joseph Curwen | 120 | dust | |
+| Keziah Mason | 96 | red | |
+| Lilith | 120 | dark | |
+| The Martin's Beach horror | 120 | ichor | |
+| Medusa | 120 | dark | |
+| Mother Hydra | 110 | ichor | |
+| The Shoggoth (`shoggoth_boss`) | 90 | black | |
+| The Shunned House entity | 96 | pale | |
+| Simon Orne | 120 | red | |
+| The Terrible Old Man | 120 | red | |
+| The Hound | 96 | dark | |
+| The Outsider | 84 | dark | |
+| The Unnamable | 96 | black | |
+| Tsathoggua | 110 | black | |
+| The Whisperer (and `whisperer_eldritch`) | 120 | pale | |
+| Yig | 120 | red | |
+
+The order: the rework list first, each brought to the standard as it is reworked (Charles le Sorcier, the Whisperer, the Flying Polyp,
+Mother Hydra, Father Dagon, the Colossus); then the rest, a few at a time, each read again from its tale for what its change is.

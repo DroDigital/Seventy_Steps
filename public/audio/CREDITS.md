@@ -425,3 +425,22 @@ what a paid plan made). None is in the game yet.
 
 | File | Made with | Prompt | Date | Plan |
 | --- | --- | --- | --- | --- |
+
+## Made with ElevenLabs sound effects
+
+A boss's own sounds, made where no free recording gives them (docs/BOSS_WEIGHT.md, docs/PHASE_CHANGES.md), on the author's ElevenLabs
+account. Each is trimmed of its leading silence, faded out over its last 40 ms, brought to a peak of -1.5 dBFS and written mono at
+96 kbps (as the recordings above). Whether the author's ElevenLabs plan grants commercial use is the author's to confirm before a release.
+
+| File | Made with | Prompt | Date |
+| --- | --- | --- | --- |
+| `sfx/coat_strain1.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 1 of 2 | A heavy old wool coat straining at its buttons and seams over a swelling body, creaking cloth and threads snapping one by one, a deep wet gurgle churning inside a belly, close perspective, 1.5 seconds, no music, no voices | 2026-12-19 |
+| `sfx/coat_strain2.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 2 of 2 | A heavy old wool coat straining at its buttons and seams over a swelling body, creaking cloth and threads snapping one by one, a deep wet gurgle churning inside a belly, close perspective, 1.5 seconds, no music, no voices | 2026-12-19 |
+| `sfx/coat_burst1.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 1 of 2 | Buttons bursting off a heavy wool coat and the thick cloth ripping open violently down its seams, then a wet fleshy slap, close perspective, 1 second, no music, no voices | 2026-12-19 |
+| `sfx/coat_burst2.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 2 of 2 | Buttons bursting off a heavy wool coat and the thick cloth ripping open violently down its seams, then a wet fleshy slap, close perspective, 1 second, no music, no voices | 2026-12-19 |
+| `sfx/tentacle_spill1.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 1 of 2 | A mass of thick slimy tentacles gushing wetly out of a torn belly, squelching and slithering, thick fluid spattering onto a stone floor, visceral body horror, close perspective, 2 seconds, no music, no voices | 2026-12-19 |
+| `sfx/tentacle_spill2.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 2 of 2 | A mass of thick slimy tentacles gushing wetly out of a torn belly, squelching and slithering, thick fluid spattering onto a stone floor, visceral body horror, close perspective, 2 seconds, no music, no voices | 2026-12-19 |
+| `sfx/bone_swell1.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 1 of 2 | Bones cracking and grinding as legs swell and lengthen under the skin, sinews stretching and creaking, a wet crunch, body horror, close perspective, 1.2 seconds, no music, no voices | 2026-12-19 |
+| `sfx/bone_swell2.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 2 of 2 | Bones cracking and grinding as legs swell and lengthen under the skin, sinews stretching and creaking, a wet crunch, body horror, close perspective, 1.2 seconds, no music, no voices | 2026-12-19 |
+| `sfx/eyelid_peel1.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 1 of 2 | Sticky wet eyelids peeling slowly open, a slick moist unsealing with a faint squelch, close perspective, 0.7 seconds, no music, no voices | 2026-12-19 |
+| `sfx/eyelid_peel2.mp3` | ElevenLabs sound effects (Eleven text to sound v3), take 2 of 2 | Sticky wet eyelids peeling slowly open, a slick moist unsealing with a faint squelch, close perspective, 0.7 seconds, no music, no voices | 2026-12-19 |

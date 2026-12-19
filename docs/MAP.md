@@ -363,3 +363,19 @@ New work adds its line here, not to CLAUDE.md.
   `shoggoth_kit.py`; the boss's `ooze`, `sag_x`/`sag_z` and five `mouths`); `shoggoth_boss_clips.py` `SPLASH`/`TRAIL` (the buds flung
   out where the mass folds over them); `shoggoth_kit.py` the opt-in `foot`, `steady` tracker, `writhe` and `apply_swells(girth=)`;
   `tools/creatures/build.py` a module's `SPARE_FIRST` (how much its `spare` keeps).
+- 2026-12-19, Wilbur Whateley's second phase made whole (rework 1; `docs/creature_models/wilbur_whateley.md`, Rework):
+  `tools/creatures/tube_dress.py` (any Tripo tube straightened on its own line, its curl cut, its mouth kept whole: `Tube.dress` lays it
+  on a chain's joints at a girth, twisted, turned and mirrored; `colour` its texture), `creatures/wilbur_whateley_beast.py` (the Tripo
+  saurian leg fitted over each trouser leg, its foot at the ankle; the `legs` and `bare` morphs; the hip eyes in 3D),
+  `wilbur_whateley_tentacles.py` (every feeler and the trunk dressed in the Tripo tentacle), `wilbur_whateley_pieces.py` (the pieces
+  joined before the collapse, their weights, `groups`: which piece a mesh's point lies on, by its connected part, and `source`: its
+  place on the Tripo source); `wilbur_whateley_feelers.py` the ten lesser feelers (`LESS`, each led by a striker, `_Led`);
+  `tools/creatures/build.py` `_weigh` and `morphs.py` `MORPH_FACES` (a skeleton's weights and a module's morphs told the mesh's faces,
+  if they ask: `MESHED`), `mesh_alt.py` the same for the charts' parts.
+  His change of phase staged (`wilbur_whateley_fall.py` `phase`: each morph on its own beat, `_shudder`, the sag; the `stowed`, `legs`
+  and `eyes` morphs apart).
+- 2026-12-19, a boss's change of phase smooth, visceral, heard and bled (`docs/PHASE_CHANGES.md`: the standard and which bosses meet it):
+  `render/models/modelMarks.ts` (a clip's `snd_<name>` markers fed to the ear, `gore_<bone>` its blood out of that bone), `data/creatureFoley.ts`
+  (`CLIP_SOUNDS`: each creature's own marked sounds), `render/audio/creatureFoley.ts` (plays them from the body), `modelPlayer.ts` an act's
+  markers heard; `tests/creatureFoley.test.ts`; Wilbur Whateley's five sounds (`public/audio/sfx/coat_strain*`, `coat_burst*`, `tentacle_spill*`, `bone_swell*`,
+  `eyelid_peel*`, ElevenLabs).

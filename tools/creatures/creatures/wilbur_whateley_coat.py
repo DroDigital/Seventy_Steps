@@ -230,7 +230,7 @@ def underskin():
     for i in range(len(UNDER_Y) - 1):
         for k in range(UNDER_SIDES):
             a, b, c, d = i * UNDER_SIDES + k, i * UNDER_SIDES + (k + 1) % UNDER_SIDES, (i + 1) * UNDER_SIDES + k, (i + 1) * UNDER_SIDES + (k + 1) % UNDER_SIDES
-            tris += [(a, c, b), (b, c, d)]
+            tris += [(a, b, c), (b, d, c)]  # (facing out: 2026-12-19, they faced in, and the open coat showed through to its back)
     return {'points': np.array(pts), 'tris': np.array(tris), 'bones': owner, 'blend': blend}
 
 

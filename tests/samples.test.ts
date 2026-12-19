@@ -31,17 +31,18 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     for (const f of [...files('sfx'), ...files('amb')]) expect(named.has(f), `${f} is played by nothing`).toBe(true);
   });
 
-  it('every file is credited (found on Freesound or OpenGameArt), and every one is public domain (CC0) or made with Suno Sounds on a paid plan', () => {
+  it('every file is credited (found on Freesound or OpenGameArt), and every one is public domain (CC0), made with Suno Sounds on a paid plan or made with ElevenLabs sound effects (a boss\'s own, 2026-12-19: docs/ASSETS.md)', () => {
     const credits = readFileSync(`${AUDIO}/CREDITS.md`, 'utf8');
     const rows = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| \[[^\]]+\]\((https:\/\/(?:freesound\.org\/people\/[^/]+\/sounds\/\d+\/|opengameart\.org\/content\/[^)]+))\) \| ([^|]+) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()]));
     const suno = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Suno Sounds \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()])); // made, not found: a row says the day and the plan
-    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : undefined), f).toMatch(/^(CC0|Suno)$/);
+    const eleven = new Set([...credits.matchAll(/^\| `([^`]+)\.mp3` \| ElevenLabs sound effects [^|]* \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => m[1])); // made, not found: a row says its prompt and the day
+    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : undefined), f).toMatch(/^(CC0|Suno|ElevenLabs)$/);
   });
 
-  it('stays small: under 11 MB in all (round 68: 10, and the casters\' and the storm\'s takes came in), no one-shot over 200 KB', () => {
+  it('stays small: under 12 MB in all (round 68: 10, and the casters\' and the storm\'s takes came in; 2026-12-19: 11, and the bosses\' changes of phase are heard, docs/PHASE_CHANGES.md), no one-shot over 200 KB', () => {
     const size = (f: string): number => statSync(`${AUDIO}/${f}.mp3`).size;
     const all = [...files('sfx'), ...files('amb')];
-    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThan(11 * 2 ** 20);
+    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThan(12 * 2 ** 20);
     for (const f of files('sfx')) expect(size(f), f).toBeLessThan(200 * 1024);
   });
 

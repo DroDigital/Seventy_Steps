@@ -11,9 +11,12 @@ author's rule for bipeds): tripo_body.py brings the rigged download to build/wil
 Tripo's joints read into the biped kit's frame (tripo.Body.frame), but his neck and head where Tripo's rig has them, a little to his
 left (his head as made leans so); the skin Tripo's weights; the jaw, which Tripo's rig has not, is added by hand. He is made bent and
 crouched, as he is carried: the stoop is the body's own. His coat is opened in wilbur_whateley_coat (the cut, the panels on hinge bones
-`coatL` and `coatR`, the skirts hung as cloth on the drape's columns, the `burst` morph and the under-skin the open coat shows); the ten
-feelers and the trunk are wilbur_whateley_feelers, put away under the coat in his first phase by the `stowed` morph; the book he carries
-is wilbur_whateley_book. Clips for his second phase are named `<clip>@1` (src/data/modelStages.ts). His left is +x, he faces +z; metres.
+`coatL` and `coatR`, the skirts hung as cloth on the drape's columns, the `burst` morph and the under-skin the open coat shows); the
+score of feelers and the trunk are wilbur_whateley_feelers, dressed in a Tripo tentacle (wilbur_whateley_tentacles); his saurian legs
+and the eyes on his hips are wilbur_whateley_beast (rework 1, 2026-12-19); the legs and the tentacles join the body before its collapse
+(wilbur_whateley_pieces), and all of it is put away in his first phase by the `stowed` morph (the trousers drawn in under the fur in his
+second by `bare`); the book he carries is wilbur_whateley_book. Clips for his second phase are named `<clip>@1` (src/data/modelStages.ts).
+His left is +x, he faces +z; metres.
 """
 
 from __future__ import annotations
@@ -24,21 +27,24 @@ import biped
 import drape
 import tripo
 
+import wilbur_whateley_beast as beast
 import wilbur_whateley_book as book
 import wilbur_whateley_coat as coat
 import wilbur_whateley_feelers as feelers
+import wilbur_whateley_pieces as pieces
 
 ID = 'wilbur_whateley'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 3.04, 0.64  # data/bodies.ts: giant, scale 3.2
 GROWN = 2.75  # his crown as made, in his stoop: "almost nine feet tall" (the sheet: about 2.75 m in his bend)
-TRIS = (14000, 6800, 3000)  # a horror's budget (docs/CREATURE_MODELS.md, Triangles)
+TRIS = (20000, 9000, 4000)  # a horror's budget (docs/CREATURE_MODELS.md, Triangles): its most, for the score of feelers, the legs and the trunk (rework 1)
 PAGE = 1024  # a horror's page
 OWN_MATTER = True  # his page's own colour measured into the meta (build.py), as the other Tripo bodies'
 SKINS = ['base']  # (no eldritch variant in his row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0),
-         'head': (0, 0.3, -1)}  # (the head opened at the back: the jaw's hole and the neck's make it a tube)
+         'head': (0, 0.3, -1),  # (the head opened at the back: the jaw's hole and the neck's make it a tube)
+         'feelers': (0, 0, -1), 'trunk': (0, 0, 1)}  # (each tentacle down the side toward him: rework 1)
 DENSITY = {'head': 1.5, 'jaw': 1.5, 'handL': 1.2, 'handR': 1.2, 'f1L': 1.15, 'f1R': 1.15, 'f2L': 1.15, 'f2R': 1.15, 'thL': 1.1, 'thR': 1.1}
 VIEW = (4.0, (0.0, 1.4, 0.0))
 
@@ -127,7 +133,10 @@ def _coat_points(body):
 class Wilbur(tripo.Fitted):
     """His skeleton, its skin the body's own (tripo.Fitted): the jaw's share by hand, the coat's skirts on the drape's columns and its
     upper front on the panels' hinge bones; and each point near the coat's cut given to its own side of it (its side's panel, its side's
-    columns), though the body's points it takes its weights from lie either side."""
+    columns), though the body's points it takes its weights from lie either side. A point of a leg or a tentacle takes its own piece's
+    weights (wilbur_whateley_pieces), told by the mesh's faces where build.py gives them (`MESHED`)."""
+
+    MESHED = True
 
     @property
     def body(self):
@@ -143,7 +152,8 @@ class Wilbur(tripo.Fitted):
             self._w = coat.panels(self.names, self.body.P, w, _coat_points(self.body))
         return self._w
 
-    def weights(self, points, clay=None, sigma=None, limit=4):
+    def body_weights(self, points):
+        """The body's weights at each point (N, bones), as the body Tripo made has them about it."""
         w = self.dense()[self._near.query(points, k=3)[1]].mean(1)
         left = points[:, 0] >= 0.0
         for a, b in (('coatL', 'coatR'), *((f'tailFL{k}', f'tailFR{k}') for k in ('', '2'))):
@@ -155,11 +165,25 @@ class Wilbur(tripo.Fitted):
                 front = np.abs(coat.angle(points)) < 40.0
                 w[:, ia] = np.where(front, s * left, w[:, ia])
                 w[:, ib] = np.where(front, s * ~left, w[:, ib])
+        return w
+
+    @staticmethod
+    def top(w, limit=4):
+        """Each point's `limit` bones, their shares (the least dropped) and its bone of most."""
         order = np.argsort(-w, 1)[:, :limit]
         top = np.take_along_axis(w, order, 1)
         top[top < 0.02] = 0.0
         top /= top.sum(1, keepdims=True)
         return order.astype(np.uint8), top, w.argmax(1)
+
+    def weights(self, points, clay=None, sigma=None, limit=4, faces=None):
+        points = np.asarray(points, float).reshape(-1, 3)
+        group = pieces.groups(self, points, faces)
+        w = self.body_weights(points)
+        on = group >= 0
+        if on.any():
+            w[on] = pieces.weights(self, points[on], group[on])
+        return self.top(w, limit)
 
 
 def _own(sk):
@@ -179,6 +203,16 @@ def skeleton():
     return sk
 
 
+_SK = []
+
+
+def _sk():
+    """One skeleton for what this module makes of itself (the pieces, the morphs)."""
+    if not _SK:
+        _SK.append(skeleton())
+    return _SK[0]
+
+
 VOXEL = 0.006  # (metres) the voxel his body is made again on before the collapse (`_closed`)
 
 
@@ -192,8 +226,11 @@ def _closed(P, T):
 
 def body():
     """The mesh build.py collapses: the download's, made again on voxels so it has no handles (`_closed`), and the coat parted front
-    and back (wilbur_whateley_coat.cut)."""
-    return coat.cut(made(), *_closed(*made().welded()))
+    and back (wilbur_whateley_coat.cut); then his saurian legs and every feeler and the trunk (wilbur_whateley_pieces), so each level
+    of detail collapses them with him."""
+    P, T = coat.cut(made(), *_closed(*made().welded()))
+    p, t = pieces.mesh(_sk(), len(P))
+    return np.concatenate([P, p]), np.concatenate([np.asarray(T, int), t])
 
 
 def clay():
@@ -204,8 +241,8 @@ def clay():
     c = tripo.clay(skeleton(), made(), skip=drape.BONES + ('thighL', 'thighR', 'shinL', 'shinR', 'coatL', 'coatR', 'book') + tuple(feelers.ALL))
     for s, x in (('L', 1.0), ('R', -1.0)):
         hip, knee, ankle = (np.array([x * J[k][0], J[k][1], J[k][2]]) for k in ('thigh', 'knee', 'ankle'))
-        c.cone('thigh' + s, hip, knee, 0.15, 0.12)
-        c.cone('shin' + s, knee, ankle, 0.11, 0.085)
+        c.cone('thigh' + s, hip, knee, 0.17, 0.18)  # (rework 1: the fur his second phase bares, its inner tenth: under the skirts it lies
+        c.cone('shin' + s, knee, ankle, 0.16, 0.11)  # within them, wilbur_whateley_beast.fit, so the coat hangs as it did)
     for p in c.prims:
         if p.bone in ('foreL', 'foreR'):
             d = p.b - p.a
@@ -216,19 +253,21 @@ def clay():
     return c
 
 
-EXTRA_TRIS = coat.UNDER_TRIS + feelers.TRIS + book.TRIS  # of every level's: the under-skin, the feelers and the trunk, the book
+EXTRA_TRIS = coat.UNDER_TRIS + beast.EYE_TRIS + book.TRIS  # of every level's: the under-skin, the hip eyes, the book
 
 
 def extras(sk, body_p, body_t):
-    return [coat.underskin(), *feelers.pieces(), book.piece()]
+    return [coat.underskin(), beast.hip_eye('L'), beast.hip_eye('R'), book.piece()]
 
 
 def spare(sk, points, owner):
-    """What the collapse keeps more of: his face (the large dark eyes, the thick lips), and his long fingers."""
+    """What the collapse keeps more of: his face (the large dark eyes, the thick lips), and his long fingers; and a little of each
+    feeler's red sucking mouth and the trunk's throat (each chain's last bone)."""
     names = np.array(sk.names)[owner]
     face = np.isin(names, ['head', 'jaw']) & (points[:, 2] > 0.3) & (points[:, 1] > 2.15) & (np.abs(points[:, 0] - J['head'][0]) < EARS[0])  # (not the
     # drawn-out ears, 2026-12-13: kept dense, their rims were slivers the page drew at 2.4 times its median density)
-    return 0.22 * (face | np.isin(names, ['f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR']))
+    mouths = np.isin(names, [feelers.bones(n)[-1] for n in feelers.EVERY])
+    return 0.22 * (face | np.isin(names, ['f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR'])) + 0.15 * mouths
 
 
 def mx(p):
@@ -255,13 +294,9 @@ def _end(name):
 
 
 def _hip_eye(s):
-    """A hip's rudimentary eye ("deep set in a kind of pinkish, ciliated orbit"): on the under-skin, low on the front of each hip."""
-    a = np.radians(38.0 * (1 if s == 'L' else -1))
-    y = 1.34
-    r = coat._rings()
-    k = int(round((np.degrees(a) % 360.0) / (360.0 / coat.UNDER_SIDES))) % coat.UNDER_SIDES
-    rad = float(np.interp(y, coat.UNDER_Y[:2], r[:2, k]))
-    return (rad * np.sin(a), y, float(coat.zc(y)) + rad * np.cos(a))
+    """A hip's rudimentary eye ("deep set in a kind of pinkish, ciliated orbit": wilbur_whateley_beast.hip_eye), its ball's front."""
+    c, out = beast.eye_place(s)
+    return tuple(c + out * (0.006 + beast.BALL))
 
 
 ANCHORS = {  # a named point on a bone, in the rest pose
@@ -304,17 +339,56 @@ PARTS = {
     'shinL': ['shinL'], 'shinR': ['shinR'],
     'footL': ['footL', 'toeL'], 'footR': ['footR', 'toeR'],
     'robe': list(drape.BONES),
-    'feelers': [b for n in feelers.FEELS for b in feelers.bones(n)],
+    'feelers': [b for n in feelers.FEELS + feelers.LESS for b in feelers.bones(n)],
     'trunk': feelers.bones(feelers.TRUNK),
 }
 CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the coat's skirts, pushed by the striding legs
 SOFT_PARTS = ('feelers',)  # whose chains may press each other up to SOFT_DEPTH (selfhit.py): the feelers, laid and coiled together
+CHAIN_APART = True  # (rework 1) the score of feelers and the trunk pushed out of each other and his body where a pose drives them deeper than at
+# rest (chainapart.py): twenty bundled at his belly, before his furred knees
 SELF_PUSH = True  # the hands and the feelers pushed out of his body after the solver, smoothed over each clip (selfpush.py)
 TURN_STEPS = ('thighL', 'shinL', 'footL', 'toeL', 'thighR', 'shinR', 'footR', 'toeR')  # (2026-12-13) as a blow turns him on the spot, his legs shuffle round as
 # his turn loop's (render/models/modelPlayer.ts): the game turns him in each blow's wind-up with his feet planted
 SEVER = {'armL': 'kill', 'armR': 'kill', 'foreL': 'kill', 'foreR': 'kill', 'handR': 'kill'}
 # (the machete's cut, data/bossDeathsWaking.ts: a blade's killing cut may take an arm; his left hand holds the book, which stays with him)
-MORPHS = {'stowed': feelers.stowed, 'burst': coat.burst}  # the feelers and the trunk put away under the buttoned coat; the coat burst open
+EYE_IN = 0.08  # how far into the hip a hip eye is drawn in his first phase
+
+
+def _stowed(p, n, bone_names, w, faces=None):
+    """His first phase: the feelers and the trunk put away under the buttoned coat (wilbur_whateley_feelers.stowed)."""
+    return feelers.stowed(p, n, bone_names, w)
+
+
+def _legs(p, n, bone_names, w, faces=None):
+    """His first phase: the saurian legs drawn in within the trousers and the boots (wilbur_whateley_beast.stowed); let go apart from
+    the feelers, so his phase's change swells them out on a beat of their own (rework 1)."""
+    name = pieces.names(_sk(), pieces.groups(_sk(), p, faces))
+    legs = np.where(name == 'legL', 'L', np.where(name == 'legR', 'R', ''))
+    return beast.stowed(J, p, bone_names, w, legs, np.full(len(p), ''), {})
+
+
+def _eyes(p, n, bone_names, w, faces=None):
+    """His first phase: the hip eyes drawn back EYE_IN into the hips, opened last as he changes."""
+    group = pieces.groups(_sk(), p, faces)
+    eyes = np.where(group == pieces.EYES, np.where(p[:, 0] >= 0.0, 'L', 'R'), '')
+    into = {s: beast.eye_place(s)[0] - beast.eye_place(s)[1] * EYE_IN for s in 'LR'}
+    return beast.stowed(J, p, bone_names, w, np.full(len(p), ''), eyes, into)
+
+
+def _bare(p, n, bone_names, w, faces=None):
+    """His second phase: the trousers and the boots drawn in under the fur (wilbur_whateley_beast.bare), not the coat's skirts."""
+    group = pieces.groups(_sk(), p, faces)
+    cloth = (np.isin(bone_names, drape.BONES) * np.asarray(w)).sum(1) > 0.05
+    return beast.bare(J, p, bone_names, w, group == pieces.BODY, cloth)
+
+
+def _burst(p, n, bone_names, w, faces=None):
+    return coat.burst(p, n, bone_names, w)
+
+
+MORPHS = {'stowed': _stowed, 'legs': _legs, 'eyes': _eyes, 'burst': _burst, 'bare': _bare}  # what lies under the buttoned coat put away (the
+# feelers, the legs, the hip eyes: each let go on its own beat as he changes); the coat burst open; the trousers drawn in under the fur
+MORPH_FACES = True  # (each morph told the level's faces: wilbur_whateley_pieces.groups)
 HIDES = {'stowed': (('feelers', 'trunk'), 'hips')}  # what `stowed` puts away is struck nowhere while it is (hurt_bake.mjs, selfhit.py)
 STAGES = {name: (1, 1) for name in ('death', 'wilbur_feelers', 'wilbur_feelers_2', 'wilbur_bleat', 'wilbur_draw', 'wilbur_draw_burst')}
 STAGES['phase'] = (0, 1)  # (the clips only his second phase plays, and the act that changes him: src/data/modelStages.ts)
@@ -323,7 +397,8 @@ CHAINS = [  # the feelers hang limp and stir, the trunk heavier and slower; the 
     # coat hides in his first phase lies on these bones, drawn deep into him)
     *[{'bones': feelers.bones(n), 'stiff': 55.0 + 2.0 * k, 'damp': 8.0, 'weight': 0.0, 'sway': [2.6, 0.018 + 0.002 * (k % 3)]} for k, n in enumerate(feelers.FEELS)],
     {'bones': feelers.bones(feelers.TRUNK), 'stiff': 70.0, 'damp': 10.0, 'weight': 0.0, 'sway': [1.8, 0.015]},
-]
+    *[{'bones': feelers.bones(n), 'stiff': 45.0 + 2.0 * (k % 4), 'damp': 7.0, 'weight': 0.0, 'sway': [2.9 + 0.1 * (k % 3), 0.02]} for k, n in enumerate(feelers.LESS)],
+]  # (the lesser, slighter, a little looser: rework 1)
 DRAPE = drape.record(ROWS, ROBE_Z, stiff=55.0, weight=1.0, sway=(0.9, 0.2), stretch=0.4)  # the long shabby coat's skirts, hung as cloth in the game
 FOLLOW = [(('chest', 'neck', 'head'), 3, 0.35)]
 
@@ -369,7 +444,10 @@ def base(sk, mod=None, hang=True, stage=None):
     b['footL_rot'], b['footR_rot'] = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
     b.update(feel_zero())
     b['morph_stowed'] = np.array([1.0 if k == 0 else 0.0])
+    b['morph_legs'] = np.array([1.0 if k == 0 else 0.0])
+    b['morph_eyes'] = np.array([1.0 if k == 0 else 0.0])
     b['morph_burst'] = np.array([0.0 if k == 0 else 1.0])
+    b['morph_bare'] = np.array([0.0 if k == 0 else 1.0])
     b['coat'] = np.array([0.0 if k == 0 else 1.0])
     b['book'] = np.array([1.0 if k == 0 else 0.0])
     carried = Channels(b)

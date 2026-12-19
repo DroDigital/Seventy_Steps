@@ -103,7 +103,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let wStep = 0; // how much of the turn's shuffle a blow's legs take as the move's track turns it
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
   let flinch: { clip: ModelClip; at: number } | null = null;
-  let acting: { clip: ModelClip; at: number; swapped: boolean } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker)
+  let acting: { clip: ModelClip; at: number; swapped: boolean; heard: number } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker; `heard`: the frame its markers are heard to)
   // (`stoop`, a colossus's: the pose its head zone comes down to, docs/CREATURE_MODELS.md §8; by data, any model that has the loop)
   let bowed = 0; // how far down into it, 0..1
   let said = 0; // the speak loop's own clock, run only while it is heard
@@ -162,7 +162,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     },
     act(name, time) {
       const c = clip(name);
-      if (c) acting = { clip: c, at: time, swapped: false };
+      if (c) acting = { clip: c, at: time, swapped: false, heard: -1 };
     },
     update(input, marker) {
       const { time, dt } = input;
@@ -287,6 +287,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         if (f >= acting.clip.frames || input.kind === 'death') acting = null;
         else {
           state.act = { clip: acting.clip.name, frame: f };
+          if (marker && f > acting.heard) passed(acting.clip, acting.heard, f, marker); // (2026-12-19: its sounds and its blood, on its own frames: modelMarks.ts)
+          acting.heard = f;
           sampleClip(acting.clip, acting.swapped ? acting.clip.frames : 0, from); // (laid over the new phase's clips, what it adds is what it has yet to do)
           sampleClip(acting.clip, f, layer);
           layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));

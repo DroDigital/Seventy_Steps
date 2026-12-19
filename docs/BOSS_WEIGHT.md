@@ -79,6 +79,12 @@ a flop or a breach; the parts moving (wings, coils, jaws, tentacles, a rattle, a
 - **The order.** First the machinery and the great bodies above (Dagon, Hydra, the Colossus, the Dunwich Horror, the shoggoth,
   Martin's Beach, Tsathoggua and Yig), each mended for weight in the same pass, so its sound falls on its new timing. Then every
   other finished boss, and after that every new model's phase, which is not done until its body is heard.
+- **Begun with the changes of phase (2026-12-19).** The author asked that every boss's change of phase have its own sounds and the
+  tale's blood (docs/PHASE_CHANGES.md). Its first part of the machinery is built: a clip's `snd_<name>` markers, `data/creatureFoley.ts`
+  (`CLIP_SOUNDS`: by creature, a recorded set, its gain and its range), `render/audio/creatureFoley.ts` (placed and walled, from the body),
+  an act's markers heard on its own frames (`render/models/modelPlayer.ts`), and `gore_<bone>` markers for its blood
+  (`render/models/modelMarks.ts`). Wilbur Whateley's change is the first heard, its five sounds made with ElevenLabs. The loops (a coil's
+  slither, a body's breath), the landing's thump and shake, and every blow's own body sounds are still to come, as above.
 
 ## The full measure (2026-12-19, after Tsathoggua's mend)
 

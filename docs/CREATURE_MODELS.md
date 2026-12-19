@@ -514,6 +514,15 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   A change of shape between standing and going (a coil unwound to slither, wound to stand) is not snapped by the game's 0.15 s blend:
   the module's `SETTLE` gives each bone its own seconds over a start or a stop (the model's `meta.settle`,
   `render/models/modelPlayer.ts`; `tests/modelSettle.test.ts`).
+- **A change of phase is smooth but visceral, heard and bled** (2026-12-19, the author, with Wilbur Whateley's: "make sure the
+  transition between phases is looking smooth but visceral"; then "Ensure this standard applies to both past and future boss phase
+  transitions. Additionally, specialized sound design should accompany these phases to enhance the atmosphere. Lore-appropriate blood
+  and gore are permitted and encouraged."). A boss's `phase` clip shows its change and never swaps it: each thing that changes on its
+  own morph or channel, keyed on its own eased beat, overlapping the next, none snapped; the body sells it (a strain and a shudder
+  building to the break, a sag as it gives, a rise into its new shape); its own sounds marked where the motion makes them (`snd_<name>`,
+  `data/creatureFoley.ts`) and the tale's blood where the body tears (`gore_<bone>`, `render/models/modelMarks.ts`, by `data/gore.ts`).
+  The whole standard, and which bosses meet it: `docs/PHASE_CHANGES.md`. Every boss built before it is brought to it; a new model's
+  phase is not done until its change is. `tests/creatureFoley.test.ts` holds the markers.
 - **A good-looking motion is never made worse to fit the balance** (2026-12-18, the author: "if any of the new models animations
   changes anything about the balance, but looks good, it should never be changed for the worse just to fit the band"). A model's
   clips, its shape and where its parts stand are chosen for how the creature looks and moves. If a clip that reads well moves the

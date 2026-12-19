@@ -374,11 +374,13 @@ the floor before him. No limb goes visibly through his body in any strip, his de
 
 ## What I could not judge
 
-- **Ten feelers for a score**: the tale's "a score" would be twenty chains of six bones; ten keep him inside 128 bones. Whether ten read
-  as a score at the game's distance is the author's to judge.
-- **His legs in his second phase**: his trousers and boots stay on (the tale tore his clothes off only at his death, and "bits of
-  shoe-leather" were left), so the saurian, black-furred legs and the ridgy-veined pads are never shown; the fur shows only on his belly
-  under the flung coat.
+- **A score of feelers** (rework 1, 2026-12-19): twenty now, ten that strike and ten led by them (Rework, below). Whether the ten
+  lesser, which no clip names, read as alive enough beside the strikers at the game's distance is the author's to judge.
+- **His legs in his second phase** (rework 1): the saurian, black-furred legs on their ridgy pads are shown from his second phase on,
+  his trousers and boots drawn in under the fur, though the tale keeps his clothes on until his death: the game's second phase is his
+  reveal (the author's reading of the references). The foot's size (about 52 by 44 cm) is mine, after the first was "too big".
+- **His change of phase** (rework 1): its beats, its shudder and its sag are mine, timed to the burst of 2026-12-12; its sounds were
+  made with ElevenLabs from prompts of mine, judged by their levels and lengths only (I cannot hear them).
 - **The colour of breath** (shown since 2026-12-13): it runs on its own clock, 0.6 breaths a second, not with his idle's chest, which
   the shader cannot see; in his first phase the feelers and the trunk are put away, so it shows only in his second.
 - **His death in his first phase**: his death is made in his second (where he dies in play: the first ends at 40% of his health). If a
@@ -411,3 +413,94 @@ the floor before him. No limb goes visibly through his body in any strip, his de
 - **The revolver** the paper gave him at his hip is not made (the tale has him carry one against the dogs; it is never drawn here).
 - **"Voorish" or "Yoorish"**: the *Weird Tales* text read for this build has "Yoorish"; the sheet keeps "Voorish", as it was written.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
+
+## Rework (2026-12-19, rework 1)
+
+The author's reading of his references, on the model of 2026-12-12: "Our model: A hunched goatish man in a coat, green tentacles at
+the belly, ordinary legs in boots. References and the tale: Below the waist: a skirt of tentacles, saurian legs, a tail, eyes on the
+hips. my reading: parts missing." And, for every part hard to make by hand, "prefer doing parts in tripo".
+
+**The references** (docs/CREATURE_MODELS.md §6: only pictures that clearly show him, kept in the scratchpad, never committed): twelve
+by twelve artists on DeviantArt: DracarysDrekkar7, AtolmAzel, eitherangel, Weatherduck, JeffRussell, Megalizard88,
+Churchofrobot, KingsOfEvilArt, Beastrider9, jackrezz, LinkGamecube23 and J-SantamariaCarpio. What they share, and the design takes:
+the goatish man above the waist, as he was; below it, as the library scene has him with his clothes torn off, black-furred legs like
+a great saurian's on broad ridgy pads; a dense mass of green-grey tentacles with red sucking mouths hanging from the belly; an eye
+on each hip in a pink, lashed orbit; a long ringed trunk behind with a mouth at its end; the coat torn open on a reticulated hide.
+The tale keeps his clothes on until his death; the game's second phase is the reveal, so his second phase is the library's body.
+
+**Two parts generated alone** with Tripo AI (text to model, family `hd`, `v3.5-20261108`, textured, one try each, kept). The body is
+the one of 2026-12-12, exported again from its rig (`01a2682f-552d-7494-b8b0-b1e80e3909a1`).
+
+The tentacle (key `s16-wilbur_whateley-feeler-a-20261219`, task `01a28d62-bf69-7262-ae7c-deee1ae810db`, model
+`01a28d64-06df-7d48-bb46-c41c1c3940b4`):
+
+> A single long tentacle laid out straight along its length, thick at the root and tapering steadily, ending in a round fleshy red
+> sucking mouth: a puckered open ring of swollen red lips around a dark hole. Smooth leathery greenish-grey skin, faintly wrinkled,
+> slightly wet, with fine darker rings along it. No suckers along its length, no base, no ground. Lovecraftian horror, realistic,
+> isolated object.
+
+Negative prompt: `octopus, squid, suckers along the arm, multiple tentacles, curled, coiled, teeth, cartoon, cute, base, pedestal,
+ground plane`. It came bent in an S, curled at its root, its mouth a puckered red bulb. Brought unrigged:
+`tripo_body.py wilbur_whateley_feeler <plain.glb> --ahead y`.
+
+The leg (key `s16-wilbur_whateley-leg-a-20261219`, task `01a28d62-b393-79c9-a5b4-9d42942fbc2e`, model
+`01a28d65-3acb-7b84-abac-ec6e4d228d51`):
+
+> A single detached hind leg of a giant prehistoric saurian, standing straight and upright on the ground, the knee only slightly
+> bent, cut off cleanly and flat at the top of the thigh. A thick, heavy, muscular leg: the thigh and the shin thickly covered in
+> coarse, shaggy, matted black fur down to the ankle. Below the fur a broad, heavy, flat-soled saurian foot of dark grey-green scaly
+> hide, with four short thick blunt toes spread forward, ending in fleshy ridgy-veined pads that are neither hooves nor claws.
+> Lovecraftian horror, realistic, isolated object, no body.
+
+Negative prompt: `full body, torso, hips, two legs, pair of legs, human foot, boot, shoe, hoof, sharp talons, bird foot, chicken
+foot, cartoon, cute, base, pedestal, ground plane`. It came a shaggy black column on a scaly grey-green four-toed foot with small
+pale claws. Brought unrigged: `tripo_body.py wilbur_whateley_leg <plain.glb> --ahead y`.
+
+**What I did by hand**:
+
+1. **A score of feelers** (`wilbur_whateley_feelers.py`). The ten that strike keep their chains and their clips; ten lesser ones
+   (`lesser0`..`lesser9`, six bones each, about 1.3 m) are ringed about their roots, hung closer in, each led by the striker nearest
+   it (`LEAD`): it follows its reach, a little short of it, turned 9 degrees to its own side and less bowed, and writhes larger on a
+   beat of its own, so no clip names them and no two move as one. 175 bones (a horror may have 256).
+2. **Every feeler and the trunk wear the Tripo tentacle** (`tools/creatures/tube_dress.py`, `wilbur_whateley_tentacles.py`). It is
+   straightened on its own line, its curl cut away, and laid along each chain at the chain's girth, turned about its line by its
+   own twist and mirrored on every other, its root sunk 14 cm into him, its mouth carried whole at the end; the trunk's mouth a
+   third larger, its throat. Its colour is the tentacle's own, each a little lighter or darker than the next, the lesser paler, the
+   trunk ringed purple down to its throat.
+3. **The saurian legs** (`wilbur_whateley_beast.py`). The Tripo leg, remeshed on 1 cm voxels (its fur was thin blades) and
+   lightened, is fitted over each trouser leg: its column laid along the line from above his hip through his knee to his ankle,
+   its distance from the line set at each height and angle so its fur lies just outside the trousers, and held 1.2 cm within the
+   coat's skirts and the under-skin where they hang over it in his second phase, and its shag thinned to 60% of its depth past its
+   inner face (`THICK`); its foot set at his ankle, its sole on the ground, about 52 by 44 cm (`FOOT`: scaled to cover the boot it
+   was a metre long, and the author found it "too big and look silly"). Each point takes the weights of the trousers or the boot
+   nearest it. Its fur is brought to the under-skin's black fur, its claws darkened to horn.
+4. **The eyes on his hips** in 3D: each a pink creased orbit, a dull yellow eye with a dark pupil half sunk in it and ten lashes,
+   on the under-skin at 40 degrees from his front (clear of the skirts' flaps), in a fleshy pink patch.
+5. **The reveal, smooth but visceral** (the author's words for it). In his first phase all of it is put away, by three morphs:
+   `stowed` (the feelers and the trunk into his belly and his back), `legs` (each leg drawn to its bones' lines within the trousers
+   and the boot) and `eyes` (each eye into his hip). In `phase` each is let go on its own eased beat, overlapping the next: he
+   strains, shuddering more and more (a jitter layer through his spine and head from frame 22, dying away by 78), and the coat
+   bursts (34 to 40) as he roars, the long arms flung wide; the legs swell out of the trousers past their size (36 to 49) as he sags
+   onto them, the knees buckling, and settle (57) as he rises taller (54); the trousers go under the fur and the boots into his
+   ankles (`bare`, 38 to 52); the feelers gush out of his belly (40 to 52), hang whole a beat, then lash out about him, writhing hard
+   and slowing; the hip eyes open last (52 to 64), bulging out of his hips and settling. His sounds and his ichor fall where the
+   motion makes them (below).
+6. **Joined before the collapse** (`wilbur_whateley_pieces.py`): the legs and every tentacle are collapsed with his body, so each
+   level of detail has them; a point's weights are its own piece's, and a mesh's point is told to its piece by the connected part
+   it lies on (the fur lies a centimetre within the skirts, and a tentacle's root goes through the buttoned coat: the nearest point
+   alone would give a skirt the leg's weights). The top level is 20,000 triangles (was 14,000), the most a horror may have.
+7. **Heard and bled** (the author: "specialized sound design should accompany these phases"; "Lore-appropriate blood and gore are
+   permitted and encouraged"; docs/PHASE_CHANGES.md). His `phase` marks five sounds of his own (`data/creatureFoley.ts`, made with
+   ElevenLabs sound effects, two takes each, `public/audio/CREDITS.md` has the prompts): the coat straining (frame 24), bursting
+   (36), the feelers spilling out (42), the legs cracking as they swell (42, 47), the hip eyes unsealing (55). And his yellow ichor,
+   the tale's "greenish-yellow ichor": out of his belly as the feelers tear out (41), out of each thigh as the legs split the
+   trousers (44, 45), gushing and spattering the ground (`gore_spine`, `gore_thighL`, `gore_thighR`).
+8. **What the author saw in the first sheet.** His chest showed what lay behind it: the under-skin under the flung coat had faced
+   inward since Phase 11b (all 280 triangles), and the lashes too; both face out now. The feelers touching one another were judged
+   unnoticeable ("it can't be noticed anyway") and stay within the soft parts' 4 cm. The feelers are kept apart where a pose drives
+   them deeper than at rest (`CHAIN_APART`, chainapart.py), the lesser hung further forward and their ring of roots wider.
+
+**Still to do when this was written (2026-12-19)**: the build of this rework had not finished; its self-hit results, its pictures
+and its hurt shapes are added here once it has (`python3 -I tools/creatures/build.py wilbur_whateley --redo all`, then
+`check.py`, `hurt_bake.mjs`). The model file in `public/creatures/models` is still the one of 2026-12-12 until then.
+

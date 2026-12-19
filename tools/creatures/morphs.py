@@ -2,7 +2,7 @@
 A soft body's morphs (docs/CREATURE_MODELS.md, "The formats": `morphs`): offsets of its skin from the rest pose, weighted by a clip's
 `morph_<name>` channels (keykit.py: tracks of kind `morph`, their `bone` the morph's index) and added before the skinning in the game
 (shaders/skin.ts). A creature's module gives `MORPHS`, a name to a function of the rest pose's points, their normals, the names of
-the four bones on each and their weights (N, 4), in its order (sixteen at most: the shader takes sixteen at once, four until 2026-12-12). The offsets are made again for each level of detail
+the four bones on each and their weights (N, 4) (and the level's triangles, if it sets `MORPH_FACES`), in its order (sixteen at most: the shader takes sixteen at once, four until 2026-12-12). The offsets are made again for each level of detail
 from the same function, so a seam's two vertices (one point, one normal) move as one.
 
 In the file each morph is, for each level, the vertices it moves and their offsets as 16-bit numbers of a scale: sparse, a vertex the
@@ -27,7 +27,8 @@ def dense(mod, sk, lod):
         return []
     bones, w = np.array(sk.names)[np.asarray(lod['bi'], int)], np.asarray(lod['bw'], float)
     p, n = np.asarray(lod['pos'], float), np.asarray(lod['nrm'], float)
-    return [np.asarray(fn(p, n, bones, w), float).reshape(len(p), 3) for fn in table.values()]
+    more = (np.asarray(lod['tris'], int),) if getattr(mod, 'MORPH_FACES', False) else ()  # (its triangles too, when it asks: a body of pieces)
+    return [np.asarray(fn(p, n, bones, w, *more), float).reshape(len(p), 3) for fn in table.values()]
 
 
 def hides(mod):

@@ -3448,3 +3448,71 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 - **Eyes and mouths**: the eyes are sized 0.6 to 1.55 (they were all near one size); five toothed mouths pucker and gape as a morph
   (`mouths`) over painted teeth. The front anchor is the core's (the belly's no longer leans). The morphs moved to
   `shoggoth_morphs.py`: the kit had two jobs.
+
+## Wilbur Whateley's second phase made whole (2026-12-19, rework 1)
+
+- The author's reading: his model lacked what the references and the tale show below the waist (a skirt of tentacles, saurian legs,
+  a tail, eyes on the hips). Twelve clear pictures by twelve artists (docs/creature_models/wilbur_whateley.md, Rework) agree on
+  black-furred saurian legs on ridgy pads, a dense mass of green-grey tentacles with red mouths, pink lashed eyes on the hips and a
+  ringed trunk behind. The body of 2026-12-12 is kept; a tentacle and a leg were generated alone, one try each.
+- **His second phase is the library's body.** The tale keeps his clothes on until his death; the game's second phase is where he
+  shows what he is, so the coat's burst bares the legs, the eyes and the feelers there. His first phase is as it was.
+- **A score of feelers, ten of them led.** Ten lesser chains (six bones, about 1.3 m) ring the ten that strike; each follows the
+  striker nearest it (`LEAD`, `_Led`), its reach a little short and turned 9 degrees to its own side, its writhing larger on its own
+  beat. No clip names them, so the clips and the blows are unchanged. 175 bones, within a horror's 256.
+- **One tentacle dresses every chain** (`tube_dress.py`): straightened on its own line, its curl cut, laid along each chain at the
+  chain's girth, twisted and mirrored so no two show the same folds, its mouth carried whole (stretched with the tube it was a long
+  blade). The coded tubes are gone.
+- **The legs fit the trousers, under the skirts.** The Tripo leg's fur is set per height and angle 6 mm outside the trousers, and
+  kept 1.2 cm within the skirts and the under-skin as they hang in his second phase (half the skirt's points lay up to 6 cm inside
+  the fur before). Under the coat at his seat a little trouser stays outside the fur (the coat covers it). The trousers are drawn
+  in 4 cm in his second phase (`bare`), so none of them shows through the fur; in his first phase the legs are drawn to their bones'
+  lines within the trousers (`legs`).
+- **The shag thinned, the feet made smaller.** Whole, the Tripo fur stood about 10 cm proud of the trousers and the feelers hanging
+  before his knees lay in it: 60% of it is kept about its inner face (`THICK`), still a heavy pelt. The source foot, scaled to cover
+  the boot, was about a metre long and met its fellow between him; the author: "you're right on the feet, they're too big and look
+  silly". It is now set at his ankle at `FOOT` (about 52 by 44 cm), and in his second phase the boot is drawn into his ankle, to
+  nothing (`bare`), so the smaller saurian foot stands alone.
+- **The chest was seen through** (the author's question, with the first phase sheet). The under-skin under the flung coat had faced
+  inward since Phase 11b (all 280 of its triangles), so from before him the game drew its far side only and his chest showed what lay
+  behind it. It faces out now, as do the hip eyes' lashes (they faced in too). The feelers touching one another in that sheet stay as
+  the author judged them: "it can't be noticed anyway" (the soft parts' 4 cm is the rule of 2026-12-12).
+- **His change of phase staged, smooth but visceral** (the author: "make sure the transition between phases is looking smooth but
+  visceral"). His one put-away morph is three (`stowed` the feelers, `legs`, `eyes`), each let go on its own eased beat: the coat
+  bursts over frames 34 to 40 as he roars, the legs swell from 36, past their size at 49 and settle by 57, as he sags onto them (the
+  hips 9 cm down at 47, the knees buckling over planted feet) and rises taller (54); the trousers and boots go under the fur from 38 to
+  52; the feelers gush out of his belly from 40 to 52, hang whole for a beat and only then lash out, writhing hard and slowing; the hip
+  eyes open last (52 to 64), bulging out of the hips and settling. A shudder layer builds through his spine and head from frame 22
+  to the burst and dies away by 78. The holds before each beat are keyed `linear`: the default Catmull-Rom carried the morphs past 1.
+- **The standard for every boss** (the author: "Ensure this standard applies to both past and future boss phase transitions.
+  Additionally, specialized sound design should accompany these phases to enhance the atmosphere. Lore-appropriate blood and gore are
+  permitted and encouraged."). Written in docs/CREATURE_MODELS.md §8 and docs/PHASE_CHANGES.md, which lists the 30 bosses built
+  before it. Simplest order that keeps "one then push": Wilbur's now; each of the rework list's bosses as it is reworked; the rest
+  after, a few at a time, each read again from its tale.
+- **Heard and bled from the clip's own frames.** A clip's `snd_<name>` marker plays its creature's sound (`data/creatureFoley.ts`,
+  placed from the body, `render/audio/creatureFoley.ts`); `gore_<bone>` gushes and spatters its blood (`data/gore.ts`) from that bone,
+  out from the body and ahead (`render/models/modelMarks.ts`). An act's markers were never heard (its `cry` included): the player
+  now passes them on its own frames. Wilbur's: the coat straining (24), bursting (36), the feelers spilling (42), the legs cracking
+  (42, 47), the eyes opening (55); his yellow ichor out of his belly as the feelers tear out (41) and out of each thigh as the legs
+  split the trousers (44, 45). The game's phase sting and its burst of light stay under them.
+- **His sounds made with ElevenLabs** (two takes of each of five, `eleven_text_to_sound_v3`, on the author's account), as
+  docs/BOSS_WEIGHT.md planned for what no free recording gives; trimmed, faded, peaked at -1.5 dBFS and written mono at 96 kbps as
+  the others; credited with their prompts in `public/audio/CREDITS.md`. `tests/samples.test.ts` now admits a sound made with
+  ElevenLabs sound effects beside CC0 and Suno, if its row gives its prompt and day. The sounds' budget is 12 MB (11 before: these
+  took it 120 KB over, and the other bosses' changes will add more).
+- **The chains kept apart** (`CHAIN_APART`, chainapart.py, as the Dunwich Horror's trunks): twenty tentacles bundled at his belly
+  and hung before his furred knees pressed each other and the fur up to 5.6 cm in the first build. What overlaps at rest is
+  allowed (the bundle's roots); a pose that drives a chain deeper is pushed clear. The lesser hang 18 cm further forward and
+  their roots' ring is wider (23 by 15 cm, was 19 by 12). The leg capsules are the fur's inner tenth (the thigh 0.17 to 0.18 m,
+  the shin 0.16 to 0.11; were 0.15 to 0.12 and 0.11 to 0.085): within the skirts where they hang over it.
+- **The leg remeshed on voxels first.** Tripo made its fur as thin blades; lightened, they folded on themselves (490 of 4,500 edges),
+  and the page cut them into 600 charts a leg, which every lighter level kept whole: the farthest kept 373 triangles of his body
+  and 2,200 of his legs. Remeshed on 1 cm voxels and softened, a leg is 7 to 9 charts and the levels share as they should.
+- **A piece is told by its connected part, not its nearest point.** The pieces join the body before the collapse; a point of a
+  level takes its piece's weights and morphs. The fur lies a centimetre within the skirts and a feeler's root goes through the
+  buttoned coat, so the nearest point would give a skirt the thigh's weights or a coat's point the feeler's. build.py gives a
+  skeleton that asks (`MESHED`) the mesh's faces with its points (`_weigh`), and morphs.py a module that asks (`MORPH_FACES`) the
+  level's triangles; every other creature is built as before.
+- **20,000 / 9,000 / 4,000 triangles** (was 14,000 / 6,800 / 3,000): the most a horror may have, for the score of feelers, the legs
+  and the trunk.
+- **The hip eyes in 3D**, at 40 degrees from his front (38 before: clear of the skirts' flaps, thrown back past 52), on the hips.

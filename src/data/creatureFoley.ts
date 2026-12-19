@@ -1,0 +1,28 @@
+/**
+ * The sounds a creature's clips mark as their own (2026-12-19, asked for: a boss's change of phase "smooth but visceral", and "specialized
+ * sound design should accompany these phases"; docs/CREATURE_MODELS.md §8, docs/BOSS_WEIGHT.md "How they are heard"). A clip's marker
+ * `snd_<name>` (render/models/modelMarks.ts) plays `CLIP_SOUNDS[creature][name]`: a recorded set (data/samples.ts), heard from the body,
+ * placed and walled as every placed sound is, `range` metres at most. Every marker a model's clips carry has its sound here
+ * (tests/creatureFoley.test.ts). Data only.
+ */
+
+import type { SampleSetId } from './samples';
+
+export interface ClipSound {
+  set: SampleSetId;
+  gain: number; // over the set's own level
+  range: number; // metres it is heard to
+}
+
+const near = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 28 }); // a body's own sound: a man's, close
+const far = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 48 }); // its change of phase: over the arena
+
+export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSound>>>> = {
+  wilbur_whateley: { // (rework 1, his `phase`: the coat strained and burst, the feelers gushing out of his belly, the saurian legs cracking as they swell, the hip eyes opening)
+    strain: near('coatStrain'),
+    burst: far('coatBurst'),
+    spill: far('tentacleSpill'),
+    crack: far('boneSwell'),
+    eyes: near('eyelidPeel'),
+  },
+};

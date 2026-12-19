@@ -1,10 +1,13 @@
 """
 What lies under Wilbur Whateley's buttoned coat ("The Dunwich Horror", the library: "from the abdomen a score of long greenish-grey
-tentacles with red sucking mouths protruded limply"; "in lieu of a tail there depended a kind of trunk or feeler with purple annular
-markings, and with many evidences of being an undeveloped mouth or throat"). Tripo made him clothed; these are made here and hung from
-his hips on chains of their own: ten feelers `feeler0`..`feeler9` of six bones (ten standing for the tale's score within 128 bones: the
-sheet), rooted in two rows across his belly, and the trunk `trunk` of seven bones from the base of his spine. In his first phase they are
-put away under the coat (the `stowed` morph, his module's); they come out in `phase` and are free in his second.
+tentacles with red sucking mouths protruded limply. Their arrangement was odd, and seemed to follow the symmetries of some cosmic
+geometry unknown to earth"; "in lieu of a tail there depended a kind of trunk or feeler with purple annular markings, and with many
+evidences of being an undeveloped mouth or throat"). Tripo made him clothed; these are hung from his hips on chains of their own: ten
+feelers `feeler0`..`feeler9` of six bones rooted in two rows across his belly, the ones that strike; ten lesser `lesser0`..`lesser9`
+(2026-12-19, rework 1: the tale's score made whole, now a horror may have 256 bones) ringed about them, shorter and hung closer in, each
+led by the striker nearest it (`LEAD`: it follows its reach and its writhing, on its own beat, so no clip names them); and the trunk
+`trunk` of seven bones from the base of his spine. In his first phase they are put away under the coat (the `stowed` morph, his
+module's); they come out in `phase` and are free in his second. Each is dressed in the Tripo tentacle (wilbur_whateley_tentacles).
 
 How a chain is posed (`pose`, after the kit's solver), as the Gorgon's ropes are (medusa_gorgon_hair.py, whose way this follows): each
 frame its joints are laid along a line and each bone turned to point from its joint to the next and lengthened to reach it (a bone's own
@@ -15,9 +18,6 @@ offset: drawn out to near twice its length in a lash). The line is:
             `tail`) and `rope_<name>` (its end moved, the rest of it after it, more toward the end);
   reach     `reach_<name>` (x, y, z, bx, by, bz, w): a curve from its root to a point in his own frame, bowed by (bx, by, bz) at its
             middle, `w` of the way from the hang; and `wave_<name>` (amount, phase, waves): a writhing across it.
-
-The mesh (`pieces`): each a tube of rings, each ring on the bone it lies along or shared by the two that meet at it, tapering to a blunt
-end: a feeler's sucking mouth (its paint), the trunk's swollen, lipped end ("an undeveloped mouth or throat").
 """
 
 from __future__ import annotations
@@ -52,12 +52,40 @@ def _feeler_line(k):
             (fan * 1.05 + 0.025 * sin(k), 0.2 + 0.03 * (k % 2), z + 1.02 * long),
             (fan * 1.1 + 0.03 * sin(2 * k), 0.42 + 0.05 * ((k * 5) % 3), z + 1.3 * long))
 
-ROPES = {f'feeler{k}': (6, 0.042, 0.016, 0.022, _feeler_line(k)) for k in range(FEELERS)}  # name: (bones, radius at root, at end, the mouth's, line)
-ROPES['trunk'] = (7, 0.062, 0.034, 0.05, ((0.0, 1.27, -0.66), (0.0, 1.05, -0.82), (0.0, 0.72, -0.9), (0.02, 0.4, -0.9), (0.04, 0.2, -0.85)))
-NAMES = list(ROPES)
+LESSER = 10
+_RING = (0.0, 1.40, 0.23, 0.15)  # the lesser roots' ring about the strikers' two rows: its middle across and up, its half breadth and height
+_LESS_FAN = (0.08, 0.32, 0.4, 0.24, 0.16)  # where each of a side's lesser hangs across him, from the ring's top round to its foot:
+# between the strikers' (_FAN_X), so no two hang in one plane
+
+
+def _ring(k):
+    """The k-th lesser root: round the ring from its top, the right side's first (his left +x), at 18 degrees and every 36 after."""
+    a = np.radians(18.0 + 36.0 * k)
+    cx, cy, ax, ay = _RING
+    return cx + ax * sin(a), cy + ay * cos(a)
+
+
+def _lesser_line(k):
+    x, y = _ring(k)
+    z = -0.33 + 0.36 * np.sqrt(max(0.0, 1.0 - (x / 0.5) ** 2))  # (a little within the strikers' roots)
+    side = 1.0 if x >= 0.0 else -1.0
+    fan = side * _LESS_FAN[k % 5]
+    # ("protruded limply"): shorter than the strikers, about 1.3 m, hung within them before his knees (clear of their fur), the end
+    # turned up a little
+    return ((x, y, z), (x + (fan - x) * 0.5, y - 0.22, z + 0.22), (fan, y - 0.55, z + 0.42), (fan * 1.04, y - 0.85, z + 0.52),
+            (fan * 1.06, y - 1.0, z + 0.64), (fan * 1.08, y - 0.98, z + 0.78))
+
+
+ROPES = {f'feeler{k}': (6, 0.055, 0.022, 0.04, _feeler_line(k)) for k in range(FEELERS)}  # name: (bones, radius at root, at end, the mouth's, line)
+ROPES['trunk'] = (7, 0.085, 0.046, 0.08, ((0.0, 1.27, -0.66), (0.0, 1.05, -0.82), (0.0, 0.72, -0.9), (0.02, 0.4, -0.9), (0.04, 0.2, -0.85)))
+for _k in range(LESSER):
+    ROPES[f'lesser{_k}'] = (6, 0.042, 0.017, 0.032, _lesser_line(_k))
+NAMES = [f'feeler{k}' for k in range(FEELERS)] + ['trunk']  # (what the clips name: the strikers and the trunk)
 FEELS = NAMES[:FEELERS]
 TRUNK = 'trunk'
-SIDES = {'feeler': 5, 'trunk': 6}
+LESS = [f'lesser{k}' for k in range(LESSER)]
+EVERY = NAMES + LESS  # (what is made, posed and put away: every chain)
+LEAD = {n: min(FEELS, key=lambda f: abs(_FAN_X[int(f[6:])] - _lesser_line(int(n[6:]))[2][0])) for n in LESS}  # each lesser's striker
 
 
 def _resample(points, n):
@@ -77,7 +105,7 @@ def bones(name):
     return [f'{name}{k}' for k in range(1, ROPES[name][0] + 1)]
 
 
-ALL = [b for r in NAMES for b in bones(r)]
+ALL = [b for r in EVERY for b in bones(r)]
 
 
 def length(name):
@@ -86,7 +114,7 @@ def length(name):
 
 def add(sk):
     """The chains' bones, each hanging from the one above it, the first from the hips."""
-    for r in NAMES:
+    for r in EVERY:
         j = joints(r)
         parent = 'hips'
         for k, b in enumerate(bones(r)):
@@ -221,13 +249,16 @@ def pose(sk, ch, rot, pos):
     h = sk.index('hips')
     hq, hp = wq[h], wp[h]
     turn = _yaw(hq)
-    for name in NAMES:
+    roots = {}
+    for name in EVERY:
         rest = joints(name)
         root = hp + qrot(hq, rest[0] - sk.head[h])
-        at = hang(name, root, turn, ch)
+        roots[name] = root
+        own = _Led(ch, name, roots[LEAD[name]], root) if name in LEAD else ch
+        at = hang(name, root, turn, own)
         hung = at
         swing = np.array([0.0, 0.0, 0.0, 1.0])
-        line, w = reach(name, root, ch)
+        line, w = reach(name, root, own)
         if line is not None:
             at, swing = blended(at, line, min(w, 1.0))
         parent_q = hq
@@ -251,6 +282,34 @@ def pose(sk, ch, rot, pos):
     return rot, pos
 
 
+class _Led:
+    """The channels a lesser feeler is posed by: its striker's (`LEAD`), its reach sent as far again of its own length from its own
+    root, turned a little to its own side and less bowed, a little less of the way; its writhing larger and on a beat of its own; its
+    hang's end moved less. Every other channel is the clip's."""
+
+    def __init__(self, ch, name, lead_root, root):
+        self._ch, self._name, self._lead = ch, name, LEAD[name]
+        self._lead_root, self._root = lead_root, root
+
+    def v(self, key, default=None):
+        ch, n, f = self._ch, self._name, self._lead
+        if key == 'reach_' + n:
+            r = np.asarray(ch.v('reach_' + f, (0.0,) * 7), float)
+            if len(r) < 7 or r[6] <= 0.0:
+                return np.zeros(7)
+            way = (r[:3] - self._lead_root) * (length(n) / length(f)) * 0.92
+            side = 1.0 if joints(n)[0][0] >= 0.0 else -1.0
+            a = np.radians(9.0 * side)
+            way = np.array([way[0] * cos(a) + way[2] * sin(a), way[1], -way[0] * sin(a) + way[2] * cos(a)])
+            return np.array([*(self._root + way), *(r[3:6] * 0.8), r[6] * 0.9])
+        if key == 'wave_' + n:
+            w = np.asarray(ch.v('wave_' + f, (0.0, 0.0, 0.0)), float)
+            return np.array([w[0] * 1.3, w[1] + 1.9 + 0.7 * int(n[6:]), w[2] * 1.15])
+        if key == 'rope_' + n:
+            return np.asarray(ch.v('rope_' + f, (0.0, 0.0, 0.0)), float) * 0.7
+        return ch.v(key, default)
+
+
 def root_at(sk, rot, pos, name):
     """Where chain `name`'s root is in a pose."""
     wq, wp = sk.world(rot, pos)
@@ -258,100 +317,20 @@ def root_at(sk, rot, pos, name):
     return wp[h] + qrot(wq[h], joints(name)[0] - sk.head[h])
 
 
-# --- the mesh ---
-
-def _kind(name):
-    return 'trunk' if name == TRUNK else 'feeler'
-
+# --- the girth (the mesh: wilbur_whateley_tentacles) ---
 
 def radius(name, t):
-    """The chain's girth `t` of the way down: tapering, the end swollen a little (a feeler's mouth; the trunk's lipped throat)."""
-    _, r0, r1, mouth, _ = ROPES[name]
-    r = r0 + (r1 - r0) * t
-    swell = np.sin(np.clip((t - 0.88) / 0.12, 0.0, 1.0) * pi * 0.8)
-    return r + (mouth - r) * swell
-
-
-def _rings(name):
-    n = ROPES[name][0]
-    out = []
-    for k in range(n):
-        out.append((k / n, k))
-        out.append(((k + 0.5) / n, k))
-    out.append((1.0, n - 1))
-    return out
-
-
-def piece(name):
-    """One chain's tube: points, triangles (outward), each point's bone or two bones; and `t`, each point's share of the way down (the paint's)."""
-    j = joints(name)
-    n = ROPES[name][0]
-    names = bones(name)
-    sides = SIDES[_kind(name)]
-    rings = _rings(name)
-    pts, owner, blend, along = [], [], [], []
-    total = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(j, axis=0), axis=1))])
-    for t, k in rings:
-        s = t * total[-1]
-        c = np.array([np.interp(s, total, j[:, a]) for a in range(3)])
-        d = j[min(k + 1, n)] - j[k]
-        d /= np.linalg.norm(d)
-        u = np.cross(d, [1.0, 0.0, 0.0])
-        if np.linalg.norm(u) < 0.2:
-            u = np.cross(d, [0.0, 0.0, 1.0])
-        u /= np.linalg.norm(u)
-        v = np.cross(d, u)
-        r = radius(name, t)
-        at_joint = abs(t * n - round(t * n)) < 1e-6 and 0 < round(t * n) < n
-        for a in range(sides):
-            ang = 2 * pi * a / sides
-            pts.append(c + r * (cos(ang) * u + sin(ang) * v))
-            along.append(t)
-            if t == 0.0:
-                owner.append(names[0])
-                blend.append((('hips', 0.5), (names[0], 0.5)))
-            elif at_joint:
-                owner.append(names[k])
-                blend.append(((names[k - 1], 0.5), (names[k], 0.5)))
-            else:
-                owner.append(names[k])
-                blend.append(((names[k], 1.0),))
-    tip = len(pts)
-    end = j[-1] + (j[-1] - j[-2]) / np.linalg.norm(j[-1] - j[-2]) * ROPES[name][3] * 0.3
-    pts.append(end)
-    along.append(1.0)
-    owner.append(names[-1])
-    blend.append(((names[-1], 1.0),))
-    tris = []
-    for q in range(len(rings) - 1):
-        a0, b0 = q * sides, (q + 1) * sides
-        for a in range(sides):
-            a1 = (a + 1) % sides
-            tris += [(a0 + a, b0 + a, b0 + a1), (a0 + a, b0 + a1, a0 + a1)]
-    last = (len(rings) - 1) * sides
-    for a in range(sides):
-        tris.append((last + a, tip, last + (a + 1) % sides))
-    pts, tris = np.array(pts), np.array(tris)
-    out = []
-    for t in tris:  # each face turned away from the chain's own line
-        c = pts[t].mean(0)
-        near = j[np.argmin(np.linalg.norm(j - c, axis=1))]
-        nrm = np.cross(pts[t[1]] - pts[t[0]], pts[t[2]] - pts[t[0]])
-        out.append(t if nrm @ (c - near) >= 0.0 else t[::-1])
-    return {'points': pts, 'tris': np.array(out), 'bones': owner, 'blend': [b if len(b) == 2 else () for b in blend], 't': np.array(along)}
-
-
-def pieces():
-    return [piece(r) for r in NAMES]
-
-
-TRIS = sum(len(piece(r)['tris']) for r in NAMES)
+    """The chain's girth `t` of the way down: thick where it leaves him, tapering, a little swollen a third of the way (a feeler's mouth,
+    the trunk's lipped throat, are the Tripo tentacle's own, at its end)."""
+    _, r0, r1, _, _ = ROPES[name]
+    t = np.clip(np.asarray(t, float), 0.0, 1.0)
+    return (r0 + (r1 - r0) * t ** 0.85) * (1.0 + 0.08 * np.exp(-((t - 0.3) / 0.12) ** 2))
 
 
 def capsules():
     """A capsule about each bone, its girth the chain's there: struck where they lie and where they strike."""
     out = []
-    for r in NAMES:
+    for r in EVERY:
         j = joints(r)
         n = ROPES[r][0]
         for k, b in enumerate(bones(r)):
@@ -363,7 +342,7 @@ def stowed(p, n, bone_names, w):
     """The `stowed` morph: every point of a feeler or the trunk drawn into the body, to a point 12 cm in from its root (where the coat
     hides it, and with nothing to show through: each tube collapsed to one point, its triangles to nothing)."""
     out = np.zeros_like(p)
-    for name in NAMES:
+    for name in EVERY:
         mine = (np.isin(bone_names, bones(name)) & (np.asarray(w) > 0.0)).any(1)
         if not mine.any():
             continue

@@ -35,6 +35,7 @@ export const rules: readonly PruneRule[] = [
   ...tier('src/data/entities/allies.ts', 'ALLIES'),
   byEntity('src/data/bestiaryNotes.ts', 'FIELD_NOTES'),
   byEntity('src/data/creatureSounds.ts', 'CREATURE_SOUNDS'),
+  byEntity('src/data/creatureFoley.ts', 'CLIP_SOUNDS'), // (2026-12-19: a creature's own marked sounds, a boss's change of phase)
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_EYES'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_BODY'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_GROUND'),
