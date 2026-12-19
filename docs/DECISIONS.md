@@ -3544,3 +3544,7 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   clips: 8.9 s on one core, 3.6 s on the four with a build beside it. Sculta (github.com/wrong-nebula/sculta, GPL-3.0) was looked at and
   not taken: it decimates and unwraps, which are minutes of a build, and does none of the slow part (solving the clips, the self-hit pass
   over the skinned body, the paint).
+- (The same day) The first build on the cores stalled for two hours: Wilbur's four workers outgrew 15 GB, two were killed, and
+  `Pool.map` waits for ever on a clip whose worker is gone. `solvepool.solve` now takes no more workers than the free memory holds
+  (`WORKER_GB` 3) and, on a lost worker, solves the clips it did not give back in the build's own process (checked with a worker
+  killed mid-clip: the same arrays).
