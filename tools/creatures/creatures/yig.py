@@ -36,6 +36,9 @@ SKINS = ['base']
 VIEW = (7.4, (0.0, 2.3, -0.4))
 DENSITY = {'head': 1.4, 'jaw': 1.3, 'nape': 1.1}
 EXTRA_TRIS = 200  # the tongue
+SHIFT = (0.0, 0.0, 0.55)  # the whole of him written 0.55 m forward on his capsule (build.py): built about a trunk 0.42 m behind its middle,
+# nothing of him at a blade's height came within a light blow's reach from his front (docs/CREATURE_MODELS.md §8, 2026-12-19); so moved,
+# the coil's turn lies about the middle and the trunk 1.4 m from one who stands against him. His blows aim where the game wounds less it
 ACROSS_SEAMS = (2,)  # the far level collapsed as a bare mesh (mesh_close.py): kept to the page's seams, the wings' many charts
 # held most of its budget and the coil went down to 6 triangles, where across them it keeps about 290
 

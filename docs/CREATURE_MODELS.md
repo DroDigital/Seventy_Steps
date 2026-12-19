@@ -3,6 +3,8 @@
 A programme, begun 2026-11-29: every adversary becomes a 3D model, the seven allies last. This file holds the standing
 Brief (the author's words, unchanged), then what each phase adds under it: the formats, the measures, the treatments
 table, each creature's sheet, the proof. The pipeline is `tools/creatures/`; the game's side is `src/render/models/`.
+When the programme is done, the rebalance follows it (docs/REBALANCE.md, the author's brief of 2026-12-19); until then a
+model's fight is held to today's bands, by the §8 rule.
 
 Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
 [Measures](#measures-the-world-and-the-investigator) · [Machinery](#the-machinery-phase-1) ·
@@ -515,6 +517,14 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   (`data/hurt/policy.ts`), or it is left out of band, said in `docs/DECISIONS.md` and in the phase's summary for the author's
   balance pass. A clip is changed only because it looks or moves wrong, never because of a balance number; a motion bent to a band
   before this rule may be put back as it looked best, with the fight then rebalanced in numbers.
+  **But a body must be reachable** (2026-12-19, the author: "if an animation or model requires refitting to ensure the boss is
+  attackable or reachable, it must be refitted; otherwise, the boss cannot be defeated"). Out of a blow, a body must meet the cane's
+  light blow from where its capsule lets the investigator stand ahead of it, standing and walking, with 0.1 m to spare
+  (`tests/hurtShapes.test.ts`; a colossus, stood among its legs, `systems/stance.ts`, is not judged from its capsule). A model built
+  off its capsule's middle is moved onto it with its module's `SHIFT` (the whole body, bones, anchors and capsules, as `build.py`
+  writes it; its blows' aims and `check.py`'s strike and release checks take the shift), and a clip that carries the body out of
+  reach is refitted until it is in reach: this is the one balance reason a model or a clip is changed. Its look is kept as near as
+  the refit allows, and the fight is then judged by its band like any other.
 
 ### §9 BOSS ATTACKS: REVIEWED AGAINST THE BODY, THEN RECALIBRATED
 Today each horror has one painted attack action that plays for every blow, so the picture never had to say which part

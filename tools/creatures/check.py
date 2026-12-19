@@ -152,6 +152,7 @@ def main():
                     hit = move['hit']
                     worst, span = -9.0, hit['window'][1] - hit['window'][0]
                     lead = np.array([getattr(mod, 'MEMBERS', {}).get('lead', [0.0, 0.0])[0], 0.0, getattr(mod, 'MEMBERS', {}).get('lead', [0.0, 0.0])[1]])  # a swarm's first to bite, from its place
+                    lead = lead + np.asarray(getattr(mod, 'SHIFT', (0.0, 0.0, 0.0)), float)  # (a body written moved on its capsule: build.py SHIFT)
                     for f in range(hit['window'][0], hit['window'][1] + 1):
                         wq, wp = sk.world({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)})
                         arc = np.radians(hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * (f - hit['window'][0]) / span)
@@ -193,7 +194,7 @@ def main():
         v = move['volley']
         leaves = (np.add(v.get('at', [0.0, 0.0, 0.0]), v.get('reach', [0.0, 0.0, 0.0])) if 'at' in v or 'reach' in v  # (its own place on the body: 2026-12-14)
                   else [0.0, game.get('aim') or game['height'] * 0.6, game['radius'] + 0.3])
-        off = wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) - leaves
+        off = wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) + np.asarray(getattr(mod, 'SHIFT', (0.0, 0.0, 0.0)), float) - leaves  # (build.py SHIFT)
         gap = float(np.linalg.norm(off))
         say(clip.markers.get('loose') == [f] and gap <= 0.15, f'{name}: its {anchor} is {gap * 100:.0f} cm from where the bolt leaves on frame {f} (15 cm allowed; off by {np.round(off, 2).tolist()}), and the clip marks it')
     if game:

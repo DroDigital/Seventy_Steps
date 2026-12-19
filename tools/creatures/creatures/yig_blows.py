@@ -13,7 +13,7 @@ Invented to fit.
 
 from __future__ import annotations
 
-from math import cos, radians, sin
+from math import atan2, cos, degrees, radians, sin
 
 import numpy as np
 
@@ -55,7 +55,7 @@ def _strike(c, mod, sk, r, name, anchor, aim, jaw, claw, extra=None, clear=1.0):
     h0, h1 = hit['window']
     x = None
     for f in range(h0, h1 + 1):
-        keys, x = reach(mod, sk, r, anchor, centre(hit, f), aim, jaw, claw, x0=x, clear=clear, extra=extra)
+        keys, x = reach(mod, sk, r, anchor, centre(hit, f) - np.asarray(mod.SHIFT), aim, jaw, claw, x0=x, clear=clear, extra=extra)  # (in his own frame: yig.SHIFT)
         c.key(f, ease='in' if f == h0 else 'linear', **keys)
     return keys
 
@@ -102,7 +102,7 @@ def yig_venom(sk, mod):
     f, at = m['frames'], m['volley']['frame']
     r = rest(mod)
     c = Clip('yig_venom', f, base=mod.base(sk))
-    leaves = np.array([0.0, GAME['aim'], GAME['radius'] + 0.3])  # (where the game looses the bolt: check.py)
+    leaves = np.array([0.0, GAME['aim'], GAME['radius'] + 0.3]) - np.asarray(mod.SHIFT)  # (where the game looses the bolt, in his own frame: check.py, yig.SHIFT)
     c.key(0, **r)
     c.key(at - 14, ease='smooth', **bend(r, -6.0, 10.0, -16.0, aim=-18.0, jaw=8.0))  # reared, the lip lifting
     c.key(at - 5, ease='smooth', **bend(r, -8.0, 14.0, -20.0, aim=-20.0, jaw=16.0))
@@ -118,10 +118,12 @@ def _sweep(c, mod, sk, r, name, yaw_of, after=0):
     """The sweep of a coils blow: on each frame of its window the outer turn laid toward the hit sphere's bearing, as the coil turns
     `yaw_of(f)` under him; and `after` frames past it."""
     hit = MOVES[name]['hit']
-    (h0, h1), (a0, a1) = hit['window'], hit['arc']
+    h0, h1 = hit['window']
     keys = None
+    at = np.asarray(mod.COIL[WHIP_FROM], float)
     for f in range(h0, h1 + 1 + after):
-        bearing = a0 + (a1 - a0) * (f - h0) / max(1, h1 - h0)
+        to = centre(hit, min(f, h1)) - np.asarray(mod.SHIFT) - at  # (the hit sphere in his own frame, yig.SHIFT, from where the tail leaves the coil)
+        bearing = degrees(atan2(-to[0], to[2]))
         keys = _yaw(_whip(mod, sk, dict(r, **opened_trunk(r)), bearing + yaw_of(f)), yaw_of(f))
         c.key(f, ease='linear', **keys)
     return keys

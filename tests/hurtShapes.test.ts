@@ -16,18 +16,20 @@ import { CAPSULE_MODELS, CAPSULE_PLANS, MEAN_CLIPS, PICTURE_CLIPS } from '../src
 import { assetOwner, OWN_ASSET } from '../src/data/modelAssets';
 import { clipBase } from '../src/data/modelStages';
 import { capsulesAt, farBones, HURT_BAKE, hurtFrame, JOINED } from '../src/data/hurt/shape';
-import { COMBAT } from '../src/data/tuning';
+import { PLAYER_MOVES } from '../src/data/moves';
+import { COMBAT, PLAYER } from '../src/data/tuning';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { clipFrame } from '../src/render/models/modelPlayer';
 import { morphNames } from '../src/render/models/modelMorphs';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, type Pose } from '../src/render/models/modelPose';
 import { startMove } from '../src/systems/actions';
-import { capsuleGap2 } from '../src/systems/combat';
+import { aimAt, capsuleGap2 } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
 import { spawnCreature } from '../src/systems/creatures';
 import { createGame } from '../src/systems/game';
 import { zoneGap } from '../src/systems/hurt';
-import { hurtPose, hurtShape, partsGapXZ, partsNow, shapeOf } from '../src/systems/hurtParts';
+import { hurtPose, hurtShape, partsGap, partsGapXZ, partsNow, shapeOf } from '../src/systems/hurtParts';
+import { hasStance } from '../src/systems/stance';
 
 const MODELS = fileURLToPath(new URL('../public/creatures/models/', import.meta.url));
 const files = readdirSync(MODELS).filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4)).sort();
@@ -325,6 +327,26 @@ describe('a blade meets a foe only where its body is', () => {
       const parts = partsNow(g, e)!;
       const foot = { x: parts.caps[parts.n * 7 - 7], y: tr.pos.y, z: parts.caps[parts.n * 7 - 5] };
       expect(partsGapXZ(g, e, foot, 2), id).toBe(0);
+    }
+  });
+
+  it('a body is struck by the cane from where its capsule lets the investigator stand: ahead of it, standing or walking, with a tenth of a metre to spare (2026-12-19: Yig, built 0.55 m behind his capsule\'s middle, could not be)', () => {
+    // (docs/CREATURE_MODELS.md §8: a model or a clip that leaves its body out of the blade's reach is refitted, `SHIFT` in tools/creatures/build.py;
+    // a colossus is stood among its legs, stance.ts, and is not judged from its capsule. Its flanks are not judged here: the body push is round)
+    const hit = PLAYER_MOVES.light1.hit!;
+    for (const id of shaped) {
+      const { g, e } = held(id, null);
+      if (hasStance(g, e)) continue;
+      const [tr, b] = [g.ecs.c.transform.get(e)!, g.ecs.c.body.get(e)!];
+      const [sin, cos, stand] = [Math.sin(tr.yaw), Math.cos(tr.yaw), b.radius + PLAYER.radius];
+      for (const walking of [false, true]) {
+        tr.prev = walking ? { x: tr.pos.x - sin * 0.02, y: tr.pos.y, z: tr.pos.z - cos * 0.02 } : { ...tr.pos }; // (out of a move its walk's mean pose, hurtParts.ts)
+        const me = { x: tr.pos.x + sin * stand, y: tr.pos.y, z: tr.pos.z + cos * stand };
+        const root = { x: me.x, y: me.y + hit.height, z: me.z };
+        const tip = { x: me.x - sin * hit.reach, y: root.y, z: me.z - cos * hit.reach };
+        const gap = partsGap(g, e, aimAt(g, e, me.y, root), aimAt(g, e, me.y, tip))!;
+        expect(gap - hit.radius, `${id} ${walking ? 'walking' : 'standing'}: the cane's light blow falls ${(gap - hit.radius).toFixed(2)} m short`).toBeLessThanOrEqual(-0.1);
+      }
     }
   });
 

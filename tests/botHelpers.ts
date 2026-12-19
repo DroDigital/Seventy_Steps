@@ -39,6 +39,7 @@ export interface BotStyle {
   reinforced?: number; // levels of star-stones set into the sword-cane
   skill?: number; // 0..1: the share of telegraphed blows it rolls away from, as they are about to land (0: it only rolls now and again)
   floor?: boolean; // stops at the last health point as well as at death, for survival-timer balance runs
+  lamps?: boolean; // in a fight that takes harm only in a lamp's light it walks to a lamp, as the fight's tell bids a person (`lampCover`; else only `smart` with `resources` does)
   smart?: boolean; // it keeps behind a monolith from a gaze that turns flesh to stone, cuts down the spawning roots before the horror, and a servant or a phantom at its elbow
   mind?: boolean; // it keeps its mind as a person is told to (the HUD's call, ui/mindHud.ts: Fractured, a dose left): it drinks Laudanum, which the bot never did, and so was left Unmoored by round 58's harder mind, taking more and striking less for the rest of a fight
   start?: number; // metres from the boss it begins (7)
@@ -202,7 +203,7 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
     f.moveY = reach > 2.1 ? 1 : reach < 1.2 ? -0.5 : 0;
     f.moveX = Math.sin(frame / 90) * 0.5;
     const shipPos = style.smart && !c.fight.get(boss)?.sig.sailing ? c.transform.get(propsOf('ship')[0] ?? -1)?.pos : undefined; // the Alert has come: to her helm
-    const targetCover = hiding ? coverFrom(g, boss, propsOf('monolith'), from.pos) : shipPos ? { x: shipPos.x, z: shipPos.z } : style.resources && style.smart ? lampCover(g, boss) : null;
+    const targetCover = hiding ? coverFrom(g, boss, propsOf('monolith'), from.pos) : shipPos ? { x: shipPos.x, z: shipPos.z } : (style.resources && style.smart) || style.lamps ? lampCover(g, boss) : null;
     const cover = style.resources && targetCover ? aroundBoss(g, boss, targetCover) : targetCover;
     if (cover) {
       const [dx, dz] = [cover.x - from.pos.x, cover.z - from.pos.z];

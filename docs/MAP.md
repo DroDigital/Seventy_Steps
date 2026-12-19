@@ -347,3 +347,11 @@ New work adds its line here, not to CLAUDE.md.
   trunk takes them), `serpent_man.py` the three-link neck and `serpent_man_tongue.py` (the forked tongue on its own bone, slid by a
   `pos` track); `gyaa_yothn_body.py` `_pad` (each hoof drawn round into a pad), `gyaa_yothn_fall.py` `_rolled` (the legs carried
   round with the trunk as it rolls); `beast_in_the_cave_clips.py` `_scramble`/`_palm` (the run on palms and soles).
+- 2026-12-19, a body brought within reach (docs/CREATURE_MODELS.md §8): `tools/creatures/build.py` a module's `SHIFT` (the whole body,
+  mesh, bones, anchors and capsules, moved on its capsule as it is written; paint, morphs and the self-hit pass read it unshifted),
+  `check.py`'s strike and release checks take it; `yig.py` `SHIFT`, `yig_blows.py` the aims and the tail's sweep aimed at its sphere;
+  `tests/hurtShapes.test.ts` every shaped body that is not a colossus met by the cane's light blow from ahead.
+- 2026-12-19, the rebalance planned (`docs/REBALANCE.md`: the soulslikes' balancing researched, the phase after the model programme,
+  its personas and bands); `tests/botHelpers.ts` `lamps` (the boss bot walks to a lamp in a fight hurt only by lamplight).
+- 2026-12-19, the weight of the great bodies (`docs/BOSS_WEIGHT.md`): `tools/creatures/weight.mjs` (each blow's delivery and windup by
+  dynamic similarity, against a man's).

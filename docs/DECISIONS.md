@@ -3329,13 +3329,30 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   §8, for every model to come and those made before it). A clip that reads well stays when it moves a fight out of its band; the
   fight is mended by its numbers or the struck volume's policy, or left out of band and said. Looked for in the models made before
   it: none on record was bent to a band (the Dunwich Horror's stoop was held by its self-hit gate, not by balance).
-- **Yig's fight is left out of its band** (by that rule; for the author's balance pass). Struck where his model's parts stand
-  (data/hurt/shapes/yig.ts), the balance bot deals 3,000 to 3,400 of his 4,300 in 600 s and pays 5.8 lives (struck as his old
-  capsule: 82 s, 0.42 lives). Not the slither alone: standing, his trunk rises 0.42 m behind his capsule's middle and only the coil's
-  low front edge comes toward a blade, 0.96 m past where his 1.5 m capsule lets one stand (Tsathoggua's worst side: 1.10 m, and his
-  front meets the blade), so the bot's blows passed wide on 402 of the 404 frames they were tried in his idle; unwound, his front is 1.69 m off. A
-  carry of the whole body a metre forward as he goes (the trunk leading over the capsule's front) was tried and taken out again: the
-  bot still did not finish, and it changed the look only for the band. Ways to mend it in numbers, for the author: his capsule's
-  radius brought to his body's (1.5 to about 1.0 m, `sprite.body` in data/entities/greatOldOnes.ts), or his body kept to the
-  capsule as before (`CAPSULE_MODELS` in data/hurt/policy.ts). docs/BALANCE.md is not written again.
+- **Yig refitted to be reachable** (the author, 2026-12-19: a model that cannot be struck is refitted, as it otherwise cannot be beaten;
+  the §8 rule now says so). Struck where his parts stood, the balance bot dealt 3,000 to 3,400 of his 4,300 in 600 s and paid 5.8
+  lives: his trunk rose 0.42 m behind his capsule's middle, and only the coil's low front edge came toward a blade (402 of 404 idle
+  frames passed wide; unwound, his front was 1.69 m off). A carry of the whole body a metre forward as he goes was tried first and
+  taken out: it did not bring him in reach and changed his look. The refit: his module's `SHIFT = (0, 0, 0.55)`, the whole model
+  (mesh, bones, anchors, capsules) moved forward on his capsule as `build.py` writes it, his look and clips as they were. His strike's
+  and venom's aims take the shift, and the tail's sweep is now aimed at its blow's sphere frame by frame (it had passed 23 and 30 cm
+  wide of it, unnoticed while the body stood behind). His nearest part is now 0.86 m inside where his capsule lets one stand, and
+  the cane meets him 0.45 m deep, standing and walking. The bot: 109, 270 and 119 s from 7, 10 and 13 m, falling every time.
+  `tests/hurtShapes.test.ts` now holds every shaped body that is not a colossus to the cane's reach from ahead (0.1 m to spare): the
+  old Yig fell 0.08 m short. Looked for at the flanks of the others: the Horror at Martin's Beach, long and narrow inside its round
+  1.75 m capsule, is out of reach by up to 0.15 m at its sides, and the shoggoth's great form by 0.11 m between its lobes at three
+  bearings out of twelve. Both are struck from ahead and behind and keep their bands, so they are not refitted here: a flank needs a
+  body push that is not round (movement.ts), noted for the author.
 
+- **The Haunter's bot walks to a lamp** (2026-12-19; `tests/bossBot.test.ts`, `lamps` in `tests/botHelpers.ts`). Its audit had failed
+  since Phase 15a: not a fault of the fight, but a blind bot that struck it only when it chanced to stand in a lamp's light, so each
+  creature added to `PHANTOM_POOL` (the K'n-yan dweller, Y'm-bhi, Gyaa-yothn) drew the dice anew; from seed 77 it took 628 s against
+  its nine minutes (158 to 373 s from 78..84). The boss bot now walks to a lamp in a fight hurt only by lamplight, as the fight's tell
+  bids a person (`lampCover`, which the smart bot with resources already used): 11 to 21 s from seeds 77..84, and the Haunter is held
+  to the same four minutes as the rest. The balance bot is not changed (the Haunter stays out of its bounds, docs/BALANCE.md): played
+  as it asks, a 1,050-health fight falling in 20 s is far too easy, left for the rebalance phase (docs/REBALANCE.md).
+- **The rebalance is a phase of its own, after the models** (the author, 2026-12-19: harder, as Elden Ring's bosses are, yet
+  beatable; levels help but never replace the dodge). Planned in docs/REBALANCE.md, not begun: tuning each fight now would be undone
+  as each boss is modelled and recalibrated, and the measures it needs (a masher, a learner and an adept bot, bands at the standing and
+  at the cap) are best built once for all. Its levers go timing first (delays before a constant tell, feints, returns kept), then greed
+  answered (a reply to a third blow in a recovery, a strike into a drink), stance, then numbers.

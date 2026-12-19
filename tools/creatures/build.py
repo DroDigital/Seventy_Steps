@@ -206,13 +206,17 @@ def main():
         preview.sheet(l0['pos'], l0['tris'], l0['nrm'], size=360, tint=l0['ao'][:, None], span=span, centre=centre).save(a.sheet)
 
     blob = s7m.Blob()
-    lo = np.min([l['pos'].min(0) for l in lods], 0) - 0.002
-    hi = np.max([l['pos'].max(0) for l in lods], 0) + 0.002
+    shift = np.asarray(getattr(mod, 'SHIFT', (0.0, 0.0, 0.0)), float)  # the whole body moved on its capsule as it is written (its mesh, bones,
+    # anchors and capsules): a body built off its middle, brought where a blade from its front can meet it (docs/CREATURE_MODELS.md §8)
+    assert not (shift.any() and (getattr(mod, 'MORPHS', None) or hasattr(mod, 'DRAPE'))), 'SHIFT moves no morph or drape: not with them'
+    written = [dict(l, pos=l['pos'] + shift) for l in lods]
+    lo = np.min([l['pos'].min(0) for l in written], 0) - 0.002
+    hi = np.max([l['pos'].max(0) for l in written], 0) + 0.002
     box = [round(float(v), 5) for v in (*lo, *hi)]
     meta = {
         'id': mod.ID, 'plan': mod.PLAN, 'height': mod.HEIGHT, 'radius': mod.RADIUS, 'box': box,
-        'bones': [{'name': n, 'parent': sk.parent[i], 'at': [round(float(v), 5) for v in sk.head[i]]} for i, n in enumerate(sk.names)],
-        'anchors': [{'name': n, 'bone': sk.index(b), 'at': list(at)} for n, (b, at) in mod.ANCHORS.items()],
+        'bones': [{'name': n, 'parent': sk.parent[i], 'at': [round(float(v), 5) for v in sk.head[i] + shift]} for i, n in enumerate(sk.names)],
+        'anchors': [{'name': n, 'bone': sk.index(b), 'at': [round(float(v), 5) for v in np.add(at, shift)] if shift.any() else list(at)} for n, (b, at) in mod.ANCHORS.items()],
         'chains': [{**c, 'bones': [sk.index(b) for b in c['bones']]} for c in getattr(mod, 'CHAINS', [])],
     }
     if hasattr(mod, 'DRAPE'):  # a long garment hung as cloth (drape.py; render/models/modelDrape.ts)
@@ -239,8 +243,10 @@ def main():
         caps = formveil.capsules(mod, sk, caps)
     meta['sever'] = dict(getattr(mod, 'SEVER', {}))
     assert len(mod.PARTS) <= 64 and set(meta['sever']) <= set(mod.PARTS), 'at most 64 parts (SKIN_PARTS.most; twenty until 2026-12-12), and only a part is severed'
+    if shift.any():
+        caps = {b: [*(round(float(v), 4) for v in np.add(c[:3], shift)), *(round(float(v), 4) for v in np.add(c[3:6], shift)), c[6]] for b, c in caps.items()}
     meta['parts'] = [{'name': n, 'bones': [sk.index(b) for b in bones], 'capsules': [[sk.index(b), *caps[b]] for b in bones if b in caps]} for n, bones in mod.PARTS.items()]
-    meta['lods'] = [s7m.mesh_block(blob, l, box) for l in lods]
+    meta['lods'] = [s7m.mesh_block(blob, l, box) for l in written]
     if getattr(mod, 'MORPHS', None):  # a soft body's surface (morphs.py): sparse offsets for each level, weighted by its clips
         import morphs
         meta['morphs'] = morphs.block(blob, mod, sk, lods)

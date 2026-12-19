@@ -119,6 +119,9 @@ as he passes over it, its crests a little lifted, the rattle held clear of the g
 trunk sways with the wave at its foot, the head held level over it, the wings folded back along his flanks. When he stops he
 winds it back up under him in the same order. Turning on the spot he stays wound, the coil slithering round under him. The
 unwound body is 7 m long behind him, outside his 1.5 m capsule: drawn, not struck.
+His body was built about a trunk 0.42 m behind his capsule's middle, so the cane could not reach it from where his capsule let one
+stand (2026-12-19). The whole model stands 0.55 m forward on his capsule (`SHIFT` in `yig.py`, CREATURE_MODELS §8), his look and
+clips as they were; his nearest part is now 0.86 m inside the capsule's front.
 
 His blows (every wing motion here is `yig_wingbeat.py`'s layer over the clip):
 - **The fangs and the strike** lunge from the whole neck compressed. The arms are flung forward and out as he bites, and the
