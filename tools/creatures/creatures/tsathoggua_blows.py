@@ -95,14 +95,15 @@ def tsath_belly(sk, mod):
     r = rest(b)
     hl, hr = r['handL'], r['handR']
     wide = dict(handL=hl + [0.12, 0.0, 0.05], handR=hr + [-0.12, 0.0, 0.05])
+    fall = 16  # frames the bulk falls in: a body let go drops about half a metre in that time (it was 4, 2026-12-19: too quick for its size)
     c.key(0, **r)
-    c.key(10, ease='smooth', **dict(r, handL=hl + [0.1, 0.22, 0.06], handL_rot=(-24, 0, 0), hips=(0.0, 0.03, 0.0)))
-    c.key(17, ease='in', **dict(r, handL=wide['handL'], hips=(0.0, 0.03, 0.0)))
-    c.key(24, ease='smooth', **dict(r, handL=wide['handL'], handR=hr + [-0.1, 0.22, 0.06], handR_rot=(-24, 0, 0)))
-    c.key(30, ease='in', **dict(r, **wide))
+    c.key(5, ease='smooth', **dict(r, handL=hl + [0.1, 0.22, 0.06], handL_rot=(-24, 0, 0), hips=(0.0, 0.03, 0.0)))
+    c.key(9, ease='in', **dict(r, handL=wide['handL'], hips=(0.0, 0.03, 0.0)))
+    c.key(13, ease='smooth', **dict(r, handL=wide['handL'], handR=hr + [-0.1, 0.22, 0.06], handR_rot=(-24, 0, 0)))
+    c.key(17, ease='in', **dict(r, **wide))
     heave = dict(r, **wide, hips=(0.0, 0.04, -0.01), hips_rot=(-3, 0, 0), chest=(-3, 0, 0), head=(-5, 0, 0), lidL=(10, 0, 0), lidR=(10, 0, 0),
                  scale_belly=np.array([0.96, 1.06, 0.98]))
-    c.key(h0 - 4, ease='smooth', **heave)
+    c.key(h0 - fall, ease='smooth', **heave)
     flop = dict(r, **wide, hips=(0.0, -0.22, 0.32), hips_rot=(10, 0, 0), spine=(4, 0, 0), chest=(6, 0, 0), head=(4, 0, 0), jaw=(6, 0, 0),
                 lidL=(SHUT, 0, 0), lidR=(SHUT, 0, 0), scale_belly=np.array([1.12, 0.9, 1.1]))
     c.key(h0, ease='in', **flop)
@@ -112,8 +113,8 @@ def tsath_belly(sk, mod):
     c.key(f, ease='smooth', **r)
     c.plant('footL', 0, f)
     c.plant('footR', 0, f)
-    c.plant('handL', 17, f - 12)
-    c.plant('handR', 30, f - 12)
+    c.plant('handL', 9, f - 12)
+    c.plant('handR', 17, f - 12)
     c.mark(hit0=h0, hit1=h1)
     return c
 
@@ -177,9 +178,11 @@ def tsath_slumber(sk, mod):
     up = dict(r, hips=(0.0, 0.5, -0.18), hips_rot=(-14, 0, 0), spine=(-3, 0, 0), chest=(-3, 0, 0), head=(-6, 0, 0), lidL=(24, 0, 0),
               lidR=(26, 0, 0), scale_belly=np.array([0.95, 1.1, 0.96]), handL=hl + [0.04, 0.86, -0.38], handR=hr + [-0.04, 0.86, -0.38],
               handL_rot=(-40, 0, 0), handR_rot=(-40, 0, 0))
-    c.key(h0 - 30, ease='smooth', **dict(up, hips=(0.0, 0.36, -0.12), hips_rot=(-10, 0, 0), handL=hl + [0.03, 0.6, -0.3],
-                                         handR=hr + [-0.03, 0.6, -0.3]))
-    c.key(h0 - 5, ease='smooth', **up)
+    fall = 28  # frames the raised trunk falls in, as a body let go from that height would (it was 5, 2026-12-19: too quick for its size)
+    c.key(h0 - fall - 20, ease='smooth', **dict(up, hips=(0.0, 0.36, -0.12), hips_rot=(-10, 0, 0), handL=hl + [0.03, 0.6, -0.3],
+                                                handR=hr + [-0.03, 0.6, -0.3]))
+    c.key(h0 - fall - 4, ease='smooth', **up)
+    c.key(h0 - fall, ease='smooth', **dict(up, hips=(0.0, 0.48, -0.16), lidL=(SHUT, 0, 0), lidR=(SHUT, 0, 0)))  # asleep at the top
     ahead = dict(handL=hl + [0.06, 0.0, 0.42], handR=hr + [-0.06, 0.0, 0.42])
     down = dict(r, hips=(0.0, -0.3, 0.42), hips_rot=(12, 0, 0), spine=(5, 0, 0), chest=(9, 0, 0), head=(3, 0, 0), jaw=(4, 0, 0),
                 lidL=(SHUT, 0, 0), lidR=(SHUT, 0, 0), scale_belly=np.array([1.14, 0.88, 1.1]), scale_throat=ONE * 1.12, **ahead)

@@ -3356,3 +3356,13 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   as each boss is modelled and recalibrated, and the measures it needs (a masher, a learner and an adept bot, bands at the standing and
   at the cap) are best built once for all. Its levers go timing first (delays before a constant tell, feints, returns kept), then greed
   answered (a reply to a third blow in a recovery, a strike into a drink), stance, then numbers.
+- **The weight of the great bodies reviewed** (the author, 2026-12-19: a large boss must feel heavy, and the finished bosses' quick
+  motions found; docs/BOSS_WEIGHT.md). Measured by dynamic similarity (`tools/creatures/weight.mjs`: a blow's mass speed over √(gH),
+  its windup over √(H / 1.8), against the 181 blows of bodies up to 2.4 m). 44 of the 57 blows of bodies of 3 m or more were quicker
+  than a man's for their size, in 11 bodies; the worst, Father Dagon's monolith and Mother Hydra's clasp, drop their mass metres in
+  a few frames. Mended now: Tsathoggua (this phase's), whose flop fell in 4 frames and whose slumber fell in 5, against the "slowly" of
+  their own lines; their falls are begun earlier, 16 and 28 frames, a body let go from that height, with the hit frame kept, so his
+  fight's timing is as it was. Kept: Yig's strike (×1.2: a serpent's strike is among the quickest motions in nature); exempt: the
+  Colour's flare (no mass). The rest are mended, and heard, in one pass before the next creatures (docs/BOSS_WEIGHT.md's order): a
+  windup lengthened for weight changes a move's frames, the one place the look touches the fight's numbers, so it is done once with
+  its sound and judged by the audit.

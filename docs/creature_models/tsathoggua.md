@@ -103,7 +103,8 @@ bones, the head with its jaw, two lids and two cheeks, the throat and the slack 
 the shoulder blade to the clawed hand planted wide on the ground (the elbow set back so the arm stands a little bent), each ear
 on a bone of its own (it carries the ear from a fifth of the way up its foot, so the foot stays on the skull), the folded hind legs, and the tongue's chain of eight bones (`tsathoggua_tongue.py`) laid as a flat spiral in the hollow, its tip
 innermost. The paired lids open one after the other on its waking and droop as it slumbers; the cheeks fill one at a time for
-the lob and both for the breath; the tongue flicks straight out from a small gape; the belly flops between the planted claws;
+the lob and both for the breath; the tongue flicks straight out from a small gape; the belly flops between the planted claws
+(falling over 16 frames, and the slumber's raised trunk over 28, as a body let go from that height would: 2026-12-19, docs/BOSS_WEIGHT.md);
 the hands lift and slap together for the ring; the yawn draws a long breath in under drooping lids before the jaw opens, then
 shakes wider as the head rolls over to one side and back, and shuts heavily; it speaks in three slow words a loop, the throat
 swelling before the jaw drops on each, the cheeks filling, the lids half down (`speak`, laid over what it plays); the gulp hollows the cheeks round a pursed mouth and the throat rebounds on the
