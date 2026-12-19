@@ -40,13 +40,13 @@ def charles_vial(sk, mod):
     low = closed(dict(rest, hips=(0.0, -0.06, -0.04), hips_rot=(4, -12, 0), spine=(2, -8, 0), chest=(4, -14, 2), neck=(0, 6, 0), head=(-10, 10, 0), jaw=(6, 0, 0),
                       wristR=(30.0, 0.0, 0.0), elbowR=(-0.7, -0.2, -0.7), handL=b['handL'] + [0.06, 0.08, 0.1], curlL=(50,)), 'R')
     c.key(loose - 19, ease='smooth', **place(mod, sk, dict(low, hips_rot=(4, -6, 0), spine=(2, -4, 0), chest=(4, -7, 1)), 'R', 'phial', [-0.36, 1.02, 0.12]))  # (out beside his hip, clear of it)
-    c.key(loose - 14, ease='smooth', **place(mod, sk, low, 'R', 'phial', [-0.32, 0.86, -0.24]))  # swung back low beside his hip, the hiss in his throat
+    c.key(loose - 14, ease='smooth', **place(mod, sk, low, 'R', 'phial', [-0.4, 0.86, -0.24]))  # swung back low beside his hip, the hiss in his throat
     for fr in range(loose - 8, loose + 1):  # up before him, the trunk rising after the arm
         go = ease((fr - loose + 8) / 8)
         keys = closed(dict(rest, hips=(0.0, -0.06 + 0.06 * go, -0.04 + 0.1 * go), hips_rot=(4 - 8 * go, -12 + 14 * go, 0), spine=(2 - 4 * go, -8 + 10 * go, 0),
                            chest=(4 - 10 * go, -14 + 16 * go, 2), neck=(0, 6 - 6 * go, 0), head=(-10 - 4 * go, 10 - 10 * go, 0), jaw=(6 + 4 * go, 0, 0),
                            wristR=(30.0 - 50.0 * go, 0.0, 0.0), elbowR=(-0.7, -0.2 - 0.4 * go, -0.7 + 0.6 * go), handL=b['handL'] + [0.06, 0.08, 0.1], curlL=(50,)), 'R')
-        start = np.array([-0.32, 0.86, -0.24])
+        start = np.array([-0.4, 0.86, -0.24])
         c.key(fr, ease='linear', **place(mod, sk, keys, 'R', 'phial', start + (loose_at() - start) * go, lean=0.1, within=0.2))
     gone = closed(dict(rest, hips=(0.0, 0.0, 0.08), hips_rot=(-6, 2, 0), spine=(-3, 2, 0), chest=(-8, 4, 2), head=(-16, 0, 0), jaw=(4, 0, 0),
                        wristR=(-30.0, 0.0, 0.0), elbowR=(-0.7, -0.5, 0.0), handL=b['handL'] + [0.06, 0.08, 0.1], curlL=(50,)), 'R')

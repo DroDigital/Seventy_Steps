@@ -30,8 +30,8 @@ def closed(keys, s):
 
 def drawn(mod, sk, rest, s='R'):
     """The hand gone into the tunic at the breast: where a phial is drawn from."""
-    keys = dict(rest, chest=(2, 6, 0), head=(4, 4, 0), **{'wrist' + s: (-20.0, 0.0, -30.0), 'elbow' + s: (-0.9, -0.3, -0.3)})
-    return place(mod, sk, closed(keys, s), s, 'palm' + s, [-0.15, 1.14, 0.17])  # (at the right breast, clear of the beard that hangs before it)
+    keys = dict(rest, chest=(2, 6, 0), head=(4, 4, 0), **{'wrist' + s: (-20.0, 0.0, -30.0), 'elbow' + s: (-0.9, -0.3, 0.3)})  # (the elbow out and forward: the forearm lies across before the breast, not through his side)
+    return place(mod, sk, closed(keys, s), s, 'palm' + s, [-0.17, 1.17, 0.24])  # (at the right breast, clear of the beard that hangs before it)
 
 
 def charles_splash(sk, mod):
@@ -104,8 +104,8 @@ def charles_poison(sk, mod):
     c.key(h0 - 9, ease='smooth', **prev)
     for fr in range(h0 - 6, h1 + 2):  # the seize: he lurches in and both hands close at the throat as the sphere crosses before him
         go = ease((fr - h0 + 6) / (h1 - h0 + 7))
-        keys = dict(rest, hips=(0.0, -0.06 - 0.04 * go, -0.04 + 0.18 * go), hips_rot=(4 + 10 * go, 0, 0), spine=(2 + 6 * go, 0, 0), chest=(4 + 8 * go, 0, 0),
-                    head=(-10 - 10 * go, 0, 0), curlL=(10 + 60 * max(0.0, (fr - h0) / max(1, h1 - h0)),), thumbL=(6 + 30 * go,), curlR=(70,), thumbR=(44,),
+        keys = dict(rest, hips=(0.0, -0.06 - 0.04 * go, -0.04 + 0.18 * go), hips_rot=(4 + 4 * go, 0, 0), spine=(2 + 2 * go, 0, 0), chest=(4 + 2 * go, 0, 0),
+                    head=(-10 - 8 * go, 0, 0),  # (bowed no further: his own face stays above and behind his hands) curlL=(10 + 60 * max(0.0, (fr - h0) / max(1, h1 - h0)),), thumbL=(6 + 30 * go,), curlR=(70,), thumbR=(44,),
                     wristL=(10, 0, -10), wristR=(10, 0, 10), elbowL=(0.9, -0.2, -0.3), elbowR=(-0.9, -0.2, -0.3))
         near = ease((fr - h0 + 6) / 6)
         at = THROAT + (np.array([0.0, 1.3, 0.3]) - THROAT) * (1 - near)  # (the throat before him: both paws within the sphere as it crosses)
