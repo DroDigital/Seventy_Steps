@@ -3560,3 +3560,28 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 - (The same day) 59.5° alone left the run's loop 0.022 rad open: the hold works forward from the first frame, so a loop's last frames
   lag its first. A loop is now held round twice and the second round kept (`chainapart.settle(loop=True)`): Wilbur's walk and run close
   exactly, and no chain bone turns past 59.5° a frame.
+
+## Charles le Sorcier reworked (2026-12-19, rework 2; docs/creature_models/charles_le_sorcier.md, Rework)
+- **Fewer than ten pictures of him exist.** Four clear ones by four artists (ThatArtistFeller, jones0116, wrsatm, TheDwarfsPen); the
+  other seven references are of the tale's figure, as the author allowed (a mediaeval alchemist-sorcerer in a skull-cap and a long dark
+  tunic: jaynedarcy, HectorHerreraArt, daimoc-art, rodg-art, kain-darkwind, W. F. Douglas, Joseph Wright of Derby). Where they and the
+  tale differ the tale wins: a skull-cap, not a pointed hat; no belt; nothing in his hands.
+- **His body remade whole with Tripo**, not mended: he was the last horror on a body modelled by hand in clay. One body, no separate
+  parts (nothing on him is hard enough to need one). The first generation gave a bare skull in a hood (my prompt said "skull-like",
+  "living corpse"); the prompt was made again around a living face and the second kept: one retry of the two allowed.
+- **What the kept body has that was not asked for** stays, as nothing in the tale forbids it: a hood lying down on his back (never
+  up: the tale's skull-cap is on his head) and a beard to the waist. The bell sleeves hung through his hips and were taken up by hand.
+- **His second phase is my reading.** The tale gives him no second form; the data only adds the volley and the curse at half. So the
+  change is the elixir failing in him (he retches blood and withers to the skull), ended on the tale's own moment (the glare returning,
+  the serpent's hiss, the phial raised). His second phase keeps his carriage and his blows, so nothing of the fight's fit changes: it
+  is two morphs (`withered` 1, `bristle` 0.3) on every second-phase clip. `death`, `charles_curse` and `charles_vials` are made only
+  for the second phase, where alone they play.
+- **Blows kept, only their reach into the tunic refitted**: the new breast stands further out than the clay one, so where the hand
+  goes in for a phial was moved onto it; the throws and the seizing are as they were.
+- **Fingers and sleeves** (the author, the same day: "add bones to each finger ... also (if not already in planning) add cloth sim";
+  "the hands interlacing is not a problem"). The biped kit is not changed (every other biped keeps its hand of three digits): Charles's
+  own module adds three bones a finger on Tripo's joints and weights and solves them after the kit (`_fingers`), so his clips' `curl`
+  and `thumb` still close the hand, now joint by joint; the joints' shares were set so a hand closed on a phial stops at its palm.
+  Cloth was there already (the skirts hung by the game, the beard on a chain); the bell sleeves are added as one swung bone each.
+  The hair and the hood are not: they lie on his back in one skin and move with the `bristle` morph. His hands held before his face
+  stay interlaced, a little looser than first keyed so the self-hit gate (2.5 cm, skin on skin) holds.

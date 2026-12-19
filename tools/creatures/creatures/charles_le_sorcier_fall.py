@@ -36,7 +36,7 @@ def charles_curse(sk, mod):
     up = uncarried(mod, dict(rest, curlL=(52,), curlR=(54,), thumbL=(20,), thumbR=(20,)), share=0.85)  # out of his stoop, upright
     up['head'] = np.asarray(up['head'], float) + [-8, 0, 0]  # the head raised
     for s in 'LR':  # the arms at his sides, as the upright trunk carries the shoulders
-        up['hand' + s] = biped.shoulder(mod, sk, up, s) + np.array(mod.HANG[s]) * [1.0, 1.0, 0.3]
+        up['hand' + s] = biped.shoulder(mod, sk, up, s) + np.array(mod.HANG[s]) * [1.6, 1.0, 0.5]  # (out from the tunic's skirts)
     c.key(s0 - 18, ease='smooth', **up)
     c.key(s0 - 4, ease='smooth', **dict(up, chest=np.asarray(up['chest'], float) + [-2, 0, 0], jaw=(6, 0, 0)))
     c.key(s1 + 10, ease='smooth', **dict(up, jaw=(4, 0, 0)))

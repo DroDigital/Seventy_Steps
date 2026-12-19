@@ -56,6 +56,12 @@ export const SAMPLE_SETS = {
   tentacleSpill: set(takes('tentacle_spill', 2), 0.85, [0.92, 1.02]),
   boneSwell: set(takes('bone_swell', 2), 0.8, [0.9, 1.05]),
   eyelidPeel: set(takes('eyelid_peel', 2), 0.6, [0.95, 1.05]),
+  // Charles le Sorcier's elixir failing in him: the blood retched up, his skin withering on the bone, the phial drawn from his tunic, his bent spine cracking straight, the serpent's hiss ("The Alchemist") (ElevenLabs sound effects)
+  bloodRetch: set(takes('blood_retch', 2), 0.7, [0.94, 1.03]),
+  skinWither: set(takes('skin_wither', 2), 0.6, [0.95, 1.04]),
+  phialDraw: set(takes('phial_draw', 2), 0.5, [0.96, 1.05]),
+  spineCrack: set(takes('spine_crack', 2), 0.85, [0.92, 1.04]),
+  serpentHiss: set(takes('serpent_hiss', 2), 0.8, [0.95, 1.03]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),
