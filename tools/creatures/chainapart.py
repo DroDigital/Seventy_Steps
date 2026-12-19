@@ -25,7 +25,7 @@ PASSES = 8  # how many times each chain is pushed in a frame
 STEP = np.radians(12.0)  # the most a bone is turned in one pass
 GAP = 0.005  # metres of clearance sought beyond touching (the capsules are coarser than the skin)
 NEAR = 0.3  # a push at a share along the bone nearer its joint than this is carried as if it were this far out
-TURN = np.radians(58.0)  # the most a chain bone turns between two frames (seams.py allows 75; the player 60, and the file's rounding eats
+TURN = np.radians(59.5)  # the most a chain bone turns between two frames (seams.py allows 75; the player 60, and the file's rounding eats
 # a little: 2026-12-19, Wilbur's feeler03 at 60.002)
 
 

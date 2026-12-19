@@ -3554,3 +3554,6 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   out of the self-hit faults; the meta names them (`selfHit.loose`) and tests/modelSelfHit.test.ts holds that they are its own parts.
   Wilbur's are his feelers and trunk (up to 8 cm into him or each other on a few clips). A body's own limbs, skin on skin, still hold
   the gate. A jump between two staged clips is not clipping and still fails (seams.py): his first lash now holds its last five frames.
+- (The same day) A chain bone pushed apart turns at most 59.5° a frame (`chainapart.TURN`, was 60): the player refuses a turn of 60°
+  a frame, and the file's rounding took Wilbur's feeler03 to 60.002°. 58° was tried first and opened his run's loop (lesser24 0.048
+  rad off where the loop closes, 0.02 allowed); 59.5 leaves the rounding a hundred times its room and the loop as it was.
