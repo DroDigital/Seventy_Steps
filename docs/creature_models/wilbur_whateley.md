@@ -500,7 +500,9 @@ pale claws. Brought unrigged: `tripo_body.py wilbur_whateley_leg <plain.glb> --a
    unnoticeable ("it can't be noticed anyway") and stay within the soft parts' 4 cm. The feelers are kept apart where a pose drives
    them deeper than at rest (`CHAIN_APART`, chainapart.py), the lesser hung further forward and their ring of roots wider.
 
-**Still to do when this was written (2026-12-19)**: the build of this rework had not finished; its self-hit results, its pictures
-and its hurt shapes are added here once it has (`python3 -I tools/creatures/build.py wilbur_whateley --redo all`, then
-`check.py`, `hurt_bake.mjs`). The model file in `public/creatures/models` is still the one of 2026-12-12 until then.
+**Built (2026-12-19)**: 32,999 triangles over three levels (20,000, 8,999, 4,000), 175 bones, 34 clips, a 3.9 MB file; the
+page 95 texels to the metre. The first lash of the feelers holds its last five frames, so that the second takes them up without a
+jump (seams.py). The feelers and the trunk are `LOOSE_PARTS` (the author: their passing into him is not seen in play): the build says
+where they pass in, up to 8 cm on a few clips, and no fault; every other pair holds the gate. Hurt shapes: 155 capsules, 23 clips.
+Two warnings stay as they were: the run's loop does not quite close, and the death's right hand comes 1.9 cm short of its reach.
 

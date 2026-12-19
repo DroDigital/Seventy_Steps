@@ -5,7 +5,8 @@
  * and no two of its parts pass into each other past the gate's depth on any frame, but for a touch too brief and shallow to be seen in
  * play (`BRIEF`, `BRIEF_DEPTH`: a note, 2026-12-06). A creature's `death` is measured and its worst frames said, but nothing in it fails
  * (`ADVISORY`, kept apart as `advisory`); the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives
- * (`SOFT_DEPTH`): both the author's, 2026-12-12.
+ * (`SOFT_DEPTH`): both the author's, 2026-12-12. What a creature names loose (`LOOSE_PARTS`: a score of thin feelers) is said by the
+ * build where it passes in, never a fault, for it is not seen in play (the author, 2026-12-19); the parts so named are its own.
  */
 
 import { createHash } from 'node:crypto';
@@ -20,10 +21,10 @@ const GATE = ['selfhit.py', 'hitsay.py'].map((f) => readFileSync(join(ROOT, 'too
 const constant = (name: string): number => Number(new RegExp(`^${name} = ([0-9.]+)`, 'm').exec(GATE)?.[1]);
 
 interface Give { parts: string[]; depth: number; worst: number }
-interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: Give; soft?: Give; advisory?: unknown[][] }
+interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: Give; soft?: Give; advisory?: unknown[][]; loose?: string[] }
 
 /** The container's meta and the blob after it (tools/creatures/s7m.py `pack`: magic, version, the meta's length, the meta, the blob). */
-function open(bytes: Buffer): { meta: { selfHit?: SelfHit }; blob: Buffer } {
+function open(bytes: Buffer): { meta: { selfHit?: SelfHit; parts?: { name: string }[] }; blob: Buffer } {
   expect(bytes.subarray(0, 4).toString('latin1')).toBe('S7CM');
   const length = bytes.readUInt32LE(8);
   return { meta: JSON.parse(bytes.subarray(12, 12 + length).toString('utf8')), blob: bytes.subarray(12 + length) };
@@ -50,6 +51,7 @@ describe('no creature passes through its own body', () => {
     expect(hit!.depth, 'measured at the gate\'s depth, or a stricter one: what is clear under a stricter limit is clear under a looser').toBeLessThanOrEqual(constant('DEPTH'));
     expect(hit!.digest, 'the bytes it ships are the bytes that were measured').toBe(createHash('sha256').update(blob).digest('hex').slice(0, 16));
     expect(hit!.faults, 'check.py names each clip, frame and pair of parts').toEqual([]);
+    for (const name of hit!.loose ?? []) expect((meta.parts ?? []).map((p) => p.name), `${file}: its loose part ${name} is one of its parts`).toContain(name);
     const brief = constant('BRIEF_DEPTH'); // (past its limit only for a few frames, too short and shallow to be seen in play: a note)
     expect(hit!.worst).toBeLessThanOrEqual(hit!.depth * brief);
     if (hit!.cloth) { // what it names as cloth, a limb may press as far as the gate lets cloth give, and no further

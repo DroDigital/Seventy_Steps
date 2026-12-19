@@ -300,7 +300,18 @@ def main():
     soft = tuple(getattr(mod, 'SOFT_PARTS', ()))  # (the chains of one soft part give each other as cloth gives)
     hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *selfhit.more_of(c)) for c in clips], cloth=cloth, soft=soft)
     import hitsay  # (what it found judged: a touch too brief to see is a note; a death only said)
+    loose = set(getattr(mod, 'LOOSE_PARTS', ()))  # parts whose passing into the body cannot be seen in play (a score of thin feelers): said,
+    # never a fault (the author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers")
+    if loose:
+        for name, pairs in hit.items():
+            seen = [(k, r) for k, r in pairs.items() if set(k) & loose and r[0] > selfhit.limit(k, cloth, soft)]
+            if seen:
+                k, r = max(seen, key=lambda kr: kr[1][0])
+                print(f'  NOTE {name}: {len(seen)} pairs with a loose part pass in, the deepest {k[0]} and {k[1]} {100 * r[0]:.1f} cm on frame {r[1]}', flush=True)
+        hit = {n: {k: r for k, r in pairs.items() if not set(k) & loose} for n, pairs in hit.items()}
     meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth, soft)
+    if loose:
+        meta['selfHit']['loose'] = sorted(loose)
     crossed = formveil.hit(mod, sk, ribs, clips, meta, work) if veiled else {}
 
     data = s7m.pack(meta, blob)

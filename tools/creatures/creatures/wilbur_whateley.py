@@ -346,6 +346,8 @@ CLOTH = ('robe',)  # what a limb may press up to CLOTH_DEPTH (selfhit.py): the c
 SOFT_PARTS = ('feelers',)  # whose chains may press each other up to SOFT_DEPTH (selfhit.py): the feelers, laid and coiled together
 CHAIN_APART = True  # (rework 1) the score of feelers and the trunk pushed out of each other and his body where a pose drives them deeper than at
 # rest (chainapart.py): twenty bundled at his belly, before his furred knees
+LOOSE_PARTS = ('feelers', 'trunk')  # the score of feelers and the trunk: where they pass into him or each other it is not seen (the author,
+# 2026-12-19): said by the build, never a fault (build.py)
 SELF_PUSH = True  # the hands and the feelers pushed out of his body after the solver, smoothed over each clip (selfpush.py)
 TURN_STEPS = ('thighL', 'shinL', 'footL', 'toeL', 'thighR', 'shinR', 'footR', 'toeR')  # (2026-12-13) as a blow turns him on the spot, his legs shuffle round as
 # his turn loop's (render/models/modelPlayer.ts): the game turns him in each blow's wind-up with his feet planted

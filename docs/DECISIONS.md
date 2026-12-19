@@ -3548,3 +3548,9 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   `Pool.map` waits for ever on a clip whose worker is gone. `solvepool.solve` now takes no more workers than the free memory holds
   (`WORKER_GB` 3) and, on a lost worker, solves the clips it did not give back in the build's own process (checked with a worker
   killed mid-clip: the same arrays).
+
+## Loose parts: said, never a fault (2026-12-19, the author: "Don't get hung up on clipping things that are unnoticeable anyway like the feelers")
+- A creature's `LOOSE_PARTS` (build.py): any pair with one of them is said by the build (`NOTE`, the deepest of each clip) and kept
+  out of the self-hit faults; the meta names them (`selfHit.loose`) and tests/modelSelfHit.test.ts holds that they are its own parts.
+  Wilbur's are his feelers and trunk (up to 8 cm into him or each other on a few clips). A body's own limbs, skin on skin, still hold
+  the gate. A jump between two staged clips is not clipping and still fails (seams.py): his first lash now holds its last five frames.
