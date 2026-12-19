@@ -175,7 +175,7 @@ def _frames(mod, sk, clip, push, fix=None, hands=None, tips=None):
             if rot[f, b] @ rot[f - 1, b] < 0:
                 rot[f, b] = -rot[f, b]
     if push:
-        push.settle(rot)
+        push.settle(rot, loop=clip.loop)
     notes |= {f'{clip.name}: {limb} is {short * 100:.1f} cm out of reach at its worst (frame {f})' for limb, (short, f) in worst.items()}
     if clip.loop:
         gap = np.abs(rot[-1] - rot[0]).max()

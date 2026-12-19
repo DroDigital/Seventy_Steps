@@ -147,8 +147,24 @@ class Apart:
                 local[i] = qmul(qinv(wq[p]), wq[i]) if p >= 0 else wq[i]
         return {name: local[i] for i, name in enumerate(sk.names) if np.abs(local[i] - IDENT).max() > 1e-9}
 
-    def settle(self, rot):
-        """A clip's rotations (F+1, B, 4), signed through the clip: no chain bone turning more than TURN between two frames."""
+    def settle(self, rot, loop=False):
+        """A clip's rotations (F+1, B, 4), signed through the clip: no chain bone turning more than TURN between two frames. A loop is
+        held round twice and the second time kept, so that it begins where it ends (once, its last frames lagged its first: Wilbur's run,
+        2026-12-19)."""
+        if loop and len(rot) > 2:
+            ring = np.concatenate([rot[:-1], rot[:-1], rot[:1]])
+            for i in self.chain:  # (one sign through the two rounds)
+                for f in range(1, len(ring)):
+                    if ring[f, i] @ ring[f - 1, i] < 0:
+                        ring[f, i] = -ring[f, i]
+            self._held(ring)
+            n = len(rot) - 1
+            rot[:] = ring[n:]
+            return rot
+        return self._held(rot)
+
+    def _held(self, rot):
+        """No chain bone turning more than TURN between two frames, from the first frame on."""
         for i in self.chain:
             for f in range(1, len(rot)):
                 a, b = rot[f - 1, i], rot[f, i]
