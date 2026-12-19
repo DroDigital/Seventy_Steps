@@ -3381,3 +3381,11 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   as beyond a new investigator and the main line lost its next step, tests/journey.test.ts). It is held to its band again (`EXEMPT` in
   tests/balance.test.ts): at its standing, 31 s and 0.32 lives, beside Medusa's 43 s and 0.31 and the Terrible Old Man's 34 s and 0.30
   (the named band 14 to 90 s); the boss bot fells it in 30 to 40 s. Only the Haunter is light-bound, so nothing else moves.
+- **The 28 bosses of PR 335 set beside clear references; the author decides which are reworked** (2026-12-19, the author: "review all
+  bosses developed to date ... determine whether they require complete remodeling or merely supplementary components", then "let me
+  decide which one needs rework" and "retrieve only those images that clearly show the boss"). About 1,100 candidates from DeviantArt's
+  feed and ArtStation's search were looked at one by one and only the clear ones kept, one an artist (CREATURE_MODELS.md §6, "Only
+  pictures that clearly show it"); each model's idle pose was drawn beside them on one page for the author, with a reading per boss
+  and no verdict. Ten have twelve clear pictures, eighteen fewer (Simon Orne none, Edward Hutchinson one, Charles le Sorcier two):
+  the tales' human villains are seldom drawn. The pictures stay in the scratchpad (docs/ASSETS.md); nothing is remodelled until the
+  author chooses.

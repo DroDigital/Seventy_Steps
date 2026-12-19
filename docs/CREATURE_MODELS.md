@@ -445,6 +445,12 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   hands (painters, sculptors, illustrators of the games' books; DeviantArt's search feed lists many with their artists), into a new
   scratchpad folder, never the repository, and study them. Write on its sheet, under "Reference synthesis", which features are kept
   and from whom, read against the tale, and the prompt drawn from them; generate only then.
+- **Only pictures that clearly show it** (2026-12-19, the author: "retrieve only those images that clearly show the boss"). A search's
+  hits are candidates, not references: look at each and keep only those where the creature itself is plain to see, whole or in its
+  telling part. Leave out covers and posters whose type hides it, cards and screenshots, faint or blurred sketches, scenes where it is
+  a speck, and look-alikes that share its name (Pokémon's Haunter, the Hounds of Tindalos for the Hound). Search more than one site
+  (ArtStation's search, `api/v2/search/projects.json`, gives clearer, larger work than DeviantArt's feed) before settling for fewer
+  than ten; where fewer clear pictures exist, say so on the sheet and lean on the tale's words.
 
 ### §7 FIT TO THE GAME
 - One switch. Until I say otherwise the game draws sprites; models show with `?models` and in ?spawn and ?bestiary.
