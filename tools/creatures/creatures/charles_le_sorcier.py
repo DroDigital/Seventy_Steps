@@ -295,7 +295,7 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'footR': ('footR', mx((J['ankle'][0] + 0.004, 0.0, 0.03))),
 }
 
-KIND = 'horror'  # (check.py's budget: a horror's, 8,000 to 20,000 triangles on a 512 px page)
+KIND = 'horror'  # (check.py's budget: a horror's, 8,000 to 20,000 triangles; his page is 1024 px)
 STRIKES = {'charles_splash': ('phial',), 'charles_poison': ('palmL', 'palmR')}  # what delivers each blow (check.py)
 LOOSES = {'charles_vial': 'phial', 'charles_vials': 'phial'}  # where his phials leave his hand, on the frame the simulation looses them
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}  # (a step aside plays the gaits, modelPlayer.ts)

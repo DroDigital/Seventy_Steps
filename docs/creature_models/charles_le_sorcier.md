@@ -260,3 +260,17 @@ phial".
 prompts): `bloodRetch`, `skinWither`, `phialDraw`, `spineCrack`, `serpentHiss` (`src/data/samples.ts`), played by
 `CLIP_SOUNDS.charles_le_sorcier` (`src/data/creatureFoley.ts`): the retch, the wither and the phial heard to 28 m, the crack and the
 hiss over the arena, 48 m. His blood is red (`src/data/gore.ts`).
+
+**The build** (2026-12-19): `public/creatures/models/charles_le_sorcier.s7m`, 2,220,720 bytes; 14,000 / 6,800 / 3,000 triangles
+(10,883 / 6,225 / 3,413 vertices), kept; 80 bones (was 38: the 30 finger bones, the beard's three, the two sleeves, the kit's);
+29 clips over 2,301 frames, none warned; a 1024 px page at 272 texels to the metre. `check.py charles_le_sorcier` is clean: every blow
+strikes in its sphere, the vial leaves his hand 15 cm from the bolt and the vials on it, and nothing passes into his body on any frame
+(skin on skin 2.5 cm allowed; the cloth, the beard and the sleeves 4 cm); said and no fault: a foot against the hem for two or three
+frames of `run` and `charles_poison`, and in `death` (advisory) the right hand's fingers 2.6 cm into its palm. Refitted to the new
+body, and nothing else of his blows: where the hand goes into the tunic (the breast stands further out), the bow of the poison's
+seize (his own face met his hands), the vial's swing back beside the hip, the curse's lowered hands, and the hips a centimetre or two
+lower in the walk, the run and the break (the legs are a little shorter). The hurt shapes rebaked (`node tools/creatures/hurt_bake.mjs
+charles_le_sorcier`: 53 capsules). The self-hit pass takes about an hour on this body (three workers), four times the clay one's.
+In the game (`creature_shots.mjs ... clip phase --frames 13,47,72,100`): the change reads at the game's frame, the retch doubled
+over, the hands before the face, the phial high at the break; the arena's grade takes his marble flesh to its pale blue, as it takes
+his sprite's.
