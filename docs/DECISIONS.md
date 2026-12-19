@@ -3349,8 +3349,9 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   creature added to `PHANTOM_POOL` (the K'n-yan dweller, Y'm-bhi, Gyaa-yothn) drew the dice anew; from seed 77 it took 628 s against
   its nine minutes (158 to 373 s from 78..84). The boss bot now walks to a lamp in a fight hurt only by lamplight, as the fight's tell
   bids a person (`lampCover`, which the smart bot with resources already used): 11 to 21 s from seeds 77..84, and the Haunter is held
-  to the same four minutes as the rest. The balance bot is not changed (the Haunter stays out of its bounds, docs/BALANCE.md): played
-  as it asks, a 1,050-health fight falling in 20 s is far too easy, left for the rebalance phase (docs/REBALANCE.md).
+  to the same four minutes as the rest. The balance bot walks to its lamps too: its blind figure (1.44 lives) had become the costliest
+  of every fight and broke Azathoth's "still the hardest" bound. Played as it asks, the Haunter falls in 13 s for 0.07 lives
+  (docs/BALANCE.md): far too easy. It stays out of the bounds, left for the rebalance phase (docs/REBALANCE.md).
 - **The rebalance is a phase of its own, after the models** (the author, 2026-12-19: harder, as Elden Ring's bosses are, yet
   beatable; levels help but never replace the dodge). Planned in docs/REBALANCE.md, not begun: tuning each fight now would be undone
   as each boss is modelled and recalibrated, and the measures it needs (a masher, a learner and an adept bot, bands at the standing and
@@ -3366,3 +3367,8 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   Colour's flare (no mass). The rest are mended, and heard, in one pass before the next creatures (docs/BOSS_WEIGHT.md's order): a
   windup lengthened for weight changes a move's frames, the one place the look touches the fight's numbers, so it is done once with
   its sound and judged by the audit.
+- **Yig's health 4,300 to 2,900** (by the §8 rule: his fight brought back by its own numbers once his model was in reach). Struck where
+  he stands, the balance bot paid 1.17 lives, over his band's 1. From 7 and 10 m it fells him in about 70 s for about 0.4 lives; from
+  13 m its damage stalls for about 80 s around his second phase (the children summoned, the rattle, the slither; every move of his is in
+  the cane's reach from ahead, measured frame by frame, so not his body), and that run carries the mean. At 2,900: 120 s, 0.89 lives, in
+  band; docs/BALANCE.md written again.

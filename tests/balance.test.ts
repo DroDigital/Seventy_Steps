@@ -171,7 +171,7 @@ const OPENING_LIVES = 1.5; // a horror of the first hours costs at most this (a 
 /** The fights at a standing, one from each start: what they took and cost, on the mean. */
 function fightAt(s: Standing, starts: readonly number[] = STARTS): Row {
   const w = WAIVED[s.id];
-  const runs = starts.map((start) => botFight(s.id, FRAMES, undefined, { levels: s.levels, reinforced: s.reinforced, skill: SKILL, floor: true, smart: true, mind: true, waive: w?.waive, start }));
+  const runs = starts.map((start) => botFight(s.id, FRAMES, undefined, { levels: s.levels, reinforced: s.reinforced, skill: SKILL, floor: true, smart: true, mind: true, lamps: true, waive: w?.waive, start }));
   for (const r of runs) expect(r.bad).toEqual([]);
   const mean = (k: 'dealt' | 'taken' | 'frames'): number => runs.reduce((n, r) => n + r[k], 0) / runs.length;
   const taken = mean('taken');

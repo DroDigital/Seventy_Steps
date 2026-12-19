@@ -72,7 +72,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
     sprite: { silhouette: 'serpent', palette: 'sand', scale: 6, eyes: 2, body: [0.75, 0.25] }, // 4.5 m painted idle height, with its established 1.5 m radius
     model: { asset: 'yig', over: 0.35 }, // the father of serpents: a hooded, horned serpent-man's torso and long clawed arms reared from a coil, bat wings spread from behind the hood, the rattle raised (docs/creature_models/yig.md, 2026-12-18, Phase 15c)
     ...scripted('boss', phases(ph(1, { yig_fangs: 2, yig_strike: 2, yig_venom: 1, yig_coils: 1 }), ph(0.5, { yig_fangs: 2, yig_strike: 1, summon: 1, yig_venom: 1, yig_slither: 1, yig_rattle: 1 }, { summons: ['child_of_yig'] }))),
-    stats: st(4300, 1200, 50, 4, 5, 12), drops: { echoes: 10000 }, insightOnSight: 3, // (round 60: damage 70, which cost the balance bot 1.12 lives where a person first meets it) (2026-11-29 calibration: damage 63 to 50)
+    stats: st(2900, 1200, 50, 4, 5, 12), drops: { echoes: 10000 }, insightOnSight: 3, // (round 60: damage 70, which cost the balance bot 1.12 lives where a person first meets it) (2026-11-29 calibration: damage 63 to 50) (2026-12-19: health 4300 to 2900, his model struck where it stands, docs/DECISIONS.md)
   },
   {
     id: 'bokrug', name: 'Bokrug', source: 'The Doom that Came to Sarnath', regions: ['dreamlands'], canonLooks: false,
