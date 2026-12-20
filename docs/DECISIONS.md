@@ -3772,6 +3772,17 @@ The author: "he should completely transform into the monster that the references
 - **Already done:** the Polyp Swarm's throats tear open in black blood, Charles retches blood as the elixir fails, and Father Dagon's
   scales split as the ichor runs (PR #438): each wounds the body, so each stays.
 
+## The Colossus's change of phase: its four sounds made here (2026-12-20)
+- **Why here:** the Colossus's session (another account) reaches only v2 of the sound model, so it handed over four sounds, each
+  with its name, length and prompt. They were made here on the paid Starter plan (checked first), with v3, prompt influence 0.5,
+  two takes each, the length set with `duration_seconds`, and registered under the names its markers already ask for
+  (`sandstrain`, `hookclack`, `pitbellow`, `sandshed`). Its branch plays these sets as soon as they exist and borrows the old
+  rumble, crunch, roar and dirt until then.
+- **The clack:** asked for at 0.45 s, but the setting's least is 0.5 s; made at 0.5 s and cut to 0.45 s.
+- **The bellow played low:** asked for as "a low wet bellow", both takes came back bright (5% of their energy under 250 Hz, against
+  about 60% for Father Dagon's call), though the abrupt attack is there. The prompt is the handed one, so rather than prompt again
+  the set plays them at 0.80 to 0.88 of their pitch (the lowest set before was 0.82). The author may hear it and ask for another take.
+
 ## The hands and what feeds through them (2026-12-20)
 
 - In *Under the Pyramids* the witness sees a row of heads first and understands the scale of the god only

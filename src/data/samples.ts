@@ -84,6 +84,11 @@ export const SAMPLE_SETS = {
   finSpines: set(takes('fin_spines', 2), 0.85, [0.94, 1.05]),
   gillFlare: set(takes('gill_flare', 2), 0.8, [0.94, 1.04]),
   measuredCall: set(takes('measured_call', 2), 0.9, [0.97, 1.02]),
+  // a buried god's change as it rears out of the sand: the stone under it grinding, its feeding hooks clicking out of their mouths, its throat's bellow (played low: the takes came back bright), the sand pouring off its fur
+  sandstrain: set(takes('sandstrain', 2), 0.8, [0.94, 1.03]),
+  hookclack: set(takes('hookclack', 2), 0.6, [0.92, 1.08]),
+  pitbellow: set(takes('pitbellow', 2), 0.9, [0.8, 0.88]),
+  sandshed: set(takes('sandshed', 2), 0.7, [0.95, 1.05]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),
