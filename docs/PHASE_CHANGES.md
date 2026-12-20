@@ -58,7 +58,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Dunwich Horror | 120 | tar | |
 | Edward Hutchinson | 120 | red | |
 | Ephraim Waite | 110 | red | |
-| Father Dagon | 140 | ichor | |
+| Father Dagon | 150 | ichor | 2026-12-20 (the rework programme): the rising of the tale: hunched over his flank, the scales split along both sides and the ichor runs; he heaves up out of the flood to his height, the sail's spines snap erect down his back, the gill covers rip open, and he gives three measured calls |
 | The Flying Polyp (`flying_polyp_boss`) | 92 | black | |
 | The Haunter of the Dark | 110 | none | |
 | Joseph Curwen | 120 | dust | |

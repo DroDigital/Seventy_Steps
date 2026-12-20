@@ -17,11 +17,14 @@ export function colonnadeSpots(): { x: number; z: number }[] {
   });
 }
 
-export function createArenaWorld(): CollisionWorld {
+/** `bare`: without its pillars and its ring of columns (the arena a person looks at: systems/game.ts `GameOptions.bare`). */
+export function createArenaWorld(bare = false): CollisionWorld {
   const colliders: Collider[] = [];
-  for (const [x, z, radius, h] of ARENA.pillars) colliders.push({ kind: 'cylinder', x, z, radius, y0: 0, y1: h });
-  for (const { x, z } of colonnadeSpots()) {
-    colliders.push({ kind: 'cylinder', x, z, radius: ARENA.colonnade.pillarRadius, y0: 0, y1: ARENA.colonnade.height });
+  if (!bare) {
+    for (const [x, z, radius, h] of ARENA.pillars) colliders.push({ kind: 'cylinder', x, z, radius, y0: 0, y1: h });
+    for (const { x, z } of colonnadeSpots()) {
+      colliders.push({ kind: 'cylinder', x, z, radius: ARENA.colonnade.pillarRadius, y0: 0, y1: ARENA.colonnade.height });
+    }
   }
   for (const [x, z, hw, hd, h] of ARENA.walls) {
     colliders.push({ kind: 'box', min: { x: x - hw, y: 0, z: z - hd }, max: { x: x + hw, y: h, z: z + hd } });

@@ -113,6 +113,11 @@ New work adds its line here, not to CLAUDE.md.
   its points skinned by region to its own 42-bone skeleton (`_regions`: the amulet, the ears, each wing on its five bones, the legs,
   the tail, the head, the trunk), the web along its flanks given to the spine and chest, the jaw under the gape (`_jaw`);
   `the_hound.py` keeps the joints, anchors and skeleton (`the_hound_wings.py`, the hand-made wings, is gone).
+- The bare test arena (2026-12-20): `systems/game.ts` `GameOptions.bare` (the running game's `?arena`, `?spawn` and `?bestiary`: no columns, no doorway to nowhere), `world/arena.ts`, `world/arenaScene.ts`; `tests/arenaBare.test.ts`.
+- Father Dagon's rework (2026-12-20): `tools/creatures/creatures/father_dagon_form.py` (the Tripo body as read: set on its feet,
+  the crest eased within his height, the tail drawn in, the tail's line and the sail's measures), `father_dagon_life.py` (what
+  never rests, laid over every clip: the tail, the gills, the sail, the throat, the claws), `father_dagon_hands.py` (each keyed
+  hand faced as its act has it: the wrist's turns searched for a palm's and the fingers' directions).
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her

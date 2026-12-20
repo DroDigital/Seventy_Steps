@@ -108,10 +108,10 @@ def dagon_arms(sk, mod):
                 break
         c.key(fr, ease='linear', **keys)
     c.key(h1 + 6, ease='out', **both(crouch(rest, 74, 1.0, 0.24, 0.03, 0.1), (-36, out - 0.8, 1.4), (hit['arc'][1] + 12, out - 0.5, 3.9), 0.0))  # carried on round, over his left foot
-    c.key(h1 + 16, ease='smooth', **both(crouch(rest, 22, 1.0, 0.2, 0.05, 0.04), (-10, out - 1.6, 1.6), (-44, out - 0.6, 3.4), 0.0))  # and both brought back before him
+    c.key(h1 + 13, ease='smooth', **both(crouch(rest, 22, 1.0, 0.2, 0.05, 0.04), (-10, out - 1.6, 1.6), (-44, out - 0.6, 3.4), 0.0))  # and both brought back before him
     feet.step('R', h1 + 14, h1 + 27, lift=0.05 * U)
     c.mark(hit0=h0, hit1=h1, cry=h0 - 10)
-    return ending(c, sk, mod, b, f, h1 + 26, feet=feet)
+    return ending(c, sk, mod, b, f, h1 + 20, feet=feet)  # (bowed by then: his breath over his hands and his rising want the frames left)
 
 
 def dagon_monolith(sk, mod):
