@@ -80,3 +80,9 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 
 The order: the rework list first, each brought to the standard as it is reworked (Charles le Sorcier, the Whisperer, the Flying Polyp,
 Mother Hydra, Father Dagon, the Colossus); then the rest, a few at a time, each read again from its tale for what its change is.
+
+### Polyp Swarm — sound pending (2026-12-20)
+
+The 92-frame change opens the lower mouths one after the other in black blood. The eyes follow as the wind rises
+and stay open from then on. The tale's whistling from both sides of the passage suggested the extra throats.
+The author deferred the new recordings. Leave the row open until the change has its own sound design.

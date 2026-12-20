@@ -204,3 +204,9 @@ Universal License"; no credit is required). The author's painted frames (public/
   repository's), its bat ears a part generated on its own (task 01a28a53-0ee7-767d-9d0f-f60d06696501, part `p1`); the tail cut, the
   mouth cut, the tongue, skeleton, weights, clips, blows, paint and hurt bake made in this repository
   (docs/creature_models/tsathoggua.md).
+
+- `flying_polyp_boss.s7m` (Polyp Swarm rework, 2026-12-20). Tripo AI generated the textured, unrigged creature on the
+  author's account, task `01a29107-e33a-7c26-8436-9e4f3da9dc1c`, asset `01a29109-76de-738d-8a37-8a99f4383234`,
+  GLB export `01a29109-848d-746c-ab89-a91b8f11800b`. Three instances fused into a single skin, recoloured, fitted with
+  tentacles, pads, wind ribbons and a skeleton and animated here. See `docs/creature_models/flying_polyp.md` for the
+  prompt and references. The standard Flying Polyp retains the first build credited above.

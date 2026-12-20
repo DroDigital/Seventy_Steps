@@ -3668,3 +3668,19 @@ The author: "he should completely transform into the monster that the references
   branch while this work ran, so the check was made after the fact: the six sets were generated on 2026-12-20 between 00:02 and
   00:03 UTC, after the branch's own check had found the plan paid, and `account_get_usage` read just after gave the Starter plan,
   active. They stand as made on a paid plan.
+
+## The Polyp Swarm reworked (2026-12-20)
+
+- **The boss alone.** The many eyes and mouths in the pictures belong to three Polyps sharing a skin. One Tripo
+  generation supplied all three, turned and scaled separately. The eyes never follow the investigator. In
+  *The Shadow out of Time* these creatures have no sight. See the references and build in
+  [the Flying Polyp sheet](creature_models/flying_polyp.md#rework--polyp-swarm-only).
+- **At half health** two more throats open in black blood, one after the other. The whistle heard from both
+  directions in the passage suggested the change. The new sounds remain pending at the author's request.
+  The wind, flickering visibility and timing of the blows carry over. The belly stays within reach of all five
+  weapons, so the fight data and the standard Flying Polyp stay as they were.
+- **Checking several frames of a clip.** On this rig of 197 bones, rebuilding the weld and finding the open rims
+  for every picture repeated most of the work. For a mesh clip, `tools/creatures/check.py` now builds one
+  `selfhit.Body` and passes it to `selfhit.inside`. Each frame still computes which parts are hidden, poses the
+  mesh and measures the depths. Callers that omit the body keep the old behaviour. The five-frame phase sheet
+  was byte-for-byte identical before and after the change. The build's collision checks are unchanged.

@@ -1,5 +1,5 @@
 """
-Swarm of Flying Polyps boss clips (`game.json`): 5.84 m max height (`OVER = 0`), semi-material dome over
+Swarm of Flying Polyps boss clips (`game.json`): 5.84 m max height (`OVER = 0`), crooked mass over
 5 circular basal suction pads, continuous swirling wind veils & low floor vortices, plus §9 reshaped moveset
 (`polyp_wind`, `polyp_grip`, `polyp_lash`, `polyp_gale -> polyp_gale_burst`, `polyp_burst`, `polyp_whistle`). Zero footfalls.
 """
@@ -262,7 +262,7 @@ def polyp_gale_burst(gale_start: dict):
 
 
 def polyp_burst():
-    """All 14 hidden tentacles violently erupting radially around the column (`[38, 44]`)."""
+    """All 14 hidden tentacles violently erupting radially around the sacs (`[38, 44]`)."""
     m = MOVES['polyp_burst']
     n = m['frames']
     h0, h1 = m['hit']['window']
@@ -332,12 +332,87 @@ SHOWS = {
 }
 
 
+def phase():
+    """The pressure changes direction. The belly opens first, then the throat, then the eyes."""
+    c = Clip('phase', 92, base=REST)
+    c.key(0, 'smooth', **REST)
+    c.key(19, 'smooth', core=(-5, 2, 4), mid=(-5, -4, 3), morph_squeeze=.33,
+          morph_swell=.18, veil_flare=.32, vort_spin=-18)
+    c.key(32, 'smooth', core=(-9, -4, 6), mid=(-6, 8, 1), morph_squeeze=.56, morph_sink=.04,
+          morph_swell=.48, veil_flare=.52, vort_spin=-32)
+    c.key(41, 'smooth', core=(14, 6, -6), mid=(10, -9, -4), morph_squeeze=-.14,
+          morph_sink=.53, morph_swell=.60, veil_flare=1., veil_push=.96, vort_spin=22, vort_out=1.)
+    c.key(57, 'smooth', core=(-6, 0, 3), mid=(-8, 2, 4), morph_sink=.08,
+          morph_swell=.31, veil_flare=1.12, veil_push=.70, vort_spin=36, vort_out=.7)
+    c.key(73, 'smooth', core=(3, -2, -2), mid=(4, 3, 0), morph_swell=.22, veil_flare=.62)
+    c.key(92, 'smooth', **REST)
+    for channel, start, end in [('split', 30, 43), ('tear', 38, 55), ('lids', 48, 69)]:
+        for frame, value in [(0, 1), (start, 1), (end, -.055), (end+10, 0)]:
+            c.key(frame, 'smooth', **{'morph_' + channel: value})
+
+    def strain(f, ch):
+        tremor = kit.smooth01((f-7)/25) * kit.smooth01((61-f)/24)
+        for j, part in enumerate(('core', 'mid', 'crown')):
+            t = (f-j*2)*.82
+            ch.add(part, (tremor*2.7*sin(t), tremor*2*cos(t*1.17), tremor*2.3*sin(t*.71)))
+    c.mark(cry=34, gore_curl10_0=[34, 39], gore_curl11_0=45, gore_siphon=51, swap=61)
+    return c.layer(alive(92, 1.15, ends=92)).layer(strain).layer(_swells())
+
+
+def moving(c, second=False):
+    """Pressure travels from root to tip. Keep the two ends of each one-shot in the carried pose."""
+    n = c.frames
+    if second:
+        c.base.update(morph_split=0., morph_tear=0., morph_lids=0.)
+    elif c.name != 'phase':
+        c.base.update(morph_split=1., morph_tear=1., morph_lids=1.)
+    dying = c.name == 'death'
+    rushing = c.name in ('walk', 'run')
+    if second and c.name not in ('death', 'polyp_burst', 'polyp_whistle'):
+        c.name += '@1'
+
+    def pressure(f, ch):
+        t = f/n
+        envelope = 1. if c.loop else sin(pi*t)**2
+        slack = kit.smooth01(t*1.65) if dying else 0.
+        gust = float(ch['veil_flare'])
+        gust += max(float(ch[f"{sp['part']}_ext"]) for sp in PODS) - .04
+        wave = tau*t*(2 if c.loop else 1)
+        ch['morph_trail'] = envelope*(.42*sin(wave-1.25) + .32*gust) + .28*slack
+        ch['morph_gape'] = .18 + envelope*(.105*sin(wave) - .17*gust) + .43*slack
+        for i in range(5):
+            ch[f'pad{i}'] = (envelope*(4+6*gust)*sin(wave+i), 0, 4*envelope*cos(wave-i))
+        for i, sp in enumerate(bd.feelers()):
+            side = 1 if sp['angle'] > 0 else -1
+            high = sp['surface'][1] > 4.65
+            for k, bone in enumerate(sp['bones']):
+                s = k/7
+                lag = wave - 4.2*s + i*2.4
+                pitch = (.35 if high else -.17) - 1.43*s + .51*sin(i*1.71+5*s)
+                pitch += envelope*(.37*sin(lag) + .45*gust) - .94*slack
+                if high:
+                    pitch = min(pitch, .42 - 1.2*s)
+                if i >= 8:
+                    pitch = max(pitch, -.65) + s**3*1.26
+                yaw = side*(.24*sin(i+6*s) + 2.45*s**3 + envelope*.54*cos(lag))
+                if rushing:
+                    yaw += side*.53
+                ch['bend_' + bone] = (pitch, yaw)
+    return c.layer(pressure)
+
+
 def clips(sk):
-    gl1, gale_end = polyp_gale()
-    gl2 = polyp_gale_burst(gale_end)
-    return [
-        idle(), walk(), run(), turn(),
-        *[hurt(s) for s in ('front', 'back', 'left', 'right')],
-        stagger(), death(), act('phase', 92, 1.0), act('arrive', 104, -0.7),
-        polyp_wind(), polyp_grip(), polyp_lash(), gl1, gl2, polyp_burst(), polyp_whistle(),
-    ]
+    def common():
+        return [idle(), walk(), run(), turn(),
+                *[hurt(s) for s in ('front', 'back', 'left', 'right')],
+                stagger(), polyp_wind(), polyp_grip(), polyp_lash()]
+
+    gale, end = polyp_gale()
+    first = common() + [act('arrive', 104, -.7), gale, polyp_gale_burst(end), phase()]
+    late = common() + [death(), polyp_burst(), polyp_whistle()]
+    return [moving(c) for c in first] + [moving(c, True) for c in late]
+
+
+# A second-phase attack has its own clip name when held in the viewer.
+for _move in ('polyp_grip', 'polyp_wind', 'polyp_lash'):
+    SHOWS[_move + '@1'] = SHOWS[_move]

@@ -128,3 +128,80 @@ pedestal, base, cartoon, cute, toy`
 
 - Standard (`flying_polyp`, `--whole`): [flying_polyp_turn_moon.png](flying_polyp_turn_moon.png), [flying_polyp_turn_lantern.png](flying_polyp_turn_lantern.png), [flying_polyp_acts.png](flying_polyp_acts.png) (`polyp_snare`, `polyp_pipe`), [flying_polyp_strike.png](flying_polyp_strike.png) (`polyp_snare --volumes`).
 - Polyp Swarm (`flying_polyp#boss`, `--variant boss --whole`): [flying_polyp_boss_turn_moon.png](flying_polyp_boss_turn_moon.png), [flying_polyp_boss_turn_lantern.png](flying_polyp_boss_turn_lantern.png), [flying_polyp_boss_acts.png](flying_polyp_boss_acts.png) (`polyp_burst`, `polyp_gale`), [flying_polyp_boss_strike.png](flying_polyp_boss_strike.png) (`polyp_lash --volumes`).
+
+## Rework — Polyp Swarm only
+
+### Reference synthesis
+
+I compared the following clear views from DeviantArt with [Quico Vicens-Picatto on ArtStation](https://www.artstation.com/artwork/obg4ZO)
+(the long curl, with fine threads trailing behind it). The earlier sheet above describes the first build.
+
+- [BorjaPindado](https://www.deviantart.com/borjapindado/art/Flying-Polyp-417166415),
+  [Barguest](https://www.deviantart.com/barguest/art/Flying-Polyp-195119630) and
+  [Nottsuo](https://www.deviantart.com/nottsuo/art/flying-polyp-691262079) give it a heavy, knotted head. The eyes vary
+  greatly in size and sit deep in raised rims. Carry them around the sides and back as well.
+- [Jazon19](https://www.deviantart.com/jazon19/art/Flying-Polyp-Madness-revisted-177270832),
+  [WillOBrien](https://www.deviantart.com/willobrien/art/Flying-Polyp-826832870),
+  [infernalengines](https://www.deviantart.com/infernalengines/art/Flying-Polyp-1-282867723) and
+  [JohnDrawFatties](https://www.deviantart.com/johndrawfatties/art/Cthulhu-Mythos%3A-The-Flying-Polyps-1130059871)
+  put the gapes at different heights and angles. Give the largest a ragged fence of long, inward-pointing teeth.
+- [TheLivingShadow](https://www.deviantart.com/thelivingshadow/art/Flying-Polyp-349605376),
+  [mb-hurdygurdy](https://www.deviantart.com/mb-hurdygurdy/art/Flying-Polyp-114323150) and
+  [HrvojeSilic](https://www.deviantart.com/hrvojesilic/art/Flying-polyp-748122440) bend the whole creature.
+  Keep the crooked line of swelling and pinching lobes and leave out the wings.
+- [TikiFreaky](https://www.deviantart.com/tikifreaky/art/Flying-Polyp-730659194) and
+  [Eclectixx](https://www.deviantart.com/eclectixx/art/Flying-Polyp-284371164) sweep the feelers away from the head.
+  Keep their fine hooks visible even between the long lashes.
+
+In [The Shadow out of Time](https://www.hplovecraft.com/writings/texts/fiction/sot.aspx) the race has no sight.
+These milky eyes contract under pressure and never track the investigator. The wind, intermittent visibility, wingless flight
+and five circular toe pads stay. No reference pixels enter the game.
+
+### Tripo body
+
+Textured and unrigged. The core comes from Tripo, with the feelers and striking limbs fitted separately for motion.
+
+> Flying Polyp, a grotesque massive floating alien horror. Single full creature core, upright, front facing, height twice its width. Big swollen top-heavy crooked body, several lumpy asymmetrical round fleshy sacs twisting together into one S-shaped mass with a heavy dangling lower bulb. An enormous black gaping maw in the upper front, ragged fleshy lips bristling with long irregular inward-pointing ivory needle teeth. Two smaller toothy mouths on the flanks. Dozens of bulging glossy blind eyes of very different sizes embedded all over the front, back and sides with wrinkled raised sockets and cloudy pale bone-white eyeballs with dark amber pupils. Thick folds, vascular blisters, warty ridges of slick dark bruised purple-grey plum skin, lighter over stretched knobs, liver-red gums. Detailed sculpt, serious eldritch horror game creature. Only the limbless fleshy core with short tentacle buds, long curling tentacles will be rigged separately.
+
+Negative prompt
+
+> pedestal, ground, base, wings, humanoid face, humanoid limbs, legs, long tentacles, extended arms, cartoon, cute, single eye, smooth cone, column, bright neon, scene
+
+The first take supplied the eyes, toothed maw, folds and hooked tail. Task `01a29107-e33a-7c26-8436-9e4f3da9dc1c`,
+asset `01a29109-76de-738d-8a37-8a99f4383234`, export `01a29109-848d-746c-ab89-a91b8f11800b`.
+Run `glb_plain.mjs`, then `tripo_body.py flying_polyp_boss <plain.glb> --ahead=-y` with Python's `-I`.
+The original has 1,023,889 points, 1,998,148 triangles and a 2,048 px texture. The body module turns its mouth forward,
+fuses two smaller Polyps under it facing out to either side, and projects the original colours onto all three.
+
+### Motion and change of phase
+
+The whistling in the tale comes from both directions in the passage. I read the change at half health as more throats
+taking up that whistle. The tale gives no second form. The two lower mouths and the eyes above them are squeezed
+shut to begin with. In the 92-frame change a shudder runs up the body as it draws air in. The left and right sacs
+split on overlapping beats (30–43 and 38–55), the body buckles, and the eyes follow (48–69). Black blood marks the
+break. The wind spreads, the sacs rise and the openings stay exposed. The underlying clips change on frame 61.
+New sound effects remain pending at the author's request. The existing whistle and phase sting stay in the game.
+
+Twelve fine feelers follow the moving skin. Their roots turn with it, with the wave arriving later along each curl.
+They trail on the rush, flare on the blow and droop in death. Only these thin feelers are loose. The fourteen
+striking tentacles retain the old strike windows and emerge as the air turns visible. The tails flex with the current
+and the five pads flex underneath. The existing death leaves its five round prints.
+
+### Build and reach (2026-12-20)
+
+- `flying_polyp_boss.s7m` weighs 5,606,398 bytes. The three levels have 14,000, 6,800 and 2,998 triangles.
+  The rig has 197 bones and ten morphs. The 1,024 px skin uses 29% of its page at 52 texels per metre
+  with a worst stretch of 1.54. The 16 wind ribbons have 180 triangles and a 256 px page.
+- The 31 clips run for 2,190 frames with no animation warnings. The build found no collisions between the
+  solid parts, no faults on the fourteen striking limbs and no wind ribbon faults. Only the twelve loose
+  feelers can pass into other parts, by up to 8 cm in this build.
+- The highest point was 5.4963 m on frame 26 of `polyp_whistle`, under the 5.84 m limit. This covers all
+  2,221 frame samples including endpoints at all three levels of detail, with both matrix and dual quaternion
+  skinning on the packed model.
+- The hurt shape has 66 capsules and 7,723 keys over 21 clips (74,624 packed bytes). The nearest part is
+  1.02 m from the investigator at contact. Against the stationary boss in the five-second reach test, the
+  cane landed 8 light and 6 heavy blows, the axe 7 and 4, the razor 8 and 7, the cutlass 8 and 5, and
+  the rapier 8 and 7. The entity and its moves needed no changes.
+- A visual pass covered 122 poses across all 31 clips. Playing the change over four points in the idle loop
+  gave a cry on frame 34, black blood on 34, 39, 45 and 51, and the switch on 61. The two lower mouths and
+  the eyes stayed open after frame 92.
