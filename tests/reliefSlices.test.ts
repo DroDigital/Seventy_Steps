@@ -26,16 +26,16 @@ describe('surface relief made off the frame (2026-12-20)', () => {
     for (let o = 0; o < LAYER; o += 4) expect([level[o], level[o + 1], level[o + 2], level[o + 3]]).toEqual([128, 128, 128, 0]);
 
     const budget = 1;
-    let [frames, longest] = [0, 0];
-    while (reliefStats.pending > 0 && frames < 10_000) {
+    const ticks: number[] = [];
+    while (reliefStats.pending > 0 && ticks.length < 10_000) {
       const start = performance.now();
       reliefTick(budget);
-      longest = Math.max(longest, performance.now() - start);
-      frames++;
+      ticks.push(performance.now() - start);
     }
     expect(reliefStats.pending).toBe(0);
-    expect(frames).toBeGreaterThan(1);
-    expect(longest).toBeLessThan(budget + 8); // the budget and one row's step at most (generous for a slow runner)
+    expect(ticks.length).toBeGreaterThan(8); // spread over frames: the set is some tens of milliseconds of work
+    const median = [...ticks].sort((a, b) => a - b)[Math.floor(ticks.length / 2)];
+    expect(median).toBeLessThan(budget + 2); // a frame's share is its budget and one row's step (the median: a loaded runner's pauses aside)
     expect(layerOf(slot[0])).toEqual(reliefSet('cobble', 31, colour)!.data);
   });
 

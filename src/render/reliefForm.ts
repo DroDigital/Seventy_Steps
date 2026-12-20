@@ -1,20 +1,27 @@
 /**
  * 2026-12-20, surface relief (docs/SURFACE_MAPS.md): a texture's form as height, 0..1 at each texel, read from the very structure its colour
  * is drawn from and never from its paint (stains, lichen, a painted shadow). Pure: no Three.js.
- *  - the procedural kinds give it from their own fields (textureMasonry `cobbleForm`, textureGround `dirtForm`);
- *  - a kind drawn from a PS1 pattern (stone; textures.ts `psx`) gives it from the pattern's brightness, smoothed within its edges and with the
+ *  - the procedural kinds give it from their own fields, a `…Form` beside each colour (textureMasonry, textureGround, textureInterior,
+ *    textureLibrary, and textures.ts for rock and flesh);
+ *  - a kind drawn from a PS1 pattern (stone, slab, wood; textures.ts `psx`) gives it from the pattern's brightness, smoothed within its edges and with the
  *    light its artist painted in taken out (`patternForm`): the joints are what is dark, but a lit upper edge is not a higher one.
  * Each field is made a row at a time (`formSteps`, a generator that yields after each row), so the atlas can make it over a few frames.
  */
 import { drain } from '../core/slicer';
 import { PSX_SIZE } from '../data/psxDetail';
-import { dirtForm } from './textureGround';
-import { cobbleForm } from './textureMasonry';
-import { PSX_KINDS, psxPattern, psxStart, TEXTURE_SIZE, type TextureKind } from './textures';
+import { dirtForm, grassForm, gravelForm, leavesForm, mudForm, rotForm, sandForm, snowForm } from './textureGround';
+import { panelForm, plasterForm, tileForm } from './textureInterior';
+import { libraryCrestForm, libraryRunnerForm, parquetForm } from './textureLibrary';
+import { brickForm, clapboardForm, cobbleForm, shingleForm } from './textureMasonry';
+import { fleshForm, PSX_KINDS, psxJoints, psxPattern, psxStart, rockForm, TEXTURE_SIZE, type TextureKind } from './textures';
 
 type Form = (u: number, v: number, seed: number) => number;
 
-const FORMS: Partial<Record<TextureKind, Form>> = { cobble: cobbleForm, dirt: dirtForm };
+const FORMS: Partial<Record<TextureKind, Form>> = {
+  cobble: cobbleForm, brick: brickForm, clapboard: clapboardForm, shingle: shingleForm, rock: rockForm, flesh: fleshForm,
+  plaster: plasterForm, panel: panelForm, tile: tileForm, parquet: parquetForm, libraryCrest: libraryCrestForm, libraryRunner: libraryRunnerForm,
+  dirt: dirtForm, grass: grassForm, mud: mudForm, rot: rotForm, sand: sandForm, snow: snowForm, gravel: gravelForm, leaves: leavesForm,
+};
 
 /** Which kinds have a form to read. */
 export function hasForm(kind: TextureKind): boolean {
@@ -108,8 +115,28 @@ export function* patternSteps(name: string): Generator<void, PatternForm> {
 }
 export const patternForm = (name: string): PatternForm => drain(patternSteps(name));
 
-/** The form of `kind` with `seed` at each texel of a `size` square texture (row-major, as generateTexture lays its pixels), or null. */
-export function* formSteps(kind: TextureKind, seed: number, size = TEXTURE_SIZE, invert = false): Generator<void, Float32Array | null> {
+/** Texels from `t` to the nearest of `lines` (texel positions of a 128-texel tile, a joint's middle), wrapped about the tile. */
+function toLine(t: number, lines: readonly number[]): number {
+  let d = Infinity;
+  for (const l of lines) {
+    const a = Math.abs(t - l) % TEXTURE_SIZE;
+    d = Math.min(d, a, TEXTURE_SIZE - a);
+  }
+  return d;
+}
+
+/** How a kind drawn from a PS1 pattern is read: by its brightness alone (the default), or by the joints that run its whole length. */
+export interface JointRead {
+  width: number; // texels either side of a joint's middle that slope down into it
+  faces: number; // the share of the pattern's brightness kept over the faces between (its mottle and grain are mostly paint)
+}
+
+/**
+ * The form of `kind` with `seed` at each texel of a `size` square texture (row-major, as generateTexture lays its pixels), or null. With
+ * `joints`, a pattern's form is its faces, flat but for a share of what its brightness reads, sunk along the joints that run its whole
+ * length (textures.ts `psxJoints`): a flag's mottle and a plank's knots are painted, its joints are cut.
+ */
+export function* formSteps(kind: TextureKind, seed: number, size = TEXTURE_SIZE, invert = false, joints?: JointRead): Generator<void, Float32Array | null> {
   const out = new Float32Array(size * size);
   const form = FORMS[kind];
   const pattern = PSX_KINDS[kind];
@@ -127,13 +154,22 @@ export function* formSteps(kind: TextureKind, seed: number, size = TEXTURE_SIZE,
     // as psx() lays it: the texture's texel at 128 shows the pattern's ((x + ox) % 64, (y + oy) % 64)
     const { height } = yield* patternSteps(pattern);
     const [ox, oy] = psxStart(pattern, seed);
+    const lines = joints && psxJoints(kind, seed);
     for (let y = 0; y < size; y++, yield) {
       for (let x = 0; x < size; x++) {
-        const [px, py] = [(Math.floor(((x + 0.5) / size) * TEXTURE_SIZE) + ox) % PSX_SIZE, (Math.floor(((y + 0.5) / size) * TEXTURE_SIZE) + oy) % PSX_SIZE];
-        out[y * size + x] = height[py * PSX_SIZE + px];
+        const [tx, ty] = [((x + 0.5) / size) * TEXTURE_SIZE, ((y + 0.5) / size) * TEXTURE_SIZE];
+        const read = height[((Math.floor(ty) + oy) % PSX_SIZE) * PSX_SIZE + ((Math.floor(tx) + ox) % PSX_SIZE)];
+        if (!joints || !lines) {
+          out[y * size + x] = read;
+          continue;
+        }
+        const d = Math.min(toLine(tx, lines.x), toLine(ty, lines.y));
+        const t = Math.min(1, Math.max(0, d / joints.width));
+        out[y * size + x] = (1 - joints.faces + joints.faces * read) * t * t * (3 - 2 * t);
       }
     }
   } else return null;
   return invert ? out.map((v) => 1 - v) : out;
 }
-export const formField = (kind: TextureKind, seed: number, size = TEXTURE_SIZE, invert = false): Float32Array | null => drain(formSteps(kind, seed, size, invert));
+export const formField = (kind: TextureKind, seed: number, size = TEXTURE_SIZE, invert = false, joints?: JointRead): Float32Array | null =>
+  drain(formSteps(kind, seed, size, invert, joints));

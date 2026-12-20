@@ -42,6 +42,20 @@ const rock: TexelFn = (u, v, seed) => {
   return c;
 };
 
+/**
+ * The rock's form, 0..1 (2026-12-20, surface relief: render/reliefForm.ts): its strata as low ledges, its grain as the rough of its face,
+ * a crack a groove along its line and a pit a small hole; never its lichen.
+ */
+export function rockForm(u: number, v: number, seed: number): number {
+  const warp = fbm(u * 3, v * 3, seed, 3, 3);
+  const strata = 0.5 + 0.5 * Math.sin((v * 6 + warp * 1.5) * Math.PI * 2);
+  const grain = fbm(u * 24, v * 24, seed + 3, 3, 24);
+  const crack = 1 - Math.abs(2 * fbm(u * 6, v * 6, seed + 7, 4, 6) - 1);
+  const pit = grain < 0.3 && hash2(Math.floor(u * 128), Math.floor(v * 128), seed) < 0.35;
+  const crackDepth = Math.min(1, Math.max(0, (crack - 0.9) / 0.06));
+  return 0.3 * strata + 0.6 * grain - 0.35 * crackDepth * crackDepth - (pit ? 0.15 : 0);
+}
+
 /** Wet flesh: pale meat, dark branching veins, soft glossy sheen without harsh blotches. */
 const flesh: TexelFn = (u, v, seed) => {
   const vein = 1 - Math.abs(2 * fbm(u * 8, v * 8, seed, 4, 8) - 1);
@@ -53,6 +67,14 @@ const flesh: TexelFn = (u, v, seed) => {
   if (sheen > 0) c = mixRgb(c, BASE.bone, sheen * sheen * 0.28);
   return c;
 };
+
+/** Flesh's form, 0..1 (2026-12-20, surface relief): its meat swelling, its veins raised along their branches under the skin; never its sheen. */
+export function fleshForm(u: number, v: number, seed: number): number {
+  const vein = 1 - Math.abs(2 * fbm(u * 8, v * 8, seed, 4, 8) - 1);
+  const meat = fbm(u * 16, v * 16, seed + 3, 3, 16);
+  const raised = Math.min(1, Math.max(0, (vein - 0.8) / 0.12));
+  return 0.6 * meat + 0.4 * raised * raised * (3 - 2 * raised);
+}
 
 /**
  * Horse hide: a soft mottle, nearly one value and only slightly warm. No hair lines:

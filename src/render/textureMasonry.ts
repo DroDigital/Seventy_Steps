@@ -88,6 +88,31 @@ export const brick: TexelFn = (u, v, seed) => {
   return c;
 };
 
+/** A smooth step from 0 at `a` to 1 at `b`. */
+export const ease = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * The bricks' form, 0..1 (2026-12-20, surface relief: render/reliefForm.ts): the same courses as `brick`, each brick's face standing
+ * proud of its mortar over a rounded arris, the joint deeper where the mortar has washed out, a spalled brick's face sunk to its core.
+ */
+export function brickForm(u: number, v: number, seed: number): number {
+  const wob = (fbm(u * 6, v * 6, seed + 50, 2, 6) - 0.5) * 0.25;
+  const y = v * 16 + wob * 0.6;
+  const row = ((Math.floor(y) % 16) + 16) % 16;
+  const x = u * 8 + (row % 2) * 0.5 + wob * 0.3 + (hash2(row, 1, seed) - 0.5) * 0.08;
+  const col = ((Math.floor(x) % 8) + 8) % 8;
+  const [fx, fy] = [x - Math.floor(x), y - Math.floor(y)];
+  const washed = Math.max(0, fbm(u * 5, v * 5, seed + 33, 2, 5) - 0.55) * 2;
+  const edge = Math.min(edgePx(fx, 16), edgePx(fy, 8));
+  const joint = 0.3 - 0.25 * Math.min(1, washed * 1.5); // the mortar's face, deeper where it has washed out
+  const spalled = hash2(col, row, seed + 9) < 0.07 && fbm(u * 32, v * 32, seed + 12, 2, 32) > 0.45;
+  const face = spalled ? 0.62 : 0.95;
+  return joint + (face - joint) * ease(0.4, 1.9, edge - washed);
+}
+
 /** Distances to the nearest two seed points and the tone of the nearest stone, from a tiling cell grid. */
 function voronoi(u: number, v: number, n: number, seed: number): readonly [number, number, number] {
   const [gx, gy] = [Math.floor(u * n), Math.floor(v * n)];
@@ -155,6 +180,19 @@ export const clapboard: TexelFn = (u, v, seed) => {
   return c;
 };
 
+/**
+ * The boards' form, 0..1 (2026-12-20, surface relief): each board a wedge, thickest at its butt (the foot of its course, `fy` 0) and thinning
+ * up to where the board above laps over it, so each course steps out over the next; a butt joint a shallow groove. As `clapboard` lays them.
+ */
+export function clapboardForm(u: number, v: number, seed: number): number {
+  const y = v * 16;
+  const row = Math.floor(y);
+  const fy = y - row;
+  const along = u * 2 + hash2(row, 2, seed) + 0.006; // (the joint `clapboard` draws is the 0.012 before each whole)
+  const butt = Math.abs(along - Math.round(along)) * 64; // texels to the joint along the board
+  return (0.95 - 0.7 * fy) - 0.18 * (1 - ease(0.3, 1.2, butt));
+}
+
 /** Roof shingles: staggered rows of 16 × 13 texel slates, shadowed lower edges, moss and a few gaps. */
 export const shingle: TexelFn = (u, v, seed) => {
   const y = v * 10; // an even number of rows, so the stagger tiles
@@ -170,6 +208,21 @@ export const shingle: TexelFn = (u, v, seed) => {
   if (edgePx(fx, 16) < 0.9 || tone > 0.96) c = scaleRgb(BASE.charcoal, 0.4);
   return c;
 };
+
+/**
+ * The slates' form, 0..1 (2026-12-20, surface relief): as `shingle` lays them, each slate thickest at its butt and thinning up under the
+ * course above, the joints between slates of a course a groove, a slate gone a hole down to the course beneath.
+ */
+export function shingleForm(u: number, v: number, seed: number): number {
+  const y = v * 10;
+  const row = Math.floor(y);
+  const x = u * 8 + (row % 2) * 0.5 + 0.25 * hash2(row, 0, seed);
+  const col = Math.floor(x);
+  const [fx, fy] = [x - col, y - row];
+  if (hash2(col % 8, row, seed) > 0.96) return 0.05; // gone
+  const slate = 0.95 - 0.65 * fy;
+  return 0.15 + (slate - 0.15) * ease(0.3, 1.4, edgePx(fx, 16));
+}
 
 /** Planks of unequal width with dark seams, wavy grain and knots; (2026-12-14) their ends butted at their own heights, nailed there, worn pale and stained dark where used. */
 export const wood: TexelFn = (u, v, seed) => {

@@ -124,7 +124,7 @@ export const deriveRelief = (h: Float32Array, size: number, tune: ReliefTune, co
 export function* reliefSteps(kind: TextureKind, seed: number, colour?: Uint8Array, size = TEXTURE_SIZE): Generator<void, Omit<ReliefSet, 'ms'> | null> {
   const tune = SURFACE_RELIEF.kinds[kind];
   if (!tune) return null;
-  const h = yield* formSteps(kind, seed, size, tune.invert);
+  const h = yield* formSteps(kind, seed, size, tune.invert, tune.joints);
   if (!h) return null;
   return yield* deriveSteps(h, size, tune, colour);
 }

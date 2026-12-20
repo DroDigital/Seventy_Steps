@@ -10,7 +10,7 @@ import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { laid } from './textureLaid';
-import { edgePx, type TexelFn } from './textureMasonry';
+import { ease, edgePx, type TexelFn } from './textureMasonry';
 
 const LATH: Rgb = mixRgb(BASE.rust, BASE.charcoal, 0.55);
 const STAIN: Rgb = mixRgb(BASE.rust, BASE.bone, 0.35);
@@ -31,6 +31,20 @@ export const plaster: TexelFn = (u, v, seed) => {
   return c;
 };
 
+/**
+ * The plaster's form, 0..1 (2026-12-20, surface relief: render/reliefForm.ts): a trowelled coat, a hairline crack a fine groove in it, and
+ * where it has fallen the lath standing in slats over the dark behind, the broken edge a step down; never its stains.
+ */
+export function plasterForm(u: number, v: number, seed: number): number {
+  const grain = fbm(u * 24, v * 24, seed, 3, 24);
+  const crack = 1 - Math.abs(2 * fbm(u * 6, v * 6, seed + 5, 4, 6) - 1);
+  const fall = fbm(u * 4, v * 4, seed + 17, 3, 4);
+  const coat = 0.82 + 0.08 * grain - 0.18 * ease(0.975, 0.992, crack);
+  const slat = (v * 16) % 1;
+  const lath = slat < 0.7 ? 0.3 + 0.05 * fbm(u * 32, v * 4, seed + 3, 2, 32, 4) : 0.05;
+  return lath + (coat - lath) * (1 - ease(0.685, 0.7, fall));
+}
+
 /** Wood panelling: four raised panels across and two up, stiles and rails between, the grain running up each, a bevel round every panel. */
 export const panel: TexelFn = (u, v, seed) => {
   const [x, y] = [u * 4, v * 2];
@@ -48,6 +62,18 @@ export const panel: TexelFn = (u, v, seed) => {
   const wear = fbm(u * 3, v * 3, seed + 9, 2, 3);
   return mixRgb(c, BASE.bone, Math.max(0, wear - 0.62) * 0.4);
 };
+
+/**
+ * The panelling's form, 0..1 (2026-12-20, surface relief): as `panel` frames it, the stiles and rails a flat frame, each panel's field raised
+ * from a margin sunk at the frame's inner edge up its bevel, the frame's own joints a groove.
+ */
+export function panelForm(u: number, v: number): number {
+  const [x, y] = [u * 4, v * 2];
+  const [fx, fy] = [x - Math.floor(x), y - Math.floor(y)];
+  const frame = Math.min(edgePx(fx, 32), edgePx(fy, 64));
+  if (frame < 4) return 0.62 - 0.32 * (1 - ease(0.2, 0.9, frame)); // stile and rail, the joint between
+  return 0.38 + 0.55 * ease(4, 5.6, frame); // the bevel up to the raised field
+}
 
 /**
  * Glazed tiles, laid by hand (2026-12-14, asked: the two-tone checkerboard was "repetitive and lacked aesthetic appeal"): eight courses of
@@ -82,3 +108,20 @@ export const tile: TexelFn = (u, v, seed) => {
   if (grout < 1.5) return scaleRgb(c, 1.04 - 0.1 * worn); // the glaze's edge catches the light, but not where it is worn
   return c;
 };
+
+/**
+ * The tiles' form, 0..1 (2026-12-20, surface relief): each tile as `tile` lays it, set a little off true (its own height), its glazed edge
+ * rounded down to the grout, a chipped corner and a crack sunk into it, a tile gone a hollow down to its bed; never its glaze or grime.
+ */
+export function tileForm(u: number, v: number, seed: number): number {
+  const p = laid(u, v, seed, { rows: 8, min: 7, max: 9, rowJitter: 0.12, jitter: 0.1, wander: 1.4, size: 128 });
+  const [col, row, fx, fy] = [p.col + 13 * p.row, p.row, p.fx, p.fy];
+  const grout = p.edge - (0.4 + 0.5 * hash2(col, row, seed + 23));
+  const tone = hash2(col, row, seed);
+  const bed = 0.12;
+  if (hash2(col, row, seed + 31) > 0.97) return bed; // gone
+  const chip = hash2(col, row, seed + 7) < 0.16 && (fx + fy < 0.24 || 2 - fx - fy < 0.18);
+  const crack = hash2(col, row, seed + 41) < 0.18 && Math.abs((fx - 0.5) * Math.sin(tone * 6.28) - (fy - 0.5) * Math.cos(tone * 6.28) + (fbm(u * 40, v * 40, seed + 9, 2, 40) - 0.5) * 0.12) < 0.04;
+  const face = 0.82 + 0.12 * hash2(col, row, seed + 3) - (chip ? 0.34 : 0) - (crack ? 0.22 : 0);
+  return 0.3 + (face - 0.3) * ease(0.3, 1.6, grout);
+}
