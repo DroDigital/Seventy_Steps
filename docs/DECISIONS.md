@@ -3792,7 +3792,7 @@ with frills, fins and many tendrils or heads, nothing like Dagon's outline".
   names her once and gives her no body; pictures by eighteen artists decide it (her sheet, "Reference synthesis").
 - **The body**: a gaunt scaled woman's trunk with a deep-sea fish's head, a crest of fin spines, frilled gills, long clawed arms and
   a skirt of fins; no legs: she stands and walks on eight arched tendrils, and the ground among them is free, so the investigator
-  walks in under her to strike. Her capsule, height and every number of her entry are as they were.
+  walks in under her to strike. Her capsule, height and every number of her entry are as they were, but her health (below).
 - **Three Tripo parts, one generation each** (no retry was needed): the matron, one tentacle laid along each of the eight tendrils,
   one neck with a head laid along each of the four necks. The neck was asked for with a lamprey's round mouth; Tripo made an eel's
   head with gaping toothed jaws, which was kept. All three are drawn to one palette in code (`mother_hydra_paint.py`).
@@ -3918,3 +3918,11 @@ with frills, fins and many tendrils or heads, nothing like Dagon's outline".
   that no animation may look stiff): they moved 32 cm fore and aft in the walk and 20 cm in the run, which on a body of 10.5 m
   reads as arms held still while her tendrils step. Each now swings 1.2 m in the walk and 1.3 m in the run, rising at the
   ends of its swing, the right a little after the left. The build's gate and `check.py` pass as before.
+- **Her health 1550 to 2100** (the one number of her entry changed; the rule of 2026-12-18, as with Father Dagon: a good-looking
+  motion is never made worse to fit the balance, the fight is mended by its numbers). The pull request's own check runs the
+  balance bot (`tests/balance.test.ts`), and it felled her in 32 s, under her tier's 35 to 170: the old body was 47 s and 0.30
+  lives. The cause is the body, not the new blow: without the eels' bite in her script the fight was 35 s. Standing on eight
+  tendrils all round her, with her hands hanging low and her necks' heads coming down to strike, she is reached at once from
+  any side, where the old body's two legs stood in the middle of her capsule. At 2100 her fight is as it was: 49 s and 0.30
+  lives (at 2250: 52 s and 0.32). The pair's fight (`tests/seaBosses.test.ts`, the bot from 8, 10 and 12 m) passes with it.
+  This is a first fit: the rebalance after the list is still owed, and docs/BALANCE.md is not rewritten here.

@@ -297,6 +297,9 @@ damage, 34 frames of warning); then, as she heaves herself up, the lower pair sn
 (3.43 m at 3.6 m, 17 damage, 18 frames after the first). The first is stepped aside from; the second punishes rolling in under
 her. Weight 2 of 9 in her second phase's script. `npm run audit` was not run, so docs/BALANCE.md does not count it yet.
 
+**Her health** is 2,100 (it was 1,550): on eight tendrils she is reached at once from any side, and the balance bot felled
+her in 32 s, under her tier's 35; at 2,100 her fight is as before the new body, 49 s and 0.30 lives (was 47 s and 0.30).
+
 **Her footfalls**: `walk` and `run` mark the frame each of the eight tendrils comes down (`plant0`..`plant7`), so the game's
 prints, the rings in the flood and the steps' sounds fall where each lands, rippling from her front to her back.
 
