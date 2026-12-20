@@ -137,3 +137,27 @@ sand dune base, cartoon, cute, toy`
 - [colossus_pyramids_turn_lantern.png](colossus_pyramids_turn_lantern.png)
 - [colossus_pyramids_acts.png](colossus_pyramids_acts.png) (`colossus_hammer`, `colossus_jaws`, `stoop`)
 - [colossus_pyramids_strike.png](colossus_pyramids_strike.png) (`colossus_paw --volumes`)
+
+## Rework — the god that feeds
+
+The investigator fights the god as it emerges. In [the last paragraphs of Under the Pyramids](https://www.hplovecraft.com/writings/texts/fiction/up.aspx)
+the witness first mistakes a feeding hand for the animal. Only the hand is hippo-sized. Making it alone fourteen metres high would lose
+that second discovery. The two rows should be legible at sword height before the player looks up into the larger mouth. The hands
+still come first and the god still falls to sand in the open Temenos.
+
+I could verify fewer than ten clear illustrations. I searched DeviantArt by both titles and by artist. ArtStation search and Bing
+Images yielded no further usable pictures. These are visual references only. None of their pixels go into the game.
+
+- [Parthidens](https://www.deviantart.com/parthidens/art/Under-the-Pyramids-432750553) fans the slender feelers out of a compact
+  row. The eye follows the tips before it sees the wrist.
+- [gomro](https://www.deviantart.com/gomro/art/From-UNDER-THE-PYRAMIDS-840627895) puts yellow hair and long hard points against
+  the black aperture. Keep that value contrast between the feeding heads and the body behind.
+- [MaestroMorte](https://www.deviantart.com/maestromorte/art/Under-The-Pyramids-496850784) crowds different animal faces together
+  in a mass of hair. Vary their size, pitch and appetite independently, with no row of long necks.
+- [Muninsheim](https://www.deviantart.com/muninsheim/art/Imprisoned-with-the-Pharaohs-451280129) makes the face a dark hollow
+  broken by curling shapes. Read the crown as a framing hood around the mouth.
+- [Spearhafoc](https://www.deviantart.com/spearhafoc/art/The-Great-Sphinx-471616459) contrasts dark blue flesh with ochre,
+  long forelimbs and a high head. Keep that silhouette but let the mouths on the ground do the reaching.
+
+I could not retrieve MelitaGermaine's Sphinx. I excluded SubComFeppo's floating humanoid and images of the procession, the
+architecture or a mummy alone. The tale settles the relative sizes, the nervous movement and the rigid feeding strokes.
