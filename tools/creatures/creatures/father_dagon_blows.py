@@ -19,7 +19,7 @@ from keykit import Clip
 import father_dagon_hands as hands
 import biped
 from father_dagon_clips import FEET, GAME, U, Feet, bowed, forth, legs, level
-from father_dagon_fall import arms
+from father_dagon_fall import LEFT, arms
 
 RIGHT = ('handR', 'wristR', 'curlR', 'thumbR', 'elbowR')  # his right hand's channels: keyed a few frames after his left's where he comes down on both
 
@@ -128,7 +128,10 @@ def dagon_monolith(sk, mod):
               curlL=(8,), curlR=(8,), wristL=(-16, 0, 0), wristR=(-22, 0, 0), elbowL=(0.8, -0.4, -0.4), elbowR=(-0.8, -0.3, -0.5))
     c.key(h0 - 14, ease='smooth', **arms(sk, mod, up, (0.66, 1.66, 0.06), (-0.62, 1.8, -0.02)))  # reared back on his right foot, both arms raised, the right the higher, the claws hooked
     top = dict(up, hips=(-0.035 * U, 0.036 * U, -0.06 * U), chest=(-15, -5, -2), head=(-9, 5, 0), jaw=(20, 0, 0))
-    c.key(h0 - 8, ease='smooth', **arms(sk, mod, top, (0.62, 1.84, 0.0), (-0.6, 1.9, -0.08)))  # to their height, and held a breath
+    top = arms(sk, mod, top, (0.62, 1.84, 0.0), (-0.6, 1.9, -0.08))
+    limbs = RIGHT + LEFT
+    c.key(h0 - 8, ease='smooth', **{k: v for k, v in top.items() if k not in limbs})  # to their height, and held a breath
+    c.key(h0 - 11, ease='smooth', **{k: v for k, v in top.items() if k in limbs})  # (the arms there first and falling a little before the trunk does: fallen with it in eight frames, their last frame alone was a quarter of the way down)
     feet.step('L', h0 - 22, h0 - 2, to=(0.04 * U, 0.26 * U), lift=0.1 * U, stamp=True)  # and he steps into it: the left foot comes down as the arms do
     down = level(mod, dict(rest, hips=(0.02 * U, -0.27 * U, 0.2 * U), hips_rot=(44, 3, 0), spine=(18, 2, 0), chest=(20, 3, 0), neck=(2, -2, 0), head=(-2, -3, 0), jaw=(6, 0, 0),
                            curlL=(0,), curlR=(0,), wristL=(-40, 0, 0), wristR=(-40, 0, 0), elbowL=(0.9, 0.4, -0.2), elbowR=(-0.9, 0.4, -0.2)))
