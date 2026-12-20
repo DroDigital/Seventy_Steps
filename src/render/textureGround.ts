@@ -49,17 +49,38 @@ export const dirt: TexelFn = (u, v, seed) => {
   const [x, y] = px(u, v);
   const grain = hash2(x, y, seed + 7);
   let c = ramp([[0.17, 0.12, 0.08], [0.29, 0.21, 0.14], [0.42, 0.33, 0.23]], 0.45 * broad + 0.4 * clod + 0.15 * grain);
-  const cell = 18; // stones: one in eight cells holds a small brown one
-  const [cx, cy] = [Math.floor(u * cell), Math.floor(v * cell)];
-  if (hash2(cx % cell, cy % cell, seed + 21) < 0.125) {
-    const [sx, sy] = [(cx + 0.25 + 0.5 * hash2(cx % cell, cy % cell, seed + 22)) / cell, (cy + 0.25 + 0.5 * hash2(cx % cell, cy % cell, seed + 23)) / cell];
-    const d = Math.hypot(u - sx, v - sy) * 128;
-    if (d < 1.5 + 1.1 * hash2(cx % cell, cy % cell, seed + 24)) c = mixRgb(c, [0.4, 0.35, 0.29], 0.8);
-    else if (d < 2.6 && u > sx) c = scaleRgb(c, 0.74); // its shadow
+  const stone = dirtStone(u, v, seed);
+  if (stone) {
+    if (stone.d < stone.r) c = mixRgb(c, [0.4, 0.35, 0.29], 0.8);
+    else if (stone.d < 2.6 && u > stone.sx) c = scaleRgb(c, 0.74); // its shadow
   }
   if (hollow < 0.3) c = scaleRgb(c, 0.8 + (hollow / 0.3) * 0.2); // a hollow, darker
   return c;
 };
+
+/** The small stone of dirt's cell under (u, v), if its cell holds one (one in eight): its centre's u, the texels from it and its radius. */
+function dirtStone(u: number, v: number, seed: number): { sx: number; d: number; r: number } | null {
+  const cell = 18;
+  const [cx, cy] = [Math.floor(u * cell), Math.floor(v * cell)];
+  if (hash2(cx % cell, cy % cell, seed + 21) >= 0.125) return null;
+  const [sx, sy] = [(cx + 0.25 + 0.5 * hash2(cx % cell, cy % cell, seed + 22)) / cell, (cy + 0.25 + 0.5 * hash2(cx % cell, cy % cell, seed + 23)) / cell];
+  return { sx, d: Math.hypot(u - sx, v - sy) * 128, r: 1.5 + 1.1 * hash2(cx % cell, cy % cell, seed + 24) };
+}
+
+/**
+ * Dirt's form, 0..1 (2026-12-20, surface relief: render/reliefForm.ts): its clods and broad swells, its hollows sunk and its small stones
+ * domed, from the very fields `dirt` is coloured by; the stone's painted shadow and the grain are paint, and are not read.
+ */
+export function dirtForm(u: number, v: number, seed: number): number {
+  const broad = fbm(u * 5, v * 5, seed, 3, 5);
+  const clod = fbm(u * 20, v * 20, seed + 3, 3, 20);
+  const hollow = fbm(u * 8, v * 8, seed + 13, 3, 8);
+  let h = 0.3 * broad + 0.5 * clod;
+  if (hollow < 0.3) h -= 0.22 * (1 - hollow / 0.3) ** 2;
+  const stone = dirtStone(u, v, seed);
+  if (stone && stone.d < stone.r + 0.6) h = Math.max(h, 0.62 + 0.38 * Math.sqrt(Math.max(0, 1 - (stone.d / (stone.r + 0.6)) ** 2)));
+  return h;
+}
 
 /** Mud: dark wet earth, faint ruts, a dull sheen where the water stands. */
 export const mud: TexelFn = (u, v, seed) => {

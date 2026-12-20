@@ -87,6 +87,7 @@ import { startBestiary } from './ui/bestiary';
 import { HINTS, panelOptions, playerStats, spawnHint, worldStats } from './ui/debugHooks';
 import { createCinemaUi } from './ui/cinemaUi';
 import { createDebugPanel } from './ui/debugPanel';
+import { reliefIsOn, reliefStats, setRelief, setReliefView } from './render/reliefAtlas';
 import { createEndingCard, NEW_GAME_FLAG } from './ui/endingCard';
 import { createDemoEnd } from './ui/demoEnd';
 import { createHud } from './ui/hud';
@@ -322,7 +323,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes });
+  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, relief: { set: setRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -501,6 +502,7 @@ const launch = (opts: StartOptions, shell: Shell): void => void startGame(opts, 
 
 const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
+if (params.has('relief')) setRelief(params.get('relief') !== '0'); // 2026-12-20: the surface relief, off unless asked for (render/reliefAtlas.ts; docs/SURFACE_MAPS.md)
 if (params.has('mounts')) void startMountGallery().catch(failedStart);
 else if (params.has('look')) startLookTest();
 else if (params.has('bestiary')) void startBestiary().catch(failedStart);

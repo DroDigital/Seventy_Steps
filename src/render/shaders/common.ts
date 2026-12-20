@@ -83,7 +83,7 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
  * `power` how tight the streak is; the streaks share the diffuse ceiling so overlapping torches never burn the floor white.
  */
 export const LAMPS_GLOSS_GLSL = /* glsl */ `
-vec3 lampLightGloss(vec3 p, vec3 n, float facing, vec3 eye, float power, out vec3 streak) {
+vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the normals the light and its streak fall by, which a texture's relief may turn: shaders/relief.ts; n: the face's own, for the shadow)
   vec3 sum = vec3(0.0);
   streak = vec3(0.0);
   if (outsideLamps(p)) return sum;
@@ -97,13 +97,13 @@ vec3 lampLightGloss(vec3 p, vec3 n, float facing, vec3 eye, float power, out vec
     float x2 = x * x;
     float win = 1.0 - x2 * x2;
     vec3 dir = to / max(d, 0.001);
-    float face = mix(1.0, max(dot(n, dir), 0.0), facing);
+    float face = mix(1.0, max(dot(nl, dir), 0.0), facing);
     float sh = 1.0;
     float slot = uLampSlot[i];
     if (slot > -0.5) sh = lampShadowOf(int(slot + 0.5), p, n);
     vec3 c = uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
-    streak += c * pow(max(dot(n, normalize(dir + eye)), 0.0), power);
+    streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
   }
   float peak = max(max(sum.r, sum.g), sum.b);
   streak /= 1.0 + 0.55 * peak;

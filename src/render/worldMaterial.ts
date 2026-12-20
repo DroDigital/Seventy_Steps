@@ -11,6 +11,7 @@ import { LAMP_SLOTS, WORLD_FRAG, WORLD_VERT } from './shaders/world';
 import { generateTexture, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
 import { generateFoliage } from './textureFoliage';
 import { packHeight, RELIEF } from './relief';
+import { reliefSlot, reliefUniforms } from './reliefAtlas';
 import { trample } from './trample';
 import { wetness } from './wetness';
 
@@ -132,6 +133,7 @@ export const worldUniforms = {
   uTrample: { value: trample.texture }, // the field of laid-down stems (render/trample.ts)...
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
   uStep: { value: Array.from({ length: FOOT_RINGS.slots }, () => new THREE.Vector4(0, 0, -100, 0)) }, // x, z, the time a boot landed, its strength
+  ...reliefUniforms, // 2026-12-20: every texture's relief, and whether it is on (render/reliefAtlas.ts)
 };
 
 export interface WorldMaterialOptions {
@@ -275,12 +277,21 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     });
   }
   const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
+  // 2026-12-20: each slot's surface relief (render/reliefAtlas.ts): its layer and the slope a byte means, or -1 where it has none
+  const reliefSlots = new Float32Array([-1, 0, -1, 0, -1, 0, -1, 0, -1, 0]);
+  if (solid && !o.tread && !o.wake && !o.sway && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') {
+    [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
+      const slot = kind && reliefSlot(kind, o.seed ?? 1, () => map(kind).image.data as Uint8Array);
+      if (slot) reliefSlots.set(slot, i * 2);
+    });
+  }
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
       ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
       uRelief: { value: new THREE.Vector2(relief, roadRelief) },
+      uReliefSlot: { value: reliefSlots },
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
       uMap2: { value: map(o.texture2 ?? o.texture) },
       uHasMap2: { value: o.texture2 ? 1 : 0 },

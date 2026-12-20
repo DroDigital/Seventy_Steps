@@ -126,6 +126,19 @@ export const cobble: TexelFn = (u, v, seed) => {
   return c;
 };
 
+/**
+ * The setts' form, 0..1 (2026-12-20, surface relief: render/reliefForm.ts): the same cells as `cobble`, read as height, never its paint.
+ * A sett rises from its joint over a rounded shoulder to a worn crown; a sunk one stands lower; where one is gone the earth lies lowest.
+ */
+export function cobbleForm(u: number, v: number, seed: number): number {
+  const [d1, d2, tone] = voronoi(u, v, 8, seed);
+  if (tone < 0.04) return 0;
+  const t = Math.min(1, Math.max(0, (d2 - d1 - 0.08) / 0.24));
+  const shoulder = t * t * (3 - 2 * t);
+  const dome = Math.max(0, 1 - d1 * 1.4);
+  return 0.12 + shoulder * (0.62 + 0.26 * dome) * (tone > 0.86 ? 0.72 : 1);
+}
+
 /** Clapboard siding: horizontal boards 8 texels tall, each lapped over the next, weathered paint peeling to grey wood. */
 export const clapboard: TexelFn = (u, v, seed) => {
   const y = v * 16;

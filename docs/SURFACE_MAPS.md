@@ -184,3 +184,69 @@ Default tuning, in a `src/data/` table keyed by `TextureKind`:
 - **D3: look.** Texel-faceted (nearest), recommended. Or filtered, smooth relief.
 - **D4: thresholds.** The §8 list as proposed, or your numbers.
 - **D5: scope.** Canaries `cobble`, `stone`, `dirt`; first-rollout exclusions `tile`, `parquet`, `libraryCrest`, `libraryRunner`, `cloth`, `water`, `hide`.
+
+---
+
+# Phase 2–3: the canaries (2026-12-20)
+**Decisions taken** (asked to choose; also in docs/DECISIONS.md): D1 = B (one array texture), D2 = the lantern and lamps only, D3 = texel-faceted and nearest, D4 = the §8 thresholds, D5 = `cobble`, `stone`, `dirt`. **The switch is off by default.** Turn it on with `?relief` or, under `?debug`, `window.relief.set(true)`.
+
+## What was built
+- **`render/reliefForm.ts`** (pure): each canary's height from its structural terms, never its paint:
+  - `cobble`: the Voronoi dome and gap of `cobbleForm`.
+  - `dirt`: `dirtForm`'s ruts, clods and stones.
+  - `stone`: the PSX pattern's luma after an edge-preserving smooth, with the paint taken out.
+- **`render/reliefMaps.ts`** (pure): wrapped central differences summed over three scales give the slopes; a separable wrapped blur gives the cavity, normalised to a tile mean of 1 with its floor. Float throughout.
+- **`render/reliefAtlas.ts`**: one `DataArrayTexture` (RG slopes, B cavity, A height), its layers made on first use and cached per `kind:seed`.
+- **`shaders/relief.ts`** + `world.ts`: sampled at the colour's exact coordinates through bombing, the pattern offset, patches and road edges.
+  - The perturbed normal (the unnormalised `n − gradient`, mean-preserving) reaches only lantern facing, lamp diffuse and gloss, lantern gloss and the floor streak.
+  - The cavity scales only the indirect share (the vertex light less the moon and the anomaly glow).
+  - Both fade with footprint (lod 0.5–2) and distance (6–14 m).
+- **Tunables:** `data/surfaceRelief.ts`.
+- **Debug views** (normals only, cavity only, split): `?debug` H panel `reliefCycle`, DEV only, absent from the release bundle (checked).
+
+## Thresholds
+| # | Threshold | Result | Pass |
+|---|---|---|---|
+| 1 | Off: 0 bytes differ from `main` | WebGL fixture: 12 renders byte-identical (main vs branch: cobble, road with bomb/patch/edges, dirt, stone, stoneOffset, brick; dry and wet). In the game, held A/B off→on→off restores exactly; across separate sessions main vs off is at run-to-run noise. | yes |
+| 2 | Base colour RGB identical | `tests/textureParity.test.ts`: every kind × 8 seeds, plus `packHeight` for stone, slab, brick, cobble | yes |
+| 3 | Mean luminance within ±2% | largest +0.09% (V2 crypt-in) | yes |
+| 4 | Colour L1 ≤ 4% | largest 1.17% (V1c) | yes |
+| 5 | Ambient: no pixel below 0.6 × its indirect share | ambient-only on/off ratio 0.627–1.082 on cobble (floor 0.6); slopes-only ambient changes 0 bytes | yes |
+| 6 | Per light mean Δ ≤ 1/255 | lantern +0.50/255 (max 51), lamp +0.42/255 (max 46) | yes |
+| 7 | Moon: differs only by cavity | slopes-only layer under the moon alone: 0 bytes changed | yes |
+
+**Orientation** (fixture, a stud's crown brighter on its lit side): floor 100/100, wall 100/100, the four turned copies 112/112, 109/110, 111/111, 113/114.
+
+## Stills
+Held A/B in one session: `window.fxlab.hold(true)`, then off, off, on, off with `window.relief.set()`. Separate sessions differ in 14–25% of pixels from frame noise alone, so they cannot measure this. At 1280×720, deep night:
+
+| View | Arguments | Pixels changed | Luminance | L1 | Max Δ |
+|---|---|---|---|---|---|
+| V1b College Street kerb | `hub:291:181:1.4:286:175:0` | 1.93% | +0.08% | 0.26% | 32 |
+| V1c College Street lamp | `hub:284:179:1.6:279:174:0` | 4.11% | +0.05% | 1.17% | 36 |
+| V2 crypt, in | `curwen_catacombs/crypt` `in` | 1.00% | +0.09% | 0.22% | 78 |
+| V2 crypt, back | `back` | 0.77% | +0.03% | 0.20% | 79 |
+| V3 Dunwich field, moon | `dunwich:200:200:1.7:208:210:0` | 0.09% | 0.00% | 0.03% | 21 |
+| V3 the same, rain | `--rain` | 0.02% | 0.00% | 0.01% | 15 |
+
+**What it looks like:** subtle. Cobbles gain a lit rim toward the lantern and lamp and deeper joints. Moonlit fields barely change, as D2 meant. In the off still, offA and offB differ by 0% (the crypt by 0.01–0.05%, from torch flicker).
+
+## Cost
+- **Making a set:** 11–50 ms each in Node, 11–55 ms in the browser; the Phase 1 estimate was 3–10 ms. The hub's first switch-on made 7 sets in 134 ms; each crypt layer took 39–48 ms. This is made on the frame that first needs it, so slice it or move it to a worker before Phase 4 brings in every kind.
+- **VRAM:** 1.33 MiB at the first capacity of 16 layers (85 KiB a layer), doubling as needed.
+- **Programs:** 19 world programs with the switch on or off; no new variants.
+- **Samplers and uniforms:** samplers 13 at most in use (12 on `main`). The world shader declares 203 uniform vectors and 13 samplers, held at ≤ 224 and ≤ 16 by `tests/lanternShafts.test.ts`.
+- **Shader** (SwiftShader, 320×180 full coverage, alternating): about +12% with the switch on at worst. The switch off costs about +4% against `main`, near run-to-run spread.
+- **In the game** at 1280×720, held frames: within noise.
+- **`?bench`:** cannot resolve the difference here. Under SwiftShader at 640×360 every row reads 1 fps with the switch off and on. The worst frames are 861–1630 ms off and 888–1864 ms on, and the two ranges overlap. Run it on a hardware GPU before Phase 4.
+- **Relative only:** SwiftShader numbers compare to each other, not to hardware; hardware GPU cost is still unmeasured.
+
+## Found on the way (not this work)
+- **The doubled slab lines in the crypt's floor are on `main`.** The room plan's floor inlays (`render/floorInlay.ts`, slabs drawn a shade darker or paler with polygon offset) are laid on a grid of their own, while the `slab` texture paints its joints on the texture's grid. The two grids do not meet. Hiding the inlays removes the rectangles; parallax and the affine warp are not the cause. Before `slab` gets relief in Phase 4, snap the inlays to the joint grid, or the relief will deepen both sets of lines.
+- **A three.js quirk:** once any `addLayerUpdate` is queued, three uploads only those layers, even on an array's first upload. `reliefAtlas` queues layers only after the first send.
+
+## Phase 4 (not started)
+- Every remaining kind's height from its own structure.
+- Making sets off the frame (sliced or in a worker).
+- The `slab`/inlay grids.
+- The exclusions of D5.

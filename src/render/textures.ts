@@ -91,7 +91,7 @@ const cloth: TexelFn = (u, v, seed) => {
 
 /** The PS1 patterns (data/psxDetail.ts), decoded once: each a 64 × 64 brightness against its own average (100 is average). */
 const psxPatterns = new Map<string, Uint8Array>();
-function psxPattern(name: string): Uint8Array {
+export function psxPattern(name: string): Uint8Array {
   let p = psxPatterns.get(name);
   if (!p) {
     const raw = atob(PSX_DETAIL[name]);
@@ -115,6 +115,22 @@ function quietStarts(pat: Uint8Array, alongX: boolean): number[] {
   return step.flatMap((s, i) => (s < mean * 0.8 ? [i] : []));
 }
 
+const quiets = new Map<string, { x: number[]; y: number[] }>();
+
+/** Where a seed starts a pattern across and down, in its texels: the texture's texel (x, y) shows the pattern's ((x + ox) % 64, (y + oy) % 64). */
+export function psxStart(pattern: string, seed: number): readonly [number, number] {
+  let quiet = quiets.get(pattern);
+  if (!quiet) {
+    const pat = psxPattern(pattern);
+    quiet = { x: quietStarts(pat, true), y: quietStarts(pat, false) };
+    quiets.set(pattern, quiet);
+  }
+  return [quiet.x[Math.floor(hash2(seed, 5, 17) * quiet.x.length)], quiet.y[Math.floor(hash2(seed, 9, 23) * quiet.y.length)]];
+}
+
+/** Which PS1 pattern a kind is drawn with, if it is one (stone, slab, wood). */
+export const PSX_KINDS: Partial<Record<TextureKind, string>> = { stone: 'stone', slab: 'slab', wood: 'wood' };
+
 /**
  * A kind drawn as a PlayStation texture artist drew it (round 79, asked for: "the best and fitting PS1 era textures"): the texture keeps the average
  * colour and light of the procedural one (so the realms' grades and the lamps see what they always saw) and takes its structure from a 64 × 64 pattern
@@ -133,11 +149,9 @@ function psx(base: TexelFn, pattern: string): TexelFn {
     }
     return m;
   };
-  const quiet: { x: number[]; y: number[] } = { x: [], y: [] };
   return (u, v, seed) => {
     const pat = psxPattern(pattern);
-    if (!quiet.x.length) [quiet.x, quiet.y] = [quietStarts(pat, true), quietStarts(pat, false)];
-    const [ox, oy] = [quiet.x[Math.floor(hash2(seed, 5, 17) * quiet.x.length)], quiet.y[Math.floor(hash2(seed, 9, 23) * quiet.y.length)]];
+    const [ox, oy] = psxStart(pattern, seed);
     const [x, y] = [(Math.floor(u * TEXTURE_SIZE) + ox) % PSX_SIZE, (Math.floor(v * TEXTURE_SIZE) + oy) % PSX_SIZE];
     const grain = 0.94 + 0.12 * fbm(u * 16, v * 16, seed + 31, 2, 16);
     return scaleRgb(meanOf(seed), (pat[y * PSX_SIZE + x] / 100) * grain);
@@ -145,7 +159,7 @@ function psx(base: TexelFn, pattern: string): TexelFn {
 }
 
 const TEXELS: Record<TextureKind, TexelFn> = {
-  stone: psx(stone, 'stone'), slab: psx(slab, 'slab'), wood: psx(wood, 'wood'),
+  stone: psx(stone, PSX_KINDS.stone!), slab: psx(slab, PSX_KINDS.slab!), wood: psx(wood, PSX_KINDS.wood!),
   rot, flesh, hide, water, cloth, grass, mud, sand, snow, cobble, brick, clapboard, shingle, rock, dirt, gravel, leaves, plaster, panel, tile,
   parquet, libraryCrest, libraryRunner,
 };
