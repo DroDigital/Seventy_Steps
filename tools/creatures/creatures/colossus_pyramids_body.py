@@ -1,70 +1,49 @@
-"""The upright god brought forward onto its two feeding hands."""
-
+"""The god of the dead and the feeding hands that bear its weight."""
 from __future__ import annotations
 
-from math import cos, pi, radians, sin
 import numpy as np
-
-from rig import Skeleton, euler, qinv, qmul, qrot
+from rig import Skeleton
 import tripo
 
 ID = 'colossus_pyramids'
-HEIGHT, RADIUS = 14.000, 4.200
-
+HEIGHT, RADIUS = 14., 4.2
 _CACHE = {}
-
-# Scaled Sphinx anatomical joint anchors (13.84 m tall, forepaws seated inward within cane reach, symmetric X, facing +Z)
-WRIST_L = np.array([2.28, 1.26, 3.30], float)
-WRIST_R = np.array([-2.28, 1.26, 3.30], float)
+WRIST_L = np.array([2.48, 1.26, 3.30])
+WRIST_R = np.array([-2.48, 1.26, 3.30])
 
 
-def paw_head_specs(side: str, wrist: np.ndarray):
-    """5 graduated beast-head digits splayed forward-outward from `wrist` (`L` or `R`), each with
-    articulated neck+head (`h0..4`), hinged lower jaw (`j0..4`), and twin darting 2-bone tentacles (`t0..4`)."""
-    sx = 1.0 if side == 'L' else -1.0
-    # Exact Lovecraftian ratio: inner and outer smallest, central and next inner largest
-    layout = [
-        (0, -28.0 * sx, 0.62, 1.24),  # inner digit (small)
-        (1, -5.0 * sx, 0.84, 1.44),   # second inner digit
-        (2, 18.0 * sx, 1.04, 1.62),   # central dominant hippo-head (largest)
-        (3, 41.0 * sx, 1.04, 1.56),   # next inner digit (co-dominant largest)
-        (4, 64.0 * sx, 0.74, 1.26),   # outer digit (small)
-    ]
+def hooks(start, k, sign, size):
+    """Two tips seen at different heights, converging a little towards the meal."""
+    out = []
+    for j in (-1, 1):
+        az = sign * ((k - 2) * .095 + .12 * j)
+        slope = [.16, -.11, .13, -.025, .24][k] + j * .115
+        root = start + np.array([j * .074 * size, .025 * j, 0])
+        reach = (.91 + .58 * size) * (1 + j * .12)
+        out.append((root, root + reach * np.array([az, slope, 1.])))
+    return out
+
+
+
+def paw_head_specs(side, wrist):
+    # The small first digit is on the inside. The two large mouths share a size,
+    # but rise at different heights from the same horizontal bed of hair.
+    sign = 1 if side == 'L' else -1
+    layout = [(-1.79, .43, .97), (-1.16, .91, 1.14), (-.22, 1.24, 1.29),
+              (.91, 1.24, 1.22), (1.79, .66, 1.02)]
     specs = []
-    for k, deg, sc, dist in layout:
-        ang = radians(deg)
-        fwd = np.array([sin(ang), 0.0, cos(ang)], float)
-        side_v = np.array([cos(ang), 0.0, -sin(ang)], float)
-        base = wrist + fwd * 0.45 + side_v * (sx * (k - 2) * 0.30)
-        base[1] = 0.62
-        head_p = wrist + fwd * dist
-        head_p[1] = 0.78 + 0.16 * sc
-        snout = head_p + fwd * (0.82 * sc) + np.array([0.0, -0.04, 0.0])
-        jaw_p = head_p + fwd * (0.28 * sc) + np.array([0.0, -0.26 * sc, 0.0])
-        jaw_tip = jaw_p + fwd * (0.56 * sc) + np.array([0.0, -0.05 * sc, 0.0])
-        t_root = head_p + fwd * (0.56 * sc) + np.array([0.0, -0.08 * sc, 0.0])
-        t_mid = t_root + fwd * (0.80 * sc) + np.array([0.0, 0.04 * sc, 0.0])
-        t_tip = t_mid + fwd * (0.82 * sc) + np.array([0.0, -0.02 * sc, 0.0])
-        specs.append({
-            'k': k,
-            'side': side,
-            'deg': deg,
-            'scale': sc,
-            'fwd': fwd,
-            'side_v': side_v,
-            'h_name': f'paw{side}_h{k}',
-            'j_name': f'paw{side}_j{k}',
-            'ta_name': f'paw{side}_t{k}a',
-            'tb_name': f'paw{side}_t{k}b',
-            'base': base,
-            'head': head_p,
-            'snout': snout,
-            'jaw': jaw_p,
-            'jaw_tip': jaw_tip,
-            't_root': t_root,
-            't_mid': t_mid,
-            't_tip': t_tip,
-        })
+    for k, (offset, sc, y) in enumerate(layout):
+        fwd = np.array([.093 * offset * sign, 0, 1.])
+        fwd /= np.linalg.norm(fwd)
+        head = np.array([wrist[0] + sign * offset, y, wrist[2] + 1.29 - .075 * offset ** 2])
+        mouth = head + fwd * (.59 * sc) - [0, .074 * sc, 0]
+        base = head - fwd * (.37 * sc)
+        jaw = head + fwd * (.17 * sc) - [0, .21 * sc, 0]
+        specs.append(dict(k=k, side=side, scale=sc, fwd=fwd, side_v=np.cross([0, 1, 0], fwd),
+                          h_name=f'paw{side}_h{k}', j_name=f'paw{side}_j{k}',
+                          ta_name=f'paw{side}_t{k}a', tb_name=f'paw{side}_t{k}b',
+                          base=base, head=head, snout=mouth, jaw=jaw, jaw_tip=jaw + fwd * (.47 * sc),
+                          hooks=hooks(mouth - .16 * sc * fwd, k, sign, sc)))
     return specs
 
 
@@ -127,40 +106,31 @@ BONE_RADII = {
 }
 
 
-def _lower(raw):
-    """Fold the hips back over the heels and bring the long arms down ahead of the chest.
-    Coordinates on the source are fractions of standing height. Keep the UV triangles
-    in the same space as the remeshed skin for the texture transfer.
+def _crouch(raw):
+    """Raise the shoulders above the haunches. The source's muzzle turns to its
+    left. Centre it, take the horns back to the nasal ridge and broaden the bite.
+    The original front feet sink inside the padded wrists.
     """
     x, y, z = raw.P.T
-    arm = (abs(x) > .245) & (y < .72)
-    tail = (z < .15) & ((z < .08) | ((abs(x) < .065) & (y > .28))) & (y < .51)
-    body_y = np.interp(y, [0, .13, .32, .51, .65, .82, 1], [0, .95, 2.55, 4.65, 6, 8.3, 13.86])
-    body_z = np.interp(y, [0, .16, .33, .51, .65, .82, 1], [-4, -4.1, -4.4, -2.7, -.2, 2.25, 3.8])
-    pts = np.stack((x * np.interp(y, [0, .3, .65, .84, 1], [13, 11, 10, 10, 19]),
-                    body_y, body_z + (z - .21) * 11), axis=1)
-    # Widen the hood around the upper mouth, preserving the outline of each shoulder.
-    hood = np.clip((y - .81) / .12, 0, 1) * np.clip((.27 - abs(x)) / .13, 0, 1)
-    pts[:, 0] *= 1 + .26 * hood
-    pts[:, 2] += hood * (z - .34) * 10
-    # The taper ends inside the palm. Keep the thorny elbows.
-    ax = np.interp(y, [.275, .55, .72], [2.28, 2.65, 3.2])
-    az = np.interp(y, [.275, .55, .72], [3.3, 1.55, .9])
-    taper = np.interp(y, [.18, .275, .4, .55, .72], [1, 21, 22, 14, 11])
-    center_z = np.interp(y, [.275, .4, .55, .72], [.275, .24, .18, .21])
-    center_x = np.interp(y, [.275, .4, .55, .72], [.34, .34, .32, .28])
-    pts[arm, 0] = (np.sign(x) * (ax + (abs(x) - center_x) * taper))[arm]
-    pts[arm, 1] = np.interp(y[arm], [.05, .275, .55, .72], [1.12, 1.3, 4.4, 7])
-    pts[arm, 2] = (az + (z - center_z) * taper)[arm]
-    # The tail bends sideways. Preserve its cross-section around the curved centreline.
-    tz = z[tail]
-    mid = np.interp(tz, [-.39, -.3, -.22, -.14, -.06, .02, .10, .15],
-                    [.2, .15, .15, .175, .23, .30, .39, .46])
-    pts[tail, 0] = x[tail] * 11
-    pts[tail, 1] = 4.1 + 1.8 * mid + (y[tail] - mid) * 10
-    pts[tail, 2] = -3.2 + (tz - .15) * 6.6
-    raw.P = pts
-    return pts
+    face = np.clip((z - .44) / .23, 0, 1)
+    foot = np.clip((.31 - y) / .18, 0, 1)
+    front = np.clip((z - .04) / .12, 0, 1)
+    tail = np.clip((-z - .69) / .11, 0, 1) * np.clip((y - .29) / .1, 0, 1)
+    x0 = x - np.interp(z, [.44, .6, .75, .9], [0, .038, .098, .138])
+    width = np.interp(z, [-.7, -.4, 0, .3, .5, .7, .91], [8, 9.5, 10.4, 10.9, 12, 16, 17])
+    xx = x0 * width
+    xx -= np.sign(x) * foot * (.49 * (1 - front) + .27 * front)
+    zz = np.interp(z, [-1, -.8, -.61, -.36, .05, .34, .52, .69, .88, 1],
+                   [-6.9, -5.3, -4.06, -2.35, .15, 2.35, 3.42, 4.48, 6.42, 6.56])
+    zz += front * foot * .94
+    yy = np.interp(y, [0, .11, .23, .46, .74, 1], [0, 1.35, 3.55, 6.1, 9.35, 13.87])
+    yy += 1.1 * foot * front
+    yy -= np.clip((-z - .04) / .48, 0, 1) * np.clip((y - .25) / .31, 0, 1) * 1.4
+    yy += tail * (4.65 - yy) * .63
+    ridge = np.interp(z, [.61, .71, .8, .89, 1], [.87, .68, .64, .585, .55])
+    yy = yy * (1 - face) + (9.55 + 12.5 * (np.minimum(y, ridge) - .48)) * face
+    raw.P = np.stack((xx, yy, zz), axis=1)
+    return raw.P
 
 
 def shell(scaled, triangles, voxel):
@@ -191,8 +161,8 @@ def shell(scaled, triangles, voxel):
 
 def _build_state():
     from mesh_ops import normals
-    raw = tripo.Body(ID, 1.0)
-    P, T = shell(_lower(raw), raw.T, .085)
+    raw = tripo.Body('colossus_source3', 1.0)
+    P, T = shell(_crouch(raw), raw.T, .091)
     # Flatten hind foot bottoms to Y=0 and keep overall Y strictly <= 13.90 < 14.0
     P[:, 1] -= P[:, 1].min()
     hind_floor = (P[:, 1] < 0.25) & (P[:, 2] < 0.0)
@@ -229,8 +199,8 @@ def add_paw_bones(sk: Skeleton):
         for sp in specs:
             sk.bone(sp['h_name'], w_name, sp['base'], sp['snout'], kin=(f'fore{side}',))
             sk.bone(sp['j_name'], sp['h_name'], sp['jaw'], sp['jaw_tip'])
-            sk.bone(sp['ta_name'], sp['h_name'], sp['t_root'], sp['t_mid'])
-            sk.bone(sp['tb_name'], sp['ta_name'], sp['t_mid'], sp['t_tip'])
+            for hook, (root, tip) in zip(('ta_name', 'tb_name'), sp['hooks']):
+                sk.bone(sp[hook], sp['h_name'], root, tip)
 
 
 def weights_dense(sk, pts: np.ndarray | None = None):
@@ -259,6 +229,19 @@ def weights_dense(sk, pts: np.ndarray | None = None):
             m_jaw = np.clip((9.55 - P[:, 1]) / 0.85, 0.0, 1.0) * np.clip((P[:, 2] - 3.69) / 0.85, 0.0, 1.0)
             w *= np.maximum(1.0 - 0.85 * m_jaw, 0.15)
         w_full[:, idx] = w
+
+    # The bare chin rides the hinge. Keep the upper lip independent when it opens.
+    x, y, z = P.T
+    muzzle = np.clip((z - 4.05) / .85, 0, 1) * np.clip((y - 6.9) / 1.1, 0, 1)
+    chin = np.clip((9.69 - y) / .29, 0, 1)
+    w_full *= (1 - muzzle[:, None])
+    w_full[:, sk.index('jaw')] += muzzle * chin
+    w_full[:, sk.index('head')] += muzzle * (1 - chin)
+    # Share the wrist with the pad. Both bend about the same joint.
+    for sign, side in [(1, 'L'), (-1, 'R')]:
+        wrist = np.clip((2.8 - y) / 1.46, 0, 1) * (z > 1) * (x * sign > 0)
+        w_full *= 1 - wrist[:, None]
+        w_full[:, sk.index('paw' + side)] += wrist
 
     top_idx = np.argsort(-w_full, axis=1)[:, :4]
     top_w = np.take_along_axis(w_full, top_idx, axis=1)

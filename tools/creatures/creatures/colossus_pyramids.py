@@ -1,6 +1,6 @@
 """
 Colossus Beneath the Pyramids (`public/creatures/models/colossus_pyramids.s7m`, 14.000 m tall, 4.200 m radius,
-14,000 / 6,800 / 3,000 tris, 1024 px page, 65 bones <= 256 cap, `jointed` crouching Sphinx-Colossus +
+14,600 / 8,100 / 5,600 tris, 1024 px page, 65 bones <= 256 cap, `jointed` crouching Sphinx-Colossus +
 custom twin 5-headed hippo-sized monstrous forepaws with darting `SCALES` tentacles, unlit dark eyes, ZERO glow).
 """
 
@@ -19,18 +19,18 @@ ID = 'colossus_pyramids'
 PLAN = 'jointed'
 KIND = 'horror'
 HEIGHT, RADIUS = bd.HEIGHT, bd.RADIUS
-TRIS = (14600, 7200, 3400)
+TRIS = (14600, 8100, 5600)
 PAGE = 1024
 OWN_MATTER = True
 SKINS = ['base']
 WAYS = {'unwrap': 'smart66'}
 ACROSS_SEAMS = (1, 2)
-CLOSED = ()  # already voxel-closed manifold (`voxel = 0.085 m`); avoid 6 mm `mesh_close` OOM on 14 m hull!
+CLOSED = ()  # already voxel-closed manifold (`voxel = 0.091 m`); avoid 6 mm `mesh_close` OOM on 14 m hull!
 VIEW = (18.5, (0.0, 6.8, 0.0))
 
 CORE_BONES = bd.CORE_BONES
 _PAW_PCS, _PAW_CAPS = parts.pieces_and_caps()
-EXTRA_TRIS = 1800 + sum(len(pc['tris']) for pc in _PAW_PCS)
+EXTRA_TRIS = 3760 + sum(len(pc['tris']) for pc in _PAW_PCS)
 TENT_BONES = [sp[k] for sp in bd.ALL_PAW_SPECS for k in ('ta_name', 'tb_name')]
 
 
@@ -75,7 +75,7 @@ def body():
 
 
 def extras(sk, body_p, body_t):
-    return _PAW_PCS + list(parts.heads())
+    return _PAW_PCS + list(parts.hands())
 
 
 def clay():
@@ -97,8 +97,8 @@ def clay():
 ANCHORS = {
     'crown': ('head', (0.0, 13.75, 4.13)),
     'mouth': ('jaw', (0.0, 8.85, 5.26)),
-    'palmL': ('pawL', (2.28, 0.08, 3.95)),
-    'palmR': ('pawR', (-2.28, 0.08, 3.95)),
+    'palmL': ('pawL', (2.48, 0.08, 3.95)),
+    'palmR': ('pawR', (-2.48, 0.08, 3.95)),
     'footL': ('footL', (1.73, 0.08, -3.45)),
     'footR': ('footR', (-1.73, 0.08, -3.45)),
 }

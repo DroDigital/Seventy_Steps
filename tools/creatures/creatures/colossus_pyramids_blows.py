@@ -53,10 +53,10 @@ def colossus_paw():
           paw_snapR=0.85, paw_fanR=0.9, t_extR=0.85)
     c.key(h0, 'snap', hips=(0.0, -0.22, 0.20), chest=(8.0, -10.0, 4.0), head=(6.0, 8.0, 0.0), jaw=(20.0, 0.0, 0.0),
           clavR=(8.0, 0.0, 0.0),
-          handR=(HR[0] + 0.55, HR[1] - 0.12, HR[2] + 1.05), handR_rot=(0.0, 0.0, 0.0),
+          handR=(HR[0] + 0.23, HR[1] - 0.08, HR[2] + 1.05), handR_rot=(0.0, 0.0, 0.0),
           morph_heave=0.45, paw_snapR=1.0, paw_fanR=1.0, t_extR=1.15)
     c.key(h1 + 8, 'smooth', hips=(0.0, -0.12, 0.10), chest=(5.0, -5.0, 0.0),
-          handR=(HR[0] + 0.35, HR[1] - 0.05, HR[2] + 0.70), t_extR=0.65)
+          handR=(HR[0] + 0.17, HR[1] - 0.05, HR[2] + 0.70), t_extR=0.65)
     c.key(n, 'smooth', **REST)
     return c.layer(cc.alive(n, 0.6, ends=n)).layer(cc.apply_swells(n, ends=n))
 
@@ -73,7 +73,7 @@ def colossus_grasp():
           paw_snapL=1.0, paw_fanL=1.0, t_extL=0.90)
     c.key(h0, 'snap', hips=(0.0, -0.15, 0.35), hips_rot=(0.0, -14.0, 0.0), chest=(7.0, 8.0, -4.0), jaw=(18.0, 0.0, 0.0),
           clavL=(6.0, 16.0, 0.0), clavR=(4.0, 14.0, -6.0),
-          handL=(-0.90, HL[1] + 0.55, HL[2] + 1.55), handL_rot=(8.0, -18.0, 0.0),
+          handL=(-0.54, HL[1] + 0.55, HL[2] + 1.83), handL_rot=(5.0, -8.0, 0.0),
           handR=(HR[0] - 1.05, HR[1] + 0.25, HR[2] - 1.50),
           paw_snapL=1.0, paw_fanL=-0.2, t_extL=1.22)
     c.key(h1, 'smooth', hips=(0.0, -0.43, 0.35), hips_rot=(0.0, 14.0, 0.0), chest=(7.0, 12.0, -4.0), jaw=(14.0, 0.0, 0.0),
@@ -100,10 +100,10 @@ def colossus_lumber():
           t_extL=0.80, t_extR=0.80, paw_snapL=0.8, paw_snapR=0.8)
     c.key(h0, 'snap', hips=(0.0, -0.25, 0.45), spine=(5.0, 0.0, 0.0), chest=(7.0, 0.0, 0.0),
           head=(4.0, 0.0, 0.0), jaw=(28.0, 0.0, 0.0),
-          handL=(HL[0] - 0.35, HL[1] + 0.20, HL[2] + 1.15), handR=(HR[0] + 0.35, HR[1] + 0.20, HR[2] + 1.15),
+          handL=(HL[0] - 0.10, HL[1] + 0.20, HL[2] + 1.15), handR=(HR[0] + 0.10, HR[1] + 0.20, HR[2] + 1.15),
           t_extL=1.15, t_extR=1.15, paw_snapL=1.0, paw_snapR=1.0, morph_heave=0.45)
     c.key(h1, 'smooth', hips=(0.0, -0.15, 0.30), chest=(5.0, 0.0, 0.0),
-          handL=(HL[0] - 0.20, HL[1], HL[2] + 0.70), handR=(HR[0] + 0.20, HR[1], HR[2] + 0.70),
+          handL=(HL[0] - 0.10, HL[1], HL[2] + 0.70), handR=(HR[0] + 0.10, HR[1], HR[2] + 0.70),
           t_extL=0.85, t_extR=0.85)
     c.key(n, 'smooth', **REST)
     return c.layer(cc.alive(n, 0.65, ends=n)).layer(cc.apply_swells(n, ends=n))
@@ -119,7 +119,7 @@ def colossus_sands():
           t_extR=0.90, paw_snapR=0.85)
     c.key(wf, 'snap', hips=(0.0, -0.25, 0.15), chest=(9.0, -4.0, 0.0), jaw=(22.0, 0.0, 0.0),
           clavR=(8.0, 0.0, 0.0),
-          handR=(HR[0] + 0.25, HR[1] - 0.15, HR[2] + 0.85), handR_rot=(10.0, 0.0, 0.0),
+          handR=(HR[0] + 0.25, HR[1] - 0.08, HR[2] + 0.85), handR_rot=(0.0, 0.0, 0.0),
           morph_heave=0.75, t_extR=1.18, paw_snapR=1.0)
     c.key(wf + 14, 'smooth', morph_heave=0.35, t_extR=0.55)
     c.key(n, 'smooth', **REST)
@@ -134,7 +134,7 @@ def colossus_hammer():
     hold_pose = dict(
         hips=(0.0, 0.15, -0.20), spine=(-5.0, 0.0, 0.0), chest=(-8.0, 0.0, 0.0), head=(-10.0, 0.0, 0.0), jaw=(26.0, 0.0, 0.0),
         clavL=(-18.0, 0.0, 6.0), clavR=(-18.0, 0.0, -6.0),
-        handL=(HL[0] - 0.30, HL[1] + 2.85, HL[2] - 0.20), handR=(HR[0] + 0.30, HR[1] + 2.85, HR[2] - 0.20),
+        handL=(HL[0] - 0.10, HL[1] + 2.85, HL[2] - 0.20), handR=(HR[0] + 0.10, HR[1] + 2.85, HR[2] - 0.20),
         handL_rot=(-32.0, 0.0, 0.0), handR_rot=(-32.0, 0.0, 0.0),
         morph_heave=0.60, t_extL=1.0, t_extR=1.0, paw_snapL=1.0, paw_snapR=1.0, paw_fanL=1.0, paw_fanR=1.0,
     )
@@ -142,11 +142,11 @@ def colossus_hammer():
     c.key(56, 'smooth', **hold_pose)
     c.key(h0, 'snap', hips=(0.0, -0.35, 0.35), spine=(8.0, 0.0, 0.0), chest=(11.0, 0.0, 0.0), head=(10.0, 0.0, 0.0), jaw=(14.0, 0.0, 0.0),
           clavL=(10.0, 0.0, 0.0), clavR=(10.0, 0.0, 0.0),
-          handL=(HL[0] - 0.65, HL[1] - 0.15, HL[2] + 1.05), handR=(HR[0] + 0.65, HL[1] - 0.15, HR[2] + 1.05),
+          handL=(HL[0] - 0.10, HL[1] - 0.08, HL[2] + 1.05), handR=(HR[0] + 0.10, HL[1] - 0.08, HR[2] + 1.05),
           handL_rot=(0.0, 0.0, 0.0), handR_rot=(0.0, 0.0, 0.0),
           morph_heave=0.90, t_extL=1.22, t_extR=1.22, paw_snapL=1.0, paw_snapR=1.0)
     c.key(h1 + 12, 'smooth', hips=(0.0, -0.15, 0.15), chest=(5.0, 0.0, 0.0),
-          handL=(HL[0] - 0.35, HL[1] - 0.05, HL[2] + 0.65), handR=(HR[0] + 0.35, HR[1] - 0.05, HR[2] + 0.65),
+          handL=(HL[0] - 0.10, HL[1] - 0.05, HL[2] + 0.65), handR=(HR[0] + 0.10, HR[1] - 0.05, HR[2] + 0.65),
           morph_heave=0.40, t_extL=0.70, t_extR=0.70)
     c.key(n, 'smooth', **REST)
     return c.layer(cc.alive(n, 0.6, ends=n)).layer(cc.apply_swells(n, ends=n))
@@ -197,7 +197,7 @@ def colossus_dunes():
           handL=(HL[0], HL[1] + 1.85, HL[2]), handL_rot=(-18.0, 0.0, 0.0),
           paw_snapL=0.85, paw_fanL=1.0, t_extL=0.95)
     c.key(mf, 'snap', hips=(0.0, -0.20, 0.15), chest=(7.0, 4.0, 0.0), clavL=(6.0, 0.0, 0.0),
-          handL=(HL[0] - 0.30, HL[1] - 0.12, HL[2] + 0.80), handL_rot=(10.0, 0.0, 0.0),
+          handL=(HL[0] - 0.10, HL[1] - 0.08, HL[2] + 0.80), handL_rot=(0.0, 0.0, 0.0),
           morph_heave=0.60, paw_snapL=1.0, paw_fanL=1.0, t_extL=1.22, t_extR=0.75)
     c.key(mf + 14, 'smooth', morph_heave=0.25, t_extL=0.60)
     c.key(n, 'smooth', **REST)

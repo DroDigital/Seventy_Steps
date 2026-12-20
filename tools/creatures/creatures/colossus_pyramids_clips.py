@@ -75,15 +75,16 @@ def apply_swells(period: int, ends: int = 0):
                 wave = fade * sin(beat)
                 dart = fade * max(0., cos(beat)) ** 4
                 cwave = fade * (cos(tau * u * 2.0 + k * 1.3 + sx * 0.7) if ends == 0 else (cos(tau * u * 2.0) - 1.0))
-                sc = float(np.clip(ext * (1.0 + 0.12 * wave) + .58 * dart, 0.08, 1.30))
-                s_vec = np.array([sc, sc, sc], float)
-                ch['scale_' + sp['ta_name']] = s_vec
-                ch['scale_' + sp['tb_name']] = s_vec
+                # Both hooks telescope about the mouth. The second catches up late.
+                for j, hook in enumerate(('ta_name', 'tb_name')):
+                    phase = beat - j * (1.1 + .26 * k)
+                    thrust = fade * max(0., cos(phase)) ** 4
+                    reach = min(1.38, .1 + .65 * ext + .77 * thrust)
+                    ch['scale_' + sp[hook]] = np.full(3, reach)
+                    ch.add(sp[hook], (8 * fade * sin(phase), 7 * fade * cos(phase), 0))
                 spread = (k - 2) * 3.5 * sx * fan
                 ch.add(sp['h_name'], (-3.5 * snap + 4.5 * wave - 5 * dart, spread + 2 * wave, 1.6 * cwave))
                 ch.add(sp['j_name'], (16.0 * max(0.0, snap) + 9 * dart, 0.0, 0.0))
-                ch.add(sp['ta_name'], (3.5 * ext * wave, 4.5 * ext * cwave, 0.0))
-                ch.add(sp['tb_name'], (5.0 * ext * cwave, 6.0 * ext * wave, 0.0))
     return layer
 
 
@@ -324,7 +325,9 @@ def carriage(clip, stage):
         # Bow the great mouth behind the row in the first phase.
         ch.add('neck', (11 * (1 - k), 0, 0))
         ch.add('head', (14 * (1 - k), 0, 0))
-        ch.add('jaw', (8 * k, 0, 0))
+        # Keep the seam of teeth shut until the throat gives.
+        ch['jaw'] = ch['jaw'] * k
+        ch.add('jaw', (12 * k, 0, 0))
         for side in 'LR':
             ch.add('t_ext' + side, .25 * k)
     clip.layers.insert(0, layer)
