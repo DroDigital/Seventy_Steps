@@ -51,11 +51,12 @@ def _peak(c):
 
 
 def balance(f, ch):
-    """The tail kept on the flood as the trunk is thrown forward, lowered or turned."""
-    pitch, turn = float(ch.v('hips_rot')[0]), float(ch.v('hips_rot')[1])
+    """The tail kept on the flood as the trunk is thrown forward, lowered or turned, and let down clear of the sail as he rears back."""
+    pitch, turn = max(0.0, float(ch.v('hips_rot')[0])), float(ch.v('hips_rot')[1])
+    reared = 0.2 * min(0.0, float(ch.v('hips_rot')[0])) + min(0.0, float(ch.v('spine')[0])) + 0.7 * min(0.0, float(ch.v('chest')[0]))  # (the back's sail comes down toward the tail's)
     lift = degrees(atan(-float(ch.v('hips')[1]) / ROOT))  # (a trunk let down: the tail's root with it, so the tail is lifted about it)
     for i, name in enumerate(TAIL):
-        ch.add(name, (-BALANCE[i] * pitch + (0.5 * lift if i < 2 else 0.0), -ROUND[i] * turn, 0.0))
+        ch.add(name, (-BALANCE[i] * pitch + (0.5 * lift if i < 2 else 0.0) + (reared if i == 0 else 0.0), -ROUND[i] * turn, 0.0))
 
 
 def layer(c, k):
@@ -113,12 +114,12 @@ def layer(c, k):
         for i, bone in enumerate(TAIL):
             rise, curl = DRAWN[i]
             held = up * (1.0 - down)
-            ch.add(bone, (rise * held, curl * held + LASH[i] * down * (1.0 - back), 0.0))
+            ch.add(bone, ((rise if k == 0 else 0.0) * held, curl * held + LASH[i] * down * (1.0 - back), 0.0))  # (his second phase's tail is carried lifted already)
         shiver = 0.04 * sin(f * 2.1) * up * (1.0 - down)
         if k == 0:
             soft(f, ch, sail=-0.34 * up * (1.0 - down), flare=0.2 * down * (1.0 - back))  # half risen, and slapped flat
         else:
-            soft(f, ch, sail=(-0.14 + shiver) * up * (1.0 - down) + 0.22 * _bump(f, peak + 3, 8, 26), flare=0.3 * down * (1.0 - back))
+            soft(f, ch, sail=(-0.1 + shiver) * up * (1.0 - down) + 0.22 * _bump(f, peak + 3, 8, 26), flare=0.3 * down * (1.0 - back))
 
     def wade(f, ch):
         w0, w1 = c.markers['hit0'][0] - 6, c.markers['hit1'][0]

@@ -115,7 +115,7 @@ def phase(sk, mod):
     c.key(0, **rest)
     mod.STAGE[0] = 0
     hunch = dict(rest, hips=(0.0, -0.05 * U, 0.02 * U), hips_rot=(7, 0, 0), spine=(6, 0, 0), chest=(9, 0, 0), neck=(6, 0, 0), head=(10, 0, 0), jaw=(2, 0, 0),
-                 handL=h0['L'] + [-0.12 * U, 0.14 * U, 0.1 * U], handR=h0['R'] + [0.12 * U, 0.14 * U, 0.1 * U], curlL=(46,), curlR=(46,), thumbL=(24,), thumbR=(24,),
+                 handL=h0['L'] + [-0.05 * U, 0.14 * U, 0.17 * U], handR=h0['R'] + [0.05 * U, 0.14 * U, 0.17 * U], curlL=(46,), curlR=(46,), thumbL=(24,), thumbR=(24,),
                  elbowL=(0.9, 0.0, -0.6), elbowR=(-0.9, 0.0, -0.6), clavL=(0, 0, 5), clavR=(0, 0, -5))
     c.key(14, ease='smooth', **hunch)  # hunched over his own swelling trunk, the claws drawn in
     c.key(SPLIT - 2, ease='smooth', **dict(hunch, hips=(0.0, -0.065 * U, 0.02 * U), chest=(12, 0, 0), head=(13, 0, 0), jaw=(6, 0, 0), curlL=(60,), curlR=(60,)))

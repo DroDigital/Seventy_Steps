@@ -118,12 +118,14 @@ def dagon_wake(sk, mod):
         keys = place(mod, sk, keys, 'R', 'webR', polar(bearing, reach, height))
         return place(mod, sk, keys, 'L', 'palmL', prop)
     c.key(h0 - 16, ease='smooth', **swept(dict(low(-34, 0.17, -0.05, 0.26), elbowR=(-0.9, 0.3, -0.3)), 74, out - 3.4, 1.6))  # down onto his left hand, the right arm drawn back wide
+    lag = 12.0  # degrees the hand ends behind the water it drives (still within the sphere): its arm does not cross under his own head
     for fr in range(h0, h1 + 1):
         go = (fr - h0) / (h1 - h0)
         lunge = 0.42 - 0.06 * (2 * go - 1) ** 2  # his whole length thrown after the hand, from his right across to his left
-        c.key(fr, ease='linear', **swept(low(-24 + 64 * go, lunge, -0.12 + 0.12 * go), hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * go, out, 0.6))  # swept through the flood
-    c.key(h1 + 7, ease='out', **swept(low(40, 0.25, 0.0), hit['arc'][1] - 6, out - 0.3, 3.5))
-    c.key(h1 + 15, ease='smooth', **swept(low(10, 0.2, 0.03, 0.28), 10, out - 1.6, 4.0))  # the arm brought back before him the way it went
+        bearing = hit['arc'][0] + (hit['arc'][1] + lag - hit['arc'][0]) * go
+        c.key(fr, ease='linear', **swept(low(-24 + 86 * go, lunge, -0.12 + 0.12 * go), bearing, out + 0.5 * go, 0.6))  # swept through the flood, the trunk turned after it
+    c.key(h1 + 7, ease='out', **swept(dict(low(56, 0.3, 0.0), neck=(-14, 0, 0), head=(-32, 0, 0), elbowR=turned((-0.8, -0.6, 0.0), 56)), hit['arc'][1] + lag, out - 0.6, 0.5))  # carried on through the flood (the arm kept low: under his head, clear of the fin at its cheek)
+    c.key(h1 + 15, ease='smooth', **swept(dict(low(16, 0.2, 0.03, 0.28), neck=(-12, 0, 0), head=(-30, 0, 0), elbowR=turned((-0.8, -0.6, 0.0), 16)), 12, out - 2.6, 1.0))  # and drawn back before him through the water, the way it went
     c.mark(hit0=h0, hit1=h1, cry=h0 - 8)
     return ending(c, sk, mod, b, f, h1 + 22)
 

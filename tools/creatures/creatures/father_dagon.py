@@ -195,12 +195,16 @@ def _held(bones, w, names):
     return (w * np.isin(bones, names)).sum(1)
 
 
+ROOT = (0.42, 0.5, 0.6, 0.68)  # down his middle line: about the tail's root
+
+
 def _laid(p):
     """The sail laid back, and how far down his middle line each point is. Each spine and the web between is drawn down to the back and
     swept toward the tail by how far it stood out of it (father_dagon_form.sail)."""
     height, out, aft, along = form.sail(p, SPINE)
     lay = np.minimum(height, 2.4)
-    return aft * (0.4 * lay)[:, None] - out * (0.62 * lay)[:, None], along
+    sweep = 1.0 - 0.85 * smooth(ROOT[0], ROOT[1], along) * smooth(ROOT[3], ROOT[2], along)  # (where his back turns into his tail the fan only closes: swept there, the tail's spines and the back's would cross as the sail stands past its height)
+    return aft * (0.6 * lay * sweep)[:, None] - out * (0.8 * lay)[:, None], along
 
 
 def _furled(p, n, bones, w):
@@ -286,7 +290,7 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HUNG = ({'L': (1.55, -3.3, 0.85), 'R': (-1.55, -3.3, 0.85)}, {'L': (2.2, -2.95, 0.9), 'R': (-2.2, -2.95, 0.9)})  # each wrist from its shoulder: his first phase's long arms hang before his thighs, his second's are held wide of him, as made
+HUNG = ({'L': (1.85, -3.25, 0.95), 'R': (-1.85, -3.25, 0.95)}, {'L': (2.2, -2.95, 0.9), 'R': (-2.2, -2.95, 0.9)})  # each wrist from its shoulder: his first phase's long arms hang before his thighs, his second's are held wide of him, as made
 
 
 class Hang(dict):
