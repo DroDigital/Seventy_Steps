@@ -59,7 +59,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | Edward Hutchinson | 120 | red | |
 | Ephraim Waite | 110 | red | |
 | Father Dagon | 150 | ichor | 2026-12-20 (the rework programme): the rising of the tale: hunched over his flank, the scales split along both sides and the ichor runs; he heaves up out of the flood to his height, the sail's spines snap erect down his back, the gill covers rip open, and he gives three measured calls |
-| The Flying Polyp (`flying_polyp_boss`) | 92 | black | |
+| The Flying Polyp (`flying_polyp_boss`) | 92 | black | 2026-12-20 (rework 4): it shudders and draws the air in, two lower throats tear open one after the other in black blood, the lids above them peel back as the wind rises, and the new throats take up the whistle |
 | The Haunter of the Dark | 110 | none | |
 | Joseph Curwen | 120 | dust | |
 | Keziah Mason | 96 | red | |
@@ -80,3 +80,10 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 
 The order: the rework list first, each brought to the standard as it is reworked (Charles le Sorcier, the Whisperer, the Flying Polyp,
 Mother Hydra, Father Dagon, the Colossus); then the rest, a few at a time, each read again from its tale for what its change is.
+
+### Polyp Swarm — heard (2026-12-20)
+
+The 92-frame change opens the lower mouths one after the other in black blood. The eyes follow as the wind rises
+and stay open from then on. The tale's whistling from both sides of the passage suggested the extra throats.
+Its sounds (`CLIP_SOUNDS.flying_polyp`): the air drawn in (frame 2), the first throat split (30), the second torn (38), the
+black blood (34 and 51), the lids (50), and the throats whistling together at the wind's height (57); the old cry stays on 34.

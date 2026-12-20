@@ -3669,6 +3669,44 @@ The author: "he should completely transform into the monster that the references
   00:03 UTC, after the branch's own check had found the plan paid, and `account_get_usage` read just after gave the Starter plan,
   active. They stand as made on a paid plan.
 
+## The Polyp Swarm reworked (2026-12-20)
+
+- **The boss alone.** The many eyes and mouths in the pictures belong to three Polyps sharing a skin. One Tripo
+  generation supplied all three, turned and scaled separately. The eyes never follow the investigator. In
+  *The Shadow out of Time* these creatures have no sight. See the references and build in
+  [the Flying Polyp sheet](creature_models/flying_polyp.md#rework--polyp-swarm-only).
+- **At half health** two more throats open in black blood, one after the other. The whistle heard from both
+  directions in the passage suggested the change. The new sounds remain pending at the author's request.
+  The wind, flickering visibility and timing of the blows carry over. The belly stays within reach of all five
+  weapons, so the fight data and the standard Flying Polyp stay as they were.
+- **Checking several frames of a clip.** On this rig of 197 bones, rebuilding the weld and finding the open rims
+  for every picture repeated most of the work. For a mesh clip, `tools/creatures/check.py` now builds one
+  `selfhit.Body` and passes it to `selfhit.inside`. Each frame still computes which parts are hidden, poses the
+  mesh and measures the depths. Callers that omit the body keep the old behaviour. The five-frame phase sheet
+  was byte-for-byte identical before and after the change. The build's collision checks are unchanged.
+
+## The Polyp Swarm's change of phase heard (2026-12-20)
+
+- **Why here.** Rework 4 (PR #437) was made in another account, whose session could not confirm its ElevenLabs plan was a paid
+  one, so its takes were not used. The six sounds were made in this session on the author's Starter plan (checked with
+  `account_get_usage` first: tier starter, status active), v3 at prompt influence 0.5, two takes each, and processed as the
+  section note in public/audio/CREDITS.md says.
+- **Length is a setting, not words.** The first two tears came back at 5 s although the prompt asked 1 s: with the duration on
+  auto, a length written in a prompt is only a hint. They were made again with `duration_seconds` 1.0 and the length left out of
+  the prompt (the author, asked, 2026-12-20). From here on a sound's length is set with `duration_seconds`; the other ten Polyp
+  takes came out near the lengths asked and stay.
+- **The markers** (`snd_draw` 2, `snd_split` 30, `snd_tear` 38, `snd_gush` 34 and 51, `snd_lids` 50, `snd_chorus` 57) sit on the
+  beats the change already had: the indrawn air under the tremor, each throat on its own morph's start, the blood on the first
+  and last gore, the lids on theirs, the chorus where the wind is at its height. The old cry on 34 is kept. They belong to
+  `flying_polyp` (the owner of `flying_polyp_boss.s7m`); the standard Flying Polyp marks none.
+- **The rebuild.** The build's working files stay on the machine that built them, so the model was built again here from the same
+  Tripo export (`01a29109-848d-746c-ab89-a91b8f11800b`, through `glb_plain.mjs` and `tripo_body.py --ahead=-y`); the body read the
+  same 1,023,889 points and 1,998,148 triangles as the sheet records. It is the same Polyp, not the same bytes: the 31 clips are
+  identical number for number (the phase clip gains only the six markers), the size, the triangles, the page's figures and the
+  hurt shape's are as the sheet records; but the nearest level matches the first build only to within 0.74 cm at 99% of its
+  points (13 cm at most), the far levels to within 27 cm, and the skin's page is laid out afresh, because those stages are not
+  repeatable from run to run.
+
 ## Father Dagon reworked (2026-12-20, the boss rework programme; docs/creature_models/father_dagon.md, Rework)
 
 - **The references decide the body** (the author). The decision of 2026-12-06 ("a man's outline grown vast ... no fins") is set
