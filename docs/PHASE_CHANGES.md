@@ -20,7 +20,9 @@ docs/CREATURE_MODELS.md §8; this page is how it is met and which bosses meet it
    (`render/audio/creatureFoley.ts`). The game's own phase sting and its burst of light stay under them.
 5. **Bled.** Its blood is the tale's: `gore_<bone>` markers gush and spatter that creature's blood (`data/gore.ts`) from that bone, out from
    the body and ahead (`render/models/modelMarks.ts`). Nothing bleeds that the tale gives no blood (a light, a spectre, a god outside).
-   The Gore setting governs it.
+   And it bleeds only where the change wounds it (the author, 2026-12-20: "only contain blood when it's logical. Like with the
+   whisperer or Wilbur"): a part bursting out through the flesh, a skin splitting, a throat torn open. A body that only rises, unfolds,
+   swells or sheds its covering does not bleed. The Gore setting governs it.
 6. **Held.** `tests/creatureFoley.test.ts`: every marked sound is its creature's and its files are there, every marked blood comes out of
    one of its bones, and an act's markers are heard on its own frames.
 

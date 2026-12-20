@@ -3706,3 +3706,13 @@ The author: "he should completely transform into the monster that the references
   hurt shape's are as the sheet records; but the nearest level matches the first build only to within 0.74 cm at 99% of its
   points (13 cm at most), the far levels to within 27 cm, and the skin's page is laid out afresh, because those stages are not
   repeatable from run to run.
+
+## A change of phase bleeds only where it wounds (2026-12-20)
+- **The author:** "The phase change should only contain blood when it's logical. Like with the whisperer or Wilbur." Wilbur bleeds
+  ichor where the feelers burst out of his belly and the legs split the trousers; the Whisperer bleeds pale where each of the Mi-Go's
+  parts comes through. So `gore_<bone>` markers go only where the change tears the body (a part bursting out, a skin splitting, a
+  throat torn open); a body that only rises, unfolds, swells or sheds its covering does not bleed. Written into docs/PHASE_CHANGES.md
+  (5, Bled) and docs/CREATURE_MODELS.md §8, and into the Colossus's rework prompt. The blood column of PHASE_CHANGES.md's table names
+  the blood a boss would bleed, not a promise that its change bleeds.
+- **Already done:** the Polyp Swarm's throats tear open in black blood, Charles retches blood as the elixir fails, and Father Dagon's
+  scales split as the ichor runs (PR #438): each wounds the body, so each stays.
