@@ -3706,3 +3706,58 @@ The author: "he should completely transform into the monster that the references
   hurt shape's are as the sheet records; but the nearest level matches the first build only to within 0.74 cm at 99% of its
   points (13 cm at most), the far levels to within 27 cm, and the skin's page is laid out afresh, because those stages are not
   repeatable from run to run.
+
+## Father Dagon reworked (2026-12-20, the boss rework programme; docs/creature_models/father_dagon.md, Rework)
+
+- **The references decide the body** (the author). The decision of 2026-12-06 ("a man's outline grown vast ... no fins") is set
+  aside at that word: twenty artists' pictures (two sites, none AI-made) give him a great fish's head, a sail of spines down the
+  back, fins, scales and a heavy tail, and the tale keeps him a man's outline on two legs with two eyes. A tail sets him apart from
+  Mother Hydra.
+- **One Tripo body, kept at the first generation.** Its tail came 7.5 m long behind his heels: drawn in to 0.7 of its length and
+  curled to his right, so it sweeps inside the temple. Its gill covers are at the head's sides, not across the ribs as the design
+  said, and stand as generated.
+- **Within his capsule.** Grown so his skull's top is at 10.5 m, the tallest spines over his head ended at 11.3 m; what stands over
+  10.45 m (spines only) is eased down to end at 10.99 m (`father_dagon_form.py` `CREST`). His entity has an `assembly`, not a
+  `sprite`, so a `model.over` was not the simplest way.
+- **By hand**: the jaw and five tail bones (Tripo's biped rig has neither); the tail's last three bones are a loose part
+  (`LOOSE_PARTS`, 2026-12-19). Three morphs: the sail furled or erect, the gill covers, the swell of throat and flanks.
+- **Two carriages on one body**: his first phase bowed with the sail laid back, his second reared with the sail erect and the gills
+  working. The clips both phases play are made twice (`<clip>@1`); the carriage, the hang of the arms and the tail's curl of each
+  phase are read from his own module. No shared build tool was changed.
+- **Triangles** 20,000 / 9,000 / 4,000 to 14,000 / 6,800 / 3,000 (a horror's nearest level, as the brief asks). The clips' unit 6.27
+  to 5.9 (his new skeleton's). The `phase` clip 140 to 150 frames.
+- **Re-animated at the author's word** ("the animations look extremely stiff"): his feet step in the blows and the change of phase,
+  the weight goes over the carrying foot, the shoulders roll against the hips, an arm is never the other's mirror, the tail coils,
+  lashes and rings, the claws clench and open.
+- **Hands face what they do** (the author: "Always make sure the hands face the logical direction"): every keyed hand pose names
+  its palm's and fingers' directions and the wrist is turned to them (`father_dagon_hands.py`; the search's results are kept in
+  the build folder, `hands.pkl`, so a rebuild does not repeat it).
+- **The blows step and lunge to reach.** His new arms are short for his bulk (3.9 m shoulder to wrist): the two-arm sweep's and the
+  one-arm sweep's hit spheres are beyond planted feet. The one-arm sweep's hand ends 8 degrees behind the sphere's middle (inside it)
+  so its arm does not cross under his own head, and he bears on no hand in it: a hand set down before him ended under his breast
+  as he turned, so the left arm is thrown back as a counterweight. Every strike is inside its sphere on every frame of its window.
+- **The slam's arms** reach their height three frames before the trunk and fall a little before it: falling with it in eight
+  frames, the forearm turned 65 degrees in the last frame (the game's test of a clip's steadiness allows 60).
+- **His health 1500 to 1200** (the one number changed; the rule of 2026-12-18: a good-looking motion is never made worse to fit
+  the balance, the fight is mended by its numbers). Stepping and shifting, he is found by 43% of the bot's swings (the old body:
+  50%), his part of the pair's fight ran a quarter longer and Mother Hydra's damage with it, and `tests/seaBosses.test.ts` failed
+  from 8 m and 10 m (1.37 and 1.01 lives; under 1 allowed). Over eighteen fights (starts of 8, 10 and 12 m, six seeds): the old
+  body 122 s and 0.75 lives, sixteen in band; the new at 1500 health 152 s and 0.88, twelve in band; at 1200 health 118 s and 0.69,
+  sixteen in band. The fight is noisy either way, and Mother Hydra's own rework will move it again: a proper rebalance is still owed.
+- **`tests/modelMorphs.test.ts`** names the bodies that have morphs; his is added (the test is not otherwise changed).
+- **The sounds** were made on a paid ElevenLabs plan (Starter, checked before the first generation), seven sounds of two takes,
+  two made again with a changed prompt; the takes were chosen by measurement, not by ear.
+- **Not done, for the author to decide**: whether the self-hit gate should stop counting touches of a few points (the author,
+  2026-12-20: "this should never be considered a touch"). The gate still fails a build on any point past 2.5 cm for more than six
+  frames; here every such touch was cleared by a line or two and no motion was bent to one.
+- **The test arena is bare** (the author, 2026-12-20, on a picture of this work in which the arena's purple doorway stood where
+  his legs were and a column before him: "remove the columns and portal in the test arena so something like this never happens
+  again"). The arena the running game makes (`?arena`, `?spawn`, `?bestiary`, and so every tool that photographs them) has no
+  pillars, no ring of columns and no "Door That Should Not Be": neither drawn nor in the way (`GameOptions.bare`, set by
+  `main.ts`; `createArenaWorld(bare)`, `createArenaScene(bare)`; `tests/arenaBare.test.ts`). Its low walls, the Elder Sign, the
+  tome, the dummy and the stones only a fractured mind sees stay. The simulation's tests call `createGame` without `bare` and
+  keep the arena every fight on record was measured in: taking the pillars out from under the bots would move every boss's band
+  at once, other sessions' bosses among them.
+- **His belly is not white.** As Tripo painted it, the pale of his belly and throat went white in the arena's moonlight, as Mother
+  Hydra's white belly does, and the two are to look nothing alike: his page draws the pale to a sickly yellow-grey and caps its
+  brightness (`father_dagon_paint.py` `SICKLY`, `SICK_TOP`); the eyes keep their pale and the mouth its red.

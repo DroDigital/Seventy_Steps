@@ -1,5 +1,9 @@
 # Father Dagon
 
+**Remade on 2026-12-20** (the boss rework programme): a new body, skeleton, page, clips and change of phase. The section
+"Rework" at the end of this sheet is what he is now; what stands between here and there describes the body of 2026-12-07 and is kept
+as its record.
+
 A colossus, 11 m, fought beside Mother Hydra in the flooded temple of Y'ha-nthlei (systems/seaBosses.ts). Remade on 2026-12-07 at
 the author's word ("The bosses look ridiculous and not even scary, it's a lovecraftian horror soulslike experience after all.....
 Try to use Tripo AI for them."): **his body was generated with Tripo AI on the author's account on 2026-12-07** (text to model,
@@ -161,3 +165,212 @@ face does not read at the room's length, only his shape: the dread is in the siz
 - **Motion in play.** I looked at frame strips, not a played fight.
 - **The wake** reaches the sphere's near surface only (6 cm outside it at its worst, inside the gate's 15 cm): the volume is further
   out than his arm and lunge.
+
+## Rework (2026-12-20, the boss rework programme)
+
+Why: the reference review (docs/CREATURE_REVIEWS.md) read the body of 2026-12-07 as "a grey giant with rock-like skin", with no fish
+head, fins or scales, far from what the artists draw; and the author: "The references decide the body." So the body, its skeleton,
+its page and its clips are new, and his change of phase is brought to the standard (docs/PHASE_CHANGES.md). The decision of
+2026-12-06 ("a man's outline grown vast ... no fins") is set aside at that word (docs/DECISIONS.md). His size in the temple (11 m,
+a capsule of 3.3 m), his blows' numbers and his data stand.
+
+### The references (docs/CREATURE_MODELS.md §6)
+
+Looked for again on two sites, DeviantArt (its search feed, fifteen queries: 118 pictures) and ArtStation (its search, two queries:
+80 projects), each picture downloaded to the scratchpad (never the repository) and looked at. Only pictures that clearly show him
+are kept, one hand each, twenty in all:
+
+| artist | picture | what it shows |
+|---|---|---|
+| KingsOfEvilArt | "Lovecraft - Father Dagon" I to VI (DeviantArt, 2013 to 2021, ink) | a fish's or an iguana's head, a crest of spines from the brow down the whole back, four clawed webbed limbs, a long finned tail |
+| hubertspala | "Father Dagon" (DeviantArt, 2018 ink, 2020 colour) | at the monolith: a finned head crest, frilled fins at the shoulders and forearms, webbed claws, a tail |
+| Barguest | "Father Dagon" (DeviantArt, 2010) | risen from the water to the waist: a fish's head with a spiny crest fin, a man's muscled torso under scales, clawed hands |
+| Astanael | "Father Dagon" (DeviantArt, 2017) | his arms about the monolith, a wide-mouthed fish's face |
+| Disezno | "Monster of Nightmares - Dagon", "Dagon" (DeviantArt, 2016 to 2023) | a wide fanged maw; a fish-man clasping the monolith |
+| victter-le-fou | "Dagon" (DeviantArt, 2017) | colossal in the water, crested and spined |
+| Sophingers | "Dagon Lovecraft" (DeviantArt, 2015) | a squat fish-man, a tall dorsal sail and a head crest, a pale belly, a wide mouth |
+| MorkarDFC | "Dagon Rise" (DeviantArt, 2016) | colossal at the monolith, a row of dorsal spines |
+| ProtoZeit | "Father Dagon" (DeviantArt, 2026, a scratchy hand drawing) | his arms round the monolith, a spined back |
+| Onikaizer (Juan Calle) | "Dagon" (DeviantArt, 2007) | a dark green scaled fish-man with dorsal spines at the monolith |
+| Loganpg | "Dagon" (DeviantArt, 2020) | a fin crest over the head, a wide toothed mouth |
+| Monifabi | "Dagon The Fish God" (DeviantArt, 2016) | a pale fish-man, a long tail round the monolith |
+| ionicsquidgenerator | "Father Dagon" (ArtStation, ink) | fan fins at the sides of the head, a webbed spined back fin, a fish's tail, a huge clawed hand on a carved pillar |
+| timurart | "Dagon" (ArtStation) | clinging to the monolith in the storm: a crested fish's head, a long heavy tail |
+| leavon | "Dagon" (ArtStation, a sculpted miniature) | a gaping fish's head ringed with spiny fins, a plated belly, long clawed arms, frilled fins down the back and tail |
+| purplerogue | "Dagon The Fish God" (ArtStation) | wrapped about the monolith in the sea, a toothed fish's head, a long tail |
+| dreammist | "Dagon The Fish god" (ArtStation) | a giant with a man's heavy torso and arms and a fish's head, bulging eye, crest of spines, at the monolith |
+| johndalton | "Dagon" (ArtStation) | a silhouette wading: a round fish's head, fins at the elbows, a sail down the back, a tail |
+| sarahlynchstudio | "Dagon - H.P. Lovecraft" (ArtStation) | a fish's head as large as a hill, one round glassy eye, a maw of teeth |
+| lex_cammardella | "Father Dagon" (ArtStation) | a vast scaled man-shape seen from below, a toothed fish's head |
+
+Left out: of the review's eleven, DracarysDrekkar7 and PinUps-And-Fantasy (each labelled on its page as made with AI; so too eight
+more that the search gave), Owlxea and nicolaizarud (not labelled, but in my judgement generated: four near-identical "Dagon"s in a
+week), and Xairre (the search gave none of theirs). Also left out: Deep Ones and priests under his name, covers, idols and scenes
+where he is a shadow.
+
+### The one design
+
+What the twenty share, read against the tale ("vast, Polyphemus-like, and loathsome ... gigantic scaly arms", and its carvings:
+"damnably human in general outline despite webbed hands and feet, shockingly wide and flabby lips, glassy, bulging eyes"). Where a
+picture and the tale differ the tale wins: he keeps a man's outline and two eyes (the review's amendment of 2026-12-07 stands: the
+carvings' two, not Polyphemus's one), stands on two legs, and has no tentacles.
+
+- **The head of a great fish**, set low between the shoulders with no neck: blunt and wide, the tale's wide flabby lips over short
+  thick teeth, two glassy bulging eyes at its sides (Barguest, dreammist, sarahlynchstudio, Sophingers, Disezno's maw, Loganpg).
+- **Fan fins at the sides of the head** (ionicsquidgenerator, hubertspala, leavon).
+- **A tall dorsal sail of bony spines and membrane** from the crown down the back to the tail's root (Sophingers, KingsOfEvilArt,
+  MorkarDFC, johndalton, Onikaizer, victter-le-fou, ProtoZeit).
+- **A man's vast torso and "gigantic scaly arms"**, long enough to fling about a monolith (Barguest, dreammist, Astanael,
+  lex_cammardella), **a fin along each forearm** (hubertspala, johndalton), hands webbed and clawed (all of them).
+- **Gill slits across the flanks of the ribs** (the review's word for what the body lacked; Barguest and leavon put them at the
+  neck, where Mother Hydra wears her red frills, so his are on the ribs).
+- **A heavy tail** edged with a low fin (KingsOfEvilArt, hubertspala, ionicsquidgenerator, timurart, purplerogue, Monifabi,
+  johndalton, leavon): eight of the twenty give him one, and it sets him apart from Mother Hydra and from the Deep Ones.
+- **Scales** everywhere, plates on the shoulders, the back and the forearms, a paler plated belly (leavon, Sophingers), old
+  barnacles on the shoulders (his age; mine).
+- **Colour**: dark sea-olive blotched blackish green (the decided "olive with blotches" kept), a pale sickly belly and throat,
+  fin membranes bone-ochre between dark spines. No red: the red is hers.
+
+**Unlike Mother Hydra** (her body as it stands: hunched and hopping, greyish green with a white belly, red gill frills at the neck,
+a ridge of spined scales, needle teeth): he stands upright and vastly broad, dark, with a sail and not a ridge, fins at the head and
+forearms, his gills on his ribs, thick teeth behind lips, and a tail.
+
+### The body (Tripo AI, the author's account, 2026-12-20)
+
+One generation, kept (no retry was needed). Text to model: task `01a292f2-ac25-7668-9af2-9fa4faf7bfbd`, model
+`01a292f3-90dc-70b3-8357-0b759e433801` (the `hd` family, `v3.5-20261108`, textured, a face limit of 150,000). Rigged by Tripo as a
+biped: task `01a292f6-3946-7db7-8312-ea56b104a2d7`, model `01a292f6-b26e-75bf-8a33-e86a5ecff931` (rig `v3.0-20260909`). Exports:
+`01a292f4-35c7-7b93-aee6-07b76e252f5b` (as generated) and `01a292f7-7414-78c8-a680-427f4c9e597c` (rigged). The downloads stay out
+of the repository.
+
+The prompt: "Father Dagon of H. P. Lovecraft: a colossal, loathsome, scaly fish-god risen from the sea floor, human in general
+outline. Full body, standing upright in a symmetric A-pose, the arms held away from the body at forty-five degrees, hands open with
+the fingers spread, feet apart. An enormously broad, heavy torso with huge sloping shoulders, gigantic long muscular scaly arms
+reaching to the knees, thick powerful legs. The head is the head of a great deep-sea fish set low between the shoulders with no neck
+and no chin: a blunt wide skull, a shockingly wide mouth with thick flabby lips, a little open on a row of short thick conical
+teeth, two big glassy bulging round fish eyes at the sides, slit nostrils, no nose, no ears, no hair. A fan-shaped spiny fin stands
+out from each side of the head behind the jaw. A tall sail-like dorsal fin of long bony spines joined by a membrane runs from the
+crown of the head down the whole back to the root of the tail. Three long gill slits cut across each flank of the ribcage. A spiny
+fin runs along the outer edge of each forearm from elbow to wrist. Huge hands with four long fingers webbed between them and tipped
+with hooked claws; wide webbed clawed feet. A thick heavy tapering tail, two thirds as long as the legs, held out straight behind
+him slanting down, clear of the legs and of the ground, edged above and below with a low fin. The whole hide is covered in
+overlapping wet scales, large and plate-like on the shoulders, the back and the forearms, with old barnacles crusting the shoulders;
+a paler belly of broad smooth ribbed plates. Colour: dark sea-olive mottled with blackish-green blotches, a sickly pale
+yellowish-grey belly and throat, fin membranes dull bone-ochre between dark spines, pale cloudy eyes. Grim realistic horror, ancient,
+vast and frightening, not cartoon."
+
+The negative prompt: "human face, human nose, human ears, hair, beard, neck, tentacles, octopus, squid, wings, horns, crown,
+clothing, armour, jewellery, trident, weapon, anything held in the hands, glowing eyes, magenta, purple, red gills, light effects,
+water, waves, splash, rock, monolith, base, pedestal, ground plane, cartoon, cute, comic, chibi, smiling, slender, thin, small,
+dragon, crocodile snout, long snout, legs fused, mermaid tail, crouching, arms down at the sides, closed fists"
+
+What came, against the design: the fish's head, the lips and teeth, the two side eyes, the sail from the crown to the tail's root,
+the scales, the plated belly and the tail are all there. Three things differ. The tail came far longer than asked (7.5 m behind his
+heels). The gill covers are at the sides of the head, not across the ribs. The fins along the forearms are small. The first is
+mended by hand (below); the other two stand as generated.
+
+### What was done by hand (`father_dagon_form.py`, `father_dagon.py`, `father_dagon_paint.py`)
+
+- **Grown and set on his feet**: grown so the skull's top is at 10.5 m, his hips over the middle of his capsule.
+- **The crest within his height**: grown so, the tallest spines over his head ended at 11.3 m. What stands over 10.45 m (spines
+  only) is eased down so the tips end at 10.99 m, inside his 11 m capsule, as the game's check on every model asks.
+- **The tail drawn in** to 0.7 of its length and curled round to his right, so it sweeps inside the temple and not through its walls.
+- **Bones Tripo's rig has not**: the lower jaw, and five tail bones along the tail's middle line. The last three tail bones swing
+  loose behind every turn in the game; that end of the tail is named a loose part (`LOOSE_PARTS = ('tailEnd',)`).
+- **Three things that change shape** (morphs): the sail laid back or erect, the gill covers shut or flared, and the swell of his
+  throat and flanks as he breathes and calls.
+- **The page** is Tripo's own picture carried onto the game's 1024 px page, deepened a little toward a dark sea-olive. The pale
+  of the belly, the throat and the teeth is drawn to a sickly yellow-grey and capped: as painted it went white in the game's
+  moonlight, as Mother Hydra's white belly does. The eyes keep their pale and a little light of their own.
+- **Triangles**: 14,000, 6,800 and 3,000 over the three levels (the old body had 20,000, 9,000 and 4,000).
+
+### Two phases, one body
+
+- **First phase**: bowed forward under the sail laid back, the gills shut, the long arms hanging before his thighs, the tail low on
+  the flood.
+- **Second phase**: reared to his full height, the sail erect, the gills flared and working, the arms held wide of him, the tail
+  lifted off the water.
+
+The game's clips that both phases play (standing, wading, turning, being struck, the three blows both phases use) are made twice,
+once in each carriage; the model plays the second set from the change on.
+
+### The change of phase (`phase`, 150 frames at 60 a second; docs/PHASE_CHANGES.md)
+
+Read from the tale. The narrator sees him rise out of the water ("vast, Polyphemus-like, and loathsome"), dart to the monolith,
+fling his arms about it, bow his head and give "certain measured sounds". The change is that rising: the thing that has fought bowed
+and half sunk tears itself open and stands to its height.
+
+| frames | what happens | sound | blood |
+|---|---|---|---|
+| 0 to 26 | he hunches over his right flank, the left claw clutched across it, the whole body shuddering | | |
+| 26 | the scales split along both flanks; he is thrown back and round, both palms flung open, the left foot snatched back | the hide splitting | ichor from the chest and the back |
+| 27 to 34 | ichor runs from the splits as he sags over his right knee | ichor gushing | |
+| 34 to 60 | he stamps the left foot forward and heaves up out of the flood, left shoulder first; the tail comes up off the water | a deep heave, then water falling from him | |
+| 42 to 80 | the sail's spines snap erect down his back, in four runs from the crown to the tail | bony spines snapping up | |
+| 58 to 84 | the gill covers rip open | a wet rip and a hiss | ichor from the head |
+| 60 to 71 | at his height he sways, one arm then the other raised, palms forward and claws up | | |
+| 78 to 92 | the arms come round before him, one after the other, as about a great stone; he bows his head | | |
+| 92, 108, 124 | three measured calls: each goes through the whole body, the head swung to one side and then the other, the gills flared on each | a measured call, three times | |
+| 124 to 150 | the left foot is drawn home and he stands as his second phase stands | | |
+
+The gate that looks for parts passing into each other does not hold a change of phase (the author, 2026-12-20). It still measures
+it: in the hunch the clutching left hand presses into the breast for 15 frames (up to 8 cm on an 11 m body).
+
+### The sounds (ElevenLabs, a paid Starter plan, 2026-12-20)
+
+Seven sounds, two takes each, named by what they are: `scale_split`, `ichor_gush`, `deep_heave`, `water_cascade`, `fin_spines`,
+`gill_flare`, `measured_call` (`public/audio/sfx`; each prompt is in `public/audio/CREDITS.md`). Two were made again with a changed
+prompt: the first heave was only bright water (kept, as the water falling from him), and the first gill sound was cut off at its
+loudest. I cannot hear: the takes were chosen by measuring them (length, where the loudest part falls, how much of the sound is
+low), not by ear.
+
+### How he moves (re-animated on 2026-12-20, after the author: "the animations look extremely stiff", and "Always make sure the hands face the logical direction")
+
+- **Feet step.** The two-arm sweep sets the right foot out and back to gather; the slam stamps the left foot in as the arms come
+  down; the one-arm sweep takes a long step with the left foot and drags the right up after it; the stagger snatches a foot back;
+  the change of phase steps back, then stamps forward. Every stepped foot comes home before the clip ends.
+- **The weight shifts.** The hips go over the foot that carries him, the shoulders roll against the hips, the trunk twists into
+  every blow and through it. Standing, he settles from one leg to the other.
+- **The arms are never mirrors of each other**: one leads, the other follows a few frames later and at another height.
+- **The hands face what they do** (`father_dagon_hands.py`): a palm leads a sweep, lies flat with the claws ahead where a hand
+  bears his weight, faces forward with the claws up when the arms are raised, faces inward when the arms go round the stone, and
+  hangs with the palm toward him at rest. Each keyed hand pose names its facing and the wrist is turned to it.
+- **The tail** counters the shoulders' twist, coils before a blow, lashes through it and rings after it; it streams behind the
+  dart, beats on the water with each call, and waves slowly at rest.
+- **The jaw, the gills, the sail and the throat**: he gulps like a fish at rest and the gills pump after each gulp; the sail lies
+  back with his own speed in the dart; the gills flare on each call.
+- **The claws** ripple at rest, clench through a wind-up and open on the blow.
+- **The one-arm sweep bears on no hand**: his turn is so wide that a hand set down before him ended under his own breast, so the
+  left arm is thrown out behind him as the blow's counterweight and comes down only after it.
+
+### Game data and tools
+
+- **One number of the game changed: his health, 1500 to 1200.** His blows' windows, reaches and damage, his capsule and his size
+  are as they were. Why: he now steps and shifts his weight, so the balance bot's blade finds him on 43% of its swings where it
+  found the old body on 50%. With the same health his part of the pair's fight ran a quarter longer, Mother Hydra had that much
+  longer to hurt the bot, and `tests/seaBosses.test.ts` (in `npm run check`) failed its band. Measured over eighteen fights (three
+  starts, six seeds): the old body 122 s and 0.75 lives, two out of band; the new body at 1500 health 152 s and 0.88 lives, six
+  out of band; at 1200 health 118 s and 0.69 lives, two out of band. The motion was not changed for it (the author's rule of
+  2026-12-18); the proper rebalance is still to come.
+- **His blows still land where the game says**: every strike is inside its hit sphere on every frame of its window. The new arms
+  are shorter for his bulk than the old ones (3.9 m from shoulder to wrist), which is why the sweeps step and lunge to reach.
+- **No shared build tool changed.** The two carriages, the hand facing and the stepping are in his own files.
+- **One test's list**: `tests/modelMorphs.test.ts` names the bodies that change shape; his name is added to it.
+
+### The build's numbers (2026-12-20)
+
+- `public/creatures/models/father_dagon.s7m`: 2,199,128 bytes; 23,800 triangles over three levels (14,000, 6,800, 3,000); 34 bones;
+  35 clips; a 1024 px page; 10.99 m tall in his 11.00 m capsule.
+- `python3 -I tools/creatures/check.py father_dagon`: clean. Parts passing into each other: the gate fails none of the 33
+  clips it holds; what it notes are brief touches, each under 5 cm and at most six frames long (the deepest in a blow: an arm
+  against the hips for 4.3 cm as the one-arm sweep ends, a hand on the breast for 4.4 cm as the slam winds up).
+- `node tools/creatures/hurt_bake.mjs father_dagon`: 32 capsules over 23 clips; his nearest part is 2.46 m from where his capsule
+  lets the investigator stand, so he is struck at his legs, tail and lowered arms and head, as before.
+
+### What I could not judge
+
+- **The sounds**, as said: chosen by measurement, never heard.
+- **How the motion reads at speed.** I judged still frames from two or three sides, not the running game at 60 frames a second.
+- **Whether the gills should be on the ribs** as the design said. They are at the head's sides, where Tripo put them; Mother
+  Hydra's red frills are at her neck, so the two are nearer each other there than the design meant.
+
