@@ -3597,6 +3597,78 @@ Brother of Light, the Being), and `npm run check` holds all of them.
 - **Rule for later sounds:** before any ElevenLabs generation, check the plan with `account_get_usage`; a free plan makes nothing for
   the game.
 
+## The Whisperer becomes the Mi-Go and flies (2026-12-20, rework 3; docs/creature_models/whisperer.md, Rework)
+
+The author: "he should completely transform into the monster that the references show and start flying".
+
+- **The second body is the references' Mi-Go, whole.** The old second body (a pink thing crouched in the chair, wearing the first
+  body's face and hands) is replaced: 21 pictures by 21 artists synthesised into one design, generated once in Tripo, its wings
+  widened and its one pair of limbs copied twice by hand (the sheet has the pictures, the prompt and the ids). 14,000 triangles, kept.
+- **It is the second phase, not what a failing mind sees.** "Decided (2026-12-14, Phase 12)" 6 let a failing mind see the thing under
+  the gown at any health. A body that leaves the chair and flies cannot also be a way of seeing the seated man: his chair blows, his
+  post and his study's seat would all be untrue of it. So the Whisperer is marked `variantByPhase`: his other body is shown by his
+  fight's second phase alone (`systems/variantSwap.ts`, `systems/creatures.ts` `spawnCreature`). Every other creature's eldritch
+  variant is seen by a failing mind as before. The author may want the old sight back in some form: it is his to say.
+- **The join** (docs/PHASE_CHANGES.md, "A change of body"): the simulation gives him the Mi-Go's body on the frame of the change and
+  holds it in `whisperer_unfold`, the phase's `opening` (`data/schema.ts` `PhaseOpening`, `systems/bossFight.ts` `enterPhase`): 200
+  frames, untouched for the first 150, carried 1.8 m forward out of the chair over frames 128 to 178. The first body stays drawn in
+  the chair as what is left (`model.husk`, `render/models/modelHusk.ts`), on its own 200-frame `phase` clip, then held and kept as
+  remains. Both clips are written to one table of beats (`tools/creatures/creatures/whisperer_change.py`). The simpler way, one model
+  holding both bodies, was not taken: two bodies of 14,000 triangles on one page would halve each one's texels, and the gown has to
+  stay in the chair while the Mi-Go flies off.
+- **The Mi-Go fights by a script of its own** (the variant's `bossScript`, which `morph` already made the fight follow): buzz, shear,
+  seize, stoop, summon. The needle, the lens machine, the cylinders and the odour need the chair and its table and stay the first
+  phase's. `mobile: false` and the post are the first body's; `morph` now takes a posted creature off its post when its new body has
+  none and puts it back at its home when a fight given up gives it the first body again (`repost`).
+- **Reach** (the author's rule: refit a body that is unreachable): it hovers low, 0.4 m, so the abdomen and the hanging limbs are in a
+  blade's reach at all times, and it swoops down to strike (hit heights 0.5 to 0.9 m). It leaves reach only in the stoop's climb,
+  under a second. Its numbers are first guesses for the rebalance (docs/REBALANCE.md); nothing was fitted to the balance band.
+- **Loose parts** (the author, 2026-12-19): the Mi-Go's `feelers` (three ropes lying against the thorax) and the first body's `shed`
+  (the fallen face and hands, parked shrunk inside the body until shed). Every limb, wing and the abdomen stay clear of each other.
+- **Sounds**: six sets made with ElevenLabs (prompt influence 0.5, as the author asked). The wings took two prompts: the first gave
+  only the push of air (kept as `wing_thump`), the second the crack (`membrane_snap`); both are marked, three frames apart.
+- **The first body's sounds moved to the Mi-Go's clip**: the fight plays the Mi-Go's move, so the markers that are heard are its; the
+  first body's `phase` keeps its blood markers only (the husk bleeds, and is not heard twice).
+- **Tests changed, none weakened**: `tests/bossFight.test.ts` "keeps its phase through a variant swap" used the Whisperer as its
+  example of a boss seen otherwise by a failing mind; it now uses Ephraim Waite, who still is. `tests/bossMovesets.test.ts` now also
+  reads a boss's eldritch variant's own script, so the Mi-Go's blows are held as every boss's are. New: `tests/whispererChange.test.ts`.
+- **One tool changed**: `tools/creatures/check.py` now says a creature's loose parts (`LOOSE_PARTS`) as notes and leaves them out,
+  as `build.py` has done since 2026-12-19; before, it called them faults the build had passed (Wilbur's feelers too). Nothing was
+  rebuilt with it but the Whisperer's two bodies. Not done here: the husk left in the chair has no collision of its own once the Mi-Go has left it
+  (the chair was the creature's capsule); the Mi-Go's weight and numbers (docs/BOSS_WEIGHT.md, docs/REBALANCE.md) come later.
+- **The light fails only once the change has been seen**: the second phase's `darkness` came down in the change's first second and
+  hid the unfolding. A phase with an `opening` now gives its reality hooks only after the opening's untouched frames
+  (`systems/reality.ts` `hooksOf`; `tests/whispererChange.test.ts`). Only the Whisperer has an opening.
+- **What the gate found in the first body, and what was done** (nothing of it was exempted): made again with the loose face and
+  hands, its mesh laid the right thumb deeper in the gown's lap, and its old stagger and flinches pressed it past what cloth gives;
+  its right hand's rest is lifted 1.2 cm (`whisperer.py` `HAND_R_UP`). In the new `phase` clip: the knots under the gown are kept to
+  its middle and push everything on its front one way together; the arms are pitched against the trunk's heaving, so the limp hands
+  stay on the knees; the tear ends at the belly, not through the lap under the hands; the split hood is not thrown back into the
+  chair's back but crumples about the neck of what comes up through it (the head's own `scale`, 0.4) and falls with the gown; the
+  scarf goes down with the gown by a morph of its own (`slack`, the gown's `empty` sag applied to the scarf) instead of being swung
+  on its bones through the chair's arms. `HIDES` names the first body's parts for the hurt shapes only (torn open it is not struck).
+- **The Mi-Go's capsule** is 2.1 m by 0.6: its sprite's `scale` is 2.1 and its `body` `[1, 0.6 / 2.1]`, as the registry's rule
+  wants a body no taller than its sprite. `whisperer_seize` and `whisperer_stoop` are told as both great nippers' (`by: 'nippers'`).
+- **A change of phase does not hold the self-hit gate** (the author, 2026-12-20, while this was being fitted: "when phase change the
+  self-hit is not a problem"). A model's `phase` clip is now measured and said as a `death` is, never a fault
+  (`tools/creatures/hitsay.py` `ADVISORY`; `tests/modelSelfHit.test.ts` holds the gate to exactly these two; docs/CREATURE_MODELS.md
+  §12). No shipped model's record changes: none had a fault in its `phase`. The Whisperer's two clips of the change had already been
+  brought clear (above) and stay so; the Mi-Go's opening move `whisperer_unfold` is a move's clip and is held as any other. A later
+  boss whose new body opens with a move of its own may want that clip said too: not done here, as nothing needed it.
+- **Two generic boss tests follow what a fight really does** (neither weakened): `tests/bossScripts.test.ts` reads each phase from
+  the script the fight follows (`fight.script`: for a phase that changes its creature's body, that body's own; for every other boss
+  the one written) and checks it begins at the health written; both it and `tests/bossDeath.test.ts` wait out a phase's `opening`
+  (its untouched frames) before asking for its hooks or the killing blow, as no blow finds the Mi-Go before it is out of the gown.
+- **A page's bytes may not spell a token** (a second tool change): GitHub's push protection refused the Mi-Go's model, reading a run
+  of its page's texels (indices into its palette of 112 colours, which as bytes are letters and digits) as a Hugging Face access
+  token (`hf_` and 34 letters). It is no secret. `tools/creatures/s7m.py` `page_block` now changes two palette entries' places
+  where a page spells that shape (`unspelt`): the picture is the same texel for texel (checked), and a page that spells nothing is
+  written as before, so no other model's bytes change on a rebuild.
+- **The plan the sounds were made on**: the rule above (check the plan before any ElevenLabs generation) reached the gathering
+  branch while this work ran, so the check was made after the fact: the six sets were generated on 2026-12-20 between 00:02 and
+  00:03 UTC, after the branch's own check had found the plan paid, and `account_get_usage` read just after gave the Starter plan,
+  active. They stand as made on a paid plan.
+
 ## The Polyp Swarm reworked (2026-12-20)
 
 - **The boss alone.** The many eyes and mouths in the pictures belong to three Polyps sharing a skin. One Tripo

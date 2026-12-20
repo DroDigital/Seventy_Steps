@@ -177,8 +177,13 @@ def main():
         veilcheck.crossings(work, mod, sk, mod.ribbons(sk), say)
     cloth, soft = tuple(getattr(mod, 'CLOTH', ())), tuple(getattr(mod, 'SOFT_PARTS', ()))
     for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=cloth, soft=soft).items()):  # nothing passes through its own body (§12)
+        loose = set(getattr(mod, 'LOOSE_PARTS', ()))  # (2026-12-20: said and left out, as build.py does; before, this called them faults)
+        unseen = [k for k, r in pairs.items() if set(k) & loose and r[0] > selfhit.limit(k, cloth, soft)]
+        if unseen:
+            print(f'  NOTE {name}: {len(unseen)} pairs with a loose part pass in (LOOSE_PARTS: unseen in play, not a fault)')
+        pairs = {k: r for k, r in pairs.items() if not set(k) & loose}
         lines = hitsay.say(name, pairs, cloth, soft)
-        if name in hitsay.ADVISORY:  # (a death: its worst frames said, no fault)
+        if name in hitsay.ADVISORY:  # (a death, a change of phase: its worst frames said, no fault)
             print('  NOTE nothing inside, advisory: ' + '\n       '.join(lines))
             continue
         say(not hitsay.fails(name, pairs, cloth, soft), 'nothing inside: ' + '\n       '.join(lines))

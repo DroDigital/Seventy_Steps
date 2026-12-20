@@ -104,6 +104,13 @@ def paint(surf, kit, skin_name, mod, sk):
     m = surf.mask
     pos = surf.pos
     bone = np.array(sk.names)[surf.bone]
+    copies = getattr(mod, 'shed', None)
+    if copies:  # the loose copies of the face and the hands are painted as what they copy, where it is (whisperer_shed.py)
+        pos = pos.copy()
+        for name, (src, _, _, _) in copies.SHED.items():
+            own = m & (bone == name)
+            pos[own] = copies.home(name, pos[own])
+            bone = np.where(own, src[0], bone)
     table = m & np.isin(bone, TABLE)
     chair = m & np.isin(bone, CHAIR)
     thing = m & np.isin(bone, getattr(mod, 'THING', ()))  # (the second body's: whisperer_eldritch.py)
