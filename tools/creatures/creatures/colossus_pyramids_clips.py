@@ -261,7 +261,7 @@ def death():
           handL=(HL_REST[0] + 0.55, HL_REST[1] - 0.65, HL_REST[2] + 0.40),
           handR=(HR_REST[0] - 0.55, HR_REST[1] - 0.65, HR_REST[2] + 0.40),
           morph_crumble=1.0, t_extL=0.14, t_extR=0.14)
-    return c.layer(apply_swells(n, ends=n))
+    return c.layer(alive(n, .35, ends=n)).layer(apply_swells(n, ends=n))
 
 
 def act(name: str, frames: int, roar: float):
