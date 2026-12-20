@@ -7,7 +7,8 @@ water (the author's rule of 2026-12-07; listed in the sheet): he breathes slowly
 hanging wide, the webbed fingers opening and closing; he wades, each foot lifted clear of the flood and set down broad, the trunk
 rolling over it; struck, he gives little. His stoop is the tale's bow: down onto his hands, the head hung before him (systems/hurt.ts
 says when; render/models/modelPlayer.ts lays the loop over whatever plays). His blows of the arms are in _blows.py, those of his whole
-body in _body.py, his stagger and fall in _fall.py. Lengths are his (`U`: a man's metre grown to his).
+body in _body.py, his stagger and fall in _fall.py. His tail, sail, gills and throat move in
+every clip (father_dagon_life.py). Lengths are his (`U`: a man's metre grown to his).
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from motion import wander
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['father_dagon']
-U = 6.27  # (father_dagon.S)
+U = 5.9  # (father_dagon.S)
 FEET = ('heelL', 'ballL', 'heelR', 'ballR')
 
 
@@ -174,9 +175,26 @@ def speak(sk, mod):
 
 
 def clips(sk, mod):
-    carried = [idle(sk, mod)] + [make(sk, mod) for make in (walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right)]
+    """His clips: what both his phases play, made for each (`<clip>@1`: reared, the sail erect and the gills flared: his module's
+    CARRIED, CURL, SAIL, HANG); what only one of them plays, made for it (its STAGES); and the change between them. Each has his
+    phase told first (`staging`: what carries him reads it) and his tail's, sail's, gills' and throat's own motion laid last
+    (father_dagon_life)."""
     import father_dagon_blows as blows
     import father_dagon_body as whole
     import father_dagon_fall as fall
-    more = [make(sk, mod) for make in (*fall.made(), *blows.blows(), *whole.blows())]
-    return carried + more + [stoop(sk, mod), speak(sk, mod)]
+    import father_dagon_life as life
+
+    def made(make, k, named=False):
+        mod.STAGE[0] = k
+        c = make(sk, mod)
+        mod.STAGE[0] = 0
+        c.layers.insert(0, mod.staging)
+        c.layer(life.layer(c, k))
+        if named:
+            c.name = f'{c.name}@{k}'
+        return c
+    both = (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, fall.stagger, blows.dagon_monolith, blows.dagon_arms, whole.dagon_tide, stoop, speak)
+    first = (fall.arrive, blows.dagon_wake)
+    second = (fall.death, whole.dagon_bellow, whole.dagon_wade, whole.dagon_breach)
+    out = [made(make, 0) for make in (*both, *first)] + [made(make, 1, True) for make in both] + [made(make, 1) for make in second]
+    return out + [made(fall.phase, 0)]
