@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { FILLET, floorJoints, inlayLay, nearestJoint, SNAP } from '../src/render/floorInlay';
+import { siteOrigin, SITE_SEED } from '../src/render/siteMaterials';
+import { psxJoints } from '../src/render/textures';
+import { kitOfRoom } from '../src/world/dungeonKit';
 import { roomStyle } from '../src/world/roomStyle';
 import { worldLayout } from '../src/world/placements';
 import type { BoxPart, CylPart } from '../src/world/dungeonParts';
@@ -32,5 +36,69 @@ describe('floor inlays', () => {
       }
     }
     expect(found).toEqual([]);
+  }, 120000);
+});
+
+/**
+ * 2026-12-20 (asked: the crypt's floor lines were "ghosting/doubled"): a stone inlay is the floor's own flags, a shade off; its edges are
+ * laid on the flags' joints where they fall near one (render/floorInlay.ts inlayLay), so no edge runs a hand's breadth from a joint.
+ */
+describe('floor inlays on the flags', () => {
+  it('finds the slab\'s joints a metre apart each way', () => {
+    const { x, y } = psxJoints('slab', SITE_SEED);
+    expect(x.length).toBe(4);
+    expect(y.length).toBe(4);
+    for (const lines of [x, y]) for (let i = 1; i < lines.length; i++) expect(lines[i] - lines[i - 1]).toBe(32);
+    expect(psxJoints('stone', SITE_SEED).x).toEqual([]); // (its heads are staggered: no joint runs the pattern's height)
+    expect(psxJoints('cobble', SITE_SEED)).toEqual({ x: [], y: [] });
+  });
+
+  it('lays no straight edge a hand\'s breadth from a joint, centres a fillet on one, and keeps every edge in its order', () => {
+    const found: string[] = [];
+    let [laidOn, centred] = [0, 0];
+    for (const d of worldLayout().dungeons) {
+      const at = siteOrigin(d.layout.origin);
+      for (const room of d.layout.rooms) {
+        const kit = kitOfRoom(d.layout, room);
+        const parts = d.parts.filter((p) => p.room === room.index);
+        const boxes = parts.filter((p): p is BoxPart => p.look === 'inlay' && p.shape === 'box' && p.tone !== 'libraryRunner');
+        if (!boxes.some((p) => p.tone !== 'rug' && p.tone !== 'gilt')) continue; // (carpets alone: no flags of the floor's own are shown)
+        const lay = inlayLay(parts, kit.floor, at);
+        const joints = floorJoints(kit.floor, at);
+        for (const [axis, lines, f] of [['x', joints.x, lay.x], ['z', joints.z, lay.z]] as const) {
+          const name = `${d.layout.def.id}/${room.def.id} ${axis}`;
+          const edges = [...new Set(boxes.flatMap((p) => [p.min[axis], p.max[axis]]))].sort((a, b) => a - b);
+          const laid = edges.map(f);
+          for (let i = 1; i < laid.length; i++) if (!(laid[i] > laid[i - 1])) found.push(`${name}: edges ${edges[i - 1]} and ${edges[i]} meet or cross once laid`);
+          const spans = boxes.map((p) => [f(p.min[axis]), f(p.max[axis])] as const);
+          const fillets = spans.filter(([a, b]) => b - a < FILLET);
+          const onJoint = new Set<string>();
+          for (const c of laid) {
+            const j = nearestJoint(c, lines);
+            if (j !== null && Math.abs(c - j) < 1e-6) onJoint.add(j.toFixed(4));
+          }
+          for (const [a, b] of fillets) {
+            const j = nearestJoint((a + b) / 2, lines);
+            if (j !== null && Math.abs((a + b) / 2 - j) < 1e-6) {
+              onJoint.add(j.toFixed(4));
+              centred++;
+            }
+          }
+          for (const [a, b] of spans) {
+            const fillet = fillets.some(([p, q]) => p === a && q === b) && onJoint.has(nearestJoint((a + b) / 2, lines)?.toFixed(4) ?? '');
+            for (const c of [a, b]) {
+              const j = nearestJoint(c, lines);
+              if (j === null) continue;
+              const gap = Math.abs(c - j);
+              if (gap < 1e-6) laidOn++;
+              else if (gap < SNAP && !fillet && !onJoint.has(j.toFixed(4))) found.push(`${name}: an edge ${gap.toFixed(3)} m from a joint`);
+            }
+          }
+        }
+      }
+    }
+    expect(found).toEqual([]);
+    expect(laidOn).toBeGreaterThan(50);
+    expect(centred).toBeGreaterThan(4);
   }, 120000);
 });

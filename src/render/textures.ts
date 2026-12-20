@@ -132,6 +132,30 @@ export function psxStart(pattern: string, seed: number): readonly [number, numbe
 export const PSX_KINDS: Partial<Record<TextureKind, string>> = { stone: 'stone', slab: 'slab', wood: 'wood' };
 
 /**
+ * The joints of a kind drawn from a PS1 pattern that run the pattern's whole height (`x`) or width (`y`), as the slab's flags are laid
+ * square, a metre to a side: where each falls in the texture at `seed`, in texels from its edge (0..128, a joint's middle). Empty along an
+ * axis where none runs through (the stone's courses do, its staggered heads do not). 2026-12-20: a floor's inlay lays its edges on them
+ * (render/floorInlay.ts), so an inlay's edge and a joint a hand's breadth apart do not read as one line drawn twice.
+ */
+export function psxJoints(kind: TextureKind, seed: number): { x: number[]; y: number[] } {
+  const pattern = PSX_KINDS[kind];
+  if (!pattern) return { x: [], y: [] };
+  const pat = psxPattern(pattern);
+  const [ox, oy] = psxStart(pattern, seed);
+  const lines = (alongX: boolean, start: number): number[] => {
+    const mean = Array.from({ length: PSX_SIZE }, (_, i) => {
+      let sum = 0;
+      for (let k = 0; k < PSX_SIZE; k++) sum += alongX ? pat[k * PSX_SIZE + i] : pat[i * PSX_SIZE + k];
+      return sum / PSX_SIZE;
+    });
+    const dark = mean.flatMap((m, i) => (m < 80 && m <= mean[(i + PSX_SIZE - 1) % PSX_SIZE] && m <= mean[(i + 1) % PSX_SIZE] ? [i] : []));
+    const at = dark.flatMap((p) => [0, PSX_SIZE].map((repeat) => (((p - start + PSX_SIZE) % PSX_SIZE) + repeat + 0.5)));
+    return at.sort((a, b) => a - b);
+  };
+  return { x: lines(true, ox), y: lines(false, oy) };
+}
+
+/**
  * A kind drawn as a PlayStation texture artist drew it (round 79, asked for: "the best and fitting PS1 era textures"): the texture keeps the average
  * colour and light of the procedural one (so the realms' grades and the lamps see what they always saw) and takes its structure from a 64 × 64 pattern
  * of Goblinatron's 'PSX Dungeon' (CC BY 4.0), laid twice across and down so that a block or a slab is as large as it was; each material starts

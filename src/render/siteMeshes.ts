@@ -25,7 +25,7 @@ import { dungeonShell } from './dungeonShell';
 import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
-import { floorInlay, parquetUv, type InlayKind } from './floorInlay';
+import { floorInlay, inlayLay, parquetUv, type InlayKind, type Lay } from './floorInlay';
 import { BARE_REACH, motifPieces, NICHE, nicheStops, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
 import { piercedBox, type Opening } from './wallOpenings';
 import { nicheThing } from './nicheThings';
@@ -42,7 +42,7 @@ import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorch
 import { crowdedTorch } from './torchSpacing';
 import { material, type Group } from './siteMaterials';
 import { isMoving } from './motion';
-import { isTread } from './siteMaterials';
+import { isTread, siteOrigin } from './siteMaterials';
 export type { Group } from './siteMaterials';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
@@ -153,7 +153,7 @@ export function nicheSpots(min: V3, max: V3, ctx: Ctx): Niche[] {
 }
 
 /** What a wall's builder knows of its place: the torches' context, and what its room's niches hold (data/nicheThings.ts). */
-type Ctx = WallContext & { stock?: NicheStock; niched?: (x: number, z: number) => boolean }; // (`niched`: whether the room at a point is one of niches: a wall between two rooms is cut only on that room's side)
+type Ctx = WallContext & { stock?: NicheStock; niched?: (x: number, z: number) => boolean; lay?: Lay }; // (`niched`: whether the room at a point is one of niches: a wall between two rooms is cut only on that room's side; `lay`: where the room's inlays' edges are laid, on its floor's joints, floorInlay.ts inlayLay)
 
 function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], motif?: WallMotif, hang: { min: V3; max: V3 } = { min, max }, cut?: Cut): Built[] {
   const [w, h, d] = [max.x - min.x, max.y - min.y, max.z - min.z];
@@ -285,7 +285,7 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
 }
 
 function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
-  if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room)];
+  if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room, ctx.lay)];
   if (p.shape === 'cyl') {
     if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
     return pillarPieces(form, p, c); // (round 108: each dungeon's, or its boss hall's, own form)
@@ -344,9 +344,10 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const colour = tinted(d.layout, (kit: DungeonKit): Rgb => mixRgb(STONE, kit.tone ?? ground, kit.mix)); // (round 108: its own kit's stone in its own tint)
   const groups = new Map<Group, THREE.BufferGeometry[]>();
   const add = (t: Group, geo: THREE.BufferGeometry): void => void (groups.get(t)?.push(geo) ?? groups.set(t, [geo]));
-  const at: Origin = { x: Math.round(d.layout.origin.x / 2) * 2, z: Math.round(d.layout.origin.z / 2) * 2 }; // on the texture's grid, so the bricks keep their places
+  const at: Origin = siteOrigin(d.layout.origin); // on the texture's grid, so the bricks keep their places
   const seen = drawn(d.parts); // the walls' overlapping ends are cut back for rendering
   const kits = d.layout.rooms.map((r) => kitOfRoom(d.layout, r));
+  const lays = d.layout.rooms.map((_, i) => inlayLay(d.parts.filter((q) => q.room === i), kits[i].floor, at)); // (2026-12-20: each room's inlays laid on its floor's joints)
   const hung = drawn(d.parts, (i, j) => kits[d.parts[i].room] !== kits[d.parts[j].room]); // what the torches hang along: their places as they were
   const motifs = d.layout.rooms.map((r, i): WallMotif => (nichedByTale(d.layout.def.id, r.def.id) && kits[i].trim === 'masonry' ? 'niches' : wallMotifOf(d.layout.def.id, i, kits[i].trim))); // (2026-11-27: each room its own; 2026-12-12: some niched by their tale, data/nicheThings.ts)
   const niched = (x: number, z: number): boolean => {
@@ -362,7 +363,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
     const { part, index } = seen[k];
     const room = d.layout.rooms[part.room];
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
-    const ctx: Ctx = { ...wallContext(d.layout, hung[k].part, solids, kindles), stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched };
+    const ctx: Ctx = { ...wallContext(d.layout, hung[k].part, solids, kindles), stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched, lay: lays[part.room] };
     const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
     for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[k].part)) {
       if (geo) {
