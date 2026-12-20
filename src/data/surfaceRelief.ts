@@ -18,6 +18,7 @@ export interface ReliefTune {
 
 export const SURFACE_RELIEF = {
   on: false, // the one switch (render/reliefAtlas.ts `setRelief`); `?relief` turns it on
+  budget: 2, // milliseconds of each frame the sets are made in, a row at a time (render/reliefAtlas.ts `reliefTick`), as the chunks are (spec §3D)
   near: [6, 14] as const, // metres from the eye: the relief eases out between these, as the parallax does (shaders/parallax.ts)
   lod: [0.5, 2] as const, // and as a texel falls below a pixel: gone by a quarter of one (mip level 2), so nothing crawls under the dither
   blur: { medium: 2, broad: 6, cavity: 1.25 }, // texels (of a 128-texel texture): the medium and broad scales, and the hollow's neighbourhood

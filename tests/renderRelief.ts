@@ -4,7 +4,7 @@
  * a wall and the ground's turned copies; a cobbled floor shows what the relief does to each light's mean.
  */
 import * as THREE from 'three';
-import { reliefLayerFrom, reliefSlot, setRelief } from '../src/render/reliefAtlas';
+import { reliefFinish, reliefLayerFrom, reliefSlot, setRelief } from '../src/render/reliefAtlas';
 import { deriveRelief, reliefSet } from '../src/render/reliefMaps';
 import { generateTexture, TEXTURE_SIZE } from '../src/render/textures';
 import { createWorldMaterial, worldUniforms as u } from '../src/render/worldMaterial';
@@ -51,6 +51,7 @@ export function renderRelief() {
   u.uGlowColor.value.setScalar(0);
 
   const pixels = (): Uint8Array => {
+    reliefFinish(); // what the frames would make over the next few, made now
     renderer.render(scene, camera);
     const data = new Uint8Array(SIZE * SIZE * 4);
     renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, data);

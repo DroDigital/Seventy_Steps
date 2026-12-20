@@ -3,10 +3,12 @@
  * for the world shader whatever the number of sets. A material asks for the layer of each of its map slots as it is made (`reliefSlot`);
  * the layer is promised at once and made, from the colour's own structure (render/reliefMaps.ts), only while the relief is switched on:
  * switched off, nothing is made and nothing is sent to the GPU but a texel. The array doubles when it is full.
+ * Switched on, a set is made a row at a time within a few milliseconds of each frame (`reliefTick`, main.ts), never all at once on the frame
+ * a material is made or the switch is thrown; until it is ready its layer is level (slopes 128, cavity 128, form 0) and draws as no relief.
  */
 import * as THREE from 'three';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
-import { reliefSet } from './reliefMaps';
+import { reliefSteps, type ReliefSet } from './reliefMaps';
 import { TEXTURE_SIZE, type TextureKind } from './textures';
 
 const LAYER = TEXTURE_SIZE * TEXTURE_SIZE * 4;
@@ -32,44 +34,33 @@ export const reliefUniforms = {
   uReliefOn: { value: new THREE.Vector4(0, 0, ...SURFACE_RELIEF.near) }, // on, the debug view (development builds), the near fade (metres)
 };
 
-interface Layer { kind: TextureKind; seed: number; colour: () => Uint8Array; made: boolean }
+type Job = Generator<void, Omit<ReliefSet, 'ms'> | null>;
+interface Layer { kind: TextureKind; seed: number; colour: () => Uint8Array; made: boolean; queued: boolean; job?: Job; spent: number }
 
+const LEVEL = [128, 128, 128, 0]; // a layer not yet made: no slope, a cavity of exactly 1, no form
 const layers: Layer[] = [];
+const queue: number[] = []; // the layers asked for and not yet made, oldest first
 const byKey = new Map<string, number>();
 let data = new Uint8Array(0);
 let texture: THREE.DataArrayTexture | null = null;
 let sent = false; // whether the array has gone to the GPU once: until it has, a layer made goes with it whole (three uploads only the layers asked for once any are)
 let on = SURFACE_RELIEF.on;
 
-/** What the relief has cost so far: the sets made, the milliseconds each took, the bytes the array holds (with its mips). */
-export const reliefStats = { made: 0, ms: [] as number[], bytes: 0, layers: 0 };
+/** What the relief has cost so far: the sets made, the milliseconds of frames each took, the bytes the array holds (with its mips), the sets waiting. */
+export const reliefStats = { made: 0, ms: [] as number[], bytes: 0, layers: 0, pending: 0 };
 
-function make(i: number): void {
-  const l = layers[i];
-  if (l.made) return;
-  const set = reliefSet(l.kind, l.seed, l.colour());
-  if (!set) return;
-  put(i, set.data);
-  reliefStats.made++;
-  reliefStats.ms.push(set.ms);
-}
-
-/** Layer `i`'s bytes into the array (grown if it must be) and onto the GPU. */
-function put(i: number, bytes: Uint8Array): void {
+/** Room in the array for `count` layers, the new ones level, and the array on the GPU (whole, as it is sent the first time). */
+function room(count: number): void {
   const capacity = data.length / LAYER;
-  if (i >= capacity) {
-    const grown = new Uint8Array(Math.max(16, capacity * 2, 2 ** Math.ceil(Math.log2(i + 1))) * LAYER);
+  if (count > capacity) {
+    const grown = new Uint8Array(Math.max(16, capacity * 2, 2 ** Math.ceil(Math.log2(count))) * LAYER);
     grown.set(data);
+    for (let o = data.length; o < grown.length; o += 4) grown.set(LEVEL, o);
     data = grown;
     texture?.dispose();
     texture = null;
   }
-  data.set(bytes, i * LAYER);
-  layers[i].made = true;
-  if (texture) {
-    if (sent) texture.addLayerUpdate(i);
-    texture.needsUpdate = true;
-  } else {
+  if (!texture) {
     texture = arrayTexture(data, data.length / LAYER);
     sent = false;
     texture.onUpdate = () => {
@@ -79,6 +70,62 @@ function put(i: number, bytes: Uint8Array): void {
     reliefUniforms.uReliefMaps.value = texture;
   }
   reliefStats.bytes = Math.round(data.length * (4 / 3));
+}
+
+/** Layer `i`'s bytes into the array and onto the GPU. */
+function put(i: number, bytes: Uint8Array): void {
+  room(i + 1);
+  data.set(bytes, i * LAYER);
+  layers[i].made = true;
+  if (sent) texture!.addLayerUpdate(i);
+  texture!.needsUpdate = true;
+}
+
+/** Layer `i` asked for: given room, level until made, and queued to be made. */
+function want(i: number): void {
+  const l = layers[i];
+  room(i + 1);
+  if (l.made || l.queued) return;
+  l.queued = true;
+  queue.push(i);
+  reliefStats.pending = queue.length;
+}
+
+/** One step of the oldest set waiting; true when a set was finished. */
+function step(): boolean {
+  const i = queue[0];
+  const l = layers[i];
+  const start = performance.now();
+  l.job ??= reliefSteps(l.kind, l.seed, l.colour());
+  const next = l.job.next();
+  l.spent += performance.now() - start;
+  if (!next.done) return false;
+  queue.shift();
+  reliefStats.pending = queue.length;
+  l.queued = false;
+  l.job = undefined;
+  if (next.value) {
+    put(i, next.value.data);
+    reliefStats.made++;
+    reliefStats.ms.push(l.spent);
+  } else l.made = true;
+  return true;
+}
+
+/** Makes the sets waiting, a row at a time, until `budget` milliseconds of this frame are spent (main.ts, each frame); the sets finished. */
+export function reliefTick(budget: number = SURFACE_RELIEF.budget): number {
+  if (!on) return 0;
+  const start = performance.now();
+  let finished = 0;
+  while (queue.length > 0 && performance.now() - start < budget) if (step()) finished++;
+  return finished;
+}
+
+/** Makes every set waiting now, outside any budget (a test, a still); the sets finished. */
+export function reliefFinish(): number {
+  let finished = 0;
+  while (on && queue.length > 0) if (step()) finished++;
+  return finished;
 }
 
 /**
@@ -92,11 +139,11 @@ export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8A
   let i = byKey.get(key);
   if (i === undefined) {
     i = layers.length;
-    layers.push({ kind, seed, colour, made: false });
+    layers.push({ kind, seed, colour, made: false, queued: false, spent: 0 });
     byKey.set(key, i);
     reliefStats.layers = layers.length;
   }
-  if (on) make(i);
+  if (on) want(i);
   return [i, tune.range * tune.strength];
 }
 
@@ -105,17 +152,17 @@ export function reliefLayerFrom(key: string, bytes: Uint8Array, scale: number): 
   let i = byKey.get(key);
   if (i === undefined) {
     i = layers.length;
-    layers.push({ kind: 'stone', seed: 0, colour: () => new Uint8Array(0), made: true });
+    layers.push({ kind: 'stone', seed: 0, colour: () => new Uint8Array(0), made: true, queued: false, spent: 0 });
     byKey.set(key, i);
   }
   put(i, bytes);
   return [i, scale];
 }
 
-/** Switch the relief on or off for every world material at once; on, the sets promised so far are made now. */
+/** Switch the relief on or off for every world material at once; on, the sets promised so far are queued, to be made over the next frames. */
 export function setRelief(value: boolean): void {
   on = value;
-  if (on) for (let i = 0; i < layers.length; i++) make(i);
+  if (on) for (let i = 0; i < layers.length; i++) want(i);
   reliefUniforms.uReliefOn.value.x = on ? 1 : 0;
 }
 

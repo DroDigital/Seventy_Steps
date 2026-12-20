@@ -4,7 +4,9 @@
  *  - the procedural kinds give it from their own fields (textureMasonry `cobbleForm`, textureGround `dirtForm`);
  *  - a kind drawn from a PS1 pattern (stone; textures.ts `psx`) gives it from the pattern's brightness, smoothed within its edges and with the
  *    light its artist painted in taken out (`patternForm`): the joints are what is dark, but a lit upper edge is not a higher one.
+ * Each field is made a row at a time (`formSteps`, a generator that yields after each row), so the atlas can make it over a few frames.
  */
+import { drain } from '../core/slicer';
 import { PSX_SIZE } from '../data/psxDetail';
 import { dirtForm } from './textureGround';
 import { cobbleForm } from './textureMasonry';
@@ -27,9 +29,9 @@ function percentile(values: Float32Array, p: number): number {
 }
 
 /** A pattern smoothed within its edges: each texel the mean of its 5 x 5 neighbours, weighted by nearness and by likeness of brightness. */
-function bilateral(src: Float32Array, n: number, space: number, range: number): Float32Array {
+function* bilateral(src: Float32Array, n: number, space: number, range: number): Generator<void, Float32Array> {
   const out = new Float32Array(n * n);
-  for (let y = 0; y < n; y++) {
+  for (let y = 0; y < n; y++, yield) {
     for (let x = 0; x < n; x++) {
       const c = src[y * n + x];
       let [sum, weight] = [0, 0];
@@ -66,32 +68,37 @@ function across(src: Float32Array, n: number, alongX: boolean): Float32Array {
  * out is the one that leaves the joints, on average, level across: H - k dH, with k = E[dH] / E[d dH] over the joints (the darkest fifth).
  * Returns the two shares found, for the report.
  */
-export function unpaint(h: Float32Array, n: number): { height: Float32Array; k: [number, number] } {
+function* unpaintSteps(h: Float32Array, n: number): Generator<void, { height: Float32Array; k: [number, number] }> {
   const joint = percentile(h, 0.2);
+  yield;
   const k: [number, number] = [0, 0];
   let out = h;
   for (const [axis, alongX] of [[0, true], [1, false]] as const) {
     const d = across(out, n, alongX);
     const dd = across(d, n, alongX);
+    yield;
     let [a, b] = [0, 0];
     for (let i = 0; i < n * n; i++) if (h[i] <= joint) { a += d[i]; b += dd[i]; }
     const share = Math.abs(b) > 1e-6 ? Math.max(-1.5, Math.min(1.5, a / b)) : 0;
     k[axis] = share;
     out = out.map((v, i) => v - share * d[i]);
+    yield;
   }
   return { height: out, k };
 }
+export const unpaint = (h: Float32Array, n: number): { height: Float32Array; k: [number, number] } => drain(unpaintSteps(h, n));
 
 interface PatternForm { height: Float32Array; k: [number, number] }
 const patterns = new Map<string, PatternForm>();
 
 /** A PS1 pattern's form, 0..1 over its 64 x 64 texels: brightness, smoothed within its edges, its painted light taken out, levelled. */
-export function patternForm(name: string): PatternForm {
+export function* patternSteps(name: string): Generator<void, PatternForm> {
   let found = patterns.get(name);
   if (!found) {
     const pat = psxPattern(name);
     const lum = Float32Array.from(pat, (v) => v / 100);
-    const { height, k } = unpaint(bilateral(lum, PSX_SIZE, 1, 0.15), PSX_SIZE);
+    const { height, k } = yield* unpaintSteps(yield* bilateral(lum, PSX_SIZE, 1, 0.15), PSX_SIZE);
+    yield;
     const [lo, hi] = [percentile(height, 0.05), percentile(height, 0.95)];
     const level = height.map((v) => Math.min(1, Math.max(0, (v - lo) / Math.max(hi - lo, 1e-6))));
     found = { height: level, k };
@@ -99,22 +106,28 @@ export function patternForm(name: string): PatternForm {
   }
   return found;
 }
+export const patternForm = (name: string): PatternForm => drain(patternSteps(name));
 
 /** The form of `kind` with `seed` at each texel of a `size` square texture (row-major, as generateTexture lays its pixels), or null. */
-export function formField(kind: TextureKind, seed: number, size = TEXTURE_SIZE, invert = false): Float32Array | null {
+export function* formSteps(kind: TextureKind, seed: number, size = TEXTURE_SIZE, invert = false): Generator<void, Float32Array | null> {
   const out = new Float32Array(size * size);
   const form = FORMS[kind];
   const pattern = PSX_KINDS[kind];
   if (form) {
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) out[y * size + x] = form((x + 0.5) / size, (y + 0.5) / size, seed);
+    for (let y = 0; y < size; y++, yield) for (let x = 0; x < size; x++) out[y * size + x] = form((x + 0.5) / size, (y + 0.5) / size, seed);
     let [lo, hi] = [Infinity, -Infinity];
-    for (const v of out) [lo, hi] = [Math.min(lo, v), Math.max(hi, v)];
+    for (let i = 0; i < out.length; i++) {
+      if (out[i] < lo) lo = out[i];
+      if (out[i] > hi) hi = out[i];
+    }
+    yield;
     for (let i = 0; i < out.length; i++) out[i] = (out[i] - lo) / Math.max(hi - lo, 1e-6);
+    yield;
   } else if (pattern) {
     // as psx() lays it: the texture's texel at 128 shows the pattern's ((x + ox) % 64, (y + oy) % 64)
-    const { height } = patternForm(pattern);
+    const { height } = yield* patternSteps(pattern);
     const [ox, oy] = psxStart(pattern, seed);
-    for (let y = 0; y < size; y++) {
+    for (let y = 0; y < size; y++, yield) {
       for (let x = 0; x < size; x++) {
         const [px, py] = [(Math.floor(((x + 0.5) / size) * TEXTURE_SIZE) + ox) % PSX_SIZE, (Math.floor(((y + 0.5) / size) * TEXTURE_SIZE) + oy) % PSX_SIZE];
         out[y * size + x] = height[py * PSX_SIZE + px];
@@ -123,3 +136,4 @@ export function formField(kind: TextureKind, seed: number, size = TEXTURE_SIZE, 
   } else return null;
   return invert ? out.map((v) => 1 - v) : out;
 }
+export const formField = (kind: TextureKind, seed: number, size = TEXTURE_SIZE, invert = false): Float32Array | null => drain(formSteps(kind, seed, size, invert));

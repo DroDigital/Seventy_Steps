@@ -1,0 +1,52 @@
+/**
+ * 2026-12-20, surface relief (docs/SURFACE_MAPS.md): switched on, the atlas makes its sets a row at a time within each frame's budget
+ * (render/reliefAtlas.ts `reliefTick`), never all at once on the frame a material asks; a layer not yet made is level, so it draws as no
+ * relief; and the set made over many frames is the very set made at once.
+ */
+import { afterAll, describe, expect, it } from 'vitest';
+import { reliefFinish, reliefSlot, reliefStats, reliefTick, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
+import { reliefSet } from '../src/render/reliefMaps';
+import { generateTexture, TEXTURE_SIZE } from '../src/render/textures';
+
+const LAYER = TEXTURE_SIZE * TEXTURE_SIZE * 4;
+const layerOf = (i: number): Uint8Array => (reliefUniforms.uReliefMaps.value.image.data as Uint8Array).slice(i * LAYER, (i + 1) * LAYER);
+
+describe('surface relief made off the frame (2026-12-20)', () => {
+  afterAll(() => setRelief(false));
+
+  it('promises a layer at once and makes it over several frames, each within its budget', () => {
+    setRelief(true);
+    const made = reliefStats.made;
+    const colour = generateTexture('cobble', 31); // as the material's map has it already
+    const slot = reliefSlot('cobble', 31, () => colour)!;
+    expect(reliefStats.pending).toBe(1);
+    expect(reliefStats.made).toBe(made); // asked for, not made on the frame that asked
+
+    const level = layerOf(slot[0]);
+    for (let o = 0; o < LAYER; o += 4) expect([level[o], level[o + 1], level[o + 2], level[o + 3]]).toEqual([128, 128, 128, 0]);
+
+    const budget = 1;
+    let [frames, longest] = [0, 0];
+    while (reliefStats.pending > 0 && frames < 10_000) {
+      const start = performance.now();
+      reliefTick(budget);
+      longest = Math.max(longest, performance.now() - start);
+      frames++;
+    }
+    expect(reliefStats.pending).toBe(0);
+    expect(frames).toBeGreaterThan(1);
+    expect(longest).toBeLessThan(budget + 8); // the budget and one row's step at most (generous for a slow runner)
+    expect(layerOf(slot[0])).toEqual(reliefSet('cobble', 31, colour)!.data);
+  });
+
+  it('makes nothing while switched off, and the sets asked for so far when switched on', () => {
+    setRelief(false);
+    const slot = reliefSlot('dirt', 9, () => generateTexture('dirt', 9))!;
+    expect(reliefTick(100)).toBe(0);
+    expect(reliefStats.pending).toBe(0);
+    setRelief(true);
+    expect(reliefStats.pending).toBe(1);
+    expect(reliefFinish()).toBe(1);
+    expect(layerOf(slot[0])).toEqual(reliefSet('dirt', 9, generateTexture('dirt', 9))!.data);
+  });
+});
