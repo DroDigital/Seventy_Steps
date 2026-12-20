@@ -3914,3 +3914,7 @@ with frills, fins and many tendrils or heads, nothing like Dagon's outline".
 - **Her parts are listed with the tendrils last** (`PARTS`: the four necks, then `stalks`, then `tails`): the same test takes a
   body's last part as one that stands on the ground, where a mark on the ground must meet it, and hers was a neck put away in
   her chest. Nothing else reads the order.
+- **Her arms swing in her walk and her run** (found on the last look through her clips as strips, against the author's rule
+  that no animation may look stiff): they moved 32 cm fore and aft in the walk and 20 cm in the run, which on a body of 10.5 m
+  reads as arms held still while her tendrils step. Each now swings 1.2 m in the walk and 1.3 m in the run, rising at the
+  ends of its swing, the right a little after the left. The build's gate and `check.py` pass as before.
