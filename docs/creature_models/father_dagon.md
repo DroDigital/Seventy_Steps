@@ -161,3 +161,72 @@ face does not read at the room's length, only his shape: the dread is in the siz
 - **Motion in play.** I looked at frame strips, not a played fight.
 - **The wake** reaches the sphere's near surface only (6 cm outside it at its worst, inside the gate's 15 cm): the volume is further
   out than his arm and lunge.
+
+## Rework (2026-12-20, the boss rework programme)
+
+Why: the reference review (docs/CREATURE_REVIEWS.md) read the body of 2026-12-07 as "a grey giant with rock-like skin", with no fish
+head, fins or scales, far from what the artists draw; and the author: "The references decide the body." So the body, its skeleton,
+its page and its clips are new, and his change of phase is brought to the standard (docs/PHASE_CHANGES.md). The decision of
+2026-12-06 ("a man's outline grown vast ... no fins") is set aside at that word (docs/DECISIONS.md). His size in the temple (11 m,
+a capsule of 3.3 m), his blows' numbers and his data stand.
+
+### The references (docs/CREATURE_MODELS.md §6)
+
+Looked for again on two sites, DeviantArt (its search feed, fifteen queries: 118 pictures) and ArtStation (its search, two queries:
+80 projects), each picture downloaded to the scratchpad (never the repository) and looked at. Only pictures that clearly show him
+are kept, one hand each, twenty in all:
+
+| artist | picture | what it shows |
+|---|---|---|
+| KingsOfEvilArt | "Lovecraft - Father Dagon" I to VI (DeviantArt, 2013 to 2021, ink) | a fish's or an iguana's head, a crest of spines from the brow down the whole back, four clawed webbed limbs, a long finned tail |
+| hubertspala | "Father Dagon" (DeviantArt, 2018 ink, 2020 colour) | at the monolith: a finned head crest, frilled fins at the shoulders and forearms, webbed claws, a tail |
+| Barguest | "Father Dagon" (DeviantArt, 2010) | risen from the water to the waist: a fish's head with a spiny crest fin, a man's muscled torso under scales, clawed hands |
+| Astanael | "Father Dagon" (DeviantArt, 2017) | his arms about the monolith, a wide-mouthed fish's face |
+| Disezno | "Monster of Nightmares - Dagon", "Dagon" (DeviantArt, 2016 to 2023) | a wide fanged maw; a fish-man clasping the monolith |
+| victter-le-fou | "Dagon" (DeviantArt, 2017) | colossal in the water, crested and spined |
+| Sophingers | "Dagon Lovecraft" (DeviantArt, 2015) | a squat fish-man, a tall dorsal sail and a head crest, a pale belly, a wide mouth |
+| MorkarDFC | "Dagon Rise" (DeviantArt, 2016) | colossal at the monolith, a row of dorsal spines |
+| ProtoZeit | "Father Dagon" (DeviantArt, 2026, a scratchy hand drawing) | his arms round the monolith, a spined back |
+| Onikaizer (Juan Calle) | "Dagon" (DeviantArt, 2007) | a dark green scaled fish-man with dorsal spines at the monolith |
+| Loganpg | "Dagon" (DeviantArt, 2020) | a fin crest over the head, a wide toothed mouth |
+| Monifabi | "Dagon The Fish God" (DeviantArt, 2016) | a pale fish-man, a long tail round the monolith |
+| ionicsquidgenerator | "Father Dagon" (ArtStation, ink) | fan fins at the sides of the head, a webbed spined back fin, a fish's tail, a huge clawed hand on a carved pillar |
+| timurart | "Dagon" (ArtStation) | clinging to the monolith in the storm: a crested fish's head, a long heavy tail |
+| leavon | "Dagon" (ArtStation, a sculpted miniature) | a gaping fish's head ringed with spiny fins, a plated belly, long clawed arms, frilled fins down the back and tail |
+| purplerogue | "Dagon The Fish God" (ArtStation) | wrapped about the monolith in the sea, a toothed fish's head, a long tail |
+| dreammist | "Dagon The Fish god" (ArtStation) | a giant with a man's heavy torso and arms and a fish's head, bulging eye, crest of spines, at the monolith |
+| johndalton | "Dagon" (ArtStation) | a silhouette wading: a round fish's head, fins at the elbows, a sail down the back, a tail |
+| sarahlynchstudio | "Dagon - H.P. Lovecraft" (ArtStation) | a fish's head as large as a hill, one round glassy eye, a maw of teeth |
+| lex_cammardella | "Father Dagon" (ArtStation) | a vast scaled man-shape seen from below, a toothed fish's head |
+
+Left out: of the review's eleven, DracarysDrekkar7 and PinUps-And-Fantasy (each labelled on its page as made with AI; so too eight
+more that the search gave), Owlxea and nicolaizarud (not labelled, but in my judgement generated: four near-identical "Dagon"s in a
+week), and Xairre (the search gave none of theirs). Also left out: Deep Ones and priests under his name, covers, idols and scenes
+where he is a shadow.
+
+### The one design
+
+What the twenty share, read against the tale ("vast, Polyphemus-like, and loathsome ... gigantic scaly arms", and its carvings:
+"damnably human in general outline despite webbed hands and feet, shockingly wide and flabby lips, glassy, bulging eyes"). Where a
+picture and the tale differ the tale wins: he keeps a man's outline and two eyes (the review's amendment of 2026-12-07 stands: the
+carvings' two, not Polyphemus's one), stands on two legs, and has no tentacles.
+
+- **The head of a great fish**, set low between the shoulders with no neck: blunt and wide, the tale's wide flabby lips over short
+  thick teeth, two glassy bulging eyes at its sides (Barguest, dreammist, sarahlynchstudio, Sophingers, Disezno's maw, Loganpg).
+- **Fan fins at the sides of the head** (ionicsquidgenerator, hubertspala, leavon).
+- **A tall dorsal sail of bony spines and membrane** from the crown down the back to the tail's root (Sophingers, KingsOfEvilArt,
+  MorkarDFC, johndalton, Onikaizer, victter-le-fou, ProtoZeit).
+- **A man's vast torso and "gigantic scaly arms"**, long enough to fling about a monolith (Barguest, dreammist, Astanael,
+  lex_cammardella), **a fin along each forearm** (hubertspala, johndalton), hands webbed and clawed (all of them).
+- **Gill slits across the flanks of the ribs** (the review's word for what the body lacked; Barguest and leavon put them at the
+  neck, where Mother Hydra wears her red frills, so his are on the ribs).
+- **A heavy tail** edged with a low fin (KingsOfEvilArt, hubertspala, ionicsquidgenerator, timurart, purplerogue, Monifabi,
+  johndalton, leavon): eight of the twenty give him one, and it sets him apart from Mother Hydra and from the Deep Ones.
+- **Scales** everywhere, plates on the shoulders, the back and the forearms, a paler plated belly (leavon, Sophingers), old
+  barnacles on the shoulders (his age; mine).
+- **Colour**: dark sea-olive blotched blackish green (the decided "olive with blotches" kept), a pale sickly belly and throat,
+  fin membranes bone-ochre between dark spines. No red: the red is hers.
+
+**Unlike Mother Hydra** (her body as it stands: hunched and hopping, greyish green with a white belly, red gill frills at the neck,
+a ridge of spined scales, needle teeth): he stands upright and vastly broad, dark, with a sail and not a ridge, fins at the head and
+forearms, his gills on his ribs, thick teeth behind lips, and a tail.
