@@ -155,16 +155,51 @@ Images yielded no further usable pictures. These are visual references only. Non
 - [MaestroMorte](https://www.deviantart.com/maestromorte/art/Under-The-Pyramids-496850784) crowds different animal faces together
   in a mass of hair. Vary their size, pitch and appetite independently, with no row of long necks.
 - [Muninsheim](https://www.deviantart.com/muninsheim/art/Imprisoned-with-the-Pharaohs-451280129) makes the face a dark hollow
-  broken by curling shapes. Read the crown as a framing hood around the mouth.
+  broken by curling shapes. Keep the great dark gape visible from the front.
 - [Spearhafoc](https://www.deviantart.com/spearhafoc/art/The-Great-Sphinx-471616459) contrasts dark blue flesh with ochre,
-  long forelimbs and a high head. Keep that silhouette but let the mouths on the ground do the reaching.
+  long forelimbs and a high head. Keep the high head but let the mouths on the ground do the reaching.
 
 I could not retrieve MelitaGermaine's Sphinx. I excluded SubComFeppo's floating humanoid and images of the procession, the
 architecture or a mummy alone. The tale settles the relative sizes, the nervous movement and the rigid feeding strokes.
 
-Both sculpts are first takes. Export GLB, unpack with glb_plain.mjs and import each with tripo_body.py --ahead x.
+### After the first turn
+
+The upright body (task `01a2944f-1131-71d9-b0b8-ccb09d3bb6e2`, asset `01a29450-20cd-7e71-8ece-d9d2166d694e`)
+looked fragile. Its yellow hood also recalled Hastur. The replacement stands on four heavy legs, with the mane on
+the shoulders and back and the muzzle bare. The upper teeth meet the lip until the god lifts its head.
+
+The hand generation grew more than five faces and little feet. Its hairy back forms the horizontal pad. The feet
+fold into the sole and the extra faces disappear under locks sampled from the back. Five separately hinged heads
+grow directly from the pad, in proportions 0.43, 0.91, 1.24, 1.24 and 0.66. Each pair of hooks starts in a mouth.
+The two project at different pitches and times. The wrist shares skin weights with the pad. Both hands lie flat at
+impact and spread apart before the larger muzzle comes down. The mane, pads and smaller heads use the same
+ochre ramp, with dark roots and streaks that follow the locks.
+
+### After the second review
+
+We kept the weight, the wrist joins and the five mouths. A brown muzzle and a wash of tawny hair still read as a
+lion. The higher forequarters now show the blue-black chest, belly and inner legs between the locks, as in
+Spearhafoc's contrast of dark flesh with ochre. The face sinks in behind the jaws. Six jointed feelers curl over
+the opening and spread as the god calls, following Muninsheim's hollow. The hair darkens where it meets the mouths.
+Each head has its own pitch, height and swell of hair. The hooks have a dull ivory finish with no emission.
+All twenty meshes have consistent outward winding. Both lighter levels preserve the seams of the texture.
+
+Export GLB, unpack with glb_plain.mjs and import each with tripo_body.py --ahead x.
 
 | Import folder | Tripo task | Asset |
 | --- | --- | --- |
-| colossus_pyramids | 01a2944f-1131-71d9-b0b8-ccb09d3bb6e2 | 01a29450-20cd-7e71-8ece-d9d2166d694e |
+| colossus_source3 (body) | 01a29490-8ae5-7725-8478-084742d1f08f | 01a29492-18fc-7646-9cc2-6ba27adf14a9 |
+| colossus_source2 (hand) | 01a29490-85d9-7d83-bbab-584dae8c4b5d | 01a29491-fcb4-7ddc-998e-d60743a3be03 |
 | colossus_feeder | 01a2944e-d9c9-7ba0-9bac-8f744d68497a | 01a2944f-ff8a-72ae-8bf5-9fc8c7840aa0 |
+
+### Finished mesh and motion
+
+The crouched body stands 13.74 m in its 14 m capsule. The 1,024 px page carries 24 texels per metre
+(density 0.78 to 1.20 of the median, worst pull 1.50). The three levels have 14,600, 10,600 and 7,200 triangles.
+The 77 bones carry 35 clips over 2,820 frames. The file is 3,848,438 bytes. The combat bake keeps 44 capsules
+and 5,537 keys across 25 clips in 54,097 bytes.
+
+The solver issued no warnings. The full mesh check found no faults in the body or hands. The loose lip
+feelers can cross as the mouth opens. The collapse starts with the feelers in their raised second-phase pose.
+I checked five frames of each clip from the quarter view. In the game I checked the turn, the nearest hand
+from 1.6 m eye height, the whole body at fighting distance and frames 35, 54 and 94 of the change.

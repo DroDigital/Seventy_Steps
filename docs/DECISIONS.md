@@ -3789,10 +3789,19 @@ The author: "he should completely transform into the monster that the references
   when it emerges. Keep the two feeding hands down at sword height and carry the larger mouth low until the
   change of phase. The second phase lifts it for the bite and heave. Nothing tears, so the change sheds sand
   without blood. The death and arrival lines still fit.
-- The two new sculpts share blue flesh and yellow hair. The larger one came standing on two legs. Bringing
-  its hips back lets the wrists support the shoulders and leaves a passage between the limbs. One smaller
-  head, scaled five ways on each hand, keeps its own lower jaw and two darting hooks. Only the thin hooks
-  are loose. Their reach gives no extra flesh to hit. No shared tool changed.
-- The sound connector here offers v2 alone. The author reserved v3 for another session. Four named cues
-  take the existing rumble, crunch, roar and dirt recordings until the sets sandstrain, hookclack,
-  pitbellow and sandshed are registered. No new audio is claimed for this build.
+- After the first turn the author found the limbs too thin, the hands too small and the yellow hood too
+  close to Hastur. Replace the upright sculpt with a crouching quadruped. Its bare head and heavy jaws project
+  beyond the shoulder mane. Put the same dirty ochre locks on the two padded wrists and their five unequal
+  heads. The new hand sculpt had surplus faces, so keep its shaggy mass and set the five hinged mouths into it.
+  The two hooks in each mouth now extend independently about their own roots. The hooks and lip feelers are loose.
+  The shared tools, the four existing Colossus tests and the nine blows' combat data stay as they were.
+- The other session supplied two v3 takes of each sound. Bind sandstrain, hookclack,
+  pitbellow and sandshed directly to those sets now that all eight takes are in the game.
+- In the game the second level of detail stretched the muzzle and hair across texture seams. The Colossus
+  fills the screen even there. Keep its seams at both lighter levels, with 10,600 and 7,200 triangles.
+  The nearest level remains 14,600. The right arm now reaches further out as it gathers sand to clear
+  the broader chest.
+- After the second review, keep the heavy crouch but lift the head and lengthen the forelimbs.
+  Part the ochre hair to expose blue-black flesh and sink the face behind six curling feelers.
+  The feelers can brush through one another as the jaws open. Darken the hair around each little
+  mouth, vary the height and angle of each head and dull the ivory on all twenty hooks.

@@ -6,7 +6,7 @@
  * (tests/creatureFoley.test.ts). Data only.
  */
 
-import { SAMPLE_SETS, type SampleSetId } from './samples';
+import type { SampleSetId } from './samples';
 
 export interface ClipSound {
   set: SampleSetId;
@@ -16,10 +16,6 @@ export interface ClipSound {
 
 const near = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 28 }); // a body's own sound: a man's, close
 const far = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 48 }); // its change of phase: over the arena
-
-const recorded = (name: string): name is SampleSetId => Object.hasOwn(SAMPLE_SETS, name);
-
-const take = (name: string, fallback: SampleSetId): SampleSetId => recorded(name) ? name : fallback;
 
 export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSound>>>> = {
   wilbur_whateley: { // (rework 1, his `phase`: the coat strained and burst, the feelers gushing out of his belly, the saurian legs cracking as they swell, the hip eyes opening)
@@ -62,10 +58,9 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     call: far('measuredCall'),
   },
   colossus_pyramids: {
-    // Use the existing library until the commissioned takes are registered.
-    sandstrain: far(take('sandstrain', 'rumble')),
-    hookclack: near(take('hookclack', 'crunch')),
-    pitbellow: far(take('pitbellow', 'roar')),
-    sandshed: far(take('sandshed', 'stepDirt')),
+    sandstrain: far('sandstrain'),
+    hookclack: near('hookclack'),
+    pitbellow: far('pitbellow'),
+    sandshed: far('sandshed'),
   },
 };

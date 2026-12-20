@@ -406,6 +406,6 @@ New work adds its line here, not to CLAUDE.md.
   body and fits the tentacles. `flying_polyp_boss_paint.py` transfers the skin, `flying_polyp_boss.py` solves the rig and
   `flying_polyp_boss_clips.py` carries the split into the second phase. See `docs/creature_models/flying_polyp.md`.
 
-- The Colossus rework lives in `tools/creatures/creatures/colossus_pyramids*.py`. The two source sculpts,
+- The Colossus rework lives in `tools/creatures/creatures/colossus_pyramids*.py`. The three source sculpts,
   their orientation and the references are in `docs/creature_models/colossus_pyramids.md`. The reveal is
   `reveal()` in the clips module. Its four cues are in `src/data/creatureFoley.ts`.
