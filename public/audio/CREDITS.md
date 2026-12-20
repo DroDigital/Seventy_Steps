@@ -428,9 +428,10 @@ what a paid plan made). None is in the game yet.
 
 ## Made with ElevenLabs sound effects
 
-A boss's own sounds, made where no free recording gives them (docs/BOSS_WEIGHT.md, docs/PHASE_CHANGES.md), on the author's ElevenLabs
-account. Each is trimmed of its leading silence, faded out over its last 40 ms, brought to a peak of -1.5 dBFS and written mono at
-96 kbps (as the recordings above). Whether the author's ElevenLabs plan grants commercial use is the author's to confirm before a release.
+A boss's own sounds, made where no free recording gives them (docs/BOSS_WEIGHT.md, docs/PHASE_CHANGES.md), on the author's paid ElevenLabs
+plan (Starter, which grants commercial use; the twenty below were made again on it on 2026-12-19, the first takes having come from a
+plan that had lapsed to free). Each is trimmed of its leading silence, faded out over its last 40 ms, brought to a peak of -1.5 dBFS and
+written mono at 96 kbps (as the recordings above).
 
 | File | Made with | Prompt | Date |
 | --- | --- | --- | --- |

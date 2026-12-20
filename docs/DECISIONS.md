@@ -3586,6 +3586,17 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   The hair and the hood are not: they lie on his back in one skin and move with the `bristle` morph. His hands held before his face
   stay interlaced, a little looser than first keyed so the self-hit gate (2.5 cm, skin on skin) holds.
 
+## The phase-change sounds made again on a paid ElevenLabs plan (2026-12-19)
+
+- **Why:** the author found that Wilbur Whateley's and Charles le Sorcier's twenty phase-change sounds (`public/audio/sfx/coat_strain*`,
+  `coat_burst*`, `tentacle_spill*`, `bone_swell*`, `eyelid_peel*`, `blood_retch*`, `skin_wither*`, `phial_draw*`, `spine_crack*`,
+  `serpent_hiss*`) were made on ElevenLabs accounts whose plan had lapsed to free, which grants no commercial use. Each was made again
+  on a paid plan (Starter, checked with the connector's `account_get_usage` first) with its prompt unchanged, two takes, and processed
+  as before (leading silence trimmed at -40 dB of the peak, 40 ms fade, peak -1.5 dBFS, mono 96 kbps). The files keep their names, so
+  no code changed; `src/data/sampleLevels.ts` was measured again and the credits' note now names the paid plan.
+- **Rule for later sounds:** before any ElevenLabs generation, check the plan with `account_get_usage`; a free plan makes nothing for
+  the game.
+
 ## The Whisperer becomes the Mi-Go and flies (2026-12-20, rework 3; docs/creature_models/whisperer.md, Rework)
 
 The author: "he should completely transform into the monster that the references show and start flying".
@@ -3653,3 +3664,7 @@ The author: "he should completely transform into the monster that the references
   token (`hf_` and 34 letters). It is no secret. `tools/creatures/s7m.py` `page_block` now changes two palette entries' places
   where a page spells that shape (`unspelt`): the picture is the same texel for texel (checked), and a page that spells nothing is
   written as before, so no other model's bytes change on a rebuild.
+- **The plan the sounds were made on**: the rule above (check the plan before any ElevenLabs generation) reached the gathering
+  branch while this work ran, so the check was made after the fact: the six sets were generated on 2026-12-20 between 00:02 and
+  00:03 UTC, after the branch's own check had found the plan paid, and `account_get_usage` read just after gave the Starter plan,
+  active. They stand as made on a paid plan.
