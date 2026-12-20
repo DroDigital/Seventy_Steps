@@ -71,7 +71,9 @@ def apply_swells(period: int, ends: int = 0):
                                            (bd.PAW_SPECS_R, ext_r, snap_r, fan_r, -1.0)):
             for sp in specs:
                 k = sp['k']
-                beat = tau * u * (4 + k % 3 + int(sx > 0)) + k * 2.1 + sx
+                # Keep short flinches from compressing a whole idle's worth of darts.
+                cycles = max(1, round(period / (23 + (7 * k + int(sx)) % 14)))
+                beat = tau * u * cycles + k * 2.1 + sx + .48 * sin(tau * u + k + sx)
                 wave = fade * sin(beat)
                 dart = fade * max(0., cos(beat)) ** 4
                 cwave = fade * (cos(tau * u * 2.0 + k * 1.3 + sx * 0.7) if ends == 0 else (cos(tau * u * 2.0) - 1.0))
@@ -111,136 +113,127 @@ def alive(period: int, amp: float = 1.0, ends: int = 0):
 def idle():
     n = 160
     c = Clip('idle', n, loop=True, base=REST)
-    c.key(0, **REST)
-    c.key(55, head=(1.5, 4.0, 0.0), neck=(1.0, 2.5, 0.0), paw_snapL=0.35, paw_snapR=0.20, t_extL=0.28, t_extR=0.22)
-    c.key(110, head=(2.0, -4.0, 0.0), neck=(1.2, -2.5, 0.0), paw_snapL=0.20, paw_snapR=0.35, t_extL=0.22, t_extR=0.28)
-    c.key(n, **REST)
-    return c.layer(alive(n, 0.9)).layer(apply_swells(n))
+
+    def watch(f, ch):
+        a = tau * f / n
+        sway = sin(a) + .18 * sin(2 * a + .7)
+        ch.add('hips', (.095 * sway, -.055 + .045 * sin(2 * a - .7), .055 * cos(a)))
+        ch.add('hips_rot', (.43 * cos(2 * a), 1.2 * sway, -.75 * sway))
+        ch.add('spine', (0, -1.6 * sway, .85 * sin(a - .45)))
+        ch.add('neck', (.9 * sin(2 * a - .55), 2.4 * sin(a - .3), 0))
+        ch.add('head', (1.3 * cos(2 * a - .9), 4.3 * sin(a - .72), 1.3 * cos(a)))
+        for side, sign in (('L', 1), ('R', -1)):
+            ch.add('paw_snap' + side, .22 + sign * .14 * sin(a))
+            ch.add('t_ext' + side, .1 + sign * .05 * sin(a - .3))
+
+    return c.layer(watch).layer(alive(n, .9)).layer(apply_swells(n))
 
 
-def walk():
-    """Heavy quadruped prowling gait (`stride = 2.10 m`, exact linear stance over 44 frames -> < 2 cm slide)."""
-    n = 104
-    stride = 2.10
-    # Wait: `plant(anchor, s, e)` verifies planted anchor world position = stride * f / n, so local Z
-    # while planted goes linearly from +half to -half by `-(e - s) / n * stride = -44/104 * 2.45 = -1.0365 m`.
-    dz = (44 / n) * stride
-    z_front = +0.5 * dz
-    z_back = -0.5 * dz
-    y_ground = -0.08  # anchors `palm*` and `foot*` rest at y=0.08, so -0.08 seats them right on y=0.00!
+def gait(running):
+    """Four beats at a walk. At speed the hind pair drives, then the wrists catch in succession."""
+    if running:
+        n, stride, stance = 68, 6.2, 26
+        land = dict(footR=0, footL=9, palmR=33, palmL=42)
+    else:
+        n, stride, stance = 104, 2.10, 70
+        land = dict(footR=0, palmR=25, footL=52, palmL=77)
+    c = Clip('run' if running else 'walk', n, loop=True, stride=stride, base=REST)
+    c.mark(**land)
+    for anchor, start in land.items():
+        c.plant(anchor, start, start + stance)
 
-    c = Clip('walk', n, loop=True, stride=stride, base=REST)
-    c.mark(palmR=10, footL=22, palmL=62, footR=74)
-    c.plant('palmR', 0, 44).plant('footL', 0, 44)
-    c.plant('palmL', 52, 96).plant('footR', 52, 96)
+    def stride_pose(f, ch):
+        a = tau * f / n
+        if running:
+            # Sit into the hind legs, spring forward, then let the shoulders take the weight.
+            load = cos(a - 1.0)
+            ch.add('hips', (-.14 * cos(a - .45), -.32 - .16 * load, -.12 * sin(a)))
+            ch.add('hips_rot', (-1.6 * load, 2.3 * sin(a), 1.2 * cos(a)))
+            ch.add('spine', (-2.4 * load, -2 * sin(a), -cos(a)))
+            ch.add('chest', (-2.8 * cos(a - 1.4), -2 * sin(a - .5), 1.5 * sin(a)))
+            ch.add('head', (4 * cos(a - 1.85), 1.8 * sin(a - .95), 0))
+            ch.add('jaw', (8 + 4 * sin(a), 0, 0))
+        else:
+            # Transfer weight before the free leg swings. Shoulders trail the pelvis.
+            sway = sin(a - .44)
+            ch.add('hips', (-.21 * sway, -.19 - .088 * sin(2 * a + .5), .06 * cos(2 * a)))
+            ch.add('hips_rot', (.65 * sin(2 * a), 2.5 * cos(a), 1.65 * sway))
+            ch.add('spine', (0, -3.2 * cos(a), -1.5 * sin(a - .32)))
+            ch.add('chest', (-1.15 * sin(2 * a - .3), -1.8 * cos(a - .4), -1.25 * sin(a - .55)))
+            ch.add('head', (.9 * sin(2 * a - .9), 2 * cos(a - .8), .7 * sway))
+        for anchor, start in land.items():
+            front, side = anchor.startswith('palm'), anchor[-1]
+            sign = 1 if side == 'L' else -1
+            limb = ('hand' if front else 'foot') + side
+            t = (f - start) % n
+            # The smooth return adds exactly a stride and meets the ground at zero world speed.
+            u = max(0, (t - stance) / (n - stance))
+            z = stride * ((.5 * stance - t) / n + u * u * (3 - 2 * u))
+            z += (-.28 if front else .86) if running else (0 if front else .38)
+            up = sin(pi * u) ** 2
+            lift = (.93 if front else .72) if running else (.56 if front else .42)
+            ch.add(limb, (sign * .14 * up, -.072 + lift * up, z))
+            ch.add(limb + '_rot', ((9 - 18 * u) * up, sign * 5 * up, sign * 3 * up))
+            if front:
+                ch.add('clav' + side, (-5 * up, -sign * 4 * up, 0))
+                ch.add('paw_snap' + side, .16 + .28 * up)
+                ch.add('t_ext' + side, .08 + .15 * up)
 
-    c.key(0, hips=(0.0, -0.10, 0.0), spine=(0.0, -1.5, 0.0), chest=(0.5, 1.5, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + y_ground, HR_REST[2] + z_front),
-          handL=(HL_REST[0], HL_REST[1] + y_ground, HL_REST[2] + z_back),
-          footL=(FL_REST[0], FL_REST[1] + y_ground, FL_REST[2] + z_front),
-          footR=(FR_REST[0], FR_REST[1] + y_ground, FR_REST[2] + z_back),
-          t_extL=0.22, t_extR=0.22, paw_snapL=0.20)
-    c.key(22, 'linear', hips=(0.0, -0.10, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + y_ground, HR_REST[2]),
-          handL=(HL_REST[0], HL_REST[1] + 0.55, HL_REST[2]),
-          footL=(FL_REST[0], FL_REST[1] + y_ground, FL_REST[2]),
-          footR=(FR_REST[0], FR_REST[1] + 0.55, FR_REST[2]))
-    c.key(44, 'linear', hips=(0.0, -0.10, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + y_ground, HR_REST[2] + z_back),
-          handL=(HL_REST[0], HL_REST[1] + y_ground, HL_REST[2] + z_front),
-          footL=(FL_REST[0], FL_REST[1] + y_ground, FL_REST[2] + z_back),
-          footR=(FR_REST[0], FR_REST[1] + y_ground, FR_REST[2] + z_front))
-    c.key(52, 'smooth', hips=(0.0, -0.10, 0.0), spine=(0.0, 1.5, 0.0), chest=(0.5, -1.5, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + y_ground, HR_REST[2] + z_back),
-          handL=(HL_REST[0], HL_REST[1] + y_ground, HL_REST[2] + z_front),
-          footL=(FL_REST[0], FL_REST[1] + y_ground, FL_REST[2] + z_back),
-          footR=(FR_REST[0], FR_REST[1] + y_ground, FR_REST[2] + z_front),
-          paw_snapR=0.20)
-    c.key(74, 'linear', hips=(0.0, -0.10, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + 0.55, HR_REST[2]),
-          handL=(HL_REST[0], HL_REST[1] + y_ground, HL_REST[2]),
-          footL=(FL_REST[0], FL_REST[1] + 0.55, FL_REST[2]),
-          footR=(FR_REST[0], FR_REST[1] + y_ground, FR_REST[2]))
-    c.key(96, 'linear', hips=(0.0, -0.10, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + y_ground, HR_REST[2] + z_front),
-          handL=(HL_REST[0], HL_REST[1] + y_ground, HL_REST[2] + z_back),
-          footL=(FL_REST[0], FL_REST[1] + y_ground, FL_REST[2] + z_front),
-          footR=(FR_REST[0], FR_REST[1] + y_ground, FR_REST[2] + z_back))
-    c.key(n, 'smooth', hips=(0.0, -0.10, 0.0), spine=(0.0, -1.5, 0.0), chest=(0.5, 1.5, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + y_ground, HR_REST[2] + z_front),
-          handL=(HL_REST[0], HL_REST[1] + y_ground, HL_REST[2] + z_back),
-          footL=(FL_REST[0], FL_REST[1] + y_ground, FL_REST[2] + z_front),
-          footR=(FR_REST[0], FR_REST[1] + y_ground, FR_REST[2] + z_back),
-          t_extL=0.22, t_extR=0.22, paw_snapL=0.20)
-    return c.layer(alive(n, 0.4)).layer(apply_swells(n))
-
-
-def run():
-    """Heavy bounding Sphinx lumber (`stride = 6.2 m`, >= 4 valid anchor footfall markers)."""
-    n = 68
-    c = Clip('run', n, loop=True, stride=6.2, base=REST)
-    c.mark(palmL=12, palmR=14, footL=44, footR=46)
-    c.key(0, hips=(0.0, -0.18, 0.0), spine=(-2.0, 0.0, 0.0), chest=(-3.0, 0.0, 0.0), head=(4.0, 0.0, 0.0),
-          handL=(HL_REST[0], HL_REST[1] + 0.65, HL_REST[2] + 0.60),
-          handR=(HR_REST[0], HR_REST[1] + 0.65, HR_REST[2] + 0.60),
-          footL=(FL_REST[0], FL_REST[1] - 0.05, FL_REST[2] + 0.25),
-          footR=(FR_REST[0], FR_REST[1] - 0.05, FR_REST[2] + 0.25),
-          jaw=(10.0, 0.0, 0.0), t_extL=0.38, t_extR=0.38, paw_snapL=0.4)
-    c.key(20, hips=(0.0, -0.22, 0.0), spine=(2.0, 0.0, 0.0), chest=(3.0, 0.0, 0.0), head=(-2.0, 0.0, 0.0),
-          handL=(HL_REST[0], HL_REST[1], HL_REST[2] + 0.25),
-          handR=(HR_REST[0], HR_REST[1], HR_REST[2] + 0.25),
-          footL=(FL_REST[0], FL_REST[1] + 0.45, FL_REST[2] + 0.45),
-          footR=(FR_REST[0], FR_REST[1] + 0.45, FR_REST[2] + 0.45),
-          paw_snapR=0.4)
-    c.key(44, hips=(0.0, -0.15, 0.0), spine=(3.0, 0.0, 0.0), chest=(1.5, 0.0, 0.0),
-          handL=(HL_REST[0], HL_REST[1] + 0.15, HL_REST[2] - 0.40),
-          handR=(HR_REST[0], HR_REST[1] + 0.15, HR_REST[2] - 0.40),
-          footL=(FL_REST[0], FL_REST[1], FL_REST[2] + 0.30),
-          footR=(FR_REST[0], FR_REST[1], FR_REST[2] + 0.30))
-    c.key(n, hips=(0.0, -0.18, 0.0), spine=(-2.0, 0.0, 0.0), chest=(-3.0, 0.0, 0.0), head=(4.0, 0.0, 0.0),
-          handL=(HL_REST[0], HL_REST[1] + 0.65, HL_REST[2] + 0.60),
-          handR=(HR_REST[0], HR_REST[1] + 0.65, HR_REST[2] + 0.60),
-          footL=(FL_REST[0], FL_REST[1] - 0.05, FL_REST[2] + 0.25),
-          footR=(FR_REST[0], FR_REST[1] - 0.05, FR_REST[2] + 0.25),
-          jaw=(10.0, 0.0, 0.0), t_extL=0.38, t_extR=0.38, paw_snapL=0.4)
-    return c.layer(alive(n, 0.85)).layer(apply_swells(n))
+    return c.layer(stride_pose).layer(alive(n, .8 if running else .5)).layer(apply_swells(n))
 
 
 def turn():
     n = 80
     c = Clip('turn', n, loop=True, stride=2.4, base=REST)
-    c.key(0, **REST)
-    c.key(24, hips=(0.0, 0.06, 0.0), chest=(0.0, 5.0, 0.0), head=(0.0, 7.0, 0.0),
-          handL=(HL_REST[0], HL_REST[1] + 0.40, HL_REST[2] + 0.25))
-    c.key(56, hips=(0.0, 0.06, 0.0), chest=(0.0, -5.0, 0.0), head=(0.0, -7.0, 0.0),
-          handR=(HR_REST[0], HR_REST[1] + 0.40, HR_REST[2] + 0.25))
-    c.key(n, **REST)
-    return c.layer(alive(n, 0.7)).layer(apply_swells(n))
+
+    def pivot(f, ch):
+        a = tau * f / n
+        ch.add('hips', (-.19 * sin(a), -.12 - .075 * cos(2 * a), .06 * sin(a)))
+        ch.add('hips_rot', (0, 3 * sin(a), 1.4 * cos(a)))
+        ch.add('chest', (1.3 * cos(2 * a - .55), 4 * sin(a + .42), -1.6 * cos(a)))
+        ch.add('head', (0, 6 * sin(a + .91), sin(a)))
+        for side, start, sign in (('L', 0, 1), ('R', 40, -1)):
+            for limb, delay, height in (('hand', 0, .47), ('foot', 20, .34)):
+                u = (f - start - delay) % n / 20
+                up = sin(pi * u) ** 2 if u < 1 else 0
+                ch.add(limb + side, (sign * .24 * up, height * up - .07, .32 * up))
+                ch.add(limb + side + '_rot', (-6 * up, 12 * sign * up, 0))
+
+    return c.layer(pivot).layer(alive(n, .7)).layer(apply_swells(n))
 
 
 def stagger():
     n = MOVES['stagger']['frames']
     c = Clip('stagger', n, base=REST)
     c.key(0, **REST)
-    c.key(9, 'snap', hips=(0.0, -0.35, -0.15), hips_rot=(-3.0, 2.0, 0.0), chest=(-4.0, -3.0, 0.0),
-          head=(-10.0, 5.0, 0.0), jaw=(22.0, 0.0, 0.0),
-          handL=(HL_REST[0], HL_REST[1] + 0.40, HL_REST[2]),
-          handR=(HR_REST[0], HR_REST[1] + 0.40, HR_REST[2]),
-          handL_rot=(-10.0, 0.0, 0.0), handR_rot=(-10.0, 0.0, 0.0),
-          paw_snapL=0.6, paw_snapR=0.6, t_extL=0.45, t_extR=0.45)
-    c.key(22, 'smooth', hips=(0.0, 0.04, 0.0), chest=(3.0, 2.0, 0.0), head=(4.0, -3.0, 0.0), jaw=(6.0, 0.0, 0.0))
+    c.key(6, 'smooth', chest=(-5, -4, 1), handL=(HL_REST[0], HL_REST[1] + .44, HL_REST[2]),
+          handL_rot=(-11, 0, 0), paw_snapL=.6, t_extL=.45)
+    c.key(10, 'smooth', hips=(-.13, -.36, -.17), hips_rot=(-3, 2, 1), head=(-10, 5, 0),
+          handR=(HR_REST[0], HR_REST[1] + .32, HR_REST[2]), handR_rot=(-8, 0, 0),
+          paw_snapR=.6, t_extR=.45)
+    c.key(13, 'smooth', jaw=(22, 0, 0))
+    c.key(17, 'smooth', handL=HL_REST, handL_rot=ZERO)
+    c.key(20, 'smooth', hips=(.09, -.12, .07), chest=(3, 2, -1), handR=HR_REST, handR_rot=ZERO)
+    c.key(24, 'smooth', head=(4, -3, 0), jaw=(6, 0, 0))
     c.key(n, 'smooth', **REST)
-    return c.layer(alive(n, 0.6, ends=n)).layer(apply_swells(n, ends=n))
+    return c.layer(alive(n, .6, ends=n)).layer(apply_swells(n, ends=n))
 
 
 def hurt(side: str):
     n = 28
-    rot_m = {'front': (-6.0, 0.0, 0.0), 'back': (6.0, 0.0, 0.0), 'left': (0.0, 0.0, -5.0), 'right': (0.0, 0.0, 5.0)}[side]
+    # The chest yields first, then the hindquarters take the load and the jaw swings loose.
+    x, z = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}[side]
     c = Clip(f'hurt_{side}', n, base=REST)
     c.key(0, **REST)
-    c.key(8, 'snap', chest=rot_m, head=rot_m, jaw=(14.0, 0.0, 0.0), paw_snapL=0.4, paw_snapR=0.4)
+    c.key(5, 'smooth', chest=(5 * z, 3 * x, 4 * x), spine=(1.5 * z, 0, x),
+          paw_snapL=.45 + .22 * x, paw_snapR=.45 - .22 * x)
+    c.key(8, 'smooth', hips=(.17 * x, -.15, .16 * z), hips_rot=(z, 2 * x, x))
+    c.key(10, 'smooth', head=(5 * z, 4 * x, 4 * x), jaw=(14, 0, 0))
+    c.key(16, 'smooth', chest=(-1.6 * z, -x, -1.5 * x), spine=ZERO)
+    c.key(19, 'smooth', hips=(-.035 * x, -.025, -.035 * z))
+    c.key(21, 'smooth', head=(-2 * z, -1.5 * x, -1.5 * x), jaw=(2, 0, 0))
     c.key(n, 'smooth', **REST)
-    return c.layer(alive(n, 0.5, ends=n)).layer(apply_swells(n, ends=n))
+    return c.layer(alive(n, .5, ends=n)).layer(apply_swells(n, ends=n))
 
 
 def death():
@@ -248,10 +241,13 @@ def death():
     n = MOVES['death']['frames']
     c = Clip('death', n, base=REST)
     c.key(0, **REST)
-    c.key(22, 'snap', hips=(0.0, -0.35, 0.0), chest=(-6.0, 4.0, 0.0), head=(-12.0, 7.0, 0.0), jaw=(32.0, 0.0, 0.0),
+    c.key(12, 'smooth', hips=(-.12, -.18, -.07), chest=(-3, 2, 2),
+          handL=(HL_REST[0] + .23, HL_REST[1] + .63, HL_REST[2]))
+    c.key(22, 'smooth', hips=(0.0, -0.35, 0.0), chest=(-6.0, 4.0, 0.0), head=(-12.0, 7.0, 0.0), jaw=(32.0, 0.0, 0.0),
           handL=(HL_REST[0] + 0.45, HL_REST[1] + 0.85, HL_REST[2]),
           handR=(HR_REST[0] - 0.45, HR_REST[1] + 0.85, HR_REST[2]),
           morph_crumble=0.30, t_extL=0.95, t_extR=0.95, paw_snapL=0.9, paw_snapR=0.9)
+    c.key(44, 'in', handR=(HR_REST[0] - .53, HR_REST[1] - .32, HR_REST[2] + .35))
     c.key(52, 'in', hips=(0.0, -1.35, 0.0), hips_rot=(6.0, 0.0, 4.0), chest=(12.0, -4.0, -5.0),
           head=(20.0, 6.0, 8.0), jaw=(18.0, 0.0, 0.0),
           handL=(HL_REST[0] + 0.55, HL_REST[1] - 0.50, HL_REST[2] + 0.40),
@@ -267,12 +263,15 @@ def death():
 def act(name: str, frames: int, roar: float):
     c = Clip(name, frames, base=REST)
     c.key(0, **REST)
+    c.key(frames * .18, 'smooth', hips=(-.15, -.22, -.09), chest=(3, -3, 2),
+          handL=(HL_REST[0] + .12, HL_REST[1] + .64, HL_REST[2] + .12))
     c.key(frames * 0.35, 'smooth', hips=(0.0, -0.10, 0.0), chest=(-8.0 * roar, 0.0, 0.0),
           neck=(-12.0 * roar, 0.0, 0.0), head=(-18.0 * roar, 0.0, 0.0), jaw=(34.0, 0.0, 0.0),
           handL=(HL_REST[0], HL_REST[1] + 0.90, HL_REST[2] + 0.40),
           handR=(HR_REST[0], HR_REST[1] + 0.90, HR_REST[2] + 0.40),
           morph_heave=0.65, t_extL=0.95, t_extR=0.95, paw_snapL=0.85, paw_snapR=0.85, paw_fanL=0.8, paw_fanR=0.8)
-    c.key(frames * 0.72, 'smooth', hips=(0.0, -0.10, 0.0), chest=(4.0, 0.0, 0.0),
+    c.key(frames * .57, 'smooth', handL=HL_REST, hips=(.13, -.18, .07))
+    c.key(frames * 0.72, 'smooth', handR=HR_REST, hips=(0.0, -0.10, 0.0), chest=(4.0, 0.0, 0.0),
           head=(4.0, 0.0, 0.0), jaw=(12.0, 0.0, 0.0), morph_heave=0.25, t_extL=0.45, t_extR=0.45)
     c.key(frames, 'smooth', **REST)
     return c.layer(alive(frames, 0.75, ends=frames)).layer(apply_swells(frames, ends=frames))
@@ -287,6 +286,8 @@ def stoop():
         neck=(18.0, 0.0, 0.0), head=(14.0, 0.0, 0.0), jaw=(12.0, 0.0, 0.0),
     )
     c.key(0, **pose)
+    c.key(n * .23, hips=(-.11, -.48, .24), chest=(16, -1, 1))
+    c.key(n * .78, hips=(.09, -.5, .21), chest=(16, 1, -.8))
     c.key(n // 2, hips=(0.0, -0.52, 0.22), spine=(9.0, 0.0, 0.0), chest=(17.0, 0.0, 0.0),
           neck=(19.0, 0.0, 0.0), head=(16.0, 2.5, 0.0), jaw=(16.0, 0.0, 0.0))
     c.key(n, **pose)
@@ -314,9 +315,9 @@ def reveal():
     c.key(96, 'smooth', **REST)
 
     def strain(f, ch):
-        tremor = sin(1.33 * f) * np.exp(-((f - 38) / 14) ** 2)
-        ch.add('spine', (1.6 * tremor, 0, tremor))
-        ch.add('head', (-3 * tremor, 2 * tremor, 0))
+        tremor = sin(.91 * f) * np.exp(-((f - 36) / 11) ** 2)
+        ch.add('spine', (1.05 * tremor, 0, .7 * tremor))
+        ch.add('head', (-2 * tremor, 1.4 * tremor, 0))
 
     c.mark(cry=42, swap=43, snd_sandstrain=4, snd_hookclack=[24, 35, 46],
            snd_pitbellow=42, snd_sandshed=53)
@@ -346,7 +347,7 @@ def clips(sk):
     import colossus_pyramids as model
     out = [carriage(reveal(), 0)]
     for stage in (0, 1):
-        for c in [idle(), walk(), run(), turn(), stoop(), *[hurt(s) for s in ('front', 'back', 'left', 'right')],
+        for c in [idle(), gait(False), gait(True), turn(), stoop(), *[hurt(s) for s in ('front', 'back', 'left', 'right')],
                   stagger(), death(), act('arrive', 110, .8), *blows.clips()]:
             if c.name in model.STAGES:
                 if not stage:

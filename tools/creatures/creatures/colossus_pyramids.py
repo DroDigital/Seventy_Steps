@@ -44,6 +44,9 @@ _MESH_BODY = _MeshBody()
 
 
 class ColossusRig(tripo.Fitted):
+    # Preserve the solved contacts through the whole chain. The small mouths use the usual tolerance.
+    rot_tolerance = {bone: np.radians(.015) for bone in (*CORE_BONES, 'pawL', 'pawR')}
+
     @property
     def body(self):
         return _MESH_BODY
