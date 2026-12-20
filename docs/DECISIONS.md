@@ -3596,3 +3596,19 @@ Brother of Light, the Being), and `npm run check` holds all of them.
   no code changed; `src/data/sampleLevels.ts` was measured again and the credits' note now names the paid plan.
 - **Rule for later sounds:** before any ElevenLabs generation, check the plan with `account_get_usage`; a free plan makes nothing for
   the game.
+
+## The Polyp Swarm reworked (2026-12-20)
+
+- **The boss alone.** The many eyes and mouths in the pictures belong to three Polyps sharing a skin. One Tripo
+  generation supplied all three, turned and scaled separately. The eyes never follow the investigator. In
+  *The Shadow out of Time* these creatures have no sight. See the references and build in
+  [the Flying Polyp sheet](creature_models/flying_polyp.md#rework--polyp-swarm-only).
+- **At half health** two more throats open in black blood, one after the other. The whistle heard from both
+  directions in the passage suggested the change. The new sounds remain pending at the author's request.
+  The wind, flickering visibility and timing of the blows carry over. The belly stays within reach of all five
+  weapons, so the fight data and the standard Flying Polyp stay as they were.
+- **Checking several frames of a clip.** On this rig of 197 bones, rebuilding the weld and finding the open rims
+  for every picture repeated most of the work. For a mesh clip, `tools/creatures/check.py` now builds one
+  `selfhit.Body` and passes it to `selfhit.inside`. Each frame still computes which parts are hidden, poses the
+  mesh and measures the depths. Callers that omit the body keep the old behaviour. The five-frame phase sheet
+  was byte-for-byte identical before and after the change. The build's collision checks are unchanged.

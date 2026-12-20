@@ -311,9 +311,10 @@ def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False, 
     return clipcache.kept(os.path.join(work, 'selfhit.json'), h, clips, lambda c: c[0], own, lambda todo, keep: measure(sk, lod, parts, todo, log, cloth, keep, soft=soft), each=True, others=others)
 
 
-def inside(sk, lod, parts, rot, pos, morph=None, scale=None):
+def inside(sk, lod, parts, rot, pos, morph=None, scale=None, *, body=None):
     """For a picture of one frame: the points (welded, posed) that lie inside another part past DEPTH."""
-    body = Body(sk, lod, parts)
+    if body is None:
+        body = Body(sk, lod, parts)
     body.gone = hidden(body, morph)
     p = skin(body, *dual_quats(sk, rot, pos), morph, scale)
     return p[depths(body, p)[0] > DEPTH]
