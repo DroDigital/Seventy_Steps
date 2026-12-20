@@ -21,6 +21,7 @@ from rig import Skeleton, euler
 from sdf import Clay
 
 import whisperer_body as made_by
+import whisperer_shed as shed
 import whisperer_table as table
 
 ID = 'whisperer'
@@ -28,11 +29,13 @@ PLAN = 'jointed'
 KIND = 'horror'
 HEIGHT, RADIUS = 1.4, 0.5  # its own body (data/entities/named.ts `body`, decided 1): the chair's back 1.37 m, half its breadth 0.49 m
 TRIS = (14000, 6800, 3000)  # a horror's budget
-EXTRA_TRIS = table.TRIS  # of every level's: the side table and its things, made by hand (extras)
+EXTRA_TRIS = table.TRIS + shed.TRIS  # of every level's: the side table and its things, made by hand, and the loose copies of the face
+# and the hands that fall at its change of phase (whisperer_shed.py)
 PAGE = 1024
 SKINS = ['base']
 VIEW = (2.6, (-0.2, 0.7, 0.0))
-DENSITY = {'face': 1.6, 'head': 1.2, **{f'{b}{s}': 1.4 for b in ('hand', 'index', 'fingers', 'thumb') for s in 'LR'}}
+DENSITY = {'face': 1.6, 'head': 1.2, **{f'{b}{s}': 1.4 for b in ('hand', 'index', 'fingers', 'thumb') for s in 'LR'},
+           'mask': 3.4, 'shedL': 4.4, 'shedR': 4.4}  # (the loose copies are kept shrunk: as many texels as what they copy)
 ARC = 100.0  # degrees the head comes round each way from the chair's facing (decided 5); past it, it holds there
 # what comes round to the investigator while the chair holds its post (render/models/modelTrack.ts): the head and neck always, each its
 # share; the pointing arm through the needle; the lens machine through the scan
@@ -109,6 +112,8 @@ def skeleton() -> Skeleton:
     for k, (a, m, e) in enumerate(J['gown']):
         sk.bone(f'gown{k}0', 'hips', a, m)
         sk.bone(f'gown{k}1', f'gown{k}0', m, e)
+    for bone, (src, at, _, _) in shed.SHED.items():  # the loose copies' bones, each at the point its copy is kept shrunk about
+        sk.bone(bone, src[0], np.asarray(at, float), np.asarray(at, float) + [0.0, 0.05, 0.0])  # (it rides what it copies until it falls)
     sk.bone('table', 'root', table.AT, table.AT + [0.0, table.ON, 0.0])
     sk.bone('lens', 'table', table.LENS_AT, table.LENS_AT + [0.0, 0.3, 0.0])
     sk.bone('discTop', 'table', table.DISC_AT + [0.0, 0.08, 0.0], table.DISC_AT + [0.0, 0.11, 0.0])
@@ -166,7 +171,8 @@ def clay():
 
 
 def extras(sk, body_p, body_t):
-    return table.pieces()
+    sk.dense()
+    return table.pieces() + shed.pieces(sk, made_by.made())
 
 
 def spare(sk, points, owner):
@@ -197,9 +203,11 @@ PARTS = {
     'handL': [f'{b}L' for b in HAND], 'handR': [f'{b}R' for b in HAND],
     'feet': ['footL', 'footR'],
     'table': ['table', 'lens', 'discTop'],
+    'shed': list(shed.SHED),
 }
 SEVER = {}  # (a killing cut takes nothing: its death is its own, decided 8)
 KEEPS = list(PARTS)  # (all of it stays at its fall: data/entities/named.ts `model.keeps`)
+LOOSE_PARTS = ('shed',)  # the loose copies are kept inside the head and the thighs until they fall: never seen there (whisperer_shed.py)
 CLOTH = ('body',)  # the gown: what presses it may go as deep as cloth gives (selfhit.py)
 
 CHAINS = [  # what never rests: the scarf's two ends, and the gown's skirt, which settles and sags
@@ -229,7 +237,16 @@ SEAT_Y = 0.47  # where the gown comes down to, emptied
 def _empty(p, n, bones, w):
     """The gown sagging as nothing fills it (decided 8: its death): the breast and shoulders down into the seat and back, the sleeves
     with them, the lap flattened, the skirt fallen in from the knees it hung over. The hood, the face and the hands go by their bones."""
-    man = _share(bones, w, ['hips', 'belly', 'chest', 'neck'] + [f'{b}{s}' for b in ('upperArm', 'foreArm', 'thigh', 'shin') for s in SIDES] + GOWN)
+    return _sag(p, _share(bones, w, ['hips', 'belly', 'chest', 'neck'] + [f'{b}{s}' for b in ('upperArm', 'foreArm', 'thigh', 'shin') for s in SIDES] + GOWN))
+
+
+def _slack(p, n, bones, w):
+    """The scarf gone down with the gown under it (its change of phase, 2026-12-20): the same sag as `empty`, of what rides the scarf's
+    bones, so it lies on the emptied gown as it lay on the full one, and neither hangs in the air nor swings through the chair's arms."""
+    return _sag(p, _share(bones, w, SCARF))
+
+
+def _sag(p, man):
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     out = np.zeros_like(p)
     up = np.clip((y - SEAT_Y) / 0.5, 0.0, 1.0)
@@ -242,15 +259,75 @@ def _empty(p, n, bones, w):
     return out * man[:, None]
 
 
-MORPHS = {'quiver': _quiver, 'empty': _empty}
+def _ramp(lo, hi, v):
+    t = np.clip((v - lo) / (hi - lo), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+TRUNK = ['hips', 'belly', 'chest', 'neck', 'scarfL0', 'scarfR0', 'scarfL1', 'scarfR1', 'upperArmL', 'upperArmR']
+LUMPED = ['hips', 'belly', 'chest', 'neck', 'scarfL0', 'scarfR0', 'scarfL1', 'scarfR1', 'thighL', 'thighR']  # what the knots under the gown push out
+
+
+def _lumps(at):
+    """A morph of knots pushed out under the gown's front from within (the change of phase: what is in it gathers itself), each
+    (x, y, radius, depth) on the breast, the belly and the lap. Everything on the trunk's front goes out one way together (forward
+    at the breast, up at the lap), the scarf with the gown under it, so nothing of it passes through anything else of it; the knots
+    are kept to its middle, clear of the sleeves and the hands, which do not move (2026-12-20)."""
+    def fn(p, n, bones, w):
+        k = _share(bones, w, LUMPED) * _ramp(-0.16, -0.06, p[:, 2])
+        out = np.zeros(len(p))
+        for x, y, r, d in at:
+            out += d * np.exp(-((p[:, 0] - x) ** 2 + (p[:, 1] - y) ** 2) / (2 * r * r))
+        lap = 1.0 - _ramp(0.62, 0.72, p[:, 1])
+        way = np.stack([np.zeros(len(p)), lap, 1.0 - 0.6 * lap], 1)
+        way /= np.linalg.norm(way, axis=1)[:, None]
+        return way * (out * k)[:, None]
+    return fn
+
+
+def _torn(p, n, bones, w):
+    """The gown split from the throat to the belly, and the hood from its brow back over the crown (the change of phase): what lies
+    beside the split is drawn wide to either side and curls out, raggedly; the strip along the split itself is drawn back into the
+    body (where what comes through hides it, and after it is a dark fold), so no web of cloth is left across the opening."""
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    a, s = np.abs(x), np.sign(x)
+    rag = 0.78 + 0.22 * np.sin(41.0 * y + 3.0 * np.sin(17.0 * y))
+    out = np.zeros_like(p)
+    gown = _share(bones, w, TRUNK) * _ramp(-0.12, -0.04, z) * _ramp(0.6, 0.7, y) * (1.0 - _ramp(1.0, 1.06, y))  # (down to the belly: the lap is left under the hands, 2026-12-20)
+    wide = _ramp(0.0, 0.03, a) * (1.0 - _ramp(0.1, 0.36, a)) * rag
+    out[:, 0] += s * 0.13 * wide * gown
+    out[:, 2] += (0.035 * wide - 0.17 * (1.0 - _ramp(0.0, 0.035, a))) * gown
+    hood = _share(bones, w, ['head']) * _ramp(-0.1, 0.0, z)
+    open_ = _ramp(0.0, 0.025, a) * (1.0 - _ramp(0.07, 0.2, a)) * rag
+    out[:, 0] += s * 0.12 * open_ * hood
+    out[:, 1] -= 0.07 * open_ * hood
+    out[:, 2] -= (0.05 * open_ + 0.1 * (1.0 - _ramp(0.0, 0.03, a))) * hood
+    return out
+
+
+MORPHS = {
+    'quiver': _quiver, 'empty': _empty,
+    'strain': _lumps([(0.06, 0.88, 0.07, 0.05), (-0.05, 0.76, 0.07, 0.055), (0.0, 0.7, 0.05, 0.04), (-0.07, 0.95, 0.06, 0.04)]),
+    'heave': _lumps([(-0.06, 0.9, 0.08, 0.06), (0.06, 0.74, 0.07, 0.05), (-0.01, 0.82, 0.09, 0.035), (-0.05, 0.69, 0.05, 0.04)]),
+    'torn': _torn, 'slack': _slack,
+}
+# torn open, it is no longer what is fought (the simulation's body is the second by then: systems/bossFight.ts): nothing of it is
+# struck (the hurt bake draws these parts' capsules into the chair). The self-hit pass leaves out only the points the tear itself
+# moves; the rest of the torn gown is held to the gate as any clip is
+HIDES = {'torn': (('body', 'head', 'face', 'handL', 'handR', 'feet'), 'chair')}
+SCALES = ['face', *shed.HANDS['L'], *shed.HANDS['R'], *shed.SHED, 'head']  # what is shed: the body's own drawn to nothing, its copy swollen to its size; and the split hood, crumpled as the thing comes up through it
+STAGES = {'phase': (0, 1)}  # its change of phase ends as the husk left in the chair (`stagger@1`, whisperer_fall.husk), not as it sat
+
+
+HAND_R_UP = (0.0, 0.012, 0.006)  # (2026-12-20, rework 3) the right hand's rest lifted: the mesh made again with the loose copies laid its thumb deeper in the lap, and every jolt pressed it past what cloth gives
 
 
 def base(sk, mod=None, **_):
     """The carried pose: as made, bolt upright and rigid, the hands limp on the knees (every bone at rest)."""
-    return {n: np.zeros(3) for n in sk.names if n not in CHAIR and n not in ('table',)}
+    return dict({n: np.zeros(3) for n in sk.names if n not in CHAIR and n not in ('table',)}, handR_at=np.array(HAND_R_UP))
 
 
-MOVED = ('head', 'face', 'handL', 'handR', 'footL', 'footR', 'hips', 'chest', 'scarfL0', 'scarfR0', 'wingL', 'wingR', 'thing')
+MOVED = ('head', 'face', 'handL', 'handR', 'footL', 'footR', 'hips', 'chest', 'scarfL0', 'scarfR0', *shed.HANDS['L'], *shed.HANDS['R'], *shed.SHED)
 
 
 def solve(sk, ch):

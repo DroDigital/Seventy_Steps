@@ -7,6 +7,9 @@
 
 import { ph, phases, scripted, st, tier } from './kit';
 
+/** The Whisperer's second body, the Mi-Go on its wings (2026-12-19): what it strikes with, in either of its script's phases. */
+const MI_GO = { whisperer_buzz: 2, whisperer_shear: 2, whisperer_seize: 1, whisperer_stoop: 1, summon: 1 } as const;
+
 export const NAMED = tier('named', [
   {
     id: 'colour_out_of_space', name: 'The Colour Out of Space', source: 'The Colour Out of Space', regions: ['arkham'], canonLooks: false,
@@ -88,10 +91,17 @@ export const NAMED = tier('named', [
   {
     id: 'whisperer', name: "The Whisperer in Akeley's Chair", source: 'The Whisperer in Darkness', regions: ['vermont'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'pallid', scale: 2, eyes: 2, body: [0.7, 0.25] }, // (Phase 12, decided 1: the capsule fitted to the man in his chair, 1.4 m by 0.5)
-    model: { asset: 'whisperer', still: true, posted: true, keeps: ['chair', 'body', 'head', 'face', 'handL', 'handR', 'feet', 'table'] }, // the man bolt upright in Akeley's great chair, his head in the yellow scarf, the gown, the bandaged feet, the table at its side with the cylinder and its instruments; held at its post, only its head comes round; at its fall all of it stays, the gown sagged empty (docs/creature_models/whisperer.md)
-    ...scripted('boss', phases(ph(1, { whisperer_buzz: 2, whisperer_needle: 1, summon: 1, whisperer_scan: 1 }, { summons: ['mi_go'] }), ph(0.5, { whisperer_buzz: 2, whisperer_cylinders: 1, summon: 1, whisperer_odour: 1 }, { summons: ['mi_go'], hooks: ['darkness'] })), { mobile: false, range: [0, 30] }),
+    model: { asset: 'whisperer', still: true, posted: true, husk: true, keeps: ['chair', 'body', 'head', 'face', 'handL', 'handR', 'feet', 'table', 'shed'] }, // the man bolt upright in Akeley's great chair, his head in the yellow scarf, the gown, the bandaged feet, the table at its side with the cylinder and its instruments; held at its post, only its head comes round; at its fall all of it stays, the gown sagged empty (docs/creature_models/whisperer.md)
+    // (2026-12-19, the rework: docs/creature_models/whisperer.md, "Rework 3") the man in the chair is his first phase alone, with every blow of the chair and its table; under half his health the gown and the face are torn off and the Mi-Go that wore them unfolds out of the chair and flies (his eldritch variant, shown by that phase and never by a failing mind alone); from the change the fight follows the variant's own script below, so the blows written for the second phase here are never fought (they keep the first body's list whole)
+    ...scripted('boss', phases(ph(1, { whisperer_buzz: 2, whisperer_needle: 1, whisperer_scan: 1, whisperer_cylinders: 1, whisperer_odour: 1, summon: 1 }, { summons: ['mi_go'] }), ph(0.5, { whisperer_buzz: 2, whisperer_needle: 1, whisperer_scan: 1, whisperer_cylinders: 1, whisperer_odour: 1, summon: 1 }, { summons: ['mi_go'], hooks: ['darkness'], eldritch: true })), { mobile: false, range: [0, 30] }),
     stats: st(3150, 200, 88, 1.5, 3, 10), drops: { echoes: 3500 }, insightOnSight: 2, // (2026-11-29 calibration: health 2950 to 3150, damage 79 to 88)
-    eldritchVariant: { sprite: { silhouette: 'crustacean', palette: 'fungus', wings: 2, body: [0.7, 0.25] }, model: { asset: 'whisperer_eldritch', keeps: ['chair', 'body', 'face', 'handL', 'handR', 'feet', 'table'] } }, // what sat under the gown: the thing clamped to the face and hands in the same chair; at its fall it rises out of the chair on its wings, the rest left (decided 6, 8)
+    variantByPhase: true,
+    eldritchVariant: {
+      sprite: { silhouette: 'crustacean', palette: 'fungus', scale: 2.1, wings: 2, body: [1, 0.6 / 2.1] }, // (its capsule: 2.1 m by 0.6)
+      model: { asset: 'whisperer_eldritch', still: false, posted: false, keeps: [], over: 0.7 }, // the Mi-Go whole, hung on its wings 0.4 m over the floor: its abdomen and its hanging limbs within a blade's reach, its nippers brought down to strike
+      ...scripted('boss', phases(ph(1, MI_GO, { summons: ['mi_go'], eldritch: true }), ph(0.5, MI_GO, { summons: ['mi_go'], hooks: ['darkness'], eldritch: true, opening: { move: 'whisperer_unfold', frames: 200, untouched: 150, advance: { window: [128, 178], distance: 1.8 } } })), { hover: 0.4 }),
+      stats: { speed: 3.2 },
+    },
   },
   {
     id: 'the_hound', name: 'The Hound', source: 'The Hound', regions: ['arkham'], canonLooks: false, voice: 'bay',

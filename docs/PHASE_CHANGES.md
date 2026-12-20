@@ -24,6 +24,23 @@ docs/CREATURE_MODELS.md §8; this page is how it is met and which bosses meet it
 6. **Held.** `tests/creatureFoley.test.ts`: every marked sound is its creature's and its files are there, every marked blood comes out of
    one of its bones, and an act's markers are heard on its own frames.
 
+## A change of body
+
+Where the second phase is another body altogether (the Whisperer, 2026-12-20: the man in the chair becomes the Mi-Go and flies), the
+standard is met by two clips of one length on one table of beats, and no model is swapped unseen:
+
+- the fight gives the creature its later body on the frame of the change (`eldritch: true` on the phase; `variantByPhase` keeps a
+  failing mind from showing it sooner) and holds it in a move of its own, the phase's `opening` (`data/schema.ts` `PhaseOpening`:
+  its length, the frames no blow finds it, and how far it comes forward at its end);
+- that move's clip begins as nothing, in the place the first body sits (every bone swollen from nought: `SCALES`), and unfolds out of
+  it; it carries the change's `snd_` markers and its own `gore_` ones;
+- the first body stays drawn where it sat (`model.husk`, `render/models/modelHusk.ts`), playing its own `phase` clip on the same
+  frames (torn open, emptied), then held at that clip's end, and kept as the fight's remains; its clip carries `gore_` markers only.
+
+A change of phase does not hold the self-hit gate (the author, 2026-12-20: "when phase change the self-hit is not a problem"): a
+model's `phase` clip is measured and said, as its `death` is, and is not fitted to the gate (`tools/creatures/hitsay.py` `ADVISORY`).
+Its look is judged in the running game.
+
 ## The bosses
 
 A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "none" bleeds nothing.
@@ -58,7 +75,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Outsider | 84 | dark | |
 | The Unnamable | 96 | black | |
 | Tsathoggua | 110 | black | |
-| The Whisperer (and `whisperer_eldritch`) | 120 | pale | |
+| The Whisperer (and `whisperer_eldritch`) | 200 | pale | 2026-12-20 (rework 3): the change is a change of body, shown on both at once (below, "A change of body"): the gown heaves and splits, the Mi-Go's ellipsoid comes up through the hood and the waxen face falls, the great nippers burst out and fling the hands off, the lesser limbs crack out, it rears and its wings snap open over the chair, and it lifts out of the sagging gown and comes forward on the wing with its buzzing cry |
 | Yig | 120 | red | |
 
 The order: the rework list first, each brought to the standard as it is reworked (Charles le Sorcier, the Whisperer, the Flying Polyp,

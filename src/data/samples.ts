@@ -62,6 +62,13 @@ export const SAMPLE_SETS = {
   phialDraw: set(takes('phial_draw', 2), 0.5, [0.96, 1.05]),
   spineCrack: set(takes('spine_crack', 2), 0.85, [0.92, 1.04]),
   serpentHiss: set(takes('serpent_hiss', 2), 0.8, [0.95, 1.03]),
+  // the Whisperer's gown straining over what swells in it and torn open with the waxen face, the jointed limbs cracking out, the wings' membranes snapping taut and filling, its buzzing cry ("The Whisperer in Darkness") (ElevenLabs sound effects)
+  gownStrain: set(takes('gown_strain', 2), 0.6, [0.95, 1.03]),
+  gownTear: set(takes('gown_tear', 2), 0.85, [0.95, 1.05]),
+  chitinUnfold: set(takes('chitin_unfold', 2), 0.8, [0.92, 1.04]),
+  membraneSnap: set(takes('membrane_snap', 2), 0.85, [0.94, 1.04]),
+  wingThump: set(takes('wing_thump', 2), 0.8, [0.94, 1.04]),
+  buzzCry: set(takes('buzz_cry', 2), 0.8, [0.96, 1.03]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

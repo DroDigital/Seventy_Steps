@@ -1,6 +1,6 @@
 /** Shorthands that keep each roster entry a few lines of data. */
 
-import type { ArchetypeId, ArchetypeParams, ArenaChange, AttackId, BossPhase, BossScript, EntityDef, RealityHook, Stats, Tier } from '../schema';
+import type { ArchetypeId, ArchetypeParams, ArenaChange, AttackId, BossPhase, BossScript, EntityDef, PhaseOpening, RealityHook, Stats, Tier } from '../schema';
 
 export type Entry = Omit<EntityDef, 'tier'>;
 
@@ -22,6 +22,7 @@ interface PhaseExtras {
   hooks?: readonly RealityHook[];
   arena?: ArenaChange;
   eldritch?: boolean;
+  opening?: PhaseOpening;
 }
 
 type Weights = Partial<Record<AttackId, number>>;
@@ -35,6 +36,7 @@ export function ph(hpBelow: number, weights: Weights, x: PhaseExtras = {}): Boss
     ...(x.hooks && { realityHooks: x.hooks }),
     ...(x.arena && { arenaChange: x.arena }),
     ...(x.eldritch && { eldritch: true }),
+    ...(x.opening && { opening: x.opening }),
   };
 }
 

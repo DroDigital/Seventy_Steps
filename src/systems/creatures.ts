@@ -74,6 +74,10 @@ export function toCombatant(def: EntityDef, variant?: Variant): CombatantDef {
   const brain = phaseBrain(def, 0, reach); // a boss starts in its script's first phase (bossFight.ts moves it on)
   if (brain.params.evade > 0) moves.evade = EVADE;
   if (def.bossScript) moves.parried = { frames: BOSS.opening }; // a horror gathers itself sooner than a common foe (round 60)
+  for (const p of def.bossScript?.phases ?? []) { // (2026-12-19) what a phase that changes its body begins with: a move of the body's own, no blow's
+    const o = p.opening;
+    if (o) moves[o.move] = { frames: o.frames, iframes: [0, o.untouched], ...(o.advance && { motion: { window: o.advance.window, distance: o.advance.distance, dir: 'facing' as const } }) };
+  }
   return {
     name: def.name,
     model: creatureModel(def.id, variant),
@@ -133,7 +137,7 @@ export const dreadOf = (def: EntityDef, land = 1): Dread => ({
  */
 export function spawnCreature(g: Game, id: string, at: Place, variant?: Variant, owner?: Entity, placedRegion?: string): Entity | undefined {
   const swaps = variant === undefined && getEntity(id)?.eldritchVariant !== undefined;
-  const v = swaps && atOrBelow(g.mind, 'fractured') ? 'eldritch' : variant;
+  const v = swaps && !getEntity(id)?.variantByPhase && atOrBelow(g.mind, 'fractured') ? 'eldritch' : variant; // (one whose variant is its fight's later body begins as its first)
   const def = resolveCreature(id, v);
   if (!def) return undefined;
   const cd = toCombatant(def, v);
@@ -157,6 +161,26 @@ export function spawnCreature(g: Game, id: string, at: Place, variant?: Variant,
   return e;
 }
 
+/**
+ * (2026-12-19) A body whose forms differ in being held at a post (the Whisperer: the man in his chair, the Mi-Go that leaves it): one
+ * that takes the posted form goes back to where it was set down, at that yaw; one that leaves it faces as the post did and is free.
+ */
+function repost(g: Game, e: Entity, posted: boolean): void {
+  const c = g.ecs.c;
+  const body = c.body.get(e)!;
+  if (posted === (body.post !== undefined)) return;
+  const tr = c.transform.get(e)!;
+  const home = c.home.get(e);
+  if (!posted) {
+    tr.yaw = body.post!;
+    body.post = undefined;
+    return;
+  }
+  if (home) Object.assign(tr.pos, { x: home.x, z: home.z });
+  if (home) Object.assign(tr.prev, { x: home.x, z: home.z });
+  body.post = home?.yaw ?? tr.yaw;
+}
+
 /** Rebuilds a living creature as its roster entry in `variant` (undefined: the base form): look, name, body, moves, brain, dread. Health and poise keep their fractions. */
 export function morph(g: Game, e: Entity, id: string, variant: Variant | undefined): void {
   const def = resolveCreature(id, variant);
@@ -169,6 +193,7 @@ export function morph(g: Game, e: Entity, id: string, variant: Variant | undefin
   const bounty = c.phantom.has(e) || c.minion.has(e) || home?.servant || c.combatant.get(e)?.showcase ? 0 : Math.round(cd.bounty * (def.tier === 'ally' ? 1 : foeBounty(g)));
   Object.assign(c.combatant.get(e)!, { name: cd.name, bounty });
   Object.assign(c.body.get(e)!, { radius: cd.radius, height: cd.height, reach: cd.reach, aimHeight: cd.aimHeight, assembly: cd.assembly, hurt: def.model && assetAt(def, c.fight.get(e)?.phase) }); // (in the phase its fight is in: a phase may name a body of its own)
+  repost(g, e, !!def.model?.posted);
   const h = c.health.get(e)!;
   const land = c.dread.get(e)?.land ?? landOf(def, c.transform.get(e)!.pos);
   const hp = def.tier === 'ally' ? cd.hp
