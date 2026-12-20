@@ -113,6 +113,12 @@ New work adds its line here, not to CLAUDE.md.
   its points skinned by region to its own 42-bone skeleton (`_regions`: the amulet, the ears, each wing on its five bones, the legs,
   the tail, the head, the trunk), the web along its flanks given to the spine and chest, the jaw under the gape (`_jaw`);
   `the_hound.py` keeps the joints, anchors and skeleton (`the_hound_wings.py`, the hand-made wings, is gone).
+- Mother Hydra's rework (2026-12-20; docs/creature_models/mother_hydra.md, Rework): `tools/creatures/creatures/mother_hydra.py`
+  (the module: skeleton, parts, the carried pose, `solve`), `mother_hydra_body.py` (the Tripo matron's upper body, grown to her size, her arms
+  grown to reach, made one closed skin), `mother_hydra_stalks.py` (the eight tendrils she stands on and the four necks of her second phase:
+  their chains, rest lines and how each is posed a frame), `mother_hydra_pieces.py` (each chain dressed in its Tripo tube, a
+  neck's head carried whole and grown), `mother_hydra_poses.py` (pose helpers, the hands' facing), `mother_hydra_clips.py` (the
+  carried clips), `mother_hydra_blows.py`, `mother_hydra_fall.py` (stagger, death, `arrive`, `phase`), `mother_hydra_paint.py`.
 - Phase 8's pair (2026-12-07): `tools/creatures/creatures/father_dagon*.py` (the body; `_paint`; `_clips`: carried clips, the
   stoop loop, his words; `_blows`: the arms' blows; `_body`: tide, bellow, the dart, breach; `_fall`) and `mother_hydra*.py`
   (module, clay, poses, clips, blows, fall, paint): each a man's measure grown to a colossus. `render/strikeArms.ts`: her

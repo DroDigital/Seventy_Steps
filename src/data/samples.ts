@@ -69,6 +69,11 @@ export const SAMPLE_SETS = {
   membraneSnap: set(takes('membrane_snap', 2), 0.85, [0.94, 1.04]),
   wingThump: set(takes('wing_thump', 2), 0.8, [0.94, 1.04]),
   buzzCry: set(takes('buzz_cry', 2), 0.8, [0.96, 1.03]),
+  // Mother Hydra's necks coming out of her: the hide of her back straining over them, each tearing out through it in ichor, its lash as it comes whole, and the four hissing together as she rises (her rework, 2026-12-20; her name asks for the heads) (ElevenLabs sound effects)
+  fleshStrain: set(takes('flesh_strain', 2), 0.65, [0.92, 1.03]),
+  fleshTear: set(takes('flesh_tear', 2), 0.85, [0.9, 1.06]),
+  neckLash: set(takes('neck_lash', 2), 0.7, [0.92, 1.08]),
+  eelHiss: set(takes('eel_hiss', 2), 0.8, [0.94, 1.03]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

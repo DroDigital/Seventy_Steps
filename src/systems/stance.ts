@@ -15,8 +15,8 @@ import type { HurtShape } from '../data/hurt/shape';
 import type { Game } from './components';
 import { nearestPart, partsNow, shapeOf } from './hurtParts';
 
-/** The parts a body stands on (legs, feet, and grounded forepaws): what keeps another out from under a colossus. */
-const LEG = /^(shin|foot|paw)/;
+/** The parts a body stands on (legs, feet, grounded forepaws, and the arched tendrils Mother Hydra stands on, 2026-12-20): what keeps another out from under a colossus. */
+const LEG = /^(shin|foot|paw|stalk)/;
 const legs = new WeakMap<HurtShape, number[]>();
 
 /** Its legs' capsules, by their place in its shape. */

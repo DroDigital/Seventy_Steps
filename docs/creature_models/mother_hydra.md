@@ -209,10 +209,10 @@ books' Hydra). The design keeps what the clearest of them share:
 
 ### Her second phase (docs/PHASE_CHANGES.md)
 
-Read from the pictures and her name: at half her life she sinks into the flood, shudders, and four long necks that end in round
-toothed mouths tear out of her back and sides in turn, each on its own beat with ichor at its root; then she rises to her full
-height out of the water with the crest and the gills flared wide and the necks reared about her. Nothing is swapped: the necks lie
-drawn into her body until each breaks out, and they stay out and move through every clip of her second phase.
+Read from the pictures and her name: at half her life she hunches and clutches herself, shuddering, and four long necks that end
+in eels' heads, their toothed jaws gaping, tear out of her back and sides in turn, each on its own beat with ichor at its root;
+then she rises taller with the arms flung wide, the crest and the gills flared and the necks reared about her. Nothing is swapped:
+the necks lie drawn into her body until each breaks out, and they stay out and move through every clip of her second phase.
 
 ### Parts
 
@@ -221,4 +221,95 @@ below), in one palette, and what joins them built in code:
 
 - **p1, the matron**: head, crest, gills, hair, torso, arms and the skirt of fins, ending under the hips.
 - **p2, a tentacle**: laid along each of the eight great tendrils (`tools/creatures/tube_dress.py`, as Wilbur Whateley's feelers).
-- **p3, a neck with a mouth**: laid along each of the four necks of her second phase.
+- **p3, a neck with a head**: laid along each of the four necks of her second phase (asked for with a lamprey's round mouth;
+  Tripo made an eel's head with gaping toothed jaws and red eyes, which was kept: it reads better from the floor).
+
+### Built
+
+**The three Tripo parts** (text to model, family `hd`, `v3.5-20261108`, textured; one generation each on 2026-12-20, no retry):
+
+| part | idempotency key | task | model |
+| --- | --- | --- | --- |
+| p1, the matron | `s7-hydra-matron-p1-20261220` | `01a29317-221d-7d4e-afe2-6c97b98b51c3` | `01a29319-35ba-771e-b6c3-6e272f135491` |
+| p2, a tentacle | `s7-hydra-tendril-p2-20261220` | `01a29317-603f-7827-9f25-1083f4a9d8f5` | `01a29318-a6f4-7b40-89a4-9c807d076003` |
+| p3, a neck with a head | `s7-hydra-neck-p3-20261220` | `01a29317-6cb5-7545-9bfc-c17113796a46` | `01a29318-68c4-742c-8599-e88dfba12b88` |
+
+- **p1's prompt**: "The upper body of Mother Hydra, a towering deep-sea horror matron, sea goddess of the fish-people, from the hips
+  up only, ending below the hips in a wide ragged skirt of red fin membranes and frills, no legs. A gaunt, sinewy woman's torso
+  covered in dark sea-green scales on the back, shoulders and arms, with a bone-pale scaled belly and chest. Two very long thin
+  arms held straight out wide to the sides away from the body, with red fin frills along the forearms and huge webbed hands with
+  long hooked black claws. The head of a deep-sea anglerfish: a wide gaping mouth full of long needle teeth, two huge pale bulging
+  lidless eyes, frilled red gills at the sides of the neck, a tall crest of long fin spines joined by red membrane standing on the
+  head and running down the back, and thick tendrils hanging from the head like hair. Small cold glowing spots along the crest.
+  Symmetrical front-facing pose, standing upright. Dark, menacing, realistic, wet skin." Not wanted: "legs, feet, knees, tail,
+  tentacles below the skirt, cartoon, cute, toy, chibi, clothing, armour, jewellery, crown, staff, weapon, trident, multiple heads,
+  pedestal, stone base, ground, rocks, water".
+- **p2's prompt**: "A single long sea-monster tentacle laid out straight along its length, thick at the root and tapering steadily
+  to a thin pointed tip. Dark sea-green scaled skin on its upper side, slightly wet, with a low ragged red fin frill running along
+  the top; a bone-pale underside with two rows of round pale suckers. A few small cold glowing spots along its sides. No base, no
+  ground. Lovecraftian deep-sea horror, realistic, isolated object." Not wanted: "whole octopus, squid body, head, mouth, teeth,
+  multiple tentacles, curled, coiled, spiral, cartoon, cute, base, pedestal, ground plane".
+- **p3's prompt**: "A single long eel-like neck laid out straight along its length, thick at the root and tapering a little, ending
+  in a round lamprey mouth: a wide open ring of swollen blood-red lips set with circles of long needle teeth around a dark red
+  throat. Dark sea-green scaled skin, slightly wet, with a bone-pale underside and a low ragged red fin frill running along the
+  top. No eyes, no jaw, no suckers along its length, no base, no ground. Lovecraftian deep-sea horror, realistic, isolated object."
+  Not wanted: "whole animal, body, fish tail, eyes, jaws, octopus, squid, suckers along the arm, multiple tentacles, curled,
+  coiled, spiral, cartoon, cute, base, pedestal, ground plane".
+
+**The sounds of her change of phase** (ElevenLabs sound effects v3, prompt influence 0.5, two takes each, 8.3 credits a take, on
+the Starter plan; trimmed, faded 40 ms, peak -1.5 dBFS, mono 96 kbps; `public/audio/sfx`, credited in `public/audio/CREDITS.md`):
+
+- `flesh_strain1/2`: "Thick wet hide and muscle stretching and straining over something large pushing out from inside a great sea
+  creature's back, gristle creaking, sinews groaning, a muffled wet bubbling under the skin, body horror, close perspective, 1
+  second, no music, no voices" (frame 8 of `phase`).
+- `flesh_tear1/2`: "A thick eel-like neck tearing out through the wet flesh of a huge sea creature's back, slimy hide ripping open
+  with a sharp wet burst and a gush of thick fluid spattering into shallow water, visceral body horror, close perspective, 0.9
+  seconds, no music, no voices" (frames 37, 49, 61, 73: one for each neck).
+- `neck_lash1/2`: "A long heavy wet eel body whipping out through the air and lashing, a fast slick whoosh with a spray of slime
+  and water flung off it, then a wet slap, close perspective, 0.8 seconds, no music, no voices" (frames 50 and 74).
+- `eel_hiss1/2`: "Four huge moray eels gaping and hissing together, a chorus of harsh wet rasping hisses and a gargling shriek
+  from deep throats, rising fast and menacing, water dripping from their jaws, monstrous, 1.6 seconds, no music, no words" (frame
+  104, as she rises; her own cry at 98).
+
+**The body as built**: 31,600 triangles over three levels (19,000, 9,000 and 3,600), 146 bones, 39 clips (3,067 frames),
+3,559,800 bytes; one 1024 px page at 30 texels to the metre, 31% of it used.
+
+**Her blows on the new body** (`python3 -I tools/creatures/check.py mother_hydra`; a negative figure is how far inside the
+game's volume the part that strikes is at its worst frame; the table above, "Her blows (as decided)", is the old body's):
+
+| move | frames | strikes on | what strikes (`STRIKES`) | the worst frame |
+|---|---|---|---|---|
+| `hydra_clasp` | 93 | 41 to 47 | palms, claws | 110 cm inside |
+| `hydra_hop` | 100 | 46 to 54 | the eight tendrils' planted joints, the skirt's hem | 326 cm inside |
+| `hydra_paws` | 60 | 38 to 50 | right claw, right palm | 2 cm outside (15 allowed) |
+| `hydra_paws_2` | 70 | 18 to 30 | left claw, left palm | 2 cm outside (15 allowed) |
+| `hydra_spawn` | 94 | marks on 40 | (her call) | the ground strikes |
+| `hydra_spit` | 77 | looses on 36 | mouth | 0 cm from where the bolt leaves |
+| `hydra_depths` | 83 | none | she goes under | none |
+| `hydra_depths_burst` | 73 | 16 to 22 | palms, claws, the tendrils' planted joints | 430 cm inside |
+| `hydra_eels` | 52 | 38 to 44 | the upper necks' jaws (`maw0`, `maw1`) | 77 cm inside |
+| `hydra_eels_2` | 64 | 18 to 24 | the lower necks' jaws (`maw2`, `maw3`) | 64 cm inside |
+
+**The eels' bite** (`hydra_eels`, then `hydra_eels_2`; her second phase only; the author, asked whether the eels should have a
+blow of their own with its own damage, timing and place in her script: "yes"). She draws back and rears with all four necks
+standing, throws herself down onto her claws, and the upper pair strikes out before her (a sphere of 2.76 m at 6.4 m, 24
+damage, 34 frames of warning); then, as she heaves herself up, the lower pair snaps down at her feet, one head to each side
+(3.43 m at 3.6 m, 17 damage, 18 frames after the first). The first is stepped aside from; the second punishes rolling in under
+her. Weight 2 of 9 in her second phase's script. `npm run audit` was not run, so docs/BALANCE.md does not count it yet.
+
+**Her footfalls**: `walk` and `run` mark the frame each of the eight tendrils comes down (`plant0`..`plant7`), so the game's
+prints, the rings in the flood and the steps' sounds fall where each lands, rippling from her front to her back.
+
+**Her tendrils' ends at rest** lie a little open (not curled round to the next tendril), so the floor between two tendrils is
+clear at her rim and the investigator walks in among them; a clip's own keyed curl is as it was.
+
+**Her hands**: each has three clawed fingers of two bones and a thumb of one, moved one after another (the author: "add bones to
+her fingers, so they look better animated when attacking"). A hand's facing is keyed for what it does (the palm leading a sweep,
+down on a slam), and the arm's solve holds it to what a wrist can do (the author, of a coiled pose: "her hands are weirdly
+flipped"): no more than 88 degrees off its forearm's line, no more than 105 turned about it, the forearm rolling with it.
+
+**What is named loose** (said by the build, never a fault; the author: "those selfhits are not even noticable, so leave them and
+keep it as a decision"): the skirt's leaves, the tendrils' curled ends, the first three bones of each tendril with the foot of
+her trunk under the skirt's hem, and the crest's spines and hair. Her arms, hands, head, trunk, the standing part of each tendril
+and every neck are held to the gate.
+
