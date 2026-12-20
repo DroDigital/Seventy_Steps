@@ -186,3 +186,7 @@ def solve(sk, ch):
 def clips(sk):
     import colossus_pyramids_clips as cc
     return cc.clips(sk)
+
+
+STAGES = {'phase': (0, 1), **{name: (1, 1) for name in (
+    'death', 'colossus_jaws', 'colossus_heave', 'colossus_dunes', 'colossus_columns')}}

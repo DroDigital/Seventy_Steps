@@ -5,6 +5,8 @@ counts and hit/wave/marks windows in `tools/creatures/build/game.json`.
 
 from __future__ import annotations
 
+from math import pi, sin
+
 from keykit import Clip
 
 import colossus_pyramids_clips as cc
@@ -22,6 +24,21 @@ def _clip(name: str, mark_hit: bool = True):
         h0, h1 = m['hit']['window']
         c.mark(hit0=h0, hit1=h1)
     c.key(0, **REST)
+    # Let the rear foot follow the reaching hand, then recover behind it.
+    side = 'R' if name in ('colossus_paw', 'colossus_sands', 'colossus_columns', 'colossus_heave') else 'L'
+    sign = 1 if side == 'L' else -1
+    strike = m.get('hit', {}).get('window', [int(.46 * c.frames)])[0]
+
+    def step(f, ch):
+        t = min(1., f / strike) if f <= strike else max(0., (c.frames - f) / (c.frames - strike))
+        reach = .5 - .5 * sin(pi * (.5 - t))
+        lift = sin(pi * t) ** 2
+        ch.add('foot' + side, (.13 * sign * reach, .32 * lift, .72 * reach))
+        ch.add('foot' + side + '_rot', (-10 * lift, sign * 6 * reach, 0))
+        ch.add('hips', (sign * (.15 * reach - .23 * lift), -.08 * lift, .17 * reach))
+        ch.add('spine', (0, sign * 3 * reach, sign * 2 * lift))
+        ch.add('hand' + side, (0, .35 * lift, .18 * lift))
+    c.layer(step)
     return c, m
 
 
@@ -36,7 +53,7 @@ def colossus_paw():
           paw_snapR=0.85, paw_fanR=0.9, t_extR=0.85)
     c.key(h0, 'snap', hips=(0.0, -0.22, 0.20), chest=(8.0, -10.0, 4.0), head=(6.0, 8.0, 0.0), jaw=(20.0, 0.0, 0.0),
           clavR=(8.0, 0.0, 0.0),
-          handR=(HR[0] + 0.55, HR[1] - 0.12, HR[2] + 1.05), handR_rot=(12.0, 0.0, 0.0),
+          handR=(HR[0] + 0.55, HR[1] - 0.12, HR[2] + 1.05), handR_rot=(0.0, 0.0, 0.0),
           morph_heave=0.45, paw_snapR=1.0, paw_fanR=1.0, t_extR=1.15)
     c.key(h1 + 8, 'smooth', hips=(0.0, -0.12, 0.10), chest=(5.0, -5.0, 0.0),
           handR=(HR[0] + 0.35, HR[1] - 0.05, HR[2] + 0.70), t_extR=0.65)
@@ -126,7 +143,7 @@ def colossus_hammer():
     c.key(h0, 'snap', hips=(0.0, -0.35, 0.35), spine=(8.0, 0.0, 0.0), chest=(11.0, 0.0, 0.0), head=(10.0, 0.0, 0.0), jaw=(14.0, 0.0, 0.0),
           clavL=(10.0, 0.0, 0.0), clavR=(10.0, 0.0, 0.0),
           handL=(HL[0] - 0.65, HL[1] - 0.15, HL[2] + 1.05), handR=(HR[0] + 0.65, HL[1] - 0.15, HR[2] + 1.05),
-          handL_rot=(12.0, 0.0, 0.0), handR_rot=(12.0, 0.0, 0.0),
+          handL_rot=(0.0, 0.0, 0.0), handR_rot=(0.0, 0.0, 0.0),
           morph_heave=0.90, t_extL=1.22, t_extR=1.22, paw_snapL=1.0, paw_snapR=1.0)
     c.key(h1 + 12, 'smooth', hips=(0.0, -0.15, 0.15), chest=(5.0, 0.0, 0.0),
           handL=(HL[0] - 0.35, HL[1] - 0.05, HL[2] + 0.65), handR=(HR[0] + 0.35, HR[1] - 0.05, HR[2] + 0.65),

@@ -3771,3 +3771,17 @@ The author: "he should completely transform into the monster that the references
   the blood a boss would bleed, not a promise that its change bleeds.
 - **Already done:** the Polyp Swarm's throats tear open in black blood, Charles retches blood as the elixir fails, and Father Dagon's
   scales split as the ichor runs (PR #438): each wounds the body, so each stays.
+
+## The hands and what feeds through them (2026-12-20)
+
+- In *Under the Pyramids* the witness sees a row of heads first and understands the scale of the god only
+  when it emerges. Keep the two feeding hands down at sword height and carry the larger mouth low until the
+  change of phase. The second phase lifts it for the bite and heave. Nothing tears, so the change sheds sand
+  without blood. The death and arrival lines still fit.
+- The two new sculpts share blue flesh and yellow hair. The larger one came standing on two legs. Bringing
+  its hips back lets the wrists support the shoulders and leaves a passage between the limbs. One smaller
+  head, scaled five ways on each hand, keeps its own lower jaw and two darting hooks. Only the thin hooks
+  are loose. Their reach gives no extra flesh to hit. No shared tool changed.
+- The sound connector here offers v2 alone. The author reserved v3 for another session. Four named cues
+  take the existing rumble, crunch, roar and dirt recordings until the sets sandstrain, hookclack,
+  pitbellow and sandshed are registered. No new audio is claimed for this build.

@@ -71,15 +71,17 @@ def apply_swells(period: int, ends: int = 0):
                                            (bd.PAW_SPECS_R, ext_r, snap_r, fan_r, -1.0)):
             for sp in specs:
                 k = sp['k']
-                wave = fade * sin(tau * u * 2.0 + k * 1.3 + sx * 0.7)
+                beat = tau * u * (4 + k % 3 + int(sx > 0)) + k * 2.1 + sx
+                wave = fade * sin(beat)
+                dart = fade * max(0., cos(beat)) ** 4
                 cwave = fade * (cos(tau * u * 2.0 + k * 1.3 + sx * 0.7) if ends == 0 else (cos(tau * u * 2.0) - 1.0))
-                sc = float(np.clip(ext * (1.0 + 0.12 * wave), 0.08, 1.30))
+                sc = float(np.clip(ext * (1.0 + 0.12 * wave) + .58 * dart, 0.08, 1.30))
                 s_vec = np.array([sc, sc, sc], float)
                 ch['scale_' + sp['ta_name']] = s_vec
                 ch['scale_' + sp['tb_name']] = s_vec
                 spread = (k - 2) * 3.5 * sx * fan
-                ch.add(sp['h_name'], (-3.5 * snap + 1.8 * wave, spread, 1.6 * cwave))
-                ch.add(sp['j_name'], (16.0 * max(0.0, snap) + 2.5 * max(0.0, wave), 0.0, 0.0))
+                ch.add(sp['h_name'], (-3.5 * snap + 4.5 * wave - 5 * dart, spread + 2 * wave, 1.6 * cwave))
+                ch.add(sp['j_name'], (16.0 * max(0.0, snap) + 9 * dart, 0.0, 0.0))
                 ch.add(sp['ta_name'], (3.5 * ext * wave, 4.5 * ext * cwave, 0.0))
                 ch.add(sp['tb_name'], (5.0 * ext * cwave, 6.0 * ext * wave, 0.0))
     return layer
@@ -283,11 +285,66 @@ def stoop():
     return c.layer(alive(n, 0.5)).layer(apply_swells(n))
 
 
+def reveal():
+    """The hands brace one after the other. The throat strains, gives and calls."""
+    c = Clip('phase', 96, base=REST)
+    c.key(0, 'smooth', **REST)
+    c.key(15, 'smooth', hips=(.22, -.26, -.21), chest=(6, 3, -4), neck=(8, -4, 0),
+          handR=(-2.72, 1.62, 3.78), handR_rot=(-12, 6, 3), paw_snapR=.64)
+    c.key(26, 'smooth', handR=(-2.68, 1.26, 3.87), handR_rot=ZERO, t_extR=.91,
+          handL=(2.65, 1.81, 3.65), handL_rot=(-14, -5, -6))
+    c.key(36, 'smooth', hips=(-.18, -.56, .26), chest=(12, -4, 3), neck=(13, 6, 0),
+          head=(14, -4, 5), handL=(2.8, 1.26, 3.54), handL_rot=ZERO, morph_heave=.8,
+          jaw=(5, 0, 0), paw_snapL=.95, t_extL=1.12)
+    c.key(45, 'smooth', hips=(-.07, -.15, .12), chest=(-5, -2, 1), neck=(-11, 0, 0),
+          jaw=(33, 0, 0), t_extR=1.21, paw_snapR=1, paw_fanR=.8)
+    c.key(54, 'smooth', head=(-21, 6, -6), morph_heave=1, paw_fanL=1, t_extL=.82,
+          handL=(2.74, 2.25, 3.63), handL_rot=(-23, -8, 0))
+    c.key(69, 'smooth', hips=(.14, -.32, .03), chest=(6, 5, -2), neck=(3, -4, 0),
+          handL=HL_REST, handL_rot=ZERO, jaw=(18, 0, 0), morph_heave=.37)
+    c.key(78, 'smooth', handR=(-2.46, 1.65, 3.4), head=(7, -3, 0))
+    c.key(96, 'smooth', **REST)
+
+    def strain(f, ch):
+        tremor = sin(1.33 * f) * np.exp(-((f - 38) / 14) ** 2)
+        ch.add('spine', (1.6 * tremor, 0, tremor))
+        ch.add('head', (-3 * tremor, 2 * tremor, 0))
+
+    c.mark(cry=42, swap=43, snd_sandstrain=4, snd_hookclack=[24, 35, 46],
+           snd_pitbellow=42, snd_sandshed=53)
+    return c.layer(strain).layer(alive(96, ends=96)).layer(apply_swells(96, ends=96))
+
+
+def carriage(clip, stage):
+    def layer(f, ch):
+        k = stage
+        if clip.name == 'phase':
+            t = np.clip((f - 34) / 19, 0, 1)
+            k = t * t * (3 - 2 * t)
+        # Bow the great mouth behind the row in the first phase.
+        ch.add('neck', (11 * (1 - k), 0, 0))
+        ch.add('head', (14 * (1 - k), 0, 0))
+        ch.add('jaw', (8 * k, 0, 0))
+        for side in 'LR':
+            ch.add('t_ext' + side, .25 * k)
+    clip.layers.insert(0, layer)
+    return clip
+
+
 def clips(sk):
     import colossus_pyramids_blows as blows
-    return [
-        idle(), walk(), run(), turn(), stoop(),
-        *[hurt(s) for s in ('front', 'back', 'left', 'right')],
-        stagger(), death(), act('phase', 96, 1.0), act('arrive', 110, 0.8),
-        *blows.clips(),
-    ]
+    import colossus_pyramids as model
+    out = [carriage(reveal(), 0)]
+    for stage in (0, 1):
+        for c in [idle(), walk(), run(), turn(), stoop(), *[hurt(s) for s in ('front', 'back', 'left', 'right')],
+                  stagger(), death(), act('arrive', 110, .8), *blows.clips()]:
+            if c.name in model.STAGES:
+                if not stage:
+                    continue
+            elif c.name in ('arrive', 'colossus_grasp', 'colossus_hammer'):
+                if stage:
+                    continue
+            elif stage:
+                c.name += '@1'
+            out.append(carriage(c, stage))
+    return out
