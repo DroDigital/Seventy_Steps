@@ -76,6 +76,14 @@ export const SAMPLE_SETS = {
   polypGush: set(takes('polyp_gush', 2), 0.7, [0.92, 1.05]),
   polypLids: set(takes('polyp_lids', 2), 0.5, [0.95, 1.05]),
   polypChorus: set(takes('polyp_chorus', 2), 0.85, [0.96, 1.03]),
+  // a scaled sea-giant's change as he rises: the hide's scales splitting along the flanks, the ichor gushing, the deep surge of his heaving up out of the flood and the water falling from him, the sail's spines snapping erect, the gill covers ripped open, and one measured booming call ("Dagon") (ElevenLabs sound effects)
+  scaleSplit: set(takes('scale_split', 2), 0.85, [0.94, 1.04]),
+  ichorGush: set(takes('ichor_gush', 2), 0.7, [0.92, 1.05]),
+  deepHeave: set(takes('deep_heave', 2), 0.9, [0.95, 1.03]),
+  waterCascade: set(takes('water_cascade', 2), 0.7, [0.95, 1.04]),
+  finSpines: set(takes('fin_spines', 2), 0.85, [0.94, 1.05]),
+  gillFlare: set(takes('gill_flare', 2), 0.8, [0.94, 1.04]),
+  measuredCall: set(takes('measured_call', 2), 0.9, [0.97, 1.02]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),
