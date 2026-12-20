@@ -1,9 +1,4 @@
-"""
-Colossus Beneath the Pyramids (`colossus_pyramids.py`: 14.000 m tall, 4.200 m radius) — Tripo crouching
-Sphinx-beast hull trimmed cleanly at the foreleg wrists (`Y <= 1.65 m`), voxel-closed, and rigged with
-articulated spine/neck/head/jaw, 4-bone lion tail, hindlegs (`footL`/`footR` grounded), and twin
-21-bone 5-headed hippo-sized forepaws with rigid `SCALES` tentacles (`colossus_pyramids_parts.py`).
-"""
+"""The upright god brought forward onto its two feeding hands."""
 
 from __future__ import annotations
 
@@ -132,35 +127,38 @@ BONE_RADII = {
 }
 
 
-def _scales_of(raw_h: float):
-    sy = 13.84 / max(raw_h, 1e-6)
-    return 0.58 * sy, sy, 0.54 * sy
+def _lower(raw):
+    """Fold the hips back over the heels and bring the long arms down ahead of the chest.
+    Coordinates on the source are fractions of standing height. Keep the UV triangles
+    in the same space as the remeshed skin for the texture transfer.
+    """
+    x, y, z = raw.P.T
+    arm = (abs(x) > .245) & (y < .72)
+    tail = ((z < .09) | ((abs(x) < .062) & (z < .155) & (y > .29))) & (y < .51)
+    body_y = np.interp(y, [0, .13, .32, .51, .65, .82, 1], [0, .95, 2.55, 4.65, 6, 8.3, 13.86])
+    body_z = np.interp(y, [0, .16, .33, .51, .65, .82, 1], [-4, -4.1, -4.4, -2.7, -.2, 2.25, 3.8])
+    pts = np.stack((x * np.interp(y, [0, .3, .65, .84, 1], [13, 11, 10, 10, 14]),
+                    body_y, body_z + (z - .21) * 11), axis=1)
+    # The taper ends inside the palm. Keep the thorny elbows.
+    ax = np.interp(y, [.275, .55, .72], [2.28, 2.65, 3.2])
+    az = np.interp(y, [.275, .55, .72], [3.3, 1.55, .9])
+    taper = np.clip((y - .26) / .055, .08, 1)
+    pts[arm, 0] = (np.sign(x) * (ax + (abs(x) - .335) * 10 * taper))[arm]
+    pts[arm, 1] = np.interp(y[arm], [.05, .275, .55, .72], [1.12, 1.3, 4.4, 7])
+    pts[arm, 2] = (az + (z - .215) * 10 * taper)[arm]
+    pts[tail, 0] *= .46
+    pts[tail, 1] = 4.05 + y[tail] * 1.6
+    pts[tail, 2] = -3.2 + (z[tail] - .155) * 6.6
+    raw.P = pts
+    return pts
 
 
-def _build_state():
+def shell(scaled, triangles, voxel):
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from mesh_ops import _apply, _drop, _object, normals
 
-    raw = tripo.Body(ID, 1.0)
-    pts = raw.P.copy()
-    pts[:, 1] -= pts[:, 1].min()
-    sx, sy, sz = _scales_of(float(pts[:, 1].max()))
-    scaled = np.stack([pts[:, 0] * sx, pts[:, 1] * sy, pts[:, 2] * sz], -1)
-
-    # Cleanly trim Tripo lion forepaws below wrists (`Y < 1.36 m`, `|X| > 1.40`, `Z > 1.75`) so our
-    # custom hippo-sized 5-headed monster forepaws replace them seamlessly at the wrists
-    fore_trim = (scaled[:, 1] < 1.36) & (np.abs(scaled[:, 0]) > 1.40) & (scaled[:, 2] > 1.75)
-    if fore_trim.any():
-        wx = np.sign(scaled[fore_trim, 0]) * float(WRIST_L[0])
-        wz = float(WRIST_L[2])
-        # Pinch forepaw vertices smoothly up into the wrist core (`y in 1.24..1.40`)
-        scaled[fore_trim, 0] = wx + (scaled[fore_trim, 0] - wx) * 0.36
-        scaled[fore_trim, 2] = wz + (scaled[fore_trim, 2] - wz) * 0.36
-        scaled[fore_trim, 1] = 1.24 + 0.16 * np.clip(scaled[fore_trim, 1] / 1.36, 0.0, 1.0)
-
-    voxel = 0.135
-    obj = _object(scaled, raw.T)
+    obj = _object(scaled, triangles)
     m = obj.modifiers.new('voxels', 'REMESH')
     m.mode, m.voxel_size = 'VOXEL', voxel
     _apply(obj, m)
@@ -178,6 +176,13 @@ def _build_state():
     used, local = np.unique(T[keep], return_inverse=True)
     P, T = P[used], local.reshape(-1, 3)
 
+    return P, T
+
+
+def _build_state():
+    from mesh_ops import normals
+    raw = tripo.Body(ID, 1.0)
+    P, T = shell(_lower(raw), raw.T, .085)
     # Flatten hind foot bottoms to Y=0 and keep overall Y strictly <= 13.90 < 14.0
     P[:, 1] -= P[:, 1].min()
     hind_floor = (P[:, 1] < 0.25) & (P[:, 2] < 0.0)
@@ -189,7 +194,6 @@ def _build_state():
     N = normals(P, T)
 
     _CACHE['raw'] = raw
-    _CACHE['scales'] = (sx, sy, sz)
     _CACHE['mesh'] = (P, T)
     _CACHE['nrm'] = N
     return _CACHE
@@ -201,10 +205,6 @@ def state():
 
 def whole():
     return state()['raw']
-
-
-def scales():
-    return state()['scales']
 
 
 def body():

@@ -25,12 +25,12 @@ OWN_MATTER = True
 SKINS = ['base']
 WAYS = {'unwrap': 'smart66'}
 ACROSS_SEAMS = (1, 2)
-CLOSED = ()  # already voxel-closed manifold (`voxel = 0.135 m`); avoid 6 mm `mesh_close` OOM on 14 m hull!
+CLOSED = ()  # already voxel-closed manifold (`voxel = 0.085 m`); avoid 6 mm `mesh_close` OOM on 14 m hull!
 VIEW = (18.5, (0.0, 6.8, 0.0))
 
 CORE_BONES = bd.CORE_BONES
 _PAW_PCS, _PAW_CAPS = parts.pieces_and_caps()
-EXTRA_TRIS = sum(len(pc['tris']) for pc in _PAW_PCS)
+EXTRA_TRIS = 1800 + sum(len(pc['tris']) for pc in _PAW_PCS)
 TENT_BONES = [sp[k] for sp in bd.ALL_PAW_SPECS for k in ('ta_name', 'tb_name')]
 
 
@@ -75,7 +75,7 @@ def body():
 
 
 def extras(sk, body_p, body_t):
-    return _PAW_PCS
+    return _PAW_PCS + list(parts.heads())
 
 
 def clay():
@@ -121,8 +121,9 @@ PARTS = {
     'tail': ['tail0', 'tail1', 'tail2', 'tail3'],
     'armL': ['clavL', 'armL', 'foreL'],
     'armR': ['clavR', 'armR', 'foreR'],
-    'pawL': ['pawL'] + [sp[k] for sp in bd.PAW_SPECS_L for k in ('h_name', 'j_name', 'ta_name', 'tb_name')],
-    'pawR': ['pawR'] + [sp[k] for sp in bd.PAW_SPECS_R for k in ('h_name', 'j_name', 'ta_name', 'tb_name')],
+    'pawL': ['pawL'] + [sp[k] for sp in bd.PAW_SPECS_L for k in ('h_name', 'j_name')],
+    'pawR': ['pawR'] + [sp[k] for sp in bd.PAW_SPECS_R for k in ('h_name', 'j_name')],
+    'feelers': TENT_BONES,
     'thighL': ['thighL'],
     'thighR': ['thighR'],
     'shinL': ['shinL'],
@@ -132,6 +133,7 @@ PARTS = {
 }
 
 SOFT_PARTS = ('pawL', 'pawR')
+LOOSE_PARTS = ('feelers',)
 SCALES = TENT_BONES
 SEVER = {}  # crumbling sand death in bossDeathsWaking.ts (`colossus_pyramids`, no `gore`)
 CHAINS = []

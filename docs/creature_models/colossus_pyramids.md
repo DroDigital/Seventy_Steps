@@ -161,3 +161,10 @@ Images yielded no further usable pictures. These are visual references only. Non
 
 I could not retrieve MelitaGermaine's Sphinx. I excluded SubComFeppo's floating humanoid and images of the procession, the
 architecture or a mummy alone. The tale settles the relative sizes, the nervous movement and the rigid feeding strokes.
+
+Both sculpts are first takes. Export GLB, unpack with glb_plain.mjs and import each with tripo_body.py --ahead x.
+
+| Import folder | Tripo task | Asset |
+| --- | --- | --- |
+| colossus_pyramids | 01a2944f-1131-71d9-b0b8-ccb09d3bb6e2 | 01a29450-20cd-7e71-8ece-d9d2166d694e |
+| colossus_feeder | 01a2944e-d9c9-7ba0-9bac-8f744d68497a | 01a2944f-ff8a-72ae-8bf5-9fc8c7840aa0 |
