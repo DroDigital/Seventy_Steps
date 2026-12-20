@@ -79,7 +79,7 @@ def colossus_grasp():
     c.key(h1, 'smooth', hips=(0.0, -0.43, 0.35), hips_rot=(0.0, 14.0, 0.0), chest=(7.0, 12.0, -4.0), jaw=(14.0, 0.0, 0.0),
           clavL=(6.0, 4.0, 0.0), clavR=(2.0, 8.0, -4.0),
           handL=(HL[0] - 0.55, HL[1] + 0.25, HL[2] + 1.45), handL_rot=(8.0, 10.0, 0.0),
-          handR=(HR[0] - 0.80, HR[1] + 0.15, HR[2] - 1.00),
+          handR=(HR[0] - 0.80, HR[1] + 0.24, HR[2] - 1.00),
           paw_snapL=1.0, paw_fanL=0.8, t_extL=1.15)
     c.key(h1 + 12, 'smooth', chest=(4.0, 6.0, 0.0),
           handL=(HL[0] - 0.45, HL[1] + 0.10, HL[2] + 0.80),
@@ -115,7 +115,7 @@ def colossus_sands():
     n = m['frames']
     wf = m['wave']['frame']
     c.key(20, 'smooth', chest=(-6.0, 6.0, 0.0), clavR=(-14.0, 0.0, -4.0),
-          handR=(HR[0], HR[1] + 2.25, HR[2] - 0.15), handR_rot=(-22.0, 0.0, 0.0),
+          handR=(HR[0] - 0.70, HR[1] + 2.25, HR[2] + 0.36), handR_rot=(-22.0, 0.0, 0.0),
           t_extR=0.90, paw_snapR=0.85)
     c.key(wf, 'snap', hips=(0.0, -0.25, 0.15), chest=(9.0, -4.0, 0.0), jaw=(22.0, 0.0, 0.0),
           clavR=(8.0, 0.0, 0.0),
