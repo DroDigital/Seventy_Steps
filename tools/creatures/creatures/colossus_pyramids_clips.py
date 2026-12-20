@@ -96,6 +96,13 @@ def alive(period: int, amp: float = 1.0, ends: int = 0):
         ch.add('chest', (0.8 * amp * fade * wander(u, 2, 0.9), 0.0, 0.0))
         ch.add('head', (-1.0 * amp * fade * wander(u, 2, 1.1), 1.2 * amp * fade * sin(tau * u), 0.0))
         ch.add('jaw', (3.0 * amp * fade * (0.5 + 0.5 * wander(u, 2, 1.8)), 0.0, 0.0))
+        for i, name in enumerate(bd.CURLS):
+            sign = 1 if 'L' in name else -1
+            angle = tau * u * (2 + i % 2) + i * 1.7
+            opening = float(ch.v('jaw')[0]) / 42
+            ch.add(name, (-7 * opening + 5 * fade * sin(angle),
+                          sign * (16 * opening + 5 * fade * cos(angle)), 0))
+            ch.add(name + 'tip', (12 * fade * sin(angle - .8), 11 * fade * cos(angle), sign * 12 * opening))
         for j, tname in enumerate(('tail0', 'tail1', 'tail2', 'tail3')):
             ch.add(tname, (1.5 * fade * cos(tau * u + j * 0.7), 4.5 * amp * fade * sin(tau * u - j * 0.6), 0.0))
     return layer
@@ -323,7 +330,7 @@ def carriage(clip, stage):
             t = np.clip((f - 34) / 19, 0, 1)
             k = t * t * (3 - 2 * t)
         # Bow the great mouth behind the row in the first phase.
-        ch.add('neck', (11 * (1 - k), 0, 0))
+        ch.add('neck', (6 - 10 * k, 0, 0))
         ch.add('head', (14 * (1 - k), 0, 0))
         # Keep the seam of teeth shut until the throat gives.
         ch['jaw'] = ch['jaw'] * k

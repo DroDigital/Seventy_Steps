@@ -29,17 +29,22 @@ def paw_head_specs(side, wrist):
     # The small first digit is on the inside. The two large mouths share a size,
     # but rise at different heights from the same horizontal bed of hair.
     sign = 1 if side == 'L' else -1
-    layout = [(-1.79, .43, .97), (-1.16, .91, 1.14), (-.22, 1.24, 1.29),
-              (.91, 1.24, 1.22), (1.79, .66, 1.02)]
+    layout = [(-1.78, .43, .83, -.23, .15), (-1.18, .91, 1.33, -.17, -.10),
+              (-.22, 1.24, 1.07, .06, .13), (.89, 1.24, 1.59, .14, -.13),
+              (1.80, .66, 1.06, .30, .11)]
     specs = []
-    for k, (offset, sc, y) in enumerate(layout):
-        fwd = np.array([.093 * offset * sign, 0, 1.])
+    for k, (offset, sc, y, yaw, pitch) in enumerate(layout):
+        fwd = np.array([yaw * sign, pitch, 1.])
         fwd /= np.linalg.norm(fwd)
-        head = np.array([wrist[0] + sign * offset, y, wrist[2] + 1.29 - .075 * offset ** 2])
-        mouth = head + fwd * (.59 * sc) - [0, .074 * sc, 0]
+        side_v = np.cross([0, 1, 0], fwd)
+        side_v /= np.linalg.norm(side_v)
+        up = np.cross(fwd, side_v)
+        height = y + .09 * sign * (-1) ** k
+        head = np.array([wrist[0] + sign * offset, height, wrist[2] + 1.26 - .063 * offset ** 2])
+        mouth = head + fwd * (.59 * sc) - up * (.074 * sc)
         base = head - fwd * (.37 * sc)
         jaw = head + fwd * (.17 * sc) - [0, .21 * sc, 0]
-        specs.append(dict(k=k, side=side, scale=sc, fwd=fwd, side_v=np.cross([0, 1, 0], fwd),
+        specs.append(dict(k=k, side=side, scale=sc, fwd=fwd, side_v=side_v, up=up,
                           h_name=f'paw{side}_h{k}', j_name=f'paw{side}_j{k}',
                           ta_name=f'paw{side}_t{k}a', tb_name=f'paw{side}_t{k}b',
                           base=base, head=head, snout=mouth, jaw=jaw, jaw_tip=jaw + fwd * (.47 * sc),
@@ -58,7 +63,7 @@ CORE_BONES = {
     'chest': ('spine', (0.0, 6.20, 0.48), (0.0, 7.60, 2.30)),
     'neck': ('chest', (0.0, 7.60, 2.30), (0.0, 9.65, 3.45)),
     'head': ('neck', (0.0, 9.65, 3.45), (0.0, 12.10, 5.12)),
-    'jaw': ('head', (0.0, 9.15, 3.77), (0.0, 8.65, 5.28)),
+    'jaw': ('head', (0.0, 10.05, 4.02), (0.0, 9.72, 5.72)),
     # Tail (4 bones along -Z)
     'tail0': ('pelvis', (0.0, 4.95, -3.65), (0.0, 4.70, -4.65)),
     'tail1': ('tail0', (0.0, 4.70, -4.65), (0.0, 4.35, -5.52)),
@@ -129,6 +134,13 @@ def _crouch(raw):
     yy += tail * (4.65 - yy) * .63
     ridge = np.interp(z, [.61, .71, .8, .89, 1], [.87, .68, .64, .585, .55])
     yy = yy * (1 - face) + (9.55 + 12.5 * (np.minimum(y, ridge) - .48)) * face
+    # Lift the shoulder girdle over the planted wrists. Hollow the face out
+    # between the cheek ridges, leaving the two tooth-bearing edges forward.
+    yy += front * np.interp(yy, [1.8, 6, 9.55, 11., 13.87], [0, .85, .75, .72, 0])
+    lip = np.exp(-((yy - 10.28) / .56) ** 2)
+    mask = np.clip((zz - 4.1) / 1.6, 0, 1)
+    xx *= 1 + .21 * mask
+    zz -= mask * (.52 + .99 * np.exp(-(xx / 1.23) ** 2)) * (1 - .63 * lip)
     raw.P = np.stack((xx, yy, zz), axis=1)
     return raw.P
 
@@ -191,8 +203,26 @@ def body():
     return state()['mesh']
 
 
+# The upper lip's feelers curl in opposite directions over the sunken face.
+# They are anchored to the skull, so the lower jaw can fall clear of them.
+CURLS = {}
+for side, sign in [('L', 1), ('R', -1)]:
+    for i, path in enumerate([
+        [(1.48, 11.39, 4.26), (1.38, 11.54, 5.2), (.89, 11.72, 5.73),
+         (.43, 11.5, 6.05), (.31, 11.03, 6.15), (.48, 10.83, 6.24), (.69, 10.97, 6.21)],
+        [(1.39, 10.96, 4.54), (1.41, 11.02, 5.57), (1.68, 10.81, 6.12),
+         (1.97, 10.14, 6.19), (2.16, 9.77, 5.99), (2.47, 9.79, 5.68), (2.49, 10.09, 5.47)],
+        [(1.04, 10.76, 4.44), (1.02, 10.76, 5.42), (.94, 10.54, 6.24),
+         (1.14, 10.01, 6.47), (1.28, 9.43, 6.39), (1.1, 9.05, 6.3), (.84, 9.09, 6.15)]
+    ]):
+        CURLS[f'lip{side}{i}'] = np.array(path) * [sign, 1, 1]
+
+
 def add_paw_bones(sk: Skeleton):
     """Mount 21 bones per custom 5-headed forepaw (`pawL`, `pawR`) under `foreL` and `foreR`."""
+    for name, path in CURLS.items():
+        sk.bone(name, 'head', path[0], path[3])
+        sk.bone(name + 'tip', name, path[3], path[-1])
     for side, wrist, specs in (('L', WRIST_L, PAW_SPECS_L), ('R', WRIST_R, PAW_SPECS_R)):
         w_name = f'paw{side}'
         sk.bone(w_name, f'fore{side}', tuple(wrist), tuple(wrist + [0.0, -0.35, 1.15]))
@@ -221,19 +251,19 @@ def weights_dense(sk, pts: np.ndarray | None = None):
         dist = np.linalg.norm(P - closest, axis=1)
         w = gain * np.exp(-0.5 * (dist / sig) ** 2) + 1e-6
         if b == 'jaw':
-            # Restrict hinged jaw weights strictly to lower-front muzzle (`Y < 9.55, Z > 3.69`)
-            m_jaw = np.clip((9.55 - P[:, 1]) / 0.85, 0.0, 1.0) * np.clip((P[:, 2] - 3.69) / 0.85, 0.0, 1.0)
+            # Restrict hinged jaw weights strictly to lower-front muzzle (`Y < 10.30, Z > 3.69`)
+            m_jaw = np.clip((10.30 - P[:, 1]) / 0.85, 0.0, 1.0) * np.clip((P[:, 2] - 3.69) / 0.85, 0.0, 1.0)
             w *= m_jaw
         elif b == 'head':
             # Head excludes lower-front muzzle so jaw opens cleanly without tearing upper skull
-            m_jaw = np.clip((9.55 - P[:, 1]) / 0.85, 0.0, 1.0) * np.clip((P[:, 2] - 3.69) / 0.85, 0.0, 1.0)
+            m_jaw = np.clip((10.30 - P[:, 1]) / 0.85, 0.0, 1.0) * np.clip((P[:, 2] - 3.69) / 0.85, 0.0, 1.0)
             w *= np.maximum(1.0 - 0.85 * m_jaw, 0.15)
         w_full[:, idx] = w
 
     # The bare chin rides the hinge. Keep the upper lip independent when it opens.
     x, y, z = P.T
     muzzle = np.clip((z - 4.05) / .85, 0, 1) * np.clip((y - 6.9) / 1.1, 0, 1)
-    chin = np.clip((9.69 - y) / .29, 0, 1)
+    chin = np.clip((10.43 - y) / .29, 0, 1)
     w_full *= (1 - muzzle[:, None])
     w_full[:, sk.index('jaw')] += muzzle * chin
     w_full[:, sk.index('head')] += muzzle * (1 - chin)

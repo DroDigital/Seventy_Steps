@@ -1,6 +1,6 @@
 """
 Colossus Beneath the Pyramids (`public/creatures/models/colossus_pyramids.s7m`, 14.000 m tall, 4.200 m radius,
-14,600 / 10,600 / 7,200 tris, 1024 px page, 65 bones <= 256 cap, `jointed` crouching Sphinx-Colossus +
+14,600 / 10,600 / 7,200 tris, 1024 px page, 77 bones <= 256 cap, `jointed` crouching Sphinx-Colossus +
 custom twin 5-headed hippo-sized monstrous forepaws with darting `SCALES` tentacles, unlit dark eyes, ZERO glow).
 """
 
@@ -88,7 +88,7 @@ def clay():
     c.cone('chest', np.array([0.0, 6.20, 0.48]), np.array([0.0, 7.60, 2.30]), 2.00, 2.00)
     c.cone('neck', np.array([0.0, 7.60, 2.30]), np.array([0.0, 9.65, 3.45]), 1.60, 1.60)
     # Hinged lower jaw capsule
-    c.cone('jaw', np.array([0.0, 9.15, 3.77]), np.array([0.0, 8.65, 5.28]), 0.76, 0.64)
+    c.cone('jaw', np.array([0.0, 10.05, 4.02]), np.array([0.0, 9.72, 5.72]), 0.76, 0.64)
     for b, a, bpt, r in _PAW_CAPS:
         c.cone(b, np.asarray(a, float), np.asarray(bpt, float), float(r), float(r))
     return c
@@ -123,7 +123,7 @@ PARTS = {
     'armR': ['clavR', 'armR', 'foreR'],
     'pawL': ['pawL'] + [sp[k] for sp in bd.PAW_SPECS_L for k in ('h_name', 'j_name')],
     'pawR': ['pawR'] + [sp[k] for sp in bd.PAW_SPECS_R for k in ('h_name', 'j_name')],
-    'feelers': TENT_BONES,
+    'feelers': TENT_BONES + [b for name in bd.CURLS for b in (name, name + 'tip')],
     'thighL': ['thighL'],
     'thighR': ['thighR'],
     'shinL': ['shinL'],
