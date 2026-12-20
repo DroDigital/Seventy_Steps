@@ -40,4 +40,13 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     beat: far('wingThump'),
     buzz: far('buzzCry'),
   },
+  father_dagon: { // (the boss rework programme, his `phase`: the scales split along his flanks and the ichor comes, he heaves up out of the flood and the water falls from him, the sail's spines snap erect down his back, the gill covers rip open, and he gives the three measured sounds)
+    split: far('scaleSplit'),
+    gush: near('ichorGush'),
+    heave: far('deepHeave'),
+    cascade: far('waterCascade'),
+    spines: far('finSpines'),
+    gills: near('gillFlare'),
+    call: far('measuredCall'),
+  },
 };

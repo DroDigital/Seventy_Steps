@@ -172,7 +172,7 @@ def phase(sk, mod):
         c.key(RISE[0], ease='linear', **{name: b0[name]})
         c.key(RISE[1] + 14, ease='smooth', **{name: b1[name]})
     c.layer(_shudder)
-    c.mark(cry=SPLIT, swap=RISE[1] - 8, snd_split=[SPLIT - 2, SPLIT + 5], snd_gush=[SPLIT + 1, GILLS[0] + 4], snd_heave=RISE[0] + 2, snd_spines=SAIL[0] + 2,
+    c.mark(cry=SPLIT, swap=RISE[1] - 8, snd_split=[SPLIT - 2, SPLIT + 5], snd_gush=[SPLIT + 1, GILLS[0] + 4], snd_heave=RISE[0] + 2, snd_cascade=RISE[0] + 18, snd_spines=SAIL[0] + 2,
            snd_gills=GILLS[0] + 2, snd_call=list(CALLS), gore_chest=[SPLIT, SPLIT + 5, SPLIT + 11], gore_spine=[SPLIT + 2, SPLIT + 8], gore_head=[GILLS[0] + 4])
     return c.layer(reachable(mod, sk))
 
