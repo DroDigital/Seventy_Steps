@@ -15,6 +15,9 @@ import numpy as np
 
 from keykit import Clip
 
+import whisperer_change as beats
+from whisperer_shed import shed
+
 from whisperer_clips import GAME, HUM, carried, pose
 
 
@@ -43,6 +46,7 @@ def stagger(sk, mod, give=1.0):
 
 
 EMPTY = 46  # the frame the gown is empty by
+CRUMPLED = 0.4  # the split hood, crumpled about the neck of what comes up through it (of its size)
 
 
 def nought_till_moved(c):
@@ -97,18 +101,90 @@ def arrive(sk, mod):
 
 
 def phase(sk, mod):
-    """Laid over what it plays as its next phase begins (`act`)."""
+    """Its change of phase (docs/PHASE_CHANGES.md; the beats: whisperer_change.py), the first body's half of it: this is what is left
+    drawn in the chair while the second unfolds out of it (render/models/modelHusk.ts). What is in the gown gathers itself: the head
+    jerks and wabbles, knots push out under the breast and the lap and move (`strain`, `heave`). Then the gown splits from the throat
+    to the lap and the hood over the crown (`torn`), the waxen face comes away and falls to the floor (whisperer_shed.py), the hood is
+    thrown back off what comes up through it; the sleeves are flung up as the great nippers come out and the hands fly from the cuffs; the
+    knees are forced apart and the skirt thrown out by each lesser pair; the gown is dragged up as the thing rears to open its wings
+    and falls back emptied into the seat (`empty`), the hood into its folds. It ends as the husk (`stagger@1`)."""
     b = carried(sk, mod)
-    c = Clip('phase', 120, base=b)
+    F = beats.FRAMES
+    c = Clip('phase', F, base=b)
+    t = beats.TEAR
     c.key(0, **b)
-    wabble(c, b, list(range(6, 70, 4)), 1.2, seed=0.7)
-    squared = pose(b, head=(-3, 0, 0), neck=(-1, 0, 0), morph_quiver=[HUM * 1.8])
-    c.key(73, ease='out', **squared)  # stops dead, squared on the investigator
-    c.key(104, **squared)
-    c.key(120, ease='smooth', **b)
-    c.mark(cry=6)
+    c.key(beats.STRAIN, ease='out', **pose(b, head=(-9, 0, 0), neck=(-3, 0, 0), chest=(-2, 0, 0), morph_quiver=[HUM * 2.5]))
+    heaving = [  # frame, strain, heave, the trunk's lean, the head's toss
+        (12, 0.6, 0.0, (3, 2, 0), (10, -18, 8)), (18, 0.25, 0.8, (-4, -3, 0), (-12, 20, -10)), (24, 1.0, 0.3, (3, 1, 0), (8, -14, 12)),
+        (29, 0.4, 1.0, (-5, -2, 0), (-10, 16, -8)), (t - 1, 1.0, 1.0, (-7, 0, 0), (-16, 0, 0)),
+    ]
+    held = lambda pitch: {f'upperArm{s}': (-1.5 * pitch, 0, 0) for s in 'LR'}  # noqa: E731  (the arms pitched against the trunk's lean, as its
+    # flinches hold them: the limp hands stay on the knees, whisperer_clips.jerk)
+    for f, strain, heave, lean, toss in heaving:
+        arms = held(lean[0])
+        c.key(f, ease='smooth', **pose(b, chest=lean, belly=np.asarray(lean) * 0.5, head=toss, neck=np.asarray(toss) * 0.3,
+                                       morph_strain=[strain], morph_heave=[heave], morph_quiver=[HUM * 3.0], **arms))
+    # it splits: the breast and the hood open, the hood thrown back off the ellipsoid as that comes up through it
+    c.key(t - 1, ease='linear', morph_torn=[0.0])
+    c.key(t + 4, ease='out', **pose(b, chest=(-6, 0, 0), belly=(-3, 0, 0), head=(-14, 0, 0), head_at=(0.0, -0.01, 0.0),
+                                    morph_torn=[1.0], morph_strain=[0.5], morph_heave=[0.4], morph_quiver=[HUM], **held(-6)))
+    # (2026-12-20: the split hood is not thrown back, where the chair's back and the gown's shoulders are: it crumples about the neck
+    # of what comes up through it, `scale_head`, and is let fall with the gown)
+    thrown = dict(chest=(-4, 0, 0), belly=(-2, 0, 0), head=(-18, 8, 6), head_at=(0.0, -0.03, 0.0), morph_torn=[1.0], morph_strain=[0.2], morph_heave=[0.2], morph_quiver=[0.0])
+    for f, k in ((0, 1.0), (t - 1, 1.0), (beats.HEAD[1], CRUMPLED), (beats.SAG[0], CRUMPLED), (beats.SAG[1], 1.0), (F, 1.0)):
+        c.key(f, ease='smooth', scale_head=np.array([k]))
+    c.key(beats.HEAD[1], ease='smooth', **pose(b, **thrown, **held(-4)))
+    c.key(beats.LIMBS[0] - 2, ease='smooth', **pose(b, **thrown, **held(-4)))
+    # the sleeves flung up and forward as the great nippers come out of them (the chair's wings keep them from the sides), then limp
+    a = beats.LIMBS[0]
+    flung = {f'{n}{s}': v for s, m in (('L', 1), ('R', -1)) for n, v in (('upperArm', (-46, 0, 14 * m)), ('foreArm', (-10, 0, 20 * m)))}
+    limp = {f'{n}{s}': v for s, m in (('L', 1), ('R', -1)) for n, v in (('upperArm', (-10, 0, 9 * m)), ('foreArm', (8, 0, 12 * m)))}
+    c.key(a + 5, ease='snap', **pose(b, **dict(thrown, chest=(-8, 0, 0)), **flung))
+    c.key(a + 22, ease='in', **pose(b, **thrown, **limp))
+    # each lesser pair forces the knees apart and throws the skirt out
+    for k, at in enumerate(beats.LIMBS[1:]):
+        wide = 8.0 * (k + 1)
+        knees = dict(thighL=(0, wide, 0), thighR=(0, -wide, 0))
+        skirt = lambda lift, out: {f'gown{g}0': (lift, 0, out * (1 if g < 2 else -1) * (1.6 if g in (0, 3) else 0.6)) for g in range(4)}  # noqa: E731
+        c.key(at - 2, ease='smooth', **pose(b, **thrown, **limp, **(dict(thighL=(0, wide - 8, 0), thighR=(0, 8 - wide, 0)) if k else {}), **skirt(-3.0 * k, 4.0 * k)))
+        c.key(at + 5, ease='snap', **pose(b, **thrown, **limp, **knees, **skirt(-30, 14)))
+        c.key(at + 13, ease='smooth', **pose(b, **thrown, **limp, **knees, **skirt(-3.0 * (k + 1), 4.0 * (k + 1))))
+    # dragged up as it rears, and let fall emptied
+    s0, s1 = beats.SAG
+    opened = dict(thighL=(0, 16, 0), thighR=(0, -16, 0), **{f'gown{g}0': (-6, 0, 8 * (1 if g < 2 else -1) * (1.6 if g in (0, 3) else 0.6)) for g in range(4)})
+    c.key(beats.WINGS[0], ease='smooth', **pose(b, **thrown, **limp, **opened, chest_at=(0, 0, 0), morph_empty=[0.0], morph_slack=[0.0]))
+    c.key(s0, ease='smooth', **pose(b, **dict(thrown, chest=(-5, 0, 0)), **limp, **opened, chest_at=(0.0, 0.09, 0.04), morph_empty=[0.0], morph_slack=[0.0]))
+    fallen = dict(
+        morph_torn=[1.0], morph_empty=[1.0], morph_strain=[0.0], morph_heave=[0.0], morph_quiver=[0.0], chest=(6, 0, 0), chest_at=(0, 0, 0),
+        head=(40, 10, 16), head_at=(0.03, -0.42, 0.1),  # the split hood down into the folds
+        upperArmL=(-4, 0, 10), upperArmR=(-4, 0, -10), foreArmL=(16, 0, 14), foreArmR=(16, 0, -14),
+        morph_slack=[1.0], **opened,  # (the scarf down with the gown it lies on: whisperer.py `_slack`)
+    )
+    c.key((s0 + s1) // 2, ease='in', **pose(b, **dict(fallen, morph_empty=[0.45], morph_slack=[0.45], head=(-10, 9, 10), head_at=(0.01, -0.2, 0.02))))
+    c.key(s1, ease='in', **pose(b, **fallen))
+    c.key(s1 + 8, ease='out', **pose(b, **dict(fallen, head=(44, 10, 18), head_at=(0.03, -0.44, 0.1))))  # (settling)
+    c.key(F, ease='smooth', **pose(b, **dict(fallen, head=(44, 10, 18), head_at=(0.03, -0.44, 0.1))))
+    nought_till_moved(c)
+    m0, m1, mask = beats.MASK
+    c.layer(shed(sk, mod, 'mask', m0, m1, mask, (-84, 28, 0), lift=0.1, into=(0.0, 0.0, -0.07)))  # the waxen face: on its back on the floor
+    h0, h1, hands = beats.HANDS
+    for prop, s, k in (('shedL', 1, 0), ('shedR', -1, 1)):
+        c.layer(shed(sk, mod, prop, h0 + 2 * k, h1 + 3 * k, hands[k], (8 + 2 * k, s * (40 + 15 * k), s * (14 - 4 * k)), lift=0.12, into=(0.022 * s, 0.008, -0.045)))
+    # (blood only: its sounds are marked on the Mi-Go's own clip of the same frames, whisperer_eldritch_fall.unfold, which the fight plays)
+    c.mark(gore_chest=[t + 1, beats.LIMBS[1] + 2], gore_head=beats.HEAD[0] + 3, gore_upperArmL=a + 2, gore_upperArmR=a + 4, gore_hips=beats.LIMBS[2] + 2)
+    return c
+
+
+def husk(sk, mod):
+    """What is left in the chair once the thing is out of it: the change's last frame, held (its carried pose in the second phase,
+    `stagger@1`: where `phase` ends, tools/creatures/seams.py). The game never plays it: by then the body fought is the second."""
+    import motion
+    end = motion.channels(mod, phase(sk, mod), beats.FRAMES)
+    c = Clip('stagger@1', 4, base=carried(sk, mod))
+    for f in (0, 4):
+        c.key(f, ease='linear', **{k: np.asarray(v, float) for k, v in end.items()})
     return c
 
 
 def made():
-    return (stagger, death, arrive, phase)
+    return (stagger, death, arrive, phase, husk)

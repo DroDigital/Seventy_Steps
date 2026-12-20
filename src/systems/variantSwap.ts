@@ -1,12 +1,13 @@
 /**
  * VariantSwap hook (spec §3A): at Fractured sanity or lower, creatures show their eldritch variant
  * (look, name, moves, stats) and change back once the mind climbs out. A boss phase may also reveal
- * that form, keeping it visible while that phase lasts. It listens for band changes; bossFight.ts
+ * that form, keeping it visible while that phase lasts (for one marked `variantByPhase`, the only way). It listens for band changes; bossFight.ts
  * also syncs phase changes and resets. The rebuild itself is `morph` in creatures.ts.
  * Creatures spawned with a requested variant keep it.
  */
 
 import type { Entity } from '../core/ecs';
+import { getEntity } from '../data/registry';
 import type { Game } from './components';
 import { morph } from './creatures';
 import { atOrBelow } from './sanity';
@@ -17,7 +18,7 @@ export function syncVariant(g: Game, id: Entity): void {
   if (!s) return;
   const fight = g.ecs.c.fight.get(id);
   const revealed = fight?.engaged && fight.script.phases[fight.phase]?.eldritch;
-  const eldritch = !!revealed || atOrBelow(g.mind, 'fractured');
+  const eldritch = !!revealed || (!getEntity(s.id)?.variantByPhase && atOrBelow(g.mind, 'fractured')); // (one whose variant is its fight's later body shows it by its phase alone)
   if (eldritch === s.eldritch) return;
   s.eldritch = eldritch;
   morph(g, id, s.id, eldritch ? 'eldritch' : undefined);

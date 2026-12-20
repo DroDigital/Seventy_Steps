@@ -180,6 +180,9 @@ export const FR_BLOWS: StoryTable = {
   },
   whisperer: {
     "The buzzing voice holds the mind while it speaks. Break its sight.": "La voix bourdonnante tient l'esprit tant qu'elle parle. Rompez sa vue.",
+    "It cocks one great nipper wide and swings low to shear it across you. Guard it, or roll in under the wing.": "Il arme une grande pince au large et la balance bas pour vous cisailler. Parez, ou roulez sous l'aile.",
+    "Both nippers spread wide and it drops on you to bear you off, as it bore off Akeley. No guard holds them: roll.": "Les deux pinces s'écartent en grand et il fond sur vous pour vous emporter, comme il emporta Akeley. Aucune garde ne les retient : roulez.",
+    "It climbs on its wings, hangs a breath and falls on you, nippers first. Watch it gather, and roll as it comes down.": "Il s'élève sur ses ailes, reste suspendu le temps d'un souffle et tombe sur vous, pinces en avant. Regardez-le se ramasser, et roulez quand il s'abat.",
     "A pulse of its humming runs out where its hand points. Step off the line.": "Une pulsation de son bourdonnement court là où pointe sa main. Quittez la ligne.",
     "The machine with the two glass lenses turns to one side, then sweeps the whole room. Roll through it as it passes.": "La machine aux deux lentilles de verre se tourne d'un côté, puis balaie toute la pièce. Roulez au travers quand elle passe.",
     "The machine on the table speaks three slow words, loud and lifeless, across the room. Step wide of them all.": "La machine sur la table prononce trois mots lents, forts et sans vie, à travers la pièce. Écartez-vous largement de tous.",

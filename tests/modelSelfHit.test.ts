@@ -4,7 +4,8 @@
  * digest of the bytes it measured: here every shipped model was measured by the gate as it now stands, on the very bytes it ships,
  * and no two of its parts pass into each other past the gate's depth on any frame, but for a touch too brief and shallow to be seen in
  * play (`BRIEF`, `BRIEF_DEPTH`: a note, 2026-12-06). A creature's `death` is measured and its worst frames said, but nothing in it fails
- * (`ADVISORY`, kept apart as `advisory`); the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives
+ * (`ADVISORY`, kept apart as `advisory`), and so is its change of phase, `phase` (the author, 2026-12-20: "when phase change the
+ * self-hit is not a problem"); the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives
  * (`SOFT_DEPTH`): both the author's, 2026-12-12. What a creature names loose (`LOOSE_PARTS`: a score of thin feelers) is said by the
  * build where it passes in, never a fault, for it is not seen in play (the author, 2026-12-19); the parts so named are its own.
  */
@@ -39,7 +40,7 @@ describe('no creature passes through its own body', () => {
     expect(constant('DEPTH'), 'under a pixel in play: 2.9 cm at the default 640 x 360, 8 m off (the author, 2026-12-13)').toBeLessThanOrEqual(0.025);
     expect(constant('CLOTH_DEPTH'), 'cloth gives, but no further than a fold of it (docs/CREATURE_MODELS.md, Brief: motion)').toBeLessThanOrEqual(0.05);
     expect(constant('SOFT_DEPTH'), 'a soft part\'s chains give each other no more than cloth gives').toBeLessThanOrEqual(constant('CLOTH_DEPTH'));
-    expect(/^ADVISORY = \('death',\)/m.test(GATE), 'only a death is said and not held (2026-12-12)').toBe(true);
+    expect(/^ADVISORY = \('death', 'phase'\)/m.test(GATE), 'only a death (2026-12-12) and a change of phase (2026-12-20) are said and not held').toBe(true);
     expect(files.length).toBeGreaterThan(0);
   });
 
@@ -62,6 +63,6 @@ describe('no creature passes through its own body', () => {
       expect(hit!.soft.depth).toBe(constant('SOFT_DEPTH'));
       expect(hit!.soft.worst).toBeLessThanOrEqual(hit!.soft.depth * brief);
     }
-    for (const row of hit!.advisory ?? []) expect(row[0], 'only a death is said and not held').toBe('death');
+    for (const row of hit!.advisory ?? []) expect(['death', 'phase'], 'only a death and a change of phase are said and not held').toContain(row[0]);
   });
 });

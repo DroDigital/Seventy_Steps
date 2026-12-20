@@ -251,18 +251,8 @@ offset keyed late held from frame 0); held at nought until it moves (`nought_til
 hood and hands sink into it. The needle's hand comes up and round to point; the scan turns only the lens machine on the table; the
 chair never turns.
 
-The second body, the same way (`--variant eldritch`):
-
-![four sides and two quarters by moon](whisperer_eldritch_turn_moon.png)
-![the same by the investigator's lantern](whisperer_eldritch_turn_lantern.png)
-![motion strips: hurt_front (0, 4, 9) and stagger (4, 11, 23); its death (0, 10, 20, 34, 50, 79)](whisperer_eldritch_motion.png)
-
-**Look passes**: (1) its first build failed the gate in hurt_front and stagger: the first body's jolts put the thing's top 7 cm into
-the chair's back; it now gives half as far (the chair stops it). Its page packed the face past double the median (the first body's
-weights, with the head here the thing's top); eased. (2) By lantern the thing reads as the tale's dull pink and mauve, ridged, filling
-the chair to its back, with the pale face and hands clamped on its front and the gown about its lower part; by moon it is a dark
-ridged mass with three pale marks, the face's the brightest. At its fall the face and hands come away into the seat, the gown sags
-and the wings open from its back and beat; the chair, the gown, the face and hands and the table stay.
+The second body of 2026-12-14 (the thing in the chair wearing the first body's face and hands) is gone: since rework 3 the second
+body is the Mi-Go, whole (below, "Rework", with its pictures).
 
 ## What I could not judge
 
@@ -270,5 +260,141 @@ and the wings open from its back and beat; the chair, the gown, the face and han
   as the tale's "white blur" or as nothing, until it is in the game.
 - Whether a head that turns within its arc while the chair holds its post's yaw reads as fair when the investigator stands to its side
   (decided 5: its back to the wall, so no one gets behind it), until played.
-- The second body's graft (the first body's face and hands clamped on the thing's front) at its fighting distance: whether the thing
-  reads as a thing in the chair or as a heap of the gown, until played in the dark of its second phase.
+- (The second body's graft, asked here on 2026-12-14, is gone with that body: rework 3, below.)
+
+## Rework (2026-12-19, rework 3)
+
+The third boss of the rework programme. The author asked for one thing: "he should completely transform into the monster that the
+references show and start flying". So the man in Akeley's chair is now his first phase only; under half his health the thing in the
+gown becomes the Mi-Go of the pictures, whole (nothing of the man is left on it), and from then on it flies. His first body's blows,
+numbers, lines, parts and tale words stand as they were. What "Decided (2026-12-14, Phase 12)" 6 and 11 ruled of the second body (a
+thing in the chair wearing the first body's face and hands, seen by a failing mind) is replaced by this section; docs/DECISIONS.md,
+"The Whisperer becomes the Mi-Go and flies", gives the reasons.
+
+**The references** (docs/CREATURE_MODELS.md §6: only pictures that clearly show it, kept in the scratchpad, never committed). 63
+pictures were gathered from DeviantArt (its search feed for "mi-go lovecraft") and ArtStation (its search for "mi-go"); Wikimedia
+Commons refused the search. 21 by 21 artists were kept, each showing the whole creature clearly: ja0 (JaoSergio), novablast,
+Cloister, Xiven, AranzazuFernandez, Jazon19, Hastur058, mikaelquites, TheCoroner1991, Crowsrock, davidelmarescotti, ProdigyDuck,
+ArtaxerxesArt, kastaart, kuznetsovmaxim (a sculpt), Halycon450, graeyerb, tytantroll (a sculpt), KingsOfEvilArt, EderNogueira and
+Mark9malak. Set aside: game cards with frames and type over the figure (Vorosh-CR, ArtofSidHenderson), posters with lettering
+(emaloshenkov, allentotingski), specks and silhouettes (jakubfajtanowski, TikiFreaky, joaquin_200021, ElOrOre), faint sketches,
+and pictures of something else (chenstarry35, skincube, profdyer, Superbombad).
+
+**The synthesis.** What most of the 21 share, and the tale gives ("pinkish things about five feet long; with crustaceous bodies
+bearing vast pairs of dorsal fins or membraneous wings and several sets of articulated limbs, and with a sort of convoluted ellipsoid,
+covered with multitudes of very short antennae, where a head would ordinarily be"):
+
+| Feature | In the pictures | Taken |
+| --- | --- | --- |
+| the head | no face: an eyeless ellipsoid, a ball of short antennae in about half, a brain-like knot of fleshy rings in the rest | a swollen, convoluted ellipsoid of fleshy rings, covered with short feelers, three ropes of them hanging before the thorax; no eyes, no mouth |
+| the body | a pink to crimson crustacean: an armoured, segmented thorax and an abdomen tapering to a point | a broad plated thorax with fungoid ridges and pores, a ringed abdomen in four down to a blunt spike |
+| the limbs | several pairs, jointed like a crab's or an insect's, the front pair with nippers; in flight they dangle | three pairs, each ending in a nipper: the great front pair ("a pair of saw-toothed nippers"), a middle pair three quarters their size and a hind pair somewhat over half |
+| the wings | two great bat-like membranes from the middle of the back, an arm and finger ribs | two, an arm and three ribs each, the membranes ragged; half again as wide as Tripo made them |
+| the colour | dull pink, rose and crimson, often mottled; the wings darker | dull pink and light red mottled with mauve and fungus grey, the membranes a dusky rose; no light of its own |
+| its carriage | hovering upright or stooped, limbs hanging, the abdomen curled under | flown upright and low, limbs hanging, the abdomen curled; it climbs only to stoop |
+
+The game's standard `mi_go` keeps its own body; this is the Whisperer's alone, 2.1 m tall.
+
+**The body** (Tripo AI, one generation accepted at its first take; task `01a2907d-daa7-7af1-9f50-e868ec95647f`, idempotency key
+`s18-whisperer_eldritch-a-20261219`, model `01a2907e-d1de-75d9-90a4-18af65aea32e`, export key `s18-whisperer_eldritch-a-export-glb`;
+text to model, the hd family, `v3.5-20261108`, textured, 150,000 faces asked). The prompt, exactly:
+
+> A Mi-Go, one of the Fungi from Yuggoth of H. P. Lovecraft's "The Whisperer in Darkness": a monstrous pinkish crustacean-fungoid alien about seven feet long, whole body, hovering upright in the air, seen from the front, symmetric. Where a head would be there is no face at all: a large convoluted ellipsoid like a swollen brain, built of pyramided fleshy rings and knots of thick ropy stuff, covered all over with multitudes of very short antennae and feelers; no eyes, no mouth. A crustaceous segmented body: a broad armoured thorax of overlapping plates mottled with soft fungoid ridges and pores, and a long ringed abdomen tapering down to a blunt tail. Four pairs of long jointed crab-like limbs held wide apart from the body and from each other, spread to the sides and hanging: the front pair large, each ending in a pad with a pair of saw-toothed nippers like a lobster's claw, the others ending in hooked claws. From the middle of the back two vast bat-like membranous wings spread wide open to the sides, each with a bony arm and four long finger ribs and a thin ragged membrane. Colour: dull pink and light red, mottled with mauve and pale fungus greys, the wing membranes a darker dusky rose. Grim realistic alien horror, terrifying, a boss monster, not cartoon, not cute.
+
+Its negative prompt: "eyes, face, mouth, teeth, jaws, human, humanoid, skull, insect compound eyes, mandibles, beak, beard of tentacles,
+squid, octopus, cartoon, cute, toy, bright lobster red, butterfly wings, feathered wings, dragon, dragon head, horns, clothing, robe,
+chair, weapon, cylinder, jar, base, pedestal, ground plane, rock".
+
+Tripo gave the head, thorax, abdomen and wings as asked but one pair of limbs only. By hand (`whisperer_eldritch_body.py`): the body
+grown to 2.1 m; the wings drawn out to half again their span; the one pair of limbs copied twice down the body, each copy smaller
+(0.74 and 0.58 of the first) and turned further back (38 and 72 degrees), so the three pairs fan and are of one design and colour.
+Its skeleton is its own, 45 bones (`whisperer_eldritch.py`): the thorax, the ellipsoid and three ropes of feelers of two bones each,
+the abdomen in four, each wing an arm and three ribs, each limb three bones and its nipper's lesser finger. Every one of them is keyed
+or swung: the feelers hang on chains, the ellipsoid and the abdomen follow the thorax's turns a little late, the ribs follow their arm.
+
+**How the two bodies are joined** (the change must read as one continuous transformation). The two clips are written to one table
+of beats (`whisperer_change.py`: 200 frames; strain from 6, the tear at 34, the head through the hood 36 to 48, the limbs at 58, 72
+and 86, the wings 98 to 124, the rise 128 to 178, the cry at 184) and to one place (the seat).
+
+- When the fight's second phase begins, the game gives the creature its second body at once (`eldritch: true` on the phase,
+  `variantByPhase`) and holds it in a move of its own, `whisperer_unfold` (the phase's `opening`): 200 frames, in the first 150 of
+  which no blow finds it. The first body is not taken away: it stays drawn in the chair (`model.husk`,
+  `render/models/modelHusk.ts`), playing its own 200-frame `phase` clip from the same frame, and is held at that clip's end after,
+  also after the death (it is the fight's remains).
+- On those frames the first body's gown heaves and knots run under its breast and belly (the hands stay limp on the knees); it
+  splits from the throat to the belly (`torn`); the split hood crumples about the neck of what comes up through it and the waxen
+  face comes off and falls to the floor before the chair; the sleeves are flung up and the hands fall to the floor, one at each
+  side; the knees are forced apart; then the gown is dragged up and sags empty into the seat (`empty`), the scarf with it (`slack`)
+  and the hood into its folds.
+- On the same frames the Mi-Go's clip begins as nothing, sunk inside the man's trunk (every bone swollen from nought, its wings put
+  away by the `stowed` morph); the thorax swells where the gown heaves; the ellipsoid comes up through the hood as it splits; the three
+  pairs of limbs burst out one after another and are held splayed, then let down together; it rears up in the seat until its wings'
+  roots clear the chair's back; the wings are drawn up shut and snap open; the abdomen uncurls last as it lifts off, and it comes
+  forward 1.8 m out of the chair on the wing and gives its buzzing cry.
+- The face and the two hands that fall are loose copies of the first body's own (`whisperer_shed.py`: 480 triangles of its 14,000,
+  kept shrunk inside the body until they are shed), so nothing of its one skin is dragged out into a web.
+- A fight given up puts the man back in his chair (the creature takes its first body and its post again); taken up again under half
+  his health, the change plays again.
+
+**Flight and reach.** The Mi-Go is mobile (the man is not), flies at 3.2 m a second and is drawn 0.4 m off the ground: the spike of
+its abdomen at knee height, its hanging limbs and thorax within a blade's reach, its wings' wrists up to 0.7 m over its capsule
+(`over`). It never goes out of reach but in the stoop, where it climbs for under a second and comes down on the investigator. Each of
+its blows comes down to where the investigator stands (hit heights 0.5 to 0.9 m).
+
+**Its blows** (`data/bossMovesMiddle.ts`; the chair's needle, lens machine, cylinders and odour need the chair and its table and are
+the first phase's alone):
+
+| Blow | What it does | Told by |
+| --- | --- | --- |
+| `whisperer_buzz` (kept) | the buzzing voice that holds the mind | it rears with wings and limbs spread and thrusts the ellipsoid forward |
+| `whisperer_shear` | one great nipper swung low across the investigator | the right nipper cocked wide and high, gaping |
+| `whisperer_seize` | both great nippers shut on the investigator: a grab no guard holds | it rears with both nippers spread high and wide |
+| `whisperer_stoop` | it falls on the investigator from above, nippers first | it climbs on three hard wingbeats, limbs gathered, and hangs a breath with its wings half shut |
+| `summon` (kept) | calls its kind (`mi_go`) | as before |
+
+**Sounds** (docs/PHASE_CHANGES.md 4; made with ElevenLabs sound effects, `public/audio/CREDITS.md`), marked on `whisperer_unfold`:
+the gown straining (frame 6), the gown and the waxen face torn (34), the limbs cracking out (58), the wings' membranes snapping taut
+(121) and filling with one beat of air (124), the buzzing cry (184). **Blood**: pale, out of the thorax, the head, each limb's root,
+each wing's arm and the abdomen as each comes through, and out of the gown's chest, hood, sleeves and lap.
+
+**The build** (2026-12-20; both bodies pass the build's gates and `npm run check`):
+
+| | The man in the chair (`whisperer`) | The Mi-Go (`whisperer_eldritch`) |
+| --- | --- | --- |
+| nearest level | 14,000 triangles, 11,670 vertices | 14,000 triangles, 12,165 vertices |
+| the two further levels | 6,800 and 3,000 triangles | 6,800 and 3,000 triangles |
+| bones, clips | 48 bones; 20 clips, 1,897 frames, no warnings | 45 bones; 14 clips, 1,084 frames, no warnings |
+| page | 199 texels to the metre, 33% used, the worst pull 1.52 | 192 texels to the metre, 42% used, the worst pull 1.43 |
+| file | 1,904,326 bytes | 1,948,112 bytes |
+| self-hit pass | every clip clear (the deepest in the change: the right hand 4.3 cm into the lap on two frames, a brief touch) | every clip clear |
+| said, not held | its loose face and hands, kept inside it until shed; its death (as before) | its three ropes of feelers against the thorax |
+| hurt shape | 41 capsules, 14 clips, 13,265 bytes | 44 capsules, 10 clips, 68,946 bytes |
+
+The first body was made again whole (`--redo all`), since its parts changed (the loose face and hands). What its gate found and what
+was done is in docs/DECISIONS.md: its right hand's rest lifted 1.2 cm, and its `phase` clip fitted (the knots under the gown kept to
+its middle, the hands held on the knees, the tear ended at the belly, the split hood crumpled about the thing's neck, the scarf
+sagging with the gown). The author ruled while this was done that a change of phase need not hold the self-hit gate (2026-12-20); the
+clip had been brought clear by then and stays so.
+
+**Pictures** (the running game, `?spawn=whisperer`, fought under half his health; frames counted from the change):
+
+![the change at frames 30, 36, 48, 60 and 90, 116, 124, 150: the gown strains, the ellipsoid comes up through the hood, the nippers and the lesser limbs burst out, the wings open over the chair, it lifts off and leaves the gown in the seat](whisperer_change.png)
+![the Mi-Go alone from four sides and two quarters by moon, beside its sprite](whisperer_eldritch_turn_moon.png)
+![the same by the investigator's lantern](whisperer_eldritch_turn_lantern.png)
+
+**Look passes**: (1) the first photographs of the change were dark from frame 90: the second phase's `darkness` fell at once; it now
+waits until the change is seen (`systems/reality.ts` `hooksOf`). (2) The Mi-Go's second build failed its gate where both great
+nippers crossed in the seize and the stoop and where the middle and hind limbs let down through the great ones in the unfold; the
+seize's gap and the stoop's gathered pose were opened and the three pairs are now held splayed and let down together. (3) With both
+bodies final the change reads as one thing: nothing of the Mi-Go shows before the tear; from frame 36 its head stands where the
+man's was; the gown, the scarf, the hood, the bandaged feet, the face and the hands stay at the chair after it has flown.
+
+**What I could not judge** (it wants the author's eye, in play):
+
+- Whether the change is "smooth but visceral" at the game's speed and from where a player stands, with its sounds (I heard none of
+  them: each was made, trimmed and measured, never listened to).
+- Whether the waxen face and the hands read as they fall (480 triangles, small at the fighting distance), and whether the pale blood
+  is enough gore for it.
+- The Mi-Go's fight: its numbers are first guesses (speed 3.2, hover 0.4 m, its four blows' frames and reach), fitted to no balance
+  band; whether a low hover reads as flight, and whether the stoop's climb is fair.
+- Whether the Mi-Go should ever again be seen by a failing mind before the change (it no longer is).

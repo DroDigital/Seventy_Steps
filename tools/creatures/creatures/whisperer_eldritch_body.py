@@ -1,85 +1,32 @@
 """
-The Whisperer in Akeley's Chair, its second body (the sheet: docs/creature_models/whisperer.md, decided 6 and 11): what a failing mind
-sees under the gown. The thing is Tripo AI's, made from the sheet's second prompt (2026-12-14, `s12-whisperer-b1-2026-12-14`, the first
-generation kept: a crouched crustacean bulk of pink knotted rings and short antennae, bat wings, limbs splayed under it), brought to
-build/whisperer_thing/body.npz unrigged (`--ahead x`). What it shares with the first body is the first body's own, grafted here: the chair,
-the gown from the seat down (its lap, its skirt, its sleeves from the elbow), the face, the hands and the bandaged feet, each where the
-first holds it (whisperer_body.py). Taken away: the hood and scarf, the gown's breast and shoulders, the upper sleeves (what the thing
-fills). The thing's splayed limbs are cut away at the seat (folded out of sight under the gown) and its bulk fitted into the place
-of the man's trunk and head, narrowed and flattened to the chair's depth, its front pressed back behind the face where the face is
-clamped on; its wings folded close up its back (their span drawn in to a fifth), the `spread` morph opening them again as it rises at
-its fall. Its left is +x; it faces +z; metres.
+The Whisperer's second body as generated, and its skin's weights (the sheet: docs/creature_models/whisperer.md, "Rework 3"). Tripo AI
+made it whole from the reference synthesis (2026-12-19; the sheet has the prompt and the task ids): a Mi-Go hung upright in the air, a
+convoluted brain-like ellipsoid with ropy feelers hanging before it where a head would be, a plated thorax, a long ringed abdomen
+tapering to a spike, two bat-like wings and one pair of long jointed limbs ending in saw-toothed nippers. tripo_body.py brought the
+download to build/whisperer_eldritch/body.npz unrigged (`--ahead x`). Here it is grown so that the crown stands 2.1 m over the spike's
+point, and two things are done to it by hand so that it meets the references (`made`):
+
+- its wings, small on the body as made, are grown half as large again about their roots ("vast pairs of ... membraneous wings");
+- its one pair of limbs is set on twice more down the abdomen, smaller each time and turned out and back ("several sets of
+  articulated limbs"): the same limb, so the three pairs are of one hide and one make.
+
+Its skeleton is its own (whisperer_eldritch.py); each point is weighted to the bones of the region it lies in (a wing, a limb, the
+abdomen, the head and the feelers before it, the thorax), by how near it lies to each.
 """
 
 from __future__ import annotations
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 import tripo
 
-import whisperer_body as first
-
-THING_HIGH = 0.828  # the thing as made, in its own units (its download's height to its width, 1.0 across the wings)
-CUT = 0.22  # its splayed limbs below this (its own units) cut away: folded out of sight under the gown
-SIDE_CUT = 0.36  # and beside its bulk below this: the limbs' stubs and the wings' lowest tips, which would reach the lap and the chair's arms
-SEAT = 0.5  # where its cut stands in the chair: in the gown on the seat
-TALL = 1.4  # its height grown by this (its top at the hood's 1.35 m)
-WIDE, DEEP, BACK = 0.85, 0.75, -0.045  # its bulk narrowed, flattened to the chair's depth, its middle here
-FOLD, ROOT = 0.2, 0.2  # a wing's span drawn in to this, from its root at |x| this (its own units)
-WING_BACK = -0.04  # and set this far further back
-TOP_DEEP, TOP_FRONT = 0.75, 0.0  # its top's depth at its crown, drawn in toward its front (z)
-FACE = (0.1, 1.04, 1.3, -0.01)  # the face's half breadth, its foot and top: the thing's front pressed behind this z there
-DROPPED = ('head', 'neck', 'chest', 'belly', 'upperArmL', 'upperArmR', 'scarfL0', 'scarfL1', 'scarfR0', 'scarfR1')
-_MADE = []
-
-
-class Graft:
-    """The two bodies as one mesh: points, triangles, each triangle's texture place, and which body's texture it reads."""
-
-    def __init__(self, P, T, UV, src, tex, wing, thing):
-        self.P, self.T, self.UV, self.src, self.tex = P, T, UV, src, tex
-        self.wing, self.thing = wing, thing  # (per point: its wing's side, +1 left, -1 right, 0 none; whether it is the thing's)
-        self._tree = None
-
-    def welded(self):
-        key = np.round(self.P / 1e-5).astype(np.int64)
-        _, first_, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
-        tris = inverse.reshape(-1)[self.T]
-        keep = (tris[:, 0] != tris[:, 1]) & (tris[:, 1] != tris[:, 2]) & (tris[:, 0] != tris[:, 2])
-        return self.P[first_], tris[keep]
-
-    def colour(self, points):
-        """The texture's colour at the place on the grafted body nearest each point (its body's own texture): (..., 3), 0..1."""
-        if self._tree is None:
-            self._tris = self.P[self.T]
-            self._tree = cKDTree(self._tris.mean(1))
-        flat = np.asarray(points, float).reshape(-1, 3)
-        out = np.zeros_like(flat)
-        for lo in range(0, len(flat), 200000):
-            q = flat[lo:lo + 200000]
-            near = self._tree.query(q, k=6)[1]
-            best, uv, which = np.full(len(q), np.inf), np.zeros((len(q), 2)), np.zeros(len(q), int)
-            for j in range(near.shape[1]):
-                t = near[:, j]
-                bary = tripo._closest(q, self._tris[t])
-                d = np.linalg.norm(np.einsum('nk,nkd->nd', bary, self._tris[t]) - q, axis=1)
-                better = d < best
-                best[better] = d[better]
-                uv[better] = np.einsum('nk,nkd->nd', bary, self.UV[t])[better]
-                which[better] = self.src[t][better]
-            for s, tex in enumerate(self.tex):
-                m = which == s
-                if not m.any():
-                    continue
-                h, w = tex.shape[:2]
-                x, y = uv[m, 0] * w - 0.5, (1.0 - uv[m, 1]) * h - 0.5
-                x0, y0 = np.clip(np.floor(x).astype(int), 0, w - 2), np.clip(np.floor(y).astype(int), 0, h - 2)
-                fx, fy = np.clip(x - x0, 0, 1)[:, None], np.clip(y - y0, 0, 1)[:, None]
-                t8 = tex.astype(float) / 255
-                out[lo:lo + 200000][m] = (t8[y0, x0] * (1 - fx) * (1 - fy) + t8[y0, x0 + 1] * fx * (1 - fy) + t8[y0 + 1, x0] * (1 - fx) * fy
-                                          + t8[y0 + 1, x0 + 1] * fx * fy)
-        return out.reshape(np.asarray(points).shape)
+GROWN = 2.1  # the crown over the spike's point, metres
+WING_ROOT = np.array([0.14, 1.42, -0.1])  # where a wing leaves the back (the left's), as made
+WING_GROW = 1.5
+SHOULDER = np.array([0.2, 1.07, 0.09])  # where the limb as made leaves the thorax (the left's): what a copy is set on by
+# each further pair: (where its shoulder is set in the abdomen's side, its size, degrees it is turned out and back about the upright)
+PAIRS = {'B': ((0.08, 0.86, -0.03), 0.74, 38.0), 'C': ((0.07, 0.68, -0.17), 0.58, 72.0)}
+_BODY = []
 
 
 def _smooth(lo, hi, v):
@@ -87,85 +34,141 @@ def _smooth(lo, hi, v):
     return t * t * (3 - 2 * t)
 
 
-def placed(P):
-    """The thing's points (its own units) where they stand in the chair, and each one's wing (+1, -1, 0)."""
-    x, y, z = P[:, 0], P[:, 1], P[:, 2]
-    wing = np.where((np.abs(x) > ROOT) & (y > CUT + 0.03), np.sign(x), 0.0)
-    ax = np.abs(x)
-    out = np.empty_like(P)
-    out[:, 0] = np.where(wing != 0, np.sign(x) * (ROOT + (ax - ROOT) * FOLD), x) * WIDE
-    out[:, 1] = SEAT + (y - CUT) * TALL
-    out[:, 2] = (z + 0.09) * DEEP + BACK + np.where(wing != 0, WING_BACK, 0.0)
-    taper = 1.0 - (1.0 - TOP_DEEP) * _smooth(1.0, 1.3, out[:, 1])  # (shallower toward its top: its back off the chair's as it is
-    out[:, 2] = np.where(wing == 0, TOP_FRONT + (out[:, 2] - TOP_FRONT) * taper, out[:, 2])  # thrown back; its front kept)
-    half, foot, top, behind = FACE
-    k = _smooth(half + 0.04, half, np.abs(out[:, 0])) * _smooth(foot - 0.04, foot, out[:, 1]) * _smooth(top + 0.04, top, out[:, 1])
-    out[:, 2] = np.where(out[:, 2] > behind, out[:, 2] + (behind - out[:, 2]) * k, out[:, 2])  # (pressed back behind the face)
-    return out, wing
+def carried(pair, p, s=1.0):
+    """A point of the limb as made (the left's), where pair `pair`'s copy on side `s` (1 left, -1 right) has it."""
+    p = np.asarray(p, float)
+    if pair != 'A':
+        at, size, turn = PAIRS[pair]
+        a = np.radians(turn)
+        q = p - SHOULDER
+        q = np.stack([q[..., 0] * np.cos(a) + q[..., 2] * np.sin(a), q[..., 1], -q[..., 0] * np.sin(a) + q[..., 2] * np.cos(a)], -1)
+        p = np.asarray(at) + size * q
+    return p * [s, 1.0, 1.0]
 
 
-def unfolded(p, wing):
-    """Where each wing point was before its span was drawn in (the `spread` morph's goal), as placed: (N, 3)."""
-    out = p.copy()
-    ax = np.abs(p[:, 0]) / WIDE
-    out[:, 0] = np.where(wing != 0, np.sign(p[:, 0]) * (ROOT + (ax - ROOT) / FOLD) * WIDE, p[:, 0])
-    out[:, 2] = np.where(wing != 0, p[:, 2] - WING_BACK, p[:, 2])
-    return out
+def grown(p, s=1.0):
+    """A point of the left wing as made, where the grown wing of side `s` has it."""
+    return (WING_ROOT + (np.asarray(p, float) - WING_ROOT) * WING_GROW) * [s, 1.0, 1.0]
 
 
-def made(sk=None):
-    """The grafted body (built once). `sk`: the second body's skeleton, whose names the first body's points are weighted over to tell
-    which of them stay."""
-    if _MADE:
-        return _MADE[0]
-    a = first.made()
-    names = list(sk.names)
-    wa = first.weights(names, sk)
-    owner = np.array(names)[wa.argmax(1)]
-    drop = np.isin(owner, DROPPED)
-    keep_a = ~drop
-    ta = a.T[keep_a[a.T].all(1)]
-    b = tripo.Body('whisperer_thing', THING_HIGH)
-    keep_b = (b.P[:, 1] >= CUT) & ((b.P[:, 1] >= SIDE_CUT) | (np.abs(b.P[:, 0]) <= ROOT))
-    tb = b.T[keep_b[b.T].all(1)]
-    pb, wing = placed(b.P)
-    ia, ib = np.cumsum(keep_a) - 1, np.cumsum(keep_b) - 1
-    na = int(keep_a.sum())
-    P = np.concatenate([a.P[keep_a], pb[keep_b]])
-    T = np.concatenate([ia[ta], na + ib[tb]])
-    uva, uvb = a.UV.reshape(len(a.T), 3, 2), b.UV.reshape(len(b.T), 3, 2)
-    UV = np.concatenate([uva[keep_a[a.T].all(1)], uvb[keep_b[b.T].all(1)]])
-    src = np.concatenate([np.zeros(len(ta), int), np.ones(len(tb), int)])
-    g = Graft(P, T, UV, src, [a.tex, b.tex], np.concatenate([np.zeros(na), wing[keep_b]]),
-              np.concatenate([np.zeros(na, bool), np.ones(int(keep_b.sum()), bool)]))
-    g.first_w = wa[keep_a]
-    _MADE.append(g)
-    return g
+def _wing_share(P):
+    """How much of each point is a wing's (0 the body, 1 the wing): past the back's side, above the limbs."""
+    x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]
+    near = _smooth(0.17, 0.34, x) * _smooth(1.08, 1.14, y) * (1.0 - _smooth(0.1, 0.2, z) * (1.0 - _smooth(0.3, 0.36, x)))
+    limb = (y < 1.2) & (z > -0.08)  # (the great limb's arch, before the web's lower corner)
+    return np.where(limb, 0.0, np.where((x > 0.36) & (y > 1.11), 1.0, near))
+
+
+def made():
+    """The body as made, grown and centred, its wings grown and its limbs set on twice more. `wing`: how much of each point is a wing's,
+    signed by its side; `limb`: which limb a point is of ('' none, else pair and side: 'AL', 'CR'); `thumb`: how much of it is a nipper's
+    lesser finger. Built once."""
+    if not _BODY:
+        b = tripo.Body('whisperer_eldritch', GROWN)
+        P, T, UV = b.P.copy(), b.T, b.UV
+        side = np.where(P[:, 0] >= 0, 1.0, -1.0)
+        share = _wing_share(P)
+        root = WING_ROOT * np.stack([side, np.ones(len(P)), np.ones(len(P))], 1)
+        P = P + (P - root) * ((WING_GROW - 1.0) * share)[:, None]
+        limb = np.full(len(P), '', dtype='<U2')
+        own = (np.abs(b.P[:, 0]) > 0.2) & (b.P[:, 1] < 1.145) & (b.P[:, 2] > -0.02) & (share < 0.5)
+        limb[own & (b.P[:, 0] > 0)] = 'AL'
+        limb[own & (b.P[:, 0] < 0)] = 'AR'
+        ax = np.abs(b.P[:, 0])  # the nipper's lesser finger: inward of the gap between it and the great claw's toothed edge, below its knuckle
+        thumb = own * _smooth(0.0, 0.012, 0.554 + 0.129 * (b.P[:, 1] - 0.2) - ax) * _smooth(0.53, 0.49, b.P[:, 1]) * _smooth(0.17, 0.2, b.P[:, 1])
+        left = (b.P[:, 0] > 0.2) & own
+        tri = left[T].all(1)
+        used, inv = np.unique(T[tri], return_inverse=True)
+        inv = inv.reshape(-1, 3)
+        allP, allT, allUV, allL, allW, allF = [P], [T], [UV], [limb], [share * side], [thumb]
+        at = len(P)
+        for pair in PAIRS:
+            for s, name in ((1.0, 'L'), (-1.0, 'R')):
+                allP.append(carried(pair, b.P[used], s))
+                allT.append((inv if s > 0 else inv[:, ::-1]) + at)
+                allUV.append(UV[tri] if s > 0 else UV[tri][:, ::-1])
+                allL.append(np.full(len(used), pair + name, dtype='<U2'))
+                allW.append(np.zeros(len(used)))
+                allF.append(thumb[used])
+                at += len(used)
+        b.P, b.T, b.UV = np.concatenate(allP), np.concatenate(allT), np.concatenate(allUV)
+        b.limb, b.wing, b.thumb = np.concatenate(allL), np.concatenate(allW), np.concatenate(allF)
+        b._tree = b._tris = None
+        _BODY.append(b)
+    return _BODY[0]
+
+
+def _segment(p, a, b):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = b - a
+    t = np.clip(((p - a) @ d) / max(d @ d, 1e-12), 0.0, 1.0)
+    return np.linalg.norm(p - (a + t[:, None] * d), axis=1)
+
+
+LEGS = ('A', 'B', 'C')  # the great nipper-limbs, and the two lesser pairs down the abdomen
+WING = ('Arm', 'F1', 'F2', 'F3')
+FEELERS = [f'feel{c}{k}' for c in 'LMR' for k in (0, 1)]
+TAIL = ['abd1', 'abd2', 'abd3', 'abd4']
+
+
+def _spread(w, col, mask, bones, seg, fall):
+    """The points `mask` weighted over `bones`, each eased by how much nearer the nearest is."""
+    d = np.stack([seg[n][mask] for n in bones], 1)
+    k = np.exp(-((d - d.min(1, keepdims=True)) / fall) ** 2)
+    for j, n in enumerate(bones):
+        w[mask, col[n]] += k[:, j]
 
 
 def weights(names, sk):
-    """Each point's weights over `names` (N, B): the first body's points as the first body weighs them; the thing's bulk on the trunk's
-    bones (the gown's breast's, which in this body hold the thing: belly, chest, neck, head, eased into each other up it); each wing
-    wholly its own bone."""
-    g = made(sk)
-    w = np.zeros((len(g.P), len(names)))
-    na = len(g.first_w)
-    w[:na] = g.first_w
+    """Each point of the body's weights over `names` (N, B)."""
+    b = made()
+    p = b.P
+    seg = {}
+    for n in names:
+        i = sk.index(n)
+        kids = sk.children(i)
+        seg[n] = _segment(p, sk.head[i], sk.tail.get(n, sk.head[kids[0]] if kids else sk.head[i]))
     col = {n: k for k, n in enumerate(names)}
-    p = g.P[na:]
-    wing = g.wing[na:]
-    y = p[:, 1]
-    up = [('belly', -1.0), ('chest', 0.8), ('neck', 0.99), ('head', 1.08)]
-    share = []
-    for k, (n, at) in enumerate(up):
-        lo = _smooth(at - 0.04, at + 0.04, y) if k else np.ones(len(y))
-        hi = _smooth(up[k + 1][1] - 0.04, up[k + 1][1] + 0.04, y) if k + 1 < len(up) else np.zeros(len(y))
-        share.append(lo * (1 - hi))
-    share = np.stack(share, 1)
-    share /= share.sum(1, keepdims=True)
-    rows = np.arange(na, len(g.P))
-    for k, (n, _) in enumerate(up):
-        w[rows, col[n]] = np.where(wing == 0, share[:, k], 0.0)
-    w[rows[wing > 0], col['wingL']] = 1.0
-    w[rows[wing < 0], col['wingR']] = 1.0
-    return w
+    w = np.zeros((len(p), len(names)))
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    done = np.zeros(len(p), bool)
+    for g in LEGS:  # a limb: its own three bones and its nipper's lesser finger, and where it roots, the bone it is set in
+        for s in 'LR':
+            mask = b.limb == g + s
+            chain = [f'leg{g}{s}{k}' for k in (1, 2, 3)]
+            thumb = f'nip{g}{s}'
+            host = 'thorax' if g == 'A' else ('abd1' if g == 'B' else 'abd2')
+            _spread(w, col, mask, chain + [host], seg, 0.035 * (1.0 if g == 'A' else PAIRS[g][1]))
+            give = np.where(mask, b.thumb, 0.0)  # the lesser finger's own
+            w[mask] *= ((1.0 - give[mask]) / w[mask].sum(1))[:, None]
+            w[:, col[thumb]] += give
+            done |= mask
+    for s, sx in (('L', 1.0), ('R', -1.0)):  # a wing: its arm and three ribs, eased into the thorax at its root
+        mask = (b.wing * sx > 0.02) & ~done
+        bones = [f'wing{n}{s}' for n in WING]
+        part = np.zeros((len(p), len(names)))
+        _spread(part, col, mask, bones, seg, 0.11)
+        part /= np.maximum(part.sum(1, keepdims=True), 1e-9)
+        share = np.clip(b.wing * sx, 0.0, 1.0)
+        w[mask] += part[mask] * share[mask, None]
+        w[mask, col['thorax']] += 1.0 - share[mask]
+        done |= mask
+    rest = ~done
+    feel = rest & (y > 1.16) & (y < 1.78) & (z > 0.27) & (np.abs(x) < 0.3)  # the ropes hanging before the thorax
+    hang = np.zeros(len(p))
+    hang[feel] = _smooth(0.27, 0.36, z[feel]) * _smooth(1.78, 1.66, y[feel])
+    part = np.zeros((len(p), len(names)))
+    _spread(part, col, feel, FEELERS, seg, 0.06)
+    part /= np.maximum(part.sum(1, keepdims=True), 1e-9)
+    w += part * hang[:, None]
+    body = np.zeros((len(p), len(names)))
+    up = _smooth(1.44, 1.58, y)  # the ellipsoid over the thorax
+    down = (1.0 - _smooth(0.93, 1.06, y)) * (np.abs(x) < 0.3)  # the abdomen under it
+    tail = np.zeros((len(p), len(names)))
+    _spread(tail, col, rest, TAIL, seg, 0.09)
+    tail /= np.maximum(tail.sum(1, keepdims=True), 1e-9)
+    body[:, col['head']] = up
+    body[:, col['thorax']] = (1.0 - up) * (1.0 - down)
+    body += tail * down[:, None]
+    w[rest] += body[rest] * (1.0 - hang[rest])[:, None]
+    return w / w.sum(1, keepdims=True)

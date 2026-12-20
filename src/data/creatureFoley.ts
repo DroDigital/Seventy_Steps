@@ -32,4 +32,12 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     crack: far('spineCrack'),
     hiss: far('serpentHiss'),
   },
+  whisperer: { // (rework 3, his change into the Mi-Go, on its `whisperer_unfold`: the gown strains over what swells in it and is torn open with the waxen face, the jointed limbs crack out pair by pair, the wings snap taut and fill, and it gives its buzzing cry)
+    strain: near('gownStrain'),
+    tear: far('gownTear'),
+    limbs: far('chitinUnfold'),
+    wings: far('membraneSnap'),
+    beat: far('wingThump'),
+    buzz: far('buzzCry'),
+  },
 };

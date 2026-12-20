@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
 import { assetAt } from '../../data/modelAssets';
-import type { Variant } from '../../data/registry';
+import { getEntity, type Variant } from '../../data/registry';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
 import type { EntityDef } from '../../data/schema';
 import { moveDef } from '../../systems/actions';
@@ -35,6 +35,7 @@ import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { createModelRemains, keptParts, splitRemains } from './modelRemains';
+import { createModelHusks } from './modelHusk';
 import { hasVeils, isForm } from './formRibbons';
 import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
@@ -110,6 +111,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   let [time, eye, frame] = [0, new THREE.Vector3(), 0];
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
   const remains = createModelRemains(); // what a death leaves behind (`model.keeps`)
+  const husks = createModelHusks(); // what a change of phase leaves where the first body sat (`model.husk`)
   const forms = createFormViews(g, halo, blood?.fx); // the bodiless' layers
   const at = { x: 0, y: 0, z: 0 };
   const heard: string[] = []; // the markers the body being drawn has just passed
@@ -126,6 +128,50 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   });
   g.events.on('BossPhase', ({ entity, phase }) => void (phase > 0 && bodies.get(entity)?.player.act('phase', time))); // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8)
   g.events.on('BodyAct', ({ entity, act }) => bodies.get(entity)?.player.act(act, time)); // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
+
+  type Fought = { phase: number; frames: number; phasedAt?: number };
+  /** The first body of creature `d`, where its fight's change of phase has left it behind (its recipe's `husk`) and it is drawn as another, `model`. */
+  const left = (d: ModelDraw, model: CreatureModel, fight: Fought | undefined): CreatureModel | undefined => {
+    const recipe = getEntity(d.cid)?.model;
+    const was = recipe?.husk && fight && fight.phase > 0 && fight.phasedAt !== undefined ? loadedModel(recipe.asset) : undefined;
+    return was && was !== model ? was : undefined;
+  };
+  /** What creature `d`, drawn this frame as `model`, has left where its first body sat (modelHusk.ts): a row of that body, at its post. */
+  const leave = (d: ModelDraw, model: CreatureModel, fight: Fought | undefined): void => {
+    const first = getEntity(d.cid);
+    const recipe = first?.model;
+    const was = left(d, model, fight);
+    if (!first || !recipe || !was) return husks.drop(d.id);
+    const home = g.ecs.c.home.get(d.id);
+    const husk = husks.step(d.id, was, fight!.frames - fight!.phasedAt! + d.alpha, hear);
+    if (!home || !husk) return;
+    const batch = batchOf(was, recipe.skin ?? 'base', first.tier);
+    const [x, z, y] = [home.x, home.z, g.world.ground(home.x, home.z)];
+    const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail);
+    const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
+    if (row < 0) return void (heard.length = 0);
+    const o = row * batch.stride;
+    const scale = bodyOf(first).height / was.height;
+    const key = spriteKey(d.cid, undefined);
+    const own = modelMatter(was.meta);
+    const tone = toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * (MODEL_TONE_SHARE[d.cid] ?? 1), true);
+    HEAD[0] = HEAD[1] = HEAD[2] = 0; HEAD[3] = d.weird;
+    HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
+    HEAD[8] = was.height * scale; HEAD[9] = y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(first, was.height * scale);
+    HEAD[12] = x; HEAD[13] = y; HEAD[14] = z; HEAD[15] = 0;
+    batch.rows.set(HEAD, o);
+    let s = scratch.get(was);
+    if (!s) scratch.set(was, (s = createScratch(was.bones.length)));
+    if (mats.length < was.bones.length * 12) mats = new Float32Array(was.bones.length * 12);
+    const place = { x, y, z, yaw: Number.isFinite(home.yaw) ? home.yaw : 0, scale };
+    boneMatrices(was, husk.pose, place, s, mats, 0, husk.chains, Math.min(0.1, frame), time);
+    skinTexels(was, s, place, batch.rows, o + SKIN_HEADER * 4);
+    layMarks(was, heard, mats, { id: d.id, yaw: place.yaw, scale, time }, blood); // the blood its tearing marks (`gore_`)
+    heard.length = 0;
+    batch.rows.set(husk.pose.morph, o + SKIN_MORPH.at * 4);
+    remains.hold(d.id, was, recipe.skin ?? 'base', batch.rows.subarray(o, o + batch.stride), x, y, z); // (it stays when what came out of it dies)
+    stats.drawn++;
+  };
 
   return {
     stats, sprites, pins,
@@ -265,8 +311,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
       const keep = kind === 'death' && struck ? keptParts(model, recipe.keeps) : null; // what its death leaves behind, posed by the death but never gone (modelRemains.ts)
-      if (!keep) remains.drop(d.id);
-      else {
+      if (!keep) {
+        if (!left(d, model, fight)) remains.drop(d.id); // (what a change of phase left is held as its remains: `leave`)
+      } else {
         const left = batch.put(lodAt(d.x, d.y, d.z));
         if (left >= 0) {
           const out = rows.subarray(left * batch.stride, (left + 1) * batch.stride);
@@ -278,6 +325,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       stats.drawn++;
       sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * scale, top: model.box[4] * scale });
       eyes(d.x, d.z, scale);
+      leave(d, model, fight);
       return true;
     },
     end() {
@@ -302,6 +350,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       gore.forget(live);
       forms.forget(live);
       remains.forget(live);
+      husks.forget(live);
     },
   };
 }

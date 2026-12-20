@@ -4,7 +4,8 @@ check.py and build.py print for a clip.
 
 A pair past its limit on no more than BRIEF frames (1/10 s) and no deeper than BRIEF_DEPTH times its limit is a note, not a fault: unseen
 in play (2026-12-06, the author: "minor self-hits, which are virtually imperceptible during gameplay, should not be classified as failed
-checks"). A clip named in ADVISORY (every creature's `death`: the author, 2026-12-12) is measured and said, its worst frames with it, but
+checks"). A clip named in ADVISORY (every creature's `death`: the author, 2026-12-12; and its `phase`, the change of phase: the author,
+2026-12-20, "when phase change the self-hit is not a problem") is measured and said, its worst frames with it, but
 nothing in it is a fault: the record keeps it apart (`advisory`). It reads what is measured, so it changes no measure and no digest
 (tests/modelSelfHit.test.ts holds the record to it).
 """
@@ -17,7 +18,7 @@ from selfhit import CLOTH_DEPTH, DEPTH, SOFT_DEPTH, VERSION, limit
 
 BRIEF = 6  # frames (1/10 s): a touch no longer than this, and shallow, is a note (2026-12-12; it was 2)
 BRIEF_DEPTH = 2.0
-ADVISORY = ('death',)  # clips whose self-hit pass is said, never a fault (2026-12-12)
+ADVISORY = ('death', 'phase')  # clips whose self-hit pass is said, never a fault (a death: 2026-12-12; a change of phase: 2026-12-20)
 
 
 def brief(k, r, cloth=(), soft=()):

@@ -47,8 +47,12 @@ export function refreshBrain(g: Game, e: Entity, f: Fight): void {
 function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
   f.phase = i;
   f.phasedAt = f.frames;
+  const was = g.ecs.c.model.get(e);
   syncVariant(g, e);
   refreshBrain(g, e, f);
+  const opening = f.script.phases[i].opening;
+  const a = g.ecs.c.actor.get(e);
+  if (opening && a && g.ecs.c.model.get(e) !== was) startMove(a, opening.move); // (2026-12-19) the phase changed its body: the new one is held in its own first move (the Mi-Go unfolding out of the gown)
   const po = g.ecs.c.poise.get(e);
   if (po && i > 0) po.value = po.max; // a new phase shrugs off the stagger
   const ph = f.script.phases[i];

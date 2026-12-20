@@ -208,6 +208,7 @@ export interface ModelRecipe {
   approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
   posted?: boolean; // (2026-12-14) held at its post: drawn and struck at the yaw it was set down at, never turned; what its model's `track` names comes round to its facing within its arc (the Whisperer in its chair; render/models/modelTrack.ts)
   still?: boolean; rooted?: boolean; // (2026-12-05) still: its face never moves, its lines play with no `speak` clip (the Black Man); (2026-12-06) rooted: a place, not a body, drawn as it lies, never turned to its prey (the Voice in the Tomb)
+  husk?: boolean; // (2026-12-19) left where it sat when its fight's change of phase gives it another body: drawn on at its post, playing its own `phase` clip, then held (render/models/modelHusk.ts; the Whisperer's gown torn open in the chair)
   keeps?: readonly string[]; // (2026-12-14) the parts its death leaves behind, by name: posed by its death clip, never gone, held at its last pose until its room is left (render/models/modelRemains.ts; the Whisperer's chair, gown, face and hands)
 }
 
@@ -254,6 +255,19 @@ export interface BossPhase {
   arenaChange?: ArenaChange;
   eldritch?: boolean; // this phase reveals the eldritch variant regardless of the investigator's sanity
   asset?: string; // (2026-12-14) the model this phase draws and is struck as, a body of its own (`<id>_phase<k>`: data/modelAssets.ts); its creature's otherwise
+  opening?: PhaseOpening;
+}
+
+/**
+ * (2026-12-19) What a phase that changes its creature's body begins with (the Whisperer's Mi-Go unfolding out of the gown): a move it is
+ * held in from the frame of the change, which its new body's clip of that name plays whole (systems/bossFight.ts). No blow finds it
+ * before `untouched`; `advance` carries it forward out of where the first body sat.
+ */
+export interface PhaseOpening {
+  move: string;
+  frames: number;
+  untouched: number;
+  advance?: { window: readonly [number, number]; distance: number };
 }
 
 export interface BossScript {
@@ -281,6 +295,7 @@ export interface EntityDef {
   drops: { echoes: number };
   insightOnSight: number;
   eldritchVariant?: EntityOverride; // at Fractured sanity or lower (Phase 3)
+  variantByPhase?: boolean; // (2026-12-19) its eldritch variant is its fight's later body, shown by a phase that reveals it (`eldritch`) and never by a failing mind alone (the Whisperer's Mi-Go)
   bossVariant?: EntityOverride; // a boss version of a regular entry (Elder Shoggoth, Polyp Swarm)
   hidden?: { minInsight?: number; maxSanity?: number };
   bossScript?: BossScript;

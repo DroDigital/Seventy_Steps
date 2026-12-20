@@ -35,7 +35,12 @@ export function createReality(): Reality {
 
 const approach = (v: number, to: number): number => (v < to ? Math.min(to, v + REALITY.ease) : Math.max(to, v - REALITY.ease));
 
-export const hooksOf = (f: Fight): readonly RealityHook[] => f.script.phases[f.phase]?.realityHooks ?? [];
+/** A phase's hooks: none yet while its opening is still unfolding (its change of body is seen before the light fails: the Whisperer, 2026-12-20). */
+export const hooksOf = (f: Fight): readonly RealityHook[] => {
+  const p = f.script.phases[f.phase];
+  if (p?.opening && f.phasedAt !== undefined && f.frames - f.phasedAt < p.opening.untouched) return [];
+  return p?.realityHooks ?? [];
+};
 
 /** The lamps in a fight's arena. */
 export const lampsOf = (g: Game, f: Fight): Entity[] => f.props.filter((p) => g.ecs.c.prop.get(p)?.kind === 'lamp');

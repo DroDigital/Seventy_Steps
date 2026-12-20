@@ -226,6 +226,16 @@ New work adds its line here, not to CLAUDE.md.
   `body.post` (`systems/components.ts`, set in `systems/creatures.ts` `spawnCreature`, struck at by `systems/hurtParts.ts`), drawn at
   it by `render/creatureViews.ts` (`facing`), its `TRACK` (the meta's `track`, `build.py`) turned by `render/models/modelTrack.ts`
   from `modelPlayer.ts` (`PlayInput.look`, from `modelViews.ts`); `tests/modelTrack.test.ts`.
+  Rework 3 (2026-12-20), the change into the Mi-Go: `whisperer_eldritch.py` is now the references' Mi-Go, whole, on a skeleton of its
+  own (`_eldritch_body` Tripo's body grown, its wings widened, its limbs copied twice; `_eldritch_kit` its poses and wingbeat,
+  `_eldritch_clips` its carried clips and list, `_eldritch_blows` buzz, shear, seize, stoop, `_eldritch_fall` stagger, death and
+  `unfold`, the opening move; morph `stowed`, `SCALES`), `whisperer_change.py` the one table of beats both bodies' clips are keyed to,
+  `whisperer_shed.py` the waxen face and hands shed as loose copies, `whisperer_fall.py` `phase` (the gown torn open and emptied) and
+  `stagger@1` (held so). In the game: `variantByPhase` and a phase's `opening` (`data/schema.ts`; `systems/variantSwap.ts`,
+  `systems/bossFight.ts` `enterPhase`, `systems/creatures.ts` `toCombatant`, `repost`), the body left in the chair
+  (`model.husk`, `render/models/modelHusk.ts`, drawn by `modelViews.ts` `leave`), the light held until the change is seen
+  (`systems/reality.ts` `hooksOf`); `tests/whispererChange.test.ts` (the fight's side of it), `tests/whispererBodies.test.ts` (the
+  two models' side: clips, markers, sounds, the husk); docs/PHASE_CHANGES.md, "A change of body".
 - The investigator and the people as one skin each (Phase 6c, 2026-12-06): `render/figureSkin.ts` (`skinFigure` merges a builder's
   body parts in the rest pose, rings them where they bend, weights them and hides the parts, kept on their joints; `jointsOf`),
   `render/figureJoints.ts` (which joints blend, over what radius; a point's weights; `MOST_TURN`), `render/figureSlice.ts` (rings

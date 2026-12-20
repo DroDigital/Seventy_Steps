@@ -82,7 +82,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0, light: [1, 0.98, 0.9], strength: 2.4, range: 20, seconds: 1.4 }, { at: 0.05, set: 'hiss', gain: 0.7, pitch: 0.7 }, { at: 0.05, until: 0.85, stream: 'black_smoke', n: 50 }, { at: 0.72, burst: 'burning_eye', n: 1, where: 'head' }, { at: 0.97, sting: 'lampLit', gain: 0.7 }],
   },
   whisperer: {
-    lore: 'The Whisperer in Darkness: in Akeley\'s chair the narrator found at the last the face and hands of Henry Wentworth Akeley; the fungus from Yuggoth that wore them had gone, and its buzzing voice. The buzzing stops, the face and hands fall into the chair, and what wore them goes up on its wings toward Yuggoth.',
+    lore: 'The Whisperer in Darkness: in Akeley\'s chair the narrator found at the last the face and hands of Henry Wentworth Akeley; the fungus from Yuggoth that wore them had gone, and its buzzing voice. The buzzing stops; the gown, the face and the hands lie where it shed them at Akeley\'s chair (its change of phase, 2026-12-20), and what wore them goes up on its wings toward Yuggoth.',
     body: { order: 'centre', motion: 'rise', rim: [0.72, 0.52, 0.5], tint: [0.7, 0.5, 0.48], tintBy: 0.55 },
     move: { y: 0.9, sx: 0.8, sy: 0.9, ease: 'in', from: 0.3 },
     cues: [{ at: 0.02, set: 'buzz', gain: 0.7, pitch: 0.6 }, { at: 0.12, burst: 'flesh', n: 10 }, { at: 0.3, set: 'wings', gain: 0.8, pitch: 0.8 }, { at: 0.35, until: 0.9, stream: 'spores_pink', n: 26 }],

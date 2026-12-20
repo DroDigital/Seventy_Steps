@@ -18,6 +18,7 @@ const UNSCRIPTED = ['voice_in_the_tomb', 'curwen_pit_thing'];
 const horrors: { id: string; def: EntityDef; script: boolean }[] = ENTITIES.flatMap((d) => [
   ...(d.bossScript || UNSCRIPTED.includes(d.id) ? [{ id: d.id, def: d, script: !!d.bossScript }] : []),
   ...(d.bossVariant?.bossScript ? [{ id: d.id, def: { ...d, bossScript: d.bossVariant.bossScript, behavior: { ...d.behavior, ...d.bossVariant.behavior } } as EntityDef, script: true }] : []),
+  ...(d.eldritchVariant?.bossScript ? [{ id: d.id, def: { ...d, bossScript: d.eldritchVariant.bossScript, behavior: { ...d.behavior, ...d.eldritchVariant.behavior } } as EntityDef, script: true }] : []), // (the Whisperer's later body fights by a script of its own: 2026-12-19)
 ]);
 const isHorror = (id: string): boolean => horrors.some((h) => h.id === id);
 /** The standard enemies whose blows are their own (2026-12-02), including dual-form horrors that also carry their own standard blows (shoggoth), and with the horrors, everyone whose moveset is. */

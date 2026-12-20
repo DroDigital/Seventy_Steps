@@ -427,7 +427,8 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   2.5 cm (1.5 until 2026-12-13: the author, under a pixel in play; a model measured at 1.5 holds, its faults can only fall). A touch past either for no more than six frames (1/10 s; two until 2026-12-12) and no more than twice as deep is a note, not a fault (hitsay.py,
   `BRIEF`, `BRIEF_DEPTH`; the author, 2026-12-06: "minor self-hits, which are virtually imperceptible during gameplay, should not
   be classified as failed checks"). The chains of one soft part (`SOFT_PARTS`: feelers, tentacles) may press each other up to 4 cm
-  (`SOFT_DEPTH`), and a `death` is measured and said but never fails (`ADVISORY`; the author, 2026-12-12). What a creature names loose
+  (`SOFT_DEPTH`), and a `death` is measured and said but never fails (`ADVISORY`; the author, 2026-12-12); nor does a change of
+  phase, a model's `phase` clip (the author, 2026-12-20: "when phase change the self-hit is not a problem"). What a creature names loose
   (`LOOSE_PARTS`: a score of thin feelers, whose passing into the body is not seen in play) is said by the build and never fails (the
   author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers"). A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like
   that all the robes are split and you can see through them, they should have a cloth-simulation"): one robe from the hips to the hem on eight columns of two
