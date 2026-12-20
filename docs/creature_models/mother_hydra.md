@@ -169,3 +169,56 @@ lost, the eye and the outline carry her.
 - **The webs.** Tripo's paws are long and clawed; the webbing is in the texture more than in the shape.
 - **Her page is little used** (31%): Tripo's own unwrap, kept; a tighter pack would sharpen her.
 - **Motion in play**: frame strips only, no played fight.
+
+## Rework (2026-12-20, rework 1)
+
+The author, of the body above: it reads as a pale near-twin of Father Dagon, a Deep One with a fish's face, where the pictures of
+her show a sea matron with frills, fins and many tendrils or heads, nothing like Dagon's outline. The tale names her once and gives
+her no body, so the pictures decide it, and what the tale leaves unsaid is invented where it fits. This overrides the review's
+decision of 2026-12-06 (docs/CREATURE_REVIEWS.md §12: "a Deep One's body at her size"). Everything above this heading describes
+the body she had until this rework.
+
+### Reference synthesis
+
+Pictures of Mother Hydra by eighteen artists were studied, from two sites (DeviantArt's search and ArtStation's; kept in the
+scratchpad, never committed), each one a picture that clearly shows her: on DeviantArt Owlxea, novablast, JasonEngle,
+zombiequadrille, Blabyloo229, stephense (two), keithdraws, Pickmans-Model, DarkMask, purplerhino, Astanael and yagimudsuki; on
+ArtStation Jason Engle's painting again, Adam Duff, JaeHyeon Lee, Daniel Marco, Domenic Betters and DrSGrowth. About a hundred
+more were looked at and left out (pages of a grimoire, blurred or filtered pictures, cartoon characters of the same name, the comic
+books' Hydra). The design keeps what the clearest of them share:
+
+- **A matron, not a wader.** A gaunt woman's upper body, scaled, with a pale belly and bust (Owlxea, Jason Engle, stephense,
+  Daniel Marco, DrSGrowth, yagimudsuki). Nothing of a man's bent-legged outline.
+- **No legs: a mass of tendrils.** Below the hips her body is a mass of long tentacles (Jason Engle, Daniel Marco, keithdraws,
+  Domenic Betters, Adam Duff's trailing skirt of them). Here she stands and walks on eight great ones, arched from under a ragged
+  skirt of fins, their ends trailing on the temple's floor; the ground under her skirt, among them, is free.
+- **The head.** A deep-sea fish's: a wide mouth of needle teeth and huge pale lidless eyes (Owlxea, keithdraws' anglerfish maw,
+  JaeHyeon Lee), the tale's "prodigious bulging eyes that never closed" kept from her kind.
+- **Frills and fins.** A tall crest of fin spines on the head and down the back (Pickmans-Model's great fans, purplerhino's crest,
+  Domenic Betters' spines, zombiequadrille's idol), frilled gills at the sides of the neck (the tale's "palpitating gills"), fins
+  along the forearms (Owlxea), a skirt of ragged fins at the hips (yagimudsuki, JaeHyeon Lee).
+- **Tendrils for hair** (Jason Engle, stephense, Daniel Marco, DrSGrowth, Adam Duff's cloud of them).
+- **Long clawed, webbed arms**, held wide (Owlxea, Jason Engle, stephense, keithdraws): they keep her clasp and her two sweeps.
+- **Many heads, held back.** novablast, Astanael and Blabyloo229 give her many heads on long necks, and her name asks for them.
+  She keeps them out of sight until her second phase (below).
+- **Colour.** A dark sea-green back and arms, a bone-pale belly and bust, red in the fins, the gills and the mouth (Owlxea,
+  stephense, yagimudsuki), small cold lights along the crest and the tendrils (novablast, stephense). Father Dagon is a
+  greyish-green man's shape with a blotched belly; she shares his sea and nothing of his outline.
+- **What makes her frightening.** She towers on a cage of tendrils the investigator must walk in among to strike her, the crest
+  and the wide arms spread over him; and at half her life the necks come out.
+
+### Her second phase (docs/PHASE_CHANGES.md)
+
+Read from the pictures and her name: at half her life she sinks into the flood, shudders, and four long necks that end in round
+toothed mouths tear out of her back and sides in turn, each on its own beat with ichor at its root; then she rises to her full
+height out of the water with the crest and the gills flared wide and the necks reared about her. Nothing is swapped: the necks lie
+drawn into her body until each breaks out, and they stay out and move through every clip of her second phase.
+
+### Parts
+
+Three parts generated alone with Tripo AI on the author's account (text to model; the prompts and tasks are listed under "Built",
+below), in one palette, and what joins them built in code:
+
+- **p1, the matron**: head, crest, gills, hair, torso, arms and the skirt of fins, ending under the hips.
+- **p2, a tentacle**: laid along each of the eight great tendrils (`tools/creatures/tube_dress.py`, as Wilbur Whateley's feelers).
+- **p3, a neck with a mouth**: laid along each of the four necks of her second phase.
