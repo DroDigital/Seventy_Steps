@@ -93,8 +93,8 @@ def dagon_arms(sk, mod):
     feet.step('R', 6, 19, to=(-0.12 * U, -0.08 * U), lift=0.06 * U, yaw=24)  # his right foot set out wide and back: he turns his whole bulk to gather the blow
     c.key(9, ease='in', **forth(sk, mod, b))  # (the hands before his knees first)
     c.key(17, ease='smooth', **both(crouch(rest, -25, 0.6, 0.1, 0.0, -0.05), (64, out - 1.0, 5.6), (0, out - 2.6, 3.6), 0.0))  # (round wide of his knee)
-    c.key(h0 - 14, ease='out', **both(crouch(rest, -56, 0.8, 0.16, -0.03, -0.13), (104, out - 0.9, 5.0), (40, out - 1.9, 3.2), 0.0))  # gathered at his right, both arms, his weight over the right foot
-    c.key(h0 - 6, ease='smooth', **both(crouch(rest, -66, 1.0, 0.26, -0.08, -0.22, 2.0), (114, out - 0.4, 3.4), (38, out - 1.5, 3.0), 0.0))  # and wound a little further before it goes
+    c.key(h0 - 14, ease='out', **both(crouch(rest, -56, 0.8, 0.16, -0.03, -0.13), (104, out - 0.9, 5.0), (40, out - 1.3, 3.0), 0.0))  # gathered at his right, both arms, his weight over the right foot
+    c.key(h0 - 6, ease='smooth', **both(crouch(rest, -66, 1.0, 0.26, -0.08, -0.22, 2.0), (114, out - 0.4, 3.4), (38, out - 1.0, 2.8), 0.0))  # and wound a little further before it goes
     for fr in range(h0, h1 + 1):
         go = (fr - h0) / (h1 - h0)
         sphere = hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * go  # (each hand goes round at the sphere's own pace)
@@ -102,12 +102,13 @@ def dagon_arms(sk, mod):
         le = 30 - 60 * min(1.0, (fr - h0) / (mid - h0)) if fr <= mid else sphere  # the left: on from there
         for deeper in (0.0, 0.03, 0.06, 0.09):  # (as low as brings a hand within the sphere: his second phase is carried reared, and bends further for it)
             pose = crouch(rest, -68 + 134 * go, 1.1 + 4 * deeper, 0.26 + deeper, 0.03, -0.1 + 0.2 * go)  # his weight thrown across from the right foot to the left as they go round
-            keys = both(pose, (r, out, high), (le, out, high + 0.9 * max(0.0, 1.0 - 1.6 * go)), 0.7 * max(0.0, 1.0 - 3 * go))  # (leaned after the right hand as it leaves: the sphere begins behind him)
+            pose.update(elbowL=turned((0.9, 0.05, -0.3), (-68 + 134 * go) * 0.6), elbowR=turned((-0.9, 0.05, -0.3), (-68 + 134 * go) * 0.6))  # (the elbows low as they rake: an upper arm lifted would lie against the fin at the side of his head)
+            keys = both(pose, (r, out, high), (le, out, high + 0.5 * max(0.0, 1.0 - 1.6 * go)), 0.7 * max(0.0, 1.0 - 3 * go))  # (leaned after the right hand as it leaves: the sphere begins behind him)
             if min(np.linalg.norm(point(mod, sk, keys, a) - centre(hit, fr)) for a in mod.STRIKES['dagon_arms']) < hit['radius'] - 0.08:
                 break
         c.key(fr, ease='linear', **keys)
-    c.key(h1 + 6, ease='out', **both(crouch(rest, 74, 1.0, 0.24, 0.03, 0.1), (-36, out - 0.8, 1.4), (hit['arc'][1] + 12, out - 0.5, 4.6), 0.0))  # carried on round, over his left foot
-    c.key(h1 + 16, ease='smooth', **both(crouch(rest, 22, 1.0, 0.2, 0.05, 0.04), (-10, out - 1.6, 1.6), (-44, out - 0.8, 4.4), 0.0))  # and both brought back before him
+    c.key(h1 + 6, ease='out', **both(crouch(rest, 74, 1.0, 0.24, 0.03, 0.1), (-36, out - 0.8, 1.4), (hit['arc'][1] + 12, out - 0.5, 3.9), 0.0))  # carried on round, over his left foot
+    c.key(h1 + 16, ease='smooth', **both(crouch(rest, 22, 1.0, 0.2, 0.05, 0.04), (-10, out - 1.6, 1.6), (-44, out - 0.6, 3.4), 0.0))  # and both brought back before him
     feet.step('R', h1 + 14, h1 + 27, lift=0.05 * U)
     c.mark(hit0=h0, hit1=h1, cry=h0 - 10)
     return ending(c, sk, mod, b, f, h1 + 26, feet=feet)
@@ -152,37 +153,41 @@ def dagon_wake(sk, mod):
     feet = Feet(c, b)
     rest = dict(held(b))
     c.key(0, **rest)
-    prop = np.array([0.3 * U, 0.03 * U, 1.2 * U])  # where his left hand comes down to bear him as his length goes over to it: far out before him, clear of the sweep
     out = hit['reach'] - hit['radius'] + 0.45  # the web's path: within the sphere's near side, over the flood
 
     def low(turn, ahead, side=0.0, drop=0.3, pitch=1.0):
         return dict(rest, hips=(side * U, -drop * U, ahead * U), hips_rot=(40 * pitch, turn * 0.3, -turn * 0.06), spine=(16 * pitch, turn * 0.3, -turn * 0.06),
                     chest=(16 * pitch, turn * 0.4, -turn * 0.08), neck=(-14, -turn * 0.1, 0), head=(-30, -turn * 0.1, 0), jaw=(8, 0, 0), curlL=(4,), curlR=(0,), thumbR=(0,),
-                    wristL=(-56, 0, 0), wristR=(0, 0, 0), elbowL=(0.5, 0.8, 0.2), elbowR=turned((-0.9, 0.2, -0.4), turn))  # (the right elbow kept out from the trunk as it turns)
+                    wristL=(-56, 0, 0), wristR=(0, 0, 0), elbowL=turned((1.0, 0.25, -0.1), turn), elbowR=turned((-0.9, 0.2, -0.4), turn))  # (the right elbow kept out from the trunk as it turns)
 
     wrists = {}
 
-    def swept(keys, bearing, reach, height, bear=True, lean=0.0, at=None):
+    def swept(keys, bearing, reach, height, left=None, lean=0.0):
         keys = dict(keys, **wrists)  # (the wrist turned on from where the frame before left it)
         keys = hands.faced(mod, sk, keys, 'R', **hands.raking(bearing, 0.45), anchor='webR', target=polar(bearing, reach, height), lean=lean, within=0.05)  # (the web a paddle: its palm to where it goes)
         wrists.update(wristR=keys['wristR'])
-        return hands.faced(mod, sk, keys, 'L', **hands.down('L', 0.3), anchor='palmL', target=prop if at is None else at) if bear else keys
+        if left is None:
+            return keys
+        turn, off, face = left  # the left arm is the blow's counterweight: its palm set from its own shoulder (his own lengths, turned with his trunk), and faced
+        at = biped.shoulder(mod, sk, keys, 'L') + np.asarray(turned(off, turn), float) * U
+        return hands.faced(mod, sk, keys, 'L', **face, anchor='palmL', target=at)
     feet.step('L', 4, 18, to=(0.03 * U, 0.42 * U), lift=0.09 * U, yaw=10)  # a long step out to his left: he goes down over that knee
     feet.step('R', 20, 31, to=(-0.03 * U, 0.26 * U), lift=0.025 * U)  # and the right foot dragged up after it through the flood, as his length goes forward
     back = dict(low(-40, 0.06, -0.12, 0.12, 0.5), elbowR=(-0.8, -0.1, -0.6), wristR=(-20, 0, 0))
-    back['handL'] = biped.shoulder(mod, sk, back, 'L') + np.array([0.3, -0.42, 0.3]) * U  # (the left arm let swing forward as the foot goes out)
-    c.key(h0 - 19, ease='smooth', **swept(back, 96, out - 5.0, 4.4, False))  # the right arm drawn far back, wide, as the foot goes out
+    c.key(h0 - 19, ease='smooth', **swept(back, 96, out - 5.0, 4.4, (-40, (0.3, -0.42, 0.3), hands.hung('L'))))  # the right arm drawn far back, wide, as the foot goes out; the left let swing forward against it
     going = dict(low(-46, 0.26, -0.17, 0.25, 0.9), elbowR=(-0.9, 0.3, -0.3))
-    going['handL'] = biped.shoulder(mod, sk, going, 'L') + np.array([0.22, -0.34, 0.42]) * U
-    c.key(h0 - 8, ease='smooth', **swept(going, 70, out - 2.6, 1.9, False))  # going down, the left hand reaching ahead for the flood
+    c.key(h0 - 8, ease='smooth', **swept(going, 70, out - 2.6, 1.9, (-46, (0.24, -0.32, 0.42), hands.reaching('L'))))  # going down, the left hand thrown out ahead
     lag = 8.0  # degrees the hand ends behind the water it drives (still within the sphere): its arm does not cross under his own head
+    ahead, behind = np.array([0.26, -0.3, 0.4]), np.array([0.5, -0.1, -0.32])  # the left palm from its shoulder: before him as the blow is gathered, wide and behind him as it ends
     for fr in range(h0, h1 + 1):
         go = (fr - h0) / (h1 - h0)
         lunge = 0.43 - 0.05 * (2 * go - 1) ** 2  # his whole length thrown after the hand, from his right across to his left
         bearing = hit['arc'][0] + (hit['arc'][1] + lag - hit['arc'][0]) * go
-        c.key(fr, ease='linear', **swept(low(-34 + 92 * go, lunge, -0.24 + 0.46 * go, 0.34), bearing, out + 0.5 * go, 1.2, lean=0.65, at=prop + max(0.0, 1.0 - 2.2 * go) * np.array([-0.3, 0.3, -0.15]) * U))  # swept flat over the flood, the trunk turned after it; the left hand reaching ahead and coming down as his weight comes over to it
-    c.key(h1 + 7, ease='out', **swept(dict(low(60, 0.26, 0.2), neck=(-14, 0, 0), head=(-32, 0, 0), elbowR=turned((-0.8, -0.6, 0.0), 56)), hit['arc'][1] + lag, out - 1.2, 0.5, at=[0.5 * U, 0.03 * U, 0.95 * U]))  # carried on through the flood (the arm kept low: under his head, clear of the fin at its cheek)
-    c.key(h1 + 15, ease='smooth', **swept(dict(low(16, 0.2, 0.08, 0.28), neck=(-12, 0, 0), head=(-30, 0, 0), elbowR=turned((-0.8, -0.6, 0.0), 16)), 12, out - 3.4, 1.0, at=[0.52 * U, 0.03 * U, 0.8 * U]))  # and drawn back before him through the water, the way it went
+        turn = -34 + 92 * go
+        ease = go * go * (3 - 2 * go)
+        c.key(fr, ease='linear', **swept(low(turn, lunge, -0.24 + 0.46 * go, 0.34), bearing, out + 0.5 * go, 1.2, (turn, ahead + (behind - ahead) * ease, hands.flung('L', turn)), lean=0.65))  # swept flat over the flood, the trunk turned after it; the left arm thrown back and wide against it as it goes (he bears on no hand: his length is over his left knee)
+    c.key(h1 + 7, ease='out', **swept(dict(low(60, 0.26, 0.2), neck=(-14, 0, 0), head=(-32, 0, 0), elbowR=turned((-0.8, -0.6, 0.0), 56)), hit['arc'][1] + lag, out - 1.2, 0.5, (60, (0.46, -0.22, -0.3), hands.flung('L', 60))))  # carried on through the flood (the arm kept low: under his head, clear of the fin at its cheek)
+    c.key(h1 + 15, ease='smooth', **swept(dict(low(16, 0.2, 0.08, 0.28), neck=(-12, 0, 0), head=(-30, 0, 0), elbowR=turned((-0.8, -0.6, 0.0), 16)), 12, out - 3.4, 1.0, (16, (0.46, -0.38, 0.1), hands.down('L', 0.3))))  # and drawn back before him through the water, the way it went; the left hand coming down to catch him
     feet.step('R', h1 + 5, h1 + 17, lift=0.04 * U)
     feet.step('L', f - 22, f - 6, lift=0.05 * U)
     c.mark(hit0=h0, hit1=h1, cry=h0 - 8)

@@ -4,6 +4,8 @@ mesh set on its feet, its tail drawn in, and the measures of what Tripo's biped 
 down his back, the lower jaw and the gill covers. All of it geometry of the rest pose: no clip reads this file.
 
 - **Set on its feet.** The download is centred on its whole length, tail and all; here the hips stand over the origin.
+- **The crest within his height.** Grown so his skull's top is at 10.5 m, the sail's tallest spines over his head end at 11.3: what
+  stands over `CREST` is eased down so the tips end at 11.0, his capsule's height.
 - **The tail drawn in.** As generated it lies 7.5 m behind his heels, more than twice his capsule's radius: what the hips hold behind
   `TAIL_Z` is drawn toward its root to `TAIL_KEEP` of its length (eased in over the first of it), so it sweeps the temple and not its walls.
 - **The tail's line** (`tail_line`): the middle of the tail slice by slice from its root to its tip, and `tail_joints`, six points
@@ -20,6 +22,7 @@ import tripo
 
 ID = 'father_dagon'
 GROWN = 11.3  # the tip of the sail over his head, standing as made; the skull's top is at 10.5 (the download is grown to it)
+CREST = (10.45, 0.9)  # over his skull only the sail's spines stand: from this height they are eased down (over this many metres) so their tips end at his capsule's 11 m (tests/creatureModels.test.ts: a body stands within its capsule)
 TAIL_Z = -1.7  # behind this the hips hold only the tail (the heels are at -1.1, the buttocks before it)
 TAIL_KEEP = 0.7  # of the tail's length as generated
 TAIL_EASE = 0.7  # metres over which the drawing-in begins
@@ -40,6 +43,8 @@ class Form(tripo.Body):
         dz = -float(self.at('Hip')[2])
         self.P = self.P.copy()
         self.P[:, 2] += dz
+        over = np.maximum(self.P[:, 1] - CREST[0], 0.0)
+        self.P[:, 1] = np.minimum(self.P[:, 1], CREST[0]) + CREST[1] * (1.0 - np.exp(-over / CREST[1]))  # the crest's tips brought within his height
         self.head = self.head + [0.0, 0.0, dz]
         self.tail = self.tail + [0.0, 0.0, dz]
         cols = [self.names.index(n) for n in HIPS]

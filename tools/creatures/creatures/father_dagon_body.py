@@ -62,11 +62,15 @@ def dagon_bellow(sk, mod):
     bow = about(sk, mod, bow, 0.36, 0.84, 0.6)  # the head bowed (his neck is thrown forward as he was made: a little more), the arms half round before him as about the stone
     beats = np.linspace(s0, s1, 5)  # the measured sounds: the jaw opened on each, and half shut between
     c.key(s0 - 4, ease='smooth', **dict(bow, jaw=(4, 0, 0)))
-    for i, t in enumerate(beats):  # (each sound goes through him: the breast thrown forward and swung a little, to one side and then the other, the head lifted by it)
+    for i, t in enumerate(beats):  # (each sound goes through the whole of him: thrown down and forward into it, the breast and the head swung to one side and then the other, the arm of that side thrust out with it; between two he is drawn back up and through his middle)
+        loud = 1.0 if i % 2 == 0 else 0.0
         way = (1.0, 0.0, -1.0, 0.0, 1.0)[i]
-        sound = dict(bow, jaw=(28 if i % 2 == 0 else 9, 0, 0), head=(8 - (5 if i % 2 == 0 else -2), 6 * way, 0), neck=(6 - (3 if i % 2 == 0 else 0), 3 * way, 0),
-                     chest=(8 + (4 if i % 2 == 0 else -1), 4 * way, -2 * way), hips=(0.0, -(0.05 + (0.015 if i % 2 == 0 else 0.0)) * U, -0.02 * U))
-        c.key(int(round(t)), ease='smooth', **sound)
+        sound = dict(bow, jaw=(30 if loud else 8, 0, 0), head=(11 - 9 * loud, 11 * way, 3 * way), neck=(7 - 5 * loud, 5 * way, 0), chest=(5 + 8 * loud, 9 * way, -4 * way),
+                     spine=(5 + 2 * loud, 4 * way, -2 * way), hips_rot=(7 + 3 * loud, 4 * way, 2 * way), hips=(0.035 * U * way, -(0.04 + 0.035 * loud) * U, (-0.02 + 0.03 * loud) * U),
+                     curlL=(10 - 14 * loud,), curlR=(10 - 14 * loud,))
+        left = (0.56 + 0.07 * loud * max(way, 0.0), 0.8 + 0.09 * loud * max(way, 0.0), 0.6 + 0.07 * loud)
+        right = (-0.58 - 0.07 * loud * max(-way, 0.0), 0.86 + 0.09 * loud * max(-way, 0.0), 0.58 + 0.07 * loud)
+        c.key(int(round(t)), ease='smooth', **arms(sk, mod, sound, left, right, hands.inward))
     c.key(s1 + 10, ease='smooth', **dict(bow, jaw=(6, 0, 0)))
     c.key(f, ease='smooth', **rest, **legs(b))
     for a in FEET:

@@ -129,6 +129,14 @@ def hung(s):
     return dict(palm=(-_side(s) * 0.35, -0.25, -0.9), fingers=(_side(s) * 0.1, -0.9, 0.42))
 
 
+def flung(s, yaw=0.0):
+    """Thrown out wide and behind him to balance a lunge, his trunk turned `yaw` degrees to his left: the palm down and back, the
+    claws out from him, trailing."""
+    a = radians(yaw)
+    turn = lambda v: (v[0] * cos(a) + v[2] * sin(a), v[1], -v[0] * sin(a) + v[2] * cos(a))
+    return dict(palm=turn((0.0, -0.85, -0.5)), fingers=turn((_side(s) * 0.85, -0.3, -0.42)))
+
+
 def raking(bearing, dip=0.6):
     """Raking through the flood round him to his left, at `bearing` degrees to his right of ahead: the palm to where it goes, the
     claws out from him and dipped."""
