@@ -355,7 +355,10 @@ def phase():
         for j, part in enumerate(('core', 'mid', 'crown')):
             t = (f-j*2)*.82
             ch.add(part, (tremor*2.7*sin(t), tremor*2*cos(t*1.17), tremor*2.3*sin(t*.71)))
-    c.mark(cry=34, gore_curl10_0=[34, 39], gore_curl11_0=45, gore_siphon=51, swap=61)
+    # Heard (2026-12-20): the air drawn in, each throat torn open on its own channel's start, the black blood on the first
+    # and the last gore, the lids, and the new throats whistling with the old one at the wind's height (frame 57).
+    c.mark(cry=34, gore_curl10_0=[34, 39], gore_curl11_0=45, gore_siphon=51, swap=61,
+           snd_draw=2, snd_split=30, snd_tear=38, snd_gush=[34, 51], snd_lids=50, snd_chorus=57)
     return c.layer(alive(92, 1.15, ends=92)).layer(strain).layer(_swells())
 
 

@@ -69,6 +69,13 @@ export const SAMPLE_SETS = {
   membraneSnap: set(takes('membrane_snap', 2), 0.85, [0.94, 1.04]),
   wingThump: set(takes('wing_thump', 2), 0.8, [0.94, 1.04]),
   buzzCry: set(takes('buzz_cry', 2), 0.8, [0.96, 1.03]),
+  // the Polyp Swarm's two new throats at half health: the air drawn in, each throat torn open, the black blood, the lids peeled back, the throats whistling together ("The Shadow out of Time")
+  polypDraw: set(takes('polyp_draw', 2), 0.6, [0.94, 1.04]),
+  polypSplit: set(takes('polyp_split', 2), 0.8, [0.94, 1.05]),
+  polypTear: set(takes('polyp_tear', 2), 0.85, [0.92, 1.04]),
+  polypGush: set(takes('polyp_gush', 2), 0.7, [0.92, 1.05]),
+  polypLids: set(takes('polyp_lids', 2), 0.5, [0.95, 1.05]),
+  polypChorus: set(takes('polyp_chorus', 2), 0.85, [0.96, 1.03]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

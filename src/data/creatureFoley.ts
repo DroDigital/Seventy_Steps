@@ -40,4 +40,12 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     beat: far('wingThump'),
     buzz: far('buzzCry'),
   },
+  flying_polyp: { // (rework 4, the Polyp Swarm's `phase` alone, flying_polyp_boss.s7m: it draws the air in, two throats tear open in black blood, their lids peel back, and the new throats take up the whistle; the standard Flying Polyp marks none)
+    draw: far('polypDraw'),
+    split: far('polypSplit'),
+    tear: far('polypTear'),
+    gush: far('polypGush'),
+    lids: near('polypLids'),
+    chorus: far('polypChorus'),
+  },
 };

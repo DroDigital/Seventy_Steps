@@ -3684,3 +3684,25 @@ The author: "he should completely transform into the monster that the references
   `selfhit.Body` and passes it to `selfhit.inside`. Each frame still computes which parts are hidden, poses the
   mesh and measures the depths. Callers that omit the body keep the old behaviour. The five-frame phase sheet
   was byte-for-byte identical before and after the change. The build's collision checks are unchanged.
+
+## The Polyp Swarm's change of phase heard (2026-12-20)
+
+- **Why here.** Rework 4 (PR #437) was made in another account, whose session could not confirm its ElevenLabs plan was a paid
+  one, so its takes were not used. The six sounds were made in this session on the author's Starter plan (checked with
+  `account_get_usage` first: tier starter, status active), v3 at prompt influence 0.5, two takes each, and processed as the
+  section note in public/audio/CREDITS.md says.
+- **Length is a setting, not words.** The first two tears came back at 5 s although the prompt asked 1 s: with the duration on
+  auto, a length written in a prompt is only a hint. They were made again with `duration_seconds` 1.0 and the length left out of
+  the prompt (the author, asked, 2026-12-20). From here on a sound's length is set with `duration_seconds`; the other ten Polyp
+  takes came out near the lengths asked and stay.
+- **The markers** (`snd_draw` 2, `snd_split` 30, `snd_tear` 38, `snd_gush` 34 and 51, `snd_lids` 50, `snd_chorus` 57) sit on the
+  beats the change already had: the indrawn air under the tremor, each throat on its own morph's start, the blood on the first
+  and last gore, the lids on theirs, the chorus where the wind is at its height. The old cry on 34 is kept. They belong to
+  `flying_polyp` (the owner of `flying_polyp_boss.s7m`); the standard Flying Polyp marks none.
+- **The rebuild.** The build's working files stay on the machine that built them, so the model was built again here from the same
+  Tripo export (`01a29109-848d-746c-ab89-a91b8f11800b`, through `glb_plain.mjs` and `tripo_body.py --ahead=-y`); the body read the
+  same 1,023,889 points and 1,998,148 triangles as the sheet records. It is the same Polyp, not the same bytes: the 31 clips are
+  identical number for number (the phase clip gains only the six markers), the size, the triangles, the page's figures and the
+  hurt shape's are as the sheet records; but the nearest level matches the first build only to within 0.74 cm at 99% of its
+  points (13 cm at most), the far levels to within 27 cm, and the skin's page is laid out afresh, because those stages are not
+  repeatable from run to run.

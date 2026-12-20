@@ -180,7 +180,10 @@ taking up that whistle. The tale gives no second form. The two lower mouths and 
 shut to begin with. In the 92-frame change a shudder runs up the body as it draws air in. The left and right sacs
 split on overlapping beats (30–43 and 38–55), the body buckles, and the eyes follow (48–69). Black blood marks the
 break. The wind spreads, the sacs rise and the openings stay exposed. The underlying clips change on frame 61.
-New sound effects remain pending at the author's request. The existing whistle and phase sting stay in the game.
+The change is heard (2026-12-20, made in another session on the author's paid ElevenLabs plan, and the model built again there
+from the same Tripo export to carry the markers): the air drawn in (frame 2), the first throat split (30), the second torn (38),
+black blood (34 and 51), the lids peeled back (50), and the throats whistling together at the wind's height (57). The existing
+whistle and phase sting stay in the game; the cry on frame 34 is still the old one.
 
 Twelve fine feelers follow the moving skin. Their roots turn with it, with the wave arriving later along each curl.
 They trail on the rush, flare on the blow and droop in death. Only these thin feelers are loose. The fourteen
@@ -189,7 +192,7 @@ and the five pads flex underneath. The existing death leaves its five round prin
 
 ### Build and reach (2026-12-20)
 
-- `flying_polyp_boss.s7m` weighs 5,606,398 bytes. The three levels have 14,000, 6,800 and 2,998 triangles.
+- `flying_polyp_boss.s7m` weighs 5,605,710 bytes (built again on 2026-12-20 to carry the sounds; it was 5,606,398). The three levels have 14,000, 6,800 and 2,998 triangles.
   The rig has 197 bones and ten morphs. The 1,024 px skin uses 29% of its page at 52 texels per metre
   with a worst stretch of 1.54. The 16 wind ribbons have 180 triangles and a 256 px page.
 - The 31 clips run for 2,190 frames with no animation warnings. The build found no collisions between the
