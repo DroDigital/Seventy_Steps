@@ -1,6 +1,6 @@
 """
 Colossus Beneath the Pyramids (`public/creatures/models/colossus_pyramids.s7m`, 14.000 m tall, 4.200 m radius,
-14,600 / 8,100 / 5,600 tris, 1024 px page, 65 bones <= 256 cap, `jointed` crouching Sphinx-Colossus +
+14,600 / 10,600 / 7,200 tris, 1024 px page, 65 bones <= 256 cap, `jointed` crouching Sphinx-Colossus +
 custom twin 5-headed hippo-sized monstrous forepaws with darting `SCALES` tentacles, unlit dark eyes, ZERO glow).
 """
 
@@ -19,12 +19,12 @@ ID = 'colossus_pyramids'
 PLAN = 'jointed'
 KIND = 'horror'
 HEIGHT, RADIUS = bd.HEIGHT, bd.RADIUS
-TRIS = (14600, 8100, 5600)
+TRIS = (14600, 10600, 7200)
 PAGE = 1024
 OWN_MATTER = True
 SKINS = ['base']
 WAYS = {'unwrap': 'smart66'}
-ACROSS_SEAMS = (1, 2)
+ACROSS_SEAMS = ()  # The god still fills the screen at the second level. Keep the fur and muzzle charts separate.
 CLOSED = ()  # already voxel-closed manifold (`voxel = 0.091 m`); avoid 6 mm `mesh_close` OOM on 14 m hull!
 VIEW = (18.5, (0.0, 6.8, 0.0))
 
