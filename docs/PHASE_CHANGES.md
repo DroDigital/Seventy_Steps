@@ -20,7 +20,9 @@ docs/CREATURE_MODELS.md §8; this page is how it is met and which bosses meet it
    (`render/audio/creatureFoley.ts`). The game's own phase sting and its burst of light stay under them.
 5. **Bled.** Its blood is the tale's: `gore_<bone>` markers gush and spatter that creature's blood (`data/gore.ts`) from that bone, out from
    the body and ahead (`render/models/modelMarks.ts`). Nothing bleeds that the tale gives no blood (a light, a spectre, a god outside).
-   The Gore setting governs it.
+   And it bleeds only where the change wounds it (the author, 2026-12-20: "only contain blood when it's logical. Like with the
+   whisperer or Wilbur"): a part bursting out through the flesh, a skin splitting, a throat torn open. A body that only rises, unfolds,
+   swells or sheds its covering does not bleed. The Gore setting governs it.
 6. **Held.** `tests/creatureFoley.test.ts`: every marked sound is its creature's and its files are there, every marked blood comes out of
    one of its bones, and an act's markers are heard on its own frames.
 
@@ -58,8 +60,8 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Dunwich Horror | 120 | tar | |
 | Edward Hutchinson | 120 | red | |
 | Ephraim Waite | 110 | red | |
-| Father Dagon | 140 | ichor | |
-| The Flying Polyp (`flying_polyp_boss`) | 92 | black | |
+| Father Dagon | 150 | ichor | 2026-12-20 (the rework programme): the rising of the tale: hunched over his flank, the scales split along both sides and the ichor runs; he heaves up out of the flood to his height, the sail's spines snap erect down his back, the gill covers rip open, and he gives three measured calls |
+| The Flying Polyp (`flying_polyp_boss`) | 92 | black | 2026-12-20 (rework 4): it shudders and draws the air in, two lower throats tear open one after the other in black blood, the lids above them peel back as the wind rises, and the new throats take up the whistle |
 | The Haunter of the Dark | 110 | none | |
 | Joseph Curwen | 120 | dust | |
 | Keziah Mason | 96 | red | |
@@ -80,3 +82,10 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 
 The order: the rework list first, each brought to the standard as it is reworked (Charles le Sorcier, the Whisperer, the Flying Polyp,
 Mother Hydra, Father Dagon, the Colossus); then the rest, a few at a time, each read again from its tale for what its change is.
+
+### Polyp Swarm — heard (2026-12-20)
+
+The 92-frame change opens the lower mouths one after the other in black blood. The eyes follow as the wind rises
+and stay open from then on. The tale's whistling from both sides of the passage suggested the extra throats.
+Its sounds (`CLIP_SOUNDS.flying_polyp`): the air drawn in (frame 2), the first throat split (30), the second torn (38), the
+black blood (34 and 51), the lids (50), and the throats whistling together at the wind's height (57); the old cry stays on 34.

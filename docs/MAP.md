@@ -113,6 +113,11 @@ New work adds its line here, not to CLAUDE.md.
   its points skinned by region to its own 42-bone skeleton (`_regions`: the amulet, the ears, each wing on its five bones, the legs,
   the tail, the head, the trunk), the web along its flanks given to the spine and chest, the jaw under the gape (`_jaw`);
   `the_hound.py` keeps the joints, anchors and skeleton (`the_hound_wings.py`, the hand-made wings, is gone).
+- The bare test arena (2026-12-20): `systems/game.ts` `GameOptions.bare` (the running game's `?arena`, `?spawn` and `?bestiary`: no columns, no doorway to nowhere), `world/arena.ts`, `world/arenaScene.ts`; `tests/arenaBare.test.ts`.
+- Father Dagon's rework (2026-12-20): `tools/creatures/creatures/father_dagon_form.py` (the Tripo body as read: set on its feet,
+  the crest eased within his height, the tail drawn in, the tail's line and the sail's measures), `father_dagon_life.py` (what
+  never rests, laid over every clip: the tail, the gills, the sail, the throat, the claws), `father_dagon_hands.py` (each keyed
+  hand faced as its act has it: the wrist's turns searched for a palm's and the fingers' directions).
 - Mother Hydra's rework (2026-12-20; docs/creature_models/mother_hydra.md, Rework): `tools/creatures/creatures/mother_hydra.py`
   (the module: skeleton, parts, the carried pose, `solve`), `mother_hydra_body.py` (the Tripo matron's upper body, grown to her size, her arms
   grown to reach, made one closed skin), `mother_hydra_stalks.py` (the eight tendrils she stands on and the four necks of her second phase:
@@ -403,3 +408,6 @@ New work adds its line here, not to CLAUDE.md.
   hair); his five sounds (`public/audio/sfx/blood_retch*`, `skin_wither*`, `phial_draw*`, `spine_crack*`, `serpent_hiss*`, ElevenLabs;
   `CLIP_SOUNDS.charles_le_sorcier`). His fingers: `FINGERS`, `_fingered` (weights), `_fingers` (the solver: `curl`, `fingers<side>`,
   `spread<side>`), `charles_le_sorcier_clips.fingered` (the ripple); his sleeves `sleeveL`/`sleeveR` in `CHAINS`.
+- 2026-12-20, Polyp Swarm rework. `tools/creatures/creatures/flying_polyp_boss_body.py` joins three instances of the Tripo
+  body and fits the tentacles. `flying_polyp_boss_paint.py` transfers the skin, `flying_polyp_boss.py` solves the rig and
+  `flying_polyp_boss_clips.py` carries the split into the second phase. See `docs/creature_models/flying_polyp.md`.

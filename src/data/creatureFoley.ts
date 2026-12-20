@@ -40,6 +40,23 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     beat: far('wingThump'),
     buzz: far('buzzCry'),
   },
+  flying_polyp: { // (rework 4, the Polyp Swarm's `phase` alone, flying_polyp_boss.s7m: it draws the air in, two throats tear open in black blood, their lids peel back, and the new throats take up the whistle; the standard Flying Polyp marks none)
+    draw: far('polypDraw'),
+    split: far('polypSplit'),
+    tear: far('polypTear'),
+    gush: far('polypGush'),
+    lids: near('polypLids'),
+    chorus: far('polypChorus'),
+  },
+  father_dagon: { // (the boss rework programme, his `phase`: the scales split along his flanks and the ichor comes, he heaves up out of the flood and the water falls from him, the sail's spines snap erect down his back, the gill covers rip open, and he gives the three measured sounds)
+    split: far('scaleSplit'),
+    gush: near('ichorGush'),
+    heave: far('deepHeave'),
+    cascade: far('waterCascade'),
+    spines: far('finSpines'),
+    gills: near('gillFlare'),
+    call: far('measuredCall'),
+  },
   mother_hydra: { // (her rework, her `phase`: she sinks and the hide of her back strains, four eel necks tear out of it one after another in ichor, each lashes as it comes whole, and all four hiss as she rises to her height)
     strain: near('fleshStrain'),
     tear: far('fleshTear'),

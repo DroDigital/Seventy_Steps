@@ -69,6 +69,26 @@ export const SAMPLE_SETS = {
   membraneSnap: set(takes('membrane_snap', 2), 0.85, [0.94, 1.04]),
   wingThump: set(takes('wing_thump', 2), 0.8, [0.94, 1.04]),
   buzzCry: set(takes('buzz_cry', 2), 0.8, [0.96, 1.03]),
+  // the Polyp Swarm's two new throats at half health: the air drawn in, each throat torn open, the black blood, the lids peeled back, the throats whistling together ("The Shadow out of Time")
+  polypDraw: set(takes('polyp_draw', 2), 0.6, [0.94, 1.04]),
+  polypSplit: set(takes('polyp_split', 2), 0.8, [0.94, 1.05]),
+  polypTear: set(takes('polyp_tear', 2), 0.85, [0.92, 1.04]),
+  polypGush: set(takes('polyp_gush', 2), 0.7, [0.92, 1.05]),
+  polypLids: set(takes('polyp_lids', 2), 0.5, [0.95, 1.05]),
+  polypChorus: set(takes('polyp_chorus', 2), 0.85, [0.96, 1.03]),
+  // a scaled sea-giant's change as he rises: the hide's scales splitting along the flanks, the ichor gushing, the deep surge of his heaving up out of the flood and the water falling from him, the sail's spines snapping erect, the gill covers ripped open, and one measured booming call ("Dagon") (ElevenLabs sound effects)
+  scaleSplit: set(takes('scale_split', 2), 0.85, [0.94, 1.04]),
+  ichorGush: set(takes('ichor_gush', 2), 0.7, [0.92, 1.05]),
+  deepHeave: set(takes('deep_heave', 2), 0.9, [0.95, 1.03]),
+  waterCascade: set(takes('water_cascade', 2), 0.7, [0.95, 1.04]),
+  finSpines: set(takes('fin_spines', 2), 0.85, [0.94, 1.05]),
+  gillFlare: set(takes('gill_flare', 2), 0.8, [0.94, 1.04]),
+  measuredCall: set(takes('measured_call', 2), 0.9, [0.97, 1.02]),
+  // a buried god's change as it rears out of the sand: the stone under it grinding, its feeding hooks clicking out of their mouths, its throat's bellow (played low: the takes came back bright), the sand pouring off its fur
+  sandstrain: set(takes('sandstrain', 2), 0.8, [0.94, 1.03]),
+  hookclack: set(takes('hookclack', 2), 0.6, [0.92, 1.08]),
+  pitbellow: set(takes('pitbellow', 2), 0.9, [0.8, 0.88]),
+  sandshed: set(takes('sandshed', 2), 0.7, [0.95, 1.05]),
   // Mother Hydra's necks coming out of her: the hide of her back straining over them, each tearing out through it in ichor, its lash as it comes whole, and the four hissing together as she rises (her rework, 2026-12-20; her name asks for the heads) (ElevenLabs sound effects)
   fleshStrain: set(takes('flesh_strain', 2), 0.65, [0.92, 1.03]),
   fleshTear: set(takes('flesh_tear', 2), 0.85, [0.9, 1.06]),

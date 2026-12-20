@@ -35,6 +35,9 @@ export interface HiddenPieceDef {
   bridge?: { alongX: boolean; half: number; width: number; y: number };
 }
 
+/** The arena's doorway to nowhere: left out, with its columns, of the arena a person looks at (`bare`: systems/game.ts). */
+export const ARENA_PORTAL = 'Door That Should Not Be';
+
 export const ARENA = {
   seed: 7,
   radius: 22, // walkable metres from the centre
@@ -64,7 +67,7 @@ export const ARENA = {
   tome: { x: -8.5, z: 12.5, yaw: 1.1, name: __DEMO__ ? 'Ancient Manuscripts' : 'Pnakotic Manuscripts', insight: 1 },
   hidden: [
     {
-      name: 'Door That Should Not Be', // a doorway to nowhere, for those who have read enough
+      name: ARENA_PORTAL, // a doorway to nowhere, for those who have read enough
       x: -12, z: 4, minInsight: 1, glow: 'purple',
       boxes: [[-0.9, 0, 0.22, 0.3, 0, 3], [0.9, 0, 0.22, 0.3, 0, 3], [0, 0, 1.12, 0.34, 3, 3.5]],
     },

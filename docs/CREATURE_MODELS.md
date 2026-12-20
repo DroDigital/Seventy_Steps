@@ -524,7 +524,8 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   and gore are permitted and encouraged."). A boss's `phase` clip shows its change and never swaps it: each thing that changes on its
   own morph or channel, keyed on its own eased beat, overlapping the next, none snapped; the body sells it (a strain and a shudder
   building to the break, a sag as it gives, a rise into its new shape); its own sounds marked where the motion makes them (`snd_<name>`,
-  `data/creatureFoley.ts`) and the tale's blood where the body tears (`gore_<bone>`, `render/models/modelMarks.ts`, by `data/gore.ts`).
+  `data/creatureFoley.ts`) and the tale's blood where the body tears (`gore_<bone>`, `render/models/modelMarks.ts`, by `data/gore.ts`),
+  and only there (2026-12-20, the author: "only contain blood when it's logical. Like with the whisperer or Wilbur").
   The whole standard, and which bosses meet it: `docs/PHASE_CHANGES.md`. Every boss built before it is brought to it; a new model's
   phase is not done until its change is. `tests/creatureFoley.test.ts` holds the markers.
 - **A good-looking motion is never made worse to fit the balance** (2026-12-18, the author: "if any of the new models animations

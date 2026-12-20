@@ -13,9 +13,11 @@ import { colonnadeSpots } from './arena';
 
 const STONE: Rgb = [0.92, 0.92, 0.9];
 
-export function createArenaScene(): THREE.Scene {
+/** `bare`: without its pillars and its ring of columns (systems/game.ts `GameOptions.bare`). */
+export function createArenaScene(bare = false): THREE.Scene {
   const scene = new THREE.Scene();
-  scene.add(floor(), columns(), walls(), ...elderSign());
+  scene.add(floor(), walls(), ...elderSign());
+  if (!bare) scene.add(columns());
   return scene;
 }
 

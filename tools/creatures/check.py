@@ -78,13 +78,15 @@ def main():
         w = weigh(clip)
         import scales
         sc = scales.of(mod, sk, clip, clip.frames + 1)  # (its bones' own swells: None for a creature that names none)
+        # The weld and the open rims depend on the rest mesh alone, even for a morphing skin.
+        body = selfhit.Body(sk, lod, list(mod.PARTS))
         for i, f in enumerate(frames):
             mats = sk.skin_matrices({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)}, None if sc is None else sc[f])
             rest = lod['pos'] + sum(w[f, m] * o for m, o in enumerate(lod['morphs'])) if soft else lod['pos']
             posed = sk.skin(rest, lod['bi'], lod['bw'], mats)
             nrm = mesh_ops.normals(posed, lod['tris'])
             shade = preview.lambert(nrm) * lod['ao'][:, None]
-            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f], None if sc is None else sc[f])
+            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f], None if sc is None else sc[f], body=body)
             for j, v in enumerate(views):
                 if a.look:
                     x, y, z, span = (float(n) for n in a.look.split(','))

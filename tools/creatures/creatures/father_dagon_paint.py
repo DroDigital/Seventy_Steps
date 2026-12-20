@@ -1,9 +1,11 @@
 """
-Father Dagon's page (docs/creature_models/father_dagon.md): the texture Tripo AI painted on the body it made from the tale's words (green
-scales on the "gigantic scaly arms" and down the legs, a bald, bruised, pallid head, the belly sagging and blotched), found again on the
-baked mesh and brought to his kin's colours with Mother Hydra's (tripo_paint.py: "a greyish-green", the hues swung to it and held dull),
-but for the mouth's pink inside the "shockingly wide and flabby lips". The eyes, "glassy, bulging", are painted pale over Tripo's yellow,
-with a wet light on each that keeps a little light of its own (a glassy eye catches the lantern's; invented, fitting: the sheet).
+Father Dagon's page (docs/creature_models/father_dagon.md, Rework): the texture Tripo AI painted on the body it made from the one
+design (dark scales, a pale plated belly, bone-ochre fin webs, barnacles on the shoulders, glassy white eyes), found again on the baked
+mesh and kept as his own: deepened a little toward a dark sea-olive, so the whole reads as one hide in the temple's light, but for the
+mouth's inside and the pale of the eyes, which are left as painted; the pale of the belly, the throat and the teeth is drawn to a
+sickly yellow-grey and capped (as painted it went white in the game's moonlight, as Mother Hydra's white belly does). Not his kin's shared greyish-green of 2026-12-06
+(tripo_paint.kin): Mother Hydra and he are to look nothing alike (the author, 2026-12-20). The eyes, "glassy, bulging", are Tripo's own;
+each keeps a little light of its own, as a glassy eye catches the lantern's (invented, fitting: the sheet).
 """
 
 from __future__ import annotations
@@ -12,9 +14,13 @@ import numpy as np
 
 import tripo_paint as tp
 
-GLASS = np.array([0.74, 0.74, 0.62])  # "glassy, bulging eyes": pale, a little yellow, as Tripo painted them
-PUPIL = np.array([0.08, 0.08, 0.07])
-EYE_R = 0.15  # each ball's size (m)
+OLIVE = np.array([0.40, 0.47, 0.33])  # the dark sea-olive his hide is drawn toward
+PULL = 0.4  # by this share, where the hide is neither pale nor red
+EYE_R = 0.34  # how near an eye's middle its light is looked for (m)
+SHINE = 0.4
+SICKLY = np.array([0.60, 0.57, 0.40])  # the belly's "sickly pale yellowish-grey" (the one design)
+SICK_TOP = 0.5  # the brightest the pale of him is painted
+DULL = 0.85  # how far the pale is drawn to it
 
 
 def paint(surf, kit, skin_name, mod, sk):
@@ -22,11 +28,18 @@ def paint(surf, kit, skin_name, mod, sk):
     col = np.zeros(surf.pos.shape)
     m = surf.mask
     col[m] = body.colour(surf.pos[m])
+    light = tp.luma(col)
     mouth = np.array(mod.ANCHORS['mouth'][1])
-    keep = tp.reds(col) * tp.ramp(0.7, 0.35, np.linalg.norm(surf.pos - mouth, axis=-1))
-    col = tp.kin(col, 0.75, 0.045, keep)
-    col *= (0.78 + 0.3 * surf.ao)[..., None]
-    glow = np.zeros(m.shape)
-    centres = [np.array(mod.ANCHORS[k][1]) - [0.0, 0.0, EYE_R] for k in ('eyeL', 'eyeR')]
-    col, glow = tp.eyes(col, glow, surf, centres, EYE_R, GLASS, PUPIL, look=(0.0, -0.1, 1.0), shine=0.45)
+    keep = np.maximum(tp.reds(col) * tp.ramp(1.1, 0.5, np.linalg.norm(surf.pos - mouth, axis=-1)), tp.ramp(0.5, 0.72, light))  # the mouth's inside; the pale belly, teeth and eyes
+    hide = light[..., None] * OLIVE / tp.luma(OLIVE)
+    pull = (PULL * (1.0 - keep))[..., None]
+    col = col * (1.0 - pull) + hide * pull
+    glow, eyes = np.zeros(m.shape), np.zeros(m.shape)
+    for k in ('eyeL', 'eyeR'):
+        near = tp.ramp(EYE_R, 0.5 * EYE_R, np.linalg.norm(surf.pos - np.array(mod.ANCHORS[k][1]), axis=-1))
+        glow = np.maximum(glow, SHINE * near * tp.ramp(0.5, 0.75, light))
+        eyes = np.maximum(eyes, near)
+    pale = (DULL * tp.ramp(0.42, 0.66, light) * (1.0 - eyes))[..., None]  # the belly, the throat and the teeth: a sickly yellow-grey and no brighter (as painted they went white under the moon, as Mother Hydra's belly does)
+    col = col * (1.0 - pale) + (np.minimum(light, SICK_TOP)[..., None] * SICKLY / tp.luma(SICKLY)) * pale
+    col *= (0.8 + 0.28 * surf.ao)[..., None]
     return np.clip(col, 0, 1) * m[..., None], glow * m

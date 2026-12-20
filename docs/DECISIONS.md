@@ -3669,6 +3669,120 @@ The author: "he should completely transform into the monster that the references
   00:03 UTC, after the branch's own check had found the plan paid, and `account_get_usage` read just after gave the Starter plan,
   active. They stand as made on a paid plan.
 
+## The Polyp Swarm reworked (2026-12-20)
+
+- **The boss alone.** The many eyes and mouths in the pictures belong to three Polyps sharing a skin. One Tripo
+  generation supplied all three, turned and scaled separately. The eyes never follow the investigator. In
+  *The Shadow out of Time* these creatures have no sight. See the references and build in
+  [the Flying Polyp sheet](creature_models/flying_polyp.md#rework--polyp-swarm-only).
+- **At half health** two more throats open in black blood, one after the other. The whistle heard from both
+  directions in the passage suggested the change. The new sounds remain pending at the author's request.
+  The wind, flickering visibility and timing of the blows carry over. The belly stays within reach of all five
+  weapons, so the fight data and the standard Flying Polyp stay as they were.
+- **Checking several frames of a clip.** On this rig of 197 bones, rebuilding the weld and finding the open rims
+  for every picture repeated most of the work. For a mesh clip, `tools/creatures/check.py` now builds one
+  `selfhit.Body` and passes it to `selfhit.inside`. Each frame still computes which parts are hidden, poses the
+  mesh and measures the depths. Callers that omit the body keep the old behaviour. The five-frame phase sheet
+  was byte-for-byte identical before and after the change. The build's collision checks are unchanged.
+
+## The Polyp Swarm's change of phase heard (2026-12-20)
+
+- **Why here.** Rework 4 (PR #437) was made in another account, whose session could not confirm its ElevenLabs plan was a paid
+  one, so its takes were not used. The six sounds were made in this session on the author's Starter plan (checked with
+  `account_get_usage` first: tier starter, status active), v3 at prompt influence 0.5, two takes each, and processed as the
+  section note in public/audio/CREDITS.md says.
+- **Length is a setting, not words.** The first two tears came back at 5 s although the prompt asked 1 s: with the duration on
+  auto, a length written in a prompt is only a hint. They were made again with `duration_seconds` 1.0 and the length left out of
+  the prompt (the author, asked, 2026-12-20). From here on a sound's length is set with `duration_seconds`; the other ten Polyp
+  takes came out near the lengths asked and stay.
+- **The markers** (`snd_draw` 2, `snd_split` 30, `snd_tear` 38, `snd_gush` 34 and 51, `snd_lids` 50, `snd_chorus` 57) sit on the
+  beats the change already had: the indrawn air under the tremor, each throat on its own morph's start, the blood on the first
+  and last gore, the lids on theirs, the chorus where the wind is at its height. The old cry on 34 is kept. They belong to
+  `flying_polyp` (the owner of `flying_polyp_boss.s7m`); the standard Flying Polyp marks none.
+- **The rebuild.** The build's working files stay on the machine that built them, so the model was built again here from the same
+  Tripo export (`01a29109-848d-746c-ab89-a91b8f11800b`, through `glb_plain.mjs` and `tripo_body.py --ahead=-y`); the body read the
+  same 1,023,889 points and 1,998,148 triangles as the sheet records. It is the same Polyp, not the same bytes: the 31 clips are
+  identical number for number (the phase clip gains only the six markers), the size, the triangles, the page's figures and the
+  hurt shape's are as the sheet records; but the nearest level matches the first build only to within 0.74 cm at 99% of its
+  points (13 cm at most), the far levels to within 27 cm, and the skin's page is laid out afresh, because those stages are not
+  repeatable from run to run.
+
+## Father Dagon reworked (2026-12-20, the boss rework programme; docs/creature_models/father_dagon.md, Rework)
+
+- **The references decide the body** (the author). The decision of 2026-12-06 ("a man's outline grown vast ... no fins") is set
+  aside at that word: twenty artists' pictures (two sites, none AI-made) give him a great fish's head, a sail of spines down the
+  back, fins, scales and a heavy tail, and the tale keeps him a man's outline on two legs with two eyes. A tail sets him apart from
+  Mother Hydra.
+- **One Tripo body, kept at the first generation.** Its tail came 7.5 m long behind his heels: drawn in to 0.7 of its length and
+  curled to his right, so it sweeps inside the temple. Its gill covers are at the head's sides, not across the ribs as the design
+  said, and stand as generated.
+- **Within his capsule.** Grown so his skull's top is at 10.5 m, the tallest spines over his head ended at 11.3 m; what stands over
+  10.45 m (spines only) is eased down to end at 10.99 m (`father_dagon_form.py` `CREST`). His entity has an `assembly`, not a
+  `sprite`, so a `model.over` was not the simplest way.
+- **By hand**: the jaw and five tail bones (Tripo's biped rig has neither); the tail's last three bones are a loose part
+  (`LOOSE_PARTS`, 2026-12-19). Three morphs: the sail furled or erect, the gill covers, the swell of throat and flanks.
+- **Two carriages on one body**: his first phase bowed with the sail laid back, his second reared with the sail erect and the gills
+  working. The clips both phases play are made twice (`<clip>@1`); the carriage, the hang of the arms and the tail's curl of each
+  phase are read from his own module. No shared build tool was changed.
+- **Triangles** 20,000 / 9,000 / 4,000 to 14,000 / 6,800 / 3,000 (a horror's nearest level, as the brief asks). The clips' unit 6.27
+  to 5.9 (his new skeleton's). The `phase` clip 140 to 150 frames.
+- **Re-animated at the author's word** ("the animations look extremely stiff"): his feet step in the blows and the change of phase,
+  the weight goes over the carrying foot, the shoulders roll against the hips, an arm is never the other's mirror, the tail coils,
+  lashes and rings, the claws clench and open.
+- **Hands face what they do** (the author: "Always make sure the hands face the logical direction"): every keyed hand pose names
+  its palm's and fingers' directions and the wrist is turned to them (`father_dagon_hands.py`; the search's results are kept in
+  the build folder, `hands.pkl`, so a rebuild does not repeat it).
+- **The blows step and lunge to reach.** His new arms are short for his bulk (3.9 m shoulder to wrist): the two-arm sweep's and the
+  one-arm sweep's hit spheres are beyond planted feet. The one-arm sweep's hand ends 8 degrees behind the sphere's middle (inside it)
+  so its arm does not cross under his own head, and he bears on no hand in it: a hand set down before him ended under his breast
+  as he turned, so the left arm is thrown back as a counterweight. Every strike is inside its sphere on every frame of its window.
+- **The slam's arms** reach their height three frames before the trunk and fall a little before it: falling with it in eight
+  frames, the forearm turned 65 degrees in the last frame (the game's test of a clip's steadiness allows 60).
+- **His health 1500 to 1200** (the one number changed; the rule of 2026-12-18: a good-looking motion is never made worse to fit
+  the balance, the fight is mended by its numbers). Stepping and shifting, he is found by 43% of the bot's swings (the old body:
+  50%), his part of the pair's fight ran a quarter longer and Mother Hydra's damage with it, and `tests/seaBosses.test.ts` failed
+  from 8 m and 10 m (1.37 and 1.01 lives; under 1 allowed). Over eighteen fights (starts of 8, 10 and 12 m, six seeds): the old
+  body 122 s and 0.75 lives, sixteen in band; the new at 1500 health 152 s and 0.88, twelve in band; at 1200 health 118 s and 0.69,
+  sixteen in band. The fight is noisy either way, and Mother Hydra's own rework will move it again: a proper rebalance is still owed.
+- **`tests/modelMorphs.test.ts`** names the bodies that have morphs; his is added (the test is not otherwise changed).
+- **The sounds** were made on a paid ElevenLabs plan (Starter, checked before the first generation), seven sounds of two takes,
+  two made again with a changed prompt; the takes were chosen by measurement, not by ear.
+- **Not done, for the author to decide**: whether the self-hit gate should stop counting touches of a few points (the author,
+  2026-12-20: "this should never be considered a touch"). The gate still fails a build on any point past 2.5 cm for more than six
+  frames; here every such touch was cleared by a line or two and no motion was bent to one.
+- **The test arena is bare** (the author, 2026-12-20, on a picture of this work in which the arena's purple doorway stood where
+  his legs were and a column before him: "remove the columns and portal in the test arena so something like this never happens
+  again"). The arena the running game makes (`?arena`, `?spawn`, `?bestiary`, and so every tool that photographs them) has no
+  pillars, no ring of columns and no "Door That Should Not Be": neither drawn nor in the way (`GameOptions.bare`, set by
+  `main.ts`; `createArenaWorld(bare)`, `createArenaScene(bare)`; `tests/arenaBare.test.ts`). Its low walls, the Elder Sign, the
+  tome, the dummy and the stones only a fractured mind sees stay. The simulation's tests call `createGame` without `bare` and
+  keep the arena every fight on record was measured in: taking the pillars out from under the bots would move every boss's band
+  at once, other sessions' bosses among them.
+- **His belly is not white.** As Tripo painted it, the pale of his belly and throat went white in the arena's moonlight, as Mother
+  Hydra's white belly does, and the two are to look nothing alike: his page draws the pale to a sickly yellow-grey and caps its
+  brightness (`father_dagon_paint.py` `SICKLY`, `SICK_TOP`); the eyes keep their pale and the mouth its red.
+
+## A change of phase bleeds only where it wounds (2026-12-20)
+- **The author:** "The phase change should only contain blood when it's logical. Like with the whisperer or Wilbur." Wilbur bleeds
+  ichor where the feelers burst out of his belly and the legs split the trousers; the Whisperer bleeds pale where each of the Mi-Go's
+  parts comes through. So `gore_<bone>` markers go only where the change tears the body (a part bursting out, a skin splitting, a
+  throat torn open); a body that only rises, unfolds, swells or sheds its covering does not bleed. Written into docs/PHASE_CHANGES.md
+  (5, Bled) and docs/CREATURE_MODELS.md §8, and into the Colossus's rework prompt. The blood column of PHASE_CHANGES.md's table names
+  the blood a boss would bleed, not a promise that its change bleeds.
+- **Already done:** the Polyp Swarm's throats tear open in black blood, Charles retches blood as the elixir fails, and Father Dagon's
+  scales split as the ichor runs (PR #438): each wounds the body, so each stays.
+
+## The Colossus's change of phase: its four sounds made here (2026-12-20)
+- **Why here:** the Colossus's session (another account) reaches only v2 of the sound model, so it handed over four sounds, each
+  with its name, length and prompt. They were made here on the paid Starter plan (checked first), with v3, prompt influence 0.5,
+  two takes each, the length set with `duration_seconds`, and registered under the names its markers already ask for
+  (`sandstrain`, `hookclack`, `pitbellow`, `sandshed`). Its branch plays these sets as soon as they exist and borrows the old
+  rumble, crunch, roar and dirt until then.
+- **The clack:** asked for at 0.45 s, but the setting's least is 0.5 s; made at 0.5 s and cut to 0.45 s.
+- **The bellow played low:** asked for as "a low wet bellow", both takes came back bright (5% of their energy under 250 Hz, against
+  about 60% for Father Dagon's call), though the abrupt attack is there. The prompt is the handed one, so rather than prompt again
+  the set plays them at 0.80 to 0.88 of their pitch (the lowest set before was 0.82). The author may hear it and ask for another take.
+
 ## Mother Hydra reworked: a sea matron on eight tendrils, four necks at half her life (2026-12-20, rework 4; docs/creature_models/mother_hydra.md, Rework)
 
 The author: today's Hydra reads as "a pale near-twin of Dagon: a deep-one humanoid with a fish face"; the pictures show "a sea matron
