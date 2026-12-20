@@ -76,7 +76,7 @@ def colossus_grasp():
           handL=(-0.90, HL[1] + 0.55, HL[2] + 1.55), handL_rot=(8.0, -18.0, 0.0),
           handR=(HR[0] - 1.05, HR[1] + 0.25, HR[2] - 1.50),
           paw_snapL=1.0, paw_fanL=-0.2, t_extL=1.22)
-    c.key(h1, 'smooth', hips=(0.0, -0.15, 0.35), hips_rot=(0.0, 14.0, 0.0), chest=(7.0, 12.0, -4.0), jaw=(14.0, 0.0, 0.0),
+    c.key(h1, 'smooth', hips=(0.0, -0.43, 0.35), hips_rot=(0.0, 14.0, 0.0), chest=(7.0, 12.0, -4.0), jaw=(14.0, 0.0, 0.0),
           clavL=(6.0, 4.0, 0.0), clavR=(2.0, 8.0, -4.0),
           handL=(HL[0] - 0.55, HL[1] + 0.25, HL[2] + 1.45), handL_rot=(8.0, 10.0, 0.0),
           handR=(HR[0] - 0.80, HR[1] + 0.15, HR[2] - 1.00),

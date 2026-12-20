@@ -134,21 +134,31 @@ def _lower(raw):
     """
     x, y, z = raw.P.T
     arm = (abs(x) > .245) & (y < .72)
-    tail = ((z < .09) | ((abs(x) < .062) & (z < .155) & (y > .29))) & (y < .51)
+    tail = (z < .15) & ((z < .08) | ((abs(x) < .065) & (y > .28))) & (y < .51)
     body_y = np.interp(y, [0, .13, .32, .51, .65, .82, 1], [0, .95, 2.55, 4.65, 6, 8.3, 13.86])
     body_z = np.interp(y, [0, .16, .33, .51, .65, .82, 1], [-4, -4.1, -4.4, -2.7, -.2, 2.25, 3.8])
-    pts = np.stack((x * np.interp(y, [0, .3, .65, .84, 1], [13, 11, 10, 10, 14]),
+    pts = np.stack((x * np.interp(y, [0, .3, .65, .84, 1], [13, 11, 10, 10, 19]),
                     body_y, body_z + (z - .21) * 11), axis=1)
+    # Widen the hood around the upper mouth, preserving the outline of each shoulder.
+    hood = np.clip((y - .81) / .12, 0, 1) * np.clip((.27 - abs(x)) / .13, 0, 1)
+    pts[:, 0] *= 1 + .26 * hood
+    pts[:, 2] += hood * (z - .34) * 10
     # The taper ends inside the palm. Keep the thorny elbows.
     ax = np.interp(y, [.275, .55, .72], [2.28, 2.65, 3.2])
     az = np.interp(y, [.275, .55, .72], [3.3, 1.55, .9])
-    taper = np.clip((y - .26) / .055, .08, 1)
-    pts[arm, 0] = (np.sign(x) * (ax + (abs(x) - .335) * 10 * taper))[arm]
+    taper = np.interp(y, [.18, .275, .4, .55, .72], [1, 21, 22, 14, 11])
+    center_z = np.interp(y, [.275, .4, .55, .72], [.275, .24, .18, .21])
+    center_x = np.interp(y, [.275, .4, .55, .72], [.34, .34, .32, .28])
+    pts[arm, 0] = (np.sign(x) * (ax + (abs(x) - center_x) * taper))[arm]
     pts[arm, 1] = np.interp(y[arm], [.05, .275, .55, .72], [1.12, 1.3, 4.4, 7])
-    pts[arm, 2] = (az + (z - .215) * 10 * taper)[arm]
-    pts[tail, 0] *= .46
-    pts[tail, 1] = 4.05 + y[tail] * 1.6
-    pts[tail, 2] = -3.2 + (z[tail] - .155) * 6.6
+    pts[arm, 2] = (az + (z - center_z) * taper)[arm]
+    # The tail bends sideways. Preserve its cross-section around the curved centreline.
+    tz = z[tail]
+    mid = np.interp(tz, [-.39, -.3, -.22, -.14, -.06, .02, .10, .15],
+                    [.2, .15, .15, .175, .23, .30, .39, .46])
+    pts[tail, 0] = x[tail] * 11
+    pts[tail, 1] = 4.1 + 1.8 * mid + (y[tail] - mid) * 10
+    pts[tail, 2] = -3.2 + (tz - .15) * 6.6
     raw.P = pts
     return pts
 
