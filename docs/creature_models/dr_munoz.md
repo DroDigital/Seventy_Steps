@@ -259,3 +259,59 @@ large for the body and his legs short, so he reads less "exquisitely proportione
 his sprite; the hub's grade lays pink and gold on the grey suit by the lantern, as it did on the clay body; the page uses 32% of its
 area (Tripo's charts are many and small: 660 of them).
 
+
+## Phase (2026-12-21, the boss rework programme)
+
+The tale ("Cool Air"): his cold room's pump fails, and the cold that "had been keeping him alive" goes; he holds himself together by
+"that strange and terrible will", and by the end the "dark, slimy trail" leads to the couch. The change is that failure: at half his
+health the pump dies, he clutches himself and staggers, a shudder breaks in a choked cry, he sags, and he rises by will alone into a
+dead man's laboured carriage while his flesh gives way. **Blood only where the change wounds**: his blood is dark (data/gore.ts), and
+it seeps out at the collar and the cuffs as the flesh fails, a few slow drops let fall (`seep_` markers, no gush). The sagging and the
+darkening wound nothing and do not bleed.
+
+**The beats** (`dr_munoz_pump.py` `phase`, 150 frames, built in his first stage and ending in his second's carriage to the bone; the
+left foot planted throughout, the right stepped back and drawn in again):
+
+| frames | beat |
+|---|---|
+| 1 | `snd_pump`: the pump in the next room knocks and dies |
+| 4 | struck rigid: drawn up, the head come up and turned to his left as if to listen, the hands thrown open |
+| 8-38 | each hand brought up before him (never through him), then wrapped about his chest, the right first and low on his left side, the left over it high on his right, the palms in against him, gripping harder to 30 (`dr_munoz_hands.clasped`: the palms laid on points of his chest as made, the wrists within 50 degrees) |
+| 22-34 | the stagger: the right foot stepped back 17 cm, the hips back and down, the trunk folded over his arms |
+| 22-96 | a shudder up through him, the spine, chest, neck and head each a frame after the one under it, building to the break and dying away through the sag; the clutching fingers tremble with it |
+| 36-72 | the face sags (`sag`) |
+| 52-100 | the skin of the face and hands slackens into the bone and goes dark (`slack`) |
+| 58 | the break (`cry`, `snd_cry`): the head jerked back, the chest recoiling, the jaw open on a choked cry |
+| 60-78 | he sags: the knees going (8.5 cm), the trunk folding, the head hung away from the hand at his shoulder, the right shoulder dropped |
+| 64-118 | his blood soaks through the collar and runs down the shirt's front (`collar`); `seep_neck` 70 and 88, `snd_seep` 68 |
+| 80-138 | by will he rises into the second carriage, bone by bone, each a little past its mark and settling: the hips 80-112, the spine 84-116, the chest 88-122, the neck 94-128, the head 100-138, lifted last to regard; `snd_rattle` 108 |
+| 90-104 | the right foot drawn back under him |
+| 92-134 | the blood soaks through the cuffs and runs onto the backs of the hands as they come away (`cuffs`) |
+| 96-132 | he lets go of himself a hand at a time, the wrist leading off the chest, the fingers trailing, down to hang heavy: the right 96-120 (`seep_handR` 106), the left 106-132 (`seep_handL` 120) |
+| 112 | `swap`: his second phase's clips take over under the act |
+
+**His flesh** (`dr_munoz_decay.py`, four morphs, all off in his first phase and on through his second): `slack`, the eyes sunk in
+their sockets 3.5 mm, the cheeks hollowed under the bones 4 mm, the temples and brow drawn in, the backs of the hands 2.2 mm and the
+fingers 1.4 mm thinned to the bone; `collar`, a band soaked into the collar's top under the beard and four runs down the shirt's
+front; `cuffs`, a band at each cuff's edge and three runs over the back of each hand; `sag`, the cheeks dragged 6 mm down, the lower
+lids 3 mm, the upper lids heavy, the jowls 5 mm down under the beard, the mouth's corners down. The first three darken the skin they
+move (`SHADES`: the slackened skin to 0.8 of the way to a dull dark brown at its deepest, the seeps past full at their middles, so a
+seep's middle soaks through first and its runs after as it comes in); the shader does it (`SKIN_SHADE`), no texture changes.
+
+**The second phase keeps the new body** (stage clips, `modelStages.ts`): the knees given 2 cm, the trunk bowed (the spine, chest and
+neck 5, 9 and 3 degrees more than his first) and leaning to his right over the dropped right shoulder, the head hung forward and
+tipped, the jaw let fall 3 degrees, the arms hung heavy and straight, the fingers stiffening (30 and 28 degrees closed to 22 and 24),
+and the decay: `idle@1` (the tremor heavier, a slow sway over the feet that never settles, the knees giving twice and caught, and the
+right hand drawn up to the wet collar under the beard, held out a moment and looked at, then let fall heavily in place of the
+pince-nez), `walk@1` (`labour_walk`: a slower cycle, 72 frames to 64, shorter strides, the right leg weaker and dragged, lifted
+2.8 cm to the left's 5, the hips dipping over it), `run@1`, `turn@1`, the hurts, `stagger@1`, the touch, the hand at the chest, the
+clasp and the ammonia as `@1`; the death and the thaw play only in his second phase and are built in it. What his hands do at his
+chest is carried with his bowed chest in his second stage (`dr_munoz_hands.shift`: 7 cm forward and 4 down at the breast), the
+stagger's hand to his breast, the thaw's at his lapels and the death's. The hurt shape is baked from the same clips (`swap` 112).
+
+**Sounds** (`CLIP_SOUNDS.dr_munoz`): `pump` (1, the room's pump knocking, sputtering and dying with a hiss), `cry` (58, a choked,
+strangled cry cut short), `slacken` (42, the flesh loosening, wet and quiet), `seep` (68, the fluid oozing through cloth and dripping),
+`rattle` (108, the rattle in his throat as he forces himself up). ElevenLabs v3, one take of two kept each (public/audio/CREDITS.md).
+
+**What I could not judge**: check.py's pictures draw no shading, so the darkening is seen only in the game's own pictures; the seeps
+are laid on a body of 14,000 triangles, so their runs are as fine as its vertices allow (136 at the collar, 106 at the cuffs).

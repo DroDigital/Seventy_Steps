@@ -434,7 +434,8 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   gives: a part named as cloth (`CLOTH`) may be pressed by a limb up to 4 cm (selfhit.py, `CLOTH_DEPTH`); skin on skin stays at
   2.5 cm (1.5 until 2026-12-13: the author, under a pixel in play; a model measured at 1.5 holds, its faults can only fall). A touch past either for no more than six frames (1/10 s; two until 2026-12-12) and no more than twice as deep is a note, not a fault (hitsay.py,
   `BRIEF`, `BRIEF_DEPTH`; the author, 2026-12-06: "minor self-hits, which are virtually imperceptible during gameplay, should not
-  be classified as failed checks"). The chains of one soft part (`SOFT_PARTS`: feelers, tentacles) may press each other up to 4 cm
+  be classified as failed checks"). A graze is a note however long it lasts: a pair never deeper than 1.6 times its limit (4 cm
+  skin on skin; `GRAZE_DEPTH`; the author, 2026-12-21: "a graze or brief touch should never count as a hit"). The chains of one soft part (`SOFT_PARTS`: feelers, tentacles) may press each other up to 4 cm
   (`SOFT_DEPTH`), and a `death` is measured and said but never fails (`ADVISORY`; the author, 2026-12-12); nor does a change of
   phase, a model's `phase` clip (the author, 2026-12-20: "when phase change the self-hit is not a problem"). What a creature names loose
   (`LOOSE_PARTS`: a score of thin feelers, whose passing into the body is not seen in play) is said by the build and never fails (the

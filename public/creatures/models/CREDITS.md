@@ -167,12 +167,13 @@ Universal License"; no credit is required). The author's painted frames (public/
   zero hurt capsules), `unseen` visibility shimmer, `MODEL_EYES.flying_polyp = null`, decimated to 73-bone / 101-bone skeletons with `soft`
   plasticity morphs, painted in smoked dark-violet rubber and pale suction rims, animated and hurt-baked in this repository
   (docs/creature_models/flying_polyp.md).
-- `colossus_pyramids.s7m` (Phase 14b, 2026-12-17): archaic crouching sand-and-haired Sphinx-Colossus torso and head generated with Tripo AI
-  on the author's account from its sheet's prompt (text to model, task 01a284db-5a4c-7ba3-8f98-e2fda0f11cf8; not rigged by Tripo: its skeleton
-  is this repository's); trimmed cleanly at the wrists and grafted with twin custom graduated 5-headed hippo-sized forepaws (`0.62 / 0.84 /
-  1.04 / 1.04 / 0.74` digit ratio), 60 weathered ivory fangs, and 20 twin parallel darting rigid `SCALES` tentacles, hinged sphinx `jaw`,
-  4-bone lion tail, and grounded hindlegs on a 65-bone skeleton with smooth unlit sunken eye/mouth shading and zero eye glow
-  (`MODEL_EYES.colossus_pyramids = null`), decimated, painted, animated, and hurt-baked in this repository (docs/creature_models/colossus_pyramids.md).
+- `colossus_pyramids.s7m` (2026-12-20). Three unrigged sculpts generated with Tripo AI on the author's account.
+  The crouching body (`colossus_source3`, task `01a29490-8ae5-7725-8478-084742d1f08f`, asset `01a29492-18fc-7646-9cc2-6ba27adf14a9`)
+  replaced the upright sculpt whose arms looked too thin to support it. The shaggy hand (`colossus_source2`, task
+  `01a29490-85d9-7d83-bbab-584dae8c4b5d`, asset `01a29491-fcb4-7ddc-998e-d60743a3be03`) carries five copies of the feeding
+  head (`colossus_feeder`, task `01a2944e-d9c9-7ba0-9bac-8f744d68497a`, asset `01a2944f-ff8a-72ae-8bf5-9fc8c7840aa0`).
+  Reshaped, rigged, painted, animated and baked here, including the twenty hooks and six lip feelers. See
+  docs/creature_models/colossus_pyramids.md.
 - `serpent_man.s7m` (Phase 15a, 2026-12-18): lean upright serpent-man generated with Tripo AI on the author's account from its sheet's
   prompt (text to model, task 01a28700-bff9-76b3-a53d-fd879b15985e, gen `a4`) and rigged by Tripo as a biped (task
   01a28703-11f0-7acb-bc07-214fc7ab338b); jaw, clips, blows, paint and hurt bake in this repository (docs/creature_models/serpent_man.md).

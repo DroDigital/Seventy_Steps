@@ -48,6 +48,11 @@ export const MIND_SLIP = {
 } as const;
 
 /** A soft body's own quiver (shaders/skin.ts `skinMorph`): its first morph run on by a ripple that never stops, so it is never still ("flabbily quivered"), over whatever its clip weighs. */
+/** A morph that darkens the skin it moves (a model's morph with a `shade`: render/models/modelMorphs.ts morphShades, shaders/skin.ts
+ * SKIN_SHADE): what its colour is taken toward at its fullest, a share of each channel. A dull dark brown, a dead skin going dark,
+ * never an anomaly hue. */
+export const MORPH_SHADE = { to: [0.34, 0.3, 0.27] as const };
+
 export const SOFT_QUIVER = {
   size: 0.45, // of the quiver morph at its crest (its 4 cm), laid over the clip's weight
   rate: 4.4, // radians a second: about two-thirds of a quiver a second

@@ -29,7 +29,7 @@ import numpy as np  # noqa: E402
 
 import capfit  # noqa: E402
 import capgeo  # noqa: E402
-from hitsay import BRIEF, BRIEF_DEPTH  # noqa: E402
+from hitsay import BRIEF, BRIEF_DEPTH, GRAZE_DEPTH  # noqa: E402
 from selfhit import OWN, REACH, _apart, limit  # noqa: E402
 
 TRIGGER = 0.5  # a pair is flagged past this share of its limit (calibrated: docs/DECISIONS.md, 2026-12-11)
@@ -137,8 +137,9 @@ def measure(pairs, clip, frames=None):
 
 
 def brief(key, row, cloth=()):
-    """A touch too short and shallow to be seen in play (hitsay.brief, on the capsules' depth)."""
-    return len(row[2]) <= BRIEF and row[0] <= BRIEF_DEPTH * limit(key, cloth)
+    """A touch too short and shallow to be seen in play, or a graze (hitsay.brief, on the capsules' depth)."""
+    d = limit(key, cloth)
+    return row[0] <= GRAZE_DEPTH * d or (len(row[2]) <= BRIEF and row[0] <= BRIEF_DEPTH * d)
 
 
 def deep(key, row, cloth=()):

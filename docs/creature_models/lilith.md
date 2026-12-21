@@ -150,8 +150,10 @@ pale, gaunt, leprous thing, horned, with a bat's wings. The body is kept as it w
 4. **One colour** (`lilith_paint.py` `_as_skin`): each part's own texture is read, then each channel's mean and spread is matched to
    her skin's. A quarter of the wing's own colour is kept and half of the horn's; the membrane is a little darker and the horn a little
    paler. They glow as her skin glows.
-5. **The wings are jointed** (`lilith.py`). Each has two bones: `wing`, the arm from the shoulder blade to the knuckle, and `wingtip`,
-   the fingers. The membrane along her back keeps her trunk's weights (the hips', the spine's, the chest's, never an arm's), so it follows
+5. **The wings are jointed** (`lilith.py`). Each has three bones (two until 2026-12-21, when her change of phase needed the elbow):
+   `wing`, the arm from the shoulder blade to its elbow, `wingfore`, the arm from the elbow to the knuckle, and `wingtip`, the fingers.
+   The elbow lies 37% of the way out along the arm, where the source's arm bows (`lilith_parts.ELBOW`); the arm's weights pass from
+   one to the other over 28 to 46% of its length. The membrane along her back keeps her trunk's weights (the hips', the spine's, the chest's, never an arm's), so it follows
    her spine. It passes to the wing's arm over
    0.04 to 0.16 m out, and to the fingers past the knuckle by the way each lies from it: the leading finger goes whole with the
    fingers' bone and the lowest, pointing down, stays with the arm, so the fan closes as the wing folds rather than turning whole. The horns are the head's. Neither adds a capsule, so nothing she can be hit
@@ -189,7 +191,7 @@ and tilted), `run` (low, as she scrambled ashore, the arms forward), `turn`, fou
 `stagger` (knocked up out of her crouch, the jaw open; `guardBreak` and `parried` borrow it, `evade` the run), `death` (a shriek, flung
 back, the claws clawing up at the air, and down into a deep crouch with the arms still raised and the face up: the treatment takes her
 into the black water from there), `arrive` (her scene bids it at 0.4 s: squatted low as she climbed up on the pedestal, leering, she
-titters, and rises into her crouch), `phase` (drawn up tall, the arms flung wide and the head back, a long titter), `speak` (the
+titters, and rises into her crouch), `phase` (her unveiling: below, Phase), `speak` (the
 titter: the jaw jerked open in short beats, the head bobbing), and her blows below.
 
 ## Her blows (as built)
@@ -269,3 +271,56 @@ glow reads nearly white and strong: the green is faint, most seen by the lantern
 **What I could not judge**: whether the glow is too strong for the author under the moon (0.16 over all her skin; lowering it is a
 number in `lilith_paint.py`); how the titter's jaw reads with her recorded voice; whether the strike pictures' effects, which crowd the
 quarter view, hide the claws more than the game does.
+
+## Phase (2026-12-21, the boss rework programme)
+
+The tale: "the insane titter of a naked phosphorescent thing", which climbed up "to squat leeringly on a carved golden pedestal",
+and which later "strode insolently". Her
+change is an unveiling: the wings drawn tight about her open over her in overlapping beats, and she rises out of her crouch to her full
+height, the arms flung wide and the head back, tittering. **Nothing bleeds**: she rises and unfolds, which wounds nothing
+(PHASE_CHANGES.md: blood only where the change wounds).
+
+**The beats** (`lilith_fall.py` `phase`, 150 frames, built in her first stage and ending in her second's carriage; the wings
+`lilith_wingbeat.unveil`, their frames `UNVEIL`):
+
+| frames | beat |
+|---|---|
+| 0-18 | the wings drawn shut tight against her back (`snd_rustle` 6); a shudder of the drawn-in body runs through them |
+| 4-38 | she hugs herself: the claws drawn to her breast, the wrists turned in, the fingers curled; the trunk gathers and hunches (22) |
+| 6-66 | a shudder builds up the spine, chest, neck and head to the break, and dies out through the rise |
+| 40 | the break (`cry`, `snd_titter`): the hips drop 6 cm, the hunch is deepest, the jaw opens; the titter runs from here to 112 |
+| 36-62 | the shoulders lift the wings away from her (`snd_creak` 36) |
+| 46-72 | the elbows open (`snd_unfurl` 48) |
+| 56-82 | the fingers spread |
+| 86 | the membrane snaps taut (`snd_snap`) and shivers |
+| 40-132 | she rises bone by bone, each on its own eased beat, each a little past its new carriage and settling: hips 40-92, spine 42-100, chest 46-116, neck 50-124, head 52-132; the shoulders thrown back and the breast opened (48-116) |
+| 42-62 | the arms flung wide out of the hug, the palms open to you; held, breathing, through the titter to 112 |
+| 90-118 | the wings held spread wide and high, beaten once as a display |
+| 96 | the head thrown back, tipped as she titters |
+| 100 | `swap`: the second phase's clips take over under the act |
+| 112-146 | the arms let down, the wings settle into her second phase's half-open rest |
+
+**The second phase keeps the new body** (stage clips, `modelStages.ts`): drawn up tall (the hips 3.5 cm higher, the trunk upright,
+the head up), the arms held a little out from her with the claws spread before her hips, the wings half open behind her (`OPEN`)
+rather than half folded: `idle@1`, `walk@1` (a more upright stride), `run@1`, `turn@1`, the hurts, `stagger@1`, the embrace, the
+summons and the step down into the water as `@1`; `death`, the hymn, the rite and the waters play only in her second phase and are
+built tall. The step is built in both phases because it chains into the embrace, which both phases use. The hurt shape is baked from
+the same clips (`swap` 100).
+
+**Sounds** (`CLIP_SOUNDS.lilith`): `rustle` (6, the wings drawn tight), `creak` (36, their joints flexing open), `unfurl` (48, the
+membrane opening), `snap` (86, pulled taut), `titter` (40, on the break). ElevenLabs v3, one take of two kept each
+(public/audio/CREDITS.md).
+
+**Remade from Tripo's files** (the build's cache is not kept): her body, the wing and the horn were exported again from their models
+(listed above) and brought in as before; the horn came in with `--ahead=-y` (with no flag the tool refuses an unrigged part), which
+lays its foot within 2 cm of where the horn was set before (`HORN_FROM`).
+
+**Proof** (2026-12-21; `python3 -I tools/creatures/build.py lilith --redo clips`): 35 bones (the two wing elbows added), 36 clips, 2,702
+frames, no clip warning, the self-hit pass clear (its graze and brief-touch notes said); 2,039,808 bytes. **check.py**: clean (116
+checks), 2.08 m tall in her 1.89 m capsule. **hurt_bake**: 27 capsules, 25 clips, 5,918 keys, 57,428 bytes. `npm run check`: 578 files,
+5,830 tests passed.
+
+**What I could not judge**: whether the wings' tight shut (frames 18 to 36) stands too high behind her head: drawn shut they rise above
+it like a cowl rather than lying down her back, as the fold is limited so the two membranes do not cross; and how the titter (2 s) sits
+under her recorded voice in the fight.
+

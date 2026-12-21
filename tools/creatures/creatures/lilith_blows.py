@@ -56,17 +56,19 @@ def lilith_embrace(sk, mod):
     c.key(h0 - 6, ease='smooth', **dict(wide, chest=(-12, -8, 0), hips_rot=(0, -8, 0)))  # (turned to her right, whence the right claw comes)
     c.layer(titter(6, h0 - 8, size=10.0, beats=6.0))
     prev = wide
+    short = (0.5, 0.45)[int(mod.STAGE[0])]  # (drawn up tall in her second phase, she leans further into the claw to reach it,
+    dip = (0.0, -0.05)[int(mod.STAGE[0])]  # and sinks into the lunge, the knees bent, as low as her first phase's crouch)
     for fr in range(h0, h1 + 1):  # the right claw across before her, the left waiting wide on her left, the body turned after them
         p = (fr - h0) / max(1, h1 - h0)
-        keys = dict(r, hips=(0.0, -0.06, 0.1), hips_rot=(10, -10 + 26 * p, 0), spine=(8, 0, 0), chest=(10, -10 + 30 * p, 0), neck=(-10, 6 - 14 * p, 0),
+        keys = dict(r, hips=(0.0, -0.06 + dip, 0.1), hips_rot=(10, -10 + 26 * p, 0), spine=(8, 0, 0), chest=(10, -10 + 30 * p, 0), neck=(-10, 6 - 14 * p, 0),
                     head=(-12, 6 - 16 * p, 0), jaw=(16, 0, 0), elbowL=(0.6, -0.4, -0.4), elbowR=(-0.3, -0.8, -0.4), wristR=prev['wristR'], **hooked('L', 'R'))
-        keys = place(mod, sk, keys, 'R', 'clawR', _near(hit, min(fr, h0 + 4), 0.5), lean=0.7, within=-0.12)  # (the elbow kept bent: straight, it flips)
+        keys = place(mod, sk, keys, 'R', 'clawR', _near(hit, min(fr, h0 + 4), short), lean=0.7, within=-0.12)  # (the elbow kept bent: straight, it flips)
         prev = place(mod, sk, keys, 'L', 'clawL', polar(-50.0, 1.1, 1.16), lean=0.3)
         if fr == h0:  # (half way in from the wide arms, so the arm is not flung the last of it in one frame)
-            way = (np.array([-0.86, 1.42, 0.12]) + _near(hit, h0, 0.5)) / 2
+            way = (np.array([-0.86, 1.42, 0.12]) + _near(hit, h0, short)) / 2
             c.key(h0 - 3, ease='smooth', **place(mod, sk, dict(prev, elbowR=(-0.4, -0.7, -0.5)), 'R', 'clawR', way))
         c.key(fr, ease='linear', **prev)
-    closed = dict(prev, hips=(0.0, -0.06, 0.12), hips_rot=(10, 6, 0), chest=(10, 8, 0), neck=(-12, -4, 0), head=(-14, -6, 0), jaw=(10, 0, 0),
+    closed = dict(prev, hips=(0.0, -0.06 + dip, 0.12), hips_rot=(10, 6, 0), chest=(10, 8, 0), neck=(-12, -4, 0), head=(-14, -6, 0), jaw=(10, 0, 0),
                   elbowL=(0.8, -0.2, -0.3), elbowR=(-0.8, -0.2, -0.3), **hooked('L', 'R', curl=50.0))
     closed = place(mod, sk, closed, 'L', 'clawL', [0.12, 1.24, 0.74])
     closed = place(mod, sk, closed, 'R', 'clawR', [-0.12, 1.22, 0.72])  # and both close at the throat

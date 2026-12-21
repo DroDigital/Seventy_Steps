@@ -4,7 +4,8 @@ check.py and build.py print for a clip.
 
 A pair past its limit on no more than BRIEF frames (1/10 s) and no deeper than BRIEF_DEPTH times its limit is a note, not a fault: unseen
 in play (2026-12-06, the author: "minor self-hits, which are virtually imperceptible during gameplay, should not be classified as failed
-checks"). A clip named in ADVISORY (every creature's `death`: the author, 2026-12-12; and its `phase`, the change of phase: the author,
+checks"). A graze is a note too, however long it lasts: a pair never deeper than GRAZE_DEPTH times its limit (2026-12-21, the
+author: "a graze or brief touch should never count as a hit"). A clip named in ADVISORY (every creature's `death`: the author, 2026-12-12; and its `phase`, the change of phase: the author,
 2026-12-20, "when phase change the self-hit is not a problem") is measured and said, its worst frames with it, but
 nothing in it is a fault: the record keeps it apart (`advisory`). It reads what is measured, so it changes no measure and no digest
 (tests/modelSelfHit.test.ts holds the record to it).
@@ -18,12 +19,15 @@ from selfhit import CLOTH_DEPTH, DEPTH, SOFT_DEPTH, VERSION, limit
 
 BRIEF = 6  # frames (1/10 s): a touch no longer than this, and shallow, is a note (2026-12-12; it was 2)
 BRIEF_DEPTH = 2.0
+GRAZE_DEPTH = 1.6  # times its limit: a pair never deeper than this (4 cm skin on skin), however long, only grazes (2026-12-21)
 ADVISORY = ('death', 'phase')  # clips whose self-hit pass is said, never a fault (a death: 2026-12-12; a change of phase: 2026-12-20)
 
 
 def brief(k, r, cloth=(), soft=()):
-    """Whether pair `k`'s touch past its limit (`r`: the deepest, its frame, the frames past) is too short and shallow to be seen in play."""
-    return r[2] <= BRIEF and r[0] <= BRIEF_DEPTH * limit(k, cloth, soft)
+    """Whether pair `k`'s touch past its limit (`r`: the deepest, its frame, the frames past) is too short and shallow to be seen in play,
+    or only a graze (never past GRAZE_DEPTH times its limit, however long)."""
+    d = limit(k, cloth, soft)
+    return r[0] <= GRAZE_DEPTH * d or (r[2] <= BRIEF and r[0] <= BRIEF_DEPTH * d)
 
 
 def past(pairs, cloth=(), soft=()):

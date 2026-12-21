@@ -177,8 +177,26 @@ FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's t
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
-CARRY = {'hips': (0.0, -0.025, -0.01), 'spine': (5.0, 0.0, 0.0), 'chest': (11.0, 0.0, 0.0), 'neck': (2.0, 0.0, 0.0), 'head': (-10.0, 0.0, 0.0)}
-# stooped over his cane, the head brought up again to look ahead from under the brow ("a tottering, almost helpless greybeard")
+CARRIED = (  # how each phase carries his trunk over the body as made (degrees)
+    # his first: stooped over his cane, the head brought up again to look ahead from under the brow ("a tottering, almost helpless greybeard")
+    {'hips': (0.0, -0.025, -0.01), 'spine': (5.0, 0.0, 0.0), 'chest': (11.0, 0.0, 0.0), 'neck': (2.0, 0.0, 0.0), 'head': (-10.0, 0.0, 0.0)},
+    # his second (2026-12-21): "the tall, lean, Terrible Old Man" drawn up to his height, the chin a little raised, and so he stays
+    {'hips': (0.0, 0.0, 0.0), 'spine': (-1.5, 0.0, 0.0), 'chest': (-2.5, 0.0, 0.0), 'neck': (0.5, 0.0, 0.0), 'head': (-3.0, 0.0, 0.0)},
+)
+STAGES = {'phase': (0, 1), 'death': (1, 1), 'oldman_pendulums': (1, 1), 'oldman_shipmates': (1, 1)}
+# his change, begun stooped and ended upright; and what only his second phase plays (data/entities/named.ts: the pendulums and the
+# shipmates come at half; he goes in it; the tapping, which leads into the cutlasses, is made for both): src/data/modelStages.ts. What both phases play is made twice (`<clip>@1`).
+STAGE = [0]  # the phase whose carriage `base` and `solve` read: 1 while his second phase's clips are made (terrible_old_man_clips.staged)
+
+
+class Carriage(dict):
+    """His carriage (the kit's `CARRY`: laid on every pose as it is solved) as the phase in hand has it (`STAGE`)."""
+
+    def items(self):
+        return CARRIED[int(STAGE[0])].items()
+
+
+CARRY = Carriage(CARRIED[0])
 
 _RIGS = {}
 
@@ -193,42 +211,73 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.17, -0.46, 0.1)}  # the left wrist from its shoulder: the arm down at his side, clear of the coat
-CANE_AT = (-0.3, 1.07, 0.3)  # where the cane's head is carried: before his right hip, its foot on the ground (the cane plumb)
+HUNG = ({'L': (0.17, -0.46, 0.1)}, {'L': (0.15, -0.5, 0.06)})  # the left wrist from its shoulder: the arm down at his side, clear of the
+# coat; in his second phase hanging straighter from the shoulder drawn back, the hand still
+
+
+class Hang(dict):
+    """Where the left wrist hangs from its shoulder (the kit's `HANG`), as the phase in hand has it (`STAGE`)."""
+
+    def __getitem__(self, s):
+        return HUNG[int(STAGE[0])][s]
+
+
+HANG = Hang(HUNG[0])
+CANE_ATS = ((-0.3, 1.07, 0.3), (-0.36, 1.06, 0.16))  # where the cane's head is carried: before his right hip, its foot on the ground (the
+# cane plumb, his weight on it); in his second phase out at his right side, held, not leaned on, as a captain carries his stick
+CANE_AT = CANE_ATS[0]
+CURL = ((30.0, 14.0), (22.0, 10.0))  # the left hand's fingers and thumb: half closed and shaking; then easy and still
 _BASES = {}
 
 
-def base(sk, mod=None, hang=True):
-    """The carried pose: stooped on the cane in his right hand, its foot on the ground before his right foot; the left hand half closed
-    at his side. (The right hand is placed once, the wrist turned so the cane stands plumb: biped_blow.place.)"""
+def base(sk, mod=None, hang=True, stage=None):
+    """The carried pose of a phase (`stage`, else the one being made: `STAGE`): in his first stooped on the cane in his right hand, its
+    foot on the ground before his right foot, the left hand half closed at his side; in his second upright, the cane held plumb at his
+    right side, the right hand's grip closed round its head with the knuckles forward, the left hand still. (The right hand is placed once,
+    the wrist turned so the cane stands plumb: biped_blow.place.)"""
     import sys
     from keykit import Channels
-    if id(sk) not in _BASES:
+    k = int(STAGE[0]) if stage is None else int(stage)
+    key = (id(sk), k)
+    if key not in _BASES:
         from biped_blow import place
-        b = rig(sk).rest()
-        b['elbowL'], b['elbowR'] = (0.7, 0.0, -0.7), (-0.6, -0.3, -0.6)
-        b['wristL'], b['wristR'] = (0.0, 0.0, 6.0), (0.0, 0.0, 0.0)
-        b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (30.0,), (0.0,), (14.0,), (0.0,)
-        b['footL'], b['footR'] = np.array([0.1, J['ankle'][1], -0.053]), np.array([-0.1, J['ankle'][1], -0.053])
-        b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
-        b['footL_rot'], b['footR_rot'] = (0.0, -6.0, 0.0), (0.0, 6.0, 0.0)
-        carried = Channels(b)
-        for name, v in CARRY.items():
-            carried.add(name, v)
-        b['handL'] = rig(sk).shoulder(sk, carried, 'L') + HANG['L']
-        b['handR'] = rig(sk).shoulder(sk, carried, 'R') + np.array([-0.08, -0.32, 0.28])
-        _BASES[id(sk)] = b  # (place reads the base for its wrist's start)
-        b = place(sys.modules[__name__], sk, b, 'R', 'caneHead', CANE_AT)
-        b['tip'] = np.array([CANE_AT[0] - 0.02, 0.02, CANE_AT[2] + 0.03])  # the cane's foot, where it is set down (`solve` aims the cane at it)
-        _BASES[id(sk)] = b
-    b = {k: (np.array(v) if isinstance(v, np.ndarray) else v) for k, v in _BASES[id(sk)].items()}
+        was, STAGE[0] = STAGE[0], k
+        try:
+            b = rig(sk).rest()
+            b['elbowL'], b['elbowR'] = (0.7, 0.0, -0.7), ((-0.6, -0.3, -0.6), (-0.8, -0.2, -0.45))[k]
+            b['wristL'], b['wristR'] = ((0.0, 0.0, 6.0), (0.0, 0.0, 3.0))[k], ((0.0, 0.0, 0.0), (-12.0, 0.0, -10.0))[k]  # (his second's right wrist turned so the knuckles face ahead round the cane's head)
+            b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (CURL[k][0],), (0.0,), (CURL[k][1],), (0.0,)  # (the right's fingers close on the cane as Tripo made them)
+            b['footL'], b['footR'] = np.array([0.1, J['ankle'][1], -0.053]), np.array([-0.1, J['ankle'][1], -0.053])
+            b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
+            b['footL_rot'], b['footR_rot'] = (0.0, -6.0, 0.0), (0.0, 6.0, 0.0)
+            b['stage'] = np.array([float(k)])  # (read on each frame as it is solved: `staging`)
+            carried = Channels(b)
+            for name, v in CARRY.items():
+                carried.add(name, v)
+            b['handL'] = rig(sk).shoulder(sk, carried, 'L') + HUNG[k]['L']
+            b['handR'] = rig(sk).shoulder(sk, carried, 'R') + np.array([-0.08, -0.32, 0.28])
+            _BASES[key] = b  # (place reads the base for its wrist's start)
+            at = CANE_ATS[k]
+            b = place(sys.modules[__name__], sk, b, 'R', 'caneHead', at)
+            b['tip'] = np.array([at[0] - 0.02, 0.02, at[2] + 0.03])  # the cane's foot, where it is set down (`solve` aims the cane at it)
+            _BASES[key] = b
+        finally:
+            STAGE[0] = was
+    b = {kk: (np.array(v) if isinstance(v, np.ndarray) else v) for kk, v in _BASES[key].items()}
     if hang:
-        from keykit import Channels
+        was, STAGE[0] = STAGE[0], k
         carried = Channels(dict(b))
         for name, v in CARRY.items():
             carried.add(name, v)
         b['hangL'] = np.asarray(b['handL'], float) - rig(sk).shoulder(sk, carried, 'L')
+        STAGE[0] = was
     return b
+
+
+def staging(f, ch):
+    """A clip's first layer (terrible_old_man_clips): the phase its frame is in, for whatever reads his carriage after it (his change of
+    phase keeps nought throughout and keys the second carriage's difference on each bone, each on its own beat)."""
+    STAGE[0] = int(round(float(ch.v('stage', (STAGE[0],))[0])))
 
 
 _D0 = (np.array(CANE_FOOT) - CANE_HEAD) / np.linalg.norm(np.array(CANE_FOOT) - CANE_HEAD)

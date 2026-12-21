@@ -3783,6 +3783,51 @@ The author: "he should completely transform into the monster that the references
   about 60% for Father Dagon's call), though the abrupt attack is there. The prompt is the handed one, so rather than prompt again
   the set plays them at 0.80 to 0.88 of their pitch (the lowest set before was 0.82). The author may hear it and ask for another take.
 
+## The hands and what feeds through them (2026-12-20)
+
+- In *Under the Pyramids* the witness sees a row of heads first and understands the scale of the god only
+  when it emerges. Keep the two feeding hands down at sword height and carry the larger mouth low until the
+  change of phase. The second phase lifts it for the bite and heave. Nothing tears, so the change sheds sand
+  without blood. The death and arrival lines still fit.
+- After the first turn the author found the limbs too thin, the hands too small and the yellow hood too
+  close to Hastur. Replace the upright sculpt with a crouching quadruped. Its bare head and heavy jaws project
+  beyond the shoulder mane. Put the same dirty ochre locks on the two padded wrists and their five unequal
+  heads. The new hand sculpt had surplus faces, so keep its shaggy mass and set the five hinged mouths into it.
+  The two hooks in each mouth now extend independently about their own roots. The hooks and lip feelers are loose.
+  The four existing Colossus tests and the nine blows' combat data stay as they were.
+- The other session supplied two v3 takes of each sound. Bind sandstrain, hookclack,
+  pitbellow and sandshed directly to those sets now that all eight takes are in the game.
+- In the game the second level of detail stretched the muzzle and hair across texture seams. The Colossus
+  fills the screen even there. Keep its seams at both lighter levels, with 10,600 and 7,200 triangles.
+  The nearest level remains 14,600. The right arm now reaches further out as it gathers sand to clear
+  the broader chest.
+- After the second review, keep the heavy crouch but lift the head and lengthen the forelimbs.
+  Part the ochre hair to expose blue-black flesh and sink the face behind six curling feelers.
+  The feelers can brush through one another as the jaws open. Darken the hair around each little
+  mouth, vary the height and angle of each head and dull the ivory on all twenty hooks.
+
+## The Colossus plants its weight (2026-12-21)
+
+- Give the walk and run four separate footfalls. Let the haunches shift over them. The hammer
+  accelerates into frame 66 and the body settles after the wrists have stopped. Keep the existing
+  attack windows, audio markers and phase change. The hit reactions turn away from the blow in stages.
+- At the ordinary 0.45 degree tolerance, reducing the rotations in the running clip left a hand
+  8.6 cm off the ground on its contact frame. The solver had placed it within a centimetre.
+  In tools/creatures/keykit.py a rig may now supply rot_tolerance by bone in radians. Only this
+  rig asks for 0.015 degrees along its long chains. All other rigs keep the default. Check the
+  exported contacts against the distance travelled during each stance in tests/colossusPhase.test.ts.
+- The author noticed the forelegs bending oddly. The elbow controls were positions where the solver
+  expects directions. Point them back and slightly out so the forearms reach forward to the hands.
+  Test the direction of both bends in profile at every frame of all 35 clips.
+- For the author's request for dense moving fur, grow locks on the ochre parts of each level
+  of the Colossus. Each lock takes its root, joint weights, colour and morphs from the surface.
+  One damped spring per joint follows the pose in world space. A strand shares the motion of the
+  two strongest joints and bends farther at its tip. The spring state belongs to the creature,
+  so it follows across detail changes and never passes to another creature that takes its row.
+  Render the coat in one additional draw per occupied detail level. It uses the body's light and
+  fades with it. Only the body casts a shadow and takes a blade. The triangles and combat bake
+  stay the same. The shared renderer only creates these lines for the Colossus.
+
 ## The effects rework planned, after the enemy models (2026-12-21)
 - **The author** (2026-12-20): "Following the completion of all enemy modeling, please initiate a subsequent phase dedicated to
   substantially improving/reworking the visual fidelity of attack effect visualizers and indicators for enemies and bosses, as well
@@ -4033,3 +4078,142 @@ with frills, fins and many tendrils or heads, nothing like Dagon's outline".
   not fewer: waiting on a twin that holds draws the fight out, as the review found. Not kept; reverted. Counterattacks with both
   alive are measured in the first table (the bot strikes into one twin's recovery while the other lives). No twin's damage is
   raised: the pair costs what it did. `docs/BALANCE.md` is not rewritten (the rework programme's rule: once after the list).
+## The Terrible Old Man's change of phase made whole (2026-12-21, the boss rework programme)
+- **The ask:** his `phase` drew him up into the tall, lean man and then stooped him again, because the second phase had no carriage
+  of its own. Now he lets the stoop go beat by beat and keeps the upright body through the second phase, his hands still. No blood:
+  drawing himself up wounds nothing.
+- **Carriage by stage, as Father Dagon's:** `CARRIED = (C0, C1)` with a `Carriage` that reads the stage being built, a `HUNG` pair
+  for the left hand's hang, a `CANE_ATS` pair for where the cane stands, and `base(stage=)`; a `staging` layer goes first in every
+  stage clip. The phase clip is built in stage 0 and keys C1 - C0 on each carriage bone on its own beat, so it ends in stage 1's
+  carried pose and the seam holds.
+- **The swap on 60, not near the end:** the first phase's idle plays under the act until the swap, and its hands shake; with the swap
+  at 60 the shaking (swollen at the break, then let die by the clip's `_tremor` layer) has gone by the time the second phase's still
+  hands take over.
+- **His blows in both phases:** `oldman_fog` chains into the three cutlasses (`then`), so a clip kept to one phase broke the chain's
+  seam; the fog and the cutlasses are built in both stages (`@1` too). `death`, `oldman_pendulums` and `oldman_shipmates` come only
+  in the second phase (the script) and are built upright only.
+- **His height stays 1.80 m, not the sheet's 1.9:** the body Tripo made stands 1.80 m straight. A bone's scale swells only its own
+  skin, so it cannot lengthen him, and growing the whole model at the change is not something the player does. Refitting the
+  body was not needed (the rule: only when a body is unreachable). Upright he stands 4 to 5 cm over his stoop; the sheet's line is
+  corrected.
+- **The feet in phase 2:** upright, the walk's and the run's feet fell 2.4 and 1.2 cm out of the legs' reach (the build warns); the
+  hips are carried 2.4 and 5.5 cm lower in those two clips, which reads as a long stride, not a crouch.
+- **One take kept of each sound:** the brief asks two takes and one picked. They were picked by their shape, not by ear (this
+  session cannot listen): for the creak, the take whose strain runs longer before the knock; for the crack, the take with a run of
+  nine cracks over three; the breath that swells in; the cleaner single knock; and the chuckle in separate bursts over a continuous
+  rumble. Each set has one file (`takes(name, 1)`). The author may hear them and ask for the other take.
+- **The rebuild's mesh differs a little from the one committed** (13,745 vertices at lod0 for 13,749, slight changes in the paint):
+  bpy 5.3.1 here, not the version the body was first built with. It reads the same in the pictures.
+
+## Lilith's unveiling (2026-12-21, the boss rework programme; docs/creature_models/lilith.md, Phase)
+
+- **An elbow in each wing.** The author asked for the wings to open "shoulder, then elbow, then the fingers spreading, then the membrane
+  snapping taut"; the wing had one bone from the shoulder blade to the knuckle. I added `wingfore` at the bend of the source's arm
+  (37% out, `lilith_parts.ELBOW`), its weights blended over 28 to 46%. It is kin to the chest, so the self-hit pass keeps the left and
+  right arms as far apart in the chain as they were (without it, two open membranes' insides were measured against each other at rest).
+- **Her two carriages.** Her first: the crouch as before. Her second: drawn up tall (the hips 3.5 cm higher, the trunk upright, the head
+  up), the arms held a little out, the claws spread before her hips, the wings half open behind her. I kept the step down into the
+  water in both phases: it chains into the embrace, which both phases play, and the seam test pairs each phase's clip with its own.
+- **The stage-2 embrace.** Standing taller, the claw missed the hit sphere by the limit (15 cm), so in her second phase she reaches
+  5 cm further into it and sinks 5 cm lower into the lunge (which also stops her planted feet sliding). Her reach in play is unchanged.
+- **No blood**: she rises and unfolds, and nothing tears.
+- **The sounds** were picked by their shape (two takes each): the rustle with more crackle in its middle, the creak with more body
+  (trimmed at -56 dB to keep its tail), the unfurl with four onsets (the membrane sliding; trimmed at -60 dB to keep its rise), the snap
+  with one heavy onset, the titter that rises and falls most.
+- **Remade from Tripo's files**: the build cache was gone, so the body, the wing and the horn were exported again from their models.
+  The horn came in with `--ahead=-y` (the tool refuses an unrigged part with no axis); its foot lies within 2 cm of where it was set
+  before.
+
+## A graze is not a hit (2026-12-21)
+
+The author, during Lilith's rework, while her second phase's clips were failing the self-hit gate for a forearm brushing her ribs (2.8
+to 3.1 cm on 7 frames) and I was moving her arms out to clear it: "a graze or brief touch should never count as a hit". So `hitsay.py`
+now counts a graze as a note however long it lasts: a pair never deeper than `GRAZE_DEPTH`, 1.6 times its limit (4 cm skin on skin, 6.4
+cm on cloth or between a soft part's chains). The brief touch stays as it was (no more than six frames, no more than twice the limit),
+so anything deeper than 4 cm held past a tenth of a second still fails. `capcheck.py` judges the same way. The measure and its version
+are unchanged, so every model measured before stays as it was (what was clear under the stricter rule is clear under this one), and
+`tests/modelSelfHit.test.ts` now also holds the graze to no deeper than a brief touch. I put Lilith's arms back where I had designed
+them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a different measure and is unchanged.
+
+
+## The Elder Shoggoth's eruption (2026-12-21, the boss rework programme; docs/creature_models/shoggoth.md, Phase)
+
+- **New eyes, not old ones flared.** The brief asks for eyes erupting "in waves across the crest" and kept through phase 2. Of the 24
+  eyes, six on the crest (2-5, 21, 22) now lie sunk through the first phase, and eight more were added on the crest and its back
+  (`eye24..eye31`, 125 bones of 256): fourteen erupt in the change, the front row left to right (frames 48-76), the back row right to
+  left (66-96), each pushed out past its size and settling. A sunk eye is the same 0.045 scale the death snuffs them to.
+- **Three mouths that tear.** The five old mouths only gape. The change tears open three new ones, each its own morph (`tear0..tear2`,
+  so each opens on its own beat, 62, 74 and 86), on the brow and the flanks, over a painted ring of teeth and a dark throat that are
+  painted faint (dark x0.45, the teeth half blended) so a closed one reads as a scar, not a mouth. The standard Shoggoth makes none
+  (`make_morphs(tears=())`), so its model is unchanged.
+- **Black ichor only at the tears**, out of the mass bone nearest each (`gore_<bone>`, its first and sixth frame after the tear):
+  the eruption of eyes and the rearing wound nothing (PHASE_CHANGES.md: blood only where the change wounds).
+- **Its second phase as stage clips.** Its two phases' blows are the boss script's (`entities/greater.ts`). The locomotion, the
+  hurts, the stagger, the pseudopods and the eyes play in both, so they are built twice (`@1`: the new eyes out, the torn mouths 0.6
+  open and breathing once round each loop, the pustules at a fifth). The phase, the engulfing, the crush and the maw are its first
+  phase's alone and are built once, in it; the train, the cry, the ripple and the death are its second's alone and are built once, in
+  it, under their own names (`FIRST_ONLY`, `SECOND_ONLY`). The second list was first named `LATE`, which the pods' lag frames further
+  down the file also use; caught when the build made 35 clips, not 31.
+- **Remade from Tripo's files**: the build cache was gone, so the body (the 2026-12-17 export) was fetched again and the tentacle
+  exported again from its model (both listed on the sheet). Each came in as before, with the same counts.
+
+## Ephraim Waite's exchange (2026-12-21, the boss rework programme; docs/creature_models/ephraim_waite.md, Phase)
+
+- **The exchange made visible, in the body she has.** The tale has old Ephraim's soul take Asenath's body ("old Ephraim's soul glaring
+  out of that she-devil's eyes"), so nothing new is grown: her carriage, her hands and her face become his. Her first phase keeps
+  Asenath's upright carriage; his second carries her stooped (the hips 2.5 cm lower and 1.2 cm back, the spine, chest and neck bent
+  6, 10 and 5 degrees, the head lifted 13 out of it to glare), the arms hung a little bent and before the thighs, the hands hooked (the fingers 62
+  degrees closed, the thumb 34, the wrists turned in), and his walk is an old man's (`old_walk`: a slower cycle, 68 frames to her 60, shorter
+  strides, the feet lifted 3.5 cm to her 5, a shuffle).
+- **His face as four morphs on hers** (`ephraim_waite_face.py`): the eyes narrowed to a glare (the upper lids down, the lower up), the
+  brow knit and lowered, the mouth pressed thin with its corners pulled down, and the cheeks hollowed. Each comes up on its own beat in
+  the change and stays on through his phase (`base` keys them at the stage's value). They are small (3 to 7 mm), as a face changes.
+- **No blood.** The exchange wounds nothing (PHASE_CHANGES.md: blood only where the change wounds).
+- **Stage clips.** What both phases play (idle, run, turn, the hurts, the stagger, the stare, the storm, the hold, the knock and its
+  rakes) is built in each carriage (`@1`); the walk, his coming, the phase and his speech are hers alone and built once in her first
+  stage; the death and the drawing are his second's alone and built once in it.
+- **The storm's raised hand in the stoop.** Built in his carriage, the right forearm turned 86 degrees in a frame (the gate's limit is
+  75): the hand set as high over the head as in hers was at the arm's full reach from a lower, forward shoulder, and the solver flipped
+  the elbow. In his stage the hand is raised 10 cm lower and 12 cm further forward.
+- **The temples.** Her hands were first set 10 cm out from the middle of her head, which is narrower than the head with its hair
+  (10 to 11 cm a side at the temples, measured on the mesh): they sank into its crown. They are now set on its sides (12.5 cm out), the
+  palms turned in flat against it (the wrist bent 42 degrees from the forearm, within what it can do) and the elbows before her face.
+- **Remade from Tripo's files**: the build cache was gone, so the body was exported again from its rigged model (listed on the sheet)
+  and came in as before (83,040 points, 78 bones, a 2048 px texture).
+- **The temples, and the break.** At the break her head first turned 22 degrees into her own left forearm while the other hand stayed
+  in the air where her head had been; now the head is thrown back (14 degrees) and only a little aside, and her hands are flung off it
+  on the cry before they claw down.
+- **A test for the face** (`tests/modelMorphs.test.ts`): she is added to the bodies that carry morphs, and her face is checked off in
+  every clip of her phase and on in every clip of his, so his second phase can never drop back to Asenath's face.
+
+
+## Dr Muñoz's pump fails (2026-12-21, the boss rework programme; docs/creature_models/dr_munoz.md, Phase)
+
+- **The failure, not a gesture.** His old change was the tale's one spasm ("a spasm caused him to clap his hands to his eyes"); the
+  author asked for the pump's failure itself: he clutches himself and staggers, then holds together by will while the flesh gives in
+  beats. The hands-to-eyes is gone; the clutch is his arms wrapped about his chest, each hand gripping the other side of it, the left
+  over the right so the forearms do not pass through each other, brought up before him first so they never pass through him.
+- **The darkening is a morph's.** No channel could darken a skin in a clip, so a morph may now darken what it moves, by how far it moves
+  it (`SHADES` in the creature's module; `shade` and `reach` in the file, tools/creatures/morphs.py; `morphShades`,
+  `SKIN_SHADE`, `MORPH_SHADE`). Only the first four morphs can (they ride the vertex); the colour goes toward a dull dark brown
+  (0.34, 0.3, 0.27 of itself), never an anomaly hue. Driven from data: no creature is named in render code (tests/demoLeak.test.ts).
+- **The seeping is blood, and only there.** His blood is dark (data/gore.ts) and the tale ends in his "dark, slimy trail", so the
+  failing body seeps at the collar and the cuffs; nothing else bleeds. A new marker, `seep_<bone>`, lets fall a few slow drops and a
+  small pool from that bone (render/models/modelMarks.ts `MARK_SEEP`, tested never to gush); a gush (`gore_`) would read as a wound.
+  The stains are the `collar` and `cuffs` morphs with a shade past one, so each soaks through from its middle before its runs.
+- **His second carriage.** Bowed, the knees given 2 cm, leaning to his right over the dropped shoulder, the head hung and the jaw let
+  fall; his walk laboured with the right leg weaker (`labour_walk`, 0.98 m/s to his 1.24); his idle sways and its knees give; in place
+  of the pince-nez his hand goes to the wet collar. Built as stage clips as Ephraim Waite's; the death and the thaw are his second's.
+- **His hands at his chest carried with it.** The stagger's, the thaw's and the death's hands were set at fixed points before his
+  chest; his bowed chest stands 7 cm further forward at the breast in his second stage, so those points are carried with it there
+  (`dr_munoz_hands.shift`, nothing in his first).
+- **The collar touch.** First set at the side of the neck, behind the beard: the hand sank into the beard and jaw (8 cm) with the elbow
+  out level. It is now set on the collar's front just under the beard, the palm in, the elbow down; the
+  fingers pressed 6 cm into it there (the gate failed it), so the palm is held 3 cm before the collar and the fingers opened to rest on it.
+- **The hung head.** At the sag his bowed head first fell onto the left hand gripping his right shoulder; it is hung less far and turned
+  away from it. What the gate still finds in the phase (the gripping fingers pressed into the sleeve, the chin on that wrist) is the
+  clutch itself and is advisory (the author: a change of phase's self-hits are not a problem).
+- **Remade from Tripo's files**: the build cache was gone, so the body was exported again from its rigged model (listed on the sheet)
+  and came in as before (84,420 points, 78 bones, a 2048 px texture).
+- **A test for the flesh** (`tests/modelMorphs.test.ts`): his four morphs off in every clip of his first phase and on in every clip of
+  his second, each coming full on its own frame in the change; the slack and the seeps darken, the sag does not.

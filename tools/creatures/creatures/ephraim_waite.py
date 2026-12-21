@@ -21,6 +21,7 @@ import numpy as np
 import biped
 import drape
 import tripo
+from ephraim_waite_face import MORPHS  # noqa: F401  (old Ephraim's face, let in as he takes her: his change of phase)
 
 ID = 'ephraim_waite'
 PLAN = 'jointed'
@@ -212,7 +213,27 @@ FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's t
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
-CARRY = {'hips': (0.0, -0.01, 0.0), 'chest': (-2.0, 0.0, 0.0), 'head': (-3.0, 0.0, 0.0)}  # upright, the chin a little raised: "an intense will"
+CARRIED = (  # how each phase carries her trunk over the body as made (degrees; the hips in metres)
+    # his first: Asenath's own carriage, upright, the chin a little raised: "an intense will"
+    {'hips': (0.0, -0.01, 0.0), 'spine': (0.0, 0.0, 0.0), 'chest': (-2.0, 0.0, 0.0), 'neck': (0.0, 0.0, 0.0), 'head': (-3.0, 0.0, 0.0)},
+    # his second (2026-12-21): old Ephraim's in her, an old man's stoop, the knees a little bent, the head thrust up out of it to glare
+    {'hips': (0.0, -0.035, -0.012), 'spine': (6.0, 0.0, 0.0), 'chest': (10.0, 0.0, 0.0), 'neck': (5.0, 0.0, 0.0), 'head': (-13.0, 0.0, 0.0)},
+)
+STAGES = {'phase': (0, 1), 'arrive': (0, 0), 'death': (1, 1), 'ephraim_drawn': (1, 1), 'ephraim_drawn_out': (1, 1)}
+# his change, begun as hers and ended as his; his coming, in his first; and what only his second plays (data/entities/named.ts: the drawing
+# comes at half; he goes in it): src/data/modelStages.ts. What both phases play is made twice (`<clip>@1`).
+STAGE = [0]  # the phase whose carriage `base` and `solve` read: 1 while his second phase's clips are made (ephraim_waite_clips.staged)
+FACE = tuple(MORPHS)  # his face's morphs: none of it in his first phase, all of it in his second
+
+
+class Carriage(dict):
+    """Her carriage (the kit's `CARRY`: laid on every pose as it is solved) as the phase in hand has it (`STAGE`)."""
+
+    def items(self):
+        return CARRIED[int(STAGE[0])].items()
+
+
+CARRY = Carriage(CARRIED[0])
 
 _RIGS = {}
 
@@ -227,27 +248,57 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.2, -0.44, 0.07), 'R': (-0.2, -0.44, 0.07)}  # each wrist from its shoulder: the arms down at her sides, clear of the coat
+HUNG = ({'L': (0.2, -0.44, 0.07), 'R': (-0.2, -0.44, 0.07)},  # each wrist from its shoulder: the arms down at her sides, clear of the coat;
+        {'L': (0.18, -0.41, 0.11), 'R': (-0.18, -0.41, 0.11)})  # in his second phase a little bent and before the thighs, as an old man's hang
+HANDS = (((0.0, 0.0, 6.0), 34.0, 16.0), ((-10.0, 0.0, 10.0), 62.0, 34.0))  # each phase's wrist (the left's), fingers and thumb: half closed;
+# then his: the wrists turned in and the fingers hooked into an old man's grip, the thumbs over them
 
 
-def base(sk, mod=None, hang=True):
-    """The carried pose: upright and still, the feet a little apart under the coat, the hands half closed at her sides."""
+class Hang(dict):
+    """Where each wrist hangs from its shoulder (the kit's `HANG`), as the phase in hand has it (`STAGE`)."""
+
+    def __getitem__(self, s):
+        return HUNG[int(STAGE[0])][s]
+
+
+HANG = Hang(HUNG[0])
+
+
+def base(sk, mod=None, hang=True, stage=None):
+    """The carried pose of a phase (`stage`, else the one being made: `STAGE`): in his first Asenath's, upright and still, the feet a
+    little apart under the coat, the hands half closed at her sides; in his second his, stooped, the hands hooked, his face come up in
+    hers (`FACE`)."""
     from keykit import Channels
-    b = rig(sk).rest()
-    b['elbowL'], b['elbowR'] = (0.7, 0.0, -0.7), (-0.7, 0.0, -0.7)
-    b['wristL'], b['wristR'] = (0.0, 0.0, 6.0), (0.0, 0.0, -6.0)
-    b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (34.0,), (34.0,), (16.0,), (16.0,)
-    b['footL'], b['footR'] = np.array([0.075, J['ankle'][1], -0.028]), np.array([-0.075, J['ankle'][1], -0.028])
-    b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
-    b['footL_rot'], b['footR_rot'] = (0.0, -5.0, 0.0), (0.0, 5.0, 0.0)
-    carried = Channels(b)
-    for name, v in CARRY.items():
-        carried.add(name, v)
-    for s in 'LR':
-        b['hand' + s] = rig(sk).shoulder(sk, carried, s) + HANG[s]
-        if hang:
-            b['hang' + s] = np.array(HANG[s])
+    k = int(STAGE[0]) if stage is None else int(stage)
+    was, STAGE[0] = STAGE[0], k
+    try:
+        b = rig(sk).rest()
+        wrist, curl, thumb = HANDS[k]
+        b['elbowL'], b['elbowR'] = (0.7, 0.0, -0.7), (-0.7, 0.0, -0.7)
+        b['wristL'], b['wristR'] = wrist, (wrist[0], -wrist[1], -wrist[2])
+        b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (curl,), (curl,), (thumb,), (thumb,)
+        b['footL'], b['footR'] = np.array([0.075, J['ankle'][1], -0.028]), np.array([-0.075, J['ankle'][1], -0.028])
+        b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
+        b['footL_rot'], b['footR_rot'] = (0.0, -5.0, 0.0), (0.0, 5.0, 0.0)
+        for name in FACE:
+            b['morph_' + name] = np.array([float(k)])
+        b['stage'] = np.array([float(k)])  # (read on each frame as it is solved: `staging`)
+        carried = Channels(b)
+        for name, v in CARRY.items():
+            carried.add(name, v)
+        for s in 'LR':
+            b['hand' + s] = rig(sk).shoulder(sk, carried, s) + HUNG[k][s]
+            if hang:
+                b['hang' + s] = np.array(HUNG[k][s])
+    finally:
+        STAGE[0] = was
     return b
+
+
+def staging(f, ch):
+    """A clip's first layer (ephraim_waite_clips.staged): the phase its frame is in, for whatever reads her carriage after it (his change
+    of phase keeps nought throughout and keys the second carriage's difference on each bone, each on its own beat)."""
+    STAGE[0] = int(round(float(ch.v('stage', (STAGE[0],))[0])))
 
 
 def solve(sk, ch):

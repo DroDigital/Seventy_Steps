@@ -57,24 +57,24 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Colossus of the Pyramids | 96 | dark | |
 | The Colour out of Space | 96 | none | |
 | The thing in Curwen's pit | 120 | dark | |
-| Dr Muñoz | 96 | dark | |
+| Dr Muñoz | 150 | dark | 2026-12-21: the pump fails: he clutches himself and staggers back, a shudder breaks in a choked cry, he sags, and rises by will into a bowed, laboured carriage as his face sags, his skin slackens and darkens, and his dark blood seeps at the collar and cuffs |
 | The Dunwich Horror | 120 | tar | |
 | Edward Hutchinson | 120 | red | |
-| Ephraim Waite | 110 | red | |
+| Ephraim Waite | 110 | red | 2026-12-21 (the rework programme): the exchange made visible: Asenath is struck rigid with a gasp, clutches her temples as a shudder builds up her spine, and on the break flings her hands off her head with a cry that roughens into his; then old Ephraim settles into her bone by bone, stooping from the hips up to the head thrust out to glare, his face (glare, knit brow, set mouth, hollow cheeks) coming up in hers and her hands hooking into his grip. He keeps the stoop, the hooked hands, his face and an old man's walk through his second phase. No blood |
 | Father Dagon | 150 | ichor | 2026-12-20 (the rework programme): the rising of the tale: hunched over his flank, the scales split along both sides and the ichor runs; he heaves up out of the flood to his height, the sail's spines snap erect down his back, the gill covers rip open, and he gives three measured calls |
 | The Flying Polyp (`flying_polyp_boss`) | 92 | black | 2026-12-20 (rework 4): it shudders and draws the air in, two lower throats tear open one after the other in black blood, the lids above them peel back as the wind rises, and the new throats take up the whistle |
 | The Haunter of the Dark | 110 | none | |
 | Joseph Curwen | 120 | dust | |
 | Keziah Mason | 96 | red | |
-| Lilith | 120 | dark | |
+| Lilith | 120 | dark | 2026-12-21 (the rework programme): her unveiling: she hugs herself with the wings drawn shut tight behind her; on the break the wings open over her in overlapping beats (the shoulders, the elbows, the fingers spreading, the membrane snapped taut) as she rises bone by bone to her full height, the arms flung wide and the head thrown back, tittering; her second phase keeps the tall, open carriage. No blood: nothing tears |
 | The Martin's Beach horror | 120 | ichor | |
 | Medusa | 120 | dark | |
 | Mother Hydra | 150 | ichor | 2026-12-20 (rework): she hunches and clutches herself, shuddering harder and harder, her back straining (a wet stretching of hide); four eel-headed necks tear out of her back and flanks one after another, each on its own beat with a tearing and ichor at its root, each throwing her from it and lashing up once it is whole; then she rises taller with the arms flung wide and the crest and the gills stood out, and the necks hiss together under her own cry. Nothing is swapped: the necks lie drawn into her body until each breaks out, and stay out through every clip of her second phase |
 | Nug | 130 | black | 2026-12-21 (Phase 15d): a convulsion runs up the mass from the hips to the crown, the folds and the back's knots clenching after it, the side folds splitting in black blood; the maw folds almost shut over the ridge, the throat crushed small, while the feelers and eye stalks draw in; it holds drawn in, shuddering, and lets itself out only part of the way (`snd_clench`, `snd_out`) |
-| The Shoggoth (`shoggoth_boss`) | 90 | black | |
+| The Shoggoth (`shoggoth_boss`) | 90 | black | 2026-12-21 (the rework programme): the mass gathers into itself and sags, shuddering from the core up to the crests; on the break it pipes "Tekeli-li!" and rears, its pods flung out; fourteen new eyes erupt across its crest in two waves; three new mouths tear open one after another, each spurting black ichor; and it settles, keeping its new eyes and open mouths through the second phase. Blood only at the tears |
 | The Shunned House entity | 96 | pale | |
 | Simon Orne | 120 | red | |
-| The Terrible Old Man | 120 | red | |
+| The Terrible Old Man | 120 | red | 2026-12-21 (the rework programme): he bears down on the cane as a shudder climbs his back, the stoop cracks and lets go bone by bone (spine, hips, chest, neck, head), the hands stop shaking, the left closes into a fist at his side, the cane's grip turns and is set down hard, and he stands upright at his full height through the second phase, chuckling |
 | The Hound | 96 | dark | |
 | The Outsider | 84 | dark | |
 | The Unnamable | 96 | black | |
@@ -92,3 +92,10 @@ The 92-frame change opens the lower mouths one after the other in black blood. T
 and stay open from then on. The tale's whistling from both sides of the passage suggested the extra throats.
 Its sounds (`CLIP_SOUNDS.flying_polyp`): the air drawn in (frame 2), the first throat split (30), the second torn (38), the
 black blood (34 and 51), the lids (50), and the throats whistling together at the wind's height (57); the old cry stays on 34.
+
+### The Colossus Beneath the Pyramids
+
+Across 96 frames the feeding hands catch the ground in succession. The lowered head trembles, then the god
+rears and the much larger jaws open. The left paw rises as the sand falls away. The lifted head, open jaw
+and longer reach of the feelers carry into the second phase. The hide stays whole, so there is no blood.
+The strain starts at 4, the hooks click at 24, 35 and 46, the throat calls at 42 and sand falls at 53.

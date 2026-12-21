@@ -124,8 +124,20 @@ _RAW_EYE_SPOTS = np.array([
     (-0.35, 4.65, -1.32, 1.30),
     (0.38, 4.72, -1.28, 0.62),
     (-0.08, 2.65, -1.98, 0.90),
+    # (2026-12-21, its change of phase) eight more over the crest, sunk under the skin through its first phase, erupting in waves at
+    # the change and kept open in its second (`NEW_EYES`)
+    (-1.40, 4.85, 0.30, 0.85),
+    (1.00, 5.25, 0.25, 0.75),
+    (-0.55, 5.35, -0.20, 0.65),
+    (0.60, 5.32, -0.15, 0.90),
+    (-1.30, 4.70, -0.85, 0.70),
+    (1.32, 4.66, -0.80, 0.80),
+    (0.00, 5.45, -0.35, 1.10),
+    (-1.40, 4.20, -0.60, 0.60),
 ], float)
 EYE_RADIUS = 0.21
+# The eyes that erupt across the crest at its change of phase (none open before it): the crest's own six and the eight above
+NEW_EYES = (2, 3, 4, 5, 21, 22) + tuple(range(24, 32))
 # Where the mass forms its mouths ("temporary mouths", the tale), clear of the eyes, the pods' roots and the great maw: a place on the
 # mound (snapped to it) and the mouth's radius; shut, each is a puckered scar (shoggoth_boss_paint.py), open a hole with its lips out
 MOUTHS = (
@@ -134,6 +146,13 @@ MOUTHS = (
     (1.35, 1.05, 2.20, 0.34),
     (-2.30, 2.75, 0.80, 0.38),
     (2.25, 4.20, -0.80, 0.40),
+)
+# (2026-12-21) Three more mouths that tear open at its change of phase, high on its front and crest, and stay open through its second:
+# each its own morph (`tear0`..`tear2`), a place on the mound and its radius, as `MOUTHS`
+TEARS = (
+    (-1.05, 4.55, 1.30, 0.40),
+    (1.55, 3.30, 1.45, 0.38),
+    (1.95, 4.95, 0.15, 0.36),
 )
 
 _CACHE = {}
@@ -186,6 +205,22 @@ def mouth_specs():
             out.append({'surface': P[k].copy(), 'normal': N[k] / max(float(np.linalg.norm(N[k])), 1e-6), 'rad': float(r)})
         _CACHE['mouths'] = out
     return _CACHE['mouths']
+
+
+def tear_specs():
+    """The three mouths that tear open at its change (`TEARS`): each snapped to the mound, its normal, its radius and the mass bone
+    nearest it, whence its black blood runs (`gore_<bone>`)."""
+    if 'tears' not in _CACHE:
+        P, _, N, _, _ = closed()
+        names = list(CORE_BONES)
+        heads = np.array([(np.asarray(CORE_BONES[k][1], float) + np.asarray(CORE_BONES[k][2], float)) / 2 for k in names])  # (each bone's middle)
+        out = []
+        for x, y, z, r in TEARS:
+            k = int(np.argmin(np.linalg.norm(P - np.array([x, y, z]), axis=1)))
+            bone = names[int(np.argmin(np.linalg.norm(heads - P[k], axis=1)))]
+            out.append({'surface': P[k].copy(), 'normal': N[k] / max(float(np.linalg.norm(N[k])), 1e-6), 'rad': float(r), 'bone': bone})
+        _CACHE['tears'] = out
+    return _CACHE['tears']
 
 
 POD_SPECS = pod_specs()

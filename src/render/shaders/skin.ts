@@ -30,7 +30,7 @@
  * joint before it is turned (2026-12-12; a bone was a turn and a place, its size the body's).
  */
 
-import { MIND_SLIP, SOFT_QUIVER } from '../../data/creatureFx';
+import { MIND_SLIP, MORPH_SHADE, SOFT_QUIVER } from '../../data/creatureFx';
 import { WAVER_GLSL } from './bodyMatter';
 import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 
@@ -162,6 +162,10 @@ uniform float uSkinDual;
 uniform vec4 uJoint[${SKIN_PARTS.most}]; // each part's joint in the rest pose, and the bone that carries it
 uniform float uMind; // 0..1: a failing mind's hold on what it sees of the creatures (render/fx.ts: mind)
 uniform vec3 uBreath; // the parts whose colour changes as it breathes, as bits by part: the tinged, the ringed; and its breaths a second (data/creatureFx.ts BREATH)
+#ifdef COLOSSUS_FUR
+uniform highp sampler2D uFurMotion;
+attribute vec3 aLock; // length, share along the strand, lean
+#endif
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 attribute float aPart;
@@ -173,6 +177,10 @@ varying float vCut; // 1 at a joint something was cut away at, 0 on the skin abo
 varying float vSea; // the sea's surface it wades in, world y (far below: none)
 flat varying float vRow;
 varying vec2 vBreath; // how far this is of a part tinged, of a part ringed, as it breathes (BREATH)
+#ifdef SKIN_SHADE
+uniform vec4 uMorphShade; // how far each of its first four morphs darkens the skin, a metre of its offset (render/models/modelMorphs.ts morphShades)
+varying float vShade; // how far this vertex is darkened by its morphs
+#endif
 float bodyLit; // the instance's own light, where a material has uEmissive
 #define uEmissive bodyLit
 
@@ -196,6 +204,28 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vec4 place = texelFetch(uBones, ivec2(3, row), 0);
   bodyLit = vBody.x;
   skinBlend(skinMorph(p, row, own.z, uTime), n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
+#ifdef SKIN_SHADE
+  { // a morph that darkens what it moves, by how far it moves it: a skin going dark as it slackens
+    vec4 w = texelFetch(uBones, ivec2(${SKIN_MORPH.at}, row), 0);
+    vShade = clamp(w.x * length(aMorph0) * uMorphShade.x + w.y * length(aMorph1) * uMorphShade.y + w.z * length(aMorph2) * uMorphShade.z + w.w * length(aMorph3) * uMorphShade.w, 0.0, 1.0);
+  }
+#endif
+#ifdef COLOSSUS_FUR
+  float along = aLock.y;
+  vec3 lag = texelFetch(uFurMotion, ivec2(int(aSkinIndex.x), row), 0).xyz;
+  if (aSkinWeight.y > 0.) lag = mix(lag, texelFetch(uFurMotion, ivec2(int(aSkinIndex.y), row), 0).xyz,
+                                    aSkinWeight.y / (aSkinWeight.x + aSkinWeight.y));
+  vec3 back = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER}, row), 0), vec3(0., 0., -1.));
+  vec3 down = vec3(0., -1., 0.);
+  vec3 side = cross(wn, down);
+  vec3 bend = down * (0.50 + along * 0.75) + lag * along * 1.65 + side * aLock.z;
+  bend += back * smoothstep(0.35, 0.98, wn.y) * along;
+  // Tangential drag lets the lock trail over the hide, never turn through it.
+  bend -= wn * dot(bend, wn);
+  vec3 lockDir = normalize(wn * (1.0 - 0.48 * along) + bend);
+  float furScale = texelFetch(uBones, ivec2(${SKIN_HEADER} + 1, row), 0).w;
+  wp += furScale * (lockDir * (aLock.x * along) - wn * .025);
+#endif
   vRest = p; vRow = aRow; vCut = 0.0;
   float partBit = exp2(floor(aPart + 0.5));
   vBreath = vec2(mod(floor(uBreath.x / partBit), 2.0), mod(floor(uBreath.y / partBit), 2.0));
@@ -233,6 +263,9 @@ varying float vCut;
 varying float vSea; // the sea's surface it wades in (far below: none)
 flat varying float vRow;
 varying vec2 vBreath; // how far this is of a part whose colour changes as it breathes: tinged, ringed (data/creatureFx.ts BREATH)
+#ifdef SKIN_SHADE
+varying float vShade; // how far its morphs have darkened it (SKIN_VERT)
+#endif
 uniform highp sampler2D uBones;
 uniform vec3 uBreath; // (its .z: breaths a second)
 uniform vec3 uGore; // what it bleeds (data/gore.ts)
@@ -266,6 +299,9 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
     float shown = smoothstep(uSpriteReveal.x, uSpriteReveal.y, lanternLuma);
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
     float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);
+#ifdef SKIN_SHADE
+    col = mix(col, col * vec3(${MORPH_SHADE.to.map(glf).join(', ')}), vShade); // darkened where its morphs have moved it (never an anomaly hue: a dull dark brown)
+#endif
 #ifndef CREATURE_FORM
     for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // what has struck it stays where it struck (render/models/modelGore.ts); a form's texels hold the gap a blade parted instead (shaders/formRibbon.ts)
       vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, woundRow), 0);
