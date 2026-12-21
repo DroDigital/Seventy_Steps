@@ -33,7 +33,7 @@ tread of many cruel boot-heels"; heard, "certain especially inhuman cries".
 
 **Size and capsule** (`data/bodies.ts`, unchanged): humanoid at a sprite scale of 1.8: 1.62 m tall, 0.32 m in radius. Stooped, he
 stands about 1.75 m, a little over the capsule as the Hound stands over its own (`model.over`); straightened in the second phase about
-1.9 m. No reach moves.
+1.9 m (as built, 1.80 m: the body's full height; "What I could not judge"). No reach moves.
 
 **Body plan**: jointed, on the biped kit, with a cane held in the right hand as a part of its own.
 
@@ -125,7 +125,7 @@ it), `turn`, four hurts, `speak` (the jaw working in the
 beard), `stagger` (rocked back onto the cane, the head coming back at once to what struck him), `death` (he does not die: a step back
 and down onto the cane, both hands on its head, bowed and still, held while the fog takes him), `arrive` (150 frames, bid by his scene,
 `data/cutscenesMore.ts`: bent over a bottle at his left, the mouth working, as one who talks to his bottles; he turns his head, lifts it
-and smiles), `phase` (120 frames: the stoop let go, the tall lean man drawn up over the cane, then the stoop again), and his eight
+and smiles), `phase` (120 frames: the stoop let go bone by bone and the tall lean man drawn up over the cane, kept so through the second phase: below, "Phase"), and his eight
 blows. `guardBreak` and `parried` play `stagger`; `evade` plays `run` (`BORROWS`).
 
 ## His blows (as built)
@@ -166,10 +166,40 @@ man's, the cane put down with the right foot.
 ## What I could not judge
 
 - **His height.** The sheet asks about 1.75 m stooped and about 1.9 m straightened; the body Tripo made stands 1.8 m straight (`GROWN`),
-  about 1.76 m stooped. His straightening in the second phase is only the `phase` act: the model player has no per-phase carriage, so
-  in the second phase he stoops again, and his hands still shake.
+  about 1.76 m stooped. Since 2026-12-21 he keeps his straightened carriage through the second phase (below, "Phase"), at the
+  body's full made height, about 1.80 m, not 1.9: no bone's scale lengthens the body (`SCALES` swell a bone's own skin), and
+  growing the whole body in the second phase is a thing the model player does not do. The author may judge whether 1.80 reads tall
+  enough beside the stoop.
 - **The coat** is open in front, as Tripo made it; its skirts hang as cloth, but how they swing in a fight I saw only in strips.
 - **The cutlasses' glint** along the cane's arc is the game's own (`by: 'cane'` on the blows); I did not see it played.
 - **His eyes at a distance**: by lantern, four metres off, the white of his face, hair and beard is lit almost flat; the eyes and
   their hollows read only close to.
 - **Motion in play**: frame strips and stills only, no played fight.
+
+## Phase (2026-12-21, the boss rework programme)
+
+The tale: "the very old man ... tall, lean"; he is first seen stooped over the knotted cane, and his change is the old man letting
+the stoop go. **Nothing bleeds**: he draws himself up, which wounds nothing (PHASE_CHANGES.md: blood only where the change wounds).
+
+**The beats** (`terrible_old_man_fall.py`, 120 frames, built in his first stage and ending in his second's carriage):
+
+| frames | beat |
+|---|---|
+| 0-24 | he leans onto the cane; the left hand comes over onto its head beside the right, the shoulders hunch; the hands' shaking swells (2.4 times its idle) |
+| 10-34 | a shudder runs up the spine, chest, neck and head to the break |
+| 34 | the break (`cry`): the hips drop 4.5 cm and the hunch deepens, the jaw drops; the vertebrae crack (`snd_crack` 42, 54) |
+| 38-84 | the stoop lets go bone by bone, each on its own eased beat and each overshooting a little and settling: spine 38-60, hips 40-66, chest 44-70, neck 52-76, head 58-84 (the breath drawn on 56) |
+| 46-60 | the shaking dies out; on 60 (`swap`) his hands are still and the second phase's clips take over under the act |
+| 53-80 | the left hand leaves the cane, comes round before the coat and closes into a fist at his side, then opens |
+| 64-88 | the cane's grip changes: lifted, the knuckles turned forward over its head, and set down hard on 88 (`snd_cane`) |
+| 92-120 | the jaw sets in a thin smile (`snd_laugh` 96); he stands at his height |
+
+**The second phase keeps the new body** (stage clips, `modelStages.ts`): `idle@1` (a deeper breath, a slow weight shift, the left
+hand closing and opening at his side, no shaking), `walk@1` (`walk_up`: a longer upright stride, the cane carried a pace ahead),
+`run@1`, `turn@1`, the hurts, `stagger@1` and his blows as `@1`; `death`, `oldman_pendulums` and `oldman_shipmates` play only in
+the second phase and are built upright. The hurt shape is baked from the same clips (`swap` 60). The cutlasses' cane stays 23 to 30
+cm inside the hit sphere upright (check.py), as it was stooped: his reach is unchanged.
+
+**Sounds** (`CLIP_SOUNDS.terrible_old_man`): `creak` (12, the cane bearing his weight), `crack` (42 and 54, the spine), `breath`
+(56), `cane` (88, set down), `laugh` (96). ElevenLabs v3, one take of two kept each (public/audio/CREDITS.md).
+

@@ -17,6 +17,7 @@ import numpy as np
 import biped
 import drape
 import tripo
+from dr_munoz_decay import MORPHS, SHADES  # noqa: F401  (his flesh giving way as the pump fails: his change of phase)
 
 ID = 'dr_munoz'
 PLAN = 'jointed'
@@ -204,9 +205,30 @@ FOLLOW = [  # follow-through (motion.py): the neck a little behind the chest's t
     (('chest', 'neck', 'head'), 3, 0.5),
 ]
 
-CARRY = {'hips': (0.0, -0.01, 0.0), 'hips_rot': (1.0, 0.0, 0.0), 'spine': (-1.0, 0.0, 0.0), 'chest': (-2.0, 0.0, 0.0), 'neck': (4.0, 0.0, 0.0),
-         'head': (-2.0, 0.0, 0.0), 'jaw': (0.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 0.0), 'clavR': (0.0, 0.0, 0.0)}  # how he is carried: upright and
-# composed, the chest a little out, the chin drawn in
+CARRIED = (  # how each phase carries him (degrees; the hips in metres)
+    # his first: upright and composed, the chest a little out, the chin drawn in
+    {'hips': (0.0, -0.01, 0.0), 'hips_rot': (1.0, 0.0, 0.0), 'spine': (-1.0, 0.0, 0.0), 'chest': (-2.0, 0.0, 0.0), 'neck': (4.0, 0.0, 0.0),
+     'head': (-2.0, 0.0, 0.0), 'jaw': (0.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 0.0), 'clavR': (0.0, 0.0, 0.0)},
+    # his second (2026-12-21): the pump failed, a dead man held up by will: the knees given a little, the trunk bowed and leaning to his
+    # right over the shoulder that has dropped, the head hung forward and tipped, the jaw let fall a little
+    {'hips': (0.0, -0.03, -0.008), 'hips_rot': (3.0, 0.0, -1.5), 'spine': (4.0, -2.0, 1.5), 'chest': (7.0, -3.0, 3.0), 'neck': (7.0, 0.0, 0.0),
+     'head': (3.0, 5.0, -4.0), 'jaw': (3.0, 0.0, 0.0), 'clavL': (0.0, 0.0, 1.5), 'clavR': (0.0, 0.0, 4.0)},
+)
+STAGES = {'phase': (0, 1), 'death': (1, 1), 'munoz_thaw': (1, 1)}  # his change, begun in his first and ended in his second; and what
+# only his second plays (data/entities/named.ts: the thaw comes at half; he goes in it): src/data/modelStages.ts. What both phases play
+# is made twice (`<clip>@1`).
+STAGE = [0]  # the phase whose carriage `base` and `solve` read: 1 while his second phase's clips are made (dr_munoz_clips.staged)
+DECAY = tuple(MORPHS)  # his flesh's morphs: none of it in his first phase, all of it in his second
+
+
+class Carriage(dict):
+    """His carriage (the kit's `CARRY`: laid on every pose as it is solved) as the phase in hand has it (`STAGE`)."""
+
+    def items(self):
+        return CARRIED[int(STAGE[0])].items()
+
+
+CARRY = Carriage(CARRIED[0])
 
 _RIGS = {}
 
@@ -221,27 +243,55 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.125, -0.5, 0.05), 'R': (-0.125, -0.5, 0.05)}  # each wrist from its shoulder: the arms hang straight, clear of the coat
+HUNG = ({'L': (0.125, -0.5, 0.05), 'R': (-0.125, -0.5, 0.05)},  # each wrist from its shoulder: the arms hang straight, clear of the coat;
+        {'L': (0.13, -0.505, 0.065), 'R': (-0.135, -0.51, 0.06)})  # in his second hung heavy and straight, the bowed trunk carrying them before him
+HANDS = ((22.0, 24.0, 10.0), (30.0, 28.0, 14.0))  # each phase's fingers (the left's, the right's) and thumbs: loosely curled; then stiffening
 
 
-def base(sk, mod=None, hang=True):
-    """The carried pose: upright, the heels near together and the toes turned out, the arms at his sides, the fingers loosely curled."""
+class Hang(dict):
+    """Where each wrist hangs from its shoulder (the kit's `HANG`), as the phase in hand has it (`STAGE`)."""
+
+    def __getitem__(self, s):
+        return HUNG[int(STAGE[0])][s]
+
+
+HANG = Hang(HUNG[0])
+
+
+def base(sk, mod=None, hang=True, stage=None):
+    """The carried pose of a phase (`stage`, else the one being made: `STAGE`): upright, the heels near together and the toes turned
+    out, the arms at his sides, the fingers loosely curled; in his second bowed and heavy, his flesh given way (`DECAY`)."""
     from keykit import Channels
-    b = rig(sk).rest()
-    b['elbowL'], b['elbowR'] = (0.8, 0.0, -0.6), (-0.8, 0.0, -0.6)
-    b['wristL'], b['wristR'] = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
-    b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (22.0,), (24.0,), (10.0,), (10.0,)
-    b['footL'], b['footR'] = np.array([0.11, J['ankle'][1], -0.02]), np.array([-0.11, J['ankle'][1], -0.035])
-    b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
-    b['footL_rot'], b['footR_rot'] = (0.0, -8.0, 0.0), (0.0, 9.0, 0.0)
-    carried = Channels(b)
-    for name, v in CARRY.items():
-        carried.add(name, v)
-    for s in 'LR':
-        b['hand' + s] = rig(sk).shoulder(sk, carried, s) + HANG[s]
-        if hang:
-            b['hang' + s] = np.array(HANG[s])
+    k = int(STAGE[0]) if stage is None else int(stage)
+    was, STAGE[0] = STAGE[0], k
+    try:
+        b = rig(sk).rest()
+        curl_l, curl_r, thumb = HANDS[k]
+        b['elbowL'], b['elbowR'] = (0.8, 0.0, -0.6), (-0.8, 0.0, -0.6)
+        b['wristL'], b['wristR'] = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
+        b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (curl_l,), (curl_r,), (thumb,), (thumb,)
+        b['footL'], b['footR'] = np.array([0.11, J['ankle'][1], -0.02]), np.array([-0.11, J['ankle'][1], -0.035])
+        b['kneeL'], b['kneeR'] = (0.15, 0.0, 1.0), (-0.15, 0.0, 1.0)
+        b['footL_rot'], b['footR_rot'] = (0.0, -8.0, 0.0), (0.0, 9.0, 0.0)
+        for name in DECAY:
+            b['morph_' + name] = np.array([float(k)])
+        b['stage'] = np.array([float(k)])  # (read on each frame as it is solved: `staging`)
+        carried = Channels(b)
+        for name, v in CARRY.items():
+            carried.add(name, v)
+        for s in 'LR':
+            b['hand' + s] = rig(sk).shoulder(sk, carried, s) + HUNG[k][s]
+            if hang:
+                b['hang' + s] = np.array(HUNG[k][s])
+    finally:
+        STAGE[0] = was
     return b
+
+
+def staging(f, ch):
+    """A clip's first layer (dr_munoz_clips.staged): the phase its frame is in, for whatever reads his carriage after it (his change of
+    phase keeps nought throughout and keys the second carriage's difference on each bone, each on its own beat)."""
+    STAGE[0] = int(round(float(ch.v('stage', (STAGE[0],))[0])))
 
 
 def solve(sk, ch):

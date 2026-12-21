@@ -62,8 +62,9 @@ def _pods(out, p, bone, sk, mass):
 
 
 def _mouths(out, p, mass):
-    """The five mouths, shut: a dark pucker, folds drawn into it, a ring of teeth in the folds, and a wet lip round them."""
-    for mo in bd.mouth_specs():
+    """The five mouths, shut: a dark pucker, folds drawn into it, a ring of teeth in the folds, and a wet lip round them. The three
+    that tear open at its change of phase (`bd.tear_specs`) are only a faint pucker in the flesh until then, their teeth deeper in."""
+    for mo, faint in [(m, False) for m in bd.mouth_specs()] + [(t, True) for t in bd.tear_specs()]:
         c, nm, r = mo['surface'], mo['normal'], mo['rad']
         v = p - c
         depth = v @ nm
@@ -78,11 +79,13 @@ def _mouths(out, p, mass):
         ang = np.arctan2(flat_v @ up, flat_v @ side)
         u = flat / r
         fold = 0.5 + 0.5 * np.cos(9.0 * ang + 3.0 * u)
-        dark = np.clip(1.0 - u / 0.9, 0.0, 1.0) ** 0.8 * (0.55 + 0.45 * fold)
-        tooth = (np.abs(u - 0.5) < 0.09) & (np.cos(TEETH * ang) > 0.55)
-        lip = np.exp(-(((u - 1.0) / 0.12) ** 2))
+        dark = np.clip(1.0 - u / 0.9, 0.0, 1.0) ** 0.8 * (0.55 + 0.45 * fold) * (0.45 if faint else 1.0)
+        tooth = (np.abs(u - (0.32 if faint else 0.5)) < 0.08) & (np.cos(TEETH * ang) > 0.55)
+        lip = np.exp(-(((u - 1.0) / 0.12) ** 2)) * (0.4 if faint else 1.0)
         c_near = out[near]
         c_near = c_near + (SCAR - c_near) * dark[near, None]
         c_near = c_near + 0.10 * lip[near, None]
-        c_near[tooth[near]] = TOOTH * (0.75 + 0.25 * fold[near][tooth[near], None])
+        t = tooth[near]
+        teeth = TOOTH * (0.75 + 0.25 * fold[near][t, None])
+        c_near[t] = c_near[t] + (teeth - c_near[t]) * (0.5 if faint else 1.0)
         out[near] = c_near

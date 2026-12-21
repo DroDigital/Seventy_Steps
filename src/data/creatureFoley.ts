@@ -71,4 +71,39 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     rear: near('eelHiss', 0.7), // (her eels' bite, `hydra_eels`: they hiss as they stand over her...
     snap: near('neckLash', 0.85), // ...and each pair lashes as it strikes)
   },
+  terrible_old_man: { // (the boss rework programme, his `phase`: he bears down on the cane, the stoop lets go bone by bone as he straightens to his height, he draws breath, sets the cane down and chuckles)
+    creak: near('caneStrain'),
+    crack: far('oldSpineCrack'),
+    breath: near('oldBreath'),
+    cane: far('caneKnock'),
+    laugh: near('oldChuckle'),
+  },
+  lilith: { // (the boss rework programme, her `phase`: the wings drawn tight, then unfolding joint by joint, the membrane snapped taut, and her titter on the break)
+    rustle: near('lilithWingRustle'),
+    creak: near('lilithWingCreak'),
+    unfurl: far('lilithUnfurl'),
+    snap: far('lilithWingSnap'),
+    titter: far('lilithTitter'),
+  },
+  shoggoth: { // (the boss rework programme, the Elder's `phase`: the mass drawn in and heaving, the piping cry on the break, eyes blistering up in waves, mouths torn open, and the new bulk slumping)
+    gather: near('shoggothGather'),
+    tekeli: far('shoggothTekeli'),
+    erupt: far('shoggothErupt'),
+    tear: far('shoggothTear'),
+    settle: near('shoggothSettle'),
+  },
+  ephraim_waite: { // (the boss rework programme, his `phase`: Asenath struck rigid with a gasp, her cry roughening into his on the break, her spine creaking into his stoop, the knuckles cracking as her hands hook into his grip, and his rasping breath)
+    gasp: near('ephraimGasp'),
+    exchange: far('ephraimExchange'),
+    creak: near('ephraimCreak'),
+    knuckle: near('ephraimKnuckle'),
+    rasp: near('ephraimRasp'),
+  },
+  dr_munoz: { // (the boss rework programme, his `phase`: the room's pump knocking and dying, his choked cry on the break, his flesh slackening, his dark blood seeping and dripping, and the rattle in his throat as he rises by will)
+    pump: far('munozPump'),
+    cry: far('munozCry'),
+    slacken: near('munozSlacken'),
+    seep: near('munozSeep'),
+    rattle: near('munozRattle'),
+  },
 };

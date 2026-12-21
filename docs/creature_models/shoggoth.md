@@ -366,3 +366,56 @@ stretched along the floor:
 
 ![the walk and three blows](shoggoth_boss_jelly_acts.png)
 
+
+## Phase (2026-12-21, the boss rework programme; the Elder Shoggoth only)
+
+The tale: "a shapeless congeries of protoplasmic bubbles, faintly self-luminous, and with myriads of temporary eyes forming and
+unforming as pustules of greenish light", "forming apparent organs of sight, hearing, and speech", piping "Tekeli-li! Tekeli-li!". Its
+change makes new organs: the mass draws itself in and sags, rears piping on the break, eyes erupt across its crest in waves, and new
+mouths tear open in its flesh. **Black ichor only where the mouths tear** (`gore_<bone>`, out of the mass bone nearest each tear): the
+eyes push out and the mass rears, which wounds nothing.
+
+**The beats** (`shoggoth_boss_fall.py` `phase`, 150 frames, built on its first phase's carriage and ending in its second's):
+
+| frames | beat |
+|---|---|
+| 0-38 | it gathers into itself and sags: the core sinks 34 to 38 cm and leans in, the foot spreads (`spread` 0.42 to 0.46), the pods drawn in (`snd_gather` 2) |
+| 4-76 | a shudder builds through the core, the chest, the crown and the two crests (each two frames after the last) up to the break, and dies away through the rearing; the skin quivers with it |
+| 34-50 | the maw (34-46) and the five old mouths (36-50) open; the maw's lips peel back (36-48) |
+| 40 | the break (`cry`, `snd_tekeli`): it pipes |
+| 40-138 | it rears, each part on its own beat: the rear's swell to 74, the core thrown back to 70 (the top 58 cm up), the chest to 76, the crown to 84; held, turning a little, to 102; it comes down, sagging once at 124, and settles into its second carriage |
+| 48-76 | the first wave of eyes (`snd_erupt` 48): the front of the crest's six new eyes, left to right, each pushed out of the skin past its size in 7 frames and settling in 14 |
+| 66-96 | the second wave (`snd_erupt` 66): the back's eight, right to left |
+| 46-140 | the pustules swell under the erupting eyes (to 0.95 at 84) and fall back |
+| 62, 74, 86 | three new mouths tear open, one after another (`snd_tear`): each its own morph (`tear0..2`), past its gape in 9 frames, settling half open; each wrenches the mass a little away from it, and spurts black ichor 2 and 7 frames after the tear |
+| 66-150 | the pods thrash out as it rears (85% at 88), and are drawn back (45% at 108, 8% at 134) |
+| 112 | `swap`: the second phase's clips take over under the act |
+| 118 | `snd_settle`: the new bulk slumps |
+
+**The second phase keeps the new body** (stage clips, `modelStages.ts`): the fourteen new eyes out (six of the old crest eyes, `2-5`,
+`21`, `22`, which lie sunk through the first phase, and eight added, `eye24..31`: 125 bones), the three torn mouths 0.6 open and gaping
+with the old ones (breathing once round each loop), the pustules at a fifth: `idle@1`, `walk@1`, `run@1`, `turn@1`, the hurts,
+`stagger@1`, `shoggoth_pseudopods@1`, `shoggoth_eyes@1`. The engulfing, the crush and the maw are first-phase blows and are built once
+in it; the train, the cry, the ripple and the death are second-phase only and are built once in it, under their own names. A closed
+tear is painted faint, a scar rather than a mouth; the standard Shoggoth makes no tears, so its model is as it was. The hurt shape is
+baked from the same clips (`swap` 112).
+
+**Sounds** (`CLIP_SOUNDS.shoggoth`): `gather` (2, the mass heaving in on itself), `tekeli` (40, the piping on the break), `erupt` (48
+and 66, the blisters bursting in each wave), `tear` (62, 74, 86, flesh ripping and the ichor's gush), `settle` (118, the bulk slumping).
+ElevenLabs v3, one take of two kept each (public/audio/CREDITS.md).
+
+**Remade from Tripo's files** (the build's cache is not kept): the body was fetched again from its 2026-12-17 export
+(`01a2819a-9415-7520-8a88-93af6fff8c29`) and the tentacle exported again from its model (`01a28cb9-2bdc-717c-8c0b-f2d7ee574622`); both
+came in with the counts above.
+
+**Proof** (2026-12-21; `SELFHIT_JOBS=3 python3 -I tools/creatures/build.py shoggoth_boss --redo all`): 16,000 / 6,800 / 3,000
+triangles, 125 bones, 31 clips, 2,297 frames, no clip warning, the seams held; the self-hit pass clear but for the death's advisory
+notes (as before); 5,502,676 bytes (was 4,377,012: eleven more clips). **check.py**: clean (107 checks), 6.25 m tall in its 6.30 m
+capsule, the train's deepest touch 1.9 cm. **hurt_bake**: 120 capsules, 21 clips, 24,208 keys, 235,997 bytes, its nearest part 1.43 m.
+`npm run check`: 578 files, 5,830 tests passed. A first build put one new eye (`eye31`) on the root of the pod `podR3`, and the train
+failed the self-hit gate (the pod 6.6 cm into the mass and 5.3 cm into the eye, the pustule dome rising under it); the eye was moved to
+the back of the crest.
+
+**What I could not judge**: how the sag at 30 to 40 reads in the fight (the mass comes down to about half its height, a jelly's
+squash, deliberately more than the stagger's); whether the three tears, on the brow and the flanks, can be told from the five old
+mouths at fighting distance in the cave's dark; and how the piping (1.9 s) sits over its own `tekeli` voice.

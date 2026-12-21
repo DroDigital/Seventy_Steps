@@ -9,7 +9,8 @@ Her body was generated with Tripo AI from the sheet's words (2026-12-08; the she
 rigged there as a biped and read by tripo.py; `J` is the kit's frame read where Tripo's rig put its joints, the jaw by hand. Tripo gave
 the chest a small swell for all the prompt asked: the sheet wants her drawn without sex, so the chest is pressed back to a flat, ribbed
 breast by hand (`_flat`) before anything else reads the body. Her demon's horns and bat's wings (2026-12-19) were generated alone and are
-set on her by lilith_parts.py; each wing rides two bones of its own, the arm and the fingers, keyed in every clip (lilith_wingbeat.py).
+set on her by lilith_parts.py; each wing rides three bones of its own, the upper arm, the forearm past its elbow (2026-12-21) and the
+fingers, keyed in every clip (lilith_wingbeat.py).
 Left +x, faces +z.
 """
 
@@ -33,7 +34,7 @@ SKINS = ['base']  # (no eldritch variant in her row)
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}
 DENSITY = {'head': 1.7, 'jaw': 1.5, 'handL': 1.3, 'handR': 1.3, 'f1L': 1.3, 'f1R': 1.3, 'f2L': 1.25, 'f2R': 1.25, 'thL': 1.2, 'thR': 1.2,
-           'wingL': 0.4, 'wingtipL': 0.4, 'wingR': 0.4, 'wingtipR': 0.4}
+           'wingL': 0.4, 'wingforeL': 0.4, 'wingtipL': 0.4, 'wingR': 0.4, 'wingforeR': 0.4, 'wingtipR': 0.4}
 # (the wings' broad membranes, both their faces, are more than half her surface: at her own density they would take half her page)
 
 J = {  # the kit's joints (the left side's and the middle's), read from Tripo's rig on the body (tripo.Body.frame), metres
@@ -88,24 +89,27 @@ def made():
     return _BODY[0]
 
 
-WINGS = ('wingL', 'wingtipL', 'wingR', 'wingtipR')
+WINGS = ('wingL', 'wingforeL', 'wingtipL', 'wingR', 'wingforeR', 'wingtipR')
 WING_TRUNK = ('hips', 'spine', 'chest')  # the bones of hers the membrane's inner edge may follow
 WING_HOLD = (0.04, 0.16)  # how far out from its root along her back a wing's membrane passes from her skin's weights to its own bone
 WING_HAND = (0.06, 0.2)  # how far from the knuckle the fingers' membrane passes from the wing's arm to its fingers
 WING_FAN = (-0.1, 0.8)  # and by which way from the knuckle (the cosine with the leading finger's): the lowest finger, pointing down, keeps
 # to the arm and the leading one goes whole with the fingers' bone, so the fan closes as it folds rather than turning whole
+WING_ELBOW = (0.28, 0.46)  # (2026-12-21) where along the arm, root to knuckle, the arm's membrane passes from the upper arm to the forearm
 
 
 def _wing_bones(sk):
     for s, sx in (('L', 1.0), ('R', -1.0)):
-        root, knuckle, tip = parts.joints(sx)
-        sk.bone('wing' + s, 'chest', root, knuckle)
-        sk.bone('wingtip' + s, 'wing' + s, knuckle, tip)
+        root, elbow, knuckle, tip = parts.joints(sx)
+        sk.bone('wing' + s, 'chest', root, elbow)
+        sk.bone('wingfore' + s, 'wing' + s, elbow, knuckle, kin=('chest',))  # (the arm's whole length a neighbour of her back, as the
+        # wing's one bone was before it had an elbow: each wing's membrane is not measured against the other's along the spine)
+        sk.bone('wingtip' + s, 'wingfore' + s, knuckle, tip)
 
 
 def _part_weights(sk, q, kind, side, near):
-    """A part's weights (N, B): a horn the head's; a wing its arm's, passing to her own skin's (`near`) where its membrane's inner edge
-    lies down her back, and to its fingers' beyond the knuckle."""
+    """A part's weights (N, B): a horn the head's; a wing its upper arm's, passing to her own skin's (`near`) where its membrane's inner
+    edge lies down her back, to its forearm's past the elbow, and to its fingers' beyond the knuckle."""
     w = np.zeros((len(q), len(sk.names)))
     if kind == 'horn':
         w[:, sk.index('head')] = 1.0
@@ -120,7 +124,11 @@ def _part_weights(sk, q, kind, side, near):
     fan = (away @ lead) / np.maximum(gone, 1e-9) / np.linalg.norm(lead)
     hand = _smooth(*WING_HAND, gone) * _smooth(*WING_FAN, fan)
     own = _smooth(*WING_HOLD, out)
-    w[:, sk.index('wing' + s)] = own * (1.0 - hand)
+    root = np.asarray(parts.WING_FROM)
+    span = knuckle - root
+    fore = _smooth(*WING_ELBOW, ((src - root) @ span) / (span @ span))
+    w[:, sk.index('wing' + s)] = own * (1.0 - hand) * (1.0 - fore)
+    w[:, sk.index('wingfore' + s)] = own * (1.0 - hand) * fore
     w[:, sk.index('wingtip' + s)] = own * hand
     trunk = np.zeros(len(sk.names))
     trunk[[sk.index(b) for b in WING_TRUNK]] = 1.0
@@ -241,8 +249,29 @@ SEVER = {}  # (her end is the black water she goes down into: no blade parts her
 CHAINS = []
 FOLLOW = [(('chest', 'neck', 'head'), 3, 0.45)]  # the head a little behind the chest's turn
 
-CARRY = {'hips': (0.0, -0.045, 0.0), 'spine': (6.0, 0.0, 0.0), 'chest': (9.0, 0.0, 0.0), 'neck': (-5.0, 0.0, 0.0), 'head': (-7.0, 0.0, 0.0)}
-# (a thing's crouch: the back bent forward and the knees under it, the face craned up to look at you)
+CARRIED = (  # how each phase carries her trunk over the body as made (degrees)
+    # her first: a thing's crouch, the back bent forward and the knees under it, the face craned up to look at you
+    {'hips': (0.0, -0.045, 0.0), 'spine': (6.0, 0.0, 0.0), 'chest': (9.0, 0.0, 0.0), 'neck': (-5.0, 0.0, 0.0), 'head': (-7.0, 0.0, 0.0)},
+    # her second (2026-12-21): unveiled, drawn up to her height, the shoulders back and the chest open under the spread wings, the chin
+    # high ("strode insolently"), and so she stays
+    {'hips': (0.0, -0.01, 0.0), 'spine': (-2.0, 0.0, 0.0), 'chest': (-5.0, 0.0, 0.0), 'neck': (-1.0, 0.0, 0.0), 'head': (-5.0, 0.0, 0.0)},
+)
+STAGES = {'phase': (0, 1), 'death': (1, 1), 'lilith_hymn': (1, 1), 'lilith_rite': (1, 1), 'lilith_waters': (1, 1), 'lilith_waters_burst': (1, 1)}
+# her change, begun crouched and ended unveiled; what only one phase plays (data/entities/named.ts: the curse and the talons in her first,
+# the hymn, the step, the rite and the waters in her second, where she goes down); src/data/modelStages.ts. What both play is made
+# twice (`<clip>@1`: the embrace, the summons, and the step, which leads into the embrace and so is made in each phase's carriage, that
+# each embrace begins where a step of its own phase ends).
+STAGE = [0]  # the phase whose carriage `base` and `solve` read: 1 while her second phase's clips are made (lilith_clips.staged)
+
+
+class Carriage(dict):
+    """Her carriage (the kit's `CARRY`: laid on every pose as it is solved) as the phase in hand has it (`STAGE`)."""
+
+    def items(self):
+        return CARRIED[int(STAGE[0])].items()
+
+
+CARRY = Carriage(CARRIED[0])
 
 _RIGS = {}
 
@@ -257,28 +286,61 @@ def limbs(sk):
     return rig(sk).limbs
 
 
-HANG = {'L': (0.13, -0.44, 0.17), 'R': (-0.13, -0.44, 0.17)}  # each wrist from its shoulder: the long arms hung forward, the claws by her thighs
+HUNG = (  # each wrist from its shoulder, by phase
+    {'L': (0.13, -0.44, 0.17), 'R': (-0.13, -0.44, 0.17)},  # the long arms hung forward, the claws by her thighs
+    {'L': (0.2, -0.46, 0.12), 'R': (-0.2, -0.46, 0.12)},  # (2026-12-21) held a little out from her, open, the claws spread before her hips
+)
 
 
-def base(sk, mod=None, hang=True):
-    """The carried pose: crouched a little, the knees bent under it, the long arms hung forward and a little out, the claws hooked."""
+class Hang(dict):
+    """Where each wrist hangs from its shoulder (the kit's `HANG`), as the phase in hand has it (`STAGE`)."""
+
+    def __getitem__(self, s):
+        return HUNG[int(STAGE[0])][s]
+
+
+HANG = Hang(HUNG[0])
+_BASES = {}
+
+
+def base(sk, mod=None, hang=True, stage=None):
+    """The carried pose of a phase (`stage`, else the one being made: `STAGE`): crouched a little, the knees bent under it, the long arms
+    hung forward and a little out, the claws hooked; in her second drawn up tall, the arms held open, the claws spread."""
     from keykit import Channels
-    b = rig(sk).rest()
-    b['elbowL'], b['elbowR'] = (0.7, -0.2, -0.6), (-0.7, -0.2, -0.6)
-    b['wristL'], b['wristR'] = (8.0, 12.0, 22.0), (8.0, -12.0, -22.0)  # the claws turned out from the thighs
-    b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (32.0,), (32.0,), (14.0,), (14.0,)
-    b['f1L'], b['f1R'] = (8.0, 0.0, 0.0), (8.0, 0.0, 0.0)  # the long first fingers hooked a little further: the claws
-    b['footL'], b['footR'] = np.array([0.15, J['ankle'][1], -0.12]), np.array([-0.15, J['ankle'][1], -0.12])
-    b['kneeL'], b['kneeR'] = (0.25, 0.0, 1.0), (-0.25, 0.0, 1.0)
-    b['footL_rot'], b['footR_rot'] = (0.0, -10.0, 0.0), (0.0, 10.0, 0.0)
-    carried = Channels(b)
-    for name, v in CARRY.items():
-        carried.add(name, v)
-    for s in 'LR':
-        b['hand' + s] = rig(sk).shoulder(sk, carried, s) + HANG[s]
-        if hang:
-            b['hang' + s] = np.array(HANG[s])
+    k = int(STAGE[0]) if stage is None else int(stage)
+    key = (id(sk), k)
+    if key not in _BASES:
+        was, STAGE[0] = STAGE[0], k
+        try:
+            b = rig(sk).rest()
+            b['elbowL'], b['elbowR'] = ((0.7, -0.2, -0.6), (-0.7, -0.2, -0.6)) if k == 0 else ((0.8, -0.1, -0.5), (-0.8, -0.1, -0.5))
+            b['wristL'], b['wristR'] = (8.0, 12.0, 22.0), (8.0, -12.0, -22.0)  # the claws turned out from the thighs
+            curl = (32.0, 22.0)[k]  # (her second: the claws held a little more open)
+            b['curlL'], b['curlR'], b['thumbL'], b['thumbR'] = (curl,), (curl,), (14.0,), (14.0,)
+            b['f1L'], b['f1R'] = (8.0, 0.0, 0.0), (8.0, 0.0, 0.0)  # the long first fingers hooked a little further: the claws
+            b['footL'], b['footR'] = np.array([0.15, J['ankle'][1], -0.12]), np.array([-0.15, J['ankle'][1], -0.12])
+            b['kneeL'], b['kneeR'] = (0.25, 0.0, 1.0), (-0.25, 0.0, 1.0)
+            b['footL_rot'], b['footR_rot'] = (0.0, -10.0, 0.0), (0.0, 10.0, 0.0)
+            b['stage'] = np.array([float(k)])
+            carried = Channels(b)
+            for name, v in CARRY.items():
+                carried.add(name, v)
+            for s in 'LR':
+                b['hand' + s] = rig(sk).shoulder(sk, carried, s) + HANG[s]
+            _BASES[key] = b
+        finally:
+            STAGE[0] = was
+    b = {kk: (np.array(v) if isinstance(v, np.ndarray) else v) for kk, v in _BASES[key].items()}
+    if hang:
+        for s in 'LR':
+            b['hang' + s] = np.array(HUNG[k][s])
     return b
+
+
+def staging(f, ch):
+    """A clip's first layer (lilith_clips.staged): the phase its frame is in, for whatever reads her carriage after it (her change of
+    phase keeps nought throughout and keys the second carriage's difference on each bone, each on its own beat)."""
+    STAGE[0] = int(round(float(ch.v('stage', (STAGE[0],))[0])))
 
 
 def solve(sk, ch):

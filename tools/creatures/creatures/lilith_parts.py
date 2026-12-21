@@ -19,6 +19,7 @@ WING_GROW = 1.25  # the wing grown by this from its source: a span of about 2.4 
 WING_FROM = (0.0, 0.44, -0.479)  # on the source: the arm's root, at the top of the membrane's inner edge
 WING_ROOT = (0.1, 1.43, -0.17)  # where that root is set: over her left shoulder blade, just behind the skin
 WING_TILT = (-12.0, 28.0)  # degrees the wing is laid back about its root (its top behind) and swept back (its tip behind)
+ELBOW = (0.022, 0.545, -0.258)  # on the source: where the wing's arm bends (2026-12-21: the bow of its bone, 37% of the way out)
 KNUCKLE = (0.1, 0.845, -0.08)  # on the source: where the four fingers splay from the arm
 TIP = (-0.115, 0.938, 0.399)  # on the source: the leading finger's tip
 CORNER = (0.22, 0.25)  # on the source: the membrane's lower inner corner cut away, under the line from this height at its inner edge
@@ -84,8 +85,8 @@ def back(q, kind, side):
 
 
 def joints(side):
-    """The wing's root, knuckle and tip where Lilith has them on `side`: her wing's two bones (lilith.py)."""
-    return [tuple(place([p], 'wing', side)[0].round(4)) for p in (WING_FROM, KNUCKLE, TIP)]
+    """The wing's root, elbow, knuckle and tip where Lilith has them on `side`: her wing's three bones (lilith.py)."""
+    return [tuple(place([p], 'wing', side)[0].round(4)) for p in (WING_FROM, ELBOW, KNUCKLE, TIP)]
 
 
 def _kept(kind):

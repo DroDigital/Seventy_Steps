@@ -2,7 +2,8 @@
  * The sounds and the blood a model's clips mark (2026-12-19, asked for: a boss's change of phase "smooth but visceral", with
  * "specialized sound design" and "lore-appropriate blood and gore"; docs/CREATURE_MODELS.md §8). A marker named `snd_<name>` is a sound of
  * the body's own (data/creatureFoley.ts `CLIP_SOUNDS`), handed on to the ear where its root is (render/audio/creatureFoley.ts reads the
- * feed); `gore_<bone>` is its blood (data/gore.ts) gushing from that bone, out from its middle and ahead, and spattering the ground. Laid
+ * feed); `gore_<bone>` is its blood (data/gore.ts) gushing from that bone, out from its middle and ahead, and spattering the ground;
+ * `seep_<bone>` (2026-12-21) the same blood seeping out at that bone, a few slow drops and a small pool under it, no gush. Laid
  * by the models' views for whatever the body plays (an act, a blow, a fall), as the contacts are (modelSteps.ts). Pure: no Three.js.
  */
 
@@ -14,6 +15,7 @@ import { pointOn } from './modelPose';
 
 export const SOUND_MARK = 'snd_';
 export const GORE_MARK = 'gore_';
+export const SEEP_MARK = 'seep_';
 
 export interface ModelMark {
   id: Entity;
@@ -37,6 +39,14 @@ export const MARK_GORE = {
   pool: 0.9, // metres across, the spatter it leaves under the jet
 };
 
+/** How a bone's blood seeps (a `seep_` marker), for a body `scale` times its model's size: no jet, a few drops let fall, a small pool under it. */
+export const MARK_SEEP = {
+  out: 0.12, // metres out from the body its drops fall past the bone
+  drops: 4, // drops let fall at once
+  speed: 0.7, // m/s, at most
+  pool: 0.3, // metres across, the stain it leaves under the bone
+};
+
 /** What body `id` (drawn as `model`, its bones' matrices in `mats` from 0) has just passed of its clip's marks: its sounds handed on, its blood spilt (`blood`, where there is one, and its `kind`). */
 export function layMarks(model: CreatureModel, markers: readonly string[], mats: Float32Array, body: { id: Entity; yaw: number; scale: number; time: number }, blood?: Blood): void {
   const at = { x: 0, y: 0, z: 0 };
@@ -44,7 +54,8 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
   let rooted = false;
   for (const name of markers) {
     const sound = name.startsWith(SOUND_MARK);
-    if (!sound && !name.startsWith(GORE_MARK)) continue;
+    const seep = name.startsWith(SEEP_MARK);
+    if (!sound && !seep && !name.startsWith(GORE_MARK)) continue;
     if (!rooted) {
       pointOn(mats, 0, 0, model.bones[0].at, root);
       rooted = true;
@@ -54,9 +65,18 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
       continue;
     }
     const kind = blood?.kindOf(body.id) ?? 'none';
-    const bone = model.bones.findIndex((b) => b.name === name.slice(GORE_MARK.length));
+    const bone = model.bones.findIndex((b) => b.name === name.slice((seep ? SEEP_MARK : GORE_MARK).length));
     if (!blood || kind === 'none' || bone < 0) continue;
     pointOn(mats, 0, bone, model.bones[bone].at, at);
+    if (seep) {
+      const ox = at.x - root.x;
+      const oz = at.z - root.z;
+      const o = Math.hypot(ox, oz) || 1;
+      const out = { x: ox / o, z: oz / o };
+      blood.spray(at, out, kind, MARK_SEEP.drops, MARK_SEEP.speed * Math.sqrt(body.scale), body.time);
+      blood.pool(at.x + out.x * MARK_SEEP.out * body.scale, at.z + out.z * MARK_SEEP.out * body.scale, kind, MARK_SEEP.pool * body.scale, body.time);
+      continue;
+    }
     const ahead = MARK_GORE.ahead * body.scale;
     const dx = at.x - root.x + Math.sin(body.yaw) * ahead;
     const dz = at.z - root.z + Math.cos(body.yaw) * ahead;

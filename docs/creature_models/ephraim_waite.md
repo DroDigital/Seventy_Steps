@@ -64,7 +64,7 @@ and clawing, the drawing's motions); `eyeL`, `eyeR` (the stare: a light of their
 | `ephraim_drawn`, `_out` | kept | the motions of her right hand, the eyes fixed; the burst the shudder through her body |
 | `control_swap`, `camera_warp` | kept | |
 
-**Her arrival**: still; then the eyes come up and blaze. **Her phase**: the shudder of the exchange, the face twisted for a moment.
+**Her arrival**: still; then the eyes come up and blaze. **Her phase**: the shudder of the exchange, the face twisted for a moment (2026-12-21: remade as the exchange made visible, below, Phase).
 **Her fall**: kept: the body slumps in its coat and goes to liquescent ruin from the feet up.
 
 ## Invented, fitting (the author's rule of 2026-12-07)
@@ -138,8 +138,8 @@ Twenty-three. **Carried**: `idle` (8 s; she stands still, the stare held, a shal
 now and then), `walk` (short, firm steps, the coat swinging), `run` (hurried, the left hand gathering the coat), `turn`, four hurts.
 **Her own**: `stagger` (`guardBreak` and `parried` borrow it; `evade` the run), `death` (she slumps in the coat, the coat's sides going out
 from her knees as she sags, sinks onto her heels inside it and goes down onto her hands: the game's ruin takes her from there), `arrive` (she stands with the head down; then it comes up and the
-eyes blaze, the cry at 100), `phase` (the shudder of the exchange: a jolt through her, the face twisted, the hands clawed for a
-moment), `speak` (the jaw to his lines through her, the head lowered on the investigator and turned slowly), and her blows below.
+eyes blaze, the cry at 100), `phase` (the exchange made visible, 2026-12-21: below, Phase; the second phase's clips are built
+again in his carriage as `@1`), `speak` (the jaw to his lines through her, the head lowered on the investigator and turned slowly), and her blows below.
 
 ## Her blows (as built)
 
@@ -191,8 +191,8 @@ they were:
 
 ![her blows at their strike frames](ephraim_waite_strike.png)
 
-Her acts (`clip`): `arrive` at 0, 40, 80 and 100 (the head down, then up as the eyes blaze); `phase` at 0, 40, 80, 100 (the jolt and
-the clawed hand at 40); `death` at 0, 28, 48 and 79 (slumped, the coat's sides going out from the knees, sunk on her heels in it, down on her hands; retaken
+Her acts (`clip`): `arrive` at 0, 40, 80 and 100 (the head down, then up as the eyes blaze); `phase` at 0, 40, 80, 100 (as it was
+before 2026-12-21: the jolt and the clawed hand at 40); `death` at 0, 28, 48 and 79 (slumped, the coat's sides going out from the knees, sunk on her heels in it, down on her hands; retaken
 2026-12-07); then the storm's hand
 raised and thrown down (10, 38), the stare (38) and the drawing's circling hand (38):
 
@@ -224,3 +224,50 @@ solves it, keeps her legs inside the coat in every clip (`tests/modelDrapeBuilt.
   the coat is dark either way.
 - **Motion** only in strips and still frames: the knock's rhythm (three knocks, the pause, two rakes) is the move's frames from the
   game, but I could not hear it against the door.
+
+## Phase (2026-12-21, the boss rework programme)
+
+The tale: "old Ephraim's soul glaring out of that she-devil's eyes"; Edward sees him in her as "the dwarfed, humped figure". The change
+is the exchange made visible: old Ephraim takes Asenath's body for his own, and her upright carriage, her hands and her face become
+his. **Nothing bleeds**: the exchange wounds nothing (PHASE_CHANGES.md: blood only where the change wounds).
+
+**The beats** (`ephraim_waite_fall.py` `phase`, 150 frames, built in her first stage and ending in his second's carriage to the bone;
+the feet planted throughout):
+
+| frames | beat |
+|---|---|
+| 6 | the jolt (`snd_gasp`): she is struck rigid, drawn up and back, the hands thrown open, the jaw dropped on a gasp |
+| 6-84 | a shudder through her, the spine, chest, neck and head each a frame after the one under it, on uneven beats: building to the break, dying out through the stoop |
+| 8-34 | her hands up to her temples, the palms flat against them and the fingers pressing into her hair (curled 20 to 36), the elbows before her face, the head bowed into them |
+| 41-46 | on the cry her hands are flung off her head, the fingers sprung open, the palms out |
+| 44 | the break (`cry`, `snd_exchange`): the head thrown back and aside, the jaw wide; the cry roughens from hers into his |
+| 46-112 | his stoop comes on bone by bone, each on its own eased beat, each a little past its mark and settling: the hips 46-82 (2.5 cm down, 1.2 back), the spine 48-88, the chest 52-96 (the shoulders drawn up and round), the neck 58-102 and the head 62-112, thrust up out of it last to glare; `snd_creak` at 54 and 66 |
+| 50-104 | his face comes up in hers (`ephraim_waite_face.py`), each morph on its own beat, a little past and settling: the glare 50-72, the brow knit 56-80, the mouth set 64-88, the cheeks hollowed 70-104 |
+| 50-66 | the hands drawn down from where they were flung, clawing, the palms down, before her shoulders |
+| 64-100 | each hand hooked into his grip as it comes down to hang, the left first (64-92), the right after (70-100); `snd_knuckle` at 74 |
+| 104 | `swap`: his second phase's clips take over under the act |
+| 114 | `snd_rasp`: he stands in her and breathes, hard, through the set mouth |
+
+**The second phase keeps the new body** (stage clips, `modelStages.ts`): stooped (the spine, chest and neck bent 6, 10 and 5 degrees,
+the head lifted 13 out of it), the arms hung a little bent before the thighs, the hands hooked (the fingers 62 degrees closed, the
+thumbs 34, the wrists turned in), and his face on hers: `idle@1`, `walk@1` (an old man's walk, `old_walk`: a slower cycle, shorter
+strides, the feet lifted less), `run@1`, `turn@1`, the hurts, `stagger@1`, the stare, the storm, the hold and the knock as `@1`; the
+death and the drawing play only in his second phase and are built in it. The walk, the coming, the phase and the speech are hers and
+built once. In his stage the storm's hand is raised 10 cm lower and 12 cm further forward, from the lower shoulder (built at the old
+height, the right forearm flipped in a frame). The hurt shape is baked from the same clips (`swap` 104).
+
+**Sounds** (`CLIP_SOUNDS.ephraim_waite`): `gasp` (6, her gasp as she is struck), `exchange` (44, her cry dropping into his groan),
+`creak` (54 and 66, the spine bending into the stoop), `knuckle` (74, the fingers cracking into the claw), `rasp` (114, his breath).
+ElevenLabs v3, one take of two kept each (public/audio/CREDITS.md).
+
+**Remade from Tripo's files** (the build's cache is not kept): her body was exported again from its rigged model (task
+01a25128-0d8f-7d61-a008-ddc1e5cea296) and came in as before: 83,040 points, 149,884 triangles, 78 bones, a 2048 px texture.
+
+**Proof** (2026-12-21; `python3 -I tools/creatures/build.py ephraim_waite --redo clips`): 45 bones, 40 clips, 3,156 frames, no clip
+warning, the self-hit gate clear (the phase's touches said, advisory); 2,976,924 bytes. **check.py**: clean (147 checks), 1.60 m tall
+in her 1.80 m capsule. **hurt_bake**: 43 capsules, 29 clips, 7,742 keys, 72,804 bytes. `tests/modelMorphs.test.ts` keeps her face hers
+in every clip of her phase and his in every clip of his. `npm run check`: 578 files, 5,831 tests passed.
+
+**What I could not judge**: the face's four morphs are a few millimetres each, so in the game they read on her face at close range
+and as a darker, harder set of it at the fight's distance; and from the three-quarter view, as her hands are drawn down (50 to 60),
+the near hand passes in front of her mouth.

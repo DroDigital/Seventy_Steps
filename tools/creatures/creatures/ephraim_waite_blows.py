@@ -77,11 +77,12 @@ def ephraim_storm(sk, mod):
     c.key(0, **rest)
     up = dict(rest, hips=(0.0, 0.0, -0.01), hips_rot=(-2, 0, 0), spine=(-2, 0, 0), chest=(-4, -6, 0), neck=(-2, 3, 0), head=(-4, 3, 0),
               curlR=(10,), thumbR=(4,), wristR=(-30, 0, 0), elbowR=(-0.4, -0.2, 0.9), curlL=(70,))
-    raised = place(mod, sk, up, 'R', 'palmR', [-0.16, 1.78, 0.12])
+    y, z = (1.78, 0.12) if mod.STAGE[0] == 0 else (1.68, 0.24)  # (in his stoop the shoulder is lower and forward: the hand raised from it)
+    raised = place(mod, sk, up, 'R', 'palmR', [-0.16, y, z])
     c.key(12, ease='smooth', **raised)  # the right hand raised over her head
     for k, fr in enumerate(range(16, at - 3, 4)):  # and worked: "certain motions of her right hand"
         w = sin(tau * k / 3.0)
-        c.key(fr, ease='smooth', **dict(place(mod, sk, up, 'R', 'palmR', [-0.16 + 0.05 * w, 1.77 + 0.02 * abs(w), 0.12 + 0.03 * w]),
+        c.key(fr, ease='smooth', **dict(place(mod, sk, up, 'R', 'palmR', [-0.16 + 0.05 * w, y - 0.01 + 0.02 * abs(w), z + 0.03 * w]),
                                         curlR=(10 + 30 * abs(w),), wristR=(-30 + 14 * w, 0, 8 * w)))
     thrown = dict(rest, hips=(0.0, -0.02, 0.03), hips_rot=(4, 0, 0), spine=(3, 0, 0), chest=(6, 4, 0), neck=(2, -2, 0), head=(4, -2, 0),
                   curlR=(4,), thumbR=(0,), wristR=(-10, 0, 0), elbowR=(-0.6, -0.3, 0.6), curlL=(80,))

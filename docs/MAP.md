@@ -71,7 +71,7 @@ New work adds its line here, not to CLAUDE.md.
   `writeBone` a bone's matrix, the nearest points of two segments, `fit` a point put at a length from another), `ModelDrape` in
   `modelFormat.ts`; tests/modelDrape.test.ts (a body made in the test), tests/modelDrapeBuilt.test.ts (the three built robes through
   every clip). `tools/creatures/hitsay.py` (what the self-hit gate's measure is judged and said as, out of `selfhit.py`: the faults,
-  the meta's record, a clip's lines; a touch too brief to see a note, `BRIEF`, `BRIEF_DEPTH`).
+  the meta's record, a clip's lines; a touch too brief to see a note, `BRIEF`, `BRIEF_DEPTH`, and a graze however long, `GRAZE_DEPTH`).
 - Phase 7's four (2026-12-06): `tools/creatures/creatures/colour_out_of_space*.py` (a `form`: licks of vapour, its clips, a clip per
   blow, its page), `voice_in_the_tomb*.py` (a `form` with no figure: slabs, aperture, wire, gases; `model.rooted`),
   `algol_light_being*.py` (the Brother of Light, a `form` of white strands), `the_unnamable*.py` (soft, never seen whole: `unseen()`
@@ -419,3 +419,21 @@ New work adds its line here, not to CLAUDE.md.
 
 - 2026-12-21, the effects rework planned (`docs/FX_FIDELITY.md`: the phase after the enemy models and their weight pass, before the
   rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures). Nothing built.
+- 2026-12-21, the Elder Shoggoth's change of phase (the boss rework programme; `docs/creature_models/shoggoth.md`, Phase):
+  `tools/creatures/creatures/shoggoth_boss_fall.py` (`phase`: the gathering and sag, the shudder, the rearing, the new eyes erupting
+  in two waves, the three mouths torn open with their ichor); `shoggoth_boss_body.py` `NEW_EYES` and `TEARS`/`tear_specs`;
+  `shoggoth_morphs.py` the `tear<i>` morphs; `shoggoth_boss_clips.py` `FIRST_ONLY`/`SECOND_ONLY` and its `@1` clips.
+- 2026-12-21, Ephraim Waite's change of phase (the boss rework programme; `docs/creature_models/ephraim_waite.md`, Phase):
+  `tools/creatures/creatures/ephraim_waite_face.py` (old Ephraim's face on Asenath's, four morphs: the glare, the knit brow, the set
+  mouth, the hollow cheeks); `ephraim_waite.py` `CARRIED`/`STAGES`/`HUNG`/`HANDS` (each phase's carriage, hang and grip) and
+  `staging`; `ephraim_waite_fall.py` `phase` (the exchange); `ephraim_waite_clips.py` `old_walk`, `staged` and its `@1` clips.
+- 2026-12-21, Dr Muñoz's change of phase (the boss rework programme; `docs/creature_models/dr_munoz.md`, Phase):
+  `tools/creatures/creatures/dr_munoz_decay.py` (his flesh giving way, four morphs: the skin slackened into the bone, his blood
+  seeping at the collar and at the cuffs, the face sagged; `SHADES`, which of them darken the skin); `dr_munoz_pump.py` (`phase`: the
+  pump fails, the clutch, the stagger, the break, the sag and the rise by will); `dr_munoz_hands.py` (a palm laid on his own chest,
+  `clasped`, and a chest point carried by his second carriage, `shift`); `dr_munoz.py` `CARRIED`/`STAGES`/`HUNG`/`HANDS` and
+  `staging`; `dr_munoz_clips.py` `labour_walk`, `_labour`, `staged` and its `@1` clips. A morph that darkens the skin it moves:
+  `SHADES` in a creature's module, `shade`/`reach` in the file (`tools/creatures/morphs.py`), `morphShades` in
+  `render/models/modelMorphs.ts`, `SKIN_SHADE`/`uMorphShade` in `render/shaders/skin.ts` (set in `modelBatch.ts`), its colour
+  `MORPH_SHADE` in `data/creatureFx.ts`. A blood that seeps without gushing: `seep_<bone>` markers, `SEEP_MARK`/`MARK_SEEP` in
+  `render/models/modelMarks.ts`. His five sounds (`public/audio/sfx/munoz_*`, ElevenLabs; `CLIP_SOUNDS.dr_munoz`).
