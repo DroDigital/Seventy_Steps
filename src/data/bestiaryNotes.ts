@@ -41,7 +41,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   mi_go: 'The Fungi from Yuggoth: pinkish, crustaceous, winged, with a cluster of waving feelers where a head should be. Careful, quiet and unhurried. They take brains out and never quite finish.',
   elder_thing: 'Barrel-bodied, star-headed, with membranous wings and tubular feelers. Not our enemy by temperament: they built a world and were undone by their own servants. Sometimes they are gentle.',
   shoggoth: 'A protoplasmic mass that makes eyes and mouths at will. They obeyed once. They remember obeying. They say one thing, over and over, and it is not a word you want to hear near.',
-  star_spawn: 'Star-spawn of Cthulhu: the ones that came down with the Great Old One. Octopus-headed, winged, and large enough to make a man think of mountains.',
+  star_spawn: "Star-spawn of Cthulhu: a race shaped like octopi that came down from the stars and fought the Elder Things for the new lands, until R'lyeh sank and took them with it. What is cut from them creeps back.", // (2026-12-21, Phase 17 decision 10: the tale's note)
   yithian: 'The Great Race of Yith: rugose cones with claws and a trumpet-eyed head. They take what they need of other minds, and they put it back, mostly.',
   flying_polyp: 'Half-visible, made of whistling, they keep to windowless towers and are seen only when they wish. The wind that comes before them is what you hear first.',
   gug: "The giants of the Dreamlands' under-vaults: hairy, long-armed, with a mouth that splits upward. They were put out of the upper world for an offence no one will name.",

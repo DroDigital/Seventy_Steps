@@ -28,9 +28,9 @@ export const GREATER = tier('greater', [
     },
   },
   {
-    id: 'star_spawn', name: 'Star-spawn of Cthulhu', source: 'At the Mountains of Madness', regions: ['rlyeh'], canonLooks: true,
+    id: 'star_spawn', name: 'Star-spawn of Cthulhu', source: 'At the Mountains of Madness', regions: ['rlyeh'], canonLooks: true, voice: 'silent',
     sprite: { silhouette: 'cephalopod', palette: 'sea', scale: 4.4, eyes: 2, tentacles: 6, wings: 2 },
-    behavior: { archetype: 'brute', attacks: ['tentacle_burst', 'slam', 'grab'] },
+    behavior: { archetype: 'brute', attacks: ['spawn_lash', 'spawn_fall', 'spawn_seize', 'spawn_coil', 'spawn_reach', 'spawn_dream'] }, // its own blows (2026-12-21, Phase 17a: data/foeMovesGreater.ts)
     stats: st(1000, 150, 40, 3, 2.5, 8), drops: { echoes: 1000 }, insightOnSight: 0,
   },
   {

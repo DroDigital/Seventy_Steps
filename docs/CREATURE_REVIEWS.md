@@ -4697,6 +4697,9 @@ ten reshapes, no replacements or cuts.** Keep the recorded lines, the deaths, th
     lives).
 13. **Work in three groups.** 17a — the star-spawn. 17b — Ghatanothoa. 17c — Cthulhu, with the two star-spawn and the *Alert*.
 
+- **Decision** (2026-12-21): “Accepted”: all thirteen adopted as written, built in the three groups of decision 13, one a
+  message.
+
 ## Phase 17 sources
 
 Read in the H. P. Lovecraft Archive on 2026-12-21. The short quotations on the sheets come from these texts. The game’s look,

@@ -36,7 +36,7 @@ const own = standard.filter((d) => d.behavior.attacks.some(isFoeBlow));
 const SHARED_STILL = [
   'albino_penguin', 'being_of_ib', 'dhole',
   'gnorri', 'gug', 'shantak',
-  'star_spawn', 'venusian_man_lizard', 'wamp', 'yekubian',
+  'venusian_man_lizard', 'wamp', 'yekubian',
 ];
 
 /**
@@ -65,7 +65,7 @@ const each = own.map((d) => [d.id] as const);
 describe('which standard enemies fight as themselves (2026-12-02)', () => {
   it('there are 44 standard enemies; those with their own blows are written in data/foeMoves.ts, and the rest are listed, a list that may only shrink', () => {
     expect(standard).toHaveLength(44);
-    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'ghast', 'zoog', 'night_gaunt', 'moon_beast', 'man_of_leng', 'cat_from_saturn', 'serpent_man', 'kn_yan_dweller', 'ym_bhi', 'gyaa_yothn', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'nameless_city_reptile', 'hybrid_mummy', 'beast_in_the_cave', 'child_of_yig', 'gnoph_keh', 'mi_go', 'elder_thing', 'shoggoth', 'yithian', 'flying_polyp', 'formless_spawn', 'being_from_beyond', 'thousand_young']);
+    expect(own.map((d) => d.id)).toEqual(['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'ghast', 'zoog', 'night_gaunt', 'moon_beast', 'man_of_leng', 'cat_from_saturn', 'serpent_man', 'kn_yan_dweller', 'ym_bhi', 'gyaa_yothn', 'reanimated_corpse', 'martense_degenerate', 'exham_troglodyte', 'rat_swarm', 'winged_hybrid', 'moon_bog_wraith', 'nameless_city_reptile', 'hybrid_mummy', 'beast_in_the_cave', 'child_of_yig', 'gnoph_keh', 'mi_go', 'elder_thing', 'shoggoth', 'star_spawn', 'yithian', 'flying_polyp', 'formless_spawn', 'being_from_beyond', 'thousand_young']);
     expect(standard.filter((d) => !own.includes(d)).map((d) => d.id).sort()).toEqual(SHARED_STILL);
     expect(Object.keys(FOE_MOVES).sort()).toEqual(own.map((d) => d.id).sort());
     expect(Object.keys(WAS).sort()).toEqual(own.map((d) => d.id).sort());
@@ -85,7 +85,7 @@ describe('which standard enemies fight as themselves (2026-12-02)', () => {
       expect(Object.keys(FOE_MOVES[d.id as keyof typeof FOE_MOVES]).sort()).toEqual([...attacksOf(d)].sort());
       expect(toCombatant(d).brain!.own).toBe(true);
     }
-    expect(toCombatant(getEntity('star_spawn')!).brain!.own).toBeUndefined();
+    expect(toCombatant(getEntity('yekubian')!).brain!.own).toBeUndefined(); // (the star-spawn until its own were written: 2026-12-21, Phase 17a)
     expect(toCombatant(getEntity('keziah_mason')!).brain!.own).toBeUndefined(); // (a horror's blows are its own too, but it fights by its script)
   });
 });

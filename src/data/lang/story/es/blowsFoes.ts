@@ -118,6 +118,14 @@ export const ES_BLOWSFOES: StoryTable = {
     "A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.": "Una garganta pasajera se abre con una arcada húmeda y lanza cieno negro que queda donde cae. Seguid moviéndoos.",
     'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.': 'Ampollas vocales se hinchan y silban «¡Tekeli-li!» en un grito musical burlón. Cortad su visión, o silenciadlo de un golpe.',
   },
+  star_spawn: { // (2026-12-21, Phase 17a)
+    "The great arm on its right draws wide, then whips across at the waist. Guard it, or roll in under it.": "El gran brazo de su derecha se abre y azota luego de través a la altura de la cintura. Bloqueadlo, o rodad por debajo hacia él.",
+    "It rears on its coil to its full height and lets its whole mantle fall on you. Roll aside as it tips.": "Se yergue sobre su ovillo en toda su altura y deja caer sobre vosotros el manto entero. Rodad a un lado cuando se vuelque.",
+    "Both great arms open wide to gather you to its beak. No guard holds them; be gone as they open.": "Sus dos grandes brazos se abren de par en par para llevaros a su pico. Ningún bloqueo los detiene; alejaos en cuanto se abran.",
+    "Its lesser arms uncoil round it in turn, then all sweep back further out. Roll the first; be clear of the second.": "Sus brazos menores se desenrollan uno tras otro a su alrededor y luego vuelven todos, más lejos. Rodad ante el primero; alejaos del segundo.",
+    "One arm thins and pours down between the stones, to come up under your feet. Walk on, and roll as the mark holds.": "Un brazo se adelgaza y se cuela entre las piedras para salir bajo vuestros pies. Seguid andando, y rodad cuando la marca se detenga.",
+    "It goes still, dark bands crawl over its skin, and a thought strikes your mind. Get out of its reach, or strike it.": "Se queda inmóvil, unas franjas oscuras le recorren la piel y un pensamiento golpea vuestra mente. Salid de su alcance, o golpeadlo.",
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Su frente roma se lanza contra vosotros y la boca oculta se cierra de golpe. Bloquead; es rápido, no pesado.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Se afianza sobre sus cuatro patas y los tentáculos de su lomo azotan de lado a lado ante él. Retroceded, o rodad por debajo.",

@@ -4259,6 +4259,26 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
 - Both gods stand above their `RECALIBRATED` floors today (0.68 lives against 0.502, 0.57 against 0.498). Blows that reach less
   and warn longer will cost less, so both are measured again as they are built.
 
+### Phase 17a — the star-spawn (2026-12-21)
+
+Decisions 1–13 of Phase 17 adopted as written (the author: “Accepted”). By decision 13 this group is the star-spawn alone; 17b
+(Ghatanothoa) and 17c (Cthulhu) wait for the author’s word. It is recorded here, beside Phase 17 on paper, and not at the end of
+the file, because Phase 16’s next group writes there and whichever comes second merges. What the data side needed:
+
+- **Its own seven blows** (decision 3) are the sheet’s table in `data/foeMovesGreater.ts` (`spawn_*`), with their lines in
+  `data/foeBlows.ts`, their sounds in `data/creatureSounds.ts`, lessons in de/fr/es, and the behaviour list in
+  `entities/greater.ts`. The ids are `spawn_*` and not `star_*`, which would read as the sky’s.
+- **It is silent** (`voice: 'silent'`): no call, alert, hurt or death cry, only the sounds of what it moves, as the night-gaunt
+  is. The thought begins in a low pulse (`rumble`) and lands in a whisper.
+- **What it deals falls.** The powers still sum to 4.20, over seven blows where there were three: none is above 1.25 (they were
+  1.2 to 1.6), and every opening blow begins later, 34 to 54 frames in where they had 28 to 30 (`docs/BOSS_WEIGHT.md`). In one
+  minute against one who stands still, met from 8 m (`tests/foeAfar.test.ts`), its blows deal 753 where the old three dealt 1236
+  (−39%), and the mind loses 158 where it lost 170 (−7%).
+- **Cthulhu calls two of them**, so his fight moves with theirs, before he is touched: 109 s and 0.61 lives where it was 96 s and
+  0.57, inside the band [0.4, 1]. `docs/BALANCE.md` is not written again until the programme’s list is done (2026-12-19).
+- **Its field note** (decision 10) is the sheet’s, in four languages.
+- The tests that leaned on it as a creature still on the library’s blows now lean on the Yekubian (`tests/foeMovesets.test.ts`).
+
 ### Phase 16a — the ghast, the zoog, the night-gaunt, the moon-beast, the man of Leng, the cat from Saturn (2026-12-21)
 
 Decisions 1–11 of Phase 16 adopted as written (the author). What the data side needed beyond them:

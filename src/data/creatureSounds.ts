@@ -205,7 +205,13 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   shoggoth: s('penguin', 'slime', 'gargle', 'dieSlime', 0.95, 1.1,
     { tentacle_burst: 'slime', grab: 'slime', slam: 'slime', shog_lash: 'slime', shog_lash_2: 'whip', shog_engulf: 'gargle', shog_slam: 'thud', shog_pustules: 'splat', shog_slime: 'spit', shog_pipe: 'penguin' },
     { shog_slime: 'gurgle', shog_pipe: 'wail' }),
-  star_spawn: s('bellow', 'dragon', 'roar', 'dieBig', 0.6, 0.75),
+  // (2026-12-21, Phase 17a, decision 3: it gives no cry, for the tale gives the Great Old Ones "transmitted thought" for speech; only its
+  // blows sound, by what they move: the great arm's whip, the mantle's boom on the stone, the arms' slap, the lesser arms' swipe and slime,
+  // the arm gurgling down a joint of the paving and the thought's whisper; the arm is heard thinning, wet, and the thought begins in a pulse
+  // so low that it is felt before it is heard)
+  star_spawn: { pitch: [0.6, 0.75],
+    attacks: { spawn_lash: 'whip', spawn_fall: 'boom', spawn_seize: 'splat', spawn_coil: 'swipe', spawn_coil_2: 'slime', spawn_reach: 'gurgle', spawn_dream: 'whisper' },
+    tells: { spawn_reach: 'slime', spawn_dream: 'rumble' } },
   // (2026-12-17, Phase 14a, its own blows: projector lightning zap and heavy ray, twin pincer sweeps, scissor clamp, close overload arc and
   // three-eyed clicking study; the projector shutter clicks first, the mind-probe begins in rapid claw-chatter)
   yithian: s('click', 'whisper', 'bat', 'dieBreath', 0.7, 0.85,

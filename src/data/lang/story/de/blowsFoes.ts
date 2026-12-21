@@ -118,6 +118,14 @@ export const DE_BLOWSFOES: StoryTable = {
     "A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.": "Ein jäher Schlund klafft mit nassem Würgen auf und schleudert schwarzen Schleim, der liegen bleibt. Bleibt in Bewegung.",
     'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.': 'Stimmblasen schwellen an und pfeifen spöttisch „Tekeli-li!“ in singendem Ruf. Brecht seine Sichtlinie, oder schlagt es ab.',
   },
+  star_spawn: { // (2026-12-21, Phase 17a)
+    "The great arm on its right draws wide, then whips across at the waist. Guard it, or roll in under it.": "Der große Arm zu ihrer Rechten holt weit aus und peitscht dann in Hüfthöhe quer herüber. Blockt ihn, oder rollt darunter hinein.",
+    "It rears on its coil to its full height and lets its whole mantle fall on you. Roll aside as it tips.": "Sie bäumt sich auf ihrem Knäuel zu voller Höhe auf und lässt den ganzen Mantel auf euch fallen. Rollt zur Seite, sobald sie kippt.",
+    "Both great arms open wide to gather you to its beak. No guard holds them; be gone as they open.": "Beide großen Arme öffnen sich weit, um euch an ihren Schnabel zu ziehen. Kein Block hält sie; seid fort, wenn sie sich öffnen.",
+    "Its lesser arms uncoil round it in turn, then all sweep back further out. Roll the first; be clear of the second.": "Ihre kleineren Arme entrollen sich nacheinander rings um sie, dann fegen alle weiter außen zurück. Rollt durch den ersten Schlag; seid beim zweiten außer Reichweite.",
+    "One arm thins and pours down between the stones, to come up under your feet. Walk on, and roll as the mark holds.": "Ein Arm wird dünn und rinnt zwischen die Steine hinab, um unter euren Füßen hervorzukommen. Geht weiter, und rollt, wenn das Mal innehält.",
+    "It goes still, dark bands crawl over its skin, and a thought strikes your mind. Get out of its reach, or strike it.": "Sie erstarrt, dunkle Bänder kriechen über ihre Haut, und ein Gedanke trifft euren Geist. Verlasst ihre Reichweite, oder schlagt zu.",
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Seine stumpfe Front schnellt vor, und das verborgene Maul schnappt zu. Blockt es; es ist schnell, nicht schwer.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Es stemmt sich auf alle vier Beine, und die Tentakel seines Rückens peitschen weit über seine Front. Tretet zurück, oder rollt darunter durch.",

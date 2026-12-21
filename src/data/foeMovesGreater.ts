@@ -84,6 +84,24 @@ export const GREATER_FOE_MOVES = {
     shog_slime: own('spit', { windup: 44, active: 1, recovery: 36, power: 0.6, poise: 0.3, range: [2.4, 9.5], bolts: { speed: 9.2, radius: 0.32, lob: true }, pool: { radius: 1.35, life: 220, tick: 30, power: 0.18 }, by: 'maw', from: 'gullet' }, 'A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.'),
     shog_pipe: own('roar', { windup: 46, active: 24, recovery: 32, range: [2.4, 9.5], sanity: 0.45, by: 'maw', from: 'gullet' }, 'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.'),
   },
+  // The star-spawn of Cthulhu ("At the Mountains of Madness"; docs/creature_models/star_spawn.md, decided 2026-12-21, Phase 17a): "a land
+  // race of beings shaped like octopi and probably corresponding to the fabulous pre-human spawn of Cthulhu", "composed of matter more
+  // widely different from that which we know than was the substance of the Old Ones", "able to undergo transformations and reintegrations
+  // impossible for their adversaries". So an octopus that walks: the right of its two great arms whips across (`spawn_lash`), it rears on
+  // the coil behind it and lets the whole mantle fall (`spawn_fall`, the old slam's job), both great arms gather you to the beak
+  // (`spawn_seize`, the old grab's), and its lesser arms uncoil round it and come back wider (`spawn_coil`..`_2`, the old burst's). From
+  // afar one arm thins into the joints of the paving and comes up under your feet (`spawn_reach`, one of its transformations), and it
+  // strikes the mind, for of the Great Old Ones it is said that "Their mode of speech was transmitted thought" ("The Call of Cthulhu":
+  // `spawn_dream`). It gives no cry. Every opening wind-up is at least the 33 frames a body of 4.18 m asks (docs/BOSS_WEIGHT.md).
+  star_spawn: {
+    spawn_lash: own('sweep', { windup: 34, active: 6, recovery: 26, power: 0.6, poise: 0.5, range: [0, 2], reach: 1.5, radius: 0.42, height: 0.4, arc: [85, -45], by: 'armR' }, 'The great arm on its right draws wide, then whips across at the waist. Guard it, or roll in under it.'),
+    spawn_fall: own('slam', { windup: 44, active: 6, recovery: 40, power: 1.25, poise: 1.3, range: [0, 2.2], reach: 1.1, radius: 0.95, height: 0.25, arc: [0, 0], lunge: 0.6, by: 'mantle' }, 'It rears on its coil to its full height and lets its whole mantle fall on you. Roll aside as it tips.'),
+    spawn_seize: own('grab', { windup: 38, active: 6, recovery: 42, power: 0.95, poise: 0.6, range: [0, 1.8], reach: 1.15, radius: 0.5, height: 0.35, arc: [40, -40], by: 'arms' }, 'Both great arms open wide to gather you to its beak. No guard holds them; be gone as they open.'),
+    spawn_coil: own('tentacle_burst', { windup: 36, active: 10, recovery: 10, power: 0.5, poise: 0.5, range: [0, 2.25], reach: 1.55, radius: 0.55, height: 0.3, arc: [-130, 130], follow: 'spawn_coil_2', by: 'arms' }, 'Its lesser arms uncoil round it in turn, then all sweep back further out. Roll the first; be clear of the second.'),
+    spawn_coil_2: link('tentacle_burst', { windup: 20, active: 12, recovery: 34, power: 0.55, poise: 0.6, reach: 1.75, radius: 0.6, height: 0.3, arc: [150, -150], by: 'arms' }),
+    spawn_reach: own('tentacle_rise', { windup: 46, recovery: 40, power: 0.35, poise: 0.6, range: [2, 9], marks: { count: 1, ring: [0, 0], delay: 70, radius: 1.1, seek: { speed: 3.4, lock: 30 } }, by: 'armL' }, 'One arm thins and pours down between the stones, to come up under your feet. Walk on, and roll as the mark holds.'),
+    spawn_dream: own('roar', { windup: 54, active: 24, recovery: 34, range: [2, 9], sanity: 0.45, by: 'head', from: 'brow' }, 'It goes still, dark bands crawl over its skin, and a thought strikes your mind. Get out of its reach, or strike it.'),
+  },
   // The Yithian ("The Shadow out of Time"; docs/creature_models/yithian.md, decided 2026-12-17, Phase 14a): "enormous, iridescent cones",
   // "four flexible, cylindrical members", "two of them were enormous claws or nippers", "camera-like weapons which produced tremendous
   // electrical effects", "irregular yellowish globe... three great dark eyes... four slender grey stalks... eight greenish antennae or
