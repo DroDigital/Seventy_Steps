@@ -162,6 +162,10 @@ uniform float uSkinDual;
 uniform vec4 uJoint[${SKIN_PARTS.most}]; // each part's joint in the rest pose, and the bone that carries it
 uniform float uMind; // 0..1: a failing mind's hold on what it sees of the creatures (render/fx.ts: mind)
 uniform vec3 uBreath; // the parts whose colour changes as it breathes, as bits by part: the tinged, the ringed; and its breaths a second (data/creatureFx.ts BREATH)
+#ifdef COLOSSUS_FUR
+uniform highp sampler2D uFurMotion;
+attribute vec3 aLock; // length, share along the strand, lean
+#endif
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 attribute float aPart;
@@ -196,6 +200,22 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vec4 place = texelFetch(uBones, ivec2(3, row), 0);
   bodyLit = vBody.x;
   skinBlend(skinMorph(p, row, own.z, uTime), n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
+#ifdef COLOSSUS_FUR
+  float along = aLock.y;
+  vec3 lag = texelFetch(uFurMotion, ivec2(int(aSkinIndex.x), row), 0).xyz;
+  if (aSkinWeight.y > 0.) lag = mix(lag, texelFetch(uFurMotion, ivec2(int(aSkinIndex.y), row), 0).xyz,
+                                    aSkinWeight.y / (aSkinWeight.x + aSkinWeight.y));
+  vec3 back = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER}, row), 0), vec3(0., 0., -1.));
+  vec3 down = vec3(0., -1., 0.);
+  vec3 side = cross(wn, down);
+  vec3 bend = down * (0.50 + along * 0.75) + lag * along * 1.65 + side * aLock.z;
+  bend += back * smoothstep(0.35, 0.98, wn.y) * along;
+  // Tangential drag lets the lock trail over the hide, never turn through it.
+  bend -= wn * dot(bend, wn);
+  vec3 lockDir = normalize(wn * (1.0 - 0.48 * along) + bend);
+  float furScale = texelFetch(uBones, ivec2(${SKIN_HEADER} + 1, row), 0).w;
+  wp += furScale * (lockDir * (aLock.x * along) - wn * .025);
+#endif
   vRest = p; vRow = aRow; vCut = 0.0;
   float partBit = exp2(floor(aPart + 0.5));
   vBreath = vec2(mod(floor(uBreath.x / partBit), 2.0), mod(floor(uBreath.y / partBit), 2.0));

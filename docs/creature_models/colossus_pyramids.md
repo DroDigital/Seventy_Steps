@@ -137,3 +137,101 @@ sand dune base, cartoon, cute, toy`
 - [colossus_pyramids_turn_lantern.png](colossus_pyramids_turn_lantern.png)
 - [colossus_pyramids_acts.png](colossus_pyramids_acts.png) (`colossus_hammer`, `colossus_jaws`, `stoop`)
 - [colossus_pyramids_strike.png](colossus_pyramids_strike.png) (`colossus_paw --volumes`)
+
+## Rework — the god that feeds
+
+The investigator fights the god as it emerges. In [the last paragraphs of Under the Pyramids](https://www.hplovecraft.com/writings/texts/fiction/up.aspx)
+the witness first mistakes a feeding hand for the animal. Only the hand is hippo-sized. Making it alone fourteen metres high would lose
+that second discovery. The two rows should be legible at sword height before the player looks up into the larger mouth. The hands
+still come first and the god still falls to sand in the open Temenos.
+
+I could verify fewer than ten clear illustrations. I searched DeviantArt by both titles and by artist. ArtStation search and Bing
+Images yielded no further usable pictures. These are visual references only. None of their pixels go into the game.
+
+- [Parthidens](https://www.deviantart.com/parthidens/art/Under-the-Pyramids-432750553) fans the slender feelers out of a compact
+  row. The eye follows the tips before it sees the wrist.
+- [gomro](https://www.deviantart.com/gomro/art/From-UNDER-THE-PYRAMIDS-840627895) puts yellow hair and long hard points against
+  the black aperture. Keep that value contrast between the feeding heads and the body behind.
+- [MaestroMorte](https://www.deviantart.com/maestromorte/art/Under-The-Pyramids-496850784) crowds different animal faces together
+  in a mass of hair. Vary their size, pitch and appetite independently, with no row of long necks.
+- [Muninsheim](https://www.deviantart.com/muninsheim/art/Imprisoned-with-the-Pharaohs-451280129) makes the face a dark hollow
+  broken by curling shapes. Keep the great dark gape visible from the front.
+- [Spearhafoc](https://www.deviantart.com/spearhafoc/art/The-Great-Sphinx-471616459) contrasts dark blue flesh with ochre,
+  long forelimbs and a high head. Keep the high head but let the mouths on the ground do the reaching.
+
+I could not retrieve MelitaGermaine's Sphinx. I excluded SubComFeppo's floating humanoid and images of the procession, the
+architecture or a mummy alone. The tale settles the relative sizes, the nervous movement and the rigid feeding strokes.
+
+### After the first turn
+
+The upright body (task `01a2944f-1131-71d9-b0b8-ccb09d3bb6e2`, asset `01a29450-20cd-7e71-8ece-d9d2166d694e`)
+looked fragile. Its yellow hood also recalled Hastur. The replacement stands on four heavy legs, with the mane on
+the shoulders and back and the muzzle bare. The upper teeth meet the lip until the god lifts its head.
+
+The hand generation grew more than five faces and little feet. Its hairy back forms the horizontal pad. The feet
+fold into the sole and the extra faces disappear under locks sampled from the back. Five separately hinged heads
+grow directly from the pad, in proportions 0.43, 0.91, 1.24, 1.24 and 0.66. Each pair of hooks starts in a mouth.
+The two project at different pitches and times. The wrist shares skin weights with the pad. Both hands lie flat at
+impact and spread apart before the larger muzzle comes down. The mane, pads and smaller heads use the same
+ochre ramp, with dark roots and streaks that follow the locks.
+
+### After the second review
+
+We kept the weight, the wrist joins and the five mouths. A brown muzzle and a wash of tawny hair still read as a
+lion. The higher forequarters now show the blue-black chest, belly and inner legs between the locks, as in
+Spearhafoc's contrast of dark flesh with ochre. The face sinks in behind the jaws. Six jointed feelers curl over
+the opening and spread as the god calls, following Muninsheim's hollow. The hair darkens where it meets the mouths.
+Each head has its own pitch, height and swell of hair. The hooks have a dull ivory finish with no emission.
+All twenty meshes have consistent outward winding. Both lighter levels preserve the seams of the texture.
+
+Export GLB, unpack with glb_plain.mjs and import each with tripo_body.py --ahead x.
+
+| Import folder | Tripo task | Asset |
+| --- | --- | --- |
+| colossus_source3 (body) | 01a29490-8ae5-7725-8478-084742d1f08f | 01a29492-18fc-7646-9cc2-6ba27adf14a9 |
+| colossus_source2 (hand) | 01a29490-85d9-7d83-bbab-584dae8c4b5d | 01a29491-fcb4-7ddc-998e-d60743a3be03 |
+| colossus_feeder | 01a2944e-d9c9-7ba0-9bac-8f744d68497a | 01a2944f-ff8a-72ae-8bf5-9fc8c7840aa0 |
+
+### Weight and timing
+
+The elbows fold back toward the ribs, with a little room outside the chest. The earlier directions
+bent the forelimbs forward under load. The wrist targets and the placement of the hands are unchanged.
+
+The hips move under the breath at rest. The walk shifts the pelvis 42 cm from side to side and 18 cm
+vertically. At speed the two hind feet push off in succession and the two wrists catch separately.
+Each limb bears weight for 70 frames of the 104-frame walk and 26 of the 68-frame run. In a turn each
+hind foot lifts and comes down while the other supports the haunches.
+
+The chest yields to a hit before the head. On a slam the hands accelerate into contact, then the
+chest and head settle in succession. The hammer still hits at frame 66. The biggest step of a hand
+in that clip fell from 1.26 m to 0.47 m in a frame. The snatching mouths continue moving through the
+windup. The fall starts on one side and the two hands come down at different times.
+
+### Finished mesh and motion
+
+The crouched body stands 13.74 m in its 14 m capsule. The 1,024 px page carries 24 texels per metre
+(density 0.78 to 1.20 of the median, worst pull 1.50). The three levels have 14,600, 10,600 and 7,200 triangles.
+The 77 bones carry 35 clips over 2,820 frames. The file is 3,954,400 bytes. The combat bake keeps 44 capsules
+and 5,196 keys across 25 clips in 51,737 bytes.
+
+The solver issued no warnings. The full mesh check found no faults in the body or hands. The loose lip
+feelers can cross as the mouth opens. The collapse starts with the feelers in their raised second-phase pose.
+I checked five frames of each clip from the quarter view. In the game I checked the turn, the nearest hand
+from 1.6 m eye height, the whole body at fighting distance and frames 35, 54 and 94 of the change.
+
+### The coat
+
+The game grows the fur from the painted skin. The longest locks lie along the mane and shoulders.
+Those on the hands shorten around the wet mouths. The jaw hollow, hooks and lip feelers stay clear.
+The hairs trail the moving joints and settle after a blow. To see the effect, stand off one wrist
+as the hammer comes down, then watch the mane when the great head lifts.
+
+| Level | Locks | Line segments |
+| --- | ---: | ---: |
+| Near | 25,172 | 50,344 |
+| Middle | 13,426 | 26,852 |
+| Far | 5,836 | 5,836 |
+
+The near and middle levels bend each lock halfway along its length. At the far level a single
+line carries the tip. Motion comes from shared springs along the skeleton. Hairs do not collide
+with one another or cast individual shadows. The offline mesh checker shows the underlying skin.

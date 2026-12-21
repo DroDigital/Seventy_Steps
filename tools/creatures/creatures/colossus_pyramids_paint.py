@@ -1,107 +1,73 @@
-"""
-Colossus Beneath the Pyramids texture painter (`paint()` -> `rgb, glow`, 1024 px):
-- Weathered ochre sandstone plates, cracked dark fissures, and coarse yellowish-brown lion-mane hair mats
-  sampled from the Tripo body (`colossus_pyramids_body.py`) with sunken unlit dark eyes (`glow = 0` everywhere, ZERO eye glow or halo).
-- Twin custom 5-headed hippo-sized forepaws (`pawL`, `pawR`) painted in cracked tomb sandstone, dark predator maws, and filthy dark-ochre darting tentacles.
-"""
-
-from __future__ import annotations
-
+"""Dirty ochre locks over blue-black hide. The face is a hollow between the lips."""
 import numpy as np
 
 import colossus_pyramids_body as bd
 import colossus_pyramids_parts as parts
-import tripo_paint as tp
 
 
-def _fang_mask(pm: np.ndarray):
-    """Identify vertices lying on any of the 60 forepaw ivory fangs."""
-    if not parts.FANG_SPECS or len(pm) == 0:
-        return np.zeros(len(pm), dtype=bool)
-    hit = np.zeros(len(pm), dtype=bool)
-    for fb, ft, rb in parts.FANG_SPECS:
-        ab = ft - fb
-        ab2 = max(float(ab @ ab), 1e-8)
-        t = np.clip(((pm - fb) @ ab) / ab2, 0.0, 1.0)
-        closest = fb[None, :] + t[:, None] * ab[None, :]
-        r_lim = rb * (1.28 - 0.85 * t) + 0.012
-        d2 = np.sum((pm - closest) ** 2, axis=1)
-        hit |= d2 <= (r_lim ** 2)
-    return hit
+def ramp(v):
+    t = np.clip(v, 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def paint(surf, kit, skin, mod, sk):
-    m, p, n = surf.mask, surf.pos, surf.nrm
-    bone_m = surf.bone[m]
-    paw_bones = {
-        sk.index(b)
-        for pname in ('pawL', 'pawR')
-        for b in mod.PARTS[pname]
-    }
-    tent_bones = {
-        sk.index(sp[k])
-        for sp in bd.ALL_PAW_SPECS
-        for k in ('ta_name', 'tb_name')
-    }
-    jaw_bones = {
-        sk.index(sp['j_name'])
-        for sp in bd.ALL_PAW_SPECS
-    }
-    on_paw_m = np.isin(bone_m, list(paw_bones))
-    on_tent_m = np.isin(bone_m, list(tent_bones))
-    on_pawjaw_m = np.isin(bone_m, list(jaw_bones))
+    m = surf.mask
+    p, bone = surf.pos[m], surf.bone[m]
+    x, y, z = p.T
+    grit = kit.noise(13., seed=37, octaves=2)[m]
+    locks = kit.noise(2.5, seed=53, octaves=3)[m]
+    grain = kit.noise(.92, seed=14, octaves=3)[m]
+    strand = np.sin(39 * x + 23 * z + 4 * y + 9 * locks)
+    # Start with hide everywhere, including the shared weights across the wrists.
+    flesh = (.48 + .49 * grain + .26 * grit)[:, None] * [.13, .225, .335]
+    rgb = flesh.copy()
+    wet = np.zeros(len(p))
+    fur = np.zeros(len(p))
+    tone = locks.copy()
+    curls = np.isin(bone, [sk.index(n) for n in mod.PARTS['feelers'] if n.startswith('lip')])
+    body = ~np.isin(bone, [sk.index(b) for part in ('pawL', 'pawR', 'feelers') for b in mod.PARTS[part]])
+    source = bd.whole().colour(p[body])
+    tone[body] = source @ [.29, .59, .12]
+    rgb[body] *= (.58 + .92 * tone[body, None])
+    # Draw the break in the hair continuously over the skin, never per triangle.
+    edge = 1.15 * (locks - .5) + .83 * (grain - .5) + .06 * strand
+    mane = ramp((y - 7.6) / 2.4 + edge) * ramp((4.8 - z) / 1.1 + edge)
+    outer = ramp((abs(x) - 2.18) / 1.12 + edge) * ramp((y - .85) / 1.3)
+    back = ramp((y - 6.4) / 1.9 + edge) * ramp(1 - z)
+    fur[body] = np.maximum.reduce([mane, outer, back])[body]
+    throat = ramp((z - 4.2) / .95) * ramp((y - 8.65) / .9) * ramp((13 - y) / 1.4)
+    hollow = throat * ramp((1.85 - abs(x)) / .72)
+    rgb[body] *= (1 - .90 * hollow[body, None])
+    teeth = throat * ramp((.55 - abs(y - 10.27)) / .35) * ramp((tone - .45) / .28)
+    rgb[body] += teeth[body, None] * [.52, .43, .29]
+    rgb[curls] = (.63 + .54 * locks[curls, None]) * [.17, .245, .33]
+    for side, wrist in [('L', bd.WRIST_L), ('R', bd.WRIST_R)]:
+        pad = bone == sk.index('paw' + side)
+        local = p[pad] - [wrist[0], 0, 0]
+        if side == 'R':
+            local[:, 0] *= -1
+        local[:, 1] = 1.48 + abs(local[:, 1] - .95) * .44
+        tone[pad] = parts.pad().colour(local) @ [.29, .59, .12]
+        fur[pad] = ramp(.32 + y[pad] * .72 + edge[pad])
+        wet[pad] = .42 * ramp((z[pad] - 3.72) / .65) + .35 * ramp(1 - y[pad])
 
-    sx, sy, sz = bd.scales()
-    raw_q = np.stack([p[m, 0] / sx, p[m, 1] / sy, p[m, 2] / sz], -1)
-    tri_rgb = bd.whole().colour(raw_q)
-
-    vein = kit.noise(1.8, seed=19, octaves=3)[m]
-    grit = kit.noise(6.5, seed=37, octaves=2)[m]
-    hair = kit.noise(14.0, seed=61, octaves=2)[m]
-    lum = tp.luma(tri_rgb)
-
-    # Shift Tripo ochre slightly weathered tomb sandstone + grime creases while keeping all hair/carving contrast
-    base = tri_rgb * (0.86 + 0.22 * lum[:, None])
-    crack = tp.ramp(0.32, 0.16, vein)
-    base *= (1.0 - 0.34 * crack)[:, None]
-    grime_tint = np.array([0.45, 0.38, 0.25])
-    base = base + (grime_tint - base) * (0.18 * (1.0 - grit))[:, None]
-
-    # Deepen sunken eye sockets & inner mouth softly (smooth radial falloff; ZERO blocky forehead patches or glow)
-    pm = p[m]
-    d_m = np.sqrt((pm[:, 0] / 0.75) ** 2 + ((pm[:, 1] - 9.55) / 0.78) ** 2 + ((pm[:, 2] - 5.15) / 0.65) ** 2)
-    mouth_w = tp.ramp(1.15, 0.45, d_m) * tp.ramp(4.55, 4.95, pm[:, 2])
-    base = base * (1.0 - 0.58 * mouth_w[:, None]) + np.array([0.04, 0.025, 0.015]) * mouth_w[:, None]
-    d_eL = np.linalg.norm(pm - np.array([0.48, 10.65, 4.82]), axis=1)
-    d_eR = np.linalg.norm(pm - np.array([-0.48, 10.65, 4.82]), axis=1)
-    eye_w = np.maximum(tp.ramp(0.28, 0.06, d_eL), tp.ramp(0.28, 0.06, d_eR)) * tp.ramp(4.45, 4.75, pm[:, 2])
-    base = base * (1.0 - 0.52 * eye_w[:, None])
-
-    # Paint custom 5-headed monstrous hippo forepaws (`pawL`, `pawR`)
-    if on_paw_m.any():
-        tan_hair = np.array([0.69, 0.56, 0.34])
-        ochre_hide = np.array([0.56, 0.44, 0.27])
-        crevice = np.array([0.20, 0.15, 0.10])
-        streak = 0.5 + 0.5 * np.sin(pm[:, 2] * 7.5 + pm[:, 0] * 6.0 + 3.0 * hair)
-        paw_col = crevice + (ochre_hide - crevice) * (0.35 + 0.45 * grit + 0.20 * surf.ao[m])[:, None]
-        paw_col = paw_col + (tan_hair - paw_col) * (0.48 * streak * np.clip(n[m, 1] + 0.35, 0.0, 1.0))[:, None]
-        if on_pawjaw_m.any():
-            paw_col[on_pawjaw_m] = paw_col[on_pawjaw_m] * 0.62 + np.array([0.06, 0.04, 0.03])
-        if on_tent_m.any():
-            ring = 0.5 + 0.5 * np.sin(pm[on_tent_m, 2] * 11.0 + hair[on_tent_m] * 2.5)
-            tent_col = np.array([0.42, 0.31, 0.18]) * (0.72 + 0.42 * vein[on_tent_m])[:, None]
-            tent_col = tent_col * (0.78 + 0.36 * ring)[:, None]
-            paw_col[on_tent_m] = tent_col
-        on_fang = on_paw_m.copy()
-        on_fang[on_paw_m] = _fang_mask(pm[on_paw_m])
-        if on_fang.any():
-            ivory = np.array([0.79, 0.72, 0.55])
-            paw_col[on_fang] = ivory * (0.85 + 0.18 * grit[on_fang])[:, None]
-        base[on_paw_m] = paw_col[on_paw_m]
-
-    # Ambient occlusion weighting
-    base *= (0.74 + 0.30 * surf.ao[m])[:, None]
-    col = np.zeros(p.shape, float)
-    col[m] = np.clip(base, 0.0, 1.0)
-    glow = np.zeros(m.shape, float)  # ZERO unlit glow on Colossus eyes or body
-    return col, glow
+    for sp in bd.ALL_PAW_SPECS:
+        head = np.isin(bone, [sk.index(sp[k]) for k in ('h_name', 'j_name')])
+        origin, axes = parts.frame(sp)
+        local = (p[head] - origin) @ np.linalg.inv(axes)
+        face = parts.feeder().colour(local)
+        tone[head] = face @ [.29, .59, .12]
+        rgb[head] = face * [.74, .82, .91]
+        fur[head] = ramp((face[:, 0] - face[:, 2] - .04) * 4)
+        wet[head] = .66 * ramp((local[:, 2] - .12) / .4) * ramp((.81 - local[:, 1]) / .41)
+        for k, (root, tip) in zip(('ta_name', 'tb_name'), sp['hooks']):
+            hook = bone == sk.index(sp[k])
+            axis = tip - root
+            depth = ((p[hook] - root) @ axis) / (axis @ axis)
+            rgb[hook] = [.19, .092, .066] + ramp(depth[:, None]) * [.27, .29, .21]
+    light = np.clip(.55 * tone + .35 * locks + .21 * grit + .105 * strand, 0, 1)
+    ochre = [.23, .144, .047] + light[:, None] * [.72, .59, .29]
+    rgb += (ochre - rgb) * fur[:, None]
+    col = np.zeros_like(surf.pos)
+    col[m] = np.clip(rgb * ((1 - .71 * wet) * (.56 + .5 * surf.ao[m]))[:, None], 0, 1)
+    return col, np.zeros(m.shape)

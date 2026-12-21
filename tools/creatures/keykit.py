@@ -273,10 +273,12 @@ def clip_block(blob, sk, c):
     tracks = []
     n = c['frames'] + 1
     times = np.arange(n)
+    # A long limb can amplify a small joint error into visible slip at its planted end.
+    tolerances = getattr(sk, 'rot_tolerance', {})
     for b in range(len(sk.names)):
         r = c['rot'][:, b]
         if np.abs(r - IDENT).max() > 1e-4:
-            keep = reduce(times, r, _rot_error, ROT_TOL)
+            keep = reduce(times, r, _rot_error, tolerances.get(sk.names[b], ROT_TOL))
             tracks.append(s7m.track_block(blob, b, 'rot', keep, r[keep]))
         p = c['pos'][:, b]
         if np.abs(p).max() > 1e-5:

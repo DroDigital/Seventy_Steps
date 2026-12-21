@@ -57,6 +57,12 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     gills: near('gillFlare'),
     call: far('measuredCall'),
   },
+  colossus_pyramids: {
+    sandstrain: far('sandstrain'),
+    hookclack: near('hookclack'),
+    pitbellow: far('pitbellow'),
+    sandshed: far('sandshed'),
+  },
   mother_hydra: { // (her rework, her `phase`: she sinks and the hide of her back strains, four eel necks tear out of it one after another in ichor, each lashes as it comes whole, and all four hiss as she rises to her height)
     strain: near('fleshStrain'),
     tear: far('fleshTear'),
