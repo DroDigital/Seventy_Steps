@@ -4234,6 +4234,31 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
   sheets, none made.
 - Hypnos (0.27 lives) and the High Priest (0.16) sit far under their `RECALIBRATED` floors (0.454, 0.463): recalibrate as built.
 
+### Phase 17 on paper — Mu & R’lyeh (2026-12-21)
+
+- "Phase 17" read as the next realm of the programme after the Dreamlands (CREATURE_MODELS §15, `regions.ts`), and opened as
+  every phase since the thirteenth has been: on paper, for the author to decide. The author asked for a branch and a pull
+  request of its own, clear of Phase 16, which is under way. So this pass adds sheets and a
+  [review](CREATURE_REVIEWS.md#phase-17-decisions) at the end of its file, keeps its lines in the shared documents apart from
+  where Phase 16’s builds write theirs, and changes nothing in the game.
+- The star-spawn, Ghatanothoa and Cthulhu have sheets (§§66–68). The realm’s four other foes are already models; it has no ally.
+- References were gathered as the earlier phases gathered theirs (the author’s reminder): pictures from DeviantArt and
+  ArtStation, kept in the scratchpad and credited on each sheet, by 37, 30 and 51 artists, with Lovecraft’s own two drawings of
+  the idol. Where the pictures and the tale differ the tale wins: the star-spawn is an octopus that walks, not the small winged
+  Cthulhu that two artists in three draw, and Ghatanothoa has one trunk and no mouths strewn over it.
+- Ghatanothoa’s direct blows reach 33 and 34 m from its middle in a ring of 23 m, Cthulhu’s 36 to 84 m in one of 48 m. All eight
+  are proposed again at the reach of the limb that strikes, with the wind-ups `docs/BOSS_WEIGHT.md` asks (72 frames at 20 m, 102
+  at 40 m).
+- Faults of today’s fights found by measuring, to be mended in the build: six of Ghatanothoa’s twelve lava marks are never laid
+  and up to half its vents are drawn onto the wall; the two star-spawn Cthulhu calls are set down inside his body and thrown out
+  of it in one frame.
+- Cthulhu is proposed with one page of 2048 px, not the two pages §6 allows a colossus: the game draws only the first page of a
+  skin, and pages have had no ceiling since 2026-12-19.
+- Two field notes say what the tales do not (the star-spawn’s wings, Ghatanothoa’s priests hidden in the cave). Corrections are
+  proposed on the sheets, none made.
+- Both gods stand above their `RECALIBRATED` floors today (0.68 lives against 0.502, 0.57 against 0.498). Blows that reach less
+  and warn longer will cost less, so both are measured again as they are built.
+
 ### Phase 16a — the ghast, the zoog, the night-gaunt, the moon-beast, the man of Leng, the cat from Saturn (2026-12-21)
 
 Decisions 1–11 of Phase 16 adopted as written (the author). What the data side needed beyond them:

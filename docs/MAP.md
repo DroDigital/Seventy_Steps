@@ -453,6 +453,8 @@ New work adds its line here, not to CLAUDE.md.
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`
   cover the standard bodies. `docs/creature_models/{hypnos,high_priest,bokrug,great_ones}.md` cover the horrors.
+- 2026-12-21, Phase 17 on paper, Mu and R’lyeh. [The review](CREATURE_REVIEWS.md#phase-17-decisions) covers §§66–68, the
+  star-spawn’s moveset and the two gods’ attack tables. The sheets are `docs/creature_models/{star_spawn,ghatanothoa,cthulhu}.md`.
 - 2026-12-21, the Dreamlands, part 1 (Phase 16a; `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn}.md`):
   `tools/creatures/region_skin.py` (an unrigged body's weights by regions: each region a mask, its bones and a falloff along their
   segments, shares between neighbours, and the points no region claims given to the nearest bone), `tools/creatures/tripo_shaped.py`

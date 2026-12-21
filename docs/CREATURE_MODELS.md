@@ -189,6 +189,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   order of play (`regions.ts`, the balance ring). Sixteen sheets cover twelve standard enemies and four horrors, the High
   Priest with two bodies. The attack tables (§§62–65) include every link and the summon. Eleven decisions are with the
   author. All sixteen still use their existing sprites and moves.
+- **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
+  order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
+  Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The
+  attack tables (§§67–68) include every link. Thirteen decisions are with the author. All three still use their existing
+  sprites and moves.
 - **Phase 15d is built** (2026-12-21): the Black Ziggurat's twins at the horror budget raised for their chains (19,000 / 9,000 / 3,600
   triangles, 1024 px page), redrawn at the author's word from the references they chose (§6): `nug` (Tripo HD `a3`, unrigged, a
   headless pale mass on clawed forelimbs and hooves with a vertical maw, our own 95-bone skeleton, six crown feelers, two eye stalks

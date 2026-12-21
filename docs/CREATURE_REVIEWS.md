@@ -4510,3 +4510,202 @@ fitting” on each sheet.
   bust (§62).
 - H. P. Lovecraft, [The Other Gods](https://www.hplovecraft.com/writings/texts/fiction/og.aspx): the gods of earth on
   Hatheg-Kla (§65).
+
+# Phase 17 on paper — Mu and R’lyeh
+
+[Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-17-decisions) · [Sources](#phase-17-sources)
+
+**Review, 2026-12-21.** After the Dreamlands the open world’s order (`regions.ts`) comes to `rlyeh`, “Mu & R’lyeh”. It was
+reviewed beside Phase 16, on a branch of its own, so that neither waits for the other (decision 1). The realm has one standard
+enemy still drawn as a sprite, the star-spawn, and two horrors, Ghatanothoa and Cthulhu. The Deep One, the cultist, the Dagon
+priest and the Innsmouth hybrid that share its ground are models already, and it has no ally. I propose three model files, one
+body each.
+
+## Where the bodies have to work
+
+| Place | Encounters to check |
+|---|---|
+| Open country, density 1.9 | Deep One 3, cultist 2; star-spawn, Dagon priest and hybrid 1 each. The `deep_procession` wanderers are four to six Deep Ones. Check the star-spawn on broken ground and among the standing stones, and two at once. |
+| Places and monuments | The Streets of Wrong Angles: a maze, with five of cultist, star-spawn and Deep One; check the star-spawn’s width in its lanes. No star-spawn at the Door that Swung, Johansen’s Landing, the Bayou Idol, the Sunken Nave, the Dreaming Chamber, the Copper Temple of the Goat, the Hall of a Hundred Pillars or the Spire of Wrong Angles. |
+| Risen R’lyeh | Star-spawn in the halls `sunken_court` and `angles` and in the corridors `star_tomb`, `angled_gallery` and `angle_top`, which are 4 m wide. Doors are 3.2 m wide with a lintel at 3.4 m; there is no roof. Blocks fall in `angled_gallery` and `angle_top`, and an eye watches `star_tomb`. Check it going through the doors, and rearing to its 4.18 m beside them. |
+| The Tomb of Mu | Ghatanothoa alone in `mu`, a hall 48 m across with a ring 23 m in radius, and five monoliths 7 m tall that stand 11.5 m from the middle. The walls are 6 m high and it is 20 m: look at it from the rooms around as well. See [§67](#67-ghatanothoa). |
+| The Great Door | Cthulhu at (352,336), radius 48 m, the sealed doorway 63.6 m behind the middle. Two star-spawn and 0.7 m of water from 66%, the *Alert* from 33%. See [§68](#68-cthulhu). |
+
+Sources in `src/data/` include `regions.ts`, `sites.ts`, `wanderers.ts`, `dungeonsFar.ts`, `dungeonTraps.ts`,
+`monumentsDeep.ts`, `poisBeyond.ts`, `arenaHousesBeyond.ts`, `entities/{greater,greatOldOnes}.ts` and `bestiaryNotes.ts`.
+
+## Reading the sheets
+
+The sheets give the tale’s words, the atlas frames, the rig, the parts, the motion, the field note, the pictures studied and
+the proposed moves, in the form of [Phase 15](#reading-the-sheets); every rule there holds here. Frames index
+`public/creatures/reviewed/index.json` from zero (front, left, back, right at rest, then the second and last front attack;
+**m** mirrors). **H / R / aim** are the live capsule; `k = max(1, reachOf / 1.9)`. Budgets: 5,000 / 2,500 / 1,150 triangles,
+one 256 px page and ≤128 bones for the star-spawn; 20,000 / 9,500 / 4,000 and one 1024 px page for Ghatanothoa; up to 30,000 /
+14,000 / 6,000 and one 2048 px page for Cthulhu; ≤256 bones for either god. Unrigged Tripo HD bases, four weights, nearest
+filtering, no added eye lights.
+
+**The pictures.** For each of the three, pictures were fetched and studied as the brief asks (§6): 37, 30 and 51 artists, and
+beside them Lovecraft’s own two drawings of the idol. Each sheet names those that settled the design, says what was kept from
+whom, and gives the prompt drawn from them. The pictures stay in the scratchpad. Nothing was generated in this review. Names
+of new parts, moves and shot forms are proposals.
+
+## Standard enemies, §10
+
+| § | Sheet | Current shared moves | Current → proposed |
+|---|---|---|---:|
+| 66 | [Star-spawn](creature_models/star_spawn.md) | tentacle_burst, slam, grab | 4.20 → 4.20 |
+
+Read the proposed attacks as in [Phase 15](#standard-enemies-10): wind-up / active / recovery at 60 Hz, power counted once per
+link, `mind` against the creature’s own sanity damage. The set keeps its old jobs (the bases above). It has three close blows
+and a chain from zero distance, two far attacks over the whole far bracket and two choices at every 0.05 m out to it. Neither
+far attack is a missile: an arm comes up through the paving under you, and a thought strikes the mind. They warn for 46 and 54
+frames. The sheet gives the data’s reach and radius; the game scales them by `k`.
+
+## Horror attacks, §9
+
+**How measured.** The moves of `ghatanothoa` and `cthulhu` as the game compiles them from `bossMovesDeep.ts`, `attacks.ts`,
+`bossPace.ts` and `bossPunish.ts`, with `attackRange` and `reachOf` and the phase weights in `entities/greatOldOnes.ts`. W/A/R
+are the compiled frames; **pick** the current selection bracket in metres; weights in phase order, a dash for a compulsory
+link. Contact, release and the 2.5 m segment rule as in [Phase 15](#horror-attacks-9). Numbers in a verdict are proposed
+world-space targets before the player’s 0.40 m hurt radius: reach/radius under `tight`, then the edge the two make together.
+
+**Size against room.** Ghatanothoa’s two direct blows reach 33 and 34 m from its middle in a hall whose ring is 23 m in
+radius. Cthulhu’s reach 36 m (the grab), 44 and 46 m (the rake and the claw), 59 m (the fall), 65 m (the feelers) and 84 m
+(the wings) in a court of 48 m. The targets bring each to the limb that strikes, so that there is ground outside every one of
+them.
+
+**Weight.** `docs/BOSS_WEIGHT.md` asks 72 frames of wind-up from a body 20 m tall and 102 from one of 40 m, and lets their
+mass move no faster than about 34 and 47 m/s. It judges blows with a hit window. Marks, waves, gazes and pulls keep their
+frames.
+
+**Warnings.** By the author’s rule of 2026-12-21 (`docs/FX_FIDELITY.md`, rule 3) a warning stays only where the body cannot
+give one. Here it stays for Ghatanothoa’s stare, tremor, lava, arms, roar and vents, and for Cthulhu’s call, arms, pull and
+its burst. The surge is seen as it travels. The eight direct blows will have none, so each of their wind-ups must read from
+the body alone.
+
+## 67. Ghatanothoa
+
+[Body and shots](creature_models/ghatanothoa.md) · phase two below 50% HP
+
+The tale gives it a trunk, tentacles, an octopus’ eyes and half a shape, and makes the sight of it the whole of its horror.
+The sprite has no trunk. Two of its ground attacks do not land where they are aimed. Six of the lava’s twelve marks fall
+outside the hall and are never laid. Between a quarter and a half of the vents fall past the wall and are drawn onto it.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `ghatan_stare` · 2/2 | 40/30/38 · 0–210.53 | gaze, mind 9 | **Re-stage.** The lids of the three low `eyes` draw back one after another and the bars in them widen: “octopus-eyed”. Paint, not light. |
+| `ghatan_tentacles` · 2/1 | 40/12/40 · 0–36.84 | hit 25.26/7.37/1.30, 180° to −180° | **Reshape.** A wave runs round the sixteen tentacles of the `skirt`, each lashing only its own share; one limb taken all the way round would move at about 790 m/s. 10.38/4.22, edge 14.60; wind-up 72, active 24, pick 0–14.74. |
+| `ghatan_crush` · 1/1 | 43/5/44 · 0–25.26 | hit 18.95/14.74/1.30 | **Reshape.** It heaves the front of its `mass` up by 4 m at most and lets it down on you: “lumber down the basalt cliffs”. 7.79/6.16, edge 13.95; wind-up 84, the last 36 of it the fall; pick 0–14.21. |
+| `ghatan_tremor` · 1/0 | 38/1/45 · 0–115.79 | ring 16.22 m/s, 6.49 wide, to 38.93 m | **Re-stage.** It drops its bulk where it stands and the floor answers: “a faint tremor convulsing the hated peak”. |
+| `ghatan_lava` · 1/1 | 46/1/54 · 0–147.37 | twelve marks on six spokes, 15.73 and 44.93 m out, radius 4.38, fire 180 frames | **Reshape.** Marks are kept only within 18.12 m, so six of twelve land. The data’s ring [1.6, 3.5] in place of [3, 12] puts them at 11.19 and 17.36 m, and all twelve do. The island is “evidently of volcanic origin”. |
+| `ghatan_rise` · 0/1 | 40/1/50 · 0–147.37 | two marks that follow at 3.8 m/s, radius 4.70, hold 30 | **Re-stage.** The arms that went down through the floor at 50% (`roots`) come up under you, out of “its unknown burrows”. |
+| `ghatan_roar` · 0/1 | 22/28/38 · 0–126.32 | mind 18 | **Re-stage.** The reared `trunk` lifts and sounds: “terrific rumbling”. |
+| `ghatan_vents` · 0/1 | 30/1/48 · 0–168.42 | six marks about you, 0–22.71 m, radius 5.52, fire 3.89 m for 150 frames | **Reshape.** With you 8, 12, 16 or 21 m from the middle, 23, 33, 43 or 51% of them end up on the wall. Radius 1.35 (4.38 m), ring [0, 3.6] (11.68 m) and fire 1.0 (3.24 m) make that 0, 5, 26 or 44%. The stones crack round the `mass` as they open. |
+
+## 68. Cthulhu
+
+[Body and shots](creature_models/cthulhu.md) · phases at 66% and 33% HP
+
+The tale’s god gropes, lumbers, flops and slides, and is never quite one shape; the sprite stands. Here he stoops to every
+direct blow and stays down while he recovers, which is when a blade can reach his head. The ground between his legs is open
+(decision 6).
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `cthulhu_feelers` · 3/2/2 | 39/12/39 · 0–73.68 | hit 50.53/14.74/1.30, 140° to −140° | **Reshape.** The head comes down and the twelve `feelers` lash one after another, from his right to his left: “writhing feelers”. 16.98/6.88, edge 23.86, 85° to −85°; wind-up 102, pick 0–24.21. |
+| `cthulhu_claw` · 2/2/1 | 43/5/12 · 0–50.53 | hit 29.47/16.84/1.30 | **Reshape.** He feels for you and sets `pawL` down, 9 m across when it is spread: “prodigious claws”. 19.04/4.59, edge 23.63; wind-up 102, pick 0–23.58. |
+| `cthulhu_claw_2` · link | 18/6/38 · — | hit 33.68/10.53/1.30, 70° to −70° | **Reshape.** `pawL` holds his weight and `pawR` rakes the stones in front of it. Today the rake covers 82 m in a tenth of a second. 19.04/4.59, 35° to −35° over 30 active frames (46 m/s): it takes 13 to 20 frames to pass over you, and a roll is safe for 22. |
+| `cthulhu_seize` · 1/0/1 | 41/6/43 · 0–37.89 | hit 25.26/10.53/1.30, 45° to −45°, no guard | **Reshape.** Both `paws` close on you: “swept up by the flabby claws”. 16.52/4.59, edge 21.11, 20° to −20° over 15 frames; wind-up 102, pick 0–21.05. |
+| `cthulhu_call` · 1/1/2 | 36/24/38 · 0–378.95 | mind 20 | **Keep.** The `head` lifts and the feelers hang still: “Some day he would call, when the stars were ready”. |
+| `cthulhu_surge` · 1/1/1 | 48/1/50 · 0–336.84 | surge 8.1 m/s, 3.51 wide, lane half 9.45 | **Keep.** He throws the `mass` forward: “vast wave-raising strokes of cosmic potency”. Once one can stand under him the wave must start from his middle: it starts 8.5 m out today and would miss them. |
+| `cthulhu_fall` · 1/1/1 | 64/6/52 · 0–58.95 | hit 33.68/25.26/1.30 | **Reshape.** He rears and lets the whole `mass` go: “flopped down the slimy stones”. 14.68/11.93, edge 26.61; wind-up 120, the last 70 of it a fall of 15 m at most; pick 0–26.95. |
+| `cthulhu_wings` · 0/2/1 | 34/8/38 · 0–105.26 | hit 58.95/25.26/1.30, 80° to −80°, push 16.06 | **Reshape.** The gust strikes, not the wing. The `wings` begin their beat about 40 frames before it: “the faint beating of great wings”. 23.86/12.39, edge 36.25, the push as it is; wind-up 102, pick 0–35.79. |
+| `cthulhu_rise` · 0/2/1 | 40/1/50 · 0–294.74 | three marks that follow at 4.2 m/s, radius 6.65, hold 26 | **Re-stage.** The arms of his hordes come up out of the “green slimy vaults” under the court. A mark is a little wider than one star-spawn with its arms spread. |
+| `cthulhu_drown` · 0/0/1 | 30/54/1 · 20–231.58 | pull 3.2 m/s, within 252.63 m | **Re-stage.** The water he has gone down into turns about him: “a mighty eddying and foaming in the noisome brine”. |
+| `cthulhu_drown_burst` · link | 22/6/48 · — | ring hit 0/20.19/1.30 | **Keep.** The whirl breaks outward round him. |
+
+## What to check when built
+
+| Boss | Current solo seconds | Current solo lives | Floor on joining `RECALIBRATED` |
+|---|---:|---:|---:|
+| Ghatanothoa | 241 | 0.68 | 0.502 |
+| Cthulhu | 96 | 0.57 | 0.498 |
+
+The first two columns are the rounded rows of `BALANCE.md` at the standing (rows 36 and 35, Ghatanothoa with its gaze waived);
+the last applies `tests/balance.test.ts`’s rank formula to the 47 entries. Neither god is yet in `RECALIBRATED`. Both stand
+above their floors today. The reshaped blows reach about half as far and warn about two to three times as long, so expect both
+gods to cost less, and bring them back up by their own numbers (decision 12). Keep the 38-frame final recovery,
+`BOSS.blowMost` and the escape after stagger. Run `BALANCE_WRITE=1 npm run audit` after the bosses, with `npm run check`,
+`npm run check:demo`, the model checks and the §13 proof.
+
+- **Tests and tables that change.** The star-spawn leaves `SHARED_STILL` in `tests/foeMovesets.test.ts` and enters
+  `tests/foeMovesetBudgets.ts`; its entry in `creatureSounds.ts` becomes that of a creature with no cry. Ghatanothoa joins
+  `SOLID` in `tests/hurtShapes.test.ts`. Cthulhu joins `STANCED` in `tests/colossusStance.test.ts`, which today asserts that
+  he has no stance.
+- **The engine, for 17c.** A stoop that takes longer the larger the body (`MODEL_PLAY.stoop`). A surge that starts from the
+  middle of a body with a stance. A `burst` clip played when the *Alert* rams him, in place of the stagger.
+- **The two star-spawn at 66%.** Today they are set down 2.5 to 4.5 m from his middle (`BOSS.summonRing`), which is inside his
+  body, and are thrown out to its rim, 13.1 m, in one frame. With a stance they should stay between his feet and walk out.
+  Check it, and measure the fight with them.
+- **Every blow.** Give each of the 19 its `by` part and `from` anchor (none has one today). Until the effects rework the game
+  still draws every blow’s edge on the ground: redraw it to the new shape, and photograph the direct blows without it as well.
+  The seven new standard attacks need their lessons under UNMADE, and the two corrected notes their text, in the four
+  languages. Neither god is done until its body is heard (`docs/BOSS_WEIGHT.md`); each sheet lists what it needs.
+
+**Paper checks.** Matched the three forms to the reviewed atlas and the game export. Checked the 19 boss rows against the
+compiled windows, hit spheres, marks, picks and phase weights, and the edges against the two rings. Checked the seven proposed
+standard moves and the ten reshapes in a temporary harness against the library and the existing attacks, with the rounded
+shape comparison of `tests/bossMovesets.test.ts`, `leastFoeWindup`, the far-attack floors and cycle, the old jobs, the power
+sum, two choices at 0.05 m intervals, the wind-ups of the weight rule, and no pick past its blow’s edge. Laid the lava and the
+vents with the game’s own `planSpots` in a ring of 23 m. Quotations were checked against the texts, and the pictures in the
+sheets’ tables were looked at again beside what is said of them. These are design checks: no mesh, strike, motion, light,
+performance, sound or feel in play has been accepted.
+
+## Phase 17 decisions
+
+I recommend the following for the build. The three sheets and the 19 rows above are proposals. **Three keeps, six re-stagings,
+ten reshapes, no replacements or cuts.** Keep the recorded lines, the deaths, the arrival beats and the phase thresholds.
+
+1. **Take Mu and R’lyeh now, beside Phase 16.** `regions.ts` meets it next, and only documents change here. The builds will
+   share a few files (`foeMoves*.ts`, `foeBlows.ts`, `creatureSounds.ts`, `SHARED_STILL`, `BALANCE.md`): whichever group comes
+   second merges the trunk first.
+2. **Make the star-spawn an octopus that walks.** The tale calls its race “shaped like octopi” and gives the wings and claws
+   to Cthulhu. The alternative is the sprite’s body, which about two in three of the artists draw too: a squat lesser Cthulhu
+   with clawed hands and small wings.
+3. **Give it seven attacks at its current power, and no cry.** Today it bellows. The tale gives the Great Old Ones
+   “transmitted thought” for speech, and their spawn takes after them: it has the sounds of its body, and a thought that
+   strikes from afar. The alternative keeps the bellow.
+4. **Build Ghatanothoa by the one line the tale gives it.** A footless mound on a skirt of tentacles, three low octopus’ eyes,
+   and one trunk that lies coiled in the first phase and rears in the second. No mouths strewn over it, as most artists have.
+   The alternative keeps the sprite’s heap of ropes, without a trunk.
+5. **Build Cthulhu by the idol, by Lovecraft’s own drawings and by Johansen’s account.** Six small eyes where the sprite has
+   two, no neck, flesh that does not keep its shape, 40 m, one 2048 px page and up to 30,000 triangles. The alternative keeps
+   two eyes.
+6. **Let one walk in beneath him.** He gets a stance like Father Dagon’s: his legs keep you out and the ground between them is
+   open. Every blow must then reach someone standing there, which is why the surge has to start from his middle. The
+   alternative keeps him solid to his rim, as he is today.
+7. **Show his two changes.** At 66% the wings, folded until then, open. At 33% he slides into the water to the breast, and his
+   head and feelers come near a blade’s reach. The alternative keeps him standing in the last phase.
+8. **Adopt the ten reshapes.** Eight direct blows brought to the limb that strikes, and the lava and the vents laid where they
+   can land.
+9. **Set the new wind-ups before any clip is keyed.** 72 and 84 frames for Ghatanothoa, 102 and 120 for Cthulhu, as the weight
+   rule asks. The damages stay as they are: from 36 frames up a blow already carries its full weight.
+10. **Correct two field notes.** The star-spawn’s and Ghatanothoa’s, as worded on their sheets. Cthulhu’s holds.
+11. **Keep the *Alert*, and let him burst.** Her ram gets a clip of its own, 150 frames, in which he bursts and draws together
+    again. Today he only staggers.
+12. **Recalibrate both gods as they are built.** Both join `RECALIBRATED` and are kept above their floors (0.502 and 0.498
+    lives).
+13. **Work in three groups.** 17a — the star-spawn. 17b — Ghatanothoa. 17c — Cthulhu, with the two star-spawn and the *Alert*.
+
+## Phase 17 sources
+
+Read in the H. P. Lovecraft Archive on 2026-12-21. The short quotations on the sheets come from these texts. The game’s look,
+powers and deaths are identified separately; the designs inferred where the text is silent are listed under “Invented,
+fitting” on each sheet. The pictures are credited on the sheets, with their links.
+
+- H. P. Lovecraft, [The Call of Cthulhu](https://www.hplovecraft.com/writings/texts/fiction/cc.aspx): the clay, the idol, the
+  risen city, its god and his hordes (§§66, 68).
+- H. P. Lovecraft, [At the Mountains of Madness](https://www.hplovecraft.com/writings/texts/fiction/mm.aspx): the land race of
+  the Cthulhu spawn and its war with the Old Ones (§66).
+- H. P. Lovecraft and Hazel Heald, [Out of the Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx):
+  Ghatanothoa, the fortress on Yaddith-Gho and the island that rose (§67).
