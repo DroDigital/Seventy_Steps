@@ -3963,3 +3963,30 @@ with frills, fins and many tendrils or heads, nothing like Dagon's outline".
   any side, where the old body's two legs stood in the middle of her capsule. At 2100 her fight is as it was: 49 s and 0.30
   lives (at 2250: 52 s and 0.32). The pair's fight (`tests/seaBosses.test.ts`, the bot from 8, 10 and 12 m) passes with it.
   This is a first fit: the rebalance after the list is still owed, and docs/BALANCE.md is not rewritten here.
+
+## The Terrible Old Man's change of phase made whole (2026-12-21, the boss rework programme)
+- **The ask:** his `phase` drew him up into the tall, lean man and then stooped him again, because the second phase had no carriage
+  of its own. Now he lets the stoop go beat by beat and keeps the upright body through the second phase, his hands still. No blood:
+  drawing himself up wounds nothing.
+- **Carriage by stage, as Father Dagon's:** `CARRIED = (C0, C1)` with a `Carriage` that reads the stage being built, a `HUNG` pair
+  for the left hand's hang, a `CANE_ATS` pair for where the cane stands, and `base(stage=)`; a `staging` layer goes first in every
+  stage clip. The phase clip is built in stage 0 and keys C1 - C0 on each carriage bone on its own beat, so it ends in stage 1's
+  carried pose and the seam holds.
+- **The swap on 60, not near the end:** the first phase's idle plays under the act until the swap, and its hands shake; with the swap
+  at 60 the shaking (swollen at the break, then let die by the clip's `_tremor` layer) has gone by the time the second phase's still
+  hands take over.
+- **His blows in both phases:** `oldman_fog` chains into the three cutlasses (`then`), so a clip kept to one phase broke the chain's
+  seam; the fog and the cutlasses are built in both stages (`@1` too). `death`, `oldman_pendulums` and `oldman_shipmates` come only
+  in the second phase (the script) and are built upright only.
+- **His height stays 1.80 m, not the sheet's 1.9:** the body Tripo made stands 1.80 m straight. A bone's scale swells only its own
+  skin, so it cannot lengthen him, and growing the whole model at the change is not something the player does. Refitting the
+  body was not needed (the rule: only when a body is unreachable). Upright he stands 4 to 5 cm over his stoop; the sheet's line is
+  corrected.
+- **The feet in phase 2:** upright, the walk's and the run's feet fell 2.4 and 1.2 cm out of the legs' reach (the build warns); the
+  hips are carried 2.4 and 5.5 cm lower in those two clips, which reads as a long stride, not a crouch.
+- **One take kept of each sound:** the brief asks two takes and one picked. They were picked by their shape, not by ear (this
+  session cannot listen): for the creak, the take whose strain runs longer before the knock; for the crack, the take with a run of
+  nine cracks over three; the breath that swells in; the cleaner single knock; and the chuckle in separate bursts over a continuous
+  rumble. Each set has one file (`takes(name, 1)`). The author may hear them and ask for the other take.
+- **The rebuild's mesh differs a little from the one committed** (13,745 vertices at lod0 for 13,749, slight changes in the paint):
+  bpy 5.3.1 here, not the version the body was first built with. It reads the same in the pictures.

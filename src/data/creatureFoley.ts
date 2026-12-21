@@ -65,4 +65,11 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     rear: near('eelHiss', 0.7), // (her eels' bite, `hydra_eels`: they hiss as they stand over her...
     snap: near('neckLash', 0.85), // ...and each pair lashes as it strikes)
   },
+  terrible_old_man: { // (the boss rework programme, his `phase`: he bears down on the cane, the stoop lets go bone by bone as he straightens to his height, he draws breath, sets the cane down and chuckles)
+    creak: near('caneStrain'),
+    crack: far('oldSpineCrack'),
+    breath: near('oldBreath'),
+    cane: far('caneKnock'),
+    laugh: near('oldChuckle'),
+  },
 };

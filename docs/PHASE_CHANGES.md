@@ -73,7 +73,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Shoggoth (`shoggoth_boss`) | 90 | black | |
 | The Shunned House entity | 96 | pale | |
 | Simon Orne | 120 | red | |
-| The Terrible Old Man | 120 | red | |
+| The Terrible Old Man | 120 | red | 2026-12-21 (the rework programme): he bears down on the cane as a shudder climbs his back, the stoop cracks and lets go bone by bone (spine, hips, chest, neck, head), the hands stop shaking, the left closes into a fist at his side, the cane's grip turns and is set down hard, and he stands upright at his full height through the second phase, chuckling |
 | The Hound | 96 | dark | |
 | The Outsider | 84 | dark | |
 | The Unnamable | 96 | black | |

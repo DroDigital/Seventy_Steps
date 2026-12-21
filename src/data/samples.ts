@@ -94,6 +94,12 @@ export const SAMPLE_SETS = {
   fleshTear: set(takes('flesh_tear', 2), 0.85, [0.9, 1.06]),
   neckLash: set(takes('neck_lash', 2), 0.7, [0.92, 1.08]),
   eelHiss: set(takes('eel_hiss', 2), 0.8, [0.94, 1.03]),
+  // the Terrible Old Man drawing himself up (the boss rework programme, 2026-12-21): his weight bearing down on the cane, the stoop's vertebrae cracking straight, the long breath he takes at his height, the cane set down, and his chuckle (ElevenLabs sound effects, one take of two each)
+  caneStrain: set(takes('cane_strain', 1), 0.7, [0.94, 1.04]),
+  oldSpineCrack: set(takes('old_spine_crack', 1), 0.8, [0.92, 1.06]),
+  oldBreath: set(takes('old_breath', 1), 0.65, [0.96, 1.03]),
+  caneKnock: set(takes('cane_knock', 1), 0.75, [0.95, 1.05]),
+  oldChuckle: set(takes('old_chuckle', 1), 0.8, [0.96, 1.02]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),
