@@ -1,7 +1,8 @@
 # The rebalance: every horror as hard as a soulslike's, and beatable
 
 The phase that follows the model programme (docs/CREATURE_MODELS.md), once every adversary is a model and before the allies'
-models or after them, as the author orders. The author's brief (2026-12-19): the game and its bosses are too easy for a practised
+models or after them, as the author orders. The effects rework (docs/FX_FIDELITY.md) comes just before it, so that the bands
+are judged with the warnings the game will ship. The author's brief (2026-12-19): the game and its bosses are too easy for a practised
 player. Every boss is to be as demanding as Elden Ring's and still beatable. A player who has levelled or reinforced the cane finds
 the fight more manageable, but never so much that a boss falls to blows struck without dodging. Nothing here is built before that
 phase. This file is the plan, the research behind it, and the bands the audit will hold.

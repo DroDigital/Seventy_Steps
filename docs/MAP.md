@@ -409,3 +409,7 @@ New work adds its line here, not to CLAUDE.md.
 - The Colossus rework lives in `tools/creatures/creatures/colossus_pyramids*.py`. The three source sculpts,
   their orientation and the references are in `docs/creature_models/colossus_pyramids.md`. The reveal is
   `reveal()` in the clips module. Its four cues are in `src/data/creatureFoley.ts`.
+  The moving coat lives in `src/render/models/colossusFur.ts` and `src/render/shaders/skin.ts`.
+
+- 2026-12-21, the effects rework planned (`docs/FX_FIDELITY.md`: the phase after the enemy models and their weight pass, before the
+  rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures). Nothing built.
