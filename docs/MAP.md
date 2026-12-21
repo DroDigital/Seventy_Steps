@@ -405,3 +405,5 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-20, Polyp Swarm rework. `tools/creatures/creatures/flying_polyp_boss_body.py` joins three instances of the Tripo
   body and fits the tentacles. `flying_polyp_boss_paint.py` transfers the skin, `flying_polyp_boss.py` solves the rig and
   `flying_polyp_boss_clips.py` carries the split into the second phase. See `docs/creature_models/flying_polyp.md`.
+- 2026-12-21, the effects rework planned (`docs/FX_FIDELITY.md`: the phase after the enemy models and their weight pass, before the
+  rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures). Nothing built.
