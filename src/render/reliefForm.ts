@@ -129,6 +129,28 @@ function toLine(t: number, lines: readonly number[]): number {
 export interface JointRead {
   width: number; // texels either side of a joint's middle that slope down into it
   faces: number; // the share of the pattern's brightness kept over the faces between (its mottle and grain are mostly paint)
+  floor?: number; // 2026-12-21: the share of the width that is the joint's flat floor, a slot with steep walls and not a V (0: a V)
+  tilt?: number; // 2026-12-21: how far each face between the joints leans its own way, as a share of the form (a flag laid not quite level)
+}
+
+/** The cell between the joints `lines` (sorted, a repeat of TEXTURE_SIZE) that `t` lies in: its index (the last for the one across the wrap) and where in it, -1..1. */
+function cellOf(t: number, lines: readonly number[]): [index: number, at: number] {
+  const n = lines.length;
+  if (n === 0) return [0, ((t / TEXTURE_SIZE) * 2) - 1];
+  let i = n - 1;
+  for (let k = 0; k < n; k++) if (lines[k] <= t) i = k;
+  const from = t < lines[0] ? lines[n - 1] - TEXTURE_SIZE : lines[i];
+  const to = t < lines[0] ? lines[0] : i + 1 < n ? lines[i + 1] : lines[0] + TEXTURE_SIZE;
+  return [t < lines[0] ? n - 1 : i, ((t - from) / Math.max(to - from, 1e-6)) * 2 - 1];
+}
+
+/** A face's own lean, -1..1 on each axis, from its cell and the seed (the same at either end of a cell across the wrap). */
+function leanOf(ix: number, iy: number, seed: number): [number, number] {
+  const h = (k: number): number => {
+    const x = Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7 + k * 19.3) * 43758.5453;
+    return (x - Math.floor(x)) * 2 - 1;
+  };
+  return [h(1), h(2)];
 }
 
 /**
@@ -164,8 +186,16 @@ export function* formSteps(kind: TextureKind, seed: number, size = TEXTURE_SIZE,
           continue;
         }
         const d = Math.min(toLine(tx, lines.x), toLine(ty, lines.y));
-        const t = Math.min(1, Math.max(0, d / joints.width));
-        out[y * size + x] = (1 - joints.faces + joints.faces * read) * t * t * (3 - 2 * t);
+        const floor = joints.width * (joints.floor ?? 0);
+        const t = Math.min(1, Math.max(0, (d - floor) / Math.max(joints.width - floor, 1e-6)));
+        const tilt = joints.tilt ?? 0;
+        let lean = 0;
+        if (tilt > 0) {
+          const [[ix, u], [iy, v]] = [cellOf(tx, lines.x), cellOf(ty, lines.y)];
+          const [a, b] = leanOf(ix, iy, seed);
+          lean = tilt * (0.5 + 0.25 * (u * a + v * b)); // (0..tilt: a flag's corner up, the one across it down)
+        }
+        out[y * size + x] = (1 - joints.faces - tilt + joints.faces * read + lean) * t * t * (3 - 2 * t);
       }
     }
   } else return null;
