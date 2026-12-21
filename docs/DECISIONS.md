@@ -4035,3 +4035,34 @@ with frills, fins and many tendrils or heads, nothing like Dagon's outline".
   rumble. Each set has one file (`takes(name, 1)`). The author may hear them and ask for the other take.
 - **The rebuild's mesh differs a little from the one committed** (13,745 vertices at lod0 for 13,749, slight changes in the paint):
   bpy 5.3.1 here, not the version the body was first built with. It reads the same in the pictures.
+
+## Lilith's unveiling (2026-12-21, the boss rework programme; docs/creature_models/lilith.md, Phase)
+
+- **An elbow in each wing.** The author asked for the wings to open "shoulder, then elbow, then the fingers spreading, then the membrane
+  snapping taut"; the wing had one bone from the shoulder blade to the knuckle. I added `wingfore` at the bend of the source's arm
+  (37% out, `lilith_parts.ELBOW`), its weights blended over 28 to 46%. It is kin to the chest, so the self-hit pass keeps the left and
+  right arms as far apart in the chain as they were (without it, two open membranes' insides were measured against each other at rest).
+- **Her two carriages.** Her first: the crouch as before. Her second: drawn up tall (the hips 3.5 cm higher, the trunk upright, the head
+  up), the arms held a little out, the claws spread before her hips, the wings half open behind her. I kept the step down into the
+  water in both phases: it chains into the embrace, which both phases play, and the seam test pairs each phase's clip with its own.
+- **The stage-2 embrace.** Standing taller, the claw missed the hit sphere by the limit (15 cm), so in her second phase she reaches
+  5 cm further into it and sinks 5 cm lower into the lunge (which also stops her planted feet sliding). Her reach in play is unchanged.
+- **No blood**: she rises and unfolds, and nothing tears.
+- **The sounds** were picked by their shape (two takes each): the rustle with more crackle in its middle, the creak with more body
+  (trimmed at -56 dB to keep its tail), the unfurl with four onsets (the membrane sliding; trimmed at -60 dB to keep its rise), the snap
+  with one heavy onset, the titter that rises and falls most.
+- **Remade from Tripo's files**: the build cache was gone, so the body, the wing and the horn were exported again from their models.
+  The horn came in with `--ahead=-y` (the tool refuses an unrigged part with no axis); its foot lies within 2 cm of where it was set
+  before.
+
+## A graze is not a hit (2026-12-21)
+
+The author, during Lilith's rework, while her second phase's clips were failing the self-hit gate for a forearm brushing her ribs (2.8
+to 3.1 cm on 7 frames) and I was moving her arms out to clear it: "a graze or brief touch should never count as a hit". So `hitsay.py`
+now counts a graze as a note however long it lasts: a pair never deeper than `GRAZE_DEPTH`, 1.6 times its limit (4 cm skin on skin, 6.4
+cm on cloth or between a soft part's chains). The brief touch stays as it was (no more than six frames, no more than twice the limit),
+so anything deeper than 4 cm held past a tenth of a second still fails. `capcheck.py` judges the same way. The measure and its version
+are unchanged, so every model measured before stays as it was (what was clear under the stricter rule is clear under this one), and
+`tests/modelSelfHit.test.ts` now also holds the graze to no deeper than a brief touch. I put Lilith's arms back where I had designed
+them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a different measure and is unchanged.
+

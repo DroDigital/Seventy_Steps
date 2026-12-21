@@ -100,6 +100,12 @@ export const SAMPLE_SETS = {
   oldBreath: set(takes('old_breath', 1), 0.65, [0.96, 1.03]),
   caneKnock: set(takes('cane_knock', 1), 0.75, [0.95, 1.05]),
   oldChuckle: set(takes('old_chuckle', 1), 0.8, [0.96, 1.02]),
+  // Lilith unveiled (the boss rework programme, 2026-12-21): her wings drawn tight about her, their joints creaking open one after another, the membrane unfurling, snapped taut, and her long titter (ElevenLabs sound effects, one take of two each)
+  lilithWingRustle: set(takes('lilith_wing_rustle', 1), 0.6, [0.95, 1.05]),
+  lilithWingCreak: set(takes('lilith_wing_creak', 1), 0.65, [0.94, 1.06]),
+  lilithUnfurl: set(takes('lilith_unfurl', 1), 0.75, [0.95, 1.04]),
+  lilithWingSnap: set(takes('lilith_wing_snap', 1), 0.8, [0.94, 1.05]),
+  lilithTitter: set(takes('lilith_titter', 1), 0.8, [0.97, 1.03]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

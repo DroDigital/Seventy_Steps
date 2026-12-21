@@ -71,7 +71,7 @@ New work adds its line here, not to CLAUDE.md.
   `writeBone` a bone's matrix, the nearest points of two segments, `fit` a point put at a length from another), `ModelDrape` in
   `modelFormat.ts`; tests/modelDrape.test.ts (a body made in the test), tests/modelDrapeBuilt.test.ts (the three built robes through
   every clip). `tools/creatures/hitsay.py` (what the self-hit gate's measure is judged and said as, out of `selfhit.py`: the faults,
-  the meta's record, a clip's lines; a touch too brief to see a note, `BRIEF`, `BRIEF_DEPTH`).
+  the meta's record, a clip's lines; a touch too brief to see a note, `BRIEF`, `BRIEF_DEPTH`, and a graze however long, `GRAZE_DEPTH`).
 - Phase 7's four (2026-12-06): `tools/creatures/creatures/colour_out_of_space*.py` (a `form`: licks of vapour, its clips, a clip per
   blow, its page), `voice_in_the_tomb*.py` (a `form` with no figure: slabs, aperture, wire, gases; `model.rooted`),
   `algol_light_being*.py` (the Brother of Light, a `form` of white strands), `the_unnamable*.py` (soft, never seen whole: `unseen()`

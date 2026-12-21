@@ -58,14 +58,26 @@ def idle(sk, mod):
     return c
 
 
+def stage():
+    import lilith
+    return int(lilith.STAGE[0])
+
+
+# the stride's own lean over the carriage, by phase: in her first more upright than her crouch; in her second (2026-12-21) the
+# carriage is already tall, and the stride rolls on it with the shoulders thrown a little further back
+STRIDE = ({'hips': 0.02, 'spine': -3.0, 'chest': -7.0, 'neck': 2.0, 'head': 3.0},
+          {'hips': -0.012, 'spine': 0.5, 'chest': -1.5, 'neck': 1.5, 'head': 2.0})
+
+
 def _walk_carriage(u, ch, swing):
     a = tau * u
-    ch.add('hips', (0.024 * sin(a - 0.4), 0.02 + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))
+    k = STRIDE[stage()]
+    ch.add('hips', (0.024 * sin(a - 0.4), k['hips'] + 0.012 * cos(2 * (a - 0.3 * tau)), 0.0))
     ch.add('hips_rot', (-3.0, -7.0 * cos(a), 5.0 * sin(a - 0.4)))  # the hips rolled hard over each foot
-    ch.add('spine', (-3.0, 4.0 * cos(a), -2.5 * sin(a - 0.4)))
-    ch.add('chest', (-7.0 + 0.8 * cos(2 * a), 7.0 * cos(a), -2.0 * sin(a - 0.4)))  # the shoulders thrown back against them
-    ch.add('neck', (2.0, -2.0 * cos(a), 0.0))
-    ch.add('head', (3.0 + 0.6 * cos(2 * a + 0.4), -3.0 * cos(a), 7.0))  # the face up and tilted, insolent
+    ch.add('spine', (k['spine'], 4.0 * cos(a), -2.5 * sin(a - 0.4)))
+    ch.add('chest', (k['chest'] + 0.8 * cos(2 * a), 7.0 * cos(a), -2.0 * sin(a - 0.4)))  # the shoulders thrown back against them
+    ch.add('neck', (k['neck'], -2.0 * cos(a), 0.0))
+    ch.add('head', (k['head'] + 0.6 * cos(2 * a + 0.4), -3.0 * cos(a), 7.0))  # the face up and tilted, insolent
     ch.add('hangL', swung('L', -14.0 * cos(a), 12.0))
     ch.add('hangR', swung('R', 14.0 * cos(a), 12.0))
 
@@ -146,11 +158,39 @@ def speak(sk, mod):
     return c
 
 
+def staged(make, k, named=False):
+    """A clip maker for her phase `k` (her module's STAGE: the carriage, the hang of the arms, the wings' rest), the clip told its phase on
+    every frame as it is solved (`staging`, its first layer) and its wings laid over it in that phase; `named`, it is that phase's own
+    clip (`<clip>@k`: src/data/modelStages.ts)."""
+    import lilith_wingbeat as wingbeat
+
+    def made(sk, mod):
+        was = mod.STAGE[0]
+        mod.STAGE[0] = k
+        try:
+            c = make(sk, mod)
+        finally:
+            mod.STAGE[0] = was
+        c.layers.insert(0, mod.staging)
+        c.layer(wingbeat.layer(c))
+        if named:
+            c.name = f'{c.name}@{k}'
+        return c
+    made.__name__ = getattr(make, '__name__', 'clip')
+    return made
+
+
 def clips(sk, mod):
-    carried = [idle(sk, mod)] + [make(sk, mod) for make in (walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right)]
+    """Her first phase's clips, the second's own (`@1`: tall, the wings half open), and what only one of them plays (her module's STAGES)."""
     import lilith_arts as arts
     import lilith_blows as blows
     import lilith_fall as fall
-    import lilith_wingbeat as wingbeat
-    more = [make(sk, mod) for make in (*fall.made(), *blows.blows(), *arts.arts())]
-    return wingbeat.winged(carried + more + [speak(sk, mod)])
+    stagger, death, arrive, phase = fall.made()
+    by = {m.__name__: m for m in (*blows.blows(), *arts.arts())}
+    both = (idle, walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, by['lilith_embrace'], by['summon'], by['lilith_step'])
+    first = (arrive, by['lilith_curse'], by['lilith_talons'], by['lilith_talons_2'], by['lilith_tear'], phase, speak)
+    second = (death, by['lilith_hymn'], by['lilith_rite'], by['lilith_waters'], by['lilith_waters_burst'])
+    made = [staged(m, 0)(sk, mod) for m in (*both, *first)]
+    made += [staged(m, 1, named=True)(sk, mod) for m in both]
+    made += [staged(m, 1)(sk, mod) for m in second]
+    return made

@@ -78,4 +78,11 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     cane: far('caneKnock'),
     laugh: near('oldChuckle'),
   },
+  lilith: { // (the boss rework programme, her `phase`: the wings drawn tight, then unfolding joint by joint, the membrane snapped taut, and her titter on the break)
+    rustle: near('lilithWingRustle'),
+    creak: near('lilithWingCreak'),
+    unfurl: far('lilithUnfurl'),
+    snap: far('lilithWingSnap'),
+    titter: far('lilithTitter'),
+  },
 };
