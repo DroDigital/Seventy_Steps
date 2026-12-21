@@ -116,6 +116,11 @@ export const SAMPLE_SETS = {
   ephraimCreak: set(takes('ephraim_creak', 1), 0.6, [0.94, 1.06]),
   ephraimKnuckle: set(takes('ephraim_knuckle', 1), 0.6, [0.92, 1.08]),
   ephraimRasp: set(takes('ephraim_rasp', 1), 0.7, [0.96, 1.03]),
+  munozPump: set(takes('munoz_pump', 1), 0.75, [0.98, 1.02]),
+  munozCry: set(takes('munoz_cry', 1), 0.85, [0.97, 1.03]),
+  munozSlacken: set(takes('munoz_slacken', 1), 0.7, [0.94, 1.06]),
+  munozSeep: set(takes('munoz_seep', 1), 0.6, [0.94, 1.06]),
+  munozRattle: set(takes('munoz_rattle', 1), 0.7, [0.96, 1.03]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

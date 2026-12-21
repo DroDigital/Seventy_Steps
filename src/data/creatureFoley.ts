@@ -99,4 +99,11 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     knuckle: near('ephraimKnuckle'),
     rasp: near('ephraimRasp'),
   },
+  dr_munoz: { // (the boss rework programme, his `phase`: the room's pump knocking and dying, his choked cry on the break, his flesh slackening, his dark blood seeping and dripping, and the rattle in his throat as he rises by will)
+    pump: far('munozPump'),
+    cry: far('munozCry'),
+    slacken: near('munozSlacken'),
+    seep: near('munozSeep'),
+    rattle: near('munozRattle'),
+  },
 };

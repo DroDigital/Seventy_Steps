@@ -4117,3 +4117,34 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
 - **A test for the face** (`tests/modelMorphs.test.ts`): she is added to the bodies that carry morphs, and her face is checked off in
   every clip of her phase and on in every clip of his, so his second phase can never drop back to Asenath's face.
 
+
+## Dr Muñoz's pump fails (2026-12-21, the boss rework programme; docs/creature_models/dr_munoz.md, Phase)
+
+- **The failure, not a gesture.** His old change was the tale's one spasm ("a spasm caused him to clap his hands to his eyes"); the
+  author asked for the pump's failure itself: he clutches himself and staggers, then holds together by will while the flesh gives in
+  beats. The hands-to-eyes is gone; the clutch is his arms wrapped about his chest, each hand gripping the other side of it, the left
+  over the right so the forearms do not pass through each other, brought up before him first so they never pass through him.
+- **The darkening is a morph's.** No channel could darken a skin in a clip, so a morph may now darken what it moves, by how far it moves
+  it (`SHADES` in the creature's module; `shade` and `reach` in the file, tools/creatures/morphs.py; `morphShades`,
+  `SKIN_SHADE`, `MORPH_SHADE`). Only the first four morphs can (they ride the vertex); the colour goes toward a dull dark brown
+  (0.34, 0.3, 0.27 of itself), never an anomaly hue. Driven from data: no creature is named in render code (tests/demoLeak.test.ts).
+- **The seeping is blood, and only there.** His blood is dark (data/gore.ts) and the tale ends in his "dark, slimy trail", so the
+  failing body seeps at the collar and the cuffs; nothing else bleeds. A new marker, `seep_<bone>`, lets fall a few slow drops and a
+  small pool from that bone (render/models/modelMarks.ts `MARK_SEEP`, tested never to gush); a gush (`gore_`) would read as a wound.
+  The stains are the `collar` and `cuffs` morphs with a shade past one, so each soaks through from its middle before its runs.
+- **His second carriage.** Bowed, the knees given 2 cm, leaning to his right over the dropped shoulder, the head hung and the jaw let
+  fall; his walk laboured with the right leg weaker (`labour_walk`, 0.98 m/s to his 1.24); his idle sways and its knees give; in place
+  of the pince-nez his hand goes to the wet collar. Built as stage clips as Ephraim Waite's; the death and the thaw are his second's.
+- **His hands at his chest carried with it.** The stagger's, the thaw's and the death's hands were set at fixed points before his
+  chest; his bowed chest stands 7 cm further forward at the breast in his second stage, so those points are carried with it there
+  (`dr_munoz_hands.shift`, nothing in his first).
+- **The collar touch.** First set at the side of the neck, behind the beard: the hand sank into the beard and jaw (8 cm) with the elbow
+  out level. It is now set on the collar's front just under the beard, the palm in, the elbow down; the
+  fingers pressed 6 cm into it there (the gate failed it), so the palm is held 3 cm before the collar and the fingers opened to rest on it.
+- **The hung head.** At the sag his bowed head first fell onto the left hand gripping his right shoulder; it is hung less far and turned
+  away from it. What the gate still finds in the phase (the gripping fingers pressed into the sleeve, the chin on that wrist) is the
+  clutch itself and is advisory (the author: a change of phase's self-hits are not a problem).
+- **Remade from Tripo's files**: the build cache was gone, so the body was exported again from its rigged model (listed on the sheet)
+  and came in as before (84,420 points, 78 bones, a 2048 px texture).
+- **A test for the flesh** (`tests/modelMorphs.test.ts`): his four morphs off in every clip of his first phase and on in every clip of
+  his second, each coming full on its own frame in the change; the slack and the seeps darken, the sag does not.

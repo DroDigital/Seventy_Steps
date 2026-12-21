@@ -5,6 +5,10 @@ A soft body's morphs (docs/CREATURE_MODELS.md, "The formats": `morphs`): offsets
 the four bones on each and their weights (N, 4) (and the level's triangles, if it sets `MORPH_FACES`), in its order (sixteen at most: the shader takes sixteen at once, four until 2026-12-12). The offsets are made again for each level of detail
 from the same function, so a seam's two vertices (one point, one normal) move as one.
 
+A morph its module names in `SHADES` ({morph: share}) also darkens the skin it moves, by how far it moves it: `share` at its largest
+offset (its `reach`, metres, of the first level), so a skin goes dark as it slackens (shaders/skin.ts SKIN_SHADE). Only the first four
+morphs can.
+
 In the file each morph is, for each level, the vertices it moves and their offsets as 16-bit numbers of a scale: sparse, a vertex the
 morph leaves where it is not stored. The game's reader is src/render/models/modelMorphs.ts; keep the two in step.
 """
@@ -40,7 +44,7 @@ def hides(mod):
 
 
 def block(blob, mod, sk, lods):
-    """The meta's `morphs`: [{name, lods: [{n, idx, d, scale}]}], the arrays into the blob."""
+    """The meta's `morphs`: [{name, lods: [{n, idx, d, scale}], shade?, reach?}], the arrays into the blob."""
     import s7m
     out = []
     per_lod = [dense(mod, sk, l) for l in lods]
@@ -53,6 +57,11 @@ def block(blob, mod, sk, lods):
             levels.append({'n': int(len(idx)), 'scale': scale, 'idx': blob.add(idx.astype('<u2')),
                            'd': blob.add(np.round(d[idx] / scale * 32767.0).astype('<i2'))})
         out.append({'name': name, 'lods': levels})
+        shade = float(getattr(mod, 'SHADES', {}).get(name, 0.0))
+        if shade > 0.0:
+            assert i < 4, f'{name}: only the first four morphs can darken the skin'
+            out[-1]['shade'] = shade
+            out[-1]['reach'] = float(np.linalg.norm(per_lod[0][i], axis=1).max())
     return out
 
 

@@ -427,3 +427,13 @@ New work adds its line here, not to CLAUDE.md.
   `tools/creatures/creatures/ephraim_waite_face.py` (old Ephraim's face on Asenath's, four morphs: the glare, the knit brow, the set
   mouth, the hollow cheeks); `ephraim_waite.py` `CARRIED`/`STAGES`/`HUNG`/`HANDS` (each phase's carriage, hang and grip) and
   `staging`; `ephraim_waite_fall.py` `phase` (the exchange); `ephraim_waite_clips.py` `old_walk`, `staged` and its `@1` clips.
+- 2026-12-21, Dr Muñoz's change of phase (the boss rework programme; `docs/creature_models/dr_munoz.md`, Phase):
+  `tools/creatures/creatures/dr_munoz_decay.py` (his flesh giving way, four morphs: the skin slackened into the bone, his blood
+  seeping at the collar and at the cuffs, the face sagged; `SHADES`, which of them darken the skin); `dr_munoz_pump.py` (`phase`: the
+  pump fails, the clutch, the stagger, the break, the sag and the rise by will); `dr_munoz_hands.py` (a palm laid on his own chest,
+  `clasped`, and a chest point carried by his second carriage, `shift`); `dr_munoz.py` `CARRIED`/`STAGES`/`HUNG`/`HANDS` and
+  `staging`; `dr_munoz_clips.py` `labour_walk`, `_labour`, `staged` and its `@1` clips. A morph that darkens the skin it moves:
+  `SHADES` in a creature's module, `shade`/`reach` in the file (`tools/creatures/morphs.py`), `morphShades` in
+  `render/models/modelMorphs.ts`, `SKIN_SHADE`/`uMorphShade` in `render/shaders/skin.ts` (set in `modelBatch.ts`), its colour
+  `MORPH_SHADE` in `data/creatureFx.ts`. A blood that seeps without gushing: `seep_<bone>` markers, `SEEP_MARK`/`MARK_SEEP` in
+  `render/models/modelMarks.ts`. His five sounds (`public/audio/sfx/munoz_*`, ElevenLabs; `CLIP_SOUNDS.dr_munoz`).

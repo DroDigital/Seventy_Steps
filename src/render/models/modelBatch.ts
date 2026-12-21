@@ -20,7 +20,7 @@ import { furGeometry, type FurState } from './colossusFur';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
-import { MORPHS_OWN, morphNames, morphOffsets, morphTexels } from './modelMorphs';
+import { MORPHS_OWN, morphNames, morphOffsets, morphShades, morphTexels } from './modelMorphs';
 import { swells } from './modelPose';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
@@ -132,6 +132,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   }
   if (swells(model)) morphed.SKIN_SCALES = ''; // its bones swell (a clip's `scale` tracks: shaders/skin.ts)
   material.defines = { ...material.defines, ...morphed };
+  const shades = morphShades(model);
+  if (shades) { // its morphs darken the skin they move (shaders/skin.ts SKIN_SHADE: the drawn body's alone, not its shadow's)
+    material.defines = { ...material.defines, SKIN_SHADE: '' };
+    material.uniforms.uMorphShade = { value: new THREE.Vector4(...shades) };
+  }
   const cast = new THREE.ShaderMaterial({
     uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least }, ...extra },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,

@@ -15,12 +15,22 @@ export const MORPHS_MOST = 16;
 export const MORPHS_OWN = 4;
 
 interface RawMorphLod { n: number; scale: number; idx: number; d: number }
-interface RawMorph { name: string; lods: RawMorphLod[] }
+interface RawMorph { name: string; lods: RawMorphLod[]; shade?: number; reach?: number }
 
 const raw = (model: CreatureModel): RawMorph[] => ((model.meta.morphs as RawMorph[] | undefined) ?? []).slice(0, MORPHS_MOST);
 
 /** The names of its morphs, in the order their weights are kept (a track's `bone` is its index here). */
 export const morphNames = (model: CreatureModel): string[] => raw(model).map((m) => m.name);
+
+/** How far each of its first four morphs darkens the skin, a metre of the offset it gives a vertex (its `shade` at its largest offset,
+ * its `reach`: tools/creatures/morphs.py), for shaders/skin.ts SKIN_SHADE; null for a body none of whose morphs darkens it. */
+export function morphShades(model: CreatureModel): [number, number, number, number] | null {
+  const out: [number, number, number, number] = [0, 0, 0, 0];
+  raw(model).slice(0, MORPHS_OWN).forEach((m, i) => {
+    if ((m.shade ?? 0) > 0 && (m.reach ?? 0) > 0) out[i] = m.shade! / m.reach!;
+  });
+  return out.some((v) => v > 0) ? out : null;
+}
 
 /** Each morph's offset of every vertex of level `lod` (metres, three floats a vertex); none for a body without morphs. */
 export function morphOffsets(model: CreatureModel, lod: number): Float32Array[] {
