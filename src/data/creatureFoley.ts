@@ -63,4 +63,12 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     pitbellow: far('pitbellow'),
     sandshed: far('sandshed'),
   },
+  mother_hydra: { // (her rework, her `phase`: she sinks and the hide of her back strains, four eel necks tear out of it one after another in ichor, each lashes as it comes whole, and all four hiss as she rises to her height)
+    strain: near('fleshStrain'),
+    tear: far('fleshTear'),
+    unfurl: far('neckLash'),
+    hiss: far('eelHiss'),
+    rear: near('eelHiss', 0.7), // (her eels' bite, `hydra_eels`: they hiss as they stand over her...
+    snap: near('neckLash', 0.85), // ...and each pair lashes as it strikes)
+  },
 };

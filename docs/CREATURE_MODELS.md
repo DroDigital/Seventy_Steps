@@ -593,6 +593,10 @@ Recalibration, for every blow kept or made.
 - Where a sphere swept on an arc cannot follow the limb, the bake writes the striking part's path as per-frame capsules
   in plain data the simulation reads (no Three.js in src/systems).
 - Ground marks, beams and telegraphs are redrawn to the new shapes.
+  (2026-12-21, the author: "Not every attack will be preceded by a warning; notifications will be reserved exclusively for events
+  that players cannot anticipate or time, such as tentacles emerging from the ground or sanity-based attacks, etc.") The effects
+  rework (docs/FX_FIDELITY.md, rule 3) takes the ground's warning away from every blow the body shows, so each windup must read on
+  its own: §10's honest tells hold for the horrors too.
 - A horror's hurt zones follow its model's parts, written by the bake, replacing the three bands of
   data/assemblyShape.ts.
 - Proof: an overlay in fxLab that draws hit and hurt volumes over the model, and a table of each blow's worst gap.

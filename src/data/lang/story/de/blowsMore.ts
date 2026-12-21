@@ -10,6 +10,7 @@ export const DE_BLOWSMORE: StoryTable = {
     "Three of her spawn creep after your feet, then stop. Roll the moment they stop.": "Drei ihrer Brut kriechen euren Füßen nach, dann halten sie an. Rollt, sobald sie anhalten.",
     "She spits two at once, high. Move once they are in the air, and keep off the pools.": "Sie speit zwei auf einmal, hoch. Bewegt euch, sobald sie in der Luft sind, und meidet die Lachen.",
     "The depths of Y'ha-nthlei draw you in. Run from the pull, and roll as it breaks.": "Die Tiefen von Y'ha-nthlei ziehen euch hinein. Lauft aus dem Sog, und rollt, wenn er bricht.",
+    "Her eels bite twice: out before her, then down at her feet. Step aside from the first, and be out from under her.": "Ihre Aale beißen zweimal: erst vor ihr hinaus, dann hinab zu ihren Füßen. Weicht dem ersten zur Seite aus, und bleibt nicht unter ihr.",
   },
   hypnos: {
     "The eyes of the sleeper hold yours. Break their sight.": "Die Augen des Schläfers halten die euren. Brecht ihre Sicht.",

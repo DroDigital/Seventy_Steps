@@ -3847,3 +3847,164 @@ The author: "he should completely transform into the monster that the references
   - A change of phase draws the same burst for every horror, all in one instant, under a body that changes over seconds.
 - **A pilot first** (suggested: Father Dagon), judged by the author before the rest, as each model was.
 - **Optional, the author decides:** a strength setting for the warnings.
+
+## A warning only where the body cannot give one (2026-12-21)
+- **The author:** "Not every attack will be preceded by a warning; notifications will be reserved exclusively for events that
+  players cannot anticipate or time, such as tentacles emerging from the ground or sanity-based attacks, etc." Written into the
+  effects rework's plan (docs/FX_FIDELITY.md, rule 3 and its section 5). Nothing changes in the game before that phase.
+- **Kept:** what comes out of the ground or from anywhere but the body (eruptions, a lob's landing and its pool, what falls from
+  the sky); the mind struck (a sanity attack, a gaze); a reach the body does not show (a vortex's pull, a quake's band far from
+  the body); a ranged blow from outside the picture, by its sound (§10). **Gone:** a swing's arc, a slam's disc, a charge's lane,
+  the lines of bolts, volleys and beams, and a sweeping beam's arc: the body shows each of them.
+- **The grab's sign goes too.** Its crimson flare and the `danger` alert are warnings on a blow the body shows; the grab is to
+  read from its reach and its own sound. A quiet foe's glint before a heavy blow goes for the same reason.
+- **Withdrawn from the plan:** the glint on every striking part (it would have warned every blow) and the warnings' strength
+  setting (with so few warnings left, there is little to scale).
+- **Stays:** a caster's gathering at its hand or mouth and a quake's racing ring: they are the blow's own matter, seen on the body
+  or as it travels, not marks laid for the player.
+- **For the models still being made:** a note under docs/CREATURE_MODELS.md §9 says each horror's windup must now read on its own,
+  as §10 already asks of the standard enemies.
+
+## Mother Hydra reworked: a sea matron on eight tendrils, four necks at half her life (2026-12-20, rework 4; docs/creature_models/mother_hydra.md, Rework)
+
+The author: today's Hydra reads as "a pale near-twin of Dagon: a deep-one humanoid with a fish face"; the pictures show "a sea matron
+with frills, fins and many tendrils or heads, nothing like Dagon's outline".
+
+- **This overrides the review's decision of 2026-12-06** (docs/CREATURE_REVIEWS.md §12, "a Deep One's body at her size"). The tale
+  names her once and gives her no body; pictures by eighteen artists decide it (her sheet, "Reference synthesis").
+- **The body**: a gaunt scaled woman's trunk with a deep-sea fish's head, a crest of fin spines, frilled gills, long clawed arms and
+  a skirt of fins; no legs: she stands and walks on eight arched tendrils, and the ground among them is free, so the investigator
+  walks in under her to strike. Her capsule, height and every number of her entry are as they were, but her health (below).
+- **Three Tripo parts, one generation each** (no retry was needed): the matron, one tentacle laid along each of the eight tendrils,
+  one neck with a head laid along each of the four necks. The neck was asked for with a lamprey's round mouth; Tripo made an eel's
+  head with gaping toothed jaws, which was kept. All three are drawn to one palette in code (`mother_hydra_paint.py`).
+- **Her blows and their numbers are kept** (`data/bossMovesDream.ts`): only what delivers them is told anew. `hydra_hop` lands on
+  her tendrils (`by: 'stalks'`, was `'thighs'`). Nothing was fitted to the balance band.
+- **Reach**: the tendrils' arches and the foot of her trunk are struck from the floor; `systems/stance.ts` counts a part named
+  `stalk…` as something a colossus stands on, beside shins, feet and paws (no other creature has such a part).
+- **Her change of phase** (docs/PHASE_CHANGES.md): 150 frames as before. She hunches and clutches herself, her back strains, and
+  four necks tear out one after another, each with ichor at its root and a sound of its own, then she rises with them reared about
+  her. Nothing is swapped: the necks lie drawn into her back by a morph each (`stow<k>`) until they break out. Four new sound sets
+  (`fleshStrain`, `fleshTear`, `neckLash`, `eelHiss`), two takes each, made with ElevenLabs on the Starter plan (active; checked
+  with `account_get_usage` before the first generation), prompt influence 0.5.
+- **One shared tool changed**: `tools/creatures/tube_dress.py` `Tube` takes `thick_root=True` (a tapering tentacle has no mouth to
+  tell its root by: the root is the thicker end). The default is as before, so Wilbur Whateley's feelers and the Polyps are laid
+  as they were; nothing else was rebuilt with it.
+- **Loose parts** (the author, 2026-12-20, on check pictures of red points where the skirt lies on the tendrils: "those selfhits
+  are not even noticable, so leave them and keep it as a decision"): her `skirt` (leaves of fin lying on what is under them), the
+  tendrils' `tails` (their curled ends on the floor), their `roots` (the first three bones of each arch, crowded together under the
+  skirt's hem where they leave her; the third joined them when the build showed one to eight points of it lying in her bowed
+  belly or in its neighbour, under the skirt, in every clip where she sinks) and her `crest` (the fin spines and the hair). The build says what they touch and never fails
+  on it. Her arms, hands, head, trunk, the standing part of each tendril and every neck stay held to the gate.
+- **The carried pose changed on the author's word** ("having the elbows bent like this it looks very stiff and unnatural"): the
+  arms hang long and unevenly by the skirt, the hands turned in, and sway with her breath.
+- **The necks' heads are the eel's own shape, grown** (the author, on a close picture: "this looks weirdly stretched"): the tube
+  tool stretched a head along its bone; now each head is fitted whole to its neck's end and made 1.45 times the size, the neck
+  swelling into it (`mother_hydra_pieces.py` `_whole_head`).
+- **Finger bones** (the author: "add bones to her fingers, so they look better animated when attacking"): each hand has three
+  clawed fingers of two bones and a thumb of one (145 bones in all, was 133). They close toward the palm, each a few frames after
+  the one before it, open and fan when a hand is flung out, and ripple while she stands (`mother_hydra_poses.py` `fingered`).
+- **A hand's facing is keyed, not only its place** (the author's rule of 2026-12-20, hands face the logical direction): a
+  channel `face<S>` holds each hand's turn; the palm leads a sweep, lies down on the floor in the clasp and the haul.
+- **She keeps out of her own way by rule, not by key**, so every clip gains it: a hand's path is carried round her skirt and
+  tendrils, never through them (`mother_hydra.py` `_outside`); a neck leans out of the way of an arm that comes by and closes
+  behind it (`mother_hydra_stalks.py` `_clear`); and as she sinks her tendrils lie out flatter and slide outward from under her
+  instead of folding up into her skirt (`_lain`, `SPLAY`: past 0.8 m of sinking, which no gait reaches, so a planted tendril in a
+  walk still stands where it was planted).
+- **`tests/motherHydra.test.ts`**: its header and its title were reworded for the new body; no assertion changed.
+- **A hand between a key in the world and a key carried by her chest goes a true way** (the author asked whether the movement
+  looks logical; after a sweep her hands came back through her own trunk): `mother_hydra_poses.py` `carried` tells a pose keyed in
+  the world as the same pose carried by the chest, `way` blends two poses in one frame of reference, and `led` gives each such
+  key both tellings (`lead<S>`, `bend<S>`), so the hand rides round with her trunk as it unwinds instead of cutting across it.
+  The hands' guard (`_outside`) also keeps them out of her trunk, not only her skirt.
+- **The sweeps' other arm is thrown 102 degrees round behind her, was 125** (`mother_hydra_blows.py` `BACK`): at 125 it lay
+  through the necks of her second phase; at 102 it still reads as a counterweight.
+- **The necks stop giving way as she dies** (`give`, keyed from 1 to 0 over frames 11 to 30 of `death`): on the floor an arm lies
+  where a neck falls, and a neck that still leaned out of its way flicked. The author's rule of 2026-12-20 covers what then
+  touches: "When a boss is dying and on the ground, the self-hit check should not be so strict. And maybe can even be worked
+  around by the boss disintegrating / dissolving." The build already only reports a `death` clip's touches, and the game already
+  dissolves a dead body (`look.dissolve`), so nothing was changed for it.
+- **A hand does only what a wrist can** (the author, 2026-12-20, on a close picture of the coil before the burst: "did you see
+  that her hands are weirdly flipped?"). A hand's facing was keyed in the world whatever its forearm did, so a coiled or clutching
+  pose folded the hand back along its own forearm (up to 176 degrees) or turned it back to front (up to 179). Now the arm's solve
+  holds each hand to its forearm (`mother_hydra.py` `_wrist`): it bends off the forearm's line freely to 55 degrees and never past
+  88 (a palm set flat under a steep arm), turns about it freely to 70 and never past 105, the forearm rolling with it for a little
+  over half of that; a hand keyed past what no wrist does comes back toward the line, so it never snaps across. And a pose may
+  ask a hand only to follow on from its forearm (`wrist<S>` 1): the coil, the clutch of her change of phase, the arm thrown back
+  in a sweep. The coil and the clutch were posed again for it: the coil with the elbows tucked and the claws gathered before her,
+  the clutch with the arms folded across her belly. Every clip's wrists were measured before and after (the worst bend now 88).
+- **The sweeps' other arm was keyed with its elbow in the world's frame while she is wound a quarter round**, so the elbow went up
+  behind her, through the lower necks' roots. Its elbow is now told in her turned frame (out to its own side), the hand thrown a
+  little further out and lower; the second sweep's right hand comes back before her breast (a key at frame 4) instead of
+  through her.
+- **Small things moved to keep her clear of herself, none of them a change anyone would see as a different animation**: her jaw
+  shuts six degrees as the sweeping arm crosses under it; the sweeps sink 1.42 m, was 1.5; in the hop the necks strike six frames
+  after her hands (they came down through the hands' path), the upper pair higher; in the spawn the upper necks rear further out
+  and back and her neck is not laid back once they are out (their roots lie close behind her nape); the haul ends with the hands
+  0.3 m wider; the run carries the hands 0.25 m higher; the hind tendrils of each flank step 0.15 m wider (`TRACK`); a neck's head
+  keeps 0.72 m from an arm, was 0.62; her tendrils have slid out wholly by 1.2 m of sinking, was 1.5 (`SPLAY`).
+- **The foot of her trunk inside the skirt is a part with the tendrils' roots** (a bone `under`, rigid on her hips; 146 bones):
+  the skirt's underside is webbed to it by triangles that stretch to two metres as a leaf lifts, and the gate names a face by its
+  first corner, so a tendril lying in that web under the skirt was told as "the hips and the stalks". It is the skirt lying on a
+  tendril, which the author ruled on above; the skin and its motion are unchanged, only its part's name.
+
+- **Her eels bite: a new blow of her second phase, `hydra_eels` and its link `hydra_eels_2`** (the author, of the body as built:
+  "do the eels attack at all ?"; they only lunged inside her other blows, and to my asking whether to add a blow of their own with
+  its own damage, timing and place in her second phase's script: "yes"). It is the one change to her game data that the new body
+  did not force, made on the author's word; nothing of Father Dagon's or of `seaBosses.ts` is touched. Built on the library's
+  `bite`. First link: wind-up 34 frames (she rears with her arms opened wide and the four necks standing over her), then she
+  throws herself down onto the claws of both hands and the upper pair strikes the floor before her: a sphere of 2.76 m at 6.4 m
+  for 6 frames, 24 damage. Second link: wind-up 18 frames as she heaves herself up again, and the longer lower pair comes down at
+  her feet, one head to each side: a sphere of 3.43 m at 3.6 m, 17 damage, on whoever rolled in under her to escape the first
+  (its line, held under the 120 characters a blow's line may have: "Her eels bite twice: out before her, then down at her
+  feet. Step aside from the first, and be out from under her."). Both can be guarded; neither carries her. Its weight in her second phase is
+  2 of 9 (her hop's): the necks are what that phase adds. Her heaviest blows stay the clasp (49) and the burst (50). `npm run
+  audit` (the balance bot) was not run, by the programme's rule of one audit after the list, so docs/BALANCE.md does not yet
+  count this blow.
+  The second link was first the lower pair striking further out (9.1 m) while she stayed down; it could not be drawn: bowed over,
+  the lower necks leave her back behind and below her shoulders, and to come forward they must pass over her own collar and the
+  roots of the upper pair, which they grazed on every try. Out to her sides and down is where they reach freely, so the second
+  bite is there, and the lesson it teaches changed with it (not "step aside, not back" but "do not roll in under her").
+  In the picture the right hand comes down first and the left three frames after, one further forward than the other; she is
+  borne on her claws and not her palms (her arms are too short to lay a palm flat from her height); her gill frills lie flat
+  while the upper necks go out past them; for the second bite her claws are drawn in before her breast, out of the lower pair's
+  way. Its sounds are the change of phase's sets, quieter and from her body (`rear`: the eels' hiss at 0.7 as they stand; `snap`:
+  the neck's lash at 0.85 as each pair strikes): no new recording.
+- **Three things the project's own model tests held her to, found when `npm run check` was first run on the finished body**
+  (`tests/creatureModels.test.ts`; none weakened): the upper necks' heads stood 10.57 m at rest in her 10.5 m capsule, so their
+  rest line is 12 cm lower at its top (no allowance asked for: a body's `over` is measured against a sprite's frame, and she has
+  none); her `walk` and `run` marked no footfalls, so each tendril now marks the frame it comes down (`plant<k>`: the game's
+  prints, rings in the flood and steps are made where each lands, eight a stride, rippling from her front to her back); and the
+  game's player lets no bone turn 60 degrees in a frame where the build's own limit is 75, which the clasp's fall (a forearm, 64)
+  and the hop's spring and landing (the tendrils' first bones 72, a forearm 69) passed: each of those is spread over its last two
+  or three frames, as is the new bite's strike, and none is slower by a frame.
+- **Lowering the necks' rest line brought three touches of one to three frames, each cleared by a small change of pose and not
+  by the gate**: in her second phase her call (`hydra_spawn`) throws her head back 4 degrees less at the nape, so it clears the
+  upper left neck; in the bite the upper left head strikes 5 cm further out and comes down a little higher over her chest; and
+  in the burst (`hydra_depths_burst`) her trunk arches 3 degrees less and twists a little less (0.5 for 0.7), her elbows are
+  thrown lower, and the upper pair of necks is pulled to its mark a little less hard than the lower (0.78 for 0.9), so the
+  necks' first bones keep their arch over her shoulders as her arms are flung out under them. None of the three reads
+  differently in the picture.
+- **Two more of the project's tests, met without weakening either**: `tests/hurtShapes.test.ts` asks that a colossus leave some
+  ground clear at the rim of its footing (so a blade there meets air, and the investigator walks in among its legs), and the
+  thin curled ends of her tendrils, lying on the floor and curling round toward the next tendril, filled every such place by a
+  few centimetres. Her ends now lie a little more open at rest (the rest pose's `tails` curl is -22 degrees over the end; the
+  mesh and every clip's own keyed curl are as they were), which leaves 0.7 m clear midway between two tendrils. And
+  `tests/modelMorphs.test.ts` lists the bodies that have morphs: she is added to it (her four necks' `stow<k>`), with a test of
+  her own in `tests/motherHydra.test.ts` that the necks are put away in every clip of her first phase, come out one after
+  another in `phase` and are out in every clip of her second.
+- **Her parts are listed with the tendrils last** (`PARTS`: the four necks, then `stalks`, then `tails`): the same test takes a
+  body's last part as one that stands on the ground, where a mark on the ground must meet it, and hers was a neck put away in
+  her chest. Nothing else reads the order.
+- **Her arms swing in her walk and her run** (found on the last look through her clips as strips, against the author's rule
+  that no animation may look stiff): they moved 32 cm fore and aft in the walk and 20 cm in the run, which on a body of 10.5 m
+  reads as arms held still while her tendrils step. Each now swings 1.2 m in the walk and 1.3 m in the run, rising at the
+  ends of its swing, the right a little after the left. The build's gate and `check.py` pass as before.
+- **Her health 1550 to 2100** (the one number of her entry changed; the rule of 2026-12-18, as with Father Dagon: a good-looking
+  motion is never made worse to fit the balance, the fight is mended by its numbers). The pull request's own check runs the
+  balance bot (`tests/balance.test.ts`), and it felled her in 32 s, under her tier's 35 to 170: the old body was 47 s and 0.30
+  lives. The cause is the body, not the new blow: without the eels' bite in her script the fight was 35 s. Standing on eight
+  tendrils all round her, with her hands hanging low and her necks' heads coming down to strike, she is reached at once from
+  any side, where the old body's two legs stood in the middle of her capsule. At 2100 her fight is as it was: 49 s and 0.30
+  lives (at 2250: 52 s and 0.32). The pair's fight (`tests/seaBosses.test.ts`, the bot from 8, 10 and 12 m) passes with it.
+  This is a first fit: the rebalance after the list is still owed, and docs/BALANCE.md is not rewritten here.

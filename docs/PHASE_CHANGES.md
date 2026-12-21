@@ -69,7 +69,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | Lilith | 120 | dark | |
 | The Martin's Beach horror | 120 | ichor | |
 | Medusa | 120 | dark | |
-| Mother Hydra | 110 | ichor | |
+| Mother Hydra | 150 | ichor | 2026-12-20 (rework): she hunches and clutches herself, shuddering harder and harder, her back straining (a wet stretching of hide); four eel-headed necks tear out of her back and flanks one after another, each on its own beat with a tearing and ichor at its root, each throwing her from it and lashing up once it is whole; then she rises taller with the arms flung wide and the crest and the gills stood out, and the necks hiss together under her own cry. Nothing is swapped: the necks lie drawn into her body until each breaks out, and stay out through every clip of her second phase |
 | The Shoggoth (`shoggoth_boss`) | 90 | black | |
 | The Shunned House entity | 96 | pale | |
 | Simon Orne | 120 | red | |
