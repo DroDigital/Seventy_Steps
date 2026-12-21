@@ -20,6 +20,7 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.4, yaw: to(-30, -12), dist: to(2.6, 2), up: to(0.5, 0.6), look: to(0.6, 0.7), fov: to(52, 46), body: true, sway: 0.2 }),
     ], [
       { at: 0.1, set: 'rumble', gain: 0.8, pitch: 0.4, shake: 0.2, caption: 'The mound is breathing.', hold: 2.6 },
+      { at: 0.1, does: 'arrive' }, // its model breathes low, heaves at the eruption, swells on the croak and rises on the groan (tools/creatures/creatures/nug_clips.py)
       { at: 1.2, sound: 'erupted', gain: 0.6, burst: { kind: 'embers', on: 'target', count: 36 } },
       { at: 1.8, set: 'croak', gain: 0.6, pitch: 0.45, burst: { kind: 'smoke', on: 'target', count: 24 } },
       { at: 3.5, caption: 'There are two of them.', hold: 2.4, set: 'groan', gain: 0.6, pitch: 0.5 },
@@ -34,6 +35,7 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.4, yaw: to(30, 12), dist: to(2.6, 2), up: to(0.5, 0.6), look: to(0.6, 0.7), fov: to(52, 46), body: true, sway: 0.2 }),
     ], [
       { at: 0.1, sound: 'quaked', gain: 0.6, set: 'rumble', pitch: 0.45, shake: 0.2, caption: 'Something answers from the far side of the mound.', hold: 2.8 },
+      { at: 0.1, does: 'arrive' }, // its model lifts off its gathered supports on the rumble, the cleft opening on the bellow (tools/creatures/creatures/yeb_clips.py)
       { at: 1.4, set: 'bellow', gain: 0.6, pitch: 0.5, burst: { kind: 'smoke', on: 'target', count: 26 } },
       { at: 2, burst: { kind: 'embers', on: 'target', count: 30 } },
       { at: 3.6, caption: 'It has always had a twin.', hold: 2.4, set: 'groan', gain: 0.6, pitch: 0.55 },

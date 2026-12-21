@@ -114,12 +114,20 @@ class Tube:
     """A Tripo tube straightened (above). `creature` its work folder's name, `height` its size as brought; `light` the triangles it is
     lightened to; `cut` the share of its length over its surface cut from its root end (a curl); `flare` how much wider than the tube
     a ring must be to begin its mouth. The mouth's end is told from the root's by its colour: the redder (a sucking mouth's); or, with
-    `thick_root` (a tapering tentacle that ends in a point, Mother Hydra's: no mouth to tell it by), the root is the thicker end."""
+    `thick_root` (a tapering tentacle that ends in a point, Mother Hydra's: no mouth to tell it by), the root is the thicker end. With
+    `largest`, a part Tripo brought with a stray strand beside it (Yeb's whip, 2026-12-21) keeps only its largest piece; `root`, a
+    place as brought, names the root's end as the one nearer it."""
 
-    def __init__(self, creature, height, light=3000, cut=0.0, flare=1.3, thick_root=False):
+    def __init__(self, creature, height, light=3000, cut=0.0, flare=1.3, thick_root=False, largest=False, root=None):
         import mesh_ops
         self.body = tripo.Body(creature, height)
         P, T = _weld(self.body.P, self.body.T)
+        if largest:
+            T = _one(T, len(P))
+            used = np.unique(T)
+            remap = np.full(len(P), -1)
+            remap[used] = np.arange(len(used))
+            P, T = P[used], remap[T]
         P, T = mesh_ops.decimate(P, T, light)
         P, T = np.asarray(P, float), np.asarray(T, int)
         a = int(np.argmax(_far(P, T, 0)))
@@ -133,6 +141,8 @@ class Tube:
                 end = P[(d >= 0.0) & (d < 0.12 * d.max())]
                 return float(np.linalg.norm(end - end.mean(0), axis=1).mean())
             g = da if girth(da) > girth(db) else db
+        if root is not None:  # (or the root is the end nearer a place given: a whip whose curled tip spreads wider than its root)
+            g = da if np.linalg.norm(P[a] - root) < np.linalg.norm(P[b] - root) else db
         top = g.max()
         keep = g >= cut * top
         ring_g, ring_c, ring_r = [], [], []

@@ -211,3 +211,15 @@ Universal License"; no credit is required). The author's painted frames (public/
   GLB export `01a29109-848d-746c-ab89-a91b8f11800b`. Three instances fused into a single skin, recoloured, fitted with
   tentacles, pads, wind ribbons and a skeleton and animated here. See `docs/creature_models/flying_polyp.md` for the
   prompt and references. The standard Flying Polyp retains the first build credited above.
+
+- `nug.s7m` (Phase 15d, 2026-12-21): the pale twin generated with Tripo AI on the author's account from its sheet's prompt (text to
+  model, task 01a29671-0af6-7dba-9db1-8938c16431fa, gen `a3`, GLB export 01a29675-aa11-7640-9004-c3736288d282; not rigged by Tripo:
+  its skeleton is this repository's), its tentacle (task 01a29671-1601-7505-bacd-a0cedd80dd57, part `p1`) and eye stalk (task
+  01a29672-0dfe-718d-a88b-2573902b8224, part `p2`) parts generated on their own; the maw's lips and throat, the folds, the chains the
+  parts are laid on, the skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/nug.md).
+- `yeb.s7m` (Phase 15d, 2026-12-21): the black twin's pod generated with Tripo AI on the author's account from its sheet's prompt (text
+  to model, task 01a29666-fb8f-796f-8339-334791c1a0fb, gen `a2`, GLB export 01a2966a-01e5-76c9-82f3-1d10b225cb95; not rigged by
+  Tripo), its tendril (task 01a29671-2114-7d49-b81d-7b447a6634bb, part `p1`, on the four supports and the two lashes), trunk (task
+  01a29675-a626-76ad-b524-3d4386e374ca, part `r1`) and skirt whip (task 01a2967d-cb3c-72d5-9666-de8fe0995ebe, part `p3`) parts
+  generated on their own; the chains they are laid on, the skeleton, weights, clips, blows, paint and hurt bake made in this
+  repository (docs/creature_models/yeb.md).

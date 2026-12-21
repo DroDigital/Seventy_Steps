@@ -4009,6 +4009,75 @@ with frills, fins and many tendrils or heads, nothing like Dagon's outline".
   lives (at 2250: 52 s and 0.32). The pair's fight (`tests/seaBosses.test.ts`, the bot from 8, 10 and 12 m) passes with it.
   This is a first fit: the rebalance after the list is still owed, and docs/BALANCE.md is not rewritten here.
 
+## Nug and Yeb built, fought as one at the Black Ziggurat (2026-12-21, Phase 15d; docs/creature_models/{nug,yeb}.md)
+
+- **Redrawn at the author's word.** Nug's first body (Tripo `a2`, a headless pale ape with a vertical maw) was built and then
+  rejected: "I don't like the nug model, it should look more weird like yeb and in the references, both could need some extra
+  parts like tentacles/appendages, check the references again". The author chose five black-and-white references as the best
+  ("here the BW images are pretty good"); both sheets' Reference synthesis is drawn from them, and Nug's body is `a3`. Their word
+  overrides Nug's sheet ("two crown feelers", "three small inset eyes"): six crown feelers, two eye stalks, a cluster of seven eyes
+  in the body and four hung tentacles.
+- **Every added part is Tripo's** ("and extra parts should be generated with tripo like always"; "yeb should get extra tripo parts
+  aswell"): Nug's tentacle `p1` and eye stalk `p2`, Yeb's tendril `p1`, trunk `r1` (the retry of `p2`, which came hollow) and whip
+  `p3`, each laid on chains in code (`chain_tubes.py`, `tube_dress.py` with `largest` and `root`). Bodies: Nug three generations of
+  five, Yeb two.
+- **Yeb floats.** The author asked "Should yeb float with just moving tendrils hanging down which also attack ?"; I answered that it
+  should: four tendrils touch down and bear it, the body stays where the cane reaches it, the two lashes sweep. No objection came,
+  and it is built so. The sheet's "four support the body and two hang loose" stands; the supports lift in its big blows (the sweep,
+  the flames).
+- **A raised budget**, 19,000 / 9,000 / 3,600 triangles for each, as Mother Hydra's was, for the twelve chains of Nug's parts and the
+  thirteen of Yeb's.
+- **Yeb's limbs are one even bend each** (`chain_arc.py`), reached to the claw a clip sets: a support's bow leans back off its line
+  (`yeb_limbs.py` `TURN`: 100 degrees for the front pair, 11 for the rear, found by scanning; at anything nearer over its line a
+  front support went 12 cm into the plates' hooks in the walk, the run, the ichor and the flames, and at 100 it clears them by 7 to
+  9); a lash's bow is laid by the world's up (`lash_pole`), and the bog turns `lashR`'s to its inner side (`way_lashR`), where it
+  otherwise swung round its outer side into the pod. In the grope the pod turns through most of the sweep so `lashL` keeps to the
+  front gap, `lashR` drawn in low under it: the two lashes had crossed by 16 cm. In the sweep the rear supports fold to 158 degrees,
+  not 176, where they crossed behind by 21 cm. The pincers' opening is eased (`yeb_clips.py` `OPEN`); it changed little and is kept.
+- **Left as brief touches** (the author's rule of 2026-12-21, "a graze or brief touch should never count as a hit"): in Yeb's sweep
+  the swept lash meets a support by 7 cm on one frame and the supports touch by 2 to 5 cm; in the bog `lashL` by 2. Nug's feelers and
+  hung tentacles, and Yeb's skirt and trunk, are loose parts (`LOOSE_PARTS`, as the author asked on 2026-12-19 and 12-20).
+- **Yeb's eye is painted where Tripo's eye lies** (`yeb_body.py` `EYE`, 4.3 m up in the cleft), not at the sheet's guess in front of
+  the cleft's floor; its paint is Tripo's, the highlights softened, the parts drawn toward the shell's black so they read as one
+  body, the cleft's lining red with the sheet's thin warm edge where the plates open.
+- **Nug's forelimbs**: the bulk is carried 0.3 m lower than it was made (`DROP`), so its limbs stand bent with slack; each hand turns
+  off its forearm by 75 degrees and about it by 30 at most (the author's wrist rule of 2026-12-20); the forelimbs' roots are
+  weighted smooth into the flanks (`SOFTEN`). The skin drawn between the raised left forelimb and the flank in the first pound's
+  hold is still there, for the author's eye.
+- **Three things the model tests held Nug to** (`tests/creatureModels.test.ts`; none weakened): its crown feelers' tips stood 7.51 m
+  where its sprite's frames allow 7, so the two tallest lean out and curl over and its `over` is 1.17 (was 1.9); the ridge before
+  its maw snapped round by 71 degrees in a frame of the bite, where the turn that keeps its tip off the ground passed 180 degrees
+  and the solver chose the other side (`nug.py` `_clear` now weighs the two ways of clearing it and eases from one to the other
+  where they cost alike, `SWAY`); and the first pound's fall turned the forearm 69 degrees in a frame, so the hold ends three frames
+  sooner and the arm falls over seven (no hit frame moved). And both twins were footless by their sprites' blob silhouettes, so
+  their walks could mark no footfalls: each is given its feet in `data/creatureSteps.ts` `OWN_STEP` (Nug's soft flesh, Yeb's
+  clicks, two fore and two hind).
+- **The game's data**: §48's and §49's reshapes were already in `bossMovesDeep.ts`; only the volleys' `at` changed (the lip's solved
+  place on the volley frame, 3.13 and 3.42 m up, held by `check.py` within 15 cm). Both scenes of `cutscenesDeep.ts` gain
+  `does: 'arrive'` at 0.1 s. Their phase and arrival sounds are the library's (`data/creatureFoley.ts`: Nug `fleshStrain`,
+  `deepHeave`; Yeb `chitinUnfold`, `membraneSnap`, `hookclack`); Nug's change bleeds black where its side folds split, Yeb's does
+  not wound.
+- **The pair measured as one fight** (decision 7 of the review): the review's setups, the bot (17/8/16, cane +5, skill 0.55, smart
+  and mind on), lives as damage over 2,160. With the new bodies and hurt shapes:
+
+  | Fight | 8 m, Nug first | 8 m, Yeb first | 10 m, Nug first | 10 m, Yeb first | 12 m, Nug first | 12 m, Yeb first |
+  |---|---|---|---|---|---|---|
+  | Site | 195.6 s, 1.89 | 213.7 s, 2.08 | 120.6 s, 1.20 | 254.7 s, 2.48 | 129.6 s, 1.38 | 205.2 s, 2.52 |
+  | Arena | 228.6 s, 3.40 | 196.2 s, 2.05 | 229.7 s, 2.61 | 178.3 s, 2.28 | 122.7 s, 1.13 | 196.1 s, 1.80 |
+
+  The site's mean is 1.93 lives (2.20 before), the arena's 2.21; both twins fell in every run. Then the review's shared pause was
+  tried, the twins made partners in `seaBosses.ts` as the sea pair are: one holds its next blow while the other strikes or has just
+  struck (`seaPartnerBusy`), and the blows of both count toward one breather for the pair (`seaStruck`), a pause to heal in:
+
+  | Fight | 8 m, Nug first | 8 m, Yeb first | 10 m, Nug first | 10 m, Yeb first | 12 m, Nug first | 12 m, Yeb first |
+  |---|---|---|---|---|---|---|
+  | Site | 204.4 s, 1.65 | 517.2 s, 3.71 | 192.3 s, 1.63 | 472.1 s, 3.50 | 257.9 s, 2.19 | 486.8 s, 3.75 |
+  | Arena | 322.9 s, 3.08 | 308.2 s, 2.03 | 225.4 s, 2.14 | 240.8 s, 1.30 | 195.5 s, 1.79 | 270.1 s, 1.77 |
+
+  It lengthened the fight (2.74 lives at the site, and Yeb was not felled in two runs within the bot's 300 s) and cost more lives,
+  not fewer: waiting on a twin that holds draws the fight out, as the review found. Not kept; reverted. Counterattacks with both
+  alive are measured in the first table (the bot strikes into one twin's recovery while the other lives). No twin's damage is
+  raised: the pair costs what it did. `docs/BALANCE.md` is not rewritten (the rework programme's rule: once after the list).
 ## The Terrible Old Man's change of phase made whole (2026-12-21, the boss rework programme)
 - **The ask:** his `phase` drew him up into the tall, lean man and then stooped him again, because the second phase had no carriage
   of its own. Now he lets the stoop go beat by beat and keeps the upright body through the second phase, his hands still. No blood:

@@ -71,6 +71,16 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     rear: near('eelHiss', 0.7), // (her eels' bite, `hydra_eels`: they hiss as they stand over her...
     snap: near('neckLash', 0.85), // ...and each pair lashes as it strikes)
   },
+  nug: { // (Phase 15d, its `phase`: the mound clenches and its folds split black, then it lets the breath out; its arrival heaves as the ground erupts)
+    clench: near('fleshStrain'),
+    out: far('deepHeave'),
+    heave: far('deepHeave', 0.8),
+  },
+  yeb: { // (Phase 15d, its `phase`: the plates' inside edges fold down over the eye, and the cleft opens again; its arrival lifts it off its talons)
+    fold: near('chitinUnfold'),
+    open: far('membraneSnap', 0.8),
+    lift: near('hookclack', 0.8),
+  },
   terrible_old_man: { // (the boss rework programme, his `phase`: he bears down on the cane, the stoop lets go bone by bone as he straightens to his height, he draws breath, sets the cane down and chuckles)
     creak: near('caneStrain'),
     crack: far('oldSpineCrack'),
