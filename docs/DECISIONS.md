@@ -4233,3 +4233,37 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
 - Field notes at odds with or beyond the tales were found for ten standard enemies and Bokrug; corrections are proposed on the
   sheets, none made.
 - Hypnos (0.27 lives) and the High Priest (0.16) sit far under their `RECALIBRATED` floors (0.454, 0.463): recalibrate as built.
+
+### Phase 16a — the ghast, the zoog, the night-gaunt, the moon-beast, the man of Leng, the cat from Saturn (2026-12-21)
+
+Decisions 1–11 of Phase 16 adopted as written (the author). What the data side needed beyond them:
+
+- **Their own blows** (decision 5: the twelve standard movesets at current power): the six tables of the sheets are in
+  `data/foeMovesLesser.ts` (`ghast_*`, `zoog_*`, `gaunt_*`, `moonbeast_*`, `leng_*`, `saturn_*`), with their lines in
+  `data/foeBlows.ts`, sounds in `data/creatureSounds.ts`, lessons in de/fr/es, and the behaviour lists in `entities/lesser.ts`.
+- **The night-gaunt stays silent and its blows sound.** It makes no cry in the tale, so it keeps no call, alert, hurt or death,
+  but its wings, lash and drop do sound: `tests/creatureSounds.test.ts` now lets a silent creature name blow sounds (never a cry).
+- **Shot forms, invented and fitting**: the ghast flings a splinter of bone (`splinter`), the night-gaunt drops a fieldstone
+  (`fieldstone`), the moon-beast and the man of Leng throw one javelin (`javelin`): the Men of Leng serve the moon-beasts, so the
+  two share it and `tests/shotLook.test.ts` names them kin, as the Deep One and Mother Hydra are. The man of Leng lobs a brand.
+- **The kneading is built on the library's last link** (`gaunt_knead` on `combo_3`, not `combo_2`): a link that ends a chain must
+  not inherit a next link from the library (`tests/bossMovesets.test.ts`).
+- **The zoog's dart and spring reach.** Its skirmisher's ring holds it about five metres off, and the sheet's dart (lunge 2.8 m)
+  landed it 2.2 m short of its reach, so it never struck one who stood three metres away (`tests/foesStrike.test.ts`): the dart
+  is lunge 3.8 and the spring range [2.1, 5], lunge 4.2. The longer dart raised its pace floor, so its wind-up is 26 (was 24).
+  Power and sums unchanged. The zoog leaves the list of creatures that strike no chain (`tests/standardFoes.test.ts`): decision 2
+  gives it its worrying.
+- **Three lessons shortened** to the 120 characters a death note allows (`ghast_leap`, `ghast_maul`, `leng_dance`), in all four
+  languages, the sense kept.
+- **The effect tests that leaned on these six** now lean on creatures still on the library's blows: the slam on the dhole, the
+  sweep on the gnorri, the quick bite on the being of Ib (`tests/foeFx.test.ts`). Each will move again when its creature is built.
+- **The sea pair's bot test judges each start on three seeds** (`tests/seaBosses.test.ts`: the arena's and 1001, 1002). The six
+  foes' own blows changed only which phantoms the mind conjures and when (phantoms deal no health damage, measured): from 10 m
+  on the one seed the bot went from 0.991 to 1.009 lives, over the line. Over eighteen fights (8, 10 and 12 m, six seeds) the
+  mean moved from 0.724 to 0.736 lives and 132 to 133 s, 17 then 16 of 18 in band (one start was out before: 1.15). As round 71
+  found of the balance table, a limit held on one path is a coin; every fight's own checks (it falls, no bad state, both struck)
+  still hold on each seed, and no number of the pair's was changed.
+- **Field notes and gore** (decision 4): the ghast's, moon-beast's, man of Leng's and cat's notes are the sheets' corrections,
+  in four languages; the moon-beast bleeds green ichor (`data/gore.ts`), no longer pale sap.
+- **The bodies**: the man of Leng is Tripo's fourth generation (tall and lean, short black shoes, two humps under the turban, a
+  wide mouth); the third, kept as a fallback, was dwarfish (hips at a third of its height). The others are as their sheets say.

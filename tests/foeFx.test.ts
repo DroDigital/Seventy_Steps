@@ -112,7 +112,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
   });
 
   it('a lower-tier foe\'s slam draws a thin ripple and its own mark, at most the budget, with no scar, no lit arc and no flash, and the one small, short light of a foe\'s blow', () => {
-    for (const creature of ['hybrid_mummy', 'gug', 'moon_beast']) {
+    for (const creature of ['hybrid_mummy', 'gug', 'dhole']) { // (2026-12-21, Phase 16a: the moon-beast's blows are its own now)
       vi.mocked(flashLight).mockClear();
       const { c, foe, spawned, decals, swing, update, settle } = rig(creature, blowOf('rake'));
       const slam = Object.keys(c.actor.get(foe)!.moves).find((m) => m === 'slam' || m.endsWith('_slam')) ?? 'tentacle_burst';
@@ -155,7 +155,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
     expect(bite.spawned.filter((p) => p.shape !== 'crescent' && p.shape !== 'trace').every((p) => p.shape === 'wisp'), 'spores rise').toBe(true);
     expect(bite.spawned.filter((p) => p.shape === 'trace').length, 'and a faint wake behind its lunge').toBeLessThanOrEqual(FOE_FX.wake.pieces);
     expect(bite.spawned.length).toBeLessThanOrEqual(FOE_FX.strike.marks + FOE_FX.strike.thrustSpecks + FOE_FX.wake.pieces + 1); // (the stamp, its specks and the wake)
-    const sweep = rig('man_of_leng', { mark: 'crescent', tempo: 'drag', matter: 'brine', hues: HUES }); // (2026-12-07: the deep one's blows are its own now)
+    const sweep = rig('gnorri', { mark: 'crescent', tempo: 'drag', matter: 'brine', hues: HUES }); // (2026-12-07: the deep one's blows are its own now; 2026-12-21, Phase 16a: and the man of Leng's)
     sweep.swing(sweep.foe, 'sweep');
     sweep.update();
     expect(sweep.spawned, 'a sweep is laid along its tip as it goes, a stroke at a time').toHaveLength(1);
@@ -232,7 +232,7 @@ describe('the faults the review found (round 90)', () => {
   });
 
   it('a sweep that is not a stroke stamps its mark once even if the picture never saw the middle of the blow', () => {
-    const { g, c, foe, spawned, swing, update, settle } = rig('man_of_leng', blowOf('swirl'));
+    const { g, c, foe, spawned, swing, update, settle } = rig('gnorri', blowOf('swirl')); // (2026-12-21, Phase 16a: the man of Leng's blows are its own now)
     swing(foe, 'sweep');
     update();
     const a = c.actor.get(foe)!;
@@ -301,7 +301,7 @@ describe('a slow heavy blow glints once before it falls (round 59, now the mark 
       seen.settle();
       expect(seen.spawned, `first seen at ${first}`).toHaveLength(0);
     }
-    const quick = rig('zoog', blowOf('rake'));
+    const quick = rig('being_of_ib', blowOf('rake')); // (2026-12-21, Phase 16a: the zoog's blows are its own now)
     const q = quick.c.actor.get(quick.foe)!;
     startMove(q, 'bite');
     for (let f = 0; f < moveDef(q)!.hit!.window[0]; f++) {

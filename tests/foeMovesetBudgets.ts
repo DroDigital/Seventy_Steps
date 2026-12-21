@@ -34,6 +34,12 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   child_of_yig: ['bite'], // (2026-12-18, Phase 15b)
   formless_spawn: ['tentacle_burst', 'grab', 'spit'], // (2026-12-18, Phase 15b)
   flying_polyp: ['wind_push', 'grab', 'tentacle_burst'], // (2026-12-17, Phase 14b)
+  ghast: ['bite', 'lunge', 'combo'], // (2026-12-21, Phase 16a)
+  zoog: ['bite'], // (2026-12-21, Phase 16a)
+  night_gaunt: ['grab', 'dive'], // (2026-12-21, Phase 16a)
+  moon_beast: ['tentacle_burst', 'slam'], // (2026-12-21, Phase 16a)
+  man_of_leng: ['sweep', 'lunge', 'combo'], // (2026-12-21, Phase 16a)
+  cat_from_saturn: ['bite', 'lunge'], // (2026-12-21, Phase 16a)
 };
 
 /**
@@ -71,6 +77,12 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   child_of_yig: 0.9, // as its bite (2026-12-18, Phase 15b: the second swarm)
   formless_spawn: 3.3, // its burst, grab and spit had 3.3 (2026-12-18, Phase 15b: its sheet; the crest and the thread are new jobs, at the same power)
   flying_polyp: 3.7, // its wind_push, grab and tentacle_burst had 3.0 (2026-12-17, Phase 14b: its sheet; 5 circular toe-pad stomp, slicing squall and whistling cry)
+  ghast: 5.3, // its bite, lunge and chain of three had 5.3 (2026-12-21, Phase 16a: its sheet; the forehooves, the cough and the kicked shard are new jobs, at the same power)
+  zoog: 0.9, // its bite had 0.9 (2026-12-21, Phase 16a, decision 2: a full set at its current power; the weight is in being several)
+  night_gaunt: 3, // its grab and dive had 3 (2026-12-21, Phase 16a: its sheet; the tickle, the tail, the knead, the dropped stone and the blank are new jobs)
+  moon_beast: 2.8, // its tentacles and slam had 2.8 (2026-12-21, Phase 16a: its sheet; the cuff, the pole, the javelin and the flute are new jobs)
+  man_of_leng: 5.4, // its sweep, lunge and chain of three had 5.4 (2026-12-21, Phase 16a: its sheet; the jab, the butt, the javelin and the brand are new jobs)
+  cat_from_saturn: 2.2, // its bite and lunge had 2.2 (2026-12-21, Phase 16a: its sheet; the pin, the rakes, the yowl and the stare are new jobs)
 };
 
 /**

@@ -20,13 +20,17 @@ const attacksOf = (id: string): Set<string> => {
 };
 
 describe('every creature its own sound (round 20: data/creatureSounds.ts)', () => {
-  it('every voiced creature has its sounds, and no silent one does; every set they name is recorded', () => {
+  it('every voiced creature has its sounds, and a silent one no cry (its blows alone may sound: 2026-12-21, the night-gaunt); every set they name is recorded', () => {
     for (const d of voiced) expect(soundOf(d.id), d.id).toBeDefined();
-    for (const id of Object.keys(CREATURE_SOUNDS)) expect(voiced.some((d) => d.id === id), `${id} is silent or unknown`).toBe(true);
     for (const [id, c] of Object.entries(CREATURE_SOUNDS)) {
-      for (const set of [c.call, c.alert, c.hurt, c.die, ...Object.values(c.attacks ?? {})]) if (set) expect(SAMPLE_SETS[set as SampleSetId], `${id}: ${set}`).toBeDefined();
-      expect(c.hurt, id).toBeDefined();
-      expect(c.die, id).toBeDefined();
+      if (voiced.some((d) => d.id === id)) continue;
+      expect(getEntity(id), `${id} is unknown`).toBeDefined();
+      expect([c.call, c.alert, c.hurt, c.die].filter(Boolean), `${id} is silent and cries`).toEqual([]);
+      expect(Object.keys(c.attacks ?? {}).length, `${id} is silent and has nothing to sound`).toBeGreaterThan(0);
+    }
+    for (const [id, c] of Object.entries(CREATURE_SOUNDS)) {
+      for (const set of [c.call, c.alert, c.hurt, c.die, ...Object.values(c.attacks ?? {}), ...Object.values(c.tells ?? {})]) if (set) expect(SAMPLE_SETS[set as SampleSetId], `${id}: ${set}`).toBeDefined();
+      if (voiced.some((d) => d.id === id)) expect([c.hurt, c.die].every(Boolean), `${id} cries when struck and dying`).toBe(true);
       expect(c.pitch[0], id).toBeGreaterThanOrEqual(0.4);
       expect(c.pitch[0], id).toBeLessThanOrEqual(c.pitch[1]);
       expect(c.pitch[1], id).toBeLessThanOrEqual(1.6);

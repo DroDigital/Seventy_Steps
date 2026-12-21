@@ -325,6 +325,67 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     nkai_glob: mine('formless_spawn', 'plume', 'bloom', 'ichor'), // the belled lobe's high bead
     nkai_thread: mine('formless_spawn', 'dash', 'snap', 'ichor'), // the pinched-off thread's flat streak
   },
+  ghast: { // (2026-12-21, Phase 16a)
+    ghast_nip: mine('ghast', 'jaws', 'snap', 'none'), // the muzzle's short pale snap
+    ghast_hooves: mine('ghast', 'ripple', 'pulse', 'dust'), // both forehooves: a double dent and a dull crack
+    ghast_leap: mine('ghast', 'dash', 'drag', 'dust'), // the leap's track, muzzle first
+    ghast_maul: mine('ghast', 'crescent', 'drag', 'none'), // the muzzle tearing from its right
+    ghast_maul_2: mine('ghast', 'crescent', 'snap', 'frost'), // and back from its left, quicker
+    ghast_maul_3: mine('ghast', 'ripple', 'settle', 'dust'), // the hop onto both hind hooves
+    ghast_cough: mine('ghast', 'plume', 'bloom', 'frost'), // the coughing gutturals, a breath in the cold
+    ghast_fling: mine('ghast', 'glint', 'snap', 'dust'), // the kicked shard of bone
+  },
+  zoog: { // (2026-12-21, Phase 16a)
+    zoog_nibble: mine('zoog', 'jaws', 'snap', 'none'), // a tiny nick at the ankle
+    zoog_pounce: mine('zoog', 'splat', 'settle', 'down'), // both splayed hands' print
+    zoog_worry: mine('zoog', 'rake', 'snap', 'none'), // one hand's scratch
+    zoog_worry_2: mine('zoog', 'rake', 'drag', 'none'), // the other's, dragged
+    zoog_worry_3: mine('zoog', 'jaws', 'drag', 'down'), // the late bite
+    zoog_dart: mine('zoog', 'dash', 'drag', 'down'), // the dart out of the grass
+    zoog_spring: mine('zoog', 'ripple', 'settle', 'dust'), // the landing in a splash of leaf litter
+    zoog_flutter: mine('zoog', 'swirl', 'flutter', 'none'), // the fluttering speech
+    zoog_eyes: mine('zoog', 'eye', 'pulse', 'none'), // the eyes alone, unblinking
+  },
+  night_gaunt: { // (2026-12-21, Phase 16a)
+    gaunt_tickle: mine('night_gaunt', 'rake', 'drag', 'none'), // the paw's trailing fingers
+    gaunt_lash: mine('night_gaunt', 'lash', 'drag', 'none', 'dash'), // the barbed tail's half-circle, the barb at the wound
+    gaunt_clutch: mine('night_gaunt', 'jaws', 'settle', 'none'), // both paws closing
+    gaunt_knead: mine('night_gaunt', 'jaws', 'pulse', 'none'), // and kneading, cold and slow
+    gaunt_swoop: mine('night_gaunt', 'crescent', 'flutter', 'none'), // the horns' stoop
+    gaunt_drop: mine('night_gaunt', 'ripple', 'snap', 'dust'), // the stone where it falls
+    gaunt_blank: mine('night_gaunt', 'swirl', 'settle', 'none'), // the blank where a face ought to be
+  },
+  moon_beast: { // (2026-12-21, Phase 16a)
+    moonbeast_cuff: mine('moon_beast', 'splat', 'snap', 'ichor'), // the fore paw's wet slap
+    moonbeast_feelers: mine('moon_beast', 'lash', 'flutter', 'ichor'), // the quivering fan of feelers
+    moonbeast_swell: mine('moon_beast', 'ripple', 'settle', 'ichor', 'splat'), // the body falling forward
+    moonbeast_pole: mine('moon_beast', 'dash', 'snap', 'none'), // the pole's thrust
+    moonbeast_pole_2: mine('moon_beast', 'dash', 'drag', 'none'), // again
+    moonbeast_pole_3: mine('moon_beast', 'ripple', 'pulse', 'dust'), // the heave with all its weight
+    moonbeast_javelin: mine('moon_beast', 'glint', 'snap', 'none'), // the javelin's point
+    moonbeast_flute: mine('moon_beast', 'swirl', 'bloom', 'none'), // the piping
+  },
+  man_of_leng: { // (2026-12-21, Phase 16a)
+    leng_jab: mine('man_of_leng', 'glint', 'snap', 'none'), // the spear point's thin white streak
+    leng_torch: mine('man_of_leng', 'crescent', 'drag', 'ember'), // the torch's arc in sparks
+    leng_butt: mine('man_of_leng', 'splat', 'settle', 'dust'), // the horns under the turban
+    leng_rush: mine('man_of_leng', 'dash', 'drag', 'dust'), // the clumping rush, spear first
+    leng_dance: mine('man_of_leng', 'crescent', 'flutter', 'ember'), // the dance's torch sweep
+    leng_dance_2: mine('man_of_leng', 'glint', 'drag', 'none'), // the spear coming back the other way
+    leng_dance_3: mine('man_of_leng', 'ripple', 'settle', 'dust'), // the leap and the stamp of both hooves
+    leng_javelin: mine('man_of_leng', 'dash', 'snap', 'none'), // the iron javelin
+    leng_brand: mine('man_of_leng', 'plume', 'bloom', 'ember'), // the torch burning where it lands
+  },
+  cat_from_saturn: { // (2026-12-21, Phase 16a)
+    saturn_bite: mine('cat_from_saturn', 'jaws', 'snap', 'none'), // the jaws at the leg
+    saturn_pin: mine('cat_from_saturn', 'splat', 'settle', 'none'), // both fore paws coming down
+    saturn_spring: mine('cat_from_saturn', 'dash', 'drag', 'mote'), // the low spring
+    saturn_rake: mine('cat_from_saturn', 'rake', 'drag', 'none'), // a fore paw's rake
+    saturn_rake_2: mine('cat_from_saturn', 'rake', 'snap', 'mote'), // the other's
+    saturn_rake_3: mine('cat_from_saturn', 'ripple', 'pulse', 'none'), // the kick of both hind paws
+    saturn_yowl: mine('cat_from_saturn', 'swirl', 'bloom', 'mote'), // the long yowl
+    saturn_stare: mine('cat_from_saturn', 'eye', 'pulse', 'mote'), // the violet eyes
+  },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight

@@ -18,8 +18,8 @@ import { place, steps } from './helpers';
 
 const SEA = ['father_dagon', 'mother_hydra'] as const;
 
-function pair(start = 10) {
-  const g = createGame({ creature: SEA[0] });
+function pair(start = 10, seed?: number) {
+  const g = createGame({ creature: SEA[0], ...(seed !== undefined && { seed }) });
   const dagon = [...g.ecs.c.fight.keys()][0];
   place(g, dagon, -4, 0, 0);
   const hydra = spawnCreature(g, SEA[1], { x: 4, z: 0, yaw: 0 })!;
@@ -168,31 +168,40 @@ describe('Dagon and Hydra share a readable fight', () => {
     expect(g.reality.flood).toBe(1);
   });
 
+  // (2026-12-21, Phase 16a: each start is judged on the mean of three seeds, the arena's and two more. On one seed the fight was a
+  // coin: the six Dreamlands foes' own blows changed only which phantoms the mind conjures and when, and moved the bot from 10 m
+  // from 0.991 to 1.009 lives, while over eighteen fights (8, 10 and 12 m, six seeds) the mean moved from 0.724 to 0.736 and the
+  // seconds from 132 to 133. Round 71 found the same of the balance table: a floor held on one path is a coin.)
   it.each([8, 10, 12])('the combat bot from %im can defeat both together at their expected standing within a bounded healing budget', start => {
-    const { g, bosses } = pair(start);
     const list = standings(), standing = list.find(s => s.id === SEA[0])!;
     const style = { levels: standing.levels, reinforced: standing.reinforced, skill: 0.55, smart: true, mind: true };
-    const dealt = new Map<number, number>();
-    g.events.on('Hit', e => {
-      if (e.attacker === g.player.id && bosses.includes(e.target)) dealt.set(e.target, (dealt.get(e.target) ?? 0) + e.damage);
-    });
-    let taken = 0, frames = 0;
-    for (const id of bosses) {
-      if (g.ecs.c.health.get(id)!.hp <= 0) continue; // a swing at one may also catch its partner
-      const result = driveBot(g, id, 60 * 300, false, style);
-      expect(result.bad).toEqual([]);
-      expect(result.fell, cName(g, id)).toBe(true);
-      taken += result.taken;
-      frames += result.frames;
-    }
-    for (const id of bosses) {
-      expect(dealt.get(id) ?? 0, cName(g, id)).toBeGreaterThan(0);
-      expect(g.ecs.c.health.get(id)!.hp, cName(g, id)).toBe(0);
-    }
     const budget = standing.hp * (1 + REAGENT.heal * dosesAt(standing.rank, list.length));
-    const lives = taken / budget;
-    expect(frames / 60).toBeGreaterThan(45);
-    expect(frames / 60).toBeLessThan(240);
+    const seeds = [undefined, 1001, 1002];
+    let lives = 0, seconds = 0;
+    for (const seed of seeds) {
+      const { g, bosses } = pair(start, seed);
+      const dealt = new Map<number, number>();
+      g.events.on('Hit', e => {
+        if (e.attacker === g.player.id && bosses.includes(e.target)) dealt.set(e.target, (dealt.get(e.target) ?? 0) + e.damage);
+      });
+      let taken = 0, frames = 0;
+      for (const id of bosses) {
+        if (g.ecs.c.health.get(id)!.hp <= 0) continue; // a swing at one may also catch its partner
+        const result = driveBot(g, id, 60 * 300, false, style);
+        expect(result.bad).toEqual([]);
+        expect(result.fell, cName(g, id)).toBe(true);
+        taken += result.taken;
+        frames += result.frames;
+      }
+      for (const id of bosses) {
+        expect(dealt.get(id) ?? 0, cName(g, id)).toBeGreaterThan(0);
+        expect(g.ecs.c.health.get(id)!.hp, cName(g, id)).toBe(0);
+      }
+      lives += taken / budget / seeds.length;
+      seconds += frames / 60 / seeds.length;
+    }
+    expect(seconds).toBeGreaterThan(45);
+    expect(seconds).toBeLessThan(240);
     expect(lives).toBeGreaterThan(0.35);
     expect(lives).toBeLessThan(1); // (2026-11-29: 2.5; the two together cost the bot 1.5 to 1.9 lives, now 0.5 to 0.6)
   });

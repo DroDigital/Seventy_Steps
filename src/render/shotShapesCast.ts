@@ -111,6 +111,15 @@ export const paving = (): THREE.BufferGeometry =>
     rock(0.22, PALE, [-0.45, -0.18, 0.4], [1, 1, 1], 41),
   ]);
 
+/** A night-gaunt's dropped stone (2026-12-21, Phase 16a): a rough grey fieldstone, rounder than paving, lichen on its crown and a chip bright where it broke. */
+export const fieldstone = (): THREE.BufferGeometry =>
+  solid([
+    rock(0.8, BODY, [0, 0, 0], [1, 0.82, 1.05], 53, 0.22),
+    rock(0.32, PALE, [0.2, 0.52, 0.15], [1.3, 0.45, 1.1], 59, 0.3),
+    rock(0.26, DARK, [-0.5, -0.3, -0.35], [1, 1, 1], 61),
+    gem(0.16, HOT, [0.55, -0.1, 0.45], [1, 0.7, 1]),
+  ]);
+
 /** A Flying Polyp's whistling wind-shear (Phase 14b): a spiraling ribbon-vortex of compressed pale mist-slate air and suction rings. */
 export const squall = (): THREE.BufferGeometry =>
   solid([

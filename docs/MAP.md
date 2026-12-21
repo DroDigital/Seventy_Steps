@@ -453,3 +453,9 @@ New work adds its line here, not to CLAUDE.md.
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`
   cover the standard bodies. `docs/creature_models/{hypnos,high_priest,bokrug,great_ones}.md` cover the horrors.
+- 2026-12-21, the Dreamlands, part 1 (Phase 16a; `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn}.md`):
+  `tools/creatures/region_skin.py` (an unrigged body's weights by regions: each region a mask, its bones and a falloff along their
+  segments, shares between neighbours, and the points no region claims given to the nearest bone), `tools/creatures/tripo_shaped.py`
+  (a Tripo body closed, signed, edited as a field and drawn again, both steps cached: a tail cut, a bulge pared); their own blows
+  `ghast_*`, `zoog_*`, `gaunt_*`, `moonbeast_*`, `leng_*`, `saturn_*` in `data/foeMovesLesser.ts`, their looks in `data/foeBlows.ts`,
+  the `splinter`, `fieldstone` and `javelin` shot forms (`data/shotForms.ts`, `render/shotShapes*.ts`).
