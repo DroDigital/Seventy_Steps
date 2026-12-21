@@ -3794,7 +3794,7 @@ The author: "he should completely transform into the monster that the references
   beyond the shoulder mane. Put the same dirty ochre locks on the two padded wrists and their five unequal
   heads. The new hand sculpt had surplus faces, so keep its shaggy mass and set the five hinged mouths into it.
   The two hooks in each mouth now extend independently about their own roots. The hooks and lip feelers are loose.
-  The shared tools, the four existing Colossus tests and the nine blows' combat data stay as they were.
+  The four existing Colossus tests and the nine blows' combat data stay as they were.
 - The other session supplied two v3 takes of each sound. Bind sandstrain, hookclack,
   pitbellow and sandshed directly to those sets now that all eight takes are in the game.
 - In the game the second level of detail stretched the muzzle and hair across texture seams. The Colossus
@@ -3805,3 +3805,25 @@ The author: "he should completely transform into the monster that the references
   Part the ochre hair to expose blue-black flesh and sink the face behind six curling feelers.
   The feelers can brush through one another as the jaws open. Darken the hair around each little
   mouth, vary the height and angle of each head and dull the ivory on all twenty hooks.
+
+## The Colossus plants its weight (2026-12-21)
+
+- Give the walk and run four separate footfalls. Let the haunches shift over them. The hammer
+  accelerates into frame 66 and the body settles after the wrists have stopped. Keep the existing
+  attack windows, audio markers and phase change. The hit reactions turn away from the blow in stages.
+- At the ordinary 0.45 degree tolerance, reducing the rotations in the running clip left a hand
+  8.6 cm off the ground on its contact frame. The solver had placed it within a centimetre.
+  In tools/creatures/keykit.py a rig may now supply rot_tolerance by bone in radians. Only this
+  rig asks for 0.015 degrees along its long chains. All other rigs keep the default. Check the
+  exported contacts against the distance travelled during each stance in tests/colossusPhase.test.ts.
+- The author noticed the forelegs bending oddly. The elbow controls were positions where the solver
+  expects directions. Point them back and slightly out so the forearms reach forward to the hands.
+  Test the direction of both bends in profile at every frame of all 35 clips.
+- For the author's request for dense moving fur, grow locks on the ochre parts of each level
+  of the Colossus. Each lock takes its root, joint weights, colour and morphs from the surface.
+  One damped spring per joint follows the pose in world space. A strand shares the motion of the
+  two strongest joints and bends farther at its tip. The spring state belongs to the creature,
+  so it follows across detail changes and never passes to another creature that takes its row.
+  Render the coat in one additional draw per occupied detail level. It uses the body's light and
+  fades with it. Only the body casts a shadow and takes a blade. The triangles and combat bake
+  stay the same. The shared renderer only creates these lines for the Colossus.

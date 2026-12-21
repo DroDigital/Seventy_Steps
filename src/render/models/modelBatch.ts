@@ -16,6 +16,7 @@ import { DEATH_KEYS, deathKey } from '../../data/bossDeaths';
 import { MORPH_ROW, SKIN_BONE, SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
 import { SKIN_CAST_FRAG, SKIN_CAST_VERT } from '../shaders/skinCast';
 import { UV_PER_TEXTURE } from '../textures';
+import { furGeometry, type FurState } from './colossusFur';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
@@ -34,6 +35,7 @@ export interface ModelBatch {
   begin(): void;
   /** A creature to draw at level of detail `lod`: its row, or -1 when the batch is full. */
   put(lod: number): number;
+  fur?: (row: number, lod: number, state: FurState, joints: Float32Array, dt: number, scale: number) => void;
   finish(): void;
   /** Triangles asked of the picture this frame (not the shadow maps'). */
   readonly triangles: number;
@@ -148,12 +150,53 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   const levels = (form ? [form.lod] : model.lods).map((lod, i) => level(lod, i, form, material));
   const veil = veils ? level(veils.lod, 0, veils, dress(true, pageTexture(model, veilPage(model), filter))) : null; // (every level of detail wears them)
   const all = veil ? [...levels, veil] : levels;
+  // Line segments share the skin's page and bones. Only a live body supplies a row of springs.
+  const fur = model.id === 'colossus_pyramids' ? (() => {
+    const width = model.bones.length;
+    const data = new Float32Array(width * capacity * 4);
+    const motion = new THREE.DataTexture(data, width, capacity, THREE.RGBAFormat, THREE.FloatType);
+    motion.generateMipmaps = false;
+    const coat = dress(false, page);
+    coat.defines = { ...material.defines, COLOSSUS_FUR: '' };
+    coat.uniforms.uFurMotion = { value: motion };
+    const locks = model.lods.map((lod, i) => {
+      const geo = furGeometry(model, lod, i, soft[i]);
+      const row = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute('aRow', row);
+      const lines = new THREE.LineSegments(geo, coat);
+      lines.frustumCulled = false;
+      lines.name = 'colossus:fur:' + i;
+      scene.add(lines);
+      return { geo, row, lines };
+    });
+    return {
+      begin() { for (const l of locks) l.geo.instanceCount = 0; },
+      put(row: number, lod: number, state: FurState, joints: Float32Array, dt: number, scale: number) {
+        const l = locks[lod];
+        l.row.setX(l.geo.instanceCount++, row);
+        state(joints, dt, scale, data, row * width * 4);
+      },
+      finish() {
+        let visible = false;
+        for (const l of locks) {
+          l.lines.visible = l.geo.instanceCount > 0;
+          if (l.lines.visible) {
+            l.row.needsUpdate = true;
+            visible = true;
+          }
+        }
+        if (visible) motion.needsUpdate = true;
+        coat.uniforms.uSkinDual.value = MODELS.dual;
+      },
+    };
+  })() : undefined;
   let used = 0;
   let triangles = 0;
   return {
-    model, rows, stride, material,
+    model, rows, stride, material, fur: fur?.put,
     get triangles() { return triangles; },
     begin() {
+      fur?.begin();
       used = 0;
       triangles = 0;
       for (const l of all) l.geo.instanceCount = 0;
@@ -167,6 +210,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       return used++;
     },
     finish() {
+      fur?.finish();
       for (const l of all) {
         l.mesh.visible = l.geo.instanceCount > 0;
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;

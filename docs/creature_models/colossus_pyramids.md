@@ -192,14 +192,46 @@ Export GLB, unpack with glb_plain.mjs and import each with tripo_body.py --ahead
 | colossus_source2 (hand) | 01a29490-85d9-7d83-bbab-584dae8c4b5d | 01a29491-fcb4-7ddc-998e-d60743a3be03 |
 | colossus_feeder | 01a2944e-d9c9-7ba0-9bac-8f744d68497a | 01a2944f-ff8a-72ae-8bf5-9fc8c7840aa0 |
 
+### Weight and timing
+
+The elbows fold back toward the ribs, with a little room outside the chest. The earlier directions
+bent the forelimbs forward under load. The wrist targets and the placement of the hands are unchanged.
+
+The hips move under the breath at rest. The walk shifts the pelvis 42 cm from side to side and 18 cm
+vertically. At speed the two hind feet push off in succession and the two wrists catch separately.
+Each limb bears weight for 70 frames of the 104-frame walk and 26 of the 68-frame run. In a turn each
+hind foot lifts and comes down while the other supports the haunches.
+
+The chest yields to a hit before the head. On a slam the hands accelerate into contact, then the
+chest and head settle in succession. The hammer still hits at frame 66. The biggest step of a hand
+in that clip fell from 1.26 m to 0.47 m in a frame. The snatching mouths continue moving through the
+windup. The fall starts on one side and the two hands come down at different times.
+
 ### Finished mesh and motion
 
 The crouched body stands 13.74 m in its 14 m capsule. The 1,024 px page carries 24 texels per metre
 (density 0.78 to 1.20 of the median, worst pull 1.50). The three levels have 14,600, 10,600 and 7,200 triangles.
-The 77 bones carry 35 clips over 2,820 frames. The file is 3,848,438 bytes. The combat bake keeps 44 capsules
-and 5,537 keys across 25 clips in 54,097 bytes.
+The 77 bones carry 35 clips over 2,820 frames. The file is 3,954,400 bytes. The combat bake keeps 44 capsules
+and 5,196 keys across 25 clips in 51,737 bytes.
 
 The solver issued no warnings. The full mesh check found no faults in the body or hands. The loose lip
 feelers can cross as the mouth opens. The collapse starts with the feelers in their raised second-phase pose.
 I checked five frames of each clip from the quarter view. In the game I checked the turn, the nearest hand
 from 1.6 m eye height, the whole body at fighting distance and frames 35, 54 and 94 of the change.
+
+### The coat
+
+The game grows the fur from the painted skin. The longest locks lie along the mane and shoulders.
+Those on the hands shorten around the wet mouths. The jaw hollow, hooks and lip feelers stay clear.
+The hairs trail the moving joints and settle after a blow. To see the effect, stand off one wrist
+as the hammer comes down, then watch the mane when the great head lifts.
+
+| Level | Locks | Line segments |
+| --- | ---: | ---: |
+| Near | 25,172 | 50,344 |
+| Middle | 13,426 | 26,852 |
+| Far | 5,836 | 5,836 |
+
+The near and middle levels bend each lock halfway along its length. At the far level a single
+line carries the tip. Motion comes from shared springs along the skeleton. Hairs do not collide
+with one another or cast individual shadows. The offline mesh checker shows the underlying skin.
