@@ -17,8 +17,8 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   moon_beast: 'A greyish-white toad without eyes, a mass of pink feelers on its snout. It swells and shrinks at will, and it never makes a sound. Its slaves come from Leng.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   man_of_leng: 'The Men of Leng trade in rubies and slaves, their turbans humped over two horns and their short shoes over hooves. Their mouths are too wide.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   cat_from_saturn: 'Larger than any cat of earth, out of Saturn, and leagued with the moon-beasts. It hunts with others of its kind, and the ring closes from behind.', // (2026-12-21, Phase 16 decision 4: the tale's note)
-  wamp: 'No one who describes a wamp agrees on its shape. All agree that it hunts the lanes beyond the Enchanted Wood and that it is quick.',
-  gnorri: 'The Gnorri build labyrinths under the sea and dislike the sun, and ask nothing of anyone. The ones that wander ashore want something.',
+  wamp: 'Web-footed, spawned in dead cities. The ghouls of the waking world leave the graveyards of upper dreamland to the wamps. No one who describes one agrees on its shape.', // (2026-12-21, Phase 16 decision 4: the tale's note)
+  gnorri: 'The bearded and finny Gnorri build their singular labyrinths in the twilight sea under the glass cliffs of Ilek-Vad. The ones that wander ashore want something.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   serpent_man: 'The serpent people ruled the Earth before there were men. The ones that remain wear human faces badly, and rule from behind the eyes of the weak.',
   kn_yan_dweller: 'The people of blue-litten K\'n-yan have no use for the surface and little for each other. They are scholars of sensation, and pain is one of the arts.',
   ym_bhi: "Y'm-bhi: the dead of K'n-yan, brought back from their tombs with the fire in the flesh and none of the mind. They are made to labour and they do not tire.",
@@ -29,7 +29,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   rat_swarm: 'Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their army devoured fowl, cats, dogs, hogs and sheep, and men besides.',
   winged_hybrid: 'At the Festival in Kingsport they come up out of the crypt on beaten wings in the shape of men, and nobody in the town will say why the old church bell is so slow.',
   moon_bog_wraith: 'The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, their translucent arms beckoning to the piping of unseen flutes; those who follow go down into the bog. They take the mind before the body.',
-  being_of_ib: 'Grey, bulging-eyed, froglike and mute: the dead city of Sarnath was built where they lived. They do not remember Sarnath. They have not forgotten it.',
+  being_of_ib: 'Green as the lake of Ib, with bulging eyes, pouting flabby lips and curious ears, and without voice. They came down from the moon in a mist. Sarnath was built where they lived.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   nameless_city_reptile: 'A crawling thing of the Nameless City, scaly, patient, as old as the desert. It lies in the low passages and moves only when you have gone in too far to turn.',
   hybrid_mummy: "Under the pyramid, in the black chambers: a man's body and a beast's head, wrapped, rising from a niche. Not dead, not alive, and not stopped by a door.",
   venusian_man_lizard: 'A thing of Venus, if the walls of Eryx are to be believed: a reptile with a man\'s bearing, speaking in the mind, doing quiet harm with a cold glass look.',
@@ -44,9 +44,9 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   star_spawn: 'Star-spawn of Cthulhu: the ones that came down with the Great Old One. Octopus-headed, winged, and large enough to make a man think of mountains.',
   yithian: 'The Great Race of Yith: rugose cones with claws and a trumpet-eyed head. They take what they need of other minds, and they put it back, mostly.',
   flying_polyp: 'Half-visible, made of whistling, they keep to windowless towers and are seen only when they wish. The wind that comes before them is what you hear first.',
-  gug: "The giants of the Dreamlands' under-vaults: hairy, long-armed, with a mouth that splits upward. They were put out of the upper world for an offence no one will name.",
-  dhole: 'A worm as wide as a house out of the deeps below the Dreamlands, rising through the earth and leaving nothing standing above it.',
-  shantak: 'A horse-headed, scaly, bat-winged bird the size of an elephant, ridden by the Men of Leng. Light drives it off. It does not care for a lamp.',
+  gug: 'The gugs, hairy and gigantic, once reared stone circles in the enchanted wood, until an abomination of theirs reached the ears of earth\'s gods and they were banished to the caverns below. Their mouths open from crown to chin. They have no voice.', // (2026-12-21, Phase 16 decision 4: the tale's note)
+  dhole: 'No one has seen a bhole or guessed what it may be like. It is known by the rustling it makes among the bones of Pnath and the slimy touch it has when it wriggles past: a great slippery length, bleached and viscous.', // (2026-12-21, Phase 16 decision 4: the tale's note)
+  shantak: 'Larger than elephants, scaly, with heads like a horse\'s, and the rime and nitre of the nether pits still cling to their wings. They nest on the peaks between Leng and Inganok. They fear the night-gaunts.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   formless_spawn: "Tsathoggua's spawn: a black mass that spreads and draws back, taking its shape from the last thing it ate. Fire is the one thing it prefers not to.",
   yekubian: 'A being from the planet Yekub, who understood the human body better than its owner did, and spoke through the hum of the lamp.',
   being_from_beyond: 'What Tillinghast\'s resonator brought into sight: an inky jelly afloat at a man\'s chest, never still, quivering, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.',

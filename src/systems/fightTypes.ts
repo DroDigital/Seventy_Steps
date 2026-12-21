@@ -2,7 +2,7 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import type { MarkLook, PoolDef } from '../data/moves';
+import type { CloudLook, LaneLook, MarkLook, PoolDef } from '../data/moves';
 import type { ArenaChange, BossScript, RealityHook } from '../data/schema';
 import type { Collider } from '../world/colliders';
 
@@ -91,7 +91,7 @@ export interface Hazard {
   next: number; // frames to the next tick
   fire?: boolean; // burning oil (round 12)
   cloud?: 'toxic' | 'dream'; // round 70: a bank of air that drifts after its target, drawn as a cloud and not as a pool
-  look?: 'miasma'; // 2026-12-06: a cloud drawn as this and not by its kind (the Voice in the Tomb's grey gases)
+  look?: CloudLook; // 2026-12-06: a cloud drawn as this and not by its kind (the Voice in the Tomb's grey gases)
   drift?: number; // metres a frame it creeps toward its owner's target
   heading?: number; // 2026-10-29: a blind horror's bank creeps this way instead (radians, yaw 0 = +z), after no one
   mind?: number; // sanity a second it takes of the investigator within it (before the horror's weight)
@@ -124,7 +124,7 @@ export interface Wave {
   damage: number;
   poise: number;
   struck: Entity[]; // each body it passes it strikes once
-  lane?: { dx: number; dz: number; half: number; push: number }; // round 70 (the tidal surge): a straight wall along this line instead of a ring
+  lane?: { dx: number; dz: number; half: number; push: number; look?: LaneLook }; // round 70 (the tidal surge): a straight wall along this line instead of a ring
 }
 
 /** The world as the bosses' reality hooks bend it (spec §3E); the renderer and HUD read it. */

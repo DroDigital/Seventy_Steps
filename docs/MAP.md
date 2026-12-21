@@ -470,3 +470,8 @@ New work adds its line here, not to CLAUDE.md.
   `_paint`); `cat_from_saturn*.py` (32 bones; `_body` turns the head back and straightens the forequarters; `_clips` the walk,
   gallop and step-turn, `_blows`, `_fall`, `_paint` the black coat, violet eyes); `src/data/hurt/shapes/<id>.ts` for each.
   The flyers' hover bob stills over half a second once they die (`render/creatureViews.ts`).
+- 2026-12-21, the Dreamlands, part 2 (Phase 16b; `docs/creature_models/{wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`):
+  their own blows `wamp_*`, `gnorri_*`, `ib_*` in `data/foeMovesLesser.ts` and `gug_*`, `dhole_*`, `shantak_*` in
+  `data/foeMovesGreater.ts`, their looks in `data/foeBlows.ts`; `render/ridgeView.ts` (the ridge of earth the bhole sends down a
+  lane: `LaneLook` in `data/moves.ts`); the green `mist` (`CloudLook`, `render/matterLook.ts`); the shot forms `muck`, `meander`,
+  `flame`, `menhir`, `slime` and `nitre` (`data/shotForms.ts`, `render/shotShapes*.ts`).

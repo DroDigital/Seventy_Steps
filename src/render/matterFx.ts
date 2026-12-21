@@ -20,7 +20,7 @@ import type { Particles } from './particles';
 const WHITE: Rgb = [1, 1, 1];
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 
-const PUFF = { toxic: 'spore', dream: 'star', miasma: 'ash' } as const; // (a grey miasma, 2026-12-06: smoke and flecks, nothing lit)
+const PUFF = { toxic: 'spore', dream: 'star', miasma: 'ash', mist: 'spore' } as const; // (a grey miasma, 2026-12-06: smoke and flecks, nothing lit)
 
 export interface MatterFx {
   update(alpha: number): void;

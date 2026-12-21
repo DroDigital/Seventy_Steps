@@ -4384,3 +4384,30 @@ Decisions 1–11 of Phase 16 adopted as written (the author). What the data side
 - The moon-beast's hop eases its push in (`moon_beast_clips.py`, the push a squared sine): a sine's own start pitched the trunk
   forward at its fastest at once, and the short fore limbs swung about 37° in one frame at a run's pace, a jump the gait test reads
   as a stride started over (`tests/creatureModels.test.ts`). Walk and run rebuilt, the hurt shape baked again.
+
+### Phase 16b — the wamp, the gnorri, the being of Ib, the gug, the bhole, the shantak (2026-12-21)
+
+The second half of Phase 16's standard bodies (decision 11), under the same decisions 1–11. What the data side needed beyond them:
+
+- **Their own blows** (decisions 2 and 5): the wamp's, the gnorri's and the being of Ib's in `data/foeMovesLesser.ts` (`wamp_*`,
+  `gnorri_*`, `ib_*`), the gug's, the bhole's and the shantak's in `data/foeMovesGreater.ts` (`gug_*`, `dhole_*`, `shantak_*`), with
+  their looks in `data/foeBlows.ts`, sounds in `data/creatureSounds.ts` and lessons in de/fr/es.
+- **The greater three's distances are the sheets' divided by their size** (3.0, 1.58, 1.7: `sizeFactor`): the engine multiplies a
+  blow's range by it, and the sheets give the metres a player sees.
+- **The bhole's ridge of earth** (`dhole_tunnel`) is the tidal surge's lane, narrow (0.55 m either side) and of earth: a wave's lane
+  now has a look (`LaneLook`, `data/moves.ts`), the mounds are `render/ridgeView.ts`, its rumble `render/audio/attackAudio.ts`. As
+  the surge, it cannot be guarded: its lesson says to step off the line. `tests/ridgeView.test.ts`.
+- **The being of Ib's green mist** is a bank of cloud with a look of its own (`CloudLook` `mist`): it takes the mind, not the flesh.
+- **Two are silent** (`voice: 'silent'`): the gug ("gugs have no voice", its face works instead) and the being of Ib ("without
+  voice"). Their blows sound; they never cry. The bhole's sounds are bones, earth and slime, no longer a dragon's roar.
+- **Six things thrown have a form of their own** (`data/shotForms.ts`): the wamp's `muck` (a clod of
+  its graveyard), the gnorri's `meander` (a block of its "singular labyrinths", a meander cut round it), the being of Ib's
+  `flame` off its platter, the gug's `menhir` (they "once reared stone circles"), the bhole's `slime`, the shantak's `nitre`.
+  `spawn` and `grub`, which no creature throws any more, are gone.
+- **The being of Ib's flame is warm** (`ib_flame`'s own hue): it is the fire that burned on the platters before Bokrug, and in
+  the tier's colour it read as magic.
+- **The bhole is shown as "Bhole"** in all four languages (decision 9), and "bholes" in the documents; its id stays `dhole`.
+- **The gnorri's source** is "Through the Gates of the Silver Key", where they are told of; it was given as the Dream-Quest.
+- **The effect tests lend a foe the library's blow they look at** (`tests/foeFx.test.ts` `rig`), so they no longer have to be
+  pointed at another creature each time one gets its own blows. `tests/hitFlashes.test.ts` strikes with the gug's own
+  pounding, and `tests/tombGases.test.ts` names the green mist among the banks that carry a look.

@@ -382,4 +382,50 @@ export const LESSER_FOE_MOVES = {
     saturn_yowl: own('roar', { windup: 52, active: 30, recovery: 30, range: [2.4, 10], sanity: 0.5, by: 'head', from: 'mouth' }, 'Its head lifts in a long yowl that takes the mind. Close in.'),
     saturn_stare: own('gaze', { windup: 46, active: 20, recovery: 30, range: [2.4, 10], sanity: 0.35, by: 'head', from: 'eyes' }, 'Its violet eyes fix on you, and they take the mind. Break the sight.'),
   },
+  // The wamp ("The Dream-Quest of Unknown Kadath": the ghouls of the waking world "do no business in the graveyards of upper dreamland
+  // (leaving that to the web-footed wamps that are spawned in dead cities)", and that is all the tale has; docs/creature_models/wamp.md,
+  // decided 2026-12-21, Phase 16b: a small carrion-biter's blows, light, made to come in a pack). The wide jaws snap (`wamp_snap`), a web
+  // slaps (`wamp_slap`), it hops in with every web spread (`wamp_hop`), it gnaws one way, the other, then tears (`wamp_gnaw`..`_3`); from
+  // afar a web flings a clod of grave-muck (`wamp_muck`) and the throat swells in a croak (`wamp_croak`).
+  wamp: {
+    wamp_snap: own('bite', { windup: 18, active: 5, recovery: 18, power: 0.15, poise: 0.15, range: [0, 1.7], reach: 0.95, radius: 0.35, height: 0.5, arc: [30, -10], lunge: 0.5, by: 'jaws' }, 'Its wide jaws snap low and to one side with a wet click. Guard.'),
+    wamp_slap: own('slam', { windup: 30, active: 5, recovery: 28, power: 0.2, poise: 0.25, range: [0, 1.9], reach: 1.05, radius: 0.55, height: 0.25, arc: [0, 0], lunge: 0.6, by: 'webR' }, 'It rears and slaps one wide web flat on you with a wet print. Step back as it rears.'),
+    wamp_hop: own('lunge', { windup: 26, active: 10, recovery: 32, power: 0.17, poise: 0.25, range: [1.8, 5], reach: 0.8, radius: 0.5, height: 0.45, arc: [0, 0], lunge: 3.6, by: 'webs' }, 'It crouches, then comes in one long frog-hop with every web spread. Roll aside as it crouches.'),
+    wamp_gnaw: own('combo', { windup: 20, active: 6, recovery: 6, power: 0.08, poise: 0.1, range: [0, 2.5], reach: 0.95, radius: 0.4, height: 0.5, arc: [40, -40], lunge: 0.5, follow: 'wamp_gnaw_2', by: 'jaws' }, 'The jaws worry one way, then the other, then tear forward. Guard twice, and roll the tear.'),
+    wamp_gnaw_2: link('combo_2', { windup: 14, active: 6, recovery: 10, power: 0.08, poise: 0.1, reach: 0.95, radius: 0.4, height: 0.5, arc: [-40, 40], lunge: 0.3, follow: 'wamp_gnaw_3', by: 'jaws' }),
+    wamp_gnaw_3: link('combo_3', { windup: 26, active: 8, recovery: 32, power: 0.12, poise: 0.2, reach: 1, radius: 0.45, height: 0.4, arc: [0, 0], lunge: 1, by: 'jaws' }, 'The tear that ends its gnawing comes a breath late. Roll it, then strike.'),
+    wamp_muck: own('spit', { windup: 44, active: 1, recovery: 38, power: 0.1, poise: 0.1, range: [2.4, 10], bolts: { speed: 8, radius: 0.3, lob: true }, pool: { radius: 1.2, life: 210, tick: 30, power: 0.05 }, by: 'webL', from: 'palmL' }, 'A web scoops up grave-muck and flings it; it lies where it lands. Leave the muck.'),
+    wamp_croak: own('roar', { windup: 40, active: 20, recovery: 34, range: [2.4, 10], sanity: 0.3, by: 'throat', from: 'mouth' }, 'Its pale throat swells in a croak that takes the mind. Close in while it croaks.'),
+  },
+  // The gnorri ("Through the Gates of the Silver Key", in one phrase: Ilek-Vad stands "atop the hollow cliffs of glass overlooking the
+  // twilight sea wherein the bearded and finny Gnorri build their singular labyrinths"; docs/creature_models/gnorri.md, decided 2026-12-21,
+  // Phase 16b: a builder's and a sea-thing's blows). The fin of the forearm cuts (`gnorri_fin`), both fists set a block (`gnorri_set`), it
+  // surges in shoulders low (`gnorri_surge`), it builds, a hand, a hand and both fists (`gnorri_build`..`_3`); from afar it spews brine
+  // (`gnorri_brine`) and throws a stone of its labyrinth (`gnorri_stone`).
+  gnorri: {
+    gnorri_fin: own('sweep', { windup: 22, active: 6, recovery: 22, power: 0.75, poise: 0.6, range: [0, 2.2], reach: 1.35, radius: 0.45, height: 0.6, arc: [80, -40], lunge: 0, by: 'forearmR' }, 'The fin of its forearm cuts across from its right. Guard it, or step back a pace.'),
+    gnorri_set: own('slam', { windup: 40, active: 5, recovery: 34, power: 1.1, poise: 1.3, range: [0, 2], reach: 1.4, radius: 0.75, height: 0.35, arc: [0, 0], lunge: 0.4, by: 'hands' }, 'Both fists lift together, then come down as if setting a block of stone. Roll aside while they rise.'),
+    gnorri_surge: own('lunge', { windup: 34, active: 14, recovery: 34, power: 0.6, poise: 1, range: [2, 5.5], reach: 1.2, radius: 0.55, height: 0.6, arc: [30, -30], lunge: 3.3, by: 'chest' }, 'It leans, then drives at you shoulders low with the weight of a sea. Roll aside on the lean.'),
+    gnorri_build: own('combo', { windup: 24, active: 6, recovery: 8, power: 0.5, poise: 0.5, range: [0, 3], reach: 1.2, radius: 0.5, height: 0.5, arc: [30, -30], lunge: 1.6, follow: 'gnorri_build_2', by: 'handR' }, 'One hand slaps a stone in place, the other another, then both fists drive it home. Guard twice, roll the last.'),
+    gnorri_build_2: link('combo_2', { windup: 18, active: 6, recovery: 10, power: 0.5, poise: 0.5, reach: 1.2, radius: 0.5, height: 0.5, arc: [-30, 30], lunge: 0.4, follow: 'gnorri_build_3', by: 'handL' }),
+    gnorri_build_3: link('combo_3', { windup: 40, active: 6, recovery: 38, power: 0.9, poise: 1.4, reach: 1.25, radius: 0.85, height: 0.3, arc: [0, 0], lunge: 0.8, by: 'hands' }, 'Both fists drive the last stone home, a breath late. Roll them, then strike.'),
+    gnorri_brine: own('spit', { windup: 44, active: 1, recovery: 36, power: 0.25, poise: 0.2, range: [3, 10], bolts: { speed: 9 }, pool: { radius: 1.4, life: 240, tick: 30, power: 0.08 }, by: 'head', from: 'mouth' }, 'Its head throws back, then it spews brine that lies in a slick. Leave the slick.'),
+    gnorri_stone: own('projectile', { windup: 50, active: 1, recovery: 40, power: 0.2, poise: 0.3, range: [3, 10], bolts: { speed: 9, radius: 0.34 }, by: 'hands', from: 'palmR' }, 'Its arms heave up a stone of its labyrinth and throw it flat. Step aside on the heave.'),
+  },
+  // The being of Ib ("The Doom that Came to Sarnath": "in hue as green as the lake and the mists that rise above it", "they had bulging
+  // eyes, pouting, flabby lips, and curious ears, and were without voice", "they danced horribly", "soft as jelly", "bearing in their paws
+  // golden platters set with rubies and diamonds containing uncouth flames", "they descended one night from the moon in a mist";
+  // docs/creature_models/being_of_ib.md, decided 2026-12-21, Phase 16b). The flabby lips close on you (`ib_lips`), the platter comes down
+  // flat (`ib_platter`), the soft body lurches and falls (`ib_lurch`), it dances its horrible dance (`ib_dance`..`_3`); from afar the
+  // platter tips its flame (`ib_flame`) and it breathes the mist it came in (`ib_mist`), which takes the mind.
+  being_of_ib: {
+    ib_lips: own('bite', { windup: 24, active: 6, recovery: 22, power: 0.6, poise: 0.4, range: [0, 1.8], reach: 0.8, radius: 0.4, height: 0.9, arc: [0, 0], lunge: 0.7, by: 'lips' }, 'The flabby lips push out and close on you with a soft wet smack. Guard.'),
+    ib_platter: own('slam', { windup: 34, active: 5, recovery: 34, power: 1.1, poise: 1.2, range: [0, 2.1], reach: 1.2, radius: 0.65, height: 0.4, arc: [0, 0], lunge: 0.3, by: 'platter' }, 'The golden platter lifts, flame and all, and comes down flat. Roll aside as it lifts.'),
+    ib_lurch: own('lunge', { windup: 30, active: 12, recovery: 36, power: 0.75, poise: 0.9, range: [2, 5.5], reach: 1, radius: 0.6, height: 0.55, arc: [10, -10], lunge: 3, by: 'body' }, 'It sags back, then its whole soft body lurches and falls on you. Roll aside as it sags.'),
+    ib_dance: own('combo', { windup: 24, active: 6, recovery: 8, power: 0.5, poise: 0.4, range: [0, 3], reach: 1.2, radius: 0.45, height: 0.6, arc: [70, -70], lunge: 1.5, follow: 'ib_dance_2', by: 'pawR' }, 'Its horrible dance: a paw swings, a paw swings back, then both feet stamp. Guard twice, and roll the stamp.'),
+    ib_dance_2: link('combo_2', { windup: 18, active: 6, recovery: 10, power: 0.5, poise: 0.4, reach: 1.2, radius: 0.45, height: 0.6, arc: [-70, 70], lunge: 0.5, follow: 'ib_dance_3', by: 'pawL' }),
+    ib_dance_3: link('combo_3', { windup: 44, active: 6, recovery: 38, power: 0.85, poise: 1.2, reach: 1.3, radius: 0.6, height: 0.2, arc: [0, 0], lunge: 1, by: 'feet' }, 'The dance ends as both soft feet stamp down. Roll the stamp, then strike.'),
+    ib_flame: own('spit', { windup: 46, active: 1, recovery: 38, power: 0.4, poise: 0.2, range: [3, 10], bolts: { speed: 8, radius: 0.3, lob: true }, pool: { radius: 1.2, life: 200, tick: 30, power: 0.12 }, by: 'platter', from: 'flame' }, 'The platter tips its uncouth flame at you, and it burns where it lands. Leave the fire.'),
+    ib_mist: own('dream_cloud', { windup: 50, active: 1, recovery: 46, range: [3, 10], cloud: { count: 1, radius: 2.4, life: 300, mind: 0.25, look: 'mist' }, by: 'head', from: 'mouth' }, 'A green mist breathes from its lips and drifts after you, and it takes the mind. Walk out of it.'),
+  },
 } as const satisfies OwnTable;

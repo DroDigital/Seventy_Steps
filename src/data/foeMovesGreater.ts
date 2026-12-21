@@ -125,4 +125,51 @@ export const GREATER_FOE_MOVES = {
     nkai_glob: own('spit', { windup: 50, active: 1, recovery: 44, power: 0.3, poise: 0.2, range: [2, 10], bolts: { speed: 8, radius: 0.41, lob: true }, pool: { radius: 1.15, life: 150, tick: 30, power: 0.12 }, by: 'lobeL', from: 'lipL' }, 'A lobe bells upward with a bubbling note and a bead flies high. Leave the pool where it lands.'),
     nkai_thread: own('projectile', { windup: 43, active: 1, recovery: 40, power: 0.35, poise: 0.3, range: [2, 10], bolts: { speed: 11, radius: 0.21 }, by: 'lobeR', from: 'lipR' }, 'A lobe narrows toward you with a tearing sound, and a thread of slime flies flat. Sidestep.'),
   },
+  // The gug ("The Dream-Quest of Unknown Kadath": "It was a paw, fully two feet and a half across, and equipped with formidable talons.
+  // After it came another paw, and after that a great black-furred arm to which both of the paws were attached by short forearms"; the mouth
+  // "had great yellow fangs and ran from the top to the bottom of the head, opening vertically instead of horizontally"; "gugs have no
+  // voice, but talk by means of facial expression"; they "once reared stone circles"; docs/creature_models/gug.md, decided 2026-12-21,
+  // Phase 16b). Two paws on one arm rake (`gug_talons`), the other two pound the ground (`gug_fists`), two seize you and the upright mouth
+  // bites (`gug_seize`, `gug_jaws`; the grab a guard can stop, round 46); from afar it throws a standing stone (`gug_stone`) and the face
+  // speaks without a sound (`gug_grimace`), which takes the mind.
+  gug: {
+    gug_talons: own('sweep', { windup: 26, active: 7, recovery: 26, power: 0.8, poise: 0.7, range: [0, 2.5], reach: 1.4, radius: 0.5, height: 0.35, arc: [90, -30], lunge: 0, by: 'pawR' }, 'Two paws on one great arm rake across low from its right. Guard, or roll inside them.'),
+    gug_fists: own('slam', { windup: 38, active: 6, recovery: 36, power: 1.3, poise: 1.6, range: [0, 2.4], reach: 1.3, radius: 0.75, height: 0.15, arc: [0, 0], lunge: 0, by: 'pawL' }, 'Its left arm lifts both paws and pounds the ground with them. Roll aside as they lift.'),
+    gug_seize: own('seize', { windup: 32, active: 6, recovery: 10, power: 0.7, poise: 0.5, range: [0, 1.8], reach: 1.1, radius: 0.55, height: 0.3, arc: [30, -30], lunge: 0, follow: 'gug_jaws', by: 'pawR' }, 'Two paws close on you, and then the upright mouth bites. Guard the grab, or roll before they close.'),
+    gug_jaws: link('bite', { windup: 22, active: 6, recovery: 38, power: 0.6, poise: 0.6, reach: 0.7, radius: 0.5, height: 0.55, arc: [0, 0], lunge: 0.2, by: 'jaws' }, 'What the paws hold the long mouth bites, side to side. Roll free before it closes.'),
+    gug_stone: own('projectile', { windup: 56, active: 1, recovery: 44, power: 0.6, poise: 0.5, range: [2.2, 10], bolts: { speed: 9, radius: 0.6 }, by: 'pawL', from: 'palmL' }, 'Two paws tear up a standing stone and throw it flat. Step aside on the lift.'),
+    gug_grimace: own('gaze', { windup: 46, active: 24, recovery: 34, range: [2.2, 10], sanity: 0.45, by: 'head', from: 'mouth' }, 'It has no voice; its face speaks, brow and eye and mouth, and takes the mind. Break the sight.'),
+  },
+  // The bhole (id `dhole`; "The Dream-Quest of Unknown Kadath": known "only by dim rumour, from the rustling they make amongst mountains of
+  // bones and the slimy touch they have when they wriggle past", "a great slippery length which grew alternately convex and concave with
+  // wriggling", "the unendurable nuzzling of that loathsome and overfed bhole"; "Through the Gates of the Silver Key": "bleached, viscous",
+  // one "levelled a bleached, viscous end at him"; docs/creature_models/dhole.md, decided 2026-12-21, Phase 16b). The blunt end closes on
+  // you (`dhole_maw`), the length falls (`dhole_length`), it wriggles convex, concave, and nuzzles (`dhole_writhe`..`_3`); from afar the end
+  // slings slime (`dhole_slime`) and it sinks and sends a ridge of earth down a line (`dhole_tunnel`: a wave in a lane, drawn as earth).
+  dhole: {
+    dhole_maw: own('bite', { windup: 20, active: 5, recovery: 22, power: 0.6, poise: 0.5, range: [0, 1.8], reach: 1.4, radius: 0.4, height: 0.6, arc: [0, 0], lunge: 0.6, by: 'maw' }, 'The blunt end darts out and closes with a wet suck. Guard, or stand a pace off.'),
+    dhole_length: own('slam', { windup: 42, active: 6, recovery: 36, power: 1.1, poise: 1.5, range: [0, 2.4], reach: 1.3, radius: 0.75, height: 0.2, arc: [0, 0], lunge: 0, by: 'body' }, 'The whole slippery length rears, then falls along the ground on you. Roll aside as it rears.'),
+    dhole_writhe: own('combo', { windup: 24, active: 8, recovery: 8, power: 0.3, poise: 0.5, range: [0, 2.4], reach: 1.2, radius: 0.5, height: 0.3, arc: [90, -20], lunge: 0.4, follow: 'dhole_writhe_2', by: 'body' }, 'The length wriggles one way, then the other, then nuzzles down at you. Guard twice, and roll the last.'),
+    dhole_writhe_2: link('combo_2', { windup: 18, active: 8, recovery: 10, power: 0.3, poise: 0.5, reach: 1.2, radius: 0.5, height: 0.3, arc: [-90, 20], lunge: 0.3, follow: 'dhole_writhe_3', by: 'body' }),
+    dhole_writhe_3: link('combo_3', { windup: 34, active: 6, recovery: 40, power: 0.5, poise: 1.2, reach: 1.1, radius: 0.85, height: 0.25, arc: [0, 0], lunge: 1, by: 'maw' }, 'The nuzzle that ends its wriggling comes down soft and heavy. Roll it, then strike.'),
+    dhole_slime: own('spit', { windup: 44, active: 1, recovery: 38, power: 0.25, poise: 0.2, range: [2, 10], bolts: { speed: 8, lob: true }, pool: { radius: 1.5, life: 270, tick: 30, power: 0.08 }, by: 'maw', from: 'mouth' }, 'The raised end levels at you and slings slime that lies in a pool. Leave the pool.'),
+    dhole_tunnel: own('quake', { windup: 48, active: 1, recovery: 44, power: 0.15, poise: 0.6, range: [2, 10], wave: { speed: 6, width: 0.9, reach: 12, lane: { half: 0.55, push: 1, look: 'earth' } }, by: 'tail' }, 'It sinks, and a ridge of earth runs out from it along the ground. Step off the ridge\'s line.'),
+  },
+  // The shantak ("The Dream-Quest of Unknown Kadath": "Winged and whirring", "larger than elephants and had heads like a horse's", "a noxious
+  // horde of leering shantaks to whose wings still clung the rime and nitre of the nether pits", "titan gargoyles", "the scaly horror",
+  // "tittering hilariously", they "fly screaming from the black burrows"; docs/creature_models/shantak.md, decided 2026-12-21, Phase 16b).
+  // The horse's jaws snap (`shantak_bite`), the wings beat down (`shantak_buffet`), it stoops feet first (`shantak_stoop`) and skims in low
+  // (`shantak_skim`), the head tosses, tosses and bites (`shantak_toss`..`_3`); from afar it screams (`shantak_scream`) and shakes the rime
+  // and nitre off its wings (`shantak_nitre`).
+  shantak: {
+    shantak_bite: own('bite', { windup: 20, active: 5, recovery: 22, power: 0.55, poise: 0.5, range: [0, 1.8], reach: 1.2, radius: 0.4, height: 0.55, arc: [30, -10], lunge: 0.5, by: 'jaws' }, 'The horse\'s jaws snap down at you, the teeth bared. Guard.'),
+    shantak_buffet: own('slam', { windup: 36, active: 6, recovery: 34, power: 0.85, poise: 1.2, range: [0, 2.2], reach: 1.2, radius: 0.85, height: 0.5, arc: [0, 0], lunge: 0, by: 'wings' }, 'It rears and both wings beat down on you in a gust. Roll aside as they lift.'),
+    shantak_stoop: own('dive', { windup: 34, active: 10, recovery: 42, power: 1, poise: 1.6, range: [2, 9], reach: 1, radius: 0.9, height: 0.4, arc: [0, 0], lunge: 6.5, by: 'feet' }, 'From its hover it stoops onto you feet first. Roll out from under its shadow.'),
+    shantak_skim: own('charge', { windup: 32, active: 16, recovery: 38, power: 0.8, poise: 1.6, range: [2.3, 10], reach: 1.2, radius: 0.7, height: 0.5, arc: [0, 0], lunge: 8.5, by: 'chest' }, 'It drops its head and skims in low, wings whirring, chest first. Roll aside as the head drops.'),
+    shantak_toss: own('combo', { windup: 22, active: 6, recovery: 8, power: 0.2, poise: 0.3, range: [0, 2.4], reach: 1.3, radius: 0.45, height: 0.6, arc: [50, -20], lunge: 0.6, follow: 'shantak_toss_2', by: 'head' }, 'The long head tosses one way and back, then the jaws bite. Guard twice, and roll the bite.'),
+    shantak_toss_2: link('combo_2', { windup: 16, active: 6, recovery: 10, power: 0.2, poise: 0.3, reach: 1.3, radius: 0.45, height: 0.6, arc: [-20, 50], lunge: 0.4, follow: 'shantak_toss_3', by: 'head' }),
+    shantak_toss_3: link('combo_3', { windup: 32, active: 6, recovery: 40, power: 0.3, poise: 0.8, reach: 1.4, radius: 0.7, height: 0.45, arc: [0, 0], lunge: 1.2, by: 'jaws' }, 'The bite after the tossing comes late and long. Roll it, then strike.'),
+    shantak_scream: own('roar', { windup: 50, active: 40, recovery: 34, range: [3, 10], sanity: 0.6, by: 'head', from: 'mouth' }, 'Its head lifts in a scream that takes the mind. Close in, or break its sight.'),
+    shantak_nitre: own('projectile_fan', { windup: 48, active: 1, recovery: 42, power: 0.1, poise: 0.1, range: [3, 10], bolts: { count: 3, spread: 40, speed: 9, radius: 0.24 }, by: 'wings', from: 'wingtips' }, 'Its wings snap and shake off three shards of rime and nitre. Step between them.'),
+  },
 } as const satisfies OwnTable;

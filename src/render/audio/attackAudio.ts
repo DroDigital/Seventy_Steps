@@ -48,7 +48,8 @@ export function createAttackAudio(g: Game, sampleAt: Sample): void {
   });
   g.events.on('Quaked', ({ at, by, lane }) => {
     play(by, 'burst', at, ATTACK_MIX.burst * 0.9, RANGE.burst);
-    if (lane) {
+    if (lane === 'earth') sampleAt('rumble', at, { gain: 0.6, pitch: 1.1, range: RANGE.burst }); // the ground heaving up as the burrower goes under it
+    else if (lane) {
       sampleAt('gurgle', at, { gain: 0.8, pitch: 0.7, range: RANGE.burst }); // the sea gathering itself, and the roar of it
       sampleAt('rumble', at, { gain: 0.6, pitch: 0.8, range: RANGE.burst });
     }

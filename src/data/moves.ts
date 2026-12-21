@@ -87,6 +87,9 @@ export interface MarksDef {
   leaves?: PoolDef; // what each burst leaves where it fell (flame, for the conflagration)
 }
 
+/** What runs down a wave's lane when it is not water (2026-12-21, Phase 16b): the ridge of earth a bhole sends out, drawn by render/ridgeView.ts. */
+export type LaneLook = 'earth';
+
 /** A ring racing out along the ground from the attacker (the quake): roll through it or guard. */
 export interface WaveDef {
   frame: number;
@@ -95,8 +98,11 @@ export interface WaveDef {
   reach: number; // metres before it dies away
   damage: number;
   poise: number;
-  lane?: { half: number; push: number }; // round 70 (the tidal surge): not a ring but a straight wall of water toward the target, this many metres either side of its line, that shoves what it strikes
+  lane?: { half: number; push: number; look?: LaneLook }; // round 70 (the tidal surge): not a ring but a straight wall of water toward the target, this many metres either side of its line, that shoves what it strikes
 }
+
+/** What a cloud may be drawn as instead of by its kind: a grey miasma (2026-12-06), or the lake-green mist the beings of Ib came down in (2026-12-21, Phase 16b). */
+export type CloudLook = 'miasma' | 'mist';
 
 /** Clouds that rise about the attacker and drift after the target (round 70): a toxic one hurts the body, a dreaming one the mind. */
 export interface CloudDef {
@@ -110,7 +116,7 @@ export interface CloudDef {
   drift: number; // m/s toward the target
   kind: 'toxic' | 'dream';
   over?: boolean; // 2026-12-06: the bank rises over its maker (out of the place it is: the Voice's aperture), not out on its prey's side
-  look?: 'miasma'; // 2026-12-06: drawn as this (render/matterLook.ts CLOUDS) and not by its kind: a grey miasma
+  look?: CloudLook; // 2026-12-06: drawn as this (render/matterLook.ts CLOUDS) and not by its kind
   blind?: boolean; // 2026-10-29, a blind horror's: the banks rise about its body at even bearings and spread outward, after no one
 }
 

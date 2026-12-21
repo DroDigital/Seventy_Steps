@@ -12,13 +12,14 @@ import * as work from './shotShapesWork';
 export const SHAPES: Readonly<Record<ShotForm, () => THREE.BufferGeometry>> = {
   shard: life.shard, glob: life.glob,
   fish: life.fish, conch: life.conch, bubbles: life.bubbles, gout: life.gout,
-  spawn: life.spawn, ooze: life.ooze, blister: life.blister, eyeglob: life.eyeglob, grub: life.grub, viper: life.viper, fang: life.fang, venom: life.venom, hand: life.hand, pod: life.pod, bone: life.bone,
+  ooze: life.ooze, blister: life.blister, eyeglob: life.eyeglob, viper: life.viper, fang: life.fang, venom: life.venom, hand: life.hand, pod: life.pod, bone: life.bone,
   eyeball: life.eyeball, trilobe: life.trilobe, mask: life.mask, lens: life.lens,
   globes: cast.globes, pentastar: cast.pentastar, helix: cast.helix, flare: cast.flare, crystal: cast.crystal, crag: cast.crag,
   page: cast.page, flask: cast.flask, phial: cast.phial, urn: cast.urn, salts: cast.salts,
   chainlink: work.chainlink, coin: work.coin, key: work.key, brand: work.brand,
   crescent: work.crescent, note: work.note, ripple: work.ripple, panpipe: work.panpipe, ankh: work.ankh, poppy: work.poppy, sign: work.sign, tablet: work.tablet,
   masonry: work.masonry, cranium: life.cranium, lantern: work.lantern, carrion: life.carrion, loam: cast.loam, ichor: life.ichor, ice: cast.ice, sandstone: cast.sandstone, canopic: cast.canopic, squall: cast.squall, lozenge: cast.lozenge, paving: cast.paving, splinter: life.splinter, fieldstone: cast.fieldstone, javelin: work.javelin,
+  muck: life.muck, meander: work.meander, flame: cast.flame, menhir: cast.menhir, slime: life.slime, nitre: cast.nitre, // (2026-12-21, Phase 16b)
 };
 
 /**
@@ -37,11 +38,12 @@ const f = (mode: Flight['mode'], rate: number, size = 1.45): Flight => ({ mode, 
 export const FLIGHT: Readonly<Record<ShotForm, Flight>> = {
   shard: f('tumble', 7), glob: f('float', 1.5),
   fish: f('point', 0, 1.5), conch: f('point', 6, 1.4), bubbles: f('float', 1.2, 1.5), gout: f('point', 0, 1.5),
-  spawn: f('tumble', 1.6, 1.4), ooze: f('float', 1.6, 1.5), blister: f('float', 1.4, 1.45), eyeglob: f('float', 1.2, 1.45), grub: f('point', 0, 1.5), viper: f('point', 0, 1.35), fang: f('point', 5, 1.5), venom: f('point', 0, 1.4), hand: f('point', 1.5, 1.5), pod: f('tumble', 2, 1.4), bone: f('flip', 9, 1.5),
+  ooze: f('float', 1.6, 1.5), blister: f('float', 1.4, 1.45), eyeglob: f('float', 1.2, 1.45), viper: f('point', 0, 1.35), fang: f('point', 5, 1.5), venom: f('point', 0, 1.4), hand: f('point', 1.5, 1.5), pod: f('tumble', 2, 1.4), bone: f('flip', 9, 1.5),
   eyeball: f('point', 0.8, 1.45), trilobe: f('point', 4.5, 1.4), mask: f('point', 0, 1.5), lens: f('point', 5, 1.4),
   globes: f('tumble', 2.4, 1.4), pentastar: f('point', 6, 1.4), helix: f('point', 8, 1.35), flare: f('tumble', 5, 1.45), crystal: f('tumble', 4.5, 1.4), crag: f('tumble', 3.2, 1.35),
   page: f('tumble', 5.5, 1.5), flask: f('flip', 6, 1.4), phial: f('tumble', 6, 1.35), urn: f('tumble', 3.2, 1.35), salts: f('float', 2.2, 1.5),
   chainlink: f('point', 5, 1.4), coin: f('flip', 11, 1.5), key: f('point', 4.5, 1.35), brand: f('point', 0, 1.4),
   crescent: f('point', 9, 1.45), note: f('turn', 5, 1.5), ripple: f('point', 2, 1.5), panpipe: f('point', 1.2, 1.35), ankh: f('turn', 6, 1.5), poppy: f('point', 2.4, 1.5), sign: f('point', 7, 1.45), tablet: f('tumble', 2.6, 1.4),
   masonry: f('tumble', 3.6, 1.4), cranium: f('tumble', 4.2, 1.4), lantern: f('tumble', 3, 1.4), carrion: f('tumble', 1.4, 1.45), loam: f('tumble', 2.6, 1.4), ichor: f('float', 1.3, 1.45), ice: f('tumble', 3.4, 1.4), sandstone: f('tumble', 3.4, 1.4), canopic: f('tumble', 4.2, 1.35), squall: f('point', 10, 1.45), lozenge: f('point', 6, 1.45), paving: f('flip', 6, 1.4), splinter: f('tumble', 5, 1.4), fieldstone: f('tumble', 2.4, 1.4), javelin: f('point', 0, 1.35),
+  muck: f('tumble', 2, 1.4), meander: f('tumble', 2.8, 1.4), flame: f('point', 1.5, 1.5), menhir: f('tumble', 2.2, 1.5), slime: f('point', 0, 1.5), nitre: f('tumble', 5, 1.4),
 };

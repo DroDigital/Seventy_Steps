@@ -40,6 +40,12 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   moon_beast: ['tentacle_burst', 'slam'], // (2026-12-21, Phase 16a)
   man_of_leng: ['sweep', 'lunge', 'combo'], // (2026-12-21, Phase 16a)
   cat_from_saturn: ['bite', 'lunge'], // (2026-12-21, Phase 16a)
+  wamp: ['bite'], // (2026-12-21, Phase 16b)
+  gnorri: ['sweep', 'spit', 'combo'], // (2026-12-21, Phase 16b)
+  being_of_ib: ['bite', 'spit', 'combo'], // (2026-12-21, Phase 16b)
+  gug: ['slam', 'seize', 'sweep'], // (2026-12-21, Phase 16b)
+  dhole: ['bite', 'slam', 'spit'], // (2026-12-21, Phase 16b)
+  shantak: ['dive', 'bite', 'charge'], // (2026-12-21, Phase 16b)
 };
 
 /**
@@ -83,6 +89,12 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   moon_beast: 2.8, // its tentacles and slam had 2.8 (2026-12-21, Phase 16a: its sheet; the cuff, the pole, the javelin and the flute are new jobs)
   man_of_leng: 5.4, // its sweep, lunge and chain of three had 5.4 (2026-12-21, Phase 16a: its sheet; the jab, the butt, the javelin and the brand are new jobs)
   cat_from_saturn: 2.2, // its bite and lunge had 2.2 (2026-12-21, Phase 16a: its sheet; the pin, the rakes, the yowl and the stare are new jobs)
+  wamp: 0.9, // its bite had 0.9 (2026-12-21, Phase 16b, decision 2: a full set at its current power; the weight is in the pack)
+  gnorri: 4.8, // its sweep, spit and chain of three had 4.8 (2026-12-21, Phase 16b: its sheet; the block set, the surge and the thrown stone are new jobs)
+  being_of_ib: 4.7, // its bite, spit and chain of three had 4.7 (2026-12-21, Phase 16b: its sheet; the platter, the lurch and the mist are new jobs)
+  gug: 4, // its slam, seize and sweep had 4 (2026-12-21, Phase 16b: its sheet; the standing stone and the grimace are new jobs)
+  dhole: 3.2, // its bite, slam and spit had 3.2 (2026-12-21, Phase 16b: its sheet; the writhe and the tunnel are new jobs)
+  shantak: 4, // its dive, bite and charge had 4 (2026-12-21, Phase 16b: its sheet; the buffet, the toss, the scream and the nitre are new jobs)
 };
 
 /**
